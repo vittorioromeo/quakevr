@@ -56,7 +56,7 @@ namespace qc
 int VR_Tip_FollowTarget (int tip)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Tip_FollowTarget, 3);
+	const FnFrame frame (fnum::VR_Tip_FollowTarget);
 	// if(tip.target == NULLSTR)
 	if (QCPP_SEQ(E(tip)->target, I(616)))
 	{
@@ -71,7 +71,7 @@ int VR_Tip_FollowTarget (int tip)
 void VR_Tip_Retry ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Tip_Retry, 3);
+	const FnFrame frame (fnum::VR_Tip_Retry);
 	const Ent self = game::self ();
 	int e;
 	// if(self.target != NULLSTR)
@@ -103,7 +103,7 @@ void VR_Tip_Retry ()
 float VR_Tip_Flags (int xTip)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Tip_Flags, 5);
+	const FnFrame frame (fnum::VR_Tip_Flags);
 	float flags, t0, t1;
 	// float flags = 0;
 	flags = 0.0f;
@@ -145,7 +145,7 @@ float VR_Tip_Flags (int xTip)
 void VR_Tip_Use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Tip_Use, 3);
+	const FnFrame frame (fnum::VR_Tip_Use);
 	const Ent self = game::self ();
 	// if(self.tip_on)
 	if (self->tip_on != 0.0f)
@@ -165,7 +165,7 @@ void VR_Tip_Use ()
 void VR_Tips_Grabbed (int xThing)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Tips_Grabbed, 3);
+	const FnFrame frame (fnum::VR_Tips_Grabbed);
 	float t0, t1;
 	int oself, e;
 	// if(xThing.tip_grabbed || xThing.targetname == NULLSTR)
@@ -188,7 +188,7 @@ void VR_Tips_Grabbed (int xThing)
 	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(56487, "func_vr_tip"));
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if((e.spawnflags & VR_TIP_GRABBED) && !e.tip_on && e.target == xThing.targetname)
 		t0 = (float)((int)E(e)->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
@@ -225,13 +225,13 @@ void VR_Tips_Grabbed (int xThing)
 void VR_Tips_Reapply ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Tips_Reapply, 4);
+	const FnFrame frame (fnum::VR_Tips_Reapply);
 	int e, t;
 	// for(entity e = find(world, classname, "func_vr_tip"); e; e = find(e, classname, "func_vr_tip"))
 	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(56487, "func_vr_tip"));
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if(!e.tip_on)
 		if (!QI(E(e)->tip_on))
@@ -285,7 +285,7 @@ A fired or grabbed tip takes over from the one showing.
 void func_vr_tip ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::func_vr_tip, 3);
+	const FnFrame frame (fnum::func_vr_tip);
 	const Ent self = game::self ();
 	float t1 = F(80717); // (read before written on a path: the VM's slot)
 	float flags, h;

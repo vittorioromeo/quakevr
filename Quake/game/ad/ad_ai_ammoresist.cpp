@@ -49,7 +49,7 @@ namespace qc
 float ad_Resist_Damage (int ad_targ, float ad_resist_type, float ad_damage)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Resist_Damage, 2);
+	const FnFrame frame (fnum::ad_Resist_Damage);
 	float ad_ret_damage = F(77219); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (!VR_AD_FeatureScope(cvar("vr_ad_resistance"))) return ad_damage;
@@ -91,7 +91,7 @@ float ad_Resist_Damage (int ad_targ, float ad_resist_type, float ad_damage)
 // ad/ad_ai_ammoresist.qc:27
 void ad_Resist_CheckRange (int ad_targ)
 {
-	const FnFrame frame (fnum::ad_Resist_CheckRange, 3);
+	const FnFrame frame (fnum::ad_Resist_CheckRange);
 	// if (ad_targ.ad_resist_shells < -1) ad_targ.ad_resist_shells = -1;
 	if (E(ad_targ)->ad_resist_shells < -1.0f)
 	{
@@ -140,7 +140,7 @@ void ad_Resist_CheckRange (int ad_targ)
 // ad/ad_ai_ammoresist.qc:44
 void ad_Resist_Save (int ad_targ)
 {
-	const FnFrame frame (fnum::ad_Resist_Save, 13);
+	const FnFrame frame (fnum::ad_Resist_Save);
 	// ad_targ.ammo_shells = ad_targ.ad_resist_shells;
 	Ent (ad_targ).set (&qfields::ammo_shells, E(ad_targ)->ad_resist_shells);
 	// ad_targ.ammo_nails = ad_targ.ad_resist_nails;
@@ -156,7 +156,7 @@ void ad_Resist_Save (int ad_targ)
 void ad_Resist_ChangeType (int ad_targ, float ad_artype)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Resist_ChangeType, 2);
+	const FnFrame frame (fnum::ad_Resist_ChangeType);
 	// if (ad_artype == ad_TRUE) {
 	if (ad_artype == G->TRUE_)
 	{
@@ -206,7 +206,7 @@ void ad_Resist_ChangeType (int ad_targ, float ad_artype)
 void ad_Resist_Axe (int ad_targ, glm::vec3 ad_org)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Resist_Axe, 2);
+	const FnFrame frame (fnum::ad_Resist_Axe);
 	float t0;
 	// if (!VR_AD_FeatureScope(cvar("vr_ad_resistance"))) return;
 	t0 = qc::VR_AD_FeatureScope(QBUILTINF(qb::cvar, QSTR(51137, "vr_ad_resistance")));
@@ -248,7 +248,7 @@ void ad_Resist_Axe (int ad_targ, glm::vec3 ad_org)
 void ad_Resist_Shells (int ad_targ, glm::vec3 ad_org, glm::vec3 ad_vel, float)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Resist_Shells, 2);
+	const FnFrame frame (fnum::ad_Resist_Shells);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
 	glm::vec3 v0;
@@ -318,7 +318,7 @@ void ad_Resist_Shells (int ad_targ, glm::vec3 ad_org, glm::vec3 ad_vel, float)
 void ad_Resist_Nails (int ad_targ, glm::vec3 ad_org)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Resist_Nails, 2);
+	const FnFrame frame (fnum::ad_Resist_Nails);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (!VR_AD_FeatureScope(cvar("vr_ad_resistance"))) return;
@@ -379,7 +379,7 @@ void ad_Resist_Nails (int ad_targ, glm::vec3 ad_org)
 void ad_Resist_Rockets (int ad_targ, glm::vec3 ad_org)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Resist_Rockets, 2);
+	const FnFrame frame (fnum::ad_Resist_Rockets);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (!VR_AD_FeatureScope(cvar("vr_ad_resistance"))) return;
@@ -431,7 +431,7 @@ void ad_Resist_Rockets (int ad_targ, glm::vec3 ad_org)
 void ad_Resist_Lightning (int ad_targ, glm::vec3 ad_org)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Resist_Lightning, 2);
+	const FnFrame frame (fnum::ad_Resist_Lightning);
 	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
@@ -486,7 +486,7 @@ void ad_Resist_Lightning (int ad_targ, glm::vec3 ad_org)
 void ad_Resist_Plasma (int ad_targ, glm::vec3 ad_org)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Resist_Plasma, 2);
+	const FnFrame frame (fnum::ad_Resist_Plasma);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (!VR_AD_FeatureScope(cvar("vr_ad_resistance"))) return;

@@ -45,7 +45,7 @@ namespace qc
 void VR_BurnMark_TestFrame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BurnMark_TestFrame, 2);
+	const FnFrame frame (fnum::VR_BurnMark_TestFrame);
 	float ask, t0;
 	int p, oself, t1;
 	// float ask = cvar_hget(cvarh_vr_burnmark_test);

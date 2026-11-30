@@ -71,7 +71,7 @@ namespace qc
 // vr_ragsmash_test.qc:134
 void ArraySet_vr_rwg_sum_rag (float indexs___, float value___)
 {
-	QCPP_ENTERF(25059, 2);
+	QCPP_ENTERF(25059);
 	// float vr_rwg_sum_rag[8], vr_rwg_sum_wall[8], vr_rwg_sum_prop[8], vr_rwg_sum_most[8], vr_rwg_sum_kd[8], vr_rwg_sum_h[8];
 	if (!(indexs___ < 0.0f))
 	{
@@ -129,7 +129,7 @@ void ArraySet_vr_rwg_sum_rag (float indexs___, float value___)
 // vr_ragsmash_test.qc:134
 void ArraySet_vr_rwg_sum_wall (float indexs___, float value___)
 {
-	QCPP_ENTERF(25060, 2);
+	QCPP_ENTERF(25060);
 	// float vr_rwg_sum_rag[8], vr_rwg_sum_wall[8], vr_rwg_sum_prop[8], vr_rwg_sum_most[8], vr_rwg_sum_kd[8], vr_rwg_sum_h[8];
 	if (!(indexs___ < 0.0f))
 	{
@@ -187,7 +187,7 @@ void ArraySet_vr_rwg_sum_wall (float indexs___, float value___)
 // vr_ragsmash_test.qc:134
 void ArraySet_vr_rwg_sum_prop (float indexs___, float value___)
 {
-	QCPP_ENTERF(25061, 2);
+	QCPP_ENTERF(25061);
 	// float vr_rwg_sum_rag[8], vr_rwg_sum_wall[8], vr_rwg_sum_prop[8], vr_rwg_sum_most[8], vr_rwg_sum_kd[8], vr_rwg_sum_h[8];
 	if (!(indexs___ < 0.0f))
 	{
@@ -245,7 +245,7 @@ void ArraySet_vr_rwg_sum_prop (float indexs___, float value___)
 // vr_ragsmash_test.qc:134
 void ArraySet_vr_rwg_sum_most (float indexs___, float value___)
 {
-	QCPP_ENTERF(25062, 2);
+	QCPP_ENTERF(25062);
 	// float vr_rwg_sum_rag[8], vr_rwg_sum_wall[8], vr_rwg_sum_prop[8], vr_rwg_sum_most[8], vr_rwg_sum_kd[8], vr_rwg_sum_h[8];
 	if (!(indexs___ < 0.0f))
 	{
@@ -303,7 +303,7 @@ void ArraySet_vr_rwg_sum_most (float indexs___, float value___)
 // vr_ragsmash_test.qc:134
 void ArraySet_vr_rwg_sum_kd (float indexs___, float value___)
 {
-	QCPP_ENTERF(25063, 2);
+	QCPP_ENTERF(25063);
 	// float vr_rwg_sum_rag[8], vr_rwg_sum_wall[8], vr_rwg_sum_prop[8], vr_rwg_sum_most[8], vr_rwg_sum_kd[8], vr_rwg_sum_h[8];
 	if (!(indexs___ < 0.0f))
 	{
@@ -361,7 +361,7 @@ void ArraySet_vr_rwg_sum_kd (float indexs___, float value___)
 // vr_ragsmash_test.qc:134
 void ArraySet_vr_rwg_sum_h (float indexs___, float value___)
 {
-	QCPP_ENTERF(25064, 2);
+	QCPP_ENTERF(25064);
 	// float vr_rwg_sum_rag[8], vr_rwg_sum_wall[8], vr_rwg_sum_prop[8], vr_rwg_sum_most[8], vr_rwg_sum_kd[8], vr_rwg_sum_h[8];
 	if (!(indexs___ < 0.0f))
 	{
@@ -419,7 +419,7 @@ void ArraySet_vr_rwg_sum_h (float indexs___, float value___)
 // vr_ragsmash_test.qc:133
 void ArraySet_vr_rwg_sum_n (float indexs___, float value___)
 {
-	QCPP_ENTERF(25065, 2);
+	QCPP_ENTERF(25065);
 	// float vr_rwg_sum_n[8]; // trials a ragdoll a while
 	if (!(indexs___ < 0.0f))
 	{
@@ -477,7 +477,7 @@ void ArraySet_vr_rwg_sum_n (float indexs___, float value___)
 // vr_ragsmash_test.qc:134
 void ArrayGet_vr_rwg_sum_h (float __indexg)
 {
-	QCPP_ENTERF(25066, 2);
+	QCPP_ENTERF(25066);
 	// float vr_rwg_sum_rag[8], vr_rwg_sum_wall[8], vr_rwg_sum_prop[8], vr_rwg_sum_most[8], vr_rwg_sum_kd[8], vr_rwg_sum_h[8];
 	if (!(__indexg < 0.0f))
 	{
@@ -524,7 +524,7 @@ void ArrayGet_vr_rwg_sum_h (float __indexg)
 // vr_ragsmash_test.qc:133
 void ArrayGet_vr_rwg_sum_n (float __indexg)
 {
-	QCPP_ENTERF(25067, 2);
+	QCPP_ENTERF(25067);
 	// float vr_rwg_sum_n[8]; // trials a ragdoll a while
 	if (!(__indexg < 0.0f))
 	{
@@ -571,7 +571,7 @@ void ArrayGet_vr_rwg_sum_n (float __indexg)
 // vr_ragsmash_test.qc:134
 void ArrayGet_vr_rwg_sum_rag (float __indexg)
 {
-	QCPP_ENTERF(25068, 2);
+	QCPP_ENTERF(25068);
 	// float vr_rwg_sum_rag[8], vr_rwg_sum_wall[8], vr_rwg_sum_prop[8], vr_rwg_sum_most[8], vr_rwg_sum_kd[8], vr_rwg_sum_h[8];
 	if (!(__indexg < 0.0f))
 	{
@@ -618,7 +618,7 @@ void ArrayGet_vr_rwg_sum_rag (float __indexg)
 // vr_ragsmash_test.qc:134
 void ArrayGet_vr_rwg_sum_wall (float __indexg)
 {
-	QCPP_ENTERF(25069, 2);
+	QCPP_ENTERF(25069);
 	// float vr_rwg_sum_rag[8], vr_rwg_sum_wall[8], vr_rwg_sum_prop[8], vr_rwg_sum_most[8], vr_rwg_sum_kd[8], vr_rwg_sum_h[8];
 	if (!(__indexg < 0.0f))
 	{
@@ -665,7 +665,7 @@ void ArrayGet_vr_rwg_sum_wall (float __indexg)
 // vr_ragsmash_test.qc:134
 void ArrayGet_vr_rwg_sum_prop (float __indexg)
 {
-	QCPP_ENTERF(25070, 2);
+	QCPP_ENTERF(25070);
 	// float vr_rwg_sum_rag[8], vr_rwg_sum_wall[8], vr_rwg_sum_prop[8], vr_rwg_sum_most[8], vr_rwg_sum_kd[8], vr_rwg_sum_h[8];
 	if (!(__indexg < 0.0f))
 	{
@@ -712,7 +712,7 @@ void ArrayGet_vr_rwg_sum_prop (float __indexg)
 // vr_ragsmash_test.qc:134
 void ArrayGet_vr_rwg_sum_most (float __indexg)
 {
-	QCPP_ENTERF(25071, 2);
+	QCPP_ENTERF(25071);
 	// float vr_rwg_sum_rag[8], vr_rwg_sum_wall[8], vr_rwg_sum_prop[8], vr_rwg_sum_most[8], vr_rwg_sum_kd[8], vr_rwg_sum_h[8];
 	if (!(__indexg < 0.0f))
 	{
@@ -759,7 +759,7 @@ void ArrayGet_vr_rwg_sum_most (float __indexg)
 // vr_ragsmash_test.qc:134
 void ArrayGet_vr_rwg_sum_kd (float __indexg)
 {
-	QCPP_ENTERF(25072, 2);
+	QCPP_ENTERF(25072);
 	// float vr_rwg_sum_rag[8], vr_rwg_sum_wall[8], vr_rwg_sum_prop[8], vr_rwg_sum_most[8], vr_rwg_sum_kd[8], vr_rwg_sum_h[8];
 	if (!(__indexg < 0.0f))
 	{
@@ -808,7 +808,7 @@ void ArrayGet_vr_rwg_sum_kd (float __indexg)
 float VR_RST_Settled ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RST_Settled, 6);
+	const FnFrame frame (fnum::VR_RST_Settled);
 	float moved, ternary, t0;
 	glm::vec3 at;
 	// vector at = (vr_rst_g.absmin + vr_rst_g.absmax) * 0.5;
@@ -836,7 +836,7 @@ float VR_RST_Settled ()
 float VR_RST_FindWall ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RST_FindWall, 6);
+	const FnFrame frame (fnum::VR_RST_FindWall);
 	float near_, k, ternary;
 	glm::vec3 from;
 	// vector from = (vr_rst_g.absmin + vr_rst_g.absmax) * 0.5;
@@ -847,7 +847,7 @@ float VR_RST_FindWall ()
 	k = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(k < 8.0f)) break;
 		// makevectors('0 1 0' * k * 45);
 		QBUILTIN(qb::makevectors, (glm::vec3(0.0f, 1.0f, 0.0f) * k) * 45.0f);
@@ -882,7 +882,7 @@ float VR_RST_FindWall ()
 void VR_RST_Fling (float xSpeed, float xUp)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RST_Fling, 1);
+	const FnFrame frame (fnum::VR_RST_Fling);
 	float u;
 	// float u = VRMetersToUnits();
 	u = qc::VRMetersToUnits();
@@ -918,7 +918,7 @@ void VR_RST_Fling (float xSpeed, float xUp)
 void VR_RST_Finish ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RST_Finish, 2);
+	const FnFrame frame (fnum::VR_RST_Finish);
 	// cvar_set("vr_knockdown_debug", ftos(vr_rst_old_debug));
 	F(OFS_PARM0) = G->vr_rst_old_debug;
 	QCPP_BUILTIN(706234, 1, 23); // ftos
@@ -938,7 +938,7 @@ void VR_RST_Finish ()
 void VR_RST_Begin (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RST_Begin, 2);
+	const FnFrame frame (fnum::VR_RST_Begin);
 	glm::vec3 fw, v0;
 	// VR_Test_Begin("ragsmash");
 	qc::VR_Test_Begin(QSTR(72623, "ragsmash"));
@@ -984,7 +984,7 @@ void VR_RST_Begin (int p)
 int VR_RWG_Variant (float v)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RWG_Variant, 2);
+	const FnFrame frame (fnum::VR_RWG_Variant);
 	int ternary, ternary_77501, ternary_77502;
 	// return v == 0 ? "all on" : v == 1 ? "active ragdoll off" : v == 2 ? "wiggle off" : "all on, open floor";
 	if (v == 0.0f)
@@ -1016,7 +1016,7 @@ int VR_RWG_Variant (float v)
 float VR_RWG_Var ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RWG_Var, 2);
+	const FnFrame frame (fnum::VR_RWG_Var);
 	float t0, t1;
 	// float() VR_RWG_Var = { return floor(vr_rwg_trial / 3) - 4 * floor(vr_rwg_trial / 12); };
 	t0 = qbi::floor(G->vr_rwg_trial / 3.0f);
@@ -1028,7 +1028,7 @@ float VR_RWG_Var ()
 void VR_RWG_SetVariant (float v)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RWG_SetVariant, 2);
+	const FnFrame frame (fnum::VR_RWG_SetVariant);
 	float ternary, ternary_77501, ternary_77502, ternary_77503, ternary_77504;
 	// cvar_set("vr_ragdoll_active", ftos(v == 1 ? 0 : vr_rwg_keep_active));
 	if (v == 1.0f)
@@ -1092,7 +1092,7 @@ void VR_RWG_SetVariant (float v)
 void VR_RWG_Spawn (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RWG_Spawn, 2);
+	const FnFrame frame (fnum::VR_RWG_Spawn);
 	float kind, ternary;
 	// float kind = vr_rwg_trial >= 12 ? 7 : 0; // (the dispenser's: 0 a grunt, 7 a dog)
 	if (G->vr_rwg_trial >= 12.0f)
@@ -1120,7 +1120,7 @@ void VR_RWG_Spawn (int p)
 void VR_RWG_Begin (int p, float xFirst)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RWG_Begin, 2);
+	const FnFrame frame (fnum::VR_RWG_Begin);
 	float i;
 	glm::vec3 fw, v0, v1;
 	// VR_Test_Begin("wallglue");
@@ -1143,7 +1143,7 @@ void VR_RWG_Begin (int p, float xFirst)
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < 8.0f)) break;
 		// vr_rwg_sum_rag[i] = 0;
 		qc::ArraySet_vr_rwg_sum_rag(i, 0.0f);
@@ -1183,7 +1183,7 @@ void VR_RWG_Begin (int p, float xFirst)
 void VR_RWG_Finish ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RWG_Finish, 2);
+	const FnFrame frame (fnum::VR_RWG_Finish);
 	float c, t0, t1, t2, t3;
 	int cell, ternary, height;
 	// VR_RWG_SetVariant(0);
@@ -1195,7 +1195,7 @@ void VR_RWG_Finish ()
 	c = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(c < 8.0f)) break;
 		// string cell = sprintf("%s, %s", c >= 4 ? "dog" : "grunt", VR_RWG_Variant(c - 4 * floor(c / 4)));
 		if (c >= 4.0f)
@@ -1237,7 +1237,7 @@ void VR_RWG_Finish ()
 void VR_RWG_Frame (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RWG_Frame, 4);
+	const FnFrame frame (fnum::VR_RWG_Frame);
 	float t2 = F(87690); // (read before written on a path: the VM's slot)
 	float w, open, ternary, ternary_77504, ternary_77505, ternary_77507, rag, ternary_77509, ternary_77510, near_, propped, ternary_77516, ternary_77517, ternary_77518, ternary_77519, c, tick, ternary_77522, hmean, t0;
 	int g_, oldSelf, how, ternary_77525, ternary_77526, ternary_77527, cell, ternary_77529;
@@ -1612,7 +1612,7 @@ void VR_RWG_Frame (int p)
 void VR_RagSmash_TestFrame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RagSmash_TestFrame, 4);
+	const FnFrame frame (fnum::VR_RagSmash_TestFrame);
 	float request, w, d, s1, b1, sv_, mult, d1, t0, t1;
 	int p;
 	// entity p = VR_Player();

@@ -101,7 +101,7 @@ namespace qc
 float VR_Tut_CornerOrigin (int cls_)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Tut_CornerOrigin, 10);
+	const FnFrame frame (fnum::VR_Tut_CornerOrigin);
 	float t0;
 	// return cls == "item_shells" || cls == "item_spikes" || cls == "item_rockets" || cls == "item_cells" ||
 	t0 = QCPP_SEQ(cls_, QSTR(51081, "item_shells")) || QCPP_SEQ(cls_, QSTR(51082, "item_spikes"));
@@ -115,7 +115,7 @@ float VR_Tut_CornerOrigin (int cls_)
 int VR_Tut_Make (int cls_, glm::vec3 at, float xFlags, int xModel, glm::vec3 xAngles)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Tut_Make, 2);
+	const FnFrame frame (fnum::VR_Tut_Make);
 	float t1 = F(80793); // (read before written on a path: the VM's slot)
 	float ok, item;
 	int oself, e, t0;
@@ -291,7 +291,7 @@ int VR_Tut_Make (int cls_, glm::vec3 at, float xFlags, int xModel, glm::vec3 xAn
 void VR_Tut_Precache (int cls_, int xModel)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Tut_Precache, 8);
+	const FnFrame frame (fnum::VR_Tut_Precache);
 	float ternary, ternary_77502, t0;
 	int e;
 	// if(cls == NULLSTR || cls == "none" || cls == "vr_debris_piece" || cls == "vr_crate")
@@ -348,7 +348,7 @@ void VR_Tut_Precache (int cls_, int xModel)
 void trigger_vr_health_gate_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_vr_health_gate_touch, 3);
+	const FnFrame frame (fnum::trigger_vr_health_gate_touch);
 	const Ent self = game::self ();
 	float t1 = F(80793); // (read before written on a path: the VM's slot)
 	float need, ternary;
@@ -416,7 +416,7 @@ door that opens only then, as vrtutorial's). Below it, "message" is centerprinte
 void trigger_vr_health_gate ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_vr_health_gate, 1);
+	const FnFrame frame (fnum::trigger_vr_health_gate);
 	const Ent self = game::self ();
 	// InitTrigger();
 	qc::InitTrigger();
@@ -429,7 +429,7 @@ void trigger_vr_health_gate ()
 float VR_Spawner_Alive (int xSpawner)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Spawner_Alive, 3);
+	const FnFrame frame (fnum::VR_Spawner_Alive);
 	float t1 = F(80793); // (read before written on a path: the VM's slot)
 	float n;
 	int e, t0;
@@ -439,7 +439,7 @@ float VR_Spawner_Alive (int xSpawner)
 	e = QBUILTINI(qb::nextent, G->world);
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if(e.vr_spawner == xSpawner && (e.flags & FL_MONSTER) && e.health > 0 && e.deadflag == DEAD_NO)
 		t0 = QI(E(e)->vr_spawner.ofs () == xSpawner);
@@ -473,7 +473,7 @@ float VR_Spawner_Alive (int xSpawner)
 void VR_Spawner_Rouse (int xSpawner)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Spawner_Rouse, 4);
+	const FnFrame frame (fnum::VR_Spawner_Rouse);
 	float t1 = F(80793); // (read before written on a path: the VM's slot)
 	int p, e, oself, t0;
 	// entity p = xSpawner.vr_spawn_by;
@@ -498,7 +498,7 @@ void VR_Spawner_Rouse (int xSpawner)
 	e = QBUILTINI(qb::nextent, G->world);
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if(e.vr_spawner == xSpawner && (e.flags & FL_MONSTER) && e.health > 0 && e.enemy == world && e.th_run &&
 		t0 = QI(E(e)->vr_spawner.ofs () == xSpawner);
@@ -547,7 +547,7 @@ void VR_Spawner_Rouse (int xSpawner)
 void VR_Spawner_Unstrand (int xSpawner)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Spawner_Unstrand, 4);
+	const FnFrame frame (fnum::VR_Spawner_Unstrand);
 	float t2 = F(80793); // (read before written on a path: the VM's slot)
 	float seen, clear, t3;
 	int p, e, o, t1;
@@ -560,7 +560,7 @@ void VR_Spawner_Unstrand (int xSpawner)
 	e = QBUILTINI(qb::nextent, G->world);
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if(e.vr_spawner != xSpawner || !(e.flags & FL_MONSTER) || e.health <= 0 || e.deadflag != DEAD_NO)
 		t1 = QI(E(e)->vr_spawner.ofs () != xSpawner);
@@ -631,7 +631,7 @@ void VR_Spawner_Unstrand (int xSpawner)
 				o = QBUILTINI(qb::findradius, org, 40.0f);
 				for (;;)
 				{
-					frame.loop (1);
+					frame.loop ();
 					if (!o) break;
 					// if(o != e && (((o.flags & FL_MONSTER) && o.health > 0) || o.classname == "player"))
 					t1 = QI(o != e);
@@ -694,7 +694,7 @@ void VR_Spawner_Unstrand (int xSpawner)
 void VR_Spawner_Make ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Spawner_Make, 5);
+	const FnFrame frame (fnum::VR_Spawner_Make);
 	float t1 = F(80793); // (read before written on a path: the VM's slot)
 	float t0;
 	int sp, e;
@@ -707,7 +707,7 @@ void VR_Spawner_Make ()
 	e = QBUILTINI(qb::findradius, org, 40.0f);
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if(((e.flags & FL_MONSTER) && e.health > 0) || e.classname == "player")
 		t0 = (float)((int)E(e)->flags & (int)G->FL_MONSTER_);
@@ -774,7 +774,7 @@ void VR_Spawner_Make ()
 void func_vr_spawner_think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::func_vr_spawner_think, 6);
+	const FnFrame frame (fnum::func_vr_spawner_think);
 	const Ent self = game::self ();
 	float before, t0;
 	int t1;
@@ -835,7 +835,7 @@ void func_vr_spawner_think ()
 void func_vr_spawner_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::func_vr_spawner_use, 4);
+	const FnFrame frame (fnum::func_vr_spawner_use);
 	const Ent self = game::self ();
 	float t0, t1;
 	// if((self.spawnflags & 1) && (self.vr_spawn_left > 0 || VR_Spawner_Alive(self) > 0))
@@ -896,7 +896,7 @@ climb out of), comes back to that spot.
 void func_vr_spawner ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::func_vr_spawner, 3);
+	const FnFrame frame (fnum::func_vr_spawner);
 	const Ent self = game::self ();
 	float t0;
 	int mdl;
@@ -956,7 +956,7 @@ void func_vr_spawner ()
 void func_vr_target_die ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::func_vr_target_die, 9);
+	const FnFrame frame (fnum::func_vr_target_die);
 	const Ent self = game::self ();
 	float k;
 	int ternary, ternary_77507;
@@ -1034,7 +1034,7 @@ Quake VR: a target board (a brush) that breaks into splinters when it is shot, s
 void func_vr_target ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::func_vr_target, 7);
+	const FnFrame frame (fnum::func_vr_target);
 	const Ent self = game::self ();
 	// self.solid = SOLID_BSP;
 	self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
@@ -1065,7 +1065,7 @@ void func_vr_target ()
 void trap_vr_shooter_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::trap_vr_shooter_use, 3);
+	const FnFrame frame (fnum::trap_vr_shooter_use);
 	const Ent self = game::self ();
 	float flight;
 	int p, ternary, ternary_77504, g_, s, t0;
@@ -1165,7 +1165,7 @@ catching practice (vrtutorial's lesson 13).
 void trap_vr_shooter ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::trap_vr_shooter, 2);
+	const FnFrame frame (fnum::trap_vr_shooter);
 	const Ent self = game::self ();
 	// precache_model("progs/grenade.mdl");
 	QBUILTIN(qb::precache_model, QSTR(54214, "progs/grenade.mdl"));
@@ -1186,7 +1186,7 @@ void trap_vr_shooter ()
 float VR_Restock_Near (int xRestock)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Restock_Near, 5);
+	const FnFrame frame (fnum::VR_Restock_Near);
 	float t2 = F(80794); // (read before written on a path: the VM's slot)
 	float n, wid, wkind, wflags, t0;
 	int t1 = I(80793); // (read before written on a path: the VM's slot)
@@ -1240,7 +1240,7 @@ float VR_Restock_Near (int xRestock)
 	e = QBUILTINI(qb::nextent, G->world);
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if((e.classname == cls || e.classname == cls2) && e.modelindex && e.model != NULLSTR && e.solid != SOLID_NOT &&
 		t0 = QCPP_SEQ(E(e)->classname, cls_);
@@ -1294,7 +1294,7 @@ float VR_Restock_Near (int xRestock)
 void VR_Restock_Put ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Restock_Put, 2);
+	const FnFrame frame (fnum::VR_Restock_Put);
 	const Ent self = game::self ();
 	float near_, t0;
 	int e;
@@ -1334,7 +1334,7 @@ void VR_Restock_Put ()
 void func_vr_restock_think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::func_vr_restock_think, 1);
+	const FnFrame frame (fnum::func_vr_restock_think);
 	const Ent self = game::self ();
 	// VR_Restock_Put();
 	qc::VR_Restock_Put();
@@ -1347,7 +1347,7 @@ void func_vr_restock_think ()
 void func_vr_restock_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::func_vr_restock_use, 1);
+	const FnFrame frame (fnum::func_vr_restock_use);
 	// VR_Restock_Put();
 	QCPP_CALL(191721, 0, qct::VR_Restock_Put);
 	// };
@@ -1365,7 +1365,7 @@ floor. Place one of them in the map as well (what it makes is precached by it).
 void func_vr_restock ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::func_vr_restock, 3);
+	const FnFrame frame (fnum::func_vr_restock);
 	const Ent self = game::self ();
 	float t0;
 	int t1 = I(80793); // (read before written on a path: the VM's slot)
@@ -1427,7 +1427,7 @@ void func_vr_restock ()
 int VR_Checkpoint_SaveName ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Checkpoint_SaveName, 3);
+	const FnFrame frame (fnum::VR_Checkpoint_SaveName);
 	// return strcat(mapname, "_checkpoint");
 	I(OFS_PARM0) = G->mapname.id ();
 	I(OFS_PARM1) = QSTR(56886, "_checkpoint");
@@ -1439,7 +1439,7 @@ int VR_Checkpoint_SaveName ()
 void VR_Checkpoint_Take ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Checkpoint_Take, 3);
+	const FnFrame frame (fnum::VR_Checkpoint_Take);
 	const Ent self = game::self ();
 	float t0;
 	int p;
@@ -1479,7 +1479,7 @@ void VR_Checkpoint_Take ()
 void info_vr_checkpoint_think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::info_vr_checkpoint_think, 6);
+	const FnFrame frame (fnum::info_vr_checkpoint_think);
 	const Ent self = game::self ();
 	float t0;
 	int e, t1;
@@ -1490,7 +1490,7 @@ void info_vr_checkpoint_think ()
 	e = QBUILTINI(qb::findradius, self->origin, self->distance);
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if(e.classname == "player" && e.health > 0)
 		t0 = QCPP_SEQ(E(e)->classname, QSTR(53483, "player"));
@@ -1515,7 +1515,7 @@ void info_vr_checkpoint_think ()
 void info_vr_checkpoint_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::info_vr_checkpoint_use, 1);
+	const FnFrame frame (fnum::info_vr_checkpoint_use);
 	// VR_Checkpoint_Take();
 	QCPP_CALL(191837, 0, qct::VR_Checkpoint_Take);
 	// };
@@ -1533,7 +1533,7 @@ latest one taken, a death loads that save (the level as it was then: a fight aft
 void info_vr_checkpoint ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::info_vr_checkpoint, 3);
+	const FnFrame frame (fnum::info_vr_checkpoint);
 	const Ent self = game::self ();
 	float t0, t1;
 	// if(self.distance <= 0)
@@ -1562,7 +1562,7 @@ void info_vr_checkpoint ()
 int VR_Checkpoint_Latest ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Checkpoint_Latest, 5);
+	const FnFrame frame (fnum::VR_Checkpoint_Latest);
 	float t0;
 	int best, e;
 	bool t1;
@@ -1572,7 +1572,7 @@ int VR_Checkpoint_Latest ()
 	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(56889, "info_vr_checkpoint"));
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if(e.vr_cp_taken && (best == world || e.vr_cp_taken > best.vr_cp_taken))
 		t0 = E(e)->vr_cp_taken;
@@ -1597,7 +1597,7 @@ int VR_Checkpoint_Latest ()
 float VR_Checkpoint_Respawn ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Checkpoint_Respawn, 1);
+	const FnFrame frame (fnum::VR_Checkpoint_Respawn);
 	float keys, t0;
 	int cp, save;
 	// entity cp = VR_Checkpoint_Latest();
@@ -1650,7 +1650,7 @@ float VR_Checkpoint_Respawn ()
 void target_vr_music_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::target_vr_music_use, 5);
+	const FnFrame frame (fnum::target_vr_music_use);
 	const Ent self = game::self ();
 	float want, track, ternary;
 	// float want = self.sounds;
@@ -1703,7 +1703,7 @@ the game; when the player's Quake has no such track the music is left as it is.
 void target_vr_music ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::target_vr_music, 3);
+	const FnFrame frame (fnum::target_vr_music);
 	const Ent self = game::self ();
 	// self.use = target_vr_music_use;
 	self.set (&qfields::use, G->target_vr_music_use);
@@ -1714,7 +1714,7 @@ void target_vr_music ()
 void target_vr_message_think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::target_vr_message_think, 5);
+	const FnFrame frame (fnum::target_vr_message_think);
 	const Ent self = game::self ();
 	float sent;
 	int p;
@@ -1724,7 +1724,7 @@ void target_vr_message_think ()
 	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!p) break;
 		// if(p.flags & FL_CLIENT)
 		if ((float)((int)E(p)->flags & (int)G->FL_CLIENT_) != 0.0f)
@@ -1758,7 +1758,7 @@ void target_vr_message_think ()
 void target_vr_message_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::target_vr_message_use, 6);
+	const FnFrame frame (fnum::target_vr_message_use);
 	const Ent self = game::self ();
 	// self.think = target_vr_message_think;
 	self.set (&qfields::think, G->target_vr_message_think);
@@ -1777,7 +1777,7 @@ that long. No new tip shows until it is gone. Shown when used, or with no "targe
 void target_vr_message ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::target_vr_message, 3);
+	const FnFrame frame (fnum::target_vr_message);
 	const Ent self = game::self ();
 	float ternary;
 	// if(self.wait <= 0)
@@ -1811,7 +1811,7 @@ void target_vr_message ()
 void VR_Tutorial_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Tutorial_Frame, 2);
+	const FnFrame frame (fnum::VR_Tutorial_Frame);
 	float n, t0;
 	int cp, p, oself;
 	// if(mapname != "vrtutorial")

@@ -79,7 +79,7 @@ namespace qc
 float ad_misc_particle_style (int ad_pe_ent)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_particle_style, 1);
+	const FnFrame frame (fnum::ad_misc_particle_style);
 	float t0;
 	int t1;
 	glm::vec3 v0;
@@ -2021,7 +2021,7 @@ float ad_misc_particle_style (int ad_pe_ent)
 void ad_misc_particle_off (int ad_pe_ent)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_particle_off, 3);
+	const FnFrame frame (fnum::ad_misc_particle_off);
 	// if (ad_pe_ent.ad_classtype != ad_CT_PARTICLEEMIT) return;
 	if (E(ad_pe_ent)->ad_classtype != G->ad_CT_PARTICLEEMIT)
 	{
@@ -2059,7 +2059,7 @@ void ad_misc_particle_off (int ad_pe_ent)
 void ad_misc_particle_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_particle_use, 2);
+	const FnFrame frame (fnum::ad_misc_particle_use);
 	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
@@ -2156,7 +2156,7 @@ s464109:
 void ad_misc_particle_on (int ad_pe_ent)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_particle_on, 3);
+	const FnFrame frame (fnum::ad_misc_particle_on);
 	// if (ad_pe_ent.ad_classtype != ad_CT_PARTICLEEMIT) return;
 	if (E(ad_pe_ent)->ad_classtype != G->ad_CT_PARTICLEEMIT)
 	{
@@ -2188,7 +2188,7 @@ void ad_misc_particle_on (int ad_pe_ent)
 void ad_misc_particle_update (int ad_pe_ent, float ad_partemit_style)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_particle_update, 3);
+	const FnFrame frame (fnum::ad_misc_particle_update);
 	// if (ad_pe_ent.ad_classtype != ad_CT_PARTICLEEMIT) return;
 	if (E(ad_pe_ent)->ad_classtype != G->ad_CT_PARTICLEEMIT)
 	{
@@ -2220,7 +2220,7 @@ void ad_misc_particle_update (int ad_pe_ent, float ad_partemit_style)
 void ad_misc_particle_switch_on ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_particle_switch_on, 2);
+	const FnFrame frame (fnum::ad_misc_particle_switch_on);
 	// void() ad_misc_particle_switch_on = { ad_misc_particle_on(self); };
 	I(OFS_PARM0) = G->self.ofs ();
 	QCPP_CALL(464154, 1, qct::ad_misc_particle_on);
@@ -2230,7 +2230,7 @@ void ad_misc_particle_switch_on ()
 void ad_misc_particle_switch_off ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_particle_switch_off, 2);
+	const FnFrame frame (fnum::ad_misc_particle_switch_off);
 	// void() ad_misc_particle_switch_off = { ad_misc_particle_off(self); };
 	I(OFS_PARM0) = G->self.ofs ();
 	QCPP_CALL(464157, 1, qct::ad_misc_particle_off);
@@ -2240,7 +2240,7 @@ void ad_misc_particle_switch_off ()
 void ad_misc_particle_switch_disable ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_particle_switch_disable, 3);
+	const FnFrame frame (fnum::ad_misc_particle_switch_disable);
 	const Ent self = game::self ();
 	// void() ad_misc_particle_switch_disable = { self.state = ad_STATE_OFF; };
 	self.set (&qfields::state, G->VR_ATT_DAGGER_);
@@ -2250,7 +2250,7 @@ void ad_misc_particle_switch_disable ()
 void ad_misc_particle_finishsetup ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_particle_finishsetup, 3);
+	const FnFrame frame (fnum::ad_misc_particle_finishsetup);
 	const Ent self = game::self ();
 	// if (self.ad_part_style != ad_PARTICLE_STYLE_EMPTY) {
 	if (self->ad_part_style != G->cVR_OffHand)
@@ -2292,7 +2292,7 @@ void ad_misc_particle_finishsetup ()
 void ad_misc_particle_delay ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_particle_delay, 3);
+	const FnFrame frame (fnum::ad_misc_particle_delay);
 	const Ent self = game::self ();
 	int t0;
 	// if (self.target != "") self.ad_pemit_target = find(world, targetname, self.target);
@@ -2323,7 +2323,7 @@ void ad_misc_particle_delay ()
 void ad_misc_particletemplate ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_particletemplate, 5);
+	const FnFrame frame (fnum::ad_misc_particletemplate);
 	const Ent self = game::self ();
 	// self.ad_classtype = ad_CT_PARTICLETEMP;
 	self.set (&qfields::ad_classtype, G->VR_BAT_MIN_SPEED_);
@@ -2349,7 +2349,7 @@ void ad_misc_particletemplate ()
 void ad_misc_particle_copytemplate ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_particle_copytemplate, 4);
+	const FnFrame frame (fnum::ad_misc_particle_copytemplate);
 	const Ent self = game::self ();
 	int ad_fdest;
 	glm::vec3 v0;
@@ -2358,7 +2358,7 @@ void ad_misc_particle_copytemplate ()
 	// while(ad_fdest) {
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!ad_fdest) break;
 		// if (ad_fdest.ad_classtype == ad_CT_PARTICLETEMP) {
 		if (E(ad_fdest)->ad_classtype == G->VR_BAT_MIN_SPEED_)
@@ -2600,7 +2600,7 @@ void ad_misc_particle_copytemplate ()
 void ad_misc_particle_setup ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_particle_setup, 2);
+	const FnFrame frame (fnum::ad_misc_particle_setup);
 	// if (ad_misc_particle_style(self) != ad_PARTICLE_STYLE_EMPTY)
 	F(OFS_RETURN) = qc::ad_misc_particle_style(G->self.ofs ());
 	if (F(OFS_RETURN) != G->cVR_OffHand)
@@ -2615,7 +2615,7 @@ void ad_misc_particle_setup ()
 int ad_spawn_pemitter (int ad_pe_source, int ad_pe_target, float ad_pe_style, float ad_pe_spawnf)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_spawn_pemitter, 1);
+	const FnFrame frame (fnum::ad_spawn_pemitter);
 	int ad_new_pe, t0;
 	// ad_new_pe = spawn();
 	ad_new_pe = QBUILTINI(qb::spawn);
@@ -2677,7 +2677,7 @@ int ad_spawn_pemitter (int ad_pe_source, int ad_pe_target, float ad_pe_style, fl
 void ad_misc_particle ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_particle, 4);
+	const FnFrame frame (fnum::ad_misc_particle);
 	const Ent self = game::self ();
 	float t0;
 	// if (self.spawnflags & ad_ENT_STARTOFF) self.spawnflags = ad_PARTICLE_START_OFF;
@@ -2876,7 +2876,7 @@ void ad_misc_particle ()
 void ad_misc_particle_burst_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_particle_burst_use, 9);
+	const FnFrame frame (fnum::ad_misc_particle_burst_use);
 	const Ent self = game::self ();
 	// ad_particle_explode(self.origin+self.ad_part_ofs, self.count, self.ad_part_life, self.ad_part_style, self.ad_part_movetype);
 	qc::ad_particle_explode(self->origin + self->ad_part_ofs, self->count, self->ad_part_life, self->ad_part_style, self->ad_part_movetype);
@@ -2914,7 +2914,7 @@ void ad_misc_particle_burst_use ()
 void ad_misc_particle_burst_setup ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_particle_burst_setup, 2);
+	const FnFrame frame (fnum::ad_misc_particle_burst_setup);
 	const Ent self = game::self ();
 	float t0;
 	// if (!self.ad_pemit_tcount) self.count = 20;
@@ -3008,7 +3008,7 @@ void ad_misc_particle_burst_setup ()
 void ad_misc_particle_burst ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_particle_burst, 7);
+	const FnFrame frame (fnum::ad_misc_particle_burst);
 	const Ent self = game::self ();
 	// self.ad_classtype = ad_CT_PARTICLEEMIT;
 	self.set (&qfields::ad_classtype, G->ad_CT_PARTICLEEMIT);
@@ -3027,7 +3027,7 @@ void ad_misc_particle_burst ()
 void ad_misc_weather ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_weather, 4);
+	const FnFrame frame (fnum::ad_misc_weather);
 	const Ent self = game::self ();
 	float t0;
 	// if (self.spawnflags & ad_ENT_STARTOFF)
@@ -3152,7 +3152,7 @@ void ad_misc_weather ()
 void ad_Default_ParticleTrail (int ad_targ)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Default_ParticleTrail, 3);
+	const FnFrame frame (fnum::ad_Default_ParticleTrail);
 	float t0;
 	// if (ad_targ.ad_part_chance <= 0) ad_targ.ad_part_chance = 0.2;
 	if (E(ad_targ)->ad_part_chance <= 0.0f)
@@ -3321,7 +3321,7 @@ void ad_Default_ParticleTrail (int ad_targ)
 void ad_Custom_ParticleTrail ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Custom_ParticleTrail, 4);
+	const FnFrame frame (fnum::ad_Custom_ParticleTrail);
 	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float ad_part_col, t0;
@@ -3455,7 +3455,7 @@ void ad_Custom_ParticleTrail ()
 void ad_misc_particle_trail_on ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_particle_trail_on, 3);
+	const FnFrame frame (fnum::ad_misc_particle_trail_on);
 	const Ent self = game::self ();
 	float t0;
 	// if (self.ad_estate == ad_ESTATE_ON) return;
@@ -3533,7 +3533,7 @@ void ad_misc_particle_trail_on ()
 // ad/ad_part_emitter.qc:1686
 void ad_misc_particle_trail_reset ()
 {
-	const FnFrame frame (fnum::ad_misc_particle_trail_reset, 2);
+	const FnFrame frame (fnum::ad_misc_particle_trail_reset);
 	const Ent self = game::self ();
 	// if (self.ad_part_qctarget) self.ad_part_qctarget.ad_traileffectnum = 0;
 	if (self->ad_part_qctarget)
@@ -3551,7 +3551,7 @@ void ad_misc_particle_trail_reset ()
 void ad_misc_particle_trail_off ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_particle_trail_off, 3);
+	const FnFrame frame (fnum::ad_misc_particle_trail_off);
 	const Ent self = game::self ();
 	// self.ad_estate = ad_ESTATE_OFF;
 	self.set (&qfields::ad_estate, G->VR_ATT_DAGGER_);
@@ -3564,7 +3564,7 @@ void ad_misc_particle_trail_off ()
 void ad_misc_particle_trail_disable ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_particle_trail_disable, 3);
+	const FnFrame frame (fnum::ad_misc_particle_trail_disable);
 	const Ent self = game::self ();
 	// self.ad_estate = ad_ESTATE_DISABLE;
 	self.set (&qfields::ad_estate, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
@@ -3577,7 +3577,7 @@ void ad_misc_particle_trail_disable ()
 void ad_misc_particle_trail ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_particle_trail, 7);
+	const FnFrame frame (fnum::ad_misc_particle_trail);
 	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	int t0;

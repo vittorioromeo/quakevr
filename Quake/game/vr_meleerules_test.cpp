@@ -59,7 +59,7 @@ namespace qc
 void VR_MRT_Spawn (float choice, glm::vec3 at)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MRT_Spawn, 2);
+	const FnFrame frame (fnum::VR_MRT_Spawn);
 	int os;
 	// entity os = self;
 	os = G->self.ofs ();
@@ -81,7 +81,7 @@ void VR_MRT_Spawn (float choice, glm::vec3 at)
 void VR_MRT_HuntAll (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MRT_HuntAll, 3);
+	const FnFrame frame (fnum::VR_MRT_HuntAll);
 	float t0, t1;
 	int m;
 	// entity m = findradius(p.origin, 800);
@@ -89,7 +89,7 @@ void VR_MRT_HuntAll (int p)
 	// while(m)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!m) break;
 		// if((m.flags & FL_MONSTER) && m.health > 0)
 		t0 = (float)((int)E(m)->flags & (int)G->FL_MONSTER_);
@@ -114,7 +114,7 @@ void VR_MRT_HuntAll (int p)
 int VR_MRT_Shown (int p, float rule)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MRT_Shown, 3);
+	const FnFrame frame (fnum::VR_MRT_Shown);
 	float t0, t1;
 	int m;
 	// entity m = findradius(p.origin, 800);
@@ -122,7 +122,7 @@ int VR_MRT_Shown (int p, float rule)
 	// while(m)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!m) break;
 		// if((m.flags & FL_MONSTER) && m.health > 0 && m.vr_melee_rule == rule && m.vr_melee_shown > time - 0.5 &&
 		t0 = (float)((int)E(m)->flags & (int)G->FL_MONSTER_);
@@ -164,7 +164,7 @@ int VR_MRT_Shown (int p, float rule)
 void VR_MRT_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MRT_Frame, 5);
+	const FnFrame frame (fnum::VR_MRT_Frame);
 	float c, d, dmg, cone, t0, t1, t4;
 	int p, g_, arc, ag, m, leap, round, shove, os;
 	glm::vec3 to, a, v0;
@@ -332,7 +332,7 @@ void VR_MRT_Frame ()
 	// while(m)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!m) break;
 		// if(m.flags & FL_MONSTER)
 		if ((float)((int)E(m)->flags & (int)G->FL_MONSTER_) != 0.0f)
@@ -430,7 +430,7 @@ void VR_MRT_Frame ()
 void VR_MRT_SwingFrame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MRT_SwingFrame, 4);
+	const FnFrame frame (fnum::VR_MRT_SwingFrame);
 	float c, struck, sent, fast, drawn, remote, t0, t1;
 	int g_, ternary;
 	// entity g = vr_agt_grunt;
@@ -532,7 +532,7 @@ void VR_MRT_SwingFrame ()
 void VR_MRT_ParryFrame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MRT_ParryFrame, 3);
+	const FnFrame frame (fnum::VR_MRT_ParryFrame);
 	float t1 = F(87690); // (read before written on a path: the VM's slot)
 	float d, bestyaw, a, best, woke, chomp, chomping, t0;
 	int p, wasGive, m, os, mon, en, via;
@@ -569,7 +569,7 @@ void VR_MRT_ParryFrame ()
 			a = 0.0f;
 			for (;;)
 			{
-				frame.loop (2);
+				frame.loop ();
 				if (!(a < 360.0f)) break;
 				// makevectors('0 1 0' * (p.angles_y + a));
 				QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * (E(p)->angles.y + a));
@@ -602,7 +602,7 @@ void VR_MRT_ParryFrame ()
 		// while(m)
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!m) break;
 			// if(m.classname == "monster_lostsoul" && m.health > 0 && m.takedamage && vlen(m.origin - p.origin) < best)
 			t0 = QCPP_SEQ(E(m)->classname, QSTR(57087, "monster_lostsoul")) && E(m)->health > 0.0f;
@@ -634,7 +634,7 @@ void VR_MRT_ParryFrame ()
 				// while(m)
 				for (;;)
 				{
-					frame.loop (1);
+					frame.loop ();
 					if (!m) break;
 					// m.takedamage));
 					qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(72856, "meleerules: near you %s health %g takedamage %g"), E(m)->classname.bits (), E(m)->health, E(m)->takedamage)));

@@ -43,7 +43,7 @@ namespace qc
 void cu_W_ChainLightning (glm::vec3 cu_start, int cu_from, float dmg)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_W_ChainLightning, 3);
+	const FnFrame frame (fnum::cu_W_ChainLightning);
 	const Ent self = game::self ();
 	float t2 = F(87873); // (read before written on a path: the VM's slot)
 	float cu_len, cu_dist, cu_dot, cu_zpc, t1;
@@ -61,7 +61,7 @@ void cu_W_ChainLightning (glm::vec3 cu_start, int cu_from, float dmg)
 	// while (cu_head)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!cu_head) break;
 		// if (cu_head != cu_from &&
 		// cu_head.takedamage &&
@@ -152,7 +152,7 @@ void cu_W_ChainLightning (glm::vec3 cu_start, int cu_from, float dmg)
 void cu_LightningBeam (glm::vec3 cu_start, glm::vec3 cu_limit, int cu_from, float cu_damage)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_LightningBeam, 5);
+	const FnFrame frame (fnum::cu_LightningBeam);
 	const Ent self = game::self ();
 	float t5, t6;
 	int cu_targ = I(77361); // (read before written on a path: the VM's slot)
@@ -306,7 +306,7 @@ void cu_LightningBeam (glm::vec3 cu_start, glm::vec3 cu_limit, int cu_from, floa
 void cu_W_FireLightning ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_W_FireLightning, 3);
+	const FnFrame frame (fnum::cu_W_FireLightning);
 	float cu_cells, t0;
 	glm::vec3 cu_org;
 	// if (self.ammo_cells < 1)

@@ -47,7 +47,7 @@ namespace qc
 int VR_WeaponInst_TestDesc (int xInst, float xWid)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_WeaponInst_TestDesc, 2);
+	const FnFrame frame (fnum::VR_WeaponInst_TestDesc);
 	// if(xWid == WID_FIST)
 	if (xWid == 0.0f)
 	{
@@ -62,7 +62,7 @@ int VR_WeaponInst_TestDesc (int xInst, float xWid)
 void VR_WeaponInst_TestList ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_WeaponInst_TestList, 3);
+	const FnFrame frame (fnum::VR_WeaponInst_TestList);
 	const Ent self = game::self ();
 	float t1 = F(83820); // (read before written on a path: the VM's slot)
 	float hs, records, t0;
@@ -101,7 +101,7 @@ void VR_WeaponInst_TestList ()
 	hs = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(hs <= G->QVR_HS_RIGHT_UPPER_HOLSTER_)) break;
 		// if(hs != QVR_HS_HAND_SWITCH && getHolsterWeapon(hs) != WID_FIST)
 		t0 = hs != G->AID_PLASMA_;
@@ -130,7 +130,7 @@ void VR_WeaponInst_TestList ()
 	// while(e)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// records++;
 		records = records + 1.0f;
@@ -143,7 +143,7 @@ void VR_WeaponInst_TestList ()
 	// while(e)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if(vlen(e.origin - self.origin) < 512)
 		t0 = qbi::vlen(E(e)->origin - self->origin) < 512.0f;
@@ -169,7 +169,7 @@ void VR_WeaponInst_TestList ()
 void VR_WeaponInst_Test ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_WeaponInst_Test, 2);
+	const FnFrame frame (fnum::VR_WeaponInst_Test);
 	float t4 = F(77510); // (read before written on a path: the VM's slot)
 	float t12 = F(77518); // (read before written on a path: the VM's slot)
 	float step, slot, hand, ternary, bestDist, t0, t2, t9, t13, t15, t16, t18;
@@ -254,7 +254,7 @@ void VR_WeaponInst_Test ()
 		// while(e)
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!e) break;
 			// if(vlen(e.origin - self.origin) < bestDist)
 			t9 = qbi::vlen(E(e)->origin - E(G->self)->origin) < bestDist;

@@ -58,7 +58,7 @@ namespace qc
 // vr_elite3_test.qc:26
 void ArrayGet_e3_ents (float __indexg)
 {
-	QCPP_ENTERF(25075, 2);
+	QCPP_ENTERF(25075);
 	// entity e3_ents[2];
 	if (!(__indexg < 0.0f))
 	{
@@ -78,7 +78,7 @@ void ArrayGet_e3_ents (float __indexg)
 // vr_elite3_test.qc:22
 void ArrayGet_e3_done (float __indexg)
 {
-	QCPP_ENTERF(25076, 2);
+	QCPP_ENTERF(25076);
 	// float e3_done[2];             // (ordinary, elite) this trial: 0 going, 1 recovered or standing, 2 fell
 	if (!(__indexg < 0.0f))
 	{
@@ -98,7 +98,7 @@ void ArrayGet_e3_done (float __indexg)
 // vr_elite3_test.qc:23
 void ArrayGet_e3_rose (float __indexg)
 {
-	QCPP_ENTERF(25077, 2);
+	QCPP_ENTERF(25077);
 	// float e3_took[2], e3_rose[2]; // this trial: s to its outcome, s to its get-up due
 	if (!(__indexg < 0.0f))
 	{
@@ -118,7 +118,7 @@ void ArrayGet_e3_rose (float __indexg)
 // vr_elite3_test.qc:23
 void ArraySet_e3_rose (float indexs___, float value___)
 {
-	QCPP_ENTERF(25078, 2);
+	QCPP_ENTERF(25078);
 	// float e3_took[2], e3_rose[2]; // this trial: s to its outcome, s to its get-up due
 	if (!(indexs___ < 0.0f))
 	{
@@ -143,7 +143,7 @@ void ArraySet_e3_rose (float indexs___, float value___)
 // vr_elite3_test.qc:22
 void ArraySet_e3_done (float indexs___, float value___)
 {
-	QCPP_ENTERF(25079, 2);
+	QCPP_ENTERF(25079);
 	// float e3_done[2];             // (ordinary, elite) this trial: 0 going, 1 recovered or standing, 2 fell
 	if (!(indexs___ < 0.0f))
 	{
@@ -168,7 +168,7 @@ void ArraySet_e3_done (float indexs___, float value___)
 // vr_elite3_test.qc:23
 void ArraySet_e3_took (float indexs___, float value___)
 {
-	QCPP_ENTERF(25080, 2);
+	QCPP_ENTERF(25080);
 	// float e3_took[2], e3_rose[2]; // this trial: s to its outcome, s to its get-up due
 	if (!(indexs___ < 0.0f))
 	{
@@ -193,7 +193,7 @@ void ArraySet_e3_took (float indexs___, float value___)
 // vr_elite3_test.qc:24
 void ArrayGet_e3_n (float __indexg)
 {
-	QCPP_ENTERF(25081, 2);
+	QCPP_ENTERF(25081);
 	// float e3_sum[2], e3_risesum[2], e3_n[2];
 	if (!(__indexg < 0.0f))
 	{
@@ -213,7 +213,7 @@ void ArrayGet_e3_n (float __indexg)
 // vr_elite3_test.qc:24
 void ArrayGet_e3_sum (float __indexg)
 {
-	QCPP_ENTERF(25082, 2);
+	QCPP_ENTERF(25082);
 	// float e3_sum[2], e3_risesum[2], e3_n[2];
 	if (!(__indexg < 0.0f))
 	{
@@ -233,7 +233,7 @@ void ArrayGet_e3_sum (float __indexg)
 // vr_elite3_test.qc:24
 void ArraySet_e3_sum (float indexs___, float value___)
 {
-	QCPP_ENTERF(25083, 2);
+	QCPP_ENTERF(25083);
 	// float e3_sum[2], e3_risesum[2], e3_n[2];
 	if (!(indexs___ < 0.0f))
 	{
@@ -258,7 +258,7 @@ void ArraySet_e3_sum (float indexs___, float value___)
 // vr_elite3_test.qc:24
 void ArrayGet_e3_risesum (float __indexg)
 {
-	QCPP_ENTERF(25084, 2);
+	QCPP_ENTERF(25084);
 	// float e3_sum[2], e3_risesum[2], e3_n[2];
 	if (!(__indexg < 0.0f))
 	{
@@ -278,7 +278,7 @@ void ArrayGet_e3_risesum (float __indexg)
 // vr_elite3_test.qc:24
 void ArraySet_e3_risesum (float indexs___, float value___)
 {
-	QCPP_ENTERF(25085, 2);
+	QCPP_ENTERF(25085);
 	// float e3_sum[2], e3_risesum[2], e3_n[2];
 	if (!(indexs___ < 0.0f))
 	{
@@ -303,7 +303,7 @@ void ArraySet_e3_risesum (float indexs___, float value___)
 // vr_elite3_test.qc:23
 void ArrayGet_e3_took (float __indexg)
 {
-	QCPP_ENTERF(25086, 2);
+	QCPP_ENTERF(25086);
 	// float e3_took[2], e3_rose[2]; // this trial: s to its outcome, s to its get-up due
 	if (!(__indexg < 0.0f))
 	{
@@ -323,7 +323,7 @@ void ArrayGet_e3_took (float __indexg)
 // vr_elite3_test.qc:24
 void ArraySet_e3_n (float indexs___, float value___)
 {
-	QCPP_ENTERF(25087, 2);
+	QCPP_ENTERF(25087);
 	// float e3_sum[2], e3_risesum[2], e3_n[2];
 	if (!(indexs___ < 0.0f))
 	{
@@ -350,7 +350,7 @@ void ArraySet_e3_n (float indexs___, float value___)
 void VR_E3_Spawn ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_E3_Spawn, 6);
+	const FnFrame frame (fnum::VR_E3_Spawn);
 	// vr_att_dist = 200;
 	G->vr_att_dist = 200.0f;
 	// e3_ents[0] = VR_ATT_Spawn(0, WID_SHOTGUN, -70, 0);
@@ -384,7 +384,7 @@ void VR_E3_Spawn ()
 void VR_E3_Clear ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_E3_Clear, 2);
+	const FnFrame frame (fnum::VR_E3_Clear);
 	// VR_AGT_Remove(e3_ents[0]);
 	I(OFS_PARM0) = G->e3_ents[0];
 	QCPP_CALL(724418, 1, qct::VR_AGT_Remove);
@@ -401,7 +401,7 @@ void VR_E3_Clear ()
 void VR_E3_Thresholds ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_E3_Thresholds, 4);
+	const FnFrame frame (fnum::VR_E3_Thresholds);
 	float steady, getup, recover, tier, speed, elite, t0, t1, t2;
 	int n, e, body;
 	// entity n = e3_ents[0];
@@ -509,7 +509,7 @@ void VR_E3_Thresholds ()
 void VR_E3_Watch (float i)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_E3_Watch, 2);
+	const FnFrame frame (fnum::VR_E3_Watch);
 	float t0, t1;
 	int g_;
 	// entity g = e3_ents[i];
@@ -558,7 +558,7 @@ void VR_E3_Watch (float i)
 void VR_E3_Begin ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_E3_Begin, 3);
+	const FnFrame frame (fnum::VR_E3_Begin);
 	float t1 = F(87717); // (read before written on a path: the VM's slot)
 	float i, t0;
 	int g_;
@@ -570,7 +570,7 @@ void VR_E3_Begin ()
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < 2.0f)) break;
 		// entity g = e3_ents[i];
 		g_ = (qc::ArrayGet_e3_ents(i), I(OFS_RETURN));
@@ -611,13 +611,13 @@ void VR_E3_Begin ()
 void VR_E3_Over ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_E3_Over, 1);
+	const FnFrame frame (fnum::VR_E3_Over);
 	float i, want, ternary, rise0, rise1, ternary_77504, ternary_77505, t0, t1, t2;
 	// for(i = 0; i < 2; i++)
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < 2.0f)) break;
 		// if(e3_n[i] > 0)
 		t0 = (qc::ArrayGet_e3_n(i), F(OFS_RETURN)) > 0.0f;
@@ -714,7 +714,7 @@ void VR_E3_Over ()
 void VR_E3_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_E3_Frame, 4);
+	const FnFrame frame (fnum::VR_E3_Frame);
 	float i, timedOut, t0, t2;
 	int ternary, ternary_77502, ternary_77503, ternary_77504;
 	// if(e3_frames == 0 && e3_case == 0)
@@ -804,7 +804,7 @@ void VR_E3_Frame ()
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < 2.0f)) break;
 		// i ? "elite" : "ordinary", e3_done[i] == 1 ? "up" : e3_done[i] == 2 ? "fell" : "still going", e3_took[i], e3_rose[i],
 		if (i != 0.0f)
@@ -862,7 +862,7 @@ void VR_E3_Frame ()
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < 2.0f)) break;
 		// if(e3_done[i] == 1)
 		t0 = (qc::ArrayGet_e3_done(i), F(OFS_RETURN)) == 1.0f;

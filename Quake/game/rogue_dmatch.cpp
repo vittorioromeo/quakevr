@@ -53,7 +53,7 @@ namespace qc
 void tag_token_respawn ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::tag_token_respawn, 4);
+	const FnFrame frame (fnum::tag_token_respawn);
 	int spawnPoint, tagToken;
 	// tagToken = find(world, classname, "dmatch_tag_token");
 	tagToken = QBUILTINI(qb::find, G->world, fld::classname, QSTR(62322, "dmatch_tag_token"));
@@ -88,7 +88,7 @@ void tag_token_respawn ()
 void tag_token_fall ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::tag_token_fall, 8);
+	const FnFrame frame (fnum::tag_token_fall);
 	const Ent self = game::self ();
 	// self.tag_frags = 0;
 	self.set (&qfields::tag_frags, 0.0f);
@@ -105,7 +105,7 @@ void tag_token_fall ()
 void tag_token_drop ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::tag_token_drop, 4);
+	const FnFrame frame (fnum::tag_token_drop);
 	int tagToken;
 	// tagToken = find(world, classname, "dmatch_tag_token");
 	tagToken = QBUILTINI(qb::find, G->world, fld::classname, QSTR(62322, "dmatch_tag_token"));
@@ -138,7 +138,7 @@ void tag_token_drop ()
 void tag_token_think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::tag_token_think, 4);
+	const FnFrame frame (fnum::tag_token_think);
 	const Ent self = game::self ();
 	// if(self.owner.health > 0)
 	if (E(self->owner)->health > 0.0f)
@@ -171,7 +171,7 @@ void tag_token_think ()
 void tag_token_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::tag_token_touch, 3);
+	const FnFrame frame (fnum::tag_token_touch);
 	const Ent self = game::self ();
 	// if(other.classname != "player")
 	if (QI(QCPP_SNE(E(G->other)->classname, QSTR(53483, "player"))))
@@ -211,7 +211,7 @@ The deathmatch tag token.
 void dmatch_tag_token ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::dmatch_tag_token, 5);
+	const FnFrame frame (fnum::dmatch_tag_token);
 	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/sphere.mdl", "sound/runes/end1.wav", "", ""), "Rogue")) { return; }
@@ -251,7 +251,7 @@ void dmatch_tag_token ()
 void dmatch_score (int targ, int attacker)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::dmatch_score, 2);
+	const FnFrame frame (fnum::dmatch_score);
 	int tagToken;
 	// if(teamplay == TEAM_DMATCH_TAG)
 	if (G->teamplay == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)

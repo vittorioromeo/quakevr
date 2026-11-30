@@ -78,7 +78,7 @@ namespace qc
 void door_blocked ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::door_blocked, 2);
+	const FnFrame frame (fnum::door_blocked);
 	float t0, t1;
 	// VR_Shaft_Blocked(other); // QVR: a monster in the way walks out of a lift door's shaft (vr_ai_props.qc); the bounce is Quake's
 	qc::VR_Shaft_Blocked(G->other.ofs ());
@@ -116,7 +116,7 @@ void door_blocked ()
 void door_hit_top ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::door_hit_top, 6);
+	const FnFrame frame (fnum::door_hit_top);
 	const Ent self = game::self ();
 	float t1 = F(80749); // (read before written on a path: the VM's slot)
 	int t0;
@@ -153,7 +153,7 @@ void door_hit_top ()
 void door_hit_bottom ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::door_hit_bottom, 6);
+	const FnFrame frame (fnum::door_hit_bottom);
 	const Ent self = game::self ();
 	// sound(self, CHAN_VOICE, self.noise1, 1, ATTN_NORM);
 	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise1.bits ()), 1.0f, G->TRUE_);
@@ -166,7 +166,7 @@ void door_hit_bottom ()
 void door_go_down ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::door_go_down, 6);
+	const FnFrame frame (fnum::door_go_down);
 	const Ent self = game::self ();
 	float returnSpeed, ternary, t0;
 	// sound(self, CHAN_VOICE, self.noise2, 1, ATTN_NORM);
@@ -214,7 +214,7 @@ void door_go_down ()
 void door_go_up ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::door_go_up, 3);
+	const FnFrame frame (fnum::door_go_up);
 	const Ent self = game::self ();
 	float t0, t1;
 	// if(self.state == STATE_UP)
@@ -257,7 +257,7 @@ void door_go_up ()
 void door_fire ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::door_fire, 3);
+	const FnFrame frame (fnum::door_fire);
 	float t1 = F(80749); // (read before written on a path: the VM's slot)
 	int oself, starte, t0;
 	// if(self.owner != self)
@@ -313,7 +313,7 @@ void door_fire ()
 			starte = G->self.ofs ();
 			// door_go_down();
 s184328:
-			frame.loop (1);
+			frame.loop ();
 			qc::door_go_down();
 			// self = self.enemy;
 			G->self = E(G->self)->enemy;
@@ -329,7 +329,7 @@ s184328:
 	starte = G->self.ofs ();
 	// door_go_up();
 s184337:
-	frame.loop (1);
+	frame.loop ();
 	qc::door_go_up();
 	// self = self.enemy;
 	G->self = E(G->self)->enemy;
@@ -344,7 +344,7 @@ s184337:
 void door_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::door_use, 11);
+	const FnFrame frame (fnum::door_use);
 	int oself;
 	// self.message = "";            // door message are for touch only
 	game::self ().set (&qfields::message, game::Str (QSTR(53425, "")));
@@ -367,7 +367,7 @@ void door_use ()
 void door_trigger_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::door_trigger_touch, 3);
+	const FnFrame frame (fnum::door_trigger_touch);
 	// if(other.health <= 0)
 	if (E(G->other)->health <= 0.0f)
 	{
@@ -395,7 +395,7 @@ void door_trigger_touch ()
 void door_killed ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::door_killed, 8);
+	const FnFrame frame (fnum::door_killed);
 	int oself;
 	// oself = self;
 	oself = G->self.ofs ();
@@ -416,7 +416,7 @@ void door_killed ()
 void door_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::door_touch, 3);
+	const FnFrame frame (fnum::door_touch);
 	const Ent self = game::self ();
 	float ternary, t1;
 	int t0;
@@ -563,7 +563,7 @@ s184507:
 int spawn_field (glm::vec3 fmins, glm::vec3 fmaxs)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::spawn_field, 1);
+	const FnFrame frame (fnum::spawn_field);
 	const Ent self = game::self ();
 	int trigger;
 	glm::vec3 t1, t2;
@@ -601,7 +601,7 @@ int spawn_field (glm::vec3 fmins, glm::vec3 fmaxs)
 float EntitiesTouching (int e1, int e2)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::EntitiesTouching, 4);
+	const FnFrame frame (fnum::EntitiesTouching);
 	// if(e1.mins_x > e2.maxs_x)
 	if (E(e1)->mins.x > E(e2)->maxs.x)
 	{
@@ -646,7 +646,7 @@ float EntitiesTouching (int e1, int e2)
 void LinkDoors ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::LinkDoors, 2);
+	const FnFrame frame (fnum::LinkDoors);
 	int t7 = I(80749); // (read before written on a path: the VM's slot)
 	int t, starte, t0;
 	glm::vec3 cmins, cmaxs;
@@ -676,7 +676,7 @@ void LinkDoors ()
 	// self.owner = starte;            // master door
 	for (;;)
 	{
-		frame.loop (5);
+		frame.loop ();
 		game::self ().set (&qfields::owner, Ent (starte));
 		// if(self.health)
 		if (E(G->self)->health != 0.0f)
@@ -831,7 +831,7 @@ Key doors are allways wait -1.
 void func_door ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::func_door, 1);
+	const FnFrame frame (fnum::func_door);
 	const Ent self = game::self ();
 	float t3 = F(80749); // (read before written on a path: the VM's slot)
 	float mgExplicitMove, t2;
@@ -1088,7 +1088,7 @@ void func_door ()
 void fd_secret_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::fd_secret_use, 6);
+	const FnFrame frame (fnum::fd_secret_use);
 	const Ent self = game::self ();
 	float t0;
 	int t1;
@@ -1185,7 +1185,7 @@ void fd_secret_use ()
 // doors.qc:728
 void fd_secret_use_pain (int, float)
 {
-	const FnFrame frame (fnum::fd_secret_use_pain, 1);
+	const FnFrame frame (fnum::fd_secret_use_pain);
 	// fd_secret_use();
 	qc::fd_secret_use();
 	// }
@@ -1195,7 +1195,7 @@ void fd_secret_use_pain (int, float)
 void fd_secret_move1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::fd_secret_move1, 12);
+	const FnFrame frame (fnum::fd_secret_move1);
 	const Ent self = game::self ();
 	// self.nextthink = self.ltime + 1.0;
 	self.set (&qfields::nextthink, self->ltime + 1.0f);
@@ -1210,7 +1210,7 @@ void fd_secret_move1 ()
 void fd_secret_move2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::fd_secret_move2, 6);
+	const FnFrame frame (fnum::fd_secret_move2);
 	const Ent self = game::self ();
 	// sound(self, CHAN_VOICE, self.noise2, 1, ATTN_NORM);
 	F(OFS_PARM2) = self->noise2.bits ();
@@ -1231,7 +1231,7 @@ void fd_secret_move2 ()
 void fd_secret_move3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::fd_secret_move3, 6);
+	const FnFrame frame (fnum::fd_secret_move3);
 	const Ent self = game::self ();
 	float t0;
 	// sound(self, CHAN_VOICE, self.noise3, 1, ATTN_NORM);
@@ -1252,7 +1252,7 @@ void fd_secret_move3 ()
 void fd_secret_move4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::fd_secret_move4, 6);
+	const FnFrame frame (fnum::fd_secret_move4);
 	const Ent self = game::self ();
 	// sound(self, CHAN_VOICE, self.noise2, 1, ATTN_NORM);
 	F(OFS_PARM2) = self->noise2.bits ();
@@ -1273,7 +1273,7 @@ void fd_secret_move4 ()
 void fd_secret_move5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::fd_secret_move5, 12);
+	const FnFrame frame (fnum::fd_secret_move5);
 	const Ent self = game::self ();
 	// self.nextthink = self.ltime + 1.0;
 	self.set (&qfields::nextthink, self->ltime + 1.0f);
@@ -1288,7 +1288,7 @@ void fd_secret_move5 ()
 void fd_secret_move6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::fd_secret_move6, 6);
+	const FnFrame frame (fnum::fd_secret_move6);
 	const Ent self = game::self ();
 	// sound(self, CHAN_VOICE, self.noise2, 1, ATTN_NORM);
 	F(OFS_PARM2) = self->noise2.bits ();
@@ -1309,7 +1309,7 @@ void fd_secret_move6 ()
 void fd_secret_done ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::fd_secret_done, 3);
+	const FnFrame frame (fnum::fd_secret_done);
 	const Ent self = game::self ();
 	float t1 = F(80749); // (read before written on a path: the VM's slot)
 	int t0;
@@ -1337,7 +1337,7 @@ void fd_secret_done ()
 void secret_blocked ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::secret_blocked, 3);
+	const FnFrame frame (fnum::secret_blocked);
 	// if(time < self.attack_finished)
 	if (G->time < E(G->self)->attack_finished)
 	{
@@ -1355,7 +1355,7 @@ void secret_blocked ()
 void secret_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::secret_touch, 3);
+	const FnFrame frame (fnum::secret_touch);
 	const Ent self = game::self ();
 	// if(other.classname != "player")
 	if (QI(QCPP_SNE(E(G->other)->classname, QSTR(53483, "player"))))
@@ -1402,7 +1402,7 @@ If a secret door has a targetname, it will only be opened by it's botton or trig
 void func_door_secret ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::func_door_secret, 3);
+	const FnFrame frame (fnum::func_door_secret);
 	const Ent self = game::self ();
 	float t0, t1;
 	glm::vec3 v0;

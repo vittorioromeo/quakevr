@@ -56,7 +56,7 @@ namespace qc
 void VR_E8_Begin ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_E8_Begin, 3);
+	const FnFrame frame (fnum::VR_E8_Begin);
 	// VR_Test_BeginFlags("embed1108", VR_TEST_LOUD);
 	I(OFS_PARM0) = QSTR(59696, "embed1108");
 	F(OFS_PARM1) = G->TRUE_;
@@ -92,7 +92,7 @@ void VR_E8_Begin ()
 void VR_E8_Next ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_E8_Next, 3);
+	const FnFrame frame (fnum::VR_E8_Next);
 	// localcmd(sprintf("tune vr_embed_brake %g\n", vr_e8_brake));
 	I(OFS_PARM0) = QSTR(59697, "tune vr_embed_brake %g\n");
 	F(OFS_PARM1) = G->vr_e8_brake;
@@ -108,7 +108,7 @@ void VR_E8_Next ()
 void VR_E8_Step ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_E8_Step, 3);
+	const FnFrame frame (fnum::VR_E8_Step);
 	float t4 = F(77556); // (read before written on a path: the VM's slot)
 	float t10 = F(85061); // (read before written on a path: the VM's slot)
 	float t, b, k, before, dummy, wid, ternary, ternary_77524, ternary_77527, off, along, behind, t0, t1, t2;
@@ -162,7 +162,7 @@ void VR_E8_Step ()
 			k = 0.0f;
 			for (;;)
 			{
-				frame.loop (2);
+				frame.loop ();
 				if (!(k < 24.0f)) break;
 				// if(b & VR_AgArmor_Bit(k))
 				t0 = (float)((int)b & (int)qc::VR_AgArmor_Bit(k));

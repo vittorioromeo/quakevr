@@ -60,7 +60,7 @@ namespace qc
 void VR_CrouchTest_Run ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_CrouchTest_Run, 2);
+	const FnFrame frame (fnum::VR_CrouchTest_Run);
 	float n, yaw, health0, armor0, aim, i, took, eye, ternary, ternary_77535, t0;
 	int player, oldself, grunt;
 	glm::vec3 fwd, from, at, dir, src, d, flat, to;
@@ -119,7 +119,7 @@ void VR_CrouchTest_Run ()
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < n)) break;
 		// makevectors(self.angles);
 		QBUILTIN(qb::makevectors, E(G->self)->angles);
@@ -185,7 +185,7 @@ void VR_CrouchTest_Run ()
 void VR_CrouchTest_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_CrouchTest_Frame, 2);
+	const FnFrame frame (fnum::VR_CrouchTest_Frame);
 	float t0;
 	// if(!cvar_hget(cvarh_vr_crouch_test))
 	t0 = qbi::cvar_hget(G->cvarh_vr_crouch_test);
@@ -205,7 +205,7 @@ void VR_CrouchTest_Frame ()
 void VR_SphitTest_Run ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SphitTest_Run, 4);
+	const FnFrame frame (fnum::VR_SphitTest_Run);
 	float yaw, health0, armor0, hits, shots, dy, dz;
 	int player, oldself, grunt;
 	glm::vec3 fwd, from, at, side, src, aimat;
@@ -263,13 +263,13 @@ void VR_SphitTest_Run ()
 	dy = -24.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(dy <= 24.0f)) break;
 		// for(float dz = -24; dz <= 40; dz = dz + 4)
 		dz = -24.0f;
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(dz <= 40.0f)) break;
 			// player.health = 10000;
 			Ent (player).set (&qfields::health, 10000.0f);
@@ -319,13 +319,13 @@ void VR_SphitTest_Run ()
 void VR_SphitTest_RemoveWall ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SphitTest_RemoveWall, 4);
+	const FnFrame frame (fnum::VR_SphitTest_RemoveWall);
 	int w;
 	// for(entity w = find(world, classname, "sphitwall"); w; w = find(w, classname, "sphitwall"))
 	w = QBUILTINI(qb::find, G->world, fld::classname, QSTR(60481, "sphitwall"));
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!w) break;
 		// remove(w);
 		QBUILTIN(qb::remove, w);
@@ -339,7 +339,7 @@ void VR_SphitTest_RemoveWall ()
 void VR_SphitTest_Lean (float edge)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SphitTest_Lean, 4);
+	const FnFrame frame (fnum::VR_SphitTest_Lean);
 	float k, sees, health0, armor0, hits, shots, dx, dz, t6;
 	int player, wall, oldself, grunt;
 	glm::vec3 o, at, src, aimat;
@@ -355,7 +355,7 @@ void VR_SphitTest_Lean (float edge)
 	k = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(k < 6.0f)) break;
 		// entity wall = spawn();
 		wall = QBUILTINI(qb::spawn);
@@ -419,13 +419,13 @@ void VR_SphitTest_Lean (float edge)
 	dx = -24.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(dx <= 24.0f)) break;
 		// for(float dz = -24; dz <= 40; dz = dz + 4)
 		dz = -24.0f;
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(dz <= 40.0f)) break;
 			// player.health = 10000;
 			Ent (player).set (&qfields::health, 10000.0f);
@@ -476,7 +476,7 @@ void VR_SphitTest_Lean (float edge)
 void VR_SphitTest_Wall (int player, float edge, float ahead)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SphitTest_Wall, 1);
+	const FnFrame frame (fnum::VR_SphitTest_Wall);
 	float k, t3;
 	int wall;
 	glm::vec3 o;
@@ -484,7 +484,7 @@ void VR_SphitTest_Wall (int player, float edge, float ahead)
 	k = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(k < 6.0f)) break;
 		// entity wall = spawn();
 		wall = QBUILTINI(qb::spawn);
@@ -517,7 +517,7 @@ void VR_SphitTest_Wall (int player, float edge, float ahead)
 void VR_SphitDps_End (int)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SphitDps_End, 1);
+	const FnFrame frame (fnum::VR_SphitDps_End);
 	float dps, ternary;
 	// if(vr_sphitdps_grunt)
 	if (G->vr_sphitdps_grunt)
@@ -589,7 +589,7 @@ void VR_SphitDps_End (int)
 void VR_SphitDps_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SphitDps_Frame, 4);
+	const FnFrame frame (fnum::VR_SphitDps_Frame);
 	float t0, t1;
 	int player, ternary, oldself;
 	// entity player = VR_Player();
@@ -714,7 +714,7 @@ void VR_SphitDps_Frame ()
 void VR_SphitTest_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SphitTest_Frame, 1);
+	const FnFrame frame (fnum::VR_SphitTest_Frame);
 	float e, t0;
 	// VR_SphitDps_Frame();
 	qc::VR_SphitDps_Frame();
@@ -733,7 +733,7 @@ void VR_SphitTest_Frame ()
 		e = -16.0f;
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(e <= 16.0f)) break;
 			// VR_SphitTest_Lean(e);
 			qc::VR_SphitTest_Lean(e);

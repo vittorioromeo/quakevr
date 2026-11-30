@@ -344,7 +344,7 @@ namespace qc
 void ad_zombiek_standB1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standB1, 2);
+	const FnFrame frame (fnum::ad_zombiek_standB1);
 	// void() ad_zombiek_standB1 =[ $idleb1,  ad_zombiek_standB2 ] {ad_ai_stand();};
 	QCPP_STATE(203.0f, G->ad_zombiek_standB2);
 	QCPP_CALL(589578, 0, qct::ad_ai_stand);
@@ -354,7 +354,7 @@ void ad_zombiek_standB1 ()
 void ad_zombiek_standB2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standB2, 2);
+	const FnFrame frame (fnum::ad_zombiek_standB2);
 	// void() ad_zombiek_standB2 =[ $idleb2,  ad_zombiek_standB3 ] {ad_ai_stand();};
 	QCPP_STATE(204.0f, G->ad_zombiek_standB3);
 	QCPP_CALL(589581, 0, qct::ad_ai_stand);
@@ -364,7 +364,7 @@ void ad_zombiek_standB2 ()
 void ad_zombiek_standB3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standB3, 2);
+	const FnFrame frame (fnum::ad_zombiek_standB3);
 	// void() ad_zombiek_standB3 =[ $idleb3,  ad_zombiek_standB4 ] {ad_ai_stand();};
 	QCPP_STATE(205.0f, G->ad_zombiek_standB4);
 	QCPP_CALL(589584, 0, qct::ad_ai_stand);
@@ -374,7 +374,7 @@ void ad_zombiek_standB3 ()
 void ad_zombiek_standB4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standB4, 2);
+	const FnFrame frame (fnum::ad_zombiek_standB4);
 	// void() ad_zombiek_standB4 =[ $idleb4,  ad_zombiek_standB5 ] {ad_ai_stand();};
 	QCPP_STATE(206.0f, G->ad_zombiek_standB5);
 	QCPP_CALL(589587, 0, qct::ad_ai_stand);
@@ -384,7 +384,7 @@ void ad_zombiek_standB4 ()
 void ad_zombiek_standB5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standB5, 2);
+	const FnFrame frame (fnum::ad_zombiek_standB5);
 	// void() ad_zombiek_standB5 =[ $idleb5,  ad_zombiek_standB6 ] {ad_ai_stand();};
 	QCPP_STATE(207.0f, G->ad_zombiek_standB6);
 	QCPP_CALL(589590, 0, qct::ad_ai_stand);
@@ -394,7 +394,7 @@ void ad_zombiek_standB5 ()
 void ad_zombiek_standB6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standB6, 2);
+	const FnFrame frame (fnum::ad_zombiek_standB6);
 	// void() ad_zombiek_standB6 =[ $idleb6,  ad_zombiek_standB7 ] {ad_ai_stand();};
 	QCPP_STATE(208.0f, G->ad_zombiek_standB7);
 	QCPP_CALL(589593, 0, qct::ad_ai_stand);
@@ -404,7 +404,7 @@ void ad_zombiek_standB6 ()
 void ad_zombiek_standB7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standB7, 2);
+	const FnFrame frame (fnum::ad_zombiek_standB7);
 	// void() ad_zombiek_standB7 =[ $idleb7,  ad_zombiek_standB8 ] {ad_ai_stand();};
 	QCPP_STATE(209.0f, G->ad_zombiek_standB8);
 	QCPP_CALL(589596, 0, qct::ad_ai_stand);
@@ -414,7 +414,7 @@ void ad_zombiek_standB7 ()
 void ad_zombiek_standB8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standB8, 2);
+	const FnFrame frame (fnum::ad_zombiek_standB8);
 	// void() ad_zombiek_standB8 =[ $idleb8,  ad_zombiek_standB9 ] {ad_ai_stand();};
 	QCPP_STATE(210.0f, G->ad_zombiek_standB9);
 	QCPP_CALL(589599, 0, qct::ad_ai_stand);
@@ -424,7 +424,7 @@ void ad_zombiek_standB8 ()
 void ad_zombiek_standB9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standB9, 2);
+	const FnFrame frame (fnum::ad_zombiek_standB9);
 	// void() ad_zombiek_standB9 =[ $idleb9,  ad_zombiek_standB10 ] {ad_ai_stand();};
 	QCPP_STATE(211.0f, G->ad_zombiek_standB10);
 	QCPP_CALL(589602, 0, qct::ad_ai_stand);
@@ -434,7 +434,7 @@ void ad_zombiek_standB9 ()
 void ad_zombiek_standB10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standB10, 2);
+	const FnFrame frame (fnum::ad_zombiek_standB10);
 	// void() ad_zombiek_standB10 =[ $idleb10,  ad_zombiek_standB11 ] {ad_ai_stand();};
 	QCPP_STATE(212.0f, G->ad_zombiek_standB11);
 	QCPP_CALL(589605, 0, qct::ad_ai_stand);
@@ -444,7 +444,7 @@ void ad_zombiek_standB10 ()
 void ad_zombiek_standB11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standB11, 2);
+	const FnFrame frame (fnum::ad_zombiek_standB11);
 	// void() ad_zombiek_standB11 =[ $idleb11,  ad_zombiek_standB12 ] {ad_ai_stand();};
 	QCPP_STATE(213.0f, G->ad_zombiek_standB12);
 	QCPP_CALL(589608, 0, qct::ad_ai_stand);
@@ -454,7 +454,7 @@ void ad_zombiek_standB11 ()
 void ad_zombiek_standB12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standB12, 2);
+	const FnFrame frame (fnum::ad_zombiek_standB12);
 	// void() ad_zombiek_standB12 =[ $idleb12,  ad_zombiek_standB13 ] {ad_ai_stand();};
 	QCPP_STATE(214.0f, G->ad_zombiek_standB13);
 	QCPP_CALL(589611, 0, qct::ad_ai_stand);
@@ -464,7 +464,7 @@ void ad_zombiek_standB12 ()
 void ad_zombiek_standB13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standB13, 2);
+	const FnFrame frame (fnum::ad_zombiek_standB13);
 	// void() ad_zombiek_standB13 =[ $idleb13,  ad_zombiek_standB14 ] {ad_ai_stand();};
 	QCPP_STATE(215.0f, G->ad_zombiek_standB14);
 	QCPP_CALL(589614, 0, qct::ad_ai_stand);
@@ -474,7 +474,7 @@ void ad_zombiek_standB13 ()
 void ad_zombiek_standB14 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standB14, 2);
+	const FnFrame frame (fnum::ad_zombiek_standB14);
 	// void() ad_zombiek_standB14 =[ $idleb14,  ad_zombiek_standB15 ] {ad_ai_stand();};
 	QCPP_STATE(216.0f, G->ad_zombiek_standB15);
 	QCPP_CALL(589617, 0, qct::ad_ai_stand);
@@ -484,7 +484,7 @@ void ad_zombiek_standB14 ()
 void ad_zombiek_standB15 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standB15, 2);
+	const FnFrame frame (fnum::ad_zombiek_standB15);
 	// void() ad_zombiek_standB15 =[ $idleb15,  ad_zombiek_standB16 ] {ad_ai_stand();};
 	QCPP_STATE(217.0f, G->ad_zombiek_standB16);
 	QCPP_CALL(589620, 0, qct::ad_ai_stand);
@@ -494,7 +494,7 @@ void ad_zombiek_standB15 ()
 void ad_zombiek_standB16 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standB16, 2);
+	const FnFrame frame (fnum::ad_zombiek_standB16);
 	// void() ad_zombiek_standB16 =[ $idleb16,  ad_zombiek_standB17 ] {ad_ai_stand();};
 	QCPP_STATE(218.0f, G->ad_zombiek_standB17);
 	QCPP_CALL(589623, 0, qct::ad_ai_stand);
@@ -504,7 +504,7 @@ void ad_zombiek_standB16 ()
 void ad_zombiek_standB17 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standB17, 2);
+	const FnFrame frame (fnum::ad_zombiek_standB17);
 	// void() ad_zombiek_standB17 =[ $idleb17,  ad_zombiek_standB18 ] {ad_ai_stand();};
 	QCPP_STATE(219.0f, G->ad_zombiek_standB18);
 	QCPP_CALL(589626, 0, qct::ad_ai_stand);
@@ -514,7 +514,7 @@ void ad_zombiek_standB17 ()
 void ad_zombiek_standB18 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standB18, 2);
+	const FnFrame frame (fnum::ad_zombiek_standB18);
 	// void() ad_zombiek_standB18 =[ $idleb18,  ad_zombiek_standB19 ] {ad_ai_stand();};
 	QCPP_STATE(220.0f, G->ad_zombiek_standB19);
 	QCPP_CALL(589629, 0, qct::ad_ai_stand);
@@ -524,7 +524,7 @@ void ad_zombiek_standB18 ()
 void ad_zombiek_standB19 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standB19, 2);
+	const FnFrame frame (fnum::ad_zombiek_standB19);
 	// void() ad_zombiek_standB19 =[ $idleb19,  ad_zombiek_standB20 ] {ad_ai_stand();};
 	QCPP_STATE(221.0f, G->ad_zombiek_standB20);
 	QCPP_CALL(589632, 0, qct::ad_ai_stand);
@@ -534,7 +534,7 @@ void ad_zombiek_standB19 ()
 void ad_zombiek_standB20 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standB20, 2);
+	const FnFrame frame (fnum::ad_zombiek_standB20);
 	// void() ad_zombiek_standB20 =[ $idleb20,  ad_zombiek_stand1 ] {ad_ai_stand();};
 	QCPP_STATE(222.0f, G->ad_zombiek_stand1);
 	QCPP_CALL(589635, 0, qct::ad_ai_stand);
@@ -544,7 +544,7 @@ void ad_zombiek_standB20 ()
 void ad_zombiek_standC1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standC1, 2);
+	const FnFrame frame (fnum::ad_zombiek_standC1);
 	// void() ad_zombiek_standC1 =[ $idlec1,  ad_zombiek_standC2 ] {ad_ai_stand();};
 	QCPP_STATE(223.0f, G->ad_zombiek_standC2);
 	QCPP_CALL(589638, 0, qct::ad_ai_stand);
@@ -554,7 +554,7 @@ void ad_zombiek_standC1 ()
 void ad_zombiek_standC2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standC2, 2);
+	const FnFrame frame (fnum::ad_zombiek_standC2);
 	// void() ad_zombiek_standC2 =[ $idlec2,  ad_zombiek_standC3 ] {ad_ai_stand();};
 	QCPP_STATE(224.0f, G->ad_zombiek_standC3);
 	QCPP_CALL(589641, 0, qct::ad_ai_stand);
@@ -564,7 +564,7 @@ void ad_zombiek_standC2 ()
 void ad_zombiek_standC3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standC3, 2);
+	const FnFrame frame (fnum::ad_zombiek_standC3);
 	// void() ad_zombiek_standC3 =[ $idlec3,  ad_zombiek_standC4 ] {ad_ai_stand();};
 	QCPP_STATE(225.0f, G->ad_zombiek_standC4);
 	QCPP_CALL(589644, 0, qct::ad_ai_stand);
@@ -574,7 +574,7 @@ void ad_zombiek_standC3 ()
 void ad_zombiek_standC4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standC4, 2);
+	const FnFrame frame (fnum::ad_zombiek_standC4);
 	// void() ad_zombiek_standC4 =[ $idlec4,  ad_zombiek_standC5 ] {ad_ai_stand();};
 	QCPP_STATE(226.0f, G->ad_zombiek_standC5);
 	QCPP_CALL(589647, 0, qct::ad_ai_stand);
@@ -584,7 +584,7 @@ void ad_zombiek_standC4 ()
 void ad_zombiek_standC5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standC5, 2);
+	const FnFrame frame (fnum::ad_zombiek_standC5);
 	// void() ad_zombiek_standC5 =[ $idlec5,  ad_zombiek_standC6 ] {ad_ai_stand();};
 	QCPP_STATE(227.0f, G->ad_zombiek_standC6);
 	QCPP_CALL(589650, 0, qct::ad_ai_stand);
@@ -594,7 +594,7 @@ void ad_zombiek_standC5 ()
 void ad_zombiek_standC6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standC6, 2);
+	const FnFrame frame (fnum::ad_zombiek_standC6);
 	// void() ad_zombiek_standC6 =[ $idlec6,  ad_zombiek_standC7 ] {ad_ai_stand();};
 	QCPP_STATE(228.0f, G->ad_zombiek_standC7);
 	QCPP_CALL(589653, 0, qct::ad_ai_stand);
@@ -604,7 +604,7 @@ void ad_zombiek_standC6 ()
 void ad_zombiek_standC7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standC7, 2);
+	const FnFrame frame (fnum::ad_zombiek_standC7);
 	// void() ad_zombiek_standC7 =[ $idlec7,  ad_zombiek_standC8 ] {ad_ai_stand();};
 	QCPP_STATE(229.0f, G->ad_zombiek_standC8);
 	QCPP_CALL(589656, 0, qct::ad_ai_stand);
@@ -614,7 +614,7 @@ void ad_zombiek_standC7 ()
 void ad_zombiek_standC8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standC8, 2);
+	const FnFrame frame (fnum::ad_zombiek_standC8);
 	// void() ad_zombiek_standC8 =[ $idlec8,  ad_zombiek_standC9 ] {ad_ai_stand();};
 	QCPP_STATE(230.0f, G->ad_zombiek_standC9);
 	QCPP_CALL(589659, 0, qct::ad_ai_stand);
@@ -624,7 +624,7 @@ void ad_zombiek_standC8 ()
 void ad_zombiek_standC9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standC9, 2);
+	const FnFrame frame (fnum::ad_zombiek_standC9);
 	// void() ad_zombiek_standC9 =[ $idlec9,  ad_zombiek_standC10 ] {ad_ai_stand();};
 	QCPP_STATE(231.0f, G->ad_zombiek_standC10);
 	QCPP_CALL(589662, 0, qct::ad_ai_stand);
@@ -634,7 +634,7 @@ void ad_zombiek_standC9 ()
 void ad_zombiek_standC10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standC10, 2);
+	const FnFrame frame (fnum::ad_zombiek_standC10);
 	// void() ad_zombiek_standC10 =[ $idlec10,  ad_zombiek_standC11 ] {ad_ai_stand();};
 	QCPP_STATE(232.0f, G->ad_zombiek_standC11);
 	QCPP_CALL(589665, 0, qct::ad_ai_stand);
@@ -644,7 +644,7 @@ void ad_zombiek_standC10 ()
 void ad_zombiek_standC11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standC11, 2);
+	const FnFrame frame (fnum::ad_zombiek_standC11);
 	// void() ad_zombiek_standC11 =[ $idlec11,  ad_zombiek_standC12 ] {ad_ai_stand();};
 	QCPP_STATE(233.0f, G->ad_zombiek_standC12);
 	QCPP_CALL(589668, 0, qct::ad_ai_stand);
@@ -654,7 +654,7 @@ void ad_zombiek_standC11 ()
 void ad_zombiek_standC12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standC12, 2);
+	const FnFrame frame (fnum::ad_zombiek_standC12);
 	// void() ad_zombiek_standC12 =[ $idlec12,  ad_zombiek_standC13 ] {ad_ai_stand();};
 	QCPP_STATE(234.0f, G->ad_zombiek_standC13);
 	QCPP_CALL(589671, 0, qct::ad_ai_stand);
@@ -664,7 +664,7 @@ void ad_zombiek_standC12 ()
 void ad_zombiek_standC13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standC13, 2);
+	const FnFrame frame (fnum::ad_zombiek_standC13);
 	// void() ad_zombiek_standC13 =[ $idlec13,  ad_zombiek_standC14 ] {ad_ai_stand();};
 	QCPP_STATE(235.0f, G->ad_zombiek_standC14);
 	QCPP_CALL(589674, 0, qct::ad_ai_stand);
@@ -674,7 +674,7 @@ void ad_zombiek_standC13 ()
 void ad_zombiek_standC14 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standC14, 2);
+	const FnFrame frame (fnum::ad_zombiek_standC14);
 	// void() ad_zombiek_standC14 =[ $idlec14,  ad_zombiek_standC15 ] {ad_ai_stand();};
 	QCPP_STATE(236.0f, G->ad_zombiek_standC15);
 	QCPP_CALL(589677, 0, qct::ad_ai_stand);
@@ -684,7 +684,7 @@ void ad_zombiek_standC14 ()
 void ad_zombiek_standC15 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standC15, 2);
+	const FnFrame frame (fnum::ad_zombiek_standC15);
 	// void() ad_zombiek_standC15 =[ $idlec15,  ad_zombiek_stand1 ] {ad_ai_stand();};
 	QCPP_STATE(237.0f, G->ad_zombiek_stand1);
 	QCPP_CALL(589680, 0, qct::ad_ai_stand);
@@ -694,7 +694,7 @@ void ad_zombiek_standC15 ()
 void ad_zombiek_standD1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standD1, 2);
+	const FnFrame frame (fnum::ad_zombiek_standD1);
 	// void() ad_zombiek_standD1 =[ $idled1,  ad_zombiek_standD2 ] {ad_ai_stand();};
 	QCPP_STATE(238.0f, G->ad_zombiek_standD2);
 	QCPP_CALL(589683, 0, qct::ad_ai_stand);
@@ -704,7 +704,7 @@ void ad_zombiek_standD1 ()
 void ad_zombiek_standD2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standD2, 2);
+	const FnFrame frame (fnum::ad_zombiek_standD2);
 	// void() ad_zombiek_standD2 =[ $idled2,  ad_zombiek_standD3 ] {ad_ai_stand();};
 	QCPP_STATE(239.0f, G->ad_zombiek_standD3);
 	QCPP_CALL(589686, 0, qct::ad_ai_stand);
@@ -714,7 +714,7 @@ void ad_zombiek_standD2 ()
 void ad_zombiek_standD3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standD3, 2);
+	const FnFrame frame (fnum::ad_zombiek_standD3);
 	// void() ad_zombiek_standD3 =[ $idled3,  ad_zombiek_standD4 ] {ad_ai_stand();};
 	QCPP_STATE(240.0f, G->ad_zombiek_standD4);
 	QCPP_CALL(589689, 0, qct::ad_ai_stand);
@@ -724,7 +724,7 @@ void ad_zombiek_standD3 ()
 void ad_zombiek_standD4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standD4, 2);
+	const FnFrame frame (fnum::ad_zombiek_standD4);
 	// void() ad_zombiek_standD4 =[ $idled4,  ad_zombiek_standD5 ] {ad_ai_stand();};
 	QCPP_STATE(241.0f, G->ad_zombiek_standD5);
 	QCPP_CALL(589692, 0, qct::ad_ai_stand);
@@ -734,7 +734,7 @@ void ad_zombiek_standD4 ()
 void ad_zombiek_standD5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standD5, 2);
+	const FnFrame frame (fnum::ad_zombiek_standD5);
 	// void() ad_zombiek_standD5 =[ $idled5,  ad_zombiek_standD6 ] {ad_ai_stand();};
 	QCPP_STATE(242.0f, G->ad_zombiek_standD6);
 	QCPP_CALL(589695, 0, qct::ad_ai_stand);
@@ -744,7 +744,7 @@ void ad_zombiek_standD5 ()
 void ad_zombiek_standD6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standD6, 2);
+	const FnFrame frame (fnum::ad_zombiek_standD6);
 	// void() ad_zombiek_standD6 =[ $idled6,  ad_zombiek_standD7 ] {ad_ai_stand();};
 	QCPP_STATE(243.0f, G->ad_zombiek_standD7);
 	QCPP_CALL(589698, 0, qct::ad_ai_stand);
@@ -754,7 +754,7 @@ void ad_zombiek_standD6 ()
 void ad_zombiek_standD7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standD7, 2);
+	const FnFrame frame (fnum::ad_zombiek_standD7);
 	// void() ad_zombiek_standD7 =[ $idled7,  ad_zombiek_standD8 ] {ad_ai_stand();};
 	QCPP_STATE(244.0f, G->ad_zombiek_standD8);
 	QCPP_CALL(589701, 0, qct::ad_ai_stand);
@@ -764,7 +764,7 @@ void ad_zombiek_standD7 ()
 void ad_zombiek_standD8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standD8, 2);
+	const FnFrame frame (fnum::ad_zombiek_standD8);
 	// void() ad_zombiek_standD8 =[ $idled8,  ad_zombiek_standD9 ] {ad_ai_stand();};
 	QCPP_STATE(245.0f, G->ad_zombiek_standD9);
 	QCPP_CALL(589704, 0, qct::ad_ai_stand);
@@ -774,7 +774,7 @@ void ad_zombiek_standD8 ()
 void ad_zombiek_standD9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standD9, 2);
+	const FnFrame frame (fnum::ad_zombiek_standD9);
 	// void() ad_zombiek_standD9 =[ $idled9,  ad_zombiek_standD10 ] {ad_ai_stand();};
 	QCPP_STATE(246.0f, G->ad_zombiek_standD10);
 	QCPP_CALL(589707, 0, qct::ad_ai_stand);
@@ -784,7 +784,7 @@ void ad_zombiek_standD9 ()
 void ad_zombiek_standD10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standD10, 2);
+	const FnFrame frame (fnum::ad_zombiek_standD10);
 	// void() ad_zombiek_standD10 =[ $idled10,  ad_zombiek_standD11 ] {ad_ai_stand();};
 	QCPP_STATE(247.0f, G->ad_zombiek_standD11);
 	QCPP_CALL(589710, 0, qct::ad_ai_stand);
@@ -794,7 +794,7 @@ void ad_zombiek_standD10 ()
 void ad_zombiek_standD11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standD11, 2);
+	const FnFrame frame (fnum::ad_zombiek_standD11);
 	// void() ad_zombiek_standD11 =[ $idled11,  ad_zombiek_standD12 ] {ad_ai_stand();};
 	QCPP_STATE(248.0f, G->ad_zombiek_standD12);
 	QCPP_CALL(589713, 0, qct::ad_ai_stand);
@@ -804,7 +804,7 @@ void ad_zombiek_standD11 ()
 void ad_zombiek_standD12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standD12, 2);
+	const FnFrame frame (fnum::ad_zombiek_standD12);
 	// void() ad_zombiek_standD12 =[ $idled12,  ad_zombiek_standD13 ] {ad_ai_stand();};
 	QCPP_STATE(249.0f, G->ad_zombiek_standD13);
 	QCPP_CALL(589716, 0, qct::ad_ai_stand);
@@ -814,7 +814,7 @@ void ad_zombiek_standD12 ()
 void ad_zombiek_standD13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standD13, 2);
+	const FnFrame frame (fnum::ad_zombiek_standD13);
 	// void() ad_zombiek_standD13 =[ $idled13,  ad_zombiek_standD14 ] {ad_ai_stand();};
 	QCPP_STATE(250.0f, G->ad_zombiek_standD14);
 	QCPP_CALL(589719, 0, qct::ad_ai_stand);
@@ -824,7 +824,7 @@ void ad_zombiek_standD13 ()
 void ad_zombiek_standD14 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standD14, 2);
+	const FnFrame frame (fnum::ad_zombiek_standD14);
 	// void() ad_zombiek_standD14 =[ $idled14,  ad_zombiek_standD15 ] {ad_ai_stand();};
 	QCPP_STATE(251.0f, G->ad_zombiek_standD15);
 	QCPP_CALL(589722, 0, qct::ad_ai_stand);
@@ -834,7 +834,7 @@ void ad_zombiek_standD14 ()
 void ad_zombiek_standD15 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standD15, 2);
+	const FnFrame frame (fnum::ad_zombiek_standD15);
 	// void() ad_zombiek_standD15 =[ $idled15,  ad_zombiek_stand1 ] {ad_ai_stand();};
 	QCPP_STATE(252.0f, G->ad_zombiek_stand1);
 	QCPP_CALL(589725, 0, qct::ad_ai_stand);
@@ -844,7 +844,7 @@ void ad_zombiek_standD15 ()
 void ad_zombiek_standE1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standE1, 2);
+	const FnFrame frame (fnum::ad_zombiek_standE1);
 	// void() ad_zombiek_standE1 =[ $idlec1,  ad_zombiek_standE2 ] {ad_ai_stand();};
 	QCPP_STATE(223.0f, G->ad_zombiek_standE2);
 	QCPP_CALL(589728, 0, qct::ad_ai_stand);
@@ -854,7 +854,7 @@ void ad_zombiek_standE1 ()
 void ad_zombiek_standE2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standE2, 2);
+	const FnFrame frame (fnum::ad_zombiek_standE2);
 	// void() ad_zombiek_standE2 =[ $idlec2,  ad_zombiek_standE3 ] {ad_ai_stand();};
 	QCPP_STATE(224.0f, G->ad_zombiek_standE3);
 	QCPP_CALL(589731, 0, qct::ad_ai_stand);
@@ -864,7 +864,7 @@ void ad_zombiek_standE2 ()
 void ad_zombiek_standE3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standE3, 2);
+	const FnFrame frame (fnum::ad_zombiek_standE3);
 	// void() ad_zombiek_standE3 =[ $idlec3,  ad_zombiek_standE4 ] {ad_ai_stand();};
 	QCPP_STATE(225.0f, G->ad_zombiek_standE4);
 	QCPP_CALL(589734, 0, qct::ad_ai_stand);
@@ -874,7 +874,7 @@ void ad_zombiek_standE3 ()
 void ad_zombiek_standE4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standE4, 2);
+	const FnFrame frame (fnum::ad_zombiek_standE4);
 	// void() ad_zombiek_standE4 =[ $idlec4,  ad_zombiek_standE5 ] {ad_ai_stand();};
 	QCPP_STATE(226.0f, G->ad_zombiek_standE5);
 	QCPP_CALL(589737, 0, qct::ad_ai_stand);
@@ -884,7 +884,7 @@ void ad_zombiek_standE4 ()
 void ad_zombiek_standE5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standE5, 2);
+	const FnFrame frame (fnum::ad_zombiek_standE5);
 	// void() ad_zombiek_standE5 =[ $idlec5,  ad_zombiek_standE6 ] {ad_ai_stand();};
 	QCPP_STATE(227.0f, G->ad_zombiek_standE6);
 	QCPP_CALL(589740, 0, qct::ad_ai_stand);
@@ -894,7 +894,7 @@ void ad_zombiek_standE5 ()
 void ad_zombiek_standE6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standE6, 2);
+	const FnFrame frame (fnum::ad_zombiek_standE6);
 	// void() ad_zombiek_standE6 =[ $idlec6,  ad_zombiek_standE7 ] {ad_ai_stand();};
 	QCPP_STATE(228.0f, G->ad_zombiek_standE7);
 	QCPP_CALL(589743, 0, qct::ad_ai_stand);
@@ -904,7 +904,7 @@ void ad_zombiek_standE6 ()
 void ad_zombiek_standE7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standE7, 2);
+	const FnFrame frame (fnum::ad_zombiek_standE7);
 	// void() ad_zombiek_standE7 =[ $idlec7,  ad_zombiek_standE8 ] {ad_ai_stand();};
 	QCPP_STATE(229.0f, G->ad_zombiek_standE8);
 	QCPP_CALL(589746, 0, qct::ad_ai_stand);
@@ -914,7 +914,7 @@ void ad_zombiek_standE7 ()
 void ad_zombiek_standE8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standE8, 2);
+	const FnFrame frame (fnum::ad_zombiek_standE8);
 	// void() ad_zombiek_standE8 =[ $idlec8,  ad_zombiek_standE9 ] {ad_ai_stand();};
 	QCPP_STATE(230.0f, G->ad_zombiek_standE9);
 	QCPP_CALL(589749, 0, qct::ad_ai_stand);
@@ -924,7 +924,7 @@ void ad_zombiek_standE8 ()
 void ad_zombiek_standE9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standE9, 2);
+	const FnFrame frame (fnum::ad_zombiek_standE9);
 	// void() ad_zombiek_standE9 =[ $idlec9,  ad_zombiek_standE10 ] {ad_ai_stand();};
 	QCPP_STATE(231.0f, G->ad_zombiek_standE10);
 	QCPP_CALL(589752, 0, qct::ad_ai_stand);
@@ -934,7 +934,7 @@ void ad_zombiek_standE9 ()
 void ad_zombiek_standE10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standE10, 2);
+	const FnFrame frame (fnum::ad_zombiek_standE10);
 	// void() ad_zombiek_standE10 =[ $idlec10,  ad_zombiek_standE11 ] {ad_ai_stand();};
 	QCPP_STATE(232.0f, G->ad_zombiek_standE11);
 	QCPP_CALL(589755, 0, qct::ad_ai_stand);
@@ -944,7 +944,7 @@ void ad_zombiek_standE10 ()
 void ad_zombiek_standE11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standE11, 2);
+	const FnFrame frame (fnum::ad_zombiek_standE11);
 	// void() ad_zombiek_standE11 =[ $idlec11,  ad_zombiek_standE12 ] {ad_ai_stand();};
 	QCPP_STATE(233.0f, G->ad_zombiek_standE12);
 	QCPP_CALL(589758, 0, qct::ad_ai_stand);
@@ -954,7 +954,7 @@ void ad_zombiek_standE11 ()
 void ad_zombiek_standE12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standE12, 2);
+	const FnFrame frame (fnum::ad_zombiek_standE12);
 	// void() ad_zombiek_standE12 =[ $idlec12,  ad_zombiek_standE13 ] {ad_ai_stand();};
 	QCPP_STATE(234.0f, G->ad_zombiek_standE13);
 	QCPP_CALL(589761, 0, qct::ad_ai_stand);
@@ -964,7 +964,7 @@ void ad_zombiek_standE12 ()
 void ad_zombiek_standE13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standE13, 2);
+	const FnFrame frame (fnum::ad_zombiek_standE13);
 	// void() ad_zombiek_standE13 =[ $idlec13,  ad_zombiek_standE14 ] {ad_ai_stand();};
 	QCPP_STATE(235.0f, G->ad_zombiek_standE14);
 	QCPP_CALL(589764, 0, qct::ad_ai_stand);
@@ -974,7 +974,7 @@ void ad_zombiek_standE13 ()
 void ad_zombiek_standE14 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standE14, 2);
+	const FnFrame frame (fnum::ad_zombiek_standE14);
 	// void() ad_zombiek_standE14 =[ $idlec14,  ad_zombiek_standE15 ] {ad_ai_stand();};
 	QCPP_STATE(236.0f, G->ad_zombiek_standE15);
 	QCPP_CALL(589767, 0, qct::ad_ai_stand);
@@ -984,7 +984,7 @@ void ad_zombiek_standE14 ()
 void ad_zombiek_standE15 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standE15, 2);
+	const FnFrame frame (fnum::ad_zombiek_standE15);
 	// void() ad_zombiek_standE15 =[ $idlec15,  ad_zombiek_standE16 ] {ad_ai_stand();};
 	QCPP_STATE(237.0f, G->ad_zombiek_standE16);
 	QCPP_CALL(589770, 0, qct::ad_ai_stand);
@@ -994,7 +994,7 @@ void ad_zombiek_standE15 ()
 void ad_zombiek_standE16 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standE16, 2);
+	const FnFrame frame (fnum::ad_zombiek_standE16);
 	// void() ad_zombiek_standE16 =[ $idled1,  ad_zombiek_standE17 ] {ad_ai_stand();};
 	QCPP_STATE(238.0f, G->ad_zombiek_standE17);
 	QCPP_CALL(589773, 0, qct::ad_ai_stand);
@@ -1004,7 +1004,7 @@ void ad_zombiek_standE16 ()
 void ad_zombiek_standE17 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standE17, 2);
+	const FnFrame frame (fnum::ad_zombiek_standE17);
 	// void() ad_zombiek_standE17 =[ $idled2,  ad_zombiek_standE18 ] {ad_ai_stand();};
 	QCPP_STATE(239.0f, G->ad_zombiek_standE18);
 	QCPP_CALL(589776, 0, qct::ad_ai_stand);
@@ -1014,7 +1014,7 @@ void ad_zombiek_standE17 ()
 void ad_zombiek_standE18 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standE18, 2);
+	const FnFrame frame (fnum::ad_zombiek_standE18);
 	// void() ad_zombiek_standE18 =[ $idled3,  ad_zombiek_standE19 ] {ad_ai_stand();};
 	QCPP_STATE(240.0f, G->ad_zombiek_standE19);
 	QCPP_CALL(589779, 0, qct::ad_ai_stand);
@@ -1024,7 +1024,7 @@ void ad_zombiek_standE18 ()
 void ad_zombiek_standE19 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standE19, 2);
+	const FnFrame frame (fnum::ad_zombiek_standE19);
 	// void() ad_zombiek_standE19 =[ $idled4,  ad_zombiek_standE20 ] {ad_ai_stand();};
 	QCPP_STATE(241.0f, G->ad_zombiek_standE20);
 	QCPP_CALL(589782, 0, qct::ad_ai_stand);
@@ -1034,7 +1034,7 @@ void ad_zombiek_standE19 ()
 void ad_zombiek_standE20 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standE20, 2);
+	const FnFrame frame (fnum::ad_zombiek_standE20);
 	// void() ad_zombiek_standE20 =[ $idled5,  ad_zombiek_standE21 ] {ad_ai_stand();};
 	QCPP_STATE(242.0f, G->ad_zombiek_standE21);
 	QCPP_CALL(589785, 0, qct::ad_ai_stand);
@@ -1044,7 +1044,7 @@ void ad_zombiek_standE20 ()
 void ad_zombiek_standE21 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standE21, 2);
+	const FnFrame frame (fnum::ad_zombiek_standE21);
 	// void() ad_zombiek_standE21 =[ $idled6,  ad_zombiek_standE22 ] {ad_ai_stand();};
 	QCPP_STATE(243.0f, G->ad_zombiek_standE22);
 	QCPP_CALL(589788, 0, qct::ad_ai_stand);
@@ -1054,7 +1054,7 @@ void ad_zombiek_standE21 ()
 void ad_zombiek_standE22 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standE22, 2);
+	const FnFrame frame (fnum::ad_zombiek_standE22);
 	// void() ad_zombiek_standE22 =[ $idled7,  ad_zombiek_standE23 ] {ad_ai_stand();};
 	QCPP_STATE(244.0f, G->ad_zombiek_standE23);
 	QCPP_CALL(589791, 0, qct::ad_ai_stand);
@@ -1064,7 +1064,7 @@ void ad_zombiek_standE22 ()
 void ad_zombiek_standE23 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standE23, 2);
+	const FnFrame frame (fnum::ad_zombiek_standE23);
 	// void() ad_zombiek_standE23 =[ $idled8,  ad_zombiek_standE24 ] {ad_ai_stand();};
 	QCPP_STATE(245.0f, G->ad_zombiek_standE24);
 	QCPP_CALL(589794, 0, qct::ad_ai_stand);
@@ -1074,7 +1074,7 @@ void ad_zombiek_standE23 ()
 void ad_zombiek_standE24 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standE24, 2);
+	const FnFrame frame (fnum::ad_zombiek_standE24);
 	// void() ad_zombiek_standE24 =[ $idled9,  ad_zombiek_standE25 ] {ad_ai_stand();};
 	QCPP_STATE(246.0f, G->ad_zombiek_standE25);
 	QCPP_CALL(589797, 0, qct::ad_ai_stand);
@@ -1084,7 +1084,7 @@ void ad_zombiek_standE24 ()
 void ad_zombiek_standE25 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standE25, 2);
+	const FnFrame frame (fnum::ad_zombiek_standE25);
 	// void() ad_zombiek_standE25 =[ $idled10,  ad_zombiek_standE26 ] {ad_ai_stand();};
 	QCPP_STATE(247.0f, G->ad_zombiek_standE26);
 	QCPP_CALL(589800, 0, qct::ad_ai_stand);
@@ -1094,7 +1094,7 @@ void ad_zombiek_standE25 ()
 void ad_zombiek_standE26 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standE26, 2);
+	const FnFrame frame (fnum::ad_zombiek_standE26);
 	// void() ad_zombiek_standE26 =[ $idled11,  ad_zombiek_standE27 ] {ad_ai_stand();};
 	QCPP_STATE(248.0f, G->ad_zombiek_standE27);
 	QCPP_CALL(589803, 0, qct::ad_ai_stand);
@@ -1104,7 +1104,7 @@ void ad_zombiek_standE26 ()
 void ad_zombiek_standE27 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standE27, 2);
+	const FnFrame frame (fnum::ad_zombiek_standE27);
 	// void() ad_zombiek_standE27 =[ $idled12,  ad_zombiek_standE28 ] {ad_ai_stand();};
 	QCPP_STATE(249.0f, G->ad_zombiek_standE28);
 	QCPP_CALL(589806, 0, qct::ad_ai_stand);
@@ -1114,7 +1114,7 @@ void ad_zombiek_standE27 ()
 void ad_zombiek_standE28 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standE28, 2);
+	const FnFrame frame (fnum::ad_zombiek_standE28);
 	// void() ad_zombiek_standE28 =[ $idled13,  ad_zombiek_standE29 ] {ad_ai_stand();};
 	QCPP_STATE(250.0f, G->ad_zombiek_standE29);
 	QCPP_CALL(589809, 0, qct::ad_ai_stand);
@@ -1124,7 +1124,7 @@ void ad_zombiek_standE28 ()
 void ad_zombiek_standE29 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standE29, 2);
+	const FnFrame frame (fnum::ad_zombiek_standE29);
 	// void() ad_zombiek_standE29 =[ $idled14,  ad_zombiek_standE30 ] {ad_ai_stand();};
 	QCPP_STATE(251.0f, G->ad_zombiek_standE30);
 	QCPP_CALL(589812, 0, qct::ad_ai_stand);
@@ -1134,7 +1134,7 @@ void ad_zombiek_standE29 ()
 void ad_zombiek_standE30 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_standE30, 2);
+	const FnFrame frame (fnum::ad_zombiek_standE30);
 	// void() ad_zombiek_standE30 =[ $idled15,  ad_zombiek_stand1 ] {ad_ai_stand();};
 	QCPP_STATE(252.0f, G->ad_zombiek_stand1);
 	QCPP_CALL(589815, 0, qct::ad_ai_stand);
@@ -1144,7 +1144,7 @@ void ad_zombiek_standE30 ()
 void ad_zombiek_stand1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_stand1, 2);
+	const FnFrame frame (fnum::ad_zombiek_stand1);
 	// void() ad_zombiek_stand1 =[ $stand1,  ad_zombiek_stand2 ] {ad_ai_stand();};
 	QCPP_STATE(0.0f, G->ad_zombiek_stand2);
 	QCPP_CALL(589818, 0, qct::ad_ai_stand);
@@ -1154,7 +1154,7 @@ void ad_zombiek_stand1 ()
 void ad_zombiek_stand2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_stand2, 2);
+	const FnFrame frame (fnum::ad_zombiek_stand2);
 	// void() ad_zombiek_stand2 =[ $stand2,  ad_zombiek_stand3 ] {ad_ai_stand();};
 	QCPP_STATE(1.0f, G->ad_zombiek_stand3);
 	QCPP_CALL(589821, 0, qct::ad_ai_stand);
@@ -1164,7 +1164,7 @@ void ad_zombiek_stand2 ()
 void ad_zombiek_stand3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_stand3, 2);
+	const FnFrame frame (fnum::ad_zombiek_stand3);
 	// void() ad_zombiek_stand3 =[ $stand3,  ad_zombiek_stand4 ] {ad_ai_stand();};
 	QCPP_STATE(2.0f, G->ad_zombiek_stand4);
 	QCPP_CALL(589824, 0, qct::ad_ai_stand);
@@ -1174,7 +1174,7 @@ void ad_zombiek_stand3 ()
 void ad_zombiek_stand4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_stand4, 2);
+	const FnFrame frame (fnum::ad_zombiek_stand4);
 	// void() ad_zombiek_stand4 =[ $stand4,  ad_zombiek_stand5 ] {ad_ai_stand();};
 	QCPP_STATE(3.0f, G->ad_zombiek_stand5);
 	QCPP_CALL(589827, 0, qct::ad_ai_stand);
@@ -1184,7 +1184,7 @@ void ad_zombiek_stand4 ()
 void ad_zombiek_stand5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_stand5, 2);
+	const FnFrame frame (fnum::ad_zombiek_stand5);
 	// void() ad_zombiek_stand5 =[ $stand5,  ad_zombiek_stand6 ] {ad_ai_stand();};
 	QCPP_STATE(4.0f, G->ad_zombiek_stand6);
 	QCPP_CALL(589830, 0, qct::ad_ai_stand);
@@ -1194,7 +1194,7 @@ void ad_zombiek_stand5 ()
 void ad_zombiek_stand6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_stand6, 2);
+	const FnFrame frame (fnum::ad_zombiek_stand6);
 	// void() ad_zombiek_stand6 =[ $stand6,  ad_zombiek_stand7 ] {ad_ai_stand();};
 	QCPP_STATE(5.0f, G->ad_zombiek_stand7);
 	QCPP_CALL(589833, 0, qct::ad_ai_stand);
@@ -1204,7 +1204,7 @@ void ad_zombiek_stand6 ()
 void ad_zombiek_stand7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_stand7, 2);
+	const FnFrame frame (fnum::ad_zombiek_stand7);
 	// void() ad_zombiek_stand7 =[ $stand7,  ad_zombiek_stand8 ] {ad_ai_stand();};
 	QCPP_STATE(6.0f, G->ad_zombiek_stand8);
 	QCPP_CALL(589836, 0, qct::ad_ai_stand);
@@ -1214,7 +1214,7 @@ void ad_zombiek_stand7 ()
 void ad_zombiek_stand8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_stand8, 2);
+	const FnFrame frame (fnum::ad_zombiek_stand8);
 	// void() ad_zombiek_stand8 =[ $stand8,  ad_zombiek_stand9 ] {ad_ai_stand();};
 	QCPP_STATE(7.0f, G->ad_zombiek_stand9);
 	QCPP_CALL(589839, 0, qct::ad_ai_stand);
@@ -1224,7 +1224,7 @@ void ad_zombiek_stand8 ()
 void ad_zombiek_stand9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_stand9, 2);
+	const FnFrame frame (fnum::ad_zombiek_stand9);
 	// void() ad_zombiek_stand9 =[ $stand9,  ad_zombiek_stand10 ] {ad_ai_stand();};
 	QCPP_STATE(8.0f, G->ad_zombiek_stand10);
 	QCPP_CALL(589842, 0, qct::ad_ai_stand);
@@ -1234,7 +1234,7 @@ void ad_zombiek_stand9 ()
 void ad_zombiek_stand10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_stand10, 2);
+	const FnFrame frame (fnum::ad_zombiek_stand10);
 	// void() ad_zombiek_stand10 =[ $stand10,  ad_zombiek_stand11 ] {ad_ai_stand();};
 	QCPP_STATE(9.0f, G->ad_zombiek_stand11);
 	QCPP_CALL(589845, 0, qct::ad_ai_stand);
@@ -1244,7 +1244,7 @@ void ad_zombiek_stand10 ()
 void ad_zombiek_stand11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_stand11, 2);
+	const FnFrame frame (fnum::ad_zombiek_stand11);
 	// void() ad_zombiek_stand11 =[ $stand11,  ad_zombiek_stand12 ] {ad_ai_stand();};
 	QCPP_STATE(10.0f, G->ad_zombiek_stand12);
 	QCPP_CALL(589848, 0, qct::ad_ai_stand);
@@ -1254,7 +1254,7 @@ void ad_zombiek_stand11 ()
 void ad_zombiek_stand12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_stand12, 2);
+	const FnFrame frame (fnum::ad_zombiek_stand12);
 	// void() ad_zombiek_stand12 =[ $stand12,  ad_zombiek_stand13 ] {ad_ai_stand();};
 	QCPP_STATE(11.0f, G->ad_zombiek_stand13);
 	QCPP_CALL(589851, 0, qct::ad_ai_stand);
@@ -1264,7 +1264,7 @@ void ad_zombiek_stand12 ()
 void ad_zombiek_stand13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_stand13, 2);
+	const FnFrame frame (fnum::ad_zombiek_stand13);
 	// void() ad_zombiek_stand13 =[ $stand13,  ad_zombiek_stand14 ] {ad_ai_stand();};
 	QCPP_STATE(12.0f, G->ad_zombiek_stand14);
 	QCPP_CALL(589854, 0, qct::ad_ai_stand);
@@ -1274,7 +1274,7 @@ void ad_zombiek_stand13 ()
 void ad_zombiek_stand14 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_stand14, 2);
+	const FnFrame frame (fnum::ad_zombiek_stand14);
 	// void() ad_zombiek_stand14 =[ $stand14,  ad_zombiek_stand15 ] {ad_ai_stand();};
 	QCPP_STATE(13.0f, G->ad_zombiek_stand15);
 	QCPP_CALL(589857, 0, qct::ad_ai_stand);
@@ -1284,7 +1284,7 @@ void ad_zombiek_stand14 ()
 void ad_zombiek_stand15 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_stand15, 6);
+	const FnFrame frame (fnum::ad_zombiek_stand15);
 	// void() ad_zombiek_stand15 =[ $stand15,  ad_zombiek_stand1 ] {
 	QCPP_STATE(14.0f, G->ad_zombiek_stand1);
 	// self.ad_idlebusy = ad_FALSE;
@@ -1302,7 +1302,7 @@ void ad_zombiek_stand15 ()
 		// while (self.lefty == self.lip) { self.lefty = rint(random()*4);}
 		for (;;)
 		{
-			frame.loop (4);
+			frame.loop ();
 			if (!(E(G->self)->lefty == E(G->self)->lip)) break;
 			F(OFS_RETURN) = qbi::rint(qbi::random() * 4.0f);
 			game::self ().set (&qfields::lefty, F(OFS_RETURN));
@@ -1339,7 +1339,7 @@ void ad_zombiek_stand15 ()
 void ad_zombiek_walk1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_walk1, 7);
+	const FnFrame frame (fnum::ad_zombiek_walk1);
 	// void() ad_zombiek_walk1 =[ $walk1,  ad_zombiek_walk2 ] {
 	QCPP_STATE(15.0f, G->ad_zombiek_walk2);
 	// self.ad_inpain = 0; self.solid = ad_SOLID_SLIDEBOX; ad_ai_walk(1);};
@@ -1352,7 +1352,7 @@ void ad_zombiek_walk1 ()
 void ad_zombiek_walk2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_walk2, 3);
+	const FnFrame frame (fnum::ad_zombiek_walk2);
 	// void() ad_zombiek_walk2 =[ $walk2,  ad_zombiek_walk3 ] {ad_ai_walk(1);};
 	QCPP_STATE(16.0f, G->ad_zombiek_walk3);
 	F(OFS_PARM0) = 1.0f;
@@ -1363,7 +1363,7 @@ void ad_zombiek_walk2 ()
 void ad_zombiek_walk3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_walk3, 3);
+	const FnFrame frame (fnum::ad_zombiek_walk3);
 	// void() ad_zombiek_walk3 =[ $walk3,  ad_zombiek_walk4 ] {ad_ai_walk(4);};
 	QCPP_STATE(17.0f, G->ad_zombiek_walk4);
 	F(OFS_PARM0) = 4.0f;
@@ -1374,7 +1374,7 @@ void ad_zombiek_walk3 ()
 void ad_zombiek_walk4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_walk4, 3);
+	const FnFrame frame (fnum::ad_zombiek_walk4);
 	// void() ad_zombiek_walk4 =[ $walk4,  ad_zombiek_walk5 ] {ad_ai_walk(4);};
 	QCPP_STATE(18.0f, G->ad_zombiek_walk5);
 	F(OFS_PARM0) = 4.0f;
@@ -1385,7 +1385,7 @@ void ad_zombiek_walk4 ()
 void ad_zombiek_walk5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_walk5, 3);
+	const FnFrame frame (fnum::ad_zombiek_walk5);
 	// void() ad_zombiek_walk5 =[ $walk5,  ad_zombiek_walk6 ] {ad_ai_walk(2);};
 	QCPP_STATE(19.0f, G->ad_zombiek_walk6);
 	F(OFS_PARM0) = 2.0f;
@@ -1396,7 +1396,7 @@ void ad_zombiek_walk5 ()
 void ad_zombiek_walk6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_walk6, 3);
+	const FnFrame frame (fnum::ad_zombiek_walk6);
 	// void() ad_zombiek_walk6 =[ $walk6,  ad_zombiek_walk7 ] {ad_ai_walk(1);};
 	QCPP_STATE(20.0f, G->ad_zombiek_walk7);
 	F(OFS_PARM0) = 1.0f;
@@ -1407,7 +1407,7 @@ void ad_zombiek_walk6 ()
 void ad_zombiek_walk7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_walk7, 3);
+	const FnFrame frame (fnum::ad_zombiek_walk7);
 	// void() ad_zombiek_walk7 =[ $walk7,  ad_zombiek_walk8 ] {ad_ai_walk(1);};
 	QCPP_STATE(21.0f, G->ad_zombiek_walk8);
 	F(OFS_PARM0) = 1.0f;
@@ -1418,7 +1418,7 @@ void ad_zombiek_walk7 ()
 void ad_zombiek_walk8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_walk8, 3);
+	const FnFrame frame (fnum::ad_zombiek_walk8);
 	// void() ad_zombiek_walk8 =[ $walk8,  ad_zombiek_walk9 ] {ad_ai_walk(1);ad_monster_footstep(ad_FALSE);};
 	QCPP_STATE(22.0f, G->ad_zombiek_walk9);
 	F(OFS_PARM0) = 1.0f;
@@ -1431,7 +1431,7 @@ void ad_zombiek_walk8 ()
 void ad_zombiek_walk9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_walk9, 3);
+	const FnFrame frame (fnum::ad_zombiek_walk9);
 	// void() ad_zombiek_walk9 =[ $walk9,  ad_zombiek_walk10] {ad_ai_walk(1);};
 	QCPP_STATE(23.0f, G->ad_zombiek_walk10);
 	F(OFS_PARM0) = 1.0f;
@@ -1442,7 +1442,7 @@ void ad_zombiek_walk9 ()
 void ad_zombiek_walk10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_walk10, 3);
+	const FnFrame frame (fnum::ad_zombiek_walk10);
 	// void() ad_zombiek_walk10 =[ $walk10, ad_zombiek_walk11] {ad_ai_walk(1);};
 	QCPP_STATE(24.0f, G->ad_zombiek_walk11);
 	F(OFS_PARM0) = 1.0f;
@@ -1453,7 +1453,7 @@ void ad_zombiek_walk10 ()
 void ad_zombiek_walk11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_walk11, 3);
+	const FnFrame frame (fnum::ad_zombiek_walk11);
 	// void() ad_zombiek_walk11 =[ $walk11, ad_zombiek_walk12] {ad_ai_walk(1);};
 	QCPP_STATE(25.0f, G->ad_zombiek_walk12);
 	F(OFS_PARM0) = 1.0f;
@@ -1464,7 +1464,7 @@ void ad_zombiek_walk11 ()
 void ad_zombiek_walk12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_walk12, 3);
+	const FnFrame frame (fnum::ad_zombiek_walk12);
 	// void() ad_zombiek_walk12 =[ $walk12, ad_zombiek_walk13] {ad_ai_walk(1);ad_monster_footstep(ad_TRUE);}; // Scrapping Clubfoot
 	QCPP_STATE(26.0f, G->ad_zombiek_walk13);
 	F(OFS_PARM0) = 1.0f;
@@ -1477,7 +1477,7 @@ void ad_zombiek_walk12 ()
 void ad_zombiek_walk13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_walk13, 3);
+	const FnFrame frame (fnum::ad_zombiek_walk13);
 	// void() ad_zombiek_walk13 =[ $walk13, ad_zombiek_walk14] {ad_ai_walk(1);};
 	QCPP_STATE(27.0f, G->ad_zombiek_walk14);
 	F(OFS_PARM0) = 1.0f;
@@ -1488,7 +1488,7 @@ void ad_zombiek_walk13 ()
 void ad_zombiek_walk14 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_walk14, 3);
+	const FnFrame frame (fnum::ad_zombiek_walk14);
 	// void() ad_zombiek_walk14 =[ $walk14, ad_zombiek_walk1 ] {ad_zombiek_sound(2);ad_ai_walk(1);};
 	QCPP_STATE(28.0f, G->ad_zombiek_walk1);
 	F(OFS_PARM0) = 2.0f;
@@ -1501,7 +1501,7 @@ void ad_zombiek_walk14 ()
 void ad_zombiek_run1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_run1, 7);
+	const FnFrame frame (fnum::ad_zombiek_run1);
 	// void() ad_zombiek_run1  =[ $run1,  ad_zombiek_run2 ] {
 	QCPP_STATE(29.0f, G->ad_zombiek_run2);
 	// self.ad_inpain = 0; self.solid = ad_SOLID_SLIDEBOX; ad_ai_run(12);};
@@ -1514,7 +1514,7 @@ void ad_zombiek_run1 ()
 void ad_zombiek_run2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_run2, 3);
+	const FnFrame frame (fnum::ad_zombiek_run2);
 	// void() ad_zombiek_run2  =[ $run2,  ad_zombiek_run3 ] {ad_ai_run(12);};
 	QCPP_STATE(30.0f, G->ad_zombiek_run3);
 	F(OFS_PARM0) = 12.0f;
@@ -1525,7 +1525,7 @@ void ad_zombiek_run2 ()
 void ad_zombiek_run3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_run3, 3);
+	const FnFrame frame (fnum::ad_zombiek_run3);
 	// void() ad_zombiek_run3  =[ $run3,  ad_zombiek_run4 ] {ad_ai_run(13);};
 	QCPP_STATE(31.0f, G->ad_zombiek_run4);
 	F(OFS_PARM0) = 13.0f;
@@ -1536,7 +1536,7 @@ void ad_zombiek_run3 ()
 void ad_zombiek_run4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_run4, 3);
+	const FnFrame frame (fnum::ad_zombiek_run4);
 	// void() ad_zombiek_run4  =[ $run4,  ad_zombiek_run5 ] {ad_ai_run(12);};
 	QCPP_STATE(32.0f, G->ad_zombiek_run5);
 	F(OFS_PARM0) = 12.0f;
@@ -1547,7 +1547,7 @@ void ad_zombiek_run4 ()
 void ad_zombiek_run5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_run5, 3);
+	const FnFrame frame (fnum::ad_zombiek_run5);
 	// void() ad_zombiek_run5  =[ $run5,  ad_zombiek_run6 ] {ad_ai_run(12);ad_monster_footstep(ad_FALSE);};
 	QCPP_STATE(33.0f, G->ad_zombiek_run6);
 	F(OFS_PARM0) = 12.0f;
@@ -1560,7 +1560,7 @@ void ad_zombiek_run5 ()
 void ad_zombiek_run6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_run6, 3);
+	const FnFrame frame (fnum::ad_zombiek_run6);
 	// void() ad_zombiek_run6  =[ $run6,  ad_zombiek_run7 ] {ad_ai_run(12);};
 	QCPP_STATE(34.0f, G->ad_zombiek_run7);
 	F(OFS_PARM0) = 12.0f;
@@ -1571,7 +1571,7 @@ void ad_zombiek_run6 ()
 void ad_zombiek_run7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_run7, 3);
+	const FnFrame frame (fnum::ad_zombiek_run7);
 	// void() ad_zombiek_run7  =[ $run7,  ad_zombiek_run8 ] {ad_ai_run(12);};
 	QCPP_STATE(35.0f, G->ad_zombiek_run8);
 	F(OFS_PARM0) = 12.0f;
@@ -1582,7 +1582,7 @@ void ad_zombiek_run7 ()
 void ad_zombiek_run8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_run8, 3);
+	const FnFrame frame (fnum::ad_zombiek_run8);
 	// void() ad_zombiek_run8  =[ $run8,  ad_zombiek_run9 ] {ad_ai_run(11);};
 	QCPP_STATE(36.0f, G->ad_zombiek_run9);
 	F(OFS_PARM0) = 11.0f;
@@ -1593,7 +1593,7 @@ void ad_zombiek_run8 ()
 void ad_zombiek_run9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_run9, 3);
+	const FnFrame frame (fnum::ad_zombiek_run9);
 	// void() ad_zombiek_run9  =[ $run9,  ad_zombiek_run10 ] {ad_ai_run(14);};
 	QCPP_STATE(37.0f, G->ad_zombiek_run10);
 	F(OFS_PARM0) = 14.0f;
@@ -1604,7 +1604,7 @@ void ad_zombiek_run9 ()
 void ad_zombiek_run10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_run10, 3);
+	const FnFrame frame (fnum::ad_zombiek_run10);
 	// void() ad_zombiek_run10 =[ $run10,  ad_zombiek_run11 ] {ad_ai_run(13);};
 	QCPP_STATE(38.0f, G->ad_zombiek_run11);
 	F(OFS_PARM0) = 13.0f;
@@ -1615,7 +1615,7 @@ void ad_zombiek_run10 ()
 void ad_zombiek_run11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_run11, 3);
+	const FnFrame frame (fnum::ad_zombiek_run11);
 	// void() ad_zombiek_run11 =[ $run11,  ad_zombiek_run1 ] {ad_ai_run(11);
 	QCPP_STATE(39.0f, G->ad_zombiek_run1);
 	qc::ad_ai_run(11.0f);
@@ -1632,7 +1632,7 @@ void ad_zombiek_run11 ()
 void ad_zombiek_attb1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_attb1, 2);
+	const FnFrame frame (fnum::ad_zombiek_attb1);
 	// void() ad_zombiek_attb1 =[ $attb2,  ad_zombiek_attb6 ] {ad_ai_face();};
 	QCPP_STATE(172.0f, G->ad_zombiek_attb6);
 	QCPP_CALL(590030, 0, qct::ad_ai_face);
@@ -1642,7 +1642,7 @@ void ad_zombiek_attb1 ()
 void ad_zombiek_attb6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_attb6, 2);
+	const FnFrame frame (fnum::ad_zombiek_attb6);
 	// void() ad_zombiek_attb6 =[ $attb6,  ad_zombiek_attb8 ] {ad_ai_face();};
 	QCPP_STATE(176.0f, G->ad_zombiek_attb8);
 	QCPP_CALL(590033, 0, qct::ad_ai_face);
@@ -1652,7 +1652,7 @@ void ad_zombiek_attb6 ()
 void ad_zombiek_attb8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_attb8, 2);
+	const FnFrame frame (fnum::ad_zombiek_attb8);
 	// void() ad_zombiek_attb8 =[ $attb8,  ad_zombiek_attb9 ] {ad_ai_face();ad_zombiek_sound(7);};
 	QCPP_STATE(178.0f, G->ad_zombiek_attb9);
 	QCPP_CALL(590036, 0, qct::ad_ai_face);
@@ -1664,7 +1664,7 @@ void ad_zombiek_attb8 ()
 void ad_zombiek_attb9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_attb9, 2);
+	const FnFrame frame (fnum::ad_zombiek_attb9);
 	// void() ad_zombiek_attb9 =[ $attb9,  ad_zombiek_attb10] {ad_ai_face();};
 	QCPP_STATE(179.0f, G->ad_zombiek_attb10);
 	QCPP_CALL(590041, 0, qct::ad_ai_face);
@@ -1674,7 +1674,7 @@ void ad_zombiek_attb9 ()
 void ad_zombiek_attb10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_attb10, 2);
+	const FnFrame frame (fnum::ad_zombiek_attb10);
 	// void() ad_zombiek_attb10=[ $attb10, ad_zombiek_attb11] {ad_ai_face();ad_ai_melee();};
 	QCPP_STATE(180.0f, G->ad_zombiek_attb11);
 	QCPP_CALL(590044, 0, qct::ad_ai_face);
@@ -1685,7 +1685,7 @@ void ad_zombiek_attb10 ()
 void ad_zombiek_attb11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_attb11, 2);
+	const FnFrame frame (fnum::ad_zombiek_attb11);
 	// void() ad_zombiek_attb11=[ $attb11, ad_zombiek_attb12] {ad_ai_melee();};
 	QCPP_STATE(181.0f, G->ad_zombiek_attb12);
 	QCPP_CALL(590048, 0, qct::ad_ai_melee);
@@ -1695,7 +1695,7 @@ void ad_zombiek_attb11 ()
 void ad_zombiek_attb12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_attb12, 2);
+	const FnFrame frame (fnum::ad_zombiek_attb12);
 	// void() ad_zombiek_attb12=[ $attb12, ad_zombiek_attb13] {ad_ai_melee();};
 	QCPP_STATE(182.0f, G->ad_zombiek_attb13);
 	QCPP_CALL(590051, 0, qct::ad_ai_melee);
@@ -1705,7 +1705,7 @@ void ad_zombiek_attb12 ()
 void ad_zombiek_attb13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_attb13, 2);
+	const FnFrame frame (fnum::ad_zombiek_attb13);
 	// void() ad_zombiek_attb13=[ $attb13, ad_zombiek_attb14] {};
 	QCPP_STATE(183.0f, G->ad_zombiek_attb14);
 }
@@ -1714,7 +1714,7 @@ void ad_zombiek_attb13 ()
 void ad_zombiek_attb14 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_attb14, 2);
+	const FnFrame frame (fnum::ad_zombiek_attb14);
 	// void() ad_zombiek_attb14=[ $attb14, ad_zombiek_attb15] {};
 	QCPP_STATE(184.0f, G->ad_zombiek_attb15);
 }
@@ -1723,7 +1723,7 @@ void ad_zombiek_attb14 ()
 void ad_zombiek_attb15 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_attb15, 2);
+	const FnFrame frame (fnum::ad_zombiek_attb15);
 	// void() ad_zombiek_attb15=[ $attb15, ad_zombiek_attb16] {};
 	QCPP_STATE(185.0f, G->ad_zombiek_attb16);
 }
@@ -1732,7 +1732,7 @@ void ad_zombiek_attb15 ()
 void ad_zombiek_attb16 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_attb16, 2);
+	const FnFrame frame (fnum::ad_zombiek_attb16);
 	// void() ad_zombiek_attb16=[ $attb16, ad_zombiek_attb17] {};
 	QCPP_STATE(186.0f, G->ad_zombiek_attb17);
 }
@@ -1741,7 +1741,7 @@ void ad_zombiek_attb16 ()
 void ad_zombiek_attb17 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_attb17, 2);
+	const FnFrame frame (fnum::ad_zombiek_attb17);
 	// void() ad_zombiek_attb17=[ $attb17, ad_zombiek_run1 ] {};
 	QCPP_STATE(187.0f, G->ad_zombiek_run1);
 }
@@ -1750,7 +1750,7 @@ void ad_zombiek_attb17 ()
 void ad_zombiek_attc1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_attc1, 2);
+	const FnFrame frame (fnum::ad_zombiek_attc1);
 	// void() ad_zombiek_attc1 =[ $attc2,  ad_zombiek_attc4 ] {ad_ai_face();};
 	QCPP_STATE(189.0f, G->ad_zombiek_attc4);
 	QCPP_CALL(590064, 0, qct::ad_ai_face);
@@ -1760,7 +1760,7 @@ void ad_zombiek_attc1 ()
 void ad_zombiek_attc4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_attc4, 2);
+	const FnFrame frame (fnum::ad_zombiek_attc4);
 	// void() ad_zombiek_attc4 =[ $attc4,  ad_zombiek_attc5 ] {ad_ai_face();};
 	QCPP_STATE(191.0f, G->ad_zombiek_attc5);
 	QCPP_CALL(590067, 0, qct::ad_ai_face);
@@ -1770,7 +1770,7 @@ void ad_zombiek_attc4 ()
 void ad_zombiek_attc5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_attc5, 3);
+	const FnFrame frame (fnum::ad_zombiek_attc5);
 	// void() ad_zombiek_attc5 =[ $attc5,  ad_zombiek_attc6 ] {ad_zombiek_sound(7); ad_ai_face();};
 	QCPP_STATE(192.0f, G->ad_zombiek_attc6);
 	F(OFS_PARM0) = 7.0f;
@@ -1782,7 +1782,7 @@ void ad_zombiek_attc5 ()
 void ad_zombiek_attc6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_attc6, 2);
+	const FnFrame frame (fnum::ad_zombiek_attc6);
 	// void() ad_zombiek_attc6 =[ $attc6,  ad_zombiek_attc7 ] {ad_ai_face();};
 	QCPP_STATE(193.0f, G->ad_zombiek_attc7);
 	QCPP_CALL(590075, 0, qct::ad_ai_face);
@@ -1792,7 +1792,7 @@ void ad_zombiek_attc6 ()
 void ad_zombiek_attc7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_attc7, 2);
+	const FnFrame frame (fnum::ad_zombiek_attc7);
 	// void() ad_zombiek_attc7 =[ $attc7,  ad_zombiek_attc8 ] {ad_ai_face();ad_ai_melee();};
 	QCPP_STATE(194.0f, G->ad_zombiek_attc8);
 	QCPP_CALL(590078, 0, qct::ad_ai_face);
@@ -1803,7 +1803,7 @@ void ad_zombiek_attc7 ()
 void ad_zombiek_attc8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_attc8, 2);
+	const FnFrame frame (fnum::ad_zombiek_attc8);
 	// void() ad_zombiek_attc8 =[ $attc8,  ad_zombiek_attc9 ] {ad_ai_melee();};
 	QCPP_STATE(195.0f, G->ad_zombiek_attc9);
 	QCPP_CALL(590082, 0, qct::ad_ai_melee);
@@ -1813,7 +1813,7 @@ void ad_zombiek_attc8 ()
 void ad_zombiek_attc9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_attc9, 2);
+	const FnFrame frame (fnum::ad_zombiek_attc9);
 	// void() ad_zombiek_attc9 =[ $attc9,  ad_zombiek_attc10] {ad_ai_melee();};
 	QCPP_STATE(196.0f, G->ad_zombiek_attc10);
 	QCPP_CALL(590085, 0, qct::ad_ai_melee);
@@ -1823,7 +1823,7 @@ void ad_zombiek_attc9 ()
 void ad_zombiek_attc10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_attc10, 2);
+	const FnFrame frame (fnum::ad_zombiek_attc10);
 	// void() ad_zombiek_attc10=[ $attc10, ad_zombiek_attc11] {};
 	QCPP_STATE(197.0f, G->ad_zombiek_attc11);
 }
@@ -1832,7 +1832,7 @@ void ad_zombiek_attc10 ()
 void ad_zombiek_attc11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_attc11, 2);
+	const FnFrame frame (fnum::ad_zombiek_attc11);
 	// void() ad_zombiek_attc11=[ $attc11, ad_zombiek_attc12] {};
 	QCPP_STATE(198.0f, G->ad_zombiek_attc12);
 }
@@ -1841,7 +1841,7 @@ void ad_zombiek_attc11 ()
 void ad_zombiek_attc12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_attc12, 2);
+	const FnFrame frame (fnum::ad_zombiek_attc12);
 	// void() ad_zombiek_attc12=[ $attc12, ad_zombiek_attc13] {};
 	QCPP_STATE(199.0f, G->ad_zombiek_attc13);
 }
@@ -1850,7 +1850,7 @@ void ad_zombiek_attc12 ()
 void ad_zombiek_attc13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_attc13, 2);
+	const FnFrame frame (fnum::ad_zombiek_attc13);
 	// void() ad_zombiek_attc13=[ $attc13, ad_zombiek_attc14] {};
 	QCPP_STATE(200.0f, G->ad_zombiek_attc14);
 }
@@ -1859,7 +1859,7 @@ void ad_zombiek_attc13 ()
 void ad_zombiek_attc14 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_attc14, 2);
+	const FnFrame frame (fnum::ad_zombiek_attc14);
 	// void() ad_zombiek_attc14=[ $attc14, ad_zombiek_run1 ] {};
 	QCPP_STATE(201.0f, G->ad_zombiek_run1);
 }
@@ -1868,7 +1868,7 @@ void ad_zombiek_attc14 ()
 void ad_zombiek_melee ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_melee, 1);
+	const FnFrame frame (fnum::ad_zombiek_melee);
 	const Ent self = game::self ();
 	int t0;
 	glm::vec3 ad_before;
@@ -1899,7 +1899,7 @@ void ad_zombiek_melee ()
 void ad_zombiek_JumpTouch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_JumpTouch, 3);
+	const FnFrame frame (fnum::ad_zombiek_JumpTouch);
 	float ad_ldmg, t0;
 	// if (self.health < 1) return;
 	if (E(G->self)->health < 1.0f)
@@ -1964,7 +1964,7 @@ void ad_zombiek_JumpTouch ()
 void ad_zombiek_jump1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_jump1, 3);
+	const FnFrame frame (fnum::ad_zombiek_jump1);
 	const Ent self = game::self ();
 	// void() ad_zombiek_jump1 =[ $atta1,  ad_zombiek_jump2 ] {ad_ai_charge(12);
 	QCPP_STATE(152.0f, G->ad_zombiek_jump2);
@@ -1980,7 +1980,7 @@ void ad_zombiek_jump1 ()
 void ad_zombiek_jump2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_jump2, 3);
+	const FnFrame frame (fnum::ad_zombiek_jump2);
 	// void() ad_zombiek_jump2 =[ $atta2,  ad_zombiek_jump3 ] {ad_ai_charge(16);};
 	QCPP_STATE(153.0f, G->ad_zombiek_jump3);
 	F(OFS_PARM0) = 16.0f;
@@ -1991,7 +1991,7 @@ void ad_zombiek_jump2 ()
 void ad_zombiek_jump3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_jump3, 2);
+	const FnFrame frame (fnum::ad_zombiek_jump3);
 	const Ent self = game::self ();
 	float t0;
 	int t1;
@@ -2026,7 +2026,7 @@ void ad_zombiek_jump3 ()
 void ad_zombiek_jump4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_jump4, 2);
+	const FnFrame frame (fnum::ad_zombiek_jump4);
 	// void() ad_zombiek_jump4 =[ $atta4,  ad_zombiek_jump5 ] {ad_ai_face();};
 	QCPP_STATE(155.0f, G->ad_zombiek_jump5);
 	QCPP_CALL(590223, 0, qct::ad_ai_face);
@@ -2036,7 +2036,7 @@ void ad_zombiek_jump4 ()
 void ad_zombiek_jump5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_jump5, 2);
+	const FnFrame frame (fnum::ad_zombiek_jump5);
 	// void() ad_zombiek_jump5 =[ $atta5,  ad_zombiek_jump6 ] {ad_ai_face();};
 	QCPP_STATE(156.0f, G->ad_zombiek_jump6);
 	QCPP_CALL(590226, 0, qct::ad_ai_face);
@@ -2046,7 +2046,7 @@ void ad_zombiek_jump5 ()
 void ad_zombiek_jump6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_jump6, 2);
+	const FnFrame frame (fnum::ad_zombiek_jump6);
 	// void() ad_zombiek_jump6 =[ $atta6,  ad_zombiek_jump6 ] {ad_ai_face();};
 	QCPP_STATE(157.0f, G->ad_zombiek_jump6);
 	QCPP_CALL(590229, 0, qct::ad_ai_face);
@@ -2056,7 +2056,7 @@ void ad_zombiek_jump6 ()
 void ad_zombiek_jump7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_jump7, 2);
+	const FnFrame frame (fnum::ad_zombiek_jump7);
 	// void() ad_zombiek_jump7 =[ $atta7,  ad_zombiek_jump7 ] {ad_ai_face();};
 	QCPP_STATE(158.0f, G->ad_zombiek_jump7);
 	QCPP_CALL(590232, 0, qct::ad_ai_face);
@@ -2066,7 +2066,7 @@ void ad_zombiek_jump7 ()
 void ad_zombiek_jump8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_jump8, 2);
+	const FnFrame frame (fnum::ad_zombiek_jump8);
 	const Ent self = game::self ();
 	float t0, t1;
 	// void() ad_zombiek_jump8 =[ $atta8,  ad_zombiek_jump9 ] {ad_ai_face();
@@ -2101,7 +2101,7 @@ void ad_zombiek_jump8 ()
 void ad_zombiek_jump9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_jump9, 2);
+	const FnFrame frame (fnum::ad_zombiek_jump9);
 	// void() ad_zombiek_jump9 =[ $atta9,  ad_zombiek_jump10] {ad_ai_melee();};
 	QCPP_STATE(160.0f, G->ad_zombiek_jump10);
 	QCPP_CALL(590261, 0, qct::ad_ai_melee);
@@ -2111,7 +2111,7 @@ void ad_zombiek_jump9 ()
 void ad_zombiek_jump10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_jump10, 2);
+	const FnFrame frame (fnum::ad_zombiek_jump10);
 	// void() ad_zombiek_jump10=[ $atta10, ad_zombiek_jump11] {ad_ai_melee();};
 	QCPP_STATE(161.0f, G->ad_zombiek_jump11);
 	QCPP_CALL(590264, 0, qct::ad_ai_melee);
@@ -2121,7 +2121,7 @@ void ad_zombiek_jump10 ()
 void ad_zombiek_jump11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_jump11, 2);
+	const FnFrame frame (fnum::ad_zombiek_jump11);
 	// void() ad_zombiek_jump11=[ $atta11, ad_zombiek_jump12] {};
 	QCPP_STATE(162.0f, G->ad_zombiek_jump12);
 }
@@ -2130,7 +2130,7 @@ void ad_zombiek_jump11 ()
 void ad_zombiek_jump12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_jump12, 2);
+	const FnFrame frame (fnum::ad_zombiek_jump12);
 	const Ent self = game::self ();
 	float t0;
 	// void() ad_zombiek_jump12=[ $atta12, ad_zombiek_jump13] {
@@ -2147,7 +2147,7 @@ void ad_zombiek_jump12 ()
 void ad_zombiek_jump13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_jump13, 2);
+	const FnFrame frame (fnum::ad_zombiek_jump13);
 	// void() ad_zombiek_jump13=[ $atta13, ad_zombiek_jump14] {};
 	QCPP_STATE(164.0f, G->ad_zombiek_jump14);
 }
@@ -2156,7 +2156,7 @@ void ad_zombiek_jump13 ()
 void ad_zombiek_jump14 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_jump14, 2);
+	const FnFrame frame (fnum::ad_zombiek_jump14);
 	// void() ad_zombiek_jump14=[ $atta14, ad_zombiek_jump16] {};
 	QCPP_STATE(165.0f, G->ad_zombiek_jump16);
 }
@@ -2165,7 +2165,7 @@ void ad_zombiek_jump14 ()
 void ad_zombiek_jump15 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_jump15, 2);
+	const FnFrame frame (fnum::ad_zombiek_jump15);
 	// void() ad_zombiek_jump15=[ $atta15, ad_zombiek_jump16] {};
 	QCPP_STATE(166.0f, G->ad_zombiek_jump16);
 }
@@ -2174,7 +2174,7 @@ void ad_zombiek_jump15 ()
 void ad_zombiek_jump16 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_jump16, 2);
+	const FnFrame frame (fnum::ad_zombiek_jump16);
 	// void() ad_zombiek_jump16=[ $atta16, ad_zombiek_jump18] {};
 	QCPP_STATE(167.0f, G->ad_zombiek_jump18);
 }
@@ -2183,7 +2183,7 @@ void ad_zombiek_jump16 ()
 void ad_zombiek_jump18 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_jump18, 2);
+	const FnFrame frame (fnum::ad_zombiek_jump18);
 	// void() ad_zombiek_jump18=[ $atta18, ad_zombiek_run1 ] {ad_ai_resetangles();};
 	QCPP_STATE(169.0f, G->ad_zombiek_run1);
 	QCPP_CALL(590284, 0, qct::ad_ai_resetangles);
@@ -2193,7 +2193,7 @@ void ad_zombiek_jump18 ()
 void ad_zombiek_paina1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_paina1, 3);
+	const FnFrame frame (fnum::ad_zombiek_paina1);
 	// void() ad_zombiek_paina1 =[ $paina1,  ad_zombiek_paina2 ] {ad_zombiek_sound(4);ad_ai_painforward(8);};
 	QCPP_STATE(40.0f, G->ad_zombiek_paina2);
 	F(OFS_PARM0) = 4.0f;
@@ -2206,7 +2206,7 @@ void ad_zombiek_paina1 ()
 void ad_zombiek_paina2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_paina2, 3);
+	const FnFrame frame (fnum::ad_zombiek_paina2);
 	// void() ad_zombiek_paina2 =[ $paina2,  ad_zombiek_paina3 ] {ad_ai_painforward(3);};
 	QCPP_STATE(41.0f, G->ad_zombiek_paina3);
 	F(OFS_PARM0) = 3.0f;
@@ -2217,7 +2217,7 @@ void ad_zombiek_paina2 ()
 void ad_zombiek_paina3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_paina3, 3);
+	const FnFrame frame (fnum::ad_zombiek_paina3);
 	// void() ad_zombiek_paina3 =[ $paina3,  ad_zombiek_paina4 ] {ad_ai_painforward(3);};
 	QCPP_STATE(42.0f, G->ad_zombiek_paina4);
 	F(OFS_PARM0) = 3.0f;
@@ -2228,7 +2228,7 @@ void ad_zombiek_paina3 ()
 void ad_zombiek_paina4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_paina4, 3);
+	const FnFrame frame (fnum::ad_zombiek_paina4);
 	// void() ad_zombiek_paina4 =[ $paina4,  ad_zombiek_paina5 ] {ad_ai_painforward(3);ad_monster_footstep(ad_FALSE);};
 	QCPP_STATE(43.0f, G->ad_zombiek_paina5);
 	F(OFS_PARM0) = 3.0f;
@@ -2241,7 +2241,7 @@ void ad_zombiek_paina4 ()
 void ad_zombiek_paina5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_paina5, 3);
+	const FnFrame frame (fnum::ad_zombiek_paina5);
 	// void() ad_zombiek_paina5 =[ $paina5,  ad_zombiek_paina6 ] {ad_ai_painforward(3);};
 	QCPP_STATE(44.0f, G->ad_zombiek_paina6);
 	F(OFS_PARM0) = 3.0f;
@@ -2252,7 +2252,7 @@ void ad_zombiek_paina5 ()
 void ad_zombiek_paina6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_paina6, 3);
+	const FnFrame frame (fnum::ad_zombiek_paina6);
 	// void() ad_zombiek_paina6 =[ $paina6,  ad_zombiek_paina7 ] {ad_ai_painforward(3);};
 	QCPP_STATE(45.0f, G->ad_zombiek_paina7);
 	F(OFS_PARM0) = 3.0f;
@@ -2263,7 +2263,7 @@ void ad_zombiek_paina6 ()
 void ad_zombiek_paina7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_paina7, 3);
+	const FnFrame frame (fnum::ad_zombiek_paina7);
 	// void() ad_zombiek_paina7 =[ $paina7,  ad_zombiek_paina8 ] {ad_ai_painforward(3);};
 	QCPP_STATE(46.0f, G->ad_zombiek_paina8);
 	F(OFS_PARM0) = 3.0f;
@@ -2274,7 +2274,7 @@ void ad_zombiek_paina7 ()
 void ad_zombiek_paina8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_paina8, 3);
+	const FnFrame frame (fnum::ad_zombiek_paina8);
 	// void() ad_zombiek_paina8 =[ $paina8,  ad_zombiek_paina9 ] {ad_ai_painforward(3);};
 	QCPP_STATE(47.0f, G->ad_zombiek_paina9);
 	F(OFS_PARM0) = 3.0f;
@@ -2285,7 +2285,7 @@ void ad_zombiek_paina8 ()
 void ad_zombiek_paina9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_paina9, 3);
+	const FnFrame frame (fnum::ad_zombiek_paina9);
 	// void() ad_zombiek_paina9 =[ $paina9,  ad_zombiek_paina10 ] {ad_ai_painforward(2);ad_monster_footstep(ad_FALSE);};
 	QCPP_STATE(48.0f, G->ad_zombiek_paina10);
 	F(OFS_PARM0) = 2.0f;
@@ -2298,7 +2298,7 @@ void ad_zombiek_paina9 ()
 void ad_zombiek_paina10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_paina10, 3);
+	const FnFrame frame (fnum::ad_zombiek_paina10);
 	// void() ad_zombiek_paina10 =[ $paina10,  ad_zombiek_paina11 ] {ad_ai_painforward(1);};
 	QCPP_STATE(49.0f, G->ad_zombiek_paina11);
 	F(OFS_PARM0) = 1.0f;
@@ -2309,7 +2309,7 @@ void ad_zombiek_paina10 ()
 void ad_zombiek_paina11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_paina11, 3);
+	const FnFrame frame (fnum::ad_zombiek_paina11);
 	// void() ad_zombiek_paina11 =[ $paina11,  ad_zombiek_paina12 ] {ad_ai_painforward(2);};
 	QCPP_STATE(50.0f, G->ad_zombiek_paina12);
 	F(OFS_PARM0) = 2.0f;
@@ -2320,7 +2320,7 @@ void ad_zombiek_paina11 ()
 void ad_zombiek_paina12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_paina12, 3);
+	const FnFrame frame (fnum::ad_zombiek_paina12);
 	const Ent self = game::self ();
 	// void() ad_zombiek_paina12 =[ $paina12,  ad_zombiek_run1 ] {ad_ai_painforward(1);self.ad_inpain = 0;};
 	QCPP_STATE(51.0f, G->ad_zombiek_run1);
@@ -2332,7 +2332,7 @@ void ad_zombiek_paina12 ()
 void ad_zombiek_painb1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_painb1, 3);
+	const FnFrame frame (fnum::ad_zombiek_painb1);
 	// void() ad_zombiek_painb1 =[ $painb1,  ad_zombiek_painb2 ] {ad_zombiek_sound(4);ad_ai_painforward(8);};
 	QCPP_STATE(52.0f, G->ad_zombiek_painb2);
 	F(OFS_PARM0) = 4.0f;
@@ -2345,7 +2345,7 @@ void ad_zombiek_painb1 ()
 void ad_zombiek_painb2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_painb2, 3);
+	const FnFrame frame (fnum::ad_zombiek_painb2);
 	// void() ad_zombiek_painb2 =[ $painb2,  ad_zombiek_painb3 ] {ad_ai_pain(1);};
 	QCPP_STATE(53.0f, G->ad_zombiek_painb3);
 	F(OFS_PARM0) = 1.0f;
@@ -2356,7 +2356,7 @@ void ad_zombiek_painb2 ()
 void ad_zombiek_painb3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_painb3, 3);
+	const FnFrame frame (fnum::ad_zombiek_painb3);
 	// void() ad_zombiek_painb3 =[ $painb3,  ad_zombiek_painb4 ] {ad_ai_pain(1);};
 	QCPP_STATE(54.0f, G->ad_zombiek_painb4);
 	F(OFS_PARM0) = 1.0f;
@@ -2367,7 +2367,7 @@ void ad_zombiek_painb3 ()
 void ad_zombiek_painb4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_painb4, 3);
+	const FnFrame frame (fnum::ad_zombiek_painb4);
 	// void() ad_zombiek_painb4 =[ $painb4,  ad_zombiek_painb5 ] {ad_ai_pain(1);};
 	QCPP_STATE(55.0f, G->ad_zombiek_painb5);
 	F(OFS_PARM0) = 1.0f;
@@ -2378,7 +2378,7 @@ void ad_zombiek_painb4 ()
 void ad_zombiek_painb5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_painb5, 3);
+	const FnFrame frame (fnum::ad_zombiek_painb5);
 	// void() ad_zombiek_painb5 =[ $painb5,  ad_zombiek_painb6 ] {ad_ai_pain(1);};
 	QCPP_STATE(56.0f, G->ad_zombiek_painb6);
 	F(OFS_PARM0) = 1.0f;
@@ -2389,7 +2389,7 @@ void ad_zombiek_painb5 ()
 void ad_zombiek_painb6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_painb6, 3);
+	const FnFrame frame (fnum::ad_zombiek_painb6);
 	// void() ad_zombiek_painb6 =[ $painb6,  ad_zombiek_painb7 ] {ad_ai_pain(2);};
 	QCPP_STATE(57.0f, G->ad_zombiek_painb7);
 	F(OFS_PARM0) = 2.0f;
@@ -2400,7 +2400,7 @@ void ad_zombiek_painb6 ()
 void ad_zombiek_painb7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_painb7, 3);
+	const FnFrame frame (fnum::ad_zombiek_painb7);
 	// void() ad_zombiek_painb7 =[ $painb7,  ad_zombiek_painb8 ] {ad_ai_pain(2);};
 	QCPP_STATE(58.0f, G->ad_zombiek_painb8);
 	F(OFS_PARM0) = 2.0f;
@@ -2411,7 +2411,7 @@ void ad_zombiek_painb7 ()
 void ad_zombiek_painb8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_painb8, 3);
+	const FnFrame frame (fnum::ad_zombiek_painb8);
 	// void() ad_zombiek_painb8 =[ $painb8,  ad_zombiek_painb9 ] {ad_ai_pain(4);};
 	QCPP_STATE(59.0f, G->ad_zombiek_painb9);
 	F(OFS_PARM0) = 4.0f;
@@ -2422,7 +2422,7 @@ void ad_zombiek_painb8 ()
 void ad_zombiek_painb9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_painb9, 3);
+	const FnFrame frame (fnum::ad_zombiek_painb9);
 	// void() ad_zombiek_painb9 =[ $painb9,  ad_zombiek_painb10 ] {ad_ai_pain(4);};
 	QCPP_STATE(60.0f, G->ad_zombiek_painb10);
 	F(OFS_PARM0) = 4.0f;
@@ -2433,7 +2433,7 @@ void ad_zombiek_painb9 ()
 void ad_zombiek_painb10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_painb10, 3);
+	const FnFrame frame (fnum::ad_zombiek_painb10);
 	// void() ad_zombiek_painb10 =[ $painb10,  ad_zombiek_painb11 ] {ad_ai_pain(4);};
 	QCPP_STATE(61.0f, G->ad_zombiek_painb11);
 	F(OFS_PARM0) = 4.0f;
@@ -2444,7 +2444,7 @@ void ad_zombiek_painb10 ()
 void ad_zombiek_painb11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_painb11, 3);
+	const FnFrame frame (fnum::ad_zombiek_painb11);
 	// void() ad_zombiek_painb11 =[ $painb11,  ad_zombiek_painb12 ] {ad_ai_pain(2);ad_monster_footstep(ad_FALSE);};
 	QCPP_STATE(62.0f, G->ad_zombiek_painb12);
 	F(OFS_PARM0) = 2.0f;
@@ -2457,7 +2457,7 @@ void ad_zombiek_painb11 ()
 void ad_zombiek_painb12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_painb12, 3);
+	const FnFrame frame (fnum::ad_zombiek_painb12);
 	// void() ad_zombiek_painb12 =[ $painb12,  ad_zombiek_painb13 ] {ad_ai_pain(2);};
 	QCPP_STATE(63.0f, G->ad_zombiek_painb13);
 	F(OFS_PARM0) = 2.0f;
@@ -2468,7 +2468,7 @@ void ad_zombiek_painb12 ()
 void ad_zombiek_painb13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_painb13, 3);
+	const FnFrame frame (fnum::ad_zombiek_painb13);
 	// void() ad_zombiek_painb13 =[ $painb13,  ad_zombiek_painb14 ] {ad_ai_pain(3);};
 	QCPP_STATE(64.0f, G->ad_zombiek_painb14);
 	F(OFS_PARM0) = 3.0f;
@@ -2479,7 +2479,7 @@ void ad_zombiek_painb13 ()
 void ad_zombiek_painb14 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_painb14, 2);
+	const FnFrame frame (fnum::ad_zombiek_painb14);
 	// void() ad_zombiek_painb14 =[ $painb14,  ad_zombiek_painb15 ] {};
 	QCPP_STATE(65.0f, G->ad_zombiek_painb15);
 }
@@ -2488,7 +2488,7 @@ void ad_zombiek_painb14 ()
 void ad_zombiek_painb15 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_painb15, 2);
+	const FnFrame frame (fnum::ad_zombiek_painb15);
 	// void() ad_zombiek_painb15 =[ $painb15,  ad_zombiek_painb16 ] {};
 	QCPP_STATE(66.0f, G->ad_zombiek_painb16);
 }
@@ -2497,7 +2497,7 @@ void ad_zombiek_painb15 ()
 void ad_zombiek_painb16 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_painb16, 2);
+	const FnFrame frame (fnum::ad_zombiek_painb16);
 	// void() ad_zombiek_painb16 =[ $painb16,  ad_zombiek_painb17 ] {};
 	QCPP_STATE(67.0f, G->ad_zombiek_painb17);
 }
@@ -2506,7 +2506,7 @@ void ad_zombiek_painb16 ()
 void ad_zombiek_painb17 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_painb17, 2);
+	const FnFrame frame (fnum::ad_zombiek_painb17);
 	// void() ad_zombiek_painb17 =[ $painb17,  ad_zombiek_painb18 ] {};
 	QCPP_STATE(68.0f, G->ad_zombiek_painb18);
 }
@@ -2515,7 +2515,7 @@ void ad_zombiek_painb17 ()
 void ad_zombiek_painb18 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_painb18, 3);
+	const FnFrame frame (fnum::ad_zombiek_painb18);
 	// void() ad_zombiek_painb18 =[ $painb18,  ad_zombiek_painb19 ] {ad_ai_painforward(3);};
 	QCPP_STATE(69.0f, G->ad_zombiek_painb19);
 	F(OFS_PARM0) = 3.0f;
@@ -2526,7 +2526,7 @@ void ad_zombiek_painb18 ()
 void ad_zombiek_painb19 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_painb19, 3);
+	const FnFrame frame (fnum::ad_zombiek_painb19);
 	// void() ad_zombiek_painb19 =[ $painb19,  ad_zombiek_painb20 ] {ad_ai_painforward(3);};
 	QCPP_STATE(70.0f, G->ad_zombiek_painb20);
 	F(OFS_PARM0) = 3.0f;
@@ -2537,7 +2537,7 @@ void ad_zombiek_painb19 ()
 void ad_zombiek_painb20 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_painb20, 3);
+	const FnFrame frame (fnum::ad_zombiek_painb20);
 	// void() ad_zombiek_painb20 =[ $painb20,  ad_zombiek_painb21 ] {ad_ai_painforward(3);};
 	QCPP_STATE(71.0f, G->ad_zombiek_painb21);
 	F(OFS_PARM0) = 3.0f;
@@ -2548,7 +2548,7 @@ void ad_zombiek_painb20 ()
 void ad_zombiek_painb21 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_painb21, 3);
+	const FnFrame frame (fnum::ad_zombiek_painb21);
 	// void() ad_zombiek_painb21 =[ $painb21,  ad_zombiek_painb22 ] {ad_ai_painforward(3);};
 	QCPP_STATE(72.0f, G->ad_zombiek_painb22);
 	F(OFS_PARM0) = 3.0f;
@@ -2559,7 +2559,7 @@ void ad_zombiek_painb21 ()
 void ad_zombiek_painb22 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_painb22, 3);
+	const FnFrame frame (fnum::ad_zombiek_painb22);
 	// void() ad_zombiek_painb22 =[ $painb22,  ad_zombiek_painb23 ] {ad_ai_painforward(3);};
 	QCPP_STATE(73.0f, G->ad_zombiek_painb23);
 	F(OFS_PARM0) = 3.0f;
@@ -2570,7 +2570,7 @@ void ad_zombiek_painb22 ()
 void ad_zombiek_painb23 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_painb23, 3);
+	const FnFrame frame (fnum::ad_zombiek_painb23);
 	// void() ad_zombiek_painb23 =[ $painb23,  ad_zombiek_painb24 ] {ad_ai_painforward(3);};
 	QCPP_STATE(74.0f, G->ad_zombiek_painb24);
 	F(OFS_PARM0) = 3.0f;
@@ -2581,7 +2581,7 @@ void ad_zombiek_painb23 ()
 void ad_zombiek_painb24 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_painb24, 3);
+	const FnFrame frame (fnum::ad_zombiek_painb24);
 	// void() ad_zombiek_painb24 =[ $painb24,  ad_zombiek_painb25 ] {ad_ai_painforward(3);};
 	QCPP_STATE(75.0f, G->ad_zombiek_painb25);
 	F(OFS_PARM0) = 3.0f;
@@ -2592,7 +2592,7 @@ void ad_zombiek_painb24 ()
 void ad_zombiek_painb25 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_painb25, 3);
+	const FnFrame frame (fnum::ad_zombiek_painb25);
 	// void() ad_zombiek_painb25 =[ $painb25,  ad_zombiek_run1 ] {ad_ai_painforward(3);};
 	QCPP_STATE(76.0f, G->ad_zombiek_run1);
 	F(OFS_PARM0) = 3.0f;
@@ -2603,7 +2603,7 @@ void ad_zombiek_painb25 ()
 void ad_zombiek_painc1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_painc1, 3);
+	const FnFrame frame (fnum::ad_zombiek_painc1);
 	// void() ad_zombiek_painc1 =[ $painc1,  ad_zombiek_painc2 ] {ad_zombiek_sound(4);ad_ai_painforward(8);};
 	QCPP_STATE(77.0f, G->ad_zombiek_painc2);
 	F(OFS_PARM0) = 4.0f;
@@ -2616,7 +2616,7 @@ void ad_zombiek_painc1 ()
 void ad_zombiek_painc2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_painc2, 3);
+	const FnFrame frame (fnum::ad_zombiek_painc2);
 	// void() ad_zombiek_painc2 =[ $painc2,  ad_zombiek_painc3 ] {ad_ai_painforward(6);};
 	QCPP_STATE(78.0f, G->ad_zombiek_painc3);
 	F(OFS_PARM0) = 6.0f;
@@ -2627,7 +2627,7 @@ void ad_zombiek_painc2 ()
 void ad_zombiek_painc3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_painc3, 3);
+	const FnFrame frame (fnum::ad_zombiek_painc3);
 	// void() ad_zombiek_painc3 =[ $painc3,  ad_zombiek_painc4 ] {ad_ai_painforward(5);};
 	QCPP_STATE(79.0f, G->ad_zombiek_painc4);
 	F(OFS_PARM0) = 5.0f;
@@ -2638,7 +2638,7 @@ void ad_zombiek_painc3 ()
 void ad_zombiek_painc4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_painc4, 3);
+	const FnFrame frame (fnum::ad_zombiek_painc4);
 	// void() ad_zombiek_painc4 =[ $painc4,  ad_zombiek_painc5 ] {ad_ai_painforward(7);ad_zombiek_sound(5);};
 	QCPP_STATE(80.0f, G->ad_zombiek_painc5);
 	F(OFS_PARM0) = 7.0f;
@@ -2651,7 +2651,7 @@ void ad_zombiek_painc4 ()
 void ad_zombiek_painc5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_painc5, 3);
+	const FnFrame frame (fnum::ad_zombiek_painc5);
 	// void() ad_zombiek_painc5 =[ $painc5,  ad_zombiek_painc6 ] {ad_ai_painforward(6);};
 	QCPP_STATE(81.0f, G->ad_zombiek_painc6);
 	F(OFS_PARM0) = 6.0f;
@@ -2662,7 +2662,7 @@ void ad_zombiek_painc5 ()
 void ad_zombiek_painc6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_painc6, 3);
+	const FnFrame frame (fnum::ad_zombiek_painc6);
 	// void() ad_zombiek_painc6 =[ $painc6,  ad_zombiek_painc7 ] {ad_ai_painforward(3);};
 	QCPP_STATE(82.0f, G->ad_zombiek_painc7);
 	F(OFS_PARM0) = 3.0f;
@@ -2673,7 +2673,7 @@ void ad_zombiek_painc6 ()
 void ad_zombiek_painc7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_painc7, 3);
+	const FnFrame frame (fnum::ad_zombiek_painc7);
 	// void() ad_zombiek_painc7 =[ $painc7,  ad_zombiek_painc8 ] {ad_ai_painforward(3);};
 	QCPP_STATE(83.0f, G->ad_zombiek_painc8);
 	F(OFS_PARM0) = 3.0f;
@@ -2684,7 +2684,7 @@ void ad_zombiek_painc7 ()
 void ad_zombiek_painc8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_painc8, 2);
+	const FnFrame frame (fnum::ad_zombiek_painc8);
 	// void() ad_zombiek_painc8 =[ $painc8,  ad_zombiek_painc9 ] {};
 	QCPP_STATE(84.0f, G->ad_zombiek_painc9);
 }
@@ -2693,7 +2693,7 @@ void ad_zombiek_painc8 ()
 void ad_zombiek_painc9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_painc9, 2);
+	const FnFrame frame (fnum::ad_zombiek_painc9);
 	// void() ad_zombiek_painc9 =[ $painc9,  ad_zombiek_painc10 ] {};
 	QCPP_STATE(85.0f, G->ad_zombiek_painc10);
 }
@@ -2702,7 +2702,7 @@ void ad_zombiek_painc9 ()
 void ad_zombiek_painc10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_painc10, 2);
+	const FnFrame frame (fnum::ad_zombiek_painc10);
 	// void() ad_zombiek_painc10 =[ $painc10,  ad_zombiek_painc11 ] {};
 	QCPP_STATE(86.0f, G->ad_zombiek_painc11);
 }
@@ -2711,7 +2711,7 @@ void ad_zombiek_painc10 ()
 void ad_zombiek_painc11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_painc11, 2);
+	const FnFrame frame (fnum::ad_zombiek_painc11);
 	// void() ad_zombiek_painc11 =[ $painc11,  ad_zombiek_painc12 ] {};
 	QCPP_STATE(87.0f, G->ad_zombiek_painc12);
 }
@@ -2720,7 +2720,7 @@ void ad_zombiek_painc11 ()
 void ad_zombiek_painc12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_painc12, 2);
+	const FnFrame frame (fnum::ad_zombiek_painc12);
 	// void() ad_zombiek_painc12 =[ $painc12,  ad_zombiek_painc13 ] {};
 	QCPP_STATE(88.0f, G->ad_zombiek_painc13);
 }
@@ -2729,7 +2729,7 @@ void ad_zombiek_painc12 ()
 void ad_zombiek_painc13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_painc13, 2);
+	const FnFrame frame (fnum::ad_zombiek_painc13);
 	// void() ad_zombiek_painc13 =[ $painc13,  ad_zombiek_painc14 ] {};
 	QCPP_STATE(89.0f, G->ad_zombiek_painc14);
 }
@@ -2738,7 +2738,7 @@ void ad_zombiek_painc13 ()
 void ad_zombiek_painc14 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_painc14, 2);
+	const FnFrame frame (fnum::ad_zombiek_painc14);
 	// void() ad_zombiek_painc14 =[ $painc14,  ad_zombiek_painc15 ] {};
 	QCPP_STATE(90.0f, G->ad_zombiek_painc15);
 }
@@ -2747,7 +2747,7 @@ void ad_zombiek_painc14 ()
 void ad_zombiek_painc15 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_painc15, 2);
+	const FnFrame frame (fnum::ad_zombiek_painc15);
 	// void() ad_zombiek_painc15 =[ $painc15,  ad_zombiek_painc16 ] {};
 	QCPP_STATE(91.0f, G->ad_zombiek_painc16);
 }
@@ -2756,7 +2756,7 @@ void ad_zombiek_painc15 ()
 void ad_zombiek_painc16 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_painc16, 2);
+	const FnFrame frame (fnum::ad_zombiek_painc16);
 	// void() ad_zombiek_painc16 =[ $painc16,  ad_zombiek_painc17 ] {};
 	QCPP_STATE(92.0f, G->ad_zombiek_painc17);
 }
@@ -2765,7 +2765,7 @@ void ad_zombiek_painc16 ()
 void ad_zombiek_painc17 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_painc17, 2);
+	const FnFrame frame (fnum::ad_zombiek_painc17);
 	// void() ad_zombiek_painc17 =[ $painc17,  ad_zombiek_painc18 ] {};
 	QCPP_STATE(93.0f, G->ad_zombiek_painc18);
 }
@@ -2774,7 +2774,7 @@ void ad_zombiek_painc17 ()
 void ad_zombiek_painc18 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_painc18, 2);
+	const FnFrame frame (fnum::ad_zombiek_painc18);
 	// void() ad_zombiek_painc18 =[ $painc18,  ad_zombiek_painc19 ] {};
 	QCPP_STATE(94.0f, G->ad_zombiek_painc19);
 }
@@ -2783,7 +2783,7 @@ void ad_zombiek_painc18 ()
 void ad_zombiek_painc19 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_painc19, 3);
+	const FnFrame frame (fnum::ad_zombiek_painc19);
 	// void() ad_zombiek_painc19 =[ $painc19,  ad_zombiek_painc20 ] {ad_monster_footstep(ad_FALSE);};
 	QCPP_STATE(95.0f, G->ad_zombiek_painc20);
 	F(OFS_PARM0) = G->cVR_OffHand;
@@ -2794,7 +2794,7 @@ void ad_zombiek_painc19 ()
 void ad_zombiek_painc20 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_painc20, 2);
+	const FnFrame frame (fnum::ad_zombiek_painc20);
 	// void() ad_zombiek_painc20 =[ $painc20,  ad_zombiek_painc21 ] {};
 	QCPP_STATE(96.0f, G->ad_zombiek_painc21);
 }
@@ -2803,7 +2803,7 @@ void ad_zombiek_painc20 ()
 void ad_zombiek_painc21 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_painc21, 2);
+	const FnFrame frame (fnum::ad_zombiek_painc21);
 	// void() ad_zombiek_painc21 =[ $painc21,  ad_zombiek_run1 ] {};
 	QCPP_STATE(97.0f, G->ad_zombiek_run1);
 }
@@ -2812,7 +2812,7 @@ void ad_zombiek_painc21 ()
 void ad_zombiek_paind1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_paind1, 5);
+	const FnFrame frame (fnum::ad_zombiek_paind1);
 	const Ent self = game::self ();
 	// void() ad_zombiek_paind1 =[ $paind1,  ad_zombiek_paind2 ] {
 	QCPP_STATE(98.0f, G->ad_zombiek_paind2);
@@ -2829,7 +2829,7 @@ void ad_zombiek_paind1 ()
 void ad_zombiek_paind2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_paind2, 3);
+	const FnFrame frame (fnum::ad_zombiek_paind2);
 	// void() ad_zombiek_paind2 =[ $paind2,  ad_zombiek_paind3 ] {ad_ai_painforward(4);};
 	QCPP_STATE(99.0f, G->ad_zombiek_paind3);
 	F(OFS_PARM0) = 4.0f;
@@ -2840,7 +2840,7 @@ void ad_zombiek_paind2 ()
 void ad_zombiek_paind3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_paind3, 3);
+	const FnFrame frame (fnum::ad_zombiek_paind3);
 	// void() ad_zombiek_paind3 =[ $paind3,  ad_zombiek_paind4 ] {ad_ai_painforward(4);};
 	QCPP_STATE(100.0f, G->ad_zombiek_paind4);
 	F(OFS_PARM0) = 4.0f;
@@ -2851,7 +2851,7 @@ void ad_zombiek_paind3 ()
 void ad_zombiek_paind4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_paind4, 3);
+	const FnFrame frame (fnum::ad_zombiek_paind4);
 	// void() ad_zombiek_paind4 =[ $paind4,  ad_zombiek_paind5 ] {ad_ai_painforward(4);};
 	QCPP_STATE(101.0f, G->ad_zombiek_paind5);
 	F(OFS_PARM0) = 4.0f;
@@ -2862,7 +2862,7 @@ void ad_zombiek_paind4 ()
 void ad_zombiek_paind5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_paind5, 3);
+	const FnFrame frame (fnum::ad_zombiek_paind5);
 	// void() ad_zombiek_paind5 =[ $paind5,  ad_zombiek_paind6 ] {ad_ai_painforward(3);};
 	QCPP_STATE(102.0f, G->ad_zombiek_paind6);
 	F(OFS_PARM0) = 3.0f;
@@ -2873,7 +2873,7 @@ void ad_zombiek_paind5 ()
 void ad_zombiek_paind6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_paind6, 3);
+	const FnFrame frame (fnum::ad_zombiek_paind6);
 	// void() ad_zombiek_paind6 =[ $paind6,  ad_zombiek_paind7 ] {ad_ai_painforward(2);};
 	QCPP_STATE(103.0f, G->ad_zombiek_paind7);
 	F(OFS_PARM0) = 2.0f;
@@ -2884,7 +2884,7 @@ void ad_zombiek_paind6 ()
 void ad_zombiek_paind7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_paind7, 3);
+	const FnFrame frame (fnum::ad_zombiek_paind7);
 	// void() ad_zombiek_paind7 =[ $paind7,  ad_zombiek_paind8 ] {ad_ai_painforward(2);};
 	QCPP_STATE(104.0f, G->ad_zombiek_paind8);
 	F(OFS_PARM0) = 2.0f;
@@ -2895,7 +2895,7 @@ void ad_zombiek_paind7 ()
 void ad_zombiek_paind8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_paind8, 2);
+	const FnFrame frame (fnum::ad_zombiek_paind8);
 	// void() ad_zombiek_paind8 =[ $paind8,  ad_zombiek_paind9 ] {};
 	QCPP_STATE(105.0f, G->ad_zombiek_paind9);
 }
@@ -2904,7 +2904,7 @@ void ad_zombiek_paind8 ()
 void ad_zombiek_paind9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_paind9, 2);
+	const FnFrame frame (fnum::ad_zombiek_paind9);
 	// void() ad_zombiek_paind9 =[ $paind9,  ad_zombiek_paind10 ] {};
 	QCPP_STATE(106.0f, G->ad_zombiek_paind10);
 }
@@ -2913,7 +2913,7 @@ void ad_zombiek_paind9 ()
 void ad_zombiek_paind10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_paind10, 3);
+	const FnFrame frame (fnum::ad_zombiek_paind10);
 	// void() ad_zombiek_paind10 =[ $paind10,  ad_zombiek_paind11 ] {ad_zombiek_sound(5);};
 	QCPP_STATE(107.0f, G->ad_zombiek_paind11);
 	F(OFS_PARM0) = 5.0f;
@@ -2924,7 +2924,7 @@ void ad_zombiek_paind10 ()
 void ad_zombiek_paind11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_paind11, 4);
+	const FnFrame frame (fnum::ad_zombiek_paind11);
 	const Ent self = game::self ();
 	// void() ad_zombiek_paind11 =[ $paind11,  ad_zombiek_paind12 ] {self.solid = ad_SOLID_NOT;};
 	QCPP_STATE(108.0f, G->ad_zombiek_paind12);
@@ -2935,7 +2935,7 @@ void ad_zombiek_paind11 ()
 void ad_zombiek_paind12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_paind12, 3);
+	const FnFrame frame (fnum::ad_zombiek_paind12);
 	// void() ad_zombiek_paind12 =[ $paind12,  ad_zombiek_paind12 ] {ad_zombiek_onground(ad_MONAI_ZOMBIEUPD);};
 	QCPP_STATE(109.0f, G->ad_zombiek_paind12);
 	F(OFS_PARM0) = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
@@ -2946,7 +2946,7 @@ void ad_zombiek_paind12 ()
 void ad_zombiek_paind13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_paind13, 2);
+	const FnFrame frame (fnum::ad_zombiek_paind13);
 	// void() ad_zombiek_paind13 =[ $paind13,  ad_zombiek_paind14 ] {};
 	QCPP_STATE(110.0f, G->ad_zombiek_paind14);
 }
@@ -2955,7 +2955,7 @@ void ad_zombiek_paind13 ()
 void ad_zombiek_paind14 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_paind14, 2);
+	const FnFrame frame (fnum::ad_zombiek_paind14);
 	// void() ad_zombiek_paind14 =[ $paind14,  ad_zombiek_paind15 ] {};
 	QCPP_STATE(111.0f, G->ad_zombiek_paind15);
 }
@@ -2964,7 +2964,7 @@ void ad_zombiek_paind14 ()
 void ad_zombiek_paind15 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_paind15, 2);
+	const FnFrame frame (fnum::ad_zombiek_paind15);
 	// void() ad_zombiek_paind15 =[ $paind15,  ad_zombiek_paind16 ] {};
 	QCPP_STATE(112.0f, G->ad_zombiek_paind16);
 }
@@ -2973,7 +2973,7 @@ void ad_zombiek_paind15 ()
 void ad_zombiek_paind16 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_paind16, 2);
+	const FnFrame frame (fnum::ad_zombiek_paind16);
 	// void() ad_zombiek_paind16 =[ $paind16,  ad_zombiek_paind17 ] {};
 	QCPP_STATE(113.0f, G->ad_zombiek_paind17);
 }
@@ -2982,7 +2982,7 @@ void ad_zombiek_paind16 ()
 void ad_zombiek_paind17 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_paind17, 3);
+	const FnFrame frame (fnum::ad_zombiek_paind17);
 	// void() ad_zombiek_paind17 =[ $paind17,  ad_zombiek_paind18 ] {
 	QCPP_STATE(114.0f, G->ad_zombiek_paind18);
 	// ad_monster_footstep(ad_TRUE);ad_ai_pain(1);};  // Scrapping feet sound while standing up
@@ -2996,7 +2996,7 @@ void ad_zombiek_paind17 ()
 void ad_zombiek_paind18 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_paind18, 3);
+	const FnFrame frame (fnum::ad_zombiek_paind18);
 	// void() ad_zombiek_paind18 =[ $paind18,  ad_zombiek_paind19 ] {ad_ai_pain(1);};
 	QCPP_STATE(115.0f, G->ad_zombiek_paind19);
 	F(OFS_PARM0) = 1.0f;
@@ -3007,7 +3007,7 @@ void ad_zombiek_paind18 ()
 void ad_zombiek_paind19 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_paind19, 3);
+	const FnFrame frame (fnum::ad_zombiek_paind19);
 	// void() ad_zombiek_paind19 =[ $paind19,  ad_zombiek_paind20 ] {ad_ai_pain(1);};
 	QCPP_STATE(116.0f, G->ad_zombiek_paind20);
 	F(OFS_PARM0) = 1.0f;
@@ -3018,7 +3018,7 @@ void ad_zombiek_paind19 ()
 void ad_zombiek_paind20 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_paind20, 3);
+	const FnFrame frame (fnum::ad_zombiek_paind20);
 	// void() ad_zombiek_paind20 =[ $paind20,  ad_zombiek_paind21 ] {ad_ai_pain(1);};
 	QCPP_STATE(117.0f, G->ad_zombiek_paind21);
 	F(OFS_PARM0) = 1.0f;
@@ -3029,7 +3029,7 @@ void ad_zombiek_paind20 ()
 void ad_zombiek_paind21 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_paind21, 3);
+	const FnFrame frame (fnum::ad_zombiek_paind21);
 	// void() ad_zombiek_paind21 =[ $paind21,  ad_zombiek_paind22 ] {ad_ai_pain(1);};
 	QCPP_STATE(118.0f, G->ad_zombiek_paind22);
 	F(OFS_PARM0) = 1.0f;
@@ -3040,7 +3040,7 @@ void ad_zombiek_paind21 ()
 void ad_zombiek_paind22 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_paind22, 3);
+	const FnFrame frame (fnum::ad_zombiek_paind22);
 	// void() ad_zombiek_paind22 =[ $paind22,  ad_zombiek_paind23 ] {ad_ai_pain(2);};
 	QCPP_STATE(119.0f, G->ad_zombiek_paind23);
 	F(OFS_PARM0) = 2.0f;
@@ -3051,7 +3051,7 @@ void ad_zombiek_paind22 ()
 void ad_zombiek_paind23 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_paind23, 3);
+	const FnFrame frame (fnum::ad_zombiek_paind23);
 	// void() ad_zombiek_paind23 =[ $paind23,  ad_zombiek_painw10 ] {ad_ai_pain(2);};
 	QCPP_STATE(120.0f, G->ad_zombiek_painw10);
 	F(OFS_PARM0) = 2.0f;
@@ -3062,7 +3062,7 @@ void ad_zombiek_paind23 ()
 void ad_zombiek_painw10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_painw10, 2);
+	const FnFrame frame (fnum::ad_zombiek_painw10);
 	// void() ad_zombiek_painw10 =[ $painc10,  ad_zombiek_painw11 ] {};
 	QCPP_STATE(86.0f, G->ad_zombiek_painw11);
 }
@@ -3071,7 +3071,7 @@ void ad_zombiek_painw10 ()
 void ad_zombiek_painw11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_painw11, 2);
+	const FnFrame frame (fnum::ad_zombiek_painw11);
 	// void() ad_zombiek_painw11 =[ $painc11,  ad_zombiek_painw12 ] {};
 	QCPP_STATE(87.0f, G->ad_zombiek_painw12);
 }
@@ -3080,7 +3080,7 @@ void ad_zombiek_painw11 ()
 void ad_zombiek_painw12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_painw12, 2);
+	const FnFrame frame (fnum::ad_zombiek_painw12);
 	// void() ad_zombiek_painw12 =[ $painc12,  ad_zombiek_painw13 ] {};
 	QCPP_STATE(88.0f, G->ad_zombiek_painw13);
 }
@@ -3089,7 +3089,7 @@ void ad_zombiek_painw12 ()
 void ad_zombiek_painw13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_painw13, 2);
+	const FnFrame frame (fnum::ad_zombiek_painw13);
 	// void() ad_zombiek_painw13 =[ $painc13,  ad_zombiek_painw14 ] {};
 	QCPP_STATE(89.0f, G->ad_zombiek_painw14);
 }
@@ -3098,7 +3098,7 @@ void ad_zombiek_painw13 ()
 void ad_zombiek_painw14 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_painw14, 2);
+	const FnFrame frame (fnum::ad_zombiek_painw14);
 	// void() ad_zombiek_painw14 =[ $painc14,  ad_zombiek_painw15 ] {};
 	QCPP_STATE(90.0f, G->ad_zombiek_painw15);
 }
@@ -3107,7 +3107,7 @@ void ad_zombiek_painw14 ()
 void ad_zombiek_painw15 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_painw15, 2);
+	const FnFrame frame (fnum::ad_zombiek_painw15);
 	// void() ad_zombiek_painw15 =[ $painc15,  ad_zombiek_painw16 ] {};
 	QCPP_STATE(91.0f, G->ad_zombiek_painw16);
 }
@@ -3116,7 +3116,7 @@ void ad_zombiek_painw15 ()
 void ad_zombiek_painw16 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_painw16, 2);
+	const FnFrame frame (fnum::ad_zombiek_painw16);
 	// void() ad_zombiek_painw16 =[ $painc16,  ad_zombiek_painw17 ] {};
 	QCPP_STATE(92.0f, G->ad_zombiek_painw17);
 }
@@ -3125,7 +3125,7 @@ void ad_zombiek_painw16 ()
 void ad_zombiek_painw17 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_painw17, 2);
+	const FnFrame frame (fnum::ad_zombiek_painw17);
 	// void() ad_zombiek_painw17 =[ $painc17,  ad_zombiek_painw18 ] {};
 	QCPP_STATE(93.0f, G->ad_zombiek_painw18);
 }
@@ -3134,7 +3134,7 @@ void ad_zombiek_painw17 ()
 void ad_zombiek_painw18 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_painw18, 2);
+	const FnFrame frame (fnum::ad_zombiek_painw18);
 	// void() ad_zombiek_painw18 =[ $painc18,  ad_zombiek_painw19 ] {};
 	QCPP_STATE(94.0f, G->ad_zombiek_painw19);
 }
@@ -3143,7 +3143,7 @@ void ad_zombiek_painw18 ()
 void ad_zombiek_painw19 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_painw19, 3);
+	const FnFrame frame (fnum::ad_zombiek_painw19);
 	// void() ad_zombiek_painw19 =[ $painc19,  ad_zombiek_painw20 ] {ad_monster_footstep(ad_FALSE);};
 	QCPP_STATE(95.0f, G->ad_zombiek_painw20);
 	F(OFS_PARM0) = G->cVR_OffHand;
@@ -3154,7 +3154,7 @@ void ad_zombiek_painw19 ()
 void ad_zombiek_painw20 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_painw20, 2);
+	const FnFrame frame (fnum::ad_zombiek_painw20);
 	// void() ad_zombiek_painw20 =[ $painc20,  ad_zombiek_painw21 ] {};
 	QCPP_STATE(96.0f, G->ad_zombiek_painw21);
 }
@@ -3163,7 +3163,7 @@ void ad_zombiek_painw20 ()
 void ad_zombiek_painw21 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_painw21, 5);
+	const FnFrame frame (fnum::ad_zombiek_painw21);
 	const Ent self = game::self ();
 	// void() ad_zombiek_painw21 =[ $painc21,  ad_zombiek_run1 ] {
 	QCPP_STATE(97.0f, G->ad_zombiek_run1);
@@ -3182,7 +3182,7 @@ void ad_zombiek_painw21 ()
 void ad_zombiek_paine1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_paine1, 5);
+	const FnFrame frame (fnum::ad_zombiek_paine1);
 	const Ent self = game::self ();
 	// void() ad_zombiek_paine1 =[ $paine1,  ad_zombiek_paine2 ] {
 	QCPP_STATE(121.0f, G->ad_zombiek_paine2);
@@ -3199,7 +3199,7 @@ void ad_zombiek_paine1 ()
 void ad_zombiek_paine2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_paine2, 3);
+	const FnFrame frame (fnum::ad_zombiek_paine2);
 	// void() ad_zombiek_paine2 =[ $paine2,  ad_zombiek_paine3 ] {ad_ai_pain(4);};
 	QCPP_STATE(122.0f, G->ad_zombiek_paine3);
 	F(OFS_PARM0) = 4.0f;
@@ -3210,7 +3210,7 @@ void ad_zombiek_paine2 ()
 void ad_zombiek_paine3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_paine3, 3);
+	const FnFrame frame (fnum::ad_zombiek_paine3);
 	// void() ad_zombiek_paine3 =[ $paine3,  ad_zombiek_paine4 ] {ad_ai_pain(3);};
 	QCPP_STATE(123.0f, G->ad_zombiek_paine4);
 	F(OFS_PARM0) = 3.0f;
@@ -3221,7 +3221,7 @@ void ad_zombiek_paine3 ()
 void ad_zombiek_paine4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_paine4, 3);
+	const FnFrame frame (fnum::ad_zombiek_paine4);
 	// void() ad_zombiek_paine4 =[ $paine4,  ad_zombiek_paine5 ] {ad_ai_pain(3);};
 	QCPP_STATE(124.0f, G->ad_zombiek_paine5);
 	F(OFS_PARM0) = 3.0f;
@@ -3232,7 +3232,7 @@ void ad_zombiek_paine4 ()
 void ad_zombiek_paine5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_paine5, 3);
+	const FnFrame frame (fnum::ad_zombiek_paine5);
 	// void() ad_zombiek_paine5 =[ $paine5,  ad_zombiek_paine6 ] {ad_ai_pain(3);};
 	QCPP_STATE(125.0f, G->ad_zombiek_paine6);
 	F(OFS_PARM0) = 3.0f;
@@ -3243,7 +3243,7 @@ void ad_zombiek_paine5 ()
 void ad_zombiek_paine6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_paine6, 3);
+	const FnFrame frame (fnum::ad_zombiek_paine6);
 	// void() ad_zombiek_paine6 =[ $paine6,  ad_zombiek_paine7 ] {ad_ai_pain(2);};
 	QCPP_STATE(126.0f, G->ad_zombiek_paine7);
 	F(OFS_PARM0) = 2.0f;
@@ -3254,7 +3254,7 @@ void ad_zombiek_paine6 ()
 void ad_zombiek_paine7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_paine7, 3);
+	const FnFrame frame (fnum::ad_zombiek_paine7);
 	// void() ad_zombiek_paine7 =[ $paine7,  ad_zombiek_paine8 ] {ad_ai_pain(2);};
 	QCPP_STATE(127.0f, G->ad_zombiek_paine8);
 	F(OFS_PARM0) = 2.0f;
@@ -3265,7 +3265,7 @@ void ad_zombiek_paine7 ()
 void ad_zombiek_paine8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_paine8, 2);
+	const FnFrame frame (fnum::ad_zombiek_paine8);
 	// void() ad_zombiek_paine8 =[ $paine8,  ad_zombiek_paine9 ] {};
 	QCPP_STATE(128.0f, G->ad_zombiek_paine9);
 }
@@ -3274,7 +3274,7 @@ void ad_zombiek_paine8 ()
 void ad_zombiek_paine9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_paine9, 2);
+	const FnFrame frame (fnum::ad_zombiek_paine9);
 	// void() ad_zombiek_paine9 =[ $paine9,  ad_zombiek_paine10 ] {};
 	QCPP_STATE(129.0f, G->ad_zombiek_paine10);
 }
@@ -3283,7 +3283,7 @@ void ad_zombiek_paine9 ()
 void ad_zombiek_paine10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_paine10, 4);
+	const FnFrame frame (fnum::ad_zombiek_paine10);
 	const Ent self = game::self ();
 	// void() ad_zombiek_paine10 =[ $paine10,  ad_zombiek_paine11 ] {self.solid = ad_SOLID_NOT;};
 	QCPP_STATE(130.0f, G->ad_zombiek_paine11);
@@ -3294,7 +3294,7 @@ void ad_zombiek_paine10 ()
 void ad_zombiek_paine11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_paine11, 3);
+	const FnFrame frame (fnum::ad_zombiek_paine11);
 	// void() ad_zombiek_paine11 =[ $paine11,  ad_zombiek_paine12 ] {ad_zombiek_sound(5);};
 	QCPP_STATE(131.0f, G->ad_zombiek_paine12);
 	F(OFS_PARM0) = 5.0f;
@@ -3305,7 +3305,7 @@ void ad_zombiek_paine11 ()
 void ad_zombiek_paine12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_paine12, 3);
+	const FnFrame frame (fnum::ad_zombiek_paine12);
 	// void() ad_zombiek_paine12 =[ $paine12,  ad_zombiek_paine12 ] {ad_zombiek_onground(ad_MONAI_ZOMBIEUPE);};
 	QCPP_STATE(132.0f, G->ad_zombiek_paine12);
 	F(OFS_PARM0) = G->FL_CLIENT_;
@@ -3316,7 +3316,7 @@ void ad_zombiek_paine12 ()
 void ad_zombiek_paine13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_paine13, 3);
+	const FnFrame frame (fnum::ad_zombiek_paine13);
 	// void() ad_zombiek_paine13 =[ $paine13,  ad_zombiek_paine14 ] {
 	QCPP_STATE(133.0f, G->ad_zombiek_paine14);
 	// ad_monster_footstep(ad_TRUE);  // Scrapping feet sound while standing up
@@ -3329,7 +3329,7 @@ void ad_zombiek_paine13 ()
 void ad_zombiek_paine14 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_paine14, 2);
+	const FnFrame frame (fnum::ad_zombiek_paine14);
 	// void() ad_zombiek_paine14 =[ $paine14,  ad_zombiek_paine15 ] {};
 	QCPP_STATE(134.0f, G->ad_zombiek_paine15);
 }
@@ -3338,7 +3338,7 @@ void ad_zombiek_paine14 ()
 void ad_zombiek_paine15 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_paine15, 2);
+	const FnFrame frame (fnum::ad_zombiek_paine15);
 	// void() ad_zombiek_paine15 =[ $paine15,  ad_zombiek_paine16 ] {};
 	QCPP_STATE(135.0f, G->ad_zombiek_paine16);
 }
@@ -3347,7 +3347,7 @@ void ad_zombiek_paine15 ()
 void ad_zombiek_paine16 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_paine16, 2);
+	const FnFrame frame (fnum::ad_zombiek_paine16);
 	// void() ad_zombiek_paine16 =[ $paine16,  ad_zombiek_paine17 ] {};
 	QCPP_STATE(136.0f, G->ad_zombiek_paine17);
 }
@@ -3356,7 +3356,7 @@ void ad_zombiek_paine16 ()
 void ad_zombiek_paine17 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_paine17, 2);
+	const FnFrame frame (fnum::ad_zombiek_paine17);
 	// void() ad_zombiek_paine17 =[ $paine18,  ad_zombiek_paine18 ] {};
 	QCPP_STATE(138.0f, G->ad_zombiek_paine18);
 }
@@ -3365,7 +3365,7 @@ void ad_zombiek_paine17 ()
 void ad_zombiek_paine18 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_paine18, 2);
+	const FnFrame frame (fnum::ad_zombiek_paine18);
 	// void() ad_zombiek_paine18 =[ $paine17,  ad_zombiek_paine19 ] {};
 	QCPP_STATE(137.0f, G->ad_zombiek_paine19);
 }
@@ -3374,7 +3374,7 @@ void ad_zombiek_paine18 ()
 void ad_zombiek_paine19 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_paine19, 5);
+	const FnFrame frame (fnum::ad_zombiek_paine19);
 	const Ent self = game::self ();
 	// void() ad_zombiek_paine19 =[ $paine19,  ad_zombiek_paine20 ] {
 	QCPP_STATE(139.0f, G->ad_zombiek_paine20);
@@ -3391,7 +3391,7 @@ void ad_zombiek_paine19 ()
 void ad_zombiek_paine20 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_paine20, 2);
+	const FnFrame frame (fnum::ad_zombiek_paine20);
 	// void() ad_zombiek_paine20 =[ $paine20,  ad_zombiek_paine21 ] {};
 	QCPP_STATE(140.0f, G->ad_zombiek_paine21);
 }
@@ -3400,7 +3400,7 @@ void ad_zombiek_paine20 ()
 void ad_zombiek_paine21 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_paine21, 2);
+	const FnFrame frame (fnum::ad_zombiek_paine21);
 	// void() ad_zombiek_paine21 =[ $paine21,  ad_zombiek_paine22 ] {};
 	QCPP_STATE(141.0f, G->ad_zombiek_paine22);
 }
@@ -3409,7 +3409,7 @@ void ad_zombiek_paine21 ()
 void ad_zombiek_paine22 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_paine22, 2);
+	const FnFrame frame (fnum::ad_zombiek_paine22);
 	// void() ad_zombiek_paine22 =[ $paine22,  ad_zombiek_paine23 ] {};
 	QCPP_STATE(142.0f, G->ad_zombiek_paine23);
 }
@@ -3418,7 +3418,7 @@ void ad_zombiek_paine22 ()
 void ad_zombiek_paine23 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_paine23, 2);
+	const FnFrame frame (fnum::ad_zombiek_paine23);
 	// void() ad_zombiek_paine23 =[ $paine23,  ad_zombiek_paine24 ] {};
 	QCPP_STATE(143.0f, G->ad_zombiek_paine24);
 }
@@ -3427,7 +3427,7 @@ void ad_zombiek_paine23 ()
 void ad_zombiek_paine24 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_paine24, 2);
+	const FnFrame frame (fnum::ad_zombiek_paine24);
 	// void() ad_zombiek_paine24 =[ $paine24,  ad_zombiek_paine25 ] {};
 	QCPP_STATE(144.0f, G->ad_zombiek_paine25);
 }
@@ -3436,7 +3436,7 @@ void ad_zombiek_paine24 ()
 void ad_zombiek_paine25 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_paine25, 2);
+	const FnFrame frame (fnum::ad_zombiek_paine25);
 	// void() ad_zombiek_paine25 =[ $paine25,  ad_zombiek_paine26 ] {};
 	QCPP_STATE(145.0f, G->ad_zombiek_paine26);
 }
@@ -3445,7 +3445,7 @@ void ad_zombiek_paine25 ()
 void ad_zombiek_paine26 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_paine26, 2);
+	const FnFrame frame (fnum::ad_zombiek_paine26);
 	// void() ad_zombiek_paine26 =[ $paine26,  ad_zombiek_paine27 ] {};
 	QCPP_STATE(146.0f, G->ad_zombiek_paine27);
 }
@@ -3454,7 +3454,7 @@ void ad_zombiek_paine26 ()
 void ad_zombiek_paine27 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_paine27, 3);
+	const FnFrame frame (fnum::ad_zombiek_paine27);
 	// void() ad_zombiek_paine27 =[ $paine27,  ad_zombiek_paine28 ] {ad_ai_painforward(3);};
 	QCPP_STATE(147.0f, G->ad_zombiek_paine28);
 	F(OFS_PARM0) = 3.0f;
@@ -3465,7 +3465,7 @@ void ad_zombiek_paine27 ()
 void ad_zombiek_paine28 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_paine28, 3);
+	const FnFrame frame (fnum::ad_zombiek_paine28);
 	// void() ad_zombiek_paine28 =[ $paine28,  ad_zombiek_paine29 ] {ad_ai_painforward(3);};
 	QCPP_STATE(148.0f, G->ad_zombiek_paine29);
 	F(OFS_PARM0) = 3.0f;
@@ -3476,7 +3476,7 @@ void ad_zombiek_paine28 ()
 void ad_zombiek_paine29 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_paine29, 3);
+	const FnFrame frame (fnum::ad_zombiek_paine29);
 	// void() ad_zombiek_paine29 =[ $paine29,  ad_zombiek_paine30 ] {ad_ai_painforward(3);};
 	QCPP_STATE(149.0f, G->ad_zombiek_paine30);
 	F(OFS_PARM0) = 3.0f;
@@ -3487,7 +3487,7 @@ void ad_zombiek_paine29 ()
 void ad_zombiek_paine30 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_paine30, 3);
+	const FnFrame frame (fnum::ad_zombiek_paine30);
 	// void() ad_zombiek_paine30 =[ $paine30,  ad_zombiek_paine31 ] {ad_ai_painforward(3);};
 	QCPP_STATE(150.0f, G->ad_zombiek_paine31);
 	F(OFS_PARM0) = 3.0f;
@@ -3498,7 +3498,7 @@ void ad_zombiek_paine30 ()
 void ad_zombiek_paine31 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_paine31, 3);
+	const FnFrame frame (fnum::ad_zombiek_paine31);
 	const Ent self = game::self ();
 	// void() ad_zombiek_paine31 =[ $paine31,  ad_zombiek_run1 ] {ad_ai_painforward(3);
 	QCPP_STATE(151.0f, G->ad_zombiek_run1);
@@ -3518,7 +3518,7 @@ void ad_zombiek_paine31 ()
 void ad_zombiek_pain (int, int ad_attacker, float ad_take)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_pain, 3);
+	const FnFrame frame (fnum::ad_zombiek_pain);
 	const Ent self = game::self ();
 	float t0;
 	int t1;
@@ -3632,7 +3632,7 @@ void ad_zombiek_pain (int, int ad_attacker, float ad_take)
 void ad_zombiek_wakeup ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_wakeup, 5);
+	const FnFrame frame (fnum::ad_zombiek_wakeup);
 	const Ent self = game::self ();
 	float t0;
 	// if (self.ad_gibbed || self.deadflag) return; // Do nothing dead (QVR: or killed whole, beheaded)
@@ -3702,7 +3702,7 @@ s590883:
 void ad_zombiek_onground (float ad_frameno)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_onground, 13);
+	const FnFrame frame (fnum::ad_zombiek_onground);
 	const Ent self = game::self ();
 	float t0;
 	int t1;
@@ -3788,7 +3788,7 @@ void ad_zombiek_onground (float ad_frameno)
 void ad_zombiek_knockdown ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_knockdown, 5);
+	const FnFrame frame (fnum::ad_zombiek_knockdown);
 	const Ent self = game::self ();
 	float ad_enemy_ang, ad_comp_ang;
 	// ad_enemy_ang = ad_targangle(self, self.enemy, 0, ad_FALSE);
@@ -3867,7 +3867,7 @@ void ad_zombiek_knockdown ()
 void ad_zombiek_sound (float ad_type)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_sound, 3);
+	const FnFrame frame (fnum::ad_zombiek_sound);
 	const Ent self = game::self ();
 	float t0, t1;
 	// if (self.health < 1) return;
@@ -4001,7 +4001,7 @@ s591163:
 void ad_zombiek_die ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_die, 4);
+	const FnFrame frame (fnum::ad_zombiek_die);
 	// self.health = self.ad_gibhealth; // Force gib
 	game::self ().set (&qfields::health, E(G->self)->ad_gibhealth);
 	// ad_monster_death_precheck();
@@ -4013,7 +4013,7 @@ void ad_zombiek_die ()
 void ad_monster_zombiek ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_zombiek, 1);
+	const FnFrame frame (fnum::ad_monster_zombiek);
 	const Ent self = game::self ();
 	float t0;
 	// if (ad_monster_checkspawn() == ad_TRUE) return;

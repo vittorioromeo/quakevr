@@ -55,7 +55,7 @@ namespace qc
 void MG_ActivationTestFinish ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG_ActivationTestFinish, 4);
+	const FnFrame frame (fnum::MG_ActivationTestFinish);
 	// MG_TestCheck(MG_telefrag_victim.health <= 0, "activation telefrag kills overlapping monster through VR damage");
 	qc::MG_TestCheck(float(E(G->MG_telefrag_victim)->health <= 0.0f), QSTR(55343, "activation telefrag kills overlapping monster through VR dam..."));
 	// VR_Test_Verdict();
@@ -71,7 +71,7 @@ void MG_ActivationTestFinish ()
 void MG_ActivationTest ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG_ActivationTest, 6);
+	const FnFrame frame (fnum::MG_ActivationTest);
 	float total, kills, before, oldcoop, prior, found, t1;
 	int oldself, oldact, p, e, thought, path, a, b, previous, fog, finish, t0;
 	// entity oldself = self;
@@ -329,7 +329,7 @@ void MG_ActivationTest ()
 	// while(fog) { if(fog.think == play_teleport && fog.origin == self.origin) found = TRUE; fog = nextent(fog); }
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!fog) break;
 		t0 = QI(E(fog)->think == G->play_teleport);
 		if (t0)
@@ -358,7 +358,7 @@ void MG_ActivationTest ()
 void MG_ProgressTest (float request)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG_ProgressTest, 4);
+	const FnFrame frame (fnum::MG_ProgressTest);
 	float dormant, active, secret, t0, t1;
 	int p, oldself, oldother, oldact, e, pickup, e_77508, e_77510, relay;
 	// entity p = VR_Player();
@@ -380,7 +380,7 @@ void MG_ProgressTest (float request)
 		// while(e) { if(e.MG_deferred) dormant++; else if((e.flags & FL_MONSTER) && e.health > 0) active++; e = nextent(e); }
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!e) break;
 			if (E(e)->MG_deferred != 0.0f)
 			{
@@ -478,7 +478,7 @@ void MG_ProgressTest (float request)
 			// while(e) {
 			for (;;)
 			{
-				frame.loop (1);
+				frame.loop ();
 				if (!e_77508) break;
 				// float secret = e.map == "e5sm1" || e.map == "e5sm2";
 				secret = QCPP_SEQ(E(e_77508)->map, QSTR(55381, "e5sm1")) || QCPP_SEQ(E(e_77508)->map, QSTR(55382, "e5sm2"));
@@ -518,7 +518,7 @@ void MG_ProgressTest (float request)
 				// while(e && (!e.MG_deferred || e.targetname == "")) e = nextent(e);
 				for (;;)
 				{
-					frame.loop (1);
+					frame.loop ();
 					if (e_77510)
 					{
 						t0 = !E(e_77510)->MG_deferred;

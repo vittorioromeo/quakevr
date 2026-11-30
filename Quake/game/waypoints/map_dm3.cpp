@@ -32,7 +32,7 @@ namespace qc
 void map_dm3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::map_dm3, 5);
+	const FnFrame frame (fnum::map_dm3);
 	// make_way('-888.8 -71.0   6.0', '44 3 2', 0, 0);
 	QSETV(OFS_PARM0, glm::vec3(-888.799988f, -71.0f, 6.0f));
 	QSETV(OFS_PARM1, glm::vec3(44.0f, 3.0f, 2.0f));

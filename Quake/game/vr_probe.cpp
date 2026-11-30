@@ -44,7 +44,7 @@ namespace qc
 // vr_probe.qc:28
 float VR_Probe_DispenserKind (float choice)
 {
-	const FnFrame frame (fnum::VR_Probe_DispenserKind, 2);
+	const FnFrame frame (fnum::VR_Probe_DispenserKind);
 	// if(choice == 0) { return 0; }   // grunt
 	if (choice == 0.0f)
 	{
@@ -158,7 +158,7 @@ float VR_Probe_DispenserKind (float choice)
 float VR_Probe_ClassKind (int c)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Probe_ClassKind, 2);
+	const FnFrame frame (fnum::VR_Probe_ClassKind);
 	// if(c == "monster_army") { return 0; }
 	if (QCPP_SEQ(c, QSTR(53651, "monster_army")))
 	{
@@ -282,7 +282,7 @@ float VR_Probe_ClassKind (int c)
 void VR_Probe_Make (float kind, glm::vec3 org)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Probe_Make, 4);
+	const FnFrame frame (fnum::VR_Probe_Make);
 	float bit, choice, total, gremlins, dm, t0;
 	int oldSelf, mdl;
 	bool t1;
@@ -385,7 +385,7 @@ void VR_Probe_Make (float kind, glm::vec3 org)
 void VR_Probe_Kinds (float pass)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Probe_Kinds, 2);
+	const FnFrame frame (fnum::VR_Probe_Kinds);
 	float kind, dummies, test, t0;
 	int t1 = I(86474); // (read before written on a path: the VM's slot)
 	int t2 = I(86476); // (read before written on a path: the VM's slot)
@@ -411,7 +411,7 @@ void VR_Probe_Kinds (float pass)
 		e = QBUILTINI(qb::nextent, G->world);
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!e) break;
 			// if(e.flags & FL_MONSTER)
 			if ((float)((int)E(e)->flags & (int)G->FL_MONSTER_) != 0.0f)
@@ -438,7 +438,7 @@ void VR_Probe_Kinds (float pass)
 	e = QBUILTINI(qb::nextent, G->world);
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// last = e;
 		last = e;
@@ -449,7 +449,7 @@ void VR_Probe_Kinds (float pass)
 	e = QBUILTINI(qb::nextent, G->world);
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if(pass == 2 && (e.classname == "func_enemy_dispenser" || e.classname == "func_vr_spawner"))
 		t0 = pass == 2.0f;
@@ -524,7 +524,7 @@ void VR_Probe_Kinds (float pass)
 		kind = 0.0f;
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(kind < G->VR_DUMMY_TYPES_)) break;
 			// VR_Probe_Make(kind, '0 0 0');
 			qc::VR_Probe_Make(kind, glm::vec3(0.0f, 0.0f, 0.0f));
@@ -541,7 +541,7 @@ void VR_Probe_Kinds (float pass)
 		kind = 0.0f;
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(kind < G->SVC_TEMPENTITY_)) goto s443755;
 			// VR_Probe_Make(kind, '0 0 0');
 			qc::VR_Probe_Make(kind, glm::vec3(0.0f, 0.0f, 0.0f));

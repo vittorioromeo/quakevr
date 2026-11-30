@@ -53,7 +53,7 @@ namespace qc
 // vr_ragknock_test.qc:23
 void ArraySet_rk_downs (float indexs___, float value___)
 {
-	QCPP_ENTERF(25114, 2);
+	QCPP_ENTERF(25114);
 	// float rk_downs[6];     // each case's trials that floored the target
 	if (!(indexs___ < 0.0f))
 	{
@@ -101,7 +101,7 @@ void ArraySet_rk_downs (float indexs___, float value___)
 // vr_ragknock_test.qc:24
 void ArraySet_rk_bodydowns (float indexs___, float value___)
 {
-	QCPP_ENTERF(25115, 2);
+	QCPP_ENTERF(25115);
 	// float rk_bodydowns[6]; // ... the shoved body's (case 2)
 	if (!(indexs___ < 0.0f))
 	{
@@ -149,7 +149,7 @@ void ArraySet_rk_bodydowns (float indexs___, float value___)
 // vr_ragknock_test.qc:25
 void ArraySet_rk_staggers (float indexs___, float value___)
 {
-	QCPP_ENTERF(25116, 2);
+	QCPP_ENTERF(25116);
 	// float rk_staggers[6];
 	if (!(indexs___ < 0.0f))
 	{
@@ -197,7 +197,7 @@ void ArraySet_rk_staggers (float indexs___, float value___)
 // vr_ragknock_test.qc:23
 void ArrayGet_rk_downs (float __indexg)
 {
-	QCPP_ENTERF(25117, 2);
+	QCPP_ENTERF(25117);
 	// float rk_downs[6];     // each case's trials that floored the target
 	if (!(__indexg < 0.0f))
 	{
@@ -236,7 +236,7 @@ void ArrayGet_rk_downs (float __indexg)
 // vr_ragknock_test.qc:24
 void ArrayGet_rk_bodydowns (float __indexg)
 {
-	QCPP_ENTERF(25118, 2);
+	QCPP_ENTERF(25118);
 	// float rk_bodydowns[6]; // ... the shoved body's (case 2)
 	if (!(__indexg < 0.0f))
 	{
@@ -275,7 +275,7 @@ void ArrayGet_rk_bodydowns (float __indexg)
 // vr_ragknock_test.qc:25
 void ArrayGet_rk_staggers (float __indexg)
 {
-	QCPP_ENTERF(25119, 2);
+	QCPP_ENTERF(25119);
 	// float rk_staggers[6];
 	if (!(__indexg < 0.0f))
 	{
@@ -316,7 +316,7 @@ void ArrayGet_rk_staggers (float __indexg)
 int VR_RK_Name (float c)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RK_Name, 2);
+	const FnFrame frame (fnum::VR_RK_Name);
 	// if(c == 0) { return "a light drop"; }
 	if (c == 0.0f)
 	{
@@ -350,7 +350,7 @@ int VR_RK_Name (float c)
 glm::vec3 VR_RK_Spot ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RK_Spot, 4);
+	const FnFrame frame (fnum::VR_RK_Spot);
 	float s, col, t0;
 	glm::vec3 v0;
 	// float s = rk_case * RK_TRIALS + rk_trial;
@@ -368,7 +368,7 @@ glm::vec3 VR_RK_Spot ()
 void VR_RK_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RK_Frame, 3);
+	const FnFrame frame (fnum::VR_RK_Frame);
 	float t1 = F(87717); // (read before written on a path: the VM's slot)
 	float t2 = F(87718); // (read before written on a path: the VM's slot)
 	float j, n, ternary_77511, ternary_77518, flight, stillNow, ternary_77527, bodyDown, settled, done, timedout, t0;
@@ -405,7 +405,7 @@ void VR_RK_Frame ()
 			// while(j < RK_CASES)
 			for (;;)
 			{
-				frame.loop (2);
+				frame.loop ();
 				if (!(j < G->QVR_HS_RIGHT_HIP_HOLSTER_)) break;
 				// rk_downs[j] = 0;
 				qc::ArraySet_rk_downs(j, 0.0f);

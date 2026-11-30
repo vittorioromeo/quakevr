@@ -120,7 +120,7 @@ namespace qc
 float WizardCheckAttack ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::WizardCheckAttack, 3);
+	const FnFrame frame (fnum::WizardCheckAttack);
 	float chance, ternary, t0;
 	int targ;
 	glm::vec3 spot1, spot2;
@@ -243,7 +243,7 @@ s364151:
 void WizardAttackFinished ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::WizardAttackFinished, 4);
+	const FnFrame frame (fnum::WizardAttackFinished);
 	const Ent self = game::self ();
 	// if(enemy_range >= RANGE_MID || !enemy_vis)
 	if ((G->enemy_range >= G->VR_ATT_DAGGER_) || (!G->enemy_vis))
@@ -266,7 +266,7 @@ void WizardAttackFinished ()
 void Wiz_FastFire ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::Wiz_FastFire, 3);
+	const FnFrame frame (fnum::Wiz_FastFire);
 	const Ent self = game::self ();
 	float t0;
 	int newmis;
@@ -326,7 +326,7 @@ void Wiz_FastFire ()
 void Wiz_StartFast ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::Wiz_StartFast, 6);
+	const FnFrame frame (fnum::Wiz_StartFast);
 	const Ent self = game::self ();
 	int missile;
 	glm::vec3 v0;
@@ -389,7 +389,7 @@ void Wiz_StartFast ()
 void Wiz_idlesound ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::Wiz_idlesound, 1);
+	const FnFrame frame (fnum::Wiz_idlesound);
 	const Ent self = game::self ();
 	float wr;
 	// wr = random() * 5;
@@ -419,7 +419,7 @@ void Wiz_idlesound ()
 void wiz_stand1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::wiz_stand1, 2);
+	const FnFrame frame (fnum::wiz_stand1);
 	// void()    wiz_stand1    =[    $hover1,        wiz_stand2    ] {ai_stand();};
 	QCPP_STATE(0.0f, G->wiz_stand2);
 	QCPP_CALL(364348, 0, qct::ai_stand);
@@ -429,7 +429,7 @@ void wiz_stand1 ()
 void wiz_stand2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::wiz_stand2, 2);
+	const FnFrame frame (fnum::wiz_stand2);
 	// void()    wiz_stand2    =[    $hover2,        wiz_stand3    ] {ai_stand();};
 	QCPP_STATE(1.0f, G->wiz_stand3);
 	QCPP_CALL(364351, 0, qct::ai_stand);
@@ -439,7 +439,7 @@ void wiz_stand2 ()
 void wiz_stand3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::wiz_stand3, 2);
+	const FnFrame frame (fnum::wiz_stand3);
 	// void()    wiz_stand3    =[    $hover3,        wiz_stand4    ] {ai_stand();};
 	QCPP_STATE(2.0f, G->wiz_stand4);
 	QCPP_CALL(364354, 0, qct::ai_stand);
@@ -449,7 +449,7 @@ void wiz_stand3 ()
 void wiz_stand4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::wiz_stand4, 2);
+	const FnFrame frame (fnum::wiz_stand4);
 	// void()    wiz_stand4    =[    $hover4,        wiz_stand5    ] {ai_stand();};
 	QCPP_STATE(3.0f, G->wiz_stand5);
 	QCPP_CALL(364357, 0, qct::ai_stand);
@@ -459,7 +459,7 @@ void wiz_stand4 ()
 void wiz_stand5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::wiz_stand5, 2);
+	const FnFrame frame (fnum::wiz_stand5);
 	// void()    wiz_stand5    =[    $hover5,        wiz_stand6    ] {ai_stand();};
 	QCPP_STATE(4.0f, G->wiz_stand6);
 	QCPP_CALL(364360, 0, qct::ai_stand);
@@ -469,7 +469,7 @@ void wiz_stand5 ()
 void wiz_stand6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::wiz_stand6, 2);
+	const FnFrame frame (fnum::wiz_stand6);
 	// void()    wiz_stand6    =[    $hover6,        wiz_stand7    ] {ai_stand();};
 	QCPP_STATE(5.0f, G->wiz_stand7);
 	QCPP_CALL(364363, 0, qct::ai_stand);
@@ -479,7 +479,7 @@ void wiz_stand6 ()
 void wiz_stand7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::wiz_stand7, 2);
+	const FnFrame frame (fnum::wiz_stand7);
 	// void()    wiz_stand7    =[    $hover7,        wiz_stand8    ] {ai_stand();};
 	QCPP_STATE(6.0f, G->wiz_stand8);
 	QCPP_CALL(364366, 0, qct::ai_stand);
@@ -489,7 +489,7 @@ void wiz_stand7 ()
 void wiz_stand8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::wiz_stand8, 2);
+	const FnFrame frame (fnum::wiz_stand8);
 	// void()    wiz_stand8    =[    $hover8,        wiz_stand1    ] {ai_stand();};
 	QCPP_STATE(7.0f, G->wiz_stand1);
 	QCPP_CALL(364369, 0, qct::ai_stand);
@@ -499,7 +499,7 @@ void wiz_stand8 ()
 void wiz_walk1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::wiz_walk1, 3);
+	const FnFrame frame (fnum::wiz_walk1);
 	// void()    wiz_walk1    =[    $hover1,        wiz_walk2    ] {ai_walk(8);
 	QCPP_STATE(0.0f, G->wiz_walk2);
 	F(OFS_PARM0) = 8.0f;
@@ -512,7 +512,7 @@ void wiz_walk1 ()
 void wiz_walk2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::wiz_walk2, 3);
+	const FnFrame frame (fnum::wiz_walk2);
 	// void()    wiz_walk2    =[    $hover2,        wiz_walk3    ] {ai_walk(8);};
 	QCPP_STATE(1.0f, G->wiz_walk3);
 	F(OFS_PARM0) = 8.0f;
@@ -523,7 +523,7 @@ void wiz_walk2 ()
 void wiz_walk3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::wiz_walk3, 3);
+	const FnFrame frame (fnum::wiz_walk3);
 	// void()    wiz_walk3    =[    $hover3,        wiz_walk4    ] {ai_walk(8);};
 	QCPP_STATE(2.0f, G->wiz_walk4);
 	F(OFS_PARM0) = 8.0f;
@@ -534,7 +534,7 @@ void wiz_walk3 ()
 void wiz_walk4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::wiz_walk4, 3);
+	const FnFrame frame (fnum::wiz_walk4);
 	// void()    wiz_walk4    =[    $hover4,        wiz_walk5    ] {ai_walk(8);};
 	QCPP_STATE(3.0f, G->wiz_walk5);
 	F(OFS_PARM0) = 8.0f;
@@ -545,7 +545,7 @@ void wiz_walk4 ()
 void wiz_walk5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::wiz_walk5, 3);
+	const FnFrame frame (fnum::wiz_walk5);
 	// void()    wiz_walk5    =[    $hover5,        wiz_walk6    ] {ai_walk(8);};
 	QCPP_STATE(4.0f, G->wiz_walk6);
 	F(OFS_PARM0) = 8.0f;
@@ -556,7 +556,7 @@ void wiz_walk5 ()
 void wiz_walk6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::wiz_walk6, 3);
+	const FnFrame frame (fnum::wiz_walk6);
 	// void()    wiz_walk6    =[    $hover6,        wiz_walk7    ] {ai_walk(8);};
 	QCPP_STATE(5.0f, G->wiz_walk7);
 	F(OFS_PARM0) = 8.0f;
@@ -567,7 +567,7 @@ void wiz_walk6 ()
 void wiz_walk7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::wiz_walk7, 3);
+	const FnFrame frame (fnum::wiz_walk7);
 	// void()    wiz_walk7    =[    $hover7,        wiz_walk8    ] {ai_walk(8);};
 	QCPP_STATE(6.0f, G->wiz_walk8);
 	F(OFS_PARM0) = 8.0f;
@@ -578,7 +578,7 @@ void wiz_walk7 ()
 void wiz_walk8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::wiz_walk8, 3);
+	const FnFrame frame (fnum::wiz_walk8);
 	// void()    wiz_walk8    =[    $hover8,        wiz_walk1    ] {ai_walk(8);};
 	QCPP_STATE(7.0f, G->wiz_walk1);
 	F(OFS_PARM0) = 8.0f;
@@ -589,7 +589,7 @@ void wiz_walk8 ()
 void wiz_side1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::wiz_side1, 3);
+	const FnFrame frame (fnum::wiz_side1);
 	// void()    wiz_side1    =[    $hover1,        wiz_side2    ] {ai_run(8);
 	QCPP_STATE(0.0f, G->wiz_side2);
 	F(OFS_PARM0) = 8.0f;
@@ -602,7 +602,7 @@ void wiz_side1 ()
 void wiz_side2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::wiz_side2, 3);
+	const FnFrame frame (fnum::wiz_side2);
 	// void()    wiz_side2    =[    $hover2,        wiz_side3    ] {ai_run(8);};
 	QCPP_STATE(1.0f, G->wiz_side3);
 	F(OFS_PARM0) = 8.0f;
@@ -613,7 +613,7 @@ void wiz_side2 ()
 void wiz_side3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::wiz_side3, 3);
+	const FnFrame frame (fnum::wiz_side3);
 	// void()    wiz_side3    =[    $hover3,        wiz_side4    ] {ai_run(8);};
 	QCPP_STATE(2.0f, G->wiz_side4);
 	F(OFS_PARM0) = 8.0f;
@@ -624,7 +624,7 @@ void wiz_side3 ()
 void wiz_side4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::wiz_side4, 3);
+	const FnFrame frame (fnum::wiz_side4);
 	// void()    wiz_side4    =[    $hover4,        wiz_side5    ] {ai_run(8);};
 	QCPP_STATE(3.0f, G->wiz_side5);
 	F(OFS_PARM0) = 8.0f;
@@ -635,7 +635,7 @@ void wiz_side4 ()
 void wiz_side5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::wiz_side5, 3);
+	const FnFrame frame (fnum::wiz_side5);
 	// void()    wiz_side5    =[    $hover5,        wiz_side6    ] {ai_run(8);};
 	QCPP_STATE(4.0f, G->wiz_side6);
 	F(OFS_PARM0) = 8.0f;
@@ -646,7 +646,7 @@ void wiz_side5 ()
 void wiz_side6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::wiz_side6, 3);
+	const FnFrame frame (fnum::wiz_side6);
 	// void()    wiz_side6    =[    $hover6,        wiz_side7    ] {ai_run(8);};
 	QCPP_STATE(5.0f, G->wiz_side7);
 	F(OFS_PARM0) = 8.0f;
@@ -657,7 +657,7 @@ void wiz_side6 ()
 void wiz_side7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::wiz_side7, 3);
+	const FnFrame frame (fnum::wiz_side7);
 	// void()    wiz_side7    =[    $hover7,        wiz_side8    ] {ai_run(8);};
 	QCPP_STATE(6.0f, G->wiz_side8);
 	F(OFS_PARM0) = 8.0f;
@@ -668,7 +668,7 @@ void wiz_side7 ()
 void wiz_side8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::wiz_side8, 3);
+	const FnFrame frame (fnum::wiz_side8);
 	// void()    wiz_side8    =[    $hover8,        wiz_side1    ] {ai_run(8);};
 	QCPP_STATE(7.0f, G->wiz_side1);
 	F(OFS_PARM0) = 8.0f;
@@ -679,7 +679,7 @@ void wiz_side8 ()
 void wiz_run1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::wiz_run1, 3);
+	const FnFrame frame (fnum::wiz_run1);
 	// void()    wiz_run1    =[    $fly1,        wiz_run2    ] {ai_run(16);
 	QCPP_STATE(15.0f, G->wiz_run2);
 	F(OFS_PARM0) = 16.0f;
@@ -693,7 +693,7 @@ void wiz_run1 ()
 void wiz_run2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::wiz_run2, 3);
+	const FnFrame frame (fnum::wiz_run2);
 	// void()    wiz_run2    =[    $fly2,        wiz_run3    ] {ai_run(16);};
 	QCPP_STATE(16.0f, G->wiz_run3);
 	F(OFS_PARM0) = 16.0f;
@@ -704,7 +704,7 @@ void wiz_run2 ()
 void wiz_run3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::wiz_run3, 3);
+	const FnFrame frame (fnum::wiz_run3);
 	// void()    wiz_run3    =[    $fly3,        wiz_run4    ] {ai_run(16);};
 	QCPP_STATE(17.0f, G->wiz_run4);
 	F(OFS_PARM0) = 16.0f;
@@ -715,7 +715,7 @@ void wiz_run3 ()
 void wiz_run4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::wiz_run4, 3);
+	const FnFrame frame (fnum::wiz_run4);
 	// void()    wiz_run4    =[    $fly4,        wiz_run5    ] {ai_run(16);};
 	QCPP_STATE(18.0f, G->wiz_run5);
 	F(OFS_PARM0) = 16.0f;
@@ -726,7 +726,7 @@ void wiz_run4 ()
 void wiz_run5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::wiz_run5, 3);
+	const FnFrame frame (fnum::wiz_run5);
 	// void()    wiz_run5    =[    $fly5,        wiz_run6    ] {ai_run(16);};
 	QCPP_STATE(19.0f, G->wiz_run6);
 	F(OFS_PARM0) = 16.0f;
@@ -737,7 +737,7 @@ void wiz_run5 ()
 void wiz_run6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::wiz_run6, 3);
+	const FnFrame frame (fnum::wiz_run6);
 	// void()    wiz_run6    =[    $fly6,        wiz_run7    ] {ai_run(16);};
 	QCPP_STATE(20.0f, G->wiz_run7);
 	F(OFS_PARM0) = 16.0f;
@@ -748,7 +748,7 @@ void wiz_run6 ()
 void wiz_run7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::wiz_run7, 3);
+	const FnFrame frame (fnum::wiz_run7);
 	// void()    wiz_run7    =[    $fly7,        wiz_run8    ] {ai_run(16);};
 	QCPP_STATE(21.0f, G->wiz_run8);
 	F(OFS_PARM0) = 16.0f;
@@ -759,7 +759,7 @@ void wiz_run7 ()
 void wiz_run8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::wiz_run8, 3);
+	const FnFrame frame (fnum::wiz_run8);
 	// void()    wiz_run8    =[    $fly8,        wiz_run9    ] {ai_run(16);};
 	QCPP_STATE(22.0f, G->wiz_run9);
 	F(OFS_PARM0) = 16.0f;
@@ -770,7 +770,7 @@ void wiz_run8 ()
 void wiz_run9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::wiz_run9, 3);
+	const FnFrame frame (fnum::wiz_run9);
 	// void()    wiz_run9    =[    $fly9,        wiz_run10    ] {ai_run(16);};
 	QCPP_STATE(23.0f, G->wiz_run10);
 	F(OFS_PARM0) = 16.0f;
@@ -781,7 +781,7 @@ void wiz_run9 ()
 void wiz_run10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::wiz_run10, 3);
+	const FnFrame frame (fnum::wiz_run10);
 	// void()    wiz_run10    =[    $fly10,        wiz_run11    ] {ai_run(16);};
 	QCPP_STATE(24.0f, G->wiz_run11);
 	F(OFS_PARM0) = 16.0f;
@@ -792,7 +792,7 @@ void wiz_run10 ()
 void wiz_run11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::wiz_run11, 3);
+	const FnFrame frame (fnum::wiz_run11);
 	// void()    wiz_run11    =[    $fly11,        wiz_run12    ] {ai_run(16);};
 	QCPP_STATE(25.0f, G->wiz_run12);
 	F(OFS_PARM0) = 16.0f;
@@ -803,7 +803,7 @@ void wiz_run11 ()
 void wiz_run12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::wiz_run12, 3);
+	const FnFrame frame (fnum::wiz_run12);
 	// void()    wiz_run12    =[    $fly12,        wiz_run13    ] {ai_run(16);};
 	QCPP_STATE(26.0f, G->wiz_run13);
 	F(OFS_PARM0) = 16.0f;
@@ -814,7 +814,7 @@ void wiz_run12 ()
 void wiz_run13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::wiz_run13, 3);
+	const FnFrame frame (fnum::wiz_run13);
 	// void()    wiz_run13    =[    $fly13,        wiz_run14    ] {ai_run(16);};
 	QCPP_STATE(27.0f, G->wiz_run14);
 	F(OFS_PARM0) = 16.0f;
@@ -825,7 +825,7 @@ void wiz_run13 ()
 void wiz_run14 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::wiz_run14, 3);
+	const FnFrame frame (fnum::wiz_run14);
 	// void()    wiz_run14    =[    $fly14,        wiz_run1    ] {ai_run(16);};
 	QCPP_STATE(28.0f, G->wiz_run1);
 	F(OFS_PARM0) = 16.0f;
@@ -836,7 +836,7 @@ void wiz_run14 ()
 void wiz_fast1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::wiz_fast1, 2);
+	const FnFrame frame (fnum::wiz_fast1);
 	// void()    wiz_fast1    =[    $magatt1,        wiz_fast2    ] {ai_face();Wiz_StartFast();};
 	QCPP_STATE(29.0f, G->wiz_fast2);
 	QCPP_CALL(364495, 0, qct::ai_face);
@@ -847,7 +847,7 @@ void wiz_fast1 ()
 void wiz_fast2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::wiz_fast2, 2);
+	const FnFrame frame (fnum::wiz_fast2);
 	// void()    wiz_fast2    =[    $magatt2,        wiz_fast3    ] {ai_face();};
 	QCPP_STATE(30.0f, G->wiz_fast3);
 	QCPP_CALL(364499, 0, qct::ai_face);
@@ -857,7 +857,7 @@ void wiz_fast2 ()
 void wiz_fast3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::wiz_fast3, 2);
+	const FnFrame frame (fnum::wiz_fast3);
 	// void()    wiz_fast3    =[    $magatt3,        wiz_fast4    ] {ai_face();};
 	QCPP_STATE(31.0f, G->wiz_fast4);
 	QCPP_CALL(364502, 0, qct::ai_face);
@@ -867,7 +867,7 @@ void wiz_fast3 ()
 void wiz_fast4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::wiz_fast4, 2);
+	const FnFrame frame (fnum::wiz_fast4);
 	// void()    wiz_fast4    =[    $magatt4,        wiz_fast5    ] {ai_face();};
 	QCPP_STATE(32.0f, G->wiz_fast5);
 	QCPP_CALL(364505, 0, qct::ai_face);
@@ -877,7 +877,7 @@ void wiz_fast4 ()
 void wiz_fast5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::wiz_fast5, 2);
+	const FnFrame frame (fnum::wiz_fast5);
 	// void()    wiz_fast5    =[    $magatt5,        wiz_fast6    ] {ai_face();};
 	QCPP_STATE(33.0f, G->wiz_fast6);
 	QCPP_CALL(364508, 0, qct::ai_face);
@@ -887,7 +887,7 @@ void wiz_fast5 ()
 void wiz_fast6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::wiz_fast6, 2);
+	const FnFrame frame (fnum::wiz_fast6);
 	// void()    wiz_fast6    =[    $magatt6,        wiz_fast7    ] {ai_face();};
 	QCPP_STATE(34.0f, G->wiz_fast7);
 	QCPP_CALL(364511, 0, qct::ai_face);
@@ -897,7 +897,7 @@ void wiz_fast6 ()
 void wiz_fast7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::wiz_fast7, 2);
+	const FnFrame frame (fnum::wiz_fast7);
 	// void()    wiz_fast7    =[    $magatt5,        wiz_fast8    ] {ai_face();};
 	QCPP_STATE(33.0f, G->wiz_fast8);
 	QCPP_CALL(364514, 0, qct::ai_face);
@@ -907,7 +907,7 @@ void wiz_fast7 ()
 void wiz_fast8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::wiz_fast8, 2);
+	const FnFrame frame (fnum::wiz_fast8);
 	// void()    wiz_fast8    =[    $magatt4,        wiz_fast9    ] {ai_face();};
 	QCPP_STATE(32.0f, G->wiz_fast9);
 	QCPP_CALL(364517, 0, qct::ai_face);
@@ -917,7 +917,7 @@ void wiz_fast8 ()
 void wiz_fast9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::wiz_fast9, 2);
+	const FnFrame frame (fnum::wiz_fast9);
 	// void()    wiz_fast9    =[    $magatt3,        wiz_fast10    ] {ai_face();};
 	QCPP_STATE(31.0f, G->wiz_fast10);
 	QCPP_CALL(364520, 0, qct::ai_face);
@@ -927,7 +927,7 @@ void wiz_fast9 ()
 void wiz_fast10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::wiz_fast10, 2);
+	const FnFrame frame (fnum::wiz_fast10);
 	// void()    wiz_fast10    =[    $magatt2,        wiz_run1    ] {ai_face();SUB_AttackFinished(2);WizardAttackFinished();};
 	QCPP_STATE(30.0f, G->wiz_run1);
 	QCPP_CALL(364523, 0, qct::ai_face);
@@ -940,7 +940,7 @@ void wiz_fast10 ()
 void wiz_pain1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::wiz_pain1, 2);
+	const FnFrame frame (fnum::wiz_pain1);
 	// void()    wiz_pain1    =[    $pain1,        wiz_pain2    ] {};
 	QCPP_STATE(42.0f, G->wiz_pain2);
 }
@@ -949,7 +949,7 @@ void wiz_pain1 ()
 void wiz_pain2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::wiz_pain2, 2);
+	const FnFrame frame (fnum::wiz_pain2);
 	// void()    wiz_pain2    =[    $pain2,        wiz_pain3    ] {};
 	QCPP_STATE(43.0f, G->wiz_pain3);
 }
@@ -958,7 +958,7 @@ void wiz_pain2 ()
 void wiz_pain3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::wiz_pain3, 2);
+	const FnFrame frame (fnum::wiz_pain3);
 	// void()    wiz_pain3    =[    $pain3,        wiz_pain4    ] {};
 	QCPP_STATE(44.0f, G->wiz_pain4);
 }
@@ -967,7 +967,7 @@ void wiz_pain3 ()
 void wiz_pain4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::wiz_pain4, 2);
+	const FnFrame frame (fnum::wiz_pain4);
 	// void()    wiz_pain4    =[    $pain4,        wiz_run1    ] {};
 	QCPP_STATE(45.0f, G->wiz_run1);
 }
@@ -976,7 +976,7 @@ void wiz_pain4 ()
 void wiz_death1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::wiz_death1, 2);
+	const FnFrame frame (fnum::wiz_death1);
 	const Ent self = game::self ();
 	float t0;
 	// void()    wiz_death1    =[    $death1,        wiz_death2    ] {
@@ -1002,7 +1002,7 @@ void wiz_death1 ()
 void wiz_death2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::wiz_death2, 2);
+	const FnFrame frame (fnum::wiz_death2);
 	// void()    wiz_death2    =[    $death2,        wiz_death3    ] {};
 	QCPP_STATE(47.0f, G->wiz_death3);
 }
@@ -1011,7 +1011,7 @@ void wiz_death2 ()
 void wiz_death3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::wiz_death3, 4);
+	const FnFrame frame (fnum::wiz_death3);
 	const Ent self = game::self ();
 	// void()    wiz_death3    =[    $death3,        wiz_death4    ]{self.solid = SOLID_NOT;};
 	QCPP_STATE(48.0f, G->wiz_death4);
@@ -1022,7 +1022,7 @@ void wiz_death3 ()
 void wiz_death4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::wiz_death4, 2);
+	const FnFrame frame (fnum::wiz_death4);
 	// void()    wiz_death4    =[    $death4,        wiz_death5    ] {};
 	QCPP_STATE(49.0f, G->wiz_death5);
 }
@@ -1031,7 +1031,7 @@ void wiz_death4 ()
 void wiz_death5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::wiz_death5, 2);
+	const FnFrame frame (fnum::wiz_death5);
 	// void()    wiz_death5    =[    $death5,        wiz_death6    ] {};
 	QCPP_STATE(50.0f, G->wiz_death6);
 }
@@ -1040,7 +1040,7 @@ void wiz_death5 ()
 void wiz_death6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::wiz_death6, 2);
+	const FnFrame frame (fnum::wiz_death6);
 	// void()    wiz_death6    =[    $death6,        wiz_death7    ] {};
 	QCPP_STATE(51.0f, G->wiz_death7);
 }
@@ -1049,7 +1049,7 @@ void wiz_death6 ()
 void wiz_death7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::wiz_death7, 2);
+	const FnFrame frame (fnum::wiz_death7);
 	// void()    wiz_death7    =[    $death7,        wiz_death8    ] {};
 	QCPP_STATE(52.0f, G->wiz_death8);
 }
@@ -1058,7 +1058,7 @@ void wiz_death7 ()
 void wiz_death8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::wiz_death8, 4);
+	const FnFrame frame (fnum::wiz_death8);
 	// void()    wiz_death8    =[    $death8,        wiz_death8    ] {SUB_DoLaterSelf(monster_check_remove_corpse, 5);};
 	QCPP_STATE(53.0f, G->wiz_death8);
 	I(OFS_PARM0) = G->monster_check_remove_corpse.num ();
@@ -1070,7 +1070,7 @@ void wiz_death8 ()
 void wiz_die ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::wiz_die, 3);
+	const FnFrame frame (fnum::wiz_die);
 	const Ent self = game::self ();
 	// if(self.health < -40)
 	if (self->health < -40.0f)
@@ -1097,7 +1097,7 @@ void wiz_die ()
 void Wiz_Pain (int, float damage)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::Wiz_Pain, 6);
+	const FnFrame frame (fnum::Wiz_Pain);
 	float t0;
 	// sound(self, CHAN_VOICE, "wizard/wpain.wav", 1, ATTN_NORM);
 	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55614, "wizard/wpain.wav"), 1.0f, G->TRUE_);
@@ -1117,7 +1117,7 @@ void Wiz_Pain (int, float damage)
 void Wiz_Missile ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::Wiz_Missile, 1);
+	const FnFrame frame (fnum::Wiz_Missile);
 	// wiz_fast1();
 	QCPP_CALL(364621, 0, qct::wiz_fast1);
 	// };
@@ -1127,7 +1127,7 @@ void Wiz_Missile ()
 void monster_wizard_precache ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::monster_wizard_precache, 2);
+	const FnFrame frame (fnum::monster_wizard_precache);
 	// precache_model("progs/wizard.mdl");
 	I(OFS_PARM0) = QSTR(55481, "progs/wizard.mdl");
 	QCPP_BUILTIN(364624, 1, 19); // precache_model
@@ -1169,7 +1169,7 @@ void monster_wizard_precache ()
 void monster_wizard ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::monster_wizard, 1);
+	const FnFrame frame (fnum::monster_wizard);
 	const Ent self = game::self ();
 	float t1 = F(86279); // (read before written on a path: the VM's slot)
 	float t0;

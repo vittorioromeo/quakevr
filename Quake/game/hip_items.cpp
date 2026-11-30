@@ -85,7 +85,7 @@ namespace qc
 void HIP_powerup_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::HIP_powerup_touch, 3);
+	const FnFrame frame (fnum::HIP_powerup_touch);
 	const Ent self = game::self ();
 	// if(other.classname != "player")
 	if (QI(QCPP_SNE(E(G->other)->classname, QSTR(53483, "player"))))
@@ -153,7 +153,7 @@ Player takes no damage from electrical attacks and swims faster for 30 seconds
 void item_artifact_wetsuit ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::item_artifact_wetsuit, 5);
+	const FnFrame frame (fnum::item_artifact_wetsuit);
 	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/wetsuit.mdl", "sound/items/suit2.wav", "", ""), "Hipnotic")) { return; }
@@ -193,7 +193,7 @@ void item_artifact_wetsuit ()
 void horn_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::horn_touch, 3);
+	const FnFrame frame (fnum::horn_touch);
 	const Ent self = game::self ();
 	// if(other.classname != "player")
 	if (QI(QCPP_SNE(E(G->other)->classname, QSTR(53483, "player"))))
@@ -245,7 +245,7 @@ to spawn the charmed creature.
 void item_hornofconjuring ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::item_hornofconjuring, 5);
+	const FnFrame frame (fnum::item_hornofconjuring);
 	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/horn.mdl", "sound/hipitems/horn.wav", "", ""), "Hipnotic")) { return; }
@@ -282,7 +282,7 @@ Empathy Shield.
 void item_artifact_empathy_shields ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::item_artifact_empathy_shields, 5);
+	const FnFrame frame (fnum::item_artifact_empathy_shields);
 	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/empathy.mdl", "sound/hipitems/empathy.wav", "sound/hipitems/empathy2.wav", "sound/items/suit2.wav"), "Hipnotic")) { retu
@@ -322,7 +322,7 @@ void item_artifact_empathy_shields ()
 void weapon_mjolnir ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::weapon_mjolnir, 1);
+	const FnFrame frame (fnum::weapon_mjolnir);
 	bool t0;
 	// if(MG3_Campaign())
 	t0 = qc::MG3_Campaign() != 0.0f;
@@ -344,7 +344,7 @@ void weapon_mjolnir ()
 void weapon_laser_gun ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::weapon_laser_gun, 3);
+	const FnFrame frame (fnum::weapon_laser_gun);
 	// impl_weapon_item("progs/g_laserg.mdl", WID_LASER_CANNON);
 	I(OFS_PARM0) = QSTR(62117, "progs/g_laserg.mdl");
 	F(OFS_PARM1) = 12.0f;
@@ -358,7 +358,7 @@ void weapon_laser_gun ()
 void weapon_proximity_gun ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::weapon_proximity_gun, 3);
+	const FnFrame frame (fnum::weapon_proximity_gun);
 	// impl_weapon_item("progs/g_prox.mdl", WID_PROXIMITY_GUN);
 	I(OFS_PARM0) = QSTR(62118, "progs/g_prox.mdl");
 	F(OFS_PARM1) = 9.0f;
@@ -370,7 +370,7 @@ void weapon_proximity_gun ()
 void spikemine_Home ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::spikemine_Home, 7);
+	const FnFrame frame (fnum::spikemine_Home);
 	const Ent self = game::self ();
 	float cur_dist, head_dist, t0;
 	int head, selected, t1;
@@ -399,7 +399,7 @@ void spikemine_Home ()
 		// while(head)
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!head) break;
 			// if(!(head.flags & FL_NOTARGET) && (head.flags & FL_CLIENT))
 			t0 = !(float)((int)E(head)->flags & (int)G->VR_HANDGUARD_MAIN_);
@@ -479,7 +479,7 @@ void spikemine_Home ()
 void spikemine_Touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::spikemine_Touch, 3);
+	const FnFrame frame (fnum::spikemine_Touch);
 	// if(self.health>0)
 	if (E(G->self)->health > 0.0f)
 	{
@@ -545,7 +545,7 @@ void spikemine_Touch ()
 void spike_mine_first_think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::spike_mine_first_think, 12);
+	const FnFrame frame (fnum::spike_mine_first_think);
 	const Ent self = game::self ();
 	// self.think = spikemine_Home;
 	self.set (&qfields::think, G->spikemine_Home);
@@ -566,7 +566,7 @@ void spike_mine_first_think ()
 void trap_spike_mine ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::trap_spike_mine, 5);
+	const FnFrame frame (fnum::trap_spike_mine);
 	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/spikmine.mdl", "sound/hipitems/spikmine.wav", "sound/misc/null.wav", "sound/weapons/r_exp3.wav"), "Hipnotic")) { return;
@@ -649,7 +649,7 @@ void trap_spike_mine ()
 void SpawnLightningThink ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::SpawnLightningThink, 3);
+	const FnFrame frame (fnum::SpawnLightningThink);
 	float t0;
 	// if(time > self.delay)
 	if (G->time > E(G->self)->delay)
@@ -689,7 +689,7 @@ void SpawnLightningThink ()
 void trap_lightning_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::trap_lightning_use, 3);
+	const FnFrame frame (fnum::trap_lightning_use);
 	float dst, remainder, t1;
 	int t0;
 	glm::vec3 p1, p2, dir;
@@ -811,7 +811,7 @@ void trap_lightning_use ()
 void lightning_think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::lightning_think, 3);
+	const FnFrame frame (fnum::lightning_think);
 	float timedelay, t0;
 	// if(self.state)
 	if (E(G->self)->state != 0.0f)
@@ -875,7 +875,7 @@ void lightning_think ()
 void lightning_firstthink ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::lightning_firstthink, 3);
+	const FnFrame frame (fnum::lightning_firstthink);
 	const Ent self = game::self ();
 	int targ, t0;
 	// if(self.target != NULLSTR)
@@ -916,7 +916,7 @@ When triggered, fires lightning in the direction set in QuakeEd.
 void trap_lightning_triggered ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::trap_lightning_triggered, 5);
+	const FnFrame frame (fnum::trap_lightning_triggered);
 	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/weapons/lhit.wav", "sound/weapons/lstart.wav", "", ""), "Hipnotic")) { return; }
@@ -974,7 +974,7 @@ Continuously fire lightning.
 void trap_lightning ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::trap_lightning, 5);
+	const FnFrame frame (fnum::trap_lightning);
 	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/weapons/lhit.wav", "sound/weapons/lstart.wav", "", ""), "Hipnotic")) { return; }
@@ -993,7 +993,7 @@ void trap_lightning ()
 // hip_items.qc:557
 void trap_lightning_switched_use ()
 {
-	const FnFrame frame (fnum::trap_lightning_switched_use, 7);
+	const FnFrame frame (fnum::trap_lightning_switched_use);
 	const Ent self = game::self ();
 	// self.state = 1 - self.state;
 	self.set (&qfields::state, 1.0f - self->state);
@@ -1019,7 +1019,7 @@ Continuously fires lightning.
 void trap_lightning_switched ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::trap_lightning_switched, 5);
+	const FnFrame frame (fnum::trap_lightning_switched);
 	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/weapons/lhit.wav", "sound/weapons/lstart.wav", "", ""), "Hipnotic")) { return; }
@@ -1039,7 +1039,7 @@ void trap_lightning_switched ()
 void trap_tesla_scan ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::trap_tesla_scan, 5);
+	const FnFrame frame (fnum::trap_tesla_scan);
 	const Ent self = game::self ();
 	float t1 = F(86279); // (read before written on a path: the VM's slot)
 	float t0;
@@ -1053,7 +1053,7 @@ void trap_tesla_scan ()
 	// while(head)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!head) break;
 		// if(!(head.flags & FL_NOTARGET) && (head.flags & self.cnt))
 		t0 = !(float)((int)E(head)->flags & (int)G->VR_HANDGUARD_MAIN_);
@@ -1117,7 +1117,7 @@ void trap_tesla_scan ()
 void TeslaLightningThink ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::TeslaLightningThink, 6);
+	const FnFrame frame (fnum::TeslaLightningThink);
 	int t0, t1;
 	// self.owner.attack_state = 2;
 	t1 = QCPP_ADDRESS(E(G->self)->owner, fld::attack_state, 368073);
@@ -1177,7 +1177,7 @@ void TeslaLightningThink ()
 void SpawnTeslaLightning (int targ)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::SpawnTeslaLightning, 1);
+	const FnFrame frame (fnum::SpawnTeslaLightning);
 	const Ent self = game::self ();
 	int lgt;
 	// lgt = spawn();
@@ -1221,7 +1221,7 @@ void SpawnTeslaLightning (int targ)
 void trap_tesla_think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::trap_tesla_think, 3);
+	const FnFrame frame (fnum::trap_tesla_think);
 	const Ent self = game::self ();
 	// if(self.state == 0)
 	if (self->state == 0.0f)
@@ -1273,7 +1273,7 @@ void trap_tesla_think ()
 		// while(tesla_numtargets > 0)
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(G->tesla_numtargets > 0.0f)) break;
 			// sound(self, CHAN_AUTO, "hipweap/mjolhit.wav", 1, ATTN_NORM);
 			qc::sound(G->self.ofs (), G->cVR_OffHand, QSTR(56968, "hipweap/mjolhit.wav"), 1.0f, G->TRUE_);
@@ -1333,7 +1333,7 @@ targets enemies in vicinity and fires at them
 void trap_tesla_coil ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::trap_tesla_coil, 2);
+	const FnFrame frame (fnum::trap_tesla_coil);
 	const Ent self = game::self ();
 	float t0;
 	// precache_sound("misc/tesla.wav");
@@ -1405,7 +1405,7 @@ void trap_tesla_coil ()
 void trap_gods_wrath_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::trap_gods_wrath_use, 3);
+	const FnFrame frame (fnum::trap_gods_wrath_use);
 	const Ent self = game::self ();
 	// if(self.attack_state==0)
 	if (self->attack_state == 0.0f)
@@ -1433,7 +1433,7 @@ targets enemies in vicinity and fires at them
 void trap_gods_wrath ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::trap_gods_wrath, 3);
+	const FnFrame frame (fnum::trap_gods_wrath);
 	const Ent self = game::self ();
 	// if(self.delay == 0)
 	if (self->delay == 0.0f)
@@ -1460,7 +1460,7 @@ void trap_gods_wrath ()
 void trap_gravity_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::trap_gravity_touch, 3);
+	const FnFrame frame (fnum::trap_gravity_touch);
 	// if(self.attack_finished > time)
 	if (E(G->self)->attack_finished > G->time)
 	{
@@ -1482,7 +1482,7 @@ void trap_gravity_touch ()
 void trap_gravity_think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::trap_gravity_think, 3);
+	const FnFrame frame (fnum::trap_gravity_think);
 	const Ent self = game::self ();
 	float t1 = F(86279); // (read before written on a path: the VM's slot)
 	int t0;
@@ -1494,7 +1494,7 @@ void trap_gravity_think ()
 	// while(tesla_numtargets > 0)
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(G->tesla_numtargets > 0.0f)) break;
 		// delta = self.origin - tesla_target.origin;
 		delta = self->origin - E(G->tesla_target)->origin;
@@ -1541,7 +1541,7 @@ UNDERWATER cuts the pull in half for players wearing the wetsuit
 void trap_gravity_well ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::trap_gravity_well, 8);
+	const FnFrame frame (fnum::trap_gravity_well);
 	const Ent self = game::self ();
 	// self.solid = SOLID_TRIGGER;
 	self.set (&qfields::solid, G->TRUE_);

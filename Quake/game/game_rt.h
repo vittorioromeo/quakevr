@@ -4,9 +4,9 @@
 // it: the same float steps in the same order (no FMA contraction: the generated files build with -ffp-contract=off),
 // the same memory (the VM's globals and edict fields), the same checks, errors and edict-index hooks. Since qcconv2
 // (QC_TO_CPP.md section 8) a typed function's value is returned in C++ (OFS_RETURN only where a reader needs it: the
-// table's thunks, the engine), calls carry no statement numbers or profile credit (the counts credit the function;
-// `profile` and vr_qcprofile while a profiler runs: qcpp_slow), entries and exits are inline, builtins are called
-// straight (qcpp_builtins) or as C++ functions (namespace qbi).
+// table's thunks, the engine), calls carry no statement numbers, entries and exits are inline, builtins are called
+// straight (qcpp_builtins) or as C++ functions (namespace qbi). No statement counts since qcprofile (2026-12-01): the
+// game code is profiled as C++ (Tracy zones, vr_profile), and only loops count their iterations (the runaway check).
 #pragma once
 
 // QVR_TESTS: the tests (the *_test.cpp files, the test impulses, the Debug menu rows' game side) are built in; a
@@ -31,10 +31,7 @@ void VR_EdictIndex_Thinks (edict_t *ed); // QCPP_STATE's .nextthink (SV_Physics'
 // vr_qcexec.c (in pr_exec.c): the interpreter's own entry, exit and builtin call
 void QCCpp_EnterFn (qcvm_t *vm, int fnum);
 void QCCpp_LeaveFn (qcvm_t *vm);
-void QCCpp_EnterFrame (qcvm_t *vm, int fnum, int n);
-void QCCpp_LeaveFrame (qcvm_t *vm);
 void QCCpp_BuiltinFn (dfunction_t *f);
-int QCCpp_SlowPath (void);
 }
 
 // vr_qccpp.cpp
@@ -111,7 +108,10 @@ struct QCppProgs // game_table.cpp
 	const QCppField *fields;
 };
 
-#define QCPP_LIMIT 0x1000000 // the runaway limit: statements per outermost call (pr_exec.c)
+// the runaway limit: loop iterations per outermost or nested run (QCPP_LOOP, FnFrame::loop: qcpp_iters). Each
+// iteration ran at least one statement, so it never stops a loop the interpreter's statement limit (the same number)
+// let finish. A plain count, never a timer: a replay or a state hash runs the same.
+#define QCPP_LIMIT 0x1000000
 
 // a VM value as the int the VM stores (an entity's offset, a string_t, a function number): an int as itself, and
 // game_types.h's Str, Ent and Fn by their overloads, so the macros below take the typed members (GAME_CPP_IDIOMS.md
@@ -133,18 +133,7 @@ static inline constexpr int qcpp_i (int v)
 	(void)qg;                         \
 	QCCpp_EnterFn (vm, fn)
 
-// a basic block of n statements from statement s: the count (instr_total, thinkcost()), the runaway check, and while
-// a profiler runs (qcpp_slow) the running function's `profile` credit
-#define QCPP_COUNT(n, s)                               \
-	do                                                 \
-	{                                                  \
-		if ((vm->qcpp_prof += (n)) > QCPP_LIMIT)       \
-			QCCpp_Runaway (s);                         \
-		if (vm->qcpp_slow)                             \
-			vm->xfunction->profile += (n);             \
-	} while (0)
-
-// (the counts credit the function directly: nothing is left to credit at a call)
+// (nothing is credited at a call: no statement counts)
 #define QCPP_CREDIT() ((void)0)
 
 #define QCPP_CALL(s, n, f)        \
@@ -160,7 +149,7 @@ static inline constexpr int qcpp_i (int v)
 	{                                                                       \
 		vm->xstatement = (s);                                               \
 		vm->argc = (n);                                                     \
-		if (qcpp_builtins[(fn)] && !vm->qcpp_slow) /* (straight: qcpp_builtin) */ \
+		if (qcpp_builtins[(fn)]) /* (straight: qcpp_builtin) */             \
 			qcpp_builtins[(fn)] ();                                         \
 		else                                                                \
 			QCCpp_BuiltinFn (vm->functions + (fn));                         \
@@ -251,17 +240,10 @@ static inline void QCPP_STOREPV_impl (qcvm_t *vm, const float *qg, int p, int a)
 // ---- frame mode (qcc_cpp.c's fr_*: a function's locals, parameters and temps as C++ locals) ----
 // The entry and exit without the locals stack (the frame is the C++ function's own: a typed function's parameters
 // are C++ parameters, an untyped one's are copied from OFS_PARM* by its declarations): the VM's stack frame (depth,
-// xfunction: PR_RunError's trace, the nested-call depth checks) inline, and n, the entry block's statements, counted
-// (instr_total, thinkcost()). While a profiler runs (qcpp_slow) the interpreter's hooks take over (QCCpp_EnterFrame/
-// LeaveFrame: vr_qcprofile's times, Tracy's zones, the `profile` credit).
-static inline void qcpp_enter (qcvm_t *vm, int fn, int n)
+// xfunction: PR_RunError's trace, the nested-call depth checks) inline. Profiling is the C++'s own: Tracy zones in
+// the game functions that cost (QVR_TRACY_SCOPE), the engine's entry into each (VR_QCCpp_Run), vr_profile's "quakec".
+static inline void qcpp_enter (qcvm_t *vm, int fn)
 {
-	vm->qcpp_prof += n;
-	if (vm->qcpp_slow)
-	{
-		QCCpp_EnterFrame (vm, fn, n);
-		return;
-	}
 	const int d = vm->depth;
 	vm->stack[d].s = vm->xstatement;
 	vm->stack[d].f = vm->xfunction;
@@ -272,22 +254,17 @@ static inline void qcpp_enter (qcvm_t *vm, int fn, int n)
 }
 static inline void qcpp_leave (qcvm_t *vm)
 {
-	if (vm->qcpp_slow)
-	{
-		QCCpp_LeaveFrame (vm);
-		return;
-	}
 	const int d = vm->depth - 1;
 	vm->depth = d;
 	vm->xfunction = vm->stack[d].f;
 }
-#define QCPP_ENTERF(fn, n)                       \
+#define QCPP_ENTERF(fn)                          \
 	qcvm_t *const vm = qcvm;                     \
 	float *const qg = vm->globals;               \
 	QG_VIEW *const G = (QG_VIEW *)qg;            \
 	(void)qg;                                    \
 	(void)G;                                     \
-	qcpp_enter (vm, fn, n)
+	qcpp_enter (vm, fn)
 #define QCPP_LEAVE() qcpp_leave (vm)
 // the translation's locals (vm, qg, G) without the frame: a function rewritten on game_ent.h (its frame a
 // game::FnFrame, GAME_CPP_IDIOMS.md step 2) whose body still uses the macros that read them
@@ -298,15 +275,12 @@ static inline void qcpp_leave (qcvm_t *vm)
 	(void)vm;                           \
 	(void)qg;                           \
 	(void)G
-// a loop iteration's count (its header block's n statements) and the runaway check (the VM's limit, never reached
-// sooner than in the VM: these statements surely run)
-#define QCPP_LOOP(n)                                   \
+// a loop iteration: its count and the runaway check (QCPP_LIMIT)
+#define QCPP_LOOP()                                    \
 	do                                                 \
 	{                                                  \
-		if ((vm->qcpp_prof += (n)) > QCPP_LIMIT)       \
+		if (++vm->qcpp_iters > QCPP_LIMIT)             \
 			QCCpp_Runaway (0);                         \
-		if (vm->qcpp_slow)                             \
-			vm->xfunction->profile += (n);             \
 	} while (0)
 // a typed function's return: the value (evaluated first: a call in it runs in this frame), then the exit
 template <typename T> static inline T qcpp_ret (qcvm_t *vm, const T &v)
@@ -402,12 +376,12 @@ template <typename... A> static inline void qcpp_call (qcvm_t *vm, QCppFn fn, co
 	fn ();
 }
 // a builtin: its engine function straight (qcpp_builtins), or the interpreter's call (QCCpp_BuiltinFn: an
-// extension's check, or a profiler's hooks)
+// extension's check)
 template <typename... A> static inline void qcpp_builtin (qcvm_t *vm, int fnum, const A &...a)
 {
 	qcpp_parms (vm, a...);
 	const builtin_t f = qcpp_builtins[fnum];
-	if (f && !vm->qcpp_slow)
+	if (f)
 		f ();
 	else
 		QCCpp_BuiltinFn (vm->functions + fnum);

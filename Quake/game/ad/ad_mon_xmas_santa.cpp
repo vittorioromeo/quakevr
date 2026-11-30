@@ -122,7 +122,7 @@ namespace qc
 void ad_santa_seatA1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_seatA1, 2);
+	const FnFrame frame (fnum::ad_santa_seatA1);
 	// void() ad_santa_seatA1 = [ $sitA1, ad_santa_seatA2 ] {};
 	QCPP_STATE(72.0f, G->ad_santa_seatA2);
 }
@@ -131,7 +131,7 @@ void ad_santa_seatA1 ()
 void ad_santa_seatA2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_seatA2, 2);
+	const FnFrame frame (fnum::ad_santa_seatA2);
 	// void() ad_santa_seatA2 = [ $sitA2, ad_santa_seatA3 ] {};
 	QCPP_STATE(73.0f, G->ad_santa_seatA3);
 }
@@ -140,7 +140,7 @@ void ad_santa_seatA2 ()
 void ad_santa_seatA3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_seatA3, 2);
+	const FnFrame frame (fnum::ad_santa_seatA3);
 	// void() ad_santa_seatA3 = [ $sitA3, ad_santa_seatA4 ] {};
 	QCPP_STATE(74.0f, G->ad_santa_seatA4);
 }
@@ -149,7 +149,7 @@ void ad_santa_seatA3 ()
 void ad_santa_seatA4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_seatA4, 2);
+	const FnFrame frame (fnum::ad_santa_seatA4);
 	// void() ad_santa_seatA4 = [ $sitA4, ad_santa_seatA5 ] {};
 	QCPP_STATE(75.0f, G->ad_santa_seatA5);
 }
@@ -158,7 +158,7 @@ void ad_santa_seatA4 ()
 void ad_santa_seatA5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_seatA5, 2);
+	const FnFrame frame (fnum::ad_santa_seatA5);
 	// void() ad_santa_seatA5 = [ $sitA5, ad_santa_seatA6 ] {};
 	QCPP_STATE(76.0f, G->ad_santa_seatA6);
 }
@@ -167,7 +167,7 @@ void ad_santa_seatA5 ()
 void ad_santa_seatA6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_seatA6, 2);
+	const FnFrame frame (fnum::ad_santa_seatA6);
 	// void() ad_santa_seatA6 = [ $sitA6, ad_santa_seatA7 ] {};
 	QCPP_STATE(77.0f, G->ad_santa_seatA7);
 }
@@ -176,7 +176,7 @@ void ad_santa_seatA6 ()
 void ad_santa_seatA7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_seatA7, 3);
+	const FnFrame frame (fnum::ad_santa_seatA7);
 	// void() ad_santa_seatA7 = [ $sitA7, ad_santa_seatA1 ] {self.ad_th_stand();};
 	QCPP_STATE(78.0f, G->ad_santa_seatA1);
 	QCALLD(E(G->self)->ad_th_stand);
@@ -186,7 +186,7 @@ void ad_santa_seatA7 ()
 void ad_santa_seatB1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_seatB1, 2);
+	const FnFrame frame (fnum::ad_santa_seatB1);
 	// void() ad_santa_seatB1 = [ $sitB1, ad_santa_seatB2 ] {};
 	QCPP_STATE(79.0f, G->ad_santa_seatB2);
 }
@@ -195,7 +195,7 @@ void ad_santa_seatB1 ()
 void ad_santa_seatB2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_seatB2, 2);
+	const FnFrame frame (fnum::ad_santa_seatB2);
 	// void() ad_santa_seatB2 = [ $sitB2, ad_santa_seatB3 ] {};
 	QCPP_STATE(80.0f, G->ad_santa_seatB3);
 }
@@ -204,7 +204,7 @@ void ad_santa_seatB2 ()
 void ad_santa_seatB3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_seatB3, 2);
+	const FnFrame frame (fnum::ad_santa_seatB3);
 	// void() ad_santa_seatB3 = [ $sitB3, ad_santa_seatB4 ] {};
 	QCPP_STATE(81.0f, G->ad_santa_seatB4);
 }
@@ -213,7 +213,7 @@ void ad_santa_seatB3 ()
 void ad_santa_seatB4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_seatB4, 2);
+	const FnFrame frame (fnum::ad_santa_seatB4);
 	// void() ad_santa_seatB4 = [ $sitB4, ad_santa_seatB5 ] {};
 	QCPP_STATE(82.0f, G->ad_santa_seatB5);
 }
@@ -222,7 +222,7 @@ void ad_santa_seatB4 ()
 void ad_santa_seatB5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_seatB5, 2);
+	const FnFrame frame (fnum::ad_santa_seatB5);
 	// void() ad_santa_seatB5 = [ $sitB5, ad_santa_seatB6 ] {};
 	QCPP_STATE(83.0f, G->ad_santa_seatB6);
 }
@@ -231,7 +231,7 @@ void ad_santa_seatB5 ()
 void ad_santa_seatB6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_seatB6, 3);
+	const FnFrame frame (fnum::ad_santa_seatB6);
 	// void() ad_santa_seatB6 = [ $sitB6, ad_santa_seatB1 ] {self.ad_th_stand();};
 	QCPP_STATE(84.0f, G->ad_santa_seatB1);
 	QCALLD(E(G->self)->ad_th_stand);
@@ -241,7 +241,7 @@ void ad_santa_seatB6 ()
 void ad_santa_trigger ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_trigger, 3);
+	const FnFrame frame (fnum::ad_santa_trigger);
 	const Ent self = game::self ();
 	float t0;
 	// if (self.waitmin > time) return;
@@ -272,7 +272,7 @@ void ad_santa_trigger ()
 void ad_santa_seated ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_seated, 6);
+	const FnFrame frame (fnum::ad_santa_seated);
 	const Ent self = game::self ();
 	float t0;
 	// self.health = self.max_health;
@@ -296,7 +296,7 @@ void ad_santa_seated ()
 void ad_santa_stand1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_stand1, 2);
+	const FnFrame frame (fnum::ad_santa_stand1);
 	// void() ad_santa_stand1 = [ $stand1, ad_santa_stand2 ] {ad_monster_idle_sound();ad_ai_stand();};
 	QCPP_STATE(0.0f, G->ad_santa_stand2);
 	QCPP_CALL(593314, 0, qct::ad_monster_idle_sound);
@@ -307,7 +307,7 @@ void ad_santa_stand1 ()
 void ad_santa_stand2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_stand2, 2);
+	const FnFrame frame (fnum::ad_santa_stand2);
 	// void() ad_santa_stand2 = [ $stand2, ad_santa_stand3 ] {ad_ai_stand();};
 	QCPP_STATE(1.0f, G->ad_santa_stand3);
 	QCPP_CALL(593318, 0, qct::ad_ai_stand);
@@ -317,7 +317,7 @@ void ad_santa_stand2 ()
 void ad_santa_stand3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_stand3, 2);
+	const FnFrame frame (fnum::ad_santa_stand3);
 	// void() ad_santa_stand3 = [ $stand3, ad_santa_stand4 ] {ad_ai_stand();};
 	QCPP_STATE(2.0f, G->ad_santa_stand4);
 	QCPP_CALL(593321, 0, qct::ad_ai_stand);
@@ -327,7 +327,7 @@ void ad_santa_stand3 ()
 void ad_santa_stand4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_stand4, 2);
+	const FnFrame frame (fnum::ad_santa_stand4);
 	// void() ad_santa_stand4 = [ $stand4, ad_santa_stand5 ] {ad_ai_stand();};
 	QCPP_STATE(3.0f, G->ad_santa_stand5);
 	QCPP_CALL(593324, 0, qct::ad_ai_stand);
@@ -337,7 +337,7 @@ void ad_santa_stand4 ()
 void ad_santa_stand5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_stand5, 2);
+	const FnFrame frame (fnum::ad_santa_stand5);
 	// void() ad_santa_stand5 = [ $stand5, ad_santa_stand6 ] {ad_ai_stand();};
 	QCPP_STATE(4.0f, G->ad_santa_stand6);
 	QCPP_CALL(593327, 0, qct::ad_ai_stand);
@@ -347,7 +347,7 @@ void ad_santa_stand5 ()
 void ad_santa_stand6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_stand6, 2);
+	const FnFrame frame (fnum::ad_santa_stand6);
 	// void() ad_santa_stand6 = [ $stand6, ad_santa_stand1 ] {ad_ai_stand();};
 	QCPP_STATE(5.0f, G->ad_santa_stand1);
 	QCPP_CALL(593330, 0, qct::ad_ai_stand);
@@ -357,7 +357,7 @@ void ad_santa_stand6 ()
 void ad_santa_walk1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_walk1, 2);
+	const FnFrame frame (fnum::ad_santa_walk1);
 	// void() ad_santa_walk1 = [ $run1, ad_santa_walk2 ] {ad_monster_idle_sound();ad_ai_walk(15);}
 	QCPP_STATE(6.0f, G->ad_santa_walk2);
 	QCPP_CALL(593333, 0, qct::ad_monster_idle_sound);
@@ -369,7 +369,7 @@ void ad_santa_walk1 ()
 void ad_santa_walk2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_walk2, 3);
+	const FnFrame frame (fnum::ad_santa_walk2);
 	// void() ad_santa_walk2 = [ $run2, ad_santa_walk3 ] {ad_ai_walk(17);};
 	QCPP_STATE(7.0f, G->ad_santa_walk3);
 	F(OFS_PARM0) = 17.0f;
@@ -380,7 +380,7 @@ void ad_santa_walk2 ()
 void ad_santa_walk3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_walk3, 3);
+	const FnFrame frame (fnum::ad_santa_walk3);
 	// void() ad_santa_walk3 = [ $run3, ad_santa_walk4 ] {ad_monster_footstep(ad_FALSE);ad_ai_walk(15);};
 	QCPP_STATE(8.0f, G->ad_santa_walk4);
 	F(OFS_PARM0) = G->cVR_OffHand;
@@ -393,7 +393,7 @@ void ad_santa_walk3 ()
 void ad_santa_walk4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_walk4, 3);
+	const FnFrame frame (fnum::ad_santa_walk4);
 	// void() ad_santa_walk4 = [ $run4, ad_santa_walk5 ] {ad_ai_walk(15);};
 	QCPP_STATE(9.0f, G->ad_santa_walk5);
 	F(OFS_PARM0) = 15.0f;
@@ -404,7 +404,7 @@ void ad_santa_walk4 ()
 void ad_santa_walk5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_walk5, 3);
+	const FnFrame frame (fnum::ad_santa_walk5);
 	// void() ad_santa_walk5 = [ $run5, ad_santa_walk6 ] {ad_ai_walk(17);};
 	QCPP_STATE(10.0f, G->ad_santa_walk6);
 	F(OFS_PARM0) = 17.0f;
@@ -415,7 +415,7 @@ void ad_santa_walk5 ()
 void ad_santa_walk6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_walk6, 3);
+	const FnFrame frame (fnum::ad_santa_walk6);
 	// void() ad_santa_walk6 = [ $run6, ad_santa_walk1 ] {ad_monster_footstep(ad_FALSE);ad_ai_walk(15);};
 	QCPP_STATE(11.0f, G->ad_santa_walk1);
 	F(OFS_PARM0) = G->cVR_OffHand;
@@ -428,7 +428,7 @@ void ad_santa_walk6 ()
 void ad_santa_run1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_run1, 2);
+	const FnFrame frame (fnum::ad_santa_run1);
 	// void() ad_santa_run1 = [ $run1, ad_santa_run2 ] {ad_monster_idle_sound();ad_ai_run(20);}
 	QCPP_STATE(6.0f, G->ad_santa_run2);
 	QCPP_CALL(593362, 0, qct::ad_monster_idle_sound);
@@ -440,7 +440,7 @@ void ad_santa_run1 ()
 void ad_santa_run2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_run2, 3);
+	const FnFrame frame (fnum::ad_santa_run2);
 	// void() ad_santa_run2 = [ $run2, ad_santa_run3 ] {ad_ai_run(24);};
 	QCPP_STATE(7.0f, G->ad_santa_run3);
 	F(OFS_PARM0) = 24.0f;
@@ -451,7 +451,7 @@ void ad_santa_run2 ()
 void ad_santa_run3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_run3, 3);
+	const FnFrame frame (fnum::ad_santa_run3);
 	// void() ad_santa_run3 = [ $run3, ad_santa_run4 ] {ad_monster_footstep(ad_FALSE);ad_ai_run(20);};
 	QCPP_STATE(8.0f, G->ad_santa_run4);
 	F(OFS_PARM0) = G->cVR_OffHand;
@@ -464,7 +464,7 @@ void ad_santa_run3 ()
 void ad_santa_run4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_run4, 3);
+	const FnFrame frame (fnum::ad_santa_run4);
 	// void() ad_santa_run4 = [ $run4, ad_santa_run5 ] {ad_ai_run(20);};
 	QCPP_STATE(9.0f, G->ad_santa_run5);
 	F(OFS_PARM0) = 20.0f;
@@ -475,7 +475,7 @@ void ad_santa_run4 ()
 void ad_santa_run5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_run5, 3);
+	const FnFrame frame (fnum::ad_santa_run5);
 	// void() ad_santa_run5 = [ $run5, ad_santa_run6 ] {ad_ai_run(24);};
 	QCPP_STATE(10.0f, G->ad_santa_run6);
 	F(OFS_PARM0) = 24.0f;
@@ -486,7 +486,7 @@ void ad_santa_run5 ()
 void ad_santa_run6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_run6, 3);
+	const FnFrame frame (fnum::ad_santa_run6);
 	// void() ad_santa_run6 = [ $run6, ad_santa_run1 ] {ad_monster_footstep(ad_FALSE);ad_ai_run(20);};
 	QCPP_STATE(11.0f, G->ad_santa_run1);
 	F(OFS_PARM0) = G->cVR_OffHand;
@@ -499,7 +499,7 @@ void ad_santa_run6 ()
 void ad_SantaMelee ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SantaMelee, 2);
+	const FnFrame frame (fnum::ad_SantaMelee);
 	float ad_ldmg;
 	int t0;
 	// if (!self.enemy) return;
@@ -559,7 +559,7 @@ void ad_SantaMelee ()
 void ad_santa_sack1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_sack1, 2);
+	const FnFrame frame (fnum::ad_santa_sack1);
 	// void() ad_santa_sack1 = [ $sack1, ad_santa_sack2 ] {ad_ai_face();};
 	QCPP_STATE(32.0f, G->ad_santa_sack2);
 	QCPP_CALL(593456, 0, qct::ad_ai_face);
@@ -569,7 +569,7 @@ void ad_santa_sack1 ()
 void ad_santa_sack2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_sack2, 2);
+	const FnFrame frame (fnum::ad_santa_sack2);
 	// void() ad_santa_sack2 = [ $sack2, ad_santa_sack3 ] {};
 	QCPP_STATE(33.0f, G->ad_santa_sack3);
 }
@@ -578,7 +578,7 @@ void ad_santa_sack2 ()
 void ad_santa_sack3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_sack3, 2);
+	const FnFrame frame (fnum::ad_santa_sack3);
 	// void() ad_santa_sack3 = [ $sack3, ad_santa_sack4 ] {ad_ai_face();};
 	QCPP_STATE(34.0f, G->ad_santa_sack4);
 	QCPP_CALL(593461, 0, qct::ad_ai_face);
@@ -588,7 +588,7 @@ void ad_santa_sack3 ()
 void ad_santa_sack4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_sack4, 2);
+	const FnFrame frame (fnum::ad_santa_sack4);
 	// void() ad_santa_sack4 = [ $sack4, ad_santa_sack5 ] {ad_ai_face();
 	QCPP_STATE(35.0f, G->ad_santa_sack5);
 	QCPP_CALL(593464, 0, qct::ad_ai_face);
@@ -606,7 +606,7 @@ void ad_santa_sack4 ()
 void ad_santa_sack5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_sack5, 3);
+	const FnFrame frame (fnum::ad_santa_sack5);
 	// void() ad_santa_sack5 = [ $sack5, ad_santa_sack6 ] {ad_ai_charge(10);};
 	QCPP_STATE(36.0f, G->ad_santa_sack6);
 	F(OFS_PARM0) = 10.0f;
@@ -617,7 +617,7 @@ void ad_santa_sack5 ()
 void ad_santa_sack6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_sack6, 3);
+	const FnFrame frame (fnum::ad_santa_sack6);
 	// void() ad_santa_sack6 = [ $sack6, ad_santa_sack7 ] {ad_ai_charge(10);};
 	QCPP_STATE(37.0f, G->ad_santa_sack7);
 	F(OFS_PARM0) = 10.0f;
@@ -628,7 +628,7 @@ void ad_santa_sack6 ()
 void ad_santa_sack7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_sack7, 3);
+	const FnFrame frame (fnum::ad_santa_sack7);
 	// void() ad_santa_sack7 = [ $sack7, ad_santa_sack8 ] {ad_ai_charge(10);};
 	QCPP_STATE(38.0f, G->ad_santa_sack8);
 	F(OFS_PARM0) = 10.0f;
@@ -639,7 +639,7 @@ void ad_santa_sack7 ()
 void ad_santa_sack8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_sack8, 2);
+	const FnFrame frame (fnum::ad_santa_sack8);
 	// void() ad_santa_sack8 = [ $sack8, ad_santa_sack9 ] {ad_SantaMelee();};
 	QCPP_STATE(39.0f, G->ad_santa_sack9);
 	QCPP_CALL(593485, 0, qct::ad_SantaMelee);
@@ -649,7 +649,7 @@ void ad_santa_sack8 ()
 void ad_santa_sack9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_sack9, 2);
+	const FnFrame frame (fnum::ad_santa_sack9);
 	// void() ad_santa_sack9 = [ $sack9, ad_santa_sack10 ] {};
 	QCPP_STATE(40.0f, G->ad_santa_sack10);
 }
@@ -658,7 +658,7 @@ void ad_santa_sack9 ()
 void ad_santa_sack10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_sack10, 4);
+	const FnFrame frame (fnum::ad_santa_sack10);
 	const Ent self = game::self ();
 	float t0, t1;
 	// void() ad_santa_sack10 = [ $sack10, ad_santa_run1 ] {
@@ -685,7 +685,7 @@ void ad_santa_sack10 ()
 void ad_Santa_FireSnow ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Santa_FireSnow, 18);
+	const FnFrame frame (fnum::ad_Santa_FireSnow);
 	const Ent self = game::self ();
 	[[maybe_unused]] glm::vec3 ad_dir;
 	glm::vec3 ad_org, ad_spot1, ad_spot2, v0;
@@ -725,7 +725,7 @@ void ad_Santa_FireSnow ()
 void ad_santa_snow1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_snow1, 2);
+	const FnFrame frame (fnum::ad_santa_snow1);
 	// void() ad_santa_snow1 = [ $attack1, ad_santa_snow2 ] {ad_ai_trackenemy();
 	QCPP_STATE(28.0f, G->ad_santa_snow2);
 	QCPP_CALL(593564, 0, qct::ad_ai_trackenemy);
@@ -743,7 +743,7 @@ void ad_santa_snow1 ()
 void ad_santa_snow2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_snow2, 2);
+	const FnFrame frame (fnum::ad_santa_snow2);
 	// void() ad_santa_snow2 = [ $attack2, ad_santa_snow3 ] {ad_ai_trackenemy();};
 	QCPP_STATE(29.0f, G->ad_santa_snow3);
 	QCPP_CALL(593573, 0, qct::ad_ai_trackenemy);
@@ -753,7 +753,7 @@ void ad_santa_snow2 ()
 void ad_santa_snow3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_snow3, 2);
+	const FnFrame frame (fnum::ad_santa_snow3);
 	// void() ad_santa_snow3 = [ $attack3, ad_santa_snow4 ] {ad_Santa_FireSnow();};
 	QCPP_STATE(30.0f, G->ad_santa_snow4);
 	QCPP_CALL(593576, 0, qct::ad_Santa_FireSnow);
@@ -763,7 +763,7 @@ void ad_santa_snow3 ()
 void ad_santa_snow4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_snow4, 2);
+	const FnFrame frame (fnum::ad_santa_snow4);
 	const Ent self = game::self ();
 	float t0;
 	// void() ad_santa_snow4 = [ $attack4, ad_santa_run1 ] {ad_ai_trackenemy();
@@ -791,7 +791,7 @@ void ad_santa_snow4 ()
 // ad/ad_mon_xmas_santa.qc:243
 void ad_santa_snowstart ()
 {
-	const FnFrame frame (fnum::ad_santa_snowstart, 9);
+	const FnFrame frame (fnum::ad_santa_snowstart);
 	const Ent self = game::self ();
 	glm::vec3 v0;
 	// self.ad_attack_track = self.enemy.origin;
@@ -809,7 +809,7 @@ void ad_santa_snowstart ()
 void ad_santa_painA1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_painA1, 2);
+	const FnFrame frame (fnum::ad_santa_painA1);
 	// void() ad_santa_painA1 = [ $painA1, ad_santa_painA2 ] {};
 	QCPP_STATE(42.0f, G->ad_santa_painA2);
 }
@@ -818,7 +818,7 @@ void ad_santa_painA1 ()
 void ad_santa_painA2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_painA2, 2);
+	const FnFrame frame (fnum::ad_santa_painA2);
 	// void() ad_santa_painA2 = [ $painA2, ad_santa_painA3 ] {};
 	QCPP_STATE(43.0f, G->ad_santa_painA3);
 }
@@ -827,7 +827,7 @@ void ad_santa_painA2 ()
 void ad_santa_painA3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_painA3, 2);
+	const FnFrame frame (fnum::ad_santa_painA3);
 	// void() ad_santa_painA3 = [ $painA3, ad_santa_painA4 ] {};
 	QCPP_STATE(44.0f, G->ad_santa_painA4);
 }
@@ -836,7 +836,7 @@ void ad_santa_painA3 ()
 void ad_santa_painA4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_painA4, 2);
+	const FnFrame frame (fnum::ad_santa_painA4);
 	// void() ad_santa_painA4 = [ $painA4, ad_santa_painA5 ] {};
 	QCPP_STATE(45.0f, G->ad_santa_painA5);
 }
@@ -845,7 +845,7 @@ void ad_santa_painA4 ()
 void ad_santa_painA5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_painA5, 2);
+	const FnFrame frame (fnum::ad_santa_painA5);
 	// void() ad_santa_painA5 = [ $painA5, ad_santa_run1 ] {};
 	QCPP_STATE(46.0f, G->ad_santa_run1);
 }
@@ -854,7 +854,7 @@ void ad_santa_painA5 ()
 void ad_santa_painB1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_painB1, 2);
+	const FnFrame frame (fnum::ad_santa_painB1);
 	// void() ad_santa_painB1 = [ $painB1, ad_santa_painB2 ] {};
 	QCPP_STATE(47.0f, G->ad_santa_painB2);
 }
@@ -863,7 +863,7 @@ void ad_santa_painB1 ()
 void ad_santa_painB2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_painB2, 2);
+	const FnFrame frame (fnum::ad_santa_painB2);
 	// void() ad_santa_painB2 = [ $painB2, ad_santa_painB3 ] {};
 	QCPP_STATE(48.0f, G->ad_santa_painB3);
 }
@@ -872,7 +872,7 @@ void ad_santa_painB2 ()
 void ad_santa_painB3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_painB3, 2);
+	const FnFrame frame (fnum::ad_santa_painB3);
 	// void() ad_santa_painB3 = [ $painB3, ad_santa_painB4 ] {};
 	QCPP_STATE(49.0f, G->ad_santa_painB4);
 }
@@ -881,7 +881,7 @@ void ad_santa_painB3 ()
 void ad_santa_painB4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_painB4, 2);
+	const FnFrame frame (fnum::ad_santa_painB4);
 	// void() ad_santa_painB4 = [ $painB4, ad_santa_painB5 ] {};
 	QCPP_STATE(50.0f, G->ad_santa_painB5);
 }
@@ -890,7 +890,7 @@ void ad_santa_painB4 ()
 void ad_santa_painB5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_painB5, 2);
+	const FnFrame frame (fnum::ad_santa_painB5);
 	// void() ad_santa_painB5 = [ $painB5, ad_santa_run1 ] {};
 	QCPP_STATE(51.0f, G->ad_santa_run1);
 }
@@ -899,7 +899,7 @@ void ad_santa_painB5 ()
 void ad_santa_pain (int, int ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_pain, 4);
+	const FnFrame frame (fnum::ad_santa_pain);
 	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
@@ -953,7 +953,7 @@ void ad_santa_pain (int, int ad_attacker, float ad_damage)
 void ad_santa_die1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_die1, 2);
+	const FnFrame frame (fnum::ad_santa_die1);
 	// void() ad_santa_die1 =[ $death1, ad_santa_die2] {};
 	QCPP_STATE(52.0f, G->ad_santa_die2);
 }
@@ -962,7 +962,7 @@ void ad_santa_die1 ()
 void ad_santa_die2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_die2, 2);
+	const FnFrame frame (fnum::ad_santa_die2);
 	// void() ad_santa_die2 =[ $death2, ad_santa_die3] {ad_monster_check_gib();};
 	QCPP_STATE(53.0f, G->ad_santa_die3);
 	QCPP_CALL(593676, 0, qct::ad_monster_check_gib);
@@ -972,7 +972,7 @@ void ad_santa_die2 ()
 void ad_santa_die3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_die3, 2);
+	const FnFrame frame (fnum::ad_santa_die3);
 	// void() ad_santa_die3 =[ $death3, ad_santa_die4] {ad_monster_check_gib();
 	QCPP_STATE(54.0f, G->ad_santa_die4);
 	qc::ad_monster_check_gib();
@@ -984,7 +984,7 @@ void ad_santa_die3 ()
 void ad_santa_die4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_die4, 2);
+	const FnFrame frame (fnum::ad_santa_die4);
 	// void() ad_santa_die4 =[ $death4, ad_santa_die5] {};
 	QCPP_STATE(55.0f, G->ad_santa_die5);
 }
@@ -993,7 +993,7 @@ void ad_santa_die4 ()
 void ad_santa_die5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_die5, 2);
+	const FnFrame frame (fnum::ad_santa_die5);
 	// void() ad_santa_die5 =[ $death5, ad_santa_die6] {};
 	QCPP_STATE(56.0f, G->ad_santa_die6);
 }
@@ -1002,7 +1002,7 @@ void ad_santa_die5 ()
 void ad_santa_die6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_die6, 2);
+	const FnFrame frame (fnum::ad_santa_die6);
 	// void() ad_santa_die6 =[ $death6, ad_santa_die7] {};
 	QCPP_STATE(57.0f, G->ad_santa_die7);
 }
@@ -1011,7 +1011,7 @@ void ad_santa_die6 ()
 void ad_santa_die7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_die7, 2);
+	const FnFrame frame (fnum::ad_santa_die7);
 	// void() ad_santa_die7 =[ $death7, ad_santa_die8] {};
 	QCPP_STATE(58.0f, G->ad_santa_die8);
 }
@@ -1020,7 +1020,7 @@ void ad_santa_die7 ()
 void ad_santa_die8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_die8, 2);
+	const FnFrame frame (fnum::ad_santa_die8);
 	// void() ad_santa_die8 =[ $death8, ad_santa_die9] {};
 	QCPP_STATE(59.0f, G->ad_santa_die9);
 }
@@ -1029,7 +1029,7 @@ void ad_santa_die8 ()
 void ad_santa_die9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_die9, 2);
+	const FnFrame frame (fnum::ad_santa_die9);
 	// void() ad_santa_die9 =[ $death9, ad_santa_die10] {ad_monster_death_postcheck();};
 	QCPP_STATE(60.0f, G->ad_santa_die10);
 	QCPP_CALL(593694, 0, qct::ad_monster_death_postcheck);
@@ -1039,7 +1039,7 @@ void ad_santa_die9 ()
 void ad_santa_die10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_die10, 2);
+	const FnFrame frame (fnum::ad_santa_die10);
 	// void() ad_santa_die10 =[ $death10, ad_santa_die10] {ad_monster_deadbody_check();};
 	QCPP_STATE(61.0f, G->ad_santa_die10);
 	QCPP_CALL(593697, 0, qct::ad_monster_deadbody_check);
@@ -1049,7 +1049,7 @@ void ad_santa_die10 ()
 void ad_santa_dieb1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_dieb1, 2);
+	const FnFrame frame (fnum::ad_santa_dieb1);
 	// void() ad_santa_dieb1 =[ $bdeath1, ad_santa_dieb2] {};
 	QCPP_STATE(62.0f, G->ad_santa_dieb2);
 }
@@ -1058,7 +1058,7 @@ void ad_santa_dieb1 ()
 void ad_santa_dieb2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_dieb2, 2);
+	const FnFrame frame (fnum::ad_santa_dieb2);
 	// void() ad_santa_dieb2 =[ $bdeath2, ad_santa_dieb3] {ad_monster_check_gib();};
 	QCPP_STATE(63.0f, G->ad_santa_dieb3);
 	QCPP_CALL(593702, 0, qct::ad_monster_check_gib);
@@ -1068,7 +1068,7 @@ void ad_santa_dieb2 ()
 void ad_santa_dieb3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_dieb3, 2);
+	const FnFrame frame (fnum::ad_santa_dieb3);
 	// void() ad_santa_dieb3 =[ $bdeath3, ad_santa_dieb4] {ad_monster_check_gib();
 	QCPP_STATE(64.0f, G->ad_santa_dieb4);
 	qc::ad_monster_check_gib();
@@ -1080,7 +1080,7 @@ void ad_santa_dieb3 ()
 void ad_santa_dieb4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_dieb4, 2);
+	const FnFrame frame (fnum::ad_santa_dieb4);
 	// void() ad_santa_dieb4 =[ $bdeath4, ad_santa_dieb5] {};
 	QCPP_STATE(65.0f, G->ad_santa_dieb5);
 }
@@ -1089,7 +1089,7 @@ void ad_santa_dieb4 ()
 void ad_santa_dieb5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_dieb5, 2);
+	const FnFrame frame (fnum::ad_santa_dieb5);
 	// void() ad_santa_dieb5 =[ $bdeath5, ad_santa_dieb6] {};
 	QCPP_STATE(66.0f, G->ad_santa_dieb6);
 }
@@ -1098,7 +1098,7 @@ void ad_santa_dieb5 ()
 void ad_santa_dieb6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_dieb6, 2);
+	const FnFrame frame (fnum::ad_santa_dieb6);
 	// void() ad_santa_dieb6 =[ $bdeath6, ad_santa_dieb7] {};
 	QCPP_STATE(67.0f, G->ad_santa_dieb7);
 }
@@ -1107,7 +1107,7 @@ void ad_santa_dieb6 ()
 void ad_santa_dieb7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_dieb7, 2);
+	const FnFrame frame (fnum::ad_santa_dieb7);
 	// void() ad_santa_dieb7 =[ $bdeath7, ad_santa_dieb8] {};
 	QCPP_STATE(68.0f, G->ad_santa_dieb8);
 }
@@ -1116,7 +1116,7 @@ void ad_santa_dieb7 ()
 void ad_santa_dieb8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_dieb8, 3);
+	const FnFrame frame (fnum::ad_santa_dieb8);
 	// void() ad_santa_dieb8 =[ $bdeath8, ad_santa_dieb9] {ad_ai_back(4);ad_monster_death_postcheck();};
 	QCPP_STATE(69.0f, G->ad_santa_dieb9);
 	F(OFS_PARM0) = 4.0f;
@@ -1128,7 +1128,7 @@ void ad_santa_dieb8 ()
 void ad_santa_dieb9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_dieb9, 2);
+	const FnFrame frame (fnum::ad_santa_dieb9);
 	// void() ad_santa_dieb9 =[ $bdeath9, ad_santa_dieb9] {ad_monster_deadbody_check();};
 	QCPP_STATE(70.0f, G->ad_santa_dieb9);
 	QCPP_CALL(593723, 0, qct::ad_monster_deadbody_check);
@@ -1138,7 +1138,7 @@ void ad_santa_dieb9 ()
 void ad_santa_die ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_die, 4);
+	const FnFrame frame (fnum::ad_santa_die);
 	float t0;
 	// if (self.spawnflags & ad_MON_SANTA_GOOD) return;
 	if ((float)((int)E(G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
@@ -1170,7 +1170,7 @@ void ad_santa_die ()
 void ad_monster_xmas_santa ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_xmas_santa, 1);
+	const FnFrame frame (fnum::ad_monster_xmas_santa);
 	const Ent self = game::self ();
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
 	F(OFS_RETURN) = qc::ad_monster_checkspawn();

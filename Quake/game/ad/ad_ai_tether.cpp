@@ -43,7 +43,7 @@ namespace qc
 void ad_display_tethersystem (int ad_targ)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_display_tethersystem, 2);
+	const FnFrame frame (fnum::ad_display_tethersystem);
 	const Ent self = game::self ();
 	glm::vec3 ad_org;
 	// if (ad_targ.ad_tethertarg) {
@@ -127,7 +127,7 @@ void ad_display_tethersystem (int ad_targ)
 void ad_setup_tethersystem ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_setup_tethersystem, 3);
+	const FnFrame frame (fnum::ad_setup_tethersystem);
 	const Ent self = game::self ();
 	// if (self.ad_tethertarget != "") {
 	if (QI(QCPP_SNE(self->ad_tethertarget, QSTR(53425, ""))))
@@ -187,7 +187,7 @@ void ad_setup_tethersystem ()
 float ad_check_tethersystem ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_check_tethersystem, 3);
+	const FnFrame frame (fnum::ad_check_tethersystem);
 	const Ent self = game::self ();
 	float t0;
 	glm::vec3 ad_org;
@@ -281,7 +281,7 @@ float ad_check_tethersystem ()
 void ad_check_tethertimer ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_check_tethertimer, 3);
+	const FnFrame frame (fnum::ad_check_tethertimer);
 	const Ent self = game::self ();
 	float t0;
 	// if (self.ad_tethered == ad_FALSE) return;  // System active?

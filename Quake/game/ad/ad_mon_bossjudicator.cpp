@@ -142,7 +142,7 @@ namespace qc
 void ad_judge_sword_sound ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_sword_sound, 1);
+	const FnFrame frame (fnum::ad_judge_sword_sound);
 	const Ent self = game::self ();
 	// self.lip = random();
 	F(OFS_RETURN) = qbi::random();
@@ -177,7 +177,7 @@ void ad_judge_sword_sound ()
 void ad_judge_WaveSetupHP ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_WaveSetupHP, 4);
+	const FnFrame frame (fnum::ad_judge_WaveSetupHP);
 	const Ent self = game::self ();
 	float t0;
 	// if (self.ad_bosswave >= self.ad_bosswavetotal) {
@@ -220,7 +220,7 @@ void ad_judge_WaveSetupHP ()
 float ad_judge_WaveCheck ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_WaveCheck, 3);
+	const FnFrame frame (fnum::ad_judge_WaveCheck);
 	const Ent self = game::self ();
 	// if (self.style == ad_JUDGE_PHASE3) return ad_TRUE;
 	if (self->style == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
@@ -273,7 +273,7 @@ float ad_judge_WaveCheck ()
 float ad_judge_CheckTether ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_CheckTether, 3);
+	const FnFrame frame (fnum::ad_judge_CheckTether);
 	const Ent self = game::self ();
 	float ad_currentdist, t0;
 	// if (self.ad_classtype == ad_CT_MONJUSTICE) return ad_FALSE;
@@ -307,7 +307,7 @@ float ad_judge_CheckTether ()
 void ad_JudgeCheckAttack ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_JudgeCheckAttack, 5);
+	const FnFrame frame (fnum::ad_JudgeCheckAttack);
 	float t1;
 	int t0;
 	// if (self.enemy.flags & ad_FL_MONSTER) {
@@ -417,7 +417,7 @@ void ad_JudgeCheckAttack ()
 void ad_justice_create_attachment ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_justice_create_attachment, 2);
+	const FnFrame frame (fnum::ad_justice_create_attachment);
 	const Ent self = game::self ();
 	// if (!self.ad_attachment) {
 	if (!self->ad_attachment)
@@ -437,7 +437,7 @@ void ad_justice_create_attachment ()
 void ad_justice_finish_attachment ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_justice_finish_attachment, 2);
+	const FnFrame frame (fnum::ad_justice_finish_attachment);
 	const Ent self = game::self ();
 	// if (self.ad_attachment) {
 	if (self->ad_attachment)
@@ -454,7 +454,7 @@ void ad_justice_finish_attachment ()
 void ad_justice_remove_attachment ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_justice_remove_attachment, 2);
+	const FnFrame frame (fnum::ad_justice_remove_attachment);
 	const Ent self = game::self ();
 	// if (self.ad_attachment) {
 	if (self->ad_attachment)
@@ -471,7 +471,7 @@ void ad_justice_remove_attachment ()
 void ad_justice_update_attachment (float ad_att_frame)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_justice_update_attachment, 2);
+	const FnFrame frame (fnum::ad_justice_update_attachment);
 	const Ent self = game::self ();
 	int t0;
 	glm::vec3 v0;
@@ -493,7 +493,7 @@ void ad_justice_update_attachment (float ad_att_frame)
 void ad_justice_setup_attachment ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_justice_setup_attachment, 2);
+	const FnFrame frame (fnum::ad_justice_setup_attachment);
 	const Ent self = game::self ();
 	// if (!self.ad_attachment) ad_justice_create_attachment();
 	if (!self->ad_attachment)
@@ -515,7 +515,7 @@ void ad_justice_setup_attachment ()
 void ad_judge_standframe ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_standframe, 3);
+	const FnFrame frame (fnum::ad_judge_standframe);
 	float t0;
 	int t1;
 	// if (self.health < 1) return;
@@ -581,7 +581,7 @@ void ad_judge_standframe ()
 		// while (self.lefty == self.lip) {
 		for (;;)
 		{
-			frame.loop (4);
+			frame.loop ();
 			if (!(E(G->self)->lefty == E(G->self)->lip)) break;
 			// self.lefty = rint(random()*3); }
 			F(OFS_RETURN) = qbi::rint(qbi::random() * 3.0f);
@@ -627,7 +627,7 @@ s610292:
 void ad_judge_tauntframe ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_tauntframe, 3);
+	const FnFrame frame (fnum::ad_judge_tauntframe);
 	float t0;
 	int t1;
 	// if (self.health < 1) return;
@@ -694,7 +694,7 @@ void ad_judge_tauntframe ()
 void ad_judge_idleCframe ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_idleCframe, 3);
+	const FnFrame frame (fnum::ad_judge_idleCframe);
 	float t0;
 	int t1;
 	// if (self.health < 1) return;
@@ -756,7 +756,7 @@ void ad_judge_idleCframe ()
 void ad_judge_idleDframe ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_idleDframe, 3);
+	const FnFrame frame (fnum::ad_judge_idleDframe);
 	// if (self.health < 1) return;
 	if (E(G->self)->health < 1.0f)
 	{
@@ -811,7 +811,7 @@ void ad_judge_idleDframe ()
 void ad_judge_walkframe ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_walkframe, 3);
+	const FnFrame frame (fnum::ad_judge_walkframe);
 	float t0;
 	int t1;
 	// if (self.health < 1) return;
@@ -884,7 +884,7 @@ void ad_judge_walkframe ()
 void ad_judge_runframe ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_runframe, 3);
+	const FnFrame frame (fnum::ad_judge_runframe);
 	float t0;
 	int t1;
 	// if (self.health < 1) return;
@@ -974,7 +974,7 @@ s610591:
 void ad_judge_fistframe ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_fistframe, 3);
+	const FnFrame frame (fnum::ad_judge_fistframe);
 	float t0;
 	int t1;
 	// if (self.health < 1) return;
@@ -1077,7 +1077,7 @@ s610689:
 void ad_judge_chargeframe ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_chargeframe, 3);
+	const FnFrame frame (fnum::ad_judge_chargeframe);
 	float t0;
 	int t1;
 	// if (self.health < 1) return;
@@ -1189,7 +1189,7 @@ void ad_judge_chargeframe ()
 void ad_judge_swingframe ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_swingframe, 3);
+	const FnFrame frame (fnum::ad_judge_swingframe);
 	float t0;
 	int t1;
 	// if (self.health < 1) return;
@@ -1297,7 +1297,7 @@ void ad_judge_swingframe ()
 void ad_judge_smashframe ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_smashframe, 3);
+	const FnFrame frame (fnum::ad_judge_smashframe);
 	float t0;
 	int t1;
 	// if (self.health < 1) return;
@@ -1392,7 +1392,7 @@ void ad_judge_smashframe ()
 void ad_judge_firemagicA (float)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_firemagicA, 2);
+	const FnFrame frame (fnum::ad_judge_firemagicA);
 	const Ent self = game::self ();
 	int t0, t1;
 	glm::vec3 ad_org, ad_dir, v0;
@@ -1433,7 +1433,7 @@ void ad_judge_firemagicA (float)
 void ad_judge_magicAframe ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_magicAframe, 3);
+	const FnFrame frame (fnum::ad_judge_magicAframe);
 	float t0;
 	int t1;
 	glm::vec3 v0;
@@ -1536,7 +1536,7 @@ void ad_judge_magicAframe ()
 void ad_judge_fireflamewall (float ad_fire_explode)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_fireflamewall, 2);
+	const FnFrame frame (fnum::ad_judge_fireflamewall);
 	const Ent self = game::self ();
 	float ad_expl_type, ad_targetang, ad_fire_life;
 	int t1;
@@ -1634,7 +1634,7 @@ void ad_judge_fireflamewall (float ad_fire_explode)
 void ad_judge_flamewall ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_flamewall, 3);
+	const FnFrame frame (fnum::ad_judge_flamewall);
 	const Ent self = game::self ();
 	float t0;
 	int t1;
@@ -1774,7 +1774,7 @@ void ad_judge_flamewall ()
 void ad_judge_firemagicB (float ad_offset)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_firemagicB, 2);
+	const FnFrame frame (fnum::ad_judge_firemagicB);
 	const Ent self = game::self ();
 	float ad_projcol, ad_fire_col;
 	int t0;
@@ -1853,7 +1853,7 @@ s611395:
 void ad_judge_magicBframe ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_magicBframe, 3);
+	const FnFrame frame (fnum::ad_judge_magicBframe);
 	float t0;
 	int t1;
 	glm::vec3 v0;
@@ -1939,7 +1939,7 @@ void ad_judge_magicBframe ()
 void ad_judge_fireflameline ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_fireflameline, 2);
+	const FnFrame frame (fnum::ad_judge_fireflameline);
 	const Ent self = game::self ();
 	float ad_fire_col;
 	glm::vec3 ad_org, ad_dir, v0;
@@ -1968,7 +1968,7 @@ void ad_judge_fireflameline ()
 void ad_judge_flameline ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_flameline, 3);
+	const FnFrame frame (fnum::ad_judge_flameline);
 	float t0;
 	// if (self.health < 1) return;
 	if (E(G->self)->health < 1.0f)
@@ -2036,7 +2036,7 @@ void ad_judge_flameline ()
 void ad_judge_JumpTouch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_JumpTouch, 3);
+	const FnFrame frame (fnum::ad_judge_JumpTouch);
 	float ad_ldmg, t0;
 	// if (self.health < 1) return;
 	if (E(G->self)->health < 1.0f)
@@ -2118,7 +2118,7 @@ s611635:
 void ad_judge_jump1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_jump1, 2);
+	const FnFrame frame (fnum::ad_judge_jump1);
 	// void() ad_judge_jump1 = [ $jump1, ad_judge_jump2 ] {ad_ai_face();};
 	QCPP_STATE(96.0f, G->ad_judge_jump2);
 	QCPP_CALL(611637, 0, qct::ad_ai_face);
@@ -2128,7 +2128,7 @@ void ad_judge_jump1 ()
 void ad_judge_jump2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_jump2, 2);
+	const FnFrame frame (fnum::ad_judge_jump2);
 	const Ent self = game::self ();
 	int t0;
 	glm::vec3 v0;
@@ -2172,7 +2172,7 @@ void ad_judge_jump2 ()
 void ad_judge_jump3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_jump3, 2);
+	const FnFrame frame (fnum::ad_judge_jump3);
 	// void() ad_judge_jump3 = [ $jump3, ad_judge_jump4 ] {};
 	QCPP_STATE(98.0f, G->ad_judge_jump4);
 }
@@ -2181,7 +2181,7 @@ void ad_judge_jump3 ()
 void ad_judge_jump4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_jump4, 2);
+	const FnFrame frame (fnum::ad_judge_jump4);
 	// void() ad_judge_jump4 = [ $jump4, ad_judge_jump5 ] {};
 	QCPP_STATE(99.0f, G->ad_judge_jump5);
 }
@@ -2190,7 +2190,7 @@ void ad_judge_jump4 ()
 void ad_judge_jump5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_jump5, 3);
+	const FnFrame frame (fnum::ad_judge_jump5);
 	const Ent self = game::self ();
 	float t0, t1;
 	// void() ad_judge_jump5 = [ $jump5, ad_judge_jump5 ] {
@@ -2219,7 +2219,7 @@ void ad_judge_jump5 ()
 void ad_judge_jump6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_jump6, 3);
+	const FnFrame frame (fnum::ad_judge_jump6);
 	// void() ad_judge_jump6 = [ $jump6, ad_judge_jump7 ] {ad_monster_footstep(ad_FALSE);};
 	QCPP_STATE(101.0f, G->ad_judge_jump7);
 	F(OFS_PARM0) = G->cVR_OffHand;
@@ -2230,7 +2230,7 @@ void ad_judge_jump6 ()
 void ad_judge_jump7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_jump7, 4);
+	const FnFrame frame (fnum::ad_judge_jump7);
 	const Ent self = game::self ();
 	// void() ad_judge_jump7 = [ $jump7, ad_judge_run ] {
 	QCPP_STATE(102.0f, G->ad_judge_run);
@@ -2244,7 +2244,7 @@ void ad_judge_jump7 ()
 void ad_judge_jump ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_jump, 5);
+	const FnFrame frame (fnum::ad_judge_jump);
 	// self.ad_attack_active = ad_TRUE;
 	game::self ().set (&qfields::ad_attack_active, G->TRUE_);
 	// if (self.ad_classtype == ad_CT_MONJUSTICE) ad_justice_finish_attachment();
@@ -2276,7 +2276,7 @@ void ad_judge_jump ()
 void ad_judge_stand ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_stand, 3);
+	const FnFrame frame (fnum::ad_judge_stand);
 	// if (self.ad_classtype == ad_CT_MONJUSTICE) ad_justice_finish_attachment();
 	if (E(G->self)->ad_classtype == G->ad_CT_MONJUSTICE)
 	{
@@ -2299,7 +2299,7 @@ void ad_judge_stand ()
 void ad_judge_walk ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_walk, 5);
+	const FnFrame frame (fnum::ad_judge_walk);
 	// self.state = ad_JUDGE_WALK;
 	game::self ().set (&qfields::state, G->MOVETYPE_BOUNCE_);
 	// if (self.ad_classtype == ad_CT_MONJUSTICE) ad_justice_finish_attachment();
@@ -2323,7 +2323,7 @@ void ad_judge_walk ()
 void ad_judge_run ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_run, 2);
+	const FnFrame frame (fnum::ad_judge_run);
 	// if (!self.ad_attack_active) self.jump_flag = time + 2;
 	if (!QI(E(G->self)->ad_attack_active))
 	{
@@ -2358,7 +2358,7 @@ void ad_judge_run ()
 void ad_judge_melee ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_melee, 7);
+	const FnFrame frame (fnum::ad_judge_melee);
 	// self.ad_attack_active = ad_TRUE;
 	game::self ().set (&qfields::ad_attack_active, G->TRUE_);
 	// self.ad_attack_sidestep = ad_FALSE;
@@ -2392,7 +2392,7 @@ void ad_judge_melee ()
 void ad_judge_range ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_range, 5);
+	const FnFrame frame (fnum::ad_judge_range);
 	int t0;
 	// self.ad_attack_active = ad_TRUE;
 	game::self ().set (&qfields::ad_attack_active, G->TRUE_);
@@ -2513,7 +2513,7 @@ void ad_judge_range ()
 void ad_judge_finishsword ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_finishsword, 7);
+	const FnFrame frame (fnum::ad_judge_finishsword);
 	int t0;
 	// self.ad_walkframe = self.ad_attack_chance = 0;
 	game::self ().set (&qfields::ad_attack_chance, 0.0f);
@@ -2637,7 +2637,7 @@ s612029:
 void ad_judge_movesword ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_movesword, 3);
+	const FnFrame frame (fnum::ad_judge_movesword);
 	float t0;
 	// if (self.ad_classtype == ad_CT_MONJUDGE) {
 	if (E(G->self)->ad_classtype == G->ad_CT_MONJUDGE)
@@ -2723,7 +2723,7 @@ void ad_judge_movesword ()
 void ad_judge_checksword (float ad_finalstate, float ad_soundtype)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_checksword, 3);
+	const FnFrame frame (fnum::ad_judge_checksword);
 	// if (self.health < 1) return;
 	if (E(G->self)->health < 1.0f)
 	{
@@ -2924,7 +2924,7 @@ void ad_judge_checksword (float ad_finalstate, float ad_soundtype)
 void ad_Spawn_judgeMinFX ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Spawn_judgeMinFX, 1);
+	const FnFrame frame (fnum::ad_Spawn_judgeMinFX);
 	const Ent self = game::self ();
 	float t0;
 	// self.lip = random() * 5;
@@ -2974,7 +2974,7 @@ void ad_Spawn_judgeMinFX ()
 void ad_Fire_judgePlasma ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Fire_judgePlasma, 2);
+	const FnFrame frame (fnum::ad_Fire_judgePlasma);
 	const Ent self = game::self ();
 	glm::vec3 ad_org, ad_ovec, ad_rndvec, ad_destvec, v0;
 	// makevectors(self.angles);
@@ -2999,7 +2999,7 @@ void ad_Fire_judgePlasma ()
 void ad_Spawn_judgeMin ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Spawn_judgeMin, 1);
+	const FnFrame frame (fnum::ad_Spawn_judgeMin);
 	const Ent self = game::self ();
 	float t0, t2;
 	int t1;
@@ -3011,7 +3011,7 @@ void ad_Spawn_judgeMin ()
 	// while(self.lip > 0) {
 	for (;;)
 	{
-		frame.loop (3);
+		frame.loop ();
 		if (!(self->lip > 0.0f)) break;
 		// self.ad_bossminchain.think = ad_Spawn_judgeMinFX;
 		Ent (self->ad_bossminchain).set (&qfields::think, G->ad_Spawn_judgeMinFX);
@@ -3046,7 +3046,7 @@ void ad_Spawn_judgeMin ()
 void ad_Setup_judgeMin ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Setup_judgeMin, 2);
+	const FnFrame frame (fnum::ad_Setup_judgeMin);
 	const Ent self = game::self ();
 	float t3;
 	glm::vec3 ad_org, ad_ovec, v0;
@@ -3069,7 +3069,7 @@ void ad_Setup_judgeMin ()
 	// while(self.lip > 0) {
 	for (;;)
 	{
-		frame.loop (3);
+		frame.loop ();
 		if (!(self->lip > 0.0f)) break;
 		// self.pos1 = self.ad_bossminchain.origin - ad_org;
 		v0 = E(self->ad_bossminchain)->origin - ad_org;
@@ -3130,7 +3130,7 @@ void ad_Setup_judgeMin ()
 void ad_judge_summonframe ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_summonframe, 10);
+	const FnFrame frame (fnum::ad_judge_summonframe);
 	float t0;
 	int t1;
 	// self.nextthink = time + 0.1;
@@ -3236,7 +3236,7 @@ void ad_judge_summonframe ()
 void ad_judge_summon ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_summon, 3);
+	const FnFrame frame (fnum::ad_judge_summon);
 	// if (self.ad_classtype == ad_CT_MONJUSTICE) {
 	if (E(G->self)->ad_classtype == G->ad_CT_MONJUSTICE)
 	{
@@ -3257,14 +3257,14 @@ void ad_judge_summon ()
 	// while (self.lip > 0) {
 	for (;;)
 	{
-		frame.loop (3);
+		frame.loop ();
 		if (!(E(G->self)->lip > 0.0f)) break;
 		// self.cnt = 4; // Try 4 times, no infinite loops
 		game::self ().set (&qfields::cnt, 4.0f);
 		// while (self.cnt > 0) {
 		for (;;)
 		{
-			frame.loop (3);
+			frame.loop ();
 			if (!(E(G->self)->cnt > 0.0f)) break;
 			// self.pos2 = ad_vecrand(self.ad_bossminbase, self.ad_bossminrnd, ad_TRUE);
 			QSETV(OFS_RETURN, qc::ad_vecrand(E(G->self)->ad_bossminbase, E(G->self)->ad_bossminrnd, G->TRUE_));
@@ -3314,7 +3314,7 @@ void ad_judge_summon ()
 void ad_judge_painA1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_painA1, 2);
+	const FnFrame frame (fnum::ad_judge_painA1);
 	// void() ad_judge_painA1 =[ $painA1, ad_judge_painA2 ] {};
 	QCPP_STATE(63.0f, G->ad_judge_painA2);
 }
@@ -3323,7 +3323,7 @@ void ad_judge_painA1 ()
 void ad_judge_painA2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_painA2, 2);
+	const FnFrame frame (fnum::ad_judge_painA2);
 	// void() ad_judge_painA2 =[ $painA2, ad_judge_painA3 ] {};
 	QCPP_STATE(64.0f, G->ad_judge_painA3);
 }
@@ -3332,7 +3332,7 @@ void ad_judge_painA2 ()
 void ad_judge_painA3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_painA3, 2);
+	const FnFrame frame (fnum::ad_judge_painA3);
 	// void() ad_judge_painA3 =[ $painA3, ad_judge_painA4 ] {};
 	QCPP_STATE(65.0f, G->ad_judge_painA4);
 }
@@ -3341,7 +3341,7 @@ void ad_judge_painA3 ()
 void ad_judge_painA4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_painA4, 2);
+	const FnFrame frame (fnum::ad_judge_painA4);
 	// void() ad_judge_painA4 =[ $painA4, ad_judge_run ] {};
 	QCPP_STATE(66.0f, G->ad_judge_run);
 }
@@ -3350,7 +3350,7 @@ void ad_judge_painA4 ()
 void ad_judge_pain (int, int ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_pain, 3);
+	const FnFrame frame (fnum::ad_judge_pain);
 	float t0;
 	int t1;
 	// if (self.ad_classtype == ad_CT_MONJUSTICE) ad_justice_finish_attachment();
@@ -3398,7 +3398,7 @@ void ad_judge_pain (int, int ad_attacker, float ad_damage)
 void ad_judge_dieA1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_dieA1, 2);
+	const FnFrame frame (fnum::ad_judge_dieA1);
 	// void() ad_judge_dieA1 =[ $deathA1, ad_judge_dieA2 ] {};
 	QCPP_STATE(112.0f, G->ad_judge_dieA2);
 }
@@ -3407,7 +3407,7 @@ void ad_judge_dieA1 ()
 void ad_judge_dieA2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_dieA2, 2);
+	const FnFrame frame (fnum::ad_judge_dieA2);
 	// void() ad_judge_dieA2 =[ $deathA2, ad_judge_dieA3 ] {ad_monster_check_gib();};
 	QCPP_STATE(113.0f, G->ad_judge_dieA3);
 	QCPP_CALL(612742, 0, qct::ad_monster_check_gib);
@@ -3417,7 +3417,7 @@ void ad_judge_dieA2 ()
 void ad_judge_dieA3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_dieA3, 2);
+	const FnFrame frame (fnum::ad_judge_dieA3);
 	// void() ad_judge_dieA3 =[ $deathA3, ad_judge_dieA4 ] {ad_monster_check_gib();self.solid = ad_SOLID_NOT;};
 	QCPP_STATE(114.0f, G->ad_judge_dieA4);
 	qc::ad_monster_check_gib();
@@ -3428,7 +3428,7 @@ void ad_judge_dieA3 ()
 void ad_judge_dieA4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_dieA4, 2);
+	const FnFrame frame (fnum::ad_judge_dieA4);
 	// void() ad_judge_dieA4 =[ $deathA4, ad_judge_dieA5 ] {};
 	QCPP_STATE(115.0f, G->ad_judge_dieA5);
 }
@@ -3437,7 +3437,7 @@ void ad_judge_dieA4 ()
 void ad_judge_dieA5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_dieA5, 2);
+	const FnFrame frame (fnum::ad_judge_dieA5);
 	// void() ad_judge_dieA5 =[ $deathA5, ad_judge_dieA6 ] {};
 	QCPP_STATE(116.0f, G->ad_judge_dieA6);
 }
@@ -3446,7 +3446,7 @@ void ad_judge_dieA5 ()
 void ad_judge_dieA6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_dieA6, 7);
+	const FnFrame frame (fnum::ad_judge_dieA6);
 	// void() ad_judge_dieA6 =[ $deathA6, ad_judge_dieA7 ] {
 	QCPP_STATE(117.0f, G->ad_judge_dieA7);
 	// sound (self, ad_CHAN_WEAPON, ad_GIB_SOUND_METALA, 1, ad_ATTN_NORM);};
@@ -3462,7 +3462,7 @@ void ad_judge_dieA6 ()
 void ad_judge_dieA7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_dieA7, 2);
+	const FnFrame frame (fnum::ad_judge_dieA7);
 	// void() ad_judge_dieA7 =[ $deathA7, ad_judge_dieA8 ] {};
 	QCPP_STATE(118.0f, G->ad_judge_dieA8);
 }
@@ -3471,7 +3471,7 @@ void ad_judge_dieA7 ()
 void ad_judge_dieA8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_dieA8, 2);
+	const FnFrame frame (fnum::ad_judge_dieA8);
 	// void() ad_judge_dieA8 =[ $deathA8, ad_judge_dieA9 ] {};
 	QCPP_STATE(119.0f, G->ad_judge_dieA9);
 }
@@ -3480,7 +3480,7 @@ void ad_judge_dieA8 ()
 void ad_judge_dieA9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_dieA9, 2);
+	const FnFrame frame (fnum::ad_judge_dieA9);
 	// void() ad_judge_dieA9 =[ $deathA9, ad_judge_dieA10 ] {ad_monster_death_postcheck();};
 	QCPP_STATE(120.0f, G->ad_judge_dieA10);
 	QCPP_CALL(612766, 0, qct::ad_monster_death_postcheck);
@@ -3490,7 +3490,7 @@ void ad_judge_dieA9 ()
 void ad_judge_dieA10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_dieA10, 2);
+	const FnFrame frame (fnum::ad_judge_dieA10);
 	// void() ad_judge_dieA10 =[ $deathA10, ad_judge_dieA10 ] {ad_monster_deadbody_check();};
 	QCPP_STATE(121.0f, G->ad_judge_dieA10);
 	QCPP_CALL(612769, 0, qct::ad_monster_deadbody_check);
@@ -3500,7 +3500,7 @@ void ad_judge_dieA10 ()
 void ad_judge_dieB1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_dieB1, 2);
+	const FnFrame frame (fnum::ad_judge_dieB1);
 	// void() ad_judge_dieB1 =[ $deathB1, ad_judge_dieB2 ] {};
 	QCPP_STATE(103.0f, G->ad_judge_dieB2);
 }
@@ -3509,7 +3509,7 @@ void ad_judge_dieB1 ()
 void ad_judge_dieB2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_dieB2, 2);
+	const FnFrame frame (fnum::ad_judge_dieB2);
 	// void() ad_judge_dieB2 =[ $deathB2, ad_judge_dieB3 ] {ad_monster_check_gib();};
 	QCPP_STATE(104.0f, G->ad_judge_dieB3);
 	QCPP_CALL(612774, 0, qct::ad_monster_check_gib);
@@ -3519,7 +3519,7 @@ void ad_judge_dieB2 ()
 void ad_judge_dieB3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_dieB3, 2);
+	const FnFrame frame (fnum::ad_judge_dieB3);
 	// void() ad_judge_dieB3 =[ $deathB3, ad_judge_dieB4 ] {ad_monster_check_gib();self.solid = ad_SOLID_NOT;};
 	QCPP_STATE(105.0f, G->ad_judge_dieB4);
 	qc::ad_monster_check_gib();
@@ -3530,7 +3530,7 @@ void ad_judge_dieB3 ()
 void ad_judge_dieB4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_dieB4, 2);
+	const FnFrame frame (fnum::ad_judge_dieB4);
 	// void() ad_judge_dieB4 =[ $deathB4, ad_judge_dieB5 ] {};
 	QCPP_STATE(106.0f, G->ad_judge_dieB5);
 }
@@ -3539,7 +3539,7 @@ void ad_judge_dieB4 ()
 void ad_judge_dieB5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_dieB5, 2);
+	const FnFrame frame (fnum::ad_judge_dieB5);
 	// void() ad_judge_dieB5 =[ $deathB5, ad_judge_dieB6 ] {};
 	QCPP_STATE(107.0f, G->ad_judge_dieB6);
 }
@@ -3548,7 +3548,7 @@ void ad_judge_dieB5 ()
 void ad_judge_dieB6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_dieB6, 2);
+	const FnFrame frame (fnum::ad_judge_dieB6);
 	// void() ad_judge_dieB6 =[ $deathB6, ad_judge_dieB7 ] {};
 	QCPP_STATE(108.0f, G->ad_judge_dieB7);
 }
@@ -3557,7 +3557,7 @@ void ad_judge_dieB6 ()
 void ad_judge_dieB7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_dieB7, 7);
+	const FnFrame frame (fnum::ad_judge_dieB7);
 	// void() ad_judge_dieB7 =[ $deathB7, ad_judge_dieB8 ] {
 	QCPP_STATE(109.0f, G->ad_judge_dieB8);
 	// sound (self, ad_CHAN_WEAPON, ad_GIB_SOUND_METALA, 1, ad_ATTN_NORM);};
@@ -3573,7 +3573,7 @@ void ad_judge_dieB7 ()
 void ad_judge_dieB8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_dieB8, 2);
+	const FnFrame frame (fnum::ad_judge_dieB8);
 	// void() ad_judge_dieB8 =[ $deathB8, ad_judge_dieB9 ] {ad_monster_death_postcheck();};
 	QCPP_STATE(110.0f, G->ad_judge_dieB9);
 	QCPP_CALL(612796, 0, qct::ad_monster_death_postcheck);
@@ -3583,7 +3583,7 @@ void ad_judge_dieB8 ()
 void ad_judge_dieB9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_dieB9, 2);
+	const FnFrame frame (fnum::ad_judge_dieB9);
 	// void() ad_judge_dieB9 =[ $deathB9, ad_judge_dieB9 ] {ad_monster_deadbody_check();};
 	QCPP_STATE(111.0f, G->ad_judge_dieB9);
 	QCPP_CALL(612799, 0, qct::ad_monster_deadbody_check);
@@ -3593,7 +3593,7 @@ void ad_judge_dieB9 ()
 void ad_judge_die ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_die, 1);
+	const FnFrame frame (fnum::ad_judge_die);
 	int t0;
 	// ad_monster_death_precheck();
 	qc::ad_monster_death_precheck();
@@ -3641,7 +3641,7 @@ void ad_judge_die ()
 float ad_judge_minionsetup ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_minionsetup, 5);
+	const FnFrame frame (fnum::ad_judge_minionsetup);
 	const Ent self = game::self ();
 	int ad_min_prev, ad_min_first;
 	// self.lip = self.ad_attack_summon;
@@ -3652,7 +3652,7 @@ float ad_judge_minionsetup ()
 	// while(self.lip > 0) {
 	for (;;)
 	{
-		frame.loop (3);
+		frame.loop ();
 		if (!(self->lip > 0.0f)) break;
 		// ad_newmis = spawn();
 		G->ad_newmis = Ent (QBUILTINI(qb::spawn));
@@ -3700,7 +3700,7 @@ float ad_judge_minionsetup ()
 void ad_judge_spawntether ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_spawntether, 1);
+	const FnFrame frame (fnum::ad_judge_spawntether);
 	const Ent self = game::self ();
 	// self.ad_movelast = spawn();
 	QBUILTIN(qb::spawn);
@@ -3724,7 +3724,7 @@ void ad_judge_spawntether ()
 void ad_judge_readyframe ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_readyframe, 7);
+	const FnFrame frame (fnum::ad_judge_readyframe);
 	const Ent self = game::self ();
 	// self.takedamage = ad_DAMAGE_AIM; // Can take damage
 	self.set (&qfields::takedamage, G->VR_ATT_DAGGER_);
@@ -3741,7 +3741,7 @@ void ad_judge_readyframe ()
 void ad_judge_awake ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_awake, 3);
+	const FnFrame frame (fnum::ad_judge_awake);
 	const Ent self = game::self ();
 	float t0;
 	// if (self.ad_classtype == ad_CT_MONJUSTICE) return;
@@ -3927,7 +3927,7 @@ void ad_judge_awake ()
 void ad_monster_judicator ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_judicator, 1);
+	const FnFrame frame (fnum::ad_monster_judicator);
 	const Ent self = game::self ();
 	float t0, t1;
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
@@ -4234,7 +4234,7 @@ void ad_monster_judicator ()
 void ad_monster_justice ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_justice, 12);
+	const FnFrame frame (fnum::ad_monster_justice);
 	const Ent self = game::self ();
 	int t0;
 	// self.mdl = "progs/mon_justice.mdl";    // Justice Knight
@@ -4443,7 +4443,7 @@ void ad_monster_justice ()
 void ad_monster_baron ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_baron, 1);
+	const FnFrame frame (fnum::ad_monster_baron);
 	// void() ad_monster_baron = { ad_monster_justice(); };
 	QCPP_CALL(613594, 0, qct::ad_monster_justice);
 }

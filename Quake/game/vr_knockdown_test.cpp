@@ -53,7 +53,7 @@ namespace qc
 void VR_Knockdown_Test (float xMode)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Knockdown_Test, 2);
+	const FnFrame frame (fnum::VR_Knockdown_Test);
 	float t5 = F(86388); // (read before written on a path: the VM's slot)
 	float removed, shd, nearest, distance, level, bestDist, d, nearest_77529, two, ternary_77537, ternary_77538, dmg, ternary_77547, ternary_77548, t0, t4;
 	int ternary = I(77527); // (read before written on a path: the VM's slot)
@@ -95,7 +95,7 @@ void VR_Knockdown_Test (float xMode)
 		mon = QBUILTINI(qb::nextent, G->world);
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!mon) break;
 			// next = nextent(mon);
 			next = QBUILTINI(qb::nextent, mon);
@@ -160,7 +160,7 @@ void VR_Knockdown_Test (float xMode)
 		s = QBUILTINI(qb::nextent, G->world);
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!s) break;
 			// if((s.classname == "monster_army" || s.classname == "monster_enforcer") && s.health > 0 &&
 			t0 = QCPP_SEQ(E(s)->classname, QSTR(53651, "monster_army"));
@@ -311,7 +311,7 @@ void VR_Knockdown_Test (float xMode)
 			down = QBUILTINI(qb::nextent, G->world);
 			for (;;)
 			{
-				frame.loop (1);
+				frame.loop ();
 				if (!down) break;
 				// float distance = vlen(down.origin - self.origin);
 				distance = qbi::vlen(E(down)->origin - E(G->self)->origin);
@@ -351,7 +351,7 @@ void VR_Knockdown_Test (float xMode)
 		body = QBUILTINI(qb::nextent, G->world);
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!body) break;
 			// if((body.flags & FL_MONSTER) && !body.vr_gib)
 			t0 = (float)((int)E(body)->flags & (int)G->FL_MONSTER_);
@@ -386,7 +386,7 @@ void VR_Knockdown_Test (float xMode)
 	// while(x)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!x) break;
 		// if((x.flags & FL_MONSTER) && x.health > 0)
 		t0 = (float)((int)E(x)->flags & (int)G->FL_MONSTER_);
@@ -479,7 +479,7 @@ void VR_Knockdown_Test (float xMode)
 		y = QBUILTINI(qb::nextent, G->world);
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!y) break;
 			// if((y.flags & FL_MONSTER) && y.health > 0 && !VR_TestSkips(y) && vlen(y.origin - self.origin) < nearest)
 			t0 = (float)((int)E(y)->flags & (int)G->FL_MONSTER_);

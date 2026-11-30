@@ -61,7 +61,7 @@ namespace qc
 // vr_ogre_friends_test.qc:30
 void ArrayGet_vr_ogft_ogre (float __indexg)
 {
-	QCPP_ENTERF(25124, 2);
+	QCPP_ENTERF(25124);
 	// entity vr_ogft_ogre[3];
 	if (!(__indexg < 0.0f))
 	{
@@ -85,7 +85,7 @@ void ArrayGet_vr_ogft_ogre (float __indexg)
 // vr_ogre_friends_test.qc:31
 void ArrayGet_vr_ogft_friend (float __indexg)
 {
-	QCPP_ENTERF(25125, 2);
+	QCPP_ENTERF(25125);
 	// entity vr_ogft_friend[3];
 	if (!(__indexg < 0.0f))
 	{
@@ -109,7 +109,7 @@ void ArrayGet_vr_ogft_friend (float __indexg)
 // vr_ogre_friends_test.qc:30
 void ArraySet_vr_ogft_ogre (float indexs___, int value___)
 {
-	QCPP_ENTERF(25126, 2);
+	QCPP_ENTERF(25126);
 	// entity vr_ogft_ogre[3];
 	if (!(indexs___ < 0.0f))
 	{
@@ -139,7 +139,7 @@ void ArraySet_vr_ogft_ogre (float indexs___, int value___)
 // vr_ogre_friends_test.qc:31
 void ArraySet_vr_ogft_friend (float indexs___, int value___)
 {
-	QCPP_ENTERF(25127, 2);
+	QCPP_ENTERF(25127);
 	// entity vr_ogft_friend[3];
 	if (!(indexs___ < 0.0f))
 	{
@@ -169,7 +169,7 @@ void ArraySet_vr_ogft_friend (float indexs___, int value___)
 // vr_ogre_friends_test.qc:34
 void ArraySet_vr_ogft_home (float indexs___, glm::vec3 value___)
 {
-	QCPP_ENTERF(25128, 2);
+	QCPP_ENTERF(25128);
 	// vector vr_ogft_home[3];      // where it began
 	if (!(indexs___ < 0.0f))
 	{
@@ -199,7 +199,7 @@ void ArraySet_vr_ogft_home (float indexs___, glm::vec3 value___)
 // vr_ogre_friends_test.qc:32
 void ArraySet_vr_ogft_winding (float indexs___, float value___)
 {
-	QCPP_ENTERF(25129, 2);
+	QCPP_ENTERF(25129);
 	// float vr_ogft_winding[3];    // its wind-up under way
 	if (!(indexs___ < 0.0f))
 	{
@@ -229,7 +229,7 @@ void ArraySet_vr_ogft_winding (float indexs___, float value___)
 // vr_ogre_friends_test.qc:33
 void ArraySet_vr_ogft_cross (float indexs___, float value___)
 {
-	QCPP_ENTERF(25130, 2);
+	QCPP_ENTERF(25130);
 	// float vr_ogft_cross[3];      // ... its friend walks in this time
 	if (!(indexs___ < 0.0f))
 	{
@@ -259,7 +259,7 @@ void ArraySet_vr_ogft_cross (float indexs___, float value___)
 // vr_ogre_friends_test.qc:32
 void ArrayGet_vr_ogft_winding (float __indexg)
 {
-	QCPP_ENTERF(25131, 2);
+	QCPP_ENTERF(25131);
 	// float vr_ogft_winding[3];    // its wind-up under way
 	if (!(__indexg < 0.0f))
 	{
@@ -283,7 +283,7 @@ void ArrayGet_vr_ogft_winding (float __indexg)
 // vr_ogre_friends_test.qc:33
 void ArrayGet_vr_ogft_cross (float __indexg)
 {
-	QCPP_ENTERF(25132, 2);
+	QCPP_ENTERF(25132);
 	// float vr_ogft_cross[3];      // ... its friend walks in this time
 	if (!(__indexg < 0.0f))
 	{
@@ -307,7 +307,7 @@ void ArrayGet_vr_ogft_cross (float __indexg)
 // vr_ogre_friends_test.qc:35
 void ArrayGet_vr_ogft_was (float __indexg)
 {
-	QCPP_ENTERF(25133, 2);
+	QCPP_ENTERF(25133);
 	// vector vr_ogft_was[3];       // ... last frame
 	if (!(__indexg < 0.0f))
 	{
@@ -331,7 +331,7 @@ void ArrayGet_vr_ogft_was (float __indexg)
 // vr_ogre_friends_test.qc:35
 void ArraySet_vr_ogft_was (float indexs___, glm::vec3 value___)
 {
-	QCPP_ENTERF(25134, 2);
+	QCPP_ENTERF(25134);
 	// vector vr_ogft_was[3];       // ... last frame
 	if (!(indexs___ < 0.0f))
 	{
@@ -361,7 +361,7 @@ void ArraySet_vr_ogft_was (float indexs___, glm::vec3 value___)
 // vr_ogre_friends_test.qc:34
 void ArrayGet_vr_ogft_home (float __indexg)
 {
-	QCPP_ENTERF(25135, 2);
+	QCPP_ENTERF(25135);
 	// vector vr_ogft_home[3];      // where it began
 	if (!(__indexg < 0.0f))
 	{
@@ -387,7 +387,7 @@ void ArrayGet_vr_ogft_home (float __indexg)
 int VR_OGFT_KindName ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_OGFT_KindName, 2);
+	const FnFrame frame (fnum::VR_OGFT_KindName);
 	int ternary;
 	// string() VR_OGFT_KindName = { return vr_ogft_kind ? "rocket ogre" : "ogre"; };
 	if (G->vr_ogft_kind != 0.0f)
@@ -403,7 +403,7 @@ int VR_OGFT_KindName ()
 int VR_OGFT_Spawn (glm::vec3 at, float rocket)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_OGFT_Spawn, 2);
+	const FnFrame frame (fnum::VR_OGFT_Spawn);
 	int was, o;
 	// entity was = self;
 	was = G->self.ofs ();
@@ -438,7 +438,7 @@ int VR_OGFT_Spawn (glm::vec3 at, float rocket)
 void VR_OGFT_Remove ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_OGFT_Remove, 1);
+	const FnFrame frame (fnum::VR_OGFT_Remove);
 	float k, t0;
 	int t1 = I(87717); // (read before written on a path: the VM's slot)
 	int e, n;
@@ -446,7 +446,7 @@ void VR_OGFT_Remove ()
 	k = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(k < 3.0f)) break;
 		// if(vr_ogft_ogre[k]) { remove(vr_ogft_ogre[k]); }
 		t0 = (qc::ArrayGet_vr_ogft_ogre(k), F(OFS_RETURN));
@@ -472,7 +472,7 @@ void VR_OGFT_Remove ()
 	// while(e)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// entity n = nextent(e);
 		n = QBUILTINI(qb::nextent, e);
@@ -498,7 +498,7 @@ void VR_OGFT_Remove ()
 void VR_OGFT_End ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_OGFT_End, 3);
+	const FnFrame frame (fnum::VR_OGFT_End);
 	float t0;
 	int p;
 	// localcmd(sprintf("tune vr_ogre_friendly_care %g\n", vr_ogft_care));
@@ -519,7 +519,7 @@ void VR_OGFT_End ()
 void VR_OGFT_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_OGFT_Frame, 11);
+	const FnFrame frame (fnum::VR_OGFT_Frame);
 	float k, ternary, winding, ternary_77517, shots, held, share, ternary_77524, ternary_77525, t0;
 	int t3 = I(87718); // (read before written on a path: the VM's slot)
 	int p, f, og, was, ternary_77522, ternary_77523, t2;
@@ -584,7 +584,7 @@ void VR_OGFT_Frame ()
 		k = 0.0f;
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(k < 3.0f)) break;
 			// vector o = p.origin + fw * 420 + side * ((k - 1) * 140);
 			v0 = E(p)->origin + (fw * 420.0f);
@@ -615,7 +615,7 @@ void VR_OGFT_Frame ()
 	k = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(k < 3.0f)) break;
 		// entity f = vr_ogft_friend[k];
 		f = (qc::ArrayGet_vr_ogft_friend(k), I(OFS_RETURN));
@@ -764,7 +764,7 @@ void VR_OGFT_Frame ()
 		k = 0.0f;
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(k < 3.0f)) break;
 			// entity was = self;
 			was = G->self.ofs ();

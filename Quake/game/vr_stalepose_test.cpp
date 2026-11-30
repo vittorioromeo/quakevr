@@ -53,7 +53,7 @@ namespace qc
 int VR_SPT_Name (float k)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SPT_Name, 2);
+	const FnFrame frame (fnum::VR_SPT_Name);
 	// VR_AM_Row(k);
 	qc::VR_AM_Row(k);
 	// return vr_am_name;
@@ -64,7 +64,7 @@ int VR_SPT_Name (float k)
 float VR_SPT_Blow (int g_, glm::vec3 at)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SPT_Blow, 7);
+	const FnFrame frame (fnum::VR_SPT_Blow);
 	int pl, p;
 	// entity pl = vr_agt_player;
 	pl = G->vr_agt_player.ofs ();
@@ -88,7 +88,7 @@ float VR_SPT_Blow (int g_, glm::vec3 at)
 void VR_SPT_Zone (int g_, int wn, int what, glm::vec3 p, glm::vec3 from, float want, float near_)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SPT_Zone, 6);
+	const FnFrame frame (fnum::VR_SPT_Zone);
 	float t2 = F(87718); // (read before written on a path: the VM's slot)
 	float t, ternary, region, ternary_77522, ternary_77523, t0, t1;
 	glm::vec3 a, b, at, v0;
@@ -148,7 +148,7 @@ void VR_SPT_Zone (int g_, int wn, int what, glm::vec3 p, glm::vec3 from, float w
 // vr_stalepose_test.qc:69
 float VR_SPT_Arm (int g_, int what)
 {
-	QCPP_ENTERF(21271, 2);
+	QCPP_ENTERF(21271);
 	float t, region, ternary, zoned, t0, t1;
 	int wn, want;
 	glm::vec3 f, m, fw, a, b, at, rst, ternary_77528, up, lf, v0;
@@ -304,7 +304,7 @@ float VR_SPT_Arm (int g_, int what)
 // vr_stalepose_test.qc:131
 void VR_SPT_Frame ()
 {
-	QCPP_ENTERF(21272, 10);
+	QCPP_ENTERF(21272);
 	float t, ternary, gap, line, ternary_77514, t0;
 	int pl, g_, p, was, wn, t1;
 	glm::vec3 f, dg, v0;

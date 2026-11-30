@@ -53,7 +53,7 @@ namespace qc
 void MG3_Slime_Explode ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_Slime_Explode, 6);
+	const FnFrame frame (fnum::MG3_Slime_Explode);
 	const Ent self = game::self ();
 	glm::vec3 v0, v1;
 	// sound(self, CHAN_VOICE, "blob/death1.wav", 1, ATTN_NORM);
@@ -77,7 +77,7 @@ void MG3_Slime_Explode ()
 void MG3_Slime_StartCheck ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_Slime_StartCheck, 3);
+	const FnFrame frame (fnum::MG3_Slime_StartCheck);
 	const Ent self = game::self ();
 	float t0;
 	// if(!walkmove(0, 0))
@@ -114,7 +114,7 @@ void MG3_Slime_StartCheck ()
 void MG3_Slime_BlobTouch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_Slime_BlobTouch, 3);
+	const FnFrame frame (fnum::MG3_Slime_BlobTouch);
 	int c, t0;
 	// if(other == self.owner)
 	if (G->other == E(G->self)->owner)
@@ -198,7 +198,7 @@ void MG3_Slime_BlobTouch ()
 void MG3_Slime_Blob (float xOffset)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_Slime_Blob, 1);
+	const FnFrame frame (fnum::MG3_Slime_Blob);
 	const Ent self = game::self ();
 	int m;
 	// entity m = spawn();
@@ -244,7 +244,7 @@ void MG3_Slime_Blob (float xOffset)
 void MG3_Slime_Split ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_Slime_Split, 3);
+	const FnFrame frame (fnum::MG3_Slime_Split);
 	const Ent self = game::self ();
 	float offset, t0;
 	// if(self.mg3_slime <= 0)
@@ -282,7 +282,7 @@ Dawn of the Machine's slime: a spawn that, blowing up, throws two or three blobs
 void monster_slime ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::monster_slime, 2);
+	const FnFrame frame (fnum::monster_slime);
 	const Ent self = game::self ();
 	// precache_model("progs/v_spike.mdl");
 	QBUILTIN(qb::precache_model, QSTR(55604, "progs/v_spike.mdl"));

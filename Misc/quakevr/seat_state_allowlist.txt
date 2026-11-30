@@ -861,8 +861,6 @@ Quake/vr/iw/menu_main.c|m_main_row_bottom
 Quake/vr/iw/menu_main.c|m_main_row_right
 Quake/vr/iw/menu_main.c|m_main_shift
 Quake/vr/iw/menu_main.c|m_main_top
-Quake/vr/iw/pr_exec_profile.c|qcprof
-Quake/vr/iw/pr_exec_profile.c|qcprof_sortkey
 Quake/vr/iw/r_alias_caches.c|aliasbatchbones
 Quake/vr/iw/r_alias_caches.c|aliasbatchbonescap
 Quake/vr/iw/r_alias_caches.c|aliasbodyflat
@@ -2837,8 +2835,6 @@ Quake/vr/vr_profile_systems.cpp|panelBars
 Quake/vr/vr_profile_systems.cpp|panelPlaced
 Quake/vr/vr_profile_systems.cpp|panelText
 Quake/vr/vr_profile_systems.cpp|panelYaw
-Quake/vr/vr_profile_systems.cpp|qcLast
-Quake/vr/vr_profile_systems.cpp|qcProgs
 Quake/vr/vr_profile_systems.cpp|ring
 Quake/vr/vr_profile_systems.cpp|ringCount
 Quake/vr/vr_profile_systems.cpp|ringNext

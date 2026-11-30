@@ -38,7 +38,7 @@ namespace qc
 float ragdolltug (int e, int player, float hand, float what, glm::vec3 grip, float strength, float force)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ragdolltug, 9);
+	const FnFrame frame (fnum::ragdolltug);
 	return QBUILTINF(qb::ragdollgrab, e, player, hand, what + 1.0f, grip, strength, force);
 }
 
@@ -46,7 +46,7 @@ float ragdolltug (int e, int player, float hand, float what, glm::vec3 grip, flo
 float ragdollgrabreach (int e, int player, float hand, glm::vec3 target, float reach, float avoidPart, glm::vec3 aim)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ragdollgrabreach, 9);
+	const FnFrame frame (fnum::ragdollgrabreach);
 	return QBUILTINF(qb::ragdollgrab, e, player, hand, -1.0f, target, reach, avoidPart, aim);
 }
 
@@ -54,7 +54,7 @@ float ragdollgrabreach (int e, int player, float hand, glm::vec3 target, float r
 float ragdollthrow (int e, int player, glm::vec3 vel)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ragdollthrow, 8);
+	const FnFrame frame (fnum::ragdollthrow);
 	return QBUILTINF(qb::ragdollgrab, e, player, 0.0f, -2.0f, vel, 0.0f, 0.0f);
 }
 
@@ -62,7 +62,7 @@ float ragdollthrow (int e, int player, glm::vec3 vel)
 float ragdollaim (int e, glm::vec3 at, float hold, glm::vec3 grip, float strength, glm::vec3 barrel, glm::vec3 look)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ragdollaim, 8);
+	const FnFrame frame (fnum::ragdollaim);
 	return QBUILTINF(qb::ragdollguard, e, at, hold, grip, strength, barrel, look);
 }
 
@@ -70,7 +70,7 @@ float ragdollaim (int e, glm::vec3 at, float hold, glm::vec3 grip, float strengt
 float ragdollpace (int e, float stagger, float rise)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ragdollpace, 8);
+	const FnFrame frame (fnum::ragdollpace);
 	return QBUILTINF(qb::ragdollstagger, e, glm::vec3(0.0f, 0.0f, 0.0f), stagger, rise, 0.0f, 0.0f, 4.0f);
 }
 } // namespace qc

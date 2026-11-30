@@ -32,7 +32,7 @@ namespace qc
 // vr_material.qc:13
 float VR_Mat_Row (float m)
 {
-	const FnFrame frame (fnum::VR_Mat_Row, 2);
+	const FnFrame frame (fnum::VR_Mat_Row);
 	// if(m == VR_MAT_STONE) return VR_MATROW_STONE;
 	if (m == 1.0f)
 	{
@@ -80,7 +80,7 @@ float VR_Mat_Row (float m)
 // vr_material.qc:26
 float VR_Mat_Is (float m, float xBit)
 {
-	const FnFrame frame (fnum::VR_Mat_Is, 2);
+	const FnFrame frame (fnum::VR_Mat_Is);
 	float t0;
 	// float(float m, float xBit) VR_Mat_Is = { return (VR_Mat_Row(m) & xBit) != 0; };
 	t0 = (float)((int)qc::VR_Mat_Row(m) & (int)xBit);
@@ -90,7 +90,7 @@ float VR_Mat_Is (float m, float xBit)
 // vr_material.qc:29
 float VR_Mat_Has (int e, float xBit)
 {
-	const FnFrame frame (fnum::VR_Mat_Has, 2);
+	const FnFrame frame (fnum::VR_Mat_Has);
 	// float(entity e, float xBit) VR_Mat_Has = { return VR_Mat_Is(VR_MaterialOf(e), xBit); };
 	return qc::VR_Mat_Is(qc::VR_MaterialOf(e), xBit);
 }

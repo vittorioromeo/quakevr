@@ -79,7 +79,7 @@ namespace qc
 void VR_ART_Check (float ok, int what)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ART_Check, 2);
+	const FnFrame frame (fnum::VR_ART_Check);
 	// if(ok)
 	if (ok != 0.0f)
 	{
@@ -101,7 +101,7 @@ void VR_ART_Check (float ok, int what)
 float VR_ART_PieceDebris (int base, float i)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ART_PieceDebris, 3);
+	const FnFrame frame (fnum::VR_ART_PieceDebris);
 	float t1 = F(77508); // (read before written on a path: the VM's slot)
 	float n, mine, t0;
 	int whole, h, ternary, ternary_77506;
@@ -121,7 +121,7 @@ float VR_ART_PieceDebris (int base, float i)
 	h = QBUILTINI(qb::find, G->world, fld::classname, QSTR(57979, "vr_ar_debris"));
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(h != G->world.ofs ())) break;
 		// float mine = h.model == whole || substring(h.model, 0, strlen(whole) + 1) == strcat(whole, "h");
 		t0 = QCPP_SEQ(E(h)->model, whole);
@@ -199,7 +199,7 @@ float VR_ART_PieceDebris (int base, float i)
 // vr_agarmor_test.qc:80
 float VR_ART_Wear (int e)
 {
-	const FnFrame frame (fnum::VR_ART_Wear, 5);
+	const FnFrame frame (fnum::VR_ART_Wear);
 	// float(entity e) VR_ART_Wear = { return e.vr_ar_wear + e.vr_ar_wear2 * 4096; };
 	return E(e)->vr_ar_wear + (E(e)->vr_ar_wear2 * 4096.0f);
 }
@@ -208,7 +208,7 @@ float VR_ART_Wear (int e)
 float VR_ART_ClientWear (int c)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ART_ClientWear, 4);
+	const FnFrame frame (fnum::VR_ART_ClientWear);
 	float w66, ternary, t0;
 	// float w66 = ragdollbone(c, '2 0 0', QVR_ARMOR_CLIENT);
 	w66 = QBUILTINF(qb::ragdollbone, c, glm::vec3(2.0f, 0.0f, 0.0f), G->QVR_ARMOR_CLIENT_);
@@ -227,7 +227,7 @@ float VR_ART_ClientWear (int c)
 void VR_ART_SplitCheckBy (int check, int who, int base, float i)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ART_SplitCheckBy, 3);
+	const FnFrame frame (fnum::VR_ART_SplitCheckBy);
 	float n, whole, ternary, apart, ternary_77507, t0, t1;
 	// float n = VR_ART_PieceDebris(base, i);
 	n = qc::VR_ART_PieceDebris(base, i);
@@ -306,7 +306,7 @@ void VR_ART_SplitCheckBy (int check, int who, int base, float i)
 int VR_ART_SpawnKind (int p, float side, float kind, float ahead)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ART_SpawnKind, 2);
+	const FnFrame frame (fnum::VR_ART_SpawnKind);
 	int oldself, g_;
 	glm::vec3 fw, v0;
 	// makevectors(p.angles);
@@ -348,7 +348,7 @@ int VR_ART_SpawnKind (int p, float side, float kind, float ahead)
 // vr_agarmor_test.qc:137
 int VR_ART_Spawn (int p, float side)
 {
-	const FnFrame frame (fnum::VR_ART_Spawn, 5);
+	const FnFrame frame (fnum::VR_ART_Spawn);
 	// entity(entity p, float side) VR_ART_Spawn = { return VR_ART_SpawnKind(p, side, 0, 128); };
 	return qc::VR_ART_SpawnKind(p, side, 0.0f, 128.0f);
 }
@@ -357,7 +357,7 @@ int VR_ART_Spawn (int p, float side)
 float VR_ART_Hit (int g_, glm::vec3 p, float part, float d)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ART_Hit, 5);
+	const FnFrame frame (fnum::VR_ART_Hit);
 	float h0;
 	// float h0 = g.health;
 	h0 = E(g_)->health;
@@ -373,7 +373,7 @@ float VR_ART_Hit (int g_, glm::vec3 p, float part, float d)
 float VR_ART_Count (float m)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ART_Count, 2);
+	const FnFrame frame (fnum::VR_ART_Count);
 	float n, i, t0;
 	// float n = 0;
 	n = 0.0f;
@@ -381,7 +381,7 @@ float VR_ART_Count (float m)
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < G->MOVETYPE_BOUNCE_)) break;
 		// n = n + ((m & VR_AgArmor_Bit(i)) != 0);
 		t0 = (float)((int)m & (int)qc::VR_AgArmor_Bit(i));
@@ -397,7 +397,7 @@ float VR_ART_Count (float m)
 void VR_ART_Run ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ART_Run, 6);
+	const FnFrame frame (fnum::VR_ART_Run);
 	float i, d, hp, n, f0, c0, c1, c2, made, pieces, split0, sp, m, halve, dm, ternary, h0, h2, hb, d2, sk, chance, best, want, got, bad, w1, t0, t1;
 	int a, deb;
 	glm::vec3 pc, ph, pp, ternary_77528, v1;
@@ -521,7 +521,7 @@ void VR_ART_Run ()
 	sp = 1.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(sp < G->MOVETYPE_BOUNCE_)) break;
 		// VR_AgArmor_Break(a, sp);
 		qc::VR_AgArmor_Break(a, sp);
@@ -605,7 +605,7 @@ void VR_ART_Run ()
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < 6.0f)) break;
 		// VR_Hit_SetZone(a, 0, (i < 3) ? pc : pp);
 		if (i < 3.0f)
@@ -701,7 +701,7 @@ void VR_ART_Run ()
 	sk = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(sk < 4.0f)) break;
 		// float chance = VR_AgArmor_SkillValue(sk, 0);
 		chance = qc::VR_AgArmor_SkillValue(sk, 0.0f);
@@ -717,7 +717,7 @@ void VR_ART_Run ()
 		i = 0.0f;
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(i < 200.0f)) break;
 			// VR_AgArmor_Roll(sk, a.origin + [i * 37, i * 11, 0]);
 			v1.x = i * 37.0f;
@@ -787,7 +787,7 @@ void VR_ART_Run ()
 float VR_ART_PlateShot (int c, float piece)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ART_PlateShot, 4);
+	const FnFrame frame (fnum::VR_ART_PlateShot);
 	float ternary, k, got, first, ternary_77527, ternary_77528, t0;
 	int pl;
 	glm::vec3 mid, fwd, side, out, ternary_77518, ternary_77521, ternary_77524;
@@ -821,7 +821,7 @@ float VR_ART_PlateShot (int c, float piece)
 	k = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(k < 4.0f)) break;
 		// vector out = k == 0 ? fwd : k == 1 ? side : k == 2 ? -side : -fwd;
 		if (k == 0.0f)
@@ -889,7 +889,7 @@ float VR_ART_PlateShot (int c, float piece)
 void VR_ART_RunEnforcer ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ART_RunEnforcer, 6);
+	const FnFrame frame (fnum::VR_ART_RunEnforcer);
 	float t2 = F(84052); // (read before written on a path: the VM's slot)
 	float d, hp, f0, i, found, bad, cp, made, pieces, chance, rolled, t0, t1;
 	int c, miss, ternary, deb, base;
@@ -912,7 +912,7 @@ void VR_ART_RunEnforcer ()
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < G->MOVETYPE_BOUNCE_)) break;
 		// found = VR_ART_PlateShot(c, i);
 		found = qc::VR_ART_PlateShot(c, i);
@@ -1062,7 +1062,7 @@ void VR_ART_RunEnforcer ()
 float VR_ART_RunKnight (int c, int mdl, int who)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ART_RunKnight, 5);
+	const FnFrame frame (fnum::VR_ART_RunKnight);
 	float d, hp, s0, b0, f0, i, found, bad, made, pieces, chance, rolled, rmask, t0, t1;
 	int miss, ternary, deb, base;
 	glm::vec3 pc, ph, pp;
@@ -1082,7 +1082,7 @@ float VR_ART_RunKnight (int c, int mdl, int who)
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < G->MOVETYPE_BOUNCE_)) break;
 		// found = VR_ART_PlateShot(c, i);
 		found = qc::VR_ART_PlateShot(c, i);
@@ -1212,7 +1212,7 @@ float VR_ART_RunKnight (int c, int mdl, int who)
 float VR_ART_Heard (int c, float wear)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ART_Heard, 2);
+	const FnFrame frame (fnum::VR_ART_Heard);
 	float t1 = F(84051); // (read before written on a path: the VM's slot)
 	float t0;
 	// return VR_ART_ClientWear(c) == wear && ragdollbone(c, '0 0 0', QVR_ARMOR_CLIENT) == c.vr_ar_type &&
@@ -1236,7 +1236,7 @@ float VR_ART_Heard (int c, float wear)
 void VR_ART_Kill (int e, int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ART_Kill, 3);
+	const FnFrame frame (fnum::VR_ART_Kill);
 	float t1 = F(84051); // (read before written on a path: the VM's slot)
 	float n;
 	int t0;
@@ -1246,7 +1246,7 @@ void VR_ART_Kill (int e, int p)
 	n = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		t0 = QI(n < 40.0f);
 		if (t0)
 		{
@@ -1265,7 +1265,7 @@ void VR_ART_Kill (int e, int p)
 void VR_ART_CheckDead (int e, glm::vec3 died, int what)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ART_CheckDead, 3);
+	const FnFrame frame (fnum::VR_ART_CheckDead);
 	float moved, t0;
 	// VR_ART_Check(VR_AgArmor_On(e, 2) && VR_AgArmor_On(e, 3),
 	t0 = qc::VR_AgArmor_On(e, 2.0f);
@@ -1290,7 +1290,7 @@ void VR_ART_CheckDead (int e, glm::vec3 died, int what)
 void VR_ART_Deaths ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ART_Deaths, 4);
+	const FnFrame frame (fnum::VR_ART_Deaths);
 	float t1 = F(84051); // (read before written on a path: the VM's slot)
 	float ready, t0;
 	int p;
@@ -1390,7 +1390,7 @@ void VR_ART_Deaths ()
 void VR_AgArmor_TestFrame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AgArmor_TestFrame, 2);
+	const FnFrame frame (fnum::VR_AgArmor_TestFrame);
 	float request, k24, i24, k, i, bi, want, ternary, kh, heard, t0, t1;
 	int p, e24, e3, g_, c;
 	// if(vr_aft_busy)
@@ -1540,7 +1540,7 @@ void VR_AgArmor_TestFrame ()
 			i24 = 0.0f;
 			for (;;)
 			{
-				frame.loop (2);
+				frame.loop ();
 				if (!(i24 < 4.0f)) break;
 				// entity e24 = VR_ART_SpawnKind(p, -57 + 38 * i24, k24, 370);
 				e24 = qc::VR_ART_SpawnKind(p, -57.0f + (38.0f * i24), k24, 370.0f);
@@ -1689,7 +1689,7 @@ void VR_AgArmor_TestFrame ()
 			k = 0.0f;
 			for (;;)
 			{
-				frame.loop (2);
+				frame.loop ();
 				if (!(k < 3.0f)) break;
 				// entity g = VR_ART_SpawnKind(p, -36 + 36 * k, 0, 96);
 				g_ = qc::VR_ART_SpawnKind(p, -36.0f + (36.0f * k), 0.0f, 96.0f);
@@ -1699,7 +1699,7 @@ void VR_AgArmor_TestFrame ()
 				i = 0.0f;
 				for (;;)
 				{
-					frame.loop (2);
+					frame.loop ();
 					if (!(i < G->MOVETYPE_BOUNCE_)) break;
 					// g.vr_ar_hp[i] = floor(VR_AgArmor_Full(2, i) * (1 - k / 3));
 					qc::ArrayGet_vr_ar_hp(i);

@@ -42,7 +42,7 @@ namespace qc
 void VR_Grapple_TestTake ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Grapple_TestTake, 4);
+	const FnFrame frame (fnum::VR_Grapple_TestTake);
 	float hand, bestD, oldCatching, t0;
 	int t1 = I(80710); // (read before written on a path: the VM's slot)
 	int best, e, oldSelf, oldOther;
@@ -73,7 +73,7 @@ void VR_Grapple_TestTake ()
 	// while(e)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if(e.weapon == WID_GRAPPLE && e.model != string_null && e.handtouch && vlen(e.origin - self.origin) < bestD)
 		t0 = E(e)->weapon == 1.0f;
@@ -143,7 +143,7 @@ void VR_Grapple_TestTake ()
 void VR_Grapple_TestTouch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Grapple_TestTouch, 4);
+	const FnFrame frame (fnum::VR_Grapple_TestTouch);
 	float hand, oldCatching, t0, t1;
 	int h, t, ternary, oldSelf, oldOther;
 	// entity h = find(world, classname, "hook");
@@ -151,7 +151,7 @@ void VR_Grapple_TestTouch ()
 	// while(h)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!h) break;
 		// entity t = h.enemy;
 		t = E(h)->enemy.ofs ();

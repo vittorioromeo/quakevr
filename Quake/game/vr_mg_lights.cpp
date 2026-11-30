@@ -56,7 +56,7 @@ namespace qc
 // vr_mg_lights.qc:19
 void ArrayGet_LightStyles (float __indexg)
 {
-	QCPP_ENTERF(24834, 2);
+	QCPP_ENTERF(24834);
 	// const string LightStyles[] = {"a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z"};
 	if (!(__indexg < 0.0f))
 	{
@@ -193,7 +193,7 @@ void ArrayGet_LightStyles (float __indexg)
 // vr_mg_lights.qc:21
 void ArrayGet_LightStylesHalf (float __indexg)
 {
-	QCPP_ENTERF(24835, 2);
+	QCPP_ENTERF(24835);
 	// const string LightStylesHalf[] = {"a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m"};
 	if (!(__indexg < 0.0f))
 	{
@@ -271,7 +271,7 @@ KEX rendering marker: authored shadow metadata, no gameplay callback.
 void dynamiclight ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::dynamiclight, 1);
+	const FnFrame frame (fnum::dynamiclight);
 	const Ent self = game::self ();
 	float t0;
 	// if(!MG_WorldGuard()) return;
@@ -298,7 +298,7 @@ void dynamiclight ()
 int MG_LightFractionToStyle (float frac)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG_LightFractionToStyle, 2);
+	const FnFrame frame (fnum::MG_LightFractionToStyle);
 	// if(frac <= 0) return LightStyles[0];
 	if (frac <= 0.0f)
 	{
@@ -321,7 +321,7 @@ int MG_LightFractionToStyle (float frac)
 int MG_LightFractionToStyleHalf (float frac)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG_LightFractionToStyleHalf, 2);
+	const FnFrame frame (fnum::MG_LightFractionToStyleHalf);
 	// if(frac <= 0) return LightStylesHalf[0];
 	if (frac <= 0.0f)
 	{
@@ -344,7 +344,7 @@ int MG_LightFractionToStyleHalf (float frac)
 void MG_target_lightramp_setlight (float style, float frac)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG_target_lightramp_setlight, 4);
+	const FnFrame frame (fnum::MG_target_lightramp_setlight);
 	const Ent self = game::self ();
 	// if(self.spawnflags & LIGHTRAMP_FULLRANGE)
 	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
@@ -365,7 +365,7 @@ void MG_target_lightramp_setlight (float style, float frac)
 void MG_target_lightramp_tick (float dt)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG_target_lightramp_tick, 4);
+	const FnFrame frame (fnum::MG_target_lightramp_tick);
 	const Ent self = game::self ();
 	float diff, t0;
 	// float diff = dt * self.delay;
@@ -375,13 +375,13 @@ void MG_target_lightramp_tick (float dt)
 	goto s149422;
 	// self.cnt-= diff;
 s149412:
-	frame.loop (5);
+	frame.loop ();
 	self.set (&qfields::cnt, self->cnt - diff);
 	// break;
 	goto s149426;
 	// self.cnt+= diff;
 s149417:
-	frame.loop (5);
+	frame.loop ();
 	self.set (&qfields::cnt, self->cnt + diff);
 	// break;
 	goto s149426;
@@ -419,7 +419,7 @@ s149426:
 void MG_target_lightramp_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG_target_lightramp_use, 2);
+	const FnFrame frame (fnum::MG_target_lightramp_use);
 	const Ent self = game::self ();
 	float t0;
 	// switch(self.state)
@@ -427,13 +427,13 @@ void MG_target_lightramp_use ()
 	goto s149467;
 	// self.state = LightRampStateFadeUp;
 s149451:
-	frame.loop (3);
+	frame.loop ();
 	self.set (&qfields::state, 1.0f);
 	// return;
 	return;
 	// self.state = LightRampStateFadeUp;
 s149454:
-	frame.loop (4);
+	frame.loop ();
 	self.set (&qfields::state, 1.0f);
 	// MG_RegisterFrameTickEntity(self);
 	qc::MG_RegisterFrameTickEntity(G->self.ofs ());
@@ -441,7 +441,7 @@ s149454:
 	return;
 	// self.state = LightRampStateFadeDown;
 s149459:
-	frame.loop (4);
+	frame.loop ();
 	self.set (&qfields::state, 3.0f);
 	// MG_RegisterFrameTickEntity(self);
 	qc::MG_RegisterFrameTickEntity(G->self.ofs ());
@@ -449,7 +449,7 @@ s149459:
 	return;
 	// self.state = LightRampStateFadeDown;
 s149464:
-	frame.loop (3);
+	frame.loop ();
 	self.set (&qfields::state, 3.0f);
 	// return;
 	return;
@@ -466,7 +466,7 @@ s149467:
 void MG_target_lightramp_init ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG_target_lightramp_init, 5);
+	const FnFrame frame (fnum::MG_target_lightramp_init);
 	const Ent self = game::self ();
 	// self.think = SUB_Null;
 	self.set (&qfields::think, G->SUB_Null);
@@ -515,7 +515,7 @@ void MG_target_lightramp_init ()
 void target_lightramp ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::target_lightramp, 1);
+	const FnFrame frame (fnum::target_lightramp);
 	const Ent self = game::self ();
 	float t0;
 	// if(!MG_WorldGuard()) return;
@@ -542,7 +542,7 @@ void target_lightramp ()
 int VR_MG_FlameModel ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MG_FlameModel, 2);
+	const FnFrame frame (fnum::VR_MG_FlameModel);
 	bool t0;
 	// if(fileexists("progs/flame3.mdl")) { return "progs/flame3.mdl"; }
 	t0 = QBUILTINF(qb::fileexists, QSTR(55438, "progs/flame3.mdl")) != 0.0f;
@@ -573,7 +573,7 @@ Gas flare (spawns two entites)
 void light_flame_gas ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::light_flame_gas, 1);
+	const FnFrame frame (fnum::light_flame_gas);
 	const Ent self = game::self ();
 	int m, s;
 	// string m = VR_MG_FlameModel();

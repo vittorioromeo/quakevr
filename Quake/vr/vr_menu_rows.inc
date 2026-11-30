@@ -6405,9 +6405,6 @@ QVR_CYCLE(vr_gl_markers, "GL Debug Groups",
     "named as a GL debug group, so RenderDoc and Nsight captures show the passes. With a Debugger: only "
     "when one (or RenderDoc, Nsight) is in the process. Their count with GL Debug Groups Report.",
     {0.f, "Off"}, {1.f, "On"}, {2.f, "With a Debugger"})
-QVR_TOGGLE(vr_qcprofile, "Time QuakeC Functions",
-    "vr_qcprofile: each server QuakeC function's time (its own, with the builtins it calls, and with its "
-    "callees), its calls, and each builtin's, for QuakeC Time Report. Costs a little while on.")
 QVR_CYCLE(vr_findradius_grid, "findradius Search",
     "vr_findradius_grid: how QuakeC's findradius (the armed humanoids' look for shots and blows, explosions' "
     "reach) finds what is near: Walk, every entity (Quake's); Big Maps, through the area grid on maps of "

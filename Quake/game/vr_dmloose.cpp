@@ -51,7 +51,7 @@ namespace qc
 float VR_DMLoose_GibCounts (int g_)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DMLoose_GibCounts, 4);
+	const FnFrame frame (fnum::VR_DMLoose_GibCounts);
 	float t0;
 	int t1 = I(81780); // (read before written on a path: the VM's slot)
 	// return !(g.flags & FL_CLIENT) && g.classname != "bodyque" && !g.vr_sgib && g.classname != "vr_limb" &&
@@ -93,7 +93,7 @@ float VR_DMLoose_GibCounts (int g_)
 float VR_DMLoose_WeaponCounts (int w)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DMLoose_WeaponCounts, 3);
+	const FnFrame frame (fnum::VR_DMLoose_WeaponCounts);
 	float t1 = F(81780); // (read before written on a path: the VM's slot)
 	int t0;
 	// return w.carry_player == world && w.fg_state == 0 && time <= GetThrownWeaponTimeout(w);
@@ -115,7 +115,7 @@ float VR_DMLoose_WeaponCounts (int w)
 int VR_DMLoose_Chain (float kind)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DMLoose_Chain, 5);
+	const FnFrame frame (fnum::VR_DMLoose_Chain);
 	float ternary_77504, t0;
 	int first, last, e, ternary, ternary_77505;
 	// entity first = world, last = world;
@@ -137,7 +137,7 @@ int VR_DMLoose_Chain (float kind)
 	// while(e)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if(kind ? VR_DMLoose_WeaponCounts(e) : VR_DMLoose_GibCounts(e))
 		if (kind != 0.0f)
@@ -187,7 +187,7 @@ int VR_DMLoose_Chain (float kind)
 // vr_dmloose.qc:53
 float VR_DMLoose_Age (int e, float kind)
 {
-	const FnFrame frame (fnum::VR_DMLoose_Age, 2);
+	const FnFrame frame (fnum::VR_DMLoose_Age);
 	float ternary, t0;
 	// return kind ? GetThrownWeaponTimeout(e) : e.vr_gib_made;
 	if (kind != 0.0f)
@@ -204,7 +204,7 @@ float VR_DMLoose_Age (int e, float kind)
 void VR_DMLoose_Cap (float kind, float most)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DMLoose_Cap, 2);
+	const FnFrame frame (fnum::VR_DMLoose_Cap);
 	float t1 = F(77507); // (read before written on a path: the VM's slot)
 	float t0;
 	int first, oldest, before, prev, e;
@@ -213,7 +213,7 @@ void VR_DMLoose_Cap (float kind, float most)
 	// while(first && vr_dml_count > most)
 	for (;;)
 	{
-		frame.loop (3);
+		frame.loop ();
 		if (!(QF(first) && (G->vr_dml_count > most))) break;
 		// entity oldest = world, before = world, prev = world;
 		oldest = G->world.ofs ();
@@ -223,7 +223,7 @@ void VR_DMLoose_Cap (float kind, float most)
 		e = first;
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!e) break;
 			// if(oldest == world || VR_DMLoose_Age(e, kind) < VR_DMLoose_Age(oldest, kind))
 			t0 = oldest == G->world.ofs ();
@@ -286,7 +286,7 @@ void VR_DMLoose_Cap (float kind, float most)
 void VR_DMLoose_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DMLoose_Frame, 3);
+	const FnFrame frame (fnum::VR_DMLoose_Frame);
 	float most;
 	// if(!deathmatch || vr_dml_test_off)
 	if ((!G->deathmatch) || G->vr_dml_test_off)
@@ -317,7 +317,7 @@ void VR_DMLoose_Frame ()
 float VR_GoreTrim_Counts (int g_)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_GoreTrim_Counts, 4);
+	const FnFrame frame (fnum::VR_GoreTrim_Counts);
 	float t0;
 	int t1 = I(81780); // (read before written on a path: the VM's slot)
 	// return !(g.flags & FL_CLIENT) && g.classname != "bodyque" && !g.vr_sgib && g.carry_player == world &&
@@ -354,7 +354,7 @@ float VR_GoreTrim_Counts (int g_)
 float VR_GoreTrim_Dist (int g_)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_GoreTrim_Dist, 5);
+	const FnFrame frame (fnum::VR_GoreTrim_Dist);
 	float best;
 	int p;
 	// float best = 999999;
@@ -363,7 +363,7 @@ float VR_GoreTrim_Dist (int g_)
 	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!p) break;
 		// best = min(best, vlen(g.origin - p.origin));
 		best = qbi::min_(best, qbi::vlen(E(g_)->origin - E(p)->origin));
@@ -378,7 +378,7 @@ float VR_GoreTrim_Dist (int g_)
 void VR_GoreTrim_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_GoreTrim_Frame, 2);
+	const FnFrame frame (fnum::VR_GoreTrim_Frame);
 	float most, age, near_, n, d, t0, t1, t2;
 	int first, last, e, far_, before, prev, c;
 	// float most = floor(cvar_hget(cvarh_vr_gore_trim_max));
@@ -405,7 +405,7 @@ void VR_GoreTrim_Frame ()
 	e = QBUILTINI(qb::findflags, G->world, fld::vr_gib, 1.0f);
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if(!VR_GoreTrim_Counts(e))
 		t0 = qc::VR_GoreTrim_Counts(e);
@@ -457,7 +457,7 @@ void VR_GoreTrim_Frame ()
 	// while(first && n > most)
 	for (;;)
 	{
-		frame.loop (3);
+		frame.loop ();
 		if (!(QF(first) && (n > most))) break;
 		// entity far = world, before = world, prev = world;
 		far_ = G->world.ofs ();
@@ -467,7 +467,7 @@ void VR_GoreTrim_Frame ()
 		c = first;
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!c) break;
 			// if(far == world || c.vr_gtrim_dist > far.vr_gtrim_dist ||
 			t0 = far_ == G->world.ofs ();

@@ -58,7 +58,7 @@ namespace qc
 void time_chunk ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::time_chunk, 1);
+	const FnFrame frame (fnum::time_chunk);
 	const Ent self = game::self ();
 	int timeChunk;
 	glm::vec3 v0;
@@ -103,7 +103,7 @@ void time_chunk ()
 void time_stop_shake ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::time_stop_shake, 1);
+	const FnFrame frame (fnum::time_stop_shake);
 	// SUB_UseTargets();
 	QCPP_CALL(393587, 0, qct::SUB_UseTargets);
 	// remove(self);
@@ -116,7 +116,7 @@ void time_stop_shake ()
 void time_boom ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::time_boom, 1);
+	const FnFrame frame (fnum::time_boom);
 	const Ent self = game::self ();
 	int t1 = I(86367); // (read before written on a path: the VM's slot)
 	int stopShakeEnt, t0;
@@ -197,7 +197,7 @@ void time_boom ()
 void time_fall ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::time_fall, 2);
+	const FnFrame frame (fnum::time_fall);
 	const Ent self = game::self ();
 	float t0;
 	// if(!self.pain_finished)
@@ -247,7 +247,7 @@ void time_fall ()
 void time_crash_impl ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::time_crash_impl, 14);
+	const FnFrame frame (fnum::time_crash_impl);
 	const Ent self = game::self ();
 	// self.takedamage = DAMAGE_NO;
 	self.set (&qfields::takedamage, 0.0f);
@@ -276,7 +276,7 @@ void time_crash_impl ()
 void time_crash_think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::time_crash_think, 1);
+	const FnFrame frame (fnum::time_crash_think);
 	// time_crash_impl();
 	QCPP_CALL(393743, 0, qct::time_crash_impl);
 	// }
@@ -286,7 +286,7 @@ void time_crash_think ()
 void time_crash_die ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::time_crash_die, 1);
+	const FnFrame frame (fnum::time_crash_die);
 	// time_crash_impl();
 	QCPP_CALL(393745, 0, qct::time_crash_impl);
 	// }
@@ -295,7 +295,7 @@ void time_crash_die ()
 // rogue_timemach.qc:139
 void time_crash_pain (int, float)
 {
-	const FnFrame frame (fnum::time_crash_pain, 1);
+	const FnFrame frame (fnum::time_crash_pain);
 	// time_crash_impl();
 	qc::time_crash_impl();
 	// }
@@ -305,7 +305,7 @@ void time_crash_pain (int, float)
 void time_pain_impl ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::time_pain_impl, 3);
+	const FnFrame frame (fnum::time_pain_impl);
 	const Ent self = game::self ();
 	float painRnd, t0;
 	int painEnt, t1;
@@ -387,7 +387,7 @@ void time_pain_impl ()
 // rogue_timemach.qc:181
 void time_pain (int, float)
 {
-	const FnFrame frame (fnum::time_pain, 1);
+	const FnFrame frame (fnum::time_pain);
 	// time_pain_impl();
 	qc::time_pain_impl();
 	// };
@@ -397,7 +397,7 @@ void time_pain (int, float)
 void time_pain_die ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::time_pain_die, 1);
+	const FnFrame frame (fnum::time_pain_die);
 	// time_pain_impl();
 	QCPP_CALL(393825, 0, qct::time_pain_impl);
 	// };
@@ -409,7 +409,7 @@ void time_pain_die ()
 void item_time_machine ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::item_time_machine, 5);
+	const FnFrame frame (fnum::item_time_machine);
 	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/timegib.mdl", "progs/timemach.mdl", "", ""), "Rogue")) { return; }
@@ -473,7 +473,7 @@ void item_time_machine ()
 void item_time_core ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::item_time_core, 5);
+	const FnFrame frame (fnum::item_time_core);
 	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/timecore.mdl", "", "", ""), "Rogue")) { return; }

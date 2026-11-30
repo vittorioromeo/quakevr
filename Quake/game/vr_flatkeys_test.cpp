@@ -47,7 +47,7 @@ namespace qc
 void VR_FlatKeysTest_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatKeysTest_Frame, 2);
+	const FnFrame frame (fnum::VR_FlatKeysTest_Frame);
 	float mode, ternary_77505, ternary_77506, ternary_77507, ternary_77509, ternary_77510, ternary_77511, ternary_77512, ternary_77514, eye, ternary_77517, state, lit, worn, ternary_77523, t0, t3, t5, t7, t10, t12, t14, t19, t20;
 	int player, g_, hMain, hOff, ternary, ternary_77508, left, ternary_77515, cMain, cOff, ternary_77524, ternary_77525;
 	// float mode = cvar_hget(cvarh_vr_flatkeys_test);

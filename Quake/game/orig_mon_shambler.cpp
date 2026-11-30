@@ -148,7 +148,7 @@ namespace qc
 void sham_stand1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_stand1, 2);
+	const FnFrame frame (fnum::sham_stand1);
 	// void() sham_stand1    =[    $stand1,    sham_stand2    ] {ai_stand();};
 	QCPP_STATE(0.0f, G->sham_stand2);
 	QCPP_CALL(361241, 0, qct::ai_stand);
@@ -158,7 +158,7 @@ void sham_stand1 ()
 void sham_stand2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_stand2, 2);
+	const FnFrame frame (fnum::sham_stand2);
 	// void() sham_stand2    =[    $stand2,    sham_stand3    ] {ai_stand();};
 	QCPP_STATE(1.0f, G->sham_stand3);
 	QCPP_CALL(361244, 0, qct::ai_stand);
@@ -168,7 +168,7 @@ void sham_stand2 ()
 void sham_stand3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_stand3, 2);
+	const FnFrame frame (fnum::sham_stand3);
 	// void() sham_stand3    =[    $stand3,    sham_stand4    ] {ai_stand();};
 	QCPP_STATE(2.0f, G->sham_stand4);
 	QCPP_CALL(361247, 0, qct::ai_stand);
@@ -178,7 +178,7 @@ void sham_stand3 ()
 void sham_stand4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_stand4, 2);
+	const FnFrame frame (fnum::sham_stand4);
 	// void() sham_stand4    =[    $stand4,    sham_stand5    ] {ai_stand();};
 	QCPP_STATE(3.0f, G->sham_stand5);
 	QCPP_CALL(361250, 0, qct::ai_stand);
@@ -188,7 +188,7 @@ void sham_stand4 ()
 void sham_stand5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_stand5, 2);
+	const FnFrame frame (fnum::sham_stand5);
 	// void() sham_stand5    =[    $stand5,    sham_stand6    ] {ai_stand();};
 	QCPP_STATE(4.0f, G->sham_stand6);
 	QCPP_CALL(361253, 0, qct::ai_stand);
@@ -198,7 +198,7 @@ void sham_stand5 ()
 void sham_stand6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_stand6, 2);
+	const FnFrame frame (fnum::sham_stand6);
 	// void() sham_stand6    =[    $stand6,    sham_stand7    ] {ai_stand();};
 	QCPP_STATE(5.0f, G->sham_stand7);
 	QCPP_CALL(361256, 0, qct::ai_stand);
@@ -208,7 +208,7 @@ void sham_stand6 ()
 void sham_stand7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_stand7, 2);
+	const FnFrame frame (fnum::sham_stand7);
 	// void() sham_stand7    =[    $stand7,    sham_stand8    ] {ai_stand();};
 	QCPP_STATE(6.0f, G->sham_stand8);
 	QCPP_CALL(361259, 0, qct::ai_stand);
@@ -218,7 +218,7 @@ void sham_stand7 ()
 void sham_stand8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_stand8, 2);
+	const FnFrame frame (fnum::sham_stand8);
 	// void() sham_stand8    =[    $stand8,    sham_stand9    ] {ai_stand();};
 	QCPP_STATE(7.0f, G->sham_stand9);
 	QCPP_CALL(361262, 0, qct::ai_stand);
@@ -228,7 +228,7 @@ void sham_stand8 ()
 void sham_stand9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_stand9, 2);
+	const FnFrame frame (fnum::sham_stand9);
 	// void() sham_stand9    =[    $stand9,    sham_stand10] {ai_stand();};
 	QCPP_STATE(8.0f, G->sham_stand10);
 	QCPP_CALL(361265, 0, qct::ai_stand);
@@ -238,7 +238,7 @@ void sham_stand9 ()
 void sham_stand10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_stand10, 2);
+	const FnFrame frame (fnum::sham_stand10);
 	// void() sham_stand10    =[    $stand10,    sham_stand11] {ai_stand();};
 	QCPP_STATE(9.0f, G->sham_stand11);
 	QCPP_CALL(361268, 0, qct::ai_stand);
@@ -248,7 +248,7 @@ void sham_stand10 ()
 void sham_stand11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_stand11, 2);
+	const FnFrame frame (fnum::sham_stand11);
 	// void() sham_stand11    =[    $stand11,    sham_stand12] {ai_stand();};
 	QCPP_STATE(10.0f, G->sham_stand12);
 	QCPP_CALL(361271, 0, qct::ai_stand);
@@ -258,7 +258,7 @@ void sham_stand11 ()
 void sham_stand12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_stand12, 2);
+	const FnFrame frame (fnum::sham_stand12);
 	// void() sham_stand12    =[    $stand12,    sham_stand13] {ai_stand();};
 	QCPP_STATE(11.0f, G->sham_stand13);
 	QCPP_CALL(361274, 0, qct::ai_stand);
@@ -268,7 +268,7 @@ void sham_stand12 ()
 void sham_stand13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_stand13, 2);
+	const FnFrame frame (fnum::sham_stand13);
 	// void() sham_stand13    =[    $stand13,    sham_stand14] {ai_stand();};
 	QCPP_STATE(12.0f, G->sham_stand14);
 	QCPP_CALL(361277, 0, qct::ai_stand);
@@ -278,7 +278,7 @@ void sham_stand13 ()
 void sham_stand14 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_stand14, 2);
+	const FnFrame frame (fnum::sham_stand14);
 	// void() sham_stand14    =[    $stand14,    sham_stand15] {ai_stand();};
 	QCPP_STATE(13.0f, G->sham_stand15);
 	QCPP_CALL(361280, 0, qct::ai_stand);
@@ -288,7 +288,7 @@ void sham_stand14 ()
 void sham_stand15 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_stand15, 2);
+	const FnFrame frame (fnum::sham_stand15);
 	// void() sham_stand15    =[    $stand15,    sham_stand16] {ai_stand();};
 	QCPP_STATE(14.0f, G->sham_stand16);
 	QCPP_CALL(361283, 0, qct::ai_stand);
@@ -298,7 +298,7 @@ void sham_stand15 ()
 void sham_stand16 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_stand16, 2);
+	const FnFrame frame (fnum::sham_stand16);
 	// void() sham_stand16    =[    $stand16,    sham_stand17] {ai_stand();};
 	QCPP_STATE(15.0f, G->sham_stand17);
 	QCPP_CALL(361286, 0, qct::ai_stand);
@@ -308,7 +308,7 @@ void sham_stand16 ()
 void sham_stand17 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_stand17, 2);
+	const FnFrame frame (fnum::sham_stand17);
 	// void() sham_stand17    =[    $stand17,    sham_stand1    ] {ai_stand();};
 	QCPP_STATE(16.0f, G->sham_stand1);
 	QCPP_CALL(361289, 0, qct::ai_stand);
@@ -318,7 +318,7 @@ void sham_stand17 ()
 void sham_walk1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_walk1, 3);
+	const FnFrame frame (fnum::sham_walk1);
 	// void() sham_walk1        =[      $walk1,        sham_walk2 ] {ai_walk(10);};
 	QCPP_STATE(17.0f, G->sham_walk2);
 	F(OFS_PARM0) = 10.0f;
@@ -329,7 +329,7 @@ void sham_walk1 ()
 void sham_walk2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_walk2, 3);
+	const FnFrame frame (fnum::sham_walk2);
 	// void() sham_walk2       =[      $walk2,        sham_walk3 ] {ai_walk(9);};
 	QCPP_STATE(18.0f, G->sham_walk3);
 	F(OFS_PARM0) = 9.0f;
@@ -340,7 +340,7 @@ void sham_walk2 ()
 void sham_walk3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_walk3, 3);
+	const FnFrame frame (fnum::sham_walk3);
 	// void() sham_walk3       =[      $walk3,        sham_walk4 ] {ai_walk(9);};
 	QCPP_STATE(19.0f, G->sham_walk4);
 	F(OFS_PARM0) = 9.0f;
@@ -351,7 +351,7 @@ void sham_walk3 ()
 void sham_walk4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_walk4, 3);
+	const FnFrame frame (fnum::sham_walk4);
 	// void() sham_walk4       =[      $walk4,        sham_walk5 ] {ai_walk(5);};
 	QCPP_STATE(20.0f, G->sham_walk5);
 	F(OFS_PARM0) = 5.0f;
@@ -362,7 +362,7 @@ void sham_walk4 ()
 void sham_walk5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_walk5, 3);
+	const FnFrame frame (fnum::sham_walk5);
 	// void() sham_walk5       =[      $walk5,        sham_walk6 ] {ai_walk(6);};
 	QCPP_STATE(21.0f, G->sham_walk6);
 	F(OFS_PARM0) = 6.0f;
@@ -373,7 +373,7 @@ void sham_walk5 ()
 void sham_walk6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_walk6, 3);
+	const FnFrame frame (fnum::sham_walk6);
 	// void() sham_walk6       =[      $walk6,        sham_walk7 ] {ai_walk(12);};
 	QCPP_STATE(22.0f, G->sham_walk7);
 	F(OFS_PARM0) = 12.0f;
@@ -384,7 +384,7 @@ void sham_walk6 ()
 void sham_walk7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_walk7, 3);
+	const FnFrame frame (fnum::sham_walk7);
 	// void() sham_walk7       =[      $walk7,        sham_walk8 ] {ai_walk(8);};
 	QCPP_STATE(23.0f, G->sham_walk8);
 	F(OFS_PARM0) = 8.0f;
@@ -395,7 +395,7 @@ void sham_walk7 ()
 void sham_walk8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_walk8, 3);
+	const FnFrame frame (fnum::sham_walk8);
 	// void() sham_walk8       =[      $walk8,        sham_walk9 ] {ai_walk(3);};
 	QCPP_STATE(24.0f, G->sham_walk9);
 	F(OFS_PARM0) = 3.0f;
@@ -406,7 +406,7 @@ void sham_walk8 ()
 void sham_walk9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_walk9, 3);
+	const FnFrame frame (fnum::sham_walk9);
 	// void() sham_walk9       =[      $walk9,        sham_walk10] {ai_walk(13);};
 	QCPP_STATE(25.0f, G->sham_walk10);
 	F(OFS_PARM0) = 13.0f;
@@ -417,7 +417,7 @@ void sham_walk9 ()
 void sham_walk10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_walk10, 3);
+	const FnFrame frame (fnum::sham_walk10);
 	// void() sham_walk10      =[      $walk10,       sham_walk11] {ai_walk(9);};
 	QCPP_STATE(26.0f, G->sham_walk11);
 	F(OFS_PARM0) = 9.0f;
@@ -428,7 +428,7 @@ void sham_walk10 ()
 void sham_walk11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_walk11, 3);
+	const FnFrame frame (fnum::sham_walk11);
 	// void() sham_walk11      =[      $walk11,       sham_walk12] {ai_walk(7);};
 	QCPP_STATE(27.0f, G->sham_walk12);
 	F(OFS_PARM0) = 7.0f;
@@ -439,7 +439,7 @@ void sham_walk11 ()
 void sham_walk12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_walk12, 3);
+	const FnFrame frame (fnum::sham_walk12);
 	bool t0;
 	// void() sham_walk12      =[      $walk12,       sham_walk1 ] {ai_walk(7);
 	QCPP_STATE(28.0f, G->sham_walk1);
@@ -457,7 +457,7 @@ void sham_walk12 ()
 void sham_run1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_run1, 3);
+	const FnFrame frame (fnum::sham_run1);
 	// void() sham_run1       =[      $run1,        sham_run2      ] {ai_run(20);};
 	QCPP_STATE(29.0f, G->sham_run2);
 	F(OFS_PARM0) = 20.0f;
@@ -468,7 +468,7 @@ void sham_run1 ()
 void sham_run2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_run2, 3);
+	const FnFrame frame (fnum::sham_run2);
 	// void() sham_run2       =[      $run2,        sham_run3      ] {ai_run(24);};
 	QCPP_STATE(30.0f, G->sham_run3);
 	F(OFS_PARM0) = 24.0f;
@@ -479,7 +479,7 @@ void sham_run2 ()
 void sham_run3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_run3, 3);
+	const FnFrame frame (fnum::sham_run3);
 	// void() sham_run3       =[      $run3,        sham_run4      ] {ai_run(20);};
 	QCPP_STATE(31.0f, G->sham_run4);
 	F(OFS_PARM0) = 20.0f;
@@ -490,7 +490,7 @@ void sham_run3 ()
 void sham_run4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_run4, 3);
+	const FnFrame frame (fnum::sham_run4);
 	// void() sham_run4       =[      $run4,        sham_run5      ] {ai_run(20);};
 	QCPP_STATE(32.0f, G->sham_run5);
 	F(OFS_PARM0) = 20.0f;
@@ -501,7 +501,7 @@ void sham_run4 ()
 void sham_run5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_run5, 3);
+	const FnFrame frame (fnum::sham_run5);
 	// void() sham_run5       =[      $run5,        sham_run6      ] {ai_run(24);};
 	QCPP_STATE(33.0f, G->sham_run6);
 	F(OFS_PARM0) = 24.0f;
@@ -512,7 +512,7 @@ void sham_run5 ()
 void sham_run6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_run6, 3);
+	const FnFrame frame (fnum::sham_run6);
 	bool t0;
 	// void() sham_run6       =[      $run6,        sham_run1      ] {ai_run(20);
 	QCPP_STATE(34.0f, G->sham_run1);
@@ -531,7 +531,7 @@ void sham_run6 ()
 void sham_smash1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_smash1, 7);
+	const FnFrame frame (fnum::sham_smash1);
 	// void() sham_smash1     =[      $smash1,       sham_smash2    ] {
 	QCPP_STATE(35.0f, G->sham_smash2);
 	// sound(self, CHAN_VOICE, "shambler/melee1.wav", 1, ATTN_NORM);
@@ -550,7 +550,7 @@ void sham_smash1 ()
 void sham_smash2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_smash2, 3);
+	const FnFrame frame (fnum::sham_smash2);
 	// void() sham_smash2     =[      $smash2,       sham_smash3    ] {ai_charge(6);};
 	QCPP_STATE(36.0f, G->sham_smash3);
 	F(OFS_PARM0) = 6.0f;
@@ -561,7 +561,7 @@ void sham_smash2 ()
 void sham_smash3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_smash3, 3);
+	const FnFrame frame (fnum::sham_smash3);
 	// void() sham_smash3     =[      $smash3,       sham_smash4    ] {ai_charge(6);};
 	QCPP_STATE(37.0f, G->sham_smash4);
 	F(OFS_PARM0) = 6.0f;
@@ -572,7 +572,7 @@ void sham_smash3 ()
 void sham_smash4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_smash4, 3);
+	const FnFrame frame (fnum::sham_smash4);
 	// void() sham_smash4     =[      $smash4,       sham_smash5    ] {ai_charge(5);};
 	QCPP_STATE(38.0f, G->sham_smash5);
 	F(OFS_PARM0) = 5.0f;
@@ -583,7 +583,7 @@ void sham_smash4 ()
 void sham_smash5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_smash5, 3);
+	const FnFrame frame (fnum::sham_smash5);
 	// void() sham_smash5     =[      $smash5,       sham_smash6    ] {ai_charge(4);};
 	QCPP_STATE(39.0f, G->sham_smash6);
 	F(OFS_PARM0) = 4.0f;
@@ -594,7 +594,7 @@ void sham_smash5 ()
 void sham_smash6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_smash6, 3);
+	const FnFrame frame (fnum::sham_smash6);
 	// void() sham_smash6     =[      $smash6,       sham_smash7    ] {ai_charge(1);};
 	QCPP_STATE(40.0f, G->sham_smash7);
 	F(OFS_PARM0) = 1.0f;
@@ -605,7 +605,7 @@ void sham_smash6 ()
 void sham_smash7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_smash7, 3);
+	const FnFrame frame (fnum::sham_smash7);
 	// void() sham_smash7     =[      $smash7,       sham_smash8    ] {ai_charge(0);};
 	QCPP_STATE(41.0f, G->sham_smash8);
 	F(OFS_PARM0) = 0.0f;
@@ -616,7 +616,7 @@ void sham_smash7 ()
 void sham_smash8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_smash8, 3);
+	const FnFrame frame (fnum::sham_smash8);
 	// void() sham_smash8     =[      $smash8,       sham_smash9    ] {ai_charge(0);};
 	QCPP_STATE(42.0f, G->sham_smash9);
 	F(OFS_PARM0) = 0.0f;
@@ -627,7 +627,7 @@ void sham_smash8 ()
 void sham_smash9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_smash9, 3);
+	const FnFrame frame (fnum::sham_smash9);
 	// void() sham_smash9     =[      $smash9,       sham_smash10   ] {ai_charge(0);};
 	QCPP_STATE(43.0f, G->sham_smash10);
 	F(OFS_PARM0) = 0.0f;
@@ -638,7 +638,7 @@ void sham_smash9 ()
 void sham_smash10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_smash10, 3);
+	const FnFrame frame (fnum::sham_smash10);
 	float ldmg;
 	int t0;
 	[[maybe_unused]] glm::vec3 delta;
@@ -686,7 +686,7 @@ void sham_smash10 ()
 void sham_smash11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_smash11, 3);
+	const FnFrame frame (fnum::sham_smash11);
 	// void() sham_smash11    =[      $smash11,      sham_smash12   ] {ai_charge(5);};
 	QCPP_STATE(45.0f, G->sham_smash12);
 	F(OFS_PARM0) = 5.0f;
@@ -697,7 +697,7 @@ void sham_smash11 ()
 void sham_smash12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_smash12, 3);
+	const FnFrame frame (fnum::sham_smash12);
 	const Ent self = game::self ();
 	float t0;
 	// void() sham_smash12    =[      $smash12,      sham_run1       ] {ai_charge(4); if(MG3_ShamblerCasts()) self.think = sham_magic1;}; // (Dawn of the Machine's ski
@@ -714,7 +714,7 @@ void sham_smash12 ()
 void ShamClaw (float side)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ShamClaw, 2);
+	const FnFrame frame (fnum::ShamClaw);
 	float ldmg;
 	int t0;
 	[[maybe_unused]] glm::vec3 delta;
@@ -761,7 +761,7 @@ void ShamClaw (float side)
 void sham_swingl1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_swingl1, 7);
+	const FnFrame frame (fnum::sham_swingl1);
 	// void() sham_swingl1    =[      $swingl1,      sham_swingl2   ] {
 	QCPP_STATE(56.0f, G->sham_swingl2);
 	// sound(self, CHAN_VOICE, "shambler/melee2.wav", 1, ATTN_NORM);
@@ -780,7 +780,7 @@ void sham_swingl1 ()
 void sham_swingl2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_swingl2, 3);
+	const FnFrame frame (fnum::sham_swingl2);
 	// void() sham_swingl2 =[      $swingl2,      sham_swingl3   ] {ai_charge(3);};
 	QCPP_STATE(57.0f, G->sham_swingl3);
 	F(OFS_PARM0) = 3.0f;
@@ -791,7 +791,7 @@ void sham_swingl2 ()
 void sham_swingl3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_swingl3, 3);
+	const FnFrame frame (fnum::sham_swingl3);
 	// void() sham_swingl3 =[      $swingl3,      sham_swingl4   ] {ai_charge(7);};
 	QCPP_STATE(58.0f, G->sham_swingl4);
 	F(OFS_PARM0) = 7.0f;
@@ -802,7 +802,7 @@ void sham_swingl3 ()
 void sham_swingl4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_swingl4, 3);
+	const FnFrame frame (fnum::sham_swingl4);
 	// void() sham_swingl4 =[      $swingl4,      sham_swingl5   ] {ai_charge(3);};
 	QCPP_STATE(59.0f, G->sham_swingl5);
 	F(OFS_PARM0) = 3.0f;
@@ -813,7 +813,7 @@ void sham_swingl4 ()
 void sham_swingl5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_swingl5, 3);
+	const FnFrame frame (fnum::sham_swingl5);
 	// void() sham_swingl5 =[      $swingl5,      sham_swingl6   ] {ai_charge(7);};
 	QCPP_STATE(60.0f, G->sham_swingl6);
 	F(OFS_PARM0) = 7.0f;
@@ -824,7 +824,7 @@ void sham_swingl5 ()
 void sham_swingl6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_swingl6, 3);
+	const FnFrame frame (fnum::sham_swingl6);
 	// void() sham_swingl6 =[      $swingl6,      sham_swingl7   ] {ai_charge(9);};
 	QCPP_STATE(61.0f, G->sham_swingl7);
 	F(OFS_PARM0) = 9.0f;
@@ -835,7 +835,7 @@ void sham_swingl6 ()
 void sham_swingl7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_swingl7, 3);
+	const FnFrame frame (fnum::sham_swingl7);
 	// void() sham_swingl7 =[      $swingl7,      sham_swingl8   ] {ai_charge(5); ShamClaw(250);};
 	QCPP_STATE(62.0f, G->sham_swingl8);
 	F(OFS_PARM0) = 5.0f;
@@ -848,7 +848,7 @@ void sham_swingl7 ()
 void sham_swingl8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_swingl8, 3);
+	const FnFrame frame (fnum::sham_swingl8);
 	// void() sham_swingl8 =[      $swingl8,      sham_swingl9   ] {ai_charge(4);};
 	QCPP_STATE(63.0f, G->sham_swingl9);
 	F(OFS_PARM0) = 4.0f;
@@ -859,7 +859,7 @@ void sham_swingl8 ()
 void sham_swingl9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_swingl9, 3);
+	const FnFrame frame (fnum::sham_swingl9);
 	const Ent self = game::self ();
 	float t0;
 	// void() sham_swingl9 =[      $swingl9,      sham_run1  ] {
@@ -889,7 +889,7 @@ void sham_swingl9 ()
 void sham_swingr1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_swingr1, 7);
+	const FnFrame frame (fnum::sham_swingr1);
 	// void() sham_swingr1    =[      $swingr1,      sham_swingr2   ] {
 	QCPP_STATE(47.0f, G->sham_swingr2);
 	// sound(self, CHAN_VOICE, "shambler/melee1.wav", 1, ATTN_NORM);
@@ -908,7 +908,7 @@ void sham_swingr1 ()
 void sham_swingr2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_swingr2, 3);
+	const FnFrame frame (fnum::sham_swingr2);
 	// void() sham_swingr2    =[      $swingr2,      sham_swingr3   ] {ai_charge(8);};
 	QCPP_STATE(48.0f, G->sham_swingr3);
 	F(OFS_PARM0) = 8.0f;
@@ -919,7 +919,7 @@ void sham_swingr2 ()
 void sham_swingr3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_swingr3, 3);
+	const FnFrame frame (fnum::sham_swingr3);
 	// void() sham_swingr3 =[      $swingr3,      sham_swingr4   ] {ai_charge(14);};
 	QCPP_STATE(49.0f, G->sham_swingr4);
 	F(OFS_PARM0) = 14.0f;
@@ -930,7 +930,7 @@ void sham_swingr3 ()
 void sham_swingr4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_swingr4, 3);
+	const FnFrame frame (fnum::sham_swingr4);
 	// void() sham_swingr4 =[      $swingr4,      sham_swingr5   ] {ai_charge(7);};
 	QCPP_STATE(50.0f, G->sham_swingr5);
 	F(OFS_PARM0) = 7.0f;
@@ -941,7 +941,7 @@ void sham_swingr4 ()
 void sham_swingr5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_swingr5, 3);
+	const FnFrame frame (fnum::sham_swingr5);
 	// void() sham_swingr5 =[      $swingr5,      sham_swingr6   ] {ai_charge(3);};
 	QCPP_STATE(51.0f, G->sham_swingr6);
 	F(OFS_PARM0) = 3.0f;
@@ -952,7 +952,7 @@ void sham_swingr5 ()
 void sham_swingr6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_swingr6, 3);
+	const FnFrame frame (fnum::sham_swingr6);
 	// void() sham_swingr6 =[      $swingr6,      sham_swingr7   ] {ai_charge(6);};
 	QCPP_STATE(52.0f, G->sham_swingr7);
 	F(OFS_PARM0) = 6.0f;
@@ -963,7 +963,7 @@ void sham_swingr6 ()
 void sham_swingr7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_swingr7, 3);
+	const FnFrame frame (fnum::sham_swingr7);
 	// void() sham_swingr7 =[      $swingr7,      sham_swingr8   ] {ai_charge(6); ShamClaw(-250);};
 	QCPP_STATE(53.0f, G->sham_swingr8);
 	F(OFS_PARM0) = 6.0f;
@@ -976,7 +976,7 @@ void sham_swingr7 ()
 void sham_swingr8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_swingr8, 3);
+	const FnFrame frame (fnum::sham_swingr8);
 	// void() sham_swingr8 =[      $swingr8,      sham_swingr9   ] {ai_charge(3);};
 	QCPP_STATE(54.0f, G->sham_swingr9);
 	F(OFS_PARM0) = 3.0f;
@@ -987,7 +987,7 @@ void sham_swingr8 ()
 void sham_swingr9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_swingr9, 3);
+	const FnFrame frame (fnum::sham_swingr9);
 	const Ent self = game::self ();
 	float t0;
 	// void() sham_swingr9 =[      $swingr9,      sham_run1  ] {ai_charge(1);
@@ -1017,7 +1017,7 @@ void sham_swingr9 ()
 // orig_mon_shambler.qc:180
 void sham_melee ()
 {
-	const FnFrame frame (fnum::sham_melee, 1);
+	const FnFrame frame (fnum::sham_melee);
 	const Ent self = game::self ();
 	float chance;
 	// chance = random();
@@ -1047,7 +1047,7 @@ void sham_melee ()
 void CastLightning ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::CastLightning, 5);
+	const FnFrame frame (fnum::CastLightning);
 	glm::vec3 org, dir, ternary, v0;
 	// self.effects = self.effects | EF_MUZZLEFLASH;
 	game::self ().set (&qfields::effects, (float)((int)E(G->self)->effects | (int)G->VR_ATT_DAGGER_));
@@ -1081,7 +1081,7 @@ void CastLightning ()
 void sham_magic1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_magic1, 2);
+	const FnFrame frame (fnum::sham_magic1);
 	// void() sham_magic1     =[      $magic1,       sham_magic2    ] {ai_face();
 	QCPP_STATE(65.0f, G->sham_magic2);
 	QCPP_CALL(361697, 0, qct::ai_face);
@@ -1099,7 +1099,7 @@ void sham_magic1 ()
 void sham_magic2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_magic2, 2);
+	const FnFrame frame (fnum::sham_magic2);
 	// void() sham_magic2     =[      $magic2,       sham_magic3    ] {ai_face();};
 	QCPP_STATE(66.0f, G->sham_magic3);
 	QCPP_CALL(361706, 0, qct::ai_face);
@@ -1109,7 +1109,7 @@ void sham_magic2 ()
 void sham_magic3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_magic3, 2);
+	const FnFrame frame (fnum::sham_magic3);
 	const Ent self = game::self ();
 	int o;
 	// void() sham_magic3     =[      $magic3,       sham_magic4    ] {ai_face();self.nextthink = self.nextthink + 0.2;
@@ -1142,7 +1142,7 @@ void sham_magic3 ()
 void sham_magic4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_magic4, 9);
+	const FnFrame frame (fnum::sham_magic4);
 	const Ent self = game::self ();
 	// void() sham_magic4     =[      $magic4,       sham_magic5    ]
 	QCPP_STATE(68.0f, G->sham_magic5);
@@ -1157,7 +1157,7 @@ void sham_magic4 ()
 void sham_magic5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_magic5, 4);
+	const FnFrame frame (fnum::sham_magic5);
 	const Ent self = game::self ();
 	float t0;
 	// void() sham_magic5     =[      $magic5,       sham_magic6    ]
@@ -1179,7 +1179,7 @@ void sham_magic5 ()
 void sham_magic6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_magic6, 3);
+	const FnFrame frame (fnum::sham_magic6);
 	float t0;
 	// void() sham_magic6     =[      $magic6,       sham_magic9    ]
 	QCPP_STATE(70.0f, G->sham_magic9);
@@ -1202,7 +1202,7 @@ void sham_magic6 ()
 void sham_magic9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_magic9, 2);
+	const FnFrame frame (fnum::sham_magic9);
 	// void() sham_magic9     =[      $magic9,       sham_magic10   ]
 	QCPP_STATE(73.0f, G->sham_magic10);
 	// {CastLightning();};
@@ -1213,7 +1213,7 @@ void sham_magic9 ()
 void sham_magic10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_magic10, 2);
+	const FnFrame frame (fnum::sham_magic10);
 	// void() sham_magic10    =[      $magic10,      sham_magic11   ]
 	QCPP_STATE(74.0f, G->sham_magic11);
 	// {CastLightning();};
@@ -1224,7 +1224,7 @@ void sham_magic10 ()
 void sham_magic11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_magic11, 3);
+	const FnFrame frame (fnum::sham_magic11);
 	// void() sham_magic11    =[      $magic11,      sham_magic12   ]
 	QCPP_STATE(75.0f, G->sham_magic12);
 	// if(skill == 3)
@@ -1240,7 +1240,7 @@ void sham_magic11 ()
 void sham_magic12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_magic12, 2);
+	const FnFrame frame (fnum::sham_magic12);
 	// void() sham_magic12    =[      $magic12,      sham_run1       ] {};
 	QCPP_STATE(76.0f, G->sham_run1);
 }
@@ -1249,7 +1249,7 @@ void sham_magic12 ()
 void sham_pain1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_pain1, 2);
+	const FnFrame frame (fnum::sham_pain1);
 	// void() sham_pain1       =[      $pain1, sham_pain2      ] {};
 	QCPP_STATE(77.0f, G->sham_pain2);
 }
@@ -1258,7 +1258,7 @@ void sham_pain1 ()
 void sham_pain2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_pain2, 2);
+	const FnFrame frame (fnum::sham_pain2);
 	// void() sham_pain2       =[      $pain2, sham_pain3      ] {};
 	QCPP_STATE(78.0f, G->sham_pain3);
 }
@@ -1267,7 +1267,7 @@ void sham_pain2 ()
 void sham_pain3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_pain3, 2);
+	const FnFrame frame (fnum::sham_pain3);
 	// void() sham_pain3       =[      $pain3, sham_pain4      ] {};
 	QCPP_STATE(79.0f, G->sham_pain4);
 }
@@ -1276,7 +1276,7 @@ void sham_pain3 ()
 void sham_pain4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_pain4, 2);
+	const FnFrame frame (fnum::sham_pain4);
 	// void() sham_pain4       =[      $pain4, sham_pain5      ] {};
 	QCPP_STATE(80.0f, G->sham_pain5);
 }
@@ -1285,7 +1285,7 @@ void sham_pain4 ()
 void sham_pain5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_pain5, 2);
+	const FnFrame frame (fnum::sham_pain5);
 	// void() sham_pain5       =[      $pain5, sham_pain6      ] {};
 	QCPP_STATE(81.0f, G->sham_pain6);
 }
@@ -1294,7 +1294,7 @@ void sham_pain5 ()
 void sham_pain6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_pain6, 2);
+	const FnFrame frame (fnum::sham_pain6);
 	// void() sham_pain6       =[      $pain6, sham_run1      ] {};
 	QCPP_STATE(82.0f, G->sham_run1);
 }
@@ -1303,7 +1303,7 @@ void sham_pain6 ()
 void sham_pain (int, float damage)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_pain, 6);
+	const FnFrame frame (fnum::sham_pain);
 	const Ent self = game::self ();
 	float t0;
 	// sound(self, CHAN_VOICE, "shambler/shurt2.wav", 1, ATTN_NORM);
@@ -1338,7 +1338,7 @@ void sham_pain (int, float damage)
 void ShamblerDropImpl (int entPlayer)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ShamblerDropImpl, 5);
+	const FnFrame frame (fnum::ShamblerDropImpl);
 	float t0;
 	// if(!TryEnemyDrop(self, entPlayer, WID_LIGHTNING, 0.5))
 	t0 = qc::TryEnemyDrop(G->self.ofs (), entPlayer, 11.0f, 0.5f);
@@ -1392,7 +1392,7 @@ void ShamblerDropImpl (int entPlayer)
 void ShamblerDrop ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ShamblerDrop, 1);
+	const FnFrame frame (fnum::ShamblerDrop);
 	const Ent self = game::self ();
 	int entPlayer, t0;
 	// entPlayer = FindEntPlayerForDrop();
@@ -1422,7 +1422,7 @@ void ShamblerDrop ()
 void sham_death1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_death1, 2);
+	const FnFrame frame (fnum::sham_death1);
 	// void() sham_death1      =[      $death1,       sham_death2     ] {};
 	QCPP_STATE(83.0f, G->sham_death2);
 }
@@ -1431,7 +1431,7 @@ void sham_death1 ()
 void sham_death2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_death2, 2);
+	const FnFrame frame (fnum::sham_death2);
 	// void() sham_death2      =[      $death2,       sham_death3     ] {};
 	QCPP_STATE(84.0f, G->sham_death3);
 }
@@ -1440,7 +1440,7 @@ void sham_death2 ()
 void sham_death3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_death3, 2);
+	const FnFrame frame (fnum::sham_death3);
 	// void() sham_death3      =[      $death3,       sham_death4     ] {ShamblerDrop();};
 	QCPP_STATE(85.0f, G->sham_death4);
 	QCPP_CALL(361915, 0, qct::ShamblerDrop);
@@ -1450,7 +1450,7 @@ void sham_death3 ()
 void sham_death4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_death4, 2);
+	const FnFrame frame (fnum::sham_death4);
 	// void() sham_death4      =[      $death4,       sham_death5     ] {};
 	QCPP_STATE(86.0f, G->sham_death5);
 }
@@ -1459,7 +1459,7 @@ void sham_death4 ()
 void sham_death5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_death5, 2);
+	const FnFrame frame (fnum::sham_death5);
 	// void() sham_death5      =[      $death5,       sham_death6     ] {};
 	QCPP_STATE(87.0f, G->sham_death6);
 }
@@ -1468,7 +1468,7 @@ void sham_death5 ()
 void sham_death6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_death6, 2);
+	const FnFrame frame (fnum::sham_death6);
 	// void() sham_death6      =[      $death6,       sham_death7     ] {};
 	QCPP_STATE(88.0f, G->sham_death7);
 }
@@ -1477,7 +1477,7 @@ void sham_death6 ()
 void sham_death7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_death7, 2);
+	const FnFrame frame (fnum::sham_death7);
 	// void() sham_death7      =[      $death7,       sham_death8     ] {};
 	QCPP_STATE(89.0f, G->sham_death8);
 }
@@ -1486,7 +1486,7 @@ void sham_death7 ()
 void sham_death8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_death8, 2);
+	const FnFrame frame (fnum::sham_death8);
 	// void() sham_death8      =[      $death8,       sham_death9     ] {};
 	QCPP_STATE(90.0f, G->sham_death9);
 }
@@ -1495,7 +1495,7 @@ void sham_death8 ()
 void sham_death9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_death9, 2);
+	const FnFrame frame (fnum::sham_death9);
 	// void() sham_death9      =[      $death9,       sham_death10    ] {};
 	QCPP_STATE(91.0f, G->sham_death10);
 }
@@ -1504,7 +1504,7 @@ void sham_death9 ()
 void sham_death10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_death10, 2);
+	const FnFrame frame (fnum::sham_death10);
 	// void() sham_death10     =[      $death10,      sham_death11    ] {};
 	QCPP_STATE(92.0f, G->sham_death11);
 }
@@ -1513,7 +1513,7 @@ void sham_death10 ()
 void sham_death11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_death11, 2);
+	const FnFrame frame (fnum::sham_death11);
 	// void() sham_death11     =[      $death11,      sham_death11    ] {monster_check_remove_corpse();};
 	QCPP_STATE(93.0f, G->sham_death11);
 	QCPP_CALL(361932, 0, qct::monster_check_remove_corpse);
@@ -1523,7 +1523,7 @@ void sham_death11 ()
 void sham_die ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sham_die, 3);
+	const FnFrame frame (fnum::sham_die);
 	const Ent self = game::self ();
 	// if(self.health < -60)
 	if (self->health < -60.0f)
@@ -1554,7 +1554,7 @@ void sham_die ()
 void monster_shambler_precache ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::monster_shambler_precache, 2);
+	const FnFrame frame (fnum::monster_shambler_precache);
 	// precache_model("progs/shambler.mdl");
 	I(OFS_PARM0) = QSTR(55478, "progs/shambler.mdl");
 	QCPP_BUILTIN(361966, 1, 19); // precache_model
@@ -1603,7 +1603,7 @@ void monster_shambler_precache ()
 void monster_shambler ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::monster_shambler, 1);
+	const FnFrame frame (fnum::monster_shambler);
 	const Ent self = game::self ();
 	float t1 = F(86274); // (read before written on a path: the VM's slot)
 	float t0;

@@ -98,7 +98,7 @@ namespace qc
 // vr_ad_upgrades_test.qc:150
 void ArraySet_holstered (float indexs___, float value___)
 {
-	QCPP_ENTERF(25004, 2);
+	QCPP_ENTERF(25004);
 	constexpr int l_holstered = 77516;
 	// float holstered[8];
 	if (!(indexs___ < 0.0f))
@@ -157,7 +157,7 @@ void ArraySet_holstered (float indexs___, float value___)
 // vr_ad_upgrades_test.qc:150
 void ArrayGet_holstered (float __indexg)
 {
-	QCPP_ENTERF(25005, 2);
+	QCPP_ENTERF(25005);
 	constexpr int l_holstered = 77516;
 	// float holstered[8];
 	if (!(__indexg < 0.0f))
@@ -205,7 +205,7 @@ void ArrayGet_holstered (float __indexg)
 // vr_ad_upgrades_test.qc:150
 void ArrayGet_holstered_25006 (float __indexg)
 {
-	QCPP_ENTERF(25006, 2);
+	QCPP_ENTERF(25006);
 	constexpr int l_holstered = 77516;
 	// float holstered[8];
 	if (!(__indexg < 0.0f))
@@ -255,7 +255,7 @@ void ArrayGet_holstered_25006 (float __indexg)
 void AD_ShadowAxeCheck (int xWhat, float xOk, int xGot)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::AD_ShadowAxeCheck, 2);
+	const FnFrame frame (fnum::AD_ShadowAxeCheck);
 	int ternary;
 	// bprint(sprintf("adshadowaxe: %s: %s (%s)\n", xWhat, xOk ? "PASS" : "FAIL", xGot));
 	if (xOk != 0.0f)
@@ -276,7 +276,7 @@ void AD_ShadowAxeCheck (int xWhat, float xOk, int xGot)
 void AD_PlasmaCheck (int xWhat, float xOk, int xGot)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::AD_PlasmaCheck, 2);
+	const FnFrame frame (fnum::AD_PlasmaCheck);
 	int ternary;
 	// bprint(sprintf("adplasma: %s: %s (%s)\n", xWhat, xOk ? "PASS" : "FAIL", xGot));
 	if (xOk != 0.0f)
@@ -297,7 +297,7 @@ void AD_PlasmaCheck (int xWhat, float xOk, int xGot)
 void AD_ShadowAxeGive (int p, float xShadow)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::AD_ShadowAxeGive, 3);
+	const FnFrame frame (fnum::AD_ShadowAxeGive);
 	float ternary, t0;
 	// if(p.weapon != WID_AXE)
 	if (E(p)->weapon != 2.0f)
@@ -324,7 +324,7 @@ void AD_ShadowAxeGive (int p, float xShadow)
 void AD_ShadowAxeBlow (int p, int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::AD_ShadowAxeBlow, 4);
+	const FnFrame frame (fnum::AD_ShadowAxeBlow);
 	float t3;
 	int os, b, t0;
 	glm::vec3 at, dir;
@@ -386,7 +386,7 @@ void AD_ShadowAxeBlow (int p, int e)
 float AD_ShadowAxeGone (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::AD_ShadowAxeGone, 3);
+	const FnFrame frame (fnum::AD_ShadowAxeGone);
 	float t1 = F(86939); // (read before written on a path: the VM's slot)
 	float t0;
 	// return e.health <= 0 || e.deadflag > 0 || e.model == "" || e.modelindex == 0;
@@ -437,7 +437,6 @@ void AD_ShadowAxeTestRun ()
 	constexpr int l_j = 77529;
 	constexpr int l_back = 77530;
 	// entity p = self.owner;
-	QCPP_COUNT(5, 641765);
 	I(l_p) = QCPP_LOAD(I(g::self), fld::owner);
 	// entity os = self;
 	I(l_os) = I(g::self);
@@ -446,27 +445,22 @@ void AD_ShadowAxeTestRun ()
 	I(g::parm1) = I(g::VR_TEST_LOUD_);
 	QCPP_CALL(641769, 2, qct::VR_Test_BeginFlags);
 	// self = p;
-	QCPP_COUNT(4, 641770);
 	I(g::self) = I(l_p);
 	// AD_ShadowAxeGive(p, TRUE);
 	I(g::parm0) = I(l_p);
 	I(g::parm1) = I(g::VR_TEST_LOUD_);
 	QCPP_CALL(641773, 2, qct::AD_ShadowAxeGive);
 	// float up = AD_AxeScale(cVR_MainHand);
-	QCPP_COUNT(2, 641774);
 	I(g::parm0) = I(g::VR_TEST_LOUD_);
 	QCPP_CALL(641775, 1, qct::AD_AxeScale);
-	QCPP_COUNT(4, 641776);
 	I(l_up) = I(l_return);
 	// AD_ShadowAxeGive(p, FALSE);
 	I(g::parm0) = I(l_p);
 	I(g::parm1) = I(g::FALSE_);
 	QCPP_CALL(641779, 2, qct::AD_ShadowAxeGive);
 	// float plain = AD_AxeScale(cVR_MainHand);
-	QCPP_COUNT(2, 641780);
 	I(g::parm0) = I(g::VR_TEST_LOUD_);
 	QCPP_CALL(641781, 1, qct::AD_AxeScale);
-	QCPP_COUNT(9, 641782);
 	I(l_plain) = I(l_return);
 	// self = os;
 	I(g::self) = I(l_os);
@@ -479,18 +473,15 @@ void AD_ShadowAxeTestRun ()
 	I(g::parm1) = I(l_up);
 	I(g::parm2) = I(l_plain);
 	QCPP_BUILTIN(641790, 3, 65); // sprintf
-	QCPP_COUNT(4, 641791);
 	I(g::parm0) = PR_SetEngineString ("the blow (AD's 35 for 20)");
 	I(g::parm1) = I(l_locked_9074);
 	I(g::parm2) = I(l_return);
 	QCPP_CALL(641794, 3, qct::AD_ShadowAxeCheck);
 	// AD_ShadowAxeGive(p, TRUE);
-	QCPP_COUNT(3, 641795);
 	I(g::parm0) = I(l_p);
 	I(g::parm1) = I(g::VR_TEST_LOUD_);
 	QCPP_CALL(641797, 2, qct::AD_ShadowAxeGive);
 	// vr_adsa_z1.ad_inpain = 1;
-	QCPP_COUNT(5, 641798);
 	I(l_locked_9074) = QCPP_ADDRESS(I(g::vr_adsa_z1), fld::ad_inpain, 641798);
 	QCPP_STOREP(I(l_locked_9074), I(617));
 	// AD_ShadowAxeBlow(p, vr_adsa_z1);
@@ -498,29 +489,24 @@ void AD_ShadowAxeTestRun ()
 	I(g::parm1) = I(g::vr_adsa_z1);
 	QCPP_CALL(641802, 2, qct::AD_ShadowAxeBlow);
 	// AD_ShadowAxeCheck("a zombie in pain, the Shadow Axe's blow: gibbed", AD_ShadowAxeGone(vr_adsa_z1),
-	QCPP_COUNT(2, 641803);
 	I(g::parm0) = I(g::vr_adsa_z1);
 	QCPP_CALL(641804, 1, qct::AD_ShadowAxeGone);
 	// sprintf("mark %g, health %g, deadflag %g", vr_adsa_z1.ad_axhitme, vr_adsa_z1.health, vr_adsa_z1.deadflag));
-	QCPP_COUNT(6, 641805);
 	I(g::parm1) = QCPP_LOAD(I(g::vr_adsa_z1), fld::ad_axhitme);
 	I(g::parm2) = QCPP_LOAD(I(g::vr_adsa_z1), fld::health);
 	I(g::parm3) = QCPP_LOAD(I(g::vr_adsa_z1), fld::deadflag);
 	I(g::parm0) = PR_SetEngineString ("mark %g, health %g, deadflag %g");
 	I(l_locked_9074) = I(g::return_);
 	QCPP_BUILTIN(641810, 4, 65); // sprintf
-	QCPP_COUNT(4, 641811);
 	I(g::parm0) = PR_SetEngineString ("a zombie in pain, the Shadow Axe's blow: gibbed");
 	I(g::parm1) = I(l_locked_9074);
 	I(g::parm2) = I(l_return);
 	QCPP_CALL(641814, 3, qct::AD_ShadowAxeCheck);
 	// AD_ShadowAxeGive(p, FALSE);
-	QCPP_COUNT(3, 641815);
 	I(g::parm0) = I(l_p);
 	I(g::parm1) = I(g::FALSE_);
 	QCPP_CALL(641817, 2, qct::AD_ShadowAxeGive);
 	// vr_adsa_z2.ad_inpain = 1;
-	QCPP_COUNT(5, 641818);
 	I(l_locked_9074) = QCPP_ADDRESS(I(g::vr_adsa_z2), fld::ad_inpain, 641818);
 	QCPP_STOREP(I(l_locked_9074), I(617));
 	// AD_ShadowAxeBlow(p, vr_adsa_z2);
@@ -528,23 +514,19 @@ void AD_ShadowAxeTestRun ()
 	I(g::parm1) = I(g::vr_adsa_z2);
 	QCPP_CALL(641822, 2, qct::AD_ShadowAxeBlow);
 	// AD_ShadowAxeCheck("a zombie in pain, the axe's blow: not gibbed", !AD_ShadowAxeGone(vr_adsa_z2),
-	QCPP_COUNT(2, 641823);
 	I(g::parm0) = I(g::vr_adsa_z2);
 	QCPP_CALL(641824, 1, qct::AD_ShadowAxeGone);
-	QCPP_COUNT(5, 641825);
 	F(l_locked_9074) = !F(l_return);
 	// sprintf("health %g, deadflag %g", vr_adsa_z2.health, vr_adsa_z2.deadflag));
 	I(g::parm1) = QCPP_LOAD(I(g::vr_adsa_z2), fld::health);
 	I(g::parm2) = QCPP_LOAD(I(g::vr_adsa_z2), fld::deadflag);
 	I(g::parm0) = PR_SetEngineString ("health %g, deadflag %g");
 	QCPP_BUILTIN(641829, 3, 65); // sprintf
-	QCPP_COUNT(4, 641830);
 	I(g::parm0) = PR_SetEngineString ("a zombie in pain, the axe's blow: not gibbed");
 	I(g::parm1) = I(l_locked_9074);
 	I(g::parm2) = I(l_return);
 	QCPP_CALL(641833, 3, qct::AD_ShadowAxeCheck);
 	// float longanim = vr_adsa_k.ad_pain_longanim;
-	QCPP_COUNT(5, 641834);
 	I(l_longanim) = QCPP_LOAD(I(g::vr_adsa_k), fld::ad_pain_longanim);
 	// self = p;
 	I(g::self) = I(l_p);
@@ -553,12 +535,10 @@ void AD_ShadowAxeTestRun ()
 	I(g::parm1) = I(g::VR_TEST_LOUD_);
 	QCPP_CALL(641838, 2, qct::AD_ShadowAxeGive);
 	// AD_AxeMark(cVR_MainHand, vr_adsa_k);
-	QCPP_COUNT(3, 641839);
 	I(g::parm0) = I(g::VR_TEST_LOUD_);
 	I(g::parm1) = I(g::vr_adsa_k);
 	QCPP_CALL(641841, 2, qct::AD_AxeMark);
 	// self = vr_adsa_k;
-	QCPP_COUNT(6, 641842);
 	I(g::self) = I(g::vr_adsa_k);
 	// vr_adsa_k.ad_pain_finstate = time;
 	I(l_locked_9074) = QCPP_ADDRESS(I(g::vr_adsa_k), fld::ad_pain_finstate, 641843);
@@ -568,7 +548,6 @@ void AD_ShadowAxeTestRun ()
 	F(g::parm1) = 10.0f;
 	QCPP_CALL(641847, 2, qct::ad_monster_pain_check);
 	// float withShadow = vr_adsa_k.ad_pain_check;
-	QCPP_COUNT(5, 641848);
 	I(l_withShadow) = QCPP_LOAD(I(g::vr_adsa_k), fld::ad_pain_check);
 	// self = p;
 	I(g::self) = I(l_p);
@@ -577,19 +556,16 @@ void AD_ShadowAxeTestRun ()
 	I(g::parm1) = I(g::FALSE_);
 	QCPP_CALL(641852, 2, qct::AD_ShadowAxeGive);
 	// AD_AxeMark(cVR_MainHand, vr_adsa_k);
-	QCPP_COUNT(3, 641853);
 	I(g::parm0) = I(g::VR_TEST_LOUD_);
 	I(g::parm1) = I(g::vr_adsa_k);
 	QCPP_CALL(641855, 2, qct::AD_AxeMark);
 	// self = vr_adsa_k;
-	QCPP_COUNT(4, 641856);
 	I(g::self) = I(g::vr_adsa_k);
 	// ad_monster_pain_check(p, 10);
 	I(g::parm0) = I(l_p);
 	F(g::parm1) = 10.0f;
 	QCPP_CALL(641859, 2, qct::ad_monster_pain_check);
 	// float withAxe = vr_adsa_k.ad_pain_check;
-	QCPP_COUNT(12, 641860);
 	I(l_withAxe) = QCPP_LOAD(I(g::vr_adsa_k), fld::ad_pain_check);
 	// self = os;
 	I(g::self) = I(l_os);
@@ -605,19 +581,16 @@ void AD_ShadowAxeTestRun ()
 	I(g::parm2) = I(l_withShadow);
 	I(g::parm3) = I(l_withAxe);
 	QCPP_BUILTIN(641871, 4, 65); // sprintf
-	QCPP_COUNT(4, 641872);
 	I(g::parm0) = PR_SetEngineString ("a knight's long pain: the Shadow Axe's only");
 	I(g::parm1) = I(l_locked_9074);
 	I(g::parm2) = I(l_return);
 	QCPP_CALL(641875, 3, qct::AD_ShadowAxeCheck);
 	// self = vr_adsa_z3;
-	QCPP_COUNT(3, 641876);
 	I(g::self) = I(g::vr_adsa_z3);
 	// ad_zombie_onground(ad_MONAI_ZOMBIEUPB);
 	I(g::parm0) = I(g::ad_MONAI_ZOMBIEUPB);
 	QCPP_CALL(641878, 1, qct::ad_zombie_onground);
 	// self = os;
-	QCPP_COUNT(6, 641879);
 	I(g::self) = I(l_os);
 	// float down = vr_adsa_z3.ad_bodyonflr == ad_MON_ONFLR;
 	I(l_locked_9074) = QCPP_LOAD(I(g::vr_adsa_z3), fld::ad_bodyonflr);
@@ -627,7 +600,6 @@ void AD_ShadowAxeTestRun ()
 	// entity b = VR_Blow(cVR_MainHand); // (p's)
 	I(g::parm0) = I(g::VR_TEST_LOUD_);
 	QCPP_CALL(641884, 1, qct::VR_Blow);
-	QCPP_COUNT(19, 641885);
 	I(l_b) = I(l_return);
 	// self = os;
 	I(g::self) = I(l_os);
@@ -656,12 +628,10 @@ void AD_ShadowAxeTestRun ()
 	I(g::parm1) = I(g::FALSE_);
 	QCPP_CALL(641903, 2, qct::AD_ShadowAxeGive);
 	// AD_ShadowAxeChop(cVR_MainHand, b); // the plain axe: nothing
-	QCPP_COUNT(3, 641904);
 	I(g::parm0) = I(g::VR_TEST_LOUD_);
 	I(g::parm1) = I(l_b);
 	QCPP_CALL(641906, 2, qct::AD_ShadowAxeChop);
 	// float keptByAxe = vr_adsa_z3.ad_bodyonflr == ad_MON_ONFLR;
-	QCPP_COUNT(5, 641907);
 	I(l_locked_9074) = QCPP_LOAD(I(g::vr_adsa_z3), fld::ad_bodyonflr);
 	F(l_keptByAxe) = QCPP_SEQ(I(l_locked_9074), I(g::ad_MON_ONFLR));
 	// AD_ShadowAxeGive(p, TRUE);
@@ -669,12 +639,10 @@ void AD_ShadowAxeTestRun ()
 	I(g::parm1) = I(g::VR_TEST_LOUD_);
 	QCPP_CALL(641911, 2, qct::AD_ShadowAxeGive);
 	// AD_ShadowAxeChop(cVR_MainHand, b);
-	QCPP_COUNT(3, 641912);
 	I(g::parm0) = I(g::VR_TEST_LOUD_);
 	I(g::parm1) = I(l_b);
 	QCPP_CALL(641914, 2, qct::AD_ShadowAxeChop);
 	// self = os;
-	QCPP_COUNT(10, 641915);
 	I(g::self) = I(l_os);
 	// b.mh_n = n;
 	I(l_locked_9074) = QCPP_ADDRESS(I(l_b), fld::mh_n, 641916);
@@ -690,19 +658,15 @@ void AD_ShadowAxeTestRun ()
 	F(l_locked_9074) = F(l_down) && F(l_keptByAxe);
 	if (I(l_locked_9074))
 	{
-		QCPP_COUNT(2, 641925);
 		I(86939) = QCPP_LOAD(I(g::vr_adsa_z3), fld::ad_bodyonflr);
 		F(86939) = QCPP_SNE(I(86939), I(g::ad_MON_ONFLR));
 	}
-	QCPP_COUNT(2, 641927);
 	F(l_locked_9074) = F(l_locked_9074) && F(86939);
 	if (I(l_locked_9074))
 	{
-		QCPP_COUNT(2, 641929);
 		I(g::parm0) = I(g::vr_adsa_z3);
 		QCPP_CALL(641930, 1, qct::AD_ShadowAxeGone);
 	}
-	QCPP_COUNT(6, 641931);
 	F(l_locked_9074) = F(l_locked_9074) && F(l_return);
 	// sprintf("down %g, the axe left it %g, health %g", down, keptByAxe, vr_adsa_z3.health));
 	I(g::parm3) = QCPP_LOAD(I(g::vr_adsa_z3), fld::health);
@@ -710,117 +674,93 @@ void AD_ShadowAxeTestRun ()
 	I(g::parm1) = I(l_down);
 	I(g::parm2) = I(l_keptByAxe);
 	QCPP_BUILTIN(641936, 4, 65); // sprintf
-	QCPP_COUNT(4, 641937);
 	I(g::parm0) = PR_SetEngineString ("a zombie on the floor, the Shadow Axe's swing through it: chopped");
 	I(g::parm1) = I(l_locked_9074);
 	I(g::parm2) = I(l_return);
 	QCPP_CALL(641940, 3, qct::AD_ShadowAxeCheck);
 	// for(float i = 1; i < 8; i++)
-	QCPP_COUNT(1, 641941);
 	F(l_i) = 1.0f;
 	for (;;)
 	{
-		QCPP_COUNT(2, 641942);
 		F(l_locked_9074) = F(l_i) < 8.0f;
 		if (!I(l_locked_9074)) break;
 		// entity inst = AD_CarriedInst(p, i);
-		QCPP_COUNT(3, 641944);
 		I(g::parm0) = I(l_p);
 		I(g::parm1) = I(l_i);
 		QCPP_CALL(641946, 2, qct::AD_CarriedInst);
-		QCPP_COUNT(3, 641947);
 		I(l_inst) = I(l_return);
 		// holstered[i] = inst != world ? (inst.wi_adup & ad_IT_UPGRADE_AXE) : 0;
 		F(l_locked_9074) = I(l_inst) != I(g::world);
 		if (I(l_locked_9074))
 		{
-			QCPP_COUNT(3, 641950);
 			I(l_locked_9074) = QCPP_LOAD(I(l_inst), fld::wi_adup);
 			F(l_ternary) = (float)((int)F(l_locked_9074) & (int)F(g::ad_IT_UPGRADE_AXE));
 		}
 		else
 		{
-			QCPP_COUNT(1, 641953);
 			F(l_ternary) = 0.0f;
 		}
-		QCPP_COUNT(3, 641954);
 		I(g::parm0) = I(l_i);
 		I(g::parm1) = I(l_ternary);
 		QCPP_CALL(641956, 2, qct::ArraySet_holstered);
 		// if(inst != world) { inst.wi_adup = inst.wi_adup - holstered[i]; }
-		QCPP_COUNT(2, 641957);
 		F(l_locked_9074) = I(l_inst) != I(g::world);
 		if (I(l_locked_9074))
 		{
-			QCPP_COUNT(3, 641959);
 			I(l_locked_9074) = QCPP_LOAD(I(l_inst), fld::wi_adup);
 			I(g::parm0) = I(l_i);
 			QCPP_CALL(641961, 1, qct::ArrayGet_holstered);
-			QCPP_COUNT(3, 641962);
 			F(l_locked_9074) = F(l_locked_9074) - F(l_return);
 			I(86939) = QCPP_ADDRESS(I(l_inst), fld::wi_adup, 641963);
 			QCPP_STOREP(I(86939), I(l_locked_9074));
 		}
 		// }
-		QCPP_COUNT(2, 641965);
 		F(l_i) = F(l_i) + 1.0f;
 	}
 	// AD_ShadowAxeGive(p, TRUE);
-	QCPP_COUNT(3, 641967);
 	I(g::parm0) = I(l_p);
 	I(g::parm1) = I(g::VR_TEST_LOUD_);
 	QCPP_CALL(641969, 2, qct::AD_ShadowAxeGive);
 	// float carried = VR_AD_HasUpgrade(p, ad_IT_UPGRADE_AXE);
-	QCPP_COUNT(3, 641970);
 	I(g::parm0) = I(l_p);
 	I(g::parm1) = I(g::ad_IT_UPGRADE_AXE);
 	QCPP_CALL(641972, 2, qct::VR_AD_HasUpgrade);
-	QCPP_COUNT(4, 641973);
 	I(l_carried) = I(l_return);
 	// AD_ShadowAxeGive(p, FALSE);
 	I(g::parm0) = I(l_p);
 	I(g::parm1) = I(g::FALSE_);
 	QCPP_CALL(641976, 2, qct::AD_ShadowAxeGive);
 	// float notCarried = VR_AD_HasUpgrade(p, ad_IT_UPGRADE_AXE);
-	QCPP_COUNT(3, 641977);
 	I(g::parm0) = I(l_p);
 	I(g::parm1) = I(g::ad_IT_UPGRADE_AXE);
 	QCPP_CALL(641979, 2, qct::VR_AD_HasUpgrade);
-	QCPP_COUNT(2, 641980);
 	I(l_notCarried) = I(l_return);
 	// for(float j = 1; j < 8; j++)
 	F(l_j) = 1.0f;
 	for (;;)
 	{
-		QCPP_COUNT(2, 641982);
 		F(l_locked_9074) = F(l_j) < 8.0f;
 		if (!I(l_locked_9074)) break;
 		// entity back = AD_CarriedInst(p, j);
-		QCPP_COUNT(3, 641984);
 		I(g::parm0) = I(l_p);
 		I(g::parm1) = I(l_j);
 		QCPP_CALL(641986, 2, qct::AD_CarriedInst);
-		QCPP_COUNT(3, 641987);
 		I(l_back) = I(l_return);
 		// if(back != world) { back.wi_adup = back.wi_adup | holstered[j]; }
 		F(l_locked_9074) = I(l_back) != I(g::world);
 		if (I(l_locked_9074))
 		{
-			QCPP_COUNT(3, 641990);
 			I(l_locked_9074) = QCPP_LOAD(I(l_back), fld::wi_adup);
 			I(g::parm0) = I(l_j);
 			QCPP_CALL(641992, 1, qct::ArrayGet_holstered_25006);
-			QCPP_COUNT(3, 641993);
 			F(l_locked_9074) = (float)((int)F(l_locked_9074) | (int)F(l_return));
 			I(86939) = QCPP_ADDRESS(I(l_back), fld::wi_adup, 641994);
 			QCPP_STOREP(I(86939), I(l_locked_9074));
 		}
 		// }
-		QCPP_COUNT(2, 641996);
 		F(l_j) = F(l_j) + 1.0f;
 	}
 	// AD_ShadowAxeCheck("a trigger's upgrade_axe key: the Shadow Axe carried", carried && !notCarried,
-	QCPP_COUNT(7, 641998);
 	F(l_locked_9074) = F(l_carried) != 0.0f;
 	F(l_locked_9074) = !F(l_notCarried);
 	F(l_locked_9074) = F(l_carried) && F(l_locked_9074);
@@ -829,34 +769,27 @@ void AD_ShadowAxeTestRun ()
 	I(g::parm1) = I(l_carried);
 	I(g::parm2) = I(l_notCarried);
 	QCPP_BUILTIN(642004, 3, 65); // sprintf
-	QCPP_COUNT(4, 642005);
 	I(g::parm0) = PR_SetEngineString ("a trigger's upgrade_axe key: the Shadow Axe carried");
 	I(g::parm1) = I(l_locked_9074);
 	I(g::parm2) = I(l_return);
 	QCPP_CALL(642008, 3, qct::AD_ShadowAxeCheck);
 	// VR_Test_Verdict();
-	QCPP_COUNT(1, 642009);
 	QCPP_CALL(642009, 0, qct::VR_Test_Verdict);
 	// AD_ShadowAxeGive(p, TRUE);
-	QCPP_COUNT(3, 642010);
 	I(g::parm0) = I(l_p);
 	I(g::parm1) = I(g::VR_TEST_LOUD_);
 	QCPP_CALL(642012, 2, qct::AD_ShadowAxeGive);
 	// if(vr_adsa_k != world) { remove(vr_adsa_k); } // (the second zombie stays: to try the Shadow Axe on)
-	QCPP_COUNT(2, 642013);
 	F(l_locked_9074) = I(g::vr_adsa_k) != I(g::world);
 	if (I(l_locked_9074))
 	{
-		QCPP_COUNT(2, 642015);
 		I(g::parm0) = I(g::vr_adsa_k);
 		QCPP_BUILTIN(642016, 1, 14); // remove
 	}
 	// remove(self);
-	QCPP_COUNT(2, 642017);
 	I(g::parm0) = I(g::self);
 	QCPP_BUILTIN(642018, 1, 14); // remove
 	// };
-	QCPP_COUNT(1, 642019);
 	QCPP_RETURN(0, 642019); return;
 }
 
@@ -864,7 +797,7 @@ void AD_ShadowAxeTestRun ()
 void AD_PlasmaBoltTestRun ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::AD_PlasmaBoltTestRun, 13);
+	const FnFrame frame (fnum::AD_PlasmaBoltTestRun);
 	float held, draws, shots, t0, t2;
 	int p, os;
 	// entity p = self.owner;
@@ -959,7 +892,7 @@ void AD_PlasmaBoltTestRun ()
 void AD_PlasmaCellTestRun ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::AD_PlasmaCellTestRun, 7);
+	const FnFrame frame (fnum::AD_PlasmaCellTestRun);
 	float t3 = F(86955); // (read before written on a path: the VM's slot)
 	float h, found, side, down, ahead, was, size, before, t0, t1, t2;
 	int p, os, cell, r, spent, full;
@@ -1085,7 +1018,7 @@ void AD_PlasmaCellTestRun ()
 void AD_WidowCheck (int xWhat, float xOk, int xGot)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::AD_WidowCheck, 2);
+	const FnFrame frame (fnum::AD_WidowCheck);
 	int ternary;
 	// bprint(sprintf("adwidow: %s: %s (%s)\n", xWhat, xOk ? "PASS" : "FAIL", xGot));
 	if (xOk != 0.0f)
@@ -1106,7 +1039,7 @@ void AD_WidowCheck (int xWhat, float xOk, int xGot)
 void AD_WidowFireRun ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::AD_WidowFireRun, 4);
+	const FnFrame frame (fnum::AD_WidowFireRun);
 	float t1 = F(86955); // (read before written on a path: the VM's slot)
 	float spinup, d, shots, rate, expect, touching, tube, got, ternary, t0;
 	int p, os, pk;
@@ -1305,7 +1238,7 @@ s642417:
 void AD_WidowTubeTestRun ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::AD_WidowTubeTestRun, 7);
+	const FnFrame frame (fnum::AD_WidowTubeTestRun);
 	float h, handful, loads, first, lastClip, steps, i, was, t0;
 	int t1 = I(86955); // (read before written on a path: the VM's slot)
 	int p, os, r;
@@ -1359,7 +1292,7 @@ void AD_WidowTubeTestRun ()
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		t0 = i < 12.0f;
 		if (QI(t0))
 		{
@@ -1455,7 +1388,7 @@ void AD_WidowTubeTestRun ()
 void AD_PlasmaHitRun ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::AD_PlasmaHitRun, 2);
+	const FnFrame frame (fnum::AD_PlasmaHitRun);
 	float gone;
 	int p, os;
 	glm::vec3 v0;
@@ -1508,7 +1441,7 @@ void AD_PlasmaHitRun ()
 void AD_PlasmaHitStart (int p, float xDelay)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::AD_PlasmaHitStart, 2);
+	const FnFrame frame (fnum::AD_PlasmaHitStart);
 	int t;
 	// vr_adph_frames = 0;
 	G->vr_adph_frames = 0.0f;
@@ -1529,7 +1462,7 @@ void AD_PlasmaHitStart (int p, float xDelay)
 void AD_UpgradesTest (float request, int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::AD_UpgradesTest, 2);
+	const FnFrame frame (fnum::AD_UpgradesTest);
 	float t5 = F(86965); // (read before written on a path: the VM's slot)
 	float tube, got, ok, t0, t2_77533, t3;
 	int os5, os6, t6, os4, w4, e4, ternary, os3, w, e, os2, t2, os, t, t_77530;
@@ -1669,7 +1602,7 @@ void AD_UpgradesTest (float request, int p)
 		e4 = QBUILTINI(qb::nextent, G->world);
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!e4) break;
 			// if(e4 != p && e4.weaponinst != world && e4.weaponinst.wi_adup && vlen(e4.origin - at4) < 64)
 			t2_77533 = e4 != p;
@@ -1741,7 +1674,7 @@ void AD_UpgradesTest (float request, int p)
 		e = QBUILTINI(qb::nextent, G->world);
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!e) break;
 			// if(e != p && e.weaponinst != world && e.weaponinst.wi_adup && vlen(e.origin - at) < 64)
 			t2_77533 = e != p;

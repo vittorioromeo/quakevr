@@ -69,7 +69,7 @@ namespace qc
 void ad_func_pushable_push ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_pushable_push, 7);
+	const FnFrame frame (fnum::ad_func_pushable_push);
 	const Ent self = game::self ();
 	// self.movetype = ad_MOVETYPE_STEP; // Default monster move type
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
@@ -84,7 +84,7 @@ void ad_func_pushable_push ()
 void ad_func_pushable_solid ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_pushable_solid, 9);
+	const FnFrame frame (fnum::ad_func_pushable_solid);
 	const Ent self = game::self ();
 	// self.movetype = ad_MOVETYPE_PUSH; // Blocks projectiles
 	self.set (&qfields::movetype, G->AID_PLASMA_);
@@ -101,7 +101,7 @@ void ad_func_pushable_solid ()
 void ad_func_pushable_movement ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_pushable_movement, 4);
+	const FnFrame frame (fnum::ad_func_pushable_movement);
 	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
@@ -143,7 +143,7 @@ void ad_func_pushable_movement ()
 		// while (self.lefty == self.ad_meleeattack) {
 		for (;;)
 		{
-			frame.loop (4);
+			frame.loop ();
 			if (!(self->lefty == self->ad_meleeattack)) break;
 			// self.lefty = rint(random()*3);
 			F(OFS_RETURN) = qbi::rint(qbi::random() * 3.0f);
@@ -225,7 +225,7 @@ void ad_func_pushable_movement ()
 void ad_func_pushable_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_pushable_touch, 4);
+	const FnFrame frame (fnum::ad_func_pushable_touch);
 	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
@@ -320,7 +320,7 @@ void ad_func_pushable_touch ()
 void ad_func_pushable_pain (int ad_inflictor, int, float ad_damage)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_pushable_pain, 3);
+	const FnFrame frame (fnum::ad_func_pushable_pain);
 	const Ent self = game::self ();
 	float ad_loop_count = F(77147); // (read before written on a path: the VM's slot)
 	float t0;
@@ -343,7 +343,7 @@ void ad_func_pushable_pain (int ad_inflictor, int, float ad_damage)
 	// while(ad_loop_count < 4) {
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(ad_loop_count < 4.0f)) break;
 		// particle (ad_inflictor.origin, ad_vel*0.1, self.ad_bleedcolour + rint(random()*7), ad_damage);
 		v0 = ad_vel * 0.100000001f;
@@ -361,7 +361,7 @@ void ad_func_pushable_pain (int ad_inflictor, int, float ad_damage)
 void ad_func_pushable_death ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_pushable_death, 3);
+	const FnFrame frame (fnum::ad_func_pushable_death);
 	float t0;
 	int t1;
 	// if (!(self.spawnflags & ad_PUSH_DAMAGE)) {self.health = ad_MEGADEATH; return;}
@@ -470,7 +470,7 @@ void ad_func_pushable_death ()
 void ad_pushable_controller_think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pushable_controller_think, 10);
+	const FnFrame frame (fnum::ad_pushable_controller_think);
 	const Ent self = game::self ();
 	int t0, t1;
 	// self.think = ad_pushable_controller_think;
@@ -516,7 +516,7 @@ s458913:
 void ad_func_pushable_controller_setup ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_pushable_controller_setup, 2);
+	const FnFrame frame (fnum::ad_func_pushable_controller_setup);
 	const Ent self = game::self ();
 	int t0;
 	// if (!self.ad_attachment) self.ad_attachment = spawn();
@@ -552,7 +552,7 @@ void ad_func_pushable_controller_setup ()
 void ad_func_pushable_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_pushable_use, 3);
+	const FnFrame frame (fnum::ad_func_pushable_use);
 	float t0;
 	// if (self.ad_estate == ad_ESTATE_OFF) ad_entity_state_on();
 	if (E(G->self)->ad_estate == G->VR_ATT_DAGGER_)
@@ -575,7 +575,7 @@ void ad_func_pushable_use ()
 void ad_func_pushable_reset ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_pushable_reset, 4);
+	const FnFrame frame (fnum::ad_func_pushable_reset);
 	// if (self.spawnflags & ad_ENT_STARTOFF) return;
 	if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
 	{
@@ -595,7 +595,7 @@ void ad_func_pushable_reset ()
 void ad_func_pushable_off ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_pushable_off, 3);
+	const FnFrame frame (fnum::ad_func_pushable_off);
 	const Ent self = game::self ();
 	// if (self.ad_estate == ad_ESTATE_OFF) return;
 	if (self->ad_estate == G->VR_ATT_DAGGER_)
@@ -619,7 +619,7 @@ void ad_func_pushable_off ()
 void ad_func_pushable_on ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_pushable_on, 3);
+	const FnFrame frame (fnum::ad_func_pushable_on);
 	const Ent self = game::self ();
 	float t0;
 	// if (self.ad_estate == ad_ESTATE_ON) return;
@@ -665,7 +665,7 @@ void ad_func_pushable_on ()
 void ad_func_pushable ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_pushable, 1);
+	const FnFrame frame (fnum::ad_func_pushable);
 	float t0;
 	// if (ad_check_bmodel_keys()) return; // Check for bmodel errors
 	t0 = qc::ad_check_bmodel_keys() != 0.0f;

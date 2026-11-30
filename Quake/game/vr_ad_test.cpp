@@ -85,7 +85,7 @@ namespace qc
 int AD_TestSpawn (int xClass, int xSpawn, glm::vec3 xAt)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::AD_TestSpawn, 2);
+	const FnFrame frame (fnum::AD_TestSpawn);
 	int os, e;
 	// entity os = self;
 	os = G->self.ofs ();
@@ -109,7 +109,7 @@ int AD_TestSpawn (int xClass, int xSpawn, glm::vec3 xAt)
 void AD_TestTouch (int e, int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::AD_TestTouch, 6);
+	const FnFrame frame (fnum::AD_TestTouch);
 	int os, oo;
 	// entity os = self, oo = other;
 	os = G->self.ofs ();
@@ -130,7 +130,7 @@ void AD_TestTouch (int e, int p)
 // vr_ad_test.qc:44
 void AD_TestPelletPain (int, int, float)
 {
-	const FnFrame frame (fnum::AD_TestPelletPain, 1);
+	const FnFrame frame (fnum::AD_TestPelletPain);
 	// void(entity inflictor, entity attacker, float damage) AD_TestPelletPain = {};
 }
 
@@ -138,7 +138,7 @@ void AD_TestPelletPain (int, int, float)
 void AD_TestPelletReport ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::AD_TestPelletReport, 10);
+	const FnFrame frame (fnum::AD_TestPelletReport);
 	const Ent self = game::self ();
 	// 10000 - self.enemy.health, self.enemy.model));
 	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70449, "adhits: wid %g distance %g damage %g model %s\n"), self->weapon, self->speed, 10000.0f - E(self->enemy)->health, E(self->enemy)->model.bits ()));
@@ -153,7 +153,7 @@ void AD_TestPelletReport ()
 void AD_MenuAmmoReport ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::AD_MenuAmmoReport, 8);
+	const FnFrame frame (fnum::AD_MenuAmmoReport);
 	const Ent self = game::self ();
 	int box;
 	// entity box = self.enemy;
@@ -173,7 +173,7 @@ void AD_MenuAmmoReport ()
 void AD_HealthItemsTest (float request, int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::AD_HealthItemsTest, 4);
+	const FnFrame frame (fnum::AD_HealthItemsTest);
 	float clip, savedbits, savedhotspot, savedflags, k, eligible, amount, held, t0;
 	int os, oo, e, ternary, a;
 	// entity os = self, oo = other;
@@ -218,7 +218,7 @@ void AD_HealthItemsTest (float request, int p)
 	// while(k < 2)
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(k < 2.0f)) break;
 		// entity e = spawn();
 		e = QBUILTINI(qb::spawn);
@@ -329,7 +329,7 @@ void AD_HealthItemsTest (float request, int p)
 void AD_BuiltinsCheck (int xWhat, float xOk, int xDetail)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::AD_BuiltinsCheck, 2);
+	const FnFrame frame (fnum::AD_BuiltinsCheck);
 	int ternary;
 	// if(xOk) vr_adb_pass = vr_adb_pass + 1;
 	if (xOk != 0.0f)
@@ -358,7 +358,7 @@ void AD_BuiltinsCheck (int xWhat, float xOk, int xDetail)
 void AD_BuiltinsCheckF (int xWhat, float xGot, float xWant)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::AD_BuiltinsCheckF, 5);
+	const FnFrame frame (fnum::AD_BuiltinsCheckF);
 	float t0;
 	// AD_BuiltinsCheck(xWhat, xGot == xWant, sprintf("%g (want %g)", xGot, xWant));
 	t0 = xGot == xWant;
@@ -371,7 +371,7 @@ void AD_BuiltinsCheckF (int xWhat, float xGot, float xWant)
 int AD_BuiltinsSurface (int xWhat, glm::vec3 xFrom, glm::vec3 xDir, int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::AD_BuiltinsSurface, 7);
+	const FnFrame frame (fnum::AD_BuiltinsSurface);
 	float s, sky, t0, t1;
 	int tex;
 	// traceline(xFrom, xFrom + xDir * 4096, TRUE, p);
@@ -406,7 +406,7 @@ int AD_BuiltinsSurface (int xWhat, glm::vec3 xFrom, glm::vec3 xDir, int p)
 float AD_BuiltinsShift (float xNumber, float xQuantity)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::AD_BuiltinsShift, 3);
+	const FnFrame frame (fnum::AD_BuiltinsShift);
 	// return bitshift(xNumber, xQuantity);
 	return QBUILTINF(qb::bitshift, xNumber, xQuantity);
 }
@@ -415,7 +415,7 @@ float AD_BuiltinsShift (float xNumber, float xQuantity)
 void AD_BuiltinsTest (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::AD_BuiltinsTest, 5);
+	const FnFrame frame (fnum::AD_BuiltinsTest);
 	float i, s, t0;
 	int floor, wall, up, sky;
 	glm::vec3 o;
@@ -488,7 +488,7 @@ void AD_BuiltinsTest (int p)
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i <= 9.0f)) break;
 		QBUILTIN(qb::pointparticles, i, o, glm::vec3(0.0f, 0.0f, 1.0f), 2.0f);
 		i = i + 1.0f;
@@ -555,7 +555,7 @@ void AD_BuiltinsTest (int p)
 void AD_RulesTest (float request, int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::AD_RulesTest, 4);
+	const FnFrame frame (fnum::AD_RulesTest);
 	float kind, big, wid, ternary, ternary_77515, distance, ternary_77525, ternary_77526, ternary_77527, scope, wid_77541, h0, a0, beltHealth, beltArmor, beltPush, bareHealth, air, jump1, jump2, h, dShot, dNail, dBlow, dRocket, dBolt, adOne, ourOne, axe, s4, e4, n_77583, t0, t1, t2, t3, t4, t5, t6, t7;
 	int os, mainBefore, offBefore, standIn, upInst, box, report, g_, report_77524, g1, k1, k2, r1, offModel, model, boom, n, k, pyro, claw, g__77568, nail, rocket, standIn_77577, first, l, mon, item, art;
 	glm::vec3 ahead, dir, muzzle, ternary_77528, at, sg, ssg, v0, flat, mid, v0_77595;
@@ -863,14 +863,14 @@ void AD_RulesTest (float request, int p)
 		// while(kind < 4)
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(kind < 4.0f)) break;
 			// float big = 0;
 			big = 0.0f;
 			// while(big < 2)
 			for (;;)
 			{
-				frame.loop (2);
+				frame.loop ();
 				if (!(big < 2.0f)) break;
 				// entity box = spawn();
 				box = QBUILTINI(qb::spawn);
@@ -1585,7 +1585,7 @@ void AD_RulesTest (float request, int p)
 		l = QBUILTINI(qb::find, G->world, fld::classname, QSTR(70438, "trigger_ladder"));
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!l) break;
 			// n = n + 1;
 			n_77583 = n_77583 + 1.0f;

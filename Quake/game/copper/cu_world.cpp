@@ -70,7 +70,7 @@ Keys:
 void cu_worldspawn ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_worldspawn, 3);
+	const FnFrame frame (fnum::cu_worldspawn);
 	const Ent self = game::self ();
 	float t0;
 	// cu_lastspawn = world;
@@ -285,7 +285,7 @@ void cu_worldspawn ()
 // copper/cu_world.qc:229
 void cu_bodyqueue ()
 {
-	const FnFrame frame (fnum::cu_bodyqueue, 1);
+	const FnFrame frame (fnum::cu_bodyqueue);
 	// }
 }
 
@@ -293,7 +293,7 @@ void cu_bodyqueue ()
 void cu_InitBodyQueue ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_InitBodyQueue, 1);
+	const FnFrame frame (fnum::cu_InitBodyQueue);
 	float cu_i;
 	int cu_bq;
 	// cu_bq = spawn();
@@ -309,7 +309,7 @@ void cu_InitBodyQueue ()
 	// while (cu_i < 5)
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(cu_i < 5.0f)) break;
 		// cu_bq = spawn();
 		cu_bq = QBUILTINI(qb::spawn);
@@ -330,7 +330,7 @@ void cu_InitBodyQueue ()
 void cu_CopyToBodyQueue (int cu_ent)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_CopyToBodyQueue, 26);
+	const FnFrame frame (fnum::cu_CopyToBodyQueue);
 	// cu_bodyqueue_head.angles = cu_ent.angles;
 	Ent (G->cu_bodyqueue_head).set (&qfields::angles, E(cu_ent)->angles);
 	// cu_bodyqueue_head.model = cu_ent.model;

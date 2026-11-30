@@ -82,7 +82,7 @@ namespace qc
 void ending_for_coop ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ending_for_coop, 21);
+	const FnFrame frame (fnum::ending_for_coop);
 	const Ent self = game::self ();
 	// intermission_exittime = time + 10000000;    // never allow exit
 	G->intermission_exittime = G->time + 10000000.0f;
@@ -121,7 +121,7 @@ void ending_for_coop ()
 void xpackEnding ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::xpackEnding, 2);
+	const FnFrame frame (fnum::xpackEnding);
 	const Ent self = game::self ();
 	int cameraview;
 	// if(coop)
@@ -165,7 +165,7 @@ void xpackEnding ()
 void track_camera ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::track_camera, 6);
+	const FnFrame frame (fnum::track_camera);
 	const Ent self = game::self ();
 	glm::vec3 cameraAngle;
 	// cameraAngle = theActor.origin - self.origin;
@@ -188,7 +188,7 @@ void track_camera ()
 void move_camera (int)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::move_camera, 4);
+	const FnFrame frame (fnum::move_camera);
 	const Ent self = game::self ();
 	int cameraPoint;
 	glm::vec3 cameraAngle;
@@ -234,14 +234,14 @@ void move_camera (int)
 void ending_remove_stuff ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ending_remove_stuff, 4);
+	const FnFrame frame (fnum::ending_remove_stuff);
 	int curEnt;
 	// curEnt = find(world, classname, "ltrail_start");
 	curEnt = QBUILTINI(qb::find, G->world, fld::classname, QSTR(56611, "ltrail_start"));
 	// while(curEnt)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!curEnt) break;
 		// remove(curEnt);
 		QBUILTIN(qb::remove, curEnt);
@@ -272,7 +272,7 @@ void ending_remove_stuff ()
 void actor_run ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::actor_run, 2);
+	const FnFrame frame (fnum::actor_run);
 	const Ent self = game::self ();
 	int pointOne;
 	[[maybe_unused]] glm::vec3 dist;
@@ -336,7 +336,7 @@ void actor_run ()
 void actor_fire1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::actor_fire1, 14);
+	const FnFrame frame (fnum::actor_fire1);
 	const Ent self = game::self ();
 	// void() actor_fire1 =[$rockatt1, actor_fire2 ]
 	QCPP_STATE(107.0f, G->actor_fire2);
@@ -374,7 +374,7 @@ void actor_fire1 ()
 void actor_fire2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::actor_fire2, 9);
+	const FnFrame frame (fnum::actor_fire2);
 	const Ent self = game::self ();
 	// void() actor_fire2 =[$rockatt2, actor_fire3 ]
 	QCPP_STATE(108.0f, G->actor_fire3);
@@ -388,7 +388,7 @@ void actor_fire2 ()
 void actor_fire3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::actor_fire3, 5);
+	const FnFrame frame (fnum::actor_fire3);
 	const Ent self = game::self ();
 	// void() actor_fire3 =[$rockatt3, actor_fire4 ] {self.nextthink=time+0.15;};
 	QCPP_STATE(109.0f, G->actor_fire4);
@@ -399,7 +399,7 @@ void actor_fire3 ()
 void actor_fire4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::actor_fire4, 5);
+	const FnFrame frame (fnum::actor_fire4);
 	const Ent self = game::self ();
 	// void() actor_fire4 =[$rockatt4, actor_fire5 ] {self.nextthink=time+0.15;};
 	QCPP_STATE(110.0f, G->actor_fire5);
@@ -410,7 +410,7 @@ void actor_fire4 ()
 void actor_fire5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::actor_fire5, 5);
+	const FnFrame frame (fnum::actor_fire5);
 	const Ent self = game::self ();
 	// void() actor_fire5 =[$rockatt5, actor_fire6 ]
 	QCPP_STATE(111.0f, G->actor_fire6);
@@ -433,7 +433,7 @@ void actor_fire5 ()
 void actor_fire6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::actor_fire6, 7);
+	const FnFrame frame (fnum::actor_fire6);
 	const Ent self = game::self ();
 	// void() actor_fire6 =[$rockatt6, actor_fire7 ]
 	QCPP_STATE(112.0f, G->actor_fire7);
@@ -446,7 +446,7 @@ void actor_fire6 ()
 void actor_fire7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::actor_fire7, 5);
+	const FnFrame frame (fnum::actor_fire7);
 	const Ent self = game::self ();
 	// void() actor_fire7 =[$stand1,  actor_fire8 ] {self.nextthink=time+0.15;};
 	QCPP_STATE(12.0f, G->actor_fire8);
@@ -457,7 +457,7 @@ void actor_fire7 ()
 void actor_fire8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::actor_fire8, 5);
+	const FnFrame frame (fnum::actor_fire8);
 	const Ent self = game::self ();
 	// void() actor_fire8 =[$stand2,  actor_fire9 ] {self.nextthink=time+0.15;};
 	QCPP_STATE(13.0f, G->actor_fire9);
@@ -468,7 +468,7 @@ void actor_fire8 ()
 void actor_fire9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::actor_fire9, 5);
+	const FnFrame frame (fnum::actor_fire9);
 	const Ent self = game::self ();
 	// void() actor_fire9 =[$stand3,  actor_fire10 ] {self.nextthink=time+0.15;};
 	QCPP_STATE(14.0f, G->actor_fire10);
@@ -479,7 +479,7 @@ void actor_fire9 ()
 void actor_fire10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::actor_fire10, 5);
+	const FnFrame frame (fnum::actor_fire10);
 	const Ent self = game::self ();
 	// void() actor_fire10 =[$stand4, actor_fire11 ] {self.nextthink=time+0.15;};
 	QCPP_STATE(15.0f, G->actor_fire11);
@@ -490,7 +490,7 @@ void actor_fire10 ()
 void actor_fire11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::actor_fire11, 5);
+	const FnFrame frame (fnum::actor_fire11);
 	const Ent self = game::self ();
 	// void() actor_fire11 =[$stand5, actor_fire12 ] {self.nextthink=time+0.15;};
 	QCPP_STATE(16.0f, G->actor_fire12);
@@ -501,7 +501,7 @@ void actor_fire11 ()
 void actor_fire12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::actor_fire12, 5);
+	const FnFrame frame (fnum::actor_fire12);
 	const Ent self = game::self ();
 	// void() actor_fire12 =[$stand1, actor_fire13 ] {self.nextthink=time+0.15;};
 	QCPP_STATE(12.0f, G->actor_fire13);
@@ -512,7 +512,7 @@ void actor_fire12 ()
 void actor_fire13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::actor_fire13, 5);
+	const FnFrame frame (fnum::actor_fire13);
 	const Ent self = game::self ();
 	// void() actor_fire13 =[$stand2, actor_fire14 ] {self.nextthink=time+0.15;};
 	QCPP_STATE(13.0f, G->actor_fire14);
@@ -523,7 +523,7 @@ void actor_fire13 ()
 void actor_fire14 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::actor_fire14, 5);
+	const FnFrame frame (fnum::actor_fire14);
 	const Ent self = game::self ();
 	// void() actor_fire14 =[$stand3, actor_fire15 ] {self.nextthink=time+0.15;};
 	QCPP_STATE(14.0f, G->actor_fire15);
@@ -534,7 +534,7 @@ void actor_fire14 ()
 void actor_fire15 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::actor_fire15, 5);
+	const FnFrame frame (fnum::actor_fire15);
 	const Ent self = game::self ();
 	// void() actor_fire15 =[$stand4, actor_fire16 ] {self.nextthink=time+0.15;};
 	QCPP_STATE(15.0f, G->actor_fire16);
@@ -545,7 +545,7 @@ void actor_fire15 ()
 void actor_fire16 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::actor_fire16, 5);
+	const FnFrame frame (fnum::actor_fire16);
 	const Ent self = game::self ();
 	// void() actor_fire16 =[$stand5, actor_fire17 ] {self.nextthink=time+0.15;};
 	QCPP_STATE(16.0f, G->actor_fire17);
@@ -556,7 +556,7 @@ void actor_fire16 ()
 void actor_fire17 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::actor_fire17, 5);
+	const FnFrame frame (fnum::actor_fire17);
 	const Ent self = game::self ();
 	// void() actor_fire17 =[$stand1, actor_fire18 ] {self.nextthink=time+0.15;};
 	QCPP_STATE(12.0f, G->actor_fire18);
@@ -567,7 +567,7 @@ void actor_fire17 ()
 void actor_fire18 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::actor_fire18, 5);
+	const FnFrame frame (fnum::actor_fire18);
 	const Ent self = game::self ();
 	// void() actor_fire18 =[$stand2, actor_fire19 ] {self.nextthink=time+0.15;};
 	QCPP_STATE(13.0f, G->actor_fire19);
@@ -578,7 +578,7 @@ void actor_fire18 ()
 void actor_fire19 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::actor_fire19, 5);
+	const FnFrame frame (fnum::actor_fire19);
 	const Ent self = game::self ();
 	// void() actor_fire19 =[$stand3, actor_fire20 ] {self.nextthink=time+0.15;};
 	QCPP_STATE(14.0f, G->actor_fire20);
@@ -589,7 +589,7 @@ void actor_fire19 ()
 void actor_fire20 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::actor_fire20, 5);
+	const FnFrame frame (fnum::actor_fire20);
 	const Ent self = game::self ();
 	// void() actor_fire20 =[$stand4, actor_fire21 ] {self.nextthink=time+0.15;};
 	QCPP_STATE(15.0f, G->actor_fire21);
@@ -600,7 +600,7 @@ void actor_fire20 ()
 void actor_fire21 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::actor_fire21, 6);
+	const FnFrame frame (fnum::actor_fire21);
 	const Ent self = game::self ();
 	// void() actor_fire21 =[$stand5, actor_control ]
 	QCPP_STATE(16.0f, G->actor_control);
@@ -615,7 +615,7 @@ void actor_fire21 ()
 void actor_teleport ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::actor_teleport, 2);
+	const FnFrame frame (fnum::actor_teleport);
 	const Ent self = game::self ();
 	// spawn_tfog(self.origin);
 	qc::spawn_tfog(self->origin);
@@ -632,7 +632,7 @@ void actor_teleport ()
 void actor_control ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::actor_control, 2);
+	const FnFrame frame (fnum::actor_control);
 	const Ent self = game::self ();
 	// if(actorStage == STAGE_START)
 	if (G->actorStage == G->cVR_OffHand)
@@ -732,7 +732,7 @@ void actor_control ()
 void spawn_actor (int)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::spawn_actor, 1);
+	const FnFrame frame (fnum::spawn_actor);
 	const Ent self = game::self ();
 	int pointOne;
 	// theActor = spawn();

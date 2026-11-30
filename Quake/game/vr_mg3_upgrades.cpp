@@ -58,7 +58,7 @@ namespace qc
 float MG3_UpgradeFlag ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_UpgradeFlag, 2);
+	const FnFrame frame (fnum::MG3_UpgradeFlag);
 	// if(mapname == "map1") return 1;
 	if (QCPP_SEQ(G->mapname, QSTR(55736, "map1")))
 	{
@@ -144,7 +144,7 @@ float MG3_UpgradeFlag ()
 float MG3_ApplyUpgrade (float kind, int client)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_ApplyUpgrade, 2);
+	const FnFrame frame (fnum::MG3_ApplyUpgrade);
 	float cap;
 	int oo;
 	// if(kind == MG3_UPGRADE_HEALTH) {
@@ -197,7 +197,7 @@ float MG3_ApplyUpgrade (float kind, int client)
 void MG3_UpgradeTouch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_UpgradeTouch, 3);
+	const FnFrame frame (fnum::MG3_UpgradeTouch);
 	float t1 = F(80529); // (read before written on a path: the VM's slot)
 	float mask, newmax;
 	int os, oo, t0;
@@ -281,7 +281,7 @@ void MG3_UpgradeTouch ()
 void MG3_UpgradeStart ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_UpgradeStart, 4);
+	const FnFrame frame (fnum::MG3_UpgradeStart);
 	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Player()) { self.nextthink = time + 0.1; return; }
@@ -310,7 +310,7 @@ void MG3_UpgradeStart ()
 void MG3_UpgradeSpawn (float kind, int mdl, int owned, int snd, int name)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_UpgradeSpawn, 1);
+	const FnFrame frame (fnum::MG3_UpgradeSpawn);
 	const Ent self = game::self ();
 	float t0, t1;
 	// if(!MG3_Campaign())
@@ -375,7 +375,7 @@ Dawn of the Machine: health capacity upgrade (+10 health capacity, once per map;
 void item_upgrade_health ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::item_upgrade_health, 6);
+	const FnFrame frame (fnum::item_upgrade_health);
 	// void() item_upgrade_health = { MG3_UpgradeSpawn(MG3_UPGRADE_HEALTH, "progs/item_h_player.mdl", "", "player/tornoff2.wav", "$mg3_qc_upgrade_health"); };
 	F(OFS_PARM0) = G->cVR_OffHand;
 	I(OFS_PARM1) = QSTR(55762, "progs/item_h_player.mdl");
@@ -392,7 +392,7 @@ Dawn of the Machine: shell capacity upgrade (+10 shells capacity, once per map; 
 void item_upgrade_shells ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::item_upgrade_shells, 6);
+	const FnFrame frame (fnum::item_upgrade_shells);
 	// void() item_upgrade_shells = { MG3_UpgradeSpawn(AID_SHELLS, "progs/backpackshells.mdl", "owned/mg3/progs/backpackshells.mdl", "weapons/lock4.wav", "$mg3_qc_upgr
 	F(OFS_PARM0) = G->TRUE_;
 	I(OFS_PARM1) = QSTR(55765, "progs/backpackshells.mdl");
@@ -409,7 +409,7 @@ Dawn of the Machine: nail capacity upgrade (+10 nails capacity, once per map; fi
 void item_upgrade_nails ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::item_upgrade_nails, 6);
+	const FnFrame frame (fnum::item_upgrade_nails);
 	// void() item_upgrade_nails = { MG3_UpgradeSpawn(AID_NAILS, "progs/backpacknails.mdl", "owned/mg3/progs/backpacknails.mdl", "weapons/lock4.wav", "$mg3_qc_upgrade_
 	F(OFS_PARM0) = G->VR_ATT_DAGGER_;
 	I(OFS_PARM1) = QSTR(55768, "progs/backpacknails.mdl");
@@ -426,7 +426,7 @@ Dawn of the Machine: rocket capacity upgrade (+10 rockets capacity, once per map
 void item_upgrade_rockets ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::item_upgrade_rockets, 6);
+	const FnFrame frame (fnum::item_upgrade_rockets);
 	// void() item_upgrade_rockets = { MG3_UpgradeSpawn(AID_ROCKETS, "progs/backpacker.mdl", "owned/mg3/progs/backpacker.mdl", "weapons/lock4.wav", "$mg3_qc_upgrade_ro
 	F(OFS_PARM0) = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 	I(OFS_PARM1) = QSTR(55771, "progs/backpacker.mdl");
@@ -443,7 +443,7 @@ Dawn of the Machine: cell capacity upgrade (+10 cells capacity, once per map; fi
 void item_upgrade_cells ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::item_upgrade_cells, 6);
+	const FnFrame frame (fnum::item_upgrade_cells);
 	// void() item_upgrade_cells = { MG3_UpgradeSpawn(AID_CELLS, "progs/backpackcells.mdl", "owned/mg3/progs/backpackcells.mdl", "weapons/lock4.wav", "$mg3_qc_upgrade_
 	F(OFS_PARM0) = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
 	I(OFS_PARM1) = QSTR(55774, "progs/backpackcells.mdl");

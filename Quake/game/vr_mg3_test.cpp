@@ -97,7 +97,7 @@ namespace qc
 void MG3_T_Report ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_T_Report, 4);
+	const FnFrame frame (fnum::MG3_T_Report);
 	int p;
 	// entity p = VR_Player();
 	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
@@ -127,7 +127,7 @@ void MG3_T_Report ()
 void MG3_T_Caps ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_T_Caps, 4);
+	const FnFrame frame (fnum::MG3_T_Caps);
 	float mh, mega, s, n, r, c, healed, t0, t1;
 	int p;
 	// entity p = VR_Player(); if(!p) return;
@@ -216,7 +216,7 @@ void MG3_T_Caps ()
 float MG3_T_IsUpgrade (int c)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_T_IsUpgrade, 10);
+	const FnFrame frame (fnum::MG3_T_IsUpgrade);
 	float t0;
 	// return c == "item_upgrade_health" || c == "item_upgrade_shells" || c == "item_upgrade_nails" || c == "item_upgrade_rockets"
 	t0 = QCPP_SEQ(c, QSTR(61650, "item_upgrade_health")) || QCPP_SEQ(c, QSTR(61651, "item_upgrade_shells"));
@@ -230,7 +230,7 @@ float MG3_T_IsUpgrade (int c)
 void MG3_T_Collect ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_T_Collect, 4);
+	const FnFrame frame (fnum::MG3_T_Collect);
 	float flag, h0, s0, n0, r0, c0, hadH, hadS, hadN, hadR, hadC, found, taken, faded, kinds, bit, k, ternary, ternary_77521, ternary_77522, ternary_77523, ternary_77524, ternary_77525, ternary_77526, ternary_77527, ternary_77528, t1, t2;
 	int p, e, nx, ternary_77520, t0;
 	// entity p = VR_Player(); if(!p) return;
@@ -270,7 +270,7 @@ void MG3_T_Collect ()
 	// while(e) {
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// entity nx = nextent(e);
 		nx = QBUILTINI(qb::nextent, e);
@@ -296,7 +296,7 @@ void MG3_T_Collect ()
 			// while(k > 0) { bit *= 2; k--; }
 			for (;;)
 			{
-				frame.loop (2);
+				frame.loop ();
 				if (!(k > 0.0f)) break;
 				bit = bit * 2.0f;
 				k = k + -1.0f;
@@ -503,7 +503,7 @@ void MG3_T_Collect ()
 // vr_mg3_test.qc:96
 int MG3_T_Sink (int tname)
 {
-	const FnFrame frame (fnum::MG3_T_Sink, 2);
+	const FnFrame frame (fnum::MG3_T_Sink);
 	// entity(string tname) MG3_T_Sink = { return MG_T_NewSink(tname); };
 	return qc::MG_T_NewSink(tname);
 }
@@ -512,7 +512,7 @@ int MG3_T_Sink (int tname)
 float MG3_T_SinkCount (int tname)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_T_SinkCount, 4);
+	const FnFrame frame (fnum::MG3_T_SinkCount);
 	float ternary;
 	int e;
 	// float(string tname) MG3_T_SinkCount = { entity e = find(world, targetname, tname); return e ? e.cnt : -1; };
@@ -530,7 +530,7 @@ float MG3_T_SinkCount (int tname)
 int MG3_T_Spawn (int cls_)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_T_Spawn, 1);
+	const FnFrame frame (fnum::MG3_T_Spawn);
 	int e;
 	// entity e = spawn(); e.classname = cls;
 	e = QBUILTINI(qb::spawn);
@@ -545,7 +545,7 @@ int MG3_T_Spawn (int cls_)
 void MG3_T_Touch (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_T_Touch, 7);
+	const FnFrame frame (fnum::MG3_T_Touch);
 	int os, oo;
 	// void(entity e) MG3_T_Touch = { entity os = self, oo = other; self = e; other = MG3_T_player; activator = MG3_T_player; e.touch(); self = os; other = oo; };
 	os = G->self.ofs ();
@@ -562,7 +562,7 @@ void MG3_T_Touch (int e)
 void MG3_T_Use (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_T_Use, 5);
+	const FnFrame frame (fnum::MG3_T_Use);
 	int os;
 	// void(entity e) MG3_T_Use = { entity os = self; self = e; activator = MG3_T_player; e.use(); self = os; };
 	os = G->self.ofs ();
@@ -576,7 +576,7 @@ void MG3_T_Use (int e)
 void MG3_T_TriggersLate ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_T_TriggersLate, 3);
+	const FnFrame frame (fnum::MG3_T_TriggersLate);
 	float t1 = F(86274); // (read before written on a path: the VM's slot)
 	float t0;
 	int p;
@@ -614,7 +614,7 @@ void MG3_T_TriggersLate ()
 void MG3_T_Triggers ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_T_Triggers, 4);
+	const FnFrame frame (fnum::MG3_T_Triggers);
 	float n, moved, open, want, rn, rok, toggles, good, pf, h1, ternary, g1, t0;
 	int p, e, t, os, d1, d2, m, mt, t4;
 	glm::vec3 keep, c;
@@ -642,7 +642,7 @@ void MG3_T_Triggers ()
 	// while(e) {
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// vector c = (e.absmin + e.absmax) * 0.5;
 		c = (E(e)->absmin + E(e)->absmax) * 0.5f;
@@ -707,14 +707,14 @@ void MG3_T_Triggers ()
 	// while(e) {
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// entity t = find(world, targetname, e.target);
 		t = QBUILTINI(qb::find, G->world, fld::targetname, E(e)->target.bits ());
 		// while(t) {
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!t) break;
 			// t.MG3_T_want = 10 + t.state; // unchanged
 			t4 = QCPP_ADDRESS(t, fld::MG3_T_want, 348638);
@@ -776,7 +776,7 @@ void MG3_T_Triggers ()
 		// while(t) {
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!t) break;
 			// if(t.MG3_T_want == 1 && t.state != STATE_DOWN && t.state != STATE_BOTTOM) good = FALSE;
 			t0 = E(t)->MG3_T_want == 1.0f;
@@ -1014,7 +1014,7 @@ void MG3_T_Triggers ()
 	// while(m && !((m.flags & FL_MONSTER) && m.health > 0)) m = nextent(m);
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (m)
 		{
 			t0 = (float)((int)E(m)->flags & (int)G->FL_MONSTER_);
@@ -1060,7 +1060,7 @@ void MG3_T_Triggers ()
 void MG3_T_RepeatersLate ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_T_RepeatersLate, 6);
+	const FnFrame frame (fnum::MG3_T_RepeatersLate);
 	float t1 = F(86274); // (read before written on a path: the VM's slot)
 	float left, fired, done, t0;
 	int e;
@@ -1072,7 +1072,7 @@ void MG3_T_RepeatersLate ()
 	// while(e) { left++; if(e.MG3_explosions > 0) fired++; e = find(e, classname, "trigger_explosion_repeater"); }
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		left = left + 1.0f;
 		if (E(e)->MG3_explosions > 0.0f)
@@ -1115,7 +1115,7 @@ void MG3_T_RepeatersLate ()
 void MG3_T_Repeaters ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_T_Repeaters, 4);
+	const FnFrame frame (fnum::MG3_T_Repeaters);
 	int p, e, nx;
 	// entity p = VR_Player(); if(!p) return;
 	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
@@ -1135,7 +1135,7 @@ void MG3_T_Repeaters ()
 	// while(e) {
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// entity nx = find(e, classname, "trigger_explosion_repeater");
 		nx = QBUILTINI(qb::find, e, fld::classname, QSTR(61704, "trigger_explosion_repeater"));
@@ -1164,7 +1164,7 @@ void MG3_T_Repeaters ()
 void MG3_T_KeysLate ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_T_KeysLate, 2);
+	const FnFrame frame (fnum::MG3_T_KeysLate);
 	float t1 = F(86274); // (read before written on a path: the VM's slot)
 	float woken, on, t0;
 	int p, b;
@@ -1180,7 +1180,7 @@ void MG3_T_KeysLate ()
 		// while(b) { if(b.MG3_T_mark && b.enemy) woken++; b = find(b, targetname, MG3_T_aggro_name); }
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!b) break;
 			t0 = E(b)->MG3_T_mark;
 			t1 = E(b)->enemy.bits ();
@@ -1230,7 +1230,7 @@ void MG3_T_KeysLate ()
 void MG3_T_Keys ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_T_Keys, 4);
+	const FnFrame frame (fnum::MG3_T_Keys);
 	float relays, full, due, hits, bad, early, pre, fired, t0;
 	int p, m, r, b, os, e, t1;
 	// entity p = VR_Player(); if(!p) return;
@@ -1252,7 +1252,7 @@ void MG3_T_Keys ()
 	// while(m) {
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!m) break;
 		// if((m.flags & FL_MONSTER) && m.health > 0 && m.health_target != string_null) {
 		t0 = (float)((int)E(m)->flags & (int)G->FL_MONSTER_);
@@ -1296,7 +1296,7 @@ void MG3_T_Keys ()
 		// while(r) { if(r.classname == "trigger_health_relay") { relays++; r.target = "mg3tt_health"; } r = find(r, targetname, m.health_target); }
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!r) break;
 			if (QCPP_SEQ(E(r)->classname, QSTR(56907, "trigger_health_relay")))
 			{
@@ -1320,7 +1320,7 @@ void MG3_T_Keys ()
 		// while(m.health > full * 0.3 && hits < 40) {
 		for (;;)
 		{
-			frame.loop (6);
+			frame.loop ();
 			t0 = E(m)->health > (full * 0.300000012f);
 			t1 = QI(hits < 40.0f);
 			if (!(t0 && QF(t1))) break;
@@ -1331,7 +1331,7 @@ void MG3_T_Keys ()
 			// while(r) { if(r.classname == "trigger_health_relay" && pre < r.health) due++; r = find(r, targetname, m.health_target); }
 			for (;;)
 			{
-				frame.loop (1);
+				frame.loop ();
 				if (!r) break;
 				t0 = QCPP_SEQ(E(r)->classname, QSTR(56907, "trigger_health_relay"));
 				if (QI(t0))
@@ -1392,7 +1392,7 @@ void MG3_T_Keys ()
 	// while(m && !((m.flags & FL_MONSTER) && m.health > 0 && !m.enemy && m.aggro_target != string_null && find(world, targetname, m.aggro_target))) m = nextent(m);
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (m)
 		{
 			t0 = (float)((int)E(m)->flags & (int)G->FL_MONSTER_);
@@ -1434,7 +1434,7 @@ void MG3_T_Keys ()
 		// while(b) { if(b != m && !b.enemy && b.use) { b.MG3_T_mark = TRUE; MG3_T_aggro_n++; } b = find(b, targetname, m.aggro_target); }
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!b) break;
 			t0 = b != m;
 			if (QI(t0))
@@ -1490,7 +1490,7 @@ void MG3_T_Keys ()
 int MG3_T_Take (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_T_Take, 6);
+	const FnFrame frame (fnum::MG3_T_Take);
 	int os, oo;
 	// entity os = self, oo = other;
 	os = G->self.ofs ();
@@ -1518,7 +1518,7 @@ int MG3_T_Take (int e)
 float MG3_T_LavaHurts (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_T_LavaHurts, 15);
+	const FnFrame frame (fnum::MG3_T_LavaHurts);
 	float h, h2;
 	int os;
 	// entity os = self;
@@ -1551,7 +1551,7 @@ float MG3_T_LavaHurts (int p)
 void MG3_T_Items ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_T_Items, 4);
+	const FnFrame frame (fnum::MG3_T_Items);
 	float t2 = F(86274); // (read before written on a path: the VM's slot)
 	float n, hidden, rn, rok, good, wantz, before, t30, during, after, sf, megas, hid;
 	int p, e, dest, ternary, ternary_77515, os, kt, first, os2, t0;
@@ -1626,7 +1626,7 @@ void MG3_T_Items ()
 		// while(e) { if(e.model == string_null) hidden++; else { MG3_T_Take(e); n++; } e = find(e, classname, "item_armor_shard"); }
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!e) break;
 			if (QCPP_SEQ(E(e)->model, G->string_null))
 			{
@@ -1685,7 +1685,7 @@ void MG3_T_Items ()
 	// while(e) {
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if((e.classname == "item_draught_insight" || e.classname == "item_draught_stupor") && e.model != string_null) {
 		t0 = QI(QCPP_SEQ(E(e)->classname, QSTR(61731, "item_draught_insight")));
@@ -1786,7 +1786,7 @@ void MG3_T_Items ()
 	// while(e && e.model == string_null) e = find(e, classname, "item_artifact_lavasuit");
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (e)
 		{
 			t0 = QI(QCPP_SEQ(E(e)->model, G->string_null));
@@ -1877,7 +1877,7 @@ void MG3_T_Items ()
 		megas = 0.0f;
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!e) break;
 			if ((float)((int)E(e)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 			{
@@ -1896,7 +1896,7 @@ void MG3_T_Items ()
 	// while(e) { if(e.use == MG3_ItemSpawn && e.model == string_null) { hid++; if(!first) first = e; } e = nextent(e); }
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		t0 = QI(E(e)->use == G->MG3_ItemSpawn);
 		if (t0)
@@ -1942,7 +1942,7 @@ void MG3_T_Items ()
 void MG3_T_Runes ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_T_Runes, 4);
+	const FnFrame frame (fnum::MG3_T_Runes);
 	float sf, n, bit;
 	int t1 = I(86274); // (read before written on a path: the VM's slot)
 	int p, e, os, t0;
@@ -1963,7 +1963,7 @@ void MG3_T_Runes ()
 	// while(e) {
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if(e.model == string_null && e.use == MG3_ItemSpawn) { entity os = self; self = e; e.use(); self = os; }
 		t0 = QI(QCPP_SEQ(E(e)->model, G->string_null));
@@ -2006,7 +2006,7 @@ void MG3_T_Runes ()
 float MG3_T_DoorOpen (int door)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_T_DoorOpen, 6);
+	const FnFrame frame (fnum::MG3_T_DoorOpen);
 	float t1 = F(86274); // (read before written on a path: the VM's slot)
 	float open, all;
 	int d, t0;
@@ -2018,7 +2018,7 @@ float MG3_T_DoorOpen (int door)
 	// while(d) { if(d.classname == "door") { all++; if(d.state == STATE_TOP || d.state == STATE_UP) open++; } d = find(d, targetname, door); }
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!d) break;
 		if (QCPP_SEQ(E(d)->classname, QSTR(55536, "door")))
 		{
@@ -2048,7 +2048,7 @@ float MG3_T_DoorOpen (int door)
 void MG3_T_HubLate ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_T_HubLate, 2);
+	const FnFrame frame (fnum::MG3_T_HubLate);
 	float t1 = F(86274); // (read before written on a path: the VM's slot)
 	float r1, r2, r3, r4, ex, t0;
 	// VR_Test_Begin("mg3test");
@@ -2094,7 +2094,7 @@ void MG3_T_HubLate ()
 void MG3_T_Hub ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_T_Hub, 4);
+	const FnFrame frame (fnum::MG3_T_Hub);
 	int p, e;
 	// entity p = VR_Player(); if(!p) return;
 	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
@@ -2117,7 +2117,7 @@ void MG3_T_Hub ()
 void MG3_T_RuneReport ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_T_RuneReport, 6);
+	const FnFrame frame (fnum::MG3_T_RuneReport);
 	float mon, items, inter, corpses, t0, t1;
 	int e;
 	// float mon = 0, items = 0, inter = 0, corpses = 0;
@@ -2130,7 +2130,7 @@ void MG3_T_RuneReport ()
 	// while(e) {
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if(((e.flags & FL_MONSTER) && !e.vr_corpse_placed) || e.MG_deferred) mon++;
 		t0 = (float)((int)E(e)->flags & (int)G->FL_MONSTER_);
@@ -2173,7 +2173,7 @@ void MG3_T_RuneReport ()
 float MG3_T_Named (int tname)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_T_Named, 4);
+	const FnFrame frame (fnum::MG3_T_Named);
 	float t0;
 	// float(string tname) MG3_T_Named = { return !!find(world, targetname, tname); };
 	t0 = QCPP_ENOT(QBUILTINI(qb::find, G->world, fld::targetname, tname));
@@ -2184,7 +2184,7 @@ float MG3_T_Named (int tname)
 void MG3_T_Skill (int msg)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_T_Skill, 4);
+	const FnFrame frame (fnum::MG3_T_Skill);
 	int t0 = I(86271); // (read before written on a path: the VM's slot)
 	int b;
 	// entity b = find(world, classname, "trigger_relay_setskill");
@@ -2192,7 +2192,7 @@ void MG3_T_Skill (int msg)
 	// while(b && b.message != msg) b = find(b, classname, "trigger_relay_setskill");
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (b)
 		{
 			t0 = QI(QCPP_SNE(E(b)->message, msg));
@@ -2213,7 +2213,7 @@ void MG3_T_Skill (int msg)
 void MG3_T_SkillButtons ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_T_SkillButtons, 4);
+	const FnFrame frame (fnum::MG3_T_SkillButtons);
 	float t0, t1, t2;
 	int p;
 	// entity p = VR_Player(); if(!p) return;
@@ -2285,7 +2285,7 @@ void MG3_T_SkillButtons ()
 // vr_mg3_test.qc:520
 void MG3_T_Holster (int p, float slot, float wid)
 {
-	const FnFrame frame (fnum::MG3_T_Holster, 4);
+	const FnFrame frame (fnum::MG3_T_Holster);
 	int wi, m;
 	// entity wi = WeaponInst_Carried(wid, 1, 0);
 	wi = qc::WeaponInst_Carried(wid, 1.0f, 0.0f);
@@ -2346,7 +2346,7 @@ void MG3_T_Holster (int p, float slot, float wid)
 void MG3_T_SeedLoadout ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_T_SeedLoadout, 4);
+	const FnFrame frame (fnum::MG3_T_SeedLoadout);
 	int p;
 	// entity p = VR_Player(); if(!p) return;
 	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
@@ -2380,7 +2380,7 @@ void MG3_T_SeedLoadout ()
 void MG3_T_CheckLoadout ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_T_CheckLoadout, 4);
+	const FnFrame frame (fnum::MG3_T_CheckLoadout);
 	float t1 = F(86274); // (read before written on a path: the VM's slot)
 	float ssg, ternary, t0;
 	int p;
@@ -2469,7 +2469,7 @@ void MG3_T_CheckLoadout ()
 void MG3_T_BNDamage ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_T_BNDamage, 4);
+	const FnFrame frame (fnum::MG3_T_BNDamage);
 	float t0 = F(86271); // (read before written on a path: the VM's slot)
 	float mh, dealt, taken, bn, ternary, ternary_77506, t1;
 	int p, m;
@@ -2486,7 +2486,7 @@ void MG3_T_BNDamage ()
 	// while(m && !((m.flags & FL_MONSTER) && m.health > 100 && m.takedamage)) m = nextent(m);
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (m)
 		{
 			t0 = (float)((int)E(m)->flags & (int)G->FL_MONSTER_);
@@ -2560,7 +2560,7 @@ void MG3_T_BNDamage ()
 void MG3_T_RouteReport ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_T_RouteReport, 4);
+	const FnFrame frame (fnum::MG3_T_RouteReport);
 	float t0, t1, t2, t3;
 	int p;
 	// entity p = VR_Player(); if(!p) return;
@@ -2605,7 +2605,7 @@ void MG3_T_RouteReport ()
 int MG3_T_RouteMap (float i)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_T_RouteMap, 2);
+	const FnFrame frame (fnum::MG3_T_RouteMap);
 	// if(i == 1) return "start"; if(i == 2) return "map1"; if(i == 3) return "map2"; if(i == 4) return "map2b";
 	if (i == 1.0f)
 	{
@@ -2695,7 +2695,7 @@ int MG3_T_RouteMap (float i)
 void MG3_T_RouteWalk (float m, float nth)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_T_RouteWalk, 4);
+	const FnFrame frame (fnum::MG3_T_RouteWalk);
 	float t0;
 	int p, dest, cl_;
 	// entity p = VR_Player(); if(!p) return;
@@ -2715,7 +2715,7 @@ void MG3_T_RouteWalk (float m, float nth)
 		// while(cl && cl.map != dest) cl = find(cl, classname, "trigger_changelevel");
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (cl_)
 			{
 				t0 = QCPP_SNE(E(cl_)->map, dest);
@@ -2731,7 +2731,7 @@ void MG3_T_RouteWalk (float m, float nth)
 			cl_ = QBUILTINI(qb::find, cl_, fld::classname, QSTR(55380, "trigger_changelevel"));
 			for (;;)
 			{
-				frame.loop (1);
+				frame.loop ();
 				if (cl_)
 				{
 					t0 = QCPP_SNE(E(cl_)->map, dest);
@@ -2769,7 +2769,7 @@ void MG3_T_RouteWalk (float m, float nth)
 void MG3_T_RouteFrame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_T_RouteFrame, 2);
+	const FnFrame frame (fnum::MG3_T_RouteFrame);
 	float request, t0, t1;
 	int p, b, pr;
 	// float request = cvar_hget(cvarh_vr_mg3_test);
@@ -2823,7 +2823,7 @@ void MG3_T_RouteFrame ()
 		// while(b && stof(b.message) != request - 40) b = find(b, classname, "trigger_setskill");
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (b)
 			{
 				QBUILTIN(qb::stof, E(b)->message.bits ());
@@ -2894,7 +2894,7 @@ void MG3_T_RouteFrame ()
 void MG3_T_PressButton (float k)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_T_PressButton, 4);
+	const FnFrame frame (fnum::MG3_T_PressButton);
 	float n;
 	int t1 = I(86274); // (read before written on a path: the VM's slot)
 	int p, b, t0;
@@ -2907,7 +2907,7 @@ void MG3_T_PressButton (float k)
 	// while(b) {
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!b) break;
 		// if(b.classname == "func_button" || b.classname == "func_axe_button") { if(n == k) break; n = n + 1; }
 		t0 = QI(QCPP_SEQ(E(b)->classname, QSTR(54047, "func_button")));
@@ -2953,7 +2953,7 @@ void MG3_T_PressButton (float k)
 void MG3_T_KillMonster (float k)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_T_KillMonster, 4);
+	const FnFrame frame (fnum::MG3_T_KillMonster);
 	float n, t0;
 	int p, m, bomb;
 	glm::vec3 kmid;
@@ -2966,7 +2966,7 @@ void MG3_T_KillMonster (float k)
 	// while(m) {
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!m) break;
 		// if(substring(m.classname, 0, 8) == "monster_") { if(n == k) break; n = n + 1; }
 		t0 = QCPP_SEQ(QBUILTINI(qb::substring, E(m)->classname.bits (), 0.0f, 8.0f), QSTR(57159, "monster_"));
@@ -3018,7 +3018,7 @@ void MG3_T_KillMonster (float k)
 void MG3_T_RuneState ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_T_RuneState, 4);
+	const FnFrame frame (fnum::MG3_T_RuneState);
 	int t1 = I(86274); // (read before written on a path: the VM's slot)
 	int e, ternary, ternary_77501, t0;
 	// entity e = VR_Player();
@@ -3033,7 +3033,7 @@ void MG3_T_RuneState ()
 	// while(e) {
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// e.model != string_null ? "there" : "hidden", e.solid, e.modelindex));
 		if (QI(QCPP_SNE(E(e)->model, G->string_null)))
@@ -3054,7 +3054,7 @@ void MG3_T_RuneState ()
 	// while(e) {
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if((e.classname == "trigger_once" || e.classname == "trigger_multiple") && e.targetname != string_null)
 		t0 = QI(QCPP_SEQ(E(e)->classname, QSTR(55124, "trigger_once")));
@@ -3091,7 +3091,7 @@ void MG3_T_RuneState ()
 void MG3_T_Sacrifices ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_T_Sacrifices, 5);
+	const FnFrame frame (fnum::MG3_T_Sacrifices);
 	float n;
 	int e, nx, os, oa;
 	// float n = 0;
@@ -3101,7 +3101,7 @@ void MG3_T_Sacrifices ()
 	// while(e) {
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// entity nx = find(e, classname, "misc_sacrifice");
 		nx = QBUILTINI(qb::find, e, fld::classname, QSTR(56478, "misc_sacrifice"));
@@ -3134,7 +3134,7 @@ void MG3_T_Sacrifices ()
 void MG3_TestFrame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_TestFrame, 2);
+	const FnFrame frame (fnum::MG3_TestFrame);
 	float request, t0;
 	int ros, roo, roa, os, oo, oa, oldself, oldother, oldact, cl_, pl, cl2, pl2, ip;
 	bool t1;
@@ -3330,7 +3330,7 @@ void MG3_TestFrame ()
 			// while(cl2 && cl2.map != "secret2") cl2 = find(cl2, classname, "trigger_changelevel");
 			for (;;)
 			{
-				frame.loop (1);
+				frame.loop ();
 				if (cl2)
 				{
 					t0 = QCPP_SNE(E(cl2)->map, QSTR(55746, "secret2"));

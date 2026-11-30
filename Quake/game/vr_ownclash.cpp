@@ -50,7 +50,7 @@ namespace qc
 float VR_Clash_MatOf (float xThing)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Clash_MatOf, 6);
+	const FnFrame frame (fnum::VR_Clash_MatOf);
 	bool t0;
 	// if(xThing == VR_MTHING_SWORD || xThing == VR_MTHING_AXE || xThing == VR_MTHING_SAW)
 	t0 = (xThing == G->TRUE_) || (xThing == G->VR_ATT_DAGGER_);
@@ -85,7 +85,7 @@ float VR_Clash_MatOf (float xThing)
 float VR_Clash_MatOfWid (float xWid)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Clash_MatOfWid, 10);
+	const FnFrame frame (fnum::VR_Clash_MatOfWid);
 	bool t0;
 	// if(xWid == WID_SWORD || xWid == WID_AXE || xWid == WID_MJOLNIR || xWid == WID_SUPERAXE || xWid == WID_CHAINSAW)
 	t0 = (xWid == 13.0f) || (xWid == 2.0f);
@@ -116,7 +116,7 @@ float VR_Clash_MatOfWid (float xWid)
 int VR_Clash_MatName (float xMat)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Clash_MatName, 2);
+	const FnFrame frame (fnum::VR_Clash_MatName);
 	// if(xMat == VR_CLASH_BLADE) { return "blade"; }
 	if (xMat == G->TRUE_)
 	{
@@ -145,7 +145,7 @@ int VR_Clash_MatName (float xMat)
 void VR_Clash_Row (float xA, float xB)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Clash_Row, 3);
+	const FnFrame frame (fnum::VR_Clash_Row);
 	float lo, hi;
 	// float lo = min(xA, xB);
 	lo = qbi::min_(xA, xB);
@@ -252,7 +252,7 @@ void VR_Clash_Row (float xA, float xB)
 float VR_Clash_Fx (int xSrc, float xA, float xB, glm::vec3 xAt, glm::vec3 xDir, float xAmount, float xVol, float xMost)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Clash_Fx, 3);
+	const FnFrame frame (fnum::VR_Clash_Fx);
 	float left, sent, i, a, vol;
 	glm::vec3 d;
 	// VR_Clash_Row(xA, xB);
@@ -265,7 +265,7 @@ float VR_Clash_Fx (int xSrc, float xA, float xB, glm::vec3 xAt, glm::vec3 xDir, 
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (4);
+		frame.loop ();
 		if (!((i < xMost) && (left > 0.5f))) break;
 		// float a = min(20, left);
 		a = qbi::min_(20.0f, left);
@@ -313,7 +313,7 @@ float VR_Clash_Fx (int xSrc, float xA, float xB, glm::vec3 xAt, glm::vec3 xDir, 
 float VR_Clash_On (float xMat)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Clash_On, 2);
+	const FnFrame frame (fnum::VR_Clash_On);
 	float t0;
 	// if(xMat == VR_CLASH_GUN)
 	if (xMat == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
@@ -337,7 +337,7 @@ float VR_Clash_On (float xMat)
 float VR_Clash_Radius (float xMat)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Clash_Radius, 4);
+	const FnFrame frame (fnum::VR_Clash_Radius);
 	float ternary;
 	// return (xMat == VR_CLASH_GUN || xMat == VR_CLASH_WOOD) ? 2 : 1;
 	if ((xMat == G->QVR_HS_LEFT_SHOULDER_HOLSTER_) || (xMat == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_))
@@ -353,7 +353,7 @@ float VR_Clash_Radius (float xMat)
 void VR_Clash_Lines ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Clash_Lines, 6);
+	const FnFrame frame (fnum::VR_Clash_Lines);
 	float xDtA, xDtB, xMa, xMb, r, way, steps, i, t, gap, s, u, speed, need, k, vol, amount, sent, hk, amp, freq, ternary_77592, t0, t1;
 	int ternary_77593, ternary_77594;
 	glm::vec3 a0 = QV(OFS_PARM0);
@@ -399,7 +399,7 @@ void VR_Clash_Lines ()
 	i = 1.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i <= steps)) break;
 		// float t = i / steps;
 		t = i / steps;
@@ -595,7 +595,7 @@ void VR_Clash_Lines ()
 void VR_Clash_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Clash_Frame, 2);
+	const FnFrame frame (fnum::VR_Clash_Frame);
 	const Ent self = game::self ();
 	[[maybe_unused]] float t5;
 	[[maybe_unused]] float t6;

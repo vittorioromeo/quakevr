@@ -42,7 +42,7 @@ namespace qc
 // vr_rigseq_test.qc:20
 void VR_RST_Event (int seq, int ev, float frame)
 {
-	QCPP_ENTERF(21585, 7);
+	QCPP_ENTERF(21585);
 	float dt;
 	// float dt = time - vr_rst_t0;
 	dt = G->time - G->vr_rst_t0;
@@ -79,7 +79,7 @@ void VR_RST_Event (int seq, int ev, float frame)
 // vr_rigseq_test.qc:42
 void VR_RST_Frame ()
 {
-	QCPP_ENTERF(21586, 3);
+	QCPP_ENTERF(21586);
 	float t1 = F(87732); // (read before written on a path: the VM's slot)
 	float t0, t2;
 	int g_;
@@ -205,7 +205,7 @@ void VR_RST_Frame ()
 // vr_rigseq_test.qc:110
 void VR_RST_TauntEvent (int seq, int ev, float frame)
 {
-	QCPP_ENTERF(21587, 7);
+	QCPP_ENTERF(21587);
 	float dt;
 	// float dt = time - self.vr_rigseq_t0;
 	dt = G->time - E(G->self)->vr_rigseq_t0;
@@ -232,7 +232,7 @@ void VR_RST_TauntEvent (int seq, int ev, float frame)
 // vr_rigseq_test.qc:124
 void VR_RST_TauntFrame ()
 {
-	QCPP_ENTERF(21588, 3);
+	QCPP_ENTERF(21588);
 	float t1 = F(87732); // (read before written on a path: the VM's slot)
 	float t0, t2;
 	int g_;
@@ -363,7 +363,7 @@ void VR_RST_TauntFrame ()
 void VR_RST_HoldThink ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RST_HoldThink, 8);
+	const FnFrame frame (fnum::VR_RST_HoldThink);
 	const Ent self = game::self ();
 	// self.frame = vr_rst_hold;
 	self.set (&qfields::frame, G->vr_rst_hold);
@@ -378,7 +378,7 @@ void VR_RST_HoldThink ()
 void VR_RST_KeysFrame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RST_KeysFrame, 3);
+	const FnFrame frame (fnum::VR_RST_KeysFrame);
 	float pa, fa;
 	int g_, ternary, ternary_77503;
 	// entity g = vr_agt_grunt;

@@ -5966,9 +5966,6 @@ vr_gl_markers|2|Debug - Profiling and Memory|GL Debug Groups|Advanced Settings >
 |2|Debug - Profiling and Memory|Log Next 3 Seconds|Advanced Settings > Debug > Profiling and Memory > Log Next 3 Seconds
 |2|Debug - Profiling and Memory|Print Report|Advanced Settings > Debug > Profiling and Memory > Print Report
 |2|Debug - Profiling and Memory|Dump Profile|Advanced Settings > Debug > Profiling and Memory > Dump Profile
-|2|Debug - Profiling and Memory|QuakeC Instructions|Advanced Settings > Debug > Profiling and Memory > QuakeC Instructions
-vr_qcprofile|2|Debug - Profiling and Memory|Time QuakeC Functions|Advanced Settings > Debug > Profiling and Memory > Time QuakeC Functions
-|2|Debug - Profiling and Memory|QuakeC Time Report|Advanced Settings > Debug > Profiling and Memory > QuakeC Time Report
 |2|Debug - Profiling and Memory|Edict Index Stats|Advanced Settings > Debug > Profiling and Memory > Edict Index Stats
 vr_findradius_grid|2|Debug - Profiling and Memory|findradius Search|Advanced Settings > Debug > Profiling and Memory > findradius Search
 |2|Debug - Profiling and Memory|findradius Stats|Advanced Settings > Debug > Profiling and Memory > findradius Stats
@@ -7599,7 +7596,6 @@ vr_decap_poptest_dist|2|Debug - Automation & Self-Tests|Test Range|Advanced Sett
 |2|Debug - Automation & Self-Tests|Throw the Nearest Prop at It|Advanced Settings > Debug > Automation & Self-Tests > Throw the Nearest Prop at It
 vr_walltorch_debug|2|Debug - Automation & Self-Tests|Torch Flames to Console|Advanced Settings > Debug > Automation & Self-Tests > Torch Flames to Console
 |2|Debug - Automation & Self-Tests|Tracy Pool Self-Test|Advanced Settings > Debug > Automation & Self-Tests > Tracy Pool Self-Test
-|2|Debug - Automation & Self-Tests|QuakeC Time a Frame|Advanced Settings > Debug > Automation & Self-Tests > QuakeC Time a Frame
 |2|Debug - Automation & Self-Tests|Thread Pool Split Bench|Advanced Settings > Debug > Automation & Self-Tests > Thread Pool Split Bench
 |2|Debug - Automation & Self-Tests|Thread Pool Self-Test|Advanced Settings > Debug > Automation & Self-Tests > Thread Pool Self-Test
 |2|Debug - Automation & Self-Tests|Particles on Threads Self-Test|Advanced Settings > Debug > Automation & Self-Tests > Particles on Threads Self-Test

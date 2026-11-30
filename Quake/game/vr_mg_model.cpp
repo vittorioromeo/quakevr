@@ -46,7 +46,7 @@ namespace qc
 void MG_misc_model_think_loop ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG_misc_model_think_loop, 8);
+	const FnFrame frame (fnum::MG_misc_model_think_loop);
 	const Ent self = game::self ();
 	// self.frame += 1;
 	self.set (&qfields::frame, self->frame + 1.0f);
@@ -65,7 +65,7 @@ void MG_misc_model_think_loop ()
 void MG_misc_model_use_loop ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG_misc_model_use_loop, 4);
+	const FnFrame frame (fnum::MG_misc_model_use_loop);
 	const Ent self = game::self ();
 	float t0;
 	// if(self.spawnflags & MISC_MODEL_ANIMATED_START_OFF)
@@ -95,7 +95,7 @@ void MG_misc_model_use_loop ()
 void MG_misc_model_think_once ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG_misc_model_think_once, 8);
+	const FnFrame frame (fnum::MG_misc_model_think_once);
 	const Ent self = game::self ();
 	// self.frame += 1;
 	self.set (&qfields::frame, self->frame + 1.0f);
@@ -112,7 +112,7 @@ void MG_misc_model_think_once ()
 void MG_misc_model_use_once ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG_misc_model_use_once, 9);
+	const FnFrame frame (fnum::MG_misc_model_use_once);
 	const Ent self = game::self ();
 	// self.frame = self.count;
 	self.set (&qfields::frame, self->count);
@@ -126,7 +126,7 @@ void MG_misc_model_use_once ()
 // vr_mg_model.qc:74
 void misc_model ()
 {
-	QCPP_ENTERF(1770, 1);
+	QCPP_ENTERF(1770);
 	float t0, t1;
 	// if(!MG_WorldGuard()) return;
 	t0 = qc::MG_WorldGuard();

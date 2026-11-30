@@ -80,7 +80,7 @@ namespace qc
 void VR_STT2_Report (int xName, float xPass, int xInfo)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT2_Report, 1);
+	const FnFrame frame (fnum::VR_STT2_Report);
 	int ternary;
 	// if(!xPass)
 	if (!QI(xPass))
@@ -105,7 +105,7 @@ void VR_STT2_Report (int xName, float xPass, int xInfo)
 void VR_STT2_Stage (float xStage)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT2_Stage, 3);
+	const FnFrame frame (fnum::VR_STT2_Stage);
 	// stt2_stage = xStage;
 	G->stt2_stage = xStage;
 	// stt2_t0 = time;
@@ -117,7 +117,7 @@ void VR_STT2_Stage (float xStage)
 void VR_STT2_End ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT2_End, 4);
+	const FnFrame frame (fnum::VR_STT2_End);
 	// stt2_step = 0;
 	G->stt2_step = 0.0f;
 	// cvar_set("vr_stealth_light_force", "-1");
@@ -147,7 +147,7 @@ void VR_STT2_End ()
 int VR_STT2_Spawn (glm::vec3 at, float yaw, float xKind)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT2_Spawn, 5);
+	const FnFrame frame (fnum::VR_STT2_Spawn);
 	int e;
 	// entity e = VR_Test_Spawn(world, xKind, at, -1);
 	e = qc::VR_Test_Spawn(G->world.ofs (), xKind, at, -1.0f);
@@ -167,7 +167,7 @@ int VR_STT2_Spawn (glm::vec3 at, float yaw, float xKind)
 void VR_STT2_Calm (int m, float yaw)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT2_Calm, 2);
+	const FnFrame frame (fnum::VR_STT2_Calm);
 	int os;
 	// if(m == world)
 	if (m == G->world.ofs ())
@@ -225,7 +225,7 @@ void VR_STT2_Calm (int m, float yaw)
 void VR_STT2_Remove (int m)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT2_Remove, 2);
+	const FnFrame frame (fnum::VR_STT2_Remove);
 	float t0;
 	int t1 = I(80712); // (read before written on a path: the VM's slot)
 	// if(m != world && m.classname != "")
@@ -257,7 +257,7 @@ void VR_STT2_Remove (int m)
 void VR_STT2_RemoveAll ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT2_RemoveAll, 2);
+	const FnFrame frame (fnum::VR_STT2_RemoveAll);
 	// VR_STT2_Remove(stt2_m1);
 	I(OFS_PARM0) = G->stt2_m1.ofs ();
 	QCPP_CALL(168073, 1, qct::VR_STT2_Remove);
@@ -282,7 +282,7 @@ void VR_STT2_RemoveAll ()
 float VR_STT2_Room (glm::vec3 at)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT2_Room, 7);
+	const FnFrame frame (fnum::VR_STT2_Room);
 	float t0;
 	bool t1;
 	// tracebox(at, '-16 -16 -24', '16 16 40', at, TRUE, world);
@@ -302,7 +302,7 @@ float VR_STT2_Room (glm::vec3 at)
 float VR_STT2_ClearWay (glm::vec3 org, glm::vec3 away, float xMax)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT2_ClearWay, 2);
+	const FnFrame frame (fnum::VR_STT2_ClearWay);
 	float best, pass, a, len, t1;
 	glm::vec3 d;
 	bool t0;
@@ -312,14 +312,14 @@ float VR_STT2_ClearWay (glm::vec3 org, glm::vec3 away, float xMax)
 	pass = 0.0f;
 	for (;;)
 	{
-		frame.loop (4);
+		frame.loop ();
 		t1 = best < 200.0f;
 		if (!((pass < 2.0f) && t1)) break;
 		// for(float a = 0; a < 360; a = a + 22.5)
 		a = 0.0f;
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(a < 360.0f)) break;
 			// makevectors('0 1 0' * a);
 			QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * a);
@@ -364,14 +364,14 @@ float VR_STT2_ClearWay (glm::vec3 org, glm::vec3 away, float xMax)
 float VR_STT2_Walled (glm::vec3 org, float xDist)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT2_Walled, 1);
+	const FnFrame frame (fnum::VR_STT2_Walled);
 	float a;
 	glm::vec3 at;
 	// for(float a = 0; a < 360; a = a + 11.25)
 	a = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(a < 360.0f)) break;
 		// makevectors('0 1 0' * a);
 		QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * a);
@@ -402,7 +402,7 @@ float VR_STT2_Walled (glm::vec3 org, float xDist)
 glm::vec3 VR_STT2_Way (int m, glm::vec3 org, int src)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT2_Way, 2);
+	const FnFrame frame (fnum::VR_STT2_Way);
 	glm::vec3 v0, v1;
 	// if(m == world)
 	if (m == G->world.ofs ())
@@ -420,7 +420,7 @@ glm::vec3 VR_STT2_Way (int m, glm::vec3 org, int src)
 void VR_STT2_Ways (glm::vec3 org, int src)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT2_Ways, 4);
+	const FnFrame frame (fnum::VR_STT2_Ways);
 	// stt2_way1 = VR_STT2_Way(stt2_m1, org, src);
 	G->stt2_way1 = qc::VR_STT2_Way(G->stt2_m1.ofs (), org, src);
 	// stt2_way2 = VR_STT2_Way(stt2_m2, org, src);
@@ -434,7 +434,7 @@ void VR_STT2_Ways (glm::vec3 org, int src)
 float VR_STT2_Heard (int m, int xName, glm::vec3 xWay, int src, float xKind, float xWant)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT2_Heard, 3);
+	const FnFrame frame (fnum::VR_STT2_Heard);
 	float t1 = F(80712); // (read before written on a path: the VM's slot)
 	float heard, d, f, reach, should, t0;
 	// float heard = m.stl_heard >= stt2_x && m.stl_heard_kind == xKind && m.stl_heard_src == src;
@@ -473,13 +473,13 @@ float VR_STT2_Heard (int m, int xName, glm::vec3 xWay, int src, float xKind, flo
 void VR_STT2_NoMissiles (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT2_NoMissiles, 4);
+	const FnFrame frame (fnum::VR_STT2_NoMissiles);
 	int e, e_77501;
 	// for(entity e = find(world, classname, "missile"); e; e = find(e, classname, "missile"))
 	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(55215, "missile"));
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if(e.owner == p) { remove(e); }
 		if (E(e)->owner.ofs () == p)
@@ -493,7 +493,7 @@ void VR_STT2_NoMissiles (int p)
 	e_77501 = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53559, "grenade"));
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e_77501) break;
 		// if(e.owner == p) { remove(e); }
 		if (E(e_77501)->owner.ofs () == p)
@@ -509,7 +509,7 @@ void VR_STT2_NoMissiles (int p)
 // vr_stealth_test2.qc:229
 float VR_STT2_GunReach (float xWeapon)
 {
-	const FnFrame frame (fnum::VR_STT2_GunReach, 2);
+	const FnFrame frame (fnum::VR_STT2_GunReach);
 	bool t0;
 	// if(xWeapon == WID_SHOTGUN) { return 1100; }
 	if (xWeapon == 4.0f)
@@ -575,7 +575,7 @@ float VR_STT2_GunReach (float xWeapon)
 float VR_STT2_Kind (float i)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT2_Kind, 2);
+	const FnFrame frame (fnum::VR_STT2_Kind);
 	float n, ternary;
 	// float n = cvar_hget(cvarh_vr_stealth_test_kinds);
 	n = qbi::cvar_hget(G->cvarh_vr_stealth_test_kinds);
@@ -714,7 +714,7 @@ float VR_STT2_Kind (float i)
 void VR_STT2_Start (float xAsk)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT2_Start, 4);
+	const FnFrame frame (fnum::VR_STT2_Start);
 	// stt2_p = VR_Player();
 	G->stt2_p = Ent (QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player")));
 	// stt2_phome = stt2_p.origin;
@@ -748,7 +748,7 @@ void VR_STT2_Start (float xAsk)
 void VR_STT2_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT2_Frame, 4);
+	const FnFrame frame (fnum::VR_STT2_Frame);
 	float t, base, room, yaw, loud, ok, room1, yaw1, okSmall, okBig, room2, lit2, ternary, ternary_77530, want_77549, ternary_77550, n, ring, a2, k, awake, alert, idle, kind, applies, fly, dormant, ternary_77571, gy, gz, c, placed, a3, dd, fc, roomBack, fc2, t0, t1, t2;
 	int p, os, m, b, b2, p2, want, ternary_77535, ternary_77536, ternary_77537, ternary_77538, ternary_77539, g_, h, h2, h3, e, ternary_77566;
 	glm::vec3 aim, blastAt, beam, beam1, beamOff, lens, dir, beam2, at2, q, pool, at3, floor, back, v0;
@@ -1467,13 +1467,13 @@ void VR_STT2_Frame ()
 			ring = 80.0f;
 			for (;;)
 			{
-				frame.loop (4);
+				frame.loop ();
 				if (!((ring < 1600.0f) && (n < want_77549))) break;
 				// for(float a2 = 0; a2 < 360 && n < want; a2 = a2 + max(5, 3500 / ring))
 				a2 = 0.0f;
 				for (;;)
 				{
-					frame.loop (4);
+					frame.loop ();
 					t1 = n < want_77549;
 					if (!((a2 < 360.0f) && t1)) break;
 					// makevectors('0 1 0' * a2);
@@ -1543,7 +1543,7 @@ void VR_STT2_Frame ()
 			h = QBUILTINI(qb::findflags, G->world, fld::flags, G->FL_MONSTER_);
 			for (;;)
 			{
-				frame.loop (1);
+				frame.loop ();
 				if (!h) break;
 				// if(h.stl_notice == 77)
 				if (E(h)->stl_notice == 77.0f)
@@ -1602,7 +1602,7 @@ void VR_STT2_Frame ()
 			h2 = QBUILTINI(qb::nextent, G->world);
 			for (;;)
 			{
-				frame.loop (1);
+				frame.loop ();
 				if (!h2) break;
 				// if(h2.stl_notice != 78)
 				if (E(h2)->stl_notice != 78.0f)
@@ -1631,7 +1631,7 @@ void VR_STT2_Frame ()
 			h3 = QBUILTINI(qb::nextent, G->world);
 			for (;;)
 			{
-				frame.loop (1);
+				frame.loop ();
 				if (!h3) break;
 				// if(h3.stl_notice == 78)
 				if (E(h3)->stl_notice == 78.0f)
@@ -1708,7 +1708,7 @@ void VR_STT2_Frame ()
 			e = QBUILTINI(qb::findflags, G->world, fld::flags, G->FL_MONSTER_);
 			for (;;)
 			{
-				frame.loop (1);
+				frame.loop ();
 				if (!e) break;
 				// if(e.stl_state == STL_ALERT && e.health > 0)
 				t0 = E(e)->stl_state == G->TRUE_;
@@ -2119,13 +2119,13 @@ void VR_STT2_Frame ()
 				gy = G->stt2_dir.y;
 				for (;;)
 				{
-					frame.loop (3);
+					frame.loop ();
 					if (!(gy <= (G->stt2_dir.y + 6144.0f))) break;
 					// for(float gz = stt2_dir_z; gz <= stt2_dir_z + 2048; gz = gz + 32)
 					gz = G->stt2_dir.z;
 					for (;;)
 					{
-						frame.loop (3);
+						frame.loop ();
 						if (!(gz <= (G->stt2_dir.z + 2048.0f))) break;
 						// vector q = '1 0 0' * stt2_x + '0 1 0' * gy + '0 0 1' * gz;
 						v0 = (glm::vec3(1.0f, 0.0f, 0.0f) * G->stt2_x) + (glm::vec3(0.0f, 1.0f, 0.0f) * gy);
@@ -2182,7 +2182,7 @@ void VR_STT2_Frame ()
 			a3 = 0.0f;
 			for (;;)
 			{
-				frame.loop (4);
+				frame.loop ();
 				if (!((a3 < 360.0f) && (!placed))) break;
 				// makevectors('0 1 0' * a3);
 				QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * a3);
@@ -2190,7 +2190,7 @@ void VR_STT2_Frame ()
 				dd = 48.0f;
 				for (;;)
 				{
-					frame.loop (4);
+					frame.loop ();
 					if (!((dd < 400.0f) && (!placed))) break;
 					// vector at3 = pool + v_forward * dd;
 					at3 = pool + (G->v_forward * dd);

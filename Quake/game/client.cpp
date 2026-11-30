@@ -1,6 +1,7 @@
 // client.cpp -- the game code of QuakeC's client.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "vr/vr_tracy.h" // (QVR_TRACY_SCOPE: the game functions' zones)
 #include "decls/base.h"
 #include "decls/combat.h"
 #include "decls/dwell.h"
@@ -187,7 +188,7 @@ namespace qc
 // client.qc:2704
 void ArrayGet_VR_OBIT_WEAPONS (float __indexg)
 {
-	QCPP_ENTERF(24841, 2);
+	QCPP_ENTERF(24841);
 	// {
 	if (!(__indexg < 0.0f))
 	{
@@ -484,7 +485,7 @@ void ArrayGet_VR_OBIT_WEAPONS (float __indexg)
 // client.qc:2646
 void ArrayGet_VR_OBIT_MONSTERS (float __indexg)
 {
-	QCPP_ENTERF(24842, 2);
+	QCPP_ENTERF(24842);
 	// {
 	if (!(__indexg < 0.0f))
 	{
@@ -733,7 +734,7 @@ void ArrayGet_VR_OBIT_MONSTERS (float __indexg)
 // client.qc:2679
 void ArrayGet_VR_OBIT_TRAPS (float __indexg)
 {
-	QCPP_ENTERF(24843, 2);
+	QCPP_ENTERF(24843);
 	// {
 	if (!(__indexg < 0.0f))
 	{
@@ -838,7 +839,7 @@ Use mangle instead of angle, so you can set pitch or roll as well as yaw.  'pitc
 void info_intermission ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::info_intermission, 1);
+	const FnFrame frame (fnum::info_intermission);
 	// MG3_RuneRemoved(); // Dawn of the Machine: a view only with so many runes (vr_mg3_defs.qc)
 	QCPP_CALL(179139, 0, qct::MG3_RuneRemoved);
 	// };
@@ -848,7 +849,7 @@ void info_intermission ()
 void SetChangeParms ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::SetChangeParms, 1);
+	const FnFrame frame (fnum::SetChangeParms);
 	float carryHealthCap, t0;
 	// VR_FlatDual_LevelEnd(); // (flat-screen play's dual reload under way: the holstered gun back in its hand first)
 	qc::VR_FlatDual_LevelEnd();
@@ -1065,7 +1066,7 @@ void SetChangeParms ()
 void OnSpawnServerBeforeLoad ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::OnSpawnServerBeforeLoad, 1);
+	const FnFrame frame (fnum::OnSpawnServerBeforeLoad);
 	// VR_CVars_InitAllHandles();
 	QCPP_CALL(179309, 0, qct::VR_CVars_InitAllHandles);
 	// }
@@ -1075,7 +1076,7 @@ void OnSpawnServerBeforeLoad ()
 void OnSpawnServerAfterLoad ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::OnSpawnServerAfterLoad, 1);
+	const FnFrame frame (fnum::OnSpawnServerAfterLoad);
 	// VR_CVars_InitAllHandles();
 	QCPP_CALL(179311, 0, qct::VR_CVars_InitAllHandles);
 	// }
@@ -1085,7 +1086,7 @@ void OnSpawnServerAfterLoad ()
 void OnLoadGame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::OnLoadGame, 1);
+	const FnFrame frame (fnum::OnLoadGame);
 	int p;
 	// VR_CVars_InitAllHandles();
 	qc::VR_CVars_InitAllHandles();
@@ -1110,7 +1111,7 @@ void OnLoadGame ()
 	// while(p)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!p) break;
 		// p.vr_weapon_load_until = time + max(0, cvar_hget(cvarh_vr_weapon_load_grace));
 		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_weapon_load_grace);
@@ -1139,7 +1140,7 @@ void OnLoadGame ()
 void SetNewParms ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::SetNewParms, 1);
+	const FnFrame frame (fnum::SetNewParms);
 	float ternary, t0;
 	bool t1;
 	// if(VR_GameUtil_EnableHoneyExtensions())
@@ -1334,7 +1335,7 @@ void SetNewParms ()
 void DecodeLevelParms ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DecodeLevelParms, 1);
+	const FnFrame frame (fnum::DecodeLevelParms);
 	float ternary, handOnly, t0, t1;
 	// if(MGH_Active() && !self.MGH_reviving) SetNewParms();
 	t0 = qc::MGH_Active();
@@ -1684,7 +1685,7 @@ void DecodeLevelParms ()
 int FindIntermission ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::FindIntermission, 4);
+	const FnFrame frame (fnum::FindIntermission);
 	float cyc;
 	int spot;
 	// spot = find(world, classname, "info_intermission");
@@ -1697,7 +1698,7 @@ int FindIntermission ()
 		// while(cyc > 1)
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(cyc > 1.0f)) break;
 			// spot = find(spot, classname, "info_intermission");
 			spot = QBUILTINI(qb::find, spot, fld::classname, QSTR(56502, "info_intermission"));
@@ -1740,7 +1741,7 @@ int FindIntermission ()
 void GotoNextMap ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::GotoNextMap, 2);
+	const FnFrame frame (fnum::GotoNextMap);
 	float t0;
 	int ternary;
 	// if(cvar_hget(cvarh_samelevel))    // if samelevel is set, stay on same level
@@ -1771,7 +1772,7 @@ void GotoNextMap ()
 void ExitIntermission ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ExitIntermission, 1);
+	const FnFrame frame (fnum::ExitIntermission);
 	float t2 = F(80718); // (read before written on a path: the VM's slot)
 	float ternary_77500, ternary_77501, t0, t1;
 	int ternary, ternary_77502;
@@ -2083,7 +2084,7 @@ void ExitIntermission ()
 void IntermissionThink ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::IntermissionThink, 2);
+	const FnFrame frame (fnum::IntermissionThink);
 	const Ent self = game::self ();
 	float t1 = F(80717); // (read before written on a path: the VM's slot)
 	float t0;
@@ -2113,7 +2114,7 @@ void IntermissionThink ()
 void execute_changelevel ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::execute_changelevel, 5);
+	const FnFrame frame (fnum::execute_changelevel);
 	float t0;
 	int fogsettings, pos, t1;
 	glm::vec3 v0;
@@ -2162,7 +2163,7 @@ void execute_changelevel ()
 	// while(other != world)
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(G->other != G->world)) break;
 		// other.view_ofs = '0 0 0';
 		Ent (G->other).set (&qfields::view_ofs, glm::vec3(0.0f, 0.0f, 0.0f));
@@ -2215,7 +2216,7 @@ void execute_changelevel ()
 void changelevel_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::changelevel_touch, 3);
+	const FnFrame frame (fnum::changelevel_touch);
 	float t1 = F(77501); // (read before written on a path: the VM's slot)
 	float t2 = F(80718); // (read before written on a path: the VM's slot)
 	float noexit;
@@ -2342,7 +2343,7 @@ When the player touches this, he gets sent to the map listed in the "map" variab
 void trigger_changelevel ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_changelevel, 1);
+	const FnFrame frame (fnum::trigger_changelevel);
 	const Ent self = game::self ();
 	// AD_ChangelevelSpawn(); // AD support: AD's exit keys in an AD map (vr_ad_bridge.qc)
 	qc::AD_ChangelevelSpawn();
@@ -2363,7 +2364,7 @@ void trigger_changelevel ()
 void respawn ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::respawn, 1);
+	const FnFrame frame (fnum::respawn);
 	float t0;
 	// if(VR_Checkpoint_Respawn())
 	t0 = qc::VR_Checkpoint_Respawn() != 0.0f;
@@ -2430,7 +2431,7 @@ void respawn ()
 void ClientKill ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ClientKill, 1);
+	const FnFrame frame (fnum::ClientKill);
 	float t0;
 	int vSphere;
 	// if(MGH_Active()) { self.health=0; PlayerDie(); return; }
@@ -2485,7 +2486,7 @@ void ClientKill ()
 		// while(vSphere)
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!vSphere) break;
 			// if(vSphere.owner == self)
 			if (E(vSphere)->owner == G->self)
@@ -2517,7 +2518,7 @@ void ClientKill ()
 float VR_DMPlaceBlocked (glm::vec3 org)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DMPlaceBlocked, 3);
+	const FnFrame frame (fnum::VR_DMPlaceBlocked);
 	float t1;
 	int thing, t0;
 	// entity thing = findradius(org, 64);
@@ -2525,7 +2526,7 @@ float VR_DMPlaceBlocked (glm::vec3 org)
 	// while(thing)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!thing) break;
 		// if(thing.classname == "player" && thing != self && thing.health > 0 && thing.deadflag == DEAD_NO)
 		t1 = thing != G->self.ofs ();
@@ -2555,7 +2556,7 @@ float VR_DMPlaceBlocked (glm::vec3 org)
 // client.qc:1028
 float VR_DMSpotBlocked (int spot)
 {
-	const FnFrame frame (fnum::VR_DMSpotBlocked, 2);
+	const FnFrame frame (fnum::VR_DMSpotBlocked);
 	// return VR_DMPlaceBlocked(spot.origin);
 	return qc::VR_DMPlaceBlocked(E(spot)->origin);
 }
@@ -2564,7 +2565,7 @@ float VR_DMSpotBlocked (int spot)
 float VR_DMSpotBeside (int spot)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DMSpotBeside, 1);
+	const FnFrame frame (fnum::VR_DMSpotBeside);
 	float t2 = F(80717); // (read before written on a path: the VM's slot)
 	float r, a, t0;
 	glm::vec3 p;
@@ -2572,13 +2573,13 @@ float VR_DMSpotBeside (int spot)
 	r = 48.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(r <= 144.0f)) break;
 		// for(float a = 0; a < 360; a = a + 45)
 		a = 0.0f;
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(a < 360.0f)) break;
 			// makevectors('0 1 0' * (spot.angles_y + a));
 			QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * (E(spot)->angles.y + a));
@@ -2668,7 +2669,7 @@ float VR_DMSpotBeside (int spot)
 int VR_BesideSpotTake (int spot)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BesideSpotTake, 2);
+	const FnFrame frame (fnum::VR_BesideSpotTake);
 	float t0;
 	int t1 = I(80717); // (read before written on a path: the VM's slot)
 	// if(!vr_dm_beside || vr_dm_beside.classname != "vr_dm_beside")
@@ -2696,7 +2697,7 @@ int VR_BesideSpotTake (int spot)
 int VR_DMBesideSpot (int from)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DMBesideSpot, 3);
+	const FnFrame frame (fnum::VR_DMBesideSpot);
 	float k;
 	int spot, t0;
 	// if(from.classname != "info_player_deathmatch")
@@ -2711,7 +2712,7 @@ int VR_DMBesideSpot (int from)
 	k = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(k < 64.0f)) break;
 		// spot = find(spot, classname, "info_player_deathmatch");
 		spot = QBUILTINI(qb::find, spot, fld::classname, QSTR(56544, "info_player_deathmatch"));
@@ -2763,7 +2764,7 @@ int VR_DMBesideSpot (int from)
 float VR_DMSpotClear ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DMSpotClear, 2);
+	const FnFrame frame (fnum::VR_DMSpotClear);
 	float t0;
 	int spot;
 	// if(teamplay >= TEAM_CTF)
@@ -2783,7 +2784,7 @@ float VR_DMSpotClear ()
 	// while(spot)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!spot) break;
 		// if(!VR_DMSpotBlocked(spot))
 		t0 = qc::VR_DMSpotBlocked(spot);
@@ -2805,7 +2806,7 @@ float VR_DMSpotClear ()
 int VR_CoopSpotNext (int from)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_CoopSpotNext, 4);
+	const FnFrame frame (fnum::VR_CoopSpotNext);
 	int s;
 	// entity s = find(from, classname, "info_player_coop");
 	s = QBUILTINI(qb::find, from, fld::classname, QSTR(55342, "info_player_coop"));
@@ -2823,7 +2824,7 @@ int VR_CoopSpotNext (int from)
 int VR_CoopSpotRound (int from)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_CoopSpotRound, 4);
+	const FnFrame frame (fnum::VR_CoopSpotRound);
 	int t1 = I(80717); // (read before written on a path: the VM's slot)
 	int s, t0;
 	// entity s = world;
@@ -2871,7 +2872,7 @@ int VR_CoopSpotRound (int from)
 int VR_CoopSpawnPoint ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_CoopSpawnPoint, 2);
+	const FnFrame frame (fnum::VR_CoopSpawnPoint);
 	float k, j, t0;
 	int first, s;
 	// entity first = VR_CoopSpotNext(lastspawn);
@@ -2888,7 +2889,7 @@ int VR_CoopSpawnPoint ()
 	k = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(k < 64.0f)) break;
 		// if(!VR_DMSpotBlocked(s))
 		t0 = qc::VR_DMSpotBlocked(s);
@@ -2918,7 +2919,7 @@ int VR_CoopSpawnPoint ()
 	j = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(j < 64.0f)) break;
 		// if(VR_DMSpotBeside(s))
 		t0 = qc::VR_DMSpotBeside(s) != 0.0f;
@@ -2949,7 +2950,7 @@ int VR_CoopSpawnPoint ()
 int SelectSpawnPoint ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::SelectSpawnPoint, 1);
+	const FnFrame frame (fnum::SelectSpawnPoint);
 	const Ent self = game::self ();
 	float pcount, t, wraps, t0;
 	int spot, startspot, first, c, beside, besideAll;
@@ -3010,7 +3011,7 @@ int SelectSpawnPoint ()
 			{
 				// if(c.state == 73) { lastspawn = c; return c; }
 s180948:
-				frame.loop (3);
+				frame.loop ();
 				if (E(c)->state == 73.0f)
 				{
 					G->lastspawn = Ent (c);
@@ -3075,7 +3076,7 @@ s180948:
 		// if(t == TEAM1)
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (t == G->AID_LAVA_NAILS_)
 			{
 				// spot = find(spot, classname, "info_player_team1");
@@ -3229,7 +3230,7 @@ s180948:
 void PutClientInServer ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::PutClientInServer, 2);
+	const FnFrame frame (fnum::PutClientInServer);
 	int spot, t0;
 	glm::vec3 v0;
 	// VR_Head_StopFlies(self); // QVR: flies round a gibbed player's head don't follow it back to life
@@ -3475,7 +3476,7 @@ void PutClientInServer ()
 void SpawnAllAmmoBoxWeapons (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::SpawnAllAmmoBoxWeapons, 2);
+	const FnFrame frame (fnum::SpawnAllAmmoBoxWeapons);
 	float t0, t1;
 	int e;
 	// if(vr_ammobox_rolled_map)
@@ -3500,7 +3501,7 @@ void SpawnAllAmmoBoxWeapons (int p)
 	e = QBUILTINI(qb::nextent, G->world);
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(e != G->world.ofs ())) break;
 		// if(IsAmmoBox(e) && !e.vr_ammobox_rolls && e.think != PlaceItem)
 		t0 = qc::IsAmmoBox(e);
@@ -3531,7 +3532,7 @@ The normal starting point for a level.
 // client.qc:1576
 void info_player_start ()
 {
-	const FnFrame frame (fnum::info_player_start, 1);
+	const FnFrame frame (fnum::info_player_start);
 	// };
 }
 
@@ -3541,14 +3542,14 @@ Only used on start map for the return point from an episode.
 // client.qc:1584
 void info_player_start2 ()
 {
-	const FnFrame frame (fnum::info_player_start2, 1);
+	const FnFrame frame (fnum::info_player_start2);
 	// };
 }
 
 // client.qc:1592
 void testplayerstart ()
 {
-	const FnFrame frame (fnum::testplayerstart, 1);
+	const FnFrame frame (fnum::testplayerstart);
 	// };
 }
 
@@ -3559,7 +3560,7 @@ potential spawning position for deathmatch games
 void info_player_deathmatch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::info_player_deathmatch, 1);
+	const FnFrame frame (fnum::info_player_deathmatch);
 	// SpawnRunes();
 	QCPP_CALL(181412, 0, qct::SpawnRunes);
 	// };
@@ -3572,7 +3573,7 @@ potential spawning position for coop games
 void info_player_coop ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::info_player_coop, 1);
+	const FnFrame frame (fnum::info_player_coop);
 	const Ent self = game::self ();
 	float t0;
 	// if(MG_WorldCampaign()) {
@@ -3598,7 +3599,7 @@ void info_player_coop ()
 void NextLevel ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::NextLevel, 2);
+	const FnFrame frame (fnum::NextLevel);
 	float t1 = F(80717); // (read before written on a path: the VM's slot)
 	float t0;
 	int o;
@@ -3689,7 +3690,7 @@ void NextLevel ()
 void CheckRules ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::CheckRules, 2);
+	const FnFrame frame (fnum::CheckRules);
 	const Ent self = game::self ();
 	float timelimit, fraglimit, t1;
 	// if(gameover)    // someone else quit the game already
@@ -3728,7 +3729,7 @@ void CheckRules ()
 void PlayerDeathThink ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::PlayerDeathThink, 4);
+	const FnFrame frame (fnum::PlayerDeathThink);
 	float t1 = F(80717); // (read before written on a path: the VM's slot)
 	float forward, t0;
 	glm::vec3 v0;
@@ -3863,7 +3864,7 @@ void PlayerDeathThink ()
 void PlayerJump ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::PlayerJump, 4);
+	const FnFrame frame (fnum::PlayerJump);
 	const Ent self = game::self ();
 	float t0;
 	// if(self.flags & FL_WATERJUMP)
@@ -3958,7 +3959,7 @@ void PlayerJump ()
 void VR_PlayerWaterSplash ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PlayerWaterSplash, 13);
+	const FnFrame frame (fnum::VR_PlayerWaterSplash);
 	const Ent self = game::self ();
 	float hard, t0, t2;
 	glm::vec3 top, at, flat;
@@ -4002,7 +4003,7 @@ void VR_PlayerWaterSplash ()
 void WaterMove ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::WaterMove, 3);
+	const FnFrame frame (fnum::WaterMove);
 	float t1 = F(80717); // (read before written on a path: the VM's slot)
 	float t0;
 	glm::vec3 v0;
@@ -4197,7 +4198,7 @@ void WaterMove ()
 float WaterJumpTry (glm::vec3 xDir)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::WaterJumpTry, 9);
+	const FnFrame frame (fnum::WaterJumpTry);
 	const Ent self = game::self ();
 	float t1;
 	glm::vec3 start, end;
@@ -4246,7 +4247,7 @@ float WaterJumpTry (glm::vec3 xDir)
 float VR_WaterClimb_FreeHands ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_WaterClimb_FreeHands, 4);
+	const FnFrame frame (fnum::VR_WaterClimb_FreeHands);
 	float ternary, ternary_77500, t0;
 	// return (VR_Hand_Free(self, cVR_OffHand, VR_HANDFREE_BUSY | VR_HANDFREE_LOCKED) ? 1 : 0) |
 	t0 = qc::VR_Hand_Free(G->self.ofs (), G->cVR_OffHand, 5.0f) != 0.0f;
@@ -4275,7 +4276,7 @@ float VR_WaterClimb_FreeHands ()
 void VR_WaterClimb_Climbed (float xHand, float xTop, float xRise)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_WaterClimb_Climbed, 5);
+	const FnFrame frame (fnum::VR_WaterClimb_Climbed);
 	// dprint(sprintf("waterjump: climbed out by hand %g, the top %.1f above the feet, rising at %.0f\n", xHand, xTop, xRise));
 	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(56570, "waterjump: climbed out by hand %g, the top %.1f above the fe..."), xHand, xTop, xRise));
 	// VRItemPickupHaptic(self);
@@ -4287,7 +4288,7 @@ void VR_WaterClimb_Climbed (float xHand, float xTop, float xRise)
 float VR_WaterJumpByHand ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_WaterJumpByHand, 3);
+	const FnFrame frame (fnum::VR_WaterJumpByHand);
 	const Ent self = game::self ();
 	float t0;
 	bool t1;
@@ -4306,7 +4307,7 @@ float VR_WaterJumpByHand ()
 void CheckWaterJump ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::CheckWaterJump, 2);
+	const FnFrame frame (fnum::CheckWaterJump);
 	const Ent self = game::self ();
 	float grips, ternary, ternary_77501, t0, t3, t8;
 	// makevectors(self.angles);
@@ -4362,7 +4363,7 @@ void CheckWaterJump ()
 void doWetsuit ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::doWetsuit, 3);
+	const FnFrame frame (fnum::doWetsuit);
 	const Ent self = game::self ();
 	float t0;
 	// if(self.wetsuit_finished > time)
@@ -4426,8 +4427,9 @@ void doWetsuit ()
 // client.qc:2083
 void PlayerPreThink ()
 {
+	QVR_TRACY_SCOPE (tracyZone, "game: PlayerPreThink");
 	QCPP_VM ();
-	const FnFrame frame (fnum::PlayerPreThink, 1);
+	const FnFrame frame (fnum::PlayerPreThink);
 	float t1 = F(80717); // (read before written on a path: the VM's slot)
 	float t0;
 	// if(BotPreFrame())
@@ -4669,7 +4671,7 @@ void PlayerPreThink ()
 void VR_Powerup_Warn (int xFinished, int xTime, int xMsg, int xSound)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Powerup_Warn, 4);
+	const FnFrame frame (fnum::VR_Powerup_Warn);
 	// if(self.xFinished < time + 3)
 	if (QCPP_LOADF(G->self, xFinished) < (G->time + 3.0f))
 	{
@@ -4701,7 +4703,7 @@ void VR_Powerup_Warn (int xFinished, int xTime, int xMsg, int xSound)
 void VR_Powerup_Expire (int xFinished, int xTime, float xItem)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Powerup_Expire, 3);
+	const FnFrame frame (fnum::VR_Powerup_Expire);
 	// if(self.xFinished < time)
 	if (QCPP_LOADF(G->self, xFinished) < G->time)
 	{
@@ -4719,7 +4721,7 @@ void VR_Powerup_Expire (int xFinished, int xTime, float xItem)
 void VR_Powerup_Glow (int xFinished)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Powerup_Glow, 3);
+	const FnFrame frame (fnum::VR_Powerup_Glow);
 	const Ent self = game::self ();
 	float t0;
 	// if(self.xFinished > time)
@@ -4740,7 +4742,7 @@ void VR_Powerup_Glow (int xFinished)
 void CheckPowerups ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::CheckPowerups, 3);
+	const FnFrame frame (fnum::CheckPowerups);
 	const Ent self = game::self ();
 	float t0;
 	// if(self.health <= 0)
@@ -4932,8 +4934,9 @@ void CheckPowerups ()
 // client.qc:2438
 void PlayerPostThink ()
 {
+	QVR_TRACY_SCOPE (tracyZone, "game: PlayerPostThink");
 	QCPP_VM ();
-	const FnFrame frame (fnum::PlayerPostThink, 2);
+	const FnFrame frame (fnum::PlayerPostThink);
 	float crushCushion, crushGate, onFloor, ternary, t0, t1, t2;
 	// VR_PP_Frame(self); // QVR: the armour's plates follow what is left of it (vr_playerplates.qc; bots too)
 	qc::VR_PP_Frame(G->self.ofs ());
@@ -5175,7 +5178,7 @@ void PlayerPostThink ()
 void ClientConnect ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ClientConnect, 1);
+	const FnFrame frame (fnum::ClientConnect);
 	// ClientInRankings();
 	qc::ClientInRankings();
 	// bprint(self.netname);
@@ -5219,7 +5222,7 @@ void ClientConnect ()
 void ClientDisconnect ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ClientDisconnect, 1);
+	const FnFrame frame (fnum::ClientDisconnect);
 	const Ent self = game::self ();
 	float t0;
 	// ClientDisconnected();
@@ -5257,7 +5260,7 @@ void ClientDisconnect ()
 void ClientObituary (int targ, int attacker)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ClientObituary, 3);
+	const FnFrame frame (fnum::ClientObituary);
 	float rnum, sec, i, m, t, t1, t2;
 	int t3 = I(80717); // (read before written on a path: the VM's slot)
 	int deathstring, deathstring2, ow_a2, ow_b2, ternary, ternary_77512, ternary_77513, wname, ternary_77515, ternary_77517, ternary_77518, ternary_77519, t0;
@@ -5488,7 +5491,7 @@ s183018:
 			i = 0.0f;
 			for (;;)
 			{
-				frame.loop (2);
+				frame.loop ();
 				if (!(i < 12.0f)) break;
 				// vr_obit_weapon ow = VR_OBIT_WEAPONS[i];
 				t0 = QI(i * 5.0f);
@@ -5650,7 +5653,7 @@ s183018:
 			m = 0.0f;
 			for (;;)
 			{
-				frame.loop (2);
+				frame.loop ();
 				if (!(m < 48.0f)) break;
 				// if(attacker.classname == VR_OBIT_MONSTERS[m])
 				t0 = E(attacker)->classname.id ();
@@ -5784,7 +5787,7 @@ s183018:
 		t = 0.0f;
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(t < 18.0f)) break;
 			// if(attacker.classname == VR_OBIT_TRAPS[t])
 			t0 = E(attacker)->classname.id ();
@@ -5932,7 +5935,7 @@ s183018:
 void DoMainHandMeleeImpl (int xSound, int xWpnFn)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DoMainHandMeleeImpl, 2);
+	const FnFrame frame (fnum::DoMainHandMeleeImpl);
 	float t1 = F(80717); // (read before written on a path: the VM's slot)
 	float t0;
 	// if(xSound != "" && time >= self.mainhand_melee_attack_finished)
@@ -5955,7 +5958,7 @@ void DoMainHandMeleeImpl (int xSound, int xWpnFn)
 float DoMainHandMelee (float xWpnId, int xSound, int xWpnFn)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DoMainHandMelee, 3);
+	const FnFrame frame (fnum::DoMainHandMelee);
 	// if(self.weapon == xWpnId)
 	if (E(G->self)->weapon == xWpnId)
 	{
@@ -5972,7 +5975,7 @@ float DoMainHandMelee (float xWpnId, int xSound, int xWpnFn)
 void DoOffHandMeleeImpl (int xSound, int xWpnFn)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DoOffHandMeleeImpl, 2);
+	const FnFrame frame (fnum::DoOffHandMeleeImpl);
 	float t1 = F(80717); // (read before written on a path: the VM's slot)
 	float t0;
 	// if(xSound != "" && time >= self.offhand_melee_attack_finished)
@@ -5995,7 +5998,7 @@ void DoOffHandMeleeImpl (int xSound, int xWpnFn)
 float DoOffHandMelee (float xWpnId, int xSound, int xWpnFn)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DoOffHandMelee, 3);
+	const FnFrame frame (fnum::DoOffHandMelee);
 	// if(self.weapon2 == xWpnId)
 	if (E(G->self)->weapon2 == xWpnId)
 	{
@@ -6012,7 +6015,7 @@ float DoOffHandMelee (float xWpnId, int xSound, int xWpnFn)
 void DoXHandMeleeImpl (float xHand, int xSound, int xWpnFn)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DoXHandMeleeImpl, 2);
+	const FnFrame frame (fnum::DoXHandMeleeImpl);
 	// if(xHand == cVR_MainHand) { DoMainHandMeleeImpl(xSound, xWpnFn); return; }
 	if (xHand == G->TRUE_)
 	{
@@ -6038,7 +6041,7 @@ void DoXHandMeleeImpl (float xHand, int xSound, int xWpnFn)
 float DoXHandMelee (float xHand, float xWpnId, int xSound, int xWpnFn)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DoXHandMelee, 2);
+	const FnFrame frame (fnum::DoXHandMelee);
 	// if(xHand == cVR_MainHand) { return DoMainHandMelee(xWpnId, xSound, xWpnFn); }
 	if (xHand == G->TRUE_)
 	{
@@ -6063,7 +6066,7 @@ float DoXHandMelee (float xHand, float xWpnId, int xSound, int xWpnFn)
 void VR_Melee_Deal (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Melee_Deal, 2);
+	const FnFrame frame (fnum::VR_Melee_Deal);
 	float t9 = F(77512); // (read before written on a path: the VM's slot)
 	float t17 = F(77520); // (read before written on a path: the VM's slot)
 	float spent, blunt, t0, t4, t5;
@@ -6237,7 +6240,7 @@ void VR_Melee_Deal (float xHand)
 void VR_Melee_DealAll (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Melee_DealAll, 2);
+	const FnFrame frame (fnum::VR_Melee_DealAll);
 	float more;
 	bool t0;
 	// VR_Melee_Deal(xHand);
@@ -6246,7 +6249,7 @@ void VR_Melee_DealAll (float xHand)
 	more = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		t0 = more < 9.0f;
 		if (t0)
 		{
@@ -6265,7 +6268,7 @@ void VR_Melee_DealAll (float xHand)
 void PlayerVRMeleeImpl (float xHand, float xInMelee, int xOutMeleeAttackFinished, int xOutInMelee, int)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::PlayerVRMeleeImpl, 2);
+	const FnFrame frame (fnum::PlayerVRMeleeImpl);
 	float t0;
 	bool t1;
 	// if(VR_HandLinesKept(self) && (time >= xInMelee || VR_Melee_Multi(VR_Blow(xHand))) && VR_Melee_Strike(xHand))
@@ -6301,7 +6304,7 @@ void PlayerVRMeleeImpl (float xHand, float xInMelee, int xOutMeleeAttackFinished
 float VR_Headbutt_Reaches (int e, glm::vec3 xHead, glm::vec3 xDir)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Headbutt_Reaches, 8);
+	const FnFrame frame (fnum::VR_Headbutt_Reaches);
 	float t0;
 	// return hitmodel_segment(e, xHead, xHead + xDir * 22, 6, HITCLASS_MELEE) >= 0;
 	t0 = QBUILTINF(qb::hitmodel_segment, e, xHead, xHead + (xDir * 22.0f), 6.0f, G->VR_ATT_DAGGER_) >= 0.0f;
@@ -6312,7 +6315,7 @@ float VR_Headbutt_Reaches (int e, glm::vec3 xHead, glm::vec3 xDir)
 int VR_Headbutt_Target (glm::vec3 xHead, glm::vec3 xDir)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Headbutt_Target, 2);
+	const FnFrame frame (fnum::VR_Headbutt_Target);
 	float lc;
 	int e;
 	// float lc = lagcompbegin(self);
@@ -6333,7 +6336,7 @@ int VR_Headbutt_Target (glm::vec3 xHead, glm::vec3 xDir)
 int VR_Headbutt_TargetNow (glm::vec3 xHead, glm::vec3 xDir)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Headbutt_TargetNow, 6);
+	const FnFrame frame (fnum::VR_Headbutt_TargetNow);
 	float t2 = F(80750); // (read before written on a path: the VM's slot)
 	float bestDist, d, t1;
 	int best, e;
@@ -6348,7 +6351,7 @@ int VR_Headbutt_TargetNow (glm::vec3 xHead, glm::vec3 xDir)
 	// while(e)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if(e != self && e.takedamage && e.health > 0 && e.solid != SOLID_NOT &&
 		t1 = E(e)->takedamage;
@@ -6408,7 +6411,7 @@ int VR_Headbutt_TargetNow (glm::vec3 xHead, glm::vec3 xDir)
 void VR_Headbutt_Hit (float xThreshold)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Headbutt_Hit, 2);
+	const FnFrame frame (fnum::VR_Headbutt_Hit);
 	float dmg, t0, t1;
 	int victim, ternary;
 	glm::vec3 dir, head, at;
@@ -6501,7 +6504,7 @@ s183950:
 void PlayerVRMeleeHeadbutt ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::PlayerVRMeleeHeadbutt, 2);
+	const FnFrame frame (fnum::PlayerVRMeleeHeadbutt);
 	float t1 = F(80749); // (read before written on a path: the VM's slot)
 	float threshold, speed, t0;
 	int close;
@@ -6597,7 +6600,7 @@ void PlayerVRMeleeHeadbutt ()
 void PlayerVRMelee ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::PlayerVRMelee, 1);
+	const FnFrame frame (fnum::PlayerVRMelee);
 	int t0, t1, t2;
 	// PlayerVRMeleeHeadbutt();
 	qc::PlayerVRMeleeHeadbutt();

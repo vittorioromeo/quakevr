@@ -45,7 +45,7 @@ namespace qc
 float VR_Dummy_TestZone (int d, float xUp)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Dummy_TestZone, 3);
+	const FnFrame frame (fnum::VR_Dummy_TestZone);
 	float t0, t1;
 	glm::vec3 at, from, v0;
 	// makevectors('0 1 0' * d.angles_y);
@@ -83,7 +83,7 @@ float VR_Dummy_TestZone (int d, float xUp)
 // vr_dummy_test.qc:24
 void VR_Dummy_Test (float xTest)
 {
-	QCPP_ENTERF(4686, 2);
+	QCPP_ENTERF(4686);
 	float hurt, ternary, down, t0, t1;
 	int d, ternary_77503;
 	glm::vec3 dir;
@@ -183,7 +183,7 @@ void VR_Dummy_Test (float xTest)
 void VR_Dummy_TestFrame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Dummy_TestFrame, 2);
+	const FnFrame frame (fnum::VR_Dummy_TestFrame);
 	float ask;
 	int p, oself;
 	// float ask = cvar_hget(cvarh_vr_dummy_test);

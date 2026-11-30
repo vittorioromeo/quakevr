@@ -50,7 +50,7 @@ namespace qc
 void VR_MonstersTest_Run (float xRequest)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MonstersTest_Run, 4);
+	const FnFrame frame (fnum::VR_MonstersTest_Run);
 	float live, dead, awake, waiting, acted, sees, t0, t1;
 	int p, oself, oother, oact, e;
 	glm::vec3 v0;
@@ -70,7 +70,7 @@ void VR_MonstersTest_Run (float xRequest)
 	e = QBUILTINI(qb::nextent, G->world);
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if(e.MG_deferred || AD_TestWaiting(e)) // (AD support: AD's own delayed monsters too)
 		t0 = E(e)->MG_deferred;
@@ -220,7 +220,7 @@ void VR_MonstersTest_Run (float xRequest)
 void VR_MonstersTest_HitProbe ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MonstersTest_HitProbe, 4);
+	const FnFrame frame (fnum::VR_MonstersTest_HitProbe);
 	float t2 = F(86274); // (read before written on a path: the VM's slot)
 	float best, from, last, open, hits, z, k, t0;
 	int p, m, e;
@@ -235,7 +235,7 @@ void VR_MonstersTest_HitProbe ()
 	e = QBUILTINI(qb::findflags, G->world, fld::flags, G->FL_MONSTER_);
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if(e.health > 0 && vlen(e.origin - p.origin) < best)
 		t0 = E(e)->health > 0.0f;
@@ -276,7 +276,7 @@ void VR_MonstersTest_HitProbe ()
 	z = E(m)->mins.z - 16.0f;
 	for (;;)
 	{
-		frame.loop (4);
+		frame.loop ();
 		if (!(z <= (E(m)->maxs.z + 160.0f))) break;
 		// vector a = m.origin - dir * (m.maxs_x + 72) + '0 0 1' * z;
 		v0 = E(m)->origin - (dir * (E(m)->maxs.x + 72.0f));
@@ -289,7 +289,7 @@ void VR_MonstersTest_HitProbe ()
 		k = 0.0f;
 		for (;;)
 		{
-			frame.loop (8);
+			frame.loop ();
 			t0 = (k < 4.0f) && (G->trace_ent.ofs () != m);
 			t0 = t0 && (G->trace_ent != G->world);
 			if (!(t0 && (G->trace_fraction < 1.0f))) break;
@@ -340,7 +340,7 @@ void VR_MonstersTest_HitProbe ()
 void VR_MonstersTest_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MonstersTest_Frame, 2);
+	const FnFrame frame (fnum::VR_MonstersTest_Frame);
 	float request;
 	// float request = cvar_hget(cvarh_vr_test_monsters);
 	request = qbi::cvar_hget(G->cvarh_vr_test_monsters);

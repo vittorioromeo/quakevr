@@ -81,7 +81,7 @@ namespace qc
 void ad_GrappleHook_Distance ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_GrappleHook_Distance, 2);
+	const FnFrame frame (fnum::ad_GrappleHook_Distance);
 	const Ent self = game::self ();
 	// if (!self.ad_hookent) return;
 	if (!self->ad_hookent)
@@ -98,7 +98,7 @@ void ad_GrappleHook_Distance ()
 void ad_GrappleHook_MisFire ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_GrappleHook_MisFire, 3);
+	const FnFrame frame (fnum::ad_GrappleHook_MisFire);
 	const Ent self = game::self ();
 	// if (self.ad_gh_misfire < time) {
 	if (self->ad_gh_misfire < G->time)
@@ -115,7 +115,7 @@ void ad_GrappleHook_MisFire ()
 void ad_GrappleHook_Beam (int ad_beamhook, int ad_targ)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_GrappleHook_Beam, 3);
+	const FnFrame frame (fnum::ad_GrappleHook_Beam);
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
 	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
 	// WriteByte (ad_MSG_BROADCAST, ad_TE_BEAM);
@@ -142,7 +142,7 @@ void ad_GrappleHook_Beam (int ad_beamhook, int ad_targ)
 void ad_GrappleHook_Reset (int ad_targ)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_GrappleHook_Reset, 3);
+	const FnFrame frame (fnum::ad_GrappleHook_Reset);
 	// if (ad_targ.ad_classtype != ad_CT_GHOOKPROJ) return;
 	if (E(ad_targ)->ad_classtype != G->ad_MONAI_CHARGEDGARDQ2)
 	{
@@ -190,7 +190,7 @@ void ad_GrappleHook_Reset (int ad_targ)
 void ad_GrappleHook_ResetNoParm ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_GrappleHook_ResetNoParm, 2);
+	const FnFrame frame (fnum::ad_GrappleHook_ResetNoParm);
 	// void() ad_GrappleHook_ResetNoParm = { ad_GrappleHook_Reset(self); };
 	I(OFS_PARM0) = G->self.ofs ();
 	QCPP_CALL(486072, 1, qct::ad_GrappleHook_Reset);
@@ -200,7 +200,7 @@ void ad_GrappleHook_ResetNoParm ()
 void ad_GrappleHook_DebugCreate ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_GrappleHook_DebugCreate, 2);
+	const FnFrame frame (fnum::ad_GrappleHook_DebugCreate);
 	const Ent self = game::self ();
 	float ad_debugloop, t0;
 	int ad_hook_prev, ad_hook_first, ad_hookdiam;
@@ -235,7 +235,7 @@ void ad_GrappleHook_DebugCreate ()
 	// while (ad_debugloop < self.ad_gh_debugmove) {
 	for (;;)
 	{
-		frame.loop (3);
+		frame.loop ();
 		if (!(ad_debugloop < self->ad_gh_debugmove)) break;
 		// ad_hookdiam = spawn();
 		ad_hookdiam = QBUILTINI(qb::spawn);
@@ -293,7 +293,7 @@ void ad_GrappleHook_DebugCreate ()
 void ad_GrappleHook_DebugUpdate (float ad_markskin)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_GrappleHook_DebugUpdate, 2);
+	const FnFrame frame (fnum::ad_GrappleHook_DebugUpdate);
 	const Ent self = game::self ();
 	float t0;
 	// if (ad_query_configflag(ad_SVR_DEVHELPER)) return;
@@ -335,7 +335,7 @@ void ad_GrappleHook_DebugUpdate (float ad_markskin)
 void ad_GrappleHook_Display ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_GrappleHook_Display, 2);
+	const FnFrame frame (fnum::ad_GrappleHook_Display);
 	const Ent self = game::self ();
 	float ad_trigtotal;
 	int t1;
@@ -604,7 +604,7 @@ void ad_GrappleHook_Display ()
 void ad_GrappleHook_Setup ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_GrappleHook_Setup, 1);
+	const FnFrame frame (fnum::ad_GrappleHook_Setup);
 	const Ent self = game::self ();
 	int t0, t1;
 	glm::vec3 v0;
@@ -873,7 +873,7 @@ void ad_GrappleHook_Setup ()
 void ad_GrappleHook_Thinking ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_GrappleHook_Thinking, 3);
+	const FnFrame frame (fnum::ad_GrappleHook_Thinking);
 	const Ent self = game::self ();
 	int t1 = I(86474); // (read before written on a path: the VM's slot)
 	int t0;
@@ -918,7 +918,7 @@ void ad_GrappleHook_Thinking ()
 void ad_GrappleHook_Touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_GrappleHook_Touch, 2);
+	const FnFrame frame (fnum::ad_GrappleHook_Touch);
 	float t0;
 	int t1;
 	glm::vec3 ad_pushmonster, v0;
@@ -1101,7 +1101,7 @@ void ad_GrappleHook_Touch ()
 void ad_W_FireGrapple ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_W_FireGrapple, 3);
+	const FnFrame frame (fnum::ad_W_FireGrapple);
 	const Ent self = game::self ();
 	float ad_dist, t1, t2;
 	glm::vec3 ad_org, ad_dest, ad_dir, ad_dirangles, v0;
@@ -1278,7 +1278,7 @@ void ad_W_FireGrapple ()
 void ad_GrappleHook_Client ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_GrappleHook_Client, 3);
+	const FnFrame frame (fnum::ad_GrappleHook_Client);
 	const Ent self = game::self ();
 	float ad_chainlen, ad_boostlen, ad_fixedlen, ad_boostperc, ad_rightang, ad_f1, ad_f2, t0;
 	int t1 = I(86474); // (read before written on a path: the VM's slot)
@@ -1632,7 +1632,7 @@ void ad_GrappleHook_Client ()
 void ad_func_ghook_impact (glm::vec3 ad_org, glm::vec3 ad_dir, float ad_part_qty)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_ghook_impact, 2);
+	const FnFrame frame (fnum::ad_func_ghook_impact);
 	float ad_loop_count, ad_part_col, t0;
 	// ad_loop_count = 0; ad_part_col = 4;
 	ad_loop_count = 0.0f;
@@ -1640,7 +1640,7 @@ void ad_func_ghook_impact (glm::vec3 ad_org, glm::vec3 ad_dir, float ad_part_qty
 	// while(ad_loop_count < 4) {
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(ad_loop_count < 4.0f)) break;
 		// particle (ad_org, ad_dir, ad_part_col + rint(random()*7), ad_part_qty);
 		t0 = ad_part_col + qbi::rint(qbi::random() * 7.0f);
@@ -1656,7 +1656,7 @@ void ad_func_ghook_impact (glm::vec3 ad_org, glm::vec3 ad_dir, float ad_part_qty
 float ad_func_ghook_count ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_ghook_count, 5);
+	const FnFrame frame (fnum::ad_func_ghook_count);
 	float ad_hookcount;
 	int ad_funcent;
 	// ad_hookcount = 0;
@@ -1666,7 +1666,7 @@ float ad_func_ghook_count ()
 	// while (ad_funcent) {
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!ad_funcent) break;
 		// if (ad_funcent.ad_classtype == ad_CT_FUNCHOOK)
 		if (E(ad_funcent)->ad_classtype == G->ad_CT_FUNCHOOK)
@@ -1686,14 +1686,14 @@ float ad_func_ghook_count ()
 void ad_func_ghook_bbox (float ad_switchbbox)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_ghook_bbox, 4);
+	const FnFrame frame (fnum::ad_func_ghook_bbox);
 	int ad_funcent;
 	// ad_funcent = find(world, ad_gh_searchstr, ad_GHC_SEARCHSTR);
 	ad_funcent = QBUILTINI(qb::find, G->world, fld::ad_gh_searchstr, G->ad_GHC_SEARCHSTR);
 	// while (ad_funcent) {
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!ad_funcent) break;
 		// if (ad_funcent.ad_classtype == ad_CT_FUNCHOOK) {
 		if (E(ad_funcent)->ad_classtype == G->ad_CT_FUNCHOOK)
@@ -1738,7 +1738,7 @@ void ad_func_ghook_bbox (float ad_switchbbox)
 void ad_func_ghook_trigger (int ad_targ, int ad_cltarg, float ad_trigtype)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_ghook_trigger, 3);
+	const FnFrame frame (fnum::ad_func_ghook_trigger);
 	// if (ad_targ.ad_classtype != ad_CT_FUNCHOOK) return;
 	if (E(ad_targ)->ad_classtype != G->ad_CT_FUNCHOOK)
 	{
@@ -1805,7 +1805,7 @@ void ad_func_ghook_trigger (int ad_targ, int ad_cltarg, float ad_trigtype)
 void ad_func_ghook_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_ghook_touch, 4);
+	const FnFrame frame (fnum::ad_func_ghook_touch);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
@@ -1847,7 +1847,7 @@ void ad_func_ghook_touch ()
 void ad_func_ghook_think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_ghook_think, 3);
+	const FnFrame frame (fnum::ad_func_ghook_think);
 	const Ent self = game::self ();
 	float t0, t1, t2;
 	// if (self.ad_estate == ad_ESTATE_BLOCK) return;
@@ -1877,7 +1877,7 @@ void ad_func_ghook_think ()
 void ad_func_ghook_setup ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_ghook_setup, 1);
+	const FnFrame frame (fnum::ad_func_ghook_setup);
 	const Ent self = game::self ();
 	glm::vec3 v0;
 	// if (ad_check_nightmare() == ad_TRUE) return;
@@ -1936,7 +1936,7 @@ void ad_func_ghook_setup ()
 void ad_func_ghook_on ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_ghook_on, 12);
+	const FnFrame frame (fnum::ad_func_ghook_on);
 	const Ent self = game::self ();
 	float t0;
 	// self.spawnflags = self.spawnflags - (self.spawnflags & ad_ENT_STARTOFF);
@@ -1989,7 +1989,7 @@ void ad_func_ghook_on ()
 void ad_func_ghook_off ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_ghook_off, 9);
+	const FnFrame frame (fnum::ad_func_ghook_off);
 	const Ent self = game::self ();
 	// self.ad_estate = ad_ESTATE_OFF;
 	self.set (&qfields::ad_estate, G->VR_ATT_DAGGER_);
@@ -2006,7 +2006,7 @@ void ad_func_ghook_off ()
 void ad_func_grapplehook ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_grapplehook, 1);
+	const FnFrame frame (fnum::ad_func_grapplehook);
 	float t0;
 	int t1;
 	// if (ad_check_bmodel_keys()) return; // Check for bmodel errors

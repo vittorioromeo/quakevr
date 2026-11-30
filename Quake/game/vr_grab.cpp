@@ -38,7 +38,7 @@ namespace qc
 float VR_Grab_Query (float xHand, float xUpTo)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Grab_Query, 4);
+	const FnFrame frame (fnum::VR_Grab_Query);
 	// vr_grab_ent = world;
 	G->vr_grab_ent = G->world;
 	// vr_grab_dist = 0;
@@ -69,7 +69,7 @@ float VR_Grab_Query (float xHand, float xUpTo)
 int VR_Grab_Name (float xKind)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Grab_Name, 2);
+	const FnFrame frame (fnum::VR_Grab_Name);
 	int ternary;
 	// if(xKind == VR_GRAB_TORCH)
 	if (xKind == G->IID_HORN_OF_CONJURING_)
@@ -103,7 +103,7 @@ int VR_Grab_Name (float xKind)
 float VR_Grab_Answers (float xHand, float xKind)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Grab_Answers, 3);
+	const FnFrame frame (fnum::VR_Grab_Answers);
 	float kind, t1;
 	int ternary, ternary_77503, ternary_77504;
 	// float kind = VR_Grab_Query(xHand, xKind);

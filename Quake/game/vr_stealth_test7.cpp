@@ -61,7 +61,7 @@ namespace qc
 int VR_STT7_Name ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT7_Name, 4);
+	const FnFrame frame (fnum::VR_STT7_Name);
 	int ternary;
 	// if(stt2_step == 133 && stt7_case < 2) { return sprintf("%s%g", (stt7_case == 0 ? "investigate" : "fight"), stt7_lift); }
 	if ((G->stt2_step == 133.0f) && (G->stt7_case < 2.0f))
@@ -109,7 +109,7 @@ int VR_STT7_Name ()
 void VR_STT7_Stage (float xStage)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT7_Stage, 4);
+	const FnFrame frame (fnum::VR_STT7_Stage);
 	// stt7_stage = xStage;
 	G->stt7_stage = xStage;
 	// stt7_t0 = time;
@@ -123,7 +123,7 @@ void VR_STT7_Stage (float xStage)
 float VR_STT7_InLiveBy (int m, float xExtra)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT7_InLiveBy, 2);
+	const FnFrame frame (fnum::VR_STT7_InLiveBy);
 	float g_, zlo, t4, t5;
 	glm::vec3 lo, hi;
 	// float g = cvar_hget(cvarh_vr_shaft_margin) + xExtra;
@@ -173,7 +173,7 @@ float VR_STT7_InLiveBy (int m, float xExtra)
 // vr_stealth_test7.qc:68
 float VR_STT7_InLive (int m)
 {
-	const FnFrame frame (fnum::VR_STT7_InLive, 3);
+	const FnFrame frame (fnum::VR_STT7_InLive);
 	// return VR_STT7_InLiveBy(m, 0);
 	return qc::VR_STT7_InLiveBy(m, 0.0f);
 }
@@ -182,7 +182,7 @@ float VR_STT7_InLive (int m)
 glm::vec3 VR_STT7_Spot ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT7_Spot, 4);
+	const FnFrame frame (fnum::VR_STT7_Spot);
 	float len;
 	// float len = VR_STT2_ClearWay(stt7_mid, '0 0 0', 400);
 	len = qc::VR_STT2_ClearWay(G->stt7_mid, glm::vec3(0.0f, 0.0f, 0.0f), 400.0f);
@@ -195,7 +195,7 @@ glm::vec3 VR_STT7_Spot ()
 glm::vec3 VR_STT7_TopSpot ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT7_TopSpot, 5);
+	const FnFrame frame (fnum::VR_STT7_TopSpot);
 	float d, a, t0;
 	glm::vec3 c, at;
 	// vector c = (stt7_plat.absmin + stt7_plat.absmax) * 0.5;
@@ -204,13 +204,13 @@ glm::vec3 VR_STT7_TopSpot ()
 	d = 40.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(d <= 160.0f)) break;
 		// for(float a = 0; a < 360; a = a + 45)
 		a = 0.0f;
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(a < 360.0f)) break;
 			// makevectors('0 1 0' * a);
 			QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * a);
@@ -248,7 +248,7 @@ glm::vec3 VR_STT7_TopSpot ()
 void VR_STT7_Release ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT7_Release, 4);
+	const FnFrame frame (fnum::VR_STT7_Release);
 	// stt7_held = FALSE;
 	G->stt7_held = G->cVR_OffHand;
 	// if(stt7_plat.state == STATE_TOP)
@@ -266,13 +266,13 @@ void VR_STT7_Release ()
 int VR_STT7_Shaft (float n)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT7_Shaft, 4);
+	const FnFrame frame (fnum::VR_STT7_Shaft);
 	int e;
 	// for(entity e = find(world, classname, "plat"); e; e = find(e, classname, "plat"))
 	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(56292, "plat"));
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if(fabs(e.pos1_z - e.pos2_z) > e.size_z + 18)
 		if (qbi::fabs(E(e)->pos1.z - E(e)->pos2.z) > (E(e)->size.z + 18.0f))
@@ -296,7 +296,7 @@ int VR_STT7_Shaft (float n)
 int VR_STT7_Bot ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT7_Bot, 4);
+	const FnFrame frame (fnum::VR_STT7_Bot);
 	float t1 = F(80712); // (read before written on a path: the VM's slot)
 	float t0;
 	int b;
@@ -304,7 +304,7 @@ int VR_STT7_Bot ()
 	b = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!b) break;
 		// if(!b.ishuman && (b.flags & FL_CLIENT) && b.health > 0) { return b; }
 		t0 = !E(b)->ishuman;
@@ -332,7 +332,7 @@ int VR_STT7_Bot ()
 void VR_STT7_Next ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT7_Next, 2);
+	const FnFrame frame (fnum::VR_STT7_Next);
 	float t0;
 	int t1;
 	// if(stt7_case != 3)
@@ -387,7 +387,7 @@ void VR_STT7_Next ()
 void VR_STT7_Fail (int xWhy)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT7_Fail, 1);
+	const FnFrame frame (fnum::VR_STT7_Fail);
 	// VR_Test_Check(FALSE, sprintf("%s_%s", VR_STT7_Name(), xWhy));
 	I(OFS_RETURN) = qc::VR_STT7_Name();
 	QBUILTIN(qb::sprintf, QSTR(56318, "%s_%s"), F(OFS_RETURN), xWhy);
@@ -401,7 +401,7 @@ void VR_STT7_Fail (int xWhy)
 void VR_STT7_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT7_Frame, 5);
+	const FnFrame frame (fnum::VR_STT7_Frame);
 	float t, d6, t0;
 	int t1 = I(77523); // (read before written on a path: the VM's slot)
 	int p, os, e;
@@ -479,7 +479,7 @@ void VR_STT7_Frame ()
 		e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(56292, "plat"));
 		for (;;)
 		{
-			frame.loop (3);
+			frame.loop ();
 			if (!(QF(e) && (G->stt2_step != 133.0f))) break;
 			// vector c = (e.absmin + e.absmax) * 0.5;
 			c = (E(e)->absmin + E(e)->absmax) * 0.5f;
@@ -1042,7 +1042,7 @@ void VR_STT7_Frame ()
 void VR_STT7_Start ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT7_Start, 5);
+	const FnFrame frame (fnum::VR_STT7_Start);
 	// stt7_case = 0;
 	G->stt7_case = 0.0f;
 	// stt7_last = 2;

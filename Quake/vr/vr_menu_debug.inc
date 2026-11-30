@@ -656,13 +656,11 @@ za::Vector<Item> pageDebugProfiling()
         command("Tracy Render Detail On", "vr_tracy_render_detail 1")
             .help("Zones for each model's draw steps (frame, light, instance, smoothing, motion): a few a model an eye."),
         command("Tracy Render Detail Off", "vr_tracy_render_detail 0"),
-        command("Tracy QC Detail Functions", "vr_tracy_qc_detail 1")
-            .help("A zone per QuakeC function call (no builtins): cheap enough to leave on while timing."),
-        command("Tracy QC Detail + Builtins", "vr_tracy_qc_detail 2")
-            .help("QuakeC functions and the costlier builtins (not the trivial math/string ones)."),
-        command("Tracy QC Detail All", "vr_tracy_qc_detail 3")
-            .help("Every QuakeC function and builtin call: for names and call counts; inflates QuakeC's times."),
-        command("Tracy QC Detail Off", "vr_tracy_qc_detail 0"),
+        command("Tracy Game Entry Zones On", "vr_tracy_qc_detail 1")
+            .help("A zone named by the game function at each of the engine's calls into the game code (a think, touch, "
+                  "use, spawn function, the player's pre/post think). The costly game functions (AI, damage, the armed "
+                  "humanoids' thinks) have their own zones always."),
+        command("Tracy Game Entry Zones Off", "vr_tracy_qc_detail 0"),
         command("Tracy Memory Detail On", "vr_tracy_memory_detail 1").help("Snapshot and allocation events for Zone, Hunk and Cache."),
         command("Tracy Memory Detail Off", "vr_tracy_memory_detail 0"),
         command("Tracy Physics Detail On", "vr_tracy_physics_detail 1")
@@ -690,15 +688,6 @@ za::Vector<Item> pageDebugProfiling()
             .help("vr_profile_report: the last 5 seconds' table in the console (in qconsole.log with -condebug)."),
         command("Dump Profile", "vr_profile_dump")
             .help("vr_profile_dump: Performance Profile's report now, in the console and its CSV (quakevr/profile/profile_<map>_...)."),
-        command("QuakeC Instructions", "profile 30")
-            .help("profile 30: the 30 QuakeC functions that ran the most instructions (their own) since the last time, and "
-                  "the total; then all are zeroed. Press it, do the thing, press it again. A call over 16 million is a "
-                  "runaway loop error."),
-        row(opt::vr_qcprofile),
-        command("QuakeC Time Report", "profile_qc 30")
-            .help("profile_qc 30: the 30 QuakeC functions and builtins that took the most time a frame since the last "
-                  "report (Time QuakeC Functions on), in the console; then all are zeroed. Press it, do the thing, press "
-                  "it again."),
         command("Edict Index Stats", "vr_edictindex_stats")
             .help("vr_edictindex_stats: the edict index (find() by classname and findflags() on monsters, clients, "
                   "items, lit torches and bodies step straight to the next match): its searches, rebuilds and edicts "
@@ -965,8 +954,8 @@ za::Vector<Item> pageDebugProfiling()
                   "longer thinks all on one frame every 0.1 s (hip1m1's 69: QuakeC 11-14 ms on every 7th frame on the Quest). "
                   "0: every due think in its frame, as before."),
         command("Monsters' Thinks a Frame", "vr_think_spread_stats reset")
-            .help("vr_think_spread_stats: the server frames since the last press: monsters' thinks a frame and their QuakeC "
-                  "statements (median, 90th percentile, most), the other thinks' statements, the thinks that waited."),
+            .help("vr_think_spread_stats: the server frames since the last press: monsters' thinks a frame (median, 90th "
+                  "percentile, most), the other thinks a frame, the thinks that waited."),
         toggle("Armed Humanoids: Far Unseen Weapon Thinks Less Often", vr_agrunt_think_lod)
             .help("vr_agrunt_think_lod: an armed humanoid no player can see, far, with nothing moving near its weapons and "
                   "no attack, aim or parry under way, runs its weapon's think (scans, parry, pose) once every "

@@ -54,7 +54,7 @@ namespace qc
 float VR_DeadAnim_IsDead (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DeadAnim_IsDead, 4);
+	const FnFrame frame (fnum::VR_DeadAnim_IsDead);
 	float t0, t1;
 	// return (e.flags & FL_MONSTER) && (e.health <= 0 || e.deadflag != DEAD_NO);
 	t0 = (float)((int)E(e)->flags & (int)G->FL_MONSTER_);
@@ -70,7 +70,7 @@ float VR_DeadAnim_IsDead (int e)
 float VR_DeadAnim_AiThink (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DeadAnim_AiThink, 5);
+	const FnFrame frame (fnum::VR_DeadAnim_AiThink);
 	float t1;
 	int f;
 	// void() f = e.think;
@@ -120,7 +120,7 @@ float VR_DeadAnim_AiThink (int e)
 int VR_DeadAnim_Name (float xWhich)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DeadAnim_Name, 2);
+	const FnFrame frame (fnum::VR_DeadAnim_Name);
 	// if(xWhich == 1) { return "stand"; }
 	if (xWhich == 1.0f)
 	{
@@ -153,7 +153,7 @@ int VR_DeadAnim_Name (float xWhich)
 // vr_deadanim.qc:59
 void VR_DeadAnim_Warn (int e, int xWhat)
 {
-	QCPP_ENTERF(19745, 8);
+	QCPP_ENTERF(19745);
 	// vr_deadanim_count = vr_deadanim_count + 1;
 	G->vr_deadanim_count = G->vr_deadanim_count + 1.0f;
 	// e.vr_da_warned = e.vr_da_warned + 1;
@@ -176,7 +176,7 @@ void VR_DeadAnim_Warn (int e, int xWhat)
 // vr_deadanim.qc:73
 void VR_DeadAnim_Frame ()
 {
-	QCPP_ENTERF(19746, 2);
+	QCPP_ENTERF(19746);
 	float t1 = F(86936); // (read before written on a path: the VM's slot)
 	float ai, t0;
 	int e;
@@ -191,7 +191,7 @@ void VR_DeadAnim_Frame ()
 	e = QBUILTINI(qb::nextent, G->world);
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		QCPP_LOOP();
 		if (!e) break;
 		// if(!VR_DeadAnim_IsDead(e) || !e.modelindex)
 		t0 = !qc::VR_DeadAnim_IsDead(e);
@@ -278,7 +278,7 @@ void VR_DeadAnim_Frame ()
 int VR_DeadAnim_Nearest (float xLive)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DeadAnim_Nearest, 4);
+	const FnFrame frame (fnum::VR_DeadAnim_Nearest);
 	const Ent self = game::self ();
 	float bestDist, t0, t1;
 	int ternary = I(77503); // (read before written on a path: the VM's slot)
@@ -291,7 +291,7 @@ int VR_DeadAnim_Nearest (float xLive)
 	m = QBUILTINI(qb::nextent, G->world);
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!m) break;
 		// if((m.flags & FL_MONSTER) && m.modelindex && (xLive ? !VR_DeadAnim_IsDead(m) : VR_DeadAnim_IsDead(m)) &&
 		t0 = (float)((int)E(m)->flags & (int)G->FL_MONSTER_);
@@ -332,7 +332,7 @@ int VR_DeadAnim_Nearest (float xLive)
 // vr_deadanim.qc:138
 void VR_DeadAnim_Test (float xMode)
 {
-	QCPP_ENTERF(19748, 6);
+	QCPP_ENTERF(19748);
 	float n, ternary, r, t0, t2;
 	int e, m, oself;
 	glm::vec3 dir;
@@ -354,7 +354,7 @@ void VR_DeadAnim_Test (float xMode)
 		e = QBUILTINI(qb::nextent, G->world);
 		for (;;)
 		{
-			QCPP_LOOP(1);
+			QCPP_LOOP();
 			if (!e) break;
 			// if(VR_DeadAnim_IsDead(e) && e.modelindex)
 			t0 = qc::VR_DeadAnim_IsDead(e);
@@ -548,7 +548,7 @@ void VR_DeadAnim_Test (float xMode)
 void VR_DeadAnim_TestFrame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DeadAnim_TestFrame, 1);
+	const FnFrame frame (fnum::VR_DeadAnim_TestFrame);
 	float ask;
 	int p, oself;
 	// VR_DeadLeap_Frame();

@@ -45,7 +45,7 @@ namespace qc
 int VR_AGTP_Xyz (glm::vec3 v)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGTP_Xyz, 5);
+	const FnFrame frame (fnum::VR_AGTP_Xyz);
 	// string(vector v) VR_AGTP_Xyz = { return sprintf("%g %g %g", v_x, v_y, v_z); };
 	return QBUILTINI(qb::sprintf, QSTR(71196, "%g %g %g"), v.x, v.y, v.z);
 }
@@ -54,7 +54,7 @@ int VR_AGTP_Xyz (glm::vec3 v)
 void VR_AGTP_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGTP_Frame, 9);
+	const FnFrame frame (fnum::VR_AGTP_Frame);
 	float t3;
 	int t5 = I(87702); // (read before written on a path: the VM's slot)
 	int p, g_, ternary, ro, ternary_77506, t4;

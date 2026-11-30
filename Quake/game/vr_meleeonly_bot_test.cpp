@@ -46,7 +46,7 @@ namespace qc
 void VR_MeleeOnlyBotTest_Run ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MeleeOnlyBotTest_Run, 4);
+	const FnFrame frame (fnum::VR_MeleeOnlyBotTest_Run);
 	float t2 = F(86474); // (read before written on a path: the VM's slot)
 	float was, wasMelee, f, pr, t0;
 	int pl, bot, e, g_;

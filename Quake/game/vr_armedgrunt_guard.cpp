@@ -61,7 +61,7 @@ namespace qc
 float VR_AGG_Cat (int pl, float h)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGG_Cat, 3);
+	const FnFrame frame (fnum::VR_AGG_Cat);
 	float t, ternary, t0;
 	// float t = VR_Melee_Thing(pl, h);
 	t = qc::VR_Melee_Thing(pl, h);
@@ -110,7 +110,7 @@ float VR_AGG_Cat (int pl, float h)
 // vr_armedgrunt_guard.qc:83
 float VR_AGG_ThreatHand (int pl)
 {
-	const FnFrame frame (fnum::VR_AGG_ThreatHand, 3);
+	const FnFrame frame (fnum::VR_AGG_ThreatHand);
 	float best, bestRank, h, c;
 	// float best = 0;
 	best = 0.0f;
@@ -120,7 +120,7 @@ float VR_AGG_ThreatHand (int pl)
 	h = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(h < 2.0f)) break;
 		// float c = VR_AGG_Cat(pl, h);
 		c = qc::VR_AGG_Cat(pl, h);
@@ -143,7 +143,7 @@ float VR_AGG_ThreatHand (int pl)
 float VR_AGG_Mult (float cat, float k)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGG_Mult, 2);
+	const FnFrame frame (fnum::VR_AGG_Mult);
 	float v;
 	// if(cat == VR_AGG_CAT_MELEE)
 	if (cat == G->cVR_OffHand)
@@ -286,7 +286,7 @@ float VR_AGG_Mult (float cat, float k)
 float VR_AGG_Odds (float c, float m)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGG_Odds, 3);
+	const FnFrame frame (fnum::VR_AGG_Odds);
 	float t0;
 	// c = min(1, max(0, c));
 	c = qbi::min_(1.0f, qbi::max_(0.0f, c));
@@ -307,7 +307,7 @@ float VR_AGG_Odds (float c, float m)
 float VR_AGG_Rand (float lo, float hi)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGG_Rand, 3);
+	const FnFrame frame (fnum::VR_AGG_Rand);
 	float t0, t1;
 	// float(float lo, float hi) VR_AGG_Rand = { return max(0, lo) + random() * max(0, hi - lo); };
 	t0 = qbi::max_(0.0f, lo);
@@ -323,7 +323,7 @@ float VR_AGG_Rand (float lo, float hi)
 float VR_AGG_RaisedHand (int g_, int pl, float h, float m)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGG_RaisedHand, 1);
+	const FnFrame frame (fnum::VR_AGG_RaisedHand);
 	float mu, shoulders, ahead, side, t1, t6;
 	glm::vec3 head, hp, fw, ternary, rt, rel, v3;
 	// float mu = VRMetersToUnits();
@@ -396,7 +396,7 @@ float VR_AGG_RaisedHand (int g_, int pl, float h, float m)
 float VR_AGG_Roll (int g_, int pl, float h, float kind)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGG_Roll, 2);
+	const FnFrame frame (fnum::VR_AGG_Roll);
 	float cat, ternary, th, ternary_77506, pre, c, ternary_77509, m, ternary_77511, chance, dm, delay, ternary_77515, roll, ternary_77519, t0, t1;
 	int what, ternary_77518;
 	// float cat = h >= 0 ? VR_AGG_Cat(pl, h) : -1;
@@ -534,7 +534,7 @@ float VR_AGG_Roll (int g_, int pl, float h, float kind)
 void VR_AGG_Drop (int g_)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGG_Drop, 2);
+	const FnFrame frame (fnum::VR_AGG_Drop);
 	[[maybe_unused]] float cat;
 	float th, ternary, ternary_77504, pre, r, ternary_77507, t0;
 	int pl;
@@ -599,7 +599,7 @@ void VR_AGG_Drop (int g_)
 float VR_AGG_ReadReach ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGG_ReadReach, 2);
+	const FnFrame frame (fnum::VR_AGG_ReadReach);
 	float t0, t1, t2;
 	// if(vr_agg_reach_at != time)
 	if (G->vr_agg_reach_at != G->time)
@@ -629,7 +629,7 @@ float VR_AGG_ReadReach ()
 float VR_AGG_Frame (int g_)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGG_Frame, 2);
+	const FnFrame frame (fnum::VR_AGG_Frame);
 	float t1 = F(77532); // (read before written on a path: the VM's slot)
 	float t3 = F(87337); // (read before written on a path: the VM's slot)
 	float pre, wup, bestD, th, ternary, cat, ternary_77512, gm, dur, ternary_77515, h, far_, hc, raised, since, ternary_77521, read, ternary_77523, need, ph, pc, ternary_77527, shoveDown, melee, why, t0;
@@ -673,7 +673,7 @@ float VR_AGG_Frame (int g_)
 	// while(pl)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!pl) break;
 		// vector d = pl.origin - g.origin;
 		d = E(pl)->origin - E(g_)->origin;
@@ -850,7 +850,7 @@ float VR_AGG_Frame (int g_)
 	h = 0.0f;
 	for (;;)
 	{
-		frame.loop (4);
+		frame.loop ();
 		t1 = !far_;
 		if (!((h < 2.0f) && t1)) break;
 		// float hc = VR_AGG_Cat(pl, h);
@@ -1060,7 +1060,7 @@ float VR_AGG_Frame (int g_)
 float VR_AGG_HoldFire (int g_)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGG_HoldFire, 3);
+	const FnFrame frame (fnum::VR_AGG_HoldFire);
 	float t0;
 	// return (g.vr_agg_state == VR_AGG_RAISED || g.vr_agg_state == VR_AGG_REACTING) &&
 	t0 = E(g_)->vr_agg_state == G->VR_ATT_DAGGER_ || E(g_)->vr_agg_state == G->TRUE_;
@@ -1076,7 +1076,7 @@ float VR_AGG_HoldFire (int g_)
 int VR_AGG_Label (int g_)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGG_Label, 3);
+	const FnFrame frame (fnum::VR_AGG_Label);
 	int k, ternary;
 	// string k = g.vr_agg_kind == VR_AGG_KIND_PRE ? "preparry" : "windup";
 	if (E(g_)->vr_agg_kind == qk::VR_AGG_KIND_PRE)
@@ -1114,7 +1114,7 @@ int VR_AGG_Label (int g_)
 float VR_AG_ThinkLod (int g_, float still)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AG_ThinkLod, 3);
+	const FnFrame frame (fnum::VR_AG_ThinkLod);
 	float t2 = F(87337); // (read before written on a path: the VM's slot)
 	float n, on, t0, t1;
 	int p, p2;
@@ -1284,7 +1284,7 @@ float VR_AG_ThinkLod (int g_, float still)
 float VR_AG_ThinkLodKeep (int g_)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AG_ThinkLodKeep, 3);
+	const FnFrame frame (fnum::VR_AG_ThinkLodKeep);
 	float t1 = F(87330); // (read before written on a path: the VM's slot)
 	float t0;
 	// if(!g.vr_agpar_w && !g.vr_agpar_since && g.vr_agg_state == VR_AGG_IDLE)

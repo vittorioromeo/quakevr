@@ -69,7 +69,7 @@ namespace qc
 void VR_PD_Log (int s)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PD_Log, 2);
+	const FnFrame frame (fnum::VR_PD_Log);
 	bool t0;
 	// if(cvar_hget(cvarh_vr_agrunt_shotdisarm_debug))
 	t0 = qbi::cvar_hget(G->cvarh_vr_agrunt_shotdisarm_debug) != 0.0f;
@@ -85,7 +85,7 @@ void VR_PD_Log (int s)
 float VR_PD_ByOn (int by)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PD_ByOn, 4);
+	const FnFrame frame (fnum::VR_PD_ByOn);
 	float ternary, t0;
 	// return (by.flags & FL_CLIENT) ? cvar_hget(cvarh_vr_player_disarm_pvp) : cvar_hget(cvarh_vr_player_disarm);
 	if ((float)((int)E(by)->flags & (int)G->FL_CLIENT_) != 0.0f)
@@ -102,7 +102,7 @@ float VR_PD_ByOn (int by)
 float VR_PD_Can (int pl)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PD_Can, 2);
+	const FnFrame frame (fnum::VR_PD_Can);
 	float t0, t1;
 	// return (cvar_hget(cvarh_vr_player_disarm) || ((coop || deathmatch) && cvar_hget(cvarh_vr_player_disarm_pvp))) &&
 	t0 = qbi::cvar_hget(G->cvarh_vr_player_disarm);
@@ -140,7 +140,7 @@ float VR_PD_Can (int pl)
 float VR_PD_On (int pl, int by)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PD_On, 2);
+	const FnFrame frame (fnum::VR_PD_On);
 	float t0;
 	// return VR_PD_ByOn(by) && VR_PD_Can(pl);
 	t0 = qc::VR_PD_ByOn(by);
@@ -155,7 +155,7 @@ float VR_PD_On (int pl, int by)
 int VR_PD_Holder (int pl, float h)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PD_Holder, 2);
+	const FnFrame frame (fnum::VR_PD_Holder);
 	int e, ternary;
 	// entity e = h == cVR_MainHand ? pl.vr_pd_main : pl.vr_pd_off;
 	if (h == G->TRUE_)
@@ -196,7 +196,7 @@ int VR_PD_Holder (int pl, float h)
 void VR_PD_Meet (int pl, glm::vec3 a, glm::vec3 b, float near_)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PD_Meet, 5);
+	const FnFrame frame (fnum::VR_PD_Meet);
 	float parts, d, h, t0, t1;
 	glm::vec3 hp;
 	// vr_pd_hand = -1;
@@ -211,7 +211,7 @@ void VR_PD_Meet (int pl, glm::vec3 a, glm::vec3 b, float near_)
 	h = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(h <= 1.0f)) break;
 		// if(!VR_Parry_WeaponLine(pl, h)) // (an empty hand, a fist: nothing to knock out)
 		t0 = qc::VR_Parry_WeaponLine(pl, h);
@@ -275,7 +275,7 @@ void VR_PD_Meet (int pl, glm::vec3 a, glm::vec3 b, float near_)
 void VR_PD_Struck (glm::vec3 at)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PD_Struck, 2);
+	const FnFrame frame (fnum::VR_PD_Struck);
 	// if(vr_pd_part == 1)
 	if (G->vr_pd_part == 1.0f)
 	{
@@ -289,7 +289,7 @@ void VR_PD_Struck (glm::vec3 at)
 void VR_PD_Add (int pl, float h, float amount, glm::vec3 dir, int by, glm::vec3 at, int what)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PD_Add, 2);
+	const FnFrame frame (fnum::VR_PD_Add);
 	float t0;
 	int st;
 	// if(amount <= 0)
@@ -326,7 +326,7 @@ void VR_PD_Add (int pl, float h, float amount, glm::vec3 dir, int by, glm::vec3 
 void VR_PD_DisarmSound (int pl, float h)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PD_DisarmSound, 2);
+	const FnFrame frame (fnum::VR_PD_DisarmSound);
 	float vol, ternary_77504;
 	int at, ternary, ternary_77505;
 	// float vol = min(1, max(0, cvar_hget(cvarh_vr_player_disarm_sound)));
@@ -384,7 +384,7 @@ void VR_PD_DisarmSound (int pl, float h)
 float VR_Player_Disarm (int v, float vh, int taker, float th, glm::vec3 dir, float speed, int why)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Player_Disarm, 4);
+	const FnFrame frame (fnum::VR_Player_Disarm);
 	float t8 = F(77530); // (read before written on a path: the VM's slot)
 	float ternary, catching, t0, t11, t14;
 	int oldSelf, w, ternary_77512;
@@ -488,7 +488,7 @@ float VR_Player_Disarm (int v, float vh, int taker, float th, glm::vec3 dir, flo
 void VR_PD_Disarm (int pl, float h, glm::vec3 dir, float speed, int why)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PD_Disarm, 10);
+	const FnFrame frame (fnum::VR_PD_Disarm);
 	float t6;
 	// if(VRIsHandWeaponless(pl, h))
 	if ((((E(pl)->weapon * (h != G->cVR_OffHand)) + (E(pl)->weapon2 * (h == G->cVR_OffHand))) == 0.0f) != 0.0f)
@@ -521,7 +521,7 @@ void VR_PD_Disarm (int pl, float h, glm::vec3 dir, float speed, int why)
 float VR_PD_PvP (int by)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PD_PvP, 4);
+	const FnFrame frame (fnum::VR_PD_PvP);
 	// return (by.flags & FL_CLIENT) != 0;
 	return (float)((int)E(by)->flags & (int)G->FL_CLIENT_) != 0.0f;
 }
@@ -530,7 +530,7 @@ float VR_PD_PvP (int by)
 void VR_PD_Jolt (int pl, float h, float n, glm::vec3 dir, int why)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PD_Jolt, 4);
+	const FnFrame frame (fnum::VR_PD_Jolt);
 	float t5 = F(77513); // (read before written on a path: the VM's slot)
 	float t8 = F(87401); // (read before written on a path: the VM's slot)
 	float t0;
@@ -593,7 +593,7 @@ void VR_PD_Jolt (int pl, float h, float n, glm::vec3 dir, int why)
 void VR_PD_ShotAdd (int pl, float h, float amount, glm::vec3 dir, glm::vec3 at, int what)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PD_ShotAdd, 2);
+	const FnFrame frame (fnum::VR_PD_ShotAdd);
 	float t1 = F(77514); // (read before written on a path: the VM's slot)
 	float need, before, n, t0;
 	int st;
@@ -645,7 +645,7 @@ void VR_PD_ShotAdd (int pl, float h, float amount, glm::vec3 dir, glm::vec3 at, 
 void VR_PD_Warn (int pl, float h, glm::vec3 dir)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PD_Warn, 4);
+	const FnFrame frame (fnum::VR_PD_Warn);
 	float vol;
 	int oldSelf;
 	// entity oldSelf = self;
@@ -683,7 +683,7 @@ void VR_PD_Warn (int pl, float h, glm::vec3 dir)
 float VR_PD_NearHand (int pl, glm::vec3 from)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PD_NearHand, 3);
+	const FnFrame frame (fnum::VR_PD_NearHand);
 	float best, bestD, h, d, t0;
 	// float best = -1;
 	best = -1.0f;
@@ -693,7 +693,7 @@ float VR_PD_NearHand (int pl, glm::vec3 from)
 	h = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(h <= 1.0f)) break;
 		// if(!VR_Parry_WeaponLine(pl, h))
 		t0 = qc::VR_Parry_WeaponLine(pl, h);
@@ -725,7 +725,7 @@ float VR_PD_NearHand (int pl, glm::vec3 from)
 void VR_PD_Shot (int xFrom, glm::vec3 xA, glm::vec3 xB, glm::vec3 xDir, float xDamage, float xKind)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PD_Shot, 2);
+	const FnFrame frame (fnum::VR_PD_Shot);
 	float t1 = F(87399); // (read before written on a path: the VM's slot)
 	float tf, near_, w, ternary_77537, amt, ternary_77539, t0;
 	int te, pl, what, ternary_77541;
@@ -757,7 +757,7 @@ void VR_PD_Shot (int xFrom, glm::vec3 xA, glm::vec3 xB, glm::vec3 xDir, float xD
 	pl = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!pl) break;
 		// if(pl != xFrom && VR_PD_On(pl, xFrom) && VR_AGS_Closest(xA, xB, pl.origin, pl.origin) < 128)
 		t0 = pl != xFrom && qc::VR_PD_On(pl, xFrom);
@@ -860,7 +860,7 @@ void VR_PD_Shot (int xFrom, glm::vec3 xA, glm::vec3 xB, glm::vec3 xDir, float xD
 float VR_PD_ProjKind (int e, int pl)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PD_ProjKind, 3);
+	const FnFrame frame (fnum::VR_PD_ProjKind);
 	float k;
 	int t1 = I(87399); // (read before written on a path: the VM's slot)
 	int t2 = I(87401); // (read before written on a path: the VM's slot)
@@ -940,7 +940,7 @@ float VR_PD_ProjKind (int e, int pl)
 float VR_PD_ProjDamage (int e, float kind)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PD_ProjDamage, 5);
+	const FnFrame frame (fnum::VR_PD_ProjDamage);
 	// if(e.owner.flags & FL_CLIENT)
 	if ((float)((int)E(E(e)->owner)->flags & (int)G->FL_CLIENT_) != 0.0f)
 	{
@@ -975,7 +975,7 @@ float VR_PD_ProjDamage (int e, float kind)
 void VR_PD_Projectiles (int pl)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PD_Projectiles, 2);
+	const FnFrame frame (fnum::VR_PD_Projectiles);
 	float rolls, near_, ternary, kind, dmg, w, ternary_77515, f, ternary_77519, ternary_77520, chance, r, ternary_77523, t0, t1;
 	int e, next, st, what, ternary_77517;
 	glm::vec3 a, b;
@@ -997,7 +997,7 @@ void VR_PD_Projectiles (int pl)
 	// while(e)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// entity next = e.chain;
 		next = E(e)->chain.ofs ();
@@ -1134,7 +1134,7 @@ void VR_PD_Projectiles (int pl)
 void VR_PD_Frame (int pl)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PD_Frame, 2);
+	const FnFrame frame (fnum::VR_PD_Frame);
 	float c, h, need, jc, jr, won, t0, t9;
 	int st, ternary, ternary_77504, ternary_77509;
 	// if(!VR_PD_Can(pl))
@@ -1145,7 +1145,7 @@ void VR_PD_Frame (int pl)
 		c = 0.0f;
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(c <= 1.0f)) break;
 			// st = c == cVR_MainHand ? pl.vr_pd_main : pl.vr_pd_off;
 			if (c == G->TRUE_)
@@ -1181,7 +1181,7 @@ void VR_PD_Frame (int pl)
 	h = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(h <= 1.0f)) break;
 		// st = h == cVR_MainHand ? pl.vr_pd_main : pl.vr_pd_off;
 		if (h == G->TRUE_)
@@ -1312,7 +1312,7 @@ s678890:
 void VR_PD_Blow (int pl, int by, float h, float damage, float gap, float line)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PD_Blow, 3);
+	const FnFrame frame (fnum::VR_PD_Blow);
 	float t5 = F(77528); // (read before written on a path: the VM's slot)
 	float t6 = F(77529); // (read before written on a path: the VM's slot)
 	float t15 = F(87451); // (read before written on a path: the VM's slot)

@@ -62,7 +62,7 @@ namespace qc
 // vr_ad_shots_test.qc:6
 void AD_ShotsPain (int, float)
 {
-	const FnFrame frame (fnum::AD_ShotsPain, 1);
+	const FnFrame frame (fnum::AD_ShotsPain);
 	// void(entity attacker, float damage) AD_ShotsPain = {};
 }
 
@@ -70,7 +70,7 @@ void AD_ShotsPain (int, float)
 void AD_ShotsReport ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::AD_ShotsReport, 7);
+	const FnFrame frame (fnum::AD_ShotsReport);
 	const Ent self = game::self ();
 	float t0, t1, t2;
 	int g_;
@@ -93,7 +93,7 @@ void AD_ShotsReport ()
 void AD_ShotsFire ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::AD_ShotsFire, 9);
+	const FnFrame frame (fnum::AD_ShotsFire);
 	float distance, ternary_77512, found, pass, headClear, ternary_77525, elevation, angle, along, head, limb, oldclass, oldsize, count, ternary_77546, spread, t0, t1;
 	int report, p, g_, laser;
 	glm::vec3 at, dir, ternary, from, headAt, ternary_77519, away, trial, flight, toHead, v0;
@@ -189,7 +189,7 @@ void AD_ShotsFire ()
 		pass = 0.0f;
 		for (;;)
 		{
-			frame.loop (4);
+			frame.loop ();
 			t1 = !found;
 			if (!((pass < 2.0f) && t1)) break;
 			// float headClear = (pass == 0 && report.count == 1 && !cvar_hget(cvarh_scratch4)) ? 12 : 0;
@@ -216,13 +216,13 @@ void AD_ShotsFire ()
 			elevation = 0.0f;
 			for (;;)
 			{
-				frame.loop (4);
+				frame.loop ();
 				if (!((elevation < 3.0f) && (!found))) break;
 				// for(float angle = 0; angle < 16 && !found; angle++)
 				angle = 0.0f;
 				for (;;)
 				{
-					frame.loop (4);
+					frame.loop ();
 					t1 = !found;
 					if (!((angle < 16.0f) && t1)) break;
 					// makevectors('0 1 0' * angle * 22.5);
@@ -417,7 +417,7 @@ s640519:
 void AD_ShotsTest (float request, int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::AD_ShotsTest, 4);
+	const FnFrame frame (fnum::AD_ShotsTest);
 	float ad, corpse, ternary_77512, ternary_77514, playerSpeed, enemySpeed, pmul, emul, pok, eok, bat, t0;
 	int os, g_, ternary_77511, r, shooter, ternary_77522, shooter_77523, g__77524, rocket;
 	glm::vec3 at, ternary, v0;
@@ -652,7 +652,7 @@ void AD_ShotsTest (float request, int p)
 void AD_PelletMat_Step ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::AD_PelletMat_Step, 5);
+	const FnFrame frame (fnum::AD_PelletMat_Step);
 	float k, metal, wood, blood, elsewhere, ok, spread, t0;
 	int p, what, ternary, ternary_77507, ternary_77509, ternary_77510, ternary_77511, t, ternary_77513, ternary_77514, os;
 	glm::vec3 eye, at, dir;
@@ -819,7 +819,7 @@ void AD_PelletMat_Step ()
 void AD_PelletMatTest (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::AD_PelletMatTest, 3);
+	const FnFrame frame (fnum::AD_PelletMatTest);
 	int r;
 	glm::vec3 fw, rt, v0;
 	// VR_Test_BeginFlags("adpellets", VR_TEST_LOUD);

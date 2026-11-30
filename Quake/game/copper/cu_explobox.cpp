@@ -52,7 +52,7 @@ namespace qc
 void cu_explobox_respawn ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_explobox_respawn, 2);
+	const FnFrame frame (fnum::cu_explobox_respawn);
 	const Ent self = game::self ();
 	int cu_who;
 	// entity cu_who = cu_find_touching(cu_FALSE);
@@ -95,7 +95,7 @@ void cu_explobox_respawn ()
 // copper/cu_explobox.qc:45
 void cu_explobox_flicker ()
 {
-	const FnFrame frame (fnum::cu_explobox_flicker, 4);
+	const FnFrame frame (fnum::cu_explobox_flicker);
 	const Ent self = game::self ();
 	float t0, t1;
 	// if (self.ltime >= self.cu_attack_finished)
@@ -120,7 +120,7 @@ void cu_explobox_flicker ()
 void cu_explobox_prespawn ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_explobox_prespawn, 6);
+	const FnFrame frame (fnum::cu_explobox_prespawn);
 	const Ent self = game::self ();
 	// self.model = self.wad;  // restore original model
 	self.set (&qfields::model, self->wad);
@@ -139,7 +139,7 @@ void cu_explobox_prespawn ()
 void cu_explobox_explode_go ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_explobox_explode_go, 9);
+	const FnFrame frame (fnum::cu_explobox_explode_go);
 	int cu_boom, t0;
 	// self.takedamage = cu_DAMAGE_NO;
 	game::self ().set (&qfields::takedamage, 0.0f);
@@ -245,7 +245,7 @@ void cu_explobox_explode_go ()
 void cu_explobox_explode ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_explobox_explode, 3);
+	const FnFrame frame (fnum::cu_explobox_explode);
 	const Ent self = game::self ();
 	// if (self.think == cu_explobox_explode_go)
 	if (self->think == G->cu_explobox_explode_go)
@@ -266,7 +266,7 @@ void cu_explobox_explode ()
 void cu_explobox_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_explobox_use, 3);
+	const FnFrame frame (fnum::cu_explobox_use);
 	// self.enemy = cu_activator;
 	game::self ().set (&qfields::enemy, G->cu_activator);
 	// cu_explobox_explode_go();
@@ -278,7 +278,7 @@ void cu_explobox_use ()
 void cu_barrel_explode ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_barrel_explode, 6);
+	const FnFrame frame (fnum::cu_barrel_explode);
 	// cu_kaboom(self.origin + '0 0 32', 160, world, cu_TRUE);
 	qc::cu_kaboom(E(G->self)->origin + glm::vec3(0.0f, 0.0f, 32.0f), 160.0f, G->world.ofs (), G->TRUE_);
 	// }
@@ -288,7 +288,7 @@ void cu_barrel_explode ()
 void cu_explobox_appear ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_explobox_appear, 3);
+	const FnFrame frame (fnum::cu_explobox_appear);
 	const Ent self = game::self ();
 	// if (self.solid != -1)
 	if (self->solid != -1.0f)
@@ -313,7 +313,7 @@ void cu_explobox_appear ()
 void cu_explobox_start_invis ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_explobox_start_invis, 11);
+	const FnFrame frame (fnum::cu_explobox_start_invis);
 	const Ent self = game::self ();
 	// self.use = cu_explobox_appear;
 	self.set (&qfields::use, G->cu_explobox_appear);
@@ -332,7 +332,7 @@ void cu_explobox_start_invis ()
 void cu_explobox_setup ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_explobox_setup, 2);
+	const FnFrame frame (fnum::cu_explobox_setup);
 	const Ent self = game::self ();
 	// cu_precache_sound_safe ("weapons/r_exp3.wav");
 	qc::cu_precache_sound_safe(QSTR(55486, "weapons/r_exp3.wav"));
@@ -403,7 +403,7 @@ void cu_explobox_setup ()
 void cu_explobox_drop ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_explobox_drop, 13);
+	const FnFrame frame (fnum::cu_explobox_drop);
 	const Ent self = game::self ();
 	glm::vec3 cu_bottom;
 	// vector cu_bottom = self.origin + (self.mins + self.maxs) / 2;
@@ -443,7 +443,7 @@ will do enough damage to set off other barrels at up to ~172u distance (center t
 void cu_misc_explobox ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_misc_explobox, 1);
+	const FnFrame frame (fnum::cu_misc_explobox);
 	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
@@ -480,7 +480,7 @@ will do enough damage to set off other barrels at up to ~128u distance (center t
 void cu_misc_explobox2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_misc_explobox2, 1);
+	const FnFrame frame (fnum::cu_misc_explobox2);
 	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
@@ -518,7 +518,7 @@ Keyvalues:
 void cu_func_explobox ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_func_explobox, 1);
+	const FnFrame frame (fnum::cu_func_explobox);
 	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;

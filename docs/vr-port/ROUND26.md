@@ -13153,6 +13153,40 @@ Tests: `vr_rope_idle_test` (vrropes: the costs asleep and awake, then six wake c
 - Open: the playtest's room 8 gate (`weapons`: shotgun from the bench, shells, the range) still fails in the mock
   (walks on stuck at 4772 291 after the range; archive/ROUND25.md "testfix" had it open); not looked into here.
 
+## No QuakeC statement counts or QC profilers; Tracy zones on the game functions (branch agent/qcprofile, 2026-12-01)
+
+His words (words_1201o): "I would remove the QuakeC statement counts, we have dropped QuakeC completely, we should be
+using proper C++ profiling tools and techniques now. Remove the QuakeC-specific profiling code/cvars/panels/UIs."
+
+- Gone: `FnFrame`'s statement count (`FnFrame (fnum::x)`), `QCPP_ENTERF(fn)`'s, every `QCPP_COUNT` (1,256 lines),
+  `instr_total`, `qcpp_prof`/`qcpp_slow` and the interpreter hooks they routed through (QCCpp_EnterFrame/LeaveFrame/
+  SlowPath), `vr_qcprofile` + `profile_qc` (vr/iw/pr_exec_profile.c moved out), the `profile` command, `vr_qcexec_time`,
+  vr_profile_report's "quakec by its own instructions" line and the systems CSV's `qc_top` column, the Debug menu rows
+  (QuakeC Instructions, Time QuakeC Functions, QuakeC Time Report, QuakeC Time a Frame), vr_profile_detail 2's
+  "qc builtin" timing (the game code calls builtins straight now). Sweep: scratch/qcprof_sweep.py (707 files).
+- Runaway check kept, deterministic: a loop counts its iterations (`QCPP_LOOP()`, `frame.loop ()`, `qcpp_iters`, the
+  same 0x1000000 limit per run). Each iteration ran at least one statement, so it never stops a loop sooner than the
+  statement limit did.
+- Nothing decided by the counts (think spread schedules by monster thinks a frame; the armed-grunt think LOD by
+  distance/sight). The only reader, the LOD census (vr_agrunt_test 227), now reads `thinkruns(e, reset)` (was
+  `thinkcost`: thinks run, edict_t `thinkcount`) and prints thinks a grunt a frame by LOD state. The builtin's name
+  keeps thinkcost's 9 letters on purpose: a longer name shifts the built progs' string area, so every later string_t,
+  and so all 5 state hashes changed (first try, `thinkcount`). Its report strings keep their lengths for the same reason.
+  vr_think_spread_stats prints other thinks a frame instead of statements.
+- Tracy: `QVR_TRACY_SCOPE` ("game: <name>") in 23 costly game functions (ai_run/walk/stand, FindTarget, CheckAttack,
+  T_Damage, T_RadiusDamage, PlayerPreThink/PostThink, StartFrame, SUB_UseTargets, VR_Buttons_WeaponFrame, the armed
+  humanoids' VR_AG_PropThink, VR_AG_CheckAttack, VR_AGP_PoserThink, AD's and Copper's ai_run/walk, FindTarget,
+  CheckAttack, ad_T_Damage); VR_QCCpp_Run zones each engine call into the game code by function name (vr_tracy_qc_detail
+  1; the Debug rows are now "Tracy Game Entry Zones On/Off"). Without QVR_TRACY the scopes compile to nothing.
+- Docs: GAME_CPP_IDIOMS.md step 10 done (counts), TRACY.md "QC zones". Tools: game_frames.py, game_idiom.py take the
+  one-argument forms (qvr_checks had nothing to change).
+- Tests: game_idiom_hash 5 scenes identical to origin/next 911e75160's exe; saveload_test 30/0; aglod_test 18/0;
+  vr_agrunt_test 227 census on hip1m1 PASS (alert grunts 2.45 thinks/grunt/frame, idle-unseen 2.40); agrunt batch
+  (QVR_NO_POOL=1) 227/6: the 6 (16, 71, 79, 82, 92, 231) fail the same on origin/next's exe (82 only in the full batch).
+- Tracy capture (Release-Tracy, hip1m1 fight, vr_tracy_qc_detail 1): 10 "game: ..." zones (VR_AG_PropThink 57,684
+  calls 159 ms, StartFrame 101 ms, PlayerPostThink 74 ms, ai_stand, ai_walk, FindTarget...) and the entry zones by name
+  (army_stand2, army_walk8...). The Release-Tracy build was broken on origin/next (vr_tracy.cpp lost its SDL includes):
+  fixed here.
 ## bulletorigin: bullet monsters fire from 10 units in front of themselves; armed humanoids from their muzzles (branch agent/bulletorigin, 2026-12-01)
 
 His words (words_1201o.md): "Is this for non-armed-humanoid monsters? For armed humanoids, shots should come out of their

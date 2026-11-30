@@ -62,7 +62,7 @@ namespace qc
 float target_onstack (int scot)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::target_onstack, 2);
+	const FnFrame frame (fnum::target_onstack);
 	const Ent self = game::self ();
 	// if(scot == world)
 	if (scot == G->world.ofs ())
@@ -102,7 +102,7 @@ float target_onstack (int scot)
 void target_add (int ent)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::target_add, 2);
+	const FnFrame frame (fnum::target_add);
 	const Ent self = game::self ();
 	float t0;
 	// if(ent == world)
@@ -135,7 +135,7 @@ void target_add (int ent)
 void target_drop (int ent)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::target_drop, 2);
+	const FnFrame frame (fnum::target_drop);
 	const Ent self = game::self ();
 	float tg;
 	// tg = target_onstack(ent);
@@ -199,7 +199,7 @@ void target_drop (int ent)
 void bot_lost (int targ, float success)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::bot_lost, 1);
+	const FnFrame frame (fnum::bot_lost);
 	const Ent self = game::self ();
 	float t1;
 	int t0;
@@ -280,7 +280,7 @@ void bot_lost (int targ, float success)
 void bot_check_lost (int targ)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::bot_check_lost, 2);
+	const FnFrame frame (fnum::bot_check_lost);
 	const Ent self = game::self ();
 	float t2 = F(86474); // (read before written on a path: the VM's slot)
 	float t1;
@@ -535,7 +535,7 @@ void bot_check_lost (int targ)
 void bot_handle_ai ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::bot_handle_ai, 4);
+	const FnFrame frame (fnum::bot_handle_ai);
 	float t1;
 	int newt;
 	glm::vec3 v, v0;
@@ -789,7 +789,7 @@ void bot_handle_ai ()
 void bot_path ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::bot_path, 2);
+	const FnFrame frame (fnum::bot_path);
 	const Ent self = game::self ();
 	int jj, tele, t0, t1;
 	// bot_check_lost(self.target1);
@@ -937,7 +937,7 @@ s433251:
 // frikbot/bot_ai.qc:649
 float get_weapon_priority (float wid)
 {
-	const FnFrame frame (fnum::get_weapon_priority, 2);
+	const FnFrame frame (fnum::get_weapon_priority);
 	// if(wid == WID_ROCKET_LAUNCHER)  { return 60; }
 	if (wid == 10.0f)
 	{
@@ -976,7 +976,7 @@ float get_weapon_priority (float wid)
 float priority_for_thing (int thing)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::priority_for_thing, 2);
+	const FnFrame frame (fnum::priority_for_thing);
 	float thisp, isThrownWeapon, t0, t1;
 	// if(cvar_hget(cvarh_vr_verbosebots))
 	t0 = qbi::cvar_hget(G->cvarh_vr_verbosebots) != 0.0f;
@@ -1312,7 +1312,7 @@ s433516:
 void bot_look_for_crap (float scope)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::bot_look_for_crap, 2);
+	const FnFrame frame (fnum::bot_look_for_crap);
 	[[maybe_unused]] float dist;
 	float radius, bestp, thatp, t0;
 	int best, foe;
@@ -1352,7 +1352,7 @@ void bot_look_for_crap (float scope)
 	// while(foe)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!foe) break;
 		// float thatp = priority_for_thing(foe);
 		thatp = qc::priority_for_thing(foe);
@@ -1438,7 +1438,7 @@ void bot_look_for_crap (float scope)
 void bot_angle_set ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::bot_angle_set, 2);
+	const FnFrame frame (fnum::bot_angle_set);
 	const Ent self = game::self ();
 	float levels, h;
 	int t3 = I(86474); // (read before written on a path: the VM's slot)
@@ -1482,7 +1482,7 @@ void bot_angle_set ()
 			// while(levels)
 			for (;;)
 			{
-				frame.loop (2);
+				frame.loop ();
 				if (!(levels != 0.0f)) break;
 				// float h = vlen(view - self.origin) / self.missile_speed;
 				h = qbi::vlen(view - self->origin) / self->missile_speed;
@@ -1554,7 +1554,7 @@ void bot_angle_set ()
 		// while (self.v_angle_x < -180)
 		for (;;)
 		{
-			frame.loop (3);
+			frame.loop ();
 			if (!(self->v_angle.x < -180.0f)) break;
 			// self.v_angle_x = self.v_angle_x + 360;
 			QSETF(G->self, fld::v_angle_x, 433781, self->v_angle.x + 360.0f);
@@ -1562,7 +1562,7 @@ void bot_angle_set ()
 		// while (self.v_angle_x > 180)
 		for (;;)
 		{
-			frame.loop (3);
+			frame.loop ();
 			if (!(self->v_angle.x > 180.0f)) goto s433882;
 			// self.v_angle_x = self.v_angle_x - 360;
 			QSETF(G->self, fld::v_angle_x, 433789, self->v_angle.x - 360.0f);
@@ -1588,7 +1588,7 @@ void bot_angle_set ()
 		// while (self.v_angle_x < -180)
 		for (;;)
 		{
-			frame.loop (3);
+			frame.loop ();
 			if (!(self->v_angle.x < -180.0f)) break;
 			// self.v_angle_x = self.v_angle_x + 360;
 			QSETF(G->self, fld::v_angle_x, 433818, self->v_angle.x + 360.0f);
@@ -1596,7 +1596,7 @@ void bot_angle_set ()
 		// while (self.v_angle_x > 180)
 		for (;;)
 		{
-			frame.loop (3);
+			frame.loop ();
 			if (!(self->v_angle.x > 180.0f)) goto s433882;
 			// self.v_angle_x = self.v_angle_x - 360;
 			QSETF(G->self, fld::v_angle_x, 433826, self->v_angle.x - 360.0f);
@@ -1655,7 +1655,7 @@ s433882:
 void BotAI ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::BotAI, 3);
+	const FnFrame frame (fnum::BotAI);
 	float t0;
 	int t1 = I(86474); // (read before written on a path: the VM's slot)
 	// if(self.health < 1)

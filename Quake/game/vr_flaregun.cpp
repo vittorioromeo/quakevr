@@ -85,7 +85,7 @@ namespace qc
 void VR_FlareGun_Precache ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlareGun_Precache, 2);
+	const FnFrame frame (fnum::VR_FlareGun_Precache);
 	// precache_model("progs/v_flaregun.mdl");
 	I(OFS_PARM0) = QSTR(54145, "progs/v_flaregun.mdl");
 	QCPP_BUILTIN(269112, 1, 19); // precache_model
@@ -113,7 +113,7 @@ void VR_FlareGun_Precache ()
 // vr_flaregun.qc:84
 float VR_FlareGun_Barrels ()
 {
-	const FnFrame frame (fnum::VR_FlareGun_Barrels, 1);
+	const FnFrame frame (fnum::VR_FlareGun_Barrels);
 	// float() VR_FlareGun_Barrels = { return 2; };
 	return 2.0f;
 }
@@ -122,7 +122,7 @@ float VR_FlareGun_Barrels ()
 float VR_FlareGun_Skin (float xClip)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlareGun_Skin, 1);
+	const FnFrame frame (fnum::VR_FlareGun_Skin);
 	float t0;
 	// float(float xClip) VR_FlareGun_Skin = { return max(0, min(2, VR_FlareGun_Barrels() - xClip)); };
 	t0 = qc::VR_FlareGun_Barrels() - xClip;
@@ -134,7 +134,7 @@ float VR_FlareGun_Skin (float xClip)
 float VR_FlareGun_Counter (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlareGun_Counter, 9);
+	const FnFrame frame (fnum::VR_FlareGun_Counter);
 	const Ent self = game::self ();
 	// if(VRGetWeapon(xHand) != WID_FLAREGUN)
 	if (((self->weapon * (xHand != G->cVR_OffHand)) + (self->weapon2 * (xHand == G->cVR_OffHand))) != 30.0f)
@@ -155,7 +155,7 @@ float VR_FlareGun_Counter (float xHand)
 glm::vec3 VR_FlareGun_Muzzle (float xHand, float xBarrel)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlareGun_Muzzle, 2);
+	const FnFrame frame (fnum::VR_FlareGun_Muzzle);
 	const Ent self = game::self ();
 	float k, ternary;
 	glm::vec3 m;
@@ -187,7 +187,7 @@ glm::vec3 VR_FlareGun_Muzzle (float xHand, float xBarrel)
 void VR_Flare_Log (int f, int xWhy)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Flare_Log, 2);
+	const FnFrame frame (fnum::VR_Flare_Log);
 	float t0;
 	// if(cvar_hget(cvarh_developer))
 	t0 = qbi::cvar_hget(G->cvarh_developer) != 0.0f;
@@ -204,7 +204,7 @@ void VR_Flare_Log (int f, int xWhy)
 void VR_Flare_Out (int f)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Flare_Out, 6);
+	const FnFrame frame (fnum::VR_Flare_Out);
 	// sound(f, CHAN_BODY, "misc/null.wav", 1, ATTN_IDLE);
 	qc::sound(f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(54326, "misc/null.wav"), 1.0f, G->VR_ATT_DAGGER_);
 	// VR_Flare_Log(f, "burnt out");
@@ -222,7 +222,7 @@ void VR_Flare_Out (int f)
 void VR_Flare_Hiss (int f)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Flare_Hiss, 3);
+	const FnFrame frame (fnum::VR_Flare_Hiss);
 	float ternary;
 	// sound(f, CHAN_BODY, "ambience/fire1.wav", f.vr_flare_state == VR_FLARE_AIR ? 0.5 : 0.35, ATTN_IDLE);
 	if (E(f)->vr_flare_state == G->VR_ATT_DAGGER_)
@@ -241,7 +241,7 @@ void VR_Flare_Hiss (int f)
 void VR_Flare_Stick (int f, glm::vec3 n, glm::vec3 dir, float xKeepEnd)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Flare_Stick, 16);
+	const FnFrame frame (fnum::VR_Flare_Stick);
 	int ternary;
 	glm::vec3 a;
 	// f.vr_flare_state = VR_FLARE_STUCK;
@@ -306,7 +306,7 @@ void VR_Flare_Stick (int f, glm::vec3 n, glm::vec3 dir, float xKeepEnd)
 void VR_Flare_Drop (int f, int xFrom)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Flare_Drop, 15);
+	const FnFrame frame (fnum::VR_Flare_Drop);
 	glm::vec3 v;
 	// f.vr_flare_state = VR_FLARE_FALLING;
 	Ent (f).set (&qfields::vr_flare_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
@@ -340,7 +340,7 @@ void VR_Flare_Drop (int f, int xFrom)
 void VR_Flare_Ignite (int f, int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Flare_Ignite, 2);
+	const FnFrame frame (fnum::VR_Flare_Ignite);
 	float t0;
 	// if(cvar_hget(cvarh_vr_flare_burn) != 0 && VR_Burn_Can(e))
 	t0 = qbi::cvar_hget(G->cvarh_vr_flare_burn) != 0.0f;
@@ -370,7 +370,7 @@ void VR_Flare_Ignite (int f, int e)
 void VR_Flare_Strike (int f, int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Flare_Strike, 7);
+	const FnFrame frame (fnum::VR_Flare_Strike);
 	float dmg, burn;
 	int t1 = I(83937); // (read before written on a path: the VM's slot)
 	int os, t0;
@@ -436,7 +436,7 @@ void VR_Flare_Strike (int f, int e)
 void VR_Flare_Touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Flare_Touch, 2);
+	const FnFrame frame (fnum::VR_Flare_Touch);
 	const Ent self = game::self ();
 	float t1 = F(77509); // (read before written on a path: the VM's slot)
 	float t0;
@@ -568,7 +568,7 @@ void VR_Flare_Touch ()
 void VR_Flare_Drift (int f)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Flare_Drift, 10);
+	const FnFrame frame (fnum::VR_Flare_Drift);
 	int t1;
 	glm::vec3 v;
 	// f.vr_flare_state = VR_FLARE_AIR;
@@ -603,7 +603,7 @@ void VR_Flare_Drift (int f)
 float VR_Flare_RagdollHit (int f)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Flare_RagdollHit, 6);
+	const FnFrame frame (fnum::VR_Flare_RagdollHit);
 	float len, n, i, t1;
 	int r, ternary, t0;
 	glm::vec3 a, b, p;
@@ -628,7 +628,7 @@ float VR_Flare_RagdollHit (int f)
 	i = 1.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i <= n)) break;
 		// vector p = a + (b - a) * (i / n);
 		p = a + ((b - a) * (i / n));
@@ -637,7 +637,7 @@ float VR_Flare_RagdollHit (int f)
 		// while(r != world && (r == f.owner || !(r.flags & FL_MONSTER)))
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			t0 = QI(r != G->world.ofs ());
 			if (t0)
 			{
@@ -700,7 +700,7 @@ float VR_Flare_RagdollHit (int f)
 void VR_Flare_Think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Flare_Think, 6);
+	const FnFrame frame (fnum::VR_Flare_Think);
 	const Ent self = game::self ();
 	float left, ternary, t, fall, t0;
 	int t1;
@@ -790,7 +790,7 @@ s269743:
 int VR_Flare_Launch (glm::vec3 xFrom, glm::vec3 xDir, float xSpeed, glm::vec3 xCarried)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Flare_Launch, 1);
+	const FnFrame frame (fnum::VR_Flare_Launch);
 	int f, t0;
 	// entity f = spawn();
 	f = QBUILTINI(qb::spawn);
@@ -851,7 +851,7 @@ int VR_Flare_Launch (glm::vec3 xFrom, glm::vec3 xDir, float xSpeed, glm::vec3 xC
 float VR_Flare_Lit (int f)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Flare_Lit, 3);
+	const FnFrame frame (fnum::VR_Flare_Lit);
 	float t1 = F(83937); // (read before written on a path: the VM's slot)
 	float t0;
 	// return f.vr_flare_state == VR_FLARE_STUCK && cvar_hget(cvarh_vr_flare_burn) != 0 &&
@@ -873,7 +873,7 @@ float VR_Flare_Lit (int f)
 void W_FireFlareGun (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::W_FireFlareGun, 2);
+	const FnFrame frame (fnum::W_FireFlareGun);
 	const Ent self = game::self ();
 	float clip, player, barrel, ternary, speed, d, g_, vol, ternary_77522, t0, t1, t3, t4;
 	int f, ternary_77521;
@@ -1041,7 +1041,7 @@ void W_FireFlareGun (float xHand)
 void VR_FlareGun_Attack (float xHand, float, int xOutAttackFinished)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlareGun_Attack, 9);
+	const FnFrame frame (fnum::VR_FlareGun_Attack);
 	const Ent self = game::self ();
 	float rearm, cool, t0, t1, t3;
 	// float rearm = VR_IMPL_SELECT(xHand, self.vr_fg_rearm2, self.vr_fg_rearm);
@@ -1121,7 +1121,7 @@ void VR_FlareGun_Attack (float xHand, float, int xOutAttackFinished)
 void VR_FlareGun_HandFrame (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlareGun_HandFrame, 9);
+	const FnFrame frame (fnum::VR_FlareGun_HandFrame);
 	const Ent self = game::self ();
 	float at, b, t8;
 	// if(VRGetWeapon(xHand) != WID_FLAREGUN)
@@ -1186,7 +1186,7 @@ void VR_FlareGun_HandFrame (float xHand)
 void VR_FlareGun_PlayerFrame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlareGun_PlayerFrame, 2);
+	const FnFrame frame (fnum::VR_FlareGun_PlayerFrame);
 	// VR_FlareGun_HandFrame(cVR_MainHand);
 	F(OFS_PARM0) = G->TRUE_;
 	QCPP_CALL(270192, 1, qct::VR_FlareGun_HandFrame);
@@ -1200,7 +1200,7 @@ void VR_FlareGun_PlayerFrame ()
 int VR_FlareGun_Spawn (int xFrom, glm::vec3 xOrg, glm::vec3 xAngles, glm::vec3 xVel, float xClip)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlareGun_Spawn, 2);
+	const FnFrame frame (fnum::VR_FlareGun_Spawn);
 	float t0;
 	glm::vec3 ternary;
 	// if(xAngles == '0 0 0')
@@ -1233,7 +1233,7 @@ int VR_FlareGun_Spawn (int xFrom, glm::vec3 xOrg, glm::vec3 xAngles, glm::vec3 x
 void VR_FlareGun_OnCrate (int xCrate, float i)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlareGun_OnCrate, 2);
+	const FnFrame frame (fnum::VR_FlareGun_OnCrate);
 	float t0;
 	int g_;
 	// if(!(cratecrowbar(i) & CRATETOP_FLAREGUN))
@@ -1276,7 +1276,7 @@ it is placed (it falls and settles); "angle" or "angles": how it lies (none: any
 void weapon_flaregun ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::weapon_flaregun, 1);
+	const FnFrame frame (fnum::weapon_flaregun);
 	const Ent self = game::self ();
 	// VR_FlareGun_Spawn(self, self.origin, self.angles, '0 0 0', VR_FlareGun_Barrels());
 	QCPP_CALL(270263, 0, qct::VR_FlareGun_Barrels);

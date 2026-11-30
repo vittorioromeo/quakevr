@@ -43,7 +43,7 @@ namespace qc
 glm::vec3 cu_SpreadVector (glm::vec3 cu_dir, glm::vec3 cu_spread)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_SpreadVector, 1);
+	const FnFrame frame (fnum::cu_SpreadVector);
 	float t0;
 	glm::vec3 v0;
 	// return cu_dir + cu_crandom()*cu_spread_x*v_right + cu_crandom()*cu_spread_y*v_up;
@@ -57,7 +57,7 @@ glm::vec3 cu_SpreadVector (glm::vec3 cu_dir, glm::vec3 cu_spread)
 glm::vec3 cu_BulletImpact (float cu_damage, glm::vec3 cu_dir)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_BulletImpact, 1);
+	const FnFrame frame (fnum::cu_BulletImpact);
 	glm::vec3 cu_vel, cu_org, v0;
 	// cu_vel = normalize(cu_dir + v_up*cu_crandom() + v_right*cu_crandom());
 	F(OFS_RETURN) = qc::cu_crandom();
@@ -88,7 +88,7 @@ glm::vec3 cu_BulletImpact (float cu_damage, glm::vec3 cu_dir)
 float cu_HasBeenShotToDeath (int cu_t)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_HasBeenShotToDeath, 4);
+	const FnFrame frame (fnum::cu_HasBeenShotToDeath);
 	float t0;
 	// if (cu_t.cu_multi_dmg < cu_t.health) return cu_FALSE;
 	if (E(cu_t)->cu_multi_dmg < E(cu_t)->health)
@@ -109,7 +109,7 @@ float cu_HasBeenShotToDeath (int cu_t)
 void cu_FireBullets (float cu_shotcount, glm::vec3 cu_dir, glm::vec3 cu_spread)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_FireBullets, 2);
+	const FnFrame frame (fnum::cu_FireBullets);
 	const Ent self = game::self ();
 	float cu_s, cu_lim, t0, t2, t3;
 	int cu_ig;
@@ -131,7 +131,7 @@ void cu_FireBullets (float cu_shotcount, glm::vec3 cu_dir, glm::vec3 cu_spread)
 	cu_s = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(cu_s < cu_shotcount)) break;
 		// cu_src = self.origin + v_forward*10;
 		cu_src = self->origin + (G->v_forward * 10.0f);
@@ -150,7 +150,7 @@ void cu_FireBullets (float cu_shotcount, glm::vec3 cu_dir, glm::vec3 cu_spread)
 		cu_ig = G->self.ofs ();
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(cu_ig != G->world.ofs ())) break;
 			// cu_traceline2(cu_src, cu_src + cu_direction*2048, cu_ig, 0);
 			qc::cu_traceline2(cu_src, cu_src + (cu_direction * 2048.0f), cu_ig, 0.0f);
@@ -238,7 +238,7 @@ void cu_FireBullets (float cu_shotcount, glm::vec3 cu_dir, glm::vec3 cu_spread)
 void cu_W_FireShotgun ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_W_FireShotgun, 6);
+	const FnFrame frame (fnum::cu_W_FireShotgun);
 	int t0;
 	glm::vec3 cu_dir;
 	// sound (self, cu_CHAN_WEAPON, "weapons/guncock.wav", 1, cu_ATTN_NORM);
@@ -268,7 +268,7 @@ void cu_W_FireShotgun ()
 void cu_W_FireSuperShotgun ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_W_FireSuperShotgun, 3);
+	const FnFrame frame (fnum::cu_W_FireSuperShotgun);
 	float t0;
 	glm::vec3 cu_dir;
 	// if (self.currentammo == 1)

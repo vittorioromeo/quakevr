@@ -56,7 +56,7 @@ namespace qc
 void VR_Clash_TestLay (float xMain, float xOff, float xSpeed, float xRest)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Clash_TestLay, 4);
+	const FnFrame frame (fnum::VR_Clash_TestLay);
 	const Ent self = game::self ();
 	float r, d, z0, ternary, t0;
 	int b;
@@ -127,7 +127,7 @@ void VR_Clash_TestLay (float xMain, float xOff, float xSpeed, float xRest)
 float VR_Clash_TestCase (float xMain, float xOff, float xSpeed, float xRest, float xKeepCool)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Clash_TestCase, 5);
+	const FnFrame frame (fnum::VR_Clash_TestCase);
 	const Ent self = game::self ();
 	float was;
 	// VR_Clash_TestLay(xMain, xOff, xSpeed, xRest);
@@ -152,7 +152,7 @@ float VR_Clash_TestCase (float xMain, float xOff, float xSpeed, float xRest, flo
 void VR_Clash_TestAll ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Clash_TestAll, 2);
+	const FnFrame frame (fnum::VR_Clash_TestAll);
 	const Ent self = game::self ();
 	float melee, ranged, need, sparks0, tinks0, slow0, hit, fastSparks, fastVol, t0;
 	bool t1;
@@ -317,7 +317,7 @@ void VR_Clash_TestAll ()
 void VR_Clash_E2EPlace (float xAcross)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Clash_E2EPlace, 4);
+	const FnFrame frame (fnum::VR_Clash_E2EPlace);
 	// localcmd(sprintf("vr_mock_hand main %f 1.2 -0.42 0 40 0\n", 0.18 - xAcross));
 	QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(73147, "vr_mock_hand main %f 1.2 -0.42 0 40 0\n"), 0.180000007f - xAcross));
 	// localcmd("vr_mock_hand off -0.18 1.2 -0.42 0 -40 0\n");
@@ -329,7 +329,7 @@ void VR_Clash_E2EPlace (float xAcross)
 float VR_Clash_E2EGap ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Clash_E2EGap, 2);
+	const FnFrame frame (fnum::VR_Clash_E2EGap);
 	[[maybe_unused]] float t2;
 	[[maybe_unused]] float t3;
 	[[maybe_unused]] float t5;
@@ -356,7 +356,7 @@ float VR_Clash_E2EGap ()
 void VR_Clash_E2EFrame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Clash_E2EFrame, 2);
+	const FnFrame frame (fnum::VR_Clash_E2EFrame);
 	const Ent self = game::self ();
 	float h, back, ternary, step, ternary_77503, across, t4, t5;
 	// vr_clash_e2e_f = vr_clash_e2e_f + 1;
@@ -365,7 +365,7 @@ void VR_Clash_E2EFrame ()
 	h = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(h < 2.0f)) break;
 		// if(VRGetEntWeapon(self, h) != WID_SWORD)
 		if (((self->weapon * (h != G->cVR_OffHand)) + (self->weapon2 * (h == G->cVR_OffHand))) != 13.0f)
@@ -495,7 +495,7 @@ void VR_Clash_E2EFrame ()
 void VR_Clash_TestFrame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Clash_TestFrame, 2);
+	const FnFrame frame (fnum::VR_Clash_TestFrame);
 	float ask;
 	int was, oldSelf;
 	// if(vr_clash_e2e)

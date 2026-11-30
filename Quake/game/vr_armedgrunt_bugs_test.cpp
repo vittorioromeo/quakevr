@@ -61,7 +61,7 @@ namespace qc
 // vr_armedgrunt_bugs_test.qc:23
 void ArrayGet_vr_agbt_row (float __indexg)
 {
-	QCPP_ENTERF(25090, 2);
+	QCPP_ENTERF(25090);
 	// entity vr_agbt_row[8];  // test 63: four gunners, four friends
 	if (!(__indexg < 0.0f))
 	{
@@ -108,7 +108,7 @@ void ArrayGet_vr_agbt_row (float __indexg)
 // vr_armedgrunt_bugs_test.qc:23
 void ArraySet_vr_agbt_row (float indexs___, int value___)
 {
-	QCPP_ENTERF(25091, 2);
+	QCPP_ENTERF(25091);
 	// entity vr_agbt_row[8];  // test 63: four gunners, four friends
 	if (!(indexs___ < 0.0f))
 	{
@@ -168,7 +168,7 @@ void ArraySet_vr_agbt_row (float indexs___, int value___)
 float VR_AGBT_MeleeWid (float i)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGBT_MeleeWid, 2);
+	const FnFrame frame (fnum::VR_AGBT_MeleeWid);
 	// if(i == 0) { return WID_AXE; }
 	if (i == 0.0f)
 	{
@@ -202,7 +202,7 @@ float VR_AGBT_MeleeWid (float i)
 int VR_AGBT_Source (float s)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGBT_Source, 2);
+	const FnFrame frame (fnum::VR_AGBT_Source);
 	int ternary, ternary_77501, ternary_77502;
 	// return s == 0 ? "lying" : s == 1 ? "after its disarm" : s == 2 ? "thrown by you" : "after a knockdown";
 	if (s == 0.0f)
@@ -234,7 +234,7 @@ int VR_AGBT_Source (float s)
 void VR_AGBT_Decode (float c)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGBT_Decode, 2);
+	const FnFrame frame (fnum::VR_AGBT_Decode);
 	// vr_agbt_kind = floor(c / (VR_AGBT_MELEE * VR_AGBT_SOURCES));
 	G->vr_agbt_kind = qbi::floor(c / 24.0f);
 	// vr_agbt_wid = VR_AGBT_MeleeWid(floor(c / VR_AGBT_SOURCES) - VR_AGBT_MELEE * vr_agbt_kind);
@@ -249,7 +249,7 @@ void VR_AGBT_Decode (float c)
 void VR_AGBT_PickupBegin (float c)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGBT_PickupBegin, 3);
+	const FnFrame frame (fnum::VR_AGBT_PickupBegin);
 	float wid, src, t0;
 	int p, g_, dropper;
 	glm::vec3 fw, v0, v1;
@@ -347,7 +347,7 @@ void VR_AGBT_PickupBegin (float c)
 void VR_AGBT_Pickup ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGBT_Pickup, 4);
+	const FnFrame frame (fnum::VR_AGBT_Pickup);
 	float t1 = F(77519); // (read before written on a path: the VM's slot)
 	float t2 = F(87718); // (read before written on a path: the VM's slot)
 	float ternary, kept, kind, wid, spawned, d, ternary_77510, ternary_77517, t0;
@@ -604,7 +604,7 @@ void VR_AGBT_Pickup ()
 // vr_armedgrunt_bugs_test.qc:194
 float VR_AGBT_WalkWid (float i)
 {
-	const FnFrame frame (fnum::VR_AGBT_WalkWid, 2);
+	const FnFrame frame (fnum::VR_AGBT_WalkWid);
 	// if(i < 5) { return VR_AGBT_MeleeWid(i); }
 	if (i < 5.0f)
 	{
@@ -628,7 +628,7 @@ float VR_AGBT_WalkWid (float i)
 void VR_AGBT_WalkIn ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGBT_WalkIn, 4);
+	const FnFrame frame (fnum::VR_AGBT_WalkIn);
 	int g_, p;
 	glm::vec3 to;
 	// entity g = vr_agt_grunt;
@@ -729,7 +729,7 @@ void VR_AGBT_WalkIn ()
 // vr_armedgrunt_bugs_test.qc:258
 float VR_AGBT_GunWid (float i)
 {
-	const FnFrame frame (fnum::VR_AGBT_GunWid, 2);
+	const FnFrame frame (fnum::VR_AGBT_GunWid);
 	// if(i == 0) { return WID_SHOTGUN; }
 	if (i == 0.0f)
 	{
@@ -753,14 +753,14 @@ float VR_AGBT_GunWid (float i)
 void VR_AGBT_RowRemove ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGBT_RowRemove, 1);
+	const FnFrame frame (fnum::VR_AGBT_RowRemove);
 	float t1 = F(87717); // (read before written on a path: the VM's slot)
 	float k, t0;
 	// for(k = 0; k < 8; k++)
 	k = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(k < 8.0f)) break;
 		// if(vr_agbt_row[k] && vr_agbt_row[k].vr_ag && vr_agbt_row[k].health > 0)
 		t0 = (qc::ArrayGet_vr_agbt_row(k), F(OFS_RETURN));
@@ -791,7 +791,7 @@ void VR_AGBT_RowRemove ()
 void VR_AGBT_Friendly ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGBT_Friendly, 3);
+	const FnFrame frame (fnum::VR_AGBT_Friendly);
 	float k, ternary, hits, pdmg, t0;
 	int p, f;
 	glm::vec3 side, keep;
@@ -836,7 +836,7 @@ void VR_AGBT_Friendly ()
 		k = 0.0f;
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(k < 4.0f)) break;
 			// setorigin(p, keep + side * ((k - 1.5) * 70));
 			QBUILTIN(qb::setorigin, p, keep + (side * ((k - 1.5f) * 70.0f)));
@@ -886,7 +886,7 @@ void VR_AGBT_Friendly ()
 		k = 0.0f;
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(k < 4.0f)) break;
 			// VR_AGT_Hunt(vr_agbt_row[k]);
 			qc::VR_AGT_Hunt(QI((qc::ArrayGet_vr_agbt_row(k), F(OFS_RETURN))));
@@ -904,7 +904,7 @@ void VR_AGBT_Friendly ()
 	k = 4.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(k < 8.0f)) break;
 		// entity f = vr_agbt_row[k];
 		f = (qc::ArrayGet_vr_agbt_row(k), I(OFS_RETURN));
@@ -965,7 +965,7 @@ void VR_AGBT_Friendly ()
 void VR_AGBT_Crowd ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGBT_Crowd, 3);
+	const FnFrame frame (fnum::VR_AGBT_Crowd);
 	float k, ternary, ternary_77508, t1, t2;
 	int p;
 	glm::vec3 side, keep;
@@ -985,7 +985,7 @@ void VR_AGBT_Crowd ()
 	k = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(k < 8.0f)) break;
 		// setorigin(p, keep + side * ((k - 4 * floor(k / 4) - 1.5) * 64 + (k >= 4 ? 20 : 0)));
 		t1 = 4.0f * qbi::floor(k / 4.0f);
@@ -1025,7 +1025,7 @@ void VR_AGBT_Crowd ()
 // vr_armedgrunt_bugs_test.qc:382
 void VR_AGBT_Frame (float t)
 {
-	const FnFrame frame (fnum::VR_AGBT_Frame, 2);
+	const FnFrame frame (fnum::VR_AGBT_Frame);
 	// if(t == 61) { VR_AGBT_Pickup(); }
 	if (t == 61.0f)
 	{

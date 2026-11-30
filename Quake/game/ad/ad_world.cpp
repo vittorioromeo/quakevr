@@ -76,7 +76,7 @@ namespace qc
 void ad_main ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_main, 2);
+	const FnFrame frame (fnum::ad_main);
 	// dprint ("\b[MAIN]\b function started ...\n");
 	I(OFS_PARM0) = QSTR(67670, "...... function started ...\n");
 	QCPP_BUILTIN(482801, 1, 22); // dprint
@@ -297,7 +297,7 @@ void ad_main ()
 void ad_worldspawn ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_worldspawn, 2);
+	const FnFrame frame (fnum::ad_worldspawn);
 	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	int t0;
@@ -1075,7 +1075,7 @@ void ad_worldspawn ()
 void ad_StartFrame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_StartFrame, 2);
+	const FnFrame frame (fnum::ad_StartFrame);
 	// ad_skill = cvar("skill");
 	I(OFS_PARM0) = QSTR(51107, "skill");
 	QCPP_BUILTIN(483650, 1, 38); // cvar
@@ -1100,7 +1100,7 @@ void ad_StartFrame ()
 // ad/ad_world.qc:823
 void ad_bodyque ()
 {
-	const FnFrame frame (fnum::ad_bodyque, 1);
+	const FnFrame frame (fnum::ad_bodyque);
 	// void() ad_bodyque = {};
 }
 
@@ -1108,7 +1108,7 @@ void ad_bodyque ()
 void ad_InitBodyQue ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_InitBodyQue, 4);
+	const FnFrame frame (fnum::ad_InitBodyQue);
 	float ad_numBodies, ad_num;
 	int ad_e, ad_prev;
 	// ad_num = 0;
@@ -1122,7 +1122,7 @@ void ad_InitBodyQue ()
 	// while(ad_num < ad_numBodies) {
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(ad_num < ad_numBodies)) break;
 		// ad_e = spawn();
 		ad_e = QBUILTINI(qb::spawn);
@@ -1153,7 +1153,7 @@ void ad_InitBodyQue ()
 void ad_CopyToBodyQue (int ad_ent)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_CopyToBodyQue, 26);
+	const FnFrame frame (fnum::ad_CopyToBodyQue);
 	// ad_bodyque_head.angles = ad_ent.angles;
 	Ent (G->ad_bodyque_head).set (&qfields::angles, E(ad_ent)->angles);
 	// ad_bodyque_head.model = ad_ent.model;
@@ -1183,7 +1183,7 @@ void ad_CopyToBodyQue (int ad_ent)
 void ad_item_weapon ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_item_weapon, 2);
+	const FnFrame frame (fnum::ad_item_weapon);
 	// void() ad_item_weapon = { remove(self); };
 	I(OFS_PARM0) = G->self.ofs ();
 	QCPP_BUILTIN(483720, 1, 14); // remove
@@ -1193,7 +1193,7 @@ void ad_item_weapon ()
 void ad_misc_noisemaker ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_noisemaker, 2);
+	const FnFrame frame (fnum::ad_misc_noisemaker);
 	// void() ad_misc_noisemaker = { remove(self); };
 	I(OFS_PARM0) = G->self.ofs ();
 	QCPP_BUILTIN(483723, 1, 14); // remove
@@ -1203,7 +1203,7 @@ void ad_misc_noisemaker ()
 void ad_noclass ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_noclass, 2);
+	const FnFrame frame (fnum::ad_noclass);
 	// void() ad_noclass = { remove(self); };
 	I(OFS_PARM0) = G->self.ofs ();
 	QCPP_BUILTIN(483726, 1, 14); // remove
@@ -1213,7 +1213,7 @@ void ad_noclass ()
 void ad_test_fodder ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_test_fodder, 2);
+	const FnFrame frame (fnum::ad_test_fodder);
 	// void() ad_test_fodder = { remove(self); };
 	I(OFS_PARM0) = G->self.ofs ();
 	QCPP_BUILTIN(483729, 1, 14); // remove
@@ -1223,7 +1223,7 @@ void ad_test_fodder ()
 void ad_test_goaway ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_test_goaway, 2);
+	const FnFrame frame (fnum::ad_test_goaway);
 	// void() ad_test_goaway = { remove(self); };
 	I(OFS_PARM0) = G->self.ofs ();
 	QCPP_BUILTIN(483732, 1, 14); // remove
@@ -1233,7 +1233,7 @@ void ad_test_goaway ()
 void ad_test_spawn ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_test_spawn, 2);
+	const FnFrame frame (fnum::ad_test_spawn);
 	// void() ad_test_spawn = { remove(self); };
 	I(OFS_PARM0) = G->self.ofs ();
 	QCPP_BUILTIN(483735, 1, 14); // remove
@@ -1243,7 +1243,7 @@ void ad_test_spawn ()
 void ad_test_teleport ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_test_teleport, 2);
+	const FnFrame frame (fnum::ad_test_teleport);
 	// void() ad_test_teleport = { remove(self); };
 	I(OFS_PARM0) = G->self.ofs ();
 	QCPP_BUILTIN(483738, 1, 14); // remove
@@ -1253,7 +1253,7 @@ void ad_test_teleport ()
 void ad_testplayerstart ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_testplayerstart, 2);
+	const FnFrame frame (fnum::ad_testplayerstart);
 	// void() ad_testplayerstart = { remove(self); };
 	I(OFS_PARM0) = G->self.ofs ();
 	QCPP_BUILTIN(483741, 1, 14); // remove
@@ -1263,7 +1263,7 @@ void ad_testplayerstart ()
 void ad_viewthing ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_viewthing, 2);
+	const FnFrame frame (fnum::ad_viewthing);
 	// void() ad_viewthing = { remove(self); };
 	I(OFS_PARM0) = G->self.ofs ();
 	QCPP_BUILTIN(483744, 1, 14); // remove
@@ -1273,7 +1273,7 @@ void ad_viewthing ()
 void ad_trigger_onlyregistered_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_onlyregistered_touch, 3);
+	const FnFrame frame (fnum::ad_trigger_onlyregistered_touch);
 	const Ent self = game::self ();
 	float t0;
 	// if ( !(other.flags & ad_FL_CLIENT) ) return;
@@ -1316,7 +1316,7 @@ void ad_trigger_onlyregistered_touch ()
 void ad_trigger_onlyregistered ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_onlyregistered, 1);
+	const FnFrame frame (fnum::ad_trigger_onlyregistered);
 	const Ent self = game::self ();
 	// ad_InitTrigger ();
 	qc::ad_InitTrigger();
@@ -1329,7 +1329,7 @@ void ad_trigger_onlyregistered ()
 void ad_dpcompiler_errors ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dpcompiler_errors, 12);
+	const FnFrame frame (fnum::ad_dpcompiler_errors);
 	// ad_worldstatus = "";
 	G->ad_worldstatus = game::Str (QSTR(53425, ""));
 	// ad_gettaginfo_parent = 0;

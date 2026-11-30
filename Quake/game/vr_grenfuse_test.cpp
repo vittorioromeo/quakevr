@@ -59,7 +59,7 @@ namespace qc
 void VR_GFT_To (float s, float frames)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_GFT_To, 4);
+	const FnFrame frame (fnum::VR_GFT_To);
 	// vr_gft_s = s;
 	G->vr_gft_s = s;
 	// vr_gft_wait = frames;
@@ -73,7 +73,7 @@ void VR_GFT_To (float s, float frames)
 void VR_GFT_End ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_GFT_End, 2);
+	const FnFrame frame (fnum::VR_GFT_End);
 	int p;
 	// cvar_set("vr_grenade_catch", ftos(vr_gft_catch)); // (cvars set at once: a localcmd waits behind the run's script)
 	QBUILTIN(qb::ftos, G->vr_gft_catch);
@@ -118,7 +118,7 @@ void VR_GFT_End ()
 int VR_GFT_Name (float c)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_GFT_Name, 2);
+	const FnFrame frame (fnum::VR_GFT_Name);
 	// if(c == 0) { return "hand grenade"; }
 	if (c == 0.0f)
 	{
@@ -147,7 +147,7 @@ int VR_GFT_Name (float c)
 glm::vec3 VR_GFT_Ahead (int p, float xDist)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_GFT_Ahead, 3);
+	const FnFrame frame (fnum::VR_GFT_Ahead);
 	glm::vec3 from, at;
 	// makevectors('0 1 0' * p.v_viewangle_y);
 	QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->v_viewangle.y);
@@ -167,7 +167,7 @@ glm::vec3 VR_GFT_Ahead (int p, float xDist)
 int VR_GFT_Launch (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_GFT_Launch, 3);
+	const FnFrame frame (fnum::VR_GFT_Launch);
 	float t2;
 	int g_, oldSelf, e;
 	glm::vec3 far_, near_;
@@ -232,7 +232,7 @@ int VR_GFT_Launch (int p)
 	e = QBUILTINI(qb::nextent, G->world);
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if(e.owner == vr_gft_shooter && e.vr_grenade)
 		if ((E(e)->owner == G->vr_gft_shooter) && E(e)->vr_grenade)
@@ -251,7 +251,7 @@ int VR_GFT_Launch (int p)
 float VR_GFT_Gone (int g_)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_GFT_Gone, 3);
+	const FnFrame frame (fnum::VR_GFT_Gone);
 	float t0;
 	int t1 = I(85996); // (read before written on a path: the VM's slot)
 	// return !g.vr_grenade || g.think != VR_Grenade_Think;
@@ -266,7 +266,7 @@ float VR_GFT_Gone (int g_)
 // vr_grenfuse_test.qc:142
 void VR_GFT_Run (int p)
 {
-	QCPP_ENTERF(4526, 1);
+	QCPP_ENTERF(4526);
 	float fuse, dt, ticks, lo, hi, t0, t1;
 	int n, ternary, ternary_77503, ternary_77506;
 	// float fuse = VR_Grenade_Fuse();
@@ -513,7 +513,7 @@ void VR_GFT_Run (int p)
 void VR_GrenFuseTest_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_GrenFuseTest_Frame, 2);
+	const FnFrame frame (fnum::VR_GrenFuseTest_Frame);
 	float ask;
 	int p, oldSelf;
 	// float ask = cvar_hget(cvarh_vr_grenfuse_test);

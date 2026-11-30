@@ -55,7 +55,7 @@ namespace qc
 float VR_DentsTest_Find (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DentsTest_Find, 6);
+	const FnFrame frame (fnum::VR_DentsTest_Find);
 	float bestD, d, t0, t1;
 	int best, e;
 	glm::vec3 eye, mid, ternary, v0;
@@ -67,7 +67,7 @@ float VR_DentsTest_Find (int p)
 	e = QBUILTINI(qb::findflags, G->world, fld::flags, G->FL_MONSTER_);
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// float d = vlen((e.absmin + e.absmax) * 0.5 - p.origin);
 		v0 = (E(e)->absmin + E(e)->absmax) * 0.5f;
@@ -124,7 +124,7 @@ float VR_DentsTest_Find (int p)
 void VR_DentsTest_SwordLine (glm::vec3 xFrom, float xByBlade)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DentsTest_SwordLine, 2);
+	const FnFrame frame (fnum::VR_DentsTest_SwordLine);
 	float len, back;
 	glm::vec3 u, e1, h, t;
 	// vector u = normalize(xFrom - vr_dtest_at);
@@ -182,7 +182,7 @@ void VR_DentsTest_SwordLine (glm::vec3 xFrom, float xByBlade)
 void VR_DentsTest_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DentsTest_Frame, 2);
+	const FnFrame frame (fnum::VR_DentsTest_Frame);
 	float t1 = F(77532); // (read before written on a path: the VM's slot)
 	float n, corpse, sent, hp, ternary, i, k, ternary_77530, t0, t4;
 	int p, m, what, oldSelf, oldOther, b, ternary_77510, ternary_77518, c, ternary_77520, ternary_77521, kn, ternary_77524, ternary_77525, ternary_77526, ternary_77527, ternary_77528, ternary_77529;
@@ -315,7 +315,7 @@ void VR_DentsTest_Frame ()
 			i = 0.0f;
 			for (;;)
 			{
-				frame.loop (2);
+				frame.loop ();
 				if (!(i < 5.0f)) goto s273294;
 				// vector off = side * ((i - 2) * 3) + '0 0 1' * (i * 1.5 - 3);
 				v0 = side * ((i - 2.0f) * 3.0f);

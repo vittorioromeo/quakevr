@@ -45,7 +45,7 @@ namespace qc
 // vr_armedgrunt_second_test.qc:20
 float VR_AGSN_Dist (float c)
 {
-	const FnFrame frame (fnum::VR_AGSN_Dist, 2);
+	const FnFrame frame (fnum::VR_AGSN_Dist);
 	float ternary, ternary_77501, ternary_77502, ternary_77503;
 	// float(float c) VR_AGSN_Dist = { return c == 0 ? 120 : c == 1 ? 300 : c == 2 ? 110 : c == 3 ? 52 : 140; };
 	if (c == 0.0f)
@@ -84,7 +84,7 @@ float VR_AGSN_Dist (float c)
 // vr_armedgrunt_second_test.qc:21
 float VR_AGSN_Combat (float c)
 {
-	const FnFrame frame (fnum::VR_AGSN_Combat, 4);
+	const FnFrame frame (fnum::VR_AGSN_Combat);
 	// float(float c) VR_AGSN_Combat = { return c == 2 || c == 3; };
 	return (c == 2.0f) || (c == 3.0f);
 }
@@ -93,7 +93,7 @@ float VR_AGSN_Combat (float c)
 void VR_AGSN_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGSN_Frame, 8);
+	const FnFrame frame (fnum::VR_AGSN_Frame);
 	float t2 = F(77521); // (read before written on a path: the VM's slot)
 	float c, trip, t0;
 	int p, src, g_, ternary, ternary_77510, ternary_77511, ternary_77513, ternary_77514, ternary_77515, t1;

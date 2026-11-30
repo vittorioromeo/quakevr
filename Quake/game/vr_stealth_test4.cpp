@@ -75,7 +75,7 @@ namespace qc
 glm::vec3 VR_STT4_Hide (int p, float xMin)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT4_Hide, 3);
+	const FnFrame frame (fnum::VR_STT4_Hide);
 	float t1 = F(80712); // (read before written on a path: the VM's slot)
 	float down, t0;
 	glm::vec3 at;
@@ -83,7 +83,7 @@ glm::vec3 VR_STT4_Hide (int p, float xMin)
 	down = qbi::max_(256.0f, xMin);
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(down <= 4096.0f)) break;
 		// vector at = p.origin - '0 0 1' * down;
 		at = E(p)->origin - (glm::vec3(0.0f, 0.0f, 1.0f) * down);
@@ -117,14 +117,14 @@ glm::vec3 VR_STT4_Hide (int p, float xMin)
 void VR_STT4_Crates ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT4_Crates, 4);
+	const FnFrame frame (fnum::VR_STT4_Crates);
 	float t0;
 	int e;
 	// for(entity e = find(world, classname, "vr_crate"); e; e = find(e, classname, "vr_crate"))
 	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(55168, "vr_crate"));
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if(vlen(e.origin - '-1290 530 40') < 250)
 		t0 = qbi::vlen(E(e)->origin - glm::vec3(-1290.0f, 530.0f, 40.0f)) < 250.0f;
@@ -149,7 +149,7 @@ void VR_STT4_Crates ()
 void VR_STT4_Unhide (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT4_Unhide, 7);
+	const FnFrame frame (fnum::VR_STT4_Unhide);
 	// p.movetype = MOVETYPE_WALK;
 	Ent (p).set (&qfields::movetype, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// p.velocity = '0 0 0';
@@ -163,14 +163,14 @@ void VR_STT4_Unhide (int p)
 glm::vec3 VR_STT4_ClearAxis (glm::vec3 org, float xDist)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT4_ClearAxis, 1);
+	const FnFrame frame (fnum::VR_STT4_ClearAxis);
 	float i;
 	glm::vec3 d, ternary, ternary_77510, ternary_77513;
 	// for(float i = 0; i < 4; i++)
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < 4.0f)) break;
 		// d = i == 0 ? '1 0 0' : (i == 1 ? '-1 0 0' : (i == 2 ? '0 1 0' : '0 -1 0'));
 		if (i == 0.0f)
@@ -217,7 +217,7 @@ glm::vec3 VR_STT4_ClearAxis (glm::vec3 org, float xDist)
 void VR_STT4_End ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT4_End, 1);
+	const FnFrame frame (fnum::VR_STT4_End);
 	// if(stt4_wall)
 	if (G->stt4_wall)
 	{
@@ -265,7 +265,7 @@ void VR_STT4_End ()
 float VR_STT4_Saw (int m)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT4_Saw, 3);
+	const FnFrame frame (fnum::VR_STT4_Saw);
 	float t1 = F(80712); // (read before written on a path: the VM's slot)
 	float t0;
 	// return m.stl_meter >= cvar_hget(cvarh_vr_stealth_glimpse) || m.stl_state == STL_ALERT || m.enemy != world;
@@ -287,7 +287,7 @@ float VR_STT4_Saw (int m)
 float VR_STT4_Hidden (glm::vec3 c, glm::vec3 p1, int m)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT4_Hidden, 8);
+	const FnFrame frame (fnum::VR_STT4_Hidden);
 	float a;
 	glm::vec3 head, eye;
 	// vector head = c + '0 0 22';
@@ -303,7 +303,7 @@ float VR_STT4_Hidden (glm::vec3 c, glm::vec3 p1, int m)
 	a = -45.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(a < 360.0f)) break;
 		// vector eye = p1;
 		eye = p1;
@@ -343,7 +343,7 @@ float VR_STT4_Hidden (glm::vec3 c, glm::vec3 p1, int m)
 glm::vec3 VR_STT4_Beyond (int m, glm::vec3 p1)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT4_Beyond, 1);
+	const FnFrame frame (fnum::VR_STT4_Beyond);
 	float t1 = F(80712); // (read before written on a path: the VM's slot)
 	float r, a;
 	int t0;
@@ -362,13 +362,13 @@ glm::vec3 VR_STT4_Beyond (int m, glm::vec3 p1)
 	r = 288.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(r <= 768.0f)) break;
 		// for(float a = 0; a < 360; a = a + 22.5)
 		a = 0.0f;
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(a < 360.0f)) break;
 			// makevectors('0 1 0' * a);
 			QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * a);
@@ -429,7 +429,7 @@ glm::vec3 VR_STT4_Beyond (int m, glm::vec3 p1)
 void VR_STT4_TrailNav (int p, int m, float t)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT4_TrailNav, 2);
+	const FnFrame frame (fnum::VR_STT4_TrailNav);
 	float t3 = F(80712); // (read before written on a path: the VM's slot)
 	float on, gave, steps, t0;
 	int ternary;
@@ -647,7 +647,7 @@ void VR_STT4_TrailNav (int p, int m, float t)
 float VR_STT4_Floor (glm::vec3 a, float h)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT4_Floor, 7);
+	const FnFrame frame (fnum::VR_STT4_Floor);
 	// traceline(a, a - '0 0 1' * h, TRUE, world);
 	QBUILTIN(qb::traceline, a, a - (glm::vec3(0.0f, 0.0f, 1.0f) * h), G->TRUE_, G->world);
 	// return trace_fraction < 1 && !trace_startsolid;
@@ -658,7 +658,7 @@ float VR_STT4_Floor (glm::vec3 a, float h)
 glm::vec3 VR_STT4_Seed (float i)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT4_Seed, 2);
+	const FnFrame frame (fnum::VR_STT4_Seed);
 	// if(i == 0) { return stt2_phome; }
 	if (i == 0.0f)
 	{
@@ -692,7 +692,7 @@ glm::vec3 VR_STT4_Seed (float i)
 float VR_STT4_CornerFind ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT4_CornerFind, 2);
+	const FnFrame frame (fnum::VR_STT4_CornerFind);
 	float n, k, a, len, hid, b, ternary_77532, ternary_77533, j, t0;
 	glm::vec3 walked, pp, dir, ternary, ternary_77514, ternary_77517, side, c, mp, eye, v0;
 	bool t4;
@@ -703,7 +703,7 @@ float VR_STT4_CornerFind ()
 	// for(; VR_STT4_Seed(stt4_seed) != '0 0 0'; stt4_seed++)
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		t0 = qvne(qc::VR_STT4_Seed(G->stt4_seed), glm::vec3(0.0f, 0.0f, 0.0f));
 		if (!QI(t0)) break;
 		// vector walked = navplace(-1, VR_STT4_Seed(stt4_seed), 48, 600);
@@ -716,7 +716,7 @@ float VR_STT4_CornerFind ()
 		// for(; stt4_cand < n * 8; stt4_cand++)
 		for (;;)
 		{
-			frame.loop (3);
+			frame.loop ();
 			if (!(G->stt4_cand < (n * 8.0f))) break;
 			// vector pp = navplace(floor(stt4_cand / 8));
 			pp = QBUILTINV(qb::navplace, qbi::floor(G->stt4_cand / 8.0f));
@@ -801,7 +801,7 @@ float VR_STT4_CornerFind ()
 						b = 0.0f;
 						for (;;)
 						{
-							frame.loop (4);
+							frame.loop ();
 							if (!((b < 4.0f) && (!hid))) break;
 							// mp = pp - dir * (b < 2 ? 160 : 256) + side * ((b == 1 || b == 3) ? 48 : 0);
 							if (b < 2.0f)
@@ -852,7 +852,7 @@ float VR_STT4_CornerFind ()
 									j = 128.0f;
 									for (;;)
 									{
-										frame.loop (2);
+										frame.loop ();
 										if (!(j <= 160.0f)) break;
 										// traceline(eye, c + side * j + '0 0 22', TRUE, world);
 										QBUILTIN(qb::traceline, eye, (c + (side * j)) + glm::vec3(0.0f, 0.0f, 22.0f), G->TRUE_, G->world);
@@ -919,7 +919,7 @@ float VR_STT4_CornerFind ()
 float VR_STT4_CornerScene (int xName)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT4_CornerScene, 3);
+	const FnFrame frame (fnum::VR_STT4_CornerScene);
 	float t0, t1;
 	int e;
 	// cvar_set("vr_stealth_share_near", "0");
@@ -953,7 +953,7 @@ float VR_STT4_CornerScene (int xName)
 		e = QBUILTINI(qb::nextent, G->world);
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!e) break;
 			// if((e.flags & FL_MONSTER) && e.classname != "player")
 			t0 = (float)((int)E(e)->flags & (int)G->FL_MONSTER_);
@@ -1009,7 +1009,7 @@ float VR_STT4_CornerScene (int xName)
 float VR_STT4_CornerReady (int xName, int m, float t)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT4_CornerReady, 2);
+	const FnFrame frame (fnum::VR_STT4_CornerReady);
 	float r, t0;
 	// if(t < 0.5) { return 0; } // (its start first: a monster put down before it never takes damage, nor the rules)
 	if (t < 0.5f)
@@ -1054,7 +1054,7 @@ float VR_STT4_CornerReady (int xName, int m, float t)
 void VR_STT4_Corner (int p, int m, float t)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT4_Corner, 2);
+	const FnFrame frame (fnum::VR_STT4_Corner);
 	float t1 = F(80712); // (read before written on a path: the VM's slot)
 	float carry, ok, step, gave, t0;
 	int info;
@@ -1253,7 +1253,7 @@ void VR_STT4_Corner (int p, int m, float t)
 void VR_STT4_NoiseTrial (int, float xTrial)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT4_NoiseTrial, 4);
+	const FnFrame frame (fnum::VR_STT4_NoiseTrial);
 	// stt4_trial = xTrial;
 	G->stt4_trial = xTrial;
 	// setorigin(stt2_m1, stt4_mpos);
@@ -1282,7 +1282,7 @@ void VR_STT4_NoiseTrial (int, float xTrial)
 void VR_STT4_Noises (int p, int m, float t)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT4_Noises, 2);
+	const FnFrame frame (fnum::VR_STT4_Noises);
 	float ok, d, n, best, i, df, reach, mk, ternary_77517, steps, far_, back, nsteps, t0, t1;
 	int t2 = I(77535); // (read before written on a path: the VM's slot)
 	int ternary, nm, ternary_77519, ternary_77520, ternary_77531, ternary_77532;
@@ -1340,7 +1340,7 @@ void VR_STT4_Noises (int p, int m, float t)
 		i = 0.0f;
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(i < n)) break;
 			// vector f = navplace(i) + '0 0 8';
 			f = QBUILTINV(qb::navplace, i) + glm::vec3(0.0f, 0.0f, 8.0f);
@@ -1655,7 +1655,7 @@ void VR_STT4_Noises (int p, int m, float t)
 void VR_STT4_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT4_Frame, 5);
+	const FnFrame frame (fnum::VR_STT4_Frame);
 	float t2 = F(80712); // (read before written on a path: the VM's slot)
 	float t, ternary_77506, saw, heard, want, k, a, k_77532, gave, aheadWay, gave2, t0;
 	int p, m, ternary, ternary_77507, ternary_77508, name, ternary_77513, ternary_77514, ternary_77515, ternary_77516, ternary_77517, os, c, ternary_77528;
@@ -1880,7 +1880,7 @@ void VR_STT4_Frame ()
 			k = -2.0f;
 			for (;;)
 			{
-				frame.loop (2);
+				frame.loop ();
 				if (!(k <= 2.0f)) break;
 				// entity os = self;
 				os = G->self.ofs ();
@@ -2139,7 +2139,7 @@ void VR_STT4_Frame ()
 			k_77532 = 0.0f;
 			for (;;)
 			{
-				frame.loop (4);
+				frame.loop ();
 				if (!((k_77532 < 4.0f) && qveq(G->stt4_side, glm::vec3(0.0f, 0.0f, 0.0f)))) break;
 				// vector w = k == 0 ? side : (k == 1 ? -side : (k == 2 ? -stt2_dir : stt2_dir));
 				if (k_77532 == 0.0f)

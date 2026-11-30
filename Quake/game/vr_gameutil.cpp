@@ -36,7 +36,7 @@ namespace qc
 float VR_GameUtil_InTutorialMap ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_GameUtil_InTutorialMap, 2);
+	const FnFrame frame (fnum::VR_GameUtil_InTutorialMap);
 	// return mapname == "vrtutorial";
 	return QCPP_SEQ(G->mapname, QSTR(54064, "vrtutorial"));
 }
@@ -45,7 +45,7 @@ float VR_GameUtil_InTutorialMap ()
 float VR_GameUtil_InStartMap ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_GameUtil_InStartMap, 2);
+	const FnFrame frame (fnum::VR_GameUtil_InStartMap);
 	// return (mapname == "start");
 	return QCPP_SEQ(G->mapname, QSTR(54065, "start"));
 }
@@ -54,7 +54,7 @@ float VR_GameUtil_InStartMap ()
 float VR_GameUtil_InHoneyMap ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_GameUtil_InHoneyMap, 12);
+	const FnFrame frame (fnum::VR_GameUtil_InHoneyMap);
 	float t0;
 	// return (mapname == "saint") ||
 	// (mapname == "honey") ||
@@ -73,7 +73,7 @@ float VR_GameUtil_InHoneyMap ()
 float VR_GameUtil_EnableHoneyExtensions ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_GameUtil_EnableHoneyExtensions, 1);
+	const FnFrame frame (fnum::VR_GameUtil_EnableHoneyExtensions);
 	float t0;
 	// if(MG_WorldCampaign()) return FALSE;
 	t0 = qc::MG_WorldCampaign() != 0.0f;

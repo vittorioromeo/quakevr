@@ -56,7 +56,7 @@ namespace qc
 glm::vec3 VR_HotBlade_TestTip ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HotBlade_TestTip, 2);
+	const FnFrame frame (fnum::VR_HotBlade_TestTip);
 	const Ent self = game::self ();
 	float t0;
 	int b;
@@ -81,7 +81,7 @@ glm::vec3 VR_HotBlade_TestTip ()
 void VR_HotBlade_TestPut (glm::vec3 xTo, int xWhat)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HotBlade_TestPut, 1);
+	const FnFrame frame (fnum::VR_HotBlade_TestPut);
 	const Ent self = game::self ();
 	glm::vec3 tip, d;
 	// vector tip = VR_HotBlade_TestTip();
@@ -110,7 +110,7 @@ void VR_HotBlade_TestPut (glm::vec3 xTo, int xWhat)
 glm::vec3 VR_HotBlade_TestFlame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HotBlade_TestFlame, 1);
+	const FnFrame frame (fnum::VR_HotBlade_TestFlame);
 	float t1 = F(83977); // (read before written on a path: the VM's slot)
 	float bestD, i, kind, t0;
 	int e;
@@ -125,7 +125,7 @@ glm::vec3 VR_HotBlade_TestFlame ()
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < G->vr_fire_spots)) break;
 		// float kind = vr_fire_spot_large[i]; // (one array read a statement: the getters clobber each other)
 		kind = (qc::ArrayGet_vr_fire_spot_large(i), F(OFS_RETURN));
@@ -165,7 +165,7 @@ glm::vec3 VR_HotBlade_TestFlame ()
 	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(55270, "light_torch_small_walltorch"));
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if(e.wt_state == 0 && vlen(e.origin + '0 0 10' - tip) < bestD)
 		t0 = E(e)->wt_state == 0.0f;
@@ -191,7 +191,7 @@ glm::vec3 VR_HotBlade_TestFlame ()
 glm::vec3 VR_HotBlade_TestFind (float xContents)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HotBlade_TestFind, 3);
+	const FnFrame frame (fnum::VR_HotBlade_TestFind);
 	const Ent self = game::self ();
 	float t1 = F(83977); // (read before written on a path: the VM's slot)
 	float bestD, x, y, z;
@@ -205,19 +205,19 @@ glm::vec3 VR_HotBlade_TestFind (float xContents)
 	z = 64.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(z >= -256.0f)) break;
 		// for(y = -384; y <= 384; y = y + 16)
 		y = -384.0f;
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(y <= 384.0f)) break;
 			// for(x = -384; x <= 384; x = x + 16)
 			x = -384.0f;
 			for (;;)
 			{
-				frame.loop (2);
+				frame.loop ();
 				if (!(x <= 384.0f)) break;
 				// vector p = self.origin + [x, y, z];
 				v1.x = x;
@@ -259,7 +259,7 @@ glm::vec3 VR_HotBlade_TestFind (float xContents)
 void VR_HotBlade_TestFrame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HotBlade_TestFrame, 2);
+	const FnFrame frame (fnum::VR_HotBlade_TestFrame);
 	float t5 = F(77561); // (read before written on a path: the VM's slot)
 	float ask, h, nearD, dmg, ternary, bestD, n, wid, m2u, aimD, ternary_77545, t0, t8, t9, t10, t11, t12;
 	int oldSelf, r, m, near_, ternary_77517, t, best, c, w, mon, aim, thrown, ternary_77546;
@@ -295,7 +295,7 @@ void VR_HotBlade_TestFrame ()
 		h = 0.0f;
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(h < 2.0f)) goto s271757;
 			// r = VRGetEntWeaponInst(self, h);
 			r = qc::VRGetEntWeaponInst(G->self.ofs (), h);
@@ -386,7 +386,7 @@ void VR_HotBlade_TestFrame ()
 		// for(; m; m = m.chain)
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!m) break;
 			// if((m.flags & FL_MONSTER) && m.takedamage && vlen(m.origin - self.origin) < nearD)
 			t8 = (float)((int)E(m)->flags & (int)G->FL_MONSTER_);
@@ -497,7 +497,7 @@ void VR_HotBlade_TestFrame ()
 			// for(; t; t = t.chain)
 			for (;;)
 			{
-				frame.loop (1);
+				frame.loop ();
 				if (!t) break;
 				// if(t.classname == "light_torch_small_walltorch" && t.wt_state == 0 && vlen(t.origin - self.origin) < bestD)
 				t8 = QCPP_SEQ(E(t)->classname, QSTR(55270, "light_torch_small_walltorch"));
@@ -527,7 +527,7 @@ void VR_HotBlade_TestFrame ()
 				t = QBUILTINI(qb::find, G->world, fld::classname, QSTR(55270, "light_torch_small_walltorch"));
 				for (;;)
 				{
-					frame.loop (1);
+					frame.loop ();
 					if (!t) break;
 					// if(t.wt_state == 0 && vlen(t.origin - self.origin) < bestD)
 					t8 = E(t)->wt_state == 0.0f;
@@ -604,7 +604,7 @@ void VR_HotBlade_TestFrame ()
 			w = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53762, "thrown_weapon"));
 			for (;;)
 			{
-				frame.loop (1);
+				frame.loop ();
 				if (!w) break;
 				// if(VR_HotBlade_Heatable(w.weapon))
 				t8 = qc::VR_HotBlade_Heatable(E(w)->weapon) != 0.0f;
@@ -657,7 +657,7 @@ void VR_HotBlade_TestFrame ()
 					// for(; mon; mon = mon.chain)
 					for (;;)
 					{
-						frame.loop (1);
+						frame.loop ();
 						if (!mon) break;
 						// if((mon.flags & FL_MONSTER) && mon.takedamage && vlen(mon.origin - self.origin) < aimD)
 						t8 = (float)((int)E(mon)->flags & (int)G->FL_MONSTER_);

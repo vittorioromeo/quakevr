@@ -53,7 +53,7 @@ Places a sprite on a wall.  Angles should be opposite of face.
 void wallsprite ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::wallsprite, 3);
+	const FnFrame frame (fnum::wallsprite);
 	const Ent self = game::self ();
 	// if(!self.model)
 	if (QCPP_SNOT(self->model))
@@ -90,7 +90,7 @@ void wallsprite ()
 void InitBulletHoles ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::InitBulletHoles, 2);
+	const FnFrame frame (fnum::InitBulletHoles);
 	// precache_model("progs/s_bullet.spr");
 	I(OFS_PARM0) = QSTR(62103, "progs/s_bullet.spr");
 	QCPP_BUILTIN(367128, 1, 19); // precache_model
@@ -109,7 +109,7 @@ void InitBulletHoles ()
 void remove_bullethole ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::remove_bullethole, 2);
+	const FnFrame frame (fnum::remove_bullethole);
 	int ent;
 	// if(bulletholes == nullentity)
 	if (G->bulletholes == G->nullentity)
@@ -144,7 +144,7 @@ void remove_bullethole ()
 void placebullethole (glm::vec3 pos)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::placebullethole, 1);
+	const FnFrame frame (fnum::placebullethole);
 	const Ent self = game::self ();
 	float t3;
 	int new_, t2;

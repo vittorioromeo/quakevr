@@ -59,7 +59,7 @@ namespace qc
 int VR_AGRB_Trig (float c)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGRB_Trig, 2);
+	const FnFrame frame (fnum::VR_AGRB_Trig);
 	int ternary;
 	// string(float c) VR_AGRB_Trig = { return (c == 10 || floor(c / 5) == 0) ? "lying" : "staggering"; };
 	if (c == 10.0f || qbi::floor(c / 5.0f) == 0.0f)
@@ -75,7 +75,7 @@ int VR_AGRB_Trig (float c)
 int VR_AGRB_Point (float c)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGRB_Point, 2);
+	const FnFrame frame (fnum::VR_AGRB_Point);
 	float k, t0;
 	int ternary, ternary_77502, ternary_77503, ternary_77504;
 	// if(c == 10) { return "grip+forearm"; }
@@ -123,7 +123,7 @@ int VR_AGRB_Point (float c)
 // vr_armedgrunt_raggrab_test.qc:41
 float VR_AGRB_Pt (float c)
 {
-	const FnFrame frame (fnum::VR_AGRB_Pt, 2);
+	const FnFrame frame (fnum::VR_AGRB_Pt);
 	float ternary, t0;
 	// float(float c) VR_AGRB_Pt = { return c == 10 ? 0 : c - floor(c / 5) * 5; };
 	if (c == 10.0f)
@@ -140,7 +140,7 @@ float VR_AGRB_Pt (float c)
 float VR_AGRB_Bone (int g_, float c)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGRB_Bone, 3);
+	const FnFrame frame (fnum::VR_AGRB_Bone);
 	float t1 = F(87701); // (read before written on a path: the VM's slot)
 	float holder, forearm, hand, b, ternary, t0;
 	int p;
@@ -177,7 +177,7 @@ float VR_AGRB_Bone (int g_, float c)
 		b = 0.0f;
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(b < 32.0f)) break;
 			// if(ragdolllimbs(g, 5, b) == forearm)
 			t0 = QBUILTINF(qb::ragdolllimbs, g_, 5.0f, b) == forearm;
@@ -207,14 +207,14 @@ float VR_AGRB_Bone (int g_, float c)
 float VR_AGRB_Next ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGRB_Next, 2);
+	const FnFrame frame (fnum::VR_AGRB_Next);
 	float a, t1;
 	bool t0;
 	// float a = cvar_hget(cvarh_scratch1);
 	a = qbi::cvar_hget(G->cvarh_scratch1);
 	// vr_agrb_case = vr_agrb_case + 1;
 s717999:
-	frame.loop (3);
+	frame.loop ();
 	G->vr_agrb_case = G->vr_agrb_case + 1.0f;
 	// if(vr_agrb_case > 10)
 	if (G->vr_agrb_case > 10.0f)
@@ -238,7 +238,7 @@ s717999:
 void VR_AGRB_End (int p, int g_)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGRB_End, 2);
+	const FnFrame frame (fnum::VR_AGRB_End);
 	float ternary;
 	int t0;
 	// if(g.vr_ag_tug_pl)
@@ -284,7 +284,7 @@ void VR_AGRB_End (int p, int g_)
 void VR_AGRB_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGRB_Frame, 3);
+	const FnFrame frame (fnum::VR_AGRB_Frame);
 	float t1 = F(77544); // (read before written on a path: the VM's slot)
 	float t5 = F(87702); // (read before written on a path: the VM's slot)
 	float u, c, a, lying, pt, t, there, ternary_77513, rb, bone, near_, gp, ternary_77528, ternary_77529, tp, tug, limb, yours, t0;

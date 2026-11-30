@@ -49,7 +49,7 @@ namespace qc
 // vr_ragthud_test.qc:22
 void ArraySet_rth_times (float indexs___, float value___)
 {
-	QCPP_ENTERF(25112, 2);
+	QCPP_ENTERF(25112);
 	// float rth_times[8];          // its last knocks' times (a ring)
 	if (!(indexs___ < 0.0f))
 	{
@@ -107,7 +107,7 @@ void ArraySet_rth_times (float indexs___, float value___)
 // vr_ragthud_test.qc:22
 void ArrayGet_rth_times (float __indexg)
 {
-	QCPP_ENTERF(25113, 2);
+	QCPP_ENTERF(25113);
 	// float rth_times[8];          // its last knocks' times (a ring)
 	if (!(__indexg < 0.0f))
 	{
@@ -156,7 +156,7 @@ void ArrayGet_rth_times (float __indexg)
 void VR_RTH_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RTH_Frame, 4);
+	const FnFrame frame (fnum::VR_RTH_Frame);
 	float ledge, off, dies, smashing, ternary, ternary_77509, k, slot, inSecond, i, ternary_77515, ternary_77516, back, lying, timedout, fell, ternary_77531, i2, t0, t4;
 	int p, g_, oldself, name, ternary_77522, ternary_77523, ternary_77524, ternary_77525, ending, ternary_77527, ternary_77528, ternary_77529, ternary_77530;
 	glm::vec3 at;
@@ -376,7 +376,7 @@ void VR_RTH_Frame ()
 		// while(i < 8)
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(i < 8.0f)) break;
 			// inSecond = inSecond + ((rth_times[i] > 0 && time - rth_times[i] < 1) ? 1 : 0);
 			t0 = (qc::ArrayGet_rth_times(i), F(OFS_RETURN)) > 0.0f;
@@ -581,7 +581,7 @@ void VR_RTH_Frame ()
 	// while(i2 < 8)
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i2 < 8.0f)) break;
 		// rth_times[i2] = 0;
 		qc::ArraySet_rth_times(i2, 0.0f);

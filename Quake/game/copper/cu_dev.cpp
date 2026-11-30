@@ -66,7 +66,7 @@ namespace qc
 void cu_dev_test ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_dev_test, 2);
+	const FnFrame frame (fnum::cu_dev_test);
 	const Ent self = game::self ();
 	int cu_head;
 	glm::vec3 cu_org;
@@ -87,7 +87,7 @@ void cu_dev_test ()
 	// while(cu_head)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!cu_head) break;
 		// cu_bprint4(cu_head.classname, " @ ", vtos(cu_head.origin), "\n");
 		QBUILTIN(qb::vtos, E(cu_head)->origin);
@@ -105,7 +105,7 @@ void cu_dev_test ()
 void cu_dev_tracetest ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_dev_tracetest, 2);
+	const FnFrame frame (fnum::cu_dev_tracetest);
 	const Ent self = game::self ();
 	glm::vec3 cu_org;
 	// makevectors(self.v_angle);
@@ -153,7 +153,7 @@ void cu_dev_tracetest ()
 void cu_dev_hitpoints ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_dev_hitpoints, 2);
+	const FnFrame frame (fnum::cu_dev_hitpoints);
 	float cu_zdif, t0;
 	// if (!cvar("developer"))
 	t0 = QBUILTINF(qb::cvar, QSTR(51092, "developer"));
@@ -199,7 +199,7 @@ void cu_dev_hitpoints ()
 void cu_dev_warp ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_dev_warp, 3);
+	const FnFrame frame (fnum::cu_dev_warp);
 	const Ent self = game::self ();
 	glm::vec3 cu_org;
 	// if(deathmatch || coop)
@@ -231,7 +231,7 @@ void cu_dev_warp ()
 void cu_dev_serverflags ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_dev_serverflags, 2);
+	const FnFrame frame (fnum::cu_dev_serverflags);
 	// cu_bprint3("SERVER FLAGS:\n========\n  ",ftos(serverflags),"  \n");
 	QBUILTIN(qb::ftos, G->serverflags);
 	qc::cu_bprint3(QSTR(75836, "SERVER FLAGS:\n========\n  "), QI(F(OFS_RETURN)), QSTR(75837, "  \n"));
@@ -267,7 +267,7 @@ void cu_dev_serverflags ()
 void cu_dev_invoke ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_dev_invoke, 3);
+	const FnFrame frame (fnum::cu_dev_invoke);
 	glm::vec3 cu_org;
 	// if ((deathmatch || coop) && !cvar("developer"))
 	if ((G->deathmatch || G->coop) && !QBUILTINF(qb::cvar, QSTR(51092, "developer")))
@@ -348,7 +348,7 @@ void cu_dev_invoke ()
 void cu_dev_reveal ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_dev_reveal, 2);
+	const FnFrame frame (fnum::cu_dev_reveal);
 	const Ent self = game::self ();
 	float t0;
 	glm::vec3 cu_org;
@@ -394,7 +394,7 @@ void cu_dev_reveal ()
 void cu_dev_trigger ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_dev_trigger, 3);
+	const FnFrame frame (fnum::cu_dev_trigger);
 	const Ent self = game::self ();
 	int cu_t;
 	// if(deathmatch || coop)
@@ -412,7 +412,7 @@ void cu_dev_trigger ()
 	// cu_t = cu_SUB_UseNextTarget( cu_t, self.netname );
 	for (;;)
 	{
-		frame.loop (3);
+		frame.loop ();
 		cu_t = qc::cu_SUB_UseNextTarget(cu_t, QI(self->netname.bits ()));
 		// cu_activator = self;
 		G->cu_activator = G->self;
@@ -432,7 +432,7 @@ void cu_dev_trigger ()
 void cu_dev_impulse (float cu_i)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_dev_impulse, 2);
+	const FnFrame frame (fnum::cu_dev_impulse);
 	int cu_t;
 	// cu_bprint3("dev impulse ", ftos(cu_i), " triggering\n");
 	QBUILTIN(qb::ftos, cu_i);
@@ -443,7 +443,7 @@ void cu_dev_impulse (float cu_i)
 	cu_t = G->world.ofs ();
 	// cu_t = find(cu_t, classname, "tg_imp");
 s794549:
-	frame.loop (4);
+	frame.loop ();
 	cu_t = QBUILTINI(qb::find, cu_t, fld::classname, QSTR(75658, "tg_imp"));
 	// if (cu_t.impulse == cu_i)
 	if (E(cu_t)->impulse == cu_i)
@@ -460,7 +460,7 @@ s794549:
 void cu_dev_impulse_list ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_dev_impulse_list, 2);
+	const FnFrame frame (fnum::cu_dev_impulse_list);
 	int cu_t;
 	// bprint("dev impulses:\n");
 	QBUILTIN(qb::bprint, QSTR(75852, "dev impulses:\n"));
@@ -468,7 +468,7 @@ void cu_dev_impulse_list ()
 	cu_t = G->world.ofs ();
 	// cu_t = find(cu_t, classname, "tg_imp");
 s794567:
-	frame.loop (4);
+	frame.loop ();
 	cu_t = QBUILTINI(qb::find, cu_t, fld::classname, QSTR(75658, "tg_imp"));
 	// if (cu_t)
 	if (cu_t)
@@ -500,7 +500,7 @@ s794567:
 void cu_dev_enemychain ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_dev_enemychain, 2);
+	const FnFrame frame (fnum::cu_dev_enemychain);
 	const Ent self = game::self ();
 	float cu_i, t0;
 	int cu_e;
@@ -520,7 +520,7 @@ void cu_dev_enemychain ()
 		cu_e = G->trace_ent.ofs ();
 		// cu_bprint5(ftos(cu_i),": ",cu_e.classname," at ~ ",vtos((cu_e.absmin + cu_e.absmax)* 0.5));
 s794615:
-		frame.loop (2);
+		frame.loop ();
 		QBUILTIN(qb::ftos, cu_i);
 		t0 = F(OFS_RETURN);
 		QBUILTIN(qb::vtos, (E(cu_e)->absmin + E(cu_e)->absmax) * 0.5f);
@@ -541,7 +541,7 @@ s794615:
 void cu_dev_remaining_monsters ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_dev_remaining_monsters, 3);
+	const FnFrame frame (fnum::cu_dev_remaining_monsters);
 	float t0, t1;
 	int cu_mon;
 	// entity cu_mon = world;
@@ -550,7 +550,7 @@ void cu_dev_remaining_monsters ()
 	QBUILTIN(qb::bprint, QSTR(75856, "Remaining monsters and spawners:\n"));
 	// cu_mon = nextent(cu_mon);
 s794639:
-	frame.loop (2);
+	frame.loop ();
 	cu_mon = QBUILTINI(qb::nextent, cu_mon);
 	// if (cu_mon.flags & cu_FL_MONSTER)
 	if ((float)((int)E(cu_mon)->flags & (int)G->FL_MONSTER_) != 0.0f)
@@ -603,7 +603,7 @@ s794639:
 void cu_dev_i_cant_see ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_dev_i_cant_see, 2);
+	const FnFrame frame (fnum::cu_dev_i_cant_see);
 	// if (cu_icantsee)
 	if (G->cu_icantsee != 0.0f)
 	{
@@ -627,7 +627,7 @@ void cu_dev_i_cant_see ()
 void cu_dev_whatami ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_dev_whatami, 2);
+	const FnFrame frame (fnum::cu_dev_whatami);
 	// eprint(self);
 	I(OFS_PARM0) = G->self.ofs ();
 	QCPP_BUILTIN(794707, 1, 28); // eprint
@@ -638,7 +638,7 @@ void cu_dev_whatami ()
 void cu_dev_add_meatball ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_dev_add_meatball, 1);
+	const FnFrame frame (fnum::cu_dev_add_meatball);
 	int cu_meatball, cu_spot;
 	// if (!coop) return;
 	if (!QI(G->coop))
@@ -686,7 +686,7 @@ void cu_dev_add_meatball ()
 void cu_dev_remove_meatball ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_dev_remove_meatball, 1);
+	const FnFrame frame (fnum::cu_dev_remove_meatball);
 	int cu_meatball;
 	// if (!coop) return;
 	if (!QI(G->coop))

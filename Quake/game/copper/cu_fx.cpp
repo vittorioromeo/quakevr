@@ -129,7 +129,7 @@ namespace qc
 void cu_gunshot (glm::vec3 cu_org)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_gunshot, 3);
+	const FnFrame frame (fnum::cu_gunshot);
 	// WriteByte (cu_MSG_BROADCAST, cu_SVC_TEMPENTITY);
 	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
 	// WriteByte (cu_MSG_BROADCAST, cu_TE_GUNSHOT);
@@ -147,7 +147,7 @@ void cu_gunshot (glm::vec3 cu_org)
 void cu_fx_beam (glm::vec3 cu_a, glm::vec3 cu_b, int cu_who)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_fx_beam, 3);
+	const FnFrame frame (fnum::cu_fx_beam);
 	// WriteByte (cu_MSG_BROADCAST, cu_SVC_TEMPENTITY);
 	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
 	// WriteByte (cu_MSG_BROADCAST, cu_TE_LIGHTNING1);
@@ -174,7 +174,7 @@ void cu_fx_beam (glm::vec3 cu_a, glm::vec3 cu_b, int cu_who)
 void cu_s_explode1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_s_explode1, 2);
+	const FnFrame frame (fnum::cu_s_explode1);
 	// void() cu_s_explode1 = [0,  cu_s_explode2] {}
 	QCPP_STATE(0.0f, G->cu_s_explode2);
 }
@@ -183,7 +183,7 @@ void cu_s_explode1 ()
 void cu_s_explode2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_s_explode2, 2);
+	const FnFrame frame (fnum::cu_s_explode2);
 	// void() cu_s_explode2 = [1,  cu_s_explode3] {}
 	QCPP_STATE(1.0f, G->cu_s_explode3);
 }
@@ -192,7 +192,7 @@ void cu_s_explode2 ()
 void cu_s_explode3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_s_explode3, 2);
+	const FnFrame frame (fnum::cu_s_explode3);
 	// void() cu_s_explode3 = [2,  cu_s_explode4] {}
 	QCPP_STATE(2.0f, G->cu_s_explode4);
 }
@@ -201,7 +201,7 @@ void cu_s_explode3 ()
 void cu_s_explode4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_s_explode4, 2);
+	const FnFrame frame (fnum::cu_s_explode4);
 	// void() cu_s_explode4 = [3,  cu_s_explode5] {}
 	QCPP_STATE(3.0f, G->cu_s_explode5);
 }
@@ -210,7 +210,7 @@ void cu_s_explode4 ()
 void cu_s_explode5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_s_explode5, 2);
+	const FnFrame frame (fnum::cu_s_explode5);
 	// void() cu_s_explode5 = [4,  cu_s_explode6] {}
 	QCPP_STATE(4.0f, G->cu_s_explode6);
 }
@@ -219,7 +219,7 @@ void cu_s_explode5 ()
 void cu_s_explode6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_s_explode6, 2);
+	const FnFrame frame (fnum::cu_s_explode6);
 	// void() cu_s_explode6 = [5,  cu_SUB_Remove] {}
 	QCPP_STATE(5.0f, G->cu_SUB_Remove);
 }
@@ -228,7 +228,7 @@ void cu_s_explode6 ()
 void cu_BecomeBlast (float cu_blasttype)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_BecomeBlast, 3);
+	const FnFrame frame (fnum::cu_BecomeBlast);
 	const Ent self = game::self ();
 	// WriteByte (cu_MSG_BROADCAST, cu_SVC_TEMPENTITY);
 	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
@@ -280,7 +280,7 @@ void cu_BecomeBlast (float cu_blasttype)
 void cu_BecomeExplosion ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_BecomeExplosion, 2);
+	const FnFrame frame (fnum::cu_BecomeExplosion);
 	// void() cu_BecomeExplosion = { cu_BecomeBlast(0); }
 	F(OFS_PARM0) = 0.0f;
 	QCPP_CALL(812981, 1, qct::cu_BecomeBlast);
@@ -290,7 +290,7 @@ void cu_BecomeExplosion ()
 void cu_BecomeTarExplosion ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_BecomeTarExplosion, 2);
+	const FnFrame frame (fnum::cu_BecomeTarExplosion);
 	// void() cu_BecomeTarExplosion = { cu_BecomeBlast(1); }
 	F(OFS_PARM0) = 1.0f;
 	QCPP_CALL(812984, 1, qct::cu_BecomeBlast);
@@ -300,7 +300,7 @@ void cu_BecomeTarExplosion ()
 void cu_BecomeWeakExplosion ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_BecomeWeakExplosion, 2);
+	const FnFrame frame (fnum::cu_BecomeWeakExplosion);
 	// void() cu_BecomeWeakExplosion = { cu_BecomeBlast(2); }
 	F(OFS_PARM0) = 2.0f;
 	QCPP_CALL(812987, 1, qct::cu_BecomeBlast);
@@ -310,7 +310,7 @@ void cu_BecomeWeakExplosion ()
 void cu_fx_explode ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_fx_explode, 5);
+	const FnFrame frame (fnum::cu_fx_explode);
 	// cu_kaboom(self.origin, 0, self, 0);
 	QSETV(OFS_PARM0, E(G->self)->origin);
 	F(OFS_PARM1) = 0.0f;
@@ -324,7 +324,7 @@ void cu_fx_explode ()
 int cu_kaboom (glm::vec3 cu_org, float cu_damg, int cu_parent, float)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_kaboom, 1);
+	const FnFrame frame (fnum::cu_kaboom);
 	int cu_boom;
 	// cu_boom = spawn();
 	cu_boom = QBUILTINI(qb::spawn);
@@ -347,7 +347,7 @@ int cu_kaboom (glm::vec3 cu_org, float cu_damg, int cu_parent, float)
 void cu_fx_trail (glm::vec3 cu_a, glm::vec3 cu_b, float cu_color)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_fx_trail, 2);
+	const FnFrame frame (fnum::cu_fx_trail);
 	float cu_i, cu_maxd;
 	glm::vec3 cu_dir;
 	// cu_maxd = floor(vlen(cu_b-cu_a));
@@ -358,7 +358,7 @@ void cu_fx_trail (glm::vec3 cu_a, glm::vec3 cu_b, float cu_color)
 	cu_i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(cu_i < cu_maxd)) break;
 		// particle(cu_a + cu_dir * cu_i, cu_dir, cu_color, 2);
 		QBUILTIN(qb::particle, cu_a + (cu_dir * cu_i), cu_dir, cu_color, 2.0f);
@@ -371,7 +371,7 @@ void cu_fx_trail (glm::vec3 cu_a, glm::vec3 cu_b, float cu_color)
 void cu_fx_ring (glm::vec3 cu_c, float cu_r, float cu_color)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_fx_ring, 2);
+	const FnFrame frame (fnum::cu_fx_ring);
 	float cu_segments, cu_ang, cu_i;
 	glm::vec3 cu_a, cu_b;
 	// cu_segments = ceil(cu_sqrt(2 * cu_r));
@@ -380,7 +380,7 @@ void cu_fx_ring (glm::vec3 cu_c, float cu_r, float cu_color)
 	cu_i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(cu_i < cu_segments)) break;
 		// cu_ang = (360.0/cu_segments) * cu_i;
 		cu_ang = (360.0f / cu_segments) * cu_i;
@@ -406,7 +406,7 @@ void cu_fx_ring (glm::vec3 cu_c, float cu_r, float cu_color)
 float cu_particlefield_should_sleep ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_particlefield_should_sleep, 3);
+	const FnFrame frame (fnum::cu_particlefield_should_sleep);
 	const Ent self = game::self ();
 	int cu_client;
 	// if (self.distance <= 0) return cu_FALSE;
@@ -424,7 +424,7 @@ float cu_particlefield_should_sleep ()
 	// while (cu_client.classname == "player")
 	for (;;)
 	{
-		frame.loop (3);
+		frame.loop ();
 		if (!QCPP_SEQ(E(cu_client)->classname, QSTR(53483, "player"))) break;
 		// if (vlen(cu_BoundsCenter(self.cu_buddy) - cu_client.origin) < self.distance)
 		QSETV(OFS_RETURN, qc::cu_BoundsCenter(QI(self->cu_buddy.bits ())));
@@ -445,7 +445,7 @@ float cu_particlefield_should_sleep ()
 glm::vec3 cu_particlefield_dir (glm::vec3 cu_org)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_particlefield_dir, 5);
+	const FnFrame frame (fnum::cu_particlefield_dir);
 	const Ent self = game::self ();
 	glm::vec3 cu_dir, v0;
 	// cu_dir = self.movedir;
@@ -474,7 +474,7 @@ glm::vec3 cu_particlefield_dir (glm::vec3 cu_org)
 void cu_particlefield_sweep (float cu_num)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_particlefield_sweep, 2);
+	const FnFrame frame (fnum::cu_particlefield_sweep);
 	const Ent self = game::self ();
 	float cu_d, cu_t, z, cu_frac, t6;
 	glm::vec3 cu_plane, cu_porg, v0;
@@ -517,7 +517,7 @@ void cu_particlefield_sweep (float cu_num)
 	// while (cu_num > 0)
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(cu_num > 0.0f)) break;
 		// cu_num -= 1;
 		cu_num = cu_num - 1.0f;
@@ -560,7 +560,7 @@ void cu_particlefield_sweep (float cu_num)
 void cu_particlefield_burst (float cu_num)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_particlefield_burst, 1);
+	const FnFrame frame (fnum::cu_particlefield_burst);
 	const Ent self = game::self ();
 	float t0, t1;
 	glm::vec3 cu_org, cu_org2, v0;
@@ -573,7 +573,7 @@ void cu_particlefield_burst (float cu_num)
 	// while (cu_num > 0)
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(cu_num > 0.0f)) break;
 		// cu_num -= 1;
 		cu_num = cu_num - 1.0f;
@@ -597,7 +597,7 @@ void cu_particlefield_burst (float cu_num)
 void cu_particlefield_think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_particlefield_think, 3);
+	const FnFrame frame (fnum::cu_particlefield_think);
 	const Ent self = game::self ();
 	float cu_accum, t0;
 	// if (self.cu_finaldest == cu_VEC_ORIGIN)
@@ -637,7 +637,7 @@ void cu_particlefield_think ()
 void cu_particlefield_get_spot ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_particlefield_get_spot, 2);
+	const FnFrame frame (fnum::cu_particlefield_get_spot);
 	const Ent self = game::self ();
 	// if (self.cu_buddy) return;
 	if (self->cu_buddy)
@@ -667,7 +667,7 @@ void cu_particlefield_get_spot ()
 void cu_particlefield_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_particlefield_use, 4);
+	const FnFrame frame (fnum::cu_particlefield_use);
 	const Ent self = game::self ();
 	// if (self.spawnflags & cu_PFIELD_BURST)
 	if ((float)((int)self->spawnflags & (int)G->FL_CLIENT_) != 0.0f)
@@ -757,7 +757,7 @@ Color Reference:
 void cu_misc_particlefield_box ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_misc_particlefield_box, 1);
+	const FnFrame frame (fnum::cu_misc_particlefield_box);
 	const Ent self = game::self ();
 	float x, y, z, t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
@@ -915,7 +915,7 @@ Color Reference:
 void cu_misc_particlefield ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_misc_particlefield, 3);
+	const FnFrame frame (fnum::cu_misc_particlefield);
 	const Ent self = game::self ();
 	// setmodel(self,self.model);
 	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
@@ -937,7 +937,7 @@ void cu_misc_particlefield ()
 void cu_screenshake_go (int cu_targ, float cu_mag)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_screenshake_go, 2);
+	const FnFrame frame (fnum::cu_screenshake_go);
 	float t0, t1;
 	glm::vec3 cu_kick;
 	// if (cu_intermission)
@@ -1006,7 +1006,7 @@ void cu_screenshake_go (int cu_targ, float cu_mag)
 void cu_screenshake_think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_screenshake_think, 3);
+	const FnFrame frame (fnum::cu_screenshake_think);
 	const Ent self = game::self ();
 	float cu_mag, cu_dmag, t0;
 	int cu_t;
@@ -1018,7 +1018,7 @@ void cu_screenshake_think ()
 		// while (cu_t.classname == "player")
 		for (;;)
 		{
-			frame.loop (3);
+			frame.loop ();
 			if (!QCPP_SEQ(E(cu_t)->classname, QSTR(53483, "player"))) break;
 			// cu_t.v_angle_z = 0; // unroll
 			QSETF(cu_t, fld::v_angle_z, 813548, 0.0f);
@@ -1089,7 +1089,7 @@ void cu_screenshake_think ()
 	// while (cu_t.classname == "player")
 	for (;;)
 	{
-		frame.loop (3);
+		frame.loop ();
 		if (!QCPP_SEQ(E(cu_t)->classname, QSTR(53483, "player"))) break;
 		// cu_dmag = 1;
 		cu_dmag = 1.0f;
@@ -1119,7 +1119,7 @@ void cu_screenshake_think ()
 void cu_screenshake_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_screenshake_use, 16);
+	const FnFrame frame (fnum::cu_screenshake_use);
 	const Ent self = game::self ();
 	float t0;
 	// self.cu_pain_finished = time + self.wait + self.delay + self.cu_length;
@@ -1148,7 +1148,7 @@ Keys
 void cu_target_screenshake ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_target_screenshake, 1);
+	const FnFrame frame (fnum::cu_target_screenshake);
 	const Ent self = game::self ();
 	float t1 = F(87872); // (read before written on a path: the VM's slot)
 	float t0;
@@ -1202,7 +1202,7 @@ void cu_target_screenshake ()
 void cu_screenshake_oneshot (float cu_attack, float cu_sustain, float cu_release, float cu_str)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_screenshake_oneshot, 1);
+	const FnFrame frame (fnum::cu_screenshake_oneshot);
 	int cu_shake, cu_oself;
 	// cu_shake = spawn();
 	cu_shake = QBUILTINI(qb::spawn);
@@ -1231,7 +1231,7 @@ void cu_screenshake_oneshot (float cu_attack, float cu_sustain, float cu_release
 void cu_target_explosion_go ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_target_explosion_go, 3);
+	const FnFrame frame (fnum::cu_target_explosion_go);
 	// if (self.dmg) cu_T_RadiusDamage (self, self.enemy, self.dmg, self, cu_DMGTYPE_EXPLOSION);
 	if (E(G->self)->dmg != 0.0f)
 	{
@@ -1264,7 +1264,7 @@ void cu_target_explosion_go ()
 void cu_target_explosion_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_target_explosion_use, 1);
+	const FnFrame frame (fnum::cu_target_explosion_use);
 	const Ent self = game::self ();
 	float t1 = F(87872); // (read before written on a path: the VM's slot)
 	float cu_i, cu_tnext;
@@ -1328,7 +1328,7 @@ void cu_target_explosion_use ()
 	cu_i = 0.0f;
 	for (;;)
 	{
-		frame.loop (3);
+		frame.loop ();
 		if (!(cu_i < self->count)) break;
 		// cu_bewm = spawn();
 		cu_bewm = QBUILTINI(qb::spawn);
@@ -1384,7 +1384,7 @@ Keys
 void cu_target_explosion ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_target_explosion, 1);
+	const FnFrame frame (fnum::cu_target_explosion);
 	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
@@ -1423,7 +1423,7 @@ void cu_target_explosion ()
 void cu_target_telefog_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_target_telefog_use, 2);
+	const FnFrame frame (fnum::cu_target_telefog_use);
 	const Ent self = game::self ();
 	float t1 = F(87872); // (read before written on a path: the VM's slot)
 	float cu_i, cu_tnext, t0;
@@ -1476,7 +1476,7 @@ void cu_target_telefog_use ()
 	cu_i = 0.0f;
 	for (;;)
 	{
-		frame.loop (3);
+		frame.loop ();
 		if (!(cu_i < self->count)) break;
 		// cu_tfog = spawn();
 		cu_tfog = QBUILTINI(qb::spawn);
@@ -1523,7 +1523,7 @@ Keys
 void cu_target_telefog ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_target_telefog, 1);
+	const FnFrame frame (fnum::cu_target_telefog);
 	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
@@ -1550,7 +1550,7 @@ void cu_target_telefog ()
 void cu_bubble_split ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_bubble_split, 3);
+	const FnFrame frame (fnum::cu_bubble_split);
 	const Ent self = game::self ();
 	float t0;
 	int cu_bubble;
@@ -1582,7 +1582,7 @@ void cu_bubble_split ()
 void cu_bubble_remove ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_bubble_remove, 2);
+	const FnFrame frame (fnum::cu_bubble_remove);
 	// remove(self);
 	I(OFS_PARM0) = G->self.ofs ();
 	QCPP_BUILTIN(814041, 1, 14); // remove
@@ -1593,7 +1593,7 @@ void cu_bubble_remove ()
 void cu_bubble_bob ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_bubble_bob, 3);
+	const FnFrame frame (fnum::cu_bubble_bob);
 	const Ent self = game::self ();
 	float cu_rnd1, cu_rnd2, cu_rnd3, t0;
 	int t1;
@@ -1690,7 +1690,7 @@ void cu_bubble_bob ()
 int cu_bubble_spawn (glm::vec3 cu_org)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_bubble_spawn, 1);
+	const FnFrame frame (fnum::cu_bubble_spawn);
 	int cu_bubble, t0;
 	// cu_bubble = spawn();
 	cu_bubble = QBUILTINI(qb::spawn);
@@ -1740,7 +1740,7 @@ int cu_bubble_spawn (glm::vec3 cu_org)
 void cu_make_bubbles ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_make_bubbles, 2);
+	const FnFrame frame (fnum::cu_make_bubbles);
 	const Ent self = game::self ();
 	// cu_bubble_spawn(self.origin);
 	qc::cu_bubble_spawn(self->origin);
@@ -1756,7 +1756,7 @@ void cu_make_bubbles ()
 void cu_air_bubbles_make ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_air_bubbles_make, 4);
+	const FnFrame frame (fnum::cu_air_bubbles_make);
 	const Ent self = game::self ();
 	float t0, t1;
 	glm::vec3 cu_org;
@@ -1783,7 +1783,7 @@ void cu_air_bubbles_make ()
 void cu_air_bubbles_think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_air_bubbles_think, 2);
+	const FnFrame frame (fnum::cu_air_bubbles_think);
 	const Ent self = game::self ();
 	float t0;
 	// if (!self.state)
@@ -1822,7 +1822,7 @@ void cu_air_bubbles_think ()
 void cu_air_bubbles_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_air_bubbles_use, 4);
+	const FnFrame frame (fnum::cu_air_bubbles_use);
 	const Ent self = game::self ();
 	float cu_i, t0;
 	// if (self.spawnflags & 8)
@@ -1839,7 +1839,7 @@ void cu_air_bubbles_use ()
 		cu_i = 0.0f;
 		for (;;)
 		{
-			frame.loop (3);
+			frame.loop ();
 			if (!(cu_i < self->count)) break;
 			// cu_air_bubbles_make();
 			qc::cu_air_bubbles_make();
@@ -1877,7 +1877,7 @@ air bubble emitter. always bubbles. trigger to toggle on or off. check BURST to 
 void cu_air_bubbles ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_air_bubbles, 1);
+	const FnFrame frame (fnum::cu_air_bubbles);
 	const Ent self = game::self ();
 	float t1 = F(87872); // (read before written on a path: the VM's slot)
 	float t0;
@@ -1947,7 +1947,7 @@ s814308:
 void cu_target_debris_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_target_debris_use, 3);
+	const FnFrame frame (fnum::cu_target_debris_use);
 	const Ent self = game::self ();
 	float cu_tries = F(77455); // (read before written on a path: the VM's slot)
 	float cu_i, cu_spd, t7;
@@ -1964,11 +1964,11 @@ void cu_target_debris_use ()
 	cu_i = 0.0f;
 	for (;;)
 	{
-		frame.loop (3);
+		frame.loop ();
 		if (!(cu_i < self->count)) break;
 		// while (cu_tries < 32)
 s814331:
-		frame.loop (2);
+		frame.loop ();
 		if (cu_tries < 32.0f)
 		{
 			// cu_org_x = (random()-0.5) * self.size_x + self.origin_x;
@@ -2100,7 +2100,7 @@ Keys
 void cu_target_debris ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_target_debris, 1);
+	const FnFrame frame (fnum::cu_target_debris);
 	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
@@ -2199,7 +2199,7 @@ s814574:
 void cu_target_fade_add (int cu_e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_target_fade_add, 2);
+	const FnFrame frame (fnum::cu_target_fade_add);
 	const Ent self = game::self ();
 	int cu_fader;
 	// if (self.enemy)
@@ -2227,7 +2227,7 @@ void cu_target_fade_add (int cu_e)
 void cu_target_fade_find ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_target_fade_find, 2);
+	const FnFrame frame (fnum::cu_target_fade_find);
 	const Ent self = game::self ();
 	int cu_tf;
 	// if (self.enemy) return;
@@ -2243,7 +2243,7 @@ void cu_target_fade_find ()
 		// cu_tf = find(cu_tf, targetname, self.target);
 		for (;;)
 		{
-			frame.loop (4);
+			frame.loop ();
 			cu_tf = QBUILTINI(qb::find, cu_tf, fld::targetname, self->target.bits ());
 			// if (!cu_tf) break;
 			if (!cu_tf)
@@ -2264,7 +2264,7 @@ void cu_target_fade_find ()
 			// cu_tf = find(cu_tf, targetname, self.cu_target2);
 			for (;;)
 			{
-				frame.loop (4);
+				frame.loop ();
 				cu_tf = QBUILTINI(qb::find, cu_tf, fld::targetname, self->cu_target2.bits ());
 				// if (!cu_tf) break;
 				if (!cu_tf)
@@ -2282,7 +2282,7 @@ void cu_target_fade_find ()
 			// cu_tf = find(cu_tf, targetname, self.cu_target3);
 			for (;;)
 			{
-				frame.loop (4);
+				frame.loop ();
 				cu_tf = QBUILTINI(qb::find, cu_tf, fld::targetname, self->cu_target3.bits ());
 				// if (!cu_tf) break;
 				if (!cu_tf)
@@ -2300,7 +2300,7 @@ void cu_target_fade_find ()
 			// cu_tf = find(cu_tf, targetname, self.cu_target4);
 			for (;;)
 			{
-				frame.loop (4);
+				frame.loop ();
 				cu_tf = QBUILTINI(qb::find, cu_tf, fld::targetname, self->cu_target4.bits ());
 				// if (!cu_tf) break;
 				if (!cu_tf)
@@ -2321,7 +2321,7 @@ void cu_target_fade_find ()
 void cu_target_fade_cleanup ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_target_fade_cleanup, 1);
+	const FnFrame frame (fnum::cu_target_fade_cleanup);
 	const Ent self = game::self ();
 	int cu_t, cu_ot;
 	// entity cu_t = self.chain;
@@ -2329,7 +2329,7 @@ void cu_target_fade_cleanup ()
 	// while (cu_t)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!cu_t) break;
 		// cu_ot = cu_t;
 		cu_ot = cu_t;
@@ -2350,7 +2350,7 @@ void cu_target_fade_cleanup ()
 void cu_target_fade_set (float cu_f)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_target_fade_set, 4);
+	const FnFrame frame (fnum::cu_target_fade_set);
 	const Ent self = game::self ();
 	int cu_t, cu_e, t0;
 	// self.cu_strength = cu_f;
@@ -2370,7 +2370,7 @@ void cu_target_fade_set (float cu_f)
 	// while (cu_t)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!cu_t) break;
 		// cu_e = cu_t.enemy;
 		cu_e = E(cu_t)->enemy.ofs ();
@@ -2412,7 +2412,7 @@ void cu_target_fade_set (float cu_f)
 // copper/cu_fx.qc:1354
 void cu_target_fade_lerp (float cu_a_from, float cu_a_to, float cu_f)
 {
-	const FnFrame frame (fnum::cu_target_fade_lerp, 2);
+	const FnFrame frame (fnum::cu_target_fade_lerp);
 	float cu_blend;
 	// if (cu_f >= 1)
 	if (cu_f >= 1.0f)
@@ -2441,7 +2441,7 @@ void cu_target_fade_lerp (float cu_a_from, float cu_a_to, float cu_f)
 void cu_target_fade_think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_target_fade_think, 7);
+	const FnFrame frame (fnum::cu_target_fade_think);
 	float cu_f, cu_n, cu_d;
 	// cu_n = time - self.cu_TIME_START;
 	cu_n = G->time - E(G->self)->cu_healthtime;
@@ -2478,7 +2478,7 @@ void cu_target_fade_think ()
 void cu_target_fade_to (float cu_a, float cu_tlen, int cu_endfn)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_target_fade_to, 17);
+	const FnFrame frame (fnum::cu_target_fade_to);
 	const Ent self = game::self ();
 	// self.cu_ALPHA_START = self.cu_strength;
 	self.set (&qfields::health, self->cu_strength);
@@ -2501,7 +2501,7 @@ void cu_target_fade_to (float cu_a, float cu_tlen, int cu_endfn)
 void cu_target_fade_time_done ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_target_fade_time_done, 3);
+	const FnFrame frame (fnum::cu_target_fade_time_done);
 	const Ent self = game::self ();
 	// if (self.state)
 	if (self->state != 0.0f)
@@ -2531,7 +2531,7 @@ void cu_target_fade_time_done ()
 void cu_target_fade_time ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_target_fade_time, 3);
+	const FnFrame frame (fnum::cu_target_fade_time);
 	const Ent self = game::self ();
 	float t0;
 	// if (time < self.cu_attack_finished) return;
@@ -2600,7 +2600,7 @@ void cu_target_fade_time ()
 void cu_target_fade_dist_done ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_target_fade_dist_done, 6);
+	const FnFrame frame (fnum::cu_target_fade_dist_done);
 	const Ent self = game::self ();
 	// self.nextthink = time + 1;
 	self.set (&qfields::nextthink, G->time + 1.0f);
@@ -2613,7 +2613,7 @@ void cu_target_fade_dist_done ()
 void cu_target_fade_dist ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_target_fade_dist, 3);
+	const FnFrame frame (fnum::cu_target_fade_dist);
 	const Ent self = game::self ();
 	float cu_dist, cu_f, t0;
 	int t1;
@@ -2737,7 +2737,7 @@ void cu_target_fade_dist ()
 void cu_target_fade_hold_bottom ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_target_fade_hold_bottom, 5);
+	const FnFrame frame (fnum::cu_target_fade_hold_bottom);
 	const Ent self = game::self ();
 	// self.state = cu_STATE_BOTTOM;
 	self.set (&qfields::state, G->TRUE_);
@@ -2759,7 +2759,7 @@ void cu_target_fade_hold_bottom ()
 void cu_target_fade_down ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_target_fade_down, 6);
+	const FnFrame frame (fnum::cu_target_fade_down);
 	const Ent self = game::self ();
 	// self.state = cu_STATE_DOWN;
 	self.set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
@@ -2772,7 +2772,7 @@ void cu_target_fade_down ()
 void cu_target_fade_hold_top ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_target_fade_hold_top, 5);
+	const FnFrame frame (fnum::cu_target_fade_hold_top);
 	const Ent self = game::self ();
 	// self.state = cu_STATE_TOP;
 	self.set (&qfields::state, 0.0f);
@@ -2794,7 +2794,7 @@ void cu_target_fade_hold_top ()
 void cu_target_fade_hold ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_target_fade_hold, 3);
+	const FnFrame frame (fnum::cu_target_fade_hold);
 	const Ent self = game::self ();
 	float cu_t;
 	// if (self.state == cu_STATE_BOTTOM)
@@ -2847,7 +2847,7 @@ void cu_target_fade_hold ()
 void cu_target_fade_init ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_target_fade_init, 1);
+	const FnFrame frame (fnum::cu_target_fade_init);
 	const Ent self = game::self ();
 	// cu_target_fade_find();
 	qc::cu_target_fade_find();
@@ -2903,7 +2903,7 @@ Alt Target Pattern: in distance mode, target is fading object, target2 on begin 
 void cu_target_fade ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_target_fade, 1);
+	const FnFrame frame (fnum::cu_target_fade);
 	const Ent self = game::self ();
 	float cu_ta, t0;
 	int t1;

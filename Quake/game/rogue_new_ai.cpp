@@ -46,7 +46,7 @@ namespace qc
 void ai_orbit (int destEnt, float radius, glm::vec3 offset)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ai_orbit, 3);
+	const FnFrame frame (fnum::ai_orbit);
 	const Ent self = game::self ();
 	float dist;
 	glm::vec3 dir;
@@ -137,7 +137,7 @@ void ai_orbit (int destEnt, float radius, glm::vec3 offset)
 // rogue_new_ai.qc:79
 void ai_track (int destEnt, float trackSpeed)
 {
-	const FnFrame frame (fnum::ai_track, 6);
+	const FnFrame frame (fnum::ai_track);
 	const Ent self = game::self ();
 	glm::vec3 dir;
 	// dir = destEnt.origin + destEnt.view_ofs;
@@ -153,7 +153,7 @@ void ai_track (int destEnt, float trackSpeed)
 void AccelerateGib (int gibname, float)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::AccelerateGib, 1);
+	const FnFrame frame (fnum::AccelerateGib);
 	const Ent self = game::self ();
 	float offset1;
 	int new_, t0, t1;
@@ -212,11 +212,11 @@ void AccelerateGib (int gibname, float)
 void ViolentDeath (float gibCount)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ViolentDeath, 2);
+	const FnFrame frame (fnum::ViolentDeath);
 	// while(gibCount > 0)
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(gibCount > 0.0f)) break;
 		// AccelerateGib ("progs/gib1.mdl", (-4 * gibCount));
 		qc::AccelerateGib(QSTR(53702, "progs/gib1.mdl"), -4.0f * gibCount);
@@ -235,7 +235,7 @@ void ViolentDeath (float gibCount)
 int StartGib (int gibname)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::StartGib, 1);
+	const FnFrame frame (fnum::StartGib);
 	const Ent self = game::self ();
 	float t1;
 	int new_, t0;

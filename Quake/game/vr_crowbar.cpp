@@ -55,7 +55,7 @@ namespace qc
 void VR_Crowbar_Precache ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Crowbar_Precache, 2);
+	const FnFrame frame (fnum::VR_Crowbar_Precache);
 	// precache_model("progs/v_crowbar.mdl");
 	I(OFS_PARM0) = QSTR(54135, "progs/v_crowbar.mdl");
 	QCPP_BUILTIN(242216, 1, 19); // precache_model
@@ -81,7 +81,7 @@ void VR_Crowbar_Precache ()
 int VR_Crowbar_Spawn (int xFrom, glm::vec3 xOrg, glm::vec3 xAngles, glm::vec3 xVel)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Crowbar_Spawn, 2);
+	const FnFrame frame (fnum::VR_Crowbar_Spawn);
 	float t0;
 	glm::vec3 ternary;
 	// if(xAngles == '0 0 0')
@@ -114,7 +114,7 @@ int VR_Crowbar_Spawn (int xFrom, glm::vec3 xOrg, glm::vec3 xAngles, glm::vec3 xV
 void VR_Crowbar_OnCrate (int xCrate, float i)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Crowbar_OnCrate, 2);
+	const FnFrame frame (fnum::VR_Crowbar_OnCrate);
 	float t0;
 	int c;
 	// if(!(cratecrowbar(i) & CRATETOP_CROWBAR))
@@ -144,7 +144,7 @@ settles on the floor. "angle" or "angles": how it lies (none: any way).
 void weapon_crowbar ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::weapon_crowbar, 5);
+	const FnFrame frame (fnum::weapon_crowbar);
 	const Ent self = game::self ();
 	// VR_Crowbar_Spawn(self, self.origin, self.angles, '0 0 0');
 	QSETV(OFS_PARM1, self->origin);
@@ -162,7 +162,7 @@ void weapon_crowbar ()
 void W_CrowbarMelee (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::W_CrowbarMelee, 2);
+	const FnFrame frame (fnum::W_CrowbarMelee);
 	float xdmg, k, t0, t4, t7, t12, t13;
 	int victim, s, ternary, ternary_77508, ternary_77509;
 	glm::vec3 org;
@@ -262,7 +262,7 @@ void W_CrowbarMelee (float xHand)
 void VR_Crowbar_TakeNearest ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Crowbar_TakeNearest, 6);
+	const FnFrame frame (fnum::VR_Crowbar_TakeNearest);
 	float t1 = F(82968); // (read before written on a path: the VM's slot)
 	float bestDist, hand, ternary, ternary_77504, oldCatching, t0;
 	int best, e, ternary_77505, oldSelf, oldOther;
@@ -275,7 +275,7 @@ void VR_Crowbar_TakeNearest ()
 	// while(e)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if(e.weapon == WID_CROWBAR && vlen(e.origin - self.origin) < bestDist)
 		t0 = E(e)->weapon == 17.0f;
@@ -366,7 +366,7 @@ void VR_Crowbar_TakeNearest ()
 void VR_Crowbar_Report ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Crowbar_Report, 4);
+	const FnFrame frame (fnum::VR_Crowbar_Report);
 	const Ent self = game::self ();
 	float t0, t4;
 	int e, ternary, ternary_77501;
@@ -375,7 +375,7 @@ void VR_Crowbar_Report ()
 	// while(e)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if(e.weapon == WID_CROWBAR)
 		if (E(e)->weapon == 17.0f)
@@ -416,7 +416,7 @@ void VR_Crowbar_Report ()
 void VR_Crowbar_SpawnAhead ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Crowbar_SpawnAhead, 3);
+	const FnFrame frame (fnum::VR_Crowbar_SpawnAhead);
 	const Ent self = game::self ();
 	int c;
 	// makevectors(self.v_angle_y * '0 1 0');

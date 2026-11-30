@@ -77,7 +77,7 @@ namespace qc
 void VR_PPT_To (float s, float frames)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PPT_To, 4);
+	const FnFrame frame (fnum::VR_PPT_To);
 	// vr_ppt_s = s;
 	G->vr_ppt_s = s;
 	// vr_ppt_wait = frames;
@@ -91,7 +91,7 @@ void VR_PPT_To (float s, float frames)
 float VR_PPT_Client (int p, float what)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PPT_Client, 5);
+	const FnFrame frame (fnum::VR_PPT_Client);
 	// return ragdollbone(p, [what, 0, 0], QVR_ARMOR_CLIENT);
 	return QBUILTINF(qb::ragdollbone, p, glm::vec3(1.0f, 0.0f, 0.0f) * what, G->QVR_ARMOR_CLIENT_);
 }
@@ -100,7 +100,7 @@ float VR_PPT_Client (int p, float what)
 void VR_PPT_Set (int p, float tier, float value)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PPT_Set, 2);
+	const FnFrame frame (fnum::VR_PPT_Set);
 	float ternary, ternary_77503, ternary_77504, ternary_77505, ternary_77506;
 	// p.armortype = tier == 3 ? 0.8 : tier == 2 ? 0.6 : tier == 1 ? 0.3 : 0;
 	if (tier == 3.0f)
@@ -165,13 +165,13 @@ void VR_PPT_Set (int p, float tier, float value)
 void VR_PPT_CleanDebris ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PPT_CleanDebris, 4);
+	const FnFrame frame (fnum::VR_PPT_CleanDebris);
 	int e, next;
 	// for(entity e = find(world, classname, "vr_ar_debris"); e; )
 	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(57979, "vr_ar_debris"));
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// entity next = find(e, classname, "vr_ar_debris");
 		next = QBUILTINI(qb::find, e, fld::classname, QSTR(57979, "vr_ar_debris"));
@@ -188,7 +188,7 @@ void VR_PPT_CleanDebris ()
 void VR_PPT_Hit (int p, glm::vec3 at, float dmg)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PPT_Hit, 1);
+	const FnFrame frame (fnum::VR_PPT_Hit);
 	int inf;
 	// entity inf = spawn();
 	inf = QBUILTINI(qb::spawn);
@@ -211,14 +211,14 @@ void VR_PPT_Hit (int p, glm::vec3 at, float dmg)
 void VR_PPT_Counts (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PPT_Counts, 1);
+	const FnFrame frame (fnum::VR_PPT_Counts);
 	float t1 = F(84832); // (read before written on a path: the VM's slot)
 	float tier, most, ok, last, v, n, same, pct, c1, c2, c3, t0;
 	// for(float tier = 1; tier <= 3; tier++)
 	tier = 1.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(tier <= 3.0f)) break;
 		// float most = 50 + 50 * tier;
 		most = 50.0f + (50.0f * tier);
@@ -256,7 +256,7 @@ void VR_PPT_Counts (int p)
 		v = most;
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(v >= 1.0f)) break;
 			// VR_PPT_Set(p, tier, v);
 			qc::VR_PPT_Set(p, tier, v);
@@ -310,7 +310,7 @@ void VR_PPT_Counts (int p)
 	pct = 0.0500000007f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(pct < 1.00999999f)) break;
 		// float c1 = VR_PP_Count(1, 100 * pct);
 		c1 = qc::VR_PP_Count(1.0f, 100.0f * pct);
@@ -338,7 +338,7 @@ void VR_PPT_Counts (int p)
 void VR_PPT_Hits (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PPT_Hits, 3);
+	const FnFrame frame (fnum::VR_PPT_Hits);
 	float t1 = F(77518); // (read before written on a path: the VM's slot)
 	float cracks, pulses, made, i, halves, ternary, ternary_77513, split0, sp, ok, t0;
 	int d;
@@ -428,7 +428,7 @@ void VR_PPT_Hits (int p)
 	sp = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(sp < G->MOVETYPE_BOUNCE_)) break;
 		// if(sp != VR_AR_HELMET && (p.vr_pp_mask & VR_AgArmor_Bit(sp)))
 		t0 = sp != G->TRUE_;
@@ -507,7 +507,7 @@ void VR_PPT_Hits (int p)
 	// while(p.armorvalue > 0)
 	for (;;)
 	{
-		frame.loop (3);
+		frame.loop ();
 		if (!(E(p)->armorvalue > 0.0f)) break;
 		// VR_PPT_Hit(p, left, 20);
 		qc::VR_PPT_Hit(p, left, 20.0f);
@@ -539,7 +539,7 @@ void VR_PPT_Hits (int p)
 float VR_PPT_Absorb (int p, float on)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PPT_Absorb, 2);
+	const FnFrame frame (fnum::VR_PPT_Absorb);
 	float t1 = F(77521); // (read before written on a path: the VM's slot)
 	float sum, bad, tier, frac, ternary_77506, ternary_77507, value, k, dmg, ternary_77511, ternary_77512, ternary_77513, ternary_77514, ternary_77515, ternary_77516, ternary_77517, save, ternary_77519, t0, t2;
 	int ternary;
@@ -561,7 +561,7 @@ float VR_PPT_Absorb (int p, float on)
 	tier = 1.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(tier <= 3.0f)) break;
 		// float frac = tier == 3 ? 0.8 : tier == 2 ? 0.6 : 0.3;
 		if (tier == 3.0f)
@@ -591,7 +591,7 @@ float VR_PPT_Absorb (int p, float on)
 		k = 0.0f;
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(k < 8.0f)) break;
 			// float dmg = k == 0 ? 5 : k == 1 ? 17 : k == 2 ? 33 : k == 3 ? 60 : k == 4 ? 120 : k == 5 ? 3 : k == 6 ? 250 : 40;
 			if (k == 0.0f)
@@ -710,7 +710,7 @@ float VR_PPT_Absorb (int p, float on)
 void VR_PPT_Pick (int p, float which)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PPT_Pick, 1);
+	const FnFrame frame (fnum::VR_PPT_Pick);
 	int it, ternary, ternary_77503, oldself, oldother;
 	// entity it = spawn();
 	it = QBUILTINI(qb::spawn);
@@ -766,7 +766,7 @@ void VR_PPT_Pick (int p, float which)
 // vr_playerplates_test.qc:264
 void VR_PPT_Main (int p)
 {
-	QCPP_ENTERF(4208, 3);
+	QCPP_ENTERF(4208);
 	float t1 = F(77514); // (read before written on a path: the VM's slot)
 	float t, coming, want, now, took, expect, ternary, on, badOn, off, badOff, eyes, t0;
 	int ternary_77512;
@@ -1146,7 +1146,7 @@ s297960:
 void VR_PPT_Crooked (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PPT_Crooked, 3);
+	const FnFrame frame (fnum::VR_PPT_Crooked);
 	// makevectors([0, p.angles_y, 0]);
 	QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->angles.y);
 	// VR_PPT_Set(p, 3, 200);
@@ -1156,7 +1156,7 @@ void VR_PPT_Crooked (int p)
 	// while(p.armorvalue > 105)
 	for (;;)
 	{
-		frame.loop (3);
+		frame.loop ();
 		if (!(E(p)->armorvalue > 105.0f)) break;
 		// VR_PPT_Hit(p, p.origin - v_right * 400, 30);
 		qc::VR_PPT_Hit(p, E(p)->origin - (G->v_right * 400.0f), 30.0f);
@@ -1175,7 +1175,7 @@ void VR_PPT_Crooked (int p)
 void VR_PPT_Shots (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PPT_Shots, 2);
+	const FnFrame frame (fnum::VR_PPT_Shots);
 	float n, ternary, level, ternary_77503, ternary_77504, t0, t1, t2;
 	int ternary_77505, ternary_77506;
 	// float n = vr_ppt_on == 9 ? 1 : 6;
@@ -1290,14 +1290,14 @@ void VR_PPT_Shots (int p)
 void VR_PPT_LookClean ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PPT_LookClean, 4);
+	const FnFrame frame (fnum::VR_PPT_LookClean);
 	int h, nx;
 	// entity h = find(world, classname, "vr_ppt_half");
 	h = QBUILTINI(qb::find, G->world, fld::classname, QSTR(59572, "vr_ppt_half"));
 	// while(h)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!h) break;
 		// entity nx = find(h, classname, "vr_ppt_half");
 		nx = QBUILTINI(qb::find, h, fld::classname, QSTR(59572, "vr_ppt_half"));
@@ -1335,7 +1335,7 @@ void VR_PPT_LookClean ()
 float VR_PPT_Halves (int p, int base, float back)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PPT_Halves, 1);
+	const FnFrame frame (fnum::VR_PPT_Halves);
 	float made, cell, i, half, ternary, ternary_77513, ternary_77514;
 	int t, m, h, t0;
 	glm::vec3 at, v0;
@@ -1353,7 +1353,7 @@ float VR_PPT_Halves (int p, int base, float back)
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < G->MOVETYPE_BOUNCE_)) break;
 		// if(i == VR_AR_HELMET)
 		if (i == G->TRUE_)
@@ -1374,7 +1374,7 @@ float VR_PPT_Halves (int p, int base, float back)
 			half = 0.0f;
 			for (;;)
 			{
-				frame.loop (2);
+				frame.loop ();
 				if (!(half < 2.0f)) break;
 				// string m = limbmodel(t, QVR_ARMOR_HALF - (2 * i + half));
 				m = QBUILTINI(qb::limbmodel, t, G->QVR_ARMOR_HALF_ - ((2.0f * i) + half));
@@ -1449,7 +1449,7 @@ float VR_PPT_Halves (int p, int base, float back)
 // vr_playerplates_test.qc:540
 int VR_PPT_LookWearer (int p, float kind, float type, float side, float ahead)
 {
-	const FnFrame frame (fnum::VR_PPT_LookWearer, 5);
+	const FnFrame frame (fnum::VR_PPT_LookWearer);
 	int g_;
 	// entity g = VR_ART_SpawnKind(p, side, kind, ahead);
 	g_ = qc::VR_ART_SpawnKind(p, side, kind, ahead);
@@ -1463,7 +1463,7 @@ int VR_PPT_LookWearer (int p, float kind, float type, float side, float ahead)
 void VR_PPT_Look (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PPT_Look, 2);
+	const FnFrame frame (fnum::VR_PPT_Look);
 	float n, ternary, ternary_77502, ternary_77503, ternary_77504, k, ternary_77506, ternary_77507, ternary_77510, ternary_77511, ternary_77515, ternary_77516, mask, ternary_77518, ternary_77519, made, kind, ternary_77529, ternary_77530, h, ternary_77534, view, ternary_77536, ternary_77537, ternary_77539, t0;
 	int ternary_77508, ternary_77509, ternary_77512, ternary_77513, ternary_77514, ternary_77520, ternary_77521, base, ternary_77523, ternary_77524, ternary_77525, ternary_77527, ternary_77531, ternary_77532, ternary_77538, ternary_77540;
 	glm::vec3 v0;
@@ -2054,7 +2054,7 @@ s298694:
 			h = 0.0f;
 			for (;;)
 			{
-				frame.loop (2);
+				frame.loop ();
 				if (!(h < 4.0f)) goto s298806;
 				// VR_PPT_Hit(p, p.origin + v_up * 8 + v_right * (h % 2 ? 400 : -400), 30);
 				v0 = E(p)->origin + (G->v_up * 8.0f);
@@ -2191,7 +2191,7 @@ s298889:
 void VR_PPT_Live (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PPT_Live, 1);
+	const FnFrame frame (fnum::VR_PPT_Live);
 	glm::vec3 v0;
 	// if(vr_ppt_g0) { setorigin(vr_ppt_g0, [vr_ppt_at0_x, vr_ppt_at0_y, vr_ppt_g0.origin_z]); }
 	if (G->vr_ppt_g0)
@@ -2270,7 +2270,7 @@ void VR_PPT_Live (int p)
 void VR_PP_TestFrame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PP_TestFrame, 2);
+	const FnFrame frame (fnum::VR_PP_TestFrame);
 	float ask, ternary, ternary_77502, ternary_77503, mask, ternary_77505, begun, ternary_77507, told, t0;
 	int p, t1;
 	// float ask = cvar_hget(cvarh_vr_pp_test);

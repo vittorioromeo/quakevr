@@ -58,7 +58,7 @@ namespace qc
 void ad_func_door_secret_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_door_secret_touch, 4);
+	const FnFrame frame (fnum::ad_func_door_secret_touch);
 	const Ent self = game::self ();
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
 	if ((float)((int)self->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
@@ -92,7 +92,7 @@ void ad_func_door_secret_touch ()
 void ad_func_door_secret_done ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_door_secret_done, 5);
+	const FnFrame frame (fnum::ad_func_door_secret_done);
 	const Ent self = game::self ();
 	// self.state = ad_STATE_BOTTOM;
 	self.set (&qfields::state, G->TRUE_);
@@ -115,7 +115,7 @@ void ad_func_door_secret_done ()
 void ad_func_door_secret_move6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_door_secret_move6, 3);
+	const FnFrame frame (fnum::ad_func_door_secret_move6);
 	const Ent self = game::self ();
 	// if (self.ad_estate == ad_ESTATE_OFF) return;
 	if (self->ad_estate == G->VR_ATT_DAGGER_)
@@ -133,7 +133,7 @@ void ad_func_door_secret_move6 ()
 void ad_func_door_secret_move5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_door_secret_move5, 3);
+	const FnFrame frame (fnum::ad_func_door_secret_move5);
 	const Ent self = game::self ();
 	// if (self.ad_estate == ad_ESTATE_OFF) return;
 	if (self->ad_estate == G->VR_ATT_DAGGER_)
@@ -153,7 +153,7 @@ void ad_func_door_secret_move5 ()
 void ad_func_door_secret_move4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_door_secret_move4, 3);
+	const FnFrame frame (fnum::ad_func_door_secret_move4);
 	const Ent self = game::self ();
 	// if (self.ad_estate == ad_ESTATE_OFF) return;
 	if (self->ad_estate == G->VR_ATT_DAGGER_)
@@ -171,7 +171,7 @@ void ad_func_door_secret_move4 ()
 void ad_func_door_secret_move3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_door_secret_move3, 3);
+	const FnFrame frame (fnum::ad_func_door_secret_move3);
 	const Ent self = game::self ();
 	float t0;
 	// if (self.ad_estate == ad_ESTATE_OFF) return;
@@ -197,7 +197,7 @@ void ad_func_door_secret_move3 ()
 void ad_func_door_secret_move2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_door_secret_move2, 3);
+	const FnFrame frame (fnum::ad_func_door_secret_move2);
 	const Ent self = game::self ();
 	// if (self.ad_estate == ad_ESTATE_OFF) return;
 	if (self->ad_estate == G->VR_ATT_DAGGER_)
@@ -215,7 +215,7 @@ void ad_func_door_secret_move2 ()
 void ad_func_door_secret_move1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_door_secret_move1, 3);
+	const FnFrame frame (fnum::ad_func_door_secret_move1);
 	const Ent self = game::self ();
 	// if (self.ad_estate == ad_ESTATE_OFF) return;
 	if (self->ad_estate == G->VR_ATT_DAGGER_)
@@ -235,7 +235,7 @@ void ad_func_door_secret_move1 ()
 void ad_func_door_secret_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_door_secret_use, 4);
+	const FnFrame frame (fnum::ad_func_door_secret_use);
 	// if (self.spawnflags & ad_ENT_STARTOFF) self.ad_estate_on();
 	if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
 	{
@@ -278,7 +278,7 @@ void ad_func_door_secret_use ()
 void ad_func_door_secret_killed ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_door_secret_killed, 4);
+	const FnFrame frame (fnum::ad_func_door_secret_killed);
 	// self.health = self.max_health;
 	game::self ().set (&qfields::health, E(G->self)->max_health);
 	// ad_func_door_secret_use ();
@@ -290,7 +290,7 @@ void ad_func_door_secret_killed ()
 void ad_func_door_secret_on ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_door_secret_on, 3);
+	const FnFrame frame (fnum::ad_func_door_secret_on);
 	const Ent self = game::self ();
 	float t0;
 	// if (self.ad_estate == ad_ESTATE_ON) return;
@@ -345,7 +345,7 @@ void ad_func_door_secret_on ()
 void ad_func_door_secret_off ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_door_secret_off, 3);
+	const FnFrame frame (fnum::ad_func_door_secret_off);
 	const Ent self = game::self ();
 	// if (self.ad_estate == ad_ESTATE_OFF) return;
 	if (self->ad_estate == G->VR_ATT_DAGGER_)
@@ -388,7 +388,7 @@ s522148:
 // ad/ad_func_doorsecret.qc:240
 void ad_func_door_secret_disable ()
 {
-	const FnFrame frame (fnum::ad_func_door_secret_disable, 3);
+	const FnFrame frame (fnum::ad_func_door_secret_disable);
 	const Ent self = game::self ();
 	// self.takedamage = ad_DAMAGE_NO;
 	self.set (&qfields::takedamage, 0.0f);
@@ -399,7 +399,7 @@ void ad_func_door_secret_disable ()
 void ad_func_door_secret_reset ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_door_secret_reset, 4);
+	const FnFrame frame (fnum::ad_func_door_secret_reset);
 	// if (self.spawnflags & ad_ENT_STARTOFF) return;
 	if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
 	{
@@ -424,7 +424,7 @@ void ad_func_door_secret_reset ()
 void ad_func_door_secret_blocked ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_door_secret_blocked, 3);
+	const FnFrame frame (fnum::ad_func_door_secret_blocked);
 	// if (self.ad_estate == ad_ESTATE_OFF) return;
 	if (E(G->self)->ad_estate == G->VR_ATT_DAGGER_)
 	{
@@ -446,7 +446,7 @@ void ad_func_door_secret_blocked ()
 void ad_func_door_secret ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_door_secret, 1);
+	const FnFrame frame (fnum::ad_func_door_secret);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
 	glm::vec3 v0;

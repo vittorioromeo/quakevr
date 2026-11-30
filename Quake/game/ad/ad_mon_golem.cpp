@@ -322,7 +322,7 @@ namespace qc
 void ad_golem_stand1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stand1, 2);
+	const FnFrame frame (fnum::ad_golem_stand1);
 	// void() ad_golem_stand1 =[ $wait1, ad_golem_stand2 ] {ad_monster_idle_sound();ad_ai_stand();};
 	QCPP_STATE(0.0f, G->ad_golem_stand2);
 	QCPP_CALL(569217, 0, qct::ad_monster_idle_sound);
@@ -333,7 +333,7 @@ void ad_golem_stand1 ()
 void ad_golem_stand2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stand2, 2);
+	const FnFrame frame (fnum::ad_golem_stand2);
 	// void() ad_golem_stand2 =[ $wait2, ad_golem_stand3 ] {ad_ai_stand();};
 	QCPP_STATE(1.0f, G->ad_golem_stand3);
 	QCPP_CALL(569221, 0, qct::ad_ai_stand);
@@ -343,7 +343,7 @@ void ad_golem_stand2 ()
 void ad_golem_stand3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stand3, 2);
+	const FnFrame frame (fnum::ad_golem_stand3);
 	// void() ad_golem_stand3 =[ $wait3, ad_golem_stand4 ] {ad_ai_stand();};
 	QCPP_STATE(2.0f, G->ad_golem_stand4);
 	QCPP_CALL(569224, 0, qct::ad_ai_stand);
@@ -353,7 +353,7 @@ void ad_golem_stand3 ()
 void ad_golem_stand4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stand4, 2);
+	const FnFrame frame (fnum::ad_golem_stand4);
 	// void() ad_golem_stand4 =[ $wait4, ad_golem_stand5 ] {ad_ai_stand();};
 	QCPP_STATE(3.0f, G->ad_golem_stand5);
 	QCPP_CALL(569227, 0, qct::ad_ai_stand);
@@ -363,7 +363,7 @@ void ad_golem_stand4 ()
 void ad_golem_stand5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stand5, 2);
+	const FnFrame frame (fnum::ad_golem_stand5);
 	// void() ad_golem_stand5 =[ $wait5, ad_golem_stand6 ] {ad_ai_stand();};
 	QCPP_STATE(4.0f, G->ad_golem_stand6);
 	QCPP_CALL(569230, 0, qct::ad_ai_stand);
@@ -373,7 +373,7 @@ void ad_golem_stand5 ()
 void ad_golem_stand6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stand6, 2);
+	const FnFrame frame (fnum::ad_golem_stand6);
 	// void() ad_golem_stand6 =[ $wait6, ad_golem_stand7 ] {ad_ai_stand();};
 	QCPP_STATE(5.0f, G->ad_golem_stand7);
 	QCPP_CALL(569233, 0, qct::ad_ai_stand);
@@ -383,7 +383,7 @@ void ad_golem_stand6 ()
 void ad_golem_stand7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stand7, 2);
+	const FnFrame frame (fnum::ad_golem_stand7);
 	// void() ad_golem_stand7 =[ $wait7, ad_golem_stand8 ] {ad_ai_stand();};
 	QCPP_STATE(6.0f, G->ad_golem_stand8);
 	QCPP_CALL(569236, 0, qct::ad_ai_stand);
@@ -393,7 +393,7 @@ void ad_golem_stand7 ()
 void ad_golem_stand8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stand8, 2);
+	const FnFrame frame (fnum::ad_golem_stand8);
 	// void() ad_golem_stand8 =[ $wait8, ad_golem_stand9 ] {ad_ai_stand();};
 	QCPP_STATE(7.0f, G->ad_golem_stand9);
 	QCPP_CALL(569239, 0, qct::ad_ai_stand);
@@ -403,7 +403,7 @@ void ad_golem_stand8 ()
 void ad_golem_stand9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stand9, 2);
+	const FnFrame frame (fnum::ad_golem_stand9);
 	// void() ad_golem_stand9 =[ $wait9, ad_golem_stand10 ] {ad_ai_stand();};
 	QCPP_STATE(8.0f, G->ad_golem_stand10);
 	QCPP_CALL(569242, 0, qct::ad_ai_stand);
@@ -413,7 +413,7 @@ void ad_golem_stand9 ()
 void ad_golem_stand10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stand10, 2);
+	const FnFrame frame (fnum::ad_golem_stand10);
 	// void() ad_golem_stand10 =[ $wait10, ad_golem_stand11 ] {ad_ai_stand();};
 	QCPP_STATE(9.0f, G->ad_golem_stand11);
 	QCPP_CALL(569245, 0, qct::ad_ai_stand);
@@ -423,7 +423,7 @@ void ad_golem_stand10 ()
 void ad_golem_stand11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stand11, 2);
+	const FnFrame frame (fnum::ad_golem_stand11);
 	// void() ad_golem_stand11 =[ $wait11, ad_golem_stand12 ] {ad_ai_stand();};
 	QCPP_STATE(10.0f, G->ad_golem_stand12);
 	QCPP_CALL(569248, 0, qct::ad_ai_stand);
@@ -433,7 +433,7 @@ void ad_golem_stand11 ()
 void ad_golem_stand12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stand12, 2);
+	const FnFrame frame (fnum::ad_golem_stand12);
 	// void() ad_golem_stand12 =[ $wait12, ad_golem_stand13 ] {ad_ai_stand();};
 	QCPP_STATE(11.0f, G->ad_golem_stand13);
 	QCPP_CALL(569251, 0, qct::ad_ai_stand);
@@ -443,7 +443,7 @@ void ad_golem_stand12 ()
 void ad_golem_stand13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stand13, 2);
+	const FnFrame frame (fnum::ad_golem_stand13);
 	// void() ad_golem_stand13 =[ $wait13, ad_golem_stand14 ] {ad_ai_stand();};
 	QCPP_STATE(12.0f, G->ad_golem_stand14);
 	QCPP_CALL(569254, 0, qct::ad_ai_stand);
@@ -453,7 +453,7 @@ void ad_golem_stand13 ()
 void ad_golem_stand14 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stand14, 2);
+	const FnFrame frame (fnum::ad_golem_stand14);
 	// void() ad_golem_stand14 =[ $wait14, ad_golem_stand15 ] {ad_ai_stand();};
 	QCPP_STATE(13.0f, G->ad_golem_stand15);
 	QCPP_CALL(569257, 0, qct::ad_ai_stand);
@@ -463,7 +463,7 @@ void ad_golem_stand14 ()
 void ad_golem_stand15 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stand15, 2);
+	const FnFrame frame (fnum::ad_golem_stand15);
 	// void() ad_golem_stand15 =[ $wait15, ad_golem_stand16 ] {ad_ai_stand();};
 	QCPP_STATE(14.0f, G->ad_golem_stand16);
 	QCPP_CALL(569260, 0, qct::ad_ai_stand);
@@ -473,7 +473,7 @@ void ad_golem_stand15 ()
 void ad_golem_stand16 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stand16, 2);
+	const FnFrame frame (fnum::ad_golem_stand16);
 	// void() ad_golem_stand16 =[ $wait16, ad_golem_stand17 ] {ad_ai_stand();};
 	QCPP_STATE(15.0f, G->ad_golem_stand17);
 	QCPP_CALL(569263, 0, qct::ad_ai_stand);
@@ -483,7 +483,7 @@ void ad_golem_stand16 ()
 void ad_golem_stand17 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stand17, 2);
+	const FnFrame frame (fnum::ad_golem_stand17);
 	// void() ad_golem_stand17 =[ $wait17, ad_golem_stand18 ] {ad_ai_stand();};
 	QCPP_STATE(16.0f, G->ad_golem_stand18);
 	QCPP_CALL(569266, 0, qct::ad_ai_stand);
@@ -493,7 +493,7 @@ void ad_golem_stand17 ()
 void ad_golem_stand18 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stand18, 2);
+	const FnFrame frame (fnum::ad_golem_stand18);
 	// void() ad_golem_stand18 =[ $wait18, ad_golem_stand19 ] {ad_ai_stand();};
 	QCPP_STATE(17.0f, G->ad_golem_stand19);
 	QCPP_CALL(569269, 0, qct::ad_ai_stand);
@@ -503,7 +503,7 @@ void ad_golem_stand18 ()
 void ad_golem_stand19 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stand19, 2);
+	const FnFrame frame (fnum::ad_golem_stand19);
 	// void() ad_golem_stand19 =[ $wait19, ad_golem_stand20 ] {ad_ai_stand();};
 	QCPP_STATE(18.0f, G->ad_golem_stand20);
 	QCPP_CALL(569272, 0, qct::ad_ai_stand);
@@ -513,7 +513,7 @@ void ad_golem_stand19 ()
 void ad_golem_stand20 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stand20, 2);
+	const FnFrame frame (fnum::ad_golem_stand20);
 	// void() ad_golem_stand20 =[ $wait20, ad_golem_stand21 ] {ad_ai_stand();};
 	QCPP_STATE(19.0f, G->ad_golem_stand21);
 	QCPP_CALL(569275, 0, qct::ad_ai_stand);
@@ -523,7 +523,7 @@ void ad_golem_stand20 ()
 void ad_golem_stand21 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stand21, 2);
+	const FnFrame frame (fnum::ad_golem_stand21);
 	// void() ad_golem_stand21 =[ $wait21, ad_golem_stand1 ] {ad_ai_stand();};
 	QCPP_STATE(20.0f, G->ad_golem_stand1);
 	QCPP_CALL(569278, 0, qct::ad_ai_stand);
@@ -533,7 +533,7 @@ void ad_golem_stand21 ()
 void ad_golem_ai_walk ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_ai_walk, 3);
+	const FnFrame frame (fnum::ad_golem_ai_walk);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	// if (self.frame == $walk1 || self.frame == $walk17)
 	if (E(G->self)->frame == 51.0f || E(G->self)->frame == 67.0f)
@@ -570,7 +570,7 @@ void ad_golem_ai_walk ()
 void ad_golem_walk1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_walk1, 2);
+	const FnFrame frame (fnum::ad_golem_walk1);
 	// void() ad_golem_walk1 =[ $walk1, ad_golem_walk2 ] {ad_golem_ai_walk();};
 	QCPP_STATE(51.0f, G->ad_golem_walk2);
 	QCPP_CALL(569317, 0, qct::ad_golem_ai_walk);
@@ -580,7 +580,7 @@ void ad_golem_walk1 ()
 void ad_golem_walk2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_walk2, 2);
+	const FnFrame frame (fnum::ad_golem_walk2);
 	// void() ad_golem_walk2 =[ $walk2, ad_golem_walk3 ] {ad_golem_ai_walk();};
 	QCPP_STATE(52.0f, G->ad_golem_walk3);
 	QCPP_CALL(569320, 0, qct::ad_golem_ai_walk);
@@ -590,7 +590,7 @@ void ad_golem_walk2 ()
 void ad_golem_walk3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_walk3, 2);
+	const FnFrame frame (fnum::ad_golem_walk3);
 	// void() ad_golem_walk3 =[ $walk3, ad_golem_walk4 ] {ad_golem_ai_walk();};
 	QCPP_STATE(53.0f, G->ad_golem_walk4);
 	QCPP_CALL(569323, 0, qct::ad_golem_ai_walk);
@@ -600,7 +600,7 @@ void ad_golem_walk3 ()
 void ad_golem_walk4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_walk4, 2);
+	const FnFrame frame (fnum::ad_golem_walk4);
 	// void() ad_golem_walk4 =[ $walk4, ad_golem_walk5 ] {ad_golem_ai_walk();};
 	QCPP_STATE(54.0f, G->ad_golem_walk5);
 	QCPP_CALL(569326, 0, qct::ad_golem_ai_walk);
@@ -610,7 +610,7 @@ void ad_golem_walk4 ()
 void ad_golem_walk5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_walk5, 2);
+	const FnFrame frame (fnum::ad_golem_walk5);
 	// void() ad_golem_walk5 =[ $walk5, ad_golem_walk6 ] {ad_golem_ai_walk();};
 	QCPP_STATE(55.0f, G->ad_golem_walk6);
 	QCPP_CALL(569329, 0, qct::ad_golem_ai_walk);
@@ -620,7 +620,7 @@ void ad_golem_walk5 ()
 void ad_golem_walk6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_walk6, 2);
+	const FnFrame frame (fnum::ad_golem_walk6);
 	// void() ad_golem_walk6 =[ $walk6, ad_golem_walk7 ] {ad_golem_ai_walk();};
 	QCPP_STATE(56.0f, G->ad_golem_walk7);
 	QCPP_CALL(569332, 0, qct::ad_golem_ai_walk);
@@ -630,7 +630,7 @@ void ad_golem_walk6 ()
 void ad_golem_walk7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_walk7, 2);
+	const FnFrame frame (fnum::ad_golem_walk7);
 	// void() ad_golem_walk7 =[ $walk7, ad_golem_walk8 ] {ad_golem_ai_walk();};
 	QCPP_STATE(57.0f, G->ad_golem_walk8);
 	QCPP_CALL(569335, 0, qct::ad_golem_ai_walk);
@@ -640,7 +640,7 @@ void ad_golem_walk7 ()
 void ad_golem_walk8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_walk8, 2);
+	const FnFrame frame (fnum::ad_golem_walk8);
 	// void() ad_golem_walk8 =[ $walk8, ad_golem_walk9 ] {ad_golem_ai_walk();};
 	QCPP_STATE(58.0f, G->ad_golem_walk9);
 	QCPP_CALL(569338, 0, qct::ad_golem_ai_walk);
@@ -650,7 +650,7 @@ void ad_golem_walk8 ()
 void ad_golem_walk9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_walk9, 2);
+	const FnFrame frame (fnum::ad_golem_walk9);
 	// void() ad_golem_walk9 =[ $walk9, ad_golem_walk10 ] {ad_golem_ai_walk();};
 	QCPP_STATE(59.0f, G->ad_golem_walk10);
 	QCPP_CALL(569341, 0, qct::ad_golem_ai_walk);
@@ -660,7 +660,7 @@ void ad_golem_walk9 ()
 void ad_golem_walk10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_walk10, 2);
+	const FnFrame frame (fnum::ad_golem_walk10);
 	// void() ad_golem_walk10 =[ $walk10, ad_golem_walk11 ] {ad_golem_ai_walk();};
 	QCPP_STATE(60.0f, G->ad_golem_walk11);
 	QCPP_CALL(569344, 0, qct::ad_golem_ai_walk);
@@ -670,7 +670,7 @@ void ad_golem_walk10 ()
 void ad_golem_walk11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_walk11, 2);
+	const FnFrame frame (fnum::ad_golem_walk11);
 	// void() ad_golem_walk11 =[ $walk11, ad_golem_walk12 ] {ad_golem_ai_walk();};
 	QCPP_STATE(61.0f, G->ad_golem_walk12);
 	QCPP_CALL(569347, 0, qct::ad_golem_ai_walk);
@@ -680,7 +680,7 @@ void ad_golem_walk11 ()
 void ad_golem_walk12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_walk12, 2);
+	const FnFrame frame (fnum::ad_golem_walk12);
 	// void() ad_golem_walk12 =[ $walk12, ad_golem_walk13 ] {ad_golem_ai_walk();};
 	QCPP_STATE(62.0f, G->ad_golem_walk13);
 	QCPP_CALL(569350, 0, qct::ad_golem_ai_walk);
@@ -690,7 +690,7 @@ void ad_golem_walk12 ()
 void ad_golem_walk13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_walk13, 2);
+	const FnFrame frame (fnum::ad_golem_walk13);
 	// void() ad_golem_walk13 =[ $walk13, ad_golem_walk14 ] {ad_golem_ai_walk();};
 	QCPP_STATE(63.0f, G->ad_golem_walk14);
 	QCPP_CALL(569353, 0, qct::ad_golem_ai_walk);
@@ -700,7 +700,7 @@ void ad_golem_walk13 ()
 void ad_golem_walk14 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_walk14, 2);
+	const FnFrame frame (fnum::ad_golem_walk14);
 	// void() ad_golem_walk14 =[ $walk14, ad_golem_walk15 ] {ad_golem_ai_walk();};
 	QCPP_STATE(64.0f, G->ad_golem_walk15);
 	QCPP_CALL(569356, 0, qct::ad_golem_ai_walk);
@@ -710,7 +710,7 @@ void ad_golem_walk14 ()
 void ad_golem_walk15 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_walk15, 2);
+	const FnFrame frame (fnum::ad_golem_walk15);
 	// void() ad_golem_walk15 =[ $walk15, ad_golem_walk16 ] {ad_golem_ai_walk();};
 	QCPP_STATE(65.0f, G->ad_golem_walk16);
 	QCPP_CALL(569359, 0, qct::ad_golem_ai_walk);
@@ -720,7 +720,7 @@ void ad_golem_walk15 ()
 void ad_golem_walk16 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_walk16, 2);
+	const FnFrame frame (fnum::ad_golem_walk16);
 	// void() ad_golem_walk16 =[ $walk16, ad_golem_walk17 ] {ad_golem_ai_walk();};
 	QCPP_STATE(66.0f, G->ad_golem_walk17);
 	QCPP_CALL(569362, 0, qct::ad_golem_ai_walk);
@@ -730,7 +730,7 @@ void ad_golem_walk16 ()
 void ad_golem_walk17 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_walk17, 2);
+	const FnFrame frame (fnum::ad_golem_walk17);
 	// void() ad_golem_walk17 =[ $walk17, ad_golem_walk18 ] {ad_golem_ai_walk();};
 	QCPP_STATE(67.0f, G->ad_golem_walk18);
 	QCPP_CALL(569365, 0, qct::ad_golem_ai_walk);
@@ -740,7 +740,7 @@ void ad_golem_walk17 ()
 void ad_golem_walk18 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_walk18, 2);
+	const FnFrame frame (fnum::ad_golem_walk18);
 	// void() ad_golem_walk18 =[ $walk18, ad_golem_walk19 ] {ad_golem_ai_walk();};
 	QCPP_STATE(68.0f, G->ad_golem_walk19);
 	QCPP_CALL(569368, 0, qct::ad_golem_ai_walk);
@@ -750,7 +750,7 @@ void ad_golem_walk18 ()
 void ad_golem_walk19 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_walk19, 2);
+	const FnFrame frame (fnum::ad_golem_walk19);
 	// void() ad_golem_walk19 =[ $walk19, ad_golem_walk20 ] {ad_golem_ai_walk();};
 	QCPP_STATE(69.0f, G->ad_golem_walk20);
 	QCPP_CALL(569371, 0, qct::ad_golem_ai_walk);
@@ -760,7 +760,7 @@ void ad_golem_walk19 ()
 void ad_golem_walk20 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_walk20, 2);
+	const FnFrame frame (fnum::ad_golem_walk20);
 	// void() ad_golem_walk20 =[ $walk20, ad_golem_walk21 ] {ad_golem_ai_walk();};
 	QCPP_STATE(70.0f, G->ad_golem_walk21);
 	QCPP_CALL(569374, 0, qct::ad_golem_ai_walk);
@@ -770,7 +770,7 @@ void ad_golem_walk20 ()
 void ad_golem_walk21 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_walk21, 2);
+	const FnFrame frame (fnum::ad_golem_walk21);
 	// void() ad_golem_walk21 =[ $walk21, ad_golem_walk22 ] {ad_golem_ai_walk();};
 	QCPP_STATE(71.0f, G->ad_golem_walk22);
 	QCPP_CALL(569377, 0, qct::ad_golem_ai_walk);
@@ -780,7 +780,7 @@ void ad_golem_walk21 ()
 void ad_golem_walk22 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_walk22, 2);
+	const FnFrame frame (fnum::ad_golem_walk22);
 	// void() ad_golem_walk22 =[ $walk22, ad_golem_walk23 ] {ad_golem_ai_walk();};
 	QCPP_STATE(72.0f, G->ad_golem_walk23);
 	QCPP_CALL(569380, 0, qct::ad_golem_ai_walk);
@@ -790,7 +790,7 @@ void ad_golem_walk22 ()
 void ad_golem_walk23 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_walk23, 2);
+	const FnFrame frame (fnum::ad_golem_walk23);
 	// void() ad_golem_walk23 =[ $walk23, ad_golem_walk24 ] {ad_golem_ai_walk();};
 	QCPP_STATE(73.0f, G->ad_golem_walk24);
 	QCPP_CALL(569383, 0, qct::ad_golem_ai_walk);
@@ -800,7 +800,7 @@ void ad_golem_walk23 ()
 void ad_golem_walk24 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_walk24, 2);
+	const FnFrame frame (fnum::ad_golem_walk24);
 	// void() ad_golem_walk24 =[ $walk24, ad_golem_walk25 ] {ad_golem_ai_walk();};
 	QCPP_STATE(74.0f, G->ad_golem_walk25);
 	QCPP_CALL(569386, 0, qct::ad_golem_ai_walk);
@@ -810,7 +810,7 @@ void ad_golem_walk24 ()
 void ad_golem_walk25 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_walk25, 2);
+	const FnFrame frame (fnum::ad_golem_walk25);
 	// void() ad_golem_walk25 =[ $walk25, ad_golem_walk26 ] {ad_golem_ai_walk();};
 	QCPP_STATE(75.0f, G->ad_golem_walk26);
 	QCPP_CALL(569389, 0, qct::ad_golem_ai_walk);
@@ -820,7 +820,7 @@ void ad_golem_walk25 ()
 void ad_golem_walk26 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_walk26, 2);
+	const FnFrame frame (fnum::ad_golem_walk26);
 	// void() ad_golem_walk26 =[ $walk26, ad_golem_walk27 ] {ad_golem_ai_walk();};
 	QCPP_STATE(76.0f, G->ad_golem_walk27);
 	QCPP_CALL(569392, 0, qct::ad_golem_ai_walk);
@@ -830,7 +830,7 @@ void ad_golem_walk26 ()
 void ad_golem_walk27 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_walk27, 2);
+	const FnFrame frame (fnum::ad_golem_walk27);
 	// void() ad_golem_walk27 =[ $walk27, ad_golem_walk28 ] {ad_golem_ai_walk();};
 	QCPP_STATE(77.0f, G->ad_golem_walk28);
 	QCPP_CALL(569395, 0, qct::ad_golem_ai_walk);
@@ -840,7 +840,7 @@ void ad_golem_walk27 ()
 void ad_golem_walk28 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_walk28, 2);
+	const FnFrame frame (fnum::ad_golem_walk28);
 	// void() ad_golem_walk28 =[ $walk28, ad_golem_walk29 ] {ad_golem_ai_walk();};
 	QCPP_STATE(78.0f, G->ad_golem_walk29);
 	QCPP_CALL(569398, 0, qct::ad_golem_ai_walk);
@@ -850,7 +850,7 @@ void ad_golem_walk28 ()
 void ad_golem_walk29 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_walk29, 2);
+	const FnFrame frame (fnum::ad_golem_walk29);
 	// void() ad_golem_walk29 =[ $walk29, ad_golem_walk30 ] {ad_golem_ai_walk();};
 	QCPP_STATE(79.0f, G->ad_golem_walk30);
 	QCPP_CALL(569401, 0, qct::ad_golem_ai_walk);
@@ -860,7 +860,7 @@ void ad_golem_walk29 ()
 void ad_golem_walk30 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_walk30, 2);
+	const FnFrame frame (fnum::ad_golem_walk30);
 	// void() ad_golem_walk30 =[ $walk30, ad_golem_walk31 ] {ad_golem_ai_walk();};
 	QCPP_STATE(80.0f, G->ad_golem_walk31);
 	QCPP_CALL(569404, 0, qct::ad_golem_ai_walk);
@@ -870,7 +870,7 @@ void ad_golem_walk30 ()
 void ad_golem_walk31 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_walk31, 2);
+	const FnFrame frame (fnum::ad_golem_walk31);
 	// void() ad_golem_walk31 =[ $walk31, ad_golem_walk32 ] {ad_golem_ai_walk();};
 	QCPP_STATE(81.0f, G->ad_golem_walk32);
 	QCPP_CALL(569407, 0, qct::ad_golem_ai_walk);
@@ -880,7 +880,7 @@ void ad_golem_walk31 ()
 void ad_golem_walk32 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_walk32, 2);
+	const FnFrame frame (fnum::ad_golem_walk32);
 	// void() ad_golem_walk32 =[ $walk32, ad_golem_walk33 ] {ad_golem_ai_walk();};
 	QCPP_STATE(82.0f, G->ad_golem_walk33);
 	QCPP_CALL(569410, 0, qct::ad_golem_ai_walk);
@@ -890,7 +890,7 @@ void ad_golem_walk32 ()
 void ad_golem_walk33 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_walk33, 2);
+	const FnFrame frame (fnum::ad_golem_walk33);
 	// void() ad_golem_walk33 =[ $walk33, ad_golem_walk34 ] {ad_golem_ai_walk();};
 	QCPP_STATE(83.0f, G->ad_golem_walk34);
 	QCPP_CALL(569413, 0, qct::ad_golem_ai_walk);
@@ -900,7 +900,7 @@ void ad_golem_walk33 ()
 void ad_golem_walk34 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_walk34, 2);
+	const FnFrame frame (fnum::ad_golem_walk34);
 	// void() ad_golem_walk34 =[ $walk34, ad_golem_walk1 ] {ad_golem_ai_walk();};
 	QCPP_STATE(84.0f, G->ad_golem_walk1);
 	QCPP_CALL(569416, 0, qct::ad_golem_ai_walk);
@@ -910,7 +910,7 @@ void ad_golem_walk34 ()
 void ad_golem_ai_run ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_ai_run, 3);
+	const FnFrame frame (fnum::ad_golem_ai_run);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	// if (self.frame == $run1 || self.frame == $run13)
 	if (E(G->self)->frame == 85.0f || E(G->self)->frame == 97.0f)
@@ -947,7 +947,7 @@ void ad_golem_ai_run ()
 void ad_golem_run1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_run1, 2);
+	const FnFrame frame (fnum::ad_golem_run1);
 	// void() ad_golem_run1 =[ $run1, ad_golem_run2 ] {ad_golem_ai_run();};
 	QCPP_STATE(85.0f, G->ad_golem_run2);
 	QCPP_CALL(569455, 0, qct::ad_golem_ai_run);
@@ -957,7 +957,7 @@ void ad_golem_run1 ()
 void ad_golem_run2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_run2, 2);
+	const FnFrame frame (fnum::ad_golem_run2);
 	// void() ad_golem_run2 =[ $run2, ad_golem_run3 ] {ad_golem_ai_run();};
 	QCPP_STATE(86.0f, G->ad_golem_run3);
 	QCPP_CALL(569458, 0, qct::ad_golem_ai_run);
@@ -967,7 +967,7 @@ void ad_golem_run2 ()
 void ad_golem_run3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_run3, 2);
+	const FnFrame frame (fnum::ad_golem_run3);
 	// void() ad_golem_run3 =[ $run3, ad_golem_run4 ] {ad_golem_ai_run();};
 	QCPP_STATE(87.0f, G->ad_golem_run4);
 	QCPP_CALL(569461, 0, qct::ad_golem_ai_run);
@@ -977,7 +977,7 @@ void ad_golem_run3 ()
 void ad_golem_run4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_run4, 2);
+	const FnFrame frame (fnum::ad_golem_run4);
 	// void() ad_golem_run4 =[ $run4, ad_golem_run5 ] {ad_golem_ai_run();};
 	QCPP_STATE(88.0f, G->ad_golem_run5);
 	QCPP_CALL(569464, 0, qct::ad_golem_ai_run);
@@ -987,7 +987,7 @@ void ad_golem_run4 ()
 void ad_golem_run5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_run5, 2);
+	const FnFrame frame (fnum::ad_golem_run5);
 	// void() ad_golem_run5 =[ $run5, ad_golem_run6 ] {ad_golem_ai_run();};
 	QCPP_STATE(89.0f, G->ad_golem_run6);
 	QCPP_CALL(569467, 0, qct::ad_golem_ai_run);
@@ -997,7 +997,7 @@ void ad_golem_run5 ()
 void ad_golem_run6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_run6, 2);
+	const FnFrame frame (fnum::ad_golem_run6);
 	// void() ad_golem_run6 =[ $run6, ad_golem_run7 ] {ad_golem_ai_run();};
 	QCPP_STATE(90.0f, G->ad_golem_run7);
 	QCPP_CALL(569470, 0, qct::ad_golem_ai_run);
@@ -1007,7 +1007,7 @@ void ad_golem_run6 ()
 void ad_golem_run7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_run7, 2);
+	const FnFrame frame (fnum::ad_golem_run7);
 	// void() ad_golem_run7 =[ $run7, ad_golem_run8 ] {ad_golem_ai_run();};
 	QCPP_STATE(91.0f, G->ad_golem_run8);
 	QCPP_CALL(569473, 0, qct::ad_golem_ai_run);
@@ -1017,7 +1017,7 @@ void ad_golem_run7 ()
 void ad_golem_run8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_run8, 2);
+	const FnFrame frame (fnum::ad_golem_run8);
 	// void() ad_golem_run8 =[ $run8, ad_golem_run9 ] {ad_golem_ai_run();};
 	QCPP_STATE(92.0f, G->ad_golem_run9);
 	QCPP_CALL(569476, 0, qct::ad_golem_ai_run);
@@ -1027,7 +1027,7 @@ void ad_golem_run8 ()
 void ad_golem_run9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_run9, 2);
+	const FnFrame frame (fnum::ad_golem_run9);
 	// void() ad_golem_run9 =[ $run9, ad_golem_run10 ] {ad_golem_ai_run();};
 	QCPP_STATE(93.0f, G->ad_golem_run10);
 	QCPP_CALL(569479, 0, qct::ad_golem_ai_run);
@@ -1037,7 +1037,7 @@ void ad_golem_run9 ()
 void ad_golem_run10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_run10, 2);
+	const FnFrame frame (fnum::ad_golem_run10);
 	// void() ad_golem_run10 =[ $run10, ad_golem_run11 ] {ad_golem_ai_run();};
 	QCPP_STATE(94.0f, G->ad_golem_run11);
 	QCPP_CALL(569482, 0, qct::ad_golem_ai_run);
@@ -1047,7 +1047,7 @@ void ad_golem_run10 ()
 void ad_golem_run11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_run11, 2);
+	const FnFrame frame (fnum::ad_golem_run11);
 	// void() ad_golem_run11 =[ $run11, ad_golem_run12 ] {ad_golem_ai_run();};
 	QCPP_STATE(95.0f, G->ad_golem_run12);
 	QCPP_CALL(569485, 0, qct::ad_golem_ai_run);
@@ -1057,7 +1057,7 @@ void ad_golem_run11 ()
 void ad_golem_run12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_run12, 2);
+	const FnFrame frame (fnum::ad_golem_run12);
 	// void() ad_golem_run12 =[ $run12, ad_golem_run13 ] {ad_golem_ai_run();};
 	QCPP_STATE(96.0f, G->ad_golem_run13);
 	QCPP_CALL(569488, 0, qct::ad_golem_ai_run);
@@ -1067,7 +1067,7 @@ void ad_golem_run12 ()
 void ad_golem_run13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_run13, 2);
+	const FnFrame frame (fnum::ad_golem_run13);
 	// void() ad_golem_run13 =[ $run13, ad_golem_run14 ] {ad_golem_ai_run();};
 	QCPP_STATE(97.0f, G->ad_golem_run14);
 	QCPP_CALL(569491, 0, qct::ad_golem_ai_run);
@@ -1077,7 +1077,7 @@ void ad_golem_run13 ()
 void ad_golem_run14 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_run14, 2);
+	const FnFrame frame (fnum::ad_golem_run14);
 	// void() ad_golem_run14 =[ $run14, ad_golem_run15 ] {ad_golem_ai_run();};
 	QCPP_STATE(98.0f, G->ad_golem_run15);
 	QCPP_CALL(569494, 0, qct::ad_golem_ai_run);
@@ -1087,7 +1087,7 @@ void ad_golem_run14 ()
 void ad_golem_run15 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_run15, 2);
+	const FnFrame frame (fnum::ad_golem_run15);
 	// void() ad_golem_run15 =[ $run15, ad_golem_run16 ] {ad_golem_ai_run();};
 	QCPP_STATE(99.0f, G->ad_golem_run16);
 	QCPP_CALL(569497, 0, qct::ad_golem_ai_run);
@@ -1097,7 +1097,7 @@ void ad_golem_run15 ()
 void ad_golem_run16 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_run16, 2);
+	const FnFrame frame (fnum::ad_golem_run16);
 	// void() ad_golem_run16 =[ $run16, ad_golem_run17 ] {ad_golem_ai_run();};
 	QCPP_STATE(100.0f, G->ad_golem_run17);
 	QCPP_CALL(569500, 0, qct::ad_golem_ai_run);
@@ -1107,7 +1107,7 @@ void ad_golem_run16 ()
 void ad_golem_run17 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_run17, 2);
+	const FnFrame frame (fnum::ad_golem_run17);
 	// void() ad_golem_run17 =[ $run17, ad_golem_run18 ] {ad_golem_ai_run();};
 	QCPP_STATE(101.0f, G->ad_golem_run18);
 	QCPP_CALL(569503, 0, qct::ad_golem_ai_run);
@@ -1117,7 +1117,7 @@ void ad_golem_run17 ()
 void ad_golem_run18 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_run18, 2);
+	const FnFrame frame (fnum::ad_golem_run18);
 	// void() ad_golem_run18 =[ $run18, ad_golem_run19 ] {ad_golem_ai_run();};
 	QCPP_STATE(102.0f, G->ad_golem_run19);
 	QCPP_CALL(569506, 0, qct::ad_golem_ai_run);
@@ -1127,7 +1127,7 @@ void ad_golem_run18 ()
 void ad_golem_run19 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_run19, 2);
+	const FnFrame frame (fnum::ad_golem_run19);
 	// void() ad_golem_run19 =[ $run19, ad_golem_run20 ] {ad_golem_ai_run();};
 	QCPP_STATE(103.0f, G->ad_golem_run20);
 	QCPP_CALL(569509, 0, qct::ad_golem_ai_run);
@@ -1137,7 +1137,7 @@ void ad_golem_run19 ()
 void ad_golem_run20 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_run20, 2);
+	const FnFrame frame (fnum::ad_golem_run20);
 	// void() ad_golem_run20 =[ $run20, ad_golem_run21 ] {ad_golem_ai_run();};
 	QCPP_STATE(104.0f, G->ad_golem_run21);
 	QCPP_CALL(569512, 0, qct::ad_golem_ai_run);
@@ -1147,7 +1147,7 @@ void ad_golem_run20 ()
 void ad_golem_run21 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_run21, 2);
+	const FnFrame frame (fnum::ad_golem_run21);
 	// void() ad_golem_run21 =[ $run21, ad_golem_run22 ] {ad_golem_ai_run();};
 	QCPP_STATE(105.0f, G->ad_golem_run22);
 	QCPP_CALL(569515, 0, qct::ad_golem_ai_run);
@@ -1157,7 +1157,7 @@ void ad_golem_run21 ()
 void ad_golem_run22 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_run22, 2);
+	const FnFrame frame (fnum::ad_golem_run22);
 	// void() ad_golem_run22 =[ $run22, ad_golem_run23 ] {ad_golem_ai_run();};
 	QCPP_STATE(106.0f, G->ad_golem_run23);
 	QCPP_CALL(569518, 0, qct::ad_golem_ai_run);
@@ -1167,7 +1167,7 @@ void ad_golem_run22 ()
 void ad_golem_run23 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_run23, 2);
+	const FnFrame frame (fnum::ad_golem_run23);
 	// void() ad_golem_run23 =[ $run23, ad_golem_run1 ] {ad_golem_ai_run();};
 	QCPP_STATE(107.0f, G->ad_golem_run1);
 	QCPP_CALL(569521, 0, qct::ad_golem_ai_run);
@@ -1177,7 +1177,7 @@ void ad_golem_run23 ()
 void ad_golem_mcharge (float ad_dist)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_mcharge, 2);
+	const FnFrame frame (fnum::ad_golem_mcharge);
 	const Ent self = game::self ();
 	// void(float ad_dist) ad_golem_mcharge = { ad_ai_charge(ad_dist);self.nextthink = time + 0.05;};
 	qc::ad_ai_charge(ad_dist);
@@ -1188,7 +1188,7 @@ void ad_golem_mcharge (float ad_dist)
 void ad_golem_punch1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_punch1, 3);
+	const FnFrame frame (fnum::ad_golem_punch1);
 	// void() ad_golem_punch1 = [ $punch1, ad_golem_punch2 ] {ad_golem_mcharge(5);};
 	QCPP_STATE(109.0f, G->ad_golem_punch2);
 	F(OFS_PARM0) = 5.0f;
@@ -1199,7 +1199,7 @@ void ad_golem_punch1 ()
 void ad_golem_punch2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_punch2, 3);
+	const FnFrame frame (fnum::ad_golem_punch2);
 	// void() ad_golem_punch2 = [ $punch2, ad_golem_punch3 ] {ad_golem_mcharge(5);};
 	QCPP_STATE(110.0f, G->ad_golem_punch3);
 	F(OFS_PARM0) = 5.0f;
@@ -1210,7 +1210,7 @@ void ad_golem_punch2 ()
 void ad_golem_punch3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_punch3, 3);
+	const FnFrame frame (fnum::ad_golem_punch3);
 	// void() ad_golem_punch3 = [ $punch3, ad_golem_punch4 ] {ad_golem_mcharge(5);};
 	QCPP_STATE(111.0f, G->ad_golem_punch4);
 	F(OFS_PARM0) = 5.0f;
@@ -1221,7 +1221,7 @@ void ad_golem_punch3 ()
 void ad_golem_punch4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_punch4, 3);
+	const FnFrame frame (fnum::ad_golem_punch4);
 	// void() ad_golem_punch4 = [ $punch4, ad_golem_punch5 ] {ad_golem_mcharge(5);};
 	QCPP_STATE(112.0f, G->ad_golem_punch5);
 	F(OFS_PARM0) = 5.0f;
@@ -1232,7 +1232,7 @@ void ad_golem_punch4 ()
 void ad_golem_punch5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_punch5, 3);
+	const FnFrame frame (fnum::ad_golem_punch5);
 	// void() ad_golem_punch5 = [ $punch5, ad_golem_punch6 ] {ad_golem_mcharge(5);};
 	QCPP_STATE(113.0f, G->ad_golem_punch6);
 	F(OFS_PARM0) = 5.0f;
@@ -1243,7 +1243,7 @@ void ad_golem_punch5 ()
 void ad_golem_punch6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_punch6, 3);
+	const FnFrame frame (fnum::ad_golem_punch6);
 	// void() ad_golem_punch6 = [ $punch6, ad_golem_punch7 ] {ad_golem_mcharge(5);};
 	QCPP_STATE(114.0f, G->ad_golem_punch7);
 	F(OFS_PARM0) = 5.0f;
@@ -1254,7 +1254,7 @@ void ad_golem_punch6 ()
 void ad_golem_punch7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_punch7, 3);
+	const FnFrame frame (fnum::ad_golem_punch7);
 	// void() ad_golem_punch7 = [ $punch7, ad_golem_punch8 ] {ad_golem_mcharge(5);};
 	QCPP_STATE(115.0f, G->ad_golem_punch8);
 	F(OFS_PARM0) = 5.0f;
@@ -1265,7 +1265,7 @@ void ad_golem_punch7 ()
 void ad_golem_punch8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_punch8, 3);
+	const FnFrame frame (fnum::ad_golem_punch8);
 	// void() ad_golem_punch8 = [ $punch8, ad_golem_punch9 ] {ad_golem_mcharge(5);};
 	QCPP_STATE(116.0f, G->ad_golem_punch9);
 	F(OFS_PARM0) = 5.0f;
@@ -1276,7 +1276,7 @@ void ad_golem_punch8 ()
 void ad_golem_punch9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_punch9, 3);
+	const FnFrame frame (fnum::ad_golem_punch9);
 	// void() ad_golem_punch9 = [ $punch9, ad_golem_punch10 ] {ad_golem_mcharge(5);
 	QCPP_STATE(117.0f, G->ad_golem_punch10);
 	F(OFS_PARM0) = 5.0f;
@@ -1294,7 +1294,7 @@ void ad_golem_punch9 ()
 void ad_golem_punch10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_punch10, 3);
+	const FnFrame frame (fnum::ad_golem_punch10);
 	// void() ad_golem_punch10 = [ $punch10, ad_golem_punch11 ] {ad_golem_mcharge(4);};
 	QCPP_STATE(118.0f, G->ad_golem_punch11);
 	F(OFS_PARM0) = 4.0f;
@@ -1305,7 +1305,7 @@ void ad_golem_punch10 ()
 void ad_golem_punch11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_punch11, 3);
+	const FnFrame frame (fnum::ad_golem_punch11);
 	// void() ad_golem_punch11 = [ $punch11, ad_golem_punch12 ] {ad_golem_mcharge(3);ad_monster_footstep(ad_FALSE);};
 	QCPP_STATE(119.0f, G->ad_golem_punch12);
 	F(OFS_PARM0) = 3.0f;
@@ -1318,7 +1318,7 @@ void ad_golem_punch11 ()
 void ad_golem_punch12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_punch12, 3);
+	const FnFrame frame (fnum::ad_golem_punch12);
 	// void() ad_golem_punch12 = [ $punch12, ad_golem_punch13 ] {ad_golem_mcharge(2);
 	QCPP_STATE(120.0f, G->ad_golem_punch13);
 	qc::ad_golem_mcharge(2.0f);
@@ -1336,7 +1336,7 @@ void ad_golem_punch12 ()
 void ad_golem_punch13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_punch13, 3);
+	const FnFrame frame (fnum::ad_golem_punch13);
 	// void() ad_golem_punch13 = [ $punch13, ad_golem_punch14 ] {ad_golem_mcharge(1);};
 	QCPP_STATE(121.0f, G->ad_golem_punch14);
 	F(OFS_PARM0) = 1.0f;
@@ -1347,7 +1347,7 @@ void ad_golem_punch13 ()
 void ad_golem_punch14 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_punch14, 3);
+	const FnFrame frame (fnum::ad_golem_punch14);
 	// void() ad_golem_punch14 = [ $punch14, ad_golem_punch15 ] {ad_golem_mcharge(1);};
 	QCPP_STATE(122.0f, G->ad_golem_punch15);
 	F(OFS_PARM0) = 1.0f;
@@ -1358,7 +1358,7 @@ void ad_golem_punch14 ()
 void ad_golem_punch15 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_punch15, 3);
+	const FnFrame frame (fnum::ad_golem_punch15);
 	// void() ad_golem_punch15 = [ $punch15, ad_golem_punch16 ] {ad_golem_mcharge(1);};
 	QCPP_STATE(123.0f, G->ad_golem_punch16);
 	F(OFS_PARM0) = 1.0f;
@@ -1369,7 +1369,7 @@ void ad_golem_punch15 ()
 void ad_golem_punch16 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_punch16, 3);
+	const FnFrame frame (fnum::ad_golem_punch16);
 	// void() ad_golem_punch16 = [ $punch16, ad_golem_punch17 ] {ad_golem_mcharge(1);};
 	QCPP_STATE(124.0f, G->ad_golem_punch17);
 	F(OFS_PARM0) = 1.0f;
@@ -1380,7 +1380,7 @@ void ad_golem_punch16 ()
 void ad_golem_punch17 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_punch17, 3);
+	const FnFrame frame (fnum::ad_golem_punch17);
 	// void() ad_golem_punch17 = [ $punch17, ad_golem_punch18 ] {ad_golem_mcharge(2);};
 	QCPP_STATE(125.0f, G->ad_golem_punch18);
 	F(OFS_PARM0) = 2.0f;
@@ -1391,7 +1391,7 @@ void ad_golem_punch17 ()
 void ad_golem_punch18 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_punch18, 3);
+	const FnFrame frame (fnum::ad_golem_punch18);
 	// void() ad_golem_punch18 = [ $punch18, ad_golem_punch19 ] {ad_golem_mcharge(3);};
 	QCPP_STATE(126.0f, G->ad_golem_punch19);
 	F(OFS_PARM0) = 3.0f;
@@ -1402,7 +1402,7 @@ void ad_golem_punch18 ()
 void ad_golem_punch19 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_punch19, 3);
+	const FnFrame frame (fnum::ad_golem_punch19);
 	// void() ad_golem_punch19 = [ $punch19, ad_golem_punch20 ] {ad_golem_mcharge(4);};
 	QCPP_STATE(127.0f, G->ad_golem_punch20);
 	F(OFS_PARM0) = 4.0f;
@@ -1413,7 +1413,7 @@ void ad_golem_punch19 ()
 void ad_golem_punch20 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_punch20, 3);
+	const FnFrame frame (fnum::ad_golem_punch20);
 	// void() ad_golem_punch20 = [ $punch20, ad_golem_punch21 ] {ad_golem_mcharge(5);};
 	QCPP_STATE(128.0f, G->ad_golem_punch21);
 	F(OFS_PARM0) = 5.0f;
@@ -1424,7 +1424,7 @@ void ad_golem_punch20 ()
 void ad_golem_punch21 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_punch21, 3);
+	const FnFrame frame (fnum::ad_golem_punch21);
 	// void() ad_golem_punch21 = [ $punch21, ad_golem_punch22 ] {ad_golem_mcharge(5);};
 	QCPP_STATE(129.0f, G->ad_golem_punch22);
 	F(OFS_PARM0) = 5.0f;
@@ -1435,7 +1435,7 @@ void ad_golem_punch21 ()
 void ad_golem_punch22 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_punch22, 3);
+	const FnFrame frame (fnum::ad_golem_punch22);
 	// void() ad_golem_punch22 = [ $punch22, ad_golem_punch23 ] {ad_golem_mcharge(5);};
 	QCPP_STATE(130.0f, G->ad_golem_punch23);
 	F(OFS_PARM0) = 5.0f;
@@ -1446,7 +1446,7 @@ void ad_golem_punch22 ()
 void ad_golem_punch23 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_punch23, 3);
+	const FnFrame frame (fnum::ad_golem_punch23);
 	// void() ad_golem_punch23 = [ $punch23, ad_golem_punch24 ] {ad_golem_mcharge(5);};
 	QCPP_STATE(131.0f, G->ad_golem_punch24);
 	F(OFS_PARM0) = 5.0f;
@@ -1457,7 +1457,7 @@ void ad_golem_punch23 ()
 void ad_golem_punch24 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_punch24, 3);
+	const FnFrame frame (fnum::ad_golem_punch24);
 	// void() ad_golem_punch24 = [ $punch24, ad_golem_run1 ] {ad_golem_mcharge(5);ad_monster_footstep(ad_FALSE);};
 	QCPP_STATE(132.0f, G->ad_golem_run1);
 	F(OFS_PARM0) = 5.0f;
@@ -1470,7 +1470,7 @@ void ad_golem_punch24 ()
 void ad_golem_pound1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_pound1, 3);
+	const FnFrame frame (fnum::ad_golem_pound1);
 	// void() ad_golem_pound1 = [ $pound1, ad_golem_pound2 ] {ad_golem_mcharge(5);};
 	QCPP_STATE(133.0f, G->ad_golem_pound2);
 	F(OFS_PARM0) = 5.0f;
@@ -1481,7 +1481,7 @@ void ad_golem_pound1 ()
 void ad_golem_pound2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_pound2, 3);
+	const FnFrame frame (fnum::ad_golem_pound2);
 	// void() ad_golem_pound2 = [ $pound2, ad_golem_pound3 ] {ad_golem_mcharge(5);};
 	QCPP_STATE(134.0f, G->ad_golem_pound3);
 	F(OFS_PARM0) = 5.0f;
@@ -1492,7 +1492,7 @@ void ad_golem_pound2 ()
 void ad_golem_pound3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_pound3, 3);
+	const FnFrame frame (fnum::ad_golem_pound3);
 	// void() ad_golem_pound3 = [ $pound3, ad_golem_pound4 ] {ad_golem_mcharge(5);};
 	QCPP_STATE(135.0f, G->ad_golem_pound4);
 	F(OFS_PARM0) = 5.0f;
@@ -1503,7 +1503,7 @@ void ad_golem_pound3 ()
 void ad_golem_pound4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_pound4, 3);
+	const FnFrame frame (fnum::ad_golem_pound4);
 	// void() ad_golem_pound4 = [ $pound4, ad_golem_pound5 ] {ad_golem_mcharge(5);};
 	QCPP_STATE(136.0f, G->ad_golem_pound5);
 	F(OFS_PARM0) = 5.0f;
@@ -1514,7 +1514,7 @@ void ad_golem_pound4 ()
 void ad_golem_pound5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_pound5, 3);
+	const FnFrame frame (fnum::ad_golem_pound5);
 	// void() ad_golem_pound5 = [ $pound5, ad_golem_pound6 ] {ad_golem_mcharge(5);};
 	QCPP_STATE(137.0f, G->ad_golem_pound6);
 	F(OFS_PARM0) = 5.0f;
@@ -1525,7 +1525,7 @@ void ad_golem_pound5 ()
 void ad_golem_pound6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_pound6, 3);
+	const FnFrame frame (fnum::ad_golem_pound6);
 	// void() ad_golem_pound6 = [ $pound6, ad_golem_pound7 ] {ad_golem_mcharge(5);};
 	QCPP_STATE(138.0f, G->ad_golem_pound7);
 	F(OFS_PARM0) = 5.0f;
@@ -1536,7 +1536,7 @@ void ad_golem_pound6 ()
 void ad_golem_pound7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_pound7, 3);
+	const FnFrame frame (fnum::ad_golem_pound7);
 	// void() ad_golem_pound7 = [ $pound7, ad_golem_pound8 ] {ad_golem_mcharge(5);};
 	QCPP_STATE(139.0f, G->ad_golem_pound8);
 	F(OFS_PARM0) = 5.0f;
@@ -1547,7 +1547,7 @@ void ad_golem_pound7 ()
 void ad_golem_pound8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_pound8, 3);
+	const FnFrame frame (fnum::ad_golem_pound8);
 	// void() ad_golem_pound8 = [ $pound8, ad_golem_pound9 ] {ad_golem_mcharge(5);};
 	QCPP_STATE(140.0f, G->ad_golem_pound9);
 	F(OFS_PARM0) = 5.0f;
@@ -1558,7 +1558,7 @@ void ad_golem_pound8 ()
 void ad_golem_pound9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_pound9, 3);
+	const FnFrame frame (fnum::ad_golem_pound9);
 	// void() ad_golem_pound9 = [ $pound9, ad_golem_pound10 ] {ad_golem_mcharge(5);
 	QCPP_STATE(141.0f, G->ad_golem_pound10);
 	F(OFS_PARM0) = 5.0f;
@@ -1576,7 +1576,7 @@ void ad_golem_pound9 ()
 void ad_golem_pound10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_pound10, 3);
+	const FnFrame frame (fnum::ad_golem_pound10);
 	// void() ad_golem_pound10 = [ $pound10, ad_golem_pound11 ] {ad_golem_mcharge(4);};
 	QCPP_STATE(142.0f, G->ad_golem_pound11);
 	F(OFS_PARM0) = 4.0f;
@@ -1587,7 +1587,7 @@ void ad_golem_pound10 ()
 void ad_golem_pound11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_pound11, 3);
+	const FnFrame frame (fnum::ad_golem_pound11);
 	// void() ad_golem_pound11 = [ $pound11, ad_golem_pound12 ] {ad_golem_mcharge(3);ad_monster_footstep(ad_FALSE);};
 	QCPP_STATE(143.0f, G->ad_golem_pound12);
 	F(OFS_PARM0) = 3.0f;
@@ -1600,7 +1600,7 @@ void ad_golem_pound11 ()
 void ad_golem_pound12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_pound12, 3);
+	const FnFrame frame (fnum::ad_golem_pound12);
 	// void() ad_golem_pound12 = [ $pound12, ad_golem_pound13 ] {ad_golem_mcharge(2);
 	QCPP_STATE(144.0f, G->ad_golem_pound13);
 	qc::ad_golem_mcharge(2.0f);
@@ -1618,7 +1618,7 @@ void ad_golem_pound12 ()
 void ad_golem_pound13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_pound13, 3);
+	const FnFrame frame (fnum::ad_golem_pound13);
 	// void() ad_golem_pound13 = [ $pound13, ad_golem_pound14 ] {ad_golem_mcharge(1);};
 	QCPP_STATE(145.0f, G->ad_golem_pound14);
 	F(OFS_PARM0) = 1.0f;
@@ -1629,7 +1629,7 @@ void ad_golem_pound13 ()
 void ad_golem_pound14 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_pound14, 3);
+	const FnFrame frame (fnum::ad_golem_pound14);
 	// void() ad_golem_pound14 = [ $pound14, ad_golem_pound15 ] {ad_golem_mcharge(1);};
 	QCPP_STATE(146.0f, G->ad_golem_pound15);
 	F(OFS_PARM0) = 1.0f;
@@ -1640,7 +1640,7 @@ void ad_golem_pound14 ()
 void ad_golem_pound15 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_pound15, 3);
+	const FnFrame frame (fnum::ad_golem_pound15);
 	// void() ad_golem_pound15 = [ $pound15, ad_golem_pound16 ] {ad_golem_mcharge(1);};
 	QCPP_STATE(147.0f, G->ad_golem_pound16);
 	F(OFS_PARM0) = 1.0f;
@@ -1651,7 +1651,7 @@ void ad_golem_pound15 ()
 void ad_golem_pound16 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_pound16, 3);
+	const FnFrame frame (fnum::ad_golem_pound16);
 	// void() ad_golem_pound16 = [ $pound16, ad_golem_pound17 ] {ad_golem_mcharge(1);};
 	QCPP_STATE(148.0f, G->ad_golem_pound17);
 	F(OFS_PARM0) = 1.0f;
@@ -1662,7 +1662,7 @@ void ad_golem_pound16 ()
 void ad_golem_pound17 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_pound17, 3);
+	const FnFrame frame (fnum::ad_golem_pound17);
 	// void() ad_golem_pound17 = [ $pound17, ad_golem_pound18 ] {ad_golem_mcharge(2);};
 	QCPP_STATE(149.0f, G->ad_golem_pound18);
 	F(OFS_PARM0) = 2.0f;
@@ -1673,7 +1673,7 @@ void ad_golem_pound17 ()
 void ad_golem_pound18 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_pound18, 3);
+	const FnFrame frame (fnum::ad_golem_pound18);
 	// void() ad_golem_pound18 = [ $pound18, ad_golem_pound19 ] {ad_golem_mcharge(3);};
 	QCPP_STATE(150.0f, G->ad_golem_pound19);
 	F(OFS_PARM0) = 3.0f;
@@ -1684,7 +1684,7 @@ void ad_golem_pound18 ()
 void ad_golem_pound19 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_pound19, 3);
+	const FnFrame frame (fnum::ad_golem_pound19);
 	// void() ad_golem_pound19 = [ $pound19, ad_golem_pound20 ] {ad_golem_mcharge(4);};
 	QCPP_STATE(151.0f, G->ad_golem_pound20);
 	F(OFS_PARM0) = 4.0f;
@@ -1695,7 +1695,7 @@ void ad_golem_pound19 ()
 void ad_golem_pound20 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_pound20, 3);
+	const FnFrame frame (fnum::ad_golem_pound20);
 	// void() ad_golem_pound20 = [ $pound20, ad_golem_pound21 ] {ad_golem_mcharge(5);};
 	QCPP_STATE(152.0f, G->ad_golem_pound21);
 	F(OFS_PARM0) = 5.0f;
@@ -1706,7 +1706,7 @@ void ad_golem_pound20 ()
 void ad_golem_pound21 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_pound21, 3);
+	const FnFrame frame (fnum::ad_golem_pound21);
 	// void() ad_golem_pound21 = [ $pound21, ad_golem_pound22 ] {ad_golem_mcharge(5);};
 	QCPP_STATE(153.0f, G->ad_golem_pound22);
 	F(OFS_PARM0) = 5.0f;
@@ -1717,7 +1717,7 @@ void ad_golem_pound21 ()
 void ad_golem_pound22 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_pound22, 3);
+	const FnFrame frame (fnum::ad_golem_pound22);
 	// void() ad_golem_pound22 = [ $pound22, ad_golem_pound23 ] {ad_golem_mcharge(5);};
 	QCPP_STATE(154.0f, G->ad_golem_pound23);
 	F(OFS_PARM0) = 5.0f;
@@ -1728,7 +1728,7 @@ void ad_golem_pound22 ()
 void ad_golem_pound23 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_pound23, 3);
+	const FnFrame frame (fnum::ad_golem_pound23);
 	// void() ad_golem_pound23 = [ $pound23, ad_golem_pound24 ] {ad_golem_mcharge(5);};
 	QCPP_STATE(155.0f, G->ad_golem_pound24);
 	F(OFS_PARM0) = 5.0f;
@@ -1739,7 +1739,7 @@ void ad_golem_pound23 ()
 void ad_golem_pound24 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_pound24, 3);
+	const FnFrame frame (fnum::ad_golem_pound24);
 	// void() ad_golem_pound24 = [ $pound24, ad_golem_run1 ] {ad_golem_mcharge(5);ad_monster_footstep(ad_FALSE);};
 	QCPP_STATE(156.0f, G->ad_golem_run1);
 	F(OFS_PARM0) = 5.0f;
@@ -1752,7 +1752,7 @@ void ad_golem_pound24 ()
 void ad_golem_knock1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_knock1, 3);
+	const FnFrame frame (fnum::ad_golem_knock1);
 	// void() ad_golem_knock1 = [ $knock1, ad_golem_knock2 ] {ad_golem_mcharge(5);};
 	QCPP_STATE(227.0f, G->ad_golem_knock2);
 	F(OFS_PARM0) = 5.0f;
@@ -1763,7 +1763,7 @@ void ad_golem_knock1 ()
 void ad_golem_knock2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_knock2, 3);
+	const FnFrame frame (fnum::ad_golem_knock2);
 	// void() ad_golem_knock2 = [ $knock2, ad_golem_knock3 ] {ad_golem_mcharge(6);};
 	QCPP_STATE(228.0f, G->ad_golem_knock3);
 	F(OFS_PARM0) = 6.0f;
@@ -1774,7 +1774,7 @@ void ad_golem_knock2 ()
 void ad_golem_knock3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_knock3, 3);
+	const FnFrame frame (fnum::ad_golem_knock3);
 	// void() ad_golem_knock3 = [ $knock3, ad_golem_knock4 ] {ad_golem_mcharge(7);};
 	QCPP_STATE(229.0f, G->ad_golem_knock4);
 	F(OFS_PARM0) = 7.0f;
@@ -1785,7 +1785,7 @@ void ad_golem_knock3 ()
 void ad_golem_knock4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_knock4, 3);
+	const FnFrame frame (fnum::ad_golem_knock4);
 	// void() ad_golem_knock4 = [ $knock4, ad_golem_knock5 ] {ad_golem_mcharge(8);};
 	QCPP_STATE(230.0f, G->ad_golem_knock5);
 	F(OFS_PARM0) = 8.0f;
@@ -1796,7 +1796,7 @@ void ad_golem_knock4 ()
 void ad_golem_knock5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_knock5, 3);
+	const FnFrame frame (fnum::ad_golem_knock5);
 	// void() ad_golem_knock5 = [ $knock5, ad_golem_knock6 ] {ad_golem_mcharge(9);};
 	QCPP_STATE(231.0f, G->ad_golem_knock6);
 	F(OFS_PARM0) = 9.0f;
@@ -1807,7 +1807,7 @@ void ad_golem_knock5 ()
 void ad_golem_knock6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_knock6, 3);
+	const FnFrame frame (fnum::ad_golem_knock6);
 	// void() ad_golem_knock6 = [ $knock7, ad_golem_knock7 ] {ad_golem_mcharge(10);};
 	QCPP_STATE(233.0f, G->ad_golem_knock7);
 	F(OFS_PARM0) = 10.0f;
@@ -1818,7 +1818,7 @@ void ad_golem_knock6 ()
 void ad_golem_knock7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_knock7, 3);
+	const FnFrame frame (fnum::ad_golem_knock7);
 	// void() ad_golem_knock7 = [ $knock6, ad_golem_knock8 ] {ad_golem_mcharge(9);};
 	QCPP_STATE(232.0f, G->ad_golem_knock8);
 	F(OFS_PARM0) = 9.0f;
@@ -1829,7 +1829,7 @@ void ad_golem_knock7 ()
 void ad_golem_knock8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_knock8, 3);
+	const FnFrame frame (fnum::ad_golem_knock8);
 	// void() ad_golem_knock8 = [ $knock8, ad_golem_knock9 ] {ad_golem_mcharge(8);};
 	QCPP_STATE(234.0f, G->ad_golem_knock9);
 	F(OFS_PARM0) = 8.0f;
@@ -1840,7 +1840,7 @@ void ad_golem_knock8 ()
 void ad_golem_knock9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_knock9, 3);
+	const FnFrame frame (fnum::ad_golem_knock9);
 	// void() ad_golem_knock9 = [ $knock9, ad_golem_knock10 ] {ad_golem_mcharge(7);};
 	QCPP_STATE(235.0f, G->ad_golem_knock10);
 	F(OFS_PARM0) = 7.0f;
@@ -1851,7 +1851,7 @@ void ad_golem_knock9 ()
 void ad_golem_knock10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_knock10, 3);
+	const FnFrame frame (fnum::ad_golem_knock10);
 	// void() ad_golem_knock10 = [ $knock10, ad_golem_knock11 ] {ad_golem_mcharge(6);};
 	QCPP_STATE(236.0f, G->ad_golem_knock11);
 	F(OFS_PARM0) = 6.0f;
@@ -1862,7 +1862,7 @@ void ad_golem_knock10 ()
 void ad_golem_knock11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_knock11, 3);
+	const FnFrame frame (fnum::ad_golem_knock11);
 	// void() ad_golem_knock11 = [ $knock11, ad_golem_knock12 ] {ad_golem_mcharge(5);ad_monster_footstep(ad_FALSE);};
 	QCPP_STATE(237.0f, G->ad_golem_knock12);
 	F(OFS_PARM0) = 5.0f;
@@ -1875,7 +1875,7 @@ void ad_golem_knock11 ()
 void ad_golem_knock12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_knock12, 3);
+	const FnFrame frame (fnum::ad_golem_knock12);
 	// void() ad_golem_knock12 = [ $knock12, ad_golem_knock13 ] {ad_golem_mcharge(5);
 	QCPP_STATE(238.0f, G->ad_golem_knock13);
 	F(OFS_PARM0) = 5.0f;
@@ -1893,7 +1893,7 @@ void ad_golem_knock12 ()
 void ad_golem_knock13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_knock13, 3);
+	const FnFrame frame (fnum::ad_golem_knock13);
 	// void() ad_golem_knock13 = [ $knock13, ad_golem_knock14 ] {ad_golem_mcharge(4);};
 	QCPP_STATE(239.0f, G->ad_golem_knock14);
 	F(OFS_PARM0) = 4.0f;
@@ -1904,7 +1904,7 @@ void ad_golem_knock13 ()
 void ad_golem_knock14 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_knock14, 3);
+	const FnFrame frame (fnum::ad_golem_knock14);
 	// void() ad_golem_knock14 = [ $knock14, ad_golem_knock15 ] {ad_golem_mcharge(3);};
 	QCPP_STATE(240.0f, G->ad_golem_knock15);
 	F(OFS_PARM0) = 3.0f;
@@ -1915,7 +1915,7 @@ void ad_golem_knock14 ()
 void ad_golem_knock15 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_knock15, 3);
+	const FnFrame frame (fnum::ad_golem_knock15);
 	// void() ad_golem_knock15 = [ $knock15, ad_golem_knock16 ] {ad_golem_mcharge(2);};
 	QCPP_STATE(241.0f, G->ad_golem_knock16);
 	F(OFS_PARM0) = 2.0f;
@@ -1926,7 +1926,7 @@ void ad_golem_knock15 ()
 void ad_golem_knock16 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_knock16, 3);
+	const FnFrame frame (fnum::ad_golem_knock16);
 	int t1;
 	glm::vec3 v0;
 	// void() ad_golem_knock16 = [ $knock16, ad_golem_knock17 ] {ad_golem_mcharge(1);
@@ -1966,7 +1966,7 @@ void ad_golem_knock16 ()
 void ad_golem_knock17 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_knock17, 3);
+	const FnFrame frame (fnum::ad_golem_knock17);
 	// void() ad_golem_knock17 = [ $knock17, ad_golem_knock18 ] {ad_golem_mcharge(1);};
 	QCPP_STATE(243.0f, G->ad_golem_knock18);
 	F(OFS_PARM0) = 1.0f;
@@ -1977,7 +1977,7 @@ void ad_golem_knock17 ()
 void ad_golem_knock18 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_knock18, 3);
+	const FnFrame frame (fnum::ad_golem_knock18);
 	// void() ad_golem_knock18 = [ $knock18, ad_golem_knock19 ] {ad_golem_mcharge(2);};
 	QCPP_STATE(244.0f, G->ad_golem_knock19);
 	F(OFS_PARM0) = 2.0f;
@@ -1988,7 +1988,7 @@ void ad_golem_knock18 ()
 void ad_golem_knock19 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_knock19, 3);
+	const FnFrame frame (fnum::ad_golem_knock19);
 	// void() ad_golem_knock19 = [ $knock19, ad_golem_knock20 ] {ad_golem_mcharge(3);};
 	QCPP_STATE(245.0f, G->ad_golem_knock20);
 	F(OFS_PARM0) = 3.0f;
@@ -1999,7 +1999,7 @@ void ad_golem_knock19 ()
 void ad_golem_knock20 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_knock20, 3);
+	const FnFrame frame (fnum::ad_golem_knock20);
 	// void() ad_golem_knock20 = [ $knock20, ad_golem_knock21 ] {ad_golem_mcharge(4);};
 	QCPP_STATE(246.0f, G->ad_golem_knock21);
 	F(OFS_PARM0) = 4.0f;
@@ -2010,7 +2010,7 @@ void ad_golem_knock20 ()
 void ad_golem_knock21 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_knock21, 3);
+	const FnFrame frame (fnum::ad_golem_knock21);
 	// void() ad_golem_knock21 = [ $knock21, ad_golem_knock22 ] {ad_golem_mcharge(5);};
 	QCPP_STATE(247.0f, G->ad_golem_knock22);
 	F(OFS_PARM0) = 5.0f;
@@ -2021,7 +2021,7 @@ void ad_golem_knock21 ()
 void ad_golem_knock22 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_knock22, 3);
+	const FnFrame frame (fnum::ad_golem_knock22);
 	// void() ad_golem_knock22 = [ $knock22, ad_golem_knock23 ] {ad_golem_mcharge(5);};
 	QCPP_STATE(248.0f, G->ad_golem_knock23);
 	F(OFS_PARM0) = 5.0f;
@@ -2032,7 +2032,7 @@ void ad_golem_knock22 ()
 void ad_golem_knock23 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_knock23, 3);
+	const FnFrame frame (fnum::ad_golem_knock23);
 	// void() ad_golem_knock23 = [ $knock23, ad_golem_knock24 ] {ad_golem_mcharge(5);};
 	QCPP_STATE(249.0f, G->ad_golem_knock24);
 	F(OFS_PARM0) = 5.0f;
@@ -2043,7 +2043,7 @@ void ad_golem_knock23 ()
 void ad_golem_knock24 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_knock24, 3);
+	const FnFrame frame (fnum::ad_golem_knock24);
 	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	int t0;
@@ -2077,7 +2077,7 @@ void ad_golem_knock24 ()
 void ad_golem_footstomp ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_footstomp, 4);
+	const FnFrame frame (fnum::ad_golem_footstomp);
 	const Ent self = game::self ();
 	// void() ad_golem_footstomp = {self.nextthink = time + 0.05;};
 	self.set (&qfields::nextthink, G->time + 0.0500000007f);
@@ -2087,7 +2087,7 @@ void ad_golem_footstomp ()
 void ad_golem_stomp1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stomp1, 2);
+	const FnFrame frame (fnum::ad_golem_stomp1);
 	const Ent self = game::self ();
 	// void() ad_golem_stomp1 = [ $stomp1, ad_golem_stomp2 ] {ad_golem_footstomp();
 	QCPP_STATE(203.0f, G->ad_golem_stomp2);
@@ -2100,7 +2100,7 @@ void ad_golem_stomp1 ()
 void ad_golem_stomp2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stomp2, 2);
+	const FnFrame frame (fnum::ad_golem_stomp2);
 	const Ent self = game::self ();
 	// void() ad_golem_stomp2 = [ $stomp2, ad_golem_stomp3 ] {ad_golem_footstomp();
 	QCPP_STATE(204.0f, G->ad_golem_stomp3);
@@ -2118,7 +2118,7 @@ void ad_golem_stomp2 ()
 void ad_golem_stomp3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stomp3, 2);
+	const FnFrame frame (fnum::ad_golem_stomp3);
 	// void() ad_golem_stomp3 = [ $stomp3, ad_golem_stomp4 ] {ad_golem_footstomp();};
 	QCPP_STATE(205.0f, G->ad_golem_stomp4);
 	QCPP_CALL(569950, 0, qct::ad_golem_footstomp);
@@ -2128,7 +2128,7 @@ void ad_golem_stomp3 ()
 void ad_golem_stomp4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stomp4, 2);
+	const FnFrame frame (fnum::ad_golem_stomp4);
 	// void() ad_golem_stomp4 = [ $stomp4, ad_golem_stomp5 ] {ad_golem_footstomp();};
 	QCPP_STATE(206.0f, G->ad_golem_stomp5);
 	QCPP_CALL(569953, 0, qct::ad_golem_footstomp);
@@ -2138,7 +2138,7 @@ void ad_golem_stomp4 ()
 void ad_golem_stomp5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stomp5, 2);
+	const FnFrame frame (fnum::ad_golem_stomp5);
 	// void() ad_golem_stomp5 = [ $stomp5, ad_golem_stomp6 ] {ad_golem_footstomp();ad_monster_idle_sound();};
 	QCPP_STATE(207.0f, G->ad_golem_stomp6);
 	QCPP_CALL(569956, 0, qct::ad_golem_footstomp);
@@ -2149,7 +2149,7 @@ void ad_golem_stomp5 ()
 void ad_golem_stomp6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stomp6, 2);
+	const FnFrame frame (fnum::ad_golem_stomp6);
 	// void() ad_golem_stomp6 = [ $stomp6, ad_golem_stomp7 ] {ad_golem_footstomp();};
 	QCPP_STATE(208.0f, G->ad_golem_stomp7);
 	QCPP_CALL(569960, 0, qct::ad_golem_footstomp);
@@ -2159,7 +2159,7 @@ void ad_golem_stomp6 ()
 void ad_golem_stomp7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stomp7, 2);
+	const FnFrame frame (fnum::ad_golem_stomp7);
 	// void() ad_golem_stomp7 = [ $stomp7, ad_golem_stomp8 ] {ad_golem_footstomp();};
 	QCPP_STATE(209.0f, G->ad_golem_stomp8);
 	QCPP_CALL(569963, 0, qct::ad_golem_footstomp);
@@ -2169,7 +2169,7 @@ void ad_golem_stomp7 ()
 void ad_golem_stomp8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stomp8, 2);
+	const FnFrame frame (fnum::ad_golem_stomp8);
 	// void() ad_golem_stomp8 = [ $stomp8, ad_golem_stomp9 ] {ad_golem_footstomp();};
 	QCPP_STATE(210.0f, G->ad_golem_stomp9);
 	QCPP_CALL(569966, 0, qct::ad_golem_footstomp);
@@ -2179,7 +2179,7 @@ void ad_golem_stomp8 ()
 void ad_golem_stomp9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stomp9, 2);
+	const FnFrame frame (fnum::ad_golem_stomp9);
 	// void() ad_golem_stomp9 = [ $stomp9, ad_golem_stomp10 ] {ad_golem_footstomp();};
 	QCPP_STATE(211.0f, G->ad_golem_stomp10);
 	QCPP_CALL(569969, 0, qct::ad_golem_footstomp);
@@ -2189,7 +2189,7 @@ void ad_golem_stomp9 ()
 void ad_golem_stomp10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stomp10, 2);
+	const FnFrame frame (fnum::ad_golem_stomp10);
 	// void() ad_golem_stomp10 = [ $stomp10, ad_golem_stomp11 ] {ad_golem_footstomp();};
 	QCPP_STATE(212.0f, G->ad_golem_stomp11);
 	QCPP_CALL(569972, 0, qct::ad_golem_footstomp);
@@ -2199,7 +2199,7 @@ void ad_golem_stomp10 ()
 void ad_golem_stomp11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stomp11, 2);
+	const FnFrame frame (fnum::ad_golem_stomp11);
 	// void() ad_golem_stomp11 = [ $stomp11, ad_golem_stomp12 ] {ad_golem_footstomp();};
 	QCPP_STATE(213.0f, G->ad_golem_stomp12);
 	QCPP_CALL(569975, 0, qct::ad_golem_footstomp);
@@ -2209,7 +2209,7 @@ void ad_golem_stomp11 ()
 void ad_golem_stomp12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stomp12, 2);
+	const FnFrame frame (fnum::ad_golem_stomp12);
 	// void() ad_golem_stomp12 = [ $stomp12, ad_golem_stomp13 ] {ad_golem_footstomp();};
 	QCPP_STATE(214.0f, G->ad_golem_stomp13);
 	QCPP_CALL(569978, 0, qct::ad_golem_footstomp);
@@ -2219,7 +2219,7 @@ void ad_golem_stomp12 ()
 void ad_golem_stomp13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stomp13, 2);
+	const FnFrame frame (fnum::ad_golem_stomp13);
 	// void() ad_golem_stomp13 = [ $stomp13, ad_golem_stomp14 ] {
 	QCPP_STATE(215.0f, G->ad_golem_stomp14);
 	// ad_golem_footstomp(); self.ad_meleehitsound = "golem/groundslam.wav";
@@ -2234,7 +2234,7 @@ void ad_golem_stomp13 ()
 void ad_golem_stomp14 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stomp14, 2);
+	const FnFrame frame (fnum::ad_golem_stomp14);
 	// void() ad_golem_stomp14 = [ $stomp14, ad_golem_stomp15 ] {ad_golem_footstomp();};
 	QCPP_STATE(216.0f, G->ad_golem_stomp15);
 	QCPP_CALL(569992, 0, qct::ad_golem_footstomp);
@@ -2244,7 +2244,7 @@ void ad_golem_stomp14 ()
 void ad_golem_stomp15 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stomp15, 2);
+	const FnFrame frame (fnum::ad_golem_stomp15);
 	// void() ad_golem_stomp15 = [ $stomp15, ad_golem_stomp16 ] {ad_golem_footstomp();};
 	QCPP_STATE(217.0f, G->ad_golem_stomp16);
 	QCPP_CALL(569995, 0, qct::ad_golem_footstomp);
@@ -2254,7 +2254,7 @@ void ad_golem_stomp15 ()
 void ad_golem_stomp16 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stomp16, 2);
+	const FnFrame frame (fnum::ad_golem_stomp16);
 	// void() ad_golem_stomp16 = [ $stomp16, ad_golem_stomp17 ] {ad_golem_footstomp();ad_monster_idle_sound();};
 	QCPP_STATE(218.0f, G->ad_golem_stomp17);
 	QCPP_CALL(569998, 0, qct::ad_golem_footstomp);
@@ -2265,7 +2265,7 @@ void ad_golem_stomp16 ()
 void ad_golem_stomp17 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stomp17, 2);
+	const FnFrame frame (fnum::ad_golem_stomp17);
 	// void() ad_golem_stomp17 = [ $stomp17, ad_golem_stomp18 ] {ad_golem_footstomp();};
 	QCPP_STATE(219.0f, G->ad_golem_stomp18);
 	QCPP_CALL(570002, 0, qct::ad_golem_footstomp);
@@ -2275,7 +2275,7 @@ void ad_golem_stomp17 ()
 void ad_golem_stomp18 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stomp18, 2);
+	const FnFrame frame (fnum::ad_golem_stomp18);
 	// void() ad_golem_stomp18 = [ $stomp18, ad_golem_stomp19 ] {ad_golem_footstomp();};
 	QCPP_STATE(220.0f, G->ad_golem_stomp19);
 	QCPP_CALL(570005, 0, qct::ad_golem_footstomp);
@@ -2285,7 +2285,7 @@ void ad_golem_stomp18 ()
 void ad_golem_stomp19 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stomp19, 2);
+	const FnFrame frame (fnum::ad_golem_stomp19);
 	// void() ad_golem_stomp19 = [ $stomp19, ad_golem_stomp20 ] {ad_golem_footstomp();};
 	QCPP_STATE(221.0f, G->ad_golem_stomp20);
 	QCPP_CALL(570008, 0, qct::ad_golem_footstomp);
@@ -2295,7 +2295,7 @@ void ad_golem_stomp19 ()
 void ad_golem_stomp20 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stomp20, 2);
+	const FnFrame frame (fnum::ad_golem_stomp20);
 	// void() ad_golem_stomp20 = [ $stomp20, ad_golem_stomp21 ] {ad_golem_footstomp();};
 	QCPP_STATE(222.0f, G->ad_golem_stomp21);
 	QCPP_CALL(570011, 0, qct::ad_golem_footstomp);
@@ -2305,7 +2305,7 @@ void ad_golem_stomp20 ()
 void ad_golem_stomp21 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stomp21, 2);
+	const FnFrame frame (fnum::ad_golem_stomp21);
 	// void() ad_golem_stomp21 = [ $stomp21, ad_golem_stomp22 ] {ad_golem_footstomp();};
 	QCPP_STATE(223.0f, G->ad_golem_stomp22);
 	QCPP_CALL(570014, 0, qct::ad_golem_footstomp);
@@ -2315,7 +2315,7 @@ void ad_golem_stomp21 ()
 void ad_golem_stomp22 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stomp22, 2);
+	const FnFrame frame (fnum::ad_golem_stomp22);
 	// void() ad_golem_stomp22 = [ $stomp22, ad_golem_stomp23 ] {ad_golem_footstomp();};
 	QCPP_STATE(224.0f, G->ad_golem_stomp23);
 	QCPP_CALL(570017, 0, qct::ad_golem_footstomp);
@@ -2325,7 +2325,7 @@ void ad_golem_stomp22 ()
 void ad_golem_stomp23 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stomp23, 2);
+	const FnFrame frame (fnum::ad_golem_stomp23);
 	// void() ad_golem_stomp23 = [ $stomp23, ad_golem_stomp24 ] {ad_golem_footstomp();};
 	QCPP_STATE(225.0f, G->ad_golem_stomp24);
 	QCPP_CALL(570020, 0, qct::ad_golem_footstomp);
@@ -2335,7 +2335,7 @@ void ad_golem_stomp23 ()
 void ad_golem_stomp24 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stomp24, 2);
+	const FnFrame frame (fnum::ad_golem_stomp24);
 	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	int t0;
@@ -2370,7 +2370,7 @@ void ad_golem_stomp24 ()
 void ad_golem_melee ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_melee, 5);
+	const FnFrame frame (fnum::ad_golem_melee);
 	const Ent self = game::self ();
 	// if (self.enemy.flags & ad_FL_MONSTER) ad_golem_knock1();
 	if ((float)((int)E(self->enemy)->flags & (int)G->FL_MONSTER_) != 0.0f)
@@ -2405,7 +2405,7 @@ void ad_golem_melee ()
 void ad_golem_rockstorm ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_rockstorm, 2);
+	const FnFrame frame (fnum::ad_golem_rockstorm);
 	const Ent self = game::self ();
 	float ad_shotcount, ad_zpart, t1;
 	int t0;
@@ -2444,7 +2444,7 @@ void ad_golem_rockstorm ()
 	}
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(ad_shotcount > 0.0f)) break;
 		// ad_yrand = (ad_crandom()*30)*v_right;
 		t0 = QI(qc::ad_crandom() * 30.0f);
@@ -2480,7 +2480,7 @@ void ad_golem_rockstorm ()
 void ad_golem_magtime ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_magtime, 4);
+	const FnFrame frame (fnum::ad_golem_magtime);
 	const Ent self = game::self ();
 	// void() ad_golem_magtime = {self.nextthink = time + 0.05;};
 	self.set (&qfields::nextthink, G->time + 0.0500000007f);
@@ -2490,7 +2490,7 @@ void ad_golem_magtime ()
 void ad_golem_magic1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_magic1, 2);
+	const FnFrame frame (fnum::ad_golem_magic1);
 	const Ent self = game::self ();
 	// void() ad_golem_magic1 = [ $magic1, ad_golem_magic2 ] {ad_golem_magtime();ad_ai_face();
 	QCPP_STATE(179.0f, G->ad_golem_magic2);
@@ -2507,7 +2507,7 @@ void ad_golem_magic1 ()
 void ad_golem_magic2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_magic2, 2);
+	const FnFrame frame (fnum::ad_golem_magic2);
 	// void() ad_golem_magic2 = [ $magic2, ad_golem_magic3 ] {ad_golem_magtime();};
 	QCPP_STATE(180.0f, G->ad_golem_magic3);
 	QCPP_CALL(570157, 0, qct::ad_golem_magtime);
@@ -2517,7 +2517,7 @@ void ad_golem_magic2 ()
 void ad_golem_magic3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_magic3, 2);
+	const FnFrame frame (fnum::ad_golem_magic3);
 	// void() ad_golem_magic3 = [ $magic3, ad_golem_magic4 ] {ad_golem_magtime();ad_ai_face();};
 	QCPP_STATE(181.0f, G->ad_golem_magic4);
 	QCPP_CALL(570160, 0, qct::ad_golem_magtime);
@@ -2528,7 +2528,7 @@ void ad_golem_magic3 ()
 void ad_golem_magic4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_magic4, 2);
+	const FnFrame frame (fnum::ad_golem_magic4);
 	// void() ad_golem_magic4 = [ $magic4, ad_golem_magic5 ] {ad_golem_magtime();};
 	QCPP_STATE(182.0f, G->ad_golem_magic5);
 	QCPP_CALL(570164, 0, qct::ad_golem_magtime);
@@ -2538,7 +2538,7 @@ void ad_golem_magic4 ()
 void ad_golem_magic5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_magic5, 2);
+	const FnFrame frame (fnum::ad_golem_magic5);
 	// void() ad_golem_magic5 = [ $magic5, ad_golem_magic6 ] {ad_golem_magtime();ad_ai_face();};
 	QCPP_STATE(183.0f, G->ad_golem_magic6);
 	QCPP_CALL(570167, 0, qct::ad_golem_magtime);
@@ -2549,7 +2549,7 @@ void ad_golem_magic5 ()
 void ad_golem_magic6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_magic6, 2);
+	const FnFrame frame (fnum::ad_golem_magic6);
 	// void() ad_golem_magic6 = [ $magic6, ad_golem_magic7 ] {ad_golem_magtime();};
 	QCPP_STATE(184.0f, G->ad_golem_magic7);
 	QCPP_CALL(570171, 0, qct::ad_golem_magtime);
@@ -2559,7 +2559,7 @@ void ad_golem_magic6 ()
 void ad_golem_magic7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_magic7, 2);
+	const FnFrame frame (fnum::ad_golem_magic7);
 	// void() ad_golem_magic7 = [ $magic7, ad_golem_magic8 ] {ad_golem_magtime();ad_ai_face();};
 	QCPP_STATE(185.0f, G->ad_golem_magic8);
 	QCPP_CALL(570174, 0, qct::ad_golem_magtime);
@@ -2570,7 +2570,7 @@ void ad_golem_magic7 ()
 void ad_golem_magic8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_magic8, 2);
+	const FnFrame frame (fnum::ad_golem_magic8);
 	// void() ad_golem_magic8 = [ $magic8, ad_golem_magic9 ] {ad_golem_magtime();};
 	QCPP_STATE(186.0f, G->ad_golem_magic9);
 	QCPP_CALL(570178, 0, qct::ad_golem_magtime);
@@ -2580,7 +2580,7 @@ void ad_golem_magic8 ()
 void ad_golem_magic9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_magic9, 2);
+	const FnFrame frame (fnum::ad_golem_magic9);
 	// void() ad_golem_magic9 = [ $magic9, ad_golem_magic10 ] {ad_golem_magtime();ad_ai_face();};
 	QCPP_STATE(187.0f, G->ad_golem_magic10);
 	QCPP_CALL(570181, 0, qct::ad_golem_magtime);
@@ -2591,7 +2591,7 @@ void ad_golem_magic9 ()
 void ad_golem_magic10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_magic10, 2);
+	const FnFrame frame (fnum::ad_golem_magic10);
 	// void() ad_golem_magic10 = [ $magic10, ad_golem_magic11 ] {ad_golem_magtime();};
 	QCPP_STATE(188.0f, G->ad_golem_magic11);
 	QCPP_CALL(570185, 0, qct::ad_golem_magtime);
@@ -2601,7 +2601,7 @@ void ad_golem_magic10 ()
 void ad_golem_magic11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_magic11, 2);
+	const FnFrame frame (fnum::ad_golem_magic11);
 	// void() ad_golem_magic11 = [ $magic11, ad_golem_magic12 ] {ad_golem_magtime();ad_ai_face();};
 	QCPP_STATE(189.0f, G->ad_golem_magic12);
 	QCPP_CALL(570188, 0, qct::ad_golem_magtime);
@@ -2612,7 +2612,7 @@ void ad_golem_magic11 ()
 void ad_golem_magic12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_magic12, 2);
+	const FnFrame frame (fnum::ad_golem_magic12);
 	// void() ad_golem_magic12 = [ $magic12, ad_golem_magic13 ] {ad_golem_magtime();};
 	QCPP_STATE(190.0f, G->ad_golem_magic13);
 	QCPP_CALL(570192, 0, qct::ad_golem_magtime);
@@ -2622,7 +2622,7 @@ void ad_golem_magic12 ()
 void ad_golem_magic13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_magic13, 4);
+	const FnFrame frame (fnum::ad_golem_magic13);
 	bool t0;
 	// void() ad_golem_magic13 = [ $magic13, ad_golem_magic14 ] {
 	QCPP_STATE(191.0f, G->ad_golem_magic14);
@@ -2641,7 +2641,7 @@ void ad_golem_magic13 ()
 void ad_golem_magic14 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_magic14, 2);
+	const FnFrame frame (fnum::ad_golem_magic14);
 	// void() ad_golem_magic14 = [ $magic14, ad_golem_magic15 ] {ad_golem_magtime();};
 	QCPP_STATE(192.0f, G->ad_golem_magic15);
 	QCPP_CALL(570205, 0, qct::ad_golem_magtime);
@@ -2651,7 +2651,7 @@ void ad_golem_magic14 ()
 void ad_golem_magic15 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_magic15, 2);
+	const FnFrame frame (fnum::ad_golem_magic15);
 	// void() ad_golem_magic15 = [ $magic15, ad_golem_magic16 ] {ad_golem_magtime();ad_golem_rockstorm();};
 	QCPP_STATE(193.0f, G->ad_golem_magic16);
 	QCPP_CALL(570208, 0, qct::ad_golem_magtime);
@@ -2662,7 +2662,7 @@ void ad_golem_magic15 ()
 void ad_golem_magic16 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_magic16, 2);
+	const FnFrame frame (fnum::ad_golem_magic16);
 	// void() ad_golem_magic16 = [ $magic16, ad_golem_magic17 ] {ad_golem_magtime();};
 	QCPP_STATE(194.0f, G->ad_golem_magic17);
 	QCPP_CALL(570212, 0, qct::ad_golem_magtime);
@@ -2672,7 +2672,7 @@ void ad_golem_magic16 ()
 void ad_golem_magic17 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_magic17, 2);
+	const FnFrame frame (fnum::ad_golem_magic17);
 	// void() ad_golem_magic17 = [ $magic17, ad_golem_magic18 ] {ad_golem_magtime();ad_golem_rockstorm();};
 	QCPP_STATE(195.0f, G->ad_golem_magic18);
 	QCPP_CALL(570215, 0, qct::ad_golem_magtime);
@@ -2683,7 +2683,7 @@ void ad_golem_magic17 ()
 void ad_golem_magic18 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_magic18, 2);
+	const FnFrame frame (fnum::ad_golem_magic18);
 	// void() ad_golem_magic18 = [ $magic18, ad_golem_magic19 ] {ad_golem_magtime();};
 	QCPP_STATE(196.0f, G->ad_golem_magic19);
 	QCPP_CALL(570219, 0, qct::ad_golem_magtime);
@@ -2693,7 +2693,7 @@ void ad_golem_magic18 ()
 void ad_golem_magic19 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_magic19, 2);
+	const FnFrame frame (fnum::ad_golem_magic19);
 	// void() ad_golem_magic19 = [ $magic19, ad_golem_magic20 ] {ad_golem_magtime();ad_golem_rockstorm();};
 	QCPP_STATE(197.0f, G->ad_golem_magic20);
 	QCPP_CALL(570222, 0, qct::ad_golem_magtime);
@@ -2704,7 +2704,7 @@ void ad_golem_magic19 ()
 void ad_golem_magic20 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_magic20, 2);
+	const FnFrame frame (fnum::ad_golem_magic20);
 	// void() ad_golem_magic20 = [ $magic20, ad_golem_magic21 ] {ad_golem_magtime();};
 	QCPP_STATE(198.0f, G->ad_golem_magic21);
 	QCPP_CALL(570226, 0, qct::ad_golem_magtime);
@@ -2714,7 +2714,7 @@ void ad_golem_magic20 ()
 void ad_golem_magic21 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_magic21, 2);
+	const FnFrame frame (fnum::ad_golem_magic21);
 	// void() ad_golem_magic21 = [ $magic21, ad_golem_magic22 ] {ad_golem_magtime();ad_golem_rockstorm();};
 	QCPP_STATE(199.0f, G->ad_golem_magic22);
 	QCPP_CALL(570229, 0, qct::ad_golem_magtime);
@@ -2725,7 +2725,7 @@ void ad_golem_magic21 ()
 void ad_golem_magic22 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_magic22, 2);
+	const FnFrame frame (fnum::ad_golem_magic22);
 	// void() ad_golem_magic22 = [ $magic22, ad_golem_magic23 ] {ad_golem_magtime();};
 	QCPP_STATE(200.0f, G->ad_golem_magic23);
 	QCPP_CALL(570233, 0, qct::ad_golem_magtime);
@@ -2735,7 +2735,7 @@ void ad_golem_magic22 ()
 void ad_golem_magic23 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_magic23, 2);
+	const FnFrame frame (fnum::ad_golem_magic23);
 	// void() ad_golem_magic23 = [ $magic23, ad_golem_magic24 ] {ad_golem_magtime();};
 	QCPP_STATE(201.0f, G->ad_golem_magic24);
 	QCPP_CALL(570236, 0, qct::ad_golem_magtime);
@@ -2745,7 +2745,7 @@ void ad_golem_magic23 ()
 void ad_golem_magic24 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_magic24, 2);
+	const FnFrame frame (fnum::ad_golem_magic24);
 	// void() ad_golem_magic24 = [ $magic24, ad_golem_run1 ] {ad_golem_magtime();};
 	QCPP_STATE(202.0f, G->ad_golem_run1);
 	QCPP_CALL(570239, 0, qct::ad_golem_magtime);
@@ -2755,7 +2755,7 @@ void ad_golem_magic24 ()
 void ad_golem_painA1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_painA1, 2);
+	const FnFrame frame (fnum::ad_golem_painA1);
 	// void()  ad_golem_painA1 =[ $birth8, ad_golem_painA2 ] {};
 	QCPP_STATE(42.0f, G->ad_golem_painA2);
 }
@@ -2764,7 +2764,7 @@ void ad_golem_painA1 ()
 void ad_golem_painA2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_painA2, 2);
+	const FnFrame frame (fnum::ad_golem_painA2);
 	// void()  ad_golem_painA2 =[ $birth10, ad_golem_painA3 ] {};
 	QCPP_STATE(44.0f, G->ad_golem_painA3);
 }
@@ -2773,7 +2773,7 @@ void ad_golem_painA2 ()
 void ad_golem_painA3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_painA3, 2);
+	const FnFrame frame (fnum::ad_golem_painA3);
 	// void()  ad_golem_painA3 =[ $birth12, ad_golem_painA4 ] {};
 	QCPP_STATE(46.0f, G->ad_golem_painA4);
 }
@@ -2782,7 +2782,7 @@ void ad_golem_painA3 ()
 void ad_golem_painA4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_painA4, 2);
+	const FnFrame frame (fnum::ad_golem_painA4);
 	// void()  ad_golem_painA4 =[ $birth14, ad_golem_painA5 ] {};
 	QCPP_STATE(48.0f, G->ad_golem_painA5);
 }
@@ -2791,7 +2791,7 @@ void ad_golem_painA4 ()
 void ad_golem_painA5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_painA5, 2);
+	const FnFrame frame (fnum::ad_golem_painA5);
 	// void()  ad_golem_painA5 =[ $birth16, ad_golem_run1 ] {};
 	QCPP_STATE(50.0f, G->ad_golem_run1);
 }
@@ -2800,7 +2800,7 @@ void ad_golem_painA5 ()
 void ad_golem_painB1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_painB1, 2);
+	const FnFrame frame (fnum::ad_golem_painB1);
 	// void()  ad_golem_painB1 =[ $birth8, ad_golem_painB2 ] {};
 	QCPP_STATE(42.0f, G->ad_golem_painB2);
 }
@@ -2809,7 +2809,7 @@ void ad_golem_painB1 ()
 void ad_golem_painB2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_painB2, 2);
+	const FnFrame frame (fnum::ad_golem_painB2);
 	// void()  ad_golem_painB2 =[ $birth9, ad_golem_painB3 ] {};
 	QCPP_STATE(43.0f, G->ad_golem_painB3);
 }
@@ -2818,7 +2818,7 @@ void ad_golem_painB2 ()
 void ad_golem_painB3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_painB3, 2);
+	const FnFrame frame (fnum::ad_golem_painB3);
 	// void()  ad_golem_painB3 =[ $birth10, ad_golem_painB4 ] {};
 	QCPP_STATE(44.0f, G->ad_golem_painB4);
 }
@@ -2827,7 +2827,7 @@ void ad_golem_painB3 ()
 void ad_golem_painB4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_painB4, 2);
+	const FnFrame frame (fnum::ad_golem_painB4);
 	// void()  ad_golem_painB4 =[ $birth11, ad_golem_painB5 ] {};
 	QCPP_STATE(45.0f, G->ad_golem_painB5);
 }
@@ -2836,7 +2836,7 @@ void ad_golem_painB4 ()
 void ad_golem_painB5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_painB5, 2);
+	const FnFrame frame (fnum::ad_golem_painB5);
 	// void()  ad_golem_painB5 =[ $birth12, ad_golem_painB6 ] {};
 	QCPP_STATE(46.0f, G->ad_golem_painB6);
 }
@@ -2845,7 +2845,7 @@ void ad_golem_painB5 ()
 void ad_golem_painB6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_painB6, 2);
+	const FnFrame frame (fnum::ad_golem_painB6);
 	// void()  ad_golem_painB6 =[ $birth13, ad_golem_painB7 ] {};
 	QCPP_STATE(47.0f, G->ad_golem_painB7);
 }
@@ -2854,7 +2854,7 @@ void ad_golem_painB6 ()
 void ad_golem_painB7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_painB7, 2);
+	const FnFrame frame (fnum::ad_golem_painB7);
 	// void()  ad_golem_painB7 =[ $birth14, ad_golem_painB8 ] {};
 	QCPP_STATE(48.0f, G->ad_golem_painB8);
 }
@@ -2863,7 +2863,7 @@ void ad_golem_painB7 ()
 void ad_golem_painB8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_painB8, 2);
+	const FnFrame frame (fnum::ad_golem_painB8);
 	// void()  ad_golem_painB8 =[ $birth15, ad_golem_painB9 ] {};
 	QCPP_STATE(49.0f, G->ad_golem_painB9);
 }
@@ -2872,7 +2872,7 @@ void ad_golem_painB8 ()
 void ad_golem_painB9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_painB9, 2);
+	const FnFrame frame (fnum::ad_golem_painB9);
 	// void()  ad_golem_painB9 =[ $birth16, ad_golem_run1 ] {};
 	QCPP_STATE(50.0f, G->ad_golem_run1);
 }
@@ -2881,7 +2881,7 @@ void ad_golem_painB9 ()
 void ad_golem_pain (int, int ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_pain, 3);
+	const FnFrame frame (fnum::ad_golem_pain);
 	const Ent self = game::self ();
 	float t0;
 	// ad_monster_pain_check(ad_attacker, ad_damage);
@@ -2933,7 +2933,7 @@ s570310:
 void ad_golem_death1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_death1, 2);
+	const FnFrame frame (fnum::ad_golem_death1);
 	// void() ad_golem_death1 = [ $death1, ad_golem_death2 ] {};
 	QCPP_STATE(157.0f, G->ad_golem_death2);
 }
@@ -2942,7 +2942,7 @@ void ad_golem_death1 ()
 void ad_golem_death2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_death2, 2);
+	const FnFrame frame (fnum::ad_golem_death2);
 	// void() ad_golem_death2 = [ $death2, ad_golem_death3 ] {};
 	QCPP_STATE(158.0f, G->ad_golem_death3);
 }
@@ -2951,7 +2951,7 @@ void ad_golem_death2 ()
 void ad_golem_death3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_death3, 3);
+	const FnFrame frame (fnum::ad_golem_death3);
 	const Ent self = game::self ();
 	// void() ad_golem_death3 = [ $death3, ad_golem_death4 ] {ad_ai_forward(1);self.solid = ad_SOLID_NOT;};
 	QCPP_STATE(159.0f, G->ad_golem_death4);
@@ -2963,7 +2963,7 @@ void ad_golem_death3 ()
 void ad_golem_death4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_death4, 3);
+	const FnFrame frame (fnum::ad_golem_death4);
 	// void() ad_golem_death4 = [ $death4, ad_golem_death5 ] {ad_ai_forward(3);};
 	QCPP_STATE(160.0f, G->ad_golem_death5);
 	F(OFS_PARM0) = 3.0f;
@@ -2974,7 +2974,7 @@ void ad_golem_death4 ()
 void ad_golem_death5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_death5, 3);
+	const FnFrame frame (fnum::ad_golem_death5);
 	// void() ad_golem_death5 = [ $death5, ad_golem_death6 ] {ad_ai_forward(3);};
 	QCPP_STATE(161.0f, G->ad_golem_death6);
 	F(OFS_PARM0) = 3.0f;
@@ -2985,7 +2985,7 @@ void ad_golem_death5 ()
 void ad_golem_death6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_death6, 3);
+	const FnFrame frame (fnum::ad_golem_death6);
 	// void() ad_golem_death6 = [ $death6, ad_golem_death7 ] {ad_ai_forward(6);};
 	QCPP_STATE(162.0f, G->ad_golem_death7);
 	F(OFS_PARM0) = 6.0f;
@@ -2996,7 +2996,7 @@ void ad_golem_death6 ()
 void ad_golem_death7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_death7, 3);
+	const FnFrame frame (fnum::ad_golem_death7);
 	// void() ad_golem_death7 = [ $death7, ad_golem_death8 ] {ad_ai_forward(8);ad_monster_footstep(ad_FALSE);};
 	QCPP_STATE(163.0f, G->ad_golem_death8);
 	F(OFS_PARM0) = 8.0f;
@@ -3009,7 +3009,7 @@ void ad_golem_death7 ()
 void ad_golem_death8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_death8, 3);
+	const FnFrame frame (fnum::ad_golem_death8);
 	// void() ad_golem_death8 = [ $death8, ad_golem_death9 ] {ad_ai_forward(6);};
 	QCPP_STATE(164.0f, G->ad_golem_death9);
 	F(OFS_PARM0) = 6.0f;
@@ -3020,7 +3020,7 @@ void ad_golem_death8 ()
 void ad_golem_death9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_death9, 2);
+	const FnFrame frame (fnum::ad_golem_death9);
 	// void() ad_golem_death9 = [ $death9, ad_golem_death10] {};
 	QCPP_STATE(165.0f, G->ad_golem_death10);
 }
@@ -3029,7 +3029,7 @@ void ad_golem_death9 ()
 void ad_golem_death10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_death10, 2);
+	const FnFrame frame (fnum::ad_golem_death10);
 	// void() ad_golem_death10 = [ $death10, ad_golem_death11] {};
 	QCPP_STATE(166.0f, G->ad_golem_death11);
 }
@@ -3038,7 +3038,7 @@ void ad_golem_death10 ()
 void ad_golem_death11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_death11, 2);
+	const FnFrame frame (fnum::ad_golem_death11);
 	// void() ad_golem_death11 = [ $death11, ad_golem_death12] {};
 	QCPP_STATE(167.0f, G->ad_golem_death12);
 }
@@ -3047,7 +3047,7 @@ void ad_golem_death11 ()
 void ad_golem_death12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_death12, 2);
+	const FnFrame frame (fnum::ad_golem_death12);
 	// void() ad_golem_death12 = [ $death12, ad_golem_death13] {};
 	QCPP_STATE(168.0f, G->ad_golem_death13);
 }
@@ -3056,7 +3056,7 @@ void ad_golem_death12 ()
 void ad_golem_death13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_death13, 2);
+	const FnFrame frame (fnum::ad_golem_death13);
 	// void() ad_golem_death13 = [ $death13, ad_golem_death14] {};
 	QCPP_STATE(169.0f, G->ad_golem_death14);
 }
@@ -3065,7 +3065,7 @@ void ad_golem_death13 ()
 void ad_golem_death14 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_death14, 2);
+	const FnFrame frame (fnum::ad_golem_death14);
 	// void() ad_golem_death14 = [ $death14, ad_golem_death15] {};
 	QCPP_STATE(170.0f, G->ad_golem_death15);
 }
@@ -3074,7 +3074,7 @@ void ad_golem_death14 ()
 void ad_golem_death15 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_death15, 3);
+	const FnFrame frame (fnum::ad_golem_death15);
 	// void() ad_golem_death15 = [ $death15, ad_golem_death16] {ad_ai_forward(2);};
 	QCPP_STATE(171.0f, G->ad_golem_death16);
 	F(OFS_PARM0) = 2.0f;
@@ -3085,7 +3085,7 @@ void ad_golem_death15 ()
 void ad_golem_death16 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_death16, 3);
+	const FnFrame frame (fnum::ad_golem_death16);
 	// void() ad_golem_death16 = [ $death16, ad_golem_death17] {ad_ai_forward(2);};
 	QCPP_STATE(172.0f, G->ad_golem_death17);
 	F(OFS_PARM0) = 2.0f;
@@ -3096,7 +3096,7 @@ void ad_golem_death16 ()
 void ad_golem_death17 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_death17, 3);
+	const FnFrame frame (fnum::ad_golem_death17);
 	// void() ad_golem_death17 = [ $death17, ad_golem_death18] {ad_ai_forward(2);};
 	QCPP_STATE(173.0f, G->ad_golem_death18);
 	F(OFS_PARM0) = 2.0f;
@@ -3107,7 +3107,7 @@ void ad_golem_death17 ()
 void ad_golem_death18 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_death18, 3);
+	const FnFrame frame (fnum::ad_golem_death18);
 	// void() ad_golem_death18 = [ $death18, ad_golem_death19] {ad_ai_forward(2);};
 	QCPP_STATE(174.0f, G->ad_golem_death19);
 	F(OFS_PARM0) = 2.0f;
@@ -3118,7 +3118,7 @@ void ad_golem_death18 ()
 void ad_golem_death19 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_death19, 3);
+	const FnFrame frame (fnum::ad_golem_death19);
 	// void() ad_golem_death19 = [ $death19, ad_golem_death20] {ad_ai_forward(2);};
 	QCPP_STATE(175.0f, G->ad_golem_death20);
 	F(OFS_PARM0) = 2.0f;
@@ -3129,7 +3129,7 @@ void ad_golem_death19 ()
 void ad_golem_death20 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_death20, 3);
+	const FnFrame frame (fnum::ad_golem_death20);
 	// void() ad_golem_death20 = [ $death20, ad_golem_death21] {ad_ai_forward(2);};
 	QCPP_STATE(176.0f, G->ad_golem_death21);
 	F(OFS_PARM0) = 2.0f;
@@ -3140,7 +3140,7 @@ void ad_golem_death20 ()
 void ad_golem_death21 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_death21, 3);
+	const FnFrame frame (fnum::ad_golem_death21);
 	// void() ad_golem_death21 = [ $death21, ad_golem_death22] {ad_ai_forward(2);ad_monster_death_postcheck();};
 	QCPP_STATE(177.0f, G->ad_golem_death22);
 	F(OFS_PARM0) = 2.0f;
@@ -3152,7 +3152,7 @@ void ad_golem_death21 ()
 void ad_golem_death22 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_death22, 2);
+	const FnFrame frame (fnum::ad_golem_death22);
 	// void() ad_golem_death22 = [ $death22, ad_golem_death22] {ad_monster_deadbody_check();};
 	QCPP_STATE(178.0f, G->ad_golem_death22);
 	QCPP_CALL(570385, 0, qct::ad_monster_deadbody_check);
@@ -3162,7 +3162,7 @@ void ad_golem_death22 ()
 void ad_golem_die ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_die, 1);
+	const FnFrame frame (fnum::ad_golem_die);
 	// ad_monster_death_precheck();
 	qc::ad_monster_death_precheck();
 	// ad_SpawnProjectileSmoke(self.origin, 200, 50, 150);
@@ -3186,7 +3186,7 @@ void ad_golem_die ()
 void ad_golem_birth ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_birth, 1);
+	const FnFrame frame (fnum::ad_golem_birth);
 	const Ent self = game::self ();
 	float t0;
 	// if (random() < 0.8) ad_SpawnProjectileSmoke(self.origin, 200, 50, 250);
@@ -3204,7 +3204,7 @@ void ad_golem_birth ()
 void ad_golem_wakefinished ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_wakefinished, 4);
+	const FnFrame frame (fnum::ad_golem_wakefinished);
 	const Ent self = game::self ();
 	// if (self.spawnflags & ad_MON_STATUE)
 	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
@@ -3247,7 +3247,7 @@ void ad_golem_wakefinished ()
 void ad_golem_wake1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_wake1, 2);
+	const FnFrame frame (fnum::ad_golem_wake1);
 	// void() ad_golem_wake1 =[ $birth1, ad_golem_wake2 ] {ad_golem_birth();
 	QCPP_STATE(35.0f, G->ad_golem_wake2);
 	QCPP_CALL(570460, 0, qct::ad_golem_birth);
@@ -3264,7 +3264,7 @@ void ad_golem_wake1 ()
 void ad_golem_wake2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_wake2, 2);
+	const FnFrame frame (fnum::ad_golem_wake2);
 	// void() ad_golem_wake2 =[ $birth2, ad_golem_wake3 ] {ad_golem_birth();ad_ai_forward(2);};
 	QCPP_STATE(36.0f, G->ad_golem_wake3);
 	QCPP_CALL(570469, 0, qct::ad_golem_birth);
@@ -3276,7 +3276,7 @@ void ad_golem_wake2 ()
 void ad_golem_wake3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_wake3, 2);
+	const FnFrame frame (fnum::ad_golem_wake3);
 	// void() ad_golem_wake3 =[ $birth3, ad_golem_wake4 ] {ad_golem_birth();ad_ai_forward(3);};
 	QCPP_STATE(37.0f, G->ad_golem_wake4);
 	QCPP_CALL(570474, 0, qct::ad_golem_birth);
@@ -3288,7 +3288,7 @@ void ad_golem_wake3 ()
 void ad_golem_wake4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_wake4, 2);
+	const FnFrame frame (fnum::ad_golem_wake4);
 	// void() ad_golem_wake4 =[ $birth4, ad_golem_wake5 ] {ad_golem_birth();ad_ai_forward(4);};
 	QCPP_STATE(38.0f, G->ad_golem_wake5);
 	QCPP_CALL(570479, 0, qct::ad_golem_birth);
@@ -3300,7 +3300,7 @@ void ad_golem_wake4 ()
 void ad_golem_wake5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_wake5, 2);
+	const FnFrame frame (fnum::ad_golem_wake5);
 	// void() ad_golem_wake5 =[ $birth5, ad_golem_wake6 ] {ad_golem_birth();ad_ai_forward(3);};
 	QCPP_STATE(39.0f, G->ad_golem_wake6);
 	QCPP_CALL(570484, 0, qct::ad_golem_birth);
@@ -3312,7 +3312,7 @@ void ad_golem_wake5 ()
 void ad_golem_wake6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_wake6, 2);
+	const FnFrame frame (fnum::ad_golem_wake6);
 	// void() ad_golem_wake6 =[ $birth6, ad_golem_wake7 ] {ad_golem_birth();ad_ai_forward(3);};
 	QCPP_STATE(40.0f, G->ad_golem_wake7);
 	QCPP_CALL(570489, 0, qct::ad_golem_birth);
@@ -3324,7 +3324,7 @@ void ad_golem_wake6 ()
 void ad_golem_wake7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_wake7, 2);
+	const FnFrame frame (fnum::ad_golem_wake7);
 	// void() ad_golem_wake7 =[ $birth7, ad_golem_wake8 ] {ad_golem_birth();ad_ai_forward(1);};
 	QCPP_STATE(41.0f, G->ad_golem_wake8);
 	QCPP_CALL(570494, 0, qct::ad_golem_birth);
@@ -3336,7 +3336,7 @@ void ad_golem_wake7 ()
 void ad_golem_wake8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_wake8, 2);
+	const FnFrame frame (fnum::ad_golem_wake8);
 	// void() ad_golem_wake8 =[ $birth8, ad_golem_wake9 ] {ad_golem_birth();ad_monster_footstep(ad_FALSE);};
 	QCPP_STATE(42.0f, G->ad_golem_wake9);
 	QCPP_CALL(570499, 0, qct::ad_golem_birth);
@@ -3348,7 +3348,7 @@ void ad_golem_wake8 ()
 void ad_golem_wake9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_wake9, 2);
+	const FnFrame frame (fnum::ad_golem_wake9);
 	// void() ad_golem_wake9 =[ $birth9, ad_golem_wake10 ] {ad_golem_birth();};
 	QCPP_STATE(43.0f, G->ad_golem_wake10);
 	QCPP_CALL(570504, 0, qct::ad_golem_birth);
@@ -3358,7 +3358,7 @@ void ad_golem_wake9 ()
 void ad_golem_wake10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_wake10, 2);
+	const FnFrame frame (fnum::ad_golem_wake10);
 	// void() ad_golem_wake10 =[ $birth10, ad_golem_wake11 ] {ad_golem_birth();};
 	QCPP_STATE(44.0f, G->ad_golem_wake11);
 	QCPP_CALL(570507, 0, qct::ad_golem_birth);
@@ -3368,7 +3368,7 @@ void ad_golem_wake10 ()
 void ad_golem_wake11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_wake11, 2);
+	const FnFrame frame (fnum::ad_golem_wake11);
 	// void() ad_golem_wake11 =[ $birth11, ad_golem_wake12 ] {ad_golem_birth();ad_monster_idle_sound();};
 	QCPP_STATE(45.0f, G->ad_golem_wake12);
 	QCPP_CALL(570510, 0, qct::ad_golem_birth);
@@ -3379,7 +3379,7 @@ void ad_golem_wake11 ()
 void ad_golem_wake12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_wake12, 2);
+	const FnFrame frame (fnum::ad_golem_wake12);
 	// void() ad_golem_wake12 =[ $birth12, ad_golem_wake13 ] {ad_golem_birth();};
 	QCPP_STATE(46.0f, G->ad_golem_wake13);
 	QCPP_CALL(570514, 0, qct::ad_golem_birth);
@@ -3389,7 +3389,7 @@ void ad_golem_wake12 ()
 void ad_golem_wake13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_wake13, 2);
+	const FnFrame frame (fnum::ad_golem_wake13);
 	// void() ad_golem_wake13 =[ $birth13, ad_golem_wake14 ] {ad_golem_birth();};
 	QCPP_STATE(47.0f, G->ad_golem_wake14);
 	QCPP_CALL(570517, 0, qct::ad_golem_birth);
@@ -3399,7 +3399,7 @@ void ad_golem_wake13 ()
 void ad_golem_wake14 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_wake14, 2);
+	const FnFrame frame (fnum::ad_golem_wake14);
 	// void() ad_golem_wake14 =[ $birth14, ad_golem_wake15 ] {ad_golem_birth();};
 	QCPP_STATE(48.0f, G->ad_golem_wake15);
 	QCPP_CALL(570520, 0, qct::ad_golem_birth);
@@ -3409,7 +3409,7 @@ void ad_golem_wake14 ()
 void ad_golem_wake15 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_wake15, 2);
+	const FnFrame frame (fnum::ad_golem_wake15);
 	// void() ad_golem_wake15 =[ $birth15, ad_golem_wake16 ] {ad_golem_birth();};
 	QCPP_STATE(49.0f, G->ad_golem_wake16);
 	QCPP_CALL(570523, 0, qct::ad_golem_birth);
@@ -3419,7 +3419,7 @@ void ad_golem_wake15 ()
 void ad_golem_wake16 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_wake16, 2);
+	const FnFrame frame (fnum::ad_golem_wake16);
 	// void() ad_golem_wake16 =[ $birth16, ad_golem_tranB1 ] {ad_golem_birth();};
 	QCPP_STATE(50.0f, G->ad_golem_tranB1);
 	QCPP_CALL(570526, 0, qct::ad_golem_birth);
@@ -3429,7 +3429,7 @@ void ad_golem_wake16 ()
 void ad_golem_tranB1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_tranB1, 2);
+	const FnFrame frame (fnum::ad_golem_tranB1);
 	// void() ad_golem_tranB1 = [ $tranB1, ad_golem_tranB2 ] {ad_golem_birth();ad_ai_forward(5);};
 	QCPP_STATE(22.0f, G->ad_golem_tranB2);
 	QCPP_CALL(570529, 0, qct::ad_golem_birth);
@@ -3441,7 +3441,7 @@ void ad_golem_tranB1 ()
 void ad_golem_tranB2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_tranB2, 2);
+	const FnFrame frame (fnum::ad_golem_tranB2);
 	// void() ad_golem_tranB2 = [ $tranB2, ad_golem_tranB3 ] {ad_golem_birth();ad_ai_forward(5);};
 	QCPP_STATE(23.0f, G->ad_golem_tranB3);
 	QCPP_CALL(570534, 0, qct::ad_golem_birth);
@@ -3453,7 +3453,7 @@ void ad_golem_tranB2 ()
 void ad_golem_tranB3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_tranB3, 2);
+	const FnFrame frame (fnum::ad_golem_tranB3);
 	// void() ad_golem_tranB3 = [ $tranB3, ad_golem_tranB4 ] {ad_golem_birth();ad_ai_forward(5);ad_monster_idle_sound();};
 	QCPP_STATE(24.0f, G->ad_golem_tranB4);
 	QCPP_CALL(570539, 0, qct::ad_golem_birth);
@@ -3466,7 +3466,7 @@ void ad_golem_tranB3 ()
 void ad_golem_tranB4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_tranB4, 2);
+	const FnFrame frame (fnum::ad_golem_tranB4);
 	// void() ad_golem_tranB4 = [ $tranB4, ad_golem_tranB5 ] {ad_golem_birth();ad_ai_forward(5);};
 	QCPP_STATE(25.0f, G->ad_golem_tranB5);
 	QCPP_CALL(570545, 0, qct::ad_golem_birth);
@@ -3478,7 +3478,7 @@ void ad_golem_tranB4 ()
 void ad_golem_tranB5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_tranB5, 2);
+	const FnFrame frame (fnum::ad_golem_tranB5);
 	// void() ad_golem_tranB5 = [ $tranB5, ad_golem_tranB6 ] {ad_golem_birth();ad_ai_forward(5);};
 	QCPP_STATE(26.0f, G->ad_golem_tranB6);
 	QCPP_CALL(570550, 0, qct::ad_golem_birth);
@@ -3490,7 +3490,7 @@ void ad_golem_tranB5 ()
 void ad_golem_tranB6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_tranB6, 2);
+	const FnFrame frame (fnum::ad_golem_tranB6);
 	// void() ad_golem_tranB6 = [ $tranB6, ad_golem_tranB7 ] {ad_golem_birth();ad_ai_forward(5);};
 	QCPP_STATE(27.0f, G->ad_golem_tranB7);
 	QCPP_CALL(570555, 0, qct::ad_golem_birth);
@@ -3502,7 +3502,7 @@ void ad_golem_tranB6 ()
 void ad_golem_tranB7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_tranB7, 2);
+	const FnFrame frame (fnum::ad_golem_tranB7);
 	// void() ad_golem_tranB7 = [ $tranB7, ad_golem_tranB8 ] {ad_golem_birth();ad_ai_forward(5);ad_monster_idle_sound();};
 	QCPP_STATE(28.0f, G->ad_golem_tranB8);
 	QCPP_CALL(570560, 0, qct::ad_golem_birth);
@@ -3515,7 +3515,7 @@ void ad_golem_tranB7 ()
 void ad_golem_tranB8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_tranB8, 2);
+	const FnFrame frame (fnum::ad_golem_tranB8);
 	// void() ad_golem_tranB8 = [ $tranB8, ad_golem_tranB9 ] {ad_golem_birth();ad_ai_forward(5);};
 	QCPP_STATE(29.0f, G->ad_golem_tranB9);
 	QCPP_CALL(570566, 0, qct::ad_golem_birth);
@@ -3527,7 +3527,7 @@ void ad_golem_tranB8 ()
 void ad_golem_tranB9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_tranB9, 2);
+	const FnFrame frame (fnum::ad_golem_tranB9);
 	// void() ad_golem_tranB9 = [ $tranB9, ad_golem_tranB10 ] {ad_golem_birth();ad_ai_forward(5);};
 	QCPP_STATE(30.0f, G->ad_golem_tranB10);
 	QCPP_CALL(570571, 0, qct::ad_golem_birth);
@@ -3539,7 +3539,7 @@ void ad_golem_tranB9 ()
 void ad_golem_tranB10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_tranB10, 2);
+	const FnFrame frame (fnum::ad_golem_tranB10);
 	// void() ad_golem_tranB10 = [ $tranB10, ad_golem_tranB11 ] {ad_golem_birth();ad_ai_forward(5);};
 	QCPP_STATE(31.0f, G->ad_golem_tranB11);
 	QCPP_CALL(570576, 0, qct::ad_golem_birth);
@@ -3551,7 +3551,7 @@ void ad_golem_tranB10 ()
 void ad_golem_tranB11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_tranB11, 2);
+	const FnFrame frame (fnum::ad_golem_tranB11);
 	// void() ad_golem_tranB11 = [ $tranB11, ad_golem_tranB12 ] {ad_golem_birth();ad_ai_forward(5);};
 	QCPP_STATE(32.0f, G->ad_golem_tranB12);
 	QCPP_CALL(570581, 0, qct::ad_golem_birth);
@@ -3563,7 +3563,7 @@ void ad_golem_tranB11 ()
 void ad_golem_tranB12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_tranB12, 2);
+	const FnFrame frame (fnum::ad_golem_tranB12);
 	// void() ad_golem_tranB12 = [ $tranB12, ad_golem_tranB13 ] {ad_golem_birth();ad_ai_forward(5);};
 	QCPP_STATE(33.0f, G->ad_golem_tranB13);
 	QCPP_CALL(570586, 0, qct::ad_golem_birth);
@@ -3575,7 +3575,7 @@ void ad_golem_tranB12 ()
 void ad_golem_tranB13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_tranB13, 2);
+	const FnFrame frame (fnum::ad_golem_tranB13);
 	// void() ad_golem_tranB13 = [ $tranB13, ad_golem_run14 ] {ad_golem_wakefinished(); ad_monster_footstep(ad_FALSE);};
 	QCPP_STATE(34.0f, G->ad_golem_run14);
 	QCPP_CALL(570591, 0, qct::ad_golem_wakefinished);
@@ -3587,7 +3587,7 @@ void ad_golem_tranB13 ()
 void ad_golem_wakeup ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_wakeup, 3);
+	const FnFrame frame (fnum::ad_golem_wakeup);
 	const Ent self = game::self ();
 	// if (self.health < 0) return;
 	if (self->health < 0.0f)
@@ -3611,7 +3611,7 @@ void ad_golem_wakeup ()
 void ad_golem_statue ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_statue, 3);
+	const FnFrame frame (fnum::ad_golem_statue);
 	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float ad_targ_angle, ad_new_frame, t0;
@@ -3673,7 +3673,7 @@ void ad_golem_statue ()
 void ad_monster_golem ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_golem, 1);
+	const FnFrame frame (fnum::ad_monster_golem);
 	const Ent self = game::self ();
 	float t0;
 	// if (ad_monster_checkspawn() == ad_TRUE) return;

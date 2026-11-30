@@ -71,7 +71,7 @@ namespace qc
 float VR_FlatHolsters (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatHolsters, 2);
+	const FnFrame frame (fnum::VR_FlatHolsters);
 	float t0;
 	bool t1;
 	// return VR_FlatPlay(p) && clientpref(p, cvarh_vr_flat_holsters) != 0 && getWeaponMode() == QVR_WEAPONMODE_IMMERSIVE;
@@ -94,7 +94,7 @@ float VR_FlatHolsters (int p)
 float VR_FlatHolster_Hotspot (float i)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatHolster_Hotspot, 2);
+	const FnFrame frame (fnum::VR_FlatHolster_Hotspot);
 	// if(i == 0) { return QVR_HS_LEFT_SHOULDER_HOLSTER; }
 	if (i == 0.0f)
 	{
@@ -128,7 +128,7 @@ float VR_FlatHolster_Hotspot (float i)
 void VR_FlatHolster_Swap (float hs, float hand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatHolster_Swap, 2);
+	const FnFrame frame (fnum::VR_FlatHolster_Swap);
 	const Ent self = game::self ();
 	float hw, empty, wid, wfl, t0, t14, t17;
 	int inst;
@@ -212,7 +212,7 @@ void VR_FlatHolster_Swap (float hs, float hand)
 void VR_FlatHolster_Drop (float hs)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatHolster_Drop, 2);
+	const FnFrame frame (fnum::VR_FlatHolster_Drop);
 	const Ent self = game::self ();
 	float wid, wfl, gravityScale;
 	int inst, thrown;
@@ -284,7 +284,7 @@ void VR_FlatHolster_Drop (float hs)
 void VR_FlatHolster_Set (float hs, float wid, float wfl, int inst)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatHolster_Set, 3);
+	const FnFrame frame (fnum::VR_FlatHolster_Set);
 	float ternary_77504, t0;
 	int ternary, ternary_77505;
 	// setHolsterWeapon(hs, wid);
@@ -327,7 +327,7 @@ void VR_FlatHolster_Set (float hs, float wid, float wfl, int inst)
 void VR_FlatHolster_SwapHolsters (float a, float b)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatHolster_SwapHolsters, 2);
+	const FnFrame frame (fnum::VR_FlatHolster_SwapHolsters);
 	float hsA, hsB, widA, widB, flA, flB, t0;
 	int instA, instB;
 	// float hsA = VR_FlatHolster_Hotspot(a);
@@ -374,7 +374,7 @@ void VR_FlatHolster_SwapHolsters (float a, float b)
 float VR_FlatHolster_Pair (float k)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatHolster_Pair, 2);
+	const FnFrame frame (fnum::VR_FlatHolster_Pair);
 	float n, a, b;
 	// float n = 0;
 	n = 0.0f;
@@ -382,13 +382,13 @@ float VR_FlatHolster_Pair (float k)
 	a = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(a < 5.0f)) break;
 		// for(float b = a + 1; b < 6; b++)
 		b = a + 1.0f;
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(b < 6.0f)) break;
 			// if(n == k)
 			if (n == k)
@@ -416,7 +416,7 @@ float VR_FlatHolster_Pair (float k)
 void VR_FlatHolster_Unload (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatHolster_Unload, 3);
+	const FnFrame frame (fnum::VR_FlatHolster_Unload);
 	const Ent self = game::self ();
 	float clip, wid, n, vol, t0, t8;
 	int g_, ternary;
@@ -504,7 +504,7 @@ void VR_FlatHolster_Unload (float xHand)
 float VR_FlatHolster_From (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatHolster_From, 2);
+	const FnFrame frame (fnum::VR_FlatHolster_From);
 	const Ent self = game::self ();
 	float t6 = F(82085); // (read before written on a path: the VM's slot)
 	float t8 = F(82088); // (read before written on a path: the VM's slot)
@@ -550,7 +550,7 @@ float VR_FlatHolster_From (float xHand)
 void VR_FlatHolster_Remember (float xHand, float i)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatHolster_Remember, 3);
+	const FnFrame frame (fnum::VR_FlatHolster_Remember);
 	const Ent self = game::self ();
 	int inst;
 	// entity inst = world;
@@ -582,7 +582,7 @@ void VR_FlatHolster_Remember (float xHand, float i)
 float VR_FlatHolster_FreeFor (float xHand, float prefer, float vacant)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatHolster_FreeFor, 2);
+	const FnFrame frame (fnum::VR_FlatHolster_FreeFor);
 	float t1 = F(77507); // (read before written on a path: the VM's slot)
 	float k, row, side, i, t0;
 	// if(prefer >= 0 && (prefer == vacant || getHolsterWeapon(VR_FlatHolster_Hotspot(prefer)) == WID_FIST))
@@ -600,7 +600,7 @@ float VR_FlatHolster_FreeFor (float xHand, float prefer, float vacant)
 	k = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(k < 6.0f)) break;
 		// float row = k - floor(k / 3) * 3; // 0 the hip, 1 the chest, 2 the shoulder
 		t0 = qbi::floor(k / 3.0f) * 3.0f;
@@ -650,7 +650,7 @@ float VR_FlatHolster_FreeFor (float xHand, float prefer, float vacant)
 float VR_FlatHolster_KeyHandOk (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatHolster_KeyHandOk, 2);
+	const FnFrame frame (fnum::VR_FlatHolster_KeyHandOk);
 	float t0;
 	// if(!VR_HandGrenade_Stow(xHand)) // (grenhold: an unarmed hand grenade back in the pouch first; armed: refused)
 	t0 = qc::VR_HandGrenade_Stow(xHand);
@@ -676,7 +676,7 @@ float VR_FlatHolster_KeyHandOk (float xHand)
 void VR_FlatHolster_Cycle (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatHolster_Cycle, 2);
+	const FnFrame frame (fnum::VR_FlatHolster_Cycle);
 	const Ent self = game::self ();
 	float empty, from, next, i, t0, t5;
 	// if(!VR_FlatHolster_KeyHandOk(xHand))
@@ -696,7 +696,7 @@ void VR_FlatHolster_Cycle (float xHand)
 	i = from + 1.0f;
 	for (;;)
 	{
-		frame.loop (4);
+		frame.loop ();
 		if (!((i < 6.0f) && (next < 0.0f))) break;
 		// if(getHolsterWeapon(VR_FlatHolster_Hotspot(i)) != WID_FIST)
 		t5 = qc::getHolsterWeapon(qc::VR_FlatHolster_Hotspot(i)) != 0.0f;
@@ -732,7 +732,7 @@ void VR_FlatHolster_Cycle (float xHand)
 float VR_FlatHolster_DrawInto (float xHand, float next)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatHolster_DrawInto, 12);
+	const FnFrame frame (fnum::VR_FlatHolster_DrawInto);
 	const Ent self = game::self ();
 	float empty, from, wid, wfl, to, t13;
 	int inst;
@@ -818,7 +818,7 @@ float VR_FlatHolster_DrawInto (float xHand, float next)
 void VR_FlatHolster_Put (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatHolster_Put, 2);
+	const FnFrame frame (fnum::VR_FlatHolster_Put);
 	const Ent self = game::self ();
 	float wid, wfl, to, t0, t13;
 	// if(!VR_FlatHolster_KeyHandOk(xHand))
@@ -883,7 +883,7 @@ void VR_FlatHolster_Put (float xHand)
 void VR_Wheel_Pick (float xHand, float slot)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Wheel_Pick, 3);
+	const FnFrame frame (fnum::VR_Wheel_Pick);
 	const Ent self = game::self ();
 	float dropped, was, hs, held, empty, wid, wfl, t0, t15, t25, t34;
 	int ternary;
@@ -1046,7 +1046,7 @@ void VR_Wheel_Pick (float xHand, float slot)
 float VR_FlatHolster_Impulses ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatHolster_Impulses, 5);
+	const FnFrame frame (fnum::VR_FlatHolster_Impulses);
 	const Ent self = game::self ();
 	float imp, ternary, ternary_77501, ternary_77502, ternary_77503, droppedOff, droppedMain, hand, ternary_77507, i, b, hs, ternary_77511, t0, t1;
 	// float imp = self.impulse;
@@ -1272,7 +1272,7 @@ float VR_FlatHolster_Impulses ()
 void VR_FlatHolster_TestPickup ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatHolster_TestPickup, 2);
+	const FnFrame frame (fnum::VR_FlatHolster_TestPickup);
 	float t7 = F(77515); // (read before written on a path: the VM's slot)
 	float wasMain, wasOff, oldHand, taken, ternary, t4, t5, t9;
 	int t11 = I(82165); // (read before written on a path: the VM's slot)

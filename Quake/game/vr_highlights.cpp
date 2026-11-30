@@ -46,7 +46,7 @@ namespace qc
 int VR_Highlight_Weapon (int inflictor, int attacker)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Highlight_Weapon, 3);
+	const FnFrame frame (fnum::VR_Highlight_Weapon);
 	float hand, ternary, t6, t16;
 	int t1 = I(77504); // (read before written on a path: the VM's slot)
 	int t0;
@@ -124,7 +124,7 @@ int VR_Highlight_Weapon (int inflictor, int attacker)
 float VR_Highlight_Kill (int targ, int inflictor, int attacker, float isVRMelee)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Highlight_Kill, 2);
+	const FnFrame frame (fnum::VR_Highlight_Kill);
 	float t1 = F(86266); // (read before written on a path: the VM's slot)
 	float byBox, score, headshot, melee, t0;
 	int tags, c;
@@ -241,7 +241,7 @@ float VR_Highlight_Kill (int targ, int inflictor, int attacker, float isVRMelee)
 void VR_Highlight_Killed (int targ, float xScore, int xWhat)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Highlight_Killed, 2);
+	const FnFrame frame (fnum::VR_Highlight_Killed);
 	// if(xScore <= 0)
 	if (xScore <= 0.0f)
 	{
@@ -267,7 +267,7 @@ void VR_Highlight_Killed (int targ, float xScore, int xWhat)
 void VR_Highlight_CorpseGib (int c, int inflictor, int attacker)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Highlight_CorpseGib, 1);
+	const FnFrame frame (fnum::VR_Highlight_CorpseGib);
 	float t0, t1;
 	// if(highlighting() && (attacker.flags & FL_CLIENT))
 	t0 = QBUILTINF(qb::highlighting);
@@ -289,7 +289,7 @@ void VR_Highlight_CorpseGib (int c, int inflictor, int attacker)
 void VR_Highlight_Parry (int p, int attacker, float hand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Highlight_Parry, 1);
+	const FnFrame frame (fnum::VR_Highlight_Parry);
 	float t6;
 	int how, ternary;
 	// if(!highlighting() || !(p.flags & FL_CLIENT))
@@ -327,7 +327,7 @@ void VR_Highlight_Parry (int p, int attacker, float hand)
 void VR_Highlight_Counter (int xWhat, int xOn)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Highlight_Counter, 4);
+	const FnFrame frame (fnum::VR_Highlight_Counter);
 	const Ent self = game::self ();
 	// if(self.flags & FL_CLIENT)
 	if ((float)((int)self->flags & (int)G->FL_CLIENT_) != 0.0f)
@@ -342,7 +342,7 @@ void VR_Highlight_Counter (int xWhat, int xOn)
 void VR_Highlight_GrenShot (int g_, int attacker, int xHow)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Highlight_GrenShot, 1);
+	const FnFrame frame (fnum::VR_Highlight_GrenShot);
 	float ternary;
 	// if(!highlighting() || !(attacker.flags & FL_CLIENT))
 	if (!QBUILTINF(qb::highlighting) || !(float)((int)E(attacker)->flags & (int)G->FL_CLIENT_))
@@ -375,7 +375,7 @@ void VR_Highlight_GrenShot (int g_, int attacker, int xHow)
 void VR_Highlight_Blast (int inflictor, int attacker, float xKills)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Highlight_Blast, 1);
+	const FnFrame frame (fnum::VR_Highlight_Blast);
 	float box, ternary_77505, t0;
 	int what, ternary;
 	// if(!highlighting())
@@ -449,7 +449,7 @@ void VR_Highlight_Blast (int inflictor, int attacker, float xKills)
 void VR_Highlight_AxeStick (float xSpeed)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Highlight_AxeStick, 1);
+	const FnFrame frame (fnum::VR_Highlight_AxeStick);
 	const Ent self = game::self ();
 	float t0, t1;
 	// if(highlighting() && (self.vr_stick_by.flags & FL_CLIENT) && VR_AxeStick_InMonster(self))
@@ -472,7 +472,7 @@ void VR_Highlight_AxeStick (float xSpeed)
 void VR_Highlight_SwingFrame (float xHooked)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Highlight_SwingFrame, 2);
+	const FnFrame frame (fnum::VR_Highlight_SwingFrame);
 	const Ent self = game::self ();
 	float t1 = F(86274); // (read before written on a path: the VM's slot)
 	float swinging, lasted, t0;

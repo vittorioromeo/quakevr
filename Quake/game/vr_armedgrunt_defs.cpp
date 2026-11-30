@@ -37,7 +37,7 @@ namespace qc
 // vr_armedgrunt_defs.qc:276
 void ArrayGet_vr_ar_hp (float __indexg)
 {
-	QCPP_ENTERF(24879, 2);
+	QCPP_ENTERF(24879);
 	// .float vr_ar_hp[15];   // each piece's pool left
 	if (!(__indexg < 0.0f))
 	{
@@ -120,7 +120,7 @@ void ArrayGet_vr_ar_hp (float __indexg)
 void VR_ScanShare_Check (float differs)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ScanShare_Check, 3);
+	const FnFrame frame (fnum::VR_ScanShare_Check);
 	float ternary, t0;
 	// vr_scan_share_checks = vr_scan_share_checks + 1;
 	G->vr_scan_share_checks = G->vr_scan_share_checks + 1.0f;
@@ -148,7 +148,7 @@ void VR_ScanShare_Check (float differs)
 float VR_AG_Still (int g_)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AG_Still, 2);
+	const FnFrame frame (fnum::VR_AG_Still);
 	float t0, t1;
 	// float(entity g) VR_AG_Still = { return cvar_hget(cvarh_vr_agrunt_freeze) && g.health > 0 && !g.vr_agk_live; };
 	t0 = qbi::cvar_hget(G->cvarh_vr_agrunt_freeze);
@@ -169,7 +169,7 @@ float VR_AG_Still (int g_)
 float VR_AG_Freed (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AG_Freed, 2);
+	const FnFrame frame (fnum::VR_AG_Freed);
 	float t1 = F(77998); // (read before written on a path: the VM's slot)
 	float t0;
 	// return e != world && !e.modelindex && e.nextthink == -1 && e.solid == SOLID_NOT && e.takedamage == DAMAGE_NO;

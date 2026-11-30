@@ -67,7 +67,7 @@ namespace qc
 // vr_agarmor_shot_test.qc:44
 void VR_ARS_NoPain (int, float)
 {
-	const FnFrame frame (fnum::VR_ARS_NoPain, 1);
+	const FnFrame frame (fnum::VR_ARS_NoPain);
 	// void(entity attacker, float damage) VR_ARS_NoPain = {};
 }
 
@@ -75,7 +75,7 @@ void VR_ARS_NoPain (int, float)
 int VR_ARS_Body (float i)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARS_Body, 2);
+	const FnFrame frame (fnum::VR_ARS_Body);
 	int ternary, ternary_77501, ternary_77502;
 	// return i == 0 ? vr_ars_e0 : i == 1 ? vr_ars_e1 : i == 2 ? vr_ars_e2 : vr_ars_e3;
 	if (i == 0.0f)
@@ -107,7 +107,7 @@ int VR_ARS_Body (float i)
 void VR_ARS_Still (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARS_Still, 15);
+	const FnFrame frame (fnum::VR_ARS_Still);
 	// e.think = SUB_Null;
 	Ent (e).set (&qfields::think, G->SUB_Null);
 	// e.nextthink = 0;
@@ -127,7 +127,7 @@ void VR_ARS_Still (int e)
 float VR_ARS_Pool (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARS_Pool, 2);
+	const FnFrame frame (fnum::VR_ARS_Pool);
 	float i, s, t0;
 	// float i, s = 0;
 	s = 0.0f;
@@ -135,7 +135,7 @@ float VR_ARS_Pool (int e)
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < G->MOVETYPE_BOUNCE_)) break;
 		// s = s + e.vr_ar_hp[i];
 		t0 = QCPP_LOADF(e, (qc::ArrayGet_vr_ar_hp(i), I(OFS_RETURN)));
@@ -151,7 +151,7 @@ float VR_ARS_Pool (int e)
 float VR_ARS_Meets (int e, float i, glm::vec3 at, glm::vec3 dir)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARS_Meets, 2);
+	const FnFrame frame (fnum::VR_ARS_Meets);
 	float j, t3, t4;
 	glm::vec3 su, ternary, sw, off, ternary_77520, ternary_77523, ternary_77526, ternary_77529, v0;
 	// vector su = fabs(dir_z) < 0.9 ? normalize([dir_y, -dir_x, 0]) : normalize([0, dir_z, -dir_y]);
@@ -183,7 +183,7 @@ float VR_ARS_Meets (int e, float i, glm::vec3 at, glm::vec3 dir)
 	j = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(j < 5.0f)) break;
 		// vector off = j == 0 ? '0 0 0' : j == 1 ? su * 0.5 : j == 2 ? su * -0.5 : j == 3 ? sw * 0.5 : sw * -0.5;
 		if (j == 0.0f)
@@ -237,7 +237,7 @@ float VR_ARS_Meets (int e, float i, glm::vec3 at, glm::vec3 dir)
 glm::vec3 VR_ARS_Line (int e, float i)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARS_Line, 4);
+	const FnFrame frame (fnum::VR_ARS_Line);
 	float k, pt, kk, az, tilt, ternary_77549, k2, ternary_77551, wayClear, t0, t8;
 	int pl;
 	glm::vec3 nrm, tu, ternary, tw, mid, lo, hi, at, ternary_77528, ternary_77531, ternary_77534, ternary_77537, radial, out, ternary_77552, ternary_77555, ternary_77558, ternary_77561, ternary_77564, ternary_77567, v0, v1, v2;
@@ -280,7 +280,7 @@ glm::vec3 VR_ARS_Line (int e, float i)
 	k = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(k < 115.0f)) break;
 		// float pt = floor(k / 23);
 		pt = qbi::floor(k / 23.0f);
@@ -466,7 +466,7 @@ glm::vec3 VR_ARS_Line (int e, float i)
 int VR_ARS_WeaponName (float w)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARS_WeaponName, 2);
+	const FnFrame frame (fnum::VR_ARS_WeaponName);
 	int ternary, ternary_77501, ternary_77502, ternary_77503;
 	// return w == 0 ? "pellet" : w == 1 ? "revolver" : w == 2 ? "nail" : w == 3 ? "plasma" : "rocket";
 	if (w == 0.0f)
@@ -505,7 +505,7 @@ int VR_ARS_WeaponName (float w)
 // vr_agarmor_shot_test.qc:166
 void VR_ARS_Judge ()
 {
-	QCPP_ENTERF(4431, 3);
+	QCPP_ENTERF(4431);
 	float b, i, w, took, plates, ok, t0;
 	int e, head, ternary;
 	glm::vec3 v0;
@@ -584,7 +584,7 @@ void VR_ARS_Judge ()
 float VR_ARS_Fire ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARS_Fire, 4);
+	const FnFrame frame (fnum::VR_ARS_Fire);
 	float t1 = F(85777); // (read before written on a path: the VM's slot)
 	float b, i, w, ternary, ternary_77518, t0;
 	int p, e, oldself0, deb, debNext, oldself, launcher;
@@ -594,7 +594,7 @@ float VR_ARS_Fire ()
 	// while(vr_ars_n < 200)
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(G->vr_ars_n < 200.0f)) goto s322788;
 		// float b = floor(vr_ars_n / 50), i = floor(vr_ars_n / 5) - b * 10, w = vr_ars_n - floor(vr_ars_n / 5) * 5;
 		b = qbi::floor(G->vr_ars_n / 50.0f);
@@ -660,7 +660,7 @@ float VR_ARS_Fire ()
 		// while(deb != world)
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(deb != G->world.ofs ())) break;
 			// entity debNext = find(deb, classname, "vr_ar_debris");
 			debNext = QBUILTINI(qb::find, deb, fld::classname, QSTR(57979, "vr_ar_debris"));
@@ -813,7 +813,7 @@ s322788:
 void VR_ARS_End ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARS_End, 2);
+	const FnFrame frame (fnum::VR_ARS_End);
 	float t1 = F(85777); // (read before written on a path: the VM's slot)
 	float i, t0;
 	int pl, e;
@@ -855,7 +855,7 @@ void VR_ARS_End ()
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < 4.0f)) break;
 		// entity e = VR_ARS_Body(i);
 		e = qc::VR_ARS_Body(i);
@@ -889,7 +889,7 @@ void VR_ARS_End ()
 glm::vec3 VR_ARS_PartsVel (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARS_PartsVel, 2);
+	const FnFrame frame (fnum::VR_ARS_PartsVel);
 	float bone;
 	glm::vec3 v;
 	// vector v = '0 0 0';
@@ -898,7 +898,7 @@ glm::vec3 VR_ARS_PartsVel (int e)
 	bone = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(bone < 32.0f)) break;
 		// v = v + limbplace(e, bone, 2);
 		v = v + QBUILTINV(qb::limbplace, e, bone, 2.0f);
@@ -913,7 +913,7 @@ glm::vec3 VR_ARS_PartsVel (int e)
 void VR_ARS_Frame (float request)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARS_Frame, 4);
+	const FnFrame frame (fnum::VR_ARS_Frame);
 	float gb, gi, ready, sb, want, ternary_77513, g_, k, t0;
 	int t1 = I(77526); // (read before written on a path: the VM's slot)
 	int p, b, oldself, g__77517, oldself2;

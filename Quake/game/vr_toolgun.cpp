@@ -46,7 +46,7 @@ namespace qc
 void VR_Toolgun_Precache ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Toolgun_Precache, 2);
+	const FnFrame frame (fnum::VR_Toolgun_Precache);
 	bool t0;
 	// precache_model("progs/v_toolgun.mdl");
 	QBUILTIN(qb::precache_model, QSTR(54140, "progs/v_toolgun.mdl"));
@@ -163,7 +163,7 @@ void VR_Toolgun_Precache ()
 void VR_SpawnLive_Finish ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SpawnLive_Finish, 3);
+	const FnFrame frame (fnum::VR_SpawnLive_Finish);
 	int t0;
 	// if(self.think == MG3_UpgradeStart)
 	if (E(G->self)->think == G->MG3_UpgradeStart)
@@ -211,7 +211,7 @@ origin and settles on the floor. "angle" or "angles": how it lies (none: any way
 void weapon_toolgun ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::weapon_toolgun, 3);
+	const FnFrame frame (fnum::weapon_toolgun);
 	const Ent self = game::self ();
 	float t0;
 	glm::vec3 a;
@@ -241,7 +241,7 @@ void weapon_toolgun ()
 void VR_Toolgun_SpawnInHolster ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Toolgun_SpawnInHolster, 2);
+	const FnFrame frame (fnum::VR_Toolgun_SpawnInHolster);
 	const Ent self = game::self ();
 	float t1 = F(82973); // (read before written on a path: the VM's slot)
 	float order0, order1, order2, order3, order4, order5, empty, i, hs, ternary, ternary_77509, ternary_77510, ternary_77511, ternary_77512, w, t0;
@@ -282,7 +282,7 @@ void VR_Toolgun_SpawnInHolster ()
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < 6.0f)) break;
 		// float hs = i == 0 ? order0 : (i == 1 ? order1 : (i == 2 ? order2 : (i == 3 ? order3 : (i == 4 ? order4 : order5))));
 		if (i == 0.0f)
@@ -370,7 +370,7 @@ void VR_Toolgun_SpawnInHolster ()
 void VR_Toolgun_Remove (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Toolgun_Remove, 2);
+	const FnFrame frame (fnum::VR_Toolgun_Remove);
 	// if(e == world || (e.flags & FL_CLIENT))
 	if (e == G->world.ofs () || (float)((int)E(e)->flags & (int)G->FL_CLIENT_))
 	{

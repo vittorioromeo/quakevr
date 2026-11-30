@@ -50,7 +50,7 @@ namespace qc
 void VR_AimConeTest_Place (int m, int p, float angle, float)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AimConeTest_Place, 4);
+	const FnFrame frame (fnum::VR_AimConeTest_Place);
 	float t0;
 	// m.angles_y = anglemod(vectoyaw(p.origin - m.origin) + angle + m.yaw_speed);
 	t0 = QBUILTINF(qb::vectoyaw, E(p)->origin - E(m)->origin) + angle;
@@ -63,7 +63,7 @@ void VR_AimConeTest_Place (int m, int p, float angle, float)
 void VR_AimConeTest_Start (int p, float request)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AimConeTest_Start, 2);
+	const FnFrame frame (fnum::VR_AimConeTest_Start);
 	float angle, dist, ternary, bestd, ad, t0, t1, t2;
 	int best, e, oself;
 	glm::vec3 d, ternary_77510, o;
@@ -89,7 +89,7 @@ void VR_AimConeTest_Start (int p, float request)
 	e = QBUILTINI(qb::nextent, G->world);
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if((e.flags & FL_MONSTER) && e.health > 0 && e.deadflag == DEAD_NO && vlen(e.origin - p.origin) < bestd)
 		t0 = (float)((int)E(e)->flags & (int)G->FL_MONSTER_);
@@ -232,7 +232,7 @@ void VR_AimConeTest_Start (int p, float request)
 // vr_aimcone_test.qc:95
 void VR_AimConeTest_Frame ()
 {
-	QCPP_ENTERF(4795, 2);
+	QCPP_ENTERF(4795);
 	float request, ternary_77506, t0, t1, t3;
 	int p, m, ternary;
 	glm::vec3 d;

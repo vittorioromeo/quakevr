@@ -56,7 +56,7 @@ namespace qc
 void AD_WorldTest (float request, int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::AD_WorldTest, 4);
+	const FnFrame frame (fnum::AD_WorldTest);
 	float t10 = F(86619); // (read before written on a path: the VM's slot)
 	float best, d, savedbits, estate, mode, count, physical, savedflags, savedbits_77524, savedhotspot, bits, oldflags, oldgrav, ladders, cfg, mode_77542, ternary_77543, t9;
 	int os, oo, button, b, prop, b_77519, donor, bag, b_77522, placed, ladder, ternary_77541, flat;
@@ -75,7 +75,7 @@ void AD_WorldTest (float request, int p)
 		b = QBUILTINI(qb::find, G->world, fld::classname, QSTR(54047, "func_button"));
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!b) break;
 			// if(b.ad_classtype != ad_CT_FUNCBUTTON || b.max_health) continue;
 			if ((E(b)->ad_classtype != G->ad_CT_FUNCBUTTON) || E(b)->max_health)
@@ -120,7 +120,7 @@ void AD_WorldTest (float request, int p)
 		mode = 0.0f;
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(mode < 4.0f)) break;
 			// self = button; other = p;
 			G->self = Ent (button);
@@ -228,7 +228,7 @@ void AD_WorldTest (float request, int p)
 		b_77519 = QBUILTINI(qb::nextent, G->world);
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!b_77519) break;
 			// if(b.ad_touch2 != ad_BackpackTouch || b.model == "") continue;
 			t9 = E(b_77519)->ad_touch2 != G->ad_BackpackTouch;
@@ -287,7 +287,7 @@ void AD_WorldTest (float request, int p)
 		b_77522 = QBUILTINI(qb::find, G->world, fld::classname, QSTR(68207, "item_backpack"));
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!b_77522) break;
 			// if(b.ad_classtype == ad_CT_AMMODROPPACK && b.ammo_shells == 5) bag = b;
 			t9 = E(b_77522)->ad_classtype == G->ad_CT_AMMODROPPACK;
@@ -420,7 +420,7 @@ void AD_WorldTest (float request, int p)
 		cfg = 0.0f;
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(cfg < 3.0f)) break;
 			// cvar_set("vr_climb_ladders", cfg ? "0" : "1");
 			if (cfg != 0.0f)
@@ -436,7 +436,7 @@ void AD_WorldTest (float request, int p)
 			mode_77542 = 0.0f;
 			for (;;)
 			{
-				frame.loop (2);
+				frame.loop ();
 				if (!(mode_77542 < 2.0f)) break;
 				// p.velocity = '21 0 -17'; p.button2 = 1; p.ad_onladder = ad_LADDER_NONE; p.gravity = oldgrav;
 				Ent (p).set (&qfields::velocity, glm::vec3(21.0f, 0.0f, -17.0f));

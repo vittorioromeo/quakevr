@@ -61,7 +61,7 @@ namespace qc
 // vr_attrs_test.qc:28
 void ArraySet_vr_atl_ents (float indexs___, int value___)
 {
-	QCPP_ENTERF(25073, 2);
+	QCPP_ENTERF(25073);
 	// entity vr_atl_ents[8];
 	if (!(indexs___ < 0.0f))
 	{
@@ -119,7 +119,7 @@ void ArraySet_vr_atl_ents (float indexs___, int value___)
 // vr_attrs_test.qc:28
 void ArrayGet_vr_atl_ents (float __indexg)
 {
-	QCPP_ENTERF(25074, 2);
+	QCPP_ENTERF(25074);
 	// entity vr_atl_ents[8];
 	if (!(__indexg < 0.0f))
 	{
@@ -167,7 +167,7 @@ void ArrayGet_vr_atl_ents (float __indexg)
 // vr_attrs_test.qc:31
 float VR_ATT_Near (float a, float b)
 {
-	const FnFrame frame (fnum::VR_ATT_Near, 2);
+	const FnFrame frame (fnum::VR_ATT_Near);
 	float t0, t1;
 	// float(float a, float b) VR_ATT_Near = { return fabs(a - b) <= 0.001 * max(1, fabs(b)); };
 	t0 = qbi::fabs(a - b);
@@ -179,7 +179,7 @@ float VR_ATT_Near (float a, float b)
 float VR_ATT_Knob (int g_, float which)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ATT_Knob, 5);
+	const FnFrame frame (fnum::VR_ATT_Knob);
 	float v;
 	int oldself;
 	// entity oldself = self;
@@ -223,7 +223,7 @@ float VR_ATT_Knob (int g_, float which)
 int VR_ATT_KnobName (float which)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ATT_KnobName, 2);
+	const FnFrame frame (fnum::VR_ATT_KnobName);
 	int ternary, ternary_77501, ternary_77502, ternary_77503;
 	// return which == 0 ? "fire rate" : which == 1 ? "reaction" : which == 2 ? "accuracy" : which == 3 ? "aggressiveness" : "steps";
 	if (which == 0.0f)
@@ -263,7 +263,7 @@ int VR_ATT_KnobName (float which)
 float VR_ATT_Tunable (float which)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ATT_Tunable, 2);
+	const FnFrame frame (fnum::VR_ATT_Tunable);
 	// if(which == 0) { return cvar_hget(cvarh_vr_elite_firerate); }
 	if (which == 0.0f)
 	{
@@ -292,7 +292,7 @@ float VR_ATT_Tunable (float which)
 float VR_ATT_SwingLength (int g_)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ATT_SwingLength, 4);
+	const FnFrame frame (fnum::VR_ATT_SwingLength);
 	float len;
 	int t0;
 	// g.vr_ag_act = VR_AGP_SWING;
@@ -317,7 +317,7 @@ float VR_ATT_SwingLength (int g_)
 int VR_ATT_Spawn (float kind, float wid, float side, float keyed)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ATT_Spawn, 4);
+	const FnFrame frame (fnum::VR_ATT_Spawn);
 	float ternary;
 	int p, oldself, g_;
 	glm::vec3 at, v0;
@@ -364,7 +364,7 @@ int VR_ATT_Spawn (float kind, float wid, float side, float keyed)
 void VR_ATT_Kind (float kind)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ATT_Kind, 2);
+	const FnFrame frame (fnum::VR_ATT_Kind);
 	float wid, ternary_77505, h0, y0, ternary_77510, k, elite0, a, b, ternary_77515, hk, body, ternary_77518, ls, ln, i, shrugs, nshrugs, want, t0, t1, t2;
 	int kn, ternary, ternary_77502, ternary_77503, n, e;
 	// string kn = kind == 0 ? "grunt" : kind == 1 ? "enforcer" : kind == 2 ? "knight" : "death knight";
@@ -427,7 +427,7 @@ void VR_ATT_Kind (float kind)
 	k = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(k < 5.0f)) break;
 		// float a = VR_ATT_Knob(n, k);
 		a = qc::VR_ATT_Knob(n, k);
@@ -533,7 +533,7 @@ void VR_ATT_Kind (float kind)
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < 400.0f)) break;
 		// shrugs = shrugs + VR_Attr_ShrugsPain(e);
 		shrugs = shrugs + qc::VR_Attr_ShrugsPain(e);
@@ -631,7 +631,7 @@ void VR_ATT_Kind (float kind)
 void VR_ATT_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ATT_Frame, 3);
+	const FnFrame frame (fnum::VR_ATT_Frame);
 	float t2 = F(77519); // (read before written on a path: the VM's slot)
 	float skill0, spawn0, kind, hard, nm, normal, held, none, off, i, early, sure, never, share, same, a, t0, t1, t3;
 	int n, e;
@@ -645,7 +645,7 @@ void VR_ATT_Frame ()
 	kind = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(kind < 4.0f)) break;
 		// VR_ATT_Kind(kind);
 		qc::VR_ATT_Kind(kind);
@@ -736,7 +736,7 @@ void VR_ATT_Frame ()
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < 500.0f)) break;
 		// early = early + VR_ARENA_EliteAt(3, i, 1, 4);
 		early = early + qc::VR_ARENA_EliteAt(3.0f, i, 1.0f, 4.0f);
@@ -778,7 +778,7 @@ void VR_ATT_Frame ()
 void VR_ATL_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ATL_Frame, 2);
+	const FnFrame frame (fnum::VR_ATL_Frame);
 	float t1 = F(77514); // (read before written on a path: the VM's slot)
 	float t3 = F(87719); // (read before written on a path: the VM's slot)
 	float i, kind, wid, ternary, ternary_77503, ternary_77504, glowFails, made, bare, dyeFails, dim, adapt, least, t0, t2;
@@ -792,7 +792,7 @@ void VR_ATL_Frame ()
 		i = 0.0f;
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(i < G->FL_CLIENT_)) break;
 			// float kind = floor(i / 2);
 			kind = qbi::floor(i / 2.0f);
@@ -864,7 +864,7 @@ void VR_ATL_Frame ()
 		i = 0.0f;
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(i < G->FL_CLIENT_)) break;
 			// made = made + (vr_atl_ents[i] != world && ((vr_atl_ents[i].vr_hum_look & VR_HUM_LOOK_ELITE) != 0) == (i & 1));
 			qc::ArrayGet_vr_atl_ents(i);
@@ -907,7 +907,7 @@ void VR_ATL_Frame ()
 		i = 0.0f;
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(i < G->FL_CLIENT_)) break;
 			// VR_AgArmor_Give(vr_atl_ents[i], 1 + (floor(i / 2) - 3 * floor(floor(i / 2) / 3)), 1023);
 			qc::ArrayGet_vr_atl_ents(i);
@@ -998,7 +998,7 @@ void VR_ATL_Frame ()
 		i = 0.0f;
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(i < G->FL_CLIENT_)) break;
 			// VR_AGT_Remove(vr_atl_ents[i]);
 			qc::VR_AGT_Remove(QI((qc::ArrayGet_vr_atl_ents(i), F(OFS_RETURN))));
@@ -1019,7 +1019,7 @@ void VR_ATL_Frame ()
 float VR_Attr_TestOne (int e, float xElite, float xRow)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Attr_TestOne, 3);
+	const FnFrame frame (fnum::VR_Attr_TestOne);
 	float speed, dyed, ok, ternary, t0, t1;
 	// float speed = VR_Attr_Mult(e, VR_ATTR_ST_SPEED);
 	speed = qc::VR_Attr_Mult(e, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);

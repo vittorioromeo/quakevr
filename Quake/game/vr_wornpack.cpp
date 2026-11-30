@@ -82,7 +82,7 @@ namespace qc
 void VR_WP_Log (int s)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_WP_Log, 2);
+	const FnFrame frame (fnum::VR_WP_Log);
 	bool t0;
 	// if(cvar_hget(cvarh_vr_worn_backpack_debug))
 	t0 = qbi::cvar_hget(G->cvarh_vr_worn_backpack_debug) != 0.0f;
@@ -98,7 +98,7 @@ void VR_WP_Log (int s)
 float VR_WP_Scale (int pk)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_WP_Scale, 2);
+	const FnFrame frame (fnum::VR_WP_Scale);
 	float s, ternary, ternary_77502, t0;
 	// float s = VR_AM_KnightBody(pk.vr_ag_kind) ? cvar_hget(cvarh_vr_worn_backpack_knight_scale) :
 	t0 = qc::VR_AM_KnightBody(E(pk)->vr_ag_kind) != 0.0f;
@@ -131,7 +131,7 @@ float VR_WP_Scale (int pk)
 void VR_WP_Size (int pk)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_WP_Size, 2);
+	const FnFrame frame (fnum::VR_WP_Size);
 	float s;
 	// float s = VR_WP_Scale(pk);
 	s = qc::VR_WP_Scale(pk);
@@ -151,7 +151,7 @@ void VR_WP_Size (int pk)
 float VR_WP_Place (int pk, int g_)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_WP_Place, 4);
+	const FnFrame frame (fnum::VR_WP_Place);
 	glm::vec3 o, mid, ext;
 	// vector o = limbpiece(g, 0, 30); // (20..23 found at once: 30 its 20, then 31..33 its 21..23)
 	o = QBUILTINV(qb::limbpiece, g_, 0.0f, 30.0f);
@@ -188,7 +188,7 @@ float VR_WP_Place (int pk, int g_)
 void VR_WP_Stock (int pk, int g_)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_WP_Stock, 51);
+	const FnFrame frame (fnum::VR_WP_Stock);
 	float t0;
 	// pk.ammo_shells = pk.ammo_shells + g.ammo_shells;
 	t0 = E(pk)->ammo_shells + E(g_)->ammo_shells;
@@ -236,7 +236,7 @@ void VR_WP_Stock (int pk, int g_)
 void VR_WP_Lose (int pk, int g_)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_WP_Lose, 2);
+	const FnFrame frame (fnum::VR_WP_Lose);
 	float share, n;
 	// float share = min(1, max(0, cvar_hget(cvarh_vr_worn_backpack_reserve)));
 	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_worn_backpack_reserve);
@@ -278,7 +278,7 @@ void VR_WP_Lose (int pk, int g_)
 void VR_WP_Free (int pk, glm::vec3 vel)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_WP_Free, 4);
+	const FnFrame frame (fnum::VR_WP_Free);
 	int t0;
 	glm::vec3 mn, mx;
 	// vector mn = pk.mins;
@@ -304,7 +304,7 @@ void VR_WP_Free (int pk, glm::vec3 vel)
 void VR_WP_Off (int pk, int why)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_WP_Off, 4);
+	const FnFrame frame (fnum::VR_WP_Off);
 	float t0;
 	int g_;
 	// entity g = pk.vr_wp_wearer;
@@ -368,7 +368,7 @@ void VR_WP_Off (int pk, int why)
 void VR_WP_Rip (int pk, int why, glm::vec3 vel)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_WP_Rip, 3);
+	const FnFrame frame (fnum::VR_WP_Rip);
 	// if(pk.vr_wp_state == VR_WP_OFF)
 	if (E(pk)->vr_wp_state == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
@@ -386,7 +386,7 @@ void VR_WP_Rip (int pk, int why, glm::vec3 vel)
 float VR_WP_HandPull (int g_, int pl, float pnum, float hand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_WP_HandPull, 2);
+	const FnFrame frame (fnum::VR_WP_HandPull);
 	float f, s, t0;
 	int ternary;
 	glm::vec3 v0;
@@ -436,7 +436,7 @@ float VR_WP_HandPull (int g_, int pl, float pnum, float hand)
 float VR_WP_Lift (int pk, int g_, int, float pnum, float pull, float hands)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_WP_Lift, 3);
+	const FnFrame frame (fnum::VR_WP_Lift);
 	float t1 = F(87644); // (read before written on a path: the VM's slot)
 	float ternary, down, held, t0;
 	int ternary_77508;
@@ -534,7 +534,7 @@ float VR_WP_Lift (int pk, int g_, int, float pnum, float pull, float hands)
 void VR_WP_Pull (int pk, int g_, int pl, float pnum, float pull, float hands)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_WP_Pull, 3);
+	const FnFrame frame (fnum::VR_WP_Pull);
 	float t0;
 	// if(pk.vr_wp_hold_at <= 0)
 	if (E(pk)->vr_wp_hold_at <= 0.0f)
@@ -567,7 +567,7 @@ void VR_WP_Pull (int pk, int g_, int pl, float pnum, float pull, float hands)
 void VR_WP_Pulls (int pk, int g_)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_WP_Pulls, 2);
+	const FnFrame frame (fnum::VR_WP_Pulls);
 	float pnum, held, pm, po, hands, pull, t0;
 	int t1 = I(77509); // (read before written on a path: the VM's slot)
 	int pl;
@@ -580,7 +580,7 @@ void VR_WP_Pulls (int pk, int g_)
 	// while(pl && pnum <= 16 && (pl.classname == "player" || find(pl, classname, "player")))
 	for (;;)
 	{
-		frame.loop (3);
+		frame.loop ();
 		t0 = QF(pl) && (pnum <= 16.0f);
 		if (QI(t0))
 		{
@@ -644,7 +644,7 @@ void VR_WP_Pulls (int pk, int g_)
 void VR_WP_Tug (int pk, int g_)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_WP_Tug, 2);
+	const FnFrame frame (fnum::VR_WP_Tug);
 	float pnum, held, sm, so, hands, force, ternary, t0;
 	int t1 = I(77510); // (read before written on a path: the VM's slot)
 	int pl;
@@ -658,7 +658,7 @@ void VR_WP_Tug (int pk, int g_)
 	// while(pl && pnum <= 16 && (pl.classname == "player" || find(pl, classname, "player")))
 	for (;;)
 	{
-		frame.loop (3);
+		frame.loop ();
 		t0 = QF(pl) && (pnum <= 16.0f);
 		if (QI(t0))
 		{
@@ -747,7 +747,7 @@ void VR_WP_Tug (int pk, int g_)
 void VR_WP_Dead (int pk)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_WP_Dead, 3);
+	const FnFrame frame (fnum::VR_WP_Dead);
 	glm::vec3 mn, mx;
 	// if(pk.vr_wp_state != VR_WP_WORN)
 	if (E(pk)->vr_wp_state != G->TRUE_)
@@ -789,7 +789,7 @@ void VR_WP_Dead (int pk)
 void VR_AG_RemoveWith (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AG_RemoveWith, 2);
+	const FnFrame frame (fnum::VR_AG_RemoveWith);
 	float t1 = F(87644); // (read before written on a path: the VM's slot)
 	float i;
 	int t0 = I(87640); // (read before written on a path: the VM's slot)
@@ -823,7 +823,7 @@ void VR_AG_RemoveWith (int e)
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < 2.0f)) break;
 		// entity w = i == 0 ? e.vr_ag_prop : e.vr_ag_prop2;
 		t0 = QI(i == 0.0f);
@@ -871,7 +871,7 @@ void VR_AG_RemoveWith (int e)
 	t = QBUILTINI(qb::find, G->world, fld::classname, QSTR(55117, "vr_fueltank_worn"));
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!t) break;
 		// if(t.owner == e)
 		if (E(t)->owner.ofs () == e)
@@ -910,7 +910,7 @@ void VR_AG_RemoveWith (int e)
 void VR_WP_Think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_WP_Think, 5);
+	const FnFrame frame (fnum::VR_WP_Think);
 	float lodNear, t0, t1;
 	int pk, g_;
 	glm::vec3 v0, v1;
@@ -1089,7 +1089,7 @@ void VR_WP_Think ()
 float VR_WP_Ranged (float wid)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_WP_Ranged, 2);
+	const FnFrame frame (fnum::VR_WP_Ranged);
 	float t1 = F(87644); // (read before written on a path: the VM's slot)
 	float t0;
 	// return wid > 0 && VR_AG_Class(wid) != VR_AG_CLASS_FISTS && VR_AG_Class(wid) != VR_AG_CLASS_MELEE;
@@ -1110,7 +1110,7 @@ float VR_WP_Ranged (float wid)
 float VR_WP_CarriesRanged (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_WP_CarriesRanged, 2);
+	const FnFrame frame (fnum::VR_WP_CarriesRanged);
 	float t0, t1;
 	// return VR_WP_Ranged(e.vr_ag_wid) || (e.vr_ag_prop2 && VR_WP_Ranged(e.vr_ag_wid2)) || VR_WP_Ranged(e.vr_ag_main_wid);
 	t0 = qc::VR_WP_Ranged(E(e)->vr_ag_wid);
@@ -1136,7 +1136,7 @@ float VR_WP_CarriesRanged (int e)
 float VR_WP_Packless (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_WP_Packless, 3);
+	const FnFrame frame (fnum::VR_WP_Packless);
 	float t0, t1;
 	// return e.vr_ag && e.vr_ag_kind != VR_AM_ENFORCER && !e.vr_wp_had && !MG3_NoBackpack(e);
 	t0 = E(e)->vr_ag;
@@ -1162,7 +1162,7 @@ float VR_WP_Packless (int e)
 void VR_WP_Spawn (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_WP_Spawn, 7);
+	const FnFrame frame (fnum::VR_WP_Spawn);
 	float t0;
 	int zone, pk, t1;
 	// if(!e.vr_ag || e.vr_wp_pack || e.vr_dummy_dead)
@@ -1263,7 +1263,7 @@ void VR_WP_Spawn (int e)
 void VR_WP_Refit (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_WP_Refit, 2);
+	const FnFrame frame (fnum::VR_WP_Refit);
 	int t1 = I(87644); // (read before written on a path: the VM's slot)
 	int t0;
 	// if(e.vr_wp_pack && !e.vr_wp_pack.vr_wp_baked && !VR_WP_CarriesRanged(e))
@@ -1299,7 +1299,7 @@ void VR_WP_Refit (int e)
 void VR_WP_Hit (int targ, int inflictor, int attacker, float take)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_WP_Hit, 6);
+	const FnFrame frame (fnum::VR_WP_Hit);
 	float share, d, ternary, pool, torn, chance, t0, t1;
 	int pk, kind, ternary_77523;
 	glm::vec3 from, ternary_77514, dir, ternary_77520;
@@ -1508,7 +1508,7 @@ void VR_WP_Hit (int targ, int inflictor, int attacker, float take)
 void VR_WP_Impact (int m, glm::vec3, float xSpeed)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_WP_Impact, 5);
+	const FnFrame frame (fnum::VR_WP_Impact);
 	float t1;
 	int pk;
 	bool t0;
@@ -1542,7 +1542,7 @@ void VR_WP_Impact (int m, glm::vec3, float xSpeed)
 void VR_WP_Taken (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_WP_Taken, 3);
+	const FnFrame frame (fnum::VR_WP_Taken);
 	float t1 = F(87644); // (read before written on a path: the VM's slot)
 	int t0;
 	// if(e.classname != "vr_wornpack" || e.vr_wp_state == VR_WP_OFF)
@@ -1575,7 +1575,7 @@ void VR_WP_Taken (int e)
 float VR_WP_HandOnPack (int m, int pl, float hand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_WP_HandOnPack, 3);
+	const FnFrame frame (fnum::VR_WP_HandOnPack);
 	float d;
 	int pk;
 	// entity pk = m.vr_wp_pack;
@@ -1596,7 +1596,7 @@ float VR_WP_HandOnPack (int m, int pl, float hand)
 float VR_WP_DeathLoot ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_WP_DeathLoot, 2);
+	const FnFrame frame (fnum::VR_WP_DeathLoot);
 	const Ent self = game::self ();
 	float t0;
 	int pk;

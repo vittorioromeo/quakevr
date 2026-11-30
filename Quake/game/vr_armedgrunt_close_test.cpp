@@ -58,7 +58,7 @@ namespace qc
 // vr_armedgrunt_close_test.qc:20
 float VR_AGCT_Share (float i)
 {
-	const FnFrame frame (fnum::VR_AGCT_Share, 2);
+	const FnFrame frame (fnum::VR_AGCT_Share);
 	float ternary, ternary_77501, ternary_77502, ternary_77503, ternary_77504;
 	// float(float i) VR_AGCT_Share = { return i == 0 ? 0.8 : i == 1 ? -0.5 : i == 2 ? 0.4 : i == 3 ? 0 : i == 4 ? 0.8 : 0; };
 	if (i == 0.0f)
@@ -106,7 +106,7 @@ float VR_AGCT_Share (float i)
 float VR_AGCT_Speed (float i)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGCT_Speed, 2);
+	const FnFrame frame (fnum::VR_AGCT_Speed);
 	float ternary, ternary_77501;
 	// float(float i) VR_AGCT_Speed = { return i == 4 ? 3.5 : i == VR_AGCT_FIST ? 4.5 : 0.8; };
 	if (i == 4.0f)
@@ -136,7 +136,7 @@ float VR_AGCT_RunUp (bool fist)
 int VR_AGCT_Name (float i)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGCT_Name, 2);
+	const FnFrame frame (fnum::VR_AGCT_Name);
 	int ternary, ternary_77501, ternary_77502, ternary_77503, ternary_77504;
 	// return i == 0 ? "its barrel, slowly" : i == 1 ? "its stock, slowly" : i == 2 ? "its body, slowly" :
 	if (i == 0.0f)
@@ -188,7 +188,7 @@ int VR_AGCT_Name (float i)
 glm::vec3 VR_AGCT_Point (int g_, float i)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGCT_Point, 3);
+	const FnFrame frame (fnum::VR_AGCT_Point);
 	float sh;
 	int w;
 	glm::vec3 ternary, v0;
@@ -222,7 +222,7 @@ glm::vec3 VR_AGCT_Point (int g_, float i)
 void VR_AGCT_Grab ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGCT_Grab, 4);
+	const FnFrame frame (fnum::VR_AGCT_Grab);
 	float ternary, on, step, parried, dis, taken, t0;
 	int p, g_, t5;
 	glm::vec3 fw, pt, off, pn, pe;
@@ -548,7 +548,7 @@ void VR_AGCT_Grab ()
 void VR_AGCT_Lying ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGCT_Lying, 3);
+	const FnFrame frame (fnum::VR_AGCT_Lying);
 	float u, step, dis, t0, t1;
 	int p, g_, ternary, ternary_77503, s, ternary_77516, ternary_77517;
 	glm::vec3 at, ternary_77507, to;
@@ -795,7 +795,7 @@ void VR_AGCT_Lying ()
 // vr_armedgrunt_close_test.qc:318
 void VR_AGCT_Frame (float t)
 {
-	const FnFrame frame (fnum::VR_AGCT_Frame, 2);
+	const FnFrame frame (fnum::VR_AGCT_Frame);
 	// if(t == 65) { VR_AGCT_Grab(); }
 	if (t == 65.0f)
 	{

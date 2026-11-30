@@ -57,7 +57,7 @@ namespace qc
 void cu_TintScreen (int cu_who, float cu_amt)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_TintScreen, 2);
+	const FnFrame frame (fnum::cu_TintScreen);
 	// if (cu_noTint)
 	if (G->cu_noTint != 0.0f)
 	{
@@ -82,7 +82,7 @@ void cu_TintScreen (int cu_who, float cu_amt)
 void cu_TintScreenColor (int cu_who, float cu_amt, glm::vec3 cu_color)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_TintScreenColor, 6);
+	const FnFrame frame (fnum::cu_TintScreenColor);
 	float t0;
 	// if (cu_color_x <= 1 && cu_color_y <= 1 && cu_color_z <= 1)
 	t0 = (cu_color.x <= 1.0f) && (cu_color.y <= 1.0f);
@@ -136,7 +136,7 @@ void cu_TintScreenColor (int cu_who, float cu_amt, glm::vec3 cu_color)
 void cu_void_unplunge (int cu_e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_void_unplunge, 12);
+	const FnFrame frame (fnum::cu_void_unplunge);
 	float t0;
 	// cu_e.cu_customflags &~= cu_CFL_PLUNGE;
 	t0 = E(cu_e)->cu_customflags;
@@ -165,7 +165,7 @@ void cu_void_unplunge (int cu_e)
 float cu_void_salvation (int cu_me, int cu_o)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_void_salvation, 2);
+	const FnFrame frame (fnum::cu_void_salvation);
 	float t0;
 	int cu_spot;
 	// entity cu_spot = cu_void_find_teleport(cu_me);
@@ -209,7 +209,7 @@ float cu_void_salvation (int cu_me, int cu_o)
 void cu_void_func_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_void_func_touch, 3);
+	const FnFrame frame (fnum::cu_void_func_touch);
 	float t0;
 	// if ( other.solid == cu_SOLID_BSP || other.solid == cu_SOLID_TRIGGER )
 	if (E(G->other)->solid == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_ || E(G->other)->solid == G->TRUE_)
@@ -288,7 +288,7 @@ void cu_void_func_touch ()
 void cu_void_fall_hitbottom ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_void_fall_hitbottom, 6);
+	const FnFrame frame (fnum::cu_void_fall_hitbottom);
 	int t0, t1;
 	// self.enemy.takedamage = cu_DAMAGE_YES; // need this first for salvation damage check
 	Ent (E(G->self)->enemy).set (&qfields::takedamage, G->TRUE_);
@@ -332,7 +332,7 @@ void cu_void_fall_hitbottom ()
 void cu_void_fall_unplunge ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_void_fall_unplunge, 2);
+	const FnFrame frame (fnum::cu_void_fall_unplunge);
 	const Ent self = game::self ();
 	// cu_void_unplunge(self.enemy);
 	F(OFS_PARM0) = self->enemy.bits ();
@@ -344,7 +344,7 @@ void cu_void_fall_unplunge ()
 void cu_void_fallthink ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_void_fallthink, 5);
+	const FnFrame frame (fnum::cu_void_fallthink);
 	float cu_plummet, t1;
 	int t0;
 	// if ( self.enemy.origin_z > self.oldorigin_z  // player rose back up out of the pit, mostly convenience for noclipping around
@@ -410,7 +410,7 @@ void cu_void_fallthink ()
 void cu_player_void_monitor_think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_player_void_monitor_think, 5);
+	const FnFrame frame (fnum::cu_player_void_monitor_think);
 	const Ent self = game::self ();
 	float t1;
 	int t0;
@@ -444,7 +444,7 @@ void cu_player_void_monitor_think ()
 void cu_player_spawn_void_monitor ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_player_spawn_void_monitor, 1);
+	const FnFrame frame (fnum::cu_player_spawn_void_monitor);
 	const Ent self = game::self ();
 	int cu_vmon;
 	// entity cu_vmon = spawn();
@@ -474,7 +474,7 @@ void cu_player_spawn_void_monitor ()
 void cu_void_trigger_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_void_trigger_touch, 3);
+	const FnFrame frame (fnum::cu_void_trigger_touch);
 	const Ent self = game::self ();
 	int cu_e, cu_fall, t0;
 	// if (other.classname == "player_voidmonitor")
@@ -560,7 +560,7 @@ s812537:
 int cu_void_find_teleport (int cu_me)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_void_find_teleport, 3);
+	const FnFrame frame (fnum::cu_void_find_teleport);
 	int t1 = I(87872); // (read before written on a path: the VM's slot)
 	int cu_head, t0;
 	// if (cu_me.target == cu_string_null &&
@@ -591,7 +591,7 @@ int cu_void_find_teleport (int cu_me)
 	cu_head = G->world.ofs ();
 	// cu_head = find(cu_head, targetname, cu_me.target);
 s812613:
-	frame.loop (4);
+	frame.loop ();
 	cu_head = QBUILTINI(qb::find, cu_head, fld::targetname, E(cu_me)->target.bits ());
 	// if (!cu_head)
 	if (!cu_head)
@@ -614,7 +614,7 @@ s812613:
 	cu_head = G->world.ofs ();
 	// cu_head = find(cu_head, targetname, cu_me.cu_target2);
 s812631:
-	frame.loop (4);
+	frame.loop ();
 	cu_head = QBUILTINI(qb::find, cu_head, fld::targetname, E(cu_me)->cu_target2.bits ());
 	// if (!cu_head)
 	if (!cu_head)
@@ -637,7 +637,7 @@ s812631:
 	cu_head = G->world.ofs ();
 	// cu_head = find(cu_head, targetname, cu_me.cu_target3);
 s812649:
-	frame.loop (4);
+	frame.loop ();
 	cu_head = QBUILTINI(qb::find, cu_head, fld::targetname, E(cu_me)->cu_target3.bits ());
 	// if (!cu_head)
 	if (!cu_head)
@@ -660,7 +660,7 @@ s812649:
 	cu_head = G->world.ofs ();
 	// cu_head = find(cu_head, targetname, cu_me.cu_target4);
 s812667:
-	frame.loop (4);
+	frame.loop ();
 	cu_head = QBUILTINI(qb::find, cu_head, fld::targetname, E(cu_me)->cu_target4.bits ());
 	// if (!cu_head)
 	if (!cu_head)
@@ -683,7 +683,7 @@ s812667:
 void cu_void_lock (float cu_unlock)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_void_lock, 2);
+	const FnFrame frame (fnum::cu_void_lock);
 	const Ent self = game::self ();
 	float t0;
 	// if (cu_unlock)
@@ -747,7 +747,7 @@ If the func_void's first target is an info_teleport_destination, it will hurt th
 void cu_func_void ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_func_void, 1);
+	const FnFrame frame (fnum::cu_func_void);
 	const Ent self = game::self ();
 	float t0;
 	glm::vec3 cu_offset;

@@ -54,7 +54,7 @@ namespace qc
 // vr_armedgrunt_expose_test.qc:25
 void ArraySet_vr_agx_pool (float indexs___, float value___)
 {
-	QCPP_ENTERF(25144, 2);
+	QCPP_ENTERF(25144);
 	// float vr_agx_pool[20];  // over the guns: per case, its shots and hits, old then new (case * 4 + 0..3)
 	if (!(indexs___ < 0.0f))
 	{
@@ -190,7 +190,7 @@ void ArraySet_vr_agx_pool (float indexs___, float value___)
 // vr_armedgrunt_expose_test.qc:42
 void ArraySet_vr_agx_xs0 (float indexs___, float value___)
 {
-	QCPP_ENTERF(25145, 2);
+	QCPP_ENTERF(25145);
 	// float vr_agx_xs0[14];
 	if (!(indexs___ < 0.0f))
 	{
@@ -284,7 +284,7 @@ void ArraySet_vr_agx_xs0 (float indexs___, float value___)
 // vr_armedgrunt_expose_test.qc:42
 void ArrayGet_vr_agx_xs0 (float __indexg)
 {
-	QCPP_ENTERF(25146, 2);
+	QCPP_ENTERF(25146);
 	// float vr_agx_xs0[14];
 	if (!(__indexg < 0.0f))
 	{
@@ -361,7 +361,7 @@ void ArrayGet_vr_agx_xs0 (float __indexg)
 // vr_armedgrunt_expose_test.qc:25
 void ArrayGet_vr_agx_pool (float __indexg)
 {
-	QCPP_ENTERF(25147, 2);
+	QCPP_ENTERF(25147);
 	// float vr_agx_pool[20];  // over the guns: per case, its shots and hits, old then new (case * 4 + 0..3)
 	if (!(__indexg < 0.0f))
 	{
@@ -475,7 +475,7 @@ void ArrayGet_vr_agx_pool (float __indexg)
 // vr_armedgrunt_expose_test.qc:45
 float VR_AGX_Wid (float i)
 {
-	const FnFrame frame (fnum::VR_AGX_Wid, 2);
+	const FnFrame frame (fnum::VR_AGX_Wid);
 	// if(i == 0) { return WID_SHOTGUN; }
 	if (i == 0.0f)
 	{
@@ -503,7 +503,7 @@ float VR_AGX_Wid (float i)
 // vr_armedgrunt_expose_test.qc:54
 int VR_AGX_CaseName (float c)
 {
-	QCPP_ENTERF(21281, 2);
+	QCPP_ENTERF(21281);
 	// if(c == 0) { return "in the open"; }
 	if (c == 0.0f)
 	{
@@ -532,7 +532,7 @@ int VR_AGX_CaseName (float c)
 int VR_AGX_PartName (float i)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGX_PartName, 2);
+	const FnFrame frame (fnum::VR_AGX_PartName);
 	// if(i == 1) { return "chest"; }
 	if (i == 1.0f)
 	{
@@ -606,7 +606,7 @@ int VR_AGX_PartName (float i)
 float VR_AGX_Blocked ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGX_Blocked, 6);
+	const FnFrame frame (fnum::VR_AGX_Blocked);
 	// traceline(vr_agx_boxc, vr_agx_boxc - '0 0 200', TRUE, vr_agt_player);
 	QBUILTIN(qb::traceline, G->vr_agx_boxc, G->vr_agx_boxc - glm::vec3(0.0f, 0.0f, 200.0f), G->TRUE_, G->vr_agt_player);
 	// return trace_ent.classname == "func_qvr_brush";
@@ -617,7 +617,7 @@ float VR_AGX_Blocked ()
 void VR_AGX_Box (float lo, float hi, float top, float depth)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGX_Box, 5);
+	const FnFrame frame (fnum::VR_AGX_Box);
 	glm::vec3 c, a, b;
 	// vector c = vr_agx_start + vr_agx_fw * depth;
 	c = G->vr_agx_start + (G->vr_agx_fw * depth);
@@ -642,7 +642,7 @@ void VR_AGX_Box (float lo, float hi, float top, float depth)
 float VR_AGX_InFlight (int g_)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGX_InFlight, 2);
+	const FnFrame frame (fnum::VR_AGX_InFlight);
 	float t1 = F(87717); // (read before written on a path: the VM's slot)
 	float t2 = F(87718); // (read before written on a path: the VM's slot)
 	int e, t0;
@@ -651,7 +651,7 @@ float VR_AGX_InFlight (int g_)
 	// while(e)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if(e.owner == g && (e.movetype == MOVETYPE_FLYMISSILE || e.movetype == MOVETYPE_FLY || e.movetype == MOVETYPE_BOUNCE))
 		t0 = QI(E(e)->owner.ofs () == g_);
@@ -686,7 +686,7 @@ float VR_AGX_InFlight (int g_)
 void VR_AGX_End ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGX_End, 1);
+	const FnFrame frame (fnum::VR_AGX_End);
 	// VR_AGPT_Clear();
 	qc::VR_AGPT_Clear();
 	// localcmd("vr_brush_delete all\n");
@@ -708,7 +708,7 @@ void VR_AGX_End ()
 void VR_AGX_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGX_Frame, 4);
+	const FnFrame frame (fnum::VR_AGX_Frame);
 	float t1 = F(77520); // (read before written on a path: the VM's slot)
 	float i, ternary, shots, hits, held, chest, aimed, n, pool, ok, oldHit, newHit, pooled, t0, t2, t3;
 	int p, g_, parts, what, ternary_77511, ternary_77517, ternary_77518;
@@ -751,7 +751,7 @@ void VR_AGX_Frame ()
 		i = 0.0f;
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(i < 20.0f)) break;
 			// vr_agx_pool[i] = 0;
 			qc::ArraySet_vr_agx_pool(i, 0.0f);
@@ -901,7 +901,7 @@ void VR_AGX_Frame ()
 		i = 0.0f;
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(i < 14.0f)) break;
 			// vr_agx_xs0[i] = vr_ag_xshots[i];
 			qc::ArrayGet_vr_ag_xshots(i);
@@ -979,7 +979,7 @@ void VR_AGX_Frame ()
 		i = 0.0f;
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(i < 14.0f)) break;
 			// float n = vr_ag_xshots[i] - vr_agx_xs0[i];
 			qc::ArrayGet_vr_ag_xshots(i);
@@ -1108,7 +1108,7 @@ void VR_AGX_Frame ()
 			i = 0.0f;
 			for (;;)
 			{
-				frame.loop (2);
+				frame.loop ();
 				if (!(i < 4.0f)) break;
 				// float oldHit = vr_agx_pool[i * 4 + 1] / max(1, vr_agx_pool[i * 4]);
 				qc::ArrayGet_vr_agx_pool((i * 4.0f) + 1.0f);

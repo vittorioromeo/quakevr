@@ -63,7 +63,7 @@ namespace qc
 void RuneTouch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::RuneTouch, 3);
+	const FnFrame frame (fnum::RuneTouch);
 	const Ent self = game::self ();
 	float t1 = F(86367); // (read before written on a path: the VM's slot)
 	int t0;
@@ -130,10 +130,10 @@ void RuneTouch ()
 int RuneSpawnPoint ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::RuneSpawnPoint, 4);
+	const FnFrame frame (fnum::RuneSpawnPoint);
 	// "info_player_deathmatch");
 s389329:
-	frame.loop (4);
+	frame.loop ();
 	G->rune_spawn_spot = Ent (QBUILTINI(qb::find, G->rune_spawn_spot, fld::classname, QSTR(56544, "info_player_deathmatch")));
 	// if(rune_spawn_spot != world)
 	if (!(G->rune_spawn_spot != G->world)) goto s389329;
@@ -145,7 +145,7 @@ s389329:
 void RuneRespawn ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::RuneRespawn, 1);
+	const FnFrame frame (fnum::RuneRespawn);
 	const Ent self = game::self ();
 	int spot, t0;
 	// spot = RuneSpawnPoint();
@@ -169,7 +169,7 @@ void RuneRespawn ()
 void SpawnRune (float r, int spot)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::SpawnRune, 2);
+	const FnFrame frame (fnum::SpawnRune);
 	float t0;
 	int item;
 	// if(spot == world)
@@ -237,7 +237,7 @@ void SpawnRune (float r, int spot)
 void DropRune ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DropRune, 4);
+	const FnFrame frame (fnum::DropRune);
 	const Ent self = game::self ();
 	// if(self.rune & ITEM_RUNE1)
 	if ((float)((int)self->rune & (int)G->TRUE_) != 0.0f)
@@ -272,7 +272,7 @@ void DropRune ()
 void DoSpawnRunes ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DoSpawnRunes, 2);
+	const FnFrame frame (fnum::DoSpawnRunes);
 	// remove(self);
 	I(OFS_PARM0) = G->self.ofs ();
 	QCPP_BUILTIN(389460, 1, 14); // remove
@@ -299,7 +299,7 @@ void DoSpawnRunes ()
 void SpawnRunes ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::SpawnRunes, 2);
+	const FnFrame frame (fnum::SpawnRunes);
 	float t1 = F(86367); // (read before written on a path: the VM's slot)
 	float t0;
 	int spawner;
@@ -329,7 +329,7 @@ void SpawnRunes ()
 float RuneApplyEarth (float damage, int who)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::RuneApplyEarth, 4);
+	const FnFrame frame (fnum::RuneApplyEarth);
 	// if(who.rune & ITEM_RUNE1) {
 	if ((float)((int)E(who)->rune & (int)G->TRUE_) != 0.0f)
 	{
@@ -352,7 +352,7 @@ float RuneApplyEarth (float damage, int who)
 void RuneApplyBlackNoise (int who)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::RuneApplyBlackNoise, 4);
+	const FnFrame frame (fnum::RuneApplyBlackNoise);
 	// if(who.rune & ITEM_RUNE2)
 	if ((float)((int)E(who)->rune & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
@@ -372,7 +372,7 @@ void RuneApplyBlackNoise (int who)
 float RuneApplyBlack (float damage, int who)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::RuneApplyBlack, 4);
+	const FnFrame frame (fnum::RuneApplyBlack);
 	// if(who.rune & ITEM_RUNE2)
 	if ((float)((int)E(who)->rune & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
@@ -387,7 +387,7 @@ float RuneApplyBlack (float damage, int who)
 float RuneApplyHell (float tvalue, int who)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::RuneApplyHell, 3);
+	const FnFrame frame (fnum::RuneApplyHell);
 	// if(who.dw_haste_finished > time) { tvalue = tvalue * 0.6; } // Dwell's Haste (dw_items.qc)
 	if (E(who)->dw_haste_finished > G->time)
 	{
@@ -415,7 +415,7 @@ float RuneApplyHell (float tvalue, int who)
 float VR_HasteActive (int who)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HasteActive, 3);
+	const FnFrame frame (fnum::VR_HasteActive);
 	float t1 = F(86367); // (read before written on a path: the VM's slot)
 	float t0;
 	// return who.dw_haste_finished > time || (who.rune & ITEM_RUNE3);
@@ -431,7 +431,7 @@ float VR_HasteActive (int who)
 float VR_Haste_FullAuto (int who)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Haste_FullAuto, 2);
+	const FnFrame frame (fnum::VR_Haste_FullAuto);
 	float t0;
 	// return cvar_hget(cvarh_vr_haste_full_auto) && VR_HasteActive(who);
 	t0 = qbi::cvar_hget(G->cvarh_vr_haste_full_auto);
@@ -446,7 +446,7 @@ float VR_Haste_FullAuto (int who)
 void VR_Haste_FramePace (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Haste_FramePace, 2);
+	const FnFrame frame (fnum::VR_Haste_FramePace);
 	const Ent self = game::self ();
 	float k, t0;
 	// if(!VR_HasteActive(self))
@@ -475,7 +475,7 @@ void VR_Haste_FramePace (float xHand)
 void RuneApplyElder (int who)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::RuneApplyElder, 4);
+	const FnFrame frame (fnum::RuneApplyElder);
 	// if(who.rune & ITEM_RUNE4) {
 	if ((float)((int)E(who)->rune & (int)G->FL_CLIENT_) != 0.0f)
 	{
@@ -503,7 +503,7 @@ void RuneApplyElder (int who)
 float RuneHasElder (int who)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::RuneHasElder, 4);
+	const FnFrame frame (fnum::RuneHasElder);
 	// if(who.rune & ITEM_RUNE4)
 	if ((float)((int)E(who)->rune & (int)G->FL_CLIENT_) != 0.0f)
 	{
@@ -518,7 +518,7 @@ float RuneHasElder (int who)
 void RunePrecache ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::RunePrecache, 2);
+	const FnFrame frame (fnum::RunePrecache);
 	float t0;
 	// if(cvar_hget(cvarh_deathmatch))
 	t0 = qbi::cvar_hget(G->cvarh_deathmatch) != 0.0f;

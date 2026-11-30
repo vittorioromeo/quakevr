@@ -57,7 +57,7 @@ namespace qc
 // vr_armedgrunt_range_test.qc:249
 void ArraySet_vr_agaim_raw (float indexs___, float value___)
 {
-	QCPP_ENTERF(25138, 2);
+	QCPP_ENTERF(25138);
 	// float vr_agaim_raw[10];
 	if (!(indexs___ < 0.0f))
 	{
@@ -131,7 +131,7 @@ void ArraySet_vr_agaim_raw (float indexs___, float value___)
 // vr_armedgrunt_range_test.qc:250
 void ArraySet_vr_agaim_lat (float indexs___, float value___)
 {
-	QCPP_ENTERF(25139, 2);
+	QCPP_ENTERF(25139);
 	// float vr_agaim_lat[10];
 	if (!(indexs___ < 0.0f))
 	{
@@ -205,7 +205,7 @@ void ArraySet_vr_agaim_lat (float indexs___, float value___)
 // vr_armedgrunt_range_test.qc:251
 void ArraySet_vr_agaim_cnt (float indexs___, float value___)
 {
-	QCPP_ENTERF(25140, 2);
+	QCPP_ENTERF(25140);
 	// float vr_agaim_cnt[10];
 	if (!(indexs___ < 0.0f))
 	{
@@ -279,7 +279,7 @@ void ArraySet_vr_agaim_cnt (float indexs___, float value___)
 // vr_armedgrunt_range_test.qc:249
 void ArrayGet_vr_agaim_raw (float __indexg)
 {
-	QCPP_ENTERF(25141, 2);
+	QCPP_ENTERF(25141);
 	// float vr_agaim_raw[10];
 	if (!(__indexg < 0.0f))
 	{
@@ -340,7 +340,7 @@ void ArrayGet_vr_agaim_raw (float __indexg)
 // vr_armedgrunt_range_test.qc:250
 void ArrayGet_vr_agaim_lat (float __indexg)
 {
-	QCPP_ENTERF(25142, 2);
+	QCPP_ENTERF(25142);
 	// float vr_agaim_lat[10];
 	if (!(__indexg < 0.0f))
 	{
@@ -401,7 +401,7 @@ void ArrayGet_vr_agaim_lat (float __indexg)
 // vr_armedgrunt_range_test.qc:251
 void ArrayGet_vr_agaim_cnt (float __indexg)
 {
-	QCPP_ENTERF(25143, 2);
+	QCPP_ENTERF(25143);
 	// float vr_agaim_cnt[10];
 	if (!(__indexg < 0.0f))
 	{
@@ -463,7 +463,7 @@ void ArrayGet_vr_agaim_cnt (float __indexg)
 // vr_armedgrunt_range_test.qc:40
 float VR_AGRG_Wid (float i)
 {
-	const FnFrame frame (fnum::VR_AGRG_Wid, 2);
+	const FnFrame frame (fnum::VR_AGRG_Wid);
 	// if(i == 0) { return WID_SHOTGUN; }
 	if (i == 0.0f)
 	{
@@ -517,7 +517,7 @@ float VR_AGRG_Wid (float i)
 int VR_AGRG_CaseName (float c)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGRG_CaseName, 2);
+	const FnFrame frame (fnum::VR_AGRG_CaseName);
 	int ternary, ternary_77501, ternary_77502;
 	// return c == 0 ? "standing" : c == 1 ? "walking at it" : c == 2 ? "charging, axe" : "walking at it, axe";
 	if (c == 0.0f)
@@ -549,7 +549,7 @@ int VR_AGRG_CaseName (float c)
 void VR_AGRG_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGRG_Frame, 4);
+	const FnFrame frame (fnum::VR_AGRG_Frame);
 	float t2 = F(77533); // (read before written on a path: the VM's slot)
 	float one, last, ternary, ternary_77504, alive, d, sp, ternary_77511, ternary_77512, ternary_77513, ds, wid, mean, shoves, t0, t1;
 	int p, g_, s, ternary_77524, ternary_77525, ternary_77526;
@@ -983,7 +983,7 @@ void VR_AGRG_Frame ()
 // vr_armedgrunt_range_test.qc:254
 float VR_AGAIM_Wid (float i)
 {
-	const FnFrame frame (fnum::VR_AGAIM_Wid, 2);
+	const FnFrame frame (fnum::VR_AGAIM_Wid);
 	// if(i == 0) { return WID_SHOTGUN; }
 	if (i == 0.0f)
 	{
@@ -1012,7 +1012,7 @@ float VR_AGAIM_Wid (float i)
 void VR_AGAIM_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGAIM_Frame, 4);
+	const FnFrame frame (fnum::VR_AGAIM_Frame);
 	float i, b, d, ternary, ok, any, n, t0, t2, t3;
 	int p, g_, s, t1;
 	// entity p = vr_agt_player;
@@ -1059,7 +1059,7 @@ void VR_AGAIM_Frame ()
 		i = 0.0f;
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(i < 10.0f)) break;
 			// vr_agaim_raw[i] = 0;
 			qc::ArraySet_vr_agaim_raw(i, 0.0f);
@@ -1140,7 +1140,7 @@ void VR_AGAIM_Frame ()
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < 10.0f)) break;
 		// if(vr_agaim_cnt[i] > 0)
 		t0 = (qc::ArrayGet_vr_agaim_cnt(i), F(OFS_RETURN)) > 0.0f;

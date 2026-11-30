@@ -81,7 +81,7 @@ namespace qc
 int cu_GetLightStyle (float cu_st)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_GetLightStyle, 2);
+	const FnFrame frame (fnum::cu_GetLightStyle);
 	// if (cu_st == 1) return cu_light1;
 	if (cu_st == 1.0f)
 	{
@@ -151,7 +151,7 @@ int cu_GetLightStyle (float cu_st)
 void cu_InitLightStyles ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_InitLightStyles, 3);
+	const FnFrame frame (fnum::cu_InitLightStyles);
 	// lightstyle(0, cu_light0);
 	F(OFS_PARM0) = 0.0f;
 	I(OFS_PARM1) = G->cu_light0;
@@ -207,7 +207,7 @@ void cu_InitLightStyles ()
 void cu_light_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_light_use, 4);
+	const FnFrame frame (fnum::cu_light_use);
 	const Ent self = game::self ();
 	// if (self.spawnflags & cu_START_OFF)
 	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
@@ -241,7 +241,7 @@ void cu_light_use ()
 void cu_bmodel_lightstyle (int cu_b, float cu_opacity)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_bmodel_lightstyle, 2);
+	const FnFrame frame (fnum::cu_bmodel_lightstyle);
 	float cu_a, cu_f;
 	int cu_l;
 	// if (cu_sandyMadeThis) return;
@@ -295,7 +295,7 @@ void cu_bmodel_lightstyle (int cu_b, float cu_opacity)
 int cu_light_str (float cu_f)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_light_str, 3);
+	const FnFrame frame (fnum::cu_light_str);
 	float cu_bright;
 	// float cu_bright = floor(cu_f * 12 + 0.5);
 	cu_bright = qbi::floor((cu_f * 12.0f) + 0.5f);
@@ -372,7 +372,7 @@ int cu_light_str (float cu_f)
 void cu_light_inc_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_light_inc_use, 4);
+	const FnFrame frame (fnum::cu_light_inc_use);
 	const Ent self = game::self ();
 	// if (self.spawnflags & cu_START_OFF)
 	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
@@ -406,7 +406,7 @@ void cu_light_inc_use ()
 void cu_light_message ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_light_message, 3);
+	const FnFrame frame (fnum::cu_light_message);
 	const Ent self = game::self ();
 	// if (self.message != cu_string_null)
 	if (QI(QCPP_SNE(self->message, G->cu_string_null)))
@@ -438,7 +438,7 @@ void cu_light_message ()
 void cu_light_oldstyle ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_light_oldstyle, 3);
+	const FnFrame frame (fnum::cu_light_oldstyle);
 	const Ent self = game::self ();
 	// if (self.style >= 32)
 	if (self->style >= 32.0f)
@@ -523,7 +523,7 @@ Keys:
 void cu_light ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_light, 1);
+	const FnFrame frame (fnum::cu_light);
 	const Ent self = game::self ();
 	float t1 = F(87872); // (read before written on a path: the VM's slot)
 	int t0;
@@ -588,7 +588,7 @@ Keys:
 void cu_light_fluoro ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_light_fluoro, 3);
+	const FnFrame frame (fnum::cu_light_fluoro);
 	const Ent self = game::self ();
 	// if (self.style >= 32)
 	if (self->style >= 32.0f)
@@ -652,7 +652,7 @@ Keys:
 void cu_light_fluorospark ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_light_fluorospark, 2);
+	const FnFrame frame (fnum::cu_light_fluorospark);
 	const Ent self = game::self ();
 	// if (!self.style)
 	if (!QI(self->style))
@@ -704,7 +704,7 @@ Keys:
 void cu_light_globe ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_light_globe, 2);
+	const FnFrame frame (fnum::cu_light_globe);
 	// precache_model ("progs/s_light.spr");
 	I(OFS_PARM0) = QSTR(56718, "progs/s_light.spr");
 	QCPP_BUILTIN(807851, 1, 19); // precache_model
@@ -722,7 +722,7 @@ void cu_light_globe ()
 void cu_FireAmbient ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_FireAmbient, 4);
+	const FnFrame frame (fnum::cu_FireAmbient);
 	const Ent self = game::self ();
 	// if (self.spawnflags & 2) return; // silent spawnflag
 	if ((float)((int)self->spawnflags & (int)2.0f) != 0.0f)
@@ -781,7 +781,7 @@ Keys:
 void cu_light_torch_small_walltorch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_light_torch_small_walltorch, 2);
+	const FnFrame frame (fnum::cu_light_torch_small_walltorch);
 	// precache_model ("progs/flame.mdl");
 	I(OFS_PARM0) = QSTR(56719, "progs/flame.mdl");
 	QCPP_BUILTIN(807872, 1, 19); // precache_model
@@ -842,7 +842,7 @@ Keys:
 void cu_light_flame_large_yellow ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_light_flame_large_yellow, 2);
+	const FnFrame frame (fnum::cu_light_flame_large_yellow);
 	const Ent self = game::self ();
 	// precache_model ("progs/flame2.mdl");
 	QBUILTIN(qb::precache_model, QSTR(55323, "progs/flame2.mdl"));
@@ -902,7 +902,7 @@ Keys:
 void cu_light_flame_small_yellow ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_light_flame_small_yellow, 2);
+	const FnFrame frame (fnum::cu_light_flame_small_yellow);
 	// precache_model ("progs/flame2.mdl");
 	I(OFS_PARM0) = QSTR(55323, "progs/flame2.mdl");
 	QCPP_BUILTIN(807892, 1, 19); // precache_model
@@ -925,7 +925,7 @@ Same as light_flame_small_yellow. Use that one.
 void cu_light_flame_small_white ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_light_flame_small_white, 1);
+	const FnFrame frame (fnum::cu_light_flame_small_white);
 	// cu_light_flame_small_yellow();
 	QCPP_CALL(807900, 0, qct::cu_light_flame_small_yellow);
 	// }
@@ -935,7 +935,7 @@ void cu_light_flame_small_white ()
 void cu_light_candle_bob ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_light_candle_bob, 5);
+	const FnFrame frame (fnum::cu_light_candle_bob);
 	const Ent self = game::self ();
 	glm::vec3 v0;
 	// self.dest = cu_func_bobbing_pos(time / self.speed + self.delay);
@@ -953,7 +953,7 @@ void cu_light_candle_bob ()
 float cu_light_candle_check_bob ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_light_candle_check_bob, 3);
+	const FnFrame frame (fnum::cu_light_candle_check_bob);
 	const Ent self = game::self ();
 	float t0, t1, t2;
 	glm::vec3 v0;
@@ -1027,13 +1027,13 @@ float cu_light_candle_check_bob ()
 void cu_light_candle_group_off ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_light_candle_group_off, 1);
+	const FnFrame frame (fnum::cu_light_candle_group_off);
 	int cu_c;
 	// cu_c = self;
 	cu_c = G->self.ofs ();
 	// cu_c.frame = cu_not(cu_c.frame, 1);
 s808010:
-	frame.loop (3);
+	frame.loop ();
 	F(OFS_RETURN) = qc::cu_not(E(cu_c)->frame, 1.0f);
 	Ent (cu_c).set (&qfields::frame, F(OFS_RETURN));
 	// cu_c = cu_c.cu_buddy;
@@ -1047,13 +1047,13 @@ s808010:
 void cu_light_candle_group_on ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_light_candle_group_on, 1);
+	const FnFrame frame (fnum::cu_light_candle_group_on);
 	int cu_c;
 	// cu_c = self;
 	cu_c = G->self.ofs ();
 	// cu_c.frame |= 1;
 s808022:
-	frame.loop (9);
+	frame.loop ();
 	Ent (cu_c).set (&qfields::frame, (float)((int)E(cu_c)->frame | (int)1.0f));
 	// cu_c = cu_c.cu_buddy;
 	cu_c = E(cu_c)->cu_buddy.ofs ();
@@ -1066,7 +1066,7 @@ s808022:
 void cu_light_candle_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_light_candle_use, 1);
+	const FnFrame frame (fnum::cu_light_candle_use);
 	const Ent self = game::self ();
 	// cu_light_use();
 	qc::cu_light_use();
@@ -1087,7 +1087,7 @@ void cu_light_candle_use ()
 void cu_light_candle_group ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_light_candle_group, 2);
+	const FnFrame frame (fnum::cu_light_candle_group);
 	const Ent self = game::self ();
 	int cu_c, cu_clast, cu_oh;
 	// if (!self.cu_buddy)
@@ -1100,7 +1100,7 @@ void cu_light_candle_group ()
 		cu_clast = G->self.ofs ();
 		// cu_c = find(cu_c, targetname, cu_oh);
 s808046:
-		frame.loop (4);
+		frame.loop ();
 		cu_c = QBUILTINI(qb::find, cu_c, fld::targetname, cu_oh);
 		// if (cu_c.classname == "light_candle")
 		if (QCPP_SEQ(E(cu_c)->classname, QSTR(75993, "light_candle")))
@@ -1140,7 +1140,7 @@ if FLOATING, will automatically become a gentle func_bobbing:
 void cu_light_candle ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_light_candle, 2);
+	const FnFrame frame (fnum::cu_light_candle);
 	const Ent self = game::self ();
 	float t1 = F(87872); // (read before written on a path: the VM's slot)
 	float t0;
@@ -1257,7 +1257,7 @@ void cu_light_candle ()
 int cu_target_lightstyle_next ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_target_lightstyle_next, 2);
+	const FnFrame frame (fnum::cu_target_lightstyle_next);
 	const Ent self = game::self ();
 	int cu_tls;
 	// if (self.owner) cu_tls = self.owner;
@@ -1376,7 +1376,7 @@ int cu_target_lightstyle_next ()
 void cu_lightstyle_switch (int cu_l, int cu_st)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_lightstyle_switch, 3);
+	const FnFrame frame (fnum::cu_lightstyle_switch);
 	// if (cu_l.style)
 	if (E(cu_l)->style != 0.0f)
 	{
@@ -1396,7 +1396,7 @@ void cu_lightstyle_switch (int cu_l, int cu_st)
 void cu_target_lightstyle_go ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_target_lightstyle_go, 1);
+	const FnFrame frame (fnum::cu_target_lightstyle_go);
 	const Ent self = game::self ();
 	float t1 = F(87872); // (read before written on a path: the VM's slot)
 	float cu_st, t0;
@@ -1421,7 +1421,7 @@ void cu_target_lightstyle_go ()
 		cu_l = G->world.ofs ();
 		// while (cu_l.style == 0 && cu_l.cu_switchshadstyle == 0)
 s808316:
-		frame.loop (3);
+		frame.loop ();
 		t0 = E(cu_l)->style == 0.0f;
 		if (QI(t0))
 		{
@@ -1450,7 +1450,7 @@ s808316:
 		cu_l = G->world.ofs ();
 		// while (cu_l.style == 0 && cu_l.cu_switchshadstyle == 0)
 s808344:
-		frame.loop (3);
+		frame.loop ();
 		t0 = E(cu_l)->style == 0.0f;
 		if (QI(t0))
 		{
@@ -1479,7 +1479,7 @@ s808344:
 		cu_l = G->world.ofs ();
 		// while (cu_l.style == 0 && cu_l.cu_switchshadstyle == 0)
 s808372:
-		frame.loop (3);
+		frame.loop ();
 		t0 = E(cu_l)->style == 0.0f;
 		if (QI(t0))
 		{
@@ -1508,7 +1508,7 @@ s808372:
 		cu_l = G->world.ofs ();
 		// while (cu_l.style == 0 && cu_l.cu_switchshadstyle == 0)
 s808400:
-		frame.loop (3);
+		frame.loop ();
 		t0 = E(cu_l)->style == 0.0f;
 		if (QI(t0))
 		{
@@ -1537,7 +1537,7 @@ s808400:
 void cu_target_lightstyle_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_target_lightstyle_use, 3);
+	const FnFrame frame (fnum::cu_target_lightstyle_use);
 	const Ent self = game::self ();
 	int cu_tls;
 	// if (self.delay)
@@ -1595,7 +1595,7 @@ START_ON: fire itself once when the map starts regardless of targetname
 void cu_target_lightstyle ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_target_lightstyle, 1);
+	const FnFrame frame (fnum::cu_target_lightstyle);
 	const Ent self = game::self ();
 	float t0, t1;
 	// if (!cu_SUB_ShouldSpawn())

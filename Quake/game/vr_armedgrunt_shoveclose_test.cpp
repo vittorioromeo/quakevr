@@ -45,7 +45,7 @@ namespace qc
 // vr_armedgrunt_shoveclose_test.qc:34
 float VR_AGSC_Wid (float t)
 {
-	const FnFrame frame (fnum::VR_AGSC_Wid, 3);
+	const FnFrame frame (fnum::VR_AGSC_Wid);
 	float w;
 	// float w = t & 3;
 	w = (float)((int)t & (int)3.0f);
@@ -71,7 +71,7 @@ float VR_AGSC_Wid (float t)
 // vr_armedgrunt_shoveclose_test.qc:44
 float VR_AGSC_Dist (int a, int b)
 {
-	const FnFrame frame (fnum::VR_AGSC_Dist, 6);
+	const FnFrame frame (fnum::VR_AGSC_Dist);
 	glm::vec3 to;
 	// vector to = a.origin - b.origin;
 	to = E(a)->origin - E(b)->origin;
@@ -85,7 +85,7 @@ float VR_AGSC_Dist (int a, int b)
 void VR_AGSC_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGSC_Frame, 12);
+	const FnFrame frame (fnum::VR_AGSC_Frame);
 	float t3 = F(87733); // (read before written on a path: the VM's slot)
 	float nearOk, wid, reach, close, d, t, dNow, shoved, backs, ins, done, ok, t1;
 	int pl, g_, ternary, what, ternary_77518, ternary_77519, ternary_77520, ternary_77521, t2;

@@ -59,7 +59,7 @@ namespace qc
 void VR_Dummy_Type (float xType)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Dummy_Type, 5);
+	const FnFrame frame (fnum::VR_Dummy_Type);
 	// vr_dt_pack = 0;
 	G->vr_dt_pack = 0.0f;
 	// vr_dt_snd1 = "";
@@ -603,7 +603,7 @@ void VR_Dummy_Type (float xType)
 void VR_Dummy_TypeSpawn (float xType)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Dummy_TypeSpawn, 2);
+	const FnFrame frame (fnum::VR_Dummy_TypeSpawn);
 	// if(xType == 1) { monster_enforcer(); return; }
 	if (xType == 1.0f)
 	{
@@ -786,7 +786,7 @@ void VR_Dummy_TypeSpawn (float xType)
 float VR_Dummy_Make (float xType)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Dummy_Make, 2);
+	const FnFrame frame (fnum::VR_Dummy_Make);
 	float total, gremlins, dm;
 	// VR_Dummy_Type(xType);
 	qc::VR_Dummy_Type(xType);
@@ -840,7 +840,7 @@ float VR_Dummy_Make (float xType)
 float VR_Dummy_Available (float xType)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Dummy_Available, 4);
+	const FnFrame frame (fnum::VR_Dummy_Available);
 	float pair, bit, tried, ternary, ternary_77504, available, ternary_77508, ternary_77509, t0;
 	int oldSelf, probe;
 	// if(xType < 1 || xType >= VR_DUMMY_TYPES)

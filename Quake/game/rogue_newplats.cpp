@@ -70,7 +70,7 @@ namespace qc
 void dn_and_wait_hit_top ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::dn_and_wait_hit_top, 6);
+	const FnFrame frame (fnum::dn_and_wait_hit_top);
 	const Ent self = game::self ();
 	// sound(self, CHAN_VOICE, self.noise1, 1, ATTN_NORM);
 	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise1.bits ()), 1.0f, G->TRUE_);
@@ -83,7 +83,7 @@ void dn_and_wait_hit_top ()
 void dn_and_wait_hit_bottom ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::dn_and_wait_hit_bottom, 6);
+	const FnFrame frame (fnum::dn_and_wait_hit_bottom);
 	const Ent self = game::self ();
 	int t0;
 	// sound(self, CHAN_VOICE, self.noise1, 1, ATTN_NORM);
@@ -102,7 +102,7 @@ void dn_and_wait_hit_bottom ()
 void dn_and_wait_go_down ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::dn_and_wait_go_down, 6);
+	const FnFrame frame (fnum::dn_and_wait_go_down);
 	const Ent self = game::self ();
 	// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
 	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), 1.0f, G->TRUE_);
@@ -117,7 +117,7 @@ void dn_and_wait_go_down ()
 void dn_and_wait_go_up ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::dn_and_wait_go_up, 6);
+	const FnFrame frame (fnum::dn_and_wait_go_up);
 	const Ent self = game::self ();
 	// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
 	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), 1.0f, G->TRUE_);
@@ -132,7 +132,7 @@ void dn_and_wait_go_up ()
 void dn_and_wait_crush ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::dn_and_wait_crush, 2);
+	const FnFrame frame (fnum::dn_and_wait_crush);
 	// VR_Shaft_Blocked(other); // QVR: a monster in the way walks out of the shaft (vr_ai_props.qc); the bounce is Rogue's
 	qc::VR_Shaft_Blocked(G->other.ofs ());
 	// T_Damage(other, self, self, 1);
@@ -162,7 +162,7 @@ void dn_and_wait_crush ()
 void dn_and_wait_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::dn_and_wait_use, 3);
+	const FnFrame frame (fnum::dn_and_wait_use);
 	const Ent self = game::self ();
 	// if(self.state != STATE_TOP)
 	if (self->state != G->cVR_OffHand)
@@ -179,7 +179,7 @@ void dn_and_wait_use ()
 void toggle_hit_top ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::toggle_hit_top, 6);
+	const FnFrame frame (fnum::toggle_hit_top);
 	const Ent self = game::self ();
 	// sound(self, CHAN_VOICE, self.noise1, 1, ATTN_NORM);
 	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise1.bits ()), 1.0f, G->TRUE_);
@@ -192,7 +192,7 @@ void toggle_hit_top ()
 void toggle_hit_bottom ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::toggle_hit_bottom, 6);
+	const FnFrame frame (fnum::toggle_hit_bottom);
 	const Ent self = game::self ();
 	// sound(self, CHAN_VOICE, self.noise1, 1, ATTN_NORM);
 	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise1.bits ()), 1.0f, G->TRUE_);
@@ -205,7 +205,7 @@ void toggle_hit_bottom ()
 void toggle_go_down ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::toggle_go_down, 6);
+	const FnFrame frame (fnum::toggle_go_down);
 	const Ent self = game::self ();
 	// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
 	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), 1.0f, G->TRUE_);
@@ -220,7 +220,7 @@ void toggle_go_down ()
 void toggle_go_up ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::toggle_go_up, 6);
+	const FnFrame frame (fnum::toggle_go_up);
 	const Ent self = game::self ();
 	// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
 	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), 1.0f, G->TRUE_);
@@ -235,7 +235,7 @@ void toggle_go_up ()
 void toggle_crush ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::toggle_crush, 2);
+	const FnFrame frame (fnum::toggle_crush);
 	// VR_Shaft_Blocked(other); // QVR: a monster in the way walks out of the shaft (vr_ai_props.qc); the bounce is Rogue's
 	qc::VR_Shaft_Blocked(G->other.ofs ());
 	// T_Damage(other, self, self, 1);
@@ -265,7 +265,7 @@ void toggle_crush ()
 void toggle_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::toggle_use, 3);
+	const FnFrame frame (fnum::toggle_use);
 	const Ent self = game::self ();
 	// if(self.state == STATE_TOP)
 	if (self->state == G->cVR_OffHand)
@@ -288,7 +288,7 @@ void toggle_use ()
 void elvtr_stop ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::elvtr_stop, 9);
+	const FnFrame frame (fnum::elvtr_stop);
 	const Ent self = game::self ();
 	// self.elevatorOnFloor = self.elevatorToFloor;
 	self.set (&qfields::elevatorOnFloor, self->elevatorToFloor);
@@ -305,7 +305,7 @@ void elvtr_stop ()
 void elvtr_go ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::elvtr_go, 16);
+	const FnFrame frame (fnum::elvtr_go);
 	const Ent self = game::self ();
 	int t0;
 	// self.elevatorDestination = self.pos2;
@@ -329,7 +329,7 @@ void elvtr_go ()
 void elvtr_crush ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::elvtr_crush, 2);
+	const FnFrame frame (fnum::elvtr_crush);
 	const Ent self = game::self ();
 	// VR_Shaft_Blocked(other); // QVR: a monster in the way walks out of the shaft (vr_ai_props.qc); the bounce is Rogue's
 	qc::VR_Shaft_Blocked(G->other.ofs ());
@@ -344,7 +344,7 @@ void elvtr_crush ()
 void elvtr_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::elvtr_use, 4);
+	const FnFrame frame (fnum::elvtr_use);
 	const Ent self = game::self ();
 	float t0, elvPos, btnPos;
 	// if((self.elevatorLastUse + 2) > time)
@@ -425,7 +425,7 @@ s387871:
 void plat2_spawn_inside_trigger ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::plat2_spawn_inside_trigger, 1);
+	const FnFrame frame (fnum::plat2_spawn_inside_trigger);
 	const Ent self = game::self ();
 	int trigger;
 	glm::vec3 tmin, tmax;
@@ -476,7 +476,7 @@ void plat2_spawn_inside_trigger ()
 void plat2_hit_top ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::plat2_hit_top, 6);
+	const FnFrame frame (fnum::plat2_hit_top);
 	const Ent self = game::self ();
 	int t0;
 	// sound(self, CHAN_VOICE, self.noise1, 1, ATTN_NORM);
@@ -517,7 +517,7 @@ void plat2_hit_top ()
 void plat2_hit_bottom ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::plat2_hit_bottom, 6);
+	const FnFrame frame (fnum::plat2_hit_bottom);
 	const Ent self = game::self ();
 	int t0;
 	// sound(self, CHAN_VOICE, self.noise1, 1, ATTN_NORM);
@@ -558,7 +558,7 @@ void plat2_hit_bottom ()
 void plat2_go_down ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::plat2_go_down, 6);
+	const FnFrame frame (fnum::plat2_go_down);
 	const Ent self = game::self ();
 	// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
 	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), 1.0f, G->TRUE_);
@@ -573,7 +573,7 @@ void plat2_go_down ()
 void plat2_go_up ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::plat2_go_up, 6);
+	const FnFrame frame (fnum::plat2_go_up);
 	const Ent self = game::self ();
 	// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
 	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), 1.0f, G->TRUE_);
@@ -588,7 +588,7 @@ void plat2_go_up ()
 void plat2_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::plat2_use, 3);
+	const FnFrame frame (fnum::plat2_use);
 	const Ent self = game::self ();
 	// if(self.state > 4)
 	if (self->state > 4.0f)
@@ -605,7 +605,7 @@ void plat2_use ()
 void plat2_center_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::plat2_center_touch, 3);
+	const FnFrame frame (fnum::plat2_center_touch);
 	float otherState;
 	glm::vec3 platPosition;
 	// if(other.classname != "player")
@@ -727,7 +727,7 @@ void plat2_center_touch ()
 void plat2_crush ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::plat2_crush, 2);
+	const FnFrame frame (fnum::plat2_crush);
 	// VR_Shaft_Blocked(other); // QVR: a monster in the way walks out of the shaft (vr_ai_props.qc); the bounce is Rogue's
 	qc::VR_Shaft_Blocked(G->other.ofs ());
 	// T_Damage(other, self, self, 1);
@@ -794,7 +794,7 @@ Set "sounds" to one of the following:
 void func_new_plat ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::func_new_plat, 5);
+	const FnFrame frame (fnum::func_new_plat);
 	const Ent self = game::self ();
 	float negativeHeight, t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/plats/medplat1.wav", "sound/plats/medplat2.wav", "sound/plats/plat1.wav", "sound/plats/plat2.wav"), "Rogue")) { return; 

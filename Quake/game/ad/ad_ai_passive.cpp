@@ -46,7 +46,7 @@ namespace qc
 float ad_check_passivestate_exception (int ad_targ)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_check_passivestate_exception, 3);
+	const FnFrame frame (fnum::ad_check_passivestate_exception);
 	// if (!(ad_targ.flags & ad_FL_MONSTER)) return ad_TRUE;
 	if (!QI((float)((int)E(ad_targ)->flags & (int)G->FL_MONSTER_)))
 	{
@@ -75,7 +75,7 @@ float ad_check_passivestate_exception (int ad_targ)
 void ad_setup_passivestate_boss (int ad_targ)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_setup_passivestate_boss, 2);
+	const FnFrame frame (fnum::ad_setup_passivestate_boss);
 	// if (!ad_targ.ad_bossflag) return;
 	if (!QI(E(ad_targ)->ad_bossflag))
 	{
@@ -92,7 +92,7 @@ void ad_setup_passivestate_boss (int ad_targ)
 void ad_setup_passivestate (int ad_targ)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_setup_passivestate, 2);
+	const FnFrame frame (fnum::ad_setup_passivestate);
 	float t0;
 	// if (ad_check_passivestate_exception(ad_targ)) return;
 	t0 = qc::ad_check_passivestate_exception(ad_targ) != 0.0f;
@@ -130,7 +130,7 @@ void ad_setup_passivestate (int ad_targ)
 void ad_trigger_passivestate_event (int ad_targ)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_passivestate_event, 3);
+	const FnFrame frame (fnum::ad_trigger_passivestate_event);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	int t0;
 	// if (ad_targ.ad_passive_eventon != "" && ad_targ.ad_passive_state == ad_MON_PASSIVESTATE_ON)
@@ -164,7 +164,7 @@ void ad_trigger_passivestate_event (int ad_targ)
 float ad_check_passivestate_switch (int ad_targ)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_check_passivestate_switch, 3);
+	const FnFrame frame (fnum::ad_check_passivestate_switch);
 	// if (ad_targ.ad_passive_state == ad_MON_PASSIVESTATE_ON) {
 	if (E(ad_targ)->ad_passive_state == G->TRUE_)
 	{
@@ -192,7 +192,7 @@ float ad_check_passivestate_switch (int ad_targ)
 float ad_check_passivestate_system (int ad_targ)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_check_passivestate_system, 2);
+	const FnFrame frame (fnum::ad_check_passivestate_system);
 	float t0;
 	// if (ad_check_passivestate_exception(ad_targ)) return ad_FALSE;
 	t0 = qc::ad_check_passivestate_exception(ad_targ) != 0.0f;
@@ -268,7 +268,7 @@ float ad_check_passivestate_system (int ad_targ)
 void ad_change_passivestate (int ad_targ, float ad_targstate)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_change_passivestate, 2);
+	const FnFrame frame (fnum::ad_change_passivestate);
 	float t0;
 	// if (ad_check_passivestate_exception(ad_targ)) return;
 	t0 = qc::ad_check_passivestate_exception(ad_targ) != 0.0f;
@@ -325,7 +325,7 @@ void ad_change_passivestate (int ad_targ, float ad_targstate)
 void ad_trigger_monsterpassivestate_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_monsterpassivestate_use, 4);
+	const FnFrame frame (fnum::ad_trigger_monsterpassivestate_use);
 	const Ent self = game::self ();
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
 	if ((float)((int)self->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
@@ -338,7 +338,7 @@ void ad_trigger_monsterpassivestate_use ()
 	// while(self.enemy) {
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!self->enemy) break;
 		// ad_change_passivestate(self.enemy, self.state);
 		qc::ad_change_passivestate(QI(self->enemy.bits ()), self->state);
@@ -359,7 +359,7 @@ void ad_trigger_monsterpassivestate_use ()
 void ad_trigger_monsterpassivestate ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_monsterpassivestate, 5);
+	const FnFrame frame (fnum::ad_trigger_monsterpassivestate);
 	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	int t0;

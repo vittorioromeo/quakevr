@@ -94,55 +94,8 @@ static void PR_StackTrace (void)
 }
 
 
-/*
-============
-PR_Profile_f
-
-============
-*/
-void PR_Profile_f (void)
-{
-	int		i, num, shown;
-	double	total = 0;
-	int		pmax;
-	dfunction_t	*f, *best;
-
-	if (!sv.active)
-		return;
-
-	shown = Cmd_Argc () > 1 ? Q_atoi (Cmd_Argv (1)) : 10; // QVR: "profile [n]" prints the n costliest (all are zeroed)
-
-	PR_SwitchQCVM(&sv.qcvm);
-
-	num = 0;
-	do
-	{
-		pmax = 0;
-		best = NULL;
-		for (i = 0; i < qcvm->progs->numfunctions; i++)
-		{
-			f = &qcvm->functions[i];
-			if (f->profile > pmax)
-			{
-				pmax = f->profile;
-				best = f;
-			}
-		}
-		if (best)
-		{
-			if (num < shown)
-				Con_Printf("%7i %s\n", best->profile, PR_GetString(best->s_name));
-			total += best->profile;
-			num++;
-			best->profile = 0;
-		}
-	} while (best);
-	Con_Printf("%7.0f profile total (QC instructions since the last profile)\n", total); // QVR
-
-	PR_SwitchQCVM(NULL);
-}
-
-#include "vr/iw/pr_exec_profile.c" // QVR: the per-function QuakeC profiler (vr_qcprofile, profile_qc) (moved out as it was)
+// QVR: no `profile` command, vr_qcprofile or profile_qc since qcprofile (2026-12-01): the game code is C++, profiled
+// with Tracy (its zones: the engine's entry into each game function, the costly game functions) and vr_profile.
 
 /*
 ============
@@ -173,7 +126,7 @@ void PR_RunError (const char *error, ...)
 ====================
 PR_EnterFunction
 
-QVR: the slow path of the game code's entry (QCCpp_EnterFn: a profiler on, a stack at its end)
+QVR: the slow path of the game code's entry (QCCpp_EnterFn: a stack at its end)
 ====================
 */
 static int PR_EnterFunction (dfunction_t *f)
@@ -207,12 +160,6 @@ static int PR_EnterFunction (dfunction_t *f)
 	}
 
 	qcvm->xfunction = f;
-	VR_TracyQC(f);
-	if (qcprof.active) // QVR: vr_qcprofile
-	{
-		qcprof.stack[qcvm->depth].t0 = QCPROF_TICKS ();
-		qcprof.stack[qcvm->depth].child = 0;
-	}
 	return 0;
 }
 
@@ -237,17 +184,6 @@ static int PR_LeaveFunction (void)
 	for (i = 0; i < c; i++)
 		((int *)qcvm->globals)[qcvm->xfunction->parm_start + i] = qcvm->localstack[qcvm->localstack_used + i];
 
-	if (qcprof.active) // QVR: vr_qcprofile
-	{
-		const int fn = (int)(qcvm->xfunction - qcvm->functions);
-		const unsigned long long dt = QCPROF_TICKS () - qcprof.stack[qcvm->depth].t0;
-		qcprof.incl[fn] += dt;
-		qcprof.self[fn] += dt - qcprof.stack[qcvm->depth].child;
-		qcprof.calls[fn]++;
-		qcprof.stack[qcvm->depth - 1].child += dt;
-	}
-
-	VR_TracyQCEnd();
 	// up stack
 	qcvm->depth--;
 	qcvm->xfunction = qcvm->stack[qcvm->depth].f;
@@ -292,52 +228,22 @@ static void PR_CheckBuiltinExtension (dfunction_t *func)
 #define QX_NOINLINE
 #endif
 
-// A builtin's call (its checks, Tracy zone, vr_qcprofile and vr_profile_fine timing).
+// A builtin's call through the interpreter (its checks): the engine's call of a builtin, and the game code's call of
+// one without a straight entry (qcpp_builtins: an extension's check).
 static QX_NOINLINE void QCExec_Builtin (dfunction_t *newf)
 {
 	int i = -newf->first_statement;
 	if (i >= qcvm->numbuiltins)
 		PR_RunError("Bad builtin call number %d", i);
 	PR_CheckBuiltinExtension (newf);
-	VR_TracyQC(newf);
-	if (qcprof.active) // QVR: vr_qcprofile: the builtin's own time (QuakeC it calls out), in its caller's self too
-	{
-		const unsigned long long child0 = qcprof.stack[qcvm->depth].child, t0 = QCPROF_TICKS ();
-		qcvm->builtins[i]();
-		{
-			const unsigned long long dt = QCPROF_TICKS () - t0;
-			const int fn = (int)(newf - qcvm->functions);
-			const unsigned long long self = dt - (qcprof.stack[qcvm->depth].child - child0);
-			qcprof.self[fn] += self;
-			qcprof.incl[fn] += dt;
-			qcprof.calls[fn]++;
-			QCProf_Pair ((int)(qcvm->xfunction - qcvm->functions), fn, self);
-		}
-	}
-	else if (vr_profile_fine) // QVR: vr_profile_detail 2 times each builtin call (QuakeC it calls is timed apart)
-	{
-		int inqc = vr_profile_inqc;
-		vr_profile_inqc = 0;
-		VR_ProfileBegin ("qc builtin");
-		qcvm->builtins[i]();
-		VR_ProfileEnd ();
-		vr_profile_inqc = inqc;
-	}
-	else
-		qcvm->builtins[i]();
-	VR_TracyQCEnd();
+	qcvm->builtins[i]();
 }
 
 // The game code's entry into an untyped function and its return (QCCpp_EnterFn/LeaveFn): PR_EnterFunction's
 // and PR_LeaveFunction's work with the VM in a register (their every qcvm-> is a reload: their stores through the
 // globals may alias it), the locals saved and put back by memcpy, each parameter copied in one go. The same state
-// after, in the same order. Anything off the common path goes to those functions as it is: vr_qcprofile (latched per
-// outermost call: the same for a call and its return), a Tracy build, a stack at either end (their errors).
-#if defined(QVR_TRACY)
-#define QX_FAST_OK() 0
-#else
-#define QX_FAST_OK() (!qcprof.active)
-#endif
+// after, in the same order. Anything off the common path goes to those functions as it is: a stack at either end
+// (their errors).
 
 // n ints from s to d: a function's locals, saved on entry and put back on return (qcconv: most functions have a few,
 // and memcpy with a variable size is a library call, whose register spills cost more than the copy).
@@ -363,7 +269,7 @@ static inline int QCExec_Enter (qcvm_t *vm, dfunction_t *f)
 	int *const g = (int *)vm->globals;
 	const int c = f->locals, depth = vm->depth, used = vm->localstack_used, np = f->numparms;
 	int i, o = f->parm_start;
-	if (!QX_FAST_OK () || depth + 1 >= MAX_STACK_DEPTH || used + c > LOCALSTACK_SIZE)
+	if (depth + 1 >= MAX_STACK_DEPTH || used + c > LOCALSTACK_SIZE)
 		return PR_EnterFunction (f);
 	vm->stack[depth].s = vm->xstatement;
 	vm->stack[depth].f = vm->xfunction;
@@ -390,7 +296,7 @@ static inline int QCExec_Leave (qcvm_t *vm)
 {
 	dfunction_t *const f = vm->xfunction;
 	const int depth = vm->depth, used = vm->localstack_used - f->locals;
-	if (!QX_FAST_OK () || depth <= 0 || used < 0)
+	if (depth <= 0 || used < 0)
 		return PR_LeaveFunction ();
 	vm->localstack_used = used;
 	QCExec_CopyInts ((int *)vm->globals + f->parm_start, vm->localstack + used, f->locals);
@@ -398,7 +304,6 @@ static inline int QCExec_Leave (qcvm_t *vm)
 	vm->xfunction = vm->stack[depth - 1].f;
 	return vm->stack[depth - 1].s;
 }
-#undef QX_FAST_OK
 
 // The C++ QuakeC's calls and returns (vr_qccpp.cpp, qccpp/qccpp_rt.h): the same entry, exit and builtin call.
 void QCCpp_EnterFn (qcvm_t *vm, int fnum)
@@ -411,100 +316,9 @@ void QCCpp_LeaveFn (qcvm_t *vm)
 	QCExec_Leave (vm);
 }
 
-// The C++ in frame mode (qcc_cpp.c's fr_*: its locals and parameters are C++ locals, copied from OFS_PARM* by the
-// function itself): PR_EnterFunction and PR_LeaveFunction without the locals stack and the parameter copy. These are
-// the slow path (qcpp_slow: a profiler on); qccpp_rt.h's qcpp_enter / qcpp_leave inline the rest. n: the entry's
-// statement count, credited to the function's `profile` here (only while a profiler runs).
-void QCCpp_EnterFrame (qcvm_t *vm, int fnum, int n)
-{
-	dfunction_t *const f = vm->functions + fnum;
-	const int depth = vm->depth;
-	f->profile += n;
-	vm->stack[depth].s = vm->xstatement;
-	vm->stack[depth].f = vm->xfunction;
-	vm->depth = depth + 1;
-	if (depth + 1 >= MAX_STACK_DEPTH)
-		PR_RunError ("stack overflow");
-	vm->xfunction = f;
-	VR_TracyQC (f);
-	if (qcprof.active) // vr_qcprofile
-	{
-		qcprof.stack[vm->depth].t0 = QCPROF_TICKS ();
-		qcprof.stack[vm->depth].child = 0;
-	}
-}
-
-void QCCpp_LeaveFrame (qcvm_t *vm)
-{
-	const int depth = vm->depth;
-	if (depth <= 0)
-		Host_Error ("prog stack underflow");
-	if (qcprof.active) // vr_qcprofile
-	{
-		const int fn = (int)(vm->xfunction - vm->functions);
-		const unsigned long long dt = QCPROF_TICKS () - qcprof.stack[depth].t0;
-		qcprof.incl[fn] += dt;
-		qcprof.self[fn] += dt - qcprof.stack[depth].child;
-		qcprof.calls[fn]++;
-		qcprof.stack[depth - 1].child += dt;
-	}
-	VR_TracyQCEnd ();
-	vm->depth = depth - 1;
-	vm->xfunction = vm->stack[depth - 1].f;
-}
-
 void QCCpp_BuiltinFn (dfunction_t *f)
 {
 	QCExec_Builtin (f);
-}
-
-// The C++'s slow path at an outermost call (vr_qccpp.cpp latches it in vm->qcpp_slow): a profiler that needs the
-// interpreter's hooks at every entry, exit and builtin call (vr_qcprofile, vr_profile_detail 2's builtin times, Tracy).
-int QCCpp_SlowPath (void)
-{
-#if defined(QVR_TRACY)
-	return 1;
-#else
-	return qcprof.active || vr_profile_fine;
-#endif
-}
-
-// vr_qcexec_time [label|stop]: QuakeC's time a frame (every outermost call into a VM, builtins included: vr_profile's
-// "quakec") and its statements a frame since the last call, printed and started again; the first call starts it,
-// "stop" ends it. One clock read either side of each outermost call while on.
-static struct
-{
-	int on;
-	unsigned long long ticks, tsc0;
-	double time0, instr0;
-	int frame0;
-} qcexec_time; // seat-shared: the QuakeC VM's clock (vr_qcexec_time, one process)
-
-static void QCExec_TimeReset (void)
-{
-	qcexec_time.ticks = 0;
-	qcexec_time.tsc0 = QCPROF_TICKS ();
-	qcexec_time.time0 = Sys_DoubleTime ();
-	qcexec_time.instr0 = sv.qcvm.instr_total;
-	qcexec_time.frame0 = host_framecount;
-}
-
-void PR_QCTime_f (void)
-{
-	const char *label = Cmd_Argc () > 1 ? Cmd_Argv (1) : "";
-	if (qcexec_time.on && strcmp (label, "stop") != 0)
-	{
-		const double secs = Sys_DoubleTime () - qcexec_time.time0;
-		const unsigned long long ticks = QCPROF_TICKS () - qcexec_time.tsc0;
-		const double tickms = ticks ? secs * 1000.0 / (double)ticks : 0.0;
-		const int frames = q_max (1, host_framecount - qcexec_time.frame0);
-		const double ms = qcexec_time.ticks * tickms / frames, stmts = (sv.qcvm.instr_total - qcexec_time.instr0) / frames;
-		Con_Printf ("vr_qcexec_time %s: %d frames, game code %.4f ms a frame, %.0f statements a frame (%.2f ns "
-			"each with builtins), %.3f ms a frame in all\n", label, frames, ms, stmts,
-			stmts > 0 ? ms * 1e6 / stmts : 0.0, secs * 1000.0 / frames);
-	}
-	qcexec_time.on = strcmp (label, "stop") != 0;
-	QCExec_TimeReset ();
 }
 
 // The game code's call of function fnum (the engine's entry: think, touch, the spawn functions, the client hooks):
@@ -529,15 +343,11 @@ static void PR_ExecuteProgramRun (func_t fnum)
 // QVR: the profiler's "quakec" scope round the outermost call (vr_profile_report); with profiling off, one test.
 void PR_ExecuteProgram (func_t fnum)
 {
-	const qboolean timed = qcexec_time.on && qcvm->depth == 0; // QVR: vr_qcexec_time
-	const unsigned long long t0 = timed ? QCPROF_TICKS () : 0;
 	VR_TRACY_SCOPE("QC VM");
 	VR_TracyText(qcvm == &sv.qcvm ? "server QC VM" : "client QC VM");
 	const qboolean outer_sv = qcvm->depth == 0 && qcvm == &sv.qcvm;
 	if (outer_sv) // QVR: QuakeC is between broadcast messages (a full sv.datagram drops whole ones)
 		VR_BroadcastQCRun ();
-	if (qcvm->depth == 0) // QVR: vr_qcprofile
-		QCProf_Latch ();
 	if ((vr_profile_on || vr_perf_recording) && !vr_profile_inqc) // QVR: profile, the perf recorder (the rest in PR_ExecuteProgramRun)
 	{
 		vr_profile_inqc = 1;
@@ -548,8 +358,6 @@ void PR_ExecuteProgram (func_t fnum)
 	}
 	else
 		PR_ExecuteProgramRun (fnum);
-	if (timed)
-		qcexec_time.ticks += QCPROF_TICKS () - t0;
 	if (outer_sv && sv.qcvm.watchpending) // QVR: the edict index reads the edicts of OP_ADDRESSes never stored into
 		VR_EdictIndex_TopLevelDone ();
 }

@@ -35,7 +35,7 @@ namespace qc
 void ad_func_spawn ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_spawn, 2);
+	const FnFrame frame (fnum::ad_func_spawn);
 	const Ent self = game::self ();
 	// if (deathmatch) { remove(self); return; }
 	if (G->deathmatch != 0.0f)

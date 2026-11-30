@@ -50,7 +50,7 @@ namespace qc
 void VR_DV_Mark (int e, glm::vec3 at, float what, int why)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DV_Mark, 2);
+	const FnFrame frame (fnum::VR_DV_Mark);
 	// if(vr_dv_on)
 	if (G->vr_dv_on != 0.0f)
 	{
@@ -64,7 +64,7 @@ void VR_DV_Mark (int e, glm::vec3 at, float what, int why)
 void VR_DV_Weapon (int g_, int p, int pl)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DV_Weapon, 2);
+	const FnFrame frame (fnum::VR_DV_Weapon);
 	float strike, parts, near_, gw, gh, blow, rag, share, t0, t2;
 	int s, why, ternary_77524, ternary_77525, gs, ternary_77527;
 	glm::vec3 wa, wb, hs, ternary, v3;
@@ -247,7 +247,7 @@ void VR_DV_Weapon (int g_, int p, int pl)
 void VR_DV_Hand (int pl, float h)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DV_Hand, 9);
+	const FnFrame frame (fnum::VR_DV_Hand);
 	[[maybe_unused]] float t3;
 	[[maybe_unused]] float t4;
 	float n, t1, t2, t5;
@@ -315,7 +315,7 @@ void VR_DV_Hand (int pl, float h)
 void VR_DV_Player (int v)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DV_Player, 2);
+	const FnFrame frame (fnum::VR_DV_Player);
 	float grab, reach, shot, parts, vh, ok, i, t0;
 	int was;
 	glm::vec3 a, b, hs, hp;
@@ -337,7 +337,7 @@ void VR_DV_Player (int v)
 	vh = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(vh < 2.0f)) break;
 		// entity was = self;
 		was = G->self.ofs ();
@@ -363,7 +363,7 @@ void VR_DV_Player (int v)
 				i = 0.0f;
 				for (;;)
 				{
-					frame.loop (2);
+					frame.loop ();
 					if (!(i < 4.0f)) break;
 					// vector hs = weaponhotspot(v, vh, i);
 					hs = QBUILTINV(qb::weaponhotspot, v, vh, i);
@@ -404,7 +404,7 @@ void VR_DV_Player (int v)
 void VR_DV_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DV_Frame, 2);
+	const FnFrame frame (fnum::VR_DV_Frame);
 	float held, t0, t1;
 	int t2 = I(87669); // (read before written on a path: the VM's slot)
 	int pl, p, g_, v;
@@ -425,7 +425,7 @@ void VR_DV_Frame ()
 	// while(p)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!p) break;
 		// entity g = p.owner;
 		g_ = E(p)->owner.ofs ();
@@ -466,7 +466,7 @@ void VR_DV_Frame ()
 	v = pl;
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!v) break;
 		// if((v.flags & FL_CLIENT) && v.health > 0 && v.deadflag == DEAD_NO)
 		t0 = (float)((int)E(v)->flags & (int)G->FL_CLIENT_);
@@ -491,7 +491,7 @@ void VR_DV_Frame ()
 	// while(held && pl)
 	for (;;)
 	{
-		frame.loop (3);
+		frame.loop ();
 		if (!(held && QF(pl))) break;
 		// if(pl.health > 0)
 		if (E(pl)->health > 0.0f)

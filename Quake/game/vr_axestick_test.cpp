@@ -70,7 +70,7 @@ namespace qc
 int VR_AxeStick_TestTarget (float xKind)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AxeStick_TestTarget, 4);
+	const FnFrame frame (fnum::VR_AxeStick_TestTarget);
 	const Ent self = game::self ();
 	float t1 = F(83710); // (read before written on a path: the VM's slot)
 	float bestDist, ok, d, t0;
@@ -84,7 +84,7 @@ int VR_AxeStick_TestTarget (float xKind)
 	e = QBUILTINI(qb::nextent, G->world);
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// float ok = FALSE;
 		ok = 0.0f;
@@ -160,7 +160,7 @@ int VR_AxeStick_TestTarget (float xKind)
 void VR_AxeStick_TestThrow ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AxeStick_TestThrow, 3);
+	const FnFrame frame (fnum::VR_AxeStick_TestThrow);
 	float t15 = F(83710); // (read before written on a path: the VM's slot)
 	float dist, atKind, ternary, ternary_77512, mode, ternary_77538, speed, hurt, wid, g_, ternary_77553, what, t0;
 	int target, axe, thing, oldSelf, ternary_77557, ternary_77558, ternary_77559, ternary_77560;
@@ -641,7 +641,7 @@ void VR_AxeStick_TestThrow ()
 void VR_AxeStick_TestReach ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AxeStick_TestReach, 2);
+	const FnFrame frame (fnum::VR_AxeStick_TestReach);
 	const Ent self = game::self ();
 	float hand, ternary, up, t0, t1;
 	int e, ternary_77506, ternary_77507;
@@ -709,7 +709,7 @@ void VR_AxeStick_TestReach ()
 void VR_AxeStick_TestHost ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AxeStick_TestHost, 2);
+	const FnFrame frame (fnum::VR_AxeStick_TestHost);
 	float t1 = F(83711); // (read before written on a path: the VM's slot)
 	float what, pushed, t0;
 	int p, e, h;
@@ -724,7 +724,7 @@ void VR_AxeStick_TestHost ()
 	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53762, "thrown_weapon"));
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// entity h = e.vr_stick_ent;
 		h = E(e)->vr_stick_ent.ofs ();
@@ -784,7 +784,7 @@ void VR_AxeStick_TestHost ()
 void VR_AxeStick_TestReport ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AxeStick_TestReport, 2);
+	const FnFrame frame (fnum::VR_AxeStick_TestReport);
 	float t0;
 	int e, ternary;
 	// if(cvar_hget(cvarh_vr_test_axe_host))
@@ -801,7 +801,7 @@ void VR_AxeStick_TestReport ()
 	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53762, "thrown_weapon"));
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if(e.weapon != WID_AXE)
 		if (E(e)->weapon != 2.0f)
@@ -833,7 +833,7 @@ void VR_AxeStick_TestReport ()
 // vr_axestick_test.qc:372
 void VR_SlotTest_Run ()
 {
-	QCPP_ENTERF(3826, 3);
+	QCPP_ENTERF(3826);
 	float t3 = F(83713); // (read before written on a path: the VM's slot)
 	float h, ternary, ternary_77501, ternary_77502, ternary_77503, foeWas, bitsWas, ternary_77506, ternary_77508, ternary_77510, ternary_77511, ternary_77513, ternary_77516, ternary_77518, ternary_77519, ternary_77521, t0, t1, t2;
 	int e, ternary_77509, ternary_77512, g_, ternary_77515, ternary_77517, ternary_77520;

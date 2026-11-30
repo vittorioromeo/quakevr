@@ -39,7 +39,7 @@ namespace qc
 void shambler_start ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::shambler_start, 4);
+	const FnFrame frame (fnum::shambler_start);
 	float t0, t1;
 	int n;
 	// if(self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE && self.cnt != 0)

@@ -104,7 +104,7 @@ namespace qc
 // vr_pickup_test.qc:22
 float VR_PickupTest_Weapon (float i)
 {
-	const FnFrame frame (fnum::VR_PickupTest_Weapon, 2);
+	const FnFrame frame (fnum::VR_PickupTest_Weapon);
 	// if(i == 0) { return WID_SHOTGUN; }
 	if (i == 0.0f)
 	{
@@ -158,7 +158,7 @@ float VR_PickupTest_Weapon (float i)
 void VR_PickupTest_SpawnFunc (float wid)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PickupTest_SpawnFunc, 2);
+	const FnFrame frame (fnum::VR_PickupTest_SpawnFunc);
 	const Ent self = game::self ();
 	// if(wid == WID_SHOTGUN)               { self.classname = "weapon_shotgun"; weapon_shotgun(); }
 	if (wid == 4.0f)
@@ -242,7 +242,7 @@ void VR_PickupTest_SpawnFunc (float wid)
 void VR_PickupTest_Print (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PickupTest_Print, 8);
+	const FnFrame frame (fnum::VR_PickupTest_Print);
 	glm::vec3 v0;
 	// e.vr_pickup_obj, e.origin));
 	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58197, "pickuptest: %s %s spin %g rigid %g obj %g at %v"), E(e)->classname.bits (), E(e)->model.bits (), E(e)->vr_pickup_spin, E(e)->vr_rigid, E(e)->vr_pickup_obj, E(e)->origin));
@@ -260,14 +260,14 @@ void VR_PickupTest_Print (int e)
 void VR_PickupTest_Report ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PickupTest_Report, 2);
+	const FnFrame frame (fnum::VR_PickupTest_Report);
 	int e;
 	// entity e = nextent(world);
 	e = QBUILTINI(qb::nextent, G->world);
 	// while(e)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if(e.vr_pickuptest)
 		if (E(e)->vr_pickuptest != 0.0f)
@@ -288,7 +288,7 @@ void VR_PickupTest_Report ()
 void VR_PickupTest_Row ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PickupTest_Row, 3);
+	const FnFrame frame (fnum::VR_PickupTest_Row);
 	float n, i, k, wid, row, inRow, t0;
 	int player, pickup, dropped, r;
 	glm::vec3 fwd, right, side, ahead, dropAt, v0, v1;
@@ -306,7 +306,7 @@ void VR_PickupTest_Row ()
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < G->MOVETYPE_BOUNCE_)) break;
 		// if(VR_Pack_WeaponAvailable(VR_PickupTest_Weapon(i))) { n = n + 1; }
 		t0 = qc::VR_Pack_WeaponAvailable(qc::VR_PickupTest_Weapon(i)) != 0.0f;
@@ -323,7 +323,7 @@ void VR_PickupTest_Row ()
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < G->MOVETYPE_BOUNCE_)) break;
 		// float wid = VR_PickupTest_Weapon(i);
 		wid = qc::VR_PickupTest_Weapon(i);
@@ -399,7 +399,7 @@ void VR_PickupTest_Row ()
 // vr_pickup_test.qc:131
 float VR_PickupTest_EnemyGun (float i)
 {
-	const FnFrame frame (fnum::VR_PickupTest_EnemyGun, 2);
+	const FnFrame frame (fnum::VR_PickupTest_EnemyGun);
 	// if(i == 0) { return WID_GRUNTGUN; }
 	if (i == 0.0f)
 	{
@@ -483,7 +483,7 @@ float VR_PickupTest_EnemyGun (float i)
 void VR_PickupTest_EnemyGuns ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PickupTest_EnemyGuns, 3);
+	const FnFrame frame (fnum::VR_PickupTest_EnemyGuns);
 	const Ent self = game::self ();
 	float n, i, wid, row, wflags, t0;
 	int player, dropped;
@@ -502,7 +502,7 @@ void VR_PickupTest_EnemyGuns ()
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < G->QVR_VRBITS0_MAINHAND_PREVGRABBING_)) break;
 		// float wid = VR_PickupTest_EnemyGun(i);
 		wid = qc::VR_PickupTest_EnemyGun(i);
@@ -559,7 +559,7 @@ void VR_PickupTest_EnemyGuns ()
 void VR_PickupTest_Take ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PickupTest_Take, 4);
+	const FnFrame frame (fnum::VR_PickupTest_Take);
 	float t2 = F(77513); // (read before written on a path: the VM's slot)
 	float bestDist, hand, ternary, ternary_77504, oldCatching, wid, t4, t5, t7;
 	int t1 = I(77512); // (read before written on a path: the VM's slot)
@@ -573,7 +573,7 @@ void VR_PickupTest_Take ()
 	// while(e)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if(e.model != string_null && (e.think2 == weapon_item_think || e.vr_pickup_obj == QVR_PICKUPOBJ_WEAPON) &&
 		t0 = QI(QCPP_SNE(E(e)->model, G->string_null));
@@ -697,7 +697,7 @@ void VR_PickupTest_Take ()
 void VR_PickupTest_View ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PickupTest_View, 3);
+	const FnFrame frame (fnum::VR_PickupTest_View);
 	const Ent self = game::self ();
 	float t1;
 	int t2 = I(83252); // (read before written on a path: the VM's slot)
@@ -710,7 +710,7 @@ void VR_PickupTest_View ()
 	// while(e)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if(e.vr_pickuptest == vr_pickuptest_view && e.classname != "thrown_weapon")
 		t1 = E(e)->vr_pickuptest == G->vr_pickuptest_view;
@@ -751,7 +751,7 @@ void VR_PickupTest_View ()
 void VR_PickupTest_Lying (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PickupTest_Lying, 4);
+	const FnFrame frame (fnum::VR_PickupTest_Lying);
 	float n, lo;
 	int e, ternary, t0;
 	// float n = 0;
@@ -760,7 +760,7 @@ void VR_PickupTest_Lying (int p)
 	e = QBUILTINI(qb::findradius, E(p)->origin, 400.0f);
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if(e.classname != "thrown_weapon")
 		if (QI(QCPP_SNE(E(e)->classname, QSTR(53762, "thrown_weapon"))))
@@ -799,7 +799,7 @@ void VR_PickupTest_Lying (int p)
 void VR_PickupTest_Watch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PickupTest_Watch, 5);
+	const FnFrame frame (fnum::VR_PickupTest_Watch);
 	const Ent self = game::self ();
 	float st, ternary;
 	int t1 = I(83252); // (read before written on a path: the VM's slot)
@@ -874,7 +874,7 @@ void VR_PickupTest_Watch ()
 void VR_PickupTest_Float ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PickupTest_Float, 3);
+	const FnFrame frame (fnum::VR_PickupTest_Float);
 	int player, pickup, w;
 	glm::vec3 v0;
 	// makevectors(self.v_angle_y * '0 1 0');
@@ -915,7 +915,7 @@ void VR_PickupTest_Float ()
 void VR_FgBusyTest_Busy (int xThing, float xKind, int xWhat)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FgBusyTest_Busy, 5);
+	const FnFrame frame (fnum::VR_FgBusyTest_Busy);
 	const Ent self = game::self ();
 	float h, t0;
 	int t1 = I(83252); // (read before written on a path: the VM's slot)
@@ -945,7 +945,7 @@ void VR_FgBusyTest_Busy (int xThing, float xKind, int xWhat)
 float VR_FgBusyTest_Offer (float xHow, float xBusy)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FgBusyTest_Offer, 6);
+	const FnFrame frame (fnum::VR_FgBusyTest_Offer);
 	float t1 = F(77514); // (read before written on a path: the VM's slot)
 	float h, bits, grabT, relT, took, t0, t2, t5, t7, t11;
 	int pl, oldOther, w, g_;
@@ -972,7 +972,7 @@ float VR_FgBusyTest_Offer (float xHow, float xBusy)
 		// while(g != world && !(g.vr_ag && g.vr_ag_prop && g.health > 0 && !g.vr_ag_tug_pl))
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			t0 = g_ != G->world.ofs ();
 			if (QI(t0))
 			{
@@ -1140,7 +1140,7 @@ float VR_FgBusyTest_Offer (float xHow, float xBusy)
 void VR_FgBusyTest_Weapons ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FgBusyTest_Weapons, 2);
+	const FnFrame frame (fnum::VR_FgBusyTest_Weapons);
 	float speed, i, t0;
 	int s, ternary, ternary_77503;
 	// float speed = cvar_hget(cvarh_vr_agrunt_grab_speed);
@@ -1151,7 +1151,7 @@ void VR_FgBusyTest_Weapons ()
 	i = 1.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i <= 3.0f)) break;
 		// string s = i == 1 ? "a weapon lying" : i == 2 ? "a thrown weapon" : "a grunt's weapon";
 		if (i == 1.0f)
@@ -1193,7 +1193,7 @@ void VR_FgBusyTest_Weapons ()
 void VR_FgBusyTest_Run ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FgBusyTest_Run, 4);
+	const FnFrame frame (fnum::VR_FgBusyTest_Run);
 	float t1 = F(77515); // (read before written on a path: the VM's slot)
 	float h, trig, t0, t2, t3;
 	int e;
@@ -1258,7 +1258,7 @@ void VR_FgBusyTest_Run ()
 	// while(e != world && !VR_Forcegrab_IsEligible(e))
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		t0 = e != G->world.ofs ();
 		if (QI(t0))
 		{
@@ -1349,7 +1349,7 @@ void VR_FgBusyTest_Run ()
 int VR_ClassTest_Name (float i)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ClassTest_Name, 2);
+	const FnFrame frame (fnum::VR_ClassTest_Name);
 	// if(i == 0) { return "weapon_axe"; }
 	if (i == 0.0f)
 	{
@@ -1382,7 +1382,7 @@ int VR_ClassTest_Name (float i)
 // vr_pickup_test.qc:521
 float VR_ClassTest_Wid (float i)
 {
-	const FnFrame frame (fnum::VR_ClassTest_Wid, 2);
+	const FnFrame frame (fnum::VR_ClassTest_Wid);
 	// if(i == 0) { return WID_AXE; }
 	if (i == 0.0f)
 	{
@@ -1411,7 +1411,7 @@ float VR_ClassTest_Wid (float i)
 int VR_ClassTest_Spawn (int c, glm::vec3 at, float wid)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ClassTest_Spawn, 1);
+	const FnFrame frame (fnum::VR_ClassTest_Spawn);
 	float t1 = F(83264); // (read before written on a path: the VM's slot)
 	int e, oself, w, t0;
 	// entity e = spawn();
@@ -1463,7 +1463,7 @@ int VR_ClassTest_Spawn (int c, glm::vec3 at, float wid)
 	// while(w)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!w) break;
 		// if(w != self && w.weapon == wid && w.handtouch && vlen(w.origin - at) < 48)
 		t0 = QI(w != G->self.ofs ());
@@ -1495,7 +1495,7 @@ int VR_ClassTest_Spawn (int c, glm::vec3 at, float wid)
 void VR_ClassTest_Take (int w)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ClassTest_Take, 4);
+	const FnFrame frame (fnum::VR_ClassTest_Take);
 	float oldCatching;
 	int oldSelf, oldOther;
 	// VRSetEntWeapon(self, cVR_MainHand, WID_FIST);
@@ -1533,7 +1533,7 @@ void VR_ClassTest_Take (int w)
 float VR_ClassTest_Fire (int what)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ClassTest_Fire, 3);
+	const FnFrame frame (fnum::VR_ClassTest_Fire);
 	float clip, clipAfter, fired;
 	// float clip = VRGetEntWeaponClip(self, cVR_MainHand);
 	clip = qc::VRGetEntWeaponClip(G->self.ofs (), G->TRUE_);
@@ -1558,7 +1558,7 @@ float VR_ClassTest_Fire (int what)
 void VR_ClassTest_Run ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ClassTest_Run, 3);
+	const FnFrame frame (fnum::VR_ClassTest_Run);
 	float i, wid, flags, held, t0, t2;
 	int c, w;
 	// VR_Test_BeginFlags("classtest", VR_TEST_LOUD);
@@ -1569,7 +1569,7 @@ void VR_ClassTest_Run ()
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < G->QVR_HS_RIGHT_HIP_HOLSTER_)) break;
 		// string c = VR_ClassTest_Name(i);
 		c = qc::VR_ClassTest_Name(i);
@@ -1634,7 +1634,7 @@ void VR_ClassTest_Run ()
 void VR_ClassTest_SaveSpawn ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ClassTest_SaveSpawn, 2);
+	const FnFrame frame (fnum::VR_ClassTest_SaveSpawn);
 	const Ent self = game::self ();
 	int w, ternary;
 	// makevectors(self.v_angle);
@@ -1658,7 +1658,7 @@ void VR_ClassTest_SaveSpawn ()
 void VR_ClassTest_SaveTake ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ClassTest_SaveTake, 3);
+	const FnFrame frame (fnum::VR_ClassTest_SaveTake);
 	float t1 = F(77502); // (read before written on a path: the VM's slot)
 	float t2 = F(77503); // (read before written on a path: the VM's slot)
 	float t0;
@@ -1672,7 +1672,7 @@ void VR_ClassTest_SaveTake ()
 	// while(w)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!w) break;
 		// if(w != self && w.weapon == WID_GRUNTGUN && w.handtouch &&
 		t0 = w != G->self.ofs () && E(w)->weapon == 15.0f;
@@ -1720,7 +1720,7 @@ void VR_ClassTest_SaveTake ()
 void VR_KeyTipTest_Start ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_KeyTipTest_Start, 3);
+	const FnFrame frame (fnum::VR_KeyTipTest_Start);
 	int crate;
 	glm::vec3 at;
 	// VR_Test_BeginFlags("keytip test", VR_TEST_LOUD);
@@ -1768,7 +1768,7 @@ void VR_KeyTipTest_Start ()
 void VR_KeyTipTest_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_KeyTipTest_Frame, 1);
+	const FnFrame frame (fnum::VR_KeyTipTest_Frame);
 	float flat, t0, t1;
 	int kself;
 	glm::vec3 v4;
@@ -1954,7 +1954,7 @@ void VR_KeyTipTest_Frame ()
 void VR_TutPitTest_Start ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TutPitTest_Start, 3);
+	const FnFrame frame (fnum::VR_TutPitTest_Start);
 	float t0, t1;
 	int spiker, lobber, oself, spike, nade, e;
 	// VR_Test_BeginFlags("tutpit test", VR_TEST_LOUD);
@@ -2007,7 +2007,7 @@ void VR_TutPitTest_Start ()
 	// while(e != world)
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(e != G->world.ofs ())) break;
 		// if(e.owner == spiker && e.classname == "spike")
 		t0 = E(e)->owner.ofs () == spiker;
@@ -2072,7 +2072,7 @@ void VR_TutPitTest_Start ()
 void VR_TutPitTest_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TutPitTest_Frame, 4);
+	const FnFrame frame (fnum::VR_TutPitTest_Frame);
 	const Ent self = game::self ();
 	float t1 = F(83286); // (read before written on a path: the VM's slot)
 	float t0;
@@ -2116,7 +2116,7 @@ void VR_TutPitTest_Frame ()
 void VR_PalmRestTest_Start ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PalmRestTest_Start, 3);
+	const FnFrame frame (fnum::VR_PalmRestTest_Start);
 	// VR_Test_BeginFlags("palmrest test", VR_TEST_LOUD);
 	I(OFS_PARM0) = QSTR(58285, "palmrest test");
 	F(OFS_PARM1) = G->TRUE_;
@@ -2137,7 +2137,7 @@ void VR_PalmRestTest_Start ()
 void VR_PalmRestTest_To (float to)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PalmRestTest_To, 3);
+	const FnFrame frame (fnum::VR_PalmRestTest_To);
 	// palmrest_step = to;
 	G->palmrest_step = to;
 	// palmrest_frames = 0;
@@ -2149,7 +2149,7 @@ void VR_PalmRestTest_To (float to)
 void VR_PalmRestTest_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PalmRestTest_Frame, 1);
+	const FnFrame frame (fnum::VR_PalmRestTest_Frame);
 	const Ent self = game::self ();
 	float t1 = F(83286); // (read before written on a path: the VM's slot)
 	float t10 = F(83304); // (read before written on a path: the VM's slot)
@@ -2242,7 +2242,7 @@ void VR_PalmRestTest_Frame ()
 		// while(e != world)
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(e != G->world.ofs ())) break;
 			// if(vlen(e.origin - self.handpos) < least)
 			t0 = qbi::vlen(E(e)->origin - self->handpos) < least;
@@ -2294,7 +2294,7 @@ void VR_PalmRestTest_Frame ()
 void VR_PalmGrabTest_To (float to)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PalmGrabTest_To, 3);
+	const FnFrame frame (fnum::VR_PalmGrabTest_To);
 	// palmgrab_step = to;
 	G->palmgrab_step = to;
 	// palmgrab_frames = 0;
@@ -2306,7 +2306,7 @@ void VR_PalmGrabTest_To (float to)
 void VR_PalmGrabTest_Off (float grip)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PalmGrabTest_Off, 6);
+	const FnFrame frame (fnum::VR_PalmGrabTest_Off);
 	// palmgrab_trk_z, grip));
 	QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(58292, "vr_mock_hand off %g %g %g 69 0 0; vr_mock_button off grip %g..."), G->palmgrab_trk.x, G->palmgrab_trk.y, G->palmgrab_trk.z, grip));
 	// };
@@ -2316,7 +2316,7 @@ void VR_PalmGrabTest_Off (float grip)
 void VR_PalmGrabTest_Steer ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PalmGrabTest_Steer, 3);
+	const FnFrame frame (fnum::VR_PalmGrabTest_Steer);
 	const Ent self = game::self ();
 	float t1;
 	glm::vec3 e, v0;
@@ -2339,7 +2339,7 @@ void VR_PalmGrabTest_Steer ()
 int VR_PalmGrabTest_Gun (glm::vec3 p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PalmGrabTest_Gun, 6);
+	const FnFrame frame (fnum::VR_PalmGrabTest_Gun);
 	float least;
 	int best, e;
 	bool t0;
@@ -2352,7 +2352,7 @@ int VR_PalmGrabTest_Gun (glm::vec3 p)
 	// while(e != world)
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(e != G->world.ofs ())) break;
 		// if(vlen(e.origin - p) < least)
 		t0 = qbi::vlen(E(e)->origin - p) < least;
@@ -2375,7 +2375,7 @@ int VR_PalmGrabTest_Gun (glm::vec3 p)
 void VR_PalmGrabTest_Start ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PalmGrabTest_Start, 3);
+	const FnFrame frame (fnum::VR_PalmGrabTest_Start);
 	const Ent self = game::self ();
 	int e, next;
 	// VR_Test_BeginFlags("palmgrab test", VR_TEST_LOUD);
@@ -2385,7 +2385,7 @@ void VR_PalmGrabTest_Start ()
 	// while(e != world) // (none other lying about: the one let go of is the one taken)
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(e != G->world.ofs ())) break;
 		// entity next = find(e, classname, "thrown_weapon");
 		next = QBUILTINI(qb::find, e, fld::classname, QSTR(53762, "thrown_weapon"));
@@ -2418,7 +2418,7 @@ void VR_PalmGrabTest_Start ()
 void VR_PalmGrabTest_End ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PalmGrabTest_End, 2);
+	const FnFrame frame (fnum::VR_PalmGrabTest_End);
 	// localcmd("vr_test_handcontact 0 0; vr_mock_button off grip 0; vr_mock_button main grip 0\n");
 	I(OFS_PARM0) = QSTR(58298, "vr_test_handcontact 0 0; vr_mock_button off grip 0; vr_mock_...");
 	QCPP_BUILTIN(249070, 1, 39); // localcmd
@@ -2433,7 +2433,7 @@ void VR_PalmGrabTest_End ()
 void VR_PalmGrabTest_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PalmGrabTest_Frame, 3);
+	const FnFrame frame (fnum::VR_PalmGrabTest_Frame);
 	const Ent self = game::self ();
 	float t7 = F(83301); // (read before written on a path: the VM's slot)
 	float t16 = F(83310); // (read before written on a path: the VM's slot)
@@ -2690,7 +2690,7 @@ s249298:
 void VR_PickupTest_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PickupTest_Frame, 1);
+	const FnFrame frame (fnum::VR_PickupTest_Frame);
 	float t1 = F(83301); // (read before written on a path: the VM's slot)
 	float ask;
 	int kp, kself, pself, pgself, tself, p, tpself, oself;

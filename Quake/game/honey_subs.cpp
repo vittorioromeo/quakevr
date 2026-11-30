@@ -38,7 +38,7 @@ namespace qc
 void SUB_CalcMove_time (glm::vec3 tdest, float traveltime, int func)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::SUB_CalcMove_time, 1);
+	const FnFrame frame (fnum::SUB_CalcMove_time);
 	const Ent self = game::self ();
 	glm::vec3 vdestdelta, v0;
 	// if(!traveltime)
@@ -77,7 +77,7 @@ void SUB_CalcMove_time (glm::vec3 tdest, float traveltime, int func)
 void SUB_Activate (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::SUB_Activate, 3);
+	const FnFrame frame (fnum::SUB_Activate);
 	int t0;
 	// tmp = self;
 	t0 = G->self.ofs ();
@@ -94,7 +94,7 @@ void SUB_Activate (int e)
 void DelayCenterprint_think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DelayCenterprint_think, 3);
+	const FnFrame frame (fnum::DelayCenterprint_think);
 	const Ent self = game::self ();
 	// centerprint(self.enemy, self.message);
 	F(OFS_PARM0) = self->enemy.bits ();

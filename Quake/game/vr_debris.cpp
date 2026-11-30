@@ -53,7 +53,7 @@ namespace qc
 void VR_Debris_Precache ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Debris_Precache, 3);
+	const FnFrame frame (fnum::VR_Debris_Precache);
 	// vr_debris_done = FALSE;
 	G->vr_debris_done = G->cVR_OffHand;
 	// precache_model("progs/vr_rock1.mdl");
@@ -111,7 +111,7 @@ void VR_Debris_Precache ()
 int VR_Debris_Sound (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Debris_Sound, 1);
+	const FnFrame frame (fnum::VR_Debris_Sound);
 	float k;
 	int ternary, ternary_77502, ternary_77503, ternary_77504;
 	// float k = floor(random() * 3);
@@ -157,7 +157,7 @@ int VR_Debris_Sound (int e)
 // vr_debris.qc:49
 float VR_Debris_Is (int e)
 {
-	const FnFrame frame (fnum::VR_Debris_Is, 3);
+	const FnFrame frame (fnum::VR_Debris_Is);
 	// return e.vr_debris > 0;
 	return E(e)->vr_debris > 0.0f;
 }
@@ -166,7 +166,7 @@ float VR_Debris_Is (int e)
 void VR_Debris_Impact (float xSpeed)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Debris_Impact, 2);
+	const FnFrame frame (fnum::VR_Debris_Impact);
 	const Ent self = game::self ();
 	float t0;
 	// if(xSpeed < 1.5 || time < self.vr_debris_sound + 0.1)
@@ -190,7 +190,7 @@ void VR_Debris_Impact (float xSpeed)
 void VR_Debris_Touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Debris_Touch, 1);
+	const FnFrame frame (fnum::VR_Debris_Touch);
 	// forcegrabbable_touch();
 	QCPP_CALL(139257, 0, qct::forcegrabbable_touch);
 	// };
@@ -200,7 +200,7 @@ void VR_Debris_Touch ()
 void VR_Debris_Setup (int e, float kind)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Debris_Setup, 2);
+	const FnFrame frame (fnum::VR_Debris_Setup);
 	int ternary;
 	// e.classname = kind == 2 ? "vr_brick" : "vr_rock";
 	if (kind == 2.0f)
@@ -250,7 +250,7 @@ rests on whatever is below its origin (within 128 units). Placed whatever Rocks 
 void vr_debris_piece ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::vr_debris_piece, 3);
+	const FnFrame frame (fnum::vr_debris_piece);
 	const Ent self = game::self ();
 	float kind;
 	// if(self.model == "")
@@ -286,7 +286,7 @@ void vr_debris_piece ()
 void VR_Debris_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Debris_Frame, 2);
+	const FnFrame frame (fnum::VR_Debris_Frame);
 	float n, i, kind;
 	int e;
 	// if(vr_debris_done)
@@ -309,7 +309,7 @@ void VR_Debris_Frame ()
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < n)) break;
 		// entity e = spawn();
 		e = QBUILTINI(qb::spawn);

@@ -50,7 +50,7 @@ namespace qc
 int VR_StudioSubject (float kind, float ahead, float wid, float wid2)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_StudioSubject, 2);
+	const FnFrame frame (fnum::VR_StudioSubject);
 	float last, ternary, t1, t2;
 	int p, g_;
 	glm::vec3 fw;
@@ -117,7 +117,7 @@ int VR_StudioSubject (float kind, float ahead, float wid, float wid2)
 void VR_StudioSubject_Remove (int g_)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_StudioSubject_Remove, 2);
+	const FnFrame frame (fnum::VR_StudioSubject_Remove);
 	// if(g.vr_ag_prop)
 	if (E(g_)->vr_ag_prop)
 	{
@@ -147,7 +147,7 @@ void VR_StudioSubject_Remove (int g_)
 int VR_ArmourStudio_Spawn (float kind, float ahead)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ArmourStudio_Spawn, 1);
+	const FnFrame frame (fnum::VR_ArmourStudio_Spawn);
 	// if(vr_as_subject)
 	if (G->vr_as_subject)
 	{
@@ -172,7 +172,7 @@ int VR_ArmourStudio_Spawn (float kind, float ahead)
 int VR_DazzleStudio_Spawn (float kind, float ahead, float wid, float wid2)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DazzleStudio_Spawn, 1);
+	const FnFrame frame (fnum::VR_DazzleStudio_Spawn);
 	// if(vr_dzs_subject)
 	if (G->vr_dzs_subject)
 	{
@@ -203,7 +203,7 @@ int VR_DazzleStudio_Spawn (float kind, float ahead, float wid, float wid2)
 void VR_AS_BeastHold ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AS_BeastHold, 8);
+	const FnFrame frame (fnum::VR_AS_BeastHold);
 	const Ent self = game::self ();
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
@@ -218,7 +218,7 @@ void VR_AS_BeastHold ()
 int VR_ArmourStudio_SpawnBeast (int mdl, float ahead)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ArmourStudio_SpawnBeast, 1);
+	const FnFrame frame (fnum::VR_ArmourStudio_SpawnBeast);
 	int t2 = I(84051); // (read before written on a path: the VM's slot)
 	int p, g_, t1;
 	glm::vec3 fw, ternary, v0;

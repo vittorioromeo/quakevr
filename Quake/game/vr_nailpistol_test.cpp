@@ -95,7 +95,7 @@ namespace qc
 float VR_NPT_ScreenRides ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NPT_ScreenRides, 2);
+	const FnFrame frame (fnum::VR_NPT_ScreenRides);
 	float t0;
 	// return cvar_hget(cvarh_vr_nailpistol_screen_ride) != 0;
 	t0 = qbi::cvar_hget(G->cvarh_vr_nailpistol_screen_ride) != 0.0f;
@@ -106,7 +106,7 @@ float VR_NPT_ScreenRides ()
 void VR_NPT_Freeze (float xOn)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NPT_Freeze, 2);
+	const FnFrame frame (fnum::VR_NPT_Freeze);
 	float t0, t1;
 	int e;
 	// entity e = nextent(world);
@@ -114,7 +114,7 @@ void VR_NPT_Freeze (float xOn)
 	// while(e)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if(xOn)
 		if (xOn != 0.0f)
@@ -158,7 +158,7 @@ void VR_NPT_Freeze (float xOn)
 void VR_NPT_End ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NPT_End, 2);
+	const FnFrame frame (fnum::VR_NPT_End);
 	float t0;
 	// VR_NPT_Freeze(FALSE);
 	qc::VR_NPT_Freeze(G->cVR_OffHand);
@@ -197,7 +197,7 @@ void VR_NPT_End ()
 void VR_NPT_Next ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NPT_Next, 3);
+	const FnFrame frame (fnum::VR_NPT_Next);
 	// void() VR_NPT_Next = { vr_npt_step++; vr_npt_frames = 0; };
 	G->vr_npt_step = G->vr_npt_step + 1.0f;
 	G->vr_npt_frames = 0.0f;
@@ -207,7 +207,7 @@ void VR_NPT_Next ()
 void VR_NPT_EmptyShow (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NPT_EmptyShow, 3);
+	const FnFrame frame (fnum::VR_NPT_EmptyShow);
 	float k, ternary, ternary_77503, ternary_77505, ternary_77506, ternary_77507;
 	int inst, g_, t0;
 	glm::vec3 v0;
@@ -240,7 +240,7 @@ void VR_NPT_EmptyShow (int p)
 	k = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(k < 2.0f)) break;
 		// entity inst = WeaponInst_New(k ? VR_NailPistol_MagSize() : 0);
 		if (k != 0.0f)
@@ -318,7 +318,7 @@ void VR_NPT_EmptyShow (int p)
 void VR_NPT_Trigger (float xOn)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NPT_Trigger, 2);
+	const FnFrame frame (fnum::VR_NPT_Trigger);
 	float ternary;
 	int ternary_77501;
 	// xOn = xOn ? 1 : 0;
@@ -354,7 +354,7 @@ void VR_NPT_Trigger (float xOn)
 void VR_NPT_Target (float xDist)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NPT_Target, 4);
+	const FnFrame frame (fnum::VR_NPT_Target);
 	int os, t;
 	glm::vec3 at, v4;
 	// entity os = self;
@@ -395,7 +395,7 @@ void VR_NPT_Target (float xDist)
 int VR_NPT_Grunt (float xDist, float xWeapon, float xWeapon2)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NPT_Grunt, 4);
+	const FnFrame frame (fnum::VR_NPT_Grunt);
 	float ternary;
 	int p, os, g_;
 	glm::vec3 at;
@@ -446,7 +446,7 @@ int VR_NPT_Grunt (float xDist, float xWeapon, float xWeapon2)
 void VR_NPT_NailAt (int g_, float xUp)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NPT_NailAt, 9);
+	const FnFrame frame (fnum::VR_NPT_NailAt);
 	int os, n;
 	glm::vec3 to, from, dir, v0;
 	// entity os = self;
@@ -478,7 +478,7 @@ void VR_NPT_NailAt (int g_, float xUp)
 float VR_NPT_Spikes (int g_)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NPT_Spikes, 5);
+	const FnFrame frame (fnum::VR_NPT_Spikes);
 	float c;
 	int t1 = I(87732); // (read before written on a path: the VM's slot)
 	int e, t0;
@@ -489,7 +489,7 @@ float VR_NPT_Spikes (int g_)
 	// while(e)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if(e.owner == g && e.touch == VR_NailPistol_SpikeTouch) { c++; }
 		t0 = QI(E(e)->owner.ofs () == g_);
@@ -513,7 +513,7 @@ float VR_NPT_Spikes (int g_)
 int VR_NPA_Pose (float c)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NPA_Pose, 2);
+	const FnFrame frame (fnum::VR_NPA_Pose);
 	// if(c <= 2) return "vr_mock_hand main 0.03 1.69 -0.20 70 0 0";
 	if (c <= 2.0f)
 	{
@@ -542,7 +542,7 @@ int VR_NPA_Pose (float c)
 void VR_NPA_End ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NPA_End, 2);
+	const FnFrame frame (fnum::VR_NPA_End);
 	// VR_NPT_Trigger(0);
 	F(OFS_PARM0) = 0.0f;
 	QCPP_CALL(770391, 1, qct::VR_NPT_Trigger);
@@ -582,7 +582,7 @@ void VR_NPA_End ()
 void VR_NPA_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NPA_Frame, 4);
+	const FnFrame frame (fnum::VR_NPA_Frame);
 	float t1 = F(87732); // (read before written on a path: the VM's slot)
 	float ternary_77506, ternary_77508, ternary_77509, flight, d, hit, t0;
 	int p, os, what;
@@ -775,7 +775,7 @@ void VR_NPA_Frame ()
 // vr_nailpistol_test.qc:319
 float VR_NPH_Wid (float g_)
 {
-	const FnFrame frame (fnum::VR_NPH_Wid, 2);
+	const FnFrame frame (fnum::VR_NPH_Wid);
 	// if(g == 0) return WID_NAILGUN;
 	if (g_ == 0.0f)
 	{
@@ -809,7 +809,7 @@ float VR_NPH_Wid (float g_)
 float VR_NPH_Count (int p, float g_)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NPH_Count, 2);
+	const FnFrame frame (fnum::VR_NPH_Count);
 	float t0;
 	// if(g == 4) return vr_rv_shots;
 	if (g_ == 4.0f)
@@ -832,7 +832,7 @@ float VR_NPH_Count (int p, float g_)
 void VR_NPH_End ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NPH_End, 2);
+	const FnFrame frame (fnum::VR_NPH_End);
 	// VR_NPT_Trigger(0);
 	qc::VR_NPT_Trigger(0.0f);
 	// vr_npt_player.dw_haste_finished = 0;
@@ -853,7 +853,7 @@ void VR_NPH_End ()
 void VR_NPH_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NPH_Frame, 3);
+	const FnFrame frame (fnum::VR_NPH_Frame);
 	float g_, hasted, w, ternary, n, want, ternary_77508, t0, t1;
 	int p, what, ternary_77506;
 	// entity p = vr_npt_player;
@@ -996,7 +996,7 @@ void VR_NPH_Frame ()
 // vr_nailpistol_test.qc:405
 void VR_NailPistol_TestFrame ()
 {
-	QCPP_ENTERF(21644, 1);
+	QCPP_ENTERF(21644);
 	float t7 = F(77549); // (read before written on a path: the VM's slot)
 	float t9 = F(77551); // (read before written on a path: the VM's slot)
 	float t11 = F(77553); // (read before written on a path: the VM's slot)
@@ -1671,7 +1671,7 @@ void VR_NailPistol_TestFrame ()
 		k5 = 0.0f;
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			QCPP_LOOP();
 			if (!(k5 < 2.0f)) break;
 			// cvar_set("vr_nailpistol_mag_pull", k5 ? "1" : "0");
 			if (k5 != 0.0f)
@@ -1808,7 +1808,7 @@ void VR_NailPistol_TestFrame ()
 			// while(sp)
 			for (;;)
 			{
-				QCPP_LOOP(1);
+				QCPP_LOOP();
 				if (!sp) break;
 				// entity nx = find(sp, classname, "spike");
 				nx = QBUILTINI(qb::find, sp, fld::classname, QSTR(55218, "spike"));

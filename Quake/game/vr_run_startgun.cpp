@@ -37,7 +37,7 @@ namespace qc
 float VR_RunStartGun_Choice ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RunStartGun_Choice, 2);
+	const FnFrame frame (fnum::VR_RunStartGun_Choice);
 	bool t0;
 	// if(cvar_hget(cvarh_vr_run_meleeonly)) return RUN_SG_NOTHING;
 	t0 = qbi::cvar_hget(G->cvarh_vr_run_meleeonly) != 0.0f;
@@ -53,7 +53,7 @@ float VR_RunStartGun_Choice ()
 float VR_RunStartMelee_Choice ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RunStartMelee_Choice, 2);
+	const FnFrame frame (fnum::VR_RunStartMelee_Choice);
 	// return cvar_hget(cvarh_vr_run_startmelee);
 	F(OFS_PARM0) = G->cvarh_vr_run_startmelee;
 	QCPP_BUILTIN(203246, 1, 241); // cvar_hget
@@ -64,7 +64,7 @@ float VR_RunStartMelee_Choice ()
 void VR_RunStartWeapon_NewParms ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RunStartWeapon_NewParms, 1);
+	const FnFrame frame (fnum::VR_RunStartWeapon_NewParms);
 	float g_, m, items, t0;
 	bool t1;
 	// float g = VR_RunStartGun_Choice();

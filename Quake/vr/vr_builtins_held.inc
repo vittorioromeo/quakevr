@@ -1417,14 +1417,16 @@ void PF_movernear()
     G_FLOAT(OFS_RETURN) = static_cast<float>(VR_FindRadius_MoverNear(G_VECTOR(OFS_PARM0), G_FLOAT(OFS_PARM1)));
 }
 
-// float thinkcost(entity e, float reset): the QC statements e's thinks ran since its last reset (SV_RunThink; counted
-// like `profile`'s, deterministic), then zeroed if `reset`. The armed grunts' census (QC vr_armedgrunt_lod_test.qc).
-void PF_thinkcost()
+// float thinkruns(entity e, float reset): the thinks e ran since its last reset (SV_RunThink; a count, deterministic:
+// was thinkcost's statements until qcprofile), then zeroed if `reset`. The armed grunts' census
+// (vr_armedgrunt_lod_test.cpp: the think LOD's effect, thinks a grunt a frame by its LOD state).
+// (Named in 9 letters as thinkcost was: the built progs' string area keeps its layout.)
+void PF_thinkruns()
 {
     edict_t* e = G_EDICT(OFS_PARM0);
-    G_FLOAT(OFS_RETURN) = static_cast<float>(e->thinkcost);
+    G_FLOAT(OFS_RETURN) = static_cast<float>(e->thinkcount);
     if(G_FLOAT(OFS_PARM1) != 0.f)
     {
-        e->thinkcost = 0;
+        e->thinkcount = 0;
     }
 }

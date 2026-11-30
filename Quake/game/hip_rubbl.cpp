@@ -54,7 +54,7 @@ namespace qc
 void hipRubbleTouch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::hipRubbleTouch, 3);
+	const FnFrame frame (fnum::hipRubbleTouch);
 	float t0;
 	bool t1;
 	// if(self.lip || vlen(self.velocity) < 10.0)
@@ -86,7 +86,7 @@ void hipRubbleTouch ()
 void hipThrowRubble (int rubblename)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::hipThrowRubble, 1);
+	const FnFrame frame (fnum::hipThrowRubble);
 	const Ent self = game::self ();
 	int newent, t0, t1;
 	// newent = spawn();
@@ -143,14 +143,14 @@ void hipThrowRubble (int rubblename)
 void hip_rubble_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::hip_rubble_use, 1);
+	const FnFrame frame (fnum::hip_rubble_use);
 	const Ent self = game::self ();
 	float index, which, t0;
 	// float index = 0;
 	index = 0.0f;
 	// float which = self.cnt;
 s376856:
-	frame.loop (4);
+	frame.loop ();
 	which = self->cnt;
 	// if(self.cnt == 0)
 	if (self->cnt == 0.0f)
@@ -195,7 +195,7 @@ s376856:
 void func_rubble ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::func_rubble, 3);
+	const FnFrame frame (fnum::func_rubble);
 	const Ent self = game::self ();
 	// precache_model(VR_ModelOr("progs/rubble1.mdl", "progs/vr_rock1.mdl"));
 	QBUILTIN(qb::precache_model, QF(qc::VR_ModelOr(QSTR(62092, "progs/rubble1.mdl"), QSTR(53712, "progs/vr_rock1.mdl"))));
@@ -228,7 +228,7 @@ void func_rubble ()
 void func_rubble1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::func_rubble1, 3);
+	const FnFrame frame (fnum::func_rubble1);
 	const Ent self = game::self ();
 	// precache_model(VR_ModelOr("progs/rubble1.mdl", "progs/vr_rock1.mdl"));
 	QBUILTIN(qb::precache_model, QF(qc::VR_ModelOr(QSTR(62092, "progs/rubble1.mdl"), QSTR(53712, "progs/vr_rock1.mdl"))));
@@ -257,7 +257,7 @@ void func_rubble1 ()
 void func_rubble2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::func_rubble2, 3);
+	const FnFrame frame (fnum::func_rubble2);
 	const Ent self = game::self ();
 	// precache_model(VR_ModelOr("progs/rubble3.mdl", "progs/vr_rock3.mdl"));
 	QBUILTIN(qb::precache_model, QF(qc::VR_ModelOr(QSTR(62094, "progs/rubble3.mdl"), QSTR(53714, "progs/vr_rock3.mdl"))));
@@ -286,7 +286,7 @@ void func_rubble2 ()
 void func_rubble3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::func_rubble3, 3);
+	const FnFrame frame (fnum::func_rubble3);
 	const Ent self = game::self ();
 	// precache_model(VR_ModelOr("progs/rubble2.mdl", "progs/vr_rock2.mdl"));
 	QBUILTIN(qb::precache_model, QF(qc::VR_ModelOr(QSTR(62093, "progs/rubble2.mdl"), QSTR(53713, "progs/vr_rock2.mdl"))));

@@ -92,7 +92,7 @@ namespace qc
 void misc_tree ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::misc_tree, 2);
+	const FnFrame frame (fnum::misc_tree);
 	float t0;
 	// if(!fileexists("progs/tree1.mdl")) { remove(self); return; }
 	t0 = QBUILTINF(qb::fileexists, QSTR(62824, "progs/tree1.mdl"));
@@ -119,14 +119,14 @@ void misc_tree ()
 void info_stuffcmd_do ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::info_stuffcmd_do, 4);
+	const FnFrame frame (fnum::info_stuffcmd_do);
 	int isc;
 	// isc = find(world, classname, "info_stuffcmd");
 	isc = QBUILTINI(qb::find, G->world, fld::classname, QSTR(62825, "info_stuffcmd"));
 	// while(isc){
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!isc) break;
 		// stuffcmd(self, isc.message);
 		qc::stuffcmd(G->self.ofs (), QI(E(isc)->message.bits ()));
@@ -147,7 +147,7 @@ void info_stuffcmd_do ()
 void info_stuffcmd ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::info_stuffcmd, 3);
+	const FnFrame frame (fnum::info_stuffcmd);
 	const Ent self = game::self ();
 	// if(self.message == "") SUB_Remove();
 	if (QCPP_SEQ(self->message, QSTR(53425, "")))
@@ -161,7 +161,7 @@ void info_stuffcmd ()
 void trigger_settarget_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_settarget_use, 4);
+	const FnFrame frame (fnum::trigger_settarget_use);
 	const Ent self = game::self ();
 	int t;
 	// t = find(world, targetname, self.target);
@@ -169,7 +169,7 @@ void trigger_settarget_use ()
 	// while(t){
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!t) break;
 		// t.target = self.message;
 		Ent (t).set (&qfields::target, self->message);
@@ -191,7 +191,7 @@ void trigger_settarget_use ()
 void trigger_settarget ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_settarget, 3);
+	const FnFrame frame (fnum::trigger_settarget);
 	const Ent self = game::self ();
 	// if(!self.target)
 	if (QCPP_SNOT(self->target))
@@ -222,7 +222,7 @@ void trigger_settarget ()
 void trigger_setmessage_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_setmessage_use, 4);
+	const FnFrame frame (fnum::trigger_setmessage_use);
 	const Ent self = game::self ();
 	int t;
 	// t = find(world, targetname, self.target);
@@ -230,7 +230,7 @@ void trigger_setmessage_use ()
 	// while(t){
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!t) break;
 		// t.message = self.message;
 		Ent (t).set (&qfields::message, self->message);
@@ -252,7 +252,7 @@ void trigger_setmessage_use ()
 void trigger_setmessage ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_setmessage, 3);
+	const FnFrame frame (fnum::trigger_setmessage);
 	const Ent self = game::self ();
 	// if(!self.target)
 	if (QCPP_SNOT(self->target))
@@ -290,7 +290,7 @@ Fuck this dumb shit forever!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 void func_refwall ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::func_refwall, 3);
+	const FnFrame frame (fnum::func_refwall);
 	const Ent self = game::self ();
 	int ref, myModel;
 	glm::vec3 refOrigin;
@@ -367,7 +367,7 @@ void func_refwall ()
 glm::vec3 missile_check_aimhelp (int client, glm::vec3 morg, glm::vec3 defaultvec)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::missile_check_aimhelp, 2);
+	const FnFrame frame (fnum::missile_check_aimhelp);
 	float t1 = F(86367); // (read before written on a path: the VM's slot)
 	float dist, t0;
 	int aimhelp;
@@ -384,7 +384,7 @@ glm::vec3 missile_check_aimhelp (int client, glm::vec3 morg, glm::vec3 defaultve
 	// while(aimhelp)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!aimhelp) break;
 		// dist = vlen(morg - aimhelp.origin);
 		dist = qbi::vlen(morg - E(aimhelp)->origin);
@@ -428,7 +428,7 @@ Used as a helpful aim target for rockets.
 void info_aimhelp_rocket ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::info_aimhelp_rocket, 2);
+	const FnFrame frame (fnum::info_aimhelp_rocket);
 	const Ent self = game::self ();
 	// if(!self.distance)
 	if (!QI(self->distance))
@@ -455,7 +455,7 @@ void info_aimhelp_rocket ()
 void PlayerLingerInPit ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::PlayerLingerInPit, 6);
+	const FnFrame frame (fnum::PlayerLingerInPit);
 	// fog_setOverride(self, '0 0 0', 16, 0.0 , 10);
 	I(OFS_PARM0) = G->self.ofs ();
 	QSETV(OFS_PARM1, glm::vec3(0.0f, 0.0f, 0.0f));
@@ -470,7 +470,7 @@ void PlayerLingerInPit ()
 void PlayerHitPitBottom ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::PlayerHitPitBottom, 6);
+	const FnFrame frame (fnum::PlayerHitPitBottom);
 	const Ent self = game::self ();
 	float t0;
 	// sound(self, CHAN_VOICE, "player/land2.wav", 1, ATTN_NORM);
@@ -520,7 +520,7 @@ void PlayerHitPitBottom ()
 void PlayerStartFallInPit (int client)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::PlayerStartFallInPit, 3);
+	const FnFrame frame (fnum::PlayerStartFallInPit);
 	float t0;
 	int oself;
 	// if(client.state == STATE_FALLING) return;
@@ -562,7 +562,7 @@ void PlayerStartFallInPit (int client)
 // honey_misc2.qc:352
 float deathpit_getDepthFraction (int pit, glm::vec3 point)
 {
-	const FnFrame frame (fnum::deathpit_getDepthFraction, 4);
+	const FnFrame frame (fnum::deathpit_getDepthFraction);
 	float depth, min_z, max_z;
 	// max_z = pit.height;
 	max_z = E(pit)->height;
@@ -590,7 +590,7 @@ float deathpit_getDepthFraction (int pit, glm::vec3 point)
 void deathpit_checkplayer_think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::deathpit_checkplayer_think, 4);
+	const FnFrame frame (fnum::deathpit_checkplayer_think);
 	const Ent self = game::self ();
 	float depth;
 	glm::vec3 o;
@@ -663,7 +663,7 @@ void deathpit_checkplayer_think ()
 void deathpit_checkmonster_think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::deathpit_checkmonster_think, 4);
+	const FnFrame frame (fnum::deathpit_checkmonster_think);
 	const Ent self = game::self ();
 	float depth;
 	// depth = deathpit_getDepthFraction(self.owner, self.enemy.origin);
@@ -689,7 +689,7 @@ void deathpit_checkmonster_think ()
 void deathpit_MissileTouch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::deathpit_MissileTouch, 3);
+	const FnFrame frame (fnum::deathpit_MissileTouch);
 	float depth;
 	// depth = deathpit_getDepthFraction(self.groundentity, self.origin);
 	depth = qc::deathpit_getDepthFraction(QI(E(G->self)->groundentity.bits ()), E(G->self)->origin);
@@ -710,7 +710,7 @@ void deathpit_MissileTouch ()
 void deathpit_GrenadeTouch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::deathpit_GrenadeTouch, 3);
+	const FnFrame frame (fnum::deathpit_GrenadeTouch);
 	float depth;
 	// depth = deathpit_getDepthFraction(self.groundentity, self.origin);
 	depth = qc::deathpit_getDepthFraction(QI(E(G->self)->groundentity.bits ()), E(G->self)->origin);
@@ -731,7 +731,7 @@ void deathpit_GrenadeTouch ()
 void deathpit_ZombieGrenadeTouch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::deathpit_ZombieGrenadeTouch, 3);
+	const FnFrame frame (fnum::deathpit_ZombieGrenadeTouch);
 	float depth;
 	// depth = deathpit_getDepthFraction(self.groundentity, self.origin);
 	depth = qc::deathpit_getDepthFraction(QI(E(G->self)->groundentity.bits ()), E(G->self)->origin);
@@ -752,7 +752,7 @@ void deathpit_ZombieGrenadeTouch ()
 void deathpit_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::deathpit_touch, 3);
+	const FnFrame frame (fnum::deathpit_touch);
 	float depth;
 	int t0;
 	// if(other.classname == "player"){
@@ -861,7 +861,7 @@ Also causes rockets and grenades inside it to not explode.
 void trigger_deathpit ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_deathpit, 2);
+	const FnFrame frame (fnum::trigger_deathpit);
 	const Ent self = game::self ();
 	// precache_sound("ambience/windfly.wav");
 	QBUILTIN(qb::precache_sound, QSTR(56865, "ambience/windfly.wav"));
@@ -888,13 +888,13 @@ void trigger_deathpit ()
 void door_do (int action)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::door_do, 1);
+	const FnFrame frame (fnum::door_do);
 	int starte;
 	// starte = self;
 	starte = G->self.ofs ();
 	// action ();
 s396704:
-	frame.loop (1);
+	frame.loop ();
 	QCALLD(action);
 	// self = self.enemy;
 	G->self = E(G->self)->enemy;
@@ -907,7 +907,7 @@ s396704:
 void door_temp_trigger_check ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::door_temp_trigger_check, 4);
+	const FnFrame frame (fnum::door_temp_trigger_check);
 	float player_inside;
 	int oself;
 	// oself = self;
@@ -1018,7 +1018,7 @@ s396791:
 void door_temp_trigger_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::door_temp_trigger_touch, 3);
+	const FnFrame frame (fnum::door_temp_trigger_touch);
 	// if(self.state != DTT_STATE_CLOSED) //Already started opening it
 	if (E(G->self)->state != G->cVR_OffHand)
 	{
@@ -1062,7 +1062,7 @@ void door_temp_trigger_touch ()
 void func_door_temp ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::func_door_temp, 3);
+	const FnFrame frame (fnum::func_door_temp);
 	const Ent self = game::self ();
 	glm::vec3 v0, v1;
 	// if(self.sounds == 0)
@@ -1213,7 +1213,7 @@ void func_door_temp ()
 void hublevel_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::hublevel_touch, 3);
+	const FnFrame frame (fnum::hublevel_touch);
 	float t1 = F(86367); // (read before written on a path: the VM's slot)
 	float noexit;
 	int t0;
@@ -1294,7 +1294,7 @@ When the player touches this, he gets sent back to the hub.
 void trigger_backtohub ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_backtohub, 2);
+	const FnFrame frame (fnum::trigger_backtohub);
 	const Ent self = game::self ();
 	// precache_sound("misc/null.wav"); //Don't ask
 	QBUILTIN(qb::precache_sound, QSTR(54326, "misc/null.wav"));
@@ -1316,7 +1316,7 @@ void trigger_backtohub ()
 // honey_misc2.qc:856
 float ghost_func (float t, float d)
 {
-	const FnFrame frame (fnum::ghost_func, 3);
+	const FnFrame frame (fnum::ghost_func);
 	float at, min_, max_;
 	// at = mod(t, d);
 	at = qc::mod(t, d);
@@ -1344,7 +1344,7 @@ float ghost_func (float t, float d)
 void ghost_think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ghost_think, 2);
+	const FnFrame frame (fnum::ghost_think);
 	const Ent self = game::self ();
 	float value, value2;
 	int starte, e;
@@ -1353,7 +1353,7 @@ void ghost_think ()
 	starte = e;
 	// value = sin_interpolate(((time+e.delay)* e.speed) * 10);
 s397053:
-	frame.loop (6);
+	frame.loop ();
 	value = qc::sin_interpolate(((G->time + E(e)->delay) * E(e)->speed) * 10.0f);
 	// value2 = sin_interpolate(((time+e.delay)* e.speed * 12));
 	value2 = qc::sin_interpolate(((G->time + E(e)->delay) * E(e)->speed) * 12.0f);
@@ -1374,7 +1374,7 @@ s397053:
 void ghost_think_OLD ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ghost_think_OLD, 3);
+	const FnFrame frame (fnum::ghost_think_OLD);
 	const Ent self = game::self ();
 	float value, value2, dist, caunt, t0;
 	int starte, e;
@@ -1385,7 +1385,7 @@ void ghost_think_OLD ()
 	caunt = 0.0f;
 	// value = ghost_func(time+e.delay, e.speed);
 s397087:
-	frame.loop (5);
+	frame.loop ();
 	value = qc::ghost_func(G->time + E(e)->delay, E(e)->speed);
 	// value2 = ghost_func(time+e.delay, e.speed * 0.5);
 	value2 = qc::ghost_func(G->time + E(e)->delay, E(e)->speed * 0.5f);
@@ -1423,7 +1423,7 @@ s397087:
 void ghost_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ghost_touch, 3);
+	const FnFrame frame (fnum::ghost_touch);
 	int oself, t0;
 	// if(other.classname != "player")
 	if (QI(QCPP_SNE(E(G->other)->classname, QSTR(53483, "player"))))
@@ -1471,7 +1471,7 @@ void ghost_touch ()
 void ghost ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ghost, 2);
+	const FnFrame frame (fnum::ghost);
 	const Ent self = game::self ();
 	int t0;
 	// if(!ghost_boss.think){
@@ -1549,7 +1549,7 @@ void ghost ()
 void func_pump_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::func_pump_use, 12);
+	const FnFrame frame (fnum::func_pump_use);
 	const Ent self = game::self ();
 	// self.velocity = '0 0 0';
 	self.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
@@ -1568,7 +1568,7 @@ void func_pump_use ()
 void func_pump_blocked ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::func_pump_blocked, 3);
+	const FnFrame frame (fnum::func_pump_blocked);
 	// if(time < self.attack_finished) return;
 	if (G->time < E(G->self)->attack_finished)
 	{
@@ -1585,7 +1585,7 @@ void func_pump_blocked ()
 void func_pump_think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::func_pump_think, 2);
+	const FnFrame frame (fnum::func_pump_think);
 	const Ent self = game::self ();
 	float sin, dir, t, t0;
 	// if(!self.search_time){
@@ -1631,7 +1631,7 @@ void func_pump_think ()
 void func_pump ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::func_pump, 15);
+	const FnFrame frame (fnum::func_pump);
 	const Ent self = game::self ();
 	// self.angles = '0 0 0';
 	QSETV3(G->self, fld::angles_x, 397335, glm::vec3(0.0f, 0.0f, 0.0f));

@@ -40,7 +40,7 @@ namespace qc
 void StopEarthQuake ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::StopEarthQuake, 2);
+	const FnFrame frame (fnum::StopEarthQuake);
 	// hip_earthquake = 0;
 	G->hip_earthquake = 0.0f;
 	// };
@@ -50,7 +50,7 @@ void StopEarthQuake ()
 void EarthQuakeTime (float value)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::EarthQuakeTime, 3);
+	const FnFrame frame (fnum::EarthQuakeTime);
 	// value = value + time;
 	value = value + G->time;
 	// if(value > hip_earthquake)
@@ -65,7 +65,7 @@ void EarthQuakeTime (float value)
 // hip_quake.qc:26
 void earthquake_prethink ()
 {
-	const FnFrame frame (fnum::earthquake_prethink, 1);
+	const FnFrame frame (fnum::earthquake_prethink);
 	// };
 }
 
@@ -73,7 +73,7 @@ void earthquake_prethink ()
 void earthquake_postthink ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::earthquake_postthink, 2);
+	const FnFrame frame (fnum::earthquake_postthink);
 	const Ent self = game::self ();
 	glm::vec3 v0, v1;
 	// if(hip_earthquake > time)
@@ -112,7 +112,7 @@ s375379:
 void hip_earthquake_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::hip_earthquake_use, 2);
+	const FnFrame frame (fnum::hip_earthquake_use);
 	const Ent self = game::self ();
 	// EarthQuakeTime(self.dmg);
 	F(OFS_PARM0) = self->dmg;
@@ -129,7 +129,7 @@ Causes an earthquake.  Triggers targets.
 void func_earthquake ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::func_earthquake, 3);
+	const FnFrame frame (fnum::func_earthquake);
 	const Ent self = game::self ();
 	// quakeactive = 0;
 	G->quakeactive = 0.0f;

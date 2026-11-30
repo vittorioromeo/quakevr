@@ -50,7 +50,7 @@ namespace qc
 void ogre_start ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ogre_start, 4);
+	const FnFrame frame (fnum::ogre_start);
 	float t0, t1;
 	int n;
 	// if(self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE && self.cnt != 0)
@@ -138,7 +138,7 @@ void ogre_start ()
 float VR_IsHoneyMarksman (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_IsHoneyMarksman, 3);
+	const FnFrame frame (fnum::VR_IsHoneyMarksman);
 	int t1 = I(86367); // (read before written on a path: the VM's slot)
 	int t0;
 	// float(entity e) VR_IsHoneyMarksman = { return e.classname == "monster_ogre_marksman" && e.wad == "progs/mogre.mdl"; };
@@ -154,7 +154,7 @@ float VR_IsHoneyMarksman (int e)
 void monster_ogre_marksman ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::monster_ogre_marksman, 1);
+	const FnFrame frame (fnum::monster_ogre_marksman);
 	const Ent self = game::self ();
 	float t1 = F(77501); // (read before written on a path: the VM's slot)
 	float honeyMap, t0;
@@ -198,7 +198,7 @@ void monster_ogre_marksman ()
 void ogre_crown_update ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ogre_crown_update, 3);
+	const FnFrame frame (fnum::ogre_crown_update);
 	const Ent self = game::self ();
 	float tm, overshoot, t9;
 	int t8;
@@ -256,7 +256,7 @@ void ogre_crown_update ()
 void ogre_spawncrown ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ogre_spawncrown, 2);
+	const FnFrame frame (fnum::ogre_spawncrown);
 	const Ent self = game::self ();
 	float t0;
 	int tf;
@@ -298,7 +298,7 @@ void ogre_spawncrown ()
 void ogre_crown_die ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ogre_crown_die, 3);
+	const FnFrame frame (fnum::ogre_crown_die);
 	const Ent self = game::self ();
 	int tf;
 	// tf = self.trigger_field;

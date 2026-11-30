@@ -51,7 +51,7 @@ namespace qc
 float VR_Wound_Level (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Wound_Level, 4);
+	const FnFrame frame (fnum::VR_Wound_Level);
 	float level;
 	// if(e.flags & FL_CLIENT)
 	if ((float)((int)E(e)->flags & (int)G->FL_CLIENT_) != 0.0f)
@@ -72,7 +72,7 @@ float VR_Wound_Level (int e)
 // vr_wounds.qc:47
 float VR_Wound_Takes (int e)
 {
-	const FnFrame frame (fnum::VR_Wound_Takes, 4);
+	const FnFrame frame (fnum::VR_Wound_Takes);
 	float t0;
 	bool t1;
 	// return (e.flags & (FL_MONSTER | FL_CLIENT)) && !VR_Dummy_Clean(e);
@@ -89,7 +89,7 @@ float VR_Wound_Takes (int e)
 float VR_Wound_TakesHit (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Wound_TakesHit, 2);
+	const FnFrame frame (fnum::VR_Wound_TakesHit);
 	float t0, t1, t2;
 	// return VR_Hit_TargetBleeds(e) ||
 	t0 = qc::VR_Hit_TargetBleeds(e);
@@ -117,7 +117,7 @@ float VR_Wound_TakesHit (int e)
 float VR_Wound_CleanFlag (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Wound_CleanFlag, 2);
+	const FnFrame frame (fnum::VR_Wound_CleanFlag);
 	float ternary;
 	bool t0;
 	// return VR_Dummy_Clean(e) ? QVR_WOUND_CLEAN : 0;
@@ -134,7 +134,7 @@ float VR_Wound_CleanFlag (int e)
 // vr_wounds.qc:67
 float VR_Wound_LiquidTop (int e)
 {
-	QCPP_ENTERF(3869, 13);
+	QCPP_ENTERF(3869);
 	glm::vec3 top, at;
 	// vector top = e.origin + '0 0 1' * (e.maxs_z + 1);
 	top = E(e)->origin + (glm::vec3(0.0f, 0.0f, 1.0f) * (E(e)->maxs.z + 1.0f));
@@ -154,7 +154,7 @@ float VR_Wound_LiquidTop (int e)
 void VR_Wound_Pellet (int e, glm::vec3 at, glm::vec3 dir, float damage)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Wound_Pellet, 2);
+	const FnFrame frame (fnum::VR_Wound_Pellet);
 	float t1 = F(83838); // (read before written on a path: the VM's slot)
 	float precise, ternary, t0;
 	glm::vec3 v0;
@@ -194,7 +194,7 @@ void VR_Wound_Pellet (int e, glm::vec3 at, glm::vec3 dir, float damage)
 void VR_Wound_Hit (int targ, int inflictor, int attacker, float take)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Wound_Hit, 2);
+	const FnFrame frame (fnum::VR_Wound_Hit);
 	float t2 = F(83838); // (read before written on a path: the VM's slot)
 	float level, ternary, kind, extra, c, ternary_77521, precise, ternary_77523, t0;
 	int m;
@@ -495,7 +495,7 @@ void VR_Wound_Hit (int targ, int inflictor, int attacker, float take)
 void VR_Wound_Slam (int targ, glm::vec3 xAt, glm::vec3 xDir, float xTake, float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Wound_Slam, 2);
+	const FnFrame frame (fnum::VR_Wound_Slam);
 	float ternary, t0, t2;
 	glm::vec3 v0;
 	// if(xTake <= 0 || !VR_Wound_TakesHit(targ))
@@ -538,7 +538,7 @@ void VR_Wound_Slam (int targ, glm::vec3 xAt, glm::vec3 xDir, float xTake, float 
 void VR_Wounds_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Wounds_Frame, 7);
+	const FnFrame frame (fnum::VR_Wounds_Frame);
 	float level, ternary, ternary_77505, t1;
 	int e;
 	glm::vec3 at;
@@ -547,7 +547,7 @@ void VR_Wounds_Frame ()
 	// while(e)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// e.vr_wound_liquid_next = time + 0.25;
 		Ent (e).set (&qfields::vr_wound_liquid_next, G->time + 0.25f);

@@ -49,7 +49,7 @@ namespace qc
 void VR_ED_Begin ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ED_Begin, 3);
+	const FnFrame frame (fnum::VR_ED_Begin);
 	// VR_Test_BeginFlags("embeddual", VR_TEST_LOUD);
 	I(OFS_PARM0) = QSTR(59802, "embeddual");
 	F(OFS_PARM1) = G->TRUE_;
@@ -74,7 +74,7 @@ void VR_ED_Begin ()
 void VR_ED_Give (float xHand, float xWid)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ED_Give, 4);
+	const FnFrame frame (fnum::VR_ED_Give);
 	// VRSetEntWeapon(self, xHand, xWid);
 	qc::VRSetEntWeapon(G->self.ofs (), xHand, xWid);
 	// VRSetEntWeaponFlags(self, xHand, 0);
@@ -91,7 +91,7 @@ void VR_ED_Give (float xHand, float xWid)
 int VR_ED_HandName (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ED_HandName, 2);
+	const FnFrame frame (fnum::VR_ED_HandName);
 	int ternary;
 	// return xHand == cVR_MainHand ? "main" : "off";
 	if (xHand == G->TRUE_)
@@ -107,7 +107,7 @@ int VR_ED_HandName (float xHand)
 int VR_ED_Blade ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ED_Blade, 2);
+	const FnFrame frame (fnum::VR_ED_Blade);
 	const Ent self = game::self ();
 	float ternary;
 	int ternary_77500, ternary_77501;
@@ -141,7 +141,7 @@ int VR_ED_Blade ()
 float VR_ED_Bit (float xBit)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ED_Bit, 3);
+	const FnFrame frame (fnum::VR_ED_Bit);
 	float ternary;
 	// return (vr_ed_bits & xBit) ? 1 : 0;
 	if ((float)((int)G->vr_ed_bits & (int)xBit) != 0.0f)
@@ -157,7 +157,7 @@ float VR_ED_Bit (float xBit)
 void VR_ED_Next ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ED_Next, 2);
+	const FnFrame frame (fnum::VR_ED_Next);
 	// localcmd("vr_flat_aim 0\n");
 	I(OFS_PARM0) = QSTR(59803, "vr_flat_aim 0\n");
 	QCPP_BUILTIN(304601, 1, 39); // localcmd
@@ -175,7 +175,7 @@ void VR_ED_Next ()
 void VR_ED_Step ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ED_Step, 8);
+	const FnFrame frame (fnum::VR_ED_Step);
 	float t25 = F(85262); // (read before written on a path: the VM's slot)
 	float t26 = F(85264); // (read before written on a path: the VM's slot)
 	float t, gun, ternary, onBlade, ternary_77505, t4, t5, t11, t14, t19, t24;

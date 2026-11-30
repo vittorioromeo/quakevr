@@ -38,7 +38,7 @@ namespace qc
 float VR_FoeGrab_Size (int m)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FoeGrab_Size, 5);
+	const FnFrame frame (fnum::VR_FoeGrab_Size);
 	float mass;
 	int c;
 	// string c = m.classname;
@@ -71,7 +71,7 @@ float VR_FoeGrab_Size (int m)
 float VR_FoeGrab_Strength (int m, float, float)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FoeGrab_Strength, 3);
+	const FnFrame frame (fnum::VR_FoeGrab_Strength);
 	float s, own, light, heavy, size, ternary, ternary_77508, t0;
 	// float own = monstergroupget(m, MGP_HOLD); // (its monster group's, Combat > Monster Groups; below 0: as below)
 	own = QBUILTINF(qb::monstergroupget, m, G->VR_MELEE_JUMP_);
@@ -133,7 +133,7 @@ float VR_FoeGrab_Strength (int m, float, float)
 float VR_FoeGrab_Taken (int m, float xHand, float)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FoeGrab_Taken, 2);
+	const FnFrame frame (fnum::VR_FoeGrab_Taken);
 	float t1 = F(77503); // (read before written on a path: the VM's slot)
 	int t0;
 	// VR_Haptic_GrabFoe(xHand);
@@ -173,7 +173,7 @@ float VR_FoeGrab_Taken (int m, float xHand, float)
 // vr_foegrab.qc:75
 float VR_FoeGrab_Released (int, float xHand, float xWhy)
 {
-	const FnFrame frame (fnum::VR_FoeGrab_Released, 4);
+	const FnFrame frame (fnum::VR_FoeGrab_Released);
 	// if(xWhy == 1 || xWhy == 2)
 	if ((xWhy == 1.0f) || (xWhy == 2.0f))
 	{

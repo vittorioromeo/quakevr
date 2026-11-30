@@ -48,7 +48,7 @@ namespace qc
 void AD_MT_Report ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::AD_MT_Report, 3);
+	const FnFrame frame (fnum::AD_MT_Report);
 	float t1 = F(86936); // (read before written on a path: the VM's slot)
 	float n, count, reg, rig, alive, t0;
 	int e, f;
@@ -58,7 +58,7 @@ void AD_MT_Report ()
 	e = QBUILTINI(qb::nextent, G->world);
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if(!(e.flags & FL_MONSTER) || !(e.ad_classtype || e.dw_mon) || e.vr_ad_tested)
 		t0 = !(float)((int)E(e)->flags & (int)G->FL_MONSTER_);
@@ -84,7 +84,7 @@ void AD_MT_Report ()
 			f = e;
 			for (;;)
 			{
-				frame.loop (1);
+				frame.loop ();
 				if (!f) break;
 				// if((f.flags & FL_MONSTER) && (f.ad_classtype || f.dw_mon) && f.classname == e.classname)
 				t0 = (float)((int)E(f)->flags & (int)G->FL_MONSTER_);
@@ -137,7 +137,7 @@ void AD_MT_Report ()
 	e = QBUILTINI(qb::nextent, G->world);
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// e.vr_ad_tested = 0;
 		Ent (e).set (&qfields::vr_ad_tested, 0.0f);
@@ -153,7 +153,7 @@ void AD_MT_Report ()
 int AD_MT_Find ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::AD_MT_Find, 4);
+	const FnFrame frame (fnum::AD_MT_Find);
 	float bestd, t0, t1;
 	int p, best, e;
 	// entity p = VR_Player();
@@ -166,7 +166,7 @@ int AD_MT_Find ()
 	e = QBUILTINI(qb::nextent, G->world);
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if((e.flags & FL_MONSTER) && (e.ad_classtype || e.dw_mon) && e.modelindex && vlen(e.origin - p.origin) < bestd)
 		t0 = (float)((int)E(e)->flags & (int)G->FL_MONSTER_);
@@ -206,7 +206,7 @@ int AD_MT_Find ()
 // vr_ad_monsters_test.qc:69
 void AD_MT_Nearest ()
 {
-	QCPP_ENTERF(19740, 4);
+	QCPP_ENTERF(19740);
 	float head, t0, t1;
 	int p, m;
 	// entity p = VR_Player();
@@ -251,7 +251,7 @@ void AD_MT_Nearest ()
 void AD_MonstersTestFrame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::AD_MonstersTestFrame, 2);
+	const FnFrame frame (fnum::AD_MonstersTestFrame);
 	float t2 = F(77512); // (read before written on a path: the VM's slot)
 	float request, ternary, before, r, t0, t1;
 	int p, m, oldSelf, p5, m5, e5, oldSelf5;
@@ -323,7 +323,7 @@ void AD_MonstersTestFrame ()
 		e5 = QBUILTINI(qb::nextent, G->world);
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!e5) break;
 			// if((e5.flags & FL_MONSTER) && (e5.ad_classtype || e5.dw_mon) && e5.health > 0 && e5.takedamage &&
 			t0 = (float)((int)E(e5)->flags & (int)G->FL_MONSTER_);

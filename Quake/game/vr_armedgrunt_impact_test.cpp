@@ -66,7 +66,7 @@ namespace qc
 int VR_AGIT_Name (float c)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGIT_Name, 2);
+	const FnFrame frame (fnum::VR_AGIT_Name);
 	int ternary, ternary_77501, ternary_77502, ternary_77503, ternary_77504, ternary_77505, ternary_77506, ternary_77507, ternary_77508, ternary_77509, ternary_77510, ternary_77511;
 	// return c == VR_AGIT_PUSH ? "small push, lying" : c == VR_AGIT_WALK ? "you walking into it at 5 m/s, lying" :
 	if (c == G->cVR_OffHand)
@@ -178,7 +178,7 @@ int VR_AGIT_Name (float c)
 glm::vec3 VR_AGIT_Side ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGIT_Side, 4);
+	const FnFrame frame (fnum::VR_AGIT_Side);
 	// vector() VR_AGIT_Side = { return '1 0 0' * vr_agit_fw_y - '0 1 0' * vr_agit_fw_x; };
 	return (glm::vec3(1.0f, 0.0f, 0.0f) * G->vr_agit_fw.y) - (glm::vec3(0.0f, 1.0f, 0.0f) * G->vr_agit_fw.x);
 }
@@ -187,7 +187,7 @@ glm::vec3 VR_AGIT_Side ()
 void VR_AGIT_HandTo (glm::vec3 xAt, float xFor)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGIT_HandTo, 2);
+	const FnFrame frame (fnum::VR_AGIT_HandTo);
 	// localcmd(sprintf("vr_mock_hand_glide %g\nvr_mock_hand_to main %s\n", xFor, VR_AGTP_Xyz(xAt)));
 	I(OFS_RETURN) = qc::VR_AGTP_Xyz(xAt);
 	QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(73484, "vr_mock_hand_glide %g\nvr_mock_hand_to main %s\n"), xFor, F(OFS_RETURN)));
@@ -198,7 +198,7 @@ void VR_AGIT_HandTo (glm::vec3 xAt, float xFor)
 float VR_AGIT_Swing (int p, int g_, float t, float bang)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGIT_Swing, 2);
+	const FnFrame frame (fnum::VR_AGIT_Swing);
 	float t1 = F(77520); // (read before written on a path: the VM's slot)
 	float speed, ternary, each, t0, t2, t3;
 	int ternary_77515;
@@ -339,7 +339,7 @@ float VR_AGIT_Swing (int p, int g_, float t, float bang)
 float VR_AGIT_Press (int p, int g_, float t, float c)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGIT_Press, 2);
+	const FnFrame frame (fnum::VR_AGIT_Press);
 	float part, ternary, ternary_77505, ternary_77506, ternary_77507, u, press, ternary_77525, t2;
 	glm::vec3 way, ternary_77512, to, ternary_77518, at, v0, v1;
 	// float part = c == VR_AGIT_PRESS + 1 ? 1 : c == VR_AGIT_PRESS + 2 ? 8 : 0;
@@ -502,7 +502,7 @@ float VR_AGIT_Press (int p, int g_, float t, float c)
 void VR_AGIT_HeadCheck (int p, int g_)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGIT_HeadCheck, 7);
+	const FnFrame frame (fnum::VR_AGIT_HeadCheck);
 	int oldself, far_, near_;
 	glm::vec3 over, in;
 	// entity oldself = self;
@@ -530,14 +530,14 @@ void VR_AGIT_HeadCheck (int p, int g_)
 void VR_AGIT_FindWall (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGIT_FindWall, 1);
+	const FnFrame frame (fnum::VR_AGIT_FindWall);
 	float k, d, flat, i, t0;
 	glm::vec3 fw, at, o, v0, v1;
 	// for(float k = 0; k < 8; k++)
 	k = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(k < 8.0f)) break;
 		// makevectors('0 1 0' * (p.angles_y + k * 45));
 		QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * (E(p)->angles.y + (k * 45.0f)));
@@ -559,7 +559,7 @@ void VR_AGIT_FindWall (int p)
 		i = 0.0f;
 		for (;;)
 		{
-			frame.loop (3);
+			frame.loop ();
 			if (!((i < 9.0f) && flat)) break;
 			// vector o = p.origin + VR_AGIT_Side() * (floor(i / 3) - 1) * 48 + '0 0 1' * ((i - floor(i / 3) * 3) * 32 - 16);
 			v0 = E(p)->origin;
@@ -596,7 +596,7 @@ void VR_AGIT_FindWall (int p)
 int VR_AGIT_LedgeName (float c)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGIT_LedgeName, 2);
+	const FnFrame frame (fnum::VR_AGIT_LedgeName);
 	int ternary, ternary_77501, ternary_77502, ternary_77503, ternary_77504;
 	// return c == 0 ? "off the tower (280)" : c == 1 ? "off the long ledge (240)" : c == 2 ? "off the block (96)" :
 	if (c == 0.0f)
@@ -647,7 +647,7 @@ int VR_AGIT_LedgeName (float c)
 void VR_AGIT_Ledge ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGIT_Ledge, 3);
+	const FnFrame frame (fnum::VR_AGIT_Ledge);
 	float t1 = F(77531); // (read before written on a path: the VM's slot)
 	float u, c, t, ternary_77525, fell, t0, t2, t4;
 	int p, g_, ternary_77518, ternary_77519, oldself, ternary_77527, ternary_77528, ternary_77529;
@@ -939,7 +939,7 @@ void VR_AGIT_Ledge ()
 void VR_AGIT_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGIT_Frame, 2);
+	const FnFrame frame (fnum::VR_AGIT_Frame);
 	float t1 = F(77539); // (read before written on a path: the VM's slot)
 	float u, c, wallcase, off, ternary, ternary_77508, ternary_77509, right, ternary_77517, t, over, ternary_77520, ternary_77524, ternary_77525, most, wants, dropped, hard, alone, ternary_77534, t0, t6;
 	int p, g_, w, k, ternary_77530, ternary_77531, ternary_77532;
@@ -1016,7 +1016,7 @@ void VR_AGIT_Frame ()
 		w = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53762, "thrown_weapon"));
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(w != G->world.ofs ())) break;
 			// remove(w);
 			QBUILTIN(qb::remove, w);
@@ -1027,7 +1027,7 @@ void VR_AGIT_Frame ()
 		k = QBUILTINI(qb::find, G->world, fld::classname, QSTR(58772, "vr_wornpack"));
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(k != G->world.ofs ())) break;
 			// remove(k);
 			QBUILTIN(qb::remove, k);

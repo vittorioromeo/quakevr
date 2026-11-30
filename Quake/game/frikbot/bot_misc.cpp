@@ -50,7 +50,7 @@ namespace qc
 int BotName (float r)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::BotName, 4);
+	const FnFrame frame (fnum::BotName);
 	const Ent self = game::self ();
 	// self.b_num = r;
 	self.set (&qfields::b_num, r);
@@ -216,7 +216,7 @@ int BotName (float r)
 int PickARandomName ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::PickARandomName, 2);
+	const FnFrame frame (fnum::PickARandomName);
 	float y, test;
 	int h, t;
 	// if(bot_count > 16)
@@ -232,7 +232,7 @@ int PickARandomName ()
 	// while(y)
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(y != 0.0f)) break;
 		// test = ceil(random() * 16);
 		test = qbi::ceil(qbi::random() * 16.0f);
@@ -254,7 +254,7 @@ int PickARandomName ()
 void bot_start_topic (float tpic)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::bot_start_topic, 1);
+	const FnFrame frame (fnum::bot_start_topic);
 	bool t0;
 	// if(random() < 0.2)
 	t0 = qbi::random() < 0.200000003f;
@@ -276,7 +276,7 @@ void bot_start_topic (float tpic)
 void bot_chat ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::bot_chat, 3);
+	const FnFrame frame (fnum::bot_chat);
 	const Ent self = game::self ();
 	float r, t0;
 	// if(b_options & OPT_NOCHAT)
@@ -846,14 +846,14 @@ s434648:
 void KickABot ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::KickABot, 4);
+	const FnFrame frame (fnum::KickABot);
 	int ty;
 	// ty = find(world, classname, "player");
 	ty = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// while (ty != world)
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(ty != G->world.ofs ())) break;
 		// if(!(ty.ishuman))
 		if (!QI(E(ty)->ishuman))
@@ -877,7 +877,7 @@ void KickABot ()
 // frikbot/bot_misc.qc:565
 glm::vec3 realorigin (int ent)
 {
-	const FnFrame frame (fnum::realorigin, 5);
+	const FnFrame frame (fnum::realorigin);
 	// return (ent.absmin + ent.absmax) * 0.5;
 	return (E(ent)->absmin + E(ent)->absmax) * 0.5f;
 }
@@ -886,7 +886,7 @@ glm::vec3 realorigin (int ent)
 float fisible (int targ)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::fisible, 2);
+	const FnFrame frame (fnum::fisible);
 	const Ent self = game::self ();
 	float thruwater, pc1, pc2;
 	glm::vec3 org, spot1;
@@ -1056,7 +1056,7 @@ s434759:
 float wisible (int targ1, int targ2)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::wisible, 3);
+	const FnFrame frame (fnum::wisible);
 	int ignore;
 	glm::vec3 spot1, spot2;
 	// spot1 = targ1.origin;
@@ -1067,7 +1067,7 @@ float wisible (int targ1, int targ2)
 	ignore = G->self.ofs ();
 	// traceline (spot1, spot2, TRUE, ignore);
 s434802:
-	frame.loop (5);
+	frame.loop ();
 	QBUILTIN(qb::traceline, spot1, spot2, G->TRUE_, ignore);
 	// spot1 = realorigin(trace_ent);
 	spot1 = qc::realorigin(G->trace_ent.ofs ());
@@ -1089,7 +1089,7 @@ s434802:
 float sisible (int targ)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sisible, 5);
+	const FnFrame frame (fnum::sisible);
 	const Ent self = game::self ();
 	// traceline(self.origin, targ.origin, TRUE, self);
 	QBUILTIN(qb::traceline, self->origin, E(targ)->origin, G->TRUE_, G->self);
@@ -1113,7 +1113,7 @@ float sisible (int targ)
 float angcomp (float y1, float y2)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::angcomp, 2);
+	const FnFrame frame (fnum::angcomp);
 	float answer;
 	// y1 = anglemod(y1);
 	y1 = QBUILTINF(qb::anglemod, y1);
@@ -1143,7 +1143,7 @@ float angcomp (float y1, float y2)
 float fov (int targ)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::fov, 2);
+	const FnFrame frame (fnum::fov);
 	const Ent self = game::self ();
 	float g_;
 	glm::vec3 yawn;

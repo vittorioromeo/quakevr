@@ -47,7 +47,7 @@ namespace qc
 void VR_FMT_End ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FMT_End, 4);
+	const FnFrame frame (fnum::VR_FMT_End);
 	// vr_fmt_on = 0;
 	G->vr_fmt_on = 0.0f;
 	// cvar_set("vr_flatmove_test", "0");
@@ -61,7 +61,7 @@ void VR_FMT_End ()
 float VR_FMT_Ledge (int pl, glm::vec3 p, glm::vec3 d)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FMT_Ledge, 9);
+	const FnFrame frame (fnum::VR_FMT_Ledge);
 	float t0;
 	glm::vec3 back;
 	// traceline(p + '0 0 8', p + '0 0 8' + d * 24, TRUE, pl);
@@ -100,7 +100,7 @@ float VR_FMT_Ledge (int pl, glm::vec3 p, glm::vec3 d)
 void VR_FMT_ScanRow (int pl)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FMT_ScanRow, 4);
+	const FnFrame frame (fnum::VR_FMT_ScanRow);
 	float x, y, a, t0, t4;
 	glm::vec3 p, d, v0;
 	// float x = vr_fmt_from_x - VR_FMT_SCAN + vr_fmt_n * 16;
@@ -109,7 +109,7 @@ void VR_FMT_ScanRow (int pl)
 	y = G->vr_fmt_from.y - G->FL_ONGROUND_;
 	for (;;)
 	{
-		frame.loop (5);
+		frame.loop ();
 		t4 = G->vr_fmt_found < 8.0f;
 		if (!((y <= (G->vr_fmt_from.y + G->FL_ONGROUND_)) && t4)) break;
 		// vector p = [x, y, vr_fmt_from_z];
@@ -144,7 +144,7 @@ void VR_FMT_ScanRow (int pl)
 				a = 0.0f;
 				for (;;)
 				{
-					frame.loop (2);
+					frame.loop ();
 					if (!(a < 360.0f)) break;
 					// vector d = [cos(a * 3.14159265 / 180), sin(a * 3.14159265 / 180), 0];
 					F(OFS_RETURN) = qbi::cos((a * 3.14159274f) / 180.0f);
@@ -181,7 +181,7 @@ void VR_FMT_ScanRow (int pl)
 void VR_FMT_DeepRow (int pl)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FMT_DeepRow, 4);
+	const FnFrame frame (fnum::VR_FMT_DeepRow);
 	float x, y, z, t0, t4;
 	glm::vec3 p, v0;
 	// float x = vr_fmt_from_x - VR_FMT_SCAN + vr_fmt_n * 32;
@@ -190,13 +190,13 @@ void VR_FMT_DeepRow (int pl)
 	y = G->vr_fmt_from.y - G->FL_ONGROUND_;
 	for (;;)
 	{
-		frame.loop (5);
+		frame.loop ();
 		if (!((y <= (G->vr_fmt_from.y + G->FL_ONGROUND_)) && (G->vr_fmt_found < 4.0f))) break;
 		// for(float z = vr_fmt_from_z - 256; z <= vr_fmt_from_z + 256 && vr_fmt_found < 4; z += 32)
 		z = G->vr_fmt_from.z - 256.0f;
 		for (;;)
 		{
-			frame.loop (5);
+			frame.loop ();
 			t4 = G->vr_fmt_found < 4.0f;
 			if (!((z <= (G->vr_fmt_from.z + 256.0f)) && t4)) break;
 			// vector p = [x, y, z];
@@ -263,7 +263,7 @@ void VR_FMT_DeepRow (int pl)
 void VR_FlatMoveTest_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatMoveTest_Frame, 2);
+	const FnFrame frame (fnum::VR_FlatMoveTest_Frame);
 	float t3 = F(77522); // (read before written on a path: the VM's slot)
 	float ask, s, ternary, ternary_77503, feet, eye, ternary_77509, ternary_77510, roof, k, ternary_77516, ternary_77517, ternary_77518, t0, t1;
 	int p;
@@ -486,7 +486,7 @@ void VR_FlatMoveTest_Frame ()
 			k = 0.0f;
 			for (;;)
 			{
-				frame.loop (2);
+				frame.loop ();
 				if (!(k < 5.0f)) break;
 				// vector at = [p.origin_x, p.origin_y, feet + 1];
 				v0.x = E(p)->origin.x;

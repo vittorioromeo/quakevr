@@ -104,7 +104,7 @@ namespace qc
 void ad_trigger_relay_fire ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_relay_fire, 4);
+	const FnFrame frame (fnum::ad_trigger_relay_fire);
 	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
@@ -255,7 +255,7 @@ s515872:
 void ad_trigger_relay_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_relay_use, 4);
+	const FnFrame frame (fnum::ad_trigger_relay_use);
 	const Ent self = game::self ();
 	// if (self.spawnflags & ad_TRIG_REPEATTARGET) {
 	if ((float)((int)self->spawnflags & (int)G->FL_CLIENT_) != 0.0f)
@@ -280,7 +280,7 @@ void ad_trigger_relay_use ()
 void ad_trigger_relay_off ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_relay_off, 10);
+	const FnFrame frame (fnum::ad_trigger_relay_off);
 	const Ent self = game::self ();
 	// self.ad_estate = ad_ESTATE_OFF;
 	self.set (&qfields::ad_estate, G->VR_ATT_DAGGER_);
@@ -297,7 +297,7 @@ void ad_trigger_relay_off ()
 void ad_trigger_relay_reset ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_relay_reset, 9);
+	const FnFrame frame (fnum::ad_trigger_relay_reset);
 	const Ent self = game::self ();
 	// self.ad_estate = ad_ESTATE_ON;
 	self.set (&qfields::ad_estate, G->TRUE_);
@@ -314,7 +314,7 @@ void ad_trigger_relay_reset ()
 void ad_trigger_relay ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_relay, 5);
+	const FnFrame frame (fnum::ad_trigger_relay);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	int t0;
 	// self.ad_classtype = ad_CT_TRIGRELAY;  // Class type
@@ -509,7 +509,7 @@ void ad_trigger_relay ()
 void ad_trigger_counter_updateno ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_counter_updateno, 3);
+	const FnFrame frame (fnum::ad_trigger_counter_updateno);
 	int ad_tdfind, ad_tself, ad_tother, t0;
 	// if (self.ad_counttarget == "") return;
 	if (QCPP_SEQ(E(G->self)->ad_counttarget, QSTR(53425, "")))
@@ -550,7 +550,7 @@ void ad_trigger_counter_updateno ()
 // ad/ad_targets.qc:325
 void ad_trigger_counter_reset ()
 {
-	const FnFrame frame (fnum::ad_trigger_counter_reset, 4);
+	const FnFrame frame (fnum::ad_trigger_counter_reset);
 	const Ent self = game::self ();
 	// self.count = self.height;
 	self.set (&qfields::count, self->height);
@@ -561,7 +561,7 @@ void ad_trigger_counter_reset ()
 void ad_trigger_counter_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_counter_use, 4);
+	const FnFrame frame (fnum::ad_trigger_counter_use);
 	const Ent self = game::self ();
 	float t0;
 	int t1;
@@ -673,7 +673,7 @@ s516212:
 void ad_trigger_counter_delay ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_counter_delay, 4);
+	const FnFrame frame (fnum::ad_trigger_counter_delay);
 	const Ent self = game::self ();
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
 	if ((float)((int)self->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
@@ -695,7 +695,7 @@ void ad_trigger_counter_delay ()
 void ad_trigger_counter_setup ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_counter_setup, 1);
+	const FnFrame frame (fnum::ad_trigger_counter_setup);
 	// ad_trigger_counter_updateno();
 	QCPP_CALL(516259, 0, qct::ad_trigger_counter_updateno);
 	// };
@@ -705,7 +705,7 @@ void ad_trigger_counter_setup ()
 void ad_trigger_counter ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_counter, 5);
+	const FnFrame frame (fnum::ad_trigger_counter);
 	const Ent self = game::self ();
 	int t0;
 	// self.ad_classtype = ad_CT_TRIGCOUNT;
@@ -790,7 +790,7 @@ void ad_trigger_counter ()
 void ad_trigger_timer_updateno (float ad_tvalue, int ad_tdstr)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_timer_updateno, 2);
+	const FnFrame frame (fnum::ad_trigger_timer_updateno);
 	int ad_tdfind, ad_tself, ad_tother;
 	// if (ad_tdstr == "") return;
 	if (QCPP_SEQ(ad_tdstr, QSTR(53425, "")))
@@ -823,7 +823,7 @@ void ad_trigger_timer_updateno (float ad_tvalue, int ad_tdstr)
 void ad_trigger_timer_think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_timer_think, 4);
+	const FnFrame frame (fnum::ad_trigger_timer_think);
 	const Ent self = game::self ();
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
 	if ((float)((int)self->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
@@ -850,7 +850,7 @@ void ad_trigger_timer_think ()
 void ad_trigger_timer_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_timer_use, 3);
+	const FnFrame frame (fnum::ad_trigger_timer_use);
 	const Ent self = game::self ();
 	float t0;
 	int t1;
@@ -962,7 +962,7 @@ s516474:
 void ad_trigger_timer_delay ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_timer_delay, 4);
+	const FnFrame frame (fnum::ad_trigger_timer_delay);
 	const Ent self = game::self ();
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
 	if ((float)((int)self->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
@@ -984,7 +984,7 @@ void ad_trigger_timer_delay ()
 void ad_trigger_timer_off ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_timer_off, 7);
+	const FnFrame frame (fnum::ad_trigger_timer_off);
 	const Ent self = game::self ();
 	// self.ad_estate = ad_ESTATE_OFF;
 	self.set (&qfields::ad_estate, G->VR_ATT_DAGGER_);
@@ -999,7 +999,7 @@ void ad_trigger_timer_off ()
 void ad_trigger_timer_on ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_timer_on, 7);
+	const FnFrame frame (fnum::ad_trigger_timer_on);
 	const Ent self = game::self ();
 	// self.ad_estate = ad_ESTATE_ON;
 	self.set (&qfields::ad_estate, G->TRUE_);
@@ -1014,7 +1014,7 @@ void ad_trigger_timer_on ()
 void ad_trigger_timer_setup ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_timer_setup, 5);
+	const FnFrame frame (fnum::ad_trigger_timer_setup);
 	const Ent self = game::self ();
 	// self.ad_meleetimer = 0;
 	self.set (&qfields::ad_meleetimer, 0.0f);
@@ -1036,7 +1036,7 @@ void ad_trigger_timer_setup ()
 void ad_trigger_timer ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_timer, 5);
+	const FnFrame frame (fnum::ad_trigger_timer);
 	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t2 = F(86476); // (read before written on a path: the VM's slot)
@@ -1174,7 +1174,7 @@ void ad_trigger_timer ()
 void ad_trigger_engine_fire ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_engine_fire, 8);
+	const FnFrame frame (fnum::ad_trigger_engine_fire);
 	const Ent self = game::self ();
 	int t0;
 	// self.aflag = ad_FALSE;
@@ -1263,7 +1263,7 @@ void ad_trigger_engine_fire ()
 void ad_trigger_engine_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_engine_use, 4);
+	const FnFrame frame (fnum::ad_trigger_engine_use);
 	const Ent self = game::self ();
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
 	if ((float)((int)self->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
@@ -1294,7 +1294,7 @@ void ad_trigger_engine_use ()
 void ad_trigger_engine ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_engine, 5);
+	const FnFrame frame (fnum::ad_trigger_engine);
 	const Ent self = game::self ();
 	// self.ad_classtype = ad_CR_TRIGENG;
 	self.set (&qfields::ad_classtype, G->ad_CR_TRIGENG);
@@ -1345,7 +1345,7 @@ void ad_trigger_engine ()
 void ad_trigger_playerparticles_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_playerparticles_use, 4);
+	const FnFrame frame (fnum::ad_trigger_playerparticles_use);
 	const Ent self = game::self ();
 	float t0;
 	int t1 = I(86474); // (read before written on a path: the VM's slot)
@@ -1443,7 +1443,7 @@ void ad_trigger_playerparticles_use ()
 void ad_trigger_playerparticles_off ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_playerparticles_off, 3);
+	const FnFrame frame (fnum::ad_trigger_playerparticles_off);
 	const Ent self = game::self ();
 	int t0;
 	// self.ad_estate = ad_ESTATE_OFF;
@@ -1474,7 +1474,7 @@ void ad_trigger_playerparticles_off ()
 void ad_trigger_playerparticles ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_playerparticles, 5);
+	const FnFrame frame (fnum::ad_trigger_playerparticles);
 	const Ent self = game::self ();
 	int t0;
 	// self.ad_classtype = ad_CT_TRIGPLAYPART;
@@ -1547,7 +1547,7 @@ void ad_trigger_playerparticles ()
 void ad_trigger_lightstyle_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_lightstyle_use, 4);
+	const FnFrame frame (fnum::ad_trigger_lightstyle_use);
 	const Ent self = game::self ();
 	float t0 = F(77499); // (read before written on a path: the VM's slot)
 	float t1;
@@ -1633,7 +1633,7 @@ void ad_trigger_lightstyle_use ()
 void ad_trigger_lightstyle_setup ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_lightstyle_setup, 3);
+	const FnFrame frame (fnum::ad_trigger_lightstyle_setup);
 	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
@@ -1752,7 +1752,7 @@ void ad_trigger_lightstyle_setup ()
 void ad_trigger_lightstyle ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_lightstyle, 5);
+	const FnFrame frame (fnum::ad_trigger_lightstyle);
 	const Ent self = game::self ();
 	int t1 = I(86474); // (read before written on a path: the VM's slot)
 	int t0;
@@ -1812,7 +1812,7 @@ void ad_trigger_lightstyle ()
 void ad_trigger_clientmsg_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_clientmsg_use, 4);
+	const FnFrame frame (fnum::ad_trigger_clientmsg_use);
 	const Ent self = game::self ();
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
 	if ((float)((int)self->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
@@ -1837,7 +1837,7 @@ void ad_trigger_clientmsg_use ()
 void ad_trigger_clientmsg ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_clientmsg, 5);
+	const FnFrame frame (fnum::ad_trigger_clientmsg);
 	const Ent self = game::self ();
 	// self.ad_classtype = ad_CT_TRIGCLMSG;
 	self.set (&qfields::ad_classtype, G->ad_CT_TRIGCLMSG);
@@ -1895,7 +1895,7 @@ void ad_trigger_clientmsg ()
 void ad_trigger_cdtrack_change ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_cdtrack_change, 4);
+	const FnFrame frame (fnum::ad_trigger_cdtrack_change);
 	// msg_entity = self;
 	G->msg_entity = G->self;
 	// WriteByte (ad_MSG_ALL, ad_SVC_CDTRACK);
@@ -1917,7 +1917,7 @@ void ad_trigger_cdtrack_change ()
 void ad_trigger_cdtrack_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_cdtrack_use, 4);
+	const FnFrame frame (fnum::ad_trigger_cdtrack_use);
 	const Ent self = game::self ();
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
 	if ((float)((int)self->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
@@ -1935,7 +1935,7 @@ void ad_trigger_cdtrack_use ()
 void ad_trigger_cdtrack ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_cdtrack, 5);
+	const FnFrame frame (fnum::ad_trigger_cdtrack);
 	const Ent self = game::self ();
 	// self.ad_classtype = ad_CT_TRIGCDTRACK;
 	self.set (&qfields::ad_classtype, G->ad_CT_TRIGCDTRACK);
@@ -1984,7 +1984,7 @@ void ad_trigger_cdtrack ()
 void ad_trigger_skybox_change (int ad_targ)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_skybox_change, 2);
+	const FnFrame frame (fnum::ad_trigger_skybox_change);
 	bool t0;
 	// if (VR_AD_Skybox(ad_targ)) return;
 	t0 = qc::VR_AD_Skybox(ad_targ) != 0.0f;
@@ -2005,7 +2005,7 @@ void ad_trigger_skybox_change (int ad_targ)
 void ad_trigger_skybox_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_skybox_use, 4);
+	const FnFrame frame (fnum::ad_trigger_skybox_use);
 	const Ent self = game::self ();
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
 	if ((float)((int)self->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
@@ -2040,7 +2040,7 @@ void ad_trigger_skybox_use ()
 void ad_trigger_skybox ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_skybox, 5);
+	const FnFrame frame (fnum::ad_trigger_skybox);
 	const Ent self = game::self ();
 	// self.ad_classtype = ad_CT_TRIGSKYBOX;
 	self.set (&qfields::ad_classtype, G->ad_CT_TRIGSKYBOX);
@@ -2091,7 +2091,7 @@ void ad_trigger_skybox ()
 void ad_trigger_itemrespawnupd_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_itemrespawnupd_use, 4);
+	const FnFrame frame (fnum::ad_trigger_itemrespawnupd_use);
 	const Ent self = game::self ();
 	int t1;
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
@@ -2105,7 +2105,7 @@ void ad_trigger_itemrespawnupd_use ()
 	// while(self.enemy) {
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!self->enemy) break;
 		// if (self.enemy.flags & ad_FL_ITEM) {
 		if ((float)((int)E(self->enemy)->flags & (int)G->QVR_VRBITS0_MAINHAND_RELOADING_) != 0.0f)
@@ -2136,7 +2136,7 @@ void ad_trigger_itemrespawnupd_use ()
 void ad_trigger_itemrespawnupd ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_itemrespawnupd, 5);
+	const FnFrame frame (fnum::ad_trigger_itemrespawnupd);
 	const Ent self = game::self ();
 	// self.ad_classtype = ad_CT_TRIGITEMFLAG;
 	self.set (&qfields::ad_classtype, G->ad_CT_TRIGITEMFLAG);
@@ -2194,7 +2194,7 @@ void ad_trigger_itemrespawnupd ()
 void ad_trigger_monstermovespeed_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_monstermovespeed_use, 4);
+	const FnFrame frame (fnum::ad_trigger_monstermovespeed_use);
 	const Ent self = game::self ();
 	float t0, t1;
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
@@ -2208,7 +2208,7 @@ void ad_trigger_monstermovespeed_use ()
 	// while(self.enemy) {
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!self->enemy) break;
 		// if (self.enemy.flags & ad_FL_MONSTER && self.enemy.health > 0) {
 		t0 = (float)((int)E(self->enemy)->flags & (int)G->FL_MONSTER_);
@@ -2256,7 +2256,7 @@ void ad_trigger_monstermovespeed_use ()
 void ad_trigger_monstermovespeed ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_monstermovespeed, 5);
+	const FnFrame frame (fnum::ad_trigger_monstermovespeed);
 	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	int t0;
@@ -2326,7 +2326,7 @@ void ad_trigger_monstermovespeed ()
 void ad_trigger_monsterkill_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_monsterkill_use, 4);
+	const FnFrame frame (fnum::ad_trigger_monsterkill_use);
 	float t0, t1;
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
 	if ((float)((int)E(G->self)->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
@@ -2341,7 +2341,7 @@ void ad_trigger_monsterkill_use ()
 	// while(self.enemy) {
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!E(G->self)->enemy) break;
 		// if (self.enemy.spawnflags & ad_MON_POINT_KNIGHT && self.enemy.health > 0)
 		t0 = (float)((int)E(E(G->self)->enemy)->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_);
@@ -2443,7 +2443,7 @@ void ad_trigger_monsterkill_use ()
 void ad_trigger_monsterkill ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_monsterkill, 5);
+	const FnFrame frame (fnum::ad_trigger_monsterkill);
 	const Ent self = game::self ();
 	// self.ad_classtype = ad_CT_TRIGMONKILL;
 	self.set (&qfields::ad_classtype, G->ad_CT_TRIGMONKILL);
@@ -2507,7 +2507,7 @@ void ad_trigger_monsterkill ()
 void ad_trigger_monsterattack_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_monsterattack_use, 4);
+	const FnFrame frame (fnum::ad_trigger_monsterattack_use);
 	float t0, t1;
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
 	if ((float)((int)E(G->self)->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
@@ -2543,7 +2543,7 @@ void ad_trigger_monsterattack_use ()
 void ad_trigger_monsterattack ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_monsterattack, 5);
+	const FnFrame frame (fnum::ad_trigger_monsterattack);
 	const Ent self = game::self ();
 	// self.ad_classtype = ad_CT_TRIGMONATT;
 	self.set (&qfields::ad_classtype, G->ad_CT_TRIGMONATT);
@@ -2601,7 +2601,7 @@ void ad_trigger_monsterattack ()
 void ad_trig_explode_fire ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trig_explode_fire, 4);
+	const FnFrame frame (fnum::ad_trig_explode_fire);
 	float t0;
 	int t1;
 	glm::vec3 v0;
@@ -2617,7 +2617,7 @@ void ad_trig_explode_fire ()
 		// while (self.lip > 0) {
 		for (;;)
 		{
-			frame.loop (3);
+			frame.loop ();
 			if (!(E(G->self)->lip > 0.0f)) break;
 			// ad_newmis = spawn();
 			G->ad_newmis = Ent (QBUILTINI(qb::spawn));
@@ -2760,7 +2760,7 @@ void ad_trig_explode_fire ()
 void ad_trig_explode_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trig_explode_use, 4);
+	const FnFrame frame (fnum::ad_trig_explode_use);
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
 	if ((float)((int)E(G->self)->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
 	{
@@ -2795,7 +2795,7 @@ void ad_trig_explode_use ()
 void ad_trigger_explode ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_explode, 5);
+	const FnFrame frame (fnum::ad_trigger_explode);
 	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	int t0;

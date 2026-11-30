@@ -63,7 +63,7 @@ namespace qc
 void ad_s_explode1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_s_explode1, 2);
+	const FnFrame frame (fnum::ad_s_explode1);
 	// void() ad_s_explode1 = [0, ad_s_explode2] {};
 	QCPP_STATE(0.0f, G->ad_s_explode2);
 }
@@ -72,7 +72,7 @@ void ad_s_explode1 ()
 void ad_s_explode2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_s_explode2, 2);
+	const FnFrame frame (fnum::ad_s_explode2);
 	// void() ad_s_explode2 = [1, ad_s_explode3] {};
 	QCPP_STATE(1.0f, G->ad_s_explode3);
 }
@@ -81,7 +81,7 @@ void ad_s_explode2 ()
 void ad_s_explode3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_s_explode3, 2);
+	const FnFrame frame (fnum::ad_s_explode3);
 	// void() ad_s_explode3 = [2, ad_s_explode4] {};
 	QCPP_STATE(2.0f, G->ad_s_explode4);
 }
@@ -90,7 +90,7 @@ void ad_s_explode3 ()
 void ad_s_explode4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_s_explode4, 2);
+	const FnFrame frame (fnum::ad_s_explode4);
 	// void() ad_s_explode4 = [3, ad_s_explode5] {};
 	QCPP_STATE(3.0f, G->ad_s_explode5);
 }
@@ -99,7 +99,7 @@ void ad_s_explode4 ()
 void ad_s_explode5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_s_explode5, 2);
+	const FnFrame frame (fnum::ad_s_explode5);
 	// void() ad_s_explode5 = [4, ad_s_explode6] {};
 	QCPP_STATE(4.0f, G->ad_s_explode6);
 }
@@ -108,7 +108,7 @@ void ad_s_explode5 ()
 void ad_s_explode6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_s_explode6, 2);
+	const FnFrame frame (fnum::ad_s_explode6);
 	// void() ad_s_explode6 = [5, ad_SUB_Remove] {};
 	QCPP_STATE(5.0f, G->ad_SUB_Remove);
 }
@@ -117,7 +117,7 @@ void ad_s_explode6 ()
 void ad_SpawnExplosion_think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SpawnExplosion_think, 8);
+	const FnFrame frame (fnum::ad_SpawnExplosion_think);
 	const Ent self = game::self ();
 	// self.frame = self.frame + 1;
 	self.set (&qfields::frame, self->frame + 1.0f);
@@ -137,7 +137,7 @@ void ad_SpawnExplosion_think ()
 void ad_SpawnExplosion (float ad_sprite_type, glm::vec3 ad_org, int ad_expl_sound)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SpawnExplosion, 3);
+	const FnFrame frame (fnum::ad_SpawnExplosion);
 	float ad_spr_speed = F(77215); // (read before written on a path: the VM's slot)
 	float ad_spr_count, t0;
 	int ad_spr_name = I(77213); // (read before written on a path: the VM's slot)
@@ -446,7 +446,7 @@ void ad_SpawnExplosion (float ad_sprite_type, glm::vec3 ad_org, int ad_expl_soun
 void ad_SpawnProjectileSmoke (glm::vec3 ad_org, float ad_velrnd, float ad_upbase, float ad_uprnd)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SpawnProjectileSmoke, 1);
+	const FnFrame frame (fnum::ad_SpawnProjectileSmoke);
 	int t0, t1;
 	// ad_newmis = spawn();
 	G->ad_newmis = Ent (QBUILTINI(qb::spawn));
@@ -490,7 +490,7 @@ void ad_SpawnProjectileSmoke (glm::vec3 ad_org, float ad_velrnd, float ad_upbase
 void ad_SpawnVelocitySmoke (glm::vec3 ad_org, glm::vec3 ad_veldir, float ad_velbase, float ad_velrnd)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SpawnVelocitySmoke, 1);
+	const FnFrame frame (fnum::ad_SpawnVelocitySmoke);
 	float t1;
 	int t0;
 	glm::vec3 v0;
@@ -526,7 +526,7 @@ void ad_SpawnVelocitySmoke (glm::vec3 ad_org, glm::vec3 ad_veldir, float ad_velb
 void ad_ProjectileType (int ad_source, int ad_targ)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ProjectileType, 3);
+	const FnFrame frame (fnum::ad_ProjectileType);
 	// if (ad_source.ad_poisonous) {
 	if (E(ad_source)->ad_poisonous != 0.0f)
 	{
@@ -566,7 +566,7 @@ void ad_ProjectileType (int ad_source, int ad_targ)
 void ad_SpawnProjectileMeat (int ad_source, glm::vec3 ad_org, float ad_velrnd, float ad_upbase, float ad_uprnd)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SpawnProjectileMeat, 1);
+	const FnFrame frame (fnum::ad_SpawnProjectileMeat);
 	float t1;
 	int t0;
 	// ad_newmis = spawn ();
@@ -608,7 +608,7 @@ void ad_SpawnProjectileMeat (int ad_source, glm::vec3 ad_org, float ad_velrnd, f
 void ad_SpawnBlood (int ad_targ, glm::vec3 ad_org, glm::vec3 ad_vel, float ad_part_qty)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SpawnBlood, 5);
+	const FnFrame frame (fnum::ad_SpawnBlood);
 	float ad_loop_count, ad_part_col, t0;
 	// ad_loop_count = 0;
 	ad_loop_count = 0.0f;
@@ -643,7 +643,7 @@ void ad_SpawnBlood (int ad_targ, glm::vec3 ad_org, glm::vec3 ad_vel, float ad_pa
 	}
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(ad_loop_count < 4.0f)) break;
 		// if (ad_loop_count == 2 && ad_targ.ad_bleedcolour > 0) ad_part_col = ad_targ.ad_bleedcolour;
 		if (ad_loop_count == 2.0f && E(ad_targ)->ad_bleedcolour > 0.0f)
@@ -664,7 +664,7 @@ void ad_SpawnBlood (int ad_targ, glm::vec3 ad_org, glm::vec3 ad_vel, float ad_pa
 void ad_spawn_touchblood (int ad_source, int ad_targ, float ad_damage)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_spawn_touchblood, 3);
+	const FnFrame frame (fnum::ad_spawn_touchblood);
 	float t0;
 	glm::vec3 ad_org, ad_vel, v0;
 	// if (ad_targ.ad_classgroup != ad_CG_BREAKABLE &&
@@ -725,7 +725,7 @@ void ad_spawn_touchblood (int ad_source, int ad_targ, float ad_damage)
 void ad_SpawnMeatSpray (int ad_source, int ad_targ, float ad_side)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SpawnMeatSpray, 2);
+	const FnFrame frame (fnum::ad_SpawnMeatSpray);
 	float t0, t1;
 	glm::vec3 ad_org, v0;
 	// makevectors(ad_source.angles);

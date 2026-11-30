@@ -141,7 +141,7 @@ namespace qc
 void ad_pyro_soundreset ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_soundreset, 3);
+	const FnFrame frame (fnum::ad_pyro_soundreset);
 	const Ent self = game::self ();
 	// if (self.ad_attack_finished > time)
 	if (self->ad_attack_finished > G->time)
@@ -160,7 +160,7 @@ void ad_pyro_soundreset ()
 void ad_pyro_stand1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_stand1, 2);
+	const FnFrame frame (fnum::ad_pyro_stand1);
 	// void() ad_pyro_stand1 =[ $stand1, ad_pyro_stand2 ] {ad_monster_idle_sound(); ad_ai_stand();};
 	QCPP_STATE(0.0f, G->ad_pyro_stand2);
 	QCPP_CALL(578033, 0, qct::ad_monster_idle_sound);
@@ -171,7 +171,7 @@ void ad_pyro_stand1 ()
 void ad_pyro_stand2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_stand2, 2);
+	const FnFrame frame (fnum::ad_pyro_stand2);
 	// void() ad_pyro_stand2 =[ $stand2, ad_pyro_stand3 ] {ad_ai_stand();};
 	QCPP_STATE(1.0f, G->ad_pyro_stand3);
 	QCPP_CALL(578037, 0, qct::ad_ai_stand);
@@ -181,7 +181,7 @@ void ad_pyro_stand2 ()
 void ad_pyro_stand3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_stand3, 2);
+	const FnFrame frame (fnum::ad_pyro_stand3);
 	// void() ad_pyro_stand3 =[ $stand3, ad_pyro_stand4 ] {ad_ai_stand();};
 	QCPP_STATE(2.0f, G->ad_pyro_stand4);
 	QCPP_CALL(578040, 0, qct::ad_ai_stand);
@@ -191,7 +191,7 @@ void ad_pyro_stand3 ()
 void ad_pyro_stand4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_stand4, 2);
+	const FnFrame frame (fnum::ad_pyro_stand4);
 	// void() ad_pyro_stand4 =[ $stand4, ad_pyro_stand5 ] {ad_ai_stand();};
 	QCPP_STATE(3.0f, G->ad_pyro_stand5);
 	QCPP_CALL(578043, 0, qct::ad_ai_stand);
@@ -201,7 +201,7 @@ void ad_pyro_stand4 ()
 void ad_pyro_stand5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_stand5, 2);
+	const FnFrame frame (fnum::ad_pyro_stand5);
 	// void() ad_pyro_stand5 =[ $stand5, ad_pyro_stand6 ] {ad_ai_stand();};
 	QCPP_STATE(4.0f, G->ad_pyro_stand6);
 	QCPP_CALL(578046, 0, qct::ad_ai_stand);
@@ -211,7 +211,7 @@ void ad_pyro_stand5 ()
 void ad_pyro_stand6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_stand6, 2);
+	const FnFrame frame (fnum::ad_pyro_stand6);
 	// void() ad_pyro_stand6 =[ $stand6, ad_pyro_stand7 ] {ad_ai_stand();};
 	QCPP_STATE(5.0f, G->ad_pyro_stand7);
 	QCPP_CALL(578049, 0, qct::ad_ai_stand);
@@ -221,7 +221,7 @@ void ad_pyro_stand6 ()
 void ad_pyro_stand7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_stand7, 2);
+	const FnFrame frame (fnum::ad_pyro_stand7);
 	// void() ad_pyro_stand7 =[ $stand7, ad_pyro_stand1 ] {ad_ai_stand();};
 	QCPP_STATE(6.0f, G->ad_pyro_stand1);
 	QCPP_CALL(578052, 0, qct::ad_ai_stand);
@@ -231,7 +231,7 @@ void ad_pyro_stand7 ()
 void ad_pyro_walk1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_walk1, 2);
+	const FnFrame frame (fnum::ad_pyro_walk1);
 	// void() ad_pyro_walk1 =[ $walk1,  ad_pyro_walk2 ] {ad_monster_idle_sound();ad_ai_walk(2);};
 	QCPP_STATE(7.0f, G->ad_pyro_walk2);
 	QCPP_CALL(578055, 0, qct::ad_monster_idle_sound);
@@ -243,7 +243,7 @@ void ad_pyro_walk1 ()
 void ad_pyro_walk2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_walk2, 3);
+	const FnFrame frame (fnum::ad_pyro_walk2);
 	// void() ad_pyro_walk2 =[ $walk2,  ad_pyro_walk3 ] {ad_monster_footstep(ad_FALSE); ad_ai_walk(4);};
 	QCPP_STATE(8.0f, G->ad_pyro_walk3);
 	F(OFS_PARM0) = G->cVR_OffHand;
@@ -256,7 +256,7 @@ void ad_pyro_walk2 ()
 void ad_pyro_walk3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_walk3, 3);
+	const FnFrame frame (fnum::ad_pyro_walk3);
 	// void() ad_pyro_walk3 =[ $walk3,  ad_pyro_walk4 ] {ad_ai_walk(4);};
 	QCPP_STATE(9.0f, G->ad_pyro_walk4);
 	F(OFS_PARM0) = 4.0f;
@@ -267,7 +267,7 @@ void ad_pyro_walk3 ()
 void ad_pyro_walk4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_walk4, 3);
+	const FnFrame frame (fnum::ad_pyro_walk4);
 	// void() ad_pyro_walk4 =[ $walk4,  ad_pyro_walk5 ] {ad_ai_walk(3);};
 	QCPP_STATE(10.0f, G->ad_pyro_walk5);
 	F(OFS_PARM0) = 3.0f;
@@ -278,7 +278,7 @@ void ad_pyro_walk4 ()
 void ad_pyro_walk5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_walk5, 3);
+	const FnFrame frame (fnum::ad_pyro_walk5);
 	// void() ad_pyro_walk5 =[ $walk5,  ad_pyro_walk6 ] {ad_ai_walk(1);};
 	QCPP_STATE(11.0f, G->ad_pyro_walk6);
 	F(OFS_PARM0) = 1.0f;
@@ -289,7 +289,7 @@ void ad_pyro_walk5 ()
 void ad_pyro_walk6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_walk6, 3);
+	const FnFrame frame (fnum::ad_pyro_walk6);
 	// void() ad_pyro_walk6 =[ $walk6,  ad_pyro_walk7 ] {ad_ai_walk(2);};
 	QCPP_STATE(12.0f, G->ad_pyro_walk7);
 	F(OFS_PARM0) = 2.0f;
@@ -300,7 +300,7 @@ void ad_pyro_walk6 ()
 void ad_pyro_walk7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_walk7, 3);
+	const FnFrame frame (fnum::ad_pyro_walk7);
 	// void() ad_pyro_walk7 =[ $walk7,  ad_pyro_walk8 ] {ad_ai_walk(2);};
 	QCPP_STATE(13.0f, G->ad_pyro_walk8);
 	F(OFS_PARM0) = 2.0f;
@@ -311,7 +311,7 @@ void ad_pyro_walk7 ()
 void ad_pyro_walk8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_walk8, 3);
+	const FnFrame frame (fnum::ad_pyro_walk8);
 	// void() ad_pyro_walk8 =[ $walk8,  ad_pyro_walk9 ] {ad_ai_walk(1);};
 	QCPP_STATE(14.0f, G->ad_pyro_walk9);
 	F(OFS_PARM0) = 1.0f;
@@ -322,7 +322,7 @@ void ad_pyro_walk8 ()
 void ad_pyro_walk9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_walk9, 3);
+	const FnFrame frame (fnum::ad_pyro_walk9);
 	// void() ad_pyro_walk9 =[ $walk9,  ad_pyro_walk10 ] {ad_ai_walk(2);};
 	QCPP_STATE(15.0f, G->ad_pyro_walk10);
 	F(OFS_PARM0) = 2.0f;
@@ -333,7 +333,7 @@ void ad_pyro_walk9 ()
 void ad_pyro_walk10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_walk10, 3);
+	const FnFrame frame (fnum::ad_pyro_walk10);
 	// void() ad_pyro_walk10 =[ $walk10, ad_pyro_walk11 ] {ad_monster_footstep(ad_FALSE); ad_ai_walk(4);};
 	QCPP_STATE(16.0f, G->ad_pyro_walk11);
 	F(OFS_PARM0) = G->cVR_OffHand;
@@ -346,7 +346,7 @@ void ad_pyro_walk10 ()
 void ad_pyro_walk11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_walk11, 3);
+	const FnFrame frame (fnum::ad_pyro_walk11);
 	// void() ad_pyro_walk11 =[ $walk11, ad_pyro_walk12 ] {ad_ai_walk(4);};
 	QCPP_STATE(17.0f, G->ad_pyro_walk12);
 	F(OFS_PARM0) = 4.0f;
@@ -357,7 +357,7 @@ void ad_pyro_walk11 ()
 void ad_pyro_walk12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_walk12, 3);
+	const FnFrame frame (fnum::ad_pyro_walk12);
 	// void() ad_pyro_walk12 =[ $walk12, ad_pyro_walk13 ] {ad_ai_walk(1);};
 	QCPP_STATE(18.0f, G->ad_pyro_walk13);
 	F(OFS_PARM0) = 1.0f;
@@ -368,7 +368,7 @@ void ad_pyro_walk12 ()
 void ad_pyro_walk13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_walk13, 3);
+	const FnFrame frame (fnum::ad_pyro_walk13);
 	// void() ad_pyro_walk13 =[ $walk13, ad_pyro_walk14 ] {ad_ai_walk(2);};
 	QCPP_STATE(19.0f, G->ad_pyro_walk14);
 	F(OFS_PARM0) = 2.0f;
@@ -379,7 +379,7 @@ void ad_pyro_walk13 ()
 void ad_pyro_walk14 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_walk14, 3);
+	const FnFrame frame (fnum::ad_pyro_walk14);
 	// void() ad_pyro_walk14 =[ $walk14, ad_pyro_walk15 ] {ad_ai_walk(3);};
 	QCPP_STATE(20.0f, G->ad_pyro_walk15);
 	F(OFS_PARM0) = 3.0f;
@@ -390,7 +390,7 @@ void ad_pyro_walk14 ()
 void ad_pyro_walk15 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_walk15, 3);
+	const FnFrame frame (fnum::ad_pyro_walk15);
 	// void() ad_pyro_walk15 =[ $walk15, ad_pyro_walk16 ] {ad_ai_walk(4);};
 	QCPP_STATE(21.0f, G->ad_pyro_walk16);
 	F(OFS_PARM0) = 4.0f;
@@ -401,7 +401,7 @@ void ad_pyro_walk15 ()
 void ad_pyro_walk16 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_walk16, 3);
+	const FnFrame frame (fnum::ad_pyro_walk16);
 	// void() ad_pyro_walk16 =[ $walk16, ad_pyro_walk1 ] {ad_ai_walk(2);};
 	QCPP_STATE(22.0f, G->ad_pyro_walk1);
 	F(OFS_PARM0) = 2.0f;
@@ -412,7 +412,7 @@ void ad_pyro_walk16 ()
 void ad_pyro_run1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_run1, 2);
+	const FnFrame frame (fnum::ad_pyro_run1);
 	// void() ad_pyro_run1 =[ $run1, ad_pyro_run2 ] {ad_monster_idle_sound(); ad_ai_run(18 * ad_pyro_RUN_SPEED);};
 	QCPP_STATE(23.0f, G->ad_pyro_run2);
 	QCPP_CALL(578124, 0, qct::ad_monster_idle_sound);
@@ -424,7 +424,7 @@ void ad_pyro_run1 ()
 void ad_pyro_run2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_run2, 3);
+	const FnFrame frame (fnum::ad_pyro_run2);
 	// void() ad_pyro_run2 =[ $run2, ad_pyro_run3 ] {ad_ai_run(14 * ad_pyro_RUN_SPEED);};
 	QCPP_STATE(24.0f, G->ad_pyro_run3);
 	F(OFS_PARM0) = 21.0f;
@@ -435,7 +435,7 @@ void ad_pyro_run2 ()
 void ad_pyro_run3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_run3, 3);
+	const FnFrame frame (fnum::ad_pyro_run3);
 	// void() ad_pyro_run3 =[ $run3, ad_pyro_run4 ] {ad_ai_run(7 * ad_pyro_RUN_SPEED);};
 	QCPP_STATE(25.0f, G->ad_pyro_run4);
 	F(OFS_PARM0) = 10.5f;
@@ -446,7 +446,7 @@ void ad_pyro_run3 ()
 void ad_pyro_run4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_run4, 3);
+	const FnFrame frame (fnum::ad_pyro_run4);
 	// void() ad_pyro_run4 =[ $run4, ad_pyro_run5 ] {ad_ai_run(12 * ad_pyro_RUN_SPEED);};
 	QCPP_STATE(26.0f, G->ad_pyro_run5);
 	F(OFS_PARM0) = 18.0f;
@@ -457,7 +457,7 @@ void ad_pyro_run4 ()
 void ad_pyro_run5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_run5, 3);
+	const FnFrame frame (fnum::ad_pyro_run5);
 	// void() ad_pyro_run5 =[ $run5, ad_pyro_run6 ] {ad_ai_run(14 * ad_pyro_RUN_SPEED);};
 	QCPP_STATE(27.0f, G->ad_pyro_run6);
 	F(OFS_PARM0) = 21.0f;
@@ -468,7 +468,7 @@ void ad_pyro_run5 ()
 void ad_pyro_run6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_run6, 3);
+	const FnFrame frame (fnum::ad_pyro_run6);
 	// void() ad_pyro_run6 =[ $run6, ad_pyro_run7 ] {ad_ai_run(14 * ad_pyro_RUN_SPEED);};
 	QCPP_STATE(28.0f, G->ad_pyro_run7);
 	F(OFS_PARM0) = 21.0f;
@@ -479,7 +479,7 @@ void ad_pyro_run6 ()
 void ad_pyro_run7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_run7, 3);
+	const FnFrame frame (fnum::ad_pyro_run7);
 	// void() ad_pyro_run7 =[ $run7, ad_pyro_run8 ] {ad_ai_run(7 * ad_pyro_RUN_SPEED);};
 	QCPP_STATE(29.0f, G->ad_pyro_run8);
 	F(OFS_PARM0) = 10.5f;
@@ -490,7 +490,7 @@ void ad_pyro_run7 ()
 void ad_pyro_run8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_run8, 3);
+	const FnFrame frame (fnum::ad_pyro_run8);
 	// void() ad_pyro_run8 =[ $run8, ad_pyro_run1 ] {ad_ai_run(11 * ad_pyro_RUN_SPEED);};
 	QCPP_STATE(30.0f, G->ad_pyro_run1);
 	F(OFS_PARM0) = 16.5f;
@@ -501,7 +501,7 @@ void ad_pyro_run8 ()
 void ad_pyroflame_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyroflame_touch, 3);
+	const FnFrame frame (fnum::ad_pyroflame_touch);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	int t0;
 	// if (other == self.owner) return;
@@ -602,7 +602,7 @@ void ad_pyroflame_touch ()
 void ad_pyroflame_think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyroflame_think, 3);
+	const FnFrame frame (fnum::ad_pyroflame_think);
 	const Ent self = game::self ();
 	float t0;
 	int t1;
@@ -642,7 +642,7 @@ void ad_pyroflame_think ()
 void ad_pyroflame_spawn (glm::vec3 ad_org, glm::vec3 ad_dir)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyroflame_spawn, 1);
+	const FnFrame frame (fnum::ad_pyroflame_spawn);
 	const Ent self = game::self ();
 	float ad_roll, ad_pointc;
 	int t0;
@@ -764,7 +764,7 @@ void ad_pyroflame_spawn (glm::vec3 ad_org, glm::vec3 ad_dir)
 void ad_pyro_fire ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_fire, 3);
+	const FnFrame frame (fnum::ad_pyro_fire);
 	const Ent self = game::self ();
 	glm::vec3 ad_org, ad_dir, ad_targ_org, v0;
 	// if (self.health < 1) return;
@@ -799,7 +799,7 @@ void ad_pyro_fire ()
 void ad_pyro_atk1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_atk1, 2);
+	const FnFrame frame (fnum::ad_pyro_atk1);
 	// void() ad_pyro_atk1 =[ $attack1, ad_pyro_atk2 ] {ad_ai_face();};
 	QCPP_STATE(31.0f, G->ad_pyro_atk2);
 	QCPP_CALL(578473, 0, qct::ad_ai_face);
@@ -809,7 +809,7 @@ void ad_pyro_atk1 ()
 void ad_pyro_atk2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_atk2, 2);
+	const FnFrame frame (fnum::ad_pyro_atk2);
 	// void() ad_pyro_atk2 =[ $attack3, ad_pyro_atk3 ] {ad_ai_face();};
 	QCPP_STATE(33.0f, G->ad_pyro_atk3);
 	QCPP_CALL(578476, 0, qct::ad_ai_face);
@@ -819,7 +819,7 @@ void ad_pyro_atk2 ()
 void ad_pyro_atk3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_atk3, 2);
+	const FnFrame frame (fnum::ad_pyro_atk3);
 	const Ent self = game::self ();
 	// void() ad_pyro_atk3 =[ $attack5, ad_pyro_atk4 ] {ad_ai_face();
 	QCPP_STATE(35.0f, G->ad_pyro_atk4);
@@ -837,7 +837,7 @@ void ad_pyro_atk3 ()
 void ad_pyro_atk4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_atk4, 2);
+	const FnFrame frame (fnum::ad_pyro_atk4);
 	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
@@ -872,7 +872,7 @@ void ad_pyro_atk4 ()
 void ad_pyro_atk5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_atk5, 2);
+	const FnFrame frame (fnum::ad_pyro_atk5);
 	const Ent self = game::self ();
 	// void() ad_pyro_atk5 =[ $attack10, ad_pyro_run1 ] {ad_ai_face();
 	QCPP_STATE(40.0f, G->ad_pyro_run1);
@@ -894,7 +894,7 @@ void ad_pyro_atk5 ()
 void ad_pyro_paina1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_paina1, 2);
+	const FnFrame frame (fnum::ad_pyro_paina1);
 	// void() ad_pyro_paina1 =[ $paina1, ad_pyro_paina2 ] {};
 	QCPP_STATE(66.0f, G->ad_pyro_paina2);
 }
@@ -903,7 +903,7 @@ void ad_pyro_paina1 ()
 void ad_pyro_paina2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_paina2, 2);
+	const FnFrame frame (fnum::ad_pyro_paina2);
 	// void() ad_pyro_paina2 =[ $paina2, ad_pyro_paina3 ] {};
 	QCPP_STATE(67.0f, G->ad_pyro_paina3);
 }
@@ -912,7 +912,7 @@ void ad_pyro_paina2 ()
 void ad_pyro_paina3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_paina3, 2);
+	const FnFrame frame (fnum::ad_pyro_paina3);
 	// void() ad_pyro_paina3 =[ $paina3, ad_pyro_paina4 ] {};
 	QCPP_STATE(68.0f, G->ad_pyro_paina4);
 }
@@ -921,7 +921,7 @@ void ad_pyro_paina3 ()
 void ad_pyro_paina4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_paina4, 2);
+	const FnFrame frame (fnum::ad_pyro_paina4);
 	// void() ad_pyro_paina4 =[ $paina4, ad_pyro_run1 ] {};
 	QCPP_STATE(69.0f, G->ad_pyro_run1);
 }
@@ -930,7 +930,7 @@ void ad_pyro_paina4 ()
 void ad_pyro_painb1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_painb1, 2);
+	const FnFrame frame (fnum::ad_pyro_painb1);
 	// void() ad_pyro_painb1 =[ $painb1, ad_pyro_painb2 ] {};
 	QCPP_STATE(70.0f, G->ad_pyro_painb2);
 }
@@ -939,7 +939,7 @@ void ad_pyro_painb1 ()
 void ad_pyro_painb2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_painb2, 2);
+	const FnFrame frame (fnum::ad_pyro_painb2);
 	// void() ad_pyro_painb2 =[ $painb2, ad_pyro_painb3 ] {};
 	QCPP_STATE(71.0f, G->ad_pyro_painb3);
 }
@@ -948,7 +948,7 @@ void ad_pyro_painb2 ()
 void ad_pyro_painb3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_painb3, 2);
+	const FnFrame frame (fnum::ad_pyro_painb3);
 	// void() ad_pyro_painb3 =[ $painb3, ad_pyro_painb4 ] {};
 	QCPP_STATE(72.0f, G->ad_pyro_painb4);
 }
@@ -957,7 +957,7 @@ void ad_pyro_painb3 ()
 void ad_pyro_painb4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_painb4, 2);
+	const FnFrame frame (fnum::ad_pyro_painb4);
 	// void() ad_pyro_painb4 =[ $painb4, ad_pyro_painb5 ] {};
 	QCPP_STATE(73.0f, G->ad_pyro_painb5);
 }
@@ -966,7 +966,7 @@ void ad_pyro_painb4 ()
 void ad_pyro_painb5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_painb5, 2);
+	const FnFrame frame (fnum::ad_pyro_painb5);
 	// void() ad_pyro_painb5 =[ $painb5, ad_pyro_run1 ] {};
 	QCPP_STATE(74.0f, G->ad_pyro_run1);
 }
@@ -975,7 +975,7 @@ void ad_pyro_painb5 ()
 void ad_pyro_painc1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_painc1, 2);
+	const FnFrame frame (fnum::ad_pyro_painc1);
 	// void() ad_pyro_painc1 =[ $painc1, ad_pyro_painc2 ] {};
 	QCPP_STATE(75.0f, G->ad_pyro_painc2);
 }
@@ -984,7 +984,7 @@ void ad_pyro_painc1 ()
 void ad_pyro_painc2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_painc2, 2);
+	const FnFrame frame (fnum::ad_pyro_painc2);
 	// void() ad_pyro_painc2 =[ $painc2, ad_pyro_painc3 ] {};
 	QCPP_STATE(76.0f, G->ad_pyro_painc3);
 }
@@ -993,7 +993,7 @@ void ad_pyro_painc2 ()
 void ad_pyro_painc3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_painc3, 2);
+	const FnFrame frame (fnum::ad_pyro_painc3);
 	// void() ad_pyro_painc3 =[ $painc3, ad_pyro_painc4 ] {};
 	QCPP_STATE(77.0f, G->ad_pyro_painc4);
 }
@@ -1002,7 +1002,7 @@ void ad_pyro_painc3 ()
 void ad_pyro_painc4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_painc4, 2);
+	const FnFrame frame (fnum::ad_pyro_painc4);
 	// void() ad_pyro_painc4 =[ $painc4, ad_pyro_painc5 ] {};
 	QCPP_STATE(78.0f, G->ad_pyro_painc5);
 }
@@ -1011,7 +1011,7 @@ void ad_pyro_painc4 ()
 void ad_pyro_painc5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_painc5, 2);
+	const FnFrame frame (fnum::ad_pyro_painc5);
 	// void() ad_pyro_painc5 =[ $painc5, ad_pyro_painc6 ] {};
 	QCPP_STATE(79.0f, G->ad_pyro_painc6);
 }
@@ -1020,7 +1020,7 @@ void ad_pyro_painc5 ()
 void ad_pyro_painc6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_painc6, 2);
+	const FnFrame frame (fnum::ad_pyro_painc6);
 	// void() ad_pyro_painc6 =[ $painc6, ad_pyro_painc7 ] {};
 	QCPP_STATE(80.0f, G->ad_pyro_painc7);
 }
@@ -1029,7 +1029,7 @@ void ad_pyro_painc6 ()
 void ad_pyro_painc7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_painc7, 2);
+	const FnFrame frame (fnum::ad_pyro_painc7);
 	// void() ad_pyro_painc7 =[ $painc7, ad_pyro_painc8 ] {};
 	QCPP_STATE(81.0f, G->ad_pyro_painc8);
 }
@@ -1038,7 +1038,7 @@ void ad_pyro_painc7 ()
 void ad_pyro_painc8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_painc8, 2);
+	const FnFrame frame (fnum::ad_pyro_painc8);
 	// void() ad_pyro_painc8 =[ $painc8, ad_pyro_run1 ] {};
 	QCPP_STATE(82.0f, G->ad_pyro_run1);
 }
@@ -1047,7 +1047,7 @@ void ad_pyro_painc8 ()
 void ad_pyro_pain (int, int ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_pain, 3);
+	const FnFrame frame (fnum::ad_pyro_pain);
 	const Ent self = game::self ();
 	// ad_monster_pain_check(ad_attacker, ad_damage);
 	qc::ad_monster_pain_check(ad_attacker, ad_damage);
@@ -1108,7 +1108,7 @@ s578605:
 void ad_pyro_die1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_die1, 2);
+	const FnFrame frame (fnum::ad_pyro_die1);
 	// void() ad_pyro_die1 =[ $death1, ad_pyro_die2 ] {};
 	QCPP_STATE(41.0f, G->ad_pyro_die2);
 }
@@ -1117,7 +1117,7 @@ void ad_pyro_die1 ()
 void ad_pyro_die2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_die2, 2);
+	const FnFrame frame (fnum::ad_pyro_die2);
 	// void() ad_pyro_die2 =[ $death2, ad_pyro_die3 ] {ad_monster_check_gib();};
 	QCPP_STATE(42.0f, G->ad_pyro_die3);
 	QCPP_CALL(578609, 0, qct::ad_monster_check_gib);
@@ -1127,7 +1127,7 @@ void ad_pyro_die2 ()
 void ad_pyro_die3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_die3, 2);
+	const FnFrame frame (fnum::ad_pyro_die3);
 	// void() ad_pyro_die3 =[ $death3, ad_pyro_die4 ] {ad_monster_check_gib();
 	QCPP_STATE(43.0f, G->ad_pyro_die4);
 	qc::ad_monster_check_gib();
@@ -1143,7 +1143,7 @@ void ad_pyro_die3 ()
 void ad_pyro_die4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_die4, 3);
+	const FnFrame frame (fnum::ad_pyro_die4);
 	// void() ad_pyro_die4 =[ $death4, ad_pyro_die5 ] {ad_ai_forward(14);};
 	QCPP_STATE(44.0f, G->ad_pyro_die5);
 	F(OFS_PARM0) = 14.0f;
@@ -1154,7 +1154,7 @@ void ad_pyro_die4 ()
 void ad_pyro_die5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_die5, 3);
+	const FnFrame frame (fnum::ad_pyro_die5);
 	// void() ad_pyro_die5 =[ $death5, ad_pyro_die6 ] {ad_ai_forward(2);};
 	QCPP_STATE(45.0f, G->ad_pyro_die6);
 	F(OFS_PARM0) = 2.0f;
@@ -1165,7 +1165,7 @@ void ad_pyro_die5 ()
 void ad_pyro_die6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_die6, 2);
+	const FnFrame frame (fnum::ad_pyro_die6);
 	// void() ad_pyro_die6 =[ $death6, ad_pyro_die7 ] {};
 	QCPP_STATE(46.0f, G->ad_pyro_die7);
 }
@@ -1174,7 +1174,7 @@ void ad_pyro_die6 ()
 void ad_pyro_die7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_die7, 2);
+	const FnFrame frame (fnum::ad_pyro_die7);
 	// void() ad_pyro_die7 =[ $death7, ad_pyro_die8 ] {};
 	QCPP_STATE(47.0f, G->ad_pyro_die8);
 }
@@ -1183,7 +1183,7 @@ void ad_pyro_die7 ()
 void ad_pyro_die8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_die8, 2);
+	const FnFrame frame (fnum::ad_pyro_die8);
 	// void() ad_pyro_die8 =[ $death8, ad_pyro_die9 ] {};
 	QCPP_STATE(48.0f, G->ad_pyro_die9);
 }
@@ -1192,7 +1192,7 @@ void ad_pyro_die8 ()
 void ad_pyro_die9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_die9, 3);
+	const FnFrame frame (fnum::ad_pyro_die9);
 	// void() ad_pyro_die9 =[ $death9, ad_pyro_die10 ] {ad_ai_forward(3);};
 	QCPP_STATE(49.0f, G->ad_pyro_die10);
 	F(OFS_PARM0) = 3.0f;
@@ -1203,7 +1203,7 @@ void ad_pyro_die9 ()
 void ad_pyro_die10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_die10, 3);
+	const FnFrame frame (fnum::ad_pyro_die10);
 	// void() ad_pyro_die10 =[ $death10, ad_pyro_die11 ] {ad_ai_forward(5);};
 	QCPP_STATE(50.0f, G->ad_pyro_die11);
 	F(OFS_PARM0) = 5.0f;
@@ -1214,7 +1214,7 @@ void ad_pyro_die10 ()
 void ad_pyro_die11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_die11, 3);
+	const FnFrame frame (fnum::ad_pyro_die11);
 	// void() ad_pyro_die11 =[ $death11, ad_pyro_die12 ] {ad_ai_forward(5);};
 	QCPP_STATE(51.0f, G->ad_pyro_die12);
 	F(OFS_PARM0) = 5.0f;
@@ -1225,7 +1225,7 @@ void ad_pyro_die11 ()
 void ad_pyro_die12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_die12, 3);
+	const FnFrame frame (fnum::ad_pyro_die12);
 	// void() ad_pyro_die12 =[ $death12, ad_pyro_die13 ] {ad_ai_forward(5);};
 	QCPP_STATE(52.0f, G->ad_pyro_die13);
 	F(OFS_PARM0) = 5.0f;
@@ -1236,7 +1236,7 @@ void ad_pyro_die12 ()
 void ad_pyro_die13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_die13, 2);
+	const FnFrame frame (fnum::ad_pyro_die13);
 	// void() ad_pyro_die13 =[ $death13, ad_pyro_die14 ] {ad_monster_death_postcheck();};
 	QCPP_STATE(53.0f, G->ad_pyro_die14);
 	QCPP_CALL(578650, 0, qct::ad_monster_death_postcheck);
@@ -1246,7 +1246,7 @@ void ad_pyro_die13 ()
 void ad_pyro_die14 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_die14, 2);
+	const FnFrame frame (fnum::ad_pyro_die14);
 	// void() ad_pyro_die14 =[ $death14, ad_pyro_die14 ] {ad_monster_deadbody_check();};
 	QCPP_STATE(54.0f, G->ad_pyro_die14);
 	QCPP_CALL(578653, 0, qct::ad_monster_deadbody_check);
@@ -1256,7 +1256,7 @@ void ad_pyro_die14 ()
 void ad_pyro_fdie1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_fdie1, 2);
+	const FnFrame frame (fnum::ad_pyro_fdie1);
 	// void() ad_pyro_fdie1 =[ $fdeath1, ad_pyro_fdie2 ] {};
 	QCPP_STATE(55.0f, G->ad_pyro_fdie2);
 }
@@ -1265,7 +1265,7 @@ void ad_pyro_fdie1 ()
 void ad_pyro_fdie2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_fdie2, 2);
+	const FnFrame frame (fnum::ad_pyro_fdie2);
 	// void() ad_pyro_fdie2 =[ $fdeath2, ad_pyro_fdie3 ] {ad_monster_check_gib();};
 	QCPP_STATE(56.0f, G->ad_pyro_fdie3);
 	QCPP_CALL(578658, 0, qct::ad_monster_check_gib);
@@ -1275,7 +1275,7 @@ void ad_pyro_fdie2 ()
 void ad_pyro_fdie3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_fdie3, 2);
+	const FnFrame frame (fnum::ad_pyro_fdie3);
 	// void() ad_pyro_fdie3 =[ $fdeath3, ad_pyro_fdie4 ] {ad_monster_check_gib();
 	QCPP_STATE(57.0f, G->ad_pyro_fdie4);
 	qc::ad_monster_check_gib();
@@ -1291,7 +1291,7 @@ void ad_pyro_fdie3 ()
 void ad_pyro_fdie4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_fdie4, 2);
+	const FnFrame frame (fnum::ad_pyro_fdie4);
 	// void() ad_pyro_fdie4 =[ $fdeath4, ad_pyro_fdie5 ] {};
 	QCPP_STATE(58.0f, G->ad_pyro_fdie5);
 }
@@ -1300,7 +1300,7 @@ void ad_pyro_fdie4 ()
 void ad_pyro_fdie5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_fdie5, 2);
+	const FnFrame frame (fnum::ad_pyro_fdie5);
 	// void() ad_pyro_fdie5 =[ $fdeath5, ad_pyro_fdie6 ] {};
 	QCPP_STATE(59.0f, G->ad_pyro_fdie6);
 }
@@ -1309,7 +1309,7 @@ void ad_pyro_fdie5 ()
 void ad_pyro_fdie6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_fdie6, 2);
+	const FnFrame frame (fnum::ad_pyro_fdie6);
 	// void() ad_pyro_fdie6 =[ $fdeath6, ad_pyro_fdie7 ] {};
 	QCPP_STATE(60.0f, G->ad_pyro_fdie7);
 }
@@ -1318,7 +1318,7 @@ void ad_pyro_fdie6 ()
 void ad_pyro_fdie7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_fdie7, 2);
+	const FnFrame frame (fnum::ad_pyro_fdie7);
 	// void() ad_pyro_fdie7 =[ $fdeath7, ad_pyro_fdie8 ] {};
 	QCPP_STATE(61.0f, G->ad_pyro_fdie8);
 }
@@ -1327,7 +1327,7 @@ void ad_pyro_fdie7 ()
 void ad_pyro_fdie8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_fdie8, 2);
+	const FnFrame frame (fnum::ad_pyro_fdie8);
 	// void() ad_pyro_fdie8 =[ $fdeath8, ad_pyro_fdie9 ] {};
 	QCPP_STATE(62.0f, G->ad_pyro_fdie9);
 }
@@ -1336,7 +1336,7 @@ void ad_pyro_fdie8 ()
 void ad_pyro_fdie9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_fdie9, 2);
+	const FnFrame frame (fnum::ad_pyro_fdie9);
 	// void() ad_pyro_fdie9 =[ $fdeath9, ad_pyro_fdie10 ] {};
 	QCPP_STATE(63.0f, G->ad_pyro_fdie10);
 }
@@ -1345,7 +1345,7 @@ void ad_pyro_fdie9 ()
 void ad_pyro_fdie10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_fdie10, 2);
+	const FnFrame frame (fnum::ad_pyro_fdie10);
 	// void() ad_pyro_fdie10 =[ $fdeath10, ad_pyro_fdie11 ] {ad_monster_death_postcheck();};
 	QCPP_STATE(64.0f, G->ad_pyro_fdie11);
 	QCPP_CALL(578681, 0, qct::ad_monster_death_postcheck);
@@ -1355,7 +1355,7 @@ void ad_pyro_fdie10 ()
 void ad_pyro_fdie11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_fdie11, 2);
+	const FnFrame frame (fnum::ad_pyro_fdie11);
 	// void() ad_pyro_fdie11 =[ $fdeath11, ad_pyro_fdie11 ] {ad_monster_deadbody_check();};
 	QCPP_STATE(65.0f, G->ad_pyro_fdie11);
 	QCPP_CALL(578684, 0, qct::ad_monster_deadbody_check);
@@ -1365,7 +1365,7 @@ void ad_pyro_fdie11 ()
 void ad_pyro_die ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_die, 1);
+	const FnFrame frame (fnum::ad_pyro_die);
 	float t0;
 	// ad_monster_death_precheck();
 	qc::ad_monster_death_precheck();
@@ -1394,7 +1394,7 @@ void ad_pyro_die ()
 void ad_monster_pyro ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_pyro, 2);
+	const FnFrame frame (fnum::ad_monster_pyro);
 	float t0;
 	// if (deathmatch) { remove(self); return; }
 	if (G->deathmatch != 0.0f)
@@ -1544,7 +1544,7 @@ void ad_monster_pyro ()
 void ad_monster_fumigator ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_fumigator, 1);
+	const FnFrame frame (fnum::ad_monster_fumigator);
 	float t0;
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
 	F(OFS_RETURN) = qc::ad_monster_checkspawn();

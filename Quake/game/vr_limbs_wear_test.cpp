@@ -60,7 +60,7 @@ namespace qc
 float VR_Limb_WearTestAimAt (int m, glm::vec3 xAt, float xPiece)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Limb_WearTestAimAt, 1);
+	const FnFrame frame (fnum::VR_Limb_WearTestAimAt);
 	float up, a;
 	glm::vec3 from, dir, v0;
 	bool t0, t1;
@@ -68,13 +68,13 @@ float VR_Limb_WearTestAimAt (int m, glm::vec3 xAt, float xPiece)
 	up = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(up < 3.0f)) break;
 		// for(float a = 0; a < 16; a++)
 		a = 0.0f;
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(a < 16.0f)) break;
 			// makevectors('0 1 0' * a * 22.5);
 			QBUILTIN(qb::makevectors, (glm::vec3(0.0f, 1.0f, 0.0f) * a) * 22.5f);
@@ -117,7 +117,7 @@ float VR_Limb_WearTestAimAt (int m, glm::vec3 xAt, float xPiece)
 float VR_Limb_WearTestAim (int m, glm::vec3 xAt, float xPiece)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Limb_WearTestAim, 4);
+	const FnFrame frame (fnum::VR_Limb_WearTestAim);
 	float t0;
 	glm::vec3 o;
 	// if(VR_Limb_WearTestAimAt(m, xAt, xPiece))
@@ -148,7 +148,7 @@ float VR_Limb_WearTestAim (int m, glm::vec3 xAt, float xPiece)
 float VR_Limb_WearTestBone (int m)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Limb_WearTestBone, 2);
+	const FnFrame frame (fnum::VR_Limb_WearTestBone);
 	float t1 = F(77506); // (read before written on a path: the VM's slot)
 	float t2 = F(86966); // (read before written on a path: the VM's slot)
 	float b, top, all, pass, c;
@@ -175,13 +175,13 @@ float VR_Limb_WearTestBone (int m)
 	pass = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(pass < 2.0f)) break;
 		// for(float c = 1; c < VR_LIMB_JOINTS; c++)
 		c = 1.0f;
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(c < 24.0f)) break;
 			// if((c != b) && (all & VR_Limb_Bit(c)) && ((pass == 1) || !(top & VR_Limb_Bit(c)))
 			t0 = c != b;
@@ -226,7 +226,7 @@ float VR_Limb_WearTestBone (int m)
 void VR_Limb_WearTestHit (float xTest, int m)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Limb_WearTestHit, 5);
+	const FnFrame frame (fnum::VR_Limb_WearTestHit);
 	float ssg, ternary, ternary_77512, ternary_77513, wasWeapon, oldWeapon, t0, t2;
 	int os, s, wasInst, bl;
 	glm::vec3 from, dir, at, v0;
@@ -469,7 +469,7 @@ void VR_Limb_WearTestHit (float xTest, int m)
 void VR_Limb_WearTestEvery (int m)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Limb_WearTestEvery, 5);
+	const FnFrame frame (fnum::VR_Limb_WearTestEvery);
 	float t1 = F(77525); // (read before written on a path: the VM's slot)
 	float t2 = F(77526); // (read before written on a path: the VM's slot)
 	float hpBefore, ok, pieces, hitsAll, k, piece, ternary, cuts, pops, headless, hits, came, t0;
@@ -487,7 +487,7 @@ void VR_Limb_WearTestEvery (int m)
 	k = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(k <= 24.0f)) break;
 		// float piece = (k == VR_LIMB_JOINTS) ? 0 : k; // (the head last: off, the ragdoll still lies whole)
 		if (k == 24.0f)
@@ -553,7 +553,7 @@ void VR_Limb_WearTestEvery (int m)
 				// while((hits < 60) && !m.vr_gib && m.vr_corpse && (vr_limb_cuts == cuts) && (vr_limb_pops == pops) && (m.vr_headless == headless))
 				for (;;)
 				{
-					frame.loop (2);
+					frame.loop ();
 					t0 = hits < 60.0f && !E(m)->vr_gib;
 					t0 = t0 && E(m)->vr_corpse;
 					t0 = t0 && (G->vr_limb_cuts == cuts);
@@ -654,7 +654,7 @@ void VR_Limb_WearTestEvery (int m)
 void VR_Limb_WearTest (float xTest)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Limb_WearTest, 2);
+	const FnFrame frame (fnum::VR_Limb_WearTest);
 	float t1 = F(77538); // (read before written on a path: the VM's slot)
 	float t3 = F(86980); // (read before written on a path: the VM's slot)
 	float hp0, wasW, n, most, torso, head, limb, b, ternary_77511, ternary_77512, piece, ternary_77514, ternary_77521, cuts, pops, hpBefore, dmgBefore, j, hits, headless, off, worn, ok, i, came, t0, t2;
@@ -716,7 +716,7 @@ void VR_Limb_WearTest (float xTest)
 		n = 0.0f;
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			t2 = n < 12.0f && !E(m)->vr_gib;
 			t3 = E(m)->vr_corpse;
 			if (!(t2 && t3)) break;
@@ -835,7 +835,7 @@ void VR_Limb_WearTest (float xTest)
 	j = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(j < 24.0f)) break;
 		// if(torso || j == b)
 		if (torso || (j == b))
@@ -854,7 +854,7 @@ void VR_Limb_WearTest (float xTest)
 	// while((hits < 80) && !m.vr_gib && m.vr_corpse && (vr_limb_cuts == cuts) && (vr_limb_pops == pops) &&
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		t2 = hits < 80.0f && !E(m)->vr_gib;
 		t2 = t2 && E(m)->vr_corpse;
 		t2 = t2 && (G->vr_limb_cuts == cuts);
@@ -885,7 +885,7 @@ void VR_Limb_WearTest (float xTest)
 		i = 0.0f;
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(i < 24.0f)) break;
 			// worn = worn + m.vr_limb_corpse_dmg[i]; // (none worn into a piece: the torso's blasts are the whole body's)
 			t2 = QCPP_LOADF(m, (qc::ArrayGet_vr_limb_corpse_dmg(i), I(OFS_RETURN)));

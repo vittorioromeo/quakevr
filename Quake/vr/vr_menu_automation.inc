@@ -1016,9 +1016,6 @@ za::Vector<Item> pageDebugAutomation()
         row(opt::vr_walltorch_debug),
         header("Self-Tests and Benchmarks"),
         command("Tracy Pool Self-Test", "vr_tracy_test_memory").help("Exercise realloc, cache frees, hunk reset and memory detail changes."),
-        command("QuakeC Time a Frame", "vr_qcexec_time")
-            .help("vr_qcexec_time [label|stop]: the game code's time and statement count a frame since the last press "
-                  "(the first starts it; stop ends it)."),
         command("Thread Pool Split Bench", "vr_jobs_bench")
             .help("vr_jobs_bench [reps]: a small shared-out loop (2 to 21 items of 0 to 50 microseconds) timed on the "
                   "caller alone and split between threads, the workers asleep between calls: where splitting pays "

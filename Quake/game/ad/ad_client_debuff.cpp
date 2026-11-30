@@ -51,7 +51,7 @@ namespace qc
 void ad_ResetDebuffScreen (int ad_targ)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ResetDebuffScreen, 9);
+	const FnFrame frame (fnum::ad_ResetDebuffScreen);
 	// ad_targ.ad_cshift_upd = ad_FALSE;
 	Ent (ad_targ).set (&qfields::ad_cshift_upd, 0.0f);
 	// ad_targ.ad_cshift_time = ad_LARGE_TIMER;
@@ -68,7 +68,7 @@ void ad_ResetDebuffScreen (int ad_targ)
 // ad/ad_client_debuff.qc:71
 void ad_ResetDebuffBurning (int ad_targ)
 {
-	const FnFrame frame (fnum::ad_ResetDebuffBurning, 5);
+	const FnFrame frame (fnum::ad_ResetDebuffBurning);
 	// { ad_targ.ad_burning = ad_targ.ad_burning_qty = 0; };
 	Ent (ad_targ).set (&qfields::ad_burning_qty, 0.0f);
 	Ent (ad_targ).set (&qfields::ad_burning, 0.0f);
@@ -78,7 +78,7 @@ void ad_ResetDebuffBurning (int ad_targ)
 void ad_ResetDebuffRotting (int ad_targ)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ResetDebuffRotting, 6);
+	const FnFrame frame (fnum::ad_ResetDebuffRotting);
 	int t0;
 	// ad_targ.ad_rotting = 0;
 	Ent (ad_targ).set (&qfields::ad_rotting, 0.0f);
@@ -96,7 +96,7 @@ void ad_ResetDebuffRotting (int ad_targ)
 // ad/ad_client_debuff.qc:81
 void ad_ResetDebuffPoisoned (int ad_targ)
 {
-	const FnFrame frame (fnum::ad_ResetDebuffPoisoned, 5);
+	const FnFrame frame (fnum::ad_ResetDebuffPoisoned);
 	// { ad_targ.ad_poisoned = ad_targ.ad_poisoned_qty = 0; };
 	Ent (ad_targ).set (&qfields::ad_poisoned_qty, 0.0f);
 	Ent (ad_targ).set (&qfields::ad_poisoned, 0.0f);
@@ -105,7 +105,7 @@ void ad_ResetDebuffPoisoned (int ad_targ)
 // ad/ad_client_debuff.qc:84
 void ad_ResetDebuffBleeding (int ad_targ)
 {
-	const FnFrame frame (fnum::ad_ResetDebuffBleeding, 5);
+	const FnFrame frame (fnum::ad_ResetDebuffBleeding);
 	// { ad_targ.ad_bleeding = ad_targ.ad_bleeding_qty = 0; };
 	Ent (ad_targ).set (&qfields::ad_bleeding_qty, 0.0f);
 	Ent (ad_targ).set (&qfields::ad_bleeding, 0.0f);
@@ -115,7 +115,7 @@ void ad_ResetDebuffBleeding (int ad_targ)
 void ad_ResetDebuffSystem (int ad_targ)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ResetDebuffSystem, 3);
+	const FnFrame frame (fnum::ad_ResetDebuffSystem);
 	// if (!(ad_targ.flags & ad_FL_CLIENT)) return;
 	if (!QI((float)((int)E(ad_targ)->flags & (int)G->FL_CLIENT_)))
 	{
@@ -136,7 +136,7 @@ void ad_ResetDebuffSystem (int ad_targ)
 void ad_ClientDeBuff ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ClientDeBuff, 3);
+	const FnFrame frame (fnum::ad_ClientDeBuff);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (!(self.flags & ad_FL_CLIENT)) return;
@@ -493,7 +493,7 @@ s484714:
 void ad_BleedDeBuff (int ad_targ)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_BleedDeBuff, 3);
+	const FnFrame frame (fnum::ad_BleedDeBuff);
 	float ad_pain_type, t0;
 	// if (!(ad_targ.flags & ad_FL_CLIENT)) return;
 	if (!QI((float)((int)E(ad_targ)->flags & (int)G->FL_CLIENT_)))
@@ -572,7 +572,7 @@ void ad_BleedDeBuff (int ad_targ)
 void ad_RotDeBuff (int ad_targ, float ad_rotoverride)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_RotDeBuff, 4);
+	const FnFrame frame (fnum::ad_RotDeBuff);
 	// if ((ad_targ.flags & ad_FL_CLIENT) == ad_FALSE) return;
 	if ((float)((int)E(ad_targ)->flags & (int)G->FL_CLIENT_) == G->cVR_OffHand)
 	{
@@ -601,7 +601,7 @@ void ad_RotDeBuff (int ad_targ, float ad_rotoverride)
 void ad_BurnDeBuff (int ad_targ)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_BurnDeBuff, 2);
+	const FnFrame frame (fnum::ad_BurnDeBuff);
 	float ad_debuffqty, t0, t1;
 	// if (VR_AD_BurnDebuff(ad_targ)) return;
 	t0 = qc::VR_AD_BurnDebuff(ad_targ) != 0.0f;
@@ -665,7 +665,7 @@ void ad_BurnDeBuff (int ad_targ)
 void ad_PoisonDeBuff (int ad_targ)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_PoisonDeBuff, 4);
+	const FnFrame frame (fnum::ad_PoisonDeBuff);
 	float ad_debuffqty, t0, t1;
 	// if ((ad_targ.flags & ad_FL_CLIENT) == ad_FALSE) return;
 	if ((float)((int)E(ad_targ)->flags & (int)G->FL_CLIENT_) == G->cVR_OffHand)
@@ -718,7 +718,7 @@ void ad_PoisonDeBuff (int ad_targ)
 void ad_ApplyFireDmg (int ad_targ, float ad_playdmg, float ad_mondmg)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ApplyFireDmg, 6);
+	const FnFrame frame (fnum::ad_ApplyFireDmg);
 	float ad_reduction, ad_firedamage;
 	// ad_reduction = 0.2 + ad_skill * 0.1;
 	ad_reduction = 0.200000003f + (G->ad_skill * 0.100000001f);

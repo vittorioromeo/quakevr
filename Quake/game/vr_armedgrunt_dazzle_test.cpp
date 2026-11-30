@@ -63,7 +63,7 @@ namespace qc
 float VR_AGDZ_Dist ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGDZ_Dist, 2);
+	const FnFrame frame (fnum::VR_AGDZ_Dist);
 	float ternary;
 	bool t0;
 	// float() VR_AGDZ_Dist = { return cvar_hget(cvarh_scratch1) == 232 ? 64 : 120; };
@@ -81,7 +81,7 @@ float VR_AGDZ_Dist ()
 float VR_AGDZ_Forearm (int g_, float side)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGDZ_Forearm, 4);
+	const FnFrame frame (fnum::VR_AGDZ_Forearm);
 	float best, i, a, along, t0;
 	glm::vec3 el, hd, eye, d, q, f;
 	// vector el = weapondrawnpose(g, side, 58);
@@ -110,7 +110,7 @@ float VR_AGDZ_Forearm (int g_, float side)
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i <= 10.0f)) break;
 		// vector q = el + (hd - el) * (i / 10);
 		q = el + ((hd - el) * (i / 10.0f));
@@ -150,7 +150,7 @@ float VR_AGDZ_Forearm (int g_, float side)
 void VR_AGDZ_CheckForearm (int g_, int who, float most)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGDZ_CheckForearm, 3);
+	const FnFrame frame (fnum::VR_AGDZ_CheckForearm);
 	float drawn, t0, t1;
 	// float drawn = VR_AGDZ_Forearm(g, 1);
 	drawn = qc::VR_AGDZ_Forearm(g_, 1.0f);
@@ -167,7 +167,7 @@ void VR_AGDZ_CheckForearm (int g_, int who, float most)
 float VR_AGDZ_Acc (int g_)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGDZ_Acc, 3);
+	const FnFrame frame (fnum::VR_AGDZ_Acc);
 	float a;
 	int oldself;
 	// entity oldself = self;
@@ -186,7 +186,7 @@ float VR_AGDZ_Acc (int g_)
 void VR_AGDZ_Hold (int g_, float ang, float dist, float away)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGDZ_Hold, 3);
+	const FnFrame frame (fnum::VR_AGDZ_Hold);
 	float ternary, t2, t3;
 	glm::vec3 lens, dir, a, eye, v0;
 	// vector lens = flashlightbeam(vr_agt_player, 0);
@@ -238,7 +238,7 @@ void VR_AGDZ_Hold (int g_, float ang, float dist, float away)
 float VR_AGDZ_LampOn ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGDZ_LampOn, 3);
+	const FnFrame frame (fnum::VR_AGDZ_LampOn);
 	glm::vec3 b;
 	// float() VR_AGDZ_LampOn = { vector b = flashlightbeam(vr_agt_player, 2); return b_x >= 1; };
 	b = QBUILTINV(qb::flashlightbeam, G->vr_agt_player, 2.0f);
@@ -249,7 +249,7 @@ float VR_AGDZ_LampOn ()
 float VR_AGDZ_Ready (int g_)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGDZ_Ready, 5);
+	const FnFrame frame (fnum::VR_AGDZ_Ready);
 	float t0, t1;
 	// return g.takedamage && g.vr_ag_prop && g.vr_ag_prop.vr_ag_was_n >= 1 && weapondrawnpose(g.vr_ag_prop, 0, 31) != '0 0 0' &&
 	t0 = E(g_)->takedamage;
@@ -272,7 +272,7 @@ float VR_AGDZ_Ready (int g_)
 float VR_AGDZ_HandUp (int g_, float most)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGDZ_HandUp, 2);
+	const FnFrame frame (fnum::VR_AGDZ_HandUp);
 	float t1 = F(87717); // (read before written on a path: the VM's slot)
 	float t0;
 	glm::vec3 eye, toLens;
@@ -293,7 +293,7 @@ float VR_AGDZ_HandUp (int g_, float most)
 void VR_AGDZ_Step (float step)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGDZ_Step, 4);
+	const FnFrame frame (fnum::VR_AGDZ_Step);
 	// void(float step) VR_AGDZ_Step = { vr_agt_step = step; vr_agdz_t0 = time; vr_agdz_until = time + 6; };
 	G->vr_agt_step = step;
 	G->vr_agdz_t0 = G->time;
@@ -304,7 +304,7 @@ void VR_AGDZ_Step (float step)
 float VR_AGDZ_KindWid (float k)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGDZ_KindWid, 2);
+	const FnFrame frame (fnum::VR_AGDZ_KindWid);
 	// if(k == VR_AM_ENFORCER) { return WID_NAILGUN; }
 	if (k == G->TRUE_)
 	{
@@ -328,7 +328,7 @@ float VR_AGDZ_KindWid (float k)
 void VR_AGDZ_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGDZ_Frame, 5);
+	const FnFrame frame (fnum::VR_AGDZ_Frame);
 	float t3 = F(87718); // (read before written on a path: the VM's slot)
 	float t, acc, spread, want, ternary, off, ternary_77507, last, ternary_77512, t0;
 	int t1 = I(77520); // (read before written on a path: the VM's slot)

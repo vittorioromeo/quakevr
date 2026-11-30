@@ -53,7 +53,7 @@ namespace qc
 // vr_armedgrunt_dualdisarm_test.qc:29
 float VR_AGDD_Method (float c)
 {
-	const FnFrame frame (fnum::VR_AGDD_Method, 2);
+	const FnFrame frame (fnum::VR_AGDD_Method);
 	float ternary, ternary_77501;
 	// float(float c) VR_AGDD_Method = { return c < 7 ? 0 : c < 10 ? 1 : 2; };
 	if (c < 7.0f)
@@ -77,7 +77,7 @@ float VR_AGDD_Method (float c)
 float VR_AGDD_Kind (float c)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGDD_Kind, 2);
+	const FnFrame frame (fnum::VR_AGDD_Kind);
 	float ternary, ternary_77501, ternary_77502, ternary_77503, ternary_77504, ternary_77505;
 	// if(c >= 7)
 	if (c >= 7.0f)
@@ -140,7 +140,7 @@ float VR_AGDD_Kind (float c)
 // vr_armedgrunt_dualdisarm_test.qc:41
 float VR_AGDD_Wid (float c)
 {
-	const FnFrame frame (fnum::VR_AGDD_Wid, 2);
+	const FnFrame frame (fnum::VR_AGDD_Wid);
 	float ternary, ternary_77501, ternary_77502, ternary_77503, ternary_77504;
 	// if(c >= 7)
 	if (c >= 7.0f)
@@ -196,7 +196,7 @@ float VR_AGDD_Wid (float c)
 void VR_AGDD_One (int g_, int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGDD_One, 3);
+	const FnFrame frame (fnum::VR_AGDD_One);
 	float ternary;
 	int t1 = I(87717); // (read before written on a path: the VM's slot)
 	int t0;
@@ -255,7 +255,7 @@ void VR_AGDD_One (int g_, int p)
 void VR_AGDD_Watch (int g_)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGDD_Watch, 3);
+	const FnFrame frame (fnum::VR_AGDD_Watch);
 	float t0 = F(87704); // (read before written on a path: the VM's slot)
 	float t1 = F(87717); // (read before written on a path: the VM's slot)
 	int a, b;
@@ -324,7 +324,7 @@ void VR_AGDD_Watch (int g_)
 void VR_AGDD_Phase (int what, float ok)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGDD_Phase, 2);
+	const FnFrame frame (fnum::VR_AGDD_Phase);
 	float t0, t1;
 	int head, ternary;
 	// string head = sprintf("dualdisarm %g (kind %g, %s) %s", vr_agdd_case, VR_AGDD_Kind(vr_agdd_case), VR_AGT_Name(VR_AGDD_Wid(vr_agdd_case)), what);
@@ -360,7 +360,7 @@ void VR_AGDD_Phase (int what, float ok)
 void VR_AGDD_Knock (int g_, float left)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGDD_Knock, 2);
+	const FnFrame frame (fnum::VR_AGDD_Knock);
 	float ternary_77502;
 	int t1 = I(87717); // (read before written on a path: the VM's slot)
 	int ternary, t0;
@@ -403,7 +403,7 @@ void VR_AGDD_Knock (int g_, float left)
 void VR_AGDD_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGDD_Frame, 10);
+	const FnFrame frame (fnum::VR_AGDD_Frame);
 	float t2 = F(87718); // (read before written on a path: the VM's slot)
 	float c, ternary, t0;
 	int pl, g_, ternary_77503, lw, ternary_77505, ternary_77509, ternary_77510, ternary_77511, ternary_77512, src, lh, ternary_77515, ternary_77516, ternary_77517, ternary_77518, t1;

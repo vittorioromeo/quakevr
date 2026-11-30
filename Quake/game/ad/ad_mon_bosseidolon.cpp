@@ -99,7 +99,7 @@ namespace qc
 float ad_eidolon_angcheck (glm::vec3 ad_targorg, float ad_angdiff)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_eidolon_angcheck, 3);
+	const FnFrame frame (fnum::ad_eidolon_angcheck);
 	const Ent self = game::self ();
 	// self.ideal_yaw = vectoyaw(ad_targorg - self.origin);
 	QBUILTIN(qb::vectoyaw, ad_targorg - self->origin);
@@ -122,7 +122,7 @@ float ad_eidolon_angcheck (glm::vec3 ad_targorg, float ad_angdiff)
 float ad_eidolon_FindTarget ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_eidolon_FindTarget, 3);
+	const FnFrame frame (fnum::ad_eidolon_FindTarget);
 	const Ent self = game::self ();
 	float t0;
 	int ad_client;
@@ -204,7 +204,7 @@ float ad_eidolon_FindTarget ()
 void ad_eidolon_WaveSetupHP ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_eidolon_WaveSetupHP, 4);
+	const FnFrame frame (fnum::ad_eidolon_WaveSetupHP);
 	const Ent self = game::self ();
 	float t0;
 	// if (self.ad_bosswave >= self.ad_bosswavetotal) {
@@ -247,7 +247,7 @@ void ad_eidolon_WaveSetupHP ()
 float ad_eidolon_WaveCheck ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_eidolon_WaveCheck, 3);
+	const FnFrame frame (fnum::ad_eidolon_WaveCheck);
 	// if (self.health > 1 && self.health < self.ad_bosswavetrig) {
 	if (E(G->self)->health > 1.0f && E(G->self)->health < E(G->self)->ad_bosswavetrig)
 	{
@@ -306,7 +306,7 @@ float ad_eidolon_WaveCheck ()
 void ad_EidolonCheckAttack ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_EidolonCheckAttack, 1);
+	const FnFrame frame (fnum::ad_EidolonCheckAttack);
 	float ad_currentdist, t0;
 	int t1 = I(86474); // (read before written on a path: the VM's slot)
 	// if (ad_eidolon_WaveCheck() == ad_TRUE) return;
@@ -390,7 +390,7 @@ void ad_EidolonCheckAttack ()
 void ad_eidolon_idle ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_eidolon_idle, 3);
+	const FnFrame frame (fnum::ad_eidolon_idle);
 	const Ent self = game::self ();
 	float t0;
 	// if (self.health < 1) return;
@@ -440,7 +440,7 @@ void ad_eidolon_idle ()
 void ad_eidolon_stand1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_eidolon_stand1, 4);
+	const FnFrame frame (fnum::ad_eidolon_stand1);
 	const Ent self = game::self ();
 	// void() ad_eidolon_stand1 = [ $stand1, ad_eidolon_idle ] {self.ad_walkframe = 0;};
 	QCPP_STATE(0.0f, G->ad_eidolon_idle);
@@ -451,7 +451,7 @@ void ad_eidolon_stand1 ()
 void ad_eidolon_move (float ad_fstate)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_eidolon_move, 3);
+	const FnFrame frame (fnum::ad_eidolon_move);
 	float t0;
 	int t1;
 	// if (self.health < 1) return;
@@ -562,7 +562,7 @@ s605461:
 void ad_eidolon_walk1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_eidolon_walk1, 3);
+	const FnFrame frame (fnum::ad_eidolon_walk1);
 	// void() ad_eidolon_walk1 = [ $walk1, ad_eidolon_walk1 ] {ad_eidolon_move(ad_EIDOLON_WALK);};
 	QCPP_STATE(15.0f, G->ad_eidolon_walk1);
 	F(OFS_PARM0) = G->VR_ATT_DAGGER_;
@@ -573,7 +573,7 @@ void ad_eidolon_walk1 ()
 void ad_eidolon_run1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_eidolon_run1, 3);
+	const FnFrame frame (fnum::ad_eidolon_run1);
 	// void() ad_eidolon_run1 = [ $walk1, ad_eidolon_run1 ] {ad_eidolon_move(ad_EIDOLON_RUN);};
 	QCPP_STATE(15.0f, G->ad_eidolon_run1);
 	F(OFS_PARM0) = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
@@ -584,7 +584,7 @@ void ad_eidolon_run1 ()
 void ad_eidolon_create_attachment ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_eidolon_create_attachment, 2);
+	const FnFrame frame (fnum::ad_eidolon_create_attachment);
 	const Ent self = game::self ();
 	// if (!self.ad_attachment) {
 	if (!self->ad_attachment)
@@ -606,7 +606,7 @@ void ad_eidolon_create_attachment ()
 void ad_eidolon_setup_attachment ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_eidolon_setup_attachment, 3);
+	const FnFrame frame (fnum::ad_eidolon_setup_attachment);
 	const Ent self = game::self ();
 	float t0;
 	// if (self.health < 1) return;
@@ -642,7 +642,7 @@ void ad_eidolon_setup_attachment ()
 void ad_eidolon_finish_attachment ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_eidolon_finish_attachment, 2);
+	const FnFrame frame (fnum::ad_eidolon_finish_attachment);
 	const Ent self = game::self ();
 	// if (self.ad_attachment) {
 	if (self->ad_attachment)
@@ -659,7 +659,7 @@ void ad_eidolon_finish_attachment ()
 void ad_eidolon_remove_attachment ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_eidolon_remove_attachment, 2);
+	const FnFrame frame (fnum::ad_eidolon_remove_attachment);
 	const Ent self = game::self ();
 	// if (self.ad_attachment) {
 	if (self->ad_attachment)
@@ -676,7 +676,7 @@ void ad_eidolon_remove_attachment ()
 void ad_Fire_attackA (glm::vec3 ad_rockofs)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Fire_attackA, 1);
+	const FnFrame frame (fnum::ad_Fire_attackA);
 	const Ent self = game::self ();
 	float ad_foffset, ad_offset, ad_shotcount;
 	int t2, t3;
@@ -708,7 +708,7 @@ void ad_Fire_attackA (glm::vec3 ad_rockofs)
 	// while (ad_shotcount > 0) {
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(ad_shotcount > 0.0f)) break;
 		// ad_offang = vectoangles ((self.enemy.origin-'0 0 24') - ad_org);
 		ad_offang = QBUILTINV(qb::vectoangles, (E(self->enemy)->origin - glm::vec3(0.0f, 0.0f, 24.0f)) - ad_org);
@@ -747,7 +747,7 @@ void ad_Fire_attackA (glm::vec3 ad_rockofs)
 void ad_Setup_attackA (glm::vec3 ad_rockofs, float ad_rockframe)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Setup_attackA, 2);
+	const FnFrame frame (fnum::ad_Setup_attackA);
 	const Ent self = game::self ();
 	int t0, t1, t2;
 	glm::vec3 ad_org, v0;
@@ -800,7 +800,7 @@ void ad_Setup_attackA (glm::vec3 ad_rockofs, float ad_rockframe)
 void ad_eidolon_attackA2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_eidolon_attackA2, 3);
+	const FnFrame frame (fnum::ad_eidolon_attackA2);
 	const Ent self = game::self ();
 	// if (self.health < 0) return;
 	if (self->health < 0.0f)
@@ -905,7 +905,7 @@ void ad_eidolon_attackA2 ()
 void ad_eidolon_attackA1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_eidolon_attackA1, 2);
+	const FnFrame frame (fnum::ad_eidolon_attackA1);
 	const Ent self = game::self ();
 	// void() ad_eidolon_attackA1 = [ $spell1, ad_eidolon_attackA2 ] {ad_ai_face();
 	QCPP_STATE(39.0f, G->ad_eidolon_attackA2);
@@ -921,7 +921,7 @@ void ad_eidolon_attackA1 ()
 void ad_Fire_attackC (glm::vec3 ad_rockofs)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Fire_attackC, 2);
+	const FnFrame frame (fnum::ad_Fire_attackC);
 	const Ent self = game::self ();
 	int t0;
 	glm::vec3 ad_org, ad_dir, v0;
@@ -962,7 +962,7 @@ void ad_Fire_attackC (glm::vec3 ad_rockofs)
 void ad_eidolon_attackC2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_eidolon_attackC2, 3);
+	const FnFrame frame (fnum::ad_eidolon_attackC2);
 	const Ent self = game::self ();
 	float t0;
 	int t1;
@@ -1009,7 +1009,7 @@ void ad_eidolon_attackC2 ()
 void ad_eidolon_attackC1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_eidolon_attackC1, 2);
+	const FnFrame frame (fnum::ad_eidolon_attackC1);
 	const Ent self = game::self ();
 	// void() ad_eidolon_attackC1 = [ $breath1, ad_eidolon_attackC2 ] {ad_ai_face();
 	QCPP_STATE(156.0f, G->ad_eidolon_attackC2);
@@ -1025,7 +1025,7 @@ void ad_eidolon_attackC1 ()
 void ad_Setup_attackE (glm::vec3 ad_rockofs, float ad_rockframe)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Setup_attackE, 2);
+	const FnFrame frame (fnum::ad_Setup_attackE);
 	const Ent self = game::self ();
 	int t0, t1, t2;
 	glm::vec3 ad_org, v0;
@@ -1118,7 +1118,7 @@ s606000:
 void ad_eidolon_attackE_firing ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_eidolon_attackE_firing, 10);
+	const FnFrame frame (fnum::ad_eidolon_attackE_firing);
 	const Ent self = game::self ();
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
@@ -1194,7 +1194,7 @@ void ad_eidolon_attackE_firing ()
 void ad_eidolon_attackE2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_eidolon_attackE2, 4);
+	const FnFrame frame (fnum::ad_eidolon_attackE2);
 	const Ent self = game::self ();
 	// void() ad_eidolon_attackE2 = [ $power1, ad_eidolon_attackE_firing ] {
 	QCPP_STATE(199.0f, G->ad_eidolon_attackE_firing);
@@ -1207,7 +1207,7 @@ void ad_eidolon_attackE2 ()
 void ad_eidolon_attackE_turning ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_eidolon_attackE_turning, 7);
+	const FnFrame frame (fnum::ad_eidolon_attackE_turning);
 	const Ent self = game::self ();
 	float t0;
 	int t1;
@@ -1262,7 +1262,7 @@ void ad_eidolon_attackE_turning ()
 void ad_eidolon_attackE1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_eidolon_attackE1, 4);
+	const FnFrame frame (fnum::ad_eidolon_attackE1);
 	const Ent self = game::self ();
 	int t0;
 	// void() ad_eidolon_attackE1 = [ $walk1, ad_eidolon_attackE_turning ] {
@@ -1291,7 +1291,7 @@ void ad_eidolon_attackE1 ()
 void ad_eidolon_painA2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_eidolon_painA2, 3);
+	const FnFrame frame (fnum::ad_eidolon_painA2);
 	const Ent self = game::self ();
 	// if (self.health < 1) return;
 	if (self->health < 1.0f)
@@ -1321,7 +1321,7 @@ void ad_eidolon_painA2 ()
 void ad_eidolon_painB2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_eidolon_painB2, 3);
+	const FnFrame frame (fnum::ad_eidolon_painB2);
 	const Ent self = game::self ();
 	// if (self.health < 1) return;
 	if (self->health < 1.0f)
@@ -1351,7 +1351,7 @@ void ad_eidolon_painB2 ()
 void ad_eidolon_painA1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_eidolon_painA1, 4);
+	const FnFrame frame (fnum::ad_eidolon_painA1);
 	const Ent self = game::self ();
 	// void() ad_eidolon_painA1 = [ $painA1, ad_eidolon_painA2 ] {self.ad_walkframe = 0;};
 	QCPP_STATE(219.0f, G->ad_eidolon_painA2);
@@ -1362,7 +1362,7 @@ void ad_eidolon_painA1 ()
 void ad_eidolon_painB1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_eidolon_painB1, 4);
+	const FnFrame frame (fnum::ad_eidolon_painB1);
 	const Ent self = game::self ();
 	// void() ad_eidolon_painB1 = [ $painB1, ad_eidolon_painB2 ] {self.ad_walkframe = 0;};
 	QCPP_STATE(228.0f, G->ad_eidolon_painB2);
@@ -1373,7 +1373,7 @@ void ad_eidolon_painB1 ()
 void ad_eidolon_pain (int, int ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_eidolon_pain, 1);
+	const FnFrame frame (fnum::ad_eidolon_pain);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
 	// ad_eidolon_finish_attachment();
@@ -1420,7 +1420,7 @@ void ad_eidolon_pain (int, int ad_attacker, float ad_damage)
 void ad_eidolon_explode ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_eidolon_explode, 3);
+	const FnFrame frame (fnum::ad_eidolon_explode);
 	const Ent self = game::self ();
 	int t0;
 	// if (self.ad_message2 != "") ad_trigger_strs(self.ad_message2,self);
@@ -1467,7 +1467,7 @@ void ad_eidolon_explode ()
 void ad_eidolon_die2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_eidolon_die2, 6);
+	const FnFrame frame (fnum::ad_eidolon_die2);
 	const Ent self = game::self ();
 	float t0;
 	// self.nextthink = time + 0.1;
@@ -1580,7 +1580,7 @@ void ad_eidolon_die2 ()
 void ad_eidolon_die1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_eidolon_die1, 6);
+	const FnFrame frame (fnum::ad_eidolon_die1);
 	const Ent self = game::self ();
 	// void() ad_eidolon_die1 = [ $crouch1, ad_eidolon_die2 ] {
 	QCPP_STATE(87.0f, G->ad_eidolon_die2);
@@ -1594,7 +1594,7 @@ void ad_eidolon_die1 ()
 void ad_eidolon_die ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_eidolon_die, 5);
+	const FnFrame frame (fnum::ad_eidolon_die);
 	const Ent self = game::self ();
 	// self.deadflag = ad_DEAD_DEAD;  // the rock finally crashed
 	self.set (&qfields::deadflag, G->VR_ATT_DAGGER_);
@@ -1615,7 +1615,7 @@ void ad_eidolon_die ()
 void ad_eidolon_free2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_eidolon_free2, 3);
+	const FnFrame frame (fnum::ad_eidolon_free2);
 	const Ent self = game::self ();
 	// if (self.health < 1) return;
 	if (self->health < 1.0f)
@@ -1645,7 +1645,7 @@ void ad_eidolon_free2 ()
 void ad_eidolon_free1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_eidolon_free1, 9);
+	const FnFrame frame (fnum::ad_eidolon_free1);
 	const Ent self = game::self ();
 	// void() ad_eidolon_free1 = [ $howl1, ad_eidolon_free2 ] {
 	QCPP_STATE(59.0f, G->ad_eidolon_free2);
@@ -1662,7 +1662,7 @@ void ad_eidolon_free1 ()
 void ad_eidolon_wakeup ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_eidolon_wakeup, 32);
+	const FnFrame frame (fnum::ad_eidolon_wakeup);
 	const Ent self = game::self ();
 	// self.use = ad_SUB_Null;   // No more triggers
 	self.set (&qfields::use, G->ad_SUB_Null);
@@ -1699,7 +1699,7 @@ void ad_eidolon_wakeup ()
 void ad_eidolon_start ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_eidolon_start, 13);
+	const FnFrame frame (fnum::ad_eidolon_start);
 	const Ent self = game::self ();
 	int t0;
 	// self.use = ad_SUB_Null;   // Suppress trigger events
@@ -1842,7 +1842,7 @@ void ad_eidolon_start ()
 void ad_monster_eidolon ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_eidolon, 1);
+	const FnFrame frame (fnum::ad_monster_eidolon);
 	const Ent self = game::self ();
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
 	F(OFS_RETURN) = qc::ad_monster_checkspawn();
@@ -2003,7 +2003,7 @@ void ad_monster_eidolon ()
 void ad_monster_eidolon_wavetrig ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_eidolon_wavetrig, 12);
+	const FnFrame frame (fnum::ad_monster_eidolon_wavetrig);
 	const Ent self = game::self ();
 	// self.ad_classtype = ad_CT_MONEIDOLONWAVE;
 	self.set (&qfields::ad_classtype, G->ad_CT_MONEIDOLONWAVE);

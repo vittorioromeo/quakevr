@@ -54,7 +54,7 @@ namespace qc
 void sphere_impact ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sphere_impact, 3);
+	const FnFrame frame (fnum::sphere_impact);
 	glm::vec3 v0, v1;
 	// if(other.health)
 	if (E(G->other)->health != 0.0f)
@@ -85,14 +85,14 @@ void sphere_impact ()
 void sphere_remove (int)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sphere_remove, 4);
+	const FnFrame frame (fnum::sphere_remove);
 	int theSphere;
 	// theSphere = find(world, classname, "Vengeance");
 	theSphere = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53700, "Vengeance"));
 	// while(theSphere != world)
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(theSphere != G->world.ofs ())) break;
 		// if(theSphere.owner == self)
 		if (E(theSphere)->owner == G->self)
@@ -119,7 +119,7 @@ void sphere_remove (int)
 void sphere_attack ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sphere_attack, 8);
+	const FnFrame frame (fnum::sphere_attack);
 	const Ent self = game::self ();
 	// self.solid = SOLID_TRIGGER;
 	self.set (&qfields::solid, G->TRUE_);
@@ -148,7 +148,7 @@ void sphere_attack ()
 void sphere_think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sphere_think, 3);
+	const FnFrame frame (fnum::sphere_think);
 	const Ent self = game::self ();
 	// if(self.shieldSoundTime < time)
 	if (self->shieldSoundTime < G->time)
@@ -213,7 +213,7 @@ void sphere_think ()
 void sphere_spawn ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sphere_spawn, 1);
+	const FnFrame frame (fnum::sphere_spawn);
 	const Ent self = game::self ();
 	int missile;
 	// missile = spawn();
@@ -252,7 +252,7 @@ The Vengeance Sphere. DEATHMATCH ONLY.
 void item_sphere ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::item_sphere, 5);
+	const FnFrame frame (fnum::item_sphere);
 	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/sphere.mdl", "sound/sphere/sphere.wav", "", ""), "Rogue")) { return; }

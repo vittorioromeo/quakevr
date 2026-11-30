@@ -219,7 +219,7 @@ void ED_ClearEdict (edict_t *e)
 	else
 		ED_RemoveFromFreeList (e);
 	memset (&e->v, 0, qcvm->progs->entityfields * 4);
-	e->thinkcost = 0; // QVR
+	e->thinkcount = 0; // QVR
 	e->thinkdefer = 0; // QVR
 	VR_EdictIndex_Touch (e); // QVR
 }
@@ -2678,7 +2678,6 @@ static void ED_Nomonsters_f (cvar_t *cvar)
 }
 
 static void PR_KnownStringsCheck_f (void);
-void PR_QCTime_f (void); // QVR: vr_qcexec_time (pr_exec.c)
 
 /*
 ===============
@@ -2694,11 +2693,7 @@ void PR_Init (void)
 		cmd->completion = ED_PrintEdict_Completion_f;
 	Cmd_AddCommand ("edicts", ED_PrintEdicts);
 	Cmd_AddCommand ("edictcount", ED_Count);
-	Cmd_AddCommand ("profile", PR_Profile_f);
-	Cmd_AddCommand ("profile_qc", PR_ProfileQC_f); // QVR: per-function time (vr_qcprofile)
 	Cmd_AddCommand ("pr_knownstrings_check", PR_KnownStringsCheck_f); // QVR: archive/ROUND25.md "norealloc"
-	Cvar_RegisterVariable (&vr_qcprofile);
-	Cmd_AddCommand ("vr_qcexec_time", PR_QCTime_f); // QVR: the game code's time a frame (pr_exec.c)
 	Cvar_RegisterVariable (&nomonsters);
 	Cvar_SetCallback (&nomonsters, ED_Nomonsters_f);
 	Cvar_RegisterVariable (&gamecfg);

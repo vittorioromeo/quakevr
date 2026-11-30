@@ -27,7 +27,6 @@
 #include "vr_hands.hpp"
 #include "vr_main.hpp"
 #include "vr_profile.hpp"
-#include "vr_progs.hpp"
 #include "vr_text3d.hpp"
 #include "vr_units.hpp"
 
@@ -296,20 +295,10 @@ void merge(Sum& into, const Sum& s)
     }
 }
 
-// QuakeC's costliest functions over a second, by the instructions they ran themselves (the VM's own count per function,
-// dfunction_t::profile: kept anyway). Their share of the instructions is about their share of "quakec"'s time.
-struct QcFunction
-{
-    za::String name;
-    double instructions;
-};
-
 struct Second
 {
     Sum sum;
     za::String map;
-    double qcInstructions{0.0};
-    za::Vector<QcFunction> qcTop; // the costliest few
 };
 
 constexpr int ringSize = 120; // seconds kept for vr_profile_report
@@ -324,10 +313,6 @@ za::I64 secondStart = 0;
 za::I64 halfStart = 0;
 za::I64 captureStart = 0; // the CSV capture's first second's start
 za::String mapNow = "none";
-
-// QuakeC's per-function counts when last read (sv.qcvm's; restarted when its progs change).
-za::Vector<int> qcLast;
-const void* qcProgs = nullptr;
 
 // ---- Files ----
 
@@ -389,56 +374,6 @@ bool panelPlaced = false;
     return 1000.0 / 90.0;
 }
 
-// ---- QuakeC's costliest functions ----
-
-void readQuakeC(Second& s)
-{
-    s.qcInstructions = 0.0;
-    s.qcTop.clear();
-    if(!sv.active || !sv.qcvm.progs || !sv.qcvm.functions)
-    {
-        qcProgs = nullptr;
-        return;
-    }
-    const int count = sv.qcvm.progs->numfunctions;
-    const bool fresh = qcProgs != sv.qcvm.progs || static_cast<int>(qcLast.size()) != count;
-    if(fresh)
-    {
-        qcLast.clear();
-        qcLast.resize(static_cast<za::SizeT>(count), 0);
-        qcProgs = sv.qcvm.progs;
-    }
-    struct Ran
-    {
-        int instructions;
-        int function;
-    };
-    za::Vector<Ran> ran;
-    for(int i = 1; i < count; i++)
-    {
-        const int now = sv.qcvm.functions[i].profile;
-        int delta = now - qcLast[i];
-        if(delta < 0)
-        {
-            delta = now; // the profile command cleared it
-        }
-        qcLast[i] = now;
-        if(delta > 0 && !fresh)
-        {
-            s.qcInstructions += delta;
-            ran.pushBack({delta, i});
-        }
-    }
-    constexpr za::SizeT keep = 8;
-    const za::SizeT n = za::min(keep, ran.size());
-    za::quickSort(ran.begin(), ran.end(), [](const Ran& a, const Ran& b) { return a.instructions > b.instructions; });
-    progs::ServerVm serverVm;
-    for(za::SizeT k = 0; k < n; k++)
-    {
-        s.qcTop.pushBack({PR_GetString(sv.qcvm.functions[ran[k].function].s_name), static_cast<double>(ran[k].instructions)});
-    }
-}
-
 // ---- The CSV capture (vr_profile_csv) ----
 
 void csvHeader(FILE* f)
@@ -473,7 +408,7 @@ void csvHeader(FILE* f)
     {
         fprintf(f, ",%s,%s_max", c, c);
     }
-    fprintf(f, ",qc_top\n");
+    fprintf(f, "\n");
 }
 
 void csvRow(const Second& s, double time)
@@ -526,13 +461,7 @@ void csvRow(const Second& s, double time)
     {
         fprintf(f, ",%.1f,%.0f", m.countSum[c] / frames, m.countMax[c]);
     }
-    za::String top;
-    for(za::SizeT k = 0; k < s.qcTop.size() && k < 5; k++)
-    {
-        qvr::strings::appendf(top, "%s%s %.0f%%", top.empty() ? "" : " ", s.qcTop[k].name.cStr(),
-            100.0 * s.qcTop[k].instructions / za::max(s.qcInstructions, 1.0));
-    }
-    fprintf(f, ",%s\n", top.cStr());
+    fprintf(f, "\n");
     fflush(f);
 }
 
@@ -635,39 +564,18 @@ void hitch(double periodMs, double hostMs, double budget, const int counts[Count
 // ---- Reading the sums ----
 
 // The last `seconds` seconds (the ring's, and the current second's so far).
-[[nodiscard]] Sum lastSeconds(double seconds, za::String& map, double& qcInstructions, za::Vector<QcFunction>& qcTop)
+[[nodiscard]] Sum lastSeconds(double seconds, za::String& map)
 {
     Sum s;
     Sum current = second; // this second so far
     current.seconds = za::max(0.0, nowSeconds() - static_cast<double>(secondStart) / 1e9);
     merge(s, current);
     map = mapNow;
-    qcInstructions = 0.0;
-    za::Vector<QcFunction> all;
     for(int k = 0; k < ringCount && s.seconds < seconds - 0.25; k++)
     {
         const Second& r = ring[(ringNext - 1 - k + ringSize) % ringSize];
         merge(s, r.sum);
-        qcInstructions += r.qcInstructions;
-        for(const QcFunction& q : r.qcTop)
-        {
-            auto it = za::findIf(all.begin(), all.end(), [&](const QcFunction& a) { return a.name == q.name; });
-            if(it != all.end())
-            {
-                it->instructions += q.instructions;
-            }
-            else
-            {
-                all.pushBack(q);
-            }
-        }
     }
-    za::quickSort(all.begin(), all.end(), [](const QcFunction& a, const QcFunction& b) { return a.instructions > b.instructions; });
-    if(all.size() > 6)
-    {
-        all.resize(6);
-    }
-    qcTop = ZA_MOVE(all);
     return s;
 }
 
@@ -708,9 +616,7 @@ void report_f()
     }
     const double seconds = Cmd_Argc() > 1 ? za::max(0.5, atof(Cmd_Argv(1))) : 5.0;
     za::String map;
-    double qcInstructions = 0.0;
-    za::Vector<QcFunction> qcTop;
-    const Sum s = lastSeconds(seconds, map, qcInstructions, qcTop);
+    const Sum s = lastSeconds(seconds, map);
     if(s.frames == 0)
     {
         Con_Printf("vr_profile_report: no frames yet\n");
@@ -770,17 +676,6 @@ void report_f()
     for(int c = 0; c < CountCount; c++)
     {
         Con_Printf(" %s %.0f/%.0f%s", countNames[c], s.countSum[c] / frames, s.countMax[c], c + 1 < CountCount ? "," : "\n");
-    }
-    if(qcInstructions > 0.0 && !qcTop.empty())
-    {
-        const double qcMs = s.cpuSum[sysIndex("quakec")] / frames;
-        Con_Printf("quakec by its own instructions (%.0f a frame; ~ms of quakec's %.3f):", qcInstructions / frames, qcMs);
-        for(za::SizeT k = 0; k < qcTop.size(); k++)
-        {
-            const double share = qcTop[k].instructions / qcInstructions;
-            Con_Printf(" %s %.0f%% (~%.3f)%s", qcTop[k].name.cStr(), 100.0 * share, share * qcMs,
-                k + 1 < qcTop.size() ? "," : "\n");
-        }
     }
     if(vr_profile_gpu.value == 0.f)
     {
@@ -1176,7 +1071,6 @@ void frameEnd(za::I64 now, za::I64 periodNs, za::I64 hostNs, const Counts& count
         Second& r = ring[ringNext];
         r.sum = second;
         r.map = mapNow;
-        readQuakeC(r);
         if(vr_profile_csv.value != 0.f)
         {
             if(csvPath.empty())
@@ -1222,7 +1116,6 @@ void start(za::I64 now)
     za::fill(frameViewCpu, za::I64{0});
     za::fill(frameGpu, 0.0);
     za::fill(frameViewGpu, 0.0);
-    qcProgs = nullptr;
     panelText.clear();
     panelBars.clear();
     panelPlaced = false;

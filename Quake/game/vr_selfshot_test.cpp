@@ -66,7 +66,7 @@ namespace qc
 void VR_SST_To (float s, float frames)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SST_To, 4);
+	const FnFrame frame (fnum::VR_SST_To);
 	// vr_sst_s = s;
 	G->vr_sst_s = s;
 	// vr_sst_wait = frames;
@@ -80,7 +80,7 @@ void VR_SST_To (float s, float frames)
 void VR_SST_End ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SST_End, 2);
+	const FnFrame frame (fnum::VR_SST_End);
 	bool t0;
 	// if(cvar_hget(cvarh_vr_selfshot_debug) >= 3)
 	t0 = qbi::cvar_hget(G->cvarh_vr_selfshot_debug) >= 3.0f;
@@ -103,7 +103,7 @@ void VR_SST_End ()
 // vr_selfshot_test.qc:52
 float VR_SST_Hp (int p)
 {
-	const FnFrame frame (fnum::VR_SST_Hp, 4);
+	const FnFrame frame (fnum::VR_SST_Hp);
 	// float(entity p) VR_SST_Hp = { return p.health + p.armorvalue; };
 	return E(p)->health + E(p)->armorvalue;
 }
@@ -112,7 +112,7 @@ float VR_SST_Hp (int p)
 void VR_SST_Mark (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SST_Mark, 3);
+	const FnFrame frame (fnum::VR_SST_Mark);
 	// vr_sst_hits0 = vr_ss_hits;
 	G->vr_sst_hits0 = G->vr_ss_hits;
 	// vr_sst_hp0 = VR_SST_Hp(p);
@@ -128,7 +128,7 @@ void VR_SST_Mark (int p)
 float VR_SST_Part (float xCase)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SST_Part, 2);
+	const FnFrame frame (fnum::VR_SST_Part);
 	// if(xCase == 0) { return QVR_SS_PART_OFF_HAND; }
 	if (xCase == 0.0f)
 	{
@@ -146,7 +146,7 @@ float VR_SST_Part (float xCase)
 // vr_selfshot_test.qc:70
 float VR_SST_Along (float xCase)
 {
-	const FnFrame frame (fnum::VR_SST_Along, 2);
+	const FnFrame frame (fnum::VR_SST_Along);
 	// if(xCase == 0) { return 0.6; }
 	if (xCase == 0.0f)
 	{
@@ -165,7 +165,7 @@ float VR_SST_Along (float xCase)
 int VR_SST_Name (float xCase)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SST_Name, 2);
+	const FnFrame frame (fnum::VR_SST_Name);
 	// if(xCase == 0) { return "off hand's palm"; }
 	if (xCase == 0.0f)
 	{
@@ -199,7 +199,7 @@ int VR_SST_Name (float xCase)
 int VR_SST_Flare (int p, glm::vec3 xFrom, glm::vec3 xDir)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SST_Flare, 4);
+	const FnFrame frame (fnum::VR_SST_Flare);
 	int oldSelf, f;
 	// entity oldSelf = self;
 	oldSelf = G->self.ofs ();
@@ -222,7 +222,7 @@ int VR_SST_Flare (int p, glm::vec3 xFrom, glm::vec3 xDir)
 int VR_SST_Nail (int p, glm::vec3 xFrom, glm::vec3 xDir)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SST_Nail, 5);
+	const FnFrame frame (fnum::VR_SST_Nail);
 	int oldSelf, n;
 	// entity oldSelf = self;
 	oldSelf = G->self.ofs ();
@@ -244,7 +244,7 @@ int VR_SST_Nail (int p, glm::vec3 xFrom, glm::vec3 xDir)
 void VR_SST_Shoot (int p, glm::vec3 xDir)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SST_Shoot, 7);
+	const FnFrame frame (fnum::VR_SST_Shoot);
 	int oldSelf;
 	// entity oldSelf = self;
 	oldSelf = G->self.ofs ();
@@ -261,7 +261,7 @@ void VR_SST_Shoot (int p, glm::vec3 xDir)
 void VR_SST_Aimed (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SST_Aimed, 2);
+	const FnFrame frame (fnum::VR_SST_Aimed);
 	float t1 = F(77533); // (read before written on a path: the VM's slot)
 	float part, ternary, ternary_77513, fh, headDmg, want, ternary_77523, frame0, firstFinished, firstFrame, fa, f, t0;
 	int n, ternary_77512, grunt, firstNoise, guest;
@@ -631,7 +631,7 @@ void VR_SST_Aimed (int p)
 int VR_SST_Pose (float xCase)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SST_Pose, 2);
+	const FnFrame frame (fnum::VR_SST_Pose);
 	// if(xCase == 0) { return "vr_mock_hand main 0.2 1.2 -0.4 70 0 0; vr_mock_hand off -0.25 1.0 -0.2 70 0 0"; } // one hand forward
 	if (xCase == 0.0f)
 	{
@@ -690,7 +690,7 @@ int VR_SST_Pose (float xCase)
 void VR_SST_FireHand (int p, float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SST_FireHand, 4);
+	const FnFrame frame (fnum::VR_SST_FireHand);
 	int oldSelf, n;
 	glm::vec3 fwd, muzzle;
 	// entity oldSelf = self;
@@ -720,7 +720,7 @@ void VR_SST_FireHand (int p, float xHand)
 void VR_SST_Ordinary (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SST_Ordinary, 2);
+	const FnFrame frame (fnum::VR_SST_Ordinary);
 	float before, aOn, bOn, t0;
 	int mainNail, a, b;
 	// if(vr_sst_s == 0)
@@ -816,7 +816,7 @@ void VR_SST_Ordinary (int p)
 void VR_SelfShotTest_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SelfShotTest_Frame, 2);
+	const FnFrame frame (fnum::VR_SelfShotTest_Frame);
 	float ask;
 	int p, oldSelf;
 	// float ask = cvar_hget(cvarh_vr_selfshot_test);

@@ -65,7 +65,7 @@ namespace qc
 void VR_AGPT2_Print (int s)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGPT2_Print, 3);
+	const FnFrame frame (fnum::VR_AGPT2_Print);
 	// void(string s) VR_AGPT2_Print = { bprint(sprintf("agparry: %s\n", s)); };
 	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(73013, "agparry: %s\n"), s));
 }
@@ -74,7 +74,7 @@ void VR_AGPT2_Print (int s)
 void VR_AGPT2_Check (int what, float ok)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGPT2_Check, 5);
+	const FnFrame frame (fnum::VR_AGPT2_Check);
 	int tag;
 	// string tag = vr_test_tag;
 	tag = G->vr_test_tag.id ();
@@ -91,7 +91,7 @@ void VR_AGPT2_Check (int what, float ok)
 void VR_AGPT2_Hold (int g_)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGPT2_Hold, 17);
+	const FnFrame frame (fnum::VR_AGPT2_Hold);
 	// g.think = SUB_Null;
 	Ent (g_).set (&qfields::think, G->SUB_Null);
 	// g.nextthink = -1;
@@ -115,7 +115,7 @@ void VR_AGPT2_Hold (int g_)
 float VR_AGPT2_Miss (int g_, glm::vec3 c0, glm::vec3 c1, glm::vec3 along)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGPT2_Miss, 2);
+	const FnFrame frame (fnum::VR_AGPT2_Miss);
 	float best, k;
 	glm::vec3 c;
 	// VR_AG_WeaponLine(g.vr_ag_prop);
@@ -126,7 +126,7 @@ float VR_AGPT2_Miss (int g_, glm::vec3 c0, glm::vec3 c1, glm::vec3 along)
 	k = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(k <= 8.0f)) break;
 		// vector c = c0 + (c1 - c0) * (k / 8);
 		c = c0 + ((c1 - c0) * (k / 8.0f));
@@ -144,7 +144,7 @@ float VR_AGPT2_Miss (int g_, glm::vec3 c0, glm::vec3 c1, glm::vec3 along)
 float VR_AGPT2_Blow (int g_, glm::vec3 c0, glm::vec3 c1, glm::vec3 along, glm::vec3 at)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGPT2_Blow, 7);
+	const FnFrame frame (fnum::VR_AGPT2_Blow);
 	float mult, h0;
 	int p, oldself, b;
 	glm::vec3 dir;
@@ -193,7 +193,7 @@ float VR_AGPT2_Blow (int g_, glm::vec3 c0, glm::vec3 c1, glm::vec3 along, glm::v
 // vr_armedgrunt_parry_test.qc:92
 glm::vec3 VR_AGPT2_At (int g_, glm::vec3 l)
 {
-	const FnFrame frame (fnum::VR_AGPT2_At, 2);
+	const FnFrame frame (fnum::VR_AGPT2_At);
 	glm::vec3 v0;
 	// vector(entity g, vector l) VR_AGPT2_At = { VR_AGP_Body(g); return g.origin + VR_AGP_ToWorld(l); };
 	qc::VR_AGP_Body(g_);
@@ -206,7 +206,7 @@ glm::vec3 VR_AGPT2_At (int g_, glm::vec3 l)
 float VR_AGPT2_WeaponBlow (int g_)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGPT2_WeaponBlow, 2);
+	const FnFrame frame (fnum::VR_AGPT2_WeaponBlow);
 	float miss, d;
 	glm::vec3 mid, along, side, at;
 	// VR_AG_WeaponLine(g.vr_ag_prop);
@@ -244,7 +244,7 @@ float VR_AGPT2_WeaponBlow (int g_)
 void VR_AGPT2_End ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGPT2_End, 3);
+	const FnFrame frame (fnum::VR_AGPT2_End);
 	float t0;
 	int p, tag;
 	// entity p = vr_agt_player;
@@ -286,7 +286,7 @@ void VR_AGPT2_End ()
 void VR_AGPar_Test ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGPar_Test, 4);
+	const FnFrame frame (fnum::VR_AGPar_Test);
 	float t6 = F(87702); // (read before written on a path: the VM's slot)
 	float d1, kept, d2, hz, ternary, y, off, ternary_77287, miss, d, d5, able, h0, d7, kept7, t0;
 	int p, g_, lying, what, oldself, o, oldself2, t1;
@@ -454,7 +454,7 @@ void VR_AGPar_Test ()
 			off = 6.0f;
 			for (;;)
 			{
-				frame.loop (2);
+				frame.loop ();
 				if (!(off <= 10.0f)) break;
 				// y = wl_y < 0 ? off : -off;
 				if (wl.y < 0.0f)

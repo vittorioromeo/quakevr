@@ -49,7 +49,7 @@ namespace qc
 // vr_ad_guns_defs.qc:15
 float VR_IsADGun (float wid)
 {
-	const FnFrame frame (fnum::VR_IsADGun, 4);
+	const FnFrame frame (fnum::VR_IsADGun);
 	// return wid >= WID_ADROCKET && wid <= WID_ADCROSSBOW;
 	return (wid >= 20.0f) && (wid <= 28.0f);
 }
@@ -58,7 +58,7 @@ float VR_IsADGun (float wid)
 float VR_ADGun_Available ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ADGun_Available, 2);
+	const FnFrame frame (fnum::VR_ADGun_Available);
 	float t0;
 	// return cvar_hget(cvarh_vr_ad_mounted) != 0;
 	t0 = qbi::cvar_hget(G->cvarh_vr_ad_mounted) != 0.0f;
@@ -69,7 +69,7 @@ float VR_ADGun_Available ()
 int VR_ADGun_Key (float wid)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ADGun_Key, 2);
+	const FnFrame frame (fnum::VR_ADGun_Key);
 	// if(wid == WID_ADROCKET)     { return "rocket"; }
 	if (wid == 20.0f)
 	{
@@ -113,7 +113,7 @@ int VR_ADGun_Key (float wid)
 float VR_ADGun_Value (float wid, int what)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ADGun_Value, 2);
+	const FnFrame frame (fnum::VR_ADGun_Value);
 	// return cvar(sprintf("vr_adgun_%s_%s", VR_ADGun_Key(wid), what));
 	I(OFS_RETURN) = qc::VR_ADGun_Key(wid);
 	return QBUILTINF(qb::cvar, QBUILTINF(qb::sprintf, QSTR(53566, "vr_adgun_%s_%s"), F(OFS_RETURN), what));
@@ -123,7 +123,7 @@ float VR_ADGun_Value (float wid, int what)
 int VR_ADGun_Name (float wid)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ADGun_Name, 2);
+	const FnFrame frame (fnum::VR_ADGun_Name);
 	// if(wid == WID_ADROCKET)     { return "Rocket Soldier's Launcher"; }
 	if (wid == 20.0f)
 	{
@@ -167,7 +167,7 @@ int VR_ADGun_Name (float wid)
 int VR_ADGun_Model (float wid)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ADGun_Model, 2);
+	const FnFrame frame (fnum::VR_ADGun_Model);
 	// if(wid == WID_ADROCKET)     { return "progs/v_gruntgun.mdl#adv0"; }
 	if (wid == 20.0f)
 	{
@@ -211,7 +211,7 @@ int VR_ADGun_Model (float wid)
 float VR_ADGun_ClipSize (float wid)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ADGun_ClipSize, 4);
+	const FnFrame frame (fnum::VR_ADGun_ClipSize);
 	// if(wid == WID_ADPYRO || wid == WID_ADFUMIGATOR)
 	if ((wid == 26.0f) || (wid == 27.0f))
 	{
@@ -228,7 +228,7 @@ float VR_ADGun_ClipSize (float wid)
 float VR_SwordKind_DamageMult (float xFlags)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SwordKind_DamageMult, 2);
+	const FnFrame frame (fnum::VR_SwordKind_DamageMult);
 	float ternary, t0;
 	// return VR_ADMelee_Kind(xFlags) == VR_SWORDKIND_DAGGER ? cvar_hget(cvarh_vr_dagger_damage) : 1;
 	F(OFS_RETURN) = qc::VR_ADMelee_Kind(xFlags);
@@ -246,7 +246,7 @@ float VR_SwordKind_DamageMult (float xFlags)
 float VR_ADMelee_Kind (float xFlags)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ADMelee_Kind, 3);
+	const FnFrame frame (fnum::VR_ADMelee_Kind);
 	// return floor((xFlags & QVR_WPNFLAG_SWORD_KIND) / QVR_WPNFLAG_SWORD_KIND_UNIT);
 	return qbi::floor((float)((int)xFlags & (int)G->QVR_WPNFLAG_SWORD_KIND_) / G->QVR_VRBITS0_MAINHAND_RELOADING_);
 }
@@ -255,7 +255,7 @@ float VR_ADMelee_Kind (float xFlags)
 float VR_ADMelee_Flags (float xKind)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ADMelee_Flags, 2);
+	const FnFrame frame (fnum::VR_ADMelee_Flags);
 	// return xKind * QVR_WPNFLAG_SWORD_KIND_UNIT;
 	return xKind * G->QVR_VRBITS0_MAINHAND_RELOADING_;
 }
@@ -264,7 +264,7 @@ float VR_ADMelee_Flags (float xKind)
 float VR_ADMelee_Flail (float xKind)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ADMelee_Flail, 2);
+	const FnFrame frame (fnum::VR_ADMelee_Flail);
 	// return xKind == VR_ADMELEE_FLAIL;
 	return xKind == G->IID_WETSUIT_;
 }
@@ -273,7 +273,7 @@ float VR_ADMelee_Flail (float xKind)
 float VR_ADMelee_Heavy (float xKind)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ADMelee_Heavy, 6);
+	const FnFrame frame (fnum::VR_ADMelee_Heavy);
 	float t0;
 	// return xKind == VR_ADMELEE_HAMMER || xKind == VR_ADMELEE_MACE || xKind == VR_ADMELEE_PHANTOM;
 	t0 = (xKind == G->AID_LAVA_NAILS_) || (xKind == G->QVR_HS_RIGHT_HIP_HOLSTER_);
@@ -284,7 +284,7 @@ float VR_ADMelee_Heavy (float xKind)
 float VR_ADMelee_Blunt (float xKind)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ADMelee_Blunt, 4);
+	const FnFrame frame (fnum::VR_ADMelee_Blunt);
 	// return xKind == VR_ADMELEE_HAMMER || xKind == VR_ADMELEE_MACE;
 	return (xKind == G->AID_LAVA_NAILS_) || (xKind == G->QVR_HS_RIGHT_HIP_HOLSTER_);
 }
@@ -293,7 +293,7 @@ float VR_ADMelee_Blunt (float xKind)
 float VR_ADMelee_Holsterable (float xKind)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ADMelee_Holsterable, 10);
+	const FnFrame frame (fnum::VR_ADMelee_Holsterable);
 	float t0;
 	// return xKind != VR_ADMELEE_HAMMER && xKind != VR_ADMELEE_MACE && xKind != VR_ADMELEE_PHANTOM &&
 	t0 = (xKind != G->AID_LAVA_NAILS_) && (xKind != G->QVR_HS_RIGHT_HIP_HOLSTER_);
@@ -307,7 +307,7 @@ float VR_ADMelee_Holsterable (float xKind)
 int VR_ADMelee_Model (float xKind)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ADMelee_Model, 2);
+	const FnFrame frame (fnum::VR_ADMelee_Model);
 	float t0;
 	int ternary;
 	// if(xKind == VR_SWORDKIND_DAGGER)
@@ -395,7 +395,7 @@ int VR_ADMelee_Model (float xKind)
 int VR_ADMelee_Name (float xKind)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ADMelee_Name, 2);
+	const FnFrame frame (fnum::VR_ADMelee_Name);
 	// if(xKind == VR_SWORDKIND_DAGGER) { return "Dagger"; }
 	if (xKind == G->IID_EMPATHY_SHIELDS_)
 	{

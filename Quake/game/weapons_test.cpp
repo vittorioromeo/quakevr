@@ -85,7 +85,7 @@ namespace qc
 float VR_Test_HitRay (int xTarget, glm::vec3 xFrom, glm::vec3 xTo, float xFlags)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Test_HitRay, 5);
+	const FnFrame frame (fnum::VR_Test_HitRay);
 	// traceline(xFrom, xTo, xFlags, self);
 	QBUILTIN(qb::traceline, xFrom, xTo, xFlags, G->self);
 	// return trace_ent == xTarget;
@@ -96,7 +96,7 @@ float VR_Test_HitRay (int xTarget, glm::vec3 xFrom, glm::vec3 xTo, float xFlags)
 void VR_Test_HitsMode (int t)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Test_HitsMode, 13);
+	const FnFrame frame (fnum::VR_Test_HitsMode);
 	const Ent self = game::self ();
 	float halfw, halfh, gunFlags, onC, behindC, onB, meleeC, meleeB, thrownC, thrownB, grappleC, grappleB, k, sx, sz, mt, heads, headOn, chestOn, chestHead, chestLimb, chestLegs, meleeHeadOn, meleeHeads, mb, hasHead, yaw, a, mt_77555, reg, t11;
 	int mode;
@@ -139,7 +139,7 @@ void VR_Test_HitsMode (int t)
 	k = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(k < 6.0f)) break;
 		// float sx = 1, sz = 1;
 		sx = 1.0f;
@@ -275,7 +275,7 @@ void VR_Test_HitsMode (int t)
 	k = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(k < 24.0f)) break;
 		// float a = k * (3.14159265 * 2 / 24);
 		a = k * 0.261799395f;
@@ -375,7 +375,7 @@ void VR_Test_HitsMode (int t)
 void VR_Test_Hits ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Test_Hits, 3);
+	const FnFrame frame (fnum::VR_Test_Hits);
 	float t0;
 	int t, e;
 	glm::vec3 at;
@@ -387,7 +387,7 @@ void VR_Test_Hits ()
 	// while(e)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if((e.flags & FL_MONSTER) && e != self)
 		t0 = (float)((int)E(e)->flags & (int)G->FL_MONSTER_);
@@ -417,7 +417,7 @@ void VR_Test_Hits ()
 	// while(e)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if((e.flags & FL_MONSTER) && e != self && vlen(e.origin - at) < 64)
 		t0 = (float)((int)E(e)->flags & (int)G->FL_MONSTER_);
@@ -443,7 +443,7 @@ void VR_Test_Hits ()
 void VR_Test_MissileTouch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Test_MissileTouch, 2);
+	const FnFrame frame (fnum::VR_Test_MissileTouch);
 	// if(other == vr_test_target) { vr_test_on++; }
 	if (G->other == G->vr_test_target)
 	{
@@ -475,7 +475,7 @@ void VR_Test_MissileTouch ()
 void VR_Test_Missiles (float xRockets)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Test_Missiles, 3);
+	const FnFrame frame (fnum::VR_Test_Missiles);
 	const Ent self = game::self ();
 	float halfw, halfh, k, sx, sz, t6;
 	int t, e, m, kind;
@@ -487,7 +487,7 @@ void VR_Test_Missiles (float xRockets)
 	// while(e)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if((e.flags & FL_MONSTER) && e != self) { t = e; }
 		t6 = (float)((int)E(e)->flags & (int)G->FL_MONSTER_);
@@ -617,7 +617,7 @@ void VR_Test_Missiles (float xRockets)
 void VR_Test_MissilesReport ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Test_MissilesReport, 3);
+	const FnFrame frame (fnum::VR_Test_MissilesReport);
 	int what;
 	// string what = "nothing";
 	what = QSTR(54842, "nothing");
@@ -643,7 +643,7 @@ void VR_Test_MissilesReport ()
 int VR_Test_Fire (float xKind, glm::vec3 xAt)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Test_Fire, 5);
+	const FnFrame frame (fnum::VR_Test_Fire);
 	glm::vec3 from, dir;
 	// vector from = self.origin + self.view_ofs;
 	from = E(G->self)->origin + E(G->self)->view_ofs;
@@ -657,7 +657,7 @@ int VR_Test_Fire (float xKind, glm::vec3 xAt)
 int VR_Test_FireFrom (float xKind, glm::vec3 from, glm::vec3 dir)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Test_FireFrom, 2);
+	const FnFrame frame (fnum::VR_Test_FireFrom);
 	float t0;
 	int what, m;
 	glm::vec3 v0, v1;
@@ -793,7 +793,7 @@ s224802:
 void VR_GrenShot_TestShoot ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_GrenShot_TestShoot, 4);
+	const FnFrame frame (fnum::VR_GrenShot_TestShoot);
 	float bestDist, kind, t0, t1;
 	int best, e;
 	glm::vec3 at;
@@ -805,7 +805,7 @@ void VR_GrenShot_TestShoot ()
 	e = QBUILTINI(qb::nextent, G->world);
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if(VR_GrenShot_Is(e) && e.takedamage && vlen(e.origin - self.origin) < bestDist)
 		t0 = qc::VR_GrenShot_Is(e);
@@ -851,7 +851,7 @@ void VR_GrenShot_TestShoot ()
 void VR_Test_HeldProp (float xPick, float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Test_HeldProp, 2);
+	const FnFrame frame (fnum::VR_Test_HeldProp);
 	const Ent self = game::self ();
 	float t1 = F(82555); // (read before written on a path: the VM's slot)
 	float crateDist, heldDist, t0;
@@ -892,7 +892,7 @@ void VR_Test_HeldProp (float xPick, float xHand)
 		crateE = QBUILTINI(qb::nextent, G->world);
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!crateE) break;
 			// if(VR_Crate_Is(crateE) && crateE.carry_player == world && vlen(crateE.origin - self.origin) < crateDist)
 			t0 = qc::VR_Crate_Is(crateE);
@@ -969,7 +969,7 @@ void VR_Test_HeldProp (float xPick, float xHand)
 	heldE = QBUILTINI(qb::find, G->world, fld::classname, heldClass);
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!heldE) break;
 		// if(heldE.carry_player == world && heldE.model != string_null && vlen(heldE.origin - self.origin) < heldDist)
 		t0 = E(heldE)->carry_player == G->world;
@@ -1021,7 +1021,7 @@ void VR_Test_HeldProp (float xPick, float xHand)
 void VR_GrenShot_TestDud ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_GrenShot_TestDud, 3);
+	const FnFrame frame (fnum::VR_GrenShot_TestDud);
 	const Ent self = game::self ();
 	float t1 = F(82583); // (read before written on a path: the VM's slot)
 	float t0;
@@ -1097,7 +1097,7 @@ void VR_GrenShot_TestDud ()
 void VR_Test_CrateCover ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Test_CrateCover, 4);
+	const FnFrame frame (fnum::VR_Test_CrateCover);
 	float yaw;
 	int player, cover, grunt;
 	glm::vec3 fwd, right, at, from, v0;
@@ -1158,7 +1158,7 @@ void VR_Test_CrateCover ()
 void VR_Test_CrateCoverReport ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Test_CrateCoverReport, 4);
+	const FnFrame frame (fnum::VR_Test_CrateCoverReport);
 	float sees, t1;
 	int t2 = I(82583); // (read before written on a path: the VM's slot)
 	int player, grunt, msg, ternary, ternary_77507;
@@ -1224,7 +1224,7 @@ void VR_Test_CrateCoverReport ()
 float VR_TestSpawn_FacingYaw (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TestSpawn_FacingYaw, 2);
+	const FnFrame frame (fnum::VR_TestSpawn_FacingYaw);
 	float f, ternary, t0;
 	// float f = cvar_hget(cvarh_vr_test_spawn_facing);
 	f = qbi::cvar_hget(G->cvarh_vr_test_spawn_facing);
@@ -1263,7 +1263,7 @@ float VR_TestSpawn_FacingYaw (int p)
 void VR_Test_Fling ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Test_Fling, 4);
+	const FnFrame frame (fnum::VR_Test_Fling);
 	float best, half, speed, t0, t1;
 	int p, target, e, prop, ternary, t3;
 	glm::vec3 mid, dir, at, vel;
@@ -1283,7 +1283,7 @@ void VR_Test_Fling ()
 		e = QBUILTINI(qb::nextent, G->world);
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(e != G->world.ofs ())) break;
 			// if(e.flags & FL_MONSTER && e.health > 0 && vlen(e.origin - p.origin) < best)
 			t0 = (float)((int)E(e)->flags & (int)G->FL_MONSTER_);
@@ -1316,7 +1316,7 @@ void VR_Test_Fling ()
 	e = QBUILTINI(qb::nextent, G->world);
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(e != G->world.ofs ())) break;
 		// if(e.vr_rigid && e.carry_player == world && (e.touch == forcegrabbable_touch || e.vr_impact) &&
 		t0 = E(e)->vr_rigid;
@@ -1432,7 +1432,7 @@ void VR_Test_Fling ()
 void VR_Throw_Test2H_Print ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Throw_Test2H_Print, 8);
+	const FnFrame frame (fnum::VR_Throw_Test2H_Print);
 	float t0, t1, t2;
 	int g_, p;
 	// entity g = self;
@@ -1471,7 +1471,7 @@ void VR_Throw_Test2H_Print ()
 void VR_Throw_Test2H ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Throw_Test2H, 2);
+	const FnFrame frame (fnum::VR_Throw_Test2H);
 	const Ent self = game::self ();
 	float t1;
 	int g_, t0;
@@ -1526,7 +1526,7 @@ void VR_Throw_Test2H ()
 void VR_Throw_TestUp ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Throw_TestUp, 4);
+	const FnFrame frame (fnum::VR_Throw_TestUp);
 	const Ent self = game::self ();
 	float best, t0, t2;
 	int prop, e;
@@ -1539,7 +1539,7 @@ void VR_Throw_TestUp ()
 	e = QBUILTINI(qb::nextent, G->world);
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(e != G->world.ofs ())) break;
 		// if(e.vr_rigid && e.carry_player == world && (e.touch == forcegrabbable_touch || e.vr_impact) &&
 		t0 = E(e)->vr_rigid;

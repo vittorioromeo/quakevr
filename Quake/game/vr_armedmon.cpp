@@ -54,7 +54,7 @@ namespace qc
 // vr_armedmon.qc:47
 void ArrayGet_vr_am_rund (float __indexg)
 {
-	QCPP_ENTERF(25007, 2);
+	QCPP_ENTERF(25007);
 	// float vr_am_rund[8];        // ... each frame's step (its own run's)
 	if (!(__indexg < 0.0f))
 	{
@@ -103,7 +103,7 @@ void ArrayGet_vr_am_rund (float __indexg)
 void VR_AM_AfterLoad ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AM_AfterLoad, 2);
+	const FnFrame frame (fnum::VR_AM_AfterLoad);
 	// vr_am_filled = 0;
 	G->vr_am_filled = 0.0f;
 	// };
@@ -113,7 +113,7 @@ void VR_AM_AfterLoad ()
 void VR_AM_Row (float k)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AM_Row, 2);
+	const FnFrame frame (fnum::VR_AM_Row);
 	// if(k >= VR_AM_DGUARD && !cvar_hget(cvarh_vr_ad_mounted))
 	if (k >= G->QVR_HS_RIGHT_SHOULDER_HOLSTER_ && !qbi::cvar_hget(G->cvarh_vr_ad_mounted))
 	{
@@ -652,7 +652,7 @@ void VR_AM_Row (float k)
 float VR_AM_Resolve (float k)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AM_Resolve, 2);
+	const FnFrame frame (fnum::VR_AM_Resolve);
 	float ternary;
 	// return (k >= VR_AM_DGUARD && !cvar_hget(cvarh_vr_ad_mounted)) ? VR_AM_KNIGHT : k;
 	if (k >= G->QVR_HS_RIGHT_SHOULDER_HOLSTER_ && !qbi::cvar_hget(G->cvarh_vr_ad_mounted))
@@ -669,7 +669,7 @@ float VR_AM_Resolve (float k)
 // weapon, a bayonet's thrust) take the crossbow knight's own keys too (qcidiom1: before, 4 for both AD knights here).
 float VR_AM_PoseKind (float k)
 {
-	const FnFrame frame (fnum::VR_AM_PoseKind, 2);
+	const FnFrame frame (fnum::VR_AM_PoseKind);
 	k = qc::VR_AM_Resolve(k); // (without AD's data: the knight's)
 	if (k >= VR_AGK_KIND_ADCROSSBOW)
 	{
@@ -686,7 +686,7 @@ float VR_AM_PoseKind (float k)
 float VR_AM_KnightBody (float k)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AM_KnightBody, 4);
+	const FnFrame frame (fnum::VR_AM_KnightBody);
 	// return k == VR_AM_KNIGHT || k >= VR_AM_DGUARD;
 	return (k == G->VR_ATT_DAGGER_) || (k >= G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 }
@@ -695,7 +695,7 @@ float VR_AM_KnightBody (float k)
 float VR_AM_HasSpell (int m)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AM_HasSpell, 2);
+	const FnFrame frame (fnum::VR_AM_HasSpell);
 	// VR_AM_Row(m.vr_ag_kind);
 	qc::VR_AM_Row(E(m)->vr_ag_kind);
 	// return vr_am_spell != SUB_Null;
@@ -706,7 +706,7 @@ float VR_AM_HasSpell (int m)
 glm::vec3 VR_AM_Hand (int g_)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AM_Hand, 2);
+	const FnFrame frame (fnum::VR_AM_Hand);
 	glm::vec3 h, v0;
 	// VR_AM_Row(g.vr_ag_kind);
 	qc::VR_AM_Row(E(g_)->vr_ag_kind);
@@ -723,7 +723,7 @@ glm::vec3 VR_AM_Hand (int g_)
 glm::vec3 VR_AM_GunRear (int g_)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AM_GunRear, 2);
+	const FnFrame frame (fnum::VR_AM_GunRear);
 	glm::vec3 v0;
 	// VR_AM_Row(g.vr_ag_kind);
 	qc::VR_AM_Row(E(g_)->vr_ag_kind);
@@ -738,7 +738,7 @@ glm::vec3 VR_AM_GunRear (int g_)
 glm::vec3 VR_AM_GunMuzzle (int g_)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AM_GunMuzzle, 2);
+	const FnFrame frame (fnum::VR_AM_GunMuzzle);
 	glm::vec3 v0;
 	// VR_AM_Row(g.vr_ag_kind);
 	qc::VR_AM_Row(E(g_)->vr_ag_kind);
@@ -753,7 +753,7 @@ glm::vec3 VR_AM_GunMuzzle (int g_)
 glm::vec3 VR_AM_GunUp (int g_)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AM_GunUp, 2);
+	const FnFrame frame (fnum::VR_AM_GunUp);
 	glm::vec3 v0;
 	// VR_AM_Row(g.vr_ag_kind);
 	qc::VR_AM_Row(E(g_)->vr_ag_kind);
@@ -768,7 +768,7 @@ glm::vec3 VR_AM_GunUp (int g_)
 glm::vec3 VR_AM_Fit (int g_, glm::vec3 l)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AM_Fit, 2);
+	const FnFrame frame (fnum::VR_AM_Fit);
 	glm::vec3 o;
 	// VR_AM_Row(g.vr_ag_kind);
 	qc::VR_AM_Row(E(g_)->vr_ag_kind);
@@ -786,7 +786,7 @@ glm::vec3 VR_AM_Fit (int g_, glm::vec3 l)
 void VR_AM_Anim (float a, float i, int next)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AM_Anim, 2);
+	const FnFrame frame (fnum::VR_AM_Anim);
 	const Ent self = game::self ();
 	float f, t0;
 	// VR_AM_Row(self.vr_ag_kind);
@@ -838,7 +838,7 @@ void VR_AM_Anim (float a, float i, int next)
 float VR_AM_RunStep (float i)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AM_RunStep, 2);
+	const FnFrame frame (fnum::VR_AM_RunStep);
 	const Ent self = game::self ();
 	// float(float i) VR_AM_RunStep = { VR_AM_Row(self.vr_ag_kind); return vr_am_rund[i]; };
 	qc::VR_AM_Row(self->vr_ag_kind);
@@ -849,7 +849,7 @@ float VR_AM_RunStep (float i)
 float VR_AM_StandFrame (int g_, float n)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AM_StandFrame, 2);
+	const FnFrame frame (fnum::VR_AM_StandFrame);
 	float t0;
 	// VR_AM_Row(g.vr_ag_kind);
 	qc::VR_AM_Row(E(g_)->vr_ag_kind);
@@ -863,7 +863,7 @@ float VR_AM_StandFrame (int g_, float n)
 float VR_AM_Holds (int g_, float c)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AM_Holds, 2);
+	const FnFrame frame (fnum::VR_AM_Holds);
 	// VR_AM_Row(g.vr_ag_kind);
 	qc::VR_AM_Row(E(g_)->vr_ag_kind);
 	// return (vr_am_classes & (1 << c)) != 0;
@@ -875,7 +875,7 @@ float VR_AM_Holds (int g_, float c)
 float VR_AM_Takes (int g_, float wid)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AM_Takes, 2);
+	const FnFrame frame (fnum::VR_AM_Takes);
 	float c, ranged, t0;
 	int ternary;
 	// float c = VR_AG_Class(wid);
@@ -911,7 +911,7 @@ float VR_AM_Takes (int g_, float wid)
 int VR_AM_Pain (int g_)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AM_Pain, 2);
+	const FnFrame frame (fnum::VR_AM_Pain);
 	int ternary;
 	bool t0;
 	// VR_AM_Row(g.vr_ag_kind);

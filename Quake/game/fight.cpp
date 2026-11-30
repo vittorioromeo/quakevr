@@ -1,6 +1,7 @@
 // fight.cpp -- the game code of QuakeC's fight.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "vr/vr_tracy.h" // (QVR_TRACY_SCOPE: the game functions' zones)
 #include "decls/base.h"
 #include "decls/combat.h"
 #include "decls/orig_mon_knight.h"
@@ -80,7 +81,7 @@ namespace qc
 // fight.qc:17
 void knight_attack ()
 {
-	const FnFrame frame (fnum::knight_attack, 10);
+	const FnFrame frame (fnum::knight_attack);
 	const Ent self = game::self ();
 	float len;
 	glm::vec3 v0;
@@ -104,8 +105,9 @@ void knight_attack ()
 // fight.qc:40
 float CheckAttack ()
 {
+	QVR_TRACY_SCOPE (tracyZone, "game: CheckAttack");
 	QCPP_VM ();
-	const FnFrame frame (fnum::CheckAttack, 6);
+	const FnFrame frame (fnum::CheckAttack);
 	float t1 = F(78200); // (read before written on a path: the VM's slot)
 	float chance, ternary, t0;
 	int targ;
@@ -270,7 +272,7 @@ float CheckAttack ()
 void ai_face ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ai_face, 2);
+	const FnFrame frame (fnum::ai_face);
 	const Ent self = game::self ();
 	// self.ideal_yaw = vectoyaw(VR_AI_Origin(self.enemy) - self.origin);
 	QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(self->enemy.bits ())));
@@ -284,7 +286,7 @@ void ai_face ()
 // fight.qc:154
 float VR_MeleeSpace_Sq (float d)
 {
-	const FnFrame frame (fnum::VR_MeleeSpace_Sq, 2);
+	const FnFrame frame (fnum::VR_MeleeSpace_Sq);
 	float ternary;
 	// float(float d) VR_MeleeSpace_Sq = { return d < 0 ? -d * d : d * d; };
 	if (d < 0.0f)
@@ -299,7 +301,7 @@ float VR_MeleeSpace_Sq (float d)
 // fight.qc:156
 float VR_MeleeSpace_Gap (glm::vec3 h, glm::vec3 o)
 {
-	const FnFrame frame (fnum::VR_MeleeSpace_Gap, 8);
+	const FnFrame frame (fnum::VR_MeleeSpace_Gap);
 	const Ent self = game::self ();
 	float dx, dy, lo, hi, ternary, ternary_77510, ternary_77511;
 	// lo = o_x + self.mins_x - h_x;
@@ -362,7 +364,7 @@ float VR_MeleeSpace_Gap (glm::vec3 h, glm::vec3 o)
 void VR_MeleeSpace_Step (glm::vec3 before)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MeleeSpace_Step, 3);
+	const FnFrame frame (fnum::VR_MeleeSpace_Step);
 	const Ent self = game::self ();
 	float space, keep, f, lo, hi, i, t1, t2;
 	int p;
@@ -432,7 +434,7 @@ void VR_MeleeSpace_Step (glm::vec3 before)
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < 6.0f)) break;
 		// f = (lo + hi) * 0.5;
 		f = (lo + hi) * 0.5f;
@@ -461,7 +463,7 @@ void VR_MeleeSpace_Step (glm::vec3 before)
 float VR_MeleeArc_On ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MeleeArc_On, 2);
+	const FnFrame frame (fnum::VR_MeleeArc_On);
 	const Ent self = game::self ();
 	float t0, t1;
 	// return cvar_hget(cvarh_vr_enemy_melee_arc) && self.enemy && (self.enemy.flags & FL_CLIENT);
@@ -479,7 +481,7 @@ float VR_MeleeArc_On ()
 glm::vec3 VR_MeleeArc_Kind ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MeleeArc_Kind, 2);
+	const FnFrame frame (fnum::VR_MeleeArc_Kind);
 	const Ent self = game::self ();
 	float t0;
 	glm::vec3 v0;
@@ -510,7 +512,7 @@ glm::vec3 VR_MeleeArc_Kind ()
 // fight.qc:256
 float VR_MeleeArc_SizeMore ()
 {
-	const FnFrame frame (fnum::VR_MeleeArc_SizeMore, 4);
+	const FnFrame frame (fnum::VR_MeleeArc_SizeMore);
 	const Ent self = game::self ();
 	float s, ternary, ternary_77501;
 	// float s = self.size_x / 24;
@@ -539,7 +541,7 @@ float VR_MeleeArc_SizeMore ()
 float VR_MeleeArc_Angle (float wide)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MeleeArc_Angle, 1);
+	const FnFrame frame (fnum::VR_MeleeArc_Angle);
 	float a, ternary, ternary_77505, ternary_77506, t0, t1;
 	glm::vec3 kind;
 	// vector kind = VR_MeleeArc_Kind();
@@ -583,7 +585,7 @@ float VR_MeleeArc_Angle (float wide)
 float VR_MeleeArc_Reach (float base)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MeleeArc_Reach, 1);
+	const FnFrame frame (fnum::VR_MeleeArc_Reach);
 	float r, ternary, t0;
 	glm::vec3 kind;
 	// vector kind = VR_MeleeArc_Kind();
@@ -606,7 +608,7 @@ float VR_MeleeArc_Reach (float base)
 float VR_MeleeReach (float base)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MeleeReach, 4);
+	const FnFrame frame (fnum::VR_MeleeReach);
 	const Ent self = game::self ();
 	float ternary, t0;
 	// vr_meleearc_reach_base = base;
@@ -635,7 +637,7 @@ float VR_MeleeReach (float base)
 float VR_MeleeArc_Off ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MeleeArc_Off, 2);
+	const FnFrame frame (fnum::VR_MeleeArc_Off);
 	const Ent self = game::self ();
 	float a, ternary;
 	glm::vec3 d;
@@ -667,7 +669,7 @@ float VR_MeleeArc_Off ()
 float VR_MeleeArc_Hits (float wide)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MeleeArc_Hits, 2);
+	const FnFrame frame (fnum::VR_MeleeArc_Hits);
 	const Ent self = game::self ();
 	float on, off, arc, ternary_77504, t1;
 	int ternary, ternary_77505, t0;
@@ -743,7 +745,7 @@ float VR_MeleeArc_Hits (float wide)
 float VR_MeleeBlow (float inreach, float wide, float los)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MeleeBlow, 2);
+	const FnFrame frame (fnum::VR_MeleeBlow);
 	const Ent self = game::self ();
 	float base, ternary, ternary_77504, t1;
 	int t0;
@@ -818,7 +820,7 @@ float VR_MeleeBlow (float inreach, float wide, float los)
 float VR_MeleeBlow_Near (float base, float wide, float los)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MeleeBlow_Near, 2);
+	const FnFrame frame (fnum::VR_MeleeBlow_Near);
 	const Ent self = game::self ();
 	int t0;
 	// if(!self.enemy)
@@ -836,7 +838,7 @@ float VR_MeleeBlow_Near (float base, float wide, float los)
 float VR_MeleeBlow_Radius (float dist, float reach)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MeleeBlow_Radius, 7);
+	const FnFrame frame (fnum::VR_MeleeBlow_Radius);
 	const Ent self = game::self ();
 	float lands, t1;
 	int ternary, t0;
@@ -875,7 +877,7 @@ float VR_MeleeBlow_Radius (float dist, float reach)
 void VR_MeleeBlow_Leap ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MeleeBlow_Leap, 2);
+	const FnFrame frame (fnum::VR_MeleeBlow_Leap);
 	const Ent self = game::self ();
 	float t0;
 	// if(cvar_hget(cvarh_vr_enemy_melee_arc_debug) && other && (other.flags & FL_CLIENT))
@@ -892,7 +894,7 @@ void VR_MeleeBlow_Leap ()
 float VR_MeleeArc_ShoveAngle ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MeleeArc_ShoveAngle, 2);
+	const FnFrame frame (fnum::VR_MeleeArc_ShoveAngle);
 	float a, t0;
 	// if(!cvar_hget(cvarh_vr_enemy_melee_arc))
 	t0 = qbi::cvar_hget(G->cvarh_vr_enemy_melee_arc);
@@ -915,7 +917,7 @@ float VR_MeleeArc_ShoveAngle ()
 float VR_MeleeArc_Launch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MeleeArc_Launch, 1);
+	const FnFrame frame (fnum::VR_MeleeArc_Launch);
 	float t1 = F(77500); // (read before written on a path: the VM's slot)
 	float t0;
 	// return !VR_MeleeArc_On() || VR_MeleeArc_Off() <= VR_MeleeArc_Angle(FALSE);
@@ -933,7 +935,7 @@ float VR_MeleeArc_Launch ()
 void VR_MeleeArc_ShowFrame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MeleeArc_ShowFrame, 2);
+	const FnFrame frame (fnum::VR_MeleeArc_ShowFrame);
 	float t1 = F(78200); // (read before written on a path: the VM's slot)
 	float print, rule, base, ternary, ternary_77506, on, ternary_77508, ternary_77509, ternary_77510, ternary_77511, t0;
 	int oself, p, m;
@@ -964,14 +966,14 @@ void VR_MeleeArc_ShowFrame ()
 	// while(p)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!p) break;
 		// entity m = findradius(p.origin, 600);
 		m = QBUILTINI(qb::findradius, E(p)->origin, 600.0f);
 		// while(m)
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!m) break;
 			// float rule = -1;
 			rule = -1.0f;
@@ -1118,7 +1120,7 @@ void VR_MeleeArc_ShowFrame ()
 void VR_MeleeArc_TurnBegin ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MeleeArc_TurnBegin, 3);
+	const FnFrame frame (fnum::VR_MeleeArc_TurnBegin);
 	const Ent self = game::self ();
 	// if(self.vr_melee_turn_time != time)
 	if (self->vr_melee_turn_time != G->time)
@@ -1137,7 +1139,7 @@ void VR_MeleeArc_TurnBegin ()
 void VR_MeleeArc_TurnEnd ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MeleeArc_TurnEnd, 2);
+	const FnFrame frame (fnum::VR_MeleeArc_TurnEnd);
 	const Ent self = game::self ();
 	float cap, turn, ternary;
 	// float cap = cvar_hget(cvarh_vr_enemy_melee_turn);
@@ -1183,7 +1185,7 @@ void VR_MeleeArc_TurnEnd ()
 void VR_MeleeArc_Face ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MeleeArc_Face, 1);
+	const FnFrame frame (fnum::VR_MeleeArc_Face);
 	// void() VR_MeleeArc_Face = { VR_MeleeArc_TurnBegin(); ai_face(); VR_MeleeArc_TurnEnd(); };
 	QCPP_CALL(96302, 0, qct::VR_MeleeArc_TurnBegin);
 	QCPP_CALL(96303, 0, qct::ai_face);
@@ -1194,7 +1196,7 @@ void VR_MeleeArc_Face ()
 void ai_charge (float d)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ai_charge, 3);
+	const FnFrame frame (fnum::ai_charge);
 	const Ent self = game::self ();
 	glm::vec3 before;
 	// self.vr_melee_time = time; // QVR: kept out of the player's head meanwhile (vr_enemy_melee_space)
@@ -1218,7 +1220,7 @@ void ai_charge (float d)
 void VR_MeleeArc_ChargeAhead (float d)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MeleeArc_ChargeAhead, 1);
+	const FnFrame frame (fnum::VR_MeleeArc_ChargeAhead);
 	const Ent self = game::self ();
 	float t0;
 	glm::vec3 before;
@@ -1246,7 +1248,7 @@ void VR_MeleeArc_ChargeAhead (float d)
 void ai_charge_side ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ai_charge_side, 4);
+	const FnFrame frame (fnum::ai_charge_side);
 	const Ent self = game::self ();
 	float heading;
 	glm::vec3 dtemp;
@@ -1281,7 +1283,7 @@ void ai_charge_side ()
 void ai_melee ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ai_melee, 2);
+	const FnFrame frame (fnum::ai_melee);
 	float ldmg;
 	int t0;
 	// if(!self.enemy)
@@ -1313,7 +1315,7 @@ void ai_melee ()
 void ai_melee_side ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ai_melee_side, 2);
+	const FnFrame frame (fnum::ai_melee_side);
 	float ldmg;
 	int t0;
 	// if(!self.enemy)
@@ -1345,7 +1347,7 @@ void ai_melee_side ()
 float SoldierCheckAttack ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::SoldierCheckAttack, 6);
+	const FnFrame frame (fnum::SoldierCheckAttack);
 	float chance, ternary, t0;
 	int targ;
 	glm::vec3 spot1, spot2;
@@ -1440,7 +1442,7 @@ float SoldierCheckAttack ()
 float ShamCheckAttack ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ShamCheckAttack, 2);
+	const FnFrame frame (fnum::ShamCheckAttack);
 	const Ent self = game::self ();
 	float t1 = F(78200); // (read before written on a path: the VM's slot)
 	float ternary, t0;
@@ -1531,7 +1533,7 @@ float ShamCheckAttack ()
 float OgreCheckAttack ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::OgreCheckAttack, 2);
+	const FnFrame frame (fnum::OgreCheckAttack);
 	const Ent self = game::self ();
 	[[maybe_unused]] float chance;
 	float t1 = F(78200); // (read before written on a path: the VM's slot)

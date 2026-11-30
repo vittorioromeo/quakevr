@@ -52,7 +52,7 @@ A spot where Dawn of the Machine's Shub-Niggurath (monster_oldone_new) raises a 
 // vr_mg3_shub_zombie.qc:41
 void info_szombie_spawn ()
 {
-	const FnFrame frame (fnum::info_szombie_spawn, 1);
+	const FnFrame frame (fnum::info_szombie_spawn);
 	const Ent self = game::self ();
 	// MG3_SZombie_Precache();
 	qc::MG3_SZombie_Precache();
@@ -65,7 +65,7 @@ void info_szombie_spawn ()
 void MG3_SZombie_Precache ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_SZombie_Precache, 1);
+	const FnFrame frame (fnum::MG3_SZombie_Precache);
 	// monster_zombie_precache();
 	QCPP_CALL(411540, 0, qct::monster_zombie_precache);
 	// };
@@ -75,7 +75,7 @@ void MG3_SZombie_Precache ()
 void MG3_SZombie_Setup (glm::vec3 org)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_SZombie_Setup, 8);
+	const FnFrame frame (fnum::MG3_SZombie_Setup);
 	const Ent self = game::self ();
 	// self.classname = "monster_zombie";
 	self.set (&qfields::classname, game::Str (QSTR(53635, "monster_zombie")));
@@ -147,7 +147,7 @@ void MG3_SZombie_Setup (glm::vec3 org)
 void MG3_SZombie_Raise ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_SZombie_Raise, 5);
+	const FnFrame frame (fnum::MG3_SZombie_Raise);
 	float count, pick, t0, t1;
 	int e, oldself;
 	// float count = 0;
@@ -157,7 +157,7 @@ void MG3_SZombie_Raise ()
 	// while(e)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if(MG3_SZombie_Is(e)) count++;
 		t0 = qc::MG3_SZombie_Is(e) != 0.0f;
@@ -188,7 +188,7 @@ void MG3_SZombie_Raise ()
 	// while(e)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if(e.wait && (e.wait < time)) count++;
 		t0 = E(e)->wait;
@@ -223,7 +223,7 @@ void MG3_SZombie_Raise ()
 	// while(count != pick)
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(count != pick)) break;
 		// count++;
 		count = count + 1.0f;
@@ -257,7 +257,7 @@ Dawn of the Machine's shub zombie: Quake's zombie lying here, getting up 7 s lat
 void monster_szombie ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::monster_szombie, 1);
+	const FnFrame frame (fnum::monster_szombie);
 	const Ent self = game::self ();
 	bool t0;
 	// if(VR_SF_SpawnInhibited()) return;
@@ -284,7 +284,7 @@ void monster_szombie ()
 // vr_mg3_shub_zombie.qc:153
 void breakable_stop ()
 {
-	const FnFrame frame (fnum::breakable_stop, 3);
+	const FnFrame frame (fnum::breakable_stop);
 	const Ent self = game::self ();
 	// self.velocity = '0 0 0';
 	self.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
@@ -295,7 +295,7 @@ void breakable_stop ()
 void breakable_pain (int, float)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::breakable_pain, 11);
+	const FnFrame frame (fnum::breakable_pain);
 	const Ent self = game::self ();
 	// self.health = 10000;
 	self.set (&qfields::health, 10000.0f);
@@ -315,7 +315,7 @@ Dawn of the Machine's sinking pillar (boss2): any damage sinks it 20 units (20 a
 void func_breakable ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::func_breakable, 17);
+	const FnFrame frame (fnum::func_breakable);
 	const Ent self = game::self ();
 	// self.solid = SOLID_BSP;
 	self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);

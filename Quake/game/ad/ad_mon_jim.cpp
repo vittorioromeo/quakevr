@@ -79,7 +79,7 @@ namespace qc
 void ad_jim_update (float ad_fstate)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_jim_update, 3);
+	const FnFrame frame (fnum::ad_jim_update);
 	const Ent self = game::self ();
 	float t0;
 	int t1;
@@ -404,7 +404,7 @@ void ad_jim_update (float ad_fstate)
 void ad_jim_stand1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_jim_stand1, 7);
+	const FnFrame frame (fnum::ad_jim_stand1);
 	// void() ad_jim_stand1 =[ $idle1, ad_jim_stand1 ] {
 	QCPP_STATE(0.0f, G->ad_jim_stand1);
 	// self.solid = ad_SOLID_SLIDEBOX;
@@ -421,7 +421,7 @@ void ad_jim_stand1 ()
 void ad_jim_walk1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_jim_walk1, 9);
+	const FnFrame frame (fnum::ad_jim_walk1);
 	// void() ad_jim_walk1 =[ $idle1, ad_jim_walk1 ] {
 	QCPP_STATE(0.0f, G->ad_jim_walk1);
 	// self.solid = ad_SOLID_SLIDEBOX;
@@ -440,7 +440,7 @@ void ad_jim_walk1 ()
 void ad_jim_run1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_jim_run1, 9);
+	const FnFrame frame (fnum::ad_jim_run1);
 	// void() ad_jim_run1 =[ $idle1, ad_jim_run1 ] {
 	QCPP_STATE(0.0f, G->ad_jim_run1);
 	// self.solid = ad_SOLID_SLIDEBOX;
@@ -465,7 +465,7 @@ void ad_jim_run1 ()
 void ad_jim_laser ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_jim_laser, 3);
+	const FnFrame frame (fnum::ad_jim_laser);
 	const Ent self = game::self ();
 	float t0;
 	glm::vec3 ad_org, ad_dir, ad_vec, v0;
@@ -516,7 +516,7 @@ void ad_jim_laser ()
 void ad_jim_rocket ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_jim_rocket, 3);
+	const FnFrame frame (fnum::ad_jim_rocket);
 	const Ent self = game::self ();
 	float t0;
 	glm::vec3 ad_org, ad_dir, ad_vec, v0;
@@ -566,7 +566,7 @@ void ad_jim_rocket ()
 // ad/ad_mon_jim.qc:265
 void ad_jim_vel (float ad_vspeed)
 {
-	const FnFrame frame (fnum::ad_jim_vel, 1);
+	const FnFrame frame (fnum::ad_jim_vel);
 	const Ent self = game::self ();
 	// ad_ai_face();
 	qc::ad_ai_face();
@@ -583,7 +583,7 @@ void ad_jim_vel (float ad_vspeed)
 void ad_jim_attack ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_jim_attack, 5);
+	const FnFrame frame (fnum::ad_jim_attack);
 	const Ent self = game::self ();
 	int t0;
 	glm::vec3 v0;
@@ -620,7 +620,7 @@ void ad_jim_attack ()
 void ad_jim_fire1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_jim_fire1, 3);
+	const FnFrame frame (fnum::ad_jim_fire1);
 	const Ent self = game::self ();
 	// void() ad_jim_fire1 =[ $idle1, ad_jim_fire2 ] {ad_jim_update(ad_JS_IDLE);
 	QCPP_STATE(0.0f, G->ad_jim_fire2);
@@ -642,7 +642,7 @@ void ad_jim_fire1 ()
 void ad_jim_fire2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_jim_fire2, 3);
+	const FnFrame frame (fnum::ad_jim_fire2);
 	// void() ad_jim_fire2 =[ $idle1, ad_jim_fire3 ] {ad_jim_update(ad_JS_IDLE);ad_jim_attack();
 	QCPP_STATE(0.0f, G->ad_jim_fire3);
 	qc::ad_jim_update(G->cVR_OffHand);
@@ -663,7 +663,7 @@ void ad_jim_fire2 ()
 void ad_jim_fire3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_jim_fire3, 3);
+	const FnFrame frame (fnum::ad_jim_fire3);
 	// void() ad_jim_fire3 =[ $idle1, ad_jim_fire4 ] {
 	QCPP_STATE(0.0f, G->ad_jim_fire4);
 	// ad_jim_update(ad_JS_IDLE); if (ad_skill < ad_SKILL_HARD) ad_jim_vel(0.6);};
@@ -678,7 +678,7 @@ void ad_jim_fire3 ()
 void ad_jim_fire4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_jim_fire4, 3);
+	const FnFrame frame (fnum::ad_jim_fire4);
 	// void() ad_jim_fire4 =[ $idle1, ad_jim_fire5 ] { ad_jim_update(ad_JS_IDLE);
 	QCPP_STATE(0.0f, G->ad_jim_fire5);
 	qc::ad_jim_update(G->cVR_OffHand);
@@ -693,7 +693,7 @@ void ad_jim_fire4 ()
 void ad_jim_fire5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_jim_fire5, 3);
+	const FnFrame frame (fnum::ad_jim_fire5);
 	// void() ad_jim_fire5 =[ $idle1, ad_jim_fire6 ] {ad_jim_update(ad_JS_IDLE);ad_jim_vel(1.0);};
 	QCPP_STATE(0.0f, G->ad_jim_fire6);
 	F(OFS_PARM0) = G->cVR_OffHand;
@@ -706,7 +706,7 @@ void ad_jim_fire5 ()
 void ad_jim_fire6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_jim_fire6, 3);
+	const FnFrame frame (fnum::ad_jim_fire6);
 	const Ent self = game::self ();
 	// void() ad_jim_fire6 =[ $idle1, ad_jim_fire7 ] {
 	QCPP_STATE(0.0f, G->ad_jim_fire7);
@@ -732,7 +732,7 @@ void ad_jim_fire6 ()
 void ad_jim_fire7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_jim_fire7, 3);
+	const FnFrame frame (fnum::ad_jim_fire7);
 	const Ent self = game::self ();
 	// void() ad_jim_fire7 =[ $idle1, ad_jim_fire8 ] {ad_jim_update(ad_JS_IDLE);
 	QCPP_STATE(0.0f, G->ad_jim_fire8);
@@ -754,7 +754,7 @@ void ad_jim_fire7 ()
 void ad_jim_fire8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_jim_fire8, 3);
+	const FnFrame frame (fnum::ad_jim_fire8);
 	const Ent self = game::self ();
 	// void() ad_jim_fire8 =[ $idle1, ad_jim_fire9 ] {ad_jim_update(ad_JS_IDLE);
 	QCPP_STATE(0.0f, G->ad_jim_fire9);
@@ -776,7 +776,7 @@ void ad_jim_fire8 ()
 void ad_jim_fire9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_jim_fire9, 3);
+	const FnFrame frame (fnum::ad_jim_fire9);
 	const Ent self = game::self ();
 	// void() ad_jim_fire9 =[ $idle1, ad_jim_fire10] {ad_jim_update(ad_JS_IDLE);
 	QCPP_STATE(0.0f, G->ad_jim_fire10);
@@ -798,7 +798,7 @@ void ad_jim_fire9 ()
 void ad_jim_fire10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_jim_fire10, 3);
+	const FnFrame frame (fnum::ad_jim_fire10);
 	// void() ad_jim_fire10 =[ $idle1, ad_jim_fire11]{ad_jim_update(ad_JS_IDLE);ad_jim_vel(0.5);};
 	QCPP_STATE(0.0f, G->ad_jim_fire11);
 	F(OFS_PARM0) = G->cVR_OffHand;
@@ -811,7 +811,7 @@ void ad_jim_fire10 ()
 void ad_jim_fire11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_jim_fire11, 3);
+	const FnFrame frame (fnum::ad_jim_fire11);
 	float t0;
 	// void() ad_jim_fire11 =[ $idle1, ad_jim_run1 ] {ad_jim_update(ad_JS_IDLE);
 	QCPP_STATE(0.0f, G->ad_jim_run1);
@@ -834,7 +834,7 @@ void ad_jim_fire11 ()
 void ad_jim_inpain ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_jim_inpain, 8);
+	const FnFrame frame (fnum::ad_jim_inpain);
 	const Ent self = game::self ();
 	int t0;
 	// self.think = ad_jim_inpain;
@@ -884,7 +884,7 @@ void ad_jim_inpain ()
 void ad_jim_pain (int, int ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_jim_pain, 3);
+	const FnFrame frame (fnum::ad_jim_pain);
 	const Ent self = game::self ();
 	int t0;
 	// ad_monster_pain_check(ad_attacker, ad_damage);
@@ -928,7 +928,7 @@ void ad_jim_pain (int, int ad_attacker, float ad_damage)
 void ad_jim_dying1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_jim_dying1, 10);
+	const FnFrame frame (fnum::ad_jim_dying1);
 	const Ent self = game::self ();
 	float t0;
 	// self.frame = ad_JS_DYING + self.cnt;
@@ -976,7 +976,7 @@ void ad_jim_dying1 ()
 void ad_jim_dying2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_jim_dying2, 11);
+	const FnFrame frame (fnum::ad_jim_dying2);
 	const Ent self = game::self ();
 	float t0;
 	glm::vec3 v0;
@@ -1043,7 +1043,7 @@ void ad_jim_dying2 ()
 void ad_jim_is_dead ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_jim_is_dead, 5);
+	const FnFrame frame (fnum::ad_jim_is_dead);
 	const Ent self = game::self ();
 	int t0;
 	// self.think = self.touch = ad_SUB_Null;
@@ -1067,7 +1067,7 @@ void ad_jim_is_dead ()
 void ad_jim_die ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_jim_die, 1);
+	const FnFrame frame (fnum::ad_jim_die);
 	int t0;
 	// ad_monster_death_precheck();
 	qc::ad_monster_death_precheck();
@@ -1131,7 +1131,7 @@ void ad_jim_die ()
 void ad_monster_jim ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_jim, 1);
+	const FnFrame frame (fnum::ad_monster_jim);
 	const Ent self = game::self ();
 	float t0;
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
@@ -1310,7 +1310,7 @@ void ad_monster_jim ()
 void ad_monster_bob ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_bob, 1);
+	const FnFrame frame (fnum::ad_monster_bob);
 	// void() ad_monster_bob = { ad_monster_jim(); }
 	QCPP_CALL(575341, 0, qct::ad_monster_jim);
 }

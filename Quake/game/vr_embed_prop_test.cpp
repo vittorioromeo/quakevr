@@ -56,7 +56,7 @@ namespace qc
 void VR_EQ_Begin ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EQ_Begin, 3);
+	const FnFrame frame (fnum::VR_EQ_Begin);
 	// VR_Test_BeginFlags("propblade", VR_TEST_LOUD);
 	I(OFS_PARM0) = QSTR(59773, "propblade");
 	F(OFS_PARM1) = G->TRUE_;
@@ -89,7 +89,7 @@ void VR_EQ_Begin ()
 float VR_EQ_Across (int w)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EQ_Across, 13);
+	const FnFrame frame (fnum::VR_EQ_Across);
 	const Ent self = game::self ();
 	glm::vec3 gap;
 	// vector gap = w.origin - VRGetHandPos(cVR_MainHand);
@@ -104,7 +104,7 @@ float VR_EQ_Across (int w)
 void VR_EQ_Crate ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EQ_Crate, 4);
+	const FnFrame frame (fnum::VR_EQ_Crate);
 	float t2 = F(85062); // (read before written on a path: the VM's slot)
 	float t, still, settled, turnAlong, turnedBy, across, pushed, drift, t0;
 	int p, c, w;
@@ -339,7 +339,7 @@ s303975:
 void VR_EQ_Gib ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EQ_Gib, 6);
+	const FnFrame frame (fnum::VR_EQ_Gib);
 	float t1 = F(77530); // (read before written on a path: the VM's slot)
 	float t2 = F(77531); // (read before written on a path: the VM's slot)
 	float t3 = F(77532); // (read before written on a path: the VM's slot)
@@ -726,7 +726,7 @@ s304527:
 void VR_EQ_Step ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EQ_Step, 2);
+	const FnFrame frame (fnum::VR_EQ_Step);
 	// if(vr_et_case == 0)
 	if (G->vr_et_case == 0.0f)
 	{

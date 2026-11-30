@@ -158,7 +158,7 @@ namespace qc
 void ad_book_idleb1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_idleb1, 2);
+	const FnFrame frame (fnum::ad_book_idleb1);
 	// void() ad_book_idleb1 = [$idleb1, ad_book_idleb2 ] {};
 	QCPP_STATE(10.0f, G->ad_book_idleb2);
 }
@@ -167,7 +167,7 @@ void ad_book_idleb1 ()
 void ad_book_idleb2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_idleb2, 2);
+	const FnFrame frame (fnum::ad_book_idleb2);
 	// void() ad_book_idleb2 = [$idleb2, ad_book_idleb3 ] {};
 	QCPP_STATE(11.0f, G->ad_book_idleb3);
 }
@@ -176,7 +176,7 @@ void ad_book_idleb2 ()
 void ad_book_idleb3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_idleb3, 2);
+	const FnFrame frame (fnum::ad_book_idleb3);
 	// void() ad_book_idleb3 = [$idleb3, ad_book_idleb4 ] {};
 	QCPP_STATE(12.0f, G->ad_book_idleb4);
 }
@@ -185,7 +185,7 @@ void ad_book_idleb3 ()
 void ad_book_idleb4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_idleb4, 2);
+	const FnFrame frame (fnum::ad_book_idleb4);
 	// void() ad_book_idleb4 = [$idleb4, ad_book_idleb5 ] {};
 	QCPP_STATE(13.0f, G->ad_book_idleb5);
 }
@@ -194,7 +194,7 @@ void ad_book_idleb4 ()
 void ad_book_idleb5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_idleb5, 2);
+	const FnFrame frame (fnum::ad_book_idleb5);
 	// void() ad_book_idleb5 = [$idleb5, ad_book_idleb6 ] {};
 	QCPP_STATE(14.0f, G->ad_book_idleb6);
 }
@@ -203,7 +203,7 @@ void ad_book_idleb5 ()
 void ad_book_idleb6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_idleb6, 2);
+	const FnFrame frame (fnum::ad_book_idleb6);
 	// void() ad_book_idleb6 = [$idleb6, ad_book_idleb7 ] {};
 	QCPP_STATE(15.0f, G->ad_book_idleb7);
 }
@@ -212,7 +212,7 @@ void ad_book_idleb6 ()
 void ad_book_idleb7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_idleb7, 2);
+	const FnFrame frame (fnum::ad_book_idleb7);
 	// void() ad_book_idleb7 = [$idleb7, ad_book_idleb8 ] {};
 	QCPP_STATE(16.0f, G->ad_book_idleb8);
 }
@@ -221,7 +221,7 @@ void ad_book_idleb7 ()
 void ad_book_idleb8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_idleb8, 2);
+	const FnFrame frame (fnum::ad_book_idleb8);
 	// void() ad_book_idleb8 = [$idleb8, ad_book_idleb9 ] {};
 	QCPP_STATE(17.0f, G->ad_book_idleb9);
 }
@@ -230,7 +230,7 @@ void ad_book_idleb8 ()
 void ad_book_idleb9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_idleb9, 2);
+	const FnFrame frame (fnum::ad_book_idleb9);
 	// void() ad_book_idleb9 = [$idleb9, ad_book_idleb10 ] {};
 	QCPP_STATE(18.0f, G->ad_book_idleb10);
 }
@@ -239,7 +239,7 @@ void ad_book_idleb9 ()
 void ad_book_idleb10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_idleb10, 2);
+	const FnFrame frame (fnum::ad_book_idleb10);
 	// void() ad_book_idleb10 = [$idleb10, ad_book_idleb11 ] {};
 	QCPP_STATE(19.0f, G->ad_book_idleb11);
 }
@@ -248,7 +248,7 @@ void ad_book_idleb10 ()
 void ad_book_idleb11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_idleb11, 2);
+	const FnFrame frame (fnum::ad_book_idleb11);
 	// void() ad_book_idleb11 = [$idleb11, ad_book_idleb12 ] {};
 	QCPP_STATE(20.0f, G->ad_book_idleb12);
 }
@@ -257,7 +257,7 @@ void ad_book_idleb11 ()
 void ad_book_idleb12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_idleb12, 2);
+	const FnFrame frame (fnum::ad_book_idleb12);
 	// void() ad_book_idleb12 = [$idleb12, ad_book_idleb13 ] {};
 	QCPP_STATE(21.0f, G->ad_book_idleb13);
 }
@@ -266,7 +266,7 @@ void ad_book_idleb12 ()
 void ad_book_idleb13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_idleb13, 2);
+	const FnFrame frame (fnum::ad_book_idleb13);
 	// void() ad_book_idleb13 = [$idleb13, ad_book_idleb14 ] {};
 	QCPP_STATE(22.0f, G->ad_book_idleb14);
 }
@@ -275,7 +275,7 @@ void ad_book_idleb13 ()
 void ad_book_idleb14 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_idleb14, 2);
+	const FnFrame frame (fnum::ad_book_idleb14);
 	// void() ad_book_idleb14 = [$idleb14, ad_book_idleb15 ] {};
 	QCPP_STATE(23.0f, G->ad_book_idleb15);
 }
@@ -284,7 +284,7 @@ void ad_book_idleb14 ()
 void ad_book_idleb15 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_idleb15, 2);
+	const FnFrame frame (fnum::ad_book_idleb15);
 	// void() ad_book_idleb15 = [$idleb15, ad_book_idleb16 ] {};
 	QCPP_STATE(24.0f, G->ad_book_idleb16);
 }
@@ -293,7 +293,7 @@ void ad_book_idleb15 ()
 void ad_book_idleb16 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_idleb16, 2);
+	const FnFrame frame (fnum::ad_book_idleb16);
 	// void() ad_book_idleb16 = [$idleb16, ad_book_idleb17 ] {};
 	QCPP_STATE(25.0f, G->ad_book_idleb17);
 }
@@ -302,7 +302,7 @@ void ad_book_idleb16 ()
 void ad_book_idleb17 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_idleb17, 2);
+	const FnFrame frame (fnum::ad_book_idleb17);
 	// void() ad_book_idleb17 = [$idleb17, ad_book_idleb18 ] {};
 	QCPP_STATE(26.0f, G->ad_book_idleb18);
 }
@@ -311,7 +311,7 @@ void ad_book_idleb17 ()
 void ad_book_idleb18 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_idleb18, 2);
+	const FnFrame frame (fnum::ad_book_idleb18);
 	// void() ad_book_idleb18 = [$idleb18, ad_book_idleb19 ] {};
 	QCPP_STATE(27.0f, G->ad_book_idleb19);
 }
@@ -320,7 +320,7 @@ void ad_book_idleb18 ()
 void ad_book_idleb19 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_idleb19, 2);
+	const FnFrame frame (fnum::ad_book_idleb19);
 	// void() ad_book_idleb19 = [$idleb19, ad_book_idleb20 ] {};
 	QCPP_STATE(28.0f, G->ad_book_idleb20);
 }
@@ -329,7 +329,7 @@ void ad_book_idleb19 ()
 void ad_book_idleb20 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_idleb20, 2);
+	const FnFrame frame (fnum::ad_book_idleb20);
 	// void() ad_book_idleb20 = [$idleb20, ad_book_closed1 ] {};
 	QCPP_STATE(29.0f, G->ad_book_closed1);
 }
@@ -338,7 +338,7 @@ void ad_book_idleb20 ()
 void ad_book_idlec1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_idlec1, 2);
+	const FnFrame frame (fnum::ad_book_idlec1);
 	// void() ad_book_idlec1 = [$idlec1, ad_book_idlec2 ] {};
 	QCPP_STATE(30.0f, G->ad_book_idlec2);
 }
@@ -347,7 +347,7 @@ void ad_book_idlec1 ()
 void ad_book_idlec2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_idlec2, 2);
+	const FnFrame frame (fnum::ad_book_idlec2);
 	// void() ad_book_idlec2 = [$idlec2, ad_book_idlec3 ] {};
 	QCPP_STATE(31.0f, G->ad_book_idlec3);
 }
@@ -356,7 +356,7 @@ void ad_book_idlec2 ()
 void ad_book_idlec3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_idlec3, 2);
+	const FnFrame frame (fnum::ad_book_idlec3);
 	// void() ad_book_idlec3 = [$idlec3, ad_book_idlec4 ] {};
 	QCPP_STATE(32.0f, G->ad_book_idlec4);
 }
@@ -365,7 +365,7 @@ void ad_book_idlec3 ()
 void ad_book_idlec4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_idlec4, 2);
+	const FnFrame frame (fnum::ad_book_idlec4);
 	// void() ad_book_idlec4 = [$idlec4, ad_book_idlec5 ] {};
 	QCPP_STATE(33.0f, G->ad_book_idlec5);
 }
@@ -374,7 +374,7 @@ void ad_book_idlec4 ()
 void ad_book_idlec5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_idlec5, 2);
+	const FnFrame frame (fnum::ad_book_idlec5);
 	// void() ad_book_idlec5 = [$idlec5, ad_book_idlec6 ] {};
 	QCPP_STATE(34.0f, G->ad_book_idlec6);
 }
@@ -383,7 +383,7 @@ void ad_book_idlec5 ()
 void ad_book_idlec6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_idlec6, 2);
+	const FnFrame frame (fnum::ad_book_idlec6);
 	// void() ad_book_idlec6 = [$idlec6, ad_book_idlec7 ] {};
 	QCPP_STATE(35.0f, G->ad_book_idlec7);
 }
@@ -392,7 +392,7 @@ void ad_book_idlec6 ()
 void ad_book_idlec7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_idlec7, 2);
+	const FnFrame frame (fnum::ad_book_idlec7);
 	// void() ad_book_idlec7 = [$idlec7, ad_book_idlec8 ] {};
 	QCPP_STATE(36.0f, G->ad_book_idlec8);
 }
@@ -401,7 +401,7 @@ void ad_book_idlec7 ()
 void ad_book_idlec8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_idlec8, 2);
+	const FnFrame frame (fnum::ad_book_idlec8);
 	// void() ad_book_idlec8 = [$idlec8, ad_book_idlec9 ] {};
 	QCPP_STATE(37.0f, G->ad_book_idlec9);
 }
@@ -410,7 +410,7 @@ void ad_book_idlec8 ()
 void ad_book_idlec9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_idlec9, 2);
+	const FnFrame frame (fnum::ad_book_idlec9);
 	// void() ad_book_idlec9 = [$idlec9, ad_book_idlec10 ] {};
 	QCPP_STATE(38.0f, G->ad_book_idlec10);
 }
@@ -419,7 +419,7 @@ void ad_book_idlec9 ()
 void ad_book_idlec10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_idlec10, 2);
+	const FnFrame frame (fnum::ad_book_idlec10);
 	// void() ad_book_idlec10 = [$idlec10, ad_book_idlec11 ] {};
 	QCPP_STATE(39.0f, G->ad_book_idlec11);
 }
@@ -428,7 +428,7 @@ void ad_book_idlec10 ()
 void ad_book_idlec11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_idlec11, 2);
+	const FnFrame frame (fnum::ad_book_idlec11);
 	// void() ad_book_idlec11 = [$idlec11, ad_book_idlec12 ] {};
 	QCPP_STATE(40.0f, G->ad_book_idlec12);
 }
@@ -437,7 +437,7 @@ void ad_book_idlec11 ()
 void ad_book_idlec12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_idlec12, 2);
+	const FnFrame frame (fnum::ad_book_idlec12);
 	// void() ad_book_idlec12 = [$idlec12, ad_book_idlec13 ] {};
 	QCPP_STATE(41.0f, G->ad_book_idlec13);
 }
@@ -446,7 +446,7 @@ void ad_book_idlec12 ()
 void ad_book_idlec13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_idlec13, 2);
+	const FnFrame frame (fnum::ad_book_idlec13);
 	// void() ad_book_idlec13 = [$idlec13, ad_book_idlec14 ] {};
 	QCPP_STATE(42.0f, G->ad_book_idlec14);
 }
@@ -455,7 +455,7 @@ void ad_book_idlec13 ()
 void ad_book_idlec14 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_idlec14, 2);
+	const FnFrame frame (fnum::ad_book_idlec14);
 	// void() ad_book_idlec14 = [$idlec14, ad_book_idlec15 ] {};
 	QCPP_STATE(43.0f, G->ad_book_idlec15);
 }
@@ -464,7 +464,7 @@ void ad_book_idlec14 ()
 void ad_book_idlec15 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_idlec15, 2);
+	const FnFrame frame (fnum::ad_book_idlec15);
 	// void() ad_book_idlec15 = [$idlec15, ad_book_idlec16 ] {};
 	QCPP_STATE(44.0f, G->ad_book_idlec16);
 }
@@ -473,7 +473,7 @@ void ad_book_idlec15 ()
 void ad_book_idlec16 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_idlec16, 2);
+	const FnFrame frame (fnum::ad_book_idlec16);
 	// void() ad_book_idlec16 = [$idlec16, ad_book_idlec17 ] {};
 	QCPP_STATE(45.0f, G->ad_book_idlec17);
 }
@@ -482,7 +482,7 @@ void ad_book_idlec16 ()
 void ad_book_idlec17 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_idlec17, 2);
+	const FnFrame frame (fnum::ad_book_idlec17);
 	// void() ad_book_idlec17 = [$idlec17, ad_book_idlec18 ] {};
 	QCPP_STATE(46.0f, G->ad_book_idlec18);
 }
@@ -491,7 +491,7 @@ void ad_book_idlec17 ()
 void ad_book_idlec18 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_idlec18, 2);
+	const FnFrame frame (fnum::ad_book_idlec18);
 	// void() ad_book_idlec18 = [$idlec18, ad_book_idlec19 ] {};
 	QCPP_STATE(47.0f, G->ad_book_idlec19);
 }
@@ -500,7 +500,7 @@ void ad_book_idlec18 ()
 void ad_book_idlec19 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_idlec19, 2);
+	const FnFrame frame (fnum::ad_book_idlec19);
 	// void() ad_book_idlec19 = [$idlec19, ad_book_idlec20 ] {};
 	QCPP_STATE(48.0f, G->ad_book_idlec20);
 }
@@ -509,7 +509,7 @@ void ad_book_idlec19 ()
 void ad_book_idlec20 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_idlec20, 2);
+	const FnFrame frame (fnum::ad_book_idlec20);
 	// void() ad_book_idlec20 = [$idlec20, ad_book_closed1 ] {};
 	QCPP_STATE(49.0f, G->ad_book_closed1);
 }
@@ -518,7 +518,7 @@ void ad_book_idlec20 ()
 void ad_book_closed1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_closed1, 4);
+	const FnFrame frame (fnum::ad_book_closed1);
 	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	int t0;
@@ -557,7 +557,7 @@ void ad_book_closed1 ()
 void ad_book_closed2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_closed2, 2);
+	const FnFrame frame (fnum::ad_book_closed2);
 	// void() ad_book_closed2 = [$closed2, ad_book_closed3 ] {};
 	QCPP_STATE(1.0f, G->ad_book_closed3);
 }
@@ -566,7 +566,7 @@ void ad_book_closed2 ()
 void ad_book_closed3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_closed3, 2);
+	const FnFrame frame (fnum::ad_book_closed3);
 	// void() ad_book_closed3 = [$closed3, ad_book_closed4 ] {};
 	QCPP_STATE(2.0f, G->ad_book_closed4);
 }
@@ -575,7 +575,7 @@ void ad_book_closed3 ()
 void ad_book_closed4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_closed4, 2);
+	const FnFrame frame (fnum::ad_book_closed4);
 	// void() ad_book_closed4 = [$closed4, ad_book_closed5 ] {};
 	QCPP_STATE(3.0f, G->ad_book_closed5);
 }
@@ -584,7 +584,7 @@ void ad_book_closed4 ()
 void ad_book_closed5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_closed5, 2);
+	const FnFrame frame (fnum::ad_book_closed5);
 	// void() ad_book_closed5 = [$closed5, ad_book_closed6 ] {};
 	QCPP_STATE(4.0f, G->ad_book_closed6);
 }
@@ -593,7 +593,7 @@ void ad_book_closed5 ()
 void ad_book_closed6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_closed6, 2);
+	const FnFrame frame (fnum::ad_book_closed6);
 	// void() ad_book_closed6 = [$closed6, ad_book_closed7 ] {};
 	QCPP_STATE(5.0f, G->ad_book_closed7);
 }
@@ -602,7 +602,7 @@ void ad_book_closed6 ()
 void ad_book_closed7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_closed7, 2);
+	const FnFrame frame (fnum::ad_book_closed7);
 	// void() ad_book_closed7 = [$closed7, ad_book_closed8 ] {};
 	QCPP_STATE(6.0f, G->ad_book_closed8);
 }
@@ -611,7 +611,7 @@ void ad_book_closed7 ()
 void ad_book_closed8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_closed8, 2);
+	const FnFrame frame (fnum::ad_book_closed8);
 	// void() ad_book_closed8 = [$closed8, ad_book_closed9 ] {};
 	QCPP_STATE(7.0f, G->ad_book_closed9);
 }
@@ -620,7 +620,7 @@ void ad_book_closed8 ()
 void ad_book_closed9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_closed9, 2);
+	const FnFrame frame (fnum::ad_book_closed9);
 	// void() ad_book_closed9 = [$closed9, ad_book_closed10 ] {};
 	QCPP_STATE(8.0f, G->ad_book_closed10);
 }
@@ -629,7 +629,7 @@ void ad_book_closed9 ()
 void ad_book_closed10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_closed10, 2);
+	const FnFrame frame (fnum::ad_book_closed10);
 	// void() ad_book_closed10 = [$closed10, ad_book_closed1 ] {};
 	QCPP_STATE(9.0f, G->ad_book_closed1);
 }
@@ -638,7 +638,7 @@ void ad_book_closed10 ()
 void ad_book_closing1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_closing1, 5);
+	const FnFrame frame (fnum::ad_book_closing1);
 	const Ent self = game::self ();
 	float t1;
 	int t0;
@@ -658,7 +658,7 @@ void ad_book_closing1 ()
 void ad_book_closing2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_closing2, 2);
+	const FnFrame frame (fnum::ad_book_closing2);
 	// void() ad_book_closing2 = [$opening9, ad_book_closing3 ] {};
 	QCPP_STATE(58.0f, G->ad_book_closing3);
 }
@@ -667,7 +667,7 @@ void ad_book_closing2 ()
 void ad_book_closing3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_closing3, 2);
+	const FnFrame frame (fnum::ad_book_closing3);
 	// void() ad_book_closing3 = [$opening8, ad_book_closing4 ] {};
 	QCPP_STATE(57.0f, G->ad_book_closing4);
 }
@@ -676,7 +676,7 @@ void ad_book_closing3 ()
 void ad_book_closing4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_closing4, 2);
+	const FnFrame frame (fnum::ad_book_closing4);
 	// void() ad_book_closing4 = [$opening7, ad_book_closing5 ] {};
 	QCPP_STATE(56.0f, G->ad_book_closing5);
 }
@@ -685,7 +685,7 @@ void ad_book_closing4 ()
 void ad_book_closing5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_closing5, 2);
+	const FnFrame frame (fnum::ad_book_closing5);
 	// void() ad_book_closing5 = [$opening6, ad_book_closing6 ] {};
 	QCPP_STATE(55.0f, G->ad_book_closing6);
 }
@@ -694,7 +694,7 @@ void ad_book_closing5 ()
 void ad_book_closing6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_closing6, 2);
+	const FnFrame frame (fnum::ad_book_closing6);
 	// void() ad_book_closing6 = [$opening5, ad_book_closing7 ] {};
 	QCPP_STATE(54.0f, G->ad_book_closing7);
 }
@@ -703,7 +703,7 @@ void ad_book_closing6 ()
 void ad_book_closing7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_closing7, 2);
+	const FnFrame frame (fnum::ad_book_closing7);
 	// void() ad_book_closing7 = [$opening4, ad_book_closing8 ] {};
 	QCPP_STATE(53.0f, G->ad_book_closing8);
 }
@@ -712,7 +712,7 @@ void ad_book_closing7 ()
 void ad_book_closing8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_closing8, 2);
+	const FnFrame frame (fnum::ad_book_closing8);
 	// void() ad_book_closing8 = [$opening3, ad_book_closing9 ] {};
 	QCPP_STATE(52.0f, G->ad_book_closing9);
 }
@@ -721,7 +721,7 @@ void ad_book_closing8 ()
 void ad_book_closing9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_closing9, 2);
+	const FnFrame frame (fnum::ad_book_closing9);
 	// void() ad_book_closing9 = [$opening2, ad_book_closing10 ] {};
 	QCPP_STATE(51.0f, G->ad_book_closing10);
 }
@@ -730,7 +730,7 @@ void ad_book_closing9 ()
 void ad_book_closing10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_closing10, 2);
+	const FnFrame frame (fnum::ad_book_closing10);
 	// void() ad_book_closing10= [$opening1, ad_book_closed1 ] {};
 	QCPP_STATE(50.0f, G->ad_book_closed1);
 }
@@ -739,7 +739,7 @@ void ad_book_closing10 ()
 void ad_book_stayopen1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_stayopen1, 4);
+	const FnFrame frame (fnum::ad_book_stayopen1);
 	const Ent self = game::self ();
 	// void() ad_book_stayopen1 = [$open1, ad_book_stayopen2 ] {self.state = ad_MISCBOOK_STAYOPEN;};
 	QCPP_STATE(60.0f, G->ad_book_stayopen2);
@@ -750,7 +750,7 @@ void ad_book_stayopen1 ()
 void ad_book_stayopen2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_stayopen2, 2);
+	const FnFrame frame (fnum::ad_book_stayopen2);
 	// void() ad_book_stayopen2 = [$open2, ad_book_stayopen3 ] {};
 	QCPP_STATE(61.0f, G->ad_book_stayopen3);
 }
@@ -759,7 +759,7 @@ void ad_book_stayopen2 ()
 void ad_book_stayopen3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_stayopen3, 2);
+	const FnFrame frame (fnum::ad_book_stayopen3);
 	// void() ad_book_stayopen3 = [$open3, ad_book_stayopen4 ] {};
 	QCPP_STATE(62.0f, G->ad_book_stayopen4);
 }
@@ -768,7 +768,7 @@ void ad_book_stayopen3 ()
 void ad_book_stayopen4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_stayopen4, 2);
+	const FnFrame frame (fnum::ad_book_stayopen4);
 	// void() ad_book_stayopen4 = [$open4, ad_book_stayopen5 ] {};
 	QCPP_STATE(63.0f, G->ad_book_stayopen5);
 }
@@ -777,7 +777,7 @@ void ad_book_stayopen4 ()
 void ad_book_stayopen5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_stayopen5, 2);
+	const FnFrame frame (fnum::ad_book_stayopen5);
 	// void() ad_book_stayopen5 = [$open5, ad_book_stayopen6 ] {};
 	QCPP_STATE(64.0f, G->ad_book_stayopen6);
 }
@@ -786,7 +786,7 @@ void ad_book_stayopen5 ()
 void ad_book_stayopen6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_stayopen6, 2);
+	const FnFrame frame (fnum::ad_book_stayopen6);
 	// void() ad_book_stayopen6 = [$open6, ad_book_stayopen7 ] {};
 	QCPP_STATE(65.0f, G->ad_book_stayopen7);
 }
@@ -795,7 +795,7 @@ void ad_book_stayopen6 ()
 void ad_book_stayopen7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_stayopen7, 2);
+	const FnFrame frame (fnum::ad_book_stayopen7);
 	// void() ad_book_stayopen7 = [$open7, ad_book_stayopen8 ] {};
 	QCPP_STATE(66.0f, G->ad_book_stayopen8);
 }
@@ -804,7 +804,7 @@ void ad_book_stayopen7 ()
 void ad_book_stayopen8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_stayopen8, 2);
+	const FnFrame frame (fnum::ad_book_stayopen8);
 	// void() ad_book_stayopen8 = [$open8, ad_book_stayopen9 ] {};
 	QCPP_STATE(67.0f, G->ad_book_stayopen9);
 }
@@ -813,7 +813,7 @@ void ad_book_stayopen8 ()
 void ad_book_stayopen9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_stayopen9, 2);
+	const FnFrame frame (fnum::ad_book_stayopen9);
 	// void() ad_book_stayopen9 = [$open9, ad_book_stayopen10 ] {};
 	QCPP_STATE(68.0f, G->ad_book_stayopen10);
 }
@@ -822,7 +822,7 @@ void ad_book_stayopen9 ()
 void ad_book_stayopen10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_stayopen10, 2);
+	const FnFrame frame (fnum::ad_book_stayopen10);
 	// void() ad_book_stayopen10 = [$open10, ad_book_stayopen1 ] {};
 	QCPP_STATE(69.0f, G->ad_book_stayopen1);
 }
@@ -831,7 +831,7 @@ void ad_book_stayopen10 ()
 void ad_book_finish ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_finish, 2);
+	const FnFrame frame (fnum::ad_book_finish);
 	const Ent self = game::self ();
 	// ad_info_book_fadesetup(-1);
 	qc::ad_info_book_fadesetup(-1.0f);
@@ -859,7 +859,7 @@ void ad_book_finish ()
 void ad_book_open1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_open1, 4);
+	const FnFrame frame (fnum::ad_book_open1);
 	const Ent self = game::self ();
 	// void() ad_book_open1 = [$open1, ad_book_open2 ] {self.state = ad_MISCBOOK_OPEN;};
 	QCPP_STATE(60.0f, G->ad_book_open2);
@@ -870,7 +870,7 @@ void ad_book_open1 ()
 void ad_book_open2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_open2, 4);
+	const FnFrame frame (fnum::ad_book_open2);
 	const Ent self = game::self ();
 	// void() ad_book_open2 = [$open2, ad_book_open3 ] {if (self.wait < time) ad_book_finish();};
 	QCPP_STATE(61.0f, G->ad_book_open3);
@@ -884,7 +884,7 @@ void ad_book_open2 ()
 void ad_book_open3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_open3, 2);
+	const FnFrame frame (fnum::ad_book_open3);
 	// void() ad_book_open3 = [$open3, ad_book_open4 ] {};
 	QCPP_STATE(62.0f, G->ad_book_open4);
 }
@@ -893,7 +893,7 @@ void ad_book_open3 ()
 void ad_book_open4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_open4, 4);
+	const FnFrame frame (fnum::ad_book_open4);
 	const Ent self = game::self ();
 	// void() ad_book_open4 = [$open4, ad_book_open5 ] {if (self.wait < time) ad_book_finish();};
 	QCPP_STATE(63.0f, G->ad_book_open5);
@@ -907,7 +907,7 @@ void ad_book_open4 ()
 void ad_book_open5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_open5, 2);
+	const FnFrame frame (fnum::ad_book_open5);
 	// void() ad_book_open5 = [$open5, ad_book_open6 ] {};
 	QCPP_STATE(64.0f, G->ad_book_open6);
 }
@@ -916,7 +916,7 @@ void ad_book_open5 ()
 void ad_book_open6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_open6, 4);
+	const FnFrame frame (fnum::ad_book_open6);
 	const Ent self = game::self ();
 	// void() ad_book_open6 = [$open6, ad_book_open7 ] {if (self.wait < time) ad_book_finish();};
 	QCPP_STATE(65.0f, G->ad_book_open7);
@@ -930,7 +930,7 @@ void ad_book_open6 ()
 void ad_book_open7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_open7, 2);
+	const FnFrame frame (fnum::ad_book_open7);
 	// void() ad_book_open7 = [$open7, ad_book_open8 ] {};
 	QCPP_STATE(66.0f, G->ad_book_open8);
 }
@@ -939,7 +939,7 @@ void ad_book_open7 ()
 void ad_book_open8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_open8, 4);
+	const FnFrame frame (fnum::ad_book_open8);
 	const Ent self = game::self ();
 	// void() ad_book_open8 = [$open8, ad_book_open9 ] {if (self.wait < time) ad_book_finish();};
 	QCPP_STATE(67.0f, G->ad_book_open9);
@@ -953,7 +953,7 @@ void ad_book_open8 ()
 void ad_book_open9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_open9, 2);
+	const FnFrame frame (fnum::ad_book_open9);
 	// void() ad_book_open9 = [$open9, ad_book_open10 ] {};
 	QCPP_STATE(68.0f, G->ad_book_open10);
 }
@@ -962,7 +962,7 @@ void ad_book_open9 ()
 void ad_book_open10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_open10, 4);
+	const FnFrame frame (fnum::ad_book_open10);
 	const Ent self = game::self ();
 	// void() ad_book_open10= [$open10, ad_book_open1 ] {if (self.wait < time) ad_book_finish();};
 	QCPP_STATE(69.0f, G->ad_book_open1);
@@ -976,7 +976,7 @@ void ad_book_open10 ()
 void ad_book_opening1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_opening1, 4);
+	const FnFrame frame (fnum::ad_book_opening1);
 	const Ent self = game::self ();
 	// void() ad_book_opening1 = [$opening1, ad_book_opening2 ] {self.state = ad_MISCBOOK_OPENING;};
 	QCPP_STATE(50.0f, G->ad_book_opening2);
@@ -987,7 +987,7 @@ void ad_book_opening1 ()
 void ad_book_opening2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_opening2, 2);
+	const FnFrame frame (fnum::ad_book_opening2);
 	// void() ad_book_opening2 = [$opening2, ad_book_opening3 ] {};
 	QCPP_STATE(51.0f, G->ad_book_opening3);
 }
@@ -996,7 +996,7 @@ void ad_book_opening2 ()
 void ad_book_opening3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_opening3, 2);
+	const FnFrame frame (fnum::ad_book_opening3);
 	// void() ad_book_opening3 = [$opening3, ad_book_opening4 ] {};
 	QCPP_STATE(52.0f, G->ad_book_opening4);
 }
@@ -1005,7 +1005,7 @@ void ad_book_opening3 ()
 void ad_book_opening4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_opening4, 2);
+	const FnFrame frame (fnum::ad_book_opening4);
 	// void() ad_book_opening4 = [$opening4, ad_book_opening5 ] {};
 	QCPP_STATE(53.0f, G->ad_book_opening5);
 }
@@ -1014,7 +1014,7 @@ void ad_book_opening4 ()
 void ad_book_opening5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_opening5, 2);
+	const FnFrame frame (fnum::ad_book_opening5);
 	// void() ad_book_opening5 = [$opening5, ad_book_opening6 ] {};
 	QCPP_STATE(54.0f, G->ad_book_opening6);
 }
@@ -1023,7 +1023,7 @@ void ad_book_opening5 ()
 void ad_book_opening6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_opening6, 2);
+	const FnFrame frame (fnum::ad_book_opening6);
 	// void() ad_book_opening6 = [$opening6, ad_book_opening7 ] {};
 	QCPP_STATE(55.0f, G->ad_book_opening7);
 }
@@ -1032,7 +1032,7 @@ void ad_book_opening6 ()
 void ad_book_opening7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_opening7, 2);
+	const FnFrame frame (fnum::ad_book_opening7);
 	// void() ad_book_opening7 = [$opening7, ad_book_opening8 ] {};
 	QCPP_STATE(56.0f, G->ad_book_opening8);
 }
@@ -1041,7 +1041,7 @@ void ad_book_opening7 ()
 void ad_book_opening8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_opening8, 2);
+	const FnFrame frame (fnum::ad_book_opening8);
 	// void() ad_book_opening8 = [$opening8, ad_book_opening9 ] {};
 	QCPP_STATE(57.0f, G->ad_book_opening9);
 }
@@ -1050,7 +1050,7 @@ void ad_book_opening8 ()
 void ad_book_opening9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_opening9, 2);
+	const FnFrame frame (fnum::ad_book_opening9);
 	// void() ad_book_opening9 = [$opening9, ad_book_opening10 ] {};
 	QCPP_STATE(58.0f, G->ad_book_opening10);
 }
@@ -1059,7 +1059,7 @@ void ad_book_opening9 ()
 void ad_book_opening10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_opening10, 2);
+	const FnFrame frame (fnum::ad_book_opening10);
 	// void() ad_book_opening10 = [$opening10, ad_book_open1 ] {};
 	QCPP_STATE(59.0f, G->ad_book_open1);
 }
@@ -1068,7 +1068,7 @@ void ad_book_opening10 ()
 void ad_info_book_fade ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_info_book_fade, 4);
+	const FnFrame frame (fnum::ad_info_book_fade);
 	const Ent self = game::self ();
 	float t0, t1;
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
@@ -1125,7 +1125,7 @@ void ad_info_book_fade ()
 void ad_info_book_fadesetup (float ad_fadedir)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_info_book_fadesetup, 4);
+	const FnFrame frame (fnum::ad_info_book_fadesetup);
 	const Ent self = game::self ();
 	float t0;
 	int t1 = I(86474); // (read before written on a path: the VM's slot)
@@ -1175,7 +1175,7 @@ void ad_info_book_fadesetup (float ad_fadedir)
 void ad_info_book_displaystory ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_info_book_displaystory, 4);
+	const FnFrame frame (fnum::ad_info_book_displaystory);
 	const Ent self = game::self ();
 	float t0, t1;
 	// if (self.spawnflags & ad_MISCBOOK_STORY) {
@@ -1265,7 +1265,7 @@ void ad_info_book_displaystory ()
 void ad_info_book_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_info_book_touch, 4);
+	const FnFrame frame (fnum::ad_info_book_touch);
 	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float ad_book_yaw, ad_book_angle1, ad_book_angle2, ad_play_yaw, ad_play_angle;
@@ -1395,7 +1395,7 @@ void ad_info_book_touch ()
 void ad_info_book_on ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_info_book_on, 9);
+	const FnFrame frame (fnum::ad_info_book_on);
 	const Ent self = game::self ();
 	int t0, t1;
 	// self.ad_estate = ad_ESTATE_ON;
@@ -1462,7 +1462,7 @@ void ad_info_book_on ()
 void ad_info_book_off ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_info_book_off, 7);
+	const FnFrame frame (fnum::ad_info_book_off);
 	const Ent self = game::self ();
 	int t0, t1;
 	// self.ad_estate = ad_ESTATE_OFF;
@@ -1511,7 +1511,7 @@ void ad_info_book_off ()
 void ad_info_book_setup ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_info_book_setup, 1);
+	const FnFrame frame (fnum::ad_info_book_setup);
 	int t0, t1;
 	// self.ad_attachment = spawn();
 	QBUILTIN(qb::spawn);
@@ -1718,7 +1718,7 @@ s533294:
 void ad_misc_textbook ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_textbook, 8);
+	const FnFrame frame (fnum::ad_misc_textbook);
 	const Ent self = game::self ();
 	float t1;
 	int t0;
@@ -1796,7 +1796,7 @@ void ad_misc_textbook ()
 void ad_info_bookcont_setup ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_info_bookcont_setup, 4);
+	const FnFrame frame (fnum::ad_info_bookcont_setup);
 	const Ent self = game::self ();
 	int ad_storychap, ad_prevchap;
 	// ad_storychap = find(world, targetname, self.target);
@@ -1830,7 +1830,7 @@ void ad_info_bookcont_setup ()
 	// while (ad_storychap) {
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!ad_storychap) break;
 		// ad_spawn_marker(ad_storychap.origin, ad_SPNMARK_BLUE);
 		qc::ad_spawn_marker(E(ad_storychap)->origin, G->TRUE_);
@@ -1869,7 +1869,7 @@ void ad_info_bookcont_setup ()
 void ad_misc_textstoryctrl ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_textstoryctrl, 11);
+	const FnFrame frame (fnum::ad_misc_textstoryctrl);
 	const Ent self = game::self ();
 	int t0;
 	// self.movetype = ad_MOVETYPE_NONE;
@@ -1903,7 +1903,7 @@ void ad_misc_textstoryctrl ()
 void ad_misc_textstory ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_textstory, 7);
+	const FnFrame frame (fnum::ad_misc_textstory);
 	const Ent self = game::self ();
 	// self.movetype = ad_MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);

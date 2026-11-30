@@ -115,7 +115,7 @@ namespace qc
 // vr_beastarmour_test.qc:31
 void ArraySet_vr_bat_size0 (float indexs___, float value___)
 {
-	QCPP_ENTERF(24896, 2);
+	QCPP_ENTERF(24896);
 	// float vr_bat_size0[40]; // each beast's (4) pieces' (10) size as drawn at the sweep's first frame (limbpiece 18: the box's diagonal)
 	if (!(indexs___ < 0.0f))
 	{
@@ -375,7 +375,7 @@ void ArraySet_vr_bat_size0 (float indexs___, float value___)
 // vr_beastarmour_test.qc:31
 void ArrayGet_vr_bat_size0 (float __indexg)
 {
-	QCPP_ENTERF(24897, 2);
+	QCPP_ENTERF(24897);
 	// float vr_bat_size0[40]; // each beast's (4) pieces' (10) size as drawn at the sweep's first frame (limbpiece 18: the box's diagonal)
 	if (!(__indexg < 0.0f))
 	{
@@ -592,7 +592,7 @@ void ArrayGet_vr_bat_size0 (float __indexg)
 // vr_beastarmour_test.qc:32
 void ArrayGet_vr_bat_spread (float __indexg)
 {
-	QCPP_ENTERF(24898, 2);
+	QCPP_ENTERF(24898);
 	// float vr_bat_spread[4]; // the most any of its pieces' sizes strayed from that, as a share
 	if (!(__indexg < 0.0f))
 	{
@@ -620,7 +620,7 @@ void ArrayGet_vr_bat_spread (float __indexg)
 // vr_beastarmour_test.qc:32
 void ArraySet_vr_bat_spread (float indexs___, float value___)
 {
-	QCPP_ENTERF(24899, 2);
+	QCPP_ENTERF(24899);
 	// float vr_bat_spread[4]; // the most any of its pieces' sizes strayed from that, as a share
 	if (!(indexs___ < 0.0f))
 	{
@@ -655,7 +655,7 @@ void ArraySet_vr_bat_spread (float indexs___, float value___)
 // vr_beastarmour_test.qc:852
 void ArrayGet_vr_ttk_res (float __indexg)
 {
-	QCPP_ENTERF(24900, 2);
+	QCPP_ENTERF(24900);
 	// float vr_ttk_res[72];  // shots to kill, summed over the trials
 	if (!(__indexg < 0.0f))
 	{
@@ -1024,7 +1024,7 @@ void ArrayGet_vr_ttk_res (float __indexg)
 // vr_beastarmour_test.qc:852
 void ArraySet_vr_ttk_res (float indexs___, float value___)
 {
-	QCPP_ENTERF(24901, 2);
+	QCPP_ENTERF(24901);
 	// float vr_ttk_res[72];  // shots to kill, summed over the trials
 	if (!(indexs___ < 0.0f))
 	{
@@ -1470,7 +1470,7 @@ void ArraySet_vr_ttk_res (float indexs___, float value___)
 int VR_BAT_Ent (float i)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BAT_Ent, 2);
+	const FnFrame frame (fnum::VR_BAT_Ent);
 	// if(i == 0) return vr_bat_e0;
 	if (i == 0.0f)
 	{
@@ -1494,7 +1494,7 @@ int VR_BAT_Ent (float i)
 int VR_BAT_Spawn (int p, float kind, float side, float ahead, float turn)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BAT_Spawn, 3);
+	const FnFrame frame (fnum::VR_BAT_Spawn);
 	float t0;
 	int oself, g_;
 	glm::vec3 ternary, v0;
@@ -1563,7 +1563,7 @@ int VR_BAT_Spawn (int p, float kind, float side, float ahead, float turn)
 int VR_BAT_SpawnOwn (int p, float kind, float side, float ahead, float turn)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BAT_SpawnOwn, 6);
+	const FnFrame frame (fnum::VR_BAT_SpawnOwn);
 	int g_;
 	// entity g = VR_BAT_Spawn(p, kind, side, ahead, turn);
 	g_ = qc::VR_BAT_Spawn(p, kind, side, ahead, turn);
@@ -1577,7 +1577,7 @@ int VR_BAT_SpawnOwn (int p, float kind, float side, float ahead, float turn)
 float VR_BAT_Hit (int g_, glm::vec3 at, float d)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BAT_Hit, 5);
+	const FnFrame frame (fnum::VR_BAT_Hit);
 	float h0;
 	// float h0 = g.health;
 	h0 = E(g_)->health;
@@ -1592,7 +1592,7 @@ float VR_BAT_Hit (int g_, glm::vec3 at, float d)
 // vr_beastarmour_test.qc:86
 float VR_BAT_Slots (float kind)
 {
-	const FnFrame frame (fnum::VR_BAT_Slots, 2);
+	const FnFrame frame (fnum::VR_BAT_Slots);
 	float ternary, ternary_77501, ternary_77502;
 	// float(float kind) VR_BAT_Slots = { return kind == 0 ? 975 : kind == 1 ? 4095 : kind == 2 ? 32575 : 1023; };
 	if (kind == 0.0f)
@@ -1623,7 +1623,7 @@ float VR_BAT_Slots (float kind)
 // vr_beastarmour_test.qc:87
 float VR_BAT_Group (float kind)
 {
-	const FnFrame frame (fnum::VR_BAT_Group, 2);
+	const FnFrame frame (fnum::VR_BAT_Group);
 	float ternary;
 	// float(float kind) VR_BAT_Group = { return kind == 0 ? 257 : 769; };
 	if (kind == 0.0f)
@@ -1638,7 +1638,7 @@ float VR_BAT_Group (float kind)
 // vr_beastarmour_test.qc:88
 float VR_BAT_CuirassWorn (float kind)
 {
-	const FnFrame frame (fnum::VR_BAT_CuirassWorn, 2);
+	const FnFrame frame (fnum::VR_BAT_CuirassWorn);
 	float ternary;
 	// float(float kind) VR_BAT_CuirassWorn = { return kind == 2 ? 32513 : VR_BAT_Group(kind); };
 	if (kind == 2.0f)
@@ -1653,7 +1653,7 @@ float VR_BAT_CuirassWorn (float kind)
 // vr_beastarmour_test.qc:90
 float VR_BAT_PairB (float kind)
 {
-	const FnFrame frame (fnum::VR_BAT_PairB, 2);
+	const FnFrame frame (fnum::VR_BAT_PairB);
 	float ternary;
 	// float(float kind) VR_BAT_PairB = { return kind == 1 ? 8 : 9; };
 	if (kind == 1.0f)
@@ -1668,7 +1668,7 @@ float VR_BAT_PairB (float kind)
 // vr_beastarmour_test.qc:92
 float VR_BAT_Frames (float kind)
 {
-	const FnFrame frame (fnum::VR_BAT_Frames, 2);
+	const FnFrame frame (fnum::VR_BAT_Frames);
 	float ternary, ternary_77501, ternary_77502;
 	// float(float kind) VR_BAT_Frames = { return kind == 0 ? 86 : kind == 1 ? 149 : kind == 2 ? 55 : 69; };
 	if (kind == 0.0f)
@@ -1700,7 +1700,7 @@ float VR_BAT_Frames (float kind)
 float VR_BAT_SizeSpread (float i, float first)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BAT_SizeSpread, 2);
+	const FnFrame frame (fnum::VR_BAT_SizeSpread);
 	float k, worst, sz, s0, ternary, t1;
 	int e;
 	glm::vec3 size;
@@ -1712,7 +1712,7 @@ float VR_BAT_SizeSpread (float i, float first)
 	k = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(k < G->MOVETYPE_BOUNCE_)) break;
 		// if(!VR_AgArmor_On(e, k)) continue;
 		t1 = qc::VR_AgArmor_On(e, k);
@@ -1753,7 +1753,7 @@ float VR_BAT_SizeSpread (float i, float first)
 // vr_beastarmour_test.qc:112
 float VR_BAT_FrameA (float kind)
 {
-	const FnFrame frame (fnum::VR_BAT_FrameA, 2);
+	const FnFrame frame (fnum::VR_BAT_FrameA);
 	float ternary;
 	// float(float kind) VR_BAT_FrameA = { return kind == 0 ? 69 : 0; };
 	if (kind == 0.0f)
@@ -1768,7 +1768,7 @@ float VR_BAT_FrameA (float kind)
 // vr_beastarmour_test.qc:114
 float VR_BAT_FrameB (float kind)
 {
-	const FnFrame frame (fnum::VR_BAT_FrameB, 2);
+	const FnFrame frame (fnum::VR_BAT_FrameB);
 	float ternary, ternary_77501, ternary_77502;
 	// float(float kind) VR_BAT_FrameB = { return kind == 0 ? 48 : kind == 1 ? 28 : kind == 2 ? 31 : 54; };
 	if (kind == 0.0f)
@@ -1800,7 +1800,7 @@ float VR_BAT_FrameB (float kind)
 float VR_BAT_Count (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BAT_Count, 2);
+	const FnFrame frame (fnum::VR_BAT_Count);
 	float n, i, t0;
 	// float n = 0;
 	n = 0.0f;
@@ -1808,7 +1808,7 @@ float VR_BAT_Count (int e)
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < G->MOVETYPE_BOUNCE_)) break;
 		// n = n + ((e.vr_ar_mask & VR_AgArmor_Bit(i)) != 0);
 		t0 = E(e)->vr_ar_mask;
@@ -1825,14 +1825,14 @@ float VR_BAT_Count (int e)
 glm::vec3 VR_BAT_LimbAt (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BAT_LimbAt, 1);
+	const FnFrame frame (fnum::VR_BAT_LimbAt);
 	float i;
 	bool t0;
 	// for(i = 2; i < 8; i++)
 	i = 2.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < 8.0f)) break;
 		// if(VR_AgArmor_On(e, i)) return limbpiece(e, i, 10) - e.origin;
 		t0 = qc::VR_AgArmor_On(e, i) != 0.0f;
@@ -1852,7 +1852,7 @@ glm::vec3 VR_BAT_LimbAt (int e)
 void VR_BAT_RecordA (float i, int e, float kind)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BAT_RecordA, 2);
+	const FnFrame frame (fnum::VR_BAT_RecordA);
 	float gap;
 	glm::vec3 at, v0;
 	// vector at = VR_BAT_LimbAt(e);
@@ -1896,7 +1896,7 @@ void VR_BAT_RecordA (float i, int e, float kind)
 float VR_BAT_BreakPart (int e, float b)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BAT_BreakPart, 4);
+	const FnFrame frame (fnum::VR_BAT_BreakPart);
 	float met, k, made;
 	glm::vec3 at, out, ternary, ternary_77512, ternary_77515;
 	// vector at = limbpiece(e, b, 10);
@@ -1911,7 +1911,7 @@ float VR_BAT_BreakPart (int e, float b)
 	k = 0.0f;
 	for (;;)
 	{
-		frame.loop (4);
+		frame.loop ();
 		if (!((k < 4.0f) && (met != b))) break;
 		// out = k == 0 ? v_right : k == 1 ? -v_right : k == 2 ? -v_forward : '0 0 -1';
 		if (k == 0.0f)
@@ -1962,7 +1962,7 @@ float VR_BAT_BreakPart (int e, float b)
 void VR_BAT_PartsAlone (int e, float kind)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BAT_PartsAlone, 4);
+	const FnFrame frame (fnum::VR_BAT_PartsAlone);
 	float t1 = F(77519); // (read before written on a path: the VM's slot)
 	float b, j, slots, owner, pieces, split, partOf, ternary, whole, mask0, met, others, tail, m13, d13, left13, m11, t0;
 	glm::vec3 v0;
@@ -1972,7 +1972,7 @@ void VR_BAT_PartsAlone (int e, float kind)
 	b = G->MOVETYPE_BOUNCE_;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(b < G->VR_GRAB_AMMO_POUCH_)) break;
 		// if(!(slots & VR_AgArmor_Bit(b)))
 		t0 = (float)((int)slots & (int)qc::VR_AgArmor_Bit(b));
@@ -2000,7 +2000,7 @@ void VR_BAT_PartsAlone (int e, float kind)
 			j = G->MOVETYPE_BOUNCE_;
 			for (;;)
 			{
-				frame.loop (2);
+				frame.loop ();
 				if (!(j < G->VR_GRAB_AMMO_POUCH_)) break;
 				// float partOf = (slots & VR_AgArmor_Bit(j)) && (ragdollbone(e, [4, j, 0], QVR_ARMOR_BEAST) == owner);
 				t0 = (float)((int)slots & (int)qc::VR_AgArmor_Bit(j));
@@ -2108,7 +2108,7 @@ void VR_BAT_PartsAlone (int e, float kind)
 void VR_BAT_TailCutPrepare ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BAT_TailCutPrepare, 5);
+	const FnFrame frame (fnum::VR_BAT_TailCutPrepare);
 	float type4;
 	int e;
 	// entity e = vr_bat_cut;
@@ -2134,7 +2134,7 @@ void VR_BAT_TailCutPrepare ()
 void VR_BAT_TailCut (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BAT_TailCut, 5);
+	const FnFrame frame (fnum::VR_BAT_TailCut);
 	float b, j, limbs, joint, most, takes, n, ternary, on, cutBits, takes2, ternary_77512, hit, ternary_77514, mask0, made, cut, t0, t1;
 	int e;
 	glm::vec3 v0;
@@ -2151,7 +2151,7 @@ void VR_BAT_TailCut (int p)
 	j = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(j < 24.0f)) break;
 		// if(!(limbs & VR_AgArmor_Bit(j)))
 		t0 = (float)((int)limbs & (int)qc::VR_AgArmor_Bit(j));
@@ -2169,7 +2169,7 @@ void VR_BAT_TailCut (int p)
 			b = 11.0f;
 			for (;;)
 			{
-				frame.loop (2);
+				frame.loop ();
 				if (!(b < 15.0f)) break;
 				// n = n + ((ragdollbone(e, [b, 0, 0], QVR_ARMOR_PIECE_BONES) & takes) != 0);
 				t0 = (float)((int)QBUILTINF(qb::ragdollbone, e, glm::vec3(1.0f, 0.0f, 0.0f) * b, G->QVR_ARMOR_PIECE_BONES_) & (int)takes);
@@ -2213,7 +2213,7 @@ void VR_BAT_TailCut (int p)
 	b = 11.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(b < 15.0f)) break;
 		// float hit = VR_AgArmor_On(e, b) && (ragdollbone(e, [b, 0, 0], QVR_ARMOR_PIECE_BONES) & takes2);
 		t0 = qc::VR_AgArmor_On(e, b);
@@ -2270,7 +2270,7 @@ void VR_BAT_TailCut (int p)
 // vr_beastarmour_test.qc:280
 void VR_BAT_Frame (float req)
 {
-	QCPP_ENTERF(4091, 4);
+	QCPP_ENTERF(4091);
 	float i, ternary, ternary_77504, tier, ternary_77506, sl, gr, sp, ternary_77511, ternary_77515, want, heard, drawn, parts, ents, gap0, ternary_77534, ternary_77535, ternary_77536, moved, gap, k, met, turn, ternary_77548, near_, d, type, mask, bare, made, s0, s1, sk, type4, drawn4, t0;
 	int p, e, m, t1;
 	glm::vec3 sc, was, ternary_77524, ternary_77527, ternary_77530, at, out, pc, died, ternary_77565, pc4, v0;
@@ -2383,7 +2383,7 @@ void VR_BAT_Frame (float req)
 		i = 0.0f;
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			QCPP_LOOP();
 			if (!(i < 2.0f)) break;
 			// vr_bat_spreadd = max(vr_bat_spreadd, VR_BAT_SizeSpread(i, FALSE));
 			F(OFS_RETURN) = qc::VR_BAT_SizeSpread(i, G->cVR_OffHand);
@@ -2406,7 +2406,7 @@ void VR_BAT_Frame (float req)
 		i = 0.0f;
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			QCPP_LOOP();
 			if (!(i < 4.0f)) break;
 			// e = VR_BAT_Ent(i);
 			e = qc::VR_BAT_Ent(i);
@@ -2486,7 +2486,7 @@ void VR_BAT_Frame (float req)
 		i = 0.0f;
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			QCPP_LOOP();
 			if (!(i < 4.0f)) break;
 			// e = VR_BAT_Ent(i);
 			e = qc::VR_BAT_Ent(i);
@@ -2521,7 +2521,7 @@ void VR_BAT_Frame (float req)
 		i = 0.0f;
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			QCPP_LOOP();
 			if (!(i < 4.0f)) break;
 			// e = VR_BAT_Ent(i);
 			e = qc::VR_BAT_Ent(i);
@@ -2572,7 +2572,7 @@ void VR_BAT_Frame (float req)
 		i = 0.0f;
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			QCPP_LOOP();
 			if (!(i < 4.0f)) break;
 			// e = VR_BAT_Ent(i);
 			e = qc::VR_BAT_Ent(i);
@@ -2629,7 +2629,7 @@ void VR_BAT_Frame (float req)
 		i = 0.0f;
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			QCPP_LOOP();
 			if (!(i < 4.0f)) break;
 			// e = VR_BAT_Ent(i);
 			e = qc::VR_BAT_Ent(i);
@@ -2711,7 +2711,7 @@ void VR_BAT_Frame (float req)
 			k = 0.0f;
 			for (;;)
 			{
-				QCPP_LOOP(2);
+				QCPP_LOOP();
 				if (!(k < 2.0f)) break;
 				// vector at = limbpiece(e, k, 10);
 				at = QBUILTINV(qb::limbpiece, e, k, 10.0f);
@@ -2731,7 +2731,7 @@ void VR_BAT_Frame (float req)
 					turn = 0.0f;
 					for (;;)
 					{
-						QCPP_LOOP(4);
+						QCPP_LOOP();
 						if (!((turn <= 40.0f) && (met != k))) goto s279315;
 						// makevectors('0 1 0' * (e.angles_y + turn));
 						QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * (E(e)->angles.y + turn));
@@ -2854,7 +2854,7 @@ s279315:
 		i = 0.0f;
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			QCPP_LOOP();
 			if (!(i < 2.0f)) break;
 			// e = VR_BAT_Ent(i);
 			e = qc::VR_BAT_Ent(i);
@@ -2889,7 +2889,7 @@ s279315:
 		i = 0.0f;
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			QCPP_LOOP();
 			if (!(i < 2.0f)) break;
 			// e = VR_BAT_Ent(i);
 			e = qc::VR_BAT_Ent(i);
@@ -2951,7 +2951,7 @@ s279315:
 		i = 0.0f;
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			QCPP_LOOP();
 			if (!(i < 4.0f)) break;
 			// e = VR_BAT_Ent(i);
 			e = qc::VR_BAT_Ent(i);
@@ -2988,7 +2988,7 @@ s279315:
 int VR_DLT_Name (float c)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DLT_Name, 2);
+	const FnFrame frame (fnum::VR_DLT_Name);
 	int ternary, ternary_77501, ternary_77502, ternary_77503, ternary_77504, ternary_77505;
 	// c = c - floor(c / VR_DLT_CASES) * VR_DLT_CASES;
 	c = c - (qbi::floor(c / G->AID_PLASMA_) * G->AID_PLASMA_);
@@ -3046,7 +3046,7 @@ int VR_DLT_Name (float c)
 void VR_DLT_Spawn (int p, float c)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DLT_Spawn, 2);
+	const FnFrame frame (fnum::VR_DLT_Spawn);
 	float k, kind, ternary, ternary_77504, ternary_77505, ternary_77506, ternary_77507;
 	int ternary_77508;
 	// float k = c - floor(c / VR_DLT_CASES) * VR_DLT_CASES;
@@ -3126,7 +3126,7 @@ void VR_DLT_Spawn (int p, float c)
 void VR_DLT_Move (int p, float c)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DLT_Move, 2);
+	const FnFrame frame (fnum::VR_DLT_Move);
 	float k, ternary, ternary_77504;
 	int oself;
 	// float k = c - floor(c / VR_DLT_CASES) * VR_DLT_CASES;
@@ -3215,7 +3215,7 @@ void VR_DLT_Move (int p, float c)
 void VR_DLT_Frame (float req)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DLT_Frame, 4);
+	const FnFrame frame (fnum::VR_DLT_Frame);
 	float k, done, r, hr, t0, t2;
 	int p, ternary, ternary_77504, ternary_77505, ternary_77507, ternary_77508, ternary_77509, ternary_77511, ternary_77512, t1;
 	// entity p = VR_Player();
@@ -3471,7 +3471,7 @@ void VR_DLT_Frame (float req)
 float VR_ARC_Alive ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARC_Alive, 5);
+	const FnFrame frame (fnum::VR_ARC_Alive);
 	float n, ternary;
 	int e;
 	// float n = 0;
@@ -3481,7 +3481,7 @@ float VR_ARC_Alive ()
 	// while(e)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// n = n + (e.health > 0 ? 1 : 0);
 		if (E(e)->health > 0.0f)
@@ -3505,7 +3505,7 @@ float VR_ARC_Alive ()
 void VR_ARC_Shots (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARC_Shots, 4);
+	const FnFrame frame (fnum::VR_ARC_Shots);
 	int e;
 	glm::vec3 v0;
 	// entity e = find(world, classname, "monster_ogre");
@@ -3513,7 +3513,7 @@ void VR_ARC_Shots (int p)
 	// while(e)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// traceline(p.origin + p.view_ofs, e.origin + '0 0 8', MOVE_HITMODEL, p);
 		v0 = E(p)->origin + E(p)->view_ofs;
@@ -3529,7 +3529,7 @@ void VR_ARC_Shots (int p)
 void VR_ARC_Frame (float req)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARC_Frame, 4);
+	const FnFrame frame (fnum::VR_ARC_Frame);
 	float i, row, t0;
 	int p, g_, oself, e, nx;
 	// entity p = VR_Player();
@@ -3548,7 +3548,7 @@ void VR_ARC_Frame (float req)
 		// while(i < 10)
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(i < 10.0f)) break;
 			// float row = floor(i / 5);
 			row = qbi::floor(i / 5.0f);
@@ -3630,7 +3630,7 @@ void VR_ARC_Frame (float req)
 		// while(e)
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!e) break;
 			// entity nx = find(e, classname, "monster_ogre");
 			nx = QBUILTINI(qb::find, e, fld::classname, QSTR(53624, "monster_ogre"));
@@ -3657,7 +3657,7 @@ void VR_ARC_Frame (float req)
 int VR_TTK_Name (float t)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TTK_Name, 2);
+	const FnFrame frame (fnum::VR_TTK_Name);
 	int ternary, ternary_77501, ternary_77502, ternary_77503, ternary_77504;
 	// return t == 0 ? "rottweiler" : t == 1 ? "ogre" : t == 2 ? "scrag" : t == 3 ? "fiend" : t == 4 ? "grunt" : "knight";
 	if (t == 0.0f)
@@ -3705,7 +3705,7 @@ int VR_TTK_Name (float t)
 int VR_TTK_Weapon (float w)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TTK_Weapon, 2);
+	const FnFrame frame (fnum::VR_TTK_Weapon);
 	int ternary, ternary_77501;
 	// string(float w) VR_TTK_Weapon = { return w == 0 ? "shotgun" : w == 1 ? "super shotgun" : "nailgun"; };
 	if (w == 0.0f)
@@ -3728,7 +3728,7 @@ int VR_TTK_Weapon (float w)
 // vr_beastarmour_test.qc:868
 float VR_TTK_Refire (float w)
 {
-	const FnFrame frame (fnum::VR_TTK_Refire, 2);
+	const FnFrame frame (fnum::VR_TTK_Refire);
 	float ternary, ternary_77501;
 	// float(float w) VR_TTK_Refire = { return w == 0 ? 0.5 : w == 1 ? 0.7 : 0.1; };
 	if (w == 0.0f)
@@ -3752,7 +3752,7 @@ float VR_TTK_Refire (float w)
 int VR_TTK_State (float s)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TTK_State, 2);
+	const FnFrame frame (fnum::VR_TTK_State);
 	int ternary, ternary_77501, ternary_77502;
 	// string(float s) VR_TTK_State = { return s == 0 ? "bare" : s == 1 ? "Normal" : s == 2 ? "Hard" : "Nightmare"; };
 	if (s == 0.0f)
@@ -3784,7 +3784,7 @@ int VR_TTK_State (float s)
 float VR_TTK_Type (float s)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TTK_Type, 2);
+	const FnFrame frame (fnum::VR_TTK_Type);
 	float ternary;
 	// float(float s) VR_TTK_Type = { return s <= 0 ? 0 : max(1, min(3, floor(VR_AgArmor_SkillValue(s, 1)))); };
 	if (s <= 0.0f)
@@ -3801,7 +3801,7 @@ float VR_TTK_Type (float s)
 float VR_TTK_Mask (float s)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TTK_Mask, 3);
+	const FnFrame frame (fnum::VR_TTK_Mask);
 	float n, t0;
 	// float n = max(1, min(VR_AR_PIECES, floor(VR_AgArmor_SkillValue(s, 2))));
 	F(OFS_RETURN) = qbi::floor(qc::VR_AgArmor_SkillValue(s, 2.0f));
@@ -3815,7 +3815,7 @@ float VR_TTK_Mask (float s)
 int VR_TTK_Spawn (int p, float t)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TTK_Spawn, 2);
+	const FnFrame frame (fnum::VR_TTK_Spawn);
 	float ternary;
 	int g_, oself;
 	// if(t < 4)
@@ -3865,7 +3865,7 @@ int VR_TTK_Spawn (int p, float t)
 void VR_TTK_Hold (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TTK_Hold, 18);
+	const FnFrame frame (fnum::VR_TTK_Hold);
 	// e.think = SUB_Null;
 	Ent (e).set (&qfields::think, G->SUB_Null);
 	// e.nextthink = time + 60;
@@ -3889,7 +3889,7 @@ void VR_TTK_Hold (int e)
 void VR_TTK_Fire (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TTK_Fire, 3);
+	const FnFrame frame (fnum::VR_TTK_Fire);
 	float w, a1, a2, ternary, ternary_77521, t1;
 	int e, oself;
 	glm::vec3 mid, to, src, aim, dir, ternary_77522, v0, v1;
@@ -3988,7 +3988,7 @@ void VR_TTK_Fire (int p)
 void VR_TTK_Report ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TTK_Report, 1);
+	const FnFrame frame (fnum::VR_TTK_Report);
 	float t1 = F(77513); // (read before written on a path: the VM's slot)
 	float t, s, w, b, a, ternary, hr, hb, ha, bb, ba, br, t0, t2, t3, t4, t5;
 	int line;
@@ -3996,13 +3996,13 @@ void VR_TTK_Report ()
 	t = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(t < G->QVR_HS_RIGHT_HIP_HOLSTER_)) break;
 		// for(w = 0; w < 3; w++)
 		w = 0.0f;
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(w < 3.0f)) break;
 			// float b = vr_ttk_res[t * 12 + w] / VR_TTK_TRIALS;
 			qc::ArrayGet_vr_ttk_res((t * 12.0f) + w);
@@ -4018,7 +4018,7 @@ void VR_TTK_Report ()
 			s = 1.0f;
 			for (;;)
 			{
-				frame.loop (2);
+				frame.loop ();
 				if (!(s < 4.0f)) break;
 				// float a = vr_ttk_res[t * 12 + s * 3 + w] / VR_TTK_TRIALS;
 				qc::ArrayGet_vr_ttk_res(((t * 12.0f) + (s * 3.0f)) + w);
@@ -4052,7 +4052,7 @@ void VR_TTK_Report ()
 	s = 1.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(s < 4.0f)) break;
 		// float hr = 0;
 		hr = 0.0f;
@@ -4060,7 +4060,7 @@ void VR_TTK_Report ()
 		t = 4.0f;
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(t < 6.0f)) break;
 			// float hb = 0, ha = 0;
 			hb = 0.0f;
@@ -4069,7 +4069,7 @@ void VR_TTK_Report ()
 			w = 0.0f;
 			for (;;)
 			{
-				frame.loop (2);
+				frame.loop ();
 				if (!(w < 3.0f)) break;
 				// hb = hb + vr_ttk_res[t * 12 + w];
 				hb = hb + (qc::ArrayGet_vr_ttk_res((t * 12.0f) + w), F(OFS_RETURN));
@@ -4089,7 +4089,7 @@ void VR_TTK_Report ()
 		t = 0.0f;
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(t < 4.0f)) break;
 			// float bb = 0, ba = 0;
 			bb = 0.0f;
@@ -4098,7 +4098,7 @@ void VR_TTK_Report ()
 			w = 0.0f;
 			for (;;)
 			{
-				frame.loop (2);
+				frame.loop ();
 				if (!(w < 3.0f)) break;
 				// bb = bb + vr_ttk_res[t * 12 + w];
 				bb = bb + (qc::ArrayGet_vr_ttk_res((t * 12.0f) + w), F(OFS_RETURN));
@@ -4136,7 +4136,7 @@ void VR_TTK_Report ()
 void VR_TTK_Frame (float req)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TTK_Frame, 4);
+	const FnFrame frame (fnum::VR_TTK_Frame);
 	float i, ternary, st, ternary_77505, dead, t0, t2;
 	int t1 = I(77508); // (read before written on a path: the VM's slot)
 	int p, e;
@@ -4157,7 +4157,7 @@ void VR_TTK_Frame (float req)
 		i = 0.0f;
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(i < 72.0f)) break;
 			// vr_ttk_res[i] = 0;
 			qc::ArraySet_vr_ttk_res(i, 0.0f);
@@ -4379,7 +4379,7 @@ void VR_TTK_Frame (float req)
 float VR_BMP_Pieces (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BMP_Pieces, 2);
+	const FnFrame frame (fnum::VR_BMP_Pieces);
 	float b, n, ternary, t0;
 	glm::vec3 v0;
 	// float b, n = 0;
@@ -4388,7 +4388,7 @@ float VR_BMP_Pieces (int e)
 	b = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(b < G->VR_GRAB_AMMO_POUCH_)) break;
 		// n = n + (VR_AgArmor_On(e, b) ? ragdollbone(e, [3, b, 0], QVR_ARMOR_BEAST) : 0);
 		t0 = qc::VR_AgArmor_On(e, b) != 0.0f;
@@ -4416,7 +4416,7 @@ float VR_BMP_Pieces (int e)
 void VR_BMP_Say (int e, int what)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BMP_Say, 2);
+	const FnFrame frame (fnum::VR_BMP_Say);
 	// bprint(sprintf("beastmp: %s mask %g pieces %g wear %g/%g debris %g health %g\n", what, e.vr_ar_mask, VR_BMP_Pieces(e),
 	F(OFS_RETURN) = qc::VR_BMP_Pieces(e);
 	// e.vr_ar_wear, e.vr_ar_wear2, vr_ar_debris_made, e.health));
@@ -4428,7 +4428,7 @@ void VR_BMP_Say (int e, int what)
 void VR_BMP_Kill (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BMP_Kill, 10);
+	const FnFrame frame (fnum::VR_BMP_Kill);
 	float type;
 	// e.health = 2;
 	Ent (e).set (&qfields::health, 2.0f);
@@ -4447,7 +4447,7 @@ void VR_BMP_Kill (int e)
 void VR_BMP_Frame (float req)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BMP_Frame, 4);
+	const FnFrame frame (fnum::VR_BMP_Frame);
 	int p;
 	// entity p = VR_Player();
 	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));

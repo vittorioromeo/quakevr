@@ -47,7 +47,7 @@ namespace qc
 void ad_func_pswitch_ready ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_pswitch_ready, 4);
+	const FnFrame frame (fnum::ad_func_pswitch_ready);
 	const Ent self = game::self ();
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
 	if ((float)((int)self->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
@@ -65,7 +65,7 @@ void ad_func_pswitch_ready ()
 void ad_func_pswitch_return ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_pswitch_return, 3);
+	const FnFrame frame (fnum::ad_func_pswitch_return);
 	const Ent self = game::self ();
 	// if (self.ad_estate == ad_ESTATE_OFF) return;
 	if (self->ad_estate == G->VR_ATT_DAGGER_)
@@ -97,7 +97,7 @@ void ad_func_pswitch_return ()
 void ad_func_pswitch_finished ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_pswitch_finished, 3);
+	const FnFrame frame (fnum::ad_func_pswitch_finished);
 	const Ent self = game::self ();
 	// if (self.message != "") {
 	if (QI(QCPP_SNE(self->message, QSTR(53425, ""))))
@@ -145,7 +145,7 @@ void ad_func_pswitch_finished ()
 void ad_func_pswitch_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_pswitch_use, 4);
+	const FnFrame frame (fnum::ad_func_pswitch_use);
 	const Ent self = game::self ();
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
 	if ((float)((int)self->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
@@ -192,7 +192,7 @@ void ad_func_pswitch_use ()
 void ad_func_pswitch_on ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_pswitch_on, 3);
+	const FnFrame frame (fnum::ad_func_pswitch_on);
 	const Ent self = game::self ();
 	float t0;
 	// if (self.ad_estate == ad_ESTATE_ON) return;
@@ -226,7 +226,7 @@ void ad_func_pswitch_on ()
 void ad_func_pswitch_off ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_pswitch_off, 3);
+	const FnFrame frame (fnum::ad_func_pswitch_off);
 	const Ent self = game::self ();
 	// if (self.ad_estate == ad_ESTATE_OFF) return;
 	if (self->ad_estate == G->VR_ATT_DAGGER_)
@@ -258,7 +258,7 @@ void ad_func_pswitch_off ()
 void ad_func_pressureswitch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_pressureswitch, 1);
+	const FnFrame frame (fnum::ad_func_pressureswitch);
 	float t0;
 	int t1;
 	glm::vec3 v0, v1;

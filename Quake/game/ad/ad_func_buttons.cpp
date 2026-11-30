@@ -59,7 +59,7 @@ namespace qc
 void ad_func_button_angletarget ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_button_angletarget, 3);
+	const FnFrame frame (fnum::ad_func_button_angletarget);
 	const Ent self = game::self ();
 	glm::vec3 v0;
 	// ad_TargetMovedir(self, ad_TRUE);
@@ -90,7 +90,7 @@ void ad_func_button_angletarget ()
 void ad_func_button_final_setup ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_button_final_setup, 3);
+	const FnFrame frame (fnum::ad_func_button_final_setup);
 	// if (self.ad_angletarget != "") {
 	if (QI(QCPP_SNE(E(G->self)->ad_angletarget, QSTR(53425, ""))))
 	{
@@ -145,7 +145,7 @@ s522586:
 void ad_func_button_done ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_button_done, 7);
+	const FnFrame frame (fnum::ad_func_button_done);
 	const Ent self = game::self ();
 	// self.frame = 0;     // use normal textures
 	self.set (&qfields::frame, 0.0f);
@@ -163,7 +163,7 @@ void ad_func_button_done ()
 void ad_func_button_return ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_button_return, 6);
+	const FnFrame frame (fnum::ad_func_button_return);
 	const Ent self = game::self ();
 	// self.state = ad_STATE_DOWN;
 	self.set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
@@ -186,7 +186,7 @@ void ad_func_button_return ()
 void ad_func_button_wait ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_button_wait, 6);
+	const FnFrame frame (fnum::ad_func_button_wait);
 	const Ent self = game::self ();
 	int t0;
 	// self.state = ad_STATE_TOP;
@@ -214,7 +214,7 @@ void ad_func_button_wait ()
 void ad_func_button_fire ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_button_fire, 4);
+	const FnFrame frame (fnum::ad_func_button_fire);
 	const Ent self = game::self ();
 	glm::vec3 v0;
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
@@ -265,7 +265,7 @@ void ad_func_button_fire ()
 void ad_func_button_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_button_use, 4);
+	const FnFrame frame (fnum::ad_func_button_use);
 	// if (self.spawnflags & ad_ENT_STARTOFF) self.ad_estate_on();
 	if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
 	{
@@ -289,7 +289,7 @@ void ad_func_button_use ()
 void ad_func_button_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_button_touch, 3);
+	const FnFrame frame (fnum::ad_func_button_touch);
 	const Ent self = game::self ();
 	// if ( !(other.flags & ad_FL_CLIENT) ) return;
 	if (!QI((float)((int)E(G->other)->flags & (int)G->FL_CLIENT_)))
@@ -307,7 +307,7 @@ void ad_func_button_touch ()
 void ad_func_button_killed ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_button_killed, 8);
+	const FnFrame frame (fnum::ad_func_button_killed);
 	const Ent self = game::self ();
 	// self.enemy = ad_damage_attacker;
 	self.set (&qfields::enemy, G->ad_damage_attacker);
@@ -323,7 +323,7 @@ void ad_func_button_killed ()
 // ad/ad_func_buttons.qc:204
 void ad_func_button_blocked ()
 {
-	const FnFrame frame (fnum::ad_func_button_blocked, 1);
+	const FnFrame frame (fnum::ad_func_button_blocked);
 	// void() ad_func_button_blocked = { };
 }
 
@@ -331,7 +331,7 @@ void ad_func_button_blocked ()
 void ad_func_button_on ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_button_on, 3);
+	const FnFrame frame (fnum::ad_func_button_on);
 	const Ent self = game::self ();
 	float t0;
 	// if (self.ad_estate == ad_ESTATE_ON) return;
@@ -375,7 +375,7 @@ void ad_func_button_on ()
 void ad_func_button_off ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_button_off, 3);
+	const FnFrame frame (fnum::ad_func_button_off);
 	const Ent self = game::self ();
 	// if (self.ad_estate == ad_ESTATE_OFF) return;
 	if (self->ad_estate == G->VR_ATT_DAGGER_)
@@ -409,7 +409,7 @@ void ad_func_button_off ()
 void ad_func_button_disable ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_button_disable, 10);
+	const FnFrame frame (fnum::ad_func_button_disable);
 	const Ent self = game::self ();
 	// self.ad_estate = ad_ESTATE_DISABLE;
 	self.set (&qfields::ad_estate, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
@@ -426,7 +426,7 @@ void ad_func_button_disable ()
 void ad_func_button ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_button, 1);
+	const FnFrame frame (fnum::ad_func_button);
 	float t0;
 	int t1;
 	glm::vec3 v0, v1;

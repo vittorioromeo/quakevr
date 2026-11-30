@@ -250,7 +250,7 @@ namespace qc
 void ad_drole_standA1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standA1, 2);
+	const FnFrame frame (fnum::ad_drole_standA1);
 	// void() ad_drole_standA1 =[ $standA1, ad_drole_standA2 ] {ad_monster_idle_sound(); ad_ai_stand();};
 	QCPP_STATE(0.0f, G->ad_drole_standA2);
 	QCPP_CALL(562166, 0, qct::ad_monster_idle_sound);
@@ -261,7 +261,7 @@ void ad_drole_standA1 ()
 void ad_drole_standA2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standA2, 2);
+	const FnFrame frame (fnum::ad_drole_standA2);
 	// void() ad_drole_standA2 =[ $standA2, ad_drole_standA3 ] {ad_ai_stand();};
 	QCPP_STATE(1.0f, G->ad_drole_standA3);
 	QCPP_CALL(562170, 0, qct::ad_ai_stand);
@@ -271,7 +271,7 @@ void ad_drole_standA2 ()
 void ad_drole_standA3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standA3, 2);
+	const FnFrame frame (fnum::ad_drole_standA3);
 	// void() ad_drole_standA3 =[ $standA3, ad_drole_standA4 ] {ad_ai_stand();};
 	QCPP_STATE(2.0f, G->ad_drole_standA4);
 	QCPP_CALL(562173, 0, qct::ad_ai_stand);
@@ -281,7 +281,7 @@ void ad_drole_standA3 ()
 void ad_drole_standA4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standA4, 2);
+	const FnFrame frame (fnum::ad_drole_standA4);
 	// void() ad_drole_standA4 =[ $standA4, ad_drole_standA5 ] {ad_ai_stand();};
 	QCPP_STATE(3.0f, G->ad_drole_standA5);
 	QCPP_CALL(562176, 0, qct::ad_ai_stand);
@@ -291,7 +291,7 @@ void ad_drole_standA4 ()
 void ad_drole_standA5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standA5, 2);
+	const FnFrame frame (fnum::ad_drole_standA5);
 	// void() ad_drole_standA5 =[ $standA5, ad_drole_standA6 ] {ad_ai_stand();};
 	QCPP_STATE(4.0f, G->ad_drole_standA6);
 	QCPP_CALL(562179, 0, qct::ad_ai_stand);
@@ -301,7 +301,7 @@ void ad_drole_standA5 ()
 void ad_drole_standA6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standA6, 2);
+	const FnFrame frame (fnum::ad_drole_standA6);
 	// void() ad_drole_standA6 =[ $standA6, ad_drole_standA7 ] {ad_ai_stand();};
 	QCPP_STATE(5.0f, G->ad_drole_standA7);
 	QCPP_CALL(562182, 0, qct::ad_ai_stand);
@@ -311,7 +311,7 @@ void ad_drole_standA6 ()
 void ad_drole_standA7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standA7, 2);
+	const FnFrame frame (fnum::ad_drole_standA7);
 	// void() ad_drole_standA7 =[ $standA7, ad_drole_standA8 ] {ad_ai_stand();};
 	QCPP_STATE(6.0f, G->ad_drole_standA8);
 	QCPP_CALL(562185, 0, qct::ad_ai_stand);
@@ -321,7 +321,7 @@ void ad_drole_standA7 ()
 void ad_drole_standA8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standA8, 2);
+	const FnFrame frame (fnum::ad_drole_standA8);
 	// void() ad_drole_standA8 =[ $standA8, ad_drole_standA9 ] {ad_ai_stand();};
 	QCPP_STATE(7.0f, G->ad_drole_standA9);
 	QCPP_CALL(562188, 0, qct::ad_ai_stand);
@@ -331,7 +331,7 @@ void ad_drole_standA8 ()
 void ad_drole_standA9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standA9, 2);
+	const FnFrame frame (fnum::ad_drole_standA9);
 	// void() ad_drole_standA9 =[ $standA9, ad_drole_standA10 ] {ad_ai_stand();};
 	QCPP_STATE(8.0f, G->ad_drole_standA10);
 	QCPP_CALL(562191, 0, qct::ad_ai_stand);
@@ -341,7 +341,7 @@ void ad_drole_standA9 ()
 void ad_drole_standA10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standA10, 2);
+	const FnFrame frame (fnum::ad_drole_standA10);
 	// void() ad_drole_standA10 =[ $standA10, ad_drole_standA11 ] {ad_ai_stand();};
 	QCPP_STATE(9.0f, G->ad_drole_standA11);
 	QCPP_CALL(562194, 0, qct::ad_ai_stand);
@@ -351,7 +351,7 @@ void ad_drole_standA10 ()
 void ad_drole_standA11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standA11, 2);
+	const FnFrame frame (fnum::ad_drole_standA11);
 	// void() ad_drole_standA11 =[ $standA11, ad_drole_standA12 ] {ad_ai_stand();};
 	QCPP_STATE(10.0f, G->ad_drole_standA12);
 	QCPP_CALL(562197, 0, qct::ad_ai_stand);
@@ -361,7 +361,7 @@ void ad_drole_standA11 ()
 void ad_drole_standA12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standA12, 2);
+	const FnFrame frame (fnum::ad_drole_standA12);
 	// void() ad_drole_standA12 =[ $standA12, ad_drole_standA13 ] {ad_ai_stand();};
 	QCPP_STATE(11.0f, G->ad_drole_standA13);
 	QCPP_CALL(562200, 0, qct::ad_ai_stand);
@@ -371,7 +371,7 @@ void ad_drole_standA12 ()
 void ad_drole_standA13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standA13, 2);
+	const FnFrame frame (fnum::ad_drole_standA13);
 	// void() ad_drole_standA13 =[ $standA13, ad_drole_standA14 ] {ad_ai_stand();};
 	QCPP_STATE(12.0f, G->ad_drole_standA14);
 	QCPP_CALL(562203, 0, qct::ad_ai_stand);
@@ -381,7 +381,7 @@ void ad_drole_standA13 ()
 void ad_drole_standA14 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standA14, 2);
+	const FnFrame frame (fnum::ad_drole_standA14);
 	// void() ad_drole_standA14 =[ $standA14, ad_drole_standA15 ] {ad_ai_stand();};
 	QCPP_STATE(13.0f, G->ad_drole_standA15);
 	QCPP_CALL(562206, 0, qct::ad_ai_stand);
@@ -391,7 +391,7 @@ void ad_drole_standA14 ()
 void ad_drole_standA15 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standA15, 2);
+	const FnFrame frame (fnum::ad_drole_standA15);
 	// void() ad_drole_standA15 =[ $standA15, ad_drole_standA16 ] {ad_ai_stand();};
 	QCPP_STATE(14.0f, G->ad_drole_standA16);
 	QCPP_CALL(562209, 0, qct::ad_ai_stand);
@@ -401,7 +401,7 @@ void ad_drole_standA15 ()
 void ad_drole_standA16 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standA16, 2);
+	const FnFrame frame (fnum::ad_drole_standA16);
 	// void() ad_drole_standA16 =[ $standA16, ad_drole_standA17 ] {ad_ai_stand();};
 	QCPP_STATE(15.0f, G->ad_drole_standA17);
 	QCPP_CALL(562212, 0, qct::ad_ai_stand);
@@ -411,7 +411,7 @@ void ad_drole_standA16 ()
 void ad_drole_standA17 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standA17, 2);
+	const FnFrame frame (fnum::ad_drole_standA17);
 	// void() ad_drole_standA17 =[ $standA17, ad_drole_standA18 ] {ad_ai_stand();};
 	QCPP_STATE(16.0f, G->ad_drole_standA18);
 	QCPP_CALL(562215, 0, qct::ad_ai_stand);
@@ -421,7 +421,7 @@ void ad_drole_standA17 ()
 void ad_drole_standA18 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standA18, 2);
+	const FnFrame frame (fnum::ad_drole_standA18);
 	// void() ad_drole_standA18 =[ $standA18, ad_drole_standA19 ] {ad_ai_stand();};
 	QCPP_STATE(17.0f, G->ad_drole_standA19);
 	QCPP_CALL(562218, 0, qct::ad_ai_stand);
@@ -431,7 +431,7 @@ void ad_drole_standA18 ()
 void ad_drole_standA19 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standA19, 2);
+	const FnFrame frame (fnum::ad_drole_standA19);
 	// void() ad_drole_standA19 =[ $standA19, ad_drole_standA20 ] {ad_ai_stand();};
 	QCPP_STATE(18.0f, G->ad_drole_standA20);
 	QCPP_CALL(562221, 0, qct::ad_ai_stand);
@@ -441,7 +441,7 @@ void ad_drole_standA19 ()
 void ad_drole_standA20 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standA20, 2);
+	const FnFrame frame (fnum::ad_drole_standA20);
 	// void() ad_drole_standA20 =[ $standA20, ad_drole_standA21 ] {ad_ai_stand();};
 	QCPP_STATE(19.0f, G->ad_drole_standA21);
 	QCPP_CALL(562224, 0, qct::ad_ai_stand);
@@ -451,7 +451,7 @@ void ad_drole_standA20 ()
 void ad_drole_standA21 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standA21, 2);
+	const FnFrame frame (fnum::ad_drole_standA21);
 	// void() ad_drole_standA21 =[ $standA21, ad_drole_standA22 ] {ad_ai_stand();};
 	QCPP_STATE(20.0f, G->ad_drole_standA22);
 	QCPP_CALL(562227, 0, qct::ad_ai_stand);
@@ -461,7 +461,7 @@ void ad_drole_standA21 ()
 void ad_drole_standA22 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standA22, 2);
+	const FnFrame frame (fnum::ad_drole_standA22);
 	// void() ad_drole_standA22 =[ $standA22, ad_drole_standA23 ] {ad_ai_stand();};
 	QCPP_STATE(21.0f, G->ad_drole_standA23);
 	QCPP_CALL(562230, 0, qct::ad_ai_stand);
@@ -471,7 +471,7 @@ void ad_drole_standA22 ()
 void ad_drole_standA23 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standA23, 2);
+	const FnFrame frame (fnum::ad_drole_standA23);
 	// void() ad_drole_standA23 =[ $standA23, ad_drole_standA24 ] {ad_ai_stand();};
 	QCPP_STATE(22.0f, G->ad_drole_standA24);
 	QCPP_CALL(562233, 0, qct::ad_ai_stand);
@@ -481,7 +481,7 @@ void ad_drole_standA23 ()
 void ad_drole_standA24 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standA24, 2);
+	const FnFrame frame (fnum::ad_drole_standA24);
 	// void() ad_drole_standA24 =[ $standA24, ad_drole_standA25 ] {ad_ai_stand();};
 	QCPP_STATE(23.0f, G->ad_drole_standA25);
 	QCPP_CALL(562236, 0, qct::ad_ai_stand);
@@ -491,7 +491,7 @@ void ad_drole_standA24 ()
 void ad_drole_standA25 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standA25, 2);
+	const FnFrame frame (fnum::ad_drole_standA25);
 	// void() ad_drole_standA25 =[ $standA25, ad_drole_standA26 ] {ad_ai_stand();};
 	QCPP_STATE(24.0f, G->ad_drole_standA26);
 	QCPP_CALL(562239, 0, qct::ad_ai_stand);
@@ -501,7 +501,7 @@ void ad_drole_standA25 ()
 void ad_drole_standA26 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standA26, 2);
+	const FnFrame frame (fnum::ad_drole_standA26);
 	// void() ad_drole_standA26 =[ $standA26, ad_drole_standA27 ] {ad_ai_stand();};
 	QCPP_STATE(25.0f, G->ad_drole_standA27);
 	QCPP_CALL(562242, 0, qct::ad_ai_stand);
@@ -511,7 +511,7 @@ void ad_drole_standA26 ()
 void ad_drole_standA27 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standA27, 2);
+	const FnFrame frame (fnum::ad_drole_standA27);
 	// void() ad_drole_standA27 =[ $standA27, ad_drole_standA28 ] {ad_ai_stand();};
 	QCPP_STATE(26.0f, G->ad_drole_standA28);
 	QCPP_CALL(562245, 0, qct::ad_ai_stand);
@@ -521,7 +521,7 @@ void ad_drole_standA27 ()
 void ad_drole_standA28 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standA28, 2);
+	const FnFrame frame (fnum::ad_drole_standA28);
 	// void() ad_drole_standA28 =[ $standA28, ad_drole_standA29 ] {ad_ai_stand();};
 	QCPP_STATE(27.0f, G->ad_drole_standA29);
 	QCPP_CALL(562248, 0, qct::ad_ai_stand);
@@ -531,7 +531,7 @@ void ad_drole_standA28 ()
 void ad_drole_standA29 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standA29, 2);
+	const FnFrame frame (fnum::ad_drole_standA29);
 	// void() ad_drole_standA29 =[ $standA29, ad_drole_standA30 ] {ad_ai_stand();};
 	QCPP_STATE(28.0f, G->ad_drole_standA30);
 	QCPP_CALL(562251, 0, qct::ad_ai_stand);
@@ -541,7 +541,7 @@ void ad_drole_standA29 ()
 void ad_drole_standA30 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standA30, 2);
+	const FnFrame frame (fnum::ad_drole_standA30);
 	// void() ad_drole_standA30 =[ $standA30, ad_drole_standC1 ] {ad_ai_stand();};
 	QCPP_STATE(29.0f, G->ad_drole_standC1);
 	QCPP_CALL(562254, 0, qct::ad_ai_stand);
@@ -551,7 +551,7 @@ void ad_drole_standA30 ()
 void ad_drole_standB1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standB1, 2);
+	const FnFrame frame (fnum::ad_drole_standB1);
 	// void() ad_drole_standB1 =[ $standB1, ad_drole_standB2 ] {ad_monster_idle_sound(); ad_ai_stand();};
 	QCPP_STATE(30.0f, G->ad_drole_standB2);
 	QCPP_CALL(562257, 0, qct::ad_monster_idle_sound);
@@ -562,7 +562,7 @@ void ad_drole_standB1 ()
 void ad_drole_standB2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standB2, 2);
+	const FnFrame frame (fnum::ad_drole_standB2);
 	// void() ad_drole_standB2 =[ $standB2, ad_drole_standB3 ] {ad_ai_stand();};
 	QCPP_STATE(31.0f, G->ad_drole_standB3);
 	QCPP_CALL(562261, 0, qct::ad_ai_stand);
@@ -572,7 +572,7 @@ void ad_drole_standB2 ()
 void ad_drole_standB3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standB3, 2);
+	const FnFrame frame (fnum::ad_drole_standB3);
 	// void() ad_drole_standB3 =[ $standB3, ad_drole_standB4 ] {ad_ai_stand();};
 	QCPP_STATE(32.0f, G->ad_drole_standB4);
 	QCPP_CALL(562264, 0, qct::ad_ai_stand);
@@ -582,7 +582,7 @@ void ad_drole_standB3 ()
 void ad_drole_standB4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standB4, 2);
+	const FnFrame frame (fnum::ad_drole_standB4);
 	// void() ad_drole_standB4 =[ $standB4, ad_drole_standB5 ] {ad_ai_stand();};
 	QCPP_STATE(33.0f, G->ad_drole_standB5);
 	QCPP_CALL(562267, 0, qct::ad_ai_stand);
@@ -592,7 +592,7 @@ void ad_drole_standB4 ()
 void ad_drole_standB5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standB5, 2);
+	const FnFrame frame (fnum::ad_drole_standB5);
 	// void() ad_drole_standB5 =[ $standB5, ad_drole_standB6 ] {ad_ai_stand();};
 	QCPP_STATE(34.0f, G->ad_drole_standB6);
 	QCPP_CALL(562270, 0, qct::ad_ai_stand);
@@ -602,7 +602,7 @@ void ad_drole_standB5 ()
 void ad_drole_standB6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standB6, 2);
+	const FnFrame frame (fnum::ad_drole_standB6);
 	// void() ad_drole_standB6 =[ $standB6, ad_drole_standB7 ] {ad_ai_stand();};
 	QCPP_STATE(35.0f, G->ad_drole_standB7);
 	QCPP_CALL(562273, 0, qct::ad_ai_stand);
@@ -612,7 +612,7 @@ void ad_drole_standB6 ()
 void ad_drole_standB7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standB7, 2);
+	const FnFrame frame (fnum::ad_drole_standB7);
 	// void() ad_drole_standB7 =[ $standB7, ad_drole_standB8 ] {ad_ai_stand();};
 	QCPP_STATE(36.0f, G->ad_drole_standB8);
 	QCPP_CALL(562276, 0, qct::ad_ai_stand);
@@ -622,7 +622,7 @@ void ad_drole_standB7 ()
 void ad_drole_standB8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standB8, 2);
+	const FnFrame frame (fnum::ad_drole_standB8);
 	// void() ad_drole_standB8 =[ $standB8, ad_drole_standB9 ] {ad_ai_stand();};
 	QCPP_STATE(37.0f, G->ad_drole_standB9);
 	QCPP_CALL(562279, 0, qct::ad_ai_stand);
@@ -632,7 +632,7 @@ void ad_drole_standB8 ()
 void ad_drole_standB9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standB9, 2);
+	const FnFrame frame (fnum::ad_drole_standB9);
 	// void() ad_drole_standB9 =[ $standB9, ad_drole_standB10 ] {ad_ai_stand();};
 	QCPP_STATE(38.0f, G->ad_drole_standB10);
 	QCPP_CALL(562282, 0, qct::ad_ai_stand);
@@ -642,7 +642,7 @@ void ad_drole_standB9 ()
 void ad_drole_standB10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standB10, 2);
+	const FnFrame frame (fnum::ad_drole_standB10);
 	// void() ad_drole_standB10 =[ $standB10, ad_drole_standB11 ] {ad_ai_stand();};
 	QCPP_STATE(39.0f, G->ad_drole_standB11);
 	QCPP_CALL(562285, 0, qct::ad_ai_stand);
@@ -652,7 +652,7 @@ void ad_drole_standB10 ()
 void ad_drole_standB11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standB11, 2);
+	const FnFrame frame (fnum::ad_drole_standB11);
 	// void() ad_drole_standB11 =[ $standB11, ad_drole_standB12 ] {ad_ai_stand();};
 	QCPP_STATE(40.0f, G->ad_drole_standB12);
 	QCPP_CALL(562288, 0, qct::ad_ai_stand);
@@ -662,7 +662,7 @@ void ad_drole_standB11 ()
 void ad_drole_standB12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standB12, 2);
+	const FnFrame frame (fnum::ad_drole_standB12);
 	// void() ad_drole_standB12 =[ $standB12, ad_drole_standB13 ] {ad_ai_stand();};
 	QCPP_STATE(41.0f, G->ad_drole_standB13);
 	QCPP_CALL(562291, 0, qct::ad_ai_stand);
@@ -672,7 +672,7 @@ void ad_drole_standB12 ()
 void ad_drole_standB13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standB13, 2);
+	const FnFrame frame (fnum::ad_drole_standB13);
 	// void() ad_drole_standB13 =[ $standB13, ad_drole_standB14 ] {ad_ai_stand();};
 	QCPP_STATE(42.0f, G->ad_drole_standB14);
 	QCPP_CALL(562294, 0, qct::ad_ai_stand);
@@ -682,7 +682,7 @@ void ad_drole_standB13 ()
 void ad_drole_standB14 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standB14, 2);
+	const FnFrame frame (fnum::ad_drole_standB14);
 	// void() ad_drole_standB14 =[ $standB14, ad_drole_standB15 ] {ad_ai_stand();};
 	QCPP_STATE(43.0f, G->ad_drole_standB15);
 	QCPP_CALL(562297, 0, qct::ad_ai_stand);
@@ -692,7 +692,7 @@ void ad_drole_standB14 ()
 void ad_drole_standB15 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standB15, 2);
+	const FnFrame frame (fnum::ad_drole_standB15);
 	// void() ad_drole_standB15 =[ $standB15, ad_drole_standB16 ] {ad_ai_stand();};
 	QCPP_STATE(44.0f, G->ad_drole_standB16);
 	QCPP_CALL(562300, 0, qct::ad_ai_stand);
@@ -702,7 +702,7 @@ void ad_drole_standB15 ()
 void ad_drole_standB16 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standB16, 2);
+	const FnFrame frame (fnum::ad_drole_standB16);
 	// void() ad_drole_standB16 =[ $standB16, ad_drole_standB17 ] {ad_ai_stand();};
 	QCPP_STATE(45.0f, G->ad_drole_standB17);
 	QCPP_CALL(562303, 0, qct::ad_ai_stand);
@@ -712,7 +712,7 @@ void ad_drole_standB16 ()
 void ad_drole_standB17 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standB17, 2);
+	const FnFrame frame (fnum::ad_drole_standB17);
 	// void() ad_drole_standB17 =[ $standB17, ad_drole_standB18 ] {ad_ai_stand();};
 	QCPP_STATE(46.0f, G->ad_drole_standB18);
 	QCPP_CALL(562306, 0, qct::ad_ai_stand);
@@ -722,7 +722,7 @@ void ad_drole_standB17 ()
 void ad_drole_standB18 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standB18, 2);
+	const FnFrame frame (fnum::ad_drole_standB18);
 	// void() ad_drole_standB18 =[ $standB18, ad_drole_standB19 ] {ad_ai_stand();};
 	QCPP_STATE(47.0f, G->ad_drole_standB19);
 	QCPP_CALL(562309, 0, qct::ad_ai_stand);
@@ -732,7 +732,7 @@ void ad_drole_standB18 ()
 void ad_drole_standB19 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standB19, 2);
+	const FnFrame frame (fnum::ad_drole_standB19);
 	// void() ad_drole_standB19 =[ $standB19, ad_drole_standB20 ] {ad_ai_stand();};
 	QCPP_STATE(48.0f, G->ad_drole_standB20);
 	QCPP_CALL(562312, 0, qct::ad_ai_stand);
@@ -742,7 +742,7 @@ void ad_drole_standB19 ()
 void ad_drole_standB20 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standB20, 2);
+	const FnFrame frame (fnum::ad_drole_standB20);
 	// void() ad_drole_standB20 =[ $standB20, ad_drole_standB21 ] {ad_ai_stand();};
 	QCPP_STATE(49.0f, G->ad_drole_standB21);
 	QCPP_CALL(562315, 0, qct::ad_ai_stand);
@@ -752,7 +752,7 @@ void ad_drole_standB20 ()
 void ad_drole_standB21 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standB21, 2);
+	const FnFrame frame (fnum::ad_drole_standB21);
 	// void() ad_drole_standB21 =[ $standB21, ad_drole_standB22 ] {ad_ai_stand();};
 	QCPP_STATE(50.0f, G->ad_drole_standB22);
 	QCPP_CALL(562318, 0, qct::ad_ai_stand);
@@ -762,7 +762,7 @@ void ad_drole_standB21 ()
 void ad_drole_standB22 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standB22, 2);
+	const FnFrame frame (fnum::ad_drole_standB22);
 	// void() ad_drole_standB22 =[ $standB22, ad_drole_standB23 ] {ad_ai_stand();};
 	QCPP_STATE(51.0f, G->ad_drole_standB23);
 	QCPP_CALL(562321, 0, qct::ad_ai_stand);
@@ -772,7 +772,7 @@ void ad_drole_standB22 ()
 void ad_drole_standB23 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standB23, 2);
+	const FnFrame frame (fnum::ad_drole_standB23);
 	// void() ad_drole_standB23 =[ $standB23, ad_drole_standB24 ] {ad_ai_stand();};
 	QCPP_STATE(52.0f, G->ad_drole_standB24);
 	QCPP_CALL(562324, 0, qct::ad_ai_stand);
@@ -782,7 +782,7 @@ void ad_drole_standB23 ()
 void ad_drole_standB24 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standB24, 2);
+	const FnFrame frame (fnum::ad_drole_standB24);
 	// void() ad_drole_standB24 =[ $standB24, ad_drole_standB25 ] {ad_ai_stand();};
 	QCPP_STATE(53.0f, G->ad_drole_standB25);
 	QCPP_CALL(562327, 0, qct::ad_ai_stand);
@@ -792,7 +792,7 @@ void ad_drole_standB24 ()
 void ad_drole_standB25 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standB25, 2);
+	const FnFrame frame (fnum::ad_drole_standB25);
 	// void() ad_drole_standB25 =[ $standB25, ad_drole_standB26 ] {ad_ai_stand();};
 	QCPP_STATE(54.0f, G->ad_drole_standB26);
 	QCPP_CALL(562330, 0, qct::ad_ai_stand);
@@ -802,7 +802,7 @@ void ad_drole_standB25 ()
 void ad_drole_standB26 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standB26, 2);
+	const FnFrame frame (fnum::ad_drole_standB26);
 	// void() ad_drole_standB26 =[ $standB26, ad_drole_standB27 ] {ad_ai_stand();};
 	QCPP_STATE(55.0f, G->ad_drole_standB27);
 	QCPP_CALL(562333, 0, qct::ad_ai_stand);
@@ -812,7 +812,7 @@ void ad_drole_standB26 ()
 void ad_drole_standB27 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standB27, 2);
+	const FnFrame frame (fnum::ad_drole_standB27);
 	// void() ad_drole_standB27 =[ $standB27, ad_drole_standB28 ] {ad_ai_stand();};
 	QCPP_STATE(56.0f, G->ad_drole_standB28);
 	QCPP_CALL(562336, 0, qct::ad_ai_stand);
@@ -822,7 +822,7 @@ void ad_drole_standB27 ()
 void ad_drole_standB28 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standB28, 2);
+	const FnFrame frame (fnum::ad_drole_standB28);
 	// void() ad_drole_standB28 =[ $standB28, ad_drole_standB29 ] {ad_ai_stand();};
 	QCPP_STATE(57.0f, G->ad_drole_standB29);
 	QCPP_CALL(562339, 0, qct::ad_ai_stand);
@@ -832,7 +832,7 @@ void ad_drole_standB28 ()
 void ad_drole_standB29 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standB29, 2);
+	const FnFrame frame (fnum::ad_drole_standB29);
 	// void() ad_drole_standB29 =[ $standB29, ad_drole_standB30 ] {ad_ai_stand();};
 	QCPP_STATE(58.0f, G->ad_drole_standB30);
 	QCPP_CALL(562342, 0, qct::ad_ai_stand);
@@ -842,7 +842,7 @@ void ad_drole_standB29 ()
 void ad_drole_standB30 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standB30, 2);
+	const FnFrame frame (fnum::ad_drole_standB30);
 	// void() ad_drole_standB30 =[ $standB30, ad_drole_standB31 ] {ad_ai_stand();};
 	QCPP_STATE(59.0f, G->ad_drole_standB31);
 	QCPP_CALL(562345, 0, qct::ad_ai_stand);
@@ -852,7 +852,7 @@ void ad_drole_standB30 ()
 void ad_drole_standB31 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standB31, 2);
+	const FnFrame frame (fnum::ad_drole_standB31);
 	// void() ad_drole_standB31 =[ $standB31, ad_drole_standB32 ] {ad_ai_stand();};
 	QCPP_STATE(60.0f, G->ad_drole_standB32);
 	QCPP_CALL(562348, 0, qct::ad_ai_stand);
@@ -862,7 +862,7 @@ void ad_drole_standB31 ()
 void ad_drole_standB32 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standB32, 2);
+	const FnFrame frame (fnum::ad_drole_standB32);
 	// void() ad_drole_standB32 =[ $standB32, ad_drole_standB33 ] {ad_ai_stand();};
 	QCPP_STATE(61.0f, G->ad_drole_standB33);
 	QCPP_CALL(562351, 0, qct::ad_ai_stand);
@@ -872,7 +872,7 @@ void ad_drole_standB32 ()
 void ad_drole_standB33 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standB33, 2);
+	const FnFrame frame (fnum::ad_drole_standB33);
 	// void() ad_drole_standB33 =[ $standB33, ad_drole_standB34 ] {ad_ai_stand();};
 	QCPP_STATE(62.0f, G->ad_drole_standB34);
 	QCPP_CALL(562354, 0, qct::ad_ai_stand);
@@ -882,7 +882,7 @@ void ad_drole_standB33 ()
 void ad_drole_standB34 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standB34, 2);
+	const FnFrame frame (fnum::ad_drole_standB34);
 	// void() ad_drole_standB34 =[ $standB34, ad_drole_standB35 ] {ad_ai_stand();};
 	QCPP_STATE(63.0f, G->ad_drole_standB35);
 	QCPP_CALL(562357, 0, qct::ad_ai_stand);
@@ -892,7 +892,7 @@ void ad_drole_standB34 ()
 void ad_drole_standB35 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standB35, 2);
+	const FnFrame frame (fnum::ad_drole_standB35);
 	// void() ad_drole_standB35 =[ $standB35, ad_drole_standB36 ] {ad_ai_stand();};
 	QCPP_STATE(64.0f, G->ad_drole_standB36);
 	QCPP_CALL(562360, 0, qct::ad_ai_stand);
@@ -902,7 +902,7 @@ void ad_drole_standB35 ()
 void ad_drole_standB36 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standB36, 2);
+	const FnFrame frame (fnum::ad_drole_standB36);
 	// void() ad_drole_standB36 =[ $standB36, ad_drole_standB37 ] {ad_ai_stand();};
 	QCPP_STATE(65.0f, G->ad_drole_standB37);
 	QCPP_CALL(562363, 0, qct::ad_ai_stand);
@@ -912,7 +912,7 @@ void ad_drole_standB36 ()
 void ad_drole_standB37 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standB37, 2);
+	const FnFrame frame (fnum::ad_drole_standB37);
 	// void() ad_drole_standB37 =[ $standB37, ad_drole_standB38 ] {ad_ai_stand();};
 	QCPP_STATE(66.0f, G->ad_drole_standB38);
 	QCPP_CALL(562366, 0, qct::ad_ai_stand);
@@ -922,7 +922,7 @@ void ad_drole_standB37 ()
 void ad_drole_standB38 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standB38, 2);
+	const FnFrame frame (fnum::ad_drole_standB38);
 	// void() ad_drole_standB38 =[ $standB38, ad_drole_standB39 ] {ad_ai_stand();};
 	QCPP_STATE(67.0f, G->ad_drole_standB39);
 	QCPP_CALL(562369, 0, qct::ad_ai_stand);
@@ -932,7 +932,7 @@ void ad_drole_standB38 ()
 void ad_drole_standB39 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standB39, 2);
+	const FnFrame frame (fnum::ad_drole_standB39);
 	// void() ad_drole_standB39 =[ $standB39, ad_drole_standB40 ] {ad_ai_stand();};
 	QCPP_STATE(68.0f, G->ad_drole_standB40);
 	QCPP_CALL(562372, 0, qct::ad_ai_stand);
@@ -942,7 +942,7 @@ void ad_drole_standB39 ()
 void ad_drole_standB40 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standB40, 2);
+	const FnFrame frame (fnum::ad_drole_standB40);
 	// void() ad_drole_standB40 =[ $standB40, ad_drole_standC1 ] {ad_ai_stand();};
 	QCPP_STATE(69.0f, G->ad_drole_standC1);
 	QCPP_CALL(562375, 0, qct::ad_ai_stand);
@@ -952,7 +952,7 @@ void ad_drole_standB40 ()
 void ad_drole_standC1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standC1, 2);
+	const FnFrame frame (fnum::ad_drole_standC1);
 	// void() ad_drole_standC1 =[ $standC1, ad_drole_standC2 ] {ad_monster_idle_sound(); ad_ai_stand();};
 	QCPP_STATE(70.0f, G->ad_drole_standC2);
 	QCPP_CALL(562378, 0, qct::ad_monster_idle_sound);
@@ -963,7 +963,7 @@ void ad_drole_standC1 ()
 void ad_drole_standC2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standC2, 2);
+	const FnFrame frame (fnum::ad_drole_standC2);
 	// void() ad_drole_standC2 =[ $standC2, ad_drole_standC3 ] {ad_ai_stand();};
 	QCPP_STATE(71.0f, G->ad_drole_standC3);
 	QCPP_CALL(562382, 0, qct::ad_ai_stand);
@@ -973,7 +973,7 @@ void ad_drole_standC2 ()
 void ad_drole_standC3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standC3, 2);
+	const FnFrame frame (fnum::ad_drole_standC3);
 	// void() ad_drole_standC3 =[ $standC3, ad_drole_standC4 ] {ad_ai_stand();};
 	QCPP_STATE(72.0f, G->ad_drole_standC4);
 	QCPP_CALL(562385, 0, qct::ad_ai_stand);
@@ -983,7 +983,7 @@ void ad_drole_standC3 ()
 void ad_drole_standC4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standC4, 2);
+	const FnFrame frame (fnum::ad_drole_standC4);
 	// void() ad_drole_standC4 =[ $standC4, ad_drole_standC5 ] {ad_ai_stand();};
 	QCPP_STATE(73.0f, G->ad_drole_standC5);
 	QCPP_CALL(562388, 0, qct::ad_ai_stand);
@@ -993,7 +993,7 @@ void ad_drole_standC4 ()
 void ad_drole_standC5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standC5, 2);
+	const FnFrame frame (fnum::ad_drole_standC5);
 	// void() ad_drole_standC5 =[ $standC5, ad_drole_standC6 ] {ad_ai_stand();};
 	QCPP_STATE(74.0f, G->ad_drole_standC6);
 	QCPP_CALL(562391, 0, qct::ad_ai_stand);
@@ -1003,7 +1003,7 @@ void ad_drole_standC5 ()
 void ad_drole_standC6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standC6, 2);
+	const FnFrame frame (fnum::ad_drole_standC6);
 	// void() ad_drole_standC6 =[ $standC6, ad_drole_standC7 ] {ad_ai_stand();};
 	QCPP_STATE(75.0f, G->ad_drole_standC7);
 	QCPP_CALL(562394, 0, qct::ad_ai_stand);
@@ -1013,7 +1013,7 @@ void ad_drole_standC6 ()
 void ad_drole_standC7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standC7, 2);
+	const FnFrame frame (fnum::ad_drole_standC7);
 	// void() ad_drole_standC7 =[ $standC7, ad_drole_standC8 ] {ad_ai_stand();};
 	QCPP_STATE(76.0f, G->ad_drole_standC8);
 	QCPP_CALL(562397, 0, qct::ad_ai_stand);
@@ -1023,7 +1023,7 @@ void ad_drole_standC7 ()
 void ad_drole_standC8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standC8, 2);
+	const FnFrame frame (fnum::ad_drole_standC8);
 	// void() ad_drole_standC8 =[ $standC8, ad_drole_standC9 ] {ad_ai_stand();};
 	QCPP_STATE(77.0f, G->ad_drole_standC9);
 	QCPP_CALL(562400, 0, qct::ad_ai_stand);
@@ -1033,7 +1033,7 @@ void ad_drole_standC8 ()
 void ad_drole_standC9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standC9, 2);
+	const FnFrame frame (fnum::ad_drole_standC9);
 	// void() ad_drole_standC9 =[ $standC9, ad_drole_standC10 ] {ad_ai_stand();};
 	QCPP_STATE(78.0f, G->ad_drole_standC10);
 	QCPP_CALL(562403, 0, qct::ad_ai_stand);
@@ -1043,7 +1043,7 @@ void ad_drole_standC9 ()
 void ad_drole_standC10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standC10, 2);
+	const FnFrame frame (fnum::ad_drole_standC10);
 	// void() ad_drole_standC10 =[ $standC10, ad_drole_standC11 ] {ad_ai_stand();};
 	QCPP_STATE(79.0f, G->ad_drole_standC11);
 	QCPP_CALL(562406, 0, qct::ad_ai_stand);
@@ -1053,7 +1053,7 @@ void ad_drole_standC10 ()
 void ad_drole_standC11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standC11, 2);
+	const FnFrame frame (fnum::ad_drole_standC11);
 	// void() ad_drole_standC11 =[ $standC11, ad_drole_standC12 ] {ad_ai_stand();};
 	QCPP_STATE(80.0f, G->ad_drole_standC12);
 	QCPP_CALL(562409, 0, qct::ad_ai_stand);
@@ -1063,7 +1063,7 @@ void ad_drole_standC11 ()
 void ad_drole_standC12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standC12, 2);
+	const FnFrame frame (fnum::ad_drole_standC12);
 	// void() ad_drole_standC12 =[ $standC12, ad_drole_standC13 ] {ad_ai_stand();};
 	QCPP_STATE(81.0f, G->ad_drole_standC13);
 	QCPP_CALL(562412, 0, qct::ad_ai_stand);
@@ -1073,7 +1073,7 @@ void ad_drole_standC12 ()
 void ad_drole_standC13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standC13, 2);
+	const FnFrame frame (fnum::ad_drole_standC13);
 	// void() ad_drole_standC13 =[ $standC13, ad_drole_standC14 ] {ad_ai_stand();};
 	QCPP_STATE(82.0f, G->ad_drole_standC14);
 	QCPP_CALL(562415, 0, qct::ad_ai_stand);
@@ -1083,7 +1083,7 @@ void ad_drole_standC13 ()
 void ad_drole_standC14 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standC14, 2);
+	const FnFrame frame (fnum::ad_drole_standC14);
 	// void() ad_drole_standC14 =[ $standC14, ad_drole_standC15 ] {ad_ai_stand();};
 	QCPP_STATE(83.0f, G->ad_drole_standC15);
 	QCPP_CALL(562418, 0, qct::ad_ai_stand);
@@ -1093,7 +1093,7 @@ void ad_drole_standC14 ()
 void ad_drole_standC15 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standC15, 2);
+	const FnFrame frame (fnum::ad_drole_standC15);
 	// void() ad_drole_standC15 =[ $standC15, ad_drole_standC16 ] {ad_ai_stand();};
 	QCPP_STATE(84.0f, G->ad_drole_standC16);
 	QCPP_CALL(562421, 0, qct::ad_ai_stand);
@@ -1103,7 +1103,7 @@ void ad_drole_standC15 ()
 void ad_drole_standC16 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standC16, 2);
+	const FnFrame frame (fnum::ad_drole_standC16);
 	// void() ad_drole_standC16 =[ $standC16, ad_drole_standC17 ] {ad_ai_stand();};
 	QCPP_STATE(85.0f, G->ad_drole_standC17);
 	QCPP_CALL(562424, 0, qct::ad_ai_stand);
@@ -1113,7 +1113,7 @@ void ad_drole_standC16 ()
 void ad_drole_standC17 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standC17, 2);
+	const FnFrame frame (fnum::ad_drole_standC17);
 	// void() ad_drole_standC17 =[ $standC17, ad_drole_standC18 ] {ad_ai_stand();};
 	QCPP_STATE(86.0f, G->ad_drole_standC18);
 	QCPP_CALL(562427, 0, qct::ad_ai_stand);
@@ -1123,7 +1123,7 @@ void ad_drole_standC17 ()
 void ad_drole_standC18 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standC18, 2);
+	const FnFrame frame (fnum::ad_drole_standC18);
 	// void() ad_drole_standC18 =[ $standC18, ad_drole_standC19 ] {ad_ai_stand();};
 	QCPP_STATE(87.0f, G->ad_drole_standC19);
 	QCPP_CALL(562430, 0, qct::ad_ai_stand);
@@ -1133,7 +1133,7 @@ void ad_drole_standC18 ()
 void ad_drole_standC19 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standC19, 2);
+	const FnFrame frame (fnum::ad_drole_standC19);
 	// void() ad_drole_standC19 =[ $standC19, ad_drole_standC20 ] {ad_ai_stand();};
 	QCPP_STATE(88.0f, G->ad_drole_standC20);
 	QCPP_CALL(562433, 0, qct::ad_ai_stand);
@@ -1143,7 +1143,7 @@ void ad_drole_standC19 ()
 void ad_drole_standC20 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standC20, 2);
+	const FnFrame frame (fnum::ad_drole_standC20);
 	// void() ad_drole_standC20 =[ $standC20, ad_drole_standC21 ] {ad_ai_stand();};
 	QCPP_STATE(89.0f, G->ad_drole_standC21);
 	QCPP_CALL(562436, 0, qct::ad_ai_stand);
@@ -1153,7 +1153,7 @@ void ad_drole_standC20 ()
 void ad_drole_standC21 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standC21, 2);
+	const FnFrame frame (fnum::ad_drole_standC21);
 	// void() ad_drole_standC21 =[ $standC21, ad_drole_standC22 ] {ad_ai_stand();};
 	QCPP_STATE(90.0f, G->ad_drole_standC22);
 	QCPP_CALL(562439, 0, qct::ad_ai_stand);
@@ -1163,7 +1163,7 @@ void ad_drole_standC21 ()
 void ad_drole_standC22 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standC22, 2);
+	const FnFrame frame (fnum::ad_drole_standC22);
 	// void() ad_drole_standC22 =[ $standC22, ad_drole_standC23 ] {ad_ai_stand();};
 	QCPP_STATE(91.0f, G->ad_drole_standC23);
 	QCPP_CALL(562442, 0, qct::ad_ai_stand);
@@ -1173,7 +1173,7 @@ void ad_drole_standC22 ()
 void ad_drole_standC23 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standC23, 2);
+	const FnFrame frame (fnum::ad_drole_standC23);
 	// void() ad_drole_standC23 =[ $standC23, ad_drole_standC24 ] {ad_ai_stand();};
 	QCPP_STATE(92.0f, G->ad_drole_standC24);
 	QCPP_CALL(562445, 0, qct::ad_ai_stand);
@@ -1183,7 +1183,7 @@ void ad_drole_standC23 ()
 void ad_drole_standC24 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standC24, 2);
+	const FnFrame frame (fnum::ad_drole_standC24);
 	// void() ad_drole_standC24 =[ $standC24, ad_drole_standC25 ] {ad_ai_stand();};
 	QCPP_STATE(93.0f, G->ad_drole_standC25);
 	QCPP_CALL(562448, 0, qct::ad_ai_stand);
@@ -1193,7 +1193,7 @@ void ad_drole_standC24 ()
 void ad_drole_standC25 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standC25, 2);
+	const FnFrame frame (fnum::ad_drole_standC25);
 	// void() ad_drole_standC25 =[ $standC25, ad_drole_standC26 ] {ad_ai_stand();};
 	QCPP_STATE(94.0f, G->ad_drole_standC26);
 	QCPP_CALL(562451, 0, qct::ad_ai_stand);
@@ -1203,7 +1203,7 @@ void ad_drole_standC25 ()
 void ad_drole_standC26 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standC26, 2);
+	const FnFrame frame (fnum::ad_drole_standC26);
 	// void() ad_drole_standC26 =[ $standC26, ad_drole_standC27 ] {ad_ai_stand();};
 	QCPP_STATE(95.0f, G->ad_drole_standC27);
 	QCPP_CALL(562454, 0, qct::ad_ai_stand);
@@ -1213,7 +1213,7 @@ void ad_drole_standC26 ()
 void ad_drole_standC27 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standC27, 2);
+	const FnFrame frame (fnum::ad_drole_standC27);
 	// void() ad_drole_standC27 =[ $standC27, ad_drole_standC28 ] {ad_ai_stand();};
 	QCPP_STATE(96.0f, G->ad_drole_standC28);
 	QCPP_CALL(562457, 0, qct::ad_ai_stand);
@@ -1223,7 +1223,7 @@ void ad_drole_standC27 ()
 void ad_drole_standC28 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standC28, 2);
+	const FnFrame frame (fnum::ad_drole_standC28);
 	// void() ad_drole_standC28 =[ $standC28, ad_drole_standC29 ] {ad_ai_stand();};
 	QCPP_STATE(97.0f, G->ad_drole_standC29);
 	QCPP_CALL(562460, 0, qct::ad_ai_stand);
@@ -1233,7 +1233,7 @@ void ad_drole_standC28 ()
 void ad_drole_standC29 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standC29, 2);
+	const FnFrame frame (fnum::ad_drole_standC29);
 	// void() ad_drole_standC29 =[ $standC29, ad_drole_standC30 ] {ad_ai_stand();};
 	QCPP_STATE(98.0f, G->ad_drole_standC30);
 	QCPP_CALL(562463, 0, qct::ad_ai_stand);
@@ -1243,7 +1243,7 @@ void ad_drole_standC29 ()
 void ad_drole_standC30 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_standC30, 4);
+	const FnFrame frame (fnum::ad_drole_standC30);
 	// void() ad_drole_standC30 =[ $standC30, ad_drole_standC1 ] {
 	QCPP_STATE(99.0f, G->ad_drole_standC1);
 	// self.ad_idlebusy = ad_FALSE;
@@ -1282,7 +1282,7 @@ void ad_drole_standC30 ()
 void ad_drole_walk1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_walk1, 3);
+	const FnFrame frame (fnum::ad_drole_walk1);
 	// void() ad_drole_walk1 =[ $walk1, ad_drole_walk2 ] {ad_monster_footstep(ad_FALSE);
 	QCPP_STATE(109.0f, G->ad_drole_walk2);
 	F(OFS_PARM0) = G->cVR_OffHand;
@@ -1297,7 +1297,7 @@ void ad_drole_walk1 ()
 void ad_drole_walk2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_walk2, 3);
+	const FnFrame frame (fnum::ad_drole_walk2);
 	// void() ad_drole_walk2 =[ $walk2, ad_drole_walk3 ] {ad_ai_walk(9);};
 	QCPP_STATE(110.0f, G->ad_drole_walk3);
 	F(OFS_PARM0) = 9.0f;
@@ -1308,7 +1308,7 @@ void ad_drole_walk2 ()
 void ad_drole_walk3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_walk3, 3);
+	const FnFrame frame (fnum::ad_drole_walk3);
 	// void() ad_drole_walk3 =[ $walk3, ad_drole_walk4 ] {ad_ai_walk(9);};
 	QCPP_STATE(111.0f, G->ad_drole_walk4);
 	F(OFS_PARM0) = 9.0f;
@@ -1319,7 +1319,7 @@ void ad_drole_walk3 ()
 void ad_drole_walk4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_walk4, 3);
+	const FnFrame frame (fnum::ad_drole_walk4);
 	// void() ad_drole_walk4 =[ $walk4, ad_drole_walk5 ] {ad_ai_walk(5);};
 	QCPP_STATE(112.0f, G->ad_drole_walk5);
 	F(OFS_PARM0) = 5.0f;
@@ -1330,7 +1330,7 @@ void ad_drole_walk4 ()
 void ad_drole_walk5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_walk5, 3);
+	const FnFrame frame (fnum::ad_drole_walk5);
 	// void() ad_drole_walk5 =[ $walk5, ad_drole_walk6 ] {ad_monster_footstep(ad_FALSE); ad_ai_walk(6);};
 	QCPP_STATE(113.0f, G->ad_drole_walk6);
 	F(OFS_PARM0) = G->cVR_OffHand;
@@ -1343,7 +1343,7 @@ void ad_drole_walk5 ()
 void ad_drole_walk6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_walk6, 3);
+	const FnFrame frame (fnum::ad_drole_walk6);
 	// void() ad_drole_walk6 =[ $walk6, ad_drole_walk7 ] {ad_ai_walk(12);};
 	QCPP_STATE(114.0f, G->ad_drole_walk7);
 	F(OFS_PARM0) = 12.0f;
@@ -1354,7 +1354,7 @@ void ad_drole_walk6 ()
 void ad_drole_walk7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_walk7, 3);
+	const FnFrame frame (fnum::ad_drole_walk7);
 	// void() ad_drole_walk7 =[ $walk7, ad_drole_walk8 ] {ad_ai_walk(8);};
 	QCPP_STATE(115.0f, G->ad_drole_walk8);
 	F(OFS_PARM0) = 8.0f;
@@ -1365,7 +1365,7 @@ void ad_drole_walk7 ()
 void ad_drole_walk8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_walk8, 3);
+	const FnFrame frame (fnum::ad_drole_walk8);
 	// void() ad_drole_walk8 =[ $walk8, ad_drole_walk1 ] {ad_ai_walk(3);};
 	QCPP_STATE(116.0f, G->ad_drole_walk1);
 	F(OFS_PARM0) = 3.0f;
@@ -1376,7 +1376,7 @@ void ad_drole_walk8 ()
 void ad_drole_rage1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_rage1, 2);
+	const FnFrame frame (fnum::ad_drole_rage1);
 	// void() ad_drole_rage1 = [ $run1, ad_drole_rage2 ] {ad_monster_idle_sound();ad_ai_run(27);};
 	QCPP_STATE(123.0f, G->ad_drole_rage2);
 	QCPP_CALL(562530, 0, qct::ad_monster_idle_sound);
@@ -1388,7 +1388,7 @@ void ad_drole_rage1 ()
 void ad_drole_rage2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_rage2, 3);
+	const FnFrame frame (fnum::ad_drole_rage2);
 	// void() ad_drole_rage2 = [ $run2, ad_drole_rage3 ] {ad_ai_run(26);};
 	QCPP_STATE(124.0f, G->ad_drole_rage3);
 	F(OFS_PARM0) = 26.0f;
@@ -1399,7 +1399,7 @@ void ad_drole_rage2 ()
 void ad_drole_rage3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_rage3, 3);
+	const FnFrame frame (fnum::ad_drole_rage3);
 	// void() ad_drole_rage3 = [ $run3, ad_drole_rage4 ] {ad_ai_run(30);};
 	QCPP_STATE(125.0f, G->ad_drole_rage4);
 	F(OFS_PARM0) = 30.0f;
@@ -1410,7 +1410,7 @@ void ad_drole_rage3 ()
 void ad_drole_rage4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_rage4, 3);
+	const FnFrame frame (fnum::ad_drole_rage4);
 	// void() ad_drole_rage4 = [ $run4, ad_drole_rage5 ] {ad_monster_footstep(ad_FALSE); ad_ai_run(28);};
 	QCPP_STATE(126.0f, G->ad_drole_rage5);
 	F(OFS_PARM0) = G->cVR_OffHand;
@@ -1423,7 +1423,7 @@ void ad_drole_rage4 ()
 void ad_drole_rage5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_rage5, 3);
+	const FnFrame frame (fnum::ad_drole_rage5);
 	// void() ad_drole_rage5 = [ $run5, ad_drole_rage6 ] {ad_ai_run(27);};
 	QCPP_STATE(127.0f, G->ad_drole_rage6);
 	F(OFS_PARM0) = 27.0f;
@@ -1434,7 +1434,7 @@ void ad_drole_rage5 ()
 void ad_drole_rage6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_rage6, 3);
+	const FnFrame frame (fnum::ad_drole_rage6);
 	// void() ad_drole_rage6 = [ $run6, ad_drole_rage7 ] {ad_ai_run(26);};
 	QCPP_STATE(128.0f, G->ad_drole_rage7);
 	F(OFS_PARM0) = 26.0f;
@@ -1445,7 +1445,7 @@ void ad_drole_rage6 ()
 void ad_drole_rage7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_rage7, 3);
+	const FnFrame frame (fnum::ad_drole_rage7);
 	// void() ad_drole_rage7 = [ $run7, ad_drole_rage8 ] {ad_ai_run(30);};
 	QCPP_STATE(129.0f, G->ad_drole_rage8);
 	F(OFS_PARM0) = 30.0f;
@@ -1456,7 +1456,7 @@ void ad_drole_rage7 ()
 void ad_drole_rage8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_rage8, 3);
+	const FnFrame frame (fnum::ad_drole_rage8);
 	// void() ad_drole_rage8 = [ $run8, ad_drole_run ] {ad_monster_footstep(ad_FALSE); ad_ai_run(28);};
 	QCPP_STATE(130.0f, G->ad_drole_run);
 	F(OFS_PARM0) = G->cVR_OffHand;
@@ -1469,7 +1469,7 @@ void ad_drole_rage8 ()
 void ad_drole_run1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_run1, 3);
+	const FnFrame frame (fnum::ad_drole_run1);
 	// void() ad_drole_run1 = [ $walk1, ad_drole_run2 ] {ad_monster_footstep(ad_FALSE); ad_ai_run(15);};
 	QCPP_STATE(109.0f, G->ad_drole_run2);
 	F(OFS_PARM0) = G->cVR_OffHand;
@@ -1482,7 +1482,7 @@ void ad_drole_run1 ()
 void ad_drole_run2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_run2, 2);
+	const FnFrame frame (fnum::ad_drole_run2);
 	// void() ad_drole_run2 = [ $walk2, ad_drole_run3 ] {ad_monster_idle_sound();ad_ai_run(14);};
 	QCPP_STATE(110.0f, G->ad_drole_run3);
 	QCPP_CALL(562573, 0, qct::ad_monster_idle_sound);
@@ -1494,7 +1494,7 @@ void ad_drole_run2 ()
 void ad_drole_run3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_run3, 3);
+	const FnFrame frame (fnum::ad_drole_run3);
 	// void() ad_drole_run3 = [ $walk3, ad_drole_run4 ] {ad_ai_run(14);};
 	QCPP_STATE(111.0f, G->ad_drole_run4);
 	F(OFS_PARM0) = 14.0f;
@@ -1505,7 +1505,7 @@ void ad_drole_run3 ()
 void ad_drole_run4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_run4, 3);
+	const FnFrame frame (fnum::ad_drole_run4);
 	// void() ad_drole_run4 = [ $walk4, ad_drole_run5 ] {ad_ai_run(10);};
 	QCPP_STATE(112.0f, G->ad_drole_run5);
 	F(OFS_PARM0) = 10.0f;
@@ -1516,7 +1516,7 @@ void ad_drole_run4 ()
 void ad_drole_run5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_run5, 3);
+	const FnFrame frame (fnum::ad_drole_run5);
 	// void() ad_drole_run5 = [ $walk5, ad_drole_run6 ] {ad_monster_footstep(ad_FALSE); ad_ai_run(11);};
 	QCPP_STATE(113.0f, G->ad_drole_run6);
 	F(OFS_PARM0) = G->cVR_OffHand;
@@ -1529,7 +1529,7 @@ void ad_drole_run5 ()
 void ad_drole_run6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_run6, 3);
+	const FnFrame frame (fnum::ad_drole_run6);
 	// void() ad_drole_run6 = [ $walk6, ad_drole_run7 ] {ad_ai_run(17);};
 	QCPP_STATE(114.0f, G->ad_drole_run7);
 	F(OFS_PARM0) = 17.0f;
@@ -1540,7 +1540,7 @@ void ad_drole_run6 ()
 void ad_drole_run7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_run7, 3);
+	const FnFrame frame (fnum::ad_drole_run7);
 	// void() ad_drole_run7 = [ $walk7, ad_drole_run8 ] {ad_ai_run(13);};
 	QCPP_STATE(115.0f, G->ad_drole_run8);
 	F(OFS_PARM0) = 13.0f;
@@ -1551,7 +1551,7 @@ void ad_drole_run7 ()
 void ad_drole_run8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_run8, 3);
+	const FnFrame frame (fnum::ad_drole_run8);
 	// void() ad_drole_run8 = [ $walk8, ad_drole_run ] {ad_ai_run(8);};
 	QCPP_STATE(116.0f, G->ad_drole_run);
 	F(OFS_PARM0) = 8.0f;
@@ -1562,7 +1562,7 @@ void ad_drole_run8 ()
 void ad_drole_run ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_run, 3);
+	const FnFrame frame (fnum::ad_drole_run);
 	// if (self.ad_attack_rage) ad_drole_rage1();
 	if (E(G->self)->ad_attack_rage != 0.0f)
 	{
@@ -1579,7 +1579,7 @@ void ad_drole_run ()
 void ad_drole_claw (float ad_side)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_claw, 2);
+	const FnFrame frame (fnum::ad_drole_claw);
 	float ad_ldmg;
 	int t1 = I(86474); // (read before written on a path: the VM's slot)
 	int t0;
@@ -1643,7 +1643,7 @@ void ad_drole_claw (float ad_side)
 // ad/ad_mon_drole.qc:256
 void ad_drole_charge (float ad_ragespd)
 {
-	const FnFrame frame (fnum::ad_drole_charge, 3);
+	const FnFrame frame (fnum::ad_drole_charge);
 	const Ent self = game::self ();
 	// if (self.ad_attack_rage) ad_ai_charge(ad_ragespd);
 	if (self->ad_attack_rage != 0.0f)
@@ -1661,7 +1661,7 @@ void ad_drole_charge (float ad_ragespd)
 void ad_drole_clawR1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_clawR1, 3);
+	const FnFrame frame (fnum::ad_drole_clawR1);
 	// void() ad_drole_clawR1 = [ $clawR1, ad_drole_clawR2 ] {ad_drole_charge(27);};
 	QCPP_STATE(137.0f, G->ad_drole_clawR2);
 	F(OFS_PARM0) = 27.0f;
@@ -1672,7 +1672,7 @@ void ad_drole_clawR1 ()
 void ad_drole_clawR2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_clawR2, 3);
+	const FnFrame frame (fnum::ad_drole_clawR2);
 	// void() ad_drole_clawR2 = [ $clawR2, ad_drole_clawR3 ] {ad_drole_charge(26);
 	QCPP_STATE(138.0f, G->ad_drole_clawR3);
 	F(OFS_PARM0) = 26.0f;
@@ -1690,7 +1690,7 @@ void ad_drole_clawR2 ()
 void ad_drole_clawR3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_clawR3, 3);
+	const FnFrame frame (fnum::ad_drole_clawR3);
 	// void() ad_drole_clawR3 = [ $clawR3, ad_drole_clawR4 ] {ad_monster_footstep(ad_FALSE);ad_drole_charge(30);};
 	QCPP_STATE(139.0f, G->ad_drole_clawR4);
 	F(OFS_PARM0) = G->cVR_OffHand;
@@ -1703,7 +1703,7 @@ void ad_drole_clawR3 ()
 void ad_drole_clawR4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_clawR4, 3);
+	const FnFrame frame (fnum::ad_drole_clawR4);
 	// void() ad_drole_clawR4 = [ $clawR4, ad_drole_clawR5 ] {ad_drole_charge(28);};
 	QCPP_STATE(140.0f, G->ad_drole_clawR5);
 	F(OFS_PARM0) = 28.0f;
@@ -1714,7 +1714,7 @@ void ad_drole_clawR4 ()
 void ad_drole_clawR5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_clawR5, 3);
+	const FnFrame frame (fnum::ad_drole_clawR5);
 	// void() ad_drole_clawR5 = [ $clawR5, ad_drole_clawR6 ] {ad_drole_charge(27);
 	QCPP_STATE(141.0f, G->ad_drole_clawR6);
 	F(OFS_PARM0) = 27.0f;
@@ -1728,7 +1728,7 @@ void ad_drole_clawR5 ()
 void ad_drole_clawR6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_clawR6, 3);
+	const FnFrame frame (fnum::ad_drole_clawR6);
 	// void() ad_drole_clawR6 = [ $clawR6, ad_drole_clawR7 ] {ad_drole_charge(26);};
 	QCPP_STATE(142.0f, G->ad_drole_clawR7);
 	F(OFS_PARM0) = 26.0f;
@@ -1739,7 +1739,7 @@ void ad_drole_clawR6 ()
 void ad_drole_clawR7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_clawR7, 3);
+	const FnFrame frame (fnum::ad_drole_clawR7);
 	// void() ad_drole_clawR7 = [ $clawR7, ad_drole_clawR8 ] {ad_monster_footstep(ad_FALSE);ad_drole_charge(30);};
 	QCPP_STATE(143.0f, G->ad_drole_clawR8);
 	F(OFS_PARM0) = G->cVR_OffHand;
@@ -1752,7 +1752,7 @@ void ad_drole_clawR7 ()
 void ad_drole_clawR8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_clawR8, 3);
+	const FnFrame frame (fnum::ad_drole_clawR8);
 	// void() ad_drole_clawR8 = [ $clawR8, ad_drole_clawR9 ] {ad_drole_charge(28);};
 	QCPP_STATE(144.0f, G->ad_drole_clawR9);
 	F(OFS_PARM0) = 28.0f;
@@ -1763,7 +1763,7 @@ void ad_drole_clawR8 ()
 void ad_drole_clawR9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_clawR9, 3);
+	const FnFrame frame (fnum::ad_drole_clawR9);
 	// void() ad_drole_clawR9 = [ $clawR9, ad_drole_clawR10 ] {ad_drole_charge(27);};
 	QCPP_STATE(145.0f, G->ad_drole_clawR10);
 	F(OFS_PARM0) = 27.0f;
@@ -1774,7 +1774,7 @@ void ad_drole_clawR9 ()
 void ad_drole_clawR10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_clawR10, 3);
+	const FnFrame frame (fnum::ad_drole_clawR10);
 	// void() ad_drole_clawR10 = [ $clawR10, ad_drole_clawR11 ] {ad_drole_charge(26);};
 	QCPP_STATE(146.0f, G->ad_drole_clawR11);
 	F(OFS_PARM0) = 26.0f;
@@ -1785,7 +1785,7 @@ void ad_drole_clawR10 ()
 void ad_drole_clawR11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_clawR11, 3);
+	const FnFrame frame (fnum::ad_drole_clawR11);
 	// void() ad_drole_clawR11 = [ $clawR11, ad_drole_clawR12 ] {ad_monster_footstep(ad_FALSE);ad_drole_charge(30);
 	QCPP_STATE(147.0f, G->ad_drole_clawR12);
 	F(OFS_PARM0) = G->cVR_OffHand;
@@ -1801,7 +1801,7 @@ void ad_drole_clawR11 ()
 void ad_drole_clawR12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_clawR12, 3);
+	const FnFrame frame (fnum::ad_drole_clawR12);
 	// void() ad_drole_clawR12 = [ $clawR12, ad_drole_clawR13 ] {ad_drole_charge(28);};
 	QCPP_STATE(148.0f, G->ad_drole_clawR13);
 	F(OFS_PARM0) = 28.0f;
@@ -1812,7 +1812,7 @@ void ad_drole_clawR12 ()
 void ad_drole_clawR13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_clawR13, 3);
+	const FnFrame frame (fnum::ad_drole_clawR13);
 	// void() ad_drole_clawR13 = [ $clawR13, ad_drole_clawR14 ] {ad_drole_charge(27);};
 	QCPP_STATE(149.0f, G->ad_drole_clawR14);
 	F(OFS_PARM0) = 27.0f;
@@ -1823,7 +1823,7 @@ void ad_drole_clawR13 ()
 void ad_drole_clawR14 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_clawR14, 3);
+	const FnFrame frame (fnum::ad_drole_clawR14);
 	// void() ad_drole_clawR14 = [ $clawR14, ad_drole_clawR15 ] {ad_drole_charge(26);
 	QCPP_STATE(150.0f, G->ad_drole_clawR15);
 	F(OFS_PARM0) = 26.0f;
@@ -1841,7 +1841,7 @@ void ad_drole_clawR14 ()
 void ad_drole_clawR15 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_clawR15, 3);
+	const FnFrame frame (fnum::ad_drole_clawR15);
 	// void() ad_drole_clawR15 = [ $clawR15, ad_drole_clawR16 ] {ad_monster_footstep(ad_FALSE);ad_drole_charge(30);};
 	QCPP_STATE(151.0f, G->ad_drole_clawR16);
 	F(OFS_PARM0) = G->cVR_OffHand;
@@ -1854,7 +1854,7 @@ void ad_drole_clawR15 ()
 void ad_drole_clawR16 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_clawR16, 3);
+	const FnFrame frame (fnum::ad_drole_clawR16);
 	const Ent self = game::self ();
 	int t1 = I(86474); // (read before written on a path: the VM's slot)
 	bool t0;
@@ -1879,7 +1879,7 @@ void ad_drole_clawR16 ()
 void ad_drole_clawL1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_clawL1, 3);
+	const FnFrame frame (fnum::ad_drole_clawL1);
 	// void() ad_drole_clawL1 = [ $clawL1, ad_drole_clawL2 ] {ad_drole_charge(27);};
 	QCPP_STATE(153.0f, G->ad_drole_clawL2);
 	F(OFS_PARM0) = 27.0f;
@@ -1890,7 +1890,7 @@ void ad_drole_clawL1 ()
 void ad_drole_clawL2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_clawL2, 3);
+	const FnFrame frame (fnum::ad_drole_clawL2);
 	// void() ad_drole_clawL2 = [ $clawL2, ad_drole_clawL3 ] {ad_drole_charge(26);
 	QCPP_STATE(154.0f, G->ad_drole_clawL3);
 	F(OFS_PARM0) = 26.0f;
@@ -1908,7 +1908,7 @@ void ad_drole_clawL2 ()
 void ad_drole_clawL3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_clawL3, 3);
+	const FnFrame frame (fnum::ad_drole_clawL3);
 	// void() ad_drole_clawL3 = [ $clawL3, ad_drole_clawL4 ] {ad_monster_footstep(ad_FALSE);ad_drole_charge(30);};
 	QCPP_STATE(155.0f, G->ad_drole_clawL4);
 	F(OFS_PARM0) = G->cVR_OffHand;
@@ -1921,7 +1921,7 @@ void ad_drole_clawL3 ()
 void ad_drole_clawL4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_clawL4, 3);
+	const FnFrame frame (fnum::ad_drole_clawL4);
 	// void() ad_drole_clawL4 = [ $clawL4, ad_drole_clawL5 ] {ad_drole_charge(28);};
 	QCPP_STATE(156.0f, G->ad_drole_clawL5);
 	F(OFS_PARM0) = 28.0f;
@@ -1932,7 +1932,7 @@ void ad_drole_clawL4 ()
 void ad_drole_clawL5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_clawL5, 3);
+	const FnFrame frame (fnum::ad_drole_clawL5);
 	// void() ad_drole_clawL5 = [ $clawL5, ad_drole_clawL6 ] {ad_drole_charge(27);
 	QCPP_STATE(157.0f, G->ad_drole_clawL6);
 	F(OFS_PARM0) = 27.0f;
@@ -1946,7 +1946,7 @@ void ad_drole_clawL5 ()
 void ad_drole_clawL6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_clawL6, 3);
+	const FnFrame frame (fnum::ad_drole_clawL6);
 	// void() ad_drole_clawL6 = [ $clawL6, ad_drole_clawL7 ] {ad_drole_charge(26);};
 	QCPP_STATE(158.0f, G->ad_drole_clawL7);
 	F(OFS_PARM0) = 26.0f;
@@ -1957,7 +1957,7 @@ void ad_drole_clawL6 ()
 void ad_drole_clawL7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_clawL7, 3);
+	const FnFrame frame (fnum::ad_drole_clawL7);
 	// void() ad_drole_clawL7 = [ $clawL7, ad_drole_clawL8 ] {ad_monster_footstep(ad_FALSE);ad_drole_charge(30);};
 	QCPP_STATE(159.0f, G->ad_drole_clawL8);
 	F(OFS_PARM0) = G->cVR_OffHand;
@@ -1970,7 +1970,7 @@ void ad_drole_clawL7 ()
 void ad_drole_clawL8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_clawL8, 3);
+	const FnFrame frame (fnum::ad_drole_clawL8);
 	// void() ad_drole_clawL8 = [ $clawL8, ad_drole_clawL9 ] {ad_drole_charge(28);};
 	QCPP_STATE(160.0f, G->ad_drole_clawL9);
 	F(OFS_PARM0) = 28.0f;
@@ -1981,7 +1981,7 @@ void ad_drole_clawL8 ()
 void ad_drole_clawL9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_clawL9, 3);
+	const FnFrame frame (fnum::ad_drole_clawL9);
 	// void() ad_drole_clawL9 = [ $clawL9, ad_drole_clawL10 ] {ad_drole_charge(27);};
 	QCPP_STATE(161.0f, G->ad_drole_clawL10);
 	F(OFS_PARM0) = 27.0f;
@@ -1992,7 +1992,7 @@ void ad_drole_clawL9 ()
 void ad_drole_clawL10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_clawL10, 3);
+	const FnFrame frame (fnum::ad_drole_clawL10);
 	// void() ad_drole_clawL10 = [ $clawL10, ad_drole_clawL11 ] {ad_drole_charge(26);};
 	QCPP_STATE(162.0f, G->ad_drole_clawL11);
 	F(OFS_PARM0) = 26.0f;
@@ -2003,7 +2003,7 @@ void ad_drole_clawL10 ()
 void ad_drole_clawL11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_clawL11, 3);
+	const FnFrame frame (fnum::ad_drole_clawL11);
 	// void() ad_drole_clawL11 = [ $clawL11, ad_drole_clawL12 ] {ad_monster_footstep(ad_FALSE);ad_drole_charge(30);
 	QCPP_STATE(163.0f, G->ad_drole_clawL12);
 	F(OFS_PARM0) = G->cVR_OffHand;
@@ -2019,7 +2019,7 @@ void ad_drole_clawL11 ()
 void ad_drole_clawL12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_clawL12, 3);
+	const FnFrame frame (fnum::ad_drole_clawL12);
 	// void() ad_drole_clawL12 = [ $clawL12, ad_drole_clawL13 ] {ad_drole_charge(28);};
 	QCPP_STATE(164.0f, G->ad_drole_clawL13);
 	F(OFS_PARM0) = 28.0f;
@@ -2030,7 +2030,7 @@ void ad_drole_clawL12 ()
 void ad_drole_clawL13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_clawL13, 3);
+	const FnFrame frame (fnum::ad_drole_clawL13);
 	// void() ad_drole_clawL13 = [ $clawL13, ad_drole_clawL14 ] {ad_drole_charge(27);};
 	QCPP_STATE(165.0f, G->ad_drole_clawL14);
 	F(OFS_PARM0) = 27.0f;
@@ -2041,7 +2041,7 @@ void ad_drole_clawL13 ()
 void ad_drole_clawL14 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_clawL14, 3);
+	const FnFrame frame (fnum::ad_drole_clawL14);
 	// void() ad_drole_clawL14 = [ $clawL14, ad_drole_clawL15 ] {ad_drole_charge(26);
 	QCPP_STATE(166.0f, G->ad_drole_clawL15);
 	F(OFS_PARM0) = 26.0f;
@@ -2059,7 +2059,7 @@ void ad_drole_clawL14 ()
 void ad_drole_clawL15 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_clawL15, 3);
+	const FnFrame frame (fnum::ad_drole_clawL15);
 	// void() ad_drole_clawL15 = [ $clawL15, ad_drole_clawL16 ] {ad_monster_footstep(ad_FALSE);ad_drole_charge(30);};
 	QCPP_STATE(167.0f, G->ad_drole_clawL16);
 	F(OFS_PARM0) = G->cVR_OffHand;
@@ -2072,7 +2072,7 @@ void ad_drole_clawL15 ()
 void ad_drole_clawL16 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_clawL16, 3);
+	const FnFrame frame (fnum::ad_drole_clawL16);
 	const Ent self = game::self ();
 	int t1 = I(86474); // (read before written on a path: the VM's slot)
 	bool t0;
@@ -2096,7 +2096,7 @@ void ad_drole_clawL16 ()
 // ad/ad_mon_drole.qc:315
 void ad_drole_melee ()
 {
-	const FnFrame frame (fnum::ad_drole_melee, 1);
+	const FnFrame frame (fnum::ad_drole_melee);
 	bool t0;
 	// if (random() < 0.5) ad_drole_clawR1();
 	t0 = qbi::random() < 0.5f;
@@ -2115,7 +2115,7 @@ void ad_drole_melee ()
 void ad_drole_rocket1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_rocket1, 5);
+	const FnFrame frame (fnum::ad_drole_rocket1);
 	const Ent self = game::self ();
 	// void() ad_drole_rocket1 = [ 1, ad_drole_rocket2 ] {self.nextthink = time + 0.2;};
 	QCPP_STATE(1.0f, G->ad_drole_rocket2);
@@ -2126,7 +2126,7 @@ void ad_drole_rocket1 ()
 void ad_drole_rocket2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_rocket2, 6);
+	const FnFrame frame (fnum::ad_drole_rocket2);
 	const Ent self = game::self ();
 	// void() ad_drole_rocket2 = [ 2, ad_drole_rocket3 ] {self.velocity = self.velocity * 1.5;};
 	QCPP_STATE(2.0f, G->ad_drole_rocket3);
@@ -2137,7 +2137,7 @@ void ad_drole_rocket2 ()
 void ad_drole_rocket3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_rocket3, 6);
+	const FnFrame frame (fnum::ad_drole_rocket3);
 	const Ent self = game::self ();
 	// void() ad_drole_rocket3 = [ 3, ad_drole_rocket4 ] {self.velocity = self.velocity * 1.5;};
 	QCPP_STATE(3.0f, G->ad_drole_rocket4);
@@ -2148,7 +2148,7 @@ void ad_drole_rocket3 ()
 void ad_drole_rocket4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_rocket4, 6);
+	const FnFrame frame (fnum::ad_drole_rocket4);
 	const Ent self = game::self ();
 	// void() ad_drole_rocket4 = [ 3, ad_SUB_Remove ] {
 	QCPP_STATE(3.0f, G->ad_SUB_Remove);
@@ -2170,7 +2170,7 @@ void ad_drole_rocket4 ()
 void ad_drole_fire ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_fire, 3);
+	const FnFrame frame (fnum::ad_drole_fire);
 	const Ent self = game::self ();
 	float t0;
 	glm::vec3 ad_org, ad_dir, ad_avel, v0;
@@ -2212,7 +2212,7 @@ void ad_drole_fire ()
 void ad_drole_magic1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_magic1, 11);
+	const FnFrame frame (fnum::ad_drole_magic1);
 	const Ent self = game::self ();
 	glm::vec3 v0;
 	// void() ad_drole_magic1 = [ $magic1, ad_drole_magic2 ] {
@@ -2229,7 +2229,7 @@ void ad_drole_magic1 ()
 void ad_drole_magic2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_magic2, 2);
+	const FnFrame frame (fnum::ad_drole_magic2);
 	// void() ad_drole_magic2 = [ $magic2, ad_drole_magic3 ] {ad_ai_trackenemy();};
 	QCPP_STATE(101.0f, G->ad_drole_magic3);
 	QCPP_CALL(562994, 0, qct::ad_ai_trackenemy);
@@ -2239,7 +2239,7 @@ void ad_drole_magic2 ()
 void ad_drole_magic3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_magic3, 2);
+	const FnFrame frame (fnum::ad_drole_magic3);
 	// void() ad_drole_magic3 = [ $magic3, ad_drole_magic4 ] {ad_ai_trackenemy();};
 	QCPP_STATE(102.0f, G->ad_drole_magic4);
 	QCPP_CALL(562997, 0, qct::ad_ai_trackenemy);
@@ -2249,7 +2249,7 @@ void ad_drole_magic3 ()
 void ad_drole_magic4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_magic4, 2);
+	const FnFrame frame (fnum::ad_drole_magic4);
 	// void() ad_drole_magic4 = [ $magic4, ad_drole_magic5 ] {ad_ai_trackenemy();ad_drole_fire();};
 	QCPP_STATE(103.0f, G->ad_drole_magic5);
 	QCPP_CALL(563000, 0, qct::ad_ai_trackenemy);
@@ -2260,7 +2260,7 @@ void ad_drole_magic4 ()
 void ad_drole_magic5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_magic5, 2);
+	const FnFrame frame (fnum::ad_drole_magic5);
 	// void() ad_drole_magic5 = [ $magic5, ad_drole_magic6 ] {ad_ai_face();};
 	QCPP_STATE(104.0f, G->ad_drole_magic6);
 	QCPP_CALL(563004, 0, qct::ad_ai_face);
@@ -2270,7 +2270,7 @@ void ad_drole_magic5 ()
 void ad_drole_magic6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_magic6, 2);
+	const FnFrame frame (fnum::ad_drole_magic6);
 	// void() ad_drole_magic6 = [ $magic6, ad_drole_magic7 ] {ad_ai_face();};
 	QCPP_STATE(105.0f, G->ad_drole_magic7);
 	QCPP_CALL(563007, 0, qct::ad_ai_face);
@@ -2280,7 +2280,7 @@ void ad_drole_magic6 ()
 void ad_drole_magic7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_magic7, 2);
+	const FnFrame frame (fnum::ad_drole_magic7);
 	// void() ad_drole_magic7 = [ $magic7, ad_drole_magic8 ] {ad_ai_face();};
 	QCPP_STATE(106.0f, G->ad_drole_magic8);
 	QCPP_CALL(563010, 0, qct::ad_ai_face);
@@ -2290,7 +2290,7 @@ void ad_drole_magic7 ()
 void ad_drole_magic8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_magic8, 2);
+	const FnFrame frame (fnum::ad_drole_magic8);
 	// void() ad_drole_magic8 = [ $magic8, ad_drole_magic9 ] {ad_ai_face();};
 	QCPP_STATE(107.0f, G->ad_drole_magic9);
 	QCPP_CALL(563013, 0, qct::ad_ai_face);
@@ -2300,7 +2300,7 @@ void ad_drole_magic8 ()
 void ad_drole_magic9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_magic9, 2);
+	const FnFrame frame (fnum::ad_drole_magic9);
 	// void() ad_drole_magic9 = [ $magic9, ad_drole_run ] {ad_ai_face();};
 	QCPP_STATE(108.0f, G->ad_drole_run);
 	QCPP_CALL(563016, 0, qct::ad_ai_face);
@@ -2310,7 +2310,7 @@ void ad_drole_magic9 ()
 void ad_drole_pain1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_pain1, 3);
+	const FnFrame frame (fnum::ad_drole_pain1);
 	// void() ad_drole_pain1 = [ $pain1, ad_drole_pain2 ] {ad_ai_back(8);};
 	QCPP_STATE(131.0f, G->ad_drole_pain2);
 	F(OFS_PARM0) = 8.0f;
@@ -2321,7 +2321,7 @@ void ad_drole_pain1 ()
 void ad_drole_pain2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_pain2, 3);
+	const FnFrame frame (fnum::ad_drole_pain2);
 	// void() ad_drole_pain2 = [ $pain2, ad_drole_pain3 ] {ad_ai_back(10);};
 	QCPP_STATE(132.0f, G->ad_drole_pain3);
 	F(OFS_PARM0) = 10.0f;
@@ -2332,7 +2332,7 @@ void ad_drole_pain2 ()
 void ad_drole_pain3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_pain3, 3);
+	const FnFrame frame (fnum::ad_drole_pain3);
 	// void() ad_drole_pain3 = [ $pain3, ad_drole_pain4 ] {ad_ai_back(10);};
 	QCPP_STATE(133.0f, G->ad_drole_pain4);
 	F(OFS_PARM0) = 10.0f;
@@ -2343,7 +2343,7 @@ void ad_drole_pain3 ()
 void ad_drole_pain4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_pain4, 3);
+	const FnFrame frame (fnum::ad_drole_pain4);
 	// void() ad_drole_pain4 = [ $pain4, ad_drole_pain5 ] {ad_ai_back(8);};
 	QCPP_STATE(134.0f, G->ad_drole_pain5);
 	F(OFS_PARM0) = 8.0f;
@@ -2354,7 +2354,7 @@ void ad_drole_pain4 ()
 void ad_drole_pain5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_pain5, 3);
+	const FnFrame frame (fnum::ad_drole_pain5);
 	// void() ad_drole_pain5 = [ $pain5, ad_drole_pain6 ] {ad_ai_back(6);};
 	QCPP_STATE(135.0f, G->ad_drole_pain6);
 	F(OFS_PARM0) = 6.0f;
@@ -2365,7 +2365,7 @@ void ad_drole_pain5 ()
 void ad_drole_pain6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_pain6, 3);
+	const FnFrame frame (fnum::ad_drole_pain6);
 	// void() ad_drole_pain6 = [ $pain6, ad_drole_run ] {ad_ai_back(4);};
 	QCPP_STATE(136.0f, G->ad_drole_run);
 	F(OFS_PARM0) = 4.0f;
@@ -2376,7 +2376,7 @@ void ad_drole_pain6 ()
 void ad_drole_pain (int, int ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_pain, 3);
+	const FnFrame frame (fnum::ad_drole_pain);
 	const Ent self = game::self ();
 	// ad_monster_pain_check(ad_attacker, ad_damage);
 	qc::ad_monster_pain_check(ad_attacker, ad_damage);
@@ -2418,7 +2418,7 @@ void ad_drole_pain (int, int ad_attacker, float ad_damage)
 void ad_drole_death1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_death1, 2);
+	const FnFrame frame (fnum::ad_drole_death1);
 	// void() ad_drole_death1 = [ $death1, ad_drole_death2 ] {};
 	QCPP_STATE(169.0f, G->ad_drole_death2);
 }
@@ -2427,7 +2427,7 @@ void ad_drole_death1 ()
 void ad_drole_death2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_death2, 2);
+	const FnFrame frame (fnum::ad_drole_death2);
 	// void() ad_drole_death2 = [ $death2, ad_drole_death3 ] {ad_monster_check_gib();};
 	QCPP_STATE(170.0f, G->ad_drole_death3);
 	QCPP_CALL(563082, 0, qct::ad_monster_check_gib);
@@ -2437,7 +2437,7 @@ void ad_drole_death2 ()
 void ad_drole_death3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_death3, 2);
+	const FnFrame frame (fnum::ad_drole_death3);
 	// void() ad_drole_death3 = [ $death3, ad_drole_death4 ] {ad_monster_check_gib();
 	QCPP_STATE(171.0f, G->ad_drole_death4);
 	qc::ad_monster_check_gib();
@@ -2449,7 +2449,7 @@ void ad_drole_death3 ()
 void ad_drole_death4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_death4, 2);
+	const FnFrame frame (fnum::ad_drole_death4);
 	// void() ad_drole_death4 = [ $death4, ad_drole_death5 ] {};
 	QCPP_STATE(172.0f, G->ad_drole_death5);
 }
@@ -2458,7 +2458,7 @@ void ad_drole_death4 ()
 void ad_drole_death5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_death5, 2);
+	const FnFrame frame (fnum::ad_drole_death5);
 	// void() ad_drole_death5 = [ $death5, ad_drole_death6 ] {};
 	QCPP_STATE(173.0f, G->ad_drole_death6);
 }
@@ -2467,7 +2467,7 @@ void ad_drole_death5 ()
 void ad_drole_death6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_death6, 2);
+	const FnFrame frame (fnum::ad_drole_death6);
 	// void() ad_drole_death6 = [ $death6, ad_drole_death7 ] {};
 	QCPP_STATE(174.0f, G->ad_drole_death7);
 }
@@ -2476,7 +2476,7 @@ void ad_drole_death6 ()
 void ad_drole_death7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_death7, 2);
+	const FnFrame frame (fnum::ad_drole_death7);
 	// void() ad_drole_death7 = [ $death7, ad_drole_death8 ] {};
 	QCPP_STATE(175.0f, G->ad_drole_death8);
 }
@@ -2485,7 +2485,7 @@ void ad_drole_death7 ()
 void ad_drole_death8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_death8, 2);
+	const FnFrame frame (fnum::ad_drole_death8);
 	// void() ad_drole_death8 = [ $death8, ad_drole_death9 ] {};
 	QCPP_STATE(176.0f, G->ad_drole_death9);
 }
@@ -2494,7 +2494,7 @@ void ad_drole_death8 ()
 void ad_drole_death9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_death9, 2);
+	const FnFrame frame (fnum::ad_drole_death9);
 	// void() ad_drole_death9 = [ $death9, ad_drole_death10 ] {};
 	QCPP_STATE(177.0f, G->ad_drole_death10);
 }
@@ -2503,7 +2503,7 @@ void ad_drole_death9 ()
 void ad_drole_death10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_death10, 2);
+	const FnFrame frame (fnum::ad_drole_death10);
 	// void() ad_drole_death10 = [ $death10, ad_drole_death11 ] {};
 	QCPP_STATE(178.0f, G->ad_drole_death11);
 }
@@ -2512,7 +2512,7 @@ void ad_drole_death10 ()
 void ad_drole_death11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_death11, 2);
+	const FnFrame frame (fnum::ad_drole_death11);
 	// void() ad_drole_death11 = [ $death11, ad_drole_death12 ] {};
 	QCPP_STATE(179.0f, G->ad_drole_death12);
 }
@@ -2521,7 +2521,7 @@ void ad_drole_death11 ()
 void ad_drole_death12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_death12, 2);
+	const FnFrame frame (fnum::ad_drole_death12);
 	// void() ad_drole_death12 = [ $death12, ad_drole_death13 ] {};
 	QCPP_STATE(180.0f, G->ad_drole_death13);
 }
@@ -2530,7 +2530,7 @@ void ad_drole_death12 ()
 void ad_drole_death13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_death13, 2);
+	const FnFrame frame (fnum::ad_drole_death13);
 	// void() ad_drole_death13 = [ $death13, ad_drole_death14 ] {};
 	QCPP_STATE(181.0f, G->ad_drole_death14);
 }
@@ -2539,7 +2539,7 @@ void ad_drole_death13 ()
 void ad_drole_death14 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_death14, 2);
+	const FnFrame frame (fnum::ad_drole_death14);
 	// void() ad_drole_death14 = [ $death14, ad_drole_death15 ] {};
 	QCPP_STATE(182.0f, G->ad_drole_death15);
 }
@@ -2548,7 +2548,7 @@ void ad_drole_death14 ()
 void ad_drole_death15 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_death15, 2);
+	const FnFrame frame (fnum::ad_drole_death15);
 	// void() ad_drole_death15 = [ $death15, ad_drole_death16 ] {};
 	QCPP_STATE(183.0f, G->ad_drole_death16);
 }
@@ -2557,7 +2557,7 @@ void ad_drole_death15 ()
 void ad_drole_death16 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_death16, 2);
+	const FnFrame frame (fnum::ad_drole_death16);
 	// void() ad_drole_death16 = [ $death16, ad_drole_death17 ] {};
 	QCPP_STATE(184.0f, G->ad_drole_death17);
 }
@@ -2566,7 +2566,7 @@ void ad_drole_death16 ()
 void ad_drole_death17 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_death17, 2);
+	const FnFrame frame (fnum::ad_drole_death17);
 	// void() ad_drole_death17 = [ $death17, ad_drole_death18 ] {};
 	QCPP_STATE(185.0f, G->ad_drole_death18);
 }
@@ -2575,7 +2575,7 @@ void ad_drole_death17 ()
 void ad_drole_death18 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_death18, 2);
+	const FnFrame frame (fnum::ad_drole_death18);
 	// void() ad_drole_death18 = [ $death18, ad_drole_death19 ] {};
 	QCPP_STATE(186.0f, G->ad_drole_death19);
 }
@@ -2584,7 +2584,7 @@ void ad_drole_death18 ()
 void ad_drole_death19 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_death19, 2);
+	const FnFrame frame (fnum::ad_drole_death19);
 	// void() ad_drole_death19 = [ $death19, ad_drole_death20 ] {};
 	QCPP_STATE(187.0f, G->ad_drole_death20);
 }
@@ -2593,7 +2593,7 @@ void ad_drole_death19 ()
 void ad_drole_death20 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_death20, 2);
+	const FnFrame frame (fnum::ad_drole_death20);
 	// void() ad_drole_death20 = [ $death20, ad_drole_death21 ] {};
 	QCPP_STATE(188.0f, G->ad_drole_death21);
 }
@@ -2602,7 +2602,7 @@ void ad_drole_death20 ()
 void ad_drole_death21 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_death21, 2);
+	const FnFrame frame (fnum::ad_drole_death21);
 	// void() ad_drole_death21 = [ $death21, ad_drole_death22 ] {};
 	QCPP_STATE(189.0f, G->ad_drole_death22);
 }
@@ -2611,7 +2611,7 @@ void ad_drole_death21 ()
 void ad_drole_death22 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_death22, 2);
+	const FnFrame frame (fnum::ad_drole_death22);
 	// void() ad_drole_death22 = [ $death22, ad_drole_death23 ] {};
 	QCPP_STATE(190.0f, G->ad_drole_death23);
 }
@@ -2620,7 +2620,7 @@ void ad_drole_death22 ()
 void ad_drole_death23 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_death23, 2);
+	const FnFrame frame (fnum::ad_drole_death23);
 	// void() ad_drole_death23 = [ $death23, ad_drole_death24 ] {};
 	QCPP_STATE(191.0f, G->ad_drole_death24);
 }
@@ -2629,7 +2629,7 @@ void ad_drole_death23 ()
 void ad_drole_death24 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_death24, 2);
+	const FnFrame frame (fnum::ad_drole_death24);
 	// void() ad_drole_death24 = [ $death24, ad_drole_death25 ] {};
 	QCPP_STATE(192.0f, G->ad_drole_death25);
 }
@@ -2638,7 +2638,7 @@ void ad_drole_death24 ()
 void ad_drole_death25 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_death25, 2);
+	const FnFrame frame (fnum::ad_drole_death25);
 	// void() ad_drole_death25 = [ $death25, ad_drole_death26 ] {ad_monster_death_postcheck();};
 	QCPP_STATE(193.0f, G->ad_drole_death26);
 	QCPP_CALL(563132, 0, qct::ad_monster_death_postcheck);
@@ -2648,7 +2648,7 @@ void ad_drole_death25 ()
 void ad_drole_death26 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_death26, 2);
+	const FnFrame frame (fnum::ad_drole_death26);
 	// void() ad_drole_death26 = [ $death26, ad_drole_death26 ] {ad_monster_deadbody_check();};
 	QCPP_STATE(194.0f, G->ad_drole_death26);
 	QCPP_CALL(563135, 0, qct::ad_monster_deadbody_check);
@@ -2658,7 +2658,7 @@ void ad_drole_death26 ()
 void ad_drole_die ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_die, 1);
+	const FnFrame frame (fnum::ad_drole_die);
 	// ad_monster_death_precheck();
 	qc::ad_monster_death_precheck();
 	// if (!self.ad_gibbed) {
@@ -2676,7 +2676,7 @@ void ad_drole_die ()
 void ad_monster_drole ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_drole, 1);
+	const FnFrame frame (fnum::ad_monster_drole);
 	const Ent self = game::self ();
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
 	F(OFS_RETURN) = qc::ad_monster_checkspawn();

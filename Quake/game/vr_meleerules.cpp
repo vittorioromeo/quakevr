@@ -43,7 +43,7 @@ namespace qc
 float VR_MeleeRule_Of (int m)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MeleeRule_Of, 3);
+	const FnFrame frame (fnum::VR_MeleeRule_Of);
 	int t1 = I(87638); // (read before written on a path: the VM's slot)
 	int t0;
 	// if(m.classname == "monster_dragon")
@@ -126,7 +126,7 @@ float VR_MeleeRule_Of (int m)
 float VR_MeleeRule_Reach (int m)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MeleeRule_Reach, 3);
+	const FnFrame frame (fnum::VR_MeleeRule_Reach);
 	float r, ternary;
 	int t1 = I(87638); // (read before written on a path: the VM's slot)
 	int os, t0;
@@ -187,7 +187,7 @@ float VR_MeleeRule_Reach (int m)
 float VR_MeleeArc_Shown ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MeleeArc_Shown, 2);
+	const FnFrame frame (fnum::VR_MeleeArc_Shown);
 	float t0;
 	// return cvar_hget(cvarh_vr_enemy_melee_arc_show) || meleeshowfoe(world, -2, '0 0 0', '0 0 0', 0);
 	t0 = qbi::cvar_hget(G->cvarh_vr_enemy_melee_arc_show);
@@ -202,7 +202,7 @@ float VR_MeleeArc_Shown ()
 void VR_MeleeArc_ShowSwing (int g_, int w)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MeleeArc_ShowSwing, 2);
+	const FnFrame frame (fnum::VR_MeleeArc_ShowSwing);
 	float s, fast, t0;
 	int pair, ternary, ternary_77503;
 	// if(!w || VR_AG_Class(w.weapon) != VR_AG_CLASS_MELEE)
@@ -267,7 +267,7 @@ void VR_MeleeArc_ShowSwing (int g_, int w)
 void VR_MeleeArc_ShowSwings (int g_)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MeleeArc_ShowSwings, 3);
+	const FnFrame frame (fnum::VR_MeleeArc_ShowSwings);
 	float t1 = F(87638); // (read before written on a path: the VM's slot)
 	float t0;
 	// if((g.vr_ag_act != VR_AGP_SWING && g.vr_ag_act != VR_AGP_SAW) || g.health <= 0 || !(g.enemy.flags & FL_CLIENT))
@@ -297,7 +297,7 @@ void VR_MeleeArc_ShowSwings (int g_)
 void VR_MeleeArc_ShowLanded (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MeleeArc_ShowLanded, 2);
+	const FnFrame frame (fnum::VR_MeleeArc_ShowLanded);
 	// VR_AG_WeaponLine(p);
 	qc::VR_AG_WeaponLine(p);
 	// meleeshowfoe(p, 6, vr_ag_wb, '0 0 0', -1);

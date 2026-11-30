@@ -41,7 +41,7 @@ namespace qc
 // vr_mount.qc:19
 void VR_Mount_Attach (int e, int xDetach)
 {
-	const FnFrame frame (fnum::VR_Mount_Attach, 5);
+	const FnFrame frame (fnum::VR_Mount_Attach);
 	// e.vr_mount = 1;
 	Ent (e).set (&qfields::vr_mount, 1.0f);
 	// e.vr_mount_detach = xDetach;
@@ -53,7 +53,7 @@ void VR_Mount_Attach (int e, int xDetach)
 void VR_Mount_Detach (int e, int xBy, glm::vec3 xDir)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Mount_Detach, 2);
+	const FnFrame frame (fnum::VR_Mount_Detach);
 	float t0;
 	int oself;
 	// if(!e.vr_mount)
@@ -90,7 +90,7 @@ void VR_Mount_Detach (int e, int xBy, glm::vec3 xDir)
 float VR_Mount_Strong (float xMass, float xSpeed, float xNeed)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Mount_Strong, 2);
+	const FnFrame frame (fnum::VR_Mount_Strong);
 	float t0;
 	// if(xNeed <= 0)
 	if (xNeed <= 0.0f)
@@ -107,7 +107,7 @@ float VR_Mount_Strong (float xMass, float xSpeed, float xNeed)
 float VR_Mount_Touch (int m, int xThing)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Mount_Touch, 5);
+	const FnFrame frame (fnum::VR_Mount_Touch);
 	float near_, mass, thrown, t0, t1, t2;
 	int ternary, ternary_77505;
 	// if(!m.vr_mount || xThing == world || (xThing.flags & FL_CLIENT) || ((xThing.flags & FL_MONSTER) && xThing.health > 0))
@@ -188,7 +188,7 @@ float VR_Mount_Touch (int m, int xThing)
 float VR_Mount_BodyHit (int m, int xBody, float xMass, glm::vec3 xVel)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Mount_BodyHit, 10);
+	const FnFrame frame (fnum::VR_Mount_BodyHit);
 	float near_, t0;
 	glm::vec3 mid, to;
 	// vector mid = (m.absmin + m.absmax) * 0.5;

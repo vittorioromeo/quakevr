@@ -52,7 +52,7 @@ namespace qc
 float VR_TG_Flags ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TG_Flags, 2);
+	const FnFrame frame (fnum::VR_TG_Flags);
 	float ternary, t0;
 	// float() VR_TG_Flags = { return (vr_et_case == 1) ? VR_ADMelee_Flags(VR_SWORDKIND_DAGGER) : 0; };
 	if (G->vr_et_case == 1.0f)
@@ -69,7 +69,7 @@ float VR_TG_Flags ()
 void VR_TG_Begin ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TG_Begin, 3);
+	const FnFrame frame (fnum::VR_TG_Begin);
 	// VR_Test_BeginFlags("throwgib", VR_TEST_LOUD);
 	I(OFS_PARM0) = QSTR(60289, "throwgib");
 	F(OFS_PARM1) = G->TRUE_;
@@ -102,7 +102,7 @@ void VR_TG_Begin ()
 float VR_TG_Gibbed (int m)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TG_Gibbed, 5);
+	const FnFrame frame (fnum::VR_TG_Gibbed);
 	// return m.model != vr_tg_model || m.vr_gib;
 	return QCPP_SNE(E(m)->model, G->vr_tg_model) || E(m)->vr_gib;
 }
@@ -111,7 +111,7 @@ float VR_TG_Gibbed (int m)
 float VR_TG_KillSpeed (int m, float xWid)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TG_KillSpeed, 6);
+	const FnFrame frame (fnum::VR_TG_KillSpeed);
 	float s;
 	int p, inf, t0;
 	glm::vec3 v, v0, v1;
@@ -165,7 +165,7 @@ float VR_TG_KillSpeed (int m, float xWid)
 void VR_TG_KillPush ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TG_KillPush, 2);
+	const FnFrame frame (fnum::VR_TG_KillPush);
 	float t1 = F(85777); // (read before written on a path: the VM's slot)
 	float k, wid, sp, mult, own, sword, axe, gun, t0;
 	// float k = floor(vr_et_s / 2);
@@ -272,7 +272,7 @@ void VR_TG_KillPush ()
 void VR_TG_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TG_Frame, 4);
+	const FnFrame frame (fnum::VR_TG_Frame);
 	float t1 = F(77525); // (read before written on a path: the VM's slot)
 	float t, ternary_77505, in, blade, counted, want, t0;
 	int p, name, ternary, sg, sgn, ternary_77506, oldself, oldother, m, w;
@@ -354,7 +354,7 @@ void VR_TG_Frame ()
 		sg = QBUILTINI(qb::find, G->world, fld::classname, QSTR(55205, "vr_smallgib"));
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!sg) break;
 			// entity sgn = find(sg, classname, "vr_smallgib");
 			sgn = QBUILTINI(qb::find, sg, fld::classname, QSTR(55205, "vr_smallgib"));
