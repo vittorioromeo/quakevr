@@ -536,7 +536,7 @@ def g9_weapons():
                     loaded = 8
                 shoot_at(x, y - 2, LOW + z, 40 if k == 0 else 10)
                 loaded -= 1
-    c("vr_reload_test 0", "impulse 125")
+    c("vr_reload_test 0", "impulse 125", "vr_reload_debug 0")
     c("vr_mock_hand_aim main off")
     w(60)
     # the shotgun put away in a holster (the right hip): the hands free to climb
@@ -554,9 +554,13 @@ def g9_weapons():
 def g10_dark():
     mark("dark", "start")
     walk(4700, 288, 8, 300)
-    # the flashlight from the belt (TESTING.md's mock reach), switched on by its trigger, held in the off hand
-    c("vr_mock_fingers off 0 0", "vr_mock_hand off -0.066 1.38 -0.072 -80 0 0")
-    w(40)
+    # the flashlight from the belt (at its slot as its settings put it: vr_mock_hand_to torch; the old fixed reach,
+    # -0.066 1.38 -0.072, was e1m1's start's and missed it here), switched on by its trigger, held in the off hand
+    c("vr_mock_fingers off 0 0", "vr_mock_hand off -0.2 1.3 -0.35 -80 0 0")
+    w(10)
+    for _ in range(2):
+        c("vr_mock_hand_to off torch")
+        w(15)
     c("vr_mock_button off grip 1")
     w(20)
     c("vr_mock_button off trigger 1")
@@ -669,8 +673,9 @@ def g13_blades():
     # (the blades lie as thrown_weapons, weapon_axe's spawner drawing nothing: the nearest, the axe; from above, the
     # grip closed before the hand comes down, or the table's edge is taken as a hold)
     grab_item("main", "thrown_weapon")
-    walk(1876, -690, 3, 300)            # before the target (1920 -814, LOW + 176), the throw steep (it lands 44 to
-    #                                     the left of the hand: the off side of the mock's main hand)
+    walk(1876, -725, 3, 300)            # before the target (1920 -814, LOW + 176), the throw steep (it lands 44 to
+    #                                     the left of the hand: the off side of the mock's main hand); 90 from the wall
+    #                                     (at 125 the axe, let go at 370 u/s 58 degrees up, went over the target's top)
     c("vr_mock_turn_to 270")
     w(100)
     c('vr_mock_play "%s"' % THROW_UP)
