@@ -944,6 +944,20 @@ constexpr float dualProneTurnMost = 45.f;
         side * deg(off ? vr_flat_dual_prone_off_roll : vr_flat_dual_prone_main_roll)};
 }
 
+// The toolgun held in the main hand (F7), flatscreen: its own drawn nudge, forward / right / up in the view's frame (units), and
+// turn (degrees, Quake's angles of the hand's frame: pitch muzzle up, yaw muzzle right, roll the top right). Drawn only: the
+// tool's ray, its panel and its aim keep the crosshair. 0 = as the hand held it before.
+[[nodiscard]] glm::vec3 toolgunMove()
+{
+    const auto n = [](const Tunable& c) { return za::clamp(c.value, -30.f, 30.f); };
+    return {n(vr_flat_toolgun_fwd), n(vr_flat_toolgun_right), n(vr_flat_toolgun_up)};
+}
+[[nodiscard]] glm::vec3 toolgunTurn()
+{
+    const auto d = [](const Tunable& c) { return za::clamp(c.value, -90.f, 90.f); };
+    return {-d(vr_flat_toolgun_pitch), -d(vr_flat_toolgun_yaw), d(vr_flat_toolgun_roll)};
+}
+
 // The held weapon's Gun Out at the look `pitch` (Quake's: positive down): vr_flat_gun_out at a level look (crouched,
 // vr_flat_gun_out_crouch, by how deep), going to vr_flat_gun_out_down looking straight down and vr_flat_gun_out_up straight up
 // along a smooth curve (no corner at level or at the ends): the gun comes in towards the middle looking up or down, as his
@@ -5768,6 +5782,11 @@ void drawnOffset(const hands::State& s, int h, glm::vec3& pos, glm::vec3& angles
     // frame (it stays within the arm: vr_flatsight.cpp's reliefFor), whatever the frame's bob, kick and nudges did to it.
     drawn += (view + forwardBob + camAxes * (sightHand + adsLocal) - drawn) * onSight;
 
+    // The toolgun held in the main hand: its own drawn nudge (vr_flat_toolgun_fwd / _right / _up), drawn only.
+    if(toolgun::heldHand() == h)
+    {
+        drawn += camAxes * toolgunMove();
+    }
     pos = drawn - s.pos[h];
     feel().drawnAt[h] = drawn;
 
@@ -5812,6 +5831,11 @@ void drawnOffset(const hands::State& s, int h, glm::vec3& pos, glm::vec3& angles
     const float dualShare = heldIn(h) >= 0 ? proneShare() * fs().dualT : 0.f;
     const glm::mat3 dualTurn = dualShare > 0.f ? axes(dualProneTurn(h) * dualShare) : glm::mat3{1.f};
     glm::mat3 handAxes = wallTurn * drawnAxes * glm::mat3_cast(drawnTurn) * dualTurn;
+    // The toolgun's own drawn turn (vr_flat_toolgun_pitch / _yaw / _roll), in the hand's frame: drawn only.
+    if(toolgun::heldHand() == h)
+    {
+        handAxes = handAxes * axes(toolgunTurn());
+    }
     // The spear pose's own turn about the fist (vr_flat_pole_pitch / _yaw): drawn only.
     handAxes = poleDrawnTurn(s, h, handAxes) * handAxes;
     // A flipped grip's turn about the fist (vr_flat_revgrip_<family>_pitch / _yaw / _roll): drawn only.

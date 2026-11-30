@@ -11738,6 +11738,31 @@ His words (2026-12-01, with his cba_report.ps1 run):
   Zancle includes, not time). The rest of `<string.h>`'s cost comes through quakedef.h / q_stdinc.h (the C engine).
 - Checks: Release builds (ccache, no PCH: the missing-include check) after each batch, the full PCH rebuild (the
   report's), the Android build once. No tests (his rule for include/build work).
+## questopt5-13: the alias batches' texture binds measured; texture arrays not built (branch agent/questopt5-13, 2026-11-30)
+
+- **Measure** (`r_perf_off 4194304`, r_alias.c `aliastexmeasureview`): no alias texture bound after a view's first
+  batch (units 0-2, the skin mask, the glove paint, the wound masks, the cube map, the retro table): the pictures wrong,
+  the binds' cost off. Quest, ad_sepulcher all woken, 3 launches x 6 blocks (QUEST_OPTIMISATIONS.md "Alias batches'
+  texture binds"): draw step 10.65 -> 8.37 us a batch, flush 13.26 -> 10.46 us (~0.3 ms a frame at ~125 batches). The
+  textures are ~20% of a batch, not most of it: questopt5-12's premise did not hold.
+- **Tried, not kept**: gl_texmgr.c's bind cache over 16 units (units 4-15 were bound again every batch): 10.86 us vs
+  10.65, no win (the driver drops a bind of what a unit holds). Reverted to the 4 units.
+- **Texture arrays: not built** (decision): they could take only the skin/fullbright/normal switches between batches
+  sharing an array, at most part of ~0.3 ms a frame, for a change to every alias program form (sampler2DArray Tex,
+  FullbrightTex, NormalTex; RetroSample, the parallax and textureSize reads), the skins' copies into sets (as
+  vr_worldarrays.cpp's) and the batch order by set. What is left of a batch (~8.4 us with no bind) is elsewhere: the
+  instance range, the program switches, the draw itself.
+- **Fix**: vr_shaderload.cpp's loading backdrop deleted through GL_DeleteNativeTexture (it was bound by GL_BindNative;
+  a raw delete left its name in the unit 0 cache).
+- **The Quest's eye images**: `vr_eyeshot 1` works on the headset (read as RGBA; files in eyeshots/, exported with
+  `vr_android_export eyeshots`); the black ones before were `screenshot`, which reads the window the immersive app never
+  draws (VR_NoWindow), and adb screencap (the VR layers). The unworn headset's pose drifts between shots (~0.01 deg):
+  shots 0.4 s apart differ in ~3.5% of pixels at the same settings, so only large changes can be judged by headset
+  image; same-picture checks stay on PC (paused frames). scratch/q5/q513_mkcfg.py takes paused eyeshots per setting.
+- **PC pictures**: paused ad_sepulcher all woken, the measure bit off vs the base: within the 0-vs-0 floor
+  (-glescompat and desktop GL); with the 16-unit cache also within it, `vr_debug_glstate 1` 0 stale binds.
+- Headset: beta6 put back (`install -r`), his 461 saves/configs md5-equal (2 autosaves restored); the runs' 5 new files
+  and 8 eyeshots moved to /data/local/tmp/q5_parked13/. No prox_close, no setting changed.
 ## Front kick: two chained motions, higher, IK stretch; no blows in some states (branch agent/flatkick2, 2026-12-01)
 
 His words (words_1201h, verbatim): "Front kick is a good start, but it's some additional work. I just practiced some front
@@ -11910,3 +11935,15 @@ His words (words_1201l.md), on the leftovers (strchr, strrchr, strcspn, strspn, 
   (99 TUs) no longer includes `<math.h>` or `<string.h>`. The 5 `game_idiom_hash.sh` scenes: see the result line below.
 - `Misc/quakevr/includes/zancle_builtins.py` knows the new macros (and `tanh` in the probe).
 - Result: the 5 game_idiom_hash scenes identical to the base run (e1m1_run daf4b5931e155447, hip1m1_fight 5647a37608b43698, beasts_bare 2ca190b29f2f1334, armed_mix16 74298de8ad17bac8, crowd_ad b09bbbcf531f8a7d), which also covers part 2's Quake/vr conversion (same build). Release and Android builds pass.
+## Flat toolgun held offsets (flattgofs)
+
+His words (2026-12-01): "Is there a way to tweak position/rotation offsets of the spawn toolgun tool in flatscreen? I know there are in VR".
+
+- **Before**: VR tunes the held toolgun through its weapons.txt entry (slot 26, progs/v_toolgun.mdl, the vr_wofs_*_27 offsets his
+  editor writes). Flat posed it like any held gun (vr_flatplay.cpp targetOffset / poseHands) with no toolgun-only offset.
+- **Now**: six tunables vr_flat_toolgun_fwd / _right / _up (units, -30..30, view frame) and _pitch / _yaw / _roll (degrees, -90..90,
+  hand frame; muzzle up / right, top right), default 0 = no change. Debug > Tunables > Flatscreen > Toolgun (Flat), live (tune).
+  Applied to the drawn hand only while toolgun::heldHand() is that hand (next to the dual-prone nudges); the pose the tool's ray,
+  panel and aim read is untouched, so the ray stays the crosshair's. Screenshot pair (default vs fwd 6, right 6, up 5, pitch 35,
+  yaw -25, roll 30): gun moved and turned, crosshair and panel unchanged.
+- Adding tunables renumbers the generated headers: after a merge run python Misc/quakevr/includes/gen_tunable_areas.py.
