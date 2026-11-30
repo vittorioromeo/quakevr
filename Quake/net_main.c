@@ -39,6 +39,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "net_loop.h" // QVR: Loop_SocketSeat
 
 #ifndef WITHOUT_CURL
+#include "q_winsock.h" /* QVR (includes-8): before curl.h, whose <winsock2.h> is all of <windows.h> */
 #include <curl/curl.h>
 #endif
 

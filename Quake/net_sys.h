@@ -149,8 +149,7 @@ COMPILE_TIME_ASSERT(sockaddr, offsetof(struct sockaddr, sa_family) == SA_FAM_OFF
 #if !defined(_USE_WINSOCK2)
 #include <winsock.h>
 #else
-#include <winsock2.h>
-#include <ws2tcpip.h>
+#include "q_winsock.h" /* QVR (includes-8): Winsock 2 over the lean <windows.h> */
 #endif
 
 /* there is no in_addr_t on windows: define it as
