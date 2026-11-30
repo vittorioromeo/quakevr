@@ -152,6 +152,7 @@ struct Test
     bool suppressChecked{false};
     glm::vec3 viewTarget{0.f};
     float wasPoint{1.f}; // vr_flat_wuipoint before the test
+    float wasDropdown{0.f}; // vr_menu_dropdown before the test
     int settled{0};      // frames the pose has held
     float dragU{0.6f};   // the slider's drag: where across the face the view is turned to
     float lastValue{0.f};
@@ -1159,6 +1160,8 @@ void test_f()
     readMap();
     st.test = Test{};
     st.test.step = 0;
+    st.test.wasDropdown = vr_menu_dropdown.value;
+    Cvar_SetValueQuick(&vr_menu_dropdown, 0.f); // (a click steps a choice: vr_worldui_panels_test tries the drop-downs)
     st.mock[HAND_MAIN].on = false;
     Con_Printf("worldui_test: started\n");
 }
@@ -1194,6 +1197,7 @@ void testEnd()
         Cvar_Set(t.setting->name, t.was.cStr());
     }
     t.step = -1;
+    Cvar_SetValueQuick(&vr_menu_dropdown, t.wasDropdown);
     t.tally.verdict("worldui_test");
 }
 
@@ -1681,7 +1685,7 @@ void panelsTestFrame()
                 return;
             }
             t.tally.check(!pm().hit.valid, name, "a laser (the mock's) through the wall onto it: not pointing");
-            mock.on = false;
+            mock.on = vrActive(); // (a headset: the mock's laser; flat: the view's middle)
             st.panels[t.hidden].origin = st.panels[0].origin + st.panels[0].normal * 1.f;
             next();
             return;
@@ -1691,7 +1695,9 @@ void panelsTestFrame()
             {
                 return;
             }
-            t.tally.check(pm().hit.valid && pm().hit.panel == t.hidden, name, "the same panel in front of the wall: pointed at");
+            t.tally.check(pm().hit.valid && pm().hit.panel == t.hidden, name,
+                vrActive() ? "the same panel in front of the wall: the mock's laser points at it" : "the same panel in front of the wall: pointed at");
+            mock.on = false;
             t.tally.check(st.panels[t.hidden].redraws >= 1, name,
                 va("the same panel in front of the wall: drawn (%d times)", st.panels[t.hidden].redraws));
             for(Pointer& ptr : st.ptrs)
