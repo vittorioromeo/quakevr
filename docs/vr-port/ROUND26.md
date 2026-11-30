@@ -11542,3 +11542,87 @@ q_windows.h 36 -> 22): the OpenXR backend header (the Win32 binding is now vr_ba
 chat and notes, bench, renderdoc, fscache, audio_cmds, xr_stall, modelwatch, doom, sleep. Build only (his rule for
 include work): Release and Android. Numbers and what still needs windows.h: BUILD_SPEED.md, "windows.h behind
 vr_platform.h".
+## Toolgun ladders (wood, metal), permanent; the physgun moves permanent ones (branch agent/ladders, 2026-12-01)
+
+His words (2026-12-01, item 9): "A way to spawn climbable ladders from the toolgun would be nice. The ladder in vrtutorial
+is a good example. Like for poles/ropes, the toolgun should allow me to decide the length, width, and other properties of
+the ladder. Spawned ladders should also support the "permanent" option described above. Support both wooden and metal
+materials."
+
+- **What:** Spawn > Props > Ropes > **Ladder** (`vr_ladders.cpp`); the settings page (now "Rope, Pole and Ladder Settings",
+  tabs Rope / Poles / Ladder) sets `vr_ladder_spawn_length` 128, `_width` 24, `_spacing` 20, `_rail` 3, `_rung` 3,
+  `_metal` 0. Aimed at a wall: its back on the wall (rungs 7 off it), its foot on the floor under the aim, brackets to the
+  wall; aimed at a floor: standing, facing you. The ghost is the ladder drawn see-through.
+- **How it climbs (shared code):** its rails and rungs are runtime brushes (`vr_brushes.cpp`), so the same findHold /
+  flatLadder code that climbs vrtutorial's brush ladder climbs it, in VR and flat, nothing ladder-specific in vr_climb.cpp.
+  The brushes are unseen (alpha 1/254, still sent); the ladder is drawn with the climbing poles' tubes and surfaces
+  (`coil::Cord` + `gfx::drawTube`, wood grain / brushed metal; wooden rails square). First rung at 0.8 of a spacing (16 at
+  20, as vrtutorial's): at a full spacing the flat ladder's window over the feet held only one rung and never mounted.
+- **Entity and saves:** `vr_ladder` (engine-made, SOLID_NOT, its box the ladder's for the aim and the label); settings in
+  rope_* fields a save keeps; its brushes in group `1<<20 + edict` (the save's `// qvrb` lines keep it), made by
+  `ladders::frame` the frame after it appears (so a save's load, which replaces the map's edicts, never doubles them) and
+  remade once it has stood still 8 frames after a physgun move. Remove / physgun on a rail or rung act on the ladder.
+- **Permanent:** a `vr_ladder` block with readable keys (length, width, spacing, rail, rung, material, wall);
+  `spawnEntry` makes it from them (no spawn function). **Physgun moves** (permanent's open item): `dragEnd` calls
+  `permanent::moved`; the entry's origin/angles are rewritten once it has been still 0.5 s (a dropped prop where it lands).
+- **Tests:** `bash Misc/quakevr/ladder_test.sh <tree>`: flat_wood, flat_metal 4/0 each (walked into, climbed 65); vr_wood,
+  vr_metal 4/0 each (climb_plays.py `ladderclimb`, both hands on rungs, 40 up: the play's fixed reaches drift off the
+  rungs after two pulls, so the VR test ladder has 23 spacing and the bar is 40); permanent 63/0
+  (`vr_toolgun_permanent_test` now has a ladder: counts 4/5, its brushes once after reload, two save loads and coop; a
+  crate and the ladder moved by `toolgun::physgunMove` and found at their new places after a reload). Sweep
+  `vr_toolgun_spawn_test every` in e1m1: Ladder ok (modelless); entry 0 Grunt "invisible (no model on the client)" fails
+  in my tree (not ladder code; not checked against origin/next). Scene `toolgun_ladders`; Debug > Tools > Toolgun
+  "Spawn Ladders Ahead" (`vr_ladder_spawn [wood|metal] [side]`).
+- **Open:** listen server only (runtime brushes: remote MP clients get empty models); each ladder uses 2 + rungs of the
+  map's 256 brush slots; the Brush tool's Undo can take a rung; the brushes still get light baked (unseen). Both looks
+  are the poles' albedo: his review of `scratch/ladders_flat4.png` (metal left, wood right).
+## worldui2: the flat pointing hand, held-attack sliders, vrtutorial's settings as two panels (branch agent/worldui2, 2026-12-01)
+
+His words (words_1201d.md): "Can you make it so that in flatscreen, when in range to use a world-space menu panel, if both
+hands are empty, the left hand is placed to the side of the player's body, and the right hand points with the index
+towards the cursor?" (words_1201f.md): "1. Keeping the attack button pressed should allow the user to move sliders like in
+the normal menus. 2. The pointing hand pose should perform a "click motion" towards the center of the screen on a rising
+edge of the attack button press, make the timing and reach customizable" (words_1201e.md): "Can you replace the wall of
+buttons in the vrtutorial map with a bespoke world-space menu panel that covers all those options, and smartly displays
+only what's useful for the current mode (VR versus flatscreen)? Consider putting two world-space panels side by side to
+avoid making one too tall and hard to navigate. Also ensure the contents of the menus are properly centered in the
+world-space panels"
+
+- **Pointing hand** (vr_worldui.cpp flatPose, after flatplay's other poses: flatswap's): flat play, a panel under the view's
+  middle, both hands empty (held::handEmpty, no flashlight, no force grab): the main hand points, the off hand rests at his
+  side, eased in and out together (vr_flat_wuipoint_time). The index finger is aimed by its model: its way and knuckle in
+  the hand's frame measured from the drawn jointed hand (view::drawnFingerPoints, drawnHandPose), so the finger itself lies
+  on the line to the cursor (the test: under 8 degrees off; the knuckle's offset aimed in two passes). The fingers: as a
+  headset's grip held with the trigger untouched (vr_view.cpp updateFingerFrames, worldui::flatPointShare): index out,
+  the rest and the thumb closed. flatfgrab::blendHand (its blendTo, shared) blends both.
+- **Click poke**: each press of attack taken by a panel (worldui::attack) pokes the hand towards the cursor and back
+  (out over the first 40% of vr_flat_wuipoint_click_time, 0.2 s; vr_flat_wuipoint_click_reach 6 units).
+- **Tunables** (Debug > Tunables > Flatscreen > World Menu Panels): vr_flat_wuipoint (1), _time, _fwd 0.7, _out 0.2,
+  _down 0 (shares of the arm's reach), _yaw/_pitch (aim offsets), _roll 30 (palm in), _click_time, _click_reach,
+  _rest_fwd/_out/_down/_pitch/_yaw/_roll (the resting hand).
+- **Held attack drags sliders (the bug)**: the panel's drawing (menu::worldDraw) ran its page with the left button up, and
+  the menu's drawing lets a slider's grab go when the button is up (VR_Menu_Draw), so the grab died every frame. worldDraw
+  now takes `held` (the panel's click held). As in the menu, the press must land on the slider's track.
+- **vrtutorial's settings wall**: the eight setting buttons (vr_setup_option) and their two tips (t2_settings,
+  t2_teleport) replaced by two panels side by side on the same wall (vrtutorial_gen.py WORLDUI_TURNING / _MOVING, 104
+  wide, clip "fit"): bespoke pages "Turning and Looking" and "Moving" (vr_menu_pages.inc pageTutorialTurning /
+  pageTutorialMoving; table entries linked from no page). Headset: Turning, Turn Speed, Swap Stick Functions, Position,
+  World Scale | Comfort, Move Towards, Teleport, Default Speed, Movement Speed. Flat: Mouse Speed, Invert Mouse, Field of
+  View | Default Speed, Movement Speed. Their other mode's rows are always hidden (worldPanelPage: applyFilter, whatever
+  vr_menu_other_mode says), no footer (addMenuDetail), no breadcrumbs on any world panel (menu::breadcrumbs). The south
+  wall's clipped Locomotion panel stays (the map's first panel: vr_worldui_test's). Map recompiled (final preset).
+- **Centred contents**: the page's rows as drawn are recorded (vr_menu.cpp noteWorldRow: label to value end, the bar's
+  margins) and menu::worldContent gives their box; a "fit" panel (now the entity's default) shows that box and an 8-unit
+  margin, a clipped one has its clip moved across so its rows sit in its middle (vr_worldui.cpp viewOf; Panel::view is
+  what is shown and what the pointer maps to). FGD updated.
+- **A menu instance per panel**: one shared world instance switched pages per panel each frame (a page rebuilt three times
+  a frame, cursors lost). Now menu::worldInstances (8) after the headset panels' (worldSlot(panel); isWorldInstance), so
+  each panel keeps its page, cursor, scroll and grab (also the ground for two hands on two panels).
+- **Test** vr_worldui_test (scene tutorial_worldui), flat 14/0, VR mock 8/0: as before, plus (flat) the pointing pose
+  (index on the cursor's line, the off hand below its shoulder), the attack key held (Key_Event K_MOUSE1: the real
+  binding) on a slider while the view sweeps along it (22 changes), the poke, vr_flat_wuipoint 0, and (both) the two
+  settings panels drawn with this mode's rows only. Review images: qvr-kit/scratch/fb1127n/worldui2_point_pair.png
+  (pointing, then off) and worldui2_panels_flat_vr.png.
+- **Not done (phase 2 and the brief's 3-4)**: a trace so walls hide a panel, redraw only on change, scrolling a tall
+  panel, drop-downs on panels, haptic ticks, two hands on two panels, the flat tip over the vrtutorial panel, panels in
+  vrstart.

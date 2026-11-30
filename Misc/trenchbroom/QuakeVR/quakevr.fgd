@@ -5889,7 +5889,7 @@ map (no game code): try one in any map with vr_worldui_add."
 [
 	angle(integer) : "Facing (yaw)" : 0 : "The direction the panel's face looks, in degrees."
 	page(string) : "Menu page" : "Locomotion" : "The VR menu page's title, as the menu shows it (as {menu:...} on a text board names it)."
-	clip(string) : "Part shown" : "0 0 320 200" : "x0 y0 x1 y1 of the page in menu coordinates: 320 across the page's column, its rows 8 apart, from its top."
+	clip(string) : "Part shown" : "fit" : "fit: the page's rows, all of them, centred (the default). Or x0 y0 x1 y1 of the page in menu coordinates: 320 across the page's column, its rows 8 apart, from its top (moved across so its rows sit in its middle)."
 	width(float) : "Width" : 64 : "The panel's width in units (its height follows the part's shape)."
 	frame(float) : "Bezel size" : 2 : "The bezel and glow round it, as a text board's with characters this many units."
 ]

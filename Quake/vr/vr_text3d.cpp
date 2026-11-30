@@ -48,6 +48,7 @@
 #include "vr_profile.hpp"
 #include "vr_rope.hpp"
 #include "vr_climbrope.hpp"
+#include "vr_ladders.hpp"
 #include "vr_portals.hpp"
 #include "vr_screenstyle.hpp"
 
@@ -2044,6 +2045,7 @@ extern "C" void VR_DrawSceneOpaque()
     flail::drawOpaque();      // AD support: the death sergeant's flail's chain (vr_flail.cpp)
     rope::drawOpaque(); // the grappling hook's ropes (vr_rope.cpp)
     climbrope::drawOpaque(); // the climbable ropes and chains (vr_climbrope.cpp)
+    ladders::drawOpaque();   // the toolgun's ladders (vr_ladders.cpp)
 
     if(!(cl.protocolflags & PRFL_QUAKEVR))
     {

@@ -2085,6 +2085,22 @@ QVR_TUNABLE(vr_flat_torchnail_out, "0") // units: ... out to the torch's side
 QVR_TUNABLE(vr_flat_torchnail_up, "0") // units: ... above the shot's line
 QVR_TUNABLE(vr_flat_torchnail_tilt, "35") // degrees the stick leans from the gun's up in towards the gun
 QVR_TUNABLE(vr_flat_torchnail_lean, "20") // degrees the stick leans forward along the shot
+QVR_TUNABLE(vr_flat_wuipoint, "1") // 1: at a world menu panel (func_vr_worldui) with both hands empty, the main hand points at its cursor and the off hand rests at his side; 0 off
+QVR_TUNABLE(vr_flat_wuipoint_time, "0.25") // seconds into and out of that pose
+QVR_TUNABLE(vr_flat_wuipoint_fwd, "0.7") // the pointing hand: in front of its shoulder, a share of the arm's reach
+QVR_TUNABLE(vr_flat_wuipoint_out, "-0.1") // ... out at its own side, a share of the arm's reach
+QVR_TUNABLE(vr_flat_wuipoint_down, "0") // ... below its shoulder, a share of the arm's reach
+QVR_TUNABLE(vr_flat_wuipoint_yaw, "0") // degrees its finger aims to the right of the cursor (mirrored for the left hand)
+QVR_TUNABLE(vr_flat_wuipoint_pitch, "0") // degrees its finger aims below the cursor
+QVR_TUNABLE(vr_flat_wuipoint_roll, "30") // degrees it rolls about its finger from palm down, the palm turning in
+QVR_TUNABLE(vr_flat_wuipoint_click_time, "0.2") // seconds of the click's poke (out and back) at each press of attack
+QVR_TUNABLE(vr_flat_wuipoint_click_reach, "6") // units the poke reaches towards the cursor (the screen's middle)
+QVR_TUNABLE(vr_flat_wuipoint_rest_fwd, "0.05") // the resting hand: in front of its shoulder, a share of the arm's reach
+QVR_TUNABLE(vr_flat_wuipoint_rest_out, "0.25") // ... out at its own side, a share of the arm's reach
+QVR_TUNABLE(vr_flat_wuipoint_rest_down, "0.85") // ... below its shoulder, a share of the arm's reach
+QVR_TUNABLE(vr_flat_wuipoint_rest_pitch, "70") // degrees its fingers point down from level
+QVR_TUNABLE(vr_flat_wuipoint_rest_yaw, "0") // degrees it turns in towards the middle (mirrored for the right hand)
+QVR_TUNABLE(vr_flat_wuipoint_rest_roll, "0") // degrees it rolls its palm in towards the body (mirrored for the right hand)
 // Flatscreen > Front Kick (vr_flatkick.cpp, the game's VR_FlatKick in vr_melee_bash.cpp; flatkick, his words 2026-12-01:
 // "Make every aspect of the feature customizable/tunable, including timing for the various parts of the animation and
 // the effect on the camera and other limbs"). The parts' times and curves, the leg, the trunk, the hands, the view, the

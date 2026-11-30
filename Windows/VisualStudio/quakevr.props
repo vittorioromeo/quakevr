@@ -424,6 +424,7 @@
       ..\..\Quake\vr\vr_jobs_diag.cpp;
       ..\..\Quake\vr\vr_jobs_engine.cpp;
       ..\..\Quake\vr\vr_kickcancel.cpp;
+      ..\..\Quake\vr\vr_ladders.cpp;
       ..\..\Quake\vr\vr_lagcomp.cpp;
       ..\..\Quake\vr\vr_lancecharge.cpp;
       ..\..\Quake\vr\vr_ledges.cpp;
@@ -956,6 +957,7 @@
       ..\..\Quake\vr\vr_input.hpp;
       ..\..\Quake\vr\vr_jobs.hpp;
       ..\..\Quake\vr\vr_kickcancel.hpp;
+      ..\..\Quake\vr\vr_ladders.hpp;
       ..\..\Quake\vr\vr_lagcomp.hpp;
       ..\..\Quake\vr\vr_lancecharge.hpp;
       ..\..\Quake\vr\vr_ledges.hpp;

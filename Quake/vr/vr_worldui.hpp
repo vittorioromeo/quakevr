@@ -41,6 +41,13 @@ void drawInEye(const hands::State& s);
 // A panel is pointed at now.
 [[nodiscard]] bool pointing();
 
+// Flat-screen play (his words 2026-12-01): pointing at a panel with both hands empty, the main hand points its index
+// finger at the cursor and the other rests at his side (vr_flat_wuipoint_*), eased in and out. After flatplay's other
+// poses (flatplay::poseHands); `aim` the view's angles.
+void flatPose(hands::State& s, const glm::vec3& aim);
+// How far `hand`'s fingers are in the pointing pose, 0..1 (the index out, the others closed: vr_view.cpp's finger curls).
+[[nodiscard]] float flatPointShare(int hand);
+
 void registerCommands();
 
 } // namespace qvr::worldui
