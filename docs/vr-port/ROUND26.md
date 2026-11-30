@@ -10257,3 +10257,22 @@ Full numbers, tables and the ClangBuildAnalyzer summary: BUILD_SPEED.md, "buildp
 - Tests: none (his words: build only). Kit build (ccache, no PCH), profiled rebuild (his path, PCH), Android native
   build: built.
 - Open: vr_engine.hpp per VR file (phase 3: engine headers need their own extern "C"); the 12 skipped files.
+
+## Filter: submenus with matches kept, no stray headers (branch agent/menufilter2, 2026-11-30)
+
+His item 5 (words_1130p.md): on Options, "recoil" left out Display and Graphics though its Recoil row matched, and a lone
+"Calibration" header stayed.
+- A submenu's row (an open() link) stays shown while anything below it matches, recursively: Search's index (as the
+  panel's suggestions), its rows and every page under it in the menus' tree (homeOf), each label once. It is marked
+  "N matches" in white after its "..." (Item::filterMatches, set by applyFilter; drawItem prints it). The panel's
+  "N here" counts these rows too; Enter still goes to the best suggestion when no row here matches by itself
+  (FilterState::matched). Search's index is now built before the text's version is bumped, so the pages it builds are
+  marked again with all of it.
+- The stray header: nothing on the page matched, so filterSetQuery's firstSetting fell back to row 0 (the "Calibration"
+  header) and filterKeepCursor kept that hidden row shown "for the cursor". A header is never kept now; headers show
+  only with a row of their section.
+- Advanced Settings has no row on Options (the corner's button opens it): its matches stay suggestions ("in submenus").
+- Files: vr_menu_filter.inc (filterIndexMatches, filterMatchesIn, applyFilter, filterRefresh, filterKeepCursor),
+  vr_menu_internal.hpp (Item::filterMatches), vr_menu.cpp (drawItem's mark).
+- Tests: vr_menu_filter_test (new phases recoil, nomatch, unfiltered) 42/0 in VR and flat; the nomatch check fails on the
+  old code (41/1). vr_menu_ironwail_test 61/0, vr_menu_search_filter_test 11/0, menu_mode_check.sh 4/0 VR and flat.
