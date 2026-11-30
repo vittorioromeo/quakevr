@@ -1033,6 +1033,25 @@ extern "C" int CL_SeatListeners(vec3_t org[MAX_SPLITSEATS], vec3_t right[MAX_SPL
     return n;
 }
 
+extern "C" int CL_DeskListener(vec3_t org, vec3_t right, int* ent)
+{
+    const int s = qvr::seat::deskSeat();
+    if(s <= 0 || !qvr::seat::plays(s))
+    {
+        return 0;
+    }
+    const clientseat_t* c = qvr::seat::netIfMade(s);
+    const seatview_t* v = V_SeatViewOf(s);
+    if(!c || c->cstatic.signon != SIGNONS || v->drawnframes <= 0)
+    {
+        return 0;
+    }
+    VectorCopy(v->drawnorg, org);
+    VectorCopy(v->drawnright, right);
+    *ent = c->cstate.viewentity;
+    return 1;
+}
+
 int qvr::seat::seatOfPlayer(const int ent)
 {
     if(ent <= 0 || SCR_ViewsDrawn() <= 1)

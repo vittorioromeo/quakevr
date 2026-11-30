@@ -615,6 +615,20 @@ void resetBodyEquipment()
     };
 }
 
+// Desk Player Audio Output's choices (mixedseats phase 4, vr_deskaudio.hpp): Default (system), then each output device
+// (read as the page is built); the row's wrapper set to vr_coop_flatseat_audio's place in the list.
+[[nodiscard]] za::Vector<Choice> deskAudioChoices()
+{
+    qvr::deskaudio::refreshDevices();
+    za::Vector<Choice> out;
+    for(int i = 0; i < qvr::deskaudio::deviceCount(); i++)
+    {
+        out.pushBack({static_cast<float>(i), qvr::deskaudio::deviceLabel(i)});
+    }
+    Cvar_SetValueQuick(&vr_menu_desk_audio, static_cast<float>(qvr::deskaudio::deviceChosen()));
+    return out;
+}
+
 [[nodiscard]] za::Vector<Item> pageVrsSound()
 {
     return {
@@ -622,6 +636,17 @@ void resetBodyEquipment()
         row(opt::bgmvolume),
         row(opt::vr_snd_spatial), // (three ways: "In VR" does nothing on the desktop; "Always" is the flat-screen one)
         // (Voice Chat: on Options itself, under this page's row: menunav4, his item 14.)
+        // (mixedseats phase 4: the flat-screen player beside the headset; his own Options show them too)
+        cycle("Desk Player Audio Output", vr_menu_desk_audio, deskAudioChoices())
+            .bothModes()
+            .help("vr_coop_flatseat_audio: with a flat-screen player at the desk (Local Co-op: Flat-Screen Player), where "
+                  "his sound plays. Default (system): the output the game already plays to (the headset's): his side's "
+                  "sounds mixed in with yours at Desk Player Volume. Another device (speakers, headphones at the desk): his "
+                  "own mix, heard from his view alone. Devices plugged in later show when the menu opens again."),
+        slider("Desk Player Volume", vr_coop_flatseat_audio_level, 0.f, 1.f, 0.05f, "%.2f")
+            .bothModes()
+            .help("vr_coop_flatseat_audio_level: sharing one output, how loud the flat-screen player's side is (1: as "
+                  "loud as yours; 0: not heard). A sound you both hear is never doubled."),
     };
 }
 

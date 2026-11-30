@@ -14,8 +14,14 @@
 //     vr_hurt on its slot hurts it alone (its view's damage tint); Escape on the desktop opens its own menu, in its view,
 //     while seat 1's key_dest stays the game's and seat 1 walks on (no pause), Escape shuts it; its console likewise (seat
 //     1's toggleconsole waits for it: one console);
+//   - (phase 4) seat 1 fires in the headset (the mock controller's trigger) and is hurt, seat 2's ammo and health kept;
+//     the sound of two listeners (a quiet world, a looping test sound heard to half the listeners' distance, each
+//     output's level measured over 0.3 s of mix): shared (his Default output), his own sound is in the one output and he
+//     has no output of his own; his own output (the test's sink), his own sound in his output and not the headset's, a
+//     sound at the headset's head in the headset's and not his; the mixer's cost with his own mix under 32 looping sounds;
 //   - its menu's Quit, confirmed: seat 2 leaves, vr_coop_flatseat 0 (not joined again), no menu left; the desktop's key
-//     seat 1's again.
+//     seat 1's again; (phase 4) vr_coop_flatseat 1 brings it back, 0 takes it out again (the opt-in's leave), its sound
+//     with it, the desktop's key seat 1's.
 // Verdict "seat_mixed_test: N passed, M failed".
 #include "vr_seat.hpp"
 
@@ -23,6 +29,7 @@
 #include "vr_api.h"
 #include "vr_api_render.h"
 #include "vr_box3d.hpp"
+#include "vr_deskaudio.hpp"
 #include "vr_engine.hpp"
 #include "vr_flatholster.hpp"
 #include "vr_flatplay.hpp"
@@ -67,13 +74,33 @@ enum class Step
     Fire,      // the desktop's mouse button held: seat 2 fires (its nails go down), seat 1's ammo kept
     Reload,    // R held on the desktop: seat 2's magazine filled again
     Hurt,      // vr_hurt on seat 2's slot: its health (the server's, its client's), its damage flash; seat 1's kept
+    HeadFire,  // (phase 4) seat 1 fires in the headset (the mock controller's trigger): its magazine or shells go down
+    HeadHurt,  // vr_hurt on seat 1's slot: its health; seat 2's kept
+    Audio,     // the sounds of both listeners: shared, then his own output (the test's sink), each output measured
+    AudioCost, // the mixer's cost with his own mix, under a load of looping sounds
     MenuOpen,  // Escape on the desktop: seat 2's own menu, in its view; seat 1's game goes on (it walks, no pause)
     MenuClose, // Escape again: seat 2's menu shut
     Console,   // seat 2's toggleconsole: its console in its view; seat 1's game; toggled back
     Quit,      // its menu's Quit, confirmed: it leaves
     WaitLeave, // seat 2 out, the opt-in off
     KeyBack,   // the desktop's key seat 1's again
+    Rejoin,    // (phase 4) vr_coop_flatseat 1 again: seat 2 back in
+    OffLeave,  // vr_coop_flatseat 0: seat 2 out by the opt-in (the Debug menu's toggle), its slot freed
+    KeyBack2,  // the desktop's key seat 1's again
 };
+
+// (phase 4) the audio step's parts: a looping test sound at one listener, heard out to half the listeners' distance
+// (the other listener outside it), each output's level measured over audioWindow seconds of mix
+enum class Sound
+{
+    SharedDesk, // shared: at seat 2's own player (his own sound): the one output has it (at the shared level)
+    OwnDesk,    // his own output: at seat 2's own player: his output loud, the headset's quiet
+    OwnHead,    // his own output: at the headset's head: the headset's output loud, his quiet
+    Done,
+};
+constexpr float audioWindow = 0.3f; // seconds of the mix measured per sound
+constexpr float costWindow = 0.5f;  // seconds of the mix under the cost step's load
+constexpr int testChannel = 7;      // the test sound's entity channel (none of the game's)
 
 // seat-shared: vr_seat_mixed_test's own state machine
 struct MixedTest
@@ -99,6 +126,12 @@ struct MixedTest
     SDL_Scancode tapCode = SDL_SCANCODE_UNKNOWN; // a tapped key to let go at frame tapUpAt (0: none)
     SDL_Keycode tapSym = SDLK_UNKNOWN;
     int tapUpAt = 0;
+    // (phase 4) the headset player's play and the sound steps
+    int clip0 = -1;               // seat 1's magazine as it began to fire
+    float shells0 = 0.f;
+    Sound sound = Sound::SharedDesk;
+    int soundEnt = -1;            // the test sound's entity (-1: none playing)
+    bool soundOn = false;         // the sound started and the outputs' stats reset: measuring
 } mixedTest;
 
 bool check(const bool ok, const char* what)
@@ -174,6 +207,13 @@ void finish()
         Cbuf_AddText("seat 1 -forward\n");
     }
     IN_MockPad(testPad, false);
+    Cbuf_AddText("vr_mock_button main trigger 0\nvr_mock_button main grip 0\nseat 1 -attack\n");
+    if(mixedTest.soundEnt >= 0)
+    {
+        S_StopSound(mixedTest.soundEnt, testChannel);
+        mixedTest.soundEnt = -1;
+    }
+    deskaudio::setTestSink(false);
     Cvar_SetQuick(&vr_coop_flatseat, "0");
     mixedTest.step = Step::Off;
     mixedTest.tally.verdict(testName);
@@ -245,6 +285,174 @@ void checkModes()
         check(h.valid && d < 64.f, va("seat 2's hands posed at its own player (main hand %.1f units from it)", d));
     }
     check(vrActive() && !currentIsDesk(), "outside a seat scope: seat 1 current, in the headset");
+}
+
+// (phase 4) how far apart the desk player's listener and the headset's are (the test sounds are heard to half of it)
+[[nodiscard]] float listenersApart()
+{
+    vec3_t org, right;
+    int ent = 0;
+    if(!CL_DeskListener(org, right, &ent))
+    {
+        return 0.f;
+    }
+    return glm::distance(glm::vec3{org[0], org[1], org[2]}, glm::vec3{listener_origin[0], listener_origin[1], listener_origin[2]});
+}
+
+// The test sound (a looping crackle) started on entity `ent`'s test channel at `org`, heard out to `radius` units; the
+// outputs' stats reset.
+void startSound(const int ent, const vec3_t org, const float radius)
+{
+    MixedTest& t = mixedTest;
+    if(t.soundEnt >= 0)
+    {
+        S_StopSound(t.soundEnt, testChannel);
+    }
+    sfx_t* sfx = S_PrecacheSound("ambience/fire1.wav");
+    vec3_t at;
+    VectorCopy(org, at);
+    S_StartSound(ent, testChannel, sfx, at, 1.f, 1000.f / radius);
+    t.soundEnt = ent;
+    snd_outputstats_t o;
+    S_OutputStats(&o, true);
+    t.soundOn = true;
+}
+
+// The steps after the audio's: the headset player's menu step's start (seat 2's Escape)
+void toMenuOpen()
+{
+    mixedTest.menuDraws = menuTileDraws();
+    tapKey(SDL_SCANCODE_ESCAPE, SDLK_ESCAPE);
+    go(Step::MenuOpen);
+}
+
+// The audio step's frame: each sound's two outputs measured (vr_seatmixed_test's Sound)
+void audioFrame()
+{
+    MixedTest& t = mixedTest;
+    if(t.frames == 1)
+    {
+        Cbuf_AddText("ambient_level 0\n"); // (a quiet world: no ambience, no sound left playing, the static ones too)
+        S_StopAllSounds(true);
+        Cvar_SetQuick(&vr_coop_flatseat_audio, "");
+        deskaudio::setTestSink(false);
+        t.sound = Sound::SharedDesk;
+        t.soundOn = false;
+        return;
+    }
+    if(!shm)
+    {
+        check(false, "sound on (the run's -Sound, SDL_AUDIODRIVER=dummy)");
+        toMenuOpen();
+        return;
+    }
+    const float apart = listenersApart();
+    if(!t.soundOn)
+    {
+        const deskaudio::Mode want = t.sound == Sound::SharedDesk ? deskaudio::Shared : deskaudio::Own;
+        if(want == deskaudio::Own && deskaudio::mode() != deskaudio::Own)
+        {
+            deskaudio::setTestSink(true);
+        }
+        if(deskaudio::mode() != want || snd_deskmode != static_cast<int>(want))
+        {
+            return; // (S_Update takes the mode on its next frame)
+        }
+        if(t.sound == Sound::SharedDesk)
+        {
+            check(true, "his Default (system) output shares the headset's (the one mix has his listener)");
+        }
+        else if(t.sound == Sound::OwnDesk)
+        {
+            check(true, "another output: his own mix (the test's sink; the dummy driver has one device)");
+        }
+        if(!check(apart > 24.f, va("the listeners apart (%.0f units)", apart)))
+        {
+            toMenuOpen();
+            return;
+        }
+        vec3_t org, right;
+        int ent = 0;
+        if(t.sound == Sound::OwnHead)
+        {
+            VectorCopy(listener_origin, org);
+        }
+        else
+        {
+            (void)CL_DeskListener(org, right, &ent);
+        }
+        startSound(ent, org, apart * 0.5f);
+        return;
+    }
+    snd_outputstats_t o;
+    S_OutputStats(&o, false);
+    if(static_cast<float>(o.painted) < audioWindow * static_cast<float>(shm->speed))
+    {
+        return;
+    }
+    const float head = static_cast<float>(o.mainrms), desk = static_cast<float>(o.deskrms);
+    switch(t.sound)
+    {
+    case Sound::SharedDesk:
+        check(head > -60.f && o.deskpeak == 0 && desk <= -199.f,
+            va("shared: his own sound in the one output (%.1f dB; no output of his own: %.1f dB)", head, desk));
+        t.sound = Sound::OwnDesk;
+        break;
+    case Sound::OwnDesk:
+        check(desk > -60.f && head < desk - 20.f,
+            va("his own output: his own sound in his output (%.1f dB), not the headset's (%.1f dB)", desk, head));
+        t.sound = Sound::OwnHead;
+        break;
+    case Sound::OwnHead:
+        check(head > -60.f && desk < head - 20.f,
+            va("own output: a sound at the head in the headset's (%.1f dB), not his (%.1f dB)", head, desk));
+        t.sound = Sound::Done;
+        break;
+    case Sound::Done:
+        break;
+    }
+    t.soundOn = false;
+    if(t.sound == Sound::Done)
+    {
+        S_StopSound(t.soundEnt, testChannel);
+        t.soundEnt = -1;
+        go(Step::AudioCost);
+    }
+}
+
+// The cost step's frame: the mix with his own output under 32 looping sounds round the headset (vr_snd_bench_spawn)
+void audioCostFrame()
+{
+    MixedTest& t = mixedTest;
+    if(t.frames == 1)
+    {
+        Cbuf_AddText("vr_snd_bench_spawn 32 200\n");
+        return;
+    }
+    if(t.frames == 3)
+    {
+        snd_outputstats_t o;
+        S_OutputStats(&o, true);
+        return;
+    }
+    snd_outputstats_t o;
+    S_OutputStats(&o, false);
+    if(t.frames < 3 || static_cast<float>(o.painted) < costWindow * static_cast<float>(shm->speed))
+    {
+        return;
+    }
+    const double seconds = static_cast<double>(o.painted) / static_cast<double>(shm->speed);
+    const double paintUs = o.paintsec / seconds * 1e6, deskUs = o.desksec / seconds * 1e6;
+    // (the console's lines are cut at its width: the numbers on lines of their own)
+    Con_Printf("%s: mix cost (32 looping sounds): %.0f us CPU per s of sound\n", testName, paintUs);
+    Con_Printf("%s: mix cost: his mix %.0f us (%.0f%%), the headset's %.0f us\n", testName, deskUs,
+        100.0 * o.desksec / o.paintsec, paintUs - deskUs);
+    Con_Printf("%s: mix levels: his %.1f dB, the headset's %.1f dB\n", testName, o.deskrms, o.mainrms);
+    check(o.desksec > 0.0 && o.desksec < o.paintsec, "his own mix costs less than the whole mix (the numbers above)");
+    S_StopAllSounds(true);
+    deskaudio::setTestSink(false);
+    Cbuf_AddText("ambient_level 0.3\n");
+    toMenuOpen();
 }
 
 void testFrame()
@@ -530,11 +738,65 @@ void testFrame()
         check(true, va("seat 2 took the damage (health %.0f -> %.0f; its client shows %d)", t.health1, p1->v.health, shown));
         check(flash > 0.f, va("seat 2's view flashes for it (its damage tint %.0f)", flash));
         check(playerOf(0)->v.health == t.health0, va("seat 1's health kept (%.0f)", playerOf(0)->v.health));
-        t.menuDraws = menuTileDraws();
-        tapKey(SDL_SCANCODE_ESCAPE, SDLK_ESCAPE);
-        go(Step::MenuOpen);
+        // (phase 4) the headset player's turn: he fires with the mock controller's trigger
+        t.shells0 = playerOf(0)->v.ammo_shells;
+        t.clip0 = clipOf(playerOf(0));
+        t.nails1 = p1->v.ammo_nails;
+        t.clip1 = clipOf(p1);
+        // (as the VR firing tests do: the main hand's grip held, a shotgun given into it (impulse 154, a frame after the
+        // grip: MP_PLAN.md), then the trigger pulled with +attack in its scope)
+        Cbuf_AddText("vr_mock_button main grip 1\n");
+        go(Step::HeadFire);
         return;
     }
+    case Step::HeadFire:
+    {
+        edict_t* p0 = playerOf(0);
+        if(t.frames == 3)
+        {
+            Cbuf_AddText("seat 1 impulse 154\n");
+        }
+        if(t.frames == 36)
+        {
+            t.shells0 = p0->v.ammo_shells;
+            t.clip0 = clipOf(p0);
+            Cbuf_AddText("seat 1 +attack\nvr_mock_button main trigger 1\n");
+        }
+        if(t.frames <= 36)
+        {
+            return;
+        }
+        const int c0 = clipOf(p0);
+        const bool fired = p0->v.ammo_shells < t.shells0 || (t.clip0 >= 0 && c0 >= 0 && c0 < t.clip0);
+        if(!fired && t.frames < 324)
+        {
+            return;
+        }
+        Cbuf_AddText("vr_mock_button main trigger 0\nseat 1 -attack\nvr_mock_button main grip 0\n");
+        check(fired, va("seat 1 fired in the headset (shells %.0f -> %.0f, magazine %d -> %d, weapon %.0f)",
+                         t.shells0, p0->v.ammo_shells, t.clip0, c0, p0->v.weapon));
+        check(playerOf(1)->v.ammo_nails == t.nails1 && clipOf(playerOf(1)) == t.clip1, "seat 2's ammo kept");
+        t.health0 = p0->v.health;
+        t.health1 = playerOf(1)->v.health;
+        Cbuf_AddText("vr_hurt 10 0\n");
+        go(Step::HeadHurt);
+        return;
+    }
+    case Step::HeadHurt:
+        if(playerOf(0)->v.health >= t.health0)
+        {
+            return;
+        }
+        check(true, va("seat 1 took the damage (health %.0f -> %.0f)", t.health0, playerOf(0)->v.health));
+        check(playerOf(1)->v.health == t.health1, va("seat 2's health kept (%.0f)", playerOf(1)->v.health));
+        go(Step::Audio);
+        return;
+    case Step::Audio:
+        audioFrame();
+        return;
+    case Step::AudioCost:
+        audioCostFrame();
+        return;
     case Step::MenuOpen:
         if(t.frames == 3)
         {
@@ -630,6 +892,37 @@ void testFrame()
             return;
         }
         check(Key_SeatOf(0)->down[testKey] && !Key_SeatOf(1)->down[testKey], "the desktop's key is seat 1's again");
+        // (phase 4) the other way out: the opt-in (the Debug menu's toggle) on again, then off
+        pushKey(false);
+        Cvar_SetQuick(&vr_coop_flatseat, "1");
+        go(Step::Rejoin);
+        return;
+    case Step::Rejoin:
+        if(deskJoined() != 1 || !signedOn(1) || !playerOf(1) || t.frames < 36)
+        {
+            return;
+        }
+        check(serverSlot(1) > 0 && CL_SeatDesk() == 1, va("vr_coop_flatseat 1 again: seat 2 back in (slot %d)", serverSlot(1)));
+        Cvar_SetQuick(&vr_coop_flatseat, "0");
+        go(Step::OffLeave);
+        return;
+    case Step::OffLeave:
+        if(deskJoined() >= 0 || plays(1) || serverSlot(1) >= 0)
+        {
+            return;
+        }
+        check(CL_SeatDesk() == 0 && inPlay() == 1 && deskaudio::mode() == deskaudio::None,
+            va("vr_coop_flatseat 0: seat 2 left, its slot freed, his sound with him (desk %d, %d in play)", CL_SeatDesk(), inPlay()));
+        check(vrActive() && !flatplay::active() && key_dest == key_game, "seat 1 still in the headset, its keys its game's");
+        pushKey(true);
+        go(Step::KeyBack2);
+        return;
+    case Step::KeyBack2:
+        if(t.frames < 2)
+        {
+            return;
+        }
+        check(Key_SeatOf(0)->down[testKey] && !Key_SeatOf(1)->down[testKey], "the desktop's key is seat 1's again (after the opt-in's leave)");
         finish();
         return;
     }
