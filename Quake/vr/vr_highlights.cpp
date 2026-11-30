@@ -18,6 +18,7 @@
 #include "client.h"
 #include "host.h"
 #include "Zancle/Base/Macros.hpp"
+#include "Zancle/Base/Strpbrk.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strchr.hpp"
 #include "vr_files.hpp"
@@ -30,7 +31,6 @@
 #include "Zancle/String/String.hpp"
 
 #include <stdio.h>
-#include <string.h>
 #include <time.h>
 
 namespace qvr::highlights
@@ -153,7 +153,7 @@ ClockHistory clockHistory;
 // The text as one CSV field: quoted when it holds a comma, a quote or a line break (quotes doubled).
 void csvField(za::String& out, const za::String& s)
 {
-    const bool quote = strpbrk(s.cStr(), ",\"\r\n") != nullptr;
+    const bool quote = ZA_STRPBRK(s.cStr(), ",\"\r\n") != nullptr;
     if(!quote)
     {
         out += s;

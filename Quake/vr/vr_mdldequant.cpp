@@ -53,6 +53,7 @@
 #include "vr_mem.hpp"
 
 #include "Zancle/Base/Memcmp.hpp"
+#include "Zancle/Base/Strnlen.hpp"
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strcmp.hpp"
@@ -66,7 +67,6 @@
 #include "vr_api_render.h"
 #include "../game/game_frames.h"
 
-#include <string.h>
 
 using namespace qvr;
 
@@ -151,7 +151,7 @@ int keepCollapsed(const aliashdr_t* hdr, unsigned* out, bool keep)
 // A frame's name less its trailing digits.
 void stemOf(const char* name, char out[17])
 {
-    za::SizeT n = strnlen(name, 16);
+    za::SizeT n = ZA_STRNLEN(name, 16);
     ZA_MEMCPY(out, name, n);
     while(n > 0 && out[n - 1] >= '0' && out[n - 1] <= '9')
     {
@@ -511,7 +511,7 @@ void pushNamedRun(za::Vector<Run>& runs, const trivertx_t* verts, int numverts, 
 // A frame's name's trailing number (stand8: 8; none: -1).
 [[nodiscard]] int numberOf(const char* name)
 {
-    const int n = static_cast<int>(strnlen(name, 16));
+    const int n = static_cast<int>(ZA_STRNLEN(name, 16));
     int digits = n;
     while(digits > 0 && name[digits - 1] >= '0' && name[digits - 1] <= '9')
     {

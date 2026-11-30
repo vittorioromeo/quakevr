@@ -12049,3 +12049,28 @@ Build speed only, no behaviour change. Quake/game's unity groups (game_unity.py)
 VR_CVars_InitGenerated is a constexpr table and a loop (0.68 s -> 0.003 s to compile); VR_SetupViewEntities' big steps
 are noinline (1.07 -> 0.57 s). Checked: the 5 game_idiom_hash scenes identical, cvarlist identical, Android
 build_native.sh builds. Numbers: BUILD_SPEED.md, "Game unity groups by compile weight".
+
+
+## zanclelib, part 3: the last libc string calls in Quake/vr (branch agent/zanclelib2, 2026-12-01)
+
+His words (2026-12-01), after part 2's leftovers: "Can any of these also be added to Zancle cleanly like the other ones?"
+(wcsncmp, strnlen, strtok, strpbrk, _stricmp, strdup).
+
+- **New in Zancle** (his `C:/OHWorkspace/SFML` checkout, not committed there; byte for byte in the vendored tree):
+  `Base/Wcsncmp.hpp` (`ZA_WCSNCMP`, `__builtin_wcsncmp`), `Strpbrk.hpp` (`ZA_STRPBRK`), `Strdup.hpp` (`ZA_STRDUP`,
+  `__builtin_strdup`: the C library's own strdup, `free` its result; `<string.h>` only in the no-builtin fallback),
+  `Strnlen.hpp` (`ZA_STRNLEN`: neither clang-cl nor the NDK's clang has `__builtin_strnlen`, so a small loop, the builtin
+  used if one appears) and `Stricmp.hpp` (`ZA_STRICMP` / `ZA_STRNICMP`: ASCII case-insensitive, no locale, no C library).
+- **strtok** (vr_gamedir.cpp, the campaign path list): `splitNext`, a reentrant split on `ZA_STRSPN` + `ZA_STRCSPN`
+  (empty tokens skipped, as strtok does). No Zancle macro: strtok's state does not fit the pattern.
+- **strdup**: its one call is vr_heap test's (vr_allocsites.cpp), whose subject is the C runtime's own strdup (a block
+  allocated inside the CRT must be mimalloc's); the brief's Z_Strdup would have tested malloc a second time, so it is
+  `ZA_STRDUP` (the same CRT call) with its `free`.
+- Checked (`scratch/zl2_test.cpp`, clang-cl -O2 run, the NDK's clang -O2 compiled, 0 warnings): 13852 checks, 0 failed:
+  `ZA_STRICMP`/`ZA_STRNICMP` vs `_stricmp`/`_strnicmp` (sign, high bytes and `[`/`_`/backtick included), `ZA_STRPBRK`,
+  `ZA_STRNLEN` (an unterminated 16-char name too), `ZA_WCSNCMP` vs `wcsncmp`, `ZA_STRDUP`, `splitNext` vs strtok.
+- **Quake/vr**: 7 `wcsncmp`, 3 `strnlen`, 2 `strpbrk`, 1 `_stricmp`, 2 `_strnicmp`, 1 `strtok`, 1 `strdup`.
+  `<string.h>` is now in no VR C++ file (11 -> 0: 8 used it, vr_android/vr_crash/vr_fireparticles only included it);
+  left in the C files (doom/qvr_doom_dll.c, doom/qvr_doom_force.h, vr_crtheap_info.c). zancle_builtins.py knows the new
+  macros; zancle.vcxproj lists the headers.
+- Build only (his rule): Release 0 warnings, Android build_native.sh. No game file touched (no idiom hash needed).
