@@ -407,13 +407,22 @@ def game_code_files():
 CPP_FUNC_RE = re.compile(r"^// \S+\.qc:\d+\n([^\n]*?)\b([A-Za-z_]\w*) \(([^()\n]*)\)\n\{\n(.*?)\n\}$", re.S | re.M)
 
 
+# A rewritten function's field reads and stores (game_ent.h, docs/vr-port/GAME_CPP_IDIOMS.md): self->field,
+# self.set (&qfields::field, ...), self.str/ent/fn (&qfields::field).
+CPP_SELF_FIELD_RE = re.compile(r"\bself(?:->(\w+)|\.(set|str|ent|fn) \(&qfields::(\w+))")
+
+
 def quakec_view(body):
-    """A C++ function body as QuakeC: the QuakeC line each statement keeps as a comment above it."""
+    """A C++ function body as QuakeC: the QuakeC line each statement keeps as a comment above it; in a function
+    rewritten on game_ent.h, the self fields its C++ reads (as `self.field;`) and stores (`self.field = 0;`)."""
     out = []
     for line in body.split("\n"):
         s = line.strip()
         if s.startswith("// "):
             out.append(s[3:])
+        else:
+            for m in CPP_SELF_FIELD_RE.finditer(s):
+                out.append("self.%s = 0;" % m.group(3) if m.group(2) == "set" else "self.%s;" % (m.group(1) or m.group(3)))
     return "\n".join(out)
 
 

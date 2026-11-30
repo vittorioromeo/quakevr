@@ -36,6 +36,15 @@ unsigned hashFloat (unsigned h, float f)
 	return (h ^ (unsigned)QI (f)) * 16777619u;
 }
 
+// every field of an entity, bit for bit (qfields: the progs' fields, entvars_t's first)
+unsigned hashFields (unsigned h, Ent e)
+{
+	const int *const f = (const int *)e.operator->();
+	for (unsigned i = 0; i < sizeof (qfields) / sizeof (int); ++i)
+		h = (h ^ (unsigned)f[i]) * 16777619u;
+	return h;
+}
+
 void check (bool ok, const char *what)
 {
 	qc::VR_Test_Check (ok ? 1.0f : 0.0f, Str::engine (what).id ());
@@ -65,6 +74,7 @@ void HipClock_Test ()
 	g.self = clock.ofs ();
 	qc::func_clock ();
 	g.self = self0.ofs ();
+	unsigned fieldHash = hashFields (2166136261u, clock);
 	check (!strcmp (clock.str (&qfields::classname).c_str (), "clock"), "its classname is clock");
 	check (clock.fn (&qfields::think) == Fn (g.clock_firstthink), "its first think is clock_firstthink");
 	check (clock->nextthink == time0 + 0.1f && clock->ltime == time0, "it thinks in 0.1 s, its last angle the time");
@@ -102,13 +112,14 @@ void HipClock_Test ()
 	check (badThinks == 0, "each think sets the next a second on, as clock_think");
 	check (passes >= 3 && fires == passes, "its event fires each time the hand passes 12");
 
+	fieldHash = hashFields (hashFields (fieldHash, clock), lamp);
 	game::bi::remove (clock);
 	game::bi::remove (lamp);
 	g.time = time0;
 	g.self = self0.ofs ();
 	g.other = other0.ofs ();
-	Con_Printf ("hipclock_test: %d thinks, %d passes of 12, %d fires, %d bad angles, hash %08x\n", numThinks, passes,
-				fires, badAngles, hash);
+	Con_Printf ("hipclock_test: %d thinks, %d passes of 12, %d fires, %d bad angles, hash %08x, fields %08x\n", numThinks,
+				passes, fires, badAngles, hash, fieldHash);
 	qc::VR_Test_Verdict ();
 }
 } // namespace qc
