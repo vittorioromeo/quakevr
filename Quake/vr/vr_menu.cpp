@@ -940,7 +940,7 @@ int doomPageGeneration = -1; // the WAD search the Doom page's rows were built f
 // sv_random_seed...) stay in the console: they mean nothing in the headset.
 
 #include "vr_menu_checklist.inc"
-#include "vr_menu_voicechat.inc" // Options > HUD, Haptics and Sound > Voice Chat
+#include "vr_menu_voicechat.inc" // Options > Voice Chat
 
 
 
@@ -1379,6 +1379,19 @@ constexpr int pageListOfs = 12;
 {
     const float crumbs = menuui::breadcrumbBottom();
     return crumbs > -1e8f ? q_max(top + pageTitleY, static_cast<int>(za::ceil(crumbs)) + 3) : top + pageTitleY;
+}
+
+// Whether a page's name is drawn over its rows: not under the breadcrumb trail, whose last crumb names it already
+// (menunav4, his item 2: no duplicate title); a refused page's note (a page one panel at a time) still is, a moment.
+[[nodiscard]] bool pageTitleDrawn()
+{
+    return menuui::breadcrumbBottom() <= -1e8f;
+}
+
+// The rows' top at least (menu y): 8 under the page's name, or 3 under the trail where there is no name.
+[[nodiscard]] int pageTitleBottom(int top)
+{
+    return pageTitleDrawn() ? pageTitleTop(top) + 8 : pageTitleTop(top);
 }
 
 constexpr int helpMinLines = 4;     // the help's box: four lines at least (Search's and the Map Library's)
@@ -2821,8 +2834,32 @@ void consoleEdges(float& left, float& right);
 
 // How far right a page draws anywhere (menu x): its rows' scrollbar's box, its help box at its widest (drawHelp: centred,
 // its paging bar right of it); Search's, the Map Library's and the console's keyboards and buttons.
+// The Map Library's left and right edges (menu x): within the VR menu style's content column (menunav4, his item 7: it
+// went past the column's right), else from x 12 (right of the corner's buttons) 490 across at most, in the canvas.
+void mapsEdges(float& left, float& right)
+{
+    if(float x0, x1, y0, y1; menuui::contentColumn(x0, x1, y0, y1))
+    {
+        left = x0 + 4.f;
+        right = za::fmax(left + 160.f, x1 - 4.f);
+        return;
+    }
+    drawtransform_t t;
+    Draw_GetCanvasTransform(CANVAS_MENU, &t);
+    float cLeft, ct, cr, cb;
+    Draw_GetTransformBounds(&t, &cLeft, &ct, &cr, &cb);
+    left = za::fmax(cLeft + 4.f, 12.f);
+    right = za::fmin(cr - 4.f, left + 490.f);
+}
+
 [[nodiscard]] float pageRight(PageRef build)
 {
+    if(build == pageMaps)
+    {
+        float left, right;
+        mapsEdges(left, right);
+        return right;
+    }
     if(build == pageConsole)
     {
         float left, right;
@@ -2831,7 +2868,7 @@ void consoleEdges(float& left, float& right);
     }
     if(build == pageMaps || build == pageSearch)
     {
-        return build == pageMaps ? 12.f + 460.f : 12.f + 440.f;
+        return 12.f + 440.f; // (Search's)
     }
     return za::fmax(static_cast<float>(midPos + 200), static_cast<float>((320 + 8 * helpColumns()) / 2 + 5));
 }
@@ -2853,9 +2890,9 @@ void consoleEdges(float& left, float& right);
     // (Under the page's name, at the top: menulayout3, his item 22, no vanilla "OPTIONS" plaque over it.)
     int listTop = menuui::toolbarBeside() ? top + pageListOfs : q_max(top + pageListOfs, static_cast<int>(za::ceil(menuui::toolbarBottom())) + 2);
     const auto build = PageRef::at(ui().page);
-    const float right = build == pageMaps ? 12.f + 460.f : build == pageSearch ? 12.f + 440.f : midPos + 200.f;
+    const float right = build == pageMaps ? pageRight(build) : build == pageSearch ? 12.f + 440.f : midPos + 200.f;
     listTop = q_max(listTop, static_cast<int>(za::ceil(menuui::statusBottom(right))) + 2);
-    listTop = q_max(listTop, pageTitleTop(top) + 8);
+    listTop = q_max(listTop, pageTitleBottom(top));
     return {top, listTop, bottom - 4 - 8 * helpBoxLines(), bottom};
 }
 
@@ -3459,6 +3496,61 @@ void openPage(int target)
     return pageHomes.of[p];
 }
 
+// A root of the tree, the main menu's child (Options, Advanced Settings, the Map Library: menunav4).
+[[nodiscard]] bool treeRoot(int p)
+{
+    return homeOf(p) == p;
+}
+
+// A page's name as the breadcrumb trail shows it (menunav4, his item 2): its title without a page above it's name before
+// " - " ("Options - Player Appearance" under Options: "Player Appearance"; "Ragdoll Tool - Motors": "Motors"). The titles
+// themselves stay as they are: Search, the menu paths and vr_menu_positions find a page by its title.
+[[nodiscard]] const char* pageShownTitle(int p)
+{
+#ifndef QVR_RELEASE
+    if(const char* submenu = tunablesTitle(p))
+    {
+        return submenu; // (a Tunables submenu: the one shown)
+    }
+#endif
+    const char* title = pages[p].title;
+    for(int a = p, steps = 0; !treeRoot(a) && steps < pageCount; steps++)
+    {
+        a = homeOf(a);
+        const size_t n = ZA_STRLEN(pages[a].title);
+        if(!q_strncasecmp(title, pages[a].title, n) && !strncmp(title + n, " - ", 3) && title[n + 3])
+        {
+            return title + n + 3;
+        }
+    }
+    return title;
+}
+
+// `target` and the pages above it in the tree, from the top (its root first; `withOptions`: Options too where it is that
+// root, else it is left out: the VR pages' usual bottom).
+[[nodiscard]] za::Vector<int> treeChain(int target, bool withOptions)
+{
+    za::Vector<int> chain;
+    for(int p = target; static_cast<int>(chain.size()) < pageCount; p = homeOf(p))
+    {
+        if(p == PageMain && !withOptions && p != target)
+        {
+            break;
+        }
+        chain.pushBack(p);
+        if(treeRoot(p))
+        {
+            break;
+        }
+    }
+    za::Vector<int> down;
+    for(const int p : za::reversed(chain))
+    {
+        down.pushBack(p);
+    }
+    return down;
+}
+
 // Opens `target` as from its place in the tree (menu_vr <n>), from the VR Settings: each page above it shown in
 // turn (its cursor off the headers), so that Back goes up the tree.
 void openInTree(int target)
@@ -3468,13 +3560,9 @@ void openInTree(int target)
         showPage(target); // (refused: the page shown stays, its title saying so)
         return;
     }
-    za::Vector<int> chain;
-    for(int p = target; p != PageMain && static_cast<int>(chain.size()) < pageCount; p = homeOf(p))
-    {
-        chain.pushBack(p);
-    }
+    const za::Vector<int> chain = treeChain(target, false);
     navSyncTop();
-    for(const int p : za::reversed(chain))
+    for(const int p : chain)
     {
         navPush(p);
         showPage(p);
@@ -3492,6 +3580,52 @@ void enterVrMenu()
     key_dest = key_menu;
     m_state = m_vr;
     m_entersound = true;
+}
+
+// A breadcrumb's page (menunav4, his items 1 and 6): back to it where it is on the Back stack (what was above it
+// dropped), else the stack made its place in the tree (Back then goes up the tree, as the trail shows); one sound.
+void openCrumbPage(int target)
+{
+    const bool shown = m_state == m_vr && key_dest == key_menu;
+    if(shown && target == ui().page)
+    {
+        return;
+    }
+    if(pageTakenBy(target) >= 0)
+    {
+        showPage(target); // (refused: said in the page's place a moment)
+        return;
+    }
+    bool onStack = false;
+    if(shown)
+    {
+        navSyncTop();
+        for(int i = 0; i < ui().nav.count; i++)
+        {
+            onStack |= ui().nav.places[i] == target;
+        }
+    }
+    else
+    {
+        enterVrMenu(); // (the menu's own sound as it is drawn: the only one)
+    }
+    if(onStack)
+    {
+        navPush(target);
+    }
+    else
+    {
+        navReset();
+        for(const int p : treeChain(target, true))
+        {
+            navPush(p);
+        }
+    }
+    showPage(target);
+    if(shown)
+    {
+        qvr::menuui::uiSound(qvr::menuui::UiSound::Select);
+    }
 }
 
 // `target` from whatever is shown: a VR page (its place on the stack), another menu (Back returns to it) or none.
@@ -3543,15 +3677,17 @@ void goBack()
         return;
     }
     navReset();
-    if(ui().page == PageMain)
+    if(treeRoot(ui().page))
     {
         if(currentMenu != 0)
         {
-            navPush(PageMain);
+            navPush(ui().page);
             menu::closeInstance(currentMenu);
             return;
         }
-        M_Menu_Main_f(); // (menumerge: the merged Options' parent is the main menu; its sound as it is drawn)
+        // (menumerge: the merged Options' parent is the main menu, as Advanced Settings' and the Map Library's are:
+        // menunav4; its sound as it is drawn)
+        M_Menu_Main_f();
         return;
     }
     if(ui().page == pageIndex(pageBodyCalibration) && qvr::setup::waitsOnMenu())
@@ -3583,7 +3719,7 @@ void goBack()
         }
         return dest;
     }
-    return ui().page == PageMain ? -1 : homeOf(ui().page);
+    return treeRoot(ui().page) ? -1 : homeOf(ui().page);
 }
 
 // A setting's value as shown: its cvar's (a server rule's holds the remote server's while joined: vr_serverrules.cpp).
@@ -6459,7 +6595,7 @@ int checkPageIds(bool verbose)
             }
         }
         int steps = 0;
-        for(int h = p; h != PageMain && steps <= pageCount; h = homeOf(h))
+        for(int h = p; !treeRoot(h) && steps <= pageCount; h = homeOf(h))
         {
             steps++;
         }
@@ -6717,7 +6853,7 @@ void qvr::menu::command_f()
         for(int p = 0; p < pageCount; p++)
         {
             za::String path = pages[p].title;
-            for(int q = p; q != PageMain; q = homeOf(q))
+            for(int q = p; !treeRoot(q); q = homeOf(q))
             {
                 path = za::String{pages[homeOf(q)].title} + " > " + path;
             }
@@ -7177,13 +7313,18 @@ extern "C" void VR_Menu_Draw()
     }
 #endif
     char refused[48];
+    bool drawName = pageTitleDrawn(); // (under the breadcrumb trail: its last crumb names the page, menunav4)
     if(ui().refusedPage >= 0 && realtime - ui().refusedTime < 2.5)
     {
         // A page for one panel at a time refused here (showPage): said a moment in its title's place.
-        q_snprintf(refused, sizeof(refused), "%.22s: in panel %d", pages[ui().refusedPage].title, ui().refusedBy + 1);
+        q_snprintf(refused, sizeof(refused), "%.22s: in panel %d", pageShownTitle(ui().refusedPage), ui().refusedBy + 1);
         name = refused;
+        drawName = true;
     }
-    M_PrintWhite((320 - 8 * static_cast<int>(ZA_STRLEN(name))) / 2, pageTitleTop(l.top), name);
+    if(drawName)
+    {
+        M_PrintWhite((320 - 8 * static_cast<int>(ZA_STRLEN(name))) / 2, pageTitleTop(l.top), name);
+    }
 
     const int n = static_cast<int>(list.size());
     if(ui().flashCentre && ui().flashPage == ui().page)

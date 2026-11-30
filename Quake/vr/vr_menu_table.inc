@@ -187,7 +187,7 @@ void openRunSetupArena();  // Arena Mode's row after its experimental notice: th
 // reorganized"). Links find their page by its builder (pageIndex).
 inline constexpr Page pages[] = {
     {"Options", pageMain, nullptr, LevelStandard},                                         // 0
-    {"Advanced Settings", pageAdvanced, pageMain},                        // 1
+    {"Advanced Settings", pageAdvanced, nullptr},                         // 1 (a root: the main menu's child, menunav4)
     {"Play", pagePlay, pageAdvanced},                                       // 2
     {"World", pageGameplay, pageAdvanced},                                  // 3 (Gameplay before)
     {"Parry and Bash", pageParryBash, pageCombat},                          // 4 (Parry, Bash and Headbutt before)
@@ -331,7 +331,7 @@ inline constexpr Page pages[] = {
     {"Explosion Debris", pageExplosionDebris, pageParticleSettings},
     {"Fire Particles", pageFireParticles, pageParticleSettings},
     {"Spawn Pickup Weapons", pageSpawnWeapons, pageDebugTests, LevelDeveloper},
-    {"Map Library", pageMaps, pageMain, LevelStandard}, // (the corner's Maps, and Single Player > Map Library; vr_menu_maps.inc)
+    {"Map Library", pageMaps, nullptr, LevelStandard}, // (a root: the main menu's child, menunav4; the corner's Maps, and Single Player > Map Library; vr_menu_maps.inc)
     {"Official Campaigns", pageCampaigns, pagePlay, LevelStandard},
     {"Machine Horde Tests", pageMachineHordeTests, pageDebugAutomation, LevelDeveloper},
     {"Graphics - Relighting", pageGraphicsRelighting, pageGraphics},
@@ -479,7 +479,7 @@ inline constexpr Page pages[] = {
     {"Third-Person Camera", pageFlatThirdPerson, pageLocomotionSettings}, // (vr_menu_pages.inc; vr_flattp.cpp)
     {"Run Setup", pageRunSetup, pageMaps, LevelStandard}, // (a run's difficulty, presets, mutators: vr_menu_runsetup.inc)
     {"Menu Look", pageMenuLook, pageHudHub}, // (vr_menu_pages.inc: the menus' sizes, gaps, highlights and folds)
-    {"Voice Chat", pageVoiceChat, pageVrsHudHapticsSound, LevelStandard}, // (vr_menu_voicechat.inc: multiplayer voice chat, MP B10v)
+    {"Voice Chat", pageVoiceChat, pageMain, LevelStandard}, // (vr_menu_voicechat.inc: multiplayer voice chat, MP B10v)
     {"Weapon Offsets - Attachments", pageWofsAttachments, pageWeaponOffsets, LevelDeveloper}, // (vr_menu_wofs.inc; vr_attach.cpp: the bayonet's mount)
     {"Options - Keyboard, Mouse and Controller", pageControlsDesktop, pageMain, LevelStandard}, // (menumerge: Ironwail's Options' controls; vr_menu_settings.inc)
 #ifndef QVR_RELEASE
@@ -525,15 +525,17 @@ static_assert(pageBuildersUnique(), "a page's builder is in pages[] twice: each 
 
 struct PageHomes
 {
-    int of[pageCount]; // by page: its home's number (PageMain for VR Settings itself)
+    int of[pageCount]; // by page: its home's number (itself for a root: Options, Advanced Settings, the Map Library)
 };
 
+// A page without a home (nullptr) is a root of the tree, the main menu's child (menunav4, his item 7: Options, Advanced
+// Settings, the Map Library): its home itself, its crumbs "Main Menu > it", its Back the main menu.
 consteval PageHomes pageHomesOf()
 {
     PageHomes h{};
     for(int p = 0; p < pageCount; p++)
     {
-        h.of[p] = pages[p].home.fn ? pageNumberOf(pages[p].home.fn) : PageMain;
+        h.of[p] = pages[p].home.fn ? pageNumberOf(pages[p].home.fn) : p;
     }
     return h;
 }
