@@ -938,9 +938,7 @@ void drawSearch()
     const menupaint::Painter p;
     namespace colors = menupaint::colors;
     const Layout l = layout();
-    qpic_t* title = Draw_CachePic("gfx/p_option.lmp");
-    M_DrawPic((320 - title->width) / 2, l.top + 4, title);
-    M_PrintWhite((320 - 8 * 6) / 2, l.top + 28, "Search");
+    M_PrintWhite((320 - 8 * 6) / 2, pageTitleTop(l.top), "Search");
 
     // The filter row: the choice lit, a bar under its label.
     if(s.filter)

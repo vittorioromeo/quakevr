@@ -1923,6 +1923,10 @@ void statusLines(za::Vector<za::String>& out)
         out.pushBack(za::String{line});
     }
 
+    // (menulayout3, his item 26: the box in groups, an empty line between them a gap, and short lines: the mode, the
+    // resolution and target, the frames, the memory.)
+    out.pushBack(za::String{});
+
     // The resolution: in VR the runtime's eye image (its own resolution and supersampling settings, SteamVR's or VDXR's
     // quality, in its recommended size) and what the eyes are rendered at in it (vr_render_scale, within its largest).
     const double periodMs = vr ? profile::displayPeriodMs() : 0.0;
@@ -1944,33 +1948,34 @@ void statusLines(za::Vector<za::String>& out)
     else
     {
         const float scale = upscale::flatViewScale();
-        q_snprintf(line, sizeof(line), "3D view %dx%d (window %dx%d, render scale %.2f)", static_cast<int>(vid.width * scale),
-            static_cast<int>(vid.height * scale),
-            vid.width, vid.height, scale);
+        q_snprintf(line, sizeof(line), "3D view %dx%d", static_cast<int>(vid.width * scale), static_cast<int>(vid.height * scale));
+        out.pushBack(za::String{line});
+        q_snprintf(line, sizeof(line), "Window %dx%d, scale %.2f", vid.width, vid.height, scale);
         out.pushBack(za::String{line});
         const double refresh = vid_refreshrate.value;
         const double maxfps = host_maxfps.value;
-        char display[40] = "";
-        if(refresh > 0.0)
-        {
-            q_snprintf(display, sizeof(display), "; %.0f Hz display", refresh);
-        }
         if(vid_vsync.value && refresh > 0.0)
         {
             targetHz = maxfps > 0.0 ? q_min(refresh, maxfps) : refresh;
-            q_snprintf(line, sizeof(line), "Target %.0f fps (vsync%s)", targetHz, display);
+            q_snprintf(line, sizeof(line), "Target %.0f fps (vsync)", targetHz);
         }
         else if(maxfps > 0.0)
         {
             targetHz = maxfps;
-            q_snprintf(line, sizeof(line), "Target %.0f fps (host_maxfps%s)", maxfps, display);
+            q_snprintf(line, sizeof(line), "Target %.0f fps (host_maxfps)", maxfps);
         }
         else
         {
-            q_snprintf(line, sizeof(line), "Target: unlimited (host_maxfps 0%s)", display);
+            q_snprintf(line, sizeof(line), "Target: unlimited (host_maxfps 0)");
         }
         out.pushBack(za::String{line});
+        if(refresh > 0.0)
+        {
+            q_snprintf(line, sizeof(line), "Display %.0f Hz", refresh);
+            out.pushBack(za::String{line});
+        }
     }
+    out.pushBack(za::String{});
 
     // The frames: counted here over half a second (in any mode); the CPU's and the GPU's work from the phases timed
     // (frameRate), each also as a share of the target's frame budget.
@@ -2010,12 +2015,15 @@ void statusLines(za::Vector<za::String>& out)
     char cpu[48], gpu[48];
     usage(cpu, sizeof(cpu), "CPU", timed ? rate.cpuMs : -1.f);
     usage(gpu, sizeof(gpu), "GPU", timed && rate.gpuMs > 0.f ? rate.gpuMs : -1.f); // (only the eyes are timed: VR)
-    q_snprintf(line, sizeof(line), "%.0f fps  %s  %s", static_cast<double>(fps), cpu, gpu);
+    q_snprintf(line, sizeof(line), "%.0f fps", static_cast<double>(fps));
     out.pushBack(za::String{line});
+    out.pushBack(za::String{cpu});
+    out.pushBack(za::String{gpu});
     if(dynres::statusLine(line, static_cast<int>(sizeof(line))))
     {
         out.pushBack(za::String{line});
     }
+    out.pushBack(za::String{});
 
     // The memory: the process's (its working set) and the GPU's (used of total: NVIDIA's; free only: AMD's).
     auto& sampledAt = statusSample.sampledAt;
@@ -2068,8 +2076,9 @@ void statusLines(za::Vector<za::String>& out)
     {
         q_snprintf(vram, sizeof(vram), "VRAM -");
     }
-    q_snprintf(line, sizeof(line), "RAM %.0f MB  %s", mem.workingSet, vram);
+    q_snprintf(line, sizeof(line), "RAM %.0f MB", mem.workingSet);
     out.pushBack(za::String{line});
+    out.pushBack(za::String{vram});
 }
 
 float fovReduceFactor()

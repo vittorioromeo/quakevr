@@ -907,8 +907,6 @@ struct ToolbarLayout
     static constexpr float icon = 9.f;      // an icon's width
     static constexpr float iconButton = 4.f + icon + 4.f; // the row's button (no label)
     static constexpr float iconColumnButton = pad + icon + pad; // the column's without its label
-    static constexpr float columnRight = -136.f; // Ironwail's lists keep right of this (menu x: VR_MenuBounds), where
-                                                 // the labelled column ended before it went to the panel's left edge
     static constexpr float columnGap = 8.f;      // at least this clear of the menu's leftmost text (menu x)
 
     float left{0.f}, top{0.f}; // the canvas's corner
@@ -984,6 +982,8 @@ struct ToolbarLayout
         return x >= left && x <= x1 + 2.f && y >= y0 && y <= y1;
     }
 };
+
+constexpr int columnInset = 8; // Ironwail's lists this far inside the content column's edges (menu x: VR_MenuBounds)
 
 static_assert(2.f * ToolbarLayout::half == menuui::zoomButtonsHeight, "vr_menuui.hpp");
 static_assert(2.f * (2.f * ToolbarLayout::half + ToolbarLayout::gap) + 8.f * 5.f + 6.f == menuui::zoomButtonsWidth, "vr_menuui.hpp");
@@ -1067,8 +1067,10 @@ Toolbar toolbars[menu::instanceCount]; // each menu panel's (MULTI_MENU.md): the
 // keep clear of it (menuui::statusBottom).
 struct StatusBox
 {
-    int lines{0};
+    int lines{0};  // its rows of text
+    int gaps{0};   // and the gaps between its groups (menulayout3, his item 26)
     int widest{0};
+    int room{0};   // the most characters a row may have: as fit beside the content column (wrapped beyond)
 };
 StatusBox statusBox;
 
@@ -1079,8 +1081,13 @@ StatusBox statusBox;
 struct StatusMetrics
 {
     float size, step, pad;
+    [[nodiscard]] float gap() const { return step * 0.6f; } // between two groups of rows
     [[nodiscard]] float width(int widest) const { return size * static_cast<float>(widest) + 2.f * pad; }
-    [[nodiscard]] float height(int lines) const { return step * static_cast<float>(lines) + 2.f * pad - (step - size); }
+    [[nodiscard]] float height(int lines, int gaps) const
+    {
+        return step * static_cast<float>(lines) + gap() * static_cast<float>(gaps) + 2.f * pad - (step - size);
+    }
+    [[nodiscard]] float height(const StatusBox& b) const { return height(b.lines, b.gaps); }
 };
 [[nodiscard]] StatusMetrics statusMetrics()
 {
@@ -1089,6 +1096,23 @@ struct StatusMetrics
 }
 constexpr int statusReserve = 40; // the box taken as this many characters wide at least, for the rows below it (so
                                   // that a line growing by a digit does not move them)
+
+// The most characters a status row may have (menulayout3, his item 26): as fit between the content column (and its gap)
+// and the canvas's right corner; 1000 where the column is not shown; 12 at least.
+[[nodiscard]] int statusRoom(const StatusMetrics& m)
+{
+    float cx0, cx1, cy0, cy1;
+    if(!menuui::contentColumn(cx0, cx1, cy0, cy1))
+    {
+        return 1000;
+    }
+    drawtransform_t t;
+    Draw_GetCanvasTransform(CANVAS_MENU, &t);
+    float left, top, right, bottom;
+    Draw_GetTransformBounds(&t, &left, &top, &right, &bottom);
+    const float room = right - ToolbarLayout::corner - (cx1 + CLAMP(0.f, vr_menu_column_gap.value, 64.f)) - 2.f * m.pad;
+    return q_max(12, static_cast<int>(room / m.size));
+}
 
 // On a flat screen the desktop mouse lights a button up only once it has moved over the menus (until then the menus'
 // mouse is where it was last, or where the laser left it).
@@ -1135,6 +1159,152 @@ constexpr int zoomButtons = 3;
         }
     }
     return -1;
+}
+
+// The breadcrumb trail (menulayout3, his item 18: "at the very top of the menu ... each breadcrumb individually clickable
+// ... a distinct look"): along the content column's top, from its left, each crumb a small chip (its page's name) with a
+// chevron to the next, the last (where the menu is) lit; where they do not all fit, the root, "..." and the last ones.
+struct CrumbLayout
+{
+    static constexpr int max = 16;
+    static constexpr float top = 3.f;  // the chips from the column's top (true pixels)
+    static constexpr float pad = 4.f;  // a chip's text from its ends
+    menu::Crumb crumbs[max]{};
+    float x0[max]{}, x1[max]{};        // each chip's ends (menu x; x1 < x0: left out)
+    int n{0};
+    float ellipsisX{-1e9f};            // where "..." is drawn (menu x; -1e9: nothing left out)
+    float yc{0.f}, half{0.f}, size{0.f}, k{1.f};
+    float bottom{-1e9f};               // the chips' bottom (menu y)
+};
+
+[[nodiscard]] CrumbLayout crumbLayout()
+{
+    CrumbLayout c;
+    float cx0, cx1, cy0, cy1;
+    if(!menuui::contentColumn(cx0, cx1, cy0, cy1) || M_WaitingForKeyBinding())
+    {
+        return c;
+    }
+    c.n = menu::breadcrumbs(c.crumbs, CrumbLayout::max);
+    if(c.n <= 0)
+    {
+        return c;
+    }
+    c.k = toolbarLayout().k;
+    c.size = 8.f; // (the rows' letters: readable on a flat screen's panel too)
+    c.half = c.size * 0.5f + 3.f;
+    c.yc = cy0 + (CrumbLayout::top + c.half) / c.k;
+    c.bottom = cy0 + (CrumbLayout::top + 2.f * c.half) / c.k;
+    const float sep = c.size * 2.f; // a chevron's room between two chips
+    const auto width = [&](int i) { return 2.f * CrumbLayout::pad + c.size * static_cast<float>(ZA_STRLEN(c.crumbs[i].label)); };
+    // Left out from the second on while they do not fit (the root and the last always shown).
+    const float avail = cx1 - cx0 - 2.f * CrumbLayout::pad;
+    float total = 0.f;
+    for(int i = 0; i < c.n; i++)
+    {
+        total += width(i) + (i > 0 ? sep : 0.f);
+    }
+    int skipTo = 1; // the crumbs 1 .. skipTo - 1 left out
+    const float ellipsis = c.size * 3.f + sep;
+    while(total > avail && skipTo < c.n - 1)
+    {
+        total -= width(skipTo) + sep;
+        if(skipTo == 1)
+        {
+            total += ellipsis;
+        }
+        skipTo++;
+    }
+    float x = cx0 + CrumbLayout::pad;
+    for(int i = 0; i < c.n; i++)
+    {
+        if(i > 0 && i < skipTo)
+        {
+            c.x0[i] = 0.f;
+            c.x1[i] = -1.f;
+            if(i == 1)
+            {
+                c.ellipsisX = x + sep;
+                x += ellipsis;
+            }
+            continue;
+        }
+        x += i > 0 ? sep : 0.f;
+        c.x0[i] = x;
+        c.x1[i] = x + width(i);
+        x = c.x1[i];
+    }
+    return c;
+}
+
+// The crumb at a spot of the menu (-1: none; the last, where the menu is, too).
+[[nodiscard]] int crumbAt(const CrumbLayout& c, float x, float y)
+{
+    if(y < c.yc - c.half / c.k || y > c.yc + c.half / c.k)
+    {
+        return -1;
+    }
+    for(int i = 0; i < c.n; i++)
+    {
+        if(c.x1[i] >= c.x0[i] && x >= c.x0[i] - 1.f && x <= c.x1[i] + 1.f)
+        {
+            return i;
+        }
+    }
+    return -1;
+}
+
+int crumbHovered = -1; // seat-shared: the crumb under the laser or the mouse as last drawn
+
+void drawCrumbs(const Painter& p)
+{
+    const CrumbLayout c = crumbLayout();
+    crumbHovered = -1;
+    if(c.n <= 0)
+    {
+        return;
+    }
+    if(menuui::pointerOn(true))
+    {
+        crumbHovered = crumbAt(c, m_mousex, m_mousey);
+    }
+    const float sep = c.size * 2.f;
+    for(int i = 0; i < c.n; i++)
+    {
+        if(c.x1[i] < c.x0[i])
+        {
+            continue;
+        }
+        const bool here = i == c.n - 1;
+        const bool hot = i == crumbHovered && !here;
+        // The chip: a thin frame; lit under the pointer; the last filled (you are here).
+        p.rounded(c.x0[i], c.x1[i], c.yc, c.half, c.half, hot || here ? colors::highlightEdge : colors::boxBorder);
+        p.rounded(c.x0[i] + 1.f, c.x1[i] - 1.f, c.yc, c.half - 1.f, c.half - 1.f,
+            hot ? colors::buttonHover : here ? glm::vec4{0.30f, 0.17f, 0.05f, 0.95f} : colors::boxFill);
+        float x = c.x0[i] + CrumbLayout::pad;
+        for(const char* ch = c.crumbs[i].label; *ch; ch++, x += c.size)
+        {
+            Draw_CharacterEx(x, c.yc - c.size * 0.5f, c.size, c.size, hot || here ? *ch : (*ch | 128));
+        }
+        // The chevron to the next shown (or to "...").
+        if(i < c.n - 1)
+        {
+            const float mx = c.x1[i] + sep * 0.5f, arm = c.size * 0.3f;
+            for(int s = 0; s < 5; s++)
+            {
+                const float t = static_cast<float>(s) / 4.f;
+                const float px = mx - arm * 0.5f + arm * (1.f - za::fabs(t * 2.f - 1.f));
+                p.disc(px, c.yc + (t - 0.5f) * 2.f * arm / c.k, 0.9f, colors::fill);
+            }
+        }
+    }
+    if(c.ellipsisX > -1e8f)
+    {
+        for(int d = 0; d < 3; d++)
+        {
+            p.disc(c.ellipsisX + c.size * (0.5f + static_cast<float>(d)), c.yc, 1.f, colors::fill);
+        }
+    }
 }
 
 void focusTool(int tool)
@@ -1382,13 +1552,13 @@ void drawBindPanel(const Painter& p, const ToolbarLayout& l)
     // a box of its own (as the version box's), the bottom left corner's, as far from the canvas's edges as that box is
     // from its; its rows `boxPad` inside it.
     const float boxPad = BindPanelMenu::boxPad;
-    const float y0 = l.buttonsBottom() + (BindPanelMenu::gap + boxPad) / l.k;
+    float y0 = l.buttonsBottom() + (BindPanelMenu::gap + boxPad) / l.k;
     float x1 = 0.f;
     if(m_state == m_main)
     {
         float rowsLeft = 0.f, rowsRight = 0.f;
         M_Main_RowsExtent(&rowsLeft, &rowsRight);
-        x1 = rowsLeft - BindPanelMenu::gap;
+        x1 = za::fmin(rowsLeft, menu::contentLeft()) - BindPanelMenu::gap; // (left of the content column too: menulayout3)
     }
     else
     {
@@ -1405,6 +1575,10 @@ void drawBindPanel(const Painter& p, const ToolbarLayout& l)
         y1 = za::fmin(y1, flatRecording.y0 - (BindPanelMenu::gap + boxPad) / l.k);
     }
     const float x0 = l.left + ToolbarLayout::corner + boxPad; // (the bottom left corner for every device)
+    // menulayout3 (his item 14): the box no larger than vr_menu_bindpanel_max_width (menu x) by _max_height (true pixels),
+    // however much room there is (bottom left aligned, as before).
+    x1 = za::fmin(x1, x0 + CLAMP(40.f, vr_menu_bindpanel_max_width.value, 2000.f) - 2.f * boxPad);
+    y0 = za::fmax(y0, y1 + boxPad / l.k - CLAMP(40.f, vr_menu_bindpanel_max_height.value, 2000.f) / l.k + boxPad / l.k);
     // In letters: each size's longest action and its keys' caps (each its letters, a quarter letter a side, half a letter
     // apart), the rows' and the groups' titles' height, Setup Bindings's (a letter over it, its own).
     float labelMain = 0.f, keysMain = 0.f, labelMinor = 0.f, keysMinor = 0.f, tallMain = 0.f, tallMinor = 0.f;
@@ -1481,7 +1655,7 @@ void drawBindPanel(const Painter& p, const ToolbarLayout& l)
     // Its box (as the version box's, vr_menubrand.cpp), behind the rows: round them and Setup Bindings (the room's
     // bottom), boxPad clear of them.
     {
-        const float buttonRight = x0 + static_cast<float>(ZA_STRLEN(BindPanelMenu::button)) * s + 8.f;
+        const float buttonRight = x0 + static_cast<float>(ZA_STRLEN(BindPanelMenu::button)) * za::fmin(s * 1.15f, s + buttonH - 2.f) + 10.f;
         const float bx0 = x0 - boxPad, bx1 = za::fmax(b.right, buttonRight) + boxPad;
         const float by0 = b.top - boxPad / K, by1 = y1 + boxPad / K;
         const float half = (by1 - by0) * K * 0.5f, yc = (by0 + by1) * 0.5f;
@@ -1544,17 +1718,20 @@ void drawBindPanel(const Painter& p, const ToolbarLayout& l)
         y += BindPanelMenu::step * sz / K;
     }
     // Setup Bindings: a button under the rows.
+    // menulayout3 (his item 31: "needs to stand out a bit more"): its letters a little larger (in the same height) and
+    // white, on a warm fill with a bright frame, brighter under the mouse.
     const float by = (cols == 2 ? yMain : y) + s / K;
-    const float bw = static_cast<float>(ZA_STRLEN(BindPanelMenu::button)) * s + 8.f;
+    const float sb = za::fmin(s * 1.15f, s + buttonH - 2.f);
+    const float bw = static_cast<float>(ZA_STRLEN(BindPanelMenu::button)) * sb + 10.f;
     b.x0 = x0;
     b.x1 = x0 + bw;
     b.y0 = by;
     b.y1 = by + (s + buttonH) / K;
     const bool hot = flatMouse.moved && ui_mouse.value && bindPanelButtonAt(m_mousex, m_mousey);
     const float yc = (b.y0 + b.y1) * 0.5f, half = (s + buttonH) * 0.5f; // (half: true pixels, as Painter takes it)
-    p.rounded(b.x0, b.x1, yc, half, 3.f, hot ? colors::highlightEdge : colors::boxBorder);
-    p.rounded(b.x0 + 1.f, b.x1 - 1.f, yc, half - 1.f, 2.f, hot ? colors::buttonHover : colors::boxFill);
-    drawBindText(b.x0 + 4.f, yc, s, BindPanelMenu::button, !hot);
+    p.rounded(b.x0, b.x1, yc, half, 3.f, hot ? colors::thumb : colors::highlightEdge);
+    p.rounded(b.x0 + 1.f, b.x1 - 1.f, yc, half - 1.f, 2.f, hot ? glm::vec4{0.62f, 0.36f, 0.10f, 0.97f} : glm::vec4{0.42f, 0.22f, 0.06f, 0.95f});
+    drawBindText(b.x0 + 5.f, yc, sb, BindPanelMenu::button, false);
     // The hover's hit test (vr_bindpanel_report; in this canvas: the menu's transform): spots over Setup Bindings (5
     // across, 3 down) that a corner button or row would take too (the column's buttons, the zoom buttons, Recording,
     // RenderDoc's, the spectator camera's switch): 0 when nothing else is under it.
@@ -1737,7 +1914,8 @@ struct MenuUiScratch
     za::Vector<gfx::Vertex> preview;
     za::Vector<za::String> status;
     za::Vector<za::String> statusOwn; // (statusLines's, after the unfocused window's warning)
-    auto members() { return qvr::mem::list(laser, frame, preview, status, statusOwn); }
+    za::Vector<za::String> statusRows; // (the box's rows: the lines wrapped to its width, an empty one a gap)
+    auto members() { return qvr::mem::list(laser, frame, preview, status, statusOwn, statusRows); }
 };
 mem::Scratch<MenuUiScratch> scratch{"menu laser"};
 
@@ -2042,9 +2220,42 @@ void layoutChecks(const char* stage)
                 bp.box.x, bp.box.y, bp.box.z, bp.box.w));
     }
 
+    // menulayout3 (his item 20): the content column top to bottom, as wide on every page, the main menu's rows in it.
+    float cx0, cx1, cy0, cy1;
+    const bool column = menuui::contentColumn(cx0, cx1, cy0, cy1);
+    const float want = za::fmin(CLAMP(160.f, vr_menu_column_width.value, 2000.f), right - left - 2.f * ToolbarLayout::corner);
+    layoutCheck(column && za::fabs((cx1 - cx0) - want) < eps && za::fabs(cy0 - (top + ToolbarLayout::corner / k)) < eps &&
+                    za::fabs(cy1 - (bottom - ToolbarLayout::corner / k)) < eps,
+        va("%s: the content column %.0f wide, top to bottom (x %.1f..%.1f, y %.1f..%.1f)", stage, want, cx0, cx1, cy0, cy1));
+    if(m_state == m_main)
+    {
+        float rowsLeft = 0.f, rowsRight = 0.f;
+        M_Main_RowsExtent(&rowsLeft, &rowsRight);
+        layoutCheck(rowsLeft >= cx0 && rowsRight <= cx1, va("%s: the rows within the column (x %.1f..%.1f)", stage, rowsLeft, rowsRight));
+    }
+
+    // menulayout3 (his item 18): the breadcrumb trail along the column's top, in it: "Main Menu" (> "Options").
+    {
+        const CrumbLayout trail = crumbLayout();
+        const bool onMain = m_state == m_main;
+        bool inside = trail.n > 0 && trail.yc - trail.half / k >= cy0 - eps && trail.bottom <= cy1;
+        for(int i = 0; i < trail.n; i++)
+        {
+            inside = inside && (trail.x1[i] < trail.x0[i] || (trail.x0[i] >= cx0 && trail.x1[i] <= cx1));
+        }
+        const char* last = trail.n > 0 ? trail.crumbs[trail.n - 1].label : "";
+        layoutCheck(trail.n == (onMain ? 1 : 2) && inside && !strcmp(last, onMain ? "Main Menu" : "Options"),
+            va("%s: the breadcrumb trail in the column's top, %d crumbs, the last \"%s\" (y %.1f..%.1f)", stage, trail.n, last,
+                trail.yc - trail.half / k, trail.bottom));
+    }
+
     // Nothing overlapping, all on the panel.
-    LayoutRect rects[8];
+    LayoutRect rects[10];
     int n = 0;
+    if(column)
+    {
+        rects[n++] = {"content column", cx0, cy0, cx1, cy1};
+    }
     rects[n++] = {"sidebar", l.x0, l.yc(0) - l.bh() / k, l.x1, l.buttonsBottom()};
     rects[n++] = {"zoom buttons", zx0, zy0, zx1, zy1};
     if(version)
@@ -2059,7 +2270,10 @@ void layoutChecks(const char* stage)
     {
         const StatusMetrics m = statusMetrics();
         rects[n++] = {"status box", right - ToolbarLayout::corner - m.width(statusBox.widest), l.top + ToolbarLayout::corner / k,
-            right - ToolbarLayout::corner, l.top + (ToolbarLayout::corner + m.height(statusBox.lines)) / k};
+            right - ToolbarLayout::corner, l.top + (ToolbarLayout::corner + m.height(statusBox)) / k};
+        layoutCheck(statusBox.gaps > 0 && statusBox.widest <= statusBox.room,
+            va("%s: the status box in groups, within %d characters (%d rows, %d gaps, widest %d)", stage, statusBox.room,
+                statusBox.lines, statusBox.gaps, statusBox.widest));
     }
     if(bind)
     {
@@ -2133,12 +2347,20 @@ void layoutTest_f()
     const bool main = !q_strcasecmp(stage, "main");
     // (Until the page is drawn with the sidebar over it: a flat screen's first menu frames come later; 120 frames at most.)
     // (Options with the OBS mock: until its button shows.)
-    if((tb().menu != m_state || (!main && toolHidden(ToolObs))) && ++layoutWaits < 120)
+    const bool crumbed = !q_strcasecmp(stage, "crumbed");
+    if((tb().menu != m_state || (!main && !crumbed && toolHidden(ToolObs))) && ++layoutWaits < 120)
     {
         Cbuf_AddText(va("wait\nvr_menu_layout_test %s\n", stage));
         return;
     }
     layoutWaits = 0;
+    if(crumbed)
+    {
+        // menulayout3 (his item 18): the trail's first crumb pressed on Options: the main menu.
+        layoutCheck(m_state == m_main, va("a press on the breadcrumb \"Main Menu\" opens the main menu (menu %d)", m_state));
+        t.verdict("menu_layout");
+        return;
+    }
     layoutChecks(main ? "main menu" : "Options");
     if(main)
     {
@@ -2148,7 +2370,11 @@ void layoutTest_f()
     layoutCheck(!toolHidden(ToolObs) && !strcmp(qvr::obs::banner().text, "OBS: Idle"),
         va("Options: OBS's button shown with the mock, \"OBS: Idle\" (\"%s\")", qvr::obs::banner().text));
     Cvar_SetValueQuick(&vr_obs_mock, 0.f);
-    t.verdict("menu_layout");
+    // The trail's first crumb pressed (the laser and the trigger in the headset, the desktop mouse on a flat screen).
+    // (Three frames for each to take: the laser's hit, the press, the release; "wait" one frame each.)
+    Cbuf_AddText(menuui::inHeadset() ? "vr_mock_laser crumb0\nwait\nwait\nwait\nvr_mock_button main trigger 1\nwait\nwait\nwait\n"
+                                       "vr_mock_button main trigger 0\nwait\nwait\nwait\nvr_mock_laser off\nvr_menu_layout_test crumbed\n"
+                                     : "vr_mock_mouse crumb0 click\nwait\nwait\nwait\nvr_menu_layout_test crumbed\n");
 }
 
 void zoom_f()
@@ -2411,6 +2637,17 @@ void mockLaser_f()
             pointingHand = hand;
             return;
         }
+        if(float x = 0.f, y = 0.f; argc == 2 && !q_strncasecmp(Cmd_Argv(1), "crumb", 5))
+        {
+            if(!crumbSpot(Q_atoi(Cmd_Argv(1) + 5), x, y))
+            {
+                Con_Printf("vr_mock_laser %s: no such breadcrumb shown\n", Cmd_Argv(1));
+            }
+            m = {true, {x, y}};
+            m.menu = target;
+            pointingHand = hand;
+            return;
+        }
         if(float x, y; argc == 2 && !q_strcasecmp(Cmd_Argv(1), "kofi"))
         {
             if(!versionLinkSpot(x, y))
@@ -2556,6 +2793,14 @@ void mockMouse_f()
         if(!versionLinkSpot(spot.x, spot.y))
         {
             Con_Printf("vr_mock_mouse kofi: the version box is not shown\n");
+        }
+        next = 2;
+    }
+    else if(Cmd_Argc() >= 2 && !q_strncasecmp(Cmd_Argv(1), "crumb", 5))
+    {
+        if(!crumbSpot(Q_atoi(Cmd_Argv(1) + 5), spot.x, spot.y))
+        {
+            Con_Printf("vr_mock_mouse %s: no such breadcrumb shown\n", Cmd_Argv(1));
         }
         next = 2;
     }
@@ -2795,12 +3040,51 @@ float statusBottom(float contentRight)
     float left, top, right, bottom;
     Draw_GetTransformBounds(&t, &left, &top, &right, &bottom);
     const StatusMetrics m = statusMetrics();
-    const float x0 = right - ToolbarLayout::corner - m.width(q_max(statusBox.widest, statusReserve));
+    const float x0 = right - ToolbarLayout::corner - m.width(q_max(statusBox.widest, q_min(statusReserve, statusRoom(m))));
     if(contentRight <= x0 - 2.f)
     {
         return -1e9f;
     }
-    return l.top + (ToolbarLayout::corner + m.height(statusBox.lines)) / l.k;
+    return l.top + (ToolbarLayout::corner + m.height(statusBox)) / l.k;
+}
+
+bool contentColumn(float& x0, float& x1, float& y0, float& y1)
+{
+    if(!active())
+    {
+        x0 = y0 = 0.f;
+        x1 = y1 = -1.f;
+        return false;
+    }
+    drawtransform_t t;
+    Draw_GetCanvasTransform(CANVAS_MENU, &t);
+    float left, top, right, bottom;
+    Draw_GetTransformBounds(&t, &left, &top, &right, &bottom);
+    const float k = za::fmax(1.f, -t.scale[1] * vid.guiheight / (t.scale[0] * vid.guiwidth)); // (as toolbarLayout's)
+    // Round the menus' middle (x 160: Quake's 320 columns, Ironwail's lists centred on it), never wider than the canvas.
+    const float half = CLAMP(160.f, vr_menu_column_width.value, 2000.f) * 0.5f;
+    x0 = za::fmax(160.f - half, left + ToolbarLayout::corner);
+    x1 = za::fmin(160.f + half, right - ToolbarLayout::corner);
+    y0 = top + ToolbarLayout::corner / k;
+    y1 = bottom - ToolbarLayout::corner / k;
+    return true;
+}
+
+float breadcrumbBottom()
+{
+    return crumbLayout().bottom;
+}
+
+bool crumbSpot(int i, float& x, float& y)
+{
+    const CrumbLayout c = crumbLayout();
+    if(i < 0 || i >= c.n || c.x1[i] < c.x0[i])
+    {
+        return false;
+    }
+    x = (c.x0[i] + c.x1[i]) * 0.5f;
+    y = c.yc;
+    return true;
 }
 
 float toolbarLimit()
@@ -3547,11 +3831,26 @@ extern "C" int VR_MenuDrawHighlight(int cx, int cy)
         return 0;
     }
 
+    return VR_MenuDrawHighlightTo(cx, cy, 320.f - za::fmin(cx - 4.f, 8.f));
+}
+
+// As VR_MenuDrawHighlight, the bar ending at `right` (menu x): the level list's short of its scrollbar (menulayout3, his
+// item 30).
+extern "C" int VR_MenuDrawHighlightTo(int cx, int cy, float right)
+{
+    if(menuui::toolbarFocused())
+    {
+        return 1;
+    }
+    if(!styled())
+    {
+        return 0;
+    }
+
     drawnHighlight[menu::currentInstance()] = {m_state, cy};
 
     const Painter p;
     const float left = za::fmin(cx - 4.f, 8.f);
-    const float right = 320.f - left;
     const float yc = cy + 4.f;
     p.rounded(left, right, yc, 5.5f, 2.f, colors::highlight);
     p.rect(left, left + 1.5f, yc, 4.5f, colors::highlightEdge);
@@ -3639,6 +3938,56 @@ extern "C" int VR_MenuWheelRows(int visible)
     return qvr::menuui::wheelRows(visible);
 }
 
+// The main menu's Continue: its save (the level, then the game and how long ago) in a small card right of the row,
+// centred on it (menulayout3, his item 29: the two loose lines beside it looked out of place), the box like the corner's,
+// an accent along its left edge; cut to the content column's right edge (the canvas's without it).
+extern "C" float VR_MenuDrawContinueCard(float x, float yc, const char* title, const char* detail)
+{
+    if(!styled())
+    {
+        return -1e9f;
+    }
+    float right = glcanvas.right - 4.f;
+    if(float cx0, cx1, cy0, cy1; menuui::contentColumn(cx0, cx1, cy0, cy1))
+    {
+        right = cx1 - 6.f;
+    }
+    constexpr float size = 8.f, pad = 5.f, step = 10.f, accent = 3.f;
+    const int room = static_cast<int>((right - x - 2.f * pad - accent) / size);
+    if(room < 8)
+    {
+        return -1e9f;
+    }
+    char lines[2][96];
+    q_strlcpy(lines[0], title, sizeof(lines[0]));
+    q_strlcpy(lines[1], detail, sizeof(lines[1]));
+    int widest = 0;
+    for(auto& line : lines)
+    {
+        if(static_cast<int>(ZA_STRLEN(line)) > room)
+        {
+            line[room] = '\0';
+        }
+        widest = q_max(widest, static_cast<int>(ZA_STRLEN(line)));
+    }
+    const Painter p;
+    const float x1 = x + accent + 2.f * pad + size * static_cast<float>(widest);
+    const float half = pad + (step + size) * 0.5f;
+    p.rounded(x, x1, yc, half, 3.f, glm::vec4{glm::vec3{colors::boxBorder}, 0.8f});
+    p.rounded(x + 1.f, x1 - 1.f, yc, half - 1.f, 2.f, colors::boxFill);
+    p.rect(x + 1.f, x + accent, yc, half - 3.f, colors::highlightEdge);
+    for(int i = 0; i < 2; i++)
+    {
+        const float ym = yc + (static_cast<float>(i) - 0.5f) * step / p.k;
+        float cx = x + accent + pad;
+        for(const char* c = lines[i]; *c; c++, cx += size)
+        {
+            Draw_CharacterEx(cx, ym - size * 0.5f, size, size, i == 0 ? *c : (*c | 128));
+        }
+    }
+    return x1;
+}
+
 // Menu Look: the big-letter menus' selected row (main menu, Single Player, Multiplayer, Skill):
 // a soft bar behind it, x0..x1 round yc (menu y), `half` true pixels each way, fading out at its edges (a glow).
 extern "C" void VR_MenuDrawBigHighlight(float x0, float x1, float yc, float half)
@@ -3707,19 +4056,23 @@ extern "C" void VR_MenuBounds(int* left, int* top, int* width, int* height)
     {
         return;
     }
-    if(menuui::active())
+    // Within the content column (menulayout3, his item 20: the Play Custom Map list's width its ballpark), a little
+    // inside its edges, centred as before.
+    if(float cx0, cx1, cy0, cy1; menuui::contentColumn(cx0, cx1, cy0, cy1))
     {
-        const int nearest = static_cast<int>(ToolbarLayout::columnRight + ToolbarLayout::columnGap);
-        if(*left < nearest)
+        const int lo = static_cast<int>(za::ceil(cx0)) + columnInset;
+        const int hi = static_cast<int>(cx1) - columnInset;
+        if(*left < lo || *left + *width > hi)
         {
             const int centre = *left + *width / 2;
-            *width = q_max(320, 2 * (centre - nearest)) & ~15;
+            *width = q_max(320, 2 * q_min(centre - lo, hi - centre)) & ~15;
             *left = centre - *width / 2;
         }
     }
-    // (The lists centred: their right edge as far right of x 160 as their left is left of it.)
-    const float bottom = za::fmax(menuui::toolbarBeside() ? -1e9f : menuui::toolbarBottom(),
-        menuui::active() ? menuui::statusBottom(320.f - menu::contentLeft()) : -1e9f);
+    // (The lists centred: their right edge as far right of x 160 as their left is left of it.) Under the breadcrumb trail.
+    const float bottom = za::fmax(za::fmax(menuui::toolbarBeside() ? -1e9f : menuui::toolbarBottom(),
+                                      menuui::active() ? menuui::statusBottom(320.f - menu::contentLeft()) : -1e9f),
+        menuui::breadcrumbBottom());
     const int below = static_cast<int>(za::ceil(bottom)) + 4;
     if(bottom < -1e8f || below <= *top)
     {
@@ -3728,6 +4081,33 @@ extern "C" void VR_MenuBounds(int* left, int* top, int* width, int* height)
     const int end = *top + *height;
     *top = below;
     *height = q_max(end - below, 0) & ~7;
+}
+
+// The content column (menuui::contentColumn): a very subtle fill and a thin border (vr_menu_column_fill, _border),
+// under the page.
+extern "C" void VR_MenuDrawColumn()
+{
+    float x0, x1, y0, y1;
+    if(glcanvas.type != CANVAS_MENU || !menuui::contentColumn(x0, x1, y0, y1))
+    {
+        return;
+    }
+    const Painter p;
+    const float yc = (y0 + y1) * 0.5f, half = (y1 - y0) * 0.5f * p.k;
+    const float fill = CLAMP(0.f, vr_menu_column_fill.value, 1.f);
+    const float border = CLAMP(0.f, vr_menu_column_border.value, 1.f);
+    if(fill > 0.f)
+    {
+        p.rounded(x0, x1, yc, half, 3.f, glm::vec4{glm::vec3{colors::boxFill}, colors::boxFill.a * fill});
+    }
+    if(border > 0.f)
+    {
+        const glm::vec4 c{glm::vec3{colors::boxBorder}, border};
+        p.rect(x0 + 3.f, x1 - 3.f, y0 + 0.5f / p.k, 0.5f, c);
+        p.rect(x0 + 3.f, x1 - 3.f, y1 - 0.5f / p.k, 0.5f, c);
+        p.rect(x0, x0 + 1.f, yc, half - 3.f, c);
+        p.rect(x1 - 1.f, x1, yc, half - 3.f, c);
+    }
 }
 
 namespace
@@ -3961,36 +4341,101 @@ extern "C" void VR_MenuDrawStatus()
     }
     const StatusMetrics m = statusMetrics();
     const float size = m.size, step = m.step, pad = m.pad;
-    za::SizeT widest = 0;
-    for(const za::String& line : lines)
+    // menulayout3 (his item 26): the rows beside the content column, a line too long for them wrapped at a space (its
+    // rest indented; a warning's with its '!'), an empty line a gap between groups (none at the ends, none twice).
+    const int room = statusRoom(m);
+    auto& rows = scratch.statusRows;
+    rows.clear();
+    za::SizeT ownRow = static_cast<za::SizeT>(-1);
+    for(za::SizeT i = 0; i < lines.size(); i++)
     {
-        widest = line.size() > widest ? line.size() : widest;
+        const char* text = lines[i].cStr();
+        if(!*text)
+        {
+            if(!rows.empty() && rows.back().size() > 0)
+            {
+                rows.pushBack(za::String{});
+            }
+            continue;
+        }
+        if(i == ownFirst)
+        {
+            ownRow = rows.size();
+        }
+        const bool warning = text[0] == '!';
+        constexpr int indent = 2; // ("! " or two spaces before a wrapped line's rest)
+        bool first = true;
+        while(*text)
+        {
+            const int avail = first ? room : room - indent;
+            int len = static_cast<int>(ZA_STRLEN(text));
+            if(len > avail)
+            {
+                int cut = avail;
+                while(cut > avail / 2 && text[cut] != ' ')
+                {
+                    cut--;
+                }
+                len = text[cut] == ' ' ? cut : avail;
+            }
+            rows.pushBack(za::String{va("%s%.*s", first ? "" : warning ? "! " : "  ", len, text)});
+            text += len;
+            while(*text == ' ')
+            {
+                text++;
+            }
+            first = false;
+        }
     }
-    statusBox.lines = static_cast<int>(lines.size());
+    while(!rows.empty() && rows.back().size() == 0)
+    {
+        rows.popBack();
+    }
+    za::SizeT widest = 0;
+    int gaps = 0;
+    for(const za::String& row : rows)
+    {
+        widest = row.size() > widest ? row.size() : widest;
+        gaps += row.size() == 0 ? 1 : 0;
+    }
+    statusBox.lines = static_cast<int>(rows.size()) - gaps;
+    statusBox.gaps = gaps;
     statusBox.widest = static_cast<int>(widest);
+    statusBox.room = room;
     const float width = m.width(statusBox.widest);
     const float x1 = right - ToolbarLayout::corner;
     const float x0 = x1 - width;
-    const float height = m.height(statusBox.lines);
+    const float height = m.height(statusBox);
     const float y0 = l.top + ToolbarLayout::corner / l.k;
-    const float yc = y0 + height * 0.5f / p.k;    p.rounded(x0, x1, yc, height * 0.5f, 3.f, colors::boxBorder);
+    const float yc = y0 + height * 0.5f / p.k;
+    p.rounded(x0, x1, yc, height * 0.5f, 3.f, colors::boxBorder);
     p.rounded(x0 + 1.f, x1 - 1.f, yc, height * 0.5f - 1.f, 2.f, colors::boxFill);
-    for(za::SizeT i = 0; i < lines.size(); i++)
+    float down = pad; // (true pixels from the box's top to the next row's top)
+    for(za::SizeT i = 0; i < rows.size(); i++)
     {
+        if(rows[i].size() == 0)
+        {
+            // The gap: a faint rule across its middle.
+            const float ry = y0 + (down - step + size + m.gap() * 0.5f + (step - size) * 0.5f) / p.k;
+            p.rect(x0 + pad, x1 - pad, ry, 0.35f, glm::vec4{glm::vec3{colors::boxBorder}, 0.45f});
+            down += m.gap();
+            continue;
+        }
         // A row's middle (menu y), where its characters are centred at their own size.
-        const float ym = y0 + (pad + step * static_cast<float>(i) + size * 0.5f) / p.k;
+        const float ym = y0 + (down + size * 0.5f) / p.k;
+        down += step;
         float x = x0 + pad;
         // A warning (the eyes too large: statusLines), from its '!': white on a red band (a hue alone is lost under
         // the menus' tint).
-        const bool warning = lines[i].cStr()[0] == '!';
+        const bool warning = rows[i].cStr()[0] == '!';
         if(warning)
         {
             p.rounded(x0 + 2.f, x1 - 2.f, ym, step * 0.5f, 1.5f, colors::recording);
         }
-        for(const char* c = lines[i].cStr(); *c; c++, x += size)
+        for(const char* c = rows[i].cStr(); *c; c++, x += size)
         {
             // The first line (the mode) white, the rest in the menus' tan.
-            Draw_CharacterEx(x, ym - size * 0.5f, size, size, i == ownFirst || warning ? *c : (*c | 128));
+            Draw_CharacterEx(x, ym - size * 0.5f, size, size, i == ownRow || warning ? *c : (*c | 128));
         }
     }
 }
@@ -4017,6 +4462,7 @@ extern "C" void VR_MenuDrawOverlay()
     }
 
     const Painter p;
+    drawCrumbs(p); // (the breadcrumb trail, over the content column's top: menulayout3)
     const ToolbarLayout l = toolbarLayout();
     if(!menuui::inHeadset())
     {
@@ -4284,6 +4730,20 @@ extern "C" int VR_MenuKey(int key, int repeat)
         return 0;
     }
 
+    // A breadcrumb: its page (menulayout3, his item 18).
+    if(key == K_MOUSE1 && !repeat && menuui::pointerOn(false))
+    {
+        const CrumbLayout c = crumbLayout();
+        if(const int i = crumbAt(c, m_mousex, m_mousey); i >= 0)
+        {
+            tb().focused = -1;
+            haptics::pulse(pointingHand, 0.02f, 0.3f, 200.f);
+            Con_Printf("menu crumb: %s\n", c.crumbs[i].label);
+            menu::openCrumb(c.crumbs[i]);
+            return 1;
+        }
+    }
+
     if(key == K_MOUSE1 && !repeat && bindPanelButtonAt(m_mousex, m_mousey))
     {
         tb().focused = -1;
@@ -4480,7 +4940,7 @@ void qvr::menuui::openMenu(int state)
 // player game). Once: the next time, the main menu again unless it closed that way again.
 extern "C" int VR_MenuMouseOnButtons(float x, float y)
 {
-    return (menuui::toolbarShown() && toolAt(x, y) >= 0) || menuui::versionLinkAt(x, y);
+    return (menuui::toolbarShown() && (toolAt(x, y) >= 0 || crumbAt(crumbLayout(), x, y) >= 0)) || menuui::versionLinkAt(x, y);
 }
 
 extern "C" int VR_MenuReopen()
