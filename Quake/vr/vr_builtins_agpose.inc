@@ -1,7 +1,7 @@
 // The armed humanoids' weapon-prop pose (QC vr_armedgrunt_pose.qc VR_AGP_Pose and its helpers) in the engine: the same
 // float steps in the same order as the QuakeC VM takes them, on QC's own globals and fields (its helpers that stay QC's,
 // the parry's, the blows', the chainsaw's engine, read and write them as before), so the results are QuakeC's (agent
-// qcpu2; vr_agpose_native 2 compares them). Included by vr_builtins.cpp (qvr::progs, its anonymous namespace), after
+// qcpu2). Included by vr_builtins.cpp (qvr::progs, its anonymous namespace), after
 // vr_builtins_held.inc and vr_builtins_hitmodel.inc (their builtins are called here as QuakeC calls them).
 // Left to QuakeC (agpose answers FALSE before doing anything): the toolgun's ghost (vr_agp_quiet), the debug prints
 // (vr_agrunt_debug 2), the Pose Studio's holds and Live mode, the Grip Editor's freeze, test 90's hold, a pole weapon
@@ -104,7 +104,7 @@ constexpr float agc_VR_AGK_TUG_EASE = 0.25f;
     \
    
 #define AGP_FUNCS(X) \
-    X(VR_AGP_PoseQC) X(VR_AM_Row) X(VR_AGP_Geo) X(VR_AGP_Strike) X(VR_DRP_Frame) X(VR_AGPar_Pose) X(VR_AGPar_Meet) \
+    X(VR_AM_Row) X(VR_AGP_Geo) X(VR_AGP_Strike) X(VR_DRP_Frame) X(VR_AGPar_Pose) X(VR_AGPar_Meet) \
     X(VR_AGP_Saw) X(VR_AGP_Demo) X(VR_AGP_CastLands) X(VR_AGP_ShoveLands) X(VR_AI_Origin) X(VR_AGP_Shield) \
     X(VR_AG_ShieldPole)
 #define AGP_CVARS(X) \
@@ -246,14 +246,13 @@ inline void agRun(func_t f, int argc)
     PF_modelanchorpoint();
     return agRetV();
 }
-// vr_qc_builtin_fast (qcbuiltins2): agModelVertex for `n` vertices of `e` with its model's frame set up once
-// (hitmodel::vertexPoints: the same points as modelanchorpoint's; the QC globals untouched: the caller's next
-// agModelVertex sets them as the last of the run would). False (nothing done): not on, or a value modelanchorpoint
-// reads otherwise (below 0: a triangle or nothing).
+// (qcbuiltins2) agModelVertex for `n` vertices of `e` with its model's frame set up once (hitmodel::vertexPoints: the same
+// points as modelanchorpoint's; the QC globals untouched: the caller's next agModelVertex sets them as the last of the run
+// would). False (nothing done): more than 8, or a value modelanchorpoint reads otherwise (below 0: a triangle or nothing).
 [[nodiscard]] bool agModelVertices(const edict_t* e, const float* vs, int n, AgV* out)
 {
     constexpr int most = 8;
-    if(vr_qc_builtin_fast.value == 0.f || n > most)
+    if(n > most)
     {
         return false;
     }
@@ -1658,14 +1657,6 @@ void agTurnFrame(AgV fw0, AgV up0, AgV fw1, AgV up1, float u) // VR_AGP_TurnFram
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// What the engine's poses went through (vr_agpose_compare prints it: the comparison's coverage).
-struct AgpCoverage
-{
-    int fists{0}, melee{0}, gun{0}, dual{0}, gunBlade{0}, saw{0}, punch{0}, swing{0}, took{0}, reaching{0}, reload{0},
-        body{0}, keys{0}, meet{0}, cast{0}, shove{0}, kick{0};
-};
-AgpCoverage agpCov; // (the server's VM: the main thread)
-
 // The dazzle shield's weapons kept out of its head (his words 2026-11-30; ROUND26.md "dazzle4"; the native pose's, after
 // QC's VR_AGP_Shield and the shoulders' reach): each weapon held while it shields (its line butt to muzzle, the weapon's
 // own vr_agp_butt / vr_agp_muz) kept vr_agrunt_dazzle_head (its kind's units: the grunt's, times its arm against the
@@ -1823,8 +1814,7 @@ void agShieldAim(edict_t* g, edict_t* p, AgV anchor)
 }
 
 // The dazzle shield as the pose goes out (PF_agposesend, before it writes: every armed humanoid's pose, the engine's and
-// QuakeC's, the studios' frozen subjects too; ROUND26.md "dazzle4"). Not with vr_agpose_native 2 (it compares the port
-// with QuakeC's). `stretch`: the IK stretch the message carries (its kind's and the dazzle's own).
+// QuakeC's, the studios' frozen subjects too; ROUND26.md "dazzle4"). `stretch`: the IK stretch the message carries (its kind's and the dazzle's own).
 // - Its hand's place is in its body (before its eyes, VR_AGP_Shield's vr_ag_shield_at), not on its chest's anchor: sent
 //   unanchored by the shield's share. Each client put it on the anchor its frames draw, a few units off between one
 //   weapon's frames and another's: the same pose looked different with each weapon, a sword's hand 5 units off a shotgun's.
@@ -1840,7 +1830,7 @@ void agShieldAim(edict_t* g, edict_t* p, AgV anchor)
 // "dazzle5").
 bool agShieldSend(edict_t* g, edict_t* p, edict_t* pL, int sendFl, float& stretch, bool body)
 {
-    if(vr_agpose_native.value >= 2.f || !agpBound() || !agHas(g))
+    if(!agpBound() || !agHas(g))
     {
         return false;
     }
@@ -1927,9 +1917,9 @@ bool agShieldSend(edict_t* g, edict_t* p, edict_t* pL, int sendFl, float& stretc
     agRow(AF(g, vr_ag_kind));
     {
         const AgV hv = AGV(vr_am_hand);
-        // (vr_qc_builtin_fast: only the last vertex's call, whose trace_fraction is read: the point is unused and the
+        // (qcbuiltins2: only the last vertex's call, whose trace_fraction is read: the point is unused and the
         // first two calls' globals are all set again by the third; a vertex, not a triangle, whose call sets the normal.)
-        if(vr_qc_builtin_fast.value != 0.f && -2.f - hv.x <= -2.f && -2.f - hv.y <= -2.f)
+        if(-2.f - hv.x <= -2.f && -2.f - hv.y <= -2.f)
         {
             (void)agModelVertex(g, hv.z);
         }
@@ -1947,7 +1937,7 @@ bool agShieldSend(edict_t* g, edict_t* p, edict_t* pL, int sendFl, float& stretc
     const float anchorV = AG(vr_am_anchor);
     agRow(AF(g, vr_ag_kind)); // VR_AM_GunRear, _GunMuzzle, _GunUp
     const AgV rearV = AGV(vr_am_gun_rear), muzV = AGV(vr_am_gun_muzzle), rollV = AGV(vr_am_gun_roll);
-    // (vr_qc_builtin_fast: the first six vertices with the frame set up once, the last by modelanchorpoint, leaving the
+    // (qcbuiltins2: the first six vertices with the frame set up once, the last by modelanchorpoint, leaving the
     // globals as before; agRow is a no-op for the same kind, its row filled.)
     const float six[6] = {anchorV, rearV.x, rearV.y, muzV.x, muzV.y, rollV.x};
     AgV pts[6];
@@ -1971,7 +1961,6 @@ bool agShieldSend(edict_t* g, edict_t* p, edict_t* pL, int sendFl, float& stretc
         agTimes(g);
         if(time - AF(g, vr_ag_act_at) >= AG(vr_agp_tw) - 0.001f)
         {
-            agpCov.cast++;
             agArgE(0, g);
             agRun(agp.fn_VR_AGP_CastLands, 1);
         }
@@ -1981,7 +1970,6 @@ bool agShieldSend(edict_t* g, edict_t* p, edict_t* pL, int sendFl, float& stretc
         agTimes(g);
         if(time - AF(g, vr_ag_act_at) >= AG(vr_agp_tw) + AG(vr_agp_ts) - 0.001f)
         {
-            agpCov.shove++;
             agArgE(0, g);
             agRun(agp.fn_VR_AGP_ShoveLands, 1);
         }
@@ -2015,17 +2003,6 @@ bool agShieldSend(edict_t* g, edict_t* p, edict_t* pL, int sendFl, float& stretc
         agRun(agp.fn_VR_AGP_Demo, 2);
     }
     agkKeys(g, p);
-    agpCov.fists += c == VR_AG_CLASS_FISTS ? 1 : 0;
-    agpCov.melee += c == VR_AG_CLASS_MELEE ? 1 : 0;
-    agpCov.gun += (c != VR_AG_CLASS_FISTS && c != VR_AG_CLASS_MELEE) ? 1 : 0;
-    agpCov.dual += agHas(pL) ? 1 : 0;
-    agpCov.saw += (agHas(p) && p->v.weapon == WID_CHAINSAW) ? 1 : 0;
-    agpCov.punch += AF(g, vr_ag_act) == agPunch ? 1 : 0;
-    agpCov.swing += (AF(g, vr_ag_act) == agSwing || AF(g, vr_ag_act) == agSaw) ? 1 : 0;
-    agpCov.took += AF(g, vr_ag_took_at) > 0 ? 1 : 0;
-    agpCov.reload += AF(g, vr_agp_rl_at) > 0 ? 1 : 0;
-    agpCov.kick += AF(g, vr_ag_kick_at) > 0 && time - AF(g, vr_ag_kick_at) < 0.2f ? 1 : 0;
-    agpCov.keys += AG(vr_agk_on) != 0.f ? 1 : 0;
     if(c == VR_AG_CLASS_MELEE)
     {
         if(agRightSwings(g))
@@ -2065,7 +2042,6 @@ bool agShieldSend(edict_t* g, edict_t* p, edict_t* pL, int sendFl, float& stretc
     else
     {
         const bool bladeL = agHas(pL) && agClass(pL->v.weapon) == VR_AG_CLASS_MELEE;
-        agpCov.gunBlade += bladeL ? 1 : 0;
         float gunHands = agHas(pL) ? 0.f : agHands(g, p);
         const float offMode = agHas(pL) ? 0.f : AG(vr_agk_mode);
         if(offMode == VR_AGK_OFF_GUN)
@@ -2160,7 +2136,6 @@ bool agShieldSend(edict_t* g, edict_t* p, edict_t* pL, int sendFl, float& stretc
             AGSET(vr_agp_v, (agHang(0.f) - AGV(vr_am_anchor_at)) * (1.f - d) + lay * d);
             AG(vr_agp_flags) = agOr(AG(vr_agp_flags), agfReach);
             reaching = true;
-            agpCov.reaching++;
             posL = lay;
             AGSET(vr_agp_fw, AFV(g, vr_ag_took_fw));
             AGSET(vr_agp_up, AFV(g, vr_ag_took_up));
@@ -2195,7 +2170,6 @@ bool agShieldSend(edict_t* g, edict_t* p, edict_t* pL, int sendFl, float& stretc
         AGSET(vr_agp_elr, AGV(vr_agp_elr) + AGV(vr_agk_er));
         AGSET(vr_agp_ell, AGV(vr_agp_ell) + AGV(vr_agk_el));
         posL = agTurnPose(g, posL, handL);
-        agpCov.body++;
         AG(vr_agp_flags) = agOr(AG(vr_agp_flags), agfBody);
     }
     else if(takeBend > 0.1f || keyBody)
@@ -2304,7 +2278,6 @@ bool agShieldSend(edict_t* g, edict_t* p, edict_t* pL, int sendFl, float& stretc
         }
         if(!agZero(meet))
         {
-            agpCov.meet++;
             agRow(AF(g, vr_ag_kind));
             const AgV sh = AGV(vr_am_sh_r) + moved;
             const float reach = agMax(most, agVlen(posL - sh));
@@ -2406,344 +2379,19 @@ bool agShieldSend(edict_t* g, edict_t* p, edict_t* pL, int sendFl, float& stretc
     return true;
 }
 
-// ---------------------------------------------------------------------------------------------------------------------
-// vr_agpose_native 2: each pose by QuakeC on a copy of the state (its globals; the humanoid's, its weapons', its enemy's
-// fields), its results kept, the state put back, then by the engine; every QC global named vr_* (and v_*, trace_*), every
-// field of those entities and the pose message's arguments compared. Undone after QuakeC's run: the globals, every
-// edict's fields (the edicts it spawned freed), the server's random stream. Not undone: the rest (a sound, a message,
-// physics bodies: twice in this mode); a pose that struck a blow compares only its own state.
-struct AgpCompareScratch
-{
-    za::Vector<float> globals;   // the state before: its globals,
-    za::Vector<float> world;     // ... every edict's fields, one after another,
-    za::Vector<byte> wasFree;    // ... and which were free
-    za::Vector<float> qcGlobals; // QuakeC's results
-    za::Vector<float> qcFields;  // ... the compared entities' fields
-    auto members() { return mem::list(globals, world, wasFree, qcGlobals, qcFields); }
-};
-mem::Scratch<AgpCompareScratch> agpCompareScratch{"agpose compare"};
-struct AgpCompareStats // since the last vr_agpose_compare (per QC def: the largest difference, how many differed)
-{
-    const dprograms_t* progs{nullptr};
-    za::Vector<float> globalMax, fieldMax;
-    za::Vector<int> globalCount, fieldCount;
-    int poses{0}, sendDiffs{0}, sendMissing{0}, leftToQc{0}, struck{0};
-    int differing{0}, contexts{0}; // (values differing, all told; the poses' context lines printed)
-    int struckDiffering{0};        // poses with a blow struck that differ: not comparable (below)
-    bool noting{false};            // (agpNote: the pose being compared struck a blow)
-    float sendMax{0.f};
-};
-AgpCompareStats agpStats; // (the server's VM: the main thread)
-
-[[nodiscard]] bool agpComparedName(const char* n)
-{
-    return !ZA_STRNCMP(n, "vr_", 3) || !ZA_STRNCMP(n, "v_", 2) || !ZA_STRNCMP(n, "trace_", 6);
-}
-[[nodiscard]] bool agpPoseName(const char* n) // (the pose's own globals)
-{
-    return !ZA_STRNCMP(n, "vr_agp_", 7) || !ZA_STRNCMP(n, "vr_agk_", 7) || !ZA_STRNCMP(n, "vr_agh_", 7) ||
-        !ZA_STRNCMP(n, "vr_am_", 6) || !ZA_STRNCMP(n, "v_", 2);
-}
-[[nodiscard]] int agpDefWidth(const ddef_t& d)
-{
-    const int t = d.type & ~DEF_SAVEGLOBAL;
-    return t == ev_vector ? 3 : (t == ev_float || t == ev_entity) ? 1 : 0;
-}
-void agpNote(float& maxd, int& count, float a, float b, bool isInt, const char* kind, const ddef_t& def)
-{
-    float d;
-    if(isInt)
-    {
-        int ia, ib;
-        ZA_MEMCPY(&ia, &a, sizeof(int));
-        ZA_MEMCPY(&ib, &b, sizeof(int));
-        d = ia != ib ? 1.f : 0.f;
-    }
-    else
-    {
-        d = (a != a && b != b) ? 0.f : (a == b ? 0.f : (a != a || b != b) ? 1e30f : static_cast<float>(fabs(a - b)));
-    }
-    if(d > 0.f && agpStats.noting)
-    {
-        // A blow struck in QuakeC's run: its effects on the humanoid itself (a parry's knockdown, a ragdoll made, a
-        // shove back) live in engine state not put back (Box3D's bodies, the ragdolls'), so the engine's run met a
-        // different world from that blow on. Counted apart: the strike's own path is QuakeC's (VR_AGP_Strike).
-        agpStats.differing++;
-        return;
-    }
-    if(d > 0.f)
-    {
-        if(count == 0)
-        {
-            // (each value's first: a suite run with vr_agpose_native 2 finds them in its logs)
-            Con_Printf("agpose compare: MISMATCH %s %s: QuakeC %g, engine %g\n", kind, PR_GetString(def.s_name), a, b);
-        }
-        count++;
-        agpStats.differing++;
-        maxd = d > maxd ? d : maxd;
-    }
-}
-
-[[nodiscard]] bool agpCompare(edict_t* g, edict_t* p)
-{
-    const dprograms_t* pr = qcvm->progs;
-    if(agpStats.progs != pr)
-    {
-        agpStats = AgpCompareStats{};
-        agpStats.progs = pr;
-        Con_Printf("agpose compare: on (vr_agpose_native 2): each pose by QuakeC and by the engine, compared\n");
-        agpStats.globalMax.resize(static_cast<za::SizeT>(pr->numglobaldefs));
-        agpStats.globalCount.resize(static_cast<za::SizeT>(pr->numglobaldefs));
-        agpStats.fieldMax.resize(static_cast<za::SizeT>(pr->numfielddefs));
-        agpStats.fieldCount.resize(static_cast<za::SizeT>(pr->numfielddefs));
-        for(za::SizeT i = 0; i < agpStats.globalMax.size(); i++) { agpStats.globalMax[i] = 0.f; agpStats.globalCount[i] = 0; }
-        for(za::SizeT i = 0; i < agpStats.fieldMax.size(); i++) { agpStats.fieldMax[i] = 0.f; agpStats.fieldCount[i] = 0; }
-    }
-    // The entities whose fields are compared and put back.
-    edict_t* ents[6];
-    int n = 0;
-    const auto add = [&](edict_t* e) {
-        if(!agHas(e) || e->free)
-        {
-            return;
-        }
-        for(int i = 0; i < n; i++)
-        {
-            if(ents[i] == e)
-            {
-                return;
-            }
-        }
-        ents[n++] = e;
-    };
-    add(g);
-    add(p);
-    add(AFE(g, vr_ag_prop));
-    add(AFE(g, vr_ag_prop2));
-    const int nOwn = n; // (g and its weapons: the enemy's after them)
-    add(PROG_TO_EDICT(g->v.enemy));
-    const int nf = pr->entityfields;
-    const int ng = pr->numglobals;
-    AgpCompareScratch& s = agpCompareScratch;
-    s.globals.resize(static_cast<za::SizeT>(ng));
-    s.qcGlobals.resize(static_cast<za::SizeT>(ng));
-    s.qcFields.resize(static_cast<za::SizeT>(nf * n));
-    const auto fieldsOf = [](edict_t* e) { return reinterpret_cast<float*>(&e->v); };
-    const auto edictAt = [](int i) { return reinterpret_cast<edict_t*>(reinterpret_cast<byte*>(qcvm->edicts) + i * qcvm->edict_size); };
-    const size_t entBytes = static_cast<size_t>(nf) * sizeof(float);
-    const int numBefore = qcvm->num_edicts;
-    s.world.resize(static_cast<za::SizeT>(nf) * static_cast<za::SizeT>(numBefore));
-    s.wasFree.resize(static_cast<za::SizeT>(numBefore));
-    ZA_MEMCPY(s.globals.data(), qcvm->globals, static_cast<size_t>(ng) * sizeof(float));
-    for(int i = 0; i < numBefore; i++)
-    {
-        edict_t* e = edictAt(i);
-        s.wasFree[static_cast<za::SizeT>(i)] = e->free ? 1 : 0;
-        ZA_MEMCPY(s.world.data() + static_cast<za::SizeT>(i) * nf, fieldsOf(e), entBytes);
-    }
-    const za::FastNonCryptoRng rngBefore = srvrandom::streamState();
-    const auto restore = [&]() {
-        ZA_MEMCPY(qcvm->globals, s.globals.data(), static_cast<size_t>(ng) * sizeof(float));
-        srvrandom::setStreamState(rngBefore);
-        for(int i = 1; i < qcvm->num_edicts; i++)
-        {
-            edict_t* e = edictAt(i);
-            if(i >= numBefore || s.wasFree[static_cast<za::SizeT>(i)])
-            {
-                if(!e->free)
-                {
-                    ED_Free(e); // (spawned by QuakeC's run)
-                }
-                continue;
-            }
-            float* v = fieldsOf(e);
-            const float* old = s.world.data() + static_cast<za::SizeT>(i) * nf;
-            if(e->free || !ZA_MEMCMP(v, old, entBytes))
-            {
-                continue;
-            }
-            const bool moved = ZA_MEMCMP(e->v.origin, old + (e->v.origin - reinterpret_cast<float*>(&e->v)), 3 * sizeof(float)) ||
-                ZA_MEMCMP(e->v.mins, old + (e->v.mins - reinterpret_cast<float*>(&e->v)), 6 * sizeof(float));
-            ZA_MEMCPY(v, old, entBytes);
-            if(moved)
-            {
-                SV_LinkEdict(e, false); // (its link where it is again; its fields as they were, absmin and absmax too)
-                ZA_MEMCPY(v, old, entBytes);
-            }
-        }
-    };
-    // QuakeC's run (its message not sent)
-    agpsCapture = AgPoseSendCapture{};
-    agpsCapture.capture = 1;
-    agArgE(0, g);
-    agArgE(1, p);
-    const float eventsBefore = AG(vr_agp_events);
-    const float hitBefore = AF(g, vr_ag_act_hit), hitlBefore = AF(g, vr_ag_act_hitl);
-    agRun(agp.fn_VR_AGP_PoseQC, 2);
-    // (a blow, a cut, a shove's push or a cast landed, or anything spawned: its effects on the rest of the world happen
-    // twice here, some in engine state not put back; only the pose's own globals and its entities' own fields compared)
-    bool struck = AG(vr_agp_events) != eventsBefore || AF(g, vr_ag_act_hit) != hitBefore ||
-        AF(g, vr_ag_act_hitl) != hitlBefore || qcvm->num_edicts != numBefore;
-    for(int i = 1; i < numBefore && !struck; i++)
-    {
-        struck = s.wasFree[static_cast<za::SizeT>(i)] && !edictAt(i)->free;
-    }
-    const AgPoseSendCapture qcSend = agpsCapture;
-    ZA_MEMCPY(s.qcGlobals.data(), qcvm->globals, static_cast<size_t>(ng) * sizeof(float));
-    for(int i = 0; i < n; i++)
-    {
-        ZA_MEMCPY(s.qcFields.data() + i * nf, fieldsOf(ents[i]), entBytes);
-    }
-    restore();
-    // The engine's
-    agpsCapture = AgPoseSendCapture{};
-    agpsCapture.capture = 2;
-    const bool done = agPose(g, p);
-    const AgPoseSendCapture nativeSend = agpsCapture;
-    agpsCapture = AgPoseSendCapture{};
-    if(!done)
-    {
-        restore();
-        agArgE(0, g);
-        agArgE(1, p);
-        agRun(agp.fn_VR_AGP_PoseQC, 2);
-        agpStats.leftToQc++;
-        return true;
-    }
-    agpStats.poses++;
-    agpStats.struck += struck ? 1 : 0;
-    const int differedBefore = agpStats.differing;
-    agpStats.noting = struck;
-    for(int i = 0; i < pr->numglobaldefs; i++)
-    {
-        const ddef_t& d = qcvm->globaldefs[i];
-        const int w = agpDefWidth(d);
-        const char* name = PR_GetString(d.s_name);
-        if(!w || !agpComparedName(name) || (struck && !agpPoseName(name)))
-        {
-            continue;
-        }
-        const bool isInt = (d.type & ~DEF_SAVEGLOBAL) == ev_entity;
-        for(int k = 0; k < w; k++)
-        {
-            agpNote(agpStats.globalMax[i], agpStats.globalCount[i], s.qcGlobals[d.ofs + k], qcvm->globals[d.ofs + k], isInt,
-                "global", d);
-        }
-    }
-    for(int e = 0; e < (struck ? nOwn : n); e++)
-    {
-        const float* now = fieldsOf(ents[e]);
-        const float* qc = s.qcFields.data() + e * nf;
-        for(int i = 0; i < pr->numfielddefs; i++)
-        {
-            const ddef_t& d = qcvm->fielddefs[i];
-            const int w = agpDefWidth(d);
-            const bool isInt = (d.type & ~DEF_SAVEGLOBAL) == ev_entity;
-            if(struck && isInt)
-            {
-                continue; // (the blow's own entities: its hand's state, made twice)
-            }
-            for(int k = 0; k < w; k++)
-            {
-                agpNote(agpStats.fieldMax[i], agpStats.fieldCount[i], qc[d.ofs + k], now[d.ofs + k], isInt, "field", d);
-            }
-        }
-    }
-    agpStats.noting = false;
-    agpStats.struckDiffering += (struck && agpStats.differing != differedBefore) ? 1 : 0;
-    if(!struck && agpStats.differing != differedBefore && agpStats.contexts++ < 12)
-    {
-        // (where it happened: the humanoid's state then, as the pose left it)
-        edict_t* pr2 = AFE(g, vr_ag_prop2);
-        Con_Printf("agpose compare: context: %s weapon %g (two %d), act %g kind %g hand %g s %.3f hit %g, took %g, rl %g, "
-                   "aimw %g, kick %.3f, tug %d, readyw %g rdy %g, struck %d, flags %g, enemy %s\n",
-            PR_GetString(g->v.classname), agHas(p) ? p->v.weapon : -1.f, agHas(pr2) ? 1 : 0, AF(g, vr_ag_act),
-            AF(g, vr_ag_act_kind), AF(g, vr_ag_act_hand), agTime() - AF(g, vr_ag_act_at), AF(g, vr_ag_act_hit),
-            AF(g, vr_ag_took_at), AF(g, vr_agp_rl_at), AF(g, vr_ag_aimw), agTime() - AF(g, vr_ag_kick_at),
-            agHas(AFE(g, vr_ag_tug_pl)) ? 1 : 0, AF(g, vr_ag_readyw), AF(g, vr_agp_rdy), struck ? 1 : 0,
-            AG(vr_agp_flags), PR_GetString(PROG_TO_EDICT(g->v.enemy)->v.classname));
-    }
-    if(qcSend.got != nativeSend.got)
-    {
-        agpStats.sendMissing++;
-    }
-    else if(qcSend.got)
-    {
-        bool differs = false;
-        for(int i = 0; i < 14; i++)
-        {
-            const float d = static_cast<float>(fabs(qcSend.args[i] - nativeSend.args[i]));
-            differs = differs || d > 0.f;
-            agpStats.sendMax = d > agpStats.sendMax ? d : agpStats.sendMax;
-        }
-        if(differs && agpStats.sendDiffs == 0)
-        {
-            Con_Printf("agpose compare: MISMATCH message arguments\n");
-        }
-        agpStats.sendDiffs += differs ? 1 : 0;
-    }
-    return true;
-}
-
-// vr_agpose_compare: what vr_agpose_native 2 found since the last (then zeroed); its last line the verdict.
-void agposeCompareReport()
-{
-    AgpCompareStats& st = agpStats;
-    float worst = 0.f;
-    int values = 0, lines = 0;
-    const auto show = [&](const char* kind, const ddef_t* defs, const za::Vector<float>& mx, const za::Vector<int>& cnt) {
-        for(za::SizeT i = 0; i < mx.size(); i++)
-        {
-            if(cnt[i] == 0)
-            {
-                continue;
-            }
-            values += cnt[i];
-            worst = mx[i] > worst ? mx[i] : worst;
-            if(lines++ < 40)
-            {
-                Con_Printf("  %s %s: %d differ, largest %g\n", kind, PR_GetString(defs[i].s_name), cnt[i], mx[i]);
-            }
-        }
-    };
-    if(st.progs && st.progs == qcvm->progs)
-    {
-        show("global", qcvm->globaldefs, st.globalMax, st.globalCount);
-        show("field", qcvm->fielddefs, st.fieldMax, st.fieldCount);
-    }
-    const AgpCoverage& c = agpCov;
-    Con_Printf("vr_agpose_compare: through fists %d, melee %d, guns %d, two weapons %d (gun and blade %d), chainsaw %d, "
-               "punching %d, swinging %d, taking a weapon up %d (reaching %d), reloading %d, kicked %d, body turned %d, "
-               "keys %d, parry met %d, casts %d, shoves %d\n", c.fists, c.melee, c.gun, c.dual, c.gunBlade, c.saw, c.punch,
-        c.swing, c.took, c.reaching, c.reload, c.kick, c.body, c.keys, c.meet, c.cast, c.shove);
-    const bool pass = st.poses > 0 && worst <= 0.001f && st.sendMax <= 0.001f && st.sendMissing == 0;
-    Con_Printf("vr_agpose_compare: %d poses compared (%d with a blow struck: its own state only, %d of them "
-               "not comparable, its world changed by the blow twice; %d left to QuakeC), %d values differ (largest %g), message "
-               "arguments differ in %d (largest %g), %d sent by one only: %s\n",
-        st.poses, st.struck, st.struckDiffering, st.leftToQc, values, worst, st.sendDiffs, st.sendMax, st.sendMissing,
-        !pass ? "FAIL" : (values == 0 && st.sendDiffs == 0) ? "PASS exact" : "PASS within 0.001");
-    agpCov = AgpCoverage{};
-    st = AgpCompareStats{}; // (sized again at the next pose compared)
-}
-
-// float(entity g, entity p) agpose: VR_AGP_Pose by the engine (vr_agpose_native). FALSE: not done (QuakeC's to do).
+// float(entity g, entity p) agpose: VR_AGP_Pose by the engine. FALSE: not done (VR_AGP_PoseQC's to do: the cases listed
+// at the top of this file).
 void PF_agpose()
 {
     edict_t* g = G_EDICT(OFS_PARM0);
     edict_t* p = G_EDICT(OFS_PARM1);
-    const int mode = static_cast<int>(vr_agpose_native.value);
-    bool done = false;
     // (the dazzle shield's set for this pose, the engine's or QuakeC's: a melee weapon its kind's melee set, dazzletweak;
     // ROUND26.md "dazzle4"; PF_agposesend puts it back. Its right weapon a melee one: its pose class Melee, Melee2, Pole,
     // Saw or Two Melee, agkClass, as the Dazzle Studio picks the set it edits)
     dazzledata::setMeleeHint(agHas(g) && agHas(p) && agClass(p->v.weapon) == VR_AG_CLASS_MELEE);
     // (and its gun hand's tweak its weapon class's: dazzle6)
     dazzledata::setGunClassHint(agHas(g) && agpBound() ? static_cast<int>(agkClass(g, p)) : -1);
-    if(mode > 0 && agpBound())
-    {
-        done = mode >= 2 ? agpCompare(g, p) : agPose(g, p);
-    }
-    G_FLOAT(OFS_RETURN) = done ? 1.f : 0.f;
+    G_FLOAT(OFS_RETURN) = agpBound() && agPose(g, p) ? 1.f : 0.f;
 }
 
 #undef AF

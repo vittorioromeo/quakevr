@@ -1219,24 +1219,6 @@ void sendParticle2(const float* org, const float* dir, int preset, int count)
     particle2Message(org, dir, preset, count);
 }
 
-// vr_agpose_compare: vr_agpose_native 2's differences since the last (vr_builtins_agpose.inc).
-void agposeCompare_f()
-{
-    if(!sv.active)
-    {
-        Con_Printf("vr_agpose_compare: enter a map first\n");
-        return;
-    }
-    ServerVm vm;
-    agposeCompareReport();
-}
-
-// vr_agthink_compare: vr_qc_native_think's answers and comparisons since the last (vr_builtins_agthink.inc).
-void agthinkCompare_f()
-{
-    agthinkCompareReport();
-}
-
 // vr_forcegrab_grid_stats: the force grab's searches since the last (and resets them).
 void forcegrabGridStats_f()
 {
