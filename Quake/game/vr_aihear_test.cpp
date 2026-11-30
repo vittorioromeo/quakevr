@@ -32,6 +32,9 @@
 #include "console.h"
 #include "cmd.h"
 #include "cvar.h"
+#include "Zancle/Math/Atan2.hpp"
+#include "Zancle/Math/Cos.hpp"
+#include "Zancle/Math/Sin.hpp"
 
 #ifdef QVR_TESTS
 
@@ -344,7 +347,7 @@ void check (bool ok, const char *what)
 float yawTo (glm::vec3 from, glm::vec3 to)
 {
 	const glm::vec3 d = to - from;
-	return atan2f (d.y, d.x) * (180.0f / 3.14159265f);
+	return ZA_MATH_ATAN2F (d.y, d.x) * (180.0f / 3.14159265f);
 }
 
 void face (Ent m, float yaw)
@@ -516,7 +519,7 @@ void allyBegin ()
 	p.set (&qfields::flags, (float)((int)al_.flags0 | flGod));
 	al_.home = p->origin;
 	const float yaw = p->v_angle.y * (3.14159265f / 180.0f);
-	al_.fwd = glm::vec3 (cosf (yaw), sinf (yaw), 0.0f);
+	al_.fwd = glm::vec3 (ZA_MATH_COSF (yaw), ZA_MATH_SINF (yaw), 0.0f);
 	al_.side = glm::vec3 (-al_.fwd.y, al_.fwd.x, 0.0f);
 	allyStart (0);
 }
