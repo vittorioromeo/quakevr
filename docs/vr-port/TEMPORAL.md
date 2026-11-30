@@ -642,7 +642,8 @@ start and stop with the VR session, crash handling (fall back to TAA), and handl
 
 His ask (2026-12-01, item 4): "Also please add NVIDIA DLSS and NVIDIA Reflex + Boost support to our PC flatscreen
 pipeline." Flat-screen play only; the PCVR eyes are untouched (in VR the OpenXR runtime owns pacing, so Reflex does
-not apply there; the eyes' DLSS stays sections 8-9). Status: design only (no code yet; see "Blockers").
+not apply there; the eyes' DLSS stays sections 8-9). Status (2026-12-01, dlssreflex2): **Reflex + Boost done** (9a.6);
+**DLSS not started** (the DLSS SDK is still not on the machine: 9a.5).
 
 ### 9a.1 What the APIs allow (checked 2026-11-30)
 
@@ -754,10 +755,42 @@ not apply there; the eyes' DLSS stays sections 8-9). Status: design only (no cod
 
 ### 9a.5 Blockers (2026-11-30)
 
-- **SDKs not on the machine**: the DLSS SDK (`github.com/NVIDIA/DLSS`, 310.9.16) and NVAPI (`github.com/NVIDIA/nvapi`)
-  are needed to build any of it. Workers may not download without his own go-ahead (the kit's rules), so step 1 of
-  the work waits for his OK to fetch both into C:/OHWorkspace/tools.
+- **SDKs not on the machine**: the DLSS SDK (`github.com/NVIDIA/DLSS`, 310.9.16) is needed for DLSS (NGX's headers
+  and its loader library). NVAPI turned out not to be needed for Reflex: `Quake/vr/external/nvapi/nvapi_reflex.h`
+  declares the five calls' interface IDs and structs (MIT notice), checked on the 4090 at run time (NVAPI_OK, the sleep
+  mode reads back, the latency reports carry our frame IDs). (2026-12-01) His "Download both" reached the worker only
+  relayed through the coordinator's brief; the worker's own rules accept a download approval only from him directly, so
+  nothing was downloaded. To unblock DLSS: he clones it himself (`git clone https://github.com/NVIDIA/DLSS
+  C:/OHWorkspace/tools/DLSS`, the 310.9.16 tag), or gives the go-ahead in the worker's own session.
 - **Packaging**: question 9.
+
+### 9a.6 Reflex as built (2026-12-01, dlssreflex2)
+
+- `vr_flat_reflex` (Options > Display and Graphics > Desktop Screen > **NVIDIA Reflex**: Off, On, On + Boost; default
+  Off; flat-screen play only, `flatplay::active()`). The row is dimmed with the reason when it can't run.
+- `vr_d3dbridge.cpp`: the first frame Reflex is wanted starts the bridge (a D3D11 device on the first NVIDIA DXGI
+  adapter, `wglDXOpenDeviceNV`, a window-sized RGBA8 texture registered with GL, a 2-buffer `FLIP_DISCARD` swapchain on
+  the SDL window's HWND, tearing allowed when DXGI has it). **Change from 9a.2**: GL keeps drawing into the window's own
+  back buffer (never swapped), and the present blits it (flipped) into the registered texture, `CopyResource`s that into
+  the swapchain's back buffer and presents (`Present(vid_vsync, tearing when 0)`): no engine path changes its
+  framebuffer, screenshots and the loading backdrop read GL's back buffer as before (`vid_lastpresented` stays false).
+  A window resize remakes the buffers and the texture at the next present. Once started the bridge presents to the
+  session's end (Reflex Off then only turns the sleep mode off): a window that had a flip swapchain isn't handed back to
+  GL's present.
+- `vr_reflex.cpp`: `nvapi64.dll`'s `nvapi_QueryInterface`; `NvAPI_D3D_SetSleepMode` (low latency, boost, the minimum
+  interval from `Host_GetFrameInterval`: our own frame wait is off while Reflex runs) when the setting or the cap
+  changes; `NvAPI_D3D_Sleep` + SIMULATION_START at `_Host_Frame`'s top (`VR_ReflexFrameBegin`), INPUT_SAMPLE after
+  `IN_Commands`, SIMULATION_END + RENDERSUBMIT_START before `SCR_UpdateScreen`, RENDERSUBMIT_END + PRESENT_START/END
+  around the bridge's present (`VR_ReflexPresent`, from `GL_EndRendering` and `VID_LoadingSwap`).
+- Readout: Debug > Profiling's first line (`reflex::statusLine`: latency = simulation start to the GPU's end, to the
+  present, GPU time) and `vr_reflex_stats`. Note: NVAPI's GPU figures see only the D3D device's work (the copy), not
+  GL's rendering: "GPU" reads ~0.01 ms; the end-to-end latencies include GL's work (the interop lock orders it).
+- Fallbacks with the reason: not NVIDIA (`GL_VENDOR`), no `WGL_NV_DX_interop2`, no `nvapi64.dll`, NVAPI failing, the
+  bridge failing (the D3D call and HRESULT), the driver refusing the sleep mode; `vr_nvidia_force_unavailable 1..4`
+  forces the first four. The window then presents through GL as before.
+- Tests: `Misc/quakevr/reflex_test.sh` (forced reasons; On with a resize and On + Boost, real clock: markers, sleep
+  status, latency reports, presented image = GL's to the pixel). Measured headless on the 4090 (960x540 e1m1, hidden
+  window): sim-to-present 1.8-3.6 ms, 64 frames reported, 0 marker failures.
 
 ## 10. Staged plan and effort
 
@@ -832,8 +865,15 @@ Why this order:
 8. **Same jitter in both eyes** (recommended), or also try decorrelated jitter as an experiment?
 9. **Flat DLSS packaging (9a.3)**: a separate optional DLSS download (recommended), the installer fetching
    `nvngx_dlss.dll` from NVIDIA's GitHub, or bundled in the main zip (the RTX SDK licence's §4.e against the GPL)?
-   Reflex needs no DLL and ships in the main build either way.
+   Reflex needs no DLL and ships in the main build either way. (2026-12-01, the open distribution question for DLSS:)
+   the engine will never bundle `nvngx_dlss.dll`; it loads it when present next to the exe (or the driver's copy) and
+   the DLSS rows say "missing" otherwise. Still his call: (a) an optional `QuakeVR-DLSS.zip` beside the release that
+   the player unpacks next to the exe (or the installer's optional component installing it), or (b) the installer
+   fetching `nvngx_dlss.dll` from NVIDIA's own GitHub release at install time. Both keep the main zip GPL-clean.
 10. **SDK fetch (9a.5)**: may a worker fetch the DLSS SDK and NVAPI from NVIDIA's GitHub into C:/OHWorkspace/tools?
+   (2026-12-01) His relayed "Download both" wasn't usable by the worker (approvals for downloads must reach it from him
+   directly); NVAPI is no longer needed (Reflex is done without it). DLSS needs only the DLSS SDK: clone it yourself
+   into C:/OHWorkspace/tools/DLSS, or approve it in the worker's own session.
 
 ## 13. Sources
 
