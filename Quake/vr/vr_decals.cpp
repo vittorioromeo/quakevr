@@ -2049,7 +2049,9 @@ constexpr int worldReachPerfNone = 67108864;
 // pixels outside it skip the walk too (QVR_WORLD_VS_DECALREACH finds the face, QVR_WORLD_FS_DECALNEAR tests the box).
 // r_perf_off 134217728: no boxes, a reached face's every pixel walks (as questopt5-15; a measure).
 constexpr int worldReachPerfBox = 134217728;
-constexpr int worldReachPerfBits = worldReachPerfOff | worldReachPerfNone | worldReachPerfBox;
+// r_perf_off 268435456 (a measure: the reached faces' marks gone): every box empty, the shaders' reads and tests kept.
+constexpr int worldReachPerfEmpty = 268435456;
+constexpr int worldReachPerfBits = worldReachPerfOff | worldReachPerfNone | worldReachPerfBox | worldReachPerfEmpty;
 // A reached face in the buffer's table (the shader's layout: 8 words, sorted by `first` for the vertex shader's search).
 struct ReachFace
 {
@@ -2380,6 +2382,17 @@ void worldReachBuild()
     // (the vertex shader finds a vertex's face by its first vertex: a binary search)
     za::quickSort(worldReachTable.begin(), worldReachTable.end(),
         [](const ReachFace& a, const ReachFace& b) { return a.first < b.first; });
+    if(worldReachPerf & worldReachPerfEmpty)
+    {
+        for(ReachFace& f : worldReachTable)
+        {
+            for(int a = 0; a < 3; a++)
+            {
+                f.lo[a] = 1e9f;
+                f.hi[a] = -1e9f;
+            }
+        }
+    }
     worldReachUploadAll();
 }
 
