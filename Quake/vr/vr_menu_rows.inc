@@ -2406,6 +2406,8 @@ QVR_SLIDER_BYNAME(vr_menu_minor_alpha, "Page Footer Opacity", 0.2f, 1.f, 0.05f, 
     "How faint the Advanced section is (1: as the rest).")
 QVR_SLIDER_BYNAME(vr_menu_fold_time, "Fold Animation Time", 0.f, 0.5f, 0.01f, "%.2f s", noExt,
     "How long a section takes to fold or unfold (its rows slide and fade). 0: at once.")
+QVR_TOGGLE_BYNAME(vr_menu_smooth_scroll, "Smooth Scrolling",
+    "The settings pages' rows slide quickly to where a scroll puts them (the mouse wheel, the stick, the keys, the scroll bar dragged) instead of jumping. Its speed: the vr_menu_smooth_scroll_speed tunable.")
 QVR_SLIDER_BYNAME(vr_menu_wheel_scroll, "Mouse Wheel Scroll", 0.f, 1.f, 0.05f, "%.2f", noExt,
     "On a menu with a scroll bar, a notch of the mouse wheel scrolls the page by this part of the rows shown (the selection stays on the page). 0: the wheel moves the selection a row at a time.")
 QVR_SLIDER_BYNAME(vr_menu_big_hl_alpha, "Big Menu Bar Opacity", 0.02f, 0.5f, 0.02f, "%.2f", noExt,

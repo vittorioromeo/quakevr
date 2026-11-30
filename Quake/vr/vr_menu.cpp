@@ -1525,6 +1525,11 @@ struct MenuInstance
     HelpPaging helpPaging;
     RowsLeft rowsLeft;
     int scrollbarX{midPos + 188}; // where the scrollbar was drawn
+    // Smooth scrolling (vr_menu_smooth_scroll; scrollLag): the rows drawn this far (menu pixels) from where the scroll
+    // puts them, closing on 0; the page, its build and its scroll when last drawn, and when.
+    float scrollLag{0.f};
+    int lagPage{-1}, lagBuild{-1}, lagScroll{0};
+    double lagStepped{0.0};
 
     int resetArmedPage{-1};       // Reset This Page pressed once (the footer), on that page, then
     double resetArmedTime{0.0};
@@ -3171,6 +3176,58 @@ void stepFolds(int page, const za::Vector<Item>& list)
 [[nodiscard]] int visibleRows(const za::Vector<Item>& list)
 {
     return rowsFrom(list, ui().scrolls[ui().page]);
+}
+
+// Row i's top (pixels below listTop) with the list scrolled to `first`, a row above it too (negative: above the list).
+[[nodiscard]] int rowTopFrom(const za::Vector<Item>& list, int first, int i)
+{
+    if(i >= first)
+    {
+        return rowTop(list, first, i);
+    }
+    int y = rowGap(list, i);
+    for(int k = i; k < first; k++)
+    {
+        y -= rowGap(list, k) + rowHeight(list, k);
+    }
+    return y;
+}
+
+// Smooth scrolling (vr_menu_smooth_scroll; menulayout4, his item 12: "smooth (but fast) scrolling in the menus", on by
+// default): how far (menu pixels) the page's rows are drawn from where `scroll` puts them. A change of the scroll (the
+// wheel, the stick, the keys, the bar dragged, a row selected off the page) adds its distance (a page's height at most),
+// which closes on 0 at vr_menu_smooth_scroll_speed a second; another page, the page rebuilt or the setting off: 0.
+// Only the drawing lags: the scroll, the cursor and what a click takes are where the scroll puts them.
+[[nodiscard]] int scrollLag(const za::Vector<Item>& list, int scroll)
+{
+    MenuInstance& u = ui();
+    const float dt = CLAMP(0.f, static_cast<float>(realtime - u.lagStepped), 0.1f);
+    u.lagStepped = realtime;
+    const int n = static_cast<int>(list.size());
+    if(vr_menu_smooth_scroll.value == 0.f || u.page != u.lagPage || builds[u.page] != u.lagBuild || u.lagScroll > n ||
+        scroll > n)
+    {
+        u.scrollLag = 0.f;
+    }
+    else if(scroll != u.lagScroll)
+    {
+        int d = 0;
+        for(int k = q_min(scroll, u.lagScroll); k < q_max(scroll, u.lagScroll) && k < n; k++)
+        {
+            d += rowGap(list, k) + rowHeight(list, k);
+        }
+        const float most = static_cast<float>(q_max(listSpace(list), 8));
+        u.scrollLag = CLAMP(-most, u.scrollLag + static_cast<float>(scroll > u.lagScroll ? d : -d), most);
+    }
+    u.lagPage = u.page;
+    u.lagBuild = builds[u.page];
+    u.lagScroll = scroll;
+    u.scrollLag *= za::exp(-CLAMP(1.f, vr_menu_smooth_scroll_speed.value, 200.f) * dt);
+    if(za::fabs(u.scrollLag) < 0.5f)
+    {
+        u.scrollLag = 0.f;
+    }
+    return static_cast<int>(za::round(u.scrollLag));
 }
 
 // The rows the list's height holds (the scrollbar's track).
@@ -7406,17 +7463,39 @@ extern "C" void VR_Menu_Draw()
 
     // While the sticks' selection is on the corner's buttons, no row is selected (nor its help shown).
     const bool rowSelected = !menuui::toolbarFocused();
-    for(int i = scroll; i < n && i < scroll + rows; i++)
+    // Smooth scrolling (scrollLag): while the rows slide, those coming in drawn too, the list's part clipped.
+    const int lag = scrollLag(list, scroll);
+    int first = scroll, end = q_min(n, scroll + rows);
+    for(int y = 0; lag > 0 && first > 0 && y < lag;)
+    {
+        first--;
+        y += rowGap(list, first) + rowHeight(list, first);
+    }
+    for(int y = 0; lag < 0 && end < n && y < -lag; end++)
+    {
+        y += rowGap(list, end) + rowHeight(list, end);
+    }
+    if(lag != 0)
+    {
+        Draw_SetClipRect(glcanvas.left, static_cast<float>(l.listTop - 1), glcanvas.right - glcanvas.left,
+            static_cast<float>(listSpace(list) + 2));
+    }
+    for(int i = first; i < end; i++)
     {
         if(list[i].hidden || (list[i].kind != Item::Header && rowHeight(list, i) <= 0))
         {
             continue; // (folded, or left out by the filter panel)
         }
+        const int y = l.listTop + rowTopFrom(list, scroll, i) + lag;
         if(i == ui().flashRow && ui().flashPage == ui().page)
         {
-            drawFlash(list, i, l.listTop + rowTop(list, scroll, i));
+            drawFlash(list, i, y);
         }
-        drawItem(list[i], l.listTop + rowTop(list, scroll, i), rowOpen(list, i), rowSelected && i - list[i].partOf == cursor);
+        drawItem(list[i], y, rowOpen(list, i), rowSelected && i - list[i].partOf == cursor);
+    }
+    if(lag != 0)
+    {
+        Draw_ResetClipping();
     }
 
     if(int y, height; scrollbar(list, y, height))

@@ -2117,7 +2117,12 @@ void qvr::menu::filterTest_f()
                                           filterPanel.below));
         const bool best = !filterPanel.suggestions.empty() && filterPanel.suggestions[0].entry >= 0 &&
                           search.index[filterPanel.suggestions[0].entry].label == za::String{"Fold Animation Time"};
-        check(best && f.rows > 0, "the best suggestion: Fold Animation Time, in a submenu");
+        check(best && f.rows > 0,
+            va("the best suggestion: Fold Animation Time, in a submenu (\"%s\", %d rows)",
+                !filterPanel.suggestions.empty() && filterPanel.suggestions[0].entry >= 0
+                    ? search.index[filterPanel.suggestions[0].entry].label.cStr()
+                    : "",
+                f.rows));
         if(!best || f.rows <= 0)
         {
             finish();
@@ -3101,14 +3106,17 @@ bool qvr::menu::scroll(int rows)
 // vr_menu_quick_test (Debug > Tools; ROUND26.md, "menuquick"; his words 2026-11-30): the main menu's rows (Play Tutorial,
 // Go to Hub, Advanced Settings; VR Calibration only with VR on), the corner's buttons (each label its page's title; Console
 // only with VR on), and a long page's scrollbar (8 wide, inside its track, clear below the status box, lit hovered and
-// dragged). Run it flat (-flatscreenmode) and in the headset. Phases (each queues the next): start, main, page, bar,
-// hover, drag. vr_menu_status is put back. Ends with its verdict line.
+// dragged), a refused page's note under the breadcrumbs and smooth scrolling (menulayout4). Run it flat (-flatscreenmode)
+// and in the headset. Phases (each queues the next): start, main, page, bar, hover, drag, smooth, slide, settled,
+// instant. vr_menu_status and vr_menu_smooth_scroll are put back. Ends with its verdict line.
 namespace
 {
 struct QuickMenuTest
 {
     testkit::Tally tally;
     float status{1.f}; // vr_menu_status before it
+    float smooth{1.f}; // vr_menu_smooth_scroll before it (menulayout4)
+    int scroll{0};     // the page's scroll before a wheel notch
 };
 QuickMenuTest quickMenuTest; // seat-shared: a console test's tally, run from one console
 } // namespace
@@ -3120,6 +3128,16 @@ void qvr::menu::quickMenuTest_f()
     auto check = [&](bool ok, const char* what) { t.tally.check(ok, name, what); };
     const char* phase = Cmd_Argc() > 1 ? Cmd_Argv(1) : "start";
     const bool vr = vrActive();
+    // `next` queued after that many frames (a wait each).
+    const auto afterFrames = [](int frames, const char* next) {
+        char buf[512] = "";
+        for(int i = 0; i < frames; i++)
+        {
+            q_strlcat(buf, "wait\n", sizeof(buf));
+        }
+        q_strlcat(buf, next, sizeof(buf));
+        Cbuf_AddText(buf);
+    };
     const auto finish = [&] {
         Key_Event(K_MOUSE1, false);
         Cvar_SetValueQuick(&vr_menu_status, t.status);
@@ -3242,6 +3260,52 @@ void qvr::menu::quickMenuTest_f()
                   noted.listTop >= rowsBefore,
             va("the refused page's note under the trail (y %d, trail to %.1f), the rows under it (from %d, %d before)", noteTop,
                 crumbs, noted.listTop, rowsBefore));
+        // menulayout4 (his item 12): smooth scrolling, from the page's top.
+        Key_Event(K_MOUSE1, false);
+        t.smooth = vr_menu_smooth_scroll.value;
+        Cvar_SetValueQuick(&vr_menu_smooth_scroll, 1.f);
+        ui().scrolls[ui().page] = 0;
+        ui().cursors[ui().page] = firstSelectable(list);
+        Cbuf_AddText("vr_mock_mouse 0 0\n");
+        afterFrames(40, "vr_menu_quick_test smooth\n");
+        return;
+    }
+    // Smooth scrolling (scrollLag): at rest at the top; the wheel's notch: the rows drawn behind the scroll, sliding to
+    // it within 40 frames (vr_menu_smooth_scroll_speed 24: about 0.25 s); off: at once.
+    if(!strcmp(phase, "smooth"))
+    {
+        check(ui().scrolls[ui().page] == 0 && ui().scrollLag == 0.f, "smooth scrolling: at rest at the page's top");
+        t.scroll = ui().scrolls[ui().page];
+        const int cursorBefore = ui().cursors[ui().page];
+        (void)wheelScroll(list, 1);
+        Con_Printf("%s: a wheel notch: scroll %d -> %d, the cursor %d -> %d\n", name, t.scroll, ui().scrolls[ui().page],
+            cursorBefore, ui().cursors[ui().page]);
+        Cbuf_AddText("wait\nwait\nvr_menu_quick_test slide\n");
+        return;
+    }
+    if(!strcmp(phase, "slide"))
+    {
+        Con_Printf("%s: scrolled %d -> %d (of %d, the cursor on %d), the rows %.1f behind\n", name, t.scroll,
+            ui().scrolls[ui().page], maxScroll(list), ui().cursors[ui().page], ui().scrollLag);
+        check(ui().scrolls[ui().page] > t.scroll && ui().scrollLag > 0.5f,
+            "smooth scrolling: a wheel notch scrolls at once, the rows drawn sliding up behind it");
+        afterFrames(40, "vr_menu_quick_test settled\n");
+        return;
+    }
+    if(!strcmp(phase, "settled"))
+    {
+        Con_Printf("%s: settled at %d, the rows %.1f behind\n", name, ui().scrolls[ui().page], ui().scrollLag);
+        check(ui().scrollLag == 0.f, "smooth scrolling: the rows where the scroll puts them within 40 frames");
+        Cvar_SetValueQuick(&vr_menu_smooth_scroll, 0.f);
+        t.scroll = ui().scrolls[ui().page];
+        (void)wheelScroll(list, -1);
+        Cbuf_AddText("wait\nwait\nvr_menu_quick_test instant\n");
+        return;
+    }
+    if(!strcmp(phase, "instant"))
+    {
+        check(ui().scrolls[ui().page] < t.scroll && ui().scrollLag == 0.f, "smooth scrolling off: the rows jump at once");
+        Cvar_SetValueQuick(&vr_menu_smooth_scroll, t.smooth);
         finish();
     }
 }
