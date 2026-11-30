@@ -92,6 +92,7 @@
 	spawnflags(flags) =
 	[
 		2048 : "Teleport fog when it appears" : 0 : "With Appears when triggered: it arrives with a teleport flash. (The same bit as Not in Deathmatch.)"
+		8192 : "Rests where placed" : 0 : "Quake VR: a weapon, key or armour rests on what it is placed on (a table, a shelf) instead of floating Item Float Height (vr_item_float_height) over it."
 		16384 : "Appears when triggered" : 0 : "Invisible and not there until its targetname is triggered (Honey's trigger spawn)."
 	]
 ]
