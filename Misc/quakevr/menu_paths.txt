@@ -1914,6 +1914,7 @@ vr_smallgibs_brains|2|Small Gibs|Brain Chunks|Advanced Settings > Gore > Small G
 vr_smallgibs_grace|2|Small Gibs|Pass Through the Body|Advanced Settings > Gore > Small Gibs > Pass Through the Body
 vr_smallgibs_pass_inside|2|Small Gibs|Not Pushed Out of Bodies|Advanced Settings > Gore > Small Gibs > Not Pushed Out of Bodies
 vr_smallgibs_blow_burst|2|Small Gibs|Burst by Blows Meanwhile|Advanced Settings > Gore > Small Gibs > Burst by Blows Meanwhile
+vr_smallgibs_count_mult|2|Small Gibs|How Many Torn Out|Advanced Settings > Gore > Small Gibs > How Many Torn Out
 vr_smallgibs_max|2|Small Gibs|Most Lying About|Advanced Settings > Gore > Small Gibs > Most Lying About
 vr_smallgibs_time|2|Small Gibs|Last|Advanced Settings > Gore > Small Gibs > Last
 vr_smallgibs_destroy|2|Small Gibs|Can Be Destroyed|Advanced Settings > Gore > Small Gibs > Can Be Destroyed
@@ -4350,6 +4351,15 @@ vr_menu_grab_reach|2|Tunables|Menu Grab Reach|Advanced Settings > Debug > Tunabl
 vr_menu_grab_dist_min|2|Tunables|Menu Grab Dist Min|Advanced Settings > Debug > Tunables > Menu Grab Dist Min
 vr_menu_grab_dist_max|2|Tunables|Menu Grab Dist Max|Advanced Settings > Debug > Tunables > Menu Grab Dist Max
 vr_menu_grab_deadzone|2|Tunables|Menu Grab Deadzone|Advanced Settings > Debug > Tunables > Menu Grab Deadzone
+vr_menu_column_width|2|Tunables|Menu Column Width|Advanced Settings > Debug > Tunables > Menu Column Width
+vr_menu_column_fill|2|Tunables|Menu Column Fill|Advanced Settings > Debug > Tunables > Menu Column Fill
+vr_menu_column_border|2|Tunables|Menu Column Border|Advanced Settings > Debug > Tunables > Menu Column Border
+vr_menu_column_gap|2|Tunables|Menu Column Gap|Advanced Settings > Debug > Tunables > Menu Column Gap
+vr_menu_bindpanel_max_width|2|Tunables|Bindings Panel Max Width|Advanced Settings > Debug > Tunables > Bindings Panel Max Width
+vr_menu_bindpanel_max_height|2|Tunables|Bindings Panel Max Height|Advanced Settings > Debug > Tunables > Bindings Panel Max Height
+vr_menu_kofi_glow|2|Tunables|Ko-fi Glow|Advanced Settings > Debug > Tunables > Ko-fi Glow
+vr_menu_kofi_pulse|2|Tunables|Ko-fi Pulse|Advanced Settings > Debug > Tunables > Ko-fi Pulse
+vr_menu_kofi_scale|2|Tunables|Ko-fi Scale|Advanced Settings > Debug > Tunables > Ko-fi Scale
 vr_worn_backpack_lift_hold|2|Tunables|Worn Backpack Lift Hold|Advanced Settings > Debug > Tunables > Worn Backpack Lift Hold
 vr_worn_backpack_lift_stiffness|2|Tunables|Worn Backpack Lift Stiffness|Advanced Settings > Debug > Tunables > Worn Backpack Lift Stiffness
 vr_climb_prop_pull|2|Tunables|Light Prop Pull|Advanced Settings > Debug > Tunables > Light Prop Pull
@@ -6120,6 +6130,8 @@ vr_debug_screen_offhand|2|Debug - Reports|Off Hand's Ammo Screen|Advanced Settin
 |2|Debug - Reports|Network: Control Reply Budget|Advanced Settings > Debug > Reports > Network: Control Reply Budget
 |2|Debug - Reports|Network: Players Seen|Advanced Settings > Debug > Reports > Network: Players Seen
 |2|Debug - Reports|Splitscreen: Join Screen|Advanced Settings > Debug > Reports > Splitscreen: Join Screen
+vr_coop_flatseat|2|Debug - Reports|Local Co-op: Flat-Screen Player|Advanced Settings > Debug > Reports > Local Co-op: Flat-Screen Player
+|2|Debug - Reports|Local Co-op: Mixed Seats Test|Advanced Settings > Debug > Reports > Local Co-op: Mixed Seats Test
 |2|Debug - Reports|Splitscreen: Join a Seat (Pad 1)|Advanced Settings > Debug > Reports > Splitscreen: Join a Seat (Pad 1)
 |2|Debug - Reports|Splitscreen: Leave the Last Seat|Advanced Settings > Debug > Reports > Splitscreen: Leave the Last Seat
 |2|Debug - Reports|Splitscreen: Seats Status|Advanced Settings > Debug > Reports > Splitscreen: Seats Status

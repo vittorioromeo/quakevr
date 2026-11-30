@@ -4,6 +4,7 @@
 #include "game_funcs.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "vr_cvars.hpp"
 
 namespace
 {
@@ -7464,6 +7465,8 @@ float VR_SmallGib_Mult (int e, float xBrains)
 float VR_SmallGib_Times (float n, float mult)
 {
 	QCPP_ENTERF(1627, 4);
+	// (qcidiom1: the platform's share too, vr_smallgibs_count_mult: the Standalone preset's 0.6, questspikes2)
+	mult *= qvr::vr_smallgibs_count_mult.value;
 	// if(n <= 0 || mult <= 0)
 	if ((n <= 0.0f) || (mult <= 0.0f))
 	{
