@@ -27,6 +27,10 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "wad.h"
 #include "keys.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 enum m_state_e {
 	m_none,
 	m_main,
@@ -133,5 +137,8 @@ void M_DrawPlaque (int x, int y); // QVR: the Quake VR banner where Quake's plaq
 void M_DrawCheckbox (int x, int y, float value);
 void M_DrawTextBox (int x, int y, int width, int lines);
 
+#ifdef __cplusplus
+}
+#endif
 #endif	/* _QUAKE_MENU_H */
 

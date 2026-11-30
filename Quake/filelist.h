@@ -23,6 +23,10 @@ See the GNU General Public License for more details.
 #include "q_stdinc.h"
 #include "q_limits.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef struct filelist_item_s
 {
 	char			name[MAX_QPATH];
@@ -107,4 +111,7 @@ void Modlist_ShutDown (void);
 
 void M_CheckMods (void);
 
+#ifdef __cplusplus
+}
+#endif
 #endif /* FILELIST_H */

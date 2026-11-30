@@ -24,6 +24,10 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 #include "q_stdinc.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 int	CDAudio_Init (void);
 int	CDAudio_Play (byte track, qboolean looping);
 	/* returns 0 for success, -1 for failure. */
@@ -33,5 +37,8 @@ void	CDAudio_Resume (void);
 void	CDAudio_Shutdown (void);
 void	CDAudio_Update (void);
 
+#ifdef __cplusplus
+}
+#endif
 #endif	/* __CDAUDIO_H */
 

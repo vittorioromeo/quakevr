@@ -26,6 +26,10 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "cvar.h"
 #include "vid.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 // screen.h
 
 void SCR_Init (void);
@@ -142,5 +146,8 @@ extern	hudstyle_t	hudstyle;
 
 extern int scr_tileclear_updates; //johnfitz
 
+#ifdef __cplusplus
+}
+#endif
 #endif	/* _QUAKE_SCREEN_H */
 

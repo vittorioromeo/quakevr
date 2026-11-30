@@ -22,9 +22,16 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifndef _QUAKE_CRC_H
 #define _QUAKE_CRC_H
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* crc.h */
 
 unsigned short CRC_Block (const void *start, int count); //johnfitz -- texture crc
 
+#ifdef __cplusplus
+}
+#endif
 #endif	/* _QUAKE_CRC_H */
 

@@ -34,6 +34,10 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "render.h"
 #include "q_sound.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 // client.h
 
 typedef struct
@@ -595,5 +599,8 @@ void TraceLine (vec3_t start, vec3_t end, vec3_t impact);
 void Chase_UpdateForClient (void);	//johnfitz
 void Chase_UpdateForDrawing (void);	//johnfitz
 
+#ifdef __cplusplus
+}
+#endif
 #endif	/* _CLIENT_H_ */
 

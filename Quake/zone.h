@@ -25,6 +25,10 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 #include "q_stdinc.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /*
  Memory (QVR: every allocation is a block of the heap, mimalloc's; the API names three lifetime groups over it, plus
  a scratch stack. zone.c, archive/ROUND25.md "nozone", "nohunk")
@@ -47,15 +51,9 @@ Temp_???  Per-frame scratch: a stack of reused chunks for short-lived lists, wit
 void Memory_Init (void);
 void Memory_InitCvars (void); // QVR: vr_zone_threadcheck (after Cvar_Init)
 
-#ifdef __cplusplus
-extern "C" {
-#endif
 void Z_Free (void *ptr);			// QVR: Z_Free (NULL) does nothing
 void *Z_Malloc (int size);			// returns 0 filled memory
 char *Z_Strdup (const char *s);
-#ifdef __cplusplus
-}
-#endif
 
 void *Hunk_Alloc (int size); // returns 0 filled memory
 void *Hunk_AllocName (int size, const char *name); // returns 0 filled memory
@@ -101,5 +99,8 @@ void Cache_Usage (size_t *used, size_t *peak, int *entries); // QVR: vr_limits
 
 void Cache_Report (void);
 
+#ifdef __cplusplus
+}
+#endif
 #endif	/* __ZZONE_H */
 
