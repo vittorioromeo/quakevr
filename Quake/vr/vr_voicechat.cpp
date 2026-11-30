@@ -77,6 +77,7 @@ constexpr double meterLevelFloor = -50.0, meterLevelSpan = 30.0; // dBFS: denois
 // Automatic Gain (vr_voicechat_agc, voicemic2): a voice brought to about -18 dBFS RMS (Discord's and Windows' test
 // level), boosted up to 24 dB (a quiet headset microphone at -40 dBFS), cut up to 12 dB, peaks kept under -1 dBFS.
 constexpr float agcTargetDb = -18.f;
+constexpr int fecLossPercent = 5; // Opus's in-band FEC, for this much loss (0: off): at 10% Opus fell back to wideband (8 kHz) at 24 kbit/s, at 5% it keeps the full band for the same bytes (voicemic2; the relay's copies cover the rest)
 constexpr float agcMostBoostDb = 24.f, agcMostCutDb = -12.f;
 constexpr float agcUpDbPerSecond = 6.f, agcDownDbPerSecond = 30.f;
 constexpr float agcPeakCeiling = 0.89f;
@@ -598,19 +599,19 @@ void queueFrame(const unsigned char* data, int len, za::U8 flags)
 }
 
 // A talk spurt starts: the encoder fresh, at the bitrate asked for.
-void configureEncoder(OpusEncoder* enc, int bitrate)
+void configureEncoder(OpusEncoder* enc, int bitrate, int lossPercent)
 {
     opus_encoder_ctl(enc, OPUS_RESET_STATE);
     opus_encoder_ctl(enc, OPUS_SET_BITRATE(bitrate));
     opus_encoder_ctl(enc, OPUS_SET_SIGNAL(OPUS_SIGNAL_VOICE));
     opus_encoder_ctl(enc, OPUS_SET_COMPLEXITY(5));
-    opus_encoder_ctl(enc, OPUS_SET_INBAND_FEC(1));
-    opus_encoder_ctl(enc, OPUS_SET_PACKET_LOSS_PERC(10));
+    opus_encoder_ctl(enc, OPUS_SET_INBAND_FEC(lossPercent > 0 ? 1 : 0));
+    opus_encoder_ctl(enc, OPUS_SET_PACKET_LOSS_PERC(lossPercent));
 }
 
 void startSpurt()
 {
-    configureEncoder(cap.enc, za::clamp(static_cast<int>(vr_voicechat_bitrate.value), 8000, 64000));
+    configureEncoder(cap.enc, za::clamp(static_cast<int>(vr_voicechat_bitrate.value), 8000, 64000), fecLossPercent);
     cap.spurts++;
 }
 
@@ -1926,7 +1927,7 @@ double resamplerResponse(bool linear, double* gain)
 
 // The multi-tone signal (level 0.5) through Opus as voice chat sends it at `bitrate`: each tone's gain (dB) into `gain`;
 // the bandwidth Opus chose and the frames' average bytes out.
-void codecResponse(int bitrate, double* gain, int& bandwidth, double& bytes)
+void codecResponse(int bitrate, int lossPercent, double* gain, int& bandwidth, double& bytes)
 {
     constexpr int frames = 50, window = 4800;
     int err = 0;
@@ -1940,7 +1941,7 @@ void codecResponse(int bitrate, double* gain, int& bandwidth, double& bytes)
         opus_decoder_destroy(dec);
         return;
     }
-    configureEncoder(enc, bitrate);
+    configureEncoder(enc, bitrate, lossPercent);
     za::Vector<float>& out = selftestScratch.out;
     out.clear();
     float frame[frameSamples];
@@ -2018,17 +2019,30 @@ void qualityCheck_f()
     const int bitrate = za::clamp(static_cast<int>(vr_voicechat_bitrate.value), 8000, 64000);
     int bw = 0, oldBw = 0;
     double bytes = 0.0, oldBytes = 0.0;
-    codecResponse(24000, old, oldBw, oldBytes);
-    codecResponse(bitrate, gain, bw, bytes);
+    codecResponse(24000, 10, old, oldBw, oldBytes); // (before voicemic2)
+    codecResponse(bitrate, fecLossPercent, gain, bw, bytes);
+    // (the other choices, for comparison: the bandwidth Opus keeps against the bytes a frame)
+    for(const int rate : {16000, 20000, 24000, 28000, 32000})
+    {
+        for(const int loss : {10, 5, 0})
+        {
+            int vbw = 0;
+            double vbytes = 0.0;
+            double vgain[multiToneCount];
+            codecResponse(rate, loss, vgain, vbw, vbytes);
+            Con_Printf("%s: opus %d bit/s, FEC for %d%% loss: %s, %.0f bytes a frame, 10 kHz %+.1f dB\n", qualityName, rate, loss,
+                bandwidthName(vbw), vbytes, vgain[9]);
+        }
+    }
     for(int k = 0; k < multiToneCount; k++)
     {
-        Con_Printf("%s: opus %5.0f Hz: %+.1f dB at %d bit/s (%+.1f dB at 24000)\n", qualityName, multiTones[k], gain[k], bitrate, old[k]);
+        Con_Printf("%s: opus %5.0f Hz: %+.1f dB at %d bit/s (%+.1f dB before: FEC for 10%% loss)\n", qualityName, multiTones[k], gain[k], bitrate, old[k]);
     }
     Con_Printf("%s: opus %d bit/s: %s, %.0f bytes a frame; 24000: %s, %.0f bytes\n", qualityName, bitrate, bandwidthName(bw), bytes,
         bandwidthName(oldBw), oldBytes);
     t.check(bw == OPUS_BANDWIDTH_FULLBAND, qualityName, "Opus at vr_voicechat_bitrate keeps the full band");
-    t.check(bytes > 0.0 && bytes <= maxFrameBytes, qualityName, "its frames fit a voice frame (160 bytes)");
-    t.check(gain[9] > -12.0, qualityName, "10 kHz through Opus (within 12 dB: 24000's wideband lost it, -78 dB)");
+    t.check(bytes > 0.0 && bytes <= 80.0, qualityName, "its frames no bigger than before (80 bytes: the relay's 8000 B/s budget holds two talking)");
+    t.check(gain[9] > -6.0, qualityName, "10 kHz through Opus (within 6 dB: FEC for 10% loss lost it, -78 dB)");
 
     float db = 0.f;
     const float quiet = agcRun(db, -40.f, true, 5.0);

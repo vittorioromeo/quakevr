@@ -394,7 +394,7 @@ QVR_CVAR(vr_voicechat, "1", CVAR_ARCHIVE)         // multiplayer: voice chat (yo
 QVR_CVAR(vr_voicechat_mode, "0", CVAR_ARCHIVE)    // voice chat: 0 push-to-talk (+vr_voicechat, or the off hand's upper button at the mouth with Voice Notes off), 1 voice activation (sent while RNNoise hears a voice, vr_voicechat_vad)
 QVR_CVAR(vr_voicechat_vad, "0.6", CVAR_ARCHIVE)   // voice activation's threshold: RNNoise's voice probability (0..1); noise suppression off: the level, 0 at -50 dBFS .. 1 at -20 dBFS
 QVR_CVAR(vr_voicechat_denoise, "1", CVAR_ARCHIVE) // voice chat: your microphone's noise suppressed (RNNoise) before it is sent
-QVR_CVAR(vr_voicechat_bitrate, "32000", CVAR_ARCHIVE) // voice chat: Opus's bitrate, bit/s (8000-64000; 32000 the least at which Opus keeps the full band with its loss protection on, voicemic2)
+QVR_CVAR(vr_voicechat_bitrate, "24000", CVAR_ARCHIVE) // voice chat: Opus's bitrate, bit/s (8000-64000; full band from 20000 up)
 QVR_CVAR(vr_voicechat_mic_gain, "1", CVAR_ARCHIVE) // voice chat: your microphone's gain (0-4)
 QVR_CVAR(vr_voicechat_agc, "1", CVAR_ARCHIVE)     // voice chat: Automatic Gain, your voice brought to about -18 dBFS (a quiet microphone up to 24 dB louder, a loud one up to 12 dB quieter; held while you are silent) after Microphone Gain; 0 off (voicemic2)
 QVR_CVAR(vr_voicechat_volume, "1", CVAR_ARCHIVE)  // voice chat: the others' voices' volume (0-2; each player's own: vr_voicechat_player_volume, vr_voicechat_mute)

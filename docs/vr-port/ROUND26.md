@@ -10312,12 +10312,14 @@ Changes:
   voiced frame's RMS moved toward -18 dBFS (6 dB/s up, 30 dB/s down, +24/-12 dB at most), held while nobody talks (RNNoise's
   voice probability >= 0.6, or the RMS over -50 dBFS with Noise Suppression off), cut at once to keep peaks under -1 dBFS,
   ramped across each frame. Not applied to the test tone (the tests' levels). Same gained frame is sent and looped.
-- Opus: `vr_voicechat_bitrate` 24000 -> 32000. At 24000 with in-band FEC and 10% loss Opus dropped to wideband (8 kHz:
-  10 kHz -78 dB); at 32000 it keeps fullband (96 bytes a frame on the tones, under the 160 limit; mp_voice up 2.4 kB/s).
-  40000 was tried: no clearer gain on tones, 116 bytes. Encoder settings in `configureEncoder`.
+- Opus: in-band FEC now for 5% loss (was 10%; `fecLossPercent`, `configureEncoder`), bitrate kept at 24000. With 10% the
+  FEC's share made Opus fall back to wideband (8 kHz: 10 kHz -78 dB) for the others' voices; with 5% it keeps fullband for
+  the same bytes (75 a frame on the tones, 73 before). 32000 with 10% (fullband, 96 bytes) was tried first: two talking
+  then overran the relay's 8000 B/s budget (mp_voice's "two talking" 0.87 of C's frames, needs 0.9). The check prints
+  the table (16000-32000 bit/s, FEC for 10/5/0%).
 - Capture was already 48 kHz mono S16 from SDL (it converts from the device's own rate); not changed.
 Tests: `vr_voicechat_quality_check` (Debug > Reports, "Check Voice Sound Quality"; offline, no sound): the resampler's
-response and images (and the old one's), Opus's bandwidth and response at the bitrate and at 24000, Automatic Gain
+response and images (and the old one's), Opus's bandwidth and response (and before's), Automatic Gain
 (-40 dBFS voice to -18 in 5 s, held through 5 s of silence, -6 dBFS brought down to -18 in 1 s, a peak kept under -1 dBFS),
 voice channels told apart: 10/0. vr_voicechat_selftest 24/0, voicemic_test.sh 4/0, mp_voice 27/0.
 menu_paths.txt regenerated.
