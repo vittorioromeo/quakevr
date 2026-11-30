@@ -25,6 +25,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+extern "C" cvar_t sv_perf_off; // world.c (questopt5: the speed-ups off by bit, for A/B)
+
 using namespace qvr;
 
 namespace
@@ -1126,20 +1128,92 @@ void write()
     parse();
 }
 
-[[nodiscard]] bool shippedRow(int code, agpose::Key& out)
+// shippedRow's index (questopt5-6): each code's first row, sorted by code, made at the first lookup (the table is fixed):
+// a binary search instead of a walk of the 466 rows (~41 KB; a code with no row walked them all) for each of the armed
+// humanoids' key lookups, ~4 of agpose's ~8 us a call on the PC in ad_sepulcher. sv_perf_off 1024: the walk.
+struct ShippedAt
 {
-    for(const ShippedRow& r : shipped)
+    int code;
+    int row;
+};
+constexpr int shippedCount = static_cast<int>(sizeof(shipped) / sizeof(shipped[0]));
+ShippedAt shippedIndex[shippedCount]; // seat-shared: a fixed table's index (the same for every seat)
+int shippedIndexed = -1;              // seat-shared: its count; -1 not made yet
+
+void makeShippedIndex()
+{
+    shippedIndexed = 0;
+    for(int r = 0; r < shippedCount; r++)
     {
-        if(r.code == code && r.code >= 0)
+        const int code = shipped[r].code;
+        if(code < 0)
         {
-            for(int i = 0; i < agpose::NumParts * 3; i++)
+            continue;
+        }
+        // (insertion by code; a code already in keeps its first row, as the walk found it)
+        int at = shippedIndexed;
+        while(at > 0 && shippedIndex[at - 1].code > code)
+        {
+            at--;
+        }
+        if(at > 0 && shippedIndex[at - 1].code == code)
+        {
+            continue;
+        }
+        for(int i = shippedIndexed; i > at; i--)
+        {
+            shippedIndex[i] = shippedIndex[i - 1];
+        }
+        shippedIndex[at] = {code, r};
+        shippedIndexed++;
+    }
+}
+
+[[nodiscard]] int shippedRowOf(int code)
+{
+    if(static_cast<int>(sv_perf_off.value) & 1024)
+    {
+        for(int r = 0; r < shippedCount; r++)
+        {
+            if(shipped[r].code == code && code >= 0)
             {
-                out.v[i / 3][i % 3] = r.v[i];
+                return r;
             }
-            return true;
+        }
+        return -1;
+    }
+    if(shippedIndexed < 0)
+    {
+        makeShippedIndex();
+    }
+    int lo = 0, hi = shippedIndexed;
+    while(lo < hi)
+    {
+        const int mid = (lo + hi) / 2;
+        if(shippedIndex[mid].code < code)
+        {
+            lo = mid + 1;
+        }
+        else
+        {
+            hi = mid;
         }
     }
-    return false;
+    return lo < shippedIndexed && shippedIndex[lo].code == code ? shippedIndex[lo].row : -1;
+}
+
+[[nodiscard]] bool shippedRow(int code, agpose::Key& out)
+{
+    const int r = shippedRowOf(code);
+    if(r < 0)
+    {
+        return false;
+    }
+    for(int i = 0; i < agpose::NumParts * 3; i++)
+    {
+        out.v[i / 3][i % 3] = shipped[r].v[i];
+    }
+    return true;
 }
 
 // The rifle's (Gun's) code for a gun category's (the same kind, pose and phase); -1 for any other class, and for the
