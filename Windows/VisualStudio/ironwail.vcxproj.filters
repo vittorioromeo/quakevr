@@ -411,6 +411,9 @@
     <ClInclude Include="..\..\Quake\q_gl.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\Quake\q_gltypes.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\Quake\q_endian.h">
       <Filter>Header Files</Filter>
     </ClInclude>
