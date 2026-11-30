@@ -13110,3 +13110,31 @@ switch to 3?" he answered "Switch to 3." QUEST_OPTIMISATIONS.md's note updated. 
   keytip_test 2/0.
 - Open: the playtest's room 8 gate (`weapons`: shotgun from the bench, shells, the range) still fails in the mock
   (walks on stuck at 4772 291 after the range; archive/ROUND25.md "testfix" had it open); not looked into here.
+
+## tutfix2: the tutorial playtest plays start to end, 51 of 51 gates (branch agent/tutfix2, 2026-12-01)
+
+- **Room 8 (stuck at 4772 291): the range was never cleared, so its exit door (r8_open) stayed shut.** No map fault:
+  the playtest's route was stale. (1) The gun, left where the grip took it (reaching over the bench), was dragged along
+  the bench top by the walk to the shells and flung a box off it; the off hand then could not reach the far box, the
+  pouch stayed empty, nothing was loaded. Now the gun is lifted and brought in to the body first. (2) The shots came
+  from the hip (1 m up) into the counter's top: now aimed from the shoulder (`0.15 1.45 -0.4`). (3) A far target (600
+  units) can keep 2 of its 10 health after a shot's spread: both boxes are taken (40 shells), each target shot twice,
+  then once more. (4) The second box: the mock's `vr_mock_hand_to <hand> nearest <class>` found the first box, already
+  in the pack (a taken pickup stays, undrawn and not solid): it now skips those (`vr_backend_mock.cpp handToNearest`).
+  The hand loading itself worked (`reload:` lines: pairs, the gun full at 8). Bench load 4 pairs (8 was 4 dropped).
+- **Later gates (all the playtest's route, no map change):** the flashlight is taken at its belt slot (`vr_mock_hand_to
+  off torch`; the fixed reach was e1m1's); the axe is thrown from 90 off room 12b's wall (from 125, 370 u/s at 58
+  degrees, it went over the target); GRENADE pressed from in reach (y -396, was -420: only SPIKE was ever pressed, by
+  the walk); the armour taken from its table's front (1600 -1334, was 1640 -1320: out of reach) at its box's middle
+  (its box is 3-17 over its origin); lesson 13's grunt met at the bridge's west end, not chased (a chase followed him
+  over the bridge's edge into the deadly pit; god mode kept the player there); the SWIMMING button is a world menu
+  panel since tutpanels: its Swimming row clicked (`vr_worldui_point 2 0.3 0.4`; check `"vr_swim" is "0"`); the
+  arena 50 rounds (was 30).
+- **The mock's nearest monster is never a `vr_dummy`** (it never dies): between the arena's waves the room 12b dummy,
+  nearer through the wall, drew the walk out of the arena (it got out by its door: not looked into whether that door
+  was open by design between waves; in the passing run he stayed in).
+- `vrtutorial_playtest.py --to GATE` ends after that gate (one gate: `--from G --to G`); room 8 marks each shot
+  (`PT weapons shotN`) and prints the reload state (`vr_reload_debug` on for that gate only).
+- Tests: the whole playtest, VR mock, `--god --seed 1`: 51 of 51 gates (locomotion .. arena, hub loaded). Flat: the
+  playtest has no flat mode (the mock drives hands); the changes are the script's and the mock's, nothing flat plays
+  through. collectfx_test 9/0, keytip_test 2/0 (the mock's `nearest` users).
