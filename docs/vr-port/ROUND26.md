@@ -11488,3 +11488,15 @@ spawn (nothing happens, no console error)."
   `toolgun_honeytree`.
 - Open: a remote client in an AD map reads its own `vr_ad_rules` (0), so it would add the torch light and particles to
   AD's fires there too (listen and single player are right).
+
+## windows.h behind one platform TU (branch agent/includes10, 2026-11-30)
+
+His ask (words 2026-12-01, item 4): "extract it to a bespoke lightweight header that isolates the platform-specific code
+behind a single TU, with an API that doesn't expose any platform-specific type." `Quake/vr/vr_platform.h` (`qvr::plat`,
+plain types) with `vr_platform_win.cpp` / `vr_platform_posix.cpp`: libraries, process and thread times, COM init, the
+frame cap's high-resolution timer, file identity, folder change notifications, the SEH guarded call and guard page, the
+foreground window, local time, shell "open", the wgl context's handles, registry strings. 15 TUs off windows.h (50 -> 36;
+q_windows.h 36 -> 22): the OpenXR backend header (the Win32 binding is now vr_backend_openxr.cpp's alone), startup, voice
+chat and notes, bench, renderdoc, fscache, audio_cmds, xr_stall, modelwatch, doom, sleep. Build only (his rule for
+include work): Release and Android. Numbers and what still needs windows.h: BUILD_SPEED.md, "windows.h behind
+vr_platform.h".
