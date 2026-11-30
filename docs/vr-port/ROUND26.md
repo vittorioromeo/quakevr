@@ -12403,6 +12403,34 @@ the heel a bit inwards. Also add damage/push/stamina multipliers for jumping kic
   stamina 7.20/6.00 (1.2x). `shots`: side and first-person frames (Misc/quakevr/flat_kick_strip.py makes the strip).
   vr_flat_kick_test 14/0, vr_flat_kick_hit_test 17/0. Scene `flatkick_jump`.
 
+## embedghost: a gun stuck by its bayonet no longer leaves a ghost gun in the hand; a held stuck revolver opens visibly (branch agent/embedghost, 2026-11-30)
+
+His words (vrtesthall_2026-11-30_17-36-25): "if I have a super shotgun with an attached bayonet and I embed it into an enemy
+or the training dummy and then I press the eject button to break it open, then ... some sort of ghost super shotgun
+appears in my hand that I cannot fire"; (17-43-51) the heavy revolver: "visually the cylinder will not open ... if I press it
+again, then the cylinder will open, but then there will be a ghost revolver spawned in my hand".
+
+- Cause: a stuck gun's frame runs on the empty hand that holds it (vr_propfire.cpp: VR_PropFire_Begin swaps the gun's
+  weapon, flags, record and frame onto the hand, End puts the hand's back). Whatever ran in between and called
+  VR_Reload_AmmoChanged (W_SetCurrentAmmo: the SSG broken open, a revolver's shells out, a magazine out) set the hand's
+  .weaponmodel from the weapon it then had: the stuck gun's model stayed on the empty hand (weapon 0, model v_shot2.mdl, as
+  his note's context shows), drawn as a second gun that could not fire, kept after letting go. End now puts the hand's own
+  model back too (pfireHandModel, per hand), so every bracketed action (VR eject/open, the SSG frame, flat R, firing) is
+  covered at once.
+- The revolver: its cylinder state lives on the hand (.vr_rv_hud, STAT_QVR_REVOLVER*), and the view drew it in parts only
+  on the hand's own weapon, never on the stuck world entity: the first press opened it unseen. vr_view.cpp
+  embeddedRevolverParts: the entity the hand holds stuck (STAT_QVR_EMBED*), a revolver, is drawn in the hand's revolver parts
+  (swung out, chambers, turn) in place of itself (its own RevolverDrawn per hand; its blood keyed to it: gunPartsOf/Source).
+  The SSG already drew open where stuck (U_QVR_SSGOPEN off the prop's flags).
+- Audit: every bayonet gun (shotgun, SSG, nailgun, thunderbolt, burst rifle, laser rifle, revolver, GL, prox, RL) stuck
+  in VR, eject pressed twice, let go: no ghost. The magazine guns' eject does nothing while stuck (no magazine out; not a
+  ghost, a feature not there). Probe: weapondrawnpose(p, hand, 60) = '<stuck revolver swing drawn> <its entity> <a gun
+  drawn in the hand>'.
+- Test vr_systems_test 22 (vr_embedghost_test.cpp, Debug > Systems Tests > Stuck Bayonet Guns: Eject, No Ghost; any open
+  floor, vrtesthall): 93/0; with End's restore taken out the SSG fails 4 checks (the ghost: v_shot2.mdl on the hand).
+- Not mine, failing the same without this change: vr_embed_test 79/84 (attach_test.sh) "picked up by the hand: the same
+  record", "the super shotgun stuck: broken open where it is by its B (flags 128)" and the round put in while stuck;
+  attachmenu_test 3 (mount offsets). Not looked into.
 ## Hands steady on fast-swinging ropes and chains (branch agent/ropejitter, 2026-12-01)
 
 His VR note (start, 2026-11-30 17:04): "sometimes the hands and arms jitter a little bit, and sometimes they get

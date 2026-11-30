@@ -3084,6 +3084,9 @@
     <ClInclude Include="..\..\Quake\game\gview\vr_embedfire_test.h">
       <Filter>Game</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\Quake\game\gview\vr_embedghost_test.h">
+      <Filter>Game</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\Quake\game\gview\vr_embedhold.h">
       <Filter>Game</Filter>
     </ClInclude>
@@ -4558,6 +4561,9 @@
       <Filter>Game</Filter>
     </ClCompile>
     <ClCompile Include="..\..\Quake\game\vr_embedfire_test.cpp">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\Quake\game\vr_embedghost_test.cpp">
       <Filter>Game</Filter>
     </ClCompile>
     <ClCompile Include="..\..\Quake\game\vr_embedhold.cpp">

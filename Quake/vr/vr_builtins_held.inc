@@ -312,6 +312,23 @@ void PF_weapondrawnpose()
         progs::returnVec(what == 57 ? sh : what == 58 ? el : hd);
         return;
     }
+    if(what == 60)
+    {
+        // weapondrawnpose(p, hand, 60) (embedghost): the local player's `hand` as this listen server's own view drew it: '<its
+        // stuck heavy revolver's crane swing, degrees, drawn in its parts where it is (0 none)> <the entity it is drawn for
+        // (0 none)> <1 if the hand itself draws a gun>'; '-1 -1 -1' not drawn here. QC vr_embedghost_test.
+        float swing = 0.f;
+        int ent = 0;
+        bool gun = false;
+        const bool local = sv.active && cls.state == ca_connected;
+        if(!local || !view::embeddedRevolverProbe(hand, swing, ent, gun))
+        {
+            progs::returnVec(glm::vec3{-1.f});
+            return;
+        }
+        progs::returnVec(glm::vec3{swing, static_cast<float>(ent), gun ? 1.f : 0.f});
+        return;
+    }
     if(what == 36)
     {
         // weapondrawnpose(g, side, 36): armed humanoid `g`'s ragdoll's hand bone holding its weapon on `side` (0 the main
