@@ -10453,3 +10453,38 @@ Each case run with run_baseline (`--slow --only`, QVR_NO_POOL=1) before and afte
   (stalepose forearm shots), agrunt_231 (AD adpose reach short on rows 5), agrunt_232 (enforcer's dazzle hand 14.6 from
   its eyes, limit 14; the dual case's left hand 7.6 but another condition fails: its message is cut in the log),
   ragdoll_ragtest (ledge: ragact not begun in 4 s on monster_army 73).
+
+## testfix2: the remaining standing failures (branch agent/testfix2, 2026-11-30)
+
+Each case run with run_baseline (`--slow --no-cache --only`, QVR_NO_POOL=1), 3 runs before deciding; one commit per case.
+- **melee_phase** 6/1 -> 7/0 (3 runs): grunt_fast_on now gets a fresh grunt (`vr_test_remove monster_army; impulse 241`):
+  punched in grunt_fast_off, the first one turned angry and ran into the resting hand (testfix1). `vr_test_remove` takes
+  a classname too (every live entity of it), the test aid for this.
+- **agrunt_232** 21/2 -> 23/0 (3 runs): stale since his Dazzle Shield keys were shipped (dazzlerig; ROUND26 "dazzle"
+  Open: 19/4 on his tweaks). The non-grunt kinds' hand before the eyes within 16 (was 14: the enforcer's key puts it at
+  14.6); the dual wielder's left gun "not hanging down" (up > -0.3; his Two Guns key holds it level, -0.06; was > 0.5).
+- **agrunt_65** 5/1 -> 6/0 (3 runs): the axe swung at its chest started 7 units from the point: the tracked speed reads 0,
+  then 1.1 m/s, so its blow was seen one frame before the axe struck the gun (parry 0.12, disarmed instead; on the flaky
+  list at 1/5, 0/3 now). The axe case gets a full swing's run-up, 24 units more (`VR_AGCT_RunUp`; +16 gave 0.38 and still
+  disarmed; +24: raised 1.00). The grab cases (slow hands) are unchanged.
+- **agrunt_71** 9/1, not fixed: "balance grunt: damage a shot (accuracy) within 20%": vanilla 5.11, replaced 6.57
+  (+29%; damage a second +19% and shots a second -7% pass). Passed to 11-27 03:51 (run 20261127-035126), failing from
+  11-28 07:07 (20261128-070705, 8/2 then 9/1). Not `vr_qc_native_think`, `vr_qc_scan_share` or the elite's cvars (the same
+  numbers with each off). Needs a bisect of that range's commits (the elite, qcnative, shared scans, reloadsys...).
+- **agrunt_79** 36/2, not fixed: "Enforcer guard: a shot from in front up to its frame's forearm alone misses (t 0.00)"
+  (the segment's start is inside the drawn model) and "Knight swing: a shot across its drawn forearm hits (t -1.00) 40
+  units from it" (the hit model has no forearm where weapondrawnpose draws it). Passed 11-28 23:30, failing from
+  vmimage_after (11-30 01:25); the same with `vr_agpose_native 0`. Window candidates: posepromote (b3437df0e, his 56 pose
+  keys), grips/IK-stretch promote (458c5c55f), rigqol (9f4326970), retarget2 (02a912c7d), the qcswitch/vmimage.
+  The knight's drawn forearm missing from the hit model may be a real hit-model bug: left for a bisect.
+- **agrunt_231** 244/3, not fixed: adpose row 5 (AD's crossbow knight, its own pose kind since retarget2/adrigs):
+  Shotgun pose 20 phase 1 reach short right 2.55, Rocket Launcher pose 0 left 3.90 and pose 20 right 2.94 (tolerance
+  VR_AGAP_TOL). Pose quality on keys seeded from the AD knight: for his Rig Studio (or a per-kind IK stretch), not a test
+  change.
+- **ragdoll_stagger** 53/4, triaged, not fixed: three FAIL lines. "monster 0: all 8 recovered (7)" (one light shove of
+  the 8 fell: 0.56 F), "monster 0: beaten ones backpedal 3+ steps and give way" (the beaten ones fall after 2 steps, 46
+  units: `F 0.43 2 46`, never "G"), "grunt: its spot taken (beside him or slumps)" (no such line). The backpedal and the
+  grunt's spot were already failing in qcconv1/qcconv3's both-modes runs (ROUND26 lines on ragdoll_stagger): ragdoll
+  balance/stagger tuning, a task of its own (core behaviour).
+- **ragdoll_ragtest** 30/1, not fixed: "ledge: ragact on monster_army (73): NOT begun in 4.0 s"; on test_flaky.txt (its
+  "catch" scene 4/5); this run's failure is the ledge scene's. Left.
