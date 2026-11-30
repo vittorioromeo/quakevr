@@ -4,6 +4,7 @@
 #include "decls/vr_ad.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -16,6 +17,12 @@ namespace fld
 namespace qb
 {
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_AD_Code = 602;
+} // namespace fnum
+using game::FnFrame;
 } // namespace
 
 namespace qc
@@ -24,7 +31,8 @@ namespace qc
 // vr_ad_mondefs.qc:24
 float VR_AD_Code (int e)
 {
-	QCPP_ENTERF(602, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AD_Code, 3);
 	float t0, t1;
 	// return e.vr_ad_mon && !(e.vr_ad_mon & VR_ADM_OURS);
 	t0 = E(e)->vr_ad_mon;
@@ -33,7 +41,7 @@ float VR_AD_Code (int e)
 	{
 		t1 = !(float)((int)E(e)->vr_ad_mon & (int)G->FL_MONSTER_);
 	}
-	return QRET(t0 && t1);
+	return t0 && t1;
 }
 } // namespace qc
 

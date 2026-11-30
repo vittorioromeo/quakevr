@@ -5,6 +5,7 @@
 #include "decls/combat.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -13,10 +14,6 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int velocity = 16;
-constexpr int vr_rag_letgo = 1155;
-constexpr int vr_rag_letgo_hand = 1156;
-constexpr int vr_rag_letgo_time = 1157;
 } // namespace fld
 namespace qb
 {
@@ -26,6 +23,13 @@ constexpr int sprintf = 65;
 constexpr int dprint = 22;
 constexpr int canragdoll = 159;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_LegSweep_Down = 9418;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -34,7 +38,8 @@ namespace qc
 // vr_legsweep.qc:10
 float VR_LegSweep_Down (int m, float xYaw, float xDamage)
 {
-	QCPP_ENTERF(9418, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_LegSweep_Down, 2);
 	float staggering, t0, t1;
 	glm::vec3 was;
 	// if(VR_IsDummy(m))
@@ -44,7 +49,7 @@ float VR_LegSweep_Down (int m, float xYaw, float xDamage)
 		// floattext(m.origin + '0 0 1' * (m.maxs_z + 8), "swept", '0.4 1 0.4', 0.6);
 		QBUILTIN(qb::floattext, E(m)->origin + (glm::vec3(0.0f, 0.0f, 1.0f) * (E(m)->maxs.z + 8.0f)), QSTR(63932, "swept"), glm::vec3(0.400000006f, 1.0f, 0.400000006f), 0.600000024f);
 		// return 2;
-		return QRET(2.0f);
+		return 2.0f;
 	}
 	// float staggering = m.vr_knockdown == 1 && m.vr_kd_stagger && isragdoll(m);
 	t0 = (E(m)->vr_knockdown == 1.0f) && E(m)->vr_kd_stagger;
@@ -82,28 +87,28 @@ float VR_LegSweep_Down (int m, float xYaw, float xDamage)
 		if ((t0 || t1) || !qc::VR_Knockdown_MakeRoom(m))
 		{
 			// return -2;
-			return QRET(-2.0f);
+			return -2.0f;
 		}
 		// vector was = m.velocity;
 		was = E(m)->velocity;
 		// m.velocity = '0 0 0'; // (the engine's topple launches it: its feet along the sweep, its top over the other way)
-		QSETV3(m, fld::velocity, 425511, glm::vec3(0.0f, 0.0f, 0.0f));
+		Ent (m).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		// if(!VR_Knockdown_Start(m))
 		t0 = qc::VR_Knockdown_Start(m);
 		if (!QI(t0))
 		{
 			// m.velocity = was;
-			QSETV3(m, fld::velocity, 425517, was);
+			Ent (m).set (&qfields::velocity, was);
 			// return -2;
-			return QRET(-2.0f);
+			return -2.0f;
 		}
 		// m.vr_rag_letgo = self;
 	}
-	QSETI(m, fld::vr_rag_letgo, 425520, G->self);
+	Ent (m).set (&qfields::vr_rag_letgo, G->self);
 	// m.vr_rag_letgo_hand = 0;
-	QSETF(m, fld::vr_rag_letgo_hand, 425522, 0.0f);
+	Ent (m).set (&qfields::vr_rag_letgo_hand, 0.0f);
 	// m.vr_rag_letgo_time = time;
-	QSETF(m, fld::vr_rag_letgo_time, 425524, G->time);
+	Ent (m).set (&qfields::vr_rag_letgo_time, G->time);
 	// dprint(sprintf("legsweep: %s knocked down, to fall towards yaw %.0f, %.0f damage\n", m.classname, xYaw, xDamage));
 	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63934, "legsweep: %s knocked down, to fall towards yaw %.0f, %.0f da..."), QF(E(m)->classname), xYaw, xDamage));
 	// if(xDamage > 0)
@@ -113,7 +118,7 @@ float VR_LegSweep_Down (int m, float xYaw, float xDamage)
 		qc::T_Damage(m, G->self, G->self, xDamage);
 	}
 	// return 1;
-	return QRET(1.0f);
+	return 1.0f;
 }
 } // namespace qc
 

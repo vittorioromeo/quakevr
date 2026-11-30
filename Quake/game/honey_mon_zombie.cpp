@@ -6,6 +6,7 @@
 #include "decls/frikbot.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -14,21 +15,6 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int cnt = 519;
-constexpr int angles = 19;
-constexpr int classname = 28;
-constexpr int spawnflags = 89;
-constexpr int target = 90;
-constexpr int killtarget = 459;
-constexpr int health = 48;
-constexpr int th_stand = 462;
-constexpr int th_walk = 463;
-constexpr int th_run = 464;
-constexpr int th_pain = 467;
-constexpr int th_die = 468;
-constexpr int th_missile = 465;
-constexpr int solid = 9;
-constexpr int movetype = 8;
 } // namespace fld
 namespace qb
 {
@@ -37,6 +23,13 @@ constexpr int setorigin = 3;
 constexpr int setmodel = 4;
 constexpr int setsize = 5;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int zombie_start2 = 8401;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -45,7 +38,8 @@ namespace qc
 // honey_mon_zombie.qc:3
 void zombie_start2 ()
 {
-	QCPP_ENTERF(8401, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::zombie_start2, 4);
 	float t0, t1;
 	int n;
 	// if(self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE && self.cnt != 0)
@@ -58,35 +52,35 @@ void zombie_start2 ()
 	if (t0 && t1)
 	{
 		// self.cnt = self.cnt - 1;
-		QSETF(G->self, fld::cnt, 398465, E(G->self)->cnt - 1.0f);
+		game::self ().set (&qfields::cnt, E(G->self)->cnt - 1.0f);
 		// n = spawn();
 		n = QBUILTINI(qb::spawn);
 		// setorigin(n, self.origin);
 		QBUILTIN(qb::setorigin, n, E(G->self)->origin);
 		// n.angles = self.angles;
-		QSETV3(n, fld::angles, 398473, E(G->self)->angles);
+		Ent (n).set (&qfields::angles, E(G->self)->angles);
 		// n.classname = "monster_zombie";
-		QSETI(n, fld::classname, 398475, QSTR(53635, "monster_zombie"));
+		Ent (n).set (&qfields::classname, QSTR(53635, "monster_zombie"));
 		// n.spawnflags = self.spawnflags;
-		QSETF(n, fld::spawnflags, 398478, E(G->self)->spawnflags);
+		Ent (n).set (&qfields::spawnflags, E(G->self)->spawnflags);
 		// n.target = self.target;
-		QSETI(n, fld::target, 398481, E(G->self)->target);
+		Ent (n).set (&qfields::target, E(G->self)->target);
 		// n.killtarget = self.killtarget;
-		QSETI(n, fld::killtarget, 398484, E(G->self)->killtarget);
+		Ent (n).set (&qfields::killtarget, E(G->self)->killtarget);
 		// n.health = 60;
-		QSETF(n, fld::health, 398486, 60.0f);
+		Ent (n).set (&qfields::health, 60.0f);
 		// n.th_stand = zombie_stand1;
-		QSETI(n, fld::th_stand, 398488, G->zombie_stand1);
+		Ent (n).set (&qfields::th_stand, G->zombie_stand1);
 		// n.th_walk = zombie_walk1;
-		QSETI(n, fld::th_walk, 398490, G->zombie_walk1);
+		Ent (n).set (&qfields::th_walk, G->zombie_walk1);
 		// n.th_run = zombie_run1;
-		QSETI(n, fld::th_run, 398492, G->zombie_run1);
+		Ent (n).set (&qfields::th_run, G->zombie_run1);
 		// n.th_pain = zombie_pain;
-		QSETI(n, fld::th_pain, 398494, G->zombie_pain);
+		Ent (n).set (&qfields::th_pain, G->zombie_pain);
 		// n.th_die = zombie_die;
-		QSETI(n, fld::th_die, 398496, G->zombie_die);
+		Ent (n).set (&qfields::th_die, G->zombie_die);
 		// n.th_missile = zombie_missile;
-		QSETI(n, fld::th_missile, 398498, G->zombie_missile);
+		Ent (n).set (&qfields::th_missile, G->zombie_missile);
 		// if(self.cnt <= -1){
 		if (E(G->self)->cnt <= -1.0f)
 		{
@@ -107,9 +101,9 @@ void zombie_start2 ()
 		n = G->self;
 		// n.solid = SOLID_SLIDEBOX;
 	}
-	QSETF(n, fld::solid, 398515, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	Ent (n).set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// n.movetype = MOVETYPE_STEP;
-	QSETF(n, fld::movetype, 398517, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	Ent (n).set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(n, "progs/zombie.mdl");
 	QBUILTIN(qb::setmodel, n, QSTR(55615, "progs/zombie.mdl"));
 	// setsize(n, '-16 -16 -24', '16 16 40');
@@ -121,7 +115,6 @@ void zombie_start2 ()
 	// walkmonster_start();
 	qc::walkmonster_start();
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

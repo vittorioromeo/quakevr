@@ -9,6 +9,7 @@
 #include "decls/weapons.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -19,10 +20,6 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int classname = 28;
-constexpr int owner = 95;
-constexpr int think = 44;
-constexpr int nextthink = 46;
 } // namespace fld
 namespace qb
 {
@@ -34,6 +31,14 @@ constexpr int setorigin = 3;
 constexpr int WriteVec3 = 273;
 constexpr int spawn = 13;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_Climb_TestBlastGo = 2039;
+constexpr int VR_Climb_TestBlast = 2040;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -108,7 +113,8 @@ void VR_EnemyShove_TestShoveNearest ()
 // vr_enemyshove_test.qc:38
 void VR_Climb_TestBlastGo ()
 {
-	QCPP_ENTERF(2039, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Climb_TestBlastGo, 4);
 	int p;
 	// entity p = self.owner;
 	p = E(G->self)->owner;
@@ -129,28 +135,27 @@ void VR_Climb_TestBlastGo ()
 	// BecomeExplosion();
 	qc::BecomeExplosion();
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_enemyshove_test.qc:51
 void VR_Climb_TestBlast ()
 {
-	QCPP_ENTERF(2040, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Climb_TestBlast, 1);
 	int b;
 	// entity b = spawn();
 	b = QBUILTINI(qb::spawn);
 	// b.classname = "vr_testblast";
-	QSETI(b, fld::classname, 162294, QSTR(55933, "vr_testblast"));
+	Ent (b).set (&qfields::classname, QSTR(55933, "vr_testblast"));
 	// b.owner = self;
-	QSETI(b, fld::owner, 162296, G->self);
+	Ent (b).set (&qfields::owner, G->self);
 	// b.think = VR_Climb_TestBlastGo;
-	QSETI(b, fld::think, 162298, G->VR_Climb_TestBlastGo);
+	Ent (b).set (&qfields::think, G->VR_Climb_TestBlastGo);
 	// b.nextthink = time + 3;
-	QSETF(b, fld::nextthink, 162301, G->time + 3.0f);
+	Ent (b).set (&qfields::nextthink, G->time + 3.0f);
 	// dprint("climb test: a blast at your feet in 3 s\n");
 	QBUILTIN(qb::dprint, QSTR(55934, "climb test: a blast at your feet in 3 s\n"));
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

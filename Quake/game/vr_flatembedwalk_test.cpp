@@ -10,6 +10,7 @@
 #include "decls/vr_util.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -37,6 +38,17 @@ constexpr int localcmd = 39;
 constexpr int strcat = 9630;
 constexpr int cvar_set = 49;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_FW_Finish = 4277;
+constexpr int VR_FW_Begin = 4278;
+constexpr int VR_FW_Next = 4279;
+constexpr int VR_FW_Setup = 4280;
+constexpr int VR_FW_How = 4281;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -45,7 +57,8 @@ namespace qc
 // vr_flatembedwalk_test.qc:55
 void VR_FW_Finish ()
 {
-	QCPP_ENTERF(4277, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_FW_Finish, 2);
 	// localcmd("-back\n");
 	I(OFS_PARM0) = QSTR(59925, "-back\n");
 	QCPP_BUILTIN(307512, 1, 39); // localcmd
@@ -76,13 +89,13 @@ void VR_FW_Finish ()
 	// vr_et_on = 0;
 	G->vr_et_on = 0.0f;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_flatembedwalk_test.qc:66
 void VR_FW_Begin ()
 {
-	QCPP_ENTERF(4278, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_FW_Begin, 3);
 	// VR_Test_BeginFlags("flatembedwalk", VR_TEST_LOUD);
 	I(OFS_PARM0) = QSTR(59926, "flatembedwalk");
 	F(OFS_PARM1) = G->TRUE_;
@@ -130,13 +143,13 @@ void VR_FW_Begin ()
 	F(OFS_PARM0) = 0.0f;
 	QCPP_CALL(307568, 1, qct::VR_ET_To);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_flatembedwalk_test.qc:81
 void VR_FW_Next ()
 {
-	QCPP_ENTERF(4279, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_FW_Next, 2);
 	// localcmd("-back\n");
 	I(OFS_PARM0) = QSTR(59925, "-back\n");
 	QCPP_BUILTIN(307571, 1, 39); // localcmd
@@ -147,13 +160,13 @@ void VR_FW_Next ()
 	// VR_EH_NextCase();
 	QCPP_CALL(307575, 0, qct::VR_EH_NextCase);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_flatembedwalk_test.qc:90
 void VR_FW_Setup ()
 {
-	QCPP_ENTERF(4280, 7);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_FW_Setup, 7);
 	float c, ahead, flags, ternary;
 	int p, ternary_77504, ternary_77505, ternary_77506, ternary_77507, ternary_77508;
 	// entity p = self;
@@ -200,7 +213,7 @@ void VR_FW_Setup ()
 		// vr_et_m = VR_EP_Crate(2, 44);
 		G->vr_et_m = qc::VR_EP_Crate(2.0f, 44.0f);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// vr_fw_name = c == 1 ? "ragdoll" : (c == 2 ? "grunt" : (c == 3 ? "ogre" : (c == 4 ? "spear" : (c == 5 ? "sword+off" : "axe"))));
 	if (c == 1.0f)
@@ -250,7 +263,7 @@ void VR_FW_Setup ()
 		// self = spawn();
 		G->self = QBUILTINI(qb::spawn);
 		// self.classname = "monster_ogre";
-		QSETI(G->self, fld::classname, 307642, QSTR(53624, "monster_ogre"));
+		game::self ().set (&qfields::classname, QSTR(53624, "monster_ogre"));
 		// setorigin(self, p.origin + v_forward * 52);
 		QBUILTIN(qb::setorigin, G->self, E(p)->origin + (G->v_forward * 52.0f));
 		// self.angles_y = p.v_viewangle_y + 180;
@@ -262,39 +275,39 @@ void VR_FW_Setup ()
 		// self = p;
 		G->self = p;
 		// vr_et_m.health = 1000;
-		QSETF(G->vr_et_m, fld::health, 307657, 1000.0f);
+		Ent (G->vr_et_m).set (&qfields::health, 1000.0f);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// vr_et_m = VR_ET_Grunt(ahead);
 	G->vr_et_m = qc::VR_ET_Grunt(ahead);
 	// setorigin(vr_et_m, p.origin + v_forward * ahead - '0 0 1');
 	QBUILTIN(qb::setorigin, G->vr_et_m, (E(p)->origin + (G->v_forward * ahead)) - glm::vec3(0.0f, 0.0f, 1.0f));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_flatembedwalk_test.qc:132
 float VR_FW_How (int p, int)
 {
-	QCPP_ENTERF(4281, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_FW_How, 1);
 	float t0;
 	// if(VR_EH_Blade() != world)
 	I(OFS_RETURN) = qc::VR_EH_Blade();
 	if (I(OFS_RETURN) != G->world)
 	{
 		// return 3;
-		return QRET(3.0f);
+		return 3.0f;
 	}
 	// if(!VRIsHandWeaponless(p, cVR_MainHand))
 	t0 = E(p)->weapon;
 	if (!((t0 + (E(p)->weapon2 * 0.0f)) == 0.0f))
 	{
 		// return 1;
-		return QRET(1.0f);
+		return 1.0f;
 	}
 	// return 2;
-	return QRET(2.0f);
+	return 2.0f;
 }
 
 // vr_flatembedwalk_test.qc:145

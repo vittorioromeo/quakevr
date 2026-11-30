@@ -6,6 +6,7 @@
 #include "decls/vr_util.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -27,6 +28,16 @@ constexpr int sprintf = 65;
 constexpr int bprint = 21;
 constexpr int find = 17;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_FMT_End = 4528;
+constexpr int VR_FMT_Ledge = 4529;
+constexpr int VR_FMT_ScanRow = 4530;
+constexpr int VR_FMT_DeepRow = 4531;
+constexpr int VR_FlatMoveTest_Frame = 4532;
+} // namespace fnum
+using game::FnFrame;
 } // namespace
 
 namespace qc
@@ -35,7 +46,8 @@ namespace qc
 // vr_flatmove_test.qc:32
 void VR_FMT_End ()
 {
-	QCPP_ENTERF(4528, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_FMT_End, 4);
 	// vr_fmt_on = 0;
 	G->vr_fmt_on = 0.0f;
 	// cvar_set("vr_flatmove_test", "0");
@@ -43,13 +55,13 @@ void VR_FMT_End ()
 	I(OFS_PARM1) = QSTR(53525, "0");
 	QCPP_BUILTIN(330280, 2, 49); // cvar_set
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_flatmove_test.qc:40
 float VR_FMT_Ledge (int pl, glm::vec3 p, glm::vec3 d)
 {
-	QCPP_ENTERF(4529, 9);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_FMT_Ledge, 9);
 	float t0;
 	glm::vec3 back;
 	// traceline(p + '0 0 8', p + '0 0 8' + d * 24, TRUE, pl);
@@ -58,7 +70,7 @@ float VR_FMT_Ledge (int pl, glm::vec3 p, glm::vec3 d)
 	if (G->trace_fraction == 1.0f)
 	{
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// traceline(p + '0 0 32', p + '0 0 32' + d * 24, TRUE, pl);
 	QBUILTIN(qb::traceline, p + glm::vec3(0.0f, 0.0f, 32.0f), (p + glm::vec3(0.0f, 0.0f, 32.0f)) + (d * 24.0f), G->TRUE_, pl);
@@ -66,7 +78,7 @@ float VR_FMT_Ledge (int pl, glm::vec3 p, glm::vec3 d)
 	if (G->trace_fraction < 1.0f)
 	{
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// vector back = p - d * 48;
 	back = p - (d * 48.0f);
@@ -75,19 +87,20 @@ float VR_FMT_Ledge (int pl, glm::vec3 p, glm::vec3 d)
 	if (F(OFS_RETURN) != G->CONTENT_WATER_)
 	{
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// tracebox(back, pl.mins, pl.maxs, p, TRUE, pl);
 	QBUILTIN(qb::tracebox, back, E(pl)->mins, E(pl)->maxs, p, G->TRUE_, pl);
 	// return !trace_startsolid && !trace_allsolid && trace_fraction == 1;
 	t0 = (!G->trace_startsolid) && (!G->trace_allsolid);
-	return QRET(t0 && (G->trace_fraction == 1.0f));
+	return t0 && (G->trace_fraction == 1.0f);
 }
 
 // vr_flatmove_test.qc:61
 void VR_FMT_ScanRow (int pl)
 {
-	QCPP_ENTERF(4530, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_FMT_ScanRow, 4);
 	float x, y, a, t0, t4;
 	glm::vec3 p, d, v0;
 	// float x = vr_fmt_from_x - VR_FMT_SCAN + vr_fmt_n * 16;
@@ -96,7 +109,7 @@ void VR_FMT_ScanRow (int pl)
 	y = G->vr_fmt_from.y - G->FL_ONGROUND_;
 	for (;;)
 	{
-		QCPP_LOOP(5);
+		frame.loop (5);
 		t4 = G->vr_fmt_found < 8.0f;
 		if (!((y <= (G->vr_fmt_from.y + G->FL_ONGROUND_)) && t4)) break;
 		// vector p = [x, y, vr_fmt_from_z];
@@ -131,7 +144,7 @@ void VR_FMT_ScanRow (int pl)
 				a = 0.0f;
 				for (;;)
 				{
-					QCPP_LOOP(2);
+					frame.loop (2);
 					if (!(a < 360.0f)) break;
 					// vector d = [cos(a * 3.14159265 / 180), sin(a * 3.14159265 / 180), 0];
 					F(OFS_RETURN) = qbi::cos((a * 3.14159274f) / 180.0f);
@@ -162,13 +175,13 @@ void VR_FMT_ScanRow (int pl)
 		y = y + 16.0f;
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_flatmove_test.qc:90
 void VR_FMT_DeepRow (int pl)
 {
-	QCPP_ENTERF(4531, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_FMT_DeepRow, 4);
 	float x, y, z, t0, t4;
 	glm::vec3 p, v0;
 	// float x = vr_fmt_from_x - VR_FMT_SCAN + vr_fmt_n * 32;
@@ -177,13 +190,13 @@ void VR_FMT_DeepRow (int pl)
 	y = G->vr_fmt_from.y - G->FL_ONGROUND_;
 	for (;;)
 	{
-		QCPP_LOOP(5);
+		frame.loop (5);
 		if (!((y <= (G->vr_fmt_from.y + G->FL_ONGROUND_)) && (G->vr_fmt_found < 4.0f))) break;
 		// for(float z = vr_fmt_from_z - 256; z <= vr_fmt_from_z + 256 && vr_fmt_found < 4; z += 32)
 		z = G->vr_fmt_from.z - 256.0f;
 		for (;;)
 		{
-			QCPP_LOOP(5);
+			frame.loop (5);
 			t4 = G->vr_fmt_found < 4.0f;
 			if (!((z <= (G->vr_fmt_from.z + 256.0f)) && t4)) break;
 			// vector p = [x, y, z];
@@ -244,13 +257,13 @@ void VR_FMT_DeepRow (int pl)
 		y = y + 32.0f;
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_flatmove_test.qc:119
 void VR_FlatMoveTest_Frame ()
 {
-	QCPP_ENTERF(4532, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_FlatMoveTest_Frame, 2);
 	float t3 = F(77522); // (read before written on a path: the VM's slot)
 	float ask, s, ternary, ternary_77503, feet, eye, ternary_77509, ternary_77510, roof, k, ternary_77516, ternary_77517, ternary_77518, t0, t1;
 	int p;
@@ -263,7 +276,7 @@ void VR_FlatMoveTest_Frame ()
 		// vr_fmt_on = 0;
 		G->vr_fmt_on = 0.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// entity p = VR_Player();
 	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
@@ -271,7 +284,7 @@ void VR_FlatMoveTest_Frame ()
 	if (p == G->world)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_fmt_on != ask)
 	if (G->vr_fmt_on != ask)
@@ -314,7 +327,7 @@ void VR_FlatMoveTest_Frame ()
 			qc::VR_FMT_End();
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(ask == 9)
 	if (ask == 9.0f)
@@ -330,7 +343,7 @@ void VR_FlatMoveTest_Frame ()
 			qc::VR_FMT_End();
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_fmt_n > VR_FMT_GIVEUP)
 	if (G->vr_fmt_n > G->VR_FMT_GIVEUP_)
@@ -344,7 +357,7 @@ void VR_FlatMoveTest_Frame ()
 		// VR_FMT_End();
 		qc::VR_FMT_End();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(ask == 1)
 	if (ask == 1.0f)
@@ -389,7 +402,7 @@ void VR_FlatMoveTest_Frame ()
 			qc::VR_FMT_End();
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(ask == 2)
 	if (ask == 2.0f)
@@ -409,7 +422,7 @@ void VR_FlatMoveTest_Frame ()
 			qc::VR_FMT_End();
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(ask == 3)
 	if (ask == 3.0f)
@@ -434,7 +447,7 @@ void VR_FlatMoveTest_Frame ()
 			qc::VR_FMT_End();
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(ask == 4)
 	if (ask == 4.0f)
@@ -473,7 +486,7 @@ void VR_FlatMoveTest_Frame ()
 			k = 0.0f;
 			for (;;)
 			{
-				QCPP_LOOP(2);
+				frame.loop (2);
 				if (!(k < 5.0f)) break;
 				// vector at = [p.origin_x, p.origin_y, feet + 1];
 				v0.x = E(p)->origin.x;
@@ -525,14 +538,13 @@ void VR_FlatMoveTest_Frame ()
 			qc::VR_FMT_End();
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// bprint(sprintf("flatmove: no mode %g (1 speed, 2 swim, 3 out of the water, 4 eyes under a ceiling, 8 deep water, 9 ledges)\n", ask));
 	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(60773, "flatmove: no mode %g (1 speed, 2 swim, 3 out of the water, 4..."), ask));
 	// VR_FMT_End();
 	qc::VR_FMT_End();
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

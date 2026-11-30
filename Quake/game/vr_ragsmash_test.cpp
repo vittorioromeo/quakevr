@@ -8,6 +8,7 @@
 #include "decls/vr_wpnholster.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -25,15 +26,8 @@ constexpr int vr_rwg_sum_kd = 39735;
 } // namespace g
 namespace fld
 {
-constexpr int velocity = 16;
 constexpr int classname = 28;
-constexpr int vr_rag_letgo = 1155;
-constexpr int vr_rag_letgo_hand = 1156;
-constexpr int vr_rag_letgo_time = 1157;
 constexpr int angles_y = 20;
-constexpr int ideal_yaw = 85;
-constexpr int health = 48;
-constexpr int enemy = 75;
 } // namespace fld
 namespace qb
 {
@@ -50,6 +44,25 @@ constexpr int setorigin = 3;
 constexpr int ragdollpoint = 179;
 constexpr int remove = 14;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_RST_Settled = 20865;
+constexpr int VR_RST_FindWall = 20866;
+constexpr int VR_RST_Fling = 20867;
+constexpr int VR_RST_Finish = 20868;
+constexpr int VR_RST_Begin = 20869;
+constexpr int VR_RWG_Variant = 20870;
+constexpr int VR_RWG_Var = 20871;
+constexpr int VR_RWG_SetVariant = 20872;
+constexpr int VR_RWG_Spawn = 20873;
+constexpr int VR_RWG_Begin = 20874;
+constexpr int VR_RWG_Finish = 20875;
+constexpr int VR_RWG_Frame = 20876;
+constexpr int VR_RagSmash_TestFrame = 20877;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -794,7 +807,8 @@ void ArrayGet_vr_rwg_sum_kd (float __indexg)
 // vr_ragsmash_test.qc:28
 float VR_RST_Settled ()
 {
-	QCPP_ENTERF(20865, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_RST_Settled, 6);
 	float moved, ternary, t0;
 	glm::vec3 at;
 	// vector at = (vr_rst_g.absmin + vr_rst_g.absmax) * 0.5;
@@ -815,13 +829,14 @@ float VR_RST_Settled ()
 	G->vr_rst_still = ternary;
 	// return isragdoll(vr_rst_g) && vr_rst_still >= 36;
 	t0 = QBUILTINF(qb::isragdoll, G->vr_rst_g);
-	return QRET(t0 && (G->vr_rst_still >= 36.0f));
+	return t0 && (G->vr_rst_still >= 36.0f);
 }
 
 // vr_ragsmash_test.qc:39
 float VR_RST_FindWall ()
 {
-	QCPP_ENTERF(20866, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_RST_FindWall, 6);
 	float near_, k, ternary;
 	glm::vec3 from;
 	// vector from = (vr_rst_g.absmin + vr_rst_g.absmax) * 0.5;
@@ -832,7 +847,7 @@ float VR_RST_FindWall ()
 	k = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(k < 8.0f)) break;
 		// makevectors('0 1 0' * k * 45);
 		QBUILTIN(qb::makevectors, (glm::vec3(0.0f, 1.0f, 0.0f) * k) * 45.0f);
@@ -857,28 +872,29 @@ float VR_RST_FindWall ()
 	if (near_ > 1.0f)
 	{
 		ternary = 1000.0f;
-		return QRET(ternary);
+		return ternary;
 	}
 	ternary = near_ * 256.0f;
-	return QRET(ternary);
+	return ternary;
 }
 
 // vr_ragsmash_test.qc:59
 void VR_RST_Fling (float xSpeed, float xUp)
 {
-	QCPP_ENTERF(20867, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_RST_Fling, 1);
 	float u;
 	// float u = VRMetersToUnits();
 	u = qc::VRMetersToUnits();
 	// vr_rst_g.velocity = vr_rst_way * xSpeed * u + '0 0 1' * xUp * u;
-	QSETV3(G->vr_rst_g, fld::velocity, 706202, ((G->vr_rst_way * xSpeed) * u) + ((glm::vec3(0.0f, 0.0f, 1.0f) * xUp) * u));
+	Ent (G->vr_rst_g).set (&qfields::velocity, ((G->vr_rst_way * xSpeed) * u) + ((glm::vec3(0.0f, 0.0f, 1.0f) * xUp) * u));
 	// vr_rst_g.vr_rag_letgo = VR_Player();
 	QBUILTIN(qb::find, G->world, fld::classname, QSTR(53483, "player"));
-	QSETI(G->vr_rst_g, fld::vr_rag_letgo, 706208, I(OFS_RETURN));
+	Ent (G->vr_rst_g).set (&qfields::vr_rag_letgo, I(OFS_RETURN));
 	// vr_rst_g.vr_rag_letgo_hand = 0;
-	QSETF(G->vr_rst_g, fld::vr_rag_letgo_hand, 706210, 0.0f);
+	Ent (G->vr_rst_g).set (&qfields::vr_rag_letgo_hand, 0.0f);
 	// vr_rst_g.vr_rag_letgo_time = time;
-	QSETF(G->vr_rst_g, fld::vr_rag_letgo_time, 706212, G->time);
+	Ent (G->vr_rst_g).set (&qfields::vr_rag_letgo_time, G->time);
 	// vr_rst_s0 = vr_rsmash_sounds;
 	G->vr_rst_s0 = G->vr_rsmash_sounds;
 	// vr_rst_b0 = vr_rsmash_bloods;
@@ -896,13 +912,13 @@ void VR_RST_Fling (float xSpeed, float xUp)
 	// (vr_rst_g.absmin + vr_rst_g.absmax) * 0.5));
 	qc::VR_Test_Print(QI(QBUILTINF(qb::sprintf, QSTR(72622, "ragsmash: flung at the wall at %g m/s (and %g up) from %v\n"), xSpeed, xUp, (E(G->vr_rst_g)->absmin + E(G->vr_rst_g)->absmax) * 0.5f)));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_ragsmash_test.qc:77
 void VR_RST_Finish ()
 {
-	QCPP_ENTERF(20868, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_RST_Finish, 2);
 	// cvar_set("vr_knockdown_debug", ftos(vr_rst_old_debug));
 	F(OFS_PARM0) = G->vr_rst_old_debug;
 	QCPP_BUILTIN(706234, 1, 23); // ftos
@@ -916,13 +932,13 @@ void VR_RST_Finish ()
 	// VR_Test_Verdict();
 	QCPP_CALL(706240, 0, qct::VR_Test_Verdict);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_ragsmash_test.qc:85
 void VR_RST_Begin (int p)
 {
-	QCPP_ENTERF(20869, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_RST_Begin, 2);
 	glm::vec3 fw, v0;
 	// VR_Test_Begin("ragsmash");
 	qc::VR_Test_Begin(QSTR(72623, "ragsmash"));
@@ -953,7 +969,7 @@ void VR_RST_Begin (int p)
 		// VR_RST_Finish();
 		qc::VR_RST_Finish();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// vr_rst_state = 1;
 	G->vr_rst_state = 1.0f;
@@ -962,19 +978,19 @@ void VR_RST_Begin (int p)
 	// vr_rst_still = 0;
 	G->vr_rst_still = 0.0f;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_ragsmash_test.qc:141
 int VR_RWG_Variant (float v)
 {
-	QCPP_ENTERF(20870, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_RWG_Variant, 2);
 	int ternary, ternary_77501, ternary_77502;
 	// return v == 0 ? "all on" : v == 1 ? "active ragdoll off" : v == 2 ? "wiggle off" : "all on, open floor";
 	if (v == 0.0f)
 	{
 		ternary = QSTR(72624, "all on");
-		return QRET(ternary);
+		return ternary;
 	}
 	if (v == 1.0f)
 	{
@@ -993,24 +1009,26 @@ int VR_RWG_Variant (float v)
 		ternary_77501 = ternary_77502;
 	}
 	ternary = ternary_77501;
-	return QRET(ternary);
+	return ternary;
 }
 
 // vr_ragsmash_test.qc:144
 float VR_RWG_Var ()
 {
-	QCPP_ENTERF(20871, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_RWG_Var, 2);
 	float t0, t1;
 	// float() VR_RWG_Var = { return floor(vr_rwg_trial / 3) - 4 * floor(vr_rwg_trial / 12); };
 	t0 = qbi::floor(G->vr_rwg_trial / 3.0f);
 	t1 = 4.0f * qbi::floor(G->vr_rwg_trial / 12.0f);
-	return QRET(t0 - t1);
+	return t0 - t1;
 }
 
 // vr_ragsmash_test.qc:147
 void VR_RWG_SetVariant (float v)
 {
-	QCPP_ENTERF(20872, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_RWG_SetVariant, 2);
 	float ternary, ternary_77501, ternary_77502, ternary_77503, ternary_77504;
 	// cvar_set("vr_ragdoll_active", ftos(v == 1 ? 0 : vr_rwg_keep_active));
 	if (v == 1.0f)
@@ -1068,13 +1086,13 @@ void VR_RWG_SetVariant (float v)
 	QBUILTIN(qb::ftos, ternary_77504);
 	QBUILTIN(qb::cvar_set, QSTR(52603, "vr_knockdown_wiggle"), F(OFS_RETURN));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_ragsmash_test.qc:156
 void VR_RWG_Spawn (int p)
 {
-	QCPP_ENTERF(20873, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_RWG_Spawn, 2);
 	float kind, ternary;
 	// float kind = vr_rwg_trial >= 12 ? 7 : 0; // (the dispenser's: 0 a grunt, 7 a dog)
 	if (G->vr_rwg_trial >= 12.0f)
@@ -1096,13 +1114,13 @@ void VR_RWG_Spawn (int p)
 	// vr_rwg_frames = 0;
 	G->vr_rwg_frames = 0.0f;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_ragsmash_test.qc:165
 void VR_RWG_Begin (int p, float xFirst)
 {
-	QCPP_ENTERF(20874, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_RWG_Begin, 2);
 	float i;
 	glm::vec3 fw, v0, v1;
 	// VR_Test_Begin("wallglue");
@@ -1125,7 +1143,7 @@ void VR_RWG_Begin (int p, float xFirst)
 	i = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(i < 8.0f)) break;
 		// vr_rwg_sum_rag[i] = 0;
 		qc::ArraySet_vr_rwg_sum_rag(i, 0.0f);
@@ -1159,13 +1177,13 @@ void VR_RWG_Begin (int p, float xFirst)
 	// VR_RWG_Spawn(p);
 	qc::VR_RWG_Spawn(p);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_ragsmash_test.qc:193
 void VR_RWG_Finish ()
 {
-	QCPP_ENTERF(20875, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_RWG_Finish, 2);
 	float c, t0, t1, t2, t3;
 	int cell, ternary, height;
 	// VR_RWG_SetVariant(0);
@@ -1177,7 +1195,7 @@ void VR_RWG_Finish ()
 	c = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(c < 8.0f)) break;
 		// string cell = sprintf("%s, %s", c >= 4 ? "dog" : "grunt", VR_RWG_Variant(c - 4 * floor(c / 4)));
 		if (c >= 4.0f)
@@ -1213,13 +1231,13 @@ void VR_RWG_Finish ()
 	// VR_Test_Verdict();
 	qc::VR_Test_Verdict();
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_ragsmash_test.qc:209
 void VR_RWG_Frame (int p)
 {
-	QCPP_ENTERF(20876, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_RWG_Frame, 4);
 	float t2 = F(87690); // (read before written on a path: the VM's slot)
 	float w, open, ternary, ternary_77504, ternary_77505, ternary_77507, rag, ternary_77509, ternary_77510, near_, propped, ternary_77516, ternary_77517, ternary_77518, ternary_77519, c, tick, ternary_77522, hmean, t0;
 	int g_, oldSelf, how, ternary_77525, ternary_77526, ternary_77527, cell, ternary_77529;
@@ -1247,7 +1265,7 @@ void VR_RWG_Frame (int p)
 		// VR_RWG_Finish();
 		qc::VR_RWG_Finish();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_rwg_state == 1)
 	if (G->vr_rwg_state == 1.0f)
@@ -1256,7 +1274,7 @@ void VR_RWG_Frame (int p)
 		if (G->vr_rwg_frames < 10.0f)
 		{
 			// return; // (its spawn done: its health set as it starts)
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// vr_rst_g = g;
 		G->vr_rst_g = g_;
@@ -1271,7 +1289,7 @@ void VR_RWG_Frame (int p)
 			// VR_RWG_Finish();
 			qc::VR_RWG_Finish();
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// float open = VR_RWG_Var() == 3;
 		open = qc::VR_RWG_Var() == 3.0f;
@@ -1299,9 +1317,9 @@ void VR_RWG_Frame (int p)
 		QBUILTIN(qb::vectoyaw, G->vr_rst_wn * ternary_77504);
 		QSETF(g_, fld::angles_y, 706574, F(OFS_RETURN));
 		// g.ideal_yaw = g.angles_y;
-		QSETF(g_, fld::ideal_yaw, 706577, E(g_)->angles.y);
+		Ent (g_).set (&qfields::ideal_yaw, E(g_)->angles.y);
 		// g.health = 1000;
-		QSETF(g_, fld::health, 706579, 1000.0f);
+		Ent (g_).set (&qfields::health, 1000.0f);
 		// vr_rwg_half = g.maxs_x;
 		G->vr_rwg_half = E(g_)->maxs.x;
 		// vr_rwg_h = g.maxs_z - g.mins_z;
@@ -1321,15 +1339,15 @@ void VR_RWG_Frame (int p)
 		}
 		QBUILTIN(qb::setorigin, p, v0 + (v1 * ternary_77505));
 		// p.velocity = '0 0 0';
-		QSETV3(p, fld::velocity, 706603, glm::vec3(0.0f, 0.0f, 0.0f));
+		Ent (p).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		// g.enemy = p;
-		QSETI(g_, fld::enemy, 706605, p);
+		Ent (g_).set (&qfields::enemy, p);
 		// vr_rwg_state = 2;
 		G->vr_rwg_state = 2.0f;
 		// vr_rwg_frames = 0;
 		G->vr_rwg_frames = 0.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_rwg_state == 2)
 	if (G->vr_rwg_state == 2.0f)
@@ -1338,7 +1356,7 @@ void VR_RWG_Frame (int p)
 		if (G->vr_rwg_frames < 18.0f)
 		{
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// vr_rwg_rag = vr_rwg_wallf = vr_rwg_prop = vr_rwg_kd = vr_rwg_stg = vr_rwg_wallmost = vr_rwg_run = vr_rwg_up = 0;
 		G->vr_rwg_up = 0.0f;
@@ -1350,7 +1368,7 @@ void VR_RWG_Frame (int p)
 		G->vr_rwg_wallf = 0.0f;
 		G->vr_rwg_rag = 0.0f;
 		// g.enemy = p;
-		QSETI(g_, fld::enemy, 706623, p);
+		Ent (g_).set (&qfields::enemy, p);
 		// entity oldSelf = self;
 		oldSelf = G->self;
 		// self = p;
@@ -1383,7 +1401,7 @@ void VR_RWG_Frame (int p)
 		// vr_rwg_frames = 0;
 		G->vr_rwg_frames = 0.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// float rag = isragdoll(g);
 	rag = QBUILTINF(qb::isragdoll, g_);
@@ -1481,7 +1499,7 @@ void VR_RWG_Frame (int p)
 	if ((G->vr_rwg_up < 72.0f) && (G->vr_rwg_frames < 720.0f))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// float c = floor(vr_rwg_trial / 3);
 	c = qbi::floor(G->vr_rwg_trial / 3.0f);
@@ -1583,18 +1601,18 @@ void VR_RWG_Frame (int p)
 		// VR_RWG_Finish();
 		qc::VR_RWG_Finish();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// VR_RWG_Spawn(p);
 	qc::VR_RWG_Spawn(p);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_ragsmash_test.qc:327
 void VR_RagSmash_TestFrame ()
 {
-	QCPP_ENTERF(20877, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_RagSmash_TestFrame, 4);
 	float request, w, d, s1, b1, sv_, mult, d1, t0, t1;
 	int p;
 	// entity p = VR_Player();
@@ -1609,7 +1627,7 @@ void VR_RagSmash_TestFrame ()
 			qc::VR_RWG_Frame(p);
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_rst_state == 0)
 	if (G->vr_rst_state == 0.0f)
@@ -1620,7 +1638,7 @@ void VR_RagSmash_TestFrame ()
 		if ((!request) || QCPP_ENOT(p))
 		{
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// cvar_set("vr_ragsmash_test", "0");
 		QBUILTIN(qb::cvar_set, QSTR(52892, "vr_ragsmash_test"), QSTR(53525, "0"));
@@ -1643,7 +1661,7 @@ void VR_RagSmash_TestFrame ()
 			qc::VR_RWG_Begin(p, 12.0f);
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// vr_rst_frames = vr_rst_frames + 1;
 	G->vr_rst_frames = G->vr_rst_frames + 1.0f;
@@ -1658,7 +1676,7 @@ void VR_RagSmash_TestFrame ()
 		// VR_RST_Finish();
 		qc::VR_RST_Finish();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_rst_state == 1)
 	if (G->vr_rst_state == 1.0f)
@@ -1667,7 +1685,7 @@ void VR_RagSmash_TestFrame ()
 		if (G->vr_rst_frames < 10.0f)
 		{
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// float w = VR_RST_FindWall();
 		w = qc::VR_RST_FindWall();
@@ -1686,7 +1704,7 @@ void VR_RagSmash_TestFrame ()
 		// vr_rst_still = 0;
 		G->vr_rst_still = 0.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_rst_state >= 3 && vr_rst_first < 0 && vr_rsmash_sounds > vr_rst_s0)
 	t0 = (G->vr_rst_state >= 3.0f) && (G->vr_rst_first < 0.0f);
@@ -1700,7 +1718,7 @@ void VR_RagSmash_TestFrame ()
 	if (t0 || (G->vr_rst_frames < 36.0f))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_rst_state == 2)
 	if (G->vr_rst_state == 2.0f)
@@ -1725,14 +1743,14 @@ void VR_RagSmash_TestFrame ()
 			// VR_RST_Finish();
 			qc::VR_RST_Finish();
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_RST_Fling(9, 0.5);
 		qc::VR_RST_Fling(9.0f, 0.5f);
 		// vr_rst_state = 3;
 		G->vr_rst_state = 3.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_rst_state == 3)
 	if (G->vr_rst_state == 3.0f)
@@ -1763,7 +1781,7 @@ void VR_RagSmash_TestFrame ()
 		// vr_rst_state = 4;
 		G->vr_rst_state = 4.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_rst_state == 4)
 	if (G->vr_rst_state == 4.0f)
@@ -1832,7 +1850,6 @@ void VR_RagSmash_TestFrame ()
 		qc::VR_RST_Finish();
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

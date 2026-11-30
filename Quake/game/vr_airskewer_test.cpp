@@ -9,6 +9,7 @@
 #include "decls/vr_wpnholster.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -19,12 +20,6 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int think = 44;
-constexpr int nextthink = 46;
-constexpr int movetype = 8;
-constexpr int carry_player = 1096;
-constexpr int velocity = 16;
-constexpr int mh_far = 1271;
 } // namespace fld
 namespace qb
 {
@@ -36,6 +31,15 @@ constexpr int sprintf = 65;
 constexpr int localcmd = 39;
 constexpr int remove = 14;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_AS_Begin = 4413;
+constexpr int VR_AS_Gib = 4414;
+constexpr int VR_AS_Frame = 4415;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -44,7 +48,8 @@ namespace qc
 // vr_airskewer_test.qc:26
 void VR_AS_Begin ()
 {
-	QCPP_ENTERF(4413, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AS_Begin, 3);
 	// VR_Test_BeginFlags("airskewer", VR_TEST_LOUD);
 	I(OFS_PARM0) = QSTR(60409, "airskewer");
 	F(OFS_PARM1) = G->TRUE_;
@@ -71,13 +76,13 @@ void VR_AS_Begin ()
 	F(OFS_PARM0) = 0.0f;
 	QCPP_CALL(320740, 1, qct::VR_ET_To);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_airskewer_test.qc:40
 int VR_AS_Gib (int p, glm::vec3 xAt, float xThrown)
 {
-	QCPP_ENTERF(4414, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AS_Gib, 1);
 	float gs, ternary;
 	int g_, t0;
 	glm::vec3 v0;
@@ -88,9 +93,9 @@ int VR_AS_Gib (int p, glm::vec3 xAt, float xThrown)
 	// setsize(g, '0 0 0', '0 0 0');
 	QBUILTIN(qb::setsize, g_, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// g.think = SUB_Remove;
-	QSETI(g_, fld::think, 320751, G->SUB_Remove);
+	Ent (g_).set (&qfields::think, G->SUB_Remove);
 	// g.nextthink = time + 10;
-	QSETF(g_, fld::nextthink, 320754, G->time + 10.0f);
+	Ent (g_).set (&qfields::nextthink, G->time + 10.0f);
 	// VR_MakeGibGrabbable(g);
 	qc::VR_MakeGibGrabbable(g_);
 	// VR_Gib_MakeDestroyable(g, 1);
@@ -98,12 +103,12 @@ int VR_AS_Gib (int p, glm::vec3 xAt, float xThrown)
 	// setorigin(g, xAt - (g.mins + g.maxs) * 0.5);
 	QBUILTIN(qb::setorigin, g_, xAt - ((E(g_)->mins + E(g_)->maxs) * 0.5f));
 	// g.movetype = MOVETYPE_NONE;
-	QSETF(g_, fld::movetype, 320769, 0.0f);
+	Ent (g_).set (&qfields::movetype, 0.0f);
 	// if(xThrown)
 	if (xThrown != 0.0f)
 	{
 		// g.carry_player = p;
-		QSETI(g_, fld::carry_player, 320773, p);
+		Ent (g_).set (&qfields::carry_player, p);
 		// VR_Carry_Loose(g);
 		qc::VR_Carry_Loose(g_);
 		// VR_Carry_Throw(g, '0 0 1' * (VR_AS_THROW * VRMetersToUnits()));
@@ -127,18 +132,20 @@ int VR_AS_Gib (int p, glm::vec3 xAt, float xThrown)
 		// g.velocity = '0 0 1' * sqrt(2 * cvar_hget(cvarh_sv_gravity) * gs * VR_AS_RISE);
 		t0 = QI(2.0f * qbi::cvar_hget(G->cvarh_sv_gravity));
 		v0 = glm::vec3(0.0f, 0.0f, 1.0f) * qbi::sqrt((QF(t0) * gs) * G->VR_MELEE_JUMP_);
-		QSETV3(g_, fld::velocity, 320808, v0);
+		Ent (g_).set (&qfields::velocity, v0);
 		// vr_as_owned = (g.owner == p);
 		G->vr_as_owned = E(g_)->owner == p;
 	}
 	// return g;
-	return QRET(g_);
+	return g_;
 }
 
 // vr_airskewer_test.qc:68
 void VR_AS_Frame ()
 {
-	QCPP_ENTERF(4415, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AS_Frame, 4);
+	const Ent self = game::self ();
 	float t2 = F(85778); // (read before written on a path: the VM's slot)
 	float t3 = F(85779); // (read before written on a path: the VM's slot)
 	float t10 = F(85795); // (read before written on a path: the VM's slot)
@@ -167,11 +174,11 @@ void VR_AS_Frame ()
 		// VR_EH_Give(WID_SWORD, 0);
 		qc::VR_EH_Give(13.0f, 0.0f);
 		// vr_as_rest = VRGetHandPos(cVR_MainHand);
-		G->vr_as_rest = (E(G->self)->handpos * 1.0f) + (E(G->self)->offhandpos * 0.0f);
+		G->vr_as_rest = (self->handpos * 1.0f) + (self->offhandpos * 0.0f);
 		// VR_ET_To(1);
 		qc::VR_ET_To(1.0f);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(vr_et_s == 1)
 	if (G->vr_et_s == 1.0f)
@@ -179,11 +186,11 @@ void VR_AS_Frame ()
 		// localcmd(sprintf("vr_mock_hand_glide 0\nvr_mock_hand_to main %v\n", vr_as_rest));
 		QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(59421, "vr_mock_hand_glide 0\nvr_mock_hand_to main %v\n"), G->vr_as_rest));
 		// b.mh_far = '0 0 0';
-		QSETV3(b, fld::mh_far, 320853, glm::vec3(0.0f, 0.0f, 0.0f));
+		Ent (b).set (&qfields::mh_far, glm::vec3(0.0f, 0.0f, 0.0f));
 		// VR_ET_To(2);
 		qc::VR_ET_To(2.0f);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(vr_et_s == 2 && t > 0.3 && b.mh_far != '0 0 0') // (settled: its line from this frame's melee)
 	t1 = t > 0.300000012f;
@@ -219,7 +226,7 @@ void VR_AS_Frame ()
 		// VR_ET_To(3);
 		qc::VR_ET_To(3.0f);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(vr_et_s == 3 && ((vr_as_g.takedamage && (vr_as_case == 3 || vr_as_g.velocity_z <= 0)) || t > 1))
 	t0 = G->vr_et_s == 3.0f;
@@ -266,11 +273,11 @@ void VR_AS_Frame ()
 		}
 		G->vr_as_glide = qbi::vlen(move) / (speed * cm);
 		// localcmd(sprintf("vr_mock_hand_glide %g\nvr_mock_hand_to main %v\n", vr_as_glide, VRGetHandPos(cVR_MainHand) + move));
-		QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(59144, "vr_mock_hand_glide %g\nvr_mock_hand_to main %v\n"), G->vr_as_glide, ((E(G->self)->handpos * 1.0f) + (E(G->self)->offhandpos * 0.0f)) + move));
+		QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(59144, "vr_mock_hand_glide %g\nvr_mock_hand_to main %v\n"), G->vr_as_glide, ((self->handpos * 1.0f) + (self->offhandpos * 0.0f)) + move));
 		// VR_ET_To(4);
 		qc::VR_ET_To(4.0f);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(vr_et_s == 4 && (vr_as_g.vr_skewer_p == p || t > vr_as_glide + 0.3))
 	t0 = G->vr_et_s == 4.0f;
@@ -357,7 +364,7 @@ void VR_AS_Frame ()
 		}
 		qc::VR_ET_To(ternary_77525);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(vr_et_s == 5)
 	if (G->vr_et_s == 5.0f)
@@ -370,7 +377,6 @@ void VR_AS_Frame ()
 		G->vr_et_on = 0.0f;
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

@@ -15,6 +15,7 @@
 #include "decls/vr_armedgrunt.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -38,20 +39,9 @@ constexpr int VR_HUM_CAT_EXPLOSIVE_ = 617;
 namespace fld
 {
 constexpr int classname = 28;
-constexpr int nextthink = 46;
-constexpr int enemy = 75;
-constexpr int targetname = 91;
-constexpr int use = 43;
-constexpr int target = 90;
 constexpr int weapon = 50;
-constexpr int ammo_cells = 57;
-constexpr int cnt = 519;
-constexpr int owner = 95;
-constexpr int ltime = 7;
-constexpr int think = 44;
 constexpr int vr_humt_row = 4385;
 constexpr int angles_y = 20;
-constexpr int ideal_yaw = 85;
 constexpr int vr_ag_prop = 867;
 constexpr int vr_ag_prop2 = 882;
 constexpr int vr_wp_pack = 1006;
@@ -65,7 +55,6 @@ constexpr int vr_ag_kind = 864;
 constexpr int solid = 9;
 constexpr int movetype = 8;
 constexpr int vr_humo_prop = 4387;
-constexpr int frame = 30;
 } // namespace fld
 namespace qb
 {
@@ -87,6 +76,27 @@ constexpr int precache_model = 19;
 constexpr int setmodel = 4;
 constexpr int vectoyaw = 12;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_HUMT_Used = 24738;
+constexpr int VR_HUMT_Spawn = 24739;
+constexpr int VR_HUMT_Cat = 24740;
+constexpr int VR_HUMT_Looks = 24741;
+constexpr int VR_HUMT_ClientThink = 24742;
+constexpr int VR_HUM_Test = 24743;
+constexpr int VR_HUM_LineupTurn = 24744;
+constexpr int VR_HUM_Lineup = 24746;
+constexpr int VR_HUM_CensusNow = 24747;
+constexpr int VR_HUM_CensusThink = 24748;
+constexpr int VR_HUM_Census = 24749;
+constexpr int VR_HUMO_Ours = 24750;
+constexpr int VR_HUMO_Theirs = 24751;
+constexpr int VR_HUMO_Prop = 24752;
+constexpr int VR_HUM_Overlay = 24753;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -132,16 +142,17 @@ void ArrayGet_w (float __indexg)
 // vr_humrepl_test.qc:13
 void VR_HUMT_Used ()
 {
-	QCPP_ENTERF(24738, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_HUMT_Used, 2);
 	// void() VR_HUMT_Used = { vr_humt_used = vr_humt_used + 1; };
 	G->vr_humt_used = G->vr_humt_used + 1.0f;
-	QCPP_LEAVE(); return;
 }
 
 // vr_humrepl_test.qc:17
 int VR_HUMT_Spawn (float v, glm::vec3 at)
 {
-	QCPP_ENTERF(24739, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_HUMT_Spawn, 2);
 	int os, e;
 	// entity os = self;
 	os = G->self;
@@ -149,7 +160,7 @@ int VR_HUMT_Spawn (float v, glm::vec3 at)
 	e = QBUILTINI(qb::spawn);
 	// e.classname = VR_HUM_ClassName(v);
 	I(OFS_RETURN) = qc::VR_HUM_ClassName(v);
-	QSETI(e, fld::classname, 838881, I(OFS_RETURN));
+	Ent (e).set (&qfields::classname, I(OFS_RETURN));
 	// setorigin(e, at);
 	QBUILTIN(qb::setorigin, e, at);
 	// self = e;
@@ -202,41 +213,43 @@ int VR_HUMT_Spawn (float v, glm::vec3 at)
 	}
 	G->self = os;
 	// return e;
-	return QRET(e);
+	return e;
 }
 
 // vr_humrepl_test.qc:38
 float VR_HUMT_Cat (float v)
 {
-	QCPP_ENTERF(24740, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_HUMT_Cat, 4);
 	// if(v == VR_HUM_V_ROCKET || v == VR_HUM_V_GRENADE) { return VR_HUM_CAT_EXPLOSIVE; }
 	if ((v == G->TRUE_) || (v == G->VR_ATT_DAGGER_))
 	{
-		return QRET(G->TRUE_);
+		return G->TRUE_;
 	}
 	// if(v == VR_HUM_V_PLASMA || v == VR_HUM_V_ELIMINATOR) { return VR_HUM_CAT_ENERGY; }
 	if ((v == G->QVR_HS_LEFT_SHOULDER_HOLSTER_) || (v == G->AID_LAVA_NAILS_))
 	{
-		return QRET(G->VR_ATT_DAGGER_);
+		return G->VR_ATT_DAGGER_;
 	}
 	// if(v == VR_HUM_V_PYRO) { return VR_HUM_CAT_FLAME; }
 	if (v == G->QVR_HS_RIGHT_HIP_HOLSTER_)
 	{
-		return QRET(G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		return G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 	}
 	// if(v == VR_HUM_V_FUMIGATOR) { return VR_HUM_CAT_POISON; }
 	if (v == G->AID_PLASMA_)
 	{
-		return QRET(G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		return G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
 	}
 	// return VR_HUM_CAT_SHELLS; // (the defender's shotgun, the crossbow)
-	return QRET(G->AID_LAVA_NAILS_);
+	return G->AID_LAVA_NAILS_;
 }
 
 // vr_humrepl_test.qc:48
 float VR_HUMT_Looks ()
 {
-	QCPP_ENTERF(24741, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_HUMT_Looks, 3);
 	float n, ternary, t0, t1;
 	int e;
 	// float n = 0;
@@ -246,7 +259,7 @@ float VR_HUMT_Looks ()
 	// while(e)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// n = n + ((e.vr_ag && e.vr_hum_look > 0) ? 1 : 0);
 		t0 = E(e)->vr_ag;
@@ -269,13 +282,14 @@ float VR_HUMT_Looks ()
 	}
 	// }
 	// return n;
-	return QRET(n);
+	return n;
 }
 
 // vr_humrepl_test.qc:60
 void VR_HUMT_ClientThink ()
 {
-	QCPP_ENTERF(24742, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_HUMT_ClientThink, 4);
 	float timedOut, killed, known, t0, t1;
 	int r, ternary, ternary_77504;
 	// float timedOut = time > self.ltime;
@@ -290,9 +304,9 @@ void VR_HUMT_ClientThink ()
 		if ((E(r)->takedamage == G->cVR_OffHand) && t1)
 		{
 			// self.nextthink = time;
-			QSETF(G->self, fld::nextthink, 838969, G->time);
+			game::self ().set (&qfields::nextthink, G->time);
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// vr_humt_used = 0;
 		G->vr_humt_used = 0.0f;
@@ -314,7 +328,7 @@ void VR_HUMT_ClientThink ()
 		QBUILTIN(qb::sprintf, QSTR(76529, "a rocket soldier's death fired its target (%g) and counted (..."), G->vr_humt_used, killed, G->killed_monsters, ternary);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// self.enemy = world;
-		QSETI(G->self, fld::enemy, 838998, G->world);
+		game::self ().set (&qfields::enemy, G->world);
 	}
 	// float known = cvar_hget(cvarh_vr_humlook_known);
 	known = qbi::cvar_hget(G->cvarh_vr_humlook_known);
@@ -341,18 +355,18 @@ void VR_HUMT_ClientThink ()
 		// remove(self);
 		QBUILTIN(qb::remove, G->self);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.nextthink = time; // (the next frame: the reliable messages come with it)
-	QSETF(G->self, fld::nextthink, 839028, G->time);
+	game::self ().set (&qfields::nextthink, G->time);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_humrepl_test.qc:92
 void VR_HUM_Test (int p)
 {
-	QCPP_ENTERF(24743, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_HUM_Test, 3);
 	float v, before, kind, wid, look, ternary, wantPack, t0, t1, t2, t3;
 	int keep, e, relay, r, off, dg, xb, os, g1, g2, g4, g3, pk, it, w;
 	glm::vec3 hf, hr, at;
@@ -367,7 +381,7 @@ void VR_HUM_Test (int p)
 		// VR_Test_Verdict();
 		qc::VR_Test_Verdict();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// cvar_hget(cvarh_vr_agrunt_repl), cvar_hget(cvarh_vr_agrunt_repl_ad), cvar_hget(cvarh_vr_agrunt_repl_variants),
 	t0 = qbi::cvar_hget(G->cvarh_vr_agrunt_repl);
@@ -402,7 +416,7 @@ void VR_HUM_Test (int p)
 	v = 1.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(v < G->MOVETYPE_BOUNCE_)) break;
 		// float before = total_monsters;
 		before = G->total_monsters;
@@ -484,13 +498,13 @@ void VR_HUM_Test (int p)
 	// entity relay = spawn();
 	relay = QBUILTINI(qb::spawn);
 	// relay.targetname = "vr_humt_relay";
-	QSETI(relay, fld::targetname, 839231, QSTR(76544, "vr_humt_relay"));
+	Ent (relay).set (&qfields::targetname, QSTR(76544, "vr_humt_relay"));
 	// relay.use = VR_HUMT_Used;
-	QSETI(relay, fld::use, 839233, G->VR_HUMT_Used);
+	Ent (relay).set (&qfields::use, G->VR_HUMT_Used);
 	// entity r = VR_HUMT_Spawn(VR_HUM_V_ROCKET, at + hf * 96);
 	r = qc::VR_HUMT_Spawn(G->TRUE_, at + (hf * 96.0f));
 	// r.target = "vr_humt_relay";
-	QSETI(r, fld::target, 839241, QSTR(76544, "vr_humt_relay"));
+	Ent (r).set (&qfields::target, QSTR(76544, "vr_humt_relay"));
 	// cvar_set("vr_agrunt_repl_variants", "0");
 	QBUILTIN(qb::cvar_set, QSTR(51389, "vr_agrunt_repl_variants"), QSTR(53525, "0"));
 	// entity off = VR_HUMT_Spawn(VR_HUM_V_PLASMA, at + hf * 160);
@@ -546,7 +560,7 @@ void VR_HUM_Test (int p)
 	// setorigin(g1, at - hf * 60);
 	QBUILTIN(qb::setorigin, g1, at - (hf * 60.0f));
 	// g1.weapon = WID_ROCKET_LAUNCHER;
-	QSETF(g1, fld::weapon, 839330, 10.0f);
+	Ent (g1).set (&qfields::weapon, 10.0f);
 	// self = g1;
 	G->self = g1;
 	// monster_vr_grunt();
@@ -556,7 +570,7 @@ void VR_HUM_Test (int p)
 	// setorigin(g2, at - hf * 60 + hr * 60);
 	QBUILTIN(qb::setorigin, g2, (at - (hf * 60.0f)) + (hr * 60.0f));
 	// g2.weapon = WID_NAILGUN;
-	QSETF(g2, fld::weapon, 839343, 6.0f);
+	Ent (g2).set (&qfields::weapon, 6.0f);
 	// self = g2;
 	G->self = g2;
 	// monster_vr_enforcer();
@@ -578,7 +592,7 @@ void VR_HUM_Test (int p)
 	// setorigin(g4, at - hf * 120);
 	QBUILTIN(qb::setorigin, g4, at - (hf * 120.0f));
 	// g4.weapon = WID_ENFRIFLE;
-	QSETF(g4, fld::weapon, 839375, 16.0f);
+	Ent (g4).set (&qfields::weapon, 16.0f);
 	// self = g4;
 	G->self = g4;
 	// monster_vr_enforcer();
@@ -595,13 +609,13 @@ void VR_HUM_Test (int p)
 	// setorigin(g3, at - hf * 60 - hr * 60);
 	QBUILTIN(qb::setorigin, g3, (at - (hf * 60.0f)) - (hr * 60.0f));
 	// g3.weapon = WID_LIGHTNING;
-	QSETF(g3, fld::weapon, 839398, 11.0f);
+	Ent (g3).set (&qfields::weapon, 11.0f);
 	// self = g3;
 	G->self = g3;
 	// monster_vr_enforcer();
 	qc::monster_vr_enforcer();
 	// self.ammo_cells = 10;
-	QSETF(G->self, fld::ammo_cells, 839402, 10.0f);
+	game::self ().set (&qfields::ammo_cells, 10.0f);
 	// DropBackpack();
 	qc::DropBackpack();
 	// self = os;
@@ -613,7 +627,7 @@ void VR_HUM_Test (int p)
 	// while(it)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!it) break;
 		// if(it.model == "progs/backpack.mdl" && it.vr_monster_drop == time && vlen(it.origin - g3.origin) < 40)
 		t0 = QCPP_SEQ(E(it)->model, QSTR(54033, "progs/backpack.mdl"));
@@ -648,47 +662,46 @@ void VR_HUM_Test (int p)
 	// entity w = spawn();
 	w = QBUILTINI(qb::spawn);
 	// w.classname = "vr_humt_wait";
-	QSETI(w, fld::classname, 839451, QSTR(76554, "vr_humt_wait"));
+	Ent (w).set (&qfields::classname, QSTR(76554, "vr_humt_wait"));
 	// w.cnt = VR_HUMT_Looks() - 1; // (less the rocket soldier killed first: its corpse keeps its look, but it may be gibbed)
 	t0 = qc::VR_HUMT_Looks() - 1.0f;
-	QSETF(w, fld::cnt, 839455, t0);
+	Ent (w).set (&qfields::cnt, t0);
 	// w.enemy = r;
-	QSETI(w, fld::enemy, 839457, r);
+	Ent (w).set (&qfields::enemy, r);
 	// w.owner = p;
-	QSETI(w, fld::owner, 839459, p);
+	Ent (w).set (&qfields::owner, p);
 	// w.ltime = time + 3;
-	QSETF(w, fld::ltime, 839462, G->time + 3.0f);
+	Ent (w).set (&qfields::ltime, G->time + 3.0f);
 	// w.think = VR_HUMT_ClientThink;
-	QSETI(w, fld::think, 839464, G->VR_HUMT_ClientThink);
+	Ent (w).set (&qfields::think, G->VR_HUMT_ClientThink);
 	// w.nextthink = time;
-	QSETF(w, fld::nextthink, 839466, G->time);
+	Ent (w).set (&qfields::nextthink, G->time);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_humrepl_test.qc:229
 void VR_HUM_LineupTurn (int, float, float, float turn)
 {
-	QCPP_ENTERF(24744, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_HUM_LineupTurn, 4);
 	int e;
 	// entity e = findflags(world, vr_humt_row, 1);
 	e = QBUILTINI(qb::findflags, G->world, fld::vr_humt_row, 1.0f);
 	// while(e)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// e.angles_y = anglemod(e.vr_humt_yaw + turn);
 		QBUILTIN(qb::anglemod, E(e)->vr_humt_yaw + turn);
 		QSETF(e, fld::angles_y, 839478, F(OFS_RETURN));
 		// e.ideal_yaw = e.angles_y;
-		QSETF(e, fld::ideal_yaw, 839481, E(e)->angles.y);
+		Ent (e).set (&qfields::ideal_yaw, E(e)->angles.y);
 		// e = findflags(e, vr_humt_row, 1);
 		e = QBUILTINI(qb::findflags, e, fld::vr_humt_row, 1.0f);
 	}
 	// }
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_humrepl_test.qc:240
@@ -1069,18 +1082,19 @@ void VR_HUM_LineupKind (int p0, float p1, float p2, float p3)
 // vr_humrepl_test.qc:320
 void VR_HUM_Lineup (int p)
 {
-	QCPP_ENTERF(24746, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_HUM_Lineup, 2);
 	// VR_HUM_LineupKind(p, rint(cvar_hget(cvarh_scratch1)), 0, 0);
 	F(OFS_RETURN) = qbi::rint(qbi::cvar_hget(G->cvarh_scratch1));
 	qc::VR_HUM_LineupKind(p, F(OFS_RETURN), 0.0f, 0.0f);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_humrepl_test.qc:325
 void VR_HUM_CensusNow ()
 {
-	QCPP_ENTERF(24747, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_HUM_CensusNow, 4);
 	float armed, left, ternary, v, ternary_77504, t0, t1;
 	int e;
 	// float armed = 0;
@@ -1092,7 +1106,7 @@ void VR_HUM_CensusNow ()
 	// while(e)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// armed = armed + ((e.vr_ag && (e.flags & FL_MONSTER)) ? 1 : 0);
 		t0 = E(e)->vr_ag;
@@ -1114,7 +1128,7 @@ void VR_HUM_CensusNow ()
 		v = 1.0f;
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			frame.loop (2);
 			if (!(v < G->MOVETYPE_BOUNCE_)) break;
 			// left = left + (e.classname == VR_HUM_ClassName(v) ? 1 : 0);
 			t0 = QF(E(e)->classname);
@@ -1140,155 +1154,158 @@ void VR_HUM_CensusNow ()
 	// bprint("humcensus: done\n");
 	QBUILTIN(qb::bprint, QSTR(76561, "humcensus: done\n"));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_humrepl_test.qc:346
 void VR_HUM_CensusThink ()
 {
-	QCPP_ENTERF(24748, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_HUM_CensusThink, 4);
+	const Ent self = game::self ();
 	// if(!VR_Player() && time < self.ltime)
-	if (QCPP_ENOT(QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"))) && G->time < E(G->self)->ltime)
+	if (QCPP_ENOT(QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"))) && G->time < self->ltime)
 	{
 		// self.nextthink = time;
-		QSETF(G->self, fld::nextthink, 839753, G->time);
+		self.set (&qfields::nextthink, G->time);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(self.cnt < 3) // (three frames more: its client's sign-on done, the lines reach its console)
-	if (E(G->self)->cnt < 3.0f)
+	if (self->cnt < 3.0f)
 	{
 		// self.cnt = self.cnt + 1;
-		QSETF(G->self, fld::cnt, 839761, E(G->self)->cnt + 1.0f);
+		self.set (&qfields::cnt, self->cnt + 1.0f);
 		// self.nextthink = time;
-		QSETF(G->self, fld::nextthink, 839763, G->time);
+		self.set (&qfields::nextthink, G->time);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// VR_HUM_CensusNow();
 	qc::VR_HUM_CensusNow();
 	// remove(self);
 	QBUILTIN(qb::remove, G->self);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_humrepl_test.qc:363
 void VR_HUM_Census ()
 {
-	QCPP_ENTERF(24749, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_HUM_Census, 1);
 	int w;
 	// entity w = spawn();
 	w = QBUILTINI(qb::spawn);
 	// w.classname = "vr_humt_census";
-	QSETI(w, fld::classname, 839772, QSTR(76562, "vr_humt_census"));
+	Ent (w).set (&qfields::classname, QSTR(76562, "vr_humt_census"));
 	// w.ltime = time + 10;
-	QSETF(w, fld::ltime, 839775, G->time + 10.0f);
+	Ent (w).set (&qfields::ltime, G->time + 10.0f);
 	// w.think = VR_HUM_CensusThink;
-	QSETI(w, fld::think, 839777, G->VR_HUM_CensusThink);
+	Ent (w).set (&qfields::think, G->VR_HUM_CensusThink);
 	// w.nextthink = time;
-	QSETF(w, fld::nextthink, 839779, G->time);
+	Ent (w).set (&qfields::nextthink, G->time);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_humrepl_test.qc:379
 int VR_HUMO_Ours (float k)
 {
-	QCPP_ENTERF(24750, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_HUMO_Ours, 4);
 	// if(k == 1 || k == 7) { return "progs/vrknight.mdl"; }
 	if ((k == 1.0f) || (k == 7.0f))
 	{
-		return QRET(QSTR(57934, "progs/vrknight.mdl"));
+		return QSTR(57934, "progs/vrknight.mdl");
 	}
 	// if(k == 9) { return "progs/vrenforcer.mdl"; }
 	if (k == 9.0f)
 	{
-		return QRET(QSTR(57901, "progs/vrenforcer.mdl"));
+		return QSTR(57901, "progs/vrenforcer.mdl");
 	}
 	// if(k == 11) { return "progs/vrgrunt.mdl"; }
 	if (k == 11.0f)
 	{
-		return QRET(QSTR(57967, "progs/vrgrunt.mdl"));
+		return QSTR(57967, "progs/vrgrunt.mdl");
 	}
 	// return "progs/vrhknight.mdl";
-	return QRET(QSTR(57945, "progs/vrhknight.mdl"));
+	return QSTR(57945, "progs/vrhknight.mdl");
 }
 
 // vr_humrepl_test.qc:387
 int VR_HUMO_Theirs (float k)
 {
-	QCPP_ENTERF(24751, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_HUMO_Theirs, 2);
 	// if(k == 0) { return "progs/mon_dknight.mdl"; }
 	if (k == 0.0f)
 	{
-		return QRET(QSTR(68453, "progs/mon_dknight.mdl"));
+		return QSTR(68453, "progs/mon_dknight.mdl");
 	}
 	// if(k == 1) { return "progs/mon_dguard.mdl"; }
 	if (k == 1.0f)
 	{
-		return QRET(QSTR(68951, "progs/mon_dguard.mdl"));
+		return QSTR(68951, "progs/mon_dguard.mdl");
 	}
 	// if(k == 2) { return "progs/mon_dguardq.mdl"; }
 	if (k == 2.0f)
 	{
-		return QRET(QSTR(68960, "progs/mon_dguardq.mdl"));
+		return QSTR(68960, "progs/mon_dguardq.mdl");
 	}
 	// if(k == 3) { return "progs/mon_dsergeant.mdl"; }
 	if (k == 3.0f)
 	{
-		return QRET(QSTR(69011, "progs/mon_dsergeant.mdl"));
+		return QSTR(69011, "progs/mon_dsergeant.mdl");
 	}
 	// if(k == 4) { return "progs/mon_dfury.mdl"; }
 	if (k == 4.0f)
 	{
-		return QRET(QSTR(68935, "progs/mon_dfury.mdl"));
+		return QSTR(68935, "progs/mon_dfury.mdl");
 	}
 	// if(k == 5) { return "progs/mon_dlord.mdl"; }
 	if (k == 5.0f)
 	{
-		return QRET(QSTR(68977, "progs/mon_dlord.mdl"));
+		return QSTR(68977, "progs/mon_dlord.mdl");
 	}
 	// if(k == 6) { return "progs/mon_hknight.mdl"; }
 	if (k == 6.0f)
 	{
-		return QRET(QSTR(68581, "progs/mon_hknight.mdl"));
+		return QSTR(68581, "progs/mon_hknight.mdl");
 	}
 	// if(k == 7) { return "progs/mon_zombiek.mdl"; }
 	if (k == 7.0f)
 	{
-		return QRET(QSTR(69696, "progs/mon_zombiek.mdl"));
+		return QSTR(69696, "progs/mon_zombiek.mdl");
 	}
 	// if(k == 8) { return "progs/mon_justice.mdl"; }
 	if (k == 8.0f)
 	{
-		return QRET(QSTR(70299, "progs/mon_justice.mdl"));
+		return QSTR(70299, "progs/mon_justice.mdl");
 	}
 	// if(k == 9) { return "progs/mon_centurion.mdl"; }
 	if (k == 9.0f)
 	{
-		return QRET(QSTR(68883, "progs/mon_centurion.mdl"));
+		return QSTR(68883, "progs/mon_centurion.mdl");
 	}
 	// if(k == 10) { return "progs/mon_judge.mdl"; }
 	if (k == 10.0f)
 	{
-		return QRET(QSTR(70272, "progs/mon_judge.mdl"));
+		return QSTR(70272, "progs/mon_judge.mdl");
 	}
 	// return "progs/mon_skullwiz.mdl";
-	return QRET(QSTR(69532, "progs/mon_skullwiz.mdl"));
+	return QSTR(69532, "progs/mon_skullwiz.mdl");
 }
 
 // vr_humrepl_test.qc:403
 int VR_HUMO_Prop (int m, glm::vec3 at, float yaw, float a)
 {
-	QCPP_ENTERF(24752, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_HUMO_Prop, 1);
 	int e;
 	// entity e = spawn();
 	e = QBUILTINI(qb::spawn);
 	// e.classname = "vr_humo_prop";
-	QSETI(e, fld::classname, 839830, QSTR(76563, "vr_humo_prop"));
+	Ent (e).set (&qfields::classname, QSTR(76563, "vr_humo_prop"));
 	// e.vr_humo_prop = 1;
-	QSETF(e, fld::vr_humo_prop, 839832, 1.0f);
+	Ent (e).set (&qfields::vr_humo_prop, 1.0f);
 	// precache_model(m);
 	QBUILTIN(qb::precache_model, m);
 	// setmodel(e, m);
@@ -1296,23 +1313,24 @@ int VR_HUMO_Prop (int m, glm::vec3 at, float yaw, float a)
 	// setorigin(e, at);
 	QBUILTIN(qb::setorigin, e, at);
 	// e.solid = SOLID_NOT;
-	QSETF(e, fld::solid, 839842, 0.0f);
+	Ent (e).set (&qfields::solid, 0.0f);
 	// e.movetype = MOVETYPE_NONE;
-	QSETF(e, fld::movetype, 839844, 0.0f);
+	Ent (e).set (&qfields::movetype, 0.0f);
 	// e.frame = 0;
-	QSETF(e, fld::frame, 839846, 0.0f);
+	Ent (e).set (&qfields::frame, 0.0f);
 	// e.angles_y = yaw;
 	QSETF(e, fld::angles_y, 839848, yaw);
 	// e.alpha = a;
-	QSETF(e, fld::alpha, 839850, a);
+	Ent (e).set (&qfields::alpha, a);
 	// return e;
-	return QRET(e);
+	return e;
 }
 
 // vr_humrepl_test.qc:419
 void VR_HUM_Overlay (int p)
 {
-	QCPP_ENTERF(24753, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_HUM_Overlay, 4);
 	float k, far_, ternary, gap, ternary_77514, face;
 	int e, next, ours, theirs;
 	glm::vec3 fw, rt, mid;
@@ -1321,7 +1339,7 @@ void VR_HUM_Overlay (int p)
 	// while(e)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// entity next = findflags(e, vr_humo_prop, 1);
 		next = QBUILTINI(qb::findflags, e, fld::vr_humo_prop, 1.0f);
@@ -1339,7 +1357,7 @@ void VR_HUM_Overlay (int p)
 		// bprint(sprintf("humoverlay: no pair %g (0..%g)\n", k, VR_HUMO_COUNT - 1));
 		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(76564, "humoverlay: no pair %g (0..%g)\n"), k, 11.0f));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// string ours = VR_HUMO_Ours(k);
 	ours = qc::VR_HUMO_Ours(k);
@@ -1390,7 +1408,6 @@ void VR_HUM_Overlay (int p)
 	// bprint(sprintf("humoverlay: pair %g: %s %s\n", k, ours, theirs));
 	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(76565, "humoverlay: pair %g: %s %s\n"), k, ours, theirs));
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

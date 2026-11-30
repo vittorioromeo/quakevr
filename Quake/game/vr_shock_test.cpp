@@ -7,6 +7,7 @@
 #include "decls/weapons.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -28,6 +29,12 @@ constexpr int findflags = 304;
 constexpr int bprint = 21;
 constexpr int sprintf = 65;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_Shock_TestFrame = 4020;
+} // namespace fnum
+using game::FnFrame;
 } // namespace
 
 namespace qc
@@ -36,7 +43,8 @@ namespace qc
 // vr_shock_test.qc:10
 void VR_Shock_TestFrame ()
 {
-	QCPP_ENTERF(4020, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Shock_TestFrame, 2);
 	float damage, bestD, d, sent, burnt, wounds, alive, carried, before, ternary, t0, t1;
 	int p, best, e, oself;
 	glm::vec3 from, to, v0;
@@ -46,7 +54,7 @@ void VR_Shock_TestFrame ()
 	if (!QI(damage))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// cvar_set("vr_shock_hit_test", "0");
 	QBUILTIN(qb::cvar_set, QSTR(53084, "vr_shock_hit_test"), QSTR(53525, "0"));
@@ -56,7 +64,7 @@ void VR_Shock_TestFrame ()
 	if (p == G->world)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// entity best = world;
 	best = G->world;
@@ -66,7 +74,7 @@ void VR_Shock_TestFrame ()
 	e = QBUILTINI(qb::findflags, G->world, fld::flags, G->FL_MONSTER_);
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// float d = vlen((e.absmin + e.absmax) * 0.5 - p.origin);
 		v0 = (E(e)->absmin + E(e)->absmax) * 0.5f;
@@ -95,7 +103,7 @@ void VR_Shock_TestFrame ()
 		// bprint("shockhittest: no monster near\n");
 		QBUILTIN(qb::bprint, QSTR(58688, "shockhittest: no monster near\n"));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// float sent = vr_shock_sent;
 	sent = G->vr_shock_sent;
@@ -123,7 +131,7 @@ void VR_Shock_TestFrame ()
 		// time - best.vr_shock_bolt, vr_shock_carried - carried));
 		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58690, " (whole from the last bolt %g, %g s ago) carried=%g\n"), F(OFS_RETURN), G->time - E(best)->vr_shock_bolt, G->vr_shock_carried - carried));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(damage < 0)
 	if (damage < 0.0f)
@@ -170,7 +178,6 @@ void VR_Shock_TestFrame ()
 	F(OFS_RETURN) = qbi::max_(0.0f, E(best)->vr_shock_until - G->time);
 	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58692, "shockhittest: shock_left=%g lasting_sent=%g burns=%g hit_wou..."), F(OFS_RETURN), G->vr_shock_sent - sent, G->vr_shock_burnt - burnt, G->vr_wound_sent - wounds, G->time));
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

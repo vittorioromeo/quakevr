@@ -4,6 +4,7 @@
 #include "decls/vr.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -16,6 +17,12 @@ namespace fld
 namespace qb
 {
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int CU_Rules = 601;
+} // namespace fnum
+using game::FnFrame;
 } // namespace
 
 namespace qc
@@ -24,10 +31,11 @@ namespace qc
 // vr_copper_defs.qc:7
 float CU_Rules ()
 {
-	QCPP_ENTERF(601, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::CU_Rules, 1);
 	// return VR_Ruleset() == VR_RULES_COPPER;
 	F(OFS_RETURN) = qc::VR_Ruleset();
-	return QRET(F(OFS_RETURN) == G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	return F(OFS_RETURN) == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 }
 } // namespace qc
 

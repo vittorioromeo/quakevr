@@ -6,6 +6,7 @@
 #include "decls/vr_armedgrunt_play.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -16,7 +17,6 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int flags = 76;
 } // namespace fld
 namespace qb
 {
@@ -26,6 +26,14 @@ constexpr int sprintf = 65;
 constexpr int ftos = 23;
 constexpr int cvar_set = 49;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_AGXT_Front = 21034;
+constexpr int VR_AGXT_Frame = 21035;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -34,7 +42,8 @@ namespace qc
 // vr_armedgrunt_extent_test.qc:16
 float VR_AGXT_Front (int w)
 {
-	QCPP_ENTERF(21034, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AGXT_Front, 2);
 	float ternary;
 	glm::vec3 size;
 	// vector size = agweaponextent(w);
@@ -43,16 +52,17 @@ float VR_AGXT_Front (int w)
 	if (size.y > 1.0f)
 	{
 		ternary = G->vr_ag_wx_front.x;
-		return QRET(ternary);
+		return ternary;
 	}
 	ternary = 0.0f;
-	return QRET(ternary);
+	return ternary;
 }
 
 // vr_armedgrunt_extent_test.qc:22
 void VR_AGXT_Frame ()
 {
-	QCPP_ENTERF(21035, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AGXT_Frame, 4);
 	float f, b, t0;
 	int p, g_, t1;
 	// entity p = vr_agt_player;
@@ -63,7 +73,7 @@ void VR_AGXT_Frame ()
 	if (G->vr_agt_step == 0.0f)
 	{
 		// p.flags = p.flags | FL_NOTARGET;
-		QSETF(p, fld::flags, 721731, (float)((int)E(p)->flags | (int)G->VR_HANDGUARD_MAIN_));
+		Ent (p).set (&qfields::flags, (float)((int)E(p)->flags | (int)G->VR_HANDGUARD_MAIN_));
 		// VR_AGPT_Clear();
 		qc::VR_AGPT_Clear();
 		// vr_agxt_keep = cvar_hget(cvarh_vr_gunmodelscale);
@@ -75,7 +85,7 @@ void VR_AGXT_Frame ()
 		// vr_agt_step = 1;
 		G->vr_agt_step = 1.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_agt_step == 1)
 	if (G->vr_agt_step == 1.0f)
@@ -104,7 +114,7 @@ void VR_AGXT_Frame ()
 				G->vr_agt_step = 4.0f;
 			}
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// vr_agxt_front = VR_AGXT_Front(g.vr_ag_prop);
 		G->vr_agxt_front = qc::VR_AGXT_Front(QI(QF(E(g_)->vr_ag_prop)));
@@ -117,7 +127,7 @@ void VR_AGXT_Frame ()
 		// vr_agt_step = 2;
 		G->vr_agt_step = 2.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_agt_step == 2)
 	if (G->vr_agt_step == 2.0f)
@@ -136,7 +146,7 @@ void VR_AGXT_Frame ()
 		// vr_agt_step = 3;
 		G->vr_agt_step = 3.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_agt_step == 3)
 	if (G->vr_agt_step == 3.0f)
@@ -152,7 +162,7 @@ void VR_AGXT_Frame ()
 		// vr_agt_step = 4;
 		G->vr_agt_step = 4.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// cvar_set("vr_gunmodelscale", ftos(vr_agxt_keep));
 	QBUILTIN(qb::ftos, G->vr_agxt_keep);
@@ -167,11 +177,10 @@ void VR_AGXT_Frame ()
 	G->vr_agt_grunt = G->world;
 	// p.flags = p.flags - (p.flags & FL_NOTARGET);
 	t0 = E(p)->flags - (float)((int)E(p)->flags & (int)G->VR_HANDGUARD_MAIN_);
-	QSETF(p, fld::flags, 721845, t0);
+	Ent (p).set (&qfields::flags, t0);
 	// cvar_set("vr_agrunt_test", "0");
 	QBUILTIN(qb::cvar_set, QSTR(51441, "vr_agrunt_test"), QSTR(53525, "0"));
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

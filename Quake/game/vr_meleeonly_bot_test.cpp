@@ -7,6 +7,7 @@
 #include "decls/vr_ad.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -17,17 +18,6 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int ammo_shells = 54;
-constexpr int ammo_rockets = 56;
-constexpr int b_angle = 2996;
-constexpr int v_angle = 70;
-constexpr int angles = 19;
-constexpr int enemy = 75;
-constexpr int button0 = 65;
-constexpr int vr_botreact_of = 178;
-constexpr int vr_botreact_seen = 180;
-constexpr int vr_botreact_at = 179;
-constexpr int vr_botburst_until = 181;
 } // namespace fld
 namespace qb
 {
@@ -40,6 +30,13 @@ constexpr int vectoangles = 44;
 constexpr int sprintf = 65;
 constexpr int bprint = 21;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_MeleeOnlyBotTest_Run = 9639;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -48,7 +45,8 @@ namespace qc
 // vr_meleeonly_bot_test.qc:11
 void VR_MeleeOnlyBotTest_Run ()
 {
-	QCPP_ENTERF(9639, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_MeleeOnlyBotTest_Run, 4);
 	float t2 = F(86474); // (read before written on a path: the VM's slot)
 	float was, wasMelee, f, pr, t0;
 	int pl, bot, e, g_;
@@ -82,7 +80,7 @@ void VR_MeleeOnlyBotTest_Run ()
 		// VR_Test_Verdict();
 		qc::VR_Test_Verdict();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// BotConnect(0, 0, 1);
 	qc::BotConnect(0.0f, 0.0f, 1.0f);
@@ -122,9 +120,9 @@ void VR_MeleeOnlyBotTest_Run ()
 	// VR_WeaponUtil_EntAddWeapon(bot, WID_ROCKET_LAUNCHER);
 	qc::VR_WeaponUtil_EntAddWeapon(bot, 10.0f);
 	// bot.ammo_shells = 25;
-	QSETF(bot, fld::ammo_shells, 439852, 25.0f);
+	Ent (bot).set (&qfields::ammo_shells, 25.0f);
 	// bot.ammo_rockets = 10;
-	QSETF(bot, fld::ammo_rockets, 439854, 10.0f);
+	Ent (bot).set (&qfields::ammo_rockets, 10.0f);
 	// VR_Test_Check(bot_pick_weapon(-1) == WID_SWORD && bot_pick_weapon(300) == WID_SWORD && bot_pick_weapon(40) == WID_SWORD,
 	t0 = qc::bot_pick_weapon(-1.0f) == 13.0f;
 	if (QI(t0))
@@ -231,22 +229,22 @@ void VR_MeleeOnlyBotTest_Run ()
 		// a_x = 0;
 		a.x = 0.0f;
 		// bot.v_angle = bot.b_angle = a;
-		QSETV3(bot, fld::b_angle, 439983, a);
-		QSETV3(bot, fld::v_angle, 439985, a);
+		Ent (bot).set (&qfields::b_angle, a);
+		Ent (bot).set (&qfields::v_angle, a);
 		// bot.angles = a;
-		QSETV3(bot, fld::angles, 439987, a);
+		Ent (bot).set (&qfields::angles, a);
 		// bot.enemy = g;
-		QSETI(bot, fld::enemy, 439989, g_);
+		Ent (bot).set (&qfields::enemy, g_);
 		// bot.button0 = FALSE;
-		QSETF(bot, fld::button0, 439991, 0.0f);
+		Ent (bot).set (&qfields::button0, 0.0f);
 		// bot.vr_botreact_of = g;
-		QSETI(bot, fld::vr_botreact_of, 439993, g_);
+		Ent (bot).set (&qfields::vr_botreact_of, g_);
 		// bot.vr_botreact_seen = time;
-		QSETF(bot, fld::vr_botreact_seen, 439995, G->time);
+		Ent (bot).set (&qfields::vr_botreact_seen, G->time);
 		// bot.vr_botreact_at = 0;
-		QSETF(bot, fld::vr_botreact_at, 439997, 0.0f);
+		Ent (bot).set (&qfields::vr_botreact_at, 0.0f);
 		// bot.vr_botburst_until = 0;
-		QSETF(bot, fld::vr_botburst_until, 439999, 0.0f);
+		Ent (bot).set (&qfields::vr_botburst_until, 0.0f);
 		// bot_fight_style();
 		qc::bot_fight_style();
 		// VR_Test_Check(bot.button0 && bot.weapon == WID_SWORD, "a grunt in reach: it swings the dagger");
@@ -269,7 +267,7 @@ void VR_MeleeOnlyBotTest_Run ()
 			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(64267, "meleeonlybots: grunt health %g takedamage %g visible %g dist..."), E(g_)->health, E(g_)->takedamage, t0, F(OFS_RETURN), E(bot)->weapon, t2));
 		}
 		// bot.enemy = world;
-		QSETI(bot, fld::enemy, 440032, G->world);
+		Ent (bot).set (&qfields::enemy, G->world);
 		// remove(g);
 		QBUILTIN(qb::remove, g_);
 	}
@@ -302,7 +300,6 @@ void VR_MeleeOnlyBotTest_Run ()
 	// VR_Test_Verdict();
 	qc::VR_Test_Verdict();
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

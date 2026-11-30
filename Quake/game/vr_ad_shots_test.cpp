@@ -10,6 +10,7 @@
 #include "decls/weapons.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -20,35 +21,6 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int ad_classtype = 3226;
-constexpr int vr_ad_shotserial = 3904;
-constexpr int vr_ad_shotweapon = 3905;
-constexpr int vr_ad_shotpellets = 3906;
-constexpr int vr_ad_shotfrom = 3908;
-constexpr int vr_ad_shothand = 3907;
-constexpr int owner = 95;
-constexpr int classname = 28;
-constexpr int movetype = 8;
-constexpr int solid = 9;
-constexpr int velocity = 16;
-constexpr int angles = 19;
-constexpr int vr_laser_damage = 2335;
-constexpr int touch = 42;
-constexpr int think = 44;
-constexpr int nextthink = 46;
-constexpr int flags = 76;
-constexpr int frame = 30;
-constexpr int ad_th_pain = 3028;
-constexpr int th_pain = 467;
-constexpr int nextthink2 = 123;
-constexpr int think2 = 122;
-constexpr int takedamage = 59;
-constexpr int health = 48;
-constexpr int enemy = 75;
-constexpr int weapon = 50;
-constexpr int count = 527;
-constexpr int dmg = 518;
-constexpr int cnt = 519;
 } // namespace fld
 namespace qb
 {
@@ -70,6 +42,18 @@ constexpr int setsize = 5;
 constexpr int setorigin = 3;
 constexpr int drawnbounds = 202;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int AD_ShotsPain = 19758;
+constexpr int AD_ShotsReport = 19759;
+constexpr int AD_ShotsFire = 19760;
+constexpr int AD_ShotsTest = 19761;
+constexpr int AD_PelletMat_Step = 19762;
+constexpr int AD_PelletMatTest = 19763;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -78,37 +62,38 @@ namespace qc
 // vr_ad_shots_test.qc:6
 void AD_ShotsPain (int, float)
 {
-	QCPP_ENTERF(19758, 1);
+	const FnFrame frame (fnum::AD_ShotsPain, 1);
 	// void(entity attacker, float damage) AD_ShotsPain = {};
-	QCPP_LEAVE(); return;
 }
 
 // vr_ad_shots_test.qc:8
 void AD_ShotsReport ()
 {
-	QCPP_ENTERF(19759, 7);
+	QCPP_VM ();
+	const FnFrame frame (fnum::AD_ShotsReport, 7);
+	const Ent self = game::self ();
 	float t0, t1, t2;
 	int g_;
 	// entity g = self.enemy;
-	g_ = E(G->self)->enemy;
+	g_ = self->enemy;
 	// self.weapon, self.count, g.health, self.dmg - g.health, g.vr_headless,
-	t0 = E(G->self)->dmg - E(g_)->health;
+	t0 = self->dmg - E(g_)->health;
 	// (ragdolllimbs(g, 2) & 2047), g.vr_gib || g.ad_gibbed));
 	t1 = (float)((int)QBUILTINF(qb::ragdolllimbs, g_, 2.0f) & (int)2047.0f);
 	t2 = E(g_)->vr_gib;
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70946, "adshots-test: mode %g region %g health %g damage %g head %g ..."), E(G->self)->weapon, E(G->self)->count, E(g_)->health, t0, E(g_)->vr_headless, t1, float(t2 || E(g_)->ad_gibbed)));
+	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70946, "adshots-test: mode %g region %g health %g damage %g head %g ..."), self->weapon, self->count, E(g_)->health, t0, E(g_)->vr_headless, t1, float(t2 || E(g_)->ad_gibbed)));
 	// remove(g);
 	QBUILTIN(qb::remove, g_);
 	// remove(self);
 	QBUILTIN(qb::remove, G->self);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_ad_shots_test.qc:17
 void AD_ShotsFire ()
 {
-	QCPP_ENTERF(19760, 9);
+	QCPP_VM ();
+	const FnFrame frame (fnum::AD_ShotsFire, 9);
 	float distance, ternary_77512, found, pass, headClear, ternary_77525, elevation, angle, along, head, limb, oldclass, oldsize, count, ternary_77546, spread, t0, t1;
 	int report, p, g_, laser;
 	glm::vec3 at, dir, ternary, from, headAt, ternary_77519, away, trial, flight, toHead, v0;
@@ -204,7 +189,7 @@ void AD_ShotsFire ()
 		pass = 0.0f;
 		for (;;)
 		{
-			QCPP_LOOP(4);
+			frame.loop (4);
 			t1 = !found;
 			if (!((pass < 2.0f) && t1)) break;
 			// float headClear = (pass == 0 && report.count == 1 && !cvar_hget(cvarh_scratch4)) ? 12 : 0;
@@ -231,13 +216,13 @@ void AD_ShotsFire ()
 			elevation = 0.0f;
 			for (;;)
 			{
-				QCPP_LOOP(4);
+				frame.loop (4);
 				if (!((elevation < 3.0f) && (!found))) break;
 				// for(float angle = 0; angle < 16 && !found; angle++)
 				angle = 0.0f;
 				for (;;)
 				{
-					QCPP_LOOP(4);
+					frame.loop (4);
 					t1 = !found;
 					if (!((angle < 16.0f) && t1)) break;
 					// makevectors('0 1 0' * angle * 22.5);
@@ -331,7 +316,7 @@ s640519:
 		if (QI(t0))
 		{
 			// p.ad_classtype = ad_CT_PLAYER;
-			QSETF(p, fld::ad_classtype, 640556, G->AID_PLASMA_);
+			Ent (p).set (&qfields::ad_classtype, G->AID_PLASMA_);
 			// ad_playerprojsize = 1;
 			G->ad_playerprojsize = 1.0f;
 		}
@@ -366,18 +351,18 @@ s640519:
 		{
 			qc::ad_Launch_Bullet(from, dir, G->ad_CT_PROJ_SG, 1000.0f);
 			// ad_newmis.vr_ad_shotserial = vr_sgib_blastserial;
-			QSETF(G->ad_newmis, fld::vr_ad_shotserial, 640598, G->vr_sgib_blastserial);
+			Ent (G->ad_newmis).set (&qfields::vr_ad_shotserial, G->vr_sgib_blastserial);
 			// ad_newmis.vr_ad_shotweapon = QVR_DECAP_SHOTGUN;
-			QSETF(G->ad_newmis, fld::vr_ad_shotweapon, 640600, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+			Ent (G->ad_newmis).set (&qfields::vr_ad_shotweapon, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 			// ad_newmis.vr_ad_shotpellets = 1;
-			QSETF(G->ad_newmis, fld::vr_ad_shotpellets, 640602, 1.0f);
+			Ent (G->ad_newmis).set (&qfields::vr_ad_shotpellets, 1.0f);
 			// ad_newmis.vr_ad_shotfrom = from;
-			QSETV3(G->ad_newmis, fld::vr_ad_shotfrom, 640604, from);
+			Ent (G->ad_newmis).set (&qfields::vr_ad_shotfrom, from);
 			// ad_newmis.vr_ad_shothand = cVR_MainHand;
-			QSETF(G->ad_newmis, fld::vr_ad_shothand, 640606, G->TRUE_);
+			Ent (G->ad_newmis).set (&qfields::vr_ad_shothand, G->TRUE_);
 			// p.ad_classtype = oldclass;
 		}
-		QSETF(p, fld::ad_classtype, 640608, oldclass);
+		Ent (p).set (&qfields::ad_classtype, oldclass);
 		// ad_playerprojsize = oldsize;
 		G->ad_playerprojsize = oldsize;
 		// ad_newmis.vr_ad_shotweapon, ad_newmis.vr_ad_shotpellets));
@@ -389,26 +374,26 @@ s640519:
 	{
 		laser = QBUILTINI(qb::spawn);
 		// laser.owner = p;
-		QSETI(laser, fld::owner, 640621, p);
+		Ent (laser).set (&qfields::owner, p);
 		// laser.classname = "rifle_laser";
-		QSETI(laser, fld::classname, 640623, QSTR(58107, "rifle_laser"));
+		Ent (laser).set (&qfields::classname, QSTR(58107, "rifle_laser"));
 		// laser.movetype = MOVETYPE_FLYMISSILE;
-		QSETF(laser, fld::movetype, 640625, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
+		Ent (laser).set (&qfields::movetype, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
 		// laser.solid = SOLID_BBOX;
-		QSETF(laser, fld::solid, 640627, G->VR_ATT_DAGGER_);
+		Ent (laser).set (&qfields::solid, G->VR_ATT_DAGGER_);
 		// laser.velocity = dir * 1000;
-		QSETV3(laser, fld::velocity, 640630, dir * 1000.0f);
+		Ent (laser).set (&qfields::velocity, dir * 1000.0f);
 		// laser.angles = vectoangles(dir);
 		QBUILTIN(qb::vectoangles, dir);
-		QSETV3(laser, fld::angles, 640634, QV(OFS_RETURN));
+		Ent (laser).set (&qfields::angles, QV(OFS_RETURN));
 		// laser.vr_laser_damage = 18;
-		QSETF(laser, fld::vr_laser_damage, 640636, 18.0f);
+		Ent (laser).set (&qfields::vr_laser_damage, 18.0f);
 		// laser.touch = VR_RifleLaser_Touch;
-		QSETI(laser, fld::touch, 640638, G->VR_RifleLaser_Touch);
+		Ent (laser).set (&qfields::touch, G->VR_RifleLaser_Touch);
 		// laser.think = SUB_Remove;
-		QSETI(laser, fld::think, 640640, G->SUB_Remove);
+		Ent (laser).set (&qfields::think, G->SUB_Remove);
 		// laser.nextthink = time + 1;
-		QSETF(laser, fld::nextthink, 640643, G->time + 1.0f);
+		Ent (laser).set (&qfields::nextthink, G->time + 1.0f);
 		// setmodel(laser, "progs/laser.mdl");
 		QBUILTIN(qb::setmodel, laser, QSTR(55587, "progs/laser.mdl"));
 		// setsize(laser, '0 0 0', '0 0 0');
@@ -422,17 +407,17 @@ s640519:
 	// self = report;
 	G->self = report;
 	// report.think = AD_ShotsReport;
-	QSETI(report, fld::think, 640667, G->AD_ShotsReport);
+	Ent (report).set (&qfields::think, G->AD_ShotsReport);
 	// report.nextthink = time + 0.25;
-	QSETF(report, fld::nextthink, 640670, G->time + 0.25f);
+	Ent (report).set (&qfields::nextthink, G->time + 0.25f);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_ad_shots_test.qc:132
 void AD_ShotsTest (float request, int p)
 {
-	QCPP_ENTERF(19761, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::AD_ShotsTest, 4);
 	float ad, corpse, ternary_77512, ternary_77514, playerSpeed, enemySpeed, pmul, emul, pok, eok, bat, t0;
 	int os, g_, ternary_77511, r, shooter, ternary_77522, shooter_77523, g__77524, rocket;
 	glm::vec3 at, ternary, v0;
@@ -480,32 +465,32 @@ void AD_ShotsTest (float request, int p)
 		// setsize(g, '-16 -16 -24', '16 16 32');
 		QBUILTIN(qb::setsize, g_, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 32.0f));
 		// g.flags = g.flags | FL_MONSTER | FL_ONGROUND;
-		QSETF(g_, fld::flags, 640721, (float)((int)(float)((int)E(g_)->flags | (int)G->FL_MONSTER_) | (int)G->FL_ONGROUND_));
+		Ent (g_).set (&qfields::flags, (float)((int)(float)((int)E(g_)->flags | (int)G->FL_MONSTER_) | (int)G->FL_ONGROUND_));
 		// g.angles = '0 0 0';
-		QSETV3(g_, fld::angles, 640723, glm::vec3(0.0f, 0.0f, 0.0f));
+		Ent (g_).set (&qfields::angles, glm::vec3(0.0f, 0.0f, 0.0f));
 		// g.frame = 0;
-		QSETF(g_, fld::frame, 640725, 0.0f);
+		Ent (g_).set (&qfields::frame, 0.0f);
 		// g.solid = SOLID_SLIDEBOX;
-		QSETF(g_, fld::solid, 640727, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		Ent (g_).set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// g.movetype = MOVETYPE_STEP;
-		QSETF(g_, fld::movetype, 640729, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		Ent (g_).set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// g.think = SUB_Null;
-		QSETI(g_, fld::think, 640731, G->SUB_Null);
+		Ent (g_).set (&qfields::think, G->SUB_Null);
 		// g.nextthink = -1;
-		QSETF(g_, fld::nextthink, 640733, -1.0f);
+		Ent (g_).set (&qfields::nextthink, -1.0f);
 		// if(ad) g.ad_th_pain = AD_TestPelletPain;
 		if (ad != 0.0f)
 		{
-			QSETI(g_, fld::ad_th_pain, 640737, G->AD_TestPelletPain);
+			Ent (g_).set (&qfields::ad_th_pain, G->AD_TestPelletPain);
 		}
 		// g.th_pain = AD_ShotsPain;
-		QSETI(g_, fld::th_pain, 640739, G->AD_ShotsPain);
+		Ent (g_).set (&qfields::th_pain, G->AD_ShotsPain);
 		// g.nextthink2 = 0;
-		QSETF(g_, fld::nextthink2, 640741, 0.0f);
+		Ent (g_).set (&qfields::nextthink2, 0.0f);
 		// g.think2 = SUB_Null;
-		QSETI(g_, fld::think2, 640743, G->SUB_Null);
+		Ent (g_).set (&qfields::think2, G->SUB_Null);
 		// g.takedamage = DAMAGE_AIM;
-		QSETF(g_, fld::takedamage, 640745, G->VR_ATT_DAGGER_);
+		Ent (g_).set (&qfields::takedamage, G->VR_ATT_DAGGER_);
 		// g.health = cvar_hget(cvarh_scratch2) ? 10000 : 1;
 		t0 = qbi::cvar_hget(G->cvarh_scratch2) != 0.0f;
 		if (QI(t0))
@@ -516,7 +501,7 @@ void AD_ShotsTest (float request, int p)
 		{
 			ternary_77512 = 1.0f;
 		}
-		QSETF(g_, fld::health, 640754, ternary_77512);
+		Ent (g_).set (&qfields::health, ternary_77512);
 		// if(corpse)
 		if (corpse != 0.0f)
 		{
@@ -528,18 +513,18 @@ void AD_ShotsTest (float request, int p)
 		// entity r = spawn();
 		r = QBUILTINI(qb::spawn);
 		// r.enemy = g;
-		QSETI(r, fld::enemy, 640770, g_);
+		Ent (r).set (&qfields::enemy, g_);
 		// r.owner = p;
-		QSETI(r, fld::owner, 640772, p);
+		Ent (r).set (&qfields::owner, p);
 		// r.weapon = request;
-		QSETF(r, fld::weapon, 640774, request);
+		Ent (r).set (&qfields::weapon, request);
 		// r.count = cvar_hget(cvarh_scratch1);
 		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_scratch1);
-		QSETF(r, fld::count, 640778, F(OFS_RETURN));
+		Ent (r).set (&qfields::count, F(OFS_RETURN));
 		// r.dmg = g.health;
-		QSETF(r, fld::dmg, 640781, E(g_)->health);
+		Ent (r).set (&qfields::dmg, E(g_)->health);
 		// r.think = AD_ShotsFire;
-		QSETI(r, fld::think, 640783, G->AD_ShotsFire);
+		Ent (r).set (&qfields::think, G->AD_ShotsFire);
 		// r.nextthink = time + (corpse ? 2.5 : 0.1);
 		if (corpse != 0.0f)
 		{
@@ -549,7 +534,7 @@ void AD_ShotsTest (float request, int p)
 		{
 			ternary_77514 = 0.100000001f;
 		}
-		QSETF(r, fld::nextthink, 640791, G->time + ternary_77514);
+		Ent (r).set (&qfields::nextthink, G->time + ternary_77514);
 		// else if(request == 58)
 	}
 	else if (request == 58.0f)
@@ -563,7 +548,7 @@ void AD_ShotsTest (float request, int p)
 		// entity shooter = spawn();
 		shooter = QBUILTINI(qb::spawn);
 		// shooter.flags = FL_MONSTER;
-		QSETF(shooter, fld::flags, 640815, G->FL_MONSTER_);
+		Ent (shooter).set (&qfields::flags, G->FL_MONSTER_);
 		// self = shooter;
 		G->self = shooter;
 		// AD_EnemyPellets(1, '1 0 0', '0 0 0', p.origin + '40 0 120');
@@ -602,11 +587,11 @@ void AD_ShotsTest (float request, int p)
 	{
 		shooter_77523 = QBUILTINI(qb::spawn);
 		// shooter.flags = FL_MONSTER;
-		QSETF(shooter_77523, fld::flags, 640884, G->FL_MONSTER_);
+		Ent (shooter_77523).set (&qfields::flags, G->FL_MONSTER_);
 		// shooter.enemy = p;
-		QSETI(shooter_77523, fld::enemy, 640886, p);
+		Ent (shooter_77523).set (&qfields::enemy, p);
 		// shooter.health = 100;
-		QSETF(shooter_77523, fld::health, 640888, 100.0f);
+		Ent (shooter_77523).set (&qfields::health, 100.0f);
 		// self = shooter;
 		G->self = shooter_77523;
 		// if(request == 59)
@@ -654,20 +639,20 @@ void AD_ShotsTest (float request, int p)
 			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70973, "adshots-test: rocket intercepted %g callback %g\n"), E(rocket)->vr_shot_off, float(E(rocket)->vr_shot_boom == G->VR_AD_RocketBoom)));
 			// shooter.think = SUB_Remove;
 		}
-		QSETI(shooter_77523, fld::think, 640986, G->SUB_Remove);
+		Ent (shooter_77523).set (&qfields::think, G->SUB_Remove);
 		// shooter.nextthink = time + 5;
-		QSETF(shooter_77523, fld::nextthink, 640989, G->time + 5.0f);
+		Ent (shooter_77523).set (&qfields::nextthink, G->time + 5.0f);
 		// self = os;
 	}
 	G->self = os;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_ad_shots_test.qc:238
 void AD_PelletMat_Step ()
 {
-	QCPP_ENTERF(19762, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::AD_PelletMat_Step, 5);
 	float k, metal, wood, blood, elsewhere, ok, spread, t0;
 	int p, what, ternary, ternary_77507, ternary_77509, ternary_77510, ternary_77511, t, ternary_77513, ternary_77514, os;
 	glm::vec3 eye, at, dir;
@@ -735,9 +720,9 @@ void AD_PelletMat_Step ()
 		}
 		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70976, "adpellets: %s: sparks %g, splinters %g, blood on it %g (else..."), what, metal, wood, blood, elsewhere, ternary_77511));
 		// self.cnt = 0;
-		QSETF(G->self, fld::cnt, 641049, 0.0f);
+		game::self ().set (&qfields::cnt, 0.0f);
 		// self.count = k + 1;
-		QSETF(G->self, fld::count, 641052, k + 1.0f);
+		game::self ().set (&qfields::count, k + 1.0f);
 		// if(self.count > 2)
 		if (E(G->self)->count > 2.0f)
 		{
@@ -746,12 +731,12 @@ void AD_PelletMat_Step ()
 			// remove(self);
 			QBUILTIN(qb::remove, G->self);
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// self.nextthink = time + 0.1;
-		QSETF(G->self, fld::nextthink, 641062, G->time + 0.100000001f);
+		game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// entity t = k == 0 ? VR_FuelTank_TestWorn(p) : (k == 1 ? adpellets_crate : adpellets_grunt);
 	if (k == 0.0f)
@@ -784,7 +769,7 @@ void AD_PelletMat_Step ()
 		// remove(self);
 		QBUILTIN(qb::remove, G->self);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// adpellets_metal = vr_metal_hits;
 	G->adpellets_metal = G->vr_metal_hits;
@@ -824,17 +809,17 @@ void AD_PelletMat_Step ()
 	// self = os;
 	G->self = os;
 	// self.cnt = 1;
-	QSETF(G->self, fld::cnt, 641144, 1.0f);
+	game::self ().set (&qfields::cnt, 1.0f);
 	// self.nextthink = time + 0.4;
-	QSETF(G->self, fld::nextthink, 641147, G->time + 0.400000006f);
+	game::self ().set (&qfields::nextthink, G->time + 0.400000006f);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_ad_shots_test.qc:295
 void AD_PelletMatTest (int p)
 {
-	QCPP_ENTERF(19763, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::AD_PelletMatTest, 3);
 	int r;
 	glm::vec3 fw, rt, v0;
 	// VR_Test_BeginFlags("adpellets", VR_TEST_LOUD);
@@ -855,31 +840,30 @@ void AD_PelletMatTest (int p)
 	// setsize(adpellets_grunt, '-16 -16 -24', '16 16 32');
 	QBUILTIN(qb::setsize, G->adpellets_grunt, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 32.0f));
 	// adpellets_grunt.flags = adpellets_grunt.flags | FL_MONSTER | FL_ONGROUND;
-	QSETF(G->adpellets_grunt, fld::flags, 641190, (float)((int)(float)((int)E(G->adpellets_grunt)->flags | (int)G->FL_MONSTER_) | (int)G->FL_ONGROUND_));
+	Ent (G->adpellets_grunt).set (&qfields::flags, (float)((int)(float)((int)E(G->adpellets_grunt)->flags | (int)G->FL_MONSTER_) | (int)G->FL_ONGROUND_));
 	// adpellets_grunt.solid = SOLID_SLIDEBOX;
-	QSETF(G->adpellets_grunt, fld::solid, 641192, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	Ent (G->adpellets_grunt).set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// adpellets_grunt.movetype = MOVETYPE_STEP;
-	QSETF(G->adpellets_grunt, fld::movetype, 641194, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	Ent (G->adpellets_grunt).set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// adpellets_grunt.think = SUB_Null;
-	QSETI(G->adpellets_grunt, fld::think, 641196, G->SUB_Null);
+	Ent (G->adpellets_grunt).set (&qfields::think, G->SUB_Null);
 	// adpellets_grunt.nextthink = -1;
-	QSETF(G->adpellets_grunt, fld::nextthink, 641198, -1.0f);
+	Ent (G->adpellets_grunt).set (&qfields::nextthink, -1.0f);
 	// adpellets_grunt.takedamage = DAMAGE_AIM;
-	QSETF(G->adpellets_grunt, fld::takedamage, 641200, G->VR_ATT_DAGGER_);
+	Ent (G->adpellets_grunt).set (&qfields::takedamage, G->VR_ATT_DAGGER_);
 	// adpellets_grunt.health = 10000;
-	QSETF(G->adpellets_grunt, fld::health, 641202, 10000.0f);
+	Ent (G->adpellets_grunt).set (&qfields::health, 10000.0f);
 	// setorigin(adpellets_grunt, adpellets_grunt.origin);
 	QBUILTIN(qb::setorigin, G->adpellets_grunt, E(G->adpellets_grunt)->origin);
 	// entity r = spawn();
 	r = QBUILTINI(qb::spawn);
 	// r.owner = p;
-	QSETI(r, fld::owner, 641209, p);
+	Ent (r).set (&qfields::owner, p);
 	// r.think = AD_PelletMat_Step;
-	QSETI(r, fld::think, 641211, G->AD_PelletMat_Step);
+	Ent (r).set (&qfields::think, G->AD_PelletMat_Step);
 	// r.nextthink = time + 0.5;
-	QSETF(r, fld::nextthink, 641214, G->time + 0.5f);
+	Ent (r).set (&qfields::nextthink, G->time + 0.5f);
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

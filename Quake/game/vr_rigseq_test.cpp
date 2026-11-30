@@ -6,6 +6,7 @@
 #include "decls/vr_armedgrunt.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -17,11 +18,6 @@ namespace g
 namespace fld
 {
 constexpr int vr_rigseq_on = 3993;
-constexpr int frame = 30;
-constexpr int velocity = 16;
-constexpr int nextthink = 46;
-constexpr int enemy = 75;
-constexpr int think = 44;
 } // namespace fld
 namespace qb
 {
@@ -30,6 +26,14 @@ constexpr int cvar_set = 49;
 constexpr int localcmd = 39;
 constexpr int ftos = 23;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_RST_HoldThink = 21589;
+constexpr int VR_RST_KeysFrame = 21590;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -358,21 +362,23 @@ void VR_RST_TauntFrame ()
 // vr_rigseq_test.qc:194
 void VR_RST_HoldThink ()
 {
-	QCPP_ENTERF(21589, 8);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_RST_HoldThink, 8);
+	const Ent self = game::self ();
 	// self.frame = vr_rst_hold;
-	QSETF(G->self, fld::frame, 766741, G->vr_rst_hold);
+	self.set (&qfields::frame, G->vr_rst_hold);
 	// self.velocity = '0 0 0';
-	QSETV3(G->self, fld::velocity, 766743, glm::vec3(0.0f, 0.0f, 0.0f));
+	self.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.nextthink = time + 0.05;
-	QSETF(G->self, fld::nextthink, 766746, G->time + 0.0500000007f);
+	self.set (&qfields::nextthink, G->time + 0.0500000007f);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_rigseq_test.qc:200
 void VR_RST_KeysFrame ()
 {
-	QCPP_ENTERF(21590, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_RST_KeysFrame, 3);
 	float pa, fa;
 	int g_, ternary, ternary_77503;
 	// entity g = vr_agt_grunt;
@@ -385,17 +391,17 @@ void VR_RST_KeysFrame ()
 		// g = vr_agt_grunt;
 		g_ = G->vr_agt_grunt;
 		// g.enemy = world;
-		QSETI(g_, fld::enemy, 766757, G->world);
+		Ent (g_).set (&qfields::enemy, G->world);
 		// g.think = VR_RST_HoldThink;
-		QSETI(g_, fld::think, 766759, G->VR_RST_HoldThink);
+		Ent (g_).set (&qfields::think, G->VR_RST_HoldThink);
 		// g.nextthink = time + 0.05;
-		QSETF(g_, fld::nextthink, 766762, G->time + 0.0500000007f);
+		Ent (g_).set (&qfields::nextthink, G->time + 0.0500000007f);
 		// vr_rst_keysframe = 3;
 		G->vr_rst_keysframe = 3.0f;
 		// vr_rst_hold = 29 + vr_rst_keysframe;
 		G->vr_rst_hold = 29.0f + G->vr_rst_keysframe;
 		// g.frame = vr_rst_hold;
-		QSETF(g_, fld::frame, 766766, G->vr_rst_hold);
+		Ent (g_).set (&qfields::frame, G->vr_rst_hold);
 		// localcmd("vr_rig2anim_check fixture keys\nvr_rigseq 0\n");
 		QBUILTIN(qb::localcmd, QSTR(75174, "vr_rig2anim_check fixture keys\nvr_rigseq 0\n"));
 		// vr_agt_until = time + 0.6; // (its frame's lerp over, the upper body's hold settled)
@@ -403,13 +409,13 @@ void VR_RST_KeysFrame ()
 		// vr_agt_step = 1;
 		G->vr_agt_step = 1.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(time < vr_agt_until)
 	if (G->time < G->vr_agt_until)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_agt_step == 1)
 	if (G->vr_agt_step == 1.0f)
@@ -429,7 +435,7 @@ void VR_RST_KeysFrame ()
 		// vr_agt_step = 2;
 		G->vr_agt_step = 2.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_agt_step == 2)
 	if (G->vr_agt_step == 2.0f)
@@ -452,14 +458,14 @@ void VR_RST_KeysFrame ()
 			// vr_agt_step = 1;
 			G->vr_agt_step = 1.0f;
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// vr_agt_until = time + 0.1;
 		G->vr_agt_until = G->time + 0.100000001f;
 		// vr_agt_step = 3;
 		G->vr_agt_step = 3.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_agt_step == 3)
 	if (G->vr_agt_step == 3.0f)
@@ -473,7 +479,7 @@ void VR_RST_KeysFrame ()
 		// vr_agt_step = 4;
 		G->vr_agt_step = 4.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// float pa = cvar_hget(cvarh_vr_rig2anim_check_passed);
 	pa = qbi::cvar_hget(G->cvarh_vr_rig2anim_check_passed);
@@ -483,7 +489,7 @@ void VR_RST_KeysFrame ()
 	if ((fa < 0.0f) && (G->time < G->vr_agt_until))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// VR_AGT_Check(fa < 0 ? "rig2anim: timed out waiting for the check's totals" : sprintf("rig2anim: the check %g passed, %g failed",
 	if (fa < 0.0f)
@@ -505,7 +511,6 @@ void VR_RST_KeysFrame ()
 	// cvar_set("vr_agrunt_test", "0");
 	QBUILTIN(qb::cvar_set, QSTR(51441, "vr_agrunt_test"), QSTR(53525, "0"));
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

@@ -5,6 +5,7 @@
 #include "decls/vr_util.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -28,6 +29,26 @@ constexpr int navplace = 272;
 constexpr int pointcontents = 36;
 constexpr int traceline = 15;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_ARENA_Opt_Scatter = 20736;
+constexpr int VR_ARENA_Opt_Shards = 20737;
+constexpr int VR_ARENA_DropSeed = 20738;
+constexpr int VR_ARENA_DropRand = 20739;
+constexpr int VR_ARENA_ShardCount = 20740;
+constexpr int VR_ARNAV_Frame = 20741;
+constexpr int VR_ARNAV_Ready = 20742;
+constexpr int VR_ARENA_ScatterBegin = 20743;
+constexpr int VR_ARENA_ScatterCrowded = 20744;
+constexpr int VR_ARENA_SupplyRoom = 20745;
+constexpr int VR_ARENA_ScatterPlace = 20746;
+constexpr int VR_ARENA_ListAdd = 20747;
+constexpr int VR_ARENA_SupplyLine = 20748;
+constexpr int VR_ARENA_SupplyFrame = 20749;
+constexpr int VR_ARENA_SupplyReset = 20750;
+} // namespace fnum
+using game::FnFrame;
 } // namespace
 
 namespace qc
@@ -190,17 +211,19 @@ void ArraySet_ar_sc_at (float indexs___, glm::vec3 value___)
 // vr_arena_supply.qc:42
 float VR_ARENA_Opt_Scatter ()
 {
-	QCPP_ENTERF(20736, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_ARENA_Opt_Scatter, 2);
 	float t0;
 	// float() VR_ARENA_Opt_Scatter = { return cvar_hget(cvarh_vr_arena_scatter) != 0; }
 	t0 = qbi::cvar_hget(G->cvarh_vr_arena_scatter) != 0.0f;
-	return QRET(t0);
+	return t0;
 }
 
 // vr_arena_supply.qc:43
 float VR_ARENA_Opt_Shards ()
 {
-	QCPP_ENTERF(20737, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_ARENA_Opt_Shards, 2);
 	// float() VR_ARENA_Opt_Shards  = { return clamp(floor(cvar_hget(cvarh_vr_arena_shards)), 0, AR_SHARDS_MAX); }
 	F(OFS_PARM0) = G->cvarh_vr_arena_shards;
 	QCPP_BUILTIN(696715, 1, 241); // cvar_hget
@@ -210,13 +233,14 @@ float VR_ARENA_Opt_Shards ()
 	F(OFS_PARM1) = 0.0f;
 	F(OFS_PARM2) = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
 	QCPP_CALL(696721, 3, qct::clamp);
-	return QRET(F(OFS_RETURN));
+	return F(OFS_RETURN);
 }
 
 // vr_arena_supply.qc:50
 void VR_ARENA_DropSeed (float xWave)
 {
-	QCPP_ENTERF(20738, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_ARENA_DropSeed, 2);
 	float base, t0;
 	// float base = VR_ARENA_Mod(cvar_hget(cvarh_vr_arena_seed), 30000);
 	base = qc::VR_ARENA_Mod(qbi::cvar_hget(G->cvarh_vr_arena_seed), 30000.0f);
@@ -235,13 +259,13 @@ void VR_ARENA_DropSeed (float xWave)
 	// ar_ds3 = 1 + VR_ARENA_Mod(7 * base + 29, 30322);
 	G->ar_ds3 = 1.0f + qc::VR_ARENA_Mod((7.0f * base) + 29.0f, 30322.0f);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_supply.qc:60
 float VR_ARENA_DropRand ()
 {
-	QCPP_ENTERF(20739, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_ARENA_DropRand, 3);
 	float r, t0;
 	// ar_ds1 = VR_ARENA_Mod(171 * ar_ds1, 30269);
 	G->ar_ds1 = qc::VR_ARENA_Mod(171.0f * G->ar_ds1, 30269.0f);
@@ -254,37 +278,38 @@ float VR_ARENA_DropRand ()
 	r = t0 + (G->ar_ds3 / 30323.0f);
 	// return r - floor(r);
 	t0 = r - qbi::floor(r);
-	return QRET(t0);
+	return t0;
 }
 
 // vr_arena_supply.qc:70
 float VR_ARENA_ShardCount ()
 {
-	QCPP_ENTERF(20740, 1);
+	const FnFrame frame (fnum::VR_ARENA_ShardCount, 1);
 	float most, t0;
 	// float most = VR_ARENA_Opt_Shards();
 	most = qc::VR_ARENA_Opt_Shards();
 	// if(most <= 0) { return 0; }
 	if (most <= 0.0f)
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// return min(most, 1 + floor(VR_ARENA_DropRand() * most));
 	t0 = 1.0f + qbi::floor(qc::VR_ARENA_DropRand() * most);
-	return QRET(qbi::min_(most, t0));
+	return qbi::min_(most, t0);
 }
 
 // vr_arena_supply.qc:82
 void VR_ARNAV_Frame ()
 {
-	QCPP_ENTERF(20741, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_ARNAV_Frame, 2);
 	float k, t3;
 	int s, p, ternary;
 	glm::vec3 from, walked, o, h;
 	// if(ar_nav_state == 2) { return; }
 	if (G->ar_nav_state == 2.0f)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// ar_nav_state = 2;
 	G->ar_nav_state = 2.0f;
@@ -308,7 +333,7 @@ void VR_ARNAV_Frame ()
 		if (!p)
 		{
 			G->ar_nav_state = 0.0f;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// from = p.origin;
 		from = E(p)->origin;
@@ -322,7 +347,7 @@ void VR_ARNAV_Frame ()
 		QBUILTIN(qb::vtos, from);
 		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(72384, "arena: supply places: no floor under the start %s\n"), F(OFS_RETURN)));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// vector walked = navplace(-1, trace_endpos, AR_NAV_GRID, AR_NAV_MAX);
 	walked = QBUILTINV(qb::navplace, -1.0f, G->trace_endpos, G->VR_MELEE_RIBS_, G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
@@ -332,7 +357,7 @@ void VR_ARNAV_Frame ()
 	k = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(k < G->ar_nav_n)) break;
 		// vector o = navplace(k);
 		o = QBUILTINV(qb::navplace, k);
@@ -348,7 +373,7 @@ void VR_ARNAV_Frame ()
 	k = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(k < G->ar_nav_n)) break;
 		// vector h = navplace(k);
 		h = QBUILTINV(qb::navplace, k);
@@ -373,21 +398,22 @@ void VR_ARNAV_Frame ()
 	}
 	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(72385, "arena: supply places %g (%g high), lowest floor %g%s\n"), G->ar_nav_n, G->ar_nav_hi_n, t3, ternary));
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_supply.qc:121
 float VR_ARNAV_Ready ()
 {
-	QCPP_ENTERF(20742, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_ARNAV_Ready, 4);
 	// float() VR_ARNAV_Ready = { return ar_nav_state == 2 && ar_nav_n > 0; }
-	return QRET((G->ar_nav_state == 2.0f) && (G->ar_nav_n > 0.0f));
+	return (G->ar_nav_state == 2.0f) && (G->ar_nav_n > 0.0f);
 }
 
 // vr_arena_supply.qc:129
 void VR_ARENA_ScatterBegin (float xWave)
 {
-	QCPP_ENTERF(20743, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_ARENA_ScatterBegin, 2);
 	bool t0;
 	// VR_ARENA_DropSeed(xWave);
 	qc::VR_ARENA_DropSeed(xWave);
@@ -402,35 +428,36 @@ void VR_ARENA_ScatterBegin (float xWave)
 		qc::VR_ARNAV_Frame();
 	}
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_supply.qc:137
 float VR_ARENA_ScatterCrowded (glm::vec3 f)
 {
-	QCPP_ENTERF(20744, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_ARENA_ScatterCrowded, 1);
 	float k;
 	// for(k = 0; k < ar_sc_n; k++) { if(vlen(ar_sc_at[k] - f) < AR_SCATTER_GAP) { return TRUE; } }
 	k = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(k < G->ar_sc_n)) break;
 		F(OFS_RETURN) = qbi::vlen((qc::ArrayGet_ar_sc_at((k * 3.0f) / 3.0f), QV(OFS_RETURN)) - f);
 		if (F(OFS_RETURN) < G->ad_SPEED_ROCSTEERDIS)
 		{
-			return QRET(G->TRUE_);
+			return G->TRUE_;
 		}
 		k = k + 1.0f;
 	}
 	// return FALSE;
-	return QRET(0.0f);
+	return 0.0f;
 }
 
 // vr_arena_supply.qc:146
 float VR_ARENA_SupplyRoom (glm::vec3 f)
 {
-	QCPP_ENTERF(20745, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_ARENA_SupplyRoom, 3);
 	float t1 = F(87669); // (read before written on a path: the VM's slot)
 	float t0;
 	glm::vec3 o;
@@ -446,31 +473,32 @@ float VR_ARENA_SupplyRoom (glm::vec3 f)
 	}
 	if (t0 || t1)
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// tracebox(o, VEC_HULL_MIN, VEC_HULL_MAX, o, TRUE, world);
 	QBUILTIN(qb::tracebox, o, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_, o, G->TRUE_, G->world);
 	// if(trace_startsolid) { return FALSE; }
 	if (G->trace_startsolid != 0.0f)
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// traceline(f + '0 0 2', f - '0 0 8', TRUE, world);
 	QBUILTIN(qb::traceline, f + glm::vec3(0.0f, 0.0f, 2.0f), f - glm::vec3(0.0f, 0.0f, 8.0f), G->TRUE_, G->world);
 	// if(trace_fraction >= 1) { return FALSE; }
 	if (G->trace_fraction >= 1.0f)
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// return VR_ARENA_BoxBlocker(f + '-24 -24 0', f + '24 24 64', world) == world;
 	I(OFS_RETURN) = qc::VR_ARENA_BoxBlocker(f + glm::vec3(-24.0f, -24.0f, 0.0f), f + glm::vec3(24.0f, 24.0f, 64.0f), G->world);
-	return QRET(I(OFS_RETURN) == G->world);
+	return I(OFS_RETURN) == G->world;
 }
 
 // vr_arena_supply.qc:159
 glm::vec3 VR_ARENA_ScatterPlace ()
 {
-	QCPP_ENTERF(20746, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_ARENA_ScatterPlace, 2);
 	float t2 = F(87669); // (read before written on a path: the VM's slot)
 	float high, t, up, t0;
 	int p;
@@ -485,7 +513,7 @@ glm::vec3 VR_ARENA_ScatterPlace ()
 	}
 	if (t0 || t2)
 	{
-		return QRET(glm::vec3(0.0f, 0.0f, 0.0f));
+		return glm::vec3(0.0f, 0.0f, 0.0f);
 	}
 	// entity p = VR_PlayerAlive();
 	p = qc::VR_PlayerAlive();
@@ -501,7 +529,7 @@ glm::vec3 VR_ARENA_ScatterPlace ()
 	t = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(t < G->QVR_VRBITS0_OFFHAND_RELOADING_)) break;
 		// if(t == AR_SCATTER_TRIES / 2) { high = FALSE; } // (no room up high: anywhere)
 		if (t == 32.0f)
@@ -564,7 +592,7 @@ glm::vec3 VR_ARENA_ScatterPlace ()
 						// ar_place_ok = TRUE;
 						G->ar_place_ok = G->TRUE_;
 						// return f;
-						return QRET(f);
+						return f;
 						// }
 					}
 				}
@@ -573,26 +601,28 @@ glm::vec3 VR_ARENA_ScatterPlace ()
 		t = t + 1.0f;
 	}
 	// return '0 0 0';
-	return QRET(glm::vec3(0.0f, 0.0f, 0.0f));
+	return glm::vec3(0.0f, 0.0f, 0.0f);
 }
 
 // vr_arena_supply.qc:190
 int VR_ARENA_ListAdd (int xSoFar, int xMore)
 {
-	QCPP_ENTERF(20747, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_ARENA_ListAdd, 2);
 	// if(xSoFar == "") { return xMore; }
 	if (QCPP_SEQ(xSoFar, QSTR(53425, "")))
 	{
-		return QRET(xMore);
+		return xMore;
 	}
 	// return sprintf("%s, %s", xSoFar, xMore);
-	return QRET(QBUILTINI(qb::sprintf, QSTR(60272, "%s, %s"), xSoFar, xMore));
+	return QBUILTINI(qb::sprintf, QSTR(60272, "%s, %s"), xSoFar, xMore);
 }
 
 // vr_arena_supply.qc:197
 int VR_ARENA_SupplyLine ()
 {
-	QCPP_ENTERF(20748, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_ARENA_SupplyLine, 3);
 	float t0;
 	int s, ternary, ternary_77501, ternary_77502, ternary_77503;
 	// string s = "";
@@ -677,7 +707,7 @@ int VR_ARENA_SupplyLine ()
 	// if(s == "") { return ""; }
 	if (QCPP_SEQ(s, QSTR(53425, "")))
 	{
-		return QRET(QSTR(53425, ""));
+		return QSTR(53425, "");
 	}
 	// return sprintf("%s: %s", ar_sc_n > 0 ? "Supplies around the arena" : "Supplies", s);
 	if (G->ar_sc_n > 0.0f)
@@ -688,13 +718,14 @@ int VR_ARENA_SupplyLine ()
 	{
 		ternary_77503 = QSTR(72400, "Supplies");
 	}
-	return QRET(QBUILTINI(qb::sprintf, QSTR(72398, "%s: %s"), ternary_77503, s));
+	return QBUILTINI(qb::sprintf, QSTR(72398, "%s: %s"), ternary_77503, s);
 }
 
 // vr_arena_supply.qc:218
 void VR_ARENA_SupplyFrame ()
 {
-	QCPP_ENTERF(20749, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_ARENA_SupplyFrame, 2);
 	float ternary;
 	int s;
 	// if(ar_nav_state == 0 && VR_ARENA_Opt_Scatter()) { VR_ARNAV_Frame(); }
@@ -731,13 +762,13 @@ void VR_ARENA_SupplyFrame ()
 		}
 		// }
 	}
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_supply.qc:231
 void VR_ARENA_SupplyReset ()
 {
-	QCPP_ENTERF(20750, 7);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_ARENA_SupplyReset, 7);
 	// ar_nav_state = 0;
 	G->ar_nav_state = 0.0f;
 	// ar_nav_n = 0;
@@ -751,7 +782,6 @@ void VR_ARENA_SupplyReset ()
 	// ar_sc_scattered = 0;
 	G->ar_sc_scattered = 0.0f;
 	// }
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

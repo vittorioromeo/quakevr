@@ -6,6 +6,7 @@
 #include "decls/weapons.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -29,10 +30,6 @@ constexpr int parm3 = 13;
 } // namespace g
 namespace fld
 {
-constexpr int classname = 28;
-constexpr int vr_shootnade = 664;
-constexpr int takedamage = 59;
-constexpr int velocity = 16;
 constexpr int angles_y = 20;
 constexpr int origin = 10;
 } // namespace fld
@@ -45,6 +42,14 @@ constexpr int setorigin = 3;
 constexpr int bprint = 21;
 constexpr int remove = 14;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_ImpTest_Target = 4688;
+constexpr int VR_ImpTest_One = 4689;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -338,13 +343,14 @@ void ArrayGet_targets_24934 (float __indexg)
 // vr_impacts_test.qc:16
 int VR_ImpTest_Target (float i, glm::vec3 xAt)
 {
-	QCPP_ENTERF(4688, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_ImpTest_Target, 2);
 	int e, ternary, ternary_77505, ternary_77506, ternary_77507, ternary_77508;
 	// if(i == 0)
 	if (i == 0.0f)
 	{
 		// return world;
-		return QRET(G->world);
+		return G->world;
 	}
 	// entity e = spawn();
 	e = QBUILTINI(qb::spawn);
@@ -390,25 +396,26 @@ int VR_ImpTest_Target (float i, glm::vec3 xAt)
 		}
 		ternary = ternary_77505;
 	}
-	QSETI(e, fld::classname, 342754, ternary);
+	Ent (e).set (&qfields::classname, ternary);
 	// if(i == 6)
 	if (i == 6.0f)
 	{
 		// e.vr_shootnade = 1;
-		QSETF(e, fld::vr_shootnade, 342758, 1.0f);
+		Ent (e).set (&qfields::vr_shootnade, 1.0f);
 	}
 	// e.takedamage = DAMAGE_YES;
-	QSETF(e, fld::takedamage, 342760, G->TRUE_);
+	Ent (e).set (&qfields::takedamage, G->TRUE_);
 	// setorigin(e, xAt);
 	QBUILTIN(qb::setorigin, e, xAt);
 	// return e;
-	return QRET(e);
+	return e;
 }
 
 // vr_impacts_test.qc:37
 void VR_ImpTest_One (float k, int t, glm::vec3 at, int xFrom)
 {
-	QCPP_ENTERF(4689, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_ImpTest_One, 3);
 	float fl, t0;
 	int ternary, oself, m;
 	glm::vec3 dir;
@@ -444,7 +451,7 @@ void VR_ImpTest_One (float k, int t, glm::vec3 at, int xFrom)
 		// ClearMultiDamage();
 		qc::ClearMultiDamage();
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(k == 2)
 	if (k == 2.0f)
@@ -452,11 +459,11 @@ void VR_ImpTest_One (float k, int t, glm::vec3 at, int xFrom)
 		// entity m = spawn();
 		m = QBUILTINI(qb::spawn);
 		// m.classname = "vr_imptest_nail";
-		QSETI(m, fld::classname, 342798, QSTR(61289, "vr_imptest_nail"));
+		Ent (m).set (&qfields::classname, QSTR(61289, "vr_imptest_nail"));
 		// setorigin(m, at - dir * 4);
 		QBUILTIN(qb::setorigin, m, at - (dir * 4.0f));
 		// m.velocity = dir * 1000;
-		QSETV3(m, fld::velocity, 342806, dir * 1000.0f);
+		Ent (m).set (&qfields::velocity, dir * 1000.0f);
 		// trace_plane_normal = -dir;
 		G->trace_plane_normal = glm::vec3(0.0f, 0.0f, 0.0f) - dir;
 		// self = m;
@@ -470,7 +477,7 @@ void VR_ImpTest_One (float k, int t, glm::vec3 at, int xFrom)
 		// remove(m);
 		QBUILTIN(qb::remove, m);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(k == 3)
 	if (k == 3.0f)
@@ -478,7 +485,7 @@ void VR_ImpTest_One (float k, int t, glm::vec3 at, int xFrom)
 		// VR_HitBlood(t, at, dir * -200, 20);
 		qc::VR_HitBlood(t, at, dir * -200.0f, 20.0f);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(k == 4)
 	if (k == 4.0f)
@@ -488,7 +495,7 @@ void VR_ImpTest_One (float k, int t, glm::vec3 at, int xFrom)
 		// bprint(sprintf("imptest: nonflesh %g\n", fl));
 		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61290, "imptest: nonflesh %g\n"), fl));
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(k == 5)
 	if (k == 5.0f)
@@ -496,7 +503,7 @@ void VR_ImpTest_One (float k, int t, glm::vec3 at, int xFrom)
 		// VR_HitBloodSplash(t, at, 25);
 		qc::VR_HitBloodSplash(t, at, 25.0f);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(k == 6)
 	if (k == 6.0f)
@@ -504,7 +511,7 @@ void VR_ImpTest_One (float k, int t, glm::vec3 at, int xFrom)
 		// VR_Blunt_HitLayer(xFrom, CHAN_AUTO, t);
 		qc::VR_Blunt_HitLayer(xFrom, G->cVR_OffHand, t);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(k == 7)
 	if (k == 7.0f)
@@ -516,7 +523,7 @@ void VR_ImpTest_One (float k, int t, glm::vec3 at, int xFrom)
 		I(OFS_RETURN) = qc::VR_Melee_HitSoundOn(t, QSTR(53746, "fisthit.wav"), G->cVR_OffHand);
 		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61291, "imptest: melee sound blade %s, blunt %s\n"), t0, F(OFS_RETURN)));
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(k == 8)
 	if (k == 8.0f)
@@ -526,7 +533,6 @@ void VR_ImpTest_One (float k, int t, glm::vec3 at, int xFrom)
 		qc::VR_Saw_HitFx(t, F(OFS_RETURN), at, 4.0f, 1.0f);
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_impacts_test.qc:94

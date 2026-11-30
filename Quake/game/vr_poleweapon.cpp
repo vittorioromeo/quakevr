@@ -10,6 +10,7 @@
 #include "decls/weapons.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -18,7 +19,6 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int axhitme = 489;
 } // namespace fld
 namespace qb
 {
@@ -26,6 +26,17 @@ constexpr int weaponvalue = 125;
 constexpr int sprintf = 65;
 constexpr int dprint = 22;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_SpearHeld = 24506;
+constexpr int VR_PoleWeapon = 24507;
+constexpr int VR_PoleHeld = 24508;
+constexpr int VR_PoleHeadFrom = 24509;
+constexpr int VR_PoleMelee = 24510;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -34,33 +45,37 @@ namespace qc
 // vr_poleweapon.qc:12
 float VR_SpearHeld (float xHand)
 {
-	QCPP_ENTERF(24506, 9);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_SpearHeld, 9);
+	const Ent self = game::self ();
 	float t9 = F(87880); // (read before written on a path: the VM's slot)
 	float t4;
 	// return VRGetEntWeapon(self, xHand) == WID_SWORD && VR_ADMelee_Kind(VRGetEntWeaponFlags(self, xHand)) == VR_SWORDKIND_SPEAR;
-	t4 = ((E(G->self)->weapon * (xHand != G->cVR_OffHand)) + (E(G->self)->weapon2 * (xHand == G->cVR_OffHand))) == 13.0f;
+	t4 = ((self->weapon * (xHand != G->cVR_OffHand)) + (self->weapon2 * (xHand == G->cVR_OffHand))) == 13.0f;
 	if (QI(t4))
 	{
-		F(OFS_RETURN) = qc::VR_ADMelee_Kind((E(G->self)->weaponflags * (xHand != G->cVR_OffHand)) + (E(G->self)->weaponflags2 * (xHand == G->cVR_OffHand)));
+		F(OFS_RETURN) = qc::VR_ADMelee_Kind((self->weaponflags * (xHand != G->cVR_OffHand)) + (self->weaponflags2 * (xHand == G->cVR_OffHand)));
 		t9 = F(OFS_RETURN) == G->IID_HORN_OF_CONJURING_;
 	}
-	return QRET(t4 && t9);
+	return t4 && t9;
 }
 
 // vr_poleweapon.qc:19
 float VR_PoleWeapon (float xWid, float xFlags)
 {
-	QCPP_ENTERF(24507, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_PoleWeapon, 3);
 	float t0;
 	// return weaponvalue(WeaponIdToModel(xWid, xFlags), "anygrip_mode") == 3;
 	t0 = QBUILTINF(qb::weaponvalue, QF(qc::WeaponIdToModel(xWid, xFlags)), QSTR(76149, "anygrip_mode")) == 3.0f;
-	return QRET(t0);
+	return t0;
 }
 
 // vr_poleweapon.qc:25
 float VR_PoleHeld (float xHand)
 {
-	QCPP_ENTERF(24508, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_PoleHeld, 2);
 	float t0;
 	// return VR_SpearHeld(xHand) || DW_LanceHeld(xHand);
 	t0 = qc::VR_SpearHeld(xHand);
@@ -68,34 +83,37 @@ float VR_PoleHeld (float xHand)
 	{
 		F(OFS_RETURN) = qc::DW_LanceHeld(xHand);
 	}
-	return QRET(t0 || F(OFS_RETURN));
+	return t0 || F(OFS_RETURN);
 }
 
 // vr_poleweapon.qc:32
 float VR_PoleHeadFrom (float xHand)
 {
-	QCPP_ENTERF(24509, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_PoleHeadFrom, 2);
+	const Ent self = game::self ();
 	float from, t0;
 	// if(VR_SpearHeld(xHand))
 	t0 = qc::VR_SpearHeld(xHand) != 0.0f;
 	if (QI(t0))
 	{
 		// float from = weaponvalue(WeaponIdToModel(WID_SWORD, VRGetEntWeaponFlags(self, xHand)), "bl_from");
-		from = QBUILTINF(qb::weaponvalue, QF(qc::WeaponIdToModel(13.0f, (E(G->self)->weaponflags * (xHand != G->cVR_OffHand)) + (E(G->self)->weaponflags2 * (xHand == G->cVR_OffHand)))), QSTR(76150, "bl_from"));
+		from = QBUILTINF(qb::weaponvalue, QF(qc::WeaponIdToModel(13.0f, (self->weaponflags * (xHand != G->cVR_OffHand)) + (self->weaponflags2 * (xHand == G->cVR_OffHand)))), QSTR(76150, "bl_from"));
 		// if(from > 0) { return from; }
 		if (from > 0.0f)
 		{
-			return QRET(from);
+			return from;
 		}
 		// return cvar_hget(cvarh_vr_dw_lance_head);
 	}
-	return QRET(qbi::cvar_hget(G->cvarh_vr_dw_lance_head));
+	return qbi::cvar_hget(G->cvarh_vr_dw_lance_head);
 }
 
 // vr_poleweapon.qc:55
 void VR_PoleMelee (float xHand)
 {
-	QCPP_ENTERF(24510, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_PoleMelee, 2);
 	float shaft, xdmg, ternary, head, ternary_77506, t0, t8;
 	int b, ternary_77504, ternary_77507, ternary_77508, victim;
 	glm::vec3 org;
@@ -172,7 +190,7 @@ void VR_PoleMelee (float xHand)
 	t0 = qc::VRDoMeleeAttackTracelineFor(xHand, 22.0f, 13.0f);
 	if (!QI(t0))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// vector org = trace_endpos - v_forward * 4;
 	org = G->trace_endpos - (G->v_forward * 4.0f);
@@ -180,7 +198,7 @@ void VR_PoleMelee (float xHand)
 	if (E(G->trace_ent)->takedamage != 0.0f)
 	{
 		// trace_ent.axhitme = 1;
-		QSETF(G->trace_ent, fld::axhitme, 827869, 1.0f);
+		Ent (G->trace_ent).set (&qfields::axhitme, 1.0f);
 		// entity victim = trace_ent; // (T_Damage may trace: an explosive box blowing up)
 		victim = G->trace_ent;
 		// if(T_Damage_VRMelee(trace_ent, self, self, xdmg)) { VR_HitBloodSplash(victim, org, xdmg); }
@@ -208,7 +226,7 @@ void VR_PoleMelee (float xHand)
 			qc::VRSetMeleeHitSoundPlayed(xHand, G->TRUE_);
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// VR_Melee_WallMark(xHand, xdmg, shaft); // its head's chop, its shaft's round dent (vr_decal_melee)
 	qc::VR_Melee_WallMark(xHand, xdmg, shaft);
@@ -225,7 +243,6 @@ void VR_PoleMelee (float xHand)
 	// BroadcastGunshotEffect(org);
 	qc::BroadcastGunshotEffect(org);
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

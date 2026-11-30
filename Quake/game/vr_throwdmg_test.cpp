@@ -9,6 +9,7 @@
 #include "decls/vr_wpnholster.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -19,7 +20,6 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int velocity = 16;
 } // namespace fld
 namespace qb
 {
@@ -33,6 +33,20 @@ constexpr int limbplace = 186;
 constexpr int vectoyaw = 12;
 constexpr int dprint = 22;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_TD_Kind = 4398;
+constexpr int VR_TD_Dagger = 4399;
+constexpr int VR_TD_Way = 4400;
+constexpr int VR_TD_Name = 4401;
+constexpr int VR_TD_Start = 4402;
+constexpr int VR_TD_Gibbed = 4403;
+constexpr int VR_TD_Off = 4404;
+constexpr int VR_TD_Frame = 4405;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -41,14 +55,14 @@ namespace qc
 // vr_throwdmg_test.qc:33
 float VR_TD_Kind (float c)
 {
-	QCPP_ENTERF(4398, 2);
+	const FnFrame frame (fnum::VR_TD_Kind, 2);
 	float m, ternary, ternary_77502;
 	// float(float c) VR_TD_Kind = { float m = floor(c / 6); return (m == 0) ? 0 : ((m == 1) ? 5 : 1); }; // grunt, knight, ogre
 	m = qbi::floor(c / 6.0f);
 	if (m == 0.0f)
 	{
 		ternary = 0.0f;
-		return QRET(ternary);
+		return ternary;
 	}
 	if (m == 1.0f)
 	{
@@ -59,33 +73,34 @@ float VR_TD_Kind (float c)
 		ternary_77502 = 1.0f;
 	}
 	ternary = ternary_77502;
-	return QRET(ternary);
+	return ternary;
 }
 
 // vr_throwdmg_test.qc:34
 float VR_TD_Dagger (float c)
 {
-	QCPP_ENTERF(4399, 2);
+	const FnFrame frame (fnum::VR_TD_Dagger, 2);
 	float t0;
 	// float(float c) VR_TD_Dagger = { return floor(c / 3) & 1; };
 	t0 = (float)((int)qbi::floor(c / 3.0f) & (int)1.0f);
-	return QRET(t0);
+	return t0;
 }
 
 // vr_throwdmg_test.qc:35
 float VR_TD_Way (float c)
 {
-	QCPP_ENTERF(4400, 2);
+	const FnFrame frame (fnum::VR_TD_Way, 2);
 	float t0;
 	// float(float c) VR_TD_Way = { return c - floor(c / 3) * 3; }; // 0 point first, 1 flat, 2 handle first
 	t0 = qbi::floor(c / 3.0f) * 3.0f;
-	return QRET(c - t0);
+	return c - t0;
 }
 
 // vr_throwdmg_test.qc:38
 int VR_TD_Name (float c)
 {
-	QCPP_ENTERF(4401, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_TD_Name, 2);
 	float k, w;
 	int ternary, ternary_77503, ternary_77504, ternary_77505, ternary_77506;
 	bool t0;
@@ -136,13 +151,14 @@ int VR_TD_Name (float c)
 		}
 		ternary_77505 = ternary_77506;
 	}
-	return QRET(QBUILTINI(qb::sprintf, QSTR(60376, "%s, %s %s"), ternary, ternary_77504, ternary_77505));
+	return QBUILTINI(qb::sprintf, QSTR(60376, "%s, %s %s"), ternary, ternary_77504, ternary_77505);
 }
 
 // vr_throwdmg_test.qc:46
 void VR_TD_Start ()
 {
-	QCPP_ENTERF(4402, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_TD_Start, 3);
 	// vr_td_case = 0;
 	G->vr_td_case = 0.0f;
 	// vr_td_speed = cvar_hget(cvarh_vr_throw_max_speed);
@@ -176,21 +192,22 @@ void VR_TD_Start ()
 	F(OFS_PARM0) = 10.0f;
 	QCPP_CALL(319961, 1, qct::VR_ET_To);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_throwdmg_test.qc:63
 float VR_TD_Gibbed (int m)
 {
-	QCPP_ENTERF(4403, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_TD_Gibbed, 5);
 	// return (m.model != vr_td_model) || m.vr_gib;
-	return QRET(QCPP_SNE(E(m)->model, G->vr_td_model) || E(m)->vr_gib);
+	return QCPP_SNE(E(m)->model, G->vr_td_model) || E(m)->vr_gib;
 }
 
 // vr_throwdmg_test.qc:69
 float VR_TD_Off (int w, int m)
 {
-	QCPP_ENTERF(4404, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_TD_Off, 2);
 	float ternary;
 	glm::vec3 an;
 	// vector an = modelanchor(m, weaponmuzzle(w));
@@ -200,16 +217,17 @@ float VR_TD_Off (int w, int m)
 	if (an.x < 0.0f)
 	{
 		ternary = -1.0f;
-		return QRET(ternary);
+		return ternary;
 	}
 	ternary = qbi::fabs(G->trace_plane_dist);
-	return QRET(ternary);
+	return ternary;
 }
 
 // vr_throwdmg_test.qc:75
 void VR_TD_Frame ()
 {
-	QCPP_ENTERF(4405, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_TD_Frame, 4);
 	float t1 = F(77527); // (read before written on a path: the VM's slot)
 	float t, way, ternary, ternary_77514, gibbed, off, dealt, way_77519, floated, t0;
 	int p, m, w, name, ternary_77521, ternary_77522, ternary_77523, ternary_77524, ternary_77525;
@@ -265,7 +283,7 @@ void VR_TD_Frame ()
 			// vr_et_on = 0;
 			G->vr_et_on = 0.0f;
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_ET_Clean();
 		qc::VR_ET_Clean();
@@ -274,7 +292,7 @@ void VR_TD_Frame ()
 		// setorigin(p, vr_eh_home);
 		QBUILTIN(qb::setorigin, p, G->vr_eh_home);
 		// p.velocity = '0 0 0';
-		QSETV3(p, fld::velocity, 320071, glm::vec3(0.0f, 0.0f, 0.0f));
+		Ent (p).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		// makevectors([0, vr_tp_yaw, 0]);
 		QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * G->vr_tp_yaw);
 		// vr_et_m = VR_Test_Spawn(p, VR_TD_Kind(vr_td_case), p.origin + v_forward * 160, vr_tp_yaw + 180);
@@ -283,7 +301,7 @@ void VR_TD_Frame ()
 		// VR_ET_To(11);
 		qc::VR_ET_To(11.0f);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// entity m = vr_et_m;
 	m = G->vr_et_m;
@@ -339,11 +357,11 @@ void VR_TD_Frame ()
 		// vr_et_w.velocity = go * (vr_td_speed * VRMetersToUnits());
 		F(OFS_RETURN) = qc::VRMetersToUnits();
 		v0 = go * (G->vr_td_speed * F(OFS_RETURN));
-		QSETV3(G->vr_et_w, fld::velocity, 320148, v0);
+		Ent (G->vr_et_w).set (&qfields::velocity, v0);
 		// VR_ET_To(12);
 		qc::VR_ET_To(12.0f);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// entity w = vr_et_w;
 	w = G->vr_et_w;
@@ -386,7 +404,7 @@ void VR_TD_Frame ()
 			qc::VR_ET_To(13.0f);
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_et_s == 13)
 	if (G->vr_et_s == 13.0f)
@@ -450,7 +468,7 @@ void VR_TD_Frame ()
 		if (t < G->VR_ATT_DAGGER_)
 		{
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// string name = VR_TD_Name(vr_td_case);
 		name = qc::VR_TD_Name(G->vr_td_case);
@@ -545,7 +563,6 @@ void VR_TD_Frame ()
 		qc::VR_ET_To(10.0f);
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

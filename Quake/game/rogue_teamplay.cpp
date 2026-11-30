@@ -8,6 +8,7 @@
 #include "decls/weapons.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -17,39 +18,11 @@ namespace g
 namespace fld
 {
 constexpr int classname = 28;
-constexpr int ctf_lasthurtcarrier = 2836;
-constexpr int ctf_lastfraggedcarrier = 2838;
 constexpr int frags = 49;
-constexpr int skin = 31;
-constexpr int steam = 2831;
-constexpr int ctf_flags = 2833;
-constexpr int team = 78;
-constexpr int ctf_killed = 2834;
-constexpr int suicide_count = 2832;
-constexpr int owner = 95;
 constexpr int velocity = 16;
-constexpr int flags = 76;
-constexpr int solid = 9;
-constexpr int movetype = 8;
-constexpr int touch = 42;
-constexpr int nextthink = 46;
-constexpr int think = 44;
-constexpr int angles = 19;
-constexpr int cnt = 519;
 constexpr int velocity_z = 18;
 constexpr int velocity_y = 17;
-constexpr int super_time = 485;
-constexpr int items = 58;
-constexpr int ctf_flagsince = 2835;
-constexpr int ctf_lastreturnedflag = 2837;
-constexpr int origin = 10;
-constexpr int mdl = 496;
 constexpr int origin_z = 12;
-constexpr int mangle = 497;
-constexpr int effects = 32;
-constexpr int oldorigin = 13;
-constexpr int noise = 101;
-constexpr int noise1 = 102;
 } // namespace fld
 namespace qb
 {
@@ -70,6 +43,40 @@ constexpr int remove = 14;
 constexpr int precache_model = 19;
 constexpr int precache_sound = 18;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int GetCTFTeam = 8149;
+constexpr int TeamArmorDam = 8150;
+constexpr int TeamHealthDam = 8151;
+constexpr int TeamResetCarrier = 8152;
+constexpr int TeamAssists = 8153;
+constexpr int TeamColorIsLegal = 8154;
+constexpr int TeamSetSkin = 8155;
+constexpr int TeamCheckTeam = 8156;
+constexpr int TeamCheckLock = 8157;
+constexpr int Team_weapon_touch = 8159;
+constexpr int RegenFlag = 8161;
+constexpr int TeamReturnFlag = 8162;
+constexpr int TeamRegenFlags = 8163;
+constexpr int TeamDropFlag = 8164;
+constexpr int TeamDropFlagOfPlayer = 8165;
+constexpr int TeamFlagTouch = 8166;
+constexpr int TeamFlagBaseTouch = 8167;
+constexpr int TeamFlagThink = 8168;
+constexpr int place_flag = 8170;
+constexpr int place_flagbase = 8171;
+constexpr int item_flag_team1 = 8172;
+constexpr int item_flag_team2 = 8173;
+constexpr int item_flag = 8174;
+constexpr int info_player_team1 = 8175;
+constexpr int info_player_team2 = 8176;
+constexpr int TeamSetUpdate = 8177;
+constexpr int TeamCheckUpdate = 8178;
+constexpr int func_ctf_wall = 8179;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -78,37 +85,39 @@ namespace qc
 // rogue_teamplay.qc:109
 int GetCTFTeam (float Team)
 {
-	QCPP_ENTERF(8149, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::GetCTFTeam, 2);
 	// if(Team == TEAM1) return ".........";
 	if (Team == G->AID_LAVA_NAILS_)
 	{
-		return QRET(QSTR(62690, "........."));
+		return QSTR(62690, ".........");
 	}
 	// else if(Team == TEAM2) return "............";
 	if (Team == G->VR_GRAB_GRENADE_POUCH_)
 	{
-		return QRET(QSTR(62691, "............"));
+		return QSTR(62691, "............");
 	}
 	// else if(Team == TEAM3) return "............";
 	if (Team == G->TRUE_)
 	{
-		return QRET(QSTR(62691, "............"));
+		return QSTR(62691, "............");
 	}
 	// return "UNKNOWN";
-	return QRET(QSTR(62692, "UNKNOWN"));
+	return QSTR(62692, "UNKNOWN");
 }
 
 // rogue_teamplay.qc:126
 float TeamArmorDam (int targ, int, int attacker, float)
 {
-	QCPP_ENTERF(8150, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::TeamArmorDam, 2);
 	float t1;
 	bool t0;
 	// if(teamplay <= 0)
 	if (G->teamplay <= 0.0f)
 	{
 		// return TRUE;    // PGM bug? fix
-		return QRET(G->TRUE_);
+		return G->TRUE_;
 	}
 	// if((teamplay == TEAM_CTF ||
 	// teamplay == TEAM_CTF_ONEFLAG ||
@@ -133,29 +142,30 @@ float TeamArmorDam (int targ, int, int attacker, float)
 	if (t0 && t1)
 	{
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// return TRUE;
-	return QRET(G->TRUE_);
+	return G->TRUE_;
 }
 
 // rogue_teamplay.qc:152
 float TeamHealthDam (int targ, int, int attacker, float)
 {
-	QCPP_ENTERF(8151, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::TeamHealthDam, 2);
 	float t1 = F(86367); // (read before written on a path: the VM's slot)
 	bool t0;
 	// if(teamplay <= 0)
 	if (G->teamplay <= 0.0f)
 	{
 		// return TRUE;
-		return QRET(G->TRUE_);
+		return G->TRUE_;
 	}
 	// if(teamplay == TEAM_NORMAL_NODAMAGE && attacker.steam == targ.steam)
 	if (G->teamplay == G->TRUE_ && E(attacker)->steam == E(targ)->steam)
 	{
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if((teamplay == TEAM_CTF ||
 	// teamplay == TEAM_CTF_ONEFLAG ||
@@ -180,16 +190,17 @@ float TeamHealthDam (int targ, int, int attacker, float)
 	if (t0 && t1)
 	{
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// return TRUE;
-	return QRET(G->TRUE_);
+	return G->TRUE_;
 }
 
 // rogue_teamplay.qc:173
 void TeamResetCarrier (int who)
 {
-	QCPP_ENTERF(8152, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::TeamResetCarrier, 2);
 	float t1 = F(86367); // (read before written on a path: the VM's slot)
 	float t0, t2;
 	int head;
@@ -207,7 +218,7 @@ void TeamResetCarrier (int who)
 		// while (head != world) {
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			frame.loop (2);
 			if (!(head != G->world)) break;
 			// if(teamplay == TEAM_CTF_ONEFLAG ||
 			t0 = G->teamplay == G->AID_LAVA_NAILS_;
@@ -237,7 +248,7 @@ void TeamResetCarrier (int who)
 			if (t0 || t1)
 			{
 				// head.ctf_lasthurtcarrier = -10;
-				QSETF(head, fld::ctf_lasthurtcarrier, 391046, -10.0f);
+				Ent (head).set (&qfields::ctf_lasthurtcarrier, -10.0f);
 			}
 			// head = VR_NextPlayer(head);
 			head = QBUILTINI(qb::find, head, fld::classname, QSTR(53483, "player"));
@@ -245,13 +256,13 @@ void TeamResetCarrier (int who)
 		// }
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // rogue_teamplay.qc:196
 void TeamAssists (int targ, int attacker)
 {
-	QCPP_ENTERF(8153, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::TeamAssists, 4);
 	float t2 = F(86377); // (read before written on a path: the VM's slot)
 	float flag_radius, flag_carrier_radius, t0, t1;
 	int s, head;
@@ -267,7 +278,7 @@ void TeamAssists (int targ, int attacker)
 	if (t0 && t1)
 	{
 		// attacker.ctf_lastfraggedcarrier = time;
-		QSETF(attacker, fld::ctf_lastfraggedcarrier, 391064, G->time);
+		Ent (attacker).set (&qfields::ctf_lastfraggedcarrier, G->time);
 		// if(targ.ctf_flagsince + CTF_CARRIER_FLAG_SINCE_TIMEOUT > time) {
 		if ((E(targ)->ctf_flagsince + G->VR_ATT_DAGGER_) > G->time)
 		{
@@ -324,7 +335,7 @@ void TeamAssists (int targ, int attacker)
 	// while (head) {
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!head) break;
 		// if(head.classname == "player") {
 		if (QCPP_SEQ(E(head)->classname, QSTR(53483, "player")))
@@ -413,7 +424,7 @@ void TeamAssists (int targ, int attacker)
 	// while (head) {
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!head) break;
 		// if(head.classname == "player") {
 		if (QCPP_SEQ(E(head)->classname, QSTR(53483, "player")))
@@ -501,13 +512,13 @@ void TeamAssists (int targ, int attacker)
 	}
 	// }
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // rogue_teamplay.qc:340
 float TeamColorIsLegal (float color)
 {
-	QCPP_ENTERF(8154, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::TeamColorIsLegal, 2);
 	bool t0;
 	// if(teamplay < TEAM_CTF) {
 	if (G->teamplay < G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
@@ -516,10 +527,10 @@ float TeamColorIsLegal (float color)
 		if (color > 0.0f)
 		{
 			// return TRUE;
-			return QRET(G->TRUE_);
+			return G->TRUE_;
 		}
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if(teamplay == TEAM_CTF || teamplay == TEAM_CTF_ONEFLAG)
 	if ((G->teamplay == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) || (G->teamplay == G->AID_LAVA_NAILS_))
@@ -528,10 +539,10 @@ float TeamColorIsLegal (float color)
 		if ((color == G->AID_LAVA_NAILS_) || (color == G->VR_GRAB_GRENADE_POUCH_))
 		{
 			// return TRUE;
-			return QRET(G->TRUE_);
+			return G->TRUE_;
 		}
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if(teamplay == TEAM_CTF_ALT)
 	if (G->teamplay == G->QVR_HS_RIGHT_HIP_HOLSTER_)
@@ -541,21 +552,23 @@ float TeamColorIsLegal (float color)
 		if (t0 || (color == G->TRUE_))
 		{
 			// return TRUE;
-			return QRET(G->TRUE_);
+			return G->TRUE_;
 		}
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// return TRUE;
-	return QRET(G->TRUE_);
+	return G->TRUE_;
 }
 
 // rogue_teamplay.qc:370
 void TeamSetSkin ()
 {
-	QCPP_ENTERF(8155, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::TeamSetSkin, 4);
+	const Ent self = game::self ();
 	// self.skin = 0;
-	QSETF(G->self, fld::skin, 391289, 0.0f);
+	self.set (&qfields::skin, 0.0f);
 	// if(deathmatch)
 	if (G->deathmatch != 0.0f)
 	{
@@ -563,33 +576,34 @@ void TeamSetSkin ()
 		if (G->teamplay >= G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 		{
 			// self.skin = 1;
-			QSETF(G->self, fld::skin, 391295, 1.0f);
+			self.set (&qfields::skin, 1.0f);
 		}
 		// };
 	}
-	QCPP_LEAVE(); return;
 }
 
 // rogue_teamplay.qc:410
 void TeamCheckTeam ()
 {
-	QCPP_ENTERF(8156, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::TeamCheckTeam, 5);
+	const Ent self = game::self ();
 	float team1count, team2count, team3count, newcolor, t, t0, t1;
 	int p, n;
 	// if(self.steam >= 0 || teamplay < TEAM_CTF) {
 	t1 = G->teamplay < G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
-	if ((E(G->self)->steam >= 0.0f) || t1)
+	if ((self->steam >= 0.0f) || t1)
 	{
 		// if(TeamColorIsLegal(self.team)) {
-		t0 = qc::TeamColorIsLegal(E(G->self)->team) != 0.0f;
+		t0 = qc::TeamColorIsLegal(self->team) != 0.0f;
 		if (QI(t0))
 		{
 			// self.steam = self.team;
-			QSETF(G->self, fld::steam, 391308, E(G->self)->team);
+			self.set (&qfields::steam, self->team);
 			// TeamSetSkin();
 			qc::TeamSetSkin();
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// team1count = 0;
 	}
@@ -603,7 +617,7 @@ void TeamCheckTeam ()
 	// while(p) {
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!p) break;
 		// if(p != self) {
 		if (p != G->self)
@@ -654,7 +668,7 @@ void TeamCheckTeam ()
 		t = team3count;
 	}
 	// self.ctf_flags = self.ctf_flags | CTF_FLAG_STUFF_COLOR;
-	QSETF(G->self, fld::ctf_flags, 391365, (float)((int)E(G->self)->ctf_flags | (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
+	self.set (&qfields::ctf_flags, (float)((int)self->ctf_flags | (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
 	// n = GetCTFTeam(newcolor);
 	n = qc::GetCTFTeam(newcolor);
 	// sprint(self, "You have been assigned to ");
@@ -664,19 +678,19 @@ void TeamCheckTeam ()
 	// sprint(self, " team.\n");
 	qc::sprint(G->self, QSTR(62705, " team.\n"));
 	// self.steam = newcolor;      // Remember what team we're on
-	QSETF(G->self, fld::steam, 391379, newcolor);
+	self.set (&qfields::steam, newcolor);
 	// self.team = newcolor;
-	QSETF(G->self, fld::team, 391381, newcolor);
+	self.set (&qfields::team, newcolor);
 	// TeamSetSkin();
 	qc::TeamSetSkin();
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // rogue_teamplay.qc:479
 void TeamCheckLock ()
 {
-	QCPP_ENTERF(8157, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::TeamCheckLock, 4);
 	float n, t0, t1;
 	int s;
 	// if(!deathmatch || teamplay < TEAM_CTF) {
@@ -684,15 +698,15 @@ void TeamCheckLock ()
 	if ((!G->deathmatch) || t1)
 	{
 		// self.steam = self.team;
-		QSETF(G->self, fld::steam, 391390, E(G->self)->team);
+		game::self ().set (&qfields::steam, E(G->self)->team);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(self.ctf_flags & CTF_FLAG_STUFF_COLOR) {
 	if ((float)((int)E(G->self)->ctf_flags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 	{
 		// self.ctf_flags = self.ctf_flags - CTF_FLAG_STUFF_COLOR;
-		QSETF(G->self, fld::ctf_flags, 391399, E(G->self)->ctf_flags - G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::ctf_flags, E(G->self)->ctf_flags - G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// stuffcmd(self, "color ");
 		qc::stuffcmd(G->self, QSTR(62706, "color "));
 		// n = self.steam - 1;
@@ -706,7 +720,7 @@ void TeamCheckLock ()
 		// TeamSetSkin();
 		qc::TeamSetSkin();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(!TeamColorIsLegal(self.team) && self.team == self.steam)
 	t0 = !qc::TeamColorIsLegal(E(G->self)->team);
@@ -717,7 +731,7 @@ void TeamCheckLock ()
 	if (t0 && t1)
 	{
 		// self.steam = -1; // full reset
-		QSETF(G->self, fld::steam, 391426, -1.0f);
+		game::self ().set (&qfields::steam, -1.0f);
 	}
 	// if(self.team != self.steam) {
 	if (E(G->self)->team != E(G->self)->steam)
@@ -747,12 +761,12 @@ void TeamCheckLock ()
 				if (E(G->self)->ctf_killed != 1.0f)
 				{
 					// self.ctf_killed = 2;
-					QSETF(G->self, fld::ctf_killed, 391459, 2.0f);
+					game::self ().set (&qfields::ctf_killed, 2.0f);
 				}
 				// T_Damage(self,self,self,1000);  // Kill the player
 				qc::T_Damage(G->self, G->self, G->self, 1000.0f);
 				// self.suicide_count = self.suicide_count + 1;
-				QSETF(G->self, fld::suicide_count, 391468, E(G->self)->suicide_count + 1.0f);
+				game::self ().set (&qfields::suicide_count, E(G->self)->suicide_count + 1.0f);
 				// sprint(self, "You cannot change teams.\n");
 				qc::sprint(G->self, QSTR(62710, "You cannot change teams.\n"));
 				// stuffcmd(self, "color ");
@@ -766,12 +780,12 @@ void TeamCheckLock ()
 				// stuffcmd(self, "\n");
 				qc::stuffcmd(G->self, QSTR(53510, "\n"));
 				// self.team = self.steam;
-				QSETF(G->self, fld::team, 391488, E(G->self)->steam);
+				game::self ().set (&qfields::team, E(G->self)->steam);
 				// return;
-				QCPP_LEAVE(); return;
+				return;
 			}
 			// self.steam = -50;
-			QSETF(G->self, fld::steam, 391492, -50.0f);
+			game::self ().set (&qfields::steam, -50.0f);
 		}
 		// if(self.steam > 0) {
 s391494:
@@ -781,54 +795,53 @@ s391494:
 			if (E(G->self)->ctf_killed != 1.0f)
 			{
 				// self.ctf_killed = 2;
-				QSETF(G->self, fld::ctf_killed, 391500, 2.0f);
+				game::self ().set (&qfields::ctf_killed, 2.0f);
 			}
 			// T_Damage(self,self,self,1000);  // Kill the player
 			qc::T_Damage(G->self, G->self, G->self, 1000.0f);
 		}
 		// self.frags = 0;                 // Zero out frags
-		QSETF(G->self, fld::frags, 391507, 0.0f);
+		game::self ().set (&qfields::frags, 0.0f);
 		// TeamCheckTeam(); // re-assignment
 		qc::TeamCheckTeam();
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // rogue_teamplay.qc:746
 void Team_weapon_touch ()
 {
-	QCPP_ENTERF(8159, 1);
+	const FnFrame frame (fnum::Team_weapon_touch, 1);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // rogue_teamplay.qc:904
 void RegenFlag (int flg)
 {
-	QCPP_ENTERF(8161, 10);
+	QCPP_VM ();
+	const FnFrame frame (fnum::RegenFlag, 10);
 	// flg.movetype = MOVETYPE_TOSS;
-	QSETF(flg, fld::movetype, 391562, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	Ent (flg).set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	// flg.solid = SOLID_TRIGGER;
-	QSETF(flg, fld::solid, 391564, G->TRUE_);
+	Ent (flg).set (&qfields::solid, G->TRUE_);
 	// sound(flg, CHAN_VOICE, "items/itembk2.wav", 1, ATTN_NORM);    // play respawn sound
 	qc::sound(flg, G->VR_ATT_DAGGER_, QSTR(53877, "items/itembk2.wav"), 1.0f, G->TRUE_);
 	// setorigin(flg, flg.oldorigin);
 	QBUILTIN(qb::setorigin, flg, E(flg)->oldorigin);
 	// flg.angles = flg.mangle;
-	QSETV3(flg, fld::angles, 391576, E(flg)->mangle);
+	Ent (flg).set (&qfields::angles, E(flg)->mangle);
 	// flg.cnt = FLAG_AT_BASE; // it's at home base
-	QSETF(flg, fld::cnt, 391578, 0.0f);
+	Ent (flg).set (&qfields::cnt, 0.0f);
 	// flg.owner = world;
-	QSETI(flg, fld::owner, 391580, G->world);
+	Ent (flg).set (&qfields::owner, G->world);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // rogue_teamplay.qc:915
 void TeamReturnFlag (int flg)
 {
-	QCPP_ENTERF(8162, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::TeamReturnFlag, 2);
 	int p;
 	// RegenFlag(flg);
 	qc::RegenFlag(flg);
@@ -837,7 +850,7 @@ void TeamReturnFlag (int flg)
 	// while (p != world) {
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(p != G->world)) break;
 		// if(teamplay == TEAM_CTF_ONEFLAG) // one flag mode?
 		if (G->teamplay == G->AID_LAVA_NAILS_)
@@ -886,13 +899,13 @@ void TeamReturnFlag (int flg)
 	}
 	// }
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // rogue_teamplay.qc:944
 void TeamRegenFlags ()
 {
-	QCPP_ENTERF(8163, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::TeamRegenFlags, 2);
 	int f;
 	// if(teamplay == TEAM_CTF_ONEFLAG) {
 	if (G->teamplay == G->AID_LAVA_NAILS_)
@@ -906,7 +919,7 @@ void TeamRegenFlags ()
 			qc::RegenFlag(f);
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// f = find(world, classname, "item_flag_team1");
 	f = QBUILTINI(qb::find, G->world, fld::classname, QSTR(62699, "item_flag_team1"));
@@ -925,13 +938,13 @@ void TeamRegenFlags ()
 		qc::RegenFlag(f);
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // rogue_teamplay.qc:963
 void TeamDropFlag (int flg)
 {
-	QCPP_ENTERF(8164, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::TeamDropFlag, 3);
 	int p;
 	// p = flg.owner;
 	p = E(flg)->owner;
@@ -959,7 +972,7 @@ void TeamDropFlag (int flg)
 	}
 	QBUILTIN(qb::setorigin, flg, E(p)->origin - glm::vec3(0.0f, 0.0f, 24.0f));
 	// flg.cnt = FLAG_DROPPED;
-	QSETF(flg, fld::cnt, 391692, G->VR_ATT_DAGGER_);
+	Ent (flg).set (&qfields::cnt, G->VR_ATT_DAGGER_);
 	// flg.velocity_z = 300;
 	QSETF(flg, fld::velocity_z, 391694, 300.0f);
 	// flg.velocity_x = 0;
@@ -967,23 +980,23 @@ void TeamDropFlag (int flg)
 	// flg.velocity_y = 0;
 	QSETF(flg, fld::velocity_y, 391698, 0.0f);
 	// flg.flags = FL_ITEM;
-	QSETF(flg, fld::flags, 391700, G->QVR_VRBITS0_MAINHAND_RELOADING_);
+	Ent (flg).set (&qfields::flags, G->QVR_VRBITS0_MAINHAND_RELOADING_);
 	// flg.solid = SOLID_TRIGGER;
-	QSETF(flg, fld::solid, 391702, G->TRUE_);
+	Ent (flg).set (&qfields::solid, G->TRUE_);
 	// flg.movetype = MOVETYPE_TOSS;
-	QSETF(flg, fld::movetype, 391704, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	Ent (flg).set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	// setsize(flg, '-16 -16 0', '16 16 74');
 	QBUILTIN(qb::setsize, flg, glm::vec3(-16.0f, -16.0f, 0.0f), glm::vec3(16.0f, 16.0f, 74.0f));
 	// flg.super_time = time + CTF_FLAG_RETURN_TIME;
-	QSETF(flg, fld::super_time, 391711, G->time + G->IID_ANTIGRAV_);
+	Ent (flg).set (&qfields::super_time, G->time + G->IID_ANTIGRAV_);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // rogue_teamplay.qc:992
 void TeamDropFlagOfPlayer (int player)
 {
-	QCPP_ENTERF(8165, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::TeamDropFlagOfPlayer, 2);
 	float t0;
 	int kn, e;
 	// if(teamplay == TEAM_CTF_ONEFLAG && (player.ctf_flags & CTF_FLAG_FLAG))
@@ -1008,12 +1021,12 @@ void TeamDropFlagOfPlayer (int player)
 	}
 	else
 	{
-		QCPP_LEAVE(); return;
+		return;
 		// player.ctf_flags = player.ctf_flags -
 	}
 	// (player.ctf_flags & (CTF_FLAG_FLAG | CTF_FLAG_TEAM1 | CTF_FLAG_TEAM2));
 	t0 = E(player)->ctf_flags - (float)((int)E(player)->ctf_flags & (int)3.0f);
-	QSETF(player, fld::ctf_flags, 391739, t0);
+	Ent (player).set (&qfields::ctf_flags, t0);
 	// e = find(world, classname, kn);
 	e = QBUILTINI(qb::find, G->world, fld::classname, kn);
 	// if(e != world)
@@ -1023,38 +1036,38 @@ void TeamDropFlagOfPlayer (int player)
 		qc::TeamDropFlag(e);
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // rogue_teamplay.qc:1017
 void TeamFlagTouch ()
 {
-	QCPP_ENTERF(8166, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::TeamFlagTouch, 3);
 	float t1;
 	int p, t0;
 	// if(other.classname != "player")
 	if (QI(QCPP_SNE(E(G->other)->classname, QSTR(53483, "player"))))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(other.health <= 0)
 	if (E(G->other)->health <= 0.0f)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(other.team != other.steam)
 	if (E(G->other)->team != E(G->other)->steam)
 	{
 		// return; // something is fishy, somebody is playing with colors
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(self.cnt == FLAG_CARRIED)
 	if (E(G->self)->cnt == G->TRUE_)
 	{
 		// return; // huh?
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(teamplay == TEAM_CTF_ONEFLAG) {
 	if (G->teamplay == G->AID_LAVA_NAILS_)
@@ -1068,26 +1081,26 @@ void TeamFlagTouch ()
 		// sound(other, CHAN_ITEM, self.noise, 1, ATTN_NORM);
 		qc::sound(G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QI(QF(E(G->self)->noise)), 1.0f, G->TRUE_);
 		// other.ctf_flags = other.ctf_flags | CTF_FLAG_FLAG;
-		QSETF(G->other, fld::ctf_flags, 391785, (float)((int)E(G->other)->ctf_flags | (int)G->TRUE_));
+		Ent (G->other).set (&qfields::ctf_flags, (float)((int)E(G->other)->ctf_flags | (int)G->TRUE_));
 		// other.items = other.items | self.items;
 		t0 = QI((float)((int)E(G->other)->items | (int)E(G->self)->items));
-		QSETF(G->other, fld::items, 391790, QF(t0));
+		Ent (G->other).set (&qfields::items, QF(t0));
 		// other.ctf_flagsince = time;
-		QSETF(G->other, fld::ctf_flagsince, 391792, G->time);
+		Ent (G->other).set (&qfields::ctf_flagsince, G->time);
 		// self.cnt = FLAG_CARRIED;
-		QSETF(G->self, fld::cnt, 391794, G->TRUE_);
+		game::self ().set (&qfields::cnt, G->TRUE_);
 		// self.movetype = MOVETYPE_NOCLIP;
-		QSETF(G->self, fld::movetype, 391796, G->FL_CLIENT_);
+		game::self ().set (&qfields::movetype, G->FL_CLIENT_);
 		// self.solid = SOLID_NOT;
-		QSETF(G->self, fld::solid, 391798, 0.0f);
+		game::self ().set (&qfields::solid, 0.0f);
 		// self.owner = other;
-		QSETI(G->self, fld::owner, 391800, G->other);
+		game::self ().set (&qfields::owner, G->other);
 		// p = VR_Player();
 		p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 		// while (p != world) {
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			frame.loop (2);
 			if (!(p != G->world)) break;
 			// if(p != other)
 			if (p != G->other)
@@ -1100,13 +1113,13 @@ void TeamFlagTouch ()
 		}
 		// }
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(teamplay != TEAM_CTF && teamplay != TEAM_CTF_ALT)
 	if ((G->teamplay != G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) && (G->teamplay != G->QVR_HS_RIGHT_HIP_HOLSTER_))
 	{
 		// return; // odd, but ignore it
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(self.team == other.steam) {
 	t1 = E(G->other)->steam;
@@ -1145,17 +1158,17 @@ void TeamFlagTouch ()
 					// other.items = other.items - (other.items & (IT_KEY1 | IT_KEY2));
 				}
 				t0 = QI(E(G->other)->items - (float)((int)E(G->other)->items & (int)393216.0f));
-				QSETF(G->other, fld::items, 391862, QF(t0));
+				Ent (G->other).set (&qfields::items, QF(t0));
 				// sound(other, CHAN_VOICE, "misc/flagcap.wav", 1, ATTN_NONE);
 				qc::sound(G->other, G->VR_ATT_DAGGER_, QSTR(62728, "misc/flagcap.wav"), 1.0f, G->cVR_OffHand);
 				// other.frags = other.frags + CTF_CAPTURE_BONUS;
-				QSETF(G->other, fld::frags, 391872, E(G->other)->frags + G->VR_GRAB_AMMO_POUCH_);
+				Ent (G->other).set (&qfields::frags, E(G->other)->frags + G->VR_GRAB_AMMO_POUCH_);
 				// p = VR_Player();
 				p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 				// while (p != world) {
 				for (;;)
 				{
-					QCPP_LOOP(2);
+					frame.loop (2);
 					if (!(p != G->world)) break;
 					// self = p;
 					G->self = p;
@@ -1164,7 +1177,7 @@ void TeamFlagTouch ()
 					if (QF(t0) && (G->self != G->other))
 					{
 						// self.frags = self.frags + CTF_TEAM_BONUS;
-						QSETF(G->self, fld::frags, 391890, E(G->self)->frags + G->MOVETYPE_BOUNCE_);
+						game::self ().set (&qfields::frags, E(G->self)->frags + G->MOVETYPE_BOUNCE_);
 					}
 					// if(self.team != other.team) {
 					if (E(G->self)->team != E(G->other)->team)
@@ -1192,7 +1205,7 @@ void TeamFlagTouch ()
 							qc::centerprint(G->self, QSTR(62731, "Your flag was captured!\n"));
 							// self.ctf_lasthurtcarrier = -5;
 						}
-						QSETF(G->self, fld::ctf_lasthurtcarrier, 391913, -5.0f);
+						game::self ().set (&qfields::ctf_lasthurtcarrier, -5.0f);
 						// } else if(self.team == other.team) {
 					}
 					else if (E(G->self)->team == E(G->other)->team)
@@ -1217,7 +1230,7 @@ void TeamFlagTouch ()
 								QBUILTIN(qb::bprint, QSTR(62734, " gets an assist for returning the ............ flag!\n"));
 								// self.frags = self.frags + CTF_RETURN_FLAG_ASSIST_BONUS;
 							}
-							QSETF(G->self, fld::frags, 391939, E(G->self)->frags + G->TRUE_);
+							game::self ().set (&qfields::frags, E(G->self)->frags + G->TRUE_);
 						}
 						// if(self.ctf_lastfraggedcarrier + CTF_FRAG_CARRIER_ASSIST_TIMEOUT > time) {
 						if ((E(G->self)->ctf_lastfraggedcarrier + G->QVR_HS_RIGHT_HIP_HOLSTER_) > G->time)
@@ -1227,13 +1240,13 @@ void TeamFlagTouch ()
 							// bprint(" gets an assist for fragging the flag carrier!\n");
 							QBUILTIN(qb::bprint, QSTR(62735, " gets an assist for fragging the flag carrier!\n"));
 							// self.frags = self.frags + CTF_FRAG_CARRIER_ASSIST_BONUS;
-							QSETF(G->self, fld::frags, 391951, E(G->self)->frags + G->VR_ATT_DAGGER_);
+							game::self ().set (&qfields::frags, E(G->self)->frags + G->VR_ATT_DAGGER_);
 						}
 						// self.ctf_flags = self.ctf_flags - (self.ctf_flags &
 					}
 					// (CTF_FLAG_TEAM1 | CTF_FLAG_TEAM2));
 					t0 = QI(E(G->self)->ctf_flags - (float)((int)E(G->self)->ctf_flags & (int)3.0f));
-					QSETF(G->self, fld::ctf_flags, 391957, QF(t0));
+					game::self ().set (&qfields::ctf_flags, QF(t0));
 					// p = VR_NextPlayer(p);
 					p = QBUILTINI(qb::find, p, fld::classname, QSTR(53483, "player"));
 				}
@@ -1241,10 +1254,10 @@ void TeamFlagTouch ()
 				// TeamRegenFlags();
 				qc::TeamRegenFlags();
 				// return;
-				QCPP_LEAVE(); return;
+				return;
 			}
 			// return; // its at home base already
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// bprint(other.netname);
 		QBUILTIN(qb::bprint, QF(E(G->other)->netname));
@@ -1261,21 +1274,21 @@ void TeamFlagTouch ()
 			QBUILTIN(qb::bprint, QSTR(62726, " ........................ the ............ flag!\n"));
 			// other.frags = other.frags + CTF_RECOVERY_BONUS;
 		}
-		QSETF(G->other, fld::frags, 391980, E(G->other)->frags + G->TRUE_);
+		Ent (G->other).set (&qfields::frags, E(G->other)->frags + G->TRUE_);
 		// other.ctf_lastreturnedflag = time;
-		QSETF(G->other, fld::ctf_lastreturnedflag, 391982, G->time);
+		Ent (G->other).set (&qfields::ctf_lastreturnedflag, G->time);
 		// sound(other, CHAN_ITEM, self.noise1, 1, ATTN_NORM);
 		qc::sound(G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QI(QF(E(G->self)->noise1)), 1.0f, G->TRUE_);
 		// TeamReturnFlag(self);
 		qc::TeamReturnFlag(G->self);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(other.ctf_flags & (CTF_FLAG_TEAM1 | CTF_FLAG_TEAM2))
 	if ((float)((int)E(G->other)->ctf_flags & (int)3.0f) != 0.0f)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// bprint(other.netname);
 	QBUILTIN(qb::bprint, QF(E(G->other)->netname));
@@ -1292,7 +1305,7 @@ void TeamFlagTouch ()
 		QBUILTIN(qb::bprint, QSTR(62737, " ......... the ............ flag!\n"));
 		// other.frags = other.frags + CTF_FLAG_BONUS;
 	}
-	QSETF(G->other, fld::frags, 392009, E(G->other)->frags);
+	Ent (G->other).set (&qfields::frags, E(G->other)->frags);
 	// if(other.team == TEAM3) {
 	if (E(G->other)->team == G->TRUE_)
 	{
@@ -1311,33 +1324,33 @@ void TeamFlagTouch ()
 	if (E(G->self)->team == G->AID_LAVA_NAILS_)
 	{
 		// other.ctf_flags = other.ctf_flags | CTF_FLAG_TEAM1;
-		QSETF(G->other, fld::ctf_flags, 392032, (float)((int)E(G->other)->ctf_flags | (int)G->TRUE_));
+		Ent (G->other).set (&qfields::ctf_flags, (float)((int)E(G->other)->ctf_flags | (int)G->TRUE_));
 		// else
 		// other.ctf_flags = other.ctf_flags | CTF_FLAG_TEAM2;
 	}
 	else
 	{
-		QSETF(G->other, fld::ctf_flags, 392037, (float)((int)E(G->other)->ctf_flags | (int)G->VR_ATT_DAGGER_));
+		Ent (G->other).set (&qfields::ctf_flags, (float)((int)E(G->other)->ctf_flags | (int)G->VR_ATT_DAGGER_));
 		// other.items = other.items | self.items;
 	}
 	t0 = QI((float)((int)E(G->other)->items | (int)E(G->self)->items));
-	QSETF(G->other, fld::items, 392042, QF(t0));
+	Ent (G->other).set (&qfields::items, QF(t0));
 	// other.ctf_flagsince = time;
-	QSETF(G->other, fld::ctf_flagsince, 392044, G->time);
+	Ent (G->other).set (&qfields::ctf_flagsince, G->time);
 	// self.cnt = FLAG_CARRIED;
-	QSETF(G->self, fld::cnt, 392046, G->TRUE_);
+	game::self ().set (&qfields::cnt, G->TRUE_);
 	// self.movetype = MOVETYPE_NOCLIP;
-	QSETF(G->self, fld::movetype, 392048, G->FL_CLIENT_);
+	game::self ().set (&qfields::movetype, G->FL_CLIENT_);
 	// self.solid = SOLID_NOT;
-	QSETF(G->self, fld::solid, 392050, 0.0f);
+	game::self ().set (&qfields::solid, 0.0f);
 	// self.owner = other;
-	QSETI(G->self, fld::owner, 392052, G->other);
+	game::self ().set (&qfields::owner, G->other);
 	// p = VR_Player();
 	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// while (p != world)
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(p != G->world)) break;
 		// if(p != other)
 		if (p != G->other)
@@ -1400,13 +1413,13 @@ void TeamFlagTouch ()
 	}
 	// }
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // rogue_teamplay.qc:1222
 void TeamFlagBaseTouch ()
 {
-	QCPP_ENTERF(8167, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::TeamFlagBaseTouch, 3);
 	float t2 = F(86377); // (read before written on a path: the VM's slot)
 	float t1;
 	int p, f, t0;
@@ -1414,20 +1427,20 @@ void TeamFlagBaseTouch ()
 	if (QI(QCPP_SNE(E(G->other)->classname, QSTR(53483, "player"))))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(other.health <= 0)
 	if (E(G->other)->health <= 0.0f)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(other.team != other.steam)
 	t1 = E(G->other)->steam;
 	if (E(G->other)->team != t1)
 	{
 		// return; // something is fishy, somebody is playing with colors
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(teamplay == TEAM_CTF_ONEFLAG) {
 	if (G->teamplay == G->AID_LAVA_NAILS_)
@@ -1463,17 +1476,17 @@ void TeamFlagBaseTouch ()
 			QBUILTIN(qb::bprint, QSTR(62746, " ........................ the flag!\n"));
 			// other.items = other.items - (other.items & (IT_KEY1 | IT_KEY2));
 			t0 = QI(E(G->other)->items - (float)((int)E(G->other)->items & (int)393216.0f));
-			QSETF(G->other, fld::items, 392159, QF(t0));
+			Ent (G->other).set (&qfields::items, QF(t0));
 			// sound(other, CHAN_VOICE, "misc/flagcap.wav", 1, ATTN_NONE);
 			qc::sound(G->other, G->VR_ATT_DAGGER_, QSTR(62728, "misc/flagcap.wav"), 1.0f, G->cVR_OffHand);
 			// other.frags = other.frags + CTF_CAPTURE_BONUS;
-			QSETF(G->other, fld::frags, 392169, E(G->other)->frags + G->VR_GRAB_AMMO_POUCH_);
+			Ent (G->other).set (&qfields::frags, E(G->other)->frags + G->VR_GRAB_AMMO_POUCH_);
 			// p = VR_Player();
 			p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 			// while (p != world) {
 			for (;;)
 			{
-				QCPP_LOOP(2);
+				frame.loop (2);
 				if (!(p != G->world)) break;
 				// self = p;
 				G->self = p;
@@ -1482,13 +1495,13 @@ void TeamFlagBaseTouch ()
 				if (QF(t0) && (G->self != G->other))
 				{
 					// self.frags = self.frags + CTF_TEAM_BONUS;
-					QSETF(G->self, fld::frags, 392187, E(G->self)->frags + G->MOVETYPE_BOUNCE_);
+					game::self ().set (&qfields::frags, E(G->self)->frags + G->MOVETYPE_BOUNCE_);
 				}
 				// if(self.team != other.team) {
 				if (E(G->self)->team != E(G->other)->team)
 				{
 					// self.ctf_lasthurtcarrier = -5;
-					QSETF(G->self, fld::ctf_lasthurtcarrier, 392193, -5.0f);
+					game::self ().set (&qfields::ctf_lasthurtcarrier, -5.0f);
 					// } else if(self.team == other.team) {
 				}
 				else if (E(G->self)->team == E(G->other)->team)
@@ -1501,12 +1514,12 @@ void TeamFlagBaseTouch ()
 						// bprint(" gets an assist for fragging the flag carrier!\n");
 						QBUILTIN(qb::bprint, QSTR(62735, " gets an assist for fragging the flag carrier!\n"));
 						// self.frags = self.frags + CTF_FRAG_CARRIER_ASSIST_BONUS;
-						QSETF(G->self, fld::frags, 392210, E(G->self)->frags + G->VR_ATT_DAGGER_);
+						game::self ().set (&qfields::frags, E(G->self)->frags + G->VR_ATT_DAGGER_);
 					}
 					// self.ctf_flags = self.ctf_flags - (self.ctf_flags & CTF_FLAG_FLAG);
 				}
 				t0 = QI(E(G->self)->ctf_flags - (float)((int)E(G->self)->ctf_flags & (int)G->TRUE_));
-				QSETF(G->self, fld::ctf_flags, 392216, QF(t0));
+				game::self ().set (&qfields::ctf_flags, QF(t0));
 				// p = VR_NextPlayer(p);
 				p = QBUILTINI(qb::find, p, fld::classname, QSTR(53483, "player"));
 			}
@@ -1514,7 +1527,7 @@ void TeamFlagBaseTouch ()
 			// TeamRegenFlags();
 			qc::TeamRegenFlags();
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(teamplay != TEAM_CTF_ALT || other.steam != TEAM3)
 	}
@@ -1526,7 +1539,7 @@ void TeamFlagBaseTouch ()
 	if (QF(t0) || t1)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(((other.ctf_flags & CTF_FLAG_TEAM1) && (self.team == TEAM2)) ||
 	t0 = QI((float)((int)E(G->other)->ctf_flags & (int)G->TRUE_));
@@ -1565,17 +1578,17 @@ void TeamFlagBaseTouch ()
 			// other.items = other.items - (other.items & (IT_KEY1 | IT_KEY2));
 		}
 		t0 = QI(E(G->other)->items - (float)((int)E(G->other)->items & (int)393216.0f));
-		QSETF(G->other, fld::items, 392264, QF(t0));
+		Ent (G->other).set (&qfields::items, QF(t0));
 		// sound(other, CHAN_VOICE, "misc/flagcap.wav", 1, ATTN_NONE);
 		qc::sound(G->other, G->VR_ATT_DAGGER_, QSTR(62728, "misc/flagcap.wav"), 1.0f, G->cVR_OffHand);
 		// other.frags = other.frags + CTF_ALT_CAPTURE_BONUS;
-		QSETF(G->other, fld::frags, 392274, E(G->other)->frags + G->FL_CLIENT_);
+		Ent (G->other).set (&qfields::frags, E(G->other)->frags + G->FL_CLIENT_);
 		// p = VR_Player();
 		p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 		// while (p != world) {
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			frame.loop (2);
 			if (!(p != G->world)) break;
 			// self = p;
 			G->self = p;
@@ -1584,7 +1597,7 @@ void TeamFlagBaseTouch ()
 			if (QF(t0) && (G->self != G->other))
 			{
 				// self.frags = self.frags + CTF_ALT_TEAM_BONUS;
-				QSETF(G->self, fld::frags, 392292, E(G->self)->frags + G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+				game::self ().set (&qfields::frags, E(G->self)->frags + G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 			}
 			// if(self.team != other.team) {
 			if (E(G->self)->team != E(G->other)->team)
@@ -1617,7 +1630,7 @@ void TeamFlagBaseTouch ()
 					}
 					// self.ctf_lasthurtcarrier = -5;
 				}
-				QSETF(G->self, fld::ctf_lasthurtcarrier, 392321, -5.0f);
+				game::self ().set (&qfields::ctf_lasthurtcarrier, -5.0f);
 				// } else if(self.team == other.team) {
 			}
 			else if (E(G->self)->team == E(G->other)->team)
@@ -1656,50 +1669,51 @@ void TeamFlagBaseTouch ()
 		}
 		// (CTF_FLAG_TEAM1 | CTF_FLAG_TEAM2));
 		t0 = QI(E(G->other)->ctf_flags - (float)((int)E(G->other)->ctf_flags & (int)3.0f));
-		QSETF(G->other, fld::ctf_flags, 392364, QF(t0));
+		Ent (G->other).set (&qfields::ctf_flags, QF(t0));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // rogue_teamplay.qc:1332
 void TeamFlagThink ()
 {
-	QCPP_ENTERF(8168, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::TeamFlagThink, 6);
+	const Ent self = game::self ();
 	float t3 = F(86377); // (read before written on a path: the VM's slot)
 	float f, t1;
 	int e, t2;
 	glm::vec3 v, v0;
 	// self.nextthink = time + 0.1;
-	QSETF(G->self, fld::nextthink, 392369, G->time + 0.100000001f);
+	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// if(self.cnt == FLAG_AT_BASE)
-	if (E(G->self)->cnt == G->cVR_OffHand)
+	if (self->cnt == G->cVR_OffHand)
 	{
 		// return; // just sitting around waiting to be picked up
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(self.cnt == FLAG_DROPPED) {
-	if (E(G->self)->cnt == G->VR_ATT_DAGGER_)
+	if (self->cnt == G->VR_ATT_DAGGER_)
 	{
 		// if(time - self.super_time > CTF_FLAG_RETURN_TIME)
-		if ((G->time - E(G->self)->super_time) > G->IID_ANTIGRAV_)
+		if ((G->time - self->super_time) > G->IID_ANTIGRAV_)
 		{
 			// TeamReturnFlag(self);
 			qc::TeamReturnFlag(G->self);
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(self.cnt != FLAG_CARRIED)
-	if (E(G->self)->cnt != G->TRUE_)
+	if (self->cnt != G->TRUE_)
 	{
 		// objerror("Flag in invalid state\n");
 		QBUILTIN(qb::objerror, QSTR(62748, "Flag in invalid state\n"));
 	}
 	// e = self.owner;
-	e = E(G->self)->owner;
+	e = self->owner;
 	// if(e.classname != "player" || e.deadflag) {
 	t2 = QI(E(e)->deadflag);
 	if (QCPP_SNE(E(e)->classname, QSTR(53483, "player")) || QF(t2))
@@ -1707,7 +1721,7 @@ void TeamFlagThink ()
 		// TeamDropFlag(self);
 		qc::TeamDropFlag(G->self);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(teamplay == TEAM_CTF_ONEFLAG && !(e.ctf_flags & CTF_FLAG_FLAG)) {
 	t1 = G->teamplay == G->AID_LAVA_NAILS_;
@@ -1720,13 +1734,13 @@ void TeamFlagThink ()
 		// TeamDropFlag(self);
 		qc::TeamDropFlag(G->self);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if((!(e.ctf_flags & CTF_FLAG_TEAM1) && self.team == TEAM1) ||
 	t1 = !(float)((int)E(e)->ctf_flags & (int)G->TRUE_);
 	if (QI(t1))
 	{
-		t2 = QI(E(G->self)->team == G->AID_LAVA_NAILS_);
+		t2 = QI(self->team == G->AID_LAVA_NAILS_);
 	}
 	t1 = t1 && QF(t2);
 	if (!QI(t1))
@@ -1735,7 +1749,7 @@ void TeamFlagThink ()
 		t2 = QI(!(float)((int)E(e)->ctf_flags & (int)G->VR_ATT_DAGGER_));
 		if (t2)
 		{
-			t3 = E(G->self)->team == G->VR_GRAB_GRENADE_POUCH_;
+			t3 = self->team == G->VR_GRAB_GRENADE_POUCH_;
 		}
 		t2 = QI(QF(t2) && t3);
 	}
@@ -1744,7 +1758,7 @@ void TeamFlagThink ()
 		// TeamDropFlag(self);
 		qc::TeamDropFlag(G->self);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// makevectors(e.angles);
 	QBUILTIN(qb::makevectors, E(e)->angles);
@@ -1755,23 +1769,23 @@ void TeamFlagThink ()
 	// f = 14;
 	f = 14.0f;
 	// if(self.owner.frame >= 29 && self.owner.frame <= 40) {
-	t1 = E(E(G->self)->owner)->frame >= 29.0f;
+	t1 = E(self->owner)->frame >= 29.0f;
 	if (QI(t1))
 	{
-		t2 = QI(E(E(G->self)->owner)->frame <= 40.0f);
+		t2 = QI(E(self->owner)->frame <= 40.0f);
 	}
 	if (t1 && QF(t2))
 	{
 		// if(self.owner.frame >= 29 && self.owner.frame <= 34) { //axpain
-		t1 = E(E(G->self)->owner)->frame >= 29.0f;
+		t1 = E(self->owner)->frame >= 29.0f;
 		if (QI(t1))
 		{
-			t2 = QI(E(E(G->self)->owner)->frame <= 34.0f);
+			t2 = QI(E(self->owner)->frame <= 34.0f);
 		}
 		if (t1 && QF(t2))
 		{
 			// if      (self.owner.frame == 29) f = f + 2;
-			switch (qcpp_case(E(E(G->self)->owner)->frame))
+			switch (qcpp_case(E(self->owner)->frame))
 			{
 			case 29:
 				f = f + 2.0f;
@@ -1801,15 +1815,15 @@ void TeamFlagThink ()
 		}
 		else
 		{
-			t1 = E(E(G->self)->owner)->frame >= 35.0f;
+			t1 = E(self->owner)->frame >= 35.0f;
 			if (QI(t1))
 			{
-				t2 = QI(E(E(G->self)->owner)->frame <= 40.0f);
+				t2 = QI(E(self->owner)->frame <= 40.0f);
 			}
 			if (t1 && QF(t2))
 			{
 				// if      (self.owner.frame == 35) f = f + 2;
-				switch (qcpp_case(E(E(G->self)->owner)->frame))
+				switch (qcpp_case(E(self->owner)->frame))
 				{
 				case 35:
 					f = f + 2.0f;
@@ -1841,18 +1855,18 @@ void TeamFlagThink ()
 	}
 	else
 	{
-		t1 = E(E(G->self)->owner)->frame >= 103.0f;
+		t1 = E(self->owner)->frame >= 103.0f;
 		if (QI(t1))
 		{
-			t2 = QI(E(E(G->self)->owner)->frame <= 118.0f);
+			t2 = QI(E(self->owner)->frame <= 118.0f);
 		}
 		if (t1 && QF(t2))
 		{
 			// if      (self.owner.frame >= 103 && self.owner.frame <= 104) f = f + 6;  //nailattack
-			t1 = E(E(G->self)->owner)->frame >= 103.0f;
+			t1 = E(self->owner)->frame >= 103.0f;
 			if (QI(t1))
 			{
-				t2 = QI(E(E(G->self)->owner)->frame <= 104.0f);
+				t2 = QI(E(self->owner)->frame <= 104.0f);
 			}
 			if (t1 && QF(t2))
 			{
@@ -1861,10 +1875,10 @@ void TeamFlagThink ()
 			}
 			else
 			{
-				t1 = E(E(G->self)->owner)->frame >= 105.0f;
+				t1 = E(self->owner)->frame >= 105.0f;
 				if (QI(t1))
 				{
-					t2 = QI(E(E(G->self)->owner)->frame <= 106.0f);
+					t2 = QI(E(self->owner)->frame <= 106.0f);
 				}
 				if (t1 && QF(t2))
 				{
@@ -1873,10 +1887,10 @@ void TeamFlagThink ()
 				}
 				else
 				{
-					t1 = E(E(G->self)->owner)->frame >= 107.0f;
+					t1 = E(self->owner)->frame >= 107.0f;
 					if (QI(t1))
 					{
-						t2 = QI(E(E(G->self)->owner)->frame <= 112.0f);
+						t2 = QI(E(self->owner)->frame <= 112.0f);
 					}
 					if (t1 && QF(t2))
 					{
@@ -1885,10 +1899,10 @@ void TeamFlagThink ()
 					}
 					else
 					{
-						t1 = E(E(G->self)->owner)->frame >= 112.0f;
+						t1 = E(self->owner)->frame >= 112.0f;
 						if (QI(t1))
 						{
-							t2 = QI(E(E(G->self)->owner)->frame <= 118.0f);
+							t2 = QI(E(self->owner)->frame <= 118.0f);
 						}
 						if (t1 && QF(t2))
 						{
@@ -1901,46 +1915,47 @@ void TeamFlagThink ()
 		}
 	}
 	v0 = (E(e)->origin + glm::vec3(0.0f, 0.0f, -16.0f)) - (f * v);
-	QSETV3(G->self, fld::origin, 392591, v0 + (G->v_right * 22.0f));
+	self.set (&qfields::origin, v0 + (G->v_right * 22.0f));
 	// self.angles = e.angles + '0 0 -45';
-	QSETV3(G->self, fld::angles, 392595, E(e)->angles + glm::vec3(0.0f, 0.0f, -45.0f));
+	self.set (&qfields::angles, E(e)->angles + glm::vec3(0.0f, 0.0f, -45.0f));
 	// setorigin(self, self.origin);
-	QBUILTIN(qb::setorigin, G->self, E(G->self)->origin);
+	QBUILTIN(qb::setorigin, G->self, self->origin);
 	// self.nextthink = time + 0.01;
-	QSETF(G->self, fld::nextthink, 392601, G->time + 0.00999999978f);
+	self.set (&qfields::nextthink, G->time + 0.00999999978f);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // rogue_teamplay.qc:1550
 void place_flag ()
 {
-	QCPP_ENTERF(8170, 32);
+	QCPP_VM ();
+	const FnFrame frame (fnum::place_flag, 32);
+	const Ent self = game::self ();
 	int t0;
 	// self.mdl = self.model;        // so it can be restored on respawn
-	QSETI(G->self, fld::mdl, 392920, E(G->self)->model);
+	self.set (&qfields::mdl, self->model);
 	// self.flags = FL_ITEM;        // make extra wide
-	QSETF(G->self, fld::flags, 392922, G->QVR_VRBITS0_MAINHAND_RELOADING_);
+	self.set (&qfields::flags, G->QVR_VRBITS0_MAINHAND_RELOADING_);
 	// self.solid = SOLID_TRIGGER;
-	QSETF(G->self, fld::solid, 392924, G->TRUE_);
+	self.set (&qfields::solid, G->TRUE_);
 	// self.movetype = MOVETYPE_TOSS;
-	QSETF(G->self, fld::movetype, 392926, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	self.set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	// self.velocity = '0 0 0';
-	QSETV3(G->self, fld::velocity, 392928, glm::vec3(0.0f, 0.0f, 0.0f));
+	self.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.origin_z = self.origin_z + 6;
-	QSETF(G->self, fld::origin_z, 392932, E(G->self)->origin.z + 6.0f);
+	QSETF(G->self, fld::origin_z, 392932, self->origin.z + 6.0f);
 	// self.think = TeamFlagThink;
-	QSETI(G->self, fld::think, 392934, G->TeamFlagThink);
+	self.set (&qfields::think, G->TeamFlagThink);
 	// self.touch = TeamFlagTouch;
-	QSETI(G->self, fld::touch, 392936, G->TeamFlagTouch);
+	self.set (&qfields::touch, G->TeamFlagTouch);
 	// self.nextthink = time + 0.1;
-	QSETF(G->self, fld::nextthink, 392939, G->time + 0.100000001f);
+	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.cnt = FLAG_AT_BASE;
-	QSETF(G->self, fld::cnt, 392941, 0.0f);
+	self.set (&qfields::cnt, 0.0f);
 	// self.mangle = self.angles;
-	QSETV3(G->self, fld::mangle, 392944, E(G->self)->angles);
+	self.set (&qfields::mangle, self->angles);
 	// self.effects = self.effects | EF_DIMLIGHT;
-	QSETF(G->self, fld::effects, 392948, (float)((int)E(G->self)->effects | (int)G->FL_CLIENT_));
+	self.set (&qfields::effects, (float)((int)self->effects | (int)G->FL_CLIENT_));
 	// if(!droptofloor()) {
 	t0 = QI(QBUILTINF(qb::droptofloor));
 	if (!t0)
@@ -1948,24 +1963,24 @@ void place_flag ()
 		// dprint("Flag fell out of level at ");
 		QBUILTIN(qb::dprint, QSTR(62777, "Flag fell out of level at "));
 		// dprint(vtos(self.origin));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::vtos, E(G->self)->origin));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::vtos, self->origin));
 		// dprint("\n");
 		QBUILTIN(qb::dprint, QSTR(53510, "\n"));
 		// remove(self);
 		QBUILTIN(qb::remove, G->self);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.oldorigin = self.origin; // save for flag return
-	QSETV3(G->self, fld::oldorigin, 392965, E(G->self)->origin);
+	self.set (&qfields::oldorigin, self->origin);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // rogue_teamplay.qc:1574
 void place_flagbase (int flg, int cname)
 {
-	QCPP_ENTERF(8171, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::place_flagbase, 2);
 	int oself, t0;
 	// teamplay = cvar_hget(cvarh_teamplay);
 	G->teamplay = qbi::cvar_hget(G->cvarh_teamplay);
@@ -1974,42 +1989,42 @@ void place_flagbase (int flg, int cname)
 	// self = spawn();
 	G->self = QBUILTINI(qb::spawn);
 	// self.classname = cname;
-	QSETI(G->self, fld::classname, 392974, cname);
+	game::self ().set (&qfields::classname, cname);
 	// setorigin(self, flg.origin);
 	QBUILTIN(qb::setorigin, G->self, E(flg)->origin);
 	// self.angles = flg.angles;
-	QSETV3(G->self, fld::angles, 392980, E(flg)->angles);
+	game::self ().set (&qfields::angles, E(flg)->angles);
 	// precache_model("progs/ctfbase.mdl");
 	QBUILTIN(qb::precache_model, QSTR(53459, "progs/ctfbase.mdl"));
 	// setmodel(self, "progs/ctfbase.mdl");
 	QBUILTIN(qb::setmodel, G->self, QSTR(53459, "progs/ctfbase.mdl"));
 	// self.skin = flg.skin;
-	QSETF(G->self, fld::skin, 392988, E(flg)->skin);
+	game::self ().set (&qfields::skin, E(flg)->skin);
 	// self.team = flg.team;
-	QSETF(G->self, fld::team, 392991, E(flg)->team);
+	game::self ().set (&qfields::team, E(flg)->team);
 	// setsize(self, '-8 -8 0', '8 8 8');
 	QBUILTIN(qb::setsize, G->self, glm::vec3(-8.0f, -8.0f, 0.0f), glm::vec3(8.0f, 8.0f, 8.0f));
 	// self.flags = FL_ITEM;        // make extra wide
-	QSETF(G->self, fld::flags, 392997, G->QVR_VRBITS0_MAINHAND_RELOADING_);
+	game::self ().set (&qfields::flags, G->QVR_VRBITS0_MAINHAND_RELOADING_);
 	// self.movetype = MOVETYPE_TOSS;
-	QSETF(G->self, fld::movetype, 392999, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	game::self ().set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	// self.velocity = '0 0 0';
-	QSETV3(G->self, fld::velocity, 393001, glm::vec3(0.0f, 0.0f, 0.0f));
+	game::self ().set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.origin_z = self.origin_z + 6;
 	QSETF(G->self, fld::origin_z, 393005, E(G->self)->origin.z + 6.0f);
 	// if(teamplay == TEAM_CTF_ONEFLAG || teamplay == TEAM_CTF_ALT) {
 	if ((G->teamplay == G->AID_LAVA_NAILS_) || (G->teamplay == G->QVR_HS_RIGHT_HIP_HOLSTER_))
 	{
 		// self.solid = SOLID_TRIGGER;
-		QSETF(G->self, fld::solid, 393011, G->TRUE_);
+		game::self ().set (&qfields::solid, G->TRUE_);
 		// self.touch = TeamFlagBaseTouch;
-		QSETI(G->self, fld::touch, 393013, G->TeamFlagBaseTouch);
+		game::self ().set (&qfields::touch, G->TeamFlagBaseTouch);
 		// } else
 		// self.solid = SOLID_NOT;
 	}
 	else
 	{
-		QSETF(G->self, fld::solid, 393016, 0.0f);
+		game::self ().set (&qfields::solid, 0.0f);
 		// if(!droptofloor()) {
 	}
 	t0 = QI(QBUILTINF(qb::droptofloor));
@@ -2026,12 +2041,11 @@ void place_flagbase (int flg, int cname)
 		// self = oself;
 		G->self = oself;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self = oself;
 	G->self = oself;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 /*QUAKED item_flag_team1 (0 .5 .8) (-8 -8 -32) (8 8 24)
@@ -2045,7 +2059,9 @@ to 90.
 // rogue_teamplay.qc:1620
 void item_flag_team1 ()
 {
-	QCPP_ENTERF(8172, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::item_flag_team1, 5);
+	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/ctfbase.mdl", "progs/ctfmodel.mdl", "sound/misc/flagcap.wav", "sound/misc/flagret.wav") && VR_Has4("sound/misc/flagtk.wa
 	t0 = qc::VR_Has4(QSTR(53459, "progs/ctfbase.mdl"), QSTR(53460, "progs/ctfmodel.mdl"), QSTR(53461, "sound/misc/flagcap.wav"), QSTR(53462, "sound/misc/flagret.wav"));
@@ -2056,7 +2072,7 @@ void item_flag_team1 ()
 	t0 = qc::VR_Pack_RequireSpawn(float(t0 && F(OFS_RETURN)), QSTR(62305, "Rogue"));
 	if (!QI(t0))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(!deathmatch) {
 	if (!QI(G->deathmatch))
@@ -2064,7 +2080,7 @@ void item_flag_team1 ()
 		// remove(self);
 		QBUILTIN(qb::remove, G->self);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// teamplay = cvar_hget(cvarh_teamplay);
 	G->teamplay = qbi::cvar_hget(G->cvarh_teamplay);
@@ -2076,29 +2092,29 @@ void item_flag_team1 ()
 		// precache_sound("misc/flagcap.wav");    // flag capture
 		QBUILTIN(qb::precache_sound, QSTR(62728, "misc/flagcap.wav"));
 		// self.skin = 0;
-		QSETF(G->self, fld::skin, 393067, 0.0f);
+		self.set (&qfields::skin, 0.0f);
 		// self.team = TEAM1;
-		QSETF(G->self, fld::team, 393069, G->AID_LAVA_NAILS_);
+		self.set (&qfields::team, G->AID_LAVA_NAILS_);
 		// place_flagbase(self, "item_flagbase_team1");
 		qc::place_flagbase(G->self, QSTR(62780, "item_flagbase_team1"));
 		// remove(self);
 		QBUILTIN(qb::remove, G->self);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(teamplay == TEAM_CTF || teamplay == TEAM_CTF_ALT) {
 	if ((G->teamplay == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) || (G->teamplay == G->QVR_HS_RIGHT_HIP_HOLSTER_))
 	{
 		// self.team = TEAM1;
-		QSETF(G->self, fld::team, 393081, G->AID_LAVA_NAILS_);
+		self.set (&qfields::team, G->AID_LAVA_NAILS_);
 		// self.items = IT_KEY2;
-		QSETF(G->self, fld::items, 393083, G->QVR_VRBITS0_MAINHAND_BUSY_);
+		self.set (&qfields::items, G->QVR_VRBITS0_MAINHAND_BUSY_);
 		// precache_model("progs/ctfmodel.mdl");
 		QBUILTIN(qb::precache_model, QSTR(53460, "progs/ctfmodel.mdl"));
 		// setmodel(self, "progs/ctfmodel.mdl");
 		QBUILTIN(qb::setmodel, G->self, QSTR(53460, "progs/ctfmodel.mdl"));
 		// self.skin = 0;
-		QSETF(G->self, fld::skin, 393090, 0.0f);
+		self.set (&qfields::skin, 0.0f);
 		// precache_sound("misc/flagtk.wav");        // flag taken
 		QBUILTIN(qb::precache_sound, QSTR(62779, "misc/flagtk.wav"));
 		// precache_sound("misc/flagcap.wav");    // flag capture
@@ -2106,24 +2122,23 @@ void item_flag_team1 ()
 		// precache_sound("misc/flagret.wav");    // flag return
 		QBUILTIN(qb::precache_sound, QSTR(62781, "misc/flagret.wav"));
 		// self.noise = "misc/flagtk.wav";
-		QSETI(G->self, fld::noise, 393098, QSTR(62779, "misc/flagtk.wav"));
+		self.set (&qfields::noise, QSTR(62779, "misc/flagtk.wav"));
 		// self.noise1 = "misc/flagret.wav";
-		QSETI(G->self, fld::noise1, 393100, QSTR(62781, "misc/flagret.wav"));
+		self.set (&qfields::noise1, QSTR(62781, "misc/flagret.wav"));
 		// setsize(self, '-16 -16 0', '16 16 74');
 		QBUILTIN(qb::setsize, G->self, glm::vec3(-16.0f, -16.0f, 0.0f), glm::vec3(16.0f, 16.0f, 74.0f));
 		// self.nextthink = time + 0.2;    // items start after other solids
-		QSETF(G->self, fld::nextthink, 393107, G->time + 0.200000003f);
+		self.set (&qfields::nextthink, G->time + 0.200000003f);
 		// self.think = place_flag;
-		QSETI(G->self, fld::think, 393109, G->place_flag);
+		self.set (&qfields::think, G->place_flag);
 		// place_flagbase(self, "item_flagbase_team1");
 		qc::place_flagbase(G->self, QSTR(62780, "item_flagbase_team1"));
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// remove(self); // not teamplay or deathmatch
 	QBUILTIN(qb::remove, G->self);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 /*QUAKED item_flag_team2 (0 .5 .8) (-8 -8 -32) (8 8 24)
@@ -2137,7 +2152,9 @@ to 90.
 // rogue_teamplay.qc:1669
 void item_flag_team2 ()
 {
-	QCPP_ENTERF(8173, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::item_flag_team2, 5);
+	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/ctfbase.mdl", "progs/ctfmodel.mdl", "sound/misc/flagcap.wav", "sound/misc/flagret.wav") && VR_Has4("sound/misc/flagtk.wa
 	t0 = qc::VR_Has4(QSTR(53459, "progs/ctfbase.mdl"), QSTR(53460, "progs/ctfmodel.mdl"), QSTR(53461, "sound/misc/flagcap.wav"), QSTR(53462, "sound/misc/flagret.wav"));
@@ -2148,7 +2165,7 @@ void item_flag_team2 ()
 	t0 = qc::VR_Pack_RequireSpawn(float(t0 && F(OFS_RETURN)), QSTR(62305, "Rogue"));
 	if (!QI(t0))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(!deathmatch) {
 	if (!QI(G->deathmatch))
@@ -2156,7 +2173,7 @@ void item_flag_team2 ()
 		// remove(self);
 		QBUILTIN(qb::remove, G->self);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// teamplay = cvar_hget(cvarh_teamplay);
 	G->teamplay = qbi::cvar_hget(G->cvarh_teamplay);
@@ -2168,29 +2185,29 @@ void item_flag_team2 ()
 		// precache_sound("misc/flagcap.wav");    // flag capture
 		QBUILTIN(qb::precache_sound, QSTR(62728, "misc/flagcap.wav"));
 		// self.team = TEAM2;
-		QSETF(G->self, fld::team, 393150, G->VR_GRAB_GRENADE_POUCH_);
+		self.set (&qfields::team, G->VR_GRAB_GRENADE_POUCH_);
 		// self.skin = 1;
-		QSETF(G->self, fld::skin, 393152, 1.0f);
+		self.set (&qfields::skin, 1.0f);
 		// place_flagbase(self, "item_flagbase_team2");
 		qc::place_flagbase(G->self, QSTR(62782, "item_flagbase_team2"));
 		// remove(self);
 		QBUILTIN(qb::remove, G->self);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(teamplay == TEAM_CTF || teamplay == TEAM_CTF_ALT) {
 	if ((G->teamplay == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) || (G->teamplay == G->QVR_HS_RIGHT_HIP_HOLSTER_))
 	{
 		// self.team = TEAM2;
-		QSETF(G->self, fld::team, 393164, G->VR_GRAB_GRENADE_POUCH_);
+		self.set (&qfields::team, G->VR_GRAB_GRENADE_POUCH_);
 		// self.items = IT_KEY1;
-		QSETF(G->self, fld::items, 393166, G->SPAWNFLAG_SF_AI_BBOX_CHECK_);
+		self.set (&qfields::items, G->SPAWNFLAG_SF_AI_BBOX_CHECK_);
 		// precache_model("progs/ctfmodel.mdl");
 		QBUILTIN(qb::precache_model, QSTR(53460, "progs/ctfmodel.mdl"));
 		// setmodel(self, "progs/ctfmodel.mdl");
 		QBUILTIN(qb::setmodel, G->self, QSTR(53460, "progs/ctfmodel.mdl"));
 		// self.skin = 1;
-		QSETF(G->self, fld::skin, 393173, 1.0f);
+		self.set (&qfields::skin, 1.0f);
 		// precache_sound("misc/flagtk.wav");        // flag taken
 		QBUILTIN(qb::precache_sound, QSTR(62779, "misc/flagtk.wav"));
 		// precache_sound("misc/flagcap.wav");    // flag capture
@@ -2198,24 +2215,23 @@ void item_flag_team2 ()
 		// precache_sound("misc/flagret.wav");    // flag return
 		QBUILTIN(qb::precache_sound, QSTR(62781, "misc/flagret.wav"));
 		// self.noise = "misc/flagtk.wav";
-		QSETI(G->self, fld::noise, 393181, QSTR(62779, "misc/flagtk.wav"));
+		self.set (&qfields::noise, QSTR(62779, "misc/flagtk.wav"));
 		// self.noise1 = "misc/flagret.wav";
-		QSETI(G->self, fld::noise1, 393183, QSTR(62781, "misc/flagret.wav"));
+		self.set (&qfields::noise1, QSTR(62781, "misc/flagret.wav"));
 		// setsize(self, '-16 -16 0', '16 16 74');
 		QBUILTIN(qb::setsize, G->self, glm::vec3(-16.0f, -16.0f, 0.0f), glm::vec3(16.0f, 16.0f, 74.0f));
 		// self.nextthink = time + 0.2;    // items start after other solids
-		QSETF(G->self, fld::nextthink, 393190, G->time + 0.200000003f);
+		self.set (&qfields::nextthink, G->time + 0.200000003f);
 		// self.think = place_flag;
-		QSETI(G->self, fld::think, 393192, G->place_flag);
+		self.set (&qfields::think, G->place_flag);
 		// place_flagbase(self, "item_flagbase_team2");
 		qc::place_flagbase(G->self, QSTR(62782, "item_flagbase_team2"));
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// remove(self); // not teamplay or deathmatch
 	QBUILTIN(qb::remove, G->self);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 /*QUAKED item_flag (0 .5 .8) (-8 -8 -32) (8 8 24)
@@ -2229,7 +2245,9 @@ to 90.
 // rogue_teamplay.qc:1718
 void item_flag ()
 {
-	QCPP_ENTERF(8174, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::item_flag, 5);
+	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/ctfbase.mdl", "progs/ctfmodel.mdl", "progs/flag.mdl", "sound/misc/flagcap.wav") && VR_Has4("sound/misc/flagret.wav", "so
 	t0 = qc::VR_Has4(QSTR(53459, "progs/ctfbase.mdl"), QSTR(53460, "progs/ctfmodel.mdl"), QSTR(62783, "progs/flag.mdl"), QSTR(53461, "sound/misc/flagcap.wav"));
@@ -2240,7 +2258,7 @@ void item_flag ()
 	t0 = qc::VR_Pack_RequireSpawn(float(t0 && F(OFS_RETURN)), QSTR(62305, "Rogue"));
 	if (!QI(t0))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(cvar_hget(cvarh_teamplay) != TEAM_CTF_ONEFLAG) {
 	if (qbi::cvar_hget(G->cvarh_teamplay) != G->AID_LAVA_NAILS_)
@@ -2248,18 +2266,18 @@ void item_flag ()
 		// remove(self);
 		QBUILTIN(qb::remove, G->self);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.team = 0; // no team
-	QSETF(G->self, fld::team, 393227, 0.0f);
+	self.set (&qfields::team, 0.0f);
 	// self.items = IT_KEY1 | IT_KEY2;
-	QSETF(G->self, fld::items, 393229, 393216.0f);
+	self.set (&qfields::items, 393216.0f);
 	// precache_model("progs/ctfmodel.mdl");        // PGM 01/18/97
 	QBUILTIN(qb::precache_model, QSTR(53460, "progs/ctfmodel.mdl"));
 	// setmodel(self, "progs/ctfmodel.mdl");    // PGM 01/18/97
 	QBUILTIN(qb::setmodel, G->self, QSTR(53460, "progs/ctfmodel.mdl"));
 	// self.skin = 2;
-	QSETF(G->self, fld::skin, 393236, 2.0f);
+	self.set (&qfields::skin, 2.0f);
 	// precache_sound("misc/flagtk.wav");        // flag taken
 	QBUILTIN(qb::precache_sound, QSTR(62779, "misc/flagtk.wav"));
 	// precache_sound("misc/flagcap.wav");    // flag capture
@@ -2267,19 +2285,18 @@ void item_flag ()
 	// precache_sound("misc/flagret.wav");    // flag return
 	QBUILTIN(qb::precache_sound, QSTR(62781, "misc/flagret.wav"));
 	// self.noise = "misc/flagtk.wav";
-	QSETI(G->self, fld::noise, 393244, QSTR(62779, "misc/flagtk.wav"));
+	self.set (&qfields::noise, QSTR(62779, "misc/flagtk.wav"));
 	// self.noise1 = "misc/flagret.wav";
-	QSETI(G->self, fld::noise1, 393246, QSTR(62781, "misc/flagret.wav"));
+	self.set (&qfields::noise1, QSTR(62781, "misc/flagret.wav"));
 	// setsize(self, '-16 -16 0', '16 16 74');
 	QBUILTIN(qb::setsize, G->self, glm::vec3(-16.0f, -16.0f, 0.0f), glm::vec3(16.0f, 16.0f, 74.0f));
 	// self.nextthink = time + 0.2;    // items start after other solids
-	QSETF(G->self, fld::nextthink, 393253, G->time + 0.200000003f);
+	self.set (&qfields::nextthink, G->time + 0.200000003f);
 	// self.think = place_flag;
-	QSETI(G->self, fld::think, 393255, G->place_flag);
+	self.set (&qfields::think, G->place_flag);
 	// place_flagbase(self, "item_flagbase");
 	qc::place_flagbase(G->self, QSTR(62784, "item_flagbase"));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 /*QUAKED info_player_team1 (1 0 1) (-16 -16 -24) (16 16 24)
@@ -2288,9 +2305,8 @@ potential spawning position for CTF games team 1.
 // rogue_teamplay.qc:1747
 void info_player_team1 ()
 {
-	QCPP_ENTERF(8175, 1);
+	const FnFrame frame (fnum::info_player_team1, 1);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 /*QUAKED info_player_team2 (1 0 1) (-16 -16 -24) (16 16 24)
@@ -2299,25 +2315,25 @@ potential spawning position for CTF games team 2.
 // rogue_teamplay.qc:1755
 void info_player_team2 ()
 {
-	QCPP_ENTERF(8176, 1);
+	const FnFrame frame (fnum::info_player_team2, 1);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // rogue_teamplay.qc:1760
 void TeamSetUpdate ()
 {
-	QCPP_ENTERF(8177, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::TeamSetUpdate, 2);
 	// nextteamupdtime = time + CTF_UPDATE_TIME;
 	G->nextteamupdtime = G->time + G->TOOCLOSE_CHARMER_DISTANCE_;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // rogue_teamplay.qc:1765
 void TeamCheckUpdate ()
 {
-	QCPP_ENTERF(8178, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::TeamCheckUpdate, 6);
 	float total1, total2, total3, t0;
 	int p, s, ts1, ts2, ts3;
 	// if(nextteamupdtime > time || teamplay < 1 || !deathmatch)
@@ -2325,7 +2341,7 @@ void TeamCheckUpdate ()
 	if (t0 || (!G->deathmatch))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// TeamSetUpdate();
 	qc::TeamSetUpdate();
@@ -2348,7 +2364,7 @@ void TeamCheckUpdate ()
 		// while (p != world) {
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			frame.loop (2);
 			if (!(p != G->world)) break;
 			// if(p.steam == TEAM1)
 			if (E(p)->steam == G->AID_LAVA_NAILS_)
@@ -2421,7 +2437,7 @@ void TeamCheckUpdate ()
 			// bprint(" points!\n");
 			QBUILTIN(qb::bprint, QSTR(62786, " points!\n"));
 			// };
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// } else if(teamplay == TEAM_CTF_ALT) {
 		if (G->teamplay == G->QVR_HS_RIGHT_HIP_HOLSTER_)
@@ -2450,7 +2466,7 @@ void TeamCheckUpdate ()
 				// bprint(" points!\n");
 				QBUILTIN(qb::bprint, QSTR(62786, " points!\n"));
 				// };
-				QCPP_LEAVE(); return;
+				return;
 			}
 			// } else if(total2 > total1 && total2 > total3) {
 			if ((total2 > total1) && (total2 > total3))
@@ -2476,7 +2492,7 @@ void TeamCheckUpdate ()
 				// bprint(" points!\n");
 				QBUILTIN(qb::bprint, QSTR(62786, " points!\n"));
 				// };
-				QCPP_LEAVE(); return;
+				return;
 			}
 			// } else if(total3 > total1 && total3 > total2) {
 			if ((total3 > total1) && (total3 > total2))
@@ -2502,7 +2518,7 @@ void TeamCheckUpdate ()
 				// bprint(" points!\n");
 				QBUILTIN(qb::bprint, QSTR(62786, " points!\n"));
 				// };
-				QCPP_LEAVE(); return;
+				return;
 			}
 			// } else if(total1 == total2) {
 			if (total1 == total2)
@@ -2522,7 +2538,7 @@ void TeamCheckUpdate ()
 				// bprint(" points!\n");
 				QBUILTIN(qb::bprint, QSTR(62786, " points!\n"));
 				// };
-				QCPP_LEAVE(); return;
+				return;
 			}
 			// } else if(total3 == total2) {
 			if (total3 == total2)
@@ -2542,7 +2558,7 @@ void TeamCheckUpdate ()
 				// bprint(" points!\n");
 				QBUILTIN(qb::bprint, QSTR(62786, " points!\n"));
 				// };
-				QCPP_LEAVE(); return;
+				return;
 			}
 			// } else if(total3 == total1) {
 			if (total3 == total1)
@@ -2562,7 +2578,7 @@ void TeamCheckUpdate ()
 				// bprint(" points!\n");
 				QBUILTIN(qb::bprint, QSTR(62786, " points!\n"));
 				// };
-				QCPP_LEAVE(); return;
+				return;
 			}
 			// bprint(ts1);
 			QBUILTIN(qb::bprint, ts1);
@@ -2586,7 +2602,6 @@ void TeamCheckUpdate ()
 		// };
 	}
 s393510:
-	QCPP_LEAVE(); return;
 }
 
 /*QUAKED func_ctf_wall (0 .5 .8) ?
@@ -2596,7 +2611,9 @@ Only appears in CTF teamplay
 // rogue_teamplay.qc:1889
 void func_ctf_wall ()
 {
-	QCPP_ENTERF(8179, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::func_ctf_wall, 2);
+	const Ent self = game::self ();
 	float t0;
 	// teamplay = cvar_hget(cvarh_teamplay);
 	G->teamplay = qbi::cvar_hget(G->cvarh_teamplay);
@@ -2606,20 +2623,19 @@ void func_ctf_wall ()
 	if (t0 || (G->teamplay == G->QVR_HS_RIGHT_HIP_HOLSTER_))
 	{
 		// self.angles = '0 0 0';
-		QSETV3(G->self, fld::angles, 393520, glm::vec3(0.0f, 0.0f, 0.0f));
+		self.set (&qfields::angles, glm::vec3(0.0f, 0.0f, 0.0f));
 		// self.movetype = MOVETYPE_PUSH;    // so it doesn't get pushed by anything
-		QSETF(G->self, fld::movetype, 393522, G->AID_PLASMA_);
+		self.set (&qfields::movetype, G->AID_PLASMA_);
 		// self.solid = SOLID_BSP;
-		QSETF(G->self, fld::solid, 393524, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// setmodel(self, self.model);
-		QBUILTIN(qb::setmodel, G->self, QF(E(G->self)->model));
+		QBUILTIN(qb::setmodel, G->self, QF(self->model));
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// remove(self);
 	QBUILTIN(qb::remove, G->self);
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

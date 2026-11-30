@@ -5,6 +5,7 @@
 #include "decls/vr_stealth.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -15,7 +16,6 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int flags = 76;
 } // namespace fld
 namespace qb
 {
@@ -27,6 +27,18 @@ constexpr int portal_ai_map = 323;
 constexpr int setorigin = 3;
 constexpr int bprint = 21;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_STT3_Room = 2174;
+constexpr int VR_STT3_Gate = 2175;
+constexpr int VR_STT3_End = 2176;
+constexpr int VR_STT3_Next = 2177;
+constexpr int VR_STT3_Walk = 2178;
+constexpr int VR_STT3_Frame = 2179;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -35,7 +47,7 @@ namespace qc
 // vr_stealth_test3.qc:24
 float VR_STT3_Room (glm::vec3 o)
 {
-	QCPP_ENTERF(2174, 8);
+	const FnFrame frame (fnum::VR_STT3_Room, 8);
 	bool t0;
 	// if(o_x > -1600 && o_x < -960 && o_y > 300 && o_y < 768)
 	t0 = (o.x > -1600.0f) && (o.x < -960.0f);
@@ -43,23 +55,24 @@ float VR_STT3_Room (glm::vec3 o)
 	if (t0 && (o.y < 768.0f))
 	{
 		// return 1;
-		return QRET(1.0f);
+		return 1.0f;
 	}
 	// if(o_x > -1700 && o_x < -960 && o_y > 1100)
 	t0 = (o.x > -1700.0f) && (o.x < -960.0f);
 	if (t0 && (o.y > 1100.0f))
 	{
 		// return 2;
-		return QRET(2.0f);
+		return 2.0f;
 	}
 	// return 0;
-	return QRET(0.0f);
+	return 0.0f;
 }
 
 // vr_stealth_test3.qc:38
 float VR_STT3_Gate (glm::vec3 mid)
 {
-	QCPP_ENTERF(2175, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_STT3_Gate, 3);
 	float n, g_;
 	bool t0;
 	// float n = portal_ai_gateinfo(0, 0);
@@ -68,26 +81,27 @@ float VR_STT3_Gate (glm::vec3 mid)
 	g_ = 1.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(g_ <= n)) break;
 		// if(vlen(portal_ai_gate(g, 0, VEC_ORIGIN) - mid) < 8)
 		t0 = qbi::vlen(QBUILTINV(qb::portal_ai_gate, g_, 0.0f, G->VEC_ORIGIN_) - mid) < 8.0f;
 		if (t0)
 		{
 			// return g;
-			return QRET(g_);
+			return g_;
 		}
 		// }
 		g_ = g_ + 1.0f;
 	}
 	// return 0;
-	return QRET(0.0f);
+	return 0.0f;
 }
 
 // vr_stealth_test3.qc:51
 void VR_STT3_End ()
 {
-	QCPP_ENTERF(2176, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_STT3_End, 3);
 	float t0;
 	// cvar_set("vr_stealth_gates", "1");
 	QBUILTIN(qb::cvar_set, QSTR(53214, "vr_stealth_gates"), QSTR(54853, "1"));
@@ -95,19 +109,19 @@ void VR_STT3_End ()
 	QBUILTIN(qb::cvar_set, QSTR(51540, "vr_ai_enhanced"), QSTR(54853, "1"));
 	// stt2_p.flags = stt2_p.flags - (stt2_p.flags & FL_NOTARGET);
 	t0 = E(G->stt2_p)->flags - (float)((int)E(G->stt2_p)->flags & (int)G->VR_HANDGUARD_MAIN_);
-	QSETF(G->stt2_p, fld::flags, 170324, t0);
+	Ent (G->stt2_p).set (&qfields::flags, t0);
 	// VR_STT2_RemoveAll();
 	qc::VR_STT2_RemoveAll();
 	// VR_STT2_End();
 	qc::VR_STT2_End();
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_stealth_test3.qc:60
 void VR_STT3_Next (float xNext)
 {
-	QCPP_ENTERF(2177, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_STT3_Next, 1);
 	// VR_STT2_RemoveAll();
 	qc::VR_STT2_RemoveAll();
 	// stt2_step = xNext;
@@ -117,13 +131,13 @@ void VR_STT3_Next (float xNext)
 	// VR_STT2_Stage(0);
 	qc::VR_STT2_Stage(0.0f);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_stealth_test3.qc:69
 float VR_STT3_Walk (int m, int xName, float t)
 {
-	QCPP_ENTERF(2178, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_STT3_Walk, 2);
 	float r, t0, t1, t4;
 	int ternary;
 	glm::vec3 d, home;
@@ -167,7 +181,7 @@ float VR_STT3_Walk (int m, int xName, float t)
 	if ((t0 && t1) && E(m)->stl_state == G->TRUE_)
 	{
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// vector home = m.origin - stt3_post;
 	home = E(m)->origin - G->stt3_post;
@@ -203,13 +217,14 @@ float VR_STT3_Walk (int m, int xName, float t)
 	QBUILTIN(qb::sprintf, QSTR(56089, "%g crossings (2), back in room %g (1), %.0f from its post (4..."), G->stt3_cross, r, F(OFS_RETURN), E(m)->stl_state, t);
 	qc::VR_STT2_Report(QI(t1), t0, QI(F(OFS_RETURN)));
 	// return TRUE;
-	return QRET(G->TRUE_);
+	return G->TRUE_;
 }
 
 // vr_stealth_test3.qc:104
 void VR_STT3_Frame ()
 {
-	QCPP_ENTERF(2179, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_STT3_Frame, 5);
 	float t1 = F(77510); // (read before written on a path: the VM's slot)
 	float t3 = F(80715); // (read before written on a path: the VM's slot)
 	float t, ternary, ternary_77503, t0;
@@ -240,10 +255,10 @@ void VR_STT3_Frame ()
 			// VR_STT3_End();
 			qc::VR_STT3_End();
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// p.flags = p.flags | FL_NOTARGET;
-		QSETF(p, fld::flags, 170453, (float)((int)E(p)->flags | (int)G->VR_HANDGUARD_MAIN_));
+		Ent (p).set (&qfields::flags, (float)((int)E(p)->flags | (int)G->VR_HANDGUARD_MAIN_));
 		// cvar_set("vr_stealth_light_force", "128");
 		QBUILTIN(qb::cvar_set, QSTR(53221, "vr_stealth_light_force"), QSTR(56062, "128"));
 		// cvar_set("vr_stealth_gates", "1");
@@ -289,7 +304,7 @@ void VR_STT3_Frame ()
 		// VR_STT2_Stage(1);
 		qc::VR_STT2_Stage(1.0f);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(stt2_stage == 1)
 	if (G->stt2_stage == 1.0f)
@@ -298,7 +313,7 @@ void VR_STT3_Frame ()
 		if (t < 0.600000024f)
 		{
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_STT2_Calm(m, m.angles_y);
 		qc::VR_STT2_Calm(m, E(m)->angles.y);
@@ -325,12 +340,12 @@ void VR_STT3_Frame ()
 			G->stt3_image = QBUILTINV(qb::portal_ai_map, G->stt3_gate, G->stt3_spot, G->cVR_OffHand);
 			// p.flags = p.flags - (p.flags & FL_NOTARGET);
 			t0 = E(p)->flags - (float)((int)E(p)->flags & (int)G->VR_HANDGUARD_MAIN_);
-			QSETF(p, fld::flags, 170535, t0);
+			Ent (p).set (&qfields::flags, t0);
 			// VR_STT2_Stage(2);
 		}
 		qc::VR_STT2_Stage(2.0f);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(stt2_step == 110 || stt2_step == 111)
 	t1 = G->stt2_step == 111.0f;
@@ -353,10 +368,10 @@ void VR_STT3_Frame ()
 			if ((E(m)->stl_state != G->TRUE_) && (t < 10.0f))
 			{
 				// return;
-				QCPP_LEAVE(); return;
+				return;
 			}
 			// p.flags = p.flags | FL_NOTARGET; // (out of its sight from now: it investigates)
-			QSETF(p, fld::flags, 170560, (float)((int)E(p)->flags | (int)G->VR_HANDGUARD_MAIN_));
+			Ent (p).set (&qfields::flags, (float)((int)E(p)->flags | (int)G->VR_HANDGUARD_MAIN_));
 			// vector miss = m.stl_point - stt3_image;
 			miss = E(m)->stl_point - G->stt3_image;
 			// miss_z = 0;
@@ -380,12 +395,12 @@ void VR_STT3_Frame ()
 				// VR_STT3_Next(stt2_step + 1);
 				qc::VR_STT3_Next(G->stt2_step + 1.0f);
 				// return;
-				QCPP_LEAVE(); return;
+				return;
 			}
 			// VR_STT2_Stage(3);
 			qc::VR_STT2_Stage(3.0f);
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(stt2_stage == 3)
 		if (G->stt2_stage == 3.0f)
@@ -395,7 +410,7 @@ void VR_STT3_Frame ()
 			if (!QI(t0))
 			{
 				// return;
-				QCPP_LEAVE(); return;
+				return;
 			}
 			// if(stt2_step == 111)
 			if (G->stt2_step == 111.0f)
@@ -411,12 +426,12 @@ void VR_STT3_Frame ()
 				// VR_STT2_Stage(4);
 				qc::VR_STT2_Stage(4.0f);
 				// return;
-				QCPP_LEAVE(); return;
+				return;
 			}
 			// VR_STT3_Next(111);
 			qc::VR_STT3_Next(111.0f);
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(stt2_stage == 4 && t > 1)
 		t1 = t > 1.0f;
@@ -436,7 +451,7 @@ void VR_STT3_Frame ()
 			// VR_STT2_Stage(5);
 			qc::VR_STT2_Stage(5.0f);
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(stt2_stage == 5 && t > 1)
 		t1 = t > 1.0f;
@@ -456,7 +471,7 @@ void VR_STT3_Frame ()
 			qc::VR_STT3_Next(112.0f);
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(stt2_step == 112)
 	if (G->stt2_step == 112.0f)
@@ -480,7 +495,7 @@ void VR_STT3_Frame ()
 			if (t0 && (t < 25.0f))
 			{
 				// return;
-				QCPP_LEAVE(); return;
+				return;
 			}
 			// VR_STT2_Report("gate_dog", stt2_v && VR_STT3_Room(m.origin) == 2,
 			t0 = G->stt2_v != 0.0f;
@@ -493,7 +508,7 @@ void VR_STT3_Frame ()
 			QBUILTIN(qb::sprintf, QSTR(56113, "saw him %g, in U after %.1f s (25), state %g, enemy %s, at %..."), G->stt2_v, t, E(m)->stl_state, QF(E(E(m)->enemy)->classname), E(m)->origin);
 			qc::VR_STT2_Report(QSTR(56112, "gate_dog"), t0, QI(F(OFS_RETURN)));
 			// p.flags = p.flags | FL_NOTARGET;
-			QSETF(p, fld::flags, 170738, (float)((int)E(p)->flags | (int)G->VR_HANDGUARD_MAIN_));
+			Ent (p).set (&qfields::flags, (float)((int)E(p)->flags | (int)G->VR_HANDGUARD_MAIN_));
 			// setorigin(m, stt3_post);
 			QBUILTIN(qb::setorigin, m, G->stt3_post);
 			// VR_STT2_Calm(m, 90);
@@ -503,7 +518,7 @@ void VR_STT3_Frame ()
 			// VR_STT2_Stage(3);
 			qc::VR_STT2_Stage(3.0f);
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(stt2_stage == 3 && t > 0.3)
 		t1 = t > 0.300000012f;
@@ -511,11 +526,11 @@ void VR_STT3_Frame ()
 		{
 			// p.flags = p.flags - (p.flags & FL_NOTARGET);
 			t0 = E(p)->flags - (float)((int)E(p)->flags & (int)G->VR_HANDGUARD_MAIN_);
-			QSETF(p, fld::flags, 170760, t0);
+			Ent (p).set (&qfields::flags, t0);
 			// VR_STT2_Stage(4);
 			qc::VR_STT2_Stage(4.0f);
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(stt2_stage == 4)
 		if (G->stt2_stage == 4.0f)
@@ -536,7 +551,7 @@ void VR_STT3_Frame ()
 			if ((t < 5.0f) && t1)
 			{
 				// return;
-				QCPP_LEAVE(); return;
+				return;
 			}
 			// VR_STT2_Report("gate_dog_off", stt2_v != 2 && VR_STT3_Room(m.origin) == 1,
 			t0 = G->stt2_v != 2.0f && qc::VR_STT3_Room(E(m)->origin) == 1.0f;
@@ -551,7 +566,7 @@ void VR_STT3_Frame ()
 			qc::VR_STT3_Next(113.0f);
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(stt2_step == 113 && stt2_stage == 2)
 	t1 = G->stt2_stage == 2.0f;
@@ -566,7 +581,7 @@ void VR_STT3_Frame ()
 		if (t0 && t1)
 		{
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_STT2_Report("gate_quake_ai", m.enemy == world && m.vr_ai_gate == 0 && VR_STT3_Room(m.origin) == 1 &&
 		t0 = E(m)->enemy == G->world;
@@ -597,7 +612,6 @@ void VR_STT3_Frame ()
 		qc::VR_STT3_End();
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

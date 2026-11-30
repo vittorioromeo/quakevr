@@ -9,6 +9,7 @@
 #include "decls/weapons.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -20,13 +21,7 @@ namespace g
 namespace fld
 {
 constexpr int items = 58;
-constexpr int ammo_nails = 55;
 constexpr int classname = 28;
-constexpr int attack_finished = 475;
-constexpr int vr_flatscreen = 161;
-constexpr int ammo_lava_nails = 2787;
-constexpr int ammo_rockets = 56;
-constexpr int ammo_multi_rockets = 2788;
 } // namespace fld
 namespace qb
 {
@@ -36,6 +31,22 @@ constexpr int cvar_set = 49;
 constexpr int find = 17;
 constexpr int remove = 14;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_HolsterAmmo_What = 3197;
+constexpr int VR_HolsterAmmo_Setup = 3198;
+constexpr int VR_HolsterAmmo_SlotOf = 3199;
+constexpr int VR_HolsterAmmo_Expect = 3200;
+constexpr int VR_HolsterAmmo_Test = 3201;
+constexpr int VR_AmmoSwitch_ClearMags = 3202;
+constexpr int VR_AmmoSwitch_OnlyMag = 3203;
+constexpr int VR_AmmoSwitch_CheckMagGun = 3204;
+constexpr int VR_AmmoSwitch_CheckRefused = 3205;
+constexpr int VR_AmmoSwitch_Test = 3206;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -44,21 +55,24 @@ namespace qc
 // vr_holsterammo_test.qc:19
 int VR_HolsterAmmo_What (int what)
 {
-	QCPP_ENTERF(3197, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_HolsterAmmo_What, 4);
 	// return sprintf("mode %g: %s", vr_hat_mode, what);
-	return QRET(QBUILTINI(qb::sprintf, QSTR(57406, "mode %g: %s"), G->vr_hat_mode, what));
+	return QBUILTINI(qb::sprintf, QSTR(57406, "mode %g: %s"), G->vr_hat_mode, what);
 }
 
 // vr_holsterammo_test.qc:26
 void VR_HolsterAmmo_Setup (float xClip, float xNails)
 {
-	QCPP_ENTERF(3198, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_HolsterAmmo_Setup, 1);
+	const Ent self = game::self ();
 	float i, hs;
 	// for(float i = 0; i < 6; i++)
 	i = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(i < 6.0f)) break;
 		// float hs = VR_FlatHolster_Hotspot(i);
 		hs = qc::VR_FlatHolster_Hotspot(i);
@@ -79,59 +93,60 @@ void VR_HolsterAmmo_Setup (float xClip, float xNails)
 	// VRGiveEntWeapon(self, cVR_MainHand, WID_NAILGUN, 0, xClip);
 	qc::VRGiveEntWeapon(G->self, G->TRUE_, 6.0f, 0.0f, xClip);
 	// self.items = self.items | IT_NAILGUN | IT_SHOTGUN;
-	QSETF(G->self, fld::items, 215535, (float)((int)(float)((int)E(G->self)->items | (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) | (int)G->TRUE_));
+	self.set (&qfields::items, (float)((int)(float)((int)self->items | (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) | (int)G->TRUE_));
 	// self.ammo_nails = xNails;
-	QSETF(G->self, fld::ammo_nails, 215537, xNails);
+	self.set (&qfields::ammo_nails, xNails);
 	// W_SetCurrentAmmoFor(cVR_MainHand);
 	qc::W_SetCurrentAmmoFor(G->TRUE_);
 	// W_SetCurrentAmmoFor(cVR_OffHand);
 	qc::W_SetCurrentAmmoFor(G->cVR_OffHand);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_holsterammo_test.qc:45
 float VR_HolsterAmmo_SlotOf (float xWid)
 {
-	QCPP_ENTERF(3199, 1);
+	const FnFrame frame (fnum::VR_HolsterAmmo_SlotOf, 1);
 	float i;
 	bool t0;
 	// for(float i = 0; i < 6; i++)
 	i = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(i < 6.0f)) break;
 		// if(getHolsterWeapon(VR_FlatHolster_Hotspot(i)) == xWid)
 		t0 = qc::getHolsterWeapon(qc::VR_FlatHolster_Hotspot(i)) == xWid;
 		if (t0)
 		{
 			// return i;
-			return QRET(i);
+			return i;
 		}
 		// }
 		i = i + 1.0f;
 	}
 	// return -1;
-	return QRET(-1.0f);
+	return -1.0f;
 }
 
 // vr_holsterammo_test.qc:58
 void VR_HolsterAmmo_Expect (float xHand, float xClip, float xNails, int xPath)
 {
-	QCPP_ENTERF(3200, 10);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_HolsterAmmo_Expect, 10);
+	const Ent self = game::self ();
 	float wid, clip, nomag, t8, t9;
 	int ternary;
 	// float wid = VRGetEntWeapon(self, xHand);
-	wid = (E(G->self)->weapon * (xHand != G->cVR_OffHand)) + (E(G->self)->weapon2 * (xHand == G->cVR_OffHand));
+	wid = (self->weapon * (xHand != G->cVR_OffHand)) + (self->weapon2 * (xHand == G->cVR_OffHand));
 	// float clip = VRGetEntWeaponClip(self, xHand);
 	clip = qc::VRGetEntWeaponClip(G->self, xHand);
 	// float nomag = VRGetEntWeaponFlags(self, xHand) & QVR_WPNFLAG_NOMAG;
-	nomag = (float)((int)((E(G->self)->weaponflags * (xHand != G->cVR_OffHand)) + (E(G->self)->weaponflags2 * (xHand == G->cVR_OffHand))) & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
+	nomag = (float)((int)((self->weaponflags * (xHand != G->cVR_OffHand)) + (self->weaponflags2 * (xHand == G->cVR_OffHand))) & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
 	// VR_Test_Check(wid == WID_NAILGUN && clip == xClip && !nomag && self.ammo_nails == xNails,
 	t8 = (wid == 6.0f) && (clip == xClip);
 	t9 = !nomag;
-	t8 = (t8 && t9) && E(G->self)->ammo_nails == xNails;
+	t8 = (t8 && t9) && self->ammo_nails == xNails;
 	// wid, clip, xClip, nomag ? "OUT" : "in", self.ammo_nails, xNails)));
 	if (nomag != 0.0f)
 	{
@@ -141,16 +156,17 @@ void VR_HolsterAmmo_Expect (float xHand, float xClip, float xNails, int xPath)
 	{
 		ternary = QSTR(55792, "in");
 	}
-	I(OFS_RETURN) = qc::VR_HolsterAmmo_What(QI(QBUILTINF(qb::sprintf, QSTR(57407, "%s: weapon %g, %g rounds (%g before), magazine %s, reserve %..."), xPath, wid, clip, xClip, ternary, E(G->self)->ammo_nails, xNails)));
+	I(OFS_RETURN) = qc::VR_HolsterAmmo_What(QI(QBUILTINF(qb::sprintf, QSTR(57407, "%s: weapon %g, %g rounds (%g before), magazine %s, reserve %..."), xPath, wid, clip, xClip, ternary, self->ammo_nails, xNails)));
 	qc::VR_Test_Check(t8, QI(F(OFS_RETURN)));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_holsterammo_test.qc:68
 void VR_HolsterAmmo_Test ()
 {
-	QCPP_ENTERF(3201, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_HolsterAmmo_Test, 3);
+	const Ent self = game::self ();
 	float t1 = F(77512); // (read before written on a path: the VM's slot)
 	float oldHolster, oldReload, oldNail, oldShot, clip, nails, at, shells, got, full, reloads, ternary, t0, t2, t3, t4, t5;
 	// VR_Test_BeginFlags("holsterammo_test", VR_TEST_LOUD);
@@ -178,7 +194,7 @@ void VR_HolsterAmmo_Test ()
 	G->vr_hat_mode = 1.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(G->vr_hat_mode <= 3.0f)) break;
 		// cvar_set("vr_reload_mode", ftos(vr_hat_mode));
 		QBUILTIN(qb::ftos, G->vr_hat_mode);
@@ -237,8 +253,8 @@ void VR_HolsterAmmo_Test ()
 		// float shells = VRGetEntWeaponClip(self, cVR_MainHand);
 		shells = qc::VRGetEntWeaponClip(G->self, G->TRUE_);
 		// VR_Test_Check(VRGetEntWeapon(self, cVR_MainHand) == WID_SHOTGUN && shells == 5,
-		t0 = E(G->self)->weapon;
-		t1 = E(G->self)->weapon2;
+		t0 = self->weapon;
+		t1 = self->weapon2;
 		t2 = (t0 + (t1 * 0.0f)) == 4.0f;
 		t3 = shells == 5.0f;
 		t2 = t2 && t3;
@@ -286,7 +302,7 @@ void VR_HolsterAmmo_Test ()
 		reloads = G->vr_hat_mode != 3.0f && !qc::VR_FlatPlay(G->self);
 		// VR_Test_Check(got + self.ammo_nails == clip + nails && got == (reloads ? full : clip),
 		t3 = clip + nails;
-		t2 = (got + E(G->self)->ammo_nails) == t3;
+		t2 = (got + self->ammo_nails) == t3;
 		if (QI(t2))
 		{
 			if (reloads != 0.0f)
@@ -301,7 +317,7 @@ void VR_HolsterAmmo_Test ()
 		}
 		t2 = t2 && t3;
 		// self.ammo_nails, clip, nails, full)));
-		I(OFS_RETURN) = qc::VR_HolsterAmmo_What(QI(QBUILTINF(qb::sprintf, QSTR(57418, "the holsters' reload: %g rounds + %g reserve (%g + %g before..."), got, E(G->self)->ammo_nails, clip, nails, full)));
+		I(OFS_RETURN) = qc::VR_HolsterAmmo_What(QI(QBUILTINF(qb::sprintf, QSTR(57418, "the holsters' reload: %g rounds + %g reserve (%g + %g before..."), got, self->ammo_nails, clip, nails, full)));
 		qc::VR_Test_Check(t2, QI(F(OFS_RETURN)));
 		// }
 		G->vr_hat_mode = G->vr_hat_mode + 1.0f;
@@ -322,12 +338,12 @@ void VR_HolsterAmmo_Test ()
 	// VRDrawHolsterWeapon(self, cVR_MainHand, QVR_HS_RIGHT_HIP_HOLSTER);
 	qc::VRDrawHolsterWeapon(G->self, G->TRUE_, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	// VR_Test_Check(VRGetEntWeapon(self, cVR_MainHand) == WID_NAILGUN && self.ammo_nails == nails &&
-	t2 = E(G->self)->weapon;
-	t5 = t2 + (E(G->self)->weapon2 * 0.0f);
+	t2 = self->weapon;
+	t5 = t2 + (self->weapon2 * 0.0f);
 	t4 = t5 == 6.0f;
 	if (QI(t4))
 	{
-		t5 = E(G->self)->ammo_nails == nails;
+		t5 = self->ammo_nails == nails;
 	}
 	t4 = t4 && t5;
 	if (QI(t4))
@@ -337,7 +353,7 @@ void VR_HolsterAmmo_Test ()
 	}
 	t4 = t4 && t5;
 	// VR_HolsterAmmo_What(sprintf("Quick Slots: the copy drawn, no clips, the reserve %g (%g)", self.ammo_nails, nails)));
-	I(OFS_RETURN) = qc::VR_HolsterAmmo_What(QI(QBUILTINF(qb::sprintf, QSTR(57419, "Quick Slots: the copy drawn, no clips, the reserve %g (%g)"), E(G->self)->ammo_nails, nails)));
+	I(OFS_RETURN) = qc::VR_HolsterAmmo_What(QI(QBUILTINF(qb::sprintf, QSTR(57419, "Quick Slots: the copy drawn, no clips, the reserve %g (%g)"), self->ammo_nails, nails)));
 	qc::VR_Test_Check(t4, QI(F(OFS_RETURN)));
 	// cvar_set("vr_holster_mode", ftos(oldHolster));
 	QBUILTIN(qb::ftos, oldHolster);
@@ -354,13 +370,13 @@ void VR_HolsterAmmo_Test ()
 	// VR_Test_Verdict();
 	qc::VR_Test_Verdict();
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_holsterammo_test.qc:163
 float VR_AmmoSwitch_ClearMags ()
 {
-	QCPP_ENTERF(3202, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AmmoSwitch_ClearMags, 5);
 	float n;
 	int e, next;
 	// float n = 0;
@@ -370,7 +386,7 @@ float VR_AmmoSwitch_ClearMags ()
 	// while(e)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// entity next = find(e, classname, VR_RELOAD_MAGCLASS);
 		next = QBUILTINI(qb::find, e, fld::classname, G->VR_RELOAD_MAGCLASS_);
@@ -383,13 +399,14 @@ float VR_AmmoSwitch_ClearMags ()
 	}
 	// }
 	// return n;
-	return QRET(n);
+	return n;
 }
 
 // vr_holsterammo_test.qc:178
 int VR_AmmoSwitch_OnlyMag ()
 {
-	QCPP_ENTERF(3203, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AmmoSwitch_OnlyMag, 4);
 	int first;
 	// entity first = find(world, classname, VR_RELOAD_MAGCLASS);
 	first = QBUILTINI(qb::find, G->world, fld::classname, G->VR_RELOAD_MAGCLASS_);
@@ -397,23 +414,24 @@ int VR_AmmoSwitch_OnlyMag ()
 	if (!first)
 	{
 		// return world;
-		return QRET(G->world);
+		return G->world;
 	}
 	// if(find(first, classname, VR_RELOAD_MAGCLASS) != world)
 	QBUILTIN(qb::find, first, fld::classname, G->VR_RELOAD_MAGCLASS_);
 	if (I(OFS_RETURN) != G->world)
 	{
 		// return world;
-		return QRET(G->world);
+		return G->world;
 	}
 	// return first;
-	return QRET(first);
+	return first;
 }
 
 // vr_holsterammo_test.qc:194
 void VR_AmmoSwitch_CheckMagGun (float xWid, float xFromSec, float xFlat)
 {
-	QCPP_ENTERF(3204, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AmmoSwitch_CheckMagGun, 2);
 	float oldFlags, ternary_77505, oldAid, newAid, full, reserve, f, expectedSkin, ternary_77513, expectedRounds, ternary_77515, expectedReserve, ternary_77517, short0, fBack, t0, t2, t3, t4, t5;
 	int modeTag, ternary, mag, label, ternary_77519, ternary_77520;
 	// string modeTag = xFlat ? "flat" : "VR";
@@ -580,7 +598,7 @@ void VR_AmmoSwitch_CheckMagGun (float xWid, float xFromSec, float xFlat)
 	// float short0 = vr_clip_short;
 	short0 = G->vr_clip_short;
 	// self.attack_finished = 0;
-	QSETF(G->self, fld::attack_finished, 216133, 0.0f);
+	game::self ().set (&qfields::attack_finished, 0.0f);
 	// W_Attack();
 	qc::W_Attack();
 	// VR_Test_Check(vr_clip_short == short0 && VRGetEntWeaponClip(self, cVR_MainHand) == 0,
@@ -618,13 +636,14 @@ void VR_AmmoSwitch_CheckMagGun (float xWid, float xFromSec, float xFlat)
 	// VR_AmmoSwitch_ClearMags();
 	qc::VR_AmmoSwitch_ClearMags();
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_holsterammo_test.qc:253
 void VR_AmmoSwitch_CheckRefused (float xWid, float xFromSec)
 {
-	QCPP_ENTERF(3205, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AmmoSwitch_CheckRefused, 2);
+	const Ent self = game::self ();
 	float t4 = F(82245); // (read before written on a path: the VM's slot)
 	float oldFlags, ternary, full, f, t0, t2, t3;
 	int ternary_77505;
@@ -651,13 +670,13 @@ void VR_AmmoSwitch_CheckRefused (float xWid, float xFromSec)
 	if (!QI(t0))
 	{
 		// return; // (no other ammo in this game: no switch at all)
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// ToggleSecondaryAmmo(cVR_MainHand);
 	qc::ToggleSecondaryAmmo(G->TRUE_);
 	// float f = VRGetEntWeaponFlags(self, cVR_MainHand);
-	t0 = E(G->self)->weaponflags;
-	f = t0 + (E(G->self)->weaponflags2 * 0.0f);
+	t0 = self->weaponflags;
+	f = t0 + (self->weaponflags2 * 0.0f);
 	// VR_Test_Check(find(world, classname, VR_RELOAD_MAGCLASS) == world && (f & QVR_WPNFLAG_USE_SECONDARY_AMMO) == oldFlags &&
 	QBUILTIN(qb::find, G->world, fld::classname, G->VR_RELOAD_MAGCLASS_);
 	t2 = I(OFS_RETURN) == G->world;
@@ -689,13 +708,13 @@ void VR_AmmoSwitch_CheckRefused (float xWid, float xFromSec)
 	// VR_AmmoSwitch_ClearMags();
 	qc::VR_AmmoSwitch_ClearMags();
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_holsterammo_test.qc:273
 void VR_AmmoSwitch_Test ()
 {
-	QCPP_ENTERF(3206, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AmmoSwitch_Test, 3);
 	float t3 = F(77519); // (read before written on a path: the VM's slot)
 	float t5 = F(77521); // (read before written on a path: the VM's slot)
 	float t7 = F(77523); // (read before written on a path: the VM's slot)
@@ -749,15 +768,15 @@ void VR_AmmoSwitch_Test ()
 	flat = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(flat <= 1.0f)) break;
 		// self.vr_flatscreen = flat;
-		QSETF(G->self, fld::vr_flatscreen, 216331, flat);
+		game::self ().set (&qfields::vr_flatscreen, flat);
 		// for(float fromSec = 0; fromSec <= 1; fromSec++)
 		fromSec = 0.0f;
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			frame.loop (2);
 			if (!(fromSec <= 1.0f)) break;
 			// if(!flat)
 			if (!QI(flat))
@@ -786,15 +805,15 @@ void VR_AmmoSwitch_Test ()
 		flat = flat + 1.0f;
 	}
 	// self.vr_flatscreen = 1;
-	QSETF(G->self, fld::vr_flatscreen, 216363, 1.0f);
+	game::self ().set (&qfields::vr_flatscreen, 1.0f);
 	// VR_AmmoSwitch_ClearMags();
 	qc::VR_AmmoSwitch_ClearMags();
 	// VRGiveEntWeapon(self, cVR_MainHand, WID_NAILGUN, 0, 0);
 	qc::VRGiveEntWeapon(G->self, G->TRUE_, 6.0f, 0.0f, 0.0f);
 	// self.ammo_nails = 40;
-	QSETF(G->self, fld::ammo_nails, 216372, 40.0f);
+	game::self ().set (&qfields::ammo_nails, 40.0f);
 	// self.ammo_lava_nails = 0;
-	QSETF(G->self, fld::ammo_lava_nails, 216374, 0.0f);
+	game::self ().set (&qfields::ammo_lava_nails, 0.0f);
 	// W_SetCurrentAmmoFor(cVR_MainHand);
 	qc::W_SetCurrentAmmoFor(G->TRUE_);
 	// VR_FlatReload_SetDue(cVR_MainHand, time + 0.1);
@@ -833,9 +852,9 @@ void VR_AmmoSwitch_Test ()
 	// VRGiveEntWeapon(self, cVR_MainHand, WID_NAILGUN, 0, 12);
 	qc::VRGiveEntWeapon(G->self, G->TRUE_, 6.0f, 0.0f, 12.0f);
 	// self.ammo_nails = 30;
-	QSETF(G->self, fld::ammo_nails, 216416, 30.0f);
+	game::self ().set (&qfields::ammo_nails, 30.0f);
 	// self.ammo_lava_nails = 0;
-	QSETF(G->self, fld::ammo_lava_nails, 216418, 0.0f);
+	game::self ().set (&qfields::ammo_lava_nails, 0.0f);
 	// W_SetCurrentAmmoFor(cVR_MainHand);
 	qc::W_SetCurrentAmmoFor(G->TRUE_);
 	// VR_FlatReload_Start(cVR_MainHand, "test");
@@ -877,7 +896,7 @@ void VR_AmmoSwitch_Test ()
 	l = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(l < 2.0f)) break;
 		// float lw = l ? WID_GRENADE_LAUNCHER : WID_ROCKET_LAUNCHER;
 		if (l != 0.0f)
@@ -892,9 +911,9 @@ void VR_AmmoSwitch_Test ()
 		// VRGiveEntWeapon(self, cVR_MainHand, lw, 0, 4);
 		qc::VRGiveEntWeapon(G->self, G->TRUE_, lw, 0.0f, 4.0f);
 		// self.ammo_rockets = 10;
-		QSETF(G->self, fld::ammo_rockets, 216473, 10.0f);
+		game::self ().set (&qfields::ammo_rockets, 10.0f);
 		// self.ammo_multi_rockets = 0;
-		QSETF(G->self, fld::ammo_multi_rockets, 216475, 0.0f);
+		game::self ().set (&qfields::ammo_multi_rockets, 0.0f);
 		// W_SetCurrentAmmoFor(cVR_MainHand);
 		qc::W_SetCurrentAmmoFor(G->TRUE_);
 		// ToggleSecondaryAmmo(cVR_MainHand);
@@ -902,7 +921,7 @@ void VR_AmmoSwitch_Test ()
 		// float short0 = vr_clip_short;
 		short0 = G->vr_clip_short;
 		// self.attack_finished = 0;
-		QSETF(G->self, fld::attack_finished, 216482, 0.0f);
+		game::self ().set (&qfields::attack_finished, 0.0f);
 		// W_Attack();
 		qc::W_Attack();
 		// VR_Test_Check(find(world, classname, VR_RELOAD_MAGCLASS) == world && self.ammo_rockets == 14 &&
@@ -955,7 +974,7 @@ void VR_AmmoSwitch_Test ()
 		l = l + 1.0f;
 	}
 	// self.vr_flatscreen = oldFlat;
-	QSETF(G->self, fld::vr_flatscreen, 216545, oldFlat);
+	game::self ().set (&qfields::vr_flatscreen, oldFlat);
 	// cvar_set("vr_holster_mode", ftos(oldHolster));
 	QBUILTIN(qb::ftos, oldHolster);
 	QBUILTIN(qb::cvar_set, QSTR(52449, "vr_holster_mode"), F(OFS_RETURN));
@@ -983,7 +1002,6 @@ void VR_AmmoSwitch_Test ()
 	// VR_Test_Verdict();
 	qc::VR_Test_Verdict();
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

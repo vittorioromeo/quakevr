@@ -4,6 +4,7 @@
 #include "decls/hip.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -12,16 +13,7 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int count = 527;
 constexpr int origin_z = 12;
-constexpr int ltime = 7;
-constexpr int nextthink = 46;
-constexpr int angles = 19;
-constexpr int movetype = 8;
-constexpr int solid = 9;
-constexpr int think = 44;
-constexpr int cnt = 519;
-constexpr int speed = 470;
 } // namespace fld
 namespace qb
 {
@@ -29,6 +21,14 @@ constexpr int makevectors = 2;
 constexpr int setorigin = 3;
 constexpr int setmodel = 4;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int bobbingwater_think = 7115;
+constexpr int func_bobbingwater = 7116;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -37,20 +37,22 @@ namespace qc
 // hip_water.qc:9
 void bobbingwater_think ()
 {
-	QCPP_ENTERF(7115, 11);
+	QCPP_VM ();
+	const FnFrame frame (fnum::bobbingwater_think, 11);
+	const Ent self = game::self ();
 	float t3;
 	glm::vec3 ang;
 	// self.count = self.count + self.speed * (time - self.ltime);
-	t3 = E(G->self)->count + (E(G->self)->speed * (G->time - E(G->self)->ltime));
-	QSETF(G->self, fld::count, 378500, t3);
+	t3 = self->count + (self->speed * (G->time - self->ltime));
+	self.set (&qfields::count, t3);
 	// if(self.count > 360)
-	if (E(G->self)->count > 360.0f)
+	if (self->count > 360.0f)
 	{
 		// self.count = self.count - 360;
-		QSETF(G->self, fld::count, 378507, E(G->self)->count - 360.0f);
+		self.set (&qfields::count, self->count - 360.0f);
 	}
 	// ang_x = self.count;
-	ang.x = E(G->self)->count;
+	ang.x = self->count;
 	// ang_y = 0;
 	ang.y = 0.0f;
 	// ang_z = 0;
@@ -58,15 +60,14 @@ void bobbingwater_think ()
 	// makevectors(ang);
 	QBUILTIN(qb::makevectors, ang);
 	// self.origin_z = v_forward_z * self.cnt;
-	QSETF(G->self, fld::origin_z, 378516, G->v_forward.z * E(G->self)->cnt);
+	QSETF(G->self, fld::origin_z, 378516, G->v_forward.z * self->cnt);
 	// setorigin(self, self.origin);
-	QBUILTIN(qb::setorigin, G->self, E(G->self)->origin);
+	QBUILTIN(qb::setorigin, G->self, self->origin);
 	// self.ltime = time;
-	QSETF(G->self, fld::ltime, 378521, G->time);
+	self.set (&qfields::ltime, G->time);
 	// self.nextthink = time + 0.02;
-	QSETF(G->self, fld::nextthink, 378524, G->time + 0.0199999996f);
+	self.set (&qfields::nextthink, G->time + 0.0199999996f);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 /*QUAKED func_bobbingwater (0 .5 .8) ?
@@ -79,35 +80,36 @@ is the depth of the brush.
 // hip_water.qc:35
 void func_bobbingwater ()
 {
-	QCPP_ENTERF(7116, 9);
+	QCPP_VM ();
+	const FnFrame frame (fnum::func_bobbingwater, 9);
+	const Ent self = game::self ();
 	// self.angles = '0 0 0';
-	QSETV3(G->self, fld::angles, 378527, glm::vec3(0.0f, 0.0f, 0.0f));
+	self.set (&qfields::angles, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.movetype = MOVETYPE_STEP;
-	QSETF(G->self, fld::movetype, 378529, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// self.solid = SOLID_NOT;
-	QSETF(G->self, fld::solid, 378531, 0.0f);
+	self.set (&qfields::solid, 0.0f);
 	// setmodel(self,self.model);
-	QBUILTIN(qb::setmodel, G->self, QF(E(G->self)->model));
+	QBUILTIN(qb::setmodel, G->self, QF(self->model));
 	// self.think = bobbingwater_think;
-	QSETI(G->self, fld::think, 378536, G->bobbingwater_think);
+	self.set (&qfields::think, G->bobbingwater_think);
 	// self.count = 0;
-	QSETF(G->self, fld::count, 378538, 0.0f);
+	self.set (&qfields::count, 0.0f);
 	// self.cnt = self.size_z / 2;
-	QSETF(G->self, fld::cnt, 378542, E(G->self)->size.z / 2.0f);
+	self.set (&qfields::cnt, self->size.z / 2.0f);
 	// if(!self.speed)
-	if (!QI(E(G->self)->speed))
+	if (!QI(self->speed))
 	{
 		// self.speed = 4;
-		QSETF(G->self, fld::speed, 378546, 4.0f);
+		self.set (&qfields::speed, 4.0f);
 	}
 	// self.speed = 360 / self.speed;
-	QSETF(G->self, fld::speed, 378550, 360.0f / E(G->self)->speed);
+	self.set (&qfields::speed, 360.0f / self->speed);
 	// self.nextthink = time + 0.02;
-	QSETF(G->self, fld::nextthink, 378553, G->time + 0.0199999996f);
+	self.set (&qfields::nextthink, G->time + 0.0199999996f);
 	// self.ltime = time;
-	QSETF(G->self, fld::ltime, 378555, G->time);
+	self.set (&qfields::ltime, G->time);
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

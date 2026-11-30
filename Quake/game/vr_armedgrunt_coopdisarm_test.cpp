@@ -8,6 +8,7 @@
 #include "decls/weapons.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -20,7 +21,6 @@ namespace fld
 {
 constexpr int classname = 28;
 constexpr int angles_y = 20;
-constexpr int health = 48;
 } // namespace fld
 namespace qb
 {
@@ -33,6 +33,17 @@ constexpr int vectoyaw = 12;
 constexpr int sprintf = 65;
 constexpr int cvar_set = 49;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_AGCD_Clients = 20982;
+constexpr int VR_AGCD_MapGrunt = 20983;
+constexpr int VR_AGCD_Gap = 20984;
+constexpr int VR_AGCD_Blast = 20985;
+constexpr int VR_AGCD_Frame = 20986;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -41,7 +52,8 @@ namespace qc
 // vr_armedgrunt_coopdisarm_test.qc:19
 float VR_AGCD_Clients ()
 {
-	QCPP_ENTERF(20982, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AGCD_Clients, 5);
 	float n;
 	int c;
 	// float n = 0;
@@ -51,7 +63,7 @@ float VR_AGCD_Clients ()
 	// while(c)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!c) break;
 		// n = n + 1;
 		n = n + 1.0f;
@@ -60,13 +72,14 @@ float VR_AGCD_Clients ()
 	}
 	// }
 	// return n;
-	return QRET(n);
+	return n;
 }
 
 // vr_armedgrunt_coopdisarm_test.qc:32
 int VR_AGCD_MapGrunt ()
 {
-	QCPP_ENTERF(20983, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AGCD_MapGrunt, 5);
 	float bestDist, t0, t2;
 	int p, best, e;
 	glm::vec3 fw, at;
@@ -81,7 +94,7 @@ int VR_AGCD_MapGrunt ()
 	// while(e)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// if(e.vr_ag && e.health > 0 && e.vr_ag_prop && vlen(e.origin - p.origin) < bestDist)
 		t0 = E(e)->vr_ag;
@@ -112,7 +125,7 @@ int VR_AGCD_MapGrunt ()
 	if (!best)
 	{
 		// return world;
-		return QRET(G->world);
+		return G->world;
 	}
 	// makevectors(p.angles);
 	QBUILTIN(qb::makevectors, E(p)->angles);
@@ -132,21 +145,22 @@ int VR_AGCD_MapGrunt ()
 	QBUILTIN(qb::vectoyaw, E(p)->origin - at);
 	QSETF(best, fld::angles_y, 716649, F(OFS_RETURN));
 	// return best;
-	return QRET(best);
+	return best;
 }
 
 // vr_armedgrunt_coopdisarm_test.qc:62
 float VR_AGCD_Gap ()
 {
-	QCPP_ENTERF(20984, 1);
+	const FnFrame frame (fnum::VR_AGCD_Gap, 1);
 	// float() VR_AGCD_Gap = { return 0.25; };
-	return QRET(0.25f);
+	return 0.25f;
 }
 
 // vr_armedgrunt_coopdisarm_test.qc:66
 void VR_AGCD_Blast (glm::vec3 at, glm::vec3 spread)
 {
-	QCPP_ENTERF(20985, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AGCD_Blast, 6);
 	int pl, oldself;
 	glm::vec3 eye, dir, from;
 	// entity pl = vr_agt_player;
@@ -178,13 +192,13 @@ void VR_AGCD_Blast (glm::vec3 at, glm::vec3 spread)
 	// self = oldself;
 	G->self = oldself;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_armedgrunt_coopdisarm_test.qc:84
 void VR_AGCD_Frame ()
 {
-	QCPP_ENTERF(20986, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AGCD_Frame, 4);
 	float t1 = F(87701); // (read before written on a path: the VM's slot)
 	float t2 = F(87702); // (read before written on a path: the VM's slot)
 	float h, t0;
@@ -227,7 +241,7 @@ void VR_AGCD_Frame ()
 			G->vr_agt_step = 5.0f;
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_agt_step == 1) // (its spawn's last step: walkmonster_start_go)
 	if (G->vr_agt_step == 1.0f)
@@ -235,14 +249,14 @@ void VR_AGCD_Frame ()
 		// if(time < vr_agcd_until) { return; }
 		if (G->time < G->vr_agcd_until)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_AGT_Hunt(g);
 		qc::VR_AGT_Hunt(g_);
 		// vr_agcd_h0 = g.health;
 		G->vr_agcd_h0 = E(g_)->health;
 		// g.health = 1000; // (pellets past its gun into its body don't kill it before its disarm: its health back after)
-		QSETF(g_, fld::health, 716726, 1000.0f);
+		Ent (g_).set (&qfields::health, 1000.0f);
 		// vr_agcd_until = time + 15;
 		G->vr_agcd_until = G->time + 15.0f;
 		// vr_agcd_next = time;
@@ -252,7 +266,7 @@ void VR_AGCD_Frame ()
 		// vr_agt_step = 2;
 		G->vr_agt_step = 2.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_agt_step == 2) // its gun shot out
 	if (G->vr_agt_step == 2.0f)
@@ -270,7 +284,7 @@ void VR_AGCD_Frame ()
 			if (E(g_)->health > 0.0f)
 			{
 				// g.health = vr_agcd_h0;
-				QSETF(g_, fld::health, 716747, G->vr_agcd_h0);
+				Ent (g_).set (&qfields::health, G->vr_agcd_h0);
 			}
 			// g.health, coop, VR_AGCD_Clients()),!g.vr_ag_prop && g.health > 0);
 			F(OFS_RETURN) = qc::VR_AGCD_Clients();
@@ -301,7 +315,7 @@ void VR_AGCD_Frame ()
 				G->vr_agt_step = 5.0f;
 			}
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(time >= vr_agcd_next)
 		if (G->time >= G->vr_agcd_next)
@@ -317,7 +331,7 @@ void VR_AGCD_Frame ()
 			G->vr_agcd_next = G->time + F(OFS_RETURN);
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_agt_step == 3) // (a while disarmed; scratch4 seconds: its fists, its seek)
 	if (G->vr_agt_step == 3.0f)
@@ -336,12 +350,12 @@ void VR_AGCD_Frame ()
 			// vr_agt_step = 4; // (killed meanwhile: it could die)
 			G->vr_agt_step = 4.0f;
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(time < vr_agcd_until) { return; }
 		if (G->time < G->vr_agcd_until)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// vr_agcd_h0 = g.health;
 		G->vr_agcd_h0 = E(g_)->health;
@@ -354,7 +368,7 @@ void VR_AGCD_Frame ()
 		// vr_agt_step = 4;
 		G->vr_agt_step = 4.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_agt_step == 4) // killed by blasts on its body
 	if (G->vr_agt_step == 4.0f)
@@ -368,7 +382,7 @@ void VR_AGCD_Frame ()
 			// vr_agt_step = 5;
 			G->vr_agt_step = 5.0f;
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(time >= vr_agcd_next)
 		if (G->time >= G->vr_agcd_next)
@@ -390,14 +404,13 @@ void VR_AGCD_Frame ()
 			G->vr_agcd_next = G->time + F(OFS_RETURN);
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// vr_agt_grunt = world;
 	G->vr_agt_grunt = G->world;
 	// cvar_set("vr_agrunt_test", "0");
 	QBUILTIN(qb::cvar_set, QSTR(51441, "vr_agrunt_test"), QSTR(53525, "0"));
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

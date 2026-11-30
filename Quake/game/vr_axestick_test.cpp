@@ -13,6 +13,7 @@
 #include "decls/weapons.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -23,19 +24,8 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int velocity = 16;
-constexpr int throwdmgspeed = 617;
 constexpr int velocity_z = 18;
-constexpr int vr_spin = 351;
 constexpr int classname = 28;
-constexpr int movetype = 8;
-constexpr int solid = 9;
-constexpr int vr_rigid = 348;
-constexpr int takedamage = 59;
-constexpr int flags = 76;
-constexpr int angles = 19;
-constexpr int owner = 95;
-constexpr int health = 48;
 constexpr int vr_foegrab_hands = 725;
 constexpr int vrbits0 = 343;
 constexpr int vr_stick_kind = 355;
@@ -60,6 +50,17 @@ constexpr int cvar_set = 49;
 constexpr int find = 17;
 constexpr int physicspush = 148;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_AxeStick_TestTarget = 3821;
+constexpr int VR_AxeStick_TestThrow = 3822;
+constexpr int VR_AxeStick_TestReach = 3823;
+constexpr int VR_AxeStick_TestHost = 3824;
+constexpr int VR_AxeStick_TestReport = 3825;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -68,7 +69,9 @@ namespace qc
 // vr_axestick_test.qc:13
 int VR_AxeStick_TestTarget (float xKind)
 {
-	QCPP_ENTERF(3821, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AxeStick_TestTarget, 4);
+	const Ent self = game::self ();
 	float t1 = F(83710); // (read before written on a path: the VM's slot)
 	float bestDist, ok, d, t0;
 	int best, e;
@@ -81,7 +84,7 @@ int VR_AxeStick_TestTarget (float xKind)
 	e = QBUILTINI(qb::nextent, G->world);
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// float ok = FALSE;
 		ok = 0.0f;
@@ -137,7 +140,7 @@ int VR_AxeStick_TestTarget (float xKind)
 		}
 		// float d = vlen((e.absmin + e.absmax) * 0.5 - self.origin);
 		v0 = (E(e)->absmin + E(e)->absmax) * 0.5f;
-		d = qbi::vlen(v0 - E(G->self)->origin);
+		d = qbi::vlen(v0 - self->origin);
 		// if(ok && d < bestDist)
 		if (ok && (d < bestDist))
 		{
@@ -150,13 +153,14 @@ int VR_AxeStick_TestTarget (float xKind)
 		e = QBUILTINI(qb::nextent, e);
 	}
 	// return best;
-	return QRET(best);
+	return best;
 }
 
 // vr_axestick_test.qc:46
 void VR_AxeStick_TestThrow ()
 {
-	QCPP_ENTERF(3822, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AxeStick_TestThrow, 3);
 	float t15 = F(83710); // (read before written on a path: the VM's slot)
 	float dist, atKind, ternary, ternary_77512, mode, ternary_77538, speed, hurt, wid, g_, ternary_77553, what, t0;
 	int target, axe, thing, oldSelf, ternary_77557, ternary_77558, ternary_77559, ternary_77560;
@@ -184,7 +188,7 @@ void VR_AxeStick_TestThrow ()
 			// dprint("axe test: no target of that kind\n");
 			QBUILTIN(qb::dprint, QSTR(58422, "axe test: no target of that kind\n"));
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// vector c = (target.absmin + target.absmax) * 0.5 + '0 0 1' * cvar_hget(cvarh_vr_test_axe_up); // (_up: above its middle)
 		v0 = (E(target)->absmin + E(target)->absmax) * 0.5f;
@@ -251,7 +255,7 @@ void VR_AxeStick_TestThrow ()
 		// setorigin(self, eye - '0 0 22');
 		QBUILTIN(qb::setorigin, G->self, eye - glm::vec3(0.0f, 0.0f, 22.0f));
 		// self.velocity = '0 0 0';
-		QSETV3(G->self, fld::velocity, 258644, glm::vec3(0.0f, 0.0f, 0.0f));
+		game::self ().set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		// dist = 0;
 		dist = 0.0f;
 	}
@@ -447,7 +451,7 @@ void VR_AxeStick_TestThrow ()
 			// setorigin(self, self.origin + F * (4000 * trace_fraction - dist));
 			QBUILTIN(qb::setorigin, G->self, E(G->self)->origin + (F_ * ((4000.0f * G->trace_fraction) - dist)));
 			// self.velocity = '0 0 0';
-			QSETV3(G->self, fld::velocity, 258874, glm::vec3(0.0f, 0.0f, 0.0f));
+			game::self ().set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		}
 		// vector from = self.origin + '0 0 22' + F * 40 + L * cvar_hget(cvarh_vr_test_axe_side); // (clear of your body)
 	}
@@ -486,7 +490,7 @@ void VR_AxeStick_TestThrow ()
 	{
 		// axe.throwdmgspeed = 700 * VRMetersToUnits() / 120;
 		t0 = 700.0f * qc::VRMetersToUnits();
-		QSETF(axe, fld::throwdmgspeed, 258929, t0 / 120.0f);
+		Ent (axe).set (&qfields::throwdmgspeed, t0 / 120.0f);
 	}
 	// if(mode >= 4 && cvar_hget(cvarh_vr_test_axe_loft) && speed > 0)
 	t0 = mode >= 4.0f;
@@ -520,13 +524,13 @@ void VR_AxeStick_TestThrow ()
 	if (mode == 3.0f)
 	{
 		// axe.vr_spin = L * 12; // end over end (rad/s), its top going ahead, the blade coming down
-		QSETV3(axe, fld::vr_spin, 258968, L_ * 12.0f);
+		Ent (axe).set (&qfields::vr_spin, L_ * 12.0f);
 	}
 	// if(mode >= 4)
 	if (mode >= 4.0f)
 	{
 		// axe.vr_spin = spin;
-		QSETV3(axe, fld::vr_spin, 258972, spin);
+		Ent (axe).set (&qfields::vr_spin, spin);
 	}
 	// float what = cvar_hget(cvarh_vr_test_axe_what);
 	what = qbi::cvar_hget(G->cvarh_vr_test_axe_what);
@@ -541,17 +545,17 @@ void VR_AxeStick_TestThrow ()
 			// thing = spawn();
 			thing = QBUILTINI(qb::spawn);
 			// thing.classname = "test_gib";
-			QSETI(thing, fld::classname, 258986, QSTR(57672, "test_gib"));
+			Ent (thing).set (&qfields::classname, QSTR(57672, "test_gib"));
 			// setmodel(thing, "progs/gib1.mdl");
 			QBUILTIN(qb::setmodel, thing, QSTR(53702, "progs/gib1.mdl"));
 			// setsize(thing, '0 0 0', '0 0 0');
 			QBUILTIN(qb::setsize, thing, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 			// thing.movetype = MOVETYPE_BOUNCE;
-			QSETF(thing, fld::movetype, 258995, G->MOVETYPE_BOUNCE_);
+			Ent (thing).set (&qfields::movetype, G->MOVETYPE_BOUNCE_);
 			// thing.solid = SOLID_NOT;
-			QSETF(thing, fld::solid, 258997, 0.0f);
+			Ent (thing).set (&qfields::solid, 0.0f);
 			// thing.vr_rigid = 1;
-			QSETF(thing, fld::vr_rigid, 258999, 1.0f);
+			Ent (thing).set (&qfields::vr_rigid, 1.0f);
 			// setorigin(thing, from);
 			QBUILTIN(qb::setorigin, thing, from);
 			// else
@@ -571,21 +575,21 @@ void VR_AxeStick_TestThrow ()
 			// self = oldSelf;
 			G->self = oldSelf;
 			// thing.takedamage = DAMAGE_NO;
-			QSETF(thing, fld::takedamage, 259015, 0.0f);
+			Ent (thing).set (&qfields::takedamage, 0.0f);
 			// setorigin(thing, from - '16 16 32');
 			QBUILTIN(qb::setorigin, thing, from - glm::vec3(16.0f, 16.0f, 32.0f));
 			// thing.flags = thing.flags - (thing.flags & FL_ONGROUND);
 			t0 = E(thing)->flags - (float)((int)E(thing)->flags & (int)G->FL_ONGROUND_);
-			QSETF(thing, fld::flags, 259025, t0);
+			Ent (thing).set (&qfields::flags, t0);
 			// thing.angles = axe.angles;
 		}
-		QSETV3(thing, fld::angles, 259028, E(axe)->angles);
+		Ent (thing).set (&qfields::angles, E(axe)->angles);
 		// thing.velocity = axe.velocity;
-		QSETV3(thing, fld::velocity, 259031, E(axe)->velocity);
+		Ent (thing).set (&qfields::velocity, E(axe)->velocity);
 		// thing.vr_spin = axe.vr_spin;
-		QSETV3(thing, fld::vr_spin, 259034, E(axe)->vr_spin);
+		Ent (thing).set (&qfields::vr_spin, E(axe)->vr_spin);
 		// thing.owner = self;
-		QSETI(thing, fld::owner, 259036, G->self);
+		Ent (thing).set (&qfields::owner, G->self);
 		// remove(axe);
 		QBUILTIN(qb::remove, axe);
 		// axe = thing;
@@ -631,25 +635,26 @@ void VR_AxeStick_TestThrow ()
 	}
 	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58426, "axe test: thrown %s at %.1f m/s (%.0f u/s) from %v, angles %..."), ternary_77557, t15, speed, from, E(axe)->angles, ternary_77560, 2000.0f * G->trace_fraction));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_axestick_test.qc:284
 void VR_AxeStick_TestReach ()
 {
-	QCPP_ENTERF(3823, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AxeStick_TestReach, 2);
+	const Ent self = game::self ();
 	float hand, ternary, up, t0, t1;
 	int e, ternary_77506, ternary_77507;
 	glm::vec3 d, v3;
 	// entity e = VR_AxeStick_Nearest(self.origin);
-	e = qc::VR_AxeStick_Nearest(E(G->self)->origin);
+	e = qc::VR_AxeStick_Nearest(self->origin);
 	// if(e == world)
 	if (e == G->world)
 	{
 		// dprint("axe test: no stuck axe\n");
 		QBUILTIN(qb::dprint, QSTR(58429, "axe test: no stuck axe\n"));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// float hand = VRIsHandEmpty(self, cVR_MainHand) ? cVR_MainHand : cVR_OffHand; // (an empty one takes it)
 	t0 = qc::VRIsHandEmpty(G->self, G->TRUE_) != 0.0f;
@@ -664,19 +669,19 @@ void VR_AxeStick_TestReach ()
 	hand = ternary;
 	// vector d = forcegrabpoint(e) - VRGetHandPos(hand);
 	v3 = QBUILTINV(qb::forcegrabpoint, e);
-	d = v3 - ((E(G->self)->handpos * float(hand != G->cVR_OffHand)) + (E(G->self)->offhandpos * float(hand == G->cVR_OffHand)));
+	d = v3 - ((self->handpos * float(hand != G->cVR_OffHand)) + (self->offhandpos * float(hand == G->cVR_OffHand)));
 	// float up = d_z;
 	up = d.z;
 	// d_z = 0;
 	d.z = 0.0f;
 	// tracebox(self.origin, self.mins, self.maxs, self.origin + d, FALSE, self);
-	QBUILTIN(qb::tracebox, E(G->self)->origin, E(G->self)->mins, E(G->self)->maxs, E(G->self)->origin + d, G->cVR_OffHand, G->self);
+	QBUILTIN(qb::tracebox, self->origin, self->mins, self->maxs, self->origin + d, G->cVR_OffHand, G->self);
 	// d_z = up;
 	d.z = up;
 	// setorigin(self, trace_endpos);
 	QBUILTIN(qb::setorigin, G->self, G->trace_endpos);
 	// self.velocity = '0 0 0';
-	QSETV3(G->self, fld::velocity, 259127, glm::vec3(0.0f, 0.0f, 0.0f));
+	self.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// trace_fraction * 100, hand == cVR_MainHand ? "main" : "off", e.netname, e.vr_stick_ent == world ? "the level" : e.vr_stick_ent.classname, forcegrabpoint(e)));
 	t1 = G->trace_fraction * 100.0f;
 	if (hand == G->TRUE_)
@@ -698,13 +703,13 @@ void VR_AxeStick_TestReach ()
 	QBUILTIN(qb::forcegrabpoint, e);
 	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58430, "axe test: you moved %v (%.0f%% of the way), your %s hand on ..."), d, t1, ternary_77506, QF(E(e)->netname), ternary_77507, QV(OFS_RETURN)));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_axestick_test.qc:309
 void VR_AxeStick_TestHost ()
 {
-	QCPP_ENTERF(3824, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AxeStick_TestHost, 2);
 	float t1 = F(83711); // (read before written on a path: the VM's slot)
 	float what, pushed, t0;
 	int p, e, h;
@@ -719,7 +724,7 @@ void VR_AxeStick_TestHost ()
 	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53762, "thrown_weapon"));
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// entity h = e.vr_stick_ent;
 		h = E(e)->vr_stick_ent;
@@ -756,7 +761,7 @@ void VR_AxeStick_TestHost ()
 			else if (E(h)->touch)
 			{
 				// p.health = 10;
-				QSETF(p, fld::health, 259223, 10.0f);
+				Ent (p).set (&qfields::health, 10.0f);
 				// other = p;
 				G->other = p;
 				// self = h;
@@ -766,20 +771,20 @@ void VR_AxeStick_TestHost ()
 				// self = p;
 				G->self = p;
 				// p.health = 100;
-				QSETF(p, fld::health, 259230, 100.0f);
+				Ent (p).set (&qfields::health, 100.0f);
 			}
 			// }
 		}
 		e = QBUILTINI(qb::find, e, fld::classname, QSTR(53762, "thrown_weapon"));
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_axestick_test.qc:348
 void VR_AxeStick_TestReport ()
 {
-	QCPP_ENTERF(3825, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AxeStick_TestReport, 2);
 	float t0;
 	int e, ternary;
 	// if(cvar_hget(cvarh_vr_test_axe_host))
@@ -796,7 +801,7 @@ void VR_AxeStick_TestReport ()
 	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53762, "thrown_weapon"));
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// if(e.weapon != WID_AXE)
 		if (E(e)->weapon != 2.0f)
@@ -823,7 +828,6 @@ void VR_AxeStick_TestReport ()
 		e = QBUILTINI(qb::find, e, fld::classname, QSTR(53762, "thrown_weapon"));
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_axestick_test.qc:372

@@ -7,6 +7,7 @@
 #include "decls/vr_armedgrunt_pose.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -17,14 +18,7 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int nextthink = 46;
 constexpr int velocity = 16;
-constexpr int enemy = 75;
-constexpr int vr_ag_act = 4037;
-constexpr int vr_ag_act_at = 4039;
-constexpr int vr_ag_act_hit = 4042;
-constexpr int vr_ag_act_tick = 4041;
-constexpr int frame = 30;
 constexpr int angles_y = 20;
 constexpr int v_angle_y = 71;
 constexpr int fixangle = 69;
@@ -41,6 +35,16 @@ constexpr int setorigin = 3;
 constexpr int dprint = 22;
 constexpr int ftos = 23;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_AGSH_Wid = 21599;
+constexpr int VR_AGSH_Name = 21600;
+constexpr int VR_AGSH_CheckKeys = 21601;
+constexpr int VR_AGSH_Hold = 21602;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -49,108 +53,110 @@ namespace qc
 // vr_armedgrunt_shove_test.qc:31
 float VR_AGSH_Wid (float c)
 {
-	QCPP_ENTERF(21599, 2);
+	const FnFrame frame (fnum::VR_AGSH_Wid, 2);
 	// if(c == 0) { return WID_SHOTGUN; }
 	if (c == 0.0f)
 	{
-		return QRET(4.0f);
+		return 4.0f;
 	}
 	// if((c == 1) || (c == 2)) { return WID_NAILPISTOL; }
 	if ((c == 1.0f) || (c == 2.0f))
 	{
-		return QRET(29.0f);
+		return 29.0f;
 	}
 	// if(c == 3) { return WID_AXE; }
 	if (c == 3.0f)
 	{
-		return QRET(2.0f);
+		return 2.0f;
 	}
 	// if(c == 5) { return WID_SUPERAXE; }
 	if (c == 5.0f)
 	{
-		return QRET(18.0f);
+		return 18.0f;
 	}
 	// if(c == 6) { return WID_CHAINSAW; }
 	if (c == 6.0f)
 	{
-		return QRET(14.0f);
+		return 14.0f;
 	}
 	// if(c == 7) { return WID_CROWBAR; }
 	if (c == 7.0f)
 	{
-		return QRET(17.0f);
+		return 17.0f;
 	}
 	// if(c == 8) { return -1; }
 	if (c == 8.0f)
 	{
-		return QRET(-1.0f);
+		return -1.0f;
 	}
 	// if(c == 9) { return WID_ROCKET_LAUNCHER; }
 	if (c == 9.0f)
 	{
-		return QRET(10.0f);
+		return 10.0f;
 	}
 	// return WID_ENFRIFLE;
-	return QRET(16.0f);
+	return 16.0f;
 }
 
 // vr_armedgrunt_shove_test.qc:43
 int VR_AGSH_Name (float c)
 {
-	QCPP_ENTERF(21600, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AGSH_Name, 2);
 	// if(c == 0) { return "grunt, shotgun"; }
 	if (c == 0.0f)
 	{
-		return QRET(QSTR(75199, "grunt, shotgun"));
+		return QSTR(75199, "grunt, shotgun");
 	}
 	// if(c == 1) { return "grunt, nail pistol"; }
 	if (c == 1.0f)
 	{
-		return QRET(QSTR(75200, "grunt, nail pistol"));
+		return QSTR(75200, "grunt, nail pistol");
 	}
 	// if(c == 2) { return "grunt, two nail pistols"; }
 	if (c == 2.0f)
 	{
-		return QRET(QSTR(75201, "grunt, two nail pistols"));
+		return QSTR(75201, "grunt, two nail pistols");
 	}
 	// if(c == 3) { return "grunt, axe"; }
 	if (c == 3.0f)
 	{
-		return QRET(QSTR(75202, "grunt, axe"));
+		return QSTR(75202, "grunt, axe");
 	}
 	// if(c == 5) { return "grunt, super axe"; }
 	if (c == 5.0f)
 	{
-		return QRET(QSTR(75203, "grunt, super axe"));
+		return QSTR(75203, "grunt, super axe");
 	}
 	// if(c == 6) { return "grunt, chainsaw"; }
 	if (c == 6.0f)
 	{
-		return QRET(QSTR(75204, "grunt, chainsaw"));
+		return QSTR(75204, "grunt, chainsaw");
 	}
 	// if(c == 7) { return "grunt, two crowbars"; }
 	if (c == 7.0f)
 	{
-		return QRET(QSTR(75205, "grunt, two crowbars"));
+		return QSTR(75205, "grunt, two crowbars");
 	}
 	// if(c == 8) { return "grunt, fists"; }
 	if (c == 8.0f)
 	{
-		return QRET(QSTR(75206, "grunt, fists"));
+		return QSTR(75206, "grunt, fists");
 	}
 	// if(c == 9) { return "grunt, rocket launcher"; }
 	if (c == 9.0f)
 	{
-		return QRET(QSTR(75207, "grunt, rocket launcher"));
+		return QSTR(75207, "grunt, rocket launcher");
 	}
 	// return "enforcer, laser rifle";
-	return QRET(QSTR(75208, "enforcer, laser rifle"));
+	return QSTR(75208, "enforcer, laser rifle");
 }
 
 // vr_armedgrunt_shove_test.qc:58
 void VR_AGSH_CheckKeys (int g_, float c)
 {
-	QCPP_ENTERF(21601, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AGSH_CheckKeys, 4);
 	float ok, t0, t2;
 	int p;
 	glm::vec3 own;
@@ -208,43 +214,42 @@ void VR_AGSH_CheckKeys (int g_, float c)
 	// vr_agk_on = FALSE;
 	G->vr_agk_on = G->cVR_OffHand;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_armedgrunt_shove_test.qc:96
 void VR_AGSH_Hold (int g_, float yaw)
 {
-	QCPP_ENTERF(21602, 12);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AGSH_Hold, 12);
 	float t0;
 	int pl;
 	// entity pl = vr_agt_player;
 	pl = G->vr_agt_player;
 	// g.nextthink = time + 1;
-	QSETF(g_, fld::nextthink, 767448, G->time + 1.0f);
+	Ent (g_).set (&qfields::nextthink, G->time + 1.0f);
 	// g.velocity = '0 0 0';
-	QSETV3(g_, fld::velocity, 767450, glm::vec3(0.0f, 0.0f, 0.0f));
+	Ent (g_).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// g.enemy = pl;
-	QSETI(g_, fld::enemy, 767452, pl);
+	Ent (g_).set (&qfields::enemy, pl);
 	// g.vr_ag_act = VR_AGP_SHOVE;
-	QSETF(g_, fld::vr_ag_act, 767454, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	Ent (g_).set (&qfields::vr_ag_act, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// VR_AGP_Times(g);
 	qc::VR_AGP_Times(g_);
 	// g.vr_ag_act_at = time - vr_agp_tw - vr_agp_ts - 0.0005;
-	QSETF(g_, fld::vr_ag_act_at, 767461, ((G->time - G->vr_agp_tw) - G->vr_agp_ts) - 0.000500000024f);
+	Ent (g_).set (&qfields::vr_ag_act_at, ((G->time - G->vr_agp_tw) - G->vr_agp_ts) - 0.000500000024f);
 	// g.vr_ag_act_hit = 2;
-	QSETF(g_, fld::vr_ag_act_hit, 767463, 2.0f);
+	Ent (g_).set (&qfields::vr_ag_act_hit, 2.0f);
 	// g.vr_ag_act_tick = time;
-	QSETF(g_, fld::vr_ag_act_tick, 767465, G->time);
+	Ent (g_).set (&qfields::vr_ag_act_tick, G->time);
 	// g.frame = VR_AM_StandFrame(g, 0);
 	F(OFS_RETURN) = qc::VR_AM_StandFrame(g_, 0.0f);
-	QSETF(g_, fld::frame, 767470, F(OFS_RETURN));
+	Ent (g_).set (&qfields::frame, F(OFS_RETURN));
 	// g.angles_y = vectoyaw(pl.origin - g.origin) + yaw + 0.01;
 	t0 = QBUILTINF(qb::vectoyaw, E(pl)->origin - E(g_)->origin) + yaw;
 	QSETF(g_, fld::angles_y, 767478, t0 + 0.00999999978f);
 	// VR_AGP_ShoveAim(g);
 	qc::VR_AGP_ShoveAim(g_);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_armedgrunt_shove_test.qc:112

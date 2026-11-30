@@ -5,6 +5,7 @@
 #include "decls/frikbot.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -15,10 +16,7 @@ namespace fld
 {
 constexpr int cu_customflags = 4335;
 constexpr int velocity_z = 18;
-constexpr int ammo_cells = 57;
-constexpr int cu_width = 4331;
 constexpr int punchangle_x = 25;
-constexpr int currentammo = 53;
 } // namespace fld
 namespace qb
 {
@@ -27,6 +25,15 @@ constexpr int pointcontents = 36;
 constexpr int makevectors = 2;
 constexpr int particle = 42;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int cu_W_ChainLightning = 22092;
+constexpr int cu_LightningBeam = 22093;
+constexpr int cu_W_FireLightning = 22094;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -35,14 +42,16 @@ namespace qc
 // copper/cu_w_lightning.qc:26
 void cu_W_ChainLightning (glm::vec3 cu_start, int cu_from, float dmg)
 {
-	QCPP_ENTERF(22092, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_W_ChainLightning, 3);
+	const Ent self = game::self ();
 	float t2 = F(87873); // (read before written on a path: the VM's slot)
 	float cu_len, cu_dist, cu_dot, cu_zpc, t1;
 	int cu_head, cu_targ;
 	glm::vec3 cu_dir, cu_h_org;
 	bool t0;
 	// cu_dir = normalize(cu_start - self.origin); // self still attacker (player)
-	cu_dir = qbi::normalize(cu_start - E(G->self)->origin);
+	cu_dir = qbi::normalize(cu_start - self->origin);
 	// cu_head = findradius(cu_start + cu_dir * 120, 100);
 	cu_head = QBUILTINI(qb::findradius, cu_start + (cu_dir * 120.0f), 100.0f);
 	// cu_targ = cu_from;
@@ -52,7 +61,7 @@ void cu_W_ChainLightning (glm::vec3 cu_start, int cu_from, float dmg)
 	// while (cu_head)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!cu_head) break;
 		// if (cu_head != cu_from &&
 		// cu_head.takedamage &&
@@ -137,13 +146,14 @@ void cu_W_ChainLightning (glm::vec3 cu_start, int cu_from, float dmg)
 		qc::cu_LightningBeam(cu_start, E(cu_targ)->origin, cu_from, dmg);
 	}
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_w_lightning.qc:85
 void cu_LightningBeam (glm::vec3 cu_start, glm::vec3 cu_limit, int cu_from, float cu_damage)
 {
-	QCPP_ENTERF(22093, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_LightningBeam, 5);
+	const Ent self = game::self ();
 	float t5, t6;
 	int cu_targ = I(77361); // (read before written on a path: the VM's slot)
 	glm::vec3 cu_left, cu_end;
@@ -192,7 +202,7 @@ void cu_LightningBeam (glm::vec3 cu_start, glm::vec3 cu_limit, int cu_from, floa
 			// cu_end = trace_endpos;
 			cu_end = G->trace_endpos;
 			// if (self.classname == "player")
-			if (QCPP_SEQ(E(G->self)->classname, QSTR(53483, "player")))
+			if (QCPP_SEQ(self->classname, QSTR(53483, "player")))
 			{
 				// if (cu_targ.classname == "player")
 				if (QCPP_SEQ(E(cu_targ)->classname, QSTR(53483, "player")))
@@ -215,7 +225,7 @@ void cu_LightningBeam (glm::vec3 cu_start, glm::vec3 cu_limit, int cu_from, floa
 		QBUILTIN(qb::particle, cu_end, glm::vec3(0.0f, 0.0f, 100.0f), 225.0f, cu_damage * 4.0f);
 	}
 	// if (self.classname == "monster_shambler")
-	if (QCPP_SEQ(E(G->self)->classname, QSTR(53630, "monster_shambler")))
+	if (QCPP_SEQ(self->classname, QSTR(53630, "monster_shambler")))
 	{
 		// WriteByte (cu_MSG_BROADCAST, cu_SVC_TEMPENTITY);
 		qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
@@ -265,7 +275,7 @@ void cu_LightningBeam (glm::vec3 cu_start, glm::vec3 cu_limit, int cu_from, floa
 	if (t5 && t6)
 	{
 		// trace_ent.cu_customflags |= cu_CFL_ZAPPED;
-		QSETF(G->trace_ent, fld::cu_customflags, 793334, (float)((int)E(G->trace_ent)->cu_customflags | (int)G->VR_ATT_DAGGER_));
+		Ent (G->trace_ent).set (&qfields::cu_customflags, (float)((int)E(G->trace_ent)->cu_customflags | (int)G->VR_ATT_DAGGER_));
 		// particle (trace_endpos, '0 0 100', 225, cu_damage*4);
 		QBUILTIN(qb::particle, G->trace_endpos, glm::vec3(0.0f, 0.0f, 100.0f), 225.0f, cu_damage * 4.0f);
 		// cu_AddMultiDamage (trace_ent, cu_damage);
@@ -283,20 +293,20 @@ void cu_LightningBeam (glm::vec3 cu_start, glm::vec3 cu_limit, int cu_from, floa
 	if (t5 && t6)
 	{
 		// trace_ent.cu_customflags |= cu_CFL_ZAPPED;
-		QSETF(G->trace_ent, fld::cu_customflags, 793362, (float)((int)E(G->trace_ent)->cu_customflags | (int)G->VR_ATT_DAGGER_));
+		Ent (G->trace_ent).set (&qfields::cu_customflags, (float)((int)E(G->trace_ent)->cu_customflags | (int)G->VR_ATT_DAGGER_));
 		// particle (trace_endpos, '0 0 100', 225, cu_damage*4);
 		QBUILTIN(qb::particle, G->trace_endpos, glm::vec3(0.0f, 0.0f, 100.0f), 225.0f, cu_damage * 4.0f);
 		// cu_AddMultiDamage (trace_ent, cu_damage);
 		qc::cu_AddMultiDamage(G->trace_ent, cu_damage);
 	}
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_w_lightning.qc:301
 void cu_W_FireLightning ()
 {
-	QCPP_ENTERF(22094, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_W_FireLightning, 3);
 	float cu_cells, t0;
 	glm::vec3 cu_org;
 	// if (self.ammo_cells < 1)
@@ -305,7 +315,7 @@ void cu_W_FireLightning ()
 		// cu_W_SelectBestWeapon();
 		qc::cu_W_SelectBestWeapon();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.waterlevel > 1)
 	if (E(G->self)->waterlevel > 1.0f)
@@ -313,13 +323,13 @@ void cu_W_FireLightning ()
 		// cu_cells = self.ammo_cells;
 		cu_cells = E(G->self)->ammo_cells;
 		// self.ammo_cells = 0;
-		QSETF(G->self, fld::ammo_cells, 793383, 0.0f);
+		game::self ().set (&qfields::ammo_cells, 0.0f);
 		// cu_W_SetCurrentAmmo ();
 		qc::cu_W_SetCurrentAmmo();
 		// cu_T_RadiusDamage (self, self, 35*cu_cells, world, cu_DMGTYPE_EXPLOSION);
 		qc::cu_T_RadiusDamage(G->self, G->self, 35.0f * cu_cells, G->world, G->TRUE_);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.cu_width < time)
 	if (E(G->self)->cu_width < G->time)
@@ -327,14 +337,14 @@ void cu_W_FireLightning ()
 		// sound (self, cu_CHAN_WEAPON, "weapons/lhit.wav", 1, cu_ATTN_NORM);
 		qc::sound(G->self, G->TRUE_, QSTR(57012, "weapons/lhit.wav"), 1.0f, G->TRUE_);
 		// self.cu_width = time + 0.6;
-		QSETF(G->self, fld::cu_width, 793404, G->time + 0.600000024f);
+		game::self ().set (&qfields::cu_width, G->time + 0.600000024f);
 	}
 	// self.punchangle_x = -2;
 	QSETF(G->self, fld::punchangle_x, 793406, -2.0f);
 	// self.currentammo = self.ammo_cells = self.ammo_cells - 1;
 	t0 = E(G->self)->ammo_cells - 1.0f;
-	QSETF(G->self, fld::ammo_cells, 793410, t0);
-	QSETF(G->self, fld::currentammo, 793412, t0);
+	game::self ().set (&qfields::ammo_cells, t0);
+	game::self ().set (&qfields::currentammo, t0);
 	// cu_org = self.origin + '0 0 16'+ v_forward * 8;
 	cu_org = (E(G->self)->origin + glm::vec3(0.0f, 0.0f, 16.0f)) + (G->v_forward * 8.0f);
 	// cu_traceline2(cu_org, cu_org + v_forward * 720, self, cu_TRACE_NOMONSTERS);
@@ -346,7 +356,6 @@ void cu_W_FireLightning ()
 	// cu_ApplyMultiDamage(cu_DMGTYPE_LIGHTNING);
 	qc::cu_ApplyMultiDamage(G->FL_MONSTER_);
 	// }
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

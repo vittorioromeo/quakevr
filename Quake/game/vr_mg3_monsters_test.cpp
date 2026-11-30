@@ -12,6 +12,7 @@
 #include "decls/weapons.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -39,6 +40,21 @@ constexpr int find = 17;
 constexpr int ftos = 23;
 constexpr int cvar_set = 49;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int MG3_MT_Total = 8667;
+constexpr int MG3_MT_Spawn = 8668;
+constexpr int MG3_MT_Report = 8669;
+constexpr int MG3_MT_Hurt = 8670;
+constexpr int MG3_MT_CheckTurned = 8671;
+constexpr int MG3_MT_Drops = 8672;
+constexpr int MG3_MT_AllDrops = 8673;
+constexpr int MG3_MT_CheckDrop = 8674;
+constexpr int MG3_MT_KillInfected = 8676;
+constexpr int MG3_MonstersTestFrame = 8677;
+} // namespace fnum
+using game::FnFrame;
 } // namespace
 
 namespace qc
@@ -47,7 +63,8 @@ namespace qc
 // vr_mg3_monsters_test.qc:30
 void MG3_MT_Total ()
 {
-	QCPP_ENTERF(8667, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MG3_MT_Total, 2);
 	// VR_Test_VerdictPart("total");
 	I(OFS_PARM0) = QSTR(63014, "total");
 	QCPP_CALL(402602, 1, qct::VR_Test_VerdictPart);
@@ -55,13 +72,13 @@ void MG3_MT_Total ()
 	I(OFS_PARM0) = QSTR(63015, "mg3mtest");
 	QCPP_CALL(402604, 1, qct::VR_Test_Begin);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg3_monsters_test.qc:37
 int MG3_MT_Spawn (int p, float xChoice, float xDist, float xSide)
 {
-	QCPP_ENTERF(8668, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MG3_MT_Spawn, 3);
 	int m;
 	glm::vec3 v0;
 	// makevectors('0 1 0' * p.v_angle_y);
@@ -73,18 +90,19 @@ int MG3_MT_Spawn (int p, float xChoice, float xDist, float xSide)
 	if (!m)
 	{
 		// return m;
-		return QRET(m);
+		return m;
 	}
 	// m.angles_y = p.v_angle_y + 180;
 	QSETF(m, fld::angles_y, 402624, E(p)->v_angle.y + 180.0f);
 	// return m;
-	return QRET(m);
+	return m;
 }
 
 // vr_mg3_monsters_test.qc:49
 void MG3_MT_Report ()
 {
-	QCPP_ENTERF(8669, 9);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MG3_MT_Report, 9);
 	float t1 = F(86367); // (read before written on a path: the VM's slot)
 	float n1, n2, n3, n4, n5, n6, n7;
 	int e, t0;
@@ -101,7 +119,7 @@ void MG3_MT_Report ()
 	// while(e)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// if(e.th_stand == MG3_HKnight_Lie && e.solid == SOLID_NOT) { n4 = n4 + 1; }
 		t0 = QI(E(e)->th_stand == G->MG3_HKnight_Lie);
@@ -179,23 +197,22 @@ void MG3_MT_Report ()
 	// dprint(sprintf("mg3mtest: rocket ogres %g, demo dogs %g, ranged knights %g (alive)\n", n5, n6, n7));
 	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63019, "mg3mtest: rocket ogres %g, demo dogs %g, ranged knights %g (..."), n5, n6, n7));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg3_monsters_test.qc:72
 void MG3_MT_Hurt (int p, int m, float xDamage)
 {
-	QCPP_ENTERF(8670, 5);
+	const FnFrame frame (fnum::MG3_MT_Hurt, 5);
 	// T_Damage(m, p, p, xDamage);
 	qc::T_Damage(m, p, p, xDamage);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg3_monsters_test.qc:77
 void MG3_MT_CheckTurned (int m, int xFrom, int xClass, int xModel, float xHealth)
 {
-	QCPP_ENTERF(8671, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MG3_MT_CheckTurned, 3);
 	int t1 = I(86367); // (read before written on a path: the VM's slot)
 	int t0;
 	// VR_Test_Check(m.classname == xClass && m.model == xModel && m.health == xHealth && !m.vr_mg3_infected &&
@@ -235,13 +252,13 @@ void MG3_MT_CheckTurned (int m, int xFrom, int xClass, int xModel, float xHealth
 	QBUILTIN(qb::sprintf, QSTR(63020, "%s burst into a %s (%s %s health %g solid %g)"), xFrom, xClass, QF(E(m)->classname), QF(E(m)->model), E(m)->health, E(m)->solid);
 	qc::VR_Test_Check(QF(t0), QI(F(OFS_RETURN)));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg3_monsters_test.qc:86
 float MG3_MT_Drops (int m)
 {
-	QCPP_ENTERF(8672, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MG3_MT_Drops, 6);
 	float n;
 	int t;
 	// float n = 0;
@@ -252,7 +269,7 @@ float MG3_MT_Drops (int m)
 	t = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53762, "thrown_weapon"));
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!t) break;
 		// if(t.owner == m)
 		if (E(t)->owner == m)
@@ -266,13 +283,14 @@ float MG3_MT_Drops (int m)
 		t = QBUILTINI(qb::find, t, fld::classname, QSTR(53762, "thrown_weapon"));
 	}
 	// return n;
-	return QRET(n);
+	return n;
 }
 
 // vr_mg3_monsters_test.qc:101
 float MG3_MT_AllDrops ()
 {
-	QCPP_ENTERF(8673, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MG3_MT_AllDrops, 5);
 	float n;
 	int t;
 	// float n = 0;
@@ -281,7 +299,7 @@ float MG3_MT_AllDrops ()
 	t = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53762, "thrown_weapon"));
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!t) break;
 		// n = n + 1;
 		n = n + 1.0f;
@@ -289,13 +307,14 @@ float MG3_MT_AllDrops ()
 		t = QBUILTINI(qb::find, t, fld::classname, QSTR(53762, "thrown_weapon"));
 	}
 	// return n;
-	return QRET(n);
+	return n;
 }
 
 // vr_mg3_monsters_test.qc:113
 void MG3_MT_CheckDrop (int m, int xFrom, float xWid, float xFlags)
 {
-	QCPP_ENTERF(8674, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MG3_MT_CheckDrop, 2);
 	float t1 = F(77508); // (read before written on a path: the VM's slot)
 	float n, ternary_77506, t0;
 	int t2 = I(86377); // (read before written on a path: the VM's slot)
@@ -371,7 +390,6 @@ void MG3_MT_CheckDrop (int m, int xFrom, float xWid, float xFlags)
 	QBUILTIN(qb::sprintf, QSTR(63021, "%s dropped his weapon as he turned (%g dropped: %s flags %g ..."), xFrom, n, ternary, E(w)->weaponflags, E(QI(t1))->wi_clip, ternary_77506, QF(E(m)->model));
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg3_monsters_test.qc:124
@@ -1291,7 +1309,8 @@ void MG3_MT_Step ()
 // vr_mg3_monsters_test.qc:473
 void MG3_MT_KillInfected ()
 {
-	QCPP_ENTERF(8676, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MG3_MT_KillInfected, 4);
 	float killed, n, turned, t0, t1;
 	int p, e, nx;
 	// entity p = VR_Player();
@@ -1305,7 +1324,7 @@ void MG3_MT_KillInfected ()
 	// while(e)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// entity nx = nextent(e);
 		nx = QBUILTINI(qb::nextent, e);
@@ -1336,13 +1355,13 @@ void MG3_MT_KillInfected ()
 	// MG3_MT_Total();
 	qc::MG3_MT_Total();
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg3_monsters_test.qc:493
 void MG3_MonstersTestFrame ()
 {
-	QCPP_ENTERF(8677, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MG3_MonstersTestFrame, 4);
 	float request, t0;
 	int os, oo, oa, oldself, oldother, oldact;
 	// if(mg3mt_step && time >= mg3mt_next)
@@ -1364,7 +1383,7 @@ void MG3_MonstersTestFrame ()
 	// if(!request) return;
 	if (!QI(request))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// cvar_set("vr_mg3_mtest", "0");
 	QBUILTIN(qb::cvar_set, QSTR(52674, "vr_mg3_mtest"), QSTR(53525, "0"));
@@ -1372,7 +1391,7 @@ void MG3_MonstersTestFrame ()
 	t0 = QBUILTINF(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	if (!QI(t0))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// entity oldself = self, oldother = other, oldact = activator;
 	oldself = G->self;
@@ -1419,7 +1438,6 @@ void MG3_MonstersTestFrame ()
 	G->other = oldother;
 	G->activator = oldact;
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

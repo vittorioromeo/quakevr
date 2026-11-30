@@ -12,6 +12,7 @@
 #include "decls/weapons.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -21,13 +22,8 @@ constexpr int vr_rimp_next = 23373;
 } // namespace g
 namespace fld
 {
-constexpr int vr_kd_shaken = 1065;
-constexpr int velocity = 16;
-constexpr int vr_kd_until = 1048;
 constexpr int classname = 28;
-constexpr int vr_rsmash_next = 2961;
 constexpr int velocity_z = 18;
-constexpr int flags = 76;
 } // namespace fld
 namespace qb
 {
@@ -48,6 +44,27 @@ constexpr int physicspush = 148;
 constexpr int ragdollpoint = 179;
 constexpr int findradius = 20;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_Manhandle_Shaken = 9419;
+constexpr int VR_FoeGrab_Manhandle = 9420;
+constexpr int VR_RagImpact_By = 9421;
+constexpr int VR_RagImpact_Piece = 9422;
+constexpr int VR_RagImpact_Amount = 9423;
+constexpr int VR_RagImpact_Scale = 9424;
+constexpr int VR_RagImpact_Deal = 9425;
+constexpr int VR_RagSmash = 9426;
+constexpr int VR_RagImpact_Hit = 9427;
+constexpr int VR_RagImpact_StandingAt = 9428;
+constexpr int VR_RagImpact_Underfoot = 9429;
+constexpr int VR_RagImpact_Stomp = 9430;
+constexpr int VR_RagImpact_CrushPush = 9431;
+constexpr int VR_RagImpact_CrushSound = 9432;
+constexpr int VR_RagImpact_Crush = 9433;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -190,17 +207,18 @@ void ArrayGet_vr_rimp_next (float __indexg)
 // vr_ragimpact.qc:46
 void VR_Manhandle_Shaken (int e)
 {
-	QCPP_ENTERF(9419, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Manhandle_Shaken, 3);
 	// e.vr_kd_shaken = time;
-	QSETF(e, fld::vr_kd_shaken, 425541, G->time);
+	Ent (e).set (&qfields::vr_kd_shaken, G->time);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_ragimpact.qc:55
 float VR_FoeGrab_Manhandle (int m, float xHand, float xHold)
 {
-	QCPP_ENTERF(9420, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_FoeGrab_Manhandle, 5);
 	float full, ternary, window, weak, why, ternary_77510, t0, t1;
 	int ternary_77511;
 	glm::vec3 was;
@@ -235,7 +253,7 @@ float VR_FoeGrab_Manhandle (int m, float xHand, float xHold)
 	if (t0 || t1)
 	{
 		// return 0;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// float full = m.max_health > 0 ? m.max_health : m.health;
 	if (E(m)->max_health > 0.0f)
@@ -277,25 +295,25 @@ float VR_FoeGrab_Manhandle (int m, float xHand, float xHold)
 	if (!why || !qc::VR_Knockdown_MakeRoom(m))
 	{
 		// return 0;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// vector was = m.velocity;
 	was = E(m)->velocity;
 	// m.velocity = '0 0 0';
-	QSETV3(m, fld::velocity, 425616, glm::vec3(0.0f, 0.0f, 0.0f));
+	Ent (m).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// if(!VR_Knockdown_Start(m))
 	t0 = qc::VR_Knockdown_Start(m);
 	if (!QI(t0))
 	{
 		// m.velocity = was;
-		QSETV3(m, fld::velocity, 425622, was);
+		Ent (m).set (&qfields::velocity, was);
 		// return 0;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// m.vr_kd_until = max(m.vr_kd_until, time + xHold * VR_KD_DownScale(m));
 	t0 = xHold * qc::VR_KD_DownScale(m);
 	F(OFS_RETURN) = qbi::max_(E(m)->vr_kd_until, G->time + t0);
-	QSETF(m, fld::vr_kd_until, 425632, F(OFS_RETURN));
+	Ent (m).set (&qfields::vr_kd_until, F(OFS_RETURN));
 	// haptic(xHand, 0, 0.12, 50, 0.7);
 	QBUILTIN(qb::haptic, xHand, 0.0f, 0.119999997f, 50.0f, 0.699999988f);
 	// if(cvar_hget(cvarh_vr_knockdown_debug))
@@ -322,13 +340,14 @@ float VR_FoeGrab_Manhandle (int m, float xHand, float xHold)
 		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63935, "manhandle: %s (health %g of %g, staggered %.2f s ago): knock..."), QF(E(m)->classname), E(m)->health, full, ternary_77510, ternary_77511));
 	}
 	// return why;
-	return QRET(why);
+	return why;
 }
 
 // vr_ragimpact.qc:97
 int VR_RagImpact_By (int m)
 {
-	QCPP_ENTERF(9421, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_RagImpact_By, 4);
 	float t1 = F(77502); // (read before written on a path: the VM's slot)
 	float t0;
 	int p;
@@ -336,7 +355,7 @@ int VR_RagImpact_By (int m)
 	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(p != G->world)) break;
 		// if(VR_Carry_Held(p, cVR_MainHand) == m || VR_Carry_Held(p, cVR_OffHand) == m)
 		t0 = qc::VR_Carry_Held(p, G->TRUE_) == m;
@@ -347,7 +366,7 @@ int VR_RagImpact_By (int m)
 		if (t0 || t1)
 		{
 			// return p;
-			return QRET(p);
+			return p;
 		}
 		// }
 		p = QBUILTINI(qb::find, p, fld::classname, QSTR(53483, "player"));
@@ -362,16 +381,17 @@ int VR_RagImpact_By (int m)
 	if (t0 && t1)
 	{
 		// return m.vr_rag_letgo;
-		return QRET(E(m)->vr_rag_letgo);
+		return E(m)->vr_rag_letgo;
 	}
 	// return world;
-	return QRET(G->world);
+	return G->world;
 }
 
 // vr_ragimpact.qc:114
 float VR_RagImpact_Piece (int m, glm::vec3 xAt)
 {
-	QCPP_ENTERF(9422, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_RagImpact_Piece, 3);
 	float t1 = F(77505); // (read before written on a path: the VM's slot)
 	float p, t0;
 	// if(m.health <= 0)
@@ -393,28 +413,29 @@ float VR_RagImpact_Piece (int m, glm::vec3 xAt)
 		if (t0 && t1)
 		{
 			// return -1;
-			return QRET(-1.0f);
+			return -1.0f;
 		}
 		// return p;
-		return QRET(p);
+		return p;
 	}
 	// return VR_Limb_PieceAt(m, xAt, VR_Decap_Allowed(m), VR_Limb_Allowed(m));
 	F(OFS_RETURN) = qc::VR_Decap_Allowed(m);
 	t0 = F(OFS_RETURN);
 	F(OFS_RETURN) = qc::VR_Limb_Allowed(m);
-	return QRET(qc::VR_Limb_PieceAt(m, xAt, t0, F(OFS_RETURN)));
+	return qc::VR_Limb_PieceAt(m, xAt, t0, F(OFS_RETURN));
 }
 
 // vr_ragimpact.qc:131
 float VR_RagImpact_Amount (float xMass, float xExcess)
 {
-	QCPP_ENTERF(9423, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_RagImpact_Amount, 2);
 	float dmg, curve, t0;
 	// if(xExcess <= 0)
 	if (xExcess <= 0.0f)
 	{
 		// return 0;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// float dmg = max(0, cvar_hget(cvarh_vr_ragimpact_damage)) * max(0, xMass) * xExcess;
 	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_ragimpact_damage);
@@ -431,13 +452,14 @@ float VR_RagImpact_Amount (float xMass, float xExcess)
 		dmg = dmg * QBUILTINF(qb::pow, t0, curve - 1.0f);
 	}
 	// return dmg;
-	return QRET(dmg);
+	return dmg;
 }
 
 // vr_ragimpact.qc:148
 float VR_RagImpact_Scale (float xDamage, float xPiece)
 {
-	QCPP_ENTERF(9424, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_RagImpact_Scale, 2);
 	float most, ternary, t0;
 	// if(xPiece == 0)
 	if (xPiece == 0.0f)
@@ -458,16 +480,17 @@ float VR_RagImpact_Scale (float xDamage, float xPiece)
 	{
 		t0 = qbi::min_(most, xDamage);
 		ternary = t0;
-		return QRET(ternary);
+		return ternary;
 	}
 	ternary = xDamage;
-	return QRET(ternary);
+	return ternary;
 }
 
 // vr_ragimpact.qc:165
 void VR_RagImpact_Deal (int m, int xBy, glm::vec3 xAt, float xPiece, float xDamage, float xShare, int xWhat)
 {
-	QCPP_ENTERF(9425, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_RagImpact_Deal, 2);
 	float hp, loud, wear, ternary_77520, worn, dmg, t0, t1;
 	int piece, ternary, ternary_77517, pops;
 	glm::vec3 mid, vel;
@@ -525,7 +548,7 @@ void VR_RagImpact_Deal (int m, int xBy, glm::vec3 xAt, float xPiece, float xDama
 		if (xPiece < 0.0f)
 		{
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// vr_rimp_dealt = vr_rimp_dealt + 1;
 		G->vr_rimp_dealt = G->vr_rimp_dealt + 1.0f;
@@ -545,7 +568,7 @@ void VR_RagImpact_Deal (int m, int xBy, glm::vec3 xAt, float xPiece, float xDama
 			qc::VR_Limb_WearInto(m, xBy, xPiece, wear, vel, G->AID_PLASMA_, hp, QSTR(63939, "impact"));
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// vr_rimp_dealt = vr_rimp_dealt + 1;
 	G->vr_rimp_dealt = G->vr_rimp_dealt + 1.0f;
@@ -614,13 +637,13 @@ void VR_RagImpact_Deal (int m, int xBy, glm::vec3 xAt, float xPiece, float xDama
 	// VR_Hit_End();
 	qc::VR_Hit_End();
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_ragimpact.qc:248
 void VR_RagSmash (int m, glm::vec3 xAt, float xSpeed, float xExcess, glm::vec3 xInto)
 {
-	QCPP_ENTERF(9426, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_RagSmash, 2);
 	float t1 = F(77517); // (read before written on a path: the VM's slot)
 	float t, vol, size, bleeds, ternary, t0, t2;
 	glm::vec3 n, v0, v1;
@@ -638,12 +661,12 @@ void VR_RagSmash (int m, glm::vec3 xAt, float xSpeed, float xExcess, glm::vec3 x
 	if (t0 || t1)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// m.vr_rsmash_next = time + max(0, cvar_hget(cvarh_vr_ragsmash_cooldown));
 	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_ragsmash_cooldown);
 	F(OFS_RETURN) = qbi::max_(0.0f, F(OFS_RETURN));
-	QSETF(m, fld::vr_rsmash_next, 426002, G->time + F(OFS_RETURN));
+	Ent (m).set (&qfields::vr_rsmash_next, G->time + F(OFS_RETURN));
 	// float t = min(1, max(0, xExcess / max(0.1, cvar_hget(cvarh_vr_ragsmash_full_speed))));
 	t0 = xExcess / qbi::max_(0.100000001f, qbi::cvar_hget(G->cvarh_vr_ragsmash_full_speed));
 	t = qbi::min_(1.0f, qbi::max_(0.0f, t0));
@@ -722,13 +745,13 @@ void VR_RagSmash (int m, glm::vec3 xAt, float xSpeed, float xExcess, glm::vec3 x
 		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63946, "ragsmash: %s at %v (out %v), %.1f m/s, %.1f past the least: ..."), QF(E(m)->classname), xAt, n, xSpeed, xExcess, vol, ternary));
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_ragimpact.qc:290
 void VR_RagImpact_Hit (int m, glm::vec3 xAt, float xSpeed, float xMass, float xRaw, float xHeld, glm::vec3 xInto)
 {
-	QCPP_ENTERF(9427, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_RagImpact_Hit, 4);
 	float t1 = F(86398); // (read before written on a path: the VM's slot)
 	float piece, slot, least, ternary, dmg, dent, t0;
 	int by, ternary_77517, ternary_77518, ternary_77519;
@@ -752,7 +775,7 @@ void VR_RagImpact_Hit (int m, glm::vec3 xAt, float xSpeed, float xMass, float xR
 	if (t0 || t1)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// entity by = VR_RagImpact_By(m);
 	by = qc::VR_RagImpact_By(m);
@@ -765,7 +788,7 @@ void VR_RagImpact_Hit (int m, glm::vec3 xAt, float xSpeed, float xMass, float xR
 	if (t0 || t1)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// vr_rsmash_strikes = vr_rsmash_strikes + 1;
 	G->vr_rsmash_strikes = G->vr_rsmash_strikes + 1.0f;
@@ -806,7 +829,7 @@ void VR_RagImpact_Hit (int m, glm::vec3 xAt, float xSpeed, float xMass, float xR
 	if ((G->time < t0) || (dmg < 0.5f))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// m.vr_rimp_next[slot] = time + VR_RIMP_GAP;
 	qc::ArrayGet_vr_rimp_next(slot);
@@ -859,13 +882,13 @@ void VR_RagImpact_Hit (int m, glm::vec3 xAt, float xSpeed, float xMass, float xR
 	QBUILTIN(qb::sprintf, QSTR(63949, "struck at %.1f m/s (%.1f raw)%s, %.1f kg behind it"), xSpeed, xRaw, ternary_77519, xMass);
 	qc::VR_RagImpact_Deal(m, by, xAt, piece, dmg, -1.0f, QI(F(OFS_RETURN)));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_ragimpact.qc:346
 glm::vec3 VR_RagImpact_StandingAt (int m, glm::vec3 xFeet)
 {
-	QCPP_ENTERF(9428, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_RagImpact_StandingAt, 4);
 	float k, f, bone, ternary_77518, t0;
 	glm::vec3 top, at, from, ternary;
 	// vector top = xFeet;
@@ -882,7 +905,7 @@ glm::vec3 VR_RagImpact_StandingAt (int m, glm::vec3 xFeet)
 	k = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(k < 2.0f)) break;
 		// vector from = k == 0 ? top : (top + m.origin) * 0.5;
 		if (k == 0.0f)
@@ -922,7 +945,7 @@ glm::vec3 VR_RagImpact_StandingAt (int m, glm::vec3 xFeet)
 		// vr_rimp_piece = 0;
 		G->vr_rimp_piece = 0.0f;
 		// return at;
-		return QRET(at);
+		return at;
 	}
 	// else if(VR_Limb_Allowed(m))
 	t0 = qc::VR_Limb_Allowed(m) != 0.0f;
@@ -942,13 +965,14 @@ glm::vec3 VR_RagImpact_StandingAt (int m, glm::vec3 xFeet)
 		G->vr_rimp_piece = ternary_77518;
 	}
 	// return at;
-	return QRET(at);
+	return at;
 }
 
 // vr_ragimpact.qc:385
 float VR_RagImpact_Underfoot (int m, glm::vec3 xFeet)
 {
-	QCPP_ENTERF(9429, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_RagImpact_Underfoot, 3);
 	float rank, loud, i, row, z, piece, r, ternary, ternary_77517, t0;
 	int ternary_77518;
 	glm::vec3 off, at, v0;
@@ -960,7 +984,7 @@ float VR_RagImpact_Underfoot (int m, glm::vec3 xFeet)
 	i = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(i < 9.0f)) break;
 		// float row = floor(i / 3);
 		row = qbi::floor(i / 3.0f);
@@ -971,7 +995,7 @@ float VR_RagImpact_Underfoot (int m, glm::vec3 xFeet)
 		z = -6.0f;
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			frame.loop (2);
 			if (!(z <= G->IID_CELLS_)) break;
 			// vector at = xFeet + off + '0 0 1' * z;
 			at = (xFeet + off) + (glm::vec3(0.0f, 0.0f, 1.0f) * z);
@@ -1038,13 +1062,14 @@ float VR_RagImpact_Underfoot (int m, glm::vec3 xFeet)
 		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63951, "ragimpact crush: %s under your feet at %v: %s\n"), QF(E(m)->classname), xFeet, ternary_77518));
 	}
 	// return rank;
-	return QRET(rank);
+	return rank;
 }
 
 // vr_ragimpact.qc:423
 float VR_RagImpact_Stomp (int m, int p, float xSpeed)
 {
-	QCPP_ENTERF(9430, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_RagImpact_Stomp, 2);
 	float t1 = F(77511); // (read before written on a path: the VM's slot)
 	float need, heavy, mass, loud, bounce, t0;
 	glm::vec3 dir;
@@ -1109,7 +1134,7 @@ float VR_RagImpact_Stomp (int m, int p, float xSpeed)
 			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63954, "ragimpact stomp: %s cannot be knocked down (knockdown %g, ra..."), QF(E(m)->classname), E(m)->vr_knockdown, t0, F(OFS_RETURN)));
 		}
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// float need = cvar_hget(cvarh_vr_ragimpact_stomp_speed);
 	need = qbi::cvar_hget(G->cvarh_vr_ragimpact_stomp_speed);
@@ -1140,7 +1165,7 @@ float VR_RagImpact_Stomp (int m, int p, float xSpeed)
 			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63956, "ragimpact stomp: %s (%.0f kg) stands: landed at %.0f u/s, un..."), QF(E(m)->classname), mass, xSpeed, need));
 		}
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if(!VR_KD_SureRoll(m)) // (a tough monster group's: by its Knockdown Chance)
 	t0 = qc::VR_KD_SureRoll(m);
@@ -1154,7 +1179,7 @@ float VR_RagImpact_Stomp (int m, int p, float xSpeed)
 			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63957, "ragimpact stomp: %s stands: its group's Knockdown Chance %.2..."), QF(E(m)->classname), F(OFS_RETURN)));
 		}
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// vector dir = p.velocity;
 	dir = E(p)->velocity;
@@ -1195,7 +1220,7 @@ float VR_RagImpact_Stomp (int m, int p, float xSpeed)
 			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63958, "ragimpact stomp: %s: no ragdoll (no room)\n"), QF(E(m)->classname)));
 		}
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// ragdollshovetopple(m, dir, 1, FALSE, 24);
 	QBUILTIN(qb::ragdollshovetopple, m, dir, 1.0f, G->cVR_OffHand, 24.0f);
@@ -1209,7 +1234,7 @@ float VR_RagImpact_Stomp (int m, int p, float xSpeed)
 		QSETF(p, fld::velocity_z, 426628, F(OFS_RETURN));
 		// p.flags = p.flags - (p.flags & FL_ONGROUND);
 		t0 = E(p)->flags - (float)((int)E(p)->flags & (int)G->FL_ONGROUND_);
-		QSETF(p, fld::flags, 426634, t0);
+		Ent (p).set (&qfields::flags, t0);
 	}
 	// if(loud)
 	if (loud != 0.0f)
@@ -1218,13 +1243,14 @@ float VR_RagImpact_Stomp (int m, int p, float xSpeed)
 		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63959, "ragimpact stomp: %s (%.0f kg) knocked down, health %g: lande..."), QF(E(m)->classname), mass, E(m)->health, xSpeed, need, E(p)->velocity.z));
 	}
 	// return TRUE;
-	return QRET(G->TRUE_);
+	return G->TRUE_;
 }
 
 // vr_ragimpact.qc:507
 void VR_RagImpact_CrushPush (int m, int p, glm::vec3 xAt, float xSpeed)
 {
-	QCPP_ENTERF(9431, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_RagImpact_CrushPush, 2);
 	float v, mass, flung, b, d, f, t0;
 	glm::vec3 mid, out, at, away, v0;
 	// float v = min(VR_RIMP_PUSH_MOST, xSpeed * max(0, cvar_hget(cvarh_vr_ragimpact_crush_push)));
@@ -1234,7 +1260,7 @@ void VR_RagImpact_CrushPush (int m, int p, glm::vec3 xAt, float xSpeed)
 	if (v < 1.0f || !QBUILTINF(qb::isragdoll, m))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// vector mid = (m.absmin + m.absmax) * 0.5;
 	mid = (E(m)->absmin + E(m)->absmax) * 0.5f;
@@ -1275,7 +1301,7 @@ void VR_RagImpact_CrushPush (int m, int p, glm::vec3 xAt, float xSpeed)
 	b = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(b < 24.0f)) break;
 		// vector at = ragdollpoint(m, b, '0 0 0', 1);
 		at = QBUILTINV(qb::ragdollpoint, m, b, glm::vec3(0.0f, 0.0f, 0.0f), 1.0f);
@@ -1316,13 +1342,13 @@ void VR_RagImpact_CrushPush (int m, int p, glm::vec3 xAt, float xSpeed)
 		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63960, "ragimpact crush push: %s's part at %v down and out at %.0f u..."), QF(E(m)->classname), xAt, v, flung, v * G->VR_MELEE_POMMEL_SWORD_));
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_ragimpact.qc:556
 void VR_RagImpact_CrushSound (int m, float xPopped, float xSpeed, float xDamage, float xShare)
 {
-	QCPP_ENTERF(9432, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_RagImpact_CrushSound, 2);
 	float vol, least, t, t0, t1;
 	int ternary;
 	// if(xPopped)
@@ -1371,13 +1397,13 @@ void VR_RagImpact_CrushSound (int m, float xPopped, float xSpeed, float xDamage,
 		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63961, "ragimpact crush sound: %s, volume %.2f\n"), ternary, vol));
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_ragimpact.qc:585
 float VR_RagImpact_Crush (int p, float xSpeed, float xOnGround)
 {
-	QCPP_ENTERF(9433, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_RagImpact_Crush, 2);
 	float t3 = F(86414); // (read before written on a path: the VM's slot)
 	float k, least, crush, stomp, standingCrush, standing, bestDist, bestPiece, rank, m2u, speed, upright, bigKg, big, dmg, share, most, ternary, per, pop, t, ternary_77534, ternary_77535, hit, came, t0, t1;
 	int best, m, ternary_77538, ternary_77539, ternary_77540;
@@ -1401,7 +1427,7 @@ float VR_RagImpact_Crush (int p, float xSpeed, float xOnGround)
 	if ((!crush) && t1)
 	{
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// vector feet = p.origin + '0 0 1' * p.mins_z;
 	feet = E(p)->origin + (glm::vec3(0.0f, 0.0f, 1.0f) * E(p)->mins.z);
@@ -1421,7 +1447,7 @@ float VR_RagImpact_Crush (int p, float xSpeed, float xOnGround)
 	m = QBUILTINI(qb::findradius, feet, 128.0f);
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(m != G->world)) break;
 		// if(!(m.flags & FL_MONSTER) || !m.takedamage || m.vr_gib || m == p || (m.health <= 0 && !isragdoll(m)))
 		t0 = !(float)((int)E(m)->flags & (int)G->FL_MONSTER_);
@@ -1548,7 +1574,7 @@ float VR_RagImpact_Crush (int p, float xSpeed, float xOnGround)
 			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63964, "ragimpact: landed at %.0f u/s: no monster under your feet\n"), xSpeed));
 		}
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// float m2u = max(1, VRMetersToUnits());
 	F(OFS_RETURN) = qc::VRMetersToUnits();
@@ -1700,7 +1726,7 @@ float VR_RagImpact_Crush (int p, float xSpeed, float xOnGround)
 		hit = G->TRUE_;
 	}
 	// return hit;
-	return QRET(hit);
+	return hit;
 }
 } // namespace qc
 

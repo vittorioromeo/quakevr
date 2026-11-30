@@ -5,6 +5,7 @@
 #include "decls/vr.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -15,30 +16,6 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int classname = 28;
-constexpr int targetname = 91;
-constexpr int target = 90;
-constexpr int wait = 511;
-constexpr int delay = 512;
-constexpr int flags = 76;
-constexpr int health = 48;
-constexpr int th_stand = 462;
-constexpr int th_walk = 463;
-constexpr int th_run = 464;
-constexpr int th_die = 468;
-constexpr int movetarget = 516;
-constexpr int goalentity = 88;
-constexpr int think = 44;
-constexpr int noise = 101;
-constexpr int netname = 74;
-constexpr int armortype = 81;
-constexpr int armorvalue = 82;
-constexpr int vr_rn_rot = 1083;
-constexpr int vr_itemId = 119;
-constexpr int worldtype = 458;
-constexpr int healtype = 1086;
-constexpr int healamount = 1085;
-constexpr int nextthink = 46;
 } // namespace fld
 namespace qb
 {
@@ -46,6 +23,19 @@ constexpr int spawn = 13;
 constexpr int sprintf = 65;
 constexpr int remove = 14;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_Rules_PathCornerCase = 24754;
+constexpr int VR_Rules_PathCornerTest = 24755;
+constexpr int VR_RN_TestTouch = 24756;
+constexpr int VR_RN_TestItem = 24757;
+constexpr int VR_RN_TestArmor = 24758;
+constexpr int VR_RN_TestRot = 24759;
+constexpr int VR_RN_Test = 24760;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -54,7 +44,8 @@ namespace qc
 // vr_rules_test.qc:9
 float VR_Rules_PathCornerCase (int name, int touchfn)
 {
-	QCPP_ENTERF(24754, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Rules_PathCornerCase, 1);
 	float ok;
 	int t1 = I(88024); // (read before written on a path: the VM's slot)
 	int a, b, m, os, oo, ternary, ternary_77508, t0;
@@ -63,38 +54,38 @@ float VR_Rules_PathCornerCase (int name, int touchfn)
 	b = QBUILTINI(qb::spawn);
 	m = QBUILTINI(qb::spawn);
 	// a.classname = "path_corner";
-	QSETI(a, fld::classname, 839978, QSTR(55363, "path_corner"));
+	Ent (a).set (&qfields::classname, QSTR(55363, "path_corner"));
 	// a.targetname = "vr_rules_pc_a";
-	QSETI(a, fld::targetname, 839980, QSTR(76566, "vr_rules_pc_a"));
+	Ent (a).set (&qfields::targetname, QSTR(76566, "vr_rules_pc_a"));
 	// a.target = "vr_rules_pc_b";
-	QSETI(a, fld::target, 839982, QSTR(76567, "vr_rules_pc_b"));
+	Ent (a).set (&qfields::target, QSTR(76567, "vr_rules_pc_b"));
 	// a.wait = 1;
-	QSETF(a, fld::wait, 839984, 1.0f);
+	Ent (a).set (&qfields::wait, 1.0f);
 	// a.delay = 1;
-	QSETF(a, fld::delay, 839986, 1.0f);
+	Ent (a).set (&qfields::delay, 1.0f);
 	// b.classname = "path_corner";
-	QSETI(b, fld::classname, 839988, QSTR(55363, "path_corner"));
+	Ent (b).set (&qfields::classname, QSTR(55363, "path_corner"));
 	// b.targetname = "vr_rules_pc_b";
-	QSETI(b, fld::targetname, 839990, QSTR(76567, "vr_rules_pc_b"));
+	Ent (b).set (&qfields::targetname, QSTR(76567, "vr_rules_pc_b"));
 	// m.classname = "monster_wizard";
-	QSETI(m, fld::classname, 839992, QSTR(53633, "monster_wizard"));
+	Ent (m).set (&qfields::classname, QSTR(53633, "monster_wizard"));
 	// m.flags = FL_MONSTER | FL_FLY;
-	QSETF(m, fld::flags, 839994, 33.0f);
+	Ent (m).set (&qfields::flags, 33.0f);
 	// m.health = 80;
-	QSETF(m, fld::health, 839996, 80.0f);
+	Ent (m).set (&qfields::health, 80.0f);
 	// m.th_stand = wiz_stand1;
-	QSETI(m, fld::th_stand, 839998, G->wiz_stand1);
+	Ent (m).set (&qfields::th_stand, G->wiz_stand1);
 	// m.th_walk = wiz_walk1;
-	QSETI(m, fld::th_walk, 840000, G->wiz_walk1);
+	Ent (m).set (&qfields::th_walk, G->wiz_walk1);
 	// m.th_run = wiz_run1;
-	QSETI(m, fld::th_run, 840002, G->wiz_run1);
+	Ent (m).set (&qfields::th_run, G->wiz_run1);
 	// m.th_die = wiz_die;
-	QSETI(m, fld::th_die, 840004, G->wiz_die);
+	Ent (m).set (&qfields::th_die, G->wiz_die);
 	// m.goalentity = m.movetarget = a;
-	QSETI(m, fld::movetarget, 840006, a);
-	QSETI(m, fld::goalentity, 840008, a);
+	Ent (m).set (&qfields::movetarget, a);
+	Ent (m).set (&qfields::goalentity, a);
 	// m.think = SUB_Null;
-	QSETI(m, fld::think, 840010, G->SUB_Null);
+	Ent (m).set (&qfields::think, G->SUB_Null);
 	// entity os = self, oo = other;
 	os = G->self;
 	oo = G->other;
@@ -147,13 +138,14 @@ float VR_Rules_PathCornerCase (int name, int touchfn)
 	// remove(m);
 	QBUILTIN(qb::remove, m);
 	// return ok;
-	return QRET(ok);
+	return ok;
 }
 
 // vr_rules_test.qc:44
 void VR_Rules_PathCornerTest (int)
 {
-	QCPP_ENTERF(24755, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Rules_PathCornerTest, 3);
 	int g_;
 	// VR_Test_BeginFlags("rulespc", VR_TEST_LOUD);
 	qc::VR_Test_BeginFlags(QSTR(76573, "rulespc"), G->TRUE_);
@@ -164,15 +156,15 @@ void VR_Rules_PathCornerTest (int)
 	// entity g = spawn();
 	g_ = QBUILTINI(qb::spawn);
 	// g.classname = "vr_rules_test_monster";
-	QSETI(g_, fld::classname, 840065, QSTR(76576, "vr_rules_test_monster"));
+	Ent (g_).set (&qfields::classname, QSTR(76576, "vr_rules_test_monster"));
 	// g.th_stand = g.th_walk = g.th_run = SUB_Null;
-	QSETI(g_, fld::th_run, 840067, G->SUB_Null);
-	QSETI(g_, fld::th_walk, 840069, G->SUB_Null);
-	QSETI(g_, fld::th_stand, 840071, G->SUB_Null);
+	Ent (g_).set (&qfields::th_run, G->SUB_Null);
+	Ent (g_).set (&qfields::th_walk, G->SUB_Null);
+	Ent (g_).set (&qfields::th_stand, G->SUB_Null);
 	// VR_Test_Check(!VR_Rules_MonsterThCheck(g), "the guard names a NULL th_die (its QC error line above: expected)");
 	qc::VR_Test_Check(float(!qc::VR_Rules_MonsterThCheck(g_)), QSTR(76577, "the guard names a NULL th_die (its QC error line above: expe..."));
 	// g.th_die = SUB_Null;
-	QSETI(g_, fld::th_die, 840078, G->SUB_Null);
+	Ent (g_).set (&qfields::th_die, G->SUB_Null);
 	// VR_Test_Check(VR_Rules_MonsterThCheck(g), "the guard is quiet with all four set");
 	qc::VR_Test_Check(qc::VR_Rules_MonsterThCheck(g_), QSTR(76578, "the guard is quiet with all four set"));
 	// remove(g);
@@ -180,13 +172,13 @@ void VR_Rules_PathCornerTest (int)
 	// VR_Test_Verdict();
 	qc::VR_Test_Verdict();
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_rules_test.qc:69
 void VR_RN_TestTouch (int item, int p, int fn)
 {
-	QCPP_ENTERF(24756, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_RN_TestTouch, 5);
 	int os, oo;
 	// entity os = self, oo = other;
 	os = G->self;
@@ -202,42 +194,43 @@ void VR_RN_TestTouch (int item, int p, int fn)
 	// other = oo;
 	G->other = oo;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_rules_test.qc:80
 int VR_RN_TestItem (int cls_)
 {
-	QCPP_ENTERF(24757, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_RN_TestItem, 1);
 	int e;
 	// entity e = spawn();
 	e = QBUILTINI(qb::spawn);
 	// e.classname = cls;
-	QSETI(e, fld::classname, 840099, cls_);
+	Ent (e).set (&qfields::classname, cls_);
 	// e.noise = "items/armor1.wav";
-	QSETI(e, fld::noise, 840101, QSTR(53900, "items/armor1.wav"));
+	Ent (e).set (&qfields::noise, QSTR(53900, "items/armor1.wav"));
 	// e.netname = "silver key";
-	QSETI(e, fld::netname, 840103, QSTR(53971, "silver key"));
+	Ent (e).set (&qfields::netname, QSTR(53971, "silver key"));
 	// return e;
-	return QRET(e);
+	return e;
 }
 
 // vr_rules_test.qc:89
 float VR_RN_TestArmor (int p, float type, float have, float xType, float xValue)
 {
-	QCPP_ENTERF(24758, 8);
+	const FnFrame frame (fnum::VR_RN_TestArmor, 8);
 	// p.armortype = type;
-	QSETF(p, fld::armortype, 840106, type);
+	Ent (p).set (&qfields::armortype, type);
 	// p.armorvalue = have;
-	QSETF(p, fld::armorvalue, 840108, have);
+	Ent (p).set (&qfields::armorvalue, have);
 	// return VR_RN_ArmorTake(p, xType, xValue);
-	return QRET(qc::VR_RN_ArmorTake(p, xType, xValue));
+	return qc::VR_RN_ArmorTake(p, xType, xValue);
 }
 
 // vr_rules_test.qc:96
 void VR_RN_TestRot ()
 {
-	QCPP_ENTERF(24759, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_RN_TestRot, 2);
 	float cu, want, ternary, t0;
 	int p, ternary_77503;
 	// entity p = vr_rn_test_p;
@@ -268,9 +261,9 @@ void VR_RN_TestRot ()
 	QBUILTIN(qb::sprintf, QSTR(76579, "megahealth rot after 7.5 s: health %g (want %g: %s)"), E(p)->health, want, ternary_77503);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// p.health = 100;
-	QSETF(p, fld::health, 840139, 100.0f);
+	Ent (p).set (&qfields::health, 100.0f);
 	// p.vr_rn_rot = 0;
-	QSETF(p, fld::vr_rn_rot, 840141, 0.0f);
+	Ent (p).set (&qfields::vr_rn_rot, 0.0f);
 	// remove(vr_rn_test_m1);
 	QBUILTIN(qb::remove, G->vr_rn_test_m1);
 	// remove(vr_rn_test_m2);
@@ -282,13 +275,13 @@ void VR_RN_TestRot ()
 	// remove(self);
 	QBUILTIN(qb::remove, G->self);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_rules_test.qc:113
 void VR_RN_Test (int p)
 {
-	QCPP_ENTERF(24760, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_RN_Test, 3);
 	float cu, t, ternary_77503, ternary_77504, ternary_77505, ternary_77507, hadKey, keys, ternary_77512, ternary_77514, ternary_77515, ternary_77516, t0, t1;
 	int ternary, a, k1, k2, m, c;
 	// VR_Test_BeginFlags("rulesnum", VR_TEST_LOUD);
@@ -368,8 +361,8 @@ void VR_RN_Test (int p)
 	QBUILTIN(qb::sprintf, QSTR(76589, "red over green 300: %g (Copper keeps a quarter: 225)"), t);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// p.armortype = p.armorvalue = 0;
-	QSETF(p, fld::armorvalue, 840263, 0.0f);
-	QSETF(p, fld::armortype, 840265, 0.0f);
+	Ent (p).set (&qfields::armorvalue, 0.0f);
+	Ent (p).set (&qfields::armortype, 0.0f);
 	// entity a = VR_RN_TestItem(ITEM_NAME_ARMORINV);
 	a = qc::VR_RN_TestItem(G->ITEM_NAME_ARMORINV_);
 	// VR_RN_TestTouch(a, p, armor_touch);
@@ -396,8 +389,8 @@ void VR_RN_Test (int p)
 	// remove(a);
 	QBUILTIN(qb::remove, a);
 	// p.armortype = p.armorvalue = 0;
-	QSETF(p, fld::armorvalue, 840294, 0.0f);
-	QSETF(p, fld::armortype, 840296, 0.0f);
+	Ent (p).set (&qfields::armorvalue, 0.0f);
+	Ent (p).set (&qfields::armortype, 0.0f);
 	// VR_ItemUtil_EntDelItem(p, IID_ARMOR3);
 	qc::VR_ItemUtil_EntDelItem(p, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// float hadKey = VR_ItemUtil_EntHasItem(p, IID_KEY1);
@@ -408,8 +401,8 @@ void VR_RN_Test (int p)
 	k1 = qc::VR_RN_TestItem(QSTR(56869, "item_key1"));
 	k2 = qc::VR_RN_TestItem(QSTR(56869, "item_key1"));
 	// k1.vr_itemId = k2.vr_itemId = IID_KEY1;
-	QSETF(k2, fld::vr_itemId, 840314, G->AID_LAVA_NAILS_);
-	QSETF(k1, fld::vr_itemId, 840316, G->AID_LAVA_NAILS_);
+	Ent (k2).set (&qfields::vr_itemId, G->AID_LAVA_NAILS_);
+	Ent (k1).set (&qfields::vr_itemId, G->AID_LAVA_NAILS_);
 	// VR_RN_TestTouch(k1, p, key_touch);
 	qc::VR_RN_TestTouch(k1, p, G->key_touch);
 	// VR_RN_TestTouch(k2, p, key_touch);
@@ -434,7 +427,7 @@ void VR_RN_Test (int p)
 	// remove(k2);
 	QBUILTIN(qb::remove, k2);
 	// p.worldtype = 0;
-	QSETF(p, fld::worldtype, 840350, 0.0f);
+	Ent (p).set (&qfields::worldtype, 0.0f);
 	// if(!hadKey) VR_ItemUtil_EntDelItem(p, IID_KEY1);
 	if (!QI(hadKey))
 	{
@@ -443,9 +436,9 @@ void VR_RN_Test (int p)
 	// entity m = spawn();
 	m = QBUILTINI(qb::spawn);
 	// m.classname = "monster_army";
-	QSETI(m, fld::classname, 840358, QSTR(53651, "monster_army"));
+	Ent (m).set (&qfields::classname, QSTR(53651, "monster_army"));
 	// m.health = 30;
-	QSETF(m, fld::health, 840360, 30.0f);
+	Ent (m).set (&qfields::health, 30.0f);
 	// VR_RN_MonsterNumbers(m);
 	qc::VR_RN_MonsterNumbers(m);
 	// VR_Test_Check(m.health == (cu ? 35 : 30), sprintf("a grunt's health: %g", m.health));
@@ -462,9 +455,9 @@ void VR_RN_Test (int p)
 	QBUILTIN(qb::sprintf, QSTR(76592, "a grunt's health: %g"), E(m)->health);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// m.classname = "monster_knight";
-	QSETI(m, fld::classname, 840377, QSTR(53524, "monster_knight"));
+	Ent (m).set (&qfields::classname, QSTR(53524, "monster_knight"));
 	// m.health = 75;
-	QSETF(m, fld::health, 840379, 75.0f);
+	Ent (m).set (&qfields::health, 75.0f);
 	// VR_RN_MonsterNumbers(m);
 	qc::VR_RN_MonsterNumbers(m);
 	// VR_Test_Check(m.health == (cu ? 72 : 75), sprintf("a knight's health: %g", m.health));
@@ -481,7 +474,7 @@ void VR_RN_Test (int p)
 	QBUILTIN(qb::sprintf, QSTR(76593, "a knight's health: %g"), E(m)->health);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// m.health = 90;
-	QSETF(m, fld::health, 840396, 90.0f);
+	Ent (m).set (&qfields::health, 90.0f);
 	// VR_RN_MonsterNumbers(m);
 	qc::VR_RN_MonsterNumbers(m);
 	// VR_Test_Check(m.health == 90, "a knight with health of its own keeps it");
@@ -504,7 +497,7 @@ void VR_RN_Test (int p)
 	QBUILTIN(qb::sprintf, QSTR(76595, "the laser's damage: %g"), F(OFS_RETURN));
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// p.health = 100;
-	QSETF(p, fld::health, 840421, 100.0f);
+	Ent (p).set (&qfields::health, 100.0f);
 	// vr_rn_test_p = p;
 	G->vr_rn_test_p = p;
 	// vr_rn_test_m1 = VR_RN_TestItem("item_health");
@@ -512,11 +505,11 @@ void VR_RN_Test (int p)
 	// vr_rn_test_m2 = VR_RN_TestItem("item_health");
 	G->vr_rn_test_m2 = qc::VR_RN_TestItem(QSTR(54263, "item_health"));
 	// vr_rn_test_m1.healtype = vr_rn_test_m2.healtype = 2;
-	QSETF(G->vr_rn_test_m2, fld::healtype, 840430, 2.0f);
-	QSETF(G->vr_rn_test_m1, fld::healtype, 840432, 2.0f);
+	Ent (G->vr_rn_test_m2).set (&qfields::healtype, 2.0f);
+	Ent (G->vr_rn_test_m1).set (&qfields::healtype, 2.0f);
 	// vr_rn_test_m1.healamount = vr_rn_test_m2.healamount = 100;
-	QSETF(G->vr_rn_test_m2, fld::healamount, 840434, 100.0f);
-	QSETF(G->vr_rn_test_m1, fld::healamount, 840436, 100.0f);
+	Ent (G->vr_rn_test_m2).set (&qfields::healamount, 100.0f);
+	Ent (G->vr_rn_test_m1).set (&qfields::healamount, 100.0f);
 	// VR_RN_TestTouch(vr_rn_test_m1, p, health_touch);
 	qc::VR_RN_TestTouch(G->vr_rn_test_m1, p, G->health_touch);
 	// VR_RN_TestTouch(vr_rn_test_m2, p, health_touch);
@@ -528,13 +521,12 @@ void VR_RN_Test (int p)
 	// entity c = spawn();
 	c = QBUILTINI(qb::spawn);
 	// c.classname = "vr_rn_test";
-	QSETI(c, fld::classname, 840456, QSTR(76597, "vr_rn_test"));
+	Ent (c).set (&qfields::classname, QSTR(76597, "vr_rn_test"));
 	// c.think = VR_RN_TestRot;
-	QSETI(c, fld::think, 840458, G->VR_RN_TestRot);
+	Ent (c).set (&qfields::think, G->VR_RN_TestRot);
 	// c.nextthink = time + 7.5;
-	QSETF(c, fld::nextthink, 840461, G->time + 7.5f);
+	Ent (c).set (&qfields::nextthink, G->time + 7.5f);
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

@@ -9,6 +9,7 @@
 #include "decls/vr_wpnholster.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -20,7 +21,6 @@ constexpr int vr_ddt_uid = 23815;
 } // namespace g
 namespace fld
 {
-constexpr int health = 48;
 constexpr int classname = 28;
 } // namespace fld
 namespace qb
@@ -31,6 +31,19 @@ constexpr int find = 17;
 constexpr int bprint = 21;
 constexpr int cvar_set = 49;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_DDT_Holster = 9640;
+constexpr int VR_DDT_Weapon = 9641;
+constexpr int VR_DDT_Flags = 9642;
+constexpr int VR_DDT_Arm = 9643;
+constexpr int VR_DDT_KillAndCheck = 9644;
+constexpr int VR_DeathDropTest_Run = 9645;
+constexpr int VR_DeathDropTest_Frame = 9646;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -145,74 +158,77 @@ void ArrayGet_vr_ddt_uid (float __indexg)
 // vr_deathdrop_test.qc:15
 float VR_DDT_Holster (float s)
 {
-	QCPP_ENTERF(9640, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_DDT_Holster, 2);
 	// if(s == 2) { return QVR_HS_LEFT_SHOULDER_HOLSTER; }
 	if (s == 2.0f)
 	{
-		return QRET(G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		return G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 	}
 	// if(s == 3) { return QVR_HS_RIGHT_SHOULDER_HOLSTER; }
 	if (s == 3.0f)
 	{
-		return QRET(G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		return G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
 	}
 	// if(s == 4) { return QVR_HS_LEFT_HIP_HOLSTER; }
 	if (s == 4.0f)
 	{
-		return QRET(G->AID_LAVA_NAILS_);
+		return G->AID_LAVA_NAILS_;
 	}
 	// if(s == 5) { return QVR_HS_RIGHT_HIP_HOLSTER; }
 	if (s == 5.0f)
 	{
-		return QRET(G->QVR_HS_RIGHT_HIP_HOLSTER_);
+		return G->QVR_HS_RIGHT_HIP_HOLSTER_;
 	}
 	// if(s == 6) { return QVR_HS_LEFT_UPPER_HOLSTER; }
 	if (s == 6.0f)
 	{
-		return QRET(G->FL_CLIENT_);
+		return G->FL_CLIENT_;
 	}
 	// return QVR_HS_RIGHT_UPPER_HOLSTER;
-	return QRET(G->QVR_HS_RIGHT_UPPER_HOLSTER_);
+	return G->QVR_HS_RIGHT_UPPER_HOLSTER_;
 }
 
 // vr_deathdrop_test.qc:26
 float VR_DDT_Weapon (float s)
 {
-	QCPP_ENTERF(9641, 2);
+	const FnFrame frame (fnum::VR_DDT_Weapon, 2);
 	float ternary;
 	// return s == 6 ? WID_SHOTGUN : WID_SWORD;
 	if (s == 6.0f)
 	{
 		ternary = 4.0f;
-		return QRET(ternary);
+		return ternary;
 	}
 	ternary = 13.0f;
-	return QRET(ternary);
+	return ternary;
 }
 
 // vr_deathdrop_test.qc:32
 float VR_DDT_Flags (float s)
 {
-	QCPP_ENTERF(9642, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_DDT_Flags, 2);
 	// if(s >= 6) { return 0; }
 	if (s >= 6.0f)
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if(s == 1) { return VR_ADMelee_Flags(VR_SWORDKIND_DAGGER) | QVR_WPNFLAG_REVGRIP; }
 	if (s == 1.0f)
 	{
 		F(OFS_RETURN) = qc::VR_ADMelee_Flags(G->IID_EMPATHY_SHIELDS_);
-		return QRET((float)((int)F(OFS_RETURN) | (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_));
+		return (float)((int)F(OFS_RETURN) | (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_);
 	}
 	// return VR_ADMelee_Flags(VR_SWORDKIND_DAGGER);
-	return QRET(qc::VR_ADMelee_Flags(G->IID_EMPATHY_SHIELDS_));
+	return qc::VR_ADMelee_Flags(G->IID_EMPATHY_SHIELDS_);
 }
 
 // vr_deathdrop_test.qc:40
 void VR_DDT_Arm (int p)
 {
-	QCPP_ENTERF(9643, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_DDT_Arm, 4);
 	float s, hs, wid, ternary;
 	int oself, r;
 	// entity oself = self;
@@ -234,7 +250,7 @@ void VR_DDT_Arm (int p)
 	// while(s < 8)
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(s < 8.0f)) break;
 		// float hs = VR_DDT_Holster(s);
 		hs = qc::VR_DDT_Holster(s);
@@ -270,13 +286,13 @@ void VR_DDT_Arm (int p)
 	// self = oself;
 	G->self = oself;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_deathdrop_test.qc:65
 void VR_DDT_KillAndCheck (int p, int who)
 {
-	QCPP_ENTERF(9644, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_DDT_KillAndCheck, 2);
 	float s, want, rev;
 	int t1 = I(77513); // (read before written on a path: the VM's slot)
 	int oself, w, hit, from, ternary, ternary_77507, what, ternary_77511, t0;
@@ -287,7 +303,7 @@ void VR_DDT_KillAndCheck (int p, int who)
 	// self = p;
 	G->self = p;
 	// p.health = 0;
-	QSETF(p, fld::health, 440178, 0.0f);
+	Ent (p).set (&qfields::health, 0.0f);
 	// PlayerDie();
 	qc::PlayerDie();
 	// self = oself;
@@ -297,7 +313,7 @@ void VR_DDT_KillAndCheck (int p, int who)
 	// while(s < 8)
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(s < 8.0f)) break;
 		// entity w = find(world, classname, "thrown_weapon");
 		w = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53762, "thrown_weapon"));
@@ -306,7 +322,7 @@ void VR_DDT_KillAndCheck (int p, int who)
 		// while(w)
 		for (;;)
 		{
-			QCPP_LOOP(1);
+			frame.loop (1);
 			if (!w) break;
 			// if(w.vr_drop_born == time && w.weaponinst.wi_uid == vr_ddt_uid[s])
 			t0 = QI(E(w)->vr_drop_born == G->time);
@@ -463,13 +479,13 @@ void VR_DDT_KillAndCheck (int p, int who)
 	QBUILTIN(qb::sprintf, QSTR(64275, "%s: the dead one's records moved to the drops (none left on ..."), who);
 	qc::VR_Test_Check(QF(t0), QI(F(OFS_RETURN)));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_deathdrop_test.qc:113
 void VR_DeathDropTest_Run ()
 {
-	QCPP_ENTERF(9645, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_DeathDropTest_Run, 4);
 	float f;
 	int pl, bot;
 	// entity pl = self;
@@ -499,13 +515,13 @@ void VR_DeathDropTest_Run ()
 	// VR_Test_Verdict();
 	qc::VR_Test_Verdict();
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_deathdrop_test.qc:131
 void VR_DeathDropTest_Frame ()
 {
-	QCPP_ENTERF(9646, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_DeathDropTest_Frame, 2);
 	float ask;
 	int oself;
 	// float ask = cvar_hget(cvarh_vr_dm_test);
@@ -518,7 +534,7 @@ void VR_DeathDropTest_Frame ()
 		if (I(OFS_RETURN) == G->world)
 		{
 			// return; // (kept until the player is in)
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// cvar_set("vr_dm_test", "0");
 		QBUILTIN(qb::cvar_set, QSTR(51903, "vr_dm_test"), QSTR(53525, "0"));
@@ -532,7 +548,6 @@ void VR_DeathDropTest_Frame ()
 		G->self = oself;
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

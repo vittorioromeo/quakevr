@@ -6,6 +6,7 @@
 #include "decls/vr_stealth.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -19,6 +20,16 @@ namespace qb
 {
 constexpr int makevectors = 2;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int point_visible = 8292;
+constexpr int bbox_visible = 8293;
+constexpr int infront_v = 8294;
+constexpr int canSee = 8295;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -27,14 +38,15 @@ namespace qc
 // honey_ai.qc:10
 float point_visible (glm::vec3 spot1, glm::vec3 spot2)
 {
-	QCPP_ENTERF(8292, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::point_visible, 5);
 	// VR_Stealth_Line(spot1, spot2, TRUE, self); // QVR: and grates, fences, glass under the stealth rules (vr_stealth.qc)
 	qc::VR_Stealth_Line(spot1, spot2, G->TRUE_, G->self);
 	// if(trace_inopen && trace_inwater)
 	if (G->trace_inopen && G->trace_inwater)
 	{
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if(trace_fraction == 1)
 	if (G->trace_fraction == 1.0f)
@@ -42,16 +54,16 @@ float point_visible (glm::vec3 spot1, glm::vec3 spot2)
 		// visible_distance = vlen(spot2 - spot1);
 		G->visible_distance = qbi::vlen(spot2 - spot1);
 		// return TRUE;
-		return QRET(G->TRUE_);
+		return G->TRUE_;
 	}
 	// return FALSE;
-	return QRET(0.0f);
+	return 0.0f;
 }
 
 // honey_ai.qc:39
 float bbox_visible (int client, glm::vec3 spot2)
 {
-	QCPP_ENTERF(8293, 14);
+	const FnFrame frame (fnum::bbox_visible, 14);
 	float res, bbox_scale;
 	glm::vec3 spot1, bboxspot;
 	// float bbox_scale = 1.25;
@@ -69,7 +81,7 @@ float bbox_visible (int client, glm::vec3 spot2)
 	// if(res) return res;
 	if (res != 0.0f)
 	{
-		return QRET(res);
+		return res;
 	}
 	// bboxspot_x = spot1_x + client.mins_x * bbox_scale;
 	bboxspot.x = spot1.x + (E(client)->mins.x * bbox_scale);
@@ -82,7 +94,7 @@ float bbox_visible (int client, glm::vec3 spot2)
 	// if(res) return res;
 	if (res != 0.0f)
 	{
-		return QRET(res);
+		return res;
 	}
 	// bboxspot_x = spot1_x + client.maxs_x * bbox_scale;
 	bboxspot.x = spot1.x + (E(client)->maxs.x * bbox_scale);
@@ -95,7 +107,7 @@ float bbox_visible (int client, glm::vec3 spot2)
 	// if(res) return res;
 	if (res != 0.0f)
 	{
-		return QRET(res);
+		return res;
 	}
 	// bboxspot_x = spot1_x + client.mins_x * bbox_scale;
 	bboxspot.x = spot1.x + (E(client)->mins.x * bbox_scale);
@@ -108,38 +120,41 @@ float bbox_visible (int client, glm::vec3 spot2)
 	// if(res) return res;
 	if (res != 0.0f)
 	{
-		return QRET(res);
+		return res;
 	}
 	// return FALSE;
-	return QRET(0.0f);
+	return 0.0f;
 }
 
 // honey_ai.qc:82
 float infront_v (glm::vec3 targ)
 {
-	QCPP_ENTERF(8294, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::infront_v, 2);
+	const Ent self = game::self ();
 	float dot;
 	glm::vec3 vec;
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, E(G->self)->angles);
+	QBUILTIN(qb::makevectors, self->angles);
 	// vec = normalize(targ - self.origin);
-	vec = qbi::normalize(targ - E(G->self)->origin);
+	vec = qbi::normalize(targ - self->origin);
 	// dot = vec * v_forward;
 	dot = qdot(vec, G->v_forward);
 	// if(dot > 0.4)
 	if (dot > 0.400000006f)
 	{
 		// return TRUE;
-		return QRET(G->TRUE_);
+		return G->TRUE_;
 	}
 	// return FALSE;
-	return QRET(0.0f);
+	return 0.0f;
 }
 
 // honey_ai.qc:106
 float canSee (int src, int targ)
 {
-	QCPP_ENTERF(8295, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::canSee, 5);
 	float res;
 	int oself;
 	bool t0;
@@ -164,7 +179,7 @@ float canSee (int src, int targ)
 	}
 	G->self = oself;
 	// return res;
-	return QRET(res);
+	return res;
 }
 } // namespace qc
 

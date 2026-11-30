@@ -5,6 +5,7 @@
 #include "decls/frikbot.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -17,6 +18,12 @@ namespace fld
 namespace qb
 {
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int Honey_UpdateSecrets = 8302;
+} // namespace fnum
+using game::FnFrame;
 } // namespace
 
 namespace qc
@@ -25,7 +32,8 @@ namespace qc
 // honey_client.qc:2
 void Honey_UpdateSecrets ()
 {
-	QCPP_ENTERF(8302, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::Honey_UpdateSecrets, 3);
 	// WriteByte(MSG_ALL, SVC_UPDATESTAT);
 	F(OFS_PARM0) = G->VR_ATT_DAGGER_;
 	F(OFS_PARM1) = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
@@ -39,7 +47,6 @@ void Honey_UpdateSecrets ()
 	F(OFS_PARM1) = G->total_secrets;
 	QCPP_CALL(394816, 2, qct::WriteLong);
 	// }
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

@@ -7,6 +7,7 @@
 #include "decls/vr_reload.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -19,6 +20,14 @@ namespace fld
 namespace qb
 {
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_RunStartGun_Choice = 2955;
+constexpr int VR_RunStartMelee_Choice = 2956;
+constexpr int VR_RunStartWeapon_NewParms = 2957;
+} // namespace fnum
+using game::FnFrame;
 } // namespace
 
 namespace qc
@@ -27,32 +36,35 @@ namespace qc
 // vr_run_startgun.qc:25
 float VR_RunStartGun_Choice ()
 {
-	QCPP_ENTERF(2955, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_RunStartGun_Choice, 2);
 	bool t0;
 	// if(cvar_hget(cvarh_vr_run_meleeonly)) return RUN_SG_NOTHING;
 	t0 = qbi::cvar_hget(G->cvarh_vr_run_meleeonly) != 0.0f;
 	if (t0)
 	{
-		return QRET(G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		return G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 	}
 	// return cvar_hget(cvarh_vr_run_startgun);
-	return QRET(qbi::cvar_hget(G->cvarh_vr_run_startgun));
+	return qbi::cvar_hget(G->cvarh_vr_run_startgun);
 }
 
 // vr_run_startgun.qc:31
 float VR_RunStartMelee_Choice ()
 {
-	QCPP_ENTERF(2956, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_RunStartMelee_Choice, 2);
 	// return cvar_hget(cvarh_vr_run_startmelee);
 	F(OFS_PARM0) = G->cvarh_vr_run_startmelee;
 	QCPP_BUILTIN(203246, 1, 241); // cvar_hget
-	return QRET(F(OFS_RETURN));
+	return F(OFS_RETURN);
 }
 
 // vr_run_startgun.qc:36
 void VR_RunStartWeapon_NewParms ()
 {
-	QCPP_ENTERF(2957, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_RunStartWeapon_NewParms, 1);
 	float g_, m, items, t0;
 	bool t1;
 	// float g = VR_RunStartGun_Choice();
@@ -62,7 +74,7 @@ void VR_RunStartWeapon_NewParms ()
 	// if(g == RUN_SG_SHOTGUN && m == RUN_SM_AXE) return;
 	if ((g_ == G->cVR_OffHand) && (m == G->cVR_OffHand))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(g != RUN_SG_SHOTGUN)
 	if (g_ != G->cVR_OffHand)
@@ -135,7 +147,7 @@ void VR_RunStartWeapon_NewParms ()
 		// parm13 = WID_AXE;
 		G->parm13 = 2.0f;
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(m == RUN_SM_DAGGER)
 	if (m == G->TRUE_)
@@ -147,7 +159,7 @@ void VR_RunStartWeapon_NewParms ()
 		// parm17 = parm17 | HIP_IT_SWORD;
 		G->parm17 = (float)((int)G->parm17 | (int)G->FL_MONSTER_);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(m == RUN_SM_SPEAR)
 	if (m == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
@@ -159,12 +171,11 @@ void VR_RunStartWeapon_NewParms ()
 		// parm17 = parm17 | HIP_IT_SWORD;
 		G->parm17 = (float)((int)G->parm17 | (int)G->FL_MONSTER_);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// parm13 = WID_FIST; // (nothing: bare fists)
 	G->parm13 = 0.0f;
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

@@ -5,6 +5,7 @@
 #include "decls/vr_util.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -15,9 +16,6 @@ constexpr int vr_itemutil_category = 5610;
 } // namespace g
 namespace fld
 {
-constexpr int items = 58;
-constexpr int hipnotic_items = 2745;
-constexpr int rogue_items = 2786;
 } // namespace fld
 namespace qb
 {
@@ -26,6 +24,21 @@ constexpr int error = 9;
 constexpr int bprint = 21;
 constexpr int ftos = 23;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_ItemUtil_Impl_PrintInvalidItemId = 911;
+constexpr int VR_ItemUtil_Impl_PrintInvalidItemCategory = 912;
+constexpr int VR_ItemUtil_Impl_ItemIdToFlag = 913;
+constexpr int VR_ItemUtil_ItemIdToItemCategory = 914;
+constexpr int VR_ItemUtil_EntHasItem = 915;
+constexpr int VR_ItemUtil_EntSetItem = 916;
+constexpr int VR_ItemUtil_EntAddItem = 917;
+constexpr int VR_ItemUtil_EntDelItem = 918;
+constexpr int VR_ItemUtil_EntClearItems = 919;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -645,7 +658,8 @@ void ArrayGet_vr_itemutil_category (float __indexg)
 // vr_itemutil.qc:9
 void VR_ItemUtil_Impl_PrintInvalidItemId (int xFnName, float xItemId)
 {
-	QCPP_ENTERF(911, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_ItemUtil_Impl_PrintInvalidItemId, 2);
 	// bprint("`");
 	QBUILTIN(qb::bprint, QSTR(54072, "`"));
 	// bprint(xFnName);
@@ -657,13 +671,13 @@ void VR_ItemUtil_Impl_PrintInvalidItemId (int xFnName, float xItemId)
 	// bprint("'\n");
 	QBUILTIN(qb::bprint, QSTR(54074, "'\n"));
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_itemutil.qc:18
 void VR_ItemUtil_Impl_PrintInvalidItemCategory (int xFnName, float xItemId)
 {
-	QCPP_ENTERF(912, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_ItemUtil_Impl_PrintInvalidItemCategory, 2);
 	// bprint("`");
 	QBUILTIN(qb::bprint, QSTR(54072, "`"));
 	// bprint(xFnName);
@@ -675,51 +689,53 @@ void VR_ItemUtil_Impl_PrintInvalidItemCategory (int xFnName, float xItemId)
 	// bprint("'\n");
 	QBUILTIN(qb::bprint, QSTR(54074, "'\n"));
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_itemutil.qc:161
 float VR_ItemUtil_Impl_ItemIdToFlag (float xItemId)
 {
-	QCPP_ENTERF(913, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_ItemUtil_Impl_ItemIdToFlag, 4);
 	// if(xItemId < IID_ARMOR1 || xItemId > IID_LAST)
 	if ((xItemId < G->TRUE_) || (xItemId > G->IID_LAST_))
 	{
 		// VR_ItemUtil_Impl_PrintInvalidItemId("VR_ItemUtil_Impl_ItemIdToFlag", xItemId);
 		qc::VR_ItemUtil_Impl_PrintInvalidItemId(QSTR(54076, "VR_ItemUtil_Impl_ItemIdToFlag"), xItemId);
 		// return 0;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// return vr_itemutil_flag[xItemId];
-	return QRET((qc::ArrayGet_vr_itemutil_flag(xItemId), F(OFS_RETURN)));
+	return (qc::ArrayGet_vr_itemutil_flag(xItemId), F(OFS_RETURN));
 }
 
 // vr_itemutil.qc:178
 float VR_ItemUtil_ItemIdToItemCategory (float xItemId)
 {
-	QCPP_ENTERF(914, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_ItemUtil_ItemIdToItemCategory, 4);
 	// if(xItemId < IID_ARMOR1 || xItemId > IID_LAST)
 	if ((xItemId < G->TRUE_) || (xItemId > G->IID_LAST_))
 	{
 		// VR_ItemUtil_Impl_PrintInvalidItemId("VR_ItemUtil_ItemIdToItemCategory", xItemId);
 		qc::VR_ItemUtil_Impl_PrintInvalidItemId(QSTR(54078, "VR_ItemUtil_ItemIdToItemCategory"), xItemId);
 		// return IID_CATEGORY_INVALID;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// return vr_itemutil_category[xItemId];
-	return QRET((qc::ArrayGet_vr_itemutil_category(xItemId), F(OFS_RETURN)));
+	return (qc::ArrayGet_vr_itemutil_category(xItemId), F(OFS_RETURN));
 }
 
 // vr_itemutil.qc:188
 float VR_ItemUtil_EntHasItem (int xEnt, float xItemId)
 {
-	QCPP_ENTERF(915, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_ItemUtil_EntHasItem, 2);
 	float itemCategory, itemFlag, t6;
 	// if(!VR_Pack_ItemAvailable(xItemId)) { return FALSE; }
 	t6 = qc::VR_Pack_ItemAvailable(xItemId);
 	if (!QI(t6))
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// itemCategory = VR_ItemUtil_ItemIdToItemCategory(xItemId);
 	itemCategory = qc::VR_ItemUtil_ItemIdToItemCategory(xItemId);
@@ -729,30 +745,31 @@ float VR_ItemUtil_EntHasItem (int xEnt, float xItemId)
 	if (itemCategory == G->TRUE_)
 	{
 		// return VRHasBit(xEnt.items, itemFlag);
-		return QRET(!(!(float)((int)E(xEnt)->items & (int)itemFlag)));
+		return !(!(float)((int)E(xEnt)->items & (int)itemFlag));
 	}
 	// if(itemCategory == IID_CATEGORY_HIPNOTIC_ITEMS)
 	if (itemCategory == G->VR_ATT_DAGGER_)
 	{
 		// return VRHasBit(xEnt.hipnotic_items, itemFlag);
-		return QRET(!(!(float)((int)E(xEnt)->hipnotic_items & (int)itemFlag)));
+		return !(!(float)((int)E(xEnt)->hipnotic_items & (int)itemFlag));
 	}
 	// if(itemCategory == IID_CATEGORY_ROGUE_ITEMS)
 	if (itemCategory == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
 		// return VRHasBit(xEnt.rogue_items, itemFlag);
-		return QRET(!(!(float)((int)E(xEnt)->rogue_items & (int)itemFlag)));
+		return !(!(float)((int)E(xEnt)->rogue_items & (int)itemFlag));
 	}
 	// xItemId);
 	qc::VR_ItemUtil_Impl_PrintInvalidItemCategory(QSTR(54080, "VR_ItemUtil_EntHasItem"), xItemId);
 	// return FALSE;
-	return QRET(0.0f);
+	return 0.0f;
 }
 
 // vr_itemutil.qc:217
 void VR_ItemUtil_EntSetItem (int xEnt, float xItemId, float xOwned)
 {
-	QCPP_ENTERF(916, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_ItemUtil_EntSetItem, 2);
 	float itemCategory, itemFlag, t0;
 	// if(xOwned && !VR_Pack_ItemAvailable(xItemId)) { return; }
 	t0 = xOwned != 0.0f;
@@ -762,7 +779,7 @@ void VR_ItemUtil_EntSetItem (int xEnt, float xItemId, float xOwned)
 	}
 	if (xOwned && t0)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// itemCategory = VR_ItemUtil_ItemIdToItemCategory(xItemId);
 	itemCategory = qc::VR_ItemUtil_ItemIdToItemCategory(xItemId);
@@ -773,66 +790,64 @@ void VR_ItemUtil_EntSetItem (int xEnt, float xItemId, float xOwned)
 	{
 		// xEnt.items = VRSetBit(xEnt.items, itemFlag, xOwned);
 		F(OFS_RETURN) = qc::VRSetBit(E(xEnt)->items, itemFlag, xOwned);
-		QSETF(xEnt, fld::items, 101894, F(OFS_RETURN));
+		Ent (xEnt).set (&qfields::items, F(OFS_RETURN));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(itemCategory == IID_CATEGORY_HIPNOTIC_ITEMS)
 	if (itemCategory == G->VR_ATT_DAGGER_)
 	{
 		// xEnt.hipnotic_items = VRSetBit(xEnt.hipnotic_items, itemFlag, xOwned);
 		F(OFS_RETURN) = qc::VRSetBit(E(xEnt)->hipnotic_items, itemFlag, xOwned);
-		QSETF(xEnt, fld::hipnotic_items, 101903, F(OFS_RETURN));
+		Ent (xEnt).set (&qfields::hipnotic_items, F(OFS_RETURN));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(itemCategory == IID_CATEGORY_ROGUE_ITEMS)
 	if (itemCategory == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
 		// xEnt.rogue_items = VRSetBit(xEnt.rogue_items, itemFlag, xOwned);
 		F(OFS_RETURN) = qc::VRSetBit(E(xEnt)->rogue_items, itemFlag, xOwned);
-		QSETF(xEnt, fld::rogue_items, 101912, F(OFS_RETURN));
+		Ent (xEnt).set (&qfields::rogue_items, F(OFS_RETURN));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// xItemId);
 	qc::VR_ItemUtil_Impl_PrintInvalidItemCategory(QSTR(54081, "VR_ItemUtil_EntSetItem"), xItemId);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_itemutil.qc:246
 void VR_ItemUtil_EntAddItem (int xEnt, float xItemId)
 {
-	QCPP_ENTERF(917, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_ItemUtil_EntAddItem, 4);
 	// VR_ItemUtil_EntSetItem(xEnt, xItemId, TRUE);
 	qc::VR_ItemUtil_EntSetItem(xEnt, xItemId, G->TRUE_);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_itemutil.qc:251
 void VR_ItemUtil_EntDelItem (int xEnt, float xItemId)
 {
-	QCPP_ENTERF(918, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_ItemUtil_EntDelItem, 4);
 	// VR_ItemUtil_EntSetItem(xEnt, xItemId, FALSE);
 	qc::VR_ItemUtil_EntSetItem(xEnt, xItemId, G->cVR_OffHand);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_itemutil.qc:256
 void VR_ItemUtil_EntClearItems (int xEnt)
 {
-	QCPP_ENTERF(919, 7);
+	const FnFrame frame (fnum::VR_ItemUtil_EntClearItems, 7);
 	// xEnt.items = 0;
-	QSETF(xEnt, fld::items, 101929, 0.0f);
+	Ent (xEnt).set (&qfields::items, 0.0f);
 	// xEnt.hipnotic_items = 0;
-	QSETF(xEnt, fld::hipnotic_items, 101931, 0.0f);
+	Ent (xEnt).set (&qfields::hipnotic_items, 0.0f);
 	// xEnt.rogue_items = 0;
-	QSETF(xEnt, fld::rogue_items, 101933, 0.0f);
+	Ent (xEnt).set (&qfields::rogue_items, 0.0f);
 	// }
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

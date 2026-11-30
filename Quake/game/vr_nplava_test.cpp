@@ -9,6 +9,7 @@
 #include "decls/weapons.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -20,10 +21,6 @@ namespace g
 namespace fld
 {
 constexpr int classname = 28;
-constexpr int vr_npl_seen = 4270;
-constexpr int ammo_nails = 55;
-constexpr int ammo_lava_nails = 2787;
-constexpr int flags = 76;
 } // namespace fld
 namespace qb
 {
@@ -34,6 +31,22 @@ constexpr int cvar_set = 49;
 constexpr int remove = 14;
 constexpr int dprint = 22;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_NPL_Next = 21645;
+constexpr int VR_NPL_End = 21646;
+constexpr int VR_NPL_Press = 21647;
+constexpr int VR_NPL_NewMag = 21648;
+constexpr int VR_NPL_Give = 21649;
+constexpr int VR_NPL_Total = 21650;
+constexpr int VR_NPL_Ready = 21651;
+constexpr int VR_NPL_Frame = 21652;
+constexpr int VR_NPL_Begin = 21653;
+constexpr int VR_NPL_Tick = 21654;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -42,17 +55,18 @@ namespace qc
 // vr_nplava_test.qc:21
 void VR_NPL_Next ()
 {
-	QCPP_ENTERF(21645, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_NPL_Next, 3);
 	// void() VR_NPL_Next = { vr_npl_step++; vr_npl_frames = 0; };
 	G->vr_npl_step = G->vr_npl_step + 1.0f;
 	G->vr_npl_frames = 0.0f;
-	QCPP_LEAVE(); return;
 }
 
 // vr_nplava_test.qc:24
 void VR_NPL_End ()
 {
-	QCPP_ENTERF(21646, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_NPL_End, 2);
 	// VR_NPT_Trigger(0);
 	F(OFS_PARM0) = 0.0f;
 	QCPP_CALL(772210, 1, qct::VR_NPT_Trigger);
@@ -83,13 +97,13 @@ void VR_NPL_End ()
 	// vr_npl_on = FALSE;
 	G->vr_npl_on = G->cVR_OffHand;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_nplava_test.qc:37
 void VR_NPL_Press (float xFrame)
 {
-	QCPP_ENTERF(21647, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_NPL_Press, 2);
 	// if(vr_npl_flat)
 	if (G->vr_npl_flat != 0.0f)
 	{
@@ -104,7 +118,7 @@ void VR_NPL_Press (float xFrame)
 			QBUILTIN(qb::localcmd, QSTR(75345, "vr_mock_key n up\n"));
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(xFrame == 1) localcmd("vr_mock_hand_to off wbutton front 6\n");
 	if (xFrame == 1.0f)
@@ -117,32 +131,32 @@ void VR_NPL_Press (float xFrame)
 		QBUILTIN(qb::localcmd, QSTR(75347, "vr_mock_hand_to off wbutton front 1\n"));
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_nplava_test.qc:52
 int VR_NPL_NewMag (float xMark)
 {
-	QCPP_ENTERF(21648, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_NPL_NewMag, 4);
 	int e;
 	// entity e = find(world, classname, VR_RELOAD_MAGCLASS);
 	e = QBUILTINI(qb::find, G->world, fld::classname, G->VR_RELOAD_MAGCLASS_);
 	// while(e)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// if(xMark) { e.vr_npl_seen = TRUE; }
 		if (xMark != 0.0f)
 		{
-			QSETF(e, fld::vr_npl_seen, 772258, G->TRUE_);
+			Ent (e).set (&qfields::vr_npl_seen, G->TRUE_);
 			// else if(e.vr_ammo_wid == WID_NAILPISTOL && !e.vr_npl_seen) { return e; }
 		}
 		else
 		{
 			if (E(e)->vr_ammo_wid == 29.0f && !E(e)->vr_npl_seen)
 			{
-				return QRET(e);
+				return e;
 			}
 			// e = find(e, classname, VR_RELOAD_MAGCLASS);
 		}
@@ -150,13 +164,14 @@ int VR_NPL_NewMag (float xMark)
 	}
 	// }
 	// return world;
-	return QRET(G->world);
+	return G->world;
 }
 
 // vr_nplava_test.qc:65
 void VR_NPL_Give ()
 {
-	QCPP_ENTERF(21649, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_NPL_Give, 4);
 	int p, os;
 	// entity p = vr_npt_player;
 	p = G->vr_npt_player;
@@ -174,17 +189,17 @@ void VR_NPL_Give ()
 	// self = os;
 	G->self = os;
 	// p.ammo_nails = 50;
-	QSETF(p, fld::ammo_nails, 772292, 50.0f);
+	Ent (p).set (&qfields::ammo_nails, 50.0f);
 	// p.ammo_lava_nails = 30;
-	QSETF(p, fld::ammo_lava_nails, 772294, 30.0f);
+	Ent (p).set (&qfields::ammo_lava_nails, 30.0f);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_nplava_test.qc:79
 float VR_NPL_Total (float xAid)
 {
-	QCPP_ENTERF(21650, 9);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_NPL_Total, 9);
 	float aid, clip, ternary, ternary_77504, t0, t2, t5;
 	int p;
 	// entity p = vr_npt_player;
@@ -214,13 +229,14 @@ float VR_NPL_Total (float xAid)
 	{
 		ternary_77504 = 0.0f;
 	}
-	return QRET(t5 + ternary_77504);
+	return t5 + ternary_77504;
 }
 
 // vr_nplava_test.qc:90
 float VR_NPL_Ready ()
 {
-	QCPP_ENTERF(21651, 8);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_NPL_Ready, 8);
 	float flags, aid, n, t0, t2;
 	int p;
 	// entity p = vr_npt_player;
@@ -232,7 +248,7 @@ float VR_NPL_Ready ()
 	if (!G->vr_npl_flat || (qc::VRGetEntWeaponClip(p, G->TRUE_) >= 1.0f && !(float)((int)flags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_)))
 	{
 		// return TRUE;
-		return QRET(G->TRUE_);
+		return G->TRUE_;
 	}
 	// VR_Test_Check((flags & QVR_WPNFLAG_NOMAG) != 0, "flat play: N ejected the magazine (the gun empty)");
 	qc::VR_Test_Check(float((float)((int)flags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f), QSTR(75348, "flat play: N ejected the magazine (the gun empty)"));
@@ -250,13 +266,14 @@ float VR_NPL_Ready ()
 	// VRSetEntWeaponFlags(p, cVR_MainHand, flags - QVR_WPNFLAG_NOMAG);
 	qc::VRSetEntWeaponFlags(p, G->TRUE_, flags - G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
 	// return FALSE;
-	return QRET(0.0f);
+	return 0.0f;
 }
 
 // vr_nplava_test.qc:107
 void VR_NPL_Frame ()
 {
-	QCPP_ENTERF(21652, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_NPL_Frame, 4);
 	float t5 = F(77514); // (read before written on a path: the VM's slot)
 	float lava, ph, shots, each, dealt, t0, t2, t3, t4, t6, t8;
 	int p, ternary, os1, ternary_77503, r;
@@ -273,7 +290,7 @@ void VR_NPL_Frame ()
 		// VR_NPL_End();
 		qc::VR_NPL_End();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// float lava = VRGetEntWeaponFlags(p, cVR_MainHand) & QVR_WPNFLAG_USE_SECONDARY_AMMO;
 	t0 = E(p)->weaponflags;
@@ -302,7 +319,7 @@ void VR_NPL_Frame ()
 		// VR_NPL_Next();
 		qc::VR_NPL_Next();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_npl_step == 1)
 	if (G->vr_npl_step == 1.0f)
@@ -310,7 +327,7 @@ void VR_NPL_Frame ()
 		// if(vr_npl_frames < 3) return;
 		if (G->vr_npl_frames < 3.0f)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// entity os1 = self;
 		os1 = G->self;
@@ -332,7 +349,7 @@ void VR_NPL_Frame ()
 		// VR_NPL_Next();
 		qc::VR_NPL_Next();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_npl_step == 2)
 	if (G->vr_npl_step == 2.0f)
@@ -342,7 +359,7 @@ void VR_NPL_Frame ()
 		// if(!lava || vr_npl_frames < 8) return; // (the key let go, or the finger in, first)
 		if ((!lava) || (G->vr_npl_frames < 8.0f))
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_Test_Check(p.weaponmodel == "progs/v_nailpistol_lava.mdl", sprintf("%s: its lava nails, its lava look (%s)",
 		t2 = QCPP_SEQ(E(p)->weaponmodel, QSTR(54143, "progs/v_nailpistol_lava.mdl"));
@@ -369,7 +386,7 @@ void VR_NPL_Frame ()
 		// VR_NPL_Next();
 		qc::VR_NPL_Next();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_npl_step == 3)
 	if (G->vr_npl_step == 3.0f)
@@ -378,7 +395,7 @@ void VR_NPL_Frame ()
 		t2 = !qc::VR_NPL_Ready();
 		if (t2 || (G->vr_npl_frames < 50.0f))
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_NPT_Target(64);
 		qc::VR_NPT_Target(64.0f);
@@ -397,7 +414,7 @@ void VR_NPL_Frame ()
 		// VR_NPL_Next();
 		qc::VR_NPL_Next();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_npl_step == 4)
 	if (G->vr_npl_step == 4.0f)
@@ -419,13 +436,13 @@ void VR_NPL_Frame ()
 				G->vr_npl_pulls = G->vr_npl_pulls + 1.0f;
 			}
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(vr_np_lavahits < 3 && vr_npl_frames < 200) return; // (the last nail's flight)
 		t3 = G->vr_npl_frames < 200.0f;
 		if ((G->vr_np_lavahits < 3.0f) && t3)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// float shots = vr_np_lavashots - vr_npl_shots0;
 		shots = G->vr_np_lavashots - G->vr_npl_shots0;
@@ -477,7 +494,7 @@ void VR_NPL_Frame ()
 		// VR_NPL_Next();
 		qc::VR_NPL_Next();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_npl_step == 5)
 	if (G->vr_npl_step == 5.0f)
@@ -487,7 +504,7 @@ void VR_NPL_Frame ()
 		// if(lava || vr_npl_frames < 8) return;
 		if (lava || (G->vr_npl_frames < 8.0f))
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_Test_Check(p.weaponmodel == "progs/v_nailpistol.mdl", sprintf("pressed again: its nails, its own look (%s)", p.weaponmodel));
 		t2 = QCPP_SEQ(E(p)->weaponmodel, QSTR(54142, "progs/v_nailpistol.mdl"));
@@ -503,7 +520,7 @@ void VR_NPL_Frame ()
 		// VR_NPL_Next();
 		qc::VR_NPL_Next();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_npl_step == 6)
 	if (G->vr_npl_step == 6.0f)
@@ -519,7 +536,7 @@ void VR_NPL_Frame ()
 			}
 			if (t2 || t3)
 			{
-				QCPP_LEAVE(); return;
+				return;
 			}
 			// vr_npl_nails0 = VR_NPL_Total(AID_NAILS);
 			G->vr_npl_nails0 = qc::VR_NPL_Total(G->VR_ATT_DAGGER_);
@@ -541,7 +558,7 @@ void VR_NPL_Frame ()
 		// if(vr_npl_frames < vr_npl_pulls + 70) return;
 		if (G->vr_npl_frames < (G->vr_npl_pulls + 70.0f))
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_Test_Check(vr_npl_nails0 - VR_NPL_Total(AID_NAILS) == 1 && VR_NPL_Total(AID_LAVA_NAILS) == vr_npl_lava0,
 		F(OFS_RETURN) = qc::VR_NPL_Total(G->VR_ATT_DAGGER_);
@@ -563,7 +580,7 @@ void VR_NPL_Frame ()
 		if (G->vr_npl_flat != 0.0f)
 		{
 			qc::VR_NPL_End();
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// cvar_set("vr_reload_mode_npistol", "3");
 		QBUILTIN(qb::cvar_set, QSTR(52938, "vr_reload_mode_npistol"), QSTR(54890, "3"));
@@ -572,7 +589,7 @@ void VR_NPL_Frame ()
 		// VR_NPL_Next();
 		qc::VR_NPL_Next();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_npl_step == 7)
 	if (G->vr_npl_step == 7.0f)
@@ -580,7 +597,7 @@ void VR_NPL_Frame ()
 		// if(vr_npl_frames < 3) return;
 		if (G->vr_npl_frames < 3.0f)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_NPL_NewMag(TRUE);
 		qc::VR_NPL_NewMag(G->TRUE_);
@@ -589,7 +606,7 @@ void VR_NPL_Frame ()
 		// VR_NPL_Next();
 		qc::VR_NPL_Next();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_npl_step == 8)
 	if (G->vr_npl_step == 8.0f)
@@ -597,7 +614,7 @@ void VR_NPL_Frame ()
 		// if(vr_npl_frames < 10) return;
 		if (G->vr_npl_frames < 10.0f)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_Test_Check(!lava && VR_NPL_NewMag(FALSE) == world && !(VRGetEntWeaponFlags(p, cVR_MainHand) & QVR_WPNFLAG_NOMAG),
 		t2 = !lava;
@@ -617,7 +634,7 @@ void VR_NPL_Frame ()
 		// VR_NPL_Next();
 		qc::VR_NPL_Next();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_npl_step == 9)
 	if (G->vr_npl_step == 9.0f)
@@ -625,7 +642,7 @@ void VR_NPL_Frame ()
 		// if(vr_npl_frames < 3) return; // (the pouch's kinds: VR_Reload_PlayerFrame)
 		if (G->vr_npl_frames < 3.0f)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_Test_Check(p.vr_pouch_aid == AID_NAILS && p.vr_pouch_kind == 2 + 16 && p.vr_pouch_kind2 == 2 + 16 + 8,
 		t2 = E(p)->vr_pouch_aid == G->VR_ATT_DAGGER_;
@@ -660,23 +677,23 @@ void VR_NPL_Frame ()
 		// VR_NPL_End();
 		qc::VR_NPL_End();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_nplava_test.qc:255
 void VR_NPL_Begin ()
 {
-	QCPP_ENTERF(21653, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_NPL_Begin, 4);
 	// vr_npt_player = VR_Player();
 	G->vr_npt_player = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// if(!vr_npt_player) { dprint("nplava: no player\n"); return; }
 	if (!G->vr_npt_player)
 	{
 		QBUILTIN(qb::dprint, QSTR(75367, "nplava: no player\n"));
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// VR_Test_Begin("nplava");
 	qc::VR_Test_Begin(QSTR(75368, "nplava"));
@@ -688,7 +705,7 @@ void VR_NPL_Begin ()
 		// VR_Test_Verdict();
 		qc::VR_Test_Verdict();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// vr_npl_flat = VR_FlatPlay(vr_npt_player);
 	G->vr_npl_flat = qc::VR_FlatPlay(G->vr_npt_player);
@@ -699,7 +716,7 @@ void VR_NPL_Begin ()
 	// cvar_set("vr_weapon_grip_mode", "1"); // (the mock's hands keep what they hold)
 	QBUILTIN(qb::cvar_set, QSTR(53387, "vr_weapon_grip_mode"), QSTR(54853, "1"));
 	// vr_npt_player.flags = vr_npt_player.flags | FL_NOTARGET;
-	QSETF(G->vr_npt_player, fld::flags, 772848, (float)((int)E(G->vr_npt_player)->flags | (int)G->VR_HANDGUARD_MAIN_));
+	Ent (G->vr_npt_player).set (&qfields::flags, (float)((int)E(G->vr_npt_player)->flags | (int)G->VR_HANDGUARD_MAIN_));
 	// VR_NPT_Freeze(TRUE);
 	qc::VR_NPT_Freeze(G->TRUE_);
 	// vr_npl_step = 0;
@@ -709,18 +726,18 @@ void VR_NPL_Begin ()
 	// vr_npl_on = TRUE;
 	G->vr_npl_on = G->TRUE_;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_nplava_test.qc:278
 float VR_NPL_Tick ()
 {
-	QCPP_ENTERF(21654, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_NPL_Tick, 1);
 	int os;
 	// if(!vr_npl_on) return FALSE;
 	if (!QI(G->vr_npl_on))
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// entity os = self;
 	os = G->self;
@@ -731,7 +748,7 @@ float VR_NPL_Tick ()
 	// self = os;
 	G->self = os;
 	// return TRUE;
-	return QRET(G->TRUE_);
+	return G->TRUE_;
 }
 } // namespace qc
 

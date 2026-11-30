@@ -6,6 +6,7 @@
 #include "decls/vr_util.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -28,6 +29,18 @@ constexpr int makevectors = 2;
 constexpr int find = 17;
 constexpr int bprint = 21;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_FGT_To = 4486;
+constexpr int VR_FGT_From = 4487;
+constexpr int VR_FGT_Look = 4488;
+constexpr int VR_FGT_AngleOff = 4489;
+constexpr int VR_FGT_End = 4490;
+constexpr int VR_FGT_Walk = 4491;
+constexpr int VR_FlatGateTest_Frame = 4492;
+} // namespace fnum
+using game::FnFrame;
 } // namespace
 
 namespace qc
@@ -36,7 +49,8 @@ namespace qc
 // vr_flatgate_test.qc:22
 void VR_FGT_To (float s, float frames)
 {
-	QCPP_ENTERF(4486, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_FGT_To, 4);
 	// vr_fgt_s = s;
 	G->vr_fgt_s = s;
 	// vr_fgt_wait = frames;
@@ -44,67 +58,68 @@ void VR_FGT_To (float s, float frames)
 	// vr_fgt_t0 = time;
 	G->vr_fgt_t0 = G->time;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_flatgate_test.qc:30
 glm::vec3 VR_FGT_From (float xCase)
 {
-	QCPP_ENTERF(4487, 2);
+	const FnFrame frame (fnum::VR_FGT_From, 2);
 	// if(xCase == 0) { return '-256 576 24'; }  // flush_player
 	if (xCase == 0.0f)
 	{
-		return QRET(glm::vec3(-256.0f, 576.0f, 24.0f));
+		return glm::vec3(-256.0f, 576.0f, 24.0f);
 	}
 	// if(xCase == 1) { return '-1280 704 24'; } // turn90
 	if (xCase == 1.0f)
 	{
-		return QRET(glm::vec3(-1280.0f, 704.0f, 24.0f));
+		return glm::vec3(-1280.0f, 704.0f, 24.0f);
 	}
 	// if(xCase == 2) { return '-1459 397 24'; } // turn45
 	if (xCase == 2.0f)
 	{
-		return QRET(glm::vec3(-1459.0f, 397.0f, 24.0f));
+		return glm::vec3(-1459.0f, 397.0f, 24.0f);
 	}
 	// return '-256 576 24';                     // flush_player, looking up
-	return QRET(glm::vec3(-256.0f, 576.0f, 24.0f));
+	return glm::vec3(-256.0f, 576.0f, 24.0f);
 }
 
 // vr_flatgate_test.qc:39
 glm::vec3 VR_FGT_Look (float xCase)
 {
-	QCPP_ENTERF(4488, 2);
+	const FnFrame frame (fnum::VR_FGT_Look, 2);
 	// if(xCase == 0) { return '25 90 0'; }
 	if (xCase == 0.0f)
 	{
-		return QRET(glm::vec3(25.0f, 90.0f, 0.0f));
+		return glm::vec3(25.0f, 90.0f, 0.0f);
 	}
 	// if(xCase == 1) { return '-20 90 90'; }
 	if (xCase == 1.0f)
 	{
-		return QRET(glm::vec3(-20.0f, 90.0f, 90.0f));
+		return glm::vec3(-20.0f, 90.0f, 90.0f);
 	}
 	// if(xCase == 2) { return '30 225 135'; }
 	if (xCase == 2.0f)
 	{
-		return QRET(glm::vec3(30.0f, 225.0f, 135.0f));
+		return glm::vec3(30.0f, 225.0f, 135.0f);
 	}
 	// return '-40 90 0';
-	return QRET(glm::vec3(-40.0f, 90.0f, 0.0f));
+	return glm::vec3(-40.0f, 90.0f, 0.0f);
 }
 
 // vr_flatgate_test.qc:47
 float VR_FGT_AngleOff (float a, float b)
 {
-	QCPP_ENTERF(4489, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_FGT_AngleOff, 3);
 	// return fabs(anglemod(a - b + 180) - 180);
-	return QRET(qbi::fabs(QBUILTINF(qb::anglemod, (a - b) + 180.0f) - 180.0f));
+	return qbi::fabs(QBUILTINF(qb::anglemod, (a - b) + 180.0f) - 180.0f);
 }
 
 // vr_flatgate_test.qc:52
 void VR_FGT_End ()
 {
-	QCPP_ENTERF(4490, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_FGT_End, 2);
 	// localcmd("-forward\n");
 	I(OFS_PARM0) = QSTR(60536, "-forward\n");
 	QCPP_BUILTIN(328056, 1, 39); // localcmd
@@ -117,13 +132,13 @@ void VR_FGT_End ()
 	I(OFS_PARM1) = QSTR(53525, "0");
 	QCPP_BUILTIN(328061, 2, 49); // cvar_set
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_flatgate_test.qc:60
 void VR_FGT_Walk (int p)
 {
-	QCPP_ENTERF(4491, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_FGT_Walk, 2);
 	float t9 = F(85921); // (read before written on a path: the VM's slot)
 	float ternary, yawOff, headingOff, aimOff, t0;
 	glm::vec3 at, look, lk, want, flat;
@@ -144,7 +159,7 @@ void VR_FGT_Walk (int p)
 			// VR_FGT_End();
 			qc::VR_FGT_End();
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// vector at = VR_FGT_From(vr_fgt_case);
 		at = qc::VR_FGT_From(G->vr_fgt_case);
@@ -155,7 +170,7 @@ void VR_FGT_Walk (int p)
 		// VR_FGT_To(1, 70); // (the hands settled, the lag gone: counted)
 		qc::VR_FGT_To(1.0f, 70.0f);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_fgt_s == 1)
 	if (G->vr_fgt_s == 1.0f)
@@ -176,7 +191,7 @@ void VR_FGT_Walk (int p)
 		if (t0 || t9)
 		{
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// vr_fgt_last = p.origin;
 		G->vr_fgt_last = E(p)->origin;
@@ -187,7 +202,7 @@ void VR_FGT_Walk (int p)
 		// VR_FGT_To(2, 0);
 		qc::VR_FGT_To(2.0f, 0.0f);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_fgt_s == 2) // on until the jump
 	if (G->vr_fgt_s == 2.0f)
@@ -199,14 +214,14 @@ void VR_FGT_Walk (int p)
 			// VR_FGT_To(3, 6); // (the word to the client and its move back)
 			qc::VR_FGT_To(3.0f, 6.0f);
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// vr_fgt_last = p.origin;
 		G->vr_fgt_last = E(p)->origin;
 		// vr_fgt_look = p.v_angle;
 		G->vr_fgt_look = E(p)->v_angle;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_fgt_s == 3)
 	if (G->vr_fgt_s == 3.0f)
@@ -268,16 +283,16 @@ void VR_FGT_Walk (int p)
 		// VR_FGT_To(0, 4);
 		qc::VR_FGT_To(0.0f, 4.0f);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_flatgate_test.qc:130
 void VR_FlatGateTest_Frame ()
 {
-	QCPP_ENTERF(4492, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_FlatGateTest_Frame, 2);
 	float ask, t0;
 	int p;
 	// float ask = cvar_hget(cvarh_vr_flatgate_test);
@@ -286,7 +301,7 @@ void VR_FlatGateTest_Frame ()
 	if (!QI(ask))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// entity p = VR_Player();
 	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
@@ -294,7 +309,7 @@ void VR_FlatGateTest_Frame ()
 	if (p == G->world)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_fgt_on != ask)
 	if (G->vr_fgt_on != ask)
@@ -321,7 +336,7 @@ void VR_FlatGateTest_Frame ()
 		// vr_fgt_wait = vr_fgt_wait - 1;
 		G->vr_fgt_wait = G->vr_fgt_wait - 1.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(ask == 3)
 	if (ask == 3.0f)
@@ -333,7 +348,7 @@ void VR_FlatGateTest_Frame ()
 		// VR_FGT_End();
 		qc::VR_FGT_End();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(time - vr_fgt_t0 > VR_FGT_GIVEUP)
 	if ((G->time - G->vr_fgt_t0) > G->FL_CLIENT_)
@@ -344,7 +359,7 @@ void VR_FlatGateTest_Frame ()
 		// VR_FGT_End();
 		qc::VR_FGT_End();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(ask == 1) { VR_FGT_Walk(p); }
 	if (ask == 1.0f)
@@ -357,7 +372,6 @@ void VR_FlatGateTest_Frame ()
 		qc::VR_FGT_Walk(p);
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

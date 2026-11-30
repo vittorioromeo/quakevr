@@ -5,6 +5,7 @@
 #include "decls/combat.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -18,6 +19,12 @@ namespace qb
 {
 constexpr int findradius = 20;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int T_EELZap = 7127;
+} // namespace fnum
+using game::FnFrame;
 } // namespace
 
 namespace qc
@@ -26,7 +33,8 @@ namespace qc
 // rogue_combat.qc:7
 void T_EELZap (int inflictor, int attacker, float damage)
 {
-	QCPP_ENTERF(7127, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::T_EELZap, 4);
 	float t1 = F(86279); // (read before written on a path: the VM's slot)
 	float points, t0;
 	int head;
@@ -36,7 +44,7 @@ void T_EELZap (int inflictor, int attacker, float damage)
 	// while (head)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!head) break;
 		// if(head.takedamage)
 		if (E(head)->takedamage != 0.0f)
@@ -86,7 +94,6 @@ void T_EELZap (int inflictor, int attacker, float damage)
 	}
 	// }
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

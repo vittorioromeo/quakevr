@@ -8,6 +8,7 @@
 #include "decls/orig_mon_zombie.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -33,6 +34,17 @@ constexpr int ragdollcanstagger = 163;
 constexpr int cvar_set = 49;
 constexpr int find = 17;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_DeadAnim_IsDead = 19742;
+constexpr int VR_DeadAnim_AiThink = 19743;
+constexpr int VR_DeadAnim_Name = 19744;
+constexpr int VR_DeadAnim_Nearest = 19747;
+constexpr int VR_DeadAnim_TestFrame = 19749;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -41,7 +53,8 @@ namespace qc
 // vr_deadanim.qc:27
 float VR_DeadAnim_IsDead (int e)
 {
-	QCPP_ENTERF(19742, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_DeadAnim_IsDead, 4);
 	float t0, t1;
 	// return (e.flags & FL_MONSTER) && (e.health <= 0 || e.deadflag != DEAD_NO);
 	t0 = (float)((int)E(e)->flags & (int)G->FL_MONSTER_);
@@ -50,13 +63,14 @@ float VR_DeadAnim_IsDead (int e)
 	{
 		t1 = E(e)->health <= 0.0f || E(e)->deadflag != G->cVR_OffHand;
 	}
-	return QRET(t0 && t1);
+	return t0 && t1;
 }
 
 // vr_deadanim.qc:33
 float VR_DeadAnim_AiThink (int e)
 {
-	QCPP_ENTERF(19743, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_DeadAnim_AiThink, 5);
 	float t1;
 	int f;
 	// void() f = e.think;
@@ -66,73 +80,74 @@ float VR_DeadAnim_AiThink (int e)
 	if ((!(f)) || t1)
 	{
 		// return 0;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if(f == e.th_stand || f == e.ad_th_stand) { return 1; }
 	if (f == E(e)->th_stand || f == E(e)->ad_th_stand)
 	{
-		return QRET(1.0f);
+		return 1.0f;
 	}
 	// if(f == e.th_walk || f == e.ad_th_walk) { return 2; }
 	if (f == E(e)->th_walk || f == E(e)->ad_th_walk)
 	{
-		return QRET(2.0f);
+		return 2.0f;
 	}
 	// if(f == e.th_run || f == e.ad_th_run) { return 3; }
 	if (f == E(e)->th_run || f == E(e)->ad_th_run)
 	{
-		return QRET(3.0f);
+		return 3.0f;
 	}
 	// if(f == e.th_missile || f == e.ad_th_missile) { return 4; }
 	if (f == E(e)->th_missile || f == E(e)->ad_th_missile)
 	{
-		return QRET(4.0f);
+		return 4.0f;
 	}
 	// if(f == e.th_melee || f == e.ad_th_melee) { return 5; }
 	if (f == E(e)->th_melee || f == E(e)->ad_th_melee)
 	{
-		return QRET(5.0f);
+		return 5.0f;
 	}
 	// if(f == e.ad_th_wakeup) { return 6; }
 	if (f == E(e)->ad_th_wakeup)
 	{
-		return QRET(6.0f);
+		return 6.0f;
 	}
 	// return 0;
-	return QRET(0.0f);
+	return 0.0f;
 }
 
 // vr_deadanim.qc:49
 int VR_DeadAnim_Name (float xWhich)
 {
-	QCPP_ENTERF(19744, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_DeadAnim_Name, 2);
 	// if(xWhich == 1) { return "stand"; }
 	if (xWhich == 1.0f)
 	{
-		return QRET(QSTR(62042, "stand"));
+		return QSTR(62042, "stand");
 	}
 	// if(xWhich == 2) { return "walk"; }
 	if (xWhich == 2.0f)
 	{
-		return QRET(QSTR(70902, "walk"));
+		return QSTR(70902, "walk");
 	}
 	// if(xWhich == 3) { return "run"; }
 	if (xWhich == 3.0f)
 	{
-		return QRET(QSTR(70903, "run"));
+		return QSTR(70903, "run");
 	}
 	// if(xWhich == 4) { return "missile attack"; }
 	if (xWhich == 4.0f)
 	{
-		return QRET(QSTR(70904, "missile attack"));
+		return QSTR(70904, "missile attack");
 	}
 	// if(xWhich == 5) { return "melee attack"; }
 	if (xWhich == 5.0f)
 	{
-		return QRET(QSTR(70905, "melee attack"));
+		return QSTR(70905, "melee attack");
 	}
 	// return "wake-up";
-	return QRET(QSTR(70906, "wake-up"));
+	return QSTR(70906, "wake-up");
 }
 
 // vr_deadanim.qc:59
@@ -262,7 +277,9 @@ void VR_DeadAnim_Frame ()
 // vr_deadanim.qc:122
 int VR_DeadAnim_Nearest (float xLive)
 {
-	QCPP_ENTERF(19747, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_DeadAnim_Nearest, 4);
+	const Ent self = game::self ();
 	float bestDist, t0, t1;
 	int ternary = I(77503); // (read before written on a path: the VM's slot)
 	int best, m;
@@ -274,7 +291,7 @@ int VR_DeadAnim_Nearest (float xLive)
 	m = QBUILTINI(qb::nextent, G->world);
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!m) break;
 		// if((m.flags & FL_MONSTER) && m.modelindex && (xLive ? !VR_DeadAnim_IsDead(m) : VR_DeadAnim_IsDead(m)) &&
 		t0 = (float)((int)E(m)->flags & (int)G->FL_MONSTER_);
@@ -296,20 +313,20 @@ int VR_DeadAnim_Nearest (float xLive)
 		if (QI(t0))
 		{
 			// vlen(m.origin - self.origin) < bestDist)
-			t1 = qbi::vlen(E(m)->origin - E(G->self)->origin) < bestDist;
+			t1 = qbi::vlen(E(m)->origin - self->origin) < bestDist;
 		}
 		if (t0 && t1)
 		{
 			// best = m;
 			best = m;
 			// bestDist = vlen(m.origin - self.origin);
-			bestDist = qbi::vlen(E(m)->origin - E(G->self)->origin);
+			bestDist = qbi::vlen(E(m)->origin - self->origin);
 		}
 		// }
 		m = QBUILTINI(qb::nextent, m);
 	}
 	// return best;
-	return QRET(best);
+	return best;
 }
 
 // vr_deadanim.qc:138
@@ -530,7 +547,8 @@ void VR_DeadAnim_Test (float xMode)
 // vr_deadanim.qc:254
 void VR_DeadAnim_TestFrame ()
 {
-	QCPP_ENTERF(19749, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_DeadAnim_TestFrame, 1);
 	float ask;
 	int p, oself;
 	// VR_DeadLeap_Frame();
@@ -541,7 +559,7 @@ void VR_DeadAnim_TestFrame ()
 	if (!QI(ask))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// cvar_set("vr_deadanim_test", "0");
 	QBUILTIN(qb::cvar_set, QSTR(51800, "vr_deadanim_test"), QSTR(53525, "0"));
@@ -551,7 +569,7 @@ void VR_DeadAnim_TestFrame ()
 	if (p == G->world)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// entity oself = self;
 	oself = G->self;
@@ -562,7 +580,6 @@ void VR_DeadAnim_TestFrame ()
 	// self = oself;
 	G->self = oself;
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

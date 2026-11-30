@@ -7,6 +7,7 @@
 #include "decls/vr_armedgrunt_pose.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -27,6 +28,17 @@ constexpr int localcmd = 39;
 constexpr int ftos = 23;
 constexpr int weapondrawnpose = 95;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_AGAP_Set = 21622;
+constexpr int VR_AGAP_Key = 21623;
+constexpr int VR_AGAP_End = 21624;
+constexpr int VR_AGAP_Fail = 21625;
+constexpr int VR_AGAP_Frame = 21626;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -35,64 +47,66 @@ namespace qc
 // vr_armedgrunt_adpose_test.qc:37
 float VR_AGAP_Set (float s)
 {
-	QCPP_ENTERF(21622, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AGAP_Set, 3);
 	// vr_agap_w2 = 0;
 	G->vr_agap_w2 = 0.0f;
 	// if(s == 0) { return -1; }
 	if (s == 0.0f)
 	{
-		return QRET(-1.0f);
+		return -1.0f;
 	}
 	// if(s == 1) { return WID_SWORD; }
 	if (s == 1.0f)
 	{
-		return QRET(13.0f);
+		return 13.0f;
 	}
 	// if(s == 2) { return WID_AXE; }
 	if (s == 2.0f)
 	{
-		return QRET(2.0f);
+		return 2.0f;
 	}
 	// if(s == 3) { return WID_SHOTGUN; }
 	if (s == 3.0f)
 	{
-		return QRET(4.0f);
+		return 4.0f;
 	}
 	// if(s == 4) { return WID_NAILPISTOL; }
 	if (s == 4.0f)
 	{
-		return QRET(29.0f);
+		return 29.0f;
 	}
 	// if(s == 5) { return WID_ROCKET_LAUNCHER; }
 	if (s == 5.0f)
 	{
-		return QRET(10.0f);
+		return 10.0f;
 	}
 	// if(s == 6) { return WID_LASER_CANNON; }
 	if (s == 6.0f)
 	{
-		return QRET(12.0f);
+		return 12.0f;
 	}
 	// if(s == 7) { vr_agap_w2 = WID_SHOTGUN; return WID_SHOTGUN; }
 	if (s == 7.0f)
 	{
 		G->vr_agap_w2 = 4.0f;
-		return QRET(4.0f);
+		return 4.0f;
 	}
 	// if(s == 8) { vr_agap_w2 = WID_AXE; return WID_AXE; }
 	if (s == 8.0f)
 	{
 		G->vr_agap_w2 = 2.0f;
-		return QRET(2.0f);
+		return 2.0f;
 	}
 	// return WID_CHAINSAW;
-	return QRET(14.0f);
+	return 14.0f;
 }
 
 // vr_armedgrunt_adpose_test.qc:55
 float VR_AGAP_Key (float cls_, float armed, float i)
 {
-	QCPP_ENTERF(21623, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AGAP_Key, 3);
 	float first, n, s, ternary;
 	// vr_agap_phase = 0;
 	G->vr_agap_phase = 0.0f;
@@ -100,7 +114,7 @@ float VR_AGAP_Key (float cls_, float armed, float i)
 	if (i < 3.0f)
 	{
 		G->vr_agap_pose = i;
-		return QRET(G->TRUE_);
+		return G->TRUE_;
 	}
 	// i = i - 3;
 	i = i - 3.0f;
@@ -111,7 +125,7 @@ float VR_AGAP_Key (float cls_, float armed, float i)
 		if (i == 0.0f)
 		{
 			G->vr_agap_pose = 3.0f;
-			return QRET(G->TRUE_);
+			return G->TRUE_;
 		}
 		// i = i - 1;
 		i = i - 1.0f;
@@ -162,7 +176,7 @@ float VR_AGAP_Key (float cls_, float armed, float i)
 		}
 		G->vr_agap_pose = ternary;
 		// return TRUE;
-		return QRET(G->TRUE_);
+		return G->TRUE_;
 	}
 	// if(s == n)
 	if (s == n)
@@ -170,16 +184,17 @@ float VR_AGAP_Key (float cls_, float armed, float i)
 		// vr_agap_pose = VR_AGK_SHOVE;
 		G->vr_agap_pose = 20.0f;
 		// return TRUE;
-		return QRET(G->TRUE_);
+		return G->TRUE_;
 	}
 	// return FALSE;
-	return QRET(0.0f);
+	return 0.0f;
 }
 
 // vr_armedgrunt_adpose_test.qc:87
 void VR_AGAP_End ()
 {
-	QCPP_ENTERF(21624, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AGAP_End, 1);
 	int t0 = I(87731); // (read before written on a path: the VM's slot)
 	// if(vr_agt_grunt && vr_agt_grunt.classname != "") { VR_AGT_Remove(vr_agt_grunt); }
 	if (G->vr_agt_grunt)
@@ -202,7 +217,7 @@ void VR_AGAP_End ()
 	QBUILTIN(qb::cvar_set, QSTR(51443, "vr_agrunt_test_kind"), QSTR(53525, "0"));
 	// vr_agt_player.flags = vr_agt_player.flags - (vr_agt_player.flags & FL_GODMODE);
 	t0 = QI(E(G->vr_agt_player)->flags - (float)((int)E(G->vr_agt_player)->flags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
-	QSETF(G->vr_agt_player, fld::flags, 769745, QF(t0));
+	Ent (G->vr_agt_player).set (&qfields::flags, QF(t0));
 	// VR_AGT_Print(sprintf("adpose: %g keys held on AD's knights", vr_agap_keys));
 	qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(75269, "adpose: %g keys held on AD's knights"), G->vr_agap_keys)));
 	// VR_Test_Check(vr_agap_keys > 0, "keys held");
@@ -212,23 +227,23 @@ void VR_AGAP_End ()
 	// cvar_set("vr_agrunt_test", "0");
 	QBUILTIN(qb::cvar_set, QSTR(51441, "vr_agrunt_test"), QSTR(53525, "0"));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_armedgrunt_adpose_test.qc:102
 void VR_AGAP_Fail (int what)
 {
-	QCPP_ENTERF(21625, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AGAP_Fail, 3);
 	// VR_Test_Check(FALSE, what);
 	qc::VR_Test_Check(G->cVR_OffHand, what);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_armedgrunt_adpose_test.qc:107
 void VR_AGAP_Frame ()
 {
-	QCPP_ENTERF(21626, 8);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AGAP_Frame, 8);
 	float t5 = F(87733); // (read before written on a path: the VM's slot)
 	float ternary, ternary_77501, w1, cls_, tag, take, tol, ternary_77511, ok, drawn, ternary_77521, t0;
 	int pl, g_, what, t1;
@@ -284,7 +299,7 @@ void VR_AGAP_Frame ()
 			// VR_AGAP_End();
 			qc::VR_AGAP_End();
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_AGT_ClearWeapons();
 		qc::VR_AGT_ClearWeapons();
@@ -295,7 +310,7 @@ void VR_AGAP_Frame ()
 		// vr_agap_step = 1;
 		G->vr_agap_step = 1.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_agap_step == 1)
 	t0 = G->vr_agap_step == 1.0f;
@@ -332,7 +347,7 @@ void VR_AGAP_Frame ()
 		// vr_agap_meas = -1;
 		G->vr_agap_meas = -1.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// entity g = vr_agt_grunt;
 	g_ = G->vr_agt_grunt;
@@ -349,7 +364,7 @@ void VR_AGAP_Frame ()
 		// VR_AGAP_End();
 		qc::VR_AGAP_End();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// float cls = VR_AGK_Class(g, g.vr_ag_prop);
 	cls_ = qc::VR_AGK_Class(g_, QI(QF(E(g_)->vr_ag_prop)));
@@ -373,12 +388,12 @@ void VR_AGAP_Frame ()
 			// VR_AGAP_End();
 			qc::VR_AGAP_End();
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// vr_agap_step = 1;
 		G->vr_agap_step = 1.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// vr_agk_test_hold = vr_agap_pose + 1;
 	G->vr_agk_test_hold = G->vr_agap_pose + 1.0f;
@@ -453,7 +468,7 @@ void VR_AGAP_Frame ()
 			G->vr_agap_at = G->time;
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// vector r = weapondrawnpose(g, 0, 29);
 	r = QBUILTINV(qb::weapondrawnpose, g_, 0.0f, 29.0f);
@@ -509,7 +524,7 @@ void VR_AGAP_Frame ()
 		// vr_agap_meas = 0;
 		G->vr_agap_meas = 0.0f;
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(time - vr_agap_at > 3)
 	if ((G->time - G->vr_agap_at) > 3.0f)
@@ -524,7 +539,6 @@ void VR_AGAP_Frame ()
 		G->vr_agap_at = G->time;
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

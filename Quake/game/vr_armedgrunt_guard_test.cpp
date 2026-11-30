@@ -6,6 +6,7 @@
 #include "decls/vr.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -29,6 +30,13 @@ constexpr int traceline = 15;
 constexpr int setorigin = 3;
 constexpr int vectoyaw = 12;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_AGGD_End = 21620;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -37,7 +45,8 @@ namespace qc
 // vr_armedgrunt_guard_test.qc:28
 void VR_AGGD_End (float)
 {
-	QCPP_ENTERF(21620, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AGGD_End, 2);
 	int t0 = I(87731); // (read before written on a path: the VM's slot)
 	int g_;
 	// entity g = vr_agt_grunt;
@@ -59,11 +68,10 @@ void VR_AGGD_End (float)
 	QBUILTIN(qb::cvar_set, QSTR(51443, "vr_agrunt_test_kind"), QSTR(53525, "0"));
 	// vr_agt_player.flags = vr_agt_player.flags - (vr_agt_player.flags & FL_GODMODE);
 	t0 = QI(E(G->vr_agt_player)->flags - (float)((int)E(G->vr_agt_player)->flags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
-	QSETF(G->vr_agt_player, fld::flags, 769351, QF(t0));
+	Ent (G->vr_agt_player).set (&qfields::flags, QF(t0));
 	// cvar_set("vr_agrunt_test", "0");
 	QBUILTIN(qb::cvar_set, QSTR(51441, "vr_agrunt_test"), QSTR(53525, "0"));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_armedgrunt_guard_test.qc:39

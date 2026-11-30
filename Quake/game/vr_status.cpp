@@ -4,6 +4,7 @@
 #include "decls/vr.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -12,12 +13,21 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int st_wet_t = 2670;
-constexpr int st_wet_level = 2671;
 } // namespace fld
 namespace qb
 {
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_Status_Soak = 4015;
+constexpr int VR_Status_Wet = 4016;
+constexpr int VR_Status = 4017;
+constexpr int VR_Status_Ignite = 4018;
+constexpr int VR_Status_Douse = 4019;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -26,23 +36,24 @@ namespace qc
 // vr_status.qc:24
 void VR_Status_Soak (int e, float xLevel)
 {
-	QCPP_ENTERF(4015, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Status_Soak, 2);
 	// if(xLevel >= 1)
 	if (xLevel >= 1.0f)
 	{
 		// e.st_wet_t = time;
-		QSETF(e, fld::st_wet_t, 272005, G->time);
+		Ent (e).set (&qfields::st_wet_t, G->time);
 		// e.st_wet_level = xLevel;
-		QSETF(e, fld::st_wet_level, 272007, xLevel);
+		Ent (e).set (&qfields::st_wet_level, xLevel);
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_status.qc:34
 float VR_Status_Wet (int e)
 {
-	QCPP_ENTERF(4016, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Status_Wet, 4);
 	float level, ternary, liquid, ternary_77503, dry, dt, t0;
 	// float level = (e.flags & FL_CLIENT) ? e.waterlevel : VR_Liquid_Level(e);
 	if ((float)((int)E(e)->flags & (int)G->FL_CLIENT_) != 0.0f)
@@ -75,7 +86,7 @@ float VR_Status_Wet (int e)
 	if (!QI(E(e)->st_wet_t))
 	{
 		// return 0;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// float dry = max(0.01, cvar_hget(cvarh_vr_wounds_wet_time));
 	dry = qbi::max_(0.00999999978f, qbi::cvar_hget(G->cvarh_vr_wounds_wet_time));
@@ -85,16 +96,17 @@ float VR_Status_Wet (int e)
 	if (dt <= (dry * 0.25f))
 	{
 		// return 1;
-		return QRET(1.0f);
+		return 1.0f;
 	}
 	// return max(0, 1 - (dt - dry * 0.25) / (dry * 0.75));
-	return QRET(qbi::max_(0.0f, 1.0f - ((dt - (dry * 0.25f)) / (dry * 0.75f))));
+	return qbi::max_(0.0f, 1.0f - ((dt - (dry * 0.25f)) / (dry * 0.75f)));
 }
 
 // vr_status.qc:55
 float VR_Status (int e)
 {
-	QCPP_ENTERF(4017, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Status, 4);
 	float s, t1;
 	int t0;
 	// float s = 0;
@@ -131,26 +143,27 @@ float VR_Status (int e)
 		s = (float)((int)s | (int)G->FL_CLIENT_);
 	}
 	// return s;
-	return QRET(s);
+	return s;
 }
 
 // vr_status.qc:78
 void VR_Status_Ignite (int e, int xBy)
 {
-	QCPP_ENTERF(4018, 10);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Status_Ignite, 10);
 	glm::vec3 mid;
 	// vector mid = (e.absmin + e.absmax) * 0.5;
 	mid = (E(e)->absmin + E(e)->absmax) * 0.5f;
 	// VR_Burn_Ignite(e, xBy, mid, '0 0 1', VR_BURN_TOUCH);
 	qc::VR_Burn_Ignite(e, xBy, mid, glm::vec3(0.0f, 0.0f, 1.0f), G->TRUE_);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_status.qc:84
 void VR_Status_Douse (int e, int xWhy)
 {
-	QCPP_ENTERF(4019, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Status_Douse, 3);
 	// if(e.burn_fire != world)
 	if (E(e)->burn_fire != G->world)
 	{
@@ -158,7 +171,6 @@ void VR_Status_Douse (int e, int xWhy)
 		qc::VR_Burn_Out(QI(QF(E(e)->burn_fire)), xWhy);
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

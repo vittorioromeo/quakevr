@@ -5,6 +5,7 @@
 #include "decls/base.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -26,6 +27,15 @@ constexpr int substring = 62;
 constexpr int sprintf = 65;
 constexpr int dprint = 22;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_Probe_DispenserKind = 9658;
+constexpr int VR_Probe_ClassKind = 9659;
+constexpr int VR_Probe_Make = 9660;
+constexpr int VR_Probe_Kinds = 9661;
+} // namespace fnum
+using game::FnFrame;
 } // namespace
 
 namespace qc
@@ -34,243 +44,245 @@ namespace qc
 // vr_probe.qc:28
 float VR_Probe_DispenserKind (float choice)
 {
-	QCPP_ENTERF(9658, 2);
+	const FnFrame frame (fnum::VR_Probe_DispenserKind, 2);
 	// if(choice == 0) { return 0; }   // grunt
 	if (choice == 0.0f)
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if(choice == 1) { return 4; }   // ogre
 	if (choice == 1.0f)
 	{
-		return QRET(4.0f);
+		return 4.0f;
 	}
 	// if(choice == 2) { return 7; }   // zombie
 	if (choice == 2.0f)
 	{
-		return QRET(7.0f);
+		return 7.0f;
 	}
 	// if(choice == 3) { return 6; }   // shambler
 	if (choice == 3.0f)
 	{
-		return QRET(6.0f);
+		return 6.0f;
 	}
 	// if(choice == 4) { return 9; }   // scrag
 	if (choice == 4.0f)
 	{
-		return QRET(9.0f);
+		return 9.0f;
 	}
 	// if(choice == 5) { return 2; }   // knight
 	if (choice == 5.0f)
 	{
-		return QRET(2.0f);
+		return 2.0f;
 	}
 	// if(choice == 6) { return 3; }   // death knight
 	if (choice == 6.0f)
 	{
-		return QRET(3.0f);
+		return 3.0f;
 	}
 	// if(choice == 7) { return 10; }  // rottweiler
 	if (choice == 7.0f)
 	{
-		return QRET(10.0f);
+		return 10.0f;
 	}
 	// if(choice == 8) { return 1; }   // enforcer
 	if (choice == 8.0f)
 	{
-		return QRET(1.0f);
+		return 1.0f;
 	}
 	// if(choice == 9) { return 5; }   // fiend
 	if (choice == 9.0f)
 	{
-		return QRET(5.0f);
+		return 5.0f;
 	}
 	// if(choice == 10) { return 8; }  // vore
 	if (choice == 10.0f)
 	{
-		return QRET(8.0f);
+		return 8.0f;
 	}
 	// if(choice == 11) { return 11; } // spawn
 	if (choice == 11.0f)
 	{
-		return QRET(11.0f);
+		return 11.0f;
 	}
 	// if(choice == 12) { return 13; } // gremlin
 	if (choice == 12.0f)
 	{
-		return QRET(13.0f);
+		return 13.0f;
 	}
 	// if(choice == 13) { return 14; } // centroid
 	if (choice == 13.0f)
 	{
-		return QRET(14.0f);
+		return 14.0f;
 	}
 	// if(choice == 14) { return 15; } // mummy
 	if (choice == 14.0f)
 	{
-		return QRET(15.0f);
+		return 15.0f;
 	}
 	// if(choice == 15) { return 19; } // phantom swordsman
 	if (choice == 15.0f)
 	{
-		return QRET(19.0f);
+		return 19.0f;
 	}
 	// if(choice == 16) { return 16; } // wrath
 	if (choice == 16.0f)
 	{
-		return QRET(16.0f);
+		return 16.0f;
 	}
 	// if(choice == 17) { return 17; } // overlord
 	if (choice == 17.0f)
 	{
-		return QRET(17.0f);
+		return 17.0f;
 	}
 	// if(choice == 18) { return 20; } // Guardian
 	if (choice == 18.0f)
 	{
-		return QRET(20.0f);
+		return 20.0f;
 	}
 	// if(choice == 19) { return 21; } // dragon
 	if (choice == 19.0f)
 	{
-		return QRET(21.0f);
+		return 21.0f;
 	}
 	// if(choice == 20) { return 22; } // marksman ogre
 	if (choice == 20.0f)
 	{
-		return QRET(22.0f);
+		return 22.0f;
 	}
 	// return -1;
-	return QRET(-1.0f);
+	return -1.0f;
 }
 
 // vr_probe.qc:55
 float VR_Probe_ClassKind (int c)
 {
-	QCPP_ENTERF(9659, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Probe_ClassKind, 2);
 	// if(c == "monster_army") { return 0; }
 	if (QCPP_SEQ(c, QSTR(53651, "monster_army")))
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if(c == "monster_enforcer") { return 1; }
 	if (QCPP_SEQ(c, QSTR(53646, "monster_enforcer")))
 	{
-		return QRET(1.0f);
+		return 1.0f;
 	}
 	// if(c == "monster_knight") { return 2; }
 	if (QCPP_SEQ(c, QSTR(53524, "monster_knight")))
 	{
-		return QRET(2.0f);
+		return 2.0f;
 	}
 	// if(c == "monster_hell_knight") { return 3; }
 	if (QCPP_SEQ(c, QSTR(53638, "monster_hell_knight")))
 	{
-		return QRET(3.0f);
+		return 3.0f;
 	}
 	// if(c == "monster_ogre") { return 4; }
 	if (QCPP_SEQ(c, QSTR(53624, "monster_ogre")))
 	{
-		return QRET(4.0f);
+		return 4.0f;
 	}
 	// if(c == "monster_demon1") { return 5; }
 	if (QCPP_SEQ(c, QSTR(53520, "monster_demon1")))
 	{
-		return QRET(5.0f);
+		return 5.0f;
 	}
 	// if(c == "monster_shambler") { return 6; }
 	if (QCPP_SEQ(c, QSTR(53630, "monster_shambler")))
 	{
-		return QRET(6.0f);
+		return 6.0f;
 	}
 	// if(c == "monster_zombie") { return 7; }
 	if (QCPP_SEQ(c, QSTR(53635, "monster_zombie")))
 	{
-		return QRET(7.0f);
+		return 7.0f;
 	}
 	// if(c == "monster_shalrath") { return 8; }
 	if (QCPP_SEQ(c, QSTR(53653, "monster_shalrath")))
 	{
-		return QRET(8.0f);
+		return 8.0f;
 	}
 	// if(c == "monster_wizard") { return 9; }
 	if (QCPP_SEQ(c, QSTR(53633, "monster_wizard")))
 	{
-		return QRET(9.0f);
+		return 9.0f;
 	}
 	// if(c == "monster_dog") { return 10; }
 	if (QCPP_SEQ(c, QSTR(53519, "monster_dog")))
 	{
-		return QRET(10.0f);
+		return 10.0f;
 	}
 	// if(c == "monster_tarbaby") { return 11; }
 	if (QCPP_SEQ(c, QSTR(53521, "monster_tarbaby")))
 	{
-		return QRET(11.0f);
+		return 11.0f;
 	}
 	// if(c == "monster_fish") { return 12; }
 	if (QCPP_SEQ(c, QSTR(53523, "monster_fish")))
 	{
-		return QRET(12.0f);
+		return 12.0f;
 	}
 	// if(c == "monster_gremlin") { return 13; }
 	if (QCPP_SEQ(c, QSTR(53518, "monster_gremlin")))
 	{
-		return QRET(13.0f);
+		return 13.0f;
 	}
 	// if(c == "monster_scourge") { return 14; }
 	if (QCPP_SEQ(c, QSTR(53656, "monster_scourge")))
 	{
-		return QRET(14.0f);
+		return 14.0f;
 	}
 	// if(c == "monster_mummy") { return 15; }
 	if (QCPP_SEQ(c, QSTR(53721, "monster_mummy")))
 	{
-		return QRET(15.0f);
+		return 15.0f;
 	}
 	// if(c == "monster_wrath") { return 16; }
 	if (QCPP_SEQ(c, QSTR(53644, "monster_wrath")))
 	{
-		return QRET(16.0f);
+		return 16.0f;
 	}
 	// if(c == "monster_super_wrath") { return 17; }
 	if (QCPP_SEQ(c, QSTR(53774, "monster_super_wrath")))
 	{
-		return QRET(17.0f);
+		return 17.0f;
 	}
 	// if(c == "monster_eel") { return 18; }
 	if (QCPP_SEQ(c, QSTR(53522, "monster_eel")))
 	{
-		return QRET(18.0f);
+		return 18.0f;
 	}
 	// if(c == "monster_sword") { return 19; }
 	if (QCPP_SEQ(c, QSTR(53775, "monster_sword")))
 	{
-		return QRET(19.0f);
+		return 19.0f;
 	}
 	// if(c == "monster_morph") { return 20; }
 	if (QCPP_SEQ(c, QSTR(53776, "monster_morph")))
 	{
-		return QRET(20.0f);
+		return 20.0f;
 	}
 	// if(c == "monster_dragon") { return 21; }
 	if (QCPP_SEQ(c, QSTR(53660, "monster_dragon")))
 	{
-		return QRET(21.0f);
+		return 21.0f;
 	}
 	// if(c == "monster_ogre_marksman") { return 22; }
 	if (QCPP_SEQ(c, QSTR(53665, "monster_ogre_marksman")))
 	{
-		return QRET(22.0f);
+		return 22.0f;
 	}
 	// return -1;
-	return QRET(-1.0f);
+	return -1.0f;
 }
 
 // vr_probe.qc:85
 void VR_Probe_Make (float kind, glm::vec3 org)
 {
-	QCPP_ENTERF(9660, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Probe_Make, 4);
 	float bit, choice, total, gremlins, dm, t0;
 	int oldSelf, mdl;
 	bool t1;
@@ -279,7 +291,7 @@ void VR_Probe_Make (float kind, glm::vec3 org)
 	if ((kind < 0.0f) || t1)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// float bit = pow(2, kind);
 	bit = QBUILTINF(qb::pow, 2.0f, kind);
@@ -287,7 +299,7 @@ void VR_Probe_Make (float kind, glm::vec3 org)
 	if ((float)((int)G->vr_probe_ready & (int)bit) != 0.0f)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// vr_probe_ready = vr_probe_ready | bit;
 	G->vr_probe_ready = (float)((int)G->vr_probe_ready | (int)bit);
@@ -312,7 +324,7 @@ void VR_Probe_Make (float kind, glm::vec3 org)
 		// self = oldSelf;
 		G->self = oldSelf;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// float choice = 15;
 	choice = 15.0f;
@@ -346,7 +358,7 @@ void VR_Probe_Make (float kind, glm::vec3 org)
 		// self = oldSelf;
 		G->self = oldSelf;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// float total = total_monsters;
 	total = G->total_monsters;
@@ -367,13 +379,13 @@ void VR_Probe_Make (float kind, glm::vec3 org)
 	// self = oldSelf;
 	G->self = oldSelf;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_probe.qc:139
 void VR_Probe_Kinds (float pass)
 {
-	QCPP_ENTERF(9661, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Probe_Kinds, 2);
 	float kind, dummies, test, t0;
 	int t1 = I(86474); // (read before written on a path: the VM's slot)
 	int t2 = I(86476); // (read before written on a path: the VM's slot)
@@ -390,7 +402,7 @@ void VR_Probe_Kinds (float pass)
 	if (G->deathmatch || G->coop)
 	{
 		// return; // (no dispensers, dummies' types or test spawns in a multiplayer game; its monsters spawn as the map's)
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(pass == 1)
 	if (pass == 1.0f)
@@ -399,7 +411,7 @@ void VR_Probe_Kinds (float pass)
 		e = QBUILTINI(qb::nextent, G->world);
 		for (;;)
 		{
-			QCPP_LOOP(1);
+			frame.loop (1);
 			if (!e) break;
 			// if(e.flags & FL_MONSTER)
 			if ((float)((int)E(e)->flags & (int)G->FL_MONSTER_) != 0.0f)
@@ -426,7 +438,7 @@ void VR_Probe_Kinds (float pass)
 	e = QBUILTINI(qb::nextent, G->world);
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// last = e;
 		last = e;
@@ -437,7 +449,7 @@ void VR_Probe_Kinds (float pass)
 	e = QBUILTINI(qb::nextent, G->world);
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// if(pass == 2 && (e.classname == "func_enemy_dispenser" || e.classname == "func_vr_spawner"))
 		t0 = pass == 2.0f;
@@ -503,7 +515,7 @@ void VR_Probe_Kinds (float pass)
 	if (pass == 1.0f)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(dummies)
 	if (dummies != 0.0f)
@@ -512,7 +524,7 @@ void VR_Probe_Kinds (float pass)
 		kind = 0.0f;
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			frame.loop (2);
 			if (!(kind < G->VR_DUMMY_TYPES_)) break;
 			// VR_Probe_Make(kind, '0 0 0');
 			qc::VR_Probe_Make(kind, glm::vec3(0.0f, 0.0f, 0.0f));
@@ -529,7 +541,7 @@ void VR_Probe_Kinds (float pass)
 		kind = 0.0f;
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			frame.loop (2);
 			if (!(kind < G->SVC_TEMPENTITY_)) goto s443755;
 			// VR_Probe_Make(kind, '0 0 0');
 			qc::VR_Probe_Make(kind, glm::vec3(0.0f, 0.0f, 0.0f));
@@ -547,7 +559,6 @@ void VR_Probe_Kinds (float pass)
 s443755:
 	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(66910, "probes: kinds ready %g (bits), monsters counted %g before, %..."), G->vr_probe_ready, G->vr_probe_counted, G->total_monsters));
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

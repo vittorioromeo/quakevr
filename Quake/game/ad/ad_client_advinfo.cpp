@@ -6,6 +6,7 @@
 #include "decls/frikbot.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -49,10 +50,6 @@ constexpr int return_ = 1;
 namespace fld
 {
 constexpr int impulse = 68;
-constexpr int owner = 95;
-constexpr int state = 529;
-constexpr int think = 44;
-constexpr int nextthink = 46;
 constexpr int flags = 76;
 constexpr int ad_nightmare = 3193;
 constexpr int ad_cooponly = 3194;
@@ -69,29 +66,6 @@ constexpr int ad_bossflag = 3374;
 constexpr int ad_reset_health = 3124;
 constexpr int ad_classtype = 3226;
 constexpr int classname = 28;
-constexpr int count = 527;
-constexpr int enemy = 75;
-constexpr int cnt = 519;
-constexpr int solid = 9;
-constexpr int movetype = 8;
-constexpr int takedamage = 59;
-constexpr int avelocity = 22;
-constexpr int velocity = 16;
-constexpr int view_ofs = 62;
-constexpr int angles = 19;
-constexpr int v_angle = 70;
-constexpr int fixangle = 69;
-constexpr int teleport_time = 80;
-constexpr int weapon = 50;
-constexpr int currentammo = 53;
-constexpr int weaponmodel = 51;
-constexpr int weaponframe = 52;
-constexpr int button2 = 67;
-constexpr int button1 = 66;
-constexpr int button0 = 65;
-constexpr int origin = 10;
-constexpr int waitmin = 537;
-constexpr int frame = 30;
 } // namespace fld
 namespace qb
 {
@@ -107,6 +81,28 @@ constexpr int setsize = 5;
 constexpr int setorigin = 3;
 constexpr int ad_centerprint_msg3 = 9666;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int ad_zerofill_number = 10456;
+constexpr int ad_display_ammostats = 10457;
+constexpr int ad_ammostats_phase1 = 10458;
+constexpr int ad_ammostats_phase2 = 10459;
+constexpr int ad_ammostats_monsummary = 10460;
+constexpr int ad_ammostats_artsummary = 10461;
+constexpr int ad_ammostats_phase3 = 10462;
+constexpr int ad_ammostats_phase4 = 10463;
+constexpr int ad_ammostats_phase5 = 10464;
+constexpr int ad_display_monsleft = 10465;
+constexpr int ad_display_secrets = 10467;
+constexpr int ad_FinishSecretCamera = 10468;
+constexpr int ad_SaveSecretCamera = 10469;
+constexpr int ad_NextSecretCamera = 10470;
+constexpr int ad_CheckSecretCamera = 10471;
+constexpr int ad_display_secretlocs = 10472;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -4706,7 +4702,8 @@ void ArrayGet_ad_asmonqty_24985 (float __indexg)
 // ad/ad_client_advinfo.qc:65
 void ad_zerofill_number (int ad_targ, float ad_ammoqty, int ad_zero10, int ad_zero100, int ad_zero1000, int ad_zero10000, int ad_zero100000)
 {
-	QCPP_ENTERF(10456, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_zerofill_number, 4);
 	// if (ad_ammoqty > 99999 && ad_zero100000 == "") ad_ammoqty = 99999;
 	if ((ad_ammoqty > 99999.0f) && QCPP_SEQ(ad_zero100000, QSTR(53425, "")))
 	{
@@ -4756,28 +4753,29 @@ void ad_zerofill_number (int ad_targ, float ad_ammoqty, int ad_zero10, int ad_ze
 	QBUILTIN(qb::ftos, ad_ammoqty);
 	qc::sprint(ad_targ, QI(F(OFS_RETURN)));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_client_advinfo.qc:82
 void ad_display_ammostats ()
 {
-	QCPP_ENTERF(10457, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_display_ammostats, 1);
+	const Ent self = game::self ();
 	float ad_statloop, t0;
 	// if (ad_impulse_activecameras()) return; // Are cameras active
 	t0 = qc::ad_impulse_activecameras() != 0.0f;
 	if (QI(t0))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_impulse_playeronly()) return;  // Player only
 	t0 = qc::ad_impulse_playeronly() != 0.0f;
 	if (QI(t0))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.impulse = 0;
-	QSETF(G->self, fld::impulse, 492273, 0.0f);
+	self.set (&qfields::impulse, 0.0f);
 	// if (!ad_ammocontrol) ad_ammocontrol = spawn();
 	if (!G->ad_ammocontrol)
 	{
@@ -4791,7 +4789,7 @@ void ad_display_ammostats ()
 		// while(ad_statloop < ad_MAX_AMMOARRAY) {
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			frame.loop (2);
 			if (!(ad_statloop < G->MOVETYPE_BOUNCE_)) break;
 			// ad_shellqty[ad_statloop] = ad_nailqty[ad_statloop] = 0;
 			qc::ArraySet_ad_nailqty(ad_statloop, 0.0f);
@@ -4844,22 +4842,23 @@ void ad_display_ammostats ()
 			G->ad_cellqty[7] = E(G->world)->ammo_cells;
 			// ad_ammocontrol.owner = self;
 		}
-		QSETI(G->ad_ammocontrol, fld::owner, 492322, G->self);
+		Ent (G->ad_ammocontrol).set (&qfields::owner, G->self);
 		// ad_ammocontrol.state = ad_AC_PHASE1;
-		QSETF(G->ad_ammocontrol, fld::state, 492324, G->TRUE_);
+		Ent (G->ad_ammocontrol).set (&qfields::state, G->TRUE_);
 		// ad_ammocontrol.think = ad_ammostats_phase1;
-		QSETI(G->ad_ammocontrol, fld::think, 492326, G->ad_ammostats_phase1);
+		Ent (G->ad_ammocontrol).set (&qfields::think, G->ad_ammostats_phase1);
 		// ad_ammocontrol.nextthink = time + 0.1;
-		QSETF(G->ad_ammocontrol, fld::nextthink, 492329, G->time + 0.100000001f);
+		Ent (G->ad_ammocontrol).set (&qfields::nextthink, G->time + 0.100000001f);
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_client_advinfo.qc:126
 void ad_ammostats_phase1 ()
 {
-	QCPP_ENTERF(10458, 11);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_ammostats_phase1, 11);
+	const Ent self = game::self ();
 	float ad_as_shadaxe, ad_as_windowmaker, ad_as_plasmagun, t0, t1;
 	int ad_entlist;
 	// ad_as_wpnqty = ad_as_shadaxe = ad_as_plasmagun = ad_as_windowmaker = 0;
@@ -4873,17 +4872,17 @@ void ad_ammostats_phase1 ()
 	G->ad_as_artpent = 0.0f;
 	G->ad_as_artsuit = 0.0f;
 	// sprint(self.owner, "\b[--  Ammo and Monster Statistics  --]\b\n");
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67928, ".....................................\n"));
+	qc::sprint(QI(QF(self->owner)), QSTR(67928, ".....................................\n"));
 	// sprint(self.owner,   "--------------------------------------\n");
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67122, "--------------------------------------\n"));
+	qc::sprint(QI(QF(self->owner)), QSTR(67122, "--------------------------------------\n"));
 	// sprint(self.owner, "\bNo Type Ammo Weapon Name\b\n");
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67929, "........................\n"));
+	qc::sprint(QI(QF(self->owner)), QSTR(67929, "........................\n"));
 	// ad_entlist = nextent(world);
 	ad_entlist = QBUILTINI(qb::nextent, G->world);
 	// while (ad_entlist) {
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!ad_entlist) break;
 		// if (ad_entlist.flags & ad_FL_ITEM && ad_entlist.ad_classgroup == ad_CG_WEAPON) {
 		t0 = (float)((int)E(ad_entlist)->flags & (int)G->QVR_VRBITS0_MAINHAND_RELOADING_);
@@ -4918,16 +4917,16 @@ void ad_ammostats_phase1 ()
 				if (G->ad_as_wpnqty <= G->IID_ROCKETS_)
 				{
 					// ad_zerofill_number(self.owner, ad_as_wpnqty, "0", "", "", "", "");
-					qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), G->ad_as_wpnqty, QSTR(53525, "0"), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
+					qc::ad_zerofill_number(QI(QF(self->owner)), G->ad_as_wpnqty, QSTR(53525, "0"), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
 					// sprint(self.owner, " SHEL  ");
-					qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67930, " SHEL  "));
+					qc::sprint(QI(QF(self->owner)), QSTR(67930, " SHEL  "));
 					// ad_zerofill_number(self.owner, ad_entlist.aflag, "0", " ", "", "", "");
-					qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), E(ad_entlist)->aflag, QSTR(53525, "0"), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
+					qc::ad_zerofill_number(QI(QF(self->owner)), E(ad_entlist)->aflag, QSTR(53525, "0"), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
 					// sprint(self.owner, " "); sprint(self.owner, ad_entlist.netname);
-					qc::sprint(QI(QF(E(G->self)->owner)), QSTR(53739, " "));
-					qc::sprint(QI(QF(E(G->self)->owner)), QI(QF(E(ad_entlist)->netname)));
+					qc::sprint(QI(QF(self->owner)), QSTR(53739, " "));
+					qc::sprint(QI(QF(self->owner)), QI(QF(E(ad_entlist)->netname)));
 					// sprint(self.owner, "\n");
-					qc::sprint(QI(QF(E(G->self)->owner)), QSTR(53510, "\n"));
+					qc::sprint(QI(QF(self->owner)), QSTR(53510, "\n"));
 					// if (ad_entlist.ad_classtype == ad_CT_UPGRADE_SSG) ad_as_windowmaker = ad_TRUE;
 					if (E(ad_entlist)->ad_classtype == G->ad_CT_UPGRADE_SSG)
 					{
@@ -4948,16 +4947,16 @@ void ad_ammostats_phase1 ()
 					if (G->ad_as_wpnqty <= G->IID_ROCKETS_)
 					{
 						// ad_zerofill_number(self.owner, ad_as_wpnqty, "0", "", "", "", "");
-						qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), G->ad_as_wpnqty, QSTR(53525, "0"), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
+						qc::ad_zerofill_number(QI(QF(self->owner)), G->ad_as_wpnqty, QSTR(53525, "0"), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
 						// sprint(self.owner, " NAIL  ");
-						qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67931, " NAIL  "));
+						qc::sprint(QI(QF(self->owner)), QSTR(67931, " NAIL  "));
 						// ad_zerofill_number(self.owner, ad_entlist.aflag, "0", " ", "", "", "");
-						qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), E(ad_entlist)->aflag, QSTR(53525, "0"), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
+						qc::ad_zerofill_number(QI(QF(self->owner)), E(ad_entlist)->aflag, QSTR(53525, "0"), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
 						// sprint(self.owner, " "); sprint(self.owner, ad_entlist.netname);
-						qc::sprint(QI(QF(E(G->self)->owner)), QSTR(53739, " "));
-						qc::sprint(QI(QF(E(G->self)->owner)), QI(QF(E(ad_entlist)->netname)));
+						qc::sprint(QI(QF(self->owner)), QSTR(53739, " "));
+						qc::sprint(QI(QF(self->owner)), QI(QF(E(ad_entlist)->netname)));
 						// sprint(self.owner, "\n");
-						qc::sprint(QI(QF(E(G->self)->owner)), QSTR(53510, "\n"));
+						qc::sprint(QI(QF(self->owner)), QSTR(53510, "\n"));
 					}
 					// else if (ad_entlist.ad_classtype == ad_CT_GRENADE_LAUNCHER || ad_entlist.ad_classtype == ad_CT_ROCKET_LAUNCHER) {
 				}
@@ -4973,16 +4972,16 @@ void ad_ammostats_phase1 ()
 						if (G->ad_as_wpnqty <= G->IID_ROCKETS_)
 						{
 							// ad_zerofill_number(self.owner, ad_as_wpnqty, "0", "", "", "", "");
-							qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), G->ad_as_wpnqty, QSTR(53525, "0"), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
+							qc::ad_zerofill_number(QI(QF(self->owner)), G->ad_as_wpnqty, QSTR(53525, "0"), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
 							// sprint(self.owner, " ROCK  ");
-							qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67932, " ROCK  "));
+							qc::sprint(QI(QF(self->owner)), QSTR(67932, " ROCK  "));
 							// ad_zerofill_number(self.owner, ad_entlist.aflag, "0", " ", "", "", "");
-							qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), E(ad_entlist)->aflag, QSTR(53525, "0"), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
+							qc::ad_zerofill_number(QI(QF(self->owner)), E(ad_entlist)->aflag, QSTR(53525, "0"), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
 							// sprint(self.owner, " "); sprint(self.owner, ad_entlist.netname);
-							qc::sprint(QI(QF(E(G->self)->owner)), QSTR(53739, " "));
-							qc::sprint(QI(QF(E(G->self)->owner)), QI(QF(E(ad_entlist)->netname)));
+							qc::sprint(QI(QF(self->owner)), QSTR(53739, " "));
+							qc::sprint(QI(QF(self->owner)), QI(QF(E(ad_entlist)->netname)));
 							// sprint(self.owner, "\n");
-							qc::sprint(QI(QF(E(G->self)->owner)), QSTR(53510, "\n"));
+							qc::sprint(QI(QF(self->owner)), QSTR(53510, "\n"));
 						}
 						// else if (ad_entlist.ad_classtype == ad_CT_LIGHTNING || ad_entlist.ad_classtype == ad_CT_UPGRADE_LG) {
 					}
@@ -4998,16 +4997,16 @@ void ad_ammostats_phase1 ()
 							if (G->ad_as_wpnqty <= G->IID_ROCKETS_)
 							{
 								// ad_zerofill_number(self.owner, ad_as_wpnqty, "0", "", "", "", "");
-								qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), G->ad_as_wpnqty, QSTR(53525, "0"), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
+								qc::ad_zerofill_number(QI(QF(self->owner)), G->ad_as_wpnqty, QSTR(53525, "0"), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
 								// sprint(self.owner, " CELL  ");
-								qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67933, " CELL  "));
+								qc::sprint(QI(QF(self->owner)), QSTR(67933, " CELL  "));
 								// ad_zerofill_number(self.owner, ad_entlist.aflag, "0", " ", "", "", "");
-								qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), E(ad_entlist)->aflag, QSTR(53525, "0"), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
+								qc::ad_zerofill_number(QI(QF(self->owner)), E(ad_entlist)->aflag, QSTR(53525, "0"), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
 								// sprint(self.owner, " "); sprint(self.owner, ad_entlist.netname);
-								qc::sprint(QI(QF(E(G->self)->owner)), QSTR(53739, " "));
-								qc::sprint(QI(QF(E(G->self)->owner)), QI(QF(E(ad_entlist)->netname)));
+								qc::sprint(QI(QF(self->owner)), QSTR(53739, " "));
+								qc::sprint(QI(QF(self->owner)), QI(QF(E(ad_entlist)->netname)));
 								// sprint(self.owner, "\n");
-								qc::sprint(QI(QF(E(G->self)->owner)), QSTR(53510, "\n"));
+								qc::sprint(QI(QF(self->owner)), QSTR(53510, "\n"));
 								// if (ad_entlist.ad_classtype == ad_CT_UPGRADE_LG) ad_as_plasmagun = ad_TRUE;
 								if (E(ad_entlist)->ad_classtype == G->ad_CT_UPGRADE_LG)
 								{
@@ -5019,9 +5018,9 @@ void ad_ammostats_phase1 ()
 						else if ((E(ad_entlist)->ad_classtype == G->ad_CT_UPGRADE_AXE) && (G->ad_as_wpnqty <= G->IID_ROCKETS_))
 						{
 							// ad_zerofill_number(self.owner, ad_as_wpnqty, "0", "", "", "", "");
-							qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), G->ad_as_wpnqty, QSTR(53525, "0"), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
+							qc::ad_zerofill_number(QI(QF(self->owner)), G->ad_as_wpnqty, QSTR(53525, "0"), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
 							// sprint(self.owner, "   --   -- Shadow Axe\n");
-							qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67934, "   --   -- Shadow Axe\n"));
+							qc::sprint(QI(QF(self->owner)), QSTR(67934, "   --   -- Shadow Axe\n"));
 							// ad_as_shadaxe = ad_TRUE;
 							ad_as_shadaxe = G->TRUE_;
 							// else {
@@ -5032,10 +5031,10 @@ void ad_ammostats_phase1 ()
 							if (G->ad_as_wpnqty <= G->IID_ROCKETS_)
 							{
 								// ad_zerofill_number(self.owner, ad_as_wpnqty, "0", "", "", "", "");
-								qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), G->ad_as_wpnqty, QSTR(53525, "0"), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
+								qc::ad_zerofill_number(QI(QF(self->owner)), G->ad_as_wpnqty, QSTR(53525, "0"), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
 							}
 							// sprint(self.owner, "   --   -- Unknown Weapon\n");
-							qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67935, "   --   -- Unknown Weapon\n"));
+							qc::sprint(QI(QF(self->owner)), QSTR(67935, "   --   -- Unknown Weapon\n"));
 							// if (ad_entlist.flags & ad_FL_ITEM && ad_entlist.ad_classgroup == ad_CG_ARTIFACT) {
 						}
 					}
@@ -5082,57 +5081,58 @@ void ad_ammostats_phase1 ()
 	// if (ad_as_wpnqty == 0) sprint(self.owner, "NO weapon pickups found!\n");
 	if (G->ad_as_wpnqty == 0.0f)
 	{
-		qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67936, "NO weapon pickups found!\n"));
+		qc::sprint(QI(QF(self->owner)), QSTR(67936, "NO weapon pickups found!\n"));
 	}
 	// if (ad_as_wpnqty > ad_MAX_WPNDISP) {
 	if (G->ad_as_wpnqty > G->IID_ROCKETS_)
 	{
 		// sprint(self.owner, " * Found ("); sprint(self.owner, ftos(ad_as_wpnqty));
-		qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67937, " * Found ("));
+		qc::sprint(QI(QF(self->owner)), QSTR(67937, " * Found ("));
 		QBUILTIN(qb::ftos, G->ad_as_wpnqty);
-		qc::sprint(QI(QF(E(G->self)->owner)), QI(F(OFS_RETURN)));
+		qc::sprint(QI(QF(self->owner)), QI(F(OFS_RETURN)));
 		// sprint(self.owner, ") showing ("); sprint(self.owner, ftos(ad_MAX_WPNDISP));
-		qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67938, ") showing ("));
+		qc::sprint(QI(QF(self->owner)), QSTR(67938, ") showing ("));
 		QBUILTIN(qb::ftos, G->IID_ROCKETS_);
-		qc::sprint(QI(QF(E(G->self)->owner)), QI(F(OFS_RETURN)));
+		qc::sprint(QI(QF(self->owner)), QI(F(OFS_RETURN)));
 		// sprint(self.owner, ") only!\n");
-		qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67939, ") only!\n"));
+		qc::sprint(QI(QF(self->owner)), QSTR(67939, ") only!\n"));
 	}
 	// if (ad_as_shadaxe || ad_as_plasmagun || ad_as_windowmaker)
 	if ((ad_as_shadaxe || ad_as_plasmagun) || ad_as_windowmaker)
 	{
 		// sprint(self.owner, " * Alt weapons exist to kill zombies!\n");
-		qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67940, " * Alt weapons exist to kill zombies!\n"));
+		qc::sprint(QI(QF(self->owner)), QSTR(67940, " * Alt weapons exist to kill zombies!\n"));
 	}
 	// ad_ammocontrol.state = ad_AC_PHASE2;
-	QSETF(G->ad_ammocontrol, fld::state, 492633, G->VR_ATT_DAGGER_);
+	Ent (G->ad_ammocontrol).set (&qfields::state, G->VR_ATT_DAGGER_);
 	// ad_ammocontrol.think = ad_ammostats_phase2;
-	QSETI(G->ad_ammocontrol, fld::think, 492635, G->ad_ammostats_phase2);
+	Ent (G->ad_ammocontrol).set (&qfields::think, G->ad_ammostats_phase2);
 	// ad_ammocontrol.nextthink = time + 0.1;
-	QSETF(G->ad_ammocontrol, fld::nextthink, 492638, G->time + 0.100000001f);
+	Ent (G->ad_ammocontrol).set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_client_advinfo.qc:259
 void ad_ammostats_phase2 ()
 {
-	QCPP_ENTERF(10459, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_ammostats_phase2, 5);
+	const Ent self = game::self ();
 	float ad_mixedval, t0, t1;
 	int ad_entlist;
 	// ad_as_wpnqty = ad_as_backammo = 0;
 	G->ad_as_backammo = 0.0f;
 	G->ad_as_wpnqty = 0.0f;
 	// sprint(self.owner,   "--------------------------------------\n");
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67122, "--------------------------------------\n"));
+	qc::sprint(QI(QF(self->owner)), QSTR(67122, "--------------------------------------\n"));
 	// sprint(self.owner, "\b No Type  Qty L X R Ammo Name\b\n");
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67941, ".............................\n"));
+	qc::sprint(QI(QF(self->owner)), QSTR(67941, ".............................\n"));
 	// ad_entlist = nextent(world);
 	ad_entlist = QBUILTINI(qb::nextent, G->world);
 	// while (ad_entlist) {
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!ad_entlist) break;
 		// if (ad_entlist.flags & ad_FL_ITEM && ad_entlist.ad_classgroup == ad_CG_AMMOITEM) {
 		t0 = (float)((int)E(ad_entlist)->flags & (int)G->QVR_VRBITS0_MAINHAND_RELOADING_);
@@ -5176,45 +5176,45 @@ void ad_ammostats_phase2 ()
 				if (G->ad_as_ammoqty <= G->GH_HOLD_SPEED_)
 				{
 					// ad_zerofill_number(self.owner, ad_as_ammoqty, "0", "0", "", "", "");
-					qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), G->ad_as_ammoqty, QSTR(53525, "0"), QSTR(53525, "0"), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
+					qc::ad_zerofill_number(QI(QF(self->owner)), G->ad_as_ammoqty, QSTR(53525, "0"), QSTR(53525, "0"), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
 					// sprint(self.owner, " SHELL ");
-					qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67942, " SHELL "));
+					qc::sprint(QI(QF(self->owner)), QSTR(67942, " SHELL "));
 					// ad_zerofill_number(self.owner, ad_entlist.aflag, "0", " ", "", "", "");
-					qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), E(ad_entlist)->aflag, QSTR(53525, "0"), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
+					qc::ad_zerofill_number(QI(QF(self->owner)), E(ad_entlist)->aflag, QSTR(53525, "0"), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
 					// if (ad_entlist.spawnflags & ad_A_LARGE) sprint(self.owner, " Y");
 					if ((float)((int)E(ad_entlist)->spawnflags & (int)G->TRUE_) != 0.0f)
 					{
-						qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67943, " Y"));
+						qc::sprint(QI(QF(self->owner)), QSTR(67943, " Y"));
 						// else sprint(self.owner, " -");
 					}
 					else
 					{
-						qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67068, " -"));
+						qc::sprint(QI(QF(self->owner)), QSTR(67068, " -"));
 						// if (ad_entlist.spawnflags & ad_A_LID) sprint(self.owner, " Y");
 					}
 					if ((float)((int)E(ad_entlist)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 					{
-						qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67943, " Y"));
+						qc::sprint(QI(QF(self->owner)), QSTR(67943, " Y"));
 						// else sprint(self.owner, " -");
 					}
 					else
 					{
-						qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67068, " -"));
+						qc::sprint(QI(QF(self->owner)), QSTR(67068, " -"));
 						// if (ad_entlist.spawnflags & ad_ITEM_RESPAWN) sprint(self.owner, " Y ");
 					}
 					if ((float)((int)E(ad_entlist)->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
 					{
-						qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67944, " Y "));
+						qc::sprint(QI(QF(self->owner)), QSTR(67944, " Y "));
 						// else sprint(self.owner, " - ");
 					}
 					else
 					{
-						qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67773, " - "));
+						qc::sprint(QI(QF(self->owner)), QSTR(67773, " - "));
 						// sprint(self.owner, ad_entlist.netname);
 					}
-					qc::sprint(QI(QF(E(G->self)->owner)), QI(QF(E(ad_entlist)->netname)));
+					qc::sprint(QI(QF(self->owner)), QI(QF(E(ad_entlist)->netname)));
 					// sprint(self.owner, "\n");
-					qc::sprint(QI(QF(E(G->self)->owner)), QSTR(53510, "\n"));
+					qc::sprint(QI(QF(self->owner)), QSTR(53510, "\n"));
 				}
 				// else if (ad_entlist.ad_classtype == ad_CT_AMMONAILS) {
 			}
@@ -5250,45 +5250,45 @@ void ad_ammostats_phase2 ()
 				if (G->ad_as_ammoqty <= G->GH_HOLD_SPEED_)
 				{
 					// ad_zerofill_number(self.owner, ad_as_ammoqty, "0", "0", "", "", "");
-					qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), G->ad_as_ammoqty, QSTR(53525, "0"), QSTR(53525, "0"), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
+					qc::ad_zerofill_number(QI(QF(self->owner)), G->ad_as_ammoqty, QSTR(53525, "0"), QSTR(53525, "0"), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
 					// sprint(self.owner, " NAIL  ");
-					qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67931, " NAIL  "));
+					qc::sprint(QI(QF(self->owner)), QSTR(67931, " NAIL  "));
 					// ad_zerofill_number(self.owner, ad_entlist.aflag, "0", " ", "", "", "");
-					qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), E(ad_entlist)->aflag, QSTR(53525, "0"), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
+					qc::ad_zerofill_number(QI(QF(self->owner)), E(ad_entlist)->aflag, QSTR(53525, "0"), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
 					// if (ad_entlist.spawnflags & ad_A_LARGE) sprint(self.owner, " Y");
 					if ((float)((int)E(ad_entlist)->spawnflags & (int)G->TRUE_) != 0.0f)
 					{
-						qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67943, " Y"));
+						qc::sprint(QI(QF(self->owner)), QSTR(67943, " Y"));
 						// else sprint(self.owner, " -");
 					}
 					else
 					{
-						qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67068, " -"));
+						qc::sprint(QI(QF(self->owner)), QSTR(67068, " -"));
 						// if (ad_entlist.spawnflags & ad_A_LID) sprint(self.owner, " Y");
 					}
 					if ((float)((int)E(ad_entlist)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 					{
-						qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67943, " Y"));
+						qc::sprint(QI(QF(self->owner)), QSTR(67943, " Y"));
 						// else sprint(self.owner, " -");
 					}
 					else
 					{
-						qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67068, " -"));
+						qc::sprint(QI(QF(self->owner)), QSTR(67068, " -"));
 						// if (ad_entlist.spawnflags & ad_ITEM_RESPAWN) sprint(self.owner, " Y ");
 					}
 					if ((float)((int)E(ad_entlist)->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
 					{
-						qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67944, " Y "));
+						qc::sprint(QI(QF(self->owner)), QSTR(67944, " Y "));
 						// else sprint(self.owner, " - ");
 					}
 					else
 					{
-						qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67773, " - "));
+						qc::sprint(QI(QF(self->owner)), QSTR(67773, " - "));
 						// sprint(self.owner, ad_entlist.netname);
 					}
-					qc::sprint(QI(QF(E(G->self)->owner)), QI(QF(E(ad_entlist)->netname)));
+					qc::sprint(QI(QF(self->owner)), QI(QF(E(ad_entlist)->netname)));
 					// sprint(self.owner, "\n");
-					qc::sprint(QI(QF(E(G->self)->owner)), QSTR(53510, "\n"));
+					qc::sprint(QI(QF(self->owner)), QSTR(53510, "\n"));
 				}
 				// else if (ad_entlist.ad_classtype == ad_CT_AMMOROCKETS) {
 			}
@@ -5324,45 +5324,45 @@ void ad_ammostats_phase2 ()
 				if (G->ad_as_ammoqty <= G->GH_HOLD_SPEED_)
 				{
 					// ad_zerofill_number(self.owner, ad_as_ammoqty, "0", "0", "", "", "");
-					qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), G->ad_as_ammoqty, QSTR(53525, "0"), QSTR(53525, "0"), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
+					qc::ad_zerofill_number(QI(QF(self->owner)), G->ad_as_ammoqty, QSTR(53525, "0"), QSTR(53525, "0"), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
 					// sprint(self.owner, " ROCKT ");
-					qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67945, " ROCKT "));
+					qc::sprint(QI(QF(self->owner)), QSTR(67945, " ROCKT "));
 					// ad_zerofill_number(self.owner, ad_entlist.aflag, "0", " ", "", "", "");
-					qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), E(ad_entlist)->aflag, QSTR(53525, "0"), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
+					qc::ad_zerofill_number(QI(QF(self->owner)), E(ad_entlist)->aflag, QSTR(53525, "0"), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
 					// if (ad_entlist.spawnflags & ad_A_LARGE) sprint(self.owner, " Y");
 					if ((float)((int)E(ad_entlist)->spawnflags & (int)G->TRUE_) != 0.0f)
 					{
-						qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67943, " Y"));
+						qc::sprint(QI(QF(self->owner)), QSTR(67943, " Y"));
 						// else sprint(self.owner, " -");
 					}
 					else
 					{
-						qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67068, " -"));
+						qc::sprint(QI(QF(self->owner)), QSTR(67068, " -"));
 						// if (ad_entlist.ad_frame_box != 0) sprint(self.owner, " Y");
 					}
 					if (E(ad_entlist)->ad_frame_box != 0.0f)
 					{
-						qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67943, " Y"));
+						qc::sprint(QI(QF(self->owner)), QSTR(67943, " Y"));
 						// else sprint(self.owner, " -");
 					}
 					else
 					{
-						qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67068, " -"));
+						qc::sprint(QI(QF(self->owner)), QSTR(67068, " -"));
 						// if (ad_entlist.spawnflags & ad_ITEM_RESPAWN) sprint(self.owner, " Y ");
 					}
 					if ((float)((int)E(ad_entlist)->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
 					{
-						qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67944, " Y "));
+						qc::sprint(QI(QF(self->owner)), QSTR(67944, " Y "));
 						// else sprint(self.owner, " - ");
 					}
 					else
 					{
-						qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67773, " - "));
+						qc::sprint(QI(QF(self->owner)), QSTR(67773, " - "));
 						// sprint(self.owner, ad_entlist.netname);
 					}
-					qc::sprint(QI(QF(E(G->self)->owner)), QI(QF(E(ad_entlist)->netname)));
+					qc::sprint(QI(QF(self->owner)), QI(QF(E(ad_entlist)->netname)));
 					// sprint(self.owner, "\n");
-					qc::sprint(QI(QF(E(G->self)->owner)), QSTR(53510, "\n"));
+					qc::sprint(QI(QF(self->owner)), QSTR(53510, "\n"));
 				}
 				// else if (ad_entlist.ad_classtype == ad_CT_AMMOCELLS) {
 			}
@@ -5398,45 +5398,45 @@ void ad_ammostats_phase2 ()
 				if (G->ad_as_ammoqty <= G->GH_HOLD_SPEED_)
 				{
 					// ad_zerofill_number(self.owner, ad_as_ammoqty, "0", "0", "", "", "");
-					qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), G->ad_as_ammoqty, QSTR(53525, "0"), QSTR(53525, "0"), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
+					qc::ad_zerofill_number(QI(QF(self->owner)), G->ad_as_ammoqty, QSTR(53525, "0"), QSTR(53525, "0"), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
 					// sprint(self.owner, " CELL  ");
-					qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67933, " CELL  "));
+					qc::sprint(QI(QF(self->owner)), QSTR(67933, " CELL  "));
 					// ad_zerofill_number(self.owner, ad_entlist.aflag, "0", " ", "", "", "");
-					qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), E(ad_entlist)->aflag, QSTR(53525, "0"), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
+					qc::ad_zerofill_number(QI(QF(self->owner)), E(ad_entlist)->aflag, QSTR(53525, "0"), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
 					// if (ad_entlist.spawnflags & ad_A_LARGE) sprint(self.owner, " Y");
 					if ((float)((int)E(ad_entlist)->spawnflags & (int)G->TRUE_) != 0.0f)
 					{
-						qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67943, " Y"));
+						qc::sprint(QI(QF(self->owner)), QSTR(67943, " Y"));
 						// else sprint(self.owner, " -");
 					}
 					else
 					{
-						qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67068, " -"));
+						qc::sprint(QI(QF(self->owner)), QSTR(67068, " -"));
 						// if (ad_entlist.ad_frame_box != 0) sprint(self.owner, " Y");
 					}
 					if (E(ad_entlist)->ad_frame_box != 0.0f)
 					{
-						qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67943, " Y"));
+						qc::sprint(QI(QF(self->owner)), QSTR(67943, " Y"));
 						// else sprint(self.owner, " -");
 					}
 					else
 					{
-						qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67068, " -"));
+						qc::sprint(QI(QF(self->owner)), QSTR(67068, " -"));
 						// if (ad_entlist.spawnflags & ad_ITEM_RESPAWN) sprint(self.owner, " Y ");
 					}
 					if ((float)((int)E(ad_entlist)->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
 					{
-						qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67944, " Y "));
+						qc::sprint(QI(QF(self->owner)), QSTR(67944, " Y "));
 						// else sprint(self.owner, " - ");
 					}
 					else
 					{
-						qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67773, " - "));
+						qc::sprint(QI(QF(self->owner)), QSTR(67773, " - "));
 						// sprint(self.owner, ad_entlist.netname);
 					}
-					qc::sprint(QI(QF(E(G->self)->owner)), QI(QF(E(ad_entlist)->netname)));
+					qc::sprint(QI(QF(self->owner)), QI(QF(E(ad_entlist)->netname)));
 					// sprint(self.owner, "\n");
-					qc::sprint(QI(QF(E(G->self)->owner)), QSTR(53510, "\n"));
+					qc::sprint(QI(QF(self->owner)), QSTR(53510, "\n"));
 				}
 				// else if (ad_entlist.ad_classtype == ad_CT_AMMOITEMPACK && ad_entlist.count == 0) {
 			}
@@ -5490,25 +5490,25 @@ void ad_ammostats_phase2 ()
 						if (G->ad_as_ammoqty <= G->GH_HOLD_SPEED_)
 						{
 							// ad_zerofill_number(self.owner, ad_as_ammoqty, "0", "0", "", "", "");
-							qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), G->ad_as_ammoqty, QSTR(53525, "0"), QSTR(53525, "0"), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
+							qc::ad_zerofill_number(QI(QF(self->owner)), G->ad_as_ammoqty, QSTR(53525, "0"), QSTR(53525, "0"), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
 							// sprint(self.owner, " BACKP S=");
-							qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67946, " BACKP S="));
+							qc::sprint(QI(QF(self->owner)), QSTR(67946, " BACKP S="));
 							// ad_zerofill_number(self.owner, ad_entlist.ammo_shells, "0", "0", "", "", "");
-							qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), E(ad_entlist)->ammo_shells, QSTR(53525, "0"), QSTR(53525, "0"), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
+							qc::ad_zerofill_number(QI(QF(self->owner)), E(ad_entlist)->ammo_shells, QSTR(53525, "0"), QSTR(53525, "0"), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
 							// sprint(self.owner, " N=");
-							qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67598, " N="));
+							qc::sprint(QI(QF(self->owner)), QSTR(67598, " N="));
 							// ad_zerofill_number(self.owner, ad_entlist.ammo_nails, "0", "0", "", "", "");
-							qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), E(ad_entlist)->ammo_nails, QSTR(53525, "0"), QSTR(53525, "0"), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
+							qc::ad_zerofill_number(QI(QF(self->owner)), E(ad_entlist)->ammo_nails, QSTR(53525, "0"), QSTR(53525, "0"), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
 							// sprint(self.owner, " R=");
-							qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67599, " R="));
+							qc::sprint(QI(QF(self->owner)), QSTR(67599, " R="));
 							// ad_zerofill_number(self.owner, ad_entlist.ammo_rockets, "0", "0", "", "", "");
-							qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), E(ad_entlist)->ammo_rockets, QSTR(53525, "0"), QSTR(53525, "0"), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
+							qc::ad_zerofill_number(QI(QF(self->owner)), E(ad_entlist)->ammo_rockets, QSTR(53525, "0"), QSTR(53525, "0"), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
 							// sprint(self.owner, " C=");
-							qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67600, " C="));
+							qc::sprint(QI(QF(self->owner)), QSTR(67600, " C="));
 							// ad_zerofill_number(self.owner, ad_entlist.ammo_cells, "0", "0", "", "", "");
-							qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), E(ad_entlist)->ammo_cells, QSTR(53525, "0"), QSTR(53525, "0"), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
+							qc::ad_zerofill_number(QI(QF(self->owner)), E(ad_entlist)->ammo_cells, QSTR(53525, "0"), QSTR(53525, "0"), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
 							// sprint(self.owner, "\n");
-							qc::sprint(QI(QF(E(G->self)->owner)), QSTR(53510, "\n"));
+							qc::sprint(QI(QF(self->owner)), QSTR(53510, "\n"));
 						}
 						// ad_entlist = nextent(ad_entlist);
 					}
@@ -5522,44 +5522,44 @@ void ad_ammostats_phase2 ()
 	if (G->ad_as_ammoqty == 0.0f)
 	{
 		// sprint(self.owner, "--------------------------------------\n");
-		qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67122, "--------------------------------------\n"));
+		qc::sprint(QI(QF(self->owner)), QSTR(67122, "--------------------------------------\n"));
 		// sprint(self.owner, "\b[ERROR]\b No Ammo ITEMS found!\n");
-		qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67947, "....... No Ammo ITEMS found!\n"));
+		qc::sprint(QI(QF(self->owner)), QSTR(67947, "....... No Ammo ITEMS found!\n"));
 		// sprint(self.owner, " * Cannot create Ammo & Monster Stats!\n\n");
-		qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67948, " * Cannot create Ammo & Monster Stats!\n\n"));
+		qc::sprint(QI(QF(self->owner)), QSTR(67948, " * Cannot create Ammo & Monster Stats!\n\n"));
 		// ad_ammocontrol.state = ad_AC_PHASE0;
-		QSETF(G->ad_ammocontrol, fld::state, 493103, 0.0f);
+		Ent (G->ad_ammocontrol).set (&qfields::state, 0.0f);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_as_ammoqty > ad_MAX_AMMODISP) {
 	if (G->ad_as_ammoqty > G->GH_HOLD_SPEED_)
 	{
 		// sprint(self.owner, " * Found ("); sprint(self.owner, ftos(ad_as_ammoqty));
-		qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67937, " * Found ("));
+		qc::sprint(QI(QF(self->owner)), QSTR(67937, " * Found ("));
 		QBUILTIN(qb::ftos, G->ad_as_ammoqty);
-		qc::sprint(QI(QF(E(G->self)->owner)), QI(F(OFS_RETURN)));
+		qc::sprint(QI(QF(self->owner)), QI(F(OFS_RETURN)));
 		// sprint(self.owner, ") showing ("); sprint(self.owner, ftos(ad_MAX_AMMODISP));
-		qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67938, ") showing ("));
+		qc::sprint(QI(QF(self->owner)), QSTR(67938, ") showing ("));
 		QBUILTIN(qb::ftos, G->GH_HOLD_SPEED_);
-		qc::sprint(QI(QF(E(G->self)->owner)), QI(F(OFS_RETURN)));
+		qc::sprint(QI(QF(self->owner)), QI(F(OFS_RETURN)));
 		// sprint(self.owner, ") only\n");
-		qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67949, ") only\n"));
+		qc::sprint(QI(QF(self->owner)), QSTR(67949, ") only\n"));
 	}
 	// ad_ammocontrol.state = ad_AC_PHASE3;
-	QSETF(G->ad_ammocontrol, fld::state, 493127, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	Ent (G->ad_ammocontrol).set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// ad_ammocontrol.think = ad_ammostats_phase3;
-	QSETI(G->ad_ammocontrol, fld::think, 493129, G->ad_ammostats_phase3);
+	Ent (G->ad_ammocontrol).set (&qfields::think, G->ad_ammostats_phase3);
 	// ad_ammocontrol.nextthink = time + 0.1;
-	QSETF(G->ad_ammocontrol, fld::nextthink, 493132, G->time + 0.100000001f);
+	Ent (G->ad_ammocontrol).set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_client_advinfo.qc:452
 void ad_ammostats_monsummary (int ad_targ)
 {
-	QCPP_ENTERF(10460, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_ammostats_monsummary, 3);
 	// sprint(ad_targ,   "======================================\n");
 	qc::sprint(ad_targ, QSTR(67950, "======================================\n"));
 	// sprint(ad_targ, "\bMonstrs Qty NoC Dly +NM +CO Zomb    HP\b\n");
@@ -5595,13 +5595,13 @@ void ad_ammostats_monsummary (int ad_targ)
 	// sprint(ad_targ, "\n");
 	qc::sprint(ad_targ, QSTR(53510, "\n"));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_client_advinfo.qc:479
 void ad_ammostats_artsummary (int ad_targ)
 {
-	QCPP_ENTERF(10461, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_ammostats_artsummary, 3);
 	float ad_artqty;
 	// sprint(ad_targ,   "--------------------------------------\n");
 	qc::sprint(ad_targ, QSTR(67122, "--------------------------------------\n"));
@@ -5632,13 +5632,14 @@ void ad_ammostats_artsummary (int ad_targ)
 	// sprint(ad_targ, "\n");
 	qc::sprint(ad_targ, QSTR(53510, "\n"));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_client_advinfo.qc:504
 void ad_ammostats_phase3 ()
 {
-	QCPP_ENTERF(10462, 11);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_ammostats_phase3, 11);
+	const Ent self = game::self ();
 	float t0, t1;
 	int ad_entlist;
 	// ad_as_monqty = ad_as_monlist = ad_as_finalmonhp = ad_as_zombiehp = 0;
@@ -5658,7 +5659,7 @@ void ad_ammostats_phase3 ()
 	// while (ad_entlist) {
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!ad_entlist) break;
 		// if (ad_entlist.flags & ad_FL_MONSTER) {
 		if ((float)((int)E(ad_entlist)->flags & (int)G->FL_MONSTER_) != 0.0f)
@@ -5762,34 +5763,35 @@ void ad_ammostats_phase3 ()
 	if (G->ad_as_monqty == 0.0f)
 	{
 		// sprint(self.owner, "--------------------------------------\n");
-		qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67122, "--------------------------------------\n"));
+		qc::sprint(QI(QF(self->owner)), QSTR(67122, "--------------------------------------\n"));
 		// sprint(self.owner, "\b[ERROR]\b Missing any MONSTERS!\n");
-		qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67957, "....... Missing any MONSTERS!\n"));
+		qc::sprint(QI(QF(self->owner)), QSTR(67957, "....... Missing any MONSTERS!\n"));
 		// sprint(self.owner, " * Cannot create Ammo & Monster Stats!\n\n");
-		qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67948, " * Cannot create Ammo & Monster Stats!\n\n"));
+		qc::sprint(QI(QF(self->owner)), QSTR(67948, " * Cannot create Ammo & Monster Stats!\n\n"));
 		// ad_ammocontrol.state = ad_AC_PHASE0;
-		QSETF(G->ad_ammocontrol, fld::state, 493391, 0.0f);
+		Ent (G->ad_ammocontrol).set (&qfields::state, 0.0f);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// ad_ammostats_monsummary(self.owner);
-	qc::ad_ammostats_monsummary(QI(QF(E(G->self)->owner)));
+	qc::ad_ammostats_monsummary(QI(QF(self->owner)));
 	// ad_ammostats_artsummary(self.owner);
-	qc::ad_ammostats_artsummary(QI(QF(E(G->self)->owner)));
+	qc::ad_ammostats_artsummary(QI(QF(self->owner)));
 	// ad_ammocontrol.state = ad_AC_PHASE4;
-	QSETF(G->ad_ammocontrol, fld::state, 493398, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	Ent (G->ad_ammocontrol).set (&qfields::state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// ad_ammocontrol.think = ad_ammostats_phase4;
-	QSETI(G->ad_ammocontrol, fld::think, 493400, G->ad_ammostats_phase4);
+	Ent (G->ad_ammocontrol).set (&qfields::think, G->ad_ammostats_phase4);
 	// ad_ammocontrol.nextthink = time + 0.1;
-	QSETF(G->ad_ammocontrol, fld::nextthink, 493403, G->time + 0.100000001f);
+	Ent (G->ad_ammocontrol).set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_client_advinfo.qc:597
 void ad_ammostats_phase4 ()
 {
-	QCPP_ENTERF(10463, 17);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_ammostats_phase4, 17);
+	const Ent self = game::self ();
 	float t0, t1;
 	int ad_entlist;
 	// ad_as_armgrnqty = ad_as_armyelqty = ad_as_armredqty = ad_as_armhpqty = 0;
@@ -5816,7 +5818,7 @@ void ad_ammostats_phase4 ()
 	// while (ad_entlist) {
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!ad_entlist) break;
 		// if (ad_entlist.flags & ad_FL_ITEM && ad_entlist.ad_classgroup == ad_CG_HEALTH) {
 		t0 = (float)((int)E(ad_entlist)->flags & (int)G->QVR_VRBITS0_MAINHAND_RELOADING_);
@@ -5939,159 +5941,160 @@ void ad_ammostats_phase4 ()
 	// ad_as_hpfinal = ad_as_hpsec + ad_as_backarmsec;
 	G->ad_as_hpfinal = G->ad_as_hpsec + G->ad_as_backarmsec;
 	// sprint(self.owner,   "--------------------------------------\n");
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67122, "--------------------------------------\n"));
+	qc::sprint(QI(QF(self->owner)), QSTR(67122, "--------------------------------------\n"));
 	// sprint(self.owner, "\bHEALTH  15 25 MH GA YA RA Total  -MHRA\b\n");
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67958, "......................................\n"));
+	qc::sprint(QI(QF(self->owner)), QSTR(67958, "......................................\n"));
 	// sprint(self.owner, "Pickup  ");
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67959, "Pickup  "));
+	qc::sprint(QI(QF(self->owner)), QSTR(67959, "Pickup  "));
 	// ad_zerofill_number(self.owner, ad_as_hp15qty, " ", "", "", "", "");
-	qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), G->ad_as_hp15qty, QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
+	qc::ad_zerofill_number(QI(QF(self->owner)), G->ad_as_hp15qty, QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
 	// sprint(self.owner, " ");
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(53739, " "));
+	qc::sprint(QI(QF(self->owner)), QSTR(53739, " "));
 	// ad_zerofill_number(self.owner, ad_as_hp25qty, " ", "", "", "", "");
-	qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), G->ad_as_hp25qty, QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
+	qc::ad_zerofill_number(QI(QF(self->owner)), G->ad_as_hp25qty, QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
 	// sprint(self.owner, " ");
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(53739, " "));
+	qc::sprint(QI(QF(self->owner)), QSTR(53739, " "));
 	// ad_zerofill_number(self.owner, ad_as_hp100qty, " ", "", "", "", "");
-	qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), G->ad_as_hp100qty, QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
+	qc::ad_zerofill_number(QI(QF(self->owner)), G->ad_as_hp100qty, QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
 	// sprint(self.owner, " ");
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(53739, " "));
+	qc::sprint(QI(QF(self->owner)), QSTR(53739, " "));
 	// ad_zerofill_number(self.owner, ad_as_armgrnqty, " ", "", "", "", "");
-	qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), G->ad_as_armgrnqty, QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
+	qc::ad_zerofill_number(QI(QF(self->owner)), G->ad_as_armgrnqty, QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
 	// sprint(self.owner, " ");
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(53739, " "));
+	qc::sprint(QI(QF(self->owner)), QSTR(53739, " "));
 	// ad_zerofill_number(self.owner, ad_as_armyelqty, " ", "", "", "", "");
-	qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), G->ad_as_armyelqty, QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
+	qc::ad_zerofill_number(QI(QF(self->owner)), G->ad_as_armyelqty, QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
 	// sprint(self.owner, " ");
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(53739, " "));
+	qc::sprint(QI(QF(self->owner)), QSTR(53739, " "));
 	// ad_zerofill_number(self.owner, ad_as_armredqty, " ", "", "", "", "");
-	qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), G->ad_as_armredqty, QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
+	qc::ad_zerofill_number(QI(QF(self->owner)), G->ad_as_armredqty, QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
 	// sprint(self.owner, " ");
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(53739, " "));
+	qc::sprint(QI(QF(self->owner)), QSTR(53739, " "));
 	// ad_zerofill_number(self.owner, ad_as_hpqty+ad_as_armhpqty, "0", " ", " ", " ", "");
-	qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), G->ad_as_hpqty + G->ad_as_armhpqty, QSTR(53525, "0"), QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""));
+	qc::ad_zerofill_number(QI(QF(self->owner)), G->ad_as_hpqty + G->ad_as_armhpqty, QSTR(53525, "0"), QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""));
 	// sprint(self.owner, "  ");
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67955, "  "));
+	qc::sprint(QI(QF(self->owner)), QSTR(67955, "  "));
 	// ad_zerofill_number(self.owner, ad_as_hpsec, "0", " ", " ", " ", "");
-	qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), G->ad_as_hpsec, QSTR(53525, "0"), QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""));
+	qc::ad_zerofill_number(QI(QF(self->owner)), G->ad_as_hpsec, QSTR(53525, "0"), QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""));
 	// sprint(self.owner, "\n");
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(53510, "\n"));
+	qc::sprint(QI(QF(self->owner)), QSTR(53510, "\n"));
 	// if (ad_as_backarmqty > 0) {
 	if (G->ad_as_backarmqty > 0.0f)
 	{
 		// sprint(self.owner, "BackPck          ");
-		qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67960, "BackPck          "));
+		qc::sprint(QI(QF(self->owner)), QSTR(67960, "BackPck          "));
 		// ad_zerofill_number(self.owner, ad_as_backgrnqty, " ", "", "", "", "");
-		qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), G->ad_as_backgrnqty, QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
+		qc::ad_zerofill_number(QI(QF(self->owner)), G->ad_as_backgrnqty, QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
 		// sprint(self.owner, " ");
-		qc::sprint(QI(QF(E(G->self)->owner)), QSTR(53739, " "));
+		qc::sprint(QI(QF(self->owner)), QSTR(53739, " "));
 		// ad_zerofill_number(self.owner, ad_as_backyelqty, " ", "", "", "", "");
-		qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), G->ad_as_backyelqty, QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
+		qc::ad_zerofill_number(QI(QF(self->owner)), G->ad_as_backyelqty, QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
 		// sprint(self.owner, " ");
-		qc::sprint(QI(QF(E(G->self)->owner)), QSTR(53739, " "));
+		qc::sprint(QI(QF(self->owner)), QSTR(53739, " "));
 		// ad_zerofill_number(self.owner, ad_as_backredqty, " ", "", "", "", "");
-		qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), G->ad_as_backredqty, QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
+		qc::ad_zerofill_number(QI(QF(self->owner)), G->ad_as_backredqty, QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
 		// sprint(self.owner, " ");
-		qc::sprint(QI(QF(E(G->self)->owner)), QSTR(53739, " "));
+		qc::sprint(QI(QF(self->owner)), QSTR(53739, " "));
 		// ad_zerofill_number(self.owner, ad_as_backarmqty, "0", " ", " ", " ", "");
-		qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), G->ad_as_backarmqty, QSTR(53525, "0"), QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""));
+		qc::ad_zerofill_number(QI(QF(self->owner)), G->ad_as_backarmqty, QSTR(53525, "0"), QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""));
 		// sprint(self.owner, "  ");
-		qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67955, "  "));
+		qc::sprint(QI(QF(self->owner)), QSTR(67955, "  "));
 		// ad_zerofill_number(self.owner, ad_as_backarmsec, "0", " ", " ", " ", "");
-		qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), G->ad_as_backarmsec, QSTR(53525, "0"), QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""));
+		qc::ad_zerofill_number(QI(QF(self->owner)), G->ad_as_backarmsec, QSTR(53525, "0"), QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""));
 		// sprint(self.owner, "\n");
-		qc::sprint(QI(QF(E(G->self)->owner)), QSTR(53510, "\n"));
+		qc::sprint(QI(QF(self->owner)), QSTR(53510, "\n"));
 	}
 	// ad_ammocontrol.state = ad_AC_PHASE5;
-	QSETF(G->ad_ammocontrol, fld::state, 493683, G->AID_LAVA_NAILS_);
+	Ent (G->ad_ammocontrol).set (&qfields::state, G->AID_LAVA_NAILS_);
 	// ad_ammocontrol.think = ad_ammostats_phase5;
-	QSETI(G->ad_ammocontrol, fld::think, 493685, G->ad_ammostats_phase5);
+	Ent (G->ad_ammocontrol).set (&qfields::think, G->ad_ammostats_phase5);
 	// ad_ammocontrol.nextthink = time + 0.1;
-	QSETF(G->ad_ammocontrol, fld::nextthink, 493688, G->time + 0.100000001f);
+	Ent (G->ad_ammocontrol).set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_client_advinfo.qc:703
 void ad_ammostats_phase5 ()
 {
-	QCPP_ENTERF(10464, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_ammostats_phase5, 3);
+	const Ent self = game::self ();
 	float ad_subtwbm, ad_subtsml, ad_subtlrg, ad_totalrock, ad_hpmon_ammo_ratio, ad_hparm_hpmon_ratio, ad_nozombammo, ad_nozombmonhp, ad_nobackammo, ad_shotgunstart, ad_nobackshell, ad_nobacknail, ad_nobackrock, ad_nobackcell;
 	int t0;
 	// sprint(self.owner,   "--------------------------------------\n");
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67122, "--------------------------------------\n"));
+	qc::sprint(QI(QF(self->owner)), QSTR(67122, "--------------------------------------\n"));
 	// sprint(self.owner, "\bSource        Shell  Nail  Rock   Cell\b\n");
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67961, "......................................\n"));
+	qc::sprint(QI(QF(self->owner)), QSTR(67961, "......................................\n"));
 	// if (self.owner.ammo_shells != 25) {
-	if (E(E(G->self)->owner)->ammo_shells != 25.0f)
+	if (E(self->owner)->ammo_shells != 25.0f)
 	{
 		// sprint(self.owner, "Player Inv     ");
-		qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67962, "Player Inv     "));
+		qc::sprint(QI(QF(self->owner)), QSTR(67962, "Player Inv     "));
 		// ad_zerofill_number(self.owner, self.owner.ammo_shells, " ", " ", " ", "", "");
-		qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), E(E(G->self)->owner)->ammo_shells, QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""));
+		qc::ad_zerofill_number(QI(QF(self->owner)), E(self->owner)->ammo_shells, QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""));
 		// sprint(self.owner, "  "); ad_zerofill_number(self.owner, self.owner.ammo_nails, " ", " ", " ", "", "");
-		qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67955, "  "));
-		qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), E(E(G->self)->owner)->ammo_nails, QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""));
+		qc::sprint(QI(QF(self->owner)), QSTR(67955, "  "));
+		qc::ad_zerofill_number(QI(QF(self->owner)), E(self->owner)->ammo_nails, QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""));
 		// sprint(self.owner, "  "); ad_zerofill_number(self.owner, self.owner.ammo_rockets, " ", " ", " ", "", "");
-		qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67955, "  "));
-		qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), E(E(G->self)->owner)->ammo_rockets, QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""));
+		qc::sprint(QI(QF(self->owner)), QSTR(67955, "  "));
+		qc::ad_zerofill_number(QI(QF(self->owner)), E(self->owner)->ammo_rockets, QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""));
 		// sprint(self.owner, "   "); ad_zerofill_number(self.owner, self.owner.ammo_cells, " ", " ", " ", "", "");
-		qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67956, "   "));
-		qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), E(E(G->self)->owner)->ammo_cells, QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""));
+		qc::sprint(QI(QF(self->owner)), QSTR(67956, "   "));
+		qc::ad_zerofill_number(QI(QF(self->owner)), E(self->owner)->ammo_cells, QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""));
 		// sprint(self.owner, "\n");
-		qc::sprint(QI(QF(E(G->self)->owner)), QSTR(53510, "\n"));
+		qc::sprint(QI(QF(self->owner)), QSTR(53510, "\n"));
 	}
 	// sprint(self.owner, "Ammo Boxes     ");
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67963, "Ammo Boxes     "));
+	qc::sprint(QI(QF(self->owner)), QSTR(67963, "Ammo Boxes     "));
 	// ad_zerofill_number(self.owner, ad_shellqty[ad_AC_AMMOQTY], " ", " ", " ", "", "");
-	qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), G->ad_shellqty[0], QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""));
+	qc::ad_zerofill_number(QI(QF(self->owner)), G->ad_shellqty[0], QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""));
 	// sprint(self.owner, "  "); ad_zerofill_number(self.owner, ad_nailqty[ad_AC_AMMOQTY], " ", " ", " ", "", "");
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67955, "  "));
-	qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), G->ad_nailqty[0], QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""));
+	qc::sprint(QI(QF(self->owner)), QSTR(67955, "  "));
+	qc::ad_zerofill_number(QI(QF(self->owner)), G->ad_nailqty[0], QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""));
 	// sprint(self.owner, "  "); ad_zerofill_number(self.owner, ad_rockqty[ad_AC_AMMOQTY], " ", " ", " ", "", "");
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67955, "  "));
-	qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), G->ad_rockqty[0], QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""));
+	qc::sprint(QI(QF(self->owner)), QSTR(67955, "  "));
+	qc::ad_zerofill_number(QI(QF(self->owner)), G->ad_rockqty[0], QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""));
 	// sprint(self.owner, "   "); ad_zerofill_number(self.owner, ad_cellqty[ad_AC_AMMOQTY], " ", " ", " ", "", "");
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67956, "   "));
-	qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), G->ad_cellqty[0], QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""));
+	qc::sprint(QI(QF(self->owner)), QSTR(67956, "   "));
+	qc::ad_zerofill_number(QI(QF(self->owner)), G->ad_cellqty[0], QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""));
 	// sprint(self.owner,"\n");
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(53510, "\n"));
+	qc::sprint(QI(QF(self->owner)), QSTR(53510, "\n"));
 	// ad_subtwbm = ad_shellqty[ad_AC_RESPAWN] + ad_nailqty[ad_AC_RESPAWN] + ad_rockqty[ad_AC_RESPAWN] + ad_cellqty[ad_AC_RESPAWN];
 	ad_subtwbm = ((G->ad_shellqty[3] + G->ad_nailqty[3]) + G->ad_rockqty[3]) + G->ad_cellqty[3];
 	// if (ad_subtwbm > 0) {
 	if (ad_subtwbm > 0.0f)
 	{
 		// sprint(self.owner, "Respawn Ammo   ");
-		qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67964, "Respawn Ammo   "));
+		qc::sprint(QI(QF(self->owner)), QSTR(67964, "Respawn Ammo   "));
 		// ad_zerofill_number(self.owner, ad_shellqty[ad_AC_RESPAWN], " ", " ", " ", "", "");
-		qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), G->ad_shellqty[3], QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""));
+		qc::ad_zerofill_number(QI(QF(self->owner)), G->ad_shellqty[3], QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""));
 		// sprint(self.owner, "  "); ad_zerofill_number(self.owner, ad_nailqty[ad_AC_RESPAWN], " ", " ", " ", "", "");
-		qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67955, "  "));
-		qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), G->ad_nailqty[3], QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""));
+		qc::sprint(QI(QF(self->owner)), QSTR(67955, "  "));
+		qc::ad_zerofill_number(QI(QF(self->owner)), G->ad_nailqty[3], QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""));
 		// sprint(self.owner, "  "); ad_zerofill_number(self.owner, ad_rockqty[ad_AC_RESPAWN], " ", " ", " ", "", "");
-		qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67955, "  "));
-		qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), G->ad_rockqty[3], QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""));
+		qc::sprint(QI(QF(self->owner)), QSTR(67955, "  "));
+		qc::ad_zerofill_number(QI(QF(self->owner)), G->ad_rockqty[3], QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""));
 		// sprint(self.owner, "   "); ad_zerofill_number(self.owner, ad_cellqty[ad_AC_RESPAWN], " ", " ", " ", "", "");
-		qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67956, "   "));
-		qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), G->ad_cellqty[3], QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""));
+		qc::sprint(QI(QF(self->owner)), QSTR(67956, "   "));
+		qc::ad_zerofill_number(QI(QF(self->owner)), G->ad_cellqty[3], QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""));
 		// sprint(self.owner,"\n");
-		qc::sprint(QI(QF(E(G->self)->owner)), QSTR(53510, "\n"));
+		qc::sprint(QI(QF(self->owner)), QSTR(53510, "\n"));
 	}
 	// sprint(self.owner, "Weapon Pickups ");
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67965, "Weapon Pickups "));
+	qc::sprint(QI(QF(self->owner)), QSTR(67965, "Weapon Pickups "));
 	// ad_zerofill_number(self.owner, ad_shellqty[ad_AC_WEAPON], " ", " ", " ", "", "");
-	qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), G->ad_shellqty[5], QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""));
+	qc::ad_zerofill_number(QI(QF(self->owner)), G->ad_shellqty[5], QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""));
 	// sprint(self.owner, "  "); ad_zerofill_number(self.owner, ad_nailqty[ad_AC_WEAPON], " ", " ", " ", "", "");
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67955, "  "));
-	qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), G->ad_nailqty[5], QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""));
+	qc::sprint(QI(QF(self->owner)), QSTR(67955, "  "));
+	qc::ad_zerofill_number(QI(QF(self->owner)), G->ad_nailqty[5], QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""));
 	// sprint(self.owner, "  "); ad_zerofill_number(self.owner, ad_rockqty[ad_AC_WEAPON], " ", " ", " ", "", "");
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67955, "  "));
-	qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), G->ad_rockqty[5], QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""));
+	qc::sprint(QI(QF(self->owner)), QSTR(67955, "  "));
+	qc::ad_zerofill_number(QI(QF(self->owner)), G->ad_rockqty[5], QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""));
 	// sprint(self.owner, "   "); ad_zerofill_number(self.owner, ad_cellqty[ad_AC_WEAPON], " ", " ", " ", "", "");
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67956, "   "));
-	qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), G->ad_cellqty[5], QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""));
+	qc::sprint(QI(QF(self->owner)), QSTR(67956, "   "));
+	qc::ad_zerofill_number(QI(QF(self->owner)), G->ad_cellqty[5], QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""));
 	// sprint(self.owner,"\n");
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(53510, "\n"));
+	qc::sprint(QI(QF(self->owner)), QSTR(53510, "\n"));
 	// ad_subtwbm = world.ammo_shells + world.ammo_nails + world.ammo_rockets + world.ammo_cells;
 	t0 = QI(E(G->world)->ammo_shells + E(G->world)->ammo_nails);
 	t0 = QI(QF(t0) + E(G->world)->ammo_rockets);
@@ -6100,67 +6103,67 @@ void ad_ammostats_phase5 ()
 	if (ad_subtwbm > 0.0f)
 	{
 		// sprint(self.owner, "Worldspawn     ");
-		qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67966, "Worldspawn     "));
+		qc::sprint(QI(QF(self->owner)), QSTR(67966, "Worldspawn     "));
 		// ad_zerofill_number(self.owner, world.ammo_shells, " ", " ", " ", "", "");
-		qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), E(G->world)->ammo_shells, QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""));
+		qc::ad_zerofill_number(QI(QF(self->owner)), E(G->world)->ammo_shells, QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""));
 		// sprint(self.owner, "  "); ad_zerofill_number(self.owner, world.ammo_nails, " ", " ", " ", "", "");
-		qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67955, "  "));
-		qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), E(G->world)->ammo_nails, QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""));
+		qc::sprint(QI(QF(self->owner)), QSTR(67955, "  "));
+		qc::ad_zerofill_number(QI(QF(self->owner)), E(G->world)->ammo_nails, QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""));
 		// sprint(self.owner, "  "); ad_zerofill_number(self.owner, world.ammo_rockets, " ", " ", " ", "", "");
-		qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67955, "  "));
-		qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), E(G->world)->ammo_rockets, QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""));
+		qc::sprint(QI(QF(self->owner)), QSTR(67955, "  "));
+		qc::ad_zerofill_number(QI(QF(self->owner)), E(G->world)->ammo_rockets, QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""));
 		// sprint(self.owner, "   "); ad_zerofill_number(self.owner, world.ammo_cells, " ", " ", " ", "", "");
-		qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67956, "   "));
-		qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), E(G->world)->ammo_cells, QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""));
+		qc::sprint(QI(QF(self->owner)), QSTR(67956, "   "));
+		qc::ad_zerofill_number(QI(QF(self->owner)), E(G->world)->ammo_cells, QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""));
 		// sprint(self.owner, "\n");
-		qc::sprint(QI(QF(E(G->self)->owner)), QSTR(53510, "\n"));
+		qc::sprint(QI(QF(self->owner)), QSTR(53510, "\n"));
 	}
 	// if (ad_as_backammo == ad_TRUE) {
 	if (G->ad_as_backammo == G->TRUE_)
 	{
 		// sprint(self.owner, "Backpacks      ");
-		qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67967, "Backpacks      "));
+		qc::sprint(QI(QF(self->owner)), QSTR(67967, "Backpacks      "));
 		// ad_zerofill_number(self.owner, ad_shellqty[ad_AC_BACKPACK], " ", " ", " ", "", "");
-		qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), G->ad_shellqty[4], QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""));
+		qc::ad_zerofill_number(QI(QF(self->owner)), G->ad_shellqty[4], QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""));
 		// sprint(self.owner, "  "); ad_zerofill_number(self.owner, ad_nailqty[ad_AC_BACKPACK], " ", " ", " ", "", "");
-		qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67955, "  "));
-		qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), G->ad_nailqty[4], QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""));
+		qc::sprint(QI(QF(self->owner)), QSTR(67955, "  "));
+		qc::ad_zerofill_number(QI(QF(self->owner)), G->ad_nailqty[4], QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""));
 		// sprint(self.owner, "  "); ad_zerofill_number(self.owner, ad_rockqty[ad_AC_BACKPACK], " ", " ", " ", "", "");
-		qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67955, "  "));
-		qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), G->ad_rockqty[4], QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""));
+		qc::sprint(QI(QF(self->owner)), QSTR(67955, "  "));
+		qc::ad_zerofill_number(QI(QF(self->owner)), G->ad_rockqty[4], QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""));
 		// sprint(self.owner, "   "); ad_zerofill_number(self.owner, ad_cellqty[ad_AC_BACKPACK], " ", " ", " ", "", "");
-		qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67956, "   "));
-		qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), G->ad_cellqty[4], QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""));
+		qc::sprint(QI(QF(self->owner)), QSTR(67956, "   "));
+		qc::ad_zerofill_number(QI(QF(self->owner)), G->ad_cellqty[4], QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""));
 		// sprint(self.owner,"\n");
-		qc::sprint(QI(QF(E(G->self)->owner)), QSTR(53510, "\n"));
+		qc::sprint(QI(QF(self->owner)), QSTR(53510, "\n"));
 	}
 	// sprint(self.owner, "Monster Drops  ");
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67968, "Monster Drops  "));
+	qc::sprint(QI(QF(self->owner)), QSTR(67968, "Monster Drops  "));
 	// ad_zerofill_number(self.owner, ad_shellqty[ad_AC_MONSTER], " ", " ", " ", "", "");
-	qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), G->ad_shellqty[6], QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""));
+	qc::ad_zerofill_number(QI(QF(self->owner)), G->ad_shellqty[6], QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""));
 	// sprint(self.owner, "  "); ad_zerofill_number(self.owner, ad_nailqty[ad_AC_MONSTER], " ", " ", " ", "", "");
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67955, "  "));
-	qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), G->ad_nailqty[6], QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""));
+	qc::sprint(QI(QF(self->owner)), QSTR(67955, "  "));
+	qc::ad_zerofill_number(QI(QF(self->owner)), G->ad_nailqty[6], QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""));
 	// sprint(self.owner, "  "); ad_zerofill_number(self.owner, ad_rockqty[ad_AC_MONSTER], " ", " ", " ", "", "");
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67955, "  "));
-	qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), G->ad_rockqty[6], QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""));
+	qc::sprint(QI(QF(self->owner)), QSTR(67955, "  "));
+	qc::ad_zerofill_number(QI(QF(self->owner)), G->ad_rockqty[6], QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""));
 	// sprint(self.owner, "   "); ad_zerofill_number(self.owner, ad_cellqty[ad_AC_MONSTER], " ", " ", " ", "", "");
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67956, "   "));
-	qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), G->ad_cellqty[6], QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""));
+	qc::sprint(QI(QF(self->owner)), QSTR(67956, "   "));
+	qc::ad_zerofill_number(QI(QF(self->owner)), G->ad_cellqty[6], QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""));
 	// sprint(self.owner,"\n");
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(53510, "\n"));
+	qc::sprint(QI(QF(self->owner)), QSTR(53510, "\n"));
 	// ad_totalrock = ad_rockqty[ad_AC_AMMOQTY] + ad_rockqty[ad_AC_BACKPACK] + ad_rockqty[ad_AC_WORLDSPN] + ad_rockqty[ad_AC_WEAPON] + ad_rockqty[ad_AC_MONSTER];
 	ad_totalrock = (((G->ad_rockqty[0] + G->ad_rockqty[4]) + G->ad_rockqty[7]) + G->ad_rockqty[5]) + G->ad_rockqty[6];
 	// if (ad_totalrock < ad_as_monzombie)
 	if (ad_totalrock < G->ad_as_monzombie)
 	{
 		// sprint(self.owner, " * Rocket quantity less than zombies!\n");
-		qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67969, " * Rocket quantity less than zombies!\n"));
+		qc::sprint(QI(QF(self->owner)), QSTR(67969, " * Rocket quantity less than zombies!\n"));
 	}
 	// sprint(self.owner,   "--------------------------------------\n");
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67122, "--------------------------------------\n"));
+	qc::sprint(QI(QF(self->owner)), QSTR(67122, "--------------------------------------\n"));
 	// sprint(self.owner, "\bAmmo   Sml Lrg  Qty Wpn WBM Dmg  Total\b\n");
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67970, "......................................\n"));
+	qc::sprint(QI(QF(self->owner)), QSTR(67970, "......................................\n"));
 	// ad_subtwbm = ad_shellqty[ad_AC_WORLDSPN] + ad_shellqty[ad_AC_BACKPACK] + ad_shellqty[ad_AC_MONSTER];
 	ad_subtwbm = (G->ad_shellqty[7] + G->ad_shellqty[4]) + G->ad_shellqty[6];
 	// ad_shellqty[ad_AC_AMMOFINAL] = ( ad_shellqty[ad_AC_AMMOQTY] + ad_shellqty[ad_AC_WEAPON] + ad_subtwbm ) * ad_DAMAGE_SHELL;
@@ -6168,28 +6171,28 @@ void ad_ammostats_phase5 ()
 	// ad_as_finalammo = ad_shellqty[ad_AC_AMMOFINAL];
 	G->ad_as_finalammo = G->ad_shellqty[9];
 	// sprint(self.owner, "Shell  "); ad_zerofill_number(self.owner, ad_shellqty[ad_AC_SMALLBOX], " ", " ", "", "", "");
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67971, "Shell  "));
-	qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), G->ad_shellqty[1], QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
+	qc::sprint(QI(QF(self->owner)), QSTR(67971, "Shell  "));
+	qc::ad_zerofill_number(QI(QF(self->owner)), G->ad_shellqty[1], QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
 	// sprint(self.owner, " "); ad_zerofill_number(self.owner, ad_shellqty[ad_AC_LARGEBOX], " ", " ", "", "", "");
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(53739, " "));
-	qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), G->ad_shellqty[2], QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
+	qc::sprint(QI(QF(self->owner)), QSTR(53739, " "));
+	qc::ad_zerofill_number(QI(QF(self->owner)), G->ad_shellqty[2], QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
 	// sprint(self.owner, " "); ad_zerofill_number(self.owner, ad_shellqty[ad_AC_AMMOQTY], " ", " ", " ", "", "");
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(53739, " "));
-	qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), G->ad_shellqty[0], QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""));
+	qc::sprint(QI(QF(self->owner)), QSTR(53739, " "));
+	qc::ad_zerofill_number(QI(QF(self->owner)), G->ad_shellqty[0], QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""));
 	// sprint(self.owner, " "); ad_zerofill_number(self.owner, ad_shellqty[ad_AC_WEAPON], " ", " ", "", "", "");
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(53739, " "));
-	qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), G->ad_shellqty[5], QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
+	qc::sprint(QI(QF(self->owner)), QSTR(53739, " "));
+	qc::ad_zerofill_number(QI(QF(self->owner)), G->ad_shellqty[5], QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
 	// sprint(self.owner, " "); ad_zerofill_number(self.owner, ad_subtwbm, " ", " ", "", "", "");
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(53739, " "));
-	qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), ad_subtwbm, QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
+	qc::sprint(QI(QF(self->owner)), QSTR(53739, " "));
+	qc::ad_zerofill_number(QI(QF(self->owner)), ad_subtwbm, QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
 	// sprint(self.owner, " "); ad_zerofill_number(self.owner, ad_DAMAGE_SHELL, " ", " ", "", "", "");
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(53739, " "));
-	qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
+	qc::sprint(QI(QF(self->owner)), QSTR(53739, " "));
+	qc::ad_zerofill_number(QI(QF(self->owner)), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
 	// sprint(self.owner, "  "); ad_zerofill_number(self.owner, ad_shellqty[ad_AC_AMMOFINAL], "0", "0", "0", " ", "");
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67955, "  "));
-	qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), G->ad_shellqty[9], QSTR(53525, "0"), QSTR(53525, "0"), QSTR(53525, "0"), QSTR(53739, " "), QSTR(53425, ""));
+	qc::sprint(QI(QF(self->owner)), QSTR(67955, "  "));
+	qc::ad_zerofill_number(QI(QF(self->owner)), G->ad_shellqty[9], QSTR(53525, "0"), QSTR(53525, "0"), QSTR(53525, "0"), QSTR(53739, " "), QSTR(53425, ""));
 	// sprint(self.owner, " \n");
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67092, " \n"));
+	qc::sprint(QI(QF(self->owner)), QSTR(67092, " \n"));
 	// ad_subtwbm = ad_nailqty[ad_AC_WORLDSPN] + ad_nailqty[ad_AC_BACKPACK] + ad_nailqty[ad_AC_MONSTER];
 	ad_subtwbm = (G->ad_nailqty[7] + G->ad_nailqty[4]) + G->ad_nailqty[6];
 	// ad_nailqty[ad_AC_AMMOFINAL] = (ad_nailqty[ad_AC_AMMOQTY] + ad_nailqty[ad_AC_WEAPON] + ad_subtwbm) * ad_DAMAGE_NGSPIKE;
@@ -6197,28 +6200,28 @@ void ad_ammostats_phase5 ()
 	// ad_as_finalammo = ad_as_finalammo + ad_nailqty[ad_AC_AMMOFINAL];
 	G->ad_as_finalammo = G->ad_as_finalammo + G->ad_nailqty[9];
 	// sprint(self.owner, "Nail   "); ad_zerofill_number(self.owner, ad_nailqty[ad_AC_SMALLBOX], " ", " ", "", "", "");
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67972, "Nail   "));
-	qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), G->ad_nailqty[1], QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
+	qc::sprint(QI(QF(self->owner)), QSTR(67972, "Nail   "));
+	qc::ad_zerofill_number(QI(QF(self->owner)), G->ad_nailqty[1], QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
 	// sprint(self.owner, " "); ad_zerofill_number(self.owner, ad_nailqty[ad_AC_LARGEBOX], " ", " ", "", "", "");
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(53739, " "));
-	qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), G->ad_nailqty[2], QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
+	qc::sprint(QI(QF(self->owner)), QSTR(53739, " "));
+	qc::ad_zerofill_number(QI(QF(self->owner)), G->ad_nailqty[2], QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
 	// sprint(self.owner, " "); ad_zerofill_number(self.owner, ad_nailqty[ad_AC_AMMOQTY], " ", " ", " ", "", "");
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(53739, " "));
-	qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), G->ad_nailqty[0], QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""));
+	qc::sprint(QI(QF(self->owner)), QSTR(53739, " "));
+	qc::ad_zerofill_number(QI(QF(self->owner)), G->ad_nailqty[0], QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""));
 	// sprint(self.owner, " "); ad_zerofill_number(self.owner, ad_nailqty[ad_AC_WEAPON], " ", " ", "", "", "");
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(53739, " "));
-	qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), G->ad_nailqty[5], QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
+	qc::sprint(QI(QF(self->owner)), QSTR(53739, " "));
+	qc::ad_zerofill_number(QI(QF(self->owner)), G->ad_nailqty[5], QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
 	// sprint(self.owner, " "); ad_zerofill_number(self.owner, ad_subtwbm, " ", " ", "", "", "");
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(53739, " "));
-	qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), ad_subtwbm, QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
+	qc::sprint(QI(QF(self->owner)), QSTR(53739, " "));
+	qc::ad_zerofill_number(QI(QF(self->owner)), ad_subtwbm, QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
 	// sprint(self.owner, " "); ad_zerofill_number(self.owner, ad_DAMAGE_NGSPIKE, " ", " ", "", "", "");
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(53739, " "));
-	qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), G->QVR_HS_RIGHT_UPPER_HOLSTER_, QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
+	qc::sprint(QI(QF(self->owner)), QSTR(53739, " "));
+	qc::ad_zerofill_number(QI(QF(self->owner)), G->QVR_HS_RIGHT_UPPER_HOLSTER_, QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
 	// sprint(self.owner, "  "); ad_zerofill_number(self.owner, ad_nailqty[ad_AC_AMMOFINAL], "0", "0", "0", " ", "");
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67955, "  "));
-	qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), G->ad_nailqty[9], QSTR(53525, "0"), QSTR(53525, "0"), QSTR(53525, "0"), QSTR(53739, " "), QSTR(53425, ""));
+	qc::sprint(QI(QF(self->owner)), QSTR(67955, "  "));
+	qc::ad_zerofill_number(QI(QF(self->owner)), G->ad_nailqty[9], QSTR(53525, "0"), QSTR(53525, "0"), QSTR(53525, "0"), QSTR(53739, " "), QSTR(53425, ""));
 	// sprint(self.owner, " \n");
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67092, " \n"));
+	qc::sprint(QI(QF(self->owner)), QSTR(67092, " \n"));
 	// ad_subtwbm = ad_rockqty[ad_AC_WORLDSPN] + ad_rockqty[ad_AC_BACKPACK] + ad_rockqty[ad_AC_MONSTER];
 	ad_subtwbm = (G->ad_rockqty[7] + G->ad_rockqty[4]) + G->ad_rockqty[6];
 	// ad_rockqty[ad_AC_AMMOFINAL] = (ad_rockqty[ad_AC_AMMOQTY] + ad_rockqty[ad_AC_WEAPON] + ad_subtwbm) * ad_DAMAGE_PLAYGRENADE;
@@ -6226,28 +6229,28 @@ void ad_ammostats_phase5 ()
 	// ad_as_finalammo = ad_as_finalammo + ad_rockqty[ad_AC_AMMOFINAL];
 	G->ad_as_finalammo = G->ad_as_finalammo + G->ad_rockqty[9];
 	// sprint(self.owner, "Rocket "); ad_zerofill_number(self.owner, ad_rockqty[ad_AC_SMALLBOX], " ", " ", "", "", "");
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67973, "Rocket "));
-	qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), G->ad_rockqty[1], QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
+	qc::sprint(QI(QF(self->owner)), QSTR(67973, "Rocket "));
+	qc::ad_zerofill_number(QI(QF(self->owner)), G->ad_rockqty[1], QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
 	// sprint(self.owner, " "); ad_zerofill_number(self.owner, ad_rockqty[ad_AC_LARGEBOX], " ", " ", "", "", "");
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(53739, " "));
-	qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), G->ad_rockqty[2], QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
+	qc::sprint(QI(QF(self->owner)), QSTR(53739, " "));
+	qc::ad_zerofill_number(QI(QF(self->owner)), G->ad_rockqty[2], QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
 	// sprint(self.owner, " "); ad_zerofill_number(self.owner, ad_rockqty[ad_AC_AMMOQTY], " ", " ", " ", "", "");
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(53739, " "));
-	qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), G->ad_rockqty[0], QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""));
+	qc::sprint(QI(QF(self->owner)), QSTR(53739, " "));
+	qc::ad_zerofill_number(QI(QF(self->owner)), G->ad_rockqty[0], QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""));
 	// sprint(self.owner, " "); ad_zerofill_number(self.owner, ad_rockqty[ad_AC_WEAPON], " ", " ", "", "", "");
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(53739, " "));
-	qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), G->ad_rockqty[5], QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
+	qc::sprint(QI(QF(self->owner)), QSTR(53739, " "));
+	qc::ad_zerofill_number(QI(QF(self->owner)), G->ad_rockqty[5], QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
 	// sprint(self.owner, " "); ad_zerofill_number(self.owner, ad_subtwbm, " ", " ", "", "", "");
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(53739, " "));
-	qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), ad_subtwbm, QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
+	qc::sprint(QI(QF(self->owner)), QSTR(53739, " "));
+	qc::ad_zerofill_number(QI(QF(self->owner)), ad_subtwbm, QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
 	// sprint(self.owner, " "); ad_zerofill_number(self.owner, ad_DAMAGE_PLAYGRENADE, " ", " ", "", "", "");
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(53739, " "));
-	qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), G->TOOCLOSE_CHARMER_DISTANCE_, QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
+	qc::sprint(QI(QF(self->owner)), QSTR(53739, " "));
+	qc::ad_zerofill_number(QI(QF(self->owner)), G->TOOCLOSE_CHARMER_DISTANCE_, QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
 	// sprint(self.owner, "  "); ad_zerofill_number(self.owner, ad_rockqty[ad_AC_AMMOFINAL], "0", "0", "0", " ", "");
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67955, "  "));
-	qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), G->ad_rockqty[9], QSTR(53525, "0"), QSTR(53525, "0"), QSTR(53525, "0"), QSTR(53739, " "), QSTR(53425, ""));
+	qc::sprint(QI(QF(self->owner)), QSTR(67955, "  "));
+	qc::ad_zerofill_number(QI(QF(self->owner)), G->ad_rockqty[9], QSTR(53525, "0"), QSTR(53525, "0"), QSTR(53525, "0"), QSTR(53739, " "), QSTR(53425, ""));
 	// sprint(self.owner, " \n");
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67092, " \n"));
+	qc::sprint(QI(QF(self->owner)), QSTR(67092, " \n"));
 	// ad_subtwbm = ad_cellqty[ad_AC_WORLDSPN] + ad_cellqty[ad_AC_BACKPACK] + ad_cellqty[ad_AC_MONSTER];
 	ad_subtwbm = (G->ad_cellqty[7] + G->ad_cellqty[4]) + G->ad_cellqty[6];
 	// ad_cellqty[ad_AC_AMMOFINAL] = (ad_cellqty[ad_AC_AMMOQTY] + ad_cellqty[ad_AC_WEAPON] + ad_subtwbm) * ad_DAMAGE_LGPLAYER;
@@ -6255,76 +6258,76 @@ void ad_ammostats_phase5 ()
 	// ad_as_finalammo = ad_as_finalammo + ad_cellqty[ad_AC_AMMOFINAL];
 	G->ad_as_finalammo = G->ad_as_finalammo + G->ad_cellqty[9];
 	// sprint(self.owner, "Cell   "); ad_zerofill_number(self.owner, ad_cellqty[ad_AC_SMALLBOX], " ", " ", "", "", "");
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67974, "Cell   "));
-	qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), G->ad_cellqty[1], QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
+	qc::sprint(QI(QF(self->owner)), QSTR(67974, "Cell   "));
+	qc::ad_zerofill_number(QI(QF(self->owner)), G->ad_cellqty[1], QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
 	// sprint(self.owner, " "); ad_zerofill_number(self.owner, ad_cellqty[ad_AC_LARGEBOX], " ", " ", "", "", "");
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(53739, " "));
-	qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), G->ad_cellqty[2], QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
+	qc::sprint(QI(QF(self->owner)), QSTR(53739, " "));
+	qc::ad_zerofill_number(QI(QF(self->owner)), G->ad_cellqty[2], QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
 	// sprint(self.owner, " "); ad_zerofill_number(self.owner, ad_cellqty[ad_AC_AMMOQTY], " ", " ", " ", "", "");
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(53739, " "));
-	qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), G->ad_cellqty[0], QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""));
+	qc::sprint(QI(QF(self->owner)), QSTR(53739, " "));
+	qc::ad_zerofill_number(QI(QF(self->owner)), G->ad_cellqty[0], QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""));
 	// sprint(self.owner, " "); ad_zerofill_number(self.owner, ad_cellqty[ad_AC_WEAPON], " ", " ", "", "", "");
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(53739, " "));
-	qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), G->ad_cellqty[5], QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
+	qc::sprint(QI(QF(self->owner)), QSTR(53739, " "));
+	qc::ad_zerofill_number(QI(QF(self->owner)), G->ad_cellqty[5], QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
 	// sprint(self.owner, " "); ad_zerofill_number(self.owner, ad_subtwbm, " ", " ", "", "", "");
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(53739, " "));
-	qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), ad_subtwbm, QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
+	qc::sprint(QI(QF(self->owner)), QSTR(53739, " "));
+	qc::ad_zerofill_number(QI(QF(self->owner)), ad_subtwbm, QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
 	// sprint(self.owner, " "); ad_zerofill_number(self.owner, ad_DAMAGE_LGPLAYER, " ", " ", "", "", "");
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(53739, " "));
-	qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), G->IID_LAVA_NAILGUN_, QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
+	qc::sprint(QI(QF(self->owner)), QSTR(53739, " "));
+	qc::ad_zerofill_number(QI(QF(self->owner)), G->IID_LAVA_NAILGUN_, QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
 	// sprint(self.owner, "  "); ad_zerofill_number(self.owner, ad_cellqty[ad_AC_AMMOFINAL], "0", "0", "0", " ", "");
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67955, "  "));
-	qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), G->ad_cellqty[9], QSTR(53525, "0"), QSTR(53525, "0"), QSTR(53525, "0"), QSTR(53739, " "), QSTR(53425, ""));
+	qc::sprint(QI(QF(self->owner)), QSTR(67955, "  "));
+	qc::ad_zerofill_number(QI(QF(self->owner)), G->ad_cellqty[9], QSTR(53525, "0"), QSTR(53525, "0"), QSTR(53525, "0"), QSTR(53739, " "), QSTR(53425, ""));
 	// sprint(self.owner, " \n");
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67092, " \n"));
+	qc::sprint(QI(QF(self->owner)), QSTR(67092, " \n"));
 	// ad_subtsml = ad_shellqty[ad_AC_SMALLBOX] + ad_nailqty[ad_AC_SMALLBOX] + ad_rockqty[ad_AC_SMALLBOX] + ad_cellqty[ad_AC_SMALLBOX];
 	ad_subtsml = ((G->ad_shellqty[1] + G->ad_nailqty[1]) + G->ad_rockqty[1]) + G->ad_cellqty[1];
 	// ad_subtlrg = ad_shellqty[ad_AC_LARGEBOX] + ad_nailqty[ad_AC_LARGEBOX] + ad_rockqty[ad_AC_LARGEBOX] + ad_cellqty[ad_AC_LARGEBOX];
 	ad_subtlrg = ((G->ad_shellqty[2] + G->ad_nailqty[2]) + G->ad_rockqty[2]) + G->ad_cellqty[2];
 	// sprint(self.owner, "Total  ");
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67975, "Total  "));
+	qc::sprint(QI(QF(self->owner)), QSTR(67975, "Total  "));
 	// ad_zerofill_number(self.owner, ad_subtsml, " ", " ", "", "", "");
-	qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), ad_subtsml, QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
+	qc::ad_zerofill_number(QI(QF(self->owner)), ad_subtsml, QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
 	// sprint(self.owner, " ");
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(53739, " "));
+	qc::sprint(QI(QF(self->owner)), QSTR(53739, " "));
 	// ad_zerofill_number(self.owner, ad_subtlrg, " ", " ", "", "", "");
-	qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), ad_subtlrg, QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
+	qc::ad_zerofill_number(QI(QF(self->owner)), ad_subtlrg, QSTR(53739, " "), QSTR(53739, " "), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
 	// sprint(self.owner, "                  ");
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67976, "                  "));
+	qc::sprint(QI(QF(self->owner)), QSTR(67976, "                  "));
 	// ad_zerofill_number(self.owner, ad_as_finalammo, "0", " ", " ", " ", " ");
-	qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), G->ad_as_finalammo, QSTR(53525, "0"), QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "));
+	qc::ad_zerofill_number(QI(QF(self->owner)), G->ad_as_finalammo, QSTR(53525, "0"), QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "));
 	// sprint(self.owner, " \n");
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67092, " \n"));
+	qc::sprint(QI(QF(self->owner)), QSTR(67092, " \n"));
 	// sprint(self.owner,   "======================================\n");
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67950, "======================================\n"));
+	qc::sprint(QI(QF(self->owner)), QSTR(67950, "======================================\n"));
 	// sprint(self.owner, "\bSkill (\b"); sprint(self.owner, ftos(ad_skill));
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67977, "......."));
+	qc::sprint(QI(QF(self->owner)), QSTR(67977, "......."));
 	QBUILTIN(qb::ftos, G->ad_skill);
-	qc::sprint(QI(QF(E(G->self)->owner)), QI(F(OFS_RETURN)));
+	qc::sprint(QI(QF(self->owner)), QI(F(OFS_RETURN)));
 	// sprint(self.owner, "\b)    HPvMo  MonHP   Ammo Ratio\b\n");
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67978, "..............................\n"));
+	qc::sprint(QI(QF(self->owner)), QSTR(67978, "..............................\n"));
 	// ad_hpmon_ammo_ratio = ad_as_finalammo / ad_as_finalmonhp;
 	ad_hpmon_ammo_ratio = G->ad_as_finalammo / G->ad_as_finalmonhp;
 	// ad_hparm_hpmon_ratio = (ad_as_hpfinal / ad_as_finalmonhp)*1000;
 	ad_hparm_hpmon_ratio = (G->ad_as_hpfinal / G->ad_as_finalmonhp) * 1000.0f;
 	// sprint(self.owner, "All Monsters ");
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67979, "All Monsters "));
+	qc::sprint(QI(QF(self->owner)), QSTR(67979, "All Monsters "));
 	// ad_lftos(self.owner, ad_hparm_hpmon_ratio, 2, 2, ad_BUFFER_SPRINT);
-	qc::ad_lftos(QI(QF(E(G->self)->owner)), ad_hparm_hpmon_ratio, 2.0f, 2.0f, G->VR_ATT_DAGGER_);
+	qc::ad_lftos(QI(QF(self->owner)), ad_hparm_hpmon_ratio, 2.0f, 2.0f, G->VR_ATT_DAGGER_);
 	// sprint(self.owner, " ");
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(53739, " "));
+	qc::sprint(QI(QF(self->owner)), QSTR(53739, " "));
 	// ad_zerofill_number(self.owner, ad_as_finalmonhp, "0", " ", " ", " ", " ");
-	qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), G->ad_as_finalmonhp, QSTR(53525, "0"), QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "));
+	qc::ad_zerofill_number(QI(QF(self->owner)), G->ad_as_finalmonhp, QSTR(53525, "0"), QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "));
 	// sprint(self.owner, " ");
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(53739, " "));
+	qc::sprint(QI(QF(self->owner)), QSTR(53739, " "));
 	// ad_zerofill_number(self.owner, ad_as_finalammo, "0", " ", " ", " ", " ");
-	qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), G->ad_as_finalammo, QSTR(53525, "0"), QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "));
+	qc::ad_zerofill_number(QI(QF(self->owner)), G->ad_as_finalammo, QSTR(53525, "0"), QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "));
 	// sprint(self.owner, " ");
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(53739, " "));
+	qc::sprint(QI(QF(self->owner)), QSTR(53739, " "));
 	// ad_lftos(self.owner, ad_hpmon_ammo_ratio, 2, 2, ad_BUFFER_SPRINT);
-	qc::ad_lftos(QI(QF(E(G->self)->owner)), ad_hpmon_ammo_ratio, 2.0f, 2.0f, G->VR_ATT_DAGGER_);
+	qc::ad_lftos(QI(QF(self->owner)), ad_hpmon_ammo_ratio, 2.0f, 2.0f, G->VR_ATT_DAGGER_);
 	// sprint(self.owner, "\n");
-	qc::sprint(QI(QF(E(G->self)->owner)), QSTR(53510, "\n"));
+	qc::sprint(QI(QF(self->owner)), QSTR(53510, "\n"));
 	// if (ad_as_monzombie > 0) {
 	if (G->ad_as_monzombie > 0.0f)
 	{
@@ -6337,23 +6340,23 @@ void ad_ammostats_phase5 ()
 		// ad_hparm_hpmon_ratio = (ad_as_hpfinal / ad_nozombmonhp)*1000;
 		ad_hparm_hpmon_ratio = (G->ad_as_hpfinal / ad_nozombmonhp) * 1000.0f;
 		// sprint(self.owner, "No Zombies   ");
-		qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67980, "No Zombies   "));
+		qc::sprint(QI(QF(self->owner)), QSTR(67980, "No Zombies   "));
 		// ad_lftos(self.owner, ad_hparm_hpmon_ratio, 2, 2, ad_BUFFER_SPRINT);
-		qc::ad_lftos(QI(QF(E(G->self)->owner)), ad_hparm_hpmon_ratio, 2.0f, 2.0f, G->VR_ATT_DAGGER_);
+		qc::ad_lftos(QI(QF(self->owner)), ad_hparm_hpmon_ratio, 2.0f, 2.0f, G->VR_ATT_DAGGER_);
 		// sprint(self.owner, " ");
-		qc::sprint(QI(QF(E(G->self)->owner)), QSTR(53739, " "));
+		qc::sprint(QI(QF(self->owner)), QSTR(53739, " "));
 		// ad_zerofill_number(self.owner, ad_nozombmonhp, "0", " ", " ", " ", " ");
-		qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), ad_nozombmonhp, QSTR(53525, "0"), QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "));
+		qc::ad_zerofill_number(QI(QF(self->owner)), ad_nozombmonhp, QSTR(53525, "0"), QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "));
 		// sprint(self.owner, " ");
-		qc::sprint(QI(QF(E(G->self)->owner)), QSTR(53739, " "));
+		qc::sprint(QI(QF(self->owner)), QSTR(53739, " "));
 		// ad_zerofill_number(self.owner, ad_nozombammo, "0", " ", " ", " ", " ");
-		qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), ad_nozombammo, QSTR(53525, "0"), QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "));
+		qc::ad_zerofill_number(QI(QF(self->owner)), ad_nozombammo, QSTR(53525, "0"), QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "));
 		// sprint(self.owner, " ");
-		qc::sprint(QI(QF(E(G->self)->owner)), QSTR(53739, " "));
+		qc::sprint(QI(QF(self->owner)), QSTR(53739, " "));
 		// ad_lftos(self.owner, ad_hpmon_ammo_ratio, 2, 2, ad_BUFFER_SPRINT);
-		qc::ad_lftos(QI(QF(E(G->self)->owner)), ad_hpmon_ammo_ratio, 2.0f, 2.0f, G->VR_ATT_DAGGER_);
+		qc::ad_lftos(QI(QF(self->owner)), ad_hpmon_ammo_ratio, 2.0f, 2.0f, G->VR_ATT_DAGGER_);
 		// sprint(self.owner, "\n");
-		qc::sprint(QI(QF(E(G->self)->owner)), QSTR(53510, "\n"));
+		qc::sprint(QI(QF(self->owner)), QSTR(53510, "\n"));
 	}
 	// if (ad_as_backammo == ad_TRUE) {
 	if (G->ad_as_backammo == G->TRUE_)
@@ -6373,23 +6376,23 @@ void ad_ammostats_phase5 ()
 		// ad_hparm_hpmon_ratio = (ad_as_hpfinal / ad_as_finalmonhp)*1000;
 		ad_hparm_hpmon_ratio = (G->ad_as_hpfinal / G->ad_as_finalmonhp) * 1000.0f;
 		// sprint(self.owner, "No Backpacks ");
-		qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67981, "No Backpacks "));
+		qc::sprint(QI(QF(self->owner)), QSTR(67981, "No Backpacks "));
 		// ad_lftos(self.owner, ad_hparm_hpmon_ratio, 2, 2, ad_BUFFER_SPRINT);
-		qc::ad_lftos(QI(QF(E(G->self)->owner)), ad_hparm_hpmon_ratio, 2.0f, 2.0f, G->VR_ATT_DAGGER_);
+		qc::ad_lftos(QI(QF(self->owner)), ad_hparm_hpmon_ratio, 2.0f, 2.0f, G->VR_ATT_DAGGER_);
 		// sprint(self.owner, " ");
-		qc::sprint(QI(QF(E(G->self)->owner)), QSTR(53739, " "));
+		qc::sprint(QI(QF(self->owner)), QSTR(53739, " "));
 		// ad_zerofill_number(self.owner, ad_as_finalmonhp, "0", " ", " ", " ", " ");
-		qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), G->ad_as_finalmonhp, QSTR(53525, "0"), QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "));
+		qc::ad_zerofill_number(QI(QF(self->owner)), G->ad_as_finalmonhp, QSTR(53525, "0"), QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "));
 		// sprint(self.owner, " ");
-		qc::sprint(QI(QF(E(G->self)->owner)), QSTR(53739, " "));
+		qc::sprint(QI(QF(self->owner)), QSTR(53739, " "));
 		// ad_zerofill_number(self.owner, ad_as_finalammo - ad_nobackammo, "0", " ", " ", " ", " ");
-		qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), G->ad_as_finalammo - ad_nobackammo, QSTR(53525, "0"), QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "));
+		qc::ad_zerofill_number(QI(QF(self->owner)), G->ad_as_finalammo - ad_nobackammo, QSTR(53525, "0"), QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "));
 		// sprint(self.owner, " ");
-		qc::sprint(QI(QF(E(G->self)->owner)), QSTR(53739, " "));
+		qc::sprint(QI(QF(self->owner)), QSTR(53739, " "));
 		// ad_lftos(self.owner, ad_hpmon_ammo_ratio, 2, 2, ad_BUFFER_SPRINT);
-		qc::ad_lftos(QI(QF(E(G->self)->owner)), ad_hpmon_ammo_ratio, 2.0f, 2.0f, G->VR_ATT_DAGGER_);
+		qc::ad_lftos(QI(QF(self->owner)), ad_hpmon_ammo_ratio, 2.0f, 2.0f, G->VR_ATT_DAGGER_);
 		// sprint(self.owner, "\n");
-		qc::sprint(QI(QF(E(G->self)->owner)), QSTR(53510, "\n"));
+		qc::sprint(QI(QF(self->owner)), QSTR(53510, "\n"));
 	}
 	// ad_shotgunstart = ad_FALSE;
 	ad_shotgunstart = G->cVR_OffHand;
@@ -6451,50 +6454,51 @@ void ad_ammostats_phase5 ()
 		// ad_hparm_hpmon_ratio = (ad_as_hpfinal / ad_as_finalmonhp)*1000;
 		ad_hparm_hpmon_ratio = (G->ad_as_hpfinal / G->ad_as_finalmonhp) * 1000.0f;
 		// sprint(self.owner, "Shotgun Strt ");
-		qc::sprint(QI(QF(E(G->self)->owner)), QSTR(67982, "Shotgun Strt "));
+		qc::sprint(QI(QF(self->owner)), QSTR(67982, "Shotgun Strt "));
 		// ad_lftos(self.owner, ad_hparm_hpmon_ratio, 2, 2, ad_BUFFER_SPRINT);
-		qc::ad_lftos(QI(QF(E(G->self)->owner)), ad_hparm_hpmon_ratio, 2.0f, 2.0f, G->VR_ATT_DAGGER_);
+		qc::ad_lftos(QI(QF(self->owner)), ad_hparm_hpmon_ratio, 2.0f, 2.0f, G->VR_ATT_DAGGER_);
 		// sprint(self.owner, " ");
-		qc::sprint(QI(QF(E(G->self)->owner)), QSTR(53739, " "));
+		qc::sprint(QI(QF(self->owner)), QSTR(53739, " "));
 		// ad_zerofill_number(self.owner, ad_as_finalmonhp, "0", " ", " ", " ", " ");
-		qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), G->ad_as_finalmonhp, QSTR(53525, "0"), QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "));
+		qc::ad_zerofill_number(QI(QF(self->owner)), G->ad_as_finalmonhp, QSTR(53525, "0"), QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "));
 		// sprint(self.owner, " ");
-		qc::sprint(QI(QF(E(G->self)->owner)), QSTR(53739, " "));
+		qc::sprint(QI(QF(self->owner)), QSTR(53739, " "));
 		// ad_zerofill_number(self.owner, ad_as_finalammo, "0", " ", " ", " ", " ");
-		qc::ad_zerofill_number(QI(QF(E(G->self)->owner)), G->ad_as_finalammo, QSTR(53525, "0"), QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "));
+		qc::ad_zerofill_number(QI(QF(self->owner)), G->ad_as_finalammo, QSTR(53525, "0"), QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "), QSTR(53739, " "));
 		// sprint(self.owner, " ");
-		qc::sprint(QI(QF(E(G->self)->owner)), QSTR(53739, " "));
+		qc::sprint(QI(QF(self->owner)), QSTR(53739, " "));
 		// ad_lftos(self.owner, ad_hpmon_ammo_ratio, 2, 2, ad_BUFFER_SPRINT);
-		qc::ad_lftos(QI(QF(E(G->self)->owner)), ad_hpmon_ammo_ratio, 2.0f, 2.0f, G->VR_ATT_DAGGER_);
+		qc::ad_lftos(QI(QF(self->owner)), ad_hpmon_ammo_ratio, 2.0f, 2.0f, G->VR_ATT_DAGGER_);
 		// sprint(self.owner, "\n");
-		qc::sprint(QI(QF(E(G->self)->owner)), QSTR(53510, "\n"));
+		qc::sprint(QI(QF(self->owner)), QSTR(53510, "\n"));
 	}
 	// ad_ammocontrol.state = ad_AC_PHASE0;
-	QSETF(G->ad_ammocontrol, fld::state, 494701, 0.0f);
+	Ent (G->ad_ammocontrol).set (&qfields::state, 0.0f);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_client_advinfo.qc:963
 void ad_display_monsleft ()
 {
-	QCPP_ENTERF(10465, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_display_monsleft, 1);
+	const Ent self = game::self ();
 	float ad_entcount, ad_montotal, ad_monalive, ad_mondead, t0;
 	int ad_entlist;
 	// if (ad_impulse_activecameras()) return; // Are cameras active
 	t0 = qc::ad_impulse_activecameras() != 0.0f;
 	if (QI(t0))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_impulse_playeronly()) return;  // Player only
 	t0 = qc::ad_impulse_playeronly() != 0.0f;
 	if (QI(t0))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.impulse = 0;
-	QSETF(G->self, fld::impulse, 494712, 0.0f);
+	self.set (&qfields::impulse, 0.0f);
 	// ad_entcount = ad_montotal = ad_monalive = ad_mondead = 0;
 	ad_mondead = 0.0f;
 	ad_monalive = 0.0f;
@@ -6511,7 +6515,7 @@ void ad_display_monsleft ()
 	// while (ad_entlist) {
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!ad_entlist) break;
 		// ad_entcount = ad_entcount + 1;
 		ad_entcount = ad_entcount + 1.0f;
@@ -6593,12 +6597,11 @@ void ad_display_monsleft ()
 	qc::sprint(G->self, QSTR(62831, ")\n"));
 	// sprint(self, "Player location "); sprint(self, vtos(self.origin));
 	qc::sprint(G->self, QSTR(67991, "Player location "));
-	QBUILTIN(qb::vtos, E(G->self)->origin);
+	QBUILTIN(qb::vtos, self->origin);
 	qc::sprint(G->self, QI(F(OFS_RETURN)));
 	// sprint(self, "\n\n");
 	qc::sprint(G->self, QSTR(55727, "\n\n"));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_client_advinfo.qc:1032
@@ -7218,19 +7221,21 @@ void ad_display_monsqty ()
 // ad/ad_client_advinfo.qc:1227
 void ad_display_secrets ()
 {
-	QCPP_ENTERF(10467, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_display_secrets, 1);
+	const Ent self = game::self ();
 	float t0;
 	// if (ad_impulse_activecameras()) return; // Are cameras active
 	t0 = qc::ad_impulse_activecameras() != 0.0f;
 	if (QI(t0))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_impulse_playeronly()) return;  // Player only
 	t0 = qc::ad_impulse_playeronly() != 0.0f;
 	if (QI(t0))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_secloc_running) {
 	if (G->ad_secloc_running != 0.0f)
@@ -7238,44 +7243,44 @@ void ad_display_secrets ()
 		// sprint(self, "[Impulse ");
 		qc::sprint(G->self, QSTR(67110, "[Impulse "));
 		// sprint(self, ftos(self.impulse));
-		QBUILTIN(qb::ftos, E(G->self)->impulse);
+		QBUILTIN(qb::ftos, self->impulse);
 		qc::sprint(G->self, QI(F(OFS_RETURN)));
 		// sprint(self, "] cannot work, \bSecret Cam\b active!\n");
 		qc::sprint(G->self, QSTR(68011, "] cannot work, .......... active!\n"));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.impulse = 0;
-	QSETF(G->self, fld::impulse, 495190, 0.0f);
+	self.set (&qfields::impulse, 0.0f);
 	// if (!ad_secloc_cam) ad_secloc_cam = spawn();
 	if (!G->ad_secloc_cam)
 	{
 		G->ad_secloc_cam = QBUILTINI(qb::spawn);
 	}
 	// ad_secloc_cam.count = 0;
-	QSETF(G->ad_secloc_cam, fld::count, 495195, 0.0f);
+	Ent (G->ad_secloc_cam).set (&qfields::count, 0.0f);
 	// sprint(self, "\n--------------------------------------\n");
 	qc::sprint(G->self, QSTR(68012, "\n--------------------------------------\n"));
 	// sprint(self, "List of secret locations:\n\n");
 	qc::sprint(G->self, QSTR(68013, "List of secret locations:\n\n"));
 	// ad_secloc_cam.enemy = find(world, classname, "trigger_secret");
 	QBUILTIN(qb::find, G->world, fld::classname, QSTR(55125, "trigger_secret"));
-	QSETI(G->ad_secloc_cam, fld::enemy, 495207, I(OFS_RETURN));
+	Ent (G->ad_secloc_cam).set (&qfields::enemy, I(OFS_RETURN));
 	// if (!ad_secloc_cam.enemy) { sprint(self, "No secrets found!\n"); return; }
 	if (!E(G->ad_secloc_cam)->enemy)
 	{
 		qc::sprint(G->self, QSTR(68014, "No secrets found!\n"));
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// while (ad_secloc_cam.enemy) {
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!E(G->ad_secloc_cam)->enemy) break;
 		// ad_secloc_cam.count = ad_secloc_cam.count + 1;
-		QSETF(G->ad_secloc_cam, fld::count, 495219, E(G->ad_secloc_cam)->count + 1.0f);
+		Ent (G->ad_secloc_cam).set (&qfields::count, E(G->ad_secloc_cam)->count + 1.0f);
 		// ad_secloc_cam.enemy.cnt = ad_secloc_cam.count;
-		QSETF(E(G->ad_secloc_cam)->enemy, fld::cnt, 495223, E(G->ad_secloc_cam)->count);
+		Ent (E(G->ad_secloc_cam)->enemy).set (&qfields::cnt, E(G->ad_secloc_cam)->count);
 		// sprint(self, "(");
 		qc::sprint(G->self, QSTR(68015, "("));
 		// if (ad_secloc_cam.enemy.cnt < 10) sprint(self, "0");
@@ -7311,7 +7316,7 @@ void ad_display_secrets ()
 		qc::sprint(G->self, QSTR(53510, "\n"));
 		// ad_secloc_cam.enemy = find(ad_secloc_cam.enemy, classname, "trigger_secret");
 		QBUILTIN(qb::find, QF(E(G->ad_secloc_cam)->enemy), fld::classname, QSTR(55125, "trigger_secret"));
-		QSETI(G->ad_secloc_cam, fld::enemy, 495282, I(OFS_RETURN));
+		Ent (G->ad_secloc_cam).set (&qfields::enemy, I(OFS_RETURN));
 	}
 	// }
 	// sprint(self, "--------------------------------------\n");
@@ -7324,115 +7329,117 @@ void ad_display_secrets ()
 	// sprint(self, ")\n\n");
 	qc::sprint(G->self, QSTR(66973, ")\n\n"));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_client_advinfo.qc:1280
 void ad_FinishSecretCamera ()
 {
-	QCPP_ENTERF(10468, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_FinishSecretCamera, 3);
+	const Ent self = game::self ();
 	// setmodel (self, ad_MODEL_PLAYER);
 	QBUILTIN(qb::setmodel, G->self, G->ad_MODEL_PLAYER);
 	// ad_modelindex_player = self.modelindex;
-	G->ad_modelindex_player = E(G->self)->modelindex;
+	G->ad_modelindex_player = self->modelindex;
 	// setsize (self, self.ad_bbmins, self.ad_bbmaxs);
-	QBUILTIN(qb::setsize, G->self, E(G->self)->ad_bbmins, E(G->self)->ad_bbmaxs);
+	QBUILTIN(qb::setsize, G->self, self->ad_bbmins, self->ad_bbmaxs);
 	// self.solid = ad_SOLID_SLIDEBOX;
-	QSETF(G->self, fld::solid, 495308, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// self.movetype = ad_MOVETYPE_WALK;
-	QSETF(G->self, fld::movetype, 495310, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::movetype, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// self.takedamage = ad_DAMAGE_AIM;
-	QSETF(G->self, fld::takedamage, 495312, G->VR_ATT_DAGGER_);
+	self.set (&qfields::takedamage, G->VR_ATT_DAGGER_);
 	// self.velocity = self.avelocity = '0 0 0';
-	QSETV3(G->self, fld::avelocity, 495314, glm::vec3(0.0f, 0.0f, 0.0f));
-	QSETV3(G->self, fld::velocity, 495316, glm::vec3(0.0f, 0.0f, 0.0f));
+	self.set (&qfields::avelocity, glm::vec3(0.0f, 0.0f, 0.0f));
+	self.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.flags = ad_secloc_cam.flags;
-	QSETF(G->self, fld::flags, 495319, E(G->ad_secloc_cam)->flags);
+	self.set (&qfields::flags, E(G->ad_secloc_cam)->flags);
 	// setorigin(self, ad_secloc_cam.origin);
 	QBUILTIN(qb::setorigin, G->self, E(G->ad_secloc_cam)->origin);
 	// self.view_ofs = ad_secloc_cam.view_ofs;
-	QSETV3(G->self, fld::view_ofs, 495325, E(G->ad_secloc_cam)->view_ofs);
+	self.set (&qfields::view_ofs, E(G->ad_secloc_cam)->view_ofs);
 	// self.angles = ad_secloc_cam.angles;
-	QSETV3(G->self, fld::angles, 495328, E(G->ad_secloc_cam)->angles);
+	self.set (&qfields::angles, E(G->ad_secloc_cam)->angles);
 	// self.v_angle = ad_secloc_cam.v_angle;
-	QSETV3(G->self, fld::v_angle, 495331, E(G->ad_secloc_cam)->v_angle);
+	self.set (&qfields::v_angle, E(G->ad_secloc_cam)->v_angle);
 	// self.fixangle = ad_TRUE;
-	QSETF(G->self, fld::fixangle, 495333, G->TRUE_);
+	self.set (&qfields::fixangle, G->TRUE_);
 	// self.teleport_time = time + 0.2;
-	QSETF(G->self, fld::teleport_time, 495336, G->time + 0.200000003f);
+	self.set (&qfields::teleport_time, G->time + 0.200000003f);
 	// self.weapon = ad_secloc_cam.weapon;
-	QSETF(G->self, fld::weapon, 495339, E(G->ad_secloc_cam)->weapon);
+	self.set (&qfields::weapon, E(G->ad_secloc_cam)->weapon);
 	// self.currentammo = ad_secloc_cam.currentammo;
-	QSETF(G->self, fld::currentammo, 495342, E(G->ad_secloc_cam)->currentammo);
+	self.set (&qfields::currentammo, E(G->ad_secloc_cam)->currentammo);
 	// self.weaponmodel = ad_secloc_cam.weaponmodel;
-	QSETI(G->self, fld::weaponmodel, 495345, E(G->ad_secloc_cam)->weaponmodel);
+	self.set (&qfields::weaponmodel, E(G->ad_secloc_cam)->weaponmodel);
 	// self.weaponframe = ad_secloc_cam.weaponframe;
-	QSETF(G->self, fld::weaponframe, 495348, E(G->ad_secloc_cam)->weaponframe);
+	self.set (&qfields::weaponframe, E(G->ad_secloc_cam)->weaponframe);
 	// ad_secloc_cam.flags = 0;
-	QSETF(G->ad_secloc_cam, fld::flags, 495350, 0.0f);
+	Ent (G->ad_secloc_cam).set (&qfields::flags, 0.0f);
 	// ad_secloc_cam.view_ofs = '0 0 0';
-	QSETV3(G->ad_secloc_cam, fld::view_ofs, 495352, glm::vec3(0.0f, 0.0f, 0.0f));
+	Ent (G->ad_secloc_cam).set (&qfields::view_ofs, glm::vec3(0.0f, 0.0f, 0.0f));
 	// ad_secloc_cam.angles = ad_secloc_cam.v_angle = '0 0 0';
-	QSETV3(G->ad_secloc_cam, fld::v_angle, 495354, glm::vec3(0.0f, 0.0f, 0.0f));
-	QSETV3(G->ad_secloc_cam, fld::angles, 495356, glm::vec3(0.0f, 0.0f, 0.0f));
+	Ent (G->ad_secloc_cam).set (&qfields::v_angle, glm::vec3(0.0f, 0.0f, 0.0f));
+	Ent (G->ad_secloc_cam).set (&qfields::angles, glm::vec3(0.0f, 0.0f, 0.0f));
 	// ad_secloc_cam.weaponmodel = ad_string_null;
-	QSETI(G->ad_secloc_cam, fld::weaponmodel, 495358, G->ad_string_null);
+	Ent (G->ad_secloc_cam).set (&qfields::weaponmodel, G->ad_string_null);
 	// ad_secloc_cam.weaponframe = 0;
-	QSETF(G->ad_secloc_cam, fld::weaponframe, 495360, 0.0f);
+	Ent (G->ad_secloc_cam).set (&qfields::weaponframe, 0.0f);
 	// ad_secloc_running = ad_FALSE;
 	G->ad_secloc_running = G->cVR_OffHand;
 	// self.impulse = 0;
-	QSETF(G->self, fld::impulse, 495363, 0.0f);
+	self.set (&qfields::impulse, 0.0f);
 	// self.button0 = self.button1 = self.button2 = 0;
-	QSETF(G->self, fld::button2, 495365, 0.0f);
-	QSETF(G->self, fld::button1, 495367, 0.0f);
-	QSETF(G->self, fld::button0, 495369, 0.0f);
+	self.set (&qfields::button2, 0.0f);
+	self.set (&qfields::button1, 0.0f);
+	self.set (&qfields::button0, 0.0f);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_client_advinfo.qc:1323
 void ad_SaveSecretCamera ()
 {
-	QCPP_ENTERF(10469, 29);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_SaveSecretCamera, 29);
+	const Ent self = game::self ();
 	// ad_secloc_running = ad_TRUE;
 	G->ad_secloc_running = G->TRUE_;
 	// ad_secloc_cam.flags = self.flags;
-	QSETF(G->ad_secloc_cam, fld::flags, 495374, E(G->self)->flags);
+	Ent (G->ad_secloc_cam).set (&qfields::flags, self->flags);
 	// ad_secloc_cam.origin = self.origin;
-	QSETV3(G->ad_secloc_cam, fld::origin, 495377, E(G->self)->origin);
+	Ent (G->ad_secloc_cam).set (&qfields::origin, self->origin);
 	// ad_secloc_cam.view_ofs = self.view_ofs;
-	QSETV3(G->ad_secloc_cam, fld::view_ofs, 495380, E(G->self)->view_ofs);
+	Ent (G->ad_secloc_cam).set (&qfields::view_ofs, self->view_ofs);
 	// ad_secloc_cam.angles = self.angles;
-	QSETV3(G->ad_secloc_cam, fld::angles, 495383, E(G->self)->angles);
+	Ent (G->ad_secloc_cam).set (&qfields::angles, self->angles);
 	// ad_secloc_cam.v_angle = self.v_angle;
-	QSETV3(G->ad_secloc_cam, fld::v_angle, 495386, E(G->self)->v_angle);
+	Ent (G->ad_secloc_cam).set (&qfields::v_angle, self->v_angle);
 	// ad_secloc_cam.weapon = self.weapon;
-	QSETF(G->ad_secloc_cam, fld::weapon, 495389, E(G->self)->weapon);
+	Ent (G->ad_secloc_cam).set (&qfields::weapon, self->weapon);
 	// ad_secloc_cam.currentammo = self.currentammo;
-	QSETF(G->ad_secloc_cam, fld::currentammo, 495392, E(G->self)->currentammo);
+	Ent (G->ad_secloc_cam).set (&qfields::currentammo, self->currentammo);
 	// ad_secloc_cam.weaponmodel = self.weaponmodel;
-	QSETI(G->ad_secloc_cam, fld::weaponmodel, 495395, E(G->self)->weaponmodel);
+	Ent (G->ad_secloc_cam).set (&qfields::weaponmodel, self->weaponmodel);
 	// ad_secloc_cam.weaponframe = self.weaponframe;
-	QSETF(G->ad_secloc_cam, fld::weaponframe, 495398, E(G->self)->weaponframe);
+	Ent (G->ad_secloc_cam).set (&qfields::weaponframe, self->weaponframe);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_client_advinfo.qc:1341
 void ad_NextSecretCamera ()
 {
-	QCPP_ENTERF(10470, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_NextSecretCamera, 2);
 	// if (!ad_secloc_cam.enemy) { ad_FinishSecretCamera(); return; }
 	if (!E(G->ad_secloc_cam)->enemy)
 	{
 		qc::ad_FinishSecretCamera();
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// ad_secloc_cam.count = ad_secloc_cam.count + 1;
-	QSETF(G->ad_secloc_cam, fld::count, 495407, E(G->ad_secloc_cam)->count + 1.0f);
+	Ent (G->ad_secloc_cam).set (&qfields::count, E(G->ad_secloc_cam)->count + 1.0f);
 	// ad_secloc_cam.enemy.cnt = ad_secloc_cam.count;
-	QSETF(E(G->ad_secloc_cam)->enemy, fld::cnt, 495411, E(G->ad_secloc_cam)->count);
+	Ent (E(G->ad_secloc_cam)->enemy).set (&qfields::cnt, E(G->ad_secloc_cam)->count);
 	// if (ad_secloc_cam.enemy.ad_estate & ad_ESTATE_BLOCK)
 	if ((float)((int)E(E(G->ad_secloc_cam)->enemy)->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
 	{
@@ -7451,127 +7458,128 @@ void ad_NextSecretCamera ()
 	QBUILTIN(qb::setorigin, G->self, E(E(G->ad_secloc_cam)->enemy)->oldorigin);
 	// ad_secloc_cam.enemy = find(ad_secloc_cam.enemy, classname, "trigger_secret");
 	QBUILTIN(qb::find, QF(E(G->ad_secloc_cam)->enemy), fld::classname, QSTR(55125, "trigger_secret"));
-	QSETI(G->ad_secloc_cam, fld::enemy, 495443, I(OFS_RETURN));
+	Ent (G->ad_secloc_cam).set (&qfields::enemy, I(OFS_RETURN));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_client_advinfo.qc:1360
 void ad_CheckSecretCamera ()
 {
-	QCPP_ENTERF(10471, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_CheckSecretCamera, 1);
+	const Ent self = game::self ();
 	float t0;
 	// if (ad_impulse_playeronly()) return;  // Player only
 	t0 = qc::ad_impulse_playeronly() != 0.0f;
 	if (QI(t0))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (!ad_secloc_running) return;
 	if (!QI(G->ad_secloc_running))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.waitmin > time) return;  // delay input
-	if (E(G->self)->waitmin > G->time)
+	if (self->waitmin > G->time)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.button1 || self.button2) {
-	t0 = E(G->self)->button1;
-	if (t0 || E(G->self)->button2)
+	t0 = self->button1;
+	if (t0 || self->button2)
 	{
 		// ad_FinishSecretCamera();
 		qc::ad_FinishSecretCamera();
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if (self.button0) {
-	if (E(G->self)->button0 != 0.0f)
+	if (self->button0 != 0.0f)
 	{
 		// self.button0 = self.button1 = self.button2 = 0;
-		QSETF(G->self, fld::button2, 495466, 0.0f);
-		QSETF(G->self, fld::button1, 495468, 0.0f);
-		QSETF(G->self, fld::button0, 495470, 0.0f);
+		self.set (&qfields::button2, 0.0f);
+		self.set (&qfields::button1, 0.0f);
+		self.set (&qfields::button0, 0.0f);
 		// self.waitmin = time + 0.5;
-		QSETF(G->self, fld::waitmin, 495473, G->time + 0.5f);
+		self.set (&qfields::waitmin, G->time + 0.5f);
 		// ad_NextSecretCamera();
 		qc::ad_NextSecretCamera();
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_client_advinfo.qc:1381
 void ad_display_secretlocs ()
 {
-	QCPP_ENTERF(10472, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_display_secretlocs, 1);
+	const Ent self = game::self ();
 	float t0;
 	// if (ad_impulse_activecameras()) return; // Are cameras active
 	t0 = qc::ad_impulse_activecameras() != 0.0f;
 	if (QI(t0))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_impulse_playeronly()) return;  // Player only
 	t0 = qc::ad_impulse_playeronly() != 0.0f;
 	if (QI(t0))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_secloc_running) return;
 	if (G->ad_secloc_running != 0.0f)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.impulse = 0;
-	QSETF(G->self, fld::impulse, 495488, 0.0f);
+	self.set (&qfields::impulse, 0.0f);
 	// if (!ad_secloc_cam) ad_secloc_cam = spawn();
 	if (!G->ad_secloc_cam)
 	{
 		G->ad_secloc_cam = QBUILTINI(qb::spawn);
 	}
 	// ad_secloc_cam.count = 0;
-	QSETF(G->ad_secloc_cam, fld::count, 495493, 0.0f);
+	Ent (G->ad_secloc_cam).set (&qfields::count, 0.0f);
 	// ad_secloc_cam.enemy = find(world, classname, "trigger_secret");
 	QBUILTIN(qb::find, G->world, fld::classname, QSTR(55125, "trigger_secret"));
-	QSETI(G->ad_secloc_cam, fld::enemy, 495499, I(OFS_RETURN));
+	Ent (G->ad_secloc_cam).set (&qfields::enemy, I(OFS_RETURN));
 	// if (!ad_secloc_cam.enemy) { sprint(self, "No secrets found!\n"); return; }
 	if (!E(G->ad_secloc_cam)->enemy)
 	{
 		qc::sprint(G->self, QSTR(68014, "No secrets found!\n"));
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// ad_SaveSecretCamera();
 	qc::ad_SaveSecretCamera();
 	// self.flags = self.flags + (ad_FL_NOTARGET || ad_FL_GODMODE);
-	QSETF(G->self, fld::flags, 495510, E(G->self)->flags + 1.0f);
+	self.set (&qfields::flags, self->flags + 1.0f);
 	// self.flags = self.flags - (self.flags & ad_FL_ONGROUND);
-	t0 = E(G->self)->flags - (float)((int)E(G->self)->flags & (int)G->FL_ONGROUND_);
-	QSETF(G->self, fld::flags, 495516, t0);
+	t0 = self->flags - (float)((int)self->flags & (int)G->FL_ONGROUND_);
+	self.set (&qfields::flags, t0);
 	// self.view_ofs = self.velocity = self.avelocity = '0 0 0';
-	QSETV3(G->self, fld::avelocity, 495518, glm::vec3(0.0f, 0.0f, 0.0f));
-	QSETV3(G->self, fld::velocity, 495520, glm::vec3(0.0f, 0.0f, 0.0f));
-	QSETV3(G->self, fld::view_ofs, 495522, glm::vec3(0.0f, 0.0f, 0.0f));
+	self.set (&qfields::avelocity, glm::vec3(0.0f, 0.0f, 0.0f));
+	self.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
+	self.set (&qfields::view_ofs, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.solid = ad_SOLID_NOT;
-	QSETF(G->self, fld::solid, 495524, 0.0f);
+	self.set (&qfields::solid, 0.0f);
 	// self.movetype = ad_MOVETYPE_NONE;  // no more movement
-	QSETF(G->self, fld::movetype, 495526, 0.0f);
+	self.set (&qfields::movetype, 0.0f);
 	// self.takedamage = ad_DAMAGE_NO;  // no more damage
-	QSETF(G->self, fld::takedamage, 495528, 0.0f);
+	self.set (&qfields::takedamage, 0.0f);
 	// setmodel(self, ad_MODEL_EMPTY);  // Hide player model
 	QBUILTIN(qb::setmodel, G->self, G->ad_MODEL_EMPTY);
 	// setsize(self, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 	QBUILTIN(qb::setsize, G->self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// self.weaponmodel = ad_string_null;  // No vmodel updates
-	QSETI(G->self, fld::weaponmodel, 495537, G->ad_string_null);
+	self.set (&qfields::weaponmodel, G->ad_string_null);
 	// self.frame = self.weaponframe = 0; // reset all frames
-	QSETF(G->self, fld::weaponframe, 495539, 0.0f);
-	QSETF(G->self, fld::frame, 495541, 0.0f);
+	self.set (&qfields::weaponframe, 0.0f);
+	self.set (&qfields::frame, 0.0f);
 	// ad_NextSecretCamera();
 	qc::ad_NextSecretCamera();
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

@@ -3,6 +3,7 @@
 #include "game_rt.h"
 #include "decls/vr.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -11,11 +12,18 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int model_scale = 110;
 } // namespace fld
 namespace qb
 {
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_ScaleUtil_SetScale = 920;
+constexpr int VR_ScaleUtil_GetUniformScaleVector = 921;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -24,17 +32,16 @@ namespace qc
 // vr_scaleutil.qc:9
 void VR_ScaleUtil_SetScale (int xEnt, glm::vec3 xScale)
 {
-	QCPP_ENTERF(920, 4);
+	const FnFrame frame (fnum::VR_ScaleUtil_SetScale, 4);
 	// xEnt.model_scale = xScale - '1 1 1';
-	QSETV3(xEnt, fld::model_scale, 101937, xScale - glm::vec3(1.0f, 1.0f, 1.0f));
+	Ent (xEnt).set (&qfields::model_scale, xScale - glm::vec3(1.0f, 1.0f, 1.0f));
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_scaleutil.qc:14
 glm::vec3 VR_ScaleUtil_GetUniformScaleVector (float xFactor)
 {
-	QCPP_ENTERF(921, 4);
+	const FnFrame frame (fnum::VR_ScaleUtil_GetUniformScaleVector, 4);
 	glm::vec3 factorVector;
 	// factorVector.x = xFactor;
 	factorVector.x = xFactor;
@@ -43,7 +50,7 @@ glm::vec3 VR_ScaleUtil_GetUniformScaleVector (float xFactor)
 	// factorVector.z = xFactor;
 	factorVector.z = xFactor;
 	// return factorVector;
-	return QRET(factorVector);
+	return factorVector;
 }
 } // namespace qc
 

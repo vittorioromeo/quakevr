@@ -11,6 +11,7 @@
 #include "decls/weapons.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -19,41 +20,11 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int weapon = 50;
-constexpr int ad_debuglvl = 3380;
 constexpr int ad_bodyonflr = 3569;
-constexpr int origin = 10;
-constexpr int ad_axhitme = 3046;
-constexpr int ad_classgroup = 3227;
-constexpr int ad_classtype = 3226;
-constexpr int movetype = 8;
-constexpr int solid = 9;
-constexpr int skin = 31;
-constexpr int think = 44;
-constexpr int nextthink = 46;
-constexpr int effects = 32;
 constexpr int ad_attack_finished = 3034;
 constexpr int punchangle_x = 25;
-constexpr int ammo_shells = 54;
-constexpr int currentammo = 53;
-constexpr int velocity = 16;
-constexpr int ammo_nails = 55;
-constexpr int ammo_rockets = 56;
-constexpr int ammo_cells = 57;
-constexpr int ad_lightning_timer = 3625;
 constexpr int velocity_z = 18;
-constexpr int t_width = 501;
-constexpr int items = 58;
-constexpr int weaponframe = 52;
-constexpr int weaponmodel = 51;
-constexpr int ad_show_hostile = 3047;
-constexpr int lip = 528;
-constexpr int ad_meleeattack = 3453;
-constexpr int impulse = 68;
-constexpr int ad_super_sound = 3043;
 constexpr int ad_powerup_sound = 3653;
-constexpr int ad_sharpshooter_sound = 3656;
-constexpr int ad_nailpiercer_sound = 3659;
 } // namespace fld
 namespace qb
 {
@@ -66,6 +37,38 @@ constexpr int setmodel = 4;
 constexpr int setorigin = 3;
 constexpr int setsize = 5;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int ad_forceweaponswitch = 10600;
+constexpr int ad_W_FireAxe = 10601;
+constexpr int ad_ClearMultiDamage = 10602;
+constexpr int ad_ApplyMultiDamage = 10603;
+constexpr int ad_AddMultiDamage = 10604;
+constexpr int ad_MarkAttack = 10605;
+constexpr int ad_TraceAttack = 10606;
+constexpr int ad_FireBullets = 10607;
+constexpr int ad_W_FireShotgun = 10608;
+constexpr int ad_W_FireSuperShotgun = 10609;
+constexpr int ad_W_FireSpikes = 10610;
+constexpr int ad_W_FireGrenade = 10611;
+constexpr int ad_W_FireRocket = 10612;
+constexpr int ad_W_FirePlasma = 10613;
+constexpr int ad_LightningDamage = 10614;
+constexpr int ad_LightningReflection = 10615;
+constexpr int ad_PlayerLightningDamage = 10616;
+constexpr int ad_W_FireLightning = 10617;
+constexpr int ad_W_SetCurrentAmmo = 10618;
+constexpr int ad_W_BestWeapon = 10619;
+constexpr int ad_W_CheckNoAmmo = 10620;
+constexpr int ad_W_Attack = 10621;
+constexpr int ad_W_ChangeWeapon = 10622;
+constexpr int ad_CycleWeaponCommand = 10623;
+constexpr int ad_CycleWeaponReverseCommand = 10624;
+constexpr int ad_W_WeaponFrame = 10625;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -74,26 +77,28 @@ namespace qc
 // ad/ad_weapons.qc:53
 void ad_forceweaponswitch (float)
 {
-	QCPP_ENTERF(10600, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_forceweaponswitch, 2);
+	const Ent self = game::self ();
 	float ad_nextweap;
 	// ad_nextweap = ad_W_BestWeapon (self);
 	ad_nextweap = qc::ad_W_BestWeapon(G->self);
 	// if (self.weapon != ad_nextweap) {
-	if (E(G->self)->weapon != ad_nextweap)
+	if (self->weapon != ad_nextweap)
 	{
 		// self.weapon = ad_nextweap;
-		QSETF(G->self, fld::weapon, 505050, ad_nextweap);
+		self.set (&qfields::weapon, ad_nextweap);
 		// ad_W_SetCurrentAmmo (self);
 		qc::ad_W_SetCurrentAmmo(G->self);
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_weapons.qc:69
 void ad_W_FireAxe ()
 {
-	QCPP_ENTERF(10601, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_W_FireAxe, 2);
 	float ad_axedmg = F(77240); // (read before written on a path: the VM's slot)
 	float ad_src_dist, ad_dotprod, t3, t4;
 	int ad_onflr;
@@ -128,11 +133,11 @@ void ad_W_FireAxe ()
 				// dprint("\n\b[DEBUG]\b system active, changing monster\n");
 				QBUILTIN(qb::dprint, QSTR(68234, "\n....... system active, changing monster\n"));
 				// trace_ent.ad_debuglvl = 1 - trace_ent.ad_debuglvl;
-				QSETF(G->trace_ent, fld::ad_debuglvl, 505088, 1.0f - E(G->trace_ent)->ad_debuglvl);
+				Ent (G->trace_ent).set (&qfields::ad_debuglvl, 1.0f - E(G->trace_ent)->ad_debuglvl);
 			}
 			// return;
 		}
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.ad_moditems & ad_IT_UPGRADE_AXE) {
 	if ((float)((int)E(G->self)->ad_moditems & (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_) != 0.0f)
@@ -142,7 +147,7 @@ void ad_W_FireAxe ()
 		// while (ad_onflr) {
 		for (;;)
 		{
-			QCPP_LOOP(1);
+			frame.loop (1);
 			if (!ad_onflr) break;
 			// ad_src_dist = vlen(ad_source - ad_onflr.origin);
 			ad_src_dist = qbi::vlen(ad_source - E(ad_onflr)->origin);
@@ -161,11 +166,11 @@ void ad_W_FireAxe ()
 				if (ad_dotprod > 0.600000024f)
 				{
 					// ad_onflr.origin = ad_org;    // Move gib closer to floor
-					QSETV3(ad_onflr, fld::origin, 505118, ad_org);
+					Ent (ad_onflr).set (&qfields::origin, ad_org);
 					// ad_monster_flrbody_gib(ad_onflr, ad_axedmg*4);
 					qc::ad_monster_flrbody_gib(ad_onflr, ad_axedmg * 4.0f);
 					// return;
-					QCPP_LEAVE(); return;
+					return;
 				}
 				// ad_onflr = find(ad_onflr,ad_bodyonflr, ad_MON_ONFLR);
 			}
@@ -178,7 +183,7 @@ void ad_W_FireAxe ()
 	// if (trace_fraction == 1.0) return; // No contact, no hit
 	if (G->trace_fraction == 1.0f)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// ad_org = trace_endpos - v_forward*4; // Back 4 units to spawn blood
 	ad_org = G->trace_endpos - (G->v_forward * 4.0f);
@@ -187,7 +192,7 @@ void ad_W_FireAxe ()
 	{
 		qc::ad_Resist_Axe(G->self, ad_org);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if (trace_ent.takedamage) {
 	if (E(G->trace_ent)->takedamage != 0.0f)
@@ -197,14 +202,14 @@ void ad_W_FireAxe ()
 		{
 			// ad_axedmg = ad_DAMAGE_PLAYAXE2; trace_ent.ad_axhitme = 2; }
 			ad_axedmg = G->ad_RND_OFFSET;
-			QSETF(G->trace_ent, fld::ad_axhitme, 505158, 2.0f);
+			Ent (G->trace_ent).set (&qfields::ad_axhitme, 2.0f);
 			// else {
 			// ad_axedmg = ad_DAMAGE_PLAYAXE1; trace_ent.ad_axhitme = 1; }
 		}
 		else
 		{
 			ad_axedmg = G->VR_MELEE_JUMP_;
-			QSETF(G->trace_ent, fld::ad_axhitme, 505162, 1.0f);
+			Ent (G->trace_ent).set (&qfields::ad_axhitme, 1.0f);
 			// ad_SpawnBlood (trace_ent, ad_org, '0 0 1', ad_axedmg);
 		}
 		qc::ad_SpawnBlood(G->trace_ent, ad_org, glm::vec3(0.0f, 0.0f, 1.0f), ad_axedmg);
@@ -287,7 +292,7 @@ void ad_W_FireAxe ()
 		// sound (self, ad_CHAN_WEAPON, ad_SOUND_AXE_STONE, 1, ad_ATTN_NORM);
 		qc::sound(G->self, G->TRUE_, G->ad_SOUND_AXE_STONE, 1.0f, G->TRUE_);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// sound (self, ad_CHAN_WEAPON, ad_SOUND_AXE_STONE, 1, ad_ATTN_NORM);
 	qc::sound(G->self, G->TRUE_, G->ad_SOUND_AXE_STONE, 1.0f, G->TRUE_);
@@ -303,30 +308,30 @@ void ad_W_FireAxe ()
 	qc::WriteCoord(G->cVR_OffHand, ad_org.z);
 	// };
 s505307:
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_weapons.qc:178
 void ad_ClearMultiDamage ()
 {
-	QCPP_ENTERF(10602, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_ClearMultiDamage, 3);
 	// ad_multi_ent = world;
 	G->ad_multi_ent = G->world;
 	// ad_multi_damage = 0;
 	G->ad_multi_damage = 0.0f;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_weapons.qc:185
 void ad_ApplyMultiDamage ()
 {
-	QCPP_ENTERF(10603, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_ApplyMultiDamage, 1);
 	float ad_temp_classgroup;
 	// if (!ad_multi_ent) return;
 	if (!G->ad_multi_ent)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_multi_ent.ad_resist_shells > 0)
 	if (E(G->ad_multi_ent)->ad_resist_shells > 0.0f)
@@ -337,23 +342,23 @@ void ad_ApplyMultiDamage ()
 	// ad_temp_classgroup = self.ad_classgroup;
 	ad_temp_classgroup = E(G->self)->ad_classgroup;
 	// self.ad_classgroup = ad_CG_PROJSHELLS;
-	QSETF(G->self, fld::ad_classgroup, 505322, G->ad_PARTICLE_STYLE_PENT);
+	game::self ().set (&qfields::ad_classgroup, G->ad_PARTICLE_STYLE_PENT);
 	// ad_T_Damage (ad_multi_ent, self, self, ad_multi_damage, ad_DAMARMOR);
 	qc::ad_T_Damage(G->ad_multi_ent, G->self, G->self, G->ad_multi_damage, G->TRUE_);
 	// self.ad_classgroup = ad_temp_classgroup;
-	QSETF(G->self, fld::ad_classgroup, 505330, ad_temp_classgroup);
+	game::self ().set (&qfields::ad_classgroup, ad_temp_classgroup);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_weapons.qc:204
 void ad_AddMultiDamage (int ad_hit, float ad_damage)
 {
-	QCPP_ENTERF(10604, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_AddMultiDamage, 1);
 	// if (!ad_hit) return;
 	if (!ad_hit)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_hit != ad_multi_ent) {
 	if (ad_hit != G->ad_multi_ent)
@@ -365,47 +370,47 @@ void ad_AddMultiDamage (int ad_hit, float ad_damage)
 		// ad_multi_ent = ad_hit;
 		G->ad_multi_ent = ad_hit;
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else ad_multi_damage = ad_multi_damage + ad_damage;
 	G->ad_multi_damage = G->ad_multi_damage + ad_damage;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_weapons.qc:217
 void ad_MarkAttack (glm::vec3 ad_org, float ad_marker_time)
 {
-	QCPP_ENTERF(10605, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_MarkAttack, 1);
 	// ad_newmis = spawn();
 	G->ad_newmis = QBUILTINI(qb::spawn);
 	// ad_newmis.ad_classtype = ad_CT_DEVMARKER;
-	QSETF(G->ad_newmis, fld::ad_classtype, 505345, G->VR_WALLTORCH_KNOCK_SPEED_);
+	Ent (G->ad_newmis).set (&qfields::ad_classtype, G->VR_WALLTORCH_KNOCK_SPEED_);
 	// ad_newmis.movetype = ad_MOVETYPE_NONE;
-	QSETF(G->ad_newmis, fld::movetype, 505347, 0.0f);
+	Ent (G->ad_newmis).set (&qfields::movetype, 0.0f);
 	// ad_newmis.solid = ad_SOLID_NOT;
-	QSETF(G->ad_newmis, fld::solid, 505349, 0.0f);
+	Ent (G->ad_newmis).set (&qfields::solid, 0.0f);
 	// setmodel(ad_newmis, ad_MODEL_IMPACT);
 	QBUILTIN(qb::setmodel, G->ad_newmis, G->ad_MODEL_IMPACT);
 	// ad_newmis.skin = rint(random()*7);
 	F(OFS_RETURN) = qbi::rint(qbi::random() * 7.0f);
-	QSETF(G->ad_newmis, fld::skin, 505357, F(OFS_RETURN));
+	Ent (G->ad_newmis).set (&qfields::skin, F(OFS_RETURN));
 	// setorigin(ad_newmis, ad_org);
 	QBUILTIN(qb::setorigin, G->ad_newmis, ad_org);
 	// setsize (ad_newmis, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 	QBUILTIN(qb::setsize, G->ad_newmis, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// ad_newmis.think = ad_SUB_Remove;
-	QSETI(G->ad_newmis, fld::think, 505366, G->ad_SUB_Remove);
+	Ent (G->ad_newmis).set (&qfields::think, G->ad_SUB_Remove);
 	// ad_newmis.nextthink = time + ad_marker_time;
-	QSETF(G->ad_newmis, fld::nextthink, 505369, G->time + ad_marker_time);
+	Ent (G->ad_newmis).set (&qfields::nextthink, G->time + ad_marker_time);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_weapons.qc:232
 void ad_TraceAttack (float ad_damage, glm::vec3 ad_dir)
 {
-	QCPP_ENTERF(10606, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_TraceAttack, 1);
 	float t3;
 	glm::vec3 ad_vel, ad_org, v0;
 	// ad_vel = normalize(ad_dir + v_up*ad_crandom() + v_right*ad_crandom());
@@ -450,7 +455,7 @@ void ad_TraceAttack (float ad_damage, glm::vec3 ad_dir)
 			// ad_MarkAttack(ad_org, trace_ent.wait);
 			qc::ad_MarkAttack(ad_org, E(G->trace_ent)->wait);
 			// };
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
 		qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
@@ -465,13 +470,13 @@ void ad_TraceAttack (float ad_damage, glm::vec3 ad_dir)
 	}
 	// };
 s505444:
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_weapons.qc:272
 void ad_FireBullets (float ad_shotcount, glm::vec3 ad_spread)
 {
-	QCPP_ENTERF(10607, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_FireBullets, 4);
 	float t1;
 	glm::vec3 ad_direction, ad_src, ad_dir, v0;
 	// if (self.flags & ad_FL_CLIENT) {
@@ -525,7 +530,7 @@ void ad_FireBullets (float ad_shotcount, glm::vec3 ad_spread)
 	// while (ad_shotcount > 0) {
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(ad_shotcount > 0.0f)) break;
 		// ad_direction = ad_dir + ad_crandom()*ad_spread_x*v_right + ad_crandom()*ad_spread_y*v_up;
 		t1 = qc::ad_crandom() * ad_spread.x;
@@ -546,25 +551,25 @@ void ad_FireBullets (float ad_shotcount, glm::vec3 ad_spread)
 	// ad_ApplyMultiDamage ();
 	qc::ad_ApplyMultiDamage();
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_weapons.qc:313
 void ad_W_FireShotgun ()
 {
-	QCPP_ENTERF(10608, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_W_FireShotgun, 3);
 	float t0;
 	glm::vec3 ad_spread_pat;
 	// if (self.ad_attack_finished > time) return;
 	if (E(G->self)->ad_attack_finished > G->time)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.ammo_shells < 1) { ad_forceweaponswitch(0.2); return;}
 	if (E(G->self)->ammo_shells < 1.0f)
 	{
 		qc::ad_forceweaponswitch(0.200000003f);
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (!ad_query_configflag(ad_SVR_SHOTGPROJ))
 	t0 = qc::ad_query_configflag(G->SPAWNFLAG_SF_AI_BBOX_CHECK_);
@@ -580,17 +585,17 @@ void ad_W_FireShotgun ()
 		qc::sound(G->self, G->TRUE_, QSTR(67735, "weapons/sg1.wav"), 1.0f, G->TRUE_);
 		// self.effects = self.effects | ad_EF_MUZZLEFLASH;
 	}
-	QSETF(G->self, fld::effects, 505555, (float)((int)E(G->self)->effects | (int)G->VR_ATT_DAGGER_));
+	game::self ().set (&qfields::effects, (float)((int)E(G->self)->effects | (int)G->VR_ATT_DAGGER_));
 	// self.ad_attack_finished = time + 0.5;
-	QSETF(G->self, fld::ad_attack_finished, 505558, G->time + 0.5f);
+	game::self ().set (&qfields::ad_attack_finished, G->time + 0.5f);
 	// self.punchangle_x = -2;
 	QSETF(G->self, fld::punchangle_x, 505560, -2.0f);
 	// ad_player_sgreset();   // reset weaponframe
 	qc::ad_player_sgreset();
 	// self.currentammo = self.ammo_shells = self.ammo_shells - 1;
 	t0 = E(G->self)->ammo_shells - 1.0f;
-	QSETF(G->self, fld::ammo_shells, 505565, t0);
-	QSETF(G->self, fld::currentammo, 505567, t0);
+	game::self ().set (&qfields::ammo_shells, t0);
+	game::self ().set (&qfields::currentammo, t0);
 	// if (self.ad_moditems & ad_IT_ARTSHARP) ad_spread_pat = ad_SPREAD_SG2;
 	if ((float)((int)E(G->self)->ad_moditems & (int)G->QVR_VRBITS0_OFFHAND_PRIMARY_) != 0.0f)
 	{
@@ -610,32 +615,32 @@ void ad_W_FireShotgun ()
 		// ad_Launch_ShellCasing(1); // Shell casings
 		qc::ad_Launch_ShellCasing(1.0f);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// ad_Launch_Shells(ad_QUANTITY_SG, ad_spread_pat, ad_CT_PROJ_SG);
 	qc::ad_Launch_Shells(G->QVR_HS_RIGHT_HIP_HOLSTER_, ad_spread_pat, G->ad_CT_PROJ_SG);
 	// ad_Launch_ShellCasing(1); // Shell casings
 	qc::ad_Launch_ShellCasing(1.0f);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_weapons.qc:352
 void ad_W_FireSuperShotgun ()
 {
-	QCPP_ENTERF(10609, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_W_FireSuperShotgun, 3);
 	float ad_ssg_qty, ad_shell_qty, t0, t1;
 	glm::vec3 ad_spread_pat;
 	// if (self.ad_attack_finished > time) return;
 	if (E(G->self)->ad_attack_finished > G->time)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.ammo_shells < 2) { ad_forceweaponswitch(0.2); return;}
 	if (E(G->self)->ammo_shells < 2.0f)
 	{
 		qc::ad_forceweaponswitch(0.200000003f);
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// makevectors (self.v_angle);  // Special view angle for the player
 	QBUILTIN(qb::makevectors, E(G->self)->v_angle);
@@ -643,7 +648,7 @@ void ad_W_FireSuperShotgun ()
 	if (!QI((float)((int)E(G->self)->flags & (int)G->FL_ONGROUND_)))
 	{
 		// self.velocity = self.velocity - (v_forward * 35);
-		QSETV3(G->self, fld::velocity, 505611, E(G->self)->velocity - (G->v_forward * 35.0f));
+		game::self ().set (&qfields::velocity, E(G->self)->velocity - (G->v_forward * 35.0f));
 	}
 	// if (self.ad_moditems & ad_IT_UPGRADE_SSG || !ad_query_configflag(ad_SVR_SHOTGPROJ))
 	t0 = (float)((int)E(G->self)->ad_moditems & (int)G->VR_ATT_DAGGER_);
@@ -664,9 +669,9 @@ void ad_W_FireSuperShotgun ()
 		qc::sound(G->self, G->TRUE_, QSTR(67737, "weapons/ssg1.wav"), 1.0f, G->TRUE_);
 		// self.effects = self.effects | ad_EF_MUZZLEFLASH;
 	}
-	QSETF(G->self, fld::effects, 505637, (float)((int)E(G->self)->effects | (int)G->VR_ATT_DAGGER_));
+	game::self ().set (&qfields::effects, (float)((int)E(G->self)->effects | (int)G->VR_ATT_DAGGER_));
 	// self.ad_attack_finished = time + 0.7;
-	QSETF(G->self, fld::ad_attack_finished, 505640, G->time + 0.699999988f);
+	game::self ().set (&qfields::ad_attack_finished, G->time + 0.699999988f);
 	// self.punchangle_x = -4;
 	QSETF(G->self, fld::punchangle_x, 505642, -4.0f);
 	// ad_player_ssgreset();   // reset weaponframe
@@ -680,7 +685,7 @@ void ad_W_FireSuperShotgun ()
 		if (E(G->self)->ammo_shells < 3.0f)
 		{
 			// self.ammo_shells = 0;
-			QSETF(G->self, fld::ammo_shells, 505653, 0.0f);
+			game::self ().set (&qfields::ammo_shells, 0.0f);
 			// ad_ssg_qty = ad_QUANTITY_SSG;
 			ad_ssg_qty = G->VR_GRAB_GRENADE_POUCH_;
 			// else {
@@ -690,7 +695,7 @@ void ad_W_FireSuperShotgun ()
 		{
 			ad_shell_qty = 3.0f;
 			// self.ammo_shells = self.ammo_shells - 3;
-			QSETF(G->self, fld::ammo_shells, 505660, E(G->self)->ammo_shells - 3.0f);
+			game::self ().set (&qfields::ammo_shells, E(G->self)->ammo_shells - 3.0f);
 			// ad_ssg_qty = ad_QUANTITY_WM;
 			ad_ssg_qty = G->MGP_POISE_;
 			// else {
@@ -699,12 +704,12 @@ void ad_W_FireSuperShotgun ()
 	}
 	else
 	{
-		QSETF(G->self, fld::ammo_shells, 505666, E(G->self)->ammo_shells - 2.0f);
+		game::self ().set (&qfields::ammo_shells, E(G->self)->ammo_shells - 2.0f);
 		// ad_ssg_qty = ad_QUANTITY_SSG;
 		ad_ssg_qty = G->VR_GRAB_GRENADE_POUCH_;
 		// self.currentammo = self.ammo_shells;
 	}
-	QSETF(G->self, fld::currentammo, 505670, E(G->self)->ammo_shells);
+	game::self ().set (&qfields::currentammo, E(G->self)->ammo_shells);
 	// if (self.ad_moditems & ad_IT_ARTSHARP) ad_spread_pat = ad_SPREAD_SSG2;
 	if ((float)((int)E(G->self)->ad_moditems & (int)G->QVR_VRBITS0_OFFHAND_PRIMARY_) != 0.0f)
 	{
@@ -724,38 +729,39 @@ void ad_W_FireSuperShotgun ()
 		// ad_Launch_ShellCasing(ad_shell_qty);
 		qc::ad_Launch_ShellCasing(ad_shell_qty);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// ad_Launch_Shells(ad_ssg_qty, ad_spread_pat, ad_CT_PROJ_SSG);
 	qc::ad_Launch_Shells(ad_ssg_qty, ad_spread_pat, G->ad_CT_PROJ_SSG);
 	// ad_Launch_ShellCasing(ad_shell_qty);
 	qc::ad_Launch_ShellCasing(ad_shell_qty);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_weapons.qc:418
 void ad_W_FireSpikes (float, float ad_ox)
 {
-	QCPP_ENTERF(10610, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_W_FireSpikes, 3);
+	const Ent self = game::self ();
 	float t0;
 	int t1;
 	glm::vec3 ad_org, ad_dir;
 	// if (self.ammo_nails < 1) { ad_forceweaponswitch(0.2); return; }
-	if (E(G->self)->ammo_nails < 1.0f)
+	if (self->ammo_nails < 1.0f)
 	{
 		qc::ad_forceweaponswitch(0.200000003f);
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
-	QSETF(G->self, fld::effects, 505704, (float)((int)E(G->self)->effects | (int)G->VR_ATT_DAGGER_));
+	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
 	// self.ad_attack_finished = time + 0.2;
 	t1 = QCPP_ADDRESS(G->self, fld::ad_attack_finished, 505707);
 	QCPP_STOREP(t1, QI(G->time + 0.200000003f));
 	// self.punchangle_x = -2;
 	QSETF(G->self, fld::punchangle_x, 505709, -2.0f);
 	// makevectors (self.v_angle);
-	QBUILTIN(qb::makevectors, E(G->self)->v_angle);
+	QBUILTIN(qb::makevectors, self->v_angle);
 	// if (ad_autoaim_cvar < 1) ad_dir = aim(self, ad_SPEED_PLAYSPIKE);
 	if (G->ad_autoaim_cvar < 1.0f)
 	{
@@ -767,75 +773,76 @@ void ad_W_FireSpikes (float, float ad_ox)
 		ad_dir = qbi::normalize(G->v_forward * G->VR_DUMMY_HEALTH_);
 		// if (self.ammo_nails > 1 && self.weapon == ad_IT_SUPER_NAILGUN) {
 	}
-	t0 = E(G->self)->ammo_nails > 1.0f;
+	t0 = self->ammo_nails > 1.0f;
 	if (QI(t0))
 	{
-		t1 = QI(E(G->self)->weapon == G->FL_CLIENT_);
+		t1 = QI(self->weapon == G->FL_CLIENT_);
 	}
 	if (t0 && QF(t1))
 	{
 		// sound (self, ad_CHAN_WEAPON, "weapons/spike2.wav", 1, ad_ATTN_NORM);
 		qc::sound(G->self, G->TRUE_, QSTR(56731, "weapons/spike2.wav"), 1.0f, G->TRUE_);
 		// self.currentammo = self.ammo_nails = self.ammo_nails - 2;
-		t0 = E(G->self)->ammo_nails - 2.0f;
-		QSETF(G->self, fld::ammo_nails, 505738, t0);
-		QSETF(G->self, fld::currentammo, 505740, t0);
+		t0 = self->ammo_nails - 2.0f;
+		self.set (&qfields::ammo_nails, t0);
+		self.set (&qfields::currentammo, t0);
 		// ad_org = self.origin + '0 0 16' + v_right*ad_ox;
-		ad_org = (E(G->self)->origin + glm::vec3(0.0f, 0.0f, 16.0f)) + (G->v_right * ad_ox);
+		ad_org = (self->origin + glm::vec3(0.0f, 0.0f, 16.0f)) + (G->v_right * ad_ox);
 		// ad_launch_projectile (ad_org, ad_dir, ad_CT_PROJ_SNG, ad_SPEED_PLAYSPIKE);
 		qc::ad_launch_projectile(ad_org, ad_dir, G->ad_CT_PROJ_SNG, G->VR_DUMMY_HEALTH_);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// sound (self, ad_CHAN_WEAPON, "weapons/rocket1i.wav", 1, ad_ATTN_NORM);
 	qc::sound(G->self, G->TRUE_, QSTR(56741, "weapons/rocket1i.wav"), 1.0f, G->TRUE_);
 	// self.currentammo = self.ammo_nails = self.ammo_nails - 1;
-	t0 = E(G->self)->ammo_nails - 1.0f;
-	QSETF(G->self, fld::ammo_nails, 505760, t0);
-	QSETF(G->self, fld::currentammo, 505762, t0);
+	t0 = self->ammo_nails - 1.0f;
+	self.set (&qfields::ammo_nails, t0);
+	self.set (&qfields::currentammo, t0);
 	// ad_org = self.origin + '0 0 16' + v_right*ad_ox;
-	ad_org = (E(G->self)->origin + glm::vec3(0.0f, 0.0f, 16.0f)) + (G->v_right * ad_ox);
+	ad_org = (self->origin + glm::vec3(0.0f, 0.0f, 16.0f)) + (G->v_right * ad_ox);
 	// ad_launch_projectile (ad_org, ad_dir, ad_CT_PROJ_NG, ad_SPEED_PLAYSPIKE);
 	qc::ad_launch_projectile(ad_org, ad_dir, G->ad_CT_PROJ_NG, G->VR_DUMMY_HEALTH_);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_weapons.qc:469
 void ad_W_FireGrenade ()
 {
-	QCPP_ENTERF(10611, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_W_FireGrenade, 3);
+	const Ent self = game::self ();
 	float t1;
 	glm::vec3 ad_dir, ad_avel, v0;
 	// if (self.ad_attack_finished > time) return;
-	if (E(G->self)->ad_attack_finished > G->time)
+	if (self->ad_attack_finished > G->time)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.ammo_rockets < 1) { ad_forceweaponswitch(0.2); return;}
-	if (E(G->self)->ammo_rockets < 1.0f)
+	if (self->ammo_rockets < 1.0f)
 	{
 		qc::ad_forceweaponswitch(0.200000003f);
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.currentammo = self.ammo_rockets = self.ammo_rockets - 1;
-	t1 = E(G->self)->ammo_rockets - 1.0f;
-	QSETF(G->self, fld::ammo_rockets, 505786, t1);
-	QSETF(G->self, fld::currentammo, 505788, t1);
+	t1 = self->ammo_rockets - 1.0f;
+	self.set (&qfields::ammo_rockets, t1);
+	self.set (&qfields::currentammo, t1);
 	// sound (self, ad_CHAN_WEAPON, "weapons/grenade.wav", 1, ad_ATTN_NORM);
 	qc::sound(G->self, G->TRUE_, QSTR(56878, "weapons/grenade.wav"), 1.0f, G->TRUE_);
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
-	QSETF(G->self, fld::effects, 505798, (float)((int)E(G->self)->effects | (int)G->VR_ATT_DAGGER_));
+	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
 	// self.ad_attack_finished = time + 0.6;
-	QSETF(G->self, fld::ad_attack_finished, 505801, G->time + 0.600000024f);
+	self.set (&qfields::ad_attack_finished, G->time + 0.600000024f);
 	// self.punchangle_x = -2;
 	QSETF(G->self, fld::punchangle_x, 505803, -2.0f);
 	// ad_player_grenreset();   // reset weaponframe
 	qc::ad_player_grenreset();
 	// makevectors (self.v_angle);
-	QBUILTIN(qb::makevectors, E(G->self)->v_angle);
+	QBUILTIN(qb::makevectors, self->v_angle);
 	// if (self.v_angle_x) {
-	if (E(G->self)->v_angle.x != 0.0f)
+	if (self->v_angle.x != 0.0f)
 	{
 		// ad_dir = v_forward*ad_SPEED_PLAYGRENADE + v_up * ad_ELEV_ZAXIS + ad_crandom()*v_right*10 + ad_crandom()*v_up*10;
 		v0 = (G->v_forward * G->VR_TRAILER_CLEAN_RADIUS_) + (G->v_up * G->MAX_CHARMER_DISTANCE_);
@@ -865,46 +872,47 @@ void ad_W_FireGrenade ()
 	}
 	ad_avel = qc::ad_vecrand(100.0f, 200.0f, G->cVR_OffHand);
 	// ad_Launch_Grenade(self.origin, ad_dir, ad_avel, ad_CT_PROJ_GL);
-	qc::ad_Launch_Grenade(E(G->self)->origin, ad_dir, ad_avel, G->VR_EF_HEALTH_);
+	qc::ad_Launch_Grenade(self->origin, ad_dir, ad_avel, G->VR_EF_HEALTH_);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_weapons.qc:504
 void ad_W_FireRocket ()
 {
-	QCPP_ENTERF(10612, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_W_FireRocket, 3);
+	const Ent self = game::self ();
 	float t0;
 	glm::vec3 ad_org, ad_dir;
 	// if (self.ad_attack_finished > time) return;
-	if (E(G->self)->ad_attack_finished > G->time)
+	if (self->ad_attack_finished > G->time)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.ammo_rockets < 1) { ad_forceweaponswitch(0.2); return;}
-	if (E(G->self)->ammo_rockets < 1.0f)
+	if (self->ammo_rockets < 1.0f)
 	{
 		qc::ad_forceweaponswitch(0.200000003f);
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.currentammo = self.ammo_rockets = self.ammo_rockets - 1;
-	t0 = E(G->self)->ammo_rockets - 1.0f;
-	QSETF(G->self, fld::ammo_rockets, 505858, t0);
-	QSETF(G->self, fld::currentammo, 505860, t0);
+	t0 = self->ammo_rockets - 1.0f;
+	self.set (&qfields::ammo_rockets, t0);
+	self.set (&qfields::currentammo, t0);
 	// sound (self, ad_CHAN_WEAPON, "weapons/sgun1.wav", 1, ad_ATTN_NORM);
 	qc::sound(G->self, G->TRUE_, QSTR(56737, "weapons/sgun1.wav"), 1.0f, G->TRUE_);
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
-	QSETF(G->self, fld::effects, 505870, (float)((int)E(G->self)->effects | (int)G->VR_ATT_DAGGER_));
+	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
 	// self.ad_attack_finished = time + 0.8;
-	QSETF(G->self, fld::ad_attack_finished, 505873, G->time + 0.800000012f);
+	self.set (&qfields::ad_attack_finished, G->time + 0.800000012f);
 	// self.punchangle_x = -2;
 	QSETF(G->self, fld::punchangle_x, 505875, -2.0f);
 	// ad_player_rockreset();   // reset weaponframe
 	qc::ad_player_rockreset();
 	// makevectors (self.v_angle);
-	QBUILTIN(qb::makevectors, E(G->self)->v_angle);
+	QBUILTIN(qb::makevectors, self->v_angle);
 	// ad_org = self.origin + v_forward * 8 + '0 0 16';
-	ad_org = (E(G->self)->origin + (G->v_forward * 8.0f)) + glm::vec3(0.0f, 0.0f, 16.0f);
+	ad_org = (self->origin + (G->v_forward * 8.0f)) + glm::vec3(0.0f, 0.0f, 16.0f);
 	// if (ad_autoaim_cvar < 1) ad_dir = aim(self, ad_SPEED_RLPLAYER);
 	if (G->ad_autoaim_cvar < 1.0f)
 	{
@@ -918,25 +926,25 @@ void ad_W_FireRocket ()
 	}
 	qc::ad_Launch_Missile(ad_org, ad_dir, glm::vec3(0.0f, 0.0f, 0.0f), G->ad_CT_PROJ_ROCKET, G->VR_DUMMY_HEALTH_);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_weapons.qc:533
 void ad_W_FirePlasma ()
 {
-	QCPP_ENTERF(10613, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_W_FirePlasma, 3);
 	float ad_cells, t0;
 	glm::vec3 ad_org, ad_dir;
 	// if (self.ad_attack_finished > time) return;
 	if (E(G->self)->ad_attack_finished > G->time)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.ammo_cells < 1) { ad_forceweaponswitch(0.2); return; }
 	if (E(G->self)->ammo_cells < 1.0f)
 	{
 		qc::ad_forceweaponswitch(0.200000003f);
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.waterlevel > 1) {
 	if (E(G->self)->waterlevel > 1.0f)
@@ -947,7 +955,7 @@ void ad_W_FirePlasma ()
 			// ad_cells = self.ammo_cells;
 			ad_cells = E(G->self)->ammo_cells;
 			// self.ammo_cells = 0;
-			QSETF(G->self, fld::ammo_cells, 505919, 0.0f);
+			game::self ().set (&qfields::ammo_cells, 0.0f);
 			// ad_W_SetCurrentAmmo (self);
 			qc::ad_W_SetCurrentAmmo(G->self);
 			// ad_PlayBlastBeltSound(self);
@@ -957,19 +965,19 @@ void ad_W_FirePlasma ()
 			// ad_T_Damage(self, world, world, self.health*0.5, ad_NOARMOR);
 			qc::ad_T_Damage(G->self, G->world, G->world, E(G->self)->health * 0.5f, G->VR_ATT_DAGGER_);
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// self.ad_attack_finished = time + 0.2;
-		QSETF(G->self, fld::ad_attack_finished, 505942, G->time + 0.200000003f);
+		game::self ().set (&qfields::ad_attack_finished, G->time + 0.200000003f);
 		// sound (self, ad_CHAN_WEAPON, ad_SOUND_MISFIRE, 1, ad_ATTN_NORM);
 		qc::sound(G->self, G->TRUE_, G->ad_SOUND_MISFIRE, 1.0f, G->TRUE_);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
-	QSETF(G->self, fld::effects, 505953, (float)((int)E(G->self)->effects | (int)G->VR_ATT_DAGGER_));
+	game::self ().set (&qfields::effects, (float)((int)E(G->self)->effects | (int)G->VR_ATT_DAGGER_));
 	// self.ad_attack_finished = time + 0.2;
-	QSETF(G->self, fld::ad_attack_finished, 505956, G->time + 0.200000003f);
+	game::self ().set (&qfields::ad_attack_finished, G->time + 0.200000003f);
 	// self.punchangle_x = -2;
 	QSETF(G->self, fld::punchangle_x, 505958, -2.0f);
 	// makevectors (self.v_angle);
@@ -988,20 +996,20 @@ void ad_W_FirePlasma ()
 	qc::sound(G->self, G->TRUE_, QSTR(66913, "weapons/plasma_fire.wav"), 1.0f, G->TRUE_);
 	// self.currentammo = self.ammo_cells = self.ammo_cells - 1;
 	t0 = E(G->self)->ammo_cells - 1.0f;
-	QSETF(G->self, fld::ammo_cells, 505980, t0);
-	QSETF(G->self, fld::currentammo, 505982, t0);
+	game::self ().set (&qfields::ammo_cells, t0);
+	game::self ().set (&qfields::currentammo, t0);
 	// ad_org = self.origin + v_forward*8 + '0 0 16';
 	ad_org = (E(G->self)->origin + (G->v_forward * 8.0f)) + glm::vec3(0.0f, 0.0f, 16.0f);
 	// ad_launch_plasma (ad_org, ad_dir, ad_CT_PLAYER, ad_SPEED_PLAYPLASMA);
 	qc::ad_launch_plasma(ad_org, ad_dir, G->AID_PLASMA_, G->VR_SLT_GIVEUP_);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_weapons.qc:592
 void ad_LightningDamage (glm::vec3 ad_lstart, glm::vec3 ad_lfinish, int ad_lsource, float ad_ldamage)
 {
-	QCPP_ENTERF(10614, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_LightningDamage, 5);
 	float ad_lighthit, ad_loffset, t0;
 	glm::vec3 ad_spot1, ad_spot2, ad_lightdir;
 	// ad_lighthit = ad_FALSE;
@@ -1094,7 +1102,7 @@ void ad_LightningDamage (glm::vec3 ad_lstart, glm::vec3 ad_lfinish, int ad_lsour
 			if (E(G->self)->ad_lightning_timer < G->time)
 			{
 				// self.ad_lightning_timer = time + 0.3;
-				QSETF(G->self, fld::ad_lightning_timer, 506081, G->time + 0.300000012f);
+				game::self ().set (&qfields::ad_lightning_timer, G->time + 0.300000012f);
 				// ad_SpawnExplosion(ad_EXPLODE_BURST_SMOKE, trace_endpos, "");
 				qc::ad_SpawnExplosion(G->IID_EARTHQUAKE_, G->trace_endpos, QSTR(53425, ""));
 			}
@@ -1131,13 +1139,13 @@ void ad_LightningDamage (glm::vec3 ad_lstart, glm::vec3 ad_lfinish, int ad_lsour
 		}
 		// };
 	}
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_weapons.qc:675
 void ad_LightningReflection (glm::vec3 ad_lstart, int ad_lsource, float ad_ldamage)
 {
-	QCPP_ENTERF(10615, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_LightningReflection, 4);
 	glm::vec3 ad_lfinish, ad_dir;
 	bool t0;
 	// ad_lfinish = ad_lstart + ad_vecrand(0,1000,1);
@@ -1153,7 +1161,7 @@ void ad_LightningReflection (glm::vec3 ad_lstart, int ad_lsource, float ad_ldama
 		// ad_launch_plasma(ad_lstart, ad_dir, ad_CT_REFLECTLIGHT, ad_SPEED_REFLECTION);
 		qc::ad_launch_plasma(ad_lstart, ad_dir, G->ad_CT_REFLECTLIGHT, G->VR_TRAILER_CLEAN_RADIUS_);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
 	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
@@ -1177,13 +1185,13 @@ void ad_LightningReflection (glm::vec3 ad_lstart, int ad_lsource, float ad_ldama
 	// ad_LightningDamage(ad_lstart, trace_endpos, world, ad_ldamage);
 	qc::ad_LightningDamage(ad_lstart, G->trace_endpos, G->world, ad_ldamage);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_weapons.qc:711
 void ad_PlayerLightningDamage (glm::vec3 ad_p1, glm::vec3 ad_p2, int ad_from, float ad_damage)
 {
-	QCPP_ENTERF(10616, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_PlayerLightningDamage, 3);
 	float ad_lighthit, ad_temp_classgroup, t3;
 	int ad_e1, ad_e2;
 	glm::vec3 ad_f;
@@ -1266,11 +1274,11 @@ void ad_PlayerLightningDamage (glm::vec3 ad_p1, glm::vec3 ad_p2, int ad_from, fl
 				// ad_temp_classgroup = ad_from.ad_classgroup;
 				ad_temp_classgroup = E(ad_from)->ad_classgroup;
 				// ad_from.ad_classgroup = ad_CG_PROJCELLS;
-				QSETF(ad_from, fld::ad_classgroup, 506267, G->ad_PARTICLE_STYLE_QUAD);
+				Ent (ad_from).set (&qfields::ad_classgroup, G->ad_PARTICLE_STYLE_QUAD);
 				// ad_T_Damage (trace_ent, ad_from, ad_from, ad_damage, ad_DAMARMOR);
 				qc::ad_T_Damage(G->trace_ent, ad_from, ad_from, ad_damage, G->TRUE_);
 				// ad_from.ad_classgroup = ad_temp_classgroup;
-				QSETF(ad_from, fld::ad_classgroup, 506275, ad_temp_classgroup);
+				Ent (ad_from).set (&qfields::ad_classgroup, ad_temp_classgroup);
 			}
 			// else {
 			// ad_SpawnBlood(trace_ent, trace_endpos, '0 0 100', ad_damage*4);
@@ -1289,20 +1297,20 @@ void ad_PlayerLightningDamage (glm::vec3 ad_p1, glm::vec3 ad_p2, int ad_from, fl
 		}
 		// };
 	}
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_weapons.qc:800
 void ad_W_FireLightning ()
 {
-	QCPP_ENTERF(10617, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_W_FireLightning, 3);
 	float ad_cells, t3;
 	glm::vec3 ad_dir;
 	// if (self.ammo_cells < 1) { ad_forceweaponswitch(0.2); return; }
 	if (E(G->self)->ammo_cells < 1.0f)
 	{
 		qc::ad_forceweaponswitch(0.200000003f);
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.waterlevel > 1) {
 	if (E(G->self)->waterlevel > 1.0f)
@@ -1310,7 +1318,7 @@ void ad_W_FireLightning ()
 		// ad_cells = self.ammo_cells;
 		ad_cells = E(G->self)->ammo_cells;
 		// self.ammo_cells = 0;
-		QSETF(G->self, fld::ammo_cells, 506309, 0.0f);
+		game::self ().set (&qfields::ammo_cells, 0.0f);
 		// ad_W_SetCurrentAmmo (self);
 		qc::ad_W_SetCurrentAmmo(G->self);
 		// if (self.ad_moditems & ad_IT_ARTAIRTANK) {
@@ -1323,12 +1331,12 @@ void ad_W_FireLightning ()
 			// ad_T_Damage(self, world, world, self.health*0.5, ad_NOARMOR);
 			qc::ad_T_Damage(G->self, G->world, G->world, E(G->self)->health * 0.5f, G->VR_ATT_DAGGER_);
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// else ad_T_RadiusDamage (self, self, 35*ad_cells, world, ad_DAMAGEALL);
 		qc::ad_T_RadiusDamage(G->self, G->self, 35.0f * ad_cells, G->world, G->FL_CLIENT_);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.t_width < time) {
 	if (E(G->self)->t_width < G->time)
@@ -1336,16 +1344,16 @@ void ad_W_FireLightning ()
 		// sound (self, ad_CHAN_WEAPON, "weapons/lhit.wav", 1, ad_ATTN_NORM);
 		qc::sound(G->self, G->TRUE_, QSTR(57012, "weapons/lhit.wav"), 1.0f, G->TRUE_);
 		// self.t_width = time + 0.6;
-		QSETF(G->self, fld::t_width, 506353, G->time + 0.600000024f);
+		game::self ().set (&qfields::t_width, G->time + 0.600000024f);
 	}
 	// self.currentammo = self.ammo_cells = self.ammo_cells - 1;
 	t3 = E(G->self)->ammo_cells - 1.0f;
-	QSETF(G->self, fld::ammo_cells, 506357, t3);
-	QSETF(G->self, fld::currentammo, 506359, t3);
+	game::self ().set (&qfields::ammo_cells, t3);
+	game::self ().set (&qfields::currentammo, t3);
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
-	QSETF(G->self, fld::effects, 506363, (float)((int)E(G->self)->effects | (int)G->VR_ATT_DAGGER_));
+	game::self ().set (&qfields::effects, (float)((int)E(G->self)->effects | (int)G->VR_ATT_DAGGER_));
 	// self.ad_attack_finished = time + 0.2;
-	QSETF(G->self, fld::ad_attack_finished, 506366, G->time + 0.200000003f);
+	game::self ().set (&qfields::ad_attack_finished, G->time + 0.200000003f);
 	// self.punchangle_x = -2;
 	QSETF(G->self, fld::punchangle_x, 506368, -2.0f);
 	// ad_dir = self.origin + '0 0 16';
@@ -1374,192 +1382,192 @@ void ad_W_FireLightning ()
 	// ad_PlayerLightningDamage (self.origin, trace_endpos + v_forward*4, self, ad_DAMAGE_LGPLAYER);
 	qc::ad_PlayerLightningDamage(E(G->self)->origin, G->trace_endpos + (G->v_forward * 4.0f), G->self, G->IID_LAVA_NAILGUN_);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_weapons.qc:872
 void ad_W_SetCurrentAmmo (int ad_targ)
 {
-	QCPP_ENTERF(10618, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_W_SetCurrentAmmo, 2);
 	float t0;
 	// if (VR_AD_SetCurrentAmmo(ad_targ)) return;
 	t0 = qc::VR_AD_SetCurrentAmmo(ad_targ) != 0.0f;
 	if (QI(t0))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_intermission_running > 0) return; // intermission or finale
 	if (G->ad_intermission_running > 0.0f)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_cinematic_running > 0) return;  // Remote camera active
 	if (G->ad_cinematic_running > 0.0f)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// ad_remoteplayer_run (ad_targ);    // get out of any weapon firing states
 	qc::ad_remoteplayer_run(ad_targ);
 	// ad_targ.items = ad_targ.items - ( ad_targ.items & (ad_IT_SHELLS | ad_IT_NAILS | ad_IT_ROCKETS | ad_IT_CELLS) );
 	t0 = E(ad_targ)->items - (float)((int)E(ad_targ)->items & (int)3840.0f);
-	QSETF(ad_targ, fld::items, 506434, t0);
+	Ent (ad_targ).set (&qfields::items, t0);
 	// if (ad_targ.weapon == ad_IT_AXE) {
 	if (E(ad_targ)->weapon == G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_)
 	{
 		// ad_targ.currentammo = 0;
-		QSETF(ad_targ, fld::currentammo, 506439, 0.0f);
+		Ent (ad_targ).set (&qfields::currentammo, 0.0f);
 		// ad_targ.weaponframe = 0; // reset before setting model
-		QSETF(ad_targ, fld::weaponframe, 506441, 0.0f);
+		Ent (ad_targ).set (&qfields::weaponframe, 0.0f);
 		// if (ad_targ.ad_moditems & ad_IT_UPGRADE_GHOOK)
 		if ((float)((int)E(ad_targ)->ad_moditems & (int)G->VR_HANDGUARD_MAIN_) != 0.0f)
 		{
 			// ad_targ.weaponmodel = ad_MODEL_VWEAP_GHOOK;
-			QSETI(ad_targ, fld::weaponmodel, 506447, G->ad_MODEL_VWEAP_GHOOK);
+			Ent (ad_targ).set (&qfields::weaponmodel, G->ad_MODEL_VWEAP_GHOOK);
 			// else if (ad_targ.ad_moditems & ad_IT_UPGRADE_AXE)
 			goto s506585;
 		}
 		if ((float)((int)E(ad_targ)->ad_moditems & (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_) != 0.0f)
 		{
 			// ad_targ.weaponmodel = ad_MODEL_VWEAP_UPAXE;
-			QSETI(ad_targ, fld::weaponmodel, 506454, G->ad_MODEL_VWEAP_UPAXE);
+			Ent (ad_targ).set (&qfields::weaponmodel, G->ad_MODEL_VWEAP_UPAXE);
 			// else ad_targ.weaponmodel = ad_MODEL_VWEAP_AXE;
 			goto s506585;
 		}
-		QSETI(ad_targ, fld::weaponmodel, 506457, G->ad_MODEL_VWEAP_AXE);
+		Ent (ad_targ).set (&qfields::weaponmodel, G->ad_MODEL_VWEAP_AXE);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if (ad_targ.weapon == ad_IT_SHOTGUN) {
 	if (E(ad_targ)->weapon == G->TRUE_)
 	{
 		// ad_targ.currentammo = ad_targ.ammo_shells;
-		QSETF(ad_targ, fld::currentammo, 506464, E(ad_targ)->ammo_shells);
+		Ent (ad_targ).set (&qfields::currentammo, E(ad_targ)->ammo_shells);
 		// ad_targ.weaponframe = 0; // reset before setting model
-		QSETF(ad_targ, fld::weaponframe, 506466, 0.0f);
+		Ent (ad_targ).set (&qfields::weaponframe, 0.0f);
 		// ad_targ.weaponmodel = ad_MODEL_VWEAP_SG;
-		QSETI(ad_targ, fld::weaponmodel, 506468, G->ad_MODEL_VWEAP_SG);
+		Ent (ad_targ).set (&qfields::weaponmodel, G->ad_MODEL_VWEAP_SG);
 		// ad_targ.items = ad_targ.items | ad_IT_SHELLS;
-		QSETF(ad_targ, fld::items, 506472, (float)((int)E(ad_targ)->items | (int)G->QVR_VRBITS0_MAINHAND_RELOADING_));
+		Ent (ad_targ).set (&qfields::items, (float)((int)E(ad_targ)->items | (int)G->QVR_VRBITS0_MAINHAND_RELOADING_));
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if (ad_targ.weapon == ad_IT_SUPER_SHOTGUN) {
 	if (E(ad_targ)->weapon == G->VR_ATT_DAGGER_)
 	{
 		// ad_targ.currentammo = ad_targ.ammo_shells;
-		QSETF(ad_targ, fld::currentammo, 506479, E(ad_targ)->ammo_shells);
+		Ent (ad_targ).set (&qfields::currentammo, E(ad_targ)->ammo_shells);
 		// ad_targ.weaponframe = 0; // reset before setting model
-		QSETF(ad_targ, fld::weaponframe, 506481, 0.0f);
+		Ent (ad_targ).set (&qfields::weaponframe, 0.0f);
 		// if (ad_targ.ad_moditems & ad_IT_UPGRADE_SSG)
 		if ((float)((int)E(ad_targ)->ad_moditems & (int)G->VR_ATT_DAGGER_) != 0.0f)
 		{
 			// ad_targ.weaponmodel = ad_MODEL_VWEAP_UPSSG;
-			QSETI(ad_targ, fld::weaponmodel, 506487, G->ad_MODEL_VWEAP_UPSSG);
+			Ent (ad_targ).set (&qfields::weaponmodel, G->ad_MODEL_VWEAP_UPSSG);
 			// else ad_targ.weaponmodel = ad_MODEL_VWEAP_SSG;
 		}
 		else
 		{
-			QSETI(ad_targ, fld::weaponmodel, 506490, G->ad_MODEL_VWEAP_SSG);
+			Ent (ad_targ).set (&qfields::weaponmodel, G->ad_MODEL_VWEAP_SSG);
 			// ad_targ.items = ad_targ.items | ad_IT_SHELLS;
 		}
-		QSETF(ad_targ, fld::items, 506494, (float)((int)E(ad_targ)->items | (int)G->QVR_VRBITS0_MAINHAND_RELOADING_));
+		Ent (ad_targ).set (&qfields::items, (float)((int)E(ad_targ)->items | (int)G->QVR_VRBITS0_MAINHAND_RELOADING_));
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if (ad_targ.weapon == ad_IT_NAILGUN) {
 	if (E(ad_targ)->weapon == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
 		// ad_targ.currentammo = ad_targ.ammo_nails;
-		QSETF(ad_targ, fld::currentammo, 506501, E(ad_targ)->ammo_nails);
+		Ent (ad_targ).set (&qfields::currentammo, E(ad_targ)->ammo_nails);
 		// ad_targ.weaponframe = 0; // reset before setting model
-		QSETF(ad_targ, fld::weaponframe, 506503, 0.0f);
+		Ent (ad_targ).set (&qfields::weaponframe, 0.0f);
 		// ad_targ.weaponmodel = ad_MODEL_VWEAP_NG;
-		QSETI(ad_targ, fld::weaponmodel, 506505, G->ad_MODEL_VWEAP_NG);
+		Ent (ad_targ).set (&qfields::weaponmodel, G->ad_MODEL_VWEAP_NG);
 		// ad_targ.items = ad_targ.items | ad_IT_NAILS;
-		QSETF(ad_targ, fld::items, 506509, (float)((int)E(ad_targ)->items | (int)G->FL_ONGROUND_));
+		Ent (ad_targ).set (&qfields::items, (float)((int)E(ad_targ)->items | (int)G->FL_ONGROUND_));
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if (ad_targ.weapon == ad_IT_SUPER_NAILGUN) {
 	if (E(ad_targ)->weapon == G->FL_CLIENT_)
 	{
 		// ad_targ.currentammo = ad_targ.ammo_nails;
-		QSETF(ad_targ, fld::currentammo, 506516, E(ad_targ)->ammo_nails);
+		Ent (ad_targ).set (&qfields::currentammo, E(ad_targ)->ammo_nails);
 		// ad_targ.weaponframe = 0; // reset before setting model
-		QSETF(ad_targ, fld::weaponframe, 506518, 0.0f);
+		Ent (ad_targ).set (&qfields::weaponframe, 0.0f);
 		// ad_targ.weaponmodel = ad_MODEL_VWEAP_SNG;
-		QSETI(ad_targ, fld::weaponmodel, 506520, G->ad_MODEL_VWEAP_SNG);
+		Ent (ad_targ).set (&qfields::weaponmodel, G->ad_MODEL_VWEAP_SNG);
 		// ad_targ.items = ad_targ.items | ad_IT_NAILS;
-		QSETF(ad_targ, fld::items, 506524, (float)((int)E(ad_targ)->items | (int)G->FL_ONGROUND_));
+		Ent (ad_targ).set (&qfields::items, (float)((int)E(ad_targ)->items | (int)G->FL_ONGROUND_));
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if (ad_targ.weapon == ad_IT_GRENADE_LAUNCHER) {
 	if (E(ad_targ)->weapon == G->QVR_VRBITS0_MAINHAND_PREVGRABBING_)
 	{
 		// ad_targ.currentammo = ad_targ.ammo_rockets;
-		QSETF(ad_targ, fld::currentammo, 506531, E(ad_targ)->ammo_rockets);
+		Ent (ad_targ).set (&qfields::currentammo, E(ad_targ)->ammo_rockets);
 		// ad_targ.weaponframe = 0; // reset before setting model
-		QSETF(ad_targ, fld::weaponframe, 506533, 0.0f);
+		Ent (ad_targ).set (&qfields::weaponframe, 0.0f);
 		// ad_targ.weaponmodel = ad_MODEL_VWEAP_GL;
-		QSETI(ad_targ, fld::weaponmodel, 506535, G->ad_MODEL_VWEAP_GL);
+		Ent (ad_targ).set (&qfields::weaponmodel, G->ad_MODEL_VWEAP_GL);
 		// ad_targ.items = ad_targ.items | ad_IT_ROCKETS;
-		QSETF(ad_targ, fld::items, 506539, (float)((int)E(ad_targ)->items | (int)G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_));
+		Ent (ad_targ).set (&qfields::items, (float)((int)E(ad_targ)->items | (int)G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_));
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if (ad_targ.weapon == ad_IT_ROCKET_LAUNCHER) {
 	if (E(ad_targ)->weapon == G->FL_MONSTER_)
 	{
 		// ad_targ.currentammo = ad_targ.ammo_rockets;
-		QSETF(ad_targ, fld::currentammo, 506546, E(ad_targ)->ammo_rockets);
+		Ent (ad_targ).set (&qfields::currentammo, E(ad_targ)->ammo_rockets);
 		// ad_targ.weaponframe = 0; // reset before setting model
-		QSETF(ad_targ, fld::weaponframe, 506548, 0.0f);
+		Ent (ad_targ).set (&qfields::weaponframe, 0.0f);
 		// ad_targ.weaponmodel = ad_MODEL_VWEAP_RL;
-		QSETI(ad_targ, fld::weaponmodel, 506550, G->ad_MODEL_VWEAP_RL);
+		Ent (ad_targ).set (&qfields::weaponmodel, G->ad_MODEL_VWEAP_RL);
 		// ad_targ.items = ad_targ.items | ad_IT_ROCKETS;
-		QSETF(ad_targ, fld::items, 506554, (float)((int)E(ad_targ)->items | (int)G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_));
+		Ent (ad_targ).set (&qfields::items, (float)((int)E(ad_targ)->items | (int)G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_));
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if (ad_targ.weapon == ad_IT_LIGHTNING) {
 	if (E(ad_targ)->weapon == G->QVR_VRBITS0_OFFHAND_RELOADING_)
 	{
 		// ad_targ.currentammo = ad_targ.ammo_cells;
-		QSETF(ad_targ, fld::currentammo, 506561, E(ad_targ)->ammo_cells);
+		Ent (ad_targ).set (&qfields::currentammo, E(ad_targ)->ammo_cells);
 		// ad_targ.weaponframe = 0; // reset before setting model
-		QSETF(ad_targ, fld::weaponframe, 506563, 0.0f);
+		Ent (ad_targ).set (&qfields::weaponframe, 0.0f);
 		// if (ad_targ.ad_moditems & ad_IT_UPGRADE_LG)
 		if ((float)((int)E(ad_targ)->ad_moditems & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
 		{
 			// ad_targ.weaponmodel = ad_MODEL_VWEAP_UPLG;
-			QSETI(ad_targ, fld::weaponmodel, 506569, G->ad_MODEL_VWEAP_UPLG);
+			Ent (ad_targ).set (&qfields::weaponmodel, G->ad_MODEL_VWEAP_UPLG);
 			// else ad_targ.weaponmodel = ad_MODEL_VWEAP_LG;
 		}
 		else
 		{
-			QSETI(ad_targ, fld::weaponmodel, 506572, G->ad_MODEL_VWEAP_LG);
+			Ent (ad_targ).set (&qfields::weaponmodel, G->ad_MODEL_VWEAP_LG);
 			// ad_targ.items = ad_targ.items | ad_IT_CELLS;
 		}
-		QSETF(ad_targ, fld::items, 506576, (float)((int)E(ad_targ)->items | (int)G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_));
+		Ent (ad_targ).set (&qfields::items, (float)((int)E(ad_targ)->items | (int)G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_));
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// ad_targ.currentammo = 0; // Used on hud as well
-	QSETF(ad_targ, fld::currentammo, 506579, 0.0f);
+	Ent (ad_targ).set (&qfields::currentammo, 0.0f);
 	// ad_targ.weaponframe = 0; // reset before setting model
-	QSETF(ad_targ, fld::weaponframe, 506581, 0.0f);
+	Ent (ad_targ).set (&qfields::weaponframe, 0.0f);
 	// ad_targ.weaponmodel = ""; // no viewmodel
-	QSETI(ad_targ, fld::weaponmodel, 506583, QSTR(53425, ""));
+	Ent (ad_targ).set (&qfields::weaponmodel, QSTR(53425, ""));
 	// };
 s506585:
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_weapons.qc:950
 float ad_W_BestWeapon (int ad_targ)
 {
-	QCPP_ENTERF(10619, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_W_BestWeapon, 3);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (ad_targ.waterlevel < 2 && ad_targ.ammo_cells > 0 && (ad_targ.items & ad_IT_LIGHTNING) )
@@ -1571,94 +1579,96 @@ float ad_W_BestWeapon (int ad_targ)
 	if ((t0 && t1) && (float)((int)E(ad_targ)->items & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_))
 	{
 		// return ad_IT_LIGHTNING;
-		return QRET(G->QVR_VRBITS0_OFFHAND_RELOADING_);
+		return G->QVR_VRBITS0_OFFHAND_RELOADING_;
 	}
 	// else if(ad_targ.ammo_nails > 1 && (ad_targ.items & ad_IT_SUPER_NAILGUN) )
 	if (E(ad_targ)->ammo_nails > 1.0f && (float)((int)E(ad_targ)->items & (int)G->FL_CLIENT_))
 	{
 		// return ad_IT_SUPER_NAILGUN;
-		return QRET(G->FL_CLIENT_);
+		return G->FL_CLIENT_;
 	}
 	// else if(ad_targ.ammo_shells > 1 && (ad_targ.items & ad_IT_SUPER_SHOTGUN) )
 	if (E(ad_targ)->ammo_shells > 1.0f && (float)((int)E(ad_targ)->items & (int)G->VR_ATT_DAGGER_))
 	{
 		// return ad_IT_SUPER_SHOTGUN;
-		return QRET(G->VR_ATT_DAGGER_);
+		return G->VR_ATT_DAGGER_;
 	}
 	// else if(ad_targ.ammo_nails > 0 && (ad_targ.items & ad_IT_NAILGUN) )
 	if (E(ad_targ)->ammo_nails > 0.0f && (float)((int)E(ad_targ)->items & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_))
 	{
 		// return ad_IT_NAILGUN;
-		return QRET(G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		return G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
 	}
 	// else if(ad_targ.ammo_shells > 0 && (ad_targ.items & ad_IT_SHOTGUN) )
 	if (E(ad_targ)->ammo_shells > 0.0f && (float)((int)E(ad_targ)->items & (int)G->TRUE_))
 	{
 		// return ad_IT_SHOTGUN;
-		return QRET(G->TRUE_);
+		return G->TRUE_;
 	}
 	// else if(!(ad_targ.items & ad_IT_AXE)) return ad_FALSE;
 	if (!QI((float)((int)E(ad_targ)->items & (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_)))
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// else return ad_IT_AXE;
-	return QRET(G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
+	return G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_;
 }
 
 // ad/ad_weapons.qc:969
 float ad_W_CheckNoAmmo (int ad_targ)
 {
-	QCPP_ENTERF(10620, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_W_CheckNoAmmo, 3);
 	// if (ad_targ.currentammo > 0) return ad_TRUE;
 	if (E(ad_targ)->currentammo > 0.0f)
 	{
-		return QRET(G->TRUE_);
+		return G->TRUE_;
 	}
 	// if (ad_targ.weapon == ad_IT_AXE) return ad_TRUE;
 	if (E(ad_targ)->weapon == G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_)
 	{
-		return QRET(G->TRUE_);
+		return G->TRUE_;
 	}
 	// ad_targ.weapon = ad_W_BestWeapon (ad_targ);
 	F(OFS_RETURN) = qc::ad_W_BestWeapon(ad_targ);
-	QSETF(ad_targ, fld::weapon, 506645, F(OFS_RETURN));
+	Ent (ad_targ).set (&qfields::weapon, F(OFS_RETURN));
 	// ad_W_SetCurrentAmmo (ad_targ);
 	qc::ad_W_SetCurrentAmmo(ad_targ);
 	// return ad_FALSE;
-	return QRET(0.0f);
+	return 0.0f;
 }
 
 // ad/ad_weapons.qc:984
 void ad_W_Attack ()
 {
-	QCPP_ENTERF(10621, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_W_Attack, 2);
 	float t0;
 	// if (ad_intermission_running > 0) return; // intermission or finale
 	if (G->ad_intermission_running > 0.0f)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_cinematic_running > 0) return;  // Remote camera active
 	if (G->ad_cinematic_running > 0.0f)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.weapon == 0) return;   // No weapons available
 	if (E(G->self)->weapon == 0.0f)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if ( !ad_W_CheckNoAmmo(self) ) return;  // Out of ammo?
 	t0 = qc::ad_W_CheckNoAmmo(G->self);
 	if (!QI(t0))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// makevectors (self.v_angle);  // calculate forward angle for velocity
 	QBUILTIN(qb::makevectors, E(G->self)->v_angle);
 	// self.ad_show_hostile = time + 1; // wake monsters up
-	QSETF(G->self, fld::ad_show_hostile, 506668, G->time + 1.0f);
+	game::self ().set (&qfields::ad_show_hostile, G->time + 1.0f);
 	// if (self.weapon == ad_IT_AXE) {
 	if (E(G->self)->weapon == G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_)
 	{
@@ -1681,19 +1691,19 @@ void ad_W_Attack ()
 			qc::sound(G->self, G->TRUE_, G->ad_SOUND_AXE_SWIPE2, 1.0f, G->TRUE_);
 			// self.lip = self.ad_meleeattack;
 		}
-		QSETF(G->self, fld::lip, 506696, E(G->self)->ad_meleeattack);
+		game::self ().set (&qfields::lip, E(G->self)->ad_meleeattack);
 		// while (self.ad_meleeattack == self.lip) {
 		for (;;)
 		{
-			QCPP_LOOP(4);
+			frame.loop (4);
 			if (!(E(G->self)->ad_meleeattack == E(G->self)->lip)) break;
 			// self.lip = rint(random()*4.4);
 			F(OFS_RETURN) = qbi::rint(qbi::random() * 4.4000001f);
-			QSETF(G->self, fld::lip, 506705, F(OFS_RETURN));
+			game::self ().set (&qfields::lip, F(OFS_RETURN));
 		}
 		// }
 		// self.ad_meleeattack = self.lip;
-		QSETF(G->self, fld::ad_meleeattack, 506709, E(G->self)->lip);
+		game::self ().set (&qfields::ad_meleeattack, E(G->self)->lip);
 		// if (self.ad_meleeattack == 0) ad_player_axe1();
 		switch (qcpp_case(E(G->self)->ad_meleeattack))
 		{
@@ -1718,51 +1728,51 @@ void ad_W_Attack ()
 			// self.ad_attack_finished = time + 0.5;
 			break;
 		}
-		QSETF(G->self, fld::ad_attack_finished, 506733, G->time + 0.5f);
+		game::self ().set (&qfields::ad_attack_finished, G->time + 0.5f);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if (self.weapon == ad_IT_SHOTGUN) ad_player_sg1();
 	if (E(G->self)->weapon == G->TRUE_)
 	{
 		qc::ad_player_sg1();
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if (self.weapon == ad_IT_SUPER_SHOTGUN) ad_player_supersg1();
 	if (E(G->self)->weapon == G->VR_ATT_DAGGER_)
 	{
 		qc::ad_player_supersg1();
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if (self.weapon == ad_IT_NAILGUN) ad_player_nail1();
 	if (E(G->self)->weapon == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
 		qc::ad_player_nail1();
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if (self.weapon == ad_IT_SUPER_NAILGUN) ad_player_snail1();
 	if (E(G->self)->weapon == G->FL_CLIENT_)
 	{
 		qc::ad_player_snail1();
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if (self.weapon == ad_IT_GRENADE_LAUNCHER) ad_player_grenade1();
 	if (E(G->self)->weapon == G->QVR_VRBITS0_MAINHAND_PREVGRABBING_)
 	{
 		qc::ad_player_grenade1();
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if (self.weapon == ad_IT_ROCKET_LAUNCHER) ad_player_rocket1();
 	if (E(G->self)->weapon == G->FL_MONSTER_)
 	{
 		qc::ad_player_rocket1();
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if (self.weapon == ad_IT_LIGHTNING) {
 	if (E(G->self)->weapon == G->QVR_VRBITS0_OFFHAND_RELOADING_)
@@ -1772,7 +1782,7 @@ void ad_W_Attack ()
 		{
 			qc::ad_player_plasma1();
 			// };
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// ad_player_light1();
 		qc::ad_player_light1();
@@ -1781,25 +1791,25 @@ void ad_W_Attack ()
 	}
 	// };
 s506782:
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_weapons.qc:1038
 void ad_W_ChangeWeapon (int ad_targ)
 {
-	QCPP_ENTERF(10622, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_W_ChangeWeapon, 2);
 	[[maybe_unused]] float ad_it;
 	float ad_fl = F(77245); // (read before written on a path: the VM's slot)
 	float ad_am;
 	// if (ad_intermission_running > 0) return; // intermission or finale
 	if (G->ad_intermission_running > 0.0f)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_cinematic_running > 0) return;  // Remote camera active
 	if (G->ad_cinematic_running > 0.0f)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// ad_it = ad_targ.items;
 	ad_it = E(ad_targ)->items;
@@ -1883,7 +1893,7 @@ void ad_W_ChangeWeapon (int ad_targ)
 		// ad_targ.impulse = 0;  // Clear impulse
 		break;
 	}
-	QSETF(ad_targ, fld::impulse, 506858, 0.0f);
+	Ent (ad_targ).set (&qfields::impulse, 0.0f);
 	// if (!(ad_targ.items & ad_fl)) {
 	if (!QI((float)((int)E(ad_targ)->items & (int)ad_fl)))
 	{
@@ -1933,90 +1943,91 @@ void ad_W_ChangeWeapon (int ad_targ)
 		if (!((float)((int)ad_fl & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)) goto s506929;
 		qc::sprint(ad_targ, QSTR(68242, "No Lightning Gun available\n"));
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if (ad_am) sprint (ad_targ, "Not enough ammo\n");
 	if (ad_am != 0.0f)
 	{
 		qc::sprint(ad_targ, QSTR(68243, "Not enough ammo\n"));
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// ad_targ.weapon = ad_fl;  // Switch to weapon (internal number)
-	QSETF(ad_targ, fld::weapon, 506925, ad_fl);
+	Ent (ad_targ).set (&qfields::weapon, ad_fl);
 	// ad_W_SetCurrentAmmo (ad_targ);
 	qc::ad_W_SetCurrentAmmo(ad_targ);
 	// };
 s506929:
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_weapons.qc:1103
 void ad_CycleWeaponCommand ()
 {
-	QCPP_ENTERF(10623, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_CycleWeaponCommand, 4);
+	const Ent self = game::self ();
 	float ad_am, t1;
 	int t0;
 	// self.impulse = 0;      // reset impulse
-	QSETF(G->self, fld::impulse, 506930, 0.0f);
+	self.set (&qfields::impulse, 0.0f);
 	// if (ad_intermission_running > 0) return; // intermission or finale
 	if (G->ad_intermission_running > 0.0f)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_cinematic_running > 0) return;  // Remote camera active
 	if (G->ad_cinematic_running > 0.0f)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.weapon == 0) return;   // No weapons available
-	if (E(G->self)->weapon == 0.0f)
+	if (self->weapon == 0.0f)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// ad_am = 0;
 s506942:
-	QCPP_LOOP(4);
+	frame.loop (4);
 	ad_am = 0.0f;
 	// if (self.weapon == ad_IT_LIGHTNING) {
-	if (E(G->self)->weapon == G->QVR_VRBITS0_OFFHAND_RELOADING_)
+	if (self->weapon == G->QVR_VRBITS0_OFFHAND_RELOADING_)
 	{
 		// self.weapon = ad_IT_AXE;
-		QSETF(G->self, fld::weapon, 506946, G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
+		self.set (&qfields::weapon, G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
 		// else if (self.weapon == ad_IT_AXE) {
 	}
-	else if (E(G->self)->weapon == G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_)
+	else if (self->weapon == G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_)
 	{
 		// self.weapon = ad_IT_SHOTGUN;
-		QSETF(G->self, fld::weapon, 506952, G->TRUE_);
+		self.set (&qfields::weapon, G->TRUE_);
 		// if (self.ammo_shells < 1) ad_am = 1;
-		if (E(G->self)->ammo_shells < 1.0f)
+		if (self->ammo_shells < 1.0f)
 		{
 			ad_am = 1.0f;
 		}
 		// else if (self.weapon == ad_IT_SHOTGUN) {
 	}
-	else if (E(G->self)->weapon == G->TRUE_)
+	else if (self->weapon == G->TRUE_)
 	{
 		// self.weapon = ad_IT_SUPER_SHOTGUN;
-		QSETF(G->self, fld::weapon, 506962, G->VR_ATT_DAGGER_);
+		self.set (&qfields::weapon, G->VR_ATT_DAGGER_);
 		// if (self.ammo_shells < 2) ad_am = 1;
-		if (E(G->self)->ammo_shells < 2.0f)
+		if (self->ammo_shells < 2.0f)
 		{
 			ad_am = 1.0f;
 		}
 		// else if (self.weapon == ad_IT_SUPER_SHOTGUN) {
 	}
-	else if (E(G->self)->weapon == G->VR_ATT_DAGGER_)
+	else if (self->weapon == G->VR_ATT_DAGGER_)
 	{
 		// if (ad_query_configflag(ad_SVR_MWHEELSKIP)) {
 		t0 = QI(qc::ad_query_configflag(G->QVR_VRBITS0_OFFHAND_PRIMARY_) != 0.0f);
 		if (t0)
 		{
 			// self.weapon = ad_IT_NAILGUN;
-			QSETF(G->self, fld::weapon, 506976, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+			self.set (&qfields::weapon, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 			// if (self.ammo_nails < 1) ad_am = 1;
-			if (E(G->self)->ammo_nails < 1.0f)
+			if (self->ammo_nails < 1.0f)
 			{
 				ad_am = 1.0f;
 			}
@@ -2025,18 +2036,18 @@ s506942:
 		}
 		else
 		{
-			t0 = QI((float)((int)E(G->self)->items & (int)G->FL_CLIENT_));
+			t0 = QI((float)((int)self->items & (int)G->FL_CLIENT_));
 			t1 = QF(t0) != 0.0f;
 			if (QI(t1))
 			{
-				t1 = (float)((int)E(G->self)->items & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+				t1 = (float)((int)self->items & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 			}
 			if (QF(t0) && t1)
 			{
 				// self.weapon = ad_IT_SUPER_NAILGUN;
-				QSETF(G->self, fld::weapon, 506991, G->FL_CLIENT_);
+				self.set (&qfields::weapon, G->FL_CLIENT_);
 				// if (self.ammo_nails < 2) ad_am = 1;
-				if (E(G->self)->ammo_nails < 2.0f)
+				if (self->ammo_nails < 2.0f)
 				{
 					ad_am = 1.0f;
 				}
@@ -2045,9 +2056,9 @@ s506942:
 			}
 			else
 			{
-				QSETF(G->self, fld::weapon, 506998, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+				self.set (&qfields::weapon, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 				// if (self.ammo_nails < 1) ad_am = 1;
-				if (E(G->self)->ammo_nails < 1.0f)
+				if (self->ammo_nails < 1.0f)
 				{
 					ad_am = 1.0f;
 				}
@@ -2055,129 +2066,130 @@ s506942:
 			}
 		}
 	}
-	else if (E(G->self)->weapon == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+	else if (self->weapon == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
 		// self.weapon = ad_IT_SUPER_NAILGUN;
-		QSETF(G->self, fld::weapon, 507008, G->FL_CLIENT_);
+		self.set (&qfields::weapon, G->FL_CLIENT_);
 		// if (self.ammo_nails < 2) ad_am = 1;
-		if (E(G->self)->ammo_nails < 2.0f)
+		if (self->ammo_nails < 2.0f)
 		{
 			ad_am = 1.0f;
 		}
 		// else if (self.weapon == ad_IT_SUPER_NAILGUN) {
 	}
-	else if (E(G->self)->weapon == G->FL_CLIENT_)
+	else if (self->weapon == G->FL_CLIENT_)
 	{
 		// self.weapon = ad_IT_GRENADE_LAUNCHER;
-		QSETF(G->self, fld::weapon, 507018, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
+		self.set (&qfields::weapon, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
 		// if (self.ammo_rockets < 1) ad_am = 1;
-		if (E(G->self)->ammo_rockets < 1.0f)
+		if (self->ammo_rockets < 1.0f)
 		{
 			ad_am = 1.0f;
 		}
 		// else if (self.weapon == ad_IT_GRENADE_LAUNCHER) {
 	}
-	else if (E(G->self)->weapon == G->QVR_VRBITS0_MAINHAND_PREVGRABBING_)
+	else if (self->weapon == G->QVR_VRBITS0_MAINHAND_PREVGRABBING_)
 	{
 		// self.weapon = ad_IT_ROCKET_LAUNCHER;
-		QSETF(G->self, fld::weapon, 507028, G->FL_MONSTER_);
+		self.set (&qfields::weapon, G->FL_MONSTER_);
 		// if (self.ammo_rockets < 1) ad_am = 1;
-		if (E(G->self)->ammo_rockets < 1.0f)
+		if (self->ammo_rockets < 1.0f)
 		{
 			ad_am = 1.0f;
 		}
 		// else if (self.weapon == ad_IT_ROCKET_LAUNCHER) {
 	}
-	else if (E(G->self)->weapon == G->FL_MONSTER_)
+	else if (self->weapon == G->FL_MONSTER_)
 	{
 		// self.weapon = ad_IT_LIGHTNING;
-		QSETF(G->self, fld::weapon, 507038, G->QVR_VRBITS0_OFFHAND_RELOADING_);
+		self.set (&qfields::weapon, G->QVR_VRBITS0_OFFHAND_RELOADING_);
 		// if (self.ammo_cells < 1) ad_am = 1;
-		if (E(G->self)->ammo_cells < 1.0f)
+		if (self->ammo_cells < 1.0f)
 		{
 			ad_am = 1.0f;
 		}
 		// if ( (self.items & self.weapon) && !ad_am) {
 	}
-	t0 = QI((float)((int)E(G->self)->items & (int)E(G->self)->weapon));
+	t0 = QI((float)((int)self->items & (int)self->weapon));
 	if (!(QF(t0) && (!ad_am))) goto s506942;
 	// ad_W_SetCurrentAmmo (self);
 	qc::ad_W_SetCurrentAmmo(G->self);
 	// return;
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_weapons.qc:1172
 void ad_CycleWeaponReverseCommand ()
 {
-	QCPP_ENTERF(10624, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_CycleWeaponReverseCommand, 4);
+	const Ent self = game::self ();
 	float ad_am, t1;
 	int t0;
 	// self.impulse = 0;      // reset impulse
-	QSETF(G->self, fld::impulse, 507056, 0.0f);
+	self.set (&qfields::impulse, 0.0f);
 	// if (ad_intermission_running > 0) return; // intermission or finale
 	if (G->ad_intermission_running > 0.0f)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_cinematic_running > 0) return;  // Remote camera active
 	if (G->ad_cinematic_running > 0.0f)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.weapon == 0) return;   // No weapons available
-	if (E(G->self)->weapon == 0.0f)
+	if (self->weapon == 0.0f)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// ad_am = 0;
 s507068:
-	QCPP_LOOP(4);
+	frame.loop (4);
 	ad_am = 0.0f;
 	// if (self.weapon == ad_IT_LIGHTNING) {
-	if (E(G->self)->weapon == G->QVR_VRBITS0_OFFHAND_RELOADING_)
+	if (self->weapon == G->QVR_VRBITS0_OFFHAND_RELOADING_)
 	{
 		// self.weapon = ad_IT_ROCKET_LAUNCHER;
-		QSETF(G->self, fld::weapon, 507072, G->FL_MONSTER_);
+		self.set (&qfields::weapon, G->FL_MONSTER_);
 		// if (self.ammo_rockets < 1) ad_am = 1;
-		if (E(G->self)->ammo_rockets < 1.0f)
+		if (self->ammo_rockets < 1.0f)
 		{
 			ad_am = 1.0f;
 		}
 		// else if (self.weapon == ad_IT_ROCKET_LAUNCHER) {
 	}
-	else if (E(G->self)->weapon == G->FL_MONSTER_)
+	else if (self->weapon == G->FL_MONSTER_)
 	{
 		// self.weapon = ad_IT_GRENADE_LAUNCHER;
-		QSETF(G->self, fld::weapon, 507082, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
+		self.set (&qfields::weapon, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
 		// if (self.ammo_rockets < 1) ad_am = 1;
-		if (E(G->self)->ammo_rockets < 1.0f)
+		if (self->ammo_rockets < 1.0f)
 		{
 			ad_am = 1.0f;
 		}
 		// else if (self.weapon == ad_IT_GRENADE_LAUNCHER) {
 	}
-	else if (E(G->self)->weapon == G->QVR_VRBITS0_MAINHAND_PREVGRABBING_)
+	else if (self->weapon == G->QVR_VRBITS0_MAINHAND_PREVGRABBING_)
 	{
 		// self.weapon = ad_IT_SUPER_NAILGUN;
-		QSETF(G->self, fld::weapon, 507092, G->FL_CLIENT_);
+		self.set (&qfields::weapon, G->FL_CLIENT_);
 		// if (self.ammo_nails < 2) ad_am = 1;
-		if (E(G->self)->ammo_nails < 2.0f)
+		if (self->ammo_nails < 2.0f)
 		{
 			ad_am = 1.0f;
 		}
 		// else if (self.weapon == ad_IT_SUPER_NAILGUN) {
 	}
-	else if (E(G->self)->weapon == G->FL_CLIENT_)
+	else if (self->weapon == G->FL_CLIENT_)
 	{
 		// if (ad_query_configflag(ad_SVR_MWHEELSKIP)) {
 		t0 = QI(qc::ad_query_configflag(G->QVR_VRBITS0_OFFHAND_PRIMARY_) != 0.0f);
 		if (t0)
 		{
 			// self.weapon = ad_IT_NAILGUN;
-			QSETF(G->self, fld::weapon, 507106, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+			self.set (&qfields::weapon, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 			// if (self.ammo_nails < 1) ad_am = 1;
-			if (E(G->self)->ammo_nails < 1.0f)
+			if (self->ammo_nails < 1.0f)
 			{
 				ad_am = 1.0f;
 			}
@@ -2186,18 +2198,18 @@ s507068:
 		}
 		else
 		{
-			t0 = QI((float)((int)E(G->self)->items & (int)G->FL_CLIENT_));
+			t0 = QI((float)((int)self->items & (int)G->FL_CLIENT_));
 			t1 = QF(t0) != 0.0f;
 			if (QI(t1))
 			{
-				t1 = (float)((int)E(G->self)->items & (int)G->VR_ATT_DAGGER_);
+				t1 = (float)((int)self->items & (int)G->VR_ATT_DAGGER_);
 			}
 			if (QF(t0) && t1)
 			{
 				// self.weapon = ad_IT_SUPER_SHOTGUN;
-				QSETF(G->self, fld::weapon, 507121, G->VR_ATT_DAGGER_);
+				self.set (&qfields::weapon, G->VR_ATT_DAGGER_);
 				// if (self.ammo_shells < 2) ad_am = 1;
-				if (E(G->self)->ammo_shells < 2.0f)
+				if (self->ammo_shells < 2.0f)
 				{
 					ad_am = 1.0f;
 				}
@@ -2206,9 +2218,9 @@ s507068:
 			}
 			else
 			{
-				QSETF(G->self, fld::weapon, 507128, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+				self.set (&qfields::weapon, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 				// if (self.ammo_nails < 1) ad_am = 1;
-				if (E(G->self)->ammo_nails < 1.0f)
+				if (self->ammo_nails < 1.0f)
 				{
 					ad_am = 1.0f;
 				}
@@ -2216,57 +2228,57 @@ s507068:
 			}
 		}
 	}
-	else if (E(G->self)->weapon == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+	else if (self->weapon == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
 		// self.weapon = ad_IT_SUPER_SHOTGUN;
-		QSETF(G->self, fld::weapon, 507138, G->VR_ATT_DAGGER_);
+		self.set (&qfields::weapon, G->VR_ATT_DAGGER_);
 		// if (self.ammo_shells < 2) ad_am = 1;
-		if (E(G->self)->ammo_shells < 2.0f)
+		if (self->ammo_shells < 2.0f)
 		{
 			ad_am = 1.0f;
 		}
 		// else if (self.weapon == ad_IT_SUPER_SHOTGUN) {
 	}
-	else if (E(G->self)->weapon == G->VR_ATT_DAGGER_)
+	else if (self->weapon == G->VR_ATT_DAGGER_)
 	{
 		// self.weapon = ad_IT_SHOTGUN;
-		QSETF(G->self, fld::weapon, 507148, G->TRUE_);
+		self.set (&qfields::weapon, G->TRUE_);
 		// if (self.ammo_shells < 1) ad_am = 1;
-		if (E(G->self)->ammo_shells < 1.0f)
+		if (self->ammo_shells < 1.0f)
 		{
 			ad_am = 1.0f;
 		}
 		// else if (self.weapon == ad_IT_SHOTGUN) {
 	}
-	else if (E(G->self)->weapon == G->TRUE_)
+	else if (self->weapon == G->TRUE_)
 	{
 		// self.weapon = ad_IT_AXE;
-		QSETF(G->self, fld::weapon, 507158, G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
+		self.set (&qfields::weapon, G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
 		// else if (self.weapon == ad_IT_AXE) {
 	}
-	else if (E(G->self)->weapon == G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_)
+	else if (self->weapon == G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_)
 	{
 		// self.weapon = ad_IT_LIGHTNING;
-		QSETF(G->self, fld::weapon, 507164, G->QVR_VRBITS0_OFFHAND_RELOADING_);
+		self.set (&qfields::weapon, G->QVR_VRBITS0_OFFHAND_RELOADING_);
 		// if (self.ammo_cells < 1) ad_am = 1;
-		if (E(G->self)->ammo_cells < 1.0f)
+		if (self->ammo_cells < 1.0f)
 		{
 			ad_am = 1.0f;
 		}
 		// if ( (self.items & self.weapon) && !ad_am) {
 	}
-	t0 = QI((float)((int)E(G->self)->items & (int)E(G->self)->weapon));
+	t0 = QI((float)((int)self->items & (int)self->weapon));
 	if (!(QF(t0) && (!ad_am))) goto s507068;
 	// ad_W_SetCurrentAmmo (self);
 	qc::ad_W_SetCurrentAmmo(G->self);
 	// return;
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_weapons.qc:1241
 void ad_W_WeaponFrame ()
 {
-	QCPP_ENTERF(10625, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_W_WeaponFrame, 1);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
 	// ad_ImpulseCommands ();
@@ -2274,7 +2286,7 @@ void ad_W_WeaponFrame ()
 	// if (time < self.ad_attack_finished) return;
 	if (G->time < E(G->self)->ad_attack_finished)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.button0) {
 	if (E(G->self)->button0 != 0.0f)
@@ -2291,7 +2303,7 @@ void ad_W_WeaponFrame ()
 			if (E(G->self)->ad_super_sound < G->time)
 			{
 				// self.ad_super_sound = time + 1;
-				QSETF(G->self, fld::ad_super_sound, 507201, G->time + 1.0f);
+				game::self ().set (&qfields::ad_super_sound, G->time + 1.0f);
 				// self.ad_powerup_sound = time + 1;
 				t1 = QF(QCPP_ADDRESS(G->self, fld::ad_powerup_sound, 507204));
 				QCPP_STOREP(QI(t1), QI(G->time + 1.0f));
@@ -2319,7 +2331,7 @@ void ad_W_WeaponFrame ()
 				if (E(G->self)->ad_sharpshooter_sound < G->time)
 				{
 					// self.ad_sharpshooter_sound = time + 0.5;
-					QSETF(G->self, fld::ad_sharpshooter_sound, 507230, G->time + 0.5f);
+					game::self ().set (&qfields::ad_sharpshooter_sound, G->time + 0.5f);
 					// self.ad_powerup_sound = time + 1;
 					t1 = QF(QCPP_ADDRESS(G->self, fld::ad_powerup_sound, 507233));
 					QCPP_STOREP(QI(t1), QI(G->time + 1.0f));
@@ -2338,9 +2350,9 @@ void ad_W_WeaponFrame ()
 				if (E(G->self)->ad_nailpiercer_sound < G->time)
 				{
 					// self.ad_nailpiercer_sound = time + 0.5;
-					QSETF(G->self, fld::ad_nailpiercer_sound, 507259, G->time + 0.5f);
+					game::self ().set (&qfields::ad_nailpiercer_sound, G->time + 0.5f);
 					// self.ad_powerup_sound = time + 1;
-					QSETF(G->self, fld::ad_powerup_sound, 507262, G->time + 1.0f);
+					game::self ().set (&qfields::ad_powerup_sound, G->time + 1.0f);
 					// sound (self, ad_CHAN_BODY, ad_SOUND_ARTNAILP3, 1, ad_ATTN_NORM);
 					qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, G->ad_SOUND_ARTNAILP3, 1.0f, G->TRUE_);
 				}
@@ -2350,7 +2362,6 @@ void ad_W_WeaponFrame ()
 		qc::ad_W_Attack();
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

@@ -9,6 +9,7 @@
 #include "decls/vr_wpnholster.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -27,8 +28,6 @@ constexpr int vr_tp_axeang = 17462;
 namespace fld
 {
 constexpr int classname = 28;
-constexpr int vr_spin = 351;
-constexpr int velocity = 16;
 } // namespace fld
 namespace qb
 {
@@ -43,6 +42,22 @@ constexpr int setorigin = 3;
 constexpr int dprint = 22;
 constexpr int remove = 14;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_TP_OpenYaw = 4378;
+constexpr int VR_TP_Tune = 4379;
+constexpr int VR_TP_Begin = 4380;
+constexpr int VR_TP_Set = 4381;
+constexpr int VR_TP_Count = 4382;
+constexpr int VR_TP_Angle = 4383;
+constexpr int VR_TP_Line = 4384;
+constexpr int VR_TP_Frac = 4385;
+constexpr int VR_TP_Throw = 4386;
+constexpr int VR_TP_Frame = 4387;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -847,7 +862,8 @@ void ArrayGet_vr_tp_axeang (float __indexg)
 // vr_throwpoint_test.qc:52
 float VR_TP_OpenYaw (int p)
 {
-	QCPP_ENTERF(4378, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_TP_OpenYaw, 3);
 	float best, bestFrac, y;
 	// float best = p.v_angle_y;
 	best = E(p)->v_angle.y;
@@ -857,7 +873,7 @@ float VR_TP_OpenYaw (int p)
 	y = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(y < 360.0f)) break;
 		// makevectors([0, y, 0]);
 		QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * y);
@@ -875,13 +891,14 @@ float VR_TP_OpenYaw (int p)
 		y = y + 45.0f;
 	}
 	// return best;
-	return QRET(best);
+	return best;
 }
 
 // vr_throwpoint_test.qc:70
 void VR_TP_Tune (float xPass)
 {
-	QCPP_ENTERF(4379, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_TP_Tune, 2);
 	float align, ternary, ternary_77502, ternary_77503, ternary_77504;
 	// float align = (xPass == 0) ? 0 : ((xPass == 2) ? 5 : vr_tp_keep);
 	if (xPass == 0.0f)
@@ -920,13 +937,13 @@ void VR_TP_Tune (float xPass)
 	}
 	QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(60309, "tune vr_throw_point_align %g\ntune vr_throw_point_spin %g\ntun..."), align, ternary_77503, ternary_77504));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_throwpoint_test.qc:77
 void VR_TP_Begin ()
 {
-	QCPP_ENTERF(4380, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_TP_Begin, 3);
 	float k, k2, k3;
 	// VR_Test_BeginFlags("gibthrow", VR_TEST_LOUD);
 	qc::VR_Test_BeginFlags(QSTR(60310, "gibthrow"), G->TRUE_);
@@ -954,7 +971,7 @@ void VR_TP_Begin ()
 	k = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(k < 15.0f)) break;
 		// vr_tp_hit[k] = 0;
 		qc::ArraySet_vr_tp_hit(k, 0.0f);
@@ -967,7 +984,7 @@ void VR_TP_Begin ()
 	k2 = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(k2 < 6.0f)) break;
 		// vr_tp_tumble[k2] = 0;
 		qc::ArraySet_vr_tp_tumble(k2, 0.0f);
@@ -980,7 +997,7 @@ void VR_TP_Begin ()
 	k3 = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(k3 < 3.0f)) break;
 		// vr_tp_spunsw[k3] = 0;
 		qc::ArraySet_vr_tp_spunsw(k3, 0.0f);
@@ -1000,58 +1017,59 @@ void VR_TP_Begin ()
 	// VR_ET_To(0);
 	qc::VR_ET_To(0.0f);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_throwpoint_test.qc:114
 float VR_TP_Set (float i)
 {
-	QCPP_ENTERF(4381, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_TP_Set, 2);
 	float ternary;
 	// if(i < VR_TP_GOOD)
 	if (i < G->IID_EMPATHY_SHIELDS_)
 	{
 		// return 0;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if(i < VR_TP_GOOD + VR_TP_VR)
 	if (i < 24.0f)
 	{
 		// return 1;
-		return QRET(1.0f);
+		return 1.0f;
 	}
 	// if(i >= VR_TP_GOOD + VR_TP_VR + VR_TP_SPUN + VR_TP_AXES)
 	if (i >= 34.0f)
 	{
 		// return 4;
-		return QRET(4.0f);
+		return 4.0f;
 	}
 	// return (i < VR_TP_GOOD + VR_TP_VR + VR_TP_SPUN) ? 2 : 3;
 	if (i < 30.0f)
 	{
 		ternary = 2.0f;
-		return QRET(ternary);
+		return ternary;
 	}
 	ternary = 3.0f;
-	return QRET(ternary);
+	return ternary;
 }
 
 // vr_throwpoint_test.qc:132
 float VR_TP_Count (float xSet)
 {
-	QCPP_ENTERF(4382, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_TP_Count, 2);
 	float ternary, ternary_77501, ternary_77502;
 	// if(xSet == 4)
 	if (xSet == 4.0f)
 	{
 		// return VR_TP_ANY;
-		return QRET(G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
+		return G->QVR_VRBITS0_MAINHAND_PREVGRABBING_;
 	}
 	// return (xSet == 0) ? VR_TP_GOOD : ((xSet == 1) ? VR_TP_VR : ((xSet == 2) ? VR_TP_SPUN : VR_TP_AXES));
 	if (xSet == 0.0f)
 	{
 		ternary = G->IID_EMPATHY_SHIELDS_;
-		return QRET(ternary);
+		return ternary;
 	}
 	if (xSet == 1.0f)
 	{
@@ -1070,13 +1088,14 @@ float VR_TP_Count (float xSet)
 		ternary_77501 = ternary_77502;
 	}
 	ternary = ternary_77501;
-	return QRET(ternary);
+	return ternary;
 }
 
 // vr_throwpoint_test.qc:142
 float VR_TP_Angle (glm::vec3 a, glm::vec3 b)
 {
-	QCPP_ENTERF(4383, 11);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_TP_Angle, 11);
 	float t3;
 	glm::vec3 c;
 	// c_x = a_y * b_z - a_z * b_y;
@@ -1088,32 +1107,34 @@ float VR_TP_Angle (glm::vec3 a, glm::vec3 b)
 	// return atan2(vlen(c), a * b) * (180 / 3.14159265);
 	F(OFS_RETURN) = qbi::vlen(c);
 	t3 = QBUILTINF(qb::atan2, F(OFS_RETURN), qdot(a, b)) * 57.2957764f;
-	return QRET(t3);
+	return t3;
 }
 
 // vr_throwpoint_test.qc:152
 glm::vec3 VR_TP_Line (int w)
 {
-	QCPP_ENTERF(4384, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_TP_Line, 2);
 	// return normalize(weaponmuzzle(w) - w.origin);
 	QSETV(OFS_RETURN, qc::weaponmuzzle(w));
-	return QRET(qbi::normalize(QV(OFS_RETURN) - E(w)->origin));
+	return qbi::normalize(QV(OFS_RETURN) - E(w)->origin);
 }
 
 // vr_throwpoint_test.qc:158
 float VR_TP_Frac (float x)
 {
-	QCPP_ENTERF(4385, 2);
+	const FnFrame frame (fnum::VR_TP_Frac, 2);
 	float t0;
 	// return x - floor(x);
 	t0 = x - qbi::floor(x);
-	return QRET(t0);
+	return t0;
 }
 
 // vr_throwpoint_test.qc:163
 void VR_TP_Throw ()
 {
-	QCPP_ENTERF(4386, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_TP_Throw, 4);
 	float i, set, u, turnAbout, offDeg, rate, speed, j, j2, j4, ternary, towards, ternary_77530, t0, t1, t8;
 	int p;
 	glm::vec3 go, side, up, k, line, across, v0, v1;
@@ -1263,7 +1284,7 @@ void VR_TP_Throw ()
 		{
 			ternary_77530 = rate;
 		}
-		QSETV3(G->vr_et_w, fld::vr_spin, 318900, across * ternary_77530);
+		Ent (G->vr_et_w).set (&qfields::vr_spin, across * ternary_77530);
 		// if(set == 1 || set == 4)
 		if ((set == 1.0f) || (set == 4.0f))
 		{
@@ -1271,7 +1292,7 @@ void VR_TP_Throw ()
 			v0 = E(G->vr_et_w)->vr_spin;
 			t0 = qc::VR_TP_Frac(i * 0.289999992f) * 2.0f;
 			v0 = v0 + (line * (t0 - 1.0f));
-			QSETV3(G->vr_et_w, fld::vr_spin, 318913, v0);
+			Ent (G->vr_et_w).set (&qfields::vr_spin, v0);
 		}
 		// else
 		// vr_et_w = VR_ET_ThrowAxe(vr_tp_from, go, FALSE);
@@ -1280,20 +1301,20 @@ void VR_TP_Throw ()
 	{
 		G->vr_et_w = qc::VR_ET_ThrowAxe(G->vr_tp_from, go, G->cVR_OffHand);
 		// vr_et_w.vr_spin = side * rate;
-		QSETV3(G->vr_et_w, fld::vr_spin, 318922, side * rate);
+		Ent (G->vr_et_w).set (&qfields::vr_spin, side * rate);
 		// vr_et_w.velocity = go * (speed * VRMetersToUnits());
 	}
 	t0 = speed * qc::VRMetersToUnits();
 	v0 = go * t0;
-	QSETV3(G->vr_et_w, fld::velocity, 318927, v0);
+	Ent (G->vr_et_w).set (&qfields::velocity, v0);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_throwpoint_test.qc:244
 void VR_TP_Frame ()
 {
-	QCPP_ENTERF(4387, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_TP_Frame, 5);
 	float t, total, far_, out, touched, set, ang, slot, ternary_77516, a, s, n, spunSw, same, m, half, t0, t1, t5;
 	int p, w, ternary, ternary_77520, ternary_77521;
 	glm::vec3 line, sp, v0;
@@ -1309,7 +1330,7 @@ void VR_TP_Frame ()
 		// VR_TD_Frame(); // (then the thrown blades' blows: vr_throwdmg_test.qc)
 		qc::VR_TD_Frame();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_et_s == 0)
 	if (G->vr_et_s == 0.0f)
@@ -1317,11 +1338,11 @@ void VR_TP_Frame ()
 		// setorigin(p, vr_eh_home);
 		QBUILTIN(qb::setorigin, p, G->vr_eh_home);
 		// p.velocity = '0 0 0';
-		QSETV3(p, fld::velocity, 318942, glm::vec3(0.0f, 0.0f, 0.0f));
+		Ent (p).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		// VR_ET_To(1);
 		qc::VR_ET_To(1.0f);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(vr_et_s == 1 && t > 0.05) // (its tune taken)
 	t1 = t > 0.0500000007f;
@@ -1332,7 +1353,7 @@ void VR_TP_Frame ()
 		// VR_ET_To(2);
 		qc::VR_ET_To(2.0f);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(vr_et_s == 2)
 	if (G->vr_et_s == 2.0f)
@@ -1501,7 +1522,7 @@ void VR_TP_Frame ()
 		}
 		qc::VR_ET_To(ternary_77516);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(vr_et_s == 3)
 	if (G->vr_et_s == 3.0f)
@@ -1514,7 +1535,7 @@ void VR_TP_Frame ()
 		s = 0.0f;
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			frame.loop (2);
 			if (!(s < 3.0f)) break;
 			// float n = VR_TP_Count(s);
 			n = qc::VR_TP_Count(s);
@@ -1589,7 +1610,7 @@ void VR_TP_Frame ()
 		m = 0.0f;
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			frame.loop (2);
 			if (!(m < G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)) break;
 			// same = (same && (fabs(vr_tp_axeang[m * 3] - vr_tp_axeang[m * 3 + 1]) < 0.001) && (fabs(vr_tp_axeang[m * 3] - vr_tp_axeang[m * 3 + 2]) < 0.001));
 			t0 = same != 0.0f;
@@ -1645,7 +1666,6 @@ void VR_TP_Frame ()
 	}
 	// };
 s319392:
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

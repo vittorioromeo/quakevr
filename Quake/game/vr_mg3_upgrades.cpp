@@ -8,6 +8,7 @@
 #include "decls/weapons.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -16,23 +17,8 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int max_health = 79;
-constexpr int ammo_shells = 54;
-constexpr int ammo_nails = 55;
-constexpr int ammo_rockets = 56;
-constexpr int ammo_cells = 57;
-constexpr int model = 29;
-constexpr int solid = 9;
 constexpr int classname = 28;
-constexpr int nextthink = 46;
-constexpr int alpha = 662;
-constexpr int handtouch = 120;
-constexpr int upgrade_flag = 2014;
-constexpr int MG3_upgrade_kind = 2015;
-constexpr int netname = 74;
-constexpr int noise = 101;
 constexpr int origin_z = 12;
-constexpr int think = 44;
 } // namespace fld
 namespace qb
 {
@@ -47,6 +33,22 @@ constexpr int precache_sound = 18;
 constexpr int setmodel = 4;
 constexpr int setsize = 5;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int MG3_UpgradeFlag = 1921;
+constexpr int MG3_ApplyUpgrade = 1923;
+constexpr int MG3_UpgradeTouch = 1924;
+constexpr int MG3_UpgradeStart = 1925;
+constexpr int MG3_UpgradeSpawn = 1926;
+constexpr int item_upgrade_health = 1927;
+constexpr int item_upgrade_shells = 1928;
+constexpr int item_upgrade_nails = 1929;
+constexpr int item_upgrade_rockets = 1930;
+constexpr int item_upgrade_cells = 1931;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -55,92 +57,94 @@ namespace qc
 // vr_mg3_upgrades.qc:30
 float MG3_UpgradeFlag ()
 {
-	QCPP_ENTERF(1921, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MG3_UpgradeFlag, 2);
 	// if(mapname == "map1") return 1;
 	if (QCPP_SEQ(G->mapname, QSTR(55736, "map1")))
 	{
-		return QRET(1.0f);
+		return 1.0f;
 	}
 	// if(mapname == "map2") return 2;
 	if (QCPP_SEQ(G->mapname, QSTR(55737, "map2")))
 	{
-		return QRET(2.0f);
+		return 2.0f;
 	}
 	// if(mapname == "map2b") return 8192;
 	if (QCPP_SEQ(G->mapname, QSTR(55738, "map2b")))
 	{
-		return QRET(8192.0f);
+		return 8192.0f;
 	}
 	// if(mapname == "map3") return 4;
 	if (QCPP_SEQ(G->mapname, QSTR(55739, "map3")))
 	{
-		return QRET(4.0f);
+		return 4.0f;
 	}
 	// if(mapname == "map4") return 8;
 	if (QCPP_SEQ(G->mapname, QSTR(55740, "map4")))
 	{
-		return QRET(8.0f);
+		return 8.0f;
 	}
 	// if(mapname == "map5") return 16;
 	if (QCPP_SEQ(G->mapname, QSTR(55741, "map5")))
 	{
-		return QRET(16.0f);
+		return 16.0f;
 	}
 	// if(mapname == "map6") return 32;
 	if (QCPP_SEQ(G->mapname, QSTR(55742, "map6")))
 	{
-		return QRET(32.0f);
+		return 32.0f;
 	}
 	// if(mapname == "map7") return 64;
 	if (QCPP_SEQ(G->mapname, QSTR(55743, "map7")))
 	{
-		return QRET(64.0f);
+		return 64.0f;
 	}
 	// if(mapname == "map8") return 128;
 	if (QCPP_SEQ(G->mapname, QSTR(55744, "map8")))
 	{
-		return QRET(128.0f);
+		return 128.0f;
 	}
 	// if(mapname == "secret1") return 256;
 	if (QCPP_SEQ(G->mapname, QSTR(55745, "secret1")))
 	{
-		return QRET(256.0f);
+		return 256.0f;
 	}
 	// if(mapname == "secret2") return 512;
 	if (QCPP_SEQ(G->mapname, QSTR(55746, "secret2")))
 	{
-		return QRET(512.0f);
+		return 512.0f;
 	}
 	// if(mapname == "secret3") return 1024;
 	if (QCPP_SEQ(G->mapname, QSTR(55747, "secret3")))
 	{
-		return QRET(1024.0f);
+		return 1024.0f;
 	}
 	// if(mapname == "secret4") return 2048;
 	if (QCPP_SEQ(G->mapname, QSTR(55748, "secret4")))
 	{
-		return QRET(2048.0f);
+		return 2048.0f;
 	}
 	// if(mapname == "secret5") return 4096;
 	if (QCPP_SEQ(G->mapname, QSTR(55749, "secret5")))
 	{
-		return QRET(4096.0f);
+		return 4096.0f;
 	}
 	// if(mapname == "secret6") return 16384;
 	if (QCPP_SEQ(G->mapname, QSTR(55750, "secret6")))
 	{
-		return QRET(16384.0f);
+		return 16384.0f;
 	}
 	// dprint(sprintf("MG3: no upgrade flag for map %s\n", mapname));
 	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55751, "MG3: no upgrade flag for map %s\n"), G->mapname));
 	// return 0;
-	return QRET(0.0f);
+	return 0.0f;
 }
 
 // vr_mg3_upgrades.qc:54
 float MG3_ApplyUpgrade (float kind, int client)
 {
-	QCPP_ENTERF(1923, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MG3_ApplyUpgrade, 2);
 	float cap;
 	int oo;
 	// if(kind == MG3_UPGRADE_HEALTH) {
@@ -148,51 +152,52 @@ float MG3_ApplyUpgrade (float kind, int client)
 	{
 		// client.max_health = VR_MaxHealth(client);
 		F(OFS_RETURN) = qc::VR_MaxHealth(client);
-		QSETF(client, fld::max_health, 155283, F(OFS_RETURN));
+		Ent (client).set (&qfields::max_health, F(OFS_RETURN));
 		// entity oo = other; other = client; T_Heal(client, client.max_health, FALSE); other = oo;
 		oo = G->other;
 		G->other = client;
 		qc::T_Heal(client, E(client)->max_health, G->cVR_OffHand);
 		G->other = oo;
 		// return client.max_health;
-		return QRET(E(client)->max_health);
+		return E(client)->max_health;
 	}
 	// float cap = VR_MaxAmmo(client, kind);
 	cap = qc::VR_MaxAmmo(client, kind);
 	// if(kind == AID_SHELLS) client.ammo_shells = cap;
 	if (kind == G->TRUE_)
 	{
-		QSETF(client, fld::ammo_shells, 155300, cap);
+		Ent (client).set (&qfields::ammo_shells, cap);
 		// return cap;
-		return QRET(cap);
+		return cap;
 	}
 	// else if(kind == AID_NAILS) client.ammo_nails = cap;
 	if (kind == G->VR_ATT_DAGGER_)
 	{
-		QSETF(client, fld::ammo_nails, 155305, cap);
+		Ent (client).set (&qfields::ammo_nails, cap);
 		// return cap;
-		return QRET(cap);
+		return cap;
 	}
 	// else if(kind == AID_ROCKETS) client.ammo_rockets = cap;
 	if (kind == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
-		QSETF(client, fld::ammo_rockets, 155310, cap);
+		Ent (client).set (&qfields::ammo_rockets, cap);
 		// return cap;
-		return QRET(cap);
+		return cap;
 	}
 	// else if(kind == AID_CELLS) client.ammo_cells = cap;
 	if (kind == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
-		QSETF(client, fld::ammo_cells, 155315, cap);
+		Ent (client).set (&qfields::ammo_cells, cap);
 	}
 	// return cap;
-	return QRET(cap);
+	return cap;
 }
 
 // vr_mg3_upgrades.qc:69
 void MG3_UpgradeTouch ()
 {
-	QCPP_ENTERF(1924, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MG3_UpgradeTouch, 3);
 	float t1 = F(80529); // (read before written on a path: the VM's slot)
 	float mask, newmax;
 	int os, oo, t0;
@@ -209,7 +214,7 @@ void MG3_UpgradeTouch ()
 	}
 	if (QF(t0) || t1)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// item_taken = TRUE; // (itemTouch: its targets fire; one already had is used up too)
 	G->item_taken = G->TRUE_;
@@ -266,45 +271,47 @@ void MG3_UpgradeTouch ()
 	G->self = os;
 	G->other = oo;
 	// self.model = string_null;
-	QSETI(G->self, fld::model, 155398, G->string_null);
+	game::self ().set (&qfields::model, G->string_null);
 	// self.solid = SOLID_NOT;
-	QSETF(G->self, fld::solid, 155400, 0.0f);
+	game::self ().set (&qfields::solid, 0.0f);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg3_upgrades.qc:96
 void MG3_UpgradeStart ()
 {
-	QCPP_ENTERF(1925, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MG3_UpgradeStart, 4);
+	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Player()) { self.nextthink = time + 0.1; return; }
 	t0 = QBUILTINF(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	if (!QI(t0))
 	{
-		QSETF(G->self, fld::nextthink, 155410, G->time + 0.100000001f);
-		QCPP_LEAVE(); return;
+		self.set (&qfields::nextthink, G->time + 0.100000001f);
+		return;
 	}
 	// if(MG3_UpgradeMask(self.MG3_upgrade_kind) & self.upgrade_flag) self.alpha = 0.6;
-	F(OFS_RETURN) = qc::MG3_UpgradeMask(E(G->self)->MG3_upgrade_kind);
-	if ((float)((int)F(OFS_RETURN) & (int)E(G->self)->upgrade_flag) != 0.0f)
+	F(OFS_RETURN) = qc::MG3_UpgradeMask(self->MG3_upgrade_kind);
+	if ((float)((int)F(OFS_RETURN) & (int)self->upgrade_flag) != 0.0f)
 	{
-		QSETF(G->self, fld::alpha, 155419, 0.600000024f);
+		self.set (&qfields::alpha, 0.600000024f);
 	}
 	// self.handtouch = MG3_UpgradeTouch;
-	QSETI(G->self, fld::handtouch, 155421, G->MG3_UpgradeTouch);
+	self.set (&qfields::handtouch, G->MG3_UpgradeTouch);
 	// StartItem();
 	qc::StartItem();
 	// VR_PickupObj_Mark(QVR_PICKUPOBJ_HOLSTER);
 	qc::VR_PickupObj_Mark(G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg3_upgrades.qc:107
 void MG3_UpgradeSpawn (float kind, int mdl, int owned, int snd, int name)
 {
-	QCPP_ENTERF(1926, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MG3_UpgradeSpawn, 1);
+	const Ent self = game::self ();
 	float t0, t1;
 	// if(!MG3_Campaign())
 	t0 = qc::MG3_Campaign();
@@ -315,7 +322,7 @@ void MG3_UpgradeSpawn (float kind, int mdl, int owned, int snd, int name)
 		if (((!G->vr_spawn_live) || t1) || !qc::VR_Has(owned))
 		{
 			QBUILTIN(qb::remove, G->self);
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// mdl = owned;
 		mdl = owned;
@@ -325,28 +332,28 @@ void MG3_UpgradeSpawn (float kind, int mdl, int owned, int snd, int name)
 	// precache_sound(snd);
 	QBUILTIN(qb::precache_sound, snd);
 	// if(!self.upgrade_flag) self.upgrade_flag = MG3_UpgradeFlag();
-	if (!QI(E(G->self)->upgrade_flag))
+	if (!QI(self->upgrade_flag))
 	{
 		F(OFS_RETURN) = qc::MG3_UpgradeFlag();
-		QSETF(G->self, fld::upgrade_flag, 155450, F(OFS_RETURN));
+		self.set (&qfields::upgrade_flag, F(OFS_RETURN));
 		// else dprint(sprintf("%s using overridden upgrade flag %g at %v\n", self.classname, self.upgrade_flag, self.origin));
 	}
 	else
 	{
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55755, "%s using overridden upgrade flag %g at %v\n"), QF(E(G->self)->classname), E(G->self)->upgrade_flag, E(G->self)->origin));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55755, "%s using overridden upgrade flag %g at %v\n"), QF(self->classname), self->upgrade_flag, self->origin));
 		// self.MG3_upgrade_kind = kind;
 	}
-	QSETF(G->self, fld::MG3_upgrade_kind, 155460, kind);
+	self.set (&qfields::MG3_upgrade_kind, kind);
 	// self.netname = name;
-	QSETI(G->self, fld::netname, 155462, name);
+	self.set (&qfields::netname, name);
 	// self.noise = snd;
-	QSETI(G->self, fld::noise, 155464, snd);
+	self.set (&qfields::noise, snd);
 	// setmodel(self, mdl);
 	QBUILTIN(qb::setmodel, G->self, mdl);
 	// if(kind == MG3_UPGRADE_HEALTH) { self.origin_z += 8; setsize(self, '-16 -16 -8', '16 16 48'); }
 	if (kind == G->cVR_OffHand)
 	{
-		QSETF(G->self, fld::origin_z, 155473, E(G->self)->origin.z + 8.0f);
+		QSETF(G->self, fld::origin_z, 155473, self->origin.z + 8.0f);
 		QBUILTIN(qb::setsize, G->self, glm::vec3(-16.0f, -16.0f, -8.0f), glm::vec3(16.0f, 16.0f, 48.0f));
 		// else setsize(self, '-16 -16 0', '16 16 56');
 	}
@@ -355,11 +362,10 @@ void MG3_UpgradeSpawn (float kind, int mdl, int owned, int snd, int name)
 		QBUILTIN(qb::setsize, G->self, glm::vec3(-16.0f, -16.0f, 0.0f), glm::vec3(16.0f, 16.0f, 56.0f));
 		// self.think = MG3_UpgradeStart;
 	}
-	QSETI(G->self, fld::think, 155484, G->MG3_UpgradeStart);
+	self.set (&qfields::think, G->MG3_UpgradeStart);
 	// self.nextthink = time + 0.5;
-	QSETF(G->self, fld::nextthink, 155487, G->time + 0.5f);
+	self.set (&qfields::nextthink, G->time + 0.5f);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 /*QUAKED item_upgrade_health (0 .5 .8) (0 0 0) (32 32 32)
@@ -368,7 +374,8 @@ Dawn of the Machine: health capacity upgrade (+10 health capacity, once per map;
 // vr_mg3_upgrades.qc:130
 void item_upgrade_health ()
 {
-	QCPP_ENTERF(1927, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::item_upgrade_health, 6);
 	// void() item_upgrade_health = { MG3_UpgradeSpawn(MG3_UPGRADE_HEALTH, "progs/item_h_player.mdl", "", "player/tornoff2.wav", "$mg3_qc_upgrade_health"); };
 	F(OFS_PARM0) = G->cVR_OffHand;
 	I(OFS_PARM1) = QSTR(55762, "progs/item_h_player.mdl");
@@ -376,7 +383,6 @@ void item_upgrade_health ()
 	I(OFS_PARM3) = QSTR(55763, "player/tornoff2.wav");
 	I(OFS_PARM4) = QSTR(55764, "$mg3_qc_upgrade_health");
 	QCPP_CALL(155495, 5, qct::MG3_UpgradeSpawn);
-	QCPP_LEAVE(); return;
 }
 
 /*QUAKED item_upgrade_shells (0 .5 .8) (0 0 0) (32 32 32)
@@ -385,7 +391,8 @@ Dawn of the Machine: shell capacity upgrade (+10 shells capacity, once per map; 
 // vr_mg3_upgrades.qc:135
 void item_upgrade_shells ()
 {
-	QCPP_ENTERF(1928, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::item_upgrade_shells, 6);
 	// void() item_upgrade_shells = { MG3_UpgradeSpawn(AID_SHELLS, "progs/backpackshells.mdl", "owned/mg3/progs/backpackshells.mdl", "weapons/lock4.wav", "$mg3_qc_upgr
 	F(OFS_PARM0) = G->TRUE_;
 	I(OFS_PARM1) = QSTR(55765, "progs/backpackshells.mdl");
@@ -393,7 +400,6 @@ void item_upgrade_shells ()
 	I(OFS_PARM3) = QSTR(53947, "weapons/lock4.wav");
 	I(OFS_PARM4) = QSTR(55767, "$mg3_qc_upgrade_shell");
 	QCPP_CALL(155502, 5, qct::MG3_UpgradeSpawn);
-	QCPP_LEAVE(); return;
 }
 
 /*QUAKED item_upgrade_nails (0 .5 .8) (0 0 0) (32 32 32)
@@ -402,7 +408,8 @@ Dawn of the Machine: nail capacity upgrade (+10 nails capacity, once per map; fi
 // vr_mg3_upgrades.qc:140
 void item_upgrade_nails ()
 {
-	QCPP_ENTERF(1929, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::item_upgrade_nails, 6);
 	// void() item_upgrade_nails = { MG3_UpgradeSpawn(AID_NAILS, "progs/backpacknails.mdl", "owned/mg3/progs/backpacknails.mdl", "weapons/lock4.wav", "$mg3_qc_upgrade_
 	F(OFS_PARM0) = G->VR_ATT_DAGGER_;
 	I(OFS_PARM1) = QSTR(55768, "progs/backpacknails.mdl");
@@ -410,7 +417,6 @@ void item_upgrade_nails ()
 	I(OFS_PARM3) = QSTR(53947, "weapons/lock4.wav");
 	I(OFS_PARM4) = QSTR(55770, "$mg3_qc_upgrade_nail");
 	QCPP_CALL(155509, 5, qct::MG3_UpgradeSpawn);
-	QCPP_LEAVE(); return;
 }
 
 /*QUAKED item_upgrade_rockets (0 .5 .8) (0 0 0) (32 32 32)
@@ -419,7 +425,8 @@ Dawn of the Machine: rocket capacity upgrade (+10 rockets capacity, once per map
 // vr_mg3_upgrades.qc:145
 void item_upgrade_rockets ()
 {
-	QCPP_ENTERF(1930, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::item_upgrade_rockets, 6);
 	// void() item_upgrade_rockets = { MG3_UpgradeSpawn(AID_ROCKETS, "progs/backpacker.mdl", "owned/mg3/progs/backpacker.mdl", "weapons/lock4.wav", "$mg3_qc_upgrade_ro
 	F(OFS_PARM0) = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 	I(OFS_PARM1) = QSTR(55771, "progs/backpacker.mdl");
@@ -427,7 +434,6 @@ void item_upgrade_rockets ()
 	I(OFS_PARM3) = QSTR(53947, "weapons/lock4.wav");
 	I(OFS_PARM4) = QSTR(55773, "$mg3_qc_upgrade_rocket");
 	QCPP_CALL(155516, 5, qct::MG3_UpgradeSpawn);
-	QCPP_LEAVE(); return;
 }
 
 /*QUAKED item_upgrade_cells (0 .5 .8) (0 0 0) (32 32 32)
@@ -436,7 +442,8 @@ Dawn of the Machine: cell capacity upgrade (+10 cells capacity, once per map; fi
 // vr_mg3_upgrades.qc:150
 void item_upgrade_cells ()
 {
-	QCPP_ENTERF(1931, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::item_upgrade_cells, 6);
 	// void() item_upgrade_cells = { MG3_UpgradeSpawn(AID_CELLS, "progs/backpackcells.mdl", "owned/mg3/progs/backpackcells.mdl", "weapons/lock4.wav", "$mg3_qc_upgrade_
 	F(OFS_PARM0) = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
 	I(OFS_PARM1) = QSTR(55774, "progs/backpackcells.mdl");
@@ -444,7 +451,6 @@ void item_upgrade_cells ()
 	I(OFS_PARM3) = QSTR(53947, "weapons/lock4.wav");
 	I(OFS_PARM4) = QSTR(55776, "$mg3_qc_upgrade_cell");
 	QCPP_CALL(155523, 5, qct::MG3_UpgradeSpawn);
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

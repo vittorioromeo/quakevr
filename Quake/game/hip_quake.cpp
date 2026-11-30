@@ -5,6 +5,7 @@
 #include "decls/frikbot.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -13,16 +14,23 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int velocity = 16;
-constexpr int classname = 28;
-constexpr int use = 43;
-constexpr int think = 44;
-constexpr int dmg = 518;
 } // namespace fld
 namespace qb
 {
 constexpr int precache_sound = 18;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int StopEarthQuake = 7048;
+constexpr int EarthQuakeTime = 7049;
+constexpr int earthquake_prethink = 7050;
+constexpr int earthquake_postthink = 7051;
+constexpr int hip_earthquake_use = 7052;
+constexpr int func_earthquake = 7053;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -31,17 +39,18 @@ namespace qc
 // hip_quake.qc:12
 void StopEarthQuake ()
 {
-	QCPP_ENTERF(7048, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::StopEarthQuake, 2);
 	// hip_earthquake = 0;
 	G->hip_earthquake = 0.0f;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // hip_quake.qc:17
 void EarthQuakeTime (float value)
 {
-	QCPP_ENTERF(7049, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::EarthQuakeTime, 3);
 	// value = value + time;
 	value = value + G->time;
 	// if(value > hip_earthquake)
@@ -51,21 +60,21 @@ void EarthQuakeTime (float value)
 		G->hip_earthquake = value;
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // hip_quake.qc:26
 void earthquake_prethink ()
 {
-	QCPP_ENTERF(7050, 1);
+	const FnFrame frame (fnum::earthquake_prethink, 1);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // hip_quake.qc:35
 void earthquake_postthink ()
 {
-	QCPP_ENTERF(7051, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::earthquake_postthink, 2);
+	const Ent self = game::self ();
 	glm::vec3 v0, v1;
 	// if(hip_earthquake > time)
 	if (G->hip_earthquake > G->time)
@@ -79,13 +88,13 @@ void earthquake_postthink ()
 			G->quakeactive = 1.0f;
 		}
 		// if(self.flags & FL_ONGROUND)
-		if (!((float)((int)E(G->self)->flags & (int)G->FL_ONGROUND_) != 0.0f)) goto s375379;
+		if (!((float)((int)self->flags & (int)G->FL_ONGROUND_) != 0.0f)) goto s375379;
 		// self.velocity = self.velocity + (random() * '0 0 150');
-		v0 = E(G->self)->velocity;
+		v0 = self->velocity;
 		v1 = qbi::random() * glm::vec3(0.0f, 0.0f, 150.0f);
-		QSETV3(G->self, fld::velocity, 375367, v0 + v1);
+		self.set (&qfields::velocity, v0 + v1);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(quakeactive == 1)
 	if (G->quakeactive == 1.0f)
@@ -97,18 +106,18 @@ void earthquake_postthink ()
 	}
 	// };
 s375379:
-	QCPP_LEAVE(); return;
 }
 
 // hip_quake.qc:62
 void hip_earthquake_use ()
 {
-	QCPP_ENTERF(7052, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::hip_earthquake_use, 2);
+	const Ent self = game::self ();
 	// EarthQuakeTime(self.dmg);
-	F(OFS_PARM0) = E(G->self)->dmg;
+	F(OFS_PARM0) = self->dmg;
 	QCPP_CALL(375381, 1, qct::EarthQuakeTime);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 /*QUAKED func_earthquake (0 0 0.5) (0 0 0) (32 32 32)
@@ -119,7 +128,9 @@ Causes an earthquake.  Triggers targets.
 // hip_quake.qc:73
 void func_earthquake ()
 {
-	QCPP_ENTERF(7053, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::func_earthquake, 3);
+	const Ent self = game::self ();
 	// quakeactive = 0;
 	G->quakeactive = 0.0f;
 	// precache_sound("misc/quake.wav");
@@ -127,19 +138,18 @@ void func_earthquake ()
 	// precache_sound("misc/quakeend.wav");
 	QBUILTIN(qb::precache_sound, QSTR(55497, "misc/quakeend.wav"));
 	// self.classname = "earthquake";
-	QSETI(G->self, fld::classname, 375388, QSTR(62265, "earthquake"));
+	self.set (&qfields::classname, QSTR(62265, "earthquake"));
 	// self.use = hip_earthquake_use;
-	QSETI(G->self, fld::use, 375390, G->hip_earthquake_use);
+	self.set (&qfields::use, G->hip_earthquake_use);
 	// self.think = SUB_Null;
-	QSETI(G->self, fld::think, 375392, G->SUB_Null);
+	self.set (&qfields::think, G->SUB_Null);
 	// if(!self.dmg)
-	if (!QI(E(G->self)->dmg))
+	if (!QI(self->dmg))
 	{
 		// self.dmg = 0.8;
-		QSETF(G->self, fld::dmg, 375396, 0.800000012f);
+		self.set (&qfields::dmg, 0.800000012f);
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

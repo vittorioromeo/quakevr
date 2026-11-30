@@ -4,6 +4,7 @@
 #include "decls/vr.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -12,18 +13,21 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int vr_rigseq = 3989;
-constexpr int vr_rigseq_t0 = 3992;
-constexpr int vr_rigseq_len = 3990;
-constexpr int vr_rigseq_frame = 3991;
-constexpr int weaponinst = 129;
-constexpr int vr_wp_pack = 1006;
 } // namespace fld
 namespace qb
 {
 constexpr int nextent = 41;
 constexpr int remove = 14;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_RigSeq_Play = 19846;
+constexpr int VR_RigSeq_Stop = 19847;
+constexpr int VR_RigStudio_Remove = 19848;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -32,33 +36,34 @@ namespace qc
 // vr_rigseq.qc:33
 void VR_RigSeq_Play (int m, int seq)
 {
-	QCPP_ENTERF(19846, 9);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_RigSeq_Play, 9);
 	// m.vr_rigseq = seq;
-	QSETI(m, fld::vr_rigseq, 648749, seq);
+	Ent (m).set (&qfields::vr_rigseq, seq);
 	// m.vr_rigseq_t0 = time;
-	QSETF(m, fld::vr_rigseq_t0, 648751, G->time);
+	Ent (m).set (&qfields::vr_rigseq_t0, G->time);
 	// m.vr_rigseq_len = 0; // (not known yet: the engine says at the frame's end)
-	QSETF(m, fld::vr_rigseq_len, 648753, 0.0f);
+	Ent (m).set (&qfields::vr_rigseq_len, 0.0f);
 	// m.vr_rigseq_frame = -1;
-	QSETF(m, fld::vr_rigseq_frame, 648755, -1.0f);
+	Ent (m).set (&qfields::vr_rigseq_frame, -1.0f);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_rigseq.qc:41
 void VR_RigSeq_Stop (int m)
 {
-	QCPP_ENTERF(19847, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_RigSeq_Stop, 3);
 	// m.vr_rigseq = "-";
-	QSETI(m, fld::vr_rigseq, 648758, QSTR(58150, "-"));
+	Ent (m).set (&qfields::vr_rigseq, QSTR(58150, "-"));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_rigseq.qc:49
 void VR_RigStudio_Remove (int m)
 {
-	QCPP_ENTERF(19848, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_RigStudio_Remove, 2);
 	float t1 = F(86981); // (read before written on a path: the VM's slot)
 	float pass, mine, t0;
 	int e, o, ternary;
@@ -71,20 +76,20 @@ void VR_RigStudio_Remove (int m)
 	if (t0 || t1)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// for(float pass = 0; pass < 2; pass++)
 	pass = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(pass < 2.0f)) break;
 		// entity e = nextent(world);
 		e = QBUILTINI(qb::nextent, G->world);
 		// while(e)
 		for (;;)
 		{
-			QCPP_LOOP(1);
+			frame.loop (1);
 			if (!e) break;
 			// entity o = e.owner;
 			o = E(e)->owner;
@@ -124,7 +129,7 @@ void VR_RigStudio_Remove (int m)
 					// remove(e.weaponinst);
 					QBUILTIN(qb::remove, QF(E(e)->weaponinst));
 					// e.weaponinst = world;
-					QSETI(e, fld::weaponinst, 648807, G->world);
+					Ent (e).set (&qfields::weaponinst, G->world);
 				}
 				// VR_Scene_Remove(e);
 				qc::VR_Scene_Remove(e);
@@ -142,12 +147,11 @@ void VR_RigStudio_Remove (int m)
 		// remove(m.vr_wp_pack);
 		QBUILTIN(qb::remove, QF(E(m)->vr_wp_pack));
 		// m.vr_wp_pack = world;
-		QSETI(m, fld::vr_wp_pack, 648821, G->world);
+		Ent (m).set (&qfields::vr_wp_pack, G->world);
 	}
 	// VR_Scene_Remove(m);
 	qc::VR_Scene_Remove(m);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_rigseq.qc:85

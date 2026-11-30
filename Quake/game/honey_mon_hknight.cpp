@@ -6,6 +6,7 @@
 #include "decls/frikbot.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -14,22 +15,6 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int cnt = 519;
-constexpr int angles = 19;
-constexpr int classname = 28;
-constexpr int spawnflags = 89;
-constexpr int target = 90;
-constexpr int killtarget = 459;
-constexpr int health = 48;
-constexpr int th_stand = 462;
-constexpr int th_walk = 463;
-constexpr int th_run = 464;
-constexpr int th_melee = 466;
-constexpr int th_missile = 465;
-constexpr int th_pain = 467;
-constexpr int th_die = 468;
-constexpr int solid = 9;
-constexpr int movetype = 8;
 } // namespace fld
 namespace qb
 {
@@ -38,6 +23,13 @@ constexpr int setorigin = 3;
 constexpr int setmodel = 4;
 constexpr int setsize = 5;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int hell_knight_start = 8388;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -46,7 +38,8 @@ namespace qc
 // honey_mon_hknight.qc:2
 void hell_knight_start ()
 {
-	QCPP_ENTERF(8388, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::hell_knight_start, 4);
 	float t0, t1;
 	int n;
 	// if(self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE && self.cnt != 0)
@@ -59,37 +52,37 @@ void hell_knight_start ()
 	if (t0 && t1)
 	{
 		// self.cnt = self.cnt - 1;
-		QSETF(G->self, fld::cnt, 397706, E(G->self)->cnt - 1.0f);
+		game::self ().set (&qfields::cnt, E(G->self)->cnt - 1.0f);
 		// n = spawn();
 		n = QBUILTINI(qb::spawn);
 		// setorigin(n, self.origin);
 		QBUILTIN(qb::setorigin, n, E(G->self)->origin);
 		// n.angles = self.angles;
-		QSETV3(n, fld::angles, 397714, E(G->self)->angles);
+		Ent (n).set (&qfields::angles, E(G->self)->angles);
 		// n.classname = "monster_hell_knight";
-		QSETI(n, fld::classname, 397716, QSTR(53638, "monster_hell_knight"));
+		Ent (n).set (&qfields::classname, QSTR(53638, "monster_hell_knight"));
 		// n.spawnflags = self.spawnflags;
-		QSETF(n, fld::spawnflags, 397719, E(G->self)->spawnflags);
+		Ent (n).set (&qfields::spawnflags, E(G->self)->spawnflags);
 		// n.target = self.target;
-		QSETI(n, fld::target, 397722, E(G->self)->target);
+		Ent (n).set (&qfields::target, E(G->self)->target);
 		// n.killtarget = self.killtarget;
-		QSETI(n, fld::killtarget, 397725, E(G->self)->killtarget);
+		Ent (n).set (&qfields::killtarget, E(G->self)->killtarget);
 		// n.health = 250;
-		QSETF(n, fld::health, 397727, 250.0f);
+		Ent (n).set (&qfields::health, 250.0f);
 		// n.th_stand = hknight_stand1;
-		QSETI(n, fld::th_stand, 397729, G->hknight_stand1);
+		Ent (n).set (&qfields::th_stand, G->hknight_stand1);
 		// n.th_walk = hknight_walk1;
-		QSETI(n, fld::th_walk, 397731, G->hknight_walk1);
+		Ent (n).set (&qfields::th_walk, G->hknight_walk1);
 		// n.th_run = hknight_run1;
-		QSETI(n, fld::th_run, 397733, G->hknight_run1);
+		Ent (n).set (&qfields::th_run, G->hknight_run1);
 		// n.th_melee = hknight_melee;
-		QSETI(n, fld::th_melee, 397735, G->hknight_melee);
+		Ent (n).set (&qfields::th_melee, G->hknight_melee);
 		// n.th_missile = hknight_magicc1;
-		QSETI(n, fld::th_missile, 397737, G->hknight_magicc1);
+		Ent (n).set (&qfields::th_missile, G->hknight_magicc1);
 		// n.th_pain = hknight_pain;
-		QSETI(n, fld::th_pain, 397739, G->hknight_pain);
+		Ent (n).set (&qfields::th_pain, G->hknight_pain);
 		// n.th_die = hknight_die;
-		QSETI(n, fld::th_die, 397741, G->hknight_die);
+		Ent (n).set (&qfields::th_die, G->hknight_die);
 		// if(self.cnt <= -1){
 		if (E(G->self)->cnt <= -1.0f)
 		{
@@ -110,9 +103,9 @@ void hell_knight_start ()
 		n = G->self;
 		// n.solid = SOLID_SLIDEBOX;
 	}
-	QSETF(n, fld::solid, 397758, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	Ent (n).set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// n.movetype = MOVETYPE_STEP;
-	QSETF(n, fld::movetype, 397760, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	Ent (n).set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(n, "progs/hknight.mdl");
 	QBUILTIN(qb::setmodel, n, QSTR(55472, "progs/hknight.mdl"));
 	// setsize(n, '-16 -16 -24', '16 16 40');
@@ -124,7 +117,6 @@ void hell_knight_start ()
 	// walkmonster_start();
 	qc::walkmonster_start();
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

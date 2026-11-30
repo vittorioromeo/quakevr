@@ -7,6 +7,7 @@
 #include "decls/vr_armedgrunt_play.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -20,12 +21,8 @@ namespace fld
 constexpr int velocity = 16;
 constexpr int angles_y = 20;
 constexpr int v_angle_y = 71;
-constexpr int fixangle = 69;
 constexpr int velocity_y = 17;
 constexpr int health = 48;
-constexpr int flags = 76;
-constexpr int think = 44;
-constexpr int nextthink = 46;
 } // namespace fld
 namespace qb
 {
@@ -38,6 +35,18 @@ constexpr int setorigin = 3;
 constexpr int localcmd = 39;
 constexpr int makevectors = 2;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_AGAIT_Setup = 21288;
+constexpr int VR_AGAIT_Defaults = 21289;
+constexpr int VR_AGAIT_Table = 21290;
+constexpr int VR_AGAIT_Begin = 21291;
+constexpr int VR_AGAIT_Frame = 21292;
+constexpr int VR_AGLT_Frame = 21293;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -208,7 +217,8 @@ void ArraySet_vr_agait_val (float indexs___, float value___)
 // vr_armedgrunt_ai_test.qc:50
 void VR_AGAIT_Setup (float c)
 {
-	QCPP_ENTERF(21288, 13);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AGAIT_Setup, 13);
 	float sk, agg, acc, react, ret, fr, imp, rng, punch;
 	int ternary;
 	// float sk = 1;
@@ -449,13 +459,13 @@ void VR_AGAIT_Setup (float c)
 	}
 	QBUILTIN(qb::cvar_set, QSTR(51362, "vr_agrunt_range"), ternary);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_armedgrunt_ai_test.qc:116
 void VR_AGAIT_Defaults ()
 {
-	QCPP_ENTERF(21289, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AGAIT_Defaults, 3);
 	// cvar_set("vr_agrunt_ai_aggression", "1");
 	I(OFS_PARM0) = QSTR(51219, "vr_agrunt_ai_aggression");
 	I(OFS_PARM1) = QSTR(54853, "1");
@@ -493,13 +503,13 @@ void VR_AGAIT_Defaults ()
 	I(OFS_PARM1) = QSTR(54853, "1");
 	QCPP_BUILTIN(745987, 2, 49); // cvar_set
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_armedgrunt_ai_test.qc:131
 void VR_AGAIT_Table ()
 {
-	QCPP_ENTERF(21290, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AGAIT_Table, 2);
 	float ok, imp, sk, t0, t1, t2;
 	int row;
 	// float ok = TRUE;
@@ -508,7 +518,7 @@ void VR_AGAIT_Table ()
 	imp = 1.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(imp >= 0.0f)) break;
 		// cvar_set("vr_agrunt_ai_skill", ftos(imp));
 		QBUILTIN(qb::ftos, imp);
@@ -517,7 +527,7 @@ void VR_AGAIT_Table ()
 		sk = 0.0f;
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			frame.loop (2);
 			if (!(sk <= 3.0f)) break;
 			// skill = sk;
 			G->skill = sk;
@@ -588,13 +598,13 @@ void VR_AGAIT_Table ()
 	// VR_AGT_Check("ai: table: Normal and impact 0 every knob 1:", ok);
 	qc::VR_AGT_Check(QSTR(73994, "ai: table: Normal and impact 0 every knob 1:"), ok);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_armedgrunt_ai_test.qc:157
 void VR_AGAIT_Begin ()
 {
-	QCPP_ENTERF(21291, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AGAIT_Begin, 3);
 	float dist, ternary, ternary_77502, ternary_77503, ternary_77504;
 	int p, src, g_;
 	// entity p = vr_agt_player;
@@ -610,13 +620,13 @@ void VR_AGAIT_Begin ()
 	// setorigin(p, vr_agait_start);
 	QBUILTIN(qb::setorigin, p, G->vr_agait_start);
 	// p.velocity = '0 0 0';
-	QSETV3(p, fld::velocity, 746085, glm::vec3(0.0f, 0.0f, 0.0f));
+	Ent (p).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// p.angles_y = vr_agait_yaw0;
 	QSETF(p, fld::angles_y, 746087, G->vr_agait_yaw0);
 	// p.v_angle_y = vr_agait_yaw0;
 	QSETF(p, fld::v_angle_y, 746089, G->vr_agait_yaw0);
 	// p.fixangle = TRUE;
-	QSETF(p, fld::fixangle, 746091, G->TRUE_);
+	Ent (p).set (&qfields::fixangle, G->TRUE_);
 	// VR_AGAIT_Setup(vr_agait_case);
 	qc::VR_AGAIT_Setup(G->vr_agait_case);
 	// float dist = (vr_agait_kind == VR_AGAIT_REACT) ? 260 : (vr_agait_kind == VR_AGAIT_PRESS) ? 400 :
@@ -666,7 +676,7 @@ void VR_AGAIT_Begin ()
 		// vr_agait_t0 = time;
 		G->vr_agait_t0 = G->time;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// vr_agt_grunt = VR_AGT_Spawn(vr_agait_wid, dist);
 	G->vr_agt_grunt = qc::VR_AGT_Spawn(G->vr_agait_wid, dist);
@@ -711,13 +721,13 @@ void VR_AGAIT_Begin ()
 	// vr_agait_went = 0;
 	G->vr_agait_went = 0.0f;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_armedgrunt_ai_test.qc:206
 void VR_AGAIT_Frame ()
 {
-	QCPP_ENTERF(21292, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AGAIT_Frame, 4);
 	float t1 = F(87717); // (read before written on a path: the VM's slot)
 	float ternary, ternary_77502, alive, shots, ternary_77505, t, done, c, mean, ok, want, aim, dev, ternary_77515, backs, t0;
 	int p, g_, s, ternary_77516, ternary_77518, ternary_77519;
@@ -766,7 +776,7 @@ void VR_AGAIT_Frame ()
 		}
 		G->vr_agt_step = ternary_77502;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_agt_step == 3)
 	if (G->vr_agt_step == 3.0f)
@@ -785,7 +795,7 @@ void VR_AGAIT_Frame ()
 		if (t0 && t1)
 		{
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_AGT_Print(sprintf("ai: the shotgun lies %.0f from you", vlen(vr_agait_lying.origin - p.origin)));
 		F(OFS_RETURN) = qbi::vlen(E(G->vr_agait_lying)->origin - E(p)->origin);
@@ -795,7 +805,7 @@ void VR_AGAIT_Frame ()
 		// vr_agt_step = 2;
 		G->vr_agt_step = 2.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// p.velocity_x = 0;
 	QSETF(p, fld::velocity, 746222, 0.0f);
@@ -858,7 +868,7 @@ void VR_AGAIT_Frame ()
 		}
 		// p.health = 500;
 	}
-	QSETF(p, fld::health, 746265, 500.0f);
+	Ent (p).set (&qfields::health, 500.0f);
 	// vr_agait_hp = p.health;
 	G->vr_agait_hp = E(p)->health;
 	// vr_agait_dmg = vr_ag_player_dmg;
@@ -897,7 +907,7 @@ void VR_AGAIT_Frame ()
 	if (!QI(done))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// float c = vr_agait_case;
 	c = G->vr_agait_case;
@@ -1105,13 +1115,13 @@ void VR_AGAIT_Frame ()
 		QBUILTIN(qb::cvar_set, QSTR(51441, "vr_agrunt_test"), QSTR(53525, "0"));
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_armedgrunt_ai_test.qc:357
 void VR_AGLT_Frame ()
 {
-	QCPP_ENTERF(21293, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AGLT_Frame, 4);
 	float t, speed, ternary, dir, ternary_77505, t0;
 	int t1 = I(87717); // (read before written on a path: the VM's slot)
 	int p, g_;
@@ -1130,7 +1140,7 @@ void VR_AGLT_Frame ()
 		// g = vr_agt_grunt;
 		g_ = G->vr_agt_grunt;
 		// p.flags = p.flags | FL_NOTARGET;
-		QSETF(p, fld::flags, 746528, (float)((int)E(p)->flags | (int)G->VR_HANDGUARD_MAIN_));
+		Ent (p).set (&qfields::flags, (float)((int)E(p)->flags | (int)G->VR_HANDGUARD_MAIN_));
 		// vr_aglt_phase = 0;
 		G->vr_aglt_phase = 0.0f;
 		// vr_aglt_t0 = time;
@@ -1142,7 +1152,7 @@ void VR_AGLT_Frame ()
 		// vr_agt_step = 1;
 		G->vr_agt_step = 1.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// p.velocity_x = 0;
 	QSETF(p, fld::velocity, 746537, 0.0f);
@@ -1160,14 +1170,14 @@ void VR_AGLT_Frame ()
 		if (t0 && QF(t1))
 		{
 			// return; // (landed first: its spawn's drop)
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// g.think = SUB_Null; // (it stands; its weapon's think still poses it)
-		QSETI(g_, fld::think, 746552, G->SUB_Null);
+		Ent (g_).set (&qfields::think, G->SUB_Null);
 		// g.nextthink = 0;
-		QSETF(g_, fld::nextthink, 746554, 0.0f);
+		Ent (g_).set (&qfields::nextthink, 0.0f);
 		// g.velocity = '0 0 0';
-		QSETV3(g_, fld::velocity, 746556, glm::vec3(0.0f, 0.0f, 0.0f));
+		Ent (g_).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		// vr_aglt_home = g.origin;
 		G->vr_aglt_home = E(g_)->origin;
 		// makevectors(g.angles);
@@ -1181,14 +1191,14 @@ void VR_AGLT_Frame ()
 		// vr_agt_step = 2;
 		G->vr_agt_step = 2.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_agt_step == 3)
 	if (G->vr_agt_step == 3.0f)
 	{
 		// p.flags = p.flags - (p.flags & FL_NOTARGET);
 		t0 = E(p)->flags - (float)((int)E(p)->flags & (int)G->VR_HANDGUARD_MAIN_);
-		QSETF(p, fld::flags, 746572, t0);
+		Ent (p).set (&qfields::flags, t0);
 		// "aglean lines; the turn's verdict: aglean twist):", vr_aglt_phase, cvar_hget(cvarh_vr_agrunt_strafe_lean),
 		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_agrunt_strafe_lean);
 		// cvar_hget(cvarh_vr_agrunt_strafe_turn)), g != world);
@@ -1201,7 +1211,7 @@ void VR_AGLT_Frame ()
 		// cvar_set("vr_agrunt_test", "0");
 		QBUILTIN(qb::cvar_set, QSTR(51441, "vr_agrunt_test"), QSTR(53525, "0"));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// float t = time - vr_aglt_t0;
 	t = G->time - G->vr_aglt_t0;
@@ -1261,7 +1271,7 @@ void VR_AGLT_Frame ()
 	if (t < G->VR_MELEE_GUN_LAND_)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// VR_AGT_Print(sprintf("lean: phase %g: %g u/s sideways done", vr_aglt_phase, speed));
 	qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(74008, "lean: phase %g: %g u/s sideways done"), G->vr_aglt_phase, speed)));
@@ -1273,14 +1283,13 @@ void VR_AGLT_Frame ()
 	if (G->vr_aglt_phase < G->AID_PLASMA_)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// localcmd("vr_agrunt_lean_info\n");
 	QBUILTIN(qb::localcmd, QSTR(74009, "vr_agrunt_lean_info\n"));
 	// vr_agt_step = 3;
 	G->vr_agt_step = 3.0f;
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

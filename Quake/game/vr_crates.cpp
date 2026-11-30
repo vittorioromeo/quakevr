@@ -14,6 +14,7 @@
 #include "decls/weapons.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -22,48 +23,9 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int throwhit = 612;
-constexpr int owner = 95;
-constexpr int vr_fling_hit = 1141;
-constexpr int vr_throw_self = 683;
-constexpr int vr_slam_armed = 1109;
-constexpr int vr_slam_thrown = 1110;
-constexpr int vr_crate_hittime = 660;
 constexpr int classname = 28;
-constexpr int takedamage = 59;
-constexpr int th_die = 468;
-constexpr int vr_cratekind = 659;
-constexpr int touch = 42;
-constexpr int handtouch = 120;
-constexpr int vr_wpntouch = 121;
-constexpr int flags = 76;
-constexpr int movetype = 8;
-constexpr int solid = 9;
-constexpr int velocity = 16;
-constexpr int avelocity = 22;
-constexpr int vr_spin = 351;
-constexpr int vr_rigid = 348;
-constexpr int model = 29;
-constexpr int modelindex = 0;
-constexpr int think = 44;
-constexpr int nextthink = 46;
-constexpr int health = 48;
-constexpr int vr_gib_hittime = 1151;
-constexpr int alpha = 662;
-constexpr int vr_impact = 417;
-constexpr int vr_crate_born = 661;
-constexpr int skin = 31;
-constexpr int angles = 19;
-constexpr int spawnflags = 89;
-constexpr int targetname = 91;
-constexpr int vr_blocksight = 418;
-constexpr int carry_solid = 1105;
-constexpr int carry_rigid = 1106;
-constexpr int max_health = 79;
-constexpr int th_pain = 467;
 constexpr int angles_z = 21;
 constexpr int origin_z = 12;
-constexpr int groundentity = 47;
 } // namespace fld
 namespace qb
 {
@@ -89,6 +51,57 @@ constexpr int crateplan = 138;
 constexpr int cratemodel = 139;
 constexpr int crateput = 140;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_Crates_Precache = 1562;
+constexpr int VR_Crate_Is = 1563;
+constexpr int VR_CratePiece_Is = 1564;
+constexpr int VR_Prop_Metal = 1565;
+constexpr int VR_Crate_Wooden = 1566;
+constexpr int VR_Hit_Metal = 1567;
+constexpr int VR_Hit_Armoured = 1568;
+constexpr int VR_MaterialOf = 1569;
+constexpr int VR_Material_Fleshy = 1570;
+constexpr int VR_ImpactFx = 1571;
+constexpr int VR_Melee_HitSoundOn = 1572;
+constexpr int VR_Blunt_HitLayer = 1573;
+constexpr int VR_HitBlood = 1574;
+constexpr int VR_HitNonFlesh = 1575;
+constexpr int VR_HitBloodSplash = 1576;
+constexpr int VR_Crate_HidesFrom = 1577;
+constexpr int VR_SolidProp_Impact = 1578;
+constexpr int VR_Crate_SlamFrame = 1579;
+constexpr int VR_Crate_SlamReleased = 1580;
+constexpr int VR_Crate_Impact = 1581;
+constexpr int VR_Crate_Volume = 1582;
+constexpr int VR_Crate_Pain = 1583;
+constexpr int VR_Crate_ShieldShot = 1584;
+constexpr int VR_Crate_MonsterShot = 1585;
+constexpr int VR_Crate_ShotAim = 1586;
+constexpr int VR_CratePiece_Gone = 1587;
+constexpr int VR_CratePiece_Burst = 1588;
+constexpr int VR_CratePiece_BurnAway = 1589;
+constexpr int VR_CratePiece_Damage = 1590;
+constexpr int VR_CratePiece_Die = 1591;
+constexpr int VR_CratePiece_Struck = 1592;
+constexpr int VR_CratePiece_Impact = 1593;
+constexpr int VR_CratePiece_Think = 1594;
+constexpr int VR_CratePiece_Touch = 1595;
+constexpr int VR_CratePiece_Setup = 1596;
+constexpr int VR_CratePiece_MakeRoom = 1597;
+constexpr int VR_Crate_Pieces = 1598;
+constexpr int VR_Crate_Item = 1599;
+constexpr int VR_Crate_Contents = 1600;
+constexpr int VR_Crate_Break = 1601;
+constexpr int VR_Crate_FullHealth = 1602;
+constexpr int VR_Crate_Setup = 1603;
+constexpr int vr_crate = 1604;
+constexpr int vr_barrel = 1605;
+constexpr int VR_Crates_Frame = 1606;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -97,7 +110,8 @@ namespace qc
 // vr_crates.qc:42
 void VR_Crates_Precache ()
 {
-	QCPP_ENTERF(1562, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Crates_Precache, 3);
 	// vr_crates_done = FALSE;
 	G->vr_crates_done = G->cVR_OffHand;
 	// precache_model("progs/vr_crate1.mdl");
@@ -191,13 +205,13 @@ void VR_Crates_Precache ()
 	I(OFS_PARM0) = QSTR(53884, "items/r_item1.wav");
 	QCPP_BUILTIN(140397, 1, 18); // precache_sound
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_crates.qc:78
 float VR_Crate_Is (int e)
 {
-	QCPP_ENTERF(1563, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Crate_Is, 3);
 	float t1 = F(80421); // (read before written on a path: the VM's slot)
 	float t0;
 	// return e.vr_cratekind == 1 || e.vr_cratekind == 2;
@@ -206,21 +220,22 @@ float VR_Crate_Is (int e)
 	{
 		t1 = E(e)->vr_cratekind == 2.0f;
 	}
-	return QRET(t0 || t1);
+	return t0 || t1;
 }
 
 // vr_crates.qc:84
 float VR_CratePiece_Is (int e)
 {
-	QCPP_ENTERF(1564, 3);
+	const FnFrame frame (fnum::VR_CratePiece_Is, 3);
 	// return e.vr_cratekind == 3;
-	return QRET(E(e)->vr_cratekind == 3.0f);
+	return E(e)->vr_cratekind == 3.0f;
 }
 
 // vr_crates.qc:93
 float VR_Prop_Metal (int e)
 {
-	QCPP_ENTERF(1565, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Prop_Metal, 3);
 	int t1 = I(80421); // (read before written on a path: the VM's slot)
 	int t0;
 	// return e.th_die == barrel_explode || e.classname == "explo_box" || e.classname == "misc_explobox" ||
@@ -251,13 +266,14 @@ float VR_Prop_Metal (int e)
 	{
 		t1 = QI(QCPP_SEQ(E(e)->classname, QSTR(55117, "vr_fueltank_worn")));
 	}
-	return QRET(QF(t0) || QF(t1));
+	return QF(t0) || QF(t1);
 }
 
 // vr_crates.qc:103
 float VR_Crate_Wooden (int e)
 {
-	QCPP_ENTERF(1566, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Crate_Wooden, 2);
 	float t1 = F(80421); // (read before written on a path: the VM's slot)
 	float t0;
 	// if(VR_Prop_Metal(e))
@@ -265,7 +281,7 @@ float VR_Crate_Wooden (int e)
 	if (QI(t0))
 	{
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// return e.vr_cratekind > 0 || e.vr_blocksight > 0 || e.classname == "vr_crate_broken" || e.classname == "vr_crate_piece" ||
 	t0 = E(e)->vr_cratekind > 0.0f;
@@ -294,42 +310,43 @@ float VR_Crate_Wooden (int e)
 	{
 		t1 = QCPP_SEQ(E(e)->classname, QSTR(55121, "func_vr_target"));
 	}
-	return QRET(t0 || t1);
+	return t0 || t1;
 }
 
 // vr_crates.qc:116
 float VR_Hit_Metal (int e)
 {
-	QCPP_ENTERF(1567, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Hit_Metal, 2);
 	float t1 = F(80421); // (read before written on a path: the VM's slot)
 	float t0;
 	// if(e == world) { return FALSE; }
 	if (e == G->world)
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if(e.classname == "vr_pole_solid") { return e.rope_style >= 1; } // (ropes8a: a metal pole)
 	if (QCPP_SEQ(E(e)->classname, QSTR(53488, "vr_pole_solid")))
 	{
-		return QRET(E(e)->rope_style >= 1.0f);
+		return E(e)->rope_style >= 1.0f;
 	}
 	// if(VR_Rope_IsChain(e)) { return TRUE; } // (ropes8c: a chain's links)
 	t0 = qc::VR_Rope_IsChain(e) != 0.0f;
 	if (QI(t0))
 	{
-		return QRET(G->TRUE_);
+		return G->TRUE_;
 	}
 	// if(VR_Prop_Metal(e)) { return TRUE; }
 	t0 = qc::VR_Prop_Metal(e) != 0.0f;
 	if (QI(t0))
 	{
-		return QRET(G->TRUE_);
+		return G->TRUE_;
 	}
 	// if(VR_Crate_Wooden(e)) { return FALSE; }
 	t0 = qc::VR_Crate_Wooden(e) != 0.0f;
 	if (QI(t0))
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// return e.solid == SOLID_BSP || substring(e.model, 0, 1) == "*" ||
 	t0 = E(e)->solid == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
@@ -353,13 +370,14 @@ float VR_Hit_Metal (int e)
 	{
 		t1 = QCPP_SEQ(E(e)->classname, QSTR(55125, "trigger_secret"));
 	}
-	return QRET(t0 || t1);
+	return t0 || t1;
 }
 
 // vr_crates.qc:140
 float VR_Hit_Armoured (int e)
 {
-	QCPP_ENTERF(1568, 9);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Hit_Armoured, 9);
 	float t0, t1;
 	int c;
 	// string c = e.classname;
@@ -380,19 +398,20 @@ float VR_Hit_Armoured (int e)
 		// e.vr_ar_mask != 0; // anyone wearing plates (vr_agarmor.qc; an armoured grunt clangs)
 		t1 = E(e)->vr_ar_mask != 0.0f;
 	}
-	return QRET(t0 || t1);
+	return t0 || t1;
 }
 
 // vr_crates.qc:151
 float VR_MaterialOf (int e)
 {
-	QCPP_ENTERF(1569, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_MaterialOf, 2);
 	float ternary, t0;
 	// if(VR_WallTorch_IsTorch(e)) { return VR_MAT_TORCH; } // (the identity survives being knocked off by the hit)
 	t0 = qc::VR_WallTorch_IsTorch(e) != 0.0f;
 	if (QI(t0))
 	{
-		return QRET(7.0f);
+		return 7.0f;
 	}
 	// if(e.classname == "vr_pole_solid") { return e.rope_style >= 1 ? VR_MAT_METAL : VR_MAT_WOOD; } // (ropes8a: a pole)
 	if (QCPP_SEQ(E(e)->classname, QSTR(53488, "vr_pole_solid")))
@@ -400,56 +419,57 @@ float VR_MaterialOf (int e)
 		if (E(e)->rope_style >= 1.0f)
 		{
 			ternary = 3.0f;
-			return QRET(ternary);
+			return ternary;
 		}
 		ternary = 4.0f;
-		return QRET(ternary);
+		return ternary;
 	}
 	// if(VR_Rope_IsChain(e)) { return VR_MAT_METAL; } // (ropes8c: a chain's links)
 	t0 = qc::VR_Rope_IsChain(e) != 0.0f;
 	if (QI(t0))
 	{
-		return QRET(3.0f);
+		return 3.0f;
 	}
 	// if(e.vr_shootnade) { return VR_MAT_GRENADE; }
 	if (E(e)->vr_shootnade != 0.0f)
 	{
-		return QRET(8.0f);
+		return 8.0f;
 	}
 	// if(VR_Hit_Metal(e)) { return VR_MAT_METAL; }
 	t0 = qc::VR_Hit_Metal(e) != 0.0f;
 	if (QI(t0))
 	{
-		return QRET(3.0f);
+		return 3.0f;
 	}
 	// if(VR_Crate_Wooden(e)) { return VR_MAT_WOOD; }
 	t0 = qc::VR_Crate_Wooden(e) != 0.0f;
 	if (QI(t0))
 	{
-		return QRET(4.0f);
+		return 4.0f;
 	}
 	// if(VR_Hit_Armoured(e)) { return VR_MAT_ARMOUR; }
 	t0 = qc::VR_Hit_Armoured(e) != 0.0f;
 	if (QI(t0))
 	{
-		return QRET(6.0f);
+		return 6.0f;
 	}
 	// return VR_MAT_FLESH;
-	return QRET(5.0f);
+	return 5.0f;
 }
 
 // vr_crates.qc:164
 float VR_Material_Fleshy (float m)
 {
-	QCPP_ENTERF(1570, 3);
+	const FnFrame frame (fnum::VR_Material_Fleshy, 3);
 	// return VR_Mat_Is(m, VR_MATP_BLEEDS); // (the material table: flesh, armoured or not)
-	return QRET(qc::VR_Mat_Is(m, 4.0f));
+	return qc::VR_Mat_Is(m, 4.0f);
 }
 
 // vr_crates.qc:173
 void VR_ImpactFx (float m, float xKind, int xTarg, glm::vec3 org, glm::vec3 dir, float amount)
 {
-	QCPP_ENTERF(1571, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_ImpactFx, 6);
 	float t0;
 	int s, ternary;
 	// impact(m, xKind, org, dir, amount);
@@ -487,7 +507,7 @@ void VR_ImpactFx (float m, float xKind, int xTarg, glm::vec3 org, glm::vec3 dir,
 		}
 		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55126, "hit: %s is metal: sparks at %v%s%s\n"), QF(E(xTarg)->classname), org, ternary, s));
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(VR_Mat_Is(m, VR_MATP_SPLINTERS))
 	t0 = qc::VR_Mat_Is(m, 16.0f) != 0.0f;
@@ -498,7 +518,7 @@ void VR_ImpactFx (float m, float xKind, int xTarg, glm::vec3 org, glm::vec3 dir,
 		// dprint(sprintf("hit: %s is wood: splinters at %v\n", xTarg.classname, org));
 		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55128, "hit: %s is wood: splinters at %v\n"), QF(E(xTarg)->classname), org));
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(VR_Material_Fleshy(m))
 	t0 = qc::VR_Material_Fleshy(m) != 0.0f;
@@ -508,13 +528,13 @@ void VR_ImpactFx (float m, float xKind, int xTarg, glm::vec3 org, glm::vec3 dir,
 		G->vr_blood_sent = G->vr_blood_sent + 1.0f;
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_crates.qc:204
 int VR_Melee_HitSoundOn (int xTarg, int xSound, float xBlade)
 {
-	QCPP_ENTERF(1572, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Melee_HitSoundOn, 2);
 	float blade, ternary;
 	int s;
 	bool t0;
@@ -538,16 +558,17 @@ int VR_Melee_HitSoundOn (int xTarg, int xSound, float xBlade)
 		// dprint(sprintf("melee sound: %s on metal (%s)\n", s, xTarg.classname));
 		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55129, "melee sound: %s on metal (%s)\n"), s, QF(E(xTarg)->classname)));
 		// return s;
-		return QRET(s);
+		return s;
 	}
 	// return VR_Melee_HitSound(xSound);
-	return QRET(qc::VR_Melee_HitSound(xSound));
+	return qc::VR_Melee_HitSound(xSound);
 }
 
 // vr_crates.qc:224
 void VR_Blunt_HitLayer (int xFrom, float xChan, int xTarg)
 {
-	QCPP_ENTERF(1573, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Blunt_HitLayer, 2);
 	float vol, m, ternary, ternary_77507;
 	int s, s2, ternary_77508;
 	// float vol = min(1, cvar_hget(cvarh_vr_snd_hit_layer));
@@ -556,7 +577,7 @@ void VR_Blunt_HitLayer (int xFrom, float xChan, int xTarg)
 	if (vol <= 0.0f || (xTarg != G->world && qc::VR_Hit_Metal(xTarg)))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// float m = (xTarg == world || (!xTarg.takedamage && !xTarg.vr_gib)) ? VR_MAT_STONE : VR_MaterialOf(xTarg);
 	if (xTarg == G->world || (!E(xTarg)->takedamage && !E(xTarg)->vr_gib))
@@ -603,13 +624,13 @@ void VR_Blunt_HitLayer (int xFrom, float xChan, int xTarg)
 	}
 	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55130, "blunt hit layer: %s%s%s on %s\n"), s, ternary_77508, s2, QF(E(xTarg)->classname)));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_crates.qc:253
 void VR_HitBlood (int targ, glm::vec3 org, glm::vec3 vel, float damage)
 {
-	QCPP_ENTERF(1574, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_HitBlood, 2);
 	float m, bleed, t0;
 	// float m = VR_MaterialOf(targ);
 	m = qc::VR_MaterialOf(targ);
@@ -629,13 +650,13 @@ void VR_HitBlood (int targ, glm::vec3 org, glm::vec3 vel, float damage)
 		qc::VR_ImpactFx(m, 5.0f, targ, org, vel, damage * bleed);
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_crates.qc:272
 float VR_HitNonFlesh (int targ, glm::vec3 org, glm::vec3 dir, float damage)
 {
-	QCPP_ENTERF(1575, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_HitNonFlesh, 2);
 	float m, t0, t1, t2;
 	glm::vec3 back, v0, v1;
 	// float m = VR_MaterialOf(targ);
@@ -644,7 +665,7 @@ float VR_HitNonFlesh (int targ, glm::vec3 org, glm::vec3 dir, float damage)
 	if (m == 7.0f)
 	{
 		// return TRUE; // (its row: nothing)
-		return QRET(G->TRUE_);
+		return G->TRUE_;
 	}
 	// vector back = normalize(-dir) * 60 + [crandom() * 20, crandom() * 20, random() * 20];
 	v0 = qbi::normalize(glm::vec3(0.0f, 0.0f, 0.0f) - dir) * 60.0f;
@@ -660,18 +681,19 @@ float VR_HitNonFlesh (int targ, glm::vec3 org, glm::vec3 dir, float damage)
 	if (QI(t0))
 	{
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// VR_ImpactFx(m, VR_HIT_PELLET, targ, org, back, damage);
 	qc::VR_ImpactFx(m, 4.0f, targ, org, back, damage);
 	// return TRUE;
-	return QRET(G->TRUE_);
+	return G->TRUE_;
 }
 
 // vr_crates.qc:290
 void VR_HitBloodSplash (int targ, glm::vec3 org, float damage)
 {
-	QCPP_ENTERF(1576, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_HitBloodSplash, 2);
 	float m, bleed, t0;
 	// float m = VR_MaterialOf(targ);
 	m = qc::VR_MaterialOf(targ);
@@ -691,13 +713,13 @@ void VR_HitBloodSplash (int targ, glm::vec3 org, float damage)
 		qc::VR_ImpactFx(m, 7.0f, targ, org, glm::vec3(0.0f, 0.0f, 0.0f), damage * bleed);
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_crates.qc:310
 float VR_Crate_HidesFrom (int xLooker, int xTarget, glm::vec3 xEye)
 {
-	QCPP_ENTERF(1577, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Crate_HidesFrom, 2);
 	float t1 = F(80421); // (read before written on a path: the VM's slot)
 	float t0;
 	int blocker;
@@ -707,7 +729,7 @@ float VR_Crate_HidesFrom (int xLooker, int xTarget, glm::vec3 xEye)
 	if (!QI(t0))
 	{
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// vector at = xTarget.origin + xTarget.view_ofs;
 	at = E(xTarget)->origin + E(xTarget)->view_ofs;
@@ -724,7 +746,7 @@ float VR_Crate_HidesFrom (int xLooker, int xTarget, glm::vec3 xEye)
 		if (t0 || t1)
 		{
 			// return FALSE;
-			return QRET(0.0f);
+			return 0.0f;
 		}
 		// at = VRGetHeadPos(xTarget);
 		at = qc::VRGetHeadPos(xTarget);
@@ -741,7 +763,7 @@ float VR_Crate_HidesFrom (int xLooker, int xTarget, glm::vec3 xEye)
 			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55132, "crates: %s sees %s (nothing in the way)\n"), QF(E(xLooker)->classname), QF(E(xTarget)->netname)));
 		}
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if(cvar_hget(cvarh_vr_debug_crates) && xTarget.classname == "player")
 	t0 = qbi::cvar_hget(G->cvarh_vr_debug_crates);
@@ -756,13 +778,14 @@ float VR_Crate_HidesFrom (int xLooker, int xTarget, glm::vec3 xEye)
 		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55133, "crates: %s can't see %s: %s %v in the way\n"), QF(E(xLooker)->classname), QF(E(xTarget)->netname), QF(E(blocker)->classname), E(blocker)->origin));
 	}
 	// return TRUE;
-	return QRET(G->TRUE_);
+	return G->TRUE_;
 }
 
 // vr_crates.qc:350
 void VR_SolidProp_Impact (float xSpeed)
 {
-	QCPP_ENTERF(1578, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_SolidProp_Impact, 1);
 	float approach, speed, dmg, ternary_77505, metal, pop, t0, t2;
 	int t1 = I(77510); // (read before written on a path: the VM's slot)
 	int thrower, ternary, ternary_77507;
@@ -814,9 +837,9 @@ void VR_SolidProp_Impact (float xSpeed)
 				QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55134, "%s: met %s at %.1f m/s (%.2f s after the throw; hurts from %..."), QF(E(G->self)->classname), ternary, t0, t1, t2));
 			}
 			// self.throwhit = QVR_THROWHIT_HIT;
-			QSETF(G->self, fld::throwhit, 140950, G->TRUE_);
+			game::self ().set (&qfields::throwhit, G->TRUE_);
 			// self.owner = world; // the throw is over: no longer the thrower's (his traces pass his own missiles)
-			QSETI(G->self, fld::owner, 140952, G->world);
+			game::self ().set (&qfields::owner, G->world);
 			// else if(other != world && other.takedamage && other != self.owner)
 		}
 		else
@@ -830,7 +853,7 @@ void VR_SolidProp_Impact (float xSpeed)
 			if (t0 && QF(t1))
 			{
 				// self.throwhit = QVR_THROWHIT_HIT;
-				QSETF(G->self, fld::throwhit, 140963, G->TRUE_);
+				game::self ().set (&qfields::throwhit, G->TRUE_);
 				// float dmg = VR_Thrown_Damage(self, speed);
 				dmg = qc::VR_Thrown_Damage(G->self, speed);
 				// other.classname, speed, xSpeed, dmg, self.vr_throw_2h ? 2 : 1, VR_Thrown_2hMult(self)));
@@ -888,11 +911,11 @@ void VR_SolidProp_Impact (float xSpeed)
 				// VR_Decap_Damage(other, self, thrower, dmg, pop);
 				qc::VR_Decap_Damage(G->other, G->self, thrower, dmg, pop);
 				// self.vr_fling_hit = time; // (not hit again as a flung prop as it bounces off: VR_FLING_REHIT)
-				QSETF(G->self, fld::vr_fling_hit, 141047, G->time);
+				game::self ().set (&qfields::vr_fling_hit, G->time);
 				// self.owner = world; // (as above)
-				QSETI(G->self, fld::owner, 141049, G->world);
+				game::self ().set (&qfields::owner, G->world);
 				// self.vr_throw_self = 0;
-				QSETF(G->self, fld::vr_throw_self, 141051, 0.0f);
+				game::self ().set (&qfields::vr_throw_self, 0.0f);
 			}
 			// if(self.throwhit != QVR_THROWHIT_NEVER_HIT && self.carry_player == world && self.owner.classname == "player")
 		}
@@ -910,16 +933,16 @@ void VR_SolidProp_Impact (float xSpeed)
 	if (t0 && QF(t1))
 	{
 		// self.owner = world;
-		QSETI(G->self, fld::owner, 141065, G->world);
+		game::self ().set (&qfields::owner, G->world);
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_crates.qc:417
 void VR_Crate_SlamFrame (int xBox)
 {
-	QCPP_ENTERF(1579, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Crate_SlamFrame, 2);
 	float t4 = F(80421); // (read before written on a path: the VM's slot)
 	float m2u, speed, need, dmg, t0;
 	int struck, ternary, ternary_77515, crate;
@@ -938,7 +961,7 @@ void VR_Crate_SlamFrame (int xBox)
 	if ((t0 || t4) || E(xBox)->health <= 0.0f)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// float m2u = VRMetersToUnits();
 	m2u = qc::VRMetersToUnits();
@@ -960,15 +983,15 @@ void VR_Crate_SlamFrame (int xBox)
 		// xBox.vr_slam_armed = time + max(0, cvar_hget(cvarh_vr_carry_slam_window));
 		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_carry_slam_window);
 		F(OFS_RETURN) = qbi::max_(0.0f, F(OFS_RETURN));
-		QSETF(xBox, fld::vr_slam_armed, 141124, G->time + F(OFS_RETURN));
+		Ent (xBox).set (&qfields::vr_slam_armed, G->time + F(OFS_RETURN));
 		// return; // (still up: not swung down yet)
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(time > xBox.vr_slam_armed)
 	if (G->time > E(xBox)->vr_slam_armed)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// vector vel = (VRGetHandVel(cVR_MainHand) + VRGetHandVel(cVR_OffHand)) * 0.5; // m/s
 	v12 = (E(G->self)->handvel * 1.0f) + (E(G->self)->offhandvel * 0.0f);
@@ -981,7 +1004,7 @@ void VR_Crate_SlamFrame (int xBox)
 	if (speed < need || vel.z > (-0.300000012f * speed))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// tracebox(xBox.origin, xBox.mins, xBox.maxs, xBox.origin + vel * m2u * (frametime + 0.03), FALSE, self);
 	QBUILTIN(qb::tracebox, E(xBox)->origin, E(xBox)->mins, E(xBox)->maxs, E(xBox)->origin + ((vel * m2u) * (G->frametime + 0.0299999993f)), G->cVR_OffHand, G->self);
@@ -992,7 +1015,7 @@ void VR_Crate_SlamFrame (int xBox)
 	if (t0 || (struck == xBox))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// float dmg = 0;
 	dmg = 0.0f;
@@ -1060,17 +1083,17 @@ void VR_Crate_SlamFrame (int xBox)
 		qc::T_Damage(crate, struck, G->self, E(crate)->health + 1.0f);
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_crates.qc:481
 void VR_Crate_SlamReleased (int xBox, float xHands)
 {
-	QCPP_ENTERF(1580, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Crate_SlamReleased, 4);
 	float t1 = F(80421); // (read before written on a path: the VM's slot)
 	int t0;
 	// xBox.vr_slam_thrown = 0;
-	QSETF(xBox, fld::vr_slam_thrown, 141280, 0.0f);
+	Ent (xBox).set (&qfields::vr_slam_thrown, 0.0f);
 	// if(xHands == 2 && VR_Crate_Is(xBox) && time <= xBox.vr_slam_armed && cvar_hget(cvarh_vr_carry_slam))
 	t0 = QI(xHands == 2.0f);
 	if (t0)
@@ -1090,20 +1113,20 @@ void VR_Crate_SlamReleased (int xBox, float xHands)
 	if (QF(t0) && F(OFS_RETURN))
 	{
 		// xBox.vr_slam_thrown = time;
-		QSETF(xBox, fld::vr_slam_thrown, 141296, G->time);
+		Ent (xBox).set (&qfields::vr_slam_thrown, G->time);
 		// dprint(sprintf("slam: %s let go of from over the head\n", xBox.model));
 		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55138, "slam: %s let go of from over the head\n"), QF(E(xBox)->model)));
 	}
 	// xBox.vr_slam_armed = 0;
-	QSETF(xBox, fld::vr_slam_armed, 141303, 0.0f);
+	Ent (xBox).set (&qfields::vr_slam_armed, 0.0f);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_crates.qc:496
 void VR_Crate_Impact (float xSpeed)
 {
-	QCPP_ENTERF(1581, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Crate_Impact, 2);
 	float hurt, threshold, t0, t1;
 	int ternary, ternary_77503;
 	// VR_SolidProp_Impact(xSpeed);
@@ -1131,7 +1154,7 @@ void VR_Crate_Impact (float xSpeed)
 		if (G->time > (E(G->self)->vr_slam_thrown + 3.0f))
 		{
 			// self.vr_slam_thrown = 0;
-			QSETF(G->self, fld::vr_slam_thrown, 141327, 0.0f);
+			game::self ().set (&qfields::vr_slam_thrown, 0.0f);
 			// else if(xSpeed >= cvar_hget(cvarh_vr_crate_slam_throw_speed))
 		}
 		else
@@ -1140,7 +1163,7 @@ void VR_Crate_Impact (float xSpeed)
 			if (QI(t0))
 			{
 				// self.vr_slam_thrown = 0;
-				QSETF(G->self, fld::vr_slam_thrown, 141334, 0.0f);
+				game::self ().set (&qfields::vr_slam_thrown, 0.0f);
 				// float hurt = self.max_health * max(0, cvar_hget(cvarh_vr_crate_slam_throw_damage));
 				t0 = E(G->self)->max_health;
 				hurt = t0 * qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_crate_slam_throw_damage));
@@ -1165,7 +1188,7 @@ void VR_Crate_Impact (float xSpeed)
 				if (t0 || t1)
 				{
 					// return;
-					QCPP_LEAVE(); return;
+					return;
 				}
 				// float threshold = cvar_hget(cvarh_vr_crate_impact);
 			}
@@ -1186,7 +1209,7 @@ void VR_Crate_Impact (float xSpeed)
 	if ((t0 || t1) || E(G->self)->health <= 0.0f)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// VR_Prop_Impact(self, xSpeed / threshold, self.velocity, sprintf("hit %s at %.1f m/s",
 	t0 = xSpeed / threshold;
@@ -1202,33 +1225,34 @@ void VR_Crate_Impact (float xSpeed)
 	QBUILTIN(qb::sprintf, QSTR(55140, "hit %s at %.1f m/s"), ternary_77503, xSpeed);
 	qc::VR_Prop_Impact(G->self, t0, E(G->self)->velocity, QI(F(OFS_RETURN)), G->world);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_crates.qc:530
 float VR_Crate_Volume (float xBase, float xTimes)
 {
-	QCPP_ENTERF(1582, 3);
+	const FnFrame frame (fnum::VR_Crate_Volume, 3);
 	// return min(max(xBase * xTimes, 0), 4);
-	return QRET(qbi::min_(qbi::max_(xBase * xTimes, 0.0f), 4.0f));
+	return qbi::min_(qbi::max_(xBase * xTimes, 0.0f), 4.0f);
 }
 
 // vr_crates.qc:537
 void VR_Crate_Pain (int attacker, float damage)
 {
-	QCPP_ENTERF(1583, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Crate_Pain, 6);
+	const Ent self = game::self ();
 	float k, v, t0;
 	int s, ternary, ternary_77504;
 	// dprint(sprintf("crate at %v: hit by %s for %.1f, %.1f left\n", self.origin, attacker.classname, damage, self.health));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55141, "crate at %v: hit by %s for %.1f, %.1f left\n"), E(G->self)->origin, QF(E(attacker)->classname), damage, E(G->self)->health));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55141, "crate at %v: hit by %s for %.1f, %.1f left\n"), self->origin, QF(E(attacker)->classname), damage, self->health));
 	// if(time < self.vr_crate_hittime + 0.1)
-	if (G->time < (E(G->self)->vr_crate_hittime + 0.100000001f))
+	if (G->time < (self->vr_crate_hittime + 0.100000001f))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.vr_crate_hittime = time;
-	QSETF(G->self, fld::vr_crate_hittime, 141425, G->time);
+	self.set (&qfields::vr_crate_hittime, G->time);
 	// float k = floor(random() * 3);
 	k = qbi::floor(qbi::random() * 3.0f);
 	// string s = k < 1 ? "vr/crate_hit1.wav" : (k < 2 ? "vr/crate_hit2.wav" : "vr/crate_hit3.wav");
@@ -1258,13 +1282,13 @@ void VR_Crate_Pain (int attacker, float damage)
 	// dprint(sprintf("crate: knock %s volume %.2f\n", s, v));
 	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55142, "crate: knock %s volume %.2f\n"), s, v));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_crates.qc:559
 void VR_Crate_ShieldShot (int xHeld, glm::vec3 xA, glm::vec3 xB, float xShield)
 {
-	QCPP_ENTERF(1584, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Crate_ShieldShot, 2);
 	float t, t0;
 	int t1 = I(80421); // (read before written on a path: the VM's slot)
 	// if(xHeld == world || xHeld.carry_player == world || !xHeld.takedamage || !xHeld.vr_blocksight ||
@@ -1293,7 +1317,7 @@ void VR_Crate_ShieldShot (int xHeld, glm::vec3 xA, glm::vec3 xB, float xShield)
 	if (t0 || QF(t1))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// float t = heldshape(xHeld, xA, xB);
 	t = QBUILTINF(qb::heldshape, xHeld, xA, xB);
@@ -1301,7 +1325,7 @@ void VR_Crate_ShieldShot (int xHeld, glm::vec3 xA, glm::vec3 xB, float xShield)
 	if (t >= G->trace_fraction)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(cvar_hget(cvarh_vr_debug_shots))
 	t0 = qbi::cvar_hget(G->cvarh_vr_debug_shots) != 0.0f;
@@ -1329,13 +1353,13 @@ void VR_Crate_ShieldShot (int xHeld, glm::vec3 xA, glm::vec3 xB, float xShield)
 	// trace_inwater = FALSE;
 	G->trace_inwater = G->cVR_OffHand;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_crates.qc:590
 void VR_Crate_MonsterShot (glm::vec3 xA, glm::vec3 xB)
 {
-	QCPP_ENTERF(1585, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Crate_MonsterShot, 2);
 	float shield;
 	int p;
 	// float shield = cvar_hget(cvarh_vr_crate_shield);
@@ -1344,13 +1368,13 @@ void VR_Crate_MonsterShot (glm::vec3 xA, glm::vec3 xB)
 	if (shield <= 0.0f)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// for(entity p = VR_Player(); p != world; p = VR_NextPlayer(p))
 	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(p != G->world)) break;
 		// VR_Crate_ShieldShot(p.mainhand_held, xA, xB, shield);
 		qc::VR_Crate_ShieldShot(QI(QF(E(p)->mainhand_held)), xA, xB, shield);
@@ -1364,13 +1388,13 @@ void VR_Crate_MonsterShot (glm::vec3 xA, glm::vec3 xB)
 		p = QBUILTINI(qb::find, p, fld::classname, QSTR(53483, "player"));
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_crates.qc:611
 glm::vec3 VR_Crate_ShotAim (glm::vec3 xSrc, glm::vec3 xDir, int xEnemy)
 {
-	QCPP_ENTERF(1586, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Crate_ShotAim, 6);
 	float crouched, along, far_, most, passes, t0, t5;
 	glm::vec3 flat, to, v0;
 	// float crouched = VRHasBit(xEnemy.vrbits0, QVR_VRBITS0_CROUCHED);
@@ -1391,7 +1415,7 @@ glm::vec3 VR_Crate_ShotAim (glm::vec3 xSrc, glm::vec3 xDir, int xEnemy)
 	if (t0 || t5)
 	{
 		// return xDir;
-		return QRET(xDir);
+		return xDir;
 	}
 	// vector flat = xDir;
 	flat = xDir;
@@ -1409,7 +1433,7 @@ glm::vec3 VR_Crate_ShotAim (glm::vec3 xSrc, glm::vec3 xDir, int xEnemy)
 	if ((along < 0.00999999978f) || (far_ < 1.0f))
 	{
 		// return xDir;
-		return QRET(xDir);
+		return xDir;
 	}
 	// float most = xEnemy.absmax_z;
 	most = E(xEnemy)->absmax.z;
@@ -1443,65 +1467,66 @@ glm::vec3 VR_Crate_ShotAim (glm::vec3 xSrc, glm::vec3 xDir, int xEnemy)
 	if (passes <= most)
 	{
 		// return xDir;
-		return QRET(xDir);
+		return xDir;
 	}
 	// return normalize(flat * (far / along) + '0 0 1' * (most - xSrc_z));
 	v0 = flat * (far_ / along);
-	return QRET(qbi::normalize(v0 + (glm::vec3(0.0f, 0.0f, 1.0f) * (most - xSrc.z))));
+	return qbi::normalize(v0 + (glm::vec3(0.0f, 0.0f, 1.0f) * (most - xSrc.z)));
 }
 
 // vr_crates.qc:654
 void VR_CratePiece_Gone (int xPiece)
 {
-	QCPP_ENTERF(1587, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_CratePiece_Gone, 2);
 	int t0;
 	// VR_Carry_Forget(xPiece);
 	qc::VR_Carry_Forget(xPiece);
 	// xPiece.takedamage = DAMAGE_NO;
-	QSETF(xPiece, fld::takedamage, 141655, 0.0f);
+	Ent (xPiece).set (&qfields::takedamage, 0.0f);
 	// xPiece.th_die = SUB_Null;
-	QSETI(xPiece, fld::th_die, 141657, G->SUB_Null);
+	Ent (xPiece).set (&qfields::th_die, G->SUB_Null);
 	// xPiece.vr_cratekind = 0;
-	QSETF(xPiece, fld::vr_cratekind, 141659, 0.0f);
+	Ent (xPiece).set (&qfields::vr_cratekind, 0.0f);
 	// xPiece.touch = SUB_Null;
-	QSETI(xPiece, fld::touch, 141661, G->SUB_Null);
+	Ent (xPiece).set (&qfields::touch, G->SUB_Null);
 	// xPiece.handtouch = SUB_Null;
-	QSETI(xPiece, fld::handtouch, 141663, G->SUB_Null);
+	Ent (xPiece).set (&qfields::handtouch, G->SUB_Null);
 	// xPiece.vr_wpntouch = SUB_Null;
-	QSETI(xPiece, fld::vr_wpntouch, 141665, G->SUB_Null);
+	Ent (xPiece).set (&qfields::vr_wpntouch, G->SUB_Null);
 	// xPiece.flags = xPiece.flags - (xPiece.flags & FL_FORCEGRABBABLE);
 	t0 = QI(E(xPiece)->flags - (float)((int)E(xPiece)->flags & (int)G->FL_FORCEGRABBABLE_));
-	QSETF(xPiece, fld::flags, 141671, QF(t0));
+	Ent (xPiece).set (&qfields::flags, QF(t0));
 	// xPiece.movetype = MOVETYPE_NONE;
-	QSETF(xPiece, fld::movetype, 141673, 0.0f);
+	Ent (xPiece).set (&qfields::movetype, 0.0f);
 	// xPiece.solid = SOLID_NOT;
-	QSETF(xPiece, fld::solid, 141675, 0.0f);
+	Ent (xPiece).set (&qfields::solid, 0.0f);
 	// xPiece.velocity = '0 0 0';
-	QSETV3(xPiece, fld::velocity, 141677, glm::vec3(0.0f, 0.0f, 0.0f));
+	Ent (xPiece).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// xPiece.avelocity = '0 0 0';
-	QSETV3(xPiece, fld::avelocity, 141679, glm::vec3(0.0f, 0.0f, 0.0f));
+	Ent (xPiece).set (&qfields::avelocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// xPiece.vr_spin = '0 0 0';
-	QSETV3(xPiece, fld::vr_spin, 141681, glm::vec3(0.0f, 0.0f, 0.0f));
+	Ent (xPiece).set (&qfields::vr_spin, glm::vec3(0.0f, 0.0f, 0.0f));
 	// xPiece.vr_rigid = 0;
-	QSETF(xPiece, fld::vr_rigid, 141683, 0.0f);
+	Ent (xPiece).set (&qfields::vr_rigid, 0.0f);
 	// xPiece.model = string_null;
-	QSETI(xPiece, fld::model, 141685, G->string_null);
+	Ent (xPiece).set (&qfields::model, G->string_null);
 	// xPiece.modelindex = 0;
-	QSETF(xPiece, fld::modelindex, 141687, 0.0f);
+	Ent (xPiece).set (&qfields::modelindex, 0.0f);
 	// setorigin(xPiece, xPiece.origin);
 	QBUILTIN(qb::setorigin, xPiece, E(xPiece)->origin);
 	// xPiece.think = SUB_Remove;
-	QSETI(xPiece, fld::think, 141692, G->SUB_Remove);
+	Ent (xPiece).set (&qfields::think, G->SUB_Remove);
 	// xPiece.nextthink = time + 0.1;
-	QSETF(xPiece, fld::nextthink, 141695, G->time + 0.100000001f);
+	Ent (xPiece).set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_crates.qc:679
 void VR_CratePiece_Burst (int xPiece, glm::vec3 xDir)
 {
-	QCPP_ENTERF(1588, 7);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_CratePiece_Burst, 7);
 	int ternary;
 	glm::vec3 org;
 	bool t0;
@@ -1531,13 +1556,13 @@ void VR_CratePiece_Burst (int xPiece, glm::vec3 xDir)
 	// VR_CratePiece_Gone(xPiece);
 	qc::VR_CratePiece_Gone(xPiece);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_crates.qc:693
 void VR_CratePiece_BurnAway (int xPiece)
 {
-	QCPP_ENTERF(1589, 7);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_CratePiece_BurnAway, 7);
 	int ternary;
 	glm::vec3 org;
 	bool t0;
@@ -1569,13 +1594,13 @@ void VR_CratePiece_BurnAway (int xPiece)
 	// VR_CratePiece_Gone(xPiece);
 	qc::VR_CratePiece_Gone(xPiece);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_crates.qc:710
 float VR_CratePiece_Damage (int targ, int inflictor, int, float damage)
 {
-	QCPP_ENTERF(1590, 7);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_CratePiece_Damage, 7);
 	float t1;
 	int t0;
 	glm::vec3 dir, v0;
@@ -1590,22 +1615,22 @@ float VR_CratePiece_Damage (int targ, int inflictor, int, float damage)
 	if (QF(t0) || t1)
 	{
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if(VR_Burn_JustLit(targ))
 	t0 = QI(qc::VR_Burn_JustLit(targ) != 0.0f);
 	if (t0)
 	{
 		// return TRUE; // set on fire by this very hit (a lava nail, a thrown torch): it burns, it doesn't burst
-		return QRET(G->TRUE_);
+		return G->TRUE_;
 	}
 	// targ.health = targ.health - damage;
-	QSETF(targ, fld::health, 141786, E(targ)->health - damage);
+	Ent (targ).set (&qfields::health, E(targ)->health - damage);
 	// if(targ.health > 0)
 	if (E(targ)->health > 0.0f)
 	{
 		// return TRUE;
-		return QRET(G->TRUE_);
+		return G->TRUE_;
 	}
 	// vector dir = '0 0 0';
 	dir = glm::vec3(0.0f, 0.0f, 0.0f);
@@ -1619,25 +1644,26 @@ float VR_CratePiece_Damage (int targ, int inflictor, int, float damage)
 	// VR_CratePiece_Burst(targ, dir);
 	qc::VR_CratePiece_Burst(targ, dir);
 	// return TRUE;
-	return QRET(G->TRUE_);
+	return G->TRUE_;
 }
 
 // vr_crates.qc:734
 void VR_CratePiece_Die ()
 {
-	QCPP_ENTERF(1591, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_CratePiece_Die, 3);
 	// VR_CratePiece_Burst(self, '0 0 0');
 	I(OFS_PARM0) = G->self;
 	QSETV(OFS_PARM1, glm::vec3(0.0f, 0.0f, 0.0f));
 	QCPP_CALL(141814, 2, qct::VR_CratePiece_Burst);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_crates.qc:743
 void VR_CratePiece_Struck (int xPlayer, float xHand, int xPiece)
 {
-	QCPP_ENTERF(1592, 9);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_CratePiece_Struck, 9);
 	float speed, t1, t2;
 	int ternary;
 	glm::vec3 handVel, v3;
@@ -1664,17 +1690,17 @@ void VR_CratePiece_Struck (int xPlayer, float xHand, int xPiece)
 	if ((t1 || t2) || G->time < (E(xPiece)->vr_gib_hittime + G->VR_PARRY_ROCK_))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(VR_Burn_PieceStruck(xPlayer, xHand, xPiece))
 	t1 = qc::VR_Burn_PieceStruck(xPlayer, xHand, xPiece) != 0.0f;
 	if (QI(t1))
 	{
 		// return; // a lit torch's swing: set on fire
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// xPiece.vr_gib_hittime = time;
-	QSETF(xPiece, fld::vr_gib_hittime, 141869, G->time);
+	Ent (xPiece).set (&qfields::vr_gib_hittime, G->time);
 	// VR_Prop_Impact(xPiece, speed / VR_Prop_BreakSpeed(xPiece, VR_PROPK_PIECE), normalize(handVel),
 	t1 = speed / qc::VR_Prop_BreakSpeed(xPiece, G->VR_ATT_DAGGER_);
 	QSETV(OFS_RETURN, qbi::normalize(handVel));
@@ -1691,13 +1717,13 @@ void VR_CratePiece_Struck (int xPlayer, float xHand, int xPiece)
 	QBUILTIN(qb::sprintf, QSTR(55152, "the %s hand's touch at %.2f m/s"), ternary, speed);
 	qc::VR_Prop_Impact(xPiece, t1, v3, QI(F(OFS_RETURN)), xPlayer);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_crates.qc:764
 void VR_CratePiece_Impact (float xSpeed)
 {
-	QCPP_ENTERF(1593, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_CratePiece_Impact, 2);
 	float hard, t0;
 	int t1 = I(80424); // (read before written on a path: the VM's slot)
 	int ternary;
@@ -1733,7 +1759,7 @@ void VR_CratePiece_Impact (float xSpeed)
 	if (t0 || QF(t1))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// VR_Prop_Impact(self, xSpeed / hard, self.velocity, sprintf("thrown, hit %s at %.1f m/s",
 	t0 = xSpeed / hard;
@@ -1749,90 +1775,91 @@ void VR_CratePiece_Impact (float xSpeed)
 	QBUILTIN(qb::sprintf, QSTR(55153, "thrown, hit %s at %.1f m/s"), ternary, xSpeed);
 	qc::VR_Prop_Impact(G->self, t0, E(G->self)->velocity, QI(F(OFS_RETURN)), G->world);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_crates.qc:778
 void VR_CratePiece_Think ()
 {
-	QCPP_ENTERF(1594, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_CratePiece_Think, 3);
+	const Ent self = game::self ();
 	float t1 = F(80424); // (read before written on a path: the VM's slot)
 	float life;
 	// if(!self.takedamage && self.vr_cratekind == 3)
-	if (!E(G->self)->takedamage && E(G->self)->vr_cratekind == 3.0f)
+	if (!self->takedamage && self->vr_cratekind == 3.0f)
 	{
 		// self.takedamage = DAMAGE_YES; // (not DAMAGE_AIM: no autoaim at it)
-		QSETF(G->self, fld::takedamage, 141947, G->TRUE_);
+		self.set (&qfields::takedamage, G->TRUE_);
 	}
 	// float life = cvar_hget(cvarh_vr_crate_piece_time);
 	life = qbi::cvar_hget(G->cvarh_vr_crate_piece_time);
 	// if(self.carry_player != world || life <= 0 || time < self.vr_crate_born + life)
 	t1 = life <= 0.0f;
-	if (((E(G->self)->carry_player != G->world) || t1) || G->time < (E(G->self)->vr_crate_born + life))
+	if (((self->carry_player != G->world) || t1) || G->time < (self->vr_crate_born + life))
 	{
 		// self.alpha = 0;
-		QSETF(G->self, fld::alpha, 141962, 0.0f);
+		self.set (&qfields::alpha, 0.0f);
 		// self.nextthink = time + 1;
-		QSETF(G->self, fld::nextthink, 141965, G->time + 1.0f);
+		self.set (&qfields::nextthink, G->time + 1.0f);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(!self.alpha)
-	if (!QI(E(G->self)->alpha))
+	if (!QI(self->alpha))
 	{
 		// self.alpha = 1;
-		QSETF(G->self, fld::alpha, 141970, 1.0f);
+		self.set (&qfields::alpha, 1.0f);
 	}
 	// self.alpha = self.alpha - 0.05;
-	QSETF(G->self, fld::alpha, 141974, E(G->self)->alpha - 0.0500000007f);
+	self.set (&qfields::alpha, self->alpha - 0.0500000007f);
 	// if(self.alpha <= 0.05)
-	if (E(G->self)->alpha <= 0.0500000007f)
+	if (self->alpha <= 0.0500000007f)
 	{
 		// VR_Carry_Forget(self);
 		qc::VR_Carry_Forget(G->self);
 		// remove(self);
 		QBUILTIN(qb::remove, G->self);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.nextthink = time + 0.1;
-	QSETF(G->self, fld::nextthink, 141985, G->time + 0.100000001f);
+	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_crates.qc:805
 void VR_CratePiece_Touch ()
 {
-	QCPP_ENTERF(1595, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_CratePiece_Touch, 1);
 	// forcegrabbable_touch();
 	QCPP_CALL(141988, 0, qct::forcegrabbable_touch);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_crates.qc:810
 void VR_CratePiece_Setup (int p)
 {
-	QCPP_ENTERF(1596, 24);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_CratePiece_Setup, 24);
 	// p.classname = "vr_crate_piece";
-	QSETI(p, fld::classname, 141990, QSTR(55119, "vr_crate_piece"));
+	Ent (p).set (&qfields::classname, QSTR(55119, "vr_crate_piece"));
 	// p.vr_cratekind = 3;
-	QSETF(p, fld::vr_cratekind, 141992, 3.0f);
+	Ent (p).set (&qfields::vr_cratekind, 3.0f);
 	// p.movetype = MOVETYPE_TOSS;
-	QSETF(p, fld::movetype, 141994, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	Ent (p).set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	// p.solid = SOLID_NOT_BUT_TOUCHABLE;
-	QSETF(p, fld::solid, 141996, G->AID_LAVA_NAILS_);
+	Ent (p).set (&qfields::solid, G->AID_LAVA_NAILS_);
 	// p.flags = p.flags | FL_FORCEGRABBABLE | FL_EASYHANDTOUCH;
-	QSETF(p, fld::flags, 142001, (float)((int)(float)((int)E(p)->flags | (int)G->FL_FORCEGRABBABLE_) | (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_));
+	Ent (p).set (&qfields::flags, (float)((int)(float)((int)E(p)->flags | (int)G->FL_FORCEGRABBABLE_) | (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_));
 	// p.touch = VR_CratePiece_Touch;
-	QSETI(p, fld::touch, 142003, G->VR_CratePiece_Touch);
+	Ent (p).set (&qfields::touch, G->VR_CratePiece_Touch);
 	// p.handtouch = SUB_Null; // nothing to take (VR_Carry_Setup keeps it as carry_use)
-	QSETI(p, fld::handtouch, 142005, G->SUB_Null);
+	Ent (p).set (&qfields::handtouch, G->SUB_Null);
 	// p.throwhit = QVR_THROWHIT_HIT;
-	QSETF(p, fld::throwhit, 142007, G->TRUE_);
+	Ent (p).set (&qfields::throwhit, G->TRUE_);
 	// p.owner = world;
-	QSETI(p, fld::owner, 142009, G->world);
+	Ent (p).set (&qfields::owner, G->world);
 	// SetThrownWeaponDealDamage(p, FALSE);
 	qc::SetThrownWeaponDealDamage(p, G->cVR_OffHand);
 	// SetThrownWeaponDisappearOnHit(p, FALSE);
@@ -1840,27 +1867,27 @@ void VR_CratePiece_Setup (int p)
 	// VR_Carry_Setup(p); // carried, nudged, thrown; a rigid body (vr_rigid 1)
 	qc::VR_Carry_Setup(p);
 	// p.vr_impact = VR_CratePiece_Impact;
-	QSETI(p, fld::vr_impact, 142019, G->VR_CratePiece_Impact);
+	Ent (p).set (&qfields::vr_impact, G->VR_CratePiece_Impact);
 	// p.health = 1;
-	QSETF(p, fld::health, 142021, 1.0f);
+	Ent (p).set (&qfields::health, 1.0f);
 	// p.takedamage = DAMAGE_NO; // armed in a moment (VR_CratePiece_Think)
-	QSETF(p, fld::takedamage, 142023, 0.0f);
+	Ent (p).set (&qfields::takedamage, 0.0f);
 	// p.th_die = VR_CratePiece_Die;
-	QSETI(p, fld::th_die, 142025, G->VR_CratePiece_Die);
+	Ent (p).set (&qfields::th_die, G->VR_CratePiece_Die);
 	// p.vr_crate_born = time;
-	QSETF(p, fld::vr_crate_born, 142027, G->time);
+	Ent (p).set (&qfields::vr_crate_born, G->time);
 	// p.think = VR_CratePiece_Think;
-	QSETI(p, fld::think, 142029, G->VR_CratePiece_Think);
+	Ent (p).set (&qfields::think, G->VR_CratePiece_Think);
 	// p.nextthink = time + 0.15;
-	QSETF(p, fld::nextthink, 142032, G->time + 0.150000006f);
+	Ent (p).set (&qfields::nextthink, G->time + 0.150000006f);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_crates.qc:834
 void VR_CratePiece_MakeRoom (float xMore)
 {
-	QCPP_ENTERF(1597, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_CratePiece_MakeRoom, 2);
 	float most, count, t0, t1;
 	int e, oldest;
 	// float most = max(0, cvar_hget(cvarh_vr_crate_piece_max));
@@ -1872,7 +1899,7 @@ void VR_CratePiece_MakeRoom (float xMore)
 	// while(e)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// count++;
 		count = count + 1.0f;
@@ -1883,7 +1910,7 @@ void VR_CratePiece_MakeRoom (float xMore)
 	// while(count + xMore > most && count > 0)
 	for (;;)
 	{
-		QCPP_LOOP(5);
+		frame.loop (5);
 		t1 = count > 0.0f;
 		if (!(((count + xMore) > most) && t1)) break;
 		// entity oldest = world;
@@ -1893,7 +1920,7 @@ void VR_CratePiece_MakeRoom (float xMore)
 		// while(e)
 		for (;;)
 		{
-			QCPP_LOOP(1);
+			frame.loop (1);
 			if (!e) break;
 			// if(e.vr_cratekind == 3 && e.carry_player == world && (oldest == world || e.vr_crate_born < oldest.vr_crate_born))
 			t0 = E(e)->vr_cratekind == 3.0f;
@@ -1919,24 +1946,24 @@ void VR_CratePiece_MakeRoom (float xMore)
 		if (oldest == G->world)
 		{
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_CratePiece_Burst(oldest, '0 0 0');
 		qc::VR_CratePiece_Burst(oldest, glm::vec3(0.0f, 0.0f, 0.0f));
 		// oldest.classname = "vr_crate_piece_gone"; // (counted no more)
-		QSETI(oldest, fld::classname, 142095, QSTR(55120, "vr_crate_piece_gone"));
+		Ent (oldest).set (&qfields::classname, QSTR(55120, "vr_crate_piece_gone"));
 		// count--;
 		count = count + -1.0f;
 	}
 	// }
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_crates.qc:867
 void VR_Crate_Pieces (int crate, glm::vec3 mid, glm::vec3 dir)
 {
-	QCPP_ENTERF(1598, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Crate_Pieces, 2);
 	float n, ternary, i, k, t6, t7;
 	int p, ternary_77514, ternary_77515, ternary_77516;
 	glm::vec3 half, at, away, v0, v1;
@@ -1959,7 +1986,7 @@ void VR_Crate_Pieces (int crate, glm::vec3 mid, glm::vec3 dir)
 	if (n <= 0.0f)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// VR_CratePiece_MakeRoom(n);
 	qc::VR_CratePiece_MakeRoom(n);
@@ -1969,7 +1996,7 @@ void VR_Crate_Pieces (int crate, glm::vec3 mid, glm::vec3 dir)
 	i = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(i < n)) break;
 		// entity p = spawn();
 		p = QBUILTINI(qb::spawn);
@@ -2003,7 +2030,7 @@ void VR_Crate_Pieces (int crate, glm::vec3 mid, glm::vec3 dir)
 		}
 		QBUILTIN(qb::setmodel, p, ternary_77514);
 		// p.skin = crate.skin;
-		QSETF(p, fld::skin, 142160, E(crate)->skin);
+		Ent (p).set (&qfields::skin, E(crate)->skin);
 		// vector at = mid;
 		at = mid;
 		// at_x = at_x + crandom() * half_x;
@@ -2024,7 +2051,7 @@ void VR_Crate_Pieces (int crate, glm::vec3 mid, glm::vec3 dir)
 		v0 = v0 + (glm::vec3(0.0f, 1.0f, 0.0f) * t6);
 		t6 = qbi::random() * 360.0f;
 		v0 = v0 + (glm::vec3(0.0f, 0.0f, 1.0f) * t6);
-		QSETV3(p, fld::angles, 142187, v0);
+		Ent (p).set (&qfields::angles, v0);
 		// vector away = normalize(at - mid + '0 0 1' * crandom());
 		v0 = at - mid;
 		v1 = glm::vec3(0.0f, 0.0f, 1.0f) * qc::crandom();
@@ -2034,14 +2061,14 @@ void VR_Crate_Pieces (int crate, glm::vec3 mid, glm::vec3 dir)
 		v0 = away * (60.0f + t6);
 		t6 = qbi::random() * 100.0f;
 		v0 = v0 + (glm::vec3(0.0f, 0.0f, 1.0f) * (40.0f + t6));
-		QSETV3(p, fld::velocity, 142206, v0 + (dir * 120.0f));
+		Ent (p).set (&qfields::velocity, v0 + (dir * 120.0f));
 		// p.vr_spin = '1 0 0' * crandom() * 9 + '0 1 0' * crandom() * 9 + '0 0 1' * crandom() * 9;
 		v0 = glm::vec3(1.0f, 0.0f, 0.0f) * qc::crandom();
 		v0 = v0 * 9.0f;
 		v1 = glm::vec3(0.0f, 1.0f, 0.0f) * qc::crandom();
 		v0 = v0 + (v1 * 9.0f);
 		v1 = glm::vec3(0.0f, 0.0f, 1.0f) * qc::crandom();
-		QSETV3(p, fld::vr_spin, 142219, v0 + (v1 * 9.0f));
+		Ent (p).set (&qfields::vr_spin, v0 + (v1 * 9.0f));
 		// VR_CratePiece_Setup(p);
 		qc::VR_CratePiece_Setup(p);
 		// VR_Burn_NewPiece(crate, p); // burnt through: charred; broken while burning: on fire
@@ -2050,13 +2077,13 @@ void VR_Crate_Pieces (int crate, glm::vec3 mid, glm::vec3 dir)
 		i = i + 1.0f;
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_crates.qc:904
 void VR_Crate_Item (glm::vec3 at, float kind, glm::vec3 mid, glm::vec3 dir)
 {
-	QCPP_ENTERF(1599, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Crate_Item, 2);
 	float t2 = F(80424); // (read before written on a path: the VM's slot)
 	float pop, t0;
 	int oself;
@@ -2071,28 +2098,28 @@ void VR_Crate_Item (glm::vec3 at, float kind, glm::vec3 mid, glm::vec3 dir)
 	switch (qcpp_case(kind))
 	{
 	case 0:
-		QSETI(G->self, fld::classname, 142238, QSTR(51081, "item_shells"));
+		game::self ().set (&qfields::classname, QSTR(51081, "item_shells"));
 		qc::item_shells();
 		// else if(kind == 1) { self.classname = "item_spikes"; item_spikes(); }
 		break;
 	case 1:
-		QSETI(G->self, fld::classname, 142244, QSTR(51082, "item_spikes"));
+		game::self ().set (&qfields::classname, QSTR(51082, "item_spikes"));
 		qc::item_spikes();
 		// else if(kind == 2) { self.classname = "item_rockets"; item_rockets(); }
 		break;
 	case 2:
-		QSETI(G->self, fld::classname, 142250, QSTR(51083, "item_rockets"));
+		game::self ().set (&qfields::classname, QSTR(51083, "item_rockets"));
 		qc::item_rockets();
 		// else if(kind == 3) { self.classname = "item_cells"; item_cells(); }
 		break;
 	case 3:
-		QSETI(G->self, fld::classname, 142256, QSTR(51087, "item_cells"));
+		game::self ().set (&qfields::classname, QSTR(51087, "item_cells"));
 		qc::item_cells();
 		// else               { self.classname = "item_health"; self.spawnflags = 1; item_health(); } // H_ROTTEN: the small one (15)
 		break;
 	default:
-		QSETI(G->self, fld::classname, 142260, QSTR(54263, "item_health"));
-		QSETF(G->self, fld::spawnflags, 142262, 1.0f);
+		game::self ().set (&qfields::classname, QSTR(54263, "item_health"));
+		game::self ().set (&qfields::spawnflags, 1.0f);
 		qc::item_health();
 		// dprint(sprintf("crate: holds %s\n", self.classname));
 		break;
@@ -2134,9 +2161,9 @@ void VR_Crate_Item (glm::vec3 at, float kind, glm::vec3 mid, glm::vec3 dir)
 			v1 = glm::vec3(0.0f, 0.0f, 1.0f) * pop;
 			t0 = qbi::random() * 0.300000012f;
 			v0 = v0 + (v1 * (0.850000024f + t0));
-			QSETV3(G->self, fld::velocity, 142315, v0);
+			game::self ().set (&qfields::velocity, v0);
 			// self.flags &= ~FL_ONGROUND;
-			QSETF(G->self, fld::flags, 142319, (float)((int)E(G->self)->flags & (int)-513.0f));
+			game::self ().set (&qfields::flags, (float)((int)E(G->self)->flags & (int)-513.0f));
 		}
 		// self.maxs, self.model_scale + '1 1 1', self.velocity));
 		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55159, "crate: %s at %v, box %v .. %v, scale %v, velocity %v\n"), QF(E(G->self)->classname), E(G->self)->origin, E(G->self)->mins, E(G->self)->maxs, E(G->self)->model_scale + glm::vec3(1.0f, 1.0f, 1.0f), E(G->self)->velocity));
@@ -2144,13 +2171,13 @@ void VR_Crate_Item (glm::vec3 at, float kind, glm::vec3 mid, glm::vec3 dir)
 	// self = oself;
 	G->self = oself;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_crates.qc:937
 void VR_Crate_Contents (int crate, glm::vec3 mid, glm::vec3 dir)
 {
-	QCPP_ENTERF(1600, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Crate_Contents, 6);
 	float nails, rockets, cells, pick, kind, t0;
 	int t1 = I(77518); // (read before written on a path: the VM's slot)
 	int e, ternary, player;
@@ -2176,7 +2203,7 @@ void VR_Crate_Contents (int crate, glm::vec3 mid, glm::vec3 dir)
 			if (t0 && QF(t1))
 			{
 				// e.targetname = crate.contents_name; // (what a GRABBED tip follows: vr_tips.qc)
-				QSETI(e, fld::targetname, 142358, E(crate)->contents_name);
+				Ent (e).set (&qfields::targetname, E(crate)->contents_name);
 			}
 			// dprint(sprintf("crate: holds %s (its contents)%s\n", crate.contents, e == world ? ", not made" : ""));
 			if (e == G->world)
@@ -2190,7 +2217,7 @@ void VR_Crate_Contents (int crate, glm::vec3 mid, glm::vec3 dir)
 			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55160, "crate: holds %s (its contents)%s\n"), QF(E(crate)->contents), ternary));
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// entity player = VR_Player();
 	player = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
@@ -2262,13 +2289,13 @@ void VR_Crate_Contents (int crate, glm::vec3 mid, glm::vec3 dir)
 		qc::VR_Crate_Item(at + glm::vec3(6.0f, 0.0f, 0.0f), 4.0f, mid, dir);
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_crates.qc:993
 void VR_Crate_Break ()
 {
-	QCPP_ENTERF(1601, 10);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Crate_Break, 10);
 	float k, ternary_77509;
 	int crate, ternary, ternary_77508;
 	glm::vec3 mid, dir;
@@ -2326,27 +2353,27 @@ void VR_Crate_Break ()
 	}
 	QBUILTIN(qb::particle2, mid, dir, G->VR_GRAB_AMMO_POUCH_, ternary_77509);
 	// crate.takedamage = DAMAGE_NO;
-	QSETF(crate, fld::takedamage, 142521, 0.0f);
+	Ent (crate).set (&qfields::takedamage, 0.0f);
 	// crate.th_die = SUB_Null;
-	QSETI(crate, fld::th_die, 142523, G->SUB_Null);
+	Ent (crate).set (&qfields::th_die, G->SUB_Null);
 	// crate.vr_blocksight = 0;
-	QSETF(crate, fld::vr_blocksight, 142525, 0.0f);
+	Ent (crate).set (&qfields::vr_blocksight, 0.0f);
 	// crate.vr_rigid = 0;
-	QSETF(crate, fld::vr_rigid, 142527, 0.0f);
+	Ent (crate).set (&qfields::vr_rigid, 0.0f);
 	// crate.movetype = MOVETYPE_NONE;
-	QSETF(crate, fld::movetype, 142529, 0.0f);
+	Ent (crate).set (&qfields::movetype, 0.0f);
 	// crate.solid = SOLID_NOT;
-	QSETF(crate, fld::solid, 142531, 0.0f);
+	Ent (crate).set (&qfields::solid, 0.0f);
 	// crate.velocity = '0 0 0';
-	QSETV3(crate, fld::velocity, 142533, glm::vec3(0.0f, 0.0f, 0.0f));
+	Ent (crate).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// crate.avelocity = '0 0 0';
-	QSETV3(crate, fld::avelocity, 142535, glm::vec3(0.0f, 0.0f, 0.0f));
+	Ent (crate).set (&qfields::avelocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// crate.vr_spin = '0 0 0';
-	QSETV3(crate, fld::vr_spin, 142537, glm::vec3(0.0f, 0.0f, 0.0f));
+	Ent (crate).set (&qfields::vr_spin, glm::vec3(0.0f, 0.0f, 0.0f));
 	// crate.model = string_null;
-	QSETI(crate, fld::model, 142539, G->string_null);
+	Ent (crate).set (&qfields::model, G->string_null);
 	// crate.modelindex = 0;
-	QSETF(crate, fld::modelindex, 142541, 0.0f);
+	Ent (crate).set (&qfields::modelindex, 0.0f);
 	// setorigin(crate, crate.origin);
 	QBUILTIN(qb::setorigin, crate, E(crate)->origin);
 	// VR_Crate_Pieces(crate, mid, dir);
@@ -2362,21 +2389,21 @@ void VR_Crate_Break ()
 		qc::SUB_UseTargets();
 	}
 	// crate.vr_cratekind = 0;
-	QSETF(crate, fld::vr_cratekind, 142559, 0.0f);
+	Ent (crate).set (&qfields::vr_cratekind, 0.0f);
 	// crate.classname = "vr_crate_broken";
-	QSETI(crate, fld::classname, 142561, QSTR(55118, "vr_crate_broken"));
+	Ent (crate).set (&qfields::classname, QSTR(55118, "vr_crate_broken"));
 	// crate.think = SUB_Remove;
-	QSETI(crate, fld::think, 142563, G->SUB_Remove);
+	Ent (crate).set (&qfields::think, G->SUB_Remove);
 	// crate.nextthink = time + 0.1;
-	QSETF(crate, fld::nextthink, 142566, G->time + 0.100000001f);
+	Ent (crate).set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_crates.qc:1043
 float VR_Crate_FullHealth (int e)
 {
-	QCPP_ENTERF(1602, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Crate_FullHealth, 3);
 	float size, ternary, t1;
 	// float size = propvalue(e, "size");
 	size = QBUILTINF(qb::propvalue, e, QSTR(54730, "size"));
@@ -2397,45 +2424,46 @@ float VR_Crate_FullHealth (int e)
 	{
 		ternary = 1.0f;
 	}
-	return QRET(((t1 * ternary) * size) * size);
+	return ((t1 * ternary) * size) * size;
 }
 
 // vr_crates.qc:1054
 void VR_Crate_Setup (int e, float kind)
 {
-	QCPP_ENTERF(1603, 10);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Crate_Setup, 10);
 	float h, ternary;
 	// e.classname = "vr_crate";
-	QSETI(e, fld::classname, 142592, QSTR(55168, "vr_crate"));
+	Ent (e).set (&qfields::classname, QSTR(55168, "vr_crate"));
 	// e.vr_cratekind = kind;
-	QSETF(e, fld::vr_cratekind, 142594, kind);
+	Ent (e).set (&qfields::vr_cratekind, kind);
 	// e.vr_blocksight = 1;
-	QSETF(e, fld::vr_blocksight, 142596, 1.0f);
+	Ent (e).set (&qfields::vr_blocksight, 1.0f);
 	// e.handtouch = SUB_Null; // nothing to take (VR_Carry_Setup keeps it as carry_use)
-	QSETI(e, fld::handtouch, 142598, G->SUB_Null);
+	Ent (e).set (&qfields::handtouch, G->SUB_Null);
 	// VR_Carry_Setup(e);
 	qc::VR_Carry_Setup(e);
 	// e.movetype = MOVETYPE_TOSS;
-	QSETF(e, fld::movetype, 142602, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	Ent (e).set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	// e.solid = SOLID_BBOX;
-	QSETF(e, fld::solid, 142604, G->VR_ATT_DAGGER_);
+	Ent (e).set (&qfields::solid, G->VR_ATT_DAGGER_);
 	// e.vr_rigid = 2;
-	QSETF(e, fld::vr_rigid, 142606, 2.0f);
+	Ent (e).set (&qfields::vr_rigid, 2.0f);
 	// e.carry_solid = SOLID_BBOX;
-	QSETF(e, fld::carry_solid, 142608, G->VR_ATT_DAGGER_);
+	Ent (e).set (&qfields::carry_solid, G->VR_ATT_DAGGER_);
 	// e.carry_rigid = 2;
-	QSETF(e, fld::carry_rigid, 142610, 2.0f);
+	Ent (e).set (&qfields::carry_rigid, 2.0f);
 	// e.vr_impact = VR_Crate_Impact;
-	QSETI(e, fld::vr_impact, 142612, G->VR_Crate_Impact);
+	Ent (e).set (&qfields::vr_impact, G->VR_Crate_Impact);
 	// e.velocity = '0 0 0';
-	QSETV3(e, fld::velocity, 142614, glm::vec3(0.0f, 0.0f, 0.0f));
+	Ent (e).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// float h = VR_Crate_FullHealth(e);
 	h = qc::VR_Crate_FullHealth(e);
 	// e.health = max(1, h);
 	F(OFS_RETURN) = qbi::max_(1.0f, h);
-	QSETF(e, fld::health, 142622, F(OFS_RETURN));
+	Ent (e).set (&qfields::health, F(OFS_RETURN));
 	// e.max_health = e.health;
-	QSETF(e, fld::max_health, 142625, E(e)->health);
+	Ent (e).set (&qfields::max_health, E(e)->health);
 	// e.takedamage = h > 0 ? DAMAGE_AIM : DAMAGE_NO;
 	if (h > 0.0f)
 	{
@@ -2445,15 +2473,14 @@ void VR_Crate_Setup (int e, float kind)
 	{
 		ternary = G->cVR_OffHand;
 	}
-	QSETF(e, fld::takedamage, 142632, ternary);
+	Ent (e).set (&qfields::takedamage, ternary);
 	// e.th_die = VR_Crate_Break;
-	QSETI(e, fld::th_die, 142634, G->VR_Crate_Break);
+	Ent (e).set (&qfields::th_die, G->VR_Crate_Break);
 	// e.th_pain = VR_Crate_Pain;
-	QSETI(e, fld::th_pain, 142636, G->VR_Crate_Pain);
+	Ent (e).set (&qfields::th_pain, G->VR_Crate_Pain);
 	// setorigin(e, e.origin); // (linked as solid)
 	QBUILTIN(qb::setorigin, e, E(e)->origin);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 /*QUAKED vr_crate (0.6 0.45 0.25) (-16 -16 0) (16 16 32) LARGE
@@ -2468,11 +2495,13 @@ target: a tip on it once a hand takes it); "target": fired as it breaks (the act
 // vr_crates.qc:1086
 void vr_crate ()
 {
-	QCPP_ENTERF(1604, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::vr_crate, 4);
+	const Ent self = game::self ();
 	float kind, ternary, t0;
 	int ternary_77501;
 	// float kind = (self.spawnflags & 1) ? 2 : 1;
-	if ((float)((int)E(G->self)->spawnflags & (int)1.0f) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)1.0f) != 0.0f)
 	{
 		ternary = 2.0f;
 	}
@@ -2498,14 +2527,13 @@ void vr_crate ()
 		// remove(self);
 		QBUILTIN(qb::remove, G->self);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// VR_Tut_Precache(self.contents, NULLSTR); // (what its "contents" names: vr_tutorial.qc)
-	qc::VR_Tut_Precache(QI(QF(E(G->self)->contents)), QI(0.0f));
+	qc::VR_Tut_Precache(QI(QF(self->contents)), QI(0.0f));
 	// VR_Crate_Setup(self, kind);
 	qc::VR_Crate_Setup(G->self, kind);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 /*QUAKED vr_barrel (0.6 0.45 0.25) (-11 -11 -16) (11 11 16) LYING
@@ -2518,14 +2546,16 @@ across, 32 high; its origin is its middle. "angle": its yaw; "skin": 0 pine, 1 b
 // vr_crates.qc:1106
 void vr_barrel ()
 {
-	QCPP_ENTERF(1605, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::vr_barrel, 3);
+	const Ent self = game::self ();
 	glm::vec3 half;
 	// setmodel(self, "progs/vr_barrel.mdl"); // (precached: VR_Crates_Precache)
 	QBUILTIN(qb::setmodel, G->self, QSTR(55092, "progs/vr_barrel.mdl"));
 	// vector half = '11.5 11.5 16';
 	half = glm::vec3(11.5f, 11.5f, 16.0f);
 	// if(self.spawnflags & 1)
-	if ((float)((int)E(G->self)->spawnflags & (int)1.0f) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)1.0f) != 0.0f)
 	{
 		// self.angles_z = 90;
 		QSETF(G->self, fld::angles_z, 142680, 90.0f);
@@ -2533,7 +2563,7 @@ void vr_barrel ()
 		half = glm::vec3(16.0f, 16.0f, 11.5f);
 	}
 	// traceline(self.origin + '0 0 1', self.origin - '0 0 128', TRUE, self); // (nomonsters)
-	QBUILTIN(qb::traceline, E(G->self)->origin + glm::vec3(0.0f, 0.0f, 1.0f), E(G->self)->origin - glm::vec3(0.0f, 0.0f, 128.0f), G->TRUE_, G->self);
+	QBUILTIN(qb::traceline, self->origin + glm::vec3(0.0f, 0.0f, 1.0f), self->origin - glm::vec3(0.0f, 0.0f, 128.0f), G->TRUE_, G->self);
 	// if(trace_fraction < 1 && !trace_startsolid)
 	if ((G->trace_fraction < 1.0f) && (!G->trace_startsolid))
 	{
@@ -2543,28 +2573,28 @@ void vr_barrel ()
 	// setsize(self, -1 * half, half);
 	QBUILTIN(qb::setsize, G->self, -1.0f * half, half);
 	// setorigin(self, self.origin);
-	QBUILTIN(qb::setorigin, G->self, E(G->self)->origin);
+	QBUILTIN(qb::setorigin, G->self, self->origin);
 	// self.flags = self.flags | FL_ONGROUND;
-	QSETF(G->self, fld::flags, 142710, (float)((int)E(G->self)->flags | (int)G->FL_ONGROUND_));
+	self.set (&qfields::flags, (float)((int)self->flags | (int)G->FL_ONGROUND_));
 	// self.groundentity = world;
-	QSETI(G->self, fld::groundentity, 142712, G->world);
+	self.set (&qfields::groundentity, G->world);
 	// VR_Crate_Setup(self, 1); // (a small crate's health, pieces and sounds)
 	qc::VR_Crate_Setup(G->self, 1.0f);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_crates.qc:1128
 void VR_Crates_Frame ()
 {
-	QCPP_ENTERF(1606, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Crates_Frame, 2);
 	float n, i, kind;
 	int e;
 	// if(vr_crates_done)
 	if (G->vr_crates_done != 0.0f)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// vr_crates_done = TRUE;
 	G->vr_crates_done = G->TRUE_;
@@ -2572,7 +2602,7 @@ void VR_Crates_Frame ()
 	if (G->spawnServerFromSaveFile != 0.0f)
 	{
 		// return; // a saved game: its entities replace these
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// float n = crateplan();
 	n = QBUILTINF(qb::crateplan);
@@ -2580,7 +2610,7 @@ void VR_Crates_Frame ()
 	i = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(i < n)) break;
 		// entity e = spawn();
 		e = QBUILTINI(qb::spawn);
@@ -2609,7 +2639,6 @@ void VR_Crates_Frame ()
 		i = i + 1.0f;
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

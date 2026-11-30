@@ -15,6 +15,7 @@
 #include "decls/weapons.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -48,36 +49,10 @@ namespace fld
 {
 constexpr int ar_slot = 4240;
 constexpr int classname = 28;
-constexpr int ar_tier = 4242;
-constexpr int health = 48;
-constexpr int carry_player = 1096;
 constexpr int ar_drop = 4246;
-constexpr int origin = 10;
 constexpr int ar_expiring = 4249;
 constexpr int vr_at_gunbad = 4266;
-constexpr int vr_at6_spare = 4267;
-constexpr int think = 44;
-constexpr int vr_drop_fade = 688;
-constexpr int ar_drop_wave = 4247;
-constexpr int model = 29;
-constexpr int ark_taken = 4251;
 constexpr int flags = 76;
-constexpr int fg_state = 599;
-constexpr int vr_corpse = 1027;
-constexpr int weapon = 50;
-constexpr int solid = 9;
-constexpr int velocity = 16;
-constexpr int movetype = 8;
-constexpr int angles = 19;
-constexpr int vr_mg3_infected = 1025;
-constexpr int nextthink = 46;
-constexpr int weapon2 = 125;
-constexpr int enemy = 75;
-constexpr int spawnflags = 89;
-constexpr int takedamage = 59;
-constexpr int v_angle = 70;
-constexpr int fixangle = 69;
-constexpr int attack_finished = 475;
 } // namespace fld
 namespace qb
 {
@@ -115,6 +90,199 @@ constexpr int panelboard_read = 247;
 constexpr int worldtext_hmake = 244;
 constexpr int bprint = 21;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_AT_Save = 21355;
+constexpr int VR_AT_Restore = 21356;
+constexpr int VR_AT_SetSkill = 21357;
+constexpr int VR_AT_SetDefaults = 21358;
+constexpr int VR_AT_Check = 21359;
+constexpr int VR_AT_Classic = 21360;
+constexpr int VR_AT_DirBack = 21361;
+constexpr int VR_AT_End = 21362;
+constexpr int VR_AT_CountKind = 21363;
+constexpr int VR_AT_IsHumanoid = 21364;
+constexpr int VR_AT_HumanoidMaxTier = 21365;
+constexpr int VR_AT_HumanoidCount = 21366;
+constexpr int VR_AT_BossCount = 21367;
+constexpr int VR_AT_GunCount = 21368;
+constexpr int VR_AT_OffSchedule = 21370;
+constexpr int VR_AT_GunSum = 21371;
+constexpr int VR_AT_Plans = 21372;
+constexpr int VR_AT_InUse = 21373;
+constexpr int VR_AT_HookCheck = 21374;
+constexpr int VR_AT2_Begin = 21375;
+constexpr int VR_AT_KillOne = 21376;
+constexpr int VR_AT2_Frame = 21377;
+constexpr int VR_AT3_Begin = 21378;
+constexpr int VR_AT3_Frame = 21379;
+constexpr int VR_AT_FloorUnder = 21380;
+constexpr int VR_AT4_Begin = 21381;
+constexpr int VR_AT4_Frame = 21382;
+constexpr int VR_AT5_Factor = 21383;
+constexpr int VR_AT5_FactorAt = 21384;
+constexpr int VR_AT5_PlanSize = 21385;
+constexpr int VR_AT5_PlanSizes = 21386;
+constexpr int VR_AT5_Caps = 21387;
+constexpr int VR_AT5_Gate = 21388;
+constexpr int VR_AT5_Unarmed = 21389;
+constexpr int VR_AT5_Early = 21390;
+constexpr int VR_AT5_Bestiary = 21391;
+constexpr int VR_AT5_ObeyGates = 21392;
+constexpr int VR_AT5_PlanBosses = 21393;
+constexpr int VR_AT5_BossPlan = 21394;
+constexpr int VR_AT5_Bosses = 21395;
+constexpr int VR_AT5_ArmourGap = 21396;
+constexpr int VR_AT5_OfferDupes = 21397;
+constexpr int VR_AT5_Supplies = 21398;
+constexpr int VR_AT5_BossWave = 21399;
+constexpr int VR_AT5_Frame = 21400;
+constexpr int VR_AT5_Scaling = 21401;
+constexpr int VR_AT5_Begin = 21402;
+constexpr int VR_AT_LyingBodies = 21403;
+constexpr int VR_AT_FoeGuns = 21404;
+constexpr int VR_AT_Live = 21405;
+constexpr int VR_AT6_Edicts = 21406;
+constexpr int VR_AT6_CountClass = 21407;
+constexpr int VR_AT6_Drops = 21408;
+constexpr int VR_AT6_Bodies = 21409;
+constexpr int VR_AT6_Stuck = 21410;
+constexpr int VR_AT6_Passing = 21411;
+constexpr int VR_AT_GunBad = 21412;
+constexpr int VR_AT_GunScan = 21413;
+constexpr int VR_AT6_KillOne = 21414;
+constexpr int VR_AT6_Begin = 21415;
+constexpr int VR_AT6_Finish = 21416;
+constexpr int VR_AT6_Frame = 21417;
+constexpr int VR_AT7_Body = 21418;
+constexpr int VR_AT7_Drop = 21419;
+constexpr int VR_AT7_Gun = 21420;
+constexpr int VR_AT7_PutAway = 21421;
+constexpr int VR_AT7_Guns = 21422;
+constexpr int VR_AT7_Begin = 21423;
+constexpr int VR_AT7_Frame = 21424;
+constexpr int VR_AT8_Bodies = 21425;
+constexpr int VR_AT8_Begin = 21426;
+constexpr int VR_AT8_Frame = 21427;
+constexpr int VR_AT9_Wave = 21428;
+constexpr int VR_AT9_Next = 21429;
+constexpr int VR_AT9_Begin = 21430;
+constexpr int VR_AT9_Frame = 21431;
+constexpr int VR_AT10_Plates = 21432;
+constexpr int VR_AT10_Cell = 21433;
+constexpr int VR_AT10_Gates = 21434;
+constexpr int VR_AT10_Tables = 21435;
+constexpr int VR_AT10_Begin = 21436;
+constexpr int VR_AT10_Frame = 21437;
+constexpr int VR_AT11_Wid = 21438;
+constexpr int VR_AT11_Name = 21439;
+constexpr int VR_AT11_Lying = 21440;
+constexpr int VR_AT11_Clear = 21441;
+constexpr int VR_AT11_Foe = 21442;
+constexpr int VR_AT11_Eligible = 21443;
+constexpr int VR_AT11_Drops = 21444;
+constexpr int VR_AT11_Plans = 21445;
+constexpr int VR_AT11_Begin = 21446;
+constexpr int VR_AT11_Frame = 21447;
+constexpr int VR_AT12_SkillBegin = 21448;
+constexpr int VR_AT12_Count = 21449;
+constexpr int VR_AT12_Seed = 21450;
+constexpr int VR_AT12_Finish = 21451;
+constexpr int VR_AT12_SkillAt = 21452;
+constexpr int VR_AT12_Run = 21453;
+constexpr int VR_AT12_Frame = 21454;
+constexpr int VR_AT13_Wave = 21455;
+constexpr int VR_AT13_Blocker = 21456;
+constexpr int VR_AT13_Next = 21457;
+constexpr int VR_AT13_Begin = 21458;
+constexpr int VR_AT13_Frame = 21459;
+constexpr int VR_AT14_Begin = 21460;
+constexpr int VR_AT14_Frame = 21461;
+constexpr int VR_AT15_Picks = 21462;
+constexpr int VR_AT15_OnPlace = 21463;
+constexpr int VR_AT15_Places = 21464;
+constexpr int VR_AT15_Clear = 21465;
+constexpr int VR_AT15_Begin = 21466;
+constexpr int VR_AT15_Frame = 21467;
+constexpr int VR_AT16_Marks = 21468;
+constexpr int VR_AT16_Begin = 21469;
+constexpr int VR_AT16_Frame = 21470;
+constexpr int VR_AT17_Wall = 21471;
+constexpr int VR_AT17_Run = 21472;
+constexpr int VR_AT18_Check = 21473;
+constexpr int VR_AT18_Frame = 21474;
+constexpr int VR_AT19_Begin = 21475;
+constexpr int VR_AT19_Frame = 21476;
+constexpr int VR_AT30_Begin = 21477;
+constexpr int VR_AT30_Frame = 21478;
+constexpr int VR_AT31_Run = 21479;
+constexpr int VR_AT32_ClassRow = 21480;
+constexpr int VR_AT32_Begin = 21481;
+constexpr int VR_AT32_Frame = 21482;
+constexpr int VR_AT33_Run = 21483;
+constexpr int VR_AT34_Run = 21484;
+constexpr int VR_AT35_Block = 21485;
+constexpr int VR_AT35_Spawn = 21486;
+constexpr int VR_AT35_Next = 21487;
+constexpr int VR_AT35_Begin = 21488;
+constexpr int VR_AT35_Frame = 21489;
+constexpr int VR_AT36_Kind = 21490;
+constexpr int VR_AT36_Floor = 21491;
+constexpr int VR_AT36_Where = 21492;
+constexpr int VR_AT36_Begin = 21493;
+constexpr int VR_AT36_Spawn = 21494;
+constexpr int VR_AT36_Close = 21495;
+constexpr int VR_AT36_Frame = 21496;
+constexpr int VR_AT41_Kind = 21497;
+constexpr int VR_AT41_Top = 21499;
+constexpr int VR_AT41_Floor = 21500;
+constexpr int VR_AT41_SkipKinds = 21501;
+constexpr int VR_AT41_Begin = 21502;
+constexpr int VR_AT41_Spawn = 21503;
+constexpr int VR_AT41_Close = 21504;
+constexpr int VR_AT41_Frame = 21505;
+constexpr int VR_AT43_Crate = 21506;
+constexpr int VR_AT43_Clear = 21507;
+constexpr int VR_AT43_Pile = 21508;
+constexpr int VR_AT43_Props = 21509;
+constexpr int VR_AT43_Marks = 21510;
+constexpr int VR_AT43_Spawn = 21511;
+constexpr int VR_AT43_Close = 21512;
+constexpr int VR_AT43_Begin = 21513;
+constexpr int VR_AT43_Frame = 21514;
+constexpr int VR_Infect_TestOne = 21515;
+constexpr int VR_AT37_Hold = 21516;
+constexpr int VR_AT37_Row = 21517;
+constexpr int VR_AT38_Board = 21518;
+constexpr int VR_AT38_Text = 21519;
+constexpr int VR_AT38_Fight = 21520;
+constexpr int VR_AT38_Read = 21521;
+constexpr int VR_AT38_Wave = 21522;
+constexpr int VR_AT38_Mid = 21523;
+constexpr int VR_AT38_Time = 21524;
+constexpr int VR_AT38_Score = 21525;
+constexpr int VR_AT38_Bar = 21526;
+constexpr int VR_AT38_Keep = 21527;
+constexpr int VR_AT38_Begin = 21528;
+constexpr int VR_AT37_Begin = 21530;
+constexpr int VR_AT37_Finish = 21531;
+constexpr int VR_AT37_Frame = 21532;
+constexpr int VR_AT39_Read = 21533;
+constexpr int VR_AT39_Hand = 21534;
+constexpr int VR_AT39_Shown = 21535;
+constexpr int VR_AT39_Begin = 21536;
+constexpr int VR_AT39_Frame = 21537;
+constexpr int VR_AT42_Begin = 21538;
+constexpr int VR_AT42_Frame = 21539;
+constexpr int VR_AT40_Next = 21540;
+constexpr int VR_AT40_ClearDrops = 21541;
+constexpr int VR_AT40_Begin = 21542;
+constexpr int VR_AT40_Frame = 21543;
+constexpr int VR_ARENA_Test_Frame = 21544;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -4261,32 +4429,33 @@ void ArrayGet_vr_at42_at (float __indexg)
 // vr_arena_test.qc:132
 void VR_AT_Save ()
 {
-	QCPP_ENTERF(21355, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT_Save, 1);
 	float i;
 	// for(i = 0; i < VR_AT_NCVARS; i++) { vr_at_keep[i] = cvar(VR_AT_CVARS[i].name); }
 	i = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(i < G->ad_RND_OFFSET)) break;
 		QBUILTIN(qb::cvar, (qc::ArrayGet_VR_AT_CVARS(i * 2.0f), F(OFS_RETURN)));
 		qc::ArraySet_vr_at_keep(i, F(OFS_RETURN));
 		i = i + 1.0f;
 	}
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:138
 void VR_AT_Restore ()
 {
-	QCPP_ENTERF(21356, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT_Restore, 1);
 	float i, t0;
 	// for(i = 0; i < VR_AT_NCVARS; i++) { cvar_set(VR_AT_CVARS[i].name, ftos(vr_at_keep[i])); }
 	i = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(i < G->ad_RND_OFFSET)) break;
 		qc::ArrayGet_VR_AT_CVARS(i * 2.0f);
 		t0 = F(OFS_RETURN);
@@ -4295,32 +4464,32 @@ void VR_AT_Restore ()
 		i = i + 1.0f;
 	}
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:146
 void VR_AT_SetSkill (float xSkill)
 {
-	QCPP_ENTERF(21357, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT_SetSkill, 2);
 	// cvar_set("skill", ftos(xSkill));
 	QBUILTIN(qb::ftos, xSkill);
 	QBUILTIN(qb::cvar_set, QSTR(51107, "skill"), F(OFS_RETURN));
 	// skill = xSkill;
 	G->skill = xSkill;
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:153
 void VR_AT_SetDefaults ()
 {
-	QCPP_ENTERF(21358, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT_SetDefaults, 1);
 	float i, t0;
 	// for(i = 0; i < VR_AT_NCVARS; i++)
 	i = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(i < G->ad_RND_OFFSET)) break;
 		// if(VR_AT_CVARS[i].value != "") { cvar_set(VR_AT_CVARS[i].name, VR_AT_CVARS[i].value); }
 		t0 = QCPP_SNE((qc::ArrayGet_VR_AT_CVARS((i * 2.0f) + 1.0f), I(OFS_RETURN)), QSTR(53425, ""));
@@ -4338,39 +4507,38 @@ void VR_AT_SetDefaults ()
 	// VR_AT_SetSkill(1); // (Normal, where the skill's factor is exactly 1: every family's own numbers mean the cvars)
 	qc::VR_AT_SetSkill(1.0f);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:162
 void VR_AT_Check (float ok, int what)
 {
-	QCPP_ENTERF(21359, 3);
+	const FnFrame frame (fnum::VR_AT_Check, 3);
 	// void(float ok, string what) VR_AT_Check = { VR_Test_Check(ok, what); }; // (`arena: FAIL <what>`)
 	qc::VR_Test_Check(ok, what);
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:167
 float VR_AT_Classic (float c)
 {
-	QCPP_ENTERF(21360, 4);
+	const FnFrame frame (fnum::VR_AT_Classic, 4);
 	// float(float c) VR_AT_Classic = { return c != 6 && c != 42; }
-	return QRET((c != 6.0f) && (c != 42.0f));
+	return (c != 6.0f) && (c != 42.0f);
 }
 
 // vr_arena_test.qc:168
 void VR_AT_DirBack ()
 {
-	QCPP_ENTERF(21361, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT_DirBack, 2);
 	// void() VR_AT_DirBack = { ar_dir = vr_at_dir0; }
 	G->ar_dir = G->vr_at_dir0;
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:171
 void VR_AT_End ()
 {
-	QCPP_ENTERF(21362, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT_End, 3);
 	// VR_Test_VerdictPart(sprintf("test %g over:", vr_at_case));
 	I(OFS_PARM0) = QSTR(72487, "test %g over:");
 	F(OFS_PARM1) = G->vr_at_case;
@@ -4391,13 +4559,13 @@ void VR_AT_End ()
 	// vr_at_case = 0;
 	G->vr_at_case = 0.0f;
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:185
 float VR_AT_CountKind (float xKind)
 {
-	QCPP_ENTERF(21363, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT_CountKind, 2);
 	float n, i;
 	bool t0;
 	// float n = 0;
@@ -4406,7 +4574,7 @@ float VR_AT_CountKind (float xKind)
 	i = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(i < G->ar_plan_n)) break;
 		t0 = (qc::ArrayGet_ar_plan_kind(i), F(OFS_RETURN)) == xKind;
 		if (t0)
@@ -4416,21 +4584,23 @@ float VR_AT_CountKind (float xKind)
 		i = i + 1.0f;
 	}
 	// return n;
-	return QRET(n);
+	return n;
 }
 
 // vr_arena_test.qc:192
 float VR_AT_IsHumanoid (float xKind)
 {
-	QCPP_ENTERF(21364, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT_IsHumanoid, 4);
 	// float(float xKind) VR_AT_IsHumanoid = { return xKind == AR_SP_GRUNT || xKind == AR_SP_ENFORCER; }
-	return QRET((xKind == G->cVR_OffHand) || (xKind == G->TRUE_));
+	return (xKind == G->cVR_OffHand) || (xKind == G->TRUE_);
 }
 
 // vr_arena_test.qc:196
 float VR_AT_HumanoidMaxTier ()
 {
-	QCPP_ENTERF(21365, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT_HumanoidMaxTier, 2);
 	float m, i, t, t0;
 	// float m = 0;
 	m = 0.0f;
@@ -4438,7 +4608,7 @@ float VR_AT_HumanoidMaxTier ()
 	i = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(i < G->ar_plan_n)) break;
 		// if(!VR_AT_IsHumanoid(ar_plan_kind[i])) { continue; }
 		t0 = qc::VR_AT_IsHumanoid((qc::ArrayGet_ar_plan_kind(i), F(OFS_RETURN)));
@@ -4462,13 +4632,14 @@ float VR_AT_HumanoidMaxTier ()
 		i = i + 1.0f;
 	}
 	// return m;
-	return QRET(m);
+	return m;
 }
 
 // vr_arena_test.qc:209
 float VR_AT_HumanoidCount ()
 {
-	QCPP_ENTERF(21366, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT_HumanoidCount, 2);
 	float n, i;
 	// float n = 0;
 	n = 0.0f;
@@ -4476,7 +4647,7 @@ float VR_AT_HumanoidCount ()
 	i = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(i < G->ar_plan_n)) break;
 		qc::ArrayGet_ar_plan_kind(i);
 		if (F(OFS_RETURN) == G->cVR_OffHand)
@@ -4486,13 +4657,14 @@ float VR_AT_HumanoidCount ()
 		i = i + 1.0f;
 	}
 	// return n;
-	return QRET(n);
+	return n;
 }
 
 // vr_arena_test.qc:217
 float VR_AT_BossCount ()
 {
-	QCPP_ENTERF(21367, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT_BossCount, 2);
 	float n, i;
 	bool t0;
 	// float n = 0;
@@ -4501,7 +4673,7 @@ float VR_AT_BossCount ()
 	i = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(i < G->ar_plan_n)) break;
 		t0 = (qc::ArrayGet_ar_plan_boss(i), F(OFS_RETURN)) != 0.0f;
 		if (t0)
@@ -4511,13 +4683,14 @@ float VR_AT_BossCount ()
 		i = i + 1.0f;
 	}
 	// return n;
-	return QRET(n);
+	return n;
 }
 
 // vr_arena_test.qc:226
 float VR_AT_GunCount (float xWid)
 {
-	QCPP_ENTERF(21368, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT_GunCount, 2);
 	float n, j, t0;
 	bool t1;
 	// float n = 0;
@@ -4526,7 +4699,7 @@ float VR_AT_GunCount (float xWid)
 	j = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(j < G->ar_plan_n)) break;
 		// if(VR_AT_IsHumanoid(ar_plan_kind[j]) && !ar_plan_boss[j] && ar_plan_gun[j] == xWid) { n = n + 1; }
 		t0 = qc::VR_AT_IsHumanoid((qc::ArrayGet_ar_plan_kind(j), F(OFS_RETURN)));
@@ -4548,13 +4721,14 @@ float VR_AT_GunCount (float xWid)
 		j = j + 1.0f;
 	}
 	// return n;
-	return QRET(n);
+	return n;
 }
 
 // vr_arena_test.qc:251
 float VR_AT_OffSchedule (float xWave)
 {
-	QCPP_ENTERF(21370, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT_OffSchedule, 2);
 	float t1 = F(87717); // (read before written on a path: the VM's slot)
 	float bad, j, i, ok;
 	bool t0;
@@ -4564,7 +4738,7 @@ float VR_AT_OffSchedule (float xWave)
 	j = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(j < G->ar_plan_n)) break;
 		// if(!VR_AT_IsHumanoid(ar_plan_kind[j]) || ar_plan_boss[j] || ar_plan_gun[j] == AR_FIST) { continue; }
 		t0 = !qc::VR_AT_IsHumanoid((qc::ArrayGet_ar_plan_kind(j), F(OFS_RETURN)));
@@ -4619,13 +4793,14 @@ float VR_AT_OffSchedule (float xWave)
 		j = j + 1.0f;
 	}
 	// return bad;
-	return QRET(bad);
+	return bad;
 }
 
 // vr_arena_test.qc:268
 float VR_AT_GunSum ()
 {
-	QCPP_ENTERF(21371, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT_GunSum, 2);
 	float s, i;
 	// float s = 0;
 	s = 0.0f;
@@ -4633,20 +4808,21 @@ float VR_AT_GunSum ()
 	i = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(i < G->ar_plan_n)) break;
 		qc::ArrayGet_ar_plan_gun(i);
 		s = s + (F(OFS_RETURN) * (i + 1.0f));
 		i = i + 1.0f;
 	}
 	// return s;
-	return QRET(s);
+	return s;
 }
 
 // vr_arena_test.qc:276
 void VR_AT_Plans ()
 {
-	QCPP_ENTERF(21372, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT_Plans, 2);
 	float i, w, fists, nailp, boss, tier3, anyboss, n13, t0;
 	int ternary;
 	bool t1;
@@ -4662,7 +4838,7 @@ void VR_AT_Plans ()
 	i = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(i < G->ar_plan_n)) break;
 		qc::ArrayGet_ar_plan_gun(i);
 		qc::VR_AT_Check(float(F(OFS_RETURN) == G->MGH_HORDE_SQUAD_CAT_ERROR_), QSTR(74199, "wave 1 unarmed"));
@@ -4682,7 +4858,7 @@ void VR_AT_Plans ()
 	i = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(i < G->ar_plan_n)) break;
 		// if(ar_plan_gun[i] == AR_FIST) { fists = fists + 1; }
 		qc::ArrayGet_ar_plan_gun(i);
@@ -4819,7 +4995,7 @@ void VR_AT_Plans ()
 	w = 1.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(w <= 24.0f)) break;
 		// VR_ARENA_Plan(w);
 		qc::VR_ARENA_Plan(w);
@@ -4892,7 +5068,7 @@ void VR_AT_Plans ()
 	w = 19.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(w <= 24.0f)) break;
 		// VR_ARENA_Plan(w);
 		qc::VR_ARENA_Plan(w);
@@ -4963,7 +5139,7 @@ void VR_AT_Plans ()
 	w = 1.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(w <= 20.0f)) break;
 		qc::VR_ARENA_Plan(w);
 		t0 = qc::VR_AT_BossCount() != 0.0f;
@@ -5067,38 +5243,39 @@ void VR_AT_Plans ()
 	F(OFS_RETURN) = qc::VR_AT_GunSum();
 	qc::VR_AT_Check(float(float(G->vr_at_a[0] == F(OFS_RETURN)) && float(n13 == G->ar_plan_n)), QSTR(74269, "a wave re-planned is the same wave"));
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:454
 float VR_AT_InUse (int xEnt)
 {
-	QCPP_ENTERF(21373, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT_InUse, 4);
 	int e;
 	// entity e = findflags(world, ar_slot, xEnt.ar_slot);
 	e = QBUILTINI(qb::findflags, G->world, fld::ar_slot, E(xEnt)->ar_slot);
 	// while(e)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// if(e == xEnt) { return TRUE; }
 		if (e == xEnt)
 		{
-			return QRET(G->TRUE_);
+			return G->TRUE_;
 		}
 		// e = findflags(e, ar_slot, xEnt.ar_slot);
 		e = QBUILTINI(qb::findflags, e, fld::ar_slot, E(xEnt)->ar_slot);
 	}
 	// }
 	// return FALSE;
-	return QRET(0.0f);
+	return 0.0f;
 }
 
 // vr_arena_test.qc:465
 void VR_AT_HookCheck ()
 {
-	QCPP_ENTERF(21374, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT_HookCheck, 6);
 	float wave0, score0, kills0;
 	int save, mgr0, dummy, body, foe, holder, held0, t0;
 	// entity save = self;
@@ -5127,11 +5304,11 @@ void VR_AT_HookCheck ()
 	// self = dummy;
 	G->self = dummy;
 	// dummy.classname = "monster_army";
-	QSETI(dummy, fld::classname, 752601, QSTR(53651, "monster_army"));
+	Ent (dummy).set (&qfields::classname, QSTR(53651, "monster_army"));
 	// dummy.ar_slot = 3;
-	QSETF(dummy, fld::ar_slot, 752603, 3.0f);
+	Ent (dummy).set (&qfields::ar_slot, 3.0f);
 	// dummy.ar_tier = 2;
-	QSETF(dummy, fld::ar_tier, 752605, 2.0f);
+	Ent (dummy).set (&qfields::ar_tier, 2.0f);
 	// VR_ARENA_MonsterDie();
 	qc::VR_ARENA_MonsterDie();
 	// VR_AT_Check(ar_score == 200, "a second rung fall is scored 200");
@@ -5147,9 +5324,9 @@ void VR_AT_HookCheck ()
 	// VR_AT_Check(ar_score == 200 && ar_kills == 1, "the same fall is not scored twice");
 	qc::VR_AT_Check(float(float(G->ar_score == 200.0f) && float(G->ar_kills == 1.0f)), QSTR(74274, "the same fall is not scored twice"));
 	// dummy.ar_slot = 3;
-	QSETF(dummy, fld::ar_slot, 752628, 3.0f);
+	Ent (dummy).set (&qfields::ar_slot, 3.0f);
 	// dummy.ar_tier = 2 + AR_BOSS_MARK;
-	QSETF(dummy, fld::ar_tier, 752630, 10.0f);
+	Ent (dummy).set (&qfields::ar_tier, 10.0f);
 	// VR_ARENA_MonsterDie();
 	qc::VR_ARENA_MonsterDie();
 	// VR_AT_Check(ar_score == 1000, "a boss fall is scored four of its tier");
@@ -5157,17 +5334,17 @@ void VR_AT_HookCheck ()
 	// entity body = spawn();
 	body = QBUILTINI(qb::spawn);
 	// body.classname = "monster_army";
-	QSETI(body, fld::classname, 752638, QSTR(53651, "monster_army"));
+	Ent (body).set (&qfields::classname, QSTR(53651, "monster_army"));
 	// body.ar_slot = -1;
-	QSETF(body, fld::ar_slot, 752640, -1.0f);
+	Ent (body).set (&qfields::ar_slot, -1.0f);
 	// entity foe = spawn();
 	foe = QBUILTINI(qb::spawn);
 	// foe.classname = "monster_army";
-	QSETI(foe, fld::classname, 752644, QSTR(53651, "monster_army"));
+	Ent (foe).set (&qfields::classname, QSTR(53651, "monster_army"));
 	// foe.ar_slot = 5;
-	QSETF(foe, fld::ar_slot, 752646, 5.0f);
+	Ent (foe).set (&qfields::ar_slot, 5.0f);
 	// foe.health = 30;
-	QSETF(foe, fld::health, 752648, 30.0f);
+	Ent (foe).set (&qfields::health, 30.0f);
 	// entity holder = VR_PlayerAlive();
 	holder = qc::VR_PlayerAlive();
 	// entity held0 = world;
@@ -5177,7 +5354,7 @@ void VR_AT_HookCheck ()
 	{
 		held0 = E(holder)->mainhand_held;
 		qc::VR_Hand_Take(holder, G->TRUE_, foe);
-		QSETI(foe, fld::carry_player, 752659, holder);
+		Ent (foe).set (&qfields::carry_player, holder);
 	}
 	// VR_ARENA_ClearField(5);
 	qc::VR_ARENA_ClearField(5.0f);
@@ -5223,13 +5400,13 @@ void VR_AT_HookCheck ()
 	// ar_kills = kills0;
 	G->ar_kills = kills0;
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:534
 void VR_AT2_Begin ()
 {
-	QCPP_ENTERF(21375, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT2_Begin, 1);
 	// if(!ar_mgr) { VR_AT_Check(FALSE, "test 2 needs the arena on (vr_arena 1)"); VR_AT_End(); return; }
 	if (!G->ar_mgr)
 	{
@@ -5237,7 +5414,7 @@ void VR_AT2_Begin ()
 		I(OFS_PARM1) = QSTR(74279, "test 2 needs the arena on (vr_arena 1)");
 		QCPP_CALL(752708, 2, qct::VR_AT_Check);
 		QCPP_CALL(752709, 0, qct::VR_AT_End);
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// cvar_set("vr_arena_max_alive", "2"); // (the field's cap, small enough for the waves to have to respect it)
 	I(OFS_PARM0) = QSTR(51575, "vr_arena_max_alive");
@@ -5249,27 +5426,27 @@ void VR_AT2_Begin ()
 	I(OFS_PARM0) = QSTR(74280, "arena: test 2 waves\n");
 	QCPP_BUILTIN(752716, 1, 22); // dprint
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:545
 float VR_AT_KillOne (float xWave)
 {
-	QCPP_ENTERF(21376, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT_KillOne, 1);
 	int p, e, next;
 	// entity p = VR_PlayerAlive();
 	p = qc::VR_PlayerAlive();
 	// if(p == world) { return 0; }
 	if (p == G->world)
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// entity e = findflags(world, ar_slot, xWave);
 	e = QBUILTINI(qb::findflags, G->world, fld::ar_slot, xWave);
 	// while(e)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// entity next = findflags(e, ar_slot, xWave);
 		next = QBUILTINI(qb::findflags, e, fld::ar_slot, xWave);
@@ -5279,20 +5456,21 @@ float VR_AT_KillOne (float xWave)
 			// T_Damage(e, p, p, e.health + 100);
 			qc::T_Damage(e, p, p, E(e)->health + 100.0f);
 			// return 1;
-			return QRET(1.0f);
+			return 1.0f;
 		}
 		// e = next;
 		e = next;
 	}
 	// }
 	// return 0;
-	return QRET(0.0f);
+	return 0.0f;
 }
 
 // vr_arena_test.qc:564
 void VR_AT2_Frame ()
 {
-	QCPP_ENTERF(21377, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT2_Frame, 1);
 	float t1 = F(87717); // (read before written on a path: the VM's slot)
 	float armed, fists, up, kits, got, t0;
 	int e, p, d, it;
@@ -5303,7 +5481,7 @@ void VR_AT2_Frame ()
 	{
 		qc::VR_AT_Check(G->cVR_OffHand, QSTR(74281, "test 2 needs a player in the map"));
 		qc::VR_AT_End();
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_at_step == 0) // (wave 1: its foes, all of them unarmed grunts)
 	if (G->vr_at_step == 0.0f)
@@ -5311,7 +5489,7 @@ void VR_AT2_Frame ()
 		// if(ar_wave < 1 || ar_plan_live < ar_plan_n) { return; }
 		if ((G->ar_wave < 1.0f) || (G->ar_plan_live < G->ar_plan_n))
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// float armed = 0;
 		armed = 0.0f;
@@ -5324,7 +5502,7 @@ void VR_AT2_Frame ()
 		// while(e)
 		for (;;)
 		{
-			QCPP_LOOP(1);
+			frame.loop (1);
 			if (!e) break;
 			// if(e.health > 0)
 			if (E(e)->health > 0.0f)
@@ -5365,7 +5543,7 @@ void VR_AT2_Frame ()
 		// vr_at_until = time + 60;
 		G->vr_at_until = G->time + 60.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_at_step == 1) // (one fall: the score's path through combat.qc)
 	if (G->vr_at_step == 1.0f)
@@ -5374,14 +5552,14 @@ void VR_AT2_Frame ()
 		t0 = qc::VR_AT_KillOne(1.0f);
 		if (!QI(t0))
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// vr_at_step = 2;
 		G->vr_at_step = 2.0f;
 		// vr_at_until = time + 60;
 		G->vr_at_until = G->time + 60.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_at_step == 2) // (that fall was scored the way the arena says)
 	if (G->vr_at_step == 2.0f)
@@ -5391,7 +5569,7 @@ void VR_AT2_Frame ()
 		// while(d) // (what the blow left behind, so a miss here says where it went)
 		for (;;)
 		{
-			QCPP_LOOP(1);
+			frame.loop (1);
 			if (!d) break;
 			// d.health, d.ar_slot, d.ar_tier, d.takedamage, d.classname));
 			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(74287, "arena: t2 foe health %g slot %g tier %g takedamage %g class ..."), E(d)->health, E(d)->ar_slot, E(d)->ar_tier, E(d)->takedamage, QF(E(d)->classname)));
@@ -5409,7 +5587,7 @@ void VR_AT2_Frame ()
 		// vr_at_step = 3;
 		G->vr_at_step = 3.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_at_step == 3) // (the rest of the wave goes: its clear drops the medkits)
 	if (G->vr_at_step == 3.0f)
@@ -5426,7 +5604,7 @@ void VR_AT2_Frame ()
 			// while(it) { kits = kits + 1; it = findflags(it, ar_drop, 1); }
 			for (;;)
 			{
-				QCPP_LOOP(1);
+				frame.loop (1);
 				if (!it) break;
 				kits = kits + 1.0f;
 				it = QBUILTINI(qb::findflags, it, fld::ar_drop, 1.0f);
@@ -5444,7 +5622,7 @@ void VR_AT2_Frame ()
 			G->vr_at_until = G->time + 60.0f;
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_at_step == 4) // (wave 2: the ladder's next rung, a nail pistol)
 	if (G->vr_at_step == 4.0f)
@@ -5452,7 +5630,7 @@ void VR_AT2_Frame ()
 		// if(ar_plan_live < ar_plan_n) { return; }
 		if (G->ar_plan_live < G->ar_plan_n)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// float got = 0;
 		got = 0.0f;
@@ -5461,7 +5639,7 @@ void VR_AT2_Frame ()
 		// while(e)
 		for (;;)
 		{
-			QCPP_LOOP(1);
+			frame.loop (1);
 			if (!e) break;
 			// if(e.health > 0 && e.vr_ag_code == WID_NAILPISTOL) { got = 1; }
 			t0 = E(e)->health > 0.0f;
@@ -5486,16 +5664,16 @@ void VR_AT2_Frame ()
 		// VR_AT_End();
 		qc::VR_AT_End();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:666
 void VR_AT3_Begin ()
 {
-	QCPP_ENTERF(21378, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT3_Begin, 1);
 	// if(!ar_mgr) { VR_AT_Check(FALSE, "test 3 needs the arena on (vr_arena 1)"); VR_AT_End(); return; }
 	if (!G->ar_mgr)
 	{
@@ -5503,7 +5681,7 @@ void VR_AT3_Begin ()
 		I(OFS_PARM1) = QSTR(74296, "test 3 needs the arena on (vr_arena 1)");
 		QCPP_CALL(752941, 2, qct::VR_AT_Check);
 		QCPP_CALL(752942, 0, qct::VR_AT_End);
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// VR_ARENA_FastForward(5);
 	F(OFS_PARM0) = 5.0f;
@@ -5514,13 +5692,13 @@ void VR_AT3_Begin ()
 	I(OFS_PARM0) = QSTR(74297, "arena: test 3 boss\n");
 	QCPP_BUILTIN(752948, 1, 22); // dprint
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:674
 void VR_AT3_Frame ()
 {
-	QCPP_ENTERF(21379, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT3_Frame, 2);
 	float t1 = F(87717); // (read before written on a path: the VM's slot)
 	float ib, t0;
 	int boss, e;
@@ -5530,7 +5708,7 @@ void VR_AT3_Frame ()
 		// if(ar_wave < 5) { return; }
 		if (G->ar_wave < 5.0f)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// entity boss = world;
 		boss = G->world;
@@ -5539,7 +5717,7 @@ void VR_AT3_Frame ()
 		// while(e)
 		for (;;)
 		{
-			QCPP_LOOP(1);
+			frame.loop (1);
 			if (!e) break;
 			// if(e.health > 0 && e.ar_tier >= AR_BOSS_MARK) { boss = e; }
 			t0 = E(e)->health > 0.0f;
@@ -5558,7 +5736,7 @@ void VR_AT3_Frame ()
 		// if(!boss) { return; } // (it comes in halfway through its wave, after the opening burst and its warning)
 		if (!boss)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_AT_Check(ar_wave == 5, "the arena jumped to its boss wave");
 		qc::VR_AT_Check(float(G->ar_wave == 5.0f), QSTR(74298, "the arena jumped to its boss wave"));
@@ -5567,7 +5745,7 @@ void VR_AT3_Frame ()
 		// while(ib < ar_plan_n && !ar_plan_boss[ib]) { ib = ib + 1; }
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			frame.loop (2);
 			t0 = ib < G->ar_plan_n;
 			if (QI(t0))
 			{
@@ -5603,31 +5781,32 @@ void VR_AT3_Frame ()
 		// VR_AT_End();
 		qc::VR_AT_End();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:712
 float VR_AT_FloorUnder (glm::vec3 p)
 {
-	QCPP_ENTERF(21380, 7);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT_FloorUnder, 7);
 	// traceline(p + '0 0 4', p + '0 0 -600', TRUE, world); // (TRUE: its own foes are not what is being looked for)
 	QBUILTIN(qb::traceline, p + glm::vec3(0.0f, 0.0f, 4.0f), p + glm::vec3(0.0f, 0.0f, -600.0f), G->TRUE_, G->world);
 	// if(trace_allsolid || trace_startsolid || trace_fraction >= 1) { return 9999; }
 	if ((G->trace_allsolid || G->trace_startsolid) || (G->trace_fraction >= 1.0f))
 	{
-		return QRET(9999.0f);
+		return 9999.0f;
 	}
 	// return p_z - trace_endpos_z;
-	return QRET(p.z - G->trace_endpos.z);
+	return p.z - G->trace_endpos.z;
 }
 
 // vr_arena_test.qc:719
 void VR_AT4_Begin ()
 {
-	QCPP_ENTERF(21381, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT4_Begin, 1);
 	// if(!ar_mgr) { VR_AT_Check(FALSE, "test 4 needs the arena on (vr_arena 1)"); VR_AT_End(); return; }
 	if (!G->ar_mgr)
 	{
@@ -5635,7 +5814,7 @@ void VR_AT4_Begin ()
 		I(OFS_PARM1) = QSTR(74307, "test 4 needs the arena on (vr_arena 1)");
 		QCPP_CALL(753051, 2, qct::VR_AT_Check);
 		QCPP_CALL(753052, 0, qct::VR_AT_End);
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// vr_at_step = 0;
 	G->vr_at_step = 0.0f;
@@ -5645,13 +5824,13 @@ void VR_AT4_Begin ()
 	I(OFS_PARM0) = QSTR(74308, "arena: t4 places\n");
 	QCPP_BUILTIN(753057, 1, 22); // dprint
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:727
 void VR_AT4_Frame ()
 {
-	QCPP_ENTERF(21382, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT4_Frame, 2);
 	float t10 = F(87717); // (read before written on a path: the VM's slot)
 	float ground, high, fg, fh, nfoes, ntilted, t0;
 	int dummy, f;
@@ -5662,7 +5841,7 @@ void VR_AT4_Frame ()
 		// if(ar_wave < 1) { return; }
 		if (G->ar_wave < 1.0f)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// float ground = VR_ARENA_SpotCount(1);
 		ground = qc::VR_ARENA_SpotCount(1.0f);
@@ -5699,13 +5878,13 @@ void VR_AT4_Frame ()
 		// entity dummy = spawn();
 		dummy = QBUILTINI(qb::spawn);
 		// dummy.classname = "arena_test_place";
-		QSETI(dummy, fld::classname, 753125, QSTR(74317, "arena_test_place"));
+		Ent (dummy).set (&qfields::classname, QSTR(74317, "arena_test_place"));
 		// dummy.origin = g;
-		QSETV3(dummy, fld::origin, 753127, g_);
+		Ent (dummy).set (&qfields::origin, g_);
 		// dummy.health = 1; // (a place only counts as held while something live is standing on it)
-		QSETF(dummy, fld::health, 753129, 1.0f);
+		Ent (dummy).set (&qfields::health, 1.0f);
 		// dummy.ar_slot = ar_wave;
-		QSETF(dummy, fld::ar_slot, 753131, G->ar_wave);
+		Ent (dummy).set (&qfields::ar_slot, G->ar_wave);
 		// vector next = VR_ARENA_SpawnPlace(0);
 		next = qc::VR_ARENA_SpawnPlace(0.0f);
 		// dprint(sprintf("arena: t4 past a taken place: %g %g %g\n", next_x, next_y, next_z));
@@ -5719,7 +5898,7 @@ void VR_AT4_Frame ()
 		// vr_at_step = 1;
 		G->vr_at_step = 1.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// float nfoes = 0;
 	nfoes = 0.0f;
@@ -5730,7 +5909,7 @@ void VR_AT4_Frame ()
 	// while(f)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!f) break;
 		// if(f.ar_slot > 0 && f.health > 0 && (f.flags & FL_MONSTER))
 		t0 = E(f)->ar_slot > 0.0f;
@@ -5769,7 +5948,7 @@ void VR_AT4_Frame ()
 	t0 = nfoes < qbi::min_(2.0f, G->ar_plan_n);
 	if (QI(t0))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// dprint(sprintf("arena: t4 foes in the field %g, tilted %g\n", nfoes, ntilted));
 	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(74322, "arena: t4 foes in the field %g, tilted %g\n"), nfoes, ntilted));
@@ -5778,25 +5957,26 @@ void VR_AT4_Frame ()
 	// VR_AT_End();
 	qc::VR_AT_End();
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:806
 float VR_AT5_Factor ()
 {
-	QCPP_ENTERF(21383, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT5_Factor, 4);
 	// float() VR_AT5_Factor = { return VR_ARENA_Skill(VR_AT5_EASY, VR_AT5_HARD, VR_AT5_NIGHTMARE); }
 	F(OFS_PARM0) = G->VR_BLADE_FROM_AXE_;
 	F(OFS_PARM1) = G->VR_MELEE_ARM_;
 	F(OFS_PARM2) = G->VR_MELEE_GUN_LAND_;
 	QCPP_CALL(753216, 3, qct::VR_ARENA_Skill);
-	return QRET(F(OFS_RETURN));
+	return F(OFS_RETURN);
 }
 
 // vr_arena_test.qc:811
 void VR_AT5_FactorAt (float xImpact, float xEasy, float xHard, float xNight, int xWhat)
 {
-	QCPP_ENTERF(21384, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT5_FactorAt, 2);
 	float sk, t0;
 	// cvar_set("vr_arena_skill_impact", ftos(xImpact));
 	QBUILTIN(qb::ftos, xImpact);
@@ -5825,7 +6005,7 @@ void VR_AT5_FactorAt (float xImpact, float xEasy, float xHard, float xNight, int
 	sk = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(sk <= 3.0f)) break;
 		// VR_AT_SetSkill(sk);
 		qc::VR_AT_SetSkill(sk);
@@ -5837,28 +6017,29 @@ void VR_AT5_FactorAt (float xImpact, float xEasy, float xHard, float xNight, int
 		sk = sk + 1.0f;
 	}
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:828
 float VR_AT5_PlanSize (float xWave)
 {
-	QCPP_ENTERF(21385, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT5_PlanSize, 2);
 	// float(float xWave) VR_AT5_PlanSize = { VR_ARENA_Plan(xWave); return ar_plan_n; }
 	qc::VR_ARENA_Plan(xWave);
-	return QRET(G->ar_plan_n);
+	return G->ar_plan_n;
 }
 
 // vr_arena_test.qc:832
 void VR_AT5_PlanSizes (float xWave, float xEasy, float xNormal, float xHard, float xNight, int xWhat)
 {
-	QCPP_ENTERF(21386, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT5_PlanSizes, 1);
 	float sk, want, ternary, ternary_77508, ternary_77509, got, t0;
 	// for(sk = 0; sk <= 3; sk++)
 	sk = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(sk <= 3.0f)) break;
 		// float want = sk == 0 ? xEasy : sk == 1 ? xNormal : sk == 2 ? xHard : xNight;
 		if (sk == 0.0f)
@@ -5902,13 +6083,13 @@ void VR_AT5_PlanSizes (float xWave, float xEasy, float xNormal, float xHard, flo
 	// VR_AT_SetSkill(1);
 	qc::VR_AT_SetSkill(1.0f);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:848
 void VR_AT5_Caps (float xKnob, float xEasy, float xNormal, float xHard, float xNight)
 {
-	QCPP_ENTERF(21387, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT5_Caps, 2);
 	float sk, want, ternary, ternary_77507, ternary_77508, got, t0;
 	// cvar_set("vr_arena_max_alive", ftos(xKnob));
 	QBUILTIN(qb::ftos, xKnob);
@@ -5917,7 +6098,7 @@ void VR_AT5_Caps (float xKnob, float xEasy, float xNormal, float xHard, float xN
 	sk = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(sk <= 3.0f)) break;
 		// float want = sk == 0 ? xEasy : sk == 1 ? xNormal : sk == 2 ? xHard : xNight;
 		if (sk == 0.0f)
@@ -5965,19 +6146,19 @@ void VR_AT5_Caps (float xKnob, float xEasy, float xNormal, float xHard, float xN
 	// VR_AT_SetSkill(1);
 	qc::VR_AT_SetSkill(1.0f);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:868
 void VR_AT5_Gate (float xGate, float xEasy, float xNormal, float xHard, float xNight, int xWhat)
 {
-	QCPP_ENTERF(21388, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT5_Gate, 1);
 	float sk, want, ternary, ternary_77508, ternary_77509, got, t0;
 	// for(sk = 0; sk <= 3; sk++)
 	sk = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(sk <= 3.0f)) break;
 		// float want = sk == 0 ? xEasy : sk == 1 ? xNormal : sk == 2 ? xHard : xNight;
 		if (sk == 0.0f)
@@ -6021,13 +6202,13 @@ void VR_AT5_Gate (float xGate, float xEasy, float xNormal, float xHard, float xN
 	// VR_AT_SetSkill(1);
 	qc::VR_AT_SetSkill(1.0f);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:883
 float VR_AT5_Unarmed ()
 {
-	QCPP_ENTERF(21389, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT5_Unarmed, 2);
 	float n, i, t0;
 	bool t1;
 	// float n = 0;
@@ -6036,7 +6217,7 @@ float VR_AT5_Unarmed ()
 	i = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(i < G->ar_plan_n)) break;
 		// if(VR_AT_IsHumanoid(ar_plan_kind[i]) && ar_plan_gun[i] == AR_FIST) { n = n + 1; }
 		t0 = qc::VR_AT_IsHumanoid((qc::ArrayGet_ar_plan_kind(i), F(OFS_RETURN)));
@@ -6054,13 +6235,14 @@ float VR_AT5_Unarmed ()
 		i = i + 1.0f;
 	}
 	// return n;
-	return QRET(n);
+	return n;
 }
 
 // vr_arena_test.qc:896
 void VR_AT5_Early ()
 {
-	QCPP_ENTERF(21390, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT5_Early, 2);
 	float e, ew, n, nw, h, m, mw;
 	bool t0, t1;
 	// VR_AT_SetSkill(0); float e = VR_ARENA_EarlyUnarmed(); float ew = VR_ARENA_WaveAdj(4);
@@ -6111,13 +6293,13 @@ void VR_AT5_Early ()
 	// VR_AT_SetSkill(1);
 	qc::VR_AT_SetSkill(1.0f);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:922
 void VR_AT5_Bestiary ()
 {
-	QCPP_ENTERF(21391, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT5_Bestiary, 2);
 	float t1 = F(87717); // (read before written on a path: the VM's slot)
 	bool t0;
 	// VR_AT_SetSkill(1);
@@ -6293,13 +6475,13 @@ void VR_AT5_Bestiary ()
 	// VR_AT_SetSkill(1);
 	qc::VR_AT_SetSkill(1.0f);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:954
 void VR_AT5_ObeyGates (float xSkill)
 {
-	QCPP_ENTERF(21392, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT5_ObeyGates, 5);
 	float t1 = F(87717); // (read before written on a path: the VM's slot)
 	float w, seen2, seen3, first2, g2, g3, gd, go, gf, gh, t0;
 	// float seen2 = 0;
@@ -6326,7 +6508,7 @@ void VR_AT5_ObeyGates (float xSkill)
 	w = 1.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(w <= 34.0f)) break;
 		// VR_ARENA_Plan(w);
 		qc::VR_ARENA_Plan(w);
@@ -6407,13 +6589,13 @@ void VR_AT5_ObeyGates (float xSkill)
 	// VR_AT_SetSkill(1);
 	qc::VR_AT_SetSkill(1.0f);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:1000
 float VR_AT5_PlanBosses (float xWave)
 {
-	QCPP_ENTERF(21393, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT5_PlanBosses, 3);
 	float n, i;
 	bool t0;
 	// float n = 0;
@@ -6424,7 +6606,7 @@ float VR_AT5_PlanBosses (float xWave)
 	i = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(i < G->ar_plan_n)) break;
 		t0 = (qc::ArrayGet_ar_plan_boss(i), F(OFS_RETURN)) != 0.0f;
 		if (t0)
@@ -6434,13 +6616,14 @@ float VR_AT5_PlanBosses (float xWave)
 		i = i + 1.0f;
 	}
 	// return n;
-	return QRET(n);
+	return n;
 }
 
 // vr_arena_test.qc:1010
 void VR_AT5_BossPlan (float xWave, float xSkill, float xWant, int xWhat)
 {
-	QCPP_ENTERF(21394, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT5_BossPlan, 2);
 	float got, sz, t0;
 	// VR_AT_SetSkill(xSkill);
 	qc::VR_AT_SetSkill(xSkill);
@@ -6461,19 +6644,19 @@ void VR_AT5_BossPlan (float xWave, float xSkill, float xWant, int xWhat)
 	// VR_AT_SetSkill(1);
 	qc::VR_AT_SetSkill(1.0f);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:1022
 void VR_AT5_Bosses ()
 {
-	QCPP_ENTERF(21395, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT5_Bosses, 1);
 	float sk, wantEvery, wantTwice, ternary, ternary_77503, want1, want2, ternary_77506, ternary_77507, ternary_77508, ternary_77509, ternary_77510, ternary_77511, t0, t1;
 	// for(sk = 0; sk <= 3; sk++)
 	sk = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(sk <= 3.0f)) break;
 		// VR_AT_SetSkill(sk);
 		qc::VR_AT_SetSkill(sk);
@@ -6540,7 +6723,7 @@ void VR_AT5_Bosses ()
 	sk = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(sk <= 3.0f)) break;
 		// VR_AT_SetSkill(sk);
 		qc::VR_AT_SetSkill(sk);
@@ -6559,7 +6742,7 @@ void VR_AT5_Bosses ()
 	sk = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(sk <= 3.0f)) break;
 		// VR_AT_SetSkill(sk);
 		qc::VR_AT_SetSkill(sk);
@@ -6622,7 +6805,7 @@ void VR_AT5_Bosses ()
 	sk = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(sk <= 3.0f)) break;
 		// VR_AT_SetSkill(sk);
 		qc::VR_AT_SetSkill(sk);
@@ -6700,7 +6883,7 @@ void VR_AT5_Bosses ()
 	sk = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(sk <= 3.0f)) break;
 		// VR_AT_SetSkill(sk);
 		qc::VR_AT_SetSkill(sk);
@@ -6743,13 +6926,13 @@ void VR_AT5_Bosses ()
 	// VR_AT_SetSkill(1);
 	qc::VR_AT_SetSkill(1.0f);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:1129
 float VR_AT5_ArmourGap ()
 {
-	QCPP_ENTERF(21396, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT5_ArmourGap, 2);
 	float first, w, t0;
 	// float first = 0;
 	first = 0.0f;
@@ -6757,7 +6940,7 @@ float VR_AT5_ArmourGap ()
 	w = 1.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(w <= 24.0f)) break;
 		// if(!VR_ARENA_ArmourKind(w)) { continue; }
 		t0 = qc::VR_ARENA_ArmourKind(w);
@@ -6772,19 +6955,20 @@ float VR_AT5_ArmourGap ()
 		}
 		else
 		{
-			return QRET(w - first);
+			return w - first;
 			// }
 		}
 		w = w + 1.0f;
 	}
 	// return 0;
-	return QRET(0.0f);
+	return 0.0f;
 }
 
 // vr_arena_test.qc:1143
 float VR_AT5_OfferDupes (float xWave)
 {
-	QCPP_ENTERF(21397, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT5_OfferDupes, 3);
 	float dup, i, j, t0;
 	// float dup = 0;
 	dup = 0.0f;
@@ -6794,13 +6978,13 @@ float VR_AT5_OfferDupes (float xWave)
 	i = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(i < G->ark_offer_n)) break;
 		// for(j = i + 1; j < ark_offer_n; j++) { if(ark_offer_bit[i] == ark_offer_bit[j]) { dup = dup + 1; } }
 		j = i + 1.0f;
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			frame.loop (2);
 			if (!(j < G->ark_offer_n)) break;
 			qc::ArrayGet_ark_offer_bit(i);
 			t0 = F(OFS_RETURN);
@@ -6815,20 +6999,21 @@ float VR_AT5_OfferDupes (float xWave)
 		i = i + 1.0f;
 	}
 	// return dup;
-	return QRET(dup);
+	return dup;
 }
 
 // vr_arena_test.qc:1159
 void VR_AT5_Supplies ()
 {
-	QCPP_ENTERF(21398, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT5_Supplies, 1);
 	float t1 = F(77520); // (read before written on a path: the VM's slot)
 	float sk, want, ternary, ternary_77502, ternary_77503, ternary_77504, ternary_77505, ternary_77506, ternary_77507, ternary_77508, ternary_77509, ternary_77510, ternary_77511, ternary_77512, ternary_77513, ternary_77514, ternary_77515, ternary_77516, ternary_77517, ternary_77518, t0, t2, t3;
 	// for(sk = 0; sk <= 3; sk++)
 	sk = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(sk <= 3.0f)) break;
 		// VR_AT_SetSkill(sk);
 		qc::VR_AT_SetSkill(sk);
@@ -7073,7 +7258,7 @@ void VR_AT5_Supplies ()
 	sk = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(sk <= 3.0f)) break;
 		// VR_AT_SetSkill(sk);
 		qc::VR_AT_SetSkill(sk);
@@ -7088,7 +7273,7 @@ void VR_AT5_Supplies ()
 	sk = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(sk <= 3.0f)) break;
 		// VR_AT_SetSkill(sk);
 		qc::VR_AT_SetSkill(sk);
@@ -7110,7 +7295,7 @@ void VR_AT5_Supplies ()
 	sk = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(sk <= 3.0f)) break;
 		// VR_AT_SetSkill(sk);
 		qc::VR_AT_SetSkill(sk);
@@ -7162,7 +7347,7 @@ void VR_AT5_Supplies ()
 	sk = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(sk <= 3.0f)) break;
 		// VR_AT_SetSkill(sk);
 		qc::VR_AT_SetSkill(sk);
@@ -7182,13 +7367,13 @@ void VR_AT5_Supplies ()
 	// VR_AT_SetDefaults(); // (the knobs back to their defaults, the skill back to Normal)
 	qc::VR_AT_SetDefaults();
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:1259
 void VR_AT5_BossWave ()
 {
-	QCPP_ENTERF(21399, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT5_BossWave, 1);
 	// if(!ar_mgr)
 	if (!G->ar_mgr)
 	{
@@ -7199,7 +7384,7 @@ void VR_AT5_BossWave ()
 		// VR_AT_End();
 		QCPP_CALL(754757, 0, qct::VR_AT_End);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// VR_AT_SetSkill(3);
 	F(OFS_PARM0) = 3.0f;
@@ -7221,7 +7406,6 @@ void VR_AT5_BossWave ()
 	I(OFS_PARM0) = QSTR(74437, "arena: t5 boss wave (Nightmare)\n");
 	QCPP_BUILTIN(754771, 1, 22); // dprint
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:1275
@@ -7238,7 +7422,8 @@ static float VR_AT5_PlanBulk (int b)
 
 void VR_AT5_Frame ()
 {
-	QCPP_ENTERF(21400, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT5_Frame, 5);
 	float t1 = F(87717); // (read before written on a path: the VM's slot)
 	float n, hi, lo, t0;
 	int boss1, boss2, e;
@@ -7251,19 +7436,19 @@ void VR_AT5_Frame ()
 	// if(vr_at_step != 1) { return; }
 	if (G->vr_at_step != 1.0f)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(ar_wave < 5) { return; } // (its jump has not landed yet)
 	if (G->ar_wave < 5.0f)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// e = findflags(world, ar_slot, 5);
 	e = QBUILTINI(qb::findflags, G->world, fld::ar_slot, 5.0f);
 	// while(e)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// if(e.health > 0 && e.ar_tier >= AR_BOSS_MARK)
 		t0 = E(e)->health > 0.0f;
@@ -7293,7 +7478,7 @@ void VR_AT5_Frame ()
 	// if(n < 2) { return; } // (its second big one comes a beat after the first)
 	if (n < 2.0f)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// VR_AT_Check(n == 2, sprintf("a Nightmare boss wave has its two big ones in the field (%g)", n));
 	t0 = n == 2.0f;
@@ -7333,13 +7518,13 @@ void VR_AT5_Frame ()
 	// VR_AT_End();
 	qc::VR_AT_End();
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:1317
 void VR_AT5_Scaling ()
 {
-	QCPP_ENTERF(21401, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT5_Scaling, 2);
 	float w, w1easy, w1norm, w1night, t0;
 	bool t1;
 	// VR_AT_SetSkill(0); float w1easy = VR_AT5_PlanSize(1);
@@ -7376,7 +7561,7 @@ void VR_AT5_Scaling ()
 	w = 1.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(w <= 40.0f)) break;
 		// VR_AT_SetSkill(3);
 		qc::VR_AT_SetSkill(3.0f);
@@ -7422,7 +7607,7 @@ void VR_AT5_Scaling ()
 	w = 1.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(w <= 20.0f)) break;
 		// VR_ARENA_Plan(w);
 		qc::VR_ARENA_Plan(w);
@@ -7503,13 +7688,13 @@ void VR_AT5_Scaling ()
 	// VR_AT_SetSkill(1);
 	qc::VR_AT_SetSkill(1.0f);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:1395
 void VR_AT5_Begin ()
 {
-	QCPP_ENTERF(21402, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT5_Begin, 3);
 	float soft, hard, worst;
 	bool t0;
 	// cvar_set("vr_arena_skill_impact", "1");
@@ -7591,13 +7776,13 @@ void VR_AT5_Begin ()
 	// VR_AT5_BossWave();
 	qc::VR_AT5_BossWave();
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:1456
 float VR_AT_LyingBodies ()
 {
-	QCPP_ENTERF(21403, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT_LyingBodies, 5);
 	float n;
 	int e;
 	// float n = 0;
@@ -7607,19 +7792,20 @@ float VR_AT_LyingBodies ()
 	// while(e) { n = n + VR_ARENA_BodyLies(e); e = findflags(e, ar_expiring, 1); }
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		n = n + qc::VR_ARENA_BodyLies(e);
 		e = QBUILTINI(qb::findflags, e, fld::ar_expiring, 1.0f);
 	}
 	// return n;
-	return QRET(n);
+	return n;
 }
 
 // vr_arena_test.qc:1465
 float VR_AT_FoeGuns ()
 {
-	QCPP_ENTERF(21404, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT_FoeGuns, 5);
 	float n;
 	int e;
 	// float n = 0;
@@ -7629,46 +7815,48 @@ float VR_AT_FoeGuns ()
 	// while(e) { n = n + VR_EnemyWeapons_CountedIn(e, TRUE); e = find(e, classname, "thrown_weapon"); }
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		n = n + qc::VR_EnemyWeapons_CountedIn(e, G->TRUE_);
 		e = QBUILTINI(qb::find, e, fld::classname, QSTR(53762, "thrown_weapon"));
 	}
 	// return n;
-	return QRET(n);
+	return n;
 }
 
 // vr_arena_test.qc:1474
 float VR_AT_Live (int xEnt)
 {
-	QCPP_ENTERF(21405, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT_Live, 2);
 	int e;
 	// if(xEnt == world) { return FALSE; }
 	if (xEnt == G->world)
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// entity e = nextent(world);
 	e = QBUILTINI(qb::nextent, G->world);
 	// while(e) { if(e == xEnt) { return TRUE; } e = nextent(e); }
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		if (e == xEnt)
 		{
-			return QRET(G->TRUE_);
+			return G->TRUE_;
 		}
 		e = QBUILTINI(qb::nextent, e);
 	}
 	// return FALSE;
-	return QRET(0.0f);
+	return 0.0f;
 }
 
 // vr_arena_test.qc:1509
 float VR_AT6_Edicts ()
 {
-	QCPP_ENTERF(21406, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT6_Edicts, 3);
 	float n;
 	int e;
 	// float n = 0;
@@ -7678,19 +7866,20 @@ float VR_AT6_Edicts ()
 	// while(e) { n = n + 1; e = nextent(e); }
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		n = n + 1.0f;
 		e = QBUILTINI(qb::nextent, e);
 	}
 	// return n;
-	return QRET(n);
+	return n;
 }
 
 // vr_arena_test.qc:1517
 float VR_AT6_CountClass (int xClass)
 {
-	QCPP_ENTERF(21407, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT6_CountClass, 5);
 	float n;
 	int e;
 	// float n = 0;
@@ -7700,19 +7889,20 @@ float VR_AT6_CountClass (int xClass)
 	// while(e) { n = n + 1; e = find(e, classname, xClass); }
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		n = n + 1.0f;
 		e = QBUILTINI(qb::find, e, fld::classname, xClass);
 	}
 	// return n;
-	return QRET(n);
+	return n;
 }
 
 // vr_arena_test.qc:1525
 float VR_AT6_Drops ()
 {
-	QCPP_ENTERF(21408, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT6_Drops, 3);
 	float n, t0;
 	int t1 = I(87717); // (read before written on a path: the VM's slot)
 	int e;
@@ -7723,7 +7913,7 @@ float VR_AT6_Drops ()
 	// while(e)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// if(e.ar_drop > 0 && e.model != "") { n = n + 1; } // (a drop still lying there: not picked up)
 		t0 = E(e)->ar_drop > 0.0f;
@@ -7740,13 +7930,14 @@ float VR_AT6_Drops ()
 	}
 	// }
 	// return n;
-	return QRET(n);
+	return n;
 }
 
 // vr_arena_test.qc:1537
 float VR_AT6_Bodies ()
 {
-	QCPP_ENTERF(21409, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT6_Bodies, 3);
 	float n;
 	int e;
 	// float n = 0;
@@ -7756,7 +7947,7 @@ float VR_AT6_Bodies ()
 	// while(e)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// if(e.ar_slot < 0) { n = n + 1; }
 		if (E(e)->ar_slot < 0.0f)
@@ -7768,13 +7959,14 @@ float VR_AT6_Bodies ()
 	}
 	// }
 	// return n;
-	return QRET(n);
+	return n;
 }
 
 // vr_arena_test.qc:1550
 float VR_AT6_Stuck ()
 {
-	QCPP_ENTERF(21410, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT6_Stuck, 5);
 	float n;
 	int e, t0;
 	// float n = 0;
@@ -7784,7 +7976,7 @@ float VR_AT6_Stuck ()
 	// while(e) { if(e.model != "" && VR_AxeStick_IsStuck(e)) { n = n + 1; } e = find(e, classname, "thrown_weapon"); }
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		t0 = QI(QCPP_SNE(E(e)->model, QSTR(53425, "")));
 		if (t0)
@@ -7798,13 +7990,14 @@ float VR_AT6_Stuck ()
 		e = QBUILTINI(qb::find, e, fld::classname, QSTR(53762, "thrown_weapon"));
 	}
 	// return n;
-	return QRET(n);
+	return n;
 }
 
 // vr_arena_test.qc:1564
 float VR_AT6_Passing (float xKept)
 {
-	QCPP_ENTERF(21411, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT6_Passing, 3);
 	float n, t0, t2;
 	int t1 = I(87717); // (read before written on a path: the VM's slot)
 	int e;
@@ -7814,7 +8007,7 @@ float VR_AT6_Passing (float xKept)
 	e = QBUILTINI(qb::nextent, G->world);
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// if(xKept)
 		if (xKept != 0.0f)
@@ -7905,20 +8098,21 @@ float VR_AT6_Passing (float xKept)
 		e = QBUILTINI(qb::nextent, e);
 	}
 	// return n;
-	return QRET(n);
+	return n;
 }
 
 // vr_arena_test.qc:1597
 void VR_AT_GunBad (int e, int xWhy)
 {
-	QCPP_ENTERF(21412, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT_GunBad, 3);
 	// if(e.vr_at_gunbad == 1) { return; }
 	if (E(e)->vr_at_gunbad == 1.0f)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// e.vr_at_gunbad = 1;
-	QSETF(e, fld::vr_at_gunbad, 755483, 1.0f);
+	Ent (e).set (&qfields::vr_at_gunbad, 1.0f);
 	// vr_at6_gunbad = vr_at6_gunbad + 1;
 	G->vr_at6_gunbad = G->vr_at6_gunbad + 1.0f;
 	// if(vr_at6_gunbad <= 8)
@@ -7933,13 +8127,13 @@ void VR_AT_GunBad (int e, int xWhy)
 		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(74486, " nextthink in %g, born %g, now %g\n"), E(e)->nextthink - G->time, E(e)->vr_drop_born, G->time));
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:1612
 void VR_AT_GunScan ()
 {
-	QCPP_ENTERF(21413, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT_GunScan, 4);
 	float t1 = F(87717); // (read before written on a path: the VM's slot)
 	int t2 = I(87718); // (read before written on a path: the VM's slot)
 	int t3 = I(87719); // (read before written on a path: the VM's slot)
@@ -7948,7 +8142,7 @@ void VR_AT_GunScan ()
 	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53762, "thrown_weapon"));
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// if(e.model == "") { continue; }
 		if (QCPP_SEQ(E(e)->model, QSTR(53425, "")))
@@ -8013,7 +8207,7 @@ void VR_AT_GunScan ()
 					// if(e.vr_at_gunbad == 0) { e.vr_at_gunbad = 2; }
 					if (E(e)->vr_at_gunbad == 0.0f)
 					{
-						QSETF(e, fld::vr_at_gunbad, 755586, 2.0f);
+						Ent (e).set (&qfields::vr_at_gunbad, 2.0f);
 						// else if(e.vr_at_gunbad >= 2) { e.vr_at_gunbad = e.vr_at_gunbad + 1; }
 					}
 					else if (E(e)->vr_at_gunbad >= 2.0f)
@@ -8031,7 +8225,7 @@ void VR_AT_GunScan ()
 				else if (E(e)->vr_at_gunbad >= 2.0f)
 				{
 					// e.vr_at_gunbad = 0;
-					QSETF(e, fld::vr_at_gunbad, 755606, 0.0f);
+					Ent (e).set (&qfields::vr_at_gunbad, 0.0f);
 				}
 				// }
 			}
@@ -8042,7 +8236,7 @@ void VR_AT_GunScan ()
 	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(54163, "vr_ag_weapon"));
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// vr_at6_gunscans = vr_at6_gunscans + 1;
 		G->vr_at6_gunscans = G->vr_at6_gunscans + 1.0f;
@@ -8073,13 +8267,13 @@ void VR_AT_GunScan ()
 		e = QBUILTINI(qb::find, e, fld::classname, QSTR(54163, "vr_ag_weapon"));
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:1660
 float VR_AT6_KillOne (float xWave)
 {
-	QCPP_ENTERF(21414, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT6_KillOne, 1);
 	float mode, ternary, t0, t1;
 	int p, e, next;
 	// entity p = VR_PlayerAlive();
@@ -8087,14 +8281,14 @@ float VR_AT6_KillOne (float xWave)
 	// if(p == world) { return 0; }
 	if (p == G->world)
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// entity e = findflags(world, ar_slot, xWave);
 	e = QBUILTINI(qb::findflags, G->world, fld::ar_slot, xWave);
 	// while(e)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// entity next = findflags(e, ar_slot, xWave);
 		next = QBUILTINI(qb::findflags, e, fld::ar_slot, xWave);
@@ -8131,9 +8325,9 @@ float VR_AT6_KillOne (float xWave)
 				F(OFS_RETURN) = qc::crandom();
 				qc::VR_AG_Disarm(e, (G->v_right * F(OFS_RETURN)) - G->v_forward, 150.0f, QSTR(74491, "the soak's blow"));
 				// e.vr_at6_spare = time + AR_T6_SPARE;
-				QSETF(e, fld::vr_at6_spare, 755699, G->time + G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+				Ent (e).set (&qfields::vr_at6_spare, G->time + G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 				// return 1;
-				return QRET(1.0f);
+				return 1.0f;
 			}
 			// T_Damage(e, p, p, e.health + (mode == 0 ? 100 : 1));
 			t0 = E(e)->health;
@@ -8147,20 +8341,21 @@ float VR_AT6_KillOne (float xWave)
 			}
 			qc::T_Damage(e, p, p, t0 + ternary);
 			// return 1;
-			return QRET(1.0f);
+			return 1.0f;
 		}
 		// e = next;
 		e = next;
 	}
 	// }
 	// return 0;
-	return QRET(0.0f);
+	return 0.0f;
 }
 
 // vr_arena_test.qc:1687
 void VR_AT6_Begin ()
 {
-	QCPP_ENTERF(21415, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT6_Begin, 5);
 	// vr_at6_gunbad = 0;
 	G->vr_at6_gunbad = 0.0f;
 	// vr_at6_blows = 0;
@@ -8204,13 +8399,13 @@ void VR_AT6_Begin ()
 	F(OFS_PARM0) = F(OFS_RETURN);
 	QCPP_BUILTIN(755744, 1, 22); // dprint
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:1706
 void VR_AT6_Finish ()
 {
-	QCPP_ENTERF(21416, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT6_Finish, 1);
 	float e1, d1, waves, span, grow, on, t0, t1;
 	int pl, w;
 	// float e1 = VR_AT6_Edicts();
@@ -8268,15 +8463,15 @@ void VR_AT6_Finish ()
 	// VR_EnemyWeapons_Fade(w);
 	qc::VR_EnemyWeapons_Fade(w);
 	// w.think = SUB_Null;
-	QSETI(w, fld::think, 755851, G->SUB_Null);
+	Ent (w).set (&qfields::think, G->SUB_Null);
 	// VR_EnemyWeapons_MendFades();
 	qc::VR_EnemyWeapons_MendFades();
 	// float on = w.think == VR_EnemyWeapons_FadeThink;
 	on = E(w)->think == G->VR_EnemyWeapons_FadeThink;
 	// w.think = SUB_Null;
-	QSETI(w, fld::think, 755856, G->SUB_Null);
+	Ent (w).set (&qfields::think, G->SUB_Null);
 	// w.vr_drop_fade = time - 5;
-	QSETF(w, fld::vr_drop_fade, 755859, G->time - 5.0f);
+	Ent (w).set (&qfields::vr_drop_fade, G->time - 5.0f);
 	// VR_EnemyWeapons_MendFades();
 	qc::VR_EnemyWeapons_MendFades();
 	// VR_AT_Check(on && !VR_AT_Live(w), "a stopped gun fade is taken up again, a long overdue one removed");
@@ -8294,13 +8489,13 @@ void VR_AT6_Finish ()
 	// VR_AT_End();
 	qc::VR_AT_End();
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:1747
 void VR_AT6_Frame ()
 {
-	QCPP_ENTERF(21417, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT6_Frame, 1);
 	float t1 = F(77504); // (read before written on a path: the VM's slot)
 	float n, passing, kept, net, t0, t2;
 	// if(!ar_mgr) { VR_AT_Check(FALSE, "test 6 needs the arena (vrarena, or vr_arena 1)"); VR_AT6_Finish(); return; }
@@ -8308,7 +8503,7 @@ void VR_AT6_Frame ()
 	{
 		qc::VR_AT_Check(G->cVR_OffHand, QSTR(74510, "test 6 needs the arena (vrarena, or vr_arena 1)"));
 		qc::VR_AT6_Finish();
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(ar_wave != vr_at6_wave) // (a new wave: count what the last one left)
 	if (G->ar_wave != G->vr_at6_wave)
@@ -8375,7 +8570,7 @@ void VR_AT6_Frame ()
 		if (G->ar_wave >= G->FL_MONSTER_)
 		{
 			qc::VR_AT6_Finish();
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(ar_wave >= 1 && time - ar_wave_at > vr_at6_long) { vr_at6_long = time - ar_wave_at; }
 	}
@@ -8388,51 +8583,53 @@ void VR_AT6_Frame ()
 	// VR_AT6_KillOne(ar_wave);
 	qc::VR_AT6_KillOne(G->ar_wave);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:1796
 int VR_AT7_Body ()
 {
-	QCPP_ENTERF(21418, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT7_Body, 1);
 	int b;
 	// entity b = spawn();
 	b = QBUILTINI(qb::spawn);
 	// b.classname = "vr_at7_body";
-	QSETI(b, fld::classname, 755982, QSTR(74514, "vr_at7_body"));
+	Ent (b).set (&qfields::classname, QSTR(74514, "vr_at7_body"));
 	// b.health = -10;
-	QSETF(b, fld::health, 755984, -10.0f);
+	Ent (b).set (&qfields::health, -10.0f);
 	// b.ar_slot = -1;
-	QSETF(b, fld::ar_slot, 755986, -1.0f);
+	Ent (b).set (&qfields::ar_slot, -1.0f);
 	// VR_ARENA_BodyDown(b);
 	qc::VR_ARENA_BodyDown(b);
 	// return b;
-	return QRET(b);
+	return b;
 }
 
 // vr_arena_test.qc:1806
 int VR_AT7_Drop (float xWave, int xModel)
 {
-	QCPP_ENTERF(21419, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT7_Drop, 1);
 	int d;
 	// entity d = spawn();
 	d = QBUILTINI(qb::spawn);
 	// d.classname = "vr_at7_drop";
-	QSETI(d, fld::classname, 755993, QSTR(74515, "vr_at7_drop"));
+	Ent (d).set (&qfields::classname, QSTR(74515, "vr_at7_drop"));
 	// d.ar_drop = 1;
-	QSETF(d, fld::ar_drop, 755995, 1.0f);
+	Ent (d).set (&qfields::ar_drop, 1.0f);
 	// d.ar_drop_wave = xWave;
-	QSETF(d, fld::ar_drop_wave, 755997, xWave);
+	Ent (d).set (&qfields::ar_drop_wave, xWave);
 	// d.model = xModel;
-	QSETI(d, fld::model, 755999, xModel);
+	Ent (d).set (&qfields::model, xModel);
 	// return d;
-	return QRET(d);
+	return d;
 }
 
 // vr_arena_test.qc:1816
 int VR_AT7_Gun (int xBy)
 {
-	QCPP_ENTERF(21420, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT7_Gun, 2);
 	int g_;
 	// entity g = CreateThrownWeapon(xBy, WID_SHOTGUN, 0, WeaponInst_New(WeaponIdToBaseClipSize(WID_SHOTGUN)),
 	I(OFS_RETURN) = qc::WeaponInst_New(qc::WeaponIdToBaseClipSize(4.0f));
@@ -8442,13 +8639,14 @@ int VR_AT7_Gun (int xBy)
 	F(54605) = 0.0f;
 	g_ = QCALLI(qc::CreateThrownWeapon, xBy, 4.0f, 0.0f, F(OFS_RETURN), E(xBy)->origin + glm::vec3(0.0f, 0.0f, 24.0f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// return g;
-	return QRET(g_);
+	return g_;
 }
 
 // vr_arena_test.qc:1824
 void VR_AT7_PutAway (int g_)
 {
-	QCPP_ENTERF(21421, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT7_PutAway, 2);
 	// if(g != world && !g.vr_drop_fade) { VR_Carry_Forget(g); remove(g); }
 	if (g_ != G->world && !E(g_)->vr_drop_fade)
 	{
@@ -8456,13 +8654,13 @@ void VR_AT7_PutAway (int g_)
 		QBUILTIN(qb::remove, g_);
 	}
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:1830
 void VR_AT7_Guns (int p)
 {
-	QCPP_ENTERF(21422, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT7_Guns, 1);
 	float g0, taken0, t1;
 	int m, g1, g2, g3, gp, g4, g5, g6, t0;
 	// float g0 = VR_AT_FoeGuns();
@@ -8470,16 +8668,16 @@ void VR_AT7_Guns (int p)
 	// float taken0 = ar_mgr.ark_taken;
 	taken0 = E(G->ar_mgr)->ark_taken;
 	// ar_mgr.ark_taken = 0;
-	QSETF(G->ar_mgr, fld::ark_taken, 756036, 0.0f);
+	Ent (G->ar_mgr).set (&qfields::ark_taken, 0.0f);
 	// cvar_set("vr_arena_gun_max", ftos(g0 + 2));
 	QBUILTIN(qb::ftos, g0 + 2.0f);
 	QBUILTIN(qb::cvar_set, QSTR(51573, "vr_arena_gun_max"), F(OFS_RETURN));
 	// entity m = spawn();
 	m = QBUILTINI(qb::spawn);
 	// m.classname = "vr_at7_foe";
-	QSETI(m, fld::classname, 756045, QSTR(74516, "vr_at7_foe"));
+	Ent (m).set (&qfields::classname, QSTR(74516, "vr_at7_foe"));
 	// m.flags = FL_MONSTER;
-	QSETF(m, fld::flags, 756047, G->FL_MONSTER_);
+	Ent (m).set (&qfields::flags, G->FL_MONSTER_);
 	// setorigin(m, p.origin);
 	QBUILTIN(qb::setorigin, m, E(p)->origin);
 	// entity g1 = VR_AT7_Gun(m);
@@ -8492,13 +8690,13 @@ void VR_AT7_Guns (int p)
 	if ((g1 == G->world) || (g2 == G->world))
 	{
 		QBUILTIN(qb::remove, m);
-		QSETF(G->ar_mgr, fld::ark_taken, 756069, taken0);
-		QCPP_LEAVE(); return;
+		Ent (G->ar_mgr).set (&qfields::ark_taken, taken0);
+		return;
 	}
 	// VR_AT_Check(VR_EnemyWeapons_CountedIn(g1, TRUE), "guns: a foe's drop is counted");
 	qc::VR_AT_Check(qc::VR_EnemyWeapons_CountedIn(g1, G->TRUE_), QSTR(74518, "guns: a foe's drop is counted"));
 	// g1.fg_state = 1; // (pulled by a force grab: spared)
-	QSETF(g1, fld::fg_state, 756078, 1.0f);
+	Ent (g1).set (&qfields::fg_state, 1.0f);
 	// entity g3 = VR_AT7_Gun(m);
 	g3 = qc::VR_AT7_Gun(m);
 	// VR_AT_Check(VR_AT_FoeGuns() == g0 + 2, "guns: past vr_arena_gun_max the oldest fades");
@@ -8520,7 +8718,7 @@ void VR_AT7_Guns (int p)
 	}
 	qc::VR_AT_Check(float(QF(t0) && t1), QSTR(74522, "guns: and takes nothing's place"));
 	// ar_mgr.ark_taken = ARK_SPOIL;
-	QSETF(G->ar_mgr, fld::ark_taken, 756112, G->QVR_VRBITS0_OFFHAND_RELOADING_);
+	Ent (G->ar_mgr).set (&qfields::ark_taken, G->QVR_VRBITS0_OFFHAND_RELOADING_);
 	// entity g4 = VR_AT7_Gun(m);
 	g4 = qc::VR_AT7_Gun(m);
 	// entity g5 = VR_AT7_Gun(m);
@@ -8534,7 +8732,7 @@ void VR_AT7_Guns (int p)
 	}
 	qc::VR_AT_Check(float(QF(t0) && t1), QSTR(74523, "guns: Spoils keeps twice vr_arena_gun_max"));
 	// ar_mgr.ark_taken = 0;
-	QSETF(G->ar_mgr, fld::ark_taken, 756129, 0.0f);
+	Ent (G->ar_mgr).set (&qfields::ark_taken, 0.0f);
 	// entity g6 = VR_AT7_Gun(m);
 	g6 = qc::VR_AT7_Gun(m);
 	// VR_AT_Check(VR_AT_FoeGuns() == g0 + 2 && !g1.vr_drop_fade, "guns: Spoils gone, the cap is vr_arena_gun_max again");
@@ -8546,7 +8744,7 @@ void VR_AT7_Guns (int p)
 	}
 	qc::VR_AT_Check(float(QF(t0) && t1), QSTR(74524, "guns: Spoils gone, the cap is vr_arena_gun_max again"));
 	// g1.fg_state = 0;
-	QSETF(g1, fld::fg_state, 756143, 0.0f);
+	Ent (g1).set (&qfields::fg_state, 0.0f);
 	// VR_AT7_PutAway(g1); VR_AT7_PutAway(g2); VR_AT7_PutAway(g3); VR_AT7_PutAway(g4); VR_AT7_PutAway(g5); VR_AT7_PutAway(g6);
 	qc::VR_AT7_PutAway(g1);
 	qc::VR_AT7_PutAway(g2);
@@ -8559,15 +8757,15 @@ void VR_AT7_Guns (int p)
 	// remove(m);
 	QBUILTIN(qb::remove, m);
 	// ar_mgr.ark_taken = taken0;
-	QSETF(G->ar_mgr, fld::ark_taken, 756161, taken0);
+	Ent (G->ar_mgr).set (&qfields::ark_taken, taken0);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:1871
 void VR_AT7_Begin ()
 {
-	QCPP_ENTERF(21423, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT7_Begin, 1);
 	float n0, t0, t1;
 	int p, d3;
 	// if(!ar_mgr) { VR_AT_Check(FALSE, "test 7 needs the arena (vrarena, or vr_arena 1)"); VR_AT_End(); return; }
@@ -8575,7 +8773,7 @@ void VR_AT7_Begin ()
 	{
 		qc::VR_AT_Check(G->cVR_OffHand, QSTR(74525, "test 7 needs the arena (vrarena, or vr_arena 1)"));
 		qc::VR_AT_End();
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// entity p = VR_PlayerAlive();
 	p = qc::VR_PlayerAlive();
@@ -8584,7 +8782,7 @@ void VR_AT7_Begin ()
 	{
 		qc::VR_AT_Check(G->cVR_OffHand, QSTR(74526, "test 7 needs a player"));
 		qc::VR_AT_End();
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// VR_AT7_Guns(p);
 	qc::VR_AT7_Guns(p);
@@ -8633,11 +8831,11 @@ void VR_AT7_Begin ()
 	// vr_at7_b4 = VR_AT7_Body();
 	G->vr_at7_b4 = qc::VR_AT7_Body();
 	// vr_at7_b4.vr_corpse = 1; // (still dying)
-	QSETF(G->vr_at7_b4, fld::vr_corpse, 756237, 1.0f);
+	Ent (G->vr_at7_b4).set (&qfields::vr_corpse, 1.0f);
 	// vr_at7_b5 = VR_AT7_Body();
 	G->vr_at7_b5 = qc::VR_AT7_Body();
 	// vr_at7_b5.fg_state = 1;  // (pulled by a force grab)
-	QSETF(G->vr_at7_b5, fld::fg_state, 756241, 1.0f);
+	Ent (G->vr_at7_b5).set (&qfields::fg_state, 1.0f);
 	// cvar_set("vr_arena_item_waves", "2");
 	QBUILTIN(qb::cvar_set, QSTR(51574, "vr_arena_item_waves"), QSTR(54925, "2"));
 	// vr_at7_d1 = VR_AT7_Drop(1, "progs/w_medkit.mdl");
@@ -8649,7 +8847,7 @@ void VR_AT7_Begin ()
 	// vr_at7_d4 = VR_AT7_Drop(1, "progs/w_medkit.mdl");
 	G->vr_at7_d4 = qc::VR_AT7_Drop(1.0f, QSTR(74530, "progs/w_medkit.mdl"));
 	// vr_at7_d4.fg_state = 1;
-	QSETF(G->vr_at7_d4, fld::fg_state, 756262, 1.0f);
+	Ent (G->vr_at7_d4).set (&qfields::fg_state, 1.0f);
 	// VR_ARENA_DropsExpire(3);
 	qc::VR_ARENA_DropsExpire(3.0f);
 	// VR_AT_Check(!VR_AT_Live(d3), "drops: one picked up goes at the next clear");
@@ -8669,13 +8867,13 @@ void VR_AT7_Begin ()
 	// dprint("arena: test 7 cleanup\n");
 	QBUILTIN(qb::dprint, QSTR(74533, "arena: test 7 cleanup\n"));
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:1914
 void VR_AT7_Frame ()
 {
-	QCPP_ENTERF(21424, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT7_Frame, 1);
 	float t0, t1;
 	int p;
 	// entity p = VR_PlayerAlive();
@@ -8698,7 +8896,7 @@ void VR_AT7_Frame ()
 		}
 		if (((t0 || F(OFS_RETURN)) || qc::VR_AT_Live(G->vr_at7_b3)) || qc::VR_AT_Live(G->vr_at7_d1))
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_AT_Check(VR_AT_Live(vr_at7_b0) && vr_at7_b0.alpha == 0, "bodies: held, it outlives its time, seen whole");
 		t0 = qc::VR_AT_Live(G->vr_at7_b0);
@@ -8722,17 +8920,17 @@ void VR_AT7_Frame ()
 			qc::VR_Hand_Take(p, G->TRUE_, G->vr_at7_held0);
 		}
 		// vr_at7_b5.fg_state = 0;
-		QSETF(G->vr_at7_b5, fld::fg_state, 756347, 0.0f);
+		Ent (G->vr_at7_b5).set (&qfields::fg_state, 0.0f);
 		// vr_at7_d4.fg_state = 0;
-		QSETF(G->vr_at7_d4, fld::fg_state, 756349, 0.0f);
+		Ent (G->vr_at7_d4).set (&qfields::fg_state, 0.0f);
 		// vr_at7_b4.vr_corpse = 2;
-		QSETF(G->vr_at7_b4, fld::vr_corpse, 756351, 2.0f);
+		Ent (G->vr_at7_b4).set (&qfields::vr_corpse, 2.0f);
 		// vr_at7_let = time;
 		G->vr_at7_let = G->time;
 		// vr_at_step = 2;
 		G->vr_at_step = 2.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(VR_AT_Live(vr_at7_b0) || VR_AT_Live(vr_at7_b5) || VR_AT_Live(vr_at7_b4) || VR_AT_Live(vr_at7_d4)) { return; }
 	t0 = qc::VR_AT_Live(G->vr_at7_b0);
@@ -8742,7 +8940,7 @@ void VR_AT7_Frame ()
 	}
 	if (((t0 || F(OFS_RETURN)) || qc::VR_AT_Live(G->vr_at7_b4)) || qc::VR_AT_Live(G->vr_at7_d4))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// VR_AT_Check(time - vr_at7_let <= AR_HELD_GRACE + 0.1, "let go of, they fade out and go");
 	qc::VR_AT_Check(float((G->time - G->vr_at7_let) <= 3.0999999f), QSTR(74540, "let go of, they fade out and go"));
@@ -8751,13 +8949,13 @@ void VR_AT7_Frame ()
 	// VR_AT_End();
 	qc::VR_AT_End();
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:1951
 float VR_AT8_Bodies ()
 {
-	QCPP_ENTERF(21425, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT8_Bodies, 3);
 	float n;
 	int e;
 	// float n = 0;
@@ -8767,7 +8965,7 @@ float VR_AT8_Bodies ()
 	// while(e)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// if(substring(e.classname, 0, 8) == "monster_" && e.health <= 0) { n = n + 1; }
 		if (QCPP_SEQ(QBUILTINI(qb::substring, QF(E(e)->classname), 0.0f, 8.0f), QSTR(57159, "monster_")) && E(e)->health <= 0.0f)
@@ -8779,13 +8977,14 @@ float VR_AT8_Bodies ()
 	}
 	// }
 	// return n;
-	return QRET(n);
+	return n;
 }
 
 // vr_arena_test.qc:1963
 void VR_AT8_Begin ()
 {
-	QCPP_ENTERF(21426, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT8_Begin, 1);
 	float n;
 	int p, e, next;
 	// if(ar_mgr) { VR_AT_Check(FALSE, "test 8 needs a map with no arena (e1m1)"); VR_AT_End(); return; }
@@ -8793,7 +8992,7 @@ void VR_AT8_Begin ()
 	{
 		qc::VR_AT_Check(G->cVR_OffHand, QSTR(74541, "test 8 needs a map with no arena (e1m1)"));
 		qc::VR_AT_End();
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// entity p = VR_Player();
 	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
@@ -8802,7 +9001,7 @@ void VR_AT8_Begin ()
 	{
 		qc::VR_AT_Check(G->cVR_OffHand, QSTR(74542, "test 8 needs a player"));
 		qc::VR_AT_End();
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// float n = 0;
 	n = 0.0f;
@@ -8811,7 +9010,7 @@ void VR_AT8_Begin ()
 	// while(e)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// entity next = findflags(e, flags, FL_MONSTER);
 		next = QBUILTINI(qb::findflags, e, fld::flags, G->FL_MONSTER_);
@@ -8836,25 +9035,25 @@ void VR_AT8_Begin ()
 	// dprint(sprintf("arena: test 8 felled %g monsters\n", n));
 	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(74544, "arena: test 8 felled %g monsters\n"), n));
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:1983
 void VR_AT8_Frame ()
 {
-	QCPP_ENTERF(21427, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT8_Frame, 2);
 	float n1, marked, t0;
 	int e;
 	// if(vr_at8_n0 < 0) { vr_at8_n0 = VR_AT8_Bodies(); return; } // (a frame on: their deaths through)
 	if (G->vr_at8_n0 < 0.0f)
 	{
 		G->vr_at8_n0 = qc::VR_AT8_Bodies();
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(time < vr_at8_t0 + AR_T8_WAIT) { return; }
 	if (G->time < (G->vr_at8_t0 + G->VR_MELEE_JUMP_))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// float n1 = VR_AT8_Bodies();
 	n1 = qc::VR_AT8_Bodies();
@@ -8865,7 +9064,7 @@ void VR_AT8_Frame ()
 	// while(e)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// if(e.ar_expiring || e.ar_fell || e.ar_expire) { marked = marked + 1; }
 		t0 = E(e)->ar_expiring;
@@ -8887,36 +9086,36 @@ void VR_AT8_Frame ()
 	// VR_AT_End();
 	qc::VR_AT_End();
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:2024
 float VR_AT9_Wave (float i)
 {
-	QCPP_ENTERF(21428, 2);
+	const FnFrame frame (fnum::VR_AT9_Wave, 2);
 	// if(i == 0) { return 1; }
 	if (i == 0.0f)
 	{
-		return QRET(1.0f);
+		return 1.0f;
 	}
 	// if(i == 1) { return 5; }
 	if (i == 1.0f)
 	{
-		return QRET(5.0f);
+		return 5.0f;
 	}
 	// if(i == 2) { return 10; }
 	if (i == 2.0f)
 	{
-		return QRET(10.0f);
+		return 10.0f;
 	}
 	// return 20;
-	return QRET(20.0f);
+	return 20.0f;
 }
 
 // vr_arena_test.qc:2033
 void VR_AT9_Next ()
 {
-	QCPP_ENTERF(21429, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT9_Next, 2);
 	// vr_at9_target = VR_AT9_Wave(vr_at9_n);
 	F(OFS_PARM0) = G->vr_at9_n;
 	QCPP_CALL(756517, 1, qct::VR_AT9_Wave);
@@ -8931,13 +9130,13 @@ void VR_AT9_Next ()
 	// vr_at_until = time + 200;
 	G->vr_at_until = G->time + 200.0f;
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:2042
 void VR_AT9_Begin ()
 {
-	QCPP_ENTERF(21430, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT9_Begin, 1);
 	float t1 = F(87717); // (read before written on a path: the VM's slot)
 	float i, w, n1, t0;
 	// if(!ar_mgr) { VR_AT_Check(FALSE, "test 9 needs the arena (vrarena, or vr_arena 1)"); VR_AT_End(); return; }
@@ -8945,13 +9144,13 @@ void VR_AT9_Begin ()
 	{
 		qc::VR_AT_Check(G->cVR_OffHand, QSTR(74548, "test 9 needs the arena (vrarena, or vr_arena 1)"));
 		qc::VR_AT_End();
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// for(i = 0; i < AR_T9_WAVES; i++)
 	i = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(i < G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)) break;
 		// float w = VR_AT9_Wave(i);
 		w = qc::VR_AT9_Wave(i);
@@ -9022,18 +9221,18 @@ void VR_AT9_Begin ()
 	// dprint("arena: test 9 the wave flow\n");
 	QBUILTIN(qb::dprint, QSTR(74557, "arena: test 9 the wave flow\n"));
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:2080
 void VR_AT9_Frame ()
 {
-	QCPP_ENTERF(21431, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT9_Frame, 2);
 	float up, w, lo, t0, t1;
 	// if(ar_wave != vr_at9_target) { return; } // (its jump: the wave has not begun yet)
 	if (G->ar_wave != G->vr_at9_target)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// float up = VR_ARENA_CountAlive();
 	up = qc::VR_ARENA_CountAlive();
@@ -9103,12 +9302,12 @@ void VR_AT9_Frame ()
 		if (G->vr_at9_n >= G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 		{
 			qc::VR_AT_End();
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_AT9_Next();
 		qc::VR_AT9_Next();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(time >= vr_at9_kill && up > 0)
 	if ((G->time >= G->vr_at9_kill) && (up > 0.0f))
@@ -9119,13 +9318,12 @@ void VR_AT9_Frame ()
 		G->vr_at9_kill = G->time + G->FL_CLIENT_;
 	}
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:2132
 float VR_AT10_Plates (float xMask)
 {
-	QCPP_ENTERF(21432, 2);
+	const FnFrame frame (fnum::VR_AT10_Plates, 2);
 	float n, i, t0;
 	// float n = 0;
 	n = 0.0f;
@@ -9133,7 +9331,7 @@ float VR_AT10_Plates (float xMask)
 	i = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(i < 10.0f)) break;
 		t0 = (float)((int)xMask & (int)qc::VR_AgArmor_Bit(i));
 		if (t0 != 0.0f)
@@ -9143,13 +9341,14 @@ float VR_AT10_Plates (float xMask)
 		i = i + 1.0f;
 	}
 	// return n;
-	return QRET(n);
+	return n;
 }
 
 // vr_arena_test.qc:2141
 void VR_AT10_Cell (float xWave, float xBoss, float xBossWave)
 {
-	QCPP_ENTERF(21433, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT10_Cell, 2);
 	float t1 = F(87717); // (read before written on a path: the VM's slot)
 	float c, best, pcs, want, wtype, wpcs, ternary, n, okType, okMask, seenBest, k, share, ternary_77518, t0;
 	int where, ternary_77516, ternary_77517;
@@ -9199,7 +9398,7 @@ void VR_AT10_Cell (float xWave, float xBoss, float xBossWave)
 	k = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(k < G->GH_HOLD_SPEED_)) break;
 		// VR_ARENA_ArmourRoll(xWave, xBoss, xBossWave);
 		qc::VR_ARENA_ArmourRoll(xWave, xBoss, xBossWave);
@@ -9299,13 +9498,13 @@ void VR_AT10_Cell (float xWave, float xBoss, float xBossWave)
 		qc::VR_AT_Check(seenBest, QI(F(OFS_RETURN)));
 	}
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:2185
 void VR_AT10_Gates ()
 {
-	QCPP_ENTERF(21434, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT10_Gates, 2);
 	float t1 = F(87717); // (read before written on a path: the VM's slot)
 	bool t0;
 	// VR_AT_SetSkill(0);
@@ -9443,13 +9642,13 @@ void VR_AT10_Gates ()
 	}
 	qc::VR_AT_Check(float(t0 && t1), QSTR(74585, "Nightmare: 3 plates at 4, all ten at 18"));
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:2207
 void VR_AT10_Tables (float xPart)
 {
-	QCPP_ENTERF(21435, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT10_Tables, 3);
 	float t1 = F(87717); // (read before written on a path: the VM's slot)
 	float sk, w, i, bare, from, onlyHum, bossOk, bosses, boss5, gunsOff, t0;
 	// float sk = xPart - 1;
@@ -9458,7 +9657,7 @@ void VR_AT10_Tables (float xPart)
 	if (xPart == 0.0f)
 	{
 		qc::VR_AT10_Gates();
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(xPart <= 4)
 	if (xPart <= 4.0f)
@@ -9500,7 +9699,7 @@ void VR_AT10_Tables (float xPart)
 		w = 1.0f;
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			frame.loop (2);
 			if (!(w <= 30.0f)) break;
 			// VR_ARENA_Plan(w);
 			qc::VR_ARENA_Plan(w);
@@ -9508,7 +9707,7 @@ void VR_AT10_Tables (float xPart)
 			i = 0.0f;
 			for (;;)
 			{
-				QCPP_LOOP(2);
+				frame.loop (2);
 				if (!(i < G->ar_plan_n)) break;
 				// if(ar_plan_armour[i] > 0 && w < VR_ARENA_ArmourFrom()) { bare = FALSE; }
 				t0 = (qc::ArrayGet_ar_plan_armour(i), F(OFS_RETURN)) > 0.0f;
@@ -9567,7 +9766,7 @@ void VR_AT10_Tables (float xPart)
 		QBUILTIN(qb::sprintf, QSTR(74588, "skill %g: each of its %g humanoid bosses a type above its wa..."), sk, bosses);
 		qc::VR_AT_Check(bossOk, QI(F(OFS_RETURN)));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// VR_AT_SetSkill(1);
 	qc::VR_AT_SetSkill(1.0f);
@@ -9579,7 +9778,7 @@ void VR_AT10_Tables (float xPart)
 	i = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(i < G->ar_plan_n)) break;
 		t0 = (qc::ArrayGet_ar_plan_boss(i), F(OFS_RETURN)) > 0.0f;
 		if (QI(t0))
@@ -9613,7 +9812,7 @@ void VR_AT10_Tables (float xPart)
 	i = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(i < G->ar_plan_n)) break;
 		t0 = (qc::ArrayGet_ar_plan_armour(i), F(OFS_RETURN)) > 0.0f;
 		if (QI(t0))
@@ -9675,13 +9874,13 @@ void VR_AT10_Tables (float xPart)
 	}
 	qc::VR_AT_Check(float(t0 && t1), QSTR(74595, "an armoured kill: 1.25 / 1.5 / 1.75"));
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:2288
 void VR_AT10_Begin ()
 {
-	QCPP_ENTERF(21436, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT10_Begin, 1);
 	// if(!ar_mgr) { VR_AT_Check(FALSE, "test 10 needs the arena (vrarena, or vr_arena 1)"); VR_AT_End(); return; }
 	if (!G->ar_mgr)
 	{
@@ -9689,20 +9888,20 @@ void VR_AT10_Begin ()
 		I(OFS_PARM1) = QSTR(74596, "test 10 needs the arena (vrarena, or vr_arena 1)");
 		QCPP_CALL(757361, 2, qct::VR_AT_Check);
 		QCPP_CALL(757362, 0, qct::VR_AT_End);
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// vr_at10_part = 0;
 	G->vr_at10_part = 0.0f;
 	// vr_at_until = time + 60;
 	G->vr_at_until = G->time + 60.0f;
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:2295
 void VR_AT10_Frame ()
 {
-	QCPP_ENTERF(21437, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT10_Frame, 3);
 	float i, planned, worn, match, want, seq, t0, t1;
 	int e, boss, p, keep, g_;
 	glm::vec3 v0;
@@ -9718,7 +9917,7 @@ void VR_AT10_Frame ()
 		// if(vr_at10_part < AR_T10_PARTS) { return; }
 		if (G->vr_at10_part < G->QVR_HS_RIGHT_HIP_HOLSTER_)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_AT_SetSkill(1);
 		qc::VR_AT_SetSkill(1.0f);
@@ -9733,7 +9932,7 @@ void VR_AT10_Frame ()
 		// dprint("arena: test 10 live wave 5\n");
 		QBUILTIN(qb::dprint, QSTR(74597, "arena: test 10 live wave 5\n"));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_at_step == 0)
 	if (G->vr_at_step == 0.0f)
@@ -9742,7 +9941,7 @@ void VR_AT10_Frame ()
 		t1 = G->ar_plan_left > 0.0f;
 		if ((G->ar_wave < 5.0f) || t1)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// float planned = 0;
 		planned = 0.0f;
@@ -9754,7 +9953,7 @@ void VR_AT10_Frame ()
 		i = 0.0f;
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			frame.loop (2);
 			if (!(i < G->ar_plan_n)) break;
 			t0 = (qc::ArrayGet_ar_plan_armour(i), F(OFS_RETURN)) > 0.0f;
 			if (QI(t0))
@@ -9768,7 +9967,7 @@ void VR_AT10_Frame ()
 		// while(e)
 		for (;;)
 		{
-			QCPP_LOOP(1);
+			frame.loop (1);
 			if (!e) break;
 			// if(e.ar_slot == ar_wave && e.health > 0)
 			t0 = E(e)->ar_slot == G->ar_wave;
@@ -9849,7 +10048,7 @@ void VR_AT10_Frame ()
 		// self = g;
 		G->self = g_;
 		// g.classname = "monster_army";
-		QSETI(g_, fld::classname, 757514, QSTR(53651, "monster_army"));
+		Ent (g_).set (&qfields::classname, QSTR(53651, "monster_army"));
 		// setorigin(g, VR_PlayerAlive().origin + '0 0 4096'); // (out of the way; it is removed at once)
 		v0 = E(qc::VR_PlayerAlive())->origin;
 		QBUILTIN(qb::setorigin, g_, v0 + glm::vec3(0.0f, 0.0f, 4096.0f));
@@ -9877,79 +10076,80 @@ void VR_AT10_Frame ()
 		qc::VR_AT_End();
 	}
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:2383
 float VR_AT11_Wid (float i)
 {
-	QCPP_ENTERF(21438, 2);
+	const FnFrame frame (fnum::VR_AT11_Wid, 2);
 	// if(i == 0) { return WID_SUPER_SHOTGUN; }
 	if (i == 0.0f)
 	{
-		return QRET(5.0f);
+		return 5.0f;
 	}
 	// if(i == 1) { return WID_NAILGUN; }
 	if (i == 1.0f)
 	{
-		return QRET(6.0f);
+		return 6.0f;
 	}
 	// if(i == 2) { return WID_SUPER_NAILGUN; }
 	if (i == 2.0f)
 	{
-		return QRET(7.0f);
+		return 7.0f;
 	}
 	// if(i == 3) { return WID_GRENADE_LAUNCHER; }
 	if (i == 3.0f)
 	{
-		return QRET(8.0f);
+		return 8.0f;
 	}
 	// if(i == 4) { return WID_ROCKET_LAUNCHER; }
 	if (i == 4.0f)
 	{
-		return QRET(10.0f);
+		return 10.0f;
 	}
 	// return WID_LIGHTNING;
-	return QRET(11.0f);
+	return 11.0f;
 }
 
 // vr_arena_test.qc:2393
 int VR_AT11_Name (float wid)
 {
-	QCPP_ENTERF(21439, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT11_Name, 2);
 	// if(wid == WID_SUPER_SHOTGUN)    { return "the super shotgun"; }
 	if (wid == 5.0f)
 	{
-		return QRET(QSTR(60091, "the super shotgun"));
+		return QSTR(60091, "the super shotgun");
 	}
 	// if(wid == WID_NAILGUN)          { return "the nail gun"; }
 	if (wid == 6.0f)
 	{
-		return QRET(QSTR(74607, "the nail gun"));
+		return QSTR(74607, "the nail gun");
 	}
 	// if(wid == WID_SUPER_NAILGUN)    { return "the super nail gun"; }
 	if (wid == 7.0f)
 	{
-		return QRET(QSTR(74608, "the super nail gun"));
+		return QSTR(74608, "the super nail gun");
 	}
 	// if(wid == WID_GRENADE_LAUNCHER) { return "the grenade launcher"; }
 	if (wid == 8.0f)
 	{
-		return QRET(QSTR(74609, "the grenade launcher"));
+		return QSTR(74609, "the grenade launcher");
 	}
 	// if(wid == WID_ROCKET_LAUNCHER)  { return "the rocket launcher"; }
 	if (wid == 10.0f)
 	{
-		return QRET(QSTR(74610, "the rocket launcher"));
+		return QSTR(74610, "the rocket launcher");
 	}
 	// return "the lightning gun";
-	return QRET(QSTR(74611, "the lightning gun"));
+	return QSTR(74611, "the lightning gun");
 }
 
 // vr_arena_test.qc:2404
 float VR_AT11_Lying (float wid)
 {
-	QCPP_ENTERF(21440, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT11_Lying, 5);
 	float n;
 	int e;
 	// float n = 0;
@@ -9958,7 +10158,7 @@ float VR_AT11_Lying (float wid)
 	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53762, "thrown_weapon"));
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// if(e.weapon == wid) { n = n + 1; }
 		if (E(e)->weapon == wid)
@@ -9969,20 +10169,21 @@ float VR_AT11_Lying (float wid)
 		e = QBUILTINI(qb::find, e, fld::classname, QSTR(53762, "thrown_weapon"));
 	}
 	// return n;
-	return QRET(n);
+	return n;
 }
 
 // vr_arena_test.qc:2416
 void VR_AT11_Clear (float wid)
 {
-	QCPP_ENTERF(21441, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT11_Clear, 4);
 	int e, nx;
 	// entity e = find(world, classname, "thrown_weapon");
 	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53762, "thrown_weapon"));
 	// while(e)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// entity nx = find(e, classname, "thrown_weapon");
 		nx = QBUILTINI(qb::find, e, fld::classname, QSTR(53762, "thrown_weapon"));
@@ -9996,34 +10197,35 @@ void VR_AT11_Clear (float wid)
 	}
 	// }
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:2429
 int VR_AT11_Foe (glm::vec3 at)
 {
-	QCPP_ENTERF(21442, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT11_Foe, 1);
 	int f;
 	// entity f = spawn();
 	f = QBUILTINI(qb::spawn);
 	// f.classname = "vr_at11_foe";
-	QSETI(f, fld::classname, 757617, QSTR(74612, "vr_at11_foe"));
+	Ent (f).set (&qfields::classname, QSTR(74612, "vr_at11_foe"));
 	// setorigin(f, at);
 	QBUILTIN(qb::setorigin, f, at);
 	// return f;
-	return QRET(f);
+	return f;
 }
 
 // vr_arena_test.qc:2437
 void VR_AT11_Eligible (int p)
 {
-	QCPP_ENTERF(21443, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT11_Eligible, 1);
 	float i, wid, wid_77502, t0;
 	// for(i = 0; i < VR_AT11_N; i++)
 	i = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(i < G->QVR_HS_RIGHT_HIP_HOLSTER_)) break;
 		// float wid = VR_AT11_Wid(i);
 		wid = qc::VR_AT11_Wid(i);
@@ -10042,7 +10244,7 @@ void VR_AT11_Eligible (int p)
 	i = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(i < G->QVR_HS_RIGHT_HIP_HOLSTER_)) break;
 		// float wid = VR_AT11_Wid(i);
 		wid_77502 = qc::VR_AT11_Wid(i);
@@ -10067,13 +10269,13 @@ void VR_AT11_Eligible (int p)
 	// "in the run MG3's super axe follows the pack, not the run");
 	qc::VR_AT_Check(float(t0 == qc::VR_Pack_WeaponAvailable(18.0f)), QSTR(74616, "in the run MG3's super axe follows the pack, not the run"));
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:2460
 void VR_AT11_Drops (int p)
 {
-	QCPP_ENTERF(21444, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT11_Drops, 3);
 	float n, t0, t1;
 	int foe, keep, g_;
 	// entity foe = VR_AT11_Foe(p.origin + '0 0 4096');
@@ -10157,11 +10359,11 @@ void VR_AT11_Drops (int p)
 	// self = g;
 	G->self = g_;
 	// g.classname = "monster_army";
-	QSETI(g_, fld::classname, 757794, QSTR(53651, "monster_army"));
+	Ent (g_).set (&qfields::classname, QSTR(53651, "monster_army"));
 	// setorigin(g, p.origin + '0 0 4096');
 	QBUILTIN(qb::setorigin, g_, E(p)->origin + glm::vec3(0.0f, 0.0f, 4096.0f));
 	// g.weapon = WID_ROCKET_LAUNCHER;
-	QSETF(g_, fld::weapon, 757801, 10.0f);
+	Ent (g_).set (&qfields::weapon, 10.0f);
 	// vr_ar_hold_roll = 1; // (as VR_ARENA_SpawnMonster holds a wave foe's armour roll, and its gun, to itself)
 	G->vr_ar_hold_roll = 1.0f;
 	// monster_vr_grunt();
@@ -10183,13 +10385,13 @@ void VR_AT11_Drops (int p)
 	// remove(g);
 	QBUILTIN(qb::remove, g_);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:2519
 void VR_AT11_Plans ()
 {
-	QCPP_ENTERF(21445, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT11_Plans, 4);
 	float hums, t2, t3, w, i, t, t0;
 	// float hums = 0;
 	hums = 0.0f;
@@ -10201,7 +10403,7 @@ void VR_AT11_Plans ()
 	w = 18.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(w <= 30.0f)) break;
 		// VR_ARENA_Plan(w);
 		qc::VR_ARENA_Plan(w);
@@ -10209,7 +10411,7 @@ void VR_AT11_Plans ()
 		i = 0.0f;
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			frame.loop (2);
 			if (!(i < G->ar_plan_n)) break;
 			// if(!VR_AT_IsHumanoid(ar_plan_kind[i])) { continue; }
 			t0 = qc::VR_AT_IsHumanoid((qc::ArrayGet_ar_plan_kind(i), F(OFS_RETURN)));
@@ -10250,20 +10452,20 @@ void VR_AT11_Plans ()
 	QBUILTIN(qb::sprintf, QSTR(74626, "the waves from 18 on bring %g tier-2 and %g tier-3 humanoids..."), t2, t3);
 	qc::VR_AT_Check(t0, QI(F(OFS_RETURN)));
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:2542
 void VR_AT11_Begin ()
 {
-	QCPP_ENTERF(21446, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT11_Begin, 1);
 	int p;
 	// if(!ar_mgr) { VR_AT_Check(FALSE, "test 11 needs the arena running (vrtesthall with vr_arena 1)"); VR_AT_End(); return; }
 	if (!G->ar_mgr)
 	{
 		qc::VR_AT_Check(G->cVR_OffHand, QSTR(74627, "test 11 needs the arena running (vrtesthall with vr_arena 1)"));
 		qc::VR_AT_End();
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// entity p = VR_PlayerAlive();
 	p = qc::VR_PlayerAlive();
@@ -10272,7 +10474,7 @@ void VR_AT11_Begin ()
 	{
 		qc::VR_AT_Check(G->cVR_OffHand, QSTR(74628, "test 11 needs a player"));
 		qc::VR_AT_End();
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// cvar_set("vr_enemy_drops", ftos(QVR_ENEMYDROPS_WHENELIGIBLE));
 	QBUILTIN(qb::ftos, G->cVR_OffHand);
@@ -10293,20 +10495,20 @@ void VR_AT11_Begin ()
 	// dprint("arena: test 11 live wave 20\n");
 	QBUILTIN(qb::dprint, QSTR(74629, "arena: test 11 live wave 20\n"));
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:2562
 void VR_AT11_Frame ()
 {
-	QCPP_ENTERF(21447, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT11_Frame, 4);
 	float planned, worn, hums, held, owns, tier, i, code, i_77509, t0, t1;
 	int p, e;
 	// if(ar_wave < 20 || ar_plan_left > 0) { return; } // (the whole wave in, as test 10 waits for it)
 	t1 = G->ar_plan_left > 0.0f;
 	if ((G->ar_wave < 20.0f) || t1)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// entity p = VR_PlayerAlive();
 	p = qc::VR_PlayerAlive();
@@ -10324,7 +10526,7 @@ void VR_AT11_Frame ()
 	i = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(i < G->ar_plan_n)) break;
 		// if(VR_AT_IsHumanoid(ar_plan_kind[i]) && VR_ARENA_WeaponTier(ar_plan_kind[i], ar_plan_gun[i]) >= 2) { planned = planned + 1; }
 		t0 = qc::VR_AT_IsHumanoid((qc::ArrayGet_ar_plan_kind(i), F(OFS_RETURN)));
@@ -10347,7 +10549,7 @@ void VR_AT11_Frame ()
 	e = QBUILTINI(qb::findflags, G->world, fld::ar_slot, G->ar_wave);
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// if(e.ar_slot != ar_wave || e.health <= 0) { continue; }
 		t0 = E(e)->ar_slot != G->ar_wave;
@@ -10399,7 +10601,7 @@ void VR_AT11_Frame ()
 	i_77509 = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(i_77509 < G->QVR_HS_RIGHT_HIP_HOLSTER_)) break;
 		F(OFS_RETURN) = qc::VR_AT11_Wid(i_77509);
 		t0 = qc::VR_WeaponUtil_EntHasWeapon(p, F(OFS_RETURN)) != 0.0f;
@@ -10428,13 +10630,13 @@ void VR_AT11_Frame ()
 	// VR_AT_End();
 	qc::VR_AT_End();
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:2627
 void VR_AT12_SkillBegin (float xSkill)
 {
-	QCPP_ENTERF(21448, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT12_SkillBegin, 2);
 	float i;
 	// VR_AT_SetSkill(xSkill);
 	qc::VR_AT_SetSkill(xSkill);
@@ -10442,7 +10644,7 @@ void VR_AT12_SkillBegin (float xSkill)
 	i = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(i < 34.0f)) break;
 		qc::ArraySet_vr_at12_first(i, 0.0f);
 		qc::ArraySet_vr_at12_ntr(i, 0.0f);
@@ -10462,20 +10664,20 @@ void VR_AT12_SkillBegin (float xSkill)
 	// vr_at12_offrow = 0;
 	G->vr_at12_offrow = 0.0f;
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:2641
 void VR_AT12_Count ()
 {
-	QCPP_ENTERF(21449, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT12_Count, 1);
 	float t1 = F(87717); // (read before written on a path: the VM's slot)
 	float i, j, t0;
 	// for(i = 0; i < AR_T12_ROWS; i++) { vr_at12_cnt[i] = 0; }
 	i = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(i < 34.0f)) break;
 		qc::ArraySet_vr_at12_cnt(i, 0.0f);
 		i = i + 1.0f;
@@ -10484,7 +10686,7 @@ void VR_AT12_Count ()
 	j = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(j < G->ar_plan_n)) break;
 		// if(!VR_AT_IsHumanoid(ar_plan_kind[j]) || ar_plan_boss[j] || ar_plan_gun[j] == AR_FIST) { continue; }
 		t0 = !qc::VR_AT_IsHumanoid((qc::ArrayGet_ar_plan_kind(j), F(OFS_RETURN)));
@@ -10521,13 +10723,13 @@ void VR_AT12_Count ()
 		j = j + 1.0f;
 	}
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:2655
 void VR_AT12_Seed (float xSkill, float s)
 {
-	QCPP_ENTERF(21450, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT12_Seed, 2);
 	float i, w, j, free, need, n, c, t0;
 	bool t1;
 	// cvar_set("vr_arena_seed", ftos(s));
@@ -10537,7 +10739,7 @@ void VR_AT12_Seed (float xSkill, float s)
 	w = 1.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(w <= G->IID_LAVA_NAILGUN_)) break;
 		// VR_ARENA_Plan(w);
 		qc::VR_ARENA_Plan(w);
@@ -10549,7 +10751,7 @@ void VR_AT12_Seed (float xSkill, float s)
 		j = 0.0f;
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			frame.loop (2);
 			if (!(j < G->ar_plan_n)) break;
 			// if(VR_AT_IsHumanoid(ar_plan_kind[j]) && !ar_plan_boss[j]) { free = free + 1; }
 			t0 = qc::VR_AT_IsHumanoid((qc::ArrayGet_ar_plan_kind(j), F(OFS_RETURN)));
@@ -10581,7 +10783,7 @@ void VR_AT12_Seed (float xSkill, float s)
 		i = 0.0f;
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			frame.loop (2);
 			if (!(i < 34.0f)) break;
 			need = need + qc::VR_ARENA_GunCarriers(i, w);
 			i = i + 1.0f;
@@ -10597,7 +10799,7 @@ void VR_AT12_Seed (float xSkill, float s)
 		i = 0.0f;
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			frame.loop (2);
 			if (!(i < 34.0f)) break;
 			// float n = vr_at12_cnt[i];
 			n = (qc::ArrayGet_vr_at12_cnt(i), F(OFS_RETURN));
@@ -10675,19 +10877,19 @@ void VR_AT12_Seed (float xSkill, float s)
 		w = w + 1.0f;
 	}
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:2701
 void VR_AT12_Finish (float xSkill)
 {
-	QCPP_ENTERF(21451, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT12_Finish, 1);
 	float i, from, t0, t1, t2, t3;
 	// for(i = 0; i < AR_T12_ROWS; i++)
 	i = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(i < 34.0f)) break;
 		// float from = VR_ARENA_GunFrom(i);
 		from = qc::VR_ARENA_GunFrom(i);
@@ -10783,29 +10985,29 @@ void VR_AT12_Finish (float xSkill)
 	// dprint(sprintf("arena: t12 skill %g trickle waves %g, short %g\n", xSkill, vr_at12_trickled, vr_at12_short));
 	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(74657, "arena: t12 skill %g trickle waves %g, short %g\n"), xSkill, G->vr_at12_trickled, G->vr_at12_short));
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:2738
 float VR_AT12_SkillAt (float k)
 {
-	QCPP_ENTERF(21452, 2);
+	const FnFrame frame (fnum::VR_AT12_SkillAt, 2);
 	// float(float k) VR_AT12_SkillAt = { if(k == 0) { return 1; } if(k == 1) { return 0; } return k; }
 	if (k == 0.0f)
 	{
-		return QRET(1.0f);
+		return 1.0f;
 	}
 	if (k == 1.0f)
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
-	return QRET(k);
+	return k;
 }
 
 // vr_arena_test.qc:2741
 void VR_AT12_Run ()
 {
-	QCPP_ENTERF(21453, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT12_Run, 2);
 	float t1 = F(77504); // (read before written on a path: the VM's slot)
 	float sng, pf, i, rowsOk, t0;
 	// float sng = VR_ARENA_GunRow(WID_SUPER_NAILGUN);
@@ -10818,7 +11020,7 @@ void VR_AT12_Run ()
 	i = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(i < G->IID_PLASMA_GUN_)) break;
 		// if(VR_ARENA_GunRow(VR_ARENA_GunWid(i)) != i) { rowsOk = FALSE; }
 		t0 = qc::VR_ARENA_GunRow(qc::VR_ARENA_GunWid(i)) != i;
@@ -10913,13 +11115,13 @@ void VR_AT12_Run ()
 	// vr_at_until = time + 120;
 	G->vr_at_until = G->time + 120.0f;
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:2772
 void VR_AT12_Frame ()
 {
-	QCPP_ENTERF(21454, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT12_Frame, 2);
 	float sk;
 	// float sk = VR_AT12_SkillAt(vr_at12_k);
 	sk = qc::VR_AT12_SkillAt(G->vr_at12_k);
@@ -10930,7 +11132,7 @@ void VR_AT12_Frame ()
 	// if(vr_at12_s <= AR_T12_SEEDS) { return; }
 	if (G->vr_at12_s <= G->IID_NAILS_)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// VR_AT12_Finish(sk);
 	qc::VR_AT12_Finish(sk);
@@ -10943,55 +11145,56 @@ void VR_AT12_Frame ()
 	{
 		qc::VR_AT_SetSkill(1.0f);
 		qc::VR_AT_End();
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// VR_AT12_SkillBegin(VR_AT12_SkillAt(vr_at12_k));
 	qc::VR_AT12_SkillBegin(qc::VR_AT12_SkillAt(G->vr_at12_k));
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:2795
 float VR_AT13_Wave (float i)
 {
-	QCPP_ENTERF(21455, 2);
+	const FnFrame frame (fnum::VR_AT13_Wave, 2);
 	// float(float i) VR_AT13_Wave = { if(i == 0) { return 8; } if(i == 1) { return 12; } return 16; }
 	if (i == 0.0f)
 	{
-		return QRET(8.0f);
+		return 8.0f;
 	}
 	if (i == 1.0f)
 	{
-		return QRET(12.0f);
+		return 12.0f;
 	}
-	return QRET(16.0f);
+	return 16.0f;
 }
 
 // vr_arena_test.qc:2798
 int VR_AT13_Blocker (glm::vec3 xAt)
 {
-	QCPP_ENTERF(21456, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT13_Blocker, 1);
 	int b;
 	// entity b = spawn();
 	b = QBUILTINI(qb::spawn);
 	// b.classname = "vr_at13_blocker";
-	QSETI(b, fld::classname, 758601, QSTR(74663, "vr_at13_blocker"));
+	Ent (b).set (&qfields::classname, QSTR(74663, "vr_at13_blocker"));
 	// setmodel(b, "progs/player.mdl");
 	QBUILTIN(qb::setmodel, b, QSTR(55482, "progs/player.mdl"));
 	// b.solid = SOLID_TRIGGER;
-	QSETF(b, fld::solid, 758606, G->TRUE_);
+	Ent (b).set (&qfields::solid, G->TRUE_);
 	// setsize(b, '-16 -16 0', '16 16 56');
 	QBUILTIN(qb::setsize, b, glm::vec3(-16.0f, -16.0f, 0.0f), glm::vec3(16.0f, 16.0f, 56.0f));
 	// setorigin(b, xAt);
 	QBUILTIN(qb::setorigin, b, xAt);
 	// return b;
-	return QRET(b);
+	return b;
 }
 
 // vr_arena_test.qc:2809
 void VR_AT13_Next ()
 {
-	QCPP_ENTERF(21457, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT13_Next, 2);
 	// vr_at13_target = VR_AT13_Wave(vr_at13_n);
 	F(OFS_PARM0) = G->vr_at13_n;
 	QCPP_CALL(758617, 1, qct::VR_AT13_Wave);
@@ -11004,13 +11207,13 @@ void VR_AT13_Next ()
 	// vr_at_until = time + 240;
 	G->vr_at_until = G->time + 240.0f;
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:2817
 void VR_AT13_Begin ()
 {
-	QCPP_ENTERF(21458, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT13_Begin, 1);
 	float i, total, t0;
 	int g_, it, p, b, s;
 	glm::vec3 f;
@@ -11019,7 +11222,7 @@ void VR_AT13_Begin ()
 	{
 		qc::VR_AT_Check(G->cVR_OffHand, QSTR(74664, "test 13 needs the arena (vrarena)"));
 		qc::VR_AT_End();
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// entity g = VR_ARENA_SpawnSpot(1, 0);
 	g_ = qc::VR_ARENA_SpawnSpot(1.0f, 0.0f);
@@ -11033,7 +11236,7 @@ void VR_AT13_Begin ()
 	{
 		qc::VR_AT_Check(G->cVR_OffHand, QSTR(74665, "test 13 needs vrarena's places and a player"));
 		qc::VR_AT_End();
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// entity b = VR_AT13_Blocker(g.origin + '0 0 8');
 	b = qc::VR_AT13_Blocker(E(g_)->origin + glm::vec3(0.0f, 0.0f, 8.0f));
@@ -11062,7 +11265,7 @@ void VR_AT13_Begin ()
 	// setorigin(p, g.origin + '0 0 24');
 	QBUILTIN(qb::setorigin, p, E(g_)->origin + glm::vec3(0.0f, 0.0f, 24.0f));
 	// p.velocity = '0 0 0';
-	QSETV3(p, fld::velocity, 758696, glm::vec3(0.0f, 0.0f, 0.0f));
+	Ent (p).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// float total = 0;
 	total = 0.0f;
 	// entity s = find(world, classname, "info_arena_item");
@@ -11070,7 +11273,7 @@ void VR_AT13_Begin ()
 	// while(s) { total = total + 1; s = find(s, classname, "info_arena_item"); }
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!s) break;
 		total = total + 1.0f;
 		s = QBUILTINI(qb::find, s, fld::classname, QSTR(72278, "info_arena_item"));
@@ -11079,7 +11282,7 @@ void VR_AT13_Begin ()
 	i = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(i < total)) break;
 		qc::VR_ARENA_SpawnDrop(1.0f, E(qc::VR_ARENA_ItemSpot(i))->origin);
 		i = i + 1.0f;
@@ -11098,18 +11301,18 @@ void VR_AT13_Begin ()
 	QBUILTIN(qb::vtos, E(g_)->origin);
 	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(74670, "arena: t13 player on %s, %g medkits laid on the item points\n"), F(OFS_RETURN), total));
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:2852
 void VR_AT13_Frame ()
 {
-	QCPP_ENTERF(21459, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT13_Frame, 2);
 	float t0;
 	// if(ar_wave != vr_at13_target) { return; }
 	if (G->ar_wave != G->vr_at13_target)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(VR_ARENA_Between()) // (its clear ran: its drops are down)
 	t0 = qc::VR_ARENA_Between() != 0.0f;
@@ -11145,12 +11348,12 @@ void VR_AT13_Frame ()
 			// VR_AT_End();
 			qc::VR_AT_End();
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_AT13_Next();
 		qc::VR_AT13_Next();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(time >= vr_at13_kill && VR_ARENA_CountAlive() > 0)
 	if (G->time >= G->vr_at13_kill && qc::VR_ARENA_CountAlive() > 0.0f)
@@ -11161,13 +11364,13 @@ void VR_AT13_Frame ()
 		G->vr_at13_kill = G->time + G->TRUE_;
 	}
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:2892
 void VR_AT14_Begin ()
 {
-	QCPP_ENTERF(21460, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT14_Begin, 1);
 	float t1 = F(87717); // (read before written on a path: the VM's slot)
 	bool t0;
 	// if(!ar_mgr) { VR_AT_Check(FALSE, "test 14 needs the arena"); VR_AT_End(); return; }
@@ -11175,7 +11378,7 @@ void VR_AT14_Begin ()
 	{
 		qc::VR_AT_Check(G->cVR_OffHand, QSTR(74675, "test 14 needs the arena"));
 		qc::VR_AT_End();
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// VR_AT_Check(VR_ARENA_BossName(5) == "an enforcer" && VR_ARENA_BossName(6) == "", "a boss wave's countdown names its boss");
 	t0 = QCPP_SEQ(qc::VR_ARENA_BossName(5.0f), QSTR(72330, "an enforcer"));
@@ -11193,13 +11396,13 @@ void VR_AT14_Begin ()
 	// vr_at_until = time + 200;
 	G->vr_at_until = G->time + 200.0f;
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:2902
 void VR_AT14_Frame ()
 {
-	QCPP_ENTERF(21461, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT14_Frame, 2);
 	float t1 = F(87717); // (read before written on a path: the VM's slot)
 	float rest, cd, t0;
 	// if(vr_at14_state == 0) // (the wave cleared by the test, a foe at a time)
@@ -11208,7 +11411,7 @@ void VR_AT14_Frame ()
 		// if(ar_wave != vr_at14_from || VR_ARENA_Between()) { return; }
 		if (G->ar_wave != G->vr_at14_from || qc::VR_ARENA_Between())
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(ar_plan_left == 0 && VR_ARENA_CountAlive() > 0) { VR_AT_KillOne(ar_wave); }
 		t0 = G->ar_plan_left == 0.0f;
@@ -11240,7 +11443,7 @@ void VR_AT14_Frame ()
 			G->vr_at14_state = 1.0f;
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_at14_state == 1) // (the rest: until the countdown begins)
 	if (G->vr_at14_state == 1.0f)
@@ -11248,7 +11451,7 @@ void VR_AT14_Frame ()
 		// if(ar_count_at <= 0) { return; }
 		if (G->ar_count_at <= 0.0f)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// vr_at14_count_at = ar_count_at;
 		G->vr_at14_count_at = G->ar_count_at;
@@ -11268,7 +11471,7 @@ void VR_AT14_Frame ()
 		// vr_at14_state = 2;
 		G->vr_at14_state = 2.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_at14_state == 2) // (the countdown: until the next wave begins)
 	if (G->vr_at14_state == 2.0f)
@@ -11276,7 +11479,7 @@ void VR_AT14_Frame ()
 		// if(ar_wave != vr_at14_from + 1) { return; }
 		if (G->ar_wave != (G->vr_at14_from + 1.0f))
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// float cd = ar_wave_at - vr_at14_count_at;
 		cd = G->ar_wave_at - G->vr_at14_count_at;
@@ -11300,7 +11503,7 @@ void VR_AT14_Frame ()
 		if (G->skill >= 2.0f)
 		{
 			qc::VR_AT_End();
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_AT_SetSkill(2);
 		qc::VR_AT_SetSkill(2.0f);
@@ -11309,16 +11512,16 @@ void VR_AT14_Frame ()
 		// vr_at14_state = 0;
 		G->vr_at14_state = 0.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:2956
 void VR_AT15_Picks (float xSeed, float xRow)
 {
-	QCPP_ENTERF(21462, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT15_Picks, 2);
 	float t1 = F(77508); // (read before written on a path: the VM's slot)
 	float i, j, t0;
 	int p;
@@ -11334,7 +11537,7 @@ void VR_AT15_Picks (float xSeed, float xRow)
 	i = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(i < 6.0f)) break;
 		// vector f = VR_ARENA_ScatterPlace();
 		f = qc::VR_ARENA_ScatterPlace();
@@ -11356,7 +11559,7 @@ void VR_AT15_Picks (float xSeed, float xRow)
 		j = 0.0f;
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			frame.loop (2);
 			if (!(j < i)) break;
 			// VR_AT_Check(vlen(vr_at15_pick[xRow * AR_T15_PICKS + j] - f) >= AR_SCATTER_GAP,
 			F(OFS_RETURN) = qbi::vlen((qc::ArrayGet_vr_at15_pick((((xRow * 6.0f) + j) * 3.0f) / 3.0f), QV(OFS_RETURN)) - f);
@@ -11385,20 +11588,20 @@ void VR_AT15_Picks (float xSeed, float xRow)
 	QBUILTIN(qb::vtos, QV(OFS_RETURN));
 	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(74689, "arena: t15 seed %g picks %s %s %s ... (%g up high)\n"), xSeed, t0, t1, F(OFS_RETURN), G->ar_sc_high));
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:2981
 float VR_AT15_OnPlace (glm::vec3 f)
 {
-	QCPP_ENTERF(21463, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT15_OnPlace, 1);
 	float k;
 	glm::vec3 d, v0;
 	// for(k = 0; k < ar_nav_n; k++)
 	k = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(k < G->ar_nav_n)) break;
 		// vector d = (navplace(k) - '0 0 24') - f;
 		v0 = QBUILTINV(qb::navplace, k) - glm::vec3(0.0f, 0.0f, 24.0f);
@@ -11406,19 +11609,20 @@ float VR_AT15_OnPlace (glm::vec3 f)
 		// if(fabs(d_z) < 24 && vlen(d - d_z * '0 0 1') < 40) { return TRUE; }
 		if (qbi::fabs(d.z) < 24.0f && qbi::vlen(d - (d.z * glm::vec3(0.0f, 0.0f, 1.0f))) < 40.0f)
 		{
-			return QRET(G->TRUE_);
+			return G->TRUE_;
 		}
 		// }
 		k = k + 1.0f;
 	}
 	// return FALSE;
-	return QRET(0.0f);
+	return 0.0f;
 }
 
 // vr_arena_test.qc:2992
 void VR_AT15_Places ()
 {
-	QCPP_ENTERF(21464, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT15_Places, 3);
 	float t4 = F(87717); // (read before written on a path: the VM's slot)
 	float k, bad, top, inside, floored, covers, a, same;
 	glm::vec3 v0 = QV(77522); // (read before written on a path: the VM's slot)
@@ -11431,7 +11635,7 @@ void VR_AT15_Places ()
 	k = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		v0.x = k < G->ar_nav_n;
 		if (!QI(v0.x)) break;
 		// vector o = navplace(k);
@@ -11501,7 +11705,7 @@ void VR_AT15_Places ()
 	k = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		v0.x = k < G->ar_nav_n;
 		if (!QI(v0.x)) break;
 		// vector c = navplace(k);
@@ -11510,7 +11714,7 @@ void VR_AT15_Places ()
 		a = 0.0f;
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			frame.loop (2);
 			v0.x = a < 8.0f;
 			if (!QI(v0.x)) break;
 			// vector m = '0 0 0';
@@ -11574,7 +11778,7 @@ void VR_AT15_Places ()
 	k = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		v0.x = k < 6.0f;
 		if (!QI(v0.x)) break;
 		// if(vlen(vr_at15_pick[k] - vr_at15_pick[AR_T15_PICKS + k]) < 1) { same = same + 1; }
@@ -11631,13 +11835,13 @@ void VR_AT15_Places ()
 	// cvar_set("vr_arena_seed", "7");
 	QBUILTIN(qb::cvar_set, QSTR(51584, "vr_arena_seed"), QSTR(58852, "7"));
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:3061
 void VR_AT15_Clear ()
 {
-	QCPP_ENTERF(21465, 9);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT15_Clear, 9);
 	float total, shards, kits, bad, inside, floored, dry, placed, t0;
 	int t2 = I(87717); // (read before written on a path: the VM's slot)
 	int e, line;
@@ -11657,7 +11861,7 @@ void VR_AT15_Clear ()
 	// while(e)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// if(e.ar_drop_wave == vr_at15_from && e.model != "")
 		t0 = E(e)->ar_drop_wave == G->vr_at15_from;
@@ -11767,13 +11971,13 @@ void VR_AT15_Clear ()
 	// vr_at15_last = one;
 	G->vr_at15_last = one;
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:3108
 void VR_AT15_Begin ()
 {
-	QCPP_ENTERF(21466, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT15_Begin, 1);
 	// if(!ar_mgr) { VR_AT_Check(FALSE, "test 15 needs the arena (vrarena)"); VR_AT_End(); return; }
 	if (!G->ar_mgr)
 	{
@@ -11781,7 +11985,7 @@ void VR_AT15_Begin ()
 		I(OFS_PARM1) = QSTR(74712, "test 15 needs the arena (vrarena)");
 		QCPP_CALL(759459, 2, qct::VR_AT_Check);
 		QCPP_CALL(759460, 0, qct::VR_AT_End);
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// vr_at15_state = 0;
 	G->vr_at15_state = 0.0f;
@@ -11790,13 +11994,13 @@ void VR_AT15_Begin ()
 	// vr_at_until = time + 240;
 	G->vr_at_until = G->time + 240.0f;
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:3116
 void VR_AT15_Frame ()
 {
-	QCPP_ENTERF(21467, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT15_Frame, 2);
 	float t0;
 	int t1 = I(87717); // (read before written on a path: the VM's slot)
 	int e;
@@ -11807,7 +12011,7 @@ void VR_AT15_Frame ()
 		t0 = qc::VR_ARNAV_Ready();
 		if (!QI(t0))
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_AT15_Places();
 		qc::VR_AT15_Places();
@@ -11818,7 +12022,7 @@ void VR_AT15_Frame ()
 		// vr_at15_state = 1;
 		G->vr_at15_state = 1.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_at15_state == 1) // (the wave cleared by the test, a foe at a time)
 	if (G->vr_at15_state == 1.0f)
@@ -11826,14 +12030,14 @@ void VR_AT15_Frame ()
 		// if(ar_wave != vr_at15_from) { return; }
 		if (G->ar_wave != G->vr_at15_from)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(VR_ARENA_Between()) { vr_at15_state = 2; return; }
 		t0 = qc::VR_ARENA_Between() != 0.0f;
 		if (QI(t0))
 		{
 			G->vr_at15_state = 2.0f;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(VR_ARENA_CountAlive() > 0) { VR_AT_KillOne(ar_wave); }
 		t0 = qc::VR_ARENA_CountAlive() > 0.0f;
@@ -11842,7 +12046,7 @@ void VR_AT15_Frame ()
 			qc::VR_AT_KillOne(G->ar_wave);
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_at15_state == 2) // (its supplies settled on their floors)
 	if (G->vr_at15_state == 2.0f)
@@ -11852,7 +12056,7 @@ void VR_AT15_Frame ()
 		// while(e)
 		for (;;)
 		{
-			QCPP_LOOP(1);
+			frame.loop (1);
 			if (!e) break;
 			// if(e.ar_drop_wave == vr_at15_from && e.think == PlaceItem) { return; }
 			t0 = E(e)->ar_drop_wave == G->vr_at15_from;
@@ -11862,7 +12066,7 @@ void VR_AT15_Frame ()
 			}
 			if (t0 && QF(t1))
 			{
-				QCPP_LEAVE(); return;
+				return;
 			}
 			// e = findflags(e, ar_drop, 3);
 			e = QBUILTINI(qb::findflags, e, fld::ar_drop, 3.0f);
@@ -11876,23 +12080,23 @@ void VR_AT15_Frame ()
 		if (G->vr_at15_n >= 2.0f)
 		{
 			qc::VR_AT_End();
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// vr_at15_from = vr_at15_from + 1;
 		G->vr_at15_from = G->vr_at15_from + 1.0f;
 		// vr_at15_state = 1;
 		G->vr_at15_state = 1.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:3162
 float VR_AT16_Marks (float xMarked)
 {
-	QCPP_ENTERF(21468, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT16_Marks, 6);
 	float up, marked;
 	int e;
 	// float up = 0;
@@ -11904,7 +12108,7 @@ float VR_AT16_Marks (float xMarked)
 	// while(e)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// if(e.health > 0) { up = up + 1; if(e.vr_xray) { marked = marked + 1; } }
 		if (E(e)->health > 0.0f)
@@ -11927,16 +12131,17 @@ float VR_AT16_Marks (float xMarked)
 	// if(xMarked) { return marked == up && up > 0; }
 	if (xMarked != 0.0f)
 	{
-		return QRET((marked == up) && (up > 0.0f));
+		return (marked == up) && (up > 0.0f);
 	}
 	// return marked == 0;
-	return QRET(marked == 0.0f);
+	return marked == 0.0f;
 }
 
 // vr_arena_test.qc:3177
 void VR_AT16_Begin ()
 {
-	QCPP_ENTERF(21469, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT16_Begin, 1);
 	// if(!ar_mgr) { VR_AT_Check(FALSE, "test 16 needs the arena (vrarena)"); VR_AT_End(); return; }
 	if (!G->ar_mgr)
 	{
@@ -11944,7 +12149,7 @@ void VR_AT16_Begin ()
 		I(OFS_PARM1) = QSTR(74713, "test 16 needs the arena (vrarena)");
 		QCPP_CALL(759564, 2, qct::VR_AT_Check);
 		QCPP_CALL(759565, 0, qct::VR_AT_End);
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// cvar_set("vr_arena_alive_max", "8"); // (the whole wave up at once)
 	I(OFS_PARM0) = QSTR(51558, "vr_arena_alive_max");
@@ -11966,13 +12171,13 @@ void VR_AT16_Begin ()
 	// vr_at_until = time + 120;
 	G->vr_at_until = G->time + 120.0f;
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:3189
 void VR_AT16_Frame ()
 {
-	QCPP_ENTERF(21470, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT16_Frame, 2);
 	float alive, left, t0;
 	// if(ar_wave != vr_at16_from || VR_ARENA_Between()) { return; }
 	t0 = G->ar_wave != G->vr_at16_from;
@@ -11982,7 +12187,7 @@ void VR_AT16_Frame ()
 	}
 	if (t0 || F(OFS_RETURN))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// float alive = VR_ARENA_CountAlive();
 	alive = qc::VR_ARENA_CountAlive();
@@ -11994,7 +12199,7 @@ void VR_AT16_Frame ()
 		// if(time < vr_at16_at + 0.6) { return; }
 		if (G->time < (G->vr_at16_at + 0.600000024f))
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(left > 3) { if(VR_AT_KillOne(ar_wave)) { vr_at16_at = time; } return; }
 		if (left > 3.0f)
@@ -12004,7 +12209,7 @@ void VR_AT16_Frame ()
 			{
 				G->vr_at16_at = G->time;
 			}
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_AT_Check(left == 3, sprintf("three of the wave left (%g)", left));
 		t0 = left == 3.0f;
@@ -12025,12 +12230,12 @@ void VR_AT16_Frame ()
 		// vr_at16_state = 1;
 		G->vr_at16_state = 1.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(time < vr_at16_at + 0.6) { return; } // (a fall wakes the director at once; a frame drawn since)
 	if (G->time < (G->vr_at16_at + 0.600000024f))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_at16_state == 1) // (two left: marked, and outlined beyond a short distance)
 	if (G->vr_at16_state == 1.0f)
@@ -12048,7 +12253,7 @@ void VR_AT16_Frame ()
 		// vr_at16_state = 2;
 		G->vr_at16_state = 2.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_at16_state == 2)
 	if (G->vr_at16_state == 2.0f)
@@ -12066,7 +12271,7 @@ void VR_AT16_Frame ()
 		// vr_at16_state = 3;
 		G->vr_at16_state = 3.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_at16_state == 3)
 	if (G->vr_at16_state == 3.0f)
@@ -12086,7 +12291,7 @@ void VR_AT16_Frame ()
 		// vr_at16_state = 4;
 		G->vr_at16_state = 4.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// VR_AT_Check(VR_AT16_Marks(FALSE), "off: no foe is marked");
 	qc::VR_AT_Check(qc::VR_AT16_Marks(G->cVR_OffHand), QSTR(74723, "off: no foe is marked"));
@@ -12098,13 +12303,13 @@ void VR_AT16_Frame ()
 	// VR_AT_End();
 	qc::VR_AT_End();
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:3249
 void VR_AT17_Wall (glm::vec3 c, glm::vec3 n, glm::vec3 lo, glm::vec3 hi, int what)
 {
-	QCPP_ENTERF(21471, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT17_Wall, 2);
 	float half, b, worst, worstAt, bottom, gap, t0;
 	glm::vec3 at;
 	// float half = hi_x * (fabs(n_x) + fabs(n_y)); // (the box's reach towards the wall)
@@ -12119,7 +12324,7 @@ void VR_AT17_Wall (glm::vec3 c, glm::vec3 n, glm::vec3 lo, glm::vec3 hi, int wha
 	b = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(b < 8.0f)) break;
 		// float bottom = 1;
 		bottom = 1.0f;
@@ -12180,26 +12385,26 @@ void VR_AT17_Wall (glm::vec3 c, glm::vec3 n, glm::vec3 lo, glm::vec3 hi, int wha
 	QBUILTIN(qb::sprintf, QSTR(74726, "%s: %s stops %g out of the wall (at %g up; want 16)"), what, F(OFS_RETURN), worst, worstAt);
 	qc::VR_AT_Check(t0, QI(F(OFS_RETURN)));
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:3274
 void VR_AT17_Run ()
 {
-	QCPP_ENTERF(21472, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT17_Run, 1);
 	float i, seen, t0;
 	glm::vec3 c, n;
 	// if(!ar_mgr) { VR_AT_Check(FALSE, "test 17 needs the arena (vrarena)"); return; }
 	if (!G->ar_mgr)
 	{
 		qc::VR_AT_Check(G->cVR_OffHand, QSTR(74727, "test 17 needs the arena (vrarena)"));
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// for(i = 0; i < 8; i++)
 	i = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(i < 8.0f)) break;
 		// vector c = [800, 0, 0]; // (the middle of each wall, on the floor: its inward normal points at the centre)
 		c = glm::vec3(800.0f, 0.0f, 0.0f);
@@ -12257,13 +12462,13 @@ void VR_AT17_Run ()
 		i = i + 1.0f;
 	}
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:3301
 void VR_AT18_Check ()
 {
-	QCPP_ENTERF(21473, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT18_Check, 4);
 	float total, t0, t1, t4, t5;
 	int t6 = I(87728); // (read before written on a path: the VM's slot)
 	int p;
@@ -12274,7 +12479,7 @@ void VR_AT18_Check ()
 	// if(!p) { return; }
 	if (!p)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// float total = p.ammo_shells + p.ammo_nails + p.ammo_rockets + p.ammo_cells + p.ammo_lava_nails +
 	t0 = E(p)->ammo_shells + E(p)->ammo_nails;
@@ -12304,30 +12509,30 @@ void VR_AT18_Check ()
 	// "fists in both hands");
 	qc::VR_AT_Check(float(t5 && QF(t6)), QSTR(74758, "fists in both hands"));
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:3316
 void VR_AT18_Frame ()
 {
-	QCPP_ENTERF(21474, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT18_Frame, 1);
 	// if(!ar_stripped) { return; } // (the run's first frame hasn't come yet)
 	if (!QI(G->ar_stripped))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// VR_AT18_Check();
 	QCPP_CALL(759915, 0, qct::VR_AT18_Check);
 	// VR_AT_End();
 	QCPP_CALL(759916, 0, qct::VR_AT_End);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:3329
 void VR_AT19_Begin ()
 {
-	QCPP_ENTERF(21475, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT19_Begin, 1);
 	// if(!ar_mgr) { VR_AT_Check(FALSE, "test 19 needs the arena (vrarena)"); VR_AT_End(); return; }
 	if (!G->ar_mgr)
 	{
@@ -12335,20 +12540,20 @@ void VR_AT19_Begin ()
 		I(OFS_PARM1) = QSTR(74759, "test 19 needs the arena (vrarena)");
 		QCPP_CALL(759921, 2, qct::VR_AT_Check);
 		QCPP_CALL(759922, 0, qct::VR_AT_End);
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// vr_at_until = time + 120;
 	G->vr_at_until = G->time + 120.0f;
 	// vr_at_step = 0;
 	G->vr_at_step = 0.0f;
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:3336
 void VR_AT19_Frame ()
 {
-	QCPP_ENTERF(21476, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT19_Frame, 4);
 	float t1 = F(87728); // (read before written on a path: the VM's slot)
 	float t0;
 	int p, e, pack, oself, oother;
@@ -12360,21 +12565,21 @@ void VR_AT19_Frame ()
 		// if(!ar_stripped || !p) { return; }
 		if ((!G->ar_stripped) || QCPP_ENOT(p))
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// p.flags |= FL_GODMODE;
-		QSETF(p, fld::flags, 759941, (float)((int)E(p)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
+		Ent (p).set (&qfields::flags, (float)((int)E(p)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
 		// VR_AT18_Check();
 		qc::VR_AT18_Check();
 		// vr_at_step = 1;
 		G->vr_at_step = 1.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(ar_wave < 1) { return; }
 	if (G->ar_wave < 1.0f)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_at_step == 1)
 	t0 = G->vr_at_step == 1.0f;
@@ -12390,7 +12595,7 @@ void VR_AT19_Frame ()
 	// while(e)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// if(e.health > 0) { T_Damage(e, p, p, e.health + 1); }
 		t0 = E(e)->health > 0.0f;
@@ -12408,7 +12613,7 @@ void VR_AT19_Frame ()
 	// while(pack && !(pack.vr_wp_state == VR_WP_DEAD && pack.ammo_shells + pack.ammo_nails + pack.ammo_rockets + pack.ammo_cells > 0))
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (pack)
 		{
 			t0 = E(pack)->vr_wp_state == G->VR_ATT_DAGGER_;
@@ -12434,7 +12639,7 @@ void VR_AT19_Frame ()
 		// while(pack && pack.handtouch != BackpackTouch) { pack = nextent(pack); }
 		for (;;)
 		{
-			QCPP_LOOP(1);
+			frame.loop (1);
 			if (pack)
 			{
 				t0 = E(pack)->handtouch != G->BackpackTouch;
@@ -12447,7 +12652,7 @@ void VR_AT19_Frame ()
 	// if(!pack) { return; }
 	if (!pack)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// VR_AT_Check(p.ammo_shells + p.ammo_nails + p.ammo_rockets + p.ammo_cells == 0, "still none until a hand takes some");
 	t0 = E(p)->ammo_shells + E(p)->ammo_nails;
@@ -12477,13 +12682,13 @@ void VR_AT19_Frame ()
 	// VR_AT_End();
 	qc::VR_AT_End();
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:3391
 void VR_AT30_Begin ()
 {
-	QCPP_ENTERF(21477, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT30_Begin, 3);
 	float sk, w, i, h, t0;
 	// cvar_set("vr_arena_seed", "4242");
 	QBUILTIN(qb::cvar_set, QSTR(51584, "vr_arena_seed"), QSTR(74763, "4242"));
@@ -12491,7 +12696,7 @@ void VR_AT30_Begin ()
 	sk = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(sk < 4.0f)) break;
 		// VR_AT_SetSkill(sk);
 		qc::VR_AT_SetSkill(sk);
@@ -12499,7 +12704,7 @@ void VR_AT30_Begin ()
 		w = 1.0f;
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			frame.loop (2);
 			if (!(w <= 30.0f)) break;
 			// VR_ARENA_Plan(w);
 			qc::VR_ARENA_Plan(w);
@@ -12509,7 +12714,7 @@ void VR_AT30_Begin ()
 			i = 0.0f;
 			for (;;)
 			{
-				QCPP_LOOP(2);
+				frame.loop (2);
 				if (!(i < G->ar_plan_n)) break;
 				// h = VR_ARENA_Mod(h * 31 + ar_plan_kind[i], 1000003);
 				t0 = h * 31.0f;
@@ -12546,13 +12751,13 @@ void VR_AT30_Begin ()
 	// VR_ARENA_FastForward(6);
 	qc::VR_ARENA_FastForward(6.0f);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:3420
 void VR_AT30_Frame ()
 {
-	QCPP_ENTERF(21478, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT30_Frame, 2);
 	// if(ar_wave == 6 && ar_plan_n - ar_plan_left >= 3)
 	if (G->ar_wave == 6.0f && (G->ar_plan_n - G->ar_plan_left) >= 3.0f)
 	{
@@ -12562,13 +12767,13 @@ void VR_AT30_Frame ()
 		qc::VR_AT_End();
 	}
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:3434
 void VR_AT31_Run ()
 {
-	QCPP_ENTERF(21479, 10);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT31_Run, 10);
 	float t0;
 	bool t1;
 	// VR_AT_Check(ar_preset_n == 3 && vr_ar_preset_skipped == 0 && vr_ar_preset_foes == 8,
@@ -12651,35 +12856,36 @@ void VR_AT31_Run ()
 	// VR_AT_Check(stof(arenawavesfield(1, -1, 1)) == 3, "wave 2's pool");
 	qc::VR_AT_Check(float(QBUILTINF(qb::stof, QBUILTINF(qb::arenawavesfield, 1.0f, -1.0f, 1.0f)) == 3.0f), QSTR(74775, "wave 2's pool"));
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:3466
 float VR_AT32_ClassRow (int xClass)
 {
-	QCPP_ENTERF(21480, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT32_ClassRow, 1);
 	float i, t0;
 	// for(i = 0; i < VR_WAVE_KINDS_N; i++) { if(VR_WAVE_KINDS[i].classname == xClass) { return i; } }
 	i = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(i < 15.0f)) break;
 		t0 = QCPP_SEQ((qc::ArrayGet_VR_WAVE_KINDS((i * 4.0f) + 1.0f), I(OFS_RETURN)), xClass);
 		if (QI(t0))
 		{
-			return QRET(i);
+			return i;
 		}
 		i = i + 1.0f;
 	}
 	// return -1;
-	return QRET(-1.0f);
+	return -1.0f;
 }
 
 // vr_arena_test.qc:3473
 void VR_AT32_Begin ()
 {
-	QCPP_ENTERF(21481, 8);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT32_Begin, 8);
 	// vr_at_until = time + 400;
 	G->vr_at_until = G->time + 400.0f;
 	// at32_wave = 0;
@@ -12696,13 +12902,13 @@ void VR_AT32_Begin ()
 	F(OFS_PARM0) = 1.0f;
 	QCPP_CALL(760306, 1, qct::VR_ARENA_FastForward);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:3484
 void VR_AT32_Frame ()
 {
-	QCPP_ENTERF(21482, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT32_Frame, 2);
 	float t1 = F(77510); // (read before written on a path: the VM's slot)
 	float i, armed, ternary, ternary_77505, kills, was, tries, t0;
 	int p, e, next;
@@ -12716,7 +12922,7 @@ void VR_AT32_Frame ()
 		// VR_AT_End();
 		qc::VR_AT_End();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(ar_wave <= 0 || VR_ARENA_Between()) { return; }
 	t0 = G->ar_wave <= 0.0f;
@@ -12726,7 +12932,7 @@ void VR_AT32_Frame ()
 	}
 	if (t0 || F(OFS_RETURN))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(ar_wave != at32_wave)
 	if (G->ar_wave != G->at32_wave)
@@ -12739,7 +12945,7 @@ void VR_AT32_Frame ()
 		i = 0.0f;
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			frame.loop (2);
 			if (!(i < 7.0f)) break;
 			qc::ArraySet_at32_plan(i, 0.0f);
 			qc::ArraySet_at32_seen(i, 0.0f);
@@ -12749,7 +12955,7 @@ void VR_AT32_Frame ()
 		i = 0.0f;
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			frame.loop (2);
 			if (!(i < G->ar_plan_n)) break;
 			// float armed = VR_ARENA_ArmedRow(ar_plan_kind[i]) >= 0;
 			armed = qc::VR_ARENA_ArmedRow((qc::ArrayGet_ar_plan_kind(i), F(OFS_RETURN))) >= 0.0f;
@@ -12792,7 +12998,7 @@ void VR_AT32_Frame ()
 	// while(e)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// entity next = findflags(e, ar_slot, ar_wave);
 		next = QBUILTINI(qb::findflags, e, fld::ar_slot, G->ar_wave);
@@ -12855,7 +13061,7 @@ void VR_AT32_Frame ()
 				tries = 0.0f;
 				for (;;)
 				{
-					QCPP_LOOP(2);
+					frame.loop (2);
 					t0 = tries < 6.0f;
 					if (QI(t0))
 					{
@@ -12904,7 +13110,7 @@ void VR_AT32_Frame ()
 					tries = 0.0f;
 					for (;;)
 					{
-						QCPP_LOOP(2);
+						frame.loop (2);
 						t0 = tries < 6.0f;
 						if (QI(t0))
 						{
@@ -12939,7 +13145,7 @@ void VR_AT32_Frame ()
 		i = 0.0f;
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			frame.loop (2);
 			if (!(i < 7.0f)) break;
 			// VR_AT_Check(at32_plan[i] == at32_seen[i], sprintf("wave %g came as written: field %g: %g, written %g", ar_wave, i, at32_seen[i], at32_plan[i]));
 			qc::ArrayGet_at32_plan(i);
@@ -12959,13 +13165,13 @@ void VR_AT32_Frame ()
 		qc::VR_AT_Check(t0, QI(F(OFS_RETURN)));
 	}
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:3570
 void VR_AT33_Run ()
 {
-	QCPP_ENTERF(21483, 10);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT33_Run, 10);
 	float t0;
 	// VR_AT_Check(ar_preset_n == 1 && vr_ar_preset_skipped == 6 && vr_ar_preset_foes == 1,
 	t0 = (G->ar_preset_n == 1.0f) && (G->vr_ar_preset_skipped == 6.0f);
@@ -12980,13 +13186,13 @@ void VR_AT33_Run ()
 	QBUILTIN(qb::sprintf, QSTR(74788, "only what it can make: a dog (%g foes)"), G->ar_plan_n);
 	qc::VR_AT_Check(t0, QI(F(OFS_RETURN)));
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:3578
 void VR_AT34_Run ()
 {
-	QCPP_ENTERF(21484, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT34_Run, 2);
 	float t0;
 	// VR_AT_Check(!isarenamap(mapname) && ar_mgr != world, sprintf("%s runs the arena: its name is assigned", mapname));
 	t0 = !QBUILTINF(qb::isarenamap, G->mapname);
@@ -13002,34 +13208,35 @@ void VR_AT34_Run ()
 	// VR_AT_Check(ar_plan_n == 3 && ar_plan_kind[2] == AR_SP_ZOMBIE, "its first wave as written");
 	qc::VR_AT_Check(float(float(G->ar_plan_n == 3.0f) && float(G->ar_plan_kind[2] == G->VR_ATT_DAGGER_)), QSTR(74791, "its first wave as written"));
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:3602
 int VR_AT35_Block (glm::vec3 xLo, glm::vec3 xHi)
 {
-	QCPP_ENTERF(21485, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT35_Block, 1);
 	int b;
 	// entity b = spawn();
 	b = QBUILTINI(qb::spawn);
 	// b.classname = "vr_at35_block";
-	QSETI(b, fld::classname, 760631, QSTR(74792, "vr_at35_block"));
+	Ent (b).set (&qfields::classname, QSTR(74792, "vr_at35_block"));
 	// b.solid = SOLID_BBOX;
-	QSETF(b, fld::solid, 760633, G->VR_ATT_DAGGER_);
+	Ent (b).set (&qfields::solid, G->VR_ATT_DAGGER_);
 	// b.movetype = MOVETYPE_NONE;
-	QSETF(b, fld::movetype, 760635, 0.0f);
+	Ent (b).set (&qfields::movetype, 0.0f);
 	// setorigin(b, '0 0 0');
 	QBUILTIN(qb::setorigin, b, glm::vec3(0.0f, 0.0f, 0.0f));
 	// setsize(b, xLo, xHi);
 	QBUILTIN(qb::setsize, b, xLo, xHi);
 	// return b;
-	return QRET(b);
+	return b;
 }
 
 // vr_arena_test.qc:3613
 void VR_AT35_Spawn ()
 {
-	QCPP_ENTERF(21486, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT35_Spawn, 4);
 	float ternary;
 	int p, oself;
 	glm::vec3 v0;
@@ -13047,7 +13254,7 @@ void VR_AT35_Spawn ()
 	QBUILTIN(qb::setorigin, G->self, (E(p)->origin + (G->v_forward * 200.0f)) + glm::vec3(0.0f, 0.0f, 8.0f));
 	// self.angles = [0, p.v_angle_y + 180, 0];
 	v0 = glm::vec3(0.0f, 1.0f, 0.0f) * (E(p)->v_angle.y + 180.0f);
-	QSETV3(G->self, fld::angles, 760667, v0);
+	game::self ().set (&qfields::angles, v0);
 	// self.weapon = at35_kind < 2 ? WID_NAILGUN : WID_AXE;
 	if (G->at35_kind < 2.0f)
 	{
@@ -13057,9 +13264,9 @@ void VR_AT35_Spawn ()
 	{
 		ternary = 2.0f;
 	}
-	QSETF(G->self, fld::weapon, 760674, ternary);
+	game::self ().set (&qfields::weapon, ternary);
 	// self.vr_mg3_infected = at35_row;
-	QSETF(G->self, fld::vr_mg3_infected, 760676, G->at35_row);
+	game::self ().set (&qfields::vr_mg3_infected, G->at35_row);
 	// VR_Infect_Precache(at35_row);
 	qc::VR_Infect_Precache(G->at35_row);
 	// if(at35_kind == VR_AM_GRUNT) { monster_vr_grunt(); }
@@ -13087,13 +13294,13 @@ void VR_AT35_Spawn ()
 	// at35_state = 1;
 	G->at35_state = 1.0f;
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:3633
 void VR_AT35_Next ()
 {
-	QCPP_ENTERF(21487, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT35_Next, 1);
 	// if(at35_m) { remove(at35_m); }
 	if (G->at35_m)
 	{
@@ -13132,19 +13339,19 @@ void VR_AT35_Next ()
 	// at35_state = 0;
 	G->at35_state = 0.0f;
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:3647
 void VR_AT35_Begin ()
 {
-	QCPP_ENTERF(21488, 11);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT35_Begin, 11);
 	// vr_at_until = time + 600;
 	G->vr_at_until = G->time + 600.0f;
 	// ar_mgr.think = SUB_Null; // (no waves)
-	QSETI(G->ar_mgr, fld::think, 760720, G->SUB_Null);
+	Ent (G->ar_mgr).set (&qfields::think, G->SUB_Null);
 	// ar_mgr.nextthink = 0;
-	QSETF(G->ar_mgr, fld::nextthink, 760722, 0.0f);
+	Ent (G->ar_mgr).set (&qfields::nextthink, 0.0f);
 	// at35_kind = 0;
 	G->at35_kind = 0.0f;
 	// at35_row = 1;
@@ -13156,13 +13363,13 @@ void VR_AT35_Begin ()
 	// at35_m = world;
 	G->at35_m = G->world;
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:3659
 void VR_AT35_Frame ()
 {
-	QCPP_ENTERF(21489, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT35_Frame, 2);
 	float t1 = F(87728); // (read before written on a path: the VM's slot)
 	float tries, t0;
 	int m, what, p, ternary, want;
@@ -13173,13 +13380,13 @@ void VR_AT35_Frame ()
 		// VR_AT_End();
 		qc::VR_AT_End();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(at35_state == 0) { VR_AT35_Spawn(); return; }
 	if (G->at35_state == 0.0f)
 	{
 		qc::VR_AT35_Spawn();
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// entity m = at35_m;
 	m = G->at35_m;
@@ -13192,7 +13399,7 @@ void VR_AT35_Frame ()
 		// if(!m.takedamage) { return; } // (its own start's think)
 		if (!QI(E(m)->takedamage))
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_AgArmor_Give(m, 1, 1023); // (after its own start's roll for the skill)
 		qc::VR_AgArmor_Give(m, 1.0f, 1023.0f);
@@ -13233,7 +13440,7 @@ void VR_AT35_Frame ()
 		tries = 0.0f;
 		for (;;)
 		{
-			QCPP_LOOP(4);
+			frame.loop (4);
 			t1 = E(m)->vr_mg3_infected;
 			if (!((tries < 6.0f) && t1)) break;
 			qc::T_Damage(m, p, p, 100000.0f);
@@ -13293,7 +13500,7 @@ void VR_AT35_Frame ()
 			// VR_AT35_Next();
 			qc::VR_AT35_Next();
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// string want = VR_INFECT_ROWS[at35_row].classname;
 		want = (qc::ArrayGet_VR_INFECT_ROWS((G->at35_row * 6.0f) + 1.0f), I(OFS_RETURN));
@@ -13323,12 +13530,12 @@ void VR_AT35_Frame ()
 		// at35_at = time + 0.2;
 		G->at35_at = G->time + 0.200000003f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(time < at35_at) { return; }
 	if (G->time < G->at35_at)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// VR_AT_Check(m.classname != "" && m.health > 0 && (m.solid == SOLID_SLIDEBOX || m.vr_knockdown) && m.takedamage && m.nextthink > time - 0.2, sprintf("%s: up and 
 	t0 = QCPP_SNE(E(m)->classname, QSTR(53425, ""));
@@ -13344,36 +13551,36 @@ void VR_AT35_Frame ()
 	// VR_AT35_Next();
 	qc::VR_AT35_Next();
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:3746
 float VR_AT36_Kind (float xKind)
 {
-	QCPP_ENTERF(21490, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT36_Kind, 2);
 	// if(xKind == 0) { return AR_SP_GRUNT; }
 	if (xKind == 0.0f)
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if(xKind == 1) { return AR_SP_KNIGHT; }
 	if (xKind == 1.0f)
 	{
-		return QRET(G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		return G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
 	}
 	// if(xKind == 2) { return AR_SP_OGRE; }
 	if (xKind == 2.0f)
 	{
-		return QRET(G->AID_LAVA_NAILS_);
+		return G->AID_LAVA_NAILS_;
 	}
 	// return AR_SP_DOG;
-	return QRET(G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	return G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 }
 
 // vr_arena_test.qc:3755
 glm::vec3 VR_AT36_Floor (float xSlot)
 {
-	QCPP_ENTERF(21491, 2);
+	const FnFrame frame (fnum::VR_AT36_Floor, 2);
 	float k, ternary_77507;
 	glm::vec3 v, ternary, v0;
 	// vector v = xSlot < 4 ? '600 200 0' : '230 230 0';
@@ -13404,7 +13611,7 @@ glm::vec3 VR_AT36_Floor (float xSlot)
 		v0.z = 0.0f;
 		v = v0;
 		// return v;
-		return QRET(v);
+		return v;
 	}
 	// else if(k == 2) { v = [0 - v_x, 0 - v_y, 0]; }
 	if (k == 2.0f)
@@ -13414,7 +13621,7 @@ glm::vec3 VR_AT36_Floor (float xSlot)
 		v0.z = 0.0f;
 		v = v0;
 		// return v;
-		return QRET(v);
+		return v;
 	}
 	// else if(k == 3) { v = [v_y, 0 - v_x, 0]; }
 	if (k == 3.0f)
@@ -13425,13 +13632,14 @@ glm::vec3 VR_AT36_Floor (float xSlot)
 		v = v0;
 	}
 	// return v;
-	return QRET(v);
+	return v;
 }
 
 // vr_arena_test.qc:3765
 int VR_AT36_Where (glm::vec3 xAt)
 {
-	QCPP_ENTERF(21492, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT36_Where, 2);
 	float ax, ay, along, across, t0;
 	// float ax = fabs(xAt_x);
 	ax = qbi::fabs(xAt.x);
@@ -13444,46 +13652,47 @@ int VR_AT36_Where (glm::vec3 xAt)
 	// if(xAt_z > 116) { return "top"; }
 	if (xAt.z > 116.0f)
 	{
-		return QRET(QSTR(58652, "top"));
+		return QSTR(58652, "top");
 	}
 	// if(xAt_z > 32) { return "stair"; }
 	if (xAt.z > 32.0f)
 	{
-		return QRET(QSTR(74824, "stair"));
+		return QSTR(74824, "stair");
 	}
 	// if(along < 440 && along > 200 && across < 90) { return "stair foot"; }
 	t0 = (along < 440.0f) && (along > 200.0f);
 	if (t0 && (across < 90.0f))
 	{
-		return QRET(QSTR(74825, "stair foot"));
+		return QSTR(74825, "stair foot");
 	}
 	// if(ax + ay < 458 || along < 280) { return "dais side"; }
 	if (((ax + ay) < 458.0f) || (along < 280.0f))
 	{
-		return QRET(QSTR(74827, "dais side"));
+		return QSTR(74827, "dais side");
 	}
 	// return "floor";
-	return QRET(QSTR(61084, "floor"));
+	return QSTR(61084, "floor");
 }
 
 // vr_arena_test.qc:3778
 void VR_AT36_Begin ()
 {
-	QCPP_ENTERF(21493, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT36_Begin, 1);
 	float i;
 	// if(!ar_mgr) { VR_AT_Check(FALSE, "test 36 needs the arena on (map vrarena)"); VR_AT_End(); return; }
 	if (!G->ar_mgr)
 	{
 		qc::VR_AT_Check(G->cVR_OffHand, QSTR(74828, "test 36 needs the arena on (map vrarena)"));
 		qc::VR_AT_End();
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// vr_at_until = time + 2 * AT36_KINDS * AT36_SLOTS * (AT36_CAP + 1) + 60;
 	G->vr_at_until = (G->time + 1664.0f) + 60.0f;
 	// ar_mgr.think = SUB_Null; // (no waves)
-	QSETI(G->ar_mgr, fld::think, 761036, G->SUB_Null);
+	Ent (G->ar_mgr).set (&qfields::think, G->SUB_Null);
 	// ar_mgr.nextthink = 0;
-	QSETF(G->ar_mgr, fld::nextthink, 761038, 0.0f);
+	Ent (G->ar_mgr).set (&qfields::nextthink, 0.0f);
 	// at36_kind = 0;
 	G->at36_kind = 0.0f;
 	// at36_dir = 0;
@@ -13498,7 +13707,7 @@ void VR_AT36_Begin ()
 	i = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(i < 8.0f)) break;
 		// at36_sum_level[i] = 0;
 		qc::ArraySet_at36_sum_level(i, 0.0f);
@@ -13514,13 +13723,13 @@ void VR_AT36_Begin ()
 		i = i + 1.0f;
 	}
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:3800
 void VR_AT36_Spawn ()
 {
-	QCPP_ENTERF(21494, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT36_Spawn, 4);
 	float kind, t1;
 	int p, oself;
 	glm::vec3 floorAt, at, v0;
@@ -13547,9 +13756,9 @@ void VR_AT36_Spawn ()
 		at.z = 121.0f;
 		// p.velocity = '0 0 0';
 	}
-	QSETV3(p, fld::velocity, 761089, glm::vec3(0.0f, 0.0f, 0.0f));
+	Ent (p).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// p.flags = p.flags | FL_GODMODE; // (as test 41)
-	QSETF(p, fld::flags, 761093, (float)((int)E(p)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
+	Ent (p).set (&qfields::flags, (float)((int)E(p)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
 	// float kind = VR_AT36_Kind(at36_kind);
 	kind = qc::VR_AT36_Kind(G->at36_kind);
 	// entity oself = self;
@@ -13560,18 +13769,18 @@ void VR_AT36_Spawn ()
 	G->at36_m = G->self;
 	// self.classname = VR_ARENA_ClassName(kind);
 	I(OFS_RETURN) = qc::VR_ARENA_ClassName(kind);
-	QSETI(G->self, fld::classname, 761104, I(OFS_RETURN));
+	game::self ().set (&qfields::classname, I(OFS_RETURN));
 	// setorigin(self, at);
 	QBUILTIN(qb::setorigin, G->self, at);
 	// self.angles = [0, vectoyaw(p.origin - at), 0];
 	v0 = glm::vec3(0.0f, 1.0f, 0.0f) * QBUILTINF(qb::vectoyaw, E(p)->origin - at);
-	QSETV3(G->self, fld::angles, 761113, v0);
+	game::self ().set (&qfields::angles, v0);
 	// if(VR_ARENA_ArmsHumanoid(kind)) { self.weapon = AR_FIST; self.weapon2 = 0; }
 	t1 = qc::VR_ARENA_ArmsHumanoid(kind) != 0.0f;
 	if (QI(t1))
 	{
-		QSETF(G->self, fld::weapon, 761119, G->MGH_HORDE_SQUAD_CAT_ERROR_);
-		QSETF(G->self, fld::weapon2, 761121, 0.0f);
+		game::self ().set (&qfields::weapon, G->MGH_HORDE_SQUAD_CAT_ERROR_);
+		game::self ().set (&qfields::weapon2, 0.0f);
 	}
 	// vr_ar_hold_roll = 1;
 	G->vr_ar_hold_roll = 1.0f;
@@ -13588,13 +13797,13 @@ void VR_AT36_Spawn ()
 	// at36_state = 1;
 	G->at36_state = 1.0f;
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:3835
 void VR_AT36_Close (float xArrived)
 {
-	QCPP_ENTERF(21495, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT36_Close, 5);
 	float idx, took, ternary, lev, ternary_77505, t0;
 	int m, ternary_77506, ternary_77507, ternary_77508;
 	// entity m = at36_m;
@@ -13697,13 +13906,13 @@ void VR_AT36_Close (float xArrived)
 		}
 		// }
 	}
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:3866
 void VR_AT36_Frame ()
 {
-	QCPP_ENTERF(21496, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT36_Frame, 2);
 	float i, n, onLevel, t0, t1, t2;
 	int name, way, ternary, m, p;
 	glm::vec3 d, moved;
@@ -13716,7 +13925,7 @@ void VR_AT36_Frame ()
 		i = 0.0f;
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			frame.loop (2);
 			if (!(i < 8.0f)) break;
 			// string name = VR_ARENA_ClassName(VR_AT36_Kind(floor(i / 2)));
 			name = qc::VR_ARENA_ClassName(qc::VR_AT36_Kind(qbi::floor(i / 2.0f)));
@@ -13752,7 +13961,7 @@ void VR_AT36_Frame ()
 		// VR_AT_End();
 		qc::VR_AT_End();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(at36_state == 0)
 	if (G->at36_state == 0.0f)
@@ -13761,12 +13970,12 @@ void VR_AT36_Frame ()
 		QBUILTIN(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 		if (I(OFS_RETURN) == G->world)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_AT36_Spawn();
 		qc::VR_AT36_Spawn();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// entity m = at36_m;
 	m = G->at36_m;
@@ -13778,14 +13987,14 @@ void VR_AT36_Frame ()
 		// if(!m.takedamage) { return; } // (its own start's think)
 		if (!QI(E(m)->takedamage))
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// m.enemy = p;
-		QSETI(m, fld::enemy, 761327, p);
+		Ent (m).set (&qfields::enemy, p);
 		// m.think = FoundTarget;
-		QSETI(m, fld::think, 761329, G->FoundTarget);
+		Ent (m).set (&qfields::think, G->FoundTarget);
 		// m.nextthink = time + 0.05;
-		QSETF(m, fld::nextthink, 761332, G->time + 0.0500000007f);
+		Ent (m).set (&qfields::nextthink, G->time + 0.0500000007f);
 		// at36_t0 = time;
 		G->at36_t0 = G->time;
 		// at36_level = -1;
@@ -13801,7 +14010,7 @@ void VR_AT36_Frame ()
 		// at36_state = 2;
 		G->at36_state = 2.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// float onLevel = fabs((m.origin_z + m.mins_z) - (p.origin_z + p.mins_z)) <= AT36_LEVEL;
 	t0 = E(m)->origin.z + E(m)->mins.z;
@@ -13824,13 +14033,13 @@ void VR_AT36_Frame ()
 	if (onLevel && t0)
 	{
 		qc::VR_AT36_Close(G->TRUE_);
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(time - at36_t0 >= AT36_CAP) { VR_AT36_Close(FALSE); return; }
 	if ((G->time - G->at36_t0) >= G->IID_ROCKETS_)
 	{
 		qc::VR_AT36_Close(G->cVR_OffHand);
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(time >= at36_sample)
 	if (G->time >= G->at36_sample)
@@ -13854,35 +14063,35 @@ void VR_AT36_Frame ()
 		G->at36_sample = G->time + 0.5f;
 	}
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:3959
 float VR_AT41_Kind (float xKind)
 {
-	QCPP_ENTERF(21497, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT41_Kind, 2);
 	// if(xKind == 0) { return AR_SP_GRUNT; }
 	if (xKind == 0.0f)
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if(xKind == 1) { return AR_SP_ENFORCER; }
 	if (xKind == 1.0f)
 	{
-		return QRET(G->TRUE_);
+		return G->TRUE_;
 	}
 	// if(xKind == 2) { return AR_SP_KNIGHT; }
 	if (xKind == 2.0f)
 	{
-		return QRET(G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		return G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
 	}
 	// if(xKind == 3) { return AR_SP_OGRE; }
 	if (xKind == 3.0f)
 	{
-		return QRET(G->AID_LAVA_NAILS_);
+		return G->AID_LAVA_NAILS_;
 	}
 	// return AR_SP_DOG;
-	return QRET(G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	return G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 }
 
 // vr_arena_test.qc:3969
@@ -13924,23 +14133,24 @@ glm::vec3 VR_AT41_Turn (glm::vec3 xAt, float xTower)
 // vr_arena_test.qc:3977
 glm::vec3 VR_AT41_Top (float xTower)
 {
-	QCPP_ENTERF(21499, 3);
+	const FnFrame frame (fnum::VR_AT41_Top, 3);
 	// vector(float xTower) VR_AT41_Top = { return VR_AT41_Turn('402 402 281', xTower); }
-	return QRET(qc::VR_AT41_Turn(glm::vec3(402.0f, 402.0f, 281.0f), xTower));
+	return qc::VR_AT41_Turn(glm::vec3(402.0f, 402.0f, 281.0f), xTower);
 }
 
 // vr_arena_test.qc:3978
 glm::vec3 VR_AT41_Floor (float xTower)
 {
-	QCPP_ENTERF(21500, 3);
+	const FnFrame frame (fnum::VR_AT41_Floor, 3);
 	// vector(float xTower) VR_AT41_Floor = { return VR_AT41_Turn('620 260 25', xTower); } // (the NE tower's: past its east face)
-	return QRET(qc::VR_AT41_Turn(glm::vec3(620.0f, 260.0f, 25.0f), xTower));
+	return qc::VR_AT41_Turn(glm::vec3(620.0f, 260.0f, 25.0f), xTower);
 }
 
 // vr_arena_test.qc:3983
 float VR_AT41_SkipKinds ()
 {
-	QCPP_ENTERF(21501, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT41_SkipKinds, 2);
 	float mask, t1;
 	bool t0;
 	// float mask = cvar_hget(cvarh_vr_nav_test_kinds);
@@ -13948,7 +14158,7 @@ float VR_AT41_SkipKinds ()
 	// while(mask > 0 && at41_kind < AT41_KINDS && !(mask & pow(2, at41_kind))) { at41_kind = at41_kind + 1; }
 	for (;;)
 	{
-		QCPP_LOOP(4);
+		frame.loop (4);
 		t1 = G->at41_kind < G->AID_LAVA_NAILS_;
 		t0 = (mask > 0.0f) && t1;
 		if (t0)
@@ -13960,27 +14170,28 @@ float VR_AT41_SkipKinds ()
 		G->at41_kind = G->at41_kind + 1.0f;
 	}
 	// return at41_kind;
-	return QRET(G->at41_kind);
+	return G->at41_kind;
 }
 
 // vr_arena_test.qc:3990
 void VR_AT41_Begin ()
 {
-	QCPP_ENTERF(21502, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT41_Begin, 1);
 	float i;
 	// if(!ar_mgr) { VR_AT_Check(FALSE, "test 41 needs the arena on (map vrarena)"); VR_AT_End(); return; }
 	if (!G->ar_mgr)
 	{
 		qc::VR_AT_Check(G->cVR_OffHand, QSTR(74856, "test 41 needs the arena on (map vrarena)"));
 		qc::VR_AT_End();
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// vr_at_until = time + AT41_KINDS * AT41_DIRS * AT41_TOWERS * (AT41_CAP + 1) + 60;
 	G->vr_at_until = (G->time + 2460.0f) + 60.0f;
 	// ar_mgr.think = SUB_Null; // (no waves)
-	QSETI(G->ar_mgr, fld::think, 761462, G->SUB_Null);
+	Ent (G->ar_mgr).set (&qfields::think, G->SUB_Null);
 	// ar_mgr.nextthink = 0;
-	QSETF(G->ar_mgr, fld::nextthink, 761464, 0.0f);
+	Ent (G->ar_mgr).set (&qfields::nextthink, 0.0f);
 	// at41_kind = 0;
 	G->at41_kind = 0.0f;
 	// VR_AT41_SkipKinds();
@@ -13997,7 +14208,7 @@ void VR_AT41_Begin ()
 	i = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(i < 15.0f)) break;
 		// at41_sum_level[i] = 0;
 		qc::ArraySet_at41_sum_level(i, 0.0f);
@@ -14011,13 +14222,13 @@ void VR_AT41_Begin ()
 		i = i + 1.0f;
 	}
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:4012
 void VR_AT41_Spawn ()
 {
-	QCPP_ENTERF(21503, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT41_Spawn, 4);
 	float kind;
 	int p, oself;
 	glm::vec3 at, v0;
@@ -14045,9 +14256,9 @@ void VR_AT41_Spawn ()
 		at = qc::VR_AT41_Top(G->at41_tower);
 		// p.velocity = '0 0 0';
 	}
-	QSETV3(p, fld::velocity, 761525, glm::vec3(0.0f, 0.0f, 0.0f));
+	Ent (p).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// p.flags = p.flags | FL_GODMODE; // (a `god` typed with the map's load can come before the player: shot dead, the test stood)
-	QSETF(p, fld::flags, 761529, (float)((int)E(p)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
+	Ent (p).set (&qfields::flags, (float)((int)E(p)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
 	// float kind = VR_AT41_Kind(at41_kind);
 	kind = qc::VR_AT41_Kind(G->at41_kind);
 	// entity oself = self;
@@ -14058,23 +14269,23 @@ void VR_AT41_Spawn ()
 	G->at41_m = G->self;
 	// self.classname = VR_ARENA_ClassName(kind);
 	I(OFS_RETURN) = qc::VR_ARENA_ClassName(kind);
-	QSETI(G->self, fld::classname, 761540, I(OFS_RETURN));
+	game::self ().set (&qfields::classname, I(OFS_RETURN));
 	// setorigin(self, at);
 	QBUILTIN(qb::setorigin, G->self, at);
 	// self.angles = [0, vectoyaw(p.origin - at), 0];
 	v0 = glm::vec3(0.0f, 1.0f, 0.0f) * QBUILTINF(qb::vectoyaw, E(p)->origin - at);
-	QSETV3(G->self, fld::angles, 761549, v0);
+	game::self ().set (&qfields::angles, v0);
 	// if(kind == AR_SP_GRUNT) { self.weapon = WID_SHOTGUN; self.weapon2 = 0; }
 	if (kind == G->cVR_OffHand)
 	{
-		QSETF(G->self, fld::weapon, 761553, 4.0f);
-		QSETF(G->self, fld::weapon2, 761555, 0.0f);
+		game::self ().set (&qfields::weapon, 4.0f);
+		game::self ().set (&qfields::weapon2, 0.0f);
 		// else if(kind == AR_SP_ENFORCER) { self.weapon = WID_ENFRIFLE; self.weapon2 = 0; }
 	}
 	else if (kind == G->TRUE_)
 	{
-		QSETF(G->self, fld::weapon, 761560, 16.0f);
-		QSETF(G->self, fld::weapon2, 761562, 0.0f);
+		game::self ().set (&qfields::weapon, 16.0f);
+		game::self ().set (&qfields::weapon2, 0.0f);
 	}
 	// vr_ar_hold_roll = 1;
 	G->vr_ar_hold_roll = 1.0f;
@@ -14091,13 +14302,13 @@ void VR_AT41_Spawn ()
 	// at41_state = 1;
 	G->at41_state = 1.0f;
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:4039
 void VR_AT41_Close (float xArrived)
 {
-	QCPP_ENTERF(21504, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT41_Close, 5);
 	float idx, took, ternary, lev, ternary_77505, t0;
 	int m, way, ternary_77507, ternary_77508, ternary_77509;
 	// entity m = at41_m;
@@ -14196,13 +14407,13 @@ void VR_AT41_Close (float xArrived)
 		}
 		// }
 	}
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:4070
 void VR_AT41_Frame ()
 {
-	QCPP_ENTERF(21505, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT41_Frame, 2);
 	float i, n, capped, dir, onLevel, reach, ternary_77514, t0, t1, t2;
 	int name, way, ternary, ternary_77506, m, p;
 	glm::vec3 d, moved;
@@ -14217,7 +14428,7 @@ void VR_AT41_Frame ()
 		i = 0.0f;
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			frame.loop (2);
 			if (!(i < 15.0f)) break;
 			// string name = VR_ARENA_ClassName(VR_AT41_Kind(floor(i / 3)));
 			name = qc::VR_ARENA_ClassName(qc::VR_AT41_Kind(qbi::floor(i / 3.0f)));
@@ -14263,7 +14474,7 @@ void VR_AT41_Frame ()
 		// VR_AT_End();
 		qc::VR_AT_End();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(at41_state == 0)
 	if (G->at41_state == 0.0f)
@@ -14272,12 +14483,12 @@ void VR_AT41_Frame ()
 		QBUILTIN(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 		if (I(OFS_RETURN) == G->world)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_AT41_Spawn();
 		qc::VR_AT41_Spawn();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// entity m = at41_m;
 	m = G->at41_m;
@@ -14289,14 +14500,14 @@ void VR_AT41_Frame ()
 		// if(!m.takedamage) { return; } // (its own start's think)
 		if (!QI(E(m)->takedamage))
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// m.enemy = p;
-		QSETI(m, fld::enemy, 761762, p);
+		Ent (m).set (&qfields::enemy, p);
 		// m.think = FoundTarget;
-		QSETI(m, fld::think, 761764, G->FoundTarget);
+		Ent (m).set (&qfields::think, G->FoundTarget);
 		// m.nextthink = time + 0.05;
-		QSETF(m, fld::nextthink, 761767, G->time + 0.0500000007f);
+		Ent (m).set (&qfields::nextthink, G->time + 0.0500000007f);
 		// at41_t0 = time;
 		G->at41_t0 = G->time;
 		// at41_level = -1;
@@ -14312,7 +14523,7 @@ void VR_AT41_Frame ()
 		// at41_state = 2;
 		G->at41_state = 2.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// float onLevel = fabs((m.origin_z + m.mins_z) - (p.origin_z + p.mins_z)) <= AT41_LEVEL;
 	t0 = E(m)->origin.z + E(m)->mins.z;
@@ -14350,13 +14561,13 @@ void VR_AT41_Frame ()
 	if (onLevel && t0)
 	{
 		qc::VR_AT41_Close(G->TRUE_);
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(time - at41_t0 >= AT41_CAP) { VR_AT41_Close(FALSE); return; }
 	if ((G->time - G->at41_t0) >= G->IID_ANTIGRAV_)
 	{
 		qc::VR_AT41_Close(G->cVR_OffHand);
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(time >= at41_sample)
 	if (G->time >= G->at41_sample)
@@ -14380,13 +14591,13 @@ void VR_AT41_Frame ()
 		G->at41_sample = G->time + 0.5f;
 	}
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:4165
 void VR_AT43_Crate (glm::vec3 xAt, float xLarge, float xUp)
 {
-	QCPP_ENTERF(21506, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT43_Crate, 2);
 	float ternary;
 	int oself;
 	// entity oself = self;
@@ -14402,7 +14613,7 @@ void VR_AT43_Crate (glm::vec3 xAt, float xLarge, float xUp)
 	{
 		ternary = 0.0f;
 	}
-	QSETF(G->self, fld::spawnflags, 761844, ternary);
+	game::self ().set (&qfields::spawnflags, ternary);
 	// setorigin(self, xAt);
 	QBUILTIN(qb::setorigin, G->self, xAt);
 	// vr_crate();
@@ -14415,20 +14626,20 @@ void VR_AT43_Crate (glm::vec3 xAt, float xLarge, float xUp)
 	// self = oself;
 	G->self = oself;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:4177
 void VR_AT43_Clear ()
 {
-	QCPP_ENTERF(21507, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT43_Clear, 2);
 	int e, n;
 	// entity e = nextent(world);
 	e = QBUILTINI(qb::nextent, G->world);
 	// while(e)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// entity n = nextent(e);
 		n = QBUILTINI(qb::nextent, e);
@@ -14442,20 +14653,20 @@ void VR_AT43_Clear ()
 	}
 	// }
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:4189
 void VR_AT43_Pile ()
 {
-	QCPP_ENTERF(21508, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT43_Pile, 1);
 	float i;
 	glm::vec3 v0;
 	// for(i = 0; i < 4; i++) { VR_AT43_Crate([212, -60 + 40 * i, 100], TRUE, 0); }
 	i = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(i < 4.0f)) break;
 		v0.x = 212.0f;
 		v0.y = -60.0f + (40.0f * i);
@@ -14467,7 +14678,7 @@ void VR_AT43_Pile ()
 	i = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(i < 3.0f)) break;
 		v0.x = 212.0f;
 		v0.y = -40.0f + (40.0f * i);
@@ -14476,13 +14687,13 @@ void VR_AT43_Pile ()
 		i = i + 1.0f;
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:4196
 void VR_AT43_Props ()
 {
-	QCPP_ENTERF(21509, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT43_Props, 2);
 	float i, j;
 	int oself;
 	glm::vec3 v0;
@@ -14529,13 +14740,13 @@ void VR_AT43_Props ()
 		i = 0.0f;
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			frame.loop (2);
 			if (!(i < 5.0f)) break;
 			// for(j = 0; j < 12; j++) { VR_AT43_Crate([-740 + 48 * i, -264 + 48 * j, 20], FALSE, 0); }
 			j = 0.0f;
 			for (;;)
 			{
-				QCPP_LOOP(2);
+				frame.loop (2);
 				if (!(j < 12.0f)) break;
 				v0.x = -740.0f + (48.0f * i);
 				v0.y = -264.0f + (48.0f * j);
@@ -14552,45 +14763,46 @@ void VR_AT43_Props ()
 	// at43_state = 1;
 	G->at43_state = 1.0f;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:4234
 float VR_AT43_Marks ()
 {
-	QCPP_ENTERF(21510, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT43_Marks, 2);
 	// if(at43_phase == 1) { return 7; }
 	if (G->at43_phase == 1.0f)
 	{
-		return QRET(7.0f);
+		return 7.0f;
 	}
 	// if(at43_phase == 4) { return 1; }
 	if (G->at43_phase == 4.0f)
 	{
-		return QRET(1.0f);
+		return 1.0f;
 	}
 	// if(at43_phase == 5) { return 60; }
 	if (G->at43_phase == 5.0f)
 	{
-		return QRET(60.0f);
+		return 60.0f;
 	}
 	// return 0;
-	return QRET(0.0f);
+	return 0.0f;
 }
 
 // vr_arena_test.qc:4242
 void VR_AT43_Spawn ()
 {
-	QCPP_ENTERF(21511, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT43_Spawn, 4);
 	int p, oself;
 	// entity p = VR_Player();
 	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// setorigin(p, '0 0 137');
 	QBUILTIN(qb::setorigin, p, glm::vec3(0.0f, 0.0f, 137.0f));
 	// p.velocity = '0 0 0';
-	QSETV3(p, fld::velocity, 761980, glm::vec3(0.0f, 0.0f, 0.0f));
+	Ent (p).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// p.flags = p.flags | FL_GODMODE; // (as test 41)
-	QSETF(p, fld::flags, 761984, (float)((int)E(p)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
+	Ent (p).set (&qfields::flags, (float)((int)E(p)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
 	// entity oself = self;
 	oself = G->self;
 	// self = spawn();
@@ -14599,11 +14811,11 @@ void VR_AT43_Spawn ()
 	G->at43_m = G->self;
 	// self.classname = VR_ARENA_ClassName(AR_SP_KNIGHT);
 	I(OFS_RETURN) = qc::VR_ARENA_ClassName(G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-	QSETI(G->self, fld::classname, 761992, I(OFS_RETURN));
+	game::self ().set (&qfields::classname, I(OFS_RETURN));
 	// setorigin(self, AT43_KNIGHT);
 	QBUILTIN(qb::setorigin, G->self, G->AT43_KNIGHT_);
 	// self.angles = [0, 180, 0];
-	QSETV3(G->self, fld::angles, 761997, glm::vec3(0.0f, 180.0f, 0.0f));
+	game::self ().set (&qfields::angles, glm::vec3(0.0f, 180.0f, 0.0f));
 	// vr_ar_hold_roll = 1;
 	G->vr_ar_hold_roll = 1.0f;
 	// vr_agr_hold = vr_agr_hold + 1;
@@ -14619,13 +14831,13 @@ void VR_AT43_Spawn ()
 	// at43_state = 2;
 	G->at43_state = 2.0f;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:4263
 void VR_AT43_Close (float xArrived)
 {
-	QCPP_ENTERF(21512, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT43_Close, 2);
 	float took, t0;
 	int name, ternary, ternary_77502, ternary_77503, ternary_77504, ternary_77506;
 	// string name = at43_phase == 0 ? "open" : (at43_phase == 1 ? "blocked" : (at43_phase == 2 ? "cleared" :
@@ -14715,26 +14927,26 @@ void VR_AT43_Close (float xArrived)
 	// at43_state = 0;
 	G->at43_state = 0.0f;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:4285
 void VR_AT43_Begin ()
 {
-	QCPP_ENTERF(21513, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT43_Begin, 1);
 	// if(!ar_mgr) { VR_AT_Check(FALSE, "test 43 needs the arena on (map vrarena)"); VR_AT_End(); return; }
 	if (!G->ar_mgr)
 	{
 		qc::VR_AT_Check(G->cVR_OffHand, QSTR(74883, "test 43 needs the arena on (map vrarena)"));
 		qc::VR_AT_End();
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// vr_at_until = time + 5 * (AT43_CAP + AT43_SETTLE + 1) + 2 * AT43_SETTLE + AT43_QUIET / 72 + 30;
 	G->vr_at_until = (((G->time + 255.0f) + 40.0f) + 5.0f) + 30.0f;
 	// ar_mgr.think = SUB_Null; // (no waves)
-	QSETI(G->ar_mgr, fld::think, 762105, G->SUB_Null);
+	Ent (G->ar_mgr).set (&qfields::think, G->SUB_Null);
 	// ar_mgr.nextthink = 0;
-	QSETF(G->ar_mgr, fld::nextthink, 762107, 0.0f);
+	Ent (G->ar_mgr).set (&qfields::nextthink, 0.0f);
 	// at43_phase = 0;
 	G->at43_phase = 0.0f;
 	// at43_state = 0;
@@ -14742,13 +14954,13 @@ void VR_AT43_Begin ()
 	// at43_m = world;
 	G->at43_m = G->world;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:4296
 void VR_AT43_Frame ()
 {
-	QCPP_ENTERF(21514, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT43_Frame, 2);
 	float t1 = F(77519); // (read before written on a path: the VM's slot)
 	float marks, left, batches, extra, feet, onLevel, reach, ternary, t0, t2;
 	int m, p;
@@ -14761,13 +14973,13 @@ void VR_AT43_Frame ()
 		// VR_AT_End();
 		qc::VR_AT_End();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(at43_state == 0) { VR_AT43_Props(); return; }
 	if (G->at43_state == 0.0f)
 	{
 		qc::VR_AT43_Props();
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(at43_state == 1)
 	if (G->at43_state == 1.0f)
@@ -14794,7 +15006,7 @@ void VR_AT43_Frame ()
 				G->at43_phase = 6.0f;
 			}
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// dprint(sprintf("navprops: phase %g: %g props blocking, settled in %.2f s\n", at43_phase, marks, time - at43_wait0));
 		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(74885, "navprops: phase %g: %g props blocking, settled in %.2f s\n"), G->at43_phase, marks, G->time - G->at43_wait0));
@@ -14825,18 +15037,18 @@ void VR_AT43_Frame ()
 			// at43_state = 4;
 			G->at43_state = 4.0f;
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(VR_Player() == world) { return; } // (the player not in yet)
 		QBUILTIN(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 		if (I(OFS_RETURN) == G->world)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_AT43_Spawn();
 		qc::VR_AT43_Spawn();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(at43_state == 4)
 	if (G->at43_state == 4.0f)
@@ -14849,7 +15061,7 @@ void VR_AT43_Frame ()
 		// if(at43_quiet > 0 && extra == 0) { return; }
 		if ((G->at43_quiet > 0.0f) && (extra == 0.0f))
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_AT_Check(extra == 0, sprintf("room: no rebuild while the crates lie (%g)", extra));
 		t0 = extra == 0.0f;
@@ -14860,7 +15072,7 @@ void VR_AT43_Frame ()
 		// at43_phase = 6;
 		G->at43_phase = 6.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// entity m = at43_m;
 	m = G->at43_m;
@@ -14872,14 +15084,14 @@ void VR_AT43_Frame ()
 		// if(!m.takedamage) { return; } // (its own start's think)
 		if (!QI(E(m)->takedamage))
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// m.enemy = p;
-		QSETI(m, fld::enemy, 762245, p);
+		Ent (m).set (&qfields::enemy, p);
 		// m.think = FoundTarget;
-		QSETI(m, fld::think, 762247, G->FoundTarget);
+		Ent (m).set (&qfields::think, G->FoundTarget);
 		// m.nextthink = time + 0.05;
-		QSETF(m, fld::nextthink, 762250, G->time + 0.0500000007f);
+		Ent (m).set (&qfields::nextthink, G->time + 0.0500000007f);
 		// at43_t0 = time;
 		G->at43_t0 = G->time;
 		// at43_east = 0;
@@ -14900,7 +15112,7 @@ void VR_AT43_Frame ()
 			qc::VR_AT43_Pile();
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// float feet = m.origin_z + m.mins_z;
 	t1 = E(m)->mins.z;
@@ -14952,13 +15164,13 @@ void VR_AT43_Frame ()
 	if (onLevel && t0)
 	{
 		qc::VR_AT43_Close(G->TRUE_);
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(time - at43_t0 >= AT43_CAP) { VR_AT43_Close(FALSE); return; }
 	if ((G->time - G->at43_t0) >= G->IID_LAVA_NAILGUN_)
 	{
 		qc::VR_AT43_Close(G->cVR_OffHand);
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(time >= at43_sample)
 	if (G->time >= G->at43_sample)
@@ -14979,29 +15191,29 @@ void VR_AT43_Frame ()
 		G->at43_sample = G->time + 0.5f;
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:4385
 float VR_Infect_TestOne (int e, float xRow)
 {
-	QCPP_ENTERF(21515, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Infect_TestOne, 3);
 	float tries, ok, t1;
 	int want;
 	// if(e.vr_mg3_infected != xRow) { return 0; }
 	if (E(e)->vr_mg3_infected != xRow)
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// string want = VR_INFECT_ROWS[xRow].classname;
 	want = (qc::ArrayGet_VR_INFECT_ROWS((xRow * 6.0f) + 1.0f), I(OFS_RETURN));
 	// e.takedamage = DAMAGE_AIM; // (its own start's think hasn't come: this is its one frame)
-	QSETF(e, fld::takedamage, 762348, G->VR_ATT_DAGGER_);
+	Ent (e).set (&qfields::takedamage, G->VR_ATT_DAGGER_);
 	// for(tries = 0; tries < 6 && e.vr_mg3_infected; tries++) { T_Damage(e, world, world, 100000); }
 	tries = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(4);
+		frame.loop (4);
 		t1 = E(e)->vr_mg3_infected;
 		if (!((tries < 6.0f) && t1)) break;
 		qc::T_Damage(e, G->world, G->world, 100000.0f);
@@ -15017,13 +15229,13 @@ float VR_Infect_TestOne (int e, float xRow)
 	// remove(e);
 	QBUILTIN(qb::remove, e);
 	// return ok;
-	return QRET(ok);
+	return ok;
 }
 
 // vr_arena_test.qc:4419
 void VR_AT37_Hold (int p, float ssg, float rev, float ng, float sng)
 {
-	QCPP_ENTERF(21516, 2);
+	const FnFrame frame (fnum::VR_AT37_Hold, 2);
 	// if(ssg) { VR_WeaponUtil_EntAddWeapon(p, WID_SUPER_SHOTGUN); } else { VR_WeaponUtil_EntDelWeapon(p, WID_SUPER_SHOTGUN); }
 	if (ssg != 0.0f)
 	{
@@ -15056,18 +15268,18 @@ void VR_AT37_Hold (int p, float ssg, float rev, float ng, float sng)
 	{
 		qc::VR_WeaponUtil_EntAddWeapon(p, 7.0f);
 		// }
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(sng) { VR_WeaponUtil_EntAddWeapon(p, WID_SUPER_NAILGUN); } else { VR_WeaponUtil_EntDelWeapon(p, WID_SUPER_NAILGUN); }
 	qc::VR_WeaponUtil_EntDelWeapon(p, 7.0f);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:4428
 void VR_AT37_Row (int p)
 {
-	QCPP_ENTERF(21517, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT37_Row, 6);
 	float mode;
 	int cls_;
 	// float mode = QVR_AMMOBOXDROPS_WHENELIGIBLE;
@@ -15148,15 +15360,15 @@ void VR_AT37_Row (int p)
 	// at37_rv = 0;
 	G->at37_rv = 0.0f;
 	// at37_box.classname = cls;
-	QSETI(G->at37_box, fld::classname, 762512, cls_);
+	Ent (G->at37_box).set (&qfields::classname, cls_);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:4470
 int VR_AT38_Board ()
 {
-	QCPP_ENTERF(21518, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT38_Board, 4);
 	float t0;
 	int e, text, o;
 	// entity e = find(world, classname, "info_arena_banner");
@@ -15164,7 +15376,7 @@ int VR_AT38_Board ()
 	// if(!e) { return "(no board)"; }
 	if (!e)
 	{
-		return QRET(QSTR(74904, "(no board)"));
+		return QSTR(74904, "(no board)");
 	}
 	// string text = worldtext_hgettext(e.ar_banner_h);
 	text = QBUILTINI(qb::worldtext_hgettext, E(e)->ar_banner_h);
@@ -15173,50 +15385,53 @@ int VR_AT38_Board ()
 	// while(o)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!o) break;
 		// if(worldtext_hgettext(o.ar_banner_h) != text) { return "(boards differ)"; }
 		t0 = QCPP_SNE(QBUILTINI(qb::worldtext_hgettext, E(o)->ar_banner_h), text);
 		if (QI(t0))
 		{
-			return QRET(QSTR(74905, "(boards differ)"));
+			return QSTR(74905, "(boards differ)");
 		}
 		// o = find(o, classname, "info_arena_banner");
 		o = QBUILTINI(qb::find, o, fld::classname, QSTR(72402, "info_arena_banner"));
 	}
 	// }
 	// return text;
-	return QRET(text);
+	return text;
 }
 
 // vr_arena_test.qc:4485
 int VR_AT38_Text (float xWave, float xBoss, float xShow, float xValue, float xSecs, float xScore)
 {
-	QCPP_ENTERF(21519, 9);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT38_Text, 9);
 	// return sprintf("{arena:%.0f %.0f %.0f %.0f %.0f %.0f %.0f}", xWave, xBoss, xShow, xValue, ar_plan_n, xSecs, xScore);
-	return QRET(QBUILTINI(qb::sprintf, QSTR(72401, "{arena:%.0f %.0f %.0f %.0f %.0f %.0f %.0f}"), xWave, xBoss, xShow, xValue, G->ar_plan_n, xSecs, xScore));
+	return QBUILTINI(qb::sprintf, QSTR(72401, "{arena:%.0f %.0f %.0f %.0f %.0f %.0f %.0f}"), xWave, xBoss, xShow, xValue, G->ar_plan_n, xSecs, xScore);
 }
 
 // vr_arena_test.qc:4491
 int VR_AT38_Fight (float xBoss, float xWave, float xLeft, float xSecs, float xScore)
 {
-	QCPP_ENTERF(21520, 7);
+	const FnFrame frame (fnum::VR_AT38_Fight, 7);
 	// return VR_AT38_Text(xWave, xBoss, AR_BANNER_SHOW_FOES, xLeft, xSecs, xScore);
-	return QRET(qc::VR_AT38_Text(xWave, xBoss, 0.0f, xLeft, xSecs, xScore));
+	return qc::VR_AT38_Text(xWave, xBoss, 0.0f, xLeft, xSecs, xScore);
 }
 
 // vr_arena_test.qc:4497
 float VR_AT38_Read (float xX, float xY, float xW, float xH, float xWhat)
 {
-	QCPP_ENTERF(21521, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT38_Read, 1);
 	// return panelboard_read(VR_AT38_Board(), xX, xY, xW, xH, xWhat);
-	return QRET(QBUILTINF(qb::panelboard_read, QF(qc::VR_AT38_Board()), xX, xY, xW, xH, xWhat));
+	return QBUILTINF(qb::panelboard_read, QF(qc::VR_AT38_Board()), xX, xY, xW, xH, xWhat);
 }
 
 // vr_arena_test.qc:4500
 float VR_AT38_Wave ()
 {
-	QCPP_ENTERF(21522, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT38_Wave, 6);
 	// float() VR_AT38_Wave  = { return VR_AT38_Read(4, 2, 48, 34, 1); }
 	F(OFS_PARM0) = 4.0f;
 	F(OFS_PARM1) = 2.0f;
@@ -15224,13 +15439,14 @@ float VR_AT38_Wave ()
 	F(OFS_PARM3) = 34.0f;
 	F(OFS_PARM4) = 1.0f;
 	QCPP_CALL(762575, 5, qct::VR_AT38_Read);
-	return QRET(F(OFS_RETURN));
+	return F(OFS_RETURN);
 }
 
 // vr_arena_test.qc:4501
 float VR_AT38_Mid ()
 {
-	QCPP_ENTERF(21523, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT38_Mid, 6);
 	// float() VR_AT38_Mid   = { return VR_AT38_Read(58, 2, 72, 37, 1); }
 	F(OFS_PARM0) = 58.0f;
 	F(OFS_PARM1) = 2.0f;
@@ -15238,13 +15454,14 @@ float VR_AT38_Mid ()
 	F(OFS_PARM3) = 37.0f;
 	F(OFS_PARM4) = 1.0f;
 	QCPP_CALL(762582, 5, qct::VR_AT38_Read);
-	return QRET(F(OFS_RETURN));
+	return F(OFS_RETURN);
 }
 
 // vr_arena_test.qc:4502
 float VR_AT38_Time ()
 {
-	QCPP_ENTERF(21524, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT38_Time, 6);
 	// float() VR_AT38_Time  = { return VR_AT38_Read(137, 3, 109, 16, 1); }
 	F(OFS_PARM0) = 137.0f;
 	F(OFS_PARM1) = 3.0f;
@@ -15252,13 +15469,14 @@ float VR_AT38_Time ()
 	F(OFS_PARM3) = 16.0f;
 	F(OFS_PARM4) = 1.0f;
 	QCPP_CALL(762589, 5, qct::VR_AT38_Read);
-	return QRET(F(OFS_RETURN));
+	return F(OFS_RETURN);
 }
 
 // vr_arena_test.qc:4503
 float VR_AT38_Score ()
 {
-	QCPP_ENTERF(21525, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT38_Score, 6);
 	// float() VR_AT38_Score = { return VR_AT38_Read(137, 22, 109, 16, 1); }
 	F(OFS_PARM0) = 137.0f;
 	F(OFS_PARM1) = 22.0f;
@@ -15266,13 +15484,14 @@ float VR_AT38_Score ()
 	F(OFS_PARM3) = 16.0f;
 	F(OFS_PARM4) = 1.0f;
 	QCPP_CALL(762596, 5, qct::VR_AT38_Read);
-	return QRET(F(OFS_RETURN));
+	return F(OFS_RETURN);
 }
 
 // vr_arena_test.qc:4504
 float VR_AT38_Bar ()
 {
-	QCPP_ENTERF(21526, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT38_Bar, 6);
 	// float() VR_AT38_Bar   = { return VR_AT38_Read(58, 36, 72, 2, 0); }
 	F(OFS_PARM0) = 58.0f;
 	F(OFS_PARM1) = 36.0f;
@@ -15280,13 +15499,14 @@ float VR_AT38_Bar ()
 	F(OFS_PARM3) = 2.0f;
 	F(OFS_PARM4) = 0.0f;
 	QCPP_CALL(762603, 5, qct::VR_AT38_Read);
-	return QRET(F(OFS_RETURN));
+	return F(OFS_RETURN);
 }
 
 // vr_arena_test.qc:4508
 void VR_AT38_Keep ()
 {
-	QCPP_ENTERF(21527, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT38_Keep, 1);
 	// vr_at38_hwave = VR_AT38_Wave();
 	QCPP_CALL(762605, 0, qct::VR_AT38_Wave);
 	G->vr_at38_hwave = F(OFS_RETURN);
@@ -15300,13 +15520,13 @@ void VR_AT38_Keep ()
 	QCPP_CALL(762611, 0, qct::VR_AT38_Score);
 	G->vr_at38_hscore = F(OFS_RETURN);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:4516
 void VR_AT38_Begin ()
 {
-	QCPP_ENTERF(21528, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT38_Begin, 3);
 	float next, t0;
 	int oself;
 	// vr_test_flags = VR_TEST_LOUD | VR_TEST_QUIET; // (broadcast: the verdict is seen with developer 0, for -QuitOn)
@@ -15329,7 +15549,7 @@ void VR_AT38_Begin ()
 		// self = spawn();
 		G->self = QBUILTINI(qb::spawn);
 		// self.classname = "info_arena_banner";
-		QSETI(G->self, fld::classname, 762642, QSTR(72402, "info_arena_banner"));
+		game::self ().set (&qfields::classname, QSTR(72402, "info_arena_banner"));
 		// info_arena_banner();
 		qc::info_arena_banner();
 		// self = oself;
@@ -15349,14 +15569,14 @@ void VR_AT38_Begin ()
 		// VR_AT_End();
 		qc::VR_AT_End();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(!ar_mgr) { VR_AT_Check(FALSE, "test 38 needs an arena map"); VR_AT_End(); return; }
 	if (!G->ar_mgr)
 	{
 		qc::VR_AT_Check(G->cVR_OffHand, QSTR(74915, "test 38 needs an arena map"));
 		qc::VR_AT_End();
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// VR_AT_Check(isarenamap(mapname), sprintf("%s is an arena map", mapname));
 	QBUILTIN(qb::isarenamap, G->mapname);
@@ -15380,7 +15600,6 @@ void VR_AT38_Begin ()
 	// vr_at_until = time + 120;
 	G->vr_at_until = G->time + 120.0f;
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:4551
@@ -15831,7 +16050,8 @@ void VR_AT38_Frame ()
 // vr_arena_test.qc:4702
 void VR_AT37_Begin ()
 {
-	QCPP_ENTERF(21530, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT37_Begin, 1);
 	float t0, t1;
 	int p;
 	// entity p = VR_PlayerAlive();
@@ -15841,7 +16061,7 @@ void VR_AT37_Begin ()
 	{
 		qc::VR_AT_Check(G->cVR_OffHand, QSTR(74956, "test 37 needs a player"));
 		qc::VR_AT_End();
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(VR_ARK_Running()) { VR_AT_Check(FALSE, "test 37 runs off the arena (map e1m1)"); VR_AT_End(); return; }
 	t0 = qc::VR_ARK_Running() != 0.0f;
@@ -15849,7 +16069,7 @@ void VR_AT37_Begin ()
 	{
 		qc::VR_AT_Check(G->cVR_OffHand, QSTR(74957, "test 37 runs off the arena (map e1m1)"));
 		qc::VR_AT_End();
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// vr_test_flags = VR_TEST_LOUD | VR_TEST_QUIET; // (broadcast: the verdict is seen with developer 0, for -QuitOn)
 	G->vr_test_flags = 3.0f;
@@ -15878,13 +16098,13 @@ void VR_AT37_Begin ()
 	// VR_AT37_Row(p);
 	qc::VR_AT37_Row(p);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:4719
 void VR_AT37_Finish ()
 {
-	QCPP_ENTERF(21531, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT37_Finish, 1);
 	int p;
 	// entity p = VR_PlayerAlive();
 	p = qc::VR_PlayerAlive();
@@ -15902,13 +16122,13 @@ void VR_AT37_Finish ()
 	// VR_AT_End();
 	qc::VR_AT_End();
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:4731
 void VR_AT37_Frame ()
 {
-	QCPP_ENTERF(21532, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT37_Frame, 1);
 	float i, rnp, rrv, t0;
 	int p, e, nx;
 	// entity p = VR_PlayerAlive();
@@ -15918,13 +16138,13 @@ void VR_AT37_Frame ()
 	{
 		qc::VR_AT_Check(G->cVR_OffHand, QSTR(74959, "test 37 lost its player"));
 		qc::VR_AT37_Finish();
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// for(i = 0; i < AT37_BATCH; i++) { SpawnAmmoBoxWeaponsImpl(at37_box, p); }
 	i = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(i < G->VR_SHOVE_FRICTION_)) break;
 		qc::SpawnAmmoBoxWeaponsImpl(G->at37_box, p);
 		i = i + 1.0f;
@@ -15936,7 +16156,7 @@ void VR_AT37_Frame ()
 	// while(e)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// entity nx = find(e, classname, "thrown_weapon");
 		nx = QBUILTINI(qb::find, e, fld::classname, QSTR(53762, "thrown_weapon"));
@@ -15963,7 +16183,7 @@ void VR_AT37_Frame ()
 	// if(at37_done < AT37_BOXES) { return; }
 	if (G->at37_done < G->ad_CT_AXE)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// bprint(sprintf("arena37: row %g (%s): %g boxes, %g nail pistols, %g revolvers\n", at37_row, at37_name, at37_done, at37_np, at37_rv));
 	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(74960, "arena37: row %g (%s): %g boxes, %g nail pistols, %g revolver..."), G->at37_row, G->at37_name, G->at37_done, G->at37_np, G->at37_rv));
@@ -16005,55 +16225,56 @@ void VR_AT37_Frame ()
 	if (G->at37_row >= G->FL_CLIENT_)
 	{
 		qc::VR_AT37_Finish();
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// VR_AT37_Row(p);
 	qc::VR_AT37_Row(p);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:4785
 float VR_AT39_Read (float xWhat)
 {
-	QCPP_ENTERF(21533, 7);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT39_Read, 7);
 	// float(float xWhat) VR_AT39_Read = { return panelboard_read("", 0, 0, 0, 0, xWhat); }
-	return QRET(QBUILTINF(qb::panelboard_read, QSTR(53425, ""), 0.0f, 0.0f, 0.0f, 0.0f, xWhat));
+	return QBUILTINF(qb::panelboard_read, QSTR(53425, ""), 0.0f, 0.0f, 0.0f, 0.0f, xWhat);
 }
 
 // vr_arena_test.qc:4789
 void VR_AT39_Hand (float xLook)
 {
-	QCPP_ENTERF(21534, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT39_Hand, 2);
 	// if(xLook) { localcmd("vr_mock_hand off -0.05 1.40 -0.35 0 -80 0\n"); }
 	if (xLook != 0.0f)
 	{
 		QBUILTIN(qb::localcmd, QSTR(74965, "vr_mock_hand off -0.05 1.40 -0.35 0 -80 0\n"));
 		// }
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else { localcmd("vr_mock_hand off -0.05 1.40 -0.35 0 90 0\n"); }
 	QBUILTIN(qb::localcmd, QSTR(74966, "vr_mock_hand off -0.05 1.40 -0.35 0 90 0\n"));
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:4796
 float VR_AT39_Shown (int xWhat)
 {
-	QCPP_ENTERF(21535, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT39_Shown, 2);
 	float ink, t0, t1;
 	// if(VR_AT39_Read(6) - vr_at39_taken0 < ar_said_n - vr_at39_said0) { return 0; }
 	F(OFS_RETURN) = qc::VR_AT39_Read(6.0f);
 	t1 = G->ar_said_n - G->vr_at39_said0;
 	if ((F(OFS_RETURN) - G->vr_at39_taken0) < t1)
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if(VR_AT39_Read(5) < 3 || VR_AT39_Read(4) < 0) { return 0; }
 	if (qc::VR_AT39_Read(5.0f) < 3.0f || qc::VR_AT39_Read(4.0f) < 0.0f)
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// float ink = VR_AT39_Read(4);
 	ink = qc::VR_AT39_Read(4.0f);
@@ -16069,13 +16290,14 @@ float VR_AT39_Shown (int xWhat)
 	// vr_at39_n = ar_said_n;
 	G->vr_at39_n = G->ar_said_n;
 	// return 1;
-	return QRET(1.0f);
+	return 1.0f;
 }
 
 // vr_arena_test.qc:4808
 void VR_AT39_Begin ()
 {
-	QCPP_ENTERF(21536, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT39_Begin, 2);
 	// vr_test_flags = VR_TEST_LOUD | VR_TEST_QUIET; // (broadcast: the verdict is seen with developer 0, for -QuitOn)
 	G->vr_test_flags = 3.0f;
 	// if(!ar_mgr) { VR_AT_Check(FALSE, "test 39 needs an arena map"); VR_AT_End(); return; }
@@ -16085,7 +16307,7 @@ void VR_AT39_Begin ()
 		I(OFS_PARM1) = QSTR(74970, "test 39 needs an arena map");
 		QCPP_CALL(763590, 2, qct::VR_AT_Check);
 		QCPP_CALL(763591, 0, qct::VR_AT_End);
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// cvar_set("vr_arena_wrist", "1");
 	I(OFS_PARM0) = QSTR(74193, "vr_arena_wrist");
@@ -16120,13 +16342,13 @@ void VR_AT39_Begin ()
 	// vr_at_until = time + 120;
 	G->vr_at_until = G->time + 120.0f;
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:4824
 void VR_AT39_Frame ()
 {
-	QCPP_ENTERF(21537, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT39_Frame, 2);
 	float t1 = F(87728); // (read before written on a path: the VM's slot)
 	float t0;
 	// if(vr_at39_state < 10 && VR_AT39_Read(7) != vr_at39_view0)
@@ -16145,7 +16367,7 @@ void VR_AT39_Frame ()
 		// VR_AT_End();
 		qc::VR_AT_End();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_at39_state == 1) // (the countdown to wave 1)
 	if (G->vr_at39_state == 1.0f)
@@ -16159,7 +16381,7 @@ void VR_AT39_Frame ()
 		t0 = t0 || t1;
 		if (t0 || (G->ar_count <= 0.0f))
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(VR_AT39_Shown("the countdown")) { vr_at39_state = 2; }
 		t0 = qc::VR_AT39_Shown(QSTR(74972, "the countdown")) != 0.0f;
@@ -16168,7 +16390,7 @@ void VR_AT39_Frame ()
 			G->vr_at39_state = 2.0f;
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_at39_state == 2) // (wave 1 comes in)
 	if (G->vr_at39_state == 2.0f)
@@ -16181,20 +16403,20 @@ void VR_AT39_Frame ()
 		}
 		if ((t0 || F(OFS_RETURN)) || (G->ar_wave != 1.0f))
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(!VR_AT39_Shown("wave 1")) { return; }
 		t0 = qc::VR_AT39_Shown(QSTR(74973, "wave 1"));
 		if (!QI(t0))
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_AT39_Hand(0);
 		qc::VR_AT39_Hand(0.0f);
 		// vr_at39_state = 3;
 		G->vr_at39_state = 3.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_at39_state == 3) // (wave 1's line gone, the gadget away)
 	if (G->vr_at39_state == 3.0f)
@@ -16203,12 +16425,12 @@ void VR_AT39_Frame ()
 		t0 = qc::VR_AT39_Read(5.0f) >= 0.0f;
 		if (QI(t0))
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// vr_at39_state = 4;
 		G->vr_at39_state = 4.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_at39_state == 4) // (its foes down: the clear comes out of view)
 	if (G->vr_at39_state == 4.0f)
@@ -16218,7 +16440,7 @@ void VR_AT39_Frame ()
 		if (!QI(t0))
 		{
 			qc::VR_AT_KillOne(1.0f);
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(ar_said_n == vr_at39_n || VR_AT39_Read(6) - vr_at39_taken0 < ar_said_n - vr_at39_said0) { return; }
 		t0 = G->ar_said_n == G->vr_at39_n;
@@ -16229,7 +16451,7 @@ void VR_AT39_Frame ()
 		}
 		if (t0 || t1)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_AT_Check(VR_AT39_Read(8) == vr_at39_buzz0 + 1, sprintf("out of view: the clear buzzed once (%g)", VR_AT39_Read(8) - vr_at39_buzz0));
 		F(OFS_RETURN) = qc::VR_AT39_Read(8.0f);
@@ -16242,7 +16464,7 @@ void VR_AT39_Frame ()
 		// vr_at39_state = 5;
 		G->vr_at39_state = 5.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_at39_state == 5) // (half a second out of view: not shown)
 	if (G->vr_at39_state == 5.0f)
@@ -16252,7 +16474,7 @@ void VR_AT39_Frame ()
 		// if(vr_at39_frames < 36) { return; }
 		if (G->vr_at39_frames < 36.0f)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_AT_Check(VR_AT39_Read(5) == 0, sprintf("out of view: the clear not shown (%g frames)", VR_AT39_Read(5)));
 		t0 = qc::VR_AT39_Read(5.0f) == 0.0f;
@@ -16264,7 +16486,7 @@ void VR_AT39_Frame ()
 		// vr_at39_state = 6;
 		G->vr_at39_state = 6.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_at39_state == 6) // (raised: the clear shows; then a perk's choice)
 	if (G->vr_at39_state == 6.0f)
@@ -16273,7 +16495,7 @@ void VR_AT39_Frame ()
 		t0 = qc::VR_AT39_Shown(QSTR(74976, "wave 1 clear, the wrist raised"));
 		if (!QI(t0))
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_ARK_Offer(5);
 		qc::VR_ARK_Offer(5.0f);
@@ -16286,7 +16508,7 @@ void VR_AT39_Frame ()
 		// vr_at39_state = 7;
 		G->vr_at39_state = 7.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_at39_state == 7) // (the perk taken: in place of the clear, no buzz)
 	if (G->vr_at39_state == 7.0f)
@@ -16295,7 +16517,7 @@ void VR_AT39_Frame ()
 		t0 = qc::VR_AT39_Shown(QSTR(74979, "a perk taken"));
 		if (!QI(t0))
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_AT_Check(VR_AT39_Read(8) == vr_at39_buzz0 + 1, sprintf("in view: no more buzzes (%g)", VR_AT39_Read(8) - vr_at39_buzz0));
 		F(OFS_RETURN) = qc::VR_AT39_Read(8.0f);
@@ -16311,7 +16533,7 @@ void VR_AT39_Frame ()
 		// vr_at39_state = 8;
 		G->vr_at39_state = 8.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_at39_state == 8) // (the fall; then off)
 	if (G->vr_at39_state == 8.0f)
@@ -16320,7 +16542,7 @@ void VR_AT39_Frame ()
 		t0 = qc::VR_AT39_Shown(QSTR(74981, "a fall"));
 		if (!QI(t0))
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_AT_Check(vr_at39_ok == 5, sprintf("five messages seen on the wrist (%g)", vr_at39_ok));
 		t0 = G->vr_at39_ok == 5.0f;
@@ -16335,7 +16557,7 @@ void VR_AT39_Frame ()
 		// vr_at39_state = 10;
 		G->vr_at39_state = 10.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_at39_state == 10) // (off: the next two show in view, the wrist takes none)
 	if (G->vr_at39_state == 10.0f)
@@ -16349,7 +16571,7 @@ void VR_AT39_Frame ()
 		}
 		if (t0 || t1)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_AT_Check(VR_AT39_Read(7) - vr_at39_view0 == ar_said_n - vr_at39_n,
 		F(OFS_RETURN) = qc::VR_AT39_Read(7.0f);
@@ -16368,13 +16590,13 @@ void VR_AT39_Frame ()
 		qc::VR_AT_End();
 	}
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:4923
 void VR_AT42_Begin ()
 {
-	QCPP_ENTERF(21538, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT42_Begin, 1);
 	float k, wid, ternary_77505, ternary_77506, ternary_77507, t0, t1;
 	int p, keep, g_, ternary, ternary_77508, ternary_77509;
 	glm::vec3 v0;
@@ -16398,7 +16620,7 @@ void VR_AT42_Begin ()
 		// vr_at_step = 0;
 		G->vr_at_step = 0.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// entity keep = self;
 	keep = G->self;
@@ -16407,18 +16629,18 @@ void VR_AT42_Begin ()
 	QCPP_STOREP(QI(t1), QI((float)((int)E(p)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_)));
 	// p.angles = [0, p.angles_y, 0]; // (turned to face them, level: the screenshot shows them)
 	v0 = glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->angles.y;
-	QSETV3(p, fld::angles, 763887, v0);
+	Ent (p).set (&qfields::angles, v0);
 	// p.v_angle = p.angles;
-	QSETV3(p, fld::v_angle, 763890, E(p)->angles);
+	Ent (p).set (&qfields::v_angle, E(p)->angles);
 	// p.fixangle = TRUE;
-	QSETF(p, fld::fixangle, 763892, G->TRUE_);
+	Ent (p).set (&qfields::fixangle, G->TRUE_);
 	// makevectors(p.angles);
 	QBUILTIN(qb::makevectors, E(p)->angles);
 	// for(k = 0; k < 3; k++)
 	k = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(k < 3.0f)) break;
 		// entity g = spawn();
 		g_ = QBUILTINI(qb::spawn);
@@ -16433,7 +16655,7 @@ void VR_AT42_Begin ()
 		{
 			ternary = QSTR(53638, "monster_hell_knight");
 		}
-		QSETI(g_, fld::classname, 763907, ternary);
+		Ent (g_).set (&qfields::classname, ternary);
 		// float wid = WID_SHOTGUN;
 		wid = 4.0f;
 		// if(k == 1) { wid = WID_SUPER_NAILGUN; }
@@ -16478,9 +16700,9 @@ void VR_AT42_Begin ()
 		QBUILTIN(qb::setorigin, g_, (v0 + (G->v_right * ternary_77506)) + glm::vec3(0.0f, 0.0f, 24.0f));
 		// g.angles = [0, p.angles_y + 180, 0];
 		v0 = glm::vec3(0.0f, 1.0f, 0.0f) * (E(p)->angles.y + 180.0f);
-		QSETV3(g_, fld::angles, 763946, v0);
+		Ent (g_).set (&qfields::angles, v0);
 		// g.weapon = wid;
-		QSETF(g_, fld::weapon, 763948, wid);
+		Ent (g_).set (&qfields::weapon, wid);
 		// vr_ar_hold_roll = 1;
 		G->vr_ar_hold_roll = 1.0f;
 		// if(k < 2) { monster_vr_knight(); } else { monster_vr_hknight(); }
@@ -16501,10 +16723,10 @@ void VR_AT42_Begin ()
 			qc::VR_AgArmor_Give(g_, 3.0f, 1023.0f);
 			// g.health = VR_ARENA_BossHealth(g.health, 1);
 			F(OFS_RETURN) = qc::VR_ARENA_BossHealth(E(g_)->health, 1.0f);
-			QSETF(g_, fld::health, 763966, F(OFS_RETURN));
+			Ent (g_).set (&qfields::health, F(OFS_RETURN));
 		}
 		// g.enemy = p;
-		QSETI(g_, fld::enemy, 763968, p);
+		Ent (g_).set (&qfields::enemy, p);
 		// vr_at42_g[k] = g;
 		qc::ArraySet_vr_at42_g(k, g_);
 		// self = keep;
@@ -16546,13 +16768,13 @@ void VR_AT42_Begin ()
 	// vr_at_until = time + 60;
 	G->vr_at_until = G->time + 60.0f;
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:4973
 void VR_AT42_Frame ()
 {
-	QCPP_ENTERF(21539, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT42_Frame, 2);
 	float t1 = F(77511); // (read before written on a path: the VM's slot)
 	float k, fired, lying, t0;
 	int p, ternary, f, e, w;
@@ -16561,7 +16783,7 @@ void VR_AT42_Frame ()
 	if (G->vr_at_step == 0.0f)
 	{
 		qc::VR_AT42_Begin();
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// entity p = VR_PlayerAlive();
 	p = qc::VR_PlayerAlive();
@@ -16570,7 +16792,7 @@ void VR_AT42_Frame ()
 	{
 		qc::VR_AT_Check(G->cVR_OffHand, QSTR(74994, "the player died"));
 		qc::VR_AT_End();
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_at_step == 1) // (each has fired its gun at him)
 	if (G->vr_at_step == 1.0f)
@@ -16581,7 +16803,7 @@ void VR_AT42_Frame ()
 		k = 0.0f;
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			frame.loop (2);
 			if (!(k < 3.0f)) break;
 			t0 = E((qc::ArrayGet_vr_at42_g(k), I(OFS_RETURN)))->vr_ag_total_shots;
 			fired = fired + (t0 > 0.0f);
@@ -16608,13 +16830,13 @@ void VR_AT42_Frame ()
 		}
 		if (t0 && t1)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// for(k = 0; k < 3; k++)
 		k = 0.0f;
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			frame.loop (2);
 			if (!(k < 3.0f)) break;
 			// VR_AT_Check(vr_at42_g[k].vr_ag_total_shots > 0 && vr_at42_g[k].vr_ag_wid == vr_at42_wid[k],
 			t0 = E((qc::ArrayGet_vr_at42_g(k), I(OFS_RETURN)))->vr_ag_total_shots;
@@ -16647,7 +16869,7 @@ void VR_AT42_Frame ()
 		// vr_at_until = time + 8;
 		G->vr_at_until = G->time + 8.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_at_step == 2) // (each felled drops its gun)
 	if (G->vr_at_step == 2.0f)
@@ -16656,7 +16878,7 @@ void VR_AT42_Frame ()
 		k = 0.0f;
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			frame.loop (2);
 			if (!(k < 3.0f)) break;
 			// entity f = vr_at42_g[k];
 			f = (qc::ArrayGet_vr_at42_g(k), I(OFS_RETURN));
@@ -16679,14 +16901,14 @@ void VR_AT42_Frame ()
 		k = 0.0f;
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			frame.loop (2);
 			if (!(k < 3.0f)) break;
 			// entity e = find(world, classname, "thrown_weapon");
 			e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53762, "thrown_weapon"));
 			// while(e)
 			for (;;)
 			{
-				QCPP_LOOP(1);
+				frame.loop (1);
 				if (!e) break;
 				// if(e.weapon == vr_at42_wid[k] && vlen(e.origin - vr_at42_at[k]) < 320) { lying = lying + 1; break; }
 				t0 = E(e)->weapon;
@@ -16711,13 +16933,13 @@ void VR_AT42_Frame ()
 		// if(lying < 3 && time < vr_at_until) { return; }
 		if ((lying < 3.0f) && (G->time < G->vr_at_until))
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// for(entity w = find(world, classname, "thrown_weapon"); w; w = find(w, classname, "thrown_weapon"))
 		w = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53762, "thrown_weapon"));
 		for (;;)
 		{
-			QCPP_LOOP(1);
+			frame.loop (1);
 			if (!w) break;
 			// vlen(w.origin - vr_at42_at[0]), vlen(w.origin - vr_at42_at[1]), vlen(w.origin - vr_at42_at[2])));
 			t0 = qbi::vlen(E(w)->origin - G->vr_at42_at[0]);
@@ -16733,18 +16955,18 @@ void VR_AT42_Frame ()
 		qc::VR_AT_Check(t0, QI(F(OFS_RETURN)));
 		// p.flags = p.flags - (p.flags & FL_GODMODE);
 		t0 = E(p)->flags - (float)((int)E(p)->flags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
-		QSETF(p, fld::flags, 764203, t0);
+		Ent (p).set (&qfields::flags, t0);
 		// VR_AT_End();
 		qc::VR_AT_End();
 	}
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:5054
 float VR_AT40_Next ()
 {
-	QCPP_ENTERF(21540, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT40_Next, 2);
 	float r, c, hi;
 	bool t0;
 	// float r = vr_at40_row;
@@ -16754,7 +16976,7 @@ float VR_AT40_Next ()
 	// while(r < AR_GUN_N)
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(r < G->IID_PLASMA_GUN_)) break;
 		// VR_ARENA_GunRowSet(r);
 		qc::VR_ARENA_GunRowSet(r);
@@ -16768,7 +16990,7 @@ float VR_AT40_Next ()
 		// for(; c <= hi; c++)
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			frame.loop (2);
 			if (!(c <= hi)) break;
 			// if(VR_AG_Decode(c)) { vr_at40_row = r; vr_at40_code = c; return TRUE; }
 			t0 = qc::VR_AG_Decode(c) != 0.0f;
@@ -16776,7 +16998,7 @@ float VR_AT40_Next ()
 			{
 				G->vr_at40_row = r;
 				G->vr_at40_code = c;
-				return QRET(G->TRUE_);
+				return G->TRUE_;
 			}
 			// }
 			c = c + 1.0f;
@@ -16788,20 +17010,21 @@ float VR_AT40_Next ()
 	}
 	// }
 	// return FALSE;
-	return QRET(0.0f);
+	return 0.0f;
 }
 
 // vr_arena_test.qc:5074
 void VR_AT40_ClearDrops ()
 {
-	QCPP_ENTERF(21541, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT40_ClearDrops, 4);
 	int e, nx;
 	// entity e = find(world, classname, "thrown_weapon");
 	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53762, "thrown_weapon"));
 	// while(e)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// entity nx = find(e, classname, "thrown_weapon");
 		nx = QBUILTINI(qb::find, e, fld::classname, QSTR(53762, "thrown_weapon"));
@@ -16812,20 +17035,20 @@ void VR_AT40_ClearDrops ()
 	}
 	// }
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:5085
 void VR_AT40_Begin ()
 {
-	QCPP_ENTERF(21542, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT40_Begin, 1);
 	int p;
 	// if(!ar_mgr) { VR_AT_Check(FALSE, "test 40 needs the arena running (vrarena)"); VR_AT_End(); return; }
 	if (!G->ar_mgr)
 	{
 		qc::VR_AT_Check(G->cVR_OffHand, QSTR(75002, "test 40 needs the arena running (vrarena)"));
 		qc::VR_AT_End();
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// entity p = VR_PlayerAlive();
 	p = qc::VR_PlayerAlive();
@@ -16834,12 +17057,12 @@ void VR_AT40_Begin ()
 	{
 		qc::VR_AT_Check(G->cVR_OffHand, QSTR(75003, "test 40 needs a player"));
 		qc::VR_AT_End();
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// cvar_set("vr_agrunt_flaregun", "0"); // (no flare gun drawn as a second weapon: the drop is the given one)
 	QBUILTIN(qb::cvar_set, QSTR(51280, "vr_agrunt_flaregun"), QSTR(53525, "0"));
 	// p.flags = p.flags | FL_NOTARGET;
-	QSETF(p, fld::flags, 764267, (float)((int)E(p)->flags | (int)G->VR_HANDGUARD_MAIN_));
+	Ent (p).set (&qfields::flags, (float)((int)E(p)->flags | (int)G->VR_HANDGUARD_MAIN_));
 	// vr_at40_row = 0;
 	G->vr_at40_row = 0.0f;
 	// vr_at40_code = 0;
@@ -16853,13 +17076,13 @@ void VR_AT40_Begin ()
 	// vr_at_until = time + 240;
 	G->vr_at_until = G->time + 240.0f;
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:5100
 void VR_AT40_Frame ()
 {
-	QCPP_ENTERF(21543, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AT40_Frame, 1);
 	float t1 = F(77518); // (read before written on a path: the VM's slot)
 	float t5 = F(87732); // (read before written on a path: the VM's slot)
 	float wid, slot, now, want, wantFlags, held, flags, kindMask, ok, cls_, t0, t2, t4;
@@ -16872,7 +17095,7 @@ void VR_AT40_Frame ()
 	{
 		qc::VR_AT_Check(G->cVR_OffHand, QSTR(74994, "the player died"));
 		qc::VR_AT_End();
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// entity keep = self;
 	keep = G->self;
@@ -16892,11 +17115,11 @@ void VR_AT40_Frame ()
 			qc::VR_AT_Check(t0, QI(F(OFS_RETURN)));
 			// p.flags = p.flags - (p.flags & FL_NOTARGET);
 			t0 = E(p)->flags - (float)((int)E(p)->flags & (int)G->VR_HANDGUARD_MAIN_);
-			QSETF(p, fld::flags, 764310, t0);
+			Ent (p).set (&qfields::flags, t0);
 			// VR_AT_End();
 			qc::VR_AT_End();
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// vr_at40_cases = vr_at40_cases + 1;
 		G->vr_at40_cases = G->vr_at40_cases + 1.0f;
@@ -16913,7 +17136,7 @@ void VR_AT40_Frame ()
 		// self = g;
 		G->self = g_;
 		// g.classname = "monster_army";
-		QSETI(g_, fld::classname, 764325, QSTR(53651, "monster_army"));
+		Ent (g_).set (&qfields::classname, QSTR(53651, "monster_army"));
 		// float slot = vr_at40_cases - 5 * floor(vr_at40_cases / 5) - 2;
 		t0 = 5.0f * qbi::floor(G->vr_at40_cases / 5.0f);
 		slot = (G->vr_at40_cases - t0) - 2.0f;
@@ -16922,9 +17145,9 @@ void VR_AT40_Frame ()
 		QBUILTIN(qb::setorigin, g_, (v0 + (G->v_right * (56.0f * slot))) + glm::vec3(0.0f, 0.0f, 8.0f));
 		// g.angles = [0, p.angles_y + 180, 0];
 		v0 = glm::vec3(0.0f, 1.0f, 0.0f) * (E(p)->angles.y + 180.0f);
-		QSETV3(g_, fld::angles, 764345, v0);
+		Ent (g_).set (&qfields::angles, v0);
 		// g.weapon = vr_at40_code;
-		QSETF(g_, fld::weapon, 764347, G->vr_at40_code);
+		Ent (g_).set (&qfields::weapon, G->vr_at40_code);
 		// vr_ar_hold_roll = 1; // (as VR_ARENA_SpawnMonster spawns a wave's humanoid: its plan's weapon held)
 		G->vr_ar_hold_roll = 1.0f;
 		// monster_vr_grunt();
@@ -16962,7 +17185,7 @@ void VR_AT40_Frame ()
 		// vr_at_step = 2;
 		G->vr_at_step = 2.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_at_step == 2) // (felled once it has started: a monster takes no damage before its first think)
 	if (G->vr_at_step == 2.0f)
@@ -16977,7 +17200,7 @@ void VR_AT40_Frame ()
 		}
 		if (t0 && t1)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// vr_at40_org = f.origin;
 		G->vr_at40_org = E(f)->origin;
@@ -16991,7 +17214,7 @@ void VR_AT40_Frame ()
 		}
 		if (t0 && t1)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_AT_Check(f.health <= 0, sprintf("%s (code %g): its grunt felled (health %g)", VR_ARENA_GunName(vr_at40_row),
 		t0 = E(f)->health <= 0.0f;
@@ -17004,7 +17227,7 @@ void VR_AT40_Frame ()
 		// vr_at_step = 1;
 		G->vr_at_step = 1.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// name = VR_ARENA_GunName(vr_at40_row);
 	name = qc::VR_ARENA_GunName(G->vr_at40_row);
@@ -17027,7 +17250,7 @@ void VR_AT40_Frame ()
 		}
 		if (t0 && t1)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// dprint(sprintf("arena: t40 %s: fired, %g -> %g rounds\n", name, vr_at40_clip, now));
 		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(75009, "arena: t40 %s: fired, %g -> %g rounds\n"), name, G->vr_at40_clip, now));
@@ -17045,7 +17268,7 @@ void VR_AT40_Frame ()
 		// vr_at_step = 0;
 		G->vr_at_step = 0.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// VR_AG_Decode(vr_at40_code);
 	qc::VR_AG_Decode(G->vr_at40_code);
@@ -17059,7 +17282,7 @@ void VR_AT40_Frame ()
 	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53762, "thrown_weapon"));
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// if((e.weapon == want) && (vlen(e.origin - vr_at40_org) < 320)) { w = e; }
 		t0 = E(e)->weapon == want;
@@ -17077,7 +17300,7 @@ void VR_AT40_Frame ()
 	// if(!w && time < vr_at40_at + 2) { return; }
 	if (QCPP_ENOT(w) && G->time < (G->vr_at40_at + 2.0f))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// vr_at_step = 0;
 	G->vr_at_step = 0.0f;
@@ -17088,7 +17311,7 @@ void VR_AT40_Frame ()
 	// if(!w) { return; }
 	if (!w)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self = p;
 	G->self = p;
@@ -17128,13 +17351,13 @@ void VR_AT40_Frame ()
 		QBUILTIN(qb::sprintf, QSTR(75014, "%s: it comes loaded (%g)"), name, G->vr_at40_clip);
 		qc::VR_AT_Check(t4, QI(F(OFS_RETURN)));
 		// p.attack_finished = 0;
-		QSETF(p, fld::attack_finished, 764578, 0.0f);
+		Ent (p).set (&qfields::attack_finished, 0.0f);
 		// vr_at40_at = time;
 		G->vr_at40_at = G->time;
 		// vr_at_step = 3;
 		G->vr_at_step = 3.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(ok) { vr_at40_taken = vr_at40_taken + 1; }
 	if (ok != 0.0f)
@@ -17144,13 +17367,13 @@ void VR_AT40_Frame ()
 	// VRSetEntWeapon(p, cVR_MainHand, WID_FIST);
 	qc::VRSetEntWeapon(p, G->TRUE_, 0.0f);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_arena_test.qc:5213
 void VR_ARENA_Test_Frame ()
 {
-	QCPP_ENTERF(21544, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_ARENA_Test_Frame, 2);
 	float c;
 	int ternary;
 	bool t0;
@@ -17169,7 +17392,7 @@ void VR_ARENA_Test_Frame ()
 			QBUILTIN(qb::dprint, QSTR(75015, "arena: test stopped\n"));
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_at_case == 0)
 	if (G->vr_at_case == 0.0f)
@@ -17217,214 +17440,214 @@ void VR_ARENA_Test_Frame ()
 			// VR_AT_End();
 			qc::VR_AT_End();
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(c == 2) { VR_AT2_Begin(); return; }
 		if (c == 2.0f)
 		{
 			qc::VR_AT2_Begin();
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(c == 3) { VR_AT3_Begin(); return; }
 		if (c == 3.0f)
 		{
 			qc::VR_AT3_Begin();
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(c == 4) { VR_AT4_Begin(); return; }
 		if (c == 4.0f)
 		{
 			qc::VR_AT4_Begin();
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(c == 5) { VR_AT5_Begin(); return; }
 		if (c == 5.0f)
 		{
 			qc::VR_AT5_Begin();
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(c == 6) { VR_AT6_Begin(); return; }
 		if (c == 6.0f)
 		{
 			qc::VR_AT6_Begin();
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(c == 7) { VR_AT7_Begin(); return; }
 		if (c == 7.0f)
 		{
 			qc::VR_AT7_Begin();
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(c == 8) { VR_AT8_Begin(); return; }
 		if (c == 8.0f)
 		{
 			qc::VR_AT8_Begin();
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(c == 9) { VR_AT9_Begin(); return; }
 		if (c == 9.0f)
 		{
 			qc::VR_AT9_Begin();
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(c == 10) { VR_AT10_Begin(); return; }
 		if (c == 10.0f)
 		{
 			qc::VR_AT10_Begin();
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(c == 11) { VR_AT11_Begin(); return; }
 		if (c == 11.0f)
 		{
 			qc::VR_AT11_Begin();
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(c == 12) { VR_AT12_Run(); return; }
 		if (c == 12.0f)
 		{
 			qc::VR_AT12_Run();
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(c == 13) { VR_AT13_Begin(); return; }
 		if (c == 13.0f)
 		{
 			qc::VR_AT13_Begin();
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(c == 14) { VR_AT14_Begin(); return; }
 		if (c == 14.0f)
 		{
 			qc::VR_AT14_Begin();
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(c == 15) { VR_AT15_Begin(); return; }
 		if (c == 15.0f)
 		{
 			qc::VR_AT15_Begin();
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(c == 16) { VR_AT16_Begin(); return; }
 		if (c == 16.0f)
 		{
 			qc::VR_AT16_Begin();
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(c == 17) { VR_AT17_Run(); VR_AT_End(); return; }
 		if (c == 17.0f)
 		{
 			qc::VR_AT17_Run();
 			qc::VR_AT_End();
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(c == 18) { return; } // (its frame: once the strip has been)
 		if (c == 18.0f)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(c == 19) { VR_AT19_Begin(); return; }
 		if (c == 19.0f)
 		{
 			qc::VR_AT19_Begin();
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(c == 30) { VR_AT30_Begin(); return; }
 		if (c == 30.0f)
 		{
 			qc::VR_AT30_Begin();
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(c == 31) { VR_AT31_Run(); VR_AT_End(); return; }
 		if (c == 31.0f)
 		{
 			qc::VR_AT31_Run();
 			qc::VR_AT_End();
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(c == 32) { VR_AT32_Begin(); return; }
 		if (c == 32.0f)
 		{
 			qc::VR_AT32_Begin();
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(c == 33) { VR_AT33_Run(); VR_AT_End(); return; }
 		if (c == 33.0f)
 		{
 			qc::VR_AT33_Run();
 			qc::VR_AT_End();
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(c == 34) { VR_AT34_Run(); VR_AT_End(); return; }
 		if (c == 34.0f)
 		{
 			qc::VR_AT34_Run();
 			qc::VR_AT_End();
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(c == 35) { VR_AT35_Begin(); return; }
 		if (c == 35.0f)
 		{
 			qc::VR_AT35_Begin();
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(c == 36) { VR_AT36_Begin(); return; }
 		if (c == 36.0f)
 		{
 			qc::VR_AT36_Begin();
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(c == 37) { VR_AT37_Begin(); return; }
 		if (c == 37.0f)
 		{
 			qc::VR_AT37_Begin();
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(c == 38) { VR_AT38_Begin(); return; }
 		if (c == 38.0f)
 		{
 			qc::VR_AT38_Begin();
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(c == 39) { VR_AT39_Begin(); return; }
 		if (c == 39.0f)
 		{
 			qc::VR_AT39_Begin();
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(c == 40) { VR_AT40_Begin(); return; }
 		if (c == 40.0f)
 		{
 			qc::VR_AT40_Begin();
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(c == 41) { VR_AT41_Begin(); return; }
 		if (c == 41.0f)
 		{
 			qc::VR_AT41_Begin();
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(c == 42) { VR_AT42_Begin(); return; }
 		if (c == 42.0f)
 		{
 			qc::VR_AT42_Begin();
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(c == 43) { VR_AT43_Begin(); return; }
 		if (c == 43.0f)
 		{
 			qc::VR_AT43_Begin();
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_AT_Check(FALSE, "no such arena test");
 		qc::VR_AT_Check(G->cVR_OffHand, QSTR(75020, "no such arena test"));
 		// VR_AT_End();
 		qc::VR_AT_End();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_at_case != c) { return; } // (a different case asked for while one runs: the running one finishes)
 	if (G->vr_at_case != c)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(time > vr_at_until)
 	if (G->time > G->vr_at_until)
@@ -17434,178 +17657,177 @@ void VR_ARENA_Test_Frame ()
 		// VR_AT_End();
 		qc::VR_AT_End();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_at_case == 2) { VR_AT2_Frame(); return; }
 	if (G->vr_at_case == 2.0f)
 	{
 		qc::VR_AT2_Frame();
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_at_case == 3) { VR_AT3_Frame(); return; }
 	if (G->vr_at_case == 3.0f)
 	{
 		qc::VR_AT3_Frame();
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_at_case == 4) { VR_AT4_Frame(); return; }
 	if (G->vr_at_case == 4.0f)
 	{
 		qc::VR_AT4_Frame();
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_at_case == 5) { VR_AT5_Frame(); return; }
 	if (G->vr_at_case == 5.0f)
 	{
 		qc::VR_AT5_Frame();
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_at_case == 6) { VR_AT6_Frame(); return; }
 	if (G->vr_at_case == 6.0f)
 	{
 		qc::VR_AT6_Frame();
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_at_case == 7) { VR_AT7_Frame(); return; }
 	if (G->vr_at_case == 7.0f)
 	{
 		qc::VR_AT7_Frame();
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_at_case == 8) { VR_AT8_Frame(); return; }
 	if (G->vr_at_case == 8.0f)
 	{
 		qc::VR_AT8_Frame();
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_at_case == 9) { VR_AT9_Frame(); return; }
 	if (G->vr_at_case == 9.0f)
 	{
 		qc::VR_AT9_Frame();
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_at_case == 10) { VR_AT10_Frame(); return; }
 	if (G->vr_at_case == 10.0f)
 	{
 		qc::VR_AT10_Frame();
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_at_case == 11) { VR_AT11_Frame(); return; }
 	if (G->vr_at_case == 11.0f)
 	{
 		qc::VR_AT11_Frame();
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_at_case == 12) { VR_AT12_Frame(); return; }
 	if (G->vr_at_case == 12.0f)
 	{
 		qc::VR_AT12_Frame();
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_at_case == 13) { VR_AT13_Frame(); return; }
 	if (G->vr_at_case == 13.0f)
 	{
 		qc::VR_AT13_Frame();
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_at_case == 14) { VR_AT14_Frame(); return; }
 	if (G->vr_at_case == 14.0f)
 	{
 		qc::VR_AT14_Frame();
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_at_case == 15) { VR_AT15_Frame(); return; }
 	if (G->vr_at_case == 15.0f)
 	{
 		qc::VR_AT15_Frame();
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_at_case == 16) { VR_AT16_Frame(); return; }
 	if (G->vr_at_case == 16.0f)
 	{
 		qc::VR_AT16_Frame();
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_at_case == 18) { VR_AT18_Frame(); return; }
 	if (G->vr_at_case == 18.0f)
 	{
 		qc::VR_AT18_Frame();
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_at_case == 19) { VR_AT19_Frame(); return; }
 	if (G->vr_at_case == 19.0f)
 	{
 		qc::VR_AT19_Frame();
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_at_case == 30) { VR_AT30_Frame(); return; }
 	if (G->vr_at_case == 30.0f)
 	{
 		qc::VR_AT30_Frame();
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_at_case == 32) { VR_AT32_Frame(); return; }
 	if (G->vr_at_case == 32.0f)
 	{
 		qc::VR_AT32_Frame();
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_at_case == 35) { VR_AT35_Frame(); return; }
 	if (G->vr_at_case == 35.0f)
 	{
 		qc::VR_AT35_Frame();
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_at_case == 36) { VR_AT36_Frame(); return; }
 	if (G->vr_at_case == 36.0f)
 	{
 		qc::VR_AT36_Frame();
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_at_case == 37) { VR_AT37_Frame(); return; }
 	if (G->vr_at_case == 37.0f)
 	{
 		qc::VR_AT37_Frame();
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_at_case == 38) { VR_AT38_Frame(); return; }
 	if (G->vr_at_case == 38.0f)
 	{
 		qc::VR_AT38_Frame();
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_at_case == 39) { VR_AT39_Frame(); return; }
 	if (G->vr_at_case == 39.0f)
 	{
 		qc::VR_AT39_Frame();
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_at_case == 40) { VR_AT40_Frame(); return; }
 	if (G->vr_at_case == 40.0f)
 	{
 		qc::VR_AT40_Frame();
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_at_case == 41) { VR_AT41_Frame(); return; }
 	if (G->vr_at_case == 41.0f)
 	{
 		qc::VR_AT41_Frame();
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_at_case == 42) { VR_AT42_Frame(); return; }
 	if (G->vr_at_case == 42.0f)
 	{
 		qc::VR_AT42_Frame();
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_at_case == 43) { VR_AT43_Frame(); return; }
 	if (G->vr_at_case == 43.0f)
 	{
 		qc::VR_AT43_Frame();
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// }
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

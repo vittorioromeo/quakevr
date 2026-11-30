@@ -7,6 +7,7 @@
 #include "decls/vr_reload.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -19,6 +20,14 @@ namespace fld
 namespace qb
 {
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_RunMeleeOnly_IsGun = 2958;
+constexpr int VR_RunMeleeOnly_Refuses = 2959;
+constexpr int VR_RunMeleeOnly_RefusesEnt = 2960;
+} // namespace fnum
+using game::FnFrame;
 } // namespace
 
 namespace qc
@@ -27,12 +36,13 @@ namespace qc
 // vr_run_meleeonly.qc:24
 float VR_RunMeleeOnly_IsGun (float wid)
 {
-	QCPP_ENTERF(2958, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_RunMeleeOnly_IsGun, 4);
 	float t0;
 	// if(wid == WID_MJOLNIR || wid == WID_CHAINSAW) return FALSE;
 	if ((wid == 3.0f) || (wid == 14.0f))
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// return (WeaponIdToAmmoId(wid, 0) != AID_NONE) || VR_IsEnemyGun(wid) || wid == WID_FLAREGUN;
 	F(OFS_RETURN) = qc::WeaponIdToAmmoId(wid, 0.0f);
@@ -41,13 +51,14 @@ float VR_RunMeleeOnly_IsGun (float wid)
 	{
 		F(OFS_RETURN) = qc::VR_IsEnemyGun(wid);
 	}
-	return QRET((t0 || F(OFS_RETURN)) || (wid == 30.0f));
+	return (t0 || F(OFS_RETURN)) || (wid == 30.0f);
 }
 
 // vr_run_meleeonly.qc:31
 float VR_RunMeleeOnly_Refuses (float wid)
 {
-	QCPP_ENTERF(2959, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_RunMeleeOnly_Refuses, 2);
 	float t0;
 	// return cvar_hget(cvarh_vr_run_meleeonly) && VR_RunMeleeOnly_IsGun(wid);
 	t0 = qbi::cvar_hget(G->cvarh_vr_run_meleeonly);
@@ -55,13 +66,14 @@ float VR_RunMeleeOnly_Refuses (float wid)
 	{
 		F(OFS_RETURN) = qc::VR_RunMeleeOnly_IsGun(wid);
 	}
-	return QRET(t0 && F(OFS_RETURN));
+	return t0 && F(OFS_RETURN);
 }
 
 // vr_run_meleeonly.qc:37
 float VR_RunMeleeOnly_RefusesEnt (int e)
 {
-	QCPP_ENTERF(2960, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_RunMeleeOnly_RefusesEnt, 2);
 	float t0, t1;
 	// if(!cvar_hget(cvarh_vr_run_meleeonly) || e == world)
 	t0 = !qbi::cvar_hget(G->cvarh_vr_run_meleeonly);
@@ -69,7 +81,7 @@ float VR_RunMeleeOnly_RefusesEnt (int e)
 	if (t0 || t1)
 	{
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if(e.classname == "thrown_weapon" || e.classname == "vr_ag_weapon" || e.handtouch == weapon_touch ||
 	t0 = QCPP_SEQ(E(e)->classname, QSTR(53762, "thrown_weapon"));
@@ -91,7 +103,7 @@ float VR_RunMeleeOnly_RefusesEnt (int e)
 	if (t0 || t1)
 	{
 		// return VR_RunMeleeOnly_Refuses(e.weapon);
-		return QRET(qc::VR_RunMeleeOnly_Refuses(E(e)->weapon));
+		return qc::VR_RunMeleeOnly_Refuses(E(e)->weapon);
 	}
 	// if(e.handtouch == BackpackTouch || e.carry_use == BackpackTouch || e.ad_touch2 == ad_BackpackTouch)
 	t0 = E(e)->handtouch == G->BackpackTouch;
@@ -102,7 +114,7 @@ float VR_RunMeleeOnly_RefusesEnt (int e)
 	if ((t0 || t1) || E(e)->ad_touch2 == G->ad_BackpackTouch)
 	{
 		// return Backpack_HasAmmo(e);
-		return QRET(qc::Backpack_HasAmmo(e));
+		return qc::Backpack_HasAmmo(e);
 	}
 	// return VR_Reload_IsAmmoBox(e) || e.handtouch == ammo_touch || e.th_die == ammo_touch || e.ad_touch2 == ad_ammo_touch;
 	t0 = qc::VR_Reload_IsAmmoBox(e);
@@ -121,7 +133,7 @@ float VR_RunMeleeOnly_RefusesEnt (int e)
 	{
 		t1 = E(e)->ad_touch2 == G->ad_ammo_touch;
 	}
-	return QRET(t0 || t1);
+	return t0 || t1;
 }
 } // namespace qc
 

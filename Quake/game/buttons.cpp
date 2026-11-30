@@ -36,6 +36,7 @@
 #include "decls/vr_wpnholster.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -48,43 +49,7 @@ constexpr int state = 529;
 constexpr int nextthink = 46;
 constexpr int think = 44;
 constexpr int frame = 30;
-constexpr int takedamage = 59;
-constexpr int items = 58;
-constexpr int enemy = 75;
-constexpr int vr_button_next = 2091;
-constexpr int touchinghand = 344;
-constexpr int health = 48;
-constexpr int worldtext = 647;
-constexpr int noise = 101;
-constexpr int movetype = 8;
-constexpr int solid = 9;
-constexpr int blocked = 45;
-constexpr int use = 43;
-constexpr int max_health = 79;
-constexpr int th_die = 468;
-constexpr int touch = 42;
-constexpr int handtouch = 120;
-constexpr int vr_wpntouch = 121;
-constexpr int speed = 470;
-constexpr int wait = 511;
-constexpr int lip = 528;
 constexpr int flags = 76;
-constexpr int pos1 = 530;
-constexpr int pos2 = 533;
-constexpr int vr_button_label_top = 650;
-constexpr int t_length = 500;
-constexpr int weapon = 50;
-constexpr int wi_adup = 716;
-constexpr int wi_dwvar = 717;
-constexpr int wi_clip = 138;
-constexpr int vr_grab_by_handle = 556;
-constexpr int model = 29;
-constexpr int weaponflags = 124;
-constexpr int classname = 28;
-constexpr int spawnflags = 89;
-constexpr int mg3_shub_free = 2899;
-constexpr int targetname = 91;
-constexpr int angles = 19;
 } // namespace fld
 namespace qb
 {
@@ -118,6 +83,62 @@ constexpr int setorigin = 3;
 constexpr int fileexists = 301;
 constexpr int spawn = 13;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_PrecacheOwnModel = 2243;
+constexpr int VRButtonPressHaptic = 2244;
+constexpr int button_done = 2246;
+constexpr int button_return = 2247;
+constexpr int button_blocked = 2248;
+constexpr int button_campaign_unavailable = 2249;
+constexpr int button_campaign_unavailable_text = 2250;
+constexpr int button_fire = 2251;
+constexpr int button_use = 2252;
+constexpr int button_touch = 2253;
+constexpr int button_handtouch = 2254;
+constexpr int button_wpntouch = 2255;
+constexpr int VR_Buttons_List = 2256;
+constexpr int VR_Seg_Slab = 2257;
+constexpr int VR_SegmentMeetsBox = 2258;
+constexpr int VR_Button_Pressable = 2259;
+constexpr int VR_Button_PressBy = 2260;
+constexpr int VR_Buttons_PropFrame = 2261;
+constexpr int VR_Buttons_WeaponFrame = 2262;
+constexpr int VR_Button_Thrown = 2263;
+constexpr int VR_Button_PressedBy = 2264;
+constexpr int button_touch_any = 2265;
+constexpr int button_killed = 2266;
+constexpr int func_button = 2267;
+constexpr int func_particle_emitter_think = 2268;
+constexpr int func_particle_emitter = 2269;
+constexpr int func_worldtext_banner_think = 2270;
+constexpr int VR_WorldTextUtil_GetPageStringCharStartIdx = 2271;
+constexpr int VR_WorldTextUtil_SetPageStringCharStartIdx = 2272;
+constexpr int VR_WorldTextUtil_InitializePages = 2273;
+constexpr int func_worldtext_banner = 2274;
+constexpr int func_weapon_dispenser_use = 2275;
+constexpr int func_weapon_dispenser = 2276;
+constexpr int VR_WeaponGrabbable_Lowest = 2277;
+constexpr int VR_WeaponGrabbable_Clear = 2278;
+constexpr int VR_WeaponGrabbable_Make = 2279;
+constexpr int func_weapon_grabbable = 2280;
+constexpr int VR_WeaponClass_Spawn = 2281;
+constexpr int weapon_axe = 2282;
+constexpr int weapon_knight_sword = 2283;
+constexpr int weapon_hknight_sword = 2284;
+constexpr int weapon_dagger = 2285;
+constexpr int weapon_spear = 2286;
+constexpr int weapon_chainsaw = 2287;
+constexpr int weapon_gruntgun = 2288;
+constexpr int weapon_enfrifle = 2289;
+constexpr int VR_EnemyDispenser_Model = 2290;
+constexpr int VR_EnemyDispenser_Spawn = 2291;
+constexpr int func_enemy_dispenser_use = 2292;
+constexpr int func_enemy_dispenser = 2293;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -126,28 +147,30 @@ namespace qc
 // buttons.qc:8
 void VR_PrecacheOwnModel ()
 {
-	QCPP_ENTERF(2243, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_PrecacheOwnModel, 2);
+	const Ent self = game::self ();
 	// if(strlen(self.model) > 0 && substring(self.model, 0, 1) != "*")
-	if (QBUILTINF(qb::strlen, QF(E(G->self)->model)) > 0.0f && QCPP_SNE(QBUILTINI(qb::substring, QF(E(G->self)->model), 0.0f, 1.0f), QSTR(55122, "*")))
+	if (QBUILTINF(qb::strlen, QF(self->model)) > 0.0f && QCPP_SNE(QBUILTINI(qb::substring, QF(self->model), 0.0f, 1.0f), QSTR(55122, "*")))
 	{
 		// precache_model(self.model);
-		QBUILTIN(qb::precache_model, QF(E(G->self)->model));
+		QBUILTIN(qb::precache_model, QF(self->model));
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // buttons.qc:16
 void VRButtonPressHaptic (int entPlayer)
 {
-	QCPP_ENTERF(2244, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VRButtonPressHaptic, 2);
 	float t0;
 	int oldSelf;
 	// if(!entPlayer.ishuman)
 	if (!QI(E(entPlayer)->ishuman))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// entity oldSelf = self;
 	oldSelf = G->self;
@@ -171,7 +194,6 @@ void VRButtonPressHaptic (int entPlayer)
 	}
 	G->self = oldSelf;
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // buttons.qc:38
@@ -206,209 +228,216 @@ void button_wait ()
 // buttons.qc:52
 void button_done ()
 {
-	QCPP_ENTERF(2246, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::button_done, 3);
+	const Ent self = game::self ();
 	// self.state = STATE_BOTTOM;
-	QSETF(G->self, fld::state, 176508, G->TRUE_);
+	self.set (&qfields::state, G->TRUE_);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // buttons.qc:57
 void button_return ()
 {
-	QCPP_ENTERF(2247, 23);
+	QCPP_VM ();
+	const FnFrame frame (fnum::button_return, 23);
+	const Ent self = game::self ();
 	glm::vec3 porg;
 	// porg_x = self.absmin_x + ((self.absmax_x - self.absmin_x) / 2);
-	porg.x = E(G->self)->absmin.x + ((E(G->self)->absmax.x - E(G->self)->absmin.x) / 2.0f);
+	porg.x = self->absmin.x + ((self->absmax.x - self->absmin.x) / 2.0f);
 	// porg_y = self.absmin_y + ((self.absmax_y - self.absmin_y) / 2);
-	porg.y = E(G->self)->absmin.y + ((E(G->self)->absmax.y - E(G->self)->absmin.y) / 2.0f);
+	porg.y = self->absmin.y + ((self->absmax.y - self->absmin.y) / 2.0f);
 	// porg_z = self.absmin_z + ((self.absmax_z - self.absmin_z) / 2);
-	porg.z = E(G->self)->absmin.z + ((E(G->self)->absmax.z - E(G->self)->absmin.z) / 2.0f);
+	porg.z = self->absmin.z + ((self->absmax.z - self->absmin.z) / 2.0f);
 	// particle2(porg, '0 0 0', QVR_PARTICLE_PRESET_SPARKS, 64);
 	QBUILTIN(qb::particle2, porg, glm::vec3(0.0f, 0.0f, 0.0f), G->AID_LAVA_NAILS_, 64.0f);
 	// self.state = STATE_DOWN;
-	QSETF(G->self, fld::state, 176534, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// SUB_CalcMove (self.pos1, self.speed, button_done);
-	qc::SUB_CalcMove(E(G->self)->pos1, E(G->self)->speed, G->button_done);
+	qc::SUB_CalcMove(self->pos1, self->speed, G->button_done);
 	// self.frame = 0;            // use normal textures
-	QSETF(G->self, fld::frame, 176540, 0.0f);
+	self.set (&qfields::frame, 0.0f);
 	// if(self.health)
-	if (E(G->self)->health != 0.0f)
+	if (self->health != 0.0f)
 	{
 		// self.takedamage = DAMAGE_YES;    // can be shot again
-		QSETF(G->self, fld::takedamage, 176545, G->TRUE_);
+		self.set (&qfields::takedamage, G->TRUE_);
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // buttons.qc:76
 void button_blocked ()
 {
-	QCPP_ENTERF(2248, 1);
+	const FnFrame frame (fnum::button_blocked, 1);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // buttons.qc:87
 float button_campaign_unavailable ()
 {
-	QCPP_ENTERF(2249, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::button_campaign_unavailable, 3);
+	const Ent self = game::self ();
 	float t0;
 	int prefix;
 	// if(self.buttonEffect != 3) return FALSE;
-	if (E(G->self)->buttonEffect != 3.0f)
+	if (self->buttonEffect != 3.0f)
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// string prefix = substring(self.targetname, 0, 28);
-	prefix = QBUILTINI(qb::substring, QF(E(G->self)->targetname), 0.0f, 28.0f);
+	prefix = QBUILTINI(qb::substring, QF(self->targetname), 0.0f, 28.0f);
 	// if(prefix == "vr_activestartpaknameidx 1; ") return !VR_Pack_Hipnotic();
 	if (QCPP_SEQ(prefix, QSTR(56403, "vr_activestartpaknameidx 1; ")))
 	{
 		t0 = !qc::VR_Pack_Hipnotic();
-		return QRET(t0);
+		return t0;
 	}
 	// if(prefix == "vr_activestartpaknameidx 2; ") return !VR_Pack_Rogue();
 	if (QCPP_SEQ(prefix, QSTR(56404, "vr_activestartpaknameidx 2; ")))
 	{
 		t0 = !qc::VR_Pack_Rogue();
-		return QRET(t0);
+		return t0;
 	}
 	// if(prefix == "vr_activestartpaknameidx 3; ") return cvar_hget(cvarh_vr_dopa_status) != 1;
 	if (QCPP_SEQ(prefix, QSTR(56405, "vr_activestartpaknameidx 3; ")))
 	{
 		t0 = qbi::cvar_hget(G->cvarh_vr_dopa_status) != 1.0f;
-		return QRET(t0);
+		return t0;
 	}
 	// if(prefix == "vr_activestartpaknameidx 4; ") return cvar_hget(cvarh_vr_mg1_status) != 1;
 	if (QCPP_SEQ(prefix, QSTR(56406, "vr_activestartpaknameidx 4; ")))
 	{
 		t0 = qbi::cvar_hget(G->cvarh_vr_mg1_status) != 1.0f;
-		return QRET(t0);
+		return t0;
 	}
 	// if(prefix == "vr_activestartpaknameidx 5; ") return cvar_hget(cvarh_vr_mg3_status) != 1;
 	if (QCPP_SEQ(prefix, QSTR(56407, "vr_activestartpaknameidx 5; ")))
 	{
 		t0 = qbi::cvar_hget(G->cvarh_vr_mg3_status) != 1.0f;
-		return QRET(t0);
+		return t0;
 	}
 	// if(prefix == "vr_activestartpaknameidx 6; ") return cvar_hget(cvarh_vr_ad_status) != 1;
 	if (QCPP_SEQ(prefix, QSTR(56408, "vr_activestartpaknameidx 6; ")))
 	{
 		t0 = qbi::cvar_hget(G->cvarh_vr_ad_status) != 1.0f;
-		return QRET(t0);
+		return t0;
 	}
 	// if(prefix == "vr_activestartpaknameidx 7; ") return cvar_hget(cvarh_vr_dwell_status) != 1;
 	if (QCPP_SEQ(prefix, QSTR(56409, "vr_activestartpaknameidx 7; ")))
 	{
 		t0 = qbi::cvar_hget(G->cvarh_vr_dwell_status) != 1.0f;
-		return QRET(t0);
+		return t0;
 	}
 	// if(prefix == "vr_activestartpaknameidx 8; ") return cvar_hget(cvarh_vr_quoth_status) != 1;
 	if (QCPP_SEQ(prefix, QSTR(56410, "vr_activestartpaknameidx 8; ")))
 	{
 		t0 = qbi::cvar_hget(G->cvarh_vr_quoth_status) != 1.0f;
-		return QRET(t0);
+		return t0;
 	}
 	// return FALSE;
-	return QRET(0.0f);
+	return 0.0f;
 }
 
 // buttons.qc:103
 int button_campaign_unavailable_text ()
 {
-	QCPP_ENTERF(2250, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::button_campaign_unavailable_text, 4);
+	const Ent self = game::self ();
 	int prefix;
 	// string prefix = substring(self.targetname, 0, 28);
-	prefix = QBUILTINI(qb::substring, QF(E(G->self)->targetname), 0.0f, 28.0f);
+	prefix = QBUILTINI(qb::substring, QF(self->targetname), 0.0f, 28.0f);
 	// if(prefix == "vr_activestartpaknameidx 6; ") return "Arcane Dimensions is not installed.\nOfficial Campaigns says what it needs.";
 	if (QCPP_SEQ(prefix, QSTR(56408, "vr_activestartpaknameidx 6; ")))
 	{
-		return QRET(QSTR(56411, "Arcane Dimensions is not installed.\nOfficial Campaigns says ..."));
+		return QSTR(56411, "Arcane Dimensions is not installed.\nOfficial Campaigns says ...");
 	}
 	// if(prefix == "vr_activestartpaknameidx 7; ") return "Dwell is not installed.\nOfficial Campaigns says what it needs.";
 	if (QCPP_SEQ(prefix, QSTR(56409, "vr_activestartpaknameidx 7; ")))
 	{
-		return QRET(QSTR(56412, "Dwell is not installed.\nOfficial Campaigns says what it need..."));
+		return QSTR(56412, "Dwell is not installed.\nOfficial Campaigns says what it need...");
 	}
 	// if(prefix == "vr_activestartpaknameidx 8; ") return "Quoth is not installed.\nOfficial Campaigns says what it needs.";
 	if (QCPP_SEQ(prefix, QSTR(56410, "vr_activestartpaknameidx 8; ")))
 	{
-		return QRET(QSTR(56413, "Quoth is not installed.\nOfficial Campaigns says what it need..."));
+		return QSTR(56413, "Quoth is not installed.\nOfficial Campaigns says what it need...");
 	}
 	// return "Campaign unavailable. Restore its owned data; Quake is available.";
-	return QRET(QSTR(56414, "Campaign unavailable. Restore its owned data; Quake is avail..."));
+	return QSTR(56414, "Campaign unavailable. Restore its owned data; Quake is avail...");
 }
 
 // buttons.qc:112
 void button_fire ()
 {
-	QCPP_ENTERF(2251, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::button_fire, 3);
+	const Ent self = game::self ();
 	float h, t0;
 	int t1 = I(80712); // (read before written on a path: the VM's slot)
 	int ternary;
 	glm::vec3 hp, ternary_77504, v0;
 	// if(self.buttonEffect == 3 && !(self.enemy.flags & FL_CLIENT))
-	t0 = E(G->self)->buttonEffect == 3.0f;
+	t0 = self->buttonEffect == 3.0f;
 	if (QI(t0))
 	{
-		t1 = QI(!(float)((int)E(E(G->self)->enemy)->flags & (int)G->FL_CLIENT_));
+		t1 = QI(!(float)((int)E(self->enemy)->flags & (int)G->FL_CLIENT_));
 	}
 	if (t0 && QF(t1))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(VR_AD_ButtonFire()) return; // AD support: preserve AD targets and states
 	t0 = qc::VR_AD_ButtonFire() != 0.0f;
 	if (QI(t0))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(button_campaign_unavailable())
 	t0 = qc::button_campaign_unavailable() != 0.0f;
 	if (QI(t0))
 	{
 		// if(self.enemy.classname == "player")
-		if (QCPP_SEQ(E(E(G->self)->enemy)->classname, QSTR(53483, "player")))
+		if (QCPP_SEQ(E(self->enemy)->classname, QSTR(53483, "player")))
 		{
 			// centerprint(self.enemy, button_campaign_unavailable_text());
 			I(OFS_RETURN) = qc::button_campaign_unavailable_text();
-			qc::centerprint(QI(QF(E(G->self)->enemy)), QI(F(OFS_RETURN)));
+			qc::centerprint(QI(QF(self->enemy)), QI(F(OFS_RETURN)));
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(self.state == STATE_UP || self.state == STATE_TOP || self.state == STATE_DISABLED)
-	t0 = E(G->self)->state == G->VR_ATT_DAGGER_;
+	t0 = self->state == G->VR_ATT_DAGGER_;
 	if (!QI(t0))
 	{
-		t1 = QI(E(G->self)->state == G->cVR_OffHand);
+		t1 = QI(self->state == G->cVR_OffHand);
 	}
 	t0 = t0 || QF(t1);
 	if (!QI(t0))
 	{
-		t1 = QI(E(G->self)->state == G->AID_LAVA_NAILS_);
+		t1 = QI(self->state == G->AID_LAVA_NAILS_);
 	}
 	if (t0 || QF(t1))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(MG1_Campaign() && self.classname == "mge2m2_electrode_button") {
 	t0 = qc::MG1_Campaign();
 	t1 = QI(t0 != 0.0f);
 	if (t1)
 	{
-		t1 = QI(QCPP_SEQ(E(G->self)->classname, QSTR(56415, "mge2m2_electrode_button")));
+		t1 = QI(QCPP_SEQ(self->classname, QSTR(56415, "mge2m2_electrode_button")));
 	}
 	if (t0 && QF(t1))
 	{
 		// if(self.MG1_electrode_pressed) return;
-		if (E(G->self)->MG1_electrode_pressed != 0.0f)
+		if (self->MG1_electrode_pressed != 0.0f)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// MG1_ElectrodePressed();
 		qc::MG1_ElectrodePressed();
@@ -418,7 +447,7 @@ void button_fire ()
 	if (QI(t0))
 	{
 		// dprint(sprintf("button: %s (target \"%s\") pressed by %s: %s\n", self.model, self.target, self.enemy.classname,
-		t0 = QF(E(G->self)->enemy);
+		t0 = QF(self->enemy);
 		// vr_button_how != NULLSTR ? vr_button_how : "used or shot"));
 		if (QI(QCPP_SNE(G->vr_button_how, I(616))))
 		{
@@ -428,31 +457,31 @@ void button_fire ()
 		{
 			ternary = QSTR(56417, "used or shot");
 		}
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(56416, "button: %s (target \"%s\") pressed by %s: %s\n"), QF(E(G->self)->model), QF(E(G->self)->target), QF(E(QI(t0))->classname), ternary));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(56416, "button: %s (target \"%s\") pressed by %s: %s\n"), QF(self->model), QF(self->target), QF(E(QI(t0))->classname), ternary));
 		// if(self.enemy.classname == "player")
-		if (QCPP_SEQ(E(E(G->self)->enemy)->classname, QSTR(53483, "player")))
+		if (QCPP_SEQ(E(self->enemy)->classname, QSTR(53483, "player")))
 		{
 			// float h = VRGetTouchingHand(self.enemy);
-			h = qc::VRGetTouchingHand(QI(QF(E(G->self)->enemy)));
+			h = qc::VRGetTouchingHand(QI(QF(self->enemy)));
 			// vector hp = h == cVR_OffHand ? self.enemy.offhandpos : self.enemy.handpos;
 			if (h == G->cVR_OffHand)
 			{
-				ternary_77504 = E(E(G->self)->enemy)->offhandpos;
+				ternary_77504 = E(self->enemy)->offhandpos;
 			}
 			else
 			{
-				ternary_77504 = E(E(G->self)->enemy)->handpos;
+				ternary_77504 = E(self->enemy)->handpos;
 			}
 			hp = ternary_77504;
 			// h, hp, vlen(hp - realorigin(self)), realorigin(self), vlen(hp - self.enemy.origin), self.enemy.origin,
 			F(OFS_RETURN) = qbi::vlen(hp - qc::realorigin(G->self));
 			t0 = F(OFS_RETURN);
 			QSETV(OFS_RETURN, qc::realorigin(G->self));
-			QSETV(OFS_PARM0, hp - E(E(G->self)->enemy)->origin);
+			QSETV(OFS_PARM0, hp - E(self->enemy)->origin);
 			v0 = QV(OFS_RETURN);
 			QCPP_BUILTIN(176715, 1, 11); // vlen
 			// time));
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(56418, "button:   hand %g at %v, %.0f from the button's middle %v, %..."), h, hp, t0, v0, F(OFS_RETURN), E(E(G->self)->enemy)->origin, G->time));
+			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(56418, "button:   hand %g at %v, %.0f from the button's middle %v, %..."), h, hp, t0, v0, F(OFS_RETURN), E(self->enemy)->origin, G->time));
 		}
 		// vr_button_how = NULLSTR;
 	}
@@ -465,117 +494,119 @@ void button_fire ()
 	QCPP_BUILTIN(176735, 4, 67); // particle2
 	// if(MG_WorldCampaign() && self.items) {
 	t0 = qc::MG_WorldCampaign();
-	if (t0 && E(G->self)->items)
+	if (t0 && self->items)
 	{
 		// sound(self, CHAN_ITEM, self.noise4, 1, ATTN_NORM);
-		qc::sound(G->self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QI(QF(E(G->self)->noise4)), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QI(QF(self->noise4)), 1.0f, G->TRUE_);
 		// if(MGH_Active()) MGH_horde_key_spend(self.items);
 		t0 = qc::MGH_Active() != 0.0f;
 		if (QI(t0))
 		{
-			qc::MGH_horde_key_spend(E(G->self)->items);
+			qc::MGH_horde_key_spend(self->items);
 		}
 		// if(!(self.spawnflags & 32)) self.items = 0;
-		if (!QI((float)((int)E(G->self)->spawnflags & (int)32.0f)))
+		if (!QI((float)((int)self->spawnflags & (int)32.0f)))
 		{
-			QSETF(G->self, fld::items, 176756, 0.0f);
+			self.set (&qfields::items, 0.0f);
 		}
 		// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
 	}
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(E(G->self)->noise)), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(self->noise)), 1.0f, G->TRUE_);
 	// self.state = STATE_UP;
-	QSETF(G->self, fld::state, 176764, G->VR_ATT_DAGGER_);
+	self.set (&qfields::state, G->VR_ATT_DAGGER_);
 	// SUB_CalcMove(self.pos2, self.speed, button_wait);
-	qc::SUB_CalcMove(E(G->self)->pos2, E(G->self)->speed, G->button_wait);
+	qc::SUB_CalcMove(self->pos2, self->speed, G->button_wait);
 	// if(self.buttonEffect == 1) // Test
-	if (E(G->self)->buttonEffect == 1.0f)
+	if (self->buttonEffect == 1.0f)
 	{
 		// bprint("EFFECTS BUTTON!");
 		QBUILTIN(qb::bprint, QSTR(56419, "EFFECTS BUTTON!"));
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(self.buttonEffect == 2) // Tutorial button
-	if (E(G->self)->buttonEffect == 2.0f)
+	if (self->buttonEffect == 2.0f)
 	{
 		// bprint("Congratulations! You have hands.\n");
 		QBUILTIN(qb::bprint, QSTR(56420, "Congratulations! You have hands.\n"));
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(self.buttonEffect == 3) // Command button
-	if (E(G->self)->buttonEffect == 3.0f)
+	if (self->buttonEffect == 3.0f)
 	{
 		// localcmd(self.targetname);
-		QBUILTIN(qb::localcmd, QF(E(G->self)->targetname));
+		QBUILTIN(qb::localcmd, QF(self->targetname));
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // buttons.qc:185
 void button_use ()
 {
-	QCPP_ENTERF(2252, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::button_use, 3);
+	const Ent self = game::self ();
 	// self.enemy = activator;
-	QSETI(G->self, fld::enemy, 176788, G->activator);
+	self.set (&qfields::enemy, G->activator);
 	// button_fire();
 	qc::button_fire();
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // buttons.qc:191
 void button_touch ()
 {
-	QCPP_ENTERF(2253, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::button_touch, 1);
+	const Ent self = game::self ();
 	float t1 = F(80712); // (read before written on a path: the VM's slot)
 	float t0;
 	// if(VR_AD_ButtonTouch()) return; // AD support
 	t0 = qc::VR_AD_ButtonTouch() != 0.0f;
 	if (QI(t0))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(other.classname != "player")
 	if (QI(QCPP_SNE(E(G->other)->classname, QSTR(53483, "player"))))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(self.state == STATE_UP || self.state == STATE_TOP || self.state == STATE_DISABLED)
-	t0 = E(G->self)->state == G->VR_ATT_DAGGER_;
+	t0 = self->state == G->VR_ATT_DAGGER_;
 	if (!QI(t0))
 	{
-		t1 = E(G->self)->state == G->cVR_OffHand;
+		t1 = self->state == G->cVR_OffHand;
 	}
-	if ((t0 || t1) || E(G->self)->state == G->AID_LAVA_NAILS_)
+	if ((t0 || t1) || self->state == G->AID_LAVA_NAILS_)
 	{
 		// vr_button_how = NULLSTR;
 		G->vr_button_how = QI(0.0f);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(!MG_ButtonCanTouch(other)) return;
 	t0 = qc::MG_ButtonCanTouch(G->other);
 	if (!QI(t0))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// VRButtonPressHaptic(other);
 	qc::VRButtonPressHaptic(G->other);
 	// self.enemy = other;
-	QSETI(G->self, fld::enemy, 176820, G->other);
+	self.set (&qfields::enemy, G->other);
 	// button_fire();
 	qc::button_fire();
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // buttons.qc:219
 void button_handtouch ()
 {
-	QCPP_ENTERF(2254, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::button_handtouch, 3);
 	int ternary, t0;
 	// if(other.classname == "player")
 	if (QCPP_SEQ(E(G->other)->classname, QSTR(53483, "player")))
@@ -597,13 +628,13 @@ void button_handtouch ()
 	// button_touch();
 	qc::button_touch();
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // buttons.qc:229
 void button_wpntouch ()
 {
-	QCPP_ENTERF(2255, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::button_wpntouch, 3);
 	// if(other.classname == "player")
 	if (QCPP_SEQ(E(G->other)->classname, QSTR(53483, "player")))
 	{
@@ -614,13 +645,13 @@ void button_wpntouch ()
 	// button_touch();
 	qc::button_touch();
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // buttons.qc:246
 void VR_Buttons_List ()
 {
-	QCPP_ENTERF(2256, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Buttons_List, 3);
 	float t1 = F(80712); // (read before written on a path: the VM's slot)
 	float t0, t2;
 	int b;
@@ -631,7 +662,7 @@ void VR_Buttons_List ()
 	// while(b != world)
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(b != G->world)) break;
 		// if(b.classname != "func_button" && !(MG1_Campaign() && b.classname == "mge2m2_electrode_button")) { b = nextent(b); continue; }
 		t0 = QCPP_SNE(E(b)->classname, QSTR(54047, "func_button"));
@@ -654,7 +685,7 @@ void VR_Buttons_List ()
 		if (E(b)->vr_wpntouch == G->button_wpntouch)
 		{
 			// b.vr_button_next = vr_buttons;
-			QSETI(b, fld::vr_button_next, 176879, G->vr_buttons);
+			Ent (b).set (&qfields::vr_button_next, G->vr_buttons);
 			// vr_buttons = b;
 			G->vr_buttons = b;
 		}
@@ -665,20 +696,20 @@ void VR_Buttons_List ()
 	// vr_buttons_listed = TRUE;
 	G->vr_buttons_listed = G->TRUE_;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // buttons.qc:266
 float VR_Seg_Slab (float xA, float xD, float xLo, float xHi)
 {
-	QCPP_ENTERF(2257, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Seg_Slab, 2);
 	float ta, tb, t0;
 	// if(fabs(xD) < 0.001)
 	t0 = qbi::fabs(xD) < 0.00100000005f;
 	if (QI(t0))
 	{
 		// return xA >= xLo && xA <= xHi;
-		return QRET((xA >= xLo) && (xA <= xHi));
+		return (xA >= xLo) && (xA <= xHi);
 	}
 	// float ta = (xLo - xA) / xD;
 	ta = (xLo - xA) / xD;
@@ -689,13 +720,14 @@ float VR_Seg_Slab (float xA, float xD, float xLo, float xHi)
 	// vr_seg_t1 = min(vr_seg_t1, max(ta, tb));
 	G->vr_seg_t1 = qbi::min_(G->vr_seg_t1, qbi::max_(ta, tb));
 	// return vr_seg_t0 <= vr_seg_t1;
-	return QRET(G->vr_seg_t0 <= G->vr_seg_t1);
+	return G->vr_seg_t0 <= G->vr_seg_t1;
 }
 
 // buttons.qc:279
 float VR_SegmentMeetsBox (glm::vec3 xA, glm::vec3 xB, float xR, glm::vec3 xLo, glm::vec3 xHi)
 {
-	QCPP_ENTERF(2258, 11);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_SegmentMeetsBox, 11);
 	float t3;
 	glm::vec3 d, r;
 	// vector d = xB - xA;
@@ -715,30 +747,31 @@ float VR_SegmentMeetsBox (glm::vec3 xA, glm::vec3 xB, float xR, glm::vec3 xLo, g
 	if (!QI(t3))
 	{
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if(!VR_Seg_Slab(xA_y, d_y, xLo_y, xHi_y))
 	t3 = qc::VR_Seg_Slab(xA.y, d.y, xLo.y, xHi.y);
 	if (!QI(t3))
 	{
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// return VR_Seg_Slab(xA_z, d_z, xLo_z, xHi_z);
-	return QRET(qc::VR_Seg_Slab(xA.z, d.z, xLo.z, xHi.z));
+	return qc::VR_Seg_Slab(xA.z, d.z, xLo.z, xHi.z);
 }
 
 // buttons.qc:299
 float VR_Button_Pressable (int xButton)
 {
-	QCPP_ENTERF(2259, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Button_Pressable, 2);
 	float t0;
 	int t1 = I(80712); // (read before written on a path: the VM's slot)
 	// if(!VR_AD_ButtonEnabled(xButton)) return FALSE; // AD support: an AD button its map has disabled (vr_ad_bridge.qc)
 	t0 = qc::VR_AD_ButtonEnabled(xButton);
 	if (!QI(t0))
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// return xButton.solid == SOLID_BSP && xButton.vr_wpntouch == button_wpntouch && xButton.state != STATE_UP &&
 	t0 = E(xButton)->solid == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
@@ -762,16 +795,17 @@ float VR_Button_Pressable (int xButton)
 	{
 		t1 = QI(E(xButton)->state != G->AID_LAVA_NAILS_);
 	}
-	return QRET(t0 && QF(t1));
+	return t0 && QF(t1);
 }
 
 // buttons.qc:307
 void VR_Button_PressBy (int xPlayer, float xHand, int xButton)
 {
-	QCPP_ENTERF(2260, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Button_PressBy, 6);
 	int oself, t0;
 	// xPlayer.touchinghand = xHand; // the buzz's hand (VRButtonPressHaptic)
-	QSETF(xPlayer, fld::touchinghand, 176968, xHand);
+	Ent (xPlayer).set (&qfields::touchinghand, xHand);
 	// entity oself = self;
 	oself = G->self;
 	// self = xButton;
@@ -781,10 +815,10 @@ void VR_Button_PressBy (int xPlayer, float xHand, int xButton)
 	if (!t0)
 	{
 		G->self = oself;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.enemy = xPlayer;
-	QSETI(G->self, fld::enemy, 176978, xPlayer);
+	game::self ().set (&qfields::enemy, xPlayer);
 	// VRButtonPressHaptic(xPlayer);
 	qc::VRButtonPressHaptic(xPlayer);
 	// button_fire();
@@ -792,13 +826,13 @@ void VR_Button_PressBy (int xPlayer, float xHand, int xButton)
 	// self = oself;
 	G->self = oself;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // buttons.qc:322
 void VR_Buttons_PropFrame (int xPlayer, float xHand)
 {
-	QCPP_ENTERF(2261, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Buttons_PropFrame, 3);
 	float t7 = F(80712); // (read before written on a path: the VM's slot)
 	float reach, meets, overlaps, t0;
 	int t8 = I(80715); // (read before written on a path: the VM's slot)
@@ -820,7 +854,7 @@ void VR_Buttons_PropFrame (int xPlayer, float xHand)
 	if (t0 || t7)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// float reach = max(0, cvar_hget(cvarh_vr_button_prop_reach)) * 0.01 * VRMetersToUnits();
 	t0 = qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_button_prop_reach)) * 0.00999999978f;
@@ -836,7 +870,7 @@ void VR_Buttons_PropFrame (int xPlayer, float xHand)
 	b = G->vr_buttons;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(b != G->world)) break;
 		// if(!VR_Button_Pressable(b))
 		t0 = qc::VR_Button_Pressable(b);
@@ -905,13 +939,14 @@ void VR_Buttons_PropFrame (int xPlayer, float xHand)
 		b = E(b)->vr_button_next;
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // buttons.qc:367
 void VR_Buttons_WeaponFrame ()
 {
-	QCPP_ENTERF(2262, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Buttons_WeaponFrame, 1);
+	const Ent self = game::self ();
 	float t4 = F(80717); // (read before written on a path: the VM's slot)
 	float props, reach, h, thing, t0;
 	int p, b;
@@ -926,12 +961,12 @@ void VR_Buttons_WeaponFrame ()
 	t0 = G->vr_buttons == G->world;
 	if (!QI(t0))
 	{
-		t4 = !(!(!(float)((int)E(G->self)->vrbits0 & (int)G->QVR_VRBITS0_HANDSTRACKED_)));
+		t4 = !(!(!(float)((int)self->vrbits0 & (int)G->QVR_VRBITS0_HANDSTRACKED_)));
 	}
 	if (t0 || t4)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// float props = cvar_hget(cvarh_vr_button_prop);
 	props = qbi::cvar_hget(G->cvarh_vr_button_prop);
@@ -944,7 +979,7 @@ void VR_Buttons_WeaponFrame ()
 	h = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(h < 2.0f)) break;
 		// if(props)
 		if (props != 0.0f)
@@ -981,7 +1016,7 @@ void VR_Buttons_WeaponFrame ()
 			b = G->vr_buttons;
 			for (;;)
 			{
-				QCPP_LOOP(2);
+				frame.loop (2);
 				if (!(b != G->world)) break;
 				// if(!VR_Button_Pressable(b) ||
 				t0 = !qc::VR_Button_Pressable(b);
@@ -1010,13 +1045,13 @@ void VR_Buttons_WeaponFrame ()
 		h = h + 1.0f;
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // buttons.qc:415
 float VR_Button_Thrown (int xThing)
 {
-	QCPP_ENTERF(2263, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Button_Thrown, 3);
 	float t0, t1;
 	// if(xThing.vr_sgib || xThing.classname == "vr_smallgib")
 	t0 = E(xThing)->vr_sgib;
@@ -1028,7 +1063,7 @@ float VR_Button_Thrown (int xThing)
 	if (t0 || t1)
 	{
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if((xThing.flags & (FL_CLIENT | FL_MONSTER)) || xThing.movetype == MOVETYPE_FLYMISSILE ||
 	t0 = (float)((int)E(xThing)->flags & (int)40.0f);
@@ -1046,7 +1081,7 @@ float VR_Button_Thrown (int xThing)
 	if ((t0 || t1) || E(xThing)->movetype == G->AID_LAVA_NAILS_)
 	{
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// return xThing.classname == "thrown_weapon" || xThing.vr_rigid || xThing.handtouch == VR_Carry_Handtouch;
 	t1 = E(xThing)->vr_rigid;
@@ -1055,13 +1090,15 @@ float VR_Button_Thrown (int xThing)
 	{
 		t1 = E(xThing)->handtouch == G->VR_Carry_Handtouch;
 	}
-	return QRET(t0 || t1);
+	return t0 || t1;
 }
 
 // buttons.qc:433
 float VR_Button_PressedBy (int xThing)
 {
-	QCPP_ENTERF(2264, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Button_PressedBy, 2);
+	const Ent self = game::self ();
 	float t1 = F(77505); // (read before written on a path: the VM's slot)
 	float t2 = F(77506); // (read before written on a path: the VM's slot)
 	float monster, t0;
@@ -1075,26 +1112,26 @@ float VR_Button_PressedBy (int xThing)
 	t0 = t0 || t1;
 	if (!QI(t0))
 	{
-		t1 = E(G->self)->state == G->VR_ATT_DAGGER_;
+		t1 = self->state == G->VR_ATT_DAGGER_;
 	}
 	t0 = t0 || t1;
 	if (!QI(t0))
 	{
 		// self.state == STATE_TOP || self.state == STATE_DISABLED)
-		t1 = E(G->self)->state == G->cVR_OffHand;
+		t1 = self->state == G->cVR_OffHand;
 	}
-	if ((t0 || t1) || E(G->self)->state == G->AID_LAVA_NAILS_)
+	if ((t0 || t1) || self->state == G->AID_LAVA_NAILS_)
 	{
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// vector dir = normalize(self.movedir);
-	dir = qbi::normalize(E(G->self)->movedir);
+	dir = qbi::normalize(self->movedir);
 	// if(dir_z >= -0.7)
 	if (dir.z >= -0.699999988f)
 	{
 		// return FALSE; // (a wall button: a hand's, or a thing thrown at it: VR_Button_Thrown)
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// float monster = (xThing.flags & FL_MONSTER) && xThing.health > 0;
 	t0 = (float)((int)E(xThing)->flags & (int)G->FL_MONSTER_);
@@ -1120,28 +1157,30 @@ float VR_Button_PressedBy (int xThing)
 	if (t0 && t1)
 	{
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if(!MG_ButtonCanTouch(xThing)) return FALSE;
 	t0 = qc::MG_ButtonCanTouch(xThing);
 	if (!QI(t0))
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// vr_button_how = sprintf("%s on it", xThing.classname);
 	G->vr_button_how = QBUILTINI(qb::sprintf, QSTR(56429, "%s on it"), QF(E(xThing)->classname));
 	// self.enemy = xThing;
-	QSETI(G->self, fld::enemy, 177281, xThing);
+	self.set (&qfields::enemy, xThing);
 	// button_fire();
 	qc::button_fire();
 	// return TRUE;
-	return QRET(G->TRUE_);
+	return G->TRUE_;
 }
 
 // buttons.qc:459
 void button_touch_any ()
 {
-	QCPP_ENTERF(2265, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::button_touch_any, 3);
+	const Ent self = game::self ();
 	float t2 = F(80717); // (read before written on a path: the VM's slot)
 	float speed;
 	int who, t0;
@@ -1150,7 +1189,7 @@ void button_touch_any ()
 	if (QCPP_SEQ(E(G->other)->classname, QSTR(53483, "player")))
 	{
 		// dir = normalize(self.movedir);
-		dir = qbi::normalize(E(G->self)->movedir);
+		dir = qbi::normalize(self->movedir);
 		// if(dir_z < -0.7)
 		if (dir.z < -0.699999988f)
 		{
@@ -1160,14 +1199,14 @@ void button_touch_any ()
 			qc::button_touch();
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(VR_Button_PressedBy(other))
 	t0 = QI(qc::VR_Button_PressedBy(G->other) != 0.0f);
 	if (t0)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(!cvar_hget(cvarh_vr_button_throw) || !VR_Button_Thrown(other))
 	t0 = QI(!qbi::cvar_hget(G->cvarh_vr_button_throw));
@@ -1178,7 +1217,7 @@ void button_touch_any ()
 	if (QF(t0) || t2)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// float speed = vlen(other.velocity);
 	speed = qbi::vlen(E(G->other)->velocity);
@@ -1186,23 +1225,23 @@ void button_touch_any ()
 	t0 = QI(speed < qbi::cvar_hget(G->cvarh_vr_button_throw_speed));
 	if (!t0)
 	{
-		t2 = E(G->self)->state == G->VR_ATT_DAGGER_;
+		t2 = self->state == G->VR_ATT_DAGGER_;
 	}
 	t0 = QI(QF(t0) || t2);
 	if (!t0)
 	{
-		t2 = E(G->self)->state == G->cVR_OffHand;
+		t2 = self->state == G->cVR_OffHand;
 	}
 	t0 = QI(QF(t0) || t2);
 	if (!t0)
 	{
 		// self.state == STATE_DISABLED)
-		t2 = E(G->self)->state == G->AID_LAVA_NAILS_;
+		t2 = self->state == G->AID_LAVA_NAILS_;
 	}
 	if (QF(t0) || t2)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// entity who = other;
 	who = G->other;
@@ -1222,32 +1261,32 @@ void button_touch_any ()
 	t0 = QI(qc::MG_ButtonCanTouch(who));
 	if (!t0)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// vr_button_how = sprintf("%s thrown at it, %.0f u/s", other.classname, speed);
 	G->vr_button_how = QBUILTINI(qb::sprintf, QSTR(56431, "%s thrown at it, %.0f u/s"), QF(E(G->other)->classname), speed);
 	// self.enemy = who;
-	QSETI(G->self, fld::enemy, 177355, who);
+	self.set (&qfields::enemy, who);
 	// button_fire();
 	qc::button_fire();
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // buttons.qc:504
 void button_killed ()
 {
-	QCPP_ENTERF(2266, 8);
+	QCPP_VM ();
+	const FnFrame frame (fnum::button_killed, 8);
+	const Ent self = game::self ();
 	// self.enemy = damage_attacker;
-	QSETI(G->self, fld::enemy, 177359, G->damage_attacker);
+	self.set (&qfields::enemy, G->damage_attacker);
 	// self.health = self.max_health;
-	QSETF(G->self, fld::health, 177362, E(G->self)->max_health);
+	self.set (&qfields::health, self->max_health);
 	// self.takedamage = DAMAGE_NO;    // wil be reset upon return
-	QSETF(G->self, fld::takedamage, 177364, 0.0f);
+	self.set (&qfields::takedamage, 0.0f);
 	// button_fire();
 	qc::button_fire();
 	// };
-	QCPP_LEAVE(); return;
 }
 
 /*QUAKED func_button (0 .5 .8) ?
@@ -1271,7 +1310,9 @@ N) code button
 // buttons.qc:531
 void func_button ()
 {
-	QCPP_ENTERF(2267, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::func_button, 1);
+	const Ent self = game::self ();
 	float t1 = F(80717); // (read before written on a path: the VM's slot)
 	float mgExplicitMove, sc, ternary, rows, n, i, half, up, wth, t0;
 	glm::vec3 dir, ang, v0, v1;
@@ -1279,7 +1320,7 @@ void func_button ()
 	t0 = qc::VR_SF_SpawnInhibited() != 0.0f;
 	if (QI(t0))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(MG_WorldCampaign()) MG_ButtonInit();
 	t0 = qc::MG_WorldCampaign() != 0.0f;
@@ -1288,55 +1329,55 @@ void func_button ()
 		qc::MG_ButtonInit();
 	}
 	// if(self.buttonEffect == 3 && substring(self.targetname, 0, 11) == "vr_continue" && !cvar_hget(cvarh_vr_continue_available))
-	t0 = E(G->self)->buttonEffect == 3.0f;
+	t0 = self->buttonEffect == 3.0f;
 	if (QI(t0))
 	{
-		t1 = QCPP_SEQ(QBUILTINI(qb::substring, QF(E(G->self)->targetname), 0.0f, 11.0f), QSTR(56432, "vr_continue"));
+		t1 = QCPP_SEQ(QBUILTINI(qb::substring, QF(self->targetname), 0.0f, 11.0f), QSTR(56432, "vr_continue"));
 	}
 	if ((t0 && t1) && !qbi::cvar_hget(G->cvarh_vr_continue_available))
 	{
 		// remove(self);
 		QBUILTIN(qb::remove, G->self);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(button_campaign_unavailable())
 	t0 = qc::button_campaign_unavailable() != 0.0f;
 	if (QI(t0))
 	{
 		// self.worldtext = strcat(self.worldtext, "\n(unavailable)");
-		QBUILTIN(qb::strcat, QF(E(G->self)->worldtext), QSTR(56433, "\n(unavailable)"));
-		QSETI(G->self, fld::worldtext, 177400, I(OFS_RETURN));
+		QBUILTIN(qb::strcat, QF(self->worldtext), QSTR(56433, "\n(unavailable)"));
+		self.set (&qfields::worldtext, I(OFS_RETURN));
 	}
 	// if(self.sounds == 0)
-	switch (qcpp_case(E(G->self)->sounds))
+	switch (qcpp_case(self->sounds))
 	{
 	case 0:
 		// precache_sound("buttons/airbut1.wav");
 		QBUILTIN(qb::precache_sound, QSTR(56434, "buttons/airbut1.wav"));
 		// self.noise = "buttons/airbut1.wav";
-		QSETI(G->self, fld::noise, 177407, QSTR(56434, "buttons/airbut1.wav"));
+		self.set (&qfields::noise, QSTR(56434, "buttons/airbut1.wav"));
 		// else if(self.sounds == 1)
 		break;
 	case 1:
 		// precache_sound("buttons/switch21.wav");
 		QBUILTIN(qb::precache_sound, QSTR(56435, "buttons/switch21.wav"));
 		// self.noise = "buttons/switch21.wav";
-		QSETI(G->self, fld::noise, 177415, QSTR(56435, "buttons/switch21.wav"));
+		self.set (&qfields::noise, QSTR(56435, "buttons/switch21.wav"));
 		// else if(self.sounds == 2)
 		break;
 	case 2:
 		// precache_sound("buttons/switch02.wav");
 		QBUILTIN(qb::precache_sound, QSTR(56436, "buttons/switch02.wav"));
 		// self.noise = "buttons/switch02.wav";
-		QSETI(G->self, fld::noise, 177423, QSTR(56436, "buttons/switch02.wav"));
+		self.set (&qfields::noise, QSTR(56436, "buttons/switch02.wav"));
 		// else if(self.sounds == 3)
 		break;
 	case 3:
 		// precache_sound("buttons/switch04.wav");
 		QBUILTIN(qb::precache_sound, QSTR(56437, "buttons/switch04.wav"));
 		// self.noise = "buttons/switch04.wav";
-		QSETI(G->self, fld::noise, 177431, QSTR(56437, "buttons/switch04.wav"));
+		self.set (&qfields::noise, QSTR(56437, "buttons/switch04.wav"));
 		break;
 	}
 	// float mgExplicitMove = MG_ExplicitMoveDir();
@@ -1344,86 +1385,86 @@ void func_button ()
 	// SetMovedir();
 	qc::SetMovedir();
 	// self.movetype = MOVETYPE_PUSH;
-	QSETF(G->self, fld::movetype, 177436, G->AID_PLASMA_);
+	self.set (&qfields::movetype, G->AID_PLASMA_);
 	// self.solid = SOLID_BSP;
-	QSETF(G->self, fld::solid, 177438, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// VR_PrecacheOwnModel();
 	qc::VR_PrecacheOwnModel();
 	// setmodel(self, self.model);
-	QBUILTIN(qb::setmodel, G->self, QF(E(G->self)->model));
+	QBUILTIN(qb::setmodel, G->self, QF(self->model));
 	// self.blocked = button_blocked;
-	QSETI(G->self, fld::blocked, 177444, G->button_blocked);
+	self.set (&qfields::blocked, G->button_blocked);
 	// self.use = button_use;
-	QSETI(G->self, fld::use, 177446, G->button_use);
+	self.set (&qfields::use, G->button_use);
 	// if(self.health)
-	if (E(G->self)->health != 0.0f)
+	if (self->health != 0.0f)
 	{
 		// self.max_health = self.health;
-		QSETF(G->self, fld::max_health, 177452, E(G->self)->health);
+		self.set (&qfields::max_health, self->health);
 		// self.th_die = button_killed;
-		QSETI(G->self, fld::th_die, 177454, G->button_killed);
+		self.set (&qfields::th_die, G->button_killed);
 		// self.takedamage = DAMAGE_YES;
-		QSETF(G->self, fld::takedamage, 177456, G->TRUE_);
+		self.set (&qfields::takedamage, G->TRUE_);
 		// else
 		// self.touch = button_touch_any;
 	}
 	else
 	{
-		QSETI(G->self, fld::touch, 177459, G->button_touch_any);
+		self.set (&qfields::touch, G->button_touch_any);
 		// self.handtouch = button_handtouch;
-		QSETI(G->self, fld::handtouch, 177461, G->button_handtouch);
+		self.set (&qfields::handtouch, G->button_handtouch);
 		// self.vr_wpntouch = button_wpntouch;
-		QSETI(G->self, fld::vr_wpntouch, 177463, G->button_wpntouch);
+		self.set (&qfields::vr_wpntouch, G->button_wpntouch);
 		// if(!self.speed)
 	}
-	if (!QI(E(G->self)->speed))
+	if (!QI(self->speed))
 	{
 		// self.speed = 40;
-		QSETF(G->self, fld::speed, 177467, 40.0f);
+		self.set (&qfields::speed, 40.0f);
 	}
 	// if(!self.wait)
-	if (!QI(E(G->self)->wait))
+	if (!QI(self->wait))
 	{
 		// self.wait = 1;
-		QSETF(G->self, fld::wait, 177471, 1.0f);
+		self.set (&qfields::wait, 1.0f);
 	}
 	// if(!self.lip)
-	if (!QI(E(G->self)->lip))
+	if (!QI(self->lip))
 	{
 		// self.lip = 4;
-		QSETF(G->self, fld::lip, 177475, 4.0f);
+		self.set (&qfields::lip, 4.0f);
 	}
 	// if(!MG_WorldCampaign() && self.items) {
 	t0 = !qc::MG_WorldCampaign();
-	t1 = E(G->self)->items;
+	t1 = self->items;
 	if (t0 && t1)
 	{
 		// self.flags = self.flags | FL_SPECIFICDAMAGE;
 		t1 = QF(QCPP_ADDRESS(G->self, fld::flags, 177484));
-		QCPP_STOREP(QI(t1), QI((float)((int)E(G->self)->flags | (int)G->QVR_VRBITS0_HANDSTRACKED_)));
+		QCPP_STOREP(QI(t1), QI((float)((int)self->flags | (int)G->QVR_VRBITS0_HANDSTRACKED_)));
 	}
 	// self.state = STATE_BOTTOM;
-	QSETF(G->self, fld::state, 177486, G->TRUE_);
+	self.set (&qfields::state, G->TRUE_);
 	// self.pos1 = self.origin;
-	QSETV3(G->self, fld::pos1, 177489, E(G->self)->origin);
+	self.set (&qfields::pos1, self->origin);
 	// if(mgExplicitMove) self.pos2 = self.pos1 + self.movedir;
 	if (mgExplicitMove != 0.0f)
 	{
-		QSETV3(G->self, fld::pos2, 177496, E(G->self)->pos1 + E(G->self)->movedir);
+		self.set (&qfields::pos2, self->pos1 + self->movedir);
 		// else self.pos2 = self.pos1 + self.movedir*(fabs(self.movedir*self.size) - self.lip);
 	}
 	else
 	{
-		v0 = E(G->self)->pos1;
-		v1 = E(G->self)->movedir;
-		v0 = v0 + (v1 * (qbi::fabs(qdot(E(G->self)->movedir, E(G->self)->size)) - E(G->self)->lip));
-		QSETV3(G->self, fld::pos2, 177509, v0);
+		v0 = self->pos1;
+		v1 = self->movedir;
+		v0 = v0 + (v1 * (qbi::fabs(qdot(self->movedir, self->size)) - self->lip));
+		self.set (&qfields::pos2, v0);
 		// if(!VR_OtherFlags() && (self.spawnflags & START_DISABLED)) {
 	}
 	t0 = !qc::VR_OtherFlags();
 	if (QI(t0))
 	{
-		t1 = (float)((int)E(G->self)->spawnflags & (int)G->VR_ATT_DAGGER_);
+		t1 = (float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_);
 	}
 	if (t0 && t1)
 	{
@@ -1431,16 +1472,16 @@ void func_button ()
 		qc::button_disable(G->self);
 	}
 	// if(self.worldtext != NULLSTR)
-	if (QI(QCPP_SNE(E(G->self)->worldtext, I(616))))
+	if (QI(QCPP_SNE(self->worldtext, I(616))))
 	{
 		// vector dir = self.movedir;
-		dir = E(G->self)->movedir;
+		dir = self->movedir;
 		// vector ang = vectoangles(dir);
 		ang = QBUILTINV(qb::vectoangles, dir);
 		// float sc = self.worldtext_scale != 0 ? self.worldtext_scale : 1;
-		if (E(G->self)->worldtext_scale != 0.0f)
+		if (self->worldtext_scale != 0.0f)
 		{
-			ternary = E(G->self)->worldtext_scale;
+			ternary = self->worldtext_scale;
 		}
 		else
 		{
@@ -1450,15 +1491,15 @@ void func_button ()
 		// float rows = 1;
 		rows = 1.0f;
 		// float n = strlen(self.worldtext);
-		n = QBUILTINF(qb::strlen, QF(E(G->self)->worldtext));
+		n = QBUILTINF(qb::strlen, QF(self->worldtext));
 		// for(float i = 0; i < n; i++)
 		i = 0.0f;
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			frame.loop (2);
 			if (!(i < n)) break;
 			// if(str2chr(self.worldtext, i) == 10) rows++;
-			t0 = QBUILTINF(qb::str2chr, QF(E(G->self)->worldtext), i) == 10.0f;
+			t0 = QBUILTINF(qb::str2chr, QF(self->worldtext), i) == 10.0f;
 			if (QI(t0))
 			{
 				rows = rows + 1.0f;
@@ -1471,73 +1512,76 @@ void func_button ()
 		// float up = 12;
 		up = 12.0f;
 		// if(self.size_z < 24) up = self.size_z * 0.5 + 2 + half;
-		if (E(G->self)->size.z < 24.0f)
+		if (self->size.z < 24.0f)
 		{
-			up = ((E(G->self)->size.z * 0.5f) + 2.0f) + half;
+			up = ((self->size.z * 0.5f) + 2.0f) + half;
 		}
 		// self.vr_button_label_top = up + half - self.size_z * 0.5;
-		t0 = (up + half) - (E(G->self)->size.z * 0.5f);
-		QSETF(G->self, fld::vr_button_label_top, 177565, t0);
+		t0 = (up + half) - (self->size.z * 0.5f);
+		self.set (&qfields::vr_button_label_top, t0);
 		// float wth = worldtext_hmake();
 		wth = QBUILTINF(qb::worldtext_hmake);
 		// worldtext_hsettext(wth, self.worldtext);
-		QBUILTIN(qb::worldtext_hsettext, wth, QF(E(G->self)->worldtext));
+		QBUILTIN(qb::worldtext_hsettext, wth, QF(self->worldtext));
 		// worldtext_hsetpos(wth, realorigin(self) + '0 0 1' * up - dir * 6.0);
 		QSETV(OFS_RETURN, qc::realorigin(G->self));
 		QBUILTIN(qb::worldtext_hsetpos, wth, (QV(OFS_RETURN) + (glm::vec3(0.0f, 0.0f, 1.0f) * up)) - (dir * 6.0f));
 		// worldtext_hsetangles(wth, ang);
 		QBUILTIN(qb::worldtext_hsetangles, wth, ang);
 		// worldtext_hsethalign(wth, self.worldtext_halign);
-		QBUILTIN(qb::worldtext_hsethalign, wth, E(G->self)->worldtext_halign);
+		QBUILTIN(qb::worldtext_hsethalign, wth, self->worldtext_halign);
 		// if(self.worldtext_scale != 0)
-		if (E(G->self)->worldtext_scale != 0.0f)
+		if (self->worldtext_scale != 0.0f)
 		{
 			// worldtext_hsetscale(wth, self.worldtext_scale);
-			QBUILTIN(qb::worldtext_hsetscale, wth, E(G->self)->worldtext_scale);
+			QBUILTIN(qb::worldtext_hsetscale, wth, self->worldtext_scale);
 		}
 		// };
 	}
-	QCPP_LEAVE(); return;
 }
 
 // buttons.qc:652
 void func_particle_emitter_think ()
 {
-	QCPP_ENTERF(2268, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::func_particle_emitter_think, 5);
+	const Ent self = game::self ();
 	// particle2(self.origin, '0 0 0', QVR_PARTICLE_PRESET_BIGSMOKE, 1);
-	QBUILTIN(qb::particle2, E(G->self)->origin, glm::vec3(0.0f, 0.0f, 0.0f), G->IID_WETSUIT_, 1.0f);
+	QBUILTIN(qb::particle2, self->origin, glm::vec3(0.0f, 0.0f, 0.0f), G->IID_WETSUIT_, 1.0f);
 	// self.nextthink = time + 0.1;
-	QSETF(G->self, fld::nextthink, 177600, G->time + 0.100000001f);
+	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // buttons.qc:658
 void func_particle_emitter ()
 {
-	QCPP_ENTERF(2269, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::func_particle_emitter, 6);
+	const Ent self = game::self ();
 	// self.think = func_particle_emitter_think;
-	QSETI(G->self, fld::think, 177603, G->func_particle_emitter_think);
+	self.set (&qfields::think, G->func_particle_emitter_think);
 	// self.nextthink = time + 0.1;
-	QSETF(G->self, fld::nextthink, 177606, G->time + 0.100000001f);
+	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // buttons.qc:664
 void func_worldtext_banner_think ()
 {
-	QCPP_ENTERF(2270, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::func_worldtext_banner_think, 6);
+	const Ent self = game::self ();
 	float wth, len, nPages, startIdx, endIdx, t0;
 	int newText;
 	// float wth = self.weapon;
-	wth = E(G->self)->weapon;
+	wth = self->weapon;
 	// float len = self.t_length;
-	len = E(G->self)->t_length;
+	len = self->t_length;
 	// float nPages = self.lip;
-	nPages = E(G->self)->lip;
+	nPages = self->lip;
 	// if(self.state == 0) // On first page
-	if (E(G->self)->state == 0.0f)
+	if (self->state == 0.0f)
 	{
 		// startIdx = 0;
 		startIdx = 0.0f;
@@ -1545,10 +1589,10 @@ void func_worldtext_banner_think ()
 		endIdx = qc::VR_WorldTextUtil_GetPageStringCharStartIdx(G->self, 0.0f);
 		// else if(self.state == (nPages - 1)) // On last page
 	}
-	else if (E(G->self)->state == (nPages - 1.0f))
+	else if (self->state == (nPages - 1.0f))
 	{
 		// startIdx = VR_WorldTextUtil_GetPageStringCharStartIdx(self, self.state - 1) + 1;
-		startIdx = qc::VR_WorldTextUtil_GetPageStringCharStartIdx(G->self, E(G->self)->state - 1.0f) + 1.0f;
+		startIdx = qc::VR_WorldTextUtil_GetPageStringCharStartIdx(G->self, self->state - 1.0f) + 1.0f;
 		// endIdx = len;
 		endIdx = len;
 		// else
@@ -1556,33 +1600,33 @@ void func_worldtext_banner_think ()
 	}
 	else
 	{
-		startIdx = qc::VR_WorldTextUtil_GetPageStringCharStartIdx(G->self, E(G->self)->state - 1.0f) + 1.0f;
+		startIdx = qc::VR_WorldTextUtil_GetPageStringCharStartIdx(G->self, self->state - 1.0f) + 1.0f;
 		// endIdx = VR_WorldTextUtil_GetPageStringCharStartIdx(self, self.state);
-		endIdx = qc::VR_WorldTextUtil_GetPageStringCharStartIdx(G->self, E(G->self)->state);
+		endIdx = qc::VR_WorldTextUtil_GetPageStringCharStartIdx(G->self, self->state);
 		// string newText = substring(self.worldtext, startIdx, endIdx - startIdx);
 	}
-	newText = QBUILTINI(qb::substring, QF(E(G->self)->worldtext), startIdx, endIdx - startIdx);
+	newText = QBUILTINI(qb::substring, QF(self->worldtext), startIdx, endIdx - startIdx);
 	// worldtext_hsettext(wth, newText);
 	QBUILTIN(qb::worldtext_hsettext, wth, newText);
 	// self.state += 1;
-	QSETF(G->self, fld::state, 177654, E(G->self)->state + 1.0f);
+	self.set (&qfields::state, self->state + 1.0f);
 	// if(self.state == nPages)
-	if (E(G->self)->state == nPages)
+	if (self->state == nPages)
 	{
 		// self.state = 0;
-		QSETF(G->self, fld::state, 177659, 0.0f);
+		self.set (&qfields::state, 0.0f);
 	}
 	// self.nextthink = time + (self.speed * (endIdx - startIdx));
-	t0 = G->time + (E(G->self)->speed * (endIdx - startIdx));
-	QSETF(G->self, fld::nextthink, 177665, t0);
+	t0 = G->time + (self->speed * (endIdx - startIdx));
+	self.set (&qfields::nextthink, t0);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // buttons.qc:702
 float VR_WorldTextUtil_GetPageStringCharStartIdx (int xEntWorldText, float xPageIdx)
 {
-	QCPP_ENTERF(2271, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_WorldTextUtil_GetPageStringCharStartIdx, 2);
 	float t0;
 	// ASSERT(xPageIdx >= 0);
 	if (!(xPageIdx >= 0.0f))
@@ -1601,13 +1645,14 @@ float VR_WorldTextUtil_GetPageStringCharStartIdx (int xEntWorldText, float xPage
 	}
 	// return xEntWorldText.holsterhover[xPageIdx];
 	t0 = QCPP_LOADF(xEntWorldText, (qc::ArrayGet_holsterhover(xPageIdx), I(OFS_RETURN)));
-	return QRET(t0);
+	return t0;
 }
 
 // buttons.qc:712
 void VR_WorldTextUtil_SetPageStringCharStartIdx (int xEntWorldText, float xPageIdx, float xCharStartIdx)
 {
-	QCPP_ENTERF(2272, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_WorldTextUtil_SetPageStringCharStartIdx, 2);
 	// ASSERT(xPageIdx >= 0);
 	if (!(xPageIdx >= 0.0f))
 	{
@@ -1627,13 +1672,13 @@ void VR_WorldTextUtil_SetPageStringCharStartIdx (int xEntWorldText, float xPageI
 	qc::ArrayGet_holsterhover(xPageIdx);
 	QSETF(xEntWorldText, I(OFS_RETURN), 177700, xCharStartIdx);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // buttons.qc:722
 float VR_WorldTextUtil_InitializePages (int xEntWorldText)
 {
-	QCPP_ENTERF(2273, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_WorldTextUtil_InitializePages, 3);
 	float nSeps, len, i, t0;
 	int s;
 	// string s = xEntWorldText.worldtext;
@@ -1652,7 +1697,7 @@ float VR_WorldTextUtil_InitializePages (int xEntWorldText)
 	i = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(i < len)) break;
 		// if(str2chr(s, i) == '$')
 		t0 = QBUILTINF(qb::str2chr, s, i) == 36.0f;
@@ -1667,27 +1712,29 @@ float VR_WorldTextUtil_InitializePages (int xEntWorldText)
 		i = i + 1.0f;
 	}
 	// return nSeps + 1;
-	return QRET(nSeps + 1.0f);
+	return nSeps + 1.0f;
 }
 
 // buttons.qc:747
 void func_worldtext_banner ()
 {
-	QCPP_ENTERF(2274, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::func_worldtext_banner, 3);
+	const Ent self = game::self ();
 	float t1 = F(80717); // (read before written on a path: the VM's slot)
 	float wth, t0;
 	// self.worldtext_halign == 2);
-	t0 = E(G->self)->worldtext_halign == 0.0f;
+	t0 = self->worldtext_halign == 0.0f;
 	if (!QI(t0))
 	{
 		// 
-		t1 = E(G->self)->worldtext_halign == 1.0f;
+		t1 = self->worldtext_halign == 1.0f;
 	}
 	t0 = t0 || t1;
 	if (!QI(t0))
 	{
 		// self.movetype = MOVETYPE_NONE;
-		t1 = E(G->self)->worldtext_halign == 2.0f;
+		t1 = self->worldtext_halign == 2.0f;
 	}
 	if (!(t0 || t1))
 	{
@@ -1695,66 +1742,67 @@ void func_worldtext_banner ()
 		QBUILTIN(qb::bprint, QSTR(56446, "Assertion failure!\n'func_worldtext_banner' at 750\nExpression..."));
 	}
 	// self.movetype = MOVETYPE_NONE;
-	QSETF(G->self, fld::movetype, 177740, 0.0f);
+	self.set (&qfields::movetype, 0.0f);
 	// self.solid = SOLID_NOT;
-	QSETF(G->self, fld::solid, 177742, 0.0f);
+	self.set (&qfields::solid, 0.0f);
 	// setmodel(self, self.model);
-	QBUILTIN(qb::setmodel, G->self, QF(E(G->self)->model));
+	QBUILTIN(qb::setmodel, G->self, QF(self->model));
 	// if(self.worldtext == NULLSTR)
-	if (QCPP_SEQ(E(G->self)->worldtext, I(616)))
+	if (QCPP_SEQ(self->worldtext, I(616)))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.t_length = strlen(self.worldtext);
-	QBUILTIN(qb::strlen, QF(E(G->self)->worldtext));
-	QSETF(G->self, fld::t_length, 177753, F(OFS_RETURN));
+	QBUILTIN(qb::strlen, QF(self->worldtext));
+	self.set (&qfields::t_length, F(OFS_RETURN));
 	// self.state = 0; // Current page
-	QSETF(G->self, fld::state, 177755, 0.0f);
+	self.set (&qfields::state, 0.0f);
 	// self.lip = VR_WorldTextUtil_InitializePages(self); // Number of pages
 	F(OFS_RETURN) = qc::VR_WorldTextUtil_InitializePages(G->self);
-	QSETF(G->self, fld::lip, 177759, F(OFS_RETURN));
+	self.set (&qfields::lip, F(OFS_RETURN));
 	// float wth = worldtext_hmake();
 	wth = QBUILTINF(qb::worldtext_hmake);
 	// self.weapon = wth;
-	QSETF(G->self, fld::weapon, 177763, wth);
+	self.set (&qfields::weapon, wth);
 	// worldtext_hsetpos(wth, realorigin(self));
 	QSETV(OFS_RETURN, qc::realorigin(G->self));
 	QBUILTIN(qb::worldtext_hsetpos, wth, QV(OFS_RETURN));
 	// worldtext_hsetangles(wth, self.angles + '0 180 0');
-	QBUILTIN(qb::worldtext_hsetangles, wth, E(G->self)->angles + glm::vec3(0.0f, 180.0f, 0.0f));
+	QBUILTIN(qb::worldtext_hsetangles, wth, self->angles + glm::vec3(0.0f, 180.0f, 0.0f));
 	// worldtext_hsethalign(wth, self.worldtext_halign);
-	QBUILTIN(qb::worldtext_hsethalign, wth, E(G->self)->worldtext_halign);
+	QBUILTIN(qb::worldtext_hsethalign, wth, self->worldtext_halign);
 	// if(self.worldtext_scale != 0)
-	if (E(G->self)->worldtext_scale != 0.0f)
+	if (self->worldtext_scale != 0.0f)
 	{
 		// worldtext_hsetscale(wth, self.worldtext_scale);
-		QBUILTIN(qb::worldtext_hsetscale, wth, E(G->self)->worldtext_scale);
+		QBUILTIN(qb::worldtext_hsetscale, wth, self->worldtext_scale);
 	}
 	// if(self.lip > 1)
-	if (E(G->self)->lip > 1.0f)
+	if (self->lip > 1.0f)
 	{
 		// self.think = func_worldtext_banner_think;
-		QSETI(G->self, fld::think, 177787, G->func_worldtext_banner_think);
+		self.set (&qfields::think, G->func_worldtext_banner_think);
 		// self.nextthink = time + 0.05;
-		QSETF(G->self, fld::nextthink, 177790, G->time + 0.0500000007f);
+		self.set (&qfields::nextthink, G->time + 0.0500000007f);
 		// }
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// worldtext_hsettext(wth, self.worldtext);
-	QBUILTIN(qb::worldtext_hsettext, wth, QF(E(G->self)->worldtext));
+	QBUILTIN(qb::worldtext_hsettext, wth, QF(self->worldtext));
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // buttons.qc:793
 void func_weapon_dispenser_use ()
 {
-	QCPP_ENTERF(2275, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::func_weapon_dispenser_use, 2);
+	const Ent self = game::self ();
 	float t0;
 	glm::vec3 v0, v1;
 	// WeaponInst_New(WeaponIdToBaseClipSize(self.weapon)) /* a new one, loaded ./,
-	I(OFS_RETURN) = qc::WeaponInst_New(qc::WeaponIdToBaseClipSize(E(G->self)->weapon));
+	I(OFS_RETURN) = qc::WeaponInst_New(qc::WeaponIdToBaseClipSize(self->weapon));
 	// self.origin, randomVec(180),
 	t0 = F(OFS_RETURN);
 	QSETV(OFS_RETURN, qc::randomVec(180.0f));
@@ -1764,36 +1812,37 @@ void func_weapon_dispenser_use ()
 	QSETV(OFS_RETURN, qc::LegacyThrowSpin(glm::vec3(0.0f, 0.0f, 0.0f), QV(OFS_RETURN)));
 	// WeaponIdToThrowDamage(self.weapon)
 	v1 = QV(OFS_RETURN);
-	F(OFS_RETURN) = qc::WeaponIdToThrowDamage(E(G->self)->weapon);
+	F(OFS_RETURN) = qc::WeaponIdToThrowDamage(self->weapon);
 	// );
 	F(54559) = G->cVR_OffHand;
 	F(54562) = G->cVR_OffHand;
 	F(54605) = F(OFS_RETURN);
-	QCALL(qc::CreateThrownWeapon, G->self, E(G->self)->weapon, 0.0f, t0, E(G->self)->origin, v0, glm::vec3(0.0f, 0.0f, 0.0f), v1);
+	QCALL(qc::CreateThrownWeapon, G->self, self->weapon, 0.0f, t0, self->origin, v0, glm::vec3(0.0f, 0.0f, 0.0f), v1);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // buttons.qc:805
 void func_weapon_dispenser ()
 {
-	QCPP_ENTERF(2276, 7);
+	QCPP_VM ();
+	const FnFrame frame (fnum::func_weapon_dispenser, 7);
+	const Ent self = game::self ();
 	// self.movetype = MOVETYPE_NONE;
-	QSETF(G->self, fld::movetype, 177826, 0.0f);
+	self.set (&qfields::movetype, 0.0f);
 	// self.solid = SOLID_NOT;
-	QSETF(G->self, fld::solid, 177828, 0.0f);
+	self.set (&qfields::solid, 0.0f);
 	// setmodel(self, self.model);
-	QBUILTIN(qb::setmodel, G->self, QF(E(G->self)->model));
+	QBUILTIN(qb::setmodel, G->self, QF(self->model));
 	// self.use = func_weapon_dispenser_use;
-	QSETI(G->self, fld::use, 177833, G->func_weapon_dispenser_use);
+	self.set (&qfields::use, G->func_weapon_dispenser_use);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // buttons.qc:827
 float VR_WeaponGrabbable_Lowest (int w)
 {
-	QCPP_ENTERF(2277, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_WeaponGrabbable_Lowest, 3);
 	float lo, c, ternary, ternary_77512, ternary_77513, t9;
 	glm::vec3 dlo, dhi, k, v0;
 	// vector dlo = drawnbounds(w, 0);
@@ -1810,7 +1859,7 @@ float VR_WeaponGrabbable_Lowest (int w)
 	c = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(c < 8.0f)) break;
 		// vector k = '1 0 0' * ((c & 1) ? dhi_x : dlo_x) + '0 1 0' * ((c & 2) ? dhi_y : dlo_y) + '0 0 1' * ((c & 4) ? dhi_z : dlo_z);
 		if ((float)((int)c & (int)1.0f) != 0.0f)
@@ -1847,13 +1896,14 @@ float VR_WeaponGrabbable_Lowest (int w)
 		c = c + 1.0f;
 	}
 	// return lo;
-	return QRET(lo);
+	return lo;
 }
 
 // buttons.qc:844
 void VR_WeaponGrabbable_Clear (int w)
 {
-	QCPP_ENTERF(2278, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_WeaponGrabbable_Clear, 2);
 	float lo, lift;
 	// float lo = VR_WeaponGrabbable_Lowest(w);
 	lo = qc::VR_WeaponGrabbable_Lowest(w);
@@ -1863,7 +1913,7 @@ void VR_WeaponGrabbable_Clear (int w)
 	if ((G->trace_fraction >= 1.0f) || G->trace_startsolid)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// float lift = trace_endpos_z + 1 - (w.origin_z + lo);
 	lift = (G->trace_endpos.z + 1.0f) - (E(w)->origin.z + lo);
@@ -1874,13 +1924,13 @@ void VR_WeaponGrabbable_Clear (int w)
 		QBUILTIN(qb::setorigin, w, E(w)->origin + (glm::vec3(0.0f, 0.0f, 1.0f) * lift));
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // buttons.qc:859
 int VR_WeaponGrabbable_Make (int xSpawner)
 {
-	QCPP_ENTERF(2279, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_WeaponGrabbable_Make, 4);
 	float ternary_77508;
 	int inst, w;
 	glm::vec3 rot, ternary;
@@ -1901,17 +1951,17 @@ int VR_WeaponGrabbable_Make (int xSpawner)
 	// entity inst = WeaponInst_New(WeaponIdToBaseClipSize(xSpawner.weapon)); // a new one, loaded
 	inst = qc::WeaponInst_New(qc::WeaponIdToBaseClipSize(E(xSpawner)->weapon));
 	// inst.wi_adup = vr_grab_adup; // AD support: an upgrade's prop (the toolgun)
-	QSETF(inst, fld::wi_adup, 177941, G->vr_grab_adup);
+	Ent (inst).set (&qfields::wi_adup, G->vr_grab_adup);
 	// inst.wi_dwvar = vr_grab_dwvar; // Dwell's weapons: a variant's prop (the toolgun; dw_items.qc DW_WeaponProp)
-	QSETF(inst, fld::wi_dwvar, 177943, G->vr_grab_dwvar);
+	Ent (inst).set (&qfields::wi_dwvar, G->vr_grab_dwvar);
 	// if(inst.wi_dwvar) { inst.wi_adup = 0; }
 	if (E(inst)->wi_dwvar != 0.0f)
 	{
-		QSETF(inst, fld::wi_adup, 177948, 0.0f);
+		Ent (inst).set (&qfields::wi_adup, 0.0f);
 	}
 	// inst.wi_clip = VR_ClipSizeOf(xSpawner.weapon, inst); // (the Widowmaker's: its whole tube, not the super shotgun's 2)
 	F(OFS_RETURN) = qc::VR_ClipSizeOf(E(xSpawner)->weapon, inst);
-	QSETF(inst, fld::wi_clip, 177953, F(OFS_RETURN));
+	Ent (inst).set (&qfields::wi_clip, F(OFS_RETURN));
 	// WeaponIdToThrowDamage(xSpawner.weapon)
 	F(OFS_RETURN) = qc::WeaponIdToThrowDamage(E(xSpawner)->weapon);
 	// );
@@ -1930,7 +1980,7 @@ int VR_WeaponGrabbable_Make (int xSpawner)
 	{
 		ternary_77508 = 0.0f;
 	}
-	QSETF(w, fld::vr_grab_by_handle, 177978, ternary_77508);
+	Ent (w).set (&qfields::vr_grab_by_handle, ternary_77508);
 	// if(w)
 	if (w)
 	{
@@ -1938,7 +1988,7 @@ int VR_WeaponGrabbable_Make (int xSpawner)
 		qc::VR_WeaponGrabbable_Clear(w);
 	}
 	// return w;
-	return QRET(w);
+	return w;
 }
 
 /*QUAKED func_weapon_grabbable (0 .5 .8) (-8 -8 -8) (8 8 8) AS_PLACED BY_HANDLE
@@ -1949,48 +1999,50 @@ handle, ready to use (never carried by one of its hotspots).
 // buttons.qc:892
 void func_weapon_grabbable ()
 {
-	QCPP_ENTERF(2280, 7);
+	QCPP_VM ();
+	const FnFrame frame (fnum::func_weapon_grabbable, 7);
+	const Ent self = game::self ();
 	// self.movetype = MOVETYPE_NONE;
-	QSETF(G->self, fld::movetype, 177984, 0.0f);
+	self.set (&qfields::movetype, 0.0f);
 	// self.solid = SOLID_NOT;
-	QSETF(G->self, fld::solid, 177986, 0.0f);
+	self.set (&qfields::solid, 0.0f);
 	// if(self.model != NULLSTR) { precache_model(self.model); }
-	if (QI(QCPP_SNE(E(G->self)->model, I(616))))
+	if (QI(QCPP_SNE(self->model, I(616))))
 	{
-		QBUILTIN(qb::precache_model, QF(E(G->self)->model));
+		QBUILTIN(qb::precache_model, QF(self->model));
 	}
 	// self.model = NULLSTR;
-	QSETI(G->self, fld::model, 177993, I(616));
+	self.set (&qfields::model, I(616));
 	// setmodel(self, NULLSTR);
 	QBUILTIN(qb::setmodel, G->self, 0.0f);
 	// VR_WeaponGrabbable_Make(self);
 	qc::VR_WeaponGrabbable_Make(G->self);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // buttons.qc:909
 void VR_WeaponClass_Spawn (float xWid, float xFlags)
 {
-	QCPP_ENTERF(2281, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_WeaponClass_Spawn, 2);
+	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_WeaponAvailable(xWid)) { remove(self); return; }
 	t0 = qc::VR_Pack_WeaponAvailable(xWid);
 	if (!QI(t0))
 	{
 		QBUILTIN(qb::remove, G->self);
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.weapon = xWid;
-	QSETF(G->self, fld::weapon, 178008, xWid);
+	self.set (&qfields::weapon, xWid);
 	// self.weaponflags = xFlags;
-	QSETF(G->self, fld::weaponflags, 178010, xFlags);
+	self.set (&qfields::weaponflags, xFlags);
 	// precache_model(WeaponIdToModel(xWid, xFlags)); // (the weapon's; the spawner itself draws nothing)
 	QBUILTIN(qb::precache_model, QF(qc::WeaponIdToModel(xWid, xFlags)));
 	// func_weapon_grabbable();
 	qc::func_weapon_grabbable();
 	// };
-	QCPP_LEAVE(); return;
 }
 
 /*QUAKED weapon_axe (0 .5 .8) (-8 -8 -8) (8 8 8) AS_PLACED BY_HANDLE
@@ -2001,12 +2053,12 @@ own axe pickup spawns instead. AS_PLACED: it lies as "angles" turn it (none: any
 // buttons.qc:922
 void weapon_axe ()
 {
-	QCPP_ENTERF(2282, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::weapon_axe, 3);
 	// void() weapon_axe = { VR_WeaponClass_Spawn(WID_AXE, 0); };
 	F(OFS_PARM0) = 2.0f;
 	F(OFS_PARM1) = 0.0f;
 	QCPP_CALL(178021, 2, qct::VR_WeaponClass_Spawn);
-	QCPP_LEAVE(); return;
 }
 
 /*QUAKED weapon_knight_sword (0 .5 .8) (-8 -8 -8) (8 8 8) AS_PLACED BY_HANDLE
@@ -2016,12 +2068,12 @@ settles on the floor (func_weapon_grabbable with weapon 13). AS_PLACED: it lies 
 // buttons.qc:927
 void weapon_knight_sword ()
 {
-	QCPP_ENTERF(2283, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::weapon_knight_sword, 3);
 	// void() weapon_knight_sword = { VR_WeaponClass_Spawn(WID_SWORD, 0); };
 	F(OFS_PARM0) = 13.0f;
 	F(OFS_PARM1) = 0.0f;
 	QCPP_CALL(178025, 2, qct::VR_WeaponClass_Spawn);
-	QCPP_LEAVE(); return;
 }
 
 /*QUAKED weapon_hknight_sword (0 .5 .8) (-8 -8 -8) (8 8 8) AS_PLACED BY_HANDLE
@@ -2032,12 +2084,12 @@ turn it (none: any way).
 // buttons.qc:933
 void weapon_hknight_sword ()
 {
-	QCPP_ENTERF(2284, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::weapon_hknight_sword, 3);
 	// void() weapon_hknight_sword = { VR_WeaponClass_Spawn(WID_SWORD, QVR_WPNFLAG_USE_SECONDARY_AMMO); };
 	F(OFS_PARM0) = 13.0f;
 	F(OFS_PARM1) = G->TRUE_;
 	QCPP_CALL(178029, 2, qct::VR_WeaponClass_Spawn);
-	QCPP_LEAVE(); return;
 }
 
 /*QUAKED weapon_dagger (0 .5 .8) (-8 -8 -8) (8 8 8) AS_PLACED BY_HANDLE
@@ -2048,14 +2100,14 @@ weapon 13, weaponflags 3072). AS_PLACED: it lies as "angles" turn it (none: any 
 // buttons.qc:939
 void weapon_dagger ()
 {
-	QCPP_ENTERF(2285, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::weapon_dagger, 2);
 	// void() weapon_dagger = { VR_WeaponClass_Spawn(WID_SWORD, VR_ADMelee_Flags(VR_SWORDKIND_DAGGER)); };
 	F(OFS_PARM0) = G->IID_EMPATHY_SHIELDS_;
 	QCPP_CALL(178032, 1, qct::VR_ADMelee_Flags);
 	F(OFS_PARM0) = 13.0f;
 	F(OFS_PARM1) = F(OFS_RETURN);
 	QCPP_CALL(178035, 2, qct::VR_WeaponClass_Spawn);
-	QCPP_LEAVE(); return;
 }
 
 /*QUAKED weapon_spear (0 .5 .8) (-8 -8 -8) (8 8 8) AS_PLACED BY_HANDLE
@@ -2067,14 +2119,14 @@ from its origin and settles on the floor (func_weapon_grabbable with weapon 13, 
 // buttons.qc:946
 void weapon_spear ()
 {
-	QCPP_ENTERF(2286, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::weapon_spear, 2);
 	// void() weapon_spear = { VR_WeaponClass_Spawn(WID_SWORD, VR_ADMelee_Flags(VR_SWORDKIND_SPEAR)); };
 	F(OFS_PARM0) = G->IID_HORN_OF_CONJURING_;
 	QCPP_CALL(178038, 1, qct::VR_ADMelee_Flags);
 	F(OFS_PARM0) = 13.0f;
 	F(OFS_PARM1) = F(OFS_RETURN);
 	QCPP_CALL(178041, 2, qct::VR_WeaponClass_Spawn);
-	QCPP_LEAVE(); return;
 }
 
 /*QUAKED weapon_chainsaw (0 .5 .8) (-8 -8 -8) (8 8 8) AS_PLACED BY_HANDLE
@@ -2085,12 +2137,12 @@ any way).
 // buttons.qc:952
 void weapon_chainsaw ()
 {
-	QCPP_ENTERF(2287, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::weapon_chainsaw, 3);
 	// void() weapon_chainsaw = { VR_WeaponClass_Spawn(WID_CHAINSAW, 0); };
 	F(OFS_PARM0) = 14.0f;
 	F(OFS_PARM1) = 0.0f;
 	QCPP_CALL(178045, 2, qct::VR_WeaponClass_Spawn);
-	QCPP_LEAVE(); return;
 }
 
 /*QUAKED weapon_gruntgun (0 .5 .8) (-8 -8 -8) (8 8 8) AS_PLACED BY_HANDLE
@@ -2101,12 +2153,12 @@ as "angles" turn it (none: any way).
 // buttons.qc:958
 void weapon_gruntgun ()
 {
-	QCPP_ENTERF(2288, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::weapon_gruntgun, 3);
 	// void() weapon_gruntgun = { VR_WeaponClass_Spawn(WID_GRUNTGUN, 0); };
 	F(OFS_PARM0) = 15.0f;
 	F(OFS_PARM1) = 0.0f;
 	QCPP_CALL(178049, 2, qct::VR_WeaponClass_Spawn);
-	QCPP_LEAVE(); return;
 }
 
 /*QUAKED weapon_enfrifle (0 .5 .8) (-8 -8 -8) (8 8 8) AS_PLACED BY_HANDLE
@@ -2117,562 +2169,564 @@ turn it (none: any way).
 // buttons.qc:964
 void weapon_enfrifle ()
 {
-	QCPP_ENTERF(2289, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::weapon_enfrifle, 3);
 	// void() weapon_enfrifle = { VR_WeaponClass_Spawn(WID_ENFRIFLE, 0); };
 	F(OFS_PARM0) = 16.0f;
 	F(OFS_PARM1) = 0.0f;
 	QCPP_CALL(178053, 2, qct::VR_WeaponClass_Spawn);
-	QCPP_LEAVE(); return;
 }
 
 // buttons.qc:986
 int VR_EnemyDispenser_Model (float choice)
 {
-	QCPP_ENTERF(2290, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_EnemyDispenser_Model, 2);
 	// if(choice == 5)  { return "progs/knight.mdl"; }
 	if (choice == 5.0f)
 	{
-		return QRET(QSTR(55473, "progs/knight.mdl"));
+		return QSTR(55473, "progs/knight.mdl");
 	}
 	// else if(choice == 6)  { return "progs/hknight.mdl"; }
 	if (choice == 6.0f)
 	{
-		return QRET(QSTR(55472, "progs/hknight.mdl"));
+		return QSTR(55472, "progs/hknight.mdl");
 	}
 	// else if(choice == 7)  { return "progs/dog.mdl"; }
 	if (choice == 7.0f)
 	{
-		return QRET(QSTR(55469, "progs/dog.mdl"));
+		return QSTR(55469, "progs/dog.mdl");
 	}
 	// else if(choice == 8)  { return "progs/enforcer.mdl"; }
 	if (choice == 8.0f)
 	{
-		return QRET(QSTR(55470, "progs/enforcer.mdl"));
+		return QSTR(55470, "progs/enforcer.mdl");
 	}
 	// else if(choice == 9)  { return "progs/demon.mdl"; }
 	if (choice == 9.0f)
 	{
-		return QRET(QSTR(55468, "progs/demon.mdl"));
+		return QSTR(55468, "progs/demon.mdl");
 	}
 	// else if(choice == 10) { return "progs/shalrath.mdl"; }
 	if (choice == 10.0f)
 	{
-		return QRET(QSTR(55477, "progs/shalrath.mdl"));
+		return QSTR(55477, "progs/shalrath.mdl");
 	}
 	// else if(choice == 11) { return "progs/tarbaby.mdl"; }
 	if (choice == 11.0f)
 	{
-		return QRET(QSTR(56450, "progs/tarbaby.mdl"));
+		return QSTR(56450, "progs/tarbaby.mdl");
 	}
 	// else if(choice == 12) { return "progs/grem.mdl"; }
 	if (choice == 12.0f)
 	{
-		return QRET(QSTR(56451, "progs/grem.mdl"));
+		return QSTR(56451, "progs/grem.mdl");
 	}
 	// else if(choice == 13) { return "progs/scor.mdl"; }
 	if (choice == 13.0f)
 	{
-		return QRET(QSTR(56452, "progs/scor.mdl"));
+		return QSTR(56452, "progs/scor.mdl");
 	}
 	// else if(choice == 14) { return "progs/mummy.mdl"; }
 	if (choice == 14.0f)
 	{
-		return QRET(QSTR(56453, "progs/mummy.mdl"));
+		return QSTR(56453, "progs/mummy.mdl");
 	}
 	// else if(choice == 15) { return "progs/sword.mdl"; }
 	if (choice == 15.0f)
 	{
-		return QRET(QSTR(53587, "progs/sword.mdl"));
+		return QSTR(53587, "progs/sword.mdl");
 	}
 	// else if(choice == 16) { return "progs/wrath.mdl"; }
 	if (choice == 16.0f)
 	{
-		return QRET(QSTR(56454, "progs/wrath.mdl"));
+		return QSTR(56454, "progs/wrath.mdl");
 	}
 	// else if(choice == 17) { return "progs/s_wrath.mdl"; }
 	if (choice == 17.0f)
 	{
-		return QRET(QSTR(56455, "progs/s_wrath.mdl"));
+		return QSTR(56455, "progs/s_wrath.mdl");
 	}
 	// else if(choice == 18) { return "progs/morph_eg.mdl"; }
 	if (choice == 18.0f)
 	{
-		return QRET(QSTR(56456, "progs/morph_eg.mdl"));
+		return QSTR(56456, "progs/morph_eg.mdl");
 	}
 	// else if(choice == 19) { return "progs/dragon.mdl"; }
 	if (choice == 19.0f)
 	{
-		return QRET(QSTR(56457, "progs/dragon.mdl"));
+		return QSTR(56457, "progs/dragon.mdl");
 	}
 	// else if(choice == 20) { return "progs/ogre.mdl"; } // (Honey's model only in its maps: monster_ogre_marksman)
 	if (choice == 20.0f)
 	{
-		return QRET(QSTR(55360, "progs/ogre.mdl"));
+		return QSTR(55360, "progs/ogre.mdl");
 	}
 	// else if(choice == 30) { return "progs/zombie.mdl"; }
 	if (choice == 30.0f)
 	{
-		return QRET(QSTR(55615, "progs/zombie.mdl"));
+		return QSTR(55615, "progs/zombie.mdl");
 	}
 	// else if(choice == 31) { return "progs/zombie.mdl"; }
 	if (choice == 31.0f)
 	{
-		return QRET(QSTR(55615, "progs/zombie.mdl"));
+		return QSTR(55615, "progs/zombie.mdl");
 	}
 	// else if(choice == 32) { return "progs/demon.mdl"; }
 	if (choice == 32.0f)
 	{
-		return QRET(QSTR(55468, "progs/demon.mdl"));
+		return QSTR(55468, "progs/demon.mdl");
 	}
 	// else if(choice == 33) { return "progs/demon.mdl"; }
 	if (choice == 33.0f)
 	{
-		return QRET(QSTR(55468, "progs/demon.mdl"));
+		return QSTR(55468, "progs/demon.mdl");
 	}
 	// else if(choice == 34) { return "owned/mg3/progs/ogre_rocket.mdl"; } // (MG3's own: its pack's, read in place)
 	if (choice == 34.0f)
 	{
-		return QRET(QSTR(56458, "owned/mg3/progs/ogre_rocket.mdl"));
+		return QSTR(56458, "owned/mg3/progs/ogre_rocket.mdl");
 	}
 	// else if(choice == 35) { return "owned/mg3/progs/dog_explosive.mdl"; }
 	if (choice == 35.0f)
 	{
-		return QRET(QSTR(56459, "owned/mg3/progs/dog_explosive.mdl"));
+		return QSTR(56459, "owned/mg3/progs/dog_explosive.mdl");
 	}
 	// else if(choice == 36) { return "owned/mg3/progs/rknight.mdl"; }
 	if (choice == 36.0f)
 	{
-		return QRET(QSTR(56460, "owned/mg3/progs/rknight.mdl"));
+		return QSTR(56460, "owned/mg3/progs/rknight.mdl");
 	}
 	// else if(choice == 40) { return "owned/mg3/progs/teleporter_eye_blink.mdl"; }
 	if (choice == 40.0f)
 	{
-		return QRET(QSTR(56461, "owned/mg3/progs/teleporter_eye_blink.mdl"));
+		return QSTR(56461, "owned/mg3/progs/teleporter_eye_blink.mdl");
 	}
 	// else if(choice == 41) { return "progs/tarbaby.mdl"; }
 	if (choice == 41.0f)
 	{
-		return QRET(QSTR(56450, "progs/tarbaby.mdl"));
+		return QSTR(56450, "progs/tarbaby.mdl");
 	}
 	// else if(choice == 42) { return "progs/player.mdl"; }
 	if (choice == 42.0f)
 	{
-		return QRET(QSTR(55482, "progs/player.mdl"));
+		return QSTR(55482, "progs/player.mdl");
 	}
 	// else if(choice == 43) { return "owned/mg3/progs/player_hanging_animated.mdl"; }
 	if (choice == 43.0f)
 	{
-		return QRET(QSTR(56462, "owned/mg3/progs/player_hanging_animated.mdl"));
+		return QSTR(56462, "owned/mg3/progs/player_hanging_animated.mdl");
 	}
 	// else if(choice == 44) { return "owned/mg3/progs/lavaman.mdl"; }
 	if (choice == 44.0f)
 	{
-		return QRET(QSTR(56463, "owned/mg3/progs/lavaman.mdl"));
+		return QSTR(56463, "owned/mg3/progs/lavaman.mdl");
 	}
 	// else if(choice == 45) { return "owned/mg3/progs/shambler_blood.mdl"; }
 	if (choice == 45.0f)
 	{
-		return QRET(QSTR(56464, "owned/mg3/progs/shambler_blood.mdl"));
+		return QSTR(56464, "owned/mg3/progs/shambler_blood.mdl");
 	}
 	// else if(choice == 60) { return "owned/mg3/progs/teleporter_eye.mdl"; } // (Shub: the registered game's model, her eyes MG3's)
 	if (choice == 60.0f)
 	{
-		return QRET(QSTR(56465, "owned/mg3/progs/teleporter_eye.mdl"));
+		return QSTR(56465, "owned/mg3/progs/teleporter_eye.mdl");
 	}
 	// else if(choice == 61) { return "progs/zombie.mdl"; }
 	if (choice == 61.0f)
 	{
-		return QRET(QSTR(55615, "progs/zombie.mdl"));
+		return QSTR(55615, "progs/zombie.mdl");
 	}
 	// else if(choice == 62) { return "owned/mg3/progs/teleporter_eye.mdl"; }
 	if (choice == 62.0f)
 	{
-		return QRET(QSTR(56465, "owned/mg3/progs/teleporter_eye.mdl"));
+		return QSTR(56465, "owned/mg3/progs/teleporter_eye.mdl");
 	}
 	// else if(choice == 63) { return "owned/mg3/progs/teleporter_eye.mdl"; }
 	if (choice == 63.0f)
 	{
-		return QRET(QSTR(56465, "owned/mg3/progs/teleporter_eye.mdl"));
+		return QSTR(56465, "owned/mg3/progs/teleporter_eye.mdl");
 	}
 	// else if(choice == 50) { return "progs/boss.mdl"; } // (id's: MG3's spheres too, its spawn checks)
 	if (choice == 50.0f)
 	{
-		return QRET(QSTR(56466, "progs/boss.mdl"));
+		return QSTR(56466, "progs/boss.mdl");
 	}
 	// else if(choice == 70) { return "progs/e1/mon_kami.mdl"; }      // Dwell's (dwell/dw_monsters.qc; DWELL.md P2b)
 	if (choice == 70.0f)
 	{
-		return QRET(QSTR(56467, "progs/e1/mon_kami.mdl"));
+		return QSTR(56467, "progs/e1/mon_kami.mdl");
 	}
 	// else if(choice == 71) { return "progs/e2/mon_brute.mdl"; }
 	if (choice == 71.0f)
 	{
-		return QRET(QSTR(56469, "progs/e2/mon_brute.mdl"));
+		return QSTR(56469, "progs/e2/mon_brute.mdl");
 	}
 	// else if(choice == 72) { return "progs/e2/mon_excavator.mdl"; }
 	if (choice == 72.0f)
 	{
-		return QRET(QSTR(56470, "progs/e2/mon_excavator.mdl"));
+		return QSTR(56470, "progs/e2/mon_excavator.mdl");
 	}
 	// else if(choice == 73) { return "progs/mon_d1boss.mdl"; }
 	if (choice == 73.0f)
 	{
-		return QRET(QSTR(56471, "progs/mon_d1boss.mdl"));
+		return QSTR(56471, "progs/mon_d1boss.mdl");
 	}
 	// else if(choice >= 200 && VR_AD_DispenserModel(choice) != "") { return VR_AD_DispenserModel(choice); } // AD support: AD's monsters (vr_ad_monsters.qc)
 	if (choice >= 200.0f && QCPP_SNE(qc::VR_AD_DispenserModel(choice), QSTR(53425, "")))
 	{
-		return QRET(qc::VR_AD_DispenserModel(choice));
+		return qc::VR_AD_DispenserModel(choice);
 	}
 	// return NULLSTR;
-	return QRET(I(616));
+	return I(616);
 }
 
 // buttons.qc:1034
 void VR_EnemyDispenser_Spawn (float choice)
 {
-	QCPP_ENTERF(2291, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_EnemyDispenser_Spawn, 2);
 	float t0;
 	// if(VR_AD_DispenserSpawn(choice))
 	t0 = qc::VR_AD_DispenserSpawn(choice) != 0.0f;
 	if (QI(t0))
 	{
 		// return; // AD support: AD's monsters, from 100 (vr_ad_monsters.qc)
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(choice == 0)  { self.classname = "monster_army";        monster_army(); }
 	if (choice == 0.0f)
 	{
-		QSETI(G->self, fld::classname, 178187, QSTR(53651, "monster_army"));
+		game::self ().set (&qfields::classname, QSTR(53651, "monster_army"));
 		qc::monster_army();
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(choice == 1)  { self.classname = "monster_ogre";        monster_ogre(); }
 	if (choice == 1.0f)
 	{
-		QSETI(G->self, fld::classname, 178193, QSTR(53624, "monster_ogre"));
+		game::self ().set (&qfields::classname, QSTR(53624, "monster_ogre"));
 		qc::monster_ogre();
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(choice == 2)  { self.classname = "monster_zombie";      monster_zombie(); }
 	if (choice == 2.0f)
 	{
-		QSETI(G->self, fld::classname, 178199, QSTR(53635, "monster_zombie"));
+		game::self ().set (&qfields::classname, QSTR(53635, "monster_zombie"));
 		qc::monster_zombie();
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(choice == 3)  { self.classname = "monster_shambler";    monster_shambler(); }
 	if (choice == 3.0f)
 	{
-		QSETI(G->self, fld::classname, 178205, QSTR(53630, "monster_shambler"));
+		game::self ().set (&qfields::classname, QSTR(53630, "monster_shambler"));
 		qc::monster_shambler();
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(choice == 4)  { self.classname = "monster_wizard";      monster_wizard(); }
 	if (choice == 4.0f)
 	{
-		QSETI(G->self, fld::classname, 178211, QSTR(53633, "monster_wizard"));
+		game::self ().set (&qfields::classname, QSTR(53633, "monster_wizard"));
 		qc::monster_wizard();
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(choice == 5)  { self.classname = "monster_knight";      monster_knight(); }
 	if (choice == 5.0f)
 	{
-		QSETI(G->self, fld::classname, 178217, QSTR(53524, "monster_knight"));
+		game::self ().set (&qfields::classname, QSTR(53524, "monster_knight"));
 		qc::monster_knight();
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(choice == 6)  { self.classname = "monster_hell_knight"; monster_hell_knight(); }
 	if (choice == 6.0f)
 	{
-		QSETI(G->self, fld::classname, 178223, QSTR(53638, "monster_hell_knight"));
+		game::self ().set (&qfields::classname, QSTR(53638, "monster_hell_knight"));
 		qc::monster_hell_knight();
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(choice == 7)  { self.classname = "monster_dog";         monster_dog(); }
 	if (choice == 7.0f)
 	{
-		QSETI(G->self, fld::classname, 178229, QSTR(53519, "monster_dog"));
+		game::self ().set (&qfields::classname, QSTR(53519, "monster_dog"));
 		qc::monster_dog();
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(choice == 8)  { self.classname = "monster_enforcer";    monster_enforcer(); }
 	if (choice == 8.0f)
 	{
-		QSETI(G->self, fld::classname, 178235, QSTR(53646, "monster_enforcer"));
+		game::self ().set (&qfields::classname, QSTR(53646, "monster_enforcer"));
 		qc::monster_enforcer();
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(choice == 9)  { self.classname = "monster_demon1";      monster_demon1(); }
 	if (choice == 9.0f)
 	{
-		QSETI(G->self, fld::classname, 178241, QSTR(53520, "monster_demon1"));
+		game::self ().set (&qfields::classname, QSTR(53520, "monster_demon1"));
 		qc::monster_demon1();
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(choice == 10) { self.classname = "monster_shalrath";    monster_shalrath(); }
 	if (choice == 10.0f)
 	{
-		QSETI(G->self, fld::classname, 178247, QSTR(53653, "monster_shalrath"));
+		game::self ().set (&qfields::classname, QSTR(53653, "monster_shalrath"));
 		qc::monster_shalrath();
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(choice == 11) { self.classname = "monster_tarbaby";     monster_tarbaby(); }
 	if (choice == 11.0f)
 	{
-		QSETI(G->self, fld::classname, 178253, QSTR(53521, "monster_tarbaby"));
+		game::self ().set (&qfields::classname, QSTR(53521, "monster_tarbaby"));
 		qc::monster_tarbaby();
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(choice == 12) { self.classname = "monster_gremlin";     monster_gremlin(); }
 	if (choice == 12.0f)
 	{
-		QSETI(G->self, fld::classname, 178259, QSTR(53518, "monster_gremlin"));
+		game::self ().set (&qfields::classname, QSTR(53518, "monster_gremlin"));
 		qc::monster_gremlin();
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(choice == 13) { self.classname = "monster_scourge";     monster_scourge(); }
 	if (choice == 13.0f)
 	{
-		QSETI(G->self, fld::classname, 178265, QSTR(53656, "monster_scourge"));
+		game::self ().set (&qfields::classname, QSTR(53656, "monster_scourge"));
 		qc::monster_scourge();
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(choice == 14) { self.classname = "monster_mummy";       monster_mummy(); }
 	if (choice == 14.0f)
 	{
-		QSETI(G->self, fld::classname, 178271, QSTR(53721, "monster_mummy"));
+		game::self ().set (&qfields::classname, QSTR(53721, "monster_mummy"));
 		qc::monster_mummy();
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(choice == 15) { self.classname = "monster_sword";       monster_sword(); }
 	if (choice == 15.0f)
 	{
-		QSETI(G->self, fld::classname, 178277, QSTR(53775, "monster_sword"));
+		game::self ().set (&qfields::classname, QSTR(53775, "monster_sword"));
 		qc::monster_sword();
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(choice == 16) { self.classname = "monster_wrath";       monster_wrath(); }
 	if (choice == 16.0f)
 	{
-		QSETI(G->self, fld::classname, 178283, QSTR(53644, "monster_wrath"));
+		game::self ().set (&qfields::classname, QSTR(53644, "monster_wrath"));
 		qc::monster_wrath();
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(choice == 17) { self.classname = "monster_super_wrath"; monster_super_wrath(); }
 	if (choice == 17.0f)
 	{
-		QSETI(G->self, fld::classname, 178289, QSTR(53774, "monster_super_wrath"));
+		game::self ().set (&qfields::classname, QSTR(53774, "monster_super_wrath"));
 		qc::monster_super_wrath();
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(choice == 18) { self.classname = "monster_morph";       self.spawnflags = 4 /* MORPH_EGYPT ./; monster_morph(); }
 	if (choice == 18.0f)
 	{
-		QSETI(G->self, fld::classname, 178295, QSTR(53776, "monster_morph"));
-		QSETF(G->self, fld::spawnflags, 178297, 4.0f);
+		game::self ().set (&qfields::classname, QSTR(53776, "monster_morph"));
+		game::self ().set (&qfields::spawnflags, 4.0f);
 		qc::monster_morph();
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(choice == 19) { self.classname = "monster_dragon";      monster_dragon(); }
 	if (choice == 19.0f)
 	{
-		QSETI(G->self, fld::classname, 178303, QSTR(53660, "monster_dragon"));
+		game::self ().set (&qfields::classname, QSTR(53660, "monster_dragon"));
 		qc::monster_dragon();
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(choice == 20) { self.classname = "monster_ogre_marksman"; monster_ogre_marksman(); }
 	if (choice == 20.0f)
 	{
-		QSETI(G->self, fld::classname, 178309, QSTR(53665, "monster_ogre_marksman"));
+		game::self ().set (&qfields::classname, QSTR(53665, "monster_ogre_marksman"));
 		qc::monster_ogre_marksman();
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(choice == 30) { self.classname = "monster_army_infected"; monster_army_infected(); }
 	if (choice == 30.0f)
 	{
-		QSETI(G->self, fld::classname, 178315, QSTR(56472, "monster_army_infected"));
+		game::self ().set (&qfields::classname, QSTR(56472, "monster_army_infected"));
 		qc::monster_army_infected();
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(choice == 31) { self.classname = "monster_knight_infected"; monster_knight_infected(); }
 	if (choice == 31.0f)
 	{
-		QSETI(G->self, fld::classname, 178321, QSTR(56473, "monster_knight_infected"));
+		game::self ().set (&qfields::classname, QSTR(56473, "monster_knight_infected"));
 		qc::monster_knight_infected();
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(choice == 32) { self.classname = "monster_enforcer_infected"; monster_enforcer_infected(); }
 	if (choice == 32.0f)
 	{
-		QSETI(G->self, fld::classname, 178327, QSTR(56474, "monster_enforcer_infected"));
+		game::self ().set (&qfields::classname, QSTR(56474, "monster_enforcer_infected"));
 		qc::monster_enforcer_infected();
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(choice == 33) { self.classname = "monster_hell_knight_infected"; monster_hell_knight_infected(); }
 	if (choice == 33.0f)
 	{
-		QSETI(G->self, fld::classname, 178333, QSTR(56475, "monster_hell_knight_infected"));
+		game::self ().set (&qfields::classname, QSTR(56475, "monster_hell_knight_infected"));
 		qc::monster_hell_knight_infected();
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(choice == 34) { self.classname = "monster_ogre_rocket"; monster_ogre_rocket(); }
 	if (choice == 34.0f)
 	{
-		QSETI(G->self, fld::classname, 178339, QSTR(53870, "monster_ogre_rocket"));
+		game::self ().set (&qfields::classname, QSTR(53870, "monster_ogre_rocket"));
 		qc::monster_ogre_rocket();
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(choice == 35) { self.classname = "monster_demodog"; monster_demodog(); }
 	if (choice == 35.0f)
 	{
-		QSETI(G->self, fld::classname, 178345, QSTR(55938, "monster_demodog"));
+		game::self ().set (&qfields::classname, QSTR(55938, "monster_demodog"));
 		qc::monster_demodog();
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(choice == 36) { self.classname = "monster_ranged_knight"; monster_ranged_knight(); }
 	if (choice == 36.0f)
 	{
-		QSETI(G->self, fld::classname, 178351, QSTR(53640, "monster_ranged_knight"));
+		game::self ().set (&qfields::classname, QSTR(53640, "monster_ranged_knight"));
 		qc::monster_ranged_knight();
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(choice == 40) { self.classname = "monster_orb";         monster_orb(); }
 	if (choice == 40.0f)
 	{
-		QSETI(G->self, fld::classname, 178357, QSTR(53627, "monster_orb"));
+		game::self ().set (&qfields::classname, QSTR(53627, "monster_orb"));
 		qc::monster_orb();
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(choice == 41) { self.classname = "monster_slime";       monster_slime(); }
 	if (choice == 41.0f)
 	{
-		QSETI(G->self, fld::classname, 178363, QSTR(56476, "monster_slime"));
+		game::self ().set (&qfields::classname, QSTR(56476, "monster_slime"));
 		qc::monster_slime();
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(choice == 42) { self.classname = "monster_ghost";       monster_ghost(); }
 	if (choice == 42.0f)
 	{
-		QSETI(G->self, fld::classname, 178369, QSTR(56477, "monster_ghost"));
+		game::self ().set (&qfields::classname, QSTR(56477, "monster_ghost"));
 		qc::monster_ghost();
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(choice == 43) { self.classname = "misc_sacrifice";      misc_sacrifice(); }
 	if (choice == 43.0f)
 	{
-		QSETI(G->self, fld::classname, 178375, QSTR(56478, "misc_sacrifice"));
+		game::self ().set (&qfields::classname, QSTR(56478, "misc_sacrifice"));
 		qc::misc_sacrifice();
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(choice == 44) { self.classname = "monster_lava_man";    monster_lava_man_mg3(); }
 	if (choice == 44.0f)
 	{
-		QSETI(G->self, fld::classname, 178381, QSTR(53859, "monster_lava_man"));
+		game::self ().set (&qfields::classname, QSTR(53859, "monster_lava_man"));
 		qc::monster_lava_man_mg3();
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(choice == 45) { self.classname = "monster_super_shambler"; monster_super_shambler(); }
 	if (choice == 45.0f)
 	{
-		QSETI(G->self, fld::classname, 178387, QSTR(53773, "monster_super_shambler"));
+		game::self ().set (&qfields::classname, QSTR(53773, "monster_super_shambler"));
 		qc::monster_super_shambler();
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(choice == 60) { self.classname = "monster_oldone_new"; monster_oldone_new(); self.mg3_shub_free = TRUE; }
 	if (choice == 60.0f)
 	{
-		QSETI(G->self, fld::classname, 178393, QSTR(53860, "monster_oldone_new"));
+		game::self ().set (&qfields::classname, QSTR(53860, "monster_oldone_new"));
 		qc::monster_oldone_new();
-		QSETF(G->self, fld::mg3_shub_free, 178396, G->TRUE_);
+		game::self ().set (&qfields::mg3_shub_free, G->TRUE_);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(choice == 61) { self.classname = "monster_szombie"; monster_szombie(); }
 	if (choice == 61.0f)
 	{
-		QSETI(G->self, fld::classname, 178401, QSTR(56479, "monster_szombie"));
+		game::self ().set (&qfields::classname, QSTR(56479, "monster_szombie"));
 		qc::monster_szombie();
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(choice == 62) { self.classname = "monster_shub_eye"; monster_shub_eye(); }
 	if (choice == 62.0f)
 	{
-		QSETI(G->self, fld::classname, 178407, QSTR(53861, "monster_shub_eye"));
+		game::self ().set (&qfields::classname, QSTR(53861, "monster_shub_eye"));
 		qc::monster_shub_eye();
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(choice == 63) { self.classname = "monster_shub_seeker"; monster_shub_seeker(); }
 	if (choice == 63.0f)
 	{
-		QSETI(G->self, fld::classname, 178413, QSTR(53862, "monster_shub_seeker"));
+		game::self ().set (&qfields::classname, QSTR(53862, "monster_shub_seeker"));
 		qc::monster_shub_seeker();
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(choice == 50) { MG3_Chthon_FromSpawner(activator); }
 	if (choice == 50.0f)
 	{
 		qc::MG3_Chthon_FromSpawner(G->activator);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(choice == 70) { dw_monster_kamikaze(); } // Dwell's (their spawn functions set their classnames)
 	if (choice == 70.0f)
 	{
 		qc::dw_monster_kamikaze();
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(choice == 71) { dw_monster_brute(); }
 	if (choice == 71.0f)
 	{
 		qc::dw_monster_brute();
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(choice == 72) { dw_monster_excavator(); }
 	if (choice == 72.0f)
 	{
 		qc::dw_monster_excavator();
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(choice == 73) { dw_monster_d1boss(); }
 	if (choice == 73.0f)
@@ -2680,13 +2734,13 @@ void VR_EnemyDispenser_Spawn (float choice)
 		qc::dw_monster_d1boss();
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // buttons.qc:1087
 void func_enemy_dispenser_use ()
 {
-	QCPP_ENTERF(2292, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::func_enemy_dispenser_use, 5);
 	float t1 = F(80717); // (read before written on a path: the VM's slot)
 	float yaw, choice, t0;
 	int mdl;
@@ -2716,7 +2770,7 @@ void func_enemy_dispenser_use ()
 				// centerprint(activator, "Needs Dawn of the Machine (from the Quake re-release)");
 				qc::centerprint(G->activator, QSTR(56481, "Needs Dawn of the Machine (from the Quake re-release)"));
 				// return;
-				QCPP_LEAVE(); return;
+				return;
 			}
 			// else if(choice >= 30 && choice <= 33)
 			if ((choice >= 30.0f) && (choice <= 33.0f))
@@ -2724,7 +2778,7 @@ void func_enemy_dispenser_use ()
 				// centerprint(activator, "Needs the full Quake (not the shareware)");
 				qc::centerprint(G->activator, QSTR(56482, "Needs the full Quake (not the shareware)"));
 				// return;
-				QCPP_LEAVE(); return;
+				return;
 			}
 			// else if(choice >= 30)
 			if (choice >= 30.0f)
@@ -2732,7 +2786,7 @@ void func_enemy_dispenser_use ()
 				// centerprint(activator, "Needs Dawn of the Machine (from the Quake re-release)");
 				qc::centerprint(G->activator, QSTR(56481, "Needs Dawn of the Machine (from the Quake re-release)"));
 				// return;
-				QCPP_LEAVE(); return;
+				return;
 			}
 			// else if(choice >= 14)
 			if (choice >= 14.0f)
@@ -2740,7 +2794,7 @@ void func_enemy_dispenser_use ()
 				// centerprint(activator, "Needs Dissolution of Eternity (a Quake mission pack)");
 				qc::centerprint(G->activator, QSTR(56483, "Needs Dissolution of Eternity (a Quake mission pack)"));
 				// return;
-				QCPP_LEAVE(); return;
+				return;
 			}
 			// else if(choice >= 12)
 			if (choice >= 12.0f)
@@ -2748,19 +2802,19 @@ void func_enemy_dispenser_use ()
 				// centerprint(activator, "Needs Scourge of Armagon (a Quake mission pack)");
 				qc::centerprint(G->activator, QSTR(56484, "Needs Scourge of Armagon (a Quake mission pack)"));
 				// return;
-				QCPP_LEAVE(); return;
+				return;
 			}
 			// centerprint(activator, "Needs the full Quake (not the shareware)");
 			qc::centerprint(G->activator, QSTR(56482, "Needs the full Quake (not the shareware)"));
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self = spawn();
 	G->self = QBUILTINI(qb::spawn);
 	// self.spawnflags = cvar_hget(cvarh_vr_test_spawn_flags); // (0; the tests' variants: 2 a statue knight, a multi-grenade ogre)
 	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_test_spawn_flags);
-	QSETF(G->self, fld::spawnflags, 178501, F(OFS_RETURN));
+	game::self ().set (&qfields::spawnflags, F(OFS_RETURN));
 	// if((self.spawnflags & 2) && (choice == 5 || choice == 6))
 	t0 = (float)((int)E(G->self)->spawnflags & (int)2.0f);
 	t1 = t0 != 0.0f;
@@ -2771,10 +2825,10 @@ void func_enemy_dispenser_use ()
 	if (t0 && t1)
 	{
 		// self.targetname = "vr_test_statue"; // (a statue wakes when used: woken below, as its map's trigger would)
-		QSETI(G->self, fld::targetname, 178512, QSTR(56485, "vr_test_statue"));
+		game::self ().set (&qfields::targetname, QSTR(56485, "vr_test_statue"));
 	}
 	// self.angles = '0 1 0' * yaw; // (before its spawn function: walkmonster_start's ideal_yaw is taken from it)
-	QSETV3(G->self, fld::angles, 178515, glm::vec3(0.0f, 1.0f, 0.0f) * yaw);
+	game::self ().set (&qfields::angles, glm::vec3(0.0f, 1.0f, 0.0f) * yaw);
 	// setorigin(self, org);
 	QBUILTIN(qb::setorigin, G->self, org);
 	// VR_AD_DispenserBossPrepare(choice); // AD support: a scripted boss named, or its spawn drops it (no trigger)
@@ -2792,17 +2846,18 @@ void func_enemy_dispenser_use ()
 	// VR_AD_DispenserBossWake(); // AD support: the scripted boss woken, as its map's trigger would
 	qc::VR_AD_DispenserBossWake();
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // buttons.qc:1150
 void func_enemy_dispenser ()
 {
-	QCPP_ENTERF(2293, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::func_enemy_dispenser, 3);
+	const Ent self = game::self ();
 	float t0;
 	int mdl;
 	// if(self.weapon < 5)
-	if (E(G->self)->weapon < 5.0f)
+	if (self->weapon < 5.0f)
 	{
 		// monster_army_precache();
 		qc::monster_army_precache();
@@ -2819,7 +2874,7 @@ void func_enemy_dispenser ()
 	}
 	else
 	{
-		mdl = qc::VR_EnemyDispenser_Model(E(G->self)->weapon);
+		mdl = qc::VR_EnemyDispenser_Model(self->weapon);
 		// if(mdl != NULLSTR && fileexists(mdl))
 		t0 = QCPP_SNE(mdl, I(616));
 		if (QI(t0))
@@ -2833,15 +2888,14 @@ void func_enemy_dispenser ()
 		}
 		// self.movetype = MOVETYPE_NONE;
 	}
-	QSETF(G->self, fld::movetype, 178556, 0.0f);
+	self.set (&qfields::movetype, 0.0f);
 	// self.solid = SOLID_NOT;
-	QSETF(G->self, fld::solid, 178558, 0.0f);
+	self.set (&qfields::solid, 0.0f);
 	// setmodel(self, self.model);
-	QBUILTIN(qb::setmodel, G->self, QF(E(G->self)->model));
+	QBUILTIN(qb::setmodel, G->self, QF(self->model));
 	// self.use = func_enemy_dispenser_use;
-	QSETI(G->self, fld::use, 178563, G->func_enemy_dispenser_use);
+	self.set (&qfields::use, G->func_enemy_dispenser_use);
 	// }
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

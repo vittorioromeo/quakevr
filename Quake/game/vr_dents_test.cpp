@@ -9,6 +9,7 @@
 #include "decls/vr_wpnholster.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -21,7 +22,6 @@ namespace fld
 {
 constexpr int flags = 76;
 constexpr int classname = 28;
-constexpr int vr_corpse_struck = 1041;
 } // namespace fld
 namespace qb
 {
@@ -37,6 +37,15 @@ constexpr int setorigin = 3;
 constexpr int sprintf = 65;
 constexpr int ftos = 23;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_DentsTest_Find = 4030;
+constexpr int VR_DentsTest_SwordLine = 4031;
+constexpr int VR_DentsTest_Frame = 4032;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -45,7 +54,8 @@ namespace qc
 // vr_dents_test.qc:21
 float VR_DentsTest_Find (int p)
 {
-	QCPP_ENTERF(4030, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_DentsTest_Find, 6);
 	float bestD, d, t0, t1;
 	int best, e;
 	glm::vec3 eye, mid, ternary, v0;
@@ -57,7 +67,7 @@ float VR_DentsTest_Find (int p)
 	e = QBUILTINI(qb::findflags, G->world, fld::flags, G->FL_MONSTER_);
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// float d = vlen((e.absmin + e.absmax) * 0.5 - p.origin);
 		v0 = (E(e)->absmin + E(e)->absmax) * 0.5f;
@@ -84,7 +94,7 @@ float VR_DentsTest_Find (int p)
 	if (best == G->world)
 	{
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// vector eye = p.origin + p.view_ofs;
 	eye = E(p)->origin + E(p)->view_ofs;
@@ -107,13 +117,14 @@ float VR_DentsTest_Find (int p)
 	// vr_dtest_target = best;
 	G->vr_dtest_target = best;
 	// return TRUE;
-	return QRET(G->TRUE_);
+	return G->TRUE_;
 }
 
 // vr_dents_test.qc:49
 void VR_DentsTest_SwordLine (glm::vec3 xFrom, float xByBlade)
 {
-	QCPP_ENTERF(4031, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_DentsTest_SwordLine, 2);
 	float len, back;
 	glm::vec3 u, e1, h, t;
 	// vector u = normalize(xFrom - vr_dtest_at);
@@ -154,7 +165,7 @@ void VR_DentsTest_SwordLine (glm::vec3 xFrom, float xByBlade)
 		// vr_mline_near = t;
 		G->vr_mline_near = t;
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// vr_mline_free = FALSE;
 	G->vr_mline_free = G->cVR_OffHand;
@@ -165,13 +176,13 @@ void VR_DentsTest_SwordLine (glm::vec3 xFrom, float xByBlade)
 	// vr_mline_near = vr_mline_grip + u * len * back;
 	G->vr_mline_near = G->vr_mline_grip + ((u * len) * back);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_dents_test.qc:82
 void VR_DentsTest_Frame ()
 {
-	QCPP_ENTERF(4032, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_DentsTest_Frame, 2);
 	float t1 = F(77532); // (read before written on a path: the VM's slot)
 	float n, corpse, sent, hp, ternary, i, k, ternary_77530, t0, t4;
 	int p, m, what, oldSelf, oldOther, b, ternary_77510, ternary_77518, c, ternary_77520, ternary_77521, kn, ternary_77524, ternary_77525, ternary_77526, ternary_77527, ternary_77528, ternary_77529;
@@ -182,7 +193,7 @@ void VR_DentsTest_Frame ()
 	if (!QI(n))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// cvar_set("vr_dents_test", "0");
 	QBUILTIN(qb::cvar_set, QSTR(51884, "vr_dents_test"), QSTR(53525, "0"));
@@ -199,7 +210,7 @@ void VR_DentsTest_Frame ()
 		// bprint("dentstest: no monster near\n");
 		QBUILTIN(qb::bprint, QSTR(58745, "dentstest: no monster near\n"));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// entity m = vr_dtest_target;
 	m = G->vr_dtest_target;
@@ -304,7 +315,7 @@ void VR_DentsTest_Frame ()
 			i = 0.0f;
 			for (;;)
 			{
-				QCPP_LOOP(2);
+				frame.loop (2);
 				if (!(i < 5.0f)) goto s273294;
 				// vector off = side * ((i - 2) * 3) + '0 0 1' * (i * 1.5 - 3);
 				v0 = side * ((i - 2.0f) * 3.0f);
@@ -350,7 +361,7 @@ void VR_DentsTest_Frame ()
 			}
 			else
 			{
-				QSETF(m, fld::vr_corpse_struck, 273274, 0.0f);
+				Ent (m).set (&qfields::vr_corpse_struck, 0.0f);
 				// VR_Corpse_Struck(cVR_MainHand, c, vr_cstrike_at, vr_dtest_dir, 400, vr_cstrike_blunt);
 				qc::VR_Corpse_Struck(G->TRUE_, c, G->vr_cstrike_at, G->vr_dtest_dir, 400.0f, G->vr_cstrike_blunt);
 				// what = sprintf("%s (struck%s, %.2f of the way from its handle to its tip)", what, vr_cstrike_blunt ? " blunt" : "",
@@ -443,7 +454,6 @@ s273294:
 	}
 	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58765, "wound events +%d (%s), %s %.0f -> %.0f\n"), t4, kn, ternary_77529, hp, ternary_77530));
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

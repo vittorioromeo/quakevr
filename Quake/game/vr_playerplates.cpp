@@ -6,6 +6,7 @@
 #include "decls/vr_agarmor.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -14,8 +15,6 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int vr_pp_mask = 548;
-constexpr int vr_pp_type = 547;
 } // namespace fld
 namespace qb
 {
@@ -24,6 +23,22 @@ constexpr int makevectors = 2;
 constexpr int haptic = 71;
 constexpr int precache_sound = 18;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_PP_Tier = 3493;
+constexpr int VR_PP_Count = 3494;
+constexpr int VR_PP_Order = 3495;
+constexpr int VR_PP_CountOf = 3496;
+constexpr int VR_PP_Where = 3497;
+constexpr int VR_PP_NextOff = 3498;
+constexpr int VR_PP_Pulse = 3499;
+constexpr int VR_PP_Shed = 3500;
+constexpr int VR_PP_Frame = 3501;
+constexpr int VR_PP_Precache = 3502;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -32,19 +47,19 @@ namespace qc
 // vr_playerplates.qc:18
 float VR_PP_Tier (int p)
 {
-	QCPP_ENTERF(3493, 3);
+	const FnFrame frame (fnum::VR_PP_Tier, 3);
 	float ternary, ternary_77501;
 	// if(p.armorvalue <= 0)
 	if (E(p)->armorvalue <= 0.0f)
 	{
 		// return 0;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// return p.armortype >= 0.75 ? 3 : p.armortype >= 0.55 ? 2 : 1;
 	if (E(p)->armortype >= 0.75f)
 	{
 		ternary = 3.0f;
-		return QRET(ternary);
+		return ternary;
 	}
 	if (E(p)->armortype >= 0.550000012f)
 	{
@@ -55,82 +70,83 @@ float VR_PP_Tier (int p)
 		ternary_77501 = 1.0f;
 	}
 	ternary = ternary_77501;
-	return QRET(ternary);
+	return ternary;
 }
 
 // vr_playerplates.qc:28
 float VR_PP_Count (float tier, float value)
 {
-	QCPP_ENTERF(3494, 4);
+	const FnFrame frame (fnum::VR_PP_Count, 4);
 	float t0;
 	// if(tier <= 0 || value <= 0)
 	if ((tier <= 0.0f) || (value <= 0.0f))
 	{
 		// return 0;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// return 1 + floor(min(1, value / (50 + 50 * tier)) * (VR_PP_NUM - 1));
 	t0 = 1.0f + qbi::floor(qbi::min_(1.0f, value / (50.0f + (50.0f * tier))) * 9.0f);
-	return QRET(t0);
+	return t0;
 }
 
 // vr_playerplates.qc:38
 float VR_PP_Order (float k)
 {
-	QCPP_ENTERF(3495, 2);
+	const FnFrame frame (fnum::VR_PP_Order, 2);
 	// if(k == 0) return 0; // the cuirass
 	if (k == 0.0f)
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if(k == 1) return 2; // the pauldrons
 	if (k == 1.0f)
 	{
-		return QRET(2.0f);
+		return 2.0f;
 	}
 	// if(k == 2) return 3;
 	if (k == 2.0f)
 	{
-		return QRET(3.0f);
+		return 3.0f;
 	}
 	// if(k == 3) return 1; // the helmet
 	if (k == 3.0f)
 	{
-		return QRET(1.0f);
+		return 1.0f;
 	}
 	// if(k == 4) return 6; // the thighs
 	if (k == 4.0f)
 	{
-		return QRET(6.0f);
+		return 6.0f;
 	}
 	// if(k == 5) return 7;
 	if (k == 5.0f)
 	{
-		return QRET(7.0f);
+		return 7.0f;
 	}
 	// if(k == 6) return 4; // the bracers
 	if (k == 6.0f)
 	{
-		return QRET(4.0f);
+		return 4.0f;
 	}
 	// if(k == 7) return 5;
 	if (k == 7.0f)
 	{
-		return QRET(5.0f);
+		return 5.0f;
 	}
 	// if(k == 8) return 8; // the shins
 	if (k == 8.0f)
 	{
-		return QRET(8.0f);
+		return 8.0f;
 	}
 	// return 9;
-	return QRET(9.0f);
+	return 9.0f;
 }
 
 // vr_playerplates.qc:52
 float VR_PP_CountOf (float mask)
 {
-	QCPP_ENTERF(3496, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_PP_CountOf, 2);
 	float n, i, ternary, t0;
 	// float n = 0;
 	n = 0.0f;
@@ -138,7 +154,7 @@ float VR_PP_CountOf (float mask)
 	i = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(i < G->MOVETYPE_BOUNCE_)) break;
 		// n = n + ((mask & VR_AgArmor_Bit(i)) ? 1 : 0);
 		t0 = (float)((int)mask & (int)qc::VR_AgArmor_Bit(i));
@@ -155,13 +171,14 @@ float VR_PP_CountOf (float mask)
 		i = i + 1.0f;
 	}
 	// return n;
-	return QRET(n);
+	return n;
 }
 
 // vr_playerplates.qc:63
 glm::vec3 VR_PP_Where (int p, float i)
 {
-	QCPP_ENTERF(3497, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_PP_Where, 4);
 	glm::vec3 at, o, ternary, ternary_77510, ternary_77513, ternary_77516, ternary_77519, ternary_77522, ternary_77525, ternary_77528, ternary_77531, v0;
 	// vector at = limbpiece(p, i, 10);
 	at = QBUILTINV(qb::limbpiece, p, i, 10.0f);
@@ -169,7 +186,7 @@ glm::vec3 VR_PP_Where (int p, float i)
 	if (qvne(at, glm::vec3(0.0f, 0.0f, 0.0f)))
 	{
 		// return at;
-		return QRET(at);
+		return at;
 	}
 	// makevectors([0, p.angles_y, 0]);
 	QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->angles.y);
@@ -251,13 +268,14 @@ glm::vec3 VR_PP_Where (int p, float i)
 	// return p.origin + v_forward * o_x - v_right * o_y + v_up * o_z;
 	v0 = E(p)->origin + (G->v_forward * o.x);
 	v0 = v0 - (G->v_right * o.y);
-	return QRET(v0 + (G->v_up * o.z));
+	return v0 + (G->v_up * o.z);
 }
 
 // vr_playerplates.qc:77
 float VR_PP_NextOff (int p)
 {
-	QCPP_ENTERF(3498, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_PP_NextOff, 6);
 	float t1 = F(82832); // (read before written on a path: the VM's slot)
 	float best, bestDist, hit, k, i, d, ternary, t0;
 	// float best = -1;
@@ -275,7 +293,7 @@ float VR_PP_NextOff (int p)
 	k = 9.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(k >= 1.0f)) break;
 		// float i = VR_PP_Order(k);
 		i = qc::VR_PP_Order(k);
@@ -288,7 +306,7 @@ float VR_PP_NextOff (int p)
 			if (!QI(hit))
 			{
 				// return i;
-				return QRET(i);
+				return i;
 			}
 			// float d = vlen(VR_PP_Where(p, i) - p.vr_pp_hit);
 			QSETV(OFS_RETURN, qc::VR_PP_Where(p, i));
@@ -309,28 +327,29 @@ float VR_PP_NextOff (int p)
 	if (best >= 0.0f)
 	{
 		ternary = best;
-		return QRET(ternary);
+		return ternary;
 	}
 	ternary = 0.0f;
-	return QRET(ternary);
+	return ternary;
 }
 
 // vr_playerplates.qc:102
 void VR_PP_Pulse (float hand)
 {
-	QCPP_ENTERF(3499, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_PP_Pulse, 6);
 	// haptic(hand, 0, 0.12, 110, 0.6);
 	QBUILTIN(qb::haptic, hand, 0.0f, 0.119999997f, 110.0f, 0.600000024f);
 	// vr_pp_pulses = vr_pp_pulses + 1;
 	G->vr_pp_pulses = G->vr_pp_pulses + 1.0f;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_playerplates.qc:110
 void VR_PP_Shed (int p, float i, float tier, float crack)
 {
-	QCPP_ENTERF(3500, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_PP_Shed, 4);
 	float t0, t1;
 	glm::vec3 at, out, v0, v1, v2;
 	// p.vr_pp_mask = p.vr_pp_mask - (p.vr_pp_mask & VR_AgArmor_Bit(i));
@@ -338,7 +357,7 @@ void VR_PP_Shed (int p, float i, float tier, float crack)
 	t1 = E(p)->vr_pp_mask;
 	t1 = (float)((int)t1 & (int)qc::VR_AgArmor_Bit(i));
 	t0 = t0 - t1;
-	QSETF(p, fld::vr_pp_mask, 237887, t0);
+	Ent (p).set (&qfields::vr_pp_mask, t0);
 	// vr_pp_pops = vr_pp_pops + 1;
 	G->vr_pp_pops = G->vr_pp_pops + 1.0f;
 	// vr_pp_last_pop = i;
@@ -387,24 +406,24 @@ void VR_PP_Shed (int p, float i, float tier, float crack)
 		qc::VR_AgArmor_DebrisBroken(p, QI(t0), tier, i, at, v1, (v0 + (v2 * (60.0f + t1))) + glm::vec3(0.0f, 0.0f, 90.0f));
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_playerplates.qc:138
 void VR_PP_Frame (int p)
 {
-	QCPP_ENTERF(3501, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_PP_Frame, 2);
 	float tier, want, have, shedTier, ternary, crack, k, b, last, t0, t1;
 	// if(!cvar_hget(cvarh_vr_player_plates))
 	t0 = qbi::cvar_hget(G->cvarh_vr_player_plates);
 	if (!QI(t0))
 	{
 		// p.vr_pp_type = 0;
-		QSETF(p, fld::vr_pp_type, 237965, 0.0f);
+		Ent (p).set (&qfields::vr_pp_type, 0.0f);
 		// p.vr_pp_mask = 0;
-		QSETF(p, fld::vr_pp_mask, 237967, 0.0f);
+		Ent (p).set (&qfields::vr_pp_mask, 0.0f);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// float tier = VR_PP_Tier(p);
 	tier = qc::VR_PP_Tier(p);
@@ -427,7 +446,7 @@ void VR_PP_Frame (int p)
 	// while(have > want)
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(have > want)) break;
 		// VR_PP_Shed(p, VR_PP_NextOff(p), shedTier, crack);
 		F(OFS_RETURN) = qc::VR_PP_NextOff(p);
@@ -442,7 +461,7 @@ void VR_PP_Frame (int p)
 	k = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(4);
+		frame.loop (4);
 		t1 = have < want;
 		if (!((k < G->MOVETYPE_BOUNCE_) && t1)) break;
 		// float b = VR_AgArmor_Bit(VR_PP_Order(k));
@@ -451,7 +470,7 @@ void VR_PP_Frame (int p)
 		if (!QI((float)((int)E(p)->vr_pp_mask & (int)b)))
 		{
 			// p.vr_pp_mask = p.vr_pp_mask + b;
-			QSETF(p, fld::vr_pp_mask, 238018, E(p)->vr_pp_mask + b);
+			Ent (p).set (&qfields::vr_pp_mask, E(p)->vr_pp_mask + b);
 			// have = have + 1;
 			have = have + 1.0f;
 		}
@@ -473,18 +492,18 @@ void VR_PP_Frame (int p)
 		t1 = E(p)->vr_pp_mask;
 		t1 = (float)((int)t1 & (int)qc::VR_AgArmor_Bit(last));
 		t0 = (t0 - t1) + 1.0f;
-		QSETF(p, fld::vr_pp_mask, 238040, t0);
+		Ent (p).set (&qfields::vr_pp_mask, t0);
 	}
 	// p.vr_pp_type = tier;
-	QSETF(p, fld::vr_pp_type, 238042, tier);
+	Ent (p).set (&qfields::vr_pp_type, tier);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_playerplates.qc:177
 void VR_PP_Precache ()
 {
-	QCPP_ENTERF(3502, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_PP_Precache, 2);
 	bool t0;
 	// if(cvar_hget(cvarh_vr_player_plates))
 	t0 = qbi::cvar_hget(G->cvarh_vr_player_plates) != 0.0f;
@@ -494,7 +513,6 @@ void VR_PP_Precache ()
 		qc::VR_AgArmor_PrecacheOf(QSTR(57956, "progs/vrbody.mdl"));
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

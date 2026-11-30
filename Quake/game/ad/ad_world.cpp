@@ -8,6 +8,7 @@
 #include "decls/vr_ad.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -16,8 +17,6 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int ad_classtype = 3226;
-constexpr int angles = 19;
 constexpr int ad_moditems = 3188;
 constexpr int ad_ckeyname1 = 3266;
 constexpr int ad_ckeyname2 = 3267;
@@ -27,18 +26,6 @@ constexpr int ad_ckeyskin1 = 3270;
 constexpr int ad_ckeyskin2 = 3271;
 constexpr int ad_ckeyskin3 = 3272;
 constexpr int ad_ckeyskin4 = 3273;
-constexpr int classname = 28;
-constexpr int owner = 95;
-constexpr int model = 29;
-constexpr int modelindex = 0;
-constexpr int frame = 30;
-constexpr int colormap = 77;
-constexpr int movetype = 8;
-constexpr int velocity = 16;
-constexpr int flags = 76;
-constexpr int ad_attack_finished = 3034;
-constexpr int message = 99;
-constexpr int touch = 42;
 } // namespace fld
 namespace qb
 {
@@ -56,6 +43,30 @@ constexpr int setorigin = 3;
 constexpr int setsize = 5;
 constexpr int remove = 14;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int ad_main = 10314;
+constexpr int ad_worldspawn = 10315;
+constexpr int ad_StartFrame = 10316;
+constexpr int ad_bodyque = 10317;
+constexpr int ad_InitBodyQue = 10318;
+constexpr int ad_CopyToBodyQue = 10319;
+constexpr int ad_item_weapon = 10320;
+constexpr int ad_misc_noisemaker = 10321;
+constexpr int ad_noclass = 10322;
+constexpr int ad_test_fodder = 10323;
+constexpr int ad_test_goaway = 10324;
+constexpr int ad_test_spawn = 10325;
+constexpr int ad_test_teleport = 10326;
+constexpr int ad_testplayerstart = 10327;
+constexpr int ad_viewthing = 10328;
+constexpr int ad_trigger_onlyregistered_touch = 10329;
+constexpr int ad_trigger_onlyregistered = 10330;
+constexpr int ad_dpcompiler_errors = 10331;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -64,7 +75,8 @@ namespace qc
 // ad/ad_world.qc:21
 void ad_main ()
 {
-	QCPP_ENTERF(10314, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_main, 2);
 	// dprint ("\b[MAIN]\b function started ...\n");
 	I(OFS_PARM0) = QSTR(67670, "...... function started ...\n");
 	QCPP_BUILTIN(482801, 1, 22); // dprint
@@ -279,13 +291,14 @@ void ad_main ()
 	I(OFS_PARM0) = QSTR(67679, "gfx/pop.lmp");
 	QCPP_BUILTIN(482941, 1, 53); // precache_file2
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_world.qc:292
 void ad_worldspawn ()
 {
-	QCPP_ENTERF(10315, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_worldspawn, 2);
+	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	int t0;
 	// dprint ("\b[WORLDSPAWN]\b function started ...\n");
@@ -297,7 +310,7 @@ void ad_worldspawn ()
 	// ad_developer = cvar("developer");
 	G->ad_developer = QBUILTINF(qb::cvar, QSTR(51092, "developer"));
 	// self.ad_classtype = ad_CT_WORLD;
-	QSETF(G->self, fld::ad_classtype, 482950, G->TRUE_);
+	self.set (&qfields::ad_classtype, G->TRUE_);
 	// ad_mod_version = 1.80;
 	G->ad_mod_version = 1.79999995f;
 	// ad_mod_patch = 1;
@@ -305,9 +318,9 @@ void ad_worldspawn ()
 	// ad_mod_beta = 0;
 	G->ad_mod_beta = 0.0f;
 	// if (self.angles_y != 0) self.angles = '0 0 0';
-	if (E(G->self)->angles.y != 0.0f)
+	if (self->angles.y != 0.0f)
 	{
-		QSETV3(G->self, fld::angles, 482958, glm::vec3(0.0f, 0.0f, 0.0f));
+		self.set (&qfields::angles, glm::vec3(0.0f, 0.0f, 0.0f));
 	}
 	// ad_Client_SyncEvilmode();
 	qc::ad_Client_SyncEvilmode();
@@ -782,15 +795,15 @@ void ad_worldspawn ()
 		QBUILTIN(qb::dprint, QSTR(67753, "Unknown\n"));
 		// if (self.ad_no_surfacecheck == ad_TRUE) ad_ext_dpsurf = 0;
 	}
-	if (E(G->self)->ad_no_surfacecheck == G->TRUE_)
+	if (self->ad_no_surfacecheck == G->TRUE_)
 	{
 		G->ad_ext_dpsurf = 0.0f;
 	}
 	// if (self.ad_water_alpha) {
-	if (E(G->self)->ad_water_alpha != 0.0f)
+	if (self->ad_water_alpha != 0.0f)
 	{
 		// ad_liquid_alpha = self.ad_water_alpha;
-		G->ad_liquid_alpha = E(G->self)->ad_water_alpha;
+		G->ad_liquid_alpha = self->ad_water_alpha;
 		// VR_AD_WaterAlpha(ad_liquid_alpha);
 		qc::VR_AD_WaterAlpha(G->ad_liquid_alpha);
 	}
@@ -799,7 +812,7 @@ void ad_worldspawn ()
 	// ad_playerprojsize = world.ad_no_bigprojectiles;
 	G->ad_playerprojsize = E(G->world)->ad_no_bigprojectiles;
 	// if (self.ad_no_trackondeath == ad_TRUE) ad_map_notrackondeath = ad_TRUE;
-	if (E(G->self)->ad_no_trackondeath == G->TRUE_)
+	if (self->ad_no_trackondeath == G->TRUE_)
 	{
 		G->ad_map_notrackondeath = G->TRUE_;
 		// else ad_map_notrackondeath = ad_FALSE;
@@ -809,47 +822,47 @@ void ad_worldspawn ()
 		G->ad_map_notrackondeath = G->cVR_OffHand;
 		// if (self.ad_hazard_dmg_x <= 0) ad_map_hazarddmg_x = ad_WATER_DAMAGE;
 	}
-	if (E(G->self)->ad_hazard_dmg.x <= 0.0f)
+	if (self->ad_hazard_dmg.x <= 0.0f)
 	{
 		G->ad_map_hazarddmg_x = G->VR_ATT_DAGGER_;
 		// else ad_map_hazarddmg_x = self.ad_hazard_dmg_x;
 	}
 	else
 	{
-		G->ad_map_hazarddmg_x = E(G->self)->ad_hazard_dmg.x;
+		G->ad_map_hazarddmg_x = self->ad_hazard_dmg.x;
 		// if (self.ad_hazard_dmg_y <= 0) ad_map_hazarddmg_y = ad_SLIME_DAMAGE;
 	}
-	if (E(G->self)->ad_hazard_dmg.y <= 0.0f)
+	if (self->ad_hazard_dmg.y <= 0.0f)
 	{
 		G->ad_map_hazarddmg_y = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
 		// else ad_map_hazarddmg_y = self.ad_hazard_dmg_y;
 	}
 	else
 	{
-		G->ad_map_hazarddmg_y = E(G->self)->ad_hazard_dmg.y;
+		G->ad_map_hazarddmg_y = self->ad_hazard_dmg.y;
 		// if (self.ad_hazard_dmg_z <= 0) ad_map_hazarddmg_z = ad_LAVA_DAMAGE;
 	}
-	if (E(G->self)->ad_hazard_dmg.z <= 0.0f)
+	if (self->ad_hazard_dmg.z <= 0.0f)
 	{
 		G->ad_map_hazarddmg_z = G->MOVETYPE_BOUNCE_;
 		// else ad_map_hazarddmg_z = self.ad_hazard_dmg_z;
 	}
 	else
 	{
-		G->ad_map_hazarddmg_z = E(G->self)->ad_hazard_dmg.z;
+		G->ad_map_hazarddmg_z = self->ad_hazard_dmg.z;
 		// if (!self.gravity) ad_map_gravity = ad_DEF_GRAVITY;
 	}
-	if (!QI(E(G->self)->gravity))
+	if (!QI(self->gravity))
 	{
 		G->ad_map_gravity = G->ad_DEF_GRAVITY;
 		// else ad_map_gravity = self.gravity;
 	}
 	else
 	{
-		G->ad_map_gravity = E(G->self)->gravity;
+		G->ad_map_gravity = self->gravity;
 		// if (self.model == "maps/e1m8.bsp") ad_map_gravity = 100; // Ziggy secret map
 	}
-	if (QCPP_SEQ(E(G->self)->model, QSTR(61165, "maps/e1m8.bsp")))
+	if (QCPP_SEQ(self->model, QSTR(61165, "maps/e1m8.bsp")))
 	{
 		G->ad_map_gravity = 100.0f;
 	}
@@ -913,7 +926,7 @@ void ad_worldspawn ()
 		G->ad_map_bleedingdmg.z = 10.0f;
 	}
 	// if (self.ad_bodyflrcheck == 1) ad_map_bodyflrcheck = ad_TRUE;
-	if (E(G->self)->ad_bodyflrcheck == 1.0f)
+	if (self->ad_bodyflrcheck == 1.0f)
 	{
 		G->ad_map_bodyflrcheck = G->TRUE_;
 		// else ad_map_bodyflrcheck = ad_FALSE;
@@ -923,9 +936,9 @@ void ad_worldspawn ()
 		G->ad_map_bodyflrcheck = G->cVR_OffHand;
 		// if (self.ad_bodyfadeaway > 0) ad_map_bodyfadeaway = self.ad_bodyfadeaway;
 	}
-	if (E(G->self)->ad_bodyfadeaway > 0.0f)
+	if (self->ad_bodyfadeaway > 0.0f)
 	{
-		G->ad_map_bodyfadeaway = E(G->self)->ad_bodyfadeaway;
+		G->ad_map_bodyfadeaway = self->ad_bodyfadeaway;
 		// else ad_map_bodyfadeaway = ad_FALSE;
 	}
 	else
@@ -933,7 +946,7 @@ void ad_worldspawn ()
 		G->ad_map_bodyfadeaway = G->cVR_OffHand;
 		// if (self.ad_passive_state == 1) ad_map_passivestate = ad_TRUE;
 	}
-	if (E(G->self)->ad_passive_state == 1.0f)
+	if (self->ad_passive_state == 1.0f)
 	{
 		G->ad_map_passivestate = G->TRUE_;
 		// else ad_map_passivestate = ad_FALSE;
@@ -958,9 +971,9 @@ void ad_worldspawn ()
 	if (F(OFS_RETURN) == G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_)
 	{
 		// if (self.ad_particlemax > ad_PARTICLE_MAXENTS) ad_part_max = self.ad_particlemax;
-		if (E(G->self)->ad_particlemax > G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_)
+		if (self->ad_particlemax > G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_)
 		{
-			G->ad_part_max = E(G->self)->ad_particlemax;
+			G->ad_part_max = self->ad_particlemax;
 			// else ad_part_max = ad_PARTICLE_MAXENTS;
 		}
 		else
@@ -978,7 +991,7 @@ void ad_worldspawn ()
 		// && self.ad_sprite_particles == ad_FALSE)
 		if (t0)
 		{
-			t1 = E(G->self)->ad_sprite_particles == G->cVR_OffHand;
+			t1 = self->ad_sprite_particles == G->cVR_OffHand;
 		}
 		if (QF(t0) && t1)
 		{
@@ -1056,13 +1069,13 @@ void ad_worldspawn ()
 	// ad_switch_shadow_setuparray();
 	qc::ad_switch_shadow_setuparray();
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_world.qc:806
 void ad_StartFrame ()
 {
-	QCPP_ENTERF(10316, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_StartFrame, 2);
 	// ad_skill = cvar("skill");
 	I(OFS_PARM0) = QSTR(51107, "skill");
 	QCPP_BUILTIN(483650, 1, 38); // cvar
@@ -1082,21 +1095,20 @@ void ad_StartFrame ()
 	// ad_framecount = ad_framecount + 1;
 	G->ad_framecount = G->ad_framecount + 1.0f;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_world.qc:823
 void ad_bodyque ()
 {
-	QCPP_ENTERF(10317, 1);
+	const FnFrame frame (fnum::ad_bodyque, 1);
 	// void() ad_bodyque = {};
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_world.qc:829
 void ad_InitBodyQue ()
 {
-	QCPP_ENTERF(10318, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_InitBodyQue, 4);
 	float ad_numBodies, ad_num;
 	int ad_e, ad_prev;
 	// ad_num = 0;
@@ -1110,12 +1122,12 @@ void ad_InitBodyQue ()
 	// while(ad_num < ad_numBodies) {
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(ad_num < ad_numBodies)) break;
 		// ad_e = spawn();
 		ad_e = QBUILTINI(qb::spawn);
 		// ad_e.classname = "bodyque";
-		QSETI(ad_e, fld::classname, 483672, QSTR(57280, "bodyque"));
+		Ent (ad_e).set (&qfields::classname, QSTR(57280, "bodyque"));
 		// if(ad_bodyque_head == world) ad_bodyque_head = ad_e;
 		if (G->ad_bodyque_head == G->world)
 		{
@@ -1124,7 +1136,7 @@ void ad_InitBodyQue ()
 		// if(ad_prev != world) ad_e.owner = ad_prev;
 		if (ad_prev != G->world)
 		{
-			QSETI(ad_e, fld::owner, 483679, ad_prev);
+			Ent (ad_e).set (&qfields::owner, ad_prev);
 		}
 		// ad_prev = ad_e;
 		ad_prev = ad_e;
@@ -1133,31 +1145,31 @@ void ad_InitBodyQue ()
 	}
 	// }
 	// ad_bodyque_head.owner = ad_prev;
-	QSETI(G->ad_bodyque_head, fld::owner, 483684, ad_prev);
+	Ent (G->ad_bodyque_head).set (&qfields::owner, ad_prev);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_world.qc:864
 void ad_CopyToBodyQue (int ad_ent)
 {
-	QCPP_ENTERF(10319, 26);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_CopyToBodyQue, 26);
 	// ad_bodyque_head.angles = ad_ent.angles;
-	QSETV3(G->ad_bodyque_head, fld::angles, 483688, E(ad_ent)->angles);
+	Ent (G->ad_bodyque_head).set (&qfields::angles, E(ad_ent)->angles);
 	// ad_bodyque_head.model = ad_ent.model;
-	QSETI(G->ad_bodyque_head, fld::model, 483691, E(ad_ent)->model);
+	Ent (G->ad_bodyque_head).set (&qfields::model, E(ad_ent)->model);
 	// ad_bodyque_head.modelindex = ad_ent.modelindex;
-	QSETF(G->ad_bodyque_head, fld::modelindex, 483694, E(ad_ent)->modelindex);
+	Ent (G->ad_bodyque_head).set (&qfields::modelindex, E(ad_ent)->modelindex);
 	// ad_bodyque_head.frame = ad_ent.frame;
-	QSETF(G->ad_bodyque_head, fld::frame, 483697, E(ad_ent)->frame);
+	Ent (G->ad_bodyque_head).set (&qfields::frame, E(ad_ent)->frame);
 	// ad_bodyque_head.colormap = ad_ent.colormap;
-	QSETF(G->ad_bodyque_head, fld::colormap, 483700, E(ad_ent)->colormap);
+	Ent (G->ad_bodyque_head).set (&qfields::colormap, E(ad_ent)->colormap);
 	// ad_bodyque_head.movetype = ad_ent.movetype;
-	QSETF(G->ad_bodyque_head, fld::movetype, 483703, E(ad_ent)->movetype);
+	Ent (G->ad_bodyque_head).set (&qfields::movetype, E(ad_ent)->movetype);
 	// ad_bodyque_head.velocity = ad_ent.velocity;
-	QSETV3(G->ad_bodyque_head, fld::velocity, 483706, E(ad_ent)->velocity);
+	Ent (G->ad_bodyque_head).set (&qfields::velocity, E(ad_ent)->velocity);
 	// ad_bodyque_head.flags = 0;
-	QSETF(G->ad_bodyque_head, fld::flags, 483708, 0.0f);
+	Ent (G->ad_bodyque_head).set (&qfields::flags, 0.0f);
 	// setorigin (ad_bodyque_head, ad_ent.origin);
 	QBUILTIN(qb::setorigin, G->ad_bodyque_head, E(ad_ent)->origin);
 	// setsize (ad_bodyque_head, ad_ent.mins, ad_ent.maxs);
@@ -1165,157 +1177,159 @@ void ad_CopyToBodyQue (int ad_ent)
 	// ad_bodyque_head = ad_bodyque_head.owner;
 	G->ad_bodyque_head = E(G->ad_bodyque_head)->owner;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_world.qc:892
 void ad_item_weapon ()
 {
-	QCPP_ENTERF(10320, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_item_weapon, 2);
 	// void() ad_item_weapon = { remove(self); };
 	I(OFS_PARM0) = G->self;
 	QCPP_BUILTIN(483720, 1, 14); // remove
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_world.qc:893
 void ad_misc_noisemaker ()
 {
-	QCPP_ENTERF(10321, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_misc_noisemaker, 2);
 	// void() ad_misc_noisemaker = { remove(self); };
 	I(OFS_PARM0) = G->self;
 	QCPP_BUILTIN(483723, 1, 14); // remove
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_world.qc:894
 void ad_noclass ()
 {
-	QCPP_ENTERF(10322, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_noclass, 2);
 	// void() ad_noclass = { remove(self); };
 	I(OFS_PARM0) = G->self;
 	QCPP_BUILTIN(483726, 1, 14); // remove
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_world.qc:896
 void ad_test_fodder ()
 {
-	QCPP_ENTERF(10323, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_test_fodder, 2);
 	// void() ad_test_fodder = { remove(self); };
 	I(OFS_PARM0) = G->self;
 	QCPP_BUILTIN(483729, 1, 14); // remove
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_world.qc:897
 void ad_test_goaway ()
 {
-	QCPP_ENTERF(10324, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_test_goaway, 2);
 	// void() ad_test_goaway = { remove(self); };
 	I(OFS_PARM0) = G->self;
 	QCPP_BUILTIN(483732, 1, 14); // remove
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_world.qc:898
 void ad_test_spawn ()
 {
-	QCPP_ENTERF(10325, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_test_spawn, 2);
 	// void() ad_test_spawn = { remove(self); };
 	I(OFS_PARM0) = G->self;
 	QCPP_BUILTIN(483735, 1, 14); // remove
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_world.qc:899
 void ad_test_teleport ()
 {
-	QCPP_ENTERF(10326, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_test_teleport, 2);
 	// void() ad_test_teleport = { remove(self); };
 	I(OFS_PARM0) = G->self;
 	QCPP_BUILTIN(483738, 1, 14); // remove
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_world.qc:901
 void ad_testplayerstart ()
 {
-	QCPP_ENTERF(10327, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_testplayerstart, 2);
 	// void() ad_testplayerstart = { remove(self); };
 	I(OFS_PARM0) = G->self;
 	QCPP_BUILTIN(483741, 1, 14); // remove
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_world.qc:902
 void ad_viewthing ()
 {
-	QCPP_ENTERF(10328, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_viewthing, 2);
 	// void() ad_viewthing = { remove(self); };
 	I(OFS_PARM0) = G->self;
 	QCPP_BUILTIN(483744, 1, 14); // remove
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_world.qc:909
 void ad_trigger_onlyregistered_touch ()
 {
-	QCPP_ENTERF(10329, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_trigger_onlyregistered_touch, 3);
+	const Ent self = game::self ();
 	float t0;
 	// if ( !(other.flags & ad_FL_CLIENT) ) return;
 	if (!QI((float)((int)E(G->other)->flags & (int)G->FL_CLIENT_)))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.ad_attack_finished > time) return;
-	if (E(G->self)->ad_attack_finished > G->time)
+	if (self->ad_attack_finished > G->time)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.ad_attack_finished = time + 2;
-	QSETF(G->self, fld::ad_attack_finished, 483755, G->time + 2.0f);
+	self.set (&qfields::ad_attack_finished, G->time + 2.0f);
 	// if (cvar("registered")) {
 	t0 = QBUILTINF(qb::cvar, QSTR(51097, "registered")) != 0.0f;
 	if (QI(t0))
 	{
 		// self.message = "";
-		QSETI(G->self, fld::message, 483761, QSTR(53425, ""));
+		self.set (&qfields::message, QSTR(53425, ""));
 		// ad_SUB_UseTargets ();
 		qc::ad_SUB_UseTargets();
 		// remove (self);
 		QBUILTIN(qb::remove, G->self);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.message != "") {
-	if (QI(QCPP_SNE(E(G->self)->message, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(self->message, QSTR(53425, ""))))
 	{
 		// ad_centerprint (other, self.message);
-		qc::ad_centerprint(G->other, QI(QF(E(G->self)->message)));
+		qc::ad_centerprint(G->other, QI(QF(self->message)));
 		// sound (other, ad_CHAN_BODY, ad_SOUND_TALK, 1, ad_ATTN_NORM);
 		qc::sound(G->other, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, G->ad_SOUND_TALK, 1.0f, G->TRUE_);
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_world.qc:929
 void ad_trigger_onlyregistered ()
 {
-	QCPP_ENTERF(10330, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_trigger_onlyregistered, 1);
+	const Ent self = game::self ();
 	// ad_InitTrigger ();
 	qc::ad_InitTrigger();
 	// self.touch = ad_trigger_onlyregistered_touch;
-	QSETI(G->self, fld::touch, 483781, G->ad_trigger_onlyregistered_touch);
+	self.set (&qfields::touch, G->ad_trigger_onlyregistered_touch);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_world.qc:938
 void ad_dpcompiler_errors ()
 {
-	QCPP_ENTERF(10331, 12);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_dpcompiler_errors, 12);
 	// ad_worldstatus = "";
 	G->ad_worldstatus = QSTR(53425, "");
 	// ad_gettaginfo_parent = 0;
@@ -1339,7 +1353,6 @@ void ad_dpcompiler_errors ()
 	// ad_trace_dphittexturename = "";
 	G->ad_trace_dphittexturename = QSTR(53425, "");
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

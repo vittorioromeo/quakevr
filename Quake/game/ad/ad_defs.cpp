@@ -5,6 +5,7 @@
 #include "decls/frikbot.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -13,7 +14,6 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int ad_lastorigin = 3091;
 } // namespace fld
 namespace qb
 {
@@ -23,6 +23,17 @@ constexpr int ad_centerprint_builtin = 9664;
 constexpr int ad_centerprint_msg3 = 9666;
 constexpr int ad_centerprint_msg7 = 9668;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int ad_walkmove = 9685;
+constexpr int ad_movetogoal = 9686;
+constexpr int ad_centerprint = 9687;
+constexpr int ad_centerprint3 = 9688;
+constexpr int ad_centerprint7 = 9689;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -31,64 +42,68 @@ namespace qc
 // ad/ad_defs.qc:224
 float ad_walkmove (float ad_yaw, float ad_dist)
 {
-	QCPP_ENTERF(9685, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_walkmove, 3);
+	const Ent self = game::self ();
 	// if (self.ad_attack_state == ad_AS_TURRET) return ad_FALSE;
-	if (E(G->self)->ad_attack_state == G->QVR_HS_RIGHT_HIP_HOLSTER_)
+	if (self->ad_attack_state == G->QVR_HS_RIGHT_HIP_HOLSTER_)
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if (self.ad_movespeed < 0) return ad_FALSE;
-	if (E(G->self)->ad_movespeed < 0.0f)
+	if (self->ad_movespeed < 0.0f)
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if (self.ad_tetherlock == ad_TRUE) return ad_FALSE;
-	if (E(G->self)->ad_tetherlock == G->TRUE_)
+	if (self->ad_tetherlock == G->TRUE_)
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// return ad_walkmove_builtin(ad_yaw,ad_dist);
-	return QRET(QBUILTINF(qb::ad_walkmove_builtin, ad_yaw, ad_dist));
+	return QBUILTINF(qb::ad_walkmove_builtin, ad_yaw, ad_dist);
 }
 
 // ad/ad_defs.qc:231
 void ad_movetogoal (float ad_step)
 {
-	QCPP_ENTERF(9686, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_movetogoal, 6);
+	const Ent self = game::self ();
 	// self.ad_lastorigin = self.origin;
-	QSETV3(G->self, fld::ad_lastorigin, 443780, E(G->self)->origin);
+	self.set (&qfields::ad_lastorigin, self->origin);
 	// if (self.ad_attack_state == ad_AS_TURRET) return;
-	if (E(G->self)->ad_attack_state == G->QVR_HS_RIGHT_HIP_HOLSTER_)
+	if (self->ad_attack_state == G->QVR_HS_RIGHT_HIP_HOLSTER_)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.ad_movespeed < 0) return;
-	if (E(G->self)->ad_movespeed < 0.0f)
+	if (self->ad_movespeed < 0.0f)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.ad_tetherlock == ad_TRUE) return;
-	if (E(G->self)->ad_tetherlock == G->TRUE_)
+	if (self->ad_tetherlock == G->TRUE_)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// ad_movetogoal_builtin(ad_step);
 	QBUILTIN(qb::ad_movetogoal_builtin, ad_step);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_defs.qc:241
 void ad_centerprint (int ad_client, int ad_s1)
 {
-	QCPP_ENTERF(9687, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_centerprint, 2);
 	// if (!ad_client.ad_suppressCenterPrint)
 	if (!QI(E(ad_client)->ad_suppressCenterPrint))
 	{
 		// ad_centerprint_builtin(ad_client, ad_s1);
 		QBUILTIN(qb::ad_centerprint_builtin, ad_client, ad_s1);
 		// }
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// sprint(ad_client, "(centerprint) ");
 	qc::sprint(ad_client, QSTR(66911, "(centerprint) "));
@@ -97,20 +112,20 @@ void ad_centerprint (int ad_client, int ad_s1)
 	// sprint(ad_client, "\n");
 	qc::sprint(ad_client, QSTR(53510, "\n"));
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_defs.qc:252
 void ad_centerprint3 (int ad_client, int ad_s1, int ad_s2, int ad_s3)
 {
-	QCPP_ENTERF(9688, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_centerprint3, 2);
 	// if (!ad_client.ad_suppressCenterPrint)
 	if (!QI(E(ad_client)->ad_suppressCenterPrint))
 	{
 		// ad_centerprint_msg3(ad_client, ad_s1, ad_s2, ad_s3);
 		QBUILTIN(qb::ad_centerprint_msg3, ad_client, ad_s1, ad_s2, ad_s3);
 		// }
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// sprint(ad_client, "(centerprint) ");
 	qc::sprint(ad_client, QSTR(66911, "(centerprint) "));
@@ -123,20 +138,20 @@ void ad_centerprint3 (int ad_client, int ad_s1, int ad_s2, int ad_s3)
 	// sprint(ad_client, "\n");
 	qc::sprint(ad_client, QSTR(53510, "\n"));
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_defs.qc:265
 void ad_centerprint7 (int ad_client, int ad_s1, int ad_s2, int ad_s3, int ad_s4, int ad_s5, int ad_s6, int ad_s7)
 {
-	QCPP_ENTERF(9689, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_centerprint7, 2);
 	// if (!ad_client.ad_suppressCenterPrint)
 	if (!QI(E(ad_client)->ad_suppressCenterPrint))
 	{
 		// ad_centerprint_msg7(ad_client, ad_s1, ad_s2, ad_s3, ad_s4, ad_s5, ad_s6, ad_s7);
 		QBUILTIN(qb::ad_centerprint_msg7, ad_client, ad_s1, ad_s2, ad_s3, ad_s4, ad_s5, ad_s6, ad_s7);
 		// }
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// sprint(ad_client, "(centerprint) ");
 	qc::sprint(ad_client, QSTR(66911, "(centerprint) "));
@@ -157,7 +172,6 @@ void ad_centerprint7 (int ad_client, int ad_s1, int ad_s2, int ad_s3, int ad_s4,
 	// sprint(ad_client, "\n");
 	qc::sprint(ad_client, QSTR(53510, "\n"));
 	// }
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

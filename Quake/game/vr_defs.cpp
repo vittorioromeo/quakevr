@@ -4,6 +4,7 @@
 #include "decls/vr.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -16,6 +17,12 @@ namespace fld
 namespace qb
 {
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_PelletHeavy = 1;
+} // namespace fnum
+using game::FnFrame;
 } // namespace
 
 namespace qc
@@ -24,7 +31,8 @@ namespace qc
 // vr_defs.qc:150
 float VR_PelletHeavy (int targ, float xDamage, float xMult, float xHealth)
 {
-	QCPP_ENTERF(1, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_PelletHeavy, 2);
 	float t1 = F(77504); // (read before written on a path: the VM's slot)
 	float t0;
 	t0 = xMult > 0.0f;
@@ -34,9 +42,9 @@ float VR_PelletHeavy (int targ, float xDamage, float xMult, float xHealth)
 	}
 	if ((t0 && t1) && E(targ)->max_health >= xHealth)
 	{
-		return QRET(xDamage * xMult);
+		return xDamage * xMult;
 	}
-	return QRET(xDamage);
+	return xDamage;
 }
 } // namespace qc
 

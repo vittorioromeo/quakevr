@@ -19,6 +19,7 @@
 #include "decls/vr_smallgibs.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -29,7 +30,6 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int weapon = 50;
 constexpr int angles_y = 20;
 } // namespace fld
 namespace qb
@@ -43,6 +43,23 @@ constexpr int spawn = 13;
 constexpr int setorigin = 3;
 constexpr int remove = 14;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_Test_Begin = 540;
+constexpr int VR_Test_BeginFlags = 541;
+constexpr int VR_Test_Print = 542;
+constexpr int VR_Test_Check = 543;
+constexpr int VR_Test_Count = 544;
+constexpr int VR_Test_Verdict = 545;
+constexpr int VR_Test_VerdictPart = 546;
+constexpr int VR_Test_Nest = 547;
+constexpr int VR_Test_Unnest = 548;
+constexpr int VR_Test_Spawn = 549;
+constexpr int VR_TestsFrame = 550;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -51,7 +68,8 @@ namespace qc
 // vr_testutil.qc:18
 void VR_Test_Begin (int tag)
 {
-	QCPP_ENTERF(540, 7);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Test_Begin, 7);
 	// vr_test_tag = tag;
 	G->vr_test_tag = tag;
 	// vr_test_pass = 0;
@@ -71,42 +89,42 @@ void VR_Test_Begin (int tag)
 		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(53504, "%s: FAIL %g cvar handle(s) name no cvar or tunable (\"cvar_hm..."), tag, G->vr_cvar_handles_bad));
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_testutil.qc:36
 void VR_Test_BeginFlags (int tag, float flags)
 {
-	QCPP_ENTERF(541, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Test_BeginFlags, 2);
 	// VR_Test_Begin(tag);
 	qc::VR_Test_Begin(tag);
 	// vr_test_flags = flags;
 	G->vr_test_flags = flags;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_testutil.qc:43
 void VR_Test_Print (int s)
 {
-	QCPP_ENTERF(542, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Test_Print, 3);
 	// if(vr_test_flags & VR_TEST_LOUD) bprint(s); else dprint(s);
 	if ((float)((int)G->vr_test_flags & (int)G->TRUE_) != 0.0f)
 	{
 		QBUILTIN(qb::bprint, s);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_test_flags & VR_TEST_LOUD) bprint(s); else dprint(s);
 	QBUILTIN(qb::dprint, s);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_testutil.qc:49
 void VR_Test_Check (float ok, int what)
 {
-	QCPP_ENTERF(543, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Test_Check, 2);
 	int ternary;
 	// if(ok) vr_test_pass++; else vr_test_fail++;
 	if (ok != 0.0f)
@@ -132,30 +150,30 @@ void VR_Test_Check (float ok, int what)
 		qc::VR_Test_Print(QI(QBUILTINF(qb::sprintf, QSTR(53505, "%s: %s %s\n"), G->vr_test_tag, ternary, what)));
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_testutil.qc:57
 void VR_Test_Count (float ok)
 {
-	QCPP_ENTERF(544, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Test_Count, 2);
 	// if(ok) vr_test_pass++; else vr_test_fail++;
 	if (ok != 0.0f)
 	{
 		G->vr_test_pass = G->vr_test_pass + 1.0f;
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(ok) vr_test_pass++; else vr_test_fail++;
 	G->vr_test_fail = G->vr_test_fail + 1.0f;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_testutil.qc:64
 void VR_Test_Verdict ()
 {
-	QCPP_ENTERF(545, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Test_Verdict, 5);
 	int line;
 	// string line = sprintf("%s: %g passed, %g failed", vr_test_tag, vr_test_pass, vr_test_fail);
 	line = QBUILTINI(qb::sprintf, QSTR(53508, "%s: %g passed, %g failed"), G->vr_test_tag, G->vr_test_pass, G->vr_test_fail);
@@ -164,28 +182,28 @@ void VR_Test_Verdict ()
 	{
 		QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(53509, "echo \"%s\"\n"), line));
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else VR_Test_Print(strcat(line, "\n"));
 	qc::VR_Test_Print(QI(QBUILTINF(qb::strcat, line, QSTR(53510, "\n"))));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_testutil.qc:73
 void VR_Test_VerdictPart (int part)
 {
-	QCPP_ENTERF(546, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Test_VerdictPart, 6);
 	// VR_Test_Print(sprintf("%s: %s %g passed, %g failed\n", vr_test_tag, part, vr_test_pass, vr_test_fail));
 	qc::VR_Test_Print(QI(QBUILTINF(qb::sprintf, QSTR(53511, "%s: %s %g passed, %g failed\n"), G->vr_test_tag, part, G->vr_test_pass, G->vr_test_fail)));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_testutil.qc:82
 void VR_Test_Nest (int tag, float flags)
 {
-	QCPP_ENTERF(547, 7);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Test_Nest, 7);
 	// vr_test_outer_tag = vr_test_tag;
 	G->vr_test_outer_tag = G->vr_test_tag;
 	// vr_test_outer_pass = vr_test_pass;
@@ -199,18 +217,18 @@ void VR_Test_Nest (int tag, float flags)
 	// vr_test_nested = TRUE;
 	G->vr_test_nested = G->TRUE_;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_testutil.qc:92
 void VR_Test_Unnest ()
 {
-	QCPP_ENTERF(548, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Test_Unnest, 1);
 	// if(!vr_test_nested)
 	if (!QI(G->vr_test_nested))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// vr_test_nested = FALSE;
 	G->vr_test_nested = G->cVR_OffHand;
@@ -223,20 +241,20 @@ void VR_Test_Unnest ()
 	// vr_test_flags = vr_test_outer_flags;
 	G->vr_test_flags = G->vr_test_outer_flags;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_testutil.qc:110
 int VR_Test_Spawn (int player, float kind, glm::vec3 at, float yaw)
 {
-	QCPP_ENTERF(549, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Test_Spawn, 2);
 	int oldself, dispenser, made, ternary;
 	// entity oldself = self;
 	oldself = G->self;
 	// entity dispenser = spawn();
 	dispenser = QBUILTINI(qb::spawn);
 	// dispenser.weapon = kind;
-	QSETF(dispenser, fld::weapon, 85345, kind);
+	Ent (dispenser).set (&qfields::weapon, kind);
 	// setorigin(dispenser, at);
 	QBUILTIN(qb::setorigin, dispenser, at);
 	// if(yaw >= 0)
@@ -265,16 +283,17 @@ int VR_Test_Spawn (int player, float kind, glm::vec3 at, float yaw)
 	if (made == dispenser)
 	{
 		ternary = G->world;
-		return QRET(ternary);
+		return ternary;
 	}
 	ternary = made;
-	return QRET(ternary);
+	return ternary;
 }
 
 // vr_testutil.qc:132
 void VR_TestsFrame ()
 {
-	QCPP_ENTERF(550, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_TestsFrame, 1);
 	// MG_TestFrame();
 	QCPP_CALL(85369, 0, qct::MG_TestFrame);
 	// MG_TriggerTestFrame();
@@ -428,7 +447,6 @@ void VR_TestsFrame ()
 	// VR_ARENA_PERKS_Test_Frame(); // VR: the Survival Arena's perk tests (vr_arena_perks_test, vr_arena_perks_test.qc)
 	QCPP_CALL(85444, 0, qct::VR_ARENA_PERKS_Test_Frame);
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

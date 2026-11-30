@@ -6,6 +6,7 @@
 #include "decls/vr_ad.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -14,10 +15,7 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int origin = 10;
-constexpr int vr_run_copy = 2122;
 constexpr int target = 90;
-constexpr int killtarget = 459;
 constexpr int targetname = 91;
 constexpr int classname = 28;
 } // namespace fld
@@ -32,6 +30,20 @@ constexpr int sprintf = 65;
 constexpr int dprint = 22;
 constexpr int find = 17;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_RunEnemyCount_Copies = 2999;
+constexpr int VR_RunEnemyCount_Crowded = 3000;
+constexpr int VR_RunEnemyCount_NewTrigger = 3001;
+constexpr int VR_RunEnemyCount_Fits = 3002;
+constexpr int VR_RunEnemyCount_Place = 3003;
+constexpr int VR_Run_MonsterCopied = 3004;
+constexpr int VR_RunEnemyCount_Check = 3005;
+constexpr int VR_RunEnemyCount_Chains = 3006;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -40,28 +52,31 @@ namespace qc
 // vr_run_enemycount.qc:24
 float VR_RunEnemyCount_Copies ()
 {
-	QCPP_ENTERF(2999, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_RunEnemyCount_Copies, 2);
+	const Ent self = game::self ();
 	float n;
 	// float n = min(2, rint(cvar_hget(cvarh_vr_run_enemycount)));
 	n = qbi::min_(2.0f, qbi::rint(qbi::cvar_hget(G->cvarh_vr_run_enemycount)));
 	// if(n <= 0) return 0;
 	if (n <= 0.0f)
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if(VR_MonsterKind_Row(self.classname) < 0 || VR_RunEnemyRandom_Crucified(self)) return 0;
-	if (qc::VR_MonsterKind_Row(QI(QF(E(G->self)->classname))) < 0.0f || qc::VR_RunEnemyRandom_Crucified(G->self))
+	if (qc::VR_MonsterKind_Row(QI(QF(self->classname))) < 0.0f || qc::VR_RunEnemyRandom_Crucified(G->self))
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// return n;
-	return QRET(n);
+	return n;
 }
 
 // vr_run_enemycount.qc:35
 float VR_RunEnemyCount_Crowded (glm::vec3 p, float half)
 {
-	QCPP_ENTERF(3000, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_RunEnemyCount_Crowded, 2);
 	float row, reach, ternary, t1;
 	int e, t0;
 	// entity e = nextent(world);
@@ -69,7 +84,7 @@ float VR_RunEnemyCount_Crowded (glm::vec3 p, float half)
 	// while(e)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// if(e.vr_run_kind != "" && e != self)
 		if (QCPP_SNE(E(e)->vr_run_kind, QSTR(53425, "")) && (e != G->self))
@@ -102,7 +117,7 @@ float VR_RunEnemyCount_Crowded (glm::vec3 p, float half)
 			if (QF(t0) && t1)
 			{
 				// return TRUE;
-				return QRET(G->TRUE_);
+				return G->TRUE_;
 			}
 			// e = nextent(e);
 		}
@@ -110,13 +125,14 @@ float VR_RunEnemyCount_Crowded (glm::vec3 p, float half)
 	}
 	// }
 	// return FALSE;
-	return QRET(0.0f);
+	return 0.0f;
 }
 
 // vr_run_enemycount.qc:56
 float VR_RunEnemyCount_NewTrigger (glm::vec3 o, glm::vec3 p, glm::vec3 mn, glm::vec3 mx)
 {
-	QCPP_ENTERF(3001, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_RunEnemyCount_NewTrigger, 2);
 	float t1 = F(81444); // (read before written on a path: the VM's slot)
 	float atP, atO, t0;
 	int t;
@@ -125,7 +141,7 @@ float VR_RunEnemyCount_NewTrigger (glm::vec3 o, glm::vec3 p, glm::vec3 mn, glm::
 	// while(t)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!t) break;
 		// if(t.solid == SOLID_TRIGGER && substring(t.classname, 0, 8) == "trigger_")
 		t0 = E(t)->solid == G->TRUE_;
@@ -191,7 +207,7 @@ float VR_RunEnemyCount_NewTrigger (glm::vec3 o, glm::vec3 p, glm::vec3 mn, glm::
 			// if(atP && !atO) return TRUE;
 			if (atP && (!atO))
 			{
-				return QRET(G->TRUE_);
+				return G->TRUE_;
 			}
 			// t = nextent(t);
 		}
@@ -199,13 +215,14 @@ float VR_RunEnemyCount_NewTrigger (glm::vec3 o, glm::vec3 p, glm::vec3 mn, glm::
 	}
 	// }
 	// return FALSE;
-	return QRET(0.0f);
+	return 0.0f;
 }
 
 // vr_run_enemycount.qc:80
 float VR_RunEnemyCount_Fits (glm::vec3 o, glm::vec3 p, float row, glm::vec3 bmn, glm::vec3 bmx)
 {
-	QCPP_ENTERF(3002, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_RunEnemyCount_Fits, 2);
 	float t3 = F(81444); // (read before written on a path: the VM's slot)
 	float move, here, ofloor, ternary, feet, t0;
 	glm::vec3 mn, mx, up;
@@ -222,14 +239,14 @@ float VR_RunEnemyCount_Fits (glm::vec3 o, glm::vec3 p, float row, glm::vec3 bmn,
 	// if(trace_fraction < 1 || trace_allsolid) return FALSE;
 	if ((G->trace_fraction < 1.0f) || G->trace_allsolid)
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// tracebox(p + up, mn, mx, p + up, FALSE, self);
 	QBUILTIN(qb::tracebox, p + up, mn, mx, p + up, G->cVR_OffHand, G->self);
 	// if(trace_startsolid || trace_allsolid) return FALSE;
 	if (G->trace_startsolid || G->trace_allsolid)
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if(bmx_x > bmn_x && (bmn != mn || bmx != mx))
 	t0 = bmx.x > bmn.x;
@@ -244,20 +261,20 @@ float VR_RunEnemyCount_Fits (glm::vec3 o, glm::vec3 p, float row, glm::vec3 bmn,
 		// if(trace_startsolid || trace_allsolid) return FALSE;
 		if (G->trace_startsolid || G->trace_allsolid)
 		{
-			return QRET(0.0f);
+			return 0.0f;
 		}
 		// if(VR_RunEnemyCount_Crowded(p, mx_x)) return FALSE;
 	}
 	t0 = qc::VR_RunEnemyCount_Crowded(p, mx.x) != 0.0f;
 	if (QI(t0))
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if(VR_RunEnemyCount_NewTrigger(o, p, mn, mx)) return FALSE;
 	t0 = qc::VR_RunEnemyCount_NewTrigger(o, p, mn, mx) != 0.0f;
 	if (QI(t0))
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// float here = pointcontents(p);
 	here = QBUILTINF(qb::pointcontents, p);
@@ -270,18 +287,18 @@ float VR_RunEnemyCount_Fits (glm::vec3 o, glm::vec3 p, float row, glm::vec3 bmn,
 			QBUILTIN(qb::pointcontents, o);
 			t3 = F(OFS_RETURN) == G->CONTENT_WATER_;
 		}
-		return QRET(t0 && t3);
+		return t0 && t3;
 	}
 	// if(here == CONTENT_LAVA || here == CONTENT_SLIME || here == CONTENT_SKY) return FALSE;
 	t0 = (here == G->CONTENT_LAVA_) || (here == G->CONTENT_SLIME_);
 	if (t0 || (here == G->CONTENT_SKY_))
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if(move == RUN_ER_FLY) return here == CONTENT_EMPTY;
 	if (move == G->VR_ATT_DAGGER_)
 	{
-		return QRET(here == G->MGH_HORDE_SQUAD_CAT_ERROR_);
+		return here == G->MGH_HORDE_SQUAD_CAT_ERROR_;
 	}
 	// tracebox(o + up, mn, mx, o - '0 0 64', TRUE, self);
 	QBUILTIN(qb::tracebox, o + up, mn, mx, o - glm::vec3(0.0f, 0.0f, 64.0f), G->TRUE_, G->self);
@@ -301,29 +318,31 @@ float VR_RunEnemyCount_Fits (glm::vec3 o, glm::vec3 p, float row, glm::vec3 bmn,
 	t3 = G->trace_plane_normal.z < 0.699999988f;
 	if (((G->trace_fraction >= 1.0f) || t3) || qbi::fabs(G->trace_endpos.z - ofloor) > 24.0f)
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// float feet = pointcontents(trace_endpos + '0 0 1' * (mn_z + 2));
 	feet = QBUILTINF(qb::pointcontents, G->trace_endpos + (glm::vec3(0.0f, 0.0f, 1.0f) * (mn.z + 2.0f)));
 	// return feet != CONTENT_LAVA && feet != CONTENT_SLIME;
-	return QRET((feet != G->CONTENT_LAVA_) && (feet != G->CONTENT_SLIME_));
+	return (feet != G->CONTENT_LAVA_) && (feet != G->CONTENT_SLIME_);
 }
 
 // vr_run_enemycount.qc:116
 float VR_RunEnemyCount_Place (float k, int orig)
 {
-	QCPP_ENTERF(3003, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_RunEnemyCount_Place, 2);
+	const Ent self = game::self ();
 	float row, step, a0, ring, i, t2;
 	glm::vec3 o, mx, ang, p;
 	// float row = VR_MonsterKind_Row(self.classname);
-	row = qc::VR_MonsterKind_Row(QI(QF(E(G->self)->classname)));
+	row = qc::VR_MonsterKind_Row(QI(QF(self->classname)));
 	// if(row < 0) return FALSE;
 	if (row < 0.0f)
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// vector o = self.origin;
-	o = E(G->self)->origin;
+	o = self->origin;
 	// vector mx = VR_RunEnemyRandom_Maxs(row);
 	mx = qc::VR_RunEnemyRandom_Maxs(row);
 	// float step = mx_x * 2 + 16;
@@ -337,13 +356,13 @@ float VR_RunEnemyCount_Place (float k, int orig)
 	ring = 1.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(ring <= 2.0f)) break;
 		// for(i = 0; i < 8; i++)
 		i = 0.0f;
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			frame.loop (2);
 			if (!(i < 8.0f)) break;
 			// vector ang = '0 0 0';
 			ang = glm::vec3(0.0f, 0.0f, 0.0f);
@@ -358,17 +377,17 @@ float VR_RunEnemyCount_Place (float k, int orig)
 			if (QI(t2))
 			{
 				// self.origin = p;
-				QSETV3(G->self, fld::origin, 205229, p);
+				self.set (&qfields::origin, p);
 				// self.vr_run_copy = k;
-				QSETF(G->self, fld::vr_run_copy, 205231, k);
+				self.set (&qfields::vr_run_copy, k);
 				// self.target = "";
-				QSETI(G->self, fld::target, 205233, QSTR(53425, ""));
+				self.set (&qfields::target, QSTR(53425, ""));
 				// self.killtarget = "";
-				QSETI(G->self, fld::killtarget, 205235, QSTR(53425, ""));
+				self.set (&qfields::killtarget, QSTR(53425, ""));
 				// AD_ForgetDeathTarget(self);
 				qc::AD_ForgetDeathTarget(G->self);
 				// return TRUE;
-				return QRET(G->TRUE_);
+				return G->TRUE_;
 			}
 			// }
 			i = i + 1.0f;
@@ -377,38 +396,40 @@ float VR_RunEnemyCount_Place (float k, int orig)
 		ring = ring + 1.0f;
 	}
 	// dprint(sprintf("Enemy Count: no room for copy %g of %s at %v\n", k, self.classname, o));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57213, "Enemy Count: no room for copy %g of %s at %v\n"), k, QF(E(G->self)->classname), o));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57213, "Enemy Count: no room for copy %g of %s at %v\n"), k, QF(self->classname), o));
 	// return FALSE;
-	return QRET(0.0f);
+	return 0.0f;
 }
 
 // vr_run_enemycount.qc:156
 void VR_Run_MonsterCopied ()
 {
-	QCPP_ENTERF(3004, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Run_MonsterCopied, 3);
+	const Ent self = game::self ();
 	// if(self.solid == SOLID_NOT || self.size_x <= 0) return; // (AD's start later: their box set then)
-	if (E(G->self)->solid == G->cVR_OffHand || E(G->self)->size.x <= 0.0f)
+	if (self->solid == G->cVR_OffHand || self->size.x <= 0.0f)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// tracebox(self.origin + '0 0 1', self.mins, self.maxs, self.origin + '0 0 1', FALSE, self);
-	QBUILTIN(qb::tracebox, E(G->self)->origin + glm::vec3(0.0f, 0.0f, 1.0f), E(G->self)->mins, E(G->self)->maxs, E(G->self)->origin + glm::vec3(0.0f, 0.0f, 1.0f), G->cVR_OffHand, G->self);
+	QBUILTIN(qb::tracebox, self->origin + glm::vec3(0.0f, 0.0f, 1.0f), self->mins, self->maxs, self->origin + glm::vec3(0.0f, 0.0f, 1.0f), G->cVR_OffHand, G->self);
 	// if(trace_startsolid)
 	if (G->trace_startsolid != 0.0f)
 	{
 		// vr_run_ec_spawnsolid = vr_run_ec_spawnsolid + 1;
 		G->vr_run_ec_spawnsolid = G->vr_run_ec_spawnsolid + 1.0f;
 		// self.classname, self.origin, self.mins, self.maxs, trace_ent.classname));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57214, "Enemy Count: copy %g of %s spawned in solid at %v (its box %..."), E(G->self)->vr_run_copy, QF(E(G->self)->classname), E(G->self)->origin, E(G->self)->mins, E(G->self)->maxs, QF(E(G->trace_ent)->classname)));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57214, "Enemy Count: copy %g of %s spawned in solid at %v (its box %..."), self->vr_run_copy, QF(self->classname), self->origin, self->mins, self->maxs, QF(E(G->trace_ent)->classname)));
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_run_enemycount.qc:172
 float VR_RunEnemyCount_Check (float xCount)
 {
-	QCPP_ENTERF(3005, 9);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_RunEnemyCount_Check, 9);
 	float t1 = F(81444); // (read before written on a path: the VM's slot)
 	float t2 = F(81445); // (read before written on a path: the VM's slot)
 	float ok, copyable, copies, alive, stuckOwn, stuckSwapped, stuckCopies, stuck, near_, want, t0;
@@ -432,7 +453,7 @@ float VR_RunEnemyCount_Check (float xCount)
 	// while(e)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// if((e.flags & FL_MONSTER) || e.MG_deferred || (substring(e.classname, 0, 8) == "monster_" && e.health > 0))
 		t0 = (float)((int)E(e)->flags & (int)G->FL_MONSTER_);
@@ -578,7 +599,7 @@ float VR_RunEnemyCount_Check (float xCount)
 			// while(o && !near)
 			for (;;)
 			{
-				QCPP_LOOP(3);
+				frame.loop (3);
 				if (!(QF(o) && (!near_))) break;
 				// near = (!o.vr_run_copy && o.vr_run_kind == e.vr_run_kind && vlen(o.origin - e.origin) < 400);
 				t0 = !E(o)->vr_run_copy;
@@ -685,13 +706,14 @@ float VR_RunEnemyCount_Check (float xCount)
 	// copies, copyable, alive, total_monsters, stuckOwn, stuckSwapped, stuckCopies));
 	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57222, "vr_run_enemies_check: %g copies of %g monsters (%g there, to..."), copies, copyable, alive, G->total_monsters, stuckOwn, stuckSwapped, stuckCopies));
 	// return ok;
-	return QRET(ok);
+	return ok;
 }
 
 // vr_run_enemycount.qc:266
 float VR_RunEnemyCount_Chains ()
 {
-	QCPP_ENTERF(3006, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_RunEnemyCount_Chains, 4);
 	float links, uses, t0;
 	int e, o, ternary;
 	// float links = 0;
@@ -703,7 +725,7 @@ float VR_RunEnemyCount_Chains ()
 	// while(e)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// if(!e.vr_run_copy)
 		if (!QI(E(e)->vr_run_copy))
@@ -738,7 +760,7 @@ float VR_RunEnemyCount_Chains ()
 	// while(e)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// entity o = e.targetname != "" ? find(world, target, e.targetname) : world;
 		if (QI(QCPP_SNE(E(e)->targetname, QSTR(53425, ""))))
@@ -754,7 +776,7 @@ float VR_RunEnemyCount_Chains ()
 		// while(o) { uses = uses + 1; o = find(o, target, e.targetname); }
 		for (;;)
 		{
-			QCPP_LOOP(1);
+			frame.loop (1);
 			if (!o) break;
 			uses = uses + 1.0f;
 			o = QBUILTINI(qb::find, o, fld::target, QF(E(e)->targetname));
@@ -766,7 +788,7 @@ float VR_RunEnemyCount_Chains ()
 	// dprint(sprintf("vr_run_enemies_check: chains %g links, %g counter uses\n", links, uses));
 	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57224, "vr_run_enemies_check: chains %g links, %g counter uses\n"), links, uses));
 	// return links * 1000 + uses;
-	return QRET((links * 1000.0f) + uses);
+	return (links * 1000.0f) + uses;
 }
 } // namespace qc
 
