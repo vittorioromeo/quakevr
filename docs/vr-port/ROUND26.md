@@ -13261,3 +13261,16 @@ His answer to adrigreview's question: "Yes, level it".
   -> 3780. 12 -> 11 passed of 35 (the death guard: 18).
 - vr_adrigs_test 59/0. Screenshot (low-res, not committed): scratch/adclav_review.png (ad_rig_review: unchanged by
   this, the held pose doesn't read the neutral).
+
+## bs3headers: windows.h, immintrin.h, glm instantiations, vr_hands.hpp / vr_backend.hpp parse costs (branch agent/bs3headers, 2026-11-30)
+
+His words (2026-12-01): "new build time report, please look into it and see if we can optimize further". Build only.
+Details and numbers: BUILD_SPEED.md, "The intrinsics headers, the glm instantiations, vr_hands.hpp / vr_backend.hpp"
+and the bs3headers line under "windows.h behind vr_platform.h".
+- windows.h x36 -> x31 (plat::spawn for the three process spawners, plat::resolveIpv4 for vr_netlookup, net_defs.h's
+  own sys_socket_t for net_loop.c); immintrin.h x16 -> x12 (vr_ao, vr_sha256, vr_findradius on clang's builtins:
+  objects identical); the glm classes and operators instantiated once in the VR PCH (~5.5 s of instantiations -> 0.2);
+  vr_hands.hpp 27 -> 9 ms a file, vr_backend.hpp 36 -> 6 ms.
+- Behaviour unchanged by design: the spawners' Win32 calls moved as they were (relight: log file, job object, below
+  normal, no window; the motion child: this exe, two env switches, no activate; Blender: detached in its folder). Not
+  run in a test here (build only); the relight batch, the motion review's Re-evaluate and Edit in Blender exercise them.
