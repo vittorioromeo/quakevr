@@ -6,6 +6,7 @@
 #include "decls/vr_stealth.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -19,6 +20,15 @@ namespace qb
 {
 constexpr int monstergroupget = 165;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_FoeGrab_Size = 2239;
+constexpr int VR_FoeGrab_Strength = 2240;
+constexpr int VR_FoeGrab_Taken = 2241;
+constexpr int VR_FoeGrab_Released = 2242;
+} // namespace fnum
+using game::FnFrame;
 } // namespace
 
 namespace qc
@@ -27,7 +37,8 @@ namespace qc
 // vr_foegrab.qc:15
 float VR_FoeGrab_Size (int m)
 {
-	QCPP_ENTERF(2239, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_FoeGrab_Size, 5);
 	float mass;
 	int c;
 	// string c = m.classname;
@@ -36,7 +47,7 @@ float VR_FoeGrab_Size (int m)
 	if (QCPP_SEQ(c, QSTR(53653, "monster_shalrath")) || QCPP_SEQ(c, QSTR(53774, "monster_super_wrath")))
 	{
 		// return 2; // (a vore stands as tall as an ogre, and roots itself)
-		return QRET(2.0f);
+		return 2.0f;
 	}
 	// float mass = VR_Grapple_MonsterMass(m);
 	mass = qc::VR_Grapple_MonsterMass(m);
@@ -44,22 +55,23 @@ float VR_FoeGrab_Size (int m)
 	if (mass <= 150.0f)
 	{
 		// return 0;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if(mass <= 300)
 	if (mass <= 300.0f)
 	{
 		// return 1;
-		return QRET(1.0f);
+		return 1.0f;
 	}
 	// return 2;
-	return QRET(2.0f);
+	return 2.0f;
 }
 
 // vr_foegrab.qc:34
 float VR_FoeGrab_Strength (int m, float, float)
 {
-	QCPP_ENTERF(2240, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_FoeGrab_Strength, 3);
 	float s, own, light, heavy, size, ternary, ternary_77508, t0;
 	// float own = monstergroupget(m, MGP_HOLD); // (its monster group's, Combat > Monster Groups; below 0: as below)
 	own = QBUILTINF(qb::monstergroupget, m, G->VR_MELEE_JUMP_);
@@ -114,13 +126,14 @@ float VR_FoeGrab_Strength (int m, float, float)
 		}
 	}
 	F(OFS_RETURN) = qbi::max_(0.0f, s);
-	return QRET(qbi::min_(1.0f, F(OFS_RETURN)));
+	return qbi::min_(1.0f, F(OFS_RETURN));
 }
 
 // vr_foegrab.qc:59
 float VR_FoeGrab_Taken (int m, float xHand, float)
 {
-	QCPP_ENTERF(2241, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_FoeGrab_Taken, 2);
 	float t1 = F(77503); // (read before written on a path: the VM's slot)
 	int t0;
 	// VR_Haptic_GrabFoe(xHand);
@@ -154,20 +167,20 @@ float VR_FoeGrab_Taken (int m, float xHand, float)
 		qc::VR_Stealth_Spot(m, G->self);
 	}
 	// return 0;
-	return QRET(0.0f);
+	return 0.0f;
 }
 
 // vr_foegrab.qc:75
 float VR_FoeGrab_Released (int, float xHand, float xWhy)
 {
-	QCPP_ENTERF(2242, 4);
+	const FnFrame frame (fnum::VR_FoeGrab_Released, 4);
 	// if(xWhy == 1 || xWhy == 2)
 	if ((xWhy == 1.0f) || (xWhy == 2.0f))
 	{
 		// VR_Haptic_FoeTorn(xHand); // torn from the hand
 		qc::VR_Haptic_FoeTorn(xHand);
 		// return 0;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// else if(xWhy == 4 || xWhy == 5)
 	if ((xWhy == 4.0f) || (xWhy == 5.0f))
@@ -176,7 +189,7 @@ float VR_FoeGrab_Released (int, float xHand, float xWhy)
 		qc::VR_Haptic_FoeDown(xHand);
 	}
 	// return 0;
-	return QRET(0.0f);
+	return 0.0f;
 }
 } // namespace qc
 

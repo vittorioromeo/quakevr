@@ -8,6 +8,7 @@
 #include "decls/vr_wpnholster.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -18,33 +19,6 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int wi_adup = 716;
-constexpr int weaponmodel = 51;
-constexpr int weaponmodel2 = 126;
-constexpr int holsterweapon0 = 141;
-constexpr int holsterweaponflags0 = 153;
-constexpr int holsterweaponinst0 = 131;
-constexpr int holsterweaponmodel0 = 147;
-constexpr int holsterweapon1 = 142;
-constexpr int holsterweaponflags1 = 154;
-constexpr int holsterweaponinst1 = 132;
-constexpr int holsterweaponmodel1 = 148;
-constexpr int holsterweapon2 = 143;
-constexpr int holsterweaponflags2 = 155;
-constexpr int holsterweaponinst2 = 133;
-constexpr int holsterweaponmodel2 = 149;
-constexpr int holsterweapon3 = 144;
-constexpr int holsterweaponflags3 = 156;
-constexpr int holsterweaponinst3 = 134;
-constexpr int holsterweaponmodel3 = 150;
-constexpr int holsterweapon4 = 145;
-constexpr int holsterweaponflags4 = 157;
-constexpr int holsterweaponinst4 = 135;
-constexpr int holsterweaponmodel4 = 151;
-constexpr int holsterweapon5 = 146;
-constexpr int holsterweaponflags5 = 158;
-constexpr int holsterweaponinst5 = 136;
-constexpr int holsterweaponmodel5 = 152;
 constexpr int classname = 28;
 } // namespace fld
 namespace qb
@@ -58,6 +32,24 @@ constexpr int precache_model = 19;
 constexpr int find = 17;
 constexpr int localcmd = 39;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_LMTest_Installed = 19721;
+constexpr int VR_LMTest_Canon = 19722;
+constexpr int VR_LMTest_Count = 19723;
+constexpr int VR_LMTest_Item = 19724;
+constexpr int VR_LMTest_ItemName = 19725;
+constexpr int VR_LMTest_ItemModel = 19726;
+constexpr int VR_LMTest_Put = 19727;
+constexpr int VR_LMTest_Slot = 19728;
+constexpr int VR_LMTest_SetBatch = 19729;
+constexpr int VR_LMTest_CheckBatch = 19730;
+constexpr int VR_LMTest_Start = 19731;
+constexpr int VR_LMTest_Frame = 19732;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -66,14 +58,15 @@ namespace qc
 // vr_load_models_test.qc:24
 float VR_LMTest_Installed (int m)
 {
-	QCPP_ENTERF(19721, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_LMTest_Installed, 2);
 	float n, i;
 	bool t0;
 	// if(m == "")
 	if (QCPP_SEQ(m, QSTR(53425, "")))
 	{
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// float n = strlen(m);
 	n = QBUILTINF(qb::strlen, m);
@@ -81,26 +74,27 @@ float VR_LMTest_Installed (int m)
 	i = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(i < n)) break;
 		// if(str2chr(m, i) == 35) // '#'
 		t0 = QBUILTINF(qb::str2chr, m, i) == 35.0f;
 		if (t0)
 		{
 			// return fileexists(substring(m, 0, i));
-			return QRET(QBUILTINF(qb::fileexists, QBUILTINF(qb::substring, m, 0.0f, i)));
+			return QBUILTINF(qb::fileexists, QBUILTINF(qb::substring, m, 0.0f, i));
 		}
 		// }
 		i = i + 1.0f;
 	}
 	// return fileexists(m);
-	return QRET(QBUILTINF(qb::fileexists, m));
+	return QBUILTINF(qb::fileexists, m);
 }
 
 // vr_load_models_test.qc:43
 float VR_LMTest_Canon (float k)
 {
-	QCPP_ENTERF(19722, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_LMTest_Canon, 4);
 	float row, t0;
 	bool t1;
 	// vr_lm_flags = 0;
@@ -116,7 +110,7 @@ float VR_LMTest_Canon (float k)
 		if (G->vr_lm_wid == 24.0f)
 		{
 			// return FALSE; // (gone: an older save's, the centurion's)
-			return QRET(0.0f);
+			return 0.0f;
 		}
 		// if(VR_IsADGun(vr_lm_wid) && !VR_ADGun_Available())
 		t0 = qc::VR_IsADGun(G->vr_lm_wid);
@@ -128,10 +122,10 @@ float VR_LMTest_Canon (float k)
 		if (t0 && t1)
 		{
 			// return FALSE;
-			return QRET(0.0f);
+			return 0.0f;
 		}
 		// return VR_LMTest_Installed(WeaponIdToModel(vr_lm_wid, 0));
-		return QRET(qc::VR_LMTest_Installed(QI(QF(qc::WeaponIdToModel(G->vr_lm_wid, 0.0f)))));
+		return qc::VR_LMTest_Installed(QI(QF(qc::WeaponIdToModel(G->vr_lm_wid, 0.0f))));
 	}
 	// if(k < WID_LAST + VR_ADMELEE_LAST)
 	if (k < 42.0f)
@@ -140,14 +134,14 @@ float VR_LMTest_Canon (float k)
 		if (!QI(G->vr_ad_data))
 		{
 			// return FALSE;
-			return QRET(0.0f);
+			return 0.0f;
 		}
 		// vr_lm_wid = WID_SWORD;
 		G->vr_lm_wid = 13.0f;
 		// vr_lm_flags = VR_ADMelee_Flags(k - WID_LAST + 1);
 		G->vr_lm_flags = qc::VR_ADMelee_Flags((k - 31.0f) + 1.0f);
 		// return VR_LMTest_Installed(WeaponIdToModel(vr_lm_wid, vr_lm_flags));
-		return QRET(qc::VR_LMTest_Installed(QI(QF(qc::WeaponIdToModel(G->vr_lm_wid, G->vr_lm_flags)))));
+		return qc::VR_LMTest_Installed(QI(QF(qc::WeaponIdToModel(G->vr_lm_wid, G->vr_lm_flags))));
 	}
 	// float row = k - WID_LAST - VR_ADMELEE_LAST;
 	row = (k - 31.0f) - G->IID_WETSUIT_;
@@ -155,20 +149,20 @@ float VR_LMTest_Canon (float k)
 	if ((!G->vr_ad_data) || (row >= 3.0f))
 	{
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// vr_lm_wid = AD_UPGRADES[row].wid;
 	G->vr_lm_wid = (qc::ArrayGet_AD_UPGRADES(row * 7.0f), F(OFS_RETURN));
 	// vr_lm_up = AD_UPGRADES[row].upgrade;
 	G->vr_lm_up = (qc::ArrayGet_AD_UPGRADES((row * 7.0f) + 1.0f), F(OFS_RETURN));
 	// return VR_LMTest_Installed(AD_UPGRADES[row].vrmodel);
-	return QRET(qc::VR_LMTest_Installed(QI((qc::ArrayGet_AD_UPGRADES((row * 7.0f) + 2.0f), F(OFS_RETURN)))));
+	return qc::VR_LMTest_Installed(QI((qc::ArrayGet_AD_UPGRADES((row * 7.0f) + 2.0f), F(OFS_RETURN))));
 }
 
 // vr_load_models_test.qc:80
 float VR_LMTest_Count ()
 {
-	QCPP_ENTERF(19723, 2);
+	const FnFrame frame (fnum::VR_LMTest_Count, 2);
 	float n, k;
 	// float n = 0;
 	n = 0.0f;
@@ -176,7 +170,7 @@ float VR_LMTest_Count ()
 	k = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(k < 45.0f)) break;
 		// n += VR_LMTest_Canon(k);
 		n = n + qc::VR_LMTest_Canon(k);
@@ -184,13 +178,13 @@ float VR_LMTest_Count ()
 		k = k + 1.0f;
 	}
 	// return n;
-	return QRET(n);
+	return n;
 }
 
 // vr_load_models_test.qc:91
 void VR_LMTest_Item (float i)
 {
-	QCPP_ENTERF(19724, 2);
+	const FnFrame frame (fnum::VR_LMTest_Item, 2);
 	float seen, k;
 	bool t0;
 	// float seen = 0;
@@ -199,7 +193,7 @@ void VR_LMTest_Item (float i)
 	k = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(k < 45.0f)) break;
 		// if(VR_LMTest_Canon(k))
 		t0 = qc::VR_LMTest_Canon(k) != 0.0f;
@@ -209,7 +203,7 @@ void VR_LMTest_Item (float i)
 			if (seen == i)
 			{
 				// return;
-				QCPP_LEAVE(); return;
+				return;
 			}
 			// seen++;
 			seen = seen + 1.0f;
@@ -218,13 +212,13 @@ void VR_LMTest_Item (float i)
 		k = k + 1.0f;
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_load_models_test.qc:107
 int VR_LMTest_ItemName ()
 {
-	QCPP_ENTERF(19725, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_LMTest_ItemName, 3);
 	int s;
 	// string s = sprintf("%g", vr_lm_wid);
 	s = QBUILTINI(qb::sprintf, QSTR(54991, "%g"), G->vr_lm_wid);
@@ -240,13 +234,14 @@ int VR_LMTest_ItemName ()
 		s = QBUILTINI(qb::sprintf, QSTR(70877, "%s/upgrade %g"), s, G->vr_lm_up);
 	}
 	// return s;
-	return QRET(s);
+	return s;
 }
 
 // vr_load_models_test.qc:116
 int VR_LMTest_ItemModel ()
 {
-	QCPP_ENTERF(19726, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_LMTest_ItemModel, 2);
 	float t0;
 	int ternary;
 	// return vr_lm_up ? AD_VRModelName(vr_lm_wid) : WeaponIdToModel(vr_lm_wid, vr_lm_flags);
@@ -254,16 +249,17 @@ int VR_LMTest_ItemModel ()
 	{
 		t0 = QF(qc::AD_VRModelName(G->vr_lm_wid));
 		ternary = QI(t0);
-		return QRET(ternary);
+		return ternary;
 	}
 	ternary = qc::WeaponIdToModel(G->vr_lm_wid, G->vr_lm_flags);
-	return QRET(ternary);
+	return ternary;
 }
 
 // vr_load_models_test.qc:123
 void VR_LMTest_Put (int p, float s)
 {
-	QCPP_ENTERF(19727, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_LMTest_Put, 2);
 	float clip, hand, ternary;
 	int m, inst;
 	// VR_ADGun_Placed(vr_lm_wid);
@@ -295,81 +291,81 @@ void VR_LMTest_Put (int p, float s)
 		qc::VRGiveEntWeapon(p, hand, G->vr_lm_wid, G->vr_lm_flags, clip);
 		// VRGetEntWeaponInst(p, hand).wi_adup = vr_lm_up;
 		I(OFS_RETURN) = qc::VRGetEntWeaponInst(p, hand);
-		QSETF(I(OFS_RETURN), fld::wi_adup, 638422, G->vr_lm_up);
+		Ent (I(OFS_RETURN)).set (&qfields::wi_adup, G->vr_lm_up);
 		// VR_Scene_HoldGiven(p, hand); // (held, its grip unpressed: the mock's hands grip nothing)
 		qc::VR_Scene_HoldGiven(p, hand);
 		// if(hand == cVR_MainHand) p.weaponmodel = m; else p.weaponmodel2 = m;
 		if (hand == G->TRUE_)
 		{
-			QSETI(p, fld::weaponmodel, 638429, m);
+			Ent (p).set (&qfields::weaponmodel, m);
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(hand == cVR_MainHand) p.weaponmodel = m; else p.weaponmodel2 = m;
-		QSETI(p, fld::weaponmodel2, 638432, m);
+		Ent (p).set (&qfields::weaponmodel2, m);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// entity inst = WeaponInst_New(clip);
 	inst = qc::WeaponInst_New(clip);
 	// inst.wi_adup = vr_lm_up;
-	QSETF(inst, fld::wi_adup, 638438, G->vr_lm_up);
+	Ent (inst).set (&qfields::wi_adup, G->vr_lm_up);
 	// if(s == 2) { p.holsterweapon0 = vr_lm_wid; p.holsterweaponflags0 = vr_lm_flags; p.holsterweaponinst0 = inst; p.holsterweaponmodel0 = m; }
 	if (s == 2.0f)
 	{
-		QSETF(p, fld::holsterweapon0, 638442, G->vr_lm_wid);
-		QSETF(p, fld::holsterweaponflags0, 638444, G->vr_lm_flags);
-		QSETI(p, fld::holsterweaponinst0, 638446, inst);
-		QSETI(p, fld::holsterweaponmodel0, 638448, m);
+		Ent (p).set (&qfields::holsterweapon0, G->vr_lm_wid);
+		Ent (p).set (&qfields::holsterweaponflags0, G->vr_lm_flags);
+		Ent (p).set (&qfields::holsterweaponinst0, inst);
+		Ent (p).set (&qfields::holsterweaponmodel0, m);
 	}
 	// if(s == 3) { p.holsterweapon1 = vr_lm_wid; p.holsterweaponflags1 = vr_lm_flags; p.holsterweaponinst1 = inst; p.holsterweaponmodel1 = m; }
 	if (s == 3.0f)
 	{
-		QSETF(p, fld::holsterweapon1, 638452, G->vr_lm_wid);
-		QSETF(p, fld::holsterweaponflags1, 638454, G->vr_lm_flags);
-		QSETI(p, fld::holsterweaponinst1, 638456, inst);
-		QSETI(p, fld::holsterweaponmodel1, 638458, m);
+		Ent (p).set (&qfields::holsterweapon1, G->vr_lm_wid);
+		Ent (p).set (&qfields::holsterweaponflags1, G->vr_lm_flags);
+		Ent (p).set (&qfields::holsterweaponinst1, inst);
+		Ent (p).set (&qfields::holsterweaponmodel1, m);
 	}
 	// if(s == 4) { p.holsterweapon2 = vr_lm_wid; p.holsterweaponflags2 = vr_lm_flags; p.holsterweaponinst2 = inst; p.holsterweaponmodel2 = m; }
 	if (s == 4.0f)
 	{
-		QSETF(p, fld::holsterweapon2, 638462, G->vr_lm_wid);
-		QSETF(p, fld::holsterweaponflags2, 638464, G->vr_lm_flags);
-		QSETI(p, fld::holsterweaponinst2, 638466, inst);
-		QSETI(p, fld::holsterweaponmodel2, 638468, m);
+		Ent (p).set (&qfields::holsterweapon2, G->vr_lm_wid);
+		Ent (p).set (&qfields::holsterweaponflags2, G->vr_lm_flags);
+		Ent (p).set (&qfields::holsterweaponinst2, inst);
+		Ent (p).set (&qfields::holsterweaponmodel2, m);
 	}
 	// if(s == 5) { p.holsterweapon3 = vr_lm_wid; p.holsterweaponflags3 = vr_lm_flags; p.holsterweaponinst3 = inst; p.holsterweaponmodel3 = m; }
 	if (s == 5.0f)
 	{
-		QSETF(p, fld::holsterweapon3, 638472, G->vr_lm_wid);
-		QSETF(p, fld::holsterweaponflags3, 638474, G->vr_lm_flags);
-		QSETI(p, fld::holsterweaponinst3, 638476, inst);
-		QSETI(p, fld::holsterweaponmodel3, 638478, m);
+		Ent (p).set (&qfields::holsterweapon3, G->vr_lm_wid);
+		Ent (p).set (&qfields::holsterweaponflags3, G->vr_lm_flags);
+		Ent (p).set (&qfields::holsterweaponinst3, inst);
+		Ent (p).set (&qfields::holsterweaponmodel3, m);
 	}
 	// if(s == 6) { p.holsterweapon4 = vr_lm_wid; p.holsterweaponflags4 = vr_lm_flags; p.holsterweaponinst4 = inst; p.holsterweaponmodel4 = m; }
 	if (s == 6.0f)
 	{
-		QSETF(p, fld::holsterweapon4, 638482, G->vr_lm_wid);
-		QSETF(p, fld::holsterweaponflags4, 638484, G->vr_lm_flags);
-		QSETI(p, fld::holsterweaponinst4, 638486, inst);
-		QSETI(p, fld::holsterweaponmodel4, 638488, m);
+		Ent (p).set (&qfields::holsterweapon4, G->vr_lm_wid);
+		Ent (p).set (&qfields::holsterweaponflags4, G->vr_lm_flags);
+		Ent (p).set (&qfields::holsterweaponinst4, inst);
+		Ent (p).set (&qfields::holsterweaponmodel4, m);
 	}
 	// if(s == 7) { p.holsterweapon5 = vr_lm_wid; p.holsterweaponflags5 = vr_lm_flags; p.holsterweaponinst5 = inst; p.holsterweaponmodel5 = m; }
 	if (s == 7.0f)
 	{
-		QSETF(p, fld::holsterweapon5, 638492, G->vr_lm_wid);
-		QSETF(p, fld::holsterweaponflags5, 638494, G->vr_lm_flags);
-		QSETI(p, fld::holsterweaponinst5, 638496, inst);
-		QSETI(p, fld::holsterweaponmodel5, 638498, m);
+		Ent (p).set (&qfields::holsterweapon5, G->vr_lm_wid);
+		Ent (p).set (&qfields::holsterweaponflags5, G->vr_lm_flags);
+		Ent (p).set (&qfields::holsterweaponinst5, inst);
+		Ent (p).set (&qfields::holsterweaponmodel5, m);
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_load_models_test.qc:153
 void VR_LMTest_Slot (int p, float s)
 {
-	QCPP_ENTERF(19728, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_LMTest_Slot, 2);
 	// if(s == 0) { vr_lm_got_wid = p.weapon; vr_lm_got_model = p.weaponmodel; }
 	if (s == 0.0f)
 	{
@@ -419,19 +415,19 @@ void VR_LMTest_Slot (int p, float s)
 		G->vr_lm_got_model = E(p)->holsterweaponmodel5;
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_load_models_test.qc:166
 void VR_LMTest_SetBatch (int p, float b)
 {
-	QCPP_ENTERF(19729, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_LMTest_SetBatch, 1);
 	float s;
 	// for(float s = 0; s < VR_LM_SLOTS; s++)
 	s = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(s < 8.0f)) break;
 		// VR_LMTest_Item(mod(b + s, vr_lm_n));
 		qc::VR_LMTest_Item(qc::mod(b + s, G->vr_lm_n));
@@ -443,20 +439,20 @@ void VR_LMTest_SetBatch (int p, float b)
 	// AD_SyncWeaponModels(p); // (the upgraded ones drawn as themselves: their "#vr" models made and precached)
 	qc::AD_SyncWeaponModels(p);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_load_models_test.qc:176
 void VR_LMTest_CheckBatch (int p, float b)
 {
-	QCPP_ENTERF(19730, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_LMTest_CheckBatch, 1);
 	float s, ok;
 	int want;
 	// for(float s = 0; s < VR_LM_SLOTS; s++)
 	s = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(s < 8.0f)) break;
 		// VR_LMTest_Item(mod(b + s, vr_lm_n));
 		qc::VR_LMTest_Item(qc::mod(b + s, G->vr_lm_n));
@@ -484,13 +480,13 @@ void VR_LMTest_CheckBatch (int p, float b)
 		s = s + 1.0f;
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_load_models_test.qc:197
 void VR_LMTest_Start ()
 {
-	QCPP_ENTERF(19731, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_LMTest_Start, 3);
 	float i;
 	int names;
 	// VR_Test_BeginFlags("loadmodels", VR_TEST_LOUD);
@@ -503,7 +499,7 @@ void VR_LMTest_Start ()
 	i = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(i < G->vr_lm_n)) break;
 		// VR_LMTest_Item(i);
 		qc::VR_LMTest_Item(i);
@@ -523,7 +519,7 @@ void VR_LMTest_Start ()
 		// VR_Test_Verdict();
 		qc::VR_Test_Verdict();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// vr_lm_active = TRUE;
 	G->vr_lm_active = G->TRUE_;
@@ -534,19 +530,19 @@ void VR_LMTest_Start ()
 	// vr_lm_frames = 0;
 	G->vr_lm_frames = 0.0f;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_load_models_test.qc:221
 void VR_LMTest_Frame ()
 {
-	QCPP_ENTERF(19732, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_LMTest_Frame, 3);
 	int p;
 	// if(!vr_lm_active || vr_lm_wait)
 	if ((!G->vr_lm_active) || G->vr_lm_wait)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// entity p = VR_Player();
 	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
@@ -554,7 +550,7 @@ void VR_LMTest_Frame ()
 	if (p == G->world)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// vr_lm_frames++;
 	G->vr_lm_frames = G->vr_lm_frames + 1.0f;
@@ -562,7 +558,7 @@ void VR_LMTest_Frame ()
 	if (G->vr_lm_frames < 3.0f)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// vr_lm_frames = 0;
 	G->vr_lm_frames = 0.0f;
@@ -582,7 +578,7 @@ void VR_LMTest_Frame ()
 		// VR_Test_Verdict();
 		qc::VR_Test_Verdict();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// VR_LMTest_SetBatch(p, vr_lm_batch);
 	qc::VR_LMTest_SetBatch(p, G->vr_lm_batch);
@@ -591,7 +587,6 @@ void VR_LMTest_Frame ()
 	// localcmd("save qvr_loadmodels\nload qvr_loadmodels\n");
 	QBUILTIN(qb::localcmd, QSTR(70882, "save qvr_loadmodels\nload qvr_loadmodels\n"));
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

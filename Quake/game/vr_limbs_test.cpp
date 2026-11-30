@@ -10,6 +10,7 @@
 #include "decls/weapons.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -21,11 +22,8 @@ namespace g
 namespace fld
 {
 constexpr int classname = 28;
-constexpr int angles = 19;
-constexpr int fixangle = 69;
 constexpr int movetype = 8;
 constexpr int velocity = 16;
-constexpr int avelocity = 22;
 constexpr int vr_rigid = 348;
 constexpr int vr_spin = 351;
 constexpr int nextthink = 46;
@@ -58,6 +56,23 @@ constexpr int pointcontents = 36;
 constexpr int limbmodel = 185;
 constexpr int cvar_set = 49;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_Limb_TestCount = 3513;
+constexpr int VR_Limb_TestSmallGibs = 3514;
+constexpr int VR_Limb_TestFountains = 3515;
+constexpr int VR_Limb_TestTarget = 3516;
+constexpr int VR_Limb_TestBone = 3517;
+constexpr int VR_Limb_TestLookAtCut = 3518;
+constexpr int VR_Limb_TestReport = 3519;
+constexpr int VR_TestCut_Frame = 3521;
+constexpr int VR_TestCut = 3522;
+constexpr int VR_Limb_TestFrame = 3523;
+constexpr int VR_Gore_TestCrowd = 3524;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -66,7 +81,8 @@ namespace qc
 // vr_limbs_test.qc:25
 float VR_Limb_TestCount ()
 {
-	QCPP_ENTERF(3513, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Limb_TestCount, 5);
 	float n;
 	int e;
 	// float n = 0;
@@ -75,7 +91,7 @@ float VR_Limb_TestCount ()
 	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(57281, "vr_limb"));
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// n++;
 		n = n + 1.0f;
@@ -83,13 +99,14 @@ float VR_Limb_TestCount ()
 		e = QBUILTINI(qb::find, e, fld::classname, QSTR(57281, "vr_limb"));
 	}
 	// return n;
-	return QRET(n);
+	return n;
 }
 
 // vr_limbs_test.qc:35
 float VR_Limb_TestSmallGibs ()
 {
-	QCPP_ENTERF(3514, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Limb_TestSmallGibs, 5);
 	float n;
 	int e;
 	// float n = 0;
@@ -98,7 +115,7 @@ float VR_Limb_TestSmallGibs ()
 	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(55205, "vr_smallgib"));
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// n++;
 		n = n + 1.0f;
@@ -106,13 +123,14 @@ float VR_Limb_TestSmallGibs ()
 		e = QBUILTINI(qb::find, e, fld::classname, QSTR(55205, "vr_smallgib"));
 	}
 	// return n;
-	return QRET(n);
+	return n;
 }
 
 // vr_limbs_test.qc:47
 float VR_Limb_TestFountains ()
 {
-	QCPP_ENTERF(3515, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Limb_TestFountains, 5);
 	float n, ternary;
 	int e;
 	// float n = 0;
@@ -121,7 +139,7 @@ float VR_Limb_TestFountains ()
 	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(51828, "vr_decap_fountain"));
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// n = n + (e.vr_limb_bone >= 0 ? 1 : 0);
 		if (E(e)->vr_limb_bone >= 0.0f)
@@ -137,13 +155,15 @@ float VR_Limb_TestFountains ()
 		e = QBUILTINI(qb::find, e, fld::classname, QSTR(51828, "vr_decap_fountain"));
 	}
 	// return n;
-	return QRET(n);
+	return n;
 }
 
 // vr_limbs_test.qc:58
 int VR_Limb_TestTarget (float xLive)
 {
-	QCPP_ENTERF(3516, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Limb_TestTarget, 5);
+	const Ent self = game::self ();
 	float t2 = F(82834); // (read before written on a path: the VM's slot)
 	float bestDist, ternary, d, t0, t1;
 	int best, e;
@@ -163,7 +183,7 @@ int VR_Limb_TestTarget (float xLive)
 	e = QBUILTINI(qb::nextent, G->world);
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// if(!(e.flags & FL_MONSTER) || e.vr_gib || (xLive == 1 && e.health <= 0) || (xLive == 0 && e.health > 0) ||
 		t1 = E(e)->vr_gib;
@@ -206,7 +226,7 @@ int VR_Limb_TestTarget (float xLive)
 		}
 		else
 		{
-			d = qbi::vlen(E(e)->origin - E(G->self)->origin);
+			d = qbi::vlen(E(e)->origin - self->origin);
 			// if(d < bestDist)
 			if (d < bestDist)
 			{
@@ -220,13 +240,14 @@ int VR_Limb_TestTarget (float xLive)
 		e = QBUILTINI(qb::nextent, e);
 	}
 	// return best;
-	return QRET(best);
+	return best;
 }
 
 // vr_limbs_test.qc:81
 float VR_Limb_TestBone (int m)
 {
-	QCPP_ENTERF(3517, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Limb_TestBone, 2);
 	float top, all, b, c, t0;
 	bool t1;
 	// float top = VR_Limb_TopJoints(m);
@@ -237,7 +258,7 @@ float VR_Limb_TestBone (int m)
 	b = 1.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(b < 24.0f)) break;
 		// if(top & VR_Limb_Bit(b))
 		t0 = (float)((int)top & (int)qc::VR_Limb_Bit(b));
@@ -247,7 +268,7 @@ float VR_Limb_TestBone (int m)
 			c = b + 1.0f;
 			for (;;)
 			{
-				QCPP_LOOP(2);
+				frame.loop (2);
 				if (!(c < 24.0f)) break;
 				// if((all & VR_Limb_Bit(c)) && ragdolllimbs(m, 5, c) == b)
 				t0 = (float)((int)all & (int)qc::VR_Limb_Bit(c));
@@ -259,49 +280,51 @@ float VR_Limb_TestBone (int m)
 				if (t0 && t1)
 				{
 					// return c;
-					return QRET(c);
+					return c;
 				}
 				// }
 				c = c + 1.0f;
 			}
 			// return b;
-			return QRET(b);
+			return b;
 		}
 		// }
 		b = b + 1.0f;
 	}
 	// return -1;
-	return QRET(-1.0f);
+	return -1.0f;
 }
 
 // vr_limbs_test.qc:106
 void VR_Limb_TestLookAtCut (float xTest)
 {
-	QCPP_ENTERF(3518, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Limb_TestLookAtCut, 3);
+	const Ent self = game::self ();
 	float t7 = F(82832); // (read before written on a path: the VM's slot)
 	float stumps, ternary_77514, b, k, ternary_77517, ternary_77527, ternary_77528, bestDot, d, t0;
 	int m, h;
 	glm::vec3 ternary, fwd, eye, ternary_77509, at, out, face, best, ang, v0;
 	// makevectors(self.headpos != '0 0 0' ? self.v_viewangle : self.v_angle); // (where you look: your head, not your aim)
-	if (qvne(E(G->self)->headpos, glm::vec3(0.0f, 0.0f, 0.0f)))
+	if (qvne(self->headpos, glm::vec3(0.0f, 0.0f, 0.0f)))
 	{
-		ternary = E(G->self)->v_viewangle;
+		ternary = self->v_viewangle;
 	}
 	else
 	{
-		ternary = E(G->self)->v_angle;
+		ternary = self->v_angle;
 	}
 	QBUILTIN(qb::makevectors, ternary);
 	// vector fwd = v_forward;
 	fwd = G->v_forward;
 	// vector eye = self.headpos != '0 0 0' ? self.headpos : self.origin + self.view_ofs;
-	if (qvne(E(G->self)->headpos, glm::vec3(0.0f, 0.0f, 0.0f)))
+	if (qvne(self->headpos, glm::vec3(0.0f, 0.0f, 0.0f)))
 	{
-		ternary_77509 = E(G->self)->headpos;
+		ternary_77509 = self->headpos;
 	}
 	else
 	{
-		ternary_77509 = E(G->self)->origin + E(G->self)->view_ofs;
+		ternary_77509 = self->origin + self->view_ofs;
 	}
 	eye = ternary_77509;
 	// if(xTest == 39)
@@ -331,7 +354,7 @@ void VR_Limb_TestLookAtCut (float xTest)
 		k = 1.0f;
 		for (;;)
 		{
-			QCPP_LOOP(4);
+			frame.loop (4);
 			if (!((k < 24.0f) && (b < 0.0f))) break;
 			// b = (stumps & VR_Limb_Bit(k)) ? k : -1;
 			t0 = (float)((int)stumps & (int)qc::VR_Limb_Bit(k));
@@ -353,7 +376,7 @@ void VR_Limb_TestLookAtCut (float xTest)
 			// VR_Gore_Print("limbtest: 39 look: no corpse with a stump near\n");
 			qc::VR_Gore_Print(QSTR(58034, "limbtest: 39 look: no corpse with a stump near\n"));
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// vector at = ragdollcut(m, 4, b);
 		at = QBUILTINV(qb::ragdollcut, m, 4.0f, b);
@@ -362,13 +385,13 @@ void VR_Limb_TestLookAtCut (float xTest)
 		// vector face = '0 0 0';
 		face = glm::vec3(0.0f, 0.0f, 0.0f);
 		// face_x = (self.headpos != '0 0 0') ? self.v_viewangle_x : self.v_angle_x;
-		if (qvne(E(G->self)->headpos, glm::vec3(0.0f, 0.0f, 0.0f)))
+		if (qvne(self->headpos, glm::vec3(0.0f, 0.0f, 0.0f)))
 		{
-			ternary_77527 = E(G->self)->v_viewangle.x;
+			ternary_77527 = self->v_viewangle.x;
 		}
 		else
 		{
-			ternary_77527 = E(G->self)->v_angle.x;
+			ternary_77527 = self->v_angle.x;
 		}
 		face.x = ternary_77527;
 		// face_y = (fabs(out_x) + fabs(out_y) > 0.05) ? vectoyaw(out * -1) : self.v_angle_y;
@@ -381,30 +404,30 @@ void VR_Limb_TestLookAtCut (float xTest)
 		}
 		else
 		{
-			ternary_77528 = E(G->self)->v_angle.y;
+			ternary_77528 = self->v_angle.y;
 		}
 		face.y = ternary_77528;
 		// self.angles = '0 1 0' * face_y;
-		QSETV3(G->self, fld::angles, 238945, glm::vec3(0.0f, 1.0f, 0.0f) * face.y);
+		self.set (&qfields::angles, glm::vec3(0.0f, 1.0f, 0.0f) * face.y);
 		// self.fixangle = TRUE;
-		QSETF(G->self, fld::fixangle, 238947, G->TRUE_);
+		self.set (&qfields::fixangle, G->TRUE_);
 		// makevectors(face);
 		QBUILTIN(qb::makevectors, face);
 		// fwd = v_forward;
 		fwd = G->v_forward;
 		// self.movetype = MOVETYPE_NOCLIP;
-		QSETF(G->self, fld::movetype, 238952, G->FL_CLIENT_);
+		self.set (&qfields::movetype, G->FL_CLIENT_);
 		// self.velocity = '0 0 0';
-		QSETV3(G->self, fld::velocity, 238954, glm::vec3(0.0f, 0.0f, 0.0f));
+		self.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		// setorigin(self, at - fwd * 14 - (eye - self.origin));
-		QBUILTIN(qb::setorigin, G->self, (at - (fwd * 14.0f)) - (eye - E(G->self)->origin));
+		QBUILTIN(qb::setorigin, G->self, (at - (fwd * 14.0f)) - (eye - self->origin));
 		// b, at, ragdollcut(m, 5, b), ragdollcut(m, 5, b) * fwd * -1));
 		QBUILTIN(qb::ragdollcut, m, 5.0f, b);
 		v0 = QV(OFS_RETURN);
 		t0 = qdot(QBUILTINV(qb::ragdollcut, m, 5.0f, b), fwd);
 		qc::VR_Gore_Print(QI(QBUILTINF(qb::sprintf, QSTR(58035, "limbtest: 39 look at %s's stump (joint %g) at %v, facing %v ..."), QF(E(m)->classname), b, at, v0, t0 * -1.0f)));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// entity h = vr_limb_last;
 	h = G->vr_limb_last;
@@ -429,7 +452,7 @@ void VR_Limb_TestLookAtCut (float xTest)
 		// VR_Gore_Print("limbtest: 40 look: no limb thrown\n");
 		qc::VR_Gore_Print(QSTR(58036, "limbtest: 40 look: no limb thrown\n"));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// vector best = '0 0 0';
 	best = glm::vec3(0.0f, 0.0f, 0.0f);
@@ -441,13 +464,13 @@ void VR_Limb_TestLookAtCut (float xTest)
 	ang.x = -90.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(ang.x <= 90.0f)) break;
 		// for(ang_y = 0; ang_y < 360; ang_y = ang_y + 15)
 		ang.y = 0.0f;
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			frame.loop (2);
 			if (!(ang.y < 360.0f)) break;
 			// float d = normalize(modelpoint(h, ang, h.vr_limb_end)) * fwd * -1;
 			t0 = qdot(qbi::normalize(QBUILTINV(qb::modelpoint, h, ang, E(h)->vr_limb_end)), fwd);
@@ -467,19 +490,19 @@ void VR_Limb_TestLookAtCut (float xTest)
 		ang.x = ang.x + 15.0f;
 	}
 	// h.movetype = MOVETYPE_NONE;
-	QSETF(h, fld::movetype, 239028, 0.0f);
+	Ent (h).set (&qfields::movetype, 0.0f);
 	// h.velocity = '0 0 0';
-	QSETV3(h, fld::velocity, 239030, glm::vec3(0.0f, 0.0f, 0.0f));
+	Ent (h).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// h.avelocity = '0 0 0';
-	QSETV3(h, fld::avelocity, 239032, glm::vec3(0.0f, 0.0f, 0.0f));
+	Ent (h).set (&qfields::avelocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// h.vr_rigid = 0;
-	QSETF(h, fld::vr_rigid, 239034, 0.0f);
+	Ent (h).set (&qfields::vr_rigid, 0.0f);
 	// h.vr_spin = '0 0 0';
-	QSETV3(h, fld::vr_spin, 239036, glm::vec3(0.0f, 0.0f, 0.0f));
+	Ent (h).set (&qfields::vr_spin, glm::vec3(0.0f, 0.0f, 0.0f));
 	// h.nextthink = time + 120;
-	QSETF(h, fld::nextthink, 239039, G->time + 120.0f);
+	Ent (h).set (&qfields::nextthink, G->time + 120.0f);
 	// h.angles = best;
-	QSETV3(h, fld::angles, 239041, best);
+	Ent (h).set (&qfields::angles, best);
 	// setorigin(h, eye + fwd * 10 - modelpoint(h, best, h.vr_limb_end));
 	v0 = eye + (fwd * 10.0f);
 	v0 = v0 - QBUILTINV(qb::modelpoint, h, best, E(h)->vr_limb_end);
@@ -487,13 +510,13 @@ void VR_Limb_TestLookAtCut (float xTest)
 	// VR_Gore_Print(sprintf("limbtest: 40 look at %s's cap at %v (%.2f to the view)\n", h.model, eye + fwd * 10, bestDot));
 	qc::VR_Gore_Print(QI(QBUILTINF(qb::sprintf, QSTR(58037, "limbtest: 40 look at %s's cap at %v (%.2f to the view)\n"), QF(E(h)->model), eye + (fwd * 10.0f), bestDot)));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_limbs_test.qc:176
 void VR_Limb_TestReport (int m, int xWhat, float xCuts, float xPops, float xLimbs, float xFountains)
 {
-	QCPP_ENTERF(3519, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Limb_TestReport, 2);
 	float t0, t1, t2, t5;
 	int h;
 	glm::vec3 parts, ternary, v0;
@@ -531,7 +554,6 @@ void VR_Limb_TestReport (int m, int xWhat, float xCuts, float xPops, float xLimb
 		qc::VR_Gore_Print(QI(QBUILTINF(qb::sprintf, QSTR(58040, "limbtest: limb %s at %v, %.0f u/s, spin %.1f, gib %g rigid %..."), QF(E(h)->model), E(h)->origin, t0, F(OFS_RETURN), E(h)->vr_gib, E(h)->vr_rigid, E(h)->solid)));
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_limbs_test.qc:191
@@ -1752,7 +1774,8 @@ void VR_Limb_Test (float xTest)
 // vr_limbs_test.qc:688
 void VR_TestCut_Frame ()
 {
-	QCPP_ENTERF(3521, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_TestCut_Frame, 2);
 	float want;
 	int pl, oself;
 	// float want = cvar_hget(cvarh_vr_test_cut);
@@ -1761,7 +1784,7 @@ void VR_TestCut_Frame ()
 	if (want < 1.0f)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// cvar_set("vr_test_cut", "0");
 	QBUILTIN(qb::cvar_set, QSTR(53286, "vr_test_cut"), QSTR(53525, "0"));
@@ -1771,7 +1794,7 @@ void VR_TestCut_Frame ()
 	if (pl == G->world)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// entity oself = self;
 	oself = G->self;
@@ -1782,13 +1805,13 @@ void VR_TestCut_Frame ()
 	// self = oself;
 	G->self = oself;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_limbs_test.qc:707
 void VR_TestCut (float want)
 {
-	QCPP_ENTERF(3522, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_TestCut, 3);
 	float dead, n, ternary, ternary_77504, b, b2, ternary_77508, ternary_77509, ok, ternary_77514, t0;
 	int m, ternary_77505, ternary_77518, ternary_77519, ternary_77520;
 	glm::vec3 vel, at;
@@ -1828,7 +1851,7 @@ void VR_TestCut (float want)
 		}
 		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58089, "test cut: no %s monster with limbs near\n"), ternary_77505));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// float b = -1;
 	b = -1.0f;
@@ -1876,7 +1899,7 @@ void VR_TestCut (float want)
 		// bprint(sprintf("test cut: %s has no such limb (%g)\n", m.classname, n));
 		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58090, "test cut: %s has no such limb (%g)\n"), QF(E(m)->classname), n));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// makevectors('0 1 0' * self.v_angle_y);
 	QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * E(G->self)->v_angle.y);
@@ -1903,7 +1926,7 @@ void VR_TestCut (float want)
 	{
 		at = QBUILTINV(qb::limbplace, m, b, 3.0f);
 		// m.health = 1;
-		QSETF(m, fld::health, 240655, 1.0f);
+		Ent (m).set (&qfields::health, 1.0f);
 		// if(n == 8)
 		if (n == 8.0f)
 		{
@@ -1966,13 +1989,13 @@ void VR_TestCut (float want)
 	}
 	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58091, "test cut: %s (%s) at %v: %g joint %g%s: %s\n"), QF(E(m)->classname), ternary_77518, E(m)->origin, n, b, ternary_77519, ternary_77520));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_limbs_test.qc:768
 void VR_Limb_TestFrame ()
 {
-	QCPP_ENTERF(3523, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Limb_TestFrame, 1);
 	float ask;
 	int p, oself;
 	bool t0;
@@ -1984,7 +2007,7 @@ void VR_Limb_TestFrame ()
 	if (!QI(ask))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// cvar_set("vr_limb_test", "0");
 	QBUILTIN(qb::cvar_set, QSTR(52611, "vr_limb_test"), QSTR(53525, "0"));
@@ -1994,7 +2017,7 @@ void VR_Limb_TestFrame ()
 	if (p == G->world)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// entity oself = self;
 	oself = G->self;
@@ -2009,20 +2032,20 @@ void VR_Limb_TestFrame ()
 		// self = oself;
 		G->self = oself;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// VR_Limb_Test(ask);
 	qc::VR_Limb_Test(ask);
 	// self = oself;
 	G->self = oself;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_limbs_test.qc:797
 void VR_Gore_TestCrowd (float xTest, float xDecap)
 {
-	QCPP_ENTERF(3524, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Gore_TestCrowd, 2);
 	float t1 = F(82835); // (read before written on a path: the VM's slot)
 	float radius, cuts, pops, heads, headPops, n, t0;
 	int m, ternary;
@@ -2044,7 +2067,7 @@ void VR_Gore_TestCrowd (float xTest, float xDecap)
 	m = QBUILTINI(qb::nextent, G->world);
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!m) break;
 		// if(!(m.flags & FL_MONSTER) || vlen(m.origin - self.origin) > radius)
 		t0 = !(float)((int)E(m)->flags & (int)G->FL_MONSTER_);
@@ -2098,7 +2121,6 @@ void VR_Gore_TestCrowd (float xTest, float xDecap)
 	F(OFS_RETURN) = qc::VR_Limb_TestCount();
 	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58095, " popped %g; limbs lying %g\n"), t0, F(OFS_RETURN)));
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

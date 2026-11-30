@@ -7,6 +7,7 @@
 #include "decls/vr_armedgrunt_pose.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -18,10 +19,6 @@ constexpr int vr_agpc_rp0 = 46283;
 } // namespace g
 namespace fld
 {
-constexpr int vr_ag_kind = 864;
-constexpr int weapon = 50;
-constexpr int vr_ag_aimw = 4047;
-constexpr int owner = 95;
 } // namespace fld
 namespace qb
 {
@@ -34,6 +31,20 @@ constexpr int localcmd = 39;
 constexpr int cvar_set = 49;
 constexpr int remove = 14;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_AGPC_Want = 21591;
+constexpr int VR_AGPC_Code = 21592;
+constexpr int VR_AGPC_Name = 21593;
+constexpr int VR_AGPC_Class = 21594;
+constexpr int VR_AGPC_Rp = 21595;
+constexpr int VR_AGPC_KeyCmd = 21596;
+constexpr int VR_AGPC_PistolAim = 21597;
+constexpr int VR_AGPC_Frame = 21598;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -736,58 +747,60 @@ void ArrayGet_vr_agpc_rp0 (float __indexg)
 // vr_armedgrunt_posecat_test.qc:12
 float VR_AGPC_Want (float code)
 {
-	QCPP_ENTERF(21591, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AGPC_Want, 6);
 	bool t0;
 	// if(code == WID_AXE || code == WID_SWORD || code == WID_CROWBAR) { return VR_AGK_MELEE; }
 	t0 = (code == 2.0f) || (code == 13.0f);
 	if (t0 || (code == 17.0f))
 	{
-		return QRET(2.0f);
+		return 2.0f;
 	}
 	// if(code == WID_MJOLNIR || code == WID_SUPERAXE) { return VR_AGK_MELEE2; }
 	if ((code == 3.0f) || (code == 18.0f))
 	{
-		return QRET(3.0f);
+		return 3.0f;
 	}
 	// if(code == WID_CHAINSAW) { return VR_AGK_SAW; }
 	if (code == 14.0f)
 	{
-		return QRET(4.0f);
+		return 4.0f;
 	}
 	// if(code == WID_NAILPISTOL || code == WID_REVOLVER || code == WID_FLAREGUN) { return VR_AGK_PISTOL; }
 	t0 = (code == 29.0f) || (code == 31.0f);
 	if (t0 || (code == 30.0f))
 	{
-		return QRET(17.0f);
+		return 17.0f;
 	}
 	// if(code == WID_ROCKET_LAUNCHER || code == WID_ADROCKET) { return VR_AGK_PISTOL + 1; } // a shoulder launcher
 	if ((code == 10.0f) || (code == 20.0f))
 	{
-		return QRET(18.0f);
+		return 18.0f;
 	}
 	// if(code == WID_ADPYRO || code == WID_ADFUMIGATOR) { return VR_AGK_PISTOL + 2; }       // a sprayer
 	if ((code == 26.0f) || (code == 27.0f))
 	{
-		return QRET(19.0f);
+		return 19.0f;
 	}
 	// if(code == WID_LASER_CANNON) { return VR_AGK_PISTOL + 3; }
 	if (code == 12.0f)
 	{
-		return QRET(20.0f);
+		return 20.0f;
 	}
 	// if(code == VR_AG_CODE_WIDOWMAKER) { return VR_AGK_WIDOWMAKER; }
 	if (code == G->VR_AG_CODE_WIDOWMAKER_)
 	{
-		return QRET(21.0f);
+		return 21.0f;
 	}
 	// return VR_AGK_GUN; // (the rifles)
-	return QRET(1.0f);
+	return 1.0f;
 }
 
 // vr_armedgrunt_posecat_test.qc:27
 float VR_AGPC_Code (float i)
 {
-	QCPP_ENTERF(21592, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AGPC_Code, 2);
 	float ternary;
 	// if(i < 2) { return i == 0 ? WID_AXE : WID_MJOLNIR; }
 	if (i < 2.0f)
@@ -795,71 +808,73 @@ float VR_AGPC_Code (float i)
 		if (i == 0.0f)
 		{
 			ternary = 2.0f;
-			return QRET(ternary);
+			return ternary;
 		}
 		ternary = 3.0f;
-		return QRET(ternary);
+		return ternary;
 	}
 	// if(i <= 15) { return WID_SHOTGUN + (i - 2); }        // 4..17: shotgun .. crowbar
 	if (i <= 15.0f)
 	{
-		return QRET(4.0f + (i - 2.0f));
+		return 4.0f + (i - 2.0f);
 	}
 	// if(i == 16) { return WID_SUPERAXE; }
 	if (i == 16.0f)
 	{
-		return QRET(18.0f);
+		return 18.0f;
 	}
 	// if(i <= 20) { return WID_ADROCKET + (i - 17); }      // 20..23
 	if (i <= 20.0f)
 	{
-		return QRET(20.0f + (i - 17.0f));
+		return 20.0f + (i - 17.0f);
 	}
 	// if(i <= 27) { return WID_ADCENTURION + (i - 21); }   // 25..31
 	if (i <= 27.0f)
 	{
-		return QRET(25.0f + (i - 21.0f));
+		return 25.0f + (i - 21.0f);
 	}
 	// if(i == 28) { return VR_AG_CODE_WIDOWMAKER; }
 	if (i == 28.0f)
 	{
-		return QRET(G->VR_AG_CODE_WIDOWMAKER_);
+		return G->VR_AG_CODE_WIDOWMAKER_;
 	}
 	// if(i == 29) { return VR_AG_CODE_PLASMAGUN; }
 	if (i == 29.0f)
 	{
-		return QRET(G->VR_AG_CODE_PLASMAGUN_);
+		return G->VR_AG_CODE_PLASMAGUN_;
 	}
 	// return -1;
-	return QRET(-1.0f);
+	return -1.0f;
 }
 
 // vr_armedgrunt_posecat_test.qc:39
 int VR_AGPC_Name (float code)
 {
-	QCPP_ENTERF(21593, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AGPC_Name, 2);
 	// if(code == VR_AG_CODE_WIDOWMAKER) { return "Widowmaker"; }
 	if (code == G->VR_AG_CODE_WIDOWMAKER_)
 	{
-		return QRET(QSTR(70372, "Widowmaker"));
+		return QSTR(70372, "Widowmaker");
 	}
 	// if(code == VR_AG_CODE_PLASMAGUN) { return "Plasma Gun"; }
 	if (code == G->VR_AG_CODE_PLASMAGUN_)
 	{
-		return QRET(QSTR(68118, "Plasma Gun"));
+		return QSTR(68118, "Plasma Gun");
 	}
 	// return WeaponNameOf(code, 0);
-	return QRET(qc::WeaponNameOf(code, 0.0f));
+	return qc::WeaponNameOf(code, 0.0f);
 }
 
 // vr_armedgrunt_posecat_test.qc:50
 float VR_AGPC_Class (float kind, float code)
 {
-	QCPP_ENTERF(21594, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AGPC_Class, 4);
 	float ternary;
 	glm::vec3 h;
 	// vr_agpc_g.vr_ag_kind = kind;
-	QSETF(G->vr_agpc_g, fld::vr_ag_kind, 766936, kind);
+	Ent (G->vr_agpc_g).set (&qfields::vr_ag_kind, kind);
 	// if(code > 100)
 	if (code > 100.0f)
 	{
@@ -869,26 +884,27 @@ float VR_AGPC_Class (float kind, float code)
 		if (h.z != 0.0f)
 		{
 			ternary = h.z;
-			return QRET(ternary);
+			return ternary;
 		}
 		ternary = 1.0f;
-		return QRET(ternary);
+		return ternary;
 	}
 	// vr_agpc_p.weapon = code;
-	QSETF(G->vr_agpc_p, fld::weapon, 766953, code);
+	Ent (G->vr_agpc_p).set (&qfields::weapon, code);
 	// return VR_AGK_Class(vr_agpc_g, vr_agpc_p);
-	return QRET(qc::VR_AGK_Class(G->vr_agpc_g, G->vr_agpc_p));
+	return qc::VR_AGK_Class(G->vr_agpc_g, G->vr_agpc_p);
 }
 
 // vr_armedgrunt_posecat_test.qc:63
 glm::vec3 VR_AGPC_Rp (float kind, float code)
 {
-	QCPP_ENTERF(21595, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AGPC_Rp, 6);
 	float ternary, cls_;
 	// vr_agpc_g.vr_ag_kind = kind;
-	QSETF(G->vr_agpc_g, fld::vr_ag_kind, 766959, kind);
+	Ent (G->vr_agpc_g).set (&qfields::vr_ag_kind, kind);
 	// vr_agpc_g.vr_ag_aimw = 1;
-	QSETF(G->vr_agpc_g, fld::vr_ag_aimw, 766961, 1.0f);
+	Ent (G->vr_agpc_g).set (&qfields::vr_ag_aimw, 1.0f);
 	// vr_agpc_p.weapon = code > 100 ? WID_SUPER_SHOTGUN : code; // (an upgrade: its class asked by code below)
 	if (code > 100.0f)
 	{
@@ -898,25 +914,26 @@ glm::vec3 VR_AGPC_Rp (float kind, float code)
 	{
 		ternary = code;
 	}
-	QSETF(G->vr_agpc_p, fld::weapon, 766968, ternary);
+	Ent (G->vr_agpc_p).set (&qfields::weapon, ternary);
 	// float cls = VR_AGPC_Class(kind, code);
 	cls_ = qc::VR_AGPC_Class(kind, code);
 	// if(code > 100)
 	if (code > 100.0f)
 	{
 		// return weapondrawnpose(world, kind * VR_AGK_KIND + cls * 1000 + 10, 11); // (the Aim key's own)
-		return QRET(QBUILTINV(qb::weapondrawnpose, G->world, ((kind * 100000.0f) + (cls_ * 1000.0f)) + 10.0f, 11.0f));
+		return QBUILTINV(qb::weapondrawnpose, G->world, ((kind * 100000.0f) + (cls_ * 1000.0f)) + 10.0f, 11.0f);
 	}
 	// VR_AGK_Keys(vr_agpc_g, vr_agpc_p);
 	qc::VR_AGK_Keys(G->vr_agpc_g, G->vr_agpc_p);
 	// return vr_agk_rp;
-	return QRET(G->vr_agk_rp);
+	return G->vr_agk_rp;
 }
 
 // vr_armedgrunt_posecat_test.qc:78
 int VR_AGPC_KeyCmd (float code, glm::vec3 d)
 {
-	QCPP_ENTERF(21596, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AGPC_KeyCmd, 3);
 	float part;
 	int s;
 	glm::vec3 v;
@@ -926,7 +943,7 @@ int VR_AGPC_KeyCmd (float code, glm::vec3 d)
 	part = 11.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(part <= 17.0f)) break;
 		// vector v = weapondrawnpose(world, code, part);
 		v = QBUILTINV(qb::weapondrawnpose, G->world, code, part);
@@ -942,21 +959,22 @@ int VR_AGPC_KeyCmd (float code, glm::vec3 d)
 		part = part + 1.0f;
 	}
 	// return strcat(s, "\n");
-	return QRET(QBUILTINI(qb::strcat, s, QSTR(53510, "\n")));
+	return QBUILTINI(qb::strcat, s, QSTR(53510, "\n"));
 }
 
 // vr_armedgrunt_posecat_test.qc:95
 float VR_AGPC_PistolAim (float kind)
 {
-	QCPP_ENTERF(21597, 4);
+	const FnFrame frame (fnum::VR_AGPC_PistolAim, 4);
 	// float(float kind) VR_AGPC_PistolAim = { return kind * VR_AGK_KIND + VR_AGK_PISTOL * 1000 + 10; };
-	return QRET(((kind * 100000.0f) + 17000.0f) + 10.0f);
+	return ((kind * 100000.0f) + 17000.0f) + 10.0f;
 }
 
 // vr_armedgrunt_posecat_test.qc:98
 void VR_AGPC_Frame ()
 {
-	QCPP_ENTERF(21598, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AGPC_Frame, 2);
 	float t1 = F(87732); // (read before written on a path: the VM's slot)
 	float k, i, code, n, c, moved, wrong, pistol, ok, g1, e1, g0, e2, g2, t0;
 	int ternary, ternary_77512, ternary_77513;
@@ -969,20 +987,20 @@ void VR_AGPC_Frame ()
 		// vr_agpc_p = spawn();
 		G->vr_agpc_p = QBUILTINI(qb::spawn);
 		// vr_agpc_p.owner = vr_agpc_g;
-		QSETI(G->vr_agpc_p, fld::owner, 767029, G->vr_agpc_g);
+		Ent (G->vr_agpc_p).set (&qfields::owner, G->vr_agpc_g);
 		// float n = 0;
 		n = 0.0f;
 		// for(k = 0; k < VR_AM_GUN_KINDS; k++)
 		k = 0.0f;
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			frame.loop (2);
 			if (!(k < G->VR_ATT_DAGGER_)) break;
 			// for(i = 0; i < VR_AGPC_N; i++)
 			i = 0.0f;
 			for (;;)
 			{
-				QCPP_LOOP(2);
+				frame.loop (2);
 				if (!(i < G->IID_LAVA_NAILGUN_)) break;
 				// code = VR_AGPC_Code(i);
 				code = qc::VR_AGPC_Code(i);
@@ -1026,7 +1044,7 @@ void VR_AGPC_Frame ()
 		k = 0.0f;
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			frame.loop (2);
 			if (!(k < G->VR_ATT_DAGGER_)) break;
 			// localcmd(VR_AGPC_KeyCmd(VR_AGPC_PistolAim(k), '5 0 0'));
 			QBUILTIN(qb::localcmd, QF(qc::VR_AGPC_KeyCmd(qc::VR_AGPC_PistolAim(k), glm::vec3(5.0f, 0.0f, 0.0f))));
@@ -1038,7 +1056,7 @@ void VR_AGPC_Frame ()
 		// vr_agpc_step = 1;
 		G->vr_agpc_step = 1.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_agpc_step == 1)
 	if (G->vr_agpc_step == 1.0f)
@@ -1059,7 +1077,7 @@ void VR_AGPC_Frame ()
 				G->vr_agpc_step = 3.0f;
 			}
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// float moved = 0;
 		moved = 0.0f;
@@ -1069,13 +1087,13 @@ void VR_AGPC_Frame ()
 		k = 0.0f;
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			frame.loop (2);
 			if (!(k < G->VR_ATT_DAGGER_)) break;
 			// for(i = 0; i < VR_AGPC_N; i++)
 			i = 0.0f;
 			for (;;)
 			{
-				QCPP_LOOP(2);
+				frame.loop (2);
 				if (!(i < G->IID_LAVA_NAILGUN_)) break;
 				// code = VR_AGPC_Code(i);
 				code = qc::VR_AGPC_Code(i);
@@ -1129,7 +1147,7 @@ void VR_AGPC_Frame ()
 		k = 0.0f;
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			frame.loop (2);
 			if (!(k < G->VR_ATT_DAGGER_)) break;
 			// localcmd(sprintf("vr_agrunt_pose_key %g reset\n", VR_AGPC_PistolAim(k)));
 			F(OFS_RETURN) = qc::VR_AGPC_PistolAim(k);
@@ -1142,7 +1160,7 @@ void VR_AGPC_Frame ()
 		// vr_agpc_step = 2;
 		G->vr_agpc_step = 2.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_agpc_step == 2)
 	if (G->vr_agpc_step == 2.0f)
@@ -1159,7 +1177,7 @@ void VR_AGPC_Frame ()
 		if (t0 && t1)
 		{
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_AGT_Check(sprintf("agcat key: reset, the grunt's nail pistol %v (was %v)", now, vr_agpc_rp0[25]),
 		QBUILTIN(qb::sprintf, QSTR(75195, "agcat key: reset, the grunt's nail pistol %v (was %v)"), now, G->vr_agpc_rp0[25]);
@@ -1204,7 +1222,6 @@ void VR_AGPC_Frame ()
 	// cvar_set("vr_agrunt_test", "0");
 	QBUILTIN(qb::cvar_set, QSTR(51441, "vr_agrunt_test"), QSTR(53525, "0"));
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

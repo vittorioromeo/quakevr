@@ -10,6 +10,7 @@
 #include "decls/vr_util.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -33,32 +34,11 @@ constexpr int v_forward = 59;
 namespace fld
 {
 constexpr int classname = 28;
-constexpr int spawnflags = 89;
 constexpr int target = 90;
-constexpr int touchinghand = 344;
-constexpr int handtouch_hand = 345;
-constexpr int handtouch_ent = 346;
-constexpr int health = 48;
-constexpr int ammo_shells = 54;
-constexpr int armortype = 81;
-constexpr int armorvalue = 82;
 constexpr int targetname = 91;
-constexpr int use = 43;
 constexpr int vr_ammobox_rolls = 1084;
 constexpr int origin = 10;
 constexpr int v_angle_y = 71;
-constexpr int weaponflags = 124;
-constexpr int weaponflags2 = 128;
-constexpr int holsterweaponflags2 = 155;
-constexpr int wi_clip = 138;
-constexpr int steam = 2831;
-constexpr int vr_readytime = 455;
-constexpr int weapon = 50;
-constexpr int pain_finished = 476;
-constexpr int nextthink = 46;
-constexpr int enemy = 75;
-constexpr int ltime = 7;
-constexpr int think = 44;
 } // namespace fld
 namespace qb
 {
@@ -73,6 +53,25 @@ constexpr int cvar_set = 49;
 constexpr int localcmd = 39;
 constexpr int find = 17;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_ITT_Use = 4593;
+constexpr int VR_ITT_Spawn = 4594;
+constexpr int VR_ITT_Touch = 4595;
+constexpr int VR_ITT_Set = 4596;
+constexpr int VR_ITT_Case = 4597;
+constexpr int VR_ItemTargetsTest_Run = 4598;
+constexpr int VR_CtfParmsTest_Run = 4600;
+constexpr int VR_RDT_Clip = 4601;
+constexpr int VR_ReadyTest_Start = 4602;
+constexpr int VR_ReadyTest_Frame = 4603;
+constexpr int VR_MjolnirModelTest_Run = 4604;
+constexpr int VR_CLTest_Wait = 4605;
+constexpr int VR_CrucialLiftTest_Run = 4606;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -130,17 +129,18 @@ void ArrayGet_names (float __indexg)
 // vr_itemrules_test.qc:14
 void VR_ITT_Use ()
 {
-	QCPP_ENTERF(4593, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_ITT_Use, 2);
 	// vr_itt_fired = vr_itt_fired + 1;
 	G->vr_itt_fired = G->vr_itt_fired + 1.0f;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_itemrules_test.qc:20
 int VR_ITT_Spawn (int xClass, glm::vec3 xAt, float xFlags)
 {
-	QCPP_ENTERF(4594, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_ITT_Spawn, 2);
 	int oldself, it;
 	// entity oldself = self;
 	oldself = G->self;
@@ -149,11 +149,11 @@ int VR_ITT_Spawn (int xClass, glm::vec3 xAt, float xFlags)
 	// setorigin(it, xAt);
 	QBUILTIN(qb::setorigin, it, xAt);
 	// it.classname = xClass;
-	QSETI(it, fld::classname, 335505, xClass);
+	Ent (it).set (&qfields::classname, xClass);
 	// it.spawnflags = xFlags;
-	QSETF(it, fld::spawnflags, 335507, xFlags);
+	Ent (it).set (&qfields::spawnflags, xFlags);
 	// it.target = "vr_itt_target";
-	QSETI(it, fld::target, 335509, QSTR(60968, "vr_itt_target"));
+	Ent (it).set (&qfields::target, QSTR(60968, "vr_itt_target"));
 	// self = it;
 	G->self = it;
 	// if(xClass == "item_health") { item_health(); }
@@ -186,23 +186,24 @@ int VR_ITT_Spawn (int xClass, glm::vec3 xAt, float xFlags)
 	// self = oldself;
 	G->self = oldself;
 	// return it;
-	return QRET(it);
+	return it;
 }
 
 // vr_itemrules_test.qc:40
 void VR_ITT_Touch (int p, int xItem)
 {
-	QCPP_ENTERF(4595, 11);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_ITT_Touch, 11);
 	int oldself, oldother;
 	// entity oldself = self, oldother = other;
 	oldself = G->self;
 	oldother = G->other;
 	// p.touchinghand = cVR_MainHand;
-	QSETF(p, fld::touchinghand, 335534, G->TRUE_);
+	Ent (p).set (&qfields::touchinghand, G->TRUE_);
 	// xItem.handtouch_hand = cVR_MainHand;
-	QSETF(xItem, fld::handtouch_hand, 335536, G->TRUE_);
+	Ent (xItem).set (&qfields::handtouch_hand, G->TRUE_);
 	// xItem.handtouch_ent = p;
-	QSETI(xItem, fld::handtouch_ent, 335538, p);
+	Ent (xItem).set (&qfields::handtouch_ent, p);
 	// other = p;
 	G->other = p;
 	// self = xItem;
@@ -214,13 +215,13 @@ void VR_ITT_Touch (int p, int xItem)
 	// other = oldother;
 	G->other = oldother;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_itemrules_test.qc:55
 void VR_ITT_Set (int p, float xStep)
 {
-	QCPP_ENTERF(4596, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_ITT_Set, 3);
 	float k, ternary, ternary_77503, ternary_77504, ternary_77505;
 	// float k = vr_itt_case;
 	k = G->vr_itt_case;
@@ -235,9 +236,9 @@ void VR_ITT_Set (int p, float xStep)
 		{
 			ternary = E(p)->max_health;
 		}
-		QSETF(p, fld::health, 335554, ternary);
+		Ent (p).set (&qfields::health, ternary);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(k == 1) { p.ammo_shells = xStep ? 0 : VR_MaxAmmo(p, AID_SHELLS); }
 	if (k == 1.0f)
@@ -250,9 +251,9 @@ void VR_ITT_Set (int p, float xStep)
 		{
 			ternary_77503 = qc::VR_MaxAmmo(p, G->TRUE_);
 		}
-		QSETF(p, fld::ammo_shells, 335567, ternary_77503);
+		Ent (p).set (&qfields::ammo_shells, ternary_77503);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(k == 2) { if(xStep) { VR_ItemUtil_EntDelItem(p, IID_KEY1); } else { VR_ItemUtil_EntAddItem(p, IID_KEY1); } }
 	if (k == 2.0f)
@@ -264,7 +265,7 @@ void VR_ITT_Set (int p, float xStep)
 		}
 		qc::VR_ItemUtil_EntAddItem(p, G->AID_LAVA_NAILS_);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(k == 3) { p.armortype = xStep ? 0 : 0.8; p.armorvalue = xStep ? 0 : 200; }
 	if (k == 3.0f)
@@ -277,7 +278,7 @@ void VR_ITT_Set (int p, float xStep)
 		{
 			ternary_77504 = 0.800000012f;
 		}
-		QSETF(p, fld::armortype, 335589, ternary_77504);
+		Ent (p).set (&qfields::armortype, ternary_77504);
 		if (xStep != 0.0f)
 		{
 			ternary_77505 = 0.0f;
@@ -286,21 +287,21 @@ void VR_ITT_Set (int p, float xStep)
 		{
 			ternary_77505 = 200.0f;
 		}
-		QSETF(p, fld::armorvalue, 335596, ternary_77505);
+		Ent (p).set (&qfields::armorvalue, ternary_77505);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else { VRSetMainHandGrabbingBit(p, xStep); }
 	qc::VRSetMainHandGrabbingBit(p, xStep);
 	// };
 s335602:
-	QCPP_LEAVE(); return;
 }
 
 // vr_itemrules_test.qc:65
 void VR_ITT_Case (int p, int xClass, int xWhat, float xFlags)
 {
-	QCPP_ENTERF(4597, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_ITT_Case, 3);
 	float secrets, t0;
 	int t1 = I(86159); // (read before written on a path: the VM's slot)
 	int it, ternary, ternary_77506;
@@ -378,13 +379,13 @@ void VR_ITT_Case (int p, int xClass, int xWhat, float xFlags)
 	// vr_itt_case = vr_itt_case + 1;
 	G->vr_itt_case = G->vr_itt_case + 1.0f;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_itemrules_test.qc:96
 void VR_ItemTargetsTest_Run ()
 {
-	QCPP_ENTERF(4598, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_ItemTargetsTest_Run, 3);
 	float oldHealth, oldShells, oldType, oldArmor, hadKey;
 	int p, counter, t0;
 	// VR_Test_BeginFlags("itemtargets", VR_TEST_LOUD);
@@ -394,11 +395,11 @@ void VR_ItemTargetsTest_Run ()
 	// entity counter = spawn();
 	counter = QBUILTINI(qb::spawn);
 	// counter.classname = "vr_itt_counter";
-	QSETI(counter, fld::classname, 335710, QSTR(60975, "vr_itt_counter"));
+	Ent (counter).set (&qfields::classname, QSTR(60975, "vr_itt_counter"));
 	// counter.targetname = "vr_itt_target";
-	QSETI(counter, fld::targetname, 335712, QSTR(60968, "vr_itt_target"));
+	Ent (counter).set (&qfields::targetname, QSTR(60968, "vr_itt_target"));
 	// counter.use = VR_ITT_Use;
-	QSETI(counter, fld::use, 335714, G->VR_ITT_Use);
+	Ent (counter).set (&qfields::use, G->VR_ITT_Use);
 	// float oldHealth = p.health, oldShells = p.ammo_shells, oldType = p.armortype, oldArmor = p.armorvalue;
 	oldHealth = E(p)->health;
 	oldShells = E(p)->ammo_shells;
@@ -442,13 +443,13 @@ void VR_ItemTargetsTest_Run ()
 	// VRSetEntWeapon(p, cVR_MainHand, WID_FIST);
 	qc::VRSetEntWeapon(p, G->TRUE_, 0.0f);
 	// p.health = oldHealth;
-	QSETF(p, fld::health, 335777, oldHealth);
+	Ent (p).set (&qfields::health, oldHealth);
 	// p.ammo_shells = oldShells;
-	QSETF(p, fld::ammo_shells, 335779, oldShells);
+	Ent (p).set (&qfields::ammo_shells, oldShells);
 	// p.armortype = oldType;
-	QSETF(p, fld::armortype, 335781, oldType);
+	Ent (p).set (&qfields::armortype, oldType);
 	// p.armorvalue = oldArmor;
-	QSETF(p, fld::armorvalue, 335783, oldArmor);
+	Ent (p).set (&qfields::armorvalue, oldArmor);
 	// if(hadKey) { VR_ItemUtil_EntAddItem(p, IID_KEY1); } else { VR_ItemUtil_EntDelItem(p, IID_KEY1); }
 	if (hadKey != 0.0f)
 	{
@@ -461,7 +462,6 @@ void VR_ItemTargetsTest_Run ()
 	}
 	qc::VR_Test_Verdict();
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_itemrules_test.qc:140
@@ -760,7 +760,8 @@ void VR_AmmoRollTest_Run ()
 // vr_itemrules_test.qc:202
 void VR_CtfParmsTest_Run ()
 {
-	QCPP_ENTERF(4600, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_CtfParmsTest_Run, 3);
 	float oldTeamplay, bad;
 	int p, t0;
 	// VR_Test_BeginFlags("ctfparms", VR_TEST_LOUD);
@@ -770,16 +771,16 @@ void VR_CtfParmsTest_Run ()
 	// float oldTeamplay = cvar_hget(cvarh_teamplay);
 	oldTeamplay = qbi::cvar_hget(G->cvarh_teamplay);
 	// p.weaponflags = 1; p.weaponflags2 = 1; p.holsterweaponflags2 = 1;
-	QSETF(p, fld::weaponflags, 335958, 1.0f);
-	QSETF(p, fld::weaponflags2, 335960, 1.0f);
-	QSETF(p, fld::holsterweaponflags2, 335962, 1.0f);
+	Ent (p).set (&qfields::weaponflags, 1.0f);
+	Ent (p).set (&qfields::weaponflags2, 1.0f);
+	Ent (p).set (&qfields::holsterweaponflags2, 1.0f);
 	// if(p.holsterweaponinst2) { p.holsterweaponinst2.wi_clip = 7; } // (the axe's record; the holsters' ids are theirs)
 	if (E(p)->holsterweaponinst2)
 	{
-		QSETF(E(p)->holsterweaponinst2, fld::wi_clip, 335967, 7.0f);
+		Ent (E(p)->holsterweaponinst2).set (&qfields::wi_clip, 7.0f);
 	}
 	// p.steam = 2;
-	QSETF(p, fld::steam, 335969, 2.0f);
+	Ent (p).set (&qfields::steam, 2.0f);
 	// cvar_set("teamplay", ftos(TEAM_CTF));
 	QBUILTIN(qb::ftos, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	QBUILTIN(qb::cvar_set, QSTR(51114, "teamplay"), F(OFS_RETURN));
@@ -827,13 +828,13 @@ void VR_CtfParmsTest_Run ()
 	// VR_Test_Verdict();
 	qc::VR_Test_Verdict();
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_itemrules_test.qc:235
 float VR_RDT_Clip ()
 {
-	QCPP_ENTERF(4601, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_RDT_Clip, 4);
 	// float() VR_RDT_Clip = { return VRGetEntWeaponClip(VR_Player(), cVR_MainHand); };
 	I(OFS_PARM0) = G->world;
 	I(OFS_PARM1) = fld::classname;
@@ -842,13 +843,14 @@ float VR_RDT_Clip ()
 	F(OFS_PARM0) = F(OFS_RETURN);
 	F(OFS_PARM1) = G->TRUE_;
 	QCPP_CALL(336055, 2, qct::VRGetEntWeaponClip);
-	return QRET(F(OFS_RETURN));
+	return F(OFS_RETURN);
 }
 
 // vr_itemrules_test.qc:238
 void VR_ReadyTest_Start ()
 {
-	QCPP_ENTERF(4602, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_ReadyTest_Start, 3);
 	float t1 = F(86159); // (read before written on a path: the VM's slot)
 	int p, t0;
 	// VR_Test_BeginFlags("readytime", VR_TEST_LOUD);
@@ -860,7 +862,7 @@ void VR_ReadyTest_Start ()
 	qc::VRGiveEntWeapon(p, G->TRUE_, 4.0f, 0.0f, F(OFS_RETURN));
 	// p.ammo_shells = max(p.ammo_shells, 25);
 	F(OFS_RETURN) = qbi::max_(E(p)->ammo_shells, 25.0f);
-	QSETF(p, fld::ammo_shells, 336072, F(OFS_RETURN));
+	Ent (p).set (&qfields::ammo_shells, F(OFS_RETURN));
 	// VR_Test_Check(p.vr_readytime > 0 && p.vr_readytime <= time,
 	t0 = QI(E(p)->vr_readytime > 0.0f);
 	if (t0)
@@ -874,9 +876,9 @@ void VR_ReadyTest_Start ()
 	// vr_rdt_other = spawn();
 	G->vr_rdt_other = QBUILTINI(qb::spawn);
 	// vr_rdt_other.classname = "vr_rdt_other";
-	QSETI(G->vr_rdt_other, fld::classname, 336089, QSTR(61001, "vr_rdt_other"));
+	Ent (G->vr_rdt_other).set (&qfields::classname, QSTR(61001, "vr_rdt_other"));
 	// vr_rdt_other.vr_readytime = time + 30; // (another player just spawned)
-	QSETF(G->vr_rdt_other, fld::vr_readytime, 336092, G->time + 30.0f);
+	Ent (G->vr_rdt_other).set (&qfields::vr_readytime, G->time + 30.0f);
 	// vr_rdt_clip = VR_RDT_Clip();
 	G->vr_rdt_clip = qc::VR_RDT_Clip();
 	// localcmd("vr_mock_button main trigger 1\n");
@@ -886,13 +888,13 @@ void VR_ReadyTest_Start ()
 	// vr_rdt_step = 1;
 	G->vr_rdt_step = 1.0f;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_itemrules_test.qc:255
 void VR_ReadyTest_Frame ()
 {
-	QCPP_ENTERF(4603, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_ReadyTest_Frame, 4);
 	float t0;
 	int p;
 	// entity p = VR_Player();
@@ -916,13 +918,13 @@ void VR_ReadyTest_Frame ()
 		// vr_rdt_frames = 0;
 		G->vr_rdt_frames = 0.0f;
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(vr_rdt_step == 2 && vr_rdt_frames >= 40)
 	if ((G->vr_rdt_step == 2.0f) && (G->vr_rdt_frames >= 40.0f))
 	{
 		// p.vr_readytime = time + 30; // (his own spawn)
-		QSETF(p, fld::vr_readytime, 336131, G->time + 30.0f);
+		Ent (p).set (&qfields::vr_readytime, G->time + 30.0f);
 		// VRGiveEntWeapon(p, cVR_MainHand, WID_SHOTGUN, 0, WeaponIdToBaseClipSize(WID_SHOTGUN)); // (loaded again)
 		F(OFS_RETURN) = qc::WeaponIdToBaseClipSize(4.0f);
 		qc::VRGiveEntWeapon(p, G->TRUE_, 4.0f, 0.0f, F(OFS_RETURN));
@@ -939,7 +941,7 @@ void VR_ReadyTest_Frame ()
 		// vr_rdt_frames = 0;
 		G->vr_rdt_frames = 0.0f;
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(vr_rdt_step == 3 && vr_rdt_frames >= 20)
 	if ((G->vr_rdt_step == 3.0f) && (G->vr_rdt_frames >= 20.0f))
@@ -954,7 +956,7 @@ void VR_ReadyTest_Frame ()
 		QBUILTIN(qb::sprintf, QSTR(61006, "his own spawn holds him: he didn't fire (magazine %g -> %g)"), G->vr_rdt_clip, F(OFS_RETURN));
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// p.vr_readytime = time;
-		QSETF(p, fld::vr_readytime, 336171, G->time);
+		Ent (p).set (&qfields::vr_readytime, G->time);
 		// remove(vr_rdt_other);
 		QBUILTIN(qb::remove, G->vr_rdt_other);
 		// vr_rdt_step = 0;
@@ -963,13 +965,13 @@ void VR_ReadyTest_Frame ()
 		qc::VR_Test_Verdict();
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_itemrules_test.qc:293
 void VR_MjolnirModelTest_Run ()
 {
-	QCPP_ENTERF(4604, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_MjolnirModelTest_Run, 3);
 	float t1 = F(86159); // (read before written on a path: the VM's slot)
 	float hadHealth;
 	int p, t0;
@@ -980,7 +982,7 @@ void VR_MjolnirModelTest_Run ()
 	// VRGiveEntWeapon(p, cVR_MainHand, WID_MJOLNIR, 0, 0);
 	qc::VRGiveEntWeapon(p, G->TRUE_, 3.0f, 0.0f, 0.0f);
 	// p.weapon = WID_MJOLNIR;
-	QSETF(p, fld::weapon, 336188, 3.0f);
+	Ent (p).set (&qfields::weapon, 3.0f);
 	// CheckPowerups();
 	qc::CheckPowerups();
 	// VR_Test_Check(p.modelindex != 0 && p.modelindex == modelindex_player,
@@ -996,7 +998,7 @@ void VR_MjolnirModelTest_Run ()
 	// float hadHealth = p.health;
 	hadHealth = E(p)->health;
 	// p.pain_finished = 0;
-	QSETF(p, fld::pain_finished, 336205, 0.0f);
+	Ent (p).set (&qfields::pain_finished, 0.0f);
 	// player_pain(world, 1);
 	qc::player_pain(G->world, 1.0f);
 	// p.think();
@@ -1006,32 +1008,33 @@ void VR_MjolnirModelTest_Run ()
 	QBUILTIN(qb::sprintf, QSTR(61009, "in pain holding Mjolnir: model index %g"), E(p)->modelindex);
 	qc::VR_Test_Check(QF(t0), QI(F(OFS_RETURN)));
 	// p.health = hadHealth;
-	QSETF(p, fld::health, 336220, hadHealth);
+	Ent (p).set (&qfields::health, hadHealth);
 	// VRSetEntWeapon(p, cVR_MainHand, WID_FIST);
 	qc::VRSetEntWeapon(p, G->TRUE_, 0.0f);
 	// p.weapon = WID_FIST;
-	QSETF(p, fld::weapon, 336226, 0.0f);
+	Ent (p).set (&qfields::weapon, 0.0f);
 	// VR_Test_Verdict();
 	qc::VR_Test_Verdict();
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_itemrules_test.qc:320
 void VR_CLTest_Wait ()
 {
-	QCPP_ENTERF(4605, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_CLTest_Wait, 4);
+	const Ent self = game::self ();
 	float t0;
 	int lift, ternary;
 	// entity lift = self.enemy;
-	lift = E(G->self)->enemy;
+	lift = self->enemy;
 	// if(lift.state != STATE_BOTTOM && time < self.ltime)
-	if (E(lift)->state != G->TRUE_ && G->time < E(G->self)->ltime)
+	if (E(lift)->state != G->TRUE_ && G->time < self->ltime)
 	{
 		// self.nextthink = time;
-		QSETF(G->self, fld::nextthink, 336238, G->time);
+		self.set (&qfields::nextthink, G->time);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// VR_Test_Check(lift.state == STATE_BOTTOM, sprintf("the lift came down: state %g (%g: its bottom), its top at z %g%s",
 	t0 = E(lift)->state == G->TRUE_;
@@ -1051,13 +1054,13 @@ void VR_CLTest_Wait ()
 	// VR_Test_Verdict();
 	qc::VR_Test_Verdict();
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_itemrules_test.qc:334
 void VR_CrucialLiftTest_Run ()
 {
-	QCPP_ENTERF(4606, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_CrucialLiftTest_Run, 3);
 	int t0 = I(77503); // (read before written on a path: the VM's slot)
 	int p, lift, gun, w;
 	// VR_Test_BeginFlags("crucial_lift", VR_TEST_LOUD);
@@ -1069,7 +1072,7 @@ void VR_CrucialLiftTest_Run ()
 	// while(lift && lift.classname != "func_plat")
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (lift)
 		{
 			t0 = QI(QCPP_SNE(E(lift)->classname, QSTR(61014, "func_plat")));
@@ -1085,7 +1088,7 @@ void VR_CrucialLiftTest_Run ()
 	// while(gun && gun.classname != "weapon_supershotgun")
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (gun)
 		{
 			t0 = QI(QCPP_SNE(E(gun)->classname, QSTR(54096, "weapon_supershotgun")));
@@ -1106,7 +1109,7 @@ void VR_CrucialLiftTest_Run ()
 		// VR_Test_Verdict();
 		qc::VR_Test_Verdict();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// VR_Test_Check(lift.state == ad_STATE_DISABLED, sprintf("the lift waits raised and locked for its target (state %g, top z %g)",
 	t0 = QI(E(lift)->state == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
@@ -1134,17 +1137,16 @@ void VR_CrucialLiftTest_Run ()
 	// entity w = spawn();
 	w = QBUILTINI(qb::spawn);
 	// w.classname = "vr_cltest_wait";
-	QSETI(w, fld::classname, 336349, QSTR(61020, "vr_cltest_wait"));
+	Ent (w).set (&qfields::classname, QSTR(61020, "vr_cltest_wait"));
 	// w.enemy = lift;
-	QSETI(w, fld::enemy, 336351, lift);
+	Ent (w).set (&qfields::enemy, lift);
 	// w.ltime = time + 10;
-	QSETF(w, fld::ltime, 336354, G->time + 10.0f);
+	Ent (w).set (&qfields::ltime, G->time + 10.0f);
 	// w.think = VR_CLTest_Wait;
-	QSETI(w, fld::think, 336356, G->VR_CLTest_Wait);
+	Ent (w).set (&qfields::think, G->VR_CLTest_Wait);
 	// w.nextthink = time;
-	QSETF(w, fld::nextthink, 336358, G->time);
+	Ent (w).set (&qfields::nextthink, G->time);
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

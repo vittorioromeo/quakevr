@@ -6,6 +6,7 @@
 #include "decls/vr_melee.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -23,6 +24,13 @@ constexpr int makevectors = 2;
 constexpr int sprintf = 65;
 constexpr int bprint = 21;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_BladeDump_Local = 4629;
+constexpr int VR_BladeDump = 4630;
+} // namespace fnum
+using game::FnFrame;
 } // namespace
 
 namespace qc
@@ -31,7 +39,8 @@ namespace qc
 // vr_blade_test.qc:10
 glm::vec3 VR_BladeDump_Local (int p, glm::vec3 xAt)
 {
-	QCPP_ENTERF(4629, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_BladeDump_Local, 6);
 	glm::vec3 d, ternary, r;
 	// makevectors(VRGetEntHandRot(p, cVR_MainHand));
 	QBUILTIN(qb::makevectors, (E(p)->handrot * 1.0f) + (E(p)->offhandrot * 0.0f));
@@ -52,13 +61,14 @@ glm::vec3 VR_BladeDump_Local (int p, glm::vec3 xAt)
 	// r_z = d * v_up;
 	r.z = qdot(d, G->v_up);
 	// return r;
-	return QRET(r);
+	return r;
 }
 
 // vr_blade_test.qc:22
 void VR_BladeDump (int p)
 {
-	QCPP_ENTERF(4630, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_BladeDump, 5);
 	float thing, i, r, t0, t1;
 	int was, b;
 	glm::vec3 nearEnd, farEnd, v0;
@@ -77,7 +87,7 @@ void VR_BladeDump (int p)
 		// self = was;
 		G->self = was;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// vector nearEnd = vr_mline_near, farEnd = vr_mline_far;
 	nearEnd = G->vr_mline_near;
@@ -103,7 +113,7 @@ void VR_BladeDump (int p)
 	i = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(i < G->vr_mpt_n)) break;
 		// bprint(sprintf("bladedump: %s pt %g f %.2f %v\n", p.weaponmodel, i, vr_mpt_f[i],
 		qc::ArrayGet_vr_mpt_f(i);
@@ -125,7 +135,6 @@ void VR_BladeDump (int p)
 	// self = was;
 	G->self = was;
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

@@ -7,6 +7,7 @@
 #include "decls/vr_wpnholster.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -18,12 +19,6 @@ constexpr int vr_rimp_test_parts = 23429;
 } // namespace g
 namespace fld
 {
-constexpr int velocity = 16;
-constexpr int vr_rag_letgo = 1155;
-constexpr int vr_rag_letgo_hand = 1156;
-constexpr int vr_rag_letgo_time = 1157;
-constexpr int flags = 76;
-constexpr int health = 48;
 } // namespace fld
 namespace qb
 {
@@ -39,6 +34,13 @@ constexpr int traceline = 15;
 constexpr int setorigin = 3;
 constexpr int limbplace = 186;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_RagImpact_Test = 9434;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -333,7 +335,8 @@ void ArraySet_vr_rimp_test_parts (float indexs___, glm::vec3 value___)
 // vr_ragimpact_test.qc:18
 void VR_RagImpact_Test (float xMode)
 {
-	QCPP_ENTERF(9434, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_RagImpact_Test, 4);
 	float bestDist, down, limbs, i, head, near_, k, speed, up, ternary_77525, part, ternary_77530, ternary_77534, most, sum, n, b, moved, ternary_77547, drop, wall, w, move, full, ternary_77559, t0, t4;
 	int ternary, best, m, ternary_77505, ternary_77535;
 	glm::vec3 at, ternary_77512, from, dir, mid, on, over, at2, mid_77549, way, v0, v3, v4;
@@ -354,7 +357,7 @@ void VR_RagImpact_Test (float xMode)
 		}
 		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63967, "ragimpact test: prints %s\n"), ternary));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// entity best = world;
 	best = G->world;
@@ -364,7 +367,7 @@ void VR_RagImpact_Test (float xMode)
 	m = QBUILTINI(qb::nextent, G->world);
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!m) break;
 		// if(!(m.flags & FL_MONSTER) || vlen(m.origin - self.origin) >= bestDist)
 		t0 = !(float)((int)E(m)->flags & (int)G->FL_MONSTER_);
@@ -451,7 +454,7 @@ void VR_RagImpact_Test (float xMode)
 		// dprint("ragimpact test: no monster\n");
 		QBUILTIN(qb::dprint, QSTR(63968, "ragimpact test: no monster\n"));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(xMode == 50)
 	if (xMode == 50.0f)
@@ -462,7 +465,7 @@ void VR_RagImpact_Test (float xMode)
 		i = 1.0f;
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			frame.loop (2);
 			if (!(i < 24.0f)) break;
 			// limbs = max(limbs, best.vr_limb_corpse_dmg[i]);
 			limbs = qbi::max_(limbs, QCPP_LOADF(best, (qc::ArrayGet_vr_limb_corpse_dmg(i), I(OFS_RETURN))));
@@ -496,7 +499,7 @@ void VR_RagImpact_Test (float xMode)
 		// best.vr_knockdown, best.health));
 		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63973, "ragimpact doll: %s ragdoll %g knockdown %g health %g\n"), QF(E(best)->classname), F(OFS_RETURN), E(best)->vr_knockdown, E(best)->health));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(xMode == 51)
 	if (xMode == 51.0f)
@@ -511,7 +514,7 @@ void VR_RagImpact_Test (float xMode)
 		k = 0.0f;
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			frame.loop (2);
 			if (!(k < 8.0f)) break;
 			// makevectors('0 1 0' * k * 45);
 			QBUILTIN(qb::makevectors, (glm::vec3(0.0f, 1.0f, 0.0f) * k) * 45.0f);
@@ -544,18 +547,18 @@ void VR_RagImpact_Test (float xMode)
 		// best.velocity = dir * speed + '0 0 1' * 3 * VRMetersToUnits();
 		v3 = dir * speed;
 		v4 = glm::vec3(0.0f, 0.0f, 3.0f) * qc::VRMetersToUnits();
-		QSETV3(best, fld::velocity, 427388, v3 + v4);
+		Ent (best).set (&qfields::velocity, v3 + v4);
 		// best.vr_rag_letgo = self;
-		QSETI(best, fld::vr_rag_letgo, 427390, G->self);
+		Ent (best).set (&qfields::vr_rag_letgo, G->self);
 		// best.vr_rag_letgo_hand = 0;
-		QSETF(best, fld::vr_rag_letgo_hand, 427392, 0.0f);
+		Ent (best).set (&qfields::vr_rag_letgo_hand, 0.0f);
 		// best.vr_rag_letgo_time = time;
-		QSETF(best, fld::vr_rag_letgo_time, 427394, G->time);
+		Ent (best).set (&qfields::vr_rag_letgo_time, G->time);
 		// cvar_hget(cvarh_vr_test_throw_up_speed), near * 512));
 		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_test_throw_up_speed);
 		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63974, "ragimpact test: %s flung at %.1f m/s at a wall %.0f units aw..."), QF(E(best)->classname), F(OFS_RETURN), near_ * 512.0f));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(xMode == 52 || xMode == 53)
 	if ((xMode == 52.0f) || (xMode == 53.0f))
@@ -576,14 +579,14 @@ void VR_RagImpact_Test (float xMode)
 		// setorigin(self, mid + '0 0 1' * (up - self.mins_z));
 		QBUILTIN(qb::setorigin, G->self, mid + (glm::vec3(0.0f, 0.0f, 1.0f) * (up - E(G->self)->mins.z)));
 		// self.velocity = '0 0 0';
-		QSETV3(G->self, fld::velocity, 427431, glm::vec3(0.0f, 0.0f, 0.0f));
+		game::self ().set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		// self.flags = self.flags - (self.flags & FL_ONGROUND);
 		t0 = E(G->self)->flags - (float)((int)E(G->self)->flags & (int)G->FL_ONGROUND_);
-		QSETF(G->self, fld::flags, 427437, t0);
+		game::self ().set (&qfields::flags, t0);
 		// dprint(sprintf("ragimpact test: you %g units over %s\n", up, best.classname));
 		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63975, "ragimpact test: you %g units over %s\n"), up, QF(E(best)->classname)));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(xMode == 60 || xMode == 61)
 	if ((xMode == 60.0f) || (xMode == 61.0f))
@@ -605,7 +608,7 @@ void VR_RagImpact_Test (float xMode)
 			// dprint(sprintf("ragimpact test: %s has no such part\n", best.classname));
 			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63976, "ragimpact test: %s has no such part\n"), QF(E(best)->classname)));
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// vector on = limbplace(best, part, (xMode == 60) ? 0 : 3); // (the head's middle; a point on the shin)
 		if (xMode == 60.0f)
@@ -624,10 +627,10 @@ void VR_RagImpact_Test (float xMode)
 		// setorigin(self, on - '0 0 1' * self.mins_z);
 		QBUILTIN(qb::setorigin, G->self, on - (glm::vec3(0.0f, 0.0f, 1.0f) * E(G->self)->mins.z));
 		// self.velocity = '0 0 0';
-		QSETV3(G->self, fld::velocity, 427497, glm::vec3(0.0f, 0.0f, 0.0f));
+		game::self ().set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		// self.flags = self.flags - (self.flags & FL_ONGROUND);
 		t0 = E(G->self)->flags - (float)((int)E(G->self)->flags & (int)G->FL_ONGROUND_);
-		QSETF(G->self, fld::flags, 427503, t0);
+		game::self ().set (&qfields::flags, t0);
 		// dprint(sprintf("ragimpact test: you %g units over %s's %s (health %g)\n", cvar_hget(cvarh_vr_test_drop_height),
 		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_test_drop_height);
 		// best.classname, (xMode == 60) ? "head" : "left shin", best.health));
@@ -642,7 +645,7 @@ void VR_RagImpact_Test (float xMode)
 		}
 		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63977, "ragimpact test: you %g units over %s's %s (health %g)\n"), t4, QF(E(best)->classname), ternary_77535, E(best)->health));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(xMode == 63)
 	if (xMode == 63.0f)
@@ -656,16 +659,16 @@ void VR_RagImpact_Test (float xMode)
 		// setorigin(self, over - '0 0 1' * self.mins_z);
 		QBUILTIN(qb::setorigin, G->self, over - (glm::vec3(0.0f, 0.0f, 1.0f) * E(G->self)->mins.z));
 		// self.velocity = '0 0 0';
-		QSETV3(G->self, fld::velocity, 427543, glm::vec3(0.0f, 0.0f, 0.0f));
+		game::self ().set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		// self.flags = self.flags - (self.flags & FL_ONGROUND);
 		t0 = E(G->self)->flags - (float)((int)E(G->self)->flags & (int)G->FL_ONGROUND_);
-		QSETF(G->self, fld::flags, 427549, t0);
+		game::self ().set (&qfields::flags, t0);
 		// dprint(sprintf("ragimpact test: you %g units over %s's middle (health %g)\n", cvar_hget(cvarh_vr_test_drop_height),
 		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_test_drop_height);
 		// best.classname, best.health));
 		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63979, "ragimpact test: you %g units over %s's middle (health %g)\n"), F(OFS_RETURN), QF(E(best)->classname), E(best)->health));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(xMode == 64)
 	if (xMode == 64.0f)
@@ -680,7 +683,7 @@ void VR_RagImpact_Test (float xMode)
 		b = 0.0f;
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			frame.loop (2);
 			if (!(b < 24.0f)) break;
 			// vector at2 = ragdollpoint(best, b, '0 0 0', 1);
 			at2 = QBUILTINV(qb::ragdollpoint, best, b, glm::vec3(0.0f, 0.0f, 0.0f), 1.0f);
@@ -735,7 +738,7 @@ void VR_RagImpact_Test (float xMode)
 		}
 		G->vr_rimp_test_kept = 1.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(xMode == 65)
 	if (xMode == 65.0f)
@@ -745,7 +748,7 @@ void VR_RagImpact_Test (float xMode)
 		// best.health, time - best.vr_kd_since, best.vr_kd_until - best.vr_kd_since));
 		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63984, "ragimpact test: %s hit for 1 (health %g), %.2f s down, up at..."), QF(E(best)->classname), E(best)->health, G->time - E(best)->vr_kd_since, E(best)->vr_kd_until - E(best)->vr_kd_since));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(xMode == 62)
 	if (xMode == 62.0f)
@@ -756,7 +759,7 @@ void VR_RagImpact_Test (float xMode)
 		QBUILTIN(qb::isragdoll, best);
 		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63985, "ragimpact test: %s killed, ragdoll %g\n"), QF(E(best)->classname), F(OFS_RETURN)));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(xMode == 59)
 	if (xMode == 59.0f)
@@ -766,14 +769,14 @@ void VR_RagImpact_Test (float xMode)
 		// setorigin(self, best.origin + '0 0 1' * (best.maxs_z + drop - self.mins_z));
 		QBUILTIN(qb::setorigin, G->self, E(best)->origin + (glm::vec3(0.0f, 0.0f, 1.0f) * ((E(best)->maxs.z + drop) - E(G->self)->mins.z)));
 		// self.velocity = '0 0 0';
-		QSETV3(G->self, fld::velocity, 427685, glm::vec3(0.0f, 0.0f, 0.0f));
+		game::self ().set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		// self.flags = self.flags - (self.flags & FL_ONGROUND);
 		t0 = E(G->self)->flags - (float)((int)E(G->self)->flags & (int)G->FL_ONGROUND_);
-		QSETF(G->self, fld::flags, 427691, t0);
+		game::self ().set (&qfields::flags, t0);
 		// dprint(sprintf("ragimpact test: you %g units over standing %s (health %g)\n", drop, best.classname, best.health));
 		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63986, "ragimpact test: you %g units over standing %s (health %g)\n"), drop, QF(E(best)->classname), E(best)->health));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(xMode == 58)
 	if (xMode == 58.0f)
@@ -788,7 +791,7 @@ void VR_RagImpact_Test (float xMode)
 		w = 0.0f;
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			frame.loop (2);
 			if (!(w < 8.0f)) break;
 			// makevectors('0 1 0' * w * 45);
 			QBUILTIN(qb::makevectors, (glm::vec3(0.0f, 1.0f, 0.0f) * w) * 45.0f);
@@ -811,7 +814,7 @@ void VR_RagImpact_Test (float xMode)
 			// dprint("ragimpact test: no wall near\n");
 			QBUILTIN(qb::dprint, QSTR(63987, "ragimpact test: no wall near\n"));
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// float move = wall * 512 - 48 - best.maxs_x;
 		move = ((wall * 512.0f) - 48.0f) - E(best)->maxs.x;
@@ -820,7 +823,7 @@ void VR_RagImpact_Test (float xMode)
 		// dprint(sprintf("ragimpact test: %s moved %.0f units towards a wall, 48 off it\n", best.classname, move));
 		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63988, "ragimpact test: %s moved %.0f units towards a wall, 48 off i..."), QF(E(best)->classname), move));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(xMode == 54)
 	if (xMode == 54.0f)
@@ -830,7 +833,7 @@ void VR_RagImpact_Test (float xMode)
 		// dprint(sprintf("ragimpact test: %s staggered now\n", best.classname));
 		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63989, "ragimpact test: %s staggered now\n"), QF(E(best)->classname)));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(xMode == 55)
 	if (xMode == 55.0f)
@@ -848,14 +851,13 @@ void VR_RagImpact_Test (float xMode)
 		// best.health = max(1, rint(full * 0.2));
 		F(OFS_RETURN) = qbi::rint(full * 0.200000003f);
 		F(OFS_RETURN) = qbi::max_(1.0f, F(OFS_RETURN));
-		QSETF(best, fld::health, 427774, F(OFS_RETURN));
+		Ent (best).set (&qfields::health, F(OFS_RETURN));
 		// dprint(sprintf("ragimpact test: %s at %g of %g health\n", best.classname, best.health, full));
 		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63990, "ragimpact test: %s at %g of %g health\n"), QF(E(best)->classname), E(best)->health, full));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

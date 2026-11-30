@@ -12,6 +12,7 @@
 #include "decls/weapons.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -34,30 +35,8 @@ constexpr int parm4 = 16;
 } // namespace g
 namespace fld
 {
-constexpr int vr_ar_wear = 1003;
-constexpr int vr_ar_wear2 = 1004;
-constexpr int vr_ar_type = 986;
 constexpr int vr_ar_mask = 987;
-constexpr int model = 29;
-constexpr int wait = 511;
-constexpr int alpha = 662;
-constexpr int nextthink = 46;
-constexpr int think = 44;
 constexpr int classname = 28;
-constexpr int skin = 31;
-constexpr int angles = 19;
-constexpr int movetype = 8;
-constexpr int takedamage = 59;
-constexpr int flags = 76;
-constexpr int velocity = 16;
-constexpr int solid = 9;
-constexpr int handtouch = 120;
-constexpr int touch = 42;
-constexpr int throwhit = 612;
-constexpr int vr_rigid = 348;
-constexpr int vr_prop_mass = 1917;
-constexpr int vr_spin = 351;
-constexpr int scale = 1948;
 } // namespace fld
 namespace qb
 {
@@ -78,6 +57,54 @@ constexpr int limbpiece = 187;
 constexpr int ragdolllimbs = 184;
 constexpr int particle2 = 67;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_AgArmor_Share = 3449;
+constexpr int VR_AgArmor_Bit = 3450;
+constexpr int VR_AgArmor_On = 3451;
+constexpr int VR_AgArmor_Frac = 3452;
+constexpr int VR_AgArmor_Full = 3453;
+constexpr int VR_AgArmor_ShareOf = 3454;
+constexpr int VR_AgArmor_PoolScale = 3455;
+constexpr int VR_AgArmor_FullOf = 3456;
+constexpr int VR_AgArmor_Wear = 3457;
+constexpr int VR_AgArmor_Give = 3458;
+constexpr int VR_AgArmor_SetCmd = 3459;
+constexpr int VR_AgArmor_Rand = 3460;
+constexpr int VR_AgArmor_SkillValue = 3461;
+constexpr int VR_AgArmor_Roll = 3462;
+constexpr int VR_AgArmor_Spawn = 3463;
+constexpr int VR_AgArmor_Toolgun = 3464;
+constexpr int VR_AgArmor_ModelOf = 3465;
+constexpr int VR_AgArmor_Model = 3466;
+constexpr int VR_AgArmor_PrecacheOf = 3467;
+constexpr int VR_BeastArmour_Precache = 3468;
+constexpr int VR_BeastArmour_Spawn = 3469;
+constexpr int VR_AgArmor_DebrisTime = 3470;
+constexpr int VR_AgArmor_DebrisFade = 3471;
+constexpr int VR_AgArmor_DebrisGrabbed = 3472;
+constexpr int VR_AgArmor_DebrisOf = 3473;
+constexpr int VR_AgArmor_DebrisAt = 3474;
+constexpr int VR_AgArmor_DebrisBroken = 3475;
+constexpr int VR_AgArmor_Debris = 3476;
+constexpr int VR_AgArmor_Break = 3477;
+constexpr int VR_AgArmor_Shed = 3478;
+constexpr int VR_AgArmor_CutPrepare = 3479;
+constexpr int VR_AgArmor_Holds = 3481;
+constexpr int VR_AgArmor_Flight = 3482;
+constexpr int VR_AgArmor_Shot = 3483;
+constexpr int VR_AgArmor_PushScale = 3484;
+constexpr int VR_AgArmor_PieceAt = 3485;
+constexpr int VR_AgArmor_Through = 3486;
+constexpr int VR_AgArmor_HitFx = 3487;
+constexpr int VR_AgArmor_PelletsClear = 3488;
+constexpr int VR_AgArmor_PelletAdd = 3489;
+constexpr int VR_AgArmor_Guard = 3490;
+constexpr int VR_AgArmor_Damage = 3491;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -807,47 +834,47 @@ void ArrayGet_vr_ar_share (float __indexg)
 // vr_agarmor.qc:30
 float VR_AgArmor_Share (float i)
 {
-	QCPP_ENTERF(3449, 2);
+	const FnFrame frame (fnum::VR_AgArmor_Share, 2);
 	// if(i == 0) return 30;
 	if (i == 0.0f)
 	{
-		return QRET(30.0f);
+		return 30.0f;
 	}
 	// if(i == 1) return 12;
 	if (i == 1.0f)
 	{
-		return QRET(12.0f);
+		return 12.0f;
 	}
 	// if(i < 4) return 7;
 	if (i < 4.0f)
 	{
-		return QRET(7.0f);
+		return 7.0f;
 	}
 	// if(i < 6) return 6;
 	if (i < 6.0f)
 	{
-		return QRET(6.0f);
+		return 6.0f;
 	}
 	// if(i < 8) return 8;
 	if (i < 8.0f)
 	{
-		return QRET(8.0f);
+		return 8.0f;
 	}
 	// return 6;
-	return QRET(6.0f);
+	return 6.0f;
 }
 
 // vr_agarmor.qc:40
 float VR_AgArmor_Bit (float i)
 {
-	QCPP_ENTERF(3450, 1);
+	const FnFrame frame (fnum::VR_AgArmor_Bit, 1);
 	float b;
 	// float b = 1;
 	b = 1.0f;
 	// while(i > 0)
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(i > 0.0f)) break;
 		// b = b * 2;
 		b = b * 2.0f;
@@ -856,54 +883,56 @@ float VR_AgArmor_Bit (float i)
 	}
 	// }
 	// return b;
-	return QRET(b);
+	return b;
 }
 
 // vr_agarmor.qc:50
 float VR_AgArmor_On (int e, float i)
 {
-	QCPP_ENTERF(3451, 3);
+	const FnFrame frame (fnum::VR_AgArmor_On, 3);
 	float t0;
 	// float(entity e, float i) VR_AgArmor_On = { return (e.vr_ar_mask & VR_AgArmor_Bit(i)) != 0; };
 	t0 = E(e)->vr_ar_mask;
 	t0 = (float)((int)t0 & (int)qc::VR_AgArmor_Bit(i));
-	return QRET(t0 != 0.0f);
+	return t0 != 0.0f;
 }
 
 // vr_agarmor.qc:54
 float VR_AgArmor_Frac (float type)
 {
-	QCPP_ENTERF(3452, 2);
+	const FnFrame frame (fnum::VR_AgArmor_Frac, 2);
 	// if(type >= 3) return 0.8;
 	if (type >= 3.0f)
 	{
-		return QRET(0.800000012f);
+		return 0.800000012f;
 	}
 	// if(type == 2) return 0.6;
 	if (type == 2.0f)
 	{
-		return QRET(0.600000024f);
+		return 0.600000024f;
 	}
 	// return 0.3;
-	return QRET(0.300000012f);
+	return 0.300000012f;
 }
 
 // vr_agarmor.qc:61
 float VR_AgArmor_Full (float type, float i)
 {
-	QCPP_ENTERF(3453, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AgArmor_Full, 4);
 	float t0;
 	// float(float type, float i) VR_AgArmor_Full = { return max(1, rint((50 + 50 * type) * VR_AgArmor_Share(i) / 96)); };
 	t0 = 50.0f + (50.0f * type);
 	t0 = t0 * qc::VR_AgArmor_Share(i);
 	F(OFS_RETURN) = qbi::rint(t0 / 96.0f);
-	return QRET(qbi::max_(1.0f, F(OFS_RETURN)));
+	return qbi::max_(1.0f, F(OFS_RETURN));
 }
 
 // vr_agarmor.qc:68
 float VR_AgArmor_ShareOf (int e, float i)
 {
-	QCPP_ENTERF(3454, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AgArmor_ShareOf, 4);
 	float slots, owner, ternary, t0;
 	glm::vec3 v0;
 	// float slots = ragdollbone(e, '0 0 0', QVR_ARMOR_BEAST);
@@ -912,7 +941,7 @@ float VR_AgArmor_ShareOf (int e, float i)
 	if (slots <= 0.0f)
 	{
 		// return VR_AgArmor_Share(i);
-		return QRET(qc::VR_AgArmor_Share(i));
+		return qc::VR_AgArmor_Share(i);
 	}
 	// float owner = ragdollbone(e, [4, i, 0], QVR_ARMOR_BEAST);
 	v0.x = 4.0f;
@@ -937,13 +966,14 @@ float VR_AgArmor_ShareOf (int e, float i)
 	t0 = F(OFS_RETURN);
 	QBUILTIN(qb::ragdollbone, e, v0, G->QVR_ARMOR_BEAST_);
 	t0 = t0 / qbi::max_(1.0f, F(OFS_RETURN));
-	return QRET(t0);
+	return t0;
 }
 
 // vr_agarmor.qc:82
 float VR_AgArmor_PoolScale (int e)
 {
-	QCPP_ENTERF(3455, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AgArmor_PoolScale, 3);
 	float h, ternary, ternary_77502, ternary_77503, ternary_77504, ternary_77505;
 	int t0;
 	// float h = e.classname == "monster_dog" ? cvarh_vr_agarmor_pool_dog : e.classname == "monster_ogre" ? cvarh_vr_agarmor_pool_ogre :
@@ -986,16 +1016,17 @@ float VR_AgArmor_PoolScale (int e)
 	{
 		t0 = QI(qbi::max_(0.0f, qbi::cvar_hget(h)));
 		ternary_77505 = QF(t0);
-		return QRET(ternary_77505);
+		return ternary_77505;
 	}
 	ternary_77505 = 1.0f;
-	return QRET(ternary_77505);
+	return ternary_77505;
 }
 
 // vr_agarmor.qc:90
 float VR_AgArmor_FullOf (int e, float i)
 {
-	QCPP_ENTERF(3456, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AgArmor_FullOf, 4);
 	float scale, ternary, t0;
 	// float scale = ragdollbone(e, '0 0 0', QVR_ARMOR_BEAST) > 0 ? VR_AgArmor_PoolScale(e) : 1;
 	t0 = QBUILTINF(qb::ragdollbone, e, glm::vec3(0.0f, 0.0f, 0.0f), G->QVR_ARMOR_BEAST_) > 0.0f;
@@ -1013,28 +1044,29 @@ float VR_AgArmor_FullOf (int e, float i)
 	t0 = 50.0f + (50.0f * E(e)->vr_ar_type);
 	t0 = t0 * qc::VR_AgArmor_ShareOf(e, i);
 	F(OFS_RETURN) = qbi::rint((t0 / 96.0f) * scale);
-	return QRET(qbi::max_(1.0f, F(OFS_RETURN)));
+	return qbi::max_(1.0f, F(OFS_RETURN));
 }
 
 // vr_agarmor.qc:98
 void VR_AgArmor_Wear (int e, float i)
 {
-	QCPP_ENTERF(3457, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AgArmor_Wear, 2);
 	float b, left, t0;
 	// float b = VR_AgArmor_Bit(i);
 	b = qc::VR_AgArmor_Bit(i);
 	// e.vr_ar_wear = e.vr_ar_wear - (e.vr_ar_wear & b);
 	t0 = E(e)->vr_ar_wear - (float)((int)E(e)->vr_ar_wear & (int)b);
-	QSETF(e, fld::vr_ar_wear, 235484, t0);
+	Ent (e).set (&qfields::vr_ar_wear, t0);
 	// e.vr_ar_wear2 = e.vr_ar_wear2 - (e.vr_ar_wear2 & b);
 	t0 = E(e)->vr_ar_wear2 - (float)((int)E(e)->vr_ar_wear2 & (int)b);
-	QSETF(e, fld::vr_ar_wear2, 235490, t0);
+	Ent (e).set (&qfields::vr_ar_wear2, t0);
 	// if(!VR_AgArmor_On(e, i))
 	t0 = qc::VR_AgArmor_On(e, i);
 	if (!QI(t0))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// float left = e.vr_ar_hp[i] / VR_AgArmor_FullOf(e, i);
 	t0 = QCPP_LOADF(e, (qc::ArrayGet_vr_ar_hp(i), I(OFS_RETURN)));
@@ -1042,21 +1074,21 @@ void VR_AgArmor_Wear (int e, float i)
 	// if(left <= 0.66) e.vr_ar_wear = e.vr_ar_wear | b;
 	if (left <= 0.660000026f)
 	{
-		QSETF(e, fld::vr_ar_wear, 235509, (float)((int)E(e)->vr_ar_wear | (int)b));
+		Ent (e).set (&qfields::vr_ar_wear, (float)((int)E(e)->vr_ar_wear | (int)b));
 	}
 	// if(left <= 0.33) e.vr_ar_wear2 = e.vr_ar_wear2 | b;
 	if (left <= 0.330000013f)
 	{
-		QSETF(e, fld::vr_ar_wear2, 235515, (float)((int)E(e)->vr_ar_wear2 | (int)b));
+		Ent (e).set (&qfields::vr_ar_wear2, (float)((int)E(e)->vr_ar_wear2 | (int)b));
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_agarmor.qc:113
 void VR_AgArmor_Give (int e, float type, float mask)
 {
-	QCPP_ENTERF(3458, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AgArmor_Give, 4);
 	float i, beast, owner, ternary, on, ternary_77507, t0, t1;
 	glm::vec3 v0;
 	// float beast = ragdollbone(e, '0 0 0', QVR_ARMOR_BEAST);
@@ -1075,7 +1107,7 @@ void VR_AgArmor_Give (int e, float type, float mask)
 		i = G->MOVETYPE_BOUNCE_;
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			frame.loop (2);
 			if (!(i < G->VR_GRAB_AMMO_POUCH_)) break;
 			// float owner = ragdollbone(e, [4, i, 0], QVR_ARMOR_BEAST);
 			v0.x = 4.0f;
@@ -1101,7 +1133,7 @@ void VR_AgArmor_Give (int e, float type, float mask)
 		mask = (float)((int)mask & (int)beast);
 	}
 	// e.vr_ar_type = type;
-	QSETF(e, fld::vr_ar_type, 235561, type);
+	Ent (e).set (&qfields::vr_ar_type, type);
 	// e.vr_ar_mask = (type > 0) ? mask : 0;
 	if (type > 0.0f)
 	{
@@ -1111,16 +1143,16 @@ void VR_AgArmor_Give (int e, float type, float mask)
 	{
 		ternary = 0.0f;
 	}
-	QSETF(e, fld::vr_ar_mask, 235568, ternary);
+	Ent (e).set (&qfields::vr_ar_mask, ternary);
 	// e.vr_ar_wear = 0;
-	QSETF(e, fld::vr_ar_wear, 235570, 0.0f);
+	Ent (e).set (&qfields::vr_ar_wear, 0.0f);
 	// e.vr_ar_wear2 = 0;
-	QSETF(e, fld::vr_ar_wear2, 235572, 0.0f);
+	Ent (e).set (&qfields::vr_ar_wear2, 0.0f);
 	// for(i = 0; i < VR_AR_SLOTS; i++)
 	i = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(i < G->VR_GRAB_AMMO_POUCH_)) break;
 		// float on = (e.vr_ar_type > 0) && VR_AgArmor_On(e, i);
 		t0 = E(e)->vr_ar_type > 0.0f;
@@ -1154,13 +1186,13 @@ void VR_AgArmor_Give (int e, float type, float mask)
 		QBUILTIN(qb::precache_sound, QSTR(57876, "vr/armor_crack.wav"));
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_agarmor.qc:155
 float VR_AgArmor_SetCmd (int e, float type, float pieces)
 {
-	QCPP_ENTERF(3459, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AgArmor_SetCmd, 4);
 	float t1 = F(82832); // (read before written on a path: the VM's slot)
 	float ternary, t0;
 	// if(!(e.flags & FL_MONSTER) && !e.vr_corpse)
@@ -1172,7 +1204,7 @@ float VR_AgArmor_SetCmd (int e, float type, float pieces)
 	if (t0 && t1)
 	{
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// vr_ar_give_exact = (pieces & VR_AR_EXACT) ? 1 : 0;
 	if ((float)((int)pieces & (int)G->FL_FORCEGRABBABLE_) != 0.0f)
@@ -1193,13 +1225,14 @@ float VR_AgArmor_SetCmd (int e, float type, float pieces)
 	// dprint(sprintf("agarmor: %s (kind %g) wears type %g, pieces %g\n", e.classname, e.vr_ag_kind, e.vr_ar_type, e.vr_ar_mask));
 	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57877, "agarmor: %s (kind %g) wears type %g, pieces %g\n"), QF(E(e)->classname), E(e)->vr_ag_kind, E(e)->vr_ar_type, E(e)->vr_ar_mask));
 	// return TRUE;
-	return QRET(G->TRUE_);
+	return G->TRUE_;
 }
 
 // vr_agarmor.qc:178
 float VR_AgArmor_Rand (float k, glm::vec3 at)
 {
-	QCPP_ENTERF(3460, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AgArmor_Rand, 3);
 	float a, x, s, o, t0;
 	// float a = 0.6180339887;
 	a = 0.618034005f;
@@ -1237,13 +1270,14 @@ float VR_AgArmor_Rand (float k, glm::vec3 at)
 	}
 	// return x - floor(x);
 	t0 = x - qbi::floor(x);
-	return QRET(t0);
+	return t0;
 }
 
 // vr_agarmor.qc:196
 float VR_AgArmor_SkillValue (float sk, float what)
 {
-	QCPP_ENTERF(3461, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AgArmor_SkillValue, 2);
 	float h, ternary, ternary_77503, ternary_77504, ternary_77505, ternary_77506, ternary_77507, ternary_77508, ternary_77509;
 	// if(sk <= 0)
 	if (sk <= 0.0f)
@@ -1334,13 +1368,14 @@ float VR_AgArmor_SkillValue (float sk, float what)
 		h = ternary_77508;
 		// return cvar_hget(h);
 	}
-	return QRET(qbi::cvar_hget(h));
+	return qbi::cvar_hget(h);
 }
 
 // vr_agarmor.qc:211
 void VR_AgArmor_Roll (float sk, glm::vec3 at)
 {
-	QCPP_ENTERF(3462, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AgArmor_Roll, 5);
 	float t1 = F(82832); // (read before written on a path: the VM's slot)
 	float chance, boost, best, n, ternary, left, k, i, tries, t0;
 	// vr_ar_seq = vr_ar_seq + 1;
@@ -1375,7 +1410,7 @@ void VR_AgArmor_Roll (float sk, glm::vec3 at)
 	if (t0 || t1)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// float best = max(1, min(3, floor(VR_AgArmor_SkillValue(sk, 1))));
 	F(OFS_RETURN) = qbi::floor(qc::VR_AgArmor_SkillValue(sk, 1.0f));
@@ -1404,7 +1439,7 @@ void VR_AgArmor_Roll (float sk, glm::vec3 at)
 	// while(left > 0)
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(left > 0.0f)) break;
 		// float i = 2 + floor(VR_AgArmor_Rand(k, at) * 8);
 		i = 2.0f + qbi::floor(qc::VR_AgArmor_Rand(k, at) * 8.0f);
@@ -1414,7 +1449,7 @@ void VR_AgArmor_Roll (float sk, glm::vec3 at)
 		tries = 0.0f;
 		// while(vr_ar_roll_mask & VR_AgArmor_Bit(i))
 s235841:
-		QCPP_LOOP(2);
+		frame.loop (2);
 		F(OFS_RETURN) = qc::VR_AgArmor_Bit(i);
 		if ((float)((int)G->vr_ar_roll_mask & (int)F(OFS_RETURN)) != 0.0f)
 		{
@@ -1435,13 +1470,13 @@ s235841:
 	}
 	// }
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_agarmor.qc:252
 void VR_AgArmor_Spawn (int e)
 {
-	QCPP_ENTERF(3463, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AgArmor_Spawn, 3);
 	// if(e.vr_ag_kind <= 5)
 	if (E(e)->vr_ag_kind <= 5.0f)
 	{
@@ -1452,7 +1487,7 @@ void VR_AgArmor_Spawn (int e)
 	if (((E(e)->vr_ag_kind > 5.0f) || G->deathmatch) || G->vr_ar_hold_roll)
 	{
 		// return; // (P2: the enforcer too, by the same chances: no free set; the knights too (agent/dknight))
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// VR_AgArmor_Roll(cvar_hget(cvarh_skill), e.origin);
 	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_skill);
@@ -1464,13 +1499,13 @@ void VR_AgArmor_Spawn (int e)
 		qc::VR_AgArmor_Give(e, G->vr_ar_roll_type, G->vr_ar_roll_mask);
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_agarmor.qc:278
 void VR_AgArmor_Toolgun (int e, float armour, float pieces)
 {
-	QCPP_ENTERF(3464, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AgArmor_Toolgun, 2);
 	float type, ternary, mask, i, ternary_77506;
 	bool t0;
 	// float type = armour >= 4 ? 1 + floor(random() * 2.999) : max(0, min(3, floor(armour)));
@@ -1499,7 +1534,7 @@ void VR_AgArmor_Toolgun (int e, float armour, float pieces)
 		i = 2.0f;
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			frame.loop (2);
 			if (!(i < G->MOVETYPE_BOUNCE_)) break;
 			// if(random() < 0.5) mask = mask | VR_AgArmor_Bit(i);
 			t0 = qbi::random() < 0.5f;
@@ -1530,63 +1565,63 @@ void VR_AgArmor_Toolgun (int e, float armour, float pieces)
 	// dprint(sprintf("agarmor: toolgun: %s (kind %g) wears type %g, pieces %g\n", e.classname, e.vr_ag_kind, e.vr_ar_type, e.vr_ar_mask));
 	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57890, "agarmor: toolgun: %s (kind %g) wears type %g, pieces %g\n"), QF(E(e)->classname), E(e)->vr_ag_kind, E(e)->vr_ar_type, E(e)->vr_ar_mask));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_agarmor.qc:307
 int VR_AgArmor_ModelOf (int base, float i)
 {
-	QCPP_ENTERF(3465, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AgArmor_ModelOf, 2);
 	// if(base == "progs/soldier.mdl")
 	if (QCPP_SEQ(base, QSTR(55480, "progs/soldier.mdl")))
 	{
 		// if(i == 0) return "progs/soldier.mdl#plate0";
 		if (i == 0.0f)
 		{
-			return QRET(QSTR(57891, "progs/soldier.mdl#plate0"));
+			return QSTR(57891, "progs/soldier.mdl#plate0");
 		}
 		// if(i == 1) return "progs/soldier.mdl#plate1";
 		if (i == 1.0f)
 		{
-			return QRET(QSTR(57892, "progs/soldier.mdl#plate1"));
+			return QSTR(57892, "progs/soldier.mdl#plate1");
 		}
 		// if(i == 2) return "progs/soldier.mdl#plate2";
 		if (i == 2.0f)
 		{
-			return QRET(QSTR(57893, "progs/soldier.mdl#plate2"));
+			return QSTR(57893, "progs/soldier.mdl#plate2");
 		}
 		// if(i == 3) return "progs/soldier.mdl#plate3";
 		if (i == 3.0f)
 		{
-			return QRET(QSTR(57894, "progs/soldier.mdl#plate3"));
+			return QSTR(57894, "progs/soldier.mdl#plate3");
 		}
 		// if(i == 4) return "progs/soldier.mdl#plate4";
 		if (i == 4.0f)
 		{
-			return QRET(QSTR(57895, "progs/soldier.mdl#plate4"));
+			return QSTR(57895, "progs/soldier.mdl#plate4");
 		}
 		// if(i == 5) return "progs/soldier.mdl#plate5";
 		if (i == 5.0f)
 		{
-			return QRET(QSTR(57896, "progs/soldier.mdl#plate5"));
+			return QSTR(57896, "progs/soldier.mdl#plate5");
 		}
 		// if(i == 6) return "progs/soldier.mdl#plate6";
 		if (i == 6.0f)
 		{
-			return QRET(QSTR(57897, "progs/soldier.mdl#plate6"));
+			return QSTR(57897, "progs/soldier.mdl#plate6");
 		}
 		// if(i == 7) return "progs/soldier.mdl#plate7";
 		if (i == 7.0f)
 		{
-			return QRET(QSTR(57898, "progs/soldier.mdl#plate7"));
+			return QSTR(57898, "progs/soldier.mdl#plate7");
 		}
 		// if(i == 8) return "progs/soldier.mdl#plate8";
 		if (i == 8.0f)
 		{
-			return QRET(QSTR(57899, "progs/soldier.mdl#plate8"));
+			return QSTR(57899, "progs/soldier.mdl#plate8");
 		}
 		// return "progs/soldier.mdl#plate9";
-		return QRET(QSTR(57900, "progs/soldier.mdl#plate9"));
+		return QSTR(57900, "progs/soldier.mdl#plate9");
 	}
 	// if(base == "progs/vrenforcer.mdl")
 	if (QCPP_SEQ(base, QSTR(57901, "progs/vrenforcer.mdl")))
@@ -1594,50 +1629,50 @@ int VR_AgArmor_ModelOf (int base, float i)
 		// if(i == 0) return "progs/vrenforcer.mdl#plate0";
 		if (i == 0.0f)
 		{
-			return QRET(QSTR(57902, "progs/vrenforcer.mdl#plate0"));
+			return QSTR(57902, "progs/vrenforcer.mdl#plate0");
 		}
 		// if(i == 1) return "progs/vrenforcer.mdl#plate1";
 		if (i == 1.0f)
 		{
-			return QRET(QSTR(57903, "progs/vrenforcer.mdl#plate1"));
+			return QSTR(57903, "progs/vrenforcer.mdl#plate1");
 		}
 		// if(i == 2) return "progs/vrenforcer.mdl#plate2";
 		if (i == 2.0f)
 		{
-			return QRET(QSTR(57904, "progs/vrenforcer.mdl#plate2"));
+			return QSTR(57904, "progs/vrenforcer.mdl#plate2");
 		}
 		// if(i == 3) return "progs/vrenforcer.mdl#plate3";
 		if (i == 3.0f)
 		{
-			return QRET(QSTR(57905, "progs/vrenforcer.mdl#plate3"));
+			return QSTR(57905, "progs/vrenforcer.mdl#plate3");
 		}
 		// if(i == 4) return "progs/vrenforcer.mdl#plate4";
 		if (i == 4.0f)
 		{
-			return QRET(QSTR(57906, "progs/vrenforcer.mdl#plate4"));
+			return QSTR(57906, "progs/vrenforcer.mdl#plate4");
 		}
 		// if(i == 5) return "progs/vrenforcer.mdl#plate5";
 		if (i == 5.0f)
 		{
-			return QRET(QSTR(57907, "progs/vrenforcer.mdl#plate5"));
+			return QSTR(57907, "progs/vrenforcer.mdl#plate5");
 		}
 		// if(i == 6) return "progs/vrenforcer.mdl#plate6";
 		if (i == 6.0f)
 		{
-			return QRET(QSTR(57908, "progs/vrenforcer.mdl#plate6"));
+			return QSTR(57908, "progs/vrenforcer.mdl#plate6");
 		}
 		// if(i == 7) return "progs/vrenforcer.mdl#plate7";
 		if (i == 7.0f)
 		{
-			return QRET(QSTR(57909, "progs/vrenforcer.mdl#plate7"));
+			return QSTR(57909, "progs/vrenforcer.mdl#plate7");
 		}
 		// if(i == 8) return "progs/vrenforcer.mdl#plate8";
 		if (i == 8.0f)
 		{
-			return QRET(QSTR(57910, "progs/vrenforcer.mdl#plate8"));
+			return QSTR(57910, "progs/vrenforcer.mdl#plate8");
 		}
 		// return "progs/vrenforcer.mdl#plate9";
-		return QRET(QSTR(57911, "progs/vrenforcer.mdl#plate9"));
+		return QSTR(57911, "progs/vrenforcer.mdl#plate9");
 	}
 	// if(base == "progs/vrdguard.mdl")
 	if (QCPP_SEQ(base, QSTR(57912, "progs/vrdguard.mdl")))
@@ -1645,50 +1680,50 @@ int VR_AgArmor_ModelOf (int base, float i)
 		// if(i == 0) return "progs/vrdguard.mdl#plate0";
 		if (i == 0.0f)
 		{
-			return QRET(QSTR(57913, "progs/vrdguard.mdl#plate0"));
+			return QSTR(57913, "progs/vrdguard.mdl#plate0");
 		}
 		// if(i == 1) return "progs/vrdguard.mdl#plate1";
 		if (i == 1.0f)
 		{
-			return QRET(QSTR(57914, "progs/vrdguard.mdl#plate1"));
+			return QSTR(57914, "progs/vrdguard.mdl#plate1");
 		}
 		// if(i == 2) return "progs/vrdguard.mdl#plate2";
 		if (i == 2.0f)
 		{
-			return QRET(QSTR(57915, "progs/vrdguard.mdl#plate2"));
+			return QSTR(57915, "progs/vrdguard.mdl#plate2");
 		}
 		// if(i == 3) return "progs/vrdguard.mdl#plate3";
 		if (i == 3.0f)
 		{
-			return QRET(QSTR(57916, "progs/vrdguard.mdl#plate3"));
+			return QSTR(57916, "progs/vrdguard.mdl#plate3");
 		}
 		// if(i == 4) return "progs/vrdguard.mdl#plate4";
 		if (i == 4.0f)
 		{
-			return QRET(QSTR(57917, "progs/vrdguard.mdl#plate4"));
+			return QSTR(57917, "progs/vrdguard.mdl#plate4");
 		}
 		// if(i == 5) return "progs/vrdguard.mdl#plate5";
 		if (i == 5.0f)
 		{
-			return QRET(QSTR(57918, "progs/vrdguard.mdl#plate5"));
+			return QSTR(57918, "progs/vrdguard.mdl#plate5");
 		}
 		// if(i == 6) return "progs/vrdguard.mdl#plate6";
 		if (i == 6.0f)
 		{
-			return QRET(QSTR(57919, "progs/vrdguard.mdl#plate6"));
+			return QSTR(57919, "progs/vrdguard.mdl#plate6");
 		}
 		// if(i == 7) return "progs/vrdguard.mdl#plate7";
 		if (i == 7.0f)
 		{
-			return QRET(QSTR(57920, "progs/vrdguard.mdl#plate7"));
+			return QSTR(57920, "progs/vrdguard.mdl#plate7");
 		}
 		// if(i == 8) return "progs/vrdguard.mdl#plate8";
 		if (i == 8.0f)
 		{
-			return QRET(QSTR(57921, "progs/vrdguard.mdl#plate8"));
+			return QSTR(57921, "progs/vrdguard.mdl#plate8");
 		}
 		// return "progs/vrdguard.mdl#plate9";
-		return QRET(QSTR(57922, "progs/vrdguard.mdl#plate9"));
+		return QSTR(57922, "progs/vrdguard.mdl#plate9");
 	}
 	// if(base == "progs/vrdcrossbow.mdl")
 	if (QCPP_SEQ(base, QSTR(57923, "progs/vrdcrossbow.mdl")))
@@ -1696,50 +1731,50 @@ int VR_AgArmor_ModelOf (int base, float i)
 		// if(i == 0) return "progs/vrdcrossbow.mdl#plate0";
 		if (i == 0.0f)
 		{
-			return QRET(QSTR(57924, "progs/vrdcrossbow.mdl#plate0"));
+			return QSTR(57924, "progs/vrdcrossbow.mdl#plate0");
 		}
 		// if(i == 1) return "progs/vrdcrossbow.mdl#plate1";
 		if (i == 1.0f)
 		{
-			return QRET(QSTR(57925, "progs/vrdcrossbow.mdl#plate1"));
+			return QSTR(57925, "progs/vrdcrossbow.mdl#plate1");
 		}
 		// if(i == 2) return "progs/vrdcrossbow.mdl#plate2";
 		if (i == 2.0f)
 		{
-			return QRET(QSTR(57926, "progs/vrdcrossbow.mdl#plate2"));
+			return QSTR(57926, "progs/vrdcrossbow.mdl#plate2");
 		}
 		// if(i == 3) return "progs/vrdcrossbow.mdl#plate3";
 		if (i == 3.0f)
 		{
-			return QRET(QSTR(57927, "progs/vrdcrossbow.mdl#plate3"));
+			return QSTR(57927, "progs/vrdcrossbow.mdl#plate3");
 		}
 		// if(i == 4) return "progs/vrdcrossbow.mdl#plate4";
 		if (i == 4.0f)
 		{
-			return QRET(QSTR(57928, "progs/vrdcrossbow.mdl#plate4"));
+			return QSTR(57928, "progs/vrdcrossbow.mdl#plate4");
 		}
 		// if(i == 5) return "progs/vrdcrossbow.mdl#plate5";
 		if (i == 5.0f)
 		{
-			return QRET(QSTR(57929, "progs/vrdcrossbow.mdl#plate5"));
+			return QSTR(57929, "progs/vrdcrossbow.mdl#plate5");
 		}
 		// if(i == 6) return "progs/vrdcrossbow.mdl#plate6";
 		if (i == 6.0f)
 		{
-			return QRET(QSTR(57930, "progs/vrdcrossbow.mdl#plate6"));
+			return QSTR(57930, "progs/vrdcrossbow.mdl#plate6");
 		}
 		// if(i == 7) return "progs/vrdcrossbow.mdl#plate7";
 		if (i == 7.0f)
 		{
-			return QRET(QSTR(57931, "progs/vrdcrossbow.mdl#plate7"));
+			return QSTR(57931, "progs/vrdcrossbow.mdl#plate7");
 		}
 		// if(i == 8) return "progs/vrdcrossbow.mdl#plate8";
 		if (i == 8.0f)
 		{
-			return QRET(QSTR(57932, "progs/vrdcrossbow.mdl#plate8"));
+			return QSTR(57932, "progs/vrdcrossbow.mdl#plate8");
 		}
 		// return "progs/vrdcrossbow.mdl#plate9";
-		return QRET(QSTR(57933, "progs/vrdcrossbow.mdl#plate9"));
+		return QSTR(57933, "progs/vrdcrossbow.mdl#plate9");
 	}
 	// if(base == "progs/vrknight.mdl")
 	if (QCPP_SEQ(base, QSTR(57934, "progs/vrknight.mdl")))
@@ -1747,50 +1782,50 @@ int VR_AgArmor_ModelOf (int base, float i)
 		// if(i == 0) return "progs/vrknight.mdl#plate0";
 		if (i == 0.0f)
 		{
-			return QRET(QSTR(57935, "progs/vrknight.mdl#plate0"));
+			return QSTR(57935, "progs/vrknight.mdl#plate0");
 		}
 		// if(i == 1) return "progs/vrknight.mdl#plate1";
 		if (i == 1.0f)
 		{
-			return QRET(QSTR(57936, "progs/vrknight.mdl#plate1"));
+			return QSTR(57936, "progs/vrknight.mdl#plate1");
 		}
 		// if(i == 2) return "progs/vrknight.mdl#plate2";
 		if (i == 2.0f)
 		{
-			return QRET(QSTR(57937, "progs/vrknight.mdl#plate2"));
+			return QSTR(57937, "progs/vrknight.mdl#plate2");
 		}
 		// if(i == 3) return "progs/vrknight.mdl#plate3";
 		if (i == 3.0f)
 		{
-			return QRET(QSTR(57938, "progs/vrknight.mdl#plate3"));
+			return QSTR(57938, "progs/vrknight.mdl#plate3");
 		}
 		// if(i == 4) return "progs/vrknight.mdl#plate4";
 		if (i == 4.0f)
 		{
-			return QRET(QSTR(57939, "progs/vrknight.mdl#plate4"));
+			return QSTR(57939, "progs/vrknight.mdl#plate4");
 		}
 		// if(i == 5) return "progs/vrknight.mdl#plate5";
 		if (i == 5.0f)
 		{
-			return QRET(QSTR(57940, "progs/vrknight.mdl#plate5"));
+			return QSTR(57940, "progs/vrknight.mdl#plate5");
 		}
 		// if(i == 6) return "progs/vrknight.mdl#plate6";
 		if (i == 6.0f)
 		{
-			return QRET(QSTR(57941, "progs/vrknight.mdl#plate6"));
+			return QSTR(57941, "progs/vrknight.mdl#plate6");
 		}
 		// if(i == 7) return "progs/vrknight.mdl#plate7";
 		if (i == 7.0f)
 		{
-			return QRET(QSTR(57942, "progs/vrknight.mdl#plate7"));
+			return QSTR(57942, "progs/vrknight.mdl#plate7");
 		}
 		// if(i == 8) return "progs/vrknight.mdl#plate8";
 		if (i == 8.0f)
 		{
-			return QRET(QSTR(57943, "progs/vrknight.mdl#plate8"));
+			return QSTR(57943, "progs/vrknight.mdl#plate8");
 		}
 		// return "progs/vrknight.mdl#plate9";
-		return QRET(QSTR(57944, "progs/vrknight.mdl#plate9"));
+		return QSTR(57944, "progs/vrknight.mdl#plate9");
 	}
 	// if(base == "progs/vrhknight.mdl")
 	if (QCPP_SEQ(base, QSTR(57945, "progs/vrhknight.mdl")))
@@ -1798,50 +1833,50 @@ int VR_AgArmor_ModelOf (int base, float i)
 		// if(i == 0) return "progs/vrhknight.mdl#plate0";
 		if (i == 0.0f)
 		{
-			return QRET(QSTR(57946, "progs/vrhknight.mdl#plate0"));
+			return QSTR(57946, "progs/vrhknight.mdl#plate0");
 		}
 		// if(i == 1) return "progs/vrhknight.mdl#plate1";
 		if (i == 1.0f)
 		{
-			return QRET(QSTR(57947, "progs/vrhknight.mdl#plate1"));
+			return QSTR(57947, "progs/vrhknight.mdl#plate1");
 		}
 		// if(i == 2) return "progs/vrhknight.mdl#plate2";
 		if (i == 2.0f)
 		{
-			return QRET(QSTR(57948, "progs/vrhknight.mdl#plate2"));
+			return QSTR(57948, "progs/vrhknight.mdl#plate2");
 		}
 		// if(i == 3) return "progs/vrhknight.mdl#plate3";
 		if (i == 3.0f)
 		{
-			return QRET(QSTR(57949, "progs/vrhknight.mdl#plate3"));
+			return QSTR(57949, "progs/vrhknight.mdl#plate3");
 		}
 		// if(i == 4) return "progs/vrhknight.mdl#plate4";
 		if (i == 4.0f)
 		{
-			return QRET(QSTR(57950, "progs/vrhknight.mdl#plate4"));
+			return QSTR(57950, "progs/vrhknight.mdl#plate4");
 		}
 		// if(i == 5) return "progs/vrhknight.mdl#plate5";
 		if (i == 5.0f)
 		{
-			return QRET(QSTR(57951, "progs/vrhknight.mdl#plate5"));
+			return QSTR(57951, "progs/vrhknight.mdl#plate5");
 		}
 		// if(i == 6) return "progs/vrhknight.mdl#plate6";
 		if (i == 6.0f)
 		{
-			return QRET(QSTR(57952, "progs/vrhknight.mdl#plate6"));
+			return QSTR(57952, "progs/vrhknight.mdl#plate6");
 		}
 		// if(i == 7) return "progs/vrhknight.mdl#plate7";
 		if (i == 7.0f)
 		{
-			return QRET(QSTR(57953, "progs/vrhknight.mdl#plate7"));
+			return QSTR(57953, "progs/vrhknight.mdl#plate7");
 		}
 		// if(i == 8) return "progs/vrhknight.mdl#plate8";
 		if (i == 8.0f)
 		{
-			return QRET(QSTR(57954, "progs/vrhknight.mdl#plate8"));
+			return QSTR(57954, "progs/vrhknight.mdl#plate8");
 		}
 		// return "progs/vrhknight.mdl#plate9";
-		return QRET(QSTR(57955, "progs/vrhknight.mdl#plate9"));
+		return QSTR(57955, "progs/vrhknight.mdl#plate9");
 	}
 	// if(base == "progs/vrbody.mdl") // (the player's plates' debris, whatever build is drawn: vr_playerplates.qc)
 	if (QCPP_SEQ(base, QSTR(57956, "progs/vrbody.mdl")))
@@ -1849,125 +1884,127 @@ int VR_AgArmor_ModelOf (int base, float i)
 		// if(i == 0) return "progs/vrbody.mdl#plate0";
 		if (i == 0.0f)
 		{
-			return QRET(QSTR(57957, "progs/vrbody.mdl#plate0"));
+			return QSTR(57957, "progs/vrbody.mdl#plate0");
 		}
 		// if(i == 1) return "progs/vrbody.mdl#plate1";
 		if (i == 1.0f)
 		{
-			return QRET(QSTR(57958, "progs/vrbody.mdl#plate1"));
+			return QSTR(57958, "progs/vrbody.mdl#plate1");
 		}
 		// if(i == 2) return "progs/vrbody.mdl#plate2";
 		if (i == 2.0f)
 		{
-			return QRET(QSTR(57959, "progs/vrbody.mdl#plate2"));
+			return QSTR(57959, "progs/vrbody.mdl#plate2");
 		}
 		// if(i == 3) return "progs/vrbody.mdl#plate3";
 		if (i == 3.0f)
 		{
-			return QRET(QSTR(57960, "progs/vrbody.mdl#plate3"));
+			return QSTR(57960, "progs/vrbody.mdl#plate3");
 		}
 		// if(i == 4) return "progs/vrbody.mdl#plate4";
 		if (i == 4.0f)
 		{
-			return QRET(QSTR(57961, "progs/vrbody.mdl#plate4"));
+			return QSTR(57961, "progs/vrbody.mdl#plate4");
 		}
 		// if(i == 5) return "progs/vrbody.mdl#plate5";
 		if (i == 5.0f)
 		{
-			return QRET(QSTR(57962, "progs/vrbody.mdl#plate5"));
+			return QSTR(57962, "progs/vrbody.mdl#plate5");
 		}
 		// if(i == 6) return "progs/vrbody.mdl#plate6";
 		if (i == 6.0f)
 		{
-			return QRET(QSTR(57963, "progs/vrbody.mdl#plate6"));
+			return QSTR(57963, "progs/vrbody.mdl#plate6");
 		}
 		// if(i == 7) return "progs/vrbody.mdl#plate7";
 		if (i == 7.0f)
 		{
-			return QRET(QSTR(57964, "progs/vrbody.mdl#plate7"));
+			return QSTR(57964, "progs/vrbody.mdl#plate7");
 		}
 		// if(i == 8) return "progs/vrbody.mdl#plate8";
 		if (i == 8.0f)
 		{
-			return QRET(QSTR(57965, "progs/vrbody.mdl#plate8"));
+			return QSTR(57965, "progs/vrbody.mdl#plate8");
 		}
 		// return "progs/vrbody.mdl#plate9";
-		return QRET(QSTR(57966, "progs/vrbody.mdl#plate9"));
+		return QSTR(57966, "progs/vrbody.mdl#plate9");
 	}
 	// if(base != "progs/vrgrunt.mdl") return "";
 	if (QI(QCPP_SNE(base, QSTR(57967, "progs/vrgrunt.mdl"))))
 	{
-		return QRET(QSTR(53425, ""));
+		return QSTR(53425, "");
 	}
 	// if(i == 0) return "progs/vrgrunt.mdl#plate0";
 	if (i == 0.0f)
 	{
-		return QRET(QSTR(57968, "progs/vrgrunt.mdl#plate0"));
+		return QSTR(57968, "progs/vrgrunt.mdl#plate0");
 	}
 	// if(i == 1) return "progs/vrgrunt.mdl#plate1";
 	if (i == 1.0f)
 	{
-		return QRET(QSTR(57969, "progs/vrgrunt.mdl#plate1"));
+		return QSTR(57969, "progs/vrgrunt.mdl#plate1");
 	}
 	// if(i == 2) return "progs/vrgrunt.mdl#plate2";
 	if (i == 2.0f)
 	{
-		return QRET(QSTR(57970, "progs/vrgrunt.mdl#plate2"));
+		return QSTR(57970, "progs/vrgrunt.mdl#plate2");
 	}
 	// if(i == 3) return "progs/vrgrunt.mdl#plate3";
 	if (i == 3.0f)
 	{
-		return QRET(QSTR(57971, "progs/vrgrunt.mdl#plate3"));
+		return QSTR(57971, "progs/vrgrunt.mdl#plate3");
 	}
 	// if(i == 4) return "progs/vrgrunt.mdl#plate4";
 	if (i == 4.0f)
 	{
-		return QRET(QSTR(57972, "progs/vrgrunt.mdl#plate4"));
+		return QSTR(57972, "progs/vrgrunt.mdl#plate4");
 	}
 	// if(i == 5) return "progs/vrgrunt.mdl#plate5";
 	if (i == 5.0f)
 	{
-		return QRET(QSTR(57973, "progs/vrgrunt.mdl#plate5"));
+		return QSTR(57973, "progs/vrgrunt.mdl#plate5");
 	}
 	// if(i == 6) return "progs/vrgrunt.mdl#plate6";
 	if (i == 6.0f)
 	{
-		return QRET(QSTR(57974, "progs/vrgrunt.mdl#plate6"));
+		return QSTR(57974, "progs/vrgrunt.mdl#plate6");
 	}
 	// if(i == 7) return "progs/vrgrunt.mdl#plate7";
 	if (i == 7.0f)
 	{
-		return QRET(QSTR(57975, "progs/vrgrunt.mdl#plate7"));
+		return QSTR(57975, "progs/vrgrunt.mdl#plate7");
 	}
 	// if(i == 8) return "progs/vrgrunt.mdl#plate8";
 	if (i == 8.0f)
 	{
-		return QRET(QSTR(57976, "progs/vrgrunt.mdl#plate8"));
+		return QSTR(57976, "progs/vrgrunt.mdl#plate8");
 	}
 	// return "progs/vrgrunt.mdl#plate9";
-	return QRET(QSTR(57977, "progs/vrgrunt.mdl#plate9"));
+	return QSTR(57977, "progs/vrgrunt.mdl#plate9");
 }
 
 // vr_agarmor.qc:413
 int VR_AgArmor_Model (int e, float i)
 {
-	QCPP_ENTERF(3466, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AgArmor_Model, 4);
 	float t0;
 	// if(ragdollbone(e, '0 0 0', QVR_ARMOR_BEAST) > 0)
 	t0 = QBUILTINF(qb::ragdollbone, e, glm::vec3(0.0f, 0.0f, 0.0f), G->QVR_ARMOR_BEAST_) > 0.0f;
 	if (QI(t0))
 	{
 		// return limbmodel(e, QVR_ARMOR_BEAST_MODEL - i); // (a beast's piece: its own model, vr_beastarmour.cpp)
-		return QRET(QBUILTINI(qb::limbmodel, e, G->QVR_ARMOR_BEAST_MODEL_ - i));
+		return QBUILTINI(qb::limbmodel, e, G->QVR_ARMOR_BEAST_MODEL_ - i);
 	}
 	// return VR_AgArmor_ModelOf(e.model, i);
-	return QRET(qc::VR_AgArmor_ModelOf(QI(QF(E(e)->model)), i));
+	return qc::VR_AgArmor_ModelOf(QI(QF(E(e)->model)), i);
 }
 
 // vr_agarmor.qc:431
 void VR_AgArmor_PrecacheOf (int base)
 {
-	QCPP_ENTERF(3467, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AgArmor_PrecacheOf, 2);
 	float i, t0;
 	int t, hm;
 	// if(deathmatch || VR_AgArmor_ModelOf(base, 0) == "")
@@ -1979,13 +2016,13 @@ void VR_AgArmor_PrecacheOf (int base)
 	if (G->deathmatch || t0)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// for(i = 0; i < VR_AR_PIECES; i++)
 	i = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(i < G->MOVETYPE_BOUNCE_)) break;
 		// precache_model(VR_AgArmor_ModelOf(base, i));
 		QBUILTIN(qb::precache_model, QF(qc::VR_AgArmor_ModelOf(base, i)));
@@ -2001,12 +2038,12 @@ void VR_AgArmor_PrecacheOf (int base)
 		// entity t = spawn();
 		t = QBUILTINI(qb::spawn);
 		// t.model = base;
-		QSETI(t, fld::model, 236226, base);
+		Ent (t).set (&qfields::model, base);
 		// for(i = 0; i < VR_AR_PIECES * 2; i++)
 		i = 0.0f;
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			frame.loop (2);
 			if (!(i < 20.0f)) break;
 			// string hm = limbmodel(t, QVR_ARMOR_HALF - i);
 			hm = QBUILTINI(qb::limbmodel, t, G->QVR_ARMOR_HALF_ - i);
@@ -2029,13 +2066,13 @@ void VR_AgArmor_PrecacheOf (int base)
 	// precache_sound(VR_AR_BREAK_SOUND);
 	QBUILTIN(qb::precache_sound, G->VR_AR_BREAK_SOUND_);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_agarmor.qc:472
 float VR_BeastArmour_Precache (int e)
 {
-	QCPP_ENTERF(3468, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_BeastArmour_Precache, 4);
 	float slots, i, j, n, ternary, t0;
 	glm::vec3 v0;
 	// float slots = ragdollbone(e, '0 0 0', QVR_ARMOR_BEAST);
@@ -2044,13 +2081,13 @@ float VR_BeastArmour_Precache (int e)
 	if ((slots <= 0.0f) || G->deathmatch)
 	{
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// for(i = 0; i < VR_AR_SLOTS; i++)
 	i = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(i < G->VR_GRAB_AMMO_POUCH_)) break;
 		// float n = (slots & VR_AgArmor_Bit(i)) ? ragdollbone(e, [3, i, 0], QVR_ARMOR_BEAST) : 0;
 		t0 = (float)((int)slots & (int)qc::VR_AgArmor_Bit(i));
@@ -2071,7 +2108,7 @@ float VR_BeastArmour_Precache (int e)
 		j = 0.0f;
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			frame.loop (2);
 			if (!(j < n)) break;
 			// precache_model(limbmodel(e, QVR_ARMOR_BEAST_MODEL - (i + VR_AR_STRIDE * j)));
 			QBUILTIN(qb::precache_model, QBUILTINF(qb::limbmodel, e, G->QVR_ARMOR_BEAST_MODEL_ - (i + (G->QVR_VRBITS0_MAINHAND_PREVGRABBING_ * j))));
@@ -2088,13 +2125,14 @@ float VR_BeastArmour_Precache (int e)
 	// precache_sound(VR_AR_BREAK_SOUND);
 	QBUILTIN(qb::precache_sound, G->VR_AR_BREAK_SOUND_);
 	// return TRUE;
-	return QRET(G->TRUE_);
+	return G->TRUE_;
 }
 
 // vr_agarmor.qc:495
 void VR_BeastArmour_Spawn (int e)
 {
-	QCPP_ENTERF(3469, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_BeastArmour_Spawn, 2);
 	float t1 = F(82832); // (read before written on a path: the VM's slot)
 	float t0;
 	// if(!cvar_hget(cvarh_vr_agarmor_beasts) || deathmatch || vr_ar_hold_roll || e.vr_ar_type > 0 || !VR_BeastArmour_Precache(e))
@@ -2107,7 +2145,7 @@ void VR_BeastArmour_Spawn (int e)
 	if ((t0 || t1) || !qc::VR_BeastArmour_Precache(e))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// VR_AgArmor_Roll(cvar_hget(cvarh_skill), e.origin);
 	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_skill);
@@ -2125,93 +2163,95 @@ void VR_BeastArmour_Spawn (int e)
 		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57978, "agarmor: %s wears type %g, pieces %g\n"), QF(E(e)->classname), E(e)->vr_ar_type, E(e)->vr_ar_mask));
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_agarmor.qc:512
 float VR_AgArmor_DebrisTime ()
 {
-	QCPP_ENTERF(3470, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AgArmor_DebrisTime, 2);
 	// float() VR_AgArmor_DebrisTime = { return max(0.1, cvar_hget(cvarh_vr_agarmor_debris_time)); };
 	F(OFS_PARM0) = G->cvarh_vr_agarmor_debris_time;
 	QCPP_BUILTIN(236340, 1, 241); // cvar_hget
 	F(OFS_PARM0) = 0.100000001f;
 	F(OFS_PARM1) = F(OFS_RETURN);
 	QCPP_BUILTIN(236343, 2, 58); // max
-	return QRET(F(OFS_RETURN));
+	return F(OFS_RETURN);
 }
 
 // vr_agarmor.qc:516
 void VR_AgArmor_DebrisFade ()
 {
-	QCPP_ENTERF(3471, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AgArmor_DebrisFade, 3);
+	const Ent self = game::self ();
 	float a;
 	// if(self.carry_player != world)
-	if (E(G->self)->carry_player != G->world)
+	if (self->carry_player != G->world)
 	{
 		// self.wait = 0;
-		QSETF(G->self, fld::wait, 236348, 0.0f);
+		self.set (&qfields::wait, 0.0f);
 		// self.alpha = 1;
-		QSETF(G->self, fld::alpha, 236350, 1.0f);
+		self.set (&qfields::alpha, 1.0f);
 		// self.nextthink = time + VR_AgArmor_DebrisTime();
 		F(OFS_RETURN) = qc::VR_AgArmor_DebrisTime();
-		QSETF(G->self, fld::nextthink, 236354, G->time + F(OFS_RETURN));
+		self.set (&qfields::nextthink, G->time + F(OFS_RETURN));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(!self.wait)
-	if (!QI(E(G->self)->wait))
+	if (!QI(self->wait))
 	{
 		// self.wait = time;
-		QSETF(G->self, fld::wait, 236359, G->time);
+		self.set (&qfields::wait, G->time);
 	}
 	// float a = 1 - (time - self.wait);
-	a = 1.0f - (G->time - E(G->self)->wait);
+	a = 1.0f - (G->time - self->wait);
 	// if(a <= 0.05)
 	if (a <= 0.0500000007f)
 	{
 		// remove(self);
 		QBUILTIN(qb::remove, G->self);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.alpha = a;
-	QSETF(G->self, fld::alpha, 236369, a);
+	self.set (&qfields::alpha, a);
 	// self.nextthink = time + 0.05;
-	QSETF(G->self, fld::nextthink, 236372, G->time + 0.0500000007f);
+	self.set (&qfields::nextthink, G->time + 0.0500000007f);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_agarmor.qc:540
 void VR_AgArmor_DebrisGrabbed (int h)
 {
-	QCPP_ENTERF(3472, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AgArmor_DebrisGrabbed, 3);
 	// if(h.classname != "vr_ar_debris")
 	if (QI(QCPP_SNE(E(h)->classname, QSTR(57979, "vr_ar_debris"))))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// h.wait = 0;
-	QSETF(h, fld::wait, 236379, 0.0f);
+	Ent (h).set (&qfields::wait, 0.0f);
 	// h.alpha = 1;
-	QSETF(h, fld::alpha, 236381, 1.0f);
+	Ent (h).set (&qfields::alpha, 1.0f);
 	// h.think = VR_AgArmor_DebrisFade;
-	QSETI(h, fld::think, 236383, G->VR_AgArmor_DebrisFade);
+	Ent (h).set (&qfields::think, G->VR_AgArmor_DebrisFade);
 	// h.nextthink = time + VR_AgArmor_DebrisTime();
 	F(OFS_RETURN) = qc::VR_AgArmor_DebrisTime();
-	QSETF(h, fld::nextthink, 236387, G->time + F(OFS_RETURN));
+	Ent (h).set (&qfields::nextthink, G->time + F(OFS_RETURN));
 	// vr_ar_debris_grabs = vr_ar_debris_grabs + 1;
 	G->vr_ar_debris_grabs = G->vr_ar_debris_grabs + 1.0f;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_agarmor.qc:555
 int VR_AgArmor_DebrisOf (int m, float type, float i, glm::vec3 at, glm::vec3 ang, glm::vec3 vel)
 {
-	QCPP_ENTERF(3473, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AgArmor_DebrisOf, 4);
 	float ternary, t0, t1, t2;
 	int h;
 	glm::vec3 v0;
@@ -2219,44 +2259,44 @@ int VR_AgArmor_DebrisOf (int m, float type, float i, glm::vec3 at, glm::vec3 ang
 	if (QCPP_SEQ(m, QSTR(53425, "")) || qveq(at, glm::vec3(0.0f, 0.0f, 0.0f)))
 	{
 		// return world; // (no rig, no shell)
-		return QRET(G->world);
+		return G->world;
 	}
 	// precache_model(m); // (made as it loads: vr_agarmor.cpp derivedFile)
 	QBUILTIN(qb::precache_model, m);
 	// entity h = spawn();
 	h = QBUILTINI(qb::spawn);
 	// h.classname = "vr_ar_debris";
-	QSETI(h, fld::classname, 236400, QSTR(57979, "vr_ar_debris"));
+	Ent (h).set (&qfields::classname, QSTR(57979, "vr_ar_debris"));
 	// setmodel(h, m);
 	QBUILTIN(qb::setmodel, h, m);
 	// h.skin = max(0, type - 1) + 6; // (battered and scorched: make_agarmor.py's last three)
 	t0 = qbi::max_(0.0f, type - 1.0f) + 6.0f;
-	QSETF(h, fld::skin, 236410, t0);
+	Ent (h).set (&qfields::skin, t0);
 	// setorigin(h, at);
 	QBUILTIN(qb::setorigin, h, at);
 	// h.angles = ang;
-	QSETV3(h, fld::angles, 236415, ang);
+	Ent (h).set (&qfields::angles, ang);
 	// h.movetype = MOVETYPE_BOUNCE;
-	QSETF(h, fld::movetype, 236417, G->MOVETYPE_BOUNCE_);
+	Ent (h).set (&qfields::movetype, G->MOVETYPE_BOUNCE_);
 	// h.takedamage = DAMAGE_NO;
-	QSETF(h, fld::takedamage, 236419, 0.0f);
+	Ent (h).set (&qfields::takedamage, 0.0f);
 	// h.flags = 0; // (never FL_FORCEGRABBABLE, never an item)
-	QSETF(h, fld::flags, 236421, 0.0f);
+	Ent (h).set (&qfields::flags, 0.0f);
 	// h.velocity = vel;
-	QSETV3(h, fld::velocity, 236423, vel);
+	Ent (h).set (&qfields::velocity, vel);
 	// setsize(h, modelbounds(h, 0), modelbounds(h, 1));
 	QBUILTIN(qb::modelbounds, h, 0.0f);
 	v0 = QV(OFS_RETURN);
 	QBUILTIN(qb::modelbounds, h, 1.0f);
 	QBUILTIN(qb::setsize, h, v0, QV(OFS_RETURN));
 	// h.solid = SOLID_NOT_BUT_TOUCHABLE;
-	QSETF(h, fld::solid, 236436, G->AID_LAVA_NAILS_);
+	Ent (h).set (&qfields::solid, G->AID_LAVA_NAILS_);
 	// h.handtouch = SUB_Null;
-	QSETI(h, fld::handtouch, 236438, G->SUB_Null);
+	Ent (h).set (&qfields::handtouch, G->SUB_Null);
 	// h.touch = forcegrabbable_touch;
-	QSETI(h, fld::touch, 236440, G->forcegrabbable_touch);
+	Ent (h).set (&qfields::touch, G->forcegrabbable_touch);
 	// h.throwhit = QVR_THROWHIT_HIT;
-	QSETF(h, fld::throwhit, 236442, G->TRUE_);
+	Ent (h).set (&qfields::throwhit, G->TRUE_);
 	// SetThrownWeaponDealDamage(h, FALSE);
 	qc::SetThrownWeaponDealDamage(h, G->cVR_OffHand);
 	// SetThrownWeaponDisappearOnHit(h, FALSE);
@@ -2264,7 +2304,7 @@ int VR_AgArmor_DebrisOf (int m, float type, float i, glm::vec3 at, glm::vec3 ang
 	// VR_Carry_Setup(h);
 	qc::VR_Carry_Setup(h);
 	// h.vr_rigid = 1;
-	QSETF(h, fld::vr_rigid, 236452, 1.0f);
+	Ent (h).set (&qfields::vr_rigid, 1.0f);
 	// h.vr_prop_mass = i == 0 ? 4 : 1.5;
 	if (i == 0.0f)
 	{
@@ -2274,7 +2314,7 @@ int VR_AgArmor_DebrisOf (int m, float type, float i, glm::vec3 at, glm::vec3 ang
 	{
 		ternary = 1.5f;
 	}
-	QSETF(h, fld::vr_prop_mass, 236459, ternary);
+	Ent (h).set (&qfields::vr_prop_mass, ternary);
 	// h.vr_spin = [crandom() * 4, crandom() * 4, crandom() * 4];
 	t0 = qc::crandom() * 4.0f;
 	t1 = qc::crandom() * 4.0f;
@@ -2282,22 +2322,23 @@ int VR_AgArmor_DebrisOf (int m, float type, float i, glm::vec3 at, glm::vec3 ang
 	v0.x = t0;
 	v0.y = t1;
 	v0.z = t2;
-	QSETV3(h, fld::vr_spin, 236470, v0);
+	Ent (h).set (&qfields::vr_spin, v0);
 	// h.think = VR_AgArmor_DebrisFade;
-	QSETI(h, fld::think, 236472, G->VR_AgArmor_DebrisFade);
+	Ent (h).set (&qfields::think, G->VR_AgArmor_DebrisFade);
 	// h.nextthink = time + VR_AgArmor_DebrisTime();
 	F(OFS_RETURN) = qc::VR_AgArmor_DebrisTime();
-	QSETF(h, fld::nextthink, 236476, G->time + F(OFS_RETURN));
+	Ent (h).set (&qfields::nextthink, G->time + F(OFS_RETURN));
 	// vr_ar_debris_made = vr_ar_debris_made + 1;
 	G->vr_ar_debris_made = G->vr_ar_debris_made + 1.0f;
 	// return h;
-	return QRET(h);
+	return h;
 }
 
 // vr_agarmor.qc:594
 int VR_AgArmor_DebrisAt (int e, float i, glm::vec3 at, glm::vec3 ang, glm::vec3 vel)
 {
-	QCPP_ENTERF(3474, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AgArmor_DebrisAt, 3);
 	int h;
 	glm::vec3 worn, v0, v1;
 	// entity h = VR_AgArmor_DebrisOf(VR_AgArmor_Model(e, i), e.vr_ar_type, i, at, ang, vel);
@@ -2312,7 +2353,7 @@ int VR_AgArmor_DebrisAt (int e, float i, glm::vec3 at, glm::vec3 ang, glm::vec3 
 		if ((worn.x > 0.0f) && (worn.x != 1.0f))
 		{
 			// h.scale = worn_x;
-			QSETF(h, fld::scale, 236509, worn.x);
+			Ent (h).set (&qfields::scale, worn.x);
 			// setsize(h, modelbounds(h, 0) * worn_x, modelbounds(h, 1) * worn_x);
 			v0 = QBUILTINV(qb::modelbounds, h, 0.0f) * worn.x;
 			v1 = QBUILTINV(qb::modelbounds, h, 1.0f) * worn.x;
@@ -2320,13 +2361,14 @@ int VR_AgArmor_DebrisAt (int e, float i, glm::vec3 at, glm::vec3 ang, glm::vec3 
 		}
 		// return h;
 	}
-	return QRET(h);
+	return h;
 }
 
 // vr_agarmor.qc:619
 float VR_AgArmor_DebrisBroken (int e, int whole, float type, float i, glm::vec3 at, glm::vec3 ang, glm::vec3 vel)
 {
-	QCPP_ENTERF(3475, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AgArmor_DebrisBroken, 2);
 	float n, t0;
 	int m0, m1, h0, h1;
 	glm::vec3 a0, a1, apart, v0;
@@ -2366,7 +2408,7 @@ float VR_AgArmor_DebrisBroken (int e, int whole, float type, float i, glm::vec3 
 				// vr_ar_split_whole = h0.vr_prop_mass;
 				G->vr_ar_split_whole = E(h0)->vr_prop_mass;
 				// h0.vr_prop_mass = h0.vr_prop_mass * 0.5;
-				QSETF(h0, fld::vr_prop_mass, 236598, E(h0)->vr_prop_mass * 0.5f);
+				Ent (h0).set (&qfields::vr_prop_mass, E(h0)->vr_prop_mass * 0.5f);
 				// vr_ar_split_mass = vr_ar_split_mass + h0.vr_prop_mass;
 				G->vr_ar_split_mass = G->vr_ar_split_mass + E(h0)->vr_prop_mass;
 				// n = n + 1;
@@ -2378,7 +2420,7 @@ float VR_AgArmor_DebrisBroken (int e, int whole, float type, float i, glm::vec3 
 				// vr_ar_split_whole = h1.vr_prop_mass;
 				G->vr_ar_split_whole = E(h1)->vr_prop_mass;
 				// h1.vr_prop_mass = h1.vr_prop_mass * 0.5;
-				QSETF(h1, fld::vr_prop_mass, 236608, E(h1)->vr_prop_mass * 0.5f);
+				Ent (h1).set (&qfields::vr_prop_mass, E(h1)->vr_prop_mass * 0.5f);
 				// vr_ar_split_mass = vr_ar_split_mass + h1.vr_prop_mass;
 				G->vr_ar_split_mass = G->vr_ar_split_mass + E(h1)->vr_prop_mass;
 				// n = n + 1;
@@ -2390,18 +2432,19 @@ float VR_AgArmor_DebrisBroken (int e, int whole, float type, float i, glm::vec3 
 			F(OFS_RETURN) = qbi::vlen(a1 - a0);
 			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57980, "agarmor: piece %g split in two (%s, %s), %g apart\n"), i, m0, m1, F(OFS_RETURN)));
 			// return n;
-			return QRET(n);
+			return n;
 		}
 		// return VR_AgArmor_DebrisOf(whole, type, i, at, ang, vel) != world;
 	}
 	I(OFS_RETURN) = qc::VR_AgArmor_DebrisOf(whole, type, i, at, ang, vel);
-	return QRET(I(OFS_RETURN) != G->world);
+	return I(OFS_RETURN) != G->world;
 }
 
 // vr_agarmor.qc:657
 float VR_AgArmor_Debris (int e, float i)
 {
-	QCPP_ENTERF(3476, 7);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AgArmor_Debris, 7);
 	float n, j, made, code, t0, t3;
 	glm::vec3 pa, po, at, out, v0, v1, v2;
 	// float n = ragdollbone(e, [3, i, 0], QVR_ARMOR_BEAST);
@@ -2418,7 +2461,7 @@ float VR_AgArmor_Debris (int e, float i)
 		j = 0.0f;
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			frame.loop (2);
 			if (!(j < n)) break;
 			// float code = i + VR_AR_STRIDE * j;
 			code = i + (G->QVR_VRBITS0_MAINHAND_PREVGRABBING_ * j);
@@ -2441,7 +2484,7 @@ float VR_AgArmor_Debris (int e, float i)
 			j = j + 1.0f;
 		}
 		// return made;
-		return QRET(made);
+		return made;
 	}
 	// vector at = limbpiece(e, i, 10);
 	at = QBUILTINV(qb::limbpiece, e, i, 10.0f);
@@ -2458,13 +2501,14 @@ float VR_AgArmor_Debris (int e, float i)
 	v1 = QV(OFS_RETURN);
 	v2 = qbi::normalize(out);
 	t3 = 40.0f * qbi::random();
-	return QRET(qc::VR_AgArmor_DebrisBroken(e, QI(t0), E(e)->vr_ar_type, i, at, v1, (v0 + (v2 * (60.0f + t3))) + glm::vec3(0.0f, 0.0f, 120.0f)));
+	return qc::VR_AgArmor_DebrisBroken(e, QI(t0), E(e)->vr_ar_type, i, at, v1, (v0 + (v2 * (60.0f + t3))) + glm::vec3(0.0f, 0.0f, 120.0f));
 }
 
 // vr_agarmor.qc:682
 void VR_AgArmor_Break (int e, float i)
 {
-	QCPP_ENTERF(3477, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AgArmor_Break, 2);
 	float t1;
 	int t0;
 	// e.vr_ar_hp[i] = 0;
@@ -2475,7 +2519,7 @@ void VR_AgArmor_Break (int e, float i)
 	t1 = E(e)->vr_ar_mask;
 	t1 = (float)((int)t1 & (int)qc::VR_AgArmor_Bit(i));
 	t0 = QI(QF(t0) - t1);
-	QSETF(e, fld::vr_ar_mask, 236736, QF(t0));
+	Ent (e).set (&qfields::vr_ar_mask, QF(t0));
 	// precache_sound(VR_AR_BREAK_SOUND);
 	QBUILTIN(qb::precache_sound, G->VR_AR_BREAK_SOUND_);
 	// sound(e, CHAN_AUTO, VR_AR_BREAK_SOUND, max(0, min(4, cvar_hget(cvarh_vr_agrunt_armor_crack_volume))),
@@ -2494,13 +2538,13 @@ void VR_AgArmor_Break (int e, float i)
 	// dprint(sprintf("agarmor: %s (kind %g): piece %g broke (left %g)\n", e.classname, e.vr_ag_kind, i, e.vr_ar_mask));
 	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57981, "agarmor: %s (kind %g): piece %g broke (left %g)\n"), QF(E(e)->classname), E(e)->vr_ag_kind, i, E(e)->vr_ar_mask));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_agarmor.qc:697
 void VR_AgArmor_Shed (int e, float dm)
 {
-	QCPP_ENTERF(3478, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AgArmor_Shed, 2);
 	float t1 = F(82832); // (read before written on a path: the VM's slot)
 	float i, n, j, m, ternary, code, t0;
 	glm::vec3 at, out, vel, v0;
@@ -2510,7 +2554,7 @@ void VR_AgArmor_Shed (int e, float dm)
 	i = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		t0 = i < G->VR_GRAB_AMMO_POUCH_;
 		if (QI(t0))
 		{
@@ -2537,7 +2581,7 @@ void VR_AgArmor_Shed (int e, float dm)
 		j = 0.0f;
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			frame.loop (2);
 			if (!(j < m)) break;
 			// float code = i + VR_AR_STRIDE * j;
 			code = i + (G->QVR_VRBITS0_MAINHAND_PREVGRABBING_ * j);
@@ -2566,21 +2610,21 @@ void VR_AgArmor_Shed (int e, float dm)
 		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57982, "agarmor: %s gibbed: %g plates shed (pieces %g)\n"), QF(E(e)->classname), n, E(e)->vr_ar_mask));
 	}
 	// e.vr_ar_mask = 0;
-	QSETF(e, fld::vr_ar_mask, 236855, 0.0f);
+	Ent (e).set (&qfields::vr_ar_mask, 0.0f);
 	// e.vr_ar_type = 0;
-	QSETF(e, fld::vr_ar_type, 236857, 0.0f);
+	Ent (e).set (&qfields::vr_ar_type, 0.0f);
 	// e.vr_ar_wear = 0;
-	QSETF(e, fld::vr_ar_wear, 236859, 0.0f);
+	Ent (e).set (&qfields::vr_ar_wear, 0.0f);
 	// e.vr_ar_wear2 = 0;
-	QSETF(e, fld::vr_ar_wear2, 236861, 0.0f);
+	Ent (e).set (&qfields::vr_ar_wear2, 0.0f);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_agarmor.qc:733
 void VR_AgArmor_CutPrepare (int e, float takes)
 {
-	QCPP_ENTERF(3479, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AgArmor_CutPrepare, 5);
 	float t1 = F(82832); // (read before written on a path: the VM's slot)
 	float i, t0;
 	// vr_ar_cut_ent = e;
@@ -2597,13 +2641,13 @@ void VR_AgArmor_CutPrepare (int e, float takes)
 	if (t0 || (!takes))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// for(i = 0; i < VR_AR_SLOTS; i++)
 	i = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(i < G->VR_GRAB_AMMO_POUCH_)) break;
 		// if(VR_AgArmor_On(e, i) && (ragdollbone(e, [i, 0, 0], QVR_ARMOR_PIECE_BONES) & takes))
 		t0 = qc::VR_AgArmor_On(e, i);
@@ -2630,7 +2674,6 @@ void VR_AgArmor_CutPrepare (int e, float takes)
 		i = i + 1.0f;
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_agarmor.qc:754
@@ -2786,7 +2829,8 @@ void VR_AgArmor_CutDone (int p0, float p1, glm::vec3 p2)
 // vr_agarmor.qc:789
 float VR_AgArmor_Holds (int e, float joint)
 {
-	QCPP_ENTERF(3481, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AgArmor_Holds, 4);
 	float i, ternary, takes, t0, t1;
 	// if(vr_ar_plate_hit_ent == e && vr_ar_plate_hit_time == time && e.vr_ar_type > 0 &&
 	t1 = G->vr_ar_plate_hit_time == G->time;
@@ -2813,7 +2857,7 @@ float VR_AgArmor_Holds (int e, float joint)
 	if (t0 && F(OFS_RETURN))
 	{
 		// return TRUE;
-		return QRET(G->TRUE_);
+		return G->TRUE_;
 	}
 	// if(e.vr_ar_type <= 0 || !e.vr_ar_mask)
 	t0 = E(e)->vr_ar_type <= 0.0f;
@@ -2824,7 +2868,7 @@ float VR_AgArmor_Holds (int e, float joint)
 	if (t0 || t1)
 	{
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if(joint == 0)
 	if (joint == 0.0f)
@@ -2835,14 +2879,14 @@ float VR_AgArmor_Holds (int e, float joint)
 		{
 			F(OFS_RETURN) = qc::VR_AgArmor_On(e, G->TRUE_);
 		}
-		return QRET(t0 && F(OFS_RETURN));
+		return t0 && F(OFS_RETURN);
 	}
 	// if(!cvar_hget(cvarh_vr_agarmor_block_cuts))
 	t0 = qbi::cvar_hget(G->cvarh_vr_agarmor_block_cuts);
 	if (!QI(t0))
 	{
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// float takes = ragdolllimbs(e, 4, joint);
 	takes = QBUILTINF(qb::ragdolllimbs, e, 4.0f, joint);
@@ -2850,7 +2894,7 @@ float VR_AgArmor_Holds (int e, float joint)
 	i = 2.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(i < G->VR_GRAB_AMMO_POUCH_)) break;
 		// if(VR_AgArmor_On(e, i) && (ragdollbone(e, [i, 0, 0], QVR_ARMOR_PIECE_BONES) & takes))
 		t0 = qc::VR_AgArmor_On(e, i);
@@ -2862,19 +2906,20 @@ float VR_AgArmor_Holds (int e, float joint)
 		if (t0 && t1)
 		{
 			// return TRUE;
-			return QRET(G->TRUE_);
+			return G->TRUE_;
 		}
 		// }
 		i = i + 1.0f;
 	}
 	// return FALSE;
-	return QRET(0.0f);
+	return 0.0f;
 }
 
 // vr_agarmor.qc:838
 void VR_AgArmor_Flight (int targ, glm::vec3 from, glm::vec3)
 {
-	QCPP_ENTERF(3482, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AgArmor_Flight, 4);
 	// vr_ar_fly_ent = targ;
 	G->vr_ar_fly_ent = targ;
 	// vr_ar_fly_time = time;
@@ -2882,13 +2927,13 @@ void VR_AgArmor_Flight (int targ, glm::vec3 from, glm::vec3)
 	// vr_ar_fly_from = from;
 	G->vr_ar_fly_from = from;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_agarmor.qc:848
 void VR_AgArmor_Shot (int targ, glm::vec3 at, glm::vec3 dir)
 {
-	QCPP_ENTERF(3483, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AgArmor_Shot, 4);
 	float t1 = F(82832); // (read before written on a path: the VM's slot)
 	float along, t0;
 	glm::vec3 from, way;
@@ -2899,7 +2944,7 @@ void VR_AgArmor_Shot (int targ, glm::vec3 at, glm::vec3 dir)
 	if (t0 || qveq(dir, glm::vec3(0.0f, 0.0f, 0.0f)))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// vr_ar_shot_ent = targ;
 	G->vr_ar_shot_ent = targ;
@@ -2933,13 +2978,13 @@ void VR_AgArmor_Shot (int targ, glm::vec3 at, glm::vec3 dir)
 	// vr_ar_shots = vr_ar_shots + 1;
 	G->vr_ar_shots = G->vr_ar_shots + 1.0f;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_agarmor.qc:875
 float VR_AgArmor_PushScale (int targ, glm::vec3 at, glm::vec3 dir)
 {
-	QCPP_ENTERF(3484, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AgArmor_PushScale, 3);
 	float t1 = F(82832); // (read before written on a path: the VM's slot)
 	float p, t0;
 	// if(targ.vr_ar_type <= 0 || !targ.vr_ar_mask || dir == '0 0 0')
@@ -2947,7 +2992,7 @@ float VR_AgArmor_PushScale (int targ, glm::vec3 at, glm::vec3 dir)
 	if (t0 || qveq(dir, glm::vec3(0.0f, 0.0f, 0.0f)))
 	{
 		// return 1;
-		return QRET(1.0f);
+		return 1.0f;
 	}
 	// float p = ragdollbone(targ, at, QVR_ARMOR_SHOT, normalize(dir));
 	QSETV(OFS_RETURN, qbi::normalize(dir));
@@ -2957,51 +3002,54 @@ float VR_AgArmor_PushScale (int targ, glm::vec3 at, glm::vec3 dir)
 	if (((p < 0.0f) || t1) || !qc::VR_AgArmor_On(targ, p))
 	{
 		// return 1;
-		return QRET(1.0f);
+		return 1.0f;
 	}
 	// return max(0, cvar_hget(cvarh_vr_agarmor_impulse));
 	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_agarmor_impulse);
-	return QRET(qbi::max_(0.0f, F(OFS_RETURN)));
+	return qbi::max_(0.0f, F(OFS_RETURN));
 }
 
 // vr_agarmor.qc:890
 float VR_AgArmor_PieceAt (int targ, glm::vec3 at)
 {
-	QCPP_ENTERF(3485, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AgArmor_PieceAt, 4);
 	bool t1;
 	// if(vr_ar_shot_ent == targ && vr_ar_shot_time == time && vlen(at - vr_ar_shot_at) <= VR_AR_SHOT_NEAR)
 	t1 = G->vr_ar_shot_time == G->time;
 	if (((G->vr_ar_shot_ent == targ) && t1) && qbi::vlen(at - G->vr_ar_shot_at) <= G->QVR_VRBITS0_MAINHAND_PREVGRABBING_)
 	{
 		// return vr_ar_shot_piece;
-		return QRET(G->vr_ar_shot_piece);
+		return G->vr_ar_shot_piece;
 	}
 	// return ragdollbone(targ, at, QVR_ARMOR_PIECE_AT);
-	return QRET(QBUILTINF(qb::ragdollbone, targ, at, G->QVR_ARMOR_PIECE_AT_));
+	return QBUILTINF(qb::ragdollbone, targ, at, G->QVR_ARMOR_PIECE_AT_);
 }
 
 // vr_agarmor.qc:901
 float VR_AgArmor_Through (int targ, float p, float damage, float rule)
 {
-	QCPP_ENTERF(3486, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AgArmor_Through, 2);
 	float save, t0;
 	// if(rule)
 	if (rule != 0.0f)
 	{
 		// return 0;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// float save = min(ceil(VR_AgArmor_Frac(targ.vr_ar_type) * damage), damage);
 	save = qbi::min_(qbi::ceil(qc::VR_AgArmor_Frac(E(targ)->vr_ar_type) * damage), damage);
 	// return damage - min(save, targ.vr_ar_hp[p]);
 	t0 = damage - qbi::min_(save, QCPP_LOADF(targ, (qc::ArrayGet_vr_ar_hp(p), I(OFS_RETURN))));
-	return QRET(t0);
+	return t0;
 }
 
 // vr_agarmor.qc:920
 float VR_AgArmor_HitFx (int targ, glm::vec3 org, glm::vec3 vel, float damage)
 {
-	QCPP_ENTERF(3487, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AgArmor_HitFx, 3);
 	float t1 = F(82832); // (read before written on a path: the VM's slot)
 	float p, through, t0;
 	glm::vec3 out, ternary, v0;
@@ -3010,7 +3058,7 @@ float VR_AgArmor_HitFx (int targ, glm::vec3 org, glm::vec3 vel, float damage)
 	if (t0 || (damage <= 0.0f))
 	{
 		// return 1;
-		return QRET(1.0f);
+		return 1.0f;
 	}
 	// float p = VR_AgArmor_PieceAt(targ, org);
 	p = qc::VR_AgArmor_PieceAt(targ, org);
@@ -3019,7 +3067,7 @@ float VR_AgArmor_HitFx (int targ, glm::vec3 org, glm::vec3 vel, float damage)
 	if (((p < 0.0f) || t1) || !qc::VR_AgArmor_On(targ, p))
 	{
 		// return 1;
-		return QRET(1.0f);
+		return 1.0f;
 	}
 	// float through = max(0, VR_AgArmor_Through(targ, p, damage, cvar_hget(cvarh_vr_agarmor_rule))) / damage;
 	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_agarmor_rule);
@@ -3049,13 +3097,14 @@ float VR_AgArmor_HitFx (int targ, glm::vec3 org, glm::vec3 vel, float damage)
 	// vr_ar_fx_time = time;
 	G->vr_ar_fx_time = G->time;
 	// return through;
-	return QRET(through);
+	return through;
 }
 
 // vr_agarmor.qc:949
 void VR_AgArmor_PelletsClear ()
 {
-	QCPP_ENTERF(3488, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AgArmor_PelletsClear, 3);
 	float i;
 	// vr_ar_pel_ent = world;
 	G->vr_ar_pel_ent = G->world;
@@ -3065,7 +3114,7 @@ void VR_AgArmor_PelletsClear ()
 	i = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(i < G->VR_GRAB_AMMO_POUCH_)) break;
 		// vr_ar_pel[i] = 0;
 		qc::ArraySet_vr_ar_pel(i, 0.0f);
@@ -3073,13 +3122,13 @@ void VR_AgArmor_PelletsClear ()
 		i = i + 1.0f;
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_agarmor.qc:960
 void VR_AgArmor_PelletAdd (int hit, float damage)
 {
-	QCPP_ENTERF(3489, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AgArmor_PelletAdd, 3);
 	float t1 = F(82832); // (read before written on a path: the VM's slot)
 	float p, t0;
 	// if(hit.vr_ar_type <= 0 || !hit.vr_ar_mask || !VR_Hit_On(hit))
@@ -3096,7 +3145,7 @@ void VR_AgArmor_PelletAdd (int hit, float damage)
 	if (t0 || t1)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// vr_ar_pel_ent = hit;
 	G->vr_ar_pel_ent = hit;
@@ -3112,13 +3161,13 @@ void VR_AgArmor_PelletAdd (int hit, float damage)
 		qc::ArraySet_vr_ar_pel(p, t0);
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_agarmor.qc:985
 void VR_AgArmor_Guard (int targ)
 {
-	QCPP_ENTERF(3490, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AgArmor_Guard, 3);
 	float p, t0;
 	// if(targ.vr_ar_type <= 0 || !targ.vr_ar_mask || vr_decap_ent != targ || vr_decap_time != time)
 	t0 = E(targ)->vr_ar_type <= 0.0f || !E(targ)->vr_ar_mask;
@@ -3126,7 +3175,7 @@ void VR_AgArmor_Guard (int targ)
 	if (t0 || (G->vr_decap_time != G->time))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_decap_limb < 0)
 	if (G->vr_decap_limb < 0.0f)
@@ -3145,14 +3194,14 @@ void VR_AgArmor_Guard (int targ)
 			QBUILTIN(qb::dprint, QSTR(57993, "agarmor: the helmet stops the head pop\n"));
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(!cvar_hget(cvarh_vr_agarmor_block_cuts))
 	t0 = qbi::cvar_hget(G->cvarh_vr_agarmor_block_cuts);
 	if (!QI(t0))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// float p = VR_AgArmor_PieceAt(targ, vr_decap_at);
 	p = qc::VR_AgArmor_PieceAt(targ, G->vr_decap_at);
@@ -3165,13 +3214,13 @@ void VR_AgArmor_Guard (int targ)
 		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57994, "agarmor: piece %g stops the cut\n"), p));
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_agarmor.qc:1012
 float VR_AgArmor_Damage (int targ, int inflictor, int attacker, float damage, float)
 {
-	QCPP_ENTERF(3491, 12);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AgArmor_Damage, 12);
 	float i, p, head, facing, sh, ternary, frac, rule, saved, cost, part, save, ternary_77528, r, t0, t1, t2;
 	glm::vec3 at, from, d, pos;
 	// vector at = (targ.absmin + targ.absmax) * 0.5;
@@ -3186,7 +3235,7 @@ float VR_AgArmor_Damage (int targ, int inflictor, int attacker, float damage, fl
 	if ((E(targ)->vr_ar_type <= 0.0f) || (damage <= 0.0f))
 	{
 		// return damage;
-		return QRET(damage);
+		return damage;
 	}
 	// if(inflictor != world && inflictor != attacker && inflictor == vr_ar_block_inf && targ == vr_ar_block_ent &&
 	t0 = (inflictor != G->world) && (inflictor != attacker);
@@ -3203,13 +3252,13 @@ float VR_AgArmor_Damage (int targ, int inflictor, int attacker, float damage, fl
 		// vr_ar_last_save = damage;
 		G->vr_ar_last_save = damage;
 		// return 0;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if(!targ.vr_ar_mask)
 	if (!QI(E(targ)->vr_ar_mask))
 	{
 		// return damage;
-		return QRET(damage);
+		return damage;
 	}
 	// VR_AgArmor_Guard(targ);
 	qc::VR_AgArmor_Guard(targ);
@@ -3217,7 +3266,7 @@ float VR_AgArmor_Damage (int targ, int inflictor, int attacker, float damage, fl
 	i = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(i < G->VR_GRAB_AMMO_POUCH_)) break;
 		// vr_ar_share[i] = 0;
 		qc::ArraySet_vr_ar_share(i, 0.0f);
@@ -3234,7 +3283,7 @@ float VR_AgArmor_Damage (int targ, int inflictor, int attacker, float damage, fl
 		i = 0.0f;
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			frame.loop (2);
 			if (!(i < G->VR_GRAB_AMMO_POUCH_)) break;
 			// vr_ar_share[i] = vr_ar_pel[i] / vr_ar_pel_sum;
 			qc::ArrayGet_vr_ar_pel(i);
@@ -3317,7 +3366,7 @@ float VR_AgArmor_Damage (int targ, int inflictor, int attacker, float damage, fl
 			i = 0.0f;
 			for (;;)
 			{
-				QCPP_LOOP(2);
+				frame.loop (2);
 				if (!(i < G->VR_GRAB_AMMO_POUCH_)) break;
 				// vector pos = limbpiece(targ, i, 10);
 				pos = QBUILTINV(qb::limbpiece, targ, i, 10.0f);
@@ -3359,7 +3408,7 @@ float VR_AgArmor_Damage (int targ, int inflictor, int attacker, float damage, fl
 			i = 0.0f;
 			for (;;)
 			{
-				QCPP_LOOP(2);
+				frame.loop (2);
 				if (!(i < G->VR_GRAB_AMMO_POUCH_)) break;
 				// vr_ar_share[i] = vr_ar_share[i] / max(1, facing);
 				qc::ArrayGet_vr_ar_share(i);
@@ -3396,7 +3445,7 @@ float VR_AgArmor_Damage (int targ, int inflictor, int attacker, float damage, fl
 	i = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(i < G->VR_GRAB_AMMO_POUCH_)) break;
 		// if(vr_ar_share[i] > 0 && VR_AgArmor_On(targ, i))
 		t0 = (qc::ArrayGet_vr_ar_share(i), F(OFS_RETURN)) > 0.0f;
@@ -3502,7 +3551,7 @@ float VR_AgArmor_Damage (int targ, int inflictor, int attacker, float damage, fl
 		G->vr_ar_block_time = G->time;
 	}
 	// return damage - saved;
-	return QRET(damage - saved);
+	return damage - saved;
 }
 } // namespace qc
 

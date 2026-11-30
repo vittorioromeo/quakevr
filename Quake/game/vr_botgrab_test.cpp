@@ -6,6 +6,7 @@
 #include "decls/vr_wpnholster.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -17,17 +18,6 @@ namespace g
 namespace fld
 {
 constexpr int classname = 28;
-constexpr int velocity = 16;
-constexpr int angles = 19;
-constexpr int v_angle = 70;
-constexpr int fixangle = 69;
-constexpr int attack_finished = 475;
-constexpr int button0 = 65;
-constexpr int takedamage = 59;
-constexpr int vr_pdg_of = 4222;
-constexpr int handpos = 219;
-constexpr int handvel = 225;
-constexpr int vr_pdg_since = 4225;
 } // namespace fld
 namespace qb
 {
@@ -40,6 +30,18 @@ constexpr int lagcompend = 212;
 constexpr int ftos = 23;
 constexpr int sprintf = 65;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_BG_Find = 20418;
+constexpr int VR_BG_Hold = 20419;
+constexpr int VR_BG_Grab = 20420;
+constexpr int VR_BG_End = 20421;
+constexpr int VR_BG_Run = 20422;
+constexpr int VR_BotGrabTest_Frame = 20423;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -48,7 +50,8 @@ namespace qc
 // vr_botgrab_test.qc:27
 float VR_BG_Find ()
 {
-	QCPP_ENTERF(20418, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_BG_Find, 4);
 	float who, t0, t1;
 	int p;
 	// vr_dmt_human = world;
@@ -61,7 +64,7 @@ float VR_BG_Find ()
 	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!p) break;
 		// if(p.ishuman && p.health > 0)
 		t0 = E(p)->ishuman;
@@ -106,13 +109,14 @@ float VR_BG_Find ()
 		p = QBUILTINI(qb::find, p, fld::classname, QSTR(53483, "player"));
 	}
 	// return vr_dmt_human && vr_bg_victim;
-	return QRET(QF(G->vr_dmt_human) && QF(G->vr_bg_victim));
+	return QF(G->vr_dmt_human) && QF(G->vr_bg_victim);
 }
 
 // vr_botgrab_test.qc:45
 void VR_BG_Hold ()
 {
-	QCPP_ENTERF(20419, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_BG_Hold, 3);
 	float t1 = F(77501); // (read before written on a path: the VM's slot)
 	float t0;
 	int v;
@@ -132,13 +136,13 @@ void VR_BG_Hold ()
 	// setorigin(v, vr_bt_spot);
 	QBUILTIN(qb::setorigin, v, G->vr_bt_spot);
 	// v.velocity = '0 0 0';
-	QSETV3(v, fld::velocity, 684797, glm::vec3(0.0f, 0.0f, 0.0f));
+	Ent (v).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// v.v_angle = v.angles = vectoangles(vr_dmt_human.origin - vr_bt_spot);
 	QBUILTIN(qb::vectoangles, E(G->vr_dmt_human)->origin - G->vr_bt_spot);
-	QSETV3(v, fld::angles, 684802, QV(OFS_RETURN));
-	QSETV3(v, fld::v_angle, 684804, QV(OFS_RETURN));
+	Ent (v).set (&qfields::angles, QV(OFS_RETURN));
+	Ent (v).set (&qfields::v_angle, QV(OFS_RETURN));
 	// v.fixangle = TRUE;
-	QSETF(v, fld::fixangle, 684806, G->TRUE_);
+	Ent (v).set (&qfields::fixangle, G->TRUE_);
 	// if(v.ishuman)
 	if (E(v)->ishuman != 0.0f)
 	{
@@ -150,24 +154,24 @@ void VR_BG_Hold ()
 			qc::VR_DMT_ArmWith(v, 4.0f);
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// VR_DMT_Arm(v);
 	qc::VR_DMT_Arm(v);
 	// v.attack_finished = time + 1;
-	QSETF(v, fld::attack_finished, 684826, G->time + 1.0f);
+	Ent (v).set (&qfields::attack_finished, G->time + 1.0f);
 	// v.button0 = 0;
-	QSETF(v, fld::button0, 684828, 0.0f);
+	Ent (v).set (&qfields::button0, 0.0f);
 	// v.takedamage = DAMAGE_NO;
-	QSETF(v, fld::takedamage, 684830, 0.0f);
+	Ent (v).set (&qfields::takedamage, 0.0f);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_botgrab_test.qc:72
 void VR_BG_Grab (float ask)
 {
-	QCPP_ENTERF(20420, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_BG_Grab, 4);
 	float t5 = F(77530); // (read before written on a path: the VM's slot)
 	float t9 = F(77534); // (read before written on a path: the VM's slot)
 	float t16 = F(87635); // (read before written on a path: the VM's slot)
@@ -186,7 +190,7 @@ void VR_BG_Grab (float ask)
 	// VRGiveEntWeapon(him, cVR_MainHand, WID_FIST, 0, 0); // (his hand empty: what a grab takes goes there)
 	qc::VRGiveEntWeapon(him, G->TRUE_, 0.0f, 0.0f, 0.0f);
 	// him.vr_pdg_of = world;
-	QSETI(him, fld::vr_pdg_of, 684850, G->world);
+	Ent (him).set (&qfields::vr_pdg_of, G->world);
 	// float gun = VRGetEntWeapon(v, cVR_MainHand);
 	t0 = QI(E(v)->weapon);
 	gun = QF(t0) + (E(v)->weapon2 * 0.0f);
@@ -212,11 +216,11 @@ void VR_BG_Grab (float ask)
 		QBUILTIN(qb::lagcompend);
 	}
 	// him.handpos = at;
-	QSETV3(him, fld::handpos, 684883, at);
+	Ent (him).set (&qfields::handpos, at);
 	// him.handvel = '0 0 0';
-	QSETV3(him, fld::handvel, 684885, glm::vec3(0.0f, 0.0f, 0.0f));
+	Ent (him).set (&qfields::handvel, glm::vec3(0.0f, 0.0f, 0.0f));
 	// him.velocity = '0 0 0';
-	QSETV3(him, fld::velocity, 684887, glm::vec3(0.0f, 0.0f, 0.0f));
+	Ent (him).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// float takes = vr_pdg_takes;
 	takes = G->vr_pdg_takes;
 	// float held = VR_PDG_Try(him, cVR_MainHand) && him.vr_pdg_of == v;
@@ -231,26 +235,26 @@ void VR_BG_Grab (float ask)
 	if (held != 0.0f)
 	{
 		// him.vr_pdg_since = time - 0.1; // (held a moment)
-		QSETF(him, fld::vr_pdg_since, 684902, G->time - 0.100000001f);
+		Ent (him).set (&qfields::vr_pdg_since, G->time - 0.100000001f);
 		// vector away = normalize(at - (v.origin + v.view_ofs * 0.6));
 		away = qbi::normalize(at - (E(v)->origin + (E(v)->view_ofs * 0.600000024f)));
 		// him.handpos = at + away;
-		QSETV3(him, fld::handpos, 684912, at + away);
+		Ent (him).set (&qfields::handpos, at + away);
 		// him.handvel = away * (cvar_hget(cvarh_vr_player_disarm_pull) + 1); // (m/s: the hand's pull, his body still)
 		t2 = qbi::cvar_hget(G->cvarh_vr_player_disarm_pull) + 1.0f;
 		v0 = away * t2;
-		QSETV3(him, fld::handvel, 684918, v0);
+		Ent (him).set (&qfields::handvel, v0);
 		// VR_PDG_Hold(him);
 		qc::VR_PDG_Hold(him);
 	}
 	// him.vr_pdg_of = world;
-	QSETI(him, fld::vr_pdg_of, 684922, G->world);
+	Ent (him).set (&qfields::vr_pdg_of, G->world);
 	// him.handpos = wasPos;
-	QSETV3(him, fld::handpos, 684924, wasPos);
+	Ent (him).set (&qfields::handpos, wasPos);
 	// him.handvel = wasVel;
-	QSETV3(him, fld::handvel, 684926, wasVel);
+	Ent (him).set (&qfields::handvel, wasVel);
 	// him.velocity = wasBody;
-	QSETV3(him, fld::velocity, 684928, wasBody);
+	Ent (him).set (&qfields::velocity, wasBody);
 	// cvar_set("vr_player_disarm_pvp", ftos(pvp));
 	QBUILTIN(qb::ftos, pvp);
 	QBUILTIN(qb::cvar_set, QSTR(52787, "vr_player_disarm_pvp"), F(OFS_RETURN));
@@ -291,7 +295,7 @@ void VR_BG_Grab (float ask)
 		QBUILTIN(qb::sprintf, QSTR(72153, "pulled away: the %s in the human's hand (%s)"), t7, F(OFS_RETURN));
 		qc::VR_Test_Check(t2, QI(F(OFS_RETURN)));
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// VR_Test_Check(!held && vr_pdg_takes == takes && !VRIsHandWeaponless(v, cVR_MainHand),
 	t2 = (!held) && (G->vr_pdg_takes == takes);
@@ -305,13 +309,13 @@ void VR_BG_Grab (float ask)
 	QBUILTIN(qb::sprintf, QSTR(72154, "a grab off the drawn weapon takes nothing: %s"), where);
 	qc::VR_Test_Check(t2, QI(F(OFS_RETURN)));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_botgrab_test.qc:127
 void VR_BG_End ()
 {
-	QCPP_ENTERF(20421, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_BG_End, 1);
 	float t0 = F(87625); // (read before written on a path: the VM's slot)
 	// if(vr_bg_victim && !vr_bg_victim.ishuman)
 	if (G->vr_bg_victim)
@@ -321,20 +325,20 @@ void VR_BG_End ()
 	if (QF(G->vr_bg_victim) && t0)
 	{
 		// vr_bg_victim.takedamage = DAMAGE_AIM;
-		QSETF(G->vr_bg_victim, fld::takedamage, 685022, G->VR_ATT_DAGGER_);
+		Ent (G->vr_bg_victim).set (&qfields::takedamage, G->VR_ATT_DAGGER_);
 	}
 	// cvar_set("vr_dm_test", "0");
 	QBUILTIN(qb::cvar_set, QSTR(51903, "vr_dm_test"), QSTR(53525, "0"));
 	// vr_bg_on = 0;
 	G->vr_bg_on = 0.0f;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_botgrab_test.qc:137
 void VR_BG_Run (float ask)
 {
-	QCPP_ENTERF(20422, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_BG_Run, 2);
 	float ternary, t0;
 	// if(vr_bg_on != ask)
 	if (G->vr_bg_on != ask)
@@ -373,7 +377,7 @@ void VR_BG_Run (float ask)
 			qc::VR_BG_End();
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// VR_BG_Hold();
 	qc::VR_BG_Hold();
@@ -421,7 +425,7 @@ void VR_BG_Run (float ask)
 			qc::VR_Test_Print(QI(QBUILTINF(qb::sprintf, QSTR(72157, "dmtest: hold: %s (human %g) held by %s, its %s: ready\n"), QF(E(G->vr_bg_victim)->netname), ternary, QF(E(G->vr_dmt_human)->netname), F(OFS_RETURN))));
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// VR_BG_Grab(ask);
 	qc::VR_BG_Grab(ask);
@@ -430,13 +434,13 @@ void VR_BG_Run (float ask)
 	// VR_BG_End();
 	qc::VR_BG_End();
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_botgrab_test.qc:196
 void VR_BotGrabTest_Frame ()
 {
-	QCPP_ENTERF(20423, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_BotGrabTest_Frame, 2);
 	float ask;
 	bool t0;
 	// float ask = cvar_hget(cvarh_vr_dm_test);
@@ -448,7 +452,7 @@ void VR_BotGrabTest_Frame ()
 	{
 		qc::VR_BG_Run(ask);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(vr_bg_on) { VR_BG_End(); }
 	if (G->vr_bg_on != 0.0f)
@@ -456,7 +460,6 @@ void VR_BotGrabTest_Frame ()
 		qc::VR_BG_End();
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

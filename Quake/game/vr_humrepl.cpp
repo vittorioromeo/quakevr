@@ -6,6 +6,7 @@
 #include "decls/vr_armedgrunt.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -14,20 +15,24 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int classname = 28;
-constexpr int vr_agr = 975;
-constexpr int vr_hum_variant = 982;
-constexpr int weapon = 50;
-constexpr int weaponflags = 124;
-constexpr int weapon2 = 125;
-constexpr int weaponflags2 = 128;
-constexpr int health = 48;
-constexpr int max_health = 79;
-constexpr int vr_hum_look = 981;
 } // namespace fld
 namespace qb
 {
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_HUM_Row = 20517;
+constexpr int VR_HUM_Weapon = 20518;
+constexpr int VR_HUM_Health = 20519;
+constexpr int VR_HUM_ClassName = 20520;
+constexpr int VR_HUM_On = 20521;
+constexpr int VR_HUM_Replace = 20522;
+constexpr int VR_HUM_Category = 20523;
+constexpr int VR_HUM_Look = 20524;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -36,166 +41,171 @@ namespace qc
 // vr_humrepl.qc:40
 float VR_HUM_Row (float v)
 {
-	QCPP_ENTERF(20517, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_HUM_Row, 2);
 	float ternary;
 	// if(v == VR_HUM_V_CROSSBOW) { return VR_AM_DCROSSBOW; } // (adknights: in its own look; without AD's data the knight)
 	if (v == G->FL_CLIENT_)
 	{
-		return QRET(G->AID_LAVA_NAILS_);
+		return G->AID_LAVA_NAILS_;
 	}
 	// if(v == VR_HUM_V_DGUARD)   { return VR_AM_DGUARD; }
 	if (v == G->QVR_HS_RIGHT_UPPER_HOLSTER_)
 	{
-		return QRET(G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		return G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
 	}
 	// return v >= VR_HUM_V_DEFENDER ? VR_AM_ENFORCER : VR_AM_GRUNT;
 	if (v >= G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
 		ternary = G->TRUE_;
-		return QRET(ternary);
+		return ternary;
 	}
 	ternary = G->cVR_OffHand;
-	return QRET(ternary);
+	return ternary;
 }
 
 // vr_humrepl.qc:48
 float VR_HUM_Weapon (float v)
 {
-	QCPP_ENTERF(20518, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_HUM_Weapon, 2);
 	// if(v == VR_HUM_V_ROCKET)     { return WID_ADROCKET; }
 	if (v == G->TRUE_)
 	{
-		return QRET(20.0f);
+		return 20.0f;
 	}
 	// if(v == VR_HUM_V_GRENADE)    { return WID_ADGRENADE; }
 	if (v == G->VR_ATT_DAGGER_)
 	{
-		return QRET(21.0f);
+		return 21.0f;
 	}
 	// if(v == VR_HUM_V_PLASMA)     { return WID_ADPLASMA; }
 	if (v == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
-		return QRET(22.0f);
+		return 22.0f;
 	}
 	// if(v == VR_HUM_V_DEFENDER)   { return WID_ADDEFENDER; }
 	if (v == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
-		return QRET(23.0f);
+		return 23.0f;
 	}
 	// if(v == VR_HUM_V_ELIMINATOR) { return WID_ADCENTURION; }
 	if (v == G->AID_LAVA_NAILS_)
 	{
-		return QRET(25.0f);
+		return 25.0f;
 	}
 	// if(v == VR_HUM_V_PYRO)       { return WID_ADPYRO; }
 	if (v == G->QVR_HS_RIGHT_HIP_HOLSTER_)
 	{
-		return QRET(26.0f);
+		return 26.0f;
 	}
 	// if(v == VR_HUM_V_FUMIGATOR)  { return WID_ADFUMIGATOR; }
 	if (v == G->AID_PLASMA_)
 	{
-		return QRET(27.0f);
+		return 27.0f;
 	}
 	// if(v == VR_HUM_V_DGUARD)     { return WID_SWORD; } // (the Death Guard's Sword: VR_HUM_Replace's flags)
 	if (v == G->QVR_HS_RIGHT_UPPER_HOLSTER_)
 	{
-		return QRET(13.0f);
+		return 13.0f;
 	}
 	// return WID_ADCROSSBOW;
-	return QRET(28.0f);
+	return 28.0f;
 }
 
 // vr_humrepl.qc:63
 float VR_HUM_Health (float v)
 {
-	QCPP_ENTERF(20519, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_HUM_Health, 2);
 	// if(v == VR_HUM_V_ROCKET)     { return 45; }
 	if (v == G->TRUE_)
 	{
-		return QRET(45.0f);
+		return 45.0f;
 	}
 	// if(v == VR_HUM_V_GRENADE)    { return 60; }
 	if (v == G->VR_ATT_DAGGER_)
 	{
-		return QRET(60.0f);
+		return 60.0f;
 	}
 	// if(v == VR_HUM_V_PLASMA)     { return 75; }
 	if (v == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
-		return QRET(75.0f);
+		return 75.0f;
 	}
 	// if(v == VR_HUM_V_ELIMINATOR) { return 120; }
 	if (v == G->AID_LAVA_NAILS_)
 	{
-		return QRET(120.0f);
+		return 120.0f;
 	}
 	// if(v == VR_HUM_V_CROSSBOW)   { return 75; }
 	if (v == G->FL_CLIENT_)
 	{
-		return QRET(75.0f);
+		return 75.0f;
 	}
 	// if(v == VR_HUM_V_DGUARD)     { return 30; } // (ad_mon_dguard.qc)
 	if (v == G->QVR_HS_RIGHT_UPPER_HOLSTER_)
 	{
-		return QRET(30.0f);
+		return 30.0f;
 	}
 	// return 100; // (the defender, the pyro, the fumigator)
-	return QRET(100.0f);
+	return 100.0f;
 }
 
 // vr_humrepl.qc:74
 int VR_HUM_ClassName (float v)
 {
-	QCPP_ENTERF(20520, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_HUM_ClassName, 2);
 	// if(v == VR_HUM_V_ROCKET)     { return "monster_army_rocket"; }
 	if (v == G->TRUE_)
 	{
-		return QRET(QSTR(57089, "monster_army_rocket"));
+		return QSTR(57089, "monster_army_rocket");
 	}
 	// if(v == VR_HUM_V_GRENADE)    { return "monster_army_grenade"; }
 	if (v == G->VR_ATT_DAGGER_)
 	{
-		return QRET(QSTR(57085, "monster_army_grenade"));
+		return QSTR(57085, "monster_army_grenade");
 	}
 	// if(v == VR_HUM_V_PLASMA)     { return "monster_army_plasma"; }
 	if (v == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
-		return QRET(QSTR(57090, "monster_army_plasma"));
+		return QSTR(57090, "monster_army_plasma");
 	}
 	// if(v == VR_HUM_V_DEFENDER)   { return "monster_defender"; }
 	if (v == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
-		return QRET(QSTR(57086, "monster_defender"));
+		return QSTR(57086, "monster_defender");
 	}
 	// if(v == VR_HUM_V_ELIMINATOR) { return "monster_eliminator"; }
 	if (v == G->AID_LAVA_NAILS_)
 	{
-		return QRET(QSTR(57091, "monster_eliminator"));
+		return QSTR(57091, "monster_eliminator");
 	}
 	// if(v == VR_HUM_V_PYRO)       { return "monster_pyro"; }
 	if (v == G->QVR_HS_RIGHT_HIP_HOLSTER_)
 	{
-		return QRET(QSTR(57092, "monster_pyro"));
+		return QSTR(57092, "monster_pyro");
 	}
 	// if(v == VR_HUM_V_FUMIGATOR)  { return "monster_fumigator"; }
 	if (v == G->AID_PLASMA_)
 	{
-		return QRET(QSTR(57115, "monster_fumigator"));
+		return QSTR(57115, "monster_fumigator");
 	}
 	// if(v == VR_HUM_V_DGUARD)     { return "monster_dguard"; }
 	if (v == G->QVR_HS_RIGHT_UPPER_HOLSTER_)
 	{
-		return QRET(QSTR(57079, "monster_dguard"));
+		return QSTR(57079, "monster_dguard");
 	}
 	// return "monster_dcrossbow";
-	return QRET(QSTR(57078, "monster_dcrossbow"));
+	return QSTR(57078, "monster_dcrossbow");
 }
 
 // vr_humrepl.qc:90
 float VR_HUM_On (float v)
 {
-	QCPP_ENTERF(20521, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_HUM_On, 2);
 	float t1 = F(87669); // (read before written on a path: the VM's slot)
 	float t0;
 	// if(!cvar_hget(cvarh_vr_agrunt_repl_variants) || !cvar_hget(cvarh_vr_agrunt_repl) || !VR_AGR_InScope())
@@ -207,19 +217,19 @@ float VR_HUM_On (float v)
 	if ((t0 || t1) || !qc::VR_AGR_InScope())
 	{
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if(v == VR_HUM_V_CROSSBOW && !cvar_hget(cvarh_vr_agrunt_repl_crossbow))
 	if (v == G->FL_CLIENT_ && !qbi::cvar_hget(G->cvarh_vr_agrunt_repl_crossbow))
 	{
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if(v == VR_HUM_V_DGUARD && !cvar_hget(cvarh_vr_agrunt_repl_dguard))
 	if (v == G->QVR_HS_RIGHT_UPPER_HOLSTER_ && !qbi::cvar_hget(G->cvarh_vr_agrunt_repl_dguard))
 	{
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// return !VR_AKN_IsKnight(VR_HUM_Row(v)) || cvar_hget(cvarh_vr_agknight);
 	t0 = !qc::VR_AKN_IsKnight(qc::VR_HUM_Row(v));
@@ -227,13 +237,14 @@ float VR_HUM_On (float v)
 	{
 		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_agknight);
 	}
-	return QRET(t0 || F(OFS_RETURN));
+	return t0 || F(OFS_RETURN);
 }
 
 // vr_humrepl.qc:109
 float VR_HUM_Replace (float v)
 {
-	QCPP_ENTERF(20522, 10);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_HUM_Replace, 10);
 	float kind, hp, ternary, ternary_77503, t0, t1;
 	int me;
 	// if(vr_am_spawning || vr_agr_hold > 0 || self.vr_mg3_infected || v < 1 || v >= VR_HUM_V_COUNT || !VR_HUM_On(v))
@@ -248,7 +259,7 @@ float VR_HUM_Replace (float v)
 	if (t0 || t1)
 	{
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// float kind = VR_HUM_Row(v);
 	kind = qc::VR_HUM_Row(v);
@@ -265,14 +276,14 @@ float VR_HUM_Replace (float v)
 	// VR_AM_Row(kind);
 	qc::VR_AM_Row(kind);
 	// self.classname = vr_am_classname; // (its row's monster from now on: monster_army, monster_enforcer, monster_knight)
-	QSETI(G->self, fld::classname, 689795, G->vr_am_classname);
+	game::self ().set (&qfields::classname, G->vr_am_classname);
 	// self.vr_agr = 1;                  // (a replacement: its map's trigger-spawn keys kept, VR_AM_Spawn)
-	QSETF(G->self, fld::vr_agr, 689797, 1.0f);
+	game::self ().set (&qfields::vr_agr, 1.0f);
 	// self.vr_hum_variant = v;
-	QSETF(G->self, fld::vr_hum_variant, 689799, v);
+	game::self ().set (&qfields::vr_hum_variant, v);
 	// self.weapon = VR_HUM_Weapon(v);
 	F(OFS_RETURN) = qc::VR_HUM_Weapon(v);
-	QSETF(G->self, fld::weapon, 689803, F(OFS_RETURN));
+	game::self ().set (&qfields::weapon, F(OFS_RETURN));
 	// self.weaponflags = v == VR_HUM_V_DGUARD ? VR_ADMelee_Flags(VR_ADMELEE_DGUARD) : 0;
 	if (v == G->QVR_HS_RIGHT_UPPER_HOLSTER_)
 	{
@@ -283,11 +294,11 @@ float VR_HUM_Replace (float v)
 	{
 		ternary_77503 = 0.0f;
 	}
-	QSETF(G->self, fld::weaponflags, 689813, ternary_77503);
+	game::self ().set (&qfields::weaponflags, ternary_77503);
 	// self.weapon2 = 0;
-	QSETF(G->self, fld::weapon2, 689815, 0.0f);
+	game::self ().set (&qfields::weapon2, 0.0f);
 	// self.weaponflags2 = 0;
-	QSETF(G->self, fld::weaponflags2, 689817, 0.0f);
+	game::self ().set (&qfields::weaponflags2, 0.0f);
 	// entity me = self;
 	me = G->self;
 	// VR_AM_Spawn(kind);
@@ -296,24 +307,25 @@ float VR_HUM_Replace (float v)
 	if (E(me)->vr_ag != 0.0f)
 	{
 		// me.health = hp;
-		QSETF(me, fld::health, 689825, hp);
+		Ent (me).set (&qfields::health, hp);
 		// if(me.max_health > 0)
 		if (E(me)->max_health > 0.0f)
 		{
 			// me.max_health = hp;
-			QSETF(me, fld::max_health, 689830, hp);
+			Ent (me).set (&qfields::max_health, hp);
 		}
 		// vr_hum_made = vr_hum_made + 1;
 		G->vr_hum_made = G->vr_hum_made + 1.0f;
 	}
 	// return TRUE;
-	return QRET(G->TRUE_);
+	return G->TRUE_;
 }
 
 // vr_humrepl.qc:140
 float VR_HUM_Category (int e, float wid, float fl)
 {
-	QCPP_ENTERF(20523, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_HUM_Category, 2);
 	float c;
 	int ternary;
 	bool t0, t1;
@@ -321,7 +333,7 @@ float VR_HUM_Category (int e, float wid, float fl)
 	if (wid < 0.0f)
 	{
 		// return 0;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if(wid == WID_LIGHTNING || wid == WID_LASER_CANNON || wid == WID_MJOLNIR || wid == WID_ADPLASMA ||
 	t0 = (wid == 11.0f) || (wid == 12.0f);
@@ -334,7 +346,7 @@ float VR_HUM_Category (int e, float wid, float fl)
 	if (t0 || t1)
 	{
 		// return VR_HUM_CAT_ENERGY;
-		return QRET(G->VR_ATT_DAGGER_);
+		return G->VR_ATT_DAGGER_;
 	}
 	// if(VR_AKN_IsKnight(e.vr_ag_kind) ? wid == WID_SWORD && VR_ADMelee_Kind(fl) == 0 : wid == VR_AGR_NativeOf(e.vr_ag_kind))
 	t0 = qc::VR_AKN_IsKnight(E(e)->vr_ag_kind) != 0.0f;
@@ -354,7 +366,7 @@ float VR_HUM_Category (int e, float wid, float fl)
 	if (ternary)
 	{
 		// return VR_HUM_CAT_OWN;
-		return QRET(G->FL_CLIENT_);
+		return G->FL_CLIENT_;
 	}
 	// if(wid == WID_ROCKET_LAUNCHER || wid == WID_GRENADE_LAUNCHER || wid == WID_PROXIMITY_GUN || wid == WID_ADROCKET ||
 	t0 = (wid == 10.0f) || (wid == 8.0f);
@@ -364,26 +376,26 @@ float VR_HUM_Category (int e, float wid, float fl)
 	if (t0 || (wid == 21.0f))
 	{
 		// return VR_HUM_CAT_EXPLOSIVE;
-		return QRET(G->TRUE_);
+		return G->TRUE_;
 	}
 	// if(wid == WID_ADPYRO || wid == WID_FLAREGUN)
 	if ((wid == 26.0f) || (wid == 30.0f))
 	{
 		// return VR_HUM_CAT_FLAME;
-		return QRET(G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		return G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 	}
 	// if(wid == WID_ADFUMIGATOR)
 	if (wid == 27.0f)
 	{
 		// return VR_HUM_CAT_POISON;
-		return QRET(G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		return G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
 	}
 	// if(wid == WID_NAILGUN || wid == WID_SUPER_NAILGUN || wid == WID_NAILPISTOL)
 	t0 = (wid == 6.0f) || (wid == 7.0f);
 	if (t0 || (wid == 29.0f))
 	{
 		// return VR_HUM_CAT_NAILS;
-		return QRET(G->QVR_HS_RIGHT_HIP_HOLSTER_);
+		return G->QVR_HS_RIGHT_HIP_HOLSTER_;
 	}
 	// float c = VR_AG_Class(wid);
 	c = qc::VR_AG_Class(wid);
@@ -391,16 +403,17 @@ float VR_HUM_Category (int e, float wid, float fl)
 	if ((c == 1.0f) || (c == 0.0f))
 	{
 		// return VR_HUM_CAT_MELEE;
-		return QRET(G->AID_PLASMA_);
+		return G->AID_PLASMA_;
 	}
 	// return VR_HUM_CAT_SHELLS; // (the shotguns, the grunt's rifle, the defender's, the revolver, the crossbow)
-	return QRET(G->AID_LAVA_NAILS_);
+	return G->AID_LAVA_NAILS_;
 }
 
 // vr_humrepl.qc:184
 void VR_HUM_Look (int e)
 {
-	QCPP_ENTERF(20524, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_HUM_Look, 2);
 	float t1 = F(87669); // (read before written on a path: the VM's slot)
 	float c1, ternary, c2, ternary_77503, c, ternary_77505;
 	int t0;
@@ -454,11 +467,10 @@ void VR_HUM_Look (int e)
 	{
 		ternary_77505 = 0.0f;
 	}
-	QSETF(e, fld::vr_hum_look, 689947, ternary_77505);
+	Ent (e).set (&qfields::vr_hum_look, ternary_77505);
 	// VR_Attr_Look(e); // (an elite's bit kept: vr_attrs.qc)
 	qc::VR_Attr_Look(e);
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

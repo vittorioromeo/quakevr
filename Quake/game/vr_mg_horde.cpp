@@ -14,6 +14,7 @@
 #include "decls/weapons.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -26,66 +27,11 @@ namespace fld
 {
 constexpr int classname = 28;
 constexpr int MGH_category = 1989;
-constexpr int spawnflags = 89;
-constexpr int wait = 511;
-constexpr int use = 43;
-constexpr int think = 44;
 constexpr int nextthink = 46;
-constexpr int angles = 19;
-constexpr int MGH_start = 1990;
-constexpr int owner = 95;
-constexpr int enemy = 75;
-constexpr int ammo_shells = 54;
-constexpr int ammo_nails = 55;
-constexpr int ammo_rockets = 56;
-constexpr int ammo_cells = 57;
-constexpr int model = 29;
-constexpr int solid = 9;
-constexpr int armortype = 81;
-constexpr int armorvalue = 82;
-constexpr int aflag = 517;
-constexpr int weapon = 50;
-constexpr int netname = 74;
-constexpr int MGH_pickup_spawn = 1991;
-constexpr int movetype = 8;
-constexpr int flags = 76;
-constexpr int touch = 42;
-constexpr int noise = 101;
-constexpr int healamount = 1085;
-constexpr int healtype = 1086;
-constexpr int skin = 31;
-constexpr int items = 58;
-constexpr int vr_itemId = 119;
-constexpr int target = 90;
-constexpr int velocity = 16;
-constexpr int effects = 32;
-constexpr int bosses = 2004;
-constexpr int fodder = 2002;
-constexpr int elites = 2003;
 constexpr int wave = 2001;
-constexpr int army = 2006;
 constexpr int targetname = 91;
-constexpr int delay = 512;
 constexpr int alpha = 662;
-constexpr int handtouch = 120;
-constexpr int carry_use = 1104;
-constexpr int MGH_powerup_expire = 1994;
 constexpr int MGH_expiring = 1996;
-constexpr int health = 48;
-constexpr int MGH_reviving = 1993;
-constexpr int weaponinst = 129;
-constexpr int weaponinst2 = 130;
-constexpr int holsterweaponinst0 = 131;
-constexpr int holsterweaponinst1 = 132;
-constexpr int holsterweaponinst2 = 133;
-constexpr int holsterweaponinst3 = 134;
-constexpr int holsterweaponinst4 = 135;
-constexpr int holsterweaponinst5 = 136;
-constexpr int MGH_hunger_time = 1992;
-constexpr int MGH_killspree = 1998;
-constexpr int MGH_killtime = 1997;
-constexpr int frags = 49;
-constexpr int MGH_corpse_expire = 1995;
 } // namespace fld
 namespace qb
 {
@@ -108,6 +54,75 @@ constexpr int findflags = 304;
 constexpr int findradius = 20;
 constexpr int fileexists = 301;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int MGH_HordeGetPlayersAlive = 1837;
+constexpr int MGH_HordeGetMonstersAlive = 1838;
+constexpr int MGH_HordeFindTarget = 1839;
+constexpr int MGH_monster_start_use = 1840;
+constexpr int info_monster_start = 1841;
+constexpr int info_monster_start_ranged = 1842;
+constexpr int info_monster_start_flying = 1843;
+constexpr int info_monster_start_boss = 1844;
+constexpr int info_horde_ammo = 1845;
+constexpr int info_horde_item = 1846;
+constexpr int info_horde_key = 1847;
+constexpr int MGH_PrecacheMonsters = 1848;
+constexpr int MGH_SpawnMonster = 1850;
+constexpr int MGH_MonsterStart = 1851;
+constexpr int MGH_horde_ammo_touch = 1852;
+constexpr int MGH_horde_health_touch = 1853;
+constexpr int MGH_horde_armor_touch = 1854;
+constexpr int MGH_horde_print_keys = 1855;
+constexpr int MGH_horde_set_keys = 1856;
+constexpr int MGH_horde_key_set_all = 1857;
+constexpr int MGH_horde_key_give_all = 1858;
+constexpr int MGH_horde_key_remove_all = 1859;
+constexpr int MGH_horde_key_give = 1860;
+constexpr int MGH_horde_key_spend = 1861;
+constexpr int MGH_horde_key_touch = 1862;
+constexpr int MGH_SpawnAmmo = 1863;
+constexpr int MGH_SpawnItem = 1864;
+constexpr int MGH_SpawnKey = 1865;
+constexpr int MGH_SpawnGoldKey = 1866;
+constexpr int MGH_SpawnSilverKey = 1867;
+constexpr int MGH_GetKey = 1868;
+constexpr int MGH_SpawnSquad2 = 1869;
+constexpr int MGH_WaveRow = 1870;
+constexpr int MGH_HordeFindSpawnpoint = 1871;
+constexpr int MGH_SpawnWave2 = 1872;
+constexpr int MGH_SpawnWavePrep = 1873;
+constexpr int MGH_Countdown4 = 1874;
+constexpr int MGH_Countdown3 = 1875;
+constexpr int MGH_Countdown2 = 1876;
+constexpr int MGH_Countdown = 1877;
+constexpr int MGH_RespawnAllPlayers = 1878;
+constexpr int MGH_Wavecheck = 1879;
+constexpr int MGH_SetHorde = 1880;
+constexpr int horde_manager = 1881;
+constexpr int MGH_PowerupFade = 1882;
+constexpr int MGH_horde_powerup_think = 1883;
+constexpr int MGH_horde_spawn_powerup = 1884;
+constexpr int MGH_remote_wavecheck = 1885;
+constexpr int MGH_CheckBlockedSpawn = 1886;
+constexpr int MGH_Active = 1887;
+constexpr int MGH_CenterprintAll = 1888;
+constexpr int MGH_SilentFog = 1889;
+constexpr int MGH_PlacePickup = 1890;
+constexpr int MGH_Revive = 1891;
+constexpr int MGH_DeathThink = 1892;
+constexpr int MGH_ResetHunger = 1893;
+constexpr int MGH_RuneHunger = 1894;
+constexpr int MGH_Kill = 1895;
+constexpr int MGH_PowerupFrame = 1896;
+constexpr int MGH_SelectSpawn = 1897;
+constexpr int MGH_powerup_touch = 1898;
+constexpr int MGH_MarkMonster = 1899;
+constexpr int MGH_NextArena = 1900;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -1463,7 +1478,8 @@ void ArrayGet_MGH_WAVES (float __indexg)
 // vr_mg_horde.qc:67
 float MGH_HordeGetPlayersAlive ()
 {
-	QCPP_ENTERF(1837, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MGH_HordeGetPlayersAlive, 5);
 	float playercount;
 	int e;
 	// local float playercount = 0;
@@ -1473,7 +1489,7 @@ float MGH_HordeGetPlayersAlive ()
 	// while(e)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// if (e.health > 0)
 		if (E(e)->health > 0.0f)
@@ -1502,13 +1518,14 @@ float MGH_HordeGetPlayersAlive ()
 	// dprint(" players alive.\n");
 	QBUILTIN(qb::dprint, QSTR(55542, " players alive.\n"));
 	// return playercount;
-	return QRET(playercount);
+	return playercount;
 }
 
 // vr_mg_horde.qc:100
 float MGH_HordeGetMonstersAlive ()
 {
-	QCPP_ENTERF(1838, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MGH_HordeGetMonstersAlive, 5);
 	float monstercount, t0;
 	int t1 = I(80529); // (read before written on a path: the VM's slot)
 	int e;
@@ -1519,7 +1536,7 @@ float MGH_HordeGetMonstersAlive ()
 	// while(e)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// if ((e.health > 0) && (e.classname != "monster_zombie"))
 		t0 = E(e)->health > 0.0f;
@@ -1543,13 +1560,14 @@ float MGH_HordeGetMonstersAlive ()
 	// dprint(" monsters alive.\n");
 	QBUILTIN(qb::dprint, QSTR(55544, " monsters alive.\n"));
 	// return monstercount;
-	return QRET(monstercount);
+	return monstercount;
 }
 
 // vr_mg_horde.qc:128
 int MGH_HordeFindTarget ()
 {
-	QCPP_ENTERF(1839, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MGH_HordeFindTarget, 1);
 	float playercount, rcount;
 	int e;
 	// local float playercount = MGH_HordeGetPlayersAlive();
@@ -1558,7 +1576,7 @@ int MGH_HordeFindTarget ()
 	if (playercount == 0.0f)
 	{
 		// return world;
-		return QRET(G->world);
+		return G->world;
 	}
 	// rcount = random() * playercount;
 	rcount = qbi::random() * playercount;
@@ -1569,7 +1587,7 @@ int MGH_HordeFindTarget ()
 	// while(e)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// if (e.health > 0)
 		if (E(e)->health > 0.0f)
@@ -1581,32 +1599,33 @@ int MGH_HordeFindTarget ()
 		if (rcount <= playercount && !(float)((int)E(e)->flags & (int)G->VR_HANDGUARD_MAIN_))
 		{
 			// return e;
-			return QRET(e);
+			return e;
 		}
 		// e = VR_NextPlayer(e);
 		e = QBUILTINI(qb::find, e, fld::classname, QSTR(53483, "player"));
 	}
 	// }
 	// return world;
-	return QRET(G->world);
+	return G->world;
 }
 
 // vr_mg_horde.qc:159
 void MGH_monster_start_use ()
 {
-	QCPP_ENTERF(1840, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MGH_monster_start_use, 4);
+	const Ent self = game::self ();
 	// if (self.spawnflags & MGH_START_OFF)
-	if ((float)((int)E(G->self)->spawnflags & (int)G->TRUE_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// self.spawnflags = self.spawnflags - MGH_START_OFF;
-		QSETF(G->self, fld::spawnflags, 151983, E(G->self)->spawnflags - G->TRUE_);
+		self.set (&qfields::spawnflags, self->spawnflags - G->TRUE_);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.spawnflags = self.spawnflags + MGH_START_OFF;
-	QSETF(G->self, fld::spawnflags, 151988, E(G->self)->spawnflags + G->TRUE_);
+	self.set (&qfields::spawnflags, self->spawnflags + G->TRUE_);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 /*QUAKED info_monster_start (1 0 0) (-80 -80 0) (80 80 128) START_OFF SKIP_BLOCK_CHECK
@@ -1615,162 +1634,170 @@ if targeted, it will toggle between on or off, like lights
 // vr_mg_horde.qc:167
 void info_monster_start ()
 {
-	QCPP_ENTERF(1841, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::info_monster_start, 1);
+	const Ent self = game::self ();
 	float t0;
 	// if(!MG1_Campaign()) { remove(self); return; }
 	t0 = qc::MG1_Campaign();
 	if (!QI(t0))
 	{
 		QBUILTIN(qb::remove, G->self);
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.wait = FALSE; // used for checking if this is a valid spawn
-	QSETF(G->self, fld::wait, 151997, 0.0f);
+	self.set (&qfields::wait, 0.0f);
 	// self.use = MGH_monster_start_use;
-	QSETI(G->self, fld::use, 151999, G->MGH_monster_start_use);
+	self.set (&qfields::use, G->MGH_monster_start_use);
 	// setorigin (self, self.origin);
-	QBUILTIN(qb::setorigin, G->self, E(G->self)->origin);
+	QBUILTIN(qb::setorigin, G->self, self->origin);
 	// setsize(self, '-80 -80 0', '80 80 128');
 	QBUILTIN(qb::setsize, G->self, glm::vec3(-80.0f, -80.0f, 0.0f), glm::vec3(80.0f, 80.0f, 128.0f));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_horde.qc:176
 void info_monster_start_ranged ()
 {
-	QCPP_ENTERF(1842, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::info_monster_start_ranged, 1);
+	const Ent self = game::self ();
 	float t0;
 	// if(!MG1_Campaign()) { remove(self); return; }
 	t0 = qc::MG1_Campaign();
 	if (!QI(t0))
 	{
 		QBUILTIN(qb::remove, G->self);
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.wait = FALSE; // used for checking if this is a valid spawn
-	QSETF(G->self, fld::wait, 152015, 0.0f);
+	self.set (&qfields::wait, 0.0f);
 	// self.use = MGH_monster_start_use;
-	QSETI(G->self, fld::use, 152017, G->MGH_monster_start_use);
+	self.set (&qfields::use, G->MGH_monster_start_use);
 	// setorigin (self, self.origin);
-	QBUILTIN(qb::setorigin, G->self, E(G->self)->origin);
+	QBUILTIN(qb::setorigin, G->self, self->origin);
 	// setsize(self, '-44 -44 0', '44 44 128');
 	QBUILTIN(qb::setsize, G->self, glm::vec3(-44.0f, -44.0f, 0.0f), glm::vec3(44.0f, 44.0f, 128.0f));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_horde.qc:185
 void info_monster_start_flying ()
 {
-	QCPP_ENTERF(1843, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::info_monster_start_flying, 1);
+	const Ent self = game::self ();
 	float t0;
 	// if(!MG1_Campaign()) { remove(self); return; }
 	t0 = qc::MG1_Campaign();
 	if (!QI(t0))
 	{
 		QBUILTIN(qb::remove, G->self);
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.wait = FALSE; // used for checking if this is a valid spawn
-	QSETF(G->self, fld::wait, 152033, 0.0f);
+	self.set (&qfields::wait, 0.0f);
 	// self.use = MGH_monster_start_use;
-	QSETI(G->self, fld::use, 152035, G->MGH_monster_start_use);
+	self.set (&qfields::use, G->MGH_monster_start_use);
 	// setorigin (self, self.origin);
-	QBUILTIN(qb::setorigin, G->self, E(G->self)->origin);
+	QBUILTIN(qb::setorigin, G->self, self->origin);
 	// setsize(self, '-80 -80 0', '80 80 128');
 	QBUILTIN(qb::setsize, G->self, glm::vec3(-80.0f, -80.0f, 0.0f), glm::vec3(80.0f, 80.0f, 128.0f));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_horde.qc:194
 void info_monster_start_boss ()
 {
-	QCPP_ENTERF(1844, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::info_monster_start_boss, 1);
+	const Ent self = game::self ();
 	float t0;
 	// if(!MG1_Campaign()) { remove(self); return; }
 	t0 = qc::MG1_Campaign();
 	if (!QI(t0))
 	{
 		QBUILTIN(qb::remove, G->self);
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.wait = FALSE; // used for checking if this is a valid spawn
-	QSETF(G->self, fld::wait, 152051, 0.0f);
+	self.set (&qfields::wait, 0.0f);
 	// self.use = MGH_monster_start_use;
-	QSETI(G->self, fld::use, 152053, G->MGH_monster_start_use);
+	self.set (&qfields::use, G->MGH_monster_start_use);
 	// setorigin (self, self.origin);
-	QBUILTIN(qb::setorigin, G->self, E(G->self)->origin);
+	QBUILTIN(qb::setorigin, G->self, self->origin);
 	// setsize(self, '-44 -44 0', '44 44 128');
 	QBUILTIN(qb::setsize, G->self, glm::vec3(-44.0f, -44.0f, 0.0f), glm::vec3(44.0f, 44.0f, 128.0f));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_horde.qc:204
 void info_horde_ammo ()
 {
-	QCPP_ENTERF(1845, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::info_horde_ammo, 1);
+	const Ent self = game::self ();
 	float t0, t1;
 	// if(!MG1_Campaign()) { remove(self); return; }
 	t0 = qc::MG1_Campaign();
 	if (!QI(t0))
 	{
 		QBUILTIN(qb::remove, G->self);
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.think = MGH_SpawnAmmo;
-	QSETI(G->self, fld::think, 152069, G->MGH_SpawnAmmo);
+	self.set (&qfields::think, G->MGH_SpawnAmmo);
 	// self.nextthink = time + MGH_HORDE_START_DELAY + random() * 3;
 	t0 = G->time + G->MOVETYPE_BOUNCE_;
 	t1 = qbi::random() * 3.0f;
 	t0 = t0 + t1;
-	QSETF(G->self, fld::nextthink, 152075, t0);
+	self.set (&qfields::nextthink, t0);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_horde.qc:213
 void info_horde_item ()
 {
-	QCPP_ENTERF(1846, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::info_horde_item, 1);
+	const Ent self = game::self ();
 	float t0;
 	// if(!MG1_Campaign()) { remove(self); return; }
 	t0 = qc::MG1_Campaign();
 	if (!QI(t0))
 	{
 		QBUILTIN(qb::remove, G->self);
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.wait = FALSE;
-	QSETF(G->self, fld::wait, 152084, 0.0f);
+	self.set (&qfields::wait, 0.0f);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_horde.qc:225
 void info_horde_key ()
 {
-	QCPP_ENTERF(1847, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::info_horde_key, 1);
+	const Ent self = game::self ();
 	float t0;
 	// if(!MG1_Campaign()) { remove(self); return; }
 	t0 = qc::MG1_Campaign();
 	if (!QI(t0))
 	{
 		QBUILTIN(qb::remove, G->self);
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.wait = FALSE;
-	QSETF(G->self, fld::wait, 152093, 0.0f);
+	self.set (&qfields::wait, 0.0f);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_horde.qc:231
 void MGH_PrecacheMonsters ()
 {
-	QCPP_ENTERF(1848, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MGH_PrecacheMonsters, 2);
 	// precache_model ("progs/knight.mdl");
 	QBUILTIN(qb::precache_model, QSTR(55473, "progs/knight.mdl"));
 	// precache_model ("progs/h_knight.mdl");
@@ -2078,13 +2105,13 @@ void MGH_PrecacheMonsters ()
 		QBUILTIN(qb::precache_model, QSTR(53974, "progs/b_s_key.mdl"));
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_horde.qc:448
 int MGH_SpawnMonster (int class_, glm::vec3 org, glm::vec3 v0)
 {
-	QCPP_ENTERF(1850, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MGH_SpawnMonster, 2);
 	float k;
 	int manager, monster, kindSpawn;
 	// entity manager = self, monster = spawn(); self = monster;
@@ -2092,7 +2119,7 @@ int MGH_SpawnMonster (int class_, glm::vec3 org, glm::vec3 v0)
 	monster = QBUILTINI(qb::spawn);
 	G->self = monster;
 	// monster.angles = temp_angles; setorigin(monster, org + '0 0 32');
-	QSETV3(monster, fld::angles, 152414, v0);
+	Ent (monster).set (&qfields::angles, v0);
 	QBUILTIN(qb::setorigin, monster, org + glm::vec3(0.0f, 0.0f, 32.0f));
 	// float k = VR_WaveKind_ByName(class); // (the wave kinds' table, vr_arena.qc: id's monsters' spawns)
 	k = qc::VR_WaveKind_ByName(class_);
@@ -2101,24 +2128,24 @@ int MGH_SpawnMonster (int class_, glm::vec3 org, glm::vec3 v0)
 	{
 		QBUILTIN(qb::remove, monster);
 		G->self = manager;
-		return QRET(G->world);
+		return G->world;
 	}
 	// monster.classname = VR_WAVE_KINDS[k].classname;
 	qc::ArrayGet_VR_WAVE_KINDS((k * 4.0f) + 1.0f);
-	QSETI(monster, fld::classname, 152432, I(OFS_RETURN));
+	Ent (monster).set (&qfields::classname, I(OFS_RETURN));
 	// void() kindSpawn = VR_WAVE_KINDS[k].spawn;
 	kindSpawn = (qc::ArrayGet_VR_WAVE_KINDS((k * 4.0f) + 2.0f), I(OFS_RETURN));
 	// kindSpawn();
 	QCALLD(kindSpawn);
 	// monster.MGH_category = MGH_CATEGORY_MONSTER;
-	QSETI(monster, fld::MGH_category, 152439, G->MGH_CATEGORY_MONSTER_);
+	Ent (monster).set (&qfields::MGH_category, G->MGH_CATEGORY_MONSTER_);
 	// monster.MGH_start = monster.think;
-	QSETI(monster, fld::MGH_start, 152442, E(monster)->think);
+	Ent (monster).set (&qfields::MGH_start, E(monster)->think);
 	// monster.think = MGH_MonsterStart; monster.nextthink = time + 0.1;
-	QSETI(monster, fld::think, 152444, G->MGH_MonsterStart);
-	QSETF(monster, fld::nextthink, 152447, G->time + 0.100000001f);
+	Ent (monster).set (&qfields::think, G->MGH_MonsterStart);
+	Ent (monster).set (&qfields::nextthink, G->time + 0.100000001f);
 	// monster.owner = manager;
-	QSETI(monster, fld::owner, 152449, manager);
+	Ent (monster).set (&qfields::owner, manager);
 	// if(class == "zombie") total_monsters--;
 	if (QCPP_SEQ(class_, QSTR(55627, "zombie")))
 	{
@@ -2126,32 +2153,33 @@ int MGH_SpawnMonster (int class_, glm::vec3 org, glm::vec3 v0)
 	}
 	// self = manager; return monster;
 	G->self = manager;
-	return QRET(monster);
+	return monster;
 }
 
 // vr_mg_horde.qc:463
 void MGH_MonsterStart ()
 {
-	QCPP_ENTERF(1851, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MGH_MonsterStart, 2);
 	// self.MGH_start();
 	QCALLD(E(G->self)->MGH_start);
 	// self.enemy = MGH_HordeFindTarget();
 	I(OFS_RETURN) = qc::MGH_HordeFindTarget();
-	QSETI(G->self, fld::enemy, 152459, I(OFS_RETURN));
+	game::self ().set (&qfields::enemy, I(OFS_RETURN));
 	// if(self.enemy) { self.think = FoundTarget; self.nextthink = time + 0.1; }
 	if (E(G->self)->enemy)
 	{
-		QSETI(G->self, fld::think, 152463, G->FoundTarget);
-		QSETF(G->self, fld::nextthink, 152466, G->time + 0.100000001f);
+		game::self ().set (&qfields::think, G->FoundTarget);
+		game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_horde.qc:470
 void MGH_horde_ammo_touch ()
 {
-	QCPP_ENTERF(1852, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MGH_horde_ammo_touch, 3);
 	float t2 = F(77502); // (read before written on a path: the VM's slot)
 	float t3 = F(77503); // (read before written on a path: the VM's slot)
 	int t0, t, t1;
@@ -2159,19 +2187,19 @@ void MGH_horde_ammo_touch ()
 	if (QI(QCPP_SNE(E(G->other)->classname, QSTR(53483, "player"))))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (other.health <= 0)
 	if (E(G->other)->health <= 0.0f)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (VR_Run_RefusesEnt(self)) return; // QVR: Melee Only, no rounds (vr_run_meleeonly.qc)
 	t1 = QI(qc::VR_Run_RefusesEnt(G->self) != 0.0f);
 	if (t1)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (((self.weapon == 1) && (other.ammo_shells >= VR_MaxAmmo(other, AID_SHELLS))) || // shotgun
 	t1 = QI(E(G->self)->weapon == 1.0f);
@@ -2219,7 +2247,7 @@ void MGH_horde_ammo_touch ()
 	if (QF(t1) || t2)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// sprint(other, "You got ");
 	qc::sprint(G->other, QSTR(53995, "You got "));
@@ -2236,7 +2264,7 @@ void MGH_horde_ammo_touch ()
 	// while(temp_player)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!t0) break;
 		// if (temp_player.health > 0) // only give ammo to living players
 		if (E(t0)->health > 0.0f)
@@ -2247,25 +2275,25 @@ void MGH_horde_ammo_touch ()
 			case 1:
 				// temp_player.ammo_shells += self.aflag;
 				t1 = QI(E(t0)->ammo_shells + E(G->self)->aflag);
-				QSETF(t0, fld::ammo_shells, 152559, QF(t1));
+				Ent (t0).set (&qfields::ammo_shells, QF(t1));
 				// else if (self.weapon == 2) // spikes
 				break;
 			case 2:
 				// temp_player.ammo_nails += self.aflag;
 				t1 = QI(E(t0)->ammo_nails + E(G->self)->aflag);
-				QSETF(t0, fld::ammo_nails, 152568, QF(t1));
+				Ent (t0).set (&qfields::ammo_nails, QF(t1));
 				// else if (self.weapon == 3) // rockets
 				break;
 			case 3:
 				// temp_player.ammo_rockets += self.aflag;
 				t1 = QI(E(t0)->ammo_rockets + E(G->self)->aflag);
-				QSETF(t0, fld::ammo_rockets, 152577, QF(t1));
+				Ent (t0).set (&qfields::ammo_rockets, QF(t1));
 				// else if (self.weapon == 4) // cells
 				break;
 			case 4:
 				// temp_player.ammo_cells += self.aflag;
 				t1 = QI(E(t0)->ammo_cells + E(G->self)->aflag);
-				QSETF(t0, fld::ammo_cells, 152586, QF(t1));
+				Ent (t0).set (&qfields::ammo_cells, QF(t1));
 				break;
 			}
 			// t = other;
@@ -2290,62 +2318,64 @@ void MGH_horde_ammo_touch ()
 	}
 	// }
 	// self.model = string_null;
-	QSETI(G->self, fld::model, 152602, G->string_null);
+	game::self ().set (&qfields::model, G->string_null);
 	// self.solid = SOLID_NOT;
-	QSETF(G->self, fld::solid, 152604, 0.0f);
+	game::self ().set (&qfields::solid, 0.0f);
 	// self.MGH_pickup_spawn.think = MGH_SpawnAmmo;
-	QSETI(E(G->self)->MGH_pickup_spawn, fld::think, 152607, G->MGH_SpawnAmmo);
+	Ent (E(G->self)->MGH_pickup_spawn).set (&qfields::think, G->MGH_SpawnAmmo);
 	// self.MGH_pickup_spawn.nextthink = time + MGH_HORDE_AMMO_RESPAWN_DELAY;
-	QSETF(E(G->self)->MGH_pickup_spawn, fld::nextthink, 152611, G->time + G->VR_MELEE_JUMP_);
+	Ent (E(G->self)->MGH_pickup_spawn).set (&qfields::nextthink, G->time + G->VR_MELEE_JUMP_);
 	// VR_Carry_Forget(self); remove(self);
 	qc::VR_Carry_Forget(G->self);
 	QBUILTIN(qb::remove, G->self);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_horde.qc:537
 void MGH_horde_health_touch ()
 {
-	QCPP_ENTERF(1853, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MGH_horde_health_touch, 3);
+	const Ent self = game::self ();
 	int t0;
 	// if (other.classname != "player")
 	if (QI(QCPP_SNE(E(G->other)->classname, QSTR(53483, "player"))))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (!T_Heal(other, self.healamount, 0))
-	t0 = QI(qc::T_Heal(G->other, E(G->self)->healamount, 0.0f));
+	t0 = QI(qc::T_Heal(G->other, self->healamount, 0.0f));
 	if (!t0)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// sprint(other, sprintf("You got %g health\n", self.healamount));
-	QBUILTIN(qb::sprintf, QSTR(55628, "You got %g health\n"), E(G->self)->healamount);
+	QBUILTIN(qb::sprintf, QSTR(55628, "You got %g health\n"), self->healamount);
 	qc::sprint(G->other, QI(F(OFS_RETURN)));
 	// sound(other, CHAN_ITEM, self.noise, 1, ATTN_NORM);
-	qc::sound(G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QI(QF(E(G->self)->noise)), 1.0f, G->TRUE_);
+	qc::sound(G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QI(QF(self->noise)), 1.0f, G->TRUE_);
 	// stuffcmd (other, "bf\n");
 	qc::stuffcmd(G->other, QSTR(53897, "bf\n"));
 	// self.model = string_null;
-	QSETI(G->self, fld::model, 152644, G->string_null);
+	self.set (&qfields::model, G->string_null);
 	// self.solid = SOLID_NOT;
-	QSETF(G->self, fld::solid, 152646, 0.0f);
+	self.set (&qfields::solid, 0.0f);
 	// self.MGH_pickup_spawn.wait = FALSE;
-	QSETF(E(G->self)->MGH_pickup_spawn, fld::wait, 152649, 0.0f);
+	Ent (self->MGH_pickup_spawn).set (&qfields::wait, 0.0f);
 	// VR_Carry_Forget(self); remove(self);
 	qc::VR_Carry_Forget(G->self);
 	QBUILTIN(qb::remove, G->self);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_horde.qc:557
 void MGH_horde_armor_touch ()
 {
-	QCPP_ENTERF(1854, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MGH_horde_armor_touch, 6);
+	const Ent self = game::self ();
 	float type, value, bit, ternary, ternary_77503, t0;
 	// local float type = 0, value = 0, bit = 0;
 	type = 0.0f;
@@ -2355,16 +2385,16 @@ void MGH_horde_armor_touch ()
 	if (E(G->other)->health <= 0.0f)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (other.classname != "player")
 	if (QI(QCPP_SNE(E(G->other)->classname, QSTR(53483, "player"))))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.classname == "item_armor1")
-	if (QCPP_SEQ(E(G->self)->classname, QSTR(51088, "item_armor1")))
+	if (QCPP_SEQ(self->classname, QSTR(51088, "item_armor1")))
 	{
 		// type = 0.3;
 		type = 0.300000012f;
@@ -2374,7 +2404,7 @@ void MGH_horde_armor_touch ()
 		bit = G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_;
 	}
 	// if (self.classname == "item_armor2")
-	if (QCPP_SEQ(E(G->self)->classname, QSTR(51089, "item_armor2")))
+	if (QCPP_SEQ(self->classname, QSTR(51089, "item_armor2")))
 	{
 		// type = 0.6;
 		type = 0.600000024f;
@@ -2384,7 +2414,7 @@ void MGH_horde_armor_touch ()
 		bit = G->QVR_VRBITS0_HANDSTRACKED_;
 	}
 	// if (self.classname == "item_armorInv")
-	if (QCPP_SEQ(E(G->self)->classname, QSTR(51090, "item_armorInv")))
+	if (QCPP_SEQ(self->classname, QSTR(51090, "item_armorInv")))
 	{
 		// type = 0.8;
 		type = 0.800000012f;
@@ -2398,12 +2428,12 @@ void MGH_horde_armor_touch ()
 	if (t0 >= (type * value))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// other.armortype = type;
-	QSETF(G->other, fld::armortype, 152692, type);
+	Ent (G->other).set (&qfields::armortype, type);
 	// other.armorvalue = value;
-	QSETF(G->other, fld::armorvalue, 152694, value);
+	Ent (G->other).set (&qfields::armorvalue, value);
 	// VR_ItemUtil_EntDelItem(other, IID_ARMOR1); VR_ItemUtil_EntDelItem(other, IID_ARMOR2); VR_ItemUtil_EntDelItem(other, IID_ARMOR3); VR_ItemUtil_EntAddItem(other, b
 	qc::VR_ItemUtil_EntDelItem(G->other, G->TRUE_);
 	qc::VR_ItemUtil_EntDelItem(G->other, G->VR_ATT_DAGGER_);
@@ -2426,9 +2456,9 @@ void MGH_horde_armor_touch ()
 	}
 	qc::VR_ItemUtil_EntAddItem(G->other, ternary);
 	// self.solid = SOLID_NOT;
-	QSETF(G->self, fld::solid, 152718, 0.0f);
+	self.set (&qfields::solid, 0.0f);
 	// self.model = string_null;
-	QSETI(G->self, fld::model, 152720, G->string_null);
+	self.set (&qfields::model, G->string_null);
 	// sprint(other, "You got armor\n");
 	qc::sprint(G->other, QSTR(53899, "You got armor\n"));
 	// sound(other, CHAN_ITEM, "items/armor1.wav", 1, ATTN_NORM);
@@ -2436,18 +2466,18 @@ void MGH_horde_armor_touch ()
 	// stuffcmd (other, "bf\n");
 	qc::stuffcmd(G->other, QSTR(53897, "bf\n"));
 	// self.MGH_pickup_spawn.wait = FALSE;
-	QSETF(E(G->self)->MGH_pickup_spawn, fld::wait, 152735, 0.0f);
+	Ent (self->MGH_pickup_spawn).set (&qfields::wait, 0.0f);
 	// VR_Carry_Forget(self); remove(self);
 	qc::VR_Carry_Forget(G->self);
 	QBUILTIN(qb::remove, G->self);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_horde.qc:601
 void MGH_horde_print_keys ()
 {
-	QCPP_ENTERF(1855, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MGH_horde_print_keys, 2);
 	// dprint(ftos(MGH_keys_silver));
 	F(OFS_PARM0) = G->MGH_keys_silver;
 	QCPP_BUILTIN(152743, 1, 23); // ftos
@@ -2465,13 +2495,13 @@ void MGH_horde_print_keys ()
 	I(OFS_PARM0) = QSTR(55630, " gold keys\n");
 	QCPP_BUILTIN(152753, 1, 22); // dprint
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_horde.qc:609
 void MGH_horde_set_keys (int p0)
 {
-	QCPP_ENTERF(1856, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MGH_horde_set_keys, 3);
 	float t0 = QF(p0);
 	// VR_ItemUtil_EntDelItem(temp_player, IID_KEY1); VR_ItemUtil_EntDelItem(temp_player, IID_KEY2);
 	qc::VR_ItemUtil_EntDelItem(QI(t0), G->AID_LAVA_NAILS_);
@@ -2489,13 +2519,13 @@ void MGH_horde_set_keys (int p0)
 		qc::VR_ItemUtil_EntAddItem(QI(t0), G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_horde.qc:623
 void MGH_horde_key_set_all (float key_item, float xGive)
 {
-	QCPP_ENTERF(1857, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MGH_horde_key_set_all, 4);
 	float ternary, ternary_77503;
 	int t0;
 	// temp_player = VR_Player();
@@ -2503,7 +2533,7 @@ void MGH_horde_key_set_all (float key_item, float xGive)
 	// while (temp_player)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!t0) break;
 		// if (xGive)
 		if (xGive != 0.0f)
@@ -2540,31 +2570,31 @@ void MGH_horde_key_set_all (float key_item, float xGive)
 	// MGH_horde_print_keys();
 	qc::MGH_horde_print_keys();
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_horde.qc:639
 void MGH_horde_key_give_all (float key_item)
 {
-	QCPP_ENTERF(1858, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MGH_horde_key_give_all, 3);
 	// void(float key_item) MGH_horde_key_give_all = { MGH_horde_key_set_all(key_item, TRUE); };
 	qc::MGH_horde_key_set_all(key_item, G->TRUE_);
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_horde.qc:640
 void MGH_horde_key_remove_all (float key_item)
 {
-	QCPP_ENTERF(1859, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MGH_horde_key_remove_all, 3);
 	// void(float key_item) MGH_horde_key_remove_all = { MGH_horde_key_set_all(key_item, FALSE); };
 	qc::MGH_horde_key_set_all(key_item, G->cVR_OffHand);
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_horde.qc:643
 void MGH_horde_key_give (float key_item)
 {
-	QCPP_ENTERF(1860, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MGH_horde_key_give, 3);
 	// if (key_item & IT_KEY1)
 	if ((float)((int)key_item & (int)G->SPAWNFLAG_SF_AI_BBOX_CHECK_) != 0.0f)
 	{
@@ -2592,20 +2622,20 @@ void MGH_horde_key_give (float key_item)
 	}
 	qc::MGH_horde_print_keys();
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_horde.qc:660
 void MGH_horde_key_spend (float key_item)
 {
-	QCPP_ENTERF(1861, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MGH_horde_key_spend, 3);
 	// if (key_item & IT_KEY1)
 	if ((float)((int)key_item & (int)G->SPAWNFLAG_SF_AI_BBOX_CHECK_) != 0.0f)
 	{
 		// if(MGH_keys_silver <= 0) return; MGH_keys_silver--;
 		if (G->MGH_keys_silver <= 0.0f)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		G->MGH_keys_silver = G->MGH_keys_silver + -1.0f;
 		// if (MGH_keys_silver == 0)
@@ -2621,7 +2651,7 @@ void MGH_horde_key_spend (float key_item)
 		// if(MGH_keys_gold <= 0) return; MGH_keys_gold--;
 		if (G->MGH_keys_gold <= 0.0f)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		G->MGH_keys_gold = G->MGH_keys_gold + -1.0f;
 		// if (MGH_keys_gold == 0)
@@ -2634,48 +2664,49 @@ void MGH_horde_key_spend (float key_item)
 	}
 	qc::MGH_horde_print_keys();
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_horde.qc:677
 void MGH_horde_key_touch ()
 {
-	QCPP_ENTERF(1862, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MGH_horde_key_touch, 3);
+	const Ent self = game::self ();
 	// if (other.classname != "player")
 	if (QI(QCPP_SNE(E(G->other)->classname, QSTR(53483, "player"))))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (other.health <= 0)
 	if (E(G->other)->health <= 0.0f)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// sprint(other, "You got ");
 	qc::sprint(G->other, QSTR(53995, "You got "));
 	// sprint(other, self.netname);
-	qc::sprint(G->other, QI(QF(E(G->self)->netname)));
+	qc::sprint(G->other, QI(QF(self->netname)));
 	// sprint(other, "\n");
 	qc::sprint(G->other, QSTR(53510, "\n"));
 	// sound (other, CHAN_ITEM, self.noise, 1, ATTN_NORM);
-	qc::sound(G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QI(QF(E(G->self)->noise)), 1.0f, G->TRUE_);
+	qc::sound(G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QI(QF(self->noise)), 1.0f, G->TRUE_);
 	// stuffcmd (other, "bf\n");
 	qc::stuffcmd(G->other, QSTR(53897, "bf\n"));
 	// MGH_horde_key_give(self.items);
-	qc::MGH_horde_key_give(E(G->self)->items);
+	qc::MGH_horde_key_give(self->items);
 	// if (MGH_key_spawned)
 	if (G->MGH_key_spawned != 0.0f)
 	{
 		// dprint("key triggers next wave\n");
 		QBUILTIN(qb::dprint, QSTR(55631, "key triggers next wave\n"));
 		// MGH_horde_ent.wait = TRUE;
-		QSETF(G->MGH_horde_ent, fld::wait, 152889, G->TRUE_);
+		Ent (G->MGH_horde_ent).set (&qfields::wait, G->TRUE_);
 		// MGH_horde_ent.think = MGH_Countdown;
-		QSETI(G->MGH_horde_ent, fld::think, 152891, G->MGH_Countdown);
+		Ent (G->MGH_horde_ent).set (&qfields::think, G->MGH_Countdown);
 		// MGH_horde_ent.nextthink = time;
-		QSETF(G->MGH_horde_ent, fld::nextthink, 152893, G->time);
+		Ent (G->MGH_horde_ent).set (&qfields::nextthink, G->time);
 		// else
 		// dprint("key shouldn't trigger next wave!\n");
 	}
@@ -2687,18 +2718,19 @@ void MGH_horde_key_touch ()
 	qc::VR_Carry_Forget(G->self);
 	QBUILTIN(qb::remove, G->self);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_horde.qc:716
 void MGH_SpawnAmmo ()
 {
-	QCPP_ENTERF(1863, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MGH_SpawnAmmo, 2);
+	const Ent self = game::self ();
 	float r, is_big, t0;
 	int item;
 	glm::vec3 pos;
 	// pos = self.origin;
-	pos = E(G->self)->origin;
+	pos = self->origin;
 	// item = spawn();
 	item = QBUILTINI(qb::spawn);
 	// is_big = (random() * 4) <= 1;
@@ -2722,14 +2754,14 @@ void MGH_SpawnAmmo ()
 	if (r <= 7.0f)
 	{
 		// item.classname = "item_shells";
-		QSETI(item, fld::classname, 152918, QSTR(51081, "item_shells"));
+		Ent (item).set (&qfields::classname, QSTR(51081, "item_shells"));
 		// if (is_big)
 		if (is_big != 0.0f)
 		{
 			// setmodel (item, "maps/b_shell1.bsp");
 			QBUILTIN(qb::setmodel, item, QSTR(53950, "maps/b_shell1.bsp"));
 			// item.aflag = 40;
-			QSETF(item, fld::aflag, 152925, 40.0f);
+			Ent (item).set (&qfields::aflag, 40.0f);
 			// else
 			// setmodel (item, "maps/b_shell0.bsp");
 		}
@@ -2737,25 +2769,25 @@ void MGH_SpawnAmmo ()
 		{
 			QBUILTIN(qb::setmodel, item, QSTR(53949, "maps/b_shell0.bsp"));
 			// item.aflag = 20;
-			QSETF(item, fld::aflag, 152931, 20.0f);
+			Ent (item).set (&qfields::aflag, 20.0f);
 			// item.weapon = 1;
 		}
-		QSETF(item, fld::weapon, 152933, 1.0f);
+		Ent (item).set (&qfields::weapon, 1.0f);
 		// item.netname = "$qc_shells";
-		QSETI(item, fld::netname, 152935, QSTR(55636, "$qc_shells"));
+		Ent (item).set (&qfields::netname, QSTR(55636, "$qc_shells"));
 		// else if (r <= 14) // spikes
 	}
 	else if (r <= 14.0f)
 	{
 		// item.classname = "item_spikes";
-		QSETI(item, fld::classname, 152940, QSTR(51082, "item_spikes"));
+		Ent (item).set (&qfields::classname, QSTR(51082, "item_spikes"));
 		// if (is_big)
 		if (is_big != 0.0f)
 		{
 			// setmodel (item, "maps/b_nail1.bsp");
 			QBUILTIN(qb::setmodel, item, QSTR(53955, "maps/b_nail1.bsp"));
 			// item.aflag = 50;
-			QSETF(item, fld::aflag, 152947, 50.0f);
+			Ent (item).set (&qfields::aflag, 50.0f);
 			// else
 			// setmodel (item, "maps/b_nail0.bsp");
 		}
@@ -2763,25 +2795,25 @@ void MGH_SpawnAmmo ()
 		{
 			QBUILTIN(qb::setmodel, item, QSTR(53954, "maps/b_nail0.bsp"));
 			// item.aflag = 25;
-			QSETF(item, fld::aflag, 152953, 25.0f);
+			Ent (item).set (&qfields::aflag, 25.0f);
 			// item.weapon = 2;
 		}
-		QSETF(item, fld::weapon, 152955, 2.0f);
+		Ent (item).set (&qfields::weapon, 2.0f);
 		// item.netname = "$qc_nails";
-		QSETI(item, fld::netname, 152957, QSTR(55637, "$qc_nails"));
+		Ent (item).set (&qfields::netname, QSTR(55637, "$qc_nails"));
 		// else if (r <= 17) // rockets
 	}
 	else if (r <= 17.0f)
 	{
 		// item.classname = "item_rockets";
-		QSETI(item, fld::classname, 152962, QSTR(51083, "item_rockets"));
+		Ent (item).set (&qfields::classname, QSTR(51083, "item_rockets"));
 		// if (is_big)
 		if (is_big != 0.0f)
 		{
 			// setmodel (item, "maps/b_rock1.bsp");
 			QBUILTIN(qb::setmodel, item, QSTR(53959, "maps/b_rock1.bsp"));
 			// item.aflag = 10;
-			QSETF(item, fld::aflag, 152969, 10.0f);
+			Ent (item).set (&qfields::aflag, 10.0f);
 			// else
 			// setmodel (item, "maps/b_rock0.bsp");
 		}
@@ -2789,25 +2821,25 @@ void MGH_SpawnAmmo ()
 		{
 			QBUILTIN(qb::setmodel, item, QSTR(53958, "maps/b_rock0.bsp"));
 			// item.aflag = 5;
-			QSETF(item, fld::aflag, 152975, 5.0f);
+			Ent (item).set (&qfields::aflag, 5.0f);
 			// item.weapon = 3;
 		}
-		QSETF(item, fld::weapon, 152977, 3.0f);
+		Ent (item).set (&qfields::weapon, 3.0f);
 		// item.netname = "$qc_rockets";
-		QSETI(item, fld::netname, 152979, QSTR(55638, "$qc_rockets"));
+		Ent (item).set (&qfields::netname, QSTR(55638, "$qc_rockets"));
 		// else // cells
 		// item.classname = "item_cells";
 	}
 	else
 	{
-		QSETI(item, fld::classname, 152982, QSTR(51087, "item_cells"));
+		Ent (item).set (&qfields::classname, QSTR(51087, "item_cells"));
 		// if (is_big)
 		if (is_big != 0.0f)
 		{
 			// setmodel (item, "maps/b_batt1.bsp");
 			QBUILTIN(qb::setmodel, item, QSTR(53962, "maps/b_batt1.bsp"));
 			// item.aflag = 12;
-			QSETF(item, fld::aflag, 152989, 12.0f);
+			Ent (item).set (&qfields::aflag, 12.0f);
 			// else
 			// setmodel (item, "maps/b_batt0.bsp");
 		}
@@ -2815,64 +2847,65 @@ void MGH_SpawnAmmo ()
 		{
 			QBUILTIN(qb::setmodel, item, QSTR(53963, "maps/b_batt0.bsp"));
 			// item.aflag = 6;
-			QSETF(item, fld::aflag, 152995, 6.0f);
+			Ent (item).set (&qfields::aflag, 6.0f);
 			// item.weapon = 4;
 		}
-		QSETF(item, fld::weapon, 152997, 4.0f);
+		Ent (item).set (&qfields::weapon, 4.0f);
 		// item.netname = "$qc_cells";
-		QSETI(item, fld::netname, 152999, QSTR(55639, "$qc_cells"));
+		Ent (item).set (&qfields::netname, QSTR(55639, "$qc_cells"));
 		// setorigin (item, pos + '0 0 1');
 	}
 	QBUILTIN(qb::setorigin, item, pos + glm::vec3(0.0f, 0.0f, 1.0f));
 	// setsize (item, '0 0 0', '32 32 56');
 	QBUILTIN(qb::setsize, item, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(32.0f, 32.0f, 56.0f));
 	// item.MGH_pickup_spawn = self;
-	QSETI(item, fld::MGH_pickup_spawn, 153009, G->self);
+	Ent (item).set (&qfields::MGH_pickup_spawn, G->self);
 	// self.wait = TRUE;
-	QSETF(G->self, fld::wait, 153011, G->TRUE_);
+	self.set (&qfields::wait, G->TRUE_);
 	// item.movetype = MOVETYPE_TOSS;
-	QSETF(item, fld::movetype, 153013, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	Ent (item).set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	// item.solid = SOLID_TRIGGER;
-	QSETF(item, fld::solid, 153015, G->TRUE_);
+	Ent (item).set (&qfields::solid, G->TRUE_);
 	// item.flags = FL_ITEM;
-	QSETF(item, fld::flags, 153017, G->QVR_VRBITS0_MAINHAND_RELOADING_);
+	Ent (item).set (&qfields::flags, G->QVR_VRBITS0_MAINHAND_RELOADING_);
 	// item.touch = MGH_horde_ammo_touch; MGH_PlacePickup(item, 1);
-	QSETI(item, fld::touch, 153019, G->MGH_horde_ammo_touch);
+	Ent (item).set (&qfields::touch, G->MGH_horde_ammo_touch);
 	qc::MGH_PlacePickup(item, 1.0f);
 	// MGH_SilentFog(pos + '0 0 8'); // added aug30
 	qc::MGH_SilentFog(pos + glm::vec3(0.0f, 0.0f, 8.0f));
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_horde.qc:820
 void MGH_SpawnItem ()
 {
-	QCPP_ENTERF(1864, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MGH_SpawnItem, 1);
+	const Ent self = game::self ();
 	float r, ternary;
 	int item;
 	glm::vec3 pos;
 	// item = spawn();
 	item = QBUILTINI(qb::spawn);
 	// pos = self.origin; // set to origin, then offset as needed
-	pos = E(G->self)->origin;
+	pos = self->origin;
 	// r = random() * 6;
 	r = qbi::random() * 6.0f;
 	// if (r < 3) // rotten health
 	if (r < 3.0f)
 	{
 		// item.classname = "item_health";
-		QSETI(item, fld::classname, 153034, QSTR(54263, "item_health"));
+		Ent (item).set (&qfields::classname, QSTR(54263, "item_health"));
 		// item.touch = MGH_horde_health_touch;
-		QSETI(item, fld::touch, 153036, G->MGH_horde_health_touch);
+		Ent (item).set (&qfields::touch, G->MGH_horde_health_touch);
 		// setmodel (item, "maps/b_bh10.bsp");
 		QBUILTIN(qb::setmodel, item, QSTR(53883, "maps/b_bh10.bsp"));
 		// item.noise = "items/r_item1.wav";
-		QSETI(item, fld::noise, 153041, QSTR(53884, "items/r_item1.wav"));
+		Ent (item).set (&qfields::noise, QSTR(53884, "items/r_item1.wav"));
 		// item.healamount = 15;
-		QSETF(item, fld::healamount, 153043, 15.0f);
+		Ent (item).set (&qfields::healamount, 15.0f);
 		// item.healtype = 0;
-		QSETF(item, fld::healtype, 153045, 0.0f);
+		Ent (item).set (&qfields::healtype, 0.0f);
 		// setsize (item, '0 0 0', '32 32 56');
 		QBUILTIN(qb::setsize, item, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(32.0f, 32.0f, 56.0f));
 	}
@@ -2880,17 +2913,17 @@ void MGH_SpawnItem ()
 	if (r < 5.0f)
 	{
 		// item.classname = "item_health";
-		QSETI(item, fld::classname, 153053, QSTR(54263, "item_health"));
+		Ent (item).set (&qfields::classname, QSTR(54263, "item_health"));
 		// item.touch = MGH_horde_health_touch;
-		QSETI(item, fld::touch, 153055, G->MGH_horde_health_touch);
+		Ent (item).set (&qfields::touch, G->MGH_horde_health_touch);
 		// setmodel (item, "maps/b_bh25.bsp");
 		QBUILTIN(qb::setmodel, item, QSTR(53893, "maps/b_bh25.bsp"));
 		// item.noise = "items/health1.wav";
-		QSETI(item, fld::noise, 153060, QSTR(53894, "items/health1.wav"));
+		Ent (item).set (&qfields::noise, QSTR(53894, "items/health1.wav"));
 		// item.healamount = 25;
-		QSETF(item, fld::healamount, 153062, 25.0f);
+		Ent (item).set (&qfields::healamount, 25.0f);
 		// item.healtype = 1;
-		QSETF(item, fld::healtype, 153064, 1.0f);
+		Ent (item).set (&qfields::healtype, 1.0f);
 		// setsize (item, '0 0 0', '32 32 56');
 		QBUILTIN(qb::setsize, item, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(32.0f, 32.0f, 56.0f));
 		// pos = pos - '16 16 0';
@@ -2900,32 +2933,32 @@ void MGH_SpawnItem ()
 	}
 	else
 	{
-		QSETI(item, fld::classname, 153072, QSTR(51088, "item_armor1"));
+		Ent (item).set (&qfields::classname, QSTR(51088, "item_armor1"));
 		// item.touch = MGH_horde_armor_touch;
-		QSETI(item, fld::touch, 153074, G->MGH_horde_armor_touch);
+		Ent (item).set (&qfields::touch, G->MGH_horde_armor_touch);
 		// item.armortype = 0.3;
-		QSETF(item, fld::armortype, 153076, 0.300000012f);
+		Ent (item).set (&qfields::armortype, 0.300000012f);
 		// item.armorvalue = 100;
-		QSETF(item, fld::armorvalue, 153078, 100.0f);
+		Ent (item).set (&qfields::armorvalue, 100.0f);
 		// setmodel (item, "progs/armor.mdl");
 		QBUILTIN(qb::setmodel, item, QSTR(53922, "progs/armor.mdl"));
 		// item.skin = 0;
-		QSETF(item, fld::skin, 153083, 0.0f);
+		Ent (item).set (&qfields::skin, 0.0f);
 		// setsize (item, '-16 -16 0', '16 16 56');
 		QBUILTIN(qb::setsize, item, glm::vec3(-16.0f, -16.0f, 0.0f), glm::vec3(16.0f, 16.0f, 56.0f));
 		// setorigin (item, pos + '0 0 1');
 	}
 	QBUILTIN(qb::setorigin, item, pos + glm::vec3(0.0f, 0.0f, 1.0f));
 	// item.MGH_pickup_spawn = self;
-	QSETI(item, fld::MGH_pickup_spawn, 153093, G->self);
+	Ent (item).set (&qfields::MGH_pickup_spawn, G->self);
 	// self.wait = TRUE;
-	QSETF(G->self, fld::wait, 153095, G->TRUE_);
+	self.set (&qfields::wait, G->TRUE_);
 	// item.movetype = MOVETYPE_TOSS;
-	QSETF(item, fld::movetype, 153097, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	Ent (item).set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	// item.solid = SOLID_TRIGGER;
-	QSETF(item, fld::solid, 153099, G->TRUE_);
+	Ent (item).set (&qfields::solid, G->TRUE_);
 	// item.flags = FL_ITEM;
-	QSETF(item, fld::flags, 153101, G->QVR_VRBITS0_MAINHAND_RELOADING_);
+	Ent (item).set (&qfields::flags, G->QVR_VRBITS0_MAINHAND_RELOADING_);
 	// MGH_SilentFog(pos + '0 0 8'); MGH_PlacePickup(item, item.classname == "item_health" ? 2 : 3);
 	qc::MGH_SilentFog(pos + glm::vec3(0.0f, 0.0f, 8.0f));
 	if (QCPP_SEQ(E(item)->classname, QSTR(54263, "item_health")))
@@ -2938,13 +2971,14 @@ void MGH_SpawnItem ()
 	}
 	qc::MGH_PlacePickup(item, ternary);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_horde.qc:878
 void MGH_SpawnKey (float is_gold)
 {
-	QCPP_ENTERF(1865, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MGH_SpawnKey, 1);
+	const Ent self = game::self ();
 	float ternary;
 	int item;
 	// item = spawn();
@@ -2953,14 +2987,14 @@ void MGH_SpawnKey (float is_gold)
 	if (is_gold != 0.0f)
 	{
 		// item.items = IT_KEY2;
-		QSETF(item, fld::items, 153119, G->QVR_VRBITS0_MAINHAND_BUSY_);
+		Ent (item).set (&qfields::items, G->QVR_VRBITS0_MAINHAND_BUSY_);
 		// if (world.worldtype == 1)
 		if (E(G->world)->worldtype == 1.0f)
 		{
 			// item.netname = "$qc_gold_runekey";
-			QSETI(item, fld::netname, 153124, QSTR(55640, "$qc_gold_runekey"));
+			Ent (item).set (&qfields::netname, QSTR(55640, "$qc_gold_runekey"));
 			// item.noise = "misc/runekey.wav";
-			QSETI(item, fld::noise, 153126, QSTR(53968, "misc/runekey.wav"));
+			Ent (item).set (&qfields::noise, QSTR(53968, "misc/runekey.wav"));
 			// setmodel (item, "progs/m_g_key.mdl");
 			QBUILTIN(qb::setmodel, item, QSTR(53984, "progs/m_g_key.mdl"));
 			// MGH_CenterprintAll("$qc_horde_gold_runekey_appears");
@@ -2970,9 +3004,9 @@ void MGH_SpawnKey (float is_gold)
 		else if (E(G->world)->worldtype == 2.0f)
 		{
 			// item.netname = "$qc_gold_keycard";
-			QSETI(item, fld::netname, 153137, QSTR(55642, "$qc_gold_keycard"));
+			Ent (item).set (&qfields::netname, QSTR(55642, "$qc_gold_keycard"));
 			// item.noise = "misc/basekey.wav";
-			QSETI(item, fld::noise, 153139, QSTR(53969, "misc/basekey.wav"));
+			Ent (item).set (&qfields::noise, QSTR(53969, "misc/basekey.wav"));
 			// setmodel (item, "progs/b_g_key.mdl");
 			QBUILTIN(qb::setmodel, item, QSTR(53986, "progs/b_g_key.mdl"));
 			// MGH_CenterprintAll("$qc_horde_gold_keycard_appears");
@@ -2982,9 +3016,9 @@ void MGH_SpawnKey (float is_gold)
 		}
 		else
 		{
-			QSETI(item, fld::netname, 153147, QSTR(55644, "$qc_gold_key"));
+			Ent (item).set (&qfields::netname, QSTR(55644, "$qc_gold_key"));
 			// item.noise = "misc/medkey.wav";
-			QSETI(item, fld::noise, 153149, QSTR(53967, "misc/medkey.wav"));
+			Ent (item).set (&qfields::noise, QSTR(53967, "misc/medkey.wav"));
 			// setmodel (item, "progs/w_g_key.mdl");
 			QBUILTIN(qb::setmodel, item, QSTR(53982, "progs/w_g_key.mdl"));
 			// MGH_CenterprintAll("$qc_horde_gold_key_appears");
@@ -2995,14 +3029,14 @@ void MGH_SpawnKey (float is_gold)
 	}
 	else
 	{
-		QSETF(item, fld::items, 153157, G->SPAWNFLAG_SF_AI_BBOX_CHECK_);
+		Ent (item).set (&qfields::items, G->SPAWNFLAG_SF_AI_BBOX_CHECK_);
 		// if (world.worldtype == 1)
 		if (E(G->world)->worldtype == 1.0f)
 		{
 			// item.netname = "$qc_silver_runekey";
-			QSETI(item, fld::netname, 153162, QSTR(55646, "$qc_silver_runekey"));
+			Ent (item).set (&qfields::netname, QSTR(55646, "$qc_silver_runekey"));
 			// item.noise = "misc/runekey.wav";
-			QSETI(item, fld::noise, 153164, QSTR(53968, "misc/runekey.wav"));
+			Ent (item).set (&qfields::noise, QSTR(53968, "misc/runekey.wav"));
 			// setmodel (item, "progs/m_s_key.mdl");
 			QBUILTIN(qb::setmodel, item, QSTR(53972, "progs/m_s_key.mdl"));
 			// MGH_CenterprintAll("$qc_horde_silver_runekey_appears");
@@ -3012,9 +3046,9 @@ void MGH_SpawnKey (float is_gold)
 		else if (E(G->world)->worldtype == 2.0f)
 		{
 			// item.netname = "$qc_silver_keycard";
-			QSETI(item, fld::netname, 153175, QSTR(55648, "$qc_silver_keycard"));
+			Ent (item).set (&qfields::netname, QSTR(55648, "$qc_silver_keycard"));
 			// item.noise = "misc/basekey.wav";
-			QSETI(item, fld::noise, 153177, QSTR(53969, "misc/basekey.wav"));
+			Ent (item).set (&qfields::noise, QSTR(53969, "misc/basekey.wav"));
 			// setmodel (item, "progs/b_s_key.mdl");
 			QBUILTIN(qb::setmodel, item, QSTR(53974, "progs/b_s_key.mdl"));
 			// MGH_CenterprintAll("$qc_horde_silver_keycard_appears");
@@ -3024,9 +3058,9 @@ void MGH_SpawnKey (float is_gold)
 		}
 		else
 		{
-			QSETI(item, fld::netname, 153185, QSTR(55650, "$qc_silver_key"));
+			Ent (item).set (&qfields::netname, QSTR(55650, "$qc_silver_key"));
 			// item.noise = "misc/medkey.wav";
-			QSETI(item, fld::noise, 153187, QSTR(53967, "misc/medkey.wav"));
+			Ent (item).set (&qfields::noise, QSTR(53967, "misc/medkey.wav"));
 			// setmodel (item, "progs/w_s_key.mdl");
 			QBUILTIN(qb::setmodel, item, QSTR(53970, "progs/w_s_key.mdl"));
 			// MGH_CenterprintAll("$qc_horde_silver_key_appears");
@@ -3036,7 +3070,7 @@ void MGH_SpawnKey (float is_gold)
 	}
 	QBUILTIN(qb::setsize, item, glm::vec3(-16.0f, -16.0f, -25.0f), glm::vec3(16.0f, 16.0f, 32.0f));
 	// item.touch = MGH_horde_key_touch; item.vr_itemId=is_gold ? IID_KEY2 : IID_KEY1;
-	QSETI(item, fld::touch, 153198, G->MGH_horde_key_touch);
+	Ent (item).set (&qfields::touch, G->MGH_horde_key_touch);
 	if (is_gold != 0.0f)
 	{
 		ternary = G->QVR_HS_RIGHT_HIP_HOLSTER_;
@@ -3045,24 +3079,24 @@ void MGH_SpawnKey (float is_gold)
 	{
 		ternary = G->AID_LAVA_NAILS_;
 	}
-	QSETF(item, fld::vr_itemId, 153205, ternary);
+	Ent (item).set (&qfields::vr_itemId, ternary);
 	// item.target = "horde_manager"; // when used, retrigger the horde manager
-	QSETI(item, fld::target, 153207, QSTR(55655, "horde_manager"));
+	Ent (item).set (&qfields::target, QSTR(55655, "horde_manager"));
 	// item.flags = FL_ITEM;  // make extra wide
-	QSETF(item, fld::flags, 153209, G->QVR_VRBITS0_MAINHAND_RELOADING_);
+	Ent (item).set (&qfields::flags, G->QVR_VRBITS0_MAINHAND_RELOADING_);
 	// item.solid = SOLID_TRIGGER;
-	QSETF(item, fld::solid, 153211, G->TRUE_);
+	Ent (item).set (&qfields::solid, G->TRUE_);
 	// item.movetype = MOVETYPE_TOSS;
-	QSETF(item, fld::movetype, 153213, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	Ent (item).set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	// setorigin (item, self.origin + '0 0 32');
-	QBUILTIN(qb::setorigin, item, E(G->self)->origin + glm::vec3(0.0f, 0.0f, 32.0f));
+	QBUILTIN(qb::setorigin, item, self->origin + glm::vec3(0.0f, 0.0f, 32.0f));
 	// item.velocity = '0 0 255';
-	QSETV3(item, fld::velocity, 153220, glm::vec3(0.0f, 0.0f, 255.0f));
+	Ent (item).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 255.0f));
 	// if (world.worldtype != 1)
 	if (E(G->world)->worldtype != 1.0f)
 	{
 		// item.effects = EF_BRIGHTLIGHT;
-		QSETF(item, fld::effects, 153225, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		Ent (item).set (&qfields::effects, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	}
 	// spawn_tfog(item.origin);
 	qc::spawn_tfog(E(item)->origin);
@@ -3070,35 +3104,36 @@ void MGH_SpawnKey (float is_gold)
 	G->MGH_key_spawned = 1.0f;
 	qc::MGH_PlacePickup(item, 4.0f);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_horde.qc:960
 void MGH_SpawnGoldKey ()
 {
-	QCPP_ENTERF(1866, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MGH_SpawnGoldKey, 2);
 	// MGH_SpawnKey(TRUE);
 	F(OFS_PARM0) = G->TRUE_;
 	QCPP_CALL(153235, 1, qct::MGH_SpawnKey);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_horde.qc:965
 void MGH_SpawnSilverKey ()
 {
-	QCPP_ENTERF(1867, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MGH_SpawnSilverKey, 2);
 	// MGH_SpawnKey(FALSE);
 	F(OFS_PARM0) = G->cVR_OffHand;
 	QCPP_CALL(153238, 1, qct::MGH_SpawnKey);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_horde.qc:976
 void MGH_GetKey ()
 {
-	QCPP_ENTERF(1868, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MGH_GetKey, 4);
+	const Ent self = game::self ();
 	int t, l;
 	// t = find(world, classname, "info_horde_key");
 	t = QBUILTINI(qb::find, G->world, fld::classname, QSTR(55659, "info_horde_key"));
@@ -3110,62 +3145,62 @@ void MGH_GetKey ()
 		// dprint("ERROR: No info_horde_key!\n");
 		QBUILTIN(qb::dprint, QSTR(55660, "ERROR: No info_horde_key!\n"));
 		// self.think = MGH_Countdown;
-		QSETI(G->self, fld::think, 153250, G->MGH_Countdown);
+		self.set (&qfields::think, G->MGH_Countdown);
 		// self.nextthink = time + 4;
-		QSETF(G->self, fld::nextthink, 153253, G->time + 4.0f);
+		self.set (&qfields::nextthink, G->time + 4.0f);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// while(t != world)
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(t != G->world)) break;
 		// if (self.wave <= 3) // looking for MGH_KEY_FIRST
-		if (E(G->self)->wave <= 3.0f)
+		if (self->wave <= 3.0f)
 		{
 			// if (t.spawnflags & MGH_KEY_FIRST)
 			if (!((float)((int)E(t)->spawnflags & (int)G->TRUE_) != 0.0f)) goto s153306;
 			// t.think = MGH_SpawnSilverKey;
-			QSETI(t, fld::think, 153265, G->MGH_SpawnSilverKey);
+			Ent (t).set (&qfields::think, G->MGH_SpawnSilverKey);
 			// t.nextthink = time;
-			QSETF(t, fld::nextthink, 153267, G->time);
+			Ent (t).set (&qfields::nextthink, G->time);
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// else if (self.wave <= 6) // looking for MGH_KEY_SECOND
-		if (E(G->self)->wave <= 6.0f)
+		if (self->wave <= 6.0f)
 		{
 			// if (t.spawnflags & MGH_KEY_SECOND)
 			if (!((float)((int)E(t)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)) goto s153306;
 			// t.think = MGH_SpawnSilverKey;
-			QSETI(t, fld::think, 153278, G->MGH_SpawnSilverKey);
+			Ent (t).set (&qfields::think, G->MGH_SpawnSilverKey);
 			// t.nextthink = time;
-			QSETF(t, fld::nextthink, 153280, G->time);
+			Ent (t).set (&qfields::nextthink, G->time);
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// else if (self.wave <= 9) // looking for MGH_KEY_THIRD
-		if (E(G->self)->wave <= 9.0f)
+		if (self->wave <= 9.0f)
 		{
 			// if (t.spawnflags & MGH_KEY_THIRD)
 			if (!((float)((int)E(t)->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)) goto s153306;
 			// t.think = MGH_SpawnGoldKey;
-			QSETI(t, fld::think, 153291, G->MGH_SpawnGoldKey);
+			Ent (t).set (&qfields::think, G->MGH_SpawnGoldKey);
 			// t.nextthink = time;
-			QSETF(t, fld::nextthink, 153293, G->time);
+			Ent (t).set (&qfields::nextthink, G->time);
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if (t.spawnflags & MGH_KEY_FOURTH_PLUS)
 		if ((float)((int)E(t)->spawnflags & (int)G->FL_CLIENT_) != 0.0f)
 		{
 			// t.think = MGH_SpawnSilverKey;
-			QSETI(t, fld::think, 153301, G->MGH_SpawnSilverKey);
+			Ent (t).set (&qfields::think, G->MGH_SpawnSilverKey);
 			// t.nextthink = time;
-			QSETF(t, fld::nextthink, 153303, G->time);
+			Ent (t).set (&qfields::nextthink, G->time);
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// t = find(t, classname, "info_horde_key");
 s153306:
@@ -3177,27 +3212,27 @@ s153306:
 	// dprint(l.classname);
 	QBUILTIN(qb::dprint, QF(E(l)->classname));
 	// if (self.wave == 9)
-	if (E(G->self)->wave == 9.0f)
+	if (self->wave == 9.0f)
 	{
 		// l.think = MGH_SpawnGoldKey;
-		QSETI(l, fld::think, 153319, G->MGH_SpawnGoldKey);
+		Ent (l).set (&qfields::think, G->MGH_SpawnGoldKey);
 		// else
 		// l.think = MGH_SpawnSilverKey;
 	}
 	else
 	{
-		QSETI(l, fld::think, 153322, G->MGH_SpawnSilverKey);
+		Ent (l).set (&qfields::think, G->MGH_SpawnSilverKey);
 		// l.nextthink = time;
 	}
-	QSETF(l, fld::nextthink, 153324, G->time);
+	Ent (l).set (&qfields::nextthink, G->time);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_horde.qc:1098
 void MGH_SpawnSquad2 (int name, glm::vec3 org, glm::vec3 v0)
 {
-	QCPP_ENTERF(1869, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MGH_SpawnSquad2, 2);
 	float t1 = F(77513); // (read before written on a path: the VM's slot)
 	float found, i, skills, t0;
 	glm::vec3 v1;
@@ -3241,7 +3276,7 @@ void MGH_SpawnSquad2 (int name, glm::vec3 org, glm::vec3 v0)
 		i = 0.0f;
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			frame.loop (2);
 			if (!(i < 30.0f)) break;
 			// if (MGH_SQUADS[i].squad == name)
 			t0 = QCPP_SEQ((qc::ArrayGet_MGH_SQUADS(i * 6.0f), I(OFS_RETURN)), name);
@@ -3282,13 +3317,13 @@ void MGH_SpawnSquad2 (int name, glm::vec3 org, glm::vec3 v0)
 	}
 	qc::spawn_tfog(org);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_horde.qc:1183
 float MGH_WaveRow (float xArmy, float xCat, float xRoll)
 {
-	QCPP_ENTERF(1870, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MGH_WaveRow, 3);
 	float t1 = F(80529); // (read before written on a path: the VM's slot)
 	float i, first, last, r, t0;
 	// float i, first = -1, last = -1;
@@ -3298,7 +3333,7 @@ float MGH_WaveRow (float xArmy, float xCat, float xRoll)
 	i = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(i < 16.0f)) break;
 		// if (MGH_WAVES[i].army == xArmy && MGH_WAVES[i].cat == xCat)
 		t0 = (qc::ArrayGet_MGH_WAVES(i * 5.0f), F(OFS_RETURN)) == xArmy;
@@ -3326,26 +3361,27 @@ float MGH_WaveRow (float xArmy, float xCat, float xRoll)
 	i = first;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(i < last)) break;
 		// if (r < MGH_WAVES[i].below)
 		t0 = r < (qc::ArrayGet_MGH_WAVES((i * 5.0f) + 2.0f), F(OFS_RETURN));
 		if (QI(t0))
 		{
 			// return i;
-			return QRET(i);
+			return i;
 		}
 		// }
 		i = i + 1.0f;
 	}
 	// return last;
-	return QRET(last);
+	return last;
 }
 
 // vr_mg_horde.qc:1204
 int MGH_HordeFindSpawnpoint (float squad_type)
 {
-	QCPP_ENTERF(1871, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MGH_HordeFindSpawnpoint, 4);
 	float t3 = F(80529); // (read before written on a path: the VM's slot)
 	float spawnpoint, t0, loopcount, randomspawn, t1, t2;
 	int t, squad_class;
@@ -3386,7 +3422,7 @@ int MGH_HordeFindSpawnpoint (float squad_type)
 	// while (t)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!t) break;
 		// temp_spawncount++;
 		t0 = t0 + 1.0f;
@@ -3420,7 +3456,7 @@ int MGH_HordeFindSpawnpoint (float squad_type)
 			// dprint("HordeFindSpawnPoint: FOUND 0 Valid spawns\n");
 			QBUILTIN(qb::dprint, QSTR(55693, "HordeFindSpawnPoint: FOUND 0 Valid spawns\n"));
 			// return world; // already on fallback option, oops
-			return QRET(G->world);
+			return G->world;
 		}
 		// squad_type = MGH_HORDE_SQUAD_TYPE_NORMAL;
 		squad_type = G->cVR_OffHand;
@@ -3443,7 +3479,7 @@ int MGH_HordeFindSpawnpoint (float squad_type)
 		// while (t)
 		for (;;)
 		{
-			QCPP_LOOP(1);
+			frame.loop (1);
 			if (!t) break;
 			// temp_spawncount++;
 			t0 = t0 + 1.0f;
@@ -3475,7 +3511,7 @@ int MGH_HordeFindSpawnpoint (float squad_type)
 		// dprint("HordeFindSpawnPoint: FOUND 0 Valid spawns after recheck\n");
 		QBUILTIN(qb::dprint, QSTR(55694, "HordeFindSpawnPoint: FOUND 0 Valid spawns after recheck\n"));
 		// return world; // already on fallback option, oops
-		return QRET(G->world);
+		return G->world;
 	}
 	// loopcount = 0;
 	loopcount = 0.0f;
@@ -3496,7 +3532,7 @@ int MGH_HordeFindSpawnpoint (float squad_type)
 	// while(t)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!t) break;
 		// spawnpoint++;
 		spawnpoint = spawnpoint + 1.0f;
@@ -3521,7 +3557,7 @@ int MGH_HordeFindSpawnpoint (float squad_type)
 				QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, spawnpoint));
 				QBUILTIN(qb::dprint, QSTR(53510, "\n"));
 				// return t;
-				return QRET(t);
+				return t;
 			}
 			// t = find(t, classname, squad_class);
 		}
@@ -3547,13 +3583,14 @@ int MGH_HordeFindSpawnpoint (float squad_type)
 	}
 	// }
 	// return world;
-	return QRET(G->world);
+	return G->world;
 }
 
 // vr_mg_horde.qc:1323
 void MGH_SpawnWave2 ()
 {
-	QCPP_ENTERF(1872, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MGH_SpawnWave2, 6);
 	float squad_type, squad_cat, row, ternary, t0, t1;
 	int t, oself, squad_name;
 	// local float squad_type = 0;
@@ -3588,7 +3625,7 @@ void MGH_SpawnWave2 ()
 		// dprint("ERROR: should not spawn boss squad in army wave\n");
 		QBUILTIN(qb::dprint, QSTR(55700, "ERROR: should not spawn boss squad in army wave\n"));
 		// self.bosses = 0;
-		QSETF(G->self, fld::bosses, 153639, 0.0f);
+		game::self ().set (&qfields::bosses, 0.0f);
 		// squad_cat = MGH_HORDE_SQUAD_CAT_ERROR;
 		squad_cat = G->MGH_HORDE_SQUAD_CAT_ERROR_;
 		// else if (self.fodder > 0 || self.elites > 0 || self.bosses > 0)
@@ -3634,7 +3671,7 @@ void MGH_SpawnWave2 ()
 	if (QF(t) && (squad_cat != G->MGH_HORDE_SQUAD_CAT_ERROR_))
 	{
 		// t.wait = time + MGH_SPAWN_RESET_TIME; // block spawnpoint from reuse for a duration
-		QSETF(t, fld::wait, 153687, G->time + G->AID_LAVA_NAILS_);
+		Ent (t).set (&qfields::wait, G->time + G->AID_LAVA_NAILS_);
 		// oself = self;
 		oself = G->self;
 		// self = t;
@@ -3647,7 +3684,7 @@ void MGH_SpawnWave2 ()
 		if (qvnot(E(t)->angles))
 		{
 			// t.angles = '0 0 0';
-			QSETV3(t, fld::angles, 153696, glm::vec3(0.0f, 0.0f, 0.0f));
+			Ent (t).set (&qfields::angles, glm::vec3(0.0f, 0.0f, 0.0f));
 		}
 		// MGH_SpawnSquad2(squad_name, t.origin, t.angles);
 		qc::MGH_SpawnSquad2(squad_name, E(t)->origin, E(t)->angles);
@@ -3661,19 +3698,19 @@ void MGH_SpawnWave2 ()
 		if (squad_cat == G->cVR_OffHand)
 		{
 			// self.fodder--;
-			QSETF(G->self, fld::fodder, 153715, E(G->self)->fodder + -1.0f);
+			game::self ().set (&qfields::fodder, E(G->self)->fodder + -1.0f);
 			// else if (squad_cat == MGH_HORDE_SQUAD_CAT_ELITE)
 		}
 		else if (squad_cat == G->TRUE_)
 		{
 			// self.elites--;
-			QSETF(G->self, fld::elites, 153722, E(G->self)->elites + -1.0f);
+			game::self ().set (&qfields::elites, E(G->self)->elites + -1.0f);
 			// else if (squad_cat == MGH_HORDE_SQUAD_CAT_BOSS)
 		}
 		else if (squad_cat == G->VR_ATT_DAGGER_)
 		{
 			// self.bosses--;
-			QSETF(G->self, fld::bosses, 153729, E(G->self)->bosses + -1.0f);
+			game::self ().set (&qfields::bosses, E(G->self)->bosses + -1.0f);
 		}
 		// if ((self.fodder + self.elites + self.bosses) <= 0) // max spawns hit
 		t0 = E(G->self)->fodder + E(G->self)->elites;
@@ -3682,38 +3719,38 @@ void MGH_SpawnWave2 ()
 			// dprint("wave spawn completed!\n");
 			QBUILTIN(qb::dprint, QSTR(55702, "wave spawn completed!\n"));
 			// self.wait = FALSE;
-			QSETF(G->self, fld::wait, 153740, 0.0f);
+			game::self ().set (&qfields::wait, 0.0f);
 			// self.think = MGH_Wavecheck;
-			QSETI(G->self, fld::think, 153742, G->MGH_Wavecheck);
+			game::self ().set (&qfields::think, G->MGH_Wavecheck);
 			// self.nextthink = time + 30;
-			QSETF(G->self, fld::nextthink, 153745, G->time + 30.0f);
+			game::self ().set (&qfields::nextthink, G->time + 30.0f);
 			// else
 			goto s153764;
 		}
 		// self.think = MGH_SpawnWave2;
-		QSETI(G->self, fld::think, 153748, G->MGH_SpawnWave2);
+		game::self ().set (&qfields::think, G->MGH_SpawnWave2);
 		// self.nextthink = time + 1 + random() + 1;
 		t0 = G->time + 1.0f;
 		t0 = t0 + qbi::random();
-		QSETF(G->self, fld::nextthink, 153754, t0 + 1.0f);
+		game::self ().set (&qfields::nextthink, t0 + 1.0f);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// dprint("no valid spawns, wait a moment\n");
 	QBUILTIN(qb::dprint, QSTR(55703, "no valid spawns, wait a moment\n"));
 	// self.think = MGH_SpawnWave2;
-	QSETI(G->self, fld::think, 153759, G->MGH_SpawnWave2);
+	game::self ().set (&qfields::think, G->MGH_SpawnWave2);
 	// self.nextthink = time + 1;
-	QSETF(G->self, fld::nextthink, 153762, G->time + 1.0f);
+	game::self ().set (&qfields::nextthink, G->time + 1.0f);
 	// };
 s153764:
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_horde.qc:1407
 float MGH_SpawnWavePrep ()
 {
-	QCPP_ENTERF(1873, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MGH_SpawnWavePrep, 2);
 	float playercount, playerscalar, t0, t1;
 	int p, stemp, t2;
 	// MGH_key_spawned = FALSE;
@@ -3725,23 +3762,23 @@ float MGH_SpawnWavePrep ()
 		// dprint("WARNING: Last player died at round end, don't start new round!\n");
 		QBUILTIN(qb::dprint, QSTR(55704, "WARNING: Last player died at round end, don't start new roun..."));
 		// return 0;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// p = find (world, classname, "info_horde_item");
 	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(55705, "info_horde_item"));
 	// while (p)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!p) break;
 		// if (!p.wait)
 		if (!QI(E(p)->wait))
 		{
 			// p.think = MGH_SpawnItem;
-			QSETI(p, fld::think, 153780, G->MGH_SpawnItem);
+			Ent (p).set (&qfields::think, G->MGH_SpawnItem);
 			// p.nextthink = time + random() * 2;
 			t1 = qbi::random() * 2.0f;
-			QSETF(p, fld::nextthink, 153785, G->time + t1);
+			Ent (p).set (&qfields::nextthink, G->time + t1);
 		}
 		// p = find (p, classname, "info_horde_item");
 		p = QBUILTINI(qb::find, p, fld::classname, QSTR(55705, "info_horde_item"));
@@ -3779,13 +3816,13 @@ float MGH_SpawnWavePrep ()
 	if (QI(t1))
 	{
 		// self.army = TRUE;
-		QSETF(G->self, fld::army, 153821, G->TRUE_);
+		game::self ().set (&qfields::army, G->TRUE_);
 		// else
 		// self.army = FALSE;
 	}
 	else
 	{
-		QSETF(G->self, fld::army, 153824, 0.0f);
+		game::self ().set (&qfields::army, 0.0f);
 		// playercount = MGH_HordeGetPlayersAlive();
 	}
 	playercount = qc::MGH_HordeGetPlayersAlive();
@@ -3819,7 +3856,7 @@ float MGH_SpawnWavePrep ()
 	{
 		// self.bosses = floor((temp_wave+1)/4);
 		F(OFS_RETURN) = qbi::floor((t0 + 1.0f) / 4.0f);
-		QSETF(G->self, fld::bosses, 153849, F(OFS_RETURN));
+		game::self ().set (&qfields::bosses, F(OFS_RETURN));
 		// else if ((skill > 1) && (!self.army) && (temp_wave > 9))
 	}
 	else
@@ -3834,7 +3871,7 @@ float MGH_SpawnWavePrep ()
 		{
 			// self.bosses = floor((temp_wave+1)/8);
 			F(OFS_RETURN) = qbi::floor((t0 + 1.0f) / 8.0f);
-			QSETF(G->self, fld::bosses, 153863, F(OFS_RETURN));
+			game::self ().set (&qfields::bosses, F(OFS_RETURN));
 		}
 		// self.elites = ceil((temp_wave - 1)/3) - floor(self.bosses/2);
 	}
@@ -3842,22 +3879,22 @@ float MGH_SpawnWavePrep ()
 	F(OFS_PARM0) = E(G->self)->bosses / 2.0f;
 	t1 = F(OFS_RETURN);
 	QCPP_BUILTIN(153871, 1, 33); // floor
-	QSETF(G->self, fld::elites, 153873, t1 - F(OFS_RETURN));
+	game::self ().set (&qfields::elites, t1 - F(OFS_RETURN));
 	// self.elites = floor(self.elites * playerscalar);
 	F(OFS_RETURN) = qbi::floor(E(G->self)->elites * playerscalar);
-	QSETF(G->self, fld::elites, 153878, F(OFS_RETURN));
+	game::self ().set (&qfields::elites, F(OFS_RETURN));
 	// self.fodder = (temp_wave + 2) - (self.bosses * 2 + self.elites);
 	t1 = (t0 + 2.0f) - ((E(G->self)->bosses * 2.0f) + E(G->self)->elites);
-	QSETF(G->self, fld::fodder, 153886, t1);
+	game::self ().set (&qfields::fodder, t1);
 	// self.fodder = floor(self.fodder * playerscalar);
 	F(OFS_RETURN) = qbi::floor(E(G->self)->fodder * playerscalar);
-	QSETF(G->self, fld::fodder, 153891, F(OFS_RETURN));
+	game::self ().set (&qfields::fodder, F(OFS_RETURN));
 	// p = find (world, targetname, self.target);
 	p = QBUILTINI(qb::find, G->world, fld::targetname, QF(E(G->self)->target));
 	// while(p)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!p) break;
 		// stemp = self;
 		stemp = G->self;
@@ -3880,18 +3917,20 @@ float MGH_SpawnWavePrep ()
 	}
 	// }
 	// self.wait = TRUE;
-	QSETF(G->self, fld::wait, 153915, G->TRUE_);
+	game::self ().set (&qfields::wait, G->TRUE_);
 	// return 1;
-	return QRET(1.0f);
+	return 1.0f;
 }
 
 // vr_mg_horde.qc:1505
 void MGH_Countdown4 ()
 {
-	QCPP_ENTERF(1874, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MGH_Countdown4, 3);
+	const Ent self = game::self ();
 	bool t0;
 	// if (self.wave % 3 == 0)
-	t0 = qc::mod(E(G->self)->wave, 3.0f) == 0.0f;
+	t0 = qc::mod(self->wave, 3.0f) == 0.0f;
 	if (t0)
 	{
 		// MGH_CenterprintAll("$qc_horde_boss_wave");
@@ -3908,76 +3947,79 @@ void MGH_Countdown4 ()
 	// sound(self, CHAN_VOICE, "misc/talk.wav", 1, ATTN_NONE);
 	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(54050, "misc/talk.wav"), 1.0f, G->cVR_OffHand);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_horde.qc:1514
 void MGH_Countdown3 ()
 {
-	QCPP_ENTERF(1875, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MGH_Countdown3, 2);
+	const Ent self = game::self ();
 	// MGH_CenterprintAll("1");
 	qc::MGH_CenterprintAll(QSTR(54853, "1"));
 	// self.think = MGH_Countdown4;
-	QSETI(G->self, fld::think, 153938, G->MGH_Countdown4);
+	self.set (&qfields::think, G->MGH_Countdown4);
 	// self.nextthink = time + 1;
-	QSETF(G->self, fld::nextthink, 153941, G->time + 1.0f);
+	self.set (&qfields::nextthink, G->time + 1.0f);
 	// sound(self, CHAN_VOICE, "misc/talk.wav", 1, ATTN_NONE);
 	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(54050, "misc/talk.wav"), 1.0f, G->cVR_OffHand);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_horde.qc:1521
 void MGH_Countdown2 ()
 {
-	QCPP_ENTERF(1876, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MGH_Countdown2, 2);
+	const Ent self = game::self ();
 	// MGH_CenterprintAll("2");
 	qc::MGH_CenterprintAll(QSTR(54925, "2"));
 	// self.think = MGH_Countdown3;
-	QSETI(G->self, fld::think, 153952, G->MGH_Countdown3);
+	self.set (&qfields::think, G->MGH_Countdown3);
 	// self.nextthink = time + 1;
-	QSETF(G->self, fld::nextthink, 153955, G->time + 1.0f);
+	self.set (&qfields::nextthink, G->time + 1.0f);
 	// sound(self, CHAN_VOICE, "misc/talk.wav", 1, ATTN_NONE);
 	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(54050, "misc/talk.wav"), 1.0f, G->cVR_OffHand);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_horde.qc:1528
 void MGH_Countdown ()
 {
-	QCPP_ENTERF(1877, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MGH_Countdown, 1);
+	const Ent self = game::self ();
 	float t0;
 	// if (!MGH_SpawnWavePrep())
 	t0 = qc::MGH_SpawnWavePrep();
 	if (!QI(t0))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// MGH_CenterprintAll("3");
 	qc::MGH_CenterprintAll(QSTR(54890, "3"));
 	// self.think = MGH_Countdown2;
-	QSETI(G->self, fld::think, 153970, G->MGH_Countdown2);
+	self.set (&qfields::think, G->MGH_Countdown2);
 	// self.nextthink = time + 1;
-	QSETF(G->self, fld::nextthink, 153973, G->time + 1.0f);
+	self.set (&qfields::nextthink, G->time + 1.0f);
 	// sound(self, CHAN_VOICE, "misc/talk.wav", 1, ATTN_NONE);
 	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(54050, "misc/talk.wav"), 1.0f, G->cVR_OffHand);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_horde.qc:1540
 void MGH_RespawnAllPlayers ()
 {
-	QCPP_ENTERF(1878, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MGH_RespawnAllPlayers, 4);
 	int p, oself;
 	// p = VR_Player();
 	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// while (p)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!p) break;
 		// if (p.deadflag > 0)
 		if (E(p)->deadflag > 0.0f)
@@ -3996,23 +4038,24 @@ void MGH_RespawnAllPlayers ()
 	}
 	// }
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_horde.qc:1563
 void MGH_Wavecheck ()
 {
-	QCPP_ENTERF(1879, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MGH_Wavecheck, 3);
+	const Ent self = game::self ();
 	float t0;
 	int t, t1;
 	// if (self.wait) // still in the process of spawning monsters, don't wavecheck
-	if (E(G->self)->wait != 0.0f)
+	if (self->wait != 0.0f)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.think = MGH_Wavecheck;
-	QSETI(G->self, fld::think, 154006, G->MGH_Wavecheck);
+	self.set (&qfields::think, G->MGH_Wavecheck);
 	// self.nextthink = time + 10;
 	t1 = QCPP_ADDRESS(G->self, fld::nextthink, 154009);
 	QCPP_STOREP(t1, QI(G->time + 10.0f));
@@ -4036,7 +4079,7 @@ void MGH_Wavecheck ()
 		// while(t)
 		for (;;)
 		{
-			QCPP_LOOP(1);
+			frame.loop (1);
 			if (!t) break;
 			// if (t.health > 0)
 			if (E(t)->health > 0.0f)
@@ -4056,7 +4099,7 @@ void MGH_Wavecheck ()
 			}
 			else
 			{
-				QSETI(t, fld::MGH_category, 154052, G->string_null);
+				Ent (t).set (&qfields::MGH_category, G->string_null);
 				// t = find(t, MGH_category, MGH_CATEGORY_MONSTER);
 			}
 			t = QBUILTINI(qb::find, t, fld::MGH_category, G->MGH_CATEGORY_MONSTER_);
@@ -4064,10 +4107,10 @@ void MGH_Wavecheck ()
 		// }
 	}
 	// if ((self.wave % 3 == 0) || (self.wave < 3)) // Be exact?
-	t0 = qc::mod(E(G->self)->wave, 3.0f) == 0.0f;
+	t0 = qc::mod(self->wave, 3.0f) == 0.0f;
 	if (!QI(t0))
 	{
-		t1 = QI(E(G->self)->wave < 3.0f);
+		t1 = QI(self->wave < 3.0f);
 	}
 	if (t0 || QF(t1))
 	{
@@ -4077,7 +4120,7 @@ void MGH_Wavecheck ()
 		t0 = qc::MGH_HordeGetMonstersAlive() > 0.0f;
 		if (!QI(t0)) goto s154082;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// dprint("check monsters killed as any other wave\n");
 	QBUILTIN(qb::dprint, QSTR(55715, "check monsters killed as any other wave\n"));
@@ -4086,19 +4129,19 @@ void MGH_Wavecheck ()
 	if (QI(t0))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// dprint("wavecheck looks good! Respawning players\n");
 s154082:
 	QBUILTIN(qb::dprint, QSTR(55716, "wavecheck looks good! Respawning players\n"));
 	// self.wait = 1; // Revival telefrags cannot re-enter this completed wave.
-	QSETF(G->self, fld::wait, 154084, 1.0f);
+	self.set (&qfields::wait, 1.0f);
 	// MGH_RespawnAllPlayers();
 	qc::MGH_RespawnAllPlayers();
 	// self.think = MGH_Countdown;
-	QSETI(G->self, fld::think, 154087, G->MGH_Countdown);
+	self.set (&qfields::think, G->MGH_Countdown);
 	// if (self.wave % 3 == 0) // it was a boss wave
-	t0 = qc::mod(E(G->self)->wave, 3.0f) == 0.0f;
+	t0 = qc::mod(self->wave, 3.0f) == 0.0f;
 	if (QI(t0))
 	{
 		// if(!MGH_key_spawned) // key was already spawned, don't spawn another yet!
@@ -4108,24 +4151,25 @@ s154082:
 			qc::MGH_GetKey();
 		}
 		// self.nextthink = time + 20; // in case the players are slow to find the key
-		QSETF(G->self, fld::nextthink, 154097, G->time + 20.0f);
+		self.set (&qfields::nextthink, G->time + 20.0f);
 		// else
 		// self.nextthink = time;
 	}
 	else
 	{
-		QSETF(G->self, fld::nextthink, 154100, G->time);
+		self.set (&qfields::nextthink, G->time);
 		// dprint("wavecheck now completed.\n");
 	}
 	QBUILTIN(qb::dprint, QSTR(55717, "wavecheck now completed.\n"));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_horde.qc:1638
 void MGH_SetHorde ()
 {
-	QCPP_ENTERF(1880, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MGH_SetHorde, 2);
+	const Ent self = game::self ();
 	float t0, t1;
 	int m;
 	// dprint("TEST: It is September 23, 2021!\n"); // yoder sanity test
@@ -4134,7 +4178,7 @@ void MGH_SetHorde ()
 	m = QBUILTINI(qb::nextent, G->world);
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!m) break;
 		t0 = (float)((int)E(m)->flags & (int)G->FL_MONSTER_);
 		t1 = t0 != 0.0f;
@@ -4149,16 +4193,15 @@ void MGH_SetHorde ()
 		}
 		if (t0 && t1)
 		{
-			QSETI(m, fld::MGH_category, 154123, G->MGH_CATEGORY_MONSTER_);
+			Ent (m).set (&qfields::MGH_category, G->MGH_CATEGORY_MONSTER_);
 		}
 		m = QBUILTINI(qb::nextent, m);
 	}
 	// self.think = MGH_Countdown;
-	QSETI(G->self, fld::think, 154129, G->MGH_Countdown);
+	self.set (&qfields::think, G->MGH_Countdown);
 	// self.nextthink = time + 1;
-	QSETF(G->self, fld::nextthink, 154132, G->time + 1.0f);
+	self.set (&qfields::nextthink, G->time + 1.0f);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 /*QUAKED horde_manager (1 0 0) (-8 -8 -8) (8 8 8)
@@ -4167,14 +4210,16 @@ Machine Horde manager with source waves, rewards, and spawn selection.
 // vr_mg_horde.qc:1650
 void horde_manager ()
 {
-	QCPP_ENTERF(1881, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::horde_manager, 1);
+	const Ent self = game::self ();
 	float t0;
 	// if(!MG1_Campaign() || deathmatch) { remove(self); return; }
 	t0 = !qc::MG1_Campaign();
 	if (t0 || G->deathmatch)
 	{
 		QBUILTIN(qb::remove, G->self);
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// MGH_PrecacheMonsters();
 	qc::MGH_PrecacheMonsters();
@@ -4182,58 +4227,60 @@ void horde_manager ()
 	G->MGH_horde_ent = G->self;
 	G->MGH_initial_serverflags = G->serverflags;
 	// if (!self.target)
-	if (QCPP_SNOT(E(G->self)->target))
+	if (QCPP_SNOT(self->target))
 	{
 		// self.target = "horde_event"; // default name
-		QSETI(G->self, fld::target, 154148, QSTR(55719, "horde_event"));
+		self.set (&qfields::target, QSTR(55719, "horde_event"));
 	}
 	// self.targetname = "horde_manager";
-	QSETI(G->self, fld::targetname, 154150, QSTR(55655, "horde_manager"));
+	self.set (&qfields::targetname, QSTR(55655, "horde_manager"));
 	// self.think = MGH_SetHorde;
-	QSETI(G->self, fld::think, 154152, G->MGH_SetHorde);
+	self.set (&qfields::think, G->MGH_SetHorde);
 	// self.nextthink = time + MGH_HORDE_START_DELAY;
-	QSETF(G->self, fld::nextthink, 154155, G->time + G->MOVETYPE_BOUNCE_);
+	self.set (&qfields::nextthink, G->time + G->MOVETYPE_BOUNCE_);
 	// self.use = MGH_Wavecheck;
-	QSETI(G->self, fld::use, 154157, G->MGH_Wavecheck);
+	self.set (&qfields::use, G->MGH_Wavecheck);
 	// self.wait = 1; // waiting before next wave?
-	QSETF(G->self, fld::wait, 154159, 1.0f);
+	self.set (&qfields::wait, 1.0f);
 	// self.delay = 9; // max number of  squads to spawn in a wave
-	QSETF(G->self, fld::delay, 154161, 9.0f);
+	self.set (&qfields::delay, 9.0f);
 	// self.wave = 0;
-	QSETF(G->self, fld::wave, 154163, 0.0f);
+	self.set (&qfields::wave, 0.0f);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_horde.qc:1675
 void MGH_PowerupFade ()
 {
-	QCPP_ENTERF(1882, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MGH_PowerupFade, 3);
+	const Ent self = game::self ();
 	float t0;
 	// if (self.alpha > 0)
-	if (E(G->self)->alpha > 0.0f)
+	if (self->alpha > 0.0f)
 	{
 		// self.alpha = self.alpha - 0.25 * frametime;
-		t0 = E(G->self)->alpha - (0.25f * G->frametime);
-		QSETF(G->self, fld::alpha, 154172, t0);
+		t0 = self->alpha - (0.25f * G->frametime);
+		self.set (&qfields::alpha, t0);
 		// self.nextthink = time; // think next frame
-		QSETF(G->self, fld::nextthink, 154174, G->time);
+		self.set (&qfields::nextthink, G->time);
 		// }
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// VR_Carry_Forget(self); remove(self);
 	qc::VR_Carry_Forget(G->self);
 	QBUILTIN(qb::remove, G->self);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_horde.qc:1688
 void MGH_horde_powerup_think ()
 {
-	QCPP_ENTERF(1883, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MGH_horde_powerup_think, 3);
+	const Ent self = game::self ();
 	// if (self.velocity_z < 0)
-	if (E(G->self)->velocity.z < 0.0f)
+	if (self->velocity.z < 0.0f)
 	{
 		// dprint("WARNING: Powerup fell out of world. Remove\n");
 		QBUILTIN(qb::dprint, QSTR(55720, "WARNING: Powerup fell out of world. Remove\n"));
@@ -4241,22 +4288,22 @@ void MGH_horde_powerup_think ()
 		qc::VR_Carry_Forget(G->self);
 		QBUILTIN(qb::remove, G->self);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.alpha = 1;
-	QSETF(G->self, fld::alpha, 154192, 1.0f);
+	self.set (&qfields::alpha, 1.0f);
 	// self.think = MGH_PowerupFade;
-	QSETI(G->self, fld::think, 154194, G->MGH_PowerupFade);
+	self.set (&qfields::think, G->MGH_PowerupFade);
 	// self.nextthink = time;
-	QSETF(G->self, fld::nextthink, 154196, G->time);
+	self.set (&qfields::nextthink, G->time);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_horde.qc:1703
 void MGH_horde_spawn_powerup ()
 {
-	QCPP_ENTERF(1884, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MGH_horde_spawn_powerup, 1);
 	float t0;
 	int powerup, caller;
 	// if (!MGH_powerup_chance)
@@ -4282,53 +4329,53 @@ void MGH_horde_spawn_powerup ()
 		// setorigin (powerup, self.origin + '0 0 0');
 		QBUILTIN(qb::setorigin, powerup, E(G->self)->origin + glm::vec3(0.0f, 0.0f, 0.0f));
 		// powerup.flags = FL_ITEM;
-		QSETF(powerup, fld::flags, 154220, G->QVR_VRBITS0_MAINHAND_RELOADING_);
+		Ent (powerup).set (&qfields::flags, G->QVR_VRBITS0_MAINHAND_RELOADING_);
 		// powerup.solid = SOLID_TRIGGER;
-		QSETF(powerup, fld::solid, 154222, G->TRUE_);
+		Ent (powerup).set (&qfields::solid, G->TRUE_);
 		// powerup.movetype = MOVETYPE_BOUNCE;
-		QSETF(powerup, fld::movetype, 154224, G->MOVETYPE_BOUNCE_);
+		Ent (powerup).set (&qfields::movetype, G->MOVETYPE_BOUNCE_);
 		// powerup.velocity = '0 0 300';
-		QSETV3(powerup, fld::velocity, 154226, glm::vec3(0.0f, 0.0f, 300.0f));
+		Ent (powerup).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 300.0f));
 		// powerup.touch = MGH_powerup_touch; powerup.handtouch=MGH_powerup_touch; powerup.carry_use=MGH_powerup_touch; powerup.MGH_powerup_expire=time+14; powerup.MGH_exp
-		QSETI(powerup, fld::touch, 154228, G->MGH_powerup_touch);
-		QSETI(powerup, fld::handtouch, 154230, G->MGH_powerup_touch);
-		QSETI(powerup, fld::carry_use, 154232, G->MGH_powerup_touch);
-		QSETF(powerup, fld::MGH_powerup_expire, 154235, G->time + 14.0f);
-		QSETF(powerup, fld::MGH_expiring, 154237, G->TRUE_);
+		Ent (powerup).set (&qfields::touch, G->MGH_powerup_touch);
+		Ent (powerup).set (&qfields::handtouch, G->MGH_powerup_touch);
+		Ent (powerup).set (&qfields::carry_use, G->MGH_powerup_touch);
+		Ent (powerup).set (&qfields::MGH_powerup_expire, G->time + 14.0f);
+		Ent (powerup).set (&qfields::MGH_expiring, G->TRUE_);
 		// powerup.think = SUB_Null;
-		QSETI(powerup, fld::think, 154239, G->SUB_Null);
+		Ent (powerup).set (&qfields::think, G->SUB_Null);
 		// powerup.nextthink = 0;
-		QSETF(powerup, fld::nextthink, 154241, 0.0f);
+		Ent (powerup).set (&qfields::nextthink, 0.0f);
 		// if (random() < 0.25) // spawn pentagram (invulnerability)
 		t0 = qbi::random() < 0.25f;
 		if (QI(t0))
 		{
 			// powerup.noise = "items/protect.wav";
-			QSETI(powerup, fld::noise, 154246, QSTR(54003, "items/protect.wav"));
+			Ent (powerup).set (&qfields::noise, QSTR(54003, "items/protect.wav"));
 			// setmodel(powerup, "progs/invulner.mdl");
 			QBUILTIN(qb::setmodel, powerup, QSTR(54002, "progs/invulner.mdl"));
 			// powerup.netname = "$qc_pentagram_of_protection";
-			QSETI(powerup, fld::netname, 154251, QSTR(55722, "$qc_pentagram_of_protection"));
+			Ent (powerup).set (&qfields::netname, QSTR(55722, "$qc_pentagram_of_protection"));
 			// powerup.items = IT_INVULNERABILITY; powerup.vr_itemId = IID_INVULNERABILITY;
-			QSETF(powerup, fld::items, 154253, G->QVR_VRBITS0_MAINHAND_SECONDARY_);
-			QSETF(powerup, fld::vr_itemId, 154255, G->FL_CLIENT_);
+			Ent (powerup).set (&qfields::items, G->QVR_VRBITS0_MAINHAND_SECONDARY_);
+			Ent (powerup).set (&qfields::vr_itemId, G->FL_CLIENT_);
 			// powerup.classname = "item_artifact_invulnerability";
-			QSETI(powerup, fld::classname, 154257, QSTR(53997, "item_artifact_invulnerability"));
+			Ent (powerup).set (&qfields::classname, QSTR(53997, "item_artifact_invulnerability"));
 			// else // spawn quad damage
 			// powerup.noise = "items/damage.wav";
 		}
 		else
 		{
-			QSETI(powerup, fld::noise, 154260, QSTR(54016, "items/damage.wav"));
+			Ent (powerup).set (&qfields::noise, QSTR(54016, "items/damage.wav"));
 			// setmodel(powerup, "progs/quaddama.mdl");
 			QBUILTIN(qb::setmodel, powerup, QSTR(54015, "progs/quaddama.mdl"));
 			// powerup.netname = "$qc_quad_damage";
-			QSETI(powerup, fld::netname, 154265, QSTR(55723, "$qc_quad_damage"));
+			Ent (powerup).set (&qfields::netname, QSTR(55723, "$qc_quad_damage"));
 			// powerup.items = IT_QUAD; powerup.vr_itemId = IID_QUAD;
-			QSETF(powerup, fld::items, 154267, G->QVR_VRBITS0_MAINHAND_PRIMARY_);
-			QSETF(powerup, fld::vr_itemId, 154269, G->MOVETYPE_BOUNCE_);
+			Ent (powerup).set (&qfields::items, G->QVR_VRBITS0_MAINHAND_PRIMARY_);
+			Ent (powerup).set (&qfields::vr_itemId, G->MOVETYPE_BOUNCE_);
 			// powerup.classname = "item_artifact_super_damage";
-			QSETI(powerup, fld::classname, 154271, QSTR(54001, "item_artifact_super_damage"));
+			Ent (powerup).set (&qfields::classname, QSTR(54001, "item_artifact_super_damage"));
 			// setsize (powerup, '-12 -12 -12', '12 12 12'); entity caller=self; self=powerup; VR_PickupObj_Mark(QVR_PICKUPOBJ_HOLSTER); self=caller;
 		}
 		QBUILTIN(qb::setsize, powerup, glm::vec3(-12.0f, -12.0f, -12.0f), glm::vec3(12.0f, 12.0f, 12.0f));
@@ -4337,18 +4384,18 @@ void MGH_horde_spawn_powerup ()
 		qc::VR_PickupObj_Mark(G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		G->self = caller;
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// MGH_powerup_chance = MGH_powerup_chance + MGH_POWERUP_CHANCE_GAIN;
 	G->MGH_powerup_chance = G->MGH_powerup_chance + G->MGH_DEFAULT_POWERUP_CHANCE_;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_horde.qc:1757
 void MGH_remote_wavecheck ()
 {
-	QCPP_ENTERF(1885, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MGH_remote_wavecheck, 3);
 	int stemp;
 	// if(!MGH_horde_ent || (intermission_running))
 	if (QCPP_ENOT(G->MGH_horde_ent) || G->intermission_running)
@@ -4370,7 +4417,7 @@ void MGH_remote_wavecheck ()
 		// dprint("\n\n");
 		QBUILTIN(qb::dprint, QSTR(55727, "\n\n"));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// dprint("remote wavecheck from: ");
 	QBUILTIN(qb::dprint, QSTR(55728, "remote wavecheck from: "));
@@ -4387,13 +4434,13 @@ void MGH_remote_wavecheck ()
 	// self = stemp; // set self back to whatever it was
 	G->self = stemp;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_horde.qc:1784
 float MGH_CheckBlockedSpawn (int spawnpoint)
 {
-	QCPP_ENTERF(1886, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MGH_CheckBlockedSpawn, 5);
 	float t13 = F(80529); // (read before written on a path: the VM's slot)
 	float blocked, t12;
 	int p;
@@ -4404,14 +4451,14 @@ float MGH_CheckBlockedSpawn (int spawnpoint)
 	if ((float)((int)E(spawnpoint)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// p = VR_Player();
 	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// while(p && !blocked)
 	for (;;)
 	{
-		QCPP_LOOP(3);
+		frame.loop (3);
 		if (!(QF(p) && (!blocked))) break;
 		// if ((p.health > 0) && (p.deadflag <= 0))
 		t12 = E(p)->health > 0.0f;
@@ -4456,41 +4503,43 @@ float MGH_CheckBlockedSpawn (int spawnpoint)
 	}
 	// }
 	// return blocked;
-	return QRET(blocked);
+	return blocked;
 }
 
 // vr_mg_horde.qc:1814
 float MGH_Active ()
 {
-	QCPP_ENTERF(1887, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MGH_Active, 1);
 	float t0;
 	// float() MGH_Active = { return MG1_Campaign() && MGH_horde_ent != world; };
 	t0 = qc::MG1_Campaign();
-	return QRET(t0 && (G->MGH_horde_ent != G->world));
+	return t0 && (G->MGH_horde_ent != G->world);
 }
 
 // vr_mg_horde.qc:1815
 void MGH_CenterprintAll (int text)
 {
-	QCPP_ENTERF(1888, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MGH_CenterprintAll, 4);
 	int p;
 	// entity p = VR_Player(); while(p) { centerprint(p,text); p=VR_NextPlayer(p); }
 	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!p) break;
 		qc::centerprint(p, text);
 		p = QBUILTINI(qb::find, p, fld::classname, QSTR(53483, "player"));
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_horde.qc:1818
 void MGH_SilentFog (glm::vec3 org)
 {
-	QCPP_ENTERF(1889, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MGH_SilentFog, 3);
 	// WriteByte(MSG_BROADCAST,SVC_TEMPENTITY); WriteByte(MSG_BROADCAST,TE_TELEPORT);
 	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
 	qc::WriteByte(G->cVR_OffHand, G->IID_WETSUIT_);
@@ -4499,20 +4548,20 @@ void MGH_SilentFog (glm::vec3 org)
 	qc::WriteCoord(G->cVR_OffHand, org.y);
 	qc::WriteCoord(G->cVR_OffHand, org.z);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_horde.qc:1822
 void MGH_PlacePickup (int item, float kind)
 {
-	QCPP_ENTERF(1890, 9);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MGH_PlacePickup, 9);
 	float ternary, ternary_77503;
 	int caller, t0;
 	// entity caller=self; self=item;
 	caller = G->self;
 	G->self = item;
 	// item.handtouch=item.touch;
-	QSETI(item, fld::handtouch, 154410, E(item)->touch);
+	Ent (item).set (&qfields::handtouch, E(item)->touch);
 	// if(kind == 1 || kind == 2) {
 	if ((kind == 1.0f) || (kind == 2.0f))
 	{
@@ -4540,7 +4589,7 @@ void MGH_PlacePickup (int item, float kind)
 	}
 	else
 	{
-		QSETI(item, fld::carry_use, 154433, E(item)->handtouch);
+		Ent (item).set (&qfields::carry_use, E(item)->handtouch);
 		// VR_PickupObj_Mark(kind == 3 ? QVR_PICKUPOBJ_ARMOUR : QVR_PICKUPOBJ_HOLSTER);
 		if (kind == 3.0f)
 		{
@@ -4555,13 +4604,13 @@ void MGH_PlacePickup (int item, float kind)
 	}
 	G->self = caller;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_horde.qc:1834
 void MGH_Revive ()
 {
-	QCPP_ENTERF(1891, 12);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MGH_Revive, 12);
 	int mainrecord, offrecord, record0, record1, record2, record3, record4, record5;
 	// entity mainrecord=self.weaponinst, offrecord=self.weaponinst2;
 	mainrecord = E(G->self)->weaponinst;
@@ -4579,38 +4628,38 @@ void MGH_Revive ()
 	// entity record5=self.holsterweaponinst5;
 	record5 = E(G->self)->holsterweaponinst5;
 	// self.health=self.max_health; SetChangeParms(); self.MGH_reviving=TRUE; PutClientInServer(); self.MGH_reviving=FALSE;
-	QSETF(G->self, fld::health, 154453, E(G->self)->max_health);
+	game::self ().set (&qfields::health, E(G->self)->max_health);
 	qc::SetChangeParms();
-	QSETF(G->self, fld::MGH_reviving, 154456, G->TRUE_);
+	game::self ().set (&qfields::MGH_reviving, G->TRUE_);
 	qc::PutClientInServer();
-	QSETF(G->self, fld::MGH_reviving, 154459, 0.0f);
+	game::self ().set (&qfields::MGH_reviving, 0.0f);
 	// self.weaponinst=mainrecord; self.weaponinst2=offrecord;
-	QSETI(G->self, fld::weaponinst, 154461, mainrecord);
-	QSETI(G->self, fld::weaponinst2, 154463, offrecord);
+	game::self ().set (&qfields::weaponinst, mainrecord);
+	game::self ().set (&qfields::weaponinst2, offrecord);
 	// self.holsterweaponinst0=record0;
-	QSETI(G->self, fld::holsterweaponinst0, 154465, record0);
+	game::self ().set (&qfields::holsterweaponinst0, record0);
 	// self.holsterweaponinst1=record1;
-	QSETI(G->self, fld::holsterweaponinst1, 154467, record1);
+	game::self ().set (&qfields::holsterweaponinst1, record1);
 	// self.holsterweaponinst2=record2;
-	QSETI(G->self, fld::holsterweaponinst2, 154469, record2);
+	game::self ().set (&qfields::holsterweaponinst2, record2);
 	// self.holsterweaponinst3=record3;
-	QSETI(G->self, fld::holsterweaponinst3, 154471, record3);
+	game::self ().set (&qfields::holsterweaponinst3, record3);
 	// self.holsterweaponinst4=record4;
-	QSETI(G->self, fld::holsterweaponinst4, 154473, record4);
+	game::self ().set (&qfields::holsterweaponinst4, record4);
 	// self.holsterweaponinst5=record5;
-	QSETI(G->self, fld::holsterweaponinst5, 154475, record5);
+	game::self ().set (&qfields::holsterweaponinst5, record5);
 	// self.health=self.max_health; MGH_horde_set_keys(self); MGH_ResetHunger(self);
-	QSETF(G->self, fld::health, 154478, E(G->self)->max_health);
+	game::self ().set (&qfields::health, E(G->self)->max_health);
 	qc::MGH_horde_set_keys(G->self);
 	qc::MGH_ResetHunger(G->self);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_horde.qc:1854
 void MGH_DeathThink ()
 {
-	QCPP_ENTERF(1892, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MGH_DeathThink, 2);
 	bool t0;
 	// if(coop && MGH_HordeGetPlayersAlive() > 0) return;
 	t0 = G->coop != 0.0f;
@@ -4620,12 +4669,12 @@ void MGH_DeathThink ()
 	}
 	if (G->coop && t0)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(MGH_restart_queued) return;
 	if (G->MGH_restart_queued != 0.0f)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// MGH_restart_queued = TRUE;
 	G->MGH_restart_queued = G->TRUE_;
@@ -4634,90 +4683,92 @@ void MGH_DeathThink ()
 	// localcmd("restart fresh\n");
 	QBUILTIN(qb::localcmd, QSTR(55730, "restart fresh\n"));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_horde.qc:1866
 void MGH_ResetHunger (int p)
 {
-	QCPP_ENTERF(1893, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MGH_ResetHunger, 1);
 	float t0;
 	// void(entity p) MGH_ResetHunger = { if(MGH_Active() && (serverflags & 2)) p.MGH_hunger_time=time+10; };
 	t0 = qc::MGH_Active();
 	if (t0 && (float)((int)G->serverflags & (int)2.0f))
 	{
-		QSETF(p, fld::MGH_hunger_time, 154507, G->time + 10.0f);
+		Ent (p).set (&qfields::MGH_hunger_time, G->time + 10.0f);
 	}
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_horde.qc:1867
 void MGH_RuneHunger ()
 {
-	QCPP_ENTERF(1894, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MGH_RuneHunger, 1);
+	const Ent self = game::self ();
 	int p;
 	// if(!MGH_Active() || !(self.spawnflags & 2)) return;
-	if (!qc::MGH_Active() || !(float)((int)E(G->self)->spawnflags & (int)2.0f))
+	if (!qc::MGH_Active() || !(float)((int)self->spawnflags & (int)2.0f))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// entity p=VR_Player(); while(p) { p.MGH_hunger_time=time+10; p=VR_NextPlayer(p); }
 	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!p) break;
-		QSETF(p, fld::MGH_hunger_time, 154526, G->time + 10.0f);
+		Ent (p).set (&qfields::MGH_hunger_time, G->time + 10.0f);
 		p = QBUILTINI(qb::find, p, fld::classname, QSTR(53483, "player"));
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_horde.qc:1871
 void MGH_Kill (int attacker)
 {
-	QCPP_ENTERF(1895, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MGH_Kill, 1);
+	const Ent self = game::self ();
 	float t0, t1;
 	// if(!MGH_Active()) return;
 	t0 = qc::MGH_Active();
 	if (!QI(t0))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(self.classname == "player") {
-	if (QCPP_SEQ(E(G->self)->classname, QSTR(53483, "player")))
+	if (QCPP_SEQ(self->classname, QSTR(53483, "player")))
 	{
 		// self.MGH_killspree=0;
-		QSETF(G->self, fld::MGH_killspree, 154542, 0.0f);
+		self.set (&qfields::MGH_killspree, 0.0f);
 		// if(attacker.classname == "player" && attacker!=self) { attacker.MGH_killspree=0; attacker.MGH_killtime=0; attacker.frags-=2; }
 		if (QCPP_SEQ(E(attacker)->classname, QSTR(53483, "player")) && (attacker != G->self))
 		{
-			QSETF(attacker, fld::MGH_killspree, 154549, 0.0f);
-			QSETF(attacker, fld::MGH_killtime, 154551, 0.0f);
-			QSETF(attacker, fld::frags, 154555, E(attacker)->frags - 2.0f);
+			Ent (attacker).set (&qfields::MGH_killspree, 0.0f);
+			Ent (attacker).set (&qfields::MGH_killtime, 0.0f);
+			Ent (attacker).set (&qfields::frags, E(attacker)->frags - 2.0f);
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(!(self.flags & FL_MONSTER)) return;
-	if (!QI((float)((int)E(G->self)->flags & (int)G->FL_MONSTER_)))
+	if (!QI((float)((int)self->flags & (int)G->FL_MONSTER_)))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(attacker.classname == "player") {
 	if (QCPP_SEQ(E(attacker)->classname, QSTR(53483, "player")))
 	{
 		// attacker.frags++;
-		QSETF(attacker, fld::frags, 154567, E(attacker)->frags + 1.0f);
+		Ent (attacker).set (&qfields::frags, E(attacker)->frags + 1.0f);
 		// if(time > attacker.MGH_killtime) attacker.MGH_killspree=0;
 		if (G->time > E(attacker)->MGH_killtime)
 		{
-			QSETF(attacker, fld::MGH_killspree, 154572, 0.0f);
+			Ent (attacker).set (&qfields::MGH_killspree, 0.0f);
 		}
 		// attacker.MGH_killspree++; attacker.MGH_killtime=time+2;
-		QSETF(attacker, fld::MGH_killspree, 154576, E(attacker)->MGH_killspree + 1.0f);
-		QSETF(attacker, fld::MGH_killtime, 154579, G->time + 2.0f);
+		Ent (attacker).set (&qfields::MGH_killspree, E(attacker)->MGH_killspree + 1.0f);
+		Ent (attacker).set (&qfields::MGH_killtime, G->time + 2.0f);
 		// if(attacker.MGH_killspree >= 2) sprint(attacker,sprintf("Horde kill streak: %g\n",attacker.MGH_killspree));
 		if (E(attacker)->MGH_killspree >= 2.0f)
 		{
@@ -4729,20 +4780,20 @@ void MGH_Kill (int attacker)
 	t0 = G->time + 11.0f;
 	t1 = qbi::random() * 5.0f;
 	t0 = t0 + t1;
-	QSETF(G->self, fld::MGH_corpse_expire, 154594, t0);
-	QSETF(G->self, fld::MGH_expiring, 154596, G->TRUE_);
+	self.set (&qfields::MGH_corpse_expire, t0);
+	self.set (&qfields::MGH_expiring, G->TRUE_);
 	// MGH_horde_spawn_powerup();
 	qc::MGH_horde_spawn_powerup();
 	// MGH_remote_wavecheck();
 	qc::MGH_remote_wavecheck();
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_horde.qc:1890
 void MGH_PowerupFrame ()
 {
-	QCPP_ENTERF(1896, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MGH_PowerupFrame, 1);
 	float t1 = F(80529); // (read before written on a path: the VM's slot)
 	float t0;
 	int e, next;
@@ -4750,13 +4801,13 @@ void MGH_PowerupFrame ()
 	t0 = qc::MGH_Active();
 	if (!QI(t0))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// entity e=findflags(world,MGH_expiring,1); while(e) {
 	e = QBUILTINI(qb::findflags, G->world, fld::MGH_expiring, 1.0f);
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// entity next=findflags(e,MGH_expiring,1);
 		next = QBUILTINI(qb::findflags, e, fld::MGH_expiring, 1.0f);
@@ -4805,13 +4856,13 @@ void MGH_PowerupFrame ()
 	}
 	// }
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_horde.qc:1906
 int MGH_SelectSpawn ()
 {
-	QCPP_ENTERF(1897, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MGH_SelectSpawn, 1);
 	float t1 = F(80529); // (read before written on a path: the VM's slot)
 	float blocked, t0;
 	int spot, thing;
@@ -4819,14 +4870,14 @@ int MGH_SelectSpawn ()
 	t0 = qc::MGH_Active();
 	if (!QI(t0))
 	{
-		return QRET(G->world);
+		return G->world;
 	}
 	// entity spot=find(world,classname,"info_player_coop");
 	spot = QBUILTINI(qb::find, G->world, fld::classname, QSTR(55342, "info_player_coop"));
 	// while(spot) {
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!spot) break;
 		// entity thing=findradius(spot.origin,64); float blocked=FALSE;
 		thing = QBUILTINI(qb::findradius, E(spot)->origin, 64.0f);
@@ -4834,7 +4885,7 @@ int MGH_SelectSpawn ()
 		// while(thing) { if(thing.classname=="player" && thing.health>0 && thing!=self) blocked=TRUE; thing=thing.chain; }
 		for (;;)
 		{
-			QCPP_LOOP(1);
+			frame.loop (1);
 			if (!thing) break;
 			t0 = QCPP_SEQ(E(thing)->classname, QSTR(53483, "player")) && E(thing)->health > 0.0f;
 			t1 = thing != G->self;
@@ -4847,20 +4898,21 @@ int MGH_SelectSpawn ()
 		// if(!blocked) return spot;
 		if (!QI(blocked))
 		{
-			return QRET(spot);
+			return spot;
 		}
 		// spot=find(spot,classname,"info_player_coop");
 		spot = QBUILTINI(qb::find, spot, fld::classname, QSTR(55342, "info_player_coop"));
 	}
 	// }
 	// return world;
-	return QRET(G->world);
+	return G->world;
 }
 
 // vr_mg_horde.qc:1918
 void MGH_powerup_touch ()
 {
-	QCPP_ENTERF(1898, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MGH_powerup_touch, 3);
 	float t1 = F(80529); // (read before written on a path: the VM's slot)
 	int t0;
 	// if(other.classname != "player" || other.health <= 0 || self.model == string_null) return;
@@ -4876,39 +4928,40 @@ void MGH_powerup_touch ()
 	}
 	if (QF(t0) || t1)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// powerup_touch(); VR_Carry_Forget(self); remove(self);
 	qc::powerup_touch();
 	qc::VR_Carry_Forget(G->self);
 	QBUILTIN(qb::remove, G->self);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_horde.qc:1923
 void MGH_MarkMonster ()
 {
-	QCPP_ENTERF(1899, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MGH_MarkMonster, 4);
+	const Ent self = game::self ();
 	float t0, t1;
 	// void() MGH_MarkMonster = { if((self.flags & FL_MONSTER) && self.health > 0) self.MGH_category=MGH_CATEGORY_MONSTER; };
-	t0 = (float)((int)E(G->self)->flags & (int)G->FL_MONSTER_);
+	t0 = (float)((int)self->flags & (int)G->FL_MONSTER_);
 	t1 = t0 != 0.0f;
 	if (QI(t1))
 	{
-		t1 = E(G->self)->health > 0.0f;
+		t1 = self->health > 0.0f;
 	}
 	if (t0 && t1)
 	{
-		QSETI(G->self, fld::MGH_category, 154728, G->MGH_CATEGORY_MONSTER_);
+		self.set (&qfields::MGH_category, G->MGH_CATEGORY_MONSTER_);
 	}
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_horde.qc:1925
 int MGH_NextArena ()
 {
-	QCPP_ENTERF(1900, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MGH_NextArena, 2);
 	float current, i, tries;
 	int name;
 	bool t0;
@@ -4918,7 +4971,7 @@ int MGH_NextArena ()
 	// while(i<=7) { if(mapname==sprintf("horde%g",i)) current=i; i++; }
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(i <= 7.0f)) break;
 		QBUILTIN(qb::sprintf, QSTR(55732, "horde%g"), i);
 		if (QCPP_SEQ(G->mapname, I(OFS_RETURN)))
@@ -4933,7 +4986,7 @@ int MGH_NextArena ()
 	// while(tries<7) { if(i>7) i=1; string name=sprintf("horde%g",i); if(fileexists(sprintf("maps/%s.bsp",name))) return name; i++; tries++; }
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(tries < 7.0f)) break;
 		if (i > 7.0f)
 		{
@@ -4943,13 +4996,13 @@ int MGH_NextArena ()
 		t0 = QBUILTINF(qb::fileexists, QBUILTINF(qb::sprintf, QSTR(55733, "maps/%s.bsp"), name)) != 0.0f;
 		if (t0)
 		{
-			return QRET(name);
+			return name;
 		}
 		i = i + 1.0f;
 		tries = tries + 1.0f;
 	}
 	// return mapname;
-	return QRET(G->mapname);
+	return G->mapname;
 }
 } // namespace qc
 

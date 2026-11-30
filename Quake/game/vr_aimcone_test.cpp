@@ -7,6 +7,7 @@
 #include "decls/vr_ad.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -18,11 +19,7 @@ namespace g
 namespace fld
 {
 constexpr int angles_y = 20;
-constexpr int ideal_yaw = 85;
 constexpr int health = 48;
-constexpr int armorvalue = 82;
-constexpr int armortype = 81;
-constexpr int enemy = 75;
 constexpr int classname = 28;
 } // namespace fld
 namespace qb
@@ -36,6 +33,14 @@ constexpr int sprintf = 65;
 constexpr int find = 17;
 constexpr int cvar_set = 49;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_AimConeTest_Place = 4793;
+constexpr int VR_AimConeTest_Start = 4794;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -44,20 +49,21 @@ namespace qc
 // vr_aimcone_test.qc:25
 void VR_AimConeTest_Place (int m, int p, float angle, float)
 {
-	QCPP_ENTERF(4793, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AimConeTest_Place, 4);
 	float t0;
 	// m.angles_y = anglemod(vectoyaw(p.origin - m.origin) + angle + m.yaw_speed);
 	t0 = QBUILTINF(qb::vectoyaw, E(p)->origin - E(m)->origin) + angle;
 	QBUILTIN(qb::anglemod, t0 + E(m)->yaw_speed);
 	QSETF(m, fld::angles_y, 352078, F(OFS_RETURN));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_aimcone_test.qc:30
 void VR_AimConeTest_Start (int p, float request)
 {
-	QCPP_ENTERF(4794, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AimConeTest_Start, 2);
 	float angle, dist, ternary, bestd, ad, t0, t1, t2;
 	int best, e, oself;
 	glm::vec3 d, ternary_77510, o;
@@ -83,7 +89,7 @@ void VR_AimConeTest_Start (int p, float request)
 	e = QBUILTINI(qb::nextent, G->world);
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// if((e.flags & FL_MONSTER) && e.health > 0 && e.deadflag == DEAD_NO && vlen(e.origin - p.origin) < bestd)
 		t0 = (float)((int)E(e)->flags & (int)G->FL_MONSTER_);
@@ -118,7 +124,7 @@ void VR_AimConeTest_Start (int p, float request)
 		// bprint("aimcone: no monster: FAIL\n");
 		QBUILTIN(qb::bprint, QSTR(61832, "aimcone: no monster: FAIL\n"));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// vector d = best.origin - p.origin;
 	d = E(best)->origin - E(p)->origin;
@@ -144,13 +150,13 @@ void VR_AimConeTest_Start (int p, float request)
 	QBUILTIN(qb::anglemod, QBUILTINF(qb::vectoyaw, -1.0f * d));
 	QSETF(best, fld::angles_y, 352156, F(OFS_RETURN));
 	// best.ideal_yaw = best.angles_y;
-	QSETF(best, fld::ideal_yaw, 352159, E(best)->angles.y);
+	Ent (best).set (&qfields::ideal_yaw, E(best)->angles.y);
 	// p.health = 1000;
-	QSETF(p, fld::health, 352161, 1000.0f);
+	Ent (p).set (&qfields::health, 1000.0f);
 	// p.armorvalue = 0;
-	QSETF(p, fld::armorvalue, 352163, 0.0f);
+	Ent (p).set (&qfields::armorvalue, 0.0f);
 	// p.armortype = 0;
-	QSETF(p, fld::armortype, 352165, 0.0f);
+	Ent (p).set (&qfields::armortype, 0.0f);
 	// entity oself = self;
 	oself = G->self;
 	// self = best;
@@ -161,7 +167,7 @@ void VR_AimConeTest_Start (int p, float request)
 	if (!QI(ad))
 	{
 		// self.enemy = p;
-		QSETI(G->self, fld::enemy, 352173, p);
+		game::self ().set (&qfields::enemy, p);
 		// FoundTarget();
 		qc::FoundTarget();
 	}
@@ -221,7 +227,6 @@ void VR_AimConeTest_Start (int p, float request)
 	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_enemy_aim_delay);
 	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61834, "aimcone: start %s angle %g dist %g on %g (aim %g fire %g del..."), QF(E(best)->classname), angle, dist, t0, t1, t2, F(OFS_RETURN)));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_aimcone_test.qc:95

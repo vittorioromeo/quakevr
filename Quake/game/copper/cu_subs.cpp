@@ -6,6 +6,7 @@
 #include "decls/frikbot.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -14,15 +15,6 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int model = 29;
-constexpr int solid = 9;
-constexpr int touch = 42;
-constexpr int use = 43;
-constexpr int think = 44;
-constexpr int nextthink = 46;
-constexpr int owner = 95;
-constexpr int impulse = 68;
-constexpr int classname = 28;
 } // namespace fld
 namespace qb
 {
@@ -33,6 +25,19 @@ constexpr int dprint = 22;
 constexpr int spawn = 13;
 constexpr int ftos = 23;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int cu_SUB_Null = 21828;
+constexpr int cu_SUB_Remove = 21829;
+constexpr int cu_SUB_RemoveSoon = 21830;
+constexpr int cu_RemoveTarget = 21831;
+constexpr int cu_SUB_CallAsSelf = 21832;
+constexpr int cu_SUB_ChangeModel = 21833;
+constexpr int cu_SUB_ShouldSpawn = 21834;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -41,45 +46,46 @@ namespace qc
 // copper/cu_subs.qc:13
 void cu_SUB_Null ()
 {
-	QCPP_ENTERF(21828, 1);
+	const FnFrame frame (fnum::cu_SUB_Null, 1);
 	// void() cu_SUB_Null = {}
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_subs.qc:22
 void cu_SUB_Remove ()
 {
-	QCPP_ENTERF(21829, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_SUB_Remove, 2);
 	// void() cu_SUB_Remove = { remove(self); }
 	I(OFS_PARM0) = G->self;
 	QCPP_BUILTIN(783697, 1, 14); // remove
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_subs.qc:24
 void cu_SUB_RemoveSoon ()
 {
-	QCPP_ENTERF(21830, 13);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_SUB_RemoveSoon, 13);
+	const Ent self = game::self ();
 	// self.model = cu_string_null;
-	QSETI(G->self, fld::model, 783699, G->cu_string_null);
+	self.set (&qfields::model, G->cu_string_null);
 	// self.solid = cu_SOLID_NOT;
-	QSETF(G->self, fld::solid, 783701, 0.0f);
+	self.set (&qfields::solid, 0.0f);
 	// self.touch = cu_SUB_Null;
-	QSETI(G->self, fld::touch, 783703, G->cu_SUB_Null);
+	self.set (&qfields::touch, G->cu_SUB_Null);
 	// self.use = cu_SUB_Null;
-	QSETI(G->self, fld::use, 783705, G->cu_SUB_Null);
+	self.set (&qfields::use, G->cu_SUB_Null);
 	// self.think = cu_SUB_Remove;
-	QSETI(G->self, fld::think, 783707, G->cu_SUB_Remove);
+	self.set (&qfields::think, G->cu_SUB_Remove);
 	// self.nextthink = time;
-	QSETF(G->self, fld::nextthink, 783709, G->time);
+	self.set (&qfields::nextthink, G->time);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_subs.qc:44
 void cu_RemoveTarget (int cu_victim)
 {
-	QCPP_ENTERF(21831, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_RemoveTarget, 4);
 	float t0, t1;
 	// if (cu_victim.flags & cu_FL_MONSTER && cu_victim.deadflag == cu_DEAD_NO) // iw -- don't change kill count when removing a dead monster
 	t0 = (float)((int)E(cu_victim)->flags & (int)G->FL_MONSTER_);
@@ -114,13 +120,13 @@ void cu_RemoveTarget (int cu_victim)
 	// remove (cu_victim);
 	QBUILTIN(qb::remove, cu_victim);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_subs.qc:75
 void cu_SUB_CallAsSelf (int cu_fun, int cu_newself)
 {
-	QCPP_ENTERF(21832, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_SUB_CallAsSelf, 3);
 	int cu_oself;
 	// cu_oself = self;
 	cu_oself = G->self;
@@ -131,13 +137,13 @@ void cu_SUB_CallAsSelf (int cu_fun, int cu_newself)
 	// self = cu_oself;
 	G->self = cu_oself;
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_subs.qc:92
 void cu_SUB_ChangeModel (int cu_ent, int cu_mdl)
 {
-	QCPP_ENTERF(21833, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_SUB_ChangeModel, 6);
 	glm::vec3 cu_sz, cu_smin, cu_smax;
 	// cu_sz = cu_ent.size;
 	cu_sz = E(cu_ent)->size;
@@ -153,40 +159,41 @@ void cu_SUB_ChangeModel (int cu_ent, int cu_mdl)
 		// setsize(cu_ent, cu_VEC_ORIGIN, cu_VEC_ORIGIN);
 		QBUILTIN(qb::setsize, cu_ent, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 		// }
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// setsize(cu_ent, cu_smin, cu_smax);
 	QBUILTIN(qb::setsize, cu_ent, cu_smin, cu_smax);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_subs.qc:122
 float cu_SUB_ShouldSpawn ()
 {
-	QCPP_ENTERF(21834, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_SUB_ShouldSpawn, 3);
+	const Ent self = game::self ();
 	float t0, t1;
 	int cu_t;
 	// if (self.cu_version && self.cu_version <= cu_version_f)
-	t0 = E(G->self)->worldtype;
+	t0 = self->worldtype;
 	t1 = t0 != 0.0f;
 	if (QI(t1))
 	{
-		t1 = E(G->self)->worldtype <= G->VR_MELEE_GUN_BUTT_;
+		t1 = self->worldtype <= G->VR_MELEE_GUN_BUTT_;
 	}
 	if (t0 && t1)
 	{
 		// remove(self);
 		QBUILTIN(qb::remove, G->self);
 		// return cu_FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if (self.spawnflags & cu_SPAWN_COOPONLY && self.spawnflags & cu_SPAWN_NOTCOOP)
-	t0 = (float)((int)E(G->self)->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
+	t0 = (float)((int)self->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
 	t1 = t0 != 0.0f;
 	if (QI(t1))
 	{
-		t1 = (float)((int)E(G->self)->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_);
+		t1 = (float)((int)self->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_);
 	}
 	if (t0 && t1)
 	{
@@ -194,12 +201,12 @@ float cu_SUB_ShouldSpawn ()
 		QBUILTIN(qb::dprint, QSTR(75657, "........ cooponly and notincoop flags both set on the same e..."));
 	}
 	// if ( ((self.spawnflags & cu_SPAWN_NOTCOOP) && coop) || ((self.spawnflags & cu_SPAWN_COOPONLY) && !(coop)) )
-	t0 = (float)((int)E(G->self)->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_);
+	t0 = (float)((int)self->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_);
 	t1 = t0 != 0.0f;
 	t0 = t0 && G->coop;
 	if (!QI(t0))
 	{
-		t1 = (float)((int)E(G->self)->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
+		t1 = (float)((int)self->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
 		t1 = t1 && (!G->coop);
 	}
 	if (t0 || t1)
@@ -207,33 +214,33 @@ float cu_SUB_ShouldSpawn ()
 		// remove(self);
 		QBUILTIN(qb::remove, G->self);
 		// return cu_FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if (self.impulse)
-	if (E(G->self)->impulse != 0.0f)
+	if (self->impulse != 0.0f)
 	{
 		// if (self.impulse >= 20 && self.impulse < 40)
-		if (E(G->self)->impulse >= 20.0f && E(G->self)->impulse < 40.0f)
+		if (self->impulse >= 20.0f && self->impulse < 40.0f)
 		{
 			// entity cu_t = spawn();
 			cu_t = QBUILTINI(qb::spawn);
 			// cu_t.owner = self;
-			QSETI(cu_t, fld::owner, 783818, G->self);
+			Ent (cu_t).set (&qfields::owner, G->self);
 			// cu_t.impulse = self.impulse;
-			QSETF(cu_t, fld::impulse, 783821, E(G->self)->impulse);
+			Ent (cu_t).set (&qfields::impulse, self->impulse);
 			// cu_t.classname = "tg_imp";
-			QSETI(cu_t, fld::classname, 783823, QSTR(75658, "tg_imp"));
+			Ent (cu_t).set (&qfields::classname, QSTR(75658, "tg_imp"));
 			// self.impulse = 0;
-			QSETF(G->self, fld::impulse, 783825, 0.0f);
+			self.set (&qfields::impulse, 0.0f);
 			// return cu_TRUE;
-			return QRET(G->TRUE_);
+			return G->TRUE_;
 		}
 		// else cu_dprint5("\bwarning:\b ", self.classname," with impulse ", ftos(self.impulse), "not in the triggerable range (20-39)\n");
-		QBUILTIN(qb::ftos, E(G->self)->impulse);
-		qc::cu_dprint5(QSTR(75659, "........ "), QI(QF(E(G->self)->classname)), QSTR(75660, " with impulse "), QI(F(OFS_RETURN)), QSTR(75661, "not in the triggerable range (20-39)\n"));
+		QBUILTIN(qb::ftos, self->impulse);
+		qc::cu_dprint5(QSTR(75659, "........ "), QI(QF(self->classname)), QSTR(75660, " with impulse "), QI(F(OFS_RETURN)), QSTR(75661, "not in the triggerable range (20-39)\n"));
 	}
 	// return cu_TRUE;
-	return QRET(G->TRUE_);
+	return G->TRUE_;
 }
 } // namespace qc
 

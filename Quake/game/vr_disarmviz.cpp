@@ -10,6 +10,7 @@
 #include "decls/vr_wpnholster.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -30,6 +31,16 @@ constexpr int strcat = 9630;
 constexpr int weaponhotspot = 82;
 constexpr int find = 17;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_DV_Mark = 20438;
+constexpr int VR_DV_Weapon = 20439;
+constexpr int VR_DV_Hand = 20440;
+constexpr int VR_DV_Player = 20441;
+constexpr int VR_DV_Frame = 20442;
+} // namespace fnum
+using game::FnFrame;
 } // namespace
 
 namespace qc
@@ -38,7 +49,8 @@ namespace qc
 // vr_disarmviz.qc:46
 void VR_DV_Mark (int e, glm::vec3 at, float what, int why)
 {
-	QCPP_ENTERF(20438, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_DV_Mark, 2);
 	// if(vr_dv_on)
 	if (G->vr_dv_on != 0.0f)
 	{
@@ -46,13 +58,13 @@ void VR_DV_Mark (int e, glm::vec3 at, float what, int why)
 		QBUILTIN(qb::debugdisarmnote, e, what, at, why);
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_disarmviz.qc:55
 void VR_DV_Weapon (int g_, int p, int pl)
 {
-	QCPP_ENTERF(20439, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_DV_Weapon, 2);
 	float strike, parts, near_, gw, gh, blow, rag, share, t0, t2;
 	int s, why, ternary_77524, ternary_77525, gs, ternary_77527;
 	glm::vec3 wa, wb, hs, ternary, v3;
@@ -229,13 +241,13 @@ void VR_DV_Weapon (int g_, int p, int pl)
 	}
 	QBUILTIN(qb::debugdisarmnote, p, 0.0f, v3, ternary_77527);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_disarmviz.qc:129
 void VR_DV_Hand (int pl, float h)
 {
-	QCPP_ENTERF(20440, 9);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_DV_Hand, 9);
 	[[maybe_unused]] float t3;
 	[[maybe_unused]] float t4;
 	float n, t1, t2, t5;
@@ -297,13 +309,13 @@ void VR_DV_Hand (int pl, float h)
 		QBUILTIN(qb::debugdisarm, pl, G->MOVETYPE_BOUNCE_, QCPP_LOADV3(b, QI(v3.x)), QCPP_LOADV3(b, QI(t2)), 0.0f);
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_disarmviz.qc:153
 void VR_DV_Player (int v)
 {
-	QCPP_ENTERF(20441, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_DV_Player, 2);
 	float grab, reach, shot, parts, vh, ok, i, t0;
 	int was;
 	glm::vec3 a, b, hs, hp;
@@ -325,7 +337,7 @@ void VR_DV_Player (int v)
 	vh = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(vh < 2.0f)) break;
 		// entity was = self;
 		was = G->self;
@@ -351,7 +363,7 @@ void VR_DV_Player (int v)
 				i = 0.0f;
 				for (;;)
 				{
-					QCPP_LOOP(2);
+					frame.loop (2);
 					if (!(i < 4.0f)) break;
 					// vector hs = weaponhotspot(v, vh, i);
 					hs = QBUILTINV(qb::weaponhotspot, v, vh, i);
@@ -386,13 +398,13 @@ void VR_DV_Player (int v)
 		vh = vh + 1.0f;
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_disarmviz.qc:195
 void VR_DV_Frame ()
 {
-	QCPP_ENTERF(20442, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_DV_Frame, 2);
 	float held, t0, t1;
 	int t2 = I(87669); // (read before written on a path: the VM's slot)
 	int pl, p, g_, v;
@@ -402,7 +414,7 @@ void VR_DV_Frame ()
 	if (!QI(G->vr_dv_on))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// entity pl = VR_Player();
 	pl = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
@@ -413,7 +425,7 @@ void VR_DV_Frame ()
 	// while(p)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!p) break;
 		// entity g = p.owner;
 		g_ = E(p)->owner;
@@ -454,7 +466,7 @@ void VR_DV_Frame ()
 	v = pl;
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!v) break;
 		// if((v.flags & FL_CLIENT) && v.health > 0 && v.deadflag == DEAD_NO)
 		t0 = (float)((int)E(v)->flags & (int)G->FL_CLIENT_);
@@ -479,7 +491,7 @@ void VR_DV_Frame ()
 	// while(held && pl)
 	for (;;)
 	{
-		QCPP_LOOP(3);
+		frame.loop (3);
 		if (!(held && QF(pl))) break;
 		// if(pl.health > 0)
 		if (E(pl)->health > 0.0f)
@@ -494,7 +506,6 @@ void VR_DV_Frame ()
 	}
 	// }
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

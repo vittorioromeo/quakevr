@@ -6,6 +6,7 @@
 #include "decls/vr_armedgrunt.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -14,17 +15,22 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int vr_mg3_volley = 2892;
-constexpr int attack_finished = 475;
-constexpr int attack_state = 473;
-constexpr int think = 44;
-constexpr int vr_ag_ff_until = 885;
 } // namespace fld
 namespace qb
 {
 constexpr int spawn = 13;
 constexpr int remove = 14;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_Ogre_FriendOnLob = 20064;
+constexpr int VR_Ogre_FriendInWay = 20065;
+constexpr int VR_Ogre_FriendHold = 20066;
+constexpr int VR_Ogre_FriendStepOver = 20067;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -33,7 +39,9 @@ namespace qc
 // vr_ogre_friends.qc:17
 int VR_Ogre_FriendOnLob (float deg)
 {
-	QCPP_ENTERF(20064, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Ogre_FriendOnLob, 1);
+	const Ent self = game::self ();
 	float i, ternary, ternary_77509;
 	int probe;
 	glm::vec3 vel, ternary_77506;
@@ -50,7 +58,7 @@ int VR_Ogre_FriendOnLob (float deg)
 	i = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (deg > 0.0f)
 		{
 			ternary = 3.0f;
@@ -77,68 +85,72 @@ int VR_Ogre_FriendOnLob (float deg)
 			}
 			ternary_77506 = qc::VR_AG_Rotate(vel, glm::vec3(0.0f, 0.0f, 1.0f), ternary_77509);
 		}
-		qc::VR_AG_ArcBurst(E(G->self)->origin, ternary_77506, G->cVR_OffHand);
+		qc::VR_AG_ArcBurst(self->origin, ternary_77506, G->cVR_OffHand);
 		// if(VR_AI_IsFriend(vr_ag_arc_hit))
 		t0 = qc::VR_AI_IsFriend(G->vr_ag_arc_hit) != 0.0f;
 		if (t0)
 		{
 			// return vr_ag_arc_hit;
-			return QRET(G->vr_ag_arc_hit);
+			return G->vr_ag_arc_hit;
 		}
 		// }
 		i = i + 1.0f;
 	}
 	// return world;
-	return QRET(G->world);
+	return G->world;
 }
 
 // vr_ogre_friends.qc:36
 int VR_Ogre_FriendInWay ()
 {
-	QCPP_ENTERF(20065, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Ogre_FriendInWay, 3);
+	const Ent self = game::self ();
 	float t1 = F(87042); // (read before written on a path: the VM's slot)
 	float deg, d, ternary;
 	int t0;
 	glm::vec3 v0;
 	// if(!self.enemy || self.vr_ai_gate > 0)
-	t0 = QI(QCPP_ENOT(E(G->self)->enemy));
+	t0 = QI(QCPP_ENOT(self->enemy));
 	if (!t0)
 	{
-		t1 = E(G->self)->vr_ai_gate > 0.0f;
+		t1 = self->vr_ai_gate > 0.0f;
 	}
 	if (QF(t0) || t1)
 	{
 		// return world;
-		return QRET(G->world);
+		return G->world;
 	}
 	// float deg = cvar_hget(cvarh_vr_ogre_friendly_spread);
 	deg = qbi::cvar_hget(G->cvarh_vr_ogre_friendly_spread);
 	// if(!self.vr_mg3_mon)
-	if (!QI(E(G->self)->vr_mg3_mon))
+	if (!QI(self->vr_mg3_mon))
 	{
 		// return VR_Ogre_FriendOnLob(deg);
-		return QRET(qc::VR_Ogre_FriendOnLob(deg));
+		return qc::VR_Ogre_FriendOnLob(deg);
 	}
 	// float d = vlen(self.enemy.origin - self.origin);
-	d = qbi::vlen(E(E(G->self)->enemy)->origin - E(G->self)->origin);
+	d = qbi::vlen(E(self->enemy)->origin - self->origin);
 	// return VR_AG_FriendInLine(self.origin + '0 0 16', max(deg, d > 1 ? (64 * self.vr_mg3_volley / d) * (180 / 3.14159) : 0));
-	v0 = E(G->self)->origin + glm::vec3(0.0f, 0.0f, 16.0f);
+	v0 = self->origin + glm::vec3(0.0f, 0.0f, 16.0f);
 	if (d > 1.0f)
 	{
-		ternary = ((64.0f * E(G->self)->vr_mg3_volley) / d) * 57.295826f;
+		ternary = ((64.0f * self->vr_mg3_volley) / d) * 57.295826f;
 	}
 	else
 	{
 		ternary = 0.0f;
 	}
 	F(OFS_RETURN) = qbi::max_(deg, ternary);
-	return QRET(qc::VR_AG_FriendInLine(v0, F(OFS_RETURN)));
+	return qc::VR_AG_FriendInLine(v0, F(OFS_RETURN));
 }
 
 // vr_ogre_friends.qc:53
 float VR_Ogre_FriendHold ()
 {
-	QCPP_ENTERF(20066, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Ogre_FriendHold, 2);
+	const Ent self = game::self ();
 	float care, giveup, t0, t1;
 	// float care = cvar_hget(cvarh_vr_ogre_friendly_care);
 	care = qbi::cvar_hget(G->cvarh_vr_ogre_friendly_care);
@@ -148,7 +160,7 @@ float VR_Ogre_FriendHold ()
 		// vr_ogre_ff_shots = vr_ogre_ff_shots + 1;
 		G->vr_ogre_ff_shots = G->vr_ogre_ff_shots + 1.0f;
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// float giveup = cvar_hget(cvarh_vr_ogre_friendly_giveup);
 	giveup = qbi::cvar_hget(G->cvarh_vr_ogre_friendly_giveup);
@@ -163,43 +175,44 @@ float VR_Ogre_FriendHold ()
 		// vr_ogre_ff_shots = vr_ogre_ff_shots + 1;
 		G->vr_ogre_ff_shots = G->vr_ogre_ff_shots + 1.0f;
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// vr_ogre_ff_held = vr_ogre_ff_held + 1;
 	G->vr_ogre_ff_held = G->vr_ogre_ff_held + 1.0f;
 	// self.vr_mg3_volley = 0; // (a rocket ogre's: a new one next time)
-	QSETF(G->self, fld::vr_mg3_volley, 657718, 0.0f);
+	self.set (&qfields::vr_mg3_volley, 0.0f);
 	// self.attack_finished = self.vr_ag_ff_until; // (no shot went: its next try when the step is done, not its next attack's time)
-	QSETF(G->self, fld::attack_finished, 657721, E(G->self)->vr_ag_ff_until);
+	self.set (&qfields::attack_finished, self->vr_ag_ff_until);
 	// self.attack_state = AS_SLIDING;
-	QSETF(G->self, fld::attack_state, 657723, G->VR_ATT_DAGGER_);
+	self.set (&qfields::attack_state, G->VR_ATT_DAGGER_);
 	// self.think = self.th_run;
-	QSETI(G->self, fld::think, 657726, E(G->self)->th_run);
+	self.set (&qfields::think, self->th_run);
 	// return TRUE;
-	return QRET(G->TRUE_);
+	return G->TRUE_;
 }
 
 // vr_ogre_friends.qc:76
 void VR_Ogre_FriendStepOver ()
 {
-	QCPP_ENTERF(20067, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Ogre_FriendStepOver, 3);
+	const Ent self = game::self ();
 	float t1 = F(87042); // (read before written on a path: the VM's slot)
 	float t0;
 	// if(self.vr_ag_ff_until > 0 && time >= self.vr_ag_ff_until && self.attack_state == AS_SLIDING)
-	t0 = E(G->self)->vr_ag_ff_until > 0.0f;
+	t0 = self->vr_ag_ff_until > 0.0f;
 	if (QI(t0))
 	{
-		t1 = G->time >= E(G->self)->vr_ag_ff_until;
+		t1 = G->time >= self->vr_ag_ff_until;
 	}
-	if ((t0 && t1) && E(G->self)->attack_state == G->VR_ATT_DAGGER_)
+	if ((t0 && t1) && self->attack_state == G->VR_ATT_DAGGER_)
 	{
 		// self.attack_state = AS_STRAIGHT;
-		QSETF(G->self, fld::attack_state, 657740, G->TRUE_);
+		self.set (&qfields::attack_state, G->TRUE_);
 		// self.vr_ag_ff_until = 0;
-		QSETF(G->self, fld::vr_ag_ff_until, 657742, 0.0f);
+		self.set (&qfields::vr_ag_ff_until, 0.0f);
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

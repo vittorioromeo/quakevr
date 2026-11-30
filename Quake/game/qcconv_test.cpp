@@ -5,6 +5,7 @@
 #include "decls/base.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -15,14 +16,27 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int netname = 74;
-constexpr int frags = 49;
-constexpr int oldorigin = 13;
 } // namespace fld
 namespace qb
 {
 constexpr int spawn = 13;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int qcconv_bench_id = 1521;
+constexpr int qcconv_bench_empty = 1522;
+constexpr int qcconv_bench_builtin = 1523;
+constexpr int qcconv_bench_vbuiltin = 1524;
+constexpr int qcconv_bench_qccall = 1525;
+constexpr int qcconv_bench_field = 1526;
+constexpr int qcconv_bench_add2 = 1527;
+constexpr int qcconv_bench_add3 = 1528;
+constexpr int qcconv_fuse_check = 1529;
+constexpr int qcconv_bench_keep = 1530;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -31,15 +45,16 @@ namespace qc
 // qcconv_test.qc:11
 float qcconv_bench_id (float x)
 {
-	QCPP_ENTERF(1521, 1);
+	const FnFrame frame (fnum::qcconv_bench_id, 1);
 	// return x;
-	return QRET(x);
+	return x;
 }
 
 // qcconv_test.qc:16
 float qcconv_bench_empty (float n)
 {
-	QCPP_ENTERF(1522, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::qcconv_bench_empty, 2);
 	float i, x;
 	// local float i = 0, x = 1;
 	i = 0.0f;
@@ -47,7 +62,7 @@ float qcconv_bench_empty (float n)
 	// while(i < n)
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(i < n)) break;
 		// x = x + 1;
 		x = x + 1.0f;
@@ -58,13 +73,14 @@ float qcconv_bench_empty (float n)
 	// qcconv_bench_sink = x;
 	G->qcconv_bench_sink = x;
 	// return x;
-	return QRET(x);
+	return x;
 }
 
 // qcconv_test.qc:28
 float qcconv_bench_builtin (float n)
 {
-	QCPP_ENTERF(1523, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::qcconv_bench_builtin, 2);
 	float i, x;
 	// local float i = 0, x = 1;
 	i = 0.0f;
@@ -72,7 +88,7 @@ float qcconv_bench_builtin (float n)
 	// while(i < n)
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(i < n)) break;
 		// x = fabs(x) + 1;
 		x = qbi::fabs(x) + 1.0f;
@@ -83,13 +99,14 @@ float qcconv_bench_builtin (float n)
 	// qcconv_bench_sink = x;
 	G->qcconv_bench_sink = x;
 	// return x;
-	return QRET(x);
+	return x;
 }
 
 // qcconv_test.qc:40
 float qcconv_bench_vbuiltin (float n)
 {
-	QCPP_ENTERF(1524, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::qcconv_bench_vbuiltin, 3);
 	float i, x;
 	glm::vec3 v;
 	// local float i = 0, x = 1;
@@ -100,7 +117,7 @@ float qcconv_bench_vbuiltin (float n)
 	// while(i < n)
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(i < n)) break;
 		// x = vlen(v) + 1;
 		x = qbi::vlen(v) + 1.0f;
@@ -111,13 +128,14 @@ float qcconv_bench_vbuiltin (float n)
 	// qcconv_bench_sink = x;
 	G->qcconv_bench_sink = x;
 	// return x;
-	return QRET(x);
+	return x;
 }
 
 // qcconv_test.qc:53
 float qcconv_bench_qccall (float n)
 {
-	QCPP_ENTERF(1525, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::qcconv_bench_qccall, 2);
 	float i, x;
 	// local float i = 0, x = 1;
 	i = 0.0f;
@@ -125,7 +143,7 @@ float qcconv_bench_qccall (float n)
 	// while(i < n)
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(i < n)) break;
 		// x = qcconv_bench_id(x) + 1;
 		x = qc::qcconv_bench_id(x) + 1.0f;
@@ -136,13 +154,14 @@ float qcconv_bench_qccall (float n)
 	// qcconv_bench_sink = x;
 	G->qcconv_bench_sink = x;
 	// return x;
-	return QRET(x);
+	return x;
 }
 
 // qcconv_test.qc:65
 float qcconv_bench_field (float n)
 {
-	QCPP_ENTERF(1526, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::qcconv_bench_field, 2);
 	float i, x;
 	// local float i = 0, x = 1;
 	i = 0.0f;
@@ -150,7 +169,7 @@ float qcconv_bench_field (float n)
 	// while(i < n)
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(i < n)) break;
 		// x = world.frags + 1;
 		x = E(G->world)->frags + 1.0f;
@@ -161,35 +180,36 @@ float qcconv_bench_field (float n)
 	// qcconv_bench_sink = x;
 	G->qcconv_bench_sink = x;
 	// return x;
-	return QRET(x);
+	return x;
 }
 
 // qcconv_test.qc:83
 float qcconv_bench_add2 (float a, float b)
 {
-	QCPP_ENTERF(1527, 2);
+	const FnFrame frame (fnum::qcconv_bench_add2, 2);
 	// return a + b;
-	return QRET(a + b);
+	return a + b;
 }
 
 // qcconv_test.qc:88
 float qcconv_bench_add3 (float a, float b, float c)
 {
-	QCPP_ENTERF(1528, 4);
+	const FnFrame frame (fnum::qcconv_bench_add3, 4);
 	// if(a > b && b > c)
 	if ((a > b) && (b > c))
 	{
 		// return a;
-		return QRET(a);
+		return a;
 	}
 	// return a + b + c;
-	return QRET((a + b) + c);
+	return (a + b) + c;
 }
 
 // qcconv_test.qc:95
 float qcconv_fuse_check (float n)
 {
-	QCPP_ENTERF(1529, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::qcconv_fuse_check, 4);
 	float i, h, x, y, t1;
 	int e, t0;
 	glm::vec3 v;
@@ -207,20 +227,20 @@ float qcconv_fuse_check (float n)
 	// e = qcconv_bench_ent;
 	e = G->qcconv_bench_ent;
 	// e.netname = "abc";
-	QSETI(e, fld::netname, 139072, QSTR(55054, "abc"));
+	Ent (e).set (&qfields::netname, QSTR(55054, "abc"));
 	// while(i < n)
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(i < n)) break;
 		// x = i * 0.5;
 		x = i * 0.5f;
 		// y = n - i;
 		y = n - i;
 		// e.frags = x;
-		QSETF(e, fld::frags, 139078, x);
+		Ent (e).set (&qfields::frags, x);
 		// e.oldorigin = v;
-		QSETV3(e, fld::oldorigin, 139080, v);
+		Ent (e).set (&qfields::oldorigin, v);
 		// v = e.oldorigin + '1 0 0';
 		v = E(e)->oldorigin + glm::vec3(1.0f, 0.0f, 0.0f);
 		// if(x > 3 && y < 40)
@@ -320,13 +340,14 @@ float qcconv_fuse_check (float n)
 	// }
 	// return h + vlen(v);
 	t0 = QI(h + qbi::vlen(v));
-	return QRET(QF(t0));
+	return QF(t0);
 }
 
 // qcconv_test.qc:144
 void qcconv_bench_keep ()
 {
-	QCPP_ENTERF(1530, 9);
+	QCPP_VM ();
+	const FnFrame frame (fnum::qcconv_bench_keep, 9);
 	int f;
 	// f = qcconv_bench_empty;
 	f = G->qcconv_bench_empty;
@@ -343,7 +364,6 @@ void qcconv_bench_keep ()
 	// qcconv_bench_sink = (f != world.think);
 	G->qcconv_bench_sink = f != E(G->world)->think;
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

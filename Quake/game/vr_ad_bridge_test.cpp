@@ -11,6 +11,7 @@
 #include "decls/weapons.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -21,11 +22,7 @@ namespace fld
 {
 #ifdef QVR_TESTS
 constexpr int classname = 28;
-constexpr int ad_moditems = 3188;
-constexpr int ammo_shells = 54;
-constexpr int ammo_cells = 57;
 constexpr int wi_adup = 716;
-constexpr int enemy = 75;
 #endif
 } // namespace fld
 namespace qb
@@ -40,6 +37,18 @@ constexpr int setorigin = 3;
 constexpr int nextent = 41;
 #endif
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int AD_Test = 19484;
+constexpr int AD_TestWaiting = 19485;
+constexpr int AD_HasMelee = 19486;
+constexpr int AD_HasMissile = 19487;
+constexpr int AD_IsBoss = 19488;
+constexpr int AD_TestWake = 19489;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -49,7 +58,8 @@ namespace qc
 // vr_ad_bridge_test.qc:8
 void AD_Test (float request)
 {
-	QCPP_ENTERF(19484, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::AD_Test, 4);
 	float wid, ternary, shells, cells, before, after, t0, t2, t3, t6;
 	int p, cam, oself, oother, oself5, os8, oself_77506, e, ternary_77514, t7;
 	// entity p = VR_Player();
@@ -60,7 +70,7 @@ void AD_Test (float request)
 		// AD_RulesTest(request, p); // (the follow-ups' tests, any map: vr_ad_player.qc)
 		qc::AD_RulesTest(request, p);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(request == 1)
 	t0 = request == 1.0f;
@@ -71,7 +81,7 @@ void AD_Test (float request)
 		// while(cam && cam.targetname == "") cam = find(cam, classname, "misc_camera");
 		for (;;)
 		{
-			QCPP_LOOP(1);
+			frame.loop (1);
 			if (cam)
 			{
 				t0 = QCPP_SEQ(E(cam)->targetname, QSTR(53425, ""));
@@ -86,7 +96,7 @@ void AD_Test (float request)
 			// bprint("adtest: no misc_camera with a targetname here\n");
 			QBUILTIN(qb::bprint, QSTR(70397, "adtest: no misc_camera with a targetname here\n"));
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// entity oself = self, oother = other;
 		oself = G->self;
@@ -106,7 +116,7 @@ void AD_Test (float request)
 		// bprint(sprintf("adtest: camera %s started at %v\n", cam.targetname, cam.origin));
 		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70398, "adtest: camera %s started at %v\n"), QF(E(cam)->targetname), E(cam)->origin));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(request == 5)
 	if (request == 5.0f)
@@ -118,7 +128,7 @@ void AD_Test (float request)
 		// self = spawn();
 		G->self = QBUILTINI(qb::spawn);
 		// self.classname = "weapon_upgrade_ssg";
-		QSETI(G->self, fld::classname, 619267, QSTR(68122, "weapon_upgrade_ssg"));
+		game::self ().set (&qfields::classname, QSTR(68122, "weapon_upgrade_ssg"));
 		// setorigin(self, p.origin + v_forward * 48);
 		QBUILTIN(qb::setorigin, G->self, E(p)->origin + (G->v_forward * 48.0f));
 		// weapon_upgrade_ssg();
@@ -128,7 +138,7 @@ void AD_Test (float request)
 		// self = oself5;
 		G->self = oself5;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(request == 6)
 	if (request == 6.0f)
@@ -149,7 +159,7 @@ void AD_Test (float request)
 		// p.ad_moditems & (ad_IT_UPGRADE_AXE | ad_IT_UPGRADE_SSG | ad_IT_UPGRADE_LG)));
 		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70401, "packed with the holsters' %g; player's own %g\n"), F(OFS_RETURN), (float)((int)E(p)->ad_moditems & (int)4162.0f)));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(request == 8 || request == 9)
 	if ((request == 8.0f) || (request == 9.0f))
@@ -184,19 +194,19 @@ void AD_Test (float request)
 		// (parm1 & IT_NAILGUN) != 0, (parm1 & IT_ROCKET_LAUNCHER) != 0, (parm1 & IT_AXE) != 0));
 		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70405, "adtest: owned shotgun %g nailgun %g rocket launcher %g axe %..."), float((float)((int)G->parm1 & (int)G->TRUE_) != 0.0f), float((float)((int)G->parm1 & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f), float((float)((int)G->parm1 & (int)G->FL_MONSTER_) != 0.0f), float((float)((int)G->parm1 & (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_) != 0.0f)));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(request == 7)
 	if (request == 7.0f)
 	{
 		// p.ad_moditems = p.ad_moditems | ad_IT_UPGRADE_AXE | ad_IT_UPGRADE_SSG | ad_IT_UPGRADE_LG;
-		QSETF(p, fld::ad_moditems, 619399, (float)((int)(float)((int)(float)((int)E(p)->ad_moditems | (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_) | (int)G->VR_ATT_DAGGER_) | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
+		Ent (p).set (&qfields::ad_moditems, (float)((int)(float)((int)(float)((int)E(p)->ad_moditems | (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_) | (int)G->VR_ATT_DAGGER_) | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
 		// AD_UpgradesToWeapons(p);
 		qc::AD_UpgradesToWeapons(p);
 		// AD_Test(6);
 		qc::AD_Test(6.0f);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(request == 3 || request == 4)
 	if ((request == 3.0f) || (request == 4.0f))
@@ -216,9 +226,9 @@ void AD_Test (float request)
 		}
 		wid = ternary;
 		// p.ammo_shells = 50;
-		QSETF(p, fld::ammo_shells, 619418, 50.0f);
+		Ent (p).set (&qfields::ammo_shells, 50.0f);
 		// p.ammo_cells = 50;
-		QSETF(p, fld::ammo_cells, 619420, 50.0f);
+		Ent (p).set (&qfields::ammo_cells, 50.0f);
 		// VRGiveEntWeapon(p, cVR_MainHand, wid, 0, WeaponIdToBaseClipSize(wid));
 		F(OFS_RETURN) = qc::WeaponIdToBaseClipSize(wid);
 		qc::VRGiveEntWeapon(p, G->TRUE_, wid, 0.0f, F(OFS_RETURN));
@@ -239,7 +249,7 @@ void AD_Test (float request)
 		e = QBUILTINI(qb::nextent, G->world);
 		for (;;)
 		{
-			QCPP_LOOP(1);
+			frame.loop (1);
 			if (!e) break;
 			t2 = QCPP_SEQ(E(e)->classname, QSTR(67631, "proj_bullet"));
 			if (!QI(t2))
@@ -266,7 +276,7 @@ void AD_Test (float request)
 		e = QBUILTINI(qb::nextent, G->world);
 		for (;;)
 		{
-			QCPP_LOOP(1);
+			frame.loop (1);
 			if (!e) break;
 			t2 = QCPP_SEQ(E(e)->classname, QSTR(67631, "proj_bullet"));
 			if (!QI(t2))
@@ -310,12 +320,11 @@ void AD_Test (float request)
 		// self = oself;
 		G->self = oself_77506;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// ad_cinematic_running, ad_cam_active, p.movetype, p.solid, p.takedamage, p.origin, p.health));
 	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70409, "adtest: cinematic %g active %g player movetype %g solid %g t..."), G->ad_cinematic_running, G->ad_cam_active, E(p)->movetype, E(p)->solid, E(p)->takedamage, E(p)->origin, E(p)->health));
 	// };
-	QCPP_LEAVE(); return;
 }
 #endif
 
@@ -323,7 +332,8 @@ void AD_Test (float request)
 // vr_ad_bridge_test.qc:119
 float AD_TestWaiting (int e)
 {
-	QCPP_ENTERF(19485, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::AD_TestWaiting, 2);
 	float t0, t1;
 	int t2 = I(86617); // (read before written on a path: the VM's slot)
 	// return AD_Run(e) && !(e.flags & FL_MONSTER) && (e.use == ad_monster_spawn || e.use == ad_monster_spawndelay);
@@ -343,64 +353,68 @@ float AD_TestWaiting (int e)
 		}
 		t1 = t1 || QF(t2);
 	}
-	return QRET(t0 && t1);
+	return t0 && t1;
 }
 #endif
 
 // vr_ad_bridge_test.qc:127
 float AD_HasMelee (int e)
 {
-	QCPP_ENTERF(19486, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::AD_HasMelee, 2);
 	float t0;
 	// return AD_Run(e) && e.ad_th_melee;
 	t0 = qc::AD_Run(e);
-	return QRET(t0 && QF(E(e)->ad_th_melee));
+	return t0 && QF(E(e)->ad_th_melee);
 }
 
 // vr_ad_bridge_test.qc:133
 float AD_HasMissile (int e)
 {
-	QCPP_ENTERF(19487, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::AD_HasMissile, 2);
 	float t0;
 	// return AD_Run(e) && e.ad_th_missile;
 	t0 = qc::AD_Run(e);
-	return QRET(t0 && QF(E(e)->ad_th_missile));
+	return t0 && QF(E(e)->ad_th_missile);
 }
 
 // vr_ad_bridge_test.qc:139
 float AD_IsBoss (int e)
 {
-	QCPP_ENTERF(19488, 2);
+	const FnFrame frame (fnum::AD_IsBoss, 2);
 	float t0;
 	// return AD_Run(e) && e.ad_bossflag;
 	t0 = qc::AD_Run(e);
-	return QRET(t0 && E(e)->ad_bossflag);
+	return t0 && E(e)->ad_bossflag;
 }
 
 #ifdef QVR_TESTS
 // vr_ad_bridge_test.qc:146
 float AD_TestWake (int p)
 {
-	QCPP_ENTERF(19489, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::AD_TestWake, 2);
+	const Ent self = game::self ();
 	float t0;
 	int t1 = I(86613); // (read before written on a path: the VM's slot)
 	// if(!AD_Run(self) || !self.ad_th_run)
 	t0 = !qc::AD_Run(G->self);
 	if (!QI(t0))
 	{
-		t1 = QI(!(E(G->self)->ad_th_run));
+		t1 = QI(!(self->ad_th_run));
 	}
 	if (t0 || QF(t1))
 	{
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// self.enemy = p;
-	QSETI(G->self, fld::enemy, 619585, p);
+	self.set (&qfields::enemy, p);
 	// ad_FoundTarget();
 	qc::ad_FoundTarget();
 	// return TRUE;
-	return QRET(G->TRUE_);
+	return G->TRUE_;
 }
 #endif
 } // namespace qc

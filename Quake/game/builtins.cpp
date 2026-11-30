@@ -3,6 +3,7 @@
 #include "game_rt.h"
 #include "decls/base.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -18,6 +19,16 @@ constexpr int ragdollgrab = 155;
 constexpr int ragdollguard = 167;
 constexpr int ragdollstagger = 169;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int ragdolltug = 156;
+constexpr int ragdollgrabreach = 157;
+constexpr int ragdollthrow = 158;
+constexpr int ragdollaim = 168;
+constexpr int ragdollpace = 171;
+} // namespace fnum
+using game::FnFrame;
 } // namespace
 
 namespace qc
@@ -26,36 +37,41 @@ namespace qc
 // builtins.qc:456
 float ragdolltug (int e, int player, float hand, float what, glm::vec3 grip, float strength, float force)
 {
-	QCPP_ENTERF(156, 9);
-	return QRET(QBUILTINF(qb::ragdollgrab, e, player, hand, what + 1.0f, grip, strength, force));
+	QCPP_VM ();
+	const FnFrame frame (fnum::ragdolltug, 9);
+	return QBUILTINF(qb::ragdollgrab, e, player, hand, what + 1.0f, grip, strength, force);
 }
 
 // builtins.qc:463
 float ragdollgrabreach (int e, int player, float hand, glm::vec3 target, float reach, float avoidPart, glm::vec3 aim)
 {
-	QCPP_ENTERF(157, 9);
-	return QRET(QBUILTINF(qb::ragdollgrab, e, player, hand, -1.0f, target, reach, avoidPart, aim));
+	QCPP_VM ();
+	const FnFrame frame (fnum::ragdollgrabreach, 9);
+	return QBUILTINF(qb::ragdollgrab, e, player, hand, -1.0f, target, reach, avoidPart, aim);
 }
 
 // builtins.qc:468
 float ragdollthrow (int e, int player, glm::vec3 vel)
 {
-	QCPP_ENTERF(158, 8);
-	return QRET(QBUILTINF(qb::ragdollgrab, e, player, 0.0f, -2.0f, vel, 0.0f, 0.0f));
+	QCPP_VM ();
+	const FnFrame frame (fnum::ragdollthrow, 8);
+	return QBUILTINF(qb::ragdollgrab, e, player, 0.0f, -2.0f, vel, 0.0f, 0.0f);
 }
 
 // builtins.qc:529
 float ragdollaim (int e, glm::vec3 at, float hold, glm::vec3 grip, float strength, glm::vec3 barrel, glm::vec3 look)
 {
-	QCPP_ENTERF(168, 8);
-	return QRET(QBUILTINF(qb::ragdollguard, e, at, hold, grip, strength, barrel, look));
+	QCPP_VM ();
+	const FnFrame frame (fnum::ragdollaim, 8);
+	return QBUILTINF(qb::ragdollguard, e, at, hold, grip, strength, barrel, look);
 }
 
 // builtins.qc:543
 float ragdollpace (int e, float stagger, float rise)
 {
-	QCPP_ENTERF(171, 8);
-	return QRET(QBUILTINF(qb::ragdollstagger, e, glm::vec3(0.0f, 0.0f, 0.0f), stagger, rise, 0.0f, 0.0f, 4.0f));
+	QCPP_VM ();
+	const FnFrame frame (fnum::ragdollpace, 8);
+	return QBUILTINF(qb::ragdollstagger, e, glm::vec3(0.0f, 0.0f, 0.0f), stagger, rise, 0.0f, 0.0f, 4.0f);
 }
 } // namespace qc
 

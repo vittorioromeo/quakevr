@@ -5,6 +5,7 @@
 #include "decls/base.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -13,24 +14,30 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int sounds = 100;
-constexpr int targetname = 91;
-constexpr int think1 = 520;
-constexpr int use = 43;
-constexpr int cnt = 519;
-constexpr int nextthink = 46;
-constexpr int enemy = 75;
-constexpr int think = 44;
-constexpr int count = 527;
-constexpr int wait = 511;
 constexpr int velocity_z = 18;
-constexpr int touch = 42;
-constexpr int distance = 539;
-constexpr int speed = 470;
 } // namespace fld
 namespace qb
 {
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int SPAWNFLAG_TRIGGER_SPAWN_use = 8474;
+constexpr int trigger_once_spawn = 8475;
+constexpr int trigger_multiple_spawn = 8476;
+constexpr int trigger_monsterjump_spawn = 8477;
+constexpr int relay_many_think = 8478;
+constexpr int relay_many_use = 8479;
+constexpr int trigger_relay_many = 8480;
+constexpr int trigger_skill_use = 8481;
+constexpr int target_setskill = 8482;
+constexpr int trigger_babyhop_touch = 8483;
+constexpr int trigger_babyhop = 8484;
+constexpr int trigger_babyboost_touch = 8485;
+constexpr int trigger_babyboost = 8486;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -39,90 +46,95 @@ namespace qc
 // honey_trigger.qc:2
 void SPAWNFLAG_TRIGGER_SPAWN_use ()
 {
-	QCPP_ENTERF(8474, 7);
+	QCPP_VM ();
+	const FnFrame frame (fnum::SPAWNFLAG_TRIGGER_SPAWN_use, 7);
 	// self.sounds = 0;
-	QSETF(G->self, fld::sounds, 400225, 0.0f);
+	game::self ().set (&qfields::sounds, 0.0f);
 	// self.targetname = "";
-	QSETI(G->self, fld::targetname, 400227, QSTR(53425, ""));
+	game::self ().set (&qfields::targetname, QSTR(53425, ""));
 	// SUB_DoLater(self.think1, 0.1);
 	qc::SUB_DoLater(QI(QF(E(G->self)->think1)), 0.100000001f);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // honey_trigger.qc:9
 void trigger_once_spawn ()
 {
-	QCPP_ENTERF(8475, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::trigger_once_spawn, 5);
+	const Ent self = game::self ();
 	// self.think1 = trigger_once;
-	QSETI(G->self, fld::think1, 400233, G->trigger_once);
+	self.set (&qfields::think1, G->trigger_once);
 	// self.use = SPAWNFLAG_TRIGGER_SPAWN_use;
-	QSETI(G->self, fld::use, 400235, G->SPAWNFLAG_TRIGGER_SPAWN_use);
+	self.set (&qfields::use, G->SPAWNFLAG_TRIGGER_SPAWN_use);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // honey_trigger.qc:15
 void trigger_multiple_spawn ()
 {
-	QCPP_ENTERF(8476, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::trigger_multiple_spawn, 5);
+	const Ent self = game::self ();
 	// self.think1 = trigger_multiple;
-	QSETI(G->self, fld::think1, 400238, G->trigger_multiple);
+	self.set (&qfields::think1, G->trigger_multiple);
 	// self.use = SPAWNFLAG_TRIGGER_SPAWN_use;
-	QSETI(G->self, fld::use, 400240, G->SPAWNFLAG_TRIGGER_SPAWN_use);
+	self.set (&qfields::use, G->SPAWNFLAG_TRIGGER_SPAWN_use);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // honey_trigger.qc:21
 void trigger_monsterjump_spawn ()
 {
-	QCPP_ENTERF(8477, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::trigger_monsterjump_spawn, 5);
+	const Ent self = game::self ();
 	// self.think1 = trigger_monsterjump;
-	QSETI(G->self, fld::think1, 400243, G->trigger_monsterjump);
+	self.set (&qfields::think1, G->trigger_monsterjump);
 	// self.use = SPAWNFLAG_TRIGGER_SPAWN_use;
-	QSETI(G->self, fld::use, 400245, G->SPAWNFLAG_TRIGGER_SPAWN_use);
+	self.set (&qfields::use, G->SPAWNFLAG_TRIGGER_SPAWN_use);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // honey_trigger.qc:27
 void relay_many_think ()
 {
-	QCPP_ENTERF(8478, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::relay_many_think, 2);
+	const Ent self = game::self ();
 	// activator = self.enemy;
-	G->activator = E(G->self)->enemy;
+	G->activator = self->enemy;
 	// SUB_UseTargets();
 	qc::SUB_UseTargets();
 	// self.cnt = self.cnt - 1;
-	QSETF(G->self, fld::cnt, 400252, E(G->self)->cnt - 1.0f);
+	self.set (&qfields::cnt, self->cnt - 1.0f);
 	// if(self.cnt > 0)
-	if (E(G->self)->cnt > 0.0f)
+	if (self->cnt > 0.0f)
 	{
 		// self.nextthink = time + self.wait;
-		QSETF(G->self, fld::nextthink, 400259, G->time + E(G->self)->wait);
+		self.set (&qfields::nextthink, G->time + self->wait);
 	}
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // honey_trigger.qc:38
 void relay_many_use ()
 {
-	QCPP_ENTERF(8479, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::relay_many_use, 3);
+	const Ent self = game::self ();
 	// if(self.cnt > 0) return;
-	if (E(G->self)->cnt > 0.0f)
+	if (self->cnt > 0.0f)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.enemy = activator;
-	QSETI(G->self, fld::enemy, 400266, G->activator);
+	self.set (&qfields::enemy, G->activator);
 	// self.cnt = self.count;
-	QSETF(G->self, fld::cnt, 400269, E(G->self)->count);
+	self.set (&qfields::cnt, self->count);
 	// relay_many_think();
 	qc::relay_many_think();
 	// }
-	QCPP_LEAVE(); return;
 }
 
 /*QUAKED trigger_relay_many (.5 .5 .5) (-8 -8 -8) (8 8 8)
@@ -131,106 +143,112 @@ This fixed size trigger cannot be touched, it can only be fired by other events.
 // honey_trigger.qc:49
 void trigger_relay_many ()
 {
-	QCPP_ENTERF(8480, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::trigger_relay_many, 6);
+	const Ent self = game::self ();
 	// self.use = relay_many_use;
-	QSETI(G->self, fld::use, 400273, G->relay_many_use);
+	self.set (&qfields::use, G->relay_many_use);
 	// self.think = relay_many_think;
-	QSETI(G->self, fld::think, 400275, G->relay_many_think);
+	self.set (&qfields::think, G->relay_many_think);
 	// if(!self.count) self.count = 3;
-	if (!QI(E(G->self)->count))
+	if (!QI(self->count))
 	{
-		QSETF(G->self, fld::count, 400279, 3.0f);
+		self.set (&qfields::count, 3.0f);
 	}
 	// if(!self.wait) self.wait = 1;
-	if (!QI(E(G->self)->wait))
+	if (!QI(self->wait))
 	{
-		QSETF(G->self, fld::wait, 400283, 1.0f);
+		self.set (&qfields::wait, 1.0f);
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // honey_trigger.qc:57
 void trigger_skill_use ()
 {
-	QCPP_ENTERF(8481, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::trigger_skill_use, 3);
+	const Ent self = game::self ();
 	// cvar_set ("skill", self.message);
-	F(OFS_PARM1) = QF(E(G->self)->message);
+	F(OFS_PARM1) = QF(self->message);
 	I(OFS_PARM0) = QSTR(51107, "skill");
 	QCPP_BUILTIN(400288, 2, 49); // cvar_set
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // honey_trigger.qc:62
 void target_setskill ()
 {
-	QCPP_ENTERF(8482, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::target_setskill, 3);
+	const Ent self = game::self ();
 	// self.use = trigger_skill_use;
-	QSETI(G->self, fld::use, 400290, G->trigger_skill_use);
+	self.set (&qfields::use, G->trigger_skill_use);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // honey_trigger.qc:67
 void trigger_babyhop_touch ()
 {
-	QCPP_ENTERF(8483, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::trigger_babyhop_touch, 3);
 	// if(other.classname != "monster_tarbaby")
 	if (QI(QCPP_SNE(E(G->other)->classname, QSTR(53521, "monster_tarbaby"))))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// other.velocity_z = other.velocity_z * -1;
 	QSETF(G->other, fld::velocity_z, 400299, E(G->other)->velocity.z * -1.0f);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // honey_trigger.qc:76
 void trigger_babyhop ()
 {
-	QCPP_ENTERF(8484, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::trigger_babyhop, 3);
+	const Ent self = game::self ();
 	// self.touch = trigger_babyhop_touch;
-	QSETI(G->self, fld::touch, 400302, G->trigger_babyhop_touch);
+	self.set (&qfields::touch, G->trigger_babyhop_touch);
 	// InitTrigger();
 	qc::InitTrigger();
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // honey_trigger.qc:82
 void trigger_babyboost_touch ()
 {
-	QCPP_ENTERF(8485, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::trigger_babyboost_touch, 3);
+	const Ent self = game::self ();
 	// if(other.classname != "monster_tarbaby")
 	if (QI(QCPP_SNE(E(G->other)->classname, QSTR(53521, "monster_tarbaby"))))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// other.distance = self.speed;
-	QSETF(G->other, fld::distance, 400311, E(G->self)->speed);
+	Ent (G->other).set (&qfields::distance, self->speed);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // honey_trigger.qc:91
 void trigger_babyboost ()
 {
-	QCPP_ENTERF(8486, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::trigger_babyboost, 2);
+	const Ent self = game::self ();
 	// if(!self.speed) self.speed = 500;
-	if (!QI(E(G->self)->speed))
+	if (!QI(self->speed))
 	{
-		QSETF(G->self, fld::speed, 400316, 500.0f);
+		self.set (&qfields::speed, 500.0f);
 	}
 	// InitTrigger();
 	qc::InitTrigger();
 	// self.touch = trigger_babyboost_touch;
-	QSETI(G->self, fld::touch, 400319, G->trigger_babyboost_touch);
+	self.set (&qfields::touch, G->trigger_babyboost_touch);
 	// }
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

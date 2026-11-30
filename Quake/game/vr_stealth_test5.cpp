@@ -6,6 +6,7 @@
 #include "decls/combat.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -17,9 +18,6 @@ namespace g
 namespace fld
 {
 constexpr int flags = 76;
-constexpr int stl_heard = 802;
-constexpr int stl_alert_time = 744;
-constexpr int velocity = 16;
 } // namespace fld
 namespace qb
 {
@@ -29,6 +27,20 @@ constexpr int sprintf = 65;
 constexpr int bprint = 21;
 constexpr int cvar_set = 49;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_STT5_Home = 2198;
+constexpr int VR_STT5_Yaw = 2199;
+constexpr int VR_STT5_Get = 2200;
+constexpr int VR_STT5_Find = 2201;
+constexpr int VR_STT5_Reset = 2202;
+constexpr int VR_STT5_State = 2203;
+constexpr int VR_STT5_Check = 2204;
+constexpr int VR_STT5_Frame = 2205;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -37,101 +49,103 @@ namespace qc
 // vr_stealth_test5.qc:22
 glm::vec3 VR_STT5_Home (float i)
 {
-	QCPP_ENTERF(2198, 2);
+	const FnFrame frame (fnum::VR_STT5_Home, 2);
 	// if(i == 0) { return '0 128 24'; }
 	if (i == 0.0f)
 	{
-		return QRET(glm::vec3(0.0f, 128.0f, 24.0f));
+		return glm::vec3(0.0f, 128.0f, 24.0f);
 	}
 	// if(i == 1) { return '-176 128 24'; }
 	if (i == 1.0f)
 	{
-		return QRET(glm::vec3(-176.0f, 128.0f, 24.0f));
+		return glm::vec3(-176.0f, 128.0f, 24.0f);
 	}
 	// if(i == 2) { return '-640 128 24'; }
 	if (i == 2.0f)
 	{
-		return QRET(glm::vec3(-640.0f, 128.0f, 24.0f));
+		return glm::vec3(-640.0f, 128.0f, 24.0f);
 	}
 	// if(i == 3) { return '0 320 24'; }
 	if (i == 3.0f)
 	{
-		return QRET(glm::vec3(0.0f, 320.0f, 24.0f));
+		return glm::vec3(0.0f, 320.0f, 24.0f);
 	}
 	// if(i == 4) { return '256 -96 24'; }
 	if (i == 4.0f)
 	{
-		return QRET(glm::vec3(256.0f, -96.0f, 24.0f));
+		return glm::vec3(256.0f, -96.0f, 24.0f);
 	}
 	// return '1152 232 24';
-	return QRET(glm::vec3(1152.0f, 232.0f, 24.0f));
+	return glm::vec3(1152.0f, 232.0f, 24.0f);
 }
 
 // vr_stealth_test5.qc:32
 float VR_STT5_Yaw (float i)
 {
-	QCPP_ENTERF(2199, 2);
+	const FnFrame frame (fnum::VR_STT5_Yaw, 2);
 	// if(i == 1) { return 180; }
 	if (i == 1.0f)
 	{
-		return QRET(180.0f);
+		return 180.0f;
 	}
 	// if(i == 3) { return 270; }
 	if (i == 3.0f)
 	{
-		return QRET(270.0f);
+		return 270.0f;
 	}
 	// if(i == 4) { return 90; }
 	if (i == 4.0f)
 	{
-		return QRET(90.0f);
+		return 90.0f;
 	}
 	// if(i == 5) { return 180; }
 	if (i == 5.0f)
 	{
-		return QRET(180.0f);
+		return 180.0f;
 	}
 	// return 0;
-	return QRET(0.0f);
+	return 0.0f;
 }
 
 // vr_stealth_test5.qc:41
 int VR_STT5_Get (float i)
 {
-	QCPP_ENTERF(2200, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_STT5_Get, 2);
 	// if(i == 0) { return stt5_v; }
 	if (i == 0.0f)
 	{
-		return QRET(G->stt5_v);
+		return G->stt5_v;
 	}
 	// if(i == 1) { return stt5_n; }
 	if (i == 1.0f)
 	{
-		return QRET(G->stt5_n);
+		return G->stt5_n;
 	}
 	// if(i == 2) { return stt5_s; }
 	if (i == 2.0f)
 	{
-		return QRET(G->stt5_s);
+		return G->stt5_s;
 	}
 	// if(i == 3) { return stt5_a; }
 	if (i == 3.0f)
 	{
-		return QRET(G->stt5_a);
+		return G->stt5_a;
 	}
 	// if(i == 4) { return stt5_w; }
 	if (i == 4.0f)
 	{
-		return QRET(G->stt5_w);
+		return G->stt5_w;
 	}
 	// return stt5_f;
-	return QRET(G->stt5_f);
+	return G->stt5_f;
 }
 
 // vr_stealth_test5.qc:52
 int VR_STT5_Find (glm::vec3 at)
 {
-	QCPP_ENTERF(2201, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_STT5_Find, 6);
 	float bd, d;
 	int best, e;
 	// entity best = world;
@@ -142,7 +156,7 @@ int VR_STT5_Find (glm::vec3 at)
 	e = QBUILTINI(qb::findflags, G->world, fld::flags, G->FL_MONSTER_);
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// float d = vlen(e.origin - at);
 		d = qbi::vlen(E(e)->origin - at);
@@ -158,20 +172,21 @@ int VR_STT5_Find (glm::vec3 at)
 		e = QBUILTINI(qb::findflags, e, fld::flags, G->FL_MONSTER_);
 	}
 	// return best;
-	return QRET(best);
+	return best;
 }
 
 // vr_stealth_test5.qc:69
 void VR_STT5_Reset ()
 {
-	QCPP_ENTERF(2202, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_STT5_Reset, 1);
 	float i;
 	int m;
 	// for(float i = 0; i < 6; i++)
 	i = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(i < 6.0f)) break;
 		// entity m = VR_STT5_Get(i);
 		m = qc::VR_STT5_Get(i);
@@ -182,14 +197,14 @@ void VR_STT5_Reset ()
 		F(OFS_RETURN) = qc::VR_STT5_Yaw(i);
 		qc::VR_STT2_Calm(m, F(OFS_RETURN));
 		// m.stl_heard = 0;
-		QSETF(m, fld::stl_heard, 173159, 0.0f);
+		Ent (m).set (&qfields::stl_heard, 0.0f);
 		// m.stl_alert_time = -100;
-		QSETF(m, fld::stl_alert_time, 173161, -100.0f);
+		Ent (m).set (&qfields::stl_alert_time, -100.0f);
 		// }
 		i = i + 1.0f;
 	}
 	// stt2_p.velocity = '0 0 0';
-	QSETV3(G->stt2_p, fld::velocity, 173165, glm::vec3(0.0f, 0.0f, 0.0f));
+	Ent (G->stt2_p).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// setorigin(stt2_p, stt5_booth);
 	QBUILTIN(qb::setorigin, G->stt2_p, G->stt5_booth);
 	// sight_entity = world;
@@ -197,19 +212,19 @@ void VR_STT5_Reset ()
 	// sight_entity_time = -100;
 	G->sight_entity_time = -100.0f;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_stealth_test5.qc:86
 float VR_STT5_State (int m)
 {
-	QCPP_ENTERF(2203, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_STT5_State, 3);
 	float t1 = F(80712); // (read before written on a path: the VM's slot)
 	int t0;
 	// if(m.enemy == stt2_p) { return 2; }
 	if (E(m)->enemy == G->stt2_p)
 	{
-		return QRET(2.0f);
+		return 2.0f;
 	}
 	// if(m.enemy == world && m.stl_state == STL_ALERT) { return 1; }
 	t0 = QI(E(m)->enemy == G->world);
@@ -219,21 +234,22 @@ float VR_STT5_State (int m)
 	}
 	if (QF(t0) && t1)
 	{
-		return QRET(1.0f);
+		return 1.0f;
 	}
 	// if(m.enemy == world) { return 0; }
 	if (E(m)->enemy == G->world)
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// return 3; // (after something else)
-	return QRET(3.0f);
+	return 3.0f;
 }
 
 // vr_stealth_test5.qc:95
 void VR_STT5_Check (int xScene, int xName, int m, float xWant)
 {
-	QCPP_ENTERF(2204, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_STT5_Check, 2);
 	float s, pass, off, t0, t1;
 	int info, ternary;
 	glm::vec3 cry, v0;
@@ -254,7 +270,7 @@ void VR_STT5_Check (int xScene, int xName, int m, float xWant)
 		// bprint(sprintf("stealthtest:   alarm_%s_%s (info) %s\n", xScene, xName, info));
 		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(56260, "stealthtest:   alarm_%s_%s (info) %s\n"), xScene, xName, info));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// float pass = (xWant == 4) ? (s == 1 || s == 2) : (s == xWant);
 	if (xWant == 4.0f)
@@ -281,13 +297,13 @@ void VR_STT5_Check (int xScene, int xName, int m, float xWant)
 	// VR_STT2_Report(sprintf("alarm_%s_%s", xScene, xName), pass, info);
 	qc::VR_STT2_Report(QI(QBUILTINF(qb::sprintf, QSTR(56262, "alarm_%s_%s"), xScene, xName)), pass, info);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_stealth_test5.qc:117
 void VR_STT5_Frame ()
 {
-	QCPP_ENTERF(2205, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_STT5_Frame, 4);
 	float t, t0;
 	int p, sc, ternary, ternary_77503;
 	// entity p = stt2_p;
@@ -323,7 +339,7 @@ void VR_STT5_Frame ()
 			// VR_STT2_End();
 			qc::VR_STT2_End();
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// cvar_set("vr_stealth_light_force", "0");
 		QBUILTIN(qb::cvar_set, QSTR(53221, "vr_stealth_light_force"), QSTR(53525, "0"));
@@ -334,7 +350,7 @@ void VR_STT5_Frame ()
 		// VR_STT2_Stage(1);
 		qc::VR_STT2_Stage(1.0f);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(stt2_stage == 1 && t >= 0.5)
 	if ((G->stt2_stage == 1.0f) && (t >= 0.5f))
@@ -360,7 +376,7 @@ void VR_STT5_Frame ()
 		}
 		qc::VR_STT2_Stage(2.0f);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(stt2_stage == 2 && t >= 1.5)
 	if ((G->stt2_stage == 2.0f) && (t >= 1.5f))
@@ -423,7 +439,7 @@ void VR_STT5_Frame ()
 			// VR_STT2_End();
 			qc::VR_STT2_End();
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_STT5_Reset();
 		qc::VR_STT5_Reset();
@@ -431,7 +447,6 @@ void VR_STT5_Frame ()
 		qc::VR_STT2_Stage(1.0f);
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

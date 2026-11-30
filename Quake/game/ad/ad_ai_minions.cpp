@@ -8,6 +8,7 @@
 #include "decls/ad_mon_voreling.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -16,36 +17,7 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int ad_minion_active = 3581;
-constexpr int ad_minion_count = 3855;
-constexpr int ad_minion_trigger = 3857;
-constexpr int ad_minion_maxcount = 3856;
-constexpr int ad_minion_maxtrigger = 3858;
-constexpr int ad_minion_baseattack = 3854;
-constexpr int ad_minion_throwspeed = 3860;
-constexpr int ad_minion_throwextra = 3861;
-constexpr int ad_minion_throwside = 3862;
-constexpr int aflag = 517;
-constexpr int ad_minion_test = 3863;
-constexpr int movetype = 8;
-constexpr int solid = 9;
-constexpr int frame = 30;
-constexpr int skin = 31;
-constexpr int flags = 76;
-constexpr int touch = 42;
-constexpr int ad_gib1mdl = 3781;
-constexpr int ad_gib1frame = 3791;
-constexpr int max_health = 79;
-constexpr int think = 44;
-constexpr int nextthink = 46;
-constexpr int ad_gibbed = 3232;
-constexpr int ad_attack_finished = 3034;
-constexpr int state = 529;
-constexpr int takedamage = 59;
-constexpr int velocity = 16;
-constexpr int oldorigin = 13;
 constexpr int origin_z = 12;
-constexpr int origin = 10;
 } // namespace fld
 namespace qb
 {
@@ -59,6 +31,23 @@ constexpr int droptofloor = 30;
 constexpr int traceline = 15;
 constexpr int makevectors = 2;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int ad_setup_minionsupport = 10206;
+constexpr int ad_update_minioncount = 10207;
+constexpr int ad_query_minionactive = 10208;
+constexpr int ad_delete_minionspace = 10209;
+constexpr int ad_touch_minionspace = 10210;
+constexpr int ad_setup_minionspace = 10211;
+constexpr int ad_test_minionspace = 10212;
+constexpr int ad_find_minionspace = 10213;
+constexpr int ad_Explode_Egg = 10214;
+constexpr int ad_Hatch_Egg = 10215;
+constexpr int ad_Create_Egg = 10216;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -67,79 +56,81 @@ namespace qc
 // ad/ad_ai_minions.qc:35
 void ad_setup_minionsupport ()
 {
-	QCPP_ENTERF(10206, 8);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_setup_minionsupport, 8);
+	const Ent self = game::self ();
 	// self.ad_minion_active = ad_TRUE;
-	QSETF(G->self, fld::ad_minion_active, 473053, G->TRUE_);
+	self.set (&qfields::ad_minion_active, G->TRUE_);
 	// self.ad_minion_count = 0;
-	QSETF(G->self, fld::ad_minion_count, 473055, 0.0f);
+	self.set (&qfields::ad_minion_count, 0.0f);
 	// self.ad_minion_trigger = 0;
-	QSETF(G->self, fld::ad_minion_trigger, 473057, 0.0f);
+	self.set (&qfields::ad_minion_trigger, 0.0f);
 	// if (!self.ad_minion_maxcount) self.ad_minion_maxcount = ad_MIN_MAXACTIVE;
-	if (!QI(E(G->self)->ad_minion_maxcount))
+	if (!QI(self->ad_minion_maxcount))
 	{
-		QSETF(G->self, fld::ad_minion_maxcount, 473061, G->AID_LAVA_NAILS_);
+		self.set (&qfields::ad_minion_maxcount, G->AID_LAVA_NAILS_);
 	}
 	// if (!self.ad_minion_maxtrigger) self.ad_minion_maxtrigger = ad_MIN_MAXTRIGGER;
-	if (!QI(E(G->self)->ad_minion_maxtrigger))
+	if (!QI(self->ad_minion_maxtrigger))
 	{
-		QSETF(G->self, fld::ad_minion_maxtrigger, 473065, G->AID_LAVA_NAILS_);
+		self.set (&qfields::ad_minion_maxtrigger, G->AID_LAVA_NAILS_);
 	}
 	// if (!self.ad_minion_baseattack) self.ad_minion_baseattack = ad_TRUE;
-	if (!QI(E(G->self)->ad_minion_baseattack))
+	if (!QI(self->ad_minion_baseattack))
 	{
-		QSETF(G->self, fld::ad_minion_baseattack, 473069, G->TRUE_);
+		self.set (&qfields::ad_minion_baseattack, G->TRUE_);
 	}
 	// if (!self.ad_minion_throwspeed) self.ad_minion_throwspeed = ad_MIN_THROWSPD;
-	if (!QI(E(G->self)->ad_minion_throwspeed))
+	if (!QI(self->ad_minion_throwspeed))
 	{
-		QSETF(G->self, fld::ad_minion_throwspeed, 473073, G->MAX_CHARMER_DISTANCE_);
+		self.set (&qfields::ad_minion_throwspeed, G->MAX_CHARMER_DISTANCE_);
 	}
 	// if (!self.ad_minion_throwextra) self.ad_minion_throwextra = ad_MIN_THROWRND;
-	if (!QI(E(G->self)->ad_minion_throwextra))
+	if (!QI(self->ad_minion_throwextra))
 	{
-		QSETF(G->self, fld::ad_minion_throwextra, 473077, G->MG3_BASE_HEALTH_);
+		self.set (&qfields::ad_minion_throwextra, G->MG3_BASE_HEALTH_);
 	}
 	// if (!self.ad_minion_throwside) self.ad_minion_throwside = ad_MIN_THROWSIDE;
-	if (!QI(E(G->self)->ad_minion_throwside))
+	if (!QI(self->ad_minion_throwside))
 	{
-		QSETF(G->self, fld::ad_minion_throwside, 473081, G->MG3_BASE_HEALTH_);
+		self.set (&qfields::ad_minion_throwside, G->MG3_BASE_HEALTH_);
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_ai_minions.qc:56
 void ad_update_minioncount (int ad_msource, float ad_countupd)
 {
-	QCPP_ENTERF(10207, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_update_minioncount, 2);
 	// if (!ad_msource.ad_minion_active) return;
 	if (!QI(E(ad_msource)->ad_minion_active))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// ad_msource.ad_minion_count = ad_msource.ad_minion_count + ad_countupd;
-	QSETF(ad_msource, fld::ad_minion_count, 473089, E(ad_msource)->ad_minion_count + ad_countupd);
+	Ent (ad_msource).set (&qfields::ad_minion_count, E(ad_msource)->ad_minion_count + ad_countupd);
 	// if (ad_msource.ad_minion_count < 0) ad_msource.ad_minion_count = 0;
 	if (E(ad_msource)->ad_minion_count < 0.0f)
 	{
-		QSETF(ad_msource, fld::ad_minion_count, 473094, 0.0f);
+		Ent (ad_msource).set (&qfields::ad_minion_count, 0.0f);
 	}
 	// if (ad_msource.ad_minion_count > ad_msource.ad_minion_maxcount)
 	if (E(ad_msource)->ad_minion_count > E(ad_msource)->ad_minion_maxcount)
 	{
 		// ad_msource.ad_minion_count = ad_msource.ad_minion_maxcount;
-		QSETF(ad_msource, fld::ad_minion_count, 473101, E(ad_msource)->ad_minion_maxcount);
+		Ent (ad_msource).set (&qfields::ad_minion_count, E(ad_msource)->ad_minion_maxcount);
 	}
 	// if (ad_countupd > 0) {
 	if (ad_countupd > 0.0f)
 	{
 		// ad_msource.ad_minion_trigger = ad_msource.ad_minion_trigger + ad_countupd;
-		QSETF(ad_msource, fld::ad_minion_trigger, 473107, E(ad_msource)->ad_minion_trigger + ad_countupd);
+		Ent (ad_msource).set (&qfields::ad_minion_trigger, E(ad_msource)->ad_minion_trigger + ad_countupd);
 		// if (ad_msource.ad_minion_trigger >= ad_msource.ad_minion_maxtrigger) {
 		if (E(ad_msource)->ad_minion_trigger >= E(ad_msource)->ad_minion_maxtrigger)
 		{
 			// ad_msource.ad_minion_trigger = 0;
-			QSETF(ad_msource, fld::ad_minion_trigger, 473113, 0.0f);
+			Ent (ad_msource).set (&qfields::ad_minion_trigger, 0.0f);
 			// if (ad_msource.ad_miniontarget != "") {
 			if (QI(QCPP_SNE(E(ad_msource)->ad_miniontarget, QSTR(53425, ""))))
 			{
@@ -149,147 +140,153 @@ void ad_update_minioncount (int ad_msource, float ad_countupd)
 			// };
 		}
 	}
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_ai_minions.qc:81
 float ad_query_minionactive (int ad_msource)
 {
-	QCPP_ENTERF(10208, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_query_minionactive, 2);
 	// if (!ad_msource.ad_minion_active) return ad_NEGATIVE;
 	if (!QI(E(ad_msource)->ad_minion_active))
 	{
-		return QRET(G->MGH_HORDE_SQUAD_CAT_ERROR_);
+		return G->MGH_HORDE_SQUAD_CAT_ERROR_;
 	}
 	// if (ad_msource.ad_minion_count < ad_msource.ad_minion_maxcount) return ad_TRUE;
 	if (E(ad_msource)->ad_minion_count < E(ad_msource)->ad_minion_maxcount)
 	{
-		return QRET(G->TRUE_);
+		return G->TRUE_;
 	}
 	// else return ad_FALSE;
-	return QRET(0.0f);
+	return 0.0f;
 }
 
 // ad/ad_ai_minions.qc:93
 void ad_delete_minionspace ()
 {
-	QCPP_ENTERF(10209, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_delete_minionspace, 2);
+	const Ent self = game::self ();
 	// void() ad_delete_minionspace = { if (self.ad_minion_test) ad_entity_remove(self.ad_minion_test,0.1); }
-	if (E(G->self)->ad_minion_test)
+	if (self->ad_minion_test)
 	{
-		qc::ad_entity_remove(QI(QF(E(G->self)->ad_minion_test)), 0.100000001f);
+		qc::ad_entity_remove(QI(QF(self->ad_minion_test)), 0.100000001f);
 	}
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_ai_minions.qc:94
 void ad_touch_minionspace ()
 {
-	QCPP_ENTERF(10210, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_touch_minionspace, 4);
+	const Ent self = game::self ();
 	// void() ad_touch_minionspace = { if (other.flags & ad_FL_CLIENT) self.aflag = ad_TRUE; };
 	if ((float)((int)E(G->other)->flags & (int)G->FL_CLIENT_) != 0.0f)
 	{
-		QSETF(G->self, fld::aflag, 473141, G->TRUE_);
+		self.set (&qfields::aflag, G->TRUE_);
 	}
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_ai_minions.qc:100
 void ad_setup_minionspace (glm::vec3 ad_org, glm::vec3 ad_minspace, glm::vec3 ad_maxspace)
 {
-	QCPP_ENTERF(10211, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_setup_minionspace, 2);
+	const Ent self = game::self ();
 	int t0;
 	// if (!self.ad_minion_test) self.ad_minion_test = spawn();
-	if (!E(G->self)->ad_minion_test)
+	if (!self->ad_minion_test)
 	{
 		QBUILTIN(qb::spawn);
-		QSETI(G->self, fld::ad_minion_test, 473147, I(OFS_RETURN));
+		self.set (&qfields::ad_minion_test, I(OFS_RETURN));
 	}
 	// self.ad_minion_test.movetype = ad_MOVETYPE_NONE;
-	QSETF(E(G->self)->ad_minion_test, fld::movetype, 473150, 0.0f);
+	Ent (self->ad_minion_test).set (&qfields::movetype, 0.0f);
 	// self.ad_minion_test.solid = ad_SOLID_TRIGGER;
-	QSETF(E(G->self)->ad_minion_test, fld::solid, 473153, G->TRUE_);
+	Ent (self->ad_minion_test).set (&qfields::solid, G->TRUE_);
 	// setmodel(self.ad_minion_test, ad_MODEL_EMPTY);
-	QBUILTIN(qb::setmodel, QF(E(G->self)->ad_minion_test), G->ad_MODEL_EMPTY);
+	QBUILTIN(qb::setmodel, QF(self->ad_minion_test), G->ad_MODEL_EMPTY);
 	// self.ad_minion_test.skin = self.ad_minion_test.frame = 0;
-	t0 = E(G->self)->ad_minion_test;
-	QSETF(E(G->self)->ad_minion_test, fld::frame, 473160, 0.0f);
-	QSETF(t0, fld::skin, 473162, 0.0f);
+	t0 = self->ad_minion_test;
+	Ent (self->ad_minion_test).set (&qfields::frame, 0.0f);
+	Ent (t0).set (&qfields::skin, 0.0f);
 	// self.ad_minion_test.flags = 0;
-	QSETF(E(G->self)->ad_minion_test, fld::flags, 473165, 0.0f);
+	Ent (self->ad_minion_test).set (&qfields::flags, 0.0f);
 	// setorigin(self.ad_minion_test, ad_org);
-	QBUILTIN(qb::setorigin, QF(E(G->self)->ad_minion_test), ad_org);
+	QBUILTIN(qb::setorigin, QF(self->ad_minion_test), ad_org);
 	// setsize (self.ad_minion_test, ad_minspace, ad_maxspace);
-	QBUILTIN(qb::setsize, QF(E(G->self)->ad_minion_test), ad_minspace, ad_maxspace);
+	QBUILTIN(qb::setsize, QF(self->ad_minion_test), ad_minspace, ad_maxspace);
 	// self.ad_minion_test.touch = ad_touch_minionspace;
-	QSETI(E(G->self)->ad_minion_test, fld::touch, 473175, G->ad_touch_minionspace);
+	Ent (self->ad_minion_test).set (&qfields::touch, G->ad_touch_minionspace);
 	// self.ad_minion_test.aflag = ad_FALSE;
-	QSETF(E(G->self)->ad_minion_test, fld::aflag, 473178, 0.0f);
+	Ent (self->ad_minion_test).set (&qfields::aflag, 0.0f);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_ai_minions.qc:119
 float ad_test_minionspace ()
 {
-	QCPP_ENTERF(10212, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_test_minionspace, 2);
+	const Ent self = game::self ();
 	// if (!self.ad_minion_test) return ad_FALSE;
-	if (!E(G->self)->ad_minion_test)
+	if (!self->ad_minion_test)
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if (pointcontents(self.ad_minion_test.origin) != ad_CONTENT_EMPTY) return ad_FALSE;
-	QBUILTIN(qb::pointcontents, E(E(G->self)->ad_minion_test)->origin);
+	QBUILTIN(qb::pointcontents, E(self->ad_minion_test)->origin);
 	if (F(OFS_RETURN) != G->MGH_HORDE_SQUAD_CAT_ERROR_)
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if (pointcontents(self.ad_minion_test.origin+'-16 -16 -24') != ad_CONTENT_EMPTY) return ad_FALSE;
-	QBUILTIN(qb::pointcontents, E(E(G->self)->ad_minion_test)->origin + glm::vec3(-16.0f, -16.0f, -24.0f));
+	QBUILTIN(qb::pointcontents, E(self->ad_minion_test)->origin + glm::vec3(-16.0f, -16.0f, -24.0f));
 	if (F(OFS_RETURN) != G->MGH_HORDE_SQUAD_CAT_ERROR_)
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if (pointcontents(self.ad_minion_test.origin+'16 16 40') != ad_CONTENT_EMPTY) return ad_FALSE;
-	QBUILTIN(qb::pointcontents, E(E(G->self)->ad_minion_test)->origin + glm::vec3(16.0f, 16.0f, 40.0f));
+	QBUILTIN(qb::pointcontents, E(self->ad_minion_test)->origin + glm::vec3(16.0f, 16.0f, 40.0f));
 	if (F(OFS_RETURN) != G->MGH_HORDE_SQUAD_CAT_ERROR_)
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// self.ad_minion_test.touch = ad_SUB_Null;
-	QSETI(E(G->self)->ad_minion_test, fld::touch, 473205, G->ad_SUB_Null);
+	Ent (self->ad_minion_test).set (&qfields::touch, G->ad_SUB_Null);
 	// if (self.ad_minion_test.aflag == ad_TRUE) return ad_FALSE;
-	if (E(E(G->self)->ad_minion_test)->aflag == G->TRUE_)
+	if (E(self->ad_minion_test)->aflag == G->TRUE_)
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// else return ad_TRUE;
-	return QRET(G->TRUE_);
+	return G->TRUE_;
 }
 
 // ad/ad_ai_minions.qc:138
 float ad_find_minionspace (glm::vec3 ad_org)
 {
-	QCPP_ENTERF(10213, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_find_minionspace, 2);
 	float ad_foundclient;
 	int ad_minstuff;
 	// if (pointcontents(ad_org) != ad_CONTENT_EMPTY) return ad_FALSE;
 	QBUILTIN(qb::pointcontents, ad_org);
 	if (F(OFS_RETURN) != G->MGH_HORDE_SQUAD_CAT_ERROR_)
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if (pointcontents(ad_org+'-16 -16 -24') != ad_CONTENT_EMPTY) return ad_FALSE;
 	QBUILTIN(qb::pointcontents, ad_org + glm::vec3(-16.0f, -16.0f, -24.0f));
 	if (F(OFS_RETURN) != G->MGH_HORDE_SQUAD_CAT_ERROR_)
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if (pointcontents(ad_org+'16 16 40') != ad_CONTENT_EMPTY) return ad_FALSE;
 	QBUILTIN(qb::pointcontents, ad_org + glm::vec3(16.0f, 16.0f, 40.0f));
 	if (F(OFS_RETURN) != G->MGH_HORDE_SQUAD_CAT_ERROR_)
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// ad_foundclient = ad_TRUE;
 	ad_foundclient = G->TRUE_;
@@ -298,7 +295,7 @@ float ad_find_minionspace (glm::vec3 ad_org)
 	// while (ad_minstuff) {
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!ad_minstuff) break;
 		// if (ad_minstuff.flags & ad_FL_CLIENT) {
 		if ((float)((int)E(ad_minstuff)->flags & (int)G->FL_CLIENT_) != 0.0f)
@@ -313,184 +310,187 @@ float ad_find_minionspace (glm::vec3 ad_org)
 	}
 	// }
 	// return ad_foundclient;
-	return QRET(ad_foundclient);
+	return ad_foundclient;
 }
 
 // ad/ad_ai_minions.qc:173
 void ad_Explode_Egg ()
 {
-	QCPP_ENTERF(10214, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_Explode_Egg, 3);
+	const Ent self = game::self ();
 	float t0;
 	// setmodel (self, "");
 	QBUILTIN(qb::setmodel, G->self, QSTR(53425, ""));
 	// if (self.ad_classgroup == ad_CT_MONWRAITH) self.ad_gib1mdl = ad_MODEL_PROJ_WSHELL;
-	if (E(G->self)->ad_classgroup == G->ad_CT_MONWRAITH)
+	if (self->ad_classgroup == G->ad_CT_MONWRAITH)
 	{
-		QSETI(G->self, fld::ad_gib1mdl, 473249, G->ad_MODEL_PROJ_WSHELL);
+		self.set (&qfields::ad_gib1mdl, G->ad_MODEL_PROJ_WSHELL);
 		// else if (self.ad_classgroup == ad_CT_MONSHAL) self.ad_gib1mdl = ad_MODEL_PROJ_SSHELL;
 	}
-	else if (E(G->self)->ad_classgroup == G->ad_CT_MONSHAL)
+	else if (self->ad_classgroup == G->ad_CT_MONSHAL)
 	{
-		QSETI(G->self, fld::ad_gib1mdl, 473255, G->ad_MODEL_PROJ_SSHELL);
+		self.set (&qfields::ad_gib1mdl, G->ad_MODEL_PROJ_SSHELL);
 	}
 	// self.ad_gib1frame = 9;
-	QSETF(G->self, fld::ad_gib1frame, 473257, 9.0f);
+	self.set (&qfields::ad_gib1frame, 9.0f);
 	// self.max_health = ad_MON_GIBFOUNTAIN;
-	QSETF(G->self, fld::max_health, 473259, G->CONTENT_WATER_);
+	self.set (&qfields::max_health, G->CONTENT_WATER_);
 	// ad_ThrowGib(11,rint(2+random()*4));
 	t0 = qbi::random() * 4.0f;
 	F(OFS_RETURN) = qbi::rint(2.0f + t0);
 	qc::ad_ThrowGib(11.0f, F(OFS_RETURN));
 	// self.think = ad_SUB_Remove;
-	QSETI(G->self, fld::think, 473268, G->ad_SUB_Remove);
+	self.set (&qfields::think, G->ad_SUB_Remove);
 	// self.nextthink = time + 0.1;
-	QSETF(G->self, fld::nextthink, 473271, G->time + 0.100000001f);
+	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_ai_minions.qc:192
 void ad_Hatch_Egg ()
 {
-	QCPP_ENTERF(10215, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_Hatch_Egg, 3);
+	const Ent self = game::self ();
 	float t0;
 	int t1;
 	// if (self.state == ad_STATE_DISABLED) return;
-	if (E(G->self)->state == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+	if (self->state == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.ad_touchedvoid) return;
-	if (E(G->self)->ad_touchedvoid != 0.0f)
+	if (self->ad_touchedvoid != 0.0f)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (!self.ad_gibbed) {
-	if (!QI(E(G->self)->ad_gibbed))
+	if (!QI(self->ad_gibbed))
 	{
 		// self.ad_gibbed = ad_TRUE;
-		QSETF(G->self, fld::ad_gibbed, 473284, G->TRUE_);
+		self.set (&qfields::ad_gibbed, G->TRUE_);
 		// self.ad_attack_finished = time + 6;
-		QSETF(G->self, fld::ad_attack_finished, 473287, G->time + 6.0f);
+		self.set (&qfields::ad_attack_finished, G->time + 6.0f);
 	}
 	// if (self.ad_attack_finished < time) {
-	if (E(G->self)->ad_attack_finished < G->time)
+	if (self->ad_attack_finished < G->time)
 	{
 		// self.state = ad_STATE_DISABLED;
-		QSETF(G->self, fld::state, 473292, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		self.set (&qfields::state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// self.think = ad_Explode_Egg;
-		QSETI(G->self, fld::think, 473294, G->ad_Explode_Egg);
+		self.set (&qfields::think, G->ad_Explode_Egg);
 		// self.nextthink = time + 0.1;
-		QSETF(G->self, fld::nextthink, 473297, G->time + 0.100000001f);
+		self.set (&qfields::nextthink, G->time + 0.100000001f);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.touch = ad_SUB_Null;
-	QSETI(G->self, fld::touch, 473300, G->ad_SUB_Null);
+	self.set (&qfields::touch, G->ad_SUB_Null);
 	// self.movetype = ad_MOVETYPE_NONE;
-	QSETF(G->self, fld::movetype, 473302, 0.0f);
+	self.set (&qfields::movetype, 0.0f);
 	// self.takedamage = ad_DAMAGE_NO;
-	QSETF(G->self, fld::takedamage, 473304, 0.0f);
+	self.set (&qfields::takedamage, 0.0f);
 	// self.velocity = '0 0 0';
-	QSETV3(G->self, fld::velocity, 473306, glm::vec3(0.0f, 0.0f, 0.0f));
+	self.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// setsize (self, ad_VEC_HULLT_MIN, ad_VEC_HULLT_MAX);
 	QBUILTIN(qb::setsize, G->self, G->ad_VEC_HULLT_MIN, G->ad_VEC_HULLT_MAX);
 	// self.solid = ad_SOLID_SLIDEBOX;
-	QSETF(G->self, fld::solid, 473312, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// self.movetype = ad_MOVETYPE_TOSS;
-	QSETF(G->self, fld::movetype, 473314, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	self.set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	// self.oldorigin = self.origin;
-	QSETV3(G->self, fld::oldorigin, 473317, E(G->self)->origin);
+	self.set (&qfields::oldorigin, self->origin);
 	// self.origin_z = self.origin_z + 8;
 	t1 = QCPP_ADDRESS(G->self, fld::origin_z, 473321);
-	QCPP_STOREP(t1, QI(E(G->self)->origin.z + 8.0f));
+	QCPP_STOREP(t1, QI(self->origin.z + 8.0f));
 	// droptofloor();
 	QBUILTIN(qb::droptofloor);
 	// if (!ad_walkmove(0,0) || pointcontents(self.origin) == ad_CONTENT_SOLID) {
 	t0 = !qc::ad_walkmove(0.0f, 0.0f);
 	if (!QI(t0))
 	{
-		QBUILTIN(qb::pointcontents, E(G->self)->origin);
+		QBUILTIN(qb::pointcontents, self->origin);
 		t1 = QI(F(OFS_RETURN) == G->CONTENT_SOLID_);
 	}
 	if (t0 || QF(t1))
 	{
 		// self.origin = self.oldorigin;
-		QSETV3(G->self, fld::origin, 473335, E(G->self)->oldorigin);
+		self.set (&qfields::origin, self->oldorigin);
 		// self.think = ad_Hatch_Egg;
-		QSETI(G->self, fld::think, 473337, G->ad_Hatch_Egg);
+		self.set (&qfields::think, G->ad_Hatch_Egg);
 		// self.nextthink = time + 1 + random();
 		t0 = G->time + 1.0f;
 		t0 = t0 + qbi::random();
-		QSETF(G->self, fld::nextthink, 473342, t0);
+		self.set (&qfields::nextthink, t0);
 		// self.solid = ad_SOLID_NOT;  // turn off again
-		QSETF(G->self, fld::solid, 473344, 0.0f);
+		self.set (&qfields::solid, 0.0f);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.state = ad_STATE_DISABLED;
-	QSETF(G->self, fld::state, 473347, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// traceline (self.origin+'0 0 128', self.origin-'0 0 256', ad_TRUE, world);
-	QBUILTIN(qb::traceline, E(G->self)->origin + glm::vec3(0.0f, 0.0f, 128.0f), E(G->self)->origin - glm::vec3(0.0f, 0.0f, 256.0f), G->TRUE_, G->world);
+	QBUILTIN(qb::traceline, self->origin + glm::vec3(0.0f, 0.0f, 128.0f), self->origin - glm::vec3(0.0f, 0.0f, 256.0f), G->TRUE_, G->world);
 	// self.oldorigin = trace_endpos + '0 0 32';
-	QSETV3(G->self, fld::oldorigin, 473359, G->trace_endpos + glm::vec3(0.0f, 0.0f, 32.0f));
+	self.set (&qfields::oldorigin, G->trace_endpos + glm::vec3(0.0f, 0.0f, 32.0f));
 	// if (self.owner.ad_classtype == ad_CT_MONWRAITH) {
-	if (E(E(G->self)->owner)->ad_classtype == G->ad_CT_MONWRAITH)
+	if (E(self->owner)->ad_classtype == G->ad_CT_MONWRAITH)
 	{
 		// if (self.owner.spawnflags & ad_MON_WRAITH_SCORPIONS) ad_minion_scorpion(self.oldorigin, self.enemy);
-		if ((float)((int)E(E(G->self)->owner)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
+		if ((float)((int)E(self->owner)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 		{
-			qc::ad_minion_scorpion(E(G->self)->oldorigin, QI(QF(E(G->self)->enemy)));
+			qc::ad_minion_scorpion(self->oldorigin, QI(QF(self->enemy)));
 			// else ad_minion_spider(self.oldorigin, self.enemy);
 		}
 		else
 		{
-			qc::ad_minion_spider(E(G->self)->oldorigin, QI(QF(E(G->self)->enemy)));
+			qc::ad_minion_spider(self->oldorigin, QI(QF(self->enemy)));
 			// else if (self.owner.ad_classtype == ad_CT_MONSHAL) ad_minion_voreling(self.oldorigin, self.enemy);
 		}
 	}
-	else if (E(E(G->self)->owner)->ad_classtype == G->ad_CT_MONSHAL)
+	else if (E(self->owner)->ad_classtype == G->ad_CT_MONSHAL)
 	{
-		qc::ad_minion_voreling(E(G->self)->oldorigin, QI(QF(E(G->self)->enemy)));
+		qc::ad_minion_voreling(self->oldorigin, QI(QF(self->enemy)));
 	}
 	// self.think = ad_Explode_Egg;
-	QSETI(G->self, fld::think, 473385, G->ad_Explode_Egg);
+	self.set (&qfields::think, G->ad_Explode_Egg);
 	// self.nextthink = time + 0.4;
-	QSETF(G->self, fld::nextthink, 473388, G->time + 0.400000006f);
+	self.set (&qfields::nextthink, G->time + 0.400000006f);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_ai_minions.qc:259
 void ad_Create_Egg (glm::vec3 ad_eggofs)
 {
-	QCPP_ENTERF(10216, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_Create_Egg, 3);
+	const Ent self = game::self ();
 	float ad_egg_speed, t0;
 	glm::vec3 ad_org, ad_dir, v0;
 	// if (self.health < 1) return;
-	if (E(G->self)->health < 1.0f)
+	if (self->health < 1.0f)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, E(G->self)->angles);
+	QBUILTIN(qb::makevectors, self->angles);
 	// ad_org = self.origin + ad_attack_vector(ad_eggofs);
-	v0 = E(G->self)->origin;
+	v0 = self->origin;
 	ad_org = v0 + qc::ad_attack_vector(ad_eggofs);
 	// ad_egg_speed = self.ad_minion_throwspeed + (random() * self.ad_minion_throwextra);
-	t0 = E(G->self)->ad_minion_throwspeed;
+	t0 = self->ad_minion_throwspeed;
 	F(OFS_RETURN) = qbi::random();
-	ad_egg_speed = t0 + (F(OFS_RETURN) * E(G->self)->ad_minion_throwextra);
+	ad_egg_speed = t0 + (F(OFS_RETURN) * self->ad_minion_throwextra);
 	// ad_dir = (v_forward * ad_egg_speed) + (v_right * (ad_crandom()*self.ad_minion_throwside));
 	v0 = G->v_forward * ad_egg_speed;
 	F(OFS_RETURN) = qc::ad_crandom();
-	ad_dir = v0 + (G->v_right * (F(OFS_RETURN) * E(G->self)->ad_minion_throwside));
+	ad_dir = v0 + (G->v_right * (F(OFS_RETURN) * self->ad_minion_throwside));
 	// ad_Launch_Grenade(ad_org,ad_dir,'0 0 0',ad_CT_PROJ_MEGG);
 	qc::ad_Launch_Grenade(ad_org, ad_dir, glm::vec3(0.0f, 0.0f, 0.0f), G->ad_CT_PROJ_MEGG);
 	// ad_SUB_AttackFinished (2 + random());
 	qc::ad_SUB_AttackFinished(2.0f + qbi::random());
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

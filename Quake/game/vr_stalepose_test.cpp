@@ -10,6 +10,7 @@
 #include "decls/weapons.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -35,6 +36,14 @@ constexpr int hitmodel_rest = 218;
 constexpr int cvar_set = 49;
 constexpr int ftos = 23;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_SPT_Name = 21268;
+constexpr int VR_SPT_Blow = 21269;
+constexpr int VR_SPT_Zone = 21270;
+} // namespace fnum
+using game::FnFrame;
 } // namespace
 
 namespace qc
@@ -43,17 +52,19 @@ namespace qc
 // vr_stalepose_test.qc:33
 int VR_SPT_Name (float k)
 {
-	QCPP_ENTERF(21268, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_SPT_Name, 2);
 	// VR_AM_Row(k);
 	qc::VR_AM_Row(k);
 	// return vr_am_name;
-	return QRET(G->vr_am_name);
+	return G->vr_am_name;
 }
 
 // vr_stalepose_test.qc:40
 float VR_SPT_Blow (int g_, glm::vec3 at)
 {
-	QCPP_ENTERF(21269, 7);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_SPT_Blow, 7);
 	int pl, p;
 	// entity pl = vr_agt_player;
 	pl = G->vr_agt_player;
@@ -70,13 +81,14 @@ float VR_SPT_Blow (int g_, glm::vec3 at)
 	// VR_Hit_End();
 	qc::VR_Hit_End();
 	// return g.vr_ag_prop == p && p != world;
-	return QRET((E(g_)->vr_ag_prop == p) && (p != G->world));
+	return (E(g_)->vr_ag_prop == p) && (p != G->world);
 }
 
 // vr_stalepose_test.qc:56
 void VR_SPT_Zone (int g_, int wn, int what, glm::vec3 p, glm::vec3 from, float want, float near_)
 {
-	QCPP_ENTERF(21270, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_SPT_Zone, 6);
 	float t2 = F(87718); // (read before written on a path: the VM's slot)
 	float t, ternary, region, ternary_77522, ternary_77523, t0, t1;
 	glm::vec3 a, b, at, v0;
@@ -131,7 +143,6 @@ void VR_SPT_Zone (int g_, int wn, int what, glm::vec3 p, glm::vec3 from, float w
 	t0 = t0 && t2;
 	qc::VR_AGT_Check(QI(t1), float(t0 && (region == want)));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_stalepose_test.qc:69

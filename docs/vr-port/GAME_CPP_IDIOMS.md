@@ -143,6 +143,14 @@ self hoist reaches 79 of 692 functions there: T_Damage can reach real clobbers (
 so most thinks keep `E(G->self)->f` until step 7 makes self a parameter. game_frames.py and `qvr_checks game_fnum` read
 the rewritten files (the tools list below).
 
+Step 2 done over the whole tree (qcidiom5, 2026-11-30): every game file but hip_clock (by hand) and the tables, in 10
+batches, each proven by the hashes (5 scenes since: bench_crowd_ad for AD's monsters): 24,176 functions on `FnFrame`,
+~38,000 stores on `Ent::set`, ~4,570 functions with self hoisted. 524 keep `QCPP_ENTERF`: the `ArraySet*` accessors (no
+identifier name), functions with a `QCPP_LEAVE` / `QRET` the script can't place, and functions that already name a
+`frame` (a parameter or local: the FnFrame would clash). A function naming `self` keeps `E(G->self)`. The script is
+idempotent over converted files and leaves a file with nothing to rewrite untouched: after a merge, take the other side of
+a conflicted file and rerun the script on it.
+
 Order: 2 (biggest readability win, all mechanical) then 3 and 4 (types), 5 and 6 (calls), 7-9 (structure), 10 last.
 Hot paths first inside each step: the armed grunts' think/pose code, the player, ai.cpp, fight.cpp, combat.cpp
 (pcperf's hip1m1 fight and ad_sepulcher show them). Steps 2-6 are mostly automatic: about 4-6 weeks of worker time

@@ -7,6 +7,7 @@
 #include "decls/frikbot.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -27,6 +28,12 @@ constexpr int cvar_set = 49;
 constexpr int sprintf = 65;
 constexpr int bprint = 21;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_SpawnLoopTest_Frame = 9647;
+} // namespace fnum
+using game::FnFrame;
 } // namespace
 
 namespace qc
@@ -35,7 +42,8 @@ namespace qc
 // vr_spawnloop_test.qc:14
 void VR_SpawnLoopTest_Frame ()
 {
-	QCPP_ENTERF(9647, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_SpawnLoopTest_Frame, 2);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float ask, alive, spawned, dmStarts, t0;
 	int p, oself, oself2, s;
@@ -54,7 +62,7 @@ void VR_SpawnLoopTest_Frame ()
 		if (t0 || t1)
 		{
 			// return; // (the campaign's start not loaded yet, or its player not in)
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(vr_slt_n == 0)
 		if (G->vr_slt_n == 0.0f)
@@ -73,7 +81,7 @@ void VR_SpawnLoopTest_Frame ()
 		// while(p)
 		for (;;)
 		{
-			QCPP_LOOP(1);
+			frame.loop (1);
 			if (!p) break;
 			// if(p.health > 0 && p.deadflag == DEAD_NO) { alive++; }
 			t0 = E(p)->health > 0.0f;
@@ -117,7 +125,7 @@ void VR_SpawnLoopTest_Frame ()
 				QBUILTIN(qb::dprint, QSTR(64281, "spawnloop: a bot connected\n"));
 			}
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// cvar_set("vr_dm_test", "0");
 		QBUILTIN(qb::cvar_set, QSTR(51903, "vr_dm_test"), QSTR(53525, "0"));
@@ -125,7 +133,7 @@ void VR_SpawnLoopTest_Frame ()
 		p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 		for (;;)
 		{
-			QCPP_LOOP(1);
+			frame.loop (1);
 			if (!p) break;
 			// bprint(sprintf("spawnloop: %s health %g deadflag %g at %v\n", p.netname, p.health, p.deadflag, p.origin));
 			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(64282, "spawnloop: %s health %g deadflag %g at %v\n"), QF(E(p)->netname), E(p)->health, E(p)->deadflag, E(p)->origin));
@@ -162,7 +170,6 @@ void VR_SpawnLoopTest_Frame ()
 		qc::VR_Test_Verdict();
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

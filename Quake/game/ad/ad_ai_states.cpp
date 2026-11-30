@@ -7,6 +7,7 @@
 #include "decls/vr_ad.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -15,24 +16,8 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int ad_lastorigin = 3091;
-constexpr int ideal_yaw = 85;
-constexpr int ad_move_elev = 3401;
 constexpr int origin_z = 12;
-constexpr int ad_enemyexit = 3379;
-constexpr int ad_movetarget = 3064;
-constexpr int goalentity = 88;
-constexpr int enemy = 75;
-constexpr int ad_passive_state = 3835;
 constexpr int targetname = 91;
-constexpr int think = 44;
-constexpr int ad_show_hostile = 3047;
-constexpr int ad_search_time = 3031;
-constexpr int ad_enemylastseen = 3378;
-constexpr int ad_enemydist = 3518;
-constexpr int ad_turrettimer = 3480;
-constexpr int ad_attack_state = 3032;
-constexpr int ad_tetherlock = 3090;
 } // namespace fld
 namespace qb
 {
@@ -40,6 +25,14 @@ constexpr int vectoyaw = 12;
 constexpr int ChangeYaw = 43;
 constexpr int find = 17;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int ad_ai_stand = 10199;
+constexpr int ad_ai_walk = 10200;
+constexpr int ad_ai_run = 10201;
+} // namespace fnum
+using game::FnFrame;
 } // namespace
 
 namespace qc
@@ -48,15 +41,16 @@ namespace qc
 // ad/ad_ai_states.qc:13
 void ad_ai_stand ()
 {
-	QCPP_ENTERF(10199, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_ai_stand, 6);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	int t0;
 	// self.ad_lastorigin = self.origin;  // Save for cinematic interpolation
-	QSETV3(G->self, fld::ad_lastorigin, 471761, E(G->self)->origin);
+	game::self ().set (&qfields::ad_lastorigin, E(G->self)->origin);
 	// if (self.health < 1) return;  // Health < 0, no more standing
 	if (E(G->self)->health < 1.0f)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// ad_monster_liquid_check();    // Check for liquid damage
 	qc::ad_monster_liquid_check();
@@ -66,13 +60,13 @@ void ad_ai_stand ()
 	t0 = QI(qc::ad_FindTarget() != 0.0f);
 	if (t0)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (VR_AD_StealthStand()) return;
 	t0 = QI(qc::VR_AD_StealthStand() != 0.0f);
 	if (t0)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.goalentity && time > self.ad_pausetime && self.ad_movespeed >= 0) {
 	t0 = E(G->self)->goalentity;
@@ -89,13 +83,13 @@ void ad_ai_stand ()
 	{
 		// self.ideal_yaw = vectoyaw(self.goalentity.origin - self.origin);
 		QBUILTIN(qb::vectoyaw, E(E(G->self)->goalentity)->origin - E(G->self)->origin);
-		QSETF(G->self, fld::ideal_yaw, 471792, F(OFS_RETURN));
+		game::self ().set (&qfields::ideal_yaw, F(OFS_RETURN));
 		// ChangeYaw ();
 		QBUILTIN(qb::ChangeYaw);
 		// self.ad_th_walk ();
 		QCALLD(E(G->self)->ad_th_walk);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_map_bodyflrcheck == ad_TRUE && self.ad_classmove == ad_MON_MOVEWALK)
 	t0 = QI(G->ad_map_bodyflrcheck == G->TRUE_);
@@ -109,25 +103,25 @@ void ad_ai_stand ()
 		qc::ad_ent_floorcheck(G->self, G->IID_ANTIGRAV_);
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_ai_states.qc:39
 void ad_ai_walk (float ad_dist)
 {
-	QCPP_ENTERF(10200, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_ai_walk, 3);
 	float t2;
 	glm::vec3 ad_vertdiff;
 	// if (self.health < 1) return;  // Health < 0, no more walking
 	if (E(G->self)->health < 1.0f)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.ad_movespeed < 0) { self.ad_th_stand(); return; }
 	if (E(G->self)->ad_movespeed < 0.0f)
 	{
 		QCALLD(E(G->self)->ad_th_stand);
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// ad_monster_liquid_check();    // Check for liquid damage
 	qc::ad_monster_liquid_check();
@@ -139,13 +133,13 @@ void ad_ai_walk (float ad_dist)
 	t2 = qc::ad_FindTarget() != 0.0f;
 	if (QI(t2))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (VR_AD_StealthWalk(ad_dist)) return;
 	t2 = qc::VR_AD_StealthWalk(ad_dist) != 0.0f;
 	if (QI(t2))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.ad_classmove == ad_MON_MOVEFLY) {
 	if (E(G->self)->ad_classmove == G->VR_ATT_DAGGER_)
@@ -156,7 +150,7 @@ void ad_ai_walk (float ad_dist)
 			// if (self.ad_move_elev == 0) self.ad_move_elev = ad_MON_ZMOVEMENT;
 			if (E(G->self)->ad_move_elev == 0.0f)
 			{
-				QSETF(G->self, fld::ad_move_elev, 471845, G->FL_CLIENT_);
+				game::self ().set (&qfields::ad_move_elev, G->FL_CLIENT_);
 			}
 			// if (self.origin_z < self.goalentity.origin_z)
 			if (E(G->self)->origin.z < E(E(G->self)->goalentity)->origin.z)
@@ -187,19 +181,19 @@ void ad_ai_walk (float ad_dist)
 	}
 	qc::ad_movetogoal(ad_dist);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_ai_states.qc:76
 void ad_ai_run (float ad_dist)
 {
-	QCPP_ENTERF(10201, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_ai_run, 3);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (self.health < 1) return; // Health < 0, no more running
 	if (E(G->self)->health < 1.0f)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// ad_monster_liquid_check();   // Check for liquid damage
 	qc::ad_monster_liquid_check();
@@ -219,13 +213,13 @@ void ad_ai_run (float ad_dist)
 	if (t0 || t1)
 	{
 		// self.ad_enemyexit = ad_FALSE;
-		QSETF(G->self, fld::ad_enemyexit, 471902, 0.0f);
+		game::self ().set (&qfields::ad_enemyexit, 0.0f);
 		// ad_SUB_switchEnemyTarget();
 		qc::ad_SUB_switchEnemyTarget();
 		// self.enemy = self.goalentity = self.ad_movetarget = world;
-		QSETI(G->self, fld::ad_movetarget, 471905, G->world);
-		QSETI(G->self, fld::goalentity, 471907, G->world);
-		QSETI(G->self, fld::enemy, 471909, G->world);
+		game::self ().set (&qfields::ad_movetarget, G->world);
+		game::self ().set (&qfields::goalentity, G->world);
+		game::self ().set (&qfields::enemy, G->world);
 		// if (self.ad_oldenemy.health > 0 && self.ad_oldenemy.takedamage > 0) {
 		t0 = E(E(G->self)->ad_oldenemy)->health > 0.0f;
 		if (QI(t0))
@@ -235,7 +229,7 @@ void ad_ai_run (float ad_dist)
 		if (t0 && t1)
 		{
 			// self.enemy = self.ad_oldenemy;
-			QSETI(G->self, fld::enemy, 471921, E(G->self)->ad_oldenemy);
+			game::self ().set (&qfields::enemy, E(G->self)->ad_oldenemy);
 			// ad_HuntTarget ();
 			qc::ad_HuntTarget();
 			// else {
@@ -246,52 +240,52 @@ void ad_ai_run (float ad_dist)
 			if (E(G->self)->ad_passive_mode == G->TRUE_)
 			{
 				// self.ad_passive_state = ad_MON_PASSIVESTATE_RESET;
-				QSETF(G->self, fld::ad_passive_state, 471928, G->AID_LAVA_NAILS_);
+				game::self ().set (&qfields::ad_passive_state, G->AID_LAVA_NAILS_);
 				// ad_check_passivestate_system(self);
 				qc::ad_check_passivestate_system(G->self);
 				// return;
-				QCPP_LEAVE(); return;
+				return;
 			}
 			// if (self.target != "")
 			if (QI(QCPP_SNE(E(G->self)->target, QSTR(53425, ""))))
 			{
 				// self.ad_movetarget = find(world, targetname, self.target);
 				QBUILTIN(qb::find, G->world, fld::targetname, QF(E(G->self)->target));
-				QSETI(G->self, fld::ad_movetarget, 471940, I(OFS_RETURN));
+				game::self ().set (&qfields::ad_movetarget, I(OFS_RETURN));
 			}
 			// if (self.ad_movetarget.ad_classtype == ad_CT_PATHCORNER) {
 			if (E(E(G->self)->ad_movetarget)->ad_classtype == G->ad_PARTICLE_STYLE_BLASTBELT)
 			{
 				// self.goalentity = self.ad_movetarget;
-				QSETI(G->self, fld::goalentity, 471947, E(G->self)->ad_movetarget);
+				game::self ().set (&qfields::goalentity, E(G->self)->ad_movetarget);
 				// self.think = self.ad_th_walk;
-				QSETI(G->self, fld::think, 471950, E(G->self)->ad_th_walk);
+				game::self ().set (&qfields::think, E(G->self)->ad_th_walk);
 				// return;
-				QCPP_LEAVE(); return;
+				return;
 			}
 			// else self.think = self.ad_th_stand;
-			QSETI(G->self, fld::think, 471954, E(G->self)->ad_th_stand);
+			game::self ().set (&qfields::think, E(G->self)->ad_th_stand);
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 			// self.ad_show_hostile = time + 1;
 		}
 	}
-	QSETF(G->self, fld::ad_show_hostile, 471958, G->time + 1.0f);
+	game::self ().set (&qfields::ad_show_hostile, G->time + 1.0f);
 	// ad_enemy_vis = ad_visible(ad_SUB_entEnemyTarget());
 	G->ad_enemy_vis = qc::ad_visible(QI(QF(qc::ad_SUB_entEnemyTarget())));
 	// if (ad_enemy_vis) {
 	if (G->ad_enemy_vis != 0.0f)
 	{
 		// self.ad_search_time = time + 5;
-		QSETF(G->self, fld::ad_search_time, 471967, G->time + 5.0f);
+		game::self ().set (&qfields::ad_search_time, G->time + 5.0f);
 		// self.ad_enemylastseen = time;
-		QSETF(G->self, fld::ad_enemylastseen, 471969, G->time);
+		game::self ().set (&qfields::ad_enemylastseen, G->time);
 	}
 	// if (VR_AD_StealthLose(ad_enemy_vis)) return;
 	t0 = qc::VR_AD_StealthLose(G->ad_enemy_vis) != 0.0f;
 	if (QI(t0))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (coop && self.ad_search_time < time) {
 	t0 = G->coop != 0.0f;
@@ -305,7 +299,7 @@ void ad_ai_run (float ad_dist)
 		t0 = qc::ad_FindTarget() != 0.0f;
 		if (QI(t0))
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// ad_enemy_infront = ad_infront(ad_SUB_entEnemyTarget());
 	}
@@ -319,7 +313,7 @@ void ad_ai_run (float ad_dist)
 	F(OFS_PARM0) = QF(qc::ad_SUB_entEnemyTarget());
 	F(OFS_PARM1) = G->cVR_OffHand;
 	QCPP_CALL(472002, 2, qct::ad_range_distance);
-	QSETF(G->self, fld::ad_enemydist, 472003, F(OFS_RETURN));
+	game::self ().set (&qfields::ad_enemydist, F(OFS_RETURN));
 	// if (self.ad_turretactive.ad_classtype == ad_CT_TRIGMONTURRET && ad_enemy_vis && self.ad_th_missile) {
 	if (((E(E(G->self)->ad_turretactive)->ad_classtype == G->ad_CT_TRIGMONTURRET) && G->ad_enemy_vis) && QF(E(G->self)->ad_th_missile))
 	{
@@ -334,14 +328,14 @@ void ad_ai_run (float ad_dist)
 				t0 = G->time + 1.0f;
 				t1 = qbi::random() * 2.0f;
 				t0 = t0 + t1;
-				QSETF(G->self, fld::ad_turrettimer, 472024, t0);
+				game::self ().set (&qfields::ad_turrettimer, t0);
 			}
 			// self.ad_attack_state = ad_AS_TURRET;
-			QSETF(G->self, fld::ad_attack_state, 472026, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+			game::self ().set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 			// ad_ai_run_missile ();
 			qc::ad_ai_run_missile();
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if (ad_check_tethersystem() && self.health > 0) {
 	}
@@ -354,20 +348,20 @@ void ad_ai_run (float ad_dist)
 	if (t0 && t1)
 	{
 		// self.ad_tetherlock = ad_TRUE;
-		QSETF(G->self, fld::ad_tetherlock, 472038, G->TRUE_);
+		game::self ().set (&qfields::ad_tetherlock, G->TRUE_);
 		// if (self.ad_th_tether) self.think = self.ad_th_tether;
 		if (E(G->self)->ad_th_tether)
 		{
-			QSETI(G->self, fld::think, 472043, E(G->self)->ad_th_tether);
+			game::self ().set (&qfields::think, E(G->self)->ad_th_tether);
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_check_passivestate_system(self)) return;
 	t0 = qc::ad_check_passivestate_system(G->self) != 0.0f;
 	if (QI(t0))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// ad_CheckBlockedBreakable();
 	qc::ad_CheckBlockedBreakable();
@@ -376,21 +370,21 @@ void ad_ai_run (float ad_dist)
 	{
 		// ad_ai_run_missile (); return;
 		qc::ad_ai_run_missile();
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if (self.ad_attack_state == ad_AS_JUMP) {
 	if (E(G->self)->ad_attack_state == G->AID_LAVA_NAILS_)
 	{
 		// ad_ai_run_jump (); return;
 		qc::ad_ai_run_jump();
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if (self.ad_attack_state == ad_AS_MELEE) {
 	if (E(G->self)->ad_attack_state == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
 		// ad_ai_run_melee (); return;
 		qc::ad_ai_run_melee();
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.ad_enemymaxdist || self.ad_enemydist < ad_MON_MAX_RANGE)
 	t0 = E(G->self)->ad_enemymaxdist;
@@ -409,26 +403,25 @@ void ad_ai_run (float ad_dist)
 	{
 		// ad_ai_run_slide (ad_dist); return;
 		qc::ad_ai_run_slide(ad_dist);
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if (self.ad_attack_state == ad_AS_SIDESTEP) {
 	if (E(G->self)->ad_attack_state == G->AID_PLASMA_)
 	{
 		// ad_ai_run_sidestep (ad_dist); return;
 		qc::ad_ai_run_sidestep(ad_dist);
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if (self.ad_attack_state == ad_AS_BACKWARD) {
 	if (E(G->self)->ad_attack_state == G->FL_CLIENT_)
 	{
 		// ad_ai_run_backward (ad_dist); return;
 		qc::ad_ai_run_backward(ad_dist);
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// ad_movetogoal (ad_dist);
 	qc::ad_movetogoal(ad_dist);
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

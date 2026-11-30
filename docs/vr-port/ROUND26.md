@@ -11088,6 +11088,50 @@ automation and effort, tool updates, pitfalls).
 - Headset: beta6 put back (`install -r`), his 461 saves/configs md5-equal (2 autosaves restored); the 5 new files moved
   to /data/local/tmp/q5_parked8/. No prox_close, no setting changed.
 
+## qcidiom5: game_idiom.py over the whole game tree: monsters, player, weapons, items, triggers, AD, VR, mods, tests (branch agent/qcidiom5, 2026-11-30)
+
+His words (2026-11-30): "If you are done with the first idiomatic C++ pass, continue further and look for more improvement".
+GAME_CPP_IDIOMS.md step 2 (qcidiom4's script, its store-order rule and narrow self hoist unchanged) run over every game
+file but hip_clock (by hand) and the tables: 24,176 functions now open on `FnFrame`, 524 keep `QCPP_ENTERF`.
+
+- **Proof per batch:** `Misc/quakevr/game_idiom_hash.sh` has a 5th scene, `bench_crowd_ad` (40 of AD's and Quake's
+  monsters, 20 kinds, hostile; repeatable with the seed: two base runs equal, unlike ad_sepulcher), so AD's monster
+  files are covered. Base and every batch: e1m1 daf4b593, hip1m1 5647a376, beasts_bare 2ca190b2, armed_mix16 74298de8,
+  crowd_ad b09bbbcf (identical; and again after the merges with origin/next).
+- **Batches** (one commit each; compile time: the batch's files each alone, clang-cl with the game's flags, min of 2,
+  busy machine: noise, the drops are other workers' builds ending):
+
+| batch | files | frames | stores (kept) | self hoisted (reads) | compile s before -> after |
+|---|---|---|---|---|---|
+| 1 hip1m1's monsters (orig_mon ogre, knight, hknight, shambler, demon, enforcer, zombie, dog, wizard, shalrath; hip_mon arma, grem, scrge, spike) | 14 | 1,651 | 833 (33) | 251 (500) | 7.3 -> 7.4 |
+| 2 AD's monsters (ad/ad_mon_*) | 67 | 7,909 | 8,176 (259) | 866 (5,039) | 36.4 -> 39.0 |
+| 3 the player (client, player) | 2 | 229 | 372 (20) | 39 (168) | 1.59 -> 1.55 |
+| 4 weapons, items | 2 | 266 | 509 (30) | 95 (342) | 2.30 -> 2.17 |
+| 5 triggers, doors, plats, subs | 4 | 96 | 361 (6) | 66 (328) | 1.28 -> 1.25 |
+| 6 the rest of AD (ad/*) | 66 | 1,755 | 10,127 (422) | 859 (7,500) | 26.0 -> 22.6 |
+| 7 VR game files, the larger half | 94 | 3,696 | 5,656 (175) | 736 (3,225) | 42.8 -> 41.0 |
+| 8 VR game files, the smaller half | 93 | 652 | 833 (21) | 149 (562) | 19.0 -> 19.8 |
+| 9 the mods and base (hip, rogue, honey, copper, orig, ...) | 163 | 5,036 | 7,545 (286) | 1,382 (6,095) | 70.3 -> 54.7 |
+| 10 the tests (*_test.cpp) | 193 | 2,190 | 3,966 (184) | 123 (483) | 64.4 -> 57.8 |
+
+- **Script fixes:** a function that already names `frame` (vr_rigseq's `VR_RigSeq_Event (int seq, int ev, float
+  frame)`: batch 8's first build failed on it) keeps its `QCPP_ENTERF`; one naming `self` (a parameter or local) keeps
+  `E(G->self)`. A file with nothing to rewrite is left as it is (a whole-tree rerun had moved hip_clock's hand-written
+  fnum block). The script is idempotent over converted files, so a merge conflict in a converted file resolves as: take
+  origin/next's side, rerun the script on it (8 files after includes-9, hashes identical).
+- **The 524 left:** the `ArraySet*` accessors (no identifier name), the QCPP_LEAVE / QRET forms the script can't place,
+  the `frame` clashes (most of them in the tests).
+- **pcperf hip1m1 A/B** (ThinLTO, origin/next 7f7c3120f vs this branch merged with it; `scratch/qi5_ab.py`: hip1m1, skill
+  2, seed 7, 120 frames settling then `vr_bench_begin` over 432 frames of fight, fixed frames uncapped, the two exes
+  interleaved ABBA, 10 each). His game was closed but other workers were building: busy 1.28-4.37 ms run to run.
+  Median CPU busy 2.007 -> 1.795 ms, `server` 1.000 -> 0.885, SV_Physics 0.852 -> 0.750; best runs server 0.675 ->
+  0.652 (-3%); idiom faster in 6 of 10 pairs. Within this machine's noise: no regression, perhaps a few % from `self`
+  kept in a register; an idle-machine run (bench.sh --exclusive) would settle it.
+- **Tests:** saveload 30/0 (after batch 1 and on the final tree); targeted (run_baseline --targeted, 282 cases): all pass but ragdoll_stagger
+  (BACKLOG section 1), agrunt_71 (flaky list) and agrunt_63, 79, 231, which fail the same on origin/next 7f7c3120f
+  (Release, alone): not this branch's. Full agrunt batch (QVR_NO_POOL=1): 229/4, the 4 being 231 and 79 (as on origin/next), 71 (flaky list), 91 (passed alone; failed once batched). Final tree hashes identical.
+- **BACKLOG:** ad_sepulcher's non-repeatable statehash (qcidiom4's numbers) added to section 1.
+- **Next steps** (GAME_CPP_IDIOMS.md): step 3, typed fields and globals.
 ## cbareport: Misc/quakevr/cba_report.ps1 (2026-12-01)
 
 powershell Misc/quakevr/cba_report.ps1 [-NoPch] [-Open] rebuilds the checkout with -ftime-trace and writes build/cba/<time>/report.md (wall, CPU-s, top files/headers/templates/functions, delta vs the previous run). Parsing shared with profile_build.sh (includes/cba_report.py, cpu_sum.py, top_headers.py). Dagger: 61 s PCH, 72 s -NoPch (compile CPU 827 / 825 s). Reference: build_reports/cba_2026-12-01.md.

@@ -8,6 +8,7 @@
 #include "decls/vr_melee.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -19,12 +20,7 @@ constexpr int rth_times = 40677;
 } // namespace g
 namespace fld
 {
-constexpr int flags = 76;
-constexpr int velocity = 16;
 constexpr int angles_y = 20;
-constexpr int vr_wp_pack = 1006;
-constexpr int health = 48;
-constexpr int vr_rsmash_next = 2961;
 } // namespace fld
 namespace qb
 {
@@ -38,6 +34,13 @@ constexpr int remove = 14;
 constexpr int physsoundinfo = 189;
 constexpr int strcat = 9630;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_RTH_Frame = 21160;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -152,7 +155,8 @@ void ArrayGet_rth_times (float __indexg)
 // vr_ragthud_test.qc:27
 void VR_RTH_Frame ()
 {
-	QCPP_ENTERF(21160, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_RTH_Frame, 4);
 	float ledge, off, dies, smashing, ternary, ternary_77509, k, slot, inSecond, i, ternary_77515, ternary_77516, back, lying, timedout, fell, ternary_77531, i2, t0, t4;
 	int p, g_, oldself, name, ternary_77522, ternary_77523, ternary_77524, ternary_77525, ending, ternary_77527, ternary_77528, ternary_77529, ternary_77530;
 	glm::vec3 at;
@@ -168,7 +172,7 @@ void VR_RTH_Frame ()
 		// cvar_set("vr_agrunt_test", "0");
 		QBUILTIN(qb::cvar_set, QSTR(51441, "vr_agrunt_test"), QSTR(53525, "0"));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// float ledge = rth_trial != 1 && rth_trial != 4;
 	ledge = (G->rth_trial != 1.0f) && (G->rth_trial != 4.0f);
@@ -189,7 +193,7 @@ void VR_RTH_Frame ()
 			qc::VR_AGPT_Clear();
 			// p.flags = p.flags - (p.flags & FL_NOTARGET);
 			t0 = E(p)->flags - (float)((int)E(p)->flags & (int)G->VR_HANDGUARD_MAIN_);
-			QSETF(p, fld::flags, 734130, t0);
+			Ent (p).set (&qfields::flags, t0);
 			// cvar_set("vr_knockdown_chance", ftos(rth_keep_chance));
 			QBUILTIN(qb::ftos, G->rth_keep_chance);
 			QBUILTIN(qb::cvar_set, QSTR(52554, "vr_knockdown_chance"), F(OFS_RETURN));
@@ -200,7 +204,7 @@ void VR_RTH_Frame ()
 			// cvar_set("vr_agrunt_test", "0");
 			QBUILTIN(qb::cvar_set, QSTR(51441, "vr_agrunt_test"), QSTR(53525, "0"));
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(rth_trial == 0)
 		if (G->rth_trial == 0.0f)
@@ -223,7 +227,7 @@ void VR_RTH_Frame ()
 		}
 		QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(73572, "tune vr_physsound_living %g\n"), ternary));
 		// p.flags = p.flags | FL_NOTARGET;
-		QSETF(p, fld::flags, 734170, (float)((int)E(p)->flags | (int)G->VR_HANDGUARD_MAIN_));
+		Ent (p).set (&qfields::flags, (float)((int)E(p)->flags | (int)G->VR_HANDGUARD_MAIN_));
 		// VR_AGPT_EmptyHand(p);
 		qc::VR_AGPT_EmptyHand(p);
 		// VR_AGPT_Clear();
@@ -247,7 +251,7 @@ void VR_RTH_Frame ()
 		// setorigin(p, at + '48 0 0');
 		QBUILTIN(qb::setorigin, p, at + glm::vec3(48.0f, 0.0f, 0.0f));
 		// p.velocity = '0 0 0';
-		QSETV3(p, fld::velocity, 734189, glm::vec3(0.0f, 0.0f, 0.0f));
+		Ent (p).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		// vr_agt_grunt = g = VR_AGT_Spawn(WID_SHOTGUN, 40);
 		I(OFS_RETURN) = qc::VR_AGT_Spawn(4.0f, 40.0f);
 		g_ = I(OFS_RETURN);
@@ -261,7 +265,7 @@ void VR_RTH_Frame ()
 		// rth_step = 1;
 		G->rth_step = 1.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(rth_step == 1)
 	if (G->rth_step == 1.0f)
@@ -275,7 +279,7 @@ void VR_RTH_Frame ()
 		if (t0 || t4)
 		{
 			// return; // (started)
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(g.vr_wp_pack)
 		if (E(g_)->vr_wp_pack)
@@ -283,10 +287,10 @@ void VR_RTH_Frame ()
 			// remove(g.vr_wp_pack); // (as vr_ledgeshove_test.qc)
 			QBUILTIN(qb::remove, QF(E(g_)->vr_wp_pack));
 			// g.vr_wp_pack = world;
-			QSETI(g_, fld::vr_wp_pack, 734218, G->world);
+			Ent (g_).set (&qfields::vr_wp_pack, G->world);
 		}
 		// g.health = 2000; // (the fall never kills it: alive all the way down)
-		QSETF(g_, fld::health, 734220, 2000.0f);
+		Ent (g_).set (&qfields::health, 2000.0f);
 		// rth_z0 = g.origin_z;
 		G->rth_z0 = E(g_)->origin.z;
 		// rth_k0 = physsoundinfo(g, 0);
@@ -334,20 +338,20 @@ void VR_RTH_Frame ()
 		if (dies != 0.0f)
 		{
 			// g.health = 1; // (its landing kills it: its death scream as it lands)
-			QSETF(g_, fld::health, 734263, 1.0f);
+			Ent (g_).set (&qfields::health, 1.0f);
 		}
 		// if(smashing)
 		if (smashing != 0.0f)
 		{
 			// g.vr_rsmash_next = time + 20; // (as if a strike of yours smashed it all the way: VR_RagSmash's cooldown)
-			QSETF(g_, fld::vr_rsmash_next, 734268, G->time + 20.0f);
+			Ent (g_).set (&qfields::vr_rsmash_next, G->time + 20.0f);
 		}
 		// rth_t0 = time;
 		G->rth_t0 = G->time;
 		// rth_step = 2;
 		G->rth_step = 2.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// float k = physsoundinfo(g, 0) - rth_k0;
 	QBUILTIN(qb::physsoundinfo, g_, 0.0f);
@@ -372,7 +376,7 @@ void VR_RTH_Frame ()
 		// while(i < 8)
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			frame.loop (2);
 			if (!(i < 8.0f)) break;
 			// inSecond = inSecond + ((rth_times[i] > 0 && time - rth_times[i] < 1) ? 1 : 0);
 			t0 = (qc::ArrayGet_rth_times(i), F(OFS_RETURN)) > 0.0f;
@@ -442,7 +446,7 @@ void VR_RTH_Frame ()
 	if (t0 && (!timedout))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// float fell = g.origin_z < rth_z0 - 150;
 	fell = E(g_)->origin.z < (G->rth_z0 - 150.0f);
@@ -577,7 +581,7 @@ void VR_RTH_Frame ()
 	// while(i2 < 8)
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(i2 < 8.0f)) break;
 		// rth_times[i2] = 0;
 		qc::ArraySet_rth_times(i2, 0.0f);
@@ -592,7 +596,6 @@ void VR_RTH_Frame ()
 	// rth_step = 0;
 	G->rth_step = 0.0f;
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

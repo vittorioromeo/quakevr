@@ -12,6 +12,7 @@
 #include "decls/weapons.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -27,16 +28,6 @@ namespace fld
 {
 constexpr int classname = 28;
 constexpr int flags = 76;
-constexpr int holsterweapon3 = 144;
-constexpr int holsterweaponflags3 = 156;
-constexpr int holsterweaponinst3 = 134;
-constexpr int holsterweaponmodel3 = 150;
-constexpr int holsterweapon5 = 146;
-constexpr int holsterweaponflags5 = 158;
-constexpr int holsterweaponinst5 = 136;
-constexpr int holsterweaponmodel5 = 152;
-constexpr int burn_fire = 2606;
-constexpr int enemy = 75;
 } // namespace fld
 namespace qb
 {
@@ -58,6 +49,28 @@ constexpr int setorigin = 3;
 constexpr int isragdoll = 149;
 constexpr int lightstyle = 31;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_FLT_Check = 21682;
+constexpr int VR_FLT_Next = 21683;
+constexpr int VR_FLT_Trigger = 21684;
+constexpr int VR_FLT_ClearFlares = 21685;
+constexpr int VR_FLT_End = 21686;
+constexpr int VR_FLT_Ahead = 21687;
+constexpr int VR_FLT_FlareAt = 21688;
+constexpr int VR_FLT_Give = 21689;
+constexpr int VR_FLT_Scene = 21690;
+constexpr int VR_FLC_List = 21691;
+constexpr int VR_FLC_CrateUnder = 21692;
+constexpr int VR_FLC_Tops = 21693;
+constexpr int VR_FLC_Frame = 21694;
+constexpr int VR_FLM_Frame = 21695;
+constexpr int VR_FLT_Frame = 21696;
+constexpr int VR_FlareGun_TestFrame = 21697;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -8194,7 +8207,8 @@ void ArrayGet_vr_flc_z (float __indexg)
 // vr_flaregun_test.qc:40
 void VR_FLT_Check (float ok, int what)
 {
-	QCPP_ENTERF(21682, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_FLT_Check, 2);
 	int ternary, ternary_77502;
 	// VR_Test_Count(ok);
 	qc::VR_Test_Count(ok);
@@ -8217,23 +8231,23 @@ void VR_FLT_Check (float ok, int what)
 	}
 	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(53505, "%s: %s %s\n"), ternary, ternary_77502, what));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_flaregun_test.qc:45
 void VR_FLT_Next ()
 {
-	QCPP_ENTERF(21683, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_FLT_Next, 3);
 	// void() VR_FLT_Next = { vr_flt_step++; vr_flt_frames = 0; };
 	G->vr_flt_step = G->vr_flt_step + 1.0f;
 	G->vr_flt_frames = 0.0f;
-	QCPP_LEAVE(); return;
 }
 
 // vr_flaregun_test.qc:50
 void VR_FLT_Trigger (float xOn)
 {
-	QCPP_ENTERF(21684, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_FLT_Trigger, 2);
 	float ternary;
 	int ternary_77501;
 	// xOn = xOn ? 1 : 0;
@@ -8263,20 +8277,20 @@ void VR_FLT_Trigger (float xOn)
 		G->vr_flt_trigger = xOn;
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_flaregun_test.qc:61
 void VR_FLT_ClearFlares ()
 {
-	QCPP_ENTERF(21685, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_FLT_ClearFlares, 4);
 	int f, nx;
 	// entity f = find(world, classname, "vr_flare");
 	f = QBUILTINI(qb::find, G->world, fld::classname, QSTR(58510, "vr_flare"));
 	// while(f)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!f) break;
 		// entity nx = find(f, classname, "vr_flare");
 		nx = QBUILTINI(qb::find, f, fld::classname, QSTR(58510, "vr_flare"));
@@ -8289,13 +8303,13 @@ void VR_FLT_ClearFlares ()
 	}
 	// }
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_flaregun_test.qc:73
 void VR_FLT_End ()
 {
-	QCPP_ENTERF(21686, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_FLT_End, 2);
 	float t0;
 	// VR_FLT_Trigger(0);
 	qc::VR_FLT_Trigger(0.0f);
@@ -8325,20 +8339,20 @@ void VR_FLT_End ()
 	if (!QI(G->vr_flt_notarget))
 	{
 		t0 = E(G->vr_flt_player)->flags - (float)((int)E(G->vr_flt_player)->flags & (int)G->VR_HANDGUARD_MAIN_);
-		QSETF(G->vr_flt_player, fld::flags, 775234, t0);
+		Ent (G->vr_flt_player).set (&qfields::flags, t0);
 	}
 	// VR_Test_Verdict();
 	qc::VR_Test_Verdict();
 	// vr_flt_step = 0;
 	G->vr_flt_step = 0.0f;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_flaregun_test.qc:90
 glm::vec3 VR_FLT_Ahead (float xDist)
 {
-	QCPP_ENTERF(21687, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_FLT_Ahead, 4);
 	float ternary;
 	int p;
 	glm::vec3 at;
@@ -8361,13 +8375,14 @@ glm::vec3 VR_FLT_Ahead (float xDist)
 	// traceline(at, at - '0 0 256', TRUE, p);
 	QBUILTIN(qb::traceline, at, at - glm::vec3(0.0f, 0.0f, 256.0f), G->TRUE_, p);
 	// return trace_endpos;
-	return QRET(G->trace_endpos);
+	return G->trace_endpos;
 }
 
 // vr_flaregun_test.qc:101
 int VR_FLT_FlareAt (glm::vec3 xAt)
 {
-	QCPP_ENTERF(21688, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_FLT_FlareAt, 5);
 	int os, f;
 	glm::vec3 dir, v0;
 	// entity os = self;
@@ -8387,13 +8402,14 @@ int VR_FLT_FlareAt (glm::vec3 xAt)
 	// self = os;
 	G->self = os;
 	// return f;
-	return QRET(f);
+	return f;
 }
 
 // vr_flaregun_test.qc:114
 void VR_FLT_Give (float req)
 {
-	QCPP_ENTERF(21689, 7);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_FLT_Give, 7);
 	int p, os, ternary;
 	// entity p = vr_flt_player;
 	p = G->vr_flt_player;
@@ -8435,39 +8451,39 @@ void VR_FLT_Give (float req)
 	}
 	else
 	{
-		QSETF(p, fld::holsterweapon3, 775326, 30.0f);
+		Ent (p).set (&qfields::holsterweapon3, 30.0f);
 		// p.holsterweaponflags3 = 0;
-		QSETF(p, fld::holsterweaponflags3, 775328, 0.0f);
+		Ent (p).set (&qfields::holsterweaponflags3, 0.0f);
 		// p.holsterweaponinst3 = WeaponInst_Carried(WID_FLAREGUN, VR_FlareGun_Barrels(), 0);
 		F(OFS_RETURN) = qc::VR_FlareGun_Barrels();
 		I(OFS_RETURN) = qc::WeaponInst_Carried(30.0f, F(OFS_RETURN), 0.0f);
-		QSETI(p, fld::holsterweaponinst3, 775335, I(OFS_RETURN));
+		Ent (p).set (&qfields::holsterweaponinst3, I(OFS_RETURN));
 		// p.holsterweaponmodel3 = WeaponIdToModel(WID_FLAREGUN, 0);
 		I(OFS_RETURN) = qc::WeaponIdToModel(30.0f, 0.0f);
-		QSETI(p, fld::holsterweaponmodel3, 775340, I(OFS_RETURN));
+		Ent (p).set (&qfields::holsterweaponmodel3, I(OFS_RETURN));
 		// p.holsterweapon5 = WID_FLAREGUN;
-		QSETF(p, fld::holsterweapon5, 775342, 30.0f);
+		Ent (p).set (&qfields::holsterweapon5, 30.0f);
 		// p.holsterweaponflags5 = 0;
-		QSETF(p, fld::holsterweaponflags5, 775344, 0.0f);
+		Ent (p).set (&qfields::holsterweaponflags5, 0.0f);
 		// p.holsterweaponinst5 = WeaponInst_Carried(WID_FLAREGUN, 1, 0); // (one fired: skin 1)
 		I(OFS_RETURN) = qc::WeaponInst_Carried(30.0f, 1.0f, 0.0f);
-		QSETI(p, fld::holsterweaponinst5, 775350, I(OFS_RETURN));
+		Ent (p).set (&qfields::holsterweaponinst5, I(OFS_RETURN));
 		// p.holsterweaponmodel5 = WeaponIdToModel(WID_FLAREGUN, 0);
 		I(OFS_RETURN) = qc::WeaponIdToModel(30.0f, 0.0f);
-		QSETI(p, fld::holsterweaponmodel5, 775355, I(OFS_RETURN));
+		Ent (p).set (&qfields::holsterweaponmodel5, I(OFS_RETURN));
 		// dprint("flaretest: a flare gun in the right hip (loaded) and the right upper holster (one fired)\n");
 		QBUILTIN(qb::dprint, QSTR(75450, "flaretest: a flare gun in the right hip (loaded) and the rig..."));
 		// self = os;
 	}
 	G->self = os;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_flaregun_test.qc:148
 void VR_FLT_Scene ()
 {
-	QCPP_ENTERF(21690, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_FLT_Scene, 3);
 	int p, os, a;
 	glm::vec3 eye, v0;
 	// entity p = vr_flt_player;
@@ -8504,13 +8520,13 @@ void VR_FLT_Scene ()
 	// dprint("flaretest: the flares' scene: one into the wall ahead, one on the floor, one drifting\n");
 	QBUILTIN(qb::dprint, QSTR(75451, "flaretest: the flares' scene: one into the wall ahead, one o..."));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_flaregun_test.qc:176
 void VR_FLC_List (int xWhen)
 {
-	QCPP_ENTERF(21691, 7);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_FLC_List, 7);
 	float near_, t0, t2;
 	int e, c;
 	glm::vec3 d;
@@ -8523,7 +8539,7 @@ void VR_FLC_List (int xWhen)
 	// while(e)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// if(e.weapon == WID_FLAREGUN)
 		if (E(e)->weapon == 30.0f)
@@ -8544,7 +8560,7 @@ void VR_FLC_List (int xWhen)
 			// while(c)
 			for (;;)
 			{
-				QCPP_LOOP(1);
+				frame.loop (1);
 				if (!c) break;
 				// vector d = c.origin - e.origin;
 				d = E(c)->origin - E(e)->origin;
@@ -8585,13 +8601,13 @@ void VR_FLC_List (int xWhen)
 	// dprint(sprintf("flarecrates: %s: %g flare guns, %g not on a crate, checksum %g\n", xWhen, vr_flc_n, vr_flc_far, vr_flc_hash));
 	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(75454, "flarecrates: %s: %g flare guns, %g not on a crate, checksum ..."), xWhen, G->vr_flc_n, G->vr_flc_far, G->vr_flc_hash));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_flaregun_test.qc:214
 int VR_FLC_CrateUnder (int e)
 {
-	QCPP_ENTERF(21692, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_FLC_CrateUnder, 3);
 	float t0, t4;
 	int c;
 	glm::vec3 d;
@@ -8600,7 +8616,7 @@ int VR_FLC_CrateUnder (int e)
 	// while(c)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!c) break;
 		// vector d = e.origin - c.origin;
 		d = E(e)->origin - E(c)->origin;
@@ -8629,20 +8645,21 @@ int VR_FLC_CrateUnder (int e)
 		if (t0 && t4)
 		{
 			// return c;
-			return QRET(c);
+			return c;
 		}
 		// c = c.chain;
 		c = E(c)->chain;
 	}
 	// }
 	// return world;
-	return QRET(G->world);
+	return G->world;
 }
 
 // vr_flaregun_test.qc:229
 void VR_FLC_Tops (float xSettled)
 {
-	QCPP_ENTERF(21693, 10);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_FLC_Tops, 10);
 	float t1 = F(77509); // (read before written on a path: the VM's slot)
 	float i, guns, bars, barrelGuns, off, moved, t0;
 	int e, c;
@@ -8658,7 +8675,7 @@ void VR_FLC_Tops (float xSettled)
 	// while(e && (i < VR_FLC_ITEMS))
 	for (;;)
 	{
-		QCPP_LOOP(3);
+		frame.loop (3);
 		if (!(QF(e) && (i < G->QVR_VRBITS0_MAINHAND_RELOADING_))) break;
 		// if(e.weapon == WID_FLAREGUN || e.weapon == WID_CROWBAR)
 		t0 = E(e)->weapon == 30.0f;
@@ -8753,7 +8770,7 @@ void VR_FLC_Tops (float xSettled)
 		// dprint(sprintf("flaretops: laid %g flare guns (%g on barrels), %g crowbars, %g on no top\n", guns, barrelGuns, bars, off));
 		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(75463, "flaretops: laid %g flare guns (%g on barrels), %g crowbars, ..."), guns, barrelGuns, bars, off));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// VR_Test_Begin("flaretops");
 	qc::VR_Test_Begin(QSTR(75464, "flaretops"));
@@ -8776,13 +8793,13 @@ void VR_FLC_Tops (float xSettled)
 	// VR_Test_Verdict();
 	qc::VR_Test_Verdict();
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_flaregun_test.qc:283
 void VR_FLC_Frame ()
 {
-	QCPP_ENTERF(21694, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_FLC_Frame, 3);
 	float req, first, ok;
 	int ternary, ternary_77503;
 	bool t0;
@@ -8807,13 +8824,13 @@ void VR_FLC_Frame ()
 			QBUILTIN(qb::cvar_set, QSTR(52177, "vr_flare_test"), QSTR(53525, "0"));
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_flc_listed || (time < 2))
 	if (G->vr_flc_listed || (G->time < 2.0f))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// vr_flc_listed = TRUE;
 	G->vr_flc_listed = G->TRUE_;
@@ -8830,7 +8847,7 @@ void VR_FLC_Frame ()
 		// localcmd("restart\n");
 		QBUILTIN(qb::localcmd, QSTR(56537, "restart\n"));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// float first = cvar_hget(cvarh_temp1);
 	first = qbi::cvar_hget(G->cvarh_temp1);
@@ -8861,13 +8878,14 @@ void VR_FLC_Frame ()
 	// cvar_set("vr_flare_test", "0");
 	QBUILTIN(qb::cvar_set, QSTR(52177, "vr_flare_test"), QSTR(53525, "0"));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_flaregun_test.qc:324
 void VR_FLM_Frame ()
 {
-	QCPP_ENTERF(21695, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_FLM_Frame, 6);
+	const Ent self = game::self ();
 	float s, off, want, along, across, off1, t0, t1;
 	int p;
 	glm::vec3 m, d;
@@ -8881,7 +8899,7 @@ void VR_FLM_Frame ()
 		// localcmd("vr_mock_hand main 0.15 1.2 -0.45 70 0 0\n");
 		QBUILTIN(qb::localcmd, QSTR(75306, "vr_mock_hand main 0.15 1.2 -0.45 70 0 0\n"));
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(s == 1 && vr_flt_frames >= 12 && time >= p.vr_readytime)
 	t1 = G->vr_flt_frames >= 12.0f;
@@ -8904,7 +8922,7 @@ void VR_FLM_Frame ()
 		// VR_FLT_Next();
 		qc::VR_FLT_Next();
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(s == 2)
 	if (s == 2.0f)
@@ -8932,7 +8950,7 @@ void VR_FLM_Frame ()
 			// vr_flt_up0 = v_up;
 			G->vr_flt_up0 = G->v_up;
 			// vector m = VRGetMuzzlePos(cVR_MainHand);
-			m = (E(G->self)->muzzlepos * 1.0f) + (E(G->self)->offmuzzlepos * 0.0f);
+			m = (self->muzzlepos * 1.0f) + (self->offmuzzlepos * 0.0f);
 			// VR_FLT_Check(vr_flt_barrel0 == 0 && vlen(vr_flt_from0 - m) < 0.05,
 			t0 = G->vr_flt_barrel0 == 0.0f && qbi::vlen(G->vr_flt_from0 - m) < 0.0500000007f;
 			// vlen(vr_flt_from0 - m)));
@@ -8989,13 +9007,13 @@ void VR_FLM_Frame ()
 		}
 		// };
 	}
-	QCPP_LEAVE(); return;
 }
 
 // vr_flaregun_test.qc:381
 void VR_FLT_Frame ()
 {
-	QCPP_ENTERF(21696, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_FLT_Frame, 4);
 	float t1 = F(77562); // (read before written on a path: the VM's slot)
 	float t2 = F(87829); // (read before written on a path: the VM's slot)
 	float s, best, k, lasted, room, sp, sank, lasted7, ternary_77534, main_, n0, n1, n2, sk1, sk2, draws, dead, t0;
@@ -9223,7 +9241,7 @@ void VR_FLT_Frame ()
 				if (E(g_)->burn_fire)
 				{
 					QBUILTIN(qb::remove, QF(E(g_)->burn_fire));
-					QSETI(g_, fld::burn_fire, 776195, G->world);
+					Ent (g_).set (&qfields::burn_fire, G->world);
 				}
 				// VR_AGT_Remove(g);
 				qc::VR_AGT_Remove(g_);
@@ -9279,7 +9297,7 @@ void VR_FLT_Frame ()
 				if (E(c)->burn_fire)
 				{
 					QBUILTIN(qb::remove, QF(E(c)->burn_fire));
-					QSETI(c, fld::burn_fire, 776251, G->world);
+					Ent (c).set (&qfields::burn_fire, G->world);
 				}
 				// remove(c);
 				QBUILTIN(qb::remove, c);
@@ -9350,7 +9368,7 @@ void VR_FLT_Frame ()
 				k = 0.0f;
 				for (;;)
 				{
-					QCPP_LOOP(2);
+					frame.loop (2);
 					if (!(k < 4.0f)) break;
 					// makevectors('0 1 0' * (p.angles_y + k * 90));
 					t1 = k * 90.0f;
@@ -9511,7 +9529,7 @@ void VR_FLT_Frame ()
 				// VR_FLT_End();
 				qc::VR_FLT_End();
 				// return;
-				QCPP_LEAVE(); return;
+				return;
 			}
 			// else if(s == 7)
 			if (s == 7.0f)
@@ -9646,7 +9664,7 @@ void VR_FLT_Frame ()
 				// VR_FLT_End();
 				qc::VR_FLT_End();
 				// return;
-				QCPP_LEAVE(); return;
+				return;
 			}
 			// else if(s == 8 && vr_flt_frames == 2)
 			t1 = G->vr_flt_frames == 2.0f;
@@ -9692,7 +9710,7 @@ void VR_FLT_Frame ()
 				// self = ag;
 				G->self = ag;
 				// ag.enemy = p;
-				QSETI(ag, fld::enemy, 776699, p);
+				Ent (ag).set (&qfields::enemy, p);
 				// float n0 = 0, n1 = 0, n2 = 0, sk1 = -1, sk2 = -1;
 				n0 = 0.0f;
 				n1 = 0.0f;
@@ -9704,7 +9722,7 @@ void VR_FLT_Frame ()
 				// while(fl) { if(fl.owner == ag) n0++; fl = find(fl, classname, "vr_flare"); }
 				for (;;)
 				{
-					QCPP_LOOP(1);
+					frame.loop (1);
 					if (!fl) break;
 					if (E(fl)->owner == ag)
 					{
@@ -9723,7 +9741,7 @@ void VR_FLT_Frame ()
 				// while(fl) { if(fl.owner == ag) n1++; fl = find(fl, classname, "vr_flare"); }
 				for (;;)
 				{
-					QCPP_LOOP(1);
+					frame.loop (1);
 					if (!fl) break;
 					if (E(fl)->owner == ag)
 					{
@@ -9742,7 +9760,7 @@ void VR_FLT_Frame ()
 				// while(fl) { if(fl.owner == ag) n2++; fl = find(fl, classname, "vr_flare"); }
 				for (;;)
 				{
-					QCPP_LOOP(1);
+					frame.loop (1);
 					if (!fl) break;
 					if (E(fl)->owner == ag)
 					{
@@ -9771,7 +9789,7 @@ void VR_FLT_Frame ()
 				// while(tw) { if(tw.weapon == WID_FLAREGUN && vlen(tw.origin - ag.origin) < 128) thrown = tw; tw = find(tw, classname, "thrown_weapon"); }
 				for (;;)
 				{
-					QCPP_LOOP(1);
+					frame.loop (1);
 					if (!tw) break;
 					t0 = E(tw)->weapon == 30.0f;
 					if (QI(t0))
@@ -9879,7 +9897,7 @@ void VR_FLT_Frame ()
 					if (E(cg)->burn_fire)
 					{
 						QBUILTIN(qb::remove, QF(E(cg)->burn_fire));
-						QSETI(cg, fld::burn_fire, 776911, G->world);
+						Ent (cg).set (&qfields::burn_fire, G->world);
 					}
 					// VR_FLT_FlareAt((cg.absmin + cg.absmax) * 0.5);
 					qc::VR_FLT_FlareAt((E(cg)->absmin + E(cg)->absmax) * 0.5f);
@@ -9914,7 +9932,7 @@ void VR_FLT_Frame ()
 					if (E(cg)->burn_fire)
 					{
 						QBUILTIN(qb::remove, QF(E(cg)->burn_fire));
-						QSETI(cg, fld::burn_fire, 776971, G->world);
+						Ent (cg).set (&qfields::burn_fire, G->world);
 					}
 					// VR_FLT_ClearFlares();
 					qc::VR_FLT_ClearFlares();
@@ -9962,14 +9980,14 @@ void VR_FLT_Frame ()
 					if (E(cg2)->burn_fire)
 					{
 						QBUILTIN(qb::remove, QF(E(cg2)->burn_fire));
-						QSETI(cg2, fld::burn_fire, 777033, G->world);
+						Ent (cg2).set (&qfields::burn_fire, G->world);
 					}
 					// VR_AGT_Remove(cg2);
 					qc::VR_AGT_Remove(cg2);
 					// VR_FLT_End();
 					qc::VR_FLT_End();
 					// return;
-					QCPP_LEAVE(); return;
+					return;
 				}
 				// if(vr_flt_frames > 72 * 12) // (a safety net only: a stuck step)
 			}
@@ -9985,13 +10003,13 @@ s777039:
 		qc::VR_FLT_End();
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_flaregun_test.qc:718
 void VR_FlareGun_TestFrame ()
 {
-	QCPP_ENTERF(21697, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_FlareGun_TestFrame, 2);
 	float req, t0;
 	int ternary, os;
 	// float req = cvar_hget(cvarh_vr_flare_test);
@@ -10003,7 +10021,7 @@ void VR_FlareGun_TestFrame ()
 		// VR_FLC_Frame();
 		qc::VR_FLC_Frame();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// vr_flc_frames = 0;
 	G->vr_flc_frames = 0.0f;
@@ -10020,7 +10038,7 @@ void VR_FlareGun_TestFrame ()
 		if (!G->vr_flt_player)
 		{
 			QBUILTIN(qb::dprint, QSTR(75512, "flaretest: no player\n"));
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(req >= 2 && req <= 4)
 		if ((req >= 2.0f) && (req <= 4.0f))
@@ -10028,7 +10046,7 @@ void VR_FlareGun_TestFrame ()
 			// VR_FLT_Give(req);
 			qc::VR_FLT_Give(req);
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(req == 6 || req == 9)
 		if ((req == 6.0f) || (req == 9.0f))
@@ -10042,7 +10060,7 @@ void VR_FlareGun_TestFrame ()
 			// VR_FLT_Scene();
 			qc::VR_FLT_Scene();
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_Test_Begin(req == 5 ? "flaremuzzle" : "flaretest");
 		if (req == 5.0f)
@@ -10073,7 +10091,7 @@ void VR_FlareGun_TestFrame ()
 		// vr_flt_notarget = (vr_flt_player.flags & FL_NOTARGET) != 0;
 		G->vr_flt_notarget = (float)((int)E(G->vr_flt_player)->flags & (int)G->VR_HANDGUARD_MAIN_) != 0.0f;
 		// vr_flt_player.flags = vr_flt_player.flags | FL_NOTARGET;
-		QSETF(G->vr_flt_player, fld::flags, 777128, (float)((int)E(G->vr_flt_player)->flags | (int)G->VR_HANDGUARD_MAIN_));
+		Ent (G->vr_flt_player).set (&qfields::flags, (float)((int)E(G->vr_flt_player)->flags | (int)G->VR_HANDGUARD_MAIN_));
 		// VR_NPT_Freeze(TRUE);
 		qc::VR_NPT_Freeze(G->TRUE_);
 		// vr_flt_barrel0 = vr_flt_barrel1 = -1;
@@ -10087,7 +10105,7 @@ void VR_FlareGun_TestFrame ()
 	// if(!vr_flt_step) return;
 	if (!QI(G->vr_flt_step))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// entity os = self;
 	os = G->self;
@@ -10107,7 +10125,6 @@ void VR_FlareGun_TestFrame ()
 	}
 	G->self = os;
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

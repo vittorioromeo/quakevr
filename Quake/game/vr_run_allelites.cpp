@@ -4,6 +4,7 @@
 #include "decls/vr_run.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -16,6 +17,12 @@ namespace fld
 namespace qb
 {
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_RunAllElites_Forces = 3492;
+} // namespace fnum
+using game::FnFrame;
 } // namespace
 
 namespace qc
@@ -24,7 +31,8 @@ namespace qc
 // vr_run_allelites.qc:13
 float VR_RunAllElites_Forces (int e)
 {
-	QCPP_ENTERF(3492, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_RunAllElites_Forces, 2);
 	float t1 = F(82832); // (read before written on a path: the VM's slot)
 	float t0;
 	// if(!cvar_hget(cvarh_vr_run_allelites) || !e.vr_ag || deathmatch)
@@ -36,10 +44,10 @@ float VR_RunAllElites_Forces (int e)
 	if ((t0 || t1) || G->deathmatch)
 	{
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// return vr_agr_hold <= 0 || vr_ar_hold_roll; // (the arena's preset waves hold the replacements, not their elites)
-	return QRET((G->vr_agr_hold <= 0.0f) || G->vr_ar_hold_roll);
+	return (G->vr_agr_hold <= 0.0f) || G->vr_ar_hold_roll;
 }
 } // namespace qc
 

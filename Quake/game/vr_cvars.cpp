@@ -4,6 +4,7 @@
 #include "decls/vr.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -17,6 +18,14 @@ namespace qb
 {
 constexpr int cvar_hmake = 240;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_CVar_Make = 335;
+constexpr int VR_CVars_InitAllHandles = 337;
+constexpr int VR_CVars_Frame = 338;
+} // namespace fnum
+using game::FnFrame;
 } // namespace
 
 namespace qc
@@ -25,7 +34,8 @@ namespace qc
 // vr_cvars.qc:13
 float VR_CVar_Make (int name)
 {
-	QCPP_ENTERF(335, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_CVar_Make, 2);
 	float h;
 	// float h = cvar_hmake(name);
 	h = QBUILTINF(qb::cvar_hmake, name);
@@ -36,14 +46,15 @@ float VR_CVar_Make (int name)
 		G->vr_cvar_handles_bad = G->vr_cvar_handles_bad + 1.0f;
 	}
 	// return h;
-	return QRET(h);
+	return h;
 }
 
 
 // vr_cvars.qc:25
 void VR_CVars_InitAllHandles ()
 {
-	QCPP_ENTERF(337, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_CVars_InitAllHandles, 1);
 	// cvar_hclear();
 	QCPP_BUILTIN(82518, 0, 242); // cvar_hclear
 	// vr_cvar_handles_bad = 0;
@@ -51,13 +62,13 @@ void VR_CVars_InitAllHandles ()
 	// VR_CVars_InitGenerated(); // (vr_cvars_gen.qc)
 	QCPP_CALL(82520, 0, qct::VR_CVars_InitGenerated);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_cvars.qc:41
 void VR_CVars_Frame ()
 {
-	QCPP_ENTERF(338, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_CVars_Frame, 2);
 	float ternary, t0;
 	// vr_weapondrop_particles_on = cvar_hget(cvarh_vr_weapondrop_particles);
 	G->vr_weapondrop_particles_on = qbi::cvar_hget(G->cvarh_vr_weapondrop_particles);
@@ -76,7 +87,6 @@ void VR_CVars_Frame ()
 	}
 	G->vr_forcegrabbable_return = ternary;
 	// }
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

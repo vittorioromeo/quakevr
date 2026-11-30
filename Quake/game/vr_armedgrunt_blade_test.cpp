@@ -8,6 +8,7 @@
 #include "decls/vr_wpnholster.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -18,9 +19,6 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int flags = 76;
-constexpr int vrbits0 = 343;
-constexpr int weapon = 50;
 } // namespace fld
 namespace qb
 {
@@ -31,6 +29,16 @@ constexpr int cvar_set = 49;
 constexpr int strcat = 9630;
 constexpr int weapondrawnpose = 95;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_AGBL_Name = 21030;
+constexpr int VR_AGBL_End = 21031;
+constexpr int VR_AGBL_Strike = 21032;
+constexpr int VR_AGBL_Frame = 21033;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -39,70 +47,72 @@ namespace qc
 // vr_armedgrunt_blade_test.qc:31
 int VR_AGBL_Name (float c)
 {
-	QCPP_ENTERF(21030, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AGBL_Name, 2);
 	// if(c == 0) { return "sword on its blade's middle, 3 m/s, unaware"; }
 	if (c == 0.0f)
 	{
-		return QRET(QSTR(73086, "sword on its blade's middle, 3 m/s, unaware"));
+		return QSTR(73086, "sword on its blade's middle, 3 m/s, unaware");
 	}
 	// if(c == 1) { return "sword on its blade's middle, 5 m/s, caught out"; }
 	if (c == 1.0f)
 	{
-		return QRET(QSTR(73087, "sword on its blade's middle, 5 m/s, caught out"));
+		return QSTR(73087, "sword on its blade's middle, 5 m/s, caught out");
 	}
 	// if(c == 2) { return "sword on its blade's tip, 3 m/s, unaware"; }
 	if (c == 2.0f)
 	{
-		return QRET(QSTR(73088, "sword on its blade's tip, 3 m/s, unaware"));
+		return QSTR(73088, "sword on its blade's tip, 3 m/s, unaware");
 	}
 	// if(c == 3) { return "sword on its blade's tip, 5 m/s, caught out"; }
 	if (c == 3.0f)
 	{
-		return QRET(QSTR(73089, "sword on its blade's tip, 5 m/s, caught out"));
+		return QSTR(73089, "sword on its blade's tip, 5 m/s, caught out");
 	}
 	// if(c == 4) { return "sword on its blade's middle, 8 m/s, caught out"; }
 	if (c == 4.0f)
 	{
-		return QRET(QSTR(73090, "sword on its blade's middle, 8 m/s, caught out"));
+		return QSTR(73090, "sword on its blade's middle, 8 m/s, caught out");
 	}
 	// if(c == 5) { return "fist on its blade's middle, 5 m/s, caught out"; }
 	if (c == 5.0f)
 	{
-		return QRET(QSTR(73091, "fist on its blade's middle, 5 m/s, caught out"));
+		return QSTR(73091, "fist on its blade's middle, 5 m/s, caught out");
 	}
 	// if(c == 6) { return "sword on its sword hand, 5 m/s, caught out"; }
 	if (c == 6.0f)
 	{
-		return QRET(QSTR(73092, "sword on its sword hand, 5 m/s, caught out"));
+		return QSTR(73092, "sword on its sword hand, 5 m/s, caught out");
 	}
 	// if(c == 7) { return "sword on its blade's middle, 5 m/s, into its raised parry, beat 1"; }
 	if (c == 7.0f)
 	{
-		return QRET(QSTR(73093, "sword on its blade's middle, 5 m/s, into its raised parry, b..."));
+		return QSTR(73093, "sword on its blade's middle, 5 m/s, into its raised parry, b...");
 	}
 	// if(c == 8) { return "the melee's cut through its blade into its chest, 5 m/s, caught out"; }
 	if (c == 8.0f)
 	{
-		return QRET(QSTR(73094, "the melee's cut through its blade into its chest, 5 m/s, cau..."));
+		return QSTR(73094, "the melee's cut through its blade into its chest, 5 m/s, cau...");
 	}
 	// if(c == 9) { return "the melee's cut across its legs, 5 m/s, caught out"; }
 	if (c == 9.0f)
 	{
-		return QRET(QSTR(73095, "the melee's cut across its legs, 5 m/s, caught out"));
+		return QSTR(73095, "the melee's cut across its legs, 5 m/s, caught out");
 	}
 	// if(c == 10) { return "sword on a shotgun grunt's barrel, 5 m/s, caught out"; }
 	if (c == 10.0f)
 	{
-		return QRET(QSTR(73096, "sword on a shotgun grunt's barrel, 5 m/s, caught out"));
+		return QSTR(73096, "sword on a shotgun grunt's barrel, 5 m/s, caught out");
 	}
 	// return "sword on its blade's middle, 4 m/s, aware and facing you";
-	return QRET(QSTR(73097, "sword on its blade's middle, 4 m/s, aware and facing you"));
+	return QSTR(73097, "sword on its blade's middle, 4 m/s, aware and facing you");
 }
 
 // vr_armedgrunt_blade_test.qc:47
 void VR_AGBL_End ()
 {
-	QCPP_ENTERF(21031, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AGBL_End, 4);
 	float t0;
 	int p;
 	// entity p = vr_agt_player;
@@ -119,24 +129,24 @@ void VR_AGBL_End ()
 	qc::VR_AGPT_Clear();
 	// p.flags = p.flags - (p.flags & FL_NOTARGET);
 	t0 = E(p)->flags - (float)((int)E(p)->flags & (int)G->VR_HANDGUARD_MAIN_);
-	QSETF(p, fld::flags, 721312, t0);
+	Ent (p).set (&qfields::flags, t0);
 	// p.vrbits0 = p.vrbits0 - (p.vrbits0 & QVR_VRBITS0_MAINHAND_GRABBING);
 	t0 = E(p)->vrbits0 - (float)((int)E(p)->vrbits0 & (int)G->FL_CLIENT_);
-	QSETF(p, fld::vrbits0, 721318, t0);
+	Ent (p).set (&qfields::vrbits0, t0);
 	// p.weapon = WID_FIST;
-	QSETF(p, fld::weapon, 721320, 0.0f);
+	Ent (p).set (&qfields::weapon, 0.0f);
 	// vr_agbl_case = 0;
 	G->vr_agbl_case = 0.0f;
 	// cvar_set("vr_agrunt_test", "0");
 	QBUILTIN(qb::cvar_set, QSTR(51441, "vr_agrunt_test"), QSTR(53525, "0"));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_armedgrunt_blade_test.qc:62
 void VR_AGBL_Strike (int g_, float c)
 {
-	QCPP_ENTERF(21032, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AGBL_Strike, 4);
 	float sp, step, state, n0, b0, s0, k0, h0, dmg, ternary, disarmed, parried, blade, sparks, kicks, staggered, hurt, wantDis, wantParry, wantBlade, wantStagger, ok, t0, t1;
 	int p, w, want, ternary_77562, ternary_77563, ternary_77564, got, ternary_77566;
 	glm::vec3 wa, wb, along, side, up, at, go, a0, b0p, bodyAt, la, lb, v0;
@@ -238,7 +248,7 @@ void VR_AGBL_Strike (int g_, float c)
 	{
 		ternary = 13.0f;
 	}
-	QSETF(p, fld::weapon, 721417, ternary);
+	Ent (p).set (&qfields::weapon, ternary);
 	// if(c == 5)
 	if (c == 5.0f)
 	{
@@ -406,13 +416,13 @@ void VR_AGBL_Strike (int g_, float c)
 	I(OFS_RETURN) = qc::VR_AGBL_Name(c);
 	qc::VR_AGT_Check(QI(QBUILTINF(qb::sprintf, QSTR(73103, "blade %s: %s; expected %s (%s%s)"), F(OFS_RETURN), got, want, G->vr_ag_strike_why, G->vr_agbc_why)), ok);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_armedgrunt_blade_test.qc:162
 void VR_AGBL_Frame ()
 {
-	QCPP_ENTERF(21033, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AGBL_Frame, 4);
 	float ternary, ternary_77502, t0;
 	int p, g_, t1;
 	// entity p = vr_agt_player;
@@ -436,7 +446,7 @@ void VR_AGBL_Frame ()
 			// cvar_set("vr_agarmor_rule", "0"); // (the armour rule's plates stay out of the damage cases: test 94's)
 			QBUILTIN(qb::cvar_set, QSTR(51196, "vr_agarmor_rule"), QSTR(53525, "0"));
 			// p.flags = p.flags | FL_NOTARGET;
-			QSETF(p, fld::flags, 721639, (float)((int)E(p)->flags | (int)G->VR_HANDGUARD_MAIN_));
+			Ent (p).set (&qfields::flags, (float)((int)E(p)->flags | (int)G->VR_HANDGUARD_MAIN_));
 		}
 		// if(vr_agbl_case >= VR_AGBL_CASES)
 		if (G->vr_agbl_case >= G->IID_EMPATHY_SHIELDS_)
@@ -444,7 +454,7 @@ void VR_AGBL_Frame ()
 			// VR_AGBL_End();
 			qc::VR_AGBL_End();
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_AGPT_Clear();
 		qc::VR_AGPT_Clear();
@@ -475,7 +485,7 @@ void VR_AGBL_Frame ()
 		// vr_agt_step = 1;
 		G->vr_agt_step = 1.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_agt_step == 1)
 	if (G->vr_agt_step == 1.0f)
@@ -508,14 +518,14 @@ void VR_AGBL_Frame ()
 				G->vr_agt_step = 2.0f;
 			}
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_AGBL_Strike(g, vr_agbl_case);
 		qc::VR_AGBL_Strike(g_, G->vr_agbl_case);
 		// vr_agt_step = 2;
 		G->vr_agt_step = 2.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// VR_AGT_Remove(g);
 	qc::VR_AGT_Remove(g_);
@@ -526,7 +536,6 @@ void VR_AGBL_Frame ()
 	// vr_agt_step = 0;
 	G->vr_agt_step = 0.0f;
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

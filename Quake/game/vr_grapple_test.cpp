@@ -6,6 +6,7 @@
 #include "decls/vr_util.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -17,9 +18,6 @@ namespace g
 namespace fld
 {
 constexpr int classname = 28;
-constexpr int touchinghand = 344;
-constexpr int handtouch_hand = 345;
-constexpr int handtouch_ent = 346;
 } // namespace fld
 namespace qb
 {
@@ -27,6 +25,14 @@ constexpr int dprint = 22;
 constexpr int find = 17;
 constexpr int sprintf = 65;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_Grapple_TestTake = 2028;
+constexpr int VR_Grapple_TestTouch = 2029;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -35,7 +41,8 @@ namespace qc
 // vr_grapple_test.qc:8
 void VR_Grapple_TestTake ()
 {
-	QCPP_ENTERF(2028, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Grapple_TestTake, 4);
 	float hand, bestD, oldCatching, t0;
 	int t1 = I(80710); // (read before written on a path: the VM's slot)
 	int best, e, oldSelf, oldOther;
@@ -54,7 +61,7 @@ void VR_Grapple_TestTake ()
 			// dprint("grapple test: no empty hand to take a gun with\n");
 			QBUILTIN(qb::dprint, QSTR(55911, "grapple test: no empty hand to take a gun with\n"));
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// entity best = world;
 	}
@@ -66,7 +73,7 @@ void VR_Grapple_TestTake ()
 	// while(e)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// if(e.weapon == WID_GRAPPLE && e.model != string_null && e.handtouch && vlen(e.origin - self.origin) < bestD)
 		t0 = E(e)->weapon == 1.0f;
@@ -98,7 +105,7 @@ void VR_Grapple_TestTake ()
 		// dprint("grapple test: no grappling gun lying about\n");
 		QBUILTIN(qb::dprint, QSTR(55912, "grapple test: no grappling gun lying about\n"));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// dprint(sprintf("grapple test: hand %g takes the gun at %v (tag %g)\n", hand, best.origin, VR_Grapple_TagOf(best.weaponflags)));
 	F(OFS_RETURN) = qc::VR_Grapple_TagOf(E(best)->weaponflags);
@@ -108,11 +115,11 @@ void VR_Grapple_TestTake ()
 	// entity oldOther = other;
 	oldOther = G->other;
 	// self.touchinghand = hand;
-	QSETF(G->self, fld::touchinghand, 161439, hand);
+	game::self ().set (&qfields::touchinghand, hand);
 	// best.handtouch_hand = hand;
-	QSETF(best, fld::handtouch_hand, 161441, hand);
+	Ent (best).set (&qfields::handtouch_hand, hand);
 	// best.handtouch_ent = self;
-	QSETI(best, fld::handtouch_ent, 161443, G->self);
+	Ent (best).set (&qfields::handtouch_ent, G->self);
 	// other = self;
 	G->other = G->self;
 	// self = best;
@@ -130,13 +137,13 @@ void VR_Grapple_TestTake ()
 	// other = oldOther;
 	G->other = oldOther;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_grapple_test.qc:54
 void VR_Grapple_TestTouch ()
 {
-	QCPP_ENTERF(2029, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Grapple_TestTouch, 4);
 	float hand, oldCatching, t0, t1;
 	int h, t, ternary, oldSelf, oldOther;
 	// entity h = find(world, classname, "hook");
@@ -144,7 +151,7 @@ void VR_Grapple_TestTouch ()
 	// while(h)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!h) break;
 		// entity t = h.enemy;
 		t = E(h)->enemy;
@@ -193,11 +200,11 @@ void VR_Grapple_TestTouch ()
 					// self.touchinghand = hand;
 				}
 			}
-			QSETF(G->self, fld::touchinghand, 161503, hand);
+			game::self ().set (&qfields::touchinghand, hand);
 			// t.handtouch_hand = hand;
-			QSETF(t, fld::handtouch_hand, 161505, hand);
+			Ent (t).set (&qfields::handtouch_hand, hand);
 			// t.handtouch_ent = self;
-			QSETI(t, fld::handtouch_ent, 161507, G->self);
+			Ent (t).set (&qfields::handtouch_ent, G->self);
 			// other = self;
 			G->other = G->self;
 			// self = t;
@@ -230,7 +237,6 @@ void VR_Grapple_TestTouch ()
 	}
 	// }
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

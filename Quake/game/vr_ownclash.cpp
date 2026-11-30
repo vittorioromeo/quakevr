@@ -8,6 +8,7 @@
 #include "decls/vr_wpnholster.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -16,7 +17,6 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int vr_clash_next = 4193;
 } // namespace fld
 namespace qb
 {
@@ -26,6 +26,21 @@ constexpr int sprintf = 65;
 constexpr int dprint = 22;
 constexpr int haptic = 71;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_Clash_MatOf = 20259;
+constexpr int VR_Clash_MatOfWid = 20260;
+constexpr int VR_Clash_MatName = 20261;
+constexpr int VR_Clash_Row = 20262;
+constexpr int VR_Clash_Fx = 20263;
+constexpr int VR_Clash_On = 20264;
+constexpr int VR_Clash_Radius = 20265;
+constexpr int VR_Clash_Lines = 20266;
+constexpr int VR_Clash_Frame = 20267;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -34,41 +49,43 @@ namespace qc
 // vr_ownclash.qc:56
 float VR_Clash_MatOf (float xThing)
 {
-	QCPP_ENTERF(20259, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Clash_MatOf, 6);
 	bool t0;
 	// if(xThing == VR_MTHING_SWORD || xThing == VR_MTHING_AXE || xThing == VR_MTHING_SAW)
 	t0 = (xThing == G->TRUE_) || (xThing == G->VR_ATT_DAGGER_);
 	if (t0 || (xThing == G->QVR_HS_RIGHT_HIP_HOLSTER_))
 	{
 		// return VR_CLASH_BLADE;
-		return QRET(G->TRUE_);
+		return G->TRUE_;
 	}
 	// if(xThing == VR_MTHING_CROWBAR)
 	if (xThing == G->AID_PLASMA_)
 	{
 		// return VR_CLASH_STEEL;
-		return QRET(G->VR_ATT_DAGGER_);
+		return G->VR_ATT_DAGGER_;
 	}
 	// if(xThing == VR_MTHING_GUN)
 	if (xThing == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
 		// return VR_CLASH_GUN;
-		return QRET(G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		return G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 	}
 	// if(xThing == VR_MTHING_CLUB)
 	if (xThing == G->AID_LAVA_NAILS_)
 	{
 		// return VR_CLASH_WOOD;
-		return QRET(G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		return G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
 	}
 	// return VR_CLASH_HAND;
-	return QRET(0.0f);
+	return 0.0f;
 }
 
 // vr_ownclash.qc:78
 float VR_Clash_MatOfWid (float xWid)
 {
-	QCPP_ENTERF(20260, 10);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Clash_MatOfWid, 10);
 	bool t0;
 	// if(xWid == WID_SWORD || xWid == WID_AXE || xWid == WID_MJOLNIR || xWid == WID_SUPERAXE || xWid == WID_CHAINSAW)
 	t0 = (xWid == 13.0f) || (xWid == 2.0f);
@@ -77,56 +94,58 @@ float VR_Clash_MatOfWid (float xWid)
 	if (t0 || (xWid == 14.0f))
 	{
 		// return VR_CLASH_BLADE;
-		return QRET(G->TRUE_);
+		return G->TRUE_;
 	}
 	// if(xWid == WID_CROWBAR)
 	if (xWid == 17.0f)
 	{
 		// return VR_CLASH_STEEL;
-		return QRET(G->VR_ATT_DAGGER_);
+		return G->VR_ATT_DAGGER_;
 	}
 	// if(xWid < 0 || xWid == WID_FIST)
 	if ((xWid < 0.0f) || (xWid == 0.0f))
 	{
 		// return VR_CLASH_HAND;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// return VR_CLASH_GUN;
-	return QRET(G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	return G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 }
 
 // vr_ownclash.qc:95
 int VR_Clash_MatName (float xMat)
 {
-	QCPP_ENTERF(20261, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Clash_MatName, 2);
 	// if(xMat == VR_CLASH_BLADE) { return "blade"; }
 	if (xMat == G->TRUE_)
 	{
-		return QRET(QSTR(71895, "blade"));
+		return QSTR(71895, "blade");
 	}
 	// if(xMat == VR_CLASH_STEEL) { return "crowbar"; }
 	if (xMat == G->VR_ATT_DAGGER_)
 	{
-		return QRET(QSTR(57739, "crowbar"));
+		return QSTR(57739, "crowbar");
 	}
 	// if(xMat == VR_CLASH_GUN) { return "gun"; }
 	if (xMat == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
-		return QRET(QSTR(54508, "gun"));
+		return QSTR(54508, "gun");
 	}
 	// if(xMat == VR_CLASH_WOOD) { return "wood"; }
 	if (xMat == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
-		return QRET(QSTR(54303, "wood"));
+		return QSTR(54303, "wood");
 	}
 	// return "hand";
-	return QRET(QSTR(57368, "hand"));
+	return QSTR(57368, "hand");
 }
 
 // vr_ownclash.qc:105
 void VR_Clash_Row (float xA, float xB)
 {
-	QCPP_ENTERF(20262, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Clash_Row, 3);
 	float lo, hi;
 	// float lo = min(xA, xB);
 	lo = qbi::min_(xA, xB);
@@ -152,7 +171,7 @@ void VR_Clash_Row (float xA, float xB)
 		// vr_clash_rvol = 0.8;
 		G->vr_clash_rvol = 0.800000012f;
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(lo == VR_CLASH_HAND)
 	if (lo == G->cVR_OffHand)
@@ -164,7 +183,7 @@ void VR_Clash_Row (float xA, float xB)
 		// vr_clash_rvol = 0.5;
 		G->vr_clash_rvol = 0.5f;
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(lo == VR_CLASH_BLADE && hi == VR_CLASH_BLADE)
 	if ((lo == G->TRUE_) && (hi == G->TRUE_))
@@ -178,7 +197,7 @@ void VR_Clash_Row (float xA, float xB)
 		// vr_clash_rtink = TRUE;
 		G->vr_clash_rtink = G->TRUE_;
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(lo == VR_CLASH_BLADE && hi == VR_CLASH_STEEL)
 	if ((lo == G->TRUE_) && (hi == G->VR_ATT_DAGGER_))
@@ -190,7 +209,7 @@ void VR_Clash_Row (float xA, float xB)
 		// vr_clash_rvol = 0.9;
 		G->vr_clash_rvol = 0.899999976f;
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(lo == VR_CLASH_STEEL && hi == VR_CLASH_STEEL)
 	if ((lo == G->VR_ATT_DAGGER_) && (hi == G->VR_ATT_DAGGER_))
@@ -202,7 +221,7 @@ void VR_Clash_Row (float xA, float xB)
 		// vr_clash_rvol = 0.9;
 		G->vr_clash_rvol = 0.899999976f;
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(hi == VR_CLASH_GUN && lo != VR_CLASH_GUN)
 	if ((hi == G->QVR_HS_LEFT_SHOULDER_HOLSTER_) && (lo != G->QVR_HS_LEFT_SHOULDER_HOLSTER_))
@@ -214,7 +233,7 @@ void VR_Clash_Row (float xA, float xB)
 		// vr_clash_rvol = 0.8;
 		G->vr_clash_rvol = 0.800000012f;
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// vr_clash_rsparks = 0; // gun on gun: a dull light metal knock (armour's), no sparks
 	G->vr_clash_rsparks = 0.0f;
@@ -227,13 +246,13 @@ void VR_Clash_Row (float xA, float xB)
 	// vr_clash_rvol = 0.8;
 	G->vr_clash_rvol = 0.800000012f;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_ownclash.qc:164
 float VR_Clash_Fx (int xSrc, float xA, float xB, glm::vec3 xAt, glm::vec3 xDir, float xAmount, float xVol, float xMost)
 {
-	QCPP_ENTERF(20263, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Clash_Fx, 3);
 	float left, sent, i, a, vol;
 	glm::vec3 d;
 	// VR_Clash_Row(xA, xB);
@@ -246,7 +265,7 @@ float VR_Clash_Fx (int xSrc, float xA, float xB, glm::vec3 xAt, glm::vec3 xDir, 
 	i = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(4);
+		frame.loop (4);
 		if (!((i < xMost) && (left > 0.5f))) break;
 		// float a = min(20, left);
 		a = qbi::min_(20.0f, left);
@@ -287,51 +306,54 @@ float VR_Clash_Fx (int xSrc, float xA, float xB, glm::vec3 xAt, glm::vec3 xDir, 
 		qc::sound(xSrc, G->cVR_OffHand, QSTR(54603, "weapons/tink1.wav"), F(OFS_RETURN), G->TRUE_);
 	}
 	// return sent;
-	return QRET(sent);
+	return sent;
 }
 
 // vr_ownclash.qc:197
 float VR_Clash_On (float xMat)
 {
-	QCPP_ENTERF(20264, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Clash_On, 2);
 	float t0;
 	// if(xMat == VR_CLASH_GUN)
 	if (xMat == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
 		// return cvar_hget(cvarh_vr_clash_ranged) != 0;
 		t0 = qbi::cvar_hget(G->cvarh_vr_clash_ranged) != 0.0f;
-		return QRET(t0);
+		return t0;
 	}
 	// if(xMat == VR_CLASH_HAND)
 	if (xMat == G->cVR_OffHand)
 	{
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// return cvar_hget(cvarh_vr_clash_melee) != 0;
 	t0 = qbi::cvar_hget(G->cvarh_vr_clash_melee) != 0.0f;
-	return QRET(t0);
+	return t0;
 }
 
 // vr_ownclash.qc:211
 float VR_Clash_Radius (float xMat)
 {
-	QCPP_ENTERF(20265, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Clash_Radius, 4);
 	float ternary;
 	// return (xMat == VR_CLASH_GUN || xMat == VR_CLASH_WOOD) ? 2 : 1;
 	if ((xMat == G->QVR_HS_LEFT_SHOULDER_HOLSTER_) || (xMat == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_))
 	{
 		ternary = 2.0f;
-		return QRET(ternary);
+		return ternary;
 	}
 	ternary = 1.0f;
-	return QRET(ternary);
+	return ternary;
 }
 
 // vr_ownclash.qc:221
 void VR_Clash_Lines ()
 {
-	QCPP_ENTERF(20266, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Clash_Lines, 6);
 	float xDtA, xDtB, xMa, xMb, r, way, steps, i, t, gap, s, u, speed, need, k, vol, amount, sent, hk, amp, freq, ternary_77592, t0, t1;
 	int ternary_77593, ternary_77594;
 	glm::vec3 a0 = QV(OFS_PARM0);
@@ -357,7 +379,7 @@ void VR_Clash_Lines ()
 	if (F(OFS_RETURN) <= (r * 0.5f))
 	{
 		// return FALSE; // (well within each other at the last pose already: resting crossed, or a scrape; no new meeting)
-		F(OFS_RETURN) = 0.0f; QCPP_LEAVE(); return;
+		F(OFS_RETURN) = 0.0f; return;
 	}
 	// vector pa = a0 + (a1 - a0) * vr_ag_seg_s; // (the nearest points at the last pose)
 	pa = a0 + ((a1 - a0) * G->vr_ag_seg_s);
@@ -377,7 +399,7 @@ void VR_Clash_Lines ()
 	i = 1.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(i <= steps)) break;
 		// float t = i / steps;
 		t = i / steps;
@@ -467,7 +489,7 @@ void VR_Clash_Lines ()
 					QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(71896, "clash: %s met %s at %v, %.2f m/s: under %.2f, none\n"), t0, F(OFS_RETURN), x, speed, need));
 				}
 				// return FALSE;
-				F(OFS_RETURN) = 0.0f; QCPP_LEAVE(); return;
+				F(OFS_RETURN) = 0.0f; return;
 			}
 			// float k = min(2, speed / 4); // (1 at 4 m/s)
 			k = qbi::min_(2.0f, speed / 4.0f);
@@ -556,7 +578,7 @@ void VR_Clash_Lines ()
 				QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(71898, "sound %s (%.2f)%s\n"), ternary_77593, G->vr_clash_vol, ternary_77594));
 			}
 			// return TRUE;
-			F(OFS_RETURN) = G->TRUE_; QCPP_LEAVE(); return;
+			F(OFS_RETURN) = G->TRUE_; return;
 		}
 		// pa = qa;
 		pa = qa;
@@ -566,13 +588,15 @@ void VR_Clash_Lines ()
 		i = i + 1.0f;
 	}
 	// return FALSE;
-	F(OFS_RETURN) = 0.0f; QCPP_LEAVE(); return;
+	F(OFS_RETURN) = 0.0f; return;
 }
 
 // vr_ownclash.qc:312
 void VR_Clash_Frame ()
 {
-	QCPP_ENTERF(20267, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Clash_Frame, 2);
+	const Ent self = game::self ();
 	[[maybe_unused]] float t5;
 	[[maybe_unused]] float t6;
 	float t7 = F(87267); // (read before written on a path: the VM's slot)
@@ -583,13 +607,13 @@ void VR_Clash_Frame ()
 	if (!qbi::cvar_hget(G->cvarh_vr_clash_melee) && !qbi::cvar_hget(G->cvarh_vr_clash_ranged))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(self.health <= 0 || time < self.vr_clash_next || VRGet2HAiming(self))
-	if ((E(G->self)->health <= 0.0f || G->time < E(G->self)->vr_clash_next) || !(!(float)((int)E(G->self)->vrbits0 & (int)G->FL_MONSTER_)))
+	if ((self->health <= 0.0f || G->time < self->vr_clash_next) || !(!(float)((int)self->vrbits0 & (int)G->FL_MONSTER_)))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// entity b0 = VR_Blow(cVR_MainHand);
 	b0 = qc::VR_Blow(G->TRUE_);
@@ -599,7 +623,7 @@ void VR_Clash_Frame ()
 	if (E(b0)->mh_n < 2.0f || E(b1)->mh_n < 2.0f)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// float ma = VR_Clash_MatOf(b0.mh_thing);
 	ma = qc::VR_Clash_MatOf(E(b0)->mh_thing);
@@ -609,7 +633,7 @@ void VR_Clash_Frame ()
 	if (!qc::VR_Clash_On(ma) || !qc::VR_Clash_On(mb))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if((b0.mh_fresh && b0.mh_dt <= 0) || (b1.mh_fresh && b1.mh_dt <= 0))
 	t0 = E(b0)->mh_fresh;
@@ -632,7 +656,7 @@ void VR_Clash_Frame ()
 	if (t0 || t7)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// float dt0 = b0.mh_fresh ? b0.mh_dt : 0;
 	if (E(b0)->mh_fresh != 0.0f)
@@ -658,7 +682,7 @@ void VR_Clash_Frame ()
 	if ((dt0 <= 0.0f) && (dt1 <= 0.0f))
 	{
 		// return; // (neither moved)
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// float n0 = b0.mh_n - 1;
 	n0 = E(b0)->mh_n - 1.0f;
@@ -739,10 +763,9 @@ void VR_Clash_Frame ()
 		// self.vr_clash_next = time + max(0, cvar_hget(cvarh_vr_clash_cooldown));
 		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_clash_cooldown);
 		F(OFS_RETURN) = qbi::max_(0.0f, F(OFS_RETURN));
-		QSETF(G->self, fld::vr_clash_next, 671332, G->time + F(OFS_RETURN));
+		self.set (&qfields::vr_clash_next, G->time + F(OFS_RETURN));
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

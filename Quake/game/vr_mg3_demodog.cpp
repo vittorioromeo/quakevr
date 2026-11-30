@@ -10,6 +10,7 @@
 #include "decls/weapons.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -18,19 +19,6 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int velocity = 16;
-constexpr int touch = 42;
-constexpr int solid = 9;
-constexpr int avelocity = 22;
-constexpr int owner = 95;
-constexpr int movetype = 8;
-constexpr int classname = 28;
-constexpr int dmg = 518;
-constexpr int angles = 19;
-constexpr int nextthink = 46;
-constexpr int think = 44;
-constexpr int health = 48;
-constexpr int vr_mg3_mon = 1026;
 } // namespace fld
 namespace qb
 {
@@ -42,6 +30,20 @@ constexpr int vectoangles = 44;
 constexpr int setsize = 5;
 constexpr int setorigin = 3;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int MG3_DemoDog_Available = 8527;
+constexpr int MG3_DemoDog_Precache = 8528;
+constexpr int MG3_DemoGrenadeExplode = 8529;
+constexpr int MG3_DemoGrenadeTouch = 8530;
+constexpr int MG3_DemoDog_Grenade = 8531;
+constexpr int MG3_DemoDog_Die = 8532;
+constexpr int MG3_DemoDog_LeapHit = 8533;
+constexpr int monster_demodog = 8534;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -50,17 +52,19 @@ namespace qc
 // vr_mg3_demodog.qc:41
 float MG3_DemoDog_Available ()
 {
-	QCPP_ENTERF(8527, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MG3_DemoDog_Available, 2);
 	// float() MG3_DemoDog_Available = { return fileexists(MG3_DEMODOG_MDL); };
 	I(OFS_PARM0) = G->MG3_DEMODOG_MDL_;
 	QCPP_BUILTIN(401501, 1, 301); // fileexists
-	return QRET(F(OFS_RETURN));
+	return F(OFS_RETURN);
 }
 
 // vr_mg3_demodog.qc:44
 void MG3_DemoDog_Precache ()
 {
-	QCPP_ENTERF(8528, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MG3_DemoDog_Precache, 2);
 	// precache_model(MG3_DEMODOG_MDL);
 	I(OFS_PARM0) = G->MG3_DEMODOG_MDL_;
 	QCPP_BUILTIN(401504, 1, 19); // precache_model
@@ -83,13 +87,13 @@ void MG3_DemoDog_Precache ()
 	I(OFS_PARM0) = QSTR(53745, "player/udeath.wav");
 	QCPP_BUILTIN(401516, 1, 18); // precache_sound
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg3_demodog.qc:55
 void MG3_DemoGrenadeExplode ()
 {
-	QCPP_ENTERF(8529, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MG3_DemoGrenadeExplode, 2);
 	// vr_mg3_demo_blasts = vr_mg3_demo_blasts + 1;
 	G->vr_mg3_demo_blasts = G->vr_mg3_demo_blasts + 1.0f;
 	// if(vr_mg3_demo_watch)
@@ -109,28 +113,28 @@ void MG3_DemoGrenadeExplode ()
 	// WriteVec3(MSG_BROADCAST, self.origin);
 	QBUILTIN(qb::WriteVec3, G->cVR_OffHand, E(G->self)->origin);
 	// self.velocity = '0 0 0';
-	QSETV3(G->self, fld::velocity, 401548, glm::vec3(0.0f, 0.0f, 0.0f));
+	game::self ().set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.touch = SUB_Null;
-	QSETI(G->self, fld::touch, 401550, G->SUB_Null);
+	game::self ().set (&qfields::touch, G->SUB_Null);
 	// setmodel(self, "progs/s_explod.spr");
 	QBUILTIN(qb::setmodel, G->self, QSTR(57005, "progs/s_explod.spr"));
 	// self.solid = SOLID_NOT;
-	QSETF(G->self, fld::solid, 401555, 0.0f);
+	game::self ().set (&qfields::solid, 0.0f);
 	// s_explode1();
 	qc::s_explode1();
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg3_demodog.qc:74
 void MG3_DemoGrenadeTouch ()
 {
-	QCPP_ENTERF(8530, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MG3_DemoGrenadeTouch, 3);
 	// if(other == self.owner)
 	if (G->other == E(G->self)->owner)
 	{
 		// return; // don't explode on owner
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(other.takedamage == DAMAGE_AIM)
 	if (E(G->other)->takedamage == G->VR_ATT_DAGGER_)
@@ -140,7 +144,7 @@ void MG3_DemoGrenadeTouch ()
 		// MG3_DemoGrenadeExplode();
 		qc::MG3_DemoGrenadeExplode();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// sound(self, CHAN_VOICE, "weapons/bounce.wav", 1, ATTN_NORM);
 	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(54643, "weapons/bounce.wav"), 1.0f, G->TRUE_);
@@ -148,16 +152,17 @@ void MG3_DemoGrenadeTouch ()
 	if (qveq(E(G->self)->velocity, glm::vec3(0.0f, 0.0f, 0.0f)))
 	{
 		// self.avelocity = '0 0 0';
-		QSETV3(G->self, fld::avelocity, 401580, glm::vec3(0.0f, 0.0f, 0.0f));
+		game::self ().set (&qfields::avelocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg3_demodog.qc:95
 void MG3_DemoDog_Grenade (float xUp)
 {
-	QCPP_ENTERF(8531, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MG3_DemoDog_Grenade, 1);
+	const Ent self = game::self ();
 	float fuse, t3;
 	int g_;
 	glm::vec3 v;
@@ -179,7 +184,7 @@ void MG3_DemoDog_Grenade (float xUp)
 		v.y = 0.0f;
 	}
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, E(G->self)->angles);
+	QBUILTIN(qb::makevectors, self->angles);
 	// v = v + v_forward * 100;
 	v = v + (G->v_forward * 100.0f);
 	// sound(self, CHAN_WEAPON, "weapons/grenade.wav", 1, ATTN_NORM);
@@ -187,49 +192,50 @@ void MG3_DemoDog_Grenade (float xUp)
 	// entity g = spawn();
 	g_ = QBUILTINI(qb::spawn);
 	// g.owner = self;
-	QSETI(g_, fld::owner, 401607, G->self);
+	Ent (g_).set (&qfields::owner, G->self);
 	// g.movetype = MOVETYPE_BOUNCE;
-	QSETF(g_, fld::movetype, 401609, G->MOVETYPE_BOUNCE_);
+	Ent (g_).set (&qfields::movetype, G->MOVETYPE_BOUNCE_);
 	// g.solid = SOLID_BBOX;
-	QSETF(g_, fld::solid, 401611, G->VR_ATT_DAGGER_);
+	Ent (g_).set (&qfields::solid, G->VR_ATT_DAGGER_);
 	// g.classname = "grenade";
-	QSETI(g_, fld::classname, 401613, QSTR(53559, "grenade"));
+	Ent (g_).set (&qfields::classname, QSTR(53559, "grenade"));
 	// g.dmg = 60;
-	QSETF(g_, fld::dmg, 401615, 60.0f);
+	Ent (g_).set (&qfields::dmg, 60.0f);
 	// g.velocity = v;
-	QSETV3(g_, fld::velocity, 401617, v);
+	Ent (g_).set (&qfields::velocity, v);
 	// g.avelocity = '300 300 300';
-	QSETV3(g_, fld::avelocity, 401619, glm::vec3(300.0f, 300.0f, 300.0f));
+	Ent (g_).set (&qfields::avelocity, glm::vec3(300.0f, 300.0f, 300.0f));
 	// g.angles = vectoangles(g.velocity);
 	QBUILTIN(qb::vectoangles, E(g_)->velocity);
-	QSETV3(g_, fld::angles, 401623, QV(OFS_RETURN));
+	Ent (g_).set (&qfields::angles, QV(OFS_RETURN));
 	// g.touch = MG3_DemoGrenadeTouch;
-	QSETI(g_, fld::touch, 401625, G->MG3_DemoGrenadeTouch);
+	Ent (g_).set (&qfields::touch, G->MG3_DemoGrenadeTouch);
 	// float fuse = 2.5 + 0.25 * crandom();
 	t3 = 0.25f * qc::crandom();
 	fuse = 2.5f + t3;
 	// g.nextthink = time + fuse;
-	QSETF(g_, fld::nextthink, 401631, G->time + fuse);
+	Ent (g_).set (&qfields::nextthink, G->time + fuse);
 	// g.think = MG3_DemoGrenadeExplode;
-	QSETI(g_, fld::think, 401633, G->MG3_DemoGrenadeExplode);
+	Ent (g_).set (&qfields::think, G->MG3_DemoGrenadeExplode);
 	// setmodel(g, "progs/grenade.mdl");
 	QBUILTIN(qb::setmodel, g_, QSTR(54214, "progs/grenade.mdl"));
 	// setsize(g, '0 0 0', '0 0 0');
 	QBUILTIN(qb::setsize, g_, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// setorigin(g, self.origin);
-	QBUILTIN(qb::setorigin, g_, E(G->self)->origin);
+	QBUILTIN(qb::setorigin, g_, self->origin);
 	// VR_Grenade_Make(g, MG3_DemoGrenadeExplode, fuse, FALSE); // (a physics object you can catch: vr_grenade_catch)
 	qc::VR_Grenade_Make(g_, G->MG3_DemoGrenadeExplode, fuse, G->cVR_OffHand);
 	// vr_mg3_demo_grenades = vr_mg3_demo_grenades + 1;
 	G->vr_mg3_demo_grenades = G->vr_mg3_demo_grenades + 1.0f;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg3_demodog.qc:131
 void MG3_DemoDog_Die ()
 {
-	QCPP_ENTERF(8532, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MG3_DemoDog_Die, 2);
+	const Ent self = game::self ();
 	float t0;
 	// MG3_DemoDog_Grenade(FALSE);
 	qc::MG3_DemoDog_Grenade(G->cVR_OffHand);
@@ -246,33 +252,33 @@ void MG3_DemoDog_Die ()
 	// sound(self, CHAN_VOICE, "player/udeath.wav", 1, ATTN_NORM);
 	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53745, "player/udeath.wav"), 1.0f, G->TRUE_);
 	// if(self.vr_headless || self.vr_limbcut)
-	t0 = E(G->self)->vr_headless;
-	if (t0 || E(G->self)->vr_limbcut)
+	t0 = self->vr_headless;
+	if (t0 || self->vr_limbcut)
 	{
 		// VR_Decap_ZombieDie(); // (its ragdoll, headless or a limb short: vr_decap.qc)
 		qc::VR_Decap_ZombieDie();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.health = min(self.health, -50); // (upstream: always gibbed, its pieces thrown as hard)
-	F(OFS_RETURN) = qbi::min_(E(G->self)->health, -50.0f);
-	QSETF(G->self, fld::health, 401682, F(OFS_RETURN));
+	F(OFS_RETURN) = qbi::min_(self->health, -50.0f);
+	self.set (&qfields::health, F(OFS_RETURN));
 	// ThrowGib("progs/gib3.mdl", self.health);
-	qc::ThrowGib(QSTR(53704, "progs/gib3.mdl"), E(G->self)->health);
+	qc::ThrowGib(QSTR(53704, "progs/gib3.mdl"), self->health);
 	// ThrowGib("progs/gib3.mdl", self.health);
-	qc::ThrowGib(QSTR(53704, "progs/gib3.mdl"), E(G->self)->health);
+	qc::ThrowGib(QSTR(53704, "progs/gib3.mdl"), self->health);
 	// ThrowGib("progs/gib3.mdl", self.health);
-	qc::ThrowGib(QSTR(53704, "progs/gib3.mdl"), E(G->self)->health);
+	qc::ThrowGib(QSTR(53704, "progs/gib3.mdl"), self->health);
 	// ThrowHead("progs/h_dog.mdl", self.health);
-	qc::ThrowHead(QSTR(53707, "progs/h_dog.mdl"), E(G->self)->health);
+	qc::ThrowHead(QSTR(53707, "progs/h_dog.mdl"), self->health);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg3_demodog.qc:155
 float MG3_DemoDog_LeapHit ()
 {
-	QCPP_ENTERF(8533, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MG3_DemoDog_LeapHit, 3);
 	float t1 = F(86367); // (read before written on a path: the VM's slot)
 	float t0;
 	// if(self.vr_mg3_mon != MG3_MON_DEMODOG || !(other.flags & FL_CLIENT) || self.health <= 0)
@@ -284,12 +290,12 @@ float MG3_DemoDog_LeapHit ()
 	if ((t0 || t1) || E(G->self)->health <= 0.0f)
 	{
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// T_Damage(self, other, other, 200);
 	qc::T_Damage(G->self, G->other, G->other, 200.0f);
 	// return TRUE;
-	return QRET(G->TRUE_);
+	return G->TRUE_;
 }
 
 /*QUAKED monster_demodog (1 0 0) (-32 -32 -24) (32 32 40) Ambush
@@ -300,25 +306,27 @@ else it is not there.
 // vr_mg3_demodog.qc:170
 void monster_demodog ()
 {
-	QCPP_ENTERF(8534, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::monster_demodog, 1);
+	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(MG3_DemoDog_Available(), "Dawn of the Machine"))
 	t0 = qc::VR_Pack_RequireSpawn(qc::MG3_DemoDog_Available(), QSTR(56928, "Dawn of the Machine"));
 	if (!QI(t0))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// MG3_DemoDog_Precache();
 	qc::MG3_DemoDog_Precache();
 	// self.vr_mg3_mon = MG3_MON_DEMODOG;
-	QSETF(G->self, fld::vr_mg3_mon, 401724, G->VR_ATT_DAGGER_);
+	self.set (&qfields::vr_mg3_mon, G->VR_ATT_DAGGER_);
 	// self.classname = "monster_dog";
-	QSETI(G->self, fld::classname, 401726, QSTR(53519, "monster_dog"));
+	self.set (&qfields::classname, QSTR(53519, "monster_dog"));
 	// monster_dog();
 	qc::monster_dog();
 	// if(self.model != "")
-	if (QI(QCPP_SNE(E(G->self)->model, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(self->model, QSTR(53425, ""))))
 	{
 		// setmodel(self, MG3_DEMODOG_MDL);
 		QBUILTIN(qb::setmodel, G->self, G->MG3_DEMODOG_MDL_);
@@ -326,7 +334,6 @@ void monster_demodog ()
 		QBUILTIN(qb::setsize, G->self, glm::vec3(-12.0f, -12.0f, -24.0f), glm::vec3(12.0f, 12.0f, 16.0f));
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

@@ -10,6 +10,7 @@
 #include "decls/vr_mg3.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -20,20 +21,10 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int cnt = 519;
 constexpr int classname = 28;
 constexpr int targetname = 91;
-constexpr int use = 43;
-constexpr int spawnflags = 89;
 constexpr int target = 90;
-constexpr int MG1_rune_locked = 1987;
 constexpr int MG1_H_origin = 2726;
-constexpr int think = 44;
-constexpr int nextthink = 46;
-constexpr int MG1_H_player = 2725;
-constexpr int MG1_H_inter = 2729;
-constexpr int MG1_H_text = 2730;
-constexpr int ltime = 7;
 constexpr int holsterweapon0 = 141;
 constexpr int holsterweaponflags0 = 153;
 constexpr int holsterweaponinst0 = 131;
@@ -73,6 +64,26 @@ constexpr int findradius = 20;
 constexpr int makevectors = 2;
 constexpr int cvar_set = 49;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int MG1_H_Sink = 4728;
+constexpr int MG1_H_Report = 4729;
+constexpr int MG1_H_Unit = 4730;
+constexpr int MG1_H_PuzzleDone = 4731;
+constexpr int MG1_H_PuzzleOpen = 4732;
+constexpr int MG1_H_Puzzle = 4733;
+constexpr int MG1_H_NextExit = 4734;
+constexpr int MG1_H_RouteAutorun = 4735;
+constexpr int MG1_H_PresserThink = 4736;
+constexpr int MG1_H_Presser = 4737;
+constexpr int MG1_H_GridFrac = 4738;
+constexpr int MG1_H_SpotIn = 4739;
+constexpr int MG1_H_After = 4740;
+constexpr int MG1_H_TestFrame = 4742;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -81,16 +92,17 @@ namespace qc
 // vr_mg_hub_test.qc:5
 void MG1_H_Sink ()
 {
-	QCPP_ENTERF(4728, 5);
+	const FnFrame frame (fnum::MG1_H_Sink, 5);
+	const Ent self = game::self ();
 	// void() MG1_H_Sink = { self.cnt++; };
-	QSETF(G->self, fld::cnt, 345532, E(G->self)->cnt + 1.0f);
-	QCPP_LEAVE(); return;
+	self.set (&qfields::cnt, self->cnt + 1.0f);
 }
 
 // vr_mg_hub_test.qc:6
 void MG1_H_Report ()
 {
-	QCPP_ENTERF(4729, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MG1_H_Report, 4);
 	float count, ghosts, active, t0;
 	int p, e;
 	// entity p = VR_Player();
@@ -104,7 +116,7 @@ void MG1_H_Report ()
 	// while(e) { count++; if(e.alpha == 0.2) ghosts++; else active++; e = find(e, classname, "misc_rune_indicator"); }
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		count = count + 1.0f;
 		if (E(e)->alpha == 0.200000003f)
@@ -138,20 +150,20 @@ void MG1_H_Report ()
 	// dprint(sprintf("mghubtest: holster5 weapon %g clip %g id %g\n",p.holsterweapon5,p.holsterweaponinst5.wi_clip,p.holsterweaponinst5.wi_uid));
 	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61498, "mghubtest: holster5 weapon %g clip %g id %g\n"), E(p)->holsterweapon5, E(E(p)->holsterweaponinst5)->wi_clip, E(E(p)->holsterweaponinst5)->wi_uid));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_hub_test.qc:21
 void MG1_H_Unit ()
 {
-	QCPP_ENTERF(4730, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MG1_H_Unit, 2);
 	float flags, i, bit, t0;
 	int caller, p, sink, rune, spot, t1;
 	// if(mapname != "hub") { dprint("mghubtest: unit needs Machine hub\n"); return; }
 	if (QI(QCPP_SNE(G->mapname, QSTR(56534, "hub"))))
 	{
 		QBUILTIN(qb::dprint, QSTR(61499, "mghubtest: unit needs Machine hub\n"));
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// entity caller = self, p = VR_Player();
 	caller = G->self;
@@ -165,18 +177,18 @@ void MG1_H_Unit ()
 	bit = 1.0f;
 	// entity sink = spawn(); sink.targetname = "mghub_test_sink"; sink.use = MG1_H_Sink;
 	sink = QBUILTINI(qb::spawn);
-	QSETI(sink, fld::targetname, 345679, QSTR(61501, "mghub_test_sink"));
-	QSETI(sink, fld::use, 345681, G->MG1_H_Sink);
+	Ent (sink).set (&qfields::targetname, QSTR(61501, "mghub_test_sink"));
+	Ent (sink).set (&qfields::use, G->MG1_H_Sink);
 	// while(i <= 5) {
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(i <= 5.0f)) break;
 		// entity rune = spawn(); self = rune; rune.classname = "item_sigil"; rune.spawnflags = bit; rune.target = sink.targetname;
 		rune = QBUILTINI(qb::spawn);
 		G->self = rune;
-		QSETI(rune, fld::classname, 345688, QSTR(53882, "item_sigil"));
-		QSETF(rune, fld::spawnflags, 345690, bit);
+		Ent (rune).set (&qfields::classname, QSTR(53882, "item_sigil"));
+		Ent (rune).set (&qfields::spawnflags, bit);
 		t1 = QCPP_ADDRESS(rune, fld::target, 345693);
 		QCPP_STOREP(t1, E(sink)->targetname);
 		// MG1_item_sigil(); other = p; serverflags = 0;
@@ -184,7 +196,7 @@ void MG1_H_Unit ()
 		G->other = p;
 		G->serverflags = 0.0f;
 		// rune.MG1_rune_locked = TRUE; MG1_sigil_touch();
-		QSETF(rune, fld::MG1_rune_locked, 345698, G->TRUE_);
+		Ent (rune).set (&qfields::MG1_rune_locked, G->TRUE_);
 		qc::MG1_sigil_touch();
 		// VR_Test_Check(serverflags == 0 && rune.model != "","locked rune refuses collection");
 		t0 = G->serverflags == 0.0f;
@@ -194,7 +206,7 @@ void MG1_H_Unit ()
 		}
 		qc::VR_Test_Check(float(t0 && QF(t1)), QSTR(61502, "locked rune refuses collection"));
 		// rune.MG1_rune_locked = FALSE; itemTouch();
-		QSETF(rune, fld::MG1_rune_locked, 345708, 0.0f);
+		Ent (rune).set (&qfields::MG1_rune_locked, 0.0f);
 		qc::itemTouch();
 		// VR_Test_Check((serverflags & 31) == bit && MG1_LastRune() == bit,"rune records owned bit plus last pickup");
 		t0 = (float)((int)G->serverflags & (int)31.0f) == bit;
@@ -234,13 +246,13 @@ void MG1_H_Unit ()
 	// VR_Test_Verdict();
 	qc::VR_Test_Verdict();
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_hub_test.qc:43
 void MG1_H_PuzzleDone ()
 {
-	QCPP_ENTERF(4731, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MG1_H_PuzzleDone, 6);
 	float opened;
 	int t1 = I(86274); // (read before written on a path: the VM's slot)
 	int manager, p, door, rune, t0;
@@ -254,7 +266,7 @@ void MG1_H_PuzzleDone ()
 	// while(door) {
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!door) break;
 		// if(door.classname == "door" && door.use == door_use) {
 		t0 = QI(QCPP_SEQ(E(door)->classname, QSTR(55536, "door")));
@@ -308,13 +320,13 @@ void MG1_H_PuzzleDone ()
 	// remove(manager);
 	QBUILTIN(qb::remove, manager);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_hub_test.qc:60
 void MG1_H_PuzzleOpen ()
 {
-	QCPP_ENTERF(4732, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MG1_H_PuzzleOpen, 6);
 	float t1 = F(86274); // (read before written on a path: the VM's slot)
 	float panels, t0;
 	int manager, p, counter, enemy, next, door, button;
@@ -339,7 +351,7 @@ void MG1_H_PuzzleOpen ()
 	// while(enemy) {
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!enemy) break;
 		// entity next = nextent(enemy);
 		next = QBUILTINI(qb::nextent, enemy);
@@ -366,7 +378,7 @@ void MG1_H_PuzzleOpen ()
 	// while(door) { if(door.classname == "door" && door.use == door_use) { door.MG1_H_origin = door.origin; panels++; } door = find(door,targetname,"rune_shell"); }
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!door) break;
 		t0 = QCPP_SEQ(E(door)->classname, QSTR(55536, "door"));
 		if (QI(t0))
@@ -389,7 +401,7 @@ void MG1_H_PuzzleOpen ()
 	// while(button && button.target != "open_rune_shell") button = find(button,classname,"func_button");
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (button)
 		{
 			t0 = QCPP_SNE(E(button)->target, QSTR(61518, "open_rune_shell"));
@@ -404,23 +416,23 @@ void MG1_H_PuzzleOpen ()
 	QCALLD(E(button)->handtouch);
 	// self = manager; self.think = MG1_H_PuzzleDone; self.nextthink = time + 2.5;
 	G->self = manager;
-	QSETI(G->self, fld::think, 345918, G->MG1_H_PuzzleDone);
-	QSETF(G->self, fld::nextthink, 345921, G->time + 2.5f);
+	game::self ().set (&qfields::think, G->MG1_H_PuzzleDone);
+	game::self ().set (&qfields::nextthink, G->time + 2.5f);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_hub_test.qc:82
 void MG1_H_Puzzle ()
 {
-	QCPP_ENTERF(4733, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MG1_H_Puzzle, 2);
 	float flags, buttons, t0, t1;
 	int caller, p, rune, b, manager;
 	// if(mapname != "mge2m2") { dprint("mghubtest: puzzle needs mge2m2\n"); return; }
 	if (QI(QCPP_SNE(G->mapname, QSTR(61519, "mge2m2"))))
 	{
 		QBUILTIN(qb::dprint, QSTR(61520, "mghubtest: puzzle needs mge2m2\n"));
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// entity caller = self, p = VR_Player();
 	caller = G->self;
@@ -453,7 +465,7 @@ void MG1_H_Puzzle ()
 	// while(b) {
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!b) break;
 		// self = b; other = p; buttons++;
 		G->self = b;
@@ -491,7 +503,7 @@ void MG1_H_Puzzle ()
 	// while(b && b.target != "rune_shell_plinth_unlock") b = find(b,classname,"func_button");
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (b)
 		{
 			t0 = QCPP_SNE(E(b)->target, QSTR(61526, "rune_shell_plinth_unlock"));
@@ -506,19 +518,19 @@ void MG1_H_Puzzle ()
 	QCALLD(E(b)->handtouch);
 	// entity manager = spawn(); manager.MG1_H_player = p; manager.think = MG1_H_PuzzleOpen; manager.nextthink = time + 17;
 	manager = QBUILTINI(qb::spawn);
-	QSETI(manager, fld::MG1_H_player, 346027, p);
-	QSETI(manager, fld::think, 346029, G->MG1_H_PuzzleOpen);
-	QSETF(manager, fld::nextthink, 346032, G->time + 17.0f);
+	Ent (manager).set (&qfields::MG1_H_player, p);
+	Ent (manager).set (&qfields::think, G->MG1_H_PuzzleOpen);
+	Ent (manager).set (&qfields::nextthink, G->time + 17.0f);
 	// self = caller;
 	G->self = caller;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_hub_test.qc:108
 int MG1_H_NextExit (float alt)
 {
-	QCPP_ENTERF(4734, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MG1_H_NextExit, 6);
 	float i, bit, t0;
 	int e, first;
 	// entity e = world, first = world;
@@ -536,7 +548,7 @@ int MG1_H_NextExit (float alt)
 		// while(!e && i <= 5) {
 		for (;;)
 		{
-			QCPP_LOOP(4);
+			frame.loop (4);
 			if (!(QCPP_ENOT(e) && (i <= 5.0f))) break;
 			// if(!(serverflags & bit)) {
 			t0 = (float)((int)G->serverflags & (int)bit);
@@ -547,7 +559,7 @@ int MG1_H_NextExit (float alt)
 				// while(e && e.map != sprintf("mge%gm1", i)) e = find(e, classname, "trigger_changelevel");
 				for (;;)
 				{
-					QCPP_LOOP(1);
+					frame.loop (1);
 					if (e)
 					{
 						t0 = QF(E(e)->map);
@@ -564,21 +576,21 @@ int MG1_H_NextExit (float alt)
 		}
 		// }
 		// return e;
-		return QRET(e);
+		return e;
 	}
 	// first = find(world, classname, "trigger_changelevel");
 	first = QBUILTINI(qb::find, G->world, fld::classname, QSTR(55380, "trigger_changelevel"));
 	// if(!alt) return first;
 	if (!QI(alt))
 	{
-		return QRET(first);
+		return first;
 	}
 	// e = first;
 	e = first;
 	// while(e && e.map == first.map) e = find(e, classname, "trigger_changelevel");
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (e)
 		{
 			t0 = QCPP_SEQ(E(e)->map, E(first)->map);
@@ -588,13 +600,14 @@ int MG1_H_NextExit (float alt)
 		e = QBUILTINI(qb::find, e, fld::classname, QSTR(55380, "trigger_changelevel"));
 	}
 	// return e;
-	return QRET(e);
+	return e;
 }
 
 // vr_mg_hub_test.qc:133
 void MG1_H_RouteAutorun ()
 {
-	QCPP_ENTERF(4735, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MG1_H_RouteAutorun, 2);
 	float stage;
 	int ternary;
 	bool t0, t1;
@@ -604,7 +617,7 @@ void MG1_H_RouteAutorun ()
 	t1 = G->time < 1.0f;
 	if ((((!stage) || G->MG1_H_autoran) || t1) || QCPP_ENOT(QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"))))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// MG1_H_autoran = TRUE;
 	G->MG1_H_autoran = G->TRUE_;
@@ -620,22 +633,23 @@ void MG1_H_RouteAutorun ()
 	}
 	QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(61528, "exec %s%g.cfg\n"), ternary, stage));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_hub_test.qc:145
 void MG1_H_PresserThink ()
 {
-	QCPP_ENTERF(4736, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MG1_H_PresserThink, 4);
+	const Ent self = game::self ();
 	float t1 = F(77502); // (read before written on a path: the VM's slot)
 	float t2 = F(86275); // (read before written on a path: the VM's slot)
 	int p, ternary, t0;
 	// entity p = VR_Player();
 	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// self.nextthink = time;
-	QSETF(G->self, fld::nextthink, 346132, G->time);
+	self.set (&qfields::nextthink, G->time);
 	// if(intermission_running != self.MG1_H_inter) {
-	if (G->intermission_running != E(G->self)->MG1_H_inter)
+	if (G->intermission_running != self->MG1_H_inter)
 	{
 		// dprint(sprintf("mghubtest: intermission %g next %s map %s\n", intermission_running, nextmap, mapname));
 		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61531, "mghubtest: intermission %g next %s map %s\n"), G->intermission_running, G->nextmap, G->mapname));
@@ -658,7 +672,7 @@ void MG1_H_PresserThink ()
 		if (t0)
 		{
 			// (intermission_running >= 3 || !self.MG1_H_text))
-			t1 = G->intermission_running >= 3.0f || !E(G->self)->MG1_H_text;
+			t1 = G->intermission_running >= 3.0f || !self->MG1_H_text;
 		}
 		if (QF(t0) && t1)
 		{
@@ -675,7 +689,7 @@ void MG1_H_PresserThink ()
 			QBUILTIN(qb::localcmd, ternary);
 		}
 		// self.MG1_H_inter = intermission_running;
-		QSETF(G->self, fld::MG1_H_inter, 346173, G->intermission_running);
+		self.set (&qfields::MG1_H_inter, G->intermission_running);
 	}
 	// self.MG1_H_text = ((strlen(MG_intermissiontext) > 0) || (strlen(world.endtext) > 0));
 	t0 = QI(QBUILTINF(qb::strlen, G->MG_intermissiontext) > 0.0f);
@@ -684,12 +698,12 @@ void MG1_H_PresserThink ()
 		t1 = QBUILTINF(qb::strlen, QF(E(G->world)->endtext)) > 0.0f;
 	}
 	t0 = QI(QF(t0) || t1);
-	QSETF(G->self, fld::MG1_H_text, 346183, QF(t0));
+	self.set (&qfields::MG1_H_text, QF(t0));
 	// if(time < self.ltime || self.cnt) return; // (cnt: a watcher only, a test pressing for itself: MG3 route request 38)
-	t1 = E(G->self)->cnt;
-	if ((G->time < E(G->self)->ltime) || t1)
+	t1 = self->cnt;
+	if ((G->time < self->ltime) || t1)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if((intermission_running && time >= intermission_exittime) || (p && p.deadflag >= DEAD_DEAD)) {
 	t0 = QI(G->intermission_running && (G->time >= G->intermission_exittime));
@@ -708,43 +722,42 @@ void MG1_H_PresserThink ()
 		// localcmd("+jump\nwait\n-jump\n");
 		QBUILTIN(qb::localcmd, QSTR(61535, "+jump\nwait\n-jump\n"));
 		// self.ltime = time + 1.5;
-		QSETF(G->self, fld::ltime, 346210, G->time + 1.5f);
+		self.set (&qfields::ltime, G->time + 1.5f);
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_hub_test.qc:163
 void MG1_H_Presser ()
 {
-	QCPP_ENTERF(4737, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MG1_H_Presser, 4);
 	float t0;
 	int e;
 	// if(find(world, classname, "mghub_presser")) return;
 	t0 = QBUILTINF(qb::find, G->world, fld::classname, QSTR(61536, "mghub_presser"));
 	if (QI(t0))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// entity e = spawn(); e.classname = "mghub_presser"; e.think = MG1_H_PresserThink; e.nextthink = time;
 	e = QBUILTINI(qb::spawn);
-	QSETI(e, fld::classname, 346222, QSTR(61536, "mghub_presser"));
-	QSETI(e, fld::think, 346224, G->MG1_H_PresserThink);
-	QSETF(e, fld::nextthink, 346226, G->time);
+	Ent (e).set (&qfields::classname, QSTR(61536, "mghub_presser"));
+	Ent (e).set (&qfields::think, G->MG1_H_PresserThink);
+	Ent (e).set (&qfields::nextthink, G->time);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_hub_test.qc:168
 float MG1_H_GridFrac (float i)
 {
-	QCPP_ENTERF(4738, 2);
+	const FnFrame frame (fnum::MG1_H_GridFrac, 2);
 	float ternary, ternary_77501, ternary_77502, ternary_77503;
 	// float(float i) MG1_H_GridFrac = { return i == 0 ? 0.5 : i == 1 ? 0.25 : i == 2 ? 0.75 : i == 3 ? 0 : 1; };
 	if (i == 0.0f)
 	{
 		ternary = 0.5f;
-		return QRET(ternary);
+		return ternary;
 	}
 	if (i == 1.0f)
 	{
@@ -771,13 +784,14 @@ float MG1_H_GridFrac (float i)
 		ternary_77501 = ternary_77502;
 	}
 	ternary = ternary_77501;
-	return QRET(ternary);
+	return ternary;
 }
 
 // vr_mg_hub_test.qc:171
 glm::vec3 MG1_H_SpotIn (int t, int p)
 {
-	QCPP_ENTERF(4739, 10);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MG1_H_SpotIn, 10);
 	float fx, fy, fz, t0;
 	glm::vec3 lo, hi, at, v0;
 	// vector lo = t.absmin - p.maxs + '2 2 2', hi = t.absmax - p.mins - '2 2 2', at;
@@ -790,21 +804,21 @@ glm::vec3 MG1_H_SpotIn (int t, int p)
 	// while(fx <= 4) {
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(fx <= 4.0f)) break;
 		// fy = 0;
 		fy = 0.0f;
 		// while(fy <= 4) {
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			frame.loop (2);
 			if (!(fy <= 4.0f)) break;
 			// fz = 0;
 			fz = 0.0f;
 			// while(fz <= 4) {
 			for (;;)
 			{
-				QCPP_LOOP(2);
+				frame.loop (2);
 				if (!(fz <= 4.0f)) break;
 				// at_x = lo_x + (hi_x - lo_x) * MG1_H_GridFrac(fx);
 				t0 = hi.x - lo.x;
@@ -824,7 +838,7 @@ glm::vec3 MG1_H_SpotIn (int t, int p)
 				if ((!G->trace_startsolid) && (!G->trace_allsolid))
 				{
 					G->MG1_H_spotfound = G->TRUE_;
-					return QRET(at);
+					return at;
 				}
 				// fz++;
 				fz = fz + 1.0f;
@@ -840,13 +854,14 @@ glm::vec3 MG1_H_SpotIn (int t, int p)
 	// }
 	// return (t.absmin + t.absmax) * 0.5 - (p.mins + p.maxs) * 0.5;
 	v0 = (E(t)->absmin + E(t)->absmax) * 0.5f;
-	return QRET(v0 - ((E(p)->mins + E(p)->maxs) * 0.5f));
+	return v0 - ((E(p)->mins + E(p)->maxs) * 0.5f);
 }
 
 // vr_mg_hub_test.qc:193
 void MG1_H_After ()
 {
-	QCPP_ENTERF(4740, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MG1_H_After, 2);
 	// void() MG1_H_After = { localcmd(sprintf("exec mghub_after%g.cfg\n", cvar_hget(cvarh_vr_mg_hub_stage))); };
 	F(OFS_PARM0) = G->cvarh_vr_mg_hub_stage;
 	QCPP_BUILTIN(346313, 1, 241); // cvar_hget
@@ -855,7 +870,6 @@ void MG1_H_After ()
 	QCPP_BUILTIN(346316, 2, 65); // sprintf
 	F(OFS_PARM0) = F(OFS_RETURN);
 	QCPP_BUILTIN(346318, 1, 39); // localcmd
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_hub_test.qc:194
@@ -1228,7 +1242,8 @@ s346715:
 // vr_mg_hub_test.qc:282
 void MG1_H_TestFrame ()
 {
-	QCPP_ENTERF(4742, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MG1_H_TestFrame, 1);
 	float request, t0;
 	int oldself, oldother, oldact;
 	// MG1_H_RouteAutorun();
@@ -1237,7 +1252,7 @@ void MG1_H_TestFrame ()
 	request = qbi::cvar_hget(G->cvarh_vr_mg_hub_test);
 	if (!QI(request))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// cvar_set("vr_mg_hub_test","0");
 	QBUILTIN(qb::cvar_set, QSTR(52681, "vr_mg_hub_test"), QSTR(53525, "0"));
@@ -1246,7 +1261,7 @@ void MG1_H_TestFrame ()
 	if (!QI(t0))
 	{
 		QBUILTIN(qb::dprint, QSTR(61558, "mghubtest: Machine developer campaign required\n"));
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// entity oldself = self, oldother = other, oldact = activator;
 	oldself = G->self;
@@ -1273,7 +1288,6 @@ void MG1_H_TestFrame ()
 	G->other = oldother;
 	G->activator = oldact;
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

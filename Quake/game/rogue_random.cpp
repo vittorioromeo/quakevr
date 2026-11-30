@@ -6,6 +6,7 @@
 #include "decls/vr.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -14,13 +15,6 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int touch = 42;
-constexpr int th_die = 468;
-constexpr int handtouch = 120;
-constexpr int noise = 101;
-constexpr int netname = 74;
-constexpr int vr_itemId = 119;
-constexpr int classname = 28;
 } // namespace fld
 namespace qb
 {
@@ -30,6 +24,15 @@ constexpr int remove = 14;
 constexpr int precache_model = 19;
 constexpr int precache_sound = 18;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int random_pick_type = 7994;
+constexpr int item_random_powerup = 7995;
+constexpr int random_regen = 7996;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -38,13 +41,15 @@ namespace qc
 // rogue_random.qc:13
 void random_pick_type ()
 {
-	QCPP_ENTERF(7994, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::random_pick_type, 1);
+	const Ent self = game::self ();
 	float randItem;
 	int pickup, ternary;
 	// randItem = random();
 	randItem = qbi::random();
 	// self.touch = powerup_touch;
-	QSETI(G->self, fld::touch, 389084, G->powerup_touch);
+	self.set (&qfields::touch, G->powerup_touch);
 	// setsize(self, '-16 -16 -24', '16 16 32');
 	QBUILTIN(qb::setsize, G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 32.0f));
 	// void() pickup = randItem < 0.4 ? newitems_touch : powerup_touch;
@@ -58,89 +63,88 @@ void random_pick_type ()
 	}
 	pickup = ternary;
 	// if(self.handtouch == itemTouch)
-	if (E(G->self)->handtouch == G->itemTouch)
+	if (self->handtouch == G->itemTouch)
 	{
 		// self.th_die = pickup;
-		QSETI(G->self, fld::th_die, 389099, pickup);
+		self.set (&qfields::th_die, pickup);
 		// else
 		// self.handtouch = pickup;
 	}
 	else
 	{
-		QSETI(G->self, fld::handtouch, 389102, pickup);
+		self.set (&qfields::handtouch, pickup);
 		// if(randItem < 0.2)
 	}
 	if (randItem < 0.200000003f)
 	{
 		// self.noise = "shield/pickup.wav";
-		QSETI(G->self, fld::noise, 389106, QSTR(62440, "shield/pickup.wav"));
+		self.set (&qfields::noise, QSTR(62440, "shield/pickup.wav"));
 		// setmodel(self, "progs/shield.mdl");
 		QBUILTIN(qb::setmodel, G->self, QSTR(53439, "progs/shield.mdl"));
 		// self.netname = "Power Shield";
-		QSETI(G->self, fld::netname, 389111, QSTR(62438, "Power Shield"));
+		self.set (&qfields::netname, QSTR(62438, "Power Shield"));
 		// self.vr_itemId = IID_SHIELD;
-		QSETF(G->self, fld::vr_itemId, 389113, G->IID_SHIELD_);
+		self.set (&qfields::vr_itemId, G->IID_SHIELD_);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(randItem < 0.4)
 	if (randItem < 0.400000006f)
 	{
 		// self.noise = "belt/pickup.wav";
-		QSETI(G->self, fld::noise, 389118, QSTR(62441, "belt/pickup.wav"));
+		self.set (&qfields::noise, QSTR(62441, "belt/pickup.wav"));
 		// setmodel(self, "progs/beltup.mdl");
 		QBUILTIN(qb::setmodel, G->self, QSTR(53444, "progs/beltup.mdl"));
 		// self.netname = "Anti-Grav Belt";
-		QSETI(G->self, fld::netname, 389123, QSTR(62439, "Anti-Grav Belt"));
+		self.set (&qfields::netname, QSTR(62439, "Anti-Grav Belt"));
 		// self.vr_itemId = IID_ANTIGRAV;
-		QSETF(G->self, fld::vr_itemId, 389125, G->IID_ANTIGRAV_);
+		self.set (&qfields::vr_itemId, G->IID_ANTIGRAV_);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(randItem < 0.6)
 	if (randItem < 0.600000024f)
 	{
 		// self.noise = "items/protect.wav";
-		QSETI(G->self, fld::noise, 389130, QSTR(54003, "items/protect.wav"));
+		self.set (&qfields::noise, QSTR(54003, "items/protect.wav"));
 		// setmodel(self, "progs/invulner.mdl");
 		QBUILTIN(qb::setmodel, G->self, QSTR(54002, "progs/invulner.mdl"));
 		// self.classname = "item_artifact_invulnerability";
-		QSETI(G->self, fld::classname, 389135, QSTR(53997, "item_artifact_invulnerability"));
+		self.set (&qfields::classname, QSTR(53997, "item_artifact_invulnerability"));
 		// self.netname = "Pentagram of Protection";
-		QSETI(G->self, fld::netname, 389137, QSTR(54005, "Pentagram of Protection"));
+		self.set (&qfields::netname, QSTR(54005, "Pentagram of Protection"));
 		// self.vr_itemId = IID_INVULNERABILITY;
-		QSETF(G->self, fld::vr_itemId, 389139, G->FL_CLIENT_);
+		self.set (&qfields::vr_itemId, G->FL_CLIENT_);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(randItem < 0.8)
 	if (randItem < 0.800000012f)
 	{
 		// self.noise = "items/inv1.wav";
-		QSETI(G->self, fld::noise, 389144, QSTR(54011, "items/inv1.wav"));
+		self.set (&qfields::noise, QSTR(54011, "items/inv1.wav"));
 		// setmodel(self, "progs/invisibl.mdl");
 		QBUILTIN(qb::setmodel, G->self, QSTR(54010, "progs/invisibl.mdl"));
 		// self.classname = "item_artifact_invisibility";
-		QSETI(G->self, fld::classname, 389149, QSTR(53998, "item_artifact_invisibility"));
+		self.set (&qfields::classname, QSTR(53998, "item_artifact_invisibility"));
 		// self.netname = "Ring of Shadows";
-		QSETI(G->self, fld::netname, 389151, QSTR(54014, "Ring of Shadows"));
+		self.set (&qfields::netname, QSTR(54014, "Ring of Shadows"));
 		// self.vr_itemId = IID_INVISIBILITY;
-		QSETF(G->self, fld::vr_itemId, 389153, G->AID_PLASMA_);
+		self.set (&qfields::vr_itemId, G->AID_PLASMA_);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.noise = "items/damage.wav";
-	QSETI(G->self, fld::noise, 389156, QSTR(54016, "items/damage.wav"));
+	self.set (&qfields::noise, QSTR(54016, "items/damage.wav"));
 	// setmodel(self, "progs/quaddama.mdl");
 	QBUILTIN(qb::setmodel, G->self, QSTR(54015, "progs/quaddama.mdl"));
 	// self.classname = "item_artifact_super_damage";
-	QSETI(G->self, fld::classname, 389161, QSTR(54001, "item_artifact_super_damage"));
+	self.set (&qfields::classname, QSTR(54001, "item_artifact_super_damage"));
 	// self.netname = "Quad Damage";
-	QSETI(G->self, fld::netname, 389163, QSTR(54018, "Quad Damage"));
+	self.set (&qfields::netname, QSTR(54018, "Quad Damage"));
 	// self.vr_itemId = IID_QUAD;
-	QSETF(G->self, fld::vr_itemId, 389165, G->MOVETYPE_BOUNCE_);
+	self.set (&qfields::vr_itemId, G->MOVETYPE_BOUNCE_);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 /*QUAKED item_random_powerup (0 .5 .8) (-16 -16 -24) (16 16 32)
@@ -151,7 +155,8 @@ Contains a random powerup.
 // rogue_random.qc:80
 void item_random_powerup ()
 {
-	QCPP_ENTERF(7995, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::item_random_powerup, 5);
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/beltup.mdl", "progs/p_shield.mdl", "progs/shield.mdl", "sound/belt/fadeout.wav") && VR_Has4("sound/belt/pickup.wav", "so
 	t0 = qc::VR_Has4(QSTR(53444, "progs/beltup.mdl"), QSTR(53440, "progs/p_shield.mdl"), QSTR(53439, "progs/shield.mdl"), QSTR(53447, "sound/belt/fadeout.wav"));
@@ -167,7 +172,7 @@ void item_random_powerup ()
 	t0 = qc::VR_Pack_RequireSpawn(float(t0 && F(OFS_RETURN)), QSTR(62305, "Rogue"));
 	if (!QI(t0))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(!deathmatch && !vr_spawn_live) // VR: a map's in deathmatch only; the toolgun's anywhere
 	if ((!G->deathmatch) && (!G->vr_spawn_live))
@@ -175,7 +180,7 @@ void item_random_powerup ()
 		// remove(self);
 		QBUILTIN(qb::remove, G->self);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// precache_model("progs/shield.mdl");
 	QBUILTIN(qb::precache_model, QSTR(53439, "progs/shield.mdl"));
@@ -224,19 +229,18 @@ void item_random_powerup ()
 	// StartItem();
 	qc::StartItem();
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // rogue_random.qc:120
 void random_regen ()
 {
-	QCPP_ENTERF(7996, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::random_regen, 1);
 	// random_pick_type();
 	QCPP_CALL(389260, 0, qct::random_pick_type);
 	// SUB_regen();
 	QCPP_CALL(389261, 0, qct::SUB_regen);
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

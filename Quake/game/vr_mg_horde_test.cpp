@@ -10,6 +10,7 @@
 #include "decls/vr.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -21,23 +22,8 @@ namespace g
 namespace fld
 {
 constexpr int classname = 28;
-constexpr int nextthink = 46;
-constexpr int think = 44;
-constexpr int spawnflags = 89;
-constexpr int ammo_cells = 57;
-constexpr int ammo_rockets = 56;
-constexpr int ammo_nails = 55;
 constexpr int ammo_shells = 54;
-constexpr int health = 48;
-constexpr int armorvalue = 82;
-constexpr int MGH_hunger_time = 1992;
 constexpr int MGH_category = 1989;
-constexpr int MGH_test_seen = 2731;
-constexpr int wave = 2001;
-constexpr int wait = 511;
-constexpr int bosses = 2004;
-constexpr int elites = 2003;
-constexpr int fodder = 2002;
 constexpr int attack_finished = 475;
 } // namespace fld
 namespace qb
@@ -52,6 +38,17 @@ constexpr int nextent = 41;
 constexpr int cvar_set = 49;
 constexpr int localcmd = 39;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int MGH_Report = 4743;
+constexpr int MGH_Unit = 4744;
+constexpr int MGH_KillWave = 4745;
+constexpr int MGH_TestMonitor = 4746;
+constexpr int MGH_TestFrame = 4747;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -60,7 +57,8 @@ namespace qc
 // vr_mg_horde_test.qc:3
 void MGH_Report ()
 {
-	QCPP_ENTERF(4743, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MGH_Report, 4);
 	float t0;
 	int p;
 	// entity p=VR_Player();
@@ -80,13 +78,13 @@ void MGH_Report ()
 	// dprint(sprintf("mghordetest: holster ids %g/%g/%g/%g/%g/%g\n",p.holsterweaponinst0.wi_uid,p.holsterweaponinst1.wi_uid,p.holsterweaponinst2.wi_uid,p.holsterweapo
 	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61564, "mghordetest: holster ids %g/%g/%g/%g/%g/%g\n"), E(E(p)->holsterweaponinst0)->wi_uid, E(E(p)->holsterweaponinst1)->wi_uid, E(E(p)->holsterweaponinst2)->wi_uid, E(E(p)->holsterweaponinst3)->wi_uid, E(E(p)->holsterweaponinst4)->wi_uid, E(E(p)->holsterweaponinst5)->wi_uid));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_horde_test.qc:13
 void MGH_Unit ()
 {
-	QCPP_ENTERF(4744, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MGH_Unit, 5);
 	float t1 = F(86274); // (read before written on a path: the VM's slot)
 	float t2 = F(86275); // (read before written on a path: the VM's slot)
 	float savedflags, before, w, w2, id, id2;
@@ -99,15 +97,15 @@ void MGH_Unit ()
 	// VR_Test_Begin("mghordetest");
 	qc::VR_Test_Begin(QSTR(61565, "mghordetest"));
 	// manager.nextthink=0; manager.think=SUB_Null;
-	QSETF(manager, fld::nextthink, 346847, 0.0f);
-	QSETI(manager, fld::think, 346849, G->SUB_Null);
+	Ent (manager).set (&qfields::nextthink, 0.0f);
+	Ent (manager).set (&qfields::think, G->SUB_Null);
 	// vector pos=p.origin; float savedflags=serverflags;
 	pos = E(p)->origin;
 	savedflags = G->serverflags;
 	// entity point=spawn(); self=point; point.classname="info_monster_start"; setorigin(point,p.origin); info_monster_start();
 	point = QBUILTINI(qb::spawn);
 	G->self = point;
-	QSETI(point, fld::classname, 346856, QSTR(55692, "info_monster_start"));
+	Ent (point).set (&qfields::classname, QSTR(55692, "info_monster_start"));
 	QBUILTIN(qb::setorigin, point, E(p)->origin);
 	qc::info_monster_start();
 	// VR_Test_Check(MGH_CheckBlockedSpawn(point),"living player blocks overlapping normal spawn");
@@ -116,11 +114,11 @@ void MGH_Unit ()
 	QBUILTIN(qb::setorigin, point, E(p)->origin + glm::vec3(0.0f, 0.0f, 1024.0f));
 	qc::VR_Test_Check(float(!qc::MGH_CheckBlockedSpawn(point)), QSTR(61570, "vertical separation permits spawn"));
 	// point.spawnflags=2; setorigin(point,p.origin); VR_Test_Check(!MGH_CheckBlockedSpawn(point),"authored bypass permits occupied spawn");
-	QSETF(point, fld::spawnflags, 346877, 2.0f);
+	Ent (point).set (&qfields::spawnflags, 2.0f);
 	QBUILTIN(qb::setorigin, point, E(p)->origin);
 	qc::VR_Test_Check(float(!qc::MGH_CheckBlockedSpawn(point)), QSTR(61571, "authored bypass permits occupied spawn"));
 	// point.spawnflags=0; MGH_monster_start_use(); VR_Test_Check(point.spawnflags & 1,"target toggles spawn disabled"); MGH_monster_start_use(); VR_Test_Check(!(point
-	QSETF(point, fld::spawnflags, 346887, 0.0f);
+	Ent (point).set (&qfields::spawnflags, 0.0f);
 	qc::MGH_monster_start_use();
 	qc::VR_Test_Check((float)((int)E(point)->spawnflags & (int)1.0f), QSTR(61572, "target toggles spawn disabled"));
 	qc::MGH_monster_start_use();
@@ -231,7 +229,7 @@ void MGH_Unit ()
 	item = QBUILTINI(qb::nextent, G->world);
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (item)
 		{
 			t0 = QI(E(item)->MGH_pickup_spawn != sp);
@@ -246,9 +244,9 @@ void MGH_Unit ()
 	id = E(E(p)->weaponinst)->wi_uid;
 	id2 = E(E(p)->weaponinst2)->wi_uid;
 	// p.ammo_shells=p.ammo_nails=p.ammo_rockets=p.ammo_cells=0;
-	QSETF(p, fld::ammo_cells, 347051, 0.0f);
-	QSETF(p, fld::ammo_rockets, 347053, 0.0f);
-	QSETF(p, fld::ammo_nails, 347055, 0.0f);
+	Ent (p).set (&qfields::ammo_cells, 0.0f);
+	Ent (p).set (&qfields::ammo_rockets, 0.0f);
+	Ent (p).set (&qfields::ammo_nails, 0.0f);
 	t0 = QCPP_ADDRESS(p, fld::ammo_shells, 347057);
 	QCPP_STOREP(t0, I(616));
 	// VR_Test_Check(item && item.carry_use==MGH_horde_ammo_touch && (item.flags & FL_FORCEGRABBABLE),"spawned ammunition has physical VR box interface");
@@ -310,7 +308,7 @@ void MGH_Unit ()
 	// while(reward && reward.MGH_pickup_spawn!=rewardspawn) reward=nextent(reward);
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (reward)
 		{
 			t0 = QI(E(reward)->MGH_pickup_spawn != rewardspawn);
@@ -336,8 +334,8 @@ void MGH_Unit ()
 	}
 	qc::VR_Test_Check(float(QF(reward) && QF(t0)), QSTR(61594, "wave reward exposes physical health or wearable armor pickup"));
 	// p.health=10; p.armorvalue=0; self=reward; other=p;
-	QSETF(p, fld::health, 347147, 10.0f);
-	QSETF(p, fld::armorvalue, 347149, 0.0f);
+	Ent (p).set (&qfields::health, 10.0f);
+	Ent (p).set (&qfields::armorvalue, 0.0f);
 	G->self = reward;
 	G->other = p;
 	// if(reward.carry_use) reward.carry_use(); else reward.handtouch();
@@ -370,7 +368,7 @@ void MGH_Unit ()
 	power = QBUILTINI(qb::nextent, G->world);
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (power)
 		{
 			t0 = QI(!E(power)->MGH_powerup_expire);
@@ -405,23 +403,23 @@ void MGH_Unit ()
 	// entity runetest=spawn(); self=runetest; runetest.spawnflags=2;
 	runetest = QBUILTINI(qb::spawn);
 	G->self = runetest;
-	QSETF(runetest, fld::spawnflags, 347215, 2.0f);
+	Ent (runetest).set (&qfields::spawnflags, 2.0f);
 	// serverflags=savedflags-(savedflags & 2); p.MGH_hunger_time=0;
 	G->serverflags = savedflags - (float)((int)savedflags & (int)2.0f);
-	QSETF(p, fld::MGH_hunger_time, 347219, 0.0f);
+	Ent (p).set (&qfields::MGH_hunger_time, 0.0f);
 	// MGH_RuneHunger(); VR_Test_Check(p.MGH_hunger_time==time+10,"first Hunger rune sets timer before server rune bit is recorded"); remove(runetest);
 	qc::MGH_RuneHunger();
 	qc::VR_Test_Check(float(E(p)->MGH_hunger_time == (G->time + 10.0f)), QSTR(61598, "first Hunger rune sets timer before server rune bit is recor..."));
 	QBUILTIN(qb::remove, runetest);
 	// serverflags=serverflags|2; p.health=40; other=p;
 	G->serverflags = (float)((int)G->serverflags | (int)2.0f);
-	QSETF(p, fld::health, 347230, 40.0f);
+	Ent (p).set (&qfields::health, 40.0f);
 	G->other = p;
 	// MGH_ResetHunger(p); VR_Test_Check(p.MGH_hunger_time==time+10,"Hunger rune schedules source ten-second timer");
 	qc::MGH_ResetHunger(p);
 	qc::VR_Test_Check(float(E(p)->MGH_hunger_time == (G->time + 10.0f)), QSTR(61599, "Hunger rune schedules source ten-second timer"));
 	// p.MGH_hunger_time=0; T_Heal(p,5,0);
-	QSETF(p, fld::MGH_hunger_time, 347240, 0.0f);
+	Ent (p).set (&qfields::MGH_hunger_time, 0.0f);
 	qc::T_Heal(p, 5.0f, 0.0f);
 	// VR_Test_Check(p.MGH_hunger_time==time+10 && p.health==45,"successful healing resets Hunger timer");
 	t1 = G->time + 10.0f;
@@ -432,8 +430,8 @@ void MGH_Unit ()
 	}
 	qc::VR_Test_Check(float(QF(t0) && t1), QSTR(61600, "successful healing resets Hunger timer"));
 	// p.health=p.max_health; p.MGH_hunger_time=123; T_Heal(p,5,0);
-	QSETF(p, fld::health, 347256, E(p)->max_health);
-	QSETF(p, fld::MGH_hunger_time, 347258, 123.0f);
+	Ent (p).set (&qfields::health, E(p)->max_health);
+	Ent (p).set (&qfields::MGH_hunger_time, 123.0f);
 	qc::T_Heal(p, 5.0f, 0.0f);
 	// VR_Test_Check(p.MGH_hunger_time==123,"rejected healing does not reset Hunger timer");
 	qc::VR_Test_Check(float(E(p)->MGH_hunger_time == 123.0f), QSTR(61601, "rejected healing does not reset Hunger timer"));
@@ -444,13 +442,13 @@ void MGH_Unit ()
 	// VR_Test_Verdict();
 	qc::VR_Test_Verdict();
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_horde_test.qc:76
 void MGH_KillWave ()
 {
-	QCPP_ENTERF(4745, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MGH_KillWave, 4);
 	float count, t0;
 	int t1 = I(86274); // (read before written on a path: the VM's slot)
 	int p, e, next;
@@ -461,7 +459,7 @@ void MGH_KillWave ()
 	count = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		next = QBUILTINI(qb::find, e, fld::MGH_category, G->MGH_CATEGORY_MONSTER_);
 		t0 = E(e)->health > 0.0f;
@@ -471,7 +469,7 @@ void MGH_KillWave ()
 		}
 		if (t0 && QF(t1))
 		{
-			QSETF(e, fld::health, 347299, 0.0f);
+			Ent (e).set (&qfields::health, 0.0f);
 			qc::Killed(e, p);
 			count = count + 1.0f;
 		}
@@ -481,20 +479,20 @@ void MGH_KillWave ()
 	F(OFS_RETURN) = qc::MGH_HordeGetMonstersAlive();
 	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61602, "mghordetest: actual killed %g wave %g live %g\n"), count, E(G->MGH_horde_ent)->wave, F(OFS_RETURN)));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_horde_test.qc:85
 void MGH_TestMonitor ()
 {
-	QCPP_ENTERF(4746, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MGH_TestMonitor, 2);
 	float fresh;
 	int manager, cat, e;
 	// entity manager=MGH_horde_ent; if(!manager) return;
 	manager = G->MGH_horde_ent;
 	if (!manager)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(manager.wave!=MGH_test_wave) {
 	if (E(manager)->wave != G->MGH_test_wave)
@@ -526,7 +524,7 @@ void MGH_TestMonitor ()
 	// while(e) {
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// if(!e.MGH_test_seen) {
 		if (!QI(E(e)->MGH_test_seen))
@@ -538,7 +536,7 @@ void MGH_TestMonitor ()
 				G->MGH_test_squad = G->MGH_test_squad + 1.0f;
 			}
 			// e.MGH_test_seen=TRUE;
-			QSETF(e, fld::MGH_test_seen, 347362, G->TRUE_);
+			Ent (e).set (&qfields::MGH_test_seen, G->TRUE_);
 			// dprint(sprintf("mghordesquad: wave %g squad %g cat %s army %g class %s\n",manager.wave,MGH_test_squad,cat,manager.army,e.classname));
 			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61607, "mghordesquad: wave %g squad %g cat %s army %g class %s\n"), E(manager)->wave, G->MGH_test_squad, cat, E(manager)->army, QF(E(e)->classname)));
 		}
@@ -551,13 +549,13 @@ void MGH_TestMonitor ()
 	G->MGH_test_elites = E(manager)->elites;
 	G->MGH_test_bosses = E(manager)->bosses;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_horde_test.qc:104
 void MGH_TestFrame ()
 {
-	QCPP_ENTERF(4747, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MGH_TestFrame, 2);
 	float request, mainid, offid, clip, offclip, h0, h5, keybit, expected, ternary, ternary_77517, ternary_77518, silver, keybit_77530, ternary_77531, ternary_77532, t0;
 	int t1 = I(86274); // (read before written on a path: the VM's slot)
 	int t2 = I(86275); // (read before written on a path: the VM's slot)
@@ -571,7 +569,7 @@ void MGH_TestFrame ()
 	request = qbi::cvar_hget(G->cvarh_vr_mg_horde_test);
 	if (!QI(request))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	QBUILTIN(qb::cvar_set, QSTR(52679, "vr_mg_horde_test"), QSTR(53525, "0"));
 	// entity caller=self,prevother=other,prevact=activator;
@@ -605,11 +603,11 @@ void MGH_TestFrame ()
 		else if (request == 4.0f)
 		{
 			G->self = G->MGH_horde_ent;
-			QSETF(G->self, fld::wave, 347418, 2.0f);
-			QSETF(G->self, fld::wait, 347420, 1.0f);
-			QSETF(G->self, fld::bosses, 347422, 0.0f);
-			QSETF(G->self, fld::elites, 347424, 0.0f);
-			QSETF(G->self, fld::fodder, 347426, 0.0f);
+			game::self ().set (&qfields::wave, 2.0f);
+			game::self ().set (&qfields::wait, 1.0f);
+			game::self ().set (&qfields::bosses, 0.0f);
+			game::self ().set (&qfields::elites, 0.0f);
+			game::self ().set (&qfields::fodder, 0.0f);
 			qc::MGH_Countdown();
 			// else if(request==5) {
 		}
@@ -620,7 +618,7 @@ void MGH_TestFrame ()
 			p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 			for (;;)
 			{
-				QCPP_LOOP(1);
+				frame.loop (1);
 				if (!key) break;
 				t0 = E(key)->touch == G->MGH_horde_key_touch;
 				if (!QI(t0))
@@ -653,7 +651,7 @@ void MGH_TestFrame ()
 			h0 = E(E(p_77505)->holsterweaponinst0)->wi_uid;
 			h5 = E(E(p_77505)->holsterweaponinst5)->wi_uid;
 			// p.health=0; PlayerDie();
-			QSETF(p_77505, fld::health, 347486, 0.0f);
+			Ent (p_77505).set (&qfields::health, 0.0f);
 			qc::PlayerDie();
 			// self=MGH_horde_ent;
 			G->self = G->MGH_horde_ent;
@@ -661,8 +659,8 @@ void MGH_TestFrame ()
 			t0 = qc::MGH_HordeGetMonstersAlive() == 0.0f;
 			if (QI(t0))
 			{
-				QSETF(G->self, fld::wave, 347493, 1.0f);
-				QSETF(G->self, fld::wait, 347495, 0.0f);
+				game::self ().set (&qfields::wave, 1.0f);
+				game::self ().set (&qfields::wait, 0.0f);
 				qc::MGH_Wavecheck();
 				// else MGH_RespawnAllPlayers();
 			}
@@ -718,7 +716,7 @@ void MGH_TestFrame ()
 				// while(button && !button.items) button=find(button,classname,"func_button");
 				for (;;)
 				{
-					QCPP_LOOP(1);
+					frame.loop (1);
 					if (button)
 					{
 						t0 = !E(button)->items;
@@ -814,7 +812,7 @@ void MGH_TestFrame ()
 					m = QBUILTINI(qb::nextent, G->world);
 					for (;;)
 					{
-						QCPP_LOOP(1);
+						frame.loop (1);
 						if (m)
 						{
 							t0 = !E(m)->MG_deferred;
@@ -850,7 +848,7 @@ void MGH_TestFrame ()
 				{
 					// entity p=VR_Player(); p.MGH_hunger_time=time+10; serverflags=serverflags|2; dprint("mghordetest: save Hunger timer set\n");
 					p_77523 = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
-					QSETF(p_77523, fld::MGH_hunger_time, 347675, G->time + 10.0f);
+					Ent (p_77523).set (&qfields::MGH_hunger_time, G->time + 10.0f);
 					G->serverflags = (float)((int)G->serverflags | (int)2.0f);
 					QBUILTIN(qb::dprint, QSTR(61620, "mghordetest: save Hunger timer set\n"));
 					// } else if(request==13) {
@@ -867,9 +865,9 @@ void MGH_TestFrame ()
 					seen = QBUILTINI(qb::find, G->world, fld::MGH_category, G->MGH_CATEGORY_MONSTER_);
 					for (;;)
 					{
-						QCPP_LOOP(1);
+						frame.loop (1);
 						if (!seen) break;
-						QSETF(seen, fld::MGH_test_seen, 347694, G->TRUE_);
+						Ent (seen).set (&qfields::MGH_test_seen, G->TRUE_);
 						seen = QBUILTINI(qb::find, seen, fld::MGH_category, G->MGH_CATEGORY_MONSTER_);
 					}
 					// dprint("mghordetest: wave monitor on\n");
@@ -889,7 +887,7 @@ void MGH_TestFrame ()
 						// while(pl) {
 						for (;;)
 						{
-							QCPP_LOOP(1);
+							frame.loop (1);
 							if (!pl) goto s347920;
 							// dprint(sprintf("mghordeplayer: %s client %g health %g dead %g ",pl.netname,!!(pl.flags & FL_CLIENT),pl.health,pl.deadflag));
 							QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61623, "mghordeplayer: %s client %g health %g dead %g "), QF(E(pl)->netname), float(!(!(float)((int)E(pl)->flags & (int)G->FL_CLIENT_))), E(pl)->health, E(pl)->deadflag));
@@ -911,7 +909,7 @@ void MGH_TestFrame ()
 						// while(victim) { if(victim.health>0 && (victim.flags & FL_CLIENT)) { self=victim; self.health=0; PlayerDie(); } victim=VR_NextPlayer(victim); }
 						for (;;)
 						{
-							QCPP_LOOP(1);
+							frame.loop (1);
 							if (!victim) break;
 							t0 = E(victim)->health > 0.0f;
 							if (QI(t0))
@@ -921,7 +919,7 @@ void MGH_TestFrame ()
 							if (t0 && QF(t1))
 							{
 								G->self = victim;
-								QSETF(G->self, fld::health, 347780, 0.0f);
+								game::self ().set (&qfields::health, 0.0f);
 								qc::PlayerDie();
 							}
 							victim = QBUILTINI(qb::find, victim, fld::classname, QSTR(53483, "player"));
@@ -942,7 +940,7 @@ void MGH_TestFrame ()
 							// while(door && !(door.touch==door_touch && (door.vr_itemId==IID_KEY1 || door.vr_itemId==IID_KEY2))) door=find(door,classname,"door");
 							for (;;)
 							{
-								QCPP_LOOP(1);
+								frame.loop (1);
 								if (door)
 								{
 									t0 = E(door)->touch == G->door_touch;
@@ -1066,7 +1064,6 @@ s347920:
 	G->other = prevother;
 	G->activator = prevact;
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

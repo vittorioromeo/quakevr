@@ -8,6 +8,7 @@
 #include "decls/weapons.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -17,24 +18,7 @@ namespace g
 namespace fld
 {
 constexpr int origin_z = 12;
-constexpr int takedamage = 59;
-constexpr int solid = 9;
-constexpr int think = 44;
-constexpr int nextthink = 46;
-constexpr int angles = 19;
-constexpr int movetype = 8;
-constexpr int health = 48;
-constexpr int th_die = 468;
 constexpr int classname = 28;
-constexpr int attack_finished = 475;
-constexpr int state = 529;
-constexpr int touch = 42;
-constexpr int use = 43;
-constexpr int MG_tick = 1962;
-constexpr int dmg = 518;
-constexpr int wait = 511;
-constexpr int volume = 540;
-constexpr int delay = 512;
 } // namespace fld
 namespace qb
 {
@@ -49,6 +33,20 @@ constexpr int remove = 14;
 constexpr int ambientsound = 50;
 constexpr int makestatic = 47;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int MG_func_explode_detonate = 1776;
+constexpr int MG_func_explode_die = 1777;
+constexpr int func_explode = 1778;
+constexpr int MG_func_hurt_touch = 1779;
+constexpr int MG_func_hurt_use = 1780;
+constexpr int MG_func_hurt_tick = 1781;
+constexpr int func_hurt = 1782;
+constexpr int ambient_generic = 1783;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -57,7 +55,8 @@ namespace qc
 // vr_mg_world.qc:19
 void MG_func_explode_detonate ()
 {
-	QCPP_ENTERF(1776, 8);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MG_func_explode_detonate, 8);
 	glm::vec3 pos;
 	// vector pos = self.mins + (self.size * 0.5);
 	pos = E(G->self)->mins + (E(G->self)->size * 0.5f);
@@ -70,9 +69,9 @@ void MG_func_explode_detonate ()
 	// self.origin_z += 32;
 	QSETF(G->self, fld::origin_z, 150216, E(G->self)->origin.z + 32.0f);
 	// self.takedamage = DAMAGE_NO;
-	QSETF(G->self, fld::takedamage, 150218, 0.0f);
+	game::self ().set (&qfields::takedamage, 0.0f);
 	// self.solid = SOLID_NOT;
-	QSETF(G->self, fld::solid, 150220, 0.0f);
+	game::self ().set (&qfields::solid, 0.0f);
 	// T_RadiusDamage(self, self, 160, world);
 	qc::T_RadiusDamage(G->self, G->self, 160.0f, G->world);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
@@ -88,21 +87,21 @@ void MG_func_explode_detonate ()
 	// BecomeExplosion();
 	qc::BecomeExplosion();
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_world.qc:38
 void MG_func_explode_die ()
 {
-	QCPP_ENTERF(1777, 9);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MG_func_explode_die, 9);
+	const Ent self = game::self ();
 	// self.takedamage = DAMAGE_NO;
-	QSETF(G->self, fld::takedamage, 150240, 0.0f);
+	self.set (&qfields::takedamage, 0.0f);
 	// self.think = MG_func_explode_detonate;
-	QSETI(G->self, fld::think, 150242, G->MG_func_explode_detonate);
+	self.set (&qfields::think, G->MG_func_explode_detonate);
 	// self.nextthink = self.ltime + 0.15;
-	QSETF(G->self, fld::nextthink, 150246, E(G->self)->ltime + 0.150000006f);
+	self.set (&qfields::nextthink, self->ltime + 0.150000006f);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 /*QUAKED func_explode (0 .5 .8) (0 0 0) (32 32 64)
@@ -111,89 +110,91 @@ Custom exploding box
 // vr_mg_world.qc:50
 void func_explode ()
 {
-	QCPP_ENTERF(1778, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::func_explode, 1);
+	const Ent self = game::self ();
 	float t0;
 	// if(!MG_WorldGuard()) return;
 	t0 = qc::MG_WorldGuard();
 	if (!QI(t0))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.angles = '0 0 0';
-	QSETV3(G->self, fld::angles, 150253, glm::vec3(0.0f, 0.0f, 0.0f));
+	self.set (&qfields::angles, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.movetype = MOVETYPE_PUSH;
-	QSETF(G->self, fld::movetype, 150255, G->AID_PLASMA_);
+	self.set (&qfields::movetype, G->AID_PLASMA_);
 	// self.solid = SOLID_BSP;
-	QSETF(G->self, fld::solid, 150257, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel (self, self.model);
-	QBUILTIN(qb::setmodel, G->self, QF(E(G->self)->model));
+	QBUILTIN(qb::setmodel, G->self, QF(self->model));
 	// precache_sound ("weapons/r_exp3.wav");
 	QBUILTIN(qb::precache_sound, QSTR(55486, "weapons/r_exp3.wav"));
 	// self.health = 20;
-	QSETF(G->self, fld::health, 150264, 20.0f);
+	self.set (&qfields::health, 20.0f);
 	// self.th_die = MG_func_explode_die;
-	QSETI(G->self, fld::th_die, 150266, G->MG_func_explode_die);
+	self.set (&qfields::th_die, G->MG_func_explode_die);
 	// self.classname = "func_explode";
-	QSETI(G->self, fld::classname, 150268, QSTR(53698, "func_explode"));
+	self.set (&qfields::classname, QSTR(53698, "func_explode"));
 	// self.takedamage = DAMAGE_AIM;
-	QSETF(G->self, fld::takedamage, 150270, G->VR_ATT_DAGGER_);
+	self.set (&qfields::takedamage, G->VR_ATT_DAGGER_);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_world.qc:68
 void MG_func_hurt_touch ()
 {
-	QCPP_ENTERF(1779, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MG_func_hurt_touch, 2);
 	// if(!self.state) return;
 	if (!QI(E(G->self)->state))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(other.health <= 0) return;
 	if (E(G->other)->health <= 0.0f)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(!other.takedamage) return;
 	if (!QI(E(G->other)->takedamage))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(!(other.flags & (FL_CLIENT | FL_MONSTER))) return;
 	if (!QI((float)((int)E(G->other)->flags & (int)40.0f)))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(self.attack_finished > time) return;
 	if (E(G->self)->attack_finished > G->time)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// T_Damage(other, self, world, self.dmg);
 	qc::T_Damage(G->other, G->self, G->world, E(G->self)->dmg);
 	// self.attack_finished = time + self.wait;
-	QSETF(G->self, fld::attack_finished, 150298, G->time + E(G->self)->wait);
+	game::self ().set (&qfields::attack_finished, G->time + E(G->self)->wait);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_world.qc:79
 void MG_func_hurt_use ()
 {
-	QCPP_ENTERF(1780, 7);
+	const FnFrame frame (fnum::MG_func_hurt_use, 7);
+	const Ent self = game::self ();
 	// self.state = 1 - self.state;
-	QSETF(G->self, fld::state, 150303, 1.0f - E(G->self)->state);
+	self.set (&qfields::state, 1.0f - self->state);
 	// self.attack_finished = 0;
-	QSETF(G->self, fld::attack_finished, 150305, 0.0f);
+	self.set (&qfields::attack_finished, 0.0f);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_world.qc:85
 void MG_func_hurt_tick (float)
 {
-	QCPP_ENTERF(1781, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MG_func_hurt_tick, 3);
 	float t0 = F(77503); // (read before written on a path: the VM's slot)
 	float t4 = F(80529); // (read before written on a path: the VM's slot)
 	float got, t3;
@@ -206,7 +207,7 @@ void MG_func_hurt_tick (float)
 	}
 	if (t3 || t0)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// entity oother = other;
 	oother = G->other;
@@ -215,7 +216,7 @@ void MG_func_hurt_tick (float)
 	// while(p) {
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!p) break;
 		// if(p.ishuman && p.health > 0 && VRHandsTracked(p)) {
 		t3 = E(p)->ishuman;
@@ -267,7 +268,6 @@ void MG_func_hurt_tick (float)
 	// other = oother;
 	G->other = oother;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 /*QUAKED func_hurt (0 .5 .8) ?
@@ -276,48 +276,49 @@ Hurts alive things when they touch it
 // vr_mg_world.qc:107
 void func_hurt ()
 {
-	QCPP_ENTERF(1782, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::func_hurt, 1);
+	const Ent self = game::self ();
 	float t0;
 	// if(!MG_WorldGuard()) return;
 	t0 = qc::MG_WorldGuard();
 	if (!QI(t0))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.solid = SOLID_BSP;
-	QSETF(G->self, fld::solid, 150373, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// self.movetype = MOVETYPE_PUSH;
-	QSETF(G->self, fld::movetype, 150375, G->AID_PLASMA_);
+	self.set (&qfields::movetype, G->AID_PLASMA_);
 	// setmodel(self, self.model);
-	QBUILTIN(qb::setmodel, G->self, QF(E(G->self)->model));
+	QBUILTIN(qb::setmodel, G->self, QF(self->model));
 	// setorigin(self, self.origin);
-	QBUILTIN(qb::setorigin, G->self, E(G->self)->origin);
+	QBUILTIN(qb::setorigin, G->self, self->origin);
 	// self.touch = MG_func_hurt_touch;
-	QSETI(G->self, fld::touch, 150383, G->MG_func_hurt_touch);
+	self.set (&qfields::touch, G->MG_func_hurt_touch);
 	// self.use = MG_func_hurt_use;
-	QSETI(G->self, fld::use, 150385, G->MG_func_hurt_use);
+	self.set (&qfields::use, G->MG_func_hurt_use);
 	// self.MG_tick = MG_func_hurt_tick;
-	QSETI(G->self, fld::MG_tick, 150387, G->MG_func_hurt_tick);
+	self.set (&qfields::MG_tick, G->MG_func_hurt_tick);
 	// MG_RegisterFrameTickEntity(self);
 	qc::MG_RegisterFrameTickEntity(G->self);
 	// if(!self.dmg) self.dmg = 10;
-	if (!QI(E(G->self)->dmg))
+	if (!QI(self->dmg))
 	{
-		QSETF(G->self, fld::dmg, 150393, 10.0f);
+		self.set (&qfields::dmg, 10.0f);
 	}
 	// if(!self.wait) self.wait = 0.2;
-	if (!QI(E(G->self)->wait))
+	if (!QI(self->wait))
 	{
-		QSETF(G->self, fld::wait, 150397, 0.200000003f);
+		self.set (&qfields::wait, 0.200000003f);
 	}
 	// if(self.spawnflags & FUNC_HURT_START_ON)
-	if ((float)((int)E(G->self)->spawnflags & (int)G->TRUE_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// self.state = 1;
-		QSETF(G->self, fld::state, 150403, 1.0f);
+		self.set (&qfields::state, 1.0f);
 	}
 	// }
-	QCPP_LEAVE(); return;
 }
 
 /*QUAKED ambient_generic (0.3 0.1 0.6) (-10 -10 -8) (10 10 8)
@@ -325,35 +326,36 @@ void func_hurt ()
 // vr_mg_world.qc:130
 void ambient_generic ()
 {
-	QCPP_ENTERF(1783, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ambient_generic, 3);
+	const Ent self = game::self ();
 	// if(self.noise == "")
-	if (QCPP_SEQ(E(G->self)->noise, QSTR(53425, "")))
+	if (QCPP_SEQ(self->noise, QSTR(53425, "")))
 	{
 		// dprint("ambient_generic with no noise. Removing.\n");
 		QBUILTIN(qb::dprint, QSTR(55487, "ambient_generic with no noise. Removing.\n"));
 		// remove(self);
 		QBUILTIN(qb::remove, G->self);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(!self.volume) self.volume = 0.5;
-	if (!QI(E(G->self)->volume))
+	if (!QI(self->volume))
 	{
-		QSETF(G->self, fld::volume, 150416, 0.5f);
+		self.set (&qfields::volume, 0.5f);
 	}
 	// if(!self.delay) self.delay = 3;
-	if (!QI(E(G->self)->delay))
+	if (!QI(self->delay))
 	{
-		QSETF(G->self, fld::delay, 150420, 3.0f);
+		self.set (&qfields::delay, 3.0f);
 	}
 	// precache_sound (self.noise);
-	QBUILTIN(qb::precache_sound, QF(E(G->self)->noise));
+	QBUILTIN(qb::precache_sound, QF(self->noise));
 	// ambientsound (self.origin, self.noise, self.volume, self.delay);
-	QBUILTIN(qb::ambientsound, E(G->self)->origin, QF(E(G->self)->noise), E(G->self)->volume, E(G->self)->delay);
+	QBUILTIN(qb::ambientsound, self->origin, QF(self->noise), self->volume, self->delay);
 	// makestatic(self);
 	QBUILTIN(qb::makestatic, G->self);
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

@@ -8,6 +8,7 @@
 #include "decls/vr_wpnholster.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -16,8 +17,6 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int think2 = 122;
-constexpr int nextthink2 = 123;
 } // namespace fld
 namespace qb
 {
@@ -27,6 +26,17 @@ constexpr int remove = 14;
 constexpr int dprint = 22;
 constexpr int sprintf = 65;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_Toolgun_Precache = 3564;
+constexpr int VR_SpawnLive_Finish = 3565;
+constexpr int weapon_toolgun = 3566;
+constexpr int VR_Toolgun_SpawnInHolster = 3567;
+constexpr int VR_Toolgun_Remove = 3568;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -35,7 +45,8 @@ namespace qc
 // vr_toolgun.qc:11
 void VR_Toolgun_Precache ()
 {
-	QCPP_ENTERF(3564, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Toolgun_Precache, 2);
 	bool t0;
 	// precache_model("progs/v_toolgun.mdl");
 	QBUILTIN(qb::precache_model, QSTR(54140, "progs/v_toolgun.mdl"));
@@ -146,13 +157,13 @@ void VR_Toolgun_Precache ()
 		QBUILTIN(qb::precache_model, QSTR(58134, "maps/ad_brk/rock02.bsp"));
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_toolgun.qc:66
 void VR_SpawnLive_Finish ()
 {
-	QCPP_ENTERF(3565, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_SpawnLive_Finish, 3);
 	int t0;
 	// if(self.think == MG3_UpgradeStart)
 	if (E(G->self)->think == G->MG3_UpgradeStart)
@@ -166,14 +177,14 @@ void VR_SpawnLive_Finish ()
 	if (QCPP_SNOT(E(G->self)->classname))
 	{
 		// return; // (removed by its start: an empty backpack, one stuck in a wall)
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(!VRPlaceItemNow())
 	t0 = QI(qc::VRPlaceItemNow());
 	if (!t0)
 	{
 		// return; // (fell out of the level: removed)
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(self.think2 == VR_PickupObj_Place)
 	if (E(G->self)->think2 == G->VR_PickupObj_Place)
@@ -184,13 +195,12 @@ void VR_SpawnLive_Finish ()
 		if (E(G->self)->think2 == G->VR_PickupObj_Place)
 		{
 			// self.think2 = SUB_Null;
-			QSETI(G->self, fld::think2, 242698, G->SUB_Null);
+			game::self ().set (&qfields::think2, G->SUB_Null);
 			// self.nextthink2 = 0;
-			QSETF(G->self, fld::nextthink2, 242700, 0.0f);
+			game::self ().set (&qfields::nextthink2, 0.0f);
 		}
 		// };
 	}
-	QCPP_LEAVE(); return;
 }
 
 /*QUAKED weapon_toolgun (0 .5 .8) (-16 -16 0) (16 16 32)
@@ -200,11 +210,13 @@ origin and settles on the floor. "angle" or "angles": how it lies (none: any way
 // vr_toolgun.qc:96
 void weapon_toolgun ()
 {
-	QCPP_ENTERF(3566, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::weapon_toolgun, 3);
+	const Ent self = game::self ();
 	float t0;
 	glm::vec3 a;
 	// vector a = self.angles;
-	a = E(G->self)->angles;
+	a = self->angles;
 	// if(a == '0 0 0')
 	if (qveq(a, glm::vec3(0.0f, 0.0f, 0.0f)))
 	{
@@ -219,17 +231,18 @@ void weapon_toolgun ()
 	F(54559) = G->cVR_OffHand;
 	F(54562) = G->cVR_OffHand;
 	F(54605) = F(OFS_RETURN);
-	QCALL(qc::CreateThrownWeapon, G->self, 19.0f, 0.0f, t0, E(G->self)->origin, a, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+	QCALL(qc::CreateThrownWeapon, G->self, 19.0f, 0.0f, t0, self->origin, a, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// remove(self);
 	QBUILTIN(qb::remove, G->self);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_toolgun.qc:114
 void VR_Toolgun_SpawnInHolster ()
 {
-	QCPP_ENTERF(3567, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Toolgun_SpawnInHolster, 2);
+	const Ent self = game::self ();
 	float t1 = F(82973); // (read before written on a path: the VM's slot)
 	float order0, order1, order2, order3, order4, order5, empty, i, hs, ternary, ternary_77509, ternary_77510, ternary_77511, ternary_77512, w, t0;
 	// if(!cvar_hget(cvarh_vr_debug_spawn_toolgun) || getWeaponMode() != QVR_WEAPONMODE_IMMERSIVE)
@@ -242,18 +255,18 @@ void VR_Toolgun_SpawnInHolster ()
 	if (t0 || t1)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(self.weapon == WID_TOOLGUN || self.weapon2 == WID_TOOLGUN)
-	t0 = E(G->self)->weapon == 19.0f;
+	t0 = self->weapon == 19.0f;
 	if (!QI(t0))
 	{
-		t1 = E(G->self)->weapon2 == 19.0f;
+		t1 = self->weapon2 == 19.0f;
 	}
 	if (t0 || t1)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// float order0 = QVR_HS_RIGHT_HIP_HOLSTER, order1 = QVR_HS_LEFT_HIP_HOLSTER, order2 = QVR_HS_RIGHT_UPPER_HOLSTER;
 	order0 = G->QVR_HS_RIGHT_HIP_HOLSTER_;
@@ -269,7 +282,7 @@ void VR_Toolgun_SpawnInHolster ()
 	i = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(i < 6.0f)) break;
 		// float hs = i == 0 ? order0 : (i == 1 ? order1 : (i == 2 ? order2 : (i == 3 ? order3 : (i == 4 ? order4 : order5))));
 		if (i == 0.0f)
@@ -319,7 +332,7 @@ void VR_Toolgun_SpawnInHolster ()
 		if (w == 19.0f)
 		{
 			// return; // (carried already)
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(w == WID_FIST && empty < 0)
 		if ((w == 0.0f) && (empty < 0.0f))
@@ -336,7 +349,7 @@ void VR_Toolgun_SpawnInHolster ()
 		// dprint("toolgun: every holster taken: none put in one\n");
 		QBUILTIN(qb::dprint, QSTR(58135, "toolgun: every holster taken: none put in one\n"));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// setHolsterWeapon(empty, WID_TOOLGUN);
 	qc::setHolsterWeapon(empty, 19.0f);
@@ -351,23 +364,22 @@ void VR_Toolgun_SpawnInHolster ()
 	// dprint(sprintf("toolgun: put in holster %g (vr_debug_spawn_toolgun)\n", empty));
 	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58136, "toolgun: put in holster %g (vr_debug_spawn_toolgun)\n"), empty));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_toolgun.qc:156
 void VR_Toolgun_Remove (int e)
 {
-	QCPP_ENTERF(3568, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Toolgun_Remove, 2);
 	// if(e == world || (e.flags & FL_CLIENT))
 	if (e == G->world || (float)((int)E(e)->flags & (int)G->FL_CLIENT_))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// VR_Scene_Remove(e);
 	qc::VR_Scene_Remove(e);
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

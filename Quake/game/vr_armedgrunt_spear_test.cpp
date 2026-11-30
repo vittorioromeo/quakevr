@@ -9,6 +9,7 @@
 #include "decls/vr_util.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -19,10 +20,8 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int enemy = 75;
 constexpr int nextthink = 46;
 constexpr int angles_y = 20;
-constexpr int think = 44;
 } // namespace fld
 namespace qb
 {
@@ -36,6 +35,15 @@ constexpr int spawn = 13;
 constexpr int setsize = 5;
 constexpr int atan2 = 64;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_AGSP_Local = 20951;
+constexpr int VR_AGSP_KeyCase = 20952;
+constexpr int VR_AGSP_Frame = 20953;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -44,17 +52,18 @@ namespace qc
 // vr_armedgrunt_spear_test.qc:29
 glm::vec3 VR_AGSP_Local (int g_, int w)
 {
-	QCPP_ENTERF(20951, 2);
+	const FnFrame frame (fnum::VR_AGSP_Local, 2);
 	// VR_AGP_Body(g);
 	qc::VR_AGP_Body(g_);
 	// return VR_AGP_ToLocal(w.origin - g.origin);
-	return QRET(qc::VR_AGP_ToLocal(E(w)->origin - E(g_)->origin));
+	return qc::VR_AGP_ToLocal(E(w)->origin - E(g_)->origin);
 }
 
 // vr_armedgrunt_spear_test.qc:36
 float VR_AGSP_KeyCase (int g_, int w)
 {
-	QCPP_ENTERF(20952, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AGSP_KeyCase, 2);
 	float t2 = F(87691); // (read before written on a path: the VM's slot)
 	float ternary;
 	int t1 = I(77510); // (read before written on a path: the VM's slot)
@@ -66,7 +75,7 @@ float VR_AGSP_KeyCase (int g_, int w)
 	if (s)
 	{
 		// s.enemy = vr_agsp_tgt;
-		QSETI(s, fld::enemy, 714157, G->vr_agsp_tgt);
+		Ent (s).set (&qfields::enemy, G->vr_agsp_tgt);
 		// s.nextthink = time + 1;
 		t1 = QCPP_ADDRESS(s, fld::nextthink, 714160);
 		QCPP_STOREP(t1, QI(G->time + 1.0f));
@@ -91,7 +100,7 @@ float VR_AGSP_KeyCase (int g_, int w)
 			// setorigin(s, g.origin + v_right * 70); // (beside it, the same way)
 			QBUILTIN(qb::setorigin, s, E(g_)->origin + (G->v_right * 70.0f));
 			// return FALSE;
-			return QRET(0.0f);
+			return 0.0f;
 		}
 		// if(s.vr_ag_prop && s.vr_agp_rdy >= 0.99 && g.vr_agp_rdy >= 0.99 && !g.vr_ag_act && !s.vr_ag_act)
 		t0 = E(s)->vr_ag_prop;
@@ -125,7 +134,7 @@ float VR_AGSP_KeyCase (int g_, int w)
 			G->vr_agt_step = 1.5f;
 		}
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if(vr_agt_step == 1.5 && vr_agsp_n >= 4)
 	if ((G->vr_agt_step == 1.5f) && (G->vr_agsp_n >= 4.0f))
@@ -142,7 +151,7 @@ float VR_AGSP_KeyCase (int g_, int w)
 		// vr_agt_step = 2;
 		G->vr_agt_step = 2.0f;
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if(vr_agt_step == 2 && vr_agsp_n >= 4)
 	if ((G->vr_agt_step == 2.0f) && (G->vr_agsp_n >= 4.0f))
@@ -186,7 +195,7 @@ float VR_AGSP_KeyCase (int g_, int w)
 		// vr_agt_step = 3;
 		G->vr_agt_step = 3.0f;
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if(vr_agt_step == 3 && vr_agsp_n >= 4)
 	if ((G->vr_agt_step == 3.0f) && (G->vr_agsp_n >= 4.0f))
@@ -194,11 +203,11 @@ float VR_AGSP_KeyCase (int g_, int w)
 		// cvar_set("vr_agrunt_poses", ""); // (the run starts with none: agspear_test.sh)
 		QBUILTIN(qb::cvar_set, QSTR(72861, "vr_agrunt_poses"), QSTR(53425, ""));
 		// s.think = SUB_Null; // (held still out of the hunt's way: case 1 counts the spear's blows' damage)
-		QSETI(s, fld::think, 714314, G->SUB_Null);
+		Ent (s).set (&qfields::think, G->SUB_Null);
 		// s.nextthink = -1;
-		QSETF(s, fld::nextthink, 714316, -1.0f);
+		Ent (s).set (&qfields::nextthink, -1.0f);
 		// s.enemy = world;
-		QSETI(s, fld::enemy, 714318, G->world);
+		Ent (s).set (&qfields::enemy, G->world);
 		// makevectors('0 1 0' * g.angles_y);
 		QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * E(g_)->angles.y);
 		// setorigin(s, s.origin + v_right * 200);
@@ -206,7 +215,7 @@ float VR_AGSP_KeyCase (int g_, int w)
 		// vr_agsp_sw = world;
 		G->vr_agsp_sw = G->world;
 		// return TRUE;
-		return QRET(G->TRUE_);
+		return G->TRUE_;
 	}
 	// if(time >= vr_agt_until)
 	if (G->time >= G->vr_agt_until)
@@ -227,13 +236,14 @@ float VR_AGSP_KeyCase (int g_, int w)
 		QBUILTIN(qb::cvar_set, QSTR(51441, "vr_agrunt_test"), QSTR(53525, "0"));
 	}
 	// return FALSE;
-	return QRET(0.0f);
+	return 0.0f;
 }
 
 // vr_armedgrunt_spear_test.qc:113
 void VR_AGSP_Frame ()
 {
-	QCPP_ENTERF(20953, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AGSP_Frame, 4);
 	float t1 = F(77511); // (read before written on a path: the VM's slot)
 	float t2 = F(87691); // (read before written on a path: the VM's slot)
 	float off, dmg, t0;
@@ -273,7 +283,7 @@ void VR_AGSP_Frame ()
 		// vr_agt_step = 1;
 		G->vr_agt_step = 1.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(!g || g.health <= 0)
 	t0 = QCPP_ENOT(g_);
@@ -288,7 +298,7 @@ void VR_AGSP_Frame ()
 		// cvar_set("vr_agrunt_test", "0");
 		QBUILTIN(qb::cvar_set, QSTR(51441, "vr_agrunt_test"), QSTR(53525, "0"));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// entity w = g.vr_ag_prop;
 	w = E(g_)->vr_ag_prop;
@@ -296,7 +306,7 @@ void VR_AGSP_Frame ()
 	if (G->vr_agsp_case == 0.0f)
 	{
 		// g.enemy = vr_agsp_tgt;
-		QSETI(g_, fld::enemy, 714395, G->vr_agsp_tgt);
+		Ent (g_).set (&qfields::enemy, G->vr_agsp_tgt);
 		// g.nextthink = time + 1;
 		t1 = QF(QCPP_ADDRESS(g_, fld::nextthink, 714398));
 		QCPP_STOREP(QI(t1), QI(G->time + 1.0f));
@@ -360,7 +370,7 @@ void VR_AGSP_Frame ()
 			// vr_agt_until = time + 0.5; // (the report and the screenshot's frames: the pose held)
 			G->vr_agt_until = G->time + 0.5f;
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(vr_agt_step == 2 && time >= vr_agt_until)
 		if ((G->vr_agt_step == 2.0f) && (G->time >= G->vr_agt_until))
@@ -372,7 +382,7 @@ void VR_AGSP_Frame ()
 			// vr_agt_until = time + 8;
 			G->vr_agt_until = G->time + 8.0f;
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(time >= vr_agt_until)
 		if (G->time >= G->vr_agt_until)
@@ -385,15 +395,15 @@ void VR_AGSP_Frame ()
 			QBUILTIN(qb::cvar_set, QSTR(51441, "vr_agrunt_test"), QSTR(53525, "0"));
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_agsp_case == 2)
 	if (G->vr_agsp_case == 2.0f)
 	{
 		// g.enemy = vr_agsp_tgt;
-		QSETI(g_, fld::enemy, 714513, G->vr_agsp_tgt);
+		Ent (g_).set (&qfields::enemy, G->vr_agsp_tgt);
 		// g.nextthink = time + 1;
-		QSETF(g_, fld::nextthink, 714516, G->time + 1.0f);
+		Ent (g_).set (&qfields::nextthink, G->time + 1.0f);
 		// g.angles_y = vectoyaw(vr_agsp_tgt.origin - g.origin);
 		QBUILTIN(qb::vectoyaw, E(G->vr_agsp_tgt)->origin - E(g_)->origin);
 		QSETF(g_, fld::angles_y, 714522, F(OFS_RETURN));
@@ -406,7 +416,7 @@ void VR_AGSP_Frame ()
 			// vr_agt_step = 1;
 			G->vr_agt_step = 1.0f;
 			// g.enemy = p;
-			QSETI(g_, fld::enemy, 714531, p);
+			Ent (g_).set (&qfields::enemy, p);
 			// vr_agsp_s0 = g.vr_ag_strikes;
 			G->vr_agsp_s0 = E(g_)->vr_ag_strikes;
 			// vr_agsp_d0 = vr_ag_player_dmg;
@@ -417,7 +427,7 @@ void VR_AGSP_Frame ()
 			qc::VR_AGT_Hunt(g_);
 		}
 		// return; // (its time-out: VR_AGSP_KeyCase's)
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(!vr_agsp_shot && g.vr_ag_act == VR_AGP_SWING && g.vr_ag_act_hit)
 	t0 = !G->vr_agsp_shot && E(g_)->vr_ag_act == G->VR_ATT_DAGGER_;
@@ -439,7 +449,7 @@ void VR_AGSP_Frame ()
 		// cvar_set("vr_agrunt_test", "0");
 		QBUILTIN(qb::cvar_set, QSTR(51441, "vr_agrunt_test"), QSTR(53525, "0"));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(time >= vr_agt_until)
 	if (G->time >= G->vr_agt_until)
@@ -450,7 +460,6 @@ void VR_AGSP_Frame ()
 		QBUILTIN(qb::cvar_set, QSTR(51441, "vr_agrunt_test"), QSTR(53525, "0"));
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

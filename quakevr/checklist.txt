@@ -75,7 +75,6 @@ Flat-screen: a gamepad vibrates on shots and impacts, as strongly as Vibration S
 Flat-screen: Two-Handed Off no longer stops flat play's two-handed holds, and no ghost hands show in flat play. {tags:flatscreen,menus,weapons} {test:hub_start}
 Flat-screen: With the headset crosshair setting (vr_crosshair) on, no 3D dot or laser is drawn in flat play; only the flat Crosshair row (Visor/Classic/Off) shows {tags:flatscreen,menus} {test:flatvisuals}
 ## Filter panel and search
-Flat-screen or VR: On Options' main page type the name of a setting from a deeper page: its suggestion shows the way there; click it, or press Enter, and its page opens on that row. {tags:vr,flatscreen,menus} {test:hub_start}
 ## Keyboards and text editing
 Flat-screen or VR: open Search, Console and Download Maps: in VR one floating keyboard under the panel types into each (Shift, Caps, Backspace, Recent row; the drop-down console's buttons and bottom edge work with the laser); on a flat screen with a gamepad as the last input the on-screen keyboard shows and the pad cursor's A types. {tags:vr,flatscreen,menus} {test:vrkeyboard}
 Flat-screen or VR: the floating keyboard's title bar has a minimize toggle at its right end: minimized only the bar shows (typing still works), the toggle brings the keys back and it stays minimized when reopened; the bar drags the keyboard minimized or not (VR laser or grip; flat mouse or gamepad cursor) and clicking the toggle never drags it; in VR grip it anywhere and resize its corner. {tags:vr,flatscreen,menus} {test:vrkeyboard}

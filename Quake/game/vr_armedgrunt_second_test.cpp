@@ -6,6 +6,7 @@
 #include "decls/vr.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -16,10 +17,6 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int flags = 76;
-constexpr int velocity = 16;
-constexpr int weaponinst = 129;
-constexpr int classname = 28;
 } // namespace fld
 namespace qb
 {
@@ -31,6 +28,15 @@ constexpr int setorigin = 3;
 constexpr int remove = 14;
 constexpr int sprintf = 65;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_AGSN_Dist = 21182;
+constexpr int VR_AGSN_Combat = 21183;
+constexpr int VR_AGSN_Frame = 21184;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -39,13 +45,13 @@ namespace qc
 // vr_armedgrunt_second_test.qc:20
 float VR_AGSN_Dist (float c)
 {
-	QCPP_ENTERF(21182, 2);
+	const FnFrame frame (fnum::VR_AGSN_Dist, 2);
 	float ternary, ternary_77501, ternary_77502, ternary_77503;
 	// float(float c) VR_AGSN_Dist = { return c == 0 ? 120 : c == 1 ? 300 : c == 2 ? 110 : c == 3 ? 52 : 140; };
 	if (c == 0.0f)
 	{
 		ternary = 120.0f;
-		return QRET(ternary);
+		return ternary;
 	}
 	if (c == 1.0f)
 	{
@@ -72,21 +78,22 @@ float VR_AGSN_Dist (float c)
 		ternary_77501 = ternary_77502;
 	}
 	ternary = ternary_77501;
-	return QRET(ternary);
+	return ternary;
 }
 
 // vr_armedgrunt_second_test.qc:21
 float VR_AGSN_Combat (float c)
 {
-	QCPP_ENTERF(21183, 4);
+	const FnFrame frame (fnum::VR_AGSN_Combat, 4);
 	// float(float c) VR_AGSN_Combat = { return c == 2 || c == 3; };
-	return QRET((c == 2.0f) || (c == 3.0f));
+	return (c == 2.0f) || (c == 3.0f);
 }
 
 // vr_armedgrunt_second_test.qc:24
 void VR_AGSN_Frame ()
 {
-	QCPP_ENTERF(21184, 8);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AGSN_Frame, 8);
 	float t2 = F(77521); // (read before written on a path: the VM's slot)
 	float c, trip, t0;
 	int p, src, g_, ternary, ternary_77510, ternary_77511, ternary_77513, ternary_77514, ternary_77515, t1;
@@ -96,7 +103,7 @@ void VR_AGSN_Frame ()
 	// float c = vr_agsn_case;
 	c = G->vr_agsn_case;
 	// p.flags = p.flags | FL_GODMODE;
-	QSETF(p, fld::flags, 736929, (float)((int)E(p)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
+	Ent (p).set (&qfields::flags, (float)((int)E(p)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
 	// if(vr_agt_step == 0)
 	if (G->vr_agt_step == 0.0f)
 	{
@@ -108,7 +115,7 @@ void VR_AGSN_Frame ()
 			QBUILTIN(qb::cvar_set, QSTR(51271, "vr_agrunt_dual_pickup"), F(OFS_RETURN));
 			// p.flags = p.flags - (p.flags & (FL_GODMODE | FL_NOTARGET));
 			t0 = E(p)->flags - (float)((int)E(p)->flags & (int)192.0f);
-			QSETF(p, fld::flags, 736944, t0);
+			Ent (p).set (&qfields::flags, t0);
 			// VR_Test_VerdictPart("test 211 over:");
 			qc::VR_Test_VerdictPart(QSTR(73693, "test 211 over:"));
 			// vr_agsn_case = 0;
@@ -116,7 +123,7 @@ void VR_AGSN_Frame ()
 			// cvar_set("vr_agrunt_test", "0");
 			QBUILTIN(qb::cvar_set, QSTR(51441, "vr_agrunt_test"), QSTR(53525, "0"));
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(c == 0)
 		if (c == 0.0f)
@@ -133,12 +140,12 @@ void VR_AGSN_Frame ()
 		if (QI(t0))
 		{
 			t0 = E(p)->flags - (float)((int)E(p)->flags & (int)G->VR_HANDGUARD_MAIN_);
-			QSETF(p, fld::flags, 736970, t0);
+			Ent (p).set (&qfields::flags, t0);
 			// else { p.flags = p.flags | FL_NOTARGET; }
 		}
 		else
 		{
-			QSETF(p, fld::flags, 736975, (float)((int)E(p)->flags | (int)G->VR_HANDGUARD_MAIN_));
+			Ent (p).set (&qfields::flags, (float)((int)E(p)->flags | (int)G->VR_HANDGUARD_MAIN_));
 			// vr_agsn_g = VR_AGT_Spawn(WID_SHOTGUN, 260);
 		}
 		G->vr_agsn_g = qc::VR_AGT_Spawn(4.0f, 260.0f);
@@ -163,7 +170,7 @@ void VR_AGSN_Frame ()
 		// setorigin(vr_agsn_w, trace_endpos + '0 0 2');
 		QBUILTIN(qb::setorigin, G->vr_agsn_w, G->trace_endpos + glm::vec3(0.0f, 0.0f, 2.0f));
 		// vr_agsn_w.velocity = '0 0 0';
-		QSETV3(G->vr_agsn_w, fld::velocity, 737011, glm::vec3(0.0f, 0.0f, 0.0f));
+		Ent (G->vr_agsn_w).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		// vr_agsn_home = vr_agsn_g.origin;
 		G->vr_agsn_home = E(G->vr_agsn_g)->origin;
 		// vr_agsn_t0 = 0;
@@ -184,7 +191,7 @@ void VR_AGSN_Frame ()
 		// vr_agt_step = 2;
 		G->vr_agt_step = 2.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// entity g = vr_agsn_g;
 	g_ = G->vr_agsn_g;
@@ -203,9 +210,9 @@ void VR_AGSN_Frame ()
 				// vr_agsn_gave = TRUE;
 				G->vr_agsn_gave = G->TRUE_;
 				// vr_agsn_w.weaponinst = world;
-				QSETI(G->vr_agsn_w, fld::weaponinst, 737037, G->world);
+				Ent (G->vr_agsn_w).set (&qfields::weaponinst, G->world);
 				// vr_agsn_w.classname = "taken"; // (a freed entity keeps its classname: what a pick-up by another does)
-				QSETI(G->vr_agsn_w, fld::classname, 737039, QSTR(57365, "taken"));
+				Ent (G->vr_agsn_w).set (&qfields::classname, QSTR(57365, "taken"));
 				// remove(vr_agsn_w); // (taken away by someone else)
 				QBUILTIN(qb::remove, G->vr_agsn_w);
 			}
@@ -231,7 +238,7 @@ void VR_AGSN_Frame ()
 				// vr_agt_step = 3;
 				G->vr_agt_step = 3.0f;
 				// return;
-				QCPP_LEAVE(); return;
+				return;
 			}
 			// else if(time >= vr_agt_until)
 			if (G->time >= G->vr_agt_until)
@@ -244,7 +251,7 @@ void VR_AGSN_Frame ()
 				G->vr_agt_step = 0.0f;
 			}
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(c == 1 || c == 2)
 		t1 = QI(c == 2.0f);
@@ -256,7 +263,7 @@ void VR_AGSN_Frame ()
 				// setorigin(g, vr_agsn_home); // (a hunter walks about and would pass the weapon: held where it stands, fire only)
 				QBUILTIN(qb::setorigin, g_, G->vr_agsn_home);
 				// g.velocity = '0 0 0';
-				QSETV3(g_, fld::velocity, 737075, glm::vec3(0.0f, 0.0f, 0.0f));
+				Ent (g_).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 			}
 			// if(time >= vr_agt_until - 3) // (5 s: ten looks of its 0.5 s)
 			if (G->time >= (G->vr_agt_until - 3.0f))
@@ -310,7 +317,7 @@ void VR_AGSN_Frame ()
 				G->vr_agt_step = 0.0f;
 			}
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(g.vr_ag_prop2 && g.vr_ag_took_at <= 0)
 		t0 = QF(E(g_)->vr_ag_prop2);
@@ -350,7 +357,7 @@ void VR_AGSN_Frame ()
 			// vr_agt_step = 0;
 			G->vr_agt_step = 0.0f;
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// else if(time >= vr_agt_until)
 		if (G->time >= G->vr_agt_until)
@@ -368,7 +375,7 @@ void VR_AGSN_Frame ()
 			G->vr_agt_step = 0.0f;
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_agt_step == 3)
 	if (G->vr_agt_step == 3.0f)
@@ -376,7 +383,7 @@ void VR_AGSN_Frame ()
 		// if(time < vr_agt_until) { return; }
 		if (G->time < G->vr_agt_until)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// g.vr_ag_prop2 ? "full" : "empty", g.vr_ag_seek ? "still set" : "cleared"),
 		if (E(g_)->vr_ag_prop2)
@@ -417,7 +424,6 @@ void VR_AGSN_Frame ()
 		G->vr_agt_step = 0.0f;
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

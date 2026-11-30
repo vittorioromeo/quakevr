@@ -4,6 +4,7 @@
 #include "game_rt.h"
 #include "decls/vr.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -14,7 +15,6 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int angles = 19;
 constexpr int angles_z = 21;
 } // namespace fld
 namespace qb
@@ -26,6 +26,14 @@ constexpr int crateplace = 141;
 constexpr int sprintf = 65;
 constexpr int dprint = 22;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_Crate_TestSpawn = 1607;
+constexpr int VR_Crate_ClimbTestSpawn = 1608;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -34,7 +42,8 @@ namespace qc
 // vr_crates_test.qc:8
 int VR_Crate_TestSpawn (glm::vec3 at, float kind, float yaw, float stacked)
 {
-	QCPP_ENTERF(1607, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Crate_TestSpawn, 1);
 	float t2;
 	int e, ternary, top;
 	glm::vec3 v0;
@@ -51,7 +60,7 @@ int VR_Crate_TestSpawn (glm::vec3 at, float kind, float yaw, float stacked)
 	}
 	QBUILTIN(qb::setmodel, e, ternary);
 	// e.angles = '0 1 0' * yaw;
-	QSETV3(e, fld::angles, 142768, glm::vec3(0.0f, 1.0f, 0.0f) * yaw);
+	Ent (e).set (&qfields::angles, glm::vec3(0.0f, 1.0f, 0.0f) * yaw);
 	// setorigin(e, at);
 	QBUILTIN(qb::setorigin, e, at);
 	// crateplace(e);
@@ -69,7 +78,7 @@ int VR_Crate_TestSpawn (glm::vec3 at, float kind, float yaw, float stacked)
 		QBUILTIN(qb::setmodel, top, QSTR(55090, "progs/vr_crate1.mdl"));
 		// top.angles = '0 1 0' * (yaw + 20);
 		v0 = glm::vec3(0.0f, 1.0f, 0.0f) * (yaw + 20.0f);
-		QSETV3(top, fld::angles, 142795, v0);
+		Ent (top).set (&qfields::angles, v0);
 		// setorigin(top, at + '3 0 0');
 		QBUILTIN(qb::setorigin, top, at + glm::vec3(3.0f, 0.0f, 0.0f));
 		// crateplace(top);
@@ -86,13 +95,14 @@ int VR_Crate_TestSpawn (glm::vec3 at, float kind, float yaw, float stacked)
 		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55179, "test spawn: a crate on it at %v\n"), E(top)->origin));
 	}
 	// return e;
-	return QRET(e);
+	return e;
 }
 
 // vr_crates_test.qc:36
 int VR_Crate_ClimbTestSpawn (glm::vec3 at, float yaw, float what)
 {
-	QCPP_ENTERF(1608, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Crate_ClimbTestSpawn, 1);
 	float ternary_77506, ternary_77509, t2;
 	int e, ternary, top, ternary_77508;
 	glm::vec3 v0;
@@ -109,7 +119,7 @@ int VR_Crate_ClimbTestSpawn (glm::vec3 at, float yaw, float what)
 	}
 	QBUILTIN(qb::setmodel, e, ternary);
 	// e.angles = '0 1 0' * yaw;
-	QSETV3(e, fld::angles, 142837, glm::vec3(0.0f, 1.0f, 0.0f) * yaw);
+	Ent (e).set (&qfields::angles, glm::vec3(0.0f, 1.0f, 0.0f) * yaw);
 	// setorigin(e, at);
 	QBUILTIN(qb::setorigin, e, at);
 	// crateplace(e);
@@ -150,7 +160,7 @@ int VR_Crate_ClimbTestSpawn (glm::vec3 at, float yaw, float what)
 		}
 		QBUILTIN(qb::setmodel, top, ternary_77508);
 		// top.angles = e.angles;
-		QSETV3(top, fld::angles, 142884, E(e)->angles);
+		Ent (top).set (&qfields::angles, E(e)->angles);
 		// setorigin(top, at);
 		QBUILTIN(qb::setorigin, top, at);
 		// crateplace(top);
@@ -175,7 +185,7 @@ int VR_Crate_ClimbTestSpawn (glm::vec3 at, float yaw, float what)
 		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55184, "test spawn: a crate on it at %v, box %v .. %v\n"), E(top)->origin, E(top)->mins, E(top)->maxs));
 	}
 	// return e;
-	return QRET(e);
+	return e;
 }
 } // namespace qc
 

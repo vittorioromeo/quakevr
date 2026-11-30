@@ -7,6 +7,7 @@
 #include "decls/frikbot.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -15,31 +16,12 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int cu_strength = 4341;
-constexpr int think = 44;
 constexpr int classname = 28;
-constexpr int cu_buddy = 4340;
-constexpr int frame = 30;
-constexpr int nextthink = 46;
-constexpr int enemy = 75;
 constexpr int origin_x = 10;
 constexpr int origin_y = 11;
 constexpr int origin_z = 12;
-constexpr int angles = 19;
 constexpr int angles_y = 20;
 constexpr int model = 29;
-constexpr int deadflag = 61;
-constexpr int health = 48;
-constexpr int solid = 9;
-constexpr int cu_type = 4339;
-constexpr int map = 457;
-constexpr int deathtype = 495;
-constexpr int takedamage = 59;
-constexpr int cu_th_pain = 4286;
-constexpr int cu_th_die = 4287;
-constexpr int use = 43;
-constexpr int noise4 = 514;
-constexpr int message = 99;
 } // namespace fld
 namespace qb
 {
@@ -54,6 +36,90 @@ constexpr int setorigin = 3;
 constexpr int findradius = 20;
 constexpr int setsize = 5;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int cu_old_idle1 = 24402;
+constexpr int cu_old_idle2 = 24403;
+constexpr int cu_old_idle3 = 24404;
+constexpr int cu_old_idle4 = 24405;
+constexpr int cu_old_idle5 = 24406;
+constexpr int cu_old_idle6 = 24407;
+constexpr int cu_old_idle7 = 24408;
+constexpr int cu_old_idle8 = 24409;
+constexpr int cu_old_idle9 = 24410;
+constexpr int cu_old_idle10 = 24411;
+constexpr int cu_old_idle11 = 24412;
+constexpr int cu_old_idle12 = 24413;
+constexpr int cu_old_idle13 = 24414;
+constexpr int cu_old_idle14 = 24415;
+constexpr int cu_old_idle15 = 24416;
+constexpr int cu_old_idle16 = 24417;
+constexpr int cu_old_idle17 = 24418;
+constexpr int cu_old_idle18 = 24419;
+constexpr int cu_old_idle19 = 24420;
+constexpr int cu_old_idle20 = 24421;
+constexpr int cu_old_idle21 = 24422;
+constexpr int cu_old_idle22 = 24423;
+constexpr int cu_old_idle23 = 24424;
+constexpr int cu_old_idle24 = 24425;
+constexpr int cu_old_idle25 = 24426;
+constexpr int cu_old_idle26 = 24427;
+constexpr int cu_old_idle27 = 24428;
+constexpr int cu_old_idle28 = 24429;
+constexpr int cu_old_idle29 = 24430;
+constexpr int cu_old_idle30 = 24431;
+constexpr int cu_old_idle31 = 24432;
+constexpr int cu_old_idle32 = 24433;
+constexpr int cu_old_idle33 = 24434;
+constexpr int cu_old_idle34 = 24435;
+constexpr int cu_old_idle35 = 24436;
+constexpr int cu_old_idle36 = 24437;
+constexpr int cu_old_idle37 = 24438;
+constexpr int cu_old_idle38 = 24439;
+constexpr int cu_old_idle39 = 24440;
+constexpr int cu_old_idle40 = 24441;
+constexpr int cu_old_idle41 = 24442;
+constexpr int cu_old_idle42 = 24443;
+constexpr int cu_old_idle43 = 24444;
+constexpr int cu_old_idle44 = 24445;
+constexpr int cu_old_idle45 = 24446;
+constexpr int cu_old_idle46 = 24447;
+constexpr int cu_old_thrash1 = 24448;
+constexpr int cu_old_thrash2 = 24449;
+constexpr int cu_old_thrash3 = 24450;
+constexpr int cu_old_thrash4 = 24451;
+constexpr int cu_old_thrash5 = 24452;
+constexpr int cu_old_thrash6 = 24453;
+constexpr int cu_old_thrash7 = 24454;
+constexpr int cu_old_thrash8 = 24455;
+constexpr int cu_old_thrash9 = 24456;
+constexpr int cu_old_thrash10 = 24457;
+constexpr int cu_old_thrash11 = 24458;
+constexpr int cu_old_thrash12 = 24459;
+constexpr int cu_old_thrash13 = 24460;
+constexpr int cu_old_thrash14 = 24461;
+constexpr int cu_old_thrash15 = 24462;
+constexpr int cu_old_thrash16 = 24463;
+constexpr int cu_old_thrash17 = 24464;
+constexpr int cu_old_thrash18 = 24465;
+constexpr int cu_old_thrash19 = 24466;
+constexpr int cu_old_thrash20 = 24467;
+constexpr int cu_shub_set_viewpoints = 24468;
+constexpr int cu_shub_dudecycle = 24469;
+constexpr int cu_shub_finale_1 = 24470;
+constexpr int cu_shub_finale_2 = 24471;
+constexpr int cu_shub_finale_3 = 24472;
+constexpr int cu_shub_finale_4 = 24473;
+constexpr int cu_shub_axefinale_1 = 24474;
+constexpr int cu_shub_gibnearby = 24475;
+constexpr int cu_shub_die = 24476;
+constexpr int cu_shub_use = 24477;
+constexpr int cu_shub_pain = 24478;
+constexpr int cu_monster_oldone = 24479;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -62,421 +128,422 @@ namespace qc
 // copper/cu_m_oldone.qc:28
 void cu_old_idle1 ()
 {
-	QCPP_ENTERF(24402, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_old_idle1, 2);
 	// void() cu_old_idle1 =[ $old1,  cu_old_idle2 ] {}
 	QCPP_STATE(0.0f, G->cu_old_idle2);
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_m_oldone.qc:29
 void cu_old_idle2 ()
 {
-	QCPP_ENTERF(24403, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_old_idle2, 2);
 	// void() cu_old_idle2 =[ $old2,  cu_old_idle3 ] {}
 	QCPP_STATE(1.0f, G->cu_old_idle3);
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_m_oldone.qc:30
 void cu_old_idle3 ()
 {
-	QCPP_ENTERF(24404, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_old_idle3, 2);
 	// void() cu_old_idle3 =[ $old3,  cu_old_idle4 ] {}
 	QCPP_STATE(2.0f, G->cu_old_idle4);
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_m_oldone.qc:31
 void cu_old_idle4 ()
 {
-	QCPP_ENTERF(24405, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_old_idle4, 2);
 	// void() cu_old_idle4 =[ $old4,  cu_old_idle5 ] {}
 	QCPP_STATE(3.0f, G->cu_old_idle5);
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_m_oldone.qc:32
 void cu_old_idle5 ()
 {
-	QCPP_ENTERF(24406, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_old_idle5, 2);
 	// void() cu_old_idle5 =[ $old5,  cu_old_idle6 ] {}
 	QCPP_STATE(4.0f, G->cu_old_idle6);
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_m_oldone.qc:33
 void cu_old_idle6 ()
 {
-	QCPP_ENTERF(24407, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_old_idle6, 2);
 	// void() cu_old_idle6 =[ $old6,  cu_old_idle7 ] {}
 	QCPP_STATE(5.0f, G->cu_old_idle7);
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_m_oldone.qc:34
 void cu_old_idle7 ()
 {
-	QCPP_ENTERF(24408, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_old_idle7, 2);
 	// void() cu_old_idle7 =[ $old7,  cu_old_idle8 ] {}
 	QCPP_STATE(6.0f, G->cu_old_idle8);
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_m_oldone.qc:35
 void cu_old_idle8 ()
 {
-	QCPP_ENTERF(24409, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_old_idle8, 2);
 	// void() cu_old_idle8 =[ $old8,  cu_old_idle9 ] {}
 	QCPP_STATE(7.0f, G->cu_old_idle9);
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_m_oldone.qc:36
 void cu_old_idle9 ()
 {
-	QCPP_ENTERF(24410, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_old_idle9, 2);
 	// void() cu_old_idle9 =[ $old9,  cu_old_idle10 ] {}
 	QCPP_STATE(8.0f, G->cu_old_idle10);
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_m_oldone.qc:37
 void cu_old_idle10 ()
 {
-	QCPP_ENTERF(24411, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_old_idle10, 2);
 	// void() cu_old_idle10 =[ $old10, cu_old_idle11 ] {}
 	QCPP_STATE(9.0f, G->cu_old_idle11);
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_m_oldone.qc:38
 void cu_old_idle11 ()
 {
-	QCPP_ENTERF(24412, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_old_idle11, 2);
 	// void() cu_old_idle11 =[ $old11, cu_old_idle12 ] {}
 	QCPP_STATE(10.0f, G->cu_old_idle12);
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_m_oldone.qc:39
 void cu_old_idle12 ()
 {
-	QCPP_ENTERF(24413, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_old_idle12, 2);
 	// void() cu_old_idle12 =[ $old12, cu_old_idle13 ] {}
 	QCPP_STATE(11.0f, G->cu_old_idle13);
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_m_oldone.qc:40
 void cu_old_idle13 ()
 {
-	QCPP_ENTERF(24414, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_old_idle13, 2);
 	// void() cu_old_idle13 =[ $old13, cu_old_idle14 ] {}
 	QCPP_STATE(12.0f, G->cu_old_idle14);
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_m_oldone.qc:41
 void cu_old_idle14 ()
 {
-	QCPP_ENTERF(24415, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_old_idle14, 2);
 	// void() cu_old_idle14 =[ $old14, cu_old_idle15 ] {}
 	QCPP_STATE(13.0f, G->cu_old_idle15);
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_m_oldone.qc:42
 void cu_old_idle15 ()
 {
-	QCPP_ENTERF(24416, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_old_idle15, 2);
 	// void() cu_old_idle15 =[ $old15, cu_old_idle16 ] {}
 	QCPP_STATE(14.0f, G->cu_old_idle16);
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_m_oldone.qc:43
 void cu_old_idle16 ()
 {
-	QCPP_ENTERF(24417, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_old_idle16, 2);
 	// void() cu_old_idle16 =[ $old16, cu_old_idle17 ] {}
 	QCPP_STATE(15.0f, G->cu_old_idle17);
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_m_oldone.qc:44
 void cu_old_idle17 ()
 {
-	QCPP_ENTERF(24418, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_old_idle17, 2);
 	// void() cu_old_idle17 =[ $old17, cu_old_idle18 ] {}
 	QCPP_STATE(16.0f, G->cu_old_idle18);
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_m_oldone.qc:45
 void cu_old_idle18 ()
 {
-	QCPP_ENTERF(24419, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_old_idle18, 2);
 	// void() cu_old_idle18 =[ $old18, cu_old_idle19 ] {}
 	QCPP_STATE(17.0f, G->cu_old_idle19);
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_m_oldone.qc:46
 void cu_old_idle19 ()
 {
-	QCPP_ENTERF(24420, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_old_idle19, 2);
 	// void() cu_old_idle19 =[ $old19, cu_old_idle20 ] {}
 	QCPP_STATE(18.0f, G->cu_old_idle20);
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_m_oldone.qc:47
 void cu_old_idle20 ()
 {
-	QCPP_ENTERF(24421, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_old_idle20, 2);
 	// void() cu_old_idle20 =[ $old20, cu_old_idle21 ] {}
 	QCPP_STATE(19.0f, G->cu_old_idle21);
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_m_oldone.qc:48
 void cu_old_idle21 ()
 {
-	QCPP_ENTERF(24422, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_old_idle21, 2);
 	// void() cu_old_idle21 =[ $old21, cu_old_idle22 ] {}
 	QCPP_STATE(20.0f, G->cu_old_idle22);
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_m_oldone.qc:49
 void cu_old_idle22 ()
 {
-	QCPP_ENTERF(24423, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_old_idle22, 2);
 	// void() cu_old_idle22 =[ $old22, cu_old_idle23 ] {}
 	QCPP_STATE(21.0f, G->cu_old_idle23);
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_m_oldone.qc:50
 void cu_old_idle23 ()
 {
-	QCPP_ENTERF(24424, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_old_idle23, 2);
 	// void() cu_old_idle23 =[ $old23, cu_old_idle24 ] {}
 	QCPP_STATE(22.0f, G->cu_old_idle24);
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_m_oldone.qc:51
 void cu_old_idle24 ()
 {
-	QCPP_ENTERF(24425, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_old_idle24, 2);
 	// void() cu_old_idle24 =[ $old24, cu_old_idle25 ] {}
 	QCPP_STATE(23.0f, G->cu_old_idle25);
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_m_oldone.qc:52
 void cu_old_idle25 ()
 {
-	QCPP_ENTERF(24426, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_old_idle25, 2);
 	// void() cu_old_idle25 =[ $old25, cu_old_idle26 ] {}
 	QCPP_STATE(24.0f, G->cu_old_idle26);
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_m_oldone.qc:53
 void cu_old_idle26 ()
 {
-	QCPP_ENTERF(24427, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_old_idle26, 2);
 	// void() cu_old_idle26 =[ $old26, cu_old_idle27 ] {}
 	QCPP_STATE(25.0f, G->cu_old_idle27);
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_m_oldone.qc:54
 void cu_old_idle27 ()
 {
-	QCPP_ENTERF(24428, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_old_idle27, 2);
 	// void() cu_old_idle27 =[ $old27, cu_old_idle28 ] {}
 	QCPP_STATE(26.0f, G->cu_old_idle28);
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_m_oldone.qc:55
 void cu_old_idle28 ()
 {
-	QCPP_ENTERF(24429, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_old_idle28, 2);
 	// void() cu_old_idle28 =[ $old28, cu_old_idle29 ] {}
 	QCPP_STATE(27.0f, G->cu_old_idle29);
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_m_oldone.qc:56
 void cu_old_idle29 ()
 {
-	QCPP_ENTERF(24430, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_old_idle29, 2);
 	// void() cu_old_idle29 =[ $old29, cu_old_idle30 ] {}
 	QCPP_STATE(28.0f, G->cu_old_idle30);
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_m_oldone.qc:57
 void cu_old_idle30 ()
 {
-	QCPP_ENTERF(24431, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_old_idle30, 2);
 	// void() cu_old_idle30 =[ $old30, cu_old_idle31 ] {}
 	QCPP_STATE(29.0f, G->cu_old_idle31);
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_m_oldone.qc:58
 void cu_old_idle31 ()
 {
-	QCPP_ENTERF(24432, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_old_idle31, 2);
 	// void() cu_old_idle31 =[ $old31, cu_old_idle32 ] {}
 	QCPP_STATE(30.0f, G->cu_old_idle32);
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_m_oldone.qc:59
 void cu_old_idle32 ()
 {
-	QCPP_ENTERF(24433, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_old_idle32, 2);
 	// void() cu_old_idle32 =[ $old32, cu_old_idle33 ] {}
 	QCPP_STATE(31.0f, G->cu_old_idle33);
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_m_oldone.qc:60
 void cu_old_idle33 ()
 {
-	QCPP_ENTERF(24434, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_old_idle33, 2);
 	// void() cu_old_idle33 =[ $old33, cu_old_idle34 ] {}
 	QCPP_STATE(32.0f, G->cu_old_idle34);
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_m_oldone.qc:61
 void cu_old_idle34 ()
 {
-	QCPP_ENTERF(24435, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_old_idle34, 2);
 	// void() cu_old_idle34 =[ $old34, cu_old_idle35 ] {}
 	QCPP_STATE(33.0f, G->cu_old_idle35);
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_m_oldone.qc:62
 void cu_old_idle35 ()
 {
-	QCPP_ENTERF(24436, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_old_idle35, 2);
 	// void() cu_old_idle35 =[ $old35, cu_old_idle36 ] {}
 	QCPP_STATE(34.0f, G->cu_old_idle36);
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_m_oldone.qc:63
 void cu_old_idle36 ()
 {
-	QCPP_ENTERF(24437, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_old_idle36, 2);
 	// void() cu_old_idle36 =[ $old36, cu_old_idle37 ] {}
 	QCPP_STATE(35.0f, G->cu_old_idle37);
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_m_oldone.qc:64
 void cu_old_idle37 ()
 {
-	QCPP_ENTERF(24438, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_old_idle37, 2);
 	// void() cu_old_idle37 =[ $old37, cu_old_idle38 ] {}
 	QCPP_STATE(36.0f, G->cu_old_idle38);
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_m_oldone.qc:65
 void cu_old_idle38 ()
 {
-	QCPP_ENTERF(24439, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_old_idle38, 2);
 	// void() cu_old_idle38 =[ $old38, cu_old_idle39 ] {}
 	QCPP_STATE(37.0f, G->cu_old_idle39);
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_m_oldone.qc:66
 void cu_old_idle39 ()
 {
-	QCPP_ENTERF(24440, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_old_idle39, 2);
 	// void() cu_old_idle39 =[ $old39, cu_old_idle40 ] {}
 	QCPP_STATE(38.0f, G->cu_old_idle40);
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_m_oldone.qc:67
 void cu_old_idle40 ()
 {
-	QCPP_ENTERF(24441, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_old_idle40, 2);
 	// void() cu_old_idle40 =[ $old40, cu_old_idle41 ] {}
 	QCPP_STATE(39.0f, G->cu_old_idle41);
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_m_oldone.qc:68
 void cu_old_idle41 ()
 {
-	QCPP_ENTERF(24442, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_old_idle41, 2);
 	// void() cu_old_idle41 =[ $old41, cu_old_idle42 ] {}
 	QCPP_STATE(40.0f, G->cu_old_idle42);
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_m_oldone.qc:69
 void cu_old_idle42 ()
 {
-	QCPP_ENTERF(24443, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_old_idle42, 2);
 	// void() cu_old_idle42 =[ $old42, cu_old_idle43 ] {}
 	QCPP_STATE(41.0f, G->cu_old_idle43);
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_m_oldone.qc:70
 void cu_old_idle43 ()
 {
-	QCPP_ENTERF(24444, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_old_idle43, 2);
 	// void() cu_old_idle43 =[ $old43, cu_old_idle44 ] {}
 	QCPP_STATE(42.0f, G->cu_old_idle44);
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_m_oldone.qc:71
 void cu_old_idle44 ()
 {
-	QCPP_ENTERF(24445, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_old_idle44, 2);
 	// void() cu_old_idle44 =[ $old44, cu_old_idle45 ] {}
 	QCPP_STATE(43.0f, G->cu_old_idle45);
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_m_oldone.qc:72
 void cu_old_idle45 ()
 {
-	QCPP_ENTERF(24446, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_old_idle45, 2);
 	// void() cu_old_idle45 =[ $old45, cu_old_idle46 ] {}
 	QCPP_STATE(44.0f, G->cu_old_idle46);
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_m_oldone.qc:73
 void cu_old_idle46 ()
 {
-	QCPP_ENTERF(24447, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_old_idle46, 2);
 	// void() cu_old_idle46 =[ $old46, cu_old_idle1 ] {}
 	QCPP_STATE(45.0f, G->cu_old_idle1);
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_m_oldone.qc:75
 void cu_old_thrash1 ()
 {
-	QCPP_ENTERF(24448, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_old_thrash1, 4);
 	// void() cu_old_thrash1 =[ $shake1,  cu_old_thrash2 ] {lightstyle(0, "m");
 	QCPP_STATE(46.0f, G->cu_old_thrash2);
 	F(OFS_PARM0) = 0.0f;
@@ -496,205 +563,206 @@ void cu_old_thrash1 ()
 	F(OFS_PARM3) = 1.5f;
 	QCPP_CALL(826628, 4, qct::cu_screenshake_oneshot);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_m_oldone.qc:80
 void cu_old_thrash2 ()
 {
-	QCPP_ENTERF(24449, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_old_thrash2, 4);
 	// void() cu_old_thrash2 =[ $shake2,  cu_old_thrash3 ] {lightstyle(0, "k");}
 	QCPP_STATE(47.0f, G->cu_old_thrash3);
 	F(OFS_PARM0) = 0.0f;
 	I(OFS_PARM1) = QSTR(55417, "k");
 	QCPP_BUILTIN(826633, 2, 31); // lightstyle
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_m_oldone.qc:81
 void cu_old_thrash3 ()
 {
-	QCPP_ENTERF(24450, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_old_thrash3, 4);
 	// void() cu_old_thrash3 =[ $shake3,  cu_old_thrash4 ] {lightstyle(0, "j");}
 	QCPP_STATE(48.0f, G->cu_old_thrash4);
 	F(OFS_PARM0) = 0.0f;
 	I(OFS_PARM1) = QSTR(55416, "j");
 	QCPP_BUILTIN(826638, 2, 31); // lightstyle
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_m_oldone.qc:82
 void cu_old_thrash4 ()
 {
-	QCPP_ENTERF(24451, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_old_thrash4, 4);
 	// void() cu_old_thrash4 =[ $shake4,  cu_old_thrash5 ] {lightstyle(0, "h");}
 	QCPP_STATE(49.0f, G->cu_old_thrash5);
 	F(OFS_PARM0) = 0.0f;
 	I(OFS_PARM1) = QSTR(55414, "h");
 	QCPP_BUILTIN(826643, 2, 31); // lightstyle
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_m_oldone.qc:83
 void cu_old_thrash5 ()
 {
-	QCPP_ENTERF(24452, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_old_thrash5, 4);
 	// void() cu_old_thrash5 =[ $shake5,  cu_old_thrash6 ] {lightstyle(0, "g");}
 	QCPP_STATE(50.0f, G->cu_old_thrash6);
 	F(OFS_PARM0) = 0.0f;
 	I(OFS_PARM1) = QSTR(55413, "g");
 	QCPP_BUILTIN(826648, 2, 31); // lightstyle
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_m_oldone.qc:84
 void cu_old_thrash6 ()
 {
-	QCPP_ENTERF(24453, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_old_thrash6, 4);
 	// void() cu_old_thrash6 =[ $shake6,  cu_old_thrash7 ] {lightstyle(0, "e");}
 	QCPP_STATE(51.0f, G->cu_old_thrash7);
 	F(OFS_PARM0) = 0.0f;
 	I(OFS_PARM1) = QSTR(55411, "e");
 	QCPP_BUILTIN(826653, 2, 31); // lightstyle
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_m_oldone.qc:85
 void cu_old_thrash7 ()
 {
-	QCPP_ENTERF(24454, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_old_thrash7, 4);
 	// void() cu_old_thrash7 =[ $shake7,  cu_old_thrash8 ] {lightstyle(0, "c");}
 	QCPP_STATE(52.0f, G->cu_old_thrash8);
 	F(OFS_PARM0) = 0.0f;
 	I(OFS_PARM1) = QSTR(55409, "c");
 	QCPP_BUILTIN(826658, 2, 31); // lightstyle
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_m_oldone.qc:86
 void cu_old_thrash8 ()
 {
-	QCPP_ENTERF(24455, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_old_thrash8, 4);
 	// void() cu_old_thrash8 =[ $shake8,  cu_old_thrash9 ] {lightstyle(0, "a");}
 	QCPP_STATE(53.0f, G->cu_old_thrash9);
 	F(OFS_PARM0) = 0.0f;
 	I(OFS_PARM1) = QSTR(55407, "a");
 	QCPP_BUILTIN(826663, 2, 31); // lightstyle
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_m_oldone.qc:87
 void cu_old_thrash9 ()
 {
-	QCPP_ENTERF(24456, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_old_thrash9, 4);
 	// void() cu_old_thrash9 =[ $shake9,  cu_old_thrash10 ] {lightstyle(0, "b");}
 	QCPP_STATE(54.0f, G->cu_old_thrash10);
 	F(OFS_PARM0) = 0.0f;
 	I(OFS_PARM1) = QSTR(55408, "b");
 	QCPP_BUILTIN(826668, 2, 31); // lightstyle
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_m_oldone.qc:88
 void cu_old_thrash10 ()
 {
-	QCPP_ENTERF(24457, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_old_thrash10, 4);
 	// void() cu_old_thrash10 =[ $shake10, cu_old_thrash11 ] {lightstyle(0, "e");}
 	QCPP_STATE(55.0f, G->cu_old_thrash11);
 	F(OFS_PARM0) = 0.0f;
 	I(OFS_PARM1) = QSTR(55411, "e");
 	QCPP_BUILTIN(826673, 2, 31); // lightstyle
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_m_oldone.qc:89
 void cu_old_thrash11 ()
 {
-	QCPP_ENTERF(24458, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_old_thrash11, 4);
 	// void() cu_old_thrash11 =[ $shake11, cu_old_thrash12 ] {lightstyle(0, "f");}
 	QCPP_STATE(56.0f, G->cu_old_thrash12);
 	F(OFS_PARM0) = 0.0f;
 	I(OFS_PARM1) = QSTR(55412, "f");
 	QCPP_BUILTIN(826678, 2, 31); // lightstyle
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_m_oldone.qc:90
 void cu_old_thrash12 ()
 {
-	QCPP_ENTERF(24459, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_old_thrash12, 4);
 	// void() cu_old_thrash12 =[ $shake12, cu_old_thrash13 ] {lightstyle(0, "g");}
 	QCPP_STATE(57.0f, G->cu_old_thrash13);
 	F(OFS_PARM0) = 0.0f;
 	I(OFS_PARM1) = QSTR(55413, "g");
 	QCPP_BUILTIN(826683, 2, 31); // lightstyle
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_m_oldone.qc:91
 void cu_old_thrash13 ()
 {
-	QCPP_ENTERF(24460, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_old_thrash13, 4);
 	// void() cu_old_thrash13 =[ $shake13, cu_old_thrash14 ] {lightstyle(0, "i");}
 	QCPP_STATE(58.0f, G->cu_old_thrash14);
 	F(OFS_PARM0) = 0.0f;
 	I(OFS_PARM1) = QSTR(55415, "i");
 	QCPP_BUILTIN(826688, 2, 31); // lightstyle
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_m_oldone.qc:92
 void cu_old_thrash14 ()
 {
-	QCPP_ENTERF(24461, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_old_thrash14, 4);
 	// void() cu_old_thrash14 =[ $shake14, cu_old_thrash15 ] {lightstyle(0, "j");}
 	QCPP_STATE(59.0f, G->cu_old_thrash15);
 	F(OFS_PARM0) = 0.0f;
 	I(OFS_PARM1) = QSTR(55416, "j");
 	QCPP_BUILTIN(826693, 2, 31); // lightstyle
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_m_oldone.qc:93
 void cu_old_thrash15 ()
 {
-	QCPP_ENTERF(24462, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_old_thrash15, 4);
 	// void() cu_old_thrash15 =[ $shake15, cu_old_thrash16 ] {lightstyle(0, "h");}
 	QCPP_STATE(60.0f, G->cu_old_thrash16);
 	F(OFS_PARM0) = 0.0f;
 	I(OFS_PARM1) = QSTR(55414, "h");
 	QCPP_BUILTIN(826698, 2, 31); // lightstyle
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_m_oldone.qc:94
 void cu_old_thrash16 ()
 {
-	QCPP_ENTERF(24463, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_old_thrash16, 4);
 	// void() cu_old_thrash16 =[ $shake16, cu_old_thrash17 ] {lightstyle(0, "e");}
 	QCPP_STATE(61.0f, G->cu_old_thrash17);
 	F(OFS_PARM0) = 0.0f;
 	I(OFS_PARM1) = QSTR(55411, "e");
 	QCPP_BUILTIN(826703, 2, 31); // lightstyle
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_m_oldone.qc:95
 void cu_old_thrash17 ()
 {
-	QCPP_ENTERF(24464, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_old_thrash17, 4);
 	// void() cu_old_thrash17 =[ $shake17, cu_old_thrash18 ] {lightstyle(0, "g");}
 	QCPP_STATE(62.0f, G->cu_old_thrash18);
 	F(OFS_PARM0) = 0.0f;
 	I(OFS_PARM1) = QSTR(55413, "g");
 	QCPP_BUILTIN(826708, 2, 31); // lightstyle
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_m_oldone.qc:96
 void cu_old_thrash18 ()
 {
-	QCPP_ENTERF(24465, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_old_thrash18, 4);
+	const Ent self = game::self ();
 	float t1 = F(87872); // (read before written on a path: the VM's slot)
 	float t0;
 	// void() cu_old_thrash18 =[ $shake18, cu_old_thrash19 ] {lightstyle(0, "j");
@@ -703,66 +771,67 @@ void cu_old_thrash18 ()
 	// sound (self, cu_CHAN_VOICE, "misc/null.wav", 1, cu_ATTN_NORM);
 	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(54326, "misc/null.wav"), 1.0f, G->TRUE_);
 	// if (!(self.spawnflags & 1) && self.health <= 0)
-	t0 = !(float)((int)E(G->self)->spawnflags & (int)1.0f);
+	t0 = !(float)((int)self->spawnflags & (int)1.0f);
 	if (QI(t0))
 	{
-		t1 = E(G->self)->health <= 0.0f;
+		t1 = self->health <= 0.0f;
 	}
 	if (t0 && t1)
 	{
 		// if (self.cu_strength > 0)
-		if (E(G->self)->cu_strength > 0.0f)
+		if (self->cu_strength > 0.0f)
 		{
 			// self.cu_strength -= 1;
-			QSETF(G->self, fld::cu_strength, 826733, E(G->self)->cu_strength - 1.0f);
+			self.set (&qfields::cu_strength, self->cu_strength - 1.0f);
 			// self.think = cu_old_thrash1;
-			QSETI(G->self, fld::think, 826735, G->cu_old_thrash1);
+			self.set (&qfields::think, G->cu_old_thrash1);
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.cu_strength > 0)
-	if (E(G->self)->cu_strength > 0.0f)
+	if (self->cu_strength > 0.0f)
 	{
 		// lightstyle(0, "m");
 		QBUILTIN(qb::lightstyle, 0.0f, QSTR(55419, "m"));
 		// self.think = cu_old_idle1;
-		QSETI(G->self, fld::think, 826744, G->cu_old_idle1);
+		self.set (&qfields::think, G->cu_old_idle1);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_m_oldone.qc:118
 void cu_old_thrash19 ()
 {
-	QCPP_ENTERF(24466, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_old_thrash19, 4);
 	// void() cu_old_thrash19 =[ $shake19, cu_old_thrash20 ] {lightstyle(0, "k");}
 	QCPP_STATE(64.0f, G->cu_old_thrash20);
 	F(OFS_PARM0) = 0.0f;
 	I(OFS_PARM1) = QSTR(55417, "k");
 	QCPP_BUILTIN(826751, 2, 31); // lightstyle
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_m_oldone.qc:119
 void cu_old_thrash20 ()
 {
-	QCPP_ENTERF(24467, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_old_thrash20, 4);
 	// void() cu_old_thrash20 =[ $shake20, cu_shub_finale_4 ] {lightstyle(0, "m");}
 	QCPP_STATE(65.0f, G->cu_shub_finale_4);
 	F(OFS_PARM0) = 0.0f;
 	I(OFS_PARM1) = QSTR(55419, "m");
 	QCPP_BUILTIN(826756, 2, 31); // lightstyle
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_m_oldone.qc:126
 void cu_shub_set_viewpoints ()
 {
-	QCPP_ENTERF(24468, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_shub_set_viewpoints, 6);
+	const Ent self = game::self ();
 	int cu_pos, cu_pl;
 	// cu_intermission_exittime = time + cu_A_SHITLOAD; // no exit yet
 	G->cu_intermission_exittime = G->time + G->cu_A_SHITLOAD;
@@ -783,7 +852,7 @@ void cu_shub_set_viewpoints ()
 		QBUILTIN(qb::error, QSTR(62002, "no info_intermission"));
 	}
 	// self.cu_buddy = cu_pos;
-	QSETI(G->self, fld::cu_buddy, 826774, cu_pos);
+	self.set (&qfields::cu_buddy, cu_pos);
 	// cu_pl = find (world, classname, "misc_teleporttrain");
 	cu_pl = QBUILTINI(qb::find, G->world, fld::classname, QSTR(62003, "misc_teleporttrain"));
 	// if (cu_pl) remove (cu_pl);
@@ -798,64 +867,66 @@ void cu_shub_set_viewpoints ()
 	// cu_move_players_to_intermission();
 	qc::cu_move_players_to_intermission();
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_m_oldone.qc:149
 void cu_shub_dudecycle ()
 {
-	QCPP_ENTERF(24469, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_shub_dudecycle, 6);
+	const Ent self = game::self ();
 	// self.frame += 1;
-	QSETF(G->self, fld::frame, 826794, E(G->self)->frame + 1.0f);
+	self.set (&qfields::frame, self->frame + 1.0f);
 	// if (cu_skill > 2)
 	if (G->cu_skill > 2.0f)
 	{
 		// if (self.frame > 28) self.frame = 17;
-		if (E(G->self)->frame > 28.0f)
+		if (self->frame > 28.0f)
 		{
-			QSETF(G->self, fld::frame, 826801, 17.0f);
+			self.set (&qfields::frame, 17.0f);
 		}
 		// else
 		// if (self.frame > 16) self.frame = 12;
 	}
-	else if (E(G->self)->frame > 16.0f)
+	else if (self->frame > 16.0f)
 	{
-		QSETF(G->self, fld::frame, 826807, 12.0f);
+		self.set (&qfields::frame, 12.0f);
 	}
 	// self.nextthink = time + 0.1;
-	QSETF(G->self, fld::nextthink, 826810, G->time + 0.100000001f);
+	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_m_oldone.qc:163
 void cu_shub_finale_1 ()
 {
-	QCPP_ENTERF(24470, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_shub_finale_1, 1);
 	int cu_timer;
 	// cu_shub_set_viewpoints();
 	qc::cu_shub_set_viewpoints();
 	// cu_timer = spawn();
 	cu_timer = QBUILTINI(qb::spawn);
 	// cu_timer.nextthink = time + 1;
-	QSETF(cu_timer, fld::nextthink, 826817, G->time + 1.0f);
+	Ent (cu_timer).set (&qfields::nextthink, G->time + 1.0f);
 	// cu_timer.think = cu_shub_finale_2;
-	QSETI(cu_timer, fld::think, 826819, G->cu_shub_finale_2);
+	Ent (cu_timer).set (&qfields::think, G->cu_shub_finale_2);
 	// cu_timer.enemy = self;
-	QSETI(cu_timer, fld::enemy, 826821, G->self);
+	Ent (cu_timer).set (&qfields::enemy, G->self);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_m_oldone.qc:176
 void cu_shub_finale_2 ()
 {
-	QCPP_ENTERF(24471, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_shub_finale_2, 2);
+	const Ent self = game::self ();
 	glm::vec3 cu_o;
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, E(G->self)->angles);
+	QBUILTIN(qb::makevectors, self->angles);
 	// cu_o = self.origin + 100 * v_forward;
-	cu_o = E(G->self)->origin + (100.0f * G->v_forward);
+	cu_o = self->origin + (100.0f * G->v_forward);
 	// WriteByte (cu_MSG_BROADCAST, cu_SVC_TEMPENTITY);
 	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
 	// WriteByte (cu_MSG_BROADCAST, cu_TE_TELEPORT);
@@ -867,31 +938,32 @@ void cu_shub_finale_2 ()
 	// WriteCoord (cu_MSG_BROADCAST, cu_o_z);
 	qc::WriteCoord(G->cVR_OffHand, cu_o.z);
 	// sound (self.enemy, cu_CHAN_VOICE, "misc/r_tele1.wav", 1, cu_ATTN_NORM);
-	qc::sound(QI(QF(E(G->self)->enemy)), G->VR_ATT_DAGGER_, QSTR(56854, "misc/r_tele1.wav"), 1.0f, G->TRUE_);
+	qc::sound(QI(QF(self->enemy)), G->VR_ATT_DAGGER_, QSTR(56854, "misc/r_tele1.wav"), 1.0f, G->TRUE_);
 	// self.nextthink = time + 2;
-	QSETF(G->self, fld::nextthink, 826851, G->time + 2.0f);
+	self.set (&qfields::nextthink, G->time + 2.0f);
 	// self.think = cu_shub_finale_3;
-	QSETI(G->self, fld::think, 826853, G->cu_shub_finale_3);
+	self.set (&qfields::think, G->cu_shub_finale_3);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_m_oldone.qc:196
 void cu_shub_finale_3 ()
 {
-	QCPP_ENTERF(24472, 7);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_shub_finale_3, 7);
+	const Ent self = game::self ();
 	// self.enemy.cu_strength = 2;
-	QSETF(E(G->self)->enemy, fld::cu_strength, 826857, 2.0f);
+	Ent (self->enemy).set (&qfields::cu_strength, 2.0f);
 	// self.enemy.think = cu_old_thrash1;
-	QSETI(E(G->self)->enemy, fld::think, 826860, G->cu_old_thrash1);
+	Ent (self->enemy).set (&qfields::think, G->cu_old_thrash1);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_m_oldone.qc:203
 void cu_shub_finale_4 ()
 {
-	QCPP_ENTERF(24473, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_shub_finale_4, 6);
 	float x, y, z, cu_r, t3;
 	int cu_n;
 	glm::vec3 cu_org;
@@ -903,19 +975,19 @@ void cu_shub_finale_4 ()
 	z = 16.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(z <= 144.0f)) break;
 		// for (x = -64; x <= 64; x += 32)
 		x = -64.0f;
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			frame.loop (2);
 			if (!(x <= 64.0f)) break;
 			// for (y = -64; y <= 64; y += 32)
 			y = -64.0f;
 			for (;;)
 			{
-				QCPP_LOOP(2);
+				frame.loop (2);
 				if (!(y <= 64.0f)) break;
 				// self.origin_x = cu_org_x + x;
 				QSETF(G->self, fld::origin_x, 826880, cu_org.x + x);
@@ -984,7 +1056,7 @@ void cu_shub_finale_4 ()
 		// setmodel (cu_n, "progs/player.mdl");
 		QBUILTIN(qb::setmodel, cu_n, QSTR(55482, "progs/player.mdl"));
 		// cu_n.angles = self.angles;
-		QSETV3(cu_n, fld::angles, 826946, E(G->self)->angles);
+		Ent (cu_n).set (&qfields::angles, E(G->self)->angles);
 		// setorigin (cu_n, self.origin + v_forward * 128);
 		QBUILTIN(qb::setorigin, cu_n, E(G->self)->origin + (G->v_forward * 128.0f));
 		// if (cu_skill > 2) // axe on nightmare because you are very badass
@@ -994,7 +1066,7 @@ void cu_shub_finale_4 ()
 			QSETF(cu_n, fld::angles_y, 826958, E(cu_n)->angles.y - 35.0f);
 			// cu_n.frame = 17 + floor(random() * 9.9);
 			t3 = 17.0f + qbi::floor(qbi::random() * 9.89999962f);
-			QSETF(cu_n, fld::frame, 826964, t3);
+			Ent (cu_n).set (&qfields::frame, t3);
 			// else
 			// cu_n.angles_y += 25;
 		}
@@ -1003,12 +1075,12 @@ void cu_shub_finale_4 ()
 			QSETF(cu_n, fld::angles_y, 826969, E(cu_n)->angles.y + 25.0f);
 			// cu_n.frame = 12 + floor(random() * 2.9);
 			t3 = 12.0f + qbi::floor(qbi::random() * 2.9000001f);
-			QSETF(cu_n, fld::frame, 826975, t3);
+			Ent (cu_n).set (&qfields::frame, t3);
 			// cu_n.think = cu_shub_dudecycle;
 		}
-		QSETI(cu_n, fld::think, 826977, G->cu_shub_dudecycle);
+		Ent (cu_n).set (&qfields::think, G->cu_shub_dudecycle);
 		// cu_n.nextthink = time + 0.1;
-		QSETF(cu_n, fld::nextthink, 826980, G->time + 0.100000001f);
+		Ent (cu_n).set (&qfields::nextthink, G->time + 0.100000001f);
 		// cu_shub_gibnearby();
 		qc::cu_shub_gibnearby();
 		// cu_Cheat_Genocide();
@@ -1035,32 +1107,32 @@ void cu_shub_finale_4 ()
 	// remove (self);
 	QBUILTIN(qb::remove, G->self);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_m_oldone.qc:334
 void cu_shub_axefinale_1 ()
 {
-	QCPP_ENTERF(24474, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_shub_axefinale_1, 1);
 	// cu_shub_set_viewpoints();
 	QCPP_CALL(827006, 0, qct::cu_shub_set_viewpoints);
 	// cu_shub_finale_4();
 	QCPP_CALL(827007, 0, qct::cu_shub_finale_4);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_m_oldone.qc:344
 void cu_shub_gibnearby ()
 {
-	QCPP_ENTERF(24475, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_shub_gibnearby, 3);
 	int cu_head;
 	// cu_head = findradius(self.origin, 272);
 	cu_head = QBUILTINI(qb::findradius, E(G->self)->origin, 272.0f);
 	// while (cu_head)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!cu_head) break;
 		// if (cu_head.flags & cu_FL_MONSTER)
 		if ((float)((int)E(cu_head)->flags & (int)G->FL_MONSTER_) != 0.0f)
@@ -1077,7 +1149,7 @@ void cu_shub_gibnearby ()
 	// while (cu_head)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!cu_head) break;
 		// remove(cu_head);
 		QBUILTIN(qb::remove, cu_head);
@@ -1086,51 +1158,52 @@ void cu_shub_gibnearby ()
 	}
 	// }
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_m_oldone.qc:366
 void cu_shub_die ()
 {
-	QCPP_ENTERF(24476, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_shub_die, 6);
 	// self.deadflag = cu_DEAD_DYING;
-	QSETF(G->self, fld::deadflag, 827034, G->TRUE_);
+	game::self ().set (&qfields::deadflag, G->TRUE_);
 	// if (self.spawnflags & 1)
 	if ((float)((int)E(G->self)->spawnflags & (int)1.0f) != 0.0f)
 	{
 		// cu_shub_finale_4();
 		qc::cu_shub_finale_4();
 		// }
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// cu_shub_finale_1();
 	qc::cu_shub_finale_1();
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_m_oldone.qc:377
 void cu_shub_use ()
 {
-	QCPP_ENTERF(24477, 7);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_shub_use, 7);
+	const Ent self = game::self ();
 	// self.cu_strength -= 1;
-	QSETF(G->self, fld::cu_strength, 827046, E(G->self)->cu_strength - 1.0f);
+	self.set (&qfields::cu_strength, self->cu_strength - 1.0f);
 	// self.enemy = cu_activator;
-	QSETI(G->self, fld::enemy, 827048, G->cu_activator);
+	self.set (&qfields::enemy, G->cu_activator);
 	// cu_old_thrash1();
 	qc::cu_old_thrash1();
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_m_oldone.qc:384
 void cu_shub_pain (int, float cu_damage)
 {
-	QCPP_ENTERF(24478, 3);
+	const FnFrame frame (fnum::cu_shub_pain, 3);
+	const Ent self = game::self ();
 	// if (self.deadflag) return;
-	if (E(G->self)->deadflag != 0.0f)
+	if (self->deadflag != 0.0f)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (cu_damage >= 10000)
 	if (cu_damage >= 10000.0f)
@@ -1139,13 +1212,12 @@ void cu_shub_pain (int, float cu_damage)
 		qc::cu_shub_use();
 	}
 	// if (self.health > 0)
-	if (E(G->self)->health > 0.0f)
+	if (self->health > 0.0f)
 	{
 		// self.health = 49999; // stay dead
-		QSETF(G->self, fld::health, 827062, 49999.0f);
+		self.set (&qfields::health, 49999.0f);
 	}
 	// }
-	QCPP_LEAVE(); return;
 }
 
 /*cu:QUAKED monster_oldone (1 0 0) (-128 -128 -24) (128 128 256) NO_EXIT
@@ -1166,13 +1238,15 @@ Keyvalues:
 // copper/cu_m_oldone.qc:433
 void cu_monster_oldone ()
 {
-	QCPP_ENTERF(24479, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_monster_oldone, 1);
+	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
 	t0 = qc::cu_SUB_ShouldSpawn();
 	if (!QI(t0))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (deathmatch)
 	if (G->deathmatch != 0.0f)
@@ -1180,7 +1254,7 @@ void cu_monster_oldone ()
 		// remove(self);
 		QBUILTIN(qb::remove, G->self);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// cu_precache_model2_safe ("progs/oldone.mdl");
 	qc::cu_precache_model2_safe(QSTR(62020, "progs/oldone.mdl"));
@@ -1195,63 +1269,62 @@ void cu_monster_oldone ()
 	// cu_precache_sound_safe ("misc/null.wav");
 	qc::cu_precache_sound_safe(QSTR(54326, "misc/null.wav"));
 	// self.solid = cu_SOLID_SLIDEBOX;
-	QSETF(G->self, fld::solid, 827086, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// self.cu_type = "boss";
-	QSETI(G->self, fld::cu_type, 827088, QSTR(61606, "boss"));
+	self.set (&qfields::cu_type, QSTR(61606, "boss"));
 	// setmodel (self, "progs/oldone.mdl");
 	QBUILTIN(qb::setmodel, G->self, QSTR(62020, "progs/oldone.mdl"));
 	// setsize (self, '-128 -128 -24', '128 128 256');
 	QBUILTIN(qb::setsize, G->self, glm::vec3(-128.0f, -128.0f, -24.0f), glm::vec3(128.0f, 128.0f, 256.0f));
 	// if (!self.cu_strength)
-	if (!QI(E(G->self)->cu_strength))
+	if (!QI(self->cu_strength))
 	{
 		// self.cu_strength = 3;
-		QSETF(G->self, fld::cu_strength, 827099, 3.0f);
+		self.set (&qfields::cu_strength, 3.0f);
 	}
 	// if (!self.map)
-	if (QCPP_SNOT(E(G->self)->map))
+	if (QCPP_SNOT(self->map))
 	{
 		// self.map = "start";
-		QSETI(G->self, fld::map, 827104, QSTR(54065, "start"));
+		self.set (&qfields::map, QSTR(54065, "start"));
 	}
 	// if (self.deathtype == cu_string_null)
-	if (QCPP_SEQ(E(G->self)->deathtype, G->cu_string_null))
+	if (QCPP_SEQ(self->deathtype, G->cu_string_null))
 	{
 		// self.deathtype = "became one with Shub-Niggurath";
-		QSETI(G->self, fld::deathtype, 827109, QSTR(76139, "became one with Shub-Niggurath"));
+		self.set (&qfields::deathtype, QSTR(76139, "became one with Shub-Niggurath"));
 	}
 	// self.health = 49999;  // kill by telefrag
-	QSETF(G->self, fld::health, 827111, 49999.0f);
+	self.set (&qfields::health, 49999.0f);
 	// self.think = cu_old_idle1;
-	QSETI(G->self, fld::think, 827113, G->cu_old_idle1);
+	self.set (&qfields::think, G->cu_old_idle1);
 	// self.nextthink = time + 0.1;
-	QSETF(G->self, fld::nextthink, 827116, G->time + 0.100000001f);
+	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.takedamage = cu_DAMAGE_YES;
-	QSETF(G->self, fld::takedamage, 827118, G->TRUE_);
+	self.set (&qfields::takedamage, G->TRUE_);
 	// self.cu_th_pain = cu_shub_pain;
-	QSETI(G->self, fld::cu_th_pain, 827120, G->cu_shub_pain);
+	self.set (&qfields::cu_th_pain, G->cu_shub_pain);
 	// self.cu_th_die = cu_shub_die;
-	QSETI(G->self, fld::cu_th_die, 827122, G->cu_shub_die);
+	self.set (&qfields::cu_th_die, G->cu_shub_die);
 	// self.use = cu_shub_use;
-	QSETI(G->self, fld::use, 827124, G->cu_shub_use);
+	self.set (&qfields::use, G->cu_shub_use);
 	// if (self.message != cu_string_null)
-	if (QI(QCPP_SNE(E(G->self)->message, G->cu_string_null)))
+	if (QI(QCPP_SNE(self->message, G->cu_string_null)))
 	{
 		// self.noise4 = self.message;
-		QSETI(G->self, fld::noise4, 827130, E(G->self)->message);
+		self.set (&qfields::noise4, self->message);
 		// self.message = cu_string_null;
-		QSETI(G->self, fld::message, 827132, G->cu_string_null);
+		self.set (&qfields::message, G->cu_string_null);
 		// else
 		// self.noise4 = "Congratulations, and well done! You have\nbeaten the hideous Shub-Niggurath and\nher hundreds of ugly changelings and\nmonsters. You have proven 
 	}
 	else
 	{
-		QSETI(G->self, fld::noise4, 827135, QSTR(76140, "Congratulations, and well done! You have\nbeaten the hideous ..."));
+		self.set (&qfields::noise4, QSTR(76140, "Congratulations, and well done! You have\nbeaten the hideous ..."));
 		// total_monsters = total_monsters + 1;
 	}
 	G->total_monsters = G->total_monsters + 1.0f;
 	// }
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

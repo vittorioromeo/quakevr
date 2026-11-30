@@ -6,6 +6,7 @@
 #include "decls/vr.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -14,8 +15,6 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int solid = 9;
-constexpr int movetype = 8;
 } // namespace fld
 namespace qb
 {
@@ -25,6 +24,13 @@ constexpr int precache_sound = 18;
 constexpr int setmodel = 4;
 constexpr int setsize = 5;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int monster_spikemine = 7037;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -33,7 +39,9 @@ namespace qc
 // hip_mon_spike.qc:33
 void monster_spikemine ()
 {
-	QCPP_ENTERF(7037, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::monster_spikemine, 5);
+	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/demon/ddeath.wav", "sound/demon/dhit2.wav", "sound/demon/djump.wav", "sound/demon/dpain1.wav") && VR_Has4("sound/demon/i
 	t0 = qc::VR_Has4(QSTR(62246, "sound/demon/ddeath.wav"), QSTR(62205, "sound/demon/dhit2.wav"), QSTR(62206, "sound/demon/djump.wav"), QSTR(62247, "sound/demon/dpain1.wav"));
@@ -44,7 +52,7 @@ void monster_spikemine ()
 	t0 = qc::VR_Pack_RequireSpawn(float(t0 && F(OFS_RETURN)), QSTR(62108, "Hipnotic"));
 	if (!QI(t0))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(deathmatch)
 	if (G->deathmatch != 0.0f)
@@ -52,7 +60,7 @@ void monster_spikemine ()
 		// remove(self);
 		QBUILTIN(qb::remove, G->self);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// precache_model("progs/demon.mdl");
 	QBUILTIN(qb::precache_model, QSTR(55468, "progs/demon.mdl"));
@@ -73,15 +81,14 @@ void monster_spikemine ()
 	// monster_add_to_counter();
 	qc::monster_add_to_counter();
 	// self.solid = SOLID_SLIDEBOX;
-	QSETF(G->self, fld::solid, 374808, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// self.movetype = MOVETYPE_STEP;
-	QSETF(G->self, fld::movetype, 374810, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, "progs/demon.mdl");
 	QBUILTIN(qb::setmodel, G->self, QSTR(55468, "progs/demon.mdl"));
 	// setsize(self, VEC_HULL2_MIN, VEC_HULL2_MAX);
 	QBUILTIN(qb::setsize, G->self, G->VEC_HULL2_MIN_, G->VEC_HULL2_MAX_);
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

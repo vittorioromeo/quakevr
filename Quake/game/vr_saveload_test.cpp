@@ -5,6 +5,7 @@
 #include "decls/vr.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -24,6 +25,15 @@ constexpr int sprintf = 65;
 constexpr int find = 17;
 constexpr int localcmd = 39;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_SLTest_Start = 20817;
+constexpr int VR_SLTest_Grunts = 20818;
+constexpr int VR_SLTest_Hands = 20819;
+constexpr int VR_SLTest_Frame = 20820;
+} // namespace fnum
+using game::FnFrame;
 } // namespace
 
 namespace qc
@@ -32,7 +42,8 @@ namespace qc
 // vr_saveload_test.qc:24
 void VR_SLTest_Start ()
 {
-	QCPP_ENTERF(20817, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_SLTest_Start, 3);
 	// VR_Test_BeginFlags("sltest", VR_TEST_LOUD | VR_TEST_ECHO);
 	I(OFS_PARM0) = QSTR(72489, "sltest");
 	F(OFS_PARM1) = 5.0f;
@@ -46,13 +57,13 @@ void VR_SLTest_Start ()
 	// vr_slt_asked = FALSE;
 	G->vr_slt_asked = G->cVR_OffHand;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_saveload_test.qc:34
 float VR_SLTest_Grunts ()
 {
-	QCPP_ENTERF(20818, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_SLTest_Grunts, 3);
 	float n, d, ternary, t0, t1;
 	int e, q;
 	glm::vec3 v0;
@@ -63,7 +74,7 @@ float VR_SLTest_Grunts ()
 	// while(e)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// if(e.vr_ag && e.health > 0)
 		t0 = E(e)->vr_ag;
@@ -109,13 +120,14 @@ float VR_SLTest_Grunts ()
 	}
 	// }
 	// return n;
-	return QRET(n);
+	return n;
 }
 
 // vr_saveload_test.qc:57
 void VR_SLTest_Hands (int p, int when)
 {
-	QCPP_ENTERF(20819, 15);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_SLTest_Hands, 15);
 	float t0, t2, t3, t6, t10;
 	int t7;
 	// VR_Test_Check(VRGetEntWeapon(p, cVR_MainHand) == WID_SHOTGUN, sprintf("%s: the main hand holds the shotgun (%g)", when,
@@ -133,20 +145,20 @@ void VR_SLTest_Hands (int p, int when)
 	QBUILTIN(qb::sprintf, QSTR(72493, "%s: the off hand empty (%g, %s)"), when, (E(p)->weapon * 0.0f) + t10, QF(E(p)->weaponmodel2));
 	qc::VR_Test_Check(QF(t7), QI(F(OFS_RETURN)));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_saveload_test.qc:66
 void VR_SLTest_Frame ()
 {
-	QCPP_ENTERF(20820, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_SLTest_Frame, 3);
 	float grunts, t0, t1, t2;
 	int p, e;
 	// if(!vr_slt_phase || vr_slt_asked)
 	if ((!G->vr_slt_phase) || G->vr_slt_asked)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// entity p = VR_Player();
 	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
@@ -154,7 +166,7 @@ void VR_SLTest_Frame ()
 	if (p == G->world)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// vr_slt_frames++;
 	G->vr_slt_frames = G->vr_slt_frames + 1.0f;
@@ -168,7 +180,7 @@ void VR_SLTest_Frame ()
 		// while(e)
 		for (;;)
 		{
-			QCPP_LOOP(1);
+			frame.loop (1);
 			if (!e) break;
 			// grunts = grunts + (e.vr_ag && e.health > 0);
 			t0 = E(e)->vr_ag;
@@ -198,7 +210,7 @@ void VR_SLTest_Frame ()
 				qc::VR_Test_Verdict();
 			}
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_SLTest_Hands(p, "before");
 		qc::VR_SLTest_Hands(p, QSTR(72495, "before"));
@@ -211,13 +223,13 @@ void VR_SLTest_Frame ()
 		// vr_slt_frames = 0;
 		G->vr_slt_frames = 0.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_slt_frames < VR_SLT_FRAMES)
 	if (G->vr_slt_frames < G->IID_LAVA_NAILS_)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_slt_phase == 2)
 	if (G->vr_slt_phase == 2.0f)
@@ -229,7 +241,7 @@ void VR_SLTest_Frame ()
 		// localcmd("echo \"sltest: wet before\"\nvr_drips_info\nvr_wounds_info\nsave qvr_saveload\nload qvr_saveload\n");
 		QBUILTIN(qb::localcmd, QSTR(72497, "echo \"sltest: wet before\"\nvr_drips_info\nvr_wounds_info\nsave ..."));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// VR_SLTest_Hands(p, "after the load");
 	qc::VR_SLTest_Hands(p, QSTR(72498, "after the load"));
@@ -242,7 +254,6 @@ void VR_SLTest_Frame ()
 	// VR_Test_Verdict(); // (echoed: after the drips' lines)
 	qc::VR_Test_Verdict();
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

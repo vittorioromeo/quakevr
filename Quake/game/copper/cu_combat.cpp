@@ -6,6 +6,7 @@
 #include "decls/vr.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -14,29 +15,7 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int health = 48;
-constexpr int enemy = 75;
-constexpr int deadflag = 61;
-constexpr int takedamage = 59;
-constexpr int touch = 42;
 constexpr int frags = 49;
-constexpr int think = 44;
-constexpr int nextthink = 46;
-constexpr int flags = 76;
-constexpr int cu_pain_finished = 4291;
-constexpr int cu_multi_dmg = 4338;
-constexpr int cu_multidmg_chain = 4337;
-constexpr int cu_dmgtime = 4336;
-constexpr int cu_oldenemy = 4289;
-constexpr int cu_customflags = 4335;
-constexpr int velocity = 16;
-constexpr int cu_invincible_sound = 4296;
-constexpr int armorvalue = 82;
-constexpr int dmg_take = 92;
-constexpr int dmg_save = 93;
-constexpr int dmg_inflictor = 94;
-constexpr int cu_search_time = 4292;
-constexpr int cu_healthtime = 4311;
 } // namespace fld
 namespace qb
 {
@@ -46,6 +25,26 @@ constexpr int pointcontents = 36;
 constexpr int findradius = 20;
 constexpr int ftos = 23;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int cu_killed_monster = 21941;
+constexpr int cu_Killed = 21942;
+constexpr int cu_PainFinished = 21943;
+constexpr int cu_ClearMultiDamage = 21944;
+constexpr int cu_ApplyMultiDamage = 21945;
+constexpr int cu_AddMultiDamage = 21946;
+constexpr int cu_CanDamage = 21947;
+constexpr int cu_DamageCanKill = 21948;
+constexpr int cu_ArmorSave = 21949;
+constexpr int cu_T_ReactToDamage = 21950;
+constexpr int cu_T_Damage = 21951;
+constexpr int cu_T_DamageApply = 21952;
+constexpr int cu_T_RadiusDamage = 21953;
+constexpr int cu_T_Heal = 21954;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -54,7 +53,8 @@ namespace qc
 // copper/cu_combat.qc:14
 void cu_killed_monster ()
 {
-	QCPP_ENTERF(21941, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_killed_monster, 4);
 	// killed_monsters = killed_monsters + 1;
 	G->killed_monsters = G->killed_monsters + 1.0f;
 	// WriteByte (cu_MSG_ALL, cu_SVC_KILLEDMONSTER);
@@ -62,13 +62,13 @@ void cu_killed_monster ()
 	F(OFS_PARM1) = G->SVC_KILLEDMONSTER_;
 	QCPP_CALL(787271, 2, qct::WriteByte);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_combat.qc:25
 void cu_Killed (int cu_targ, int cu_attacker, float cu_dmgtype)
 {
-	QCPP_ENTERF(21942, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_Killed, 6);
 	float t1 = F(87872); // (read before written on a path: the VM's slot)
 	float t0;
 	int t2 = I(87873); // (read before written on a path: the VM's slot)
@@ -83,7 +83,7 @@ void cu_Killed (int cu_targ, int cu_attacker, float cu_dmgtype)
 	if (E(G->self)->health < -99.0f)
 	{
 		// self.health = -99;  // don't let sbar look bad
-		QSETF(G->self, fld::health, 787279, -99.0f);
+		game::self ().set (&qfields::health, -99.0f);
 	}
 	// if (self.movetype == cu_MOVETYPE_PUSH || // doors, triggers, etc
 	t0 = E(G->self)->movetype == G->AID_PLASMA_;
@@ -109,18 +109,18 @@ void cu_Killed (int cu_targ, int cu_attacker, float cu_dmgtype)
 		// self = cu_oself;
 		G->self = cu_oself;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// cu_ai_floatmove_start();
 	qc::cu_ai_floatmove_start();
 	// self.enemy = cu_attacker;
-	QSETI(G->self, fld::enemy, 787302, cu_attacker);
+	game::self ().set (&qfields::enemy, cu_attacker);
 	// self.deadflag = cu_DEAD_DYING;
-	QSETF(G->self, fld::deadflag, 787304, G->TRUE_);
+	game::self ().set (&qfields::deadflag, G->TRUE_);
 	// self.takedamage = cu_DAMAGE_NO;
-	QSETF(G->self, fld::takedamage, 787306, 0.0f);
+	game::self ().set (&qfields::takedamage, 0.0f);
 	// self.touch = cu_SUB_Null;
-	QSETI(G->self, fld::touch, 787308, G->cu_SUB_Null);
+	game::self ().set (&qfields::touch, G->cu_SUB_Null);
 	// if (coop && cu_attacker.classname == "player")
 	t0 = G->coop != 0.0f;
 	if (QI(t0))
@@ -155,11 +155,11 @@ void cu_Killed (int cu_targ, int cu_attacker, float cu_dmgtype)
 		// setmodel(self, cu_string_null);
 		QBUILTIN(qb::setmodel, G->self, G->cu_string_null);
 		// self.health = 0;
-		QSETF(G->self, fld::health, 787338, 0.0f);
+		game::self ().set (&qfields::health, 0.0f);
 		// self.think = cu_SUB_Remove;
-		QSETI(G->self, fld::think, 787340, G->cu_SUB_Remove);
+		game::self ().set (&qfields::think, G->cu_SUB_Remove);
 		// self.nextthink = time + 1;
-		QSETF(G->self, fld::nextthink, 787343, G->time + 1.0f);
+		game::self ().set (&qfields::nextthink, G->time + 1.0f);
 		// else
 		// self.cu_th_die ();
 	}
@@ -174,13 +174,13 @@ void cu_Killed (int cu_targ, int cu_attacker, float cu_dmgtype)
 		if ((float)((int)E(G->self)->flags & (int)G->TRUE_) != 0.0f)
 		{
 			// self.flags = self.flags - cu_FL_FLY;
-			QSETF(G->self, fld::flags, 787358, E(G->self)->flags - G->TRUE_);
+			game::self ().set (&qfields::flags, E(G->self)->flags - G->TRUE_);
 		}
 		// if (self.flags & cu_FL_SWIM)
 		if ((float)((int)E(G->self)->flags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 		{
 			// self.flags = self.flags - cu_FL_SWIM;
-			QSETF(G->self, fld::flags, 787366, E(G->self)->flags - G->VR_ATT_DAGGER_);
+			game::self ().set (&qfields::flags, E(G->self)->flags - G->VR_ATT_DAGGER_);
 		}
 		// cu_killed_monster(); // bump the monster counter
 		qc::cu_killed_monster();
@@ -196,51 +196,52 @@ void cu_Killed (int cu_targ, int cu_attacker, float cu_dmgtype)
 	// self = cu_oself;
 	G->self = cu_oself;
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_combat.qc:94
 void cu_PainFinished (float cu_t)
 {
-	QCPP_ENTERF(21943, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_PainFinished, 4);
+	const Ent self = game::self ();
 	// self.cu_pain_finished = time + cu_t;
-	QSETF(G->self, fld::cu_pain_finished, 787378, G->time + cu_t);
+	self.set (&qfields::cu_pain_finished, G->time + cu_t);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_combat.qc:113
 void cu_ClearMultiDamage ()
 {
-	QCPP_ENTERF(21944, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_ClearMultiDamage, 2);
 	// cu_multi_ent = world;
 	G->cu_multi_ent = G->world;
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_combat.qc:118
 void cu_ApplyMultiDamage (float cu_dmgtype)
 {
-	QCPP_ENTERF(21945, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_ApplyMultiDamage, 1);
 	int cu_head;
 	// if (!cu_multi_ent)
 	if (!G->cu_multi_ent)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// cu_head = cu_multi_ent;
 	cu_head = G->cu_multi_ent;
 	// while (cu_head) {
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!cu_head) break;
 		// cu_T_Damage (cu_head, self, self, cu_head.cu_multi_dmg, cu_dmgtype);
 		qc::cu_T_Damage(cu_head, G->self, G->self, E(cu_head)->cu_multi_dmg, cu_dmgtype);
 		// cu_head.cu_multi_dmg = 0;
-		QSETF(cu_head, fld::cu_multi_dmg, 787393, 0.0f);
+		Ent (cu_head).set (&qfields::cu_multi_dmg, 0.0f);
 		// cu_head = cu_head.cu_multidmg_chain;
 		cu_head = E(cu_head)->cu_multidmg_chain;
 	}
@@ -248,19 +249,19 @@ void cu_ApplyMultiDamage (float cu_dmgtype)
 	// cu_multi_ent = world;
 	G->cu_multi_ent = G->world;
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_combat.qc:134
 void cu_AddMultiDamage (int cu_hit, float cu_damage)
 {
-	QCPP_ENTERF(21946, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_AddMultiDamage, 1);
 	int cu_head;
 	// if (!cu_hit)
 	if (!cu_hit)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (!cu_multi_ent)
 	if (!G->cu_multi_ent)
@@ -269,9 +270,9 @@ void cu_AddMultiDamage (int cu_hit, float cu_damage)
 		G->cu_multi_ent = cu_hit;
 		cu_head = cu_hit;
 		// cu_head.cu_multidmg_chain = world;
-		QSETI(cu_head, fld::cu_multidmg_chain, 787404, G->world);
+		Ent (cu_head).set (&qfields::cu_multidmg_chain, G->world);
 		// cu_head.cu_multi_dmg = 0; // in case of stale values
-		QSETF(cu_head, fld::cu_multi_dmg, 787406, 0.0f);
+		Ent (cu_head).set (&qfields::cu_multi_dmg, 0.0f);
 		// else if (cu_hit != cu_multi_ent)
 	}
 	else if (cu_hit != G->cu_multi_ent)
@@ -281,7 +282,7 @@ void cu_AddMultiDamage (int cu_hit, float cu_damage)
 		// while (cu_head) {
 		for (;;)
 		{
-			QCPP_LOOP(1);
+			frame.loop (1);
 			if (!cu_head) break;
 			// if (cu_head == cu_hit) break;
 			if (cu_head == cu_hit)
@@ -296,13 +297,13 @@ void cu_AddMultiDamage (int cu_hit, float cu_damage)
 		if (!cu_head)
 		{
 			// cu_hit.cu_multidmg_chain = cu_multi_ent;
-			QSETI(cu_hit, fld::cu_multidmg_chain, 787419, G->cu_multi_ent);
+			Ent (cu_hit).set (&qfields::cu_multidmg_chain, G->cu_multi_ent);
 			// cu_multi_ent = cu_hit;
 			G->cu_multi_ent = cu_hit;
 			// cu_head = cu_hit;
 			cu_head = cu_hit;
 			// cu_head.cu_multi_dmg = 0; // in case of stale values
-			QSETF(cu_head, fld::cu_multi_dmg, 787423, 0.0f);
+			Ent (cu_head).set (&qfields::cu_multi_dmg, 0.0f);
 		}
 		// else
 		// cu_head = cu_multi_ent;
@@ -312,15 +313,15 @@ void cu_AddMultiDamage (int cu_hit, float cu_damage)
 		cu_head = G->cu_multi_ent;
 		// cu_head.cu_multi_dmg += cu_damage;
 	}
-	QSETF(cu_head, fld::cu_multi_dmg, 787429, E(cu_head)->cu_multi_dmg + cu_damage);
+	Ent (cu_head).set (&qfields::cu_multi_dmg, E(cu_head)->cu_multi_dmg + cu_damage);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_combat.qc:180
 float cu_CanDamage (int cu_targ, glm::vec3 cu_srcorg)
 {
-	QCPP_ENTERF(21947, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_CanDamage, 3);
 	float cu_dist, t3;
 	glm::vec3 cu_corner;
 	// if (cu_targ.movetype == cu_MOVETYPE_PUSH)
@@ -333,7 +334,7 @@ float cu_CanDamage (int cu_targ, glm::vec3 cu_srcorg)
 		if (QI(t3))
 		{
 			// return cu_FALSE; // too far
-			return QRET(0.0f);
+			return 0.0f;
 		}
 		// cu_traceline2(cu_srcorg, cu_corner, self, cu_TRACE_NOMONSTERS);
 		qc::cu_traceline2(cu_srcorg, cu_corner, G->self, G->TRUE_);
@@ -341,16 +342,16 @@ float cu_CanDamage (int cu_targ, glm::vec3 cu_srcorg)
 		if (G->trace_fraction == 1.0f)
 		{
 			// return cu_TRUE;
-			return QRET(G->TRUE_);
+			return G->TRUE_;
 		}
 		// if (trace_ent == cu_targ)
 		if (G->trace_ent == cu_targ)
 		{
 			// return cu_TRUE;
-			return QRET(G->TRUE_);
+			return G->TRUE_;
 		}
 		// return cu_FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// cu_dist = vlen(cu_srcorg - cu_targ.origin);
 	cu_dist = qbi::vlen(cu_srcorg - E(cu_targ)->origin);
@@ -358,7 +359,7 @@ float cu_CanDamage (int cu_targ, glm::vec3 cu_srcorg)
 	if (cu_dist > 512.0f)
 	{
 		// return cu_FALSE; // too far
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// cu_traceline2(cu_srcorg, cu_targ.origin, self, cu_TRACE_NOMONSTERS);
 	qc::cu_traceline2(cu_srcorg, E(cu_targ)->origin, G->self, G->TRUE_);
@@ -366,13 +367,13 @@ float cu_CanDamage (int cu_targ, glm::vec3 cu_srcorg)
 	if (G->trace_fraction == 1.0f)
 	{
 		// return cu_TRUE;
-		return QRET(G->TRUE_);
+		return G->TRUE_;
 	}
 	// if (cu_dist > 256)
 	if (cu_dist > 256.0f)
 	{
 		// return cu_FALSE; // skip extra traces beyond sensible explosion sizes
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// cu_corner = cu_Vector(0,0,cu_targ.maxs_z);
 	cu_corner = qc::cu_Vector(0.0f, 0.0f, E(cu_targ)->maxs.z);
@@ -382,7 +383,7 @@ float cu_CanDamage (int cu_targ, glm::vec3 cu_srcorg)
 	if (G->trace_fraction == 1.0f)
 	{
 		// return cu_TRUE;
-		return QRET(G->TRUE_);
+		return G->TRUE_;
 	}
 	// cu_corner = cu_Vector(0,0,cu_targ.mins_z);
 	cu_corner = qc::cu_Vector(0.0f, 0.0f, E(cu_targ)->mins.z);
@@ -392,7 +393,7 @@ float cu_CanDamage (int cu_targ, glm::vec3 cu_srcorg)
 	if (G->trace_fraction == 1.0f)
 	{
 		// return cu_TRUE;
-		return QRET(G->TRUE_);
+		return G->TRUE_;
 	}
 	// cu_corner = cu_targ.size * 0.5 - '1 1 0';
 	cu_corner = (E(cu_targ)->size * 0.5f) - glm::vec3(1.0f, 1.0f, 0.0f);
@@ -404,7 +405,7 @@ float cu_CanDamage (int cu_targ, glm::vec3 cu_srcorg)
 	if (G->trace_fraction == 1.0f)
 	{
 		// return cu_TRUE;
-		return QRET(G->TRUE_);
+		return G->TRUE_;
 	}
 	// cu_corner_x *= -1;
 	cu_corner.x = cu_corner.x * -1.0f;
@@ -414,7 +415,7 @@ float cu_CanDamage (int cu_targ, glm::vec3 cu_srcorg)
 	if (G->trace_fraction == 1.0f)
 	{
 		// return cu_TRUE;
-		return QRET(G->TRUE_);
+		return G->TRUE_;
 	}
 	// cu_corner_y *= -1;
 	cu_corner.y = cu_corner.y * -1.0f;
@@ -424,7 +425,7 @@ float cu_CanDamage (int cu_targ, glm::vec3 cu_srcorg)
 	if (G->trace_fraction == 1.0f)
 	{
 		// return cu_TRUE;
-		return QRET(G->TRUE_);
+		return G->TRUE_;
 	}
 	// cu_corner_x *= -1;
 	cu_corner.x = cu_corner.x * -1.0f;
@@ -434,22 +435,23 @@ float cu_CanDamage (int cu_targ, glm::vec3 cu_srcorg)
 	if (G->trace_fraction == 1.0f)
 	{
 		// return cu_TRUE;
-		return QRET(G->TRUE_);
+		return G->TRUE_;
 	}
 	// return cu_FALSE;
-	return QRET(0.0f);
+	return 0.0f;
 }
 
 // copper/cu_combat.qc:259
 float cu_DamageCanKill (int cu_targ, float cu_damage)
 {
-	QCPP_ENTERF(21948, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_DamageCanKill, 2);
 	float t1 = F(87872); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (cu_damage <= 0) return cu_FALSE;
 	if (cu_damage <= 0.0f)
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if (!cu_targ.takedamage ||
 	t0 = !E(cu_targ)->takedamage;
@@ -473,28 +475,29 @@ float cu_DamageCanKill (int cu_targ, float cu_damage)
 	if (t0 || t1)
 	{
 		// return cu_FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// return (cu_ArmorSave(cu_targ, cu_damage) + cu_targ.health <= cu_damage);
 	F(OFS_RETURN) = qc::cu_ArmorSave(cu_targ, cu_damage, 0.0f);
-	return QRET((F(OFS_RETURN) + E(cu_targ)->health) <= cu_damage);
+	return (F(OFS_RETURN) + E(cu_targ)->health) <= cu_damage;
 }
 
 // copper/cu_combat.qc:281
 float cu_ArmorSave (int cu_targ, float cu_damage, float cu_dmgtype)
 {
-	QCPP_ENTERF(21949, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_ArmorSave, 1);
 	float cu_save, cu_savefrac, t0, t1;
 	// if (!cu_damage) return 0;
 	if (!QI(cu_damage))
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if (!cu_targ.takedamage)
 	if (!QI(E(cu_targ)->takedamage))
 	{
 		// return 0;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if (cu_dmgtype & cu_DMGTYPE_NOARMOR || cu_targ.armorvalue <= 0)
 	t0 = (float)((int)cu_dmgtype & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
@@ -506,7 +509,7 @@ float cu_ArmorSave (int cu_targ, float cu_damage, float cu_dmgtype)
 	if (t0 || t1)
 	{
 		// return 0;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if (cu_targ.flags & cu_FL_GODMODE || cu_has_invuln(cu_targ) )
 	t0 = (float)((int)E(cu_targ)->flags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
@@ -517,7 +520,7 @@ float cu_ArmorSave (int cu_targ, float cu_damage, float cu_dmgtype)
 	if (t0 || F(OFS_RETURN))
 	{
 		// return 0;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// cu_savefrac = cu_targ.armortype * cu_damage;
 	cu_savefrac = E(cu_targ)->armortype * cu_damage;
@@ -544,13 +547,14 @@ float cu_ArmorSave (int cu_targ, float cu_damage, float cu_dmgtype)
 	}
 	cu_save = qc::cu_min(cu_save, E(cu_targ)->armorvalue);
 	// return cu_save;
-	return QRET(cu_save);
+	return cu_save;
 }
 
 // copper/cu_combat.qc:326
 void cu_T_ReactToDamage (int cu_attacker)
 {
-	QCPP_ENTERF(21950, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_T_ReactToDamage, 3);
 	float t1 = F(77501); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (!(cu_attacker.flags & (cu_FL_MONSTER|cu_FL_CLIENT))) break;
@@ -580,7 +584,7 @@ void cu_T_ReactToDamage (int cu_attacker)
 		if (t0 && t1)
 		{
 			// self.frags = 0; // .frags used on monsters as a 'give up on infighting' timer
-			QSETF(G->self, fld::frags, 787644, 0.0f);
+			game::self ().set (&qfields::frags, 0.0f);
 			// break;
 			// if (cu_attacker.classname == "player")
 		}
@@ -590,7 +594,7 @@ void cu_T_ReactToDamage (int cu_attacker)
 			if (QI(QCPP_SNE(E(E(G->self)->enemy)->classname, QSTR(53483, "player"))))
 			{
 				// self.enemy = cu_attacker;
-				QSETI(G->self, fld::enemy, 787654, cu_attacker);
+				game::self ().set (&qfields::enemy, cu_attacker);
 				// cu_FoundTarget();
 				qc::cu_FoundTarget();
 				// else
@@ -598,7 +602,7 @@ void cu_T_ReactToDamage (int cu_attacker)
 			}
 			else
 			{
-				QSETI(G->self, fld::enemy, 787658, cu_attacker);
+				game::self ().set (&qfields::enemy, cu_attacker);
 				// if (coop)
 			}
 			if (G->coop != 0.0f)
@@ -606,14 +610,14 @@ void cu_T_ReactToDamage (int cu_attacker)
 				// self.cu_dmgtime = time + 2 + random(); // players pull guaranteed aggro for 2 seconds before infighting can distract
 				t0 = G->time + 2.0f;
 				t0 = t0 + qbi::random();
-				QSETF(G->self, fld::cu_dmgtime, 787665, t0);
+				game::self ().set (&qfields::cu_dmgtime, t0);
 				// else
 				// self.cu_dmgtime = time + random();
 			}
 			else
 			{
 				F(OFS_RETURN) = qbi::random();
-				QSETF(G->self, fld::cu_dmgtime, 787670, G->time + F(OFS_RETURN));
+				game::self ().set (&qfields::cu_dmgtime, G->time + F(OFS_RETURN));
 				// break;
 				// if (self.flags & cu_FL_SWIM && pointcontents(cu_attacker.origin) > cu_CONTENT_WATER) break;
 			}
@@ -645,14 +649,14 @@ void cu_T_ReactToDamage (int cu_attacker)
 					if (QCPP_SEQ(E(E(G->self)->enemy)->classname, QSTR(53483, "player")))
 					{
 						// self.cu_oldenemy = self.enemy;
-						QSETI(G->self, fld::cu_oldenemy, 787696, E(G->self)->enemy);
+						game::self ().set (&qfields::cu_oldenemy, E(G->self)->enemy);
 					}
 					// self.enemy = cu_attacker;
-					QSETI(G->self, fld::enemy, 787698, cu_attacker);
+					game::self ().set (&qfields::enemy, cu_attacker);
 					// self.cu_dmgtime = time + 1 + random(); // focus on infight for a minumum of 1 second
 					t0 = G->time + 1.0f;
 					t0 = t0 + qbi::random();
-					QSETF(G->self, fld::cu_dmgtime, 787703, t0);
+					game::self ().set (&qfields::cu_dmgtime, t0);
 					// cu_FoundTarget();
 					qc::cu_FoundTarget();
 				}
@@ -671,33 +675,33 @@ void cu_T_ReactToDamage (int cu_attacker)
 		qc::cu_monster_alt_use(t0, G->TRUE_, t1, G->cVR_OffHand);
 	}
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_combat.qc:401
 void cu_T_Damage (int cu_targ, int cu_inflictor, int cu_attacker, float cu_damage, float cu_dmgtype)
 {
-	QCPP_ENTERF(21951, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_T_Damage, 5);
 	float t0;
 	// if (VR_CU_DamageOurs(cu_targ, cu_inflictor, cu_attacker, cu_damage)) return; // QVR: ours take it by our T_Damage (vr_copper_bridge.qc)
 	t0 = qc::VR_CU_DamageOurs(cu_targ, cu_inflictor, cu_attacker, cu_damage) != 0.0f;
 	if (QI(t0))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// cu_T_DamageApply(cu_targ, cu_inflictor, cu_attacker, cu_damage, cu_dmgtype);
 	qc::cu_T_DamageApply(cu_targ, cu_inflictor, cu_attacker, cu_damage, cu_dmgtype);
 	// cu_targ.cu_customflags = cu_not(cu_targ.cu_customflags, cu_CFL_AXEHITME | cu_CFL_ZAPPED);
 	F(OFS_RETURN) = qc::cu_not(E(cu_targ)->cu_customflags, 6.0f);
-	QSETF(cu_targ, fld::cu_customflags, 787740, F(OFS_RETURN));
+	Ent (cu_targ).set (&qfields::cu_customflags, F(OFS_RETURN));
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_combat.qc:408
 void cu_T_DamageApply (int cu_targ, int cu_inflictor, int cu_attacker, float cu_damage, float cu_dmgtype)
 {
-	QCPP_ENTERF(21952, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_T_DamageApply, 2);
 	float t1 = F(87872); // (read before written on a path: the VM's slot)
 	float cu_save, cu_take, t0;
 	int cu_oldself;
@@ -710,7 +714,7 @@ void cu_T_DamageApply (int cu_targ, int cu_inflictor, int cu_attacker, float cu_
 	}
 	if (t0 || t1)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (cu_targ == cu_attacker)
 	if (cu_targ == cu_attacker)
@@ -718,7 +722,7 @@ void cu_T_DamageApply (int cu_targ, int cu_inflictor, int cu_attacker, float cu_
 		// if (cu_attacker.cu_type == "boss") return;
 		if (QCPP_SEQ(E(cu_attacker)->cu_type, QSTR(61606, "boss")))
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if (cu_attacker.classname == "monster_ogre" ||
 		t0 = QCPP_SEQ(E(cu_attacker)->classname, QSTR(53624, "monster_ogre"));
@@ -730,7 +734,7 @@ void cu_T_DamageApply (int cu_targ, int cu_inflictor, int cu_attacker, float cu_
 		if (t0 || t1)
 		{
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// cu_damage_attacker = cu_attacker;
 	}
@@ -767,7 +771,7 @@ void cu_T_DamageApply (int cu_targ, int cu_inflictor, int cu_attacker, float cu_
 	if (QCPP_SEQ(E(cu_targ)->classname, QSTR(53633, "monster_wizard")) && (float)((int)cu_dmgtype & (int)G->FL_ONGROUND_))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if (cu_targ.classname == "monster_shambler" && (cu_dmgtype & cu_DMGTYPE_EXPLOSION))
 	if (QCPP_SEQ(E(cu_targ)->classname, QSTR(53630, "monster_shambler")) && (float)((int)cu_dmgtype & (int)G->TRUE_))
@@ -794,7 +798,7 @@ void cu_T_DamageApply (int cu_targ, int cu_inflictor, int cu_attacker, float cu_
 		else if ((float)((int)cu_dmgtype & (int)G->FL_ONGROUND_) != 0.0f)
 		{
 			// return; // slime damage is not meaningful to zombies, they'll just pain over and over
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if (cu_attacker.classname == cu_targ.classname)
 	}
@@ -823,7 +827,7 @@ void cu_T_DamageApply (int cu_targ, int cu_inflictor, int cu_attacker, float cu_
 	if (t0 && t1)
 	{
 		// cu_attacker.frags = 0;
-		QSETF(cu_attacker, fld::frags, 787845, 0.0f);
+		Ent (cu_attacker).set (&qfields::frags, 0.0f);
 	}
 	// if ( (cu_inflictor != world) && (cu_targ.movetype == cu_MOVETYPE_WALK) )
 	t0 = cu_inflictor != G->world;
@@ -839,13 +843,13 @@ void cu_T_DamageApply (int cu_targ, int cu_inflictor, int cu_attacker, float cu_
 		// cu_dir = normalize(cu_dir);
 		cu_dir = qbi::normalize(cu_dir);
 		// cu_targ.velocity = cu_targ.velocity + cu_dir*cu_damage*8;
-		QSETV3(cu_targ, fld::velocity, 787864, E(cu_targ)->velocity + ((cu_dir * cu_damage) * 8.0f));
+		Ent (cu_targ).set (&qfields::velocity, E(cu_targ)->velocity + ((cu_dir * cu_damage) * 8.0f));
 	}
 	// if (cu_targ.flags & cu_FL_GODMODE)
 	if ((float)((int)E(cu_targ)->flags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (cu_has_invuln(cu_targ))
 	t0 = qc::cu_has_invuln(cu_targ) != 0.0f;
@@ -857,10 +861,10 @@ void cu_T_DamageApply (int cu_targ, int cu_inflictor, int cu_attacker, float cu_
 			// sound (cu_targ, cu_CHAN_ITEM, "items/protect3.wav", 1, cu_ATTN_NORM);
 			qc::sound(cu_targ, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QSTR(53769, "items/protect3.wav"), 1.0f, G->TRUE_);
 			// cu_targ.cu_invincible_sound = time + 1;
-			QSETF(cu_targ, fld::cu_invincible_sound, 787885, G->time + 1.0f);
+			Ent (cu_targ).set (&qfields::cu_invincible_sound, G->time + 1.0f);
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (teamplay && cu_attacker.classname == "player")
 	t0 = G->teamplay != 0.0f;
@@ -889,7 +893,7 @@ void cu_T_DamageApply (int cu_targ, int cu_inflictor, int cu_attacker, float cu_
 		if (t0 && t1)
 		{
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if (coop &&
 		t0 = G->coop != 0.0f;
@@ -902,7 +906,7 @@ void cu_T_DamageApply (int cu_targ, int cu_inflictor, int cu_attacker, float cu_
 		if ((G->coop && t0) && (cu_attacker != cu_targ))
 		{
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// cu_damage = cu_max(1, floor(cu_damage));
 	}
@@ -911,7 +915,7 @@ void cu_T_DamageApply (int cu_targ, int cu_inflictor, int cu_attacker, float cu_
 	// cu_save = cu_ArmorSave(cu_targ, cu_damage, cu_dmgtype);
 	cu_save = qc::cu_ArmorSave(cu_targ, cu_damage, cu_dmgtype);
 	// cu_targ.armorvalue = cu_targ.armorvalue - cu_save;
-	QSETF(cu_targ, fld::armorvalue, 787931, E(cu_targ)->armorvalue - cu_save);
+	Ent (cu_targ).set (&qfields::armorvalue, E(cu_targ)->armorvalue - cu_save);
 	// if (cu_targ.classname == "player")
 	if (QCPP_SEQ(E(cu_targ)->classname, QSTR(53483, "player")))
 	{
@@ -930,22 +934,22 @@ void cu_T_DamageApply (int cu_targ, int cu_inflictor, int cu_attacker, float cu_
 	if ((float)((int)E(cu_targ)->flags & (int)G->FL_CLIENT_) != 0.0f)
 	{
 		// cu_targ.dmg_take = cu_targ.dmg_take + cu_take;
-		QSETF(cu_targ, fld::dmg_take, 787955, E(cu_targ)->dmg_take + cu_take);
+		Ent (cu_targ).set (&qfields::dmg_take, E(cu_targ)->dmg_take + cu_take);
 		// cu_targ.dmg_save = cu_targ.dmg_save + cu_save;
-		QSETF(cu_targ, fld::dmg_save, 787959, E(cu_targ)->dmg_save + cu_save);
+		Ent (cu_targ).set (&qfields::dmg_save, E(cu_targ)->dmg_save + cu_save);
 		// cu_targ.dmg_inflictor = cu_inflictor;
-		QSETI(cu_targ, fld::dmg_inflictor, 787961, cu_inflictor);
+		Ent (cu_targ).set (&qfields::dmg_inflictor, cu_inflictor);
 	}
 	// cu_targ.health = ceil(cu_targ.health - cu_take); // be an integer dammit
 	F(OFS_RETURN) = qbi::ceil(E(cu_targ)->health - cu_take);
-	QSETF(cu_targ, fld::health, 787966, F(OFS_RETURN));
+	Ent (cu_targ).set (&qfields::health, F(OFS_RETURN));
 	// if (cu_targ.health <= 0)
 	if (E(cu_targ)->health <= 0.0f)
 	{
 		// cu_Killed (cu_targ, cu_attacker, cu_dmgtype);
 		qc::cu_Killed(cu_targ, cu_attacker, cu_dmgtype);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// cu_oldself = self;
 	cu_oldself = G->self;
@@ -973,23 +977,23 @@ void cu_T_DamageApply (int cu_targ, int cu_inflictor, int cu_attacker, float cu_
 		if ((t0 && t1) && (float)((int)E(E(G->self)->enemy)->flags & (int)G->FL_CLIENT_))
 		{
 			// self.enemy = cu_attacker;
-			QSETI(G->self, fld::enemy, 788004, cu_attacker);
+			game::self ().set (&qfields::enemy, cu_attacker);
 			// self.cu_dmgtime = self.cu_pain_finished + 3;
-			QSETF(G->self, fld::cu_dmgtime, 788008, E(G->self)->cu_pain_finished + 3.0f);
+			game::self ().set (&qfields::cu_dmgtime, E(G->self)->cu_pain_finished + 3.0f);
 			// self.cu_search_time = self.cu_pain_finished + 5;
-			QSETF(G->self, fld::cu_search_time, 788012, E(G->self)->cu_pain_finished + 5.0f);
+			game::self ().set (&qfields::cu_search_time, E(G->self)->cu_pain_finished + 5.0f);
 		}
 		// self = cu_oldself;
 	}
 	G->self = cu_oldself;
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_combat.qc:573
 void cu_T_RadiusDamage (int cu_inflictor, int cu_attacker, float cu_damage, int cu_ignore, float cu_dmgtype)
 {
-	QCPP_ENTERF(21953, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_T_RadiusDamage, 5);
 	float cu_points, cu_dist, t0, t1;
 	int cu_head;
 	glm::vec3 v0;
@@ -1006,7 +1010,7 @@ void cu_T_RadiusDamage (int cu_inflictor, int cu_attacker, float cu_damage, int 
 	// while (cu_head)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!cu_head) break;
 		// if (cu_head != cu_ignore && cu_head.takedamage)
 		t1 = E(cu_head)->takedamage;
@@ -1082,19 +1086,19 @@ void cu_T_RadiusDamage (int cu_inflictor, int cu_attacker, float cu_damage, int 
 	}
 	// }
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_combat.qc:628
 float cu_T_Heal (int cu_e, float cu_healamt, float cu_overheal)
 {
-	QCPP_ENTERF(21954, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_T_Heal, 3);
 	float cu_hmax, cu_hceil;
 	// if (cu_e.health <= 0)
 	if (E(cu_e)->health <= 0.0f)
 	{
 		// return cu_FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// cu_healamt = ceil(cu_healamt);
 	cu_healamt = qbi::ceil(cu_healamt);
@@ -1123,22 +1127,22 @@ float cu_T_Heal (int cu_e, float cu_healamt, float cu_overheal)
 		if (cu_healamt <= 0.0f)
 		{
 			// return cu_FALSE;
-			return QRET(0.0f);
+			return 0.0f;
 		}
 		// if (cu_overheal)
 		if (cu_overheal != 0.0f)
 		{
 			// cu_e.cu_healthtime = time + 5;
-			QSETF(cu_e, fld::cu_healthtime, 788138, G->time + 5.0f);
+			Ent (cu_e).set (&qfields::cu_healthtime, G->time + 5.0f);
 			// else
 			// cu_e.cu_healthtime = time + 1;
 		}
 		else
 		{
-			QSETF(cu_e, fld::cu_healthtime, 788142, G->time + 1.0f);
+			Ent (cu_e).set (&qfields::cu_healthtime, G->time + 1.0f);
 			// cu_e.health = cu_e.health + cu_healamt;
 		}
-		QSETF(cu_e, fld::health, 788146, E(cu_e)->health + cu_healamt);
+		Ent (cu_e).set (&qfields::health, E(cu_e)->health + cu_healamt);
 		// sprint(cu_e, "You are healed by ");
 		qc::sprint(cu_e, QSTR(75711, "You are healed by "));
 		// sprint(cu_e, ftos(cu_healamt));
@@ -1149,7 +1153,7 @@ float cu_T_Heal (int cu_e, float cu_healamt, float cu_overheal)
 		// stuffcmd (cu_e, "bf\n");
 		qc::stuffcmd(cu_e, QSTR(53897, "bf\n"));
 		// return cu_TRUE;
-		return QRET(G->TRUE_);
+		return G->TRUE_;
 	}
 	// if (cu_e.max_health >= 0)
 	if (E(cu_e)->max_health >= 0.0f)
@@ -1161,12 +1165,12 @@ float cu_T_Heal (int cu_e, float cu_healamt, float cu_overheal)
 	if (cu_healamt <= 0.0f)
 	{
 		// return cu_FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// cu_e.health = cu_e.health + cu_healamt;
-	QSETF(cu_e, fld::health, 788178, E(cu_e)->health + cu_healamt);
+	Ent (cu_e).set (&qfields::health, E(cu_e)->health + cu_healamt);
 	// return cu_TRUE;
-	return QRET(G->TRUE_);
+	return G->TRUE_;
 }
 } // namespace qc
 

@@ -9,6 +9,7 @@
 #include "decls/vr_armedgrunt_pose.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -22,6 +23,17 @@ namespace qb
 {
 constexpr int meleeshowfoe = 293;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_MeleeRule_Of = 20432;
+constexpr int VR_MeleeRule_Reach = 20433;
+constexpr int VR_MeleeArc_Shown = 20434;
+constexpr int VR_MeleeArc_ShowSwing = 20435;
+constexpr int VR_MeleeArc_ShowSwings = 20436;
+constexpr int VR_MeleeArc_ShowLanded = 20437;
+} // namespace fnum
+using game::FnFrame;
 } // namespace
 
 namespace qc
@@ -30,26 +42,27 @@ namespace qc
 // vr_meleerules.qc:8
 float VR_MeleeRule_Of (int m)
 {
-	QCPP_ENTERF(20432, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_MeleeRule_Of, 3);
 	int t1 = I(87638); // (read before written on a path: the VM's slot)
 	int t0;
 	// if(m.classname == "monster_dragon")
 	if (QCPP_SEQ(E(m)->classname, QSTR(53660, "monster_dragon")))
 	{
 		// return VR_MELEE_RULE_ROUND; // (its tail all round it: rogue_dragon.qc dragon_tail, dragon_tail_touch)
-		return QRET(G->VR_ATT_DAGGER_);
+		return G->VR_ATT_DAGGER_;
 	}
 	// if(m.vr_ag)
 	if (E(m)->vr_ag != 0.0f)
 	{
 		// return VR_MELEE_RULE_ARC; // (an armed humanoid's blows: its weapon's reach and the arc, vr_armedgrunt_pose.qc)
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if(m.th_melee == tbaby_jump1)
 	if (E(m)->th_melee == G->tbaby_jump1)
 	{
 		// return VR_MELEE_RULE_LEAP; // (the spawn's, the MG3 slime's)
-		return QRET(G->TRUE_);
+		return G->TRUE_;
 	}
 	// if(m.th_melee == zombie_missile || m.th_melee == armagon_stop1 || m.th_melee == spikemine_Home ||
 	t0 = QI(E(m)->th_melee == G->zombie_missile);
@@ -81,7 +94,7 @@ float VR_MeleeRule_Of (int m)
 	if (QF(t0) || QF(t1))
 	{
 		// return -1;
-		return QRET(-1.0f);
+		return -1.0f;
 	}
 	// if(m.th_melee || AD_HasMelee(m))
 	t0 = E(m)->th_melee;
@@ -92,7 +105,7 @@ float VR_MeleeRule_Of (int m)
 	if (QF(t0) || F(OFS_RETURN))
 	{
 		// return VR_MELEE_RULE_ARC;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if(m.th_vrshove && cvar_hget(cvarh_vr_enemy_shove))
 	t0 = E(m)->th_vrshove;
@@ -103,16 +116,17 @@ float VR_MeleeRule_Of (int m)
 	if (QF(t0) && F(OFS_RETURN))
 	{
 		// return VR_MELEE_RULE_SHOVE; // (a grunt's, an enforcer's, a vore's: vr_enemyshove.qc)
-		return QRET(G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		return G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 	}
 	// return -1;
-	return QRET(-1.0f);
+	return -1.0f;
 }
 
 // vr_meleerules.qc:40
 float VR_MeleeRule_Reach (int m)
 {
-	QCPP_ENTERF(20433, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_MeleeRule_Reach, 3);
 	float r, ternary;
 	int t1 = I(87638); // (read before written on a path: the VM's slot)
 	int os, t0;
@@ -120,13 +134,13 @@ float VR_MeleeRule_Reach (int m)
 	if (QCPP_SEQ(E(m)->classname, QSTR(53660, "monster_dragon")))
 	{
 		// return 250;
-		return QRET(250.0f);
+		return 250.0f;
 	}
 	// if(m.th_melee == tbaby_jump1)
 	if (E(m)->th_melee == G->tbaby_jump1)
 	{
 		// return 120;
-		return QRET(120.0f);
+		return 120.0f;
 	}
 	// if(m.th_vrshove && !m.th_melee)
 	t0 = E(m)->th_vrshove;
@@ -138,7 +152,7 @@ float VR_MeleeRule_Reach (int m)
 	{
 		// return VR_EnemyShove_Reach(m) + 16;
 		t0 = QI(qc::VR_EnemyShove_Reach(m) + 16.0f);
-		return QRET(QF(t0));
+		return QF(t0);
 	}
 	// if(m.vr_ag)
 	if (E(m)->vr_ag != 0.0f)
@@ -163,16 +177,17 @@ float VR_MeleeRule_Reach (int m)
 		// self = os;
 		G->self = os;
 		// return r;
-		return QRET(r);
+		return r;
 	}
 	// return m.vr_melee_reach;
-	return QRET(E(m)->vr_melee_reach);
+	return E(m)->vr_melee_reach;
 }
 
 // vr_meleerules.qc:74
 float VR_MeleeArc_Shown ()
 {
-	QCPP_ENTERF(20434, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_MeleeArc_Shown, 2);
 	float t0;
 	// return cvar_hget(cvarh_vr_enemy_melee_arc_show) || meleeshowfoe(world, -2, '0 0 0', '0 0 0', 0);
 	t0 = qbi::cvar_hget(G->cvarh_vr_enemy_melee_arc_show);
@@ -180,20 +195,21 @@ float VR_MeleeArc_Shown ()
 	{
 		QBUILTIN(qb::meleeshowfoe, G->world, -2.0f, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f), 0.0f);
 	}
-	return QRET(t0 || F(OFS_RETURN));
+	return t0 || F(OFS_RETURN);
 }
 
 // vr_meleerules.qc:80
 void VR_MeleeArc_ShowSwing (int g_, int w)
 {
-	QCPP_ENTERF(20435, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_MeleeArc_ShowSwing, 2);
 	float s, fast, t0;
 	int pair, ternary, ternary_77503;
 	// if(!w || VR_AG_Class(w.weapon) != VR_AG_CLASS_MELEE)
 	if (QCPP_ENOT(w) || qc::VR_AG_Class(E(w)->weapon) != 1.0f)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// entity pair = w == g.vr_ag_prop ? g.vr_ag_prop2 : g.vr_ag_prop;
 	t0 = w == E(g_)->vr_ag_prop;
@@ -225,7 +241,7 @@ void VR_MeleeArc_ShowSwing (int g_, int w)
 		if (ternary_77503)
 		{
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_AGP_Times(g);
 	}
@@ -245,13 +261,13 @@ void VR_MeleeArc_ShowSwing (int g_, int w)
 	// vr_meleearc_swing_fast = vr_meleearc_swing_fast + fast;
 	G->vr_meleearc_swing_fast = G->vr_meleearc_swing_fast + fast;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_meleerules.qc:104
 void VR_MeleeArc_ShowSwings (int g_)
 {
-	QCPP_ENTERF(20436, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_MeleeArc_ShowSwings, 3);
 	float t1 = F(87638); // (read before written on a path: the VM's slot)
 	float t0;
 	// if((g.vr_ag_act != VR_AGP_SWING && g.vr_ag_act != VR_AGP_SAW) || g.health <= 0 || !(g.enemy.flags & FL_CLIENT))
@@ -268,26 +284,25 @@ void VR_MeleeArc_ShowSwings (int g_)
 	if ((t0 || t1) || !(float)((int)E(E(g_)->enemy)->flags & (int)G->FL_CLIENT_))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// VR_MeleeArc_ShowSwing(g, g.vr_ag_prop);
 	qc::VR_MeleeArc_ShowSwing(g_, QI(QF(E(g_)->vr_ag_prop)));
 	// VR_MeleeArc_ShowSwing(g, g.vr_ag_prop2);
 	qc::VR_MeleeArc_ShowSwing(g_, QI(QF(E(g_)->vr_ag_prop2)));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_meleerules.qc:113
 void VR_MeleeArc_ShowLanded (int p)
 {
-	QCPP_ENTERF(20437, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_MeleeArc_ShowLanded, 2);
 	// VR_AG_WeaponLine(p);
 	qc::VR_AG_WeaponLine(p);
 	// meleeshowfoe(p, 6, vr_ag_wb, '0 0 0', -1);
 	QBUILTIN(qb::meleeshowfoe, p, 6.0f, G->vr_ag_wb, glm::vec3(0.0f, 0.0f, 0.0f), -1.0f);
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

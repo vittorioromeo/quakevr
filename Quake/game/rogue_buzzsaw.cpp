@@ -8,6 +8,7 @@
 #include "decls/weapons.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -16,30 +17,12 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int pain_finished = 476;
 constexpr int angles_x = 19;
 constexpr int avelocity_x = 22;
-constexpr int attack_finished = 475;
-constexpr int velocity = 16;
 constexpr int velocity_z = 18;
-constexpr int vr_buzz_next = 2785;
 constexpr int classname = 28;
-constexpr int touch = 42;
 constexpr int targetname = 91;
-constexpr int movetarget = 516;
-constexpr int goalentity = 88;
-constexpr int th_stand = 462;
-constexpr int th_walk = 463;
-constexpr int th_run = 464;
-constexpr int think = 44;
-constexpr int nextthink = 46;
-constexpr int use = 43;
-constexpr int takedamage = 59;
-constexpr int solid = 9;
-constexpr int movetype = 8;
 constexpr int angles_y = 20;
-constexpr int speed = 470;
-constexpr int currentammo = 53;
 } // namespace fld
 namespace qb
 {
@@ -59,6 +42,22 @@ constexpr int objerror = 10;
 constexpr int nextent = 41;
 constexpr int spawn = 13;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int buzzsaw_stand1 = 7117;
+constexpr int buzzsaw_fly = 7118;
+constexpr int buzzsaw_fly1 = 7119;
+constexpr int buzzsaw_touch = 7120;
+constexpr int VR_Buzzsaw_Hit = 7121;
+constexpr int VR_Buzzsaw_Ragdolls = 7122;
+constexpr int VR_Buzzsaw_Frame = 7123;
+constexpr int buzzsaw_use = 7124;
+constexpr int buzzsaw = 7125;
+constexpr int VR_Buzzsaw_Test = 7126;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -67,68 +66,71 @@ namespace qc
 // rogue_buzzsaw.qc:7
 void buzzsaw_stand1 ()
 {
-	QCPP_ENTERF(7117, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::buzzsaw_stand1, 4);
+	const Ent self = game::self ();
 	// void() buzzsaw_stand1 = [ $buzzsaw, buzzsaw_stand1 ]
 	QCPP_STATE(0.0f, G->buzzsaw_stand1);
 	// if(self.pain_finished < time)
-	if (E(G->self)->pain_finished < G->time)
+	if (self->pain_finished < G->time)
 	{
 		// sound(self, CHAN_VOICE, "buzz/buzz1.wav", 0.2, ATTN_NORM);
 		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(62296, "buzz/buzz1.wav"), 0.200000003f, G->TRUE_);
 		// self.pain_finished = time + 1;
-		QSETF(G->self, fld::pain_finished, 378569, G->time + 1.0f);
+		self.set (&qfields::pain_finished, G->time + 1.0f);
 	}
 	// self.angles_x = self.angles_x - 60;
-	QSETF(G->self, fld::angles_x, 378573, E(G->self)->angles.x - 60.0f);
+	QSETF(G->self, fld::angles_x, 378573, self->angles.x - 60.0f);
 	// self.avelocity_x = 60;
 	QSETF(G->self, fld::avelocity_x, 378575, 60.0f);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // rogue_buzzsaw.qc:20
 void buzzsaw_fly ()
 {
-	QCPP_ENTERF(7118, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::buzzsaw_fly, 3);
+	const Ent self = game::self ();
 	glm::vec3 dir;
 	// if(self.pain_finished < time)
-	if (E(G->self)->pain_finished < G->time)
+	if (self->pain_finished < G->time)
 	{
 		// sound(self, CHAN_VOICE, "buzz/buzz1.wav", 0.2, ATTN_NORM);
 		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(62296, "buzz/buzz1.wav"), 0.200000003f, G->TRUE_);
 		// self.pain_finished = time + 1;
-		QSETF(G->self, fld::pain_finished, 378588, G->time + 1.0f);
+		self.set (&qfields::pain_finished, G->time + 1.0f);
 	}
 	// dir = self.goalentity.origin - self.origin;
-	dir = E(E(G->self)->goalentity)->origin - E(G->self)->origin;
+	dir = E(self->goalentity)->origin - self->origin;
 	// dir = normalize(dir);
 	dir = qbi::normalize(dir);
 	// dir = dir * self.speed;
-	dir = dir * E(G->self)->speed;
+	dir = dir * self->speed;
 	// setorigin(self, self.origin + dir);
-	QBUILTIN(qb::setorigin, G->self, E(G->self)->origin + dir);
+	QBUILTIN(qb::setorigin, G->self, self->origin + dir);
 	// self.angles_x = self.angles_x - 60;
-	QSETF(G->self, fld::angles_x, 378606, E(G->self)->angles.x - 60.0f);
+	QSETF(G->self, fld::angles_x, 378606, self->angles.x - 60.0f);
 	// self.avelocity_x = 60;
 	QSETF(G->self, fld::avelocity_x, 378608, 60.0f);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // rogue_buzzsaw.qc:46
 void buzzsaw_fly1 ()
 {
-	QCPP_ENTERF(7119, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::buzzsaw_fly1, 2);
 	// void() buzzsaw_fly1 = [ $bzzrot01, buzzsaw_fly1 ] { buzzsaw_fly(); };
 	QCPP_STATE(1.0f, G->buzzsaw_fly1);
 	QCPP_CALL(378612, 0, qct::buzzsaw_fly);
-	QCPP_LEAVE(); return;
 }
 
 // rogue_buzzsaw.qc:49
 void buzzsaw_touch ()
 {
-	QCPP_ENTERF(7120, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::buzzsaw_touch, 2);
 	float t0;
 	glm::vec3 sprayDir;
 	// if(isragdoll(other))
@@ -136,7 +138,7 @@ void buzzsaw_touch ()
 	if (QI(t0))
 	{
 		// return; // QVR: a ragdoll's parts are cut where they are in the blade (VR_Buzzsaw_Ragdolls below)
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(other.classname == "player" || other.flags & FL_MONSTER)
 	if (QCPP_SEQ(E(G->other)->classname, QSTR(53483, "player")) || (float)((int)E(G->other)->flags & (int)G->FL_MONSTER_))
@@ -147,7 +149,7 @@ void buzzsaw_touch ()
 			// sound(self, CHAN_WEAPON, "buzz/buzz.wav", 1, ATTN_NORM);
 			qc::sound(G->self, G->TRUE_, QSTR(62297, "buzz/buzz.wav"), 1.0f, G->TRUE_);
 			// self.attack_finished = time + 2;
-			QSETF(G->self, fld::attack_finished, 378636, G->time + 2.0f);
+			game::self ().set (&qfields::attack_finished, G->time + 2.0f);
 		}
 		// T_Damage(other, self, self, self.currentammo);
 		qc::T_Damage(G->other, G->self, G->self, E(G->self)->currentammo);
@@ -158,18 +160,18 @@ void buzzsaw_touch ()
 		// SpawnMeatSpray (self.origin, sprayDir);
 		qc::SpawnMeatSpray(E(G->self)->origin, sprayDir);
 		// other.velocity = sprayDir;
-		QSETV3(G->other, fld::velocity, 378653, sprayDir);
+		Ent (G->other).set (&qfields::velocity, sprayDir);
 		// other.velocity_z = 200;
 		QSETF(G->other, fld::velocity_z, 378655, 200.0f);
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // rogue_buzzsaw.qc:91
 float VR_Buzzsaw_Hit (int e, glm::vec3 xAt)
 {
-	QCPP_ENTERF(7121, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Buzzsaw_Hit, 5);
 	float alive, damage, piece;
 	int ternary, ternary_77510, ternary_77511;
 	glm::vec3 vel;
@@ -188,7 +190,7 @@ float VR_Buzzsaw_Hit (int e, glm::vec3 xAt)
 		// sound(self, CHAN_WEAPON, "buzz/buzz.wav", 1, ATTN_NORM);
 		qc::sound(G->self, G->TRUE_, QSTR(62297, "buzz/buzz.wav"), 1.0f, G->TRUE_);
 		// self.attack_finished = time + 2;
-		QSETF(G->self, fld::attack_finished, 378677, G->time + 2.0f);
+		game::self ().set (&qfields::attack_finished, G->time + 2.0f);
 	}
 	// SpawnMeatSpray(xAt, vel * 0.5);
 	qc::SpawnMeatSpray(xAt, vel * 0.5f);
@@ -225,13 +227,14 @@ float VR_Buzzsaw_Hit (int e, glm::vec3 xAt)
 	QBUILTIN(qb::isragdoll, e);
 	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(62298, "buzzsaw: %s (%s) struck at %v on %s for %g: health %g, ragdo..."), QF(E(e)->classname), ternary, xAt, ternary_77510, damage, E(e)->health, F(OFS_RETURN)));
 	// return piece;
-	return QRET(piece);
+	return piece;
 }
 
 // rogue_buzzsaw.qc:113
 void VR_Buzzsaw_Ragdolls ()
 {
-	QCPP_ENTERF(7122, 8);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Buzzsaw_Ragdolls, 8);
 	float t1 = F(86279); // (read before written on a path: the VM's slot)
 	float alive, struck, torso, part, t0;
 	int e;
@@ -244,7 +247,7 @@ void VR_Buzzsaw_Ragdolls ()
 	e = QBUILTINI(qb::ragdollinbox, lo, hi, G->world);
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(e != G->world)) break;
 		// if(e.vr_buzz_next > time || !e.takedamage)
 		t0 = E(e)->vr_buzz_next > G->time;
@@ -259,7 +262,7 @@ void VR_Buzzsaw_Ragdolls ()
 		}
 		else
 		{
-			QSETF(e, fld::vr_buzz_next, 378748, G->time + G->VR_MELEE_RELOAD_FROM_);
+			Ent (e).set (&qfields::vr_buzz_next, G->time + G->VR_MELEE_RELOAD_FROM_);
 			// float alive = e.health > 0;
 			alive = E(e)->health > 0.0f;
 			// float struck = FALSE;
@@ -272,7 +275,7 @@ void VR_Buzzsaw_Ragdolls ()
 			part = QBUILTINF(qb::ragdollboxpart, e, lo, hi, -1.0f);
 			for (;;)
 			{
-				QCPP_LOOP(2);
+				frame.loop (2);
 				t0 = part >= 0.0f;
 				if (QI(t0))
 				{
@@ -333,19 +336,19 @@ void VR_Buzzsaw_Ragdolls ()
 		e = QBUILTINI(qb::ragdollinbox, lo, hi, e);
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // rogue_buzzsaw.qc:155
 void VR_Buzzsaw_Frame ()
 {
-	QCPP_ENTERF(7123, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Buzzsaw_Frame, 1);
 	int oself, saw;
 	// if(!vr_buzzsaws)
 	if (!QI(G->vr_buzzsaws))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// entity oself = self;
 	oself = G->self;
@@ -353,7 +356,7 @@ void VR_Buzzsaw_Frame ()
 	saw = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53699, "buzzsaw"));
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!saw) break;
 		// if(saw.touch == buzzsaw_touch)
 		if (E(saw)->touch == G->buzzsaw_touch)
@@ -369,46 +372,46 @@ void VR_Buzzsaw_Frame ()
 	// self = oself;
 	G->self = oself;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // rogue_buzzsaw.qc:173
 void buzzsaw_use ()
 {
-	QCPP_ENTERF(7124, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::buzzsaw_use, 5);
+	const Ent self = game::self ();
 	// self.touch = buzzsaw_touch;
-	QSETI(G->self, fld::touch, 378836, G->buzzsaw_touch);
+	self.set (&qfields::touch, G->buzzsaw_touch);
 	// if(self.target != NULLSTR)
-	if (QI(QCPP_SNE(E(G->self)->target, I(616))))
+	if (QI(QCPP_SNE(self->target, I(616))))
 	{
 		// self.movetarget = find(world, targetname, self.target);
-		QBUILTIN(qb::find, G->world, fld::targetname, QF(E(G->self)->target));
-		QSETI(G->self, fld::movetarget, 378845, I(OFS_RETURN));
+		QBUILTIN(qb::find, G->world, fld::targetname, QF(self->target));
+		self.set (&qfields::movetarget, I(OFS_RETURN));
 		// self.goalentity = self.movetarget;
-		QSETI(G->self, fld::goalentity, 378848, E(G->self)->movetarget);
+		self.set (&qfields::goalentity, self->movetarget);
 		// self.th_stand =  buzzsaw_fly1;
-		QSETI(G->self, fld::th_stand, 378850, G->buzzsaw_fly1);
+		self.set (&qfields::th_stand, G->buzzsaw_fly1);
 		// self.th_walk = buzzsaw_fly1;
-		QSETI(G->self, fld::th_walk, 378852, G->buzzsaw_fly1);
+		self.set (&qfields::th_walk, G->buzzsaw_fly1);
 		// self.th_run = buzzsaw_fly1;
-		QSETI(G->self, fld::th_run, 378854, G->buzzsaw_fly1);
+		self.set (&qfields::th_run, G->buzzsaw_fly1);
 		// self.think = buzzsaw_fly1;
-		QSETI(G->self, fld::think, 378856, G->buzzsaw_fly1);
+		self.set (&qfields::think, G->buzzsaw_fly1);
 		// self.nextthink = time + 0.1;
-		QSETF(G->self, fld::nextthink, 378859, G->time + 0.100000001f);
+		self.set (&qfields::nextthink, G->time + 0.100000001f);
 		// else
 		// self.nextthink = time + 0.1;
 	}
 	else
 	{
-		QSETF(G->self, fld::nextthink, 378863, G->time + 0.100000001f);
+		self.set (&qfields::nextthink, G->time + 0.100000001f);
 		// self.think = buzzsaw_stand1;
-		QSETI(G->self, fld::think, 378865, G->buzzsaw_stand1);
+		self.set (&qfields::think, G->buzzsaw_stand1);
 		// self.use = SUB_Null;
 	}
-	QSETI(G->self, fld::use, 378867, G->SUB_Null);
+	self.set (&qfields::use, G->SUB_Null);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 /*QUAKED buzzsaw (0 .5 .8) (-18 -18 -18) (18 18 18) Vertical
@@ -429,13 +432,15 @@ It will not damage players until activated.
 // rogue_buzzsaw.qc:209
 void buzzsaw ()
 {
-	QCPP_ENTERF(7125, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::buzzsaw, 5);
+	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/buzzsaw.mdl", "sound/buzz/buzz.wav", "sound/buzz/buzz1.wav", ""), "Rogue")) { return; }
 	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTR(62302, "progs/buzzsaw.mdl"), QSTR(62303, "sound/buzz/buzz.wav"), QSTR(62304, "sound/buzz/buzz1.wav"), QSTR(53425, "")), QSTR(62305, "Rogue"));
 	if (!QI(t0))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// precache_model("progs/buzzsaw.mdl");
 	QBUILTIN(qb::precache_model, QSTR(62302, "progs/buzzsaw.mdl"));
@@ -446,25 +451,25 @@ void buzzsaw ()
 	// setmodel(self, "progs/buzzsaw.mdl");
 	QBUILTIN(qb::setmodel, G->self, QSTR(62302, "progs/buzzsaw.mdl"));
 	// self.takedamage = DAMAGE_NO;
-	QSETF(G->self, fld::takedamage, 378890, 0.0f);
+	self.set (&qfields::takedamage, 0.0f);
 	// self.solid = SOLID_TRIGGER;
-	QSETF(G->self, fld::solid, 378892, G->TRUE_);
+	self.set (&qfields::solid, G->TRUE_);
 	// self.movetype = MOVETYPE_FLY;
-	QSETF(G->self, fld::movetype, 378894, G->AID_LAVA_NAILS_);
+	self.set (&qfields::movetype, G->AID_LAVA_NAILS_);
 	// if(vr_spawn_live)
 	if (G->vr_spawn_live != 0.0f)
 	{
 		// self.angles_y = anglemod(rint(self.angles_y / 90) * 90);
-		QBUILTIN(qb::anglemod, qbi::rint(E(G->self)->angles.y / 90.0f) * 90.0f);
+		QBUILTIN(qb::anglemod, qbi::rint(self->angles.y / 90.0f) * 90.0f);
 		QSETF(G->self, fld::angles_y, 378903, F(OFS_RETURN));
 		// if(self.angles_y >= 359) { self.angles_y = 0; }
-		if (E(G->self)->angles.y >= 359.0f)
+		if (self->angles.y >= 359.0f)
 		{
 			QSETF(G->self, fld::angles_y, 378908, 0.0f);
 		}
 		// if(self.angles_y == 0 || self.angles_y == 180)
 	}
-	if (E(G->self)->angles.y == 0.0f || E(G->self)->angles.y == 180.0f)
+	if (self->angles.y == 0.0f || self->angles.y == 180.0f)
 	{
 		// setsize(self, '-18 0 -18', '18 0 18');
 		QBUILTIN(qb::setsize, G->self, glm::vec3(-18.0f, 0.0f, -18.0f), glm::vec3(18.0f, 0.0f, 18.0f));
@@ -472,7 +477,7 @@ void buzzsaw ()
 	}
 	else
 	{
-		if (E(G->self)->angles.y == 90.0f || E(G->self)->angles.y == 270.0f)
+		if (self->angles.y == 90.0f || self->angles.y == 270.0f)
 		{
 			// setsize(self, '0 -18 -18', '0 18 18');
 			QBUILTIN(qb::setsize, G->self, glm::vec3(0.0f, -18.0f, -18.0f), glm::vec3(0.0f, 18.0f, 18.0f));
@@ -485,44 +490,44 @@ void buzzsaw ()
 			// setorigin(self, self.origin);
 		}
 	}
-	QBUILTIN(qb::setorigin, G->self, E(G->self)->origin);
+	QBUILTIN(qb::setorigin, G->self, self->origin);
 	// if(!self.speed)
-	if (!QI(E(G->self)->speed))
+	if (!QI(self->speed))
 	{
 		// self.speed = 10;
-		QSETF(G->self, fld::speed, 378941, 10.0f);
+		self.set (&qfields::speed, 10.0f);
 	}
 	// if(!self.currentammo)
-	if (!QI(E(G->self)->currentammo))
+	if (!QI(self->currentammo))
 	{
 		// self.currentammo = 10;
-		QSETF(G->self, fld::currentammo, 378945, 10.0f);
+		self.set (&qfields::currentammo, 10.0f);
 	}
 	// self.pain_finished = time + random()*2;
 	t0 = qbi::random() * 2.0f;
-	QSETF(G->self, fld::pain_finished, 378950, G->time + t0);
+	self.set (&qfields::pain_finished, G->time + t0);
 	// vr_buzzsaws = vr_buzzsaws + 1; // QVR: StartFrame looks for ragdolls in its blade (VR_Buzzsaw_Frame)
 	G->vr_buzzsaws = G->vr_buzzsaws + 1.0f;
 	// if(!self.targetname)
-	if (QCPP_SNOT(E(G->self)->targetname))
+	if (QCPP_SNOT(self->targetname))
 	{
 		// self.think = buzzsaw_use;
-		QSETI(G->self, fld::think, 378956, G->buzzsaw_use);
+		self.set (&qfields::think, G->buzzsaw_use);
 		// self.nextthink = time + 0.2;
-		QSETF(G->self, fld::nextthink, 378959, G->time + 0.200000003f);
+		self.set (&qfields::nextthink, G->time + 0.200000003f);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.use = buzzsaw_use;
-	QSETI(G->self, fld::use, 378962, G->buzzsaw_use);
+	self.set (&qfields::use, G->buzzsaw_use);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // rogue_buzzsaw.qc:261
 void VR_Buzzsaw_Test ()
 {
-	QCPP_ENTERF(7126, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Buzzsaw_Test, 4);
 	float bestDist, oldLive, t0, t1;
 	int best, e, saw, oself, ternary;
 	// entity best = world;
@@ -533,7 +538,7 @@ void VR_Buzzsaw_Test ()
 	e = QBUILTINI(qb::nextent, G->world);
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// if(isragdoll(e) && vlen(e.origin - self.origin) < bestDist)
 		t0 = QBUILTINF(qb::isragdoll, e);
@@ -558,12 +563,12 @@ void VR_Buzzsaw_Test ()
 		// dprint("buzzsaw test: no ragdoll\n");
 		QBUILTIN(qb::dprint, QSTR(62320, "buzzsaw test: no ragdoll\n"));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// entity saw = spawn();
 	saw = QBUILTINI(qb::spawn);
 	// saw.classname = "buzzsaw";
-	QSETI(saw, fld::classname, 379000, QSTR(53699, "buzzsaw"));
+	Ent (saw).set (&qfields::classname, QSTR(53699, "buzzsaw"));
 	// saw.angles = '0 0 0';
 	QSETV3(saw, fld::angles_x, 379002, glm::vec3(0.0f, 0.0f, 0.0f));
 	// saw.angles_y = self.angles_y;
@@ -597,7 +602,6 @@ void VR_Buzzsaw_Test ()
 	}
 	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(62321, "buzzsaw test: a buzzsaw at %s's middle %v (%s, health %g)\n"), QF(E(best)->classname), E(best)->origin, ternary, E(best)->health));
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

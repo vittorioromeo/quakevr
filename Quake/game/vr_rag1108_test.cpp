@@ -7,6 +7,7 @@
 #include "decls/vr_melee.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -18,8 +19,6 @@ namespace g
 namespace fld
 {
 constexpr int classname = 28;
-constexpr int health = 48;
-constexpr int vr_kd_until = 1048;
 } // namespace fld
 namespace qb
 {
@@ -34,6 +33,27 @@ constexpr int cvar_set = 49;
 constexpr int isragdoll = 149;
 constexpr int ftos = 23;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_R18_Left = 20850;
+constexpr int VR_R18_Tank = 20851;
+constexpr int VR_R18_RemoveBegin = 20852;
+constexpr int VR_R18_RemoveFrame = 20853;
+constexpr int VR_R18_TankBegin = 20854;
+constexpr int VR_R18_TankCheck = 20855;
+constexpr int VR_R18_TankFrame = 20856;
+constexpr int VR_R18_Corpse = 20857;
+constexpr int VR_R18_Hit = 20858;
+constexpr int VR_R18_GibBegin = 20859;
+constexpr int VR_R18_GibFrame = 20860;
+constexpr int VR_R18_Shove = 20861;
+constexpr int VR_R18_ShoveBegin = 20862;
+constexpr int VR_R18_ShoveFrame = 20863;
+constexpr int VR_Rag1108_TestFrame = 20864;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -42,7 +62,8 @@ namespace qc
 // vr_rag1108_test.qc:27
 float VR_R18_Left (int g_)
 {
-	QCPP_ENTERF(20850, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_R18_Left, 5);
 	float n;
 	int k, w, t;
 	// float n = 0;
@@ -51,7 +72,7 @@ float VR_R18_Left (int g_)
 	k = QBUILTINI(qb::find, G->world, fld::classname, QSTR(58772, "vr_wornpack"));
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!k) break;
 		// if(k.vr_wp_wearer == g) { n = n | 2; }
 		if (E(k)->vr_wp_wearer == g_)
@@ -65,7 +86,7 @@ float VR_R18_Left (int g_)
 	w = QBUILTINI(qb::find, G->world, fld::classname, QSTR(54163, "vr_ag_weapon"));
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!w) break;
 		// if(w.owner == g) { n = n | 4; }
 		if (E(w)->owner == g_)
@@ -79,7 +100,7 @@ float VR_R18_Left (int g_)
 	t = QBUILTINI(qb::find, G->world, fld::classname, QSTR(55117, "vr_fueltank_worn"));
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!t) break;
 		// if(t.owner == g) { n = n | 1; }
 		if (E(t)->owner == g_)
@@ -90,36 +111,38 @@ float VR_R18_Left (int g_)
 		t = QBUILTINI(qb::find, t, fld::classname, QSTR(55117, "vr_fueltank_worn"));
 	}
 	// return n;
-	return QRET(n);
+	return n;
 }
 
 // vr_rag1108_test.qc:45
 int VR_R18_Tank (int g_)
 {
-	QCPP_ENTERF(20851, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_R18_Tank, 4);
 	int t;
 	// for(entity t = find(world, classname, "vr_fueltank_worn"); t; t = find(t, classname, "vr_fueltank_worn"))
 	t = QBUILTINI(qb::find, G->world, fld::classname, QSTR(55117, "vr_fueltank_worn"));
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!t) break;
 		// if(t.owner == g) { return t; }
 		if (E(t)->owner == g_)
 		{
-			return QRET(t);
+			return t;
 		}
 		// }
 		t = QBUILTINI(qb::find, t, fld::classname, QSTR(55117, "vr_fueltank_worn"));
 	}
 	// return world;
-	return QRET(G->world);
+	return G->world;
 }
 
 // vr_rag1108_test.qc:54
 void VR_R18_RemoveBegin (int p)
 {
-	QCPP_ENTERF(20852, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_R18_RemoveBegin, 2);
 	// VR_Test_Begin("rag1108rm");
 	qc::VR_Test_Begin(QSTR(72587, "rag1108rm"));
 	// vr_r18_a = VR_WPT_SpawnKind(p, VR_AM_GRUNT, WID_ADPYRO, -50, 140, TRUE);
@@ -133,13 +156,13 @@ void VR_R18_RemoveBegin (int p)
 	// vr_r18_frames = 0;
 	G->vr_r18_frames = 0.0f;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_rag1108_test.qc:64
 void VR_R18_RemoveFrame (int p)
 {
-	QCPP_ENTERF(20853, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_R18_RemoveFrame, 3);
 	float t1 = F(77507); // (read before written on a path: the VM's slot)
 	float i, items, t0;
 	int body, f, k, f2;
@@ -179,7 +202,7 @@ void VR_R18_RemoveFrame (int p)
 				G->vr_r18_state = 0.0f;
 			}
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// vr_r18_rips = vr_wp_rips;
 		G->vr_r18_rips = G->vr_wp_rips;
@@ -192,7 +215,7 @@ void VR_R18_RemoveFrame (int p)
 		QBUILTIN(qb::sprintf, QSTR(72589, "the toolgun's remover takes the pack, weapon and tank with i..."), F(OFS_RETURN));
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// vr_r18_b.health = 10;
-		QSETF(G->vr_r18_b, fld::health, 705352, 10.0f);
+		Ent (G->vr_r18_b).set (&qfields::health, 10.0f);
 		// T_Damage(vr_r18_b, p, p, 11); // (dies whole: its pack takeable on its back)
 		qc::T_Damage(G->vr_r18_b, p, p, 11.0f);
 		// remove(vr_r18_c); // (a raw remove: the pack's and the weapon's own think take them)
@@ -202,7 +225,7 @@ void VR_R18_RemoveFrame (int p)
 		// vr_r18_frames = 0;
 		G->vr_r18_frames = 0.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_r18_state == 11)
 	if (G->vr_r18_state == 11.0f)
@@ -224,7 +247,7 @@ void VR_R18_RemoveFrame (int p)
 				G->vr_r18_state = 13.0f;
 			}
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_Test_Check(VR_R18_Left(vr_r18_c) == 0, sprintf("a raw remove: its pack, weapon and tank gone by themselves (left %g)",
 		t0 = qc::VR_R18_Left(G->vr_r18_c) == 0.0f;
@@ -243,7 +266,7 @@ void VR_R18_RemoveFrame (int p)
 		// vr_r18_frames = 0;
 		G->vr_r18_frames = 0.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_r18_state == 12)
 	if (G->vr_r18_state == 12.0f)
@@ -255,12 +278,12 @@ void VR_R18_RemoveFrame (int p)
 			i = 0.0f;
 			for (;;)
 			{
-				QCPP_LOOP(2);
+				frame.loop (2);
 				if (!(i < 24.0f)) break;
 				// entity f = spawn();
 				f = QBUILTINI(qb::spawn);
 				// f.classname = "vr_r18_filler";
-				QSETI(f, fld::classname, 705412, QSTR(72593, "vr_r18_filler"));
+				Ent (f).set (&qfields::classname, QSTR(72593, "vr_r18_filler"));
 				// }
 				i = i + 1.0f;
 			}
@@ -269,7 +292,7 @@ void VR_R18_RemoveFrame (int p)
 		if (G->vr_r18_frames < 108.0f)
 		{
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_Test_Check(vr_wp_rips == vr_r18_rips, sprintf("no pack torn off as the edicts were made again (rips %g -> %g)",
 		t0 = G->vr_wp_rips == G->vr_r18_rips;
@@ -282,7 +305,7 @@ void VR_R18_RemoveFrame (int p)
 		k = QBUILTINI(qb::find, G->world, fld::classname, QSTR(58772, "vr_wornpack"));
 		for (;;)
 		{
-			QCPP_LOOP(1);
+			frame.loop (1);
 			if (!k) break;
 			// if(!(k.vr_wp_wearer.flags & FL_MONSTER)) // (the map's own armed ones wear theirs)
 			if (!QI((float)((int)E(E(k)->vr_wp_wearer)->flags & (int)G->FL_MONSTER_)))
@@ -301,10 +324,10 @@ void VR_R18_RemoveFrame (int p)
 		f2 = QBUILTINI(qb::find, G->world, fld::classname, QSTR(72593, "vr_r18_filler"));
 		for (;;)
 		{
-			QCPP_LOOP(1);
+			frame.loop (1);
 			if (!f2) break;
 			// f2.classname = "vr_r18_gone";
-			QSETI(f2, fld::classname, 705458, QSTR(72596, "vr_r18_gone"));
+			Ent (f2).set (&qfields::classname, QSTR(72596, "vr_r18_gone"));
 			// remove(f2);
 			QBUILTIN(qb::remove, f2);
 			// }
@@ -322,13 +345,13 @@ void VR_R18_RemoveFrame (int p)
 		G->vr_r18_state = 0.0f;
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_rag1108_test.qc:151
 void VR_R18_TankBegin (int p)
 {
-	QCPP_ENTERF(20854, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_R18_TankBegin, 2);
 	// VR_Test_Begin("rag1108tank");
 	qc::VR_Test_Begin(QSTR(72597, "rag1108tank"));
 	// vr_r18_a = VR_WPT_SpawnKind(p, VR_AM_GRUNT, WID_ADPYRO, -100, 150, TRUE);
@@ -346,13 +369,13 @@ void VR_R18_TankBegin (int p)
 	// vr_r18_frames = 0;
 	G->vr_r18_frames = 0.0f;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_rag1108_test.qc:164
 void VR_R18_TankCheck (int g_, int what)
 {
-	QCPP_ENTERF(20855, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_R18_TankCheck, 2);
 	float right, off, t0;
 	int t1 = I(87690); // (read before written on a path: the VM's slot)
 	int t;
@@ -365,7 +388,7 @@ void VR_R18_TankCheck (int g_, int what)
 		QBUILTIN(qb::sprintf, QSTR(72598, "%s wears a tank"), what);
 		qc::VR_Test_Check(G->cVR_OffHand, QI(F(OFS_RETURN)));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// makevectors([0, g.angles_y, 0]);
 	QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * E(g_)->angles.y);
@@ -391,13 +414,13 @@ void VR_R18_TankCheck (int g_, int what)
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_rag1108_test.qc:182
 void VR_R18_TankFrame (int)
 {
-	QCPP_ENTERF(20856, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_R18_TankFrame, 3);
 	float all, t0;
 	// vr_r18_frames++;
 	G->vr_r18_frames = G->vr_r18_frames + 1.0f;
@@ -431,13 +454,13 @@ void VR_R18_TankFrame (int)
 		if ((!all) && (G->vr_r18_frames <= 144.0f))
 		{
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(vr_r18_frames < 36)
 		if (G->vr_r18_frames < 36.0f)
 		{
 			// return; // (their packs placed on their drawn backs)
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_R18_TankCheck(vr_r18_a, "a grunt's flamethrower");
 		qc::VR_R18_TankCheck(G->vr_r18_a, QSTR(72601, "a grunt's flamethrower"));
@@ -456,7 +479,7 @@ void VR_R18_TankFrame (int)
 		// vr_r18_frames = 0;
 		G->vr_r18_frames = 0.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_r18_state == 21 && vr_r18_frames >= 4) // (the screenshot taken)
 	if ((G->vr_r18_state == 21.0f) && (G->vr_r18_frames >= 4.0f))
@@ -467,21 +490,22 @@ void VR_R18_TankFrame (int)
 		G->vr_r18_state = 0.0f;
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_rag1108_test.qc:215
 int VR_R18_Corpse (int p, float side)
 {
-	QCPP_ENTERF(20857, 7);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_R18_Corpse, 7);
 	// return VR_WPT_SpawnKind(p, VR_AM_GRUNT, -1, side, 120, FALSE); // (killed whole once it has started: VR_R18_GibFrame)
-	return QRET(qc::VR_WPT_SpawnKind(p, G->cVR_OffHand, -1.0f, side, 120.0f, G->cVR_OffHand));
+	return qc::VR_WPT_SpawnKind(p, G->cVR_OffHand, -1.0f, side, 120.0f, G->cVR_OffHand);
 }
 
 // vr_rag1108_test.qc:221
 void VR_R18_Hit (int p, int g_, float d, float blast)
 {
-	QCPP_ENTERF(20858, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_R18_Hit, 2);
 	float ternary;
 	// VR_Hit_BeginAs(blast ? QVR_HITKIND_SPLASH : QVR_HITKIND_SHOT, FALSE);
 	if (blast != 0.0f)
@@ -498,13 +522,13 @@ void VR_R18_Hit (int p, int g_, float d, float blast)
 	// VR_Hit_End();
 	qc::VR_Hit_End();
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_rag1108_test.qc:228
 void VR_R18_GibBegin (int p)
 {
-	QCPP_ENTERF(20859, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_R18_GibBegin, 2);
 	// VR_Test_Begin("rag1108gib");
 	qc::VR_Test_Begin(QSTR(72606, "rag1108gib"));
 	// cvar_set("vr_corpse_gib_overkill", "50");
@@ -522,13 +546,13 @@ void VR_R18_GibBegin (int p)
 	// vr_r18_frames = 0;
 	G->vr_r18_frames = 0.0f;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_rag1108_test.qc:240
 void VR_R18_GibFrame (int p)
 {
-	QCPP_ENTERF(20860, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_R18_GibFrame, 3);
 	float k, ready, gibbed, i, blasts, t0, t1;
 	int g_, ternary, ternary_77503;
 	// vr_r18_frames++;
@@ -540,7 +564,7 @@ void VR_R18_GibFrame (int p)
 		k = 0.0f;
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			frame.loop (2);
 			if (!(k < 3.0f)) break;
 			// entity g = k == 0 ? vr_r18_a : (k == 1 ? vr_r18_b : vr_r18_c);
 			if (k == 0.0f)
@@ -561,7 +585,7 @@ void VR_R18_GibFrame (int p)
 			}
 			g_ = ternary;
 			// g.health = 10;
-			QSETF(g_, fld::health, 705686, 10.0f);
+			Ent (g_).set (&qfields::health, 10.0f);
 			// T_Damage(g, p, p, 11); // (dies whole)
 			qc::T_Damage(g_, p, p, 11.0f);
 			// }
@@ -598,7 +622,7 @@ void VR_R18_GibFrame (int p)
 			G->vr_r18_state = 0.0f;
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// float gibbed = FALSE;
 	gibbed = 0.0f;
@@ -606,7 +630,7 @@ void VR_R18_GibFrame (int p)
 	i = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(4);
+		frame.loop (4);
 		t1 = !gibbed;
 		if (!((i < 24.0f) && t1)) break;
 		// VR_R18_Hit(p, vr_r18_a, 10, FALSE);
@@ -655,7 +679,7 @@ void VR_R18_GibFrame (int p)
 	// while(!gibbed && blasts < 12)
 	for (;;)
 	{
-		QCPP_LOOP(4);
+		frame.loop (4);
 		if (!((!gibbed) && (blasts < 12.0f))) break;
 		// VR_R18_Hit(p, vr_r18_c, 30, TRUE);
 		qc::VR_R18_Hit(p, G->vr_r18_c, 30.0f, G->TRUE_);
@@ -674,13 +698,13 @@ void VR_R18_GibFrame (int p)
 	// vr_r18_state = 0;
 	G->vr_r18_state = 0.0f;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_rag1108_test.qc:298
 void VR_R18_Shove (int p, int g_, float hand, float push)
 {
-	QCPP_ENTERF(20861, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_R18_Shove, 3);
 	int oldSelf;
 	// makevectors([0, p.angles_y, 0]);
 	QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->angles.y);
@@ -693,13 +717,13 @@ void VR_R18_Shove (int p, int g_, float hand, float push)
 	// self = oldSelf;
 	G->self = oldSelf;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_rag1108_test.qc:307
 void VR_R18_ShoveBegin (int p)
 {
-	QCPP_ENTERF(20862, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_R18_ShoveBegin, 2);
 	// VR_Test_Begin("rag1108shove");
 	qc::VR_Test_Begin(QSTR(72615, "rag1108shove"));
 	// vr_r18_old = cvar_hget(cvarh_vr_ragdoll_active_getup);
@@ -715,13 +739,13 @@ void VR_R18_ShoveBegin (int p)
 	// vr_r18_n = vr_kd_getup_shoves;
 	G->vr_r18_n = G->vr_kd_getup_shoves;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_rag1108_test.qc:318
 void VR_R18_ShoveFrame (int p)
 {
-	QCPP_ENTERF(20863, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_R18_ShoveFrame, 4);
 	float ternary_77503, before, ternary_77505, ternary_77506, t0, t1;
 	int g_, tb, ternary, ternary_77507;
 	// vr_r18_frames++;
@@ -754,13 +778,13 @@ void VR_R18_ShoveFrame (int p)
 		// VR_Test_Check(VR_Knockdown_Start(g), "knocked down");
 		qc::VR_Test_Check(qc::VR_Knockdown_Start(g_), QSTR(58549, "knocked down"));
 		// g.vr_kd_until = time + 0.5;
-		QSETF(g_, fld::vr_kd_until, 705900, G->time + 0.5f);
+		Ent (g_).set (&qfields::vr_kd_until, G->time + 0.5f);
 		// vr_r18_state = 41;
 		G->vr_r18_state = 41.0f;
 		// vr_r18_frames = 0;
 		G->vr_r18_frames = 0.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_r18_state == 41 || vr_r18_state == 43)
 	t1 = G->vr_r18_state == 43.0f;
@@ -791,7 +815,7 @@ void VR_R18_ShoveFrame (int p)
 				G->vr_r18_state = 49.0f;
 			}
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// vr_r18_n++;
 		G->vr_r18_n = G->vr_r18_n + 1.0f;
@@ -807,7 +831,7 @@ void VR_R18_ShoveFrame (int p)
 		if (G->vr_r18_n < ternary_77503)
 		{
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// float before = vr_kd_getup_shoves;
 		before = G->vr_kd_getup_shoves;
@@ -844,7 +868,7 @@ void VR_R18_ShoveFrame (int p)
 			QBUILTIN(qb::sprintf, QSTR(72618, "a two-hand shove early in its rise: back down (how %g, knock..."), G->vr_kd_getup_shove_how, E(g_)->vr_knockdown, E(g_)->vr_kd_rise);
 			qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 			// g.vr_kd_until = time + 0.5;
-			QSETF(g_, fld::vr_kd_until, 705979, G->time + 0.5f);
+			Ent (g_).set (&qfields::vr_kd_until, G->time + 0.5f);
 			// vr_r18_state = 43;
 			G->vr_r18_state = 43.0f;
 			// else
@@ -870,7 +894,7 @@ void VR_R18_ShoveFrame (int p)
 		}
 		G->vr_r18_frames = 0.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_r18_state == 44)
 	if (G->vr_r18_state == 44.0f)
@@ -884,7 +908,7 @@ void VR_R18_ShoveFrame (int p)
 		// vr_r18_frames = 0;
 		G->vr_r18_frames = 0.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_r18_state == 45 && vr_r18_frames >= 3)
 	t1 = G->vr_r18_frames >= 3.0f;
@@ -893,11 +917,11 @@ void VR_R18_ShoveFrame (int p)
 		// VR_Knockdown_Start(vr_r18_b);
 		qc::VR_Knockdown_Start(G->vr_r18_b);
 		// vr_r18_b.vr_kd_until = time + 0.5;
-		QSETF(G->vr_r18_b, fld::vr_kd_until, 706027, G->time + 0.5f);
+		Ent (G->vr_r18_b).set (&qfields::vr_kd_until, G->time + 0.5f);
 		// vr_r18_state = 46;
 		G->vr_r18_state = 46.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_r18_state == 46)
 	if (G->vr_r18_state == 46.0f)
@@ -906,7 +930,7 @@ void VR_R18_ShoveFrame (int p)
 		if (E(G->vr_r18_b)->vr_knockdown != 2.0f)
 		{
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_R18_Shove(p, vr_r18_b, -1, 1);
 		qc::VR_R18_Shove(p, G->vr_r18_b, -1.0f, 1.0f);
@@ -935,13 +959,13 @@ void VR_R18_ShoveFrame (int p)
 		G->vr_r18_state = 0.0f;
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_rag1108_test.qc:410
 void VR_Rag1108_TestFrame ()
 {
-	QCPP_ENTERF(20864, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Rag1108_TestFrame, 4);
 	float request;
 	int p;
 	// entity p = VR_Player();
@@ -950,7 +974,7 @@ void VR_Rag1108_TestFrame ()
 	if (!p)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_r18_state == 0)
 	if (G->vr_r18_state == 0.0f)
@@ -961,7 +985,7 @@ void VR_Rag1108_TestFrame ()
 		if (!QI(request))
 		{
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// cvar_set("vr_rag1108_test", "0");
 		QBUILTIN(qb::cvar_set, QSTR(52841, "vr_rag1108_test"), QSTR(53525, "0"));
@@ -1000,7 +1024,7 @@ void VR_Rag1108_TestFrame ()
 			qc::VR_R18_ShoveBegin(p);
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_r18_state >= 10 && vr_r18_state < 20)
 	if ((G->vr_r18_state >= 10.0f) && (G->vr_r18_state < 20.0f))
@@ -1008,7 +1032,7 @@ void VR_Rag1108_TestFrame ()
 		// VR_R18_RemoveFrame(p);
 		qc::VR_R18_RemoveFrame(p);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(vr_r18_state >= 20 && vr_r18_state < 30)
 	if ((G->vr_r18_state >= 20.0f) && (G->vr_r18_state < 30.0f))
@@ -1016,7 +1040,7 @@ void VR_Rag1108_TestFrame ()
 		// VR_R18_TankFrame(p);
 		qc::VR_R18_TankFrame(p);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(vr_r18_state >= 30 && vr_r18_state < 40)
 	if ((G->vr_r18_state >= 30.0f) && (G->vr_r18_state < 40.0f))
@@ -1024,7 +1048,7 @@ void VR_Rag1108_TestFrame ()
 		// VR_R18_GibFrame(p);
 		qc::VR_R18_GibFrame(p);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(vr_r18_state >= 40 && vr_r18_state < 50)
 	if ((G->vr_r18_state >= 40.0f) && (G->vr_r18_state < 50.0f))
@@ -1033,7 +1057,6 @@ void VR_Rag1108_TestFrame ()
 		qc::VR_R18_ShoveFrame(p);
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

@@ -8,6 +8,7 @@
 #include "decls/weapons.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -19,13 +20,6 @@ namespace g
 namespace fld
 {
 constexpr int classname = 28;
-constexpr int velocity = 16;
-constexpr int angles = 19;
-constexpr int v_angle = 70;
-constexpr int fixangle = 69;
-constexpr int ammo_shells = 54;
-constexpr int ammo_nails = 55;
-constexpr int health = 48;
 } // namespace fld
 namespace qb
 {
@@ -41,6 +35,21 @@ constexpr int cvar_set = 49;
 constexpr int vectoyaw = 12;
 constexpr int isragdoll = 149;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_FBT_Dist = 4533;
+constexpr int VR_FBT_Gun = 4534;
+constexpr int VR_FBT_Name = 4535;
+constexpr int VR_FBT_To = 4536;
+constexpr int VR_FBT_Finish = 4537;
+constexpr int VR_FBT_Mid = 4538;
+constexpr int VR_FBT_Stand = 4539;
+constexpr int VR_FBT_Begin = 4540;
+constexpr int VR_FlatBloodTest_Frame = 4541;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -49,7 +58,8 @@ namespace qc
 // vr_flatblood_test.qc:42
 float VR_FBT_Dist (float xCase)
 {
-	QCPP_ENTERF(4533, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_FBT_Dist, 2);
 	float d, ternary, ternary_77502, t0;
 	// float d = xCase - floor(xCase / 4) * 4;
 	t0 = qbi::floor(xCase / 4.0f) * 4.0f;
@@ -63,7 +73,7 @@ float VR_FBT_Dist (float xCase)
 		if (d == 0.0f)
 		{
 			ternary = 30.0f;
-			return QRET(ternary);
+			return ternary;
 		}
 		if (d == 1.0f)
 		{
@@ -74,7 +84,7 @@ float VR_FBT_Dist (float xCase)
 			ternary_77502 = 4.0f;
 		}
 		ternary = ternary_77502;
-		return QRET(ternary);
+		return ternary;
 	}
 	// if(xCase >= VR_FBT_CROUCH)
 	if (xCase >= G->IID_NAILS_)
@@ -82,44 +92,44 @@ float VR_FBT_Dist (float xCase)
 		// if(d == 0) { return 20; }
 		if (d == 0.0f)
 		{
-			return QRET(20.0f);
+			return 20.0f;
 		}
 		// if(d == 1) { return 12; }
 		if (d == 1.0f)
 		{
-			return QRET(12.0f);
+			return 12.0f;
 		}
 		// if(d == 2) { return 6; }
 		if (d == 2.0f)
 		{
-			return QRET(6.0f);
+			return 6.0f;
 		}
 		// return 3;
-		return QRET(3.0f);
+		return 3.0f;
 	}
 	// if(d == 0) { return 60; }
 	if (d == 0.0f)
 	{
-		return QRET(60.0f);
+		return 60.0f;
 	}
 	// if(d == 1) { return 30; }
 	if (d == 1.0f)
 	{
-		return QRET(30.0f);
+		return 30.0f;
 	}
 	// if(d == 2) { return 12; }
 	if (d == 2.0f)
 	{
-		return QRET(12.0f);
+		return 12.0f;
 	}
 	// return 4;
-	return QRET(4.0f);
+	return 4.0f;
 }
 
 // vr_flatblood_test.qc:64
 float VR_FBT_Gun (float xCase)
 {
-	QCPP_ENTERF(4534, 2);
+	const FnFrame frame (fnum::VR_FBT_Gun, 2);
 	float g_, t0, t1;
 	// float g = floor(xCase / 4) - floor(xCase / 12) * 3;
 	t0 = qbi::floor(xCase / 4.0f);
@@ -128,21 +138,22 @@ float VR_FBT_Gun (float xCase)
 	// if(g == 0) { return WID_SHOTGUN; }
 	if (g_ == 0.0f)
 	{
-		return QRET(4.0f);
+		return 4.0f;
 	}
 	// if(g == 1) { return WID_SUPER_SHOTGUN; }
 	if (g_ == 1.0f)
 	{
-		return QRET(5.0f);
+		return 5.0f;
 	}
 	// return WID_NAILGUN;
-	return QRET(6.0f);
+	return 6.0f;
 }
 
 // vr_flatblood_test.qc:72
 int VR_FBT_Name (float xCase)
 {
-	QCPP_ENTERF(4535, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_FBT_Name, 2);
 	float g_;
 	int ternary, ternary_77502, ternary_77503, ternary_77504;
 	// float g = VR_FBT_Gun(xCase);
@@ -152,7 +163,7 @@ int VR_FBT_Name (float xCase)
 	{
 		// return sprintf("crouched by a corpse, a limb popped, %g units", VR_FBT_Dist(xCase));
 		F(OFS_RETURN) = qc::VR_FBT_Dist(xCase);
-		return QRET(QBUILTINI(qb::sprintf, QSTR(60774, "crouched by a corpse, a limb popped, %g units"), F(OFS_RETURN)));
+		return QBUILTINI(qb::sprintf, QSTR(60774, "crouched by a corpse, a limb popped, %g units"), F(OFS_RETURN));
 	}
 	// return sprintf("%s, %s, %g units", xCase < 12 ? "a live grunt" : (xCase >= VR_FBT_CROUCH ? "crouched over a corpse ragdoll" : "a corpse ragdoll"),
 	if (xCase < 12.0f)
@@ -189,25 +200,26 @@ int VR_FBT_Name (float xCase)
 		ternary_77503 = ternary_77504;
 	}
 	F(OFS_RETURN) = qc::VR_FBT_Dist(xCase);
-	return QRET(QBUILTINI(qb::sprintf, QSTR(60775, "%s, %s, %g units"), ternary, ternary_77503, F(OFS_RETURN)));
+	return QBUILTINI(qb::sprintf, QSTR(60775, "%s, %s, %g units"), ternary, ternary_77503, F(OFS_RETURN));
 }
 
 // vr_flatblood_test.qc:83
 void VR_FBT_To (float xS)
 {
-	QCPP_ENTERF(4536, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_FBT_To, 3);
 	// vr_fbt_s = xS;
 	G->vr_fbt_s = xS;
 	// vr_fbt_frames = 0;
 	G->vr_fbt_frames = 0.0f;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_flatblood_test.qc:89
 void VR_FBT_Finish ()
 {
-	QCPP_ENTERF(4537, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_FBT_Finish, 4);
 	int ternary;
 	bool t0;
 	// localcmd(VR_FlatPlay(VR_Player()) ? "-attack\n-flatcrouch\n" : "vr_mock_button main trigger 0\nvr_mock_hand_aim main off\nvr_mock_hand_to_absolute 0\n");
@@ -238,21 +250,22 @@ void VR_FBT_Finish ()
 	// localcmd("vr_blood_emitters\n"); // (pcopt E: the blood by emitter after the verdict; its last line "blood emitters: made")
 	QBUILTIN(qb::localcmd, QSTR(60781, "vr_blood_emitters\n"));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_flatblood_test.qc:103
 glm::vec3 VR_FBT_Mid ()
 {
-	QCPP_ENTERF(4538, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_FBT_Mid, 5);
 	// return (vr_fbt_m.absmin + vr_fbt_m.absmax) * 0.5;
-	return QRET((E(G->vr_fbt_m)->absmin + E(G->vr_fbt_m)->absmax) * 0.5f);
+	return (E(G->vr_fbt_m)->absmin + E(G->vr_fbt_m)->absmax) * 0.5f;
 }
 
 // vr_flatblood_test.qc:110
 void VR_FBT_Stand (int p, float xDist)
 {
-	QCPP_ENTERF(4539, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_FBT_Stand, 1);
 	float ternary_77516;
 	glm::vec3 mid, onBone, onLimb, ternary, at, eye, a, v0;
 	// vector mid = VR_FBT_Mid();
@@ -297,7 +310,7 @@ void VR_FBT_Stand (int p, float xDist)
 	// setorigin(p, at);
 	QBUILTIN(qb::setorigin, p, at);
 	// p.velocity = '0 0 0';
-	QSETV3(p, fld::velocity, 330891, glm::vec3(0.0f, 0.0f, 0.0f));
+	Ent (p).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// vector eye = VRGetHeadPos(p);
 	eye = qc::VRGetHeadPos(p);
 	// if(vr_fbt_case < 12)
@@ -313,19 +326,19 @@ void VR_FBT_Stand (int p, float xDist)
 	// a_x = -a_x;
 	a.x = 0.0f - a.x;
 	// p.angles = a;
-	QSETV3(p, fld::angles, 330907, a);
+	Ent (p).set (&qfields::angles, a);
 	// p.v_angle = a;
-	QSETV3(p, fld::v_angle, 330909, a);
+	Ent (p).set (&qfields::v_angle, a);
 	// p.fixangle = TRUE;
-	QSETF(p, fld::fixangle, 330911, G->TRUE_);
+	Ent (p).set (&qfields::fixangle, G->TRUE_);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_flatblood_test.qc:140
 void VR_FBT_Begin (int p)
 {
-	QCPP_ENTERF(4540, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_FBT_Begin, 3);
 	float t0, t1, t2;
 	// VR_Test_BeginFlags("flatblood", VR_TEST_LOUD);
 	qc::VR_Test_BeginFlags(QSTR(60782, "flatblood"), G->TRUE_);
@@ -359,13 +372,13 @@ void VR_FBT_Begin (int p)
 	// VR_FBT_To(0);
 	qc::VR_FBT_To(0.0f);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_flatblood_test.qc:158
 void VR_FlatBloodTest_Frame ()
 {
-	QCPP_ENTERF(4541, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_FlatBloodTest_Frame, 4);
 	float ask, corpse, ternary, ternary_77507, crouch, ternary_77509, ternary_77513, g_, sent, made, drawn, d, tick, popped, fmade, fdrawn, t0, t1;
 	int p, oldself;
 	glm::vec3 mid, way, eye, eye2, across, v0;
@@ -380,7 +393,7 @@ void VR_FlatBloodTest_Frame ()
 		if ((!ask) || QCPP_ENOT(p))
 		{
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// cvar_set("vr_flatblood_test", "0");
 		QBUILTIN(qb::cvar_set, QSTR(52278, "vr_flatblood_test"), QSTR(53525, "0"));
@@ -397,7 +410,7 @@ void VR_FlatBloodTest_Frame ()
 				// vr_fbt_case = VR_FBT_POP;
 				G->vr_fbt_case = G->SVC_FOUNDSECRET_;
 				// return;
-				QCPP_LEAVE(); return;
+				return;
 			}
 			// else if(ask == 4)
 			if (ask == 4.0f)
@@ -405,7 +418,7 @@ void VR_FlatBloodTest_Frame ()
 				// vr_fbt_quick = 3; // (4: the grunt's shotgun shots, a picture of each)
 				G->vr_fbt_quick = 3.0f;
 				// return;
-				QCPP_LEAVE(); return;
+				return;
 			}
 			// else if(ask >= 2)
 			if (ask >= 2.0f)
@@ -417,7 +430,7 @@ void VR_FlatBloodTest_Frame ()
 			}
 			// return;
 		}
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// vr_fbt_frames = vr_fbt_frames + 1;
 	G->vr_fbt_frames = G->vr_fbt_frames + 1.0f;
@@ -431,7 +444,7 @@ void VR_FlatBloodTest_Frame ()
 		// VR_FBT_Finish();
 		qc::VR_FBT_Finish();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// entity oldself = self;
 	oldself = G->self;
@@ -454,7 +467,7 @@ void VR_FlatBloodTest_Frame ()
 			// VR_FBT_Finish();
 			qc::VR_FBT_Finish();
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(vr_fbt_m != world)
 		if (G->vr_fbt_m != G->world)
@@ -476,7 +489,7 @@ void VR_FlatBloodTest_Frame ()
 			// VR_FBT_Finish();
 			qc::VR_FBT_Finish();
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// self = p;
 		G->self = p;
@@ -487,9 +500,9 @@ void VR_FlatBloodTest_Frame ()
 		F(OFS_RETURN) = qc::VR_FBT_Gun(G->vr_fbt_case);
 		qc::VRGiveEntWeapon(p, G->TRUE_, F(OFS_RETURN), 0.0f, 50.0f);
 		// p.ammo_shells = 100;
-		QSETF(p, fld::ammo_shells, 331055, 100.0f);
+		Ent (p).set (&qfields::ammo_shells, 100.0f);
 		// p.ammo_nails = 200;
-		QSETF(p, fld::ammo_nails, 331057, 200.0f);
+		Ent (p).set (&qfields::ammo_nails, 200.0f);
 		// W_SetCurrentAmmoFor(cVR_MainHand);
 		qc::W_SetCurrentAmmoFor(G->TRUE_);
 		// self = oldself;
@@ -497,7 +510,7 @@ void VR_FlatBloodTest_Frame ()
 		// VR_FBT_To(1);
 		qc::VR_FBT_To(1.0f);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_fbt_s == 1) // its spawn done (a few frames); a corpse killed whole and let settle
 	if (G->vr_fbt_s == 1.0f)
@@ -506,17 +519,17 @@ void VR_FlatBloodTest_Frame ()
 		if (G->vr_fbt_frames < 10.0f)
 		{
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(!corpse)
 		if (!QI(corpse))
 		{
 			// vr_fbt_m.health = 100000;
-			QSETF(G->vr_fbt_m, fld::health, 331071, 100000.0f);
+			Ent (G->vr_fbt_m).set (&qfields::health, 100000.0f);
 			// VR_FBT_To(3);
 			qc::VR_FBT_To(3.0f);
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// T_Damage(vr_fbt_m, world, p, vr_fbt_m.health + 1);
 		qc::T_Damage(G->vr_fbt_m, G->world, p, E(G->vr_fbt_m)->health + 1.0f);
@@ -527,7 +540,7 @@ void VR_FlatBloodTest_Frame ()
 		// VR_FBT_To(2);
 		qc::VR_FBT_To(2.0f);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_fbt_s == 2) // the corpse settling: its middle still for 36 frames
 	if (G->vr_fbt_s == 2.0f)
@@ -556,7 +569,7 @@ void VR_FlatBloodTest_Frame ()
 			qc::VR_FBT_To(3.0f);
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_fbt_s == 3) // he stands there, the view on it; the hands settle onto the view (36 frames: the flat hand's lag)
 	if (G->vr_fbt_s == 3.0f)
@@ -595,7 +608,7 @@ void VR_FlatBloodTest_Frame ()
 			// setorigin(vr_fbt_m, vr_fbt_last); // (kept where it stood: it turns to him, it doesn't walk)
 			QBUILTIN(qb::setorigin, G->vr_fbt_m, G->vr_fbt_last);
 			// vr_fbt_m.velocity = '0 0 0';
-			QSETV3(G->vr_fbt_m, fld::velocity, 331144, glm::vec3(0.0f, 0.0f, 0.0f));
+			Ent (G->vr_fbt_m).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		}
 		// if(!VR_FlatPlay(p))
 		t0 = qc::VR_FlatPlay(p);
@@ -620,10 +633,10 @@ void VR_FlatBloodTest_Frame ()
 		if (G->vr_fbt_frames < ternary_77513)
 		{
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// p.fixangle = FALSE;
-		QSETF(p, fld::fixangle, 331176, 0.0f);
+		Ent (p).set (&qfields::fixangle, 0.0f);
 		// vr_fbt_sent0 = vr_blood_sent;
 		G->vr_fbt_sent0 = G->vr_blood_sent;
 		// vr_fbt_tally0 = cvar_hget(cvarh_vr_blood_tally);
@@ -649,7 +662,7 @@ void VR_FlatBloodTest_Frame ()
 				// VR_FBT_To(7); // (7: shot with the shotgun at the limb, a tap a second until it pops)
 				qc::VR_FBT_To(7.0f);
 				// return;
-				QCPP_LEAVE(); return;
+				return;
 			}
 			// vr_gore_test_only = vr_fbt_m;
 			G->vr_gore_test_only = G->vr_fbt_m;
@@ -658,7 +671,7 @@ void VR_FlatBloodTest_Frame ()
 			// VR_FBT_To(6);
 			qc::VR_FBT_To(6.0f);
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(VR_FlatPlay(p))
 		t0 = qc::VR_FlatPlay(p) != 0.0f;
@@ -669,7 +682,7 @@ void VR_FlatBloodTest_Frame ()
 			// VR_FBT_To(4);
 			qc::VR_FBT_To(4.0f);
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// self = p;
 		G->self = p;
@@ -695,7 +708,7 @@ void VR_FlatBloodTest_Frame ()
 		// VR_FBT_To(5);
 		qc::VR_FBT_To(5.0f);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_fbt_s == 4) // the shot: a tap (one frame of +attack: one shot, the counts its own), then a nail's flight and
 	if (G->vr_fbt_s == 4.0f)
@@ -709,7 +722,7 @@ void VR_FlatBloodTest_Frame ()
 			qc::VR_FBT_To(5.0f);
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_fbt_s == 5)
 	if (G->vr_fbt_s == 5.0f)
@@ -727,7 +740,7 @@ void VR_FlatBloodTest_Frame ()
 		if (G->vr_fbt_frames < 18.0f)
 		{
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// float sent = vr_blood_sent - vr_fbt_sent0;
 		sent = G->vr_blood_sent - G->vr_fbt_sent0;
@@ -842,7 +855,7 @@ void VR_FlatBloodTest_Frame ()
 		// VR_FBT_To(0);
 		qc::VR_FBT_To(0.0f);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_fbt_s == 7) // vr_flatblood_test 7: the shotgun at the limb, a tap every 36 frames until it pops (8 at most)
 	if (G->vr_fbt_s == 7.0f)
@@ -858,7 +871,7 @@ void VR_FlatBloodTest_Frame ()
 			// VR_FBT_To(6);
 			qc::VR_FBT_To(6.0f);
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// float tick = vr_fbt_frames - floor(vr_fbt_frames / 36) * 36;
 		t0 = qbi::floor(G->vr_fbt_frames / 36.0f) * 36.0f;
@@ -880,7 +893,7 @@ void VR_FlatBloodTest_Frame ()
 				// VR_FBT_To(0);
 				qc::VR_FBT_To(0.0f);
 				// return;
-				QCPP_LEAVE(); return;
+				return;
 			}
 			// vr_fbt_shots = vr_fbt_shots + 1;
 			G->vr_fbt_shots = G->vr_fbt_shots + 1.0f;
@@ -894,7 +907,7 @@ void VR_FlatBloodTest_Frame ()
 			QBUILTIN(qb::localcmd, QSTR(58720, "-attack\n"));
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_fbt_s == 6) // the limb popped: its fountain's blood, he still (frames 6-36 after it: the pop's own burst before)
 	if (G->vr_fbt_s == 6.0f)
@@ -932,7 +945,7 @@ void VR_FlatBloodTest_Frame ()
 		if (G->vr_fbt_frames < 36.0f)
 		{
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// float popped = vr_limb_pops - vr_fbt_pops0;
 		popped = G->vr_limb_pops - G->vr_fbt_pops0;
@@ -970,10 +983,9 @@ void VR_FlatBloodTest_Frame ()
 		// VR_FBT_To(0);
 		qc::VR_FBT_To(0.0f);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

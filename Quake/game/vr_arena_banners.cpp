@@ -4,6 +4,7 @@
 #include "decls/vr_arena.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -13,7 +14,6 @@ namespace g
 namespace fld
 {
 constexpr int classname = 28;
-constexpr int ar_banner_h = 4256;
 } // namespace fld
 namespace qb
 {
@@ -27,6 +27,18 @@ constexpr int worldtext_hsetangles = 249;
 constexpr int worldtext_hsethalign = 259;
 constexpr int worldtext_hsetscale = 260;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_ARENA_BannerSeconds = 20751;
+constexpr int VR_ARENA_BannerShow = 20752;
+constexpr int VR_ARENA_BannerValue = 20753;
+constexpr int VR_ARENA_BannerText = 20754;
+constexpr int VR_ARENA_BannerFrame = 20755;
+constexpr int info_arena_banner = 20756;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -35,12 +47,13 @@ namespace qc
 // vr_arena_banners.qc:39
 float VR_ARENA_BannerSeconds ()
 {
-	QCPP_ENTERF(20751, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_ARENA_BannerSeconds, 2);
 	float ternary;
 	// if(ar_run_at <= 0) { return 0; }
 	if (G->ar_run_at <= 0.0f)
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// return floor((ar_run_end > 0 ? ar_run_end : time) - ar_run_at);
 	if (G->ar_run_end > 0.0f)
@@ -51,54 +64,56 @@ float VR_ARENA_BannerSeconds ()
 	{
 		ternary = G->time;
 	}
-	return QRET(qbi::floor(ternary - G->ar_run_at));
+	return qbi::floor(ternary - G->ar_run_at);
 }
 
 // vr_arena_banners.qc:46
 float VR_ARENA_BannerShow ()
 {
-	QCPP_ENTERF(20752, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_ARENA_BannerShow, 2);
 	float ternary, t0;
 	// if(ar_down) { return AR_BANNER_SHOW_FELL; }
 	if (G->ar_down != 0.0f)
 	{
-		return QRET(3.0f);
+		return 3.0f;
 	}
 	// if(ar_preset_over) { return AR_BANNER_SHOW_CLEAR; }
 	if (G->ar_preset_over != 0.0f)
 	{
-		return QRET(4.0f);
+		return 4.0f;
 	}
 	// if(ar_mgr.think == VR_ARK_HoldThink) { return AR_BANNER_SHOW_PERK; }
 	if (E(G->ar_mgr)->think == G->VR_ARK_HoldThink)
 	{
-		return QRET(2.0f);
+		return 2.0f;
 	}
 	// return VR_ARENA_Between() ? AR_BANNER_SHOW_NEXT : AR_BANNER_SHOW_FOES;
 	t0 = qc::VR_ARENA_Between() != 0.0f;
 	if (QI(t0))
 	{
 		ternary = 1.0f;
-		return QRET(ternary);
+		return ternary;
 	}
 	ternary = 0.0f;
-	return QRET(ternary);
+	return ternary;
 }
 
 // vr_arena_banners.qc:56
 float VR_ARENA_BannerValue (float xShow)
 {
-	QCPP_ENTERF(20753, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_ARENA_BannerValue, 2);
 	float t;
 	// if(xShow == AR_BANNER_SHOW_FOES) { return ar_foes_left; }
 	if (xShow == 0.0f)
 	{
-		return QRET(G->ar_foes_left);
+		return G->ar_foes_left;
 	}
 	// if(xShow != AR_BANNER_SHOW_NEXT) { return 0; }
 	if (xShow != 1.0f)
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// float t = max(ar_mgr.nextthink - time, 0);
 	t = qbi::max_(E(G->ar_mgr)->nextthink - G->time, 0.0f);
@@ -113,13 +128,14 @@ float VR_ARENA_BannerValue (float xShow)
 		t = t + G->ar_count;
 	}
 	// return ceil(t);
-	return QRET(qbi::ceil(t));
+	return qbi::ceil(t);
 }
 
 // vr_arena_banners.qc:67
 int VR_ARENA_BannerText ()
 {
-	QCPP_ENTERF(20754, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_ARENA_BannerText, 1);
 	float show, ternary, t0;
 	// float show = VR_ARENA_BannerShow();
 	show = qc::VR_ARENA_BannerShow();
@@ -135,13 +151,14 @@ int VR_ARENA_BannerText ()
 	}
 	t0 = qc::VR_ARENA_BannerValue(show);
 	F(OFS_RETURN) = qc::VR_ARENA_BannerSeconds();
-	return QRET(QBUILTINI(qb::sprintf, QSTR(72401, "{arena:%.0f %.0f %.0f %.0f %.0f %.0f %.0f}"), G->ar_wave, ternary, show, t0, G->ar_plan_n, F(OFS_RETURN), G->ar_score));
+	return QBUILTINI(qb::sprintf, QSTR(72401, "{arena:%.0f %.0f %.0f %.0f %.0f %.0f %.0f}"), G->ar_wave, ternary, show, t0, G->ar_plan_n, F(OFS_RETURN), G->ar_score);
 }
 
 // vr_arena_banners.qc:75
 void VR_ARENA_BannerFrame ()
 {
-	QCPP_ENTERF(20755, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_ARENA_BannerFrame, 2);
 	float t1 = F(87669); // (read before written on a path: the VM's slot)
 	float t2 = F(87679); // (read before written on a path: the VM's slot)
 	float on, ternary, show, value, secs, t0;
@@ -149,7 +166,7 @@ void VR_ARENA_BannerFrame ()
 	// if(ar_banner_n <= 0) { return; }
 	if (G->ar_banner_n <= 0.0f)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(ar_down || ar_preset_over) { if(ar_run_end <= 0) { ar_run_end = time; } }
 	if (G->ar_down || G->ar_preset_over)
@@ -200,7 +217,7 @@ void VR_ARENA_BannerFrame ()
 	if (t0 && t1)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// ar_bn_on = on;
 	G->ar_bn_on = on;
@@ -232,7 +249,7 @@ void VR_ARENA_BannerFrame ()
 	// while(e)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// worldtext_hsettext(e.ar_banner_h, text);
 		QBUILTIN(qb::worldtext_hsettext, E(e)->ar_banner_h, text);
@@ -241,7 +258,6 @@ void VR_ARENA_BannerFrame ()
 	}
 	// }
 	// }
-	QCPP_LEAVE(); return;
 }
 
 /*QUAKED info_arena_banner (0 .8 .8) (-16 -16 -16) (16 16 16)
@@ -253,37 +269,38 @@ running here it does nothing.
 // vr_arena_banners.qc:115
 void info_arena_banner ()
 {
-	QCPP_ENTERF(20756, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::info_arena_banner, 1);
+	const Ent self = game::self ();
 	float ternary;
 	// if(!ar_mgr) { remove(self); return; }
 	if (!G->ar_mgr)
 	{
 		QBUILTIN(qb::remove, G->self);
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.ar_banner_h = worldtext_hmake();
 	QBUILTIN(qb::worldtext_hmake);
-	QSETF(G->self, fld::ar_banner_h, 697317, F(OFS_RETURN));
+	self.set (&qfields::ar_banner_h, F(OFS_RETURN));
 	// worldtext_hsetpos(self.ar_banner_h, self.origin);
-	QBUILTIN(qb::worldtext_hsetpos, E(G->self)->ar_banner_h, E(G->self)->origin);
+	QBUILTIN(qb::worldtext_hsetpos, self->ar_banner_h, self->origin);
 	// worldtext_hsetangles(self.ar_banner_h, self.angles + '0 180 0');
-	QBUILTIN(qb::worldtext_hsetangles, E(G->self)->ar_banner_h, E(G->self)->angles + glm::vec3(0.0f, 180.0f, 0.0f));
+	QBUILTIN(qb::worldtext_hsetangles, self->ar_banner_h, self->angles + glm::vec3(0.0f, 180.0f, 0.0f));
 	// worldtext_hsethalign(self.ar_banner_h, 1);
-	QBUILTIN(qb::worldtext_hsethalign, E(G->self)->ar_banner_h, 1.0f);
+	QBUILTIN(qb::worldtext_hsethalign, self->ar_banner_h, 1.0f);
 	// worldtext_hsetscale(self.ar_banner_h, self.worldtext_scale != 0 ? self.worldtext_scale : AR_BANNER_SCALE);
-	if (E(G->self)->worldtext_scale != 0.0f)
+	if (self->worldtext_scale != 0.0f)
 	{
-		ternary = E(G->self)->worldtext_scale;
+		ternary = self->worldtext_scale;
 	}
 	else
 	{
 		ternary = 2.20000005f;
 	}
-	QBUILTIN(qb::worldtext_hsetscale, E(G->self)->ar_banner_h, ternary);
+	QBUILTIN(qb::worldtext_hsetscale, self->ar_banner_h, ternary);
 	// ar_banner_n = ar_banner_n + 1;
 	G->ar_banner_n = G->ar_banner_n + 1.0f;
 	// }
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

@@ -7,6 +7,7 @@
 #include "decls/vr_armedgrunt.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -24,9 +25,6 @@ constexpr int e3_took = 40270;
 } // namespace g
 namespace fld
 {
-constexpr int classname = 28;
-constexpr int vr_kdt_bump = 2915;
-constexpr int velocity = 16;
 } // namespace fld
 namespace qb
 {
@@ -39,6 +37,19 @@ constexpr int remove = 14;
 constexpr int ftos = 23;
 constexpr int cvar_set = 49;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_E3_Spawn = 21064;
+constexpr int VR_E3_Clear = 21065;
+constexpr int VR_E3_Thresholds = 21066;
+constexpr int VR_E3_Watch = 21067;
+constexpr int VR_E3_Begin = 21068;
+constexpr int VR_E3_Over = 21069;
+constexpr int VR_E3_Frame = 21070;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -338,7 +349,8 @@ void ArraySet_e3_n (float indexs___, float value___)
 // vr_elite3_test.qc:29
 void VR_E3_Spawn ()
 {
-	QCPP_ENTERF(21064, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_E3_Spawn, 6);
 	// vr_att_dist = 200;
 	G->vr_att_dist = 200.0f;
 	// e3_ents[0] = VR_ATT_Spawn(0, WID_SHOTGUN, -70, 0);
@@ -366,13 +378,13 @@ void VR_E3_Spawn ()
 	G->e3_took[1] = 0.0f;
 	G->e3_took[0] = 0.0f;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_elite3_test.qc:39
 void VR_E3_Clear ()
 {
-	QCPP_ENTERF(21065, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_E3_Clear, 2);
 	// VR_AGT_Remove(e3_ents[0]);
 	I(OFS_PARM0) = G->e3_ents[0];
 	QCPP_CALL(724418, 1, qct::VR_AGT_Remove);
@@ -383,13 +395,13 @@ void VR_E3_Clear ()
 	G->e3_ents[1] = G->world;
 	G->e3_ents[0] = G->world;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_elite3_test.qc:47
 void VR_E3_Thresholds ()
 {
-	QCPP_ENTERF(21066, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_E3_Thresholds, 4);
 	float steady, getup, recover, tier, speed, elite, t0, t1, t2;
 	int n, e, body;
 	// entity n = e3_ents[0];
@@ -443,7 +455,7 @@ void VR_E3_Thresholds ()
 	// entity body = spawn();
 	body = QBUILTINI(qb::spawn);
 	// body.classname = "elite3_body";
-	QSETI(body, fld::classname, 724506, QSTR(73216, "elite3_body"));
+	Ent (body).set (&qfields::classname, QSTR(73216, "elite3_body"));
 	// setorigin(body, n.origin + '0 0 40');
 	QBUILTIN(qb::setorigin, body, E(n)->origin + glm::vec3(0.0f, 0.0f, 40.0f));
 	// VR_KdTrig_Class(n, 80);
@@ -457,8 +469,8 @@ void VR_E3_Thresholds ()
 	// makevectors('0 1 0' * vr_agt_player.angles_y);
 	QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * E(G->vr_agt_player)->angles.y);
 	// n.vr_kdt_bump = e.vr_kdt_bump = 0;
-	QSETF(e, fld::vr_kdt_bump, 724530, 0.0f);
-	QSETF(n, fld::vr_kdt_bump, 724532, 0.0f);
+	Ent (e).set (&qfields::vr_kdt_bump, 0.0f);
+	Ent (n).set (&qfields::vr_kdt_bump, 0.0f);
 	// VR_KdTrig_BodyHit(n, body, 80, v_forward * speed);
 	qc::VR_KdTrig_BodyHit(n, body, 80.0f, G->v_forward * speed);
 	// setorigin(body, e.origin + '0 0 40');
@@ -491,13 +503,13 @@ void VR_E3_Thresholds ()
 	F(OFS_RETURN) = qc::VR_ATT_Near(elite * recover, 1.0f);
 	qc::VR_AGT_Check(QI(t0), F(OFS_RETURN));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_elite3_test.qc:85
 void VR_E3_Watch (float i)
 {
-	QCPP_ENTERF(21067, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_E3_Watch, 2);
 	float t0, t1;
 	int g_;
 	// entity g = e3_ents[i];
@@ -507,7 +519,7 @@ void VR_E3_Watch (float i)
 	if (t0 || (g_ == G->world))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(e3_case == 2 && g.vr_kd_rise && !e3_rose[i])
 	t1 = E(g_)->vr_kd_rise;
@@ -540,13 +552,13 @@ void VR_E3_Watch (float i)
 	}
 	qc::ArraySet_e3_took(i, G->time - G->e3_t0);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_elite3_test.qc:111
 void VR_E3_Begin ()
 {
-	QCPP_ENTERF(21068, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_E3_Begin, 3);
 	float t1 = F(87717); // (read before written on a path: the VM's slot)
 	float i, t0;
 	int g_;
@@ -558,7 +570,7 @@ void VR_E3_Begin ()
 	i = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(i < 2.0f)) break;
 		// entity g = e3_ents[i];
 		g_ = (qc::ArrayGet_e3_ents(i), I(OFS_RETURN));
@@ -566,7 +578,7 @@ void VR_E3_Begin ()
 		if (G->e3_case == 1.0f)
 		{
 			// g.velocity = v_forward * 300 + '0 0 60'; // (a two-hand shove's: VR_Push)
-			QSETV3(g_, fld::velocity, 724653, (G->v_forward * 300.0f) + glm::vec3(0.0f, 0.0f, 60.0f));
+			Ent (g_).set (&qfields::velocity, (G->v_forward * 300.0f) + glm::vec3(0.0f, 0.0f, 60.0f));
 			// if(!VR_Knockdown_Stagger(g, v_forward, 1, 1) || !g.vr_kd_stagger)
 			t0 = !qc::VR_Knockdown_Stagger(g_, G->v_forward, 1.0f, 1.0f);
 			if (!QI(t0))
@@ -593,19 +605,19 @@ void VR_E3_Begin ()
 		i = i + 1.0f;
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_elite3_test.qc:134
 void VR_E3_Over ()
 {
-	QCPP_ENTERF(21069, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_E3_Over, 1);
 	float i, want, ternary, rise0, rise1, ternary_77504, ternary_77505, t0, t1, t2;
 	// for(i = 0; i < 2; i++)
 	i = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(i < 2.0f)) break;
 		// if(e3_n[i] > 0)
 		t0 = (qc::ArrayGet_e3_n(i), F(OFS_RETURN)) > 0.0f;
@@ -650,7 +662,7 @@ void VR_E3_Over ()
 		}
 		qc::VR_AGT_Check(QI(t1), float(t0 && t2));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// want = 1 / cvar_hget(cvarh_vr_elite_getup);
 	want = 1.0f / qbi::cvar_hget(G->cvarh_vr_elite_getup);
@@ -696,13 +708,13 @@ void VR_E3_Over ()
 	t0 = t0 && t2;
 	qc::VR_AGT_Check(QI(t1), float(t0 && (G->e3_sum[1] < G->e3_sum[0])));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_elite3_test.qc:163
 void VR_E3_Frame ()
 {
-	QCPP_ENTERF(21070, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_E3_Frame, 4);
 	float i, timedOut, t0, t2;
 	int ternary, ternary_77502, ternary_77503, ternary_77504;
 	// if(e3_frames == 0 && e3_case == 0)
@@ -732,7 +744,7 @@ void VR_E3_Frame ()
 		// VR_E3_Spawn();
 		qc::VR_E3_Spawn();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(e3_case == 0)
 	if (G->e3_case == 0.0f)
@@ -750,7 +762,7 @@ void VR_E3_Frame ()
 			G->e3_frames = 0.0f;
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(e3_frames == 3)
 	if (G->e3_frames == 3.0f)
@@ -768,13 +780,13 @@ void VR_E3_Frame ()
 		// VR_E3_Begin();
 		qc::VR_E3_Begin();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(e3_frames < 3)
 	if (G->e3_frames < 3.0f)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// VR_E3_Watch(0);
 	qc::VR_E3_Watch(0.0f);
@@ -786,13 +798,13 @@ void VR_E3_Frame ()
 	if ((!(G->e3_done[0] && G->e3_done[1])) && (!timedOut))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// for(i = 0; i < 2; i++)
 	i = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(i < 2.0f)) break;
 		// i ? "elite" : "ordinary", e3_done[i] == 1 ? "up" : e3_done[i] == 2 ? "fell" : "still going", e3_took[i], e3_rose[i],
 		if (i != 0.0f)
@@ -850,7 +862,7 @@ void VR_E3_Frame ()
 	i = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(i < 2.0f)) break;
 		// if(e3_done[i] == 1)
 		t0 = (qc::ArrayGet_e3_done(i), F(OFS_RETURN)) == 1.0f;
@@ -883,7 +895,7 @@ void VR_E3_Frame ()
 	if (G->e3_trial < G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// VR_E3_Over();
 	qc::VR_E3_Over();
@@ -902,7 +914,7 @@ void VR_E3_Frame ()
 		// e3_case = 2;
 		G->e3_case = 2.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// cvar_set("vr_knockdown_time_min", ftos(e3_keep_min));
 	QBUILTIN(qb::ftos, G->e3_keep_min);
@@ -915,7 +927,6 @@ void VR_E3_Frame ()
 	// cvar_set("vr_agrunt_test", "0");
 	QBUILTIN(qb::cvar_set, QSTR(51441, "vr_agrunt_test"), QSTR(53525, "0"));
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

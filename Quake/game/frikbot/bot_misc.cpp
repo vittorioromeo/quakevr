@@ -4,6 +4,7 @@
 #include "decls/frikbot.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -12,16 +13,8 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int b_num = 2977;
-constexpr int b_pants = 2968;
-constexpr int b_shirt = 2967;
 constexpr int netname = 74;
-constexpr int button2 = 67;
-constexpr int button0 = 65;
-constexpr int keys = 2963;
-constexpr int b_chattime = 2978;
 constexpr int classname = 28;
-constexpr int ishuman = 347;
 } // namespace fld
 namespace qb
 {
@@ -31,6 +24,23 @@ constexpr int pointcontents = 36;
 constexpr int anglemod = 283;
 constexpr int vectoangles = 44;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int BotName = 9566;
+constexpr int PickARandomName = 9567;
+constexpr int bot_start_topic = 9568;
+constexpr int bot_chat = 9569;
+constexpr int KickABot = 9570;
+constexpr int realorigin = 9571;
+constexpr int fisible = 9572;
+constexpr int wisible = 9573;
+constexpr int sisible = 9574;
+constexpr int angcomp = 9575;
+constexpr int fov = 9576;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -39,178 +49,181 @@ namespace qc
 // frikbot/bot_misc.qc:54
 int BotName (float r)
 {
-	QCPP_ENTERF(9566, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::BotName, 4);
+	const Ent self = game::self ();
 	// self.b_num = r;
-	QSETF(G->self, fld::b_num, 434075, r);
+	self.set (&qfields::b_num, r);
 	// if(r == 1)
 	if (r == 1.0f)
 	{
 		// self.b_pants = 11;
-		QSETF(G->self, fld::b_pants, 434079, 11.0f);
+		self.set (&qfields::b_pants, 11.0f);
 		// self.b_shirt = 0;
-		QSETF(G->self, fld::b_shirt, 434081, 0.0f);
+		self.set (&qfields::b_shirt, 0.0f);
 		// return "Vincent";
-		return QRET(QSTR(64045, "Vincent"));
+		return QSTR(64045, "Vincent");
 	}
 	// else if(r == 2)
 	if (r == 2.0f)
 	{
 		// self.b_pants = 1;
-		QSETF(G->self, fld::b_pants, 434086, 1.0f);
+		self.set (&qfields::b_pants, 1.0f);
 		// self.b_shirt = 3;
-		QSETF(G->self, fld::b_shirt, 434088, 3.0f);
+		self.set (&qfields::b_shirt, 3.0f);
 		// return "Bishop";
-		return QRET(QSTR(64046, "Bishop"));
+		return QSTR(64046, "Bishop");
 	}
 	// else if(r == 3)
 	if (r == 3.0f)
 	{
 		// self.b_pants = 13;
-		QSETF(G->self, fld::b_pants, 434093, 13.0f);
+		self.set (&qfields::b_pants, 13.0f);
 		// self.b_shirt = 2;
-		QSETF(G->self, fld::b_shirt, 434095, 2.0f);
+		self.set (&qfields::b_shirt, 2.0f);
 		// return "Nomad";
-		return QRET(QSTR(64047, "Nomad"));
+		return QSTR(64047, "Nomad");
 	}
 	// else if(r == 4)
 	if (r == 4.0f)
 	{
 		// self.b_pants = 7;
-		QSETF(G->self, fld::b_pants, 434100, 7.0f);
+		self.set (&qfields::b_pants, 7.0f);
 		// self.b_shirt = 6;
-		QSETF(G->self, fld::b_shirt, 434102, 6.0f);
+		self.set (&qfields::b_shirt, 6.0f);
 		// return "Hudson";
-		return QRET(QSTR(64048, "Hudson"));
+		return QSTR(64048, "Hudson");
 	}
 	// else if(r == 5)
 	if (r == 5.0f)
 	{
 		// self.b_pants = 12;
-		QSETF(G->self, fld::b_pants, 434107, 12.0f);
+		self.set (&qfields::b_pants, 12.0f);
 		// self.b_shirt = 6;
-		QSETF(G->self, fld::b_shirt, 434109, 6.0f);
+		self.set (&qfields::b_shirt, 6.0f);
 		// return "Lore";
-		return QRET(QSTR(64049, "Lore"));
+		return QSTR(64049, "Lore");
 	}
 	// else if(r == 6)
 	if (r == 6.0f)
 	{
 		// self.b_pants = 4;
-		QSETF(G->self, fld::b_pants, 434114, 4.0f);
+		self.set (&qfields::b_pants, 4.0f);
 		// self.b_shirt = 4;
-		QSETF(G->self, fld::b_shirt, 434116, 4.0f);
+		self.set (&qfields::b_shirt, 4.0f);
 		// return "Servo";
-		return QRET(QSTR(64050, "Servo"));
+		return QSTR(64050, "Servo");
 	}
 	// else if(r == 7)
 	if (r == 7.0f)
 	{
 		// self.b_pants = 2;
-		QSETF(G->self, fld::b_pants, 434121, 2.0f);
+		self.set (&qfields::b_pants, 2.0f);
 		// self.b_shirt = 5;
-		QSETF(G->self, fld::b_shirt, 434123, 5.0f);
+		self.set (&qfields::b_shirt, 5.0f);
 		// return "Gort";
-		return QRET(QSTR(64051, "Gort"));
+		return QSTR(64051, "Gort");
 	}
 	// else if(r == 8)
 	if (r == 8.0f)
 	{
 		// self.b_pants = 10;
-		QSETF(G->self, fld::b_pants, 434128, 10.0f);
+		self.set (&qfields::b_pants, 10.0f);
 		// self.b_shirt = 3;
-		QSETF(G->self, fld::b_shirt, 434130, 3.0f);
+		self.set (&qfields::b_shirt, 3.0f);
 		// return "Kryten";
-		return QRET(QSTR(64052, "Kryten"));
+		return QSTR(64052, "Kryten");
 	}
 	// else if(r == 9)
 	if (r == 9.0f)
 	{
 		// self.b_pants = 9;
-		QSETF(G->self, fld::b_pants, 434135, 9.0f);
+		self.set (&qfields::b_pants, 9.0f);
 		// self.b_shirt = 4;
-		QSETF(G->self, fld::b_shirt, 434137, 4.0f);
+		self.set (&qfields::b_shirt, 4.0f);
 		// return "Pimp Bot";
-		return QRET(QSTR(64053, "Pimp Bot"));
+		return QSTR(64053, "Pimp Bot");
 	}
 	// else if(r == 10)
 	if (r == 10.0f)
 	{
 		// self.b_pants = 4;
-		QSETF(G->self, fld::b_pants, 434142, 4.0f);
+		self.set (&qfields::b_pants, 4.0f);
 		// self.b_shirt = 7;
-		QSETF(G->self, fld::b_shirt, 434144, 7.0f);
+		self.set (&qfields::b_shirt, 7.0f);
 		// return "Max";
-		return QRET(QSTR(64054, "Max"));
+		return QSTR(64054, "Max");
 	}
 	// else if(r == 11)
 	if (r == 11.0f)
 	{
 		// self.b_pants = 3;
-		QSETF(G->self, fld::b_pants, 434149, 3.0f);
+		self.set (&qfields::b_pants, 3.0f);
 		// self.b_shirt = 11;
-		QSETF(G->self, fld::b_shirt, 434151, 11.0f);
+		self.set (&qfields::b_shirt, 11.0f);
 		// return "Marvin";
-		return QRET(QSTR(64055, "Marvin"));
+		return QSTR(64055, "Marvin");
 	}
 	// else if(r == 12)
 	if (r == 12.0f)
 	{
 		// self.b_pants = 13;
-		QSETF(G->self, fld::b_pants, 434156, 13.0f);
+		self.set (&qfields::b_pants, 13.0f);
 		// self.b_shirt = 12;
-		QSETF(G->self, fld::b_shirt, 434158, 12.0f);
+		self.set (&qfields::b_shirt, 12.0f);
 		// return "Erwin";
-		return QRET(QSTR(64056, "Erwin"));
+		return QSTR(64056, "Erwin");
 	}
 	// else if(r == 13)
 	if (r == 13.0f)
 	{
 		// self.b_pants = 11;
-		QSETF(G->self, fld::b_pants, 434163, 11.0f);
+		self.set (&qfields::b_pants, 11.0f);
 		// self.b_shirt = 2;
-		QSETF(G->self, fld::b_shirt, 434165, 2.0f);
+		self.set (&qfields::b_shirt, 2.0f);
 		// return "FrikBot";
-		return QRET(QSTR(64057, "FrikBot"));
+		return QSTR(64057, "FrikBot");
 	}
 	// else if(r == 14)
 	if (r == 14.0f)
 	{
 		// self.b_pants = 0;
-		QSETF(G->self, fld::b_pants, 434170, 0.0f);
+		self.set (&qfields::b_pants, 0.0f);
 		// self.b_shirt = 2;
-		QSETF(G->self, fld::b_shirt, 434172, 2.0f);
+		self.set (&qfields::b_shirt, 2.0f);
 		// return "Krosis";
-		return QRET(QSTR(64058, "Krosis"));
+		return QSTR(64058, "Krosis");
 	}
 	// else if(r == 15)
 	if (r == 15.0f)
 	{
 		// self.b_pants = 8;
-		QSETF(G->self, fld::b_pants, 434177, 8.0f);
+		self.set (&qfields::b_pants, 8.0f);
 		// self.b_shirt = 9;
-		QSETF(G->self, fld::b_shirt, 434179, 9.0f);
+		self.set (&qfields::b_shirt, 9.0f);
 		// return "Gypsy";
-		return QRET(QSTR(64059, "Gypsy"));
+		return QSTR(64059, "Gypsy");
 	}
 	// self.b_pants = 5;
-	QSETF(G->self, fld::b_pants, 434182, 5.0f);
+	self.set (&qfields::b_pants, 5.0f);
 	// self.b_shirt = 10;
-	QSETF(G->self, fld::b_shirt, 434184, 10.0f);
+	self.set (&qfields::b_shirt, 10.0f);
 	// return "Hal";
-	return QRET(QSTR(64060, "Hal"));
+	return QSTR(64060, "Hal");
 }
 
 // frikbot/bot_misc.qc:154
 int PickARandomName ()
 {
-	QCPP_ENTERF(9567, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::PickARandomName, 2);
 	float y, test;
 	int h, t;
 	// if(bot_count > 16)
 	if (G->bot_count > 16.0f)
 	{
 		// return "player";
-		return QRET(QSTR(53483, "player"));
+		return QSTR(53483, "player");
 	}
 	// string h = "Random";
 	h = QSTR(64061, "Random");
@@ -219,7 +232,7 @@ int PickARandomName ()
 	// while(y)
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(y != 0.0f)) break;
 		// test = ceil(random() * 16);
 		test = qbi::ceil(qbi::random() * 16.0f);
@@ -234,13 +247,14 @@ int PickARandomName ()
 	}
 	// }
 	// return h;
-	return QRET(h);
+	return h;
 }
 
 // frikbot/bot_misc.qc:200
 void bot_start_topic (float tpic)
 {
-	QCPP_ENTERF(9568, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::bot_start_topic, 1);
 	bool t0;
 	// if(random() < 0.2)
 	t0 = qbi::random() < 0.200000003f;
@@ -251,43 +265,44 @@ void bot_start_topic (float tpic)
 		// b_originator = self;
 		G->b_originator = G->self;
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// b_topic = 0;
 	G->b_topic = 0.0f;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // frikbot/bot_misc.qc:211
 void bot_chat ()
 {
-	QCPP_ENTERF(9569, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::bot_chat, 3);
+	const Ent self = game::self ();
 	float r, t0;
 	// if(b_options & OPT_NOCHAT)
 	if ((float)((int)G->b_options & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// r = ceil (random() * 6);
 	r = qbi::ceil(qbi::random() * 6.0f);
 	// if(self.b_chattime > time)
-	if (E(G->self)->b_chattime > G->time)
+	if (self->b_chattime > G->time)
 	{
 		// if(self.b_skill < 2)
-		if (E(G->self)->b_skill < 2.0f)
+		if (self->b_skill < 2.0f)
 		{
 			// self.keys = self.button0 = self.button2 = 0;
-			QSETF(G->self, fld::button2, 434233, 0.0f);
-			QSETF(G->self, fld::button0, 434235, 0.0f);
-			QSETF(G->self, fld::keys, 434237, 0.0f);
+			self.set (&qfields::button2, 0.0f);
+			self.set (&qfields::button0, 0.0f);
+			self.set (&qfields::keys, 0.0f);
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(self.b_chattime)
-	if (E(G->self)->b_chattime != 0.0f)
+	if (self->b_chattime != 0.0f)
 	{
 		// if(b_topic == 1)
 		switch (qcpp_case(G->b_topic))
@@ -794,9 +809,9 @@ void bot_chat ()
 			}
 			break;
 		}
-		QSETF(G->self, fld::b_chattime, 434627, 0.0f);
+		self.set (&qfields::b_chattime, 0.0f);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(b_topic)
 	if (G->b_topic != 0.0f)
@@ -811,34 +826,34 @@ void bot_chat ()
 				// if(b_topic <= 7)
 				if (!(G->b_topic <= 7.0f)) goto s434648;
 				// self.b_chattime = time + 2;
-				QSETF(G->self, fld::b_chattime, 434640, G->time + 2.0f);
+				self.set (&qfields::b_chattime, G->time + 2.0f);
 				// };
-				QCPP_LEAVE(); return;
+				return;
 			}
 			// if(b_topic >= 7)
 			if (G->b_topic >= 7.0f)
 			{
 				// self.b_chattime = time + 2;
-				QSETF(G->self, fld::b_chattime, 434646, G->time + 2.0f);
+				self.set (&qfields::b_chattime, G->time + 2.0f);
 			}
 			// };
 		}
 	}
 s434648:
-	QCPP_LEAVE(); return;
 }
 
 // frikbot/bot_misc.qc:535
 void KickABot ()
 {
-	QCPP_ENTERF(9570, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::KickABot, 4);
 	int ty;
 	// ty = find(world, classname, "player");
 	ty = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// while (ty != world)
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(ty != G->world)) break;
 		// if(!(ty.ishuman))
 		if (!QI(E(ty)->ishuman))
@@ -846,7 +861,7 @@ void KickABot ()
 			// BotDisconnect(ty);
 			qc::BotDisconnect(ty);
 			// ty.ishuman = TRUE;
-			QSETF(ty, fld::ishuman, 434660, G->TRUE_);
+			Ent (ty).set (&qfields::ishuman, G->TRUE_);
 			// ty = world;
 			ty = G->world;
 			// else
@@ -857,27 +872,28 @@ void KickABot ()
 	}
 	// }
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // frikbot/bot_misc.qc:565
 glm::vec3 realorigin (int ent)
 {
-	QCPP_ENTERF(9571, 5);
+	const FnFrame frame (fnum::realorigin, 5);
 	// return (ent.absmin + ent.absmax) * 0.5;
-	return QRET((E(ent)->absmin + E(ent)->absmax) * 0.5f);
+	return (E(ent)->absmin + E(ent)->absmax) * 0.5f;
 }
 
 // frikbot/bot_misc.qc:582
 float fisible (int targ)
 {
-	QCPP_ENTERF(9572, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::fisible, 2);
+	const Ent self = game::self ();
 	float thruwater, pc1, pc2;
 	glm::vec3 org, spot1;
 	// vector org = realorigin(targ);
 	org = qc::realorigin(targ);
 	// vector spot1 = self.origin + self.view_ofs;
-	spot1 = E(G->self)->origin + E(G->self)->view_ofs;
+	spot1 = self->origin + self->view_ofs;
 	// if(targ.solid == SOLID_BSP)
 	if (E(targ)->solid == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
@@ -887,16 +903,16 @@ float fisible (int targ)
 		if (G->trace_ent == targ)
 		{
 			// return TRUE;
-			return QRET(G->TRUE_);
+			return G->TRUE_;
 		}
 		// else if(trace_fraction == 1)
 		if (G->trace_fraction == 1.0f)
 		{
 			// return TRUE;
-			return QRET(G->TRUE_);
+			return G->TRUE_;
 		}
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// float pc1 = pointcontents(org);
 	pc1 = QBUILTINF(qb::pointcontents, org);
@@ -914,7 +930,7 @@ float fisible (int targ)
 		if (pc1 == G->CONTENT_LAVA_)
 		{
 			// return FALSE;
-			return QRET(0.0f);
+			return 0.0f;
 		}
 		// thruwater = TRUE;
 		thruwater = G->TRUE_;
@@ -936,7 +952,7 @@ float fisible (int targ)
 				if (!QI(thruwater))
 				{
 					// return FALSE;
-					return QRET(0.0f);
+					return 0.0f;
 				}
 				// if(trace_ent == targ)
 			}
@@ -944,16 +960,16 @@ float fisible (int targ)
 		if (G->trace_ent == targ)
 		{
 			// return TRUE;
-			return QRET(G->TRUE_);
+			return G->TRUE_;
 		}
 		// else if(trace_fraction == 1)
 		if (G->trace_fraction == 1.0f)
 		{
 			// return TRUE;
-			return QRET(G->TRUE_);
+			return G->TRUE_;
 		}
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if(pc2 != pc1)
 	if (pc2 != pc1)
@@ -970,7 +986,7 @@ float fisible (int targ)
 				if (!QI(thruwater))
 				{
 					// return FALSE;
-					return QRET(0.0f);
+					return 0.0f;
 				}
 				// if(trace_ent == targ)
 			}
@@ -978,16 +994,16 @@ float fisible (int targ)
 		if (G->trace_ent == targ)
 		{
 			// return TRUE;
-			return QRET(G->TRUE_);
+			return G->TRUE_;
 		}
 		// else if(trace_fraction == 1)
 		if (G->trace_fraction == 1.0f)
 		{
 			// return TRUE;
-			return QRET(G->TRUE_);
+			return G->TRUE_;
 		}
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// traceline (spot1, org, TRUE, self);
 s434759:
@@ -996,13 +1012,13 @@ s434759:
 	if (G->trace_ent == targ)
 	{
 		// return TRUE;
-		return QRET(G->TRUE_);
+		return G->TRUE_;
 	}
 	// else if(trace_fraction == 1)
 	if (G->trace_fraction == 1.0f)
 	{
 		// return TRUE;
-		return QRET(G->TRUE_);
+		return G->TRUE_;
 	}
 	// traceline (spot1, org + targ.maxs, TRUE, self);
 	QBUILTIN(qb::traceline, spot1, org + E(targ)->maxs, G->TRUE_, G->self);
@@ -1010,13 +1026,13 @@ s434759:
 	if (G->trace_ent == targ)
 	{
 		// return TRUE;
-		return QRET(G->TRUE_);
+		return G->TRUE_;
 	}
 	// else if(trace_fraction == 1)
 	if (G->trace_fraction == 1.0f)
 	{
 		// return TRUE;
-		return QRET(G->TRUE_);
+		return G->TRUE_;
 	}
 	// traceline (spot1, org + targ.mins, TRUE, self);
 	QBUILTIN(qb::traceline, spot1, org + E(targ)->mins, G->TRUE_, G->self);
@@ -1024,22 +1040,23 @@ s434759:
 	if (G->trace_ent == targ)
 	{
 		// return TRUE;
-		return QRET(G->TRUE_);
+		return G->TRUE_;
 	}
 	// else if(trace_fraction == 1)
 	if (G->trace_fraction == 1.0f)
 	{
 		// return TRUE;
-		return QRET(G->TRUE_);
+		return G->TRUE_;
 	}
 	// return FALSE;
-	return QRET(0.0f);
+	return 0.0f;
 }
 
 // frikbot/bot_misc.qc:677
 float wisible (int targ1, int targ2)
 {
-	QCPP_ENTERF(9573, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::wisible, 3);
 	int ignore;
 	glm::vec3 spot1, spot2;
 	// spot1 = targ1.origin;
@@ -1050,7 +1067,7 @@ float wisible (int targ1, int targ2)
 	ignore = G->self;
 	// traceline (spot1, spot2, TRUE, ignore);
 s434802:
-	QCPP_LOOP(5);
+	frame.loop (5);
 	QBUILTIN(qb::traceline, spot1, spot2, G->TRUE_, ignore);
 	// spot1 = realorigin(trace_ent);
 	spot1 = qc::realorigin(G->trace_ent);
@@ -1062,38 +1079,41 @@ s434802:
 	if (qveq(G->trace_endpos, spot2))
 	{
 		// return TRUE;
-		return QRET(G->TRUE_);
+		return G->TRUE_;
 	}
 	// return FALSE;
-	return QRET(0.0f);
+	return 0.0f;
 }
 
 // frikbot/bot_misc.qc:710
 float sisible (int targ)
 {
-	QCPP_ENTERF(9574, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::sisible, 5);
+	const Ent self = game::self ();
 	// traceline(self.origin, targ.origin, TRUE, self);
-	QBUILTIN(qb::traceline, E(G->self)->origin, E(targ)->origin, G->TRUE_, G->self);
+	QBUILTIN(qb::traceline, self->origin, E(targ)->origin, G->TRUE_, G->self);
 	// if(trace_ent == targ)
 	if (G->trace_ent == targ)
 	{
 		// return TRUE;
-		return QRET(G->TRUE_);
+		return G->TRUE_;
 	}
 	// else if(trace_fraction == 1)
 	if (G->trace_fraction == 1.0f)
 	{
 		// return TRUE;
-		return QRET(G->TRUE_);
+		return G->TRUE_;
 	}
 	// return FALSE;
-	return QRET(0.0f);
+	return 0.0f;
 }
 
 // frikbot/bot_misc.qc:731
 float angcomp (float y1, float y2)
 {
-	QCPP_ENTERF(9575, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::angcomp, 2);
 	float answer;
 	// y1 = anglemod(y1);
 	y1 = QBUILTINF(qb::anglemod, y1);
@@ -1107,7 +1127,7 @@ float angcomp (float y1, float y2)
 		// answer = answer - 360;
 		answer = answer - 360.0f;
 		// return answer;
-		return QRET(answer);
+		return answer;
 	}
 	// else if(answer < -180)
 	if (answer < -180.0f)
@@ -1116,44 +1136,46 @@ float angcomp (float y1, float y2)
 		answer = answer + 360.0f;
 	}
 	// return answer;
-	return QRET(answer);
+	return answer;
 }
 
 // frikbot/bot_misc.qc:754
 float fov (int targ)
 {
-	QCPP_ENTERF(9576, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::fov, 2);
+	const Ent self = game::self ();
 	float g_;
 	glm::vec3 yawn;
 	bool t2;
 	// yawn = realorigin(targ);
 	yawn = qc::realorigin(targ);
 	// yawn = (yawn + targ.view_ofs) - (self.origin + self.view_ofs);
-	yawn = (yawn + E(targ)->view_ofs) - (E(G->self)->origin + E(G->self)->view_ofs);
+	yawn = (yawn + E(targ)->view_ofs) - (self->origin + self->view_ofs);
 	// yawn = normalize(yawn);
 	yawn = qbi::normalize(yawn);
 	// yawn = vectoangles(yawn);
 	yawn = QBUILTINV(qb::vectoangles, yawn);
 	// g = angcomp(self.v_angle_x, yawn_x);
-	g_ = qc::angcomp(E(G->self)->v_angle.x, yawn.x);
+	g_ = qc::angcomp(self->v_angle.x, yawn.x);
 	// if(fabs(g) > 45)
 	t2 = qbi::fabs(g_) > 45.0f;
 	if (t2)
 	{
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// g = angcomp(self.v_angle_y, yawn_y);
-	g_ = qc::angcomp(E(G->self)->v_angle.y, yawn.y);
+	g_ = qc::angcomp(self->v_angle.y, yawn.y);
 	// if(fabs(g) > 60)
 	t2 = qbi::fabs(g_) > 60.0f;
 	if (t2)
 	{
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// return TRUE;
-	return QRET(G->TRUE_);
+	return G->TRUE_;
 }
 } // namespace qc
 

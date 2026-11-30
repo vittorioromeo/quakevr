@@ -7,6 +7,7 @@
 #include "decls/vr_stealth.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -18,15 +19,7 @@ namespace g
 namespace fld
 {
 constexpr int classname = 28;
-constexpr int flags = 76;
-constexpr int angles = 19;
-constexpr int v_angle = 70;
-constexpr int fixangle = 69;
-constexpr int takedamage = 59;
-constexpr int enemy = 75;
 constexpr int angles_y = 20;
-constexpr int ideal_yaw = 85;
-constexpr int yaw_speed = 86;
 } // namespace fld
 namespace qb
 {
@@ -41,6 +34,14 @@ constexpr int setorigin = 3;
 constexpr int vectoyaw = 12;
 constexpr int remove = 14;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_SA_FindYaw = 4027;
+constexpr int VR_ShockArcs_TestFrame = 4028;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -49,7 +50,8 @@ namespace qc
 // vr_shockarcs_test.qc:37
 float VR_SA_FindYaw (glm::vec3 xEye)
 {
-	QCPP_ENTERF(4027, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_SA_FindYaw, 3);
 	float best, bestYaw, yaw;
 	glm::vec3 dir;
 	// float best = -1;
@@ -60,7 +62,7 @@ float VR_SA_FindYaw (glm::vec3 xEye)
 	yaw = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(yaw < 360.0f)) break;
 		// vector dir = VR_WZ_Dir(yaw);
 		dir = qc::VR_WZ_Dir(yaw);
@@ -88,13 +90,14 @@ float VR_SA_FindYaw (glm::vec3 xEye)
 		yaw = yaw + 90.0f;
 	}
 	// return bestYaw;
-	return QRET(bestYaw);
+	return bestYaw;
 }
 
 // vr_shockarcs_test.qc:59
 void VR_ShockArcs_TestFrame ()
 {
-	QCPP_ENTERF(4028, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_ShockArcs_TestFrame, 2);
 	float ask, ternary, since, ternary_77507, lastShot, t0;
 	int who, p, oself, t1;
 	glm::vec3 look, v0;
@@ -158,7 +161,7 @@ void VR_ShockArcs_TestFrame ()
 	if (!QI(G->vr_sa_case))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// entity p = VR_Player();
 	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
@@ -166,14 +169,14 @@ void VR_ShockArcs_TestFrame ()
 	if (p == G->world)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// vr_sa_frame = vr_sa_frame + 1;
 	G->vr_sa_frame = G->vr_sa_frame + 1.0f;
 	// float since = vr_sa_frame - VR_SA_FRAME_FIRE; // (frames from the first bolt)
 	since = G->vr_sa_frame - G->IID_ANTIGRAV_;
 	// p.flags = p.flags | FL_GODMODE;
-	QSETF(p, fld::flags, 272743, (float)((int)E(p)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
+	Ent (p).set (&qfields::flags, (float)((int)E(p)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
 	// vector look = '0 0 0';
 	look = glm::vec3(0.0f, 0.0f, 0.0f);
 	// look_x = vr_sa_pitch + vr_sa_swing * (since > 0 ? since : 0);
@@ -189,11 +192,11 @@ void VR_ShockArcs_TestFrame ()
 	// look_y = vr_sa_yaw;
 	look.y = G->vr_sa_yaw;
 	// p.angles = look;
-	QSETV3(p, fld::angles, 272754, look);
+	Ent (p).set (&qfields::angles, look);
 	// p.v_angle = look;
-	QSETV3(p, fld::v_angle, 272756, look);
+	Ent (p).set (&qfields::v_angle, look);
 	// p.fixangle = TRUE;
-	QSETF(p, fld::fixangle, 272758, G->TRUE_);
+	Ent (p).set (&qfields::fixangle, G->TRUE_);
 	// if(vr_sa_frame == VR_SA_FRAME_GIVE)
 	if (G->vr_sa_frame == G->VR_ATT_DAGGER_)
 	{
@@ -221,25 +224,25 @@ void VR_ShockArcs_TestFrame ()
 			// vr_sa_caster = spawn();
 			G->vr_sa_caster = QBUILTINI(qb::spawn);
 			// vr_sa_caster.classname = "monster_shambler";
-			QSETI(G->vr_sa_caster, fld::classname, 272783, QSTR(53630, "monster_shambler"));
+			Ent (G->vr_sa_caster).set (&qfields::classname, QSTR(53630, "monster_shambler"));
 			// vr_sa_caster.flags = FL_MONSTER;
-			QSETF(G->vr_sa_caster, fld::flags, 272785, G->FL_MONSTER_);
+			Ent (G->vr_sa_caster).set (&qfields::flags, G->FL_MONSTER_);
 			// vr_sa_caster.takedamage = DAMAGE_NO;
-			QSETF(G->vr_sa_caster, fld::takedamage, 272787, 0.0f);
+			Ent (G->vr_sa_caster).set (&qfields::takedamage, 0.0f);
 			// setorigin(vr_sa_caster, p.origin - VR_WZ_Dir(vr_sa_yaw) * VR_SA_BEHIND);
 			v0 = E(p)->origin;
 			QSETV(OFS_RETURN, qc::VR_WZ_Dir(G->vr_sa_yaw));
 			QBUILTIN(qb::setorigin, G->vr_sa_caster, v0 - (QV(OFS_RETURN) * G->VR_SA_BEHIND_));
 			// vr_sa_caster.enemy = p;
-			QSETI(G->vr_sa_caster, fld::enemy, 272797, p);
+			Ent (G->vr_sa_caster).set (&qfields::enemy, p);
 		}
 		// vr_sa_caster.angles_y = vectoyaw(p.origin - vr_sa_caster.origin);
 		QBUILTIN(qb::vectoyaw, E(p)->origin - E(G->vr_sa_caster)->origin);
 		QSETF(G->vr_sa_caster, fld::angles_y, 272803, F(OFS_RETURN));
 		// vr_sa_caster.ideal_yaw = vr_sa_caster.angles_y;
-		QSETF(G->vr_sa_caster, fld::ideal_yaw, 272806, E(G->vr_sa_caster)->angles.y);
+		Ent (G->vr_sa_caster).set (&qfields::ideal_yaw, E(G->vr_sa_caster)->angles.y);
 		// vr_sa_caster.yaw_speed = 360;
-		QSETF(G->vr_sa_caster, fld::yaw_speed, 272808, 360.0f);
+		Ent (G->vr_sa_caster).set (&qfields::yaw_speed, 360.0f);
 		// entity oself = self;
 		oself = G->self;
 		// self = vr_sa_caster;
@@ -264,7 +267,7 @@ void VR_ShockArcs_TestFrame ()
 		// localcmd("screenshot\nvr_shock_self_info\n");
 		QBUILTIN(qb::localcmd, QSTR(58727, "screenshot\nvr_shock_self_info\n"));
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(since == lastShot + VR_SA_FRAME_END)
 	if (since == (lastShot + G->QVR_HS_RIGHT_SHOULDER_HOLSTER_))
@@ -286,7 +289,6 @@ void VR_ShockArcs_TestFrame ()
 		}
 		// };
 	}
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

@@ -4,6 +4,7 @@
 #include "decls/frikbot.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -12,24 +13,9 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int b_menu = 2979;
-constexpr int b_menu_time = 2980;
-constexpr int movetype = 8;
-constexpr int flags = 76;
-constexpr int b_aiflags = 2976;
-constexpr int last_way = 2987;
-constexpr int impulse = 68;
-constexpr int target4 = 2992;
-constexpr int target3 = 2991;
-constexpr int target2 = 2990;
-constexpr int target1 = 2989;
-constexpr int b_menu_value = 2981;
 constexpr int origin_x = 10;
 constexpr int origin_y = 11;
 constexpr int origin_z = 12;
-constexpr int nextthink = 46;
-constexpr int enemy = 75;
-constexpr int think = 44;
 } // namespace fld
 namespace qb
 {
@@ -50,6 +36,21 @@ constexpr int write = 9635;
 constexpr int close = 9634;
 constexpr int open = 9631;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int bot_menu_display = 9622;
+constexpr int bot_way_edit = 9623;
+constexpr int PrintWaypoint = 9624;
+constexpr int DumpWaypoints = 9625;
+constexpr int PrintQCWaypoint = 9626;
+constexpr int QCDumpWaypoints = 9627;
+constexpr int PrintBSPWaypoint = 9628;
+constexpr int BSPDumpWaypoints = 9629;
+constexpr int SaveWaypoint = 9637;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -58,7 +59,8 @@ namespace qc
 // frikbot/bot_ed.qc:182
 void bot_menu_display ()
 {
-	QCPP_ENTERF(9622, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::bot_menu_display, 3);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
 	int h, t, s1, s2, s3, s4, s5, s6, s7, t2;
@@ -75,37 +77,37 @@ void bot_menu_display ()
 			{
 			case 1:
 				// self.b_menu = MENU_WAYPOINTS;
-				QSETF(G->self, fld::b_menu, 437193, G->VR_ATT_DAGGER_);
+				game::self ().set (&qfields::b_menu, G->VR_ATT_DAGGER_);
 				// self.b_menu_time = time;
-				QSETF(G->self, fld::b_menu_time, 437195, G->time);
+				game::self ().set (&qfields::b_menu_time, G->time);
 				// else if(self.impulse == 2)
 				break;
 			case 2:
 				// self.b_menu = MENU_LINKS;
-				QSETF(G->self, fld::b_menu, 437201, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+				game::self ().set (&qfields::b_menu, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 				// self.b_menu_time = time;
-				QSETF(G->self, fld::b_menu_time, 437203, G->time);
+				game::self ().set (&qfields::b_menu_time, G->time);
 				// else if(self.impulse == 3)
 				break;
 			case 3:
 				// self.b_menu = MENU_FLAGS;
-				QSETF(G->self, fld::b_menu, 437209, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+				game::self ().set (&qfields::b_menu, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 				// self.b_menu_time = time;
-				QSETF(G->self, fld::b_menu_time, 437211, G->time);
+				game::self ().set (&qfields::b_menu_time, G->time);
 				// else if(self.impulse == 4)
 				break;
 			case 4:
 				// self.b_menu = MENU_BOTS;
-				QSETF(G->self, fld::b_menu, 437217, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+				game::self ().set (&qfields::b_menu, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 				// self.b_menu_time = time;
-				QSETF(G->self, fld::b_menu_time, 437219, G->time);
+				game::self ().set (&qfields::b_menu_time, G->time);
 				// else if(self.impulse == 5)
 				break;
 			case 5:
 				// self.b_menu = MENU_WAYLIST;
-				QSETF(G->self, fld::b_menu, 437225, G->AID_PLASMA_);
+				game::self ().set (&qfields::b_menu, G->AID_PLASMA_);
 				// self.b_menu_time = time;
-				QSETF(G->self, fld::b_menu_time, 437227, G->time);
+				game::self ().set (&qfields::b_menu_time, G->time);
 				// else if(self.impulse == 6)
 				break;
 			case 6:
@@ -113,16 +115,16 @@ void bot_menu_display ()
 				if (E(G->self)->movetype == G->FL_CLIENT_)
 				{
 					// self.movetype = MOVETYPE_WALK;
-					QSETF(G->self, fld::movetype, 437236, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+					game::self ().set (&qfields::movetype, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 					// else
 					// self.movetype = MOVETYPE_NOCLIP;
 				}
 				else
 				{
-					QSETF(G->self, fld::movetype, 437239, G->FL_CLIENT_);
+					game::self ().set (&qfields::movetype, G->FL_CLIENT_);
 					// self.b_menu_time = time;
 				}
-				QSETF(G->self, fld::b_menu_time, 437241, G->time);
+				game::self ().set (&qfields::b_menu_time, G->time);
 				// else if(self.impulse == 7)
 				break;
 			case 7:
@@ -130,16 +132,16 @@ void bot_menu_display ()
 				if ((float)((int)E(G->self)->flags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
 				{
 					// self.flags = self.flags - FL_GODMODE;
-					QSETF(G->self, fld::flags, 437253, E(G->self)->flags - G->QVR_VRBITS0_OFFHAND_RELOADING_);
+					game::self ().set (&qfields::flags, E(G->self)->flags - G->QVR_VRBITS0_OFFHAND_RELOADING_);
 					// else
 					// self.flags = self.flags | FL_GODMODE;
 				}
 				else
 				{
-					QSETF(G->self, fld::flags, 437258, (float)((int)E(G->self)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
+					game::self ().set (&qfields::flags, (float)((int)E(G->self)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
 					// self.b_menu_time = time;
 				}
-				QSETF(G->self, fld::b_menu_time, 437260, G->time);
+				game::self ().set (&qfields::b_menu_time, G->time);
 				// else if(self.impulse == 8)
 				break;
 			case 8:
@@ -147,23 +149,23 @@ void bot_menu_display ()
 				if ((float)((int)E(G->self)->b_aiflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 				{
 					// self.b_aiflags = self.b_aiflags - AI_HOLD_SELECT;
-					QSETF(G->self, fld::b_aiflags, 437272, E(G->self)->b_aiflags - G->VR_ATT_DAGGER_);
+					game::self ().set (&qfields::b_aiflags, E(G->self)->b_aiflags - G->VR_ATT_DAGGER_);
 					// else
 					// self.b_aiflags = self.b_aiflags | AI_HOLD_SELECT;
 				}
 				else
 				{
-					QSETF(G->self, fld::b_aiflags, 437277, (float)((int)E(G->self)->b_aiflags | (int)G->VR_ATT_DAGGER_));
+					game::self ().set (&qfields::b_aiflags, (float)((int)E(G->self)->b_aiflags | (int)G->VR_ATT_DAGGER_));
 					// self.b_menu_time = time;
 				}
-				QSETF(G->self, fld::b_menu_time, 437279, G->time);
+				game::self ().set (&qfields::b_menu_time, G->time);
 				// else if(self.impulse == 9)
 				break;
 			case 9:
 				// self.b_menu = 14;
-				QSETF(G->self, fld::b_menu, 437285, 14.0f);
+				game::self ().set (&qfields::b_menu, 14.0f);
 				// self.b_menu_time = time;
-				QSETF(G->self, fld::b_menu_time, 437287, G->time);
+				game::self ().set (&qfields::b_menu_time, G->time);
 				// else if(self.impulse == 10)
 				break;
 			case 10:
@@ -192,11 +194,11 @@ void bot_menu_display ()
 				if (E(G->self)->current_way)
 				{
 					// self.b_menu = 15;
-					QSETF(G->self, fld::b_menu, 437315, 15.0f);
+					game::self ().set (&qfields::b_menu, 15.0f);
 					// self.b_menu_time = time;
-					QSETF(G->self, fld::b_menu_time, 437317, G->time);
+					game::self ().set (&qfields::b_menu_time, G->time);
 					// self.last_way = self.current_way;
-					QSETI(G->self, fld::last_way, 437320, E(G->self)->current_way);
+					game::self ().set (&qfields::last_way, E(G->self)->current_way);
 				}
 				// else if(self.impulse == 3)
 				break;
@@ -349,23 +351,23 @@ void bot_menu_display ()
 			{
 			case 8:
 				// self.b_menu = MENU_LINKS;
-				QSETF(G->self, fld::b_menu, 437508, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+				game::self ().set (&qfields::b_menu, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 				// self.b_menu_time = time;
-				QSETF(G->self, fld::b_menu_time, 437510, G->time);
+				game::self ().set (&qfields::b_menu_time, G->time);
 				// else if(self.impulse == 9)
 				break;
 			case 9:
 				// self.b_menu = MENU_FLAGS;
-				QSETF(G->self, fld::b_menu, 437516, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+				game::self ().set (&qfields::b_menu, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 				// self.b_menu_time = time;
-				QSETF(G->self, fld::b_menu_time, 437518, G->time);
+				game::self ().set (&qfields::b_menu_time, G->time);
 				// else if(self.impulse == 10)
 				break;
 			case 10:
 				// self.b_menu = MENU_MAIN;
-				QSETF(G->self, fld::b_menu, 437524, G->TRUE_);
+				game::self ().set (&qfields::b_menu, G->TRUE_);
 				// self.b_menu_time = time;
-				QSETF(G->self, fld::b_menu_time, 437526, G->time);
+				game::self ().set (&qfields::b_menu_time, G->time);
 				break;
 			}
 			// else if(self.b_menu == MENU_LINKS)
@@ -377,56 +379,56 @@ void bot_menu_display ()
 			{
 			case 1:
 				// self.b_menu = 16;
-				QSETF(G->self, fld::b_menu, 437535, 16.0f);
+				game::self ().set (&qfields::b_menu, 16.0f);
 				// self.b_menu_time = time;
-				QSETF(G->self, fld::b_menu_time, 437537, G->time);
+				game::self ().set (&qfields::b_menu_time, G->time);
 				// self.last_way = self.current_way;
-				QSETI(G->self, fld::last_way, 437540, E(G->self)->current_way);
+				game::self ().set (&qfields::last_way, E(G->self)->current_way);
 				// else if(self.impulse == 2)
 				break;
 			case 2:
 				// self.b_menu = 8;
-				QSETF(G->self, fld::b_menu, 437546, 8.0f);
+				game::self ().set (&qfields::b_menu, 8.0f);
 				// self.b_menu_time = time;
-				QSETF(G->self, fld::b_menu_time, 437548, G->time);
+				game::self ().set (&qfields::b_menu_time, G->time);
 				// self.last_way = self.current_way;
-				QSETI(G->self, fld::last_way, 437551, E(G->self)->current_way);
+				game::self ().set (&qfields::last_way, E(G->self)->current_way);
 				// else if(self.impulse == 3)
 				break;
 			case 3:
 				// self.b_menu = 9;
-				QSETF(G->self, fld::b_menu, 437557, 9.0f);
+				game::self ().set (&qfields::b_menu, 9.0f);
 				// self.b_menu_time = time;
-				QSETF(G->self, fld::b_menu_time, 437559, G->time);
+				game::self ().set (&qfields::b_menu_time, G->time);
 				// self.last_way = self.current_way;
-				QSETI(G->self, fld::last_way, 437562, E(G->self)->current_way);
+				game::self ().set (&qfields::last_way, E(G->self)->current_way);
 				// else if(self.impulse == 4)
 				break;
 			case 4:
 				// self.b_menu = 10;
-				QSETF(G->self, fld::b_menu, 437568, 10.0f);
+				game::self ().set (&qfields::b_menu, 10.0f);
 				// self.b_menu_time = time;
-				QSETF(G->self, fld::b_menu_time, 437570, G->time);
+				game::self ().set (&qfields::b_menu_time, G->time);
 				// self.last_way = self.current_way;
-				QSETI(G->self, fld::last_way, 437573, E(G->self)->current_way);
+				game::self ().set (&qfields::last_way, E(G->self)->current_way);
 				// else if(self.impulse == 5)
 				break;
 			case 5:
 				// self.b_menu = 11;
-				QSETF(G->self, fld::b_menu, 437579, 11.0f);
+				game::self ().set (&qfields::b_menu, 11.0f);
 				// self.b_menu_time = time;
-				QSETF(G->self, fld::b_menu_time, 437581, G->time);
+				game::self ().set (&qfields::b_menu_time, G->time);
 				// self.last_way = self.current_way;
-				QSETI(G->self, fld::last_way, 437584, E(G->self)->current_way);
+				game::self ().set (&qfields::last_way, E(G->self)->current_way);
 				// else if(self.impulse == 6)
 				break;
 			case 6:
 				// self.b_menu = 12;
-				QSETF(G->self, fld::b_menu, 437590, 12.0f);
+				game::self ().set (&qfields::b_menu, 12.0f);
 				// self.b_menu_time = time;
-				QSETF(G->self, fld::b_menu_time, 437592, G->time);
+				game::self ().set (&qfields::b_menu_time, G->time);
 				// self.last_way = self.current_way;
-				QSETI(G->self, fld::last_way, 437595, E(G->self)->current_way);
+				game::self ().set (&qfields::last_way, E(G->self)->current_way);
 				// else if(self.impulse == 7)
 				break;
 			case 7:
@@ -436,23 +438,23 @@ void bot_menu_display ()
 				break;
 			case 8:
 				// self.b_menu = MENU_WAYPOINTS;
-				QSETF(G->self, fld::b_menu, 437609, G->VR_ATT_DAGGER_);
+				game::self ().set (&qfields::b_menu, G->VR_ATT_DAGGER_);
 				// self.b_menu_time = time;
-				QSETF(G->self, fld::b_menu_time, 437611, G->time);
+				game::self ().set (&qfields::b_menu_time, G->time);
 				// else if(self.impulse == 9)
 				break;
 			case 9:
 				// self.b_menu = MENU_FLAGS;
-				QSETF(G->self, fld::b_menu, 437617, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+				game::self ().set (&qfields::b_menu, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 				// self.b_menu_time = time;
-				QSETF(G->self, fld::b_menu_time, 437619, G->time);
+				game::self ().set (&qfields::b_menu_time, G->time);
 				// else if(self.impulse == 10)
 				break;
 			case 10:
 				// self.b_menu = MENU_MAIN;
-				QSETF(G->self, fld::b_menu, 437625, G->TRUE_);
+				game::self ().set (&qfields::b_menu, G->TRUE_);
 				// self.b_menu_time = time;
-				QSETF(G->self, fld::b_menu_time, 437627, G->time);
+				game::self ().set (&qfields::b_menu_time, G->time);
 				break;
 			}
 			// else if(self.b_menu == MENU_FLAGS)
@@ -471,16 +473,16 @@ void bot_menu_display ()
 					{
 						// self.current_way.b_aiflags = self.current_way.b_aiflags - (self.current_way.b_aiflags & AI_DOORFLAG);
 						t1 = E(E(G->self)->current_way)->b_aiflags - (float)((int)E(E(G->self)->current_way)->b_aiflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
-						QSETF(E(G->self)->current_way, fld::b_aiflags, 437650, t1);
+						Ent (E(G->self)->current_way).set (&qfields::b_aiflags, t1);
 						// else
 						// self.current_way.b_aiflags = self.current_way.b_aiflags | AI_DOORFLAG;
 					}
 					else
 					{
-						QSETF(E(G->self)->current_way, fld::b_aiflags, 437657, (float)((int)E(E(G->self)->current_way)->b_aiflags | (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_));
+						Ent (E(G->self)->current_way).set (&qfields::b_aiflags, (float)((int)E(E(G->self)->current_way)->b_aiflags | (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_));
 						// self.b_menu_time = time;
 					}
-					QSETF(G->self, fld::b_menu_time, 437659, G->time);
+					game::self ().set (&qfields::b_menu_time, G->time);
 					// else if(self.impulse == 2)
 					break;
 				case 2:
@@ -489,16 +491,16 @@ void bot_menu_display ()
 					{
 						// self.current_way.b_aiflags = self.current_way.b_aiflags - (self.current_way.b_aiflags & AI_PRECISION);
 						t1 = E(E(G->self)->current_way)->b_aiflags - (float)((int)E(E(G->self)->current_way)->b_aiflags & (int)G->FL_MONSTER_);
-						QSETF(E(G->self)->current_way, fld::b_aiflags, 437677, t1);
+						Ent (E(G->self)->current_way).set (&qfields::b_aiflags, t1);
 						// else
 						// self.current_way.b_aiflags = self.current_way.b_aiflags | AI_PRECISION;
 					}
 					else
 					{
-						QSETF(E(G->self)->current_way, fld::b_aiflags, 437684, (float)((int)E(E(G->self)->current_way)->b_aiflags | (int)G->FL_MONSTER_));
+						Ent (E(G->self)->current_way).set (&qfields::b_aiflags, (float)((int)E(E(G->self)->current_way)->b_aiflags | (int)G->FL_MONSTER_));
 						// self.b_menu_time = time;
 					}
-					QSETF(G->self, fld::b_menu_time, 437686, G->time);
+					game::self ().set (&qfields::b_menu_time, G->time);
 					// else if(self.impulse == 3)
 					break;
 				case 3:
@@ -507,16 +509,16 @@ void bot_menu_display ()
 					{
 						// self.current_way.b_aiflags = self.current_way.b_aiflags - (self.current_way.b_aiflags & AI_SURFACE);
 						t1 = E(E(G->self)->current_way)->b_aiflags - (float)((int)E(E(G->self)->current_way)->b_aiflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
-						QSETF(E(G->self)->current_way, fld::b_aiflags, 437704, t1);
+						Ent (E(G->self)->current_way).set (&qfields::b_aiflags, t1);
 						// else
 						// self.current_way.b_aiflags = self.current_way.b_aiflags | AI_SURFACE;
 					}
 					else
 					{
-						QSETF(E(G->self)->current_way, fld::b_aiflags, 437711, (float)((int)E(E(G->self)->current_way)->b_aiflags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
+						Ent (E(G->self)->current_way).set (&qfields::b_aiflags, (float)((int)E(E(G->self)->current_way)->b_aiflags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
 						// self.b_menu_time = time;
 					}
-					QSETF(G->self, fld::b_menu_time, 437713, G->time);
+					game::self ().set (&qfields::b_menu_time, G->time);
 					// else if(self.impulse == 4)
 					break;
 				case 4:
@@ -525,16 +527,16 @@ void bot_menu_display ()
 					{
 						// self.current_way.b_aiflags = self.current_way.b_aiflags - (self.current_way.b_aiflags & AI_BLIND);
 						t1 = E(E(G->self)->current_way)->b_aiflags - (float)((int)E(E(G->self)->current_way)->b_aiflags & (int)G->VR_HANDGUARD_MAIN_);
-						QSETF(E(G->self)->current_way, fld::b_aiflags, 437731, t1);
+						Ent (E(G->self)->current_way).set (&qfields::b_aiflags, t1);
 						// else
 						// self.current_way.b_aiflags = self.current_way.b_aiflags | AI_BLIND;
 					}
 					else
 					{
-						QSETF(E(G->self)->current_way, fld::b_aiflags, 437738, (float)((int)E(E(G->self)->current_way)->b_aiflags | (int)G->VR_HANDGUARD_MAIN_));
+						Ent (E(G->self)->current_way).set (&qfields::b_aiflags, (float)((int)E(E(G->self)->current_way)->b_aiflags | (int)G->VR_HANDGUARD_MAIN_));
 						// self.b_menu_time = time;
 					}
-					QSETF(G->self, fld::b_menu_time, 437740, G->time);
+					game::self ().set (&qfields::b_menu_time, G->time);
 					// else if(self.impulse == 5)
 					break;
 				case 5:
@@ -543,16 +545,16 @@ void bot_menu_display ()
 					{
 						// self.current_way.b_aiflags = self.current_way.b_aiflags - (self.current_way.b_aiflags & AI_JUMP);
 						t1 = E(E(G->self)->current_way)->b_aiflags - (float)((int)E(E(G->self)->current_way)->b_aiflags & (int)G->QVR_VRBITS0_MAINHAND_RELOADING_);
-						QSETF(E(G->self)->current_way, fld::b_aiflags, 437758, t1);
+						Ent (E(G->self)->current_way).set (&qfields::b_aiflags, t1);
 						// else
 						// self.current_way.b_aiflags = self.current_way.b_aiflags | AI_JUMP;
 					}
 					else
 					{
-						QSETF(E(G->self)->current_way, fld::b_aiflags, 437765, (float)((int)E(E(G->self)->current_way)->b_aiflags | (int)G->QVR_VRBITS0_MAINHAND_RELOADING_));
+						Ent (E(G->self)->current_way).set (&qfields::b_aiflags, (float)((int)E(E(G->self)->current_way)->b_aiflags | (int)G->QVR_VRBITS0_MAINHAND_RELOADING_));
 						// self.b_menu_time = time;
 					}
-					QSETF(G->self, fld::b_menu_time, 437767, G->time);
+					game::self ().set (&qfields::b_menu_time, G->time);
 					// else if(self.impulse == 6)
 					break;
 				case 6:
@@ -561,16 +563,16 @@ void bot_menu_display ()
 					{
 						// self.current_way.b_aiflags = self.current_way.b_aiflags - (self.current_way.b_aiflags & AI_DIRECTIONAL);
 						t1 = E(E(G->self)->current_way)->b_aiflags - (float)((int)E(E(G->self)->current_way)->b_aiflags & (int)G->FL_ONGROUND_);
-						QSETF(E(G->self)->current_way, fld::b_aiflags, 437785, t1);
+						Ent (E(G->self)->current_way).set (&qfields::b_aiflags, t1);
 						// else
 						// self.current_way.b_aiflags = self.current_way.b_aiflags | AI_DIRECTIONAL;
 					}
 					else
 					{
-						QSETF(E(G->self)->current_way, fld::b_aiflags, 437792, (float)((int)E(E(G->self)->current_way)->b_aiflags | (int)G->FL_ONGROUND_));
+						Ent (E(G->self)->current_way).set (&qfields::b_aiflags, (float)((int)E(E(G->self)->current_way)->b_aiflags | (int)G->FL_ONGROUND_));
 						// self.b_menu_time = time;
 					}
-					QSETF(G->self, fld::b_menu_time, 437794, G->time);
+					game::self ().set (&qfields::b_menu_time, G->time);
 					// else if(self.impulse == 7)
 					break;
 				case 7:
@@ -579,16 +581,16 @@ void bot_menu_display ()
 					{
 						// self.current_way.b_aiflags = self.current_way.b_aiflags - (self.current_way.b_aiflags & AI_SUPER_JUMP);
 						t1 = E(E(G->self)->current_way)->b_aiflags - (float)((int)E(E(G->self)->current_way)->b_aiflags & (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
-						QSETF(E(G->self)->current_way, fld::b_aiflags, 437812, t1);
+						Ent (E(G->self)->current_way).set (&qfields::b_aiflags, t1);
 						// else
 						// self.current_way.b_aiflags = self.current_way.b_aiflags | AI_SUPER_JUMP;
 					}
 					else
 					{
-						QSETF(E(G->self)->current_way, fld::b_aiflags, 437819, (float)((int)E(E(G->self)->current_way)->b_aiflags | (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_));
+						Ent (E(G->self)->current_way).set (&qfields::b_aiflags, (float)((int)E(E(G->self)->current_way)->b_aiflags | (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_));
 						// self.b_menu_time = time;
 					}
-					QSETF(G->self, fld::b_menu_time, 437821, G->time);
+					game::self ().set (&qfields::b_menu_time, G->time);
 					break;
 				}
 				// if(self.impulse == 9)
@@ -596,17 +598,17 @@ void bot_menu_display ()
 			if (E(G->self)->impulse == 9.0f)
 			{
 				// self.b_menu = MENU_FLAGS2;
-				QSETF(G->self, fld::b_menu, 437826, G->AID_LAVA_NAILS_);
+				game::self ().set (&qfields::b_menu, G->AID_LAVA_NAILS_);
 				// self.b_menu_time = time;
-				QSETF(G->self, fld::b_menu_time, 437828, G->time);
+				game::self ().set (&qfields::b_menu_time, G->time);
 				// else if(self.impulse == 10)
 			}
 			else if (E(G->self)->impulse == 10.0f)
 			{
 				// self.b_menu = MENU_MAIN;
-				QSETF(G->self, fld::b_menu, 437834, G->TRUE_);
+				game::self ().set (&qfields::b_menu, G->TRUE_);
 				// self.b_menu_time = time;
-				QSETF(G->self, fld::b_menu_time, 437836, G->time);
+				game::self ().set (&qfields::b_menu_time, G->time);
 			}
 			// else if(self.b_menu == MENU_FLAGS2)
 		}
@@ -624,15 +626,15 @@ void bot_menu_display ()
 					{
 						// self.current_way.b_aiflags = self.current_way.b_aiflags - (self.current_way.b_aiflags & AI_DIFFICULT);
 						t1 = E(E(G->self)->current_way)->b_aiflags - (float)((int)E(E(G->self)->current_way)->b_aiflags & (int)G->SPAWNFLAG_SF_SILENT_WAKEUP_);
-						QSETF(E(G->self)->current_way, fld::b_aiflags, 437859, t1);
+						Ent (E(G->self)->current_way).set (&qfields::b_aiflags, t1);
 						// else
 						// self.current_way.b_aiflags = self.current_way.b_aiflags | AI_DIFFICULT;                                self.b_menu_time = time;
 					}
 					else
 					{
-						QSETF(E(G->self)->current_way, fld::b_aiflags, 437866, (float)((int)E(E(G->self)->current_way)->b_aiflags | (int)G->SPAWNFLAG_SF_SILENT_WAKEUP_));
+						Ent (E(G->self)->current_way).set (&qfields::b_aiflags, (float)((int)E(E(G->self)->current_way)->b_aiflags | (int)G->SPAWNFLAG_SF_SILENT_WAKEUP_));
 					}
-					QSETF(G->self, fld::b_menu_time, 437868, G->time);
+					game::self ().set (&qfields::b_menu_time, G->time);
 					// else if(self.impulse == 2)
 					break;
 				case 2:
@@ -641,16 +643,16 @@ void bot_menu_display ()
 					{
 						// self.current_way.b_aiflags = self.current_way.b_aiflags - (self.current_way.b_aiflags & AI_PLAT_BOTTOM);
 						t1 = E(E(G->self)->current_way)->b_aiflags - (float)((int)E(E(G->self)->current_way)->b_aiflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_);
-						QSETF(E(G->self)->current_way, fld::b_aiflags, 437886, t1);
+						Ent (E(G->self)->current_way).set (&qfields::b_aiflags, t1);
 						// else
 						// self.current_way.b_aiflags = self.current_way.b_aiflags | AI_PLAT_BOTTOM;
 					}
 					else
 					{
-						QSETF(E(G->self)->current_way, fld::b_aiflags, 437893, (float)((int)E(E(G->self)->current_way)->b_aiflags | (int)G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_));
+						Ent (E(G->self)->current_way).set (&qfields::b_aiflags, (float)((int)E(E(G->self)->current_way)->b_aiflags | (int)G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_));
 						// self.b_menu_time = time;
 					}
-					QSETF(G->self, fld::b_menu_time, 437895, G->time);
+					game::self ().set (&qfields::b_menu_time, G->time);
 					// else if(self.impulse == 3)
 					break;
 				case 3:
@@ -659,16 +661,16 @@ void bot_menu_display ()
 					{
 						// self.current_way.b_aiflags = self.current_way.b_aiflags - (self.current_way.b_aiflags & AI_RIDE_TRAIN);
 						t1 = E(E(G->self)->current_way)->b_aiflags - (float)((int)E(E(G->self)->current_way)->b_aiflags & (int)G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_);
-						QSETF(E(G->self)->current_way, fld::b_aiflags, 437913, t1);
+						Ent (E(G->self)->current_way).set (&qfields::b_aiflags, t1);
 						// else
 						// self.current_way.b_aiflags = self.current_way.b_aiflags | AI_RIDE_TRAIN;
 					}
 					else
 					{
-						QSETF(E(G->self)->current_way, fld::b_aiflags, 437920, (float)((int)E(E(G->self)->current_way)->b_aiflags | (int)G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_));
+						Ent (E(G->self)->current_way).set (&qfields::b_aiflags, (float)((int)E(E(G->self)->current_way)->b_aiflags | (int)G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_));
 						// self.b_menu_time = time;
 					}
-					QSETF(G->self, fld::b_menu_time, 437922, G->time);
+					game::self ().set (&qfields::b_menu_time, G->time);
 					// else if(self.impulse == 4)
 					break;
 				case 4:
@@ -677,16 +679,16 @@ void bot_menu_display ()
 					{
 						// self.current_way.b_aiflags = self.current_way.b_aiflags - (self.current_way.b_aiflags & AI_DOOR_NO_OPEN);
 						t1 = E(E(G->self)->current_way)->b_aiflags - (float)((int)E(E(G->self)->current_way)->b_aiflags & (int)G->FL_FORCEGRABBABLE_);
-						QSETF(E(G->self)->current_way, fld::b_aiflags, 437940, t1);
+						Ent (E(G->self)->current_way).set (&qfields::b_aiflags, t1);
 						// else
 						// self.current_way.b_aiflags = self.current_way.b_aiflags | AI_DOOR_NO_OPEN;
 					}
 					else
 					{
-						QSETF(E(G->self)->current_way, fld::b_aiflags, 437947, (float)((int)E(E(G->self)->current_way)->b_aiflags | (int)G->FL_FORCEGRABBABLE_));
+						Ent (E(G->self)->current_way).set (&qfields::b_aiflags, (float)((int)E(E(G->self)->current_way)->b_aiflags | (int)G->FL_FORCEGRABBABLE_));
 						// self.b_menu_time = time;
 					}
-					QSETF(G->self, fld::b_menu_time, 437949, G->time);
+					game::self ().set (&qfields::b_menu_time, G->time);
 					// else if(self.impulse == 5)
 					break;
 				case 5:
@@ -695,16 +697,16 @@ void bot_menu_display ()
 					{
 						// self.current_way.b_aiflags = self.current_way.b_aiflags - (self.current_way.b_aiflags & AI_AMBUSH);
 						t1 = E(E(G->self)->current_way)->b_aiflags - (float)((int)E(E(G->self)->current_way)->b_aiflags & (int)G->QVR_VRBITS0_HANDSTRACKED_);
-						QSETF(E(G->self)->current_way, fld::b_aiflags, 437967, t1);
+						Ent (E(G->self)->current_way).set (&qfields::b_aiflags, t1);
 						// else
 						// self.current_way.b_aiflags = self.current_way.b_aiflags | AI_AMBUSH;
 					}
 					else
 					{
-						QSETF(E(G->self)->current_way, fld::b_aiflags, 437974, (float)((int)E(E(G->self)->current_way)->b_aiflags | (int)G->QVR_VRBITS0_HANDSTRACKED_));
+						Ent (E(G->self)->current_way).set (&qfields::b_aiflags, (float)((int)E(E(G->self)->current_way)->b_aiflags | (int)G->QVR_VRBITS0_HANDSTRACKED_));
 						// self.b_menu_time = time;
 					}
-					QSETF(G->self, fld::b_menu_time, 437976, G->time);
+					game::self ().set (&qfields::b_menu_time, G->time);
 					// else if(self.impulse == 6)
 					break;
 				case 6:
@@ -713,16 +715,16 @@ void bot_menu_display ()
 					{
 						// self.current_way.b_aiflags = self.current_way.b_aiflags - (self.current_way.b_aiflags & AI_SNIPER);
 						t1 = E(E(G->self)->current_way)->b_aiflags - (float)((int)E(E(G->self)->current_way)->b_aiflags & (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_);
-						QSETF(E(G->self)->current_way, fld::b_aiflags, 437994, t1);
+						Ent (E(G->self)->current_way).set (&qfields::b_aiflags, t1);
 						// else
 						// self.current_way.b_aiflags = self.current_way.b_aiflags | AI_SNIPER;
 					}
 					else
 					{
-						QSETF(E(G->self)->current_way, fld::b_aiflags, 438001, (float)((int)E(E(G->self)->current_way)->b_aiflags | (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_));
+						Ent (E(G->self)->current_way).set (&qfields::b_aiflags, (float)((int)E(E(G->self)->current_way)->b_aiflags | (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_));
 						// self.b_menu_time = time;
 					}
-					QSETF(G->self, fld::b_menu_time, 438003, G->time);
+					game::self ().set (&qfields::b_menu_time, G->time);
 					// else if(self.impulse == 7)
 					break;
 				case 7:
@@ -731,16 +733,16 @@ void bot_menu_display ()
 					{
 						// self.current_way.b_aiflags = self.current_way.b_aiflags - (self.current_way.b_aiflags & AI_TRACE_TEST);
 						t1 = E(E(G->self)->current_way)->b_aiflags - (float)((int)E(E(G->self)->current_way)->b_aiflags & (int)G->SPAWNFLAG_SF_AI_BBOX_CHECK_);
-						QSETF(E(G->self)->current_way, fld::b_aiflags, 438021, t1);
+						Ent (E(G->self)->current_way).set (&qfields::b_aiflags, t1);
 						// else
 						// self.current_way.b_aiflags = self.current_way.b_aiflags | AI_TRACE_TEST;
 					}
 					else
 					{
-						QSETF(E(G->self)->current_way, fld::b_aiflags, 438028, (float)((int)E(E(G->self)->current_way)->b_aiflags | (int)G->SPAWNFLAG_SF_AI_BBOX_CHECK_));
+						Ent (E(G->self)->current_way).set (&qfields::b_aiflags, (float)((int)E(E(G->self)->current_way)->b_aiflags | (int)G->SPAWNFLAG_SF_AI_BBOX_CHECK_));
 						// self.b_menu_time = time;
 					}
-					QSETF(G->self, fld::b_menu_time, 438030, G->time);
+					game::self ().set (&qfields::b_menu_time, G->time);
 					break;
 				}
 				// if(self.impulse == 9)
@@ -748,17 +750,17 @@ void bot_menu_display ()
 			if (E(G->self)->impulse == 9.0f)
 			{
 				// self.b_menu = MENU_FLAGS;
-				QSETF(G->self, fld::b_menu, 438035, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+				game::self ().set (&qfields::b_menu, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 				// self.b_menu_time = time;
-				QSETF(G->self, fld::b_menu_time, 438037, G->time);
+				game::self ().set (&qfields::b_menu_time, G->time);
 				// else if(self.impulse == 10)
 			}
 			else if (E(G->self)->impulse == 10.0f)
 			{
 				// self.b_menu = MENU_MAIN;
-				QSETF(G->self, fld::b_menu, 438043, G->TRUE_);
+				game::self ().set (&qfields::b_menu, G->TRUE_);
 				// self.b_menu_time = time;
-				QSETF(G->self, fld::b_menu_time, 438045, G->time);
+				game::self ().set (&qfields::b_menu_time, G->time);
 			}
 			// else if(self.b_menu == MENU_BOTS)
 		}
@@ -768,9 +770,9 @@ void bot_menu_display ()
 			if (E(G->self)->impulse == 1.0f)
 			{
 				// self.impulse = 100;
-				QSETF(G->self, fld::impulse, 438054, 100.0f);
+				game::self ().set (&qfields::impulse, 100.0f);
 				// return;
-				QCPP_LEAVE(); return;
+				return;
 			}
 			// else if(self.impulse == 2)
 			if (E(G->self)->impulse == 2.0f)
@@ -782,7 +784,7 @@ void bot_menu_display ()
 				// while(self)
 				for (;;)
 				{
-					QCPP_LOOP(1);
+					frame.loop (1);
 					if (!G->self) break;
 					// if(!self.ishuman)
 					if (!QI(E(G->self)->ishuman))
@@ -809,9 +811,9 @@ void bot_menu_display ()
 				if (E(G->self)->impulse == 3.0f)
 				{
 					// self.impulse = 102;
-					QSETF(G->self, fld::impulse, 438079, 102.0f);
+					game::self ().set (&qfields::impulse, 102.0f);
 					// return;
-					QCPP_LEAVE(); return;
+					return;
 				}
 				// else if(self.impulse == 4)
 				if (E(G->self)->impulse == 4.0f)
@@ -823,16 +825,16 @@ void bot_menu_display ()
 					// while(self)
 					for (;;)
 					{
-						QCPP_LOOP(1);
+						frame.loop (1);
 						if (!G->self) break;
 						// if(!self.ishuman)
 						if (!QI(E(G->self)->ishuman))
 						{
 							// self.target1 = self.target2 = self.target3 = self.target4 = world;
-							QSETI(G->self, fld::target4, 438090, G->world);
-							QSETI(G->self, fld::target3, 438092, G->world);
-							QSETI(G->self, fld::target2, 438094, G->world);
-							QSETI(G->self, fld::target1, 438096, G->world);
+							game::self ().set (&qfields::target4, G->world);
+							game::self ().set (&qfields::target3, G->world);
+							game::self ().set (&qfields::target2, G->world);
+							game::self ().set (&qfields::target1, G->world);
 							// route_table = world;
 							G->route_table = G->world;
 						}
@@ -856,7 +858,7 @@ void bot_menu_display ()
 						// while(self)
 						for (;;)
 						{
-							QCPP_LOOP(1);
+							frame.loop (1);
 							if (!G->self) break;
 							// if(!self.ishuman)
 							if (!QI(E(G->self)->ishuman))
@@ -882,17 +884,17 @@ void bot_menu_display ()
 				else if (E(G->self)->impulse == 6.0f)
 				{
 					// self.b_menu = 14;
-					QSETF(G->self, fld::b_menu, 438128, 14.0f);
+					game::self ().set (&qfields::b_menu, 14.0f);
 					// self.b_menu_time = time;
-					QSETF(G->self, fld::b_menu_time, 438130, G->time);
+					game::self ().set (&qfields::b_menu_time, G->time);
 					// else if(self.impulse == 10)
 				}
 				else if (E(G->self)->impulse == 10.0f)
 				{
 					// self.b_menu = MENU_MAIN;
-					QSETF(G->self, fld::b_menu, 438136, G->TRUE_);
+					game::self ().set (&qfields::b_menu, G->TRUE_);
 					// self.b_menu_time = time;
-					QSETF(G->self, fld::b_menu_time, 438138, G->time);
+					game::self ().set (&qfields::b_menu_time, G->time);
 				}
 				// else if(self.b_menu == MENU_WAYLIST)
 			}
@@ -903,9 +905,9 @@ void bot_menu_display ()
 			if (E(G->self)->impulse == 1.0f)
 			{
 				// self.b_menu = 13;
-				QSETF(G->self, fld::b_menu, 438147, 13.0f);
+				game::self ().set (&qfields::b_menu, 13.0f);
 				// self.b_menu_time = time;
-				QSETF(G->self, fld::b_menu_time, 438149, G->time);
+				game::self ().set (&qfields::b_menu_time, G->time);
 				// else if(self.impulse == 2)
 			}
 			else if (E(G->self)->impulse == 2.0f)
@@ -937,7 +939,7 @@ void bot_menu_display ()
 				// while(t)
 				for (;;)
 				{
-					QCPP_LOOP(1);
+					frame.loop (1);
 					if (!t) break;
 					// if((t.target1 == world) && (t.target2 == world) && (t.target3 == world) && (t.target4 == world))
 					t0 = E(t)->target1 == G->world;
@@ -1004,9 +1006,9 @@ void bot_menu_display ()
 			else if (E(G->self)->impulse == 4.0f)
 			{
 				// self.b_menu = 17;
-				QSETF(G->self, fld::b_menu, 438235, 17.0f);
+				game::self ().set (&qfields::b_menu, 17.0f);
 				// self.b_menu_time = time;
-				QSETF(G->self, fld::b_menu_time, 438237, G->time);
+				game::self ().set (&qfields::b_menu_time, G->time);
 				// else if(self.impulse == 5)
 			}
 			else if (E(G->self)->impulse == 5.0f)
@@ -1024,7 +1026,7 @@ void bot_menu_display ()
 					G->waypoint_mode = G->AID_LAVA_NAILS_;
 					// self.b_menu_time = time;
 				}
-				QSETF(G->self, fld::b_menu_time, 438248, G->time);
+				game::self ().set (&qfields::b_menu_time, G->time);
 				// else if(self.impulse == 6)
 			}
 			else if (E(G->self)->impulse == 6.0f)
@@ -1042,7 +1044,7 @@ void bot_menu_display ()
 					G->waypoint_mode = G->QVR_HS_RIGHT_HIP_HOLSTER_;
 					// self.b_menu_time = time;
 				}
-				QSETF(G->self, fld::b_menu_time, 438259, G->time);
+				game::self ().set (&qfields::b_menu_time, G->time);
 				// else if(self.impulse == 7)
 			}
 			else if (E(G->self)->impulse == 7.0f)
@@ -1050,7 +1052,7 @@ void bot_menu_display ()
 				// dump_mode = 0;
 				G->dump_mode = 0.0f;
 				// self.b_menu_time = time;
-				QSETF(G->self, fld::b_menu_time, 438266, G->time);
+				game::self ().set (&qfields::b_menu_time, G->time);
 				// else if(self.impulse == 8)
 			}
 			else if (E(G->self)->impulse == 8.0f)
@@ -1058,7 +1060,7 @@ void bot_menu_display ()
 				// dump_mode = 1;
 				G->dump_mode = 1.0f;
 				// self.b_menu_time = time;
-				QSETF(G->self, fld::b_menu_time, 438273, G->time);
+				game::self ().set (&qfields::b_menu_time, G->time);
 				// else if(self.impulse == 9)
 			}
 			else if (E(G->self)->impulse == 9.0f)
@@ -1066,15 +1068,15 @@ void bot_menu_display ()
 				// dump_mode = 2;
 				G->dump_mode = 2.0f;
 				// self.b_menu_time = time;
-				QSETF(G->self, fld::b_menu_time, 438280, G->time);
+				game::self ().set (&qfields::b_menu_time, G->time);
 				// else if(self.impulse == 10)
 			}
 			else if (E(G->self)->impulse == 10.0f)
 			{
 				// self.b_menu = MENU_MAIN;
-				QSETF(G->self, fld::b_menu, 438286, G->TRUE_);
+				game::self ().set (&qfields::b_menu, G->TRUE_);
 				// self.b_menu_time = time;
-				QSETF(G->self, fld::b_menu_time, 438288, G->time);
+				game::self ().set (&qfields::b_menu_time, G->time);
 			}
 			// else if(self.b_menu == 8)
 		}
@@ -1094,18 +1096,18 @@ void bot_menu_display ()
 						qc::sprint(G->self, QSTR(64135, "Unable to link them\n"));
 					}
 					// self.b_menu = MENU_LINKS;
-					QSETF(G->self, fld::b_menu, 438307, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+					game::self ().set (&qfields::b_menu, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 					// self.b_menu_time = time;
-					QSETF(G->self, fld::b_menu_time, 438309, G->time);
+					game::self ().set (&qfields::b_menu_time, G->time);
 				}
 				// else if(self.impulse == 2)
 			}
 			else if (E(G->self)->impulse == 2.0f)
 			{
 				// self.b_menu = MENU_LINKS;
-				QSETF(G->self, fld::b_menu, 438315, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+				game::self ().set (&qfields::b_menu, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 				// self.b_menu_time = time;
-				QSETF(G->self, fld::b_menu_time, 438317, G->time);
+				game::self ().set (&qfields::b_menu_time, G->time);
 			}
 			// else if(self.b_menu == 9)
 		}
@@ -1125,18 +1127,18 @@ void bot_menu_display ()
 						qc::sprint(G->self, QSTR(64135, "Unable to link them\n"));
 					}
 					// self.b_menu = MENU_LINKS;
-					QSETF(G->self, fld::b_menu, 438336, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+					game::self ().set (&qfields::b_menu, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 					// self.b_menu_time = time;
-					QSETF(G->self, fld::b_menu_time, 438338, G->time);
+					game::self ().set (&qfields::b_menu_time, G->time);
 				}
 				// else if(self.impulse == 2)
 			}
 			else if (E(G->self)->impulse == 2.0f)
 			{
 				// self.b_menu = MENU_LINKS;
-				QSETF(G->self, fld::b_menu, 438344, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+				game::self ().set (&qfields::b_menu, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 				// self.b_menu_time = time;
-				QSETF(G->self, fld::b_menu_time, 438346, G->time);
+				game::self ().set (&qfields::b_menu_time, G->time);
 			}
 			// else if(self.b_menu == 10)
 		}
@@ -1151,18 +1153,18 @@ void bot_menu_display ()
 					// UnlinkWays(self.last_way, self.current_way);
 					qc::UnlinkWays(QI(QF(E(G->self)->last_way)), QI(QF(E(G->self)->current_way)));
 					// self.b_menu = MENU_LINKS;
-					QSETF(G->self, fld::b_menu, 438360, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+					game::self ().set (&qfields::b_menu, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 					// self.b_menu_time = time;
-					QSETF(G->self, fld::b_menu_time, 438362, G->time);
+					game::self ().set (&qfields::b_menu_time, G->time);
 				}
 				// else if(self.impulse == 2)
 			}
 			else if (E(G->self)->impulse == 2.0f)
 			{
 				// self.b_menu = MENU_LINKS;
-				QSETF(G->self, fld::b_menu, 438368, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+				game::self ().set (&qfields::b_menu, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 				// self.b_menu_time = time;
-				QSETF(G->self, fld::b_menu_time, 438370, G->time);
+				game::self ().set (&qfields::b_menu_time, G->time);
 			}
 			// else if(self.b_menu == 11)
 		}
@@ -1189,18 +1191,18 @@ void bot_menu_display ()
 						qc::sprint(G->self, QSTR(64153, "Unable to link 2 to 1\n"));
 					}
 					// self.b_menu = MENU_LINKS;
-					QSETF(G->self, fld::b_menu, 438397, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+					game::self ().set (&qfields::b_menu, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 					// self.b_menu_time = time;
-					QSETF(G->self, fld::b_menu_time, 438399, G->time);
+					game::self ().set (&qfields::b_menu_time, G->time);
 				}
 				// else if(self.impulse == 2)
 			}
 			else if (E(G->self)->impulse == 2.0f)
 			{
 				// self.b_menu = MENU_LINKS;
-				QSETF(G->self, fld::b_menu, 438405, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+				game::self ().set (&qfields::b_menu, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 				// self.b_menu_time = time;
-				QSETF(G->self, fld::b_menu_time, 438407, G->time);
+				game::self ().set (&qfields::b_menu_time, G->time);
 			}
 			// else if(self.b_menu == 12)
 		}
@@ -1217,18 +1219,18 @@ void bot_menu_display ()
 					// UnlinkWays(self.current_way, self.last_way);
 					qc::UnlinkWays(QI(QF(E(G->self)->current_way)), QI(QF(E(G->self)->last_way)));
 					// self.b_menu = MENU_LINKS;
-					QSETF(G->self, fld::b_menu, 438424, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+					game::self ().set (&qfields::b_menu, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 					// self.b_menu_time = time;
-					QSETF(G->self, fld::b_menu_time, 438426, G->time);
+					game::self ().set (&qfields::b_menu_time, G->time);
 				}
 				// else if(self.impulse == 2)
 			}
 			else if (E(G->self)->impulse == 2.0f)
 			{
 				// self.b_menu = MENU_LINKS;
-				QSETF(G->self, fld::b_menu, 438432, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+				game::self ().set (&qfields::b_menu, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 				// self.b_menu_time = time;
-				QSETF(G->self, fld::b_menu_time, 438434, G->time);
+				game::self ().set (&qfields::b_menu_time, G->time);
 			}
 			// else if(self.b_menu == 13)
 		}
@@ -1240,17 +1242,17 @@ void bot_menu_display ()
 				// ClearAllWays();
 				qc::ClearAllWays();
 				// self.b_menu = MENU_WAYLIST;
-				QSETF(G->self, fld::b_menu, 438444, G->AID_PLASMA_);
+				game::self ().set (&qfields::b_menu, G->AID_PLASMA_);
 				// self.b_menu_time = time;
-				QSETF(G->self, fld::b_menu_time, 438446, G->time);
+				game::self ().set (&qfields::b_menu_time, G->time);
 				// else if(self.impulse == 2)
 			}
 			else if (E(G->self)->impulse == 2.0f)
 			{
 				// self.b_menu = MENU_WAYLIST;
-				QSETF(G->self, fld::b_menu, 438452, G->AID_PLASMA_);
+				game::self ().set (&qfields::b_menu, G->AID_PLASMA_);
 				// self.b_menu_time = time;
-				QSETF(G->self, fld::b_menu_time, 438454, G->time);
+				game::self ().set (&qfields::b_menu_time, G->time);
 			}
 			// else if(self.b_menu == 14)
 		}
@@ -1260,13 +1262,13 @@ void bot_menu_display ()
 			if (E(G->self)->impulse == 10.0f)
 			{
 				// self.impulse = 0;
-				QSETF(G->self, fld::impulse, 438463, 0.0f);
+				game::self ().set (&qfields::impulse, 0.0f);
 			}
 			// self.b_menu_value = self.b_menu_value * 10 + self.impulse;
 			t0 = (E(G->self)->b_menu_value * 10.0f) + E(G->self)->impulse;
-			QSETF(G->self, fld::b_menu_value, 438469, t0);
+			game::self ().set (&qfields::b_menu_value, t0);
 			// self.b_menu_time = 0;
-			QSETF(G->self, fld::b_menu_time, 438471, 0.0f);
+			game::self ().set (&qfields::b_menu_time, 0.0f);
 			// else if(self.b_menu == 15)
 		}
 		else if (E(G->self)->b_menu == 15.0f)
@@ -1277,17 +1279,17 @@ void bot_menu_display ()
 				// delete_waypoint(self.last_way);
 				qc::delete_waypoint(QI(QF(E(G->self)->last_way)));
 				// self.b_menu = MENU_WAYPOINTS;
-				QSETF(G->self, fld::b_menu, 438482, G->VR_ATT_DAGGER_);
+				game::self ().set (&qfields::b_menu, G->VR_ATT_DAGGER_);
 				// self.b_menu_time = time;
-				QSETF(G->self, fld::b_menu_time, 438484, G->time);
+				game::self ().set (&qfields::b_menu_time, G->time);
 				// else if(self.impulse == 2)
 			}
 			else if (E(G->self)->impulse == 2.0f)
 			{
 				// self.b_menu = MENU_WAYPOINTS;
-				QSETF(G->self, fld::b_menu, 438490, G->VR_ATT_DAGGER_);
+				game::self ().set (&qfields::b_menu, G->VR_ATT_DAGGER_);
 				// self.b_menu_time = time;
-				QSETF(G->self, fld::b_menu_time, 438492, G->time);
+				game::self ().set (&qfields::b_menu_time, G->time);
 			}
 			// else if(self.b_menu == 16)
 		}
@@ -1303,26 +1305,26 @@ void bot_menu_display ()
 					t0 = QF(E(G->self)->last_way);
 					t1 = QF(E(G->self)->last_way);
 					t2 = E(G->self)->last_way;
-					QSETI(E(G->self)->last_way, fld::target4, 438507, G->world);
-					QSETI(t2, fld::target3, 438509, G->world);
-					QSETI(QI(t1), fld::target2, 438511, G->world);
-					QSETI(QI(t0), fld::target1, 438513, G->world);
+					Ent (E(G->self)->last_way).set (&qfields::target4, G->world);
+					Ent (t2).set (&qfields::target3, G->world);
+					Ent (QI(t1)).set (&qfields::target2, G->world);
+					Ent (QI(t0)).set (&qfields::target1, G->world);
 					// self.last_way.b_aiflags = self.last_way.b_aiflags - (self.last_way.b_aiflags & 15);
 					t1 = E(E(G->self)->last_way)->b_aiflags - (float)((int)E(E(G->self)->last_way)->b_aiflags & (int)15.0f);
-					QSETF(E(G->self)->last_way, fld::b_aiflags, 438522, t1);
+					Ent (E(G->self)->last_way).set (&qfields::b_aiflags, t1);
 				}
 				// self.b_menu = MENU_LINKS;
-				QSETF(G->self, fld::b_menu, 438524, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+				game::self ().set (&qfields::b_menu, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 				// self.b_menu_time = time;
-				QSETF(G->self, fld::b_menu_time, 438526, G->time);
+				game::self ().set (&qfields::b_menu_time, G->time);
 				// else if(self.impulse == 2)
 			}
 			else if (E(G->self)->impulse == 2.0f)
 			{
 				// self.b_menu = MENU_LINKS;
-				QSETF(G->self, fld::b_menu, 438532, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+				game::self ().set (&qfields::b_menu, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 				// self.b_menu_time = time;
-				QSETF(G->self, fld::b_menu_time, 438534, G->time);
+				game::self ().set (&qfields::b_menu_time, G->time);
 			}
 			// else if(self.b_menu == 17)
 		}
@@ -1332,13 +1334,13 @@ void bot_menu_display ()
 			if (E(G->self)->impulse < 3.0f)
 			{
 				// self.b_menu = MENU_WAYLIST;
-				QSETF(G->self, fld::b_menu, 438543, G->AID_PLASMA_);
+				game::self ().set (&qfields::b_menu, G->AID_PLASMA_);
 				// self.b_menu_time = time;
-				QSETF(G->self, fld::b_menu_time, 438545, G->time);
+				game::self ().set (&qfields::b_menu_time, G->time);
 			}
 			// self.impulse = 0;
 		}
-		QSETF(G->self, fld::impulse, 438547, 0.0f);
+		game::self ().set (&qfields::impulse, 0.0f);
 	}
 	// if(self.b_menu_time <= time)
 	if (E(G->self)->b_menu_time <= G->time)
@@ -1702,16 +1704,16 @@ void bot_menu_display ()
 		// frik_big_centerprint(self, s1, s2, s3, s4, s5, s6, s7);
 		QBUILTIN(qb::frik_big_centerprint, G->self, s1, s2, s3, s4, s5, s6, s7);
 		// self.b_menu_time = time + 1.25;
-		QSETF(G->self, fld::b_menu_time, 438807, G->time + 1.25f);
+		game::self ().set (&qfields::b_menu_time, G->time + 1.25f);
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // frikbot/bot_ed.qc:1039
 void bot_way_edit ()
 {
-	QCPP_ENTERF(9623, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::bot_way_edit, 3);
 	float f, t0;
 	int t;
 	// if(self.b_menu_value)
@@ -1735,24 +1737,24 @@ void bot_way_edit ()
 				qc::sprint(G->self, QSTR(64210, "No waypoint with that number\n"));
 				// self.b_menu = MENU_MAIN;
 			}
-			QSETF(G->self, fld::b_menu, 438830, G->TRUE_);
+			game::self ().set (&qfields::b_menu, G->TRUE_);
 			// self.b_menu_time = time;
-			QSETF(G->self, fld::b_menu_time, 438832, G->time);
+			game::self ().set (&qfields::b_menu_time, G->time);
 		}
 		// self.b_menu_value = 0;
-		QSETF(G->self, fld::b_menu_value, 438834, 0.0f);
+		game::self ().set (&qfields::b_menu_value, 0.0f);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(waypoint_mode < WM_EDITOR)
 	if (G->waypoint_mode < G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
 		// self.b_menu = MENU_MAIN;
-		QSETF(G->self, fld::b_menu, 438839, G->TRUE_);
+		game::self ().set (&qfields::b_menu, G->TRUE_);
 		// waypoint_mode = WM_EDITOR;
 		G->waypoint_mode = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
 		// self.b_menu_time = 0;
-		QSETF(G->self, fld::b_menu_time, 438842, 0.0f);
+		game::self ().set (&qfields::b_menu_time, 0.0f);
 		// cvar_set("saved2", "0");
 		QBUILTIN(qb::cvar_set, QSTR(51100, "saved2"), QSTR(53525, "0"));
 		// WriteByte(MSG_ALL, 8);
@@ -1768,7 +1770,7 @@ void bot_way_edit ()
 		// while (t)
 		for (;;)
 		{
-			QCPP_LOOP(1);
+			frame.loop (1);
 			if (!t) break;
 			// setmodel(t, "progs/s_bubble.spr"); // show the waypoints
 			QBUILTIN(qb::setmodel, t, QSTR(56742, "progs/s_bubble.spr"));
@@ -1781,7 +1783,7 @@ void bot_way_edit ()
 		// setmodel(self.current_way, "progs/s_light.spr");
 		QBUILTIN(qb::setmodel, QF(E(G->self)->current_way), QSTR(56718, "progs/s_light.spr"));
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// saved2 = cvar_hget(cvarh_saved2);
 	G->saved2 = qbi::cvar_hget(G->cvarh_saved2);
@@ -1792,9 +1794,9 @@ void bot_way_edit ()
 		f = E(G->self)->b_menu;
 		// self.b_menu = floor(saved2/16);
 		F(OFS_RETURN) = qbi::floor(G->saved2 / 16.0f);
-		QSETF(G->self, fld::b_menu, 438879, F(OFS_RETURN));
+		game::self ().set (&qfields::b_menu, F(OFS_RETURN));
 		// self.impulse = saved2 & 15;
-		QSETF(G->self, fld::impulse, 438882, (float)((int)G->saved2 & (int)15.0f));
+		game::self ().set (&qfields::impulse, (float)((int)G->saved2 & (int)15.0f));
 		// bot_menu_display();
 		qc::bot_menu_display();
 		// if(self.b_menu == floor(saved2/16))
@@ -1803,15 +1805,15 @@ void bot_way_edit ()
 		if (QI(t0))
 		{
 			// self.b_menu = f;
-			QSETF(G->self, fld::b_menu, 438890, f);
+			game::self ().set (&qfields::b_menu, f);
 		}
 		// cvar_set("saved2", "0");
 		QBUILTIN(qb::cvar_set, QSTR(51100, "saved2"), QSTR(53525, "0"));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.b_menu = 0;
-	QSETF(G->self, fld::b_menu, 438896, 0.0f);
+	game::self ().set (&qfields::b_menu, 0.0f);
 	// waypoint_mode = WM_LOADED;
 	G->waypoint_mode = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 	// t = way_head;
@@ -1819,7 +1821,7 @@ void bot_way_edit ()
 	// while (t)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!t) break;
 		// setmodel(t, string_null); // hide the waypoints
 		QBUILTIN(qb::setmodel, t, G->string_null);
@@ -1829,18 +1831,19 @@ void bot_way_edit ()
 	// }
 	// };
 s438906:
-	QCPP_LEAVE(); return;
 }
 
 // frikbot/bot_ed.qc:1119
 void PrintWaypoint ()
 {
-	QCPP_ENTERF(9624, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::PrintWaypoint, 3);
+	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float needcolon;
 	int t, h, t0;
 	// if(self.enemy == world)
-	if (E(G->self)->enemy == G->world)
+	if (self->enemy == G->world)
 	{
 		// t = way_head;
 		t = G->way_head;
@@ -1849,7 +1852,7 @@ void PrintWaypoint ()
 	}
 	else
 	{
-		t = E(E(G->self)->enemy)->_next;
+		t = E(self->enemy)->_next;
 		// if(bytecounter >= 8000)
 	}
 	if (G->bytecounter >= 8000.0f)
@@ -1883,7 +1886,7 @@ void PrintWaypoint ()
 		// bytecounter = bytecounter + 27;
 		G->bytecounter = G->bytecounter + 27.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// t.origin_x = rint(t.origin_x);
 	F(OFS_RETURN) = qbi::rint(E(t)->origin.x);
@@ -2142,17 +2145,18 @@ void PrintWaypoint ()
 	// bprint ("; wait\n");
 	QBUILTIN(qb::bprint, QSTR(64225, "; wait\n"));
 	// self.nextthink = time + 0.01;
-	QSETF(G->self, fld::nextthink, 439147, G->time + 0.00999999978f);
+	self.set (&qfields::nextthink, G->time + 0.00999999978f);
 	// self.enemy = t;
-	QSETI(G->self, fld::enemy, 439149, t);
+	self.set (&qfields::enemy, t);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // frikbot/bot_ed.qc:1272
 void DumpWaypoints ()
 {
-	QCPP_ENTERF(9625, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::DumpWaypoints, 4);
+	const Ent self = game::self ();
 	// bytecounter = 50;
 	G->bytecounter = 50.0f;
 	// filecount = 1;
@@ -2170,7 +2174,7 @@ void DumpWaypoints ()
 	// bprint("// Ways by ");
 	QBUILTIN(qb::bprint, QSTR(64228, "// Ways by "));
 	// bprint(self.netname);
-	QBUILTIN(qb::bprint, QF(E(G->self)->netname));
+	QBUILTIN(qb::bprint, QF(self->netname));
 	// bprint("\n");
 	QBUILTIN(qb::bprint, QSTR(53510, "\n"));
 	// if(!fixer)
@@ -2179,23 +2183,24 @@ void DumpWaypoints ()
 		// fixer = spawn();
 		G->fixer = QBUILTINI(qb::spawn);
 		// fixer.nextthink = time + 0.01;
-		QSETF(G->fixer, fld::nextthink, 439174, G->time + 0.00999999978f);
+		Ent (G->fixer).set (&qfields::nextthink, G->time + 0.00999999978f);
 		// fixer.think = PrintWaypoint;
-		QSETI(G->fixer, fld::think, 439176, G->PrintWaypoint);
+		Ent (G->fixer).set (&qfields::think, G->PrintWaypoint);
 		// fixer.enemy = world;
-		QSETI(G->fixer, fld::enemy, 439178, G->world);
+		Ent (G->fixer).set (&qfields::enemy, G->world);
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // frikbot/bot_ed.qc:1294
 void PrintQCWaypoint ()
 {
-	QCPP_ENTERF(9626, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::PrintQCWaypoint, 3);
+	const Ent self = game::self ();
 	int t, h;
 	// if(self.enemy == world)
-	if (E(G->self)->enemy == G->world)
+	if (self->enemy == G->world)
 	{
 		// t = way_head;
 		t = G->way_head;
@@ -2204,7 +2209,7 @@ void PrintQCWaypoint ()
 	}
 	else
 	{
-		t = E(E(G->self)->enemy)->_next;
+		t = E(self->enemy)->_next;
 		// if(t == world)
 	}
 	if (t == G->world)
@@ -2216,7 +2221,7 @@ void PrintQCWaypoint ()
 		// bprint("};\n// End dump\n");    // 2001-09-10 FrikBot support by FrikaC/Maddes
 		QBUILTIN(qb::bprint, QSTR(64229, "};\n// End dump\n"));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// bprint("    make_way(");
 	QBUILTIN(qb::bprint, QSTR(64230, "    make_way("));
@@ -2266,17 +2271,18 @@ void PrintQCWaypoint ()
 	// bprint(");\n");
 	QBUILTIN(qb::bprint, QSTR(64233, ");\n"));
 	// self.nextthink = time + 0.01;
-	QSETF(G->self, fld::nextthink, 439257, G->time + 0.00999999978f);
+	self.set (&qfields::nextthink, G->time + 0.00999999978f);
 	// self.enemy = t;
-	QSETI(G->self, fld::enemy, 439259, t);
+	self.set (&qfields::enemy, t);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // frikbot/bot_ed.qc:1340
 void QCDumpWaypoints ()
 {
-	QCPP_ENTERF(9627, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::QCDumpWaypoints, 2);
+	const Ent self = game::self ();
 	// bprint("/* QC Waypoint Dump - src/frikbot/map_");
 	QBUILTIN(qb::bprint, QSTR(64234, "/* QC Waypoint Dump - src/frikbot/map_"));
 	// bprint(mapname);
@@ -2286,7 +2292,7 @@ void QCDumpWaypoints ()
 	// bprint("// Ways by ");
 	QBUILTIN(qb::bprint, QSTR(64228, "// Ways by "));
 	// bprint(self.netname);
-	QBUILTIN(qb::bprint, QF(E(G->self)->netname));
+	QBUILTIN(qb::bprint, QF(self->netname));
 	// bprint("\n\n");
 	QBUILTIN(qb::bprint, QSTR(55727, "\n\n"));
 	// bprint("void() map_");
@@ -2301,23 +2307,24 @@ void QCDumpWaypoints ()
 		// fixer = spawn();
 		G->fixer = QBUILTINI(qb::spawn);
 		// fixer.nextthink = time + 0.01;
-		QSETF(G->fixer, fld::nextthink, 439284, G->time + 0.00999999978f);
+		Ent (G->fixer).set (&qfields::nextthink, G->time + 0.00999999978f);
 		// fixer.think = PrintQCWaypoint;
-		QSETI(G->fixer, fld::think, 439286, G->PrintQCWaypoint);
+		Ent (G->fixer).set (&qfields::think, G->PrintQCWaypoint);
 		// fixer.enemy = world;
-		QSETI(G->fixer, fld::enemy, 439288, G->world);
+		Ent (G->fixer).set (&qfields::enemy, G->world);
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // frikbot/bot_ed.qc:1363
 void PrintBSPWaypoint ()
 {
-	QCPP_ENTERF(9628, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::PrintBSPWaypoint, 3);
+	const Ent self = game::self ();
 	int t, h;
 	// if(self.enemy == world)
-	if (E(G->self)->enemy == G->world)
+	if (self->enemy == G->world)
 	{
 		// t = way_head;
 		t = G->way_head;
@@ -2326,7 +2333,7 @@ void PrintBSPWaypoint ()
 	}
 	else
 	{
-		t = E(E(G->self)->enemy)->_next;
+		t = E(self->enemy)->_next;
 		// if(t == world)
 	}
 	if (t == G->world)
@@ -2338,7 +2345,7 @@ void PrintBSPWaypoint ()
 		// fixer = world;
 		G->fixer = G->world;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// bprint("{\n\"classname\" \"waypoint\"\n\"origin\" \"");
 	QBUILTIN(qb::bprint, QSTR(64239, "{\n\"classname\" \"waypoint\"\n\"origin\" \""));
@@ -2420,17 +2427,17 @@ void PrintBSPWaypoint ()
 	// bprint("\"\n}\n");
 	QBUILTIN(qb::bprint, QSTR(64245, "\"\n}\n"));
 	// self.nextthink = time + 0.01;
-	QSETF(G->self, fld::nextthink, 439400, G->time + 0.00999999978f);
+	self.set (&qfields::nextthink, G->time + 0.00999999978f);
 	// self.enemy = t;
-	QSETI(G->self, fld::enemy, 439402, t);
+	self.set (&qfields::enemy, t);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // frikbot/bot_ed.qc:1430
 void BSPDumpWaypoints ()
 {
-	QCPP_ENTERF(9629, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::BSPDumpWaypoints, 2);
 	// bprint("/* BSP entities Dump - maps/");
 	QBUILTIN(qb::bprint, QSTR(64246, "/* BSP entities Dump - maps/"));
 	// bprint(mapname);
@@ -2443,25 +2450,26 @@ void BSPDumpWaypoints ()
 		// fixer = spawn();
 		G->fixer = QBUILTINI(qb::spawn);
 		// fixer.nextthink = time + 0.01;
-		QSETF(G->fixer, fld::nextthink, 439415, G->time + 0.00999999978f);
+		Ent (G->fixer).set (&qfields::nextthink, G->time + 0.00999999978f);
 		// fixer.think = PrintBSPWaypoint;
-		QSETI(G->fixer, fld::think, 439417, G->PrintBSPWaypoint);
+		Ent (G->fixer).set (&qfields::think, G->PrintBSPWaypoint);
 		// fixer.enemy = world;
-		QSETI(G->fixer, fld::enemy, 439419, G->world);
+		Ent (G->fixer).set (&qfields::enemy, G->world);
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // frikbot/bot_ed.qc:1456
 void SaveWaypoint ()
 {
-	QCPP_ENTERF(9637, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::SaveWaypoint, 3);
+	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float needcolon;
 	int t, h, j, k, l, t0;
 	// if(self.enemy == world)
-	if (E(G->self)->enemy == G->world)
+	if (self->enemy == G->world)
 	{
 		// t = way_head;
 		t = G->way_head;
@@ -2470,7 +2478,7 @@ void SaveWaypoint ()
 	}
 	else
 	{
-		t = E(E(G->self)->enemy)->_next;
+		t = E(self->enemy)->_next;
 		// if(bytecounter >= 8000)
 	}
 	if (G->bytecounter >= 8000.0f)
@@ -2517,7 +2525,7 @@ void SaveWaypoint ()
 			// bprint("Error: failed to save file\n");
 			QBUILTIN(qb::bprint, QSTR(64250, "Error: failed to save file\n"));
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// bytecounter = 0;
 		G->bytecounter = 0.0f;
@@ -2538,7 +2546,7 @@ void SaveWaypoint ()
 		// bytecounter = bytecounter + 27;
 		G->bytecounter = G->bytecounter + 27.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// t.origin_x = rint(t.origin_x);
 	F(OFS_RETURN) = qbi::rint(E(t)->origin.x);
@@ -2797,11 +2805,10 @@ void SaveWaypoint ()
 	// write(file, "; wait\n");
 	QBUILTIN(qb::write, G->file, QSTR(64225, "; wait\n"));
 	// self.nextthink = time + 0.01;
-	QSETF(G->self, fld::nextthink, 439731, G->time + 0.00999999978f);
+	self.set (&qfields::nextthink, G->time + 0.00999999978f);
 	// self.enemy = t;
-	QSETI(G->self, fld::enemy, 439733, t);
+	self.set (&qfields::enemy, t);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 } // namespace qc

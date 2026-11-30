@@ -6,6 +6,7 @@
 #include "decls/frikbot.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -14,16 +15,20 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int think1 = 520;
-constexpr int finaldest = 521;
-constexpr int think = 44;
-constexpr int velocity = 16;
-constexpr int nextthink = 46;
 } // namespace fld
 namespace qb
 {
 constexpr int objerror = 10;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int SUB_CalcMove_time = 8426;
+constexpr int SUB_Activate = 8427;
+constexpr int DelayCenterprint_think = 8432;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -32,7 +37,9 @@ namespace qc
 // honey_subs.qc:2
 void SUB_CalcMove_time (glm::vec3 tdest, float traveltime, int func)
 {
-	QCPP_ENTERF(8426, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::SUB_CalcMove_time, 1);
+	const Ent self = game::self ();
 	glm::vec3 vdestdelta, v0;
 	// if(!traveltime)
 	if (!QI(traveltime))
@@ -41,36 +48,36 @@ void SUB_CalcMove_time (glm::vec3 tdest, float traveltime, int func)
 		QBUILTIN(qb::objerror, QSTR(62968, "No time is defined!"));
 	}
 	// self.think1 = func;
-	QSETI(G->self, fld::think1, 399119, func);
+	self.set (&qfields::think1, func);
 	// self.finaldest = tdest;
-	QSETV3(G->self, fld::finaldest, 399121, tdest);
+	self.set (&qfields::finaldest, tdest);
 	// self.think = SUB_CalcMoveDone;
-	QSETI(G->self, fld::think, 399123, G->SUB_CalcMoveDone);
+	self.set (&qfields::think, G->SUB_CalcMoveDone);
 	// if(tdest == self.origin)
-	if (qveq(tdest, E(G->self)->origin))
+	if (qveq(tdest, self->origin))
 	{
 		// self.velocity = '0 0 0';
-		QSETV3(G->self, fld::velocity, 399128, glm::vec3(0.0f, 0.0f, 0.0f));
+		self.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		// self.nextthink = self.ltime + traveltime;
-		QSETF(G->self, fld::nextthink, 399132, E(G->self)->ltime + traveltime);
+		self.set (&qfields::nextthink, self->ltime + traveltime);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// vdestdelta = tdest - self.origin;
-	vdestdelta = tdest - E(G->self)->origin;
+	vdestdelta = tdest - self->origin;
 	// self.nextthink = self.ltime + traveltime;
-	QSETF(G->self, fld::nextthink, 399139, E(G->self)->ltime + traveltime);
+	self.set (&qfields::nextthink, self->ltime + traveltime);
 	// self.velocity = vdestdelta * (1/traveltime);    // qcc won't take vec/float
 	v0 = vdestdelta * (1.0f / traveltime);
-	QSETV3(G->self, fld::velocity, 399143, v0);
+	self.set (&qfields::velocity, v0);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // honey_subs.qc:31
 void SUB_Activate (int e)
 {
-	QCPP_ENTERF(8427, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::SUB_Activate, 3);
 	int t0;
 	// tmp = self;
 	t0 = G->self;
@@ -81,26 +88,26 @@ void SUB_Activate (int e)
 	// self = tmp;
 	G->self = t0;
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // honey_subs.qc:87
 void DelayCenterprint_think ()
 {
-	QCPP_ENTERF(8432, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::DelayCenterprint_think, 3);
+	const Ent self = game::self ();
 	// centerprint(self.enemy, self.message);
-	F(OFS_PARM0) = QF(E(G->self)->enemy);
-	F(OFS_PARM1) = QF(E(G->self)->message);
+	F(OFS_PARM0) = QF(self->enemy);
+	F(OFS_PARM1) = QF(self->message);
 	QCPP_CALL(399197, 2, qct::centerprint);
 	// sound(self.enemy, CHAN_VOICE, "misc/talk.wav", 1, ATTN_NORM);
-	F(OFS_PARM0) = QF(E(G->self)->enemy);
+	F(OFS_PARM0) = QF(self->enemy);
 	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
 	I(OFS_PARM2) = QSTR(54050, "misc/talk.wav");
 	F(OFS_PARM3) = 1.0f;
 	F(OFS_PARM4) = G->TRUE_;
 	QCPP_CALL(399203, 5, qct::sound);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 } // namespace qc

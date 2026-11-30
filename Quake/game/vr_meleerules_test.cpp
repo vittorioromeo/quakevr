@@ -10,6 +10,7 @@
 #include "decls/weapons.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -21,7 +22,6 @@ namespace g
 namespace fld
 {
 constexpr int angles_y = 20;
-constexpr int velocity = 16;
 } // namespace fld
 namespace qb
 {
@@ -38,6 +38,18 @@ constexpr int meleeshowfoe = 293;
 constexpr int traceline = 15;
 constexpr int nextent = 41;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_MRT_Spawn = 20945;
+constexpr int VR_MRT_HuntAll = 20946;
+constexpr int VR_MRT_Shown = 20947;
+constexpr int VR_MRT_Frame = 20948;
+constexpr int VR_MRT_SwingFrame = 20949;
+constexpr int VR_MRT_ParryFrame = 20950;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -46,7 +58,8 @@ namespace qc
 // vr_meleerules_test.qc:24
 void VR_MRT_Spawn (float choice, glm::vec3 at)
 {
-	QCPP_ENTERF(20945, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_MRT_Spawn, 2);
 	int os;
 	// entity os = self;
 	os = G->self;
@@ -62,13 +75,13 @@ void VR_MRT_Spawn (float choice, glm::vec3 at)
 	// self = os;
 	G->self = os;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_meleerules_test.qc:35
 void VR_MRT_HuntAll (int p)
 {
-	QCPP_ENTERF(20946, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_MRT_HuntAll, 3);
 	float t0, t1;
 	int m;
 	// entity m = findradius(p.origin, 800);
@@ -76,7 +89,7 @@ void VR_MRT_HuntAll (int p)
 	// while(m)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!m) break;
 		// if((m.flags & FL_MONSTER) && m.health > 0)
 		t0 = (float)((int)E(m)->flags & (int)G->FL_MONSTER_);
@@ -95,13 +108,13 @@ void VR_MRT_HuntAll (int p)
 	}
 	// }
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_meleerules_test.qc:49
 int VR_MRT_Shown (int p, float rule)
 {
-	QCPP_ENTERF(20947, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_MRT_Shown, 3);
 	float t0, t1;
 	int m;
 	// entity m = findradius(p.origin, 800);
@@ -109,7 +122,7 @@ int VR_MRT_Shown (int p, float rule)
 	// while(m)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!m) break;
 		// if((m.flags & FL_MONSTER) && m.health > 0 && m.vr_melee_rule == rule && m.vr_melee_shown > time - 0.5 &&
 		t0 = (float)((int)E(m)->flags & (int)G->FL_MONSTER_);
@@ -137,20 +150,21 @@ int VR_MRT_Shown (int p, float rule)
 		if (t0 && t1)
 		{
 			// return m;
-			return QRET(m);
+			return m;
 		}
 		// m = m.chain;
 		m = E(m)->chain;
 	}
 	// }
 	// return world;
-	return QRET(G->world);
+	return G->world;
 }
 
 // vr_meleerules_test.qc:64
 void VR_MRT_Frame ()
 {
-	QCPP_ENTERF(20948, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_MRT_Frame, 5);
 	float c, d, dmg, cone, t0, t1, t4;
 	int p, g_, arc, ag, m, leap, round, shove, os;
 	glm::vec3 to, a, v0;
@@ -212,7 +226,7 @@ void VR_MRT_Frame ()
 		}
 		G->vr_agt_step = 1.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(c == 2 && vr_agt_step == 1)
 	if ((c == 2.0f) && (G->vr_agt_step == 1.0f))
@@ -228,7 +242,7 @@ void VR_MRT_Frame ()
 			G->vr_agt_step = 2.0f;
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(c <= 1)
 	if (c <= 1.0f)
@@ -286,7 +300,7 @@ void VR_MRT_Frame ()
 			// vr_agt_step = 0;
 			G->vr_agt_step = 0.0f;
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(time >= vr_agt_until)
 		if (G->time >= G->vr_agt_until)
@@ -301,13 +315,13 @@ void VR_MRT_Frame ()
 			G->vr_agt_step = 0.0f;
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(time < vr_agt_until)
 	if (G->time < G->vr_agt_until)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// entity arc = VR_MRT_Shown(p, VR_MELEE_RULE_ARC);
 	arc = qc::VR_MRT_Shown(p, G->cVR_OffHand);
@@ -318,7 +332,7 @@ void VR_MRT_Frame ()
 	// while(m)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!m) break;
 		// if(m.flags & FL_MONSTER)
 		if ((float)((int)E(m)->flags & (int)G->FL_MONSTER_) != 0.0f)
@@ -410,13 +424,13 @@ void VR_MRT_Frame ()
 	// cvar_set("vr_agrunt_test", "0");
 	QBUILTIN(qb::cvar_set, QSTR(51441, "vr_agrunt_test"), QSTR(53525, "0"));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_meleerules_test.qc:199
 void VR_MRT_SwingFrame ()
 {
-	QCPP_ENTERF(20949, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_MRT_SwingFrame, 4);
 	float c, struck, sent, fast, drawn, remote, t0, t1;
 	int g_, ternary;
 	// entity g = vr_agt_grunt;
@@ -463,7 +477,7 @@ void VR_MRT_SwingFrame ()
 		// vr_agt_step = 1;
 		G->vr_agt_step = 1.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// float struck = g.vr_ag_strikes > vr_mrt_s0;
 	struck = E(g_)->vr_ag_strikes > G->vr_mrt_s0;
@@ -471,7 +485,7 @@ void VR_MRT_SwingFrame ()
 	if ((!struck) && (G->time < G->vr_agt_until))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// float sent = vr_meleearc_swing_sent - vr_mrt_sent0;
 	sent = G->vr_meleearc_swing_sent - G->vr_mrt_sent0;
@@ -492,7 +506,7 @@ void VR_MRT_SwingFrame ()
 		// vr_agt_step = 0;
 		G->vr_agt_step = 0.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// float remote = meleeshowfoe(world, -2, '0 0 0', '0 0 0', 0);
 	remote = QBUILTINF(qb::meleeshowfoe, G->world, -2.0f, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f), 0.0f);
@@ -512,13 +526,13 @@ void VR_MRT_SwingFrame ()
 	// cvar_set("vr_agrunt_test", "0");
 	QBUILTIN(qb::cvar_set, QSTR(51441, "vr_agrunt_test"), QSTR(53525, "0"));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_meleerules_test.qc:255
 void VR_MRT_ParryFrame ()
 {
-	QCPP_ENTERF(20950, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_MRT_ParryFrame, 3);
 	float t1 = F(87690); // (read before written on a path: the VM's slot)
 	float d, bestyaw, a, best, woke, chomp, chomping, t0;
 	int p, wasGive, m, os, mon, en, via;
@@ -555,7 +569,7 @@ void VR_MRT_ParryFrame ()
 			a = 0.0f;
 			for (;;)
 			{
-				QCPP_LOOP(2);
+				frame.loop (2);
 				if (!(a < 360.0f)) break;
 				// makevectors('0 1 0' * (p.angles_y + a));
 				QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * (E(p)->angles.y + a));
@@ -588,7 +602,7 @@ void VR_MRT_ParryFrame ()
 		// while(m)
 		for (;;)
 		{
-			QCPP_LOOP(1);
+			frame.loop (1);
 			if (!m) break;
 			// if(m.classname == "monster_lostsoul" && m.health > 0 && m.takedamage && vlen(m.origin - p.origin) < best)
 			t0 = QCPP_SEQ(E(m)->classname, QSTR(57087, "monster_lostsoul")) && E(m)->health > 0.0f;
@@ -620,7 +634,7 @@ void VR_MRT_ParryFrame ()
 				// while(m)
 				for (;;)
 				{
-					QCPP_LOOP(1);
+					frame.loop (1);
 					if (!m) break;
 					// m.takedamage));
 					qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(72856, "meleerules: near you %s health %g takedamage %g"), QF(E(m)->classname), E(m)->health, E(m)->takedamage)));
@@ -636,7 +650,7 @@ void VR_MRT_ParryFrame ()
 				QBUILTIN(qb::cvar_set, QSTR(51441, "vr_agrunt_test"), QSTR(53525, "0"));
 			}
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// entity os = self;
 		os = G->self;
@@ -670,7 +684,7 @@ void VR_MRT_ParryFrame ()
 		// vr_agt_step = 1;
 		G->vr_agt_step = 1.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// entity mon = vr_mrt_mon;
 	mon = G->vr_mrt_mon;
@@ -682,7 +696,7 @@ void VR_MRT_ParryFrame ()
 	if ((E(mon)->frame >= 42.0f) && (chomp < G->QVR_HS_RIGHT_HIP_HOLSTER_))
 	{
 		// p.velocity = '0 0 0';
-		QSETV3(p, fld::velocity, 714079, glm::vec3(0.0f, 0.0f, 0.0f));
+		Ent (p).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	}
 	// if(chomping && !cvar_hget(cvarh_vr_parry_test_guard))
 	t0 = chomping != 0.0f;
@@ -746,7 +760,6 @@ void VR_MRT_ParryFrame ()
 		QBUILTIN(qb::cvar_set, QSTR(51441, "vr_agrunt_test"), QSTR(53525, "0"));
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

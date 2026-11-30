@@ -7,6 +7,7 @@
 #include "decls/vr_util.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -18,15 +19,7 @@ namespace g
 namespace fld
 {
 constexpr int classname = 28;
-constexpr int movetype = 8;
-constexpr int velocity = 16;
 constexpr int flags = 76;
-constexpr int angles = 19;
-constexpr int v_angle = 70;
-constexpr int fixangle = 69;
-constexpr int health = 48;
-constexpr int nextthink = 46;
-constexpr int enemy = 75;
 } // namespace fld
 namespace qb
 {
@@ -43,6 +36,18 @@ constexpr int setorigin = 3;
 constexpr int findflags = 304;
 constexpr int spawn = 13;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_WZ_WaterAt = 4021;
+constexpr int VR_WZ_Stretch = 4022;
+constexpr int VR_WZ_Dir = 4023;
+constexpr int VR_WZ_FindWater = 4024;
+constexpr int VR_WZ_Pitch = 4025;
+constexpr int VR_WaterZap_TestFrame = 4026;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -51,7 +56,8 @@ namespace qc
 // vr_waterzap_test.qc:39
 float VR_WZ_WaterAt (glm::vec3 xAt)
 {
-	QCPP_ENTERF(4021, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_WZ_WaterAt, 2);
 	float t0;
 	bool t1;
 	// return VR_Liquid_Is(pointcontents(xAt - '0 0 8')) && pointcontents(xAt + '0 0 8') == CONTENT_EMPTY;
@@ -62,20 +68,21 @@ float VR_WZ_WaterAt (glm::vec3 xAt)
 		QBUILTIN(qb::pointcontents, xAt + glm::vec3(0.0f, 0.0f, 8.0f));
 		t1 = F(OFS_RETURN) == G->MGH_HORDE_SQUAD_CAT_ERROR_;
 	}
-	return QRET(t0 && t1);
+	return t0 && t1;
 }
 
 // vr_waterzap_test.qc:45
 float VR_WZ_Stretch (glm::vec3 xAt, glm::vec3 xDir)
 {
-	QCPP_ENTERF(4022, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_WZ_Stretch, 1);
 	float d, t0;
 	// float d = 32;
 	d = 32.0f;
 	// while(d <= VR_WZ_REACH && VR_WZ_WaterAt(xAt + xDir * d))
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		t0 = d <= G->VR_WZ_REACH_;
 		if (QI(t0))
 		{
@@ -87,13 +94,13 @@ float VR_WZ_Stretch (glm::vec3 xAt, glm::vec3 xDir)
 	}
 	// }
 	// return d - 32;
-	return QRET(d - 32.0f);
+	return d - 32.0f;
 }
 
 // vr_waterzap_test.qc:55
 glm::vec3 VR_WZ_Dir (float xYaw)
 {
-	QCPP_ENTERF(4023, 3);
+	const FnFrame frame (fnum::VR_WZ_Dir, 3);
 	float ternary, ternary_77504, ternary_77505, ternary_77506;
 	glm::vec3 dir;
 	// vector dir = '0 0 0';
@@ -135,13 +142,14 @@ glm::vec3 VR_WZ_Dir (float xYaw)
 	}
 	dir.y = ternary_77505;
 	// return dir;
-	return QRET(dir);
+	return dir;
 }
 
 // vr_waterzap_test.qc:65
 float VR_WZ_FindWater ()
 {
-	QCPP_ENTERF(4024, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_WZ_FindWater, 2);
 	float t3 = F(83985); // (read before written on a path: the VM's slot)
 	float best, x, y, yaw, along, t0;
 	glm::vec3 top, at;
@@ -151,13 +159,13 @@ float VR_WZ_FindWater ()
 	x = -4032.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(x <= 4032.0f)) break;
 		// for(float y = -4032; y <= 4032; y = y + 64)
 		y = -4032.0f;
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			frame.loop (2);
 			if (!(y <= 4032.0f)) break;
 			// vector top = '0 0 4032';
 			top = glm::vec3(0.0f, 0.0f, 4032.0f);
@@ -213,7 +221,7 @@ float VR_WZ_FindWater ()
 					yaw = 0.0f;
 					for (;;)
 					{
-						QCPP_LOOP(2);
+						frame.loop (2);
 						if (!(yaw < 360.0f)) break;
 						// float along = VR_WZ_Stretch(at, VR_WZ_Dir(yaw));
 						QSETV(OFS_RETURN, qc::VR_WZ_Dir(yaw));
@@ -240,36 +248,37 @@ float VR_WZ_FindWater ()
 		x = x + 64.0f;
 	}
 	// return best >= 96;
-	return QRET(best >= 96.0f);
+	return best >= 96.0f;
 }
 
 // vr_waterzap_test.qc:102
 float VR_WZ_Pitch (float xCase)
 {
-	QCPP_ENTERF(4025, 2);
+	const FnFrame frame (fnum::VR_WZ_Pitch, 2);
 	// if(xCase == 1) { return 55; }
 	if (xCase == 1.0f)
 	{
-		return QRET(55.0f);
+		return 55.0f;
 	}
 	// if(xCase == 2) { return 14; }
 	if (xCase == 2.0f)
 	{
-		return QRET(14.0f);
+		return 14.0f;
 	}
 	// if(xCase == 3) { return 0; }
 	if (xCase == 3.0f)
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// return 30;
-	return QRET(30.0f);
+	return 30.0f;
 }
 
 // vr_waterzap_test.qc:110
 void VR_WaterZap_TestFrame ()
 {
-	QCPP_ENTERF(4026, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_WaterZap_TestFrame, 2);
 	float ask, ternary_77505, t0, t4;
 	int ternary = I(77501); // (read before written on a path: the VM's slot)
 	int p, ternary_77506, m, held, oself;
@@ -288,7 +297,7 @@ void VR_WaterZap_TestFrame ()
 			// bprint("waterzap: no open water on this map: the screenshot's taken\n");
 			QBUILTIN(qb::bprint, QSTR(58707, "waterzap: no open water on this map: the screenshot's taken\n"));
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// vr_wz_case = ask;
 		G->vr_wz_case = ask;
@@ -324,7 +333,7 @@ void VR_WaterZap_TestFrame ()
 	if (!QI(G->vr_wz_case))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// entity p = VR_Player();
 	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
@@ -332,16 +341,16 @@ void VR_WaterZap_TestFrame ()
 	if (p == G->world)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// vr_wz_frame = vr_wz_frame + 1;
 	G->vr_wz_frame = G->vr_wz_frame + 1.0f;
 	// p.movetype = MOVETYPE_NOCLIP;
-	QSETF(p, fld::movetype, 272459, G->FL_CLIENT_);
+	Ent (p).set (&qfields::movetype, G->FL_CLIENT_);
 	// p.velocity = '0 0 0';
-	QSETV3(p, fld::velocity, 272461, glm::vec3(0.0f, 0.0f, 0.0f));
+	Ent (p).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// p.flags = p.flags | FL_GODMODE;
-	QSETF(p, fld::flags, 272465, (float)((int)E(p)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
+	Ent (p).set (&qfields::flags, (float)((int)E(p)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
 	// if(vr_wz_frame == VR_WZ_FRAME_FIRE)
 	if (G->vr_wz_frame == G->IID_ANTIGRAV_)
 	{
@@ -408,11 +417,11 @@ void VR_WaterZap_TestFrame ()
 	// look_y = vr_wz_yaw;
 	look.y = G->vr_wz_yaw;
 	// p.angles = look;
-	QSETV3(p, fld::angles, 272518, look);
+	Ent (p).set (&qfields::angles, look);
 	// p.v_angle = look;
-	QSETV3(p, fld::v_angle, 272520, look);
+	Ent (p).set (&qfields::v_angle, look);
 	// p.fixangle = TRUE;
-	QSETF(p, fld::fixangle, 272522, G->TRUE_);
+	Ent (p).set (&qfields::fixangle, G->TRUE_);
 	// if(vr_wz_frame == VR_WZ_FRAME_GIVE)
 	if (G->vr_wz_frame == G->VR_ATT_DAGGER_)
 	{
@@ -478,11 +487,11 @@ void VR_WaterZap_TestFrame ()
 		if (m)
 		{
 			// m.movetype = MOVETYPE_NONE;
-			QSETF(m, fld::movetype, 272584, 0.0f);
+			Ent (m).set (&qfields::movetype, 0.0f);
 			// m.health = 5000;
-			QSETF(m, fld::health, 272586, 5000.0f);
+			Ent (m).set (&qfields::health, 5000.0f);
 			// m.nextthink = time + 1;
-			QSETF(m, fld::nextthink, 272589, G->time + 1.0f);
+			Ent (m).set (&qfields::nextthink, G->time + 1.0f);
 			// if(vr_wz_frame <= VR_WZ_FRAME_FIRE)
 			if (G->vr_wz_frame <= G->IID_ANTIGRAV_)
 			{
@@ -516,14 +525,14 @@ void VR_WaterZap_TestFrame ()
 			// vr_wz_caster = spawn();
 			G->vr_wz_caster = QBUILTINI(qb::spawn);
 			// vr_wz_caster.classname = "monster_shambler";
-			QSETI(G->vr_wz_caster, fld::classname, 272623, QSTR(53630, "monster_shambler"));
+			Ent (G->vr_wz_caster).set (&qfields::classname, QSTR(53630, "monster_shambler"));
 			// vr_wz_caster.flags = FL_MONSTER;
-			QSETF(G->vr_wz_caster, fld::flags, 272625, G->FL_MONSTER_);
+			Ent (G->vr_wz_caster).set (&qfields::flags, G->FL_MONSTER_);
 			// setorigin(vr_wz_caster, vr_wz_surface + VR_WZ_Dir(vr_wz_yaw) * 150 + '0 0 110');
 			v3 = qc::VR_WZ_Dir(G->vr_wz_yaw) * 150.0f;
 			QBUILTIN(qb::setorigin, G->vr_wz_caster, (G->vr_wz_surface + v3) + glm::vec3(0.0f, 0.0f, 110.0f));
 			// vr_wz_caster.enemy = p;
-			QSETI(G->vr_wz_caster, fld::enemy, 272635, p);
+			Ent (G->vr_wz_caster).set (&qfields::enemy, p);
 		}
 		// if(vr_wz_frame - VR_WZ_FRAME_FIRE == floor((vr_wz_frame - VR_WZ_FRAME_FIRE) / 7) * 7)
 		t0 = G->vr_wz_frame - G->IID_ANTIGRAV_;
@@ -541,7 +550,6 @@ void VR_WaterZap_TestFrame ()
 		}
 		// };
 	}
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

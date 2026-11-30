@@ -5,6 +5,7 @@
 #include "decls/vr_mg.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -17,6 +18,15 @@ namespace fld
 namespace qb
 {
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_GameUtil_InTutorialMap = 907;
+constexpr int VR_GameUtil_InStartMap = 908;
+constexpr int VR_GameUtil_InHoneyMap = 909;
+constexpr int VR_GameUtil_EnableHoneyExtensions = 910;
+} // namespace fnum
+using game::FnFrame;
 } // namespace
 
 namespace qc
@@ -25,23 +35,26 @@ namespace qc
 // vr_gameutil.qc:9
 float VR_GameUtil_InTutorialMap ()
 {
-	QCPP_ENTERF(907, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_GameUtil_InTutorialMap, 2);
 	// return mapname == "vrtutorial";
-	return QRET(QCPP_SEQ(G->mapname, QSTR(54064, "vrtutorial")));
+	return QCPP_SEQ(G->mapname, QSTR(54064, "vrtutorial"));
 }
 
 // vr_gameutil.qc:14
 float VR_GameUtil_InStartMap ()
 {
-	QCPP_ENTERF(908, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_GameUtil_InStartMap, 2);
 	// return (mapname == "start");
-	return QRET(QCPP_SEQ(G->mapname, QSTR(54065, "start")));
+	return QCPP_SEQ(G->mapname, QSTR(54065, "start"));
 }
 
 // vr_gameutil.qc:19
 float VR_GameUtil_InHoneyMap ()
 {
-	QCPP_ENTERF(909, 12);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_GameUtil_InHoneyMap, 12);
 	float t0;
 	// return (mapname == "saint") ||
 	// (mapname == "honey") ||
@@ -53,19 +66,20 @@ float VR_GameUtil_InHoneyMap ()
 	// (mapname == "h_end") ||
 	t0 = t0 || QCPP_SEQ(G->mapname, QSTR(54070, "h_end"));
 	// (mapname == "credits");
-	return QRET(t0 || QCPP_SEQ(G->mapname, QSTR(54071, "credits")));
+	return t0 || QCPP_SEQ(G->mapname, QSTR(54071, "credits"));
 }
 
 // vr_gameutil.qc:29
 float VR_GameUtil_EnableHoneyExtensions ()
 {
-	QCPP_ENTERF(910, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_GameUtil_EnableHoneyExtensions, 1);
 	float t0;
 	// if(MG_WorldCampaign()) return FALSE;
 	t0 = qc::MG_WorldCampaign() != 0.0f;
 	if (QI(t0))
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if((VR_GameUtil_InStartMap() && cvar_hget(cvarh_vr_honey_context)) || VR_GameUtil_InHoneyMap())
 	t0 = qc::VR_GameUtil_InStartMap();
@@ -76,10 +90,10 @@ float VR_GameUtil_EnableHoneyExtensions ()
 	if ((t0 && F(OFS_RETURN)) || qc::VR_GameUtil_InHoneyMap())
 	{
 		// return TRUE;
-		return QRET(G->TRUE_);
+		return G->TRUE_;
 	}
 	// return FALSE;
-	return QRET(0.0f);
+	return 0.0f;
 }
 } // namespace qc
 

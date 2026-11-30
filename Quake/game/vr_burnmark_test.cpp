@@ -6,6 +6,7 @@
 #include "decls/orig_mon_shambler.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -17,13 +18,6 @@ namespace g
 namespace fld
 {
 constexpr int classname = 28;
-constexpr int movetype = 8;
-constexpr int velocity = 16;
-constexpr int flags = 76;
-constexpr int angles = 19;
-constexpr int v_angle = 70;
-constexpr int fixangle = 69;
-constexpr int enemy = 75;
 } // namespace fld
 namespace qb
 {
@@ -35,6 +29,13 @@ constexpr int sprintf = 65;
 constexpr int bprint = 21;
 constexpr int spawn = 13;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_BurnMark_TestFrame = 4029;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -43,7 +44,8 @@ namespace qc
 // vr_burnmark_test.qc:30
 void VR_BurnMark_TestFrame ()
 {
-	QCPP_ENTERF(4029, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_BurnMark_TestFrame, 2);
 	float ask, t0;
 	int p, oself, t1;
 	// float ask = cvar_hget(cvarh_vr_burnmark_test);
@@ -66,7 +68,7 @@ void VR_BurnMark_TestFrame ()
 	if (!QI(G->vr_bmt_case))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// entity p = VR_Player();
 	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
@@ -74,24 +76,24 @@ void VR_BurnMark_TestFrame ()
 	if (p == G->world)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// vr_bmt_frame = vr_bmt_frame + 1;
 	G->vr_bmt_frame = G->vr_bmt_frame + 1.0f;
 	// p.movetype = MOVETYPE_NOCLIP;
-	QSETF(p, fld::movetype, 272877, G->FL_CLIENT_);
+	Ent (p).set (&qfields::movetype, G->FL_CLIENT_);
 	// p.velocity = '0 0 0';
-	QSETV3(p, fld::velocity, 272879, glm::vec3(0.0f, 0.0f, 0.0f));
+	Ent (p).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// p.flags = p.flags | FL_GODMODE;
-	QSETF(p, fld::flags, 272883, (float)((int)E(p)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
+	Ent (p).set (&qfields::flags, (float)((int)E(p)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
 	// setorigin(p, VR_BMT_EYE - p.view_ofs);
 	QBUILTIN(qb::setorigin, p, G->VR_BMT_EYE_ - E(p)->view_ofs);
 	// p.angles = '0 270 0';
-	QSETV3(p, fld::angles, 272890, glm::vec3(0.0f, 270.0f, 0.0f));
+	Ent (p).set (&qfields::angles, glm::vec3(0.0f, 270.0f, 0.0f));
 	// p.v_angle = '0 270 0';
-	QSETV3(p, fld::v_angle, 272892, glm::vec3(0.0f, 270.0f, 0.0f));
+	Ent (p).set (&qfields::v_angle, glm::vec3(0.0f, 270.0f, 0.0f));
 	// p.fixangle = TRUE;
-	QSETF(p, fld::fixangle, 272894, G->TRUE_);
+	Ent (p).set (&qfields::fixangle, G->TRUE_);
 	// if(vr_bmt_frame == VR_BMT_FRAME_GIVE)
 	if (G->vr_bmt_frame == G->VR_ATT_DAGGER_)
 	{
@@ -168,13 +170,13 @@ void VR_BurnMark_TestFrame ()
 			// vr_bmt_caster = spawn();
 			G->vr_bmt_caster = QBUILTINI(qb::spawn);
 			// vr_bmt_caster.classname = "monster_shambler";
-			QSETI(G->vr_bmt_caster, fld::classname, 272982, QSTR(53630, "monster_shambler"));
+			Ent (G->vr_bmt_caster).set (&qfields::classname, QSTR(53630, "monster_shambler"));
 			// vr_bmt_caster.flags = FL_MONSTER;
-			QSETF(G->vr_bmt_caster, fld::flags, 272984, G->FL_MONSTER_);
+			Ent (G->vr_bmt_caster).set (&qfields::flags, G->FL_MONSTER_);
 			// setorigin(vr_bmt_caster, VR_BMT_EYE - '0 0 40');
 			QBUILTIN(qb::setorigin, G->vr_bmt_caster, glm::vec3(-400.0f, -350.0f, 30.0f));
 			// vr_bmt_caster.enemy = vr_bmt_mark;
-			QSETI(G->vr_bmt_caster, fld::enemy, 272989, G->vr_bmt_mark);
+			Ent (G->vr_bmt_caster).set (&qfields::enemy, G->vr_bmt_mark);
 		}
 		// if(vr_bmt_frame - VR_BMT_FRAME_FIRE == floor((vr_bmt_frame - VR_BMT_FRAME_FIRE) / 7) * 7)
 		t0 = G->vr_bmt_frame - G->VR_BMT_FRAME_FIRE_;
@@ -192,7 +194,6 @@ void VR_BurnMark_TestFrame ()
 		}
 		// };
 	}
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

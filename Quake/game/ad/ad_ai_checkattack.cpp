@@ -7,6 +7,7 @@
 #include "decls/vr_ad.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -15,34 +16,8 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int ad_attack_state = 3032;
-constexpr int ad_attack_chance = 3421;
-constexpr int ad_attack_finished = 3034;
-constexpr int oldorigin = 13;
-constexpr int lefty = 471;
-constexpr int ad_attack_rage = 3440;
-constexpr int ad_enemydist = 3518;
-constexpr int ad_attack_count = 3427;
-constexpr int pos1 = 530;
-constexpr int lip = 528;
-constexpr int cnt = 519;
-constexpr int ad_attack_timer = 3424;
 constexpr int enemy = 75;
-constexpr int ideal_yaw = 85;
-constexpr int ad_lostsearch = 3522;
-constexpr int ad_lostenemy = 3520;
-constexpr int ad_losttimer = 3521;
-constexpr int ad_movetarget = 3064;
-constexpr int goalentity = 88;
-constexpr int ad_enemyexit = 3379;
-constexpr int ad_weaponstate = 3462;
-constexpr int distance = 539;
 constexpr int ad_finaldest = 3068;
-constexpr int ad_move_state = 3402;
-constexpr int ad_jumptouch = 3533;
-constexpr int count = 527;
-constexpr int ad_attack_sidedeny = 3444;
-constexpr int height = 536;
 } // namespace fld
 namespace qb
 {
@@ -51,6 +26,63 @@ constexpr int makevectors = 2;
 constexpr int vectoyaw = 12;
 constexpr int traceline = 15;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int ad_CheckAttack = 10261;
+constexpr int ad_SoldierCheckAttack = 10262;
+constexpr int ad_PyroCheckAttack = 10263;
+constexpr int ad_ShamCheckAttack = 10264;
+constexpr int ad_BogLordCheckAttack = 10266;
+constexpr int ad_SeekerCheckAttack = 10267;
+constexpr int ad_SantaCheckAttack = 10268;
+constexpr int ad_RaindeerCheckAttack = 10269;
+constexpr int ad_SnowmanCheckAttack = 10270;
+constexpr int ad_GolemCheckAttack = 10271;
+constexpr int ad_ShalCheckAttack = 10272;
+constexpr int ad_EliminatorCheckAttack = 10273;
+constexpr int ad_DeflectorCheckAttack = 10274;
+constexpr int ad_DefenderCheckAttack = 10275;
+constexpr int ad_FloydCheckAttack = 10276;
+constexpr int ad_OgreCheckAttack = 10277;
+constexpr int ad_OgreHamCheckAttack = 10278;
+constexpr int ad_FreddieCheckAttack = 10279;
+constexpr int ad_WizardCheckAttack = 10280;
+constexpr int ad_SkullWizCheckAttack = 10281;
+constexpr int ad_LostCheckAttack = 10282;
+constexpr int ad_JimCheckAttack = 10283;
+constexpr int ad_SweeperCheckAttack = 10284;
+constexpr int ad_SentinelCheckAttack = 10285;
+constexpr int ad_TurretbCheckAttack = 10286;
+constexpr int ad_CenturionCheckAttack = 10287;
+constexpr int ad_GargoyleCheckAttack = 10288;
+constexpr int ad_GauntCheckAttack = 10289;
+constexpr int ad_FishCheckAttack = 10290;
+constexpr int ad_EelCheckAttack = 10291;
+constexpr int ad_WraithCheckAttack = 10292;
+constexpr int ad_MinotaurCheckAttack = 10293;
+constexpr int ad_DroleCheckAttack = 10294;
+constexpr int ad_DGuardQCheckAttack = 10295;
+constexpr int ad_DSergeantCheckAttack = 10296;
+constexpr int ad_DLordCheckAttack = 10297;
+constexpr int ad_DPrinceCheckAttack = 10298;
+constexpr int ad_DFuryCheckAttack = 10299;
+constexpr int ad_JusticeCheckAttack = 10300;
+constexpr int ad_DCrossCheckAttack = 10302;
+constexpr int ad_ZombiekCheckAttack = 10303;
+constexpr int ad_BoilCheckAttack = 10304;
+constexpr int ad_SpawnCheckAttack = 10305;
+constexpr int ad_DemonCheckAttack = 10306;
+constexpr int ad_ScorpionCheckAttack = 10307;
+constexpr int ad_DogCheckAttack = 10308;
+constexpr int ad_SpiderCheckAttack = 10309;
+constexpr int ad_SteelclawCheckAttack = 10310;
+constexpr int ad_ElfCheckAttack = 10311;
+constexpr int ad_VorelingCheckAttack = 10312;
+constexpr int ad_SwamplingCheckAttack = 10313;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -59,20 +91,21 @@ namespace qc
 // ad/ad_ai_checkattack.qc:16
 void ad_CheckAttack ()
 {
-	QCPP_ENTERF(10261, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_CheckAttack, 2);
 	float t0;
 	// if (ad_visblocked(self.enemy)) return;
 	t0 = qc::ad_visblocked(QI(QF(E(G->self)->enemy))) != 0.0f;
 	if (QI(t0))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_ai_checkmelee(ad_MONAI_MELEEKNIGHT,ad_FALSE) && self.ad_th_melee) {
 	t0 = qc::ad_ai_checkmelee(G->VR_TD_FROM_, G->cVR_OffHand);
 	if (t0 && QF(E(G->self)->ad_th_melee))
 	{
 		// self.ad_attack_state = ad_AS_MELEE;
-		QSETF(G->self, fld::ad_attack_state, 478842, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// if (VR_MeleeArc_Launch()) self.ad_th_melee (); // AD support: melee arc: facing away, it turns first (ad_ai_run_melee; fight.qc)
 		t0 = qc::VR_MeleeArc_Launch() != 0.0f;
 		if (QI(t0))
@@ -80,7 +113,7 @@ void ad_CheckAttack ()
 			QCALLD(E(G->self)->ad_th_melee);
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.ad_movespeed < 0 && self.ad_th_missile) {
 	if ((E(G->self)->ad_movespeed < 0.0f) && QF(E(G->self)->ad_th_missile))
@@ -88,37 +121,37 @@ void ad_CheckAttack ()
 		// if (time < self.ad_attack_finished) return;
 		if (G->time < E(G->self)->ad_attack_finished)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// ad_SUB_AttackFinished (2 + random());
 		qc::ad_SUB_AttackFinished(2.0f + qbi::random());
 		// self.ad_attack_state = ad_AS_MISSILE;
-		QSETF(G->self, fld::ad_attack_state, 478862, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (!self.ad_th_missile) return;
 	if (!E(G->self)->ad_th_missile)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (time < self.ad_attack_finished) return;
 	if (G->time < E(G->self)->ad_attack_finished)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_enemy_range == ad_RANGE_FAR) return;
 	if (G->ad_enemy_range == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_enemy_range == ad_RANGE_MELEE) {
 	if (G->ad_enemy_range == G->cVR_OffHand)
 	{
 		// self.ad_attack_chance = 0.9;
-		QSETF(G->self, fld::ad_attack_chance, 478877, 0.899999976f);
+		game::self ().set (&qfields::ad_attack_chance, 0.899999976f);
 		// self.ad_attack_finished = 0;
-		QSETF(G->self, fld::ad_attack_finished, 478879, 0.0f);
+		game::self ().set (&qfields::ad_attack_finished, 0.0f);
 		// else if (ad_enemy_range == ad_RANGE_NEAR) {
 	}
 	else if (G->ad_enemy_range == G->TRUE_)
@@ -126,12 +159,12 @@ void ad_CheckAttack ()
 		// if (self.ad_th_melee) self.ad_attack_chance = 0.2;
 		if (E(G->self)->ad_th_melee)
 		{
-			QSETF(G->self, fld::ad_attack_chance, 478886, 0.200000003f);
+			game::self ().set (&qfields::ad_attack_chance, 0.200000003f);
 			// else self.ad_attack_chance = 0.4;
 		}
 		else
 		{
-			QSETF(G->self, fld::ad_attack_chance, 478889, 0.400000006f);
+			game::self ().set (&qfields::ad_attack_chance, 0.400000006f);
 			// else if (ad_enemy_range == ad_RANGE_MID) {
 		}
 	}
@@ -140,18 +173,18 @@ void ad_CheckAttack ()
 		// if (self.ad_th_melee) self.ad_attack_chance = 0.05;
 		if (E(G->self)->ad_th_melee)
 		{
-			QSETF(G->self, fld::ad_attack_chance, 478896, 0.0500000007f);
+			game::self ().set (&qfields::ad_attack_chance, 0.0500000007f);
 			// else self.ad_attack_chance = 0.1;
 		}
 		else
 		{
-			QSETF(G->self, fld::ad_attack_chance, 478899, 0.100000001f);
+			game::self ().set (&qfields::ad_attack_chance, 0.100000001f);
 			// else self.ad_attack_chance = 0;
 		}
 	}
 	else
 	{
-		QSETF(G->self, fld::ad_attack_chance, 478902, 0.0f);
+		game::self ().set (&qfields::ad_attack_chance, 0.0f);
 		// if (random () < self.ad_attack_chance) {
 	}
 	F(OFS_RETURN) = qbi::random();
@@ -163,13 +196,13 @@ void ad_CheckAttack ()
 		QCALLD(E(G->self)->ad_th_missile);
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_ai_checkattack.qc:76
 void ad_SoldierCheckAttack ()
 {
-	QCPP_ENTERF(10262, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_SoldierCheckAttack, 3);
 	float t0;
 	// if (self.ad_movespeed < 0) {
 	if (E(G->self)->ad_movespeed < 0.0f)
@@ -177,40 +210,40 @@ void ad_SoldierCheckAttack ()
 		// if (time < self.ad_attack_finished) return;
 		if (G->time < E(G->self)->ad_attack_finished)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if (ad_visblocked(self.enemy)) return;
 		t0 = qc::ad_visblocked(QI(QF(E(G->self)->enemy))) != 0.0f;
 		if (QI(t0))
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// ad_SUB_AttackFinished (2 + random());
 		qc::ad_SUB_AttackFinished(2.0f + qbi::random());
 		// self.ad_attack_state = ad_AS_MISSILE;
-		QSETF(G->self, fld::ad_attack_state, 478929, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.ad_classtype != ad_CT_MONARMYROCKET && ad_enemy_range == ad_RANGE_MELEE) {
 	if ((E(G->self)->ad_classtype != G->ad_CT_MONARMYROCKET) && (G->ad_enemy_range == G->cVR_OffHand))
 	{
 		// self.ad_attack_state = ad_AS_MISSILE;
-		QSETF(G->self, fld::ad_attack_state, 478937, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_visblocked(self.enemy)) return;
 	t0 = qc::ad_visblocked(QI(QF(E(G->self)->enemy))) != 0.0f;
 	if (QI(t0))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (!ad_visxray(self.enemy, self.ad_attack_offset, '0 0 0', ad_FALSE)) return;
 	t0 = qc::ad_visxray(QI(QF(E(G->self)->enemy)), E(G->self)->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f), G->cVR_OffHand);
 	if (!QI(t0))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.ad_classtype == ad_CT_MONARMYROCKET) {
 	if (E(G->self)->ad_classtype == G->ad_CT_MONARMYROCKET)
@@ -220,7 +253,7 @@ void ad_SoldierCheckAttack ()
 		if (QI(t0))
 		{
 			// self.oldorigin = self.origin;
-			QSETV3(G->self, fld::oldorigin, 478962, E(G->self)->origin);
+			game::self ().set (&qfields::oldorigin, E(G->self)->origin);
 			// if (ad_walkmove(self.angles_y+180, 16)) {
 			t0 = qc::ad_walkmove(E(G->self)->angles.y + 180.0f, 16.0f) != 0.0f;
 			if (QI(t0))
@@ -228,7 +261,7 @@ void ad_SoldierCheckAttack ()
 				// setorigin(self, self.oldorigin);
 				QBUILTIN(qb::setorigin, G->self, E(G->self)->oldorigin);
 				// self.ad_attack_state = ad_AS_MELEE;
-				QSETF(G->self, fld::ad_attack_state, 478973, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+				game::self ().set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 				// if (VR_MeleeArc_Launch()) self.ad_th_melee (); // AD support: melee arc: facing away, it turns first (ad_ai_run_melee; fight.qc)
 				t0 = qc::VR_MeleeArc_Launch() != 0.0f;
 				if (QI(t0))
@@ -236,7 +269,7 @@ void ad_SoldierCheckAttack ()
 					QCALLD(E(G->self)->ad_th_melee);
 				}
 				// return;
-				QCPP_LEAVE(); return;
+				return;
 			}
 			// else setorigin(self, self.oldorigin);
 			QBUILTIN(qb::setorigin, G->self, E(G->self)->oldorigin);
@@ -245,39 +278,39 @@ void ad_SoldierCheckAttack ()
 	}
 	if (G->time < E(G->self)->ad_attack_finished)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_enemy_range == ad_RANGE_FAR) return;
 	if (G->ad_enemy_range == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_enemy_range == ad_RANGE_MELEE) self.ad_attack_chance = 0.9;  // range < 120 map units
 	if (G->ad_enemy_range == G->cVR_OffHand)
 	{
-		QSETF(G->self, fld::ad_attack_chance, 478993, 0.899999976f);
+		game::self ().set (&qfields::ad_attack_chance, 0.899999976f);
 		// else if (ad_enemy_range == ad_RANGE_NEAR) self.ad_attack_chance = 0.4; // range < 500 map units
 	}
 	else if (G->ad_enemy_range == G->TRUE_)
 	{
-		QSETF(G->self, fld::ad_attack_chance, 478998, 0.400000006f);
+		game::self ().set (&qfields::ad_attack_chance, 0.400000006f);
 		// else if (ad_enemy_range == ad_RANGE_MID) self.ad_attack_chance = 0.05; // range < 1000 map units
 	}
 	else if (G->ad_enemy_range == G->VR_ATT_DAGGER_)
 	{
-		QSETF(G->self, fld::ad_attack_chance, 479003, 0.0500000007f);
+		game::self ().set (&qfields::ad_attack_chance, 0.0500000007f);
 		// else self.ad_attack_chance = 0;
 	}
 	else
 	{
-		QSETF(G->self, fld::ad_attack_chance, 479006, 0.0f);
+		game::self ().set (&qfields::ad_attack_chance, 0.0f);
 		// if (random () < self.ad_attack_chance) {
 	}
 	F(OFS_RETURN) = qbi::random();
 	if (F(OFS_RETURN) < E(G->self)->ad_attack_chance)
 	{
 		// self.ad_attack_state = ad_AS_MISSILE;
-		QSETF(G->self, fld::ad_attack_state, 479012, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// if (self.ad_classtype == ad_CT_MONARMYROCKET) ad_SUB_AttackFinished (2 + random());
 		if (E(G->self)->ad_classtype == G->ad_CT_MONARMYROCKET)
 		{
@@ -292,30 +325,30 @@ void ad_SoldierCheckAttack ()
 		t0 = qbi::random() < 0.300000012f;
 		if (QI(t0))
 		{
-			QSETF(G->self, fld::lefty, 479029, !E(G->self)->lefty);
+			game::self ().set (&qfields::lefty, !E(G->self)->lefty);
 		}
 		// };
 	}
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_ai_checkattack.qc:138
 void ad_PyroCheckAttack ()
 {
-	QCPP_ENTERF(10263, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_PyroCheckAttack, 2);
 	float t0;
 	// if (ad_visblocked(self.enemy)) return;
 	t0 = qc::ad_visblocked(QI(QF(E(G->self)->enemy))) != 0.0f;
 	if (QI(t0))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_ai_checkmelee(ad_MONAI_RANGEPYRO,ad_FALSE)) {
 	t0 = qc::ad_ai_checkmelee(G->VR_TD_FROM_, G->cVR_OffHand) != 0.0f;
 	if (QI(t0))
 	{
 		// self.ad_attack_state = ad_AS_MELEE;
-		QSETF(G->self, fld::ad_attack_state, 479042, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// if (VR_MeleeArc_Launch()) self.ad_th_melee (); // AD support: melee arc: facing away, it turns first (ad_ai_run_melee; fight.qc)
 		t0 = qc::VR_MeleeArc_Launch() != 0.0f;
 		if (QI(t0))
@@ -323,23 +356,23 @@ void ad_PyroCheckAttack ()
 			QCALLD(E(G->self)->ad_th_melee);
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_ai_checkattack.qc:154
 void ad_ShamCheckAttack ()
 {
-	QCPP_ENTERF(10264, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_ShamCheckAttack, 3);
 	float t0;
 	// if (ad_ai_checkmelee(ad_MONAI_MELEESHAM,ad_MONAI_MELEEZTALL)) {
 	t0 = qc::ad_ai_checkmelee(G->VR_SHOVE_MINSPEED_, G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f;
 	if (QI(t0))
 	{
 		// self.ad_attack_state = ad_AS_MELEE;
-		QSETF(G->self, fld::ad_attack_state, 479056, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// if (VR_MeleeArc_Launch()) self.ad_th_melee (); // AD support: melee arc: facing away, it turns first (ad_ai_run_melee; fight.qc)
 		t0 = qc::VR_MeleeArc_Launch() != 0.0f;
 		if (QI(t0))
@@ -347,42 +380,42 @@ void ad_ShamCheckAttack ()
 			QCALLD(E(G->self)->ad_th_melee);
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (!ad_enemy_vis) return;
 	if (!QI(G->ad_enemy_vis))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (time < self.ad_attack_finished) return;
 	if (G->time < E(G->self)->ad_attack_finished)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.ad_enemydist > ad_MONAI_SHAMRANGE && !self.ad_attack_sniper) return;
 	if (E(G->self)->ad_enemydist > G->VR_TRAILER_CLEAN_RADIUS_ && !E(G->self)->ad_attack_sniper)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_visblocked(self.enemy)) return;
 	t0 = qc::ad_visblocked(QI(QF(E(G->self)->enemy))) != 0.0f;
 	if (QI(t0))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// ad_SUB_AttackFinished (2 + (2*random()));
 	t0 = 2.0f * qbi::random();
 	qc::ad_SUB_AttackFinished(2.0f + t0);
 	// self.ad_attack_state = ad_AS_MISSILE;
-	QSETF(G->self, fld::ad_attack_state, 479087, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	game::self ().set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_ai_checkattack.qc:206
 void ad_BogLordCheckAttack ()
 {
-	QCPP_ENTERF(10266, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_BogLordCheckAttack, 3);
 	float t0;
 	// if (self.ad_attack_rage > 0) {
 	if (E(G->self)->ad_attack_rage > 0.0f)
@@ -396,18 +429,18 @@ void ad_BogLordCheckAttack ()
 			if (QI(t0))
 			{
 				// self.ad_attack_state = ad_AS_MELEE; if (VR_MeleeArc_Launch()) self.ad_th_melee (); // AD support: melee arc: facing away, it turns first (ad_ai_run_melee; fight
-				QSETF(G->self, fld::ad_attack_state, 479121, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+				game::self ().set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 				t0 = qc::VR_MeleeArc_Launch() != 0.0f;
 				if (!QI(t0)) goto s479131;
 				QCALLD(E(G->self)->ad_th_melee);
 				// return;
-				QCPP_LEAVE(); return;
+				return;
 			}
 			// else self.ad_attack_state = ad_AS_MISSILE;
-			QSETF(G->self, fld::ad_attack_state, 479129, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+			game::self ().set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 			// return;
 s479131:
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if (ad_ai_checkmelee(ad_MONAI_BOGLORDMELEE,ad_MONAI_MELEEZTALL)) {
 	}
@@ -419,58 +452,58 @@ s479131:
 		{
 			// self.ad_attack_chance = random();
 			F(OFS_RETURN) = qbi::random();
-			QSETF(G->self, fld::ad_attack_chance, 479142, F(OFS_RETURN));
+			game::self ().set (&qfields::ad_attack_chance, F(OFS_RETURN));
 			// else {
 			// self.ad_attack_chance = 0.1 + (ad_skill * 0.1);
 		}
 		else
 		{
-			QSETF(G->self, fld::ad_attack_chance, 479147, 0.100000001f + (G->ad_skill * 0.100000001f));
+			game::self ().set (&qfields::ad_attack_chance, 0.100000001f + (G->ad_skill * 0.100000001f));
 			// if (random() < self.ad_attack_chance) self.ad_attack_state = ad_AS_MISSILE;
 		}
 		F(OFS_RETURN) = qbi::random();
 		if (F(OFS_RETURN) < E(G->self)->ad_attack_chance)
 		{
-			QSETF(G->self, fld::ad_attack_state, 479153, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+			game::self ().set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// else { self.ad_attack_state = ad_AS_MELEE; if (VR_MeleeArc_Launch()) self.ad_th_melee (); } // AD support: melee arc: facing away, it turns first (ad_ai_run_mel
-		QSETF(G->self, fld::ad_attack_state, 479156, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		t0 = qc::VR_MeleeArc_Launch() != 0.0f;
 		if (QI(t0))
 		{
 			QCALLD(E(G->self)->ad_th_melee);
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (!ad_enemy_vis) return;
 	if (!QI(G->ad_enemy_vis))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (time < self.ad_attack_finished) return;
 	if (G->time < E(G->self)->ad_attack_finished)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_visblocked(self.enemy)) return;
 	t0 = qc::ad_visblocked(QI(QF(E(G->self)->enemy))) != 0.0f;
 	if (QI(t0))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.spawnflags & ad_MON_BOGL_STRONG) self.ad_attack_chance = random();
 	if ((float)((int)E(G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		F(OFS_RETURN) = qbi::random();
-		QSETF(G->self, fld::ad_attack_chance, 479180, F(OFS_RETURN));
+		game::self ().set (&qfields::ad_attack_chance, F(OFS_RETURN));
 		// else self.ad_attack_chance = 0.0 + (ad_skill * 0.2);
 	}
 	else
 	{
-		QSETF(G->self, fld::ad_attack_chance, 479184, G->ad_skill * 0.200000003f);
+		game::self ().set (&qfields::ad_attack_chance, G->ad_skill * 0.200000003f);
 		// if (!self.ad_tethered) ad_SUB_AttackFinished (1 + 2*random());
 	}
 	if (!QI(E(G->self)->ad_tethered))
@@ -483,25 +516,25 @@ s479131:
 	if (F(OFS_RETURN) > E(G->self)->ad_attack_chance)
 	{
 		// self.ad_attack_state = ad_AS_MELEE;
-		QSETF(G->self, fld::ad_attack_state, 479196, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// if (VR_MeleeArc_Launch()) self.ad_th_melee (); // AD support: melee arc: facing away, it turns first (ad_ai_run_melee; fight.qc)
 		t0 = qc::VR_MeleeArc_Launch() != 0.0f;
 		if (!QI(t0)) goto s479206;
 		QCALLD(E(G->self)->ad_th_melee);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else self.ad_attack_state = ad_AS_MISSILE;
-	QSETF(G->self, fld::ad_attack_state, 479204, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	game::self ().set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// };
 s479206:
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_ai_checkattack.qc:270
 void ad_SeekerCheckAttack ()
 {
-	QCPP_ENTERF(10267, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_SeekerCheckAttack, 3);
 	float t0;
 	// if (ad_ai_checkmelee(ad_MONAI_MELRAGESEEKER,ad_MONAI_MELEEZTALL)) {
 	t0 = qc::ad_ai_checkmelee(G->MIN_CHARMER_DISTANCE_, G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f;
@@ -511,242 +544,245 @@ void ad_SeekerCheckAttack ()
 		if (E(G->self)->state == 0.0f)
 		{
 			// self.ad_attack_state = ad_AS_MELEE;
-			QSETF(G->self, fld::ad_attack_state, 479215, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			game::self ().set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 			// if (VR_MeleeArc_Launch()) self.ad_th_melee (); // AD support: melee arc: facing away, it turns first (ad_ai_run_melee; fight.qc)
 			t0 = qc::VR_MeleeArc_Launch() != 0.0f;
 			if (!QI(t0)) goto s479228;
 			QCALLD(E(G->self)->ad_th_melee);
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// self.ad_attack_state = ad_AS_MISSILE;
-		QSETF(G->self, fld::ad_attack_state, 479223, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// ad_SUB_AttackFinished (1 + random());
 		qc::ad_SUB_AttackFinished(1.0f + qbi::random());
 		// return;
 s479228:
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (!ad_enemy_vis) return;
 	if (!QI(G->ad_enemy_vis))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (time < self.ad_attack_finished) return;
 	if (G->time < E(G->self)->ad_attack_finished)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_visblocked(self.enemy)) return;
 	t0 = qc::ad_visblocked(QI(QF(E(G->self)->enemy))) != 0.0f;
 	if (QI(t0))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.ad_attack_state = ad_AS_MISSILE;
-	QSETF(G->self, fld::ad_attack_state, 479240, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	game::self ().set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// ad_SUB_AttackFinished (2 + 2*random());
 	t0 = 2.0f * qbi::random();
 	qc::ad_SUB_AttackFinished(2.0f + t0);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_ai_checkattack.qc:307
 void ad_SantaCheckAttack ()
 {
-	QCPP_ENTERF(10268, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_SantaCheckAttack, 3);
+	const Ent self = game::self ();
 	float t0;
 	// if (ad_ai_checkmelee(ad_MONAI_MELEESANTA,ad_FALSE)) {
 	t0 = qc::ad_ai_checkmelee(G->VR_SHOVE_MINSPEED_, G->cVR_OffHand) != 0.0f;
 	if (QI(t0))
 	{
 		// self.ad_attack_state = ad_AS_MELEE;
-		QSETF(G->self, fld::ad_attack_state, 479252, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		self.set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.ad_movespeed < 0) {
-	if (E(G->self)->ad_movespeed < 0.0f)
+	if (self->ad_movespeed < 0.0f)
 	{
 		// if (time < self.ad_attack_finished) return;
-		if (G->time < E(G->self)->ad_attack_finished)
+		if (G->time < self->ad_attack_finished)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if (ad_visblocked(self.enemy)) return;
-		t0 = qc::ad_visblocked(QI(QF(E(G->self)->enemy))) != 0.0f;
+		t0 = qc::ad_visblocked(QI(QF(self->enemy))) != 0.0f;
 		if (QI(t0))
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// ad_SUB_AttackFinished (1 + 2*random());
 		t0 = 2.0f * qbi::random();
 		qc::ad_SUB_AttackFinished(1.0f + t0);
 		// self.ad_attack_state = ad_AS_MISSILE;
-		QSETF(G->self, fld::ad_attack_state, 479271, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		self.set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.ad_attack_rage) {
-	if (E(G->self)->ad_attack_rage != 0.0f)
+	if (self->ad_attack_rage != 0.0f)
 	{
 		// self.ad_attack_finished = time + 3;
-		QSETF(G->self, fld::ad_attack_finished, 479278, G->time + 3.0f);
+		self.set (&qfields::ad_attack_finished, G->time + 3.0f);
 		// self.ad_attack_rage = ad_FALSE;
-		QSETF(G->self, fld::ad_attack_rage, 479280, 0.0f);
+		self.set (&qfields::ad_attack_rage, 0.0f);
 	}
 	// if (!ad_enemy_vis) return;
 	if (!QI(G->ad_enemy_vis))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (time < self.ad_attack_finished) return;
-	if (G->time < E(G->self)->ad_attack_finished)
+	if (G->time < self->ad_attack_finished)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_visblocked(self.enemy)) return;
-	t0 = qc::ad_visblocked(QI(QF(E(G->self)->enemy))) != 0.0f;
+	t0 = qc::ad_visblocked(QI(QF(self->enemy))) != 0.0f;
 	if (QI(t0))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if ( ad_visblocked_wide(self.enemy, self.ad_attack_offset, '0 0 0') ) return;
-	t0 = qc::ad_visblocked_wide(QI(QF(E(G->self)->enemy)), E(G->self)->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f)) != 0.0f;
+	t0 = qc::ad_visblocked_wide(QI(QF(self->enemy)), self->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f)) != 0.0f;
 	if (QI(t0))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.ad_attack_state = ad_AS_MISSILE;
-	QSETF(G->self, fld::ad_attack_state, 479300, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// ad_SUB_AttackFinished (2 + 2*random());
 	t0 = 2.0f * qbi::random();
 	qc::ad_SUB_AttackFinished(2.0f + t0);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_ai_checkattack.qc:353
 void ad_RaindeerCheckAttack ()
 {
-	QCPP_ENTERF(10269, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_RaindeerCheckAttack, 3);
+	const Ent self = game::self ();
 	float t0;
 	// if (ad_ai_checkmelee(ad_MONAI_MELEERAINDEER,ad_FALSE)) {
 	t0 = qc::ad_ai_checkmelee(G->VR_TD_FROM_, G->cVR_OffHand) != 0.0f;
 	if (QI(t0))
 	{
 		// self.ad_attack_state = ad_AS_MELEE;
-		QSETF(G->self, fld::ad_attack_state, 479312, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		self.set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.ad_movespeed < 0) {
-	if (E(G->self)->ad_movespeed < 0.0f)
+	if (self->ad_movespeed < 0.0f)
 	{
 		// if (time < self.ad_attack_finished) return;
-		if (G->time < E(G->self)->ad_attack_finished)
+		if (G->time < self->ad_attack_finished)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if (ad_visblocked(self.enemy)) return;
-		t0 = qc::ad_visblocked(QI(QF(E(G->self)->enemy))) != 0.0f;
+		t0 = qc::ad_visblocked(QI(QF(self->enemy))) != 0.0f;
 		if (QI(t0))
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// ad_SUB_AttackFinished (1 + 2*random());
 		t0 = 2.0f * qbi::random();
 		qc::ad_SUB_AttackFinished(1.0f + t0);
 		// self.ad_attack_state = ad_AS_MISSILE;
-		QSETF(G->self, fld::ad_attack_state, 479331, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		self.set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (!ad_enemy_vis) return;
 	if (!QI(G->ad_enemy_vis))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (time < self.ad_attack_finished) return;
-	if (G->time < E(G->self)->ad_attack_finished)
+	if (G->time < self->ad_attack_finished)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_visblocked(self.enemy)) return;
-	t0 = qc::ad_visblocked(QI(QF(E(G->self)->enemy))) != 0.0f;
+	t0 = qc::ad_visblocked(QI(QF(self->enemy))) != 0.0f;
 	if (QI(t0))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.ad_attack_state = ad_AS_MISSILE;
-	QSETF(G->self, fld::ad_attack_state, 479345, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// ad_SUB_AttackFinished (2 + 2*random());
 	t0 = 2.0f * qbi::random();
 	qc::ad_SUB_AttackFinished(2.0f + t0);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_ai_checkattack.qc:388
 void ad_SnowmanCheckAttack ()
 {
-	QCPP_ENTERF(10270, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_SnowmanCheckAttack, 3);
+	const Ent self = game::self ();
 	float t0;
 	// if (ad_ai_checkmelee(ad_MONAI_MELEESNOWMAN,ad_FALSE)) {
 	t0 = qc::ad_ai_checkmelee(G->VR_TD_FROM_, G->cVR_OffHand) != 0.0f;
 	if (QI(t0))
 	{
 		// self.ad_attack_state = ad_AS_MELEE;
-		QSETF(G->self, fld::ad_attack_state, 479357, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		self.set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// self.ad_attack_finished = 0;
-		QSETF(G->self, fld::ad_attack_finished, 479359, 0.0f);
+		self.set (&qfields::ad_attack_finished, 0.0f);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (!ad_enemy_vis) return;
 	if (!QI(G->ad_enemy_vis))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (time < self.ad_attack_finished) return;
-	if (G->time < E(G->self)->ad_attack_finished)
+	if (G->time < self->ad_attack_finished)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_visblocked(self.enemy)) return;
-	t0 = qc::ad_visblocked(QI(QF(E(G->self)->enemy))) != 0.0f;
+	t0 = qc::ad_visblocked(QI(QF(self->enemy))) != 0.0f;
 	if (QI(t0))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.ad_attack_state = ad_AS_MISSILE;
-	QSETF(G->self, fld::ad_attack_state, 479373, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// ad_SUB_AttackFinished (2 + 2*random());
 	t0 = 2.0f * qbi::random();
 	qc::ad_SUB_AttackFinished(2.0f + t0);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_ai_checkattack.qc:415
 void ad_GolemCheckAttack ()
 {
-	QCPP_ENTERF(10271, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_GolemCheckAttack, 1);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (!ad_enemy_vis) return;
 	if (!QI(G->ad_enemy_vis))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.ad_enemydist < ad_MONAI_MELEEGOLEM) {
 	if (E(G->self)->ad_enemydist < G->VR_SHOVE_MINSPEED_)
 	{
 		// self.ad_attack_state = ad_AS_MELEE;
-		QSETF(G->self, fld::ad_attack_state, 479385, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.ad_enemydist < ad_MONAI_GOLEMRANGE && random() < 0.3) {
 	t0 = E(G->self)->ad_enemydist < G->MAX_CHARMER_DISTANCE_;
@@ -762,53 +798,54 @@ void ad_GolemCheckAttack ()
 		// self.ad_th_slide ();
 		QCALLD(E(G->self)->ad_th_slide);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (time < self.ad_attack_finished) return;
 	if (G->time < E(G->self)->ad_attack_finished)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (!self.ad_th_missile) return;
 	if (!E(G->self)->ad_th_missile)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (!ad_visblocked_wide(self.enemy, self.ad_attack_offset, '0 0 24')) {
 	t0 = qc::ad_visblocked_wide(QI(QF(E(G->self)->enemy)), E(G->self)->ad_attack_offset, glm::vec3(0.0f, 0.0f, 24.0f));
 	if (!QI(t0))
 	{
 		// self.ad_attack_state = ad_AS_MISSILE;
-		QSETF(G->self, fld::ad_attack_state, 479415, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// ad_SUB_AttackFinished (2 + 2*random());
 		t0 = 2.0f * qbi::random();
 		qc::ad_SUB_AttackFinished(2.0f + t0);
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_ai_checkattack.qc:450
 void ad_ShalCheckAttack ()
 {
-	QCPP_ENTERF(10272, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_ShalCheckAttack, 3);
+	const Ent self = game::self ();
 	float t0, t1;
 	// if (self.ad_movespeed < 0) {
-	if (E(G->self)->ad_movespeed < 0.0f)
+	if (self->ad_movespeed < 0.0f)
 	{
 		// if (time < self.ad_attack_finished) return;
-		if (G->time < E(G->self)->ad_attack_finished)
+		if (G->time < self->ad_attack_finished)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if (!(self.spawnflags & ad_MON_SHALRATH_MINIONS)) {
-		if (!QI((float)((int)E(G->self)->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)))
+		if (!QI((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)))
 		{
 			// if (ad_visblocked(self.enemy)) return;
-			t0 = qc::ad_visblocked(QI(QF(E(G->self)->enemy))) != 0.0f;
+			t0 = qc::ad_visblocked(QI(QF(self->enemy))) != 0.0f;
 			if (QI(t0))
 			{
-				QCPP_LEAVE(); return;
+				return;
 			}
 			// ad_SUB_AttackFinished (2*random());
 			qc::ad_SUB_AttackFinished(2.0f * qbi::random());
@@ -820,91 +857,91 @@ void ad_ShalCheckAttack ()
 			qc::ad_SUB_AttackFinished(1.0f + t0);
 			// self.ad_attack_state = ad_AS_MISSILE;
 		}
-		QSETF(G->self, fld::ad_attack_state, 479445, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		self.set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.spawnflags & ad_MON_SHALRATH_MINIONS && self.enemy.flags & ad_FL_CLIENT) {
-	t0 = (float)((int)E(G->self)->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	t0 = (float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	t1 = t0 != 0.0f;
 	if (QI(t1))
 	{
-		t1 = (float)((int)E(E(G->self)->enemy)->flags & (int)G->FL_CLIENT_);
+		t1 = (float)((int)E(self->enemy)->flags & (int)G->FL_CLIENT_);
 	}
 	if (t0 && t1)
 	{
 		// self.ad_enemydist = ad_range_distance(self.enemy, ad_TRUE);
-		F(OFS_RETURN) = qc::ad_range_distance(QI(QF(E(G->self)->enemy)), G->TRUE_);
-		QSETF(G->self, fld::ad_enemydist, 479460, F(OFS_RETURN));
+		F(OFS_RETURN) = qc::ad_range_distance(QI(QF(self->enemy)), G->TRUE_);
+		self.set (&qfields::ad_enemydist, F(OFS_RETURN));
 		// if (self.ad_enemydist > ad_MONAI_RANGESHAL) {
-		if (E(G->self)->ad_enemydist > G->GH_HOLD_SPEED_)
+		if (self->ad_enemydist > G->GH_HOLD_SPEED_)
 		{
 			// self.ad_attack_state = ad_AS_STRAIGHT;
-			QSETF(G->self, fld::ad_attack_state, 479465, G->TRUE_);
+			self.set (&qfields::ad_attack_state, G->TRUE_);
 			// else {
 			// if (time < self.ad_attack_finished) {
 		}
-		else if (G->time < E(G->self)->ad_attack_finished)
+		else if (G->time < self->ad_attack_finished)
 		{
 			// if (self.ad_enemydist < ad_MONAI_RANGESHAL2)
-			if (E(G->self)->ad_enemydist < G->VR_GRENSHOT_KNOCK_MIN_)
+			if (self->ad_enemydist < G->VR_GRENSHOT_KNOCK_MIN_)
 			{
 				// self.ad_attack_state = ad_AS_BACKWARD;
-				QSETF(G->self, fld::ad_attack_state, 479474, G->FL_CLIENT_);
+				self.set (&qfields::ad_attack_state, G->FL_CLIENT_);
 				// return;
-				QCPP_LEAVE(); return;
+				return;
 			}
 			// else self.ad_attack_state = ad_AS_SIDESTEP;
-			QSETF(G->self, fld::ad_attack_state, 479477, G->AID_PLASMA_);
+			self.set (&qfields::ad_attack_state, G->AID_PLASMA_);
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if (ad_visblocked(self.enemy)) return;
 	}
-	t0 = qc::ad_visblocked(QI(QF(E(G->self)->enemy))) != 0.0f;
+	t0 = qc::ad_visblocked(QI(QF(self->enemy))) != 0.0f;
 	if (QI(t0))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_enemy_range == ad_RANGE_FAR) return;
 	if (G->ad_enemy_range == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (time < self.ad_attack_finished) return;
-	if (G->time < E(G->self)->ad_attack_finished)
+	if (G->time < self->ad_attack_finished)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_enemy_range == ad_RANGE_MELEE) {
 	if (G->ad_enemy_range == G->cVR_OffHand)
 	{
 		// self.ad_attack_chance = 0.9; // < 120
-		QSETF(G->self, fld::ad_attack_chance, 479494, 0.899999976f);
+		self.set (&qfields::ad_attack_chance, 0.899999976f);
 		// self.ad_attack_finished = 0; // If enemy really close, constantly fire!
-		QSETF(G->self, fld::ad_attack_finished, 479496, 0.0f);
+		self.set (&qfields::ad_attack_finished, 0.0f);
 		// else if (ad_enemy_range == ad_RANGE_NEAR) self.ad_attack_chance = 0.4; // < 500
 	}
 	else if (G->ad_enemy_range == G->TRUE_)
 	{
-		QSETF(G->self, fld::ad_attack_chance, 479501, 0.400000006f);
+		self.set (&qfields::ad_attack_chance, 0.400000006f);
 		// else if (ad_enemy_range == ad_RANGE_MID) self.ad_attack_chance = 0.1; // < 1000
 	}
 	else if (G->ad_enemy_range == G->VR_ATT_DAGGER_)
 	{
-		QSETF(G->self, fld::ad_attack_chance, 479506, 0.100000001f);
+		self.set (&qfields::ad_attack_chance, 0.100000001f);
 		// else self.ad_attack_chance = 0;
 	}
 	else
 	{
-		QSETF(G->self, fld::ad_attack_chance, 479509, 0.0f);
+		self.set (&qfields::ad_attack_chance, 0.0f);
 		// if (random () < self.ad_attack_chance) {
 	}
 	F(OFS_RETURN) = qbi::random();
-	if (F(OFS_RETURN) < E(G->self)->ad_attack_chance)
+	if (F(OFS_RETURN) < self->ad_attack_chance)
 	{
 		// if (self.spawnflags & ad_MON_SHALRATH_MINIONS) ad_SUB_AttackFinished (1 + 2*random());
-		if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
+		if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 		{
 			t0 = 2.0f * qbi::random();
 			qc::ad_SUB_AttackFinished(1.0f + t0);
@@ -915,56 +952,57 @@ void ad_ShalCheckAttack ()
 			qc::ad_SUB_AttackFinished(2.0f * qbi::random());
 			// self.ad_attack_state = ad_AS_MISSILE;
 		}
-		QSETF(G->self, fld::ad_attack_state, 479527, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		self.set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_ai_checkattack.qc:521
 void ad_EliminatorCheckAttack ()
 {
-	QCPP_ENTERF(10273, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_EliminatorCheckAttack, 1);
+	const Ent self = game::self ();
 	float t0;
 	// if (!ad_enemy_vis) return;
 	if (!QI(G->ad_enemy_vis))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (time < self.ad_attack_finished) return;
-	if (G->time < E(G->self)->ad_attack_finished)
+	if (G->time < self->ad_attack_finished)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_enemy_range == ad_RANGE_FAR && !self.ad_attack_sniper) return;
-	if (G->ad_enemy_range == G->QVR_HS_LEFT_SHOULDER_HOLSTER_ && !E(G->self)->ad_attack_sniper)
+	if (G->ad_enemy_range == G->QVR_HS_LEFT_SHOULDER_HOLSTER_ && !self->ad_attack_sniper)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_visblocked(self.enemy)) return;
-	t0 = qc::ad_visblocked(QI(QF(E(G->self)->enemy))) != 0.0f;
+	t0 = qc::ad_visblocked(QI(QF(self->enemy))) != 0.0f;
 	if (QI(t0))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.ad_attack_state = ad_AS_MISSILE;
-	QSETF(G->self, fld::ad_attack_state, 479548, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// ad_SUB_AttackFinished (1 + 2*random());
 	t0 = 2.0f * qbi::random();
 	qc::ad_SUB_AttackFinished(1.0f + t0);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_ai_checkattack.qc:543
 void ad_DeflectorCheckAttack ()
 {
-	QCPP_ENTERF(10274, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_DeflectorCheckAttack, 1);
 	float t0, t1;
 	// if (!ad_enemy_vis) return;
 	if (!QI(G->ad_enemy_vis))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_ai_checkmelee(ad_MONAI_RANGEDEFLECT,ad_FALSE) && ad_infront(self.enemy) ) {
 	t0 = qc::ad_ai_checkmelee(G->VR_BUZZ_FLING_, G->cVR_OffHand);
@@ -982,7 +1020,7 @@ void ad_DeflectorCheckAttack ()
 			if ((float)((int)E(G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 			{
 				// self.ad_attack_state = ad_AS_MELEE;
-				QSETF(G->self, fld::ad_attack_state, 479574, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+				game::self ().set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 				// if (VR_MeleeArc_Launch()) self.ad_th_melee (); // AD support: melee arc: facing away, it turns first (ad_ai_run_melee; fight.qc)
 				t0 = qc::VR_MeleeArc_Launch() != 0.0f;
 				if (QI(t0))
@@ -990,17 +1028,17 @@ void ad_DeflectorCheckAttack ()
 					QCALLD(E(G->self)->ad_th_melee);
 				}
 				// return;
-				QCPP_LEAVE(); return;
+				return;
 			}
 			// self.ad_attack_count = ad_SpriteCount_Flame(self.ad_proj_attqty);
 			F(OFS_RETURN) = qc::ad_SpriteCount_Flame(E(G->self)->ad_proj_attqty);
-			QSETF(G->self, fld::ad_attack_count, 479584, F(OFS_RETURN));
+			game::self ().set (&qfields::ad_attack_count, F(OFS_RETURN));
 			// if (ad_HazardProjectile_CheckLimit(self, self.ad_attack_count)) {
 			t0 = qc::ad_HazardProjectile_CheckLimit(G->self, E(G->self)->ad_attack_count) != 0.0f;
 			if (QI(t0))
 			{
 				// self.ad_attack_state = ad_AS_MELEE;
-				QSETF(G->self, fld::ad_attack_state, 479591, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+				game::self ().set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 				// if (VR_MeleeArc_Launch()) self.ad_th_melee (); // AD support: melee arc: facing away, it turns first (ad_ai_run_melee; fight.qc)
 				t0 = qc::VR_MeleeArc_Launch() != 0.0f;
 				if (QI(t0))
@@ -1008,46 +1046,46 @@ void ad_DeflectorCheckAttack ()
 					QCALLD(E(G->self)->ad_th_melee);
 				}
 				// return;
-				QCPP_LEAVE(); return;
+				return;
 			}
 			// if (time < self.ad_attack_finished) return;
 		}
 	}
 	if (G->time < E(G->self)->ad_attack_finished)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_visblocked(self.enemy)) return;
 	t0 = qc::ad_visblocked(QI(QF(E(G->self)->enemy))) != 0.0f;
 	if (QI(t0))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_enemy_range == ad_RANGE_FAR && !self.ad_attack_sniper) return;
 	if (G->ad_enemy_range == G->QVR_HS_LEFT_SHOULDER_HOLSTER_ && !E(G->self)->ad_attack_sniper)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.ad_attack_state = ad_AS_MISSILE;
-	QSETF(G->self, fld::ad_attack_state, 479615, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	game::self ().set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// ad_SUB_AttackFinished (2 + 2*random());
 	t0 = 2.0f * qbi::random();
 	qc::ad_SUB_AttackFinished(2.0f + t0);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_ai_checkattack.qc:590
 void ad_DefenderCheckAttack ()
 {
-	QCPP_ENTERF(10275, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_DefenderCheckAttack, 3);
 	float t0;
 	// if (ad_ai_checkmelee(ad_MONAI_RANGEDEFSSG,ad_FALSE)) {
 	t0 = qc::ad_ai_checkmelee(G->VR_SHOVE_MINSPEED_, G->cVR_OffHand) != 0.0f;
 	if (QI(t0))
 	{
 		// self.ad_attack_state = ad_AS_MELEE;
-		QSETF(G->self, fld::ad_attack_state, 479627, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// if (VR_MeleeArc_Launch()) self.ad_th_melee (); // AD support: melee arc: facing away, it turns first (ad_ai_run_melee; fight.qc)
 		t0 = qc::VR_MeleeArc_Launch() != 0.0f;
 		if (QI(t0))
@@ -1055,232 +1093,236 @@ void ad_DefenderCheckAttack ()
 			QCALLD(E(G->self)->ad_th_melee);
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (!ad_enemy_vis) return;
 	if (!QI(G->ad_enemy_vis))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (time < self.ad_attack_finished) return;
 	if (G->time < E(G->self)->ad_attack_finished)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_enemy_range == ad_RANGE_FAR) return;
 	if (G->ad_enemy_range == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_visblocked(self.enemy)) return;
 	t0 = qc::ad_visblocked(QI(QF(E(G->self)->enemy))) != 0.0f;
 	if (QI(t0))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.enemy.ad_bouncegrenade) {
 	if (E(E(G->self)->enemy)->ad_bouncegrenade != 0.0f)
 	{
 		// self.ad_attack_state = ad_AS_MELEE;
-		QSETF(G->self, fld::ad_attack_state, 479653, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// if (VR_MeleeArc_Launch()) self.ad_th_melee (); // AD support: melee arc: facing away, it turns first (ad_ai_run_melee; fight.qc)
 		t0 = qc::VR_MeleeArc_Launch() != 0.0f;
 		if (!QI(t0)) goto s479667;
 		QCALLD(E(G->self)->ad_th_melee);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.ad_attack_state = ad_AS_MISSILE;
-	QSETF(G->self, fld::ad_attack_state, 479661, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	game::self ().set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// ad_SUB_AttackFinished (1 + 2*random());
 	t0 = 2.0f * qbi::random();
 	qc::ad_SUB_AttackFinished(1.0f + t0);
 	// };
 s479667:
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_ai_checkattack.qc:628
 void ad_FloydCheckAttack ()
 {
-	QCPP_ENTERF(10276, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_FloydCheckAttack, 1);
+	const Ent self = game::self ();
 	float t0;
 	// if (!ad_enemy_vis) return;
 	if (!QI(G->ad_enemy_vis))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (time < self.ad_attack_finished) return;
-	if (G->time < E(G->self)->ad_attack_finished)
+	if (G->time < self->ad_attack_finished)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_enemy_range == ad_RANGE_FAR && !self.ad_attack_sniper) return;
-	if (G->ad_enemy_range == G->QVR_HS_LEFT_SHOULDER_HOLSTER_ && !E(G->self)->ad_attack_sniper)
+	if (G->ad_enemy_range == G->QVR_HS_LEFT_SHOULDER_HOLSTER_ && !self->ad_attack_sniper)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_visblocked(self.enemy)) return;
-	t0 = qc::ad_visblocked(QI(QF(E(G->self)->enemy))) != 0.0f;
+	t0 = qc::ad_visblocked(QI(QF(self->enemy))) != 0.0f;
 	if (QI(t0))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.ad_attack_state = ad_AS_MISSILE;
-	QSETF(G->self, fld::ad_attack_state, 479686, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// ad_SUB_AttackFinished (1 + 2*random());
 	t0 = 2.0f * qbi::random();
 	qc::ad_SUB_AttackFinished(1.0f + t0);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_ai_checkattack.qc:651
 void ad_OgreCheckAttack ()
 {
-	QCPP_ENTERF(10277, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_OgreCheckAttack, 4);
+	const Ent self = game::self ();
 	float t0;
 	// if (self.ad_enemydist < self.ad_meleerange) {
-	if (E(G->self)->ad_enemydist < E(G->self)->ad_meleerange)
+	if (self->ad_enemydist < self->ad_meleerange)
 	{
 		// self.ad_attack_state = ad_AS_MELEE;
-		QSETF(G->self, fld::ad_attack_state, 479697, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		self.set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.ad_movespeed < 0) {
-	if (E(G->self)->ad_movespeed < 0.0f)
+	if (self->ad_movespeed < 0.0f)
 	{
 		// if (time < self.ad_attack_finished) return;
-		if (G->time < E(G->self)->ad_attack_finished)
+		if (G->time < self->ad_attack_finished)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if (ad_visblocked(self.enemy)) return;
-		t0 = qc::ad_visblocked(QI(QF(E(G->self)->enemy))) != 0.0f;
+		t0 = qc::ad_visblocked(QI(QF(self->enemy))) != 0.0f;
 		if (QI(t0))
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// ad_SUB_AttackFinished (1 + 2*random());
 		t0 = 2.0f * qbi::random();
 		qc::ad_SUB_AttackFinished(1.0f + t0);
 		// self.ad_attack_state = ad_AS_MISSILE;
-		QSETF(G->self, fld::ad_attack_state, 479716, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		self.set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (!ad_enemy_vis) return;
 	if (!QI(G->ad_enemy_vis))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (time < self.ad_attack_finished) return;
-	if (G->time < E(G->self)->ad_attack_finished)
+	if (G->time < self->ad_attack_finished)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_visblocked(self.enemy)) return;
-	t0 = qc::ad_visblocked(QI(QF(E(G->self)->enemy))) != 0.0f;
+	t0 = qc::ad_visblocked(QI(QF(self->enemy))) != 0.0f;
 	if (QI(t0))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (!self.enemy.ad_bouncegrenade) {
-	if (!QI(E(E(G->self)->enemy)->ad_bouncegrenade))
+	if (!QI(E(self->enemy)->ad_bouncegrenade))
 	{
 		// self.ad_attack_state = ad_AS_MISSILE;
-		QSETF(G->self, fld::ad_attack_state, 479733, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		self.set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// if (self.ad_classtype == ad_CT_MONOGREFISH)
-		if (E(G->self)->ad_classtype == G->ad_CT_MONOGREFISH)
+		if (self->ad_classtype == G->ad_CT_MONOGREFISH)
 		{
 			// ad_SUB_AttackFinished (1 + random());
 			qc::ad_SUB_AttackFinished(1.0f + qbi::random());
 			// };
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// else ad_SUB_AttackFinished (1 + 2*random());
 		t0 = 2.0f * qbi::random();
 		qc::ad_SUB_AttackFinished(1.0f + t0);
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_ai_checkattack.qc:694
 void ad_OgreHamCheckAttack ()
 {
-	QCPP_ENTERF(10278, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_OgreHamCheckAttack, 4);
+	const Ent self = game::self ();
 	float t0;
 	// if (self.spawnflags & ad_MON_HOGRE_METAL) {
-	if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 	{
 		// if (self.ad_enemydist < ad_MONAI_MELEEOGREHAM) {
-		if (!(E(G->self)->ad_enemydist < G->VR_THROW_MISSILE_SPEED_)) goto s479765;
+		if (!(self->ad_enemydist < G->VR_THROW_MISSILE_SPEED_)) goto s479765;
 		// self.ad_attack_state = ad_AS_MELEE;
-		QSETF(G->self, fld::ad_attack_state, 479754, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		self.set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.ad_enemydist < self.ad_meleerange) {
-	if (E(G->self)->ad_enemydist < E(G->self)->ad_meleerange)
+	if (self->ad_enemydist < self->ad_meleerange)
 	{
 		// self.ad_attack_state = ad_AS_MELEE;
-		QSETF(G->self, fld::ad_attack_state, 479762, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		self.set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.ad_movespeed < 0) {
 s479765:
-	if (E(G->self)->ad_movespeed < 0.0f)
+	if (self->ad_movespeed < 0.0f)
 	{
 		// if (time < self.ad_attack_finished) return;
-		if (G->time < E(G->self)->ad_attack_finished)
+		if (G->time < self->ad_attack_finished)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if (ad_visblocked(self.enemy)) return;
-		t0 = qc::ad_visblocked(QI(QF(E(G->self)->enemy))) != 0.0f;
+		t0 = qc::ad_visblocked(QI(QF(self->enemy))) != 0.0f;
 		if (QI(t0))
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// ad_SUB_AttackFinished (1 + 2*random());
 		t0 = 2.0f * qbi::random();
 		qc::ad_SUB_AttackFinished(1.0f + t0);
 		// self.ad_attack_state = ad_AS_MISSILE;
-		QSETF(G->self, fld::ad_attack_state, 479781, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		self.set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (!ad_enemy_vis) return;
 	if (!QI(G->ad_enemy_vis))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (time < self.ad_attack_finished) return;
-	if (G->time < E(G->self)->ad_attack_finished)
+	if (G->time < self->ad_attack_finished)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_visblocked(self.enemy)) return;
-	t0 = qc::ad_visblocked(QI(QF(E(G->self)->enemy))) != 0.0f;
+	t0 = qc::ad_visblocked(QI(QF(self->enemy))) != 0.0f;
 	if (QI(t0))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.ad_attack_state = ad_AS_MISSILE;
-	QSETF(G->self, fld::ad_attack_state, 479795, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// ad_SUB_AttackFinished (1 + random());
 	qc::ad_SUB_AttackFinished(1.0f + qbi::random());
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_ai_checkattack.qc:739
 void ad_FreddieCheckAttack ()
 {
-	QCPP_ENTERF(10279, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_FreddieCheckAttack, 3);
+	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (ad_ai_checkmelee(ad_MONAI_MELEEFREDDIE,ad_MONAI_MELEEZTALL)) {
@@ -1296,66 +1338,66 @@ void ad_FreddieCheckAttack ()
 		if (t0 || t1)
 		{
 			// self.ad_attack_state = ad_AS_MELEE;
-			QSETF(G->self, fld::ad_attack_state, 479815, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			self.set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if (self.ad_movespeed < 0) {
 	}
-	if (E(G->self)->ad_movespeed < 0.0f)
+	if (self->ad_movespeed < 0.0f)
 	{
 		// if (time < self.ad_attack_finished) return;
-		if (G->time < E(G->self)->ad_attack_finished)
+		if (G->time < self->ad_attack_finished)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if (ad_visblocked(self.enemy)) return;
-		t0 = qc::ad_visblocked(QI(QF(E(G->self)->enemy))) != 0.0f;
+		t0 = qc::ad_visblocked(QI(QF(self->enemy))) != 0.0f;
 		if (QI(t0))
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// ad_SUB_AttackFinished (1 + 2*random());
 		t0 = 2.0f * qbi::random();
 		qc::ad_SUB_AttackFinished(1.0f + t0);
 		// self.ad_attack_state = ad_AS_MISSILE;
-		QSETF(G->self, fld::ad_attack_state, 479834, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		self.set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (!ad_enemy_vis) return;
 	if (!QI(G->ad_enemy_vis))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (time < self.ad_attack_finished) return;
-	if (G->time < E(G->self)->ad_attack_finished)
+	if (G->time < self->ad_attack_finished)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_visblocked(self.enemy)) return;
-	t0 = qc::ad_visblocked(QI(QF(E(G->self)->enemy))) != 0.0f;
+	t0 = qc::ad_visblocked(QI(QF(self->enemy))) != 0.0f;
 	if (QI(t0))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.ad_enemydist > ad_MONAI_RANGEFREDDIE && ad_skill > ad_SKILL_EASY) {
-	if ((E(G->self)->ad_enemydist > G->VR_GRENSHOT_KNOCK_MIN_) && (G->ad_skill > G->cVR_OffHand))
+	if ((self->ad_enemydist > G->VR_GRENSHOT_KNOCK_MIN_) && (G->ad_skill > G->cVR_OffHand))
 	{
 		// makevectors (self.angles);
-		QBUILTIN(qb::makevectors, E(G->self)->angles);
+		QBUILTIN(qb::makevectors, self->angles);
 		// self.pos1 = normalize (self.enemy.origin - self.origin);
-		QSETV(OFS_RETURN, qbi::normalize(E(E(G->self)->enemy)->origin - E(G->self)->origin));
-		QSETV3(G->self, fld::pos1, 479860, QV(OFS_RETURN));
+		QSETV(OFS_RETURN, qbi::normalize(E(self->enemy)->origin - self->origin));
+		self.set (&qfields::pos1, QV(OFS_RETURN));
 		// self.lip = self.pos1 * v_forward;
-		QSETF(G->self, fld::lip, 479864, qdot(E(G->self)->pos1, G->v_forward));
+		self.set (&qfields::lip, qdot(self->pos1, G->v_forward));
 		// if (self.lip > 0.8) {
-		if (E(G->self)->lip > 0.800000012f)
+		if (self->lip > 0.800000012f)
 		{
 			// self.cnt = 0;
-			QSETF(G->self, fld::cnt, 479869, 0.0f);
+			self.set (&qfields::cnt, 0.0f);
 			// self.ad_attack_timer = ad_TRUE;
-			QSETF(G->self, fld::ad_attack_timer, 479871, G->TRUE_);
+			self.set (&qfields::ad_attack_timer, G->TRUE_);
 			// ad_SUB_AttackFinished (1 + random());
 			qc::ad_SUB_AttackFinished(1.0f + qbi::random());
 			// else {
@@ -1365,31 +1407,31 @@ void ad_FreddieCheckAttack ()
 		t0 = qbi::random() < 0.200000003f;
 		if (!QI(t0)) goto s479897;
 		// self.ad_attack_timer = ad_FALSE;
-		QSETF(G->self, fld::ad_attack_timer, 479880, 0.0f);
+		self.set (&qfields::ad_attack_timer, 0.0f);
 		// self.ad_attack_state = ad_AS_MISSILE;
-		QSETF(G->self, fld::ad_attack_state, 479882, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		self.set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// ad_SUB_AttackFinished (1 + 2*random());
 		t0 = 2.0f * qbi::random();
 		qc::ad_SUB_AttackFinished(1.0f + t0);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.ad_attack_timer = ad_FALSE;
-	QSETF(G->self, fld::ad_attack_timer, 479889, 0.0f);
+	self.set (&qfields::ad_attack_timer, 0.0f);
 	// self.ad_attack_state = ad_AS_MISSILE;
-	QSETF(G->self, fld::ad_attack_state, 479891, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// ad_SUB_AttackFinished (1 + 2*random());
 	t0 = 2.0f * qbi::random();
 	qc::ad_SUB_AttackFinished(1.0f + t0);
 	// };
 s479897:
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_ai_checkattack.qc:802
 void ad_WizardCheckAttack ()
 {
-	QCPP_ENTERF(10280, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_WizardCheckAttack, 4);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (self.spawnflags & ad_MON_WIZARD_ABOVE) {
@@ -1401,7 +1443,7 @@ void ad_WizardCheckAttack ()
 			// ad_SUB_switchEnemyTarget();
 			qc::ad_SUB_switchEnemyTarget();
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if (self.enemy.ad_classtype != ad_CT_ENEMYTARGET && self.height > 0) {
 		t0 = E(E(G->self)->enemy)->ad_classtype != G->VR_GRENSHOT_KNOCK_MIN_;
@@ -1416,19 +1458,19 @@ void ad_WizardCheckAttack ()
 			if (QI(t0))
 			{
 				// self.enemy = self.ad_enemytarget;
-				QSETI(G->self, fld::enemy, 479920, E(G->self)->ad_enemytarget);
+				game::self ().set (&qfields::enemy, E(G->self)->ad_enemytarget);
 			}
 			// if (!ad_enemy_vis) return;
 		}
 	}
 	if (!QI(G->ad_enemy_vis))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (time < self.ad_attack_finished) return;
 	if (G->time < E(G->self)->ad_attack_finished)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.ad_movespeed < 0) {
 	if (E(G->self)->ad_movespeed < 0.0f)
@@ -1437,12 +1479,12 @@ void ad_WizardCheckAttack ()
 		t0 = qc::ad_visblocked(QI(QF(E(G->self)->enemy))) != 0.0f;
 		if (QI(t0))
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// self.ad_attack_state = ad_AS_MISSILE;
-		QSETF(G->self, fld::ad_attack_state, 479936, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_enemy_range == ad_RANGE_FAR || ad_visblocked(ad_SUB_entEnemyTarget()) ) {
 	t0 = G->ad_enemy_range == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
@@ -1456,39 +1498,39 @@ void ad_WizardCheckAttack ()
 		if (E(G->self)->ad_attack_state != G->TRUE_)
 		{
 			// self.ad_attack_state = ad_AS_STRAIGHT;
-			QSETF(G->self, fld::ad_attack_state, 479949, G->TRUE_);
+			game::self ().set (&qfields::ad_attack_state, G->TRUE_);
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_enemy_range == ad_RANGE_MELEE) self.ad_attack_chance = 0.9;  // range < 120 map units
 	if (G->ad_enemy_range == G->cVR_OffHand)
 	{
-		QSETF(G->self, fld::ad_attack_chance, 479954, 0.899999976f);
+		game::self ().set (&qfields::ad_attack_chance, 0.899999976f);
 		// else if (ad_enemy_range == ad_RANGE_NEAR) self.ad_attack_chance = 0.6; // range < 500 map units
 	}
 	else if (G->ad_enemy_range == G->TRUE_)
 	{
-		QSETF(G->self, fld::ad_attack_chance, 479959, 0.600000024f);
+		game::self ().set (&qfields::ad_attack_chance, 0.600000024f);
 		// else if (ad_enemy_range == ad_RANGE_MID) self.ad_attack_chance = 0.2; // range < 1000 map units
 	}
 	else if (G->ad_enemy_range == G->VR_ATT_DAGGER_)
 	{
-		QSETF(G->self, fld::ad_attack_chance, 479964, 0.200000003f);
+		game::self ().set (&qfields::ad_attack_chance, 0.200000003f);
 		// else self.ad_attack_chance = 0;
 	}
 	else
 	{
-		QSETF(G->self, fld::ad_attack_chance, 479967, 0.0f);
+		game::self ().set (&qfields::ad_attack_chance, 0.0f);
 		// if (random () < self.ad_attack_chance) {
 	}
 	F(OFS_RETURN) = qbi::random();
 	if (F(OFS_RETURN) < E(G->self)->ad_attack_chance)
 	{
 		// self.ad_attack_state = ad_AS_MISSILE;
-		QSETF(G->self, fld::ad_attack_state, 479973, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if (ad_enemy_range == ad_RANGE_MID) {
 	if (G->ad_enemy_range == G->VR_ATT_DAGGER_)
@@ -1496,67 +1538,68 @@ void ad_WizardCheckAttack ()
 		// if (self.ad_attack_state != ad_AS_STRAIGHT)
 		if (!(E(G->self)->ad_attack_state != G->TRUE_)) goto s479991;
 		// self.ad_attack_state = ad_AS_STRAIGHT;
-		QSETF(G->self, fld::ad_attack_state, 479981, G->TRUE_);
+		game::self ().set (&qfields::ad_attack_state, G->TRUE_);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.ad_attack_state != ad_AS_SLIDING) {
 	if (E(G->self)->ad_attack_state != G->VR_ATT_DAGGER_)
 	{
 		// self.ad_attack_state = ad_AS_SLIDING;
-		QSETF(G->self, fld::ad_attack_state, 479987, G->VR_ATT_DAGGER_);
+		game::self ().set (&qfields::ad_attack_state, G->VR_ATT_DAGGER_);
 		// self.ad_th_slide ();
 		QCALLD(E(G->self)->ad_th_slide);
 	}
 	// };
 s479991:
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_ai_checkattack.qc:870
 void ad_SkullWizCheckAttack ()
 {
-	QCPP_ENTERF(10281, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_SkullWizCheckAttack, 3);
+	const Ent self = game::self ();
 	float t0;
 	// if (self.ad_enemydist < ad_MONAI_MELEESKULLW && !self.ad_bodystatic) {
-	if (E(G->self)->ad_enemydist < G->QVR_WPNFLAG_SSG_SPENT_ && !E(G->self)->ad_bodystatic)
+	if (self->ad_enemydist < G->QVR_WPNFLAG_SSG_SPENT_ && !self->ad_bodystatic)
 	{
 		// self.ad_attack_state = ad_AS_MELEE;
-		QSETF(G->self, fld::ad_attack_state, 479999, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		self.set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else self.ad_attack_state = ad_AS_TURRET;
-	QSETF(G->self, fld::ad_attack_state, 480002, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	self.set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	// if (!ad_enemy_vis) return;
 	if (!QI(G->ad_enemy_vis))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (time < self.ad_attack_finished) return;
-	if (G->time < E(G->self)->ad_attack_finished)
+	if (G->time < self->ad_attack_finished)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_visblocked(self.enemy)) return;
-	t0 = qc::ad_visblocked(QI(QF(E(G->self)->enemy))) != 0.0f;
+	t0 = qc::ad_visblocked(QI(QF(self->enemy))) != 0.0f;
 	if (QI(t0))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.ad_attack_state = ad_AS_MISSILE;
-	QSETF(G->self, fld::ad_attack_state, 480015, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// ad_SUB_AttackFinished (1 + 2*random());
 	t0 = 2.0f * qbi::random();
 	qc::ad_SUB_AttackFinished(1.0f + t0);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_ai_checkattack.qc:898
 void ad_LostCheckAttack ()
 {
-	QCPP_ENTERF(10282, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_LostCheckAttack, 4);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	int t0;
 	// if (self.enemy.ad_classtype != ad_CT_ENEMYTARGET && self.height > 0) {
@@ -1581,25 +1624,25 @@ void ad_LostCheckAttack ()
 	if (t0)
 	{
 		// self.ad_attack_state = ad_AS_MELEE;
-		QSETF(G->self, fld::ad_attack_state, 480044, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.ad_enemydist < ad_MONAI_RANGELOSTNEAR) {
 	if (E(G->self)->ad_enemydist < G->MAX_CHARMER_DISTANCE_)
 	{
 		// self.ad_attack_state = ad_AS_SLIDING;
-		QSETF(G->self, fld::ad_attack_state, 480050, G->VR_ATT_DAGGER_);
+		game::self ().set (&qfields::ad_attack_state, G->VR_ATT_DAGGER_);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if (self.ad_enemydist > ad_MONAI_RANGELOSTFAR) {
 	if (E(G->self)->ad_enemydist > G->GH_HOLD_SPEED_)
 	{
 		// self.ad_attack_state = ad_AS_STRAIGHT;
-		QSETF(G->self, fld::ad_attack_state, 480056, G->TRUE_);
+		game::self ().set (&qfields::ad_attack_state, G->TRUE_);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (!ad_enemy_vis && self.ad_lostsearch == ad_FALSE) {
 	t0 = QI(!G->ad_enemy_vis);
@@ -1613,24 +1656,24 @@ void ad_LostCheckAttack ()
 		qc::ad_SUB_switchEnemyTarget();
 		// self.ideal_yaw = vectoyaw(self.enemy.origin - self.origin);
 		QBUILTIN(qb::vectoyaw, E(E(G->self)->enemy)->origin - E(G->self)->origin);
-		QSETF(G->self, fld::ideal_yaw, 480071, F(OFS_RETURN));
+		game::self ().set (&qfields::ideal_yaw, F(OFS_RETURN));
 		// self.ad_lostsearch = ad_TRUE;
-		QSETF(G->self, fld::ad_lostsearch, 480073, G->TRUE_);
+		game::self ().set (&qfields::ad_lostsearch, G->TRUE_);
 		// self.ad_lostenemy = self.enemy;
-		QSETI(G->self, fld::ad_lostenemy, 480076, E(G->self)->enemy);
+		game::self ().set (&qfields::ad_lostenemy, E(G->self)->enemy);
 		// self.ad_losttimer = time + ad_MONAI_LOSTTIMER + random()*5;
 		t0 = QI(G->time + G->VR_GRAB_AMMO_POUCH_);
 		t1 = qbi::random() * 5.0f;
 		t0 = QI(QF(t0) + t1);
-		QSETF(G->self, fld::ad_losttimer, 480082, QF(t0));
+		game::self ().set (&qfields::ad_losttimer, QF(t0));
 		// self.enemy = self.goalentity = self.ad_movetarget = world;
-		QSETI(G->self, fld::ad_movetarget, 480084, G->world);
-		QSETI(G->self, fld::goalentity, 480086, G->world);
-		QSETI(G->self, fld::enemy, 480088, G->world);
+		game::self ().set (&qfields::ad_movetarget, G->world);
+		game::self ().set (&qfields::goalentity, G->world);
+		game::self ().set (&qfields::enemy, G->world);
 		// self.ad_th_altstand();
 		QCALLD(E(G->self)->ad_th_altstand);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (time > self.ad_attack_finished) {
 	if (G->time > E(G->self)->ad_attack_finished)
@@ -1643,25 +1686,26 @@ void ad_LostCheckAttack ()
 			// ad_SUB_AttackFinished(2 + random());
 			qc::ad_SUB_AttackFinished(2.0f + qbi::random());
 			// self.ad_attack_state = ad_AS_MISSILE;
-			QSETF(G->self, fld::ad_attack_state, 480106, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+			game::self ().set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 			// else self.ad_attack_state = ad_AS_SLIDING;
 			goto s480114;
 		}
-		QSETF(G->self, fld::ad_attack_state, 480109, G->VR_ATT_DAGGER_);
+		game::self ().set (&qfields::ad_attack_state, G->VR_ATT_DAGGER_);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else self.ad_attack_state = ad_AS_SLIDING;
-	QSETF(G->self, fld::ad_attack_state, 480112, G->VR_ATT_DAGGER_);
+	game::self ().set (&qfields::ad_attack_state, G->VR_ATT_DAGGER_);
 	// };
 s480114:
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_ai_checkattack.qc:964
 void ad_JimCheckAttack ()
 {
-	QCPP_ENTERF(10283, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_JimCheckAttack, 1);
+	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (!ad_enemy_vis) {
@@ -1670,75 +1714,75 @@ void ad_JimCheckAttack ()
 		// ad_SUB_switchEnemyTarget();
 		qc::ad_SUB_switchEnemyTarget();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.ad_movespeed < 0) {
-	if (E(G->self)->ad_movespeed < 0.0f)
+	if (self->ad_movespeed < 0.0f)
 	{
 		// if (time < self.ad_attack_finished) return;
-		if (G->time < E(G->self)->ad_attack_finished)
+		if (G->time < self->ad_attack_finished)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if (!ad_visblocked_wide(ad_SUB_entEnemyTarget(), self.ad_attack_offset, '0 0 0')) {
 		I(OFS_RETURN) = qc::ad_SUB_entEnemyTarget();
-		t0 = qc::ad_visblocked_wide(QI(F(OFS_RETURN)), E(G->self)->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f));
+		t0 = qc::ad_visblocked_wide(QI(F(OFS_RETURN)), self->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f));
 		if (!QI(t0))
 		{
 			// ad_SUB_AttackFinished(2 + random());
 			qc::ad_SUB_AttackFinished(2.0f + qbi::random());
 			// self.ad_attack_state = ad_AS_MISSILE;
-			QSETF(G->self, fld::ad_attack_state, 480135, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+			self.set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.enemy.ad_classtype != ad_CT_ENEMYTARGET && self.height > 0) {
-	t0 = E(E(G->self)->enemy)->ad_classtype != G->VR_GRENSHOT_KNOCK_MIN_;
+	t0 = E(self->enemy)->ad_classtype != G->VR_GRENSHOT_KNOCK_MIN_;
 	if (QI(t0))
 	{
-		t1 = E(G->self)->height > 0.0f;
+		t1 = self->height > 0.0f;
 	}
 	if (t0 && t1)
 	{
 		// if (ad_SUB_setupEnemyTarget(self.enemy, self.height, ad_MONAI_ABOVETIMER)) {
-		t0 = qc::ad_SUB_setupEnemyTarget(QI(QF(E(G->self)->enemy)), E(G->self)->height, G->VR_ATT_DAGGER_) != 0.0f;
+		t0 = qc::ad_SUB_setupEnemyTarget(QI(QF(self->enemy)), self->height, G->VR_ATT_DAGGER_) != 0.0f;
 		if (QI(t0))
 		{
 			// self.enemy = self.ad_enemytarget;
-			QSETI(G->self, fld::enemy, 480153, E(G->self)->ad_enemytarget);
+			self.set (&qfields::enemy, self->ad_enemytarget);
 		}
 		// if (time > self.ad_attack_finished) {
 	}
-	if (G->time > E(G->self)->ad_attack_finished)
+	if (G->time > self->ad_attack_finished)
 	{
 		// if (ad_enemy_range == ad_RANGE_MELEE) self.ad_attack_chance = 0.9;  // range < 120 map units
 		if (G->ad_enemy_range == G->cVR_OffHand)
 		{
-			QSETF(G->self, fld::ad_attack_chance, 480160, 0.899999976f);
+			self.set (&qfields::ad_attack_chance, 0.899999976f);
 			// else if (ad_enemy_range == ad_RANGE_NEAR) self.ad_attack_chance = 0.6; // range < 500 map units
 		}
 		else if (G->ad_enemy_range == G->TRUE_)
 		{
-			QSETF(G->self, fld::ad_attack_chance, 480165, 0.600000024f);
+			self.set (&qfields::ad_attack_chance, 0.600000024f);
 			// else if (ad_enemy_range == ad_RANGE_MID) self.ad_attack_chance = 0.2; // range < 1000 map units
 		}
 		else if (G->ad_enemy_range == G->VR_ATT_DAGGER_)
 		{
-			QSETF(G->self, fld::ad_attack_chance, 480170, 0.200000003f);
+			self.set (&qfields::ad_attack_chance, 0.200000003f);
 			// else self.ad_attack_chance = 0;
 		}
 		else
 		{
-			QSETF(G->self, fld::ad_attack_chance, 480173, 0.0f);
+			self.set (&qfields::ad_attack_chance, 0.0f);
 			// if (random () < self.ad_attack_chance) {
 		}
 		F(OFS_RETURN) = qbi::random();
-		if (F(OFS_RETURN) < E(G->self)->ad_attack_chance)
+		if (F(OFS_RETURN) < self->ad_attack_chance)
 		{
 			// if (!ad_visblocked_wide(ad_SUB_entEnemyTarget(), self.ad_attack_offset, '0 0 0')) {
 			I(OFS_RETURN) = qc::ad_SUB_entEnemyTarget();
-			t0 = qc::ad_visblocked_wide(QI(F(OFS_RETURN)), E(G->self)->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f));
+			t0 = qc::ad_visblocked_wide(QI(F(OFS_RETURN)), self->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f));
 			if (!QI(t0))
 			{
 				// if (ad_enemy_range != ad_RANGE_MELEE) ad_SUB_AttackFinished(2 + random());
@@ -1747,9 +1791,9 @@ void ad_JimCheckAttack ()
 					qc::ad_SUB_AttackFinished(2.0f + qbi::random());
 				}
 				// self.ad_attack_state = ad_AS_MISSILE;
-				QSETF(G->self, fld::ad_attack_state, 480191, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+				self.set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 				// return;
-				QCPP_LEAVE(); return;
+				return;
 			}
 			// if (ad_enemy_range >= ad_RANGE_MID) {
 		}
@@ -1757,129 +1801,131 @@ void ad_JimCheckAttack ()
 	if (G->ad_enemy_range >= G->VR_ATT_DAGGER_)
 	{
 		// if (self.ad_attack_state != ad_AS_STRAIGHT) self.ad_attack_state = ad_AS_STRAIGHT;
-		if (!(E(G->self)->ad_attack_state != G->TRUE_)) goto s480204;
-		QSETF(G->self, fld::ad_attack_state, 480199, G->TRUE_);
+		if (!(self->ad_attack_state != G->TRUE_)) goto s480204;
+		self.set (&qfields::ad_attack_state, G->TRUE_);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else self.ad_attack_state = ad_AS_SLIDING;
-	QSETF(G->self, fld::ad_attack_state, 480202, G->VR_ATT_DAGGER_);
+	self.set (&qfields::ad_attack_state, G->VR_ATT_DAGGER_);
 	// };
 s480204:
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_ai_checkattack.qc:1020
 void ad_SweeperCheckAttack ()
 {
-	QCPP_ENTERF(10284, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_SweeperCheckAttack, 2);
+	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (!ad_enemy_vis && self.ad_enemylastseen < (time - 20) ) {
 	t0 = !G->ad_enemy_vis;
 	if (QI(t0))
 	{
-		t1 = E(G->self)->ad_enemylastseen < (G->time - 20.0f);
+		t1 = self->ad_enemylastseen < (G->time - 20.0f);
 	}
 	if (t0 && t1)
 	{
 		// self.ad_enemyexit = ad_TRUE;
-		QSETF(G->self, fld::ad_enemyexit, 480212, G->TRUE_);
+		self.set (&qfields::ad_enemyexit, G->TRUE_);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.ad_movespeed < 0) {
-	if (E(G->self)->ad_movespeed < 0.0f)
+	if (self->ad_movespeed < 0.0f)
 	{
 		// if (time < self.ad_attack_finished) return;
-		if (G->time < E(G->self)->ad_attack_finished)
+		if (G->time < self->ad_attack_finished)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if (!ad_visblocked_wide(ad_SUB_entEnemyTarget(), self.ad_attack_offset, '0 0 0')) {
 		I(OFS_RETURN) = qc::ad_SUB_entEnemyTarget();
-		t0 = qc::ad_visblocked_wide(QI(F(OFS_RETURN)), E(G->self)->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f));
+		t0 = qc::ad_visblocked_wide(QI(F(OFS_RETURN)), self->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f));
 		if (!QI(t0))
 		{
 			// ad_SUB_AttackFinished(2 + random());
 			qc::ad_SUB_AttackFinished(2.0f + qbi::random());
 			// self.ad_weaponstate = ad_TRUE;  // Mines/Lasers
-			QSETF(G->self, fld::ad_weaponstate, 480232, G->TRUE_);
+			self.set (&qfields::ad_weaponstate, G->TRUE_);
 			// self.ad_attack_state = ad_AS_MISSILE;
-			QSETF(G->self, fld::ad_attack_state, 480234, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+			self.set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.enemy.ad_classtype != ad_CT_ENEMYTARGET && self.height > 0) {
-	t0 = E(E(G->self)->enemy)->ad_classtype != G->VR_GRENSHOT_KNOCK_MIN_;
+	t0 = E(self->enemy)->ad_classtype != G->VR_GRENSHOT_KNOCK_MIN_;
 	if (QI(t0))
 	{
-		t1 = E(G->self)->height > 0.0f;
+		t1 = self->height > 0.0f;
 	}
 	if (t0 && t1)
 	{
 		// if (ad_SUB_setupEnemyTarget(self.enemy, self.height, ad_MONAI_ABOVETIMER)) {
-		t0 = qc::ad_SUB_setupEnemyTarget(QI(QF(E(G->self)->enemy)), E(G->self)->height, G->VR_ATT_DAGGER_) != 0.0f;
+		t0 = qc::ad_SUB_setupEnemyTarget(QI(QF(self->enemy)), self->height, G->VR_ATT_DAGGER_) != 0.0f;
 		if (QI(t0))
 		{
 			// self.enemy = self.ad_enemytarget;
-			QSETI(G->self, fld::enemy, 480252, E(G->self)->ad_enemytarget);
+			self.set (&qfields::enemy, self->ad_enemytarget);
 		}
 		// if (self.ad_attack_finished < time && ad_enemy_vis) {
 	}
-	if ((E(G->self)->ad_attack_finished < G->time) && G->ad_enemy_vis)
+	if ((self->ad_attack_finished < G->time) && G->ad_enemy_vis)
 	{
 		// if (self.ad_enemydist < ad_MONAI_RANGESWEEPER) {
-		if (E(G->self)->ad_enemydist < G->VR_THROW_MISSILE_SPEED_)
+		if (self->ad_enemydist < G->VR_THROW_MISSILE_SPEED_)
 		{
 			// self.ad_weaponstate = ad_FALSE; // Fire plasma
-			QSETF(G->self, fld::ad_weaponstate, 480261, 0.0f);
+			self.set (&qfields::ad_weaponstate, 0.0f);
 			// ad_SUB_AttackFinished(1);  // Relentless attacks
 			qc::ad_SUB_AttackFinished(1.0f);
 			// self.ad_attack_state = ad_AS_MISSILE;
-			QSETF(G->self, fld::ad_attack_state, 480265, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+			self.set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// traceline(self.origin, self.origin + '0 0 -1024', ad_TRUE, self);
-		QBUILTIN(qb::traceline, E(G->self)->origin, E(G->self)->origin + glm::vec3(0.0f, 0.0f, -1024.0f), G->TRUE_, G->self);
+		QBUILTIN(qb::traceline, self->origin, self->origin + glm::vec3(0.0f, 0.0f, -1024.0f), G->TRUE_, G->self);
 		// self.distance = fabs(vlen(trace_endpos - self.origin));
-		F(OFS_RETURN) = qbi::fabs(qbi::vlen(G->trace_endpos - E(G->self)->origin));
-		QSETF(G->self, fld::distance, 480280, F(OFS_RETURN));
+		F(OFS_RETURN) = qbi::fabs(qbi::vlen(G->trace_endpos - self->origin));
+		self.set (&qfields::distance, F(OFS_RETURN));
 		// if (self.distance > ad_MONAI_RANGEMINESWEEPER) {
-		if (E(G->self)->distance > G->QVR_VRBITS0_OFFHAND_RELOADING_)
+		if (self->distance > G->QVR_VRBITS0_OFFHAND_RELOADING_)
 		{
 			// self.ad_weaponstate = ad_TRUE; // Fire Mines
-			QSETF(G->self, fld::ad_weaponstate, 480285, G->TRUE_);
+			self.set (&qfields::ad_weaponstate, G->TRUE_);
 			// ad_SUB_AttackFinished(2 + random());
 			qc::ad_SUB_AttackFinished(2.0f + qbi::random());
 			// self.ad_attack_state = ad_AS_MISSILE;
-			QSETF(G->self, fld::ad_attack_state, 480290, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+			self.set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if (ad_enemy_range >= ad_RANGE_MID) {
 	}
 	if (G->ad_enemy_range >= G->VR_ATT_DAGGER_)
 	{
 		// if (self.ad_attack_state != ad_AS_STRAIGHT) self.ad_attack_state = ad_AS_STRAIGHT;
-		if (!(E(G->self)->ad_attack_state != G->TRUE_)) goto s480303;
-		QSETF(G->self, fld::ad_attack_state, 480298, G->TRUE_);
+		if (!(self->ad_attack_state != G->TRUE_)) goto s480303;
+		self.set (&qfields::ad_attack_state, G->TRUE_);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else self.ad_attack_state = ad_AS_SLIDING;
-	QSETF(G->self, fld::ad_attack_state, 480301, G->VR_ATT_DAGGER_);
+	self.set (&qfields::ad_attack_state, G->VR_ATT_DAGGER_);
 	// };
 s480303:
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_ai_checkattack.qc:1085
 void ad_SentinelCheckAttack ()
 {
-	QCPP_ENTERF(10285, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_SentinelCheckAttack, 1);
+	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	int t0;
 	// if (!ad_enemy_vis) {
@@ -1888,85 +1934,87 @@ void ad_SentinelCheckAttack ()
 		// ad_SUB_switchEnemyTarget();
 		qc::ad_SUB_switchEnemyTarget();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.enemy.ad_classtype != ad_CT_ENEMYTARGET && self.height > 0) {
-	t0 = QI(E(E(G->self)->enemy)->ad_classtype != G->VR_GRENSHOT_KNOCK_MIN_);
+	t0 = QI(E(self->enemy)->ad_classtype != G->VR_GRENSHOT_KNOCK_MIN_);
 	if (t0)
 	{
-		t1 = E(G->self)->height > 0.0f;
+		t1 = self->height > 0.0f;
 	}
 	if (QF(t0) && t1)
 	{
 		// if (ad_SUB_setupEnemyTarget(self.enemy, self.height, ad_MONAI_ABOVETIMER)) {
-		t0 = QI(qc::ad_SUB_setupEnemyTarget(QI(QF(E(G->self)->enemy)), E(G->self)->height, G->VR_ATT_DAGGER_) != 0.0f);
+		t0 = QI(qc::ad_SUB_setupEnemyTarget(QI(QF(self->enemy)), self->height, G->VR_ATT_DAGGER_) != 0.0f);
 		if (t0)
 		{
 			// self.enemy = self.ad_enemytarget;
-			QSETI(G->self, fld::enemy, 480322, E(G->self)->ad_enemytarget);
+			self.set (&qfields::enemy, self->ad_enemytarget);
 		}
 		// if (time > self.ad_attack_finished) {
 	}
-	if (G->time > E(G->self)->ad_attack_finished)
+	if (G->time > self->ad_attack_finished)
 	{
 		// if (!ad_visblocked_wide(ad_SUB_entEnemyTarget(), self.ad_attack_offset, '0 0 0')) {
 		I(OFS_RETURN) = qc::ad_SUB_entEnemyTarget();
-		t0 = QI(qc::ad_visblocked_wide(QI(F(OFS_RETURN)), E(G->self)->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f)));
+		t0 = QI(qc::ad_visblocked_wide(QI(F(OFS_RETURN)), self->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f)));
 		if (!t0)
 		{
 			// ad_SUB_AttackFinished(1);
 			qc::ad_SUB_AttackFinished(1.0f);
 			// self.ad_attack_state = ad_AS_MISSILE;
-			QSETF(G->self, fld::ad_attack_state, 480336, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+			self.set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// };
 	}
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_ai_checkattack.qc:1116
 void ad_TurretbCheckAttack ()
 {
-	QCPP_ENTERF(10286, 12);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_TurretbCheckAttack, 12);
+	const Ent self = game::self ();
 	int t0;
 	glm::vec3 v0;
 	// self.ad_finaldest = self.angles;
-	QSETV3(G->self, fld::ad_finaldest, 480341, E(G->self)->angles);
+	self.set (&qfields::ad_finaldest, self->angles);
 	// self.ad_finaldest_x = -self.ad_finaldest_x;
-	QSETF(G->self, fld::ad_finaldest, 480345, 0.0f - E(G->self)->ad_finaldest.x);
+	QSETF(G->self, fld::ad_finaldest, 480345, 0.0f - self->ad_finaldest.x);
 	// if ( !ad_visang(self.enemy, '0 0 0', self.ad_finaldest, ad_FALSE) ) return;
-	t0 = QI(qc::ad_visang(QI(QF(E(G->self)->enemy)), glm::vec3(0.0f, 0.0f, 0.0f), E(G->self)->ad_finaldest, G->cVR_OffHand));
+	t0 = QI(qc::ad_visang(QI(QF(self->enemy)), glm::vec3(0.0f, 0.0f, 0.0f), self->ad_finaldest, G->cVR_OffHand));
 	if (!t0)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.ad_move_state = self.enemy.origin;
-	v0 = E(E(G->self)->enemy)->origin;
-	QSETV3(G->self, fld::ad_move_state, 480357, v0);
+	v0 = E(self->enemy)->origin;
+	self.set (&qfields::ad_move_state, v0);
 	// if (self.ad_enemydist < self.distance)
-	if (E(G->self)->ad_enemydist < E(G->self)->distance)
+	if (self->ad_enemydist < self->distance)
 	{
 		// self.ad_attack_timer = time + self.waitmin;
-		QSETF(G->self, fld::ad_attack_timer, 480365, G->time + E(G->self)->waitmin);
+		self.set (&qfields::ad_attack_timer, G->time + self->waitmin);
 	}
 	// if (time > self.ad_attack_finished) {
-	if (G->time > E(G->self)->ad_attack_finished)
+	if (G->time > self->ad_attack_finished)
 	{
 		// ad_SUB_AttackFinished(1);
 		qc::ad_SUB_AttackFinished(1.0f);
 		// self.ad_attack_state = ad_AS_MISSILE;
-		QSETF(G->self, fld::ad_attack_state, 480372, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		self.set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_ai_checkattack.qc:1151
 void ad_CenturionCheckAttack ()
 {
-	QCPP_ENTERF(10287, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_CenturionCheckAttack, 1);
+	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (!ad_enemy_vis) {
@@ -1975,75 +2023,75 @@ void ad_CenturionCheckAttack ()
 		// ad_SUB_switchEnemyTarget();
 		qc::ad_SUB_switchEnemyTarget();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.ad_movespeed < 0) {
-	if (E(G->self)->ad_movespeed < 0.0f)
+	if (self->ad_movespeed < 0.0f)
 	{
 		// if (time < self.ad_attack_finished) return;
-		if (G->time < E(G->self)->ad_attack_finished)
+		if (G->time < self->ad_attack_finished)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if (!ad_visblocked_wide(ad_SUB_entEnemyTarget(), self.ad_attack_offset, '0 0 0')) {
 		I(OFS_RETURN) = qc::ad_SUB_entEnemyTarget();
-		t0 = qc::ad_visblocked_wide(QI(F(OFS_RETURN)), E(G->self)->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f));
+		t0 = qc::ad_visblocked_wide(QI(F(OFS_RETURN)), self->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f));
 		if (!QI(t0))
 		{
 			// ad_SUB_AttackFinished(2 + random());
 			qc::ad_SUB_AttackFinished(2.0f + qbi::random());
 			// self.ad_attack_state = ad_AS_MISSILE;
-			QSETF(G->self, fld::ad_attack_state, 480395, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+			self.set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.enemy.ad_classtype != ad_CT_ENEMYTARGET && self.height > 0) {
-	t0 = E(E(G->self)->enemy)->ad_classtype != G->VR_GRENSHOT_KNOCK_MIN_;
+	t0 = E(self->enemy)->ad_classtype != G->VR_GRENSHOT_KNOCK_MIN_;
 	if (QI(t0))
 	{
-		t1 = E(G->self)->height > 0.0f;
+		t1 = self->height > 0.0f;
 	}
 	if (t0 && t1)
 	{
 		// if (ad_SUB_setupEnemyTarget(self.enemy, self.height, ad_MONAI_ABOVETIMER)) {
-		t0 = qc::ad_SUB_setupEnemyTarget(QI(QF(E(G->self)->enemy)), E(G->self)->height, G->VR_ATT_DAGGER_) != 0.0f;
+		t0 = qc::ad_SUB_setupEnemyTarget(QI(QF(self->enemy)), self->height, G->VR_ATT_DAGGER_) != 0.0f;
 		if (QI(t0))
 		{
 			// self.enemy = self.ad_enemytarget;
-			QSETI(G->self, fld::enemy, 480413, E(G->self)->ad_enemytarget);
+			self.set (&qfields::enemy, self->ad_enemytarget);
 		}
 		// if (time > self.ad_attack_finished) {
 	}
-	if (G->time > E(G->self)->ad_attack_finished)
+	if (G->time > self->ad_attack_finished)
 	{
 		// if (ad_enemy_range == ad_RANGE_MELEE) self.ad_attack_chance = 0.9;  // range < 120 map units
 		if (G->ad_enemy_range == G->cVR_OffHand)
 		{
-			QSETF(G->self, fld::ad_attack_chance, 480420, 0.899999976f);
+			self.set (&qfields::ad_attack_chance, 0.899999976f);
 			// else if (ad_enemy_range == ad_RANGE_NEAR) self.ad_attack_chance = 0.6; // range < 500 map units
 		}
 		else if (G->ad_enemy_range == G->TRUE_)
 		{
-			QSETF(G->self, fld::ad_attack_chance, 480425, 0.600000024f);
+			self.set (&qfields::ad_attack_chance, 0.600000024f);
 			// else if (ad_enemy_range == ad_RANGE_MID) self.ad_attack_chance = 0.2; // range < 1000 map units
 		}
 		else if (G->ad_enemy_range == G->VR_ATT_DAGGER_)
 		{
-			QSETF(G->self, fld::ad_attack_chance, 480430, 0.200000003f);
+			self.set (&qfields::ad_attack_chance, 0.200000003f);
 			// else self.ad_attack_chance = 0;
 		}
 		else
 		{
-			QSETF(G->self, fld::ad_attack_chance, 480433, 0.0f);
+			self.set (&qfields::ad_attack_chance, 0.0f);
 			// if (random () < self.ad_attack_chance) {
 		}
 		F(OFS_RETURN) = qbi::random();
-		if (F(OFS_RETURN) < E(G->self)->ad_attack_chance)
+		if (F(OFS_RETURN) < self->ad_attack_chance)
 		{
 			// if (!ad_visblocked_wide(ad_SUB_entEnemyTarget(), self.ad_attack_offset, '0 0 0')) {
 			I(OFS_RETURN) = qc::ad_SUB_entEnemyTarget();
-			t0 = qc::ad_visblocked_wide(QI(F(OFS_RETURN)), E(G->self)->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f));
+			t0 = qc::ad_visblocked_wide(QI(F(OFS_RETURN)), self->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f));
 			if (!QI(t0))
 			{
 				// if (ad_enemy_range != ad_RANGE_MELEE) ad_SUB_AttackFinished(2 + random());
@@ -2052,9 +2100,9 @@ void ad_CenturionCheckAttack ()
 					qc::ad_SUB_AttackFinished(2.0f + qbi::random());
 				}
 				// self.ad_attack_state = ad_AS_MISSILE;
-				QSETF(G->self, fld::ad_attack_state, 480451, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+				self.set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 				// return;
-				QCPP_LEAVE(); return;
+				return;
 			}
 			// if (ad_enemy_range >= ad_RANGE_MID) {
 		}
@@ -2062,22 +2110,23 @@ void ad_CenturionCheckAttack ()
 	if (G->ad_enemy_range >= G->VR_ATT_DAGGER_)
 	{
 		// if (self.ad_attack_state != ad_AS_STRAIGHT) self.ad_attack_state = ad_AS_STRAIGHT;
-		if (!(E(G->self)->ad_attack_state != G->TRUE_)) goto s480464;
-		QSETF(G->self, fld::ad_attack_state, 480459, G->TRUE_);
+		if (!(self->ad_attack_state != G->TRUE_)) goto s480464;
+		self.set (&qfields::ad_attack_state, G->TRUE_);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else self.ad_attack_state = ad_AS_SLIDING;
-	QSETF(G->self, fld::ad_attack_state, 480462, G->VR_ATT_DAGGER_);
+	self.set (&qfields::ad_attack_state, G->VR_ATT_DAGGER_);
 	// };
 s480464:
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_ai_checkattack.qc:1206
 void ad_GargoyleCheckAttack ()
 {
-	QCPP_ENTERF(10288, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_GargoyleCheckAttack, 1);
+	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (!ad_enemy_vis) {
@@ -2086,75 +2135,75 @@ void ad_GargoyleCheckAttack ()
 		// ad_SUB_switchEnemyTarget();
 		qc::ad_SUB_switchEnemyTarget();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.ad_movespeed < 0) {
-	if (E(G->self)->ad_movespeed < 0.0f)
+	if (self->ad_movespeed < 0.0f)
 	{
 		// if (time < self.ad_attack_finished) return;
-		if (G->time < E(G->self)->ad_attack_finished)
+		if (G->time < self->ad_attack_finished)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if (!ad_visblocked_wide(ad_SUB_entEnemyTarget(), self.ad_attack_offset, '0 0 0')) {
 		I(OFS_RETURN) = qc::ad_SUB_entEnemyTarget();
-		t0 = qc::ad_visblocked_wide(QI(F(OFS_RETURN)), E(G->self)->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f));
+		t0 = qc::ad_visblocked_wide(QI(F(OFS_RETURN)), self->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f));
 		if (!QI(t0))
 		{
 			// ad_SUB_AttackFinished(2 + random());
 			qc::ad_SUB_AttackFinished(2.0f + qbi::random());
 			// self.ad_attack_state = ad_AS_MISSILE;
-			QSETF(G->self, fld::ad_attack_state, 480485, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+			self.set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.enemy.ad_classtype != ad_CT_ENEMYTARGET && self.height > 0) {
-	t0 = E(E(G->self)->enemy)->ad_classtype != G->VR_GRENSHOT_KNOCK_MIN_;
+	t0 = E(self->enemy)->ad_classtype != G->VR_GRENSHOT_KNOCK_MIN_;
 	if (QI(t0))
 	{
-		t1 = E(G->self)->height > 0.0f;
+		t1 = self->height > 0.0f;
 	}
 	if (t0 && t1)
 	{
 		// if (ad_SUB_setupEnemyTarget(self.enemy, self.height, ad_MONAI_ABOVETIMER)) {
-		t0 = qc::ad_SUB_setupEnemyTarget(QI(QF(E(G->self)->enemy)), E(G->self)->height, G->VR_ATT_DAGGER_) != 0.0f;
+		t0 = qc::ad_SUB_setupEnemyTarget(QI(QF(self->enemy)), self->height, G->VR_ATT_DAGGER_) != 0.0f;
 		if (QI(t0))
 		{
 			// self.enemy = self.ad_enemytarget;
-			QSETI(G->self, fld::enemy, 480503, E(G->self)->ad_enemytarget);
+			self.set (&qfields::enemy, self->ad_enemytarget);
 		}
 		// if (time > self.ad_attack_finished) {
 	}
-	if (G->time > E(G->self)->ad_attack_finished)
+	if (G->time > self->ad_attack_finished)
 	{
 		// if (ad_enemy_range == ad_RANGE_MELEE) self.ad_attack_chance = 0.9;  // range < 120 map units
 		if (G->ad_enemy_range == G->cVR_OffHand)
 		{
-			QSETF(G->self, fld::ad_attack_chance, 480510, 0.899999976f);
+			self.set (&qfields::ad_attack_chance, 0.899999976f);
 			// else if (ad_enemy_range == ad_RANGE_NEAR) self.ad_attack_chance = 0.6; // range < 500 map units
 		}
 		else if (G->ad_enemy_range == G->TRUE_)
 		{
-			QSETF(G->self, fld::ad_attack_chance, 480515, 0.600000024f);
+			self.set (&qfields::ad_attack_chance, 0.600000024f);
 			// else if (ad_enemy_range == ad_RANGE_MID) self.ad_attack_chance = 0.2; // range < 1000 map units
 		}
 		else if (G->ad_enemy_range == G->VR_ATT_DAGGER_)
 		{
-			QSETF(G->self, fld::ad_attack_chance, 480520, 0.200000003f);
+			self.set (&qfields::ad_attack_chance, 0.200000003f);
 			// else self.ad_attack_chance = 0;
 		}
 		else
 		{
-			QSETF(G->self, fld::ad_attack_chance, 480523, 0.0f);
+			self.set (&qfields::ad_attack_chance, 0.0f);
 			// if (random () < self.ad_attack_chance) {
 		}
 		F(OFS_RETURN) = qbi::random();
-		if (F(OFS_RETURN) < E(G->self)->ad_attack_chance)
+		if (F(OFS_RETURN) < self->ad_attack_chance)
 		{
 			// if (!ad_visblocked_wide(ad_SUB_entEnemyTarget(), self.ad_attack_offset, '0 0 0')) {
 			I(OFS_RETURN) = qc::ad_SUB_entEnemyTarget();
-			t0 = qc::ad_visblocked_wide(QI(F(OFS_RETURN)), E(G->self)->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f));
+			t0 = qc::ad_visblocked_wide(QI(F(OFS_RETURN)), self->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f));
 			if (!QI(t0))
 			{
 				// if (ad_enemy_range != ad_RANGE_MELEE) ad_SUB_AttackFinished(2 + random());
@@ -2163,9 +2212,9 @@ void ad_GargoyleCheckAttack ()
 					qc::ad_SUB_AttackFinished(2.0f + qbi::random());
 				}
 				// self.ad_attack_state = ad_AS_MISSILE;
-				QSETF(G->self, fld::ad_attack_state, 480541, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+				self.set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 				// return;
-				QCPP_LEAVE(); return;
+				return;
 			}
 			// if (ad_enemy_range >= ad_RANGE_MID) {
 		}
@@ -2173,22 +2222,23 @@ void ad_GargoyleCheckAttack ()
 	if (G->ad_enemy_range >= G->VR_ATT_DAGGER_)
 	{
 		// if (self.ad_attack_state != ad_AS_STRAIGHT) self.ad_attack_state = ad_AS_STRAIGHT;
-		if (!(E(G->self)->ad_attack_state != G->TRUE_)) goto s480554;
-		QSETF(G->self, fld::ad_attack_state, 480549, G->TRUE_);
+		if (!(self->ad_attack_state != G->TRUE_)) goto s480554;
+		self.set (&qfields::ad_attack_state, G->TRUE_);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else self.ad_attack_state = ad_AS_SLIDING;
-	QSETF(G->self, fld::ad_attack_state, 480552, G->VR_ATT_DAGGER_);
+	self.set (&qfields::ad_attack_state, G->VR_ATT_DAGGER_);
 	// };
 s480554:
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_ai_checkattack.qc:1262
 void ad_GauntCheckAttack ()
 {
-	QCPP_ENTERF(10289, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_GauntCheckAttack, 1);
+	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (!ad_enemy_vis) {
@@ -2197,75 +2247,75 @@ void ad_GauntCheckAttack ()
 		// ad_SUB_switchEnemyTarget();
 		qc::ad_SUB_switchEnemyTarget();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.ad_movespeed < 0) {
-	if (E(G->self)->ad_movespeed < 0.0f)
+	if (self->ad_movespeed < 0.0f)
 	{
 		// if (time < self.ad_attack_finished) return;
-		if (G->time < E(G->self)->ad_attack_finished)
+		if (G->time < self->ad_attack_finished)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if (!ad_visblocked_wide(ad_SUB_entEnemyTarget(), self.ad_attack_offset, '0 0 0')) {
 		I(OFS_RETURN) = qc::ad_SUB_entEnemyTarget();
-		t0 = qc::ad_visblocked_wide(QI(F(OFS_RETURN)), E(G->self)->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f));
+		t0 = qc::ad_visblocked_wide(QI(F(OFS_RETURN)), self->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f));
 		if (!QI(t0))
 		{
 			// ad_SUB_AttackFinished(2 + random());
 			qc::ad_SUB_AttackFinished(2.0f + qbi::random());
 			// self.ad_attack_state = ad_AS_MISSILE;
-			QSETF(G->self, fld::ad_attack_state, 480575, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+			self.set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.enemy.ad_classtype != ad_CT_ENEMYTARGET && self.height > 0) {
-	t0 = E(E(G->self)->enemy)->ad_classtype != G->VR_GRENSHOT_KNOCK_MIN_;
+	t0 = E(self->enemy)->ad_classtype != G->VR_GRENSHOT_KNOCK_MIN_;
 	if (QI(t0))
 	{
-		t1 = E(G->self)->height > 0.0f;
+		t1 = self->height > 0.0f;
 	}
 	if (t0 && t1)
 	{
 		// if (ad_SUB_setupEnemyTarget(self.enemy, self.height, ad_MONAI_ABOVETIMER)) {
-		t0 = qc::ad_SUB_setupEnemyTarget(QI(QF(E(G->self)->enemy)), E(G->self)->height, G->VR_ATT_DAGGER_) != 0.0f;
+		t0 = qc::ad_SUB_setupEnemyTarget(QI(QF(self->enemy)), self->height, G->VR_ATT_DAGGER_) != 0.0f;
 		if (QI(t0))
 		{
 			// self.enemy = self.ad_enemytarget;
-			QSETI(G->self, fld::enemy, 480593, E(G->self)->ad_enemytarget);
+			self.set (&qfields::enemy, self->ad_enemytarget);
 		}
 		// if (time > self.ad_attack_finished) {
 	}
-	if (G->time > E(G->self)->ad_attack_finished)
+	if (G->time > self->ad_attack_finished)
 	{
 		// if (ad_enemy_range == ad_RANGE_MELEE) self.ad_attack_chance = 0.9;  // range < 120 map units
 		if (G->ad_enemy_range == G->cVR_OffHand)
 		{
-			QSETF(G->self, fld::ad_attack_chance, 480600, 0.899999976f);
+			self.set (&qfields::ad_attack_chance, 0.899999976f);
 			// else if (ad_enemy_range == ad_RANGE_NEAR) self.ad_attack_chance = 0.6; // range < 500 map units
 		}
 		else if (G->ad_enemy_range == G->TRUE_)
 		{
-			QSETF(G->self, fld::ad_attack_chance, 480605, 0.600000024f);
+			self.set (&qfields::ad_attack_chance, 0.600000024f);
 			// else if (ad_enemy_range == ad_RANGE_MID) self.ad_attack_chance = 0.2; // range < 1000 map units
 		}
 		else if (G->ad_enemy_range == G->VR_ATT_DAGGER_)
 		{
-			QSETF(G->self, fld::ad_attack_chance, 480610, 0.200000003f);
+			self.set (&qfields::ad_attack_chance, 0.200000003f);
 			// else self.ad_attack_chance = 0;
 		}
 		else
 		{
-			QSETF(G->self, fld::ad_attack_chance, 480613, 0.0f);
+			self.set (&qfields::ad_attack_chance, 0.0f);
 			// if (random () < self.ad_attack_chance) {
 		}
 		F(OFS_RETURN) = qbi::random();
-		if (F(OFS_RETURN) < E(G->self)->ad_attack_chance)
+		if (F(OFS_RETURN) < self->ad_attack_chance)
 		{
 			// if (!ad_visblocked_wide(ad_SUB_entEnemyTarget(), self.ad_attack_offset, '0 0 0')) {
 			I(OFS_RETURN) = qc::ad_SUB_entEnemyTarget();
-			t0 = qc::ad_visblocked_wide(QI(F(OFS_RETURN)), E(G->self)->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f));
+			t0 = qc::ad_visblocked_wide(QI(F(OFS_RETURN)), self->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f));
 			if (!QI(t0))
 			{
 				// if (ad_enemy_range != ad_RANGE_MELEE) ad_SUB_AttackFinished(2 + random());
@@ -2274,9 +2324,9 @@ void ad_GauntCheckAttack ()
 					qc::ad_SUB_AttackFinished(2.0f + qbi::random());
 				}
 				// self.ad_attack_state = ad_AS_MISSILE;
-				QSETF(G->self, fld::ad_attack_state, 480631, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+				self.set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 				// return;
-				QCPP_LEAVE(); return;
+				return;
 			}
 			// if (ad_enemy_range >= ad_RANGE_MID) {
 		}
@@ -2284,29 +2334,29 @@ void ad_GauntCheckAttack ()
 	if (G->ad_enemy_range >= G->VR_ATT_DAGGER_)
 	{
 		// if (self.ad_attack_state != ad_AS_STRAIGHT) self.ad_attack_state = ad_AS_STRAIGHT;
-		if (!(E(G->self)->ad_attack_state != G->TRUE_)) goto s480644;
-		QSETF(G->self, fld::ad_attack_state, 480639, G->TRUE_);
+		if (!(self->ad_attack_state != G->TRUE_)) goto s480644;
+		self.set (&qfields::ad_attack_state, G->TRUE_);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else self.ad_attack_state = ad_AS_SLIDING;
-	QSETF(G->self, fld::ad_attack_state, 480642, G->VR_ATT_DAGGER_);
+	self.set (&qfields::ad_attack_state, G->VR_ATT_DAGGER_);
 	// };
 s480644:
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_ai_checkattack.qc:1318
 void ad_FishCheckAttack ()
 {
-	QCPP_ENTERF(10290, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_FishCheckAttack, 3);
 	float t0;
 	// if (ad_ai_checkmelee(ad_MONAI_MELEEKNIGHT,ad_FALSE)) {
 	t0 = qc::ad_ai_checkmelee(G->VR_TD_FROM_, G->cVR_OffHand) != 0.0f;
 	if (QI(t0))
 	{
 		// self.ad_attack_state = ad_AS_MELEE;
-		QSETF(G->self, fld::ad_attack_state, 480650, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// if (VR_MeleeArc_Launch()) self.ad_th_melee (); // AD support: melee arc: facing away, it turns first (ad_ai_run_melee; fight.qc)
 		t0 = qc::VR_MeleeArc_Launch() != 0.0f;
 		if (QI(t0))
@@ -2314,22 +2364,23 @@ void ad_FishCheckAttack ()
 			QCALLD(E(G->self)->ad_th_melee);
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_ai_checkattack.qc:1334
 void ad_EelCheckAttack ()
 {
-	QCPP_ENTERF(10291, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_EelCheckAttack, 3);
+	const Ent self = game::self ();
 	float t0;
 	// if (time > self.ad_attack_finished) {
-	if (G->time > E(G->self)->ad_attack_finished)
+	if (G->time > self->ad_attack_finished)
 	{
 		// if (!ad_visblocked_wide(self.enemy, self.ad_attack_offset, '0 0 0')) {
-		t0 = qc::ad_visblocked_wide(QI(QF(E(G->self)->enemy)), E(G->self)->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f));
+		t0 = qc::ad_visblocked_wide(QI(QF(self->enemy)), self->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f));
 		if (!QI(t0))
 		{
 			// if (ad_enemy_range != ad_RANGE_MELEE) ad_SUB_AttackFinished(2 + random());
@@ -2338,31 +2389,32 @@ void ad_EelCheckAttack ()
 				qc::ad_SUB_AttackFinished(2.0f + qbi::random());
 			}
 			// self.ad_attack_state = ad_AS_MISSILE;
-			QSETF(G->self, fld::ad_attack_state, 480673, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+			self.set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if (ad_enemy_range >= ad_RANGE_MID || !ad_enemy_vis) {
 	}
 	if ((G->ad_enemy_range >= G->VR_ATT_DAGGER_) || (!G->ad_enemy_vis))
 	{
 		// if (self.ad_attack_state != ad_AS_STRAIGHT) self.ad_attack_state = ad_AS_STRAIGHT;
-		if (!(E(G->self)->ad_attack_state != G->TRUE_)) goto s480688;
-		QSETF(G->self, fld::ad_attack_state, 480683, G->TRUE_);
+		if (!(self->ad_attack_state != G->TRUE_)) goto s480688;
+		self.set (&qfields::ad_attack_state, G->TRUE_);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else self.ad_attack_state = ad_AS_SLIDING;
-	QSETF(G->self, fld::ad_attack_state, 480686, G->VR_ATT_DAGGER_);
+	self.set (&qfields::ad_attack_state, G->VR_ATT_DAGGER_);
 	// };
 s480688:
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_ai_checkattack.qc:1360
 void ad_WraithCheckAttack ()
 {
-	QCPP_ENTERF(10292, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_WraithCheckAttack, 1);
+	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (!ad_enemy_vis) {
@@ -2371,51 +2423,51 @@ void ad_WraithCheckAttack ()
 		// ad_SUB_switchEnemyTarget();
 		qc::ad_SUB_switchEnemyTarget();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.ad_movespeed < 0) {
-	if (E(G->self)->ad_movespeed < 0.0f)
+	if (self->ad_movespeed < 0.0f)
 	{
 		// if (time < self.ad_attack_finished) return;
-		if (G->time < E(G->self)->ad_attack_finished)
+		if (G->time < self->ad_attack_finished)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if (!ad_visblocked_wide(ad_SUB_entEnemyTarget(), self.ad_attack_offset, '0 0 0')) {
 		I(OFS_RETURN) = qc::ad_SUB_entEnemyTarget();
-		t0 = qc::ad_visblocked_wide(QI(F(OFS_RETURN)), E(G->self)->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f));
+		t0 = qc::ad_visblocked_wide(QI(F(OFS_RETURN)), self->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f));
 		if (!QI(t0))
 		{
 			// ad_SUB_AttackFinished(2 + random());
 			qc::ad_SUB_AttackFinished(2.0f + qbi::random());
 			// self.ad_attack_state = ad_AS_MISSILE;
-			QSETF(G->self, fld::ad_attack_state, 480709, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+			self.set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.enemy.ad_classtype != ad_CT_ENEMYTARGET && self.height > 0) {
-	t0 = E(E(G->self)->enemy)->ad_classtype != G->VR_GRENSHOT_KNOCK_MIN_;
+	t0 = E(self->enemy)->ad_classtype != G->VR_GRENSHOT_KNOCK_MIN_;
 	if (QI(t0))
 	{
-		t1 = E(G->self)->height > 0.0f;
+		t1 = self->height > 0.0f;
 	}
 	if (t0 && t1)
 	{
 		// if (ad_SUB_setupEnemyTarget(self.enemy, self.height, ad_MONAI_ABOVETIMER)) {
-		t0 = qc::ad_SUB_setupEnemyTarget(QI(QF(E(G->self)->enemy)), E(G->self)->height, G->VR_ATT_DAGGER_) != 0.0f;
+		t0 = qc::ad_SUB_setupEnemyTarget(QI(QF(self->enemy)), self->height, G->VR_ATT_DAGGER_) != 0.0f;
 		if (QI(t0))
 		{
 			// self.enemy = self.ad_enemytarget;
-			QSETI(G->self, fld::enemy, 480727, E(G->self)->ad_enemytarget);
+			self.set (&qfields::enemy, self->ad_enemytarget);
 		}
 		// if (time > self.ad_attack_finished) {
 	}
-	if (G->time > E(G->self)->ad_attack_finished)
+	if (G->time > self->ad_attack_finished)
 	{
 		// if (!ad_visblocked_wide(ad_SUB_entEnemyTarget(), self.ad_attack_offset, '0 0 0')) {
 		I(OFS_RETURN) = qc::ad_SUB_entEnemyTarget();
-		t0 = qc::ad_visblocked_wide(QI(F(OFS_RETURN)), E(G->self)->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f));
+		t0 = qc::ad_visblocked_wide(QI(F(OFS_RETURN)), self->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f));
 		if (!QI(t0))
 		{
 			// if (ad_enemy_range != ad_RANGE_MELEE) ad_SUB_AttackFinished(2 + random());
@@ -2424,42 +2476,42 @@ void ad_WraithCheckAttack ()
 				qc::ad_SUB_AttackFinished(2.0f + qbi::random());
 			}
 			// self.ad_attack_state = ad_AS_MISSILE;
-			QSETF(G->self, fld::ad_attack_state, 480744, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+			self.set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if (self.ad_movespeed < 0) {
 	}
-	if (E(G->self)->ad_movespeed < 0.0f)
+	if (self->ad_movespeed < 0.0f)
 	{
 		// if (self.ad_attack_state != ad_AS_STRAIGHT) self.ad_attack_state = ad_AS_STRAIGHT;
-		if (E(G->self)->ad_attack_state != G->TRUE_)
+		if (self->ad_attack_state != G->TRUE_)
 		{
-			QSETF(G->self, fld::ad_attack_state, 480753, G->TRUE_);
+			self.set (&qfields::ad_attack_state, G->TRUE_);
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_enemy_range >= ad_RANGE_MID) {
 	if (G->ad_enemy_range >= G->VR_ATT_DAGGER_)
 	{
 		// if (self.ad_attack_state != ad_AS_STRAIGHT) self.ad_attack_state = ad_AS_STRAIGHT;
-		if (!(E(G->self)->ad_attack_state != G->TRUE_)) goto s480766;
-		QSETF(G->self, fld::ad_attack_state, 480761, G->TRUE_);
+		if (!(self->ad_attack_state != G->TRUE_)) goto s480766;
+		self.set (&qfields::ad_attack_state, G->TRUE_);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else self.ad_attack_state = ad_AS_SLIDING;
-	QSETF(G->self, fld::ad_attack_state, 480764, G->VR_ATT_DAGGER_);
+	self.set (&qfields::ad_attack_state, G->VR_ATT_DAGGER_);
 	// };
 s480766:
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_ai_checkattack.qc:1421
 void ad_MinotaurCheckAttack ()
 {
-	QCPP_ENTERF(10293, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_MinotaurCheckAttack, 4);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
 	// if ( !(self.spawnflags & ad_MON_MINOTAUR_MINIONS) && self.ad_movespeed >= 0) {
@@ -2480,11 +2532,11 @@ void ad_MinotaurCheckAttack ()
 		if (t0 && t1)
 		{
 			// self.ad_attack_rage = ad_TRUE;
-			QSETF(G->self, fld::ad_attack_rage, 480784, G->TRUE_);
+			game::self ().set (&qfields::ad_attack_rage, G->TRUE_);
 			// self.ad_th_charge(); // Short howl at the sky
 			QCALLD(E(G->self)->ad_th_charge);
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if (ad_ai_checkmelee(ad_MONAI_MELEEMINOTAUR,ad_MONAI_MELEEZTALL)) {
 	}
@@ -2492,9 +2544,9 @@ void ad_MinotaurCheckAttack ()
 	if (QI(t0))
 	{
 		// self.ad_attack_state = ad_AS_MELEE;
-		QSETF(G->self, fld::ad_attack_state, 480794, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.ad_movespeed < 0) {
 	if (E(G->self)->ad_movespeed < 0.0f)
@@ -2502,21 +2554,21 @@ void ad_MinotaurCheckAttack ()
 		// if (time < self.ad_attack_finished) return;
 		if (G->time < E(G->self)->ad_attack_finished)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if (ad_visblocked(self.enemy)) return;
 		t0 = qc::ad_visblocked(QI(QF(E(G->self)->enemy))) != 0.0f;
 		if (QI(t0))
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// ad_SUB_AttackFinished (1 + 2*random());
 		t0 = 2.0f * qbi::random();
 		qc::ad_SUB_AttackFinished(1.0f + t0);
 		// self.ad_attack_state = ad_AS_MISSILE;
-		QSETF(G->self, fld::ad_attack_state, 480813, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.ad_attack_rage) {
 	if (E(G->self)->ad_attack_rage != 0.0f)
@@ -2524,17 +2576,17 @@ void ad_MinotaurCheckAttack ()
 		// if (self.ad_attack_state != ad_AS_STRAIGHT) self.ad_attack_state = ad_AS_STRAIGHT;
 		if (E(G->self)->ad_attack_state != G->TRUE_)
 		{
-			QSETF(G->self, fld::ad_attack_state, 480822, G->TRUE_);
+			game::self ().set (&qfields::ad_attack_state, G->TRUE_);
 		}
 		// if (!ad_enemy_vis) return;
 		if (!QI(G->ad_enemy_vis))
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if (time < self.ad_attack_finished) return;
 		if (G->time < E(G->self)->ad_attack_finished)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if (!ad_infront(self.enemy) || random() < 0.1) {
 		t0 = !qc::ad_infront(QI(QF(E(G->self)->enemy)));
@@ -2547,15 +2599,15 @@ void ad_MinotaurCheckAttack ()
 		t0 = qc::ad_visblocked(QI(QF(E(G->self)->enemy))) != 0.0f;
 		if (QI(t0))
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// ad_SUB_AttackFinished (2 + 2*random());
 		t0 = 2.0f * qbi::random();
 		qc::ad_SUB_AttackFinished(2.0f + t0);
 		// self.ad_attack_state = ad_AS_MISSILE;
-		QSETF(G->self, fld::ad_attack_state, 480847, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (!ad_enemy_vis) {
 	if (!QI(G->ad_enemy_vis))
@@ -2563,9 +2615,9 @@ void ad_MinotaurCheckAttack ()
 		// if (self.ad_attack_state != ad_AS_STRAIGHT)
 		if (!(E(G->self)->ad_attack_state != G->TRUE_)) goto s480944;
 		// self.ad_attack_state = ad_AS_STRAIGHT;
-		QSETF(G->self, fld::ad_attack_state, 480854, G->TRUE_);
+		game::self ().set (&qfields::ad_attack_state, G->TRUE_);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if ( !(self.spawnflags & ad_MON_MINOTAUR_MINIONS) && random() < 0.35) {
 	t0 = !(float)((int)E(G->self)->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
@@ -2605,13 +2657,13 @@ void ad_MinotaurCheckAttack ()
 						// ad_SUB_AttackFinished (random());
 						qc::ad_SUB_AttackFinished(qbi::random());
 						// self.ad_jumptouch = world; // Reset last object touched
-						QSETI(G->self, fld::ad_jumptouch, 480897, G->world);
+						game::self ().set (&qfields::ad_jumptouch, G->world);
 						// self.count = 0;   // Number of times jumped
-						QSETF(G->self, fld::count, 480899, 0.0f);
+						game::self ().set (&qfields::count, 0.0f);
 						// self.ad_th_jump ();
 						QCALLD(E(G->self)->ad_th_jump);
 						// return;
-						QCPP_LEAVE(); return;
+						return;
 					}
 					// if (time < self.ad_attack_finished) {
 				}
@@ -2622,7 +2674,7 @@ void ad_MinotaurCheckAttack ()
 	{
 		// self.ad_enemydist = ad_range_distance(self.enemy, ad_TRUE);
 		F(OFS_RETURN) = qc::ad_range_distance(QI(QF(E(G->self)->enemy)), G->TRUE_);
-		QSETF(G->self, fld::ad_enemydist, 480910, F(OFS_RETURN));
+		game::self ().set (&qfields::ad_enemydist, F(OFS_RETURN));
 		// if (random() < 0.15 && self.ad_enemydist > ad_MONAI_RANGEMINOTAUR) {
 		t0 = qbi::random() < 0.150000006f;
 		if (QI(t0))
@@ -2634,55 +2686,56 @@ void ad_MinotaurCheckAttack ()
 			// self.ad_attack_sidedeny = time + 1 + random();
 			t0 = G->time + 1.0f;
 			t0 = t0 + qbi::random();
-			QSETF(G->self, fld::ad_attack_sidedeny, 480922, t0);
+			game::self ().set (&qfields::ad_attack_sidedeny, t0);
 			// self.ad_attack_state = ad_AS_STRAIGHT;
-			QSETF(G->self, fld::ad_attack_state, 480924, G->TRUE_);
+			game::self ().set (&qfields::ad_attack_state, G->TRUE_);
 			// else {
 			goto s480944;
 		}
 		// if (self.ad_attack_sidedeny < time)
 		if (!(E(G->self)->ad_attack_sidedeny < G->time)) goto s480944;
 		// self.ad_attack_state = ad_AS_SIDESTEP;
-		QSETF(G->self, fld::ad_attack_state, 480930, G->AID_PLASMA_);
+		game::self ().set (&qfields::ad_attack_state, G->AID_PLASMA_);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_visblocked(self.enemy)) return;
 	t0 = qc::ad_visblocked(QI(QF(E(G->self)->enemy))) != 0.0f;
 	if (QI(t0))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// ad_SUB_AttackFinished (2 + 2*random());
 	t0 = 2.0f * qbi::random();
 	qc::ad_SUB_AttackFinished(2.0f + t0);
 	// self.ad_attack_state = ad_AS_MISSILE;
-	QSETF(G->self, fld::ad_attack_state, 480942, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	game::self ().set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// };
 s480944:
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_ai_checkattack.qc:1535
 void ad_DroleCheckAttack ()
 {
-	QCPP_ENTERF(10294, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_DroleCheckAttack, 3);
+	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (self.ad_movespeed >= 0) {
-	if (E(G->self)->ad_movespeed >= 0.0f)
+	if (self->ad_movespeed >= 0.0f)
 	{
 		// if (self.health < self.max_health*0.7 && !self.ad_attack_rage) {
-		t1 = E(G->self)->max_health * 0.699999988f;
-		t0 = E(G->self)->health < t1;
+		t1 = self->max_health * 0.699999988f;
+		t0 = self->health < t1;
 		if (QI(t0))
 		{
-			t1 = !E(G->self)->ad_attack_rage;
+			t1 = !self->ad_attack_rage;
 		}
 		if (t0 && t1)
 		{
 			// self.ad_attack_rage = ad_TRUE;
-			QSETF(G->self, fld::ad_attack_rage, 480957, G->TRUE_);
+			self.set (&qfields::ad_attack_rage, G->TRUE_);
 		}
 		// if (ad_ai_checkmelee(ad_MONAI_MELEEDROLE2,ad_MONAI_MELEEZTALL)) {
 	}
@@ -2690,153 +2743,153 @@ void ad_DroleCheckAttack ()
 	if (QI(t0))
 	{
 		// self.ad_attack_state = ad_AS_MELEE;
-		QSETF(G->self, fld::ad_attack_state, 480964, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		self.set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.ad_movespeed < 0) {
-	if (E(G->self)->ad_movespeed < 0.0f)
+	if (self->ad_movespeed < 0.0f)
 	{
 		// if (time < self.ad_attack_finished) return;
-		if (G->time < E(G->self)->ad_attack_finished)
+		if (G->time < self->ad_attack_finished)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if (ad_visblocked(self.enemy)) return;
-		t0 = qc::ad_visblocked(QI(QF(E(G->self)->enemy))) != 0.0f;
+		t0 = qc::ad_visblocked(QI(QF(self->enemy))) != 0.0f;
 		if (QI(t0))
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// ad_SUB_AttackFinished (1 + 2*random());
 		t0 = 2.0f * qbi::random();
 		qc::ad_SUB_AttackFinished(1.0f + t0);
 		// self.ad_attack_state = ad_AS_MISSILE;
-		QSETF(G->self, fld::ad_attack_state, 480983, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		self.set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.ad_attack_rage) {
-	if (E(G->self)->ad_attack_rage != 0.0f)
+	if (self->ad_attack_rage != 0.0f)
 	{
 		// if (self.ad_attack_state != ad_AS_STRAIGHT) self.ad_attack_state = ad_AS_STRAIGHT;
-		if (E(G->self)->ad_attack_state != G->TRUE_)
+		if (self->ad_attack_state != G->TRUE_)
 		{
-			QSETF(G->self, fld::ad_attack_state, 480992, G->TRUE_);
+			self.set (&qfields::ad_attack_state, G->TRUE_);
 		}
 		// if (!ad_enemy_vis) return;
 		if (!QI(G->ad_enemy_vis))
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if (time < self.ad_attack_finished) return;
-		if (G->time < E(G->self)->ad_attack_finished)
+		if (G->time < self->ad_attack_finished)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// self.ad_enemydist = ad_range_distance(self.enemy, ad_FALSE);
-		F(OFS_RETURN) = qc::ad_range_distance(QI(QF(E(G->self)->enemy)), G->cVR_OffHand);
-		QSETF(G->self, fld::ad_enemydist, 481003, F(OFS_RETURN));
+		F(OFS_RETURN) = qc::ad_range_distance(QI(QF(self->enemy)), G->cVR_OffHand);
+		self.set (&qfields::ad_enemydist, F(OFS_RETURN));
 		// if (self.ad_enemydist > ad_MONAI_RANGEDROLE && random() < 0.3) {
-		t0 = E(G->self)->ad_enemydist > G->VR_GRENSHOT_KNOCK_MIN_;
+		t0 = self->ad_enemydist > G->VR_GRENSHOT_KNOCK_MIN_;
 		if (QI(t0))
 		{
 			t1 = qbi::random() < 0.300000012f;
 		}
 		if (!(t0 && t1)) goto s481071;
 		// if (ad_visblocked(self.enemy)) return;
-		t0 = qc::ad_visblocked(QI(QF(E(G->self)->enemy))) != 0.0f;
+		t0 = qc::ad_visblocked(QI(QF(self->enemy))) != 0.0f;
 		if (QI(t0))
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// ad_SUB_AttackFinished (1 + 2*random());
 		t0 = 2.0f * qbi::random();
 		qc::ad_SUB_AttackFinished(1.0f + t0);
 		// self.ad_attack_state = ad_AS_MISSILE;
-		QSETF(G->self, fld::ad_attack_state, 481021, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		self.set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (!ad_enemy_vis) {
 	if (!QI(G->ad_enemy_vis))
 	{
 		// if (self.ad_attack_state != ad_AS_STRAIGHT)
-		if (!(E(G->self)->ad_attack_state != G->TRUE_)) goto s481071;
+		if (!(self->ad_attack_state != G->TRUE_)) goto s481071;
 		// self.ad_attack_state = ad_AS_STRAIGHT;
-		QSETF(G->self, fld::ad_attack_state, 481028, G->TRUE_);
+		self.set (&qfields::ad_attack_state, G->TRUE_);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (time < self.ad_attack_finished) {
-	if (G->time < E(G->self)->ad_attack_finished)
+	if (G->time < self->ad_attack_finished)
 	{
 		// self.ad_enemydist = ad_range_distance(self.enemy, ad_FALSE);
-		F(OFS_RETURN) = qc::ad_range_distance(QI(QF(E(G->self)->enemy)), G->cVR_OffHand);
-		QSETF(G->self, fld::ad_enemydist, 481037, F(OFS_RETURN));
+		F(OFS_RETURN) = qc::ad_range_distance(QI(QF(self->enemy)), G->cVR_OffHand);
+		self.set (&qfields::ad_enemydist, F(OFS_RETURN));
 		// if (random() < 0.15 && self.ad_enemydist > ad_MONAI_RANGEDROLE) {
 		t0 = qbi::random() < 0.150000006f;
 		if (QI(t0))
 		{
-			t1 = E(G->self)->ad_enemydist > G->VR_GRENSHOT_KNOCK_MIN_;
+			t1 = self->ad_enemydist > G->VR_GRENSHOT_KNOCK_MIN_;
 		}
 		if (t0 && t1)
 		{
 			// self.ad_attack_sidedeny = time + 1 + random();
 			t0 = G->time + 1.0f;
 			t0 = t0 + qbi::random();
-			QSETF(G->self, fld::ad_attack_sidedeny, 481049, t0);
+			self.set (&qfields::ad_attack_sidedeny, t0);
 			// self.ad_attack_state = ad_AS_STRAIGHT;
-			QSETF(G->self, fld::ad_attack_state, 481051, G->TRUE_);
+			self.set (&qfields::ad_attack_state, G->TRUE_);
 			// else {
 			goto s481071;
 		}
 		// if (self.ad_attack_sidedeny < time)
-		if (!(E(G->self)->ad_attack_sidedeny < G->time)) goto s481071;
+		if (!(self->ad_attack_sidedeny < G->time)) goto s481071;
 		// self.ad_attack_state = ad_AS_SIDESTEP;
-		QSETF(G->self, fld::ad_attack_state, 481057, G->AID_PLASMA_);
+		self.set (&qfields::ad_attack_state, G->AID_PLASMA_);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_visblocked(self.enemy)) return;
-	t0 = qc::ad_visblocked(QI(QF(E(G->self)->enemy))) != 0.0f;
+	t0 = qc::ad_visblocked(QI(QF(self->enemy))) != 0.0f;
 	if (QI(t0))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// ad_SUB_AttackFinished (1 + 2*random());
 	t0 = 2.0f * qbi::random();
 	qc::ad_SUB_AttackFinished(1.0f + t0);
 	// self.ad_attack_state = ad_AS_MISSILE;
-	QSETF(G->self, fld::ad_attack_state, 481069, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// };
 s481071:
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_ai_checkattack.qc:1628
 void ad_DGuardQCheckAttack ()
 {
-	QCPP_ENTERF(10295, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_DGuardQCheckAttack, 2);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (ad_visblocked(self.enemy)) return;
 	t0 = qc::ad_visblocked(QI(QF(E(G->self)->enemy))) != 0.0f;
 	if (QI(t0))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_enemy_range == ad_RANGE_FAR) return;
 	if (G->ad_enemy_range == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_ai_checkmelee(ad_MONAI_MELEEDGUARDQ,ad_FALSE)) {
 	t0 = qc::ad_ai_checkmelee(G->VR_SHOVE_MINSPEED_, G->cVR_OffHand) != 0.0f;
 	if (QI(t0))
 	{
 		// self.ad_attack_state = ad_AS_MELEE;
-		QSETF(G->self, fld::ad_attack_state, 481085, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// if (VR_MeleeArc_Launch()) self.ad_th_melee (); // AD support: melee arc: facing away, it turns first (ad_ai_run_melee; fight.qc)
 		t0 = qc::VR_MeleeArc_Launch() != 0.0f;
 		if (QI(t0))
@@ -2844,7 +2897,7 @@ void ad_DGuardQCheckAttack ()
 			QCALLD(E(G->self)->ad_th_melee);
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.ad_movespeed > 0) {
 	if (E(G->self)->ad_movespeed > 0.0f)
@@ -2852,15 +2905,15 @@ void ad_DGuardQCheckAttack ()
 		// if (time < self.ad_attack_finished) return;
 		if (G->time < E(G->self)->ad_attack_finished)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// ad_SUB_AttackFinished ((1.4 * random()) + 0.8);
 		t0 = 1.39999998f * qbi::random();
 		qc::ad_SUB_AttackFinished(t0 + 0.800000012f);
 		// self.ad_attack_state = ad_AS_MISSILE;
-		QSETF(G->self, fld::ad_attack_state, 481104, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.ad_enemydist > ad_MONAI_CHARGEDGARDQ1 &&
 	t0 = E(G->self)->ad_enemydist > G->VR_SA_BEHIND_;
@@ -2885,12 +2938,12 @@ void ad_DGuardQCheckAttack ()
 			// self.ad_th_missile ();
 			QCALLD(E(G->self)->ad_th_missile);
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// else self.ad_th_charge ();
 		QCALLD(E(G->self)->ad_th_charge);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.ad_enemydist > ad_MONAI_RANGEDGARDQ) {
 	if (E(G->self)->ad_enemydist > G->VR_GRENSHOT_KNOCK_MIN_)
@@ -2898,7 +2951,7 @@ void ad_DGuardQCheckAttack ()
 		// if (time < self.ad_attack_finished) return;
 		if (G->time < E(G->self)->ad_attack_finished)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if (random() < 0.5) {
 		t0 = qbi::random() < 0.5f;
@@ -2912,27 +2965,27 @@ void ad_DGuardQCheckAttack ()
 		}
 		// };
 	}
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_ai_checkattack.qc:1684
 void ad_DSergeantCheckAttack ()
 {
-	QCPP_ENTERF(10296, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_DSergeantCheckAttack, 2);
 	float t0;
 	int t1;
 	// if (ad_visblocked(self.enemy)) return;
 	t0 = qc::ad_visblocked(QI(QF(E(G->self)->enemy))) != 0.0f;
 	if (QI(t0))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_ai_checkmelee(ad_MONAI_MELEEFRONT,ad_FALSE)) {
 	t0 = qc::ad_ai_checkmelee(G->ad_PARTICLE_STYLE_FLAMES, G->cVR_OffHand) != 0.0f;
 	if (QI(t0))
 	{
 		// self.ad_attack_state = ad_AS_MELEE;
-		QSETF(G->self, fld::ad_attack_state, 481158, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// if (VR_MeleeArc_Launch()) self.ad_th_melee (); // AD support: melee arc: facing away, it turns first (ad_ai_run_melee; fight.qc)
 		t0 = qc::VR_MeleeArc_Launch() != 0.0f;
 		if (QI(t0))
@@ -2940,7 +2993,7 @@ void ad_DSergeantCheckAttack ()
 			QCALLD(E(G->self)->ad_th_melee);
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.ad_movespeed < 0) {
 	if (E(G->self)->ad_movespeed < 0.0f)
@@ -2948,25 +3001,25 @@ void ad_DSergeantCheckAttack ()
 		// if (time < self.ad_attack_finished) return;
 		if (G->time < E(G->self)->ad_attack_finished)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if (!ad_visxray(self.enemy, self.ad_attack_offset, '0 0 10', ad_FALSE)) return;
 		t0 = qc::ad_visxray(QI(QF(E(G->self)->enemy)), E(G->self)->ad_attack_offset, glm::vec3(0.0f, 0.0f, 10.0f), G->cVR_OffHand);
 		if (!QI(t0))
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// self.ad_attack_state = ad_AS_MISSILE;
-		QSETF(G->self, fld::ad_attack_state, 481181, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (time < self.ad_attack_finished) {
 	if (G->time < E(G->self)->ad_attack_finished)
 	{
 		// self.height = fabs(self.origin_z - self.enemy.origin_z);
 		F(OFS_RETURN) = qbi::fabs(E(G->self)->origin.z - E(E(G->self)->enemy)->origin.z);
-		QSETF(G->self, fld::height, 481192, F(OFS_RETURN));
+		game::self ().set (&qfields::height, F(OFS_RETURN));
 		// if (ad_ai_checkmelee(ad_MONAI_CHARGEFLAIL,ad_FALSE) && self.height < ad_MONAI_CHARGEZAXIS
 		t0 = qc::ad_ai_checkmelee(G->VR_BUZZ_FLING_, G->cVR_OffHand);
 		t1 = QI(t0 != 0.0f);
@@ -2989,39 +3042,39 @@ void ad_DSergeantCheckAttack ()
 		// self.ad_th_charge ();
 		QCALLD(E(G->self)->ad_th_charge);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (!ad_visxray(self.enemy, self.ad_attack_offset, '0 0 10', ad_FALSE)) return;
 	t0 = qc::ad_visxray(QI(QF(E(G->self)->enemy)), E(G->self)->ad_attack_offset, glm::vec3(0.0f, 0.0f, 10.0f), G->cVR_OffHand);
 	if (!QI(t0))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.ad_attack_state = ad_AS_MISSILE;
-	QSETF(G->self, fld::ad_attack_state, 481226, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	game::self ().set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// };
 s481228:
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_ai_checkattack.qc:1740
 void ad_DLordCheckAttack ()
 {
-	QCPP_ENTERF(10297, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_DLordCheckAttack, 2);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (ad_visblocked(self.enemy)) return;
 	t0 = qc::ad_visblocked(QI(QF(E(G->self)->enemy))) != 0.0f;
 	if (QI(t0))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_ai_checkmelee(ad_MONAI_MELEEFRONT,ad_FALSE)) {
 	t0 = qc::ad_ai_checkmelee(G->ad_PARTICLE_STYLE_FLAMES, G->cVR_OffHand) != 0.0f;
 	if (QI(t0))
 	{
 		// self.ad_attack_state = ad_AS_MELEE;
-		QSETF(G->self, fld::ad_attack_state, 481239, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// if (VR_MeleeArc_Launch()) self.ad_th_melee (); // AD support: melee arc: facing away, it turns first (ad_ai_run_melee; fight.qc)
 		t0 = qc::VR_MeleeArc_Launch() != 0.0f;
 		if (QI(t0))
@@ -3029,7 +3082,7 @@ void ad_DLordCheckAttack ()
 			QCALLD(E(G->self)->ad_th_melee);
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.ad_movespeed < 0) {
 	if (E(G->self)->ad_movespeed < 0.0f)
@@ -3037,29 +3090,29 @@ void ad_DLordCheckAttack ()
 		// if (time < self.ad_attack_finished) return;
 		if (G->time < E(G->self)->ad_attack_finished)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if (!ad_visxray(self.enemy, self.ad_attack_offset, '0 0 0', ad_FALSE)) return;
 		t0 = qc::ad_visxray(QI(QF(E(G->self)->enemy)), E(G->self)->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f), G->cVR_OffHand);
 		if (!QI(t0))
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// self.ad_attack_state = ad_AS_MISSILE;
-		QSETF(G->self, fld::ad_attack_state, 481262, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (time < self.ad_attack_finished) return;
 	if (G->time < E(G->self)->ad_attack_finished)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (!ad_visxray(self.enemy, self.ad_attack_offset, '0 0 0', ad_FALSE)) return;
 	t0 = qc::ad_visxray(QI(QF(E(G->self)->enemy)), E(G->self)->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f), G->cVR_OffHand);
 	if (!QI(t0))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.ad_enemydist < ad_MONAI_RANGEDLORD && random() < 0.4) {
 	t0 = E(G->self)->ad_enemydist < G->MAX_CHARMER_DISTANCE_;
@@ -3073,9 +3126,9 @@ void ad_DLordCheckAttack ()
 		t0 = qbi::random() * 2.0f;
 		qc::ad_SUB_AttackFinished(3.0f + t0);
 		// self.ad_attack_state = ad_AS_MELEE;
-		QSETF(G->self, fld::ad_attack_state, 481288, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.ad_enemydist >= ad_MONAI_RANGEDLORD && random() < 0.6) {
 	if (E(G->self)->ad_enemydist >= G->MAX_CHARMER_DISTANCE_ && qbi::random() < 0.600000024f)
@@ -3083,31 +3136,31 @@ void ad_DLordCheckAttack ()
 		// ad_SUB_AttackFinished (5 + random());
 		qc::ad_SUB_AttackFinished(5.0f + qbi::random());
 		// self.ad_attack_state = ad_AS_MISSILE;
-		QSETF(G->self, fld::ad_attack_state, 481301, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_ai_checkattack.qc:1793
 void ad_DPrinceCheckAttack ()
 {
-	QCPP_ENTERF(10298, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_DPrinceCheckAttack, 2);
 	float t0;
 	// if (ad_visblocked(self.enemy)) return;
 	t0 = qc::ad_visblocked(QI(QF(E(G->self)->enemy))) != 0.0f;
 	if (QI(t0))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_ai_checkmelee(ad_MONAI_MELEEFRONT,ad_FALSE)) {
 	t0 = qc::ad_ai_checkmelee(G->ad_PARTICLE_STYLE_FLAMES, G->cVR_OffHand) != 0.0f;
 	if (QI(t0))
 	{
 		// self.ad_attack_state = ad_AS_MELEE;
-		QSETF(G->self, fld::ad_attack_state, 481315, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// if (VR_MeleeArc_Launch()) self.ad_th_melee (); // AD support: melee arc: facing away, it turns first (ad_ai_run_melee; fight.qc)
 		t0 = qc::VR_MeleeArc_Launch() != 0.0f;
 		if (QI(t0))
@@ -3115,33 +3168,33 @@ void ad_DPrinceCheckAttack ()
 			QCALLD(E(G->self)->ad_th_melee);
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (time < self.ad_attack_finished) return;
 	if (G->time < E(G->self)->ad_attack_finished)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_skill <= ad_SKILL_NORMAL) self.ad_attack_count = 6;
 	if (G->ad_skill <= G->TRUE_)
 	{
-		QSETF(G->self, fld::ad_attack_count, 481329, 6.0f);
+		game::self ().set (&qfields::ad_attack_count, 6.0f);
 		// else self.ad_attack_count = 12;
 	}
 	else
 	{
-		QSETF(G->self, fld::ad_attack_count, 481332, 12.0f);
+		game::self ().set (&qfields::ad_attack_count, 12.0f);
 		// if (self.enemy.flags & ad_FL_MONSTER) self.ad_weaponstate = 2;
 	}
 	if ((float)((int)E(E(G->self)->enemy)->flags & (int)G->FL_MONSTER_) != 0.0f)
 	{
-		QSETF(G->self, fld::ad_weaponstate, 481339, 2.0f);
+		game::self ().set (&qfields::ad_weaponstate, 2.0f);
 		// else if (self.enemy.origin_z > (self.origin_z+ad_MONAI_STEPLARGE))
 	}
 	else if (E(E(G->self)->enemy)->origin.z > (E(G->self)->origin.z + G->FL_MONSTER_))
 	{
 		// self.ad_weaponstate = 2;
-		QSETF(G->self, fld::ad_weaponstate, 481348, 2.0f);
+		game::self ().set (&qfields::ad_weaponstate, 2.0f);
 		// else if ( !(ad_HazardProjectile_CheckLimit(self, self.ad_attack_count)) )
 	}
 	else
@@ -3150,17 +3203,17 @@ void ad_DPrinceCheckAttack ()
 		if (!QI(t0))
 		{
 			// self.ad_weaponstate = 2;
-			QSETF(G->self, fld::ad_weaponstate, 481356, 2.0f);
+			game::self ().set (&qfields::ad_weaponstate, 2.0f);
 			// else if (self.ad_enemydist < ad_MONAI_RANGEDPRINCE) self.ad_weaponstate = 1;
 		}
 		else if (E(G->self)->ad_enemydist < G->VR_GRENSHOT_KNOCK_MIN_)
 		{
-			QSETF(G->self, fld::ad_weaponstate, 481362, 1.0f);
+			game::self ().set (&qfields::ad_weaponstate, 1.0f);
 			// else self.ad_weaponstate = 2;
 		}
 		else
 		{
-			QSETF(G->self, fld::ad_weaponstate, 481365, 2.0f);
+			game::self ().set (&qfields::ad_weaponstate, 2.0f);
 			// if (self.ad_movespeed < 0) ad_SUB_AttackFinished (1 + random());
 		}
 	}
@@ -3180,28 +3233,28 @@ void ad_DPrinceCheckAttack ()
 		qc::ad_SUB_AttackFinished(1.0f + qbi::random());
 		// self.ad_attack_state = ad_AS_MISSILE;
 	}
-	QSETF(G->self, fld::ad_attack_state, 481384, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	game::self ().set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_ai_checkattack.qc:1849
 void ad_DFuryCheckAttack ()
 {
-	QCPP_ENTERF(10299, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_DFuryCheckAttack, 2);
 	float t0, t1;
 	// if (ad_visblocked(self.enemy)) return;
 	t0 = qc::ad_visblocked(QI(QF(E(G->self)->enemy))) != 0.0f;
 	if (QI(t0))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_ai_checkmelee(ad_MONAI_MELEEFRONT,ad_FALSE)) {
 	t0 = qc::ad_ai_checkmelee(G->ad_PARTICLE_STYLE_FLAMES, G->cVR_OffHand) != 0.0f;
 	if (QI(t0))
 	{
 		// self.ad_attack_state = ad_AS_MELEE;
-		QSETF(G->self, fld::ad_attack_state, 481397, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// if (VR_MeleeArc_Launch()) self.ad_th_melee (); // AD support: melee arc: facing away, it turns first (ad_ai_run_melee; fight.qc)
 		t0 = qc::VR_MeleeArc_Launch() != 0.0f;
 		if (QI(t0))
@@ -3209,7 +3262,7 @@ void ad_DFuryCheckAttack ()
 			QCALLD(E(G->self)->ad_th_melee);
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.ad_movespeed < 0) {
 	if (E(G->self)->ad_movespeed < 0.0f)
@@ -3217,29 +3270,29 @@ void ad_DFuryCheckAttack ()
 		// if (time < self.ad_attack_finished) return;
 		if (G->time < E(G->self)->ad_attack_finished)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if (!ad_visxray(self.enemy, self.ad_attack_offset, '0 0 0', ad_FALSE)) return;
 		t0 = qc::ad_visxray(QI(QF(E(G->self)->enemy)), E(G->self)->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f), G->cVR_OffHand);
 		if (!QI(t0))
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// self.ad_attack_state = ad_AS_MISSILE;
-		QSETF(G->self, fld::ad_attack_state, 481420, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.ad_enemydist < self.ad_jumprange_x) {
 	t1 = E(G->self)->ad_jumprange.x;
 	if (E(G->self)->ad_enemydist < t1)
 	{
 		// self.ad_attack_state = ad_AS_MELEE;
-		QSETF(G->self, fld::ad_attack_state, 481427, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// self.ad_th_slide ();
 		QCALLD(E(G->self)->ad_th_slide);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if ( self.jump_flag < time && ad_infront(self.enemy) && !ad_visblocked(self.enemy) ) {
 	t0 = E(G->self)->jump_flag < G->time && qc::ad_infront(QI(QF(E(G->self)->enemy)));
@@ -3266,77 +3319,77 @@ void ad_DFuryCheckAttack ()
 				// ad_SUB_AttackFinished (random());
 				qc::ad_SUB_AttackFinished(qbi::random());
 				// self.ad_jumptouch = world;  // Reset last object touched
-				QSETI(G->self, fld::ad_jumptouch, 481461, G->world);
+				game::self ().set (&qfields::ad_jumptouch, G->world);
 				// self.count = 0;    // Number of times jumped
-				QSETF(G->self, fld::count, 481463, 0.0f);
+				game::self ().set (&qfields::count, 0.0f);
 				// if (random() < 0.65) self.ad_th_jump ();
 				t0 = qbi::random() < 0.649999976f;
 				if (QI(t0))
 				{
 					QCALLD(E(G->self)->ad_th_jump);
 					// return;
-					QCPP_LEAVE(); return;
+					return;
 				}
 				// else self.ad_th_charge ();
 				QCALLD(E(G->self)->ad_th_charge);
 				// return;
-				QCPP_LEAVE(); return;
+				return;
 			}
 			// if (time < self.ad_attack_finished) return;
 		}
 	}
 	if (G->time < E(G->self)->ad_attack_finished)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (!ad_visxray(self.enemy, self.ad_attack_offset, '0 0 0', ad_FALSE)) return;
 	t0 = qc::ad_visxray(QI(QF(E(G->self)->enemy)), E(G->self)->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f), G->cVR_OffHand);
 	if (!QI(t0))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_enemy_range == ad_RANGE_MELEE) self.ad_attack_chance = 0.9;  // range < 120 map units
 	if (G->ad_enemy_range == G->cVR_OffHand)
 	{
-		QSETF(G->self, fld::ad_attack_chance, 481488, 0.899999976f);
+		game::self ().set (&qfields::ad_attack_chance, 0.899999976f);
 		// else if (ad_enemy_range == ad_RANGE_NEAR) self.ad_attack_chance = 0.4; // range < 500 map units
 	}
 	else if (G->ad_enemy_range == G->TRUE_)
 	{
-		QSETF(G->self, fld::ad_attack_chance, 481493, 0.400000006f);
+		game::self ().set (&qfields::ad_attack_chance, 0.400000006f);
 		// else if (ad_enemy_range > ad_RANGE_NEAR && self.jump_flag == ad_LARGE_TIMER) self.ad_attack_chance = 0.4;
 	}
 	else
 	{
 		if (G->ad_enemy_range > G->TRUE_ && E(G->self)->jump_flag == G->ad_LARGE_TIMER)
 		{
-			QSETF(G->self, fld::ad_attack_chance, 481502, 0.400000006f);
+			game::self ().set (&qfields::ad_attack_chance, 0.400000006f);
 			// else if (ad_enemy_range == ad_RANGE_MID) self.ad_attack_chance = 0.05; // range < 1000 map units
 		}
 		else if (G->ad_enemy_range == G->VR_ATT_DAGGER_)
 		{
-			QSETF(G->self, fld::ad_attack_chance, 481507, 0.0500000007f);
+			game::self ().set (&qfields::ad_attack_chance, 0.0500000007f);
 			// else self.ad_attack_chance = 0;
 		}
 		else
 		{
-			QSETF(G->self, fld::ad_attack_chance, 481510, 0.0f);
+			game::self ().set (&qfields::ad_attack_chance, 0.0f);
 			// if (random () < self.ad_attack_chance) self.ad_attack_state = ad_AS_MISSILE;
 		}
 	}
 	F(OFS_RETURN) = qbi::random();
 	if (F(OFS_RETURN) < E(G->self)->ad_attack_chance)
 	{
-		QSETF(G->self, fld::ad_attack_state, 481516, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_ai_checkattack.qc:1923
 void ad_JusticeCheckAttack ()
 {
-	QCPP_ENTERF(10300, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_JusticeCheckAttack, 5);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	int t0;
 	// if (self.enemy.flags & ad_FL_MONSTER) {
@@ -3345,14 +3398,14 @@ void ad_JusticeCheckAttack ()
 		// if (self.ad_enemydist > self.ad_meleerange) self.ad_attack_state = ad_AS_MISSILE;
 		if (E(G->self)->ad_enemydist > E(G->self)->ad_meleerange)
 		{
-			QSETF(G->self, fld::ad_attack_state, 481528, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+			game::self ().set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// else self.ad_attack_state = ad_AS_MELEE;
-		QSETF(G->self, fld::ad_attack_state, 481531, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.ad_movespeed < 0) {
 	if (E(G->self)->ad_movespeed < 0.0f)
@@ -3360,21 +3413,21 @@ void ad_JusticeCheckAttack ()
 		// if (time < self.ad_attack_finished) return;
 		if (G->time < E(G->self)->ad_attack_finished)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if (ad_visblocked(self.enemy)) return;
 		t0 = QI(qc::ad_visblocked(QI(QF(E(G->self)->enemy))) != 0.0f);
 		if (t0)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// ad_SUB_AttackFinished (1 + 2*random());
 		t0 = QI(2.0f * qbi::random());
 		qc::ad_SUB_AttackFinished(1.0f + QF(t0));
 		// self.ad_attack_state = ad_AS_MISSILE;
-		QSETF(G->self, fld::ad_attack_state, 481550, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_ai_checkmelee(ad_MONAI_MELEEJUSTICE,ad_FALSE)) {
 	t0 = QI(qc::ad_ai_checkmelee(G->MAX_CHARMER_DISTANCE_, G->cVR_OffHand) != 0.0f);
@@ -3389,32 +3442,32 @@ void ad_JusticeCheckAttack ()
 		if (QF(t0) && t1)
 		{
 			// self.ad_attack_state = ad_AS_MISSILE;
-			QSETF(G->self, fld::ad_attack_state, 481565, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+			game::self ().set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 			// ad_SUB_AttackFinished (2 + random());
 			qc::ad_SUB_AttackFinished(2.0f + qbi::random());
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// else self.ad_attack_state = ad_AS_MELEE;
-		QSETF(G->self, fld::ad_attack_state, 481571, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (!ad_enemy_vis) return;
 	if (!QI(G->ad_enemy_vis))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (time < self.ad_attack_finished) return;
 	if (G->time < E(G->self)->ad_attack_finished)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (!ad_visxray(self.enemy, self.ad_attack_offset, '0 0 0', ad_FALSE)) return;
 	t0 = QI(qc::ad_visxray(QI(QF(E(G->self)->enemy)), E(G->self)->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f), G->cVR_OffHand));
 	if (!t0)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if ( self.jump_flag < time && ad_infront(self.enemy) && !ad_visblocked(self.enemy) ) {
 	t0 = QI(E(G->self)->jump_flag < G->time);
@@ -3445,47 +3498,47 @@ void ad_JusticeCheckAttack ()
 				// ad_SUB_AttackFinished (random());
 				qc::ad_SUB_AttackFinished(qbi::random());
 				// self.ad_jumptouch = world;  // Reset last object touched
-				QSETI(G->self, fld::ad_jumptouch, 481617, G->world);
+				game::self ().set (&qfields::ad_jumptouch, G->world);
 				// self.count = 0;    // Number of times jumped
-				QSETF(G->self, fld::count, 481619, 0.0f);
+				game::self ().set (&qfields::count, 0.0f);
 				// self.ad_th_jump ();
 				QCALLD(E(G->self)->ad_th_jump);
 				// return;
-				QCPP_LEAVE(); return;
+				return;
 			}
 			// if (self.ad_enemydist < ad_MONAI_RANGEJUSTICE) return;
 		}
 	}
 	if (E(G->self)->ad_enemydist < G->VR_THROW_MISSILE_SPEED_)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.ad_attack_state = ad_AS_MISSILE;
-	QSETF(G->self, fld::ad_attack_state, 481628, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	game::self ().set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// ad_SUB_AttackFinished (2 + random());
 	qc::ad_SUB_AttackFinished(2.0f + qbi::random());
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_ai_checkattack.qc:2076
 void ad_DCrossCheckAttack ()
 {
-	QCPP_ENTERF(10302, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_DCrossCheckAttack, 1);
 	float t0;
 	// if (!ad_enemy_vis) return;
 	if (!QI(G->ad_enemy_vis))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_ai_checkmelee(ad_MONAI_MELEEKNIGHT,ad_FALSE)) {
 	t0 = qc::ad_ai_checkmelee(G->VR_TD_FROM_, G->cVR_OffHand) != 0.0f;
 	if (QI(t0))
 	{
 		// self.ad_attack_state = ad_AS_MELEE;
-		QSETF(G->self, fld::ad_attack_state, 481749, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.ad_movespeed < 0) {
 	if (E(G->self)->ad_movespeed < 0.0f)
@@ -3493,18 +3546,18 @@ void ad_DCrossCheckAttack ()
 		// if (time < self.ad_attack_finished) return;
 		if (G->time < E(G->self)->ad_attack_finished)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if (!ad_visblocked_wide(self.enemy, self.ad_attack_offset, '0 0 0')) return;
 		t0 = qc::ad_visblocked_wide(QI(QF(E(G->self)->enemy)), E(G->self)->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f));
 		if (!QI(t0))
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// self.ad_attack_state = ad_AS_MISSILE;
-		QSETF(G->self, fld::ad_attack_state, 481766, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_enemy_range == ad_RANGE_NEAR || self.ad_enemymaxdist) {
 	if ((G->ad_enemy_range == G->TRUE_) || E(G->self)->ad_enemymaxdist)
@@ -3514,77 +3567,78 @@ void ad_DCrossCheckAttack ()
 		if (!QI(t0))
 		{
 			// self.ad_attack_state = ad_AS_SLIDING;
-			QSETF(G->self, fld::ad_attack_state, 481779, G->VR_ATT_DAGGER_);
+			game::self ().set (&qfields::ad_attack_state, G->VR_ATT_DAGGER_);
 			// self.ad_th_slide ();
 			QCALLD(E(G->self)->ad_th_slide);
 			// else {
 			goto s481791;
 		}
 		// self.ad_attack_state = ad_AS_MISSILE;
-		QSETF(G->self, fld::ad_attack_state, 481784, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// self.ad_th_missile ();
 		QCALLD(E(G->self)->ad_th_missile);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else self.ad_attack_state = ad_AS_STRAIGHT;
-	QSETF(G->self, fld::ad_attack_state, 481789, G->TRUE_);
+	game::self ().set (&qfields::ad_attack_state, G->TRUE_);
 	// };
 s481791:
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_ai_checkattack.qc:2121
 void ad_ZombiekCheckAttack ()
 {
-	QCPP_ENTERF(10303, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_ZombiekCheckAttack, 1);
+	const Ent self = game::self ();
 	float t0;
 	int t1;
 	// if (!ad_enemy_vis) return;
 	if (!QI(G->ad_enemy_vis))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_ai_checkmelee(ad_MONAI_MELEEKNIGHT,ad_FALSE)) {
 	t0 = qc::ad_ai_checkmelee(G->VR_TD_FROM_, G->cVR_OffHand) != 0.0f;
 	if (QI(t0))
 	{
 		// self.ad_attack_state = ad_AS_MELEE;
-		QSETF(G->self, fld::ad_attack_state, 481799, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		self.set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.ad_movespeed < 0) {
-	if (E(G->self)->ad_movespeed < 0.0f)
+	if (self->ad_movespeed < 0.0f)
 	{
 		// if (random() < ad_MONAI_TURRETMODE) return;
 		F(OFS_RETURN) = qbi::random();
 		if (F(OFS_RETURN) < G->VR_BLADE_FROM_CLUB_)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// self.ad_attack_state = ad_AS_MELEE;
-		QSETF(G->self, fld::ad_attack_state, 481809, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		self.set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (time < self.ad_attack_finished) return;
-	if (G->time < E(G->self)->ad_attack_finished)
+	if (G->time < self->ad_attack_finished)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.ad_attack_chance = 0.3 + ad_skill*0.1;
-	QSETF(G->self, fld::ad_attack_chance, 481818, 0.300000012f + (G->ad_skill * 0.100000001f));
+	self.set (&qfields::ad_attack_chance, 0.300000012f + (G->ad_skill * 0.100000001f));
 	// if (random() < self.ad_attack_chance) {
 	F(OFS_RETURN) = qbi::random();
-	if (F(OFS_RETURN) < E(G->self)->ad_attack_chance)
+	if (F(OFS_RETURN) < self->ad_attack_chance)
 	{
 		// if (self.ad_enemydist > self.ad_jumprange_x && self.ad_enemydist < self.ad_jumprange_y) {
-		t1 = QI(E(G->self)->ad_jumprange.x);
-		t0 = E(G->self)->ad_enemydist > QF(t1);
+		t1 = QI(self->ad_jumprange.x);
+		t0 = self->ad_enemydist > QF(t1);
 		if (QI(t0))
 		{
-			t1 = QI(E(G->self)->ad_enemydist < E(G->self)->ad_jumprange.y);
+			t1 = QI(self->ad_enemydist < self->ad_jumprange.y);
 		}
 		if (t0 && QF(t1))
 		{
@@ -3592,52 +3646,53 @@ void ad_ZombiekCheckAttack ()
 			t0 = qbi::random() * 2.0f;
 			qc::ad_SUB_AttackFinished(2.0f + t0);
 			// self.ad_jumptouch = world;   // Reset last object touched
-			QSETI(G->self, fld::ad_jumptouch, 481837, G->world);
+			self.set (&qfields::ad_jumptouch, G->world);
 			// self.count = 0;     // Number of times jumped
-			QSETF(G->self, fld::count, 481839, 0.0f);
+			self.set (&qfields::count, 0.0f);
 			// self.ad_attack_state = ad_AS_JUMP; // JUMP JUMP JUMP!
-			QSETF(G->self, fld::ad_attack_state, 481841, G->AID_LAVA_NAILS_);
+			self.set (&qfields::ad_attack_state, G->AID_LAVA_NAILS_);
 		}
 		// };
 	}
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_ai_checkattack.qc:2159
 void ad_BoilCheckAttack ()
 {
-	QCPP_ENTERF(10304, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_BoilCheckAttack, 1);
+	const Ent self = game::self ();
 	// if (!ad_enemy_vis) return;
 	if (!QI(G->ad_enemy_vis))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.ad_enemydist < ad_MONAI_MELEEBOIL) self.ad_attack_state = ad_AS_MELEE;
-	if (E(G->self)->ad_enemydist < G->VR_TD_FROM_)
+	if (self->ad_enemydist < G->VR_TD_FROM_)
 	{
-		QSETF(G->self, fld::ad_attack_state, 481849, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		self.set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_ai_checkattack.qc:2170
 void ad_SpawnCheckAttack ()
 {
-	QCPP_ENTERF(10305, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_SpawnCheckAttack, 2);
 	float t0;
 	// if (ad_visblocked(self.enemy)) return;
 	t0 = qc::ad_visblocked(QI(QF(E(G->self)->enemy))) != 0.0f;
 	if (QI(t0))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_ai_checkmelee(ad_MONAI_MELEESPAWN,ad_FALSE)) {
 	t0 = qc::ad_ai_checkmelee(G->VR_TD_FROM_, G->cVR_OffHand) != 0.0f;
 	if (QI(t0))
 	{
 		// self.ad_attack_state = ad_AS_MELEE;
-		QSETF(G->self, fld::ad_attack_state, 481862, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// if (VR_MeleeArc_Launch()) self.ad_th_melee (); // AD support: melee arc: facing away, it turns first (ad_ai_run_melee; fight.qc)
 		t0 = qc::VR_MeleeArc_Launch() != 0.0f;
 		if (QI(t0))
@@ -3645,7 +3700,7 @@ void ad_SpawnCheckAttack ()
 			QCALLD(E(G->self)->ad_th_melee);
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.ad_movespeed < 0) {
 	if (E(G->self)->ad_movespeed < 0.0f)
@@ -3654,40 +3709,40 @@ void ad_SpawnCheckAttack ()
 		F(OFS_RETURN) = qbi::random();
 		if (F(OFS_RETURN) < G->VR_BLADE_FROM_CLUB_)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// self.ad_attack_state = ad_AS_MELEE;
-		QSETF(G->self, fld::ad_attack_state, 481877, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (time < self.ad_attack_finished) return;
 	if (G->time < E(G->self)->ad_attack_finished)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_enemy_range == ad_RANGE_MELEE) {
 	if (G->ad_enemy_range == G->cVR_OffHand)
 	{
 		// self.ad_attack_chance = 0.9;
-		QSETF(G->self, fld::ad_attack_chance, 481886, 0.899999976f);
+		game::self ().set (&qfields::ad_attack_chance, 0.899999976f);
 		// self.ad_attack_finished = 0;
-		QSETF(G->self, fld::ad_attack_finished, 481888, 0.0f);
+		game::self ().set (&qfields::ad_attack_finished, 0.0f);
 		// else if (ad_enemy_range == ad_RANGE_NEAR) self.ad_attack_chance = 0.2;
 	}
 	else if (G->ad_enemy_range == G->TRUE_)
 	{
-		QSETF(G->self, fld::ad_attack_chance, 481893, 0.200000003f);
+		game::self ().set (&qfields::ad_attack_chance, 0.200000003f);
 		// else if (ad_enemy_range == ad_RANGE_MID) self.ad_attack_chance = 0.05;
 	}
 	else if (G->ad_enemy_range == G->VR_ATT_DAGGER_)
 	{
-		QSETF(G->self, fld::ad_attack_chance, 481898, 0.0500000007f);
+		game::self ().set (&qfields::ad_attack_chance, 0.0500000007f);
 		// else self.ad_attack_chance = 0;
 	}
 	else
 	{
-		QSETF(G->self, fld::ad_attack_chance, 481901, 0.0f);
+		game::self ().set (&qfields::ad_attack_chance, 0.0f);
 		// if (random () < self.ad_attack_chance) {
 	}
 	F(OFS_RETURN) = qbi::random();
@@ -3696,119 +3751,120 @@ void ad_SpawnCheckAttack ()
 		// ad_SUB_AttackFinished (2*random());
 		qc::ad_SUB_AttackFinished(2.0f * qbi::random());
 		// self.ad_jumptouch = world;   // Reset last object touched
-		QSETI(G->self, fld::ad_jumptouch, 481910, G->world);
+		game::self ().set (&qfields::ad_jumptouch, G->world);
 		// self.count = 0;     // Number of times jumped
-		QSETF(G->self, fld::count, 481912, 0.0f);
+		game::self ().set (&qfields::count, 0.0f);
 		// self.ad_attack_state = ad_AS_JUMP; // JUMP JUMP JUMP!
-		QSETF(G->self, fld::ad_attack_state, 481914, G->AID_LAVA_NAILS_);
+		game::self ().set (&qfields::ad_attack_state, G->AID_LAVA_NAILS_);
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_ai_checkattack.qc:2224
 void ad_DemonCheckAttack ()
 {
-	QCPP_ENTERF(10306, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_DemonCheckAttack, 3);
+	const Ent self = game::self ();
 	float t0, t1;
 	// if (ad_ai_checkmelee(ad_MONAI_MELEEDEMON,ad_FALSE)) {
 	t0 = qc::ad_ai_checkmelee(G->VR_TD_FROM_, G->cVR_OffHand) != 0.0f;
 	if (QI(t0))
 	{
 		// self.ad_attack_state = ad_AS_MELEE;
-		QSETF(G->self, fld::ad_attack_state, 481922, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		self.set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.ad_movespeed < 0) {
-	if (E(G->self)->ad_movespeed < 0.0f)
+	if (self->ad_movespeed < 0.0f)
 	{
 		// if (random() < ad_MONAI_TURRETMODE) return;
 		F(OFS_RETURN) = qbi::random();
 		if (F(OFS_RETURN) < G->VR_BLADE_FROM_CLUB_)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// self.ad_attack_state = ad_AS_MELEE;
-		QSETF(G->self, fld::ad_attack_state, 481932, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		self.set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.jump_flag < time) {
-	if (E(G->self)->jump_flag < G->time)
+	if (self->jump_flag < G->time)
 	{
 		// if (self.origin_z + self.mins_z > self.enemy.origin_z + self.enemy.mins_z
-		t0 = E(G->self)->origin.z + E(G->self)->mins.z;
-		t1 = E(E(G->self)->enemy)->origin.z + E(E(G->self)->enemy)->mins.z;
+		t0 = self->origin.z + self->mins.z;
+		t1 = E(self->enemy)->origin.z + E(self->enemy)->mins.z;
 		// + 0.75 * self.enemy.size_z) return;
-		if (t0 > (t1 + (0.75f * E(E(G->self)->enemy)->size.z)))
+		if (t0 > (t1 + (0.75f * E(self->enemy)->size.z)))
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if (self.origin_z + self.maxs_z < self.enemy.origin_z + self.enemy.mins_z
-		t0 = E(G->self)->origin.z + E(G->self)->maxs.z;
-		t1 = E(E(G->self)->enemy)->origin.z + E(E(G->self)->enemy)->mins.z;
+		t0 = self->origin.z + self->maxs.z;
+		t1 = E(self->enemy)->origin.z + E(self->enemy)->mins.z;
 		// + 0.25 * self.enemy.size_z) return;
-		if (t0 < (t1 + (0.25f * E(E(G->self)->enemy)->size.z)))
+		if (t0 < (t1 + (0.25f * E(self->enemy)->size.z)))
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// self.ad_enemydist = ad_range_distance(self.enemy, ad_TRUE);
-		F(OFS_RETURN) = qc::ad_range_distance(QI(QF(E(G->self)->enemy)), G->TRUE_);
-		QSETF(G->self, fld::ad_enemydist, 481971, F(OFS_RETURN));
+		F(OFS_RETURN) = qc::ad_range_distance(QI(QF(self->enemy)), G->TRUE_);
+		self.set (&qfields::ad_enemydist, F(OFS_RETURN));
 		// if (self.ad_enemydist < self.ad_jumprange_x) return;
-		if (E(G->self)->ad_enemydist < E(G->self)->ad_jumprange.x)
+		if (self->ad_enemydist < self->ad_jumprange.x)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// traceline(self.origin, self.origin + '0 0 256', ad_TRUE, self);
-		QBUILTIN(qb::traceline, E(G->self)->origin, E(G->self)->origin + glm::vec3(0.0f, 0.0f, 256.0f), G->TRUE_, G->self);
+		QBUILTIN(qb::traceline, self->origin, self->origin + glm::vec3(0.0f, 0.0f, 256.0f), G->TRUE_, G->self);
 		// self.height = fabs(vlen(trace_endpos - self.origin));
-		F(OFS_RETURN) = qbi::fabs(qbi::vlen(G->trace_endpos - E(G->self)->origin));
-		QSETF(G->self, fld::height, 481990, F(OFS_RETURN));
+		F(OFS_RETURN) = qbi::fabs(qbi::vlen(G->trace_endpos - self->origin));
+		self.set (&qfields::height, F(OFS_RETURN));
 		// if (self.height < ad_MONAI_JUMPDEMONCHECK) return;
-		if (E(G->self)->height < G->VR_HANDGUARD_MAIN_)
+		if (self->height < G->VR_HANDGUARD_MAIN_)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// self.pos1 = self.origin;
-		QSETV3(G->self, fld::pos1, 481997, E(G->self)->origin);
+		self.set (&qfields::pos1, self->origin);
 		// self.ideal_yaw = vectoyaw(self.enemy.origin - self.pos1);
-		QBUILTIN(qb::vectoyaw, E(E(G->self)->enemy)->origin - E(G->self)->pos1);
-		QSETF(G->self, fld::ideal_yaw, 482004, F(OFS_RETURN));
+		QBUILTIN(qb::vectoyaw, E(self->enemy)->origin - self->pos1);
+		self.set (&qfields::ideal_yaw, F(OFS_RETURN));
 		// if (!ad_walkmove(self.ideal_yaw, 16)) {
-		t0 = qc::ad_walkmove(E(G->self)->ideal_yaw, 16.0f);
+		t0 = qc::ad_walkmove(self->ideal_yaw, 16.0f);
 		if (!QI(t0))
 		{
 			// setorigin(self, self.pos1);
-			QBUILTIN(qb::setorigin, G->self, E(G->self)->pos1);
+			QBUILTIN(qb::setorigin, G->self, self->pos1);
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// setorigin(self, self.pos1);   // walkmove successful, move demon back
-		QBUILTIN(qb::setorigin, G->self, E(G->self)->pos1);
+		QBUILTIN(qb::setorigin, G->self, self->pos1);
 		// self.ad_jumptouch = world;    // Reset last object touched
-		QSETI(G->self, fld::ad_jumptouch, 482018, G->world);
+		self.set (&qfields::ad_jumptouch, G->world);
 		// self.count = 0;      // Number of times jumped
-		QSETF(G->self, fld::count, 482020, 0.0f);
+		self.set (&qfields::count, 0.0f);
 		// self.ad_attack_state = ad_AS_JUMP;  // JUMP JUMP JUMP!
-		QSETF(G->self, fld::ad_attack_state, 482022, G->AID_LAVA_NAILS_);
+		self.set (&qfields::ad_attack_state, G->AID_LAVA_NAILS_);
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_ai_checkattack.qc:2283
 void ad_ScorpionCheckAttack ()
 {
-	QCPP_ENTERF(10307, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_ScorpionCheckAttack, 3);
 	float t0;
 	// if (ad_ai_checkmelee(ad_MONAI_MELEESCORPION,ad_FALSE)) {
 	t0 = qc::ad_ai_checkmelee(G->VR_TD_FROM_, G->cVR_OffHand) != 0.0f;
 	if (QI(t0))
 	{
 		// self.ad_attack_state = ad_AS_MELEE;
-		QSETF(G->self, fld::ad_attack_state, 482030, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// if (VR_MeleeArc_Launch()) self.ad_th_melee (); // AD support: melee arc: facing away, it turns first (ad_ai_run_melee; fight.qc)
 		t0 = qc::VR_MeleeArc_Launch() != 0.0f;
 		if (QI(t0))
@@ -3816,7 +3872,7 @@ void ad_ScorpionCheckAttack ()
 			QCALLD(E(G->self)->ad_th_melee);
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.ad_movespeed < 0) {
 	if (E(G->self)->ad_movespeed < 0.0f)
@@ -3824,24 +3880,24 @@ void ad_ScorpionCheckAttack ()
 		// if (time < self.ad_attack_finished) return;
 		if (G->time < E(G->self)->ad_attack_finished)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// ad_SUB_AttackFinished (2 + random());
 		qc::ad_SUB_AttackFinished(2.0f + qbi::random());
 		// self.ad_attack_state = ad_AS_MISSILE;
-		QSETF(G->self, fld::ad_attack_state, 482048, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (!ad_enemy_vis) return;
 	if (!QI(G->ad_enemy_vis))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (time < self.ad_attack_finished) return;
 	if (G->time < E(G->self)->ad_attack_finished)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.spawnflags & ad_MON_SCORPION_STINGER) {
 	if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
@@ -3851,51 +3907,51 @@ void ad_ScorpionCheckAttack ()
 		t0 = qc::ad_visblocked_wide(G->self, E(G->self)->ad_attack_offset, QV(OFS_RETURN));
 		if (!QI(t0))
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if (self.jump_flag < time) {
 		if (!(E(G->self)->jump_flag < G->time)) goto s482121;
 		// self.ad_enemydist = ad_range_distance(self.enemy, ad_TRUE);
 		F(OFS_RETURN) = qc::ad_range_distance(QI(QF(E(G->self)->enemy)), G->TRUE_);
-		QSETF(G->self, fld::ad_enemydist, 482076, F(OFS_RETURN));
+		game::self ().set (&qfields::ad_enemydist, F(OFS_RETURN));
 		// if (self.ad_enemydist < self.ad_jumprange_x) return;
 		if (E(G->self)->ad_enemydist < E(G->self)->ad_jumprange.x)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if (self.ad_enemydist > self.ad_jumprange_y) return;
 		if (E(G->self)->ad_enemydist > E(G->self)->ad_jumprange.y)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// self.ad_jumptouch = world;  // Reset last object touched
-		QSETI(G->self, fld::ad_jumptouch, 482088, G->world);
+		game::self ().set (&qfields::ad_jumptouch, G->world);
 		// self.count = 0;    // Number of times jumped
-		QSETF(G->self, fld::count, 482090, 0.0f);
+		game::self ().set (&qfields::count, 0.0f);
 		// self.ad_attack_state = ad_AS_JUMP;
-		QSETF(G->self, fld::ad_attack_state, 482092, G->AID_LAVA_NAILS_);
+		game::self ().set (&qfields::ad_attack_state, G->AID_LAVA_NAILS_);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_enemy_range == ad_RANGE_MELEE) self.ad_attack_chance = 0.9;  // range < 120 map units
 	if (G->ad_enemy_range == G->cVR_OffHand)
 	{
-		QSETF(G->self, fld::ad_attack_chance, 482097, 0.899999976f);
+		game::self ().set (&qfields::ad_attack_chance, 0.899999976f);
 		// else if (ad_enemy_range == ad_RANGE_NEAR) self.ad_attack_chance = 0.6; // range < 500 map units
 	}
 	else if (G->ad_enemy_range == G->TRUE_)
 	{
-		QSETF(G->self, fld::ad_attack_chance, 482102, 0.600000024f);
+		game::self ().set (&qfields::ad_attack_chance, 0.600000024f);
 		// else if (ad_enemy_range == ad_RANGE_MID) self.ad_attack_chance = 0.2; // range < 1000 map units
 	}
 	else if (G->ad_enemy_range == G->VR_ATT_DAGGER_)
 	{
-		QSETF(G->self, fld::ad_attack_chance, 482107, 0.200000003f);
+		game::self ().set (&qfields::ad_attack_chance, 0.200000003f);
 		// else self.ad_attack_chance = 0;
 	}
 	else
 	{
-		QSETF(G->self, fld::ad_attack_chance, 482110, 0.0f);
+		game::self ().set (&qfields::ad_attack_chance, 0.0f);
 		// if (random () < self.ad_attack_chance) {
 	}
 	F(OFS_RETURN) = qbi::random();
@@ -3904,102 +3960,103 @@ void ad_ScorpionCheckAttack ()
 		// ad_SUB_AttackFinished (2 + random());
 		qc::ad_SUB_AttackFinished(2.0f + qbi::random());
 		// self.ad_attack_state = ad_AS_MISSILE;
-		QSETF(G->self, fld::ad_attack_state, 482119, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	}
 	// };
 s482121:
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_ai_checkattack.qc:2339
 void ad_DogCheckAttack ()
 {
-	QCPP_ENTERF(10308, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_DogCheckAttack, 3);
+	const Ent self = game::self ();
 	float t0, t1;
 	// if (ad_ai_checkmelee(ad_MONAI_MELEEDOG,ad_FALSE)) {
 	t0 = qc::ad_ai_checkmelee(G->VR_TD_FROM_, G->cVR_OffHand) != 0.0f;
 	if (QI(t0))
 	{
 		// self.ad_attack_state = ad_AS_MELEE;
-		QSETF(G->self, fld::ad_attack_state, 482127, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		self.set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.ad_movespeed < 0) {
-	if (E(G->self)->ad_movespeed < 0.0f)
+	if (self->ad_movespeed < 0.0f)
 	{
 		// if (random() < ad_MONAI_TURRETMODE) return;
 		F(OFS_RETURN) = qbi::random();
 		if (F(OFS_RETURN) < G->VR_BLADE_FROM_CLUB_)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// self.ad_attack_state = ad_AS_MELEE;
-		QSETF(G->self, fld::ad_attack_state, 482137, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		self.set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.jump_flag < time) {
-	if (E(G->self)->jump_flag < G->time)
+	if (self->jump_flag < G->time)
 	{
 		// if (self.origin_z + self.mins_z > self.enemy.origin_z + self.enemy.mins_z
-		t0 = E(G->self)->origin.z + E(G->self)->mins.z;
-		t1 = E(E(G->self)->enemy)->origin.z + E(E(G->self)->enemy)->mins.z;
+		t0 = self->origin.z + self->mins.z;
+		t1 = E(self->enemy)->origin.z + E(self->enemy)->mins.z;
 		// + 0.75 * self.enemy.size_z) return;
-		if (t0 > (t1 + (0.75f * E(E(G->self)->enemy)->size.z)))
+		if (t0 > (t1 + (0.75f * E(self->enemy)->size.z)))
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if (self.origin_z + self.maxs_z < self.enemy.origin_z + self.enemy.mins_z
-		t0 = E(G->self)->origin.z + E(G->self)->maxs.z;
-		t1 = E(E(G->self)->enemy)->origin.z + E(E(G->self)->enemy)->mins.z;
+		t0 = self->origin.z + self->maxs.z;
+		t1 = E(self->enemy)->origin.z + E(self->enemy)->mins.z;
 		// + 0.25 * self.enemy.size_z) return;
-		if (t0 < (t1 + (0.25f * E(E(G->self)->enemy)->size.z)))
+		if (t0 < (t1 + (0.25f * E(self->enemy)->size.z)))
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// self.ad_enemydist = ad_range_distance(self.enemy, ad_TRUE);
-		F(OFS_RETURN) = qc::ad_range_distance(QI(QF(E(G->self)->enemy)), G->TRUE_);
-		QSETF(G->self, fld::ad_enemydist, 482176, F(OFS_RETURN));
+		F(OFS_RETURN) = qc::ad_range_distance(QI(QF(self->enemy)), G->TRUE_);
+		self.set (&qfields::ad_enemydist, F(OFS_RETURN));
 		// if (self.ad_enemydist < self.ad_jumprange_x) return;
-		if (E(G->self)->ad_enemydist < E(G->self)->ad_jumprange.x)
+		if (self->ad_enemydist < self->ad_jumprange.x)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if (self.ad_enemydist > self.ad_jumprange_y) return;
-		if (E(G->self)->ad_enemydist > E(G->self)->ad_jumprange.y)
+		if (self->ad_enemydist > self->ad_jumprange.y)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if (self.enemy.origin_z > self.origin_z) return;
-		if (E(E(G->self)->enemy)->origin.z > E(G->self)->origin.z)
+		if (E(self->enemy)->origin.z > self->origin.z)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// self.ad_jumptouch = world;   // Reset last object touched
-		QSETI(G->self, fld::ad_jumptouch, 482194, G->world);
+		self.set (&qfields::ad_jumptouch, G->world);
 		// self.count = 0;     // Number of times jumped
-		QSETF(G->self, fld::count, 482196, 0.0f);
+		self.set (&qfields::count, 0.0f);
 		// self.ad_attack_state = ad_AS_JUMP;
-		QSETF(G->self, fld::ad_attack_state, 482198, G->AID_LAVA_NAILS_);
+		self.set (&qfields::ad_attack_state, G->AID_LAVA_NAILS_);
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_ai_checkattack.qc:2383
 void ad_SpiderCheckAttack ()
 {
-	QCPP_ENTERF(10309, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_SpiderCheckAttack, 3);
 	float t0, t1;
 	// if (ad_ai_checkmelee(ad_MONAI_MELEESPIDER,ad_FALSE)) {
 	t0 = qc::ad_ai_checkmelee(G->VR_MELEE_TIPJUMP_, G->cVR_OffHand) != 0.0f;
 	if (QI(t0))
 	{
 		// self.ad_attack_state = ad_AS_MELEE;
-		QSETF(G->self, fld::ad_attack_state, 482206, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.spawnflags & ad_MON_SPIDER_LARGE) {
 	if ((float)((int)E(G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
@@ -4007,12 +4064,12 @@ void ad_SpiderCheckAttack ()
 		// if (!ad_enemy_vis) return;
 		if (!QI(G->ad_enemy_vis))
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if (time < self.ad_attack_finished) return;
 		if (G->time < E(G->self)->ad_attack_finished)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if (ad_enemy_range == ad_RANGE_FAR || ad_visblocked(self.enemy)) {
 		t0 = G->ad_enemy_range == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
@@ -4026,32 +4083,32 @@ void ad_SpiderCheckAttack ()
 			if (E(G->self)->ad_attack_state != G->TRUE_)
 			{
 				// self.ad_attack_state = ad_AS_STRAIGHT;
-				QSETF(G->self, fld::ad_attack_state, 482228, G->TRUE_);
+				game::self ().set (&qfields::ad_attack_state, G->TRUE_);
 				// self.ad_th_run ();
 				QCALLD(E(G->self)->ad_th_run);
 			}
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if (ad_enemy_range == ad_RANGE_MELEE) self.ad_attack_chance = 0.9;  // range < 120 map units
 		if (G->ad_enemy_range == G->cVR_OffHand)
 		{
-			QSETF(G->self, fld::ad_attack_chance, 482235, 0.899999976f);
+			game::self ().set (&qfields::ad_attack_chance, 0.899999976f);
 			// else if (ad_enemy_range == ad_RANGE_NEAR) self.ad_attack_chance = 0.6; // range < 500 map units
 		}
 		else if (G->ad_enemy_range == G->TRUE_)
 		{
-			QSETF(G->self, fld::ad_attack_chance, 482240, 0.600000024f);
+			game::self ().set (&qfields::ad_attack_chance, 0.600000024f);
 			// else if (ad_enemy_range == ad_RANGE_MID) self.ad_attack_chance = 0.2; // range < 1000 map units
 		}
 		else if (G->ad_enemy_range == G->VR_ATT_DAGGER_)
 		{
-			QSETF(G->self, fld::ad_attack_chance, 482245, 0.200000003f);
+			game::self ().set (&qfields::ad_attack_chance, 0.200000003f);
 			// else self.ad_attack_chance = 0;
 		}
 		else
 		{
-			QSETF(G->self, fld::ad_attack_chance, 482248, 0.0f);
+			game::self ().set (&qfields::ad_attack_chance, 0.0f);
 			// if (random () < self.ad_attack_chance) {
 		}
 		F(OFS_RETURN) = qbi::random();
@@ -4060,7 +4117,7 @@ void ad_SpiderCheckAttack ()
 			// ad_SUB_AttackFinished (2 + random());
 			qc::ad_SUB_AttackFinished(2.0f + qbi::random());
 			// self.ad_attack_state = ad_AS_MISSILE;
-			QSETF(G->self, fld::ad_attack_state, 482257, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+			game::self ().set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 			// else if (ad_enemy_range == ad_RANGE_MID) {
 			goto s482338;
 		}
@@ -4069,7 +4126,7 @@ void ad_SpiderCheckAttack ()
 			// if (self.ad_attack_state != ad_AS_STRAIGHT) {
 			if (!(E(G->self)->ad_attack_state != G->TRUE_)) goto s482338;
 			// self.ad_attack_state = ad_AS_STRAIGHT;
-			QSETF(G->self, fld::ad_attack_state, 482265, G->TRUE_);
+			game::self ().set (&qfields::ad_attack_state, G->TRUE_);
 			// self.ad_th_run ();
 			QCALLD(E(G->self)->ad_th_run);
 			// else {
@@ -4078,11 +4135,11 @@ void ad_SpiderCheckAttack ()
 		// if (self.ad_attack_state != ad_AS_SLIDING) {
 		if (!(E(G->self)->ad_attack_state != G->VR_ATT_DAGGER_)) goto s482338;
 		// self.ad_attack_state = ad_AS_SLIDING;
-		QSETF(G->self, fld::ad_attack_state, 482273, G->VR_ATT_DAGGER_);
+		game::self ().set (&qfields::ad_attack_state, G->VR_ATT_DAGGER_);
 		// self.ad_th_slide ();
 		QCALLD(E(G->self)->ad_th_slide);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.jump_flag < time) {
 	if (E(G->self)->jump_flag < G->time)
@@ -4093,7 +4150,7 @@ void ad_SpiderCheckAttack ()
 		// + 0.75 * self.enemy.size_z) return;
 		if (t0 > (t1 + (0.75f * E(E(G->self)->enemy)->size.z)))
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if (self.origin_z + self.maxs_z < self.enemy.origin_z + self.enemy.mins_z
 		t0 = E(G->self)->origin.z + E(G->self)->maxs.z;
@@ -4101,42 +4158,43 @@ void ad_SpiderCheckAttack ()
 		// + 0.25 * self.enemy.size_z) return;
 		if (t0 < (t1 + (0.25f * E(E(G->self)->enemy)->size.z)))
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// self.ad_enemydist = ad_range_distance(self.enemy, ad_TRUE);
 		F(OFS_RETURN) = qc::ad_range_distance(QI(QF(E(G->self)->enemy)), G->TRUE_);
-		QSETF(G->self, fld::ad_enemydist, 482314, F(OFS_RETURN));
+		game::self ().set (&qfields::ad_enemydist, F(OFS_RETURN));
 		// if (self.ad_enemydist < self.ad_jumprange_x) return;
 		if (E(G->self)->ad_enemydist < E(G->self)->ad_jumprange.x)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if (self.ad_enemydist > self.ad_jumprange_y) return;
 		if (E(G->self)->ad_enemydist > E(G->self)->ad_jumprange.y)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if (self.enemy.origin_z > self.origin_z) return;
 		if (E(E(G->self)->enemy)->origin.z > E(G->self)->origin.z)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// self.ad_jumptouch = world;  // Reset last object touched
-		QSETI(G->self, fld::ad_jumptouch, 482332, G->world);
+		game::self ().set (&qfields::ad_jumptouch, G->world);
 		// self.count = 0;    // Number of times jumped
-		QSETF(G->self, fld::count, 482334, 0.0f);
+		game::self ().set (&qfields::count, 0.0f);
 		// self.ad_attack_state = ad_AS_JUMP;
-		QSETF(G->self, fld::ad_attack_state, 482336, G->AID_LAVA_NAILS_);
+		game::self ().set (&qfields::ad_attack_state, G->AID_LAVA_NAILS_);
 	}
 	// };
 s482338:
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_ai_checkattack.qc:2460
 void ad_SteelclawCheckAttack ()
 {
-	QCPP_ENTERF(10310, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_SteelclawCheckAttack, 3);
+	const Ent self = game::self ();
 	float t0, t1;
 	// if (ad_ai_checkmelee(ad_MONAI_MELEESTEELCLAW,ad_FALSE) && random() < 0.5) {
 	t0 = qc::ad_ai_checkmelee(G->VR_MELEE_TIPJUMP_, G->cVR_OffHand);
@@ -4148,57 +4206,57 @@ void ad_SteelclawCheckAttack ()
 	if (t0 && t1)
 	{
 		// self.ad_attack_state = ad_AS_MELEE;
-		QSETF(G->self, fld::ad_attack_state, 482349, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		self.set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (!ad_visblocked_wide(self, self.ad_attack_offset, VR_AD_ViewOfs(self.enemy))) return;
-	QSETV(OFS_RETURN, qc::VR_AD_ViewOfs(QI(QF(E(G->self)->enemy))));
-	t0 = qc::ad_visblocked_wide(G->self, E(G->self)->ad_attack_offset, QV(OFS_RETURN));
+	QSETV(OFS_RETURN, qc::VR_AD_ViewOfs(QI(QF(self->enemy))));
+	t0 = qc::ad_visblocked_wide(G->self, self->ad_attack_offset, QV(OFS_RETURN));
 	if (!QI(t0))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.jump_flag < time) {
-	if (E(G->self)->jump_flag < G->time)
+	if (self->jump_flag < G->time)
 	{
 		// self.ad_enemydist = ad_range_distance(self.enemy, ad_TRUE);
-		F(OFS_RETURN) = qc::ad_range_distance(QI(QF(E(G->self)->enemy)), G->TRUE_);
-		QSETF(G->self, fld::ad_enemydist, 482367, F(OFS_RETURN));
+		F(OFS_RETURN) = qc::ad_range_distance(QI(QF(self->enemy)), G->TRUE_);
+		self.set (&qfields::ad_enemydist, F(OFS_RETURN));
 		// if (self.ad_enemydist < self.ad_jumprange_x) return;
-		if (E(G->self)->ad_enemydist < E(G->self)->ad_jumprange.x)
+		if (self->ad_enemydist < self->ad_jumprange.x)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if (self.ad_enemydist > self.ad_jumprange_y) return;
-		if (E(G->self)->ad_enemydist > E(G->self)->ad_jumprange.y)
+		if (self->ad_enemydist > self->ad_jumprange.y)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// self.ad_jumptouch = world;  // Reset last object touched
-		QSETI(G->self, fld::ad_jumptouch, 482379, G->world);
+		self.set (&qfields::ad_jumptouch, G->world);
 		// self.count = 0;    // Number of times jumped
-		QSETF(G->self, fld::count, 482381, 0.0f);
+		self.set (&qfields::count, 0.0f);
 		// self.ad_attack_state = ad_AS_JUMP;
-		QSETF(G->self, fld::ad_attack_state, 482383, G->AID_LAVA_NAILS_);
+		self.set (&qfields::ad_attack_state, G->AID_LAVA_NAILS_);
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_ai_checkattack.qc:2491
 void ad_ElfCheckAttack ()
 {
-	QCPP_ENTERF(10311, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_ElfCheckAttack, 3);
 	float t0, t1;
 	// if (ad_ai_checkmelee(ad_MONAI_MELEEELF,ad_FALSE)) {
 	t0 = qc::ad_ai_checkmelee(G->VR_MELEE_TIPJUMP_, G->cVR_OffHand) != 0.0f;
 	if (QI(t0))
 	{
 		// self.ad_attack_state = ad_AS_MELEE;
-		QSETF(G->self, fld::ad_attack_state, 482391, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.spawnflags & ad_MON_ELF_MAGIC) {
 	if ((float)((int)E(G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
@@ -4206,12 +4264,12 @@ void ad_ElfCheckAttack ()
 		// if (!ad_enemy_vis) return;
 		if (!QI(G->ad_enemy_vis))
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if (time < self.ad_attack_finished) return;
 		if (G->time < E(G->self)->ad_attack_finished)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if (ad_enemy_range == ad_RANGE_FAR || ad_visblocked(self.enemy)) {
 		t0 = G->ad_enemy_range == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
@@ -4225,32 +4283,32 @@ void ad_ElfCheckAttack ()
 			if (E(G->self)->ad_attack_state != G->TRUE_)
 			{
 				// self.ad_attack_state = ad_AS_STRAIGHT;
-				QSETF(G->self, fld::ad_attack_state, 482413, G->TRUE_);
+				game::self ().set (&qfields::ad_attack_state, G->TRUE_);
 				// self.ad_th_run ();
 				QCALLD(E(G->self)->ad_th_run);
 			}
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if (ad_enemy_range == ad_RANGE_MELEE) self.ad_attack_chance = 0.9;  // range < 120 map units
 		if (G->ad_enemy_range == G->cVR_OffHand)
 		{
-			QSETF(G->self, fld::ad_attack_chance, 482420, 0.899999976f);
+			game::self ().set (&qfields::ad_attack_chance, 0.899999976f);
 			// else if (ad_enemy_range == ad_RANGE_NEAR) self.ad_attack_chance = 0.6; // range < 500 map units
 		}
 		else if (G->ad_enemy_range == G->TRUE_)
 		{
-			QSETF(G->self, fld::ad_attack_chance, 482425, 0.600000024f);
+			game::self ().set (&qfields::ad_attack_chance, 0.600000024f);
 			// else if (ad_enemy_range == ad_RANGE_MID) self.ad_attack_chance = 0.2; // range < 1000 map units
 		}
 		else if (G->ad_enemy_range == G->VR_ATT_DAGGER_)
 		{
-			QSETF(G->self, fld::ad_attack_chance, 482430, 0.200000003f);
+			game::self ().set (&qfields::ad_attack_chance, 0.200000003f);
 			// else self.ad_attack_chance = 0;
 		}
 		else
 		{
-			QSETF(G->self, fld::ad_attack_chance, 482433, 0.0f);
+			game::self ().set (&qfields::ad_attack_chance, 0.0f);
 			// if (random () < self.ad_attack_chance) {
 		}
 		F(OFS_RETURN) = qbi::random();
@@ -4259,7 +4317,7 @@ void ad_ElfCheckAttack ()
 			// ad_SUB_AttackFinished (2 + random());
 			qc::ad_SUB_AttackFinished(2.0f + qbi::random());
 			// self.ad_attack_state = ad_AS_MISSILE;
-			QSETF(G->self, fld::ad_attack_state, 482442, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+			game::self ().set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 			// else if (ad_enemy_range == ad_RANGE_MID) {
 			goto s482523;
 		}
@@ -4268,7 +4326,7 @@ void ad_ElfCheckAttack ()
 			// if (self.ad_attack_state != ad_AS_STRAIGHT) {
 			if (!(E(G->self)->ad_attack_state != G->TRUE_)) goto s482523;
 			// self.ad_attack_state = ad_AS_STRAIGHT;
-			QSETF(G->self, fld::ad_attack_state, 482450, G->TRUE_);
+			game::self ().set (&qfields::ad_attack_state, G->TRUE_);
 			// self.ad_th_run ();
 			QCALLD(E(G->self)->ad_th_run);
 			// else {
@@ -4277,11 +4335,11 @@ void ad_ElfCheckAttack ()
 		// if (self.ad_attack_state != ad_AS_SLIDING) {
 		if (!(E(G->self)->ad_attack_state != G->VR_ATT_DAGGER_)) goto s482523;
 		// self.ad_attack_state = ad_AS_SLIDING;
-		QSETF(G->self, fld::ad_attack_state, 482458, G->VR_ATT_DAGGER_);
+		game::self ().set (&qfields::ad_attack_state, G->VR_ATT_DAGGER_);
 		// self.ad_th_slide ();
 		QCALLD(E(G->self)->ad_th_slide);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.jump_flag < time) {
 	if (E(G->self)->jump_flag < G->time)
@@ -4292,7 +4350,7 @@ void ad_ElfCheckAttack ()
 		// + 0.75 * self.enemy.size_z) return;
 		if (t0 > (t1 + (0.75f * E(E(G->self)->enemy)->size.z)))
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if (self.origin_z + self.maxs_z < self.enemy.origin_z + self.enemy.mins_z
 		t0 = E(G->self)->origin.z + E(G->self)->maxs.z;
@@ -4300,51 +4358,51 @@ void ad_ElfCheckAttack ()
 		// + 0.25 * self.enemy.size_z) return;
 		if (t0 < (t1 + (0.25f * E(E(G->self)->enemy)->size.z)))
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// self.ad_enemydist = ad_range_distance(self.enemy, ad_TRUE);
 		F(OFS_RETURN) = qc::ad_range_distance(QI(QF(E(G->self)->enemy)), G->TRUE_);
-		QSETF(G->self, fld::ad_enemydist, 482499, F(OFS_RETURN));
+		game::self ().set (&qfields::ad_enemydist, F(OFS_RETURN));
 		// if (self.ad_enemydist < self.ad_jumprange_x) return;
 		if (E(G->self)->ad_enemydist < E(G->self)->ad_jumprange.x)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if (self.ad_enemydist > self.ad_jumprange_y) return;
 		if (E(G->self)->ad_enemydist > E(G->self)->ad_jumprange.y)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if (self.enemy.origin_z > self.origin_z) return;
 		if (E(E(G->self)->enemy)->origin.z > E(G->self)->origin.z)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// self.ad_jumptouch = world;  // Reset last object touched
-		QSETI(G->self, fld::ad_jumptouch, 482517, G->world);
+		game::self ().set (&qfields::ad_jumptouch, G->world);
 		// self.count = 0;    // Number of times jumped
-		QSETF(G->self, fld::count, 482519, 0.0f);
+		game::self ().set (&qfields::count, 0.0f);
 		// self.ad_attack_state = ad_AS_JUMP;
-		QSETF(G->self, fld::ad_attack_state, 482521, G->AID_LAVA_NAILS_);
+		game::self ().set (&qfields::ad_attack_state, G->AID_LAVA_NAILS_);
 	}
 	// };
 s482523:
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_ai_checkattack.qc:2568
 void ad_VorelingCheckAttack ()
 {
-	QCPP_ENTERF(10312, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_VorelingCheckAttack, 3);
 	float t0, t1;
 	// if (ad_ai_checkmelee(ad_MONAI_MELEEVORELING,ad_FALSE)) {
 	t0 = qc::ad_ai_checkmelee(G->VR_MELEE_TIPJUMP_, G->cVR_OffHand) != 0.0f;
 	if (QI(t0))
 	{
 		// self.ad_attack_state = ad_AS_MELEE;
-		QSETF(G->self, fld::ad_attack_state, 482529, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.spawnflags & ad_MON_VORELING_LARGE) {
 	if ((float)((int)E(G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
@@ -4352,12 +4410,12 @@ void ad_VorelingCheckAttack ()
 		// if (!ad_enemy_vis) return;
 		if (!QI(G->ad_enemy_vis))
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if (time < self.ad_attack_finished) return;
 		if (G->time < E(G->self)->ad_attack_finished)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if (ad_enemy_range == ad_RANGE_FAR || ad_visblocked(self.enemy)) {
 		t0 = G->ad_enemy_range == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
@@ -4371,32 +4429,32 @@ void ad_VorelingCheckAttack ()
 			if (E(G->self)->ad_attack_state != G->TRUE_)
 			{
 				// self.ad_attack_state = ad_AS_STRAIGHT;
-				QSETF(G->self, fld::ad_attack_state, 482551, G->TRUE_);
+				game::self ().set (&qfields::ad_attack_state, G->TRUE_);
 				// self.ad_th_run ();
 				QCALLD(E(G->self)->ad_th_run);
 			}
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if (ad_enemy_range == ad_RANGE_MELEE) self.ad_attack_chance = 0.9;  // range < 120 map units
 		if (G->ad_enemy_range == G->cVR_OffHand)
 		{
-			QSETF(G->self, fld::ad_attack_chance, 482558, 0.899999976f);
+			game::self ().set (&qfields::ad_attack_chance, 0.899999976f);
 			// else if (ad_enemy_range == ad_RANGE_NEAR) self.ad_attack_chance = 0.6; // range < 500 map units
 		}
 		else if (G->ad_enemy_range == G->TRUE_)
 		{
-			QSETF(G->self, fld::ad_attack_chance, 482563, 0.600000024f);
+			game::self ().set (&qfields::ad_attack_chance, 0.600000024f);
 			// else if (ad_enemy_range == ad_RANGE_MID) self.ad_attack_chance = 0.2; // range < 1000 map units
 		}
 		else if (G->ad_enemy_range == G->VR_ATT_DAGGER_)
 		{
-			QSETF(G->self, fld::ad_attack_chance, 482568, 0.200000003f);
+			game::self ().set (&qfields::ad_attack_chance, 0.200000003f);
 			// else self.ad_attack_chance = 0;
 		}
 		else
 		{
-			QSETF(G->self, fld::ad_attack_chance, 482571, 0.0f);
+			game::self ().set (&qfields::ad_attack_chance, 0.0f);
 			// if (random () < self.ad_attack_chance) {
 		}
 		F(OFS_RETURN) = qbi::random();
@@ -4405,7 +4463,7 @@ void ad_VorelingCheckAttack ()
 			// ad_SUB_AttackFinished (2 + random());
 			qc::ad_SUB_AttackFinished(2.0f + qbi::random());
 			// self.ad_attack_state = ad_AS_MISSILE;
-			QSETF(G->self, fld::ad_attack_state, 482580, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+			game::self ().set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 			// else if (ad_enemy_range == ad_RANGE_MID) {
 			goto s482661;
 		}
@@ -4414,7 +4472,7 @@ void ad_VorelingCheckAttack ()
 			// if (self.ad_attack_state != ad_AS_STRAIGHT) {
 			if (!(E(G->self)->ad_attack_state != G->TRUE_)) goto s482661;
 			// self.ad_attack_state = ad_AS_STRAIGHT;
-			QSETF(G->self, fld::ad_attack_state, 482588, G->TRUE_);
+			game::self ().set (&qfields::ad_attack_state, G->TRUE_);
 			// self.ad_th_run ();
 			QCALLD(E(G->self)->ad_th_run);
 			// else {
@@ -4423,11 +4481,11 @@ void ad_VorelingCheckAttack ()
 		// if (self.ad_attack_state != ad_AS_SLIDING) {
 		if (!(E(G->self)->ad_attack_state != G->VR_ATT_DAGGER_)) goto s482661;
 		// self.ad_attack_state = ad_AS_SLIDING;
-		QSETF(G->self, fld::ad_attack_state, 482596, G->VR_ATT_DAGGER_);
+		game::self ().set (&qfields::ad_attack_state, G->VR_ATT_DAGGER_);
 		// self.ad_th_slide ();
 		QCALLD(E(G->self)->ad_th_slide);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.jump_flag < time) {
 	if (E(G->self)->jump_flag < G->time)
@@ -4438,7 +4496,7 @@ void ad_VorelingCheckAttack ()
 		// + 0.75 * self.enemy.size_z) return;
 		if (t0 > (t1 + (0.75f * E(E(G->self)->enemy)->size.z)))
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if (self.origin_z + self.maxs_z < self.enemy.origin_z + self.enemy.mins_z
 		t0 = E(G->self)->origin.z + E(G->self)->maxs.z;
@@ -4446,51 +4504,51 @@ void ad_VorelingCheckAttack ()
 		// + 0.25 * self.enemy.size_z) return;
 		if (t0 < (t1 + (0.25f * E(E(G->self)->enemy)->size.z)))
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// self.ad_enemydist = ad_range_distance(self.enemy, ad_TRUE);
 		F(OFS_RETURN) = qc::ad_range_distance(QI(QF(E(G->self)->enemy)), G->TRUE_);
-		QSETF(G->self, fld::ad_enemydist, 482637, F(OFS_RETURN));
+		game::self ().set (&qfields::ad_enemydist, F(OFS_RETURN));
 		// if (self.ad_enemydist < self.ad_jumprange_x) return;
 		if (E(G->self)->ad_enemydist < E(G->self)->ad_jumprange.x)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if (self.ad_enemydist > self.ad_jumprange_y) return;
 		if (E(G->self)->ad_enemydist > E(G->self)->ad_jumprange.y)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if (self.enemy.origin_z > self.origin_z) return;
 		if (E(E(G->self)->enemy)->origin.z > E(G->self)->origin.z)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// self.ad_jumptouch = world;   // Reset last object touched
-		QSETI(G->self, fld::ad_jumptouch, 482655, G->world);
+		game::self ().set (&qfields::ad_jumptouch, G->world);
 		// self.count = 0;     // Number of times jumped
-		QSETF(G->self, fld::count, 482657, 0.0f);
+		game::self ().set (&qfields::count, 0.0f);
 		// self.ad_attack_state = ad_AS_JUMP;
-		QSETF(G->self, fld::ad_attack_state, 482659, G->AID_LAVA_NAILS_);
+		game::self ().set (&qfields::ad_attack_state, G->AID_LAVA_NAILS_);
 	}
 	// };
 s482661:
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_ai_checkattack.qc:2646
 void ad_SwamplingCheckAttack ()
 {
-	QCPP_ENTERF(10313, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_SwamplingCheckAttack, 3);
 	float t0, t1;
 	// if (ad_ai_checkmelee(ad_MONAI_MELEESWAMPLING,ad_FALSE)) {
 	t0 = qc::ad_ai_checkmelee(G->VR_MELEE_TIPJUMP_, G->cVR_OffHand) != 0.0f;
 	if (QI(t0))
 	{
 		// self.ad_attack_state = ad_AS_MELEE;
-		QSETF(G->self, fld::ad_attack_state, 482667, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.spawnflags & ad_MON_SWAMPLING_LARGE) {
 	if ((float)((int)E(G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
@@ -4498,12 +4556,12 @@ void ad_SwamplingCheckAttack ()
 		// if (!ad_enemy_vis) return;
 		if (!QI(G->ad_enemy_vis))
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if (time < self.ad_attack_finished) return;
 		if (G->time < E(G->self)->ad_attack_finished)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if (ad_enemy_range == ad_RANGE_FAR || ad_visblocked(self.enemy)) {
 		t0 = G->ad_enemy_range == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
@@ -4517,32 +4575,32 @@ void ad_SwamplingCheckAttack ()
 			if (E(G->self)->ad_attack_state != G->TRUE_)
 			{
 				// self.ad_attack_state = ad_AS_STRAIGHT;
-				QSETF(G->self, fld::ad_attack_state, 482689, G->TRUE_);
+				game::self ().set (&qfields::ad_attack_state, G->TRUE_);
 				// self.ad_th_run ();
 				QCALLD(E(G->self)->ad_th_run);
 			}
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if (ad_enemy_range == ad_RANGE_MELEE) self.ad_attack_chance = 0.9;  // range < 120 map units
 		if (G->ad_enemy_range == G->cVR_OffHand)
 		{
-			QSETF(G->self, fld::ad_attack_chance, 482696, 0.899999976f);
+			game::self ().set (&qfields::ad_attack_chance, 0.899999976f);
 			// else if (ad_enemy_range == ad_RANGE_NEAR) self.ad_attack_chance = 0.6; // range < 500 map units
 		}
 		else if (G->ad_enemy_range == G->TRUE_)
 		{
-			QSETF(G->self, fld::ad_attack_chance, 482701, 0.600000024f);
+			game::self ().set (&qfields::ad_attack_chance, 0.600000024f);
 			// else if (ad_enemy_range == ad_RANGE_MID) self.ad_attack_chance = 0.2; // range < 1000 map units
 		}
 		else if (G->ad_enemy_range == G->VR_ATT_DAGGER_)
 		{
-			QSETF(G->self, fld::ad_attack_chance, 482706, 0.200000003f);
+			game::self ().set (&qfields::ad_attack_chance, 0.200000003f);
 			// else self.ad_attack_chance = 0;
 		}
 		else
 		{
-			QSETF(G->self, fld::ad_attack_chance, 482709, 0.0f);
+			game::self ().set (&qfields::ad_attack_chance, 0.0f);
 			// if (random () < self.ad_attack_chance) {
 		}
 		F(OFS_RETURN) = qbi::random();
@@ -4551,7 +4609,7 @@ void ad_SwamplingCheckAttack ()
 			// ad_SUB_AttackFinished (2 + random());
 			qc::ad_SUB_AttackFinished(2.0f + qbi::random());
 			// self.ad_attack_state = ad_AS_MISSILE;
-			QSETF(G->self, fld::ad_attack_state, 482718, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+			game::self ().set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 			// else if (ad_enemy_range == ad_RANGE_MID) {
 			goto s482799;
 		}
@@ -4560,7 +4618,7 @@ void ad_SwamplingCheckAttack ()
 			// if (self.ad_attack_state != ad_AS_STRAIGHT) {
 			if (!(E(G->self)->ad_attack_state != G->TRUE_)) goto s482799;
 			// self.ad_attack_state = ad_AS_STRAIGHT;
-			QSETF(G->self, fld::ad_attack_state, 482726, G->TRUE_);
+			game::self ().set (&qfields::ad_attack_state, G->TRUE_);
 			// self.ad_th_run ();
 			QCALLD(E(G->self)->ad_th_run);
 			// else {
@@ -4569,11 +4627,11 @@ void ad_SwamplingCheckAttack ()
 		// if (self.ad_attack_state != ad_AS_SLIDING) {
 		if (!(E(G->self)->ad_attack_state != G->VR_ATT_DAGGER_)) goto s482799;
 		// self.ad_attack_state = ad_AS_SLIDING;
-		QSETF(G->self, fld::ad_attack_state, 482734, G->VR_ATT_DAGGER_);
+		game::self ().set (&qfields::ad_attack_state, G->VR_ATT_DAGGER_);
 		// self.ad_th_slide ();
 		QCALLD(E(G->self)->ad_th_slide);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.jump_flag < time) {
 	if (E(G->self)->jump_flag < G->time)
@@ -4584,7 +4642,7 @@ void ad_SwamplingCheckAttack ()
 		// + 0.75 * self.enemy.size_z) return;
 		if (t0 > (t1 + (0.75f * E(E(G->self)->enemy)->size.z)))
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if (self.origin_z + self.maxs_z < self.enemy.origin_z + self.enemy.mins_z
 		t0 = E(G->self)->origin.z + E(G->self)->maxs.z;
@@ -4592,36 +4650,35 @@ void ad_SwamplingCheckAttack ()
 		// + 0.25 * self.enemy.size_z) return;
 		if (t0 < (t1 + (0.25f * E(E(G->self)->enemy)->size.z)))
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// self.ad_enemydist = ad_range_distance(self.enemy, ad_TRUE);
 		F(OFS_RETURN) = qc::ad_range_distance(QI(QF(E(G->self)->enemy)), G->TRUE_);
-		QSETF(G->self, fld::ad_enemydist, 482775, F(OFS_RETURN));
+		game::self ().set (&qfields::ad_enemydist, F(OFS_RETURN));
 		// if (self.ad_enemydist < self.ad_jumprange_x) return;
 		if (E(G->self)->ad_enemydist < E(G->self)->ad_jumprange.x)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if (self.ad_enemydist > self.ad_jumprange_y) return;
 		if (E(G->self)->ad_enemydist > E(G->self)->ad_jumprange.y)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if (self.enemy.origin_z > self.origin_z) return;
 		if (E(E(G->self)->enemy)->origin.z > E(G->self)->origin.z)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// self.ad_jumptouch = world;   // Reset last object touched
-		QSETI(G->self, fld::ad_jumptouch, 482793, G->world);
+		game::self ().set (&qfields::ad_jumptouch, G->world);
 		// self.count = 0;     // Number of times jumped
-		QSETF(G->self, fld::count, 482795, 0.0f);
+		game::self ().set (&qfields::count, 0.0f);
 		// self.ad_attack_state = ad_AS_JUMP;
-		QSETF(G->self, fld::ad_attack_state, 482797, G->AID_LAVA_NAILS_);
+		game::self ().set (&qfields::ad_attack_state, G->AID_LAVA_NAILS_);
 	}
 	// };
 s482799:
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

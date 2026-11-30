@@ -5,6 +5,7 @@
 #include "decls/vr_reload.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -20,6 +21,14 @@ constexpr int ftos = 23;
 constexpr int sprintf = 65;
 constexpr int bprint = 21;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_Grab_Query = 537;
+constexpr int VR_Grab_Name = 538;
+constexpr int VR_Grab_Answers = 539;
+} // namespace fnum
+using game::FnFrame;
 } // namespace
 
 namespace qc
@@ -28,7 +37,8 @@ namespace qc
 // vr_grab.qc:37
 float VR_Grab_Query (float xHand, float xUpTo)
 {
-	QCPP_ENTERF(537, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Grab_Query, 4);
 	// vr_grab_ent = world;
 	G->vr_grab_ent = G->world;
 	// vr_grab_dist = 0;
@@ -37,61 +47,63 @@ float VR_Grab_Query (float xHand, float xUpTo)
 	if (xUpTo >= G->IID_HORN_OF_CONJURING_ && qc::VR_WallTorch_GrabCandidate(xHand))
 	{
 		// return VR_GRAB_TORCH;
-		return QRET(G->IID_HORN_OF_CONJURING_);
+		return G->IID_HORN_OF_CONJURING_;
 	}
 	// if(xUpTo >= VR_GRAB_GRENADE_POUCH && VR_HandGrenade_GrabCandidate(xHand))
 	if (xUpTo >= G->VR_GRAB_GRENADE_POUCH_ && qc::VR_HandGrenade_GrabCandidate(xHand))
 	{
 		// return VR_GRAB_GRENADE_POUCH;
-		return QRET(G->VR_GRAB_GRENADE_POUCH_);
+		return G->VR_GRAB_GRENADE_POUCH_;
 	}
 	// if(xUpTo >= VR_GRAB_AMMO_POUCH && VR_Reload_GrabCandidate(xHand))
 	if (xUpTo >= G->VR_GRAB_AMMO_POUCH_ && qc::VR_Reload_GrabCandidate(xHand))
 	{
 		// return VR_GRAB_AMMO_POUCH;
-		return QRET(G->VR_GRAB_AMMO_POUCH_);
+		return G->VR_GRAB_AMMO_POUCH_;
 	}
 	// return VR_GRAB_NONE;
-	return QRET(0.0f);
+	return 0.0f;
 }
 
 // vr_grab.qc:56
 int VR_Grab_Name (float xKind)
 {
-	QCPP_ENTERF(538, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Grab_Name, 2);
 	int ternary;
 	// if(xKind == VR_GRAB_TORCH)
 	if (xKind == G->IID_HORN_OF_CONJURING_)
 	{
 		// return "torch";
-		return QRET(QSTR(53495, "torch"));
+		return QSTR(53495, "torch");
 	}
 	// if(xKind == VR_GRAB_GRENADE_POUCH)
 	if (xKind == G->VR_GRAB_GRENADE_POUCH_)
 	{
 		// return "grenade pouch";
-		return QRET(QSTR(53496, "grenade pouch"));
+		return QSTR(53496, "grenade pouch");
 	}
 	// if(xKind == VR_GRAB_AMMO_POUCH)
 	if (xKind == G->VR_GRAB_AMMO_POUCH_)
 	{
 		// return "ammo pouch";
-		return QRET(QSTR(53497, "ammo pouch"));
+		return QSTR(53497, "ammo pouch");
 	}
 	// return xKind == VR_GRAB_NONE ? "none" : ftos(xKind);
 	if (xKind == G->cVR_OffHand)
 	{
 		ternary = QSTR(53498, "none");
-		return QRET(ternary);
+		return ternary;
 	}
 	ternary = QBUILTINI(qb::ftos, xKind);
-	return QRET(ternary);
+	return ternary;
 }
 
 // vr_grab.qc:74
 float VR_Grab_Answers (float xHand, float xKind)
 {
-	QCPP_ENTERF(539, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Grab_Answers, 3);
 	float kind, t1;
 	int ternary, ternary_77503, ternary_77504;
 	// float kind = VR_Grab_Query(xHand, xKind);
@@ -132,7 +144,7 @@ float VR_Grab_Answers (float xHand, float xKind)
 		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(53499, "grabquery: %s hand, %s (%s, %.1f u)%s\n"), ternary, t1, ternary_77503, G->vr_grab_dist, ternary_77504));
 	}
 	// return kind == xKind;
-	return QRET(kind == xKind);
+	return kind == xKind;
 }
 } // namespace qc
 

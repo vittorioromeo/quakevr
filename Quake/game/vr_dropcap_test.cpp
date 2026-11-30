@@ -8,6 +8,7 @@
 #include "decls/vr_wpnholster.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -21,9 +22,6 @@ namespace fld
 constexpr int classname = 28;
 constexpr int nextthink = 46;
 constexpr int angles_y = 20;
-constexpr int vr_enemy_drop = 689;
-constexpr int vr_drop_born = 687;
-constexpr int think = 44;
 } // namespace fld
 namespace qb
 {
@@ -36,6 +34,15 @@ constexpr int setorigin = 3;
 constexpr int remove = 14;
 constexpr int cvar_set = 49;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_DropCapTest_Count = 4069;
+constexpr int VR_DropCapTest_Think = 4070;
+constexpr int VR_DropCapTest_Frame = 4071;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -44,7 +51,8 @@ namespace qc
 // vr_dropcap_test.qc:26
 float VR_DropCapTest_Count (float xPrint)
 {
-	QCPP_ENTERF(4069, 7);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_DropCapTest_Count, 7);
 	float n, oldest, newest;
 	int e;
 	bool t0;
@@ -58,7 +66,7 @@ float VR_DropCapTest_Count (float xPrint)
 	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53762, "thrown_weapon"));
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// if(VR_EnemyWeapons_Counted(e))
 		t0 = qc::VR_EnemyWeapons_Counted(e) != 0.0f;
@@ -82,13 +90,14 @@ float VR_DropCapTest_Count (float xPrint)
 		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58911, "dctest: lying %g (the most %g), oldest made at %.2f, newest ..."), n, F(OFS_RETURN), oldest, newest, G->time));
 	}
 	// return n;
-	return QRET(n);
+	return n;
 }
 
 // vr_dropcap_test.qc:48
 void VR_DropCapTest_Think ()
 {
-	QCPP_ENTERF(4070, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_DropCapTest_Think, 4);
 	float k, others, held, most, t0, t3, t5, t9, t10;
 	int t11 = I(84051); // (read before written on a path: the VM's slot)
 	int p, m, w, runner, g_, runner2, ternary, t1, t6;
@@ -137,7 +146,7 @@ void VR_DropCapTest_Think ()
 	m = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53651, "monster_army"));
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!m) break;
 		// if(m.health > 0 && m.takedamage && (m.flags & FL_MONSTER))
 		t1 = QI(E(m)->takedamage);
@@ -166,7 +175,7 @@ void VR_DropCapTest_Think ()
 		w = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53762, "thrown_weapon"));
 		for (;;)
 		{
-			QCPP_LOOP(1);
+			frame.loop (1);
 			if (!w) break;
 			// if(w.weapon == WID_GRUNTGUN && vlen(w.velocity) < 5 && !vr_dct_tookone)
 			t0 = E(w)->weapon == 15.0f;
@@ -230,7 +239,7 @@ void VR_DropCapTest_Think ()
 		// vr_dct_made = vr_dct_made + 1;
 		G->vr_dct_made = G->vr_dct_made + 1.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(!vr_dct_done)
 	if (!QI(G->vr_dct_done))
@@ -238,13 +247,13 @@ void VR_DropCapTest_Think ()
 		// vr_dct_done = time + 4; // (the last ones' deaths and drops, settled)
 		G->vr_dct_done = G->time + 4.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(time < vr_dct_done)
 	if (G->time < G->vr_dct_done)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// float others = (vr_dct_other1.classname == "thrown_weapon") + (vr_dct_other2.classname == "thrown_weapon") +
 	t3 = QCPP_SEQ(E(G->vr_dct_other1)->classname, QSTR(53762, "thrown_weapon")) + QCPP_SEQ(E(G->vr_dct_other2)->classname, QSTR(53762, "thrown_weapon"));
@@ -285,13 +294,13 @@ void VR_DropCapTest_Think ()
 	// vr_dct_runner = world;
 	G->vr_dct_runner = G->world;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_dropcap_test.qc:140
 void VR_DropCapTest_Frame ()
 {
-	QCPP_ENTERF(4071, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_DropCapTest_Frame, 2);
 	float request;
 	int p;
 	glm::vec3 ahead;
@@ -301,7 +310,7 @@ void VR_DropCapTest_Frame ()
 	if (!QI(request))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// cvar_set("vr_dropcap_test", "0");
 	QBUILTIN(qb::cvar_set, QSTR(51941, "vr_dropcap_test"), QSTR(53525, "0"));
@@ -311,7 +320,7 @@ void VR_DropCapTest_Frame ()
 		// VR_DropCapTest_Count(TRUE);
 		qc::VR_DropCapTest_Count(G->TRUE_);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// entity p = VR_Player();
 	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
@@ -321,7 +330,7 @@ void VR_DropCapTest_Frame ()
 		// dprint("dctest: no player, or already running\n");
 		QBUILTIN(qb::dprint, QSTR(58917, "dctest: no player, or already running\n"));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// makevectors('0 1 0' * p.v_viewangle_y);
 	QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->v_viewangle.y);
@@ -356,9 +365,9 @@ void VR_DropCapTest_Frame ()
 	F(54605) = 0.0f;
 	G->vr_dct_flyer = QCALLI(qc::CreateThrownWeapon, p, 14.0f, 0.0f, F(OFS_RETURN), ahead + glm::vec3(0.0f, 0.0f, 40.0f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 900.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// vr_dct_flyer.weaponinst.vr_enemy_drop = 1; // (as an ogre's)
-	QSETF(E(G->vr_dct_flyer)->weaponinst, fld::vr_enemy_drop, 277958, 1.0f);
+	Ent (E(G->vr_dct_flyer)->weaponinst).set (&qfields::vr_enemy_drop, 1.0f);
 	// vr_dct_flyer.vr_drop_born = -1; // (the oldest of all)
-	QSETF(G->vr_dct_flyer, fld::vr_drop_born, 277960, -1.0f);
+	Ent (G->vr_dct_flyer).set (&qfields::vr_drop_born, -1.0f);
 	// VR_EnemyWeapons_MakeRoom(vr_dct_flyer); // (counted from now: as an ogre's drop would be)
 	qc::VR_EnemyWeapons_MakeRoom(G->vr_dct_flyer);
 	// vr_dct_lastspeed = 900;
@@ -386,13 +395,12 @@ void VR_DropCapTest_Frame ()
 	// vr_dct_runner = spawn();
 	G->vr_dct_runner = QBUILTINI(qb::spawn);
 	// vr_dct_runner.classname = "vr_dropcap_test";
-	QSETI(G->vr_dct_runner, fld::classname, 277985, QSTR(51941, "vr_dropcap_test"));
+	Ent (G->vr_dct_runner).set (&qfields::classname, QSTR(51941, "vr_dropcap_test"));
 	// vr_dct_runner.think = VR_DropCapTest_Think;
-	QSETI(G->vr_dct_runner, fld::think, 277987, G->VR_DropCapTest_Think);
+	Ent (G->vr_dct_runner).set (&qfields::think, G->VR_DropCapTest_Think);
 	// vr_dct_runner.nextthink = time + 0.1;
-	QSETF(G->vr_dct_runner, fld::nextthink, 277990, G->time + 0.100000001f);
+	Ent (G->vr_dct_runner).set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

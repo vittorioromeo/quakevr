@@ -9,6 +9,7 @@
 #include "decls/weapons.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -19,10 +20,7 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int ammo_nails = 55;
 constexpr int classname = 28;
-constexpr int handvel = 225;
-constexpr int health = 48;
 } // namespace fld
 namespace qb
 {
@@ -32,6 +30,19 @@ constexpr int cvar_set = 49;
 constexpr int find = 17;
 constexpr int dprint = 22;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_MST_Name = 21655;
+constexpr int VR_MST_Pose = 21656;
+constexpr int VR_MST_Give = 21657;
+constexpr int VR_MST_Seat = 21658;
+constexpr int VR_MST_Button = 21659;
+constexpr int VR_MST_End = 21661;
+constexpr int VR_MagSlide_TestFrame = 21662;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -40,22 +51,24 @@ namespace qc
 // vr_magslide_test.qc:38
 int VR_MST_Name (float xHand)
 {
-	QCPP_ENTERF(21655, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_MST_Name, 2);
 	int ternary;
 	// return xHand == cVR_MainHand ? "main" : "off";
 	if (xHand == G->TRUE_)
 	{
 		ternary = QSTR(53500, "main");
-		return QRET(ternary);
+		return ternary;
 	}
 	ternary = QSTR(53501, "off");
-	return QRET(ternary);
+	return ternary;
 }
 
 // vr_magslide_test.qc:44
 void VR_MST_Pose (float xTurn)
 {
-	QCPP_ENTERF(21656, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_MST_Pose, 2);
 	float side, ternary, t0, t1;
 	// float side = vr_mst_hand == cVR_MainHand ? 0.25 : -0.25;
 	if (G->vr_mst_hand == G->TRUE_)
@@ -74,13 +87,13 @@ void VR_MST_Pose (float xTurn)
 	// xTurn * 3, xTurn * 4));
 	QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(75370, "vr_mock_hand %s %g 1.3 -0.35 %g %g %g\n"), t0, side, 70.0f + t1, xTurn * 3.0f, xTurn * 4.0f));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_magslide_test.qc:52
 void VR_MST_Give (float xWid, float xClip)
 {
-	QCPP_ENTERF(21657, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_MST_Give, 6);
 	float t3;
 	int p, os;
 	// entity p = vr_mst_player;
@@ -103,17 +116,17 @@ void VR_MST_Give (float xWid, float xClip)
 		qc::VRGiveEntWeapon(p, (G->cVR_OffHand * (G->vr_mst_hand != G->cVR_OffHand)) + (G->vr_mst_hand == G->cVR_OffHand), 0.0f, 0.0f, 0.0f);
 	}
 	// p.ammo_nails = 200;
-	QSETF(p, fld::ammo_nails, 772931, 200.0f);
+	Ent (p).set (&qfields::ammo_nails, 200.0f);
 	// self = os;
 	G->self = os;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_magslide_test.qc:69
 void VR_MST_Seat ()
 {
-	QCPP_ENTERF(21658, 9);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_MST_Seat, 9);
 	float other;
 	int p, os, r;
 	// entity p = vr_mst_player;
@@ -137,18 +150,17 @@ void VR_MST_Seat ()
 	// self = os;
 	G->self = os;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_magslide_test.qc:85
 void VR_MST_Button (int xPress)
 {
-	QCPP_ENTERF(21659, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_MST_Button, 2);
 	// localcmd(sprintf("vr_mock_button %s secondary %s\n", VR_MST_Name(vr_mst_hand), xPress));
 	I(OFS_RETURN) = qc::VR_MST_Name(G->vr_mst_hand);
 	QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(75371, "vr_mock_button %s secondary %s\n"), F(OFS_RETURN), xPress));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_magslide_test.qc:92
@@ -192,7 +204,8 @@ void VR_MST_CheckSlide (int xWhat, float xFirst, float xLast, float xStepMost)
 // vr_magslide_test.qc:107
 void VR_MST_End ()
 {
-	QCPP_ENTERF(21661, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_MST_End, 2);
 	// cvar_set("vr_reload_mode_npistol", ftos(vr_mst_mode0));
 	F(OFS_PARM0) = G->vr_mst_mode0;
 	QCPP_BUILTIN(773035, 1, 23); // ftos
@@ -220,13 +233,13 @@ void VR_MST_End ()
 	// vr_mst_step = 0;
 	G->vr_mst_step = 0.0f;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_magslide_test.qc:117
 void VR_MagSlide_TestFrame ()
 {
-	QCPP_ENTERF(21662, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_MagSlide_TestFrame, 2);
 	[[maybe_unused]] float full;
 	float req, bit, ternary, s, f, eject, seat, pop, share, mode, ejectStep, seatStep, ternary_77513, ternary_77514, ternary_77515, ternary_77516, ternary_77517, ternary_77518, ternary_77519, ternary_77520, ternary_77521, along, ternary_77536, ternary_77537, hp, t0, t1, t2, t10, t11, t12;
 	int p, r, os9, os32, os15, m15;
@@ -244,7 +257,7 @@ void VR_MagSlide_TestFrame ()
 		if (!G->vr_mst_player)
 		{
 			QBUILTIN(qb::dprint, QSTR(75376, "magslide: no player\n"));
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(req == 2)
 		if (req == 2.0f)
@@ -254,7 +267,7 @@ void VR_MagSlide_TestFrame ()
 			// VR_MST_Seat();
 			qc::VR_MST_Seat();
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_Test_Begin("magslide");
 		qc::VR_Test_Begin(QSTR(75377, "magslide"));
@@ -290,7 +303,7 @@ void VR_MagSlide_TestFrame ()
 	// if(!vr_mst_step) return;
 	if (!QI(G->vr_mst_step))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// entity p = vr_mst_player;
 	p = G->vr_mst_player;
@@ -325,7 +338,7 @@ void VR_MagSlide_TestFrame ()
 		// VR_MST_End();
 		qc::VR_MST_End();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// vr_mst_turn++;
 	G->vr_mst_turn = G->vr_mst_turn + 1.0f;
@@ -371,12 +384,12 @@ void VR_MagSlide_TestFrame ()
 			// VR_MST_Pose(0);
 			qc::VR_MST_Pose(0.0f);
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(f < 12) { return; }
 		if (f < 12.0f)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(s == 6 && f == 12)
 		if ((s == 6.0f) && (f == 12.0f))
@@ -385,12 +398,12 @@ void VR_MagSlide_TestFrame ()
 			I(OFS_RETURN) = qc::VR_MST_Name(G->vr_mst_hand);
 			QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(75380, "vr_mock_hand_glide 0.6\nvr_mock_hand_to %s by 40 0 -10\n"), F(OFS_RETURN)));
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(s == 6 && f < 18) { return; }
 		if ((s == 6.0f) && (f < 18.0f))
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_MST_Button("1");
 		qc::VR_MST_Button(QSTR(54853, "1"));
@@ -435,7 +448,7 @@ void VR_MagSlide_TestFrame ()
 		// vr_mst_r0 = vr_reload_out_r;
 		G->vr_mst_r0 = G->vr_reload_out_r;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(s == 2 || s == 7 || s == 21 || s == 31 || s == 41)
 	t0 = (s == 2.0f) || (s == 7.0f);
@@ -451,7 +464,7 @@ void VR_MagSlide_TestFrame ()
 			{
 				qc::VR_MST_Pose(G->vr_mst_turn);
 			}
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_Test_Check(!VR_Reload_MagIn(p, vr_mst_hand) && VRGetEntWeaponClip(p, vr_mst_hand) == 0 && vr_reload_out_r == vr_mst_r0, sprintf(
 		t0 = !qc::VR_Reload_MagIn(p, G->vr_mst_hand) && qc::VRGetEntWeaponClip(p, G->vr_mst_hand) == 0.0f;
@@ -501,7 +514,7 @@ void VR_MagSlide_TestFrame ()
 		// vr_mst_frames = 0;
 		G->vr_mst_frames = 0.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(s == 3 || s == 8)
 	t1 = s == 8.0f;
@@ -515,7 +528,7 @@ void VR_MagSlide_TestFrame ()
 		// if(p.vr_mag_out & bit) { return; }
 		if ((float)((int)E(p)->vr_mag_out & (int)bit) != 0.0f)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_MST_CheckSlide("sliding out", 0, 1, ejectStep);
 		qc::VR_MST_CheckSlide(QSTR(75382, "sliding out"), 0.0f, 1.0f, ejectStep);
@@ -596,7 +609,7 @@ void VR_MagSlide_TestFrame ()
 		// vr_mst_frames = 0;
 		G->vr_mst_frames = 0.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(s == 4 || s == 9)
 	if ((s == 4.0f) || (s == 9.0f))
@@ -632,7 +645,7 @@ void VR_MagSlide_TestFrame ()
 		// vr_mst_seen = 0;
 		G->vr_mst_seen = 0.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(s == 5 || s == 10)
 	t1 = s == 10.0f;
@@ -644,12 +657,12 @@ void VR_MagSlide_TestFrame ()
 		if (mode == 1.0f)
 		{
 			G->vr_mst_seen = 1.0f;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(!vr_mst_seen) { return; }
 		if (!QI(G->vr_mst_seen))
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_MST_CheckSlide("seating", 1, 0, seatStep);
 		qc::VR_MST_CheckSlide(QSTR(75389, "seating"), 1.0f, 0.0f, seatStep);
@@ -661,7 +674,7 @@ void VR_MagSlide_TestFrame ()
 			// vr_mst_frames = 0;
 			G->vr_mst_frames = 0.0f;
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(vr_mst_hand == cVR_MainHand)
 		if (G->vr_mst_hand == G->TRUE_)
@@ -677,7 +690,7 @@ void VR_MagSlide_TestFrame ()
 			// vr_mst_frames = 0;
 			G->vr_mst_frames = 0.0f;
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VRGiveEntWeapon(p, vr_mst_hand, WID_FIST, 0, 0);
 		qc::VRGiveEntWeapon(p, G->vr_mst_hand, 0.0f, 0.0f, 0.0f);
@@ -692,7 +705,7 @@ void VR_MagSlide_TestFrame ()
 		// vector w9 = '0 0 -1';
 		w9 = glm::vec3(0.0f, 0.0f, -1.0f);
 		// p.handvel = '0 0 40';
-		QSETV3(p, fld::handvel, 773532, glm::vec3(0.0f, 0.0f, 40.0f));
+		Ent (p).set (&qfields::handvel, glm::vec3(0.0f, 0.0f, 40.0f));
 		// vector v9 = VR_Reload_MagOutVel(p, cVR_MainHand, w9);
 		v9 = qc::VR_Reload_MagOutVel(p, G->TRUE_, w9);
 		// VR_Test_Check(v9 * w9 > vlen(v9 - w9 * pop) && vlen(v9 - w9 * pop) <= pop * vr_reload_out_hand_most + 0.01, sprintf(
@@ -704,7 +717,7 @@ void VR_MagSlide_TestFrame ()
 		QBUILTIN(qb::sprintf, QSTR(75392, "the hand fast against it: %.0f u/s still along the grip, the..."), t1, F(OFS_RETURN), G->vr_reload_out_hand_most);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// p.handvel = '0 0 -40';
-		QSETV3(p, fld::handvel, 773564, glm::vec3(0.0f, 0.0f, -40.0f));
+		Ent (p).set (&qfields::handvel, glm::vec3(0.0f, 0.0f, -40.0f));
 		// v9 = VR_Reload_MagOutVel(p, cVR_MainHand, w9);
 		v9 = qc::VR_Reload_MagOutVel(p, G->TRUE_, w9);
 		// VR_Test_Check(v9 * w9 > pop, sprintf("the hand fast with it: %.0f u/s along the grip", v9 * w9));
@@ -712,7 +725,7 @@ void VR_MagSlide_TestFrame ()
 		QBUILTIN(qb::sprintf, QSTR(75393, "the hand fast with it: %.0f u/s along the grip"), qdot(v9, w9));
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// p.handvel = hv;
-		QSETV3(p, fld::handvel, 773580, hv);
+		Ent (p).set (&qfields::handvel, hv);
 		// self = os9;
 		G->self = os9;
 		// vr_mst_step = 11;
@@ -720,7 +733,7 @@ void VR_MagSlide_TestFrame ()
 		// vr_mst_frames = 0;
 		G->vr_mst_frames = 0.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(s == 22)
 	if (s == 22.0f)
@@ -729,12 +742,12 @@ void VR_MagSlide_TestFrame ()
 		if ((mode == 2.0f) && (!G->vr_mst_seen))
 		{
 			G->vr_mst_seen = 1.0f;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(!vr_mst_seen) { return; }
 		if (!QI(G->vr_mst_seen))
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VRGiveEntWeapon(p, vr_mst_hand, WID_FIST, 0, 0);
 		qc::VRGiveEntWeapon(p, G->vr_mst_hand, 0.0f, 0.0f, 0.0f);
@@ -743,7 +756,7 @@ void VR_MagSlide_TestFrame ()
 		// vr_mst_frames = 0;
 		G->vr_mst_frames = 0.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(s == 23)
 	if (s == 23.0f)
@@ -751,7 +764,7 @@ void VR_MagSlide_TestFrame ()
 		// if(f < 3) { return; }
 		if (f < 3.0f)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_Test_Check(!(p.vr_mag_out & bit) && vr_reload_out_r != vr_mst_r0 && vr_reload_out_r.vr_ammo_count == 12 && mode == 0, sprintf(
 		t1 = G->vr_reload_out_r != G->vr_mst_r0;
@@ -770,7 +783,7 @@ void VR_MagSlide_TestFrame ()
 		// vr_mst_frames = 0;
 		G->vr_mst_frames = 0.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(s == 32)
 	if (s == 32.0f)
@@ -779,12 +792,12 @@ void VR_MagSlide_TestFrame ()
 		if ((mode == 2.0f) && (!G->vr_mst_seen))
 		{
 			G->vr_mst_seen = 1.0f;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(!vr_mst_seen) { return; }
 		if (!QI(G->vr_mst_seen))
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// entity os32 = self;
 		os32 = G->self;
@@ -793,11 +806,11 @@ void VR_MagSlide_TestFrame ()
 		// float hp = p.health;
 		hp = E(p)->health;
 		// p.health = -1;
-		QSETF(p, fld::health, 773644, -1.0f);
+		Ent (p).set (&qfields::health, -1.0f);
 		// VR_Reload_MagOutFrame();
 		qc::VR_Reload_MagOutFrame();
 		// p.health = hp;
-		QSETF(p, fld::health, 773647, hp);
+		Ent (p).set (&qfields::health, hp);
 		// self = os32;
 		G->self = os32;
 		// VR_Test_Check(!(p.vr_mag_out & bit) && vr_reload_out_r != vr_mst_r0 && vr_reload_out_r.vr_ammo_count == 12, sprintf(
@@ -816,7 +829,7 @@ void VR_MagSlide_TestFrame ()
 		// vr_mst_frames = 0;
 		G->vr_mst_frames = 0.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(s == 33)
 	if (s == 33.0f)
@@ -824,7 +837,7 @@ void VR_MagSlide_TestFrame ()
 		// if(f < 3) { return; }
 		if (f < 3.0f)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_Test_Check(mode == 0, sprintf("nothing drawn sliding after (the client's mode %g)", mode));
 		t0 = mode == 0.0f;
@@ -835,7 +848,7 @@ void VR_MagSlide_TestFrame ()
 		// vr_mst_frames = 0;
 		G->vr_mst_frames = 0.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(s == 42)
 	if (s == 42.0f)
@@ -844,12 +857,12 @@ void VR_MagSlide_TestFrame ()
 		if ((mode == 2.0f) && (!G->vr_mst_seen))
 		{
 			G->vr_mst_seen = 1.0f;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(!vr_mst_seen) { return; }
 		if (!QI(G->vr_mst_seen))
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_MST_Seat();
 		qc::VR_MST_Seat();
@@ -878,7 +891,7 @@ void VR_MagSlide_TestFrame ()
 		// vr_mst_seen = 0;
 		G->vr_mst_seen = 0.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(s == 43)
 	if (s == 43.0f)
@@ -888,17 +901,17 @@ void VR_MagSlide_TestFrame ()
 		{
 			G->vr_mst_seen = 1.0f;
 			qc::VRGiveEntWeapon(p, G->vr_mst_hand, 0.0f, 0.0f, 0.0f);
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(!vr_mst_seen) { return; }
 		if (!QI(G->vr_mst_seen))
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(f < 4) { return; }
 		if (f < 4.0f)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_Test_Check(mode == 0, sprintf("the gun gone mid-seat: nothing drawn sliding (the client's mode %g)", mode));
 		t0 = mode == 0.0f;
@@ -909,7 +922,7 @@ void VR_MagSlide_TestFrame ()
 		// vr_mst_frames = 0;
 		G->vr_mst_frames = 0.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(s == 15)
 	if (s == 15.0f)
@@ -924,12 +937,12 @@ void VR_MagSlide_TestFrame ()
 			// VR_MST_Pose(0);
 			qc::VR_MST_Pose(0.0f);
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(f < 12) { return; }
 		if (f < 12.0f)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// entity os15 = self;
 		os15 = G->self;
@@ -964,7 +977,7 @@ void VR_MagSlide_TestFrame ()
 		// vr_mst_seen = 0;
 		G->vr_mst_seen = 0.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(s == 16)
 	if (s == 16.0f)
@@ -975,12 +988,12 @@ void VR_MagSlide_TestFrame ()
 		if (mode == 1.0f)
 		{
 			G->vr_mst_seen = 1.0f;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(!vr_mst_seen) { return; }
 		if (!QI(G->vr_mst_seen))
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_MST_CheckSlide("the nailgun seating", 1, 0, 2.5 / (72 * cvar_hget(cvarh_vr_reload_mag_seat_time)));
 		t10 = 72.0f * qbi::cvar_hget(G->cvarh_vr_reload_mag_seat_time);
@@ -994,7 +1007,7 @@ void VR_MagSlide_TestFrame ()
 		// vr_mst_frames = 0;
 		G->vr_mst_frames = 0.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(s == 17)
 	if (s == 17.0f)
@@ -1003,7 +1016,7 @@ void VR_MagSlide_TestFrame ()
 		t10 = qc::VR_Reload_MagIn(p, G->vr_mst_hand) != 0.0f;
 		if (QI(t10))
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_Test_Check(!p.vr_mag_out && vr_reload_out_r == vr_mst_r0 && f < 10, sprintf("the nailgun's button: free at once as ever, no slide (out bits %g)", p.vr_mag_ou
 		t10 = (!E(p)->vr_mag_out) && (G->vr_reload_out_r == G->vr_mst_r0);
@@ -1017,7 +1030,7 @@ void VR_MagSlide_TestFrame ()
 		// vr_mst_frames = 0;
 		G->vr_mst_frames = 0.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(s == 18)
 	if (s == 18.0f)
@@ -1030,12 +1043,12 @@ void VR_MagSlide_TestFrame ()
 			// VR_MST_Give(WID_NAILPISTOL, 12);
 			qc::VR_MST_Give(29.0f, 12.0f);
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(f < 12) { return; }
 		if (f < 12.0f)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_MST_Button("1");
 		qc::VR_MST_Button(QSTR(54853, "1"));
@@ -1046,7 +1059,7 @@ void VR_MagSlide_TestFrame ()
 		// vr_mst_frames = 0;
 		G->vr_mst_frames = 0.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(s == 19)
 	if (s == 19.0f)
@@ -1055,7 +1068,7 @@ void VR_MagSlide_TestFrame ()
 		t10 = qc::VR_Reload_MagIn(p, G->vr_mst_hand) != 0.0f;
 		if (QI(t10))
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_Test_Check(!p.vr_mag_out && vr_reload_out_r != vr_mst_r0 && vr_reload_out_r.vr_ammo_count == 12 && fabs(vr_reload_out_vel * vr_reload_out_way - pop) < 1 + vl
 		t11 = G->vr_reload_out_r != G->vr_mst_r0;
@@ -1086,7 +1099,7 @@ void VR_MagSlide_TestFrame ()
 		// vr_mst_seen = 0;
 		G->vr_mst_seen = 0.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(s == 20)
 	if (s == 20.0f)
@@ -1099,7 +1112,7 @@ void VR_MagSlide_TestFrame ()
 		// if(f < 6) { return; }
 		if (f < 6.0f)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_Test_Check(!vr_mst_seen && VR_Reload_MagIn(p, vr_mst_hand), "Seat Time 0: home at once, no slide");
 		t10 = !G->vr_mst_seen;
@@ -1115,10 +1128,9 @@ void VR_MagSlide_TestFrame ()
 		// VR_MST_End();
 		qc::VR_MST_End();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

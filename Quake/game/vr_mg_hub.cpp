@@ -7,6 +7,7 @@
 #include "decls/items.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -16,29 +17,8 @@ namespace g
 namespace fld
 {
 constexpr int netname = 74;
-constexpr int solid = 9;
-constexpr int model = 29;
-constexpr int spawnflags = 89;
-constexpr int noise = 101;
-constexpr int handtouch = 120;
-constexpr int MG1_electrode_pressed = 1988;
-constexpr int touch = 42;
-constexpr int vr_wpntouch = 121;
 constexpr int classname = 28;
-constexpr int think = 44;
-constexpr int nextthink = 46;
 constexpr int targetname = 91;
-constexpr int movedir = 96;
-constexpr int pos1 = 530;
-constexpr int pos2 = 533;
-constexpr int state = 529;
-constexpr int speed = 470;
-constexpr int noise1 = 102;
-constexpr int noise2 = 103;
-constexpr int use = 43;
-constexpr int MG1_rune_locked = 1987;
-constexpr int carry_use = 1104;
-constexpr int alpha = 662;
 } // namespace fld
 namespace qb
 {
@@ -49,6 +29,30 @@ constexpr int precache_model = 19;
 constexpr int setmodel = 4;
 constexpr int setsize = 5;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int MG1_Campaign = 1819;
+constexpr int MG1_Hub = 1820;
+constexpr int MG1_LastRune = 1821;
+constexpr int MG1_ClearLastRune = 1822;
+constexpr int MG1_ReturnSpawn = 1823;
+constexpr int info_player_start_hub = 1824;
+constexpr int hub_trigger_changelevel = 1825;
+constexpr int MG1_sigil_touch = 1826;
+constexpr int MG1_item_sigil = 1827;
+constexpr int MG1_ElectrodePressed = 1828;
+constexpr int mge2m2_electrode_target = 1829;
+constexpr int mge2m2_electrode_button = 1830;
+constexpr int mge2m2_rune_egg_opener_use = 1831;
+constexpr int mge2m2_rune_egg_opener = 1832;
+constexpr int mge2m2_rune_pickup_fixer_use = 1833;
+constexpr int mge2m2_rune_pickup_fixer = 1834;
+constexpr int misc_rune_indicator_use = 1835;
+constexpr int misc_rune_indicator = 1836;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -57,16 +61,18 @@ namespace qc
 // vr_mg_hub.qc:23
 float MG1_Campaign ()
 {
-	QCPP_ENTERF(1819, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MG1_Campaign, 2);
 	// float() MG1_Campaign = { return cvar_hget(cvarh_vr_campaign) == VR_CAMPAIGN_MG1; };
 	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_campaign);
-	return QRET(F(OFS_RETURN) == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	return F(OFS_RETURN) == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
 }
 
 // vr_mg_hub.qc:24
 float MG1_Hub ()
 {
-	QCPP_ENTERF(1820, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MG1_Hub, 1);
 	float t0, t1;
 	// float() MG1_Hub = { return MG1_Campaign() && world.worldtype == 3; };
 	t0 = qc::MG1_Campaign();
@@ -75,32 +81,34 @@ float MG1_Hub ()
 	{
 		t1 = E(G->world)->worldtype == 3.0f;
 	}
-	return QRET(t0 && t1);
+	return t0 && t1;
 }
 
 // vr_mg_hub.qc:25
 float MG1_LastRune ()
 {
-	QCPP_ENTERF(1821, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MG1_LastRune, 2);
 	float t0;
 	// float() MG1_LastRune = { return floor(serverflags / 64) & 31; };
 	t0 = (float)((int)qbi::floor(G->serverflags / 64.0f) & (int)31.0f);
-	return QRET(t0);
+	return t0;
 }
 
 // vr_mg_hub.qc:26
 void MG1_ClearLastRune ()
 {
-	QCPP_ENTERF(1822, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MG1_ClearLastRune, 3);
 	// void() MG1_ClearLastRune = { serverflags = serverflags - (serverflags & 1984); };
 	G->serverflags = G->serverflags - (float)((int)G->serverflags & (int)1984.0f);
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_hub.qc:27
 int MG1_ReturnSpawn ()
 {
-	QCPP_ENTERF(1823, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MG1_ReturnSpawn, 1);
 	float rune, t0;
 	int name, spot;
 	// float rune = MG1_LastRune();
@@ -109,7 +117,7 @@ int MG1_ReturnSpawn ()
 	t0 = !qc::MG1_Campaign();
 	if (t0 || (!rune))
 	{
-		return QRET(G->world);
+		return G->world;
 	}
 	// string name = "";
 	name = QSTR(53425, "");
@@ -140,26 +148,27 @@ int MG1_ReturnSpawn ()
 	// while(spot) {
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!spot) break;
 		// if(spot.classname == "info_player_start_hub") { MG1_ClearLastRune(); return spot; }
 		if (QCPP_SEQ(E(spot)->classname, QSTR(55522, "info_player_start_hub")))
 		{
 			qc::MG1_ClearLastRune();
-			return QRET(spot);
+			return spot;
 		}
 		// spot = find(spot, netname, name);
 		spot = QBUILTINI(qb::find, spot, fld::netname, name);
 	}
 	// }
 	// return world;
-	return QRET(G->world);
+	return G->world;
 }
 
 // vr_mg_hub.qc:40
 void info_player_start_hub ()
 {
-	QCPP_ENTERF(1824, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::info_player_start_hub, 1);
 	float t0;
 	// void() info_player_start_hub = { if(!MG1_Campaign()) remove(self); };
 	t0 = qc::MG1_Campaign();
@@ -167,7 +176,6 @@ void info_player_start_hub ()
 	{
 		QBUILTIN(qb::remove, G->self);
 	}
-	QCPP_LEAVE(); return;
 }
 
 /*QUAKED hub_trigger_changelevel (0 .5 .8) ?
@@ -176,23 +184,24 @@ Machine-specific authored progression.
 // vr_mg_hub.qc:44
 void hub_trigger_changelevel ()
 {
-	QCPP_ENTERF(1825, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::hub_trigger_changelevel, 1);
 	// if(!MG1_Campaign() || (serverflags & 31) != 31) { remove(self); return; }
 	if (!qc::MG1_Campaign() || (float)((int)G->serverflags & (int)31.0f) != 31.0f)
 	{
 		QBUILTIN(qb::remove, G->self);
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// trigger_changelevel();
 	qc::trigger_changelevel();
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_hub.qc:48
 void MG1_sigil_touch ()
 {
-	QCPP_ENTERF(1826, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MG1_sigil_touch, 3);
 	float t1 = F(80529); // (read before written on a path: the VM's slot)
 	float rune;
 	int t0;
@@ -211,7 +220,7 @@ void MG1_sigil_touch ()
 	}
 	if (QF(t0) || t1)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// VRItemPickupHaptic(other);
 	qc::VRItemPickupHaptic(G->other);
@@ -222,8 +231,8 @@ void MG1_sigil_touch ()
 	// stuffcmd(other, "bf\n");
 	qc::stuffcmd(G->other, QSTR(53897, "bf\n"));
 	// self.solid = SOLID_NOT; self.model = string_null;
-	QSETF(G->self, fld::solid, 151543, 0.0f);
-	QSETI(G->self, fld::model, 151545, G->string_null);
+	game::self ().set (&qfields::solid, 0.0f);
+	game::self ().set (&qfields::model, G->string_null);
 	// MGH_RuneHunger();
 	qc::MGH_RuneHunger();
 	// float rune = self.spawnflags & 31;
@@ -234,20 +243,21 @@ void MG1_sigil_touch ()
 	G->activator = G->other;
 	qc::SUB_UseTargets();
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_hub.qc:60
 void MG1_item_sigil ()
 {
-	QCPP_ENTERF(1827, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MG1_item_sigil, 2);
+	const Ent self = game::self ();
 	float t1 = F(80529); // (read before written on a path: the VM's slot)
 	float bit, i, t0;
 	int mdl, ternary, ternary_77503, ternary_77504, ternary_77505, ternary_77506, ternary_77507, ternary_77508, ternary_77509, ternary_77510, ternary_77511;
 	// if(!self.spawnflags) self.spawnflags = 1;
-	if (!QI(E(G->self)->spawnflags))
+	if (!QI(self->spawnflags))
 	{
-		QSETF(G->self, fld::spawnflags, 151558, 1.0f);
+		self.set (&qfields::spawnflags, 1.0f);
 	}
 	// float bit = 1; float i = 1;
 	bit = 1.0f;
@@ -255,21 +265,21 @@ void MG1_item_sigil ()
 	// while(i < 6 && !(self.spawnflags & bit)) { bit *= 2; i++; }
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		t0 = i < 6.0f;
 		if (QI(t0))
 		{
-			t1 = !(float)((int)E(G->self)->spawnflags & (int)bit);
+			t1 = !(float)((int)self->spawnflags & (int)bit);
 		}
 		if (!(t0 && t1)) break;
 		bit = bit * 2.0f;
 		i = i + 1.0f;
 	}
 	// self.spawnflags = bit;
-	QSETF(G->self, fld::spawnflags, 151572, bit);
+	self.set (&qfields::spawnflags, bit);
 	// precache_sound("misc/runekey.wav"); self.noise = "misc/runekey.wav";
 	QBUILTIN(qb::precache_sound, QSTR(53968, "misc/runekey.wav"));
-	QSETI(G->self, fld::noise, 151576, QSTR(53968, "misc/runekey.wav"));
+	self.set (&qfields::noise, QSTR(53968, "misc/runekey.wav"));
 	// string mdl = i == 1 ? "progs/mg1_rune1.mdl" : i == 2 ? "progs/mg1_rune2.mdl" : i == 3 ? "progs/mg1_rune3.mdl" : i == 4 ? "progs/mg1_rune4.mdl" : i == 5 ? "progs
 	if (i == 1.0f)
 	{
@@ -356,48 +366,48 @@ void MG1_item_sigil ()
 		}
 		ternary_77507 = ternary_77508;
 	}
-	QSETI(G->self, fld::netname, 151634, ternary_77507);
+	self.set (&qfields::netname, ternary_77507);
 	// self.handtouch = MG1_sigil_touch;
-	QSETI(G->self, fld::handtouch, 151636, G->MG1_sigil_touch);
+	self.set (&qfields::handtouch, G->MG1_sigil_touch);
 	// setsize(self, '-16 -16 -24', '16 16 32'); StartItem();
 	QBUILTIN(qb::setsize, G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 32.0f));
 	qc::StartItem();
 	// VR_PickupObj_Mark(QVR_PICKUPOBJ_HOLSTER);
 	qc::VR_PickupObj_Mark(G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_hub.qc:74
 void MG1_ElectrodePressed ()
 {
-	QCPP_ENTERF(1828, 12);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MG1_ElectrodePressed, 12);
+	const Ent self = game::self ();
 	int t;
 	// self.MG1_electrode_pressed = TRUE;
-	QSETF(G->self, fld::MG1_electrode_pressed, 151646, G->TRUE_);
+	self.set (&qfields::MG1_electrode_pressed, G->TRUE_);
 	// self.touch = SUB_Null; self.handtouch = SUB_Null; self.vr_wpntouch = SUB_Null;
-	QSETI(G->self, fld::touch, 151648, G->SUB_Null);
-	QSETI(G->self, fld::handtouch, 151650, G->SUB_Null);
-	QSETI(G->self, fld::vr_wpntouch, 151652, G->SUB_Null);
+	self.set (&qfields::touch, G->SUB_Null);
+	self.set (&qfields::handtouch, G->SUB_Null);
+	self.set (&qfields::vr_wpntouch, G->SUB_Null);
 	// entity t = find(world, classname, "mge2m2_electrode_target");
 	t = QBUILTINI(qb::find, G->world, fld::classname, QSTR(55535, "mge2m2_electrode_target"));
 	// while(t) {
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!t) break;
 		// if(t.cnt == self.cnt) { t.think = SUB_Remove; t.nextthink = time + 0.1; }
-		if (E(t)->cnt == E(G->self)->cnt)
+		if (E(t)->cnt == self->cnt)
 		{
-			QSETI(t, fld::think, 151664, G->SUB_Remove);
-			QSETF(t, fld::nextthink, 151667, G->time + 0.100000001f);
+			Ent (t).set (&qfields::think, G->SUB_Remove);
+			Ent (t).set (&qfields::nextthink, G->time + 0.100000001f);
 		}
 		// t = find(t, classname, "mge2m2_electrode_target");
 		t = QBUILTINI(qb::find, t, fld::classname, QSTR(55535, "mge2m2_electrode_target"));
 	}
 	// }
 	// };
-	QCPP_LEAVE(); return;
 }
 
 /*QUAKED mge2m2_electrode_target (0 .5 .8) ?
@@ -406,7 +416,8 @@ Machine-specific authored progression.
 // vr_mg_hub.qc:86
 void mge2m2_electrode_target ()
 {
-	QCPP_ENTERF(1829, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::mge2m2_electrode_target, 1);
 	float t0;
 	// void() mge2m2_electrode_target = { if(!MG1_Campaign()) remove(self); };
 	t0 = qc::MG1_Campaign();
@@ -414,7 +425,6 @@ void mge2m2_electrode_target ()
 	{
 		QBUILTIN(qb::remove, G->self);
 	}
-	QCPP_LEAVE(); return;
 }
 
 /*QUAKED mge2m2_electrode_button (0 .5 .8) ?
@@ -423,23 +433,24 @@ Machine-specific authored progression.
 // vr_mg_hub.qc:90
 void mge2m2_electrode_button ()
 {
-	QCPP_ENTERF(1830, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::mge2m2_electrode_button, 1);
 	float t0;
 	// void() mge2m2_electrode_button = { if(!MG1_Campaign()) { remove(self); return; } func_button(); };
 	t0 = qc::MG1_Campaign();
 	if (!QI(t0))
 	{
 		QBUILTIN(qb::remove, G->self);
-		QCPP_LEAVE(); return;
+		return;
 	}
 	qc::func_button();
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_hub.qc:91
 void mge2m2_rune_egg_opener_use ()
 {
-	QCPP_ENTERF(1831, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::mge2m2_rune_egg_opener_use, 5);
 	int t1 = I(80529); // (read before written on a path: the VM's slot)
 	int caller, t, t0;
 	// entity caller = self;
@@ -449,7 +460,7 @@ void mge2m2_rune_egg_opener_use ()
 	// while(t) {
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!t) break;
 		// if(t.classname == "door" && t.use == door_use) {
 		t0 = QI(QCPP_SEQ(E(t)->classname, QSTR(55536, "door")));
@@ -461,15 +472,15 @@ void mge2m2_rune_egg_opener_use ()
 		{
 			// self = t; self.movedir = self.dest2; self.pos1 = self.origin;
 			G->self = t;
-			QSETV3(G->self, fld::movedir, 151706, E(G->self)->dest2);
-			QSETV3(G->self, fld::pos1, 151709, E(G->self)->origin);
+			game::self ().set (&qfields::movedir, E(G->self)->dest2);
+			game::self ().set (&qfields::pos1, E(G->self)->origin);
 			// self.pos2 = self.pos1 + self.movedir; self.state = STATE_BOTTOM; self.speed = 500;
-			QSETV3(G->self, fld::pos2, 151714, E(G->self)->pos1 + E(G->self)->movedir);
-			QSETF(G->self, fld::state, 151716, G->TRUE_);
-			QSETF(G->self, fld::speed, 151718, 500.0f);
+			game::self ().set (&qfields::pos2, E(G->self)->pos1 + E(G->self)->movedir);
+			game::self ().set (&qfields::state, G->TRUE_);
+			game::self ().set (&qfields::speed, 500.0f);
 			// self.noise1 = "doors/drclos4.wav"; self.noise2 = "doors/doormv1.wav";
-			QSETI(G->self, fld::noise1, 151720, QSTR(55537, "doors/drclos4.wav"));
-			QSETI(G->self, fld::noise2, 151722, QSTR(55538, "doors/doormv1.wav"));
+			game::self ().set (&qfields::noise1, QSTR(55537, "doors/drclos4.wav"));
+			game::self ().set (&qfields::noise2, QSTR(55538, "doors/doormv1.wav"));
 			// door_go_up();
 			qc::door_go_up();
 		}
@@ -480,7 +491,6 @@ void mge2m2_rune_egg_opener_use ()
 	// self = caller;
 	G->self = caller;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 /*QUAKED mge2m2_rune_egg_opener (0 .5 .8) ?
@@ -489,46 +499,48 @@ Machine-specific authored progression.
 // vr_mg_hub.qc:108
 void mge2m2_rune_egg_opener ()
 {
-	QCPP_ENTERF(1832, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::mge2m2_rune_egg_opener, 1);
+	const Ent self = game::self ();
 	float t0;
 	// void() mge2m2_rune_egg_opener = { if(!MG1_Campaign()) { remove(self); return; } self.use = mge2m2_rune_egg_opener_use; };
 	t0 = qc::MG1_Campaign();
 	if (!QI(t0))
 	{
 		QBUILTIN(qb::remove, G->self);
-		QCPP_LEAVE(); return;
+		return;
 	}
-	QSETI(G->self, fld::use, 151739, G->mge2m2_rune_egg_opener_use);
-	QCPP_LEAVE(); return;
+	self.set (&qfields::use, G->mge2m2_rune_egg_opener_use);
 }
 
 // vr_mg_hub.qc:109
 void mge2m2_rune_pickup_fixer_use ()
 {
-	QCPP_ENTERF(1833, 8);
+	QCPP_VM ();
+	const FnFrame frame (fnum::mge2m2_rune_pickup_fixer_use, 8);
+	const Ent self = game::self ();
 	float locked;
 	int rune;
 	// float locked = !self.state;
-	locked = !E(G->self)->state;
+	locked = !self->state;
 	// self.state = 1;
-	QSETF(G->self, fld::state, 151744, 1.0f);
+	self.set (&qfields::state, 1.0f);
 	// entity rune = find(world, classname, "item_sigil");
 	rune = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53882, "item_sigil"));
 	// while(rune) {
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!rune) break;
 		// rune.MG1_rune_locked = locked;
-		QSETF(rune, fld::MG1_rune_locked, 151752, locked);
+		Ent (rune).set (&qfields::MG1_rune_locked, locked);
 		// rune.carry_use = MG1_sigil_touch;
-		QSETI(rune, fld::carry_use, 151754, G->MG1_sigil_touch);
+		Ent (rune).set (&qfields::carry_use, G->MG1_sigil_touch);
 		// rune = find(rune, classname, "item_sigil");
 		rune = QBUILTINI(qb::find, rune, fld::classname, QSTR(53882, "item_sigil"));
 	}
 	// }
 	// };
-	QCPP_LEAVE(); return;
 }
 
 /*QUAKED mge2m2_rune_pickup_fixer (0 .5 .8) ?
@@ -537,39 +549,42 @@ Machine-specific authored progression.
 // vr_mg_hub.qc:123
 void mge2m2_rune_pickup_fixer ()
 {
-	QCPP_ENTERF(1834, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::mge2m2_rune_pickup_fixer, 1);
+	const Ent self = game::self ();
 	float t0;
 	// if(!MG1_Campaign()) { remove(self); return; }
 	t0 = qc::MG1_Campaign();
 	if (!QI(t0))
 	{
 		QBUILTIN(qb::remove, G->self);
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.use = mge2m2_rune_pickup_fixer_use; self.think = mge2m2_rune_pickup_fixer_use; self.nextthink = time + 0.8;
-	QSETI(G->self, fld::use, 151769, G->mge2m2_rune_pickup_fixer_use);
-	QSETI(G->self, fld::think, 151771, G->mge2m2_rune_pickup_fixer_use);
-	QSETF(G->self, fld::nextthink, 151774, G->time + 0.800000012f);
+	self.set (&qfields::use, G->mge2m2_rune_pickup_fixer_use);
+	self.set (&qfields::think, G->mge2m2_rune_pickup_fixer_use);
+	self.set (&qfields::nextthink, G->time + 0.800000012f);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_hub.qc:132
 void misc_rune_indicator_use ()
 {
-	QCPP_ENTERF(1835, 3);
+	const FnFrame frame (fnum::misc_rune_indicator_use, 3);
+	const Ent self = game::self ();
 	// self.alpha = 1.0;
-	QSETF(G->self, fld::alpha, 151777, 1.0f);
+	self.set (&qfields::alpha, 1.0f);
 	// SUB_UseTargets();
 	qc::SUB_UseTargets();
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_hub.qc:138
 void misc_rune_indicator ()
 {
-	QCPP_ENTERF(1836, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::misc_rune_indicator, 1);
+	const Ent self = game::self ();
 	float active, ternary, t0;
 	int mdl;
 	// if(!MG1_Campaign()) { remove(self); return; }
@@ -577,10 +592,10 @@ void misc_rune_indicator ()
 	if (!QI(t0))
 	{
 		QBUILTIN(qb::remove, G->self);
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// float active = self.spawnflags & MG1_RUNE_INDICATOR_ACTIVE ? TRUE : FALSE;
-	if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
 	{
 		ternary = G->TRUE_;
 	}
@@ -590,63 +605,63 @@ void misc_rune_indicator ()
 	}
 	active = ternary;
 	// self.spawnflags = self.spawnflags - (self.spawnflags & MG1_RUNE_INDICATOR_ACTIVE);
-	t0 = E(G->self)->spawnflags - (float)((int)E(G->self)->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
-	QSETF(G->self, fld::spawnflags, 151799, t0);
+	t0 = self->spawnflags - (float)((int)self->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
+	self.set (&qfields::spawnflags, t0);
 	// if (!self.spawnflags)
-	if (!QI(E(G->self)->spawnflags))
+	if (!QI(self->spawnflags))
 	{
 		// self.spawnflags|= 1;
-		QSETF(G->self, fld::spawnflags, 151805, (float)((int)E(G->self)->spawnflags | (int)1.0f));
+		self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)1.0f));
 	}
 	// self.spawnflags &= 63;
-	QSETF(G->self, fld::spawnflags, 151809, (float)((int)E(G->self)->spawnflags & (int)63.0f));
+	self.set (&qfields::spawnflags, (float)((int)self->spawnflags & (int)63.0f));
 	// string mdl = string_null;
 	mdl = G->string_null;
 	// if (self.spawnflags & 1)
-	if ((float)((int)E(G->self)->spawnflags & (int)1.0f) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)1.0f) != 0.0f)
 	{
 		// self.spawnflags = 1;
-		QSETF(G->self, fld::spawnflags, 151816, 1.0f);
+		self.set (&qfields::spawnflags, 1.0f);
 		// mdl = "progs/mg1_rune1.mdl";
 		mdl = QSTR(55523, "progs/mg1_rune1.mdl");
 		// else if (self.spawnflags & 2)
 	}
-	else if ((float)((int)E(G->self)->spawnflags & (int)2.0f) != 0.0f)
+	else if ((float)((int)self->spawnflags & (int)2.0f) != 0.0f)
 	{
 		// self.spawnflags = 2;
-		QSETF(G->self, fld::spawnflags, 151824, 2.0f);
+		self.set (&qfields::spawnflags, 2.0f);
 		// mdl = "progs/mg1_rune2.mdl";
 		mdl = QSTR(55524, "progs/mg1_rune2.mdl");
 		// else if (self.spawnflags & 4)
 	}
-	else if ((float)((int)E(G->self)->spawnflags & (int)4.0f) != 0.0f)
+	else if ((float)((int)self->spawnflags & (int)4.0f) != 0.0f)
 	{
 		// self.spawnflags = 4;
-		QSETF(G->self, fld::spawnflags, 151832, 4.0f);
+		self.set (&qfields::spawnflags, 4.0f);
 		// mdl = "progs/mg1_rune3.mdl";
 		mdl = QSTR(55525, "progs/mg1_rune3.mdl");
 		// else if (self.spawnflags & 8)
 	}
-	else if ((float)((int)E(G->self)->spawnflags & (int)8.0f) != 0.0f)
+	else if ((float)((int)self->spawnflags & (int)8.0f) != 0.0f)
 	{
 		// self.spawnflags = 8;
-		QSETF(G->self, fld::spawnflags, 151840, 8.0f);
+		self.set (&qfields::spawnflags, 8.0f);
 		// mdl = "progs/mg1_rune4.mdl";
 		mdl = QSTR(55526, "progs/mg1_rune4.mdl");
 		// else if (self.spawnflags & 16)
 	}
-	else if ((float)((int)E(G->self)->spawnflags & (int)16.0f) != 0.0f)
+	else if ((float)((int)self->spawnflags & (int)16.0f) != 0.0f)
 	{
 		// self.spawnflags = 16;
-		QSETF(G->self, fld::spawnflags, 151848, 16.0f);
+		self.set (&qfields::spawnflags, 16.0f);
 		// mdl = "progs/mg1_rune5.mdl";
 		mdl = QSTR(55527, "progs/mg1_rune5.mdl");
 		// else if (self.spawnflags & 32)
 	}
-	else if ((float)((int)E(G->self)->spawnflags & (int)32.0f) != 0.0f)
+	else if ((float)((int)self->spawnflags & (int)32.0f) != 0.0f)
 	{
 		// self.spawnflags = 32;
-		QSETF(G->self, fld::spawnflags, 151856, 32.0f);
+		self.set (&qfields::spawnflags, 32.0f);
 		// mdl = "progs/mg1_rune6.mdl";
 		mdl = QSTR(55528, "progs/mg1_rune6.mdl");
 	}
@@ -655,21 +670,20 @@ void misc_rune_indicator ()
 	// setmodel (self, mdl);
 	QBUILTIN(qb::setmodel, G->self, mdl);
 	// self.use = misc_rune_indicator_use;
-	QSETI(G->self, fld::use, 151864, G->misc_rune_indicator_use);
+	self.set (&qfields::use, G->misc_rune_indicator_use);
 	// if(((self.spawnflags & serverflags) == self.spawnflags) || active )
-	if (((float)((int)E(G->self)->spawnflags & (int)G->serverflags) == E(G->self)->spawnflags) || active)
+	if (((float)((int)self->spawnflags & (int)G->serverflags) == self->spawnflags) || active)
 	{
 		// self.think = SUB_UseTargets;
-		QSETI(G->self, fld::think, 151872, G->SUB_UseTargets);
+		self.set (&qfields::think, G->SUB_UseTargets);
 		// self.nextthink = time + 0.2;
-		QSETF(G->self, fld::nextthink, 151875, G->time + 0.200000003f);
+		self.set (&qfields::nextthink, G->time + 0.200000003f);
 		// }
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.alpha = 0.2;
-	QSETF(G->self, fld::alpha, 151878, 0.200000003f);
+	self.set (&qfields::alpha, 0.200000003f);
 	// }
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

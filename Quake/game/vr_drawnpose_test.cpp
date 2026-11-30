@@ -7,6 +7,7 @@
 #include "decls/vr_armedgrunt_play.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -17,8 +18,6 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int flags = 76;
-constexpr int health = 48;
 } // namespace fld
 namespace qb
 {
@@ -30,6 +29,16 @@ constexpr int makevectors = 2;
 constexpr int ragdollshovetopple = 161;
 constexpr int cvar_set = 49;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_DPT_Wid = 21264;
+constexpr int VR_DPT_Measure = 21265;
+constexpr int VR_DPT_Pellet = 21266;
+constexpr int VR_DPT_Frame = 21267;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -38,25 +47,26 @@ namespace qc
 // vr_drawnpose_test.qc:18
 float VR_DPT_Wid (float k)
 {
-	QCPP_ENTERF(21264, 2);
+	const FnFrame frame (fnum::VR_DPT_Wid, 2);
 	// if(k == 0) { return WID_NAILPISTOL; }
 	if (k == 0.0f)
 	{
-		return QRET(29.0f);
+		return 29.0f;
 	}
 	// if(k == 1) { return WID_SHOTGUN; }
 	if (k == 1.0f)
 	{
-		return QRET(4.0f);
+		return 4.0f;
 	}
 	// return WID_ROCKET_LAUNCHER;
-	return QRET(10.0f);
+	return 10.0f;
 }
 
 // vr_drawnpose_test.qc:26
 void VR_DPT_Measure (int g_, int what)
 {
-	QCPP_ENTERF(21265, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_DPT_Measure, 3);
 	float ang, len, grip, ternary_77523, want, ternary_77529, t0, t1, t6;
 	int p, wn, ternary, ternary_77504, pk;
 	glm::vec3 dfw, dat, ax, size, hv, src, at, v0;
@@ -91,7 +101,7 @@ void VR_DPT_Measure (int g_, int what)
 		F(OFS_PARM1) = G->cVR_OffHand;
 		QCPP_CALL(743462, 2, qct::VR_AGT_Check);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// vector dfw = weapondrawnpose(p, 0, 31);
 	dfw = QBUILTINV(qb::weapondrawnpose, p, 0.0f, 31.0f);
@@ -190,13 +200,13 @@ void VR_DPT_Measure (int g_, int what)
 		qc::VR_AGT_Check(QI(t1), float(t0 && t6));
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_drawnpose_test.qc:69
 float VR_DPT_Pellet (int g_, float along)
 {
-	QCPP_ENTERF(21266, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_DPT_Pellet, 3);
 	float n;
 	int p;
 	glm::vec3 ax, q, side, v0;
@@ -230,13 +240,14 @@ float VR_DPT_Pellet (int g_, float along)
 	// VR_AGS_Shot(vr_agt_player, q - side * 40, q + side * 40, side, 1, QVR_AGS_PELLET);
 	qc::VR_AGS_Shot(G->vr_agt_player, q - (side * 40.0f), q + (side * 40.0f), side, 1.0f, G->cVR_OffHand);
 	// return vr_ags_hits_w + vr_ags_hits_h > n;
-	return QRET((G->vr_ags_hits_w + G->vr_ags_hits_h) > n);
+	return (G->vr_ags_hits_w + G->vr_ags_hits_h) > n;
 }
 
 // vr_drawnpose_test.qc:89
 void VR_DPT_Frame ()
 {
-	QCPP_ENTERF(21267, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_DPT_Frame, 5);
 	float t, ternary, t0;
 	int t1 = I(87717); // (read before written on a path: the VM's slot)
 	int pl, g_;
@@ -250,13 +261,13 @@ void VR_DPT_Frame ()
 	if (G->vr_agt_step == 0.0f)
 	{
 		// pl.flags = pl.flags | FL_NOTARGET;
-		QSETF(pl, fld::flags, 743672, (float)((int)E(pl)->flags | (int)G->VR_HANDGUARD_MAIN_));
+		Ent (pl).set (&qfields::flags, (float)((int)E(pl)->flags | (int)G->VR_HANDGUARD_MAIN_));
 		// vr_dpt_k = 0;
 		G->vr_dpt_k = 0.0f;
 		// vr_agt_step = 1;
 		G->vr_agt_step = 1.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_agt_step == 1)
 	if (G->vr_agt_step == 1.0f)
@@ -266,13 +277,13 @@ void VR_DPT_Frame ()
 		g_ = I(OFS_RETURN);
 		G->vr_agt_grunt = I(OFS_RETURN);
 		// g.health = 400;
-		QSETF(g_, fld::health, 743686, 400.0f);
+		Ent (g_).set (&qfields::health, 400.0f);
 		// vr_dpt_t0 = time;
 		G->vr_dpt_t0 = G->time;
 		// vr_agt_step = 2;
 		G->vr_agt_step = 2.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_agt_step == 2)
 	if (G->vr_agt_step == 2.0f)
@@ -281,7 +292,7 @@ void VR_DPT_Frame ()
 		if (t < 0.400000006f)
 		{
 			// return; // (its arms posed and drawn)
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_DPT_Measure(g, "standing");
 		qc::VR_DPT_Measure(g_, QSTR(58499, "standing"));
@@ -308,7 +319,7 @@ void VR_DPT_Frame ()
 		// vr_agt_step = 3;
 		G->vr_agt_step = 3.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_agt_step == 3)
 	if (G->vr_agt_step == 3.0f)
@@ -318,13 +329,13 @@ void VR_DPT_Frame ()
 		if (t0 && (t < 1.0f))
 		{
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(t < 0.15)
 		if (t < 0.150000006f)
 		{
 			// return; // (a few frames into its fall)
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_AGT_Check("drawnpose: toppled (a ragdoll)", isragdoll(g));
 		QBUILTIN(qb::isragdoll, g_);
@@ -336,7 +347,7 @@ void VR_DPT_Frame ()
 		// vr_agt_step = 4;
 		G->vr_agt_step = 4.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_agt_step == 4)
 	if (G->vr_agt_step == 4.0f)
@@ -350,13 +361,13 @@ void VR_DPT_Frame ()
 		if (t0 && QF(t1))
 		{
 			// return; // (lying: down and still, or its give-up)
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(t < 0.6)
 		if (t < 0.600000024f)
 		{
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_DPT_Measure(g, "lying");
 		qc::VR_DPT_Measure(g_, QSTR(58570, "lying"));
@@ -377,17 +388,16 @@ void VR_DPT_Frame ()
 		}
 		G->vr_agt_step = ternary;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// pl.flags = pl.flags - (pl.flags & FL_NOTARGET);
 	t0 = E(pl)->flags - (float)((int)E(pl)->flags & (int)G->VR_HANDGUARD_MAIN_);
-	QSETF(pl, fld::flags, 743794, t0);
+	Ent (pl).set (&qfields::flags, t0);
 	// vr_agt_step = 0;
 	G->vr_agt_step = 0.0f;
 	// cvar_set("vr_agrunt_test", "0");
 	QBUILTIN(qb::cvar_set, QSTR(51441, "vr_agrunt_test"), QSTR(53525, "0"));
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

@@ -5,6 +5,7 @@
 #include "decls/frikbot.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -13,10 +14,6 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int vr_shock_crackle = 2667;
-constexpr int vr_shock_bolt = 2669;
-constexpr int vr_shock_until = 2666;
-constexpr int vr_shock_len = 2668;
 } // namespace fld
 namespace qb
 {
@@ -25,6 +22,16 @@ constexpr int dprint = 22;
 constexpr int ftos = 23;
 constexpr int bodyshockdeath = 320;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_Shock_Burns = 4011;
+constexpr int VR_Shock_Crackle = 4012;
+constexpr int VR_Shock_Hit = 4013;
+constexpr int VR_Shock_Killed = 4014;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -33,7 +40,8 @@ namespace qc
 // vr_shock.qc:20
 void VR_Shock_Burns (int t, float n)
 {
-	QCPP_ENTERF(4011, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Shock_Burns, 2);
 	float t12 = F(83985); // (read before written on a path: the VM's slot)
 	float reach, lying, i, a, t0;
 	glm::vec3 mid, size, at, dir;
@@ -46,7 +54,7 @@ void VR_Shock_Burns (int t, float n)
 	if (t0 || t12)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// vector mid = (t.absmin + t.absmax) * 0.5;
 	mid = (E(t)->absmin + E(t)->absmax) * 0.5f;
@@ -62,7 +70,7 @@ void VR_Shock_Burns (int t, float n)
 	// while(i < n)
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(i < n)) break;
 		// vector at = mid;
 		at = mid;
@@ -113,13 +121,13 @@ void VR_Shock_Burns (int t, float n)
 	}
 	// }
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_shock.qc:62
 void VR_Shock_Crackle (int t)
 {
-	QCPP_ENTERF(4012, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Shock_Crackle, 2);
 	float vol;
 	// float vol = cvar_hget(cvarh_vr_shock_sound);
 	vol = qbi::cvar_hget(G->cvarh_vr_shock_sound);
@@ -127,10 +135,10 @@ void VR_Shock_Crackle (int t)
 	if (vol <= 0.0f || (G->time - E(t)->vr_shock_crackle) < 1.79999995f)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// t.vr_shock_crackle = time;
-	QSETF(t, fld::vr_shock_crackle, 271847, G->time);
+	Ent (t).set (&qfields::vr_shock_crackle, G->time);
 	// sound(t, CHAN_AUTO, "misc/power.wav", min(1, vol), ATTN_NORM);
 	F(OFS_RETURN) = qbi::min_(1.0f, vol);
 	qc::sound(t, G->cVR_OffHand, QSTR(55499, "misc/power.wav"), F(OFS_RETURN), G->TRUE_);
@@ -141,13 +149,13 @@ void VR_Shock_Crackle (int t)
 	QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, qbi::min_(1.0f, vol)));
 	QBUILTIN(qb::dprint, QSTR(53510, "\n"));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_shock.qc:74
 void VR_Shock_Hit (int t, float xAlive, glm::vec3 xAt, glm::vec3 xDir)
 {
-	QCPP_ENTERF(4013, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Shock_Hit, 6);
 	float len, t0, t1;
 	// if(!(t.flags & FL_MONSTER) || t.vr_gib || !cvar_hget(cvarh_vr_shock_death) || (t.health > 0 && !cvar_hget(cvarh_vr_shock_living)))
 	t1 = E(t)->vr_gib;
@@ -159,7 +167,7 @@ void VR_Shock_Hit (int t, float xAlive, glm::vec3 xAt, glm::vec3 xDir)
 	if ((t0 || t1) || (E(t)->health > 0.0f && !qbi::cvar_hget(G->cvarh_vr_shock_living)))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// float len = cvar_hget(cvarh_vr_shock_death_time);
 	len = qbi::cvar_hget(G->cvarh_vr_shock_death_time);
@@ -167,7 +175,7 @@ void VR_Shock_Hit (int t, float xAlive, glm::vec3 xAt, glm::vec3 xDir)
 	if (len <= 0.0f)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(xAlive && t.health <= 0)
 	t0 = xAlive != 0.0f;
@@ -200,7 +208,7 @@ void VR_Shock_Hit (int t, float xAlive, glm::vec3 xAt, glm::vec3 xDir)
 		}
 		// t.vr_shock_bolt = time;
 	}
-	QSETF(t, fld::vr_shock_bolt, 271936, G->time);
+	Ent (t).set (&qfields::vr_shock_bolt, G->time);
 	// if(t.health > 0)
 	if (E(t)->health > 0.0f)
 	{
@@ -210,7 +218,7 @@ void VR_Shock_Hit (int t, float xAlive, glm::vec3 xAt, glm::vec3 xDir)
 		if (len <= 0.0f)
 		{
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// bodyshockdeath(t, len);
 	}
@@ -218,9 +226,9 @@ void VR_Shock_Hit (int t, float xAlive, glm::vec3 xAt, glm::vec3 xDir)
 	// vr_shock_sent++;
 	G->vr_shock_sent = G->vr_shock_sent + 1.0f;
 	// t.vr_shock_until = time + len;
-	QSETF(t, fld::vr_shock_until, 271955, G->time + len);
+	Ent (t).set (&qfields::vr_shock_until, G->time + len);
 	// t.vr_shock_len = len;
-	QSETF(t, fld::vr_shock_len, 271957, len);
+	Ent (t).set (&qfields::vr_shock_len, len);
 	// if(t.health <= 0)
 	if (E(t)->health <= 0.0f)
 	{
@@ -228,13 +236,13 @@ void VR_Shock_Hit (int t, float xAlive, glm::vec3 xAt, glm::vec3 xDir)
 		qc::VR_Shock_Crackle(t);
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_shock.qc:120
 void VR_Shock_Killed (int t)
 {
-	QCPP_ENTERF(4014, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Shock_Killed, 3);
 	float t1 = F(83985); // (read before written on a path: the VM's slot)
 	float left, t0;
 	// if(t.vr_shock_until <= time || !(t.flags & FL_MONSTER) || !cvar_hget(cvarh_vr_shock_death))
@@ -246,7 +254,7 @@ void VR_Shock_Killed (int t)
 	if ((t0 || t1) || !qbi::cvar_hget(G->cvarh_vr_shock_death))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// float left = t.vr_shock_bolt + cvar_hget(cvarh_vr_shock_death_time) - time;
 	t0 = E(t)->vr_shock_bolt;
@@ -256,21 +264,20 @@ void VR_Shock_Killed (int t)
 	if (left <= (E(t)->vr_shock_until - G->time))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// bodyshockdeath(t, left);
 	QBUILTIN(qb::bodyshockdeath, t, left);
 	// vr_shock_carried++;
 	G->vr_shock_carried = G->vr_shock_carried + 1.0f;
 	// t.vr_shock_until = time + left;
-	QSETF(t, fld::vr_shock_until, 271994, G->time + left);
+	Ent (t).set (&qfields::vr_shock_until, G->time + left);
 	// t.vr_shock_len = cvar_hget(cvarh_vr_shock_death_time); // (= time + left - bolt)
 	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_shock_death_time);
-	QSETF(t, fld::vr_shock_len, 271998, F(OFS_RETURN));
+	Ent (t).set (&qfields::vr_shock_len, F(OFS_RETURN));
 	// VR_Shock_Crackle(t);
 	qc::VR_Shock_Crackle(t);
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

@@ -6,6 +6,7 @@
 #include "decls/vr.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -16,9 +17,6 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int flags = 76;
-constexpr int velocity = 16;
-constexpr int health = 48;
 } // namespace fld
 namespace qb
 {
@@ -31,6 +29,15 @@ constexpr int makevectors = 2;
 constexpr int ragdollshovetopple = 161;
 constexpr int sprintf = 65;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_AGRW_Cases = 21201;
+constexpr int VR_AGRW_Name = 21202;
+constexpr int VR_AGRW_Frame = 21203;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -39,7 +46,8 @@ namespace qc
 // vr_armedgrunt_ragweapon_test.qc:25
 float VR_AGRW_Cases ()
 {
-	QCPP_ENTERF(21201, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AGRW_Cases, 2);
 	float ternary;
 	bool t0;
 	// float() VR_AGRW_Cases = { return cvar_hget(cvarh_vr_agknight) ? 6 : 4; }; // (the knight's with vr_agknight: kind 2, a sword)
@@ -47,16 +55,17 @@ float VR_AGRW_Cases ()
 	if (t0)
 	{
 		ternary = 6.0f;
-		return QRET(ternary);
+		return ternary;
 	}
 	ternary = 4.0f;
-	return QRET(ternary);
+	return ternary;
 }
 
 // vr_armedgrunt_ragweapon_test.qc:28
 int VR_AGRW_Name (float c)
 {
-	QCPP_ENTERF(21202, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AGRW_Name, 2);
 	float t0;
 	int ternary, ternary_77501, ternary_77502;
 	// return strcat(floor(c / 2) == 0 ? "grunt" : floor(c / 2) == 1 ? "enforcer" : "knight", (c & 1) ? " topple" : " stagger");
@@ -86,13 +95,14 @@ int VR_AGRW_Name (float c)
 	{
 		ternary_77502 = QSTR(73762, " stagger");
 	}
-	return QRET(QBUILTINI(qb::strcat, ternary, ternary_77502));
+	return QBUILTINI(qb::strcat, ternary, ternary_77502);
 }
 
 // vr_armedgrunt_ragweapon_test.qc:33
 void VR_AGRW_Frame ()
 {
-	QCPP_ENTERF(21203, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AGRW_Frame, 4);
 	float ternary, t, t0;
 	int p, g_, name, why, ternary_77508;
 	glm::vec3 back;
@@ -140,23 +150,23 @@ void VR_AGRW_Frame ()
 			QBUILTIN(qb::cvar_set, QSTR(51361, "vr_agrunt_ragweapon_check"), F(OFS_RETURN));
 			// p.flags = p.flags - (p.flags & FL_NOTARGET);
 			t0 = E(p)->flags - (float)((int)E(p)->flags & (int)G->VR_HANDGUARD_MAIN_);
-			QSETF(p, fld::flags, 739043, t0);
+			Ent (p).set (&qfields::flags, t0);
 			// vr_agrw_case = 0;
 			G->vr_agrw_case = 0.0f;
 			// cvar_set("vr_agrunt_test", "0");
 			QBUILTIN(qb::cvar_set, QSTR(51441, "vr_agrunt_test"), QSTR(53525, "0"));
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// cvar_set("vr_agrunt_test_kind", ftos(floor(vr_agrw_case / 2)));
 		QBUILTIN(qb::ftos, qbi::floor(G->vr_agrw_case / 2.0f));
 		QBUILTIN(qb::cvar_set, QSTR(51443, "vr_agrunt_test_kind"), F(OFS_RETURN));
 		// p.flags = p.flags | FL_NOTARGET;
-		QSETF(p, fld::flags, 739059, (float)((int)E(p)->flags | (int)G->VR_HANDGUARD_MAIN_));
+		Ent (p).set (&qfields::flags, (float)((int)E(p)->flags | (int)G->VR_HANDGUARD_MAIN_));
 		// setorigin(p, vr_agrw_home);
 		QBUILTIN(qb::setorigin, p, G->vr_agrw_home);
 		// p.velocity = '0 0 0';
-		QSETV3(p, fld::velocity, 739064, glm::vec3(0.0f, 0.0f, 0.0f));
+		Ent (p).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		// vr_agt_grunt = g = VR_AGT_Spawn(vr_agrw_case >= 4 ? WID_SWORD : WID_SHOTGUN, 80);
 		if (G->vr_agrw_case >= 4.0f)
 		{
@@ -170,7 +180,7 @@ void VR_AGRW_Frame ()
 		g_ = I(OFS_RETURN);
 		G->vr_agt_grunt = I(OFS_RETURN);
 		// g.health = 400; // (a landing's impact damage never kills it)
-		QSETF(g_, fld::health, 739076, 400.0f);
+		Ent (g_).set (&qfields::health, 400.0f);
 		// vr_agrw_t0 = time;
 		G->vr_agrw_t0 = G->time;
 		// vr_agrw_down = 0;
@@ -178,7 +188,7 @@ void VR_AGRW_Frame ()
 		// vr_agt_step = 1;
 		G->vr_agt_step = 1.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// string name = VR_AGRW_Name(vr_agrw_case);
 	name = qc::VR_AGRW_Name(G->vr_agrw_case);
@@ -189,7 +199,7 @@ void VR_AGRW_Frame ()
 		if (!E(g_)->takedamage || G->time < (G->vr_agrw_t0 + 0.300000012f))
 		{
 			// return; // (its arms posed and sent first)
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// localcmd("vr_agrunt_ragweapon_err clear\n");
 		QBUILTIN(qb::localcmd, QSTR(73764, "vr_agrunt_ragweapon_err clear\n"));
@@ -216,7 +226,7 @@ void VR_AGRW_Frame ()
 		// vr_agt_step = 2;
 		G->vr_agt_step = 2.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// float t = time - vr_agrw_t0;
 	t = G->time - G->vr_agrw_t0;
@@ -260,7 +270,7 @@ void VR_AGRW_Frame ()
 		if ((!G->vr_agrw_down) || E(g_)->vr_knockdown)
 		{
 			// return; // (staggering, down or getting up)
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_AGT_Print(sprintf("ragweapon %s: up again after %.2f s", name, t));
 		qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(73768, "ragweapon %s: up again after %.2f s"), name, t)));
@@ -284,7 +294,6 @@ void VR_AGRW_Frame ()
 	// vr_agt_step = 0;
 	G->vr_agt_step = 0.0f;
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

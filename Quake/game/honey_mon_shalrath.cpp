@@ -6,6 +6,7 @@
 #include "decls/frikbot.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -14,22 +15,6 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int cnt = 519;
-constexpr int angles = 19;
-constexpr int classname = 28;
-constexpr int spawnflags = 89;
-constexpr int target = 90;
-constexpr int killtarget = 459;
-constexpr int health = 48;
-constexpr int th_stand = 462;
-constexpr int th_walk = 463;
-constexpr int th_run = 464;
-constexpr int th_die = 468;
-constexpr int th_pain = 467;
-constexpr int th_missile = 465;
-constexpr int th_vrshove = 2068;
-constexpr int solid = 9;
-constexpr int movetype = 8;
 } // namespace fld
 namespace qb
 {
@@ -38,6 +23,13 @@ constexpr int setorigin = 3;
 constexpr int setmodel = 4;
 constexpr int setsize = 5;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int shalrath_start = 8396;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -46,7 +38,8 @@ namespace qc
 // honey_mon_shalrath.qc:3
 void shalrath_start ()
 {
-	QCPP_ENTERF(8396, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::shalrath_start, 4);
 	float t0, t1;
 	int n;
 	// if(self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE && self.cnt != 0)
@@ -59,37 +52,37 @@ void shalrath_start ()
 	if (t0 && t1)
 	{
 		// self.cnt = self.cnt - 1;
-		QSETF(G->self, fld::cnt, 398084, E(G->self)->cnt - 1.0f);
+		game::self ().set (&qfields::cnt, E(G->self)->cnt - 1.0f);
 		// n = spawn();
 		n = QBUILTINI(qb::spawn);
 		// setorigin(n, self.origin);
 		QBUILTIN(qb::setorigin, n, E(G->self)->origin);
 		// n.angles = self.angles;
-		QSETV3(n, fld::angles, 398092, E(G->self)->angles);
+		Ent (n).set (&qfields::angles, E(G->self)->angles);
 		// n.classname = "monster_shalrath";
-		QSETI(n, fld::classname, 398094, QSTR(53653, "monster_shalrath"));
+		Ent (n).set (&qfields::classname, QSTR(53653, "monster_shalrath"));
 		// n.spawnflags = self.spawnflags;
-		QSETF(n, fld::spawnflags, 398097, E(G->self)->spawnflags);
+		Ent (n).set (&qfields::spawnflags, E(G->self)->spawnflags);
 		// n.target = self.target;
-		QSETI(n, fld::target, 398100, E(G->self)->target);
+		Ent (n).set (&qfields::target, E(G->self)->target);
 		// n.killtarget = self.killtarget;
-		QSETI(n, fld::killtarget, 398103, E(G->self)->killtarget);
+		Ent (n).set (&qfields::killtarget, E(G->self)->killtarget);
 		// n.health = 400;
-		QSETF(n, fld::health, 398105, 400.0f);
+		Ent (n).set (&qfields::health, 400.0f);
 		// n.th_stand = shal_stand;
-		QSETI(n, fld::th_stand, 398107, G->shal_stand);
+		Ent (n).set (&qfields::th_stand, G->shal_stand);
 		// n.th_walk = shal_walk1;
-		QSETI(n, fld::th_walk, 398109, G->shal_walk1);
+		Ent (n).set (&qfields::th_walk, G->shal_walk1);
 		// n.th_run = shal_run1;
-		QSETI(n, fld::th_run, 398111, G->shal_run1);
+		Ent (n).set (&qfields::th_run, G->shal_run1);
 		// n.th_die = shalrath_die;
-		QSETI(n, fld::th_die, 398113, G->shalrath_die);
+		Ent (n).set (&qfields::th_die, G->shalrath_die);
 		// n.th_pain = shalrath_pain;
-		QSETI(n, fld::th_pain, 398115, G->shalrath_pain);
+		Ent (n).set (&qfields::th_pain, G->shalrath_pain);
 		// n.th_missile = shal_attack1;
-		QSETI(n, fld::th_missile, 398117, G->shal_attack1);
+		Ent (n).set (&qfields::th_missile, G->shal_attack1);
 		// n.th_vrshove = shal_shove1; // (VR: up close, vr_enemyshove.qc)
-		QSETI(n, fld::th_vrshove, 398119, G->shal_shove1);
+		Ent (n).set (&qfields::th_vrshove, G->shal_shove1);
 		// if(self.cnt <= -1){
 		if (E(G->self)->cnt <= -1.0f)
 		{
@@ -110,9 +103,9 @@ void shalrath_start ()
 		n = G->self;
 		// n.solid = SOLID_SLIDEBOX;
 	}
-	QSETF(n, fld::solid, 398136, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	Ent (n).set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// n.movetype = MOVETYPE_STEP;
-	QSETF(n, fld::movetype, 398138, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	Ent (n).set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(n, "progs/shalrath.mdl");
 	QBUILTIN(qb::setmodel, n, QSTR(55477, "progs/shalrath.mdl"));
 	// setsize(n, VEC_HULL2_MIN, VEC_HULL2_MAX);
@@ -124,7 +117,6 @@ void shalrath_start ()
 	// walkmonster_start();
 	qc::walkmonster_start();
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

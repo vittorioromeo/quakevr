@@ -9,6 +9,7 @@
 #include "decls/vr_wpnholster.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -20,9 +21,6 @@ namespace g
 namespace fld
 {
 constexpr int classname = 28;
-constexpr int health = 48;
-constexpr int super_damage_finished = 479;
-constexpr int velocity = 16;
 } // namespace fld
 namespace qb
 {
@@ -33,6 +31,18 @@ constexpr int cvar_set = 49;
 constexpr int find = 17;
 constexpr int setorigin = 3;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_TG_Flags = 4372;
+constexpr int VR_TG_Begin = 4373;
+constexpr int VR_TG_Gibbed = 4374;
+constexpr int VR_TG_KillSpeed = 4375;
+constexpr int VR_TG_KillPush = 4376;
+constexpr int VR_TG_Frame = 4377;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -41,23 +51,25 @@ namespace qc
 // vr_throwgib_test.qc:26
 float VR_TG_Flags ()
 {
-	QCPP_ENTERF(4372, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_TG_Flags, 2);
 	float ternary, t0;
 	// float() VR_TG_Flags = { return (vr_et_case == 1) ? VR_ADMelee_Flags(VR_SWORDKIND_DAGGER) : 0; };
 	if (G->vr_et_case == 1.0f)
 	{
 		t0 = qc::VR_ADMelee_Flags(G->IID_EMPATHY_SHIELDS_);
 		ternary = t0;
-		return QRET(ternary);
+		return ternary;
 	}
 	ternary = 0.0f;
-	return QRET(ternary);
+	return ternary;
 }
 
 // vr_throwgib_test.qc:29
 void VR_TG_Begin ()
 {
-	QCPP_ENTERF(4373, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_TG_Begin, 3);
 	// VR_Test_BeginFlags("throwgib", VR_TEST_LOUD);
 	I(OFS_PARM0) = QSTR(60289, "throwgib");
 	F(OFS_PARM1) = G->TRUE_;
@@ -84,28 +96,29 @@ void VR_TG_Begin ()
 	F(OFS_PARM0) = 0.0f;
 	QCPP_CALL(318009, 1, qct::VR_ET_To);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_throwgib_test.qc:41
 float VR_TG_Gibbed (int m)
 {
-	QCPP_ENTERF(4374, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_TG_Gibbed, 5);
 	// return m.model != vr_tg_model || m.vr_gib;
-	return QRET(QCPP_SNE(E(m)->model, G->vr_tg_model) || E(m)->vr_gib);
+	return QCPP_SNE(E(m)->model, G->vr_tg_model) || E(m)->vr_gib;
 }
 
 // vr_throwgib_test.qc:48
 float VR_TG_KillSpeed (int m, float xWid)
 {
-	QCPP_ENTERF(4375, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_TG_KillSpeed, 6);
 	float s;
 	int p, inf, t0;
 	glm::vec3 v, v0, v1;
 	// entity p = self;
 	p = G->self;
 	// m.health = 1;
-	QSETF(m, fld::health, 318017, 1.0f);
+	Ent (m).set (&qfields::health, 1.0f);
 	// entity inf = p;
 	inf = p;
 	// if(xWid >= 0)
@@ -145,13 +158,14 @@ float VR_TG_KillSpeed (int m, float xWid)
 	// vr_et_m = world;
 	G->vr_et_m = G->world;
 	// return s;
-	return QRET(s);
+	return s;
 }
 
 // vr_throwgib_test.qc:75
 void VR_TG_KillPush ()
 {
-	QCPP_ENTERF(4376, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_TG_KillPush, 2);
 	float t1 = F(85777); // (read before written on a path: the VM's slot)
 	float k, wid, sp, mult, own, sword, axe, gun, t0;
 	// float k = floor(vr_et_s / 2);
@@ -164,7 +178,7 @@ void VR_TG_KillPush ()
 		// VR_ET_To(vr_et_s + 1);
 		qc::VR_ET_To(G->vr_et_s + 1.0f);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(k < 4)
 	if (k < 4.0f)
@@ -173,7 +187,7 @@ void VR_TG_KillPush ()
 		if (!QI(E(G->vr_et_m)->takedamage))
 		{
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// float wid = -1;
 		wid = -1.0f;
@@ -217,7 +231,7 @@ void VR_TG_KillPush ()
 		// VR_ET_To(vr_et_s + 1);
 		qc::VR_ET_To(G->vr_et_s + 1.0f);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// float mult = cvar_hget(cvarh_vr_throw_kill_push);
 	mult = qbi::cvar_hget(G->cvarh_vr_throw_kill_push);
@@ -252,13 +266,13 @@ void VR_TG_KillPush ()
 	// VR_ET_To(9);
 	qc::VR_ET_To(9.0f);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_throwgib_test.qc:116
 void VR_TG_Frame ()
 {
-	QCPP_ENTERF(4377, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_TG_Frame, 4);
 	float t1 = F(77525); // (read before written on a path: the VM's slot)
 	float t, ternary_77505, in, blade, counted, want, t0;
 	int p, name, ternary, sg, sgn, ternary_77506, oldself, oldother, m, w;
@@ -274,13 +288,13 @@ void VR_TG_Frame ()
 		QBUILTIN(qb::sprintf, QSTR(59521, "timed out: case %g state %g"), G->vr_et_case, G->vr_et_s);
 		qc::VR_Test_Check(G->cVR_OffHand, QI(F(OFS_RETURN)));
 		// p.super_damage_finished = 0;
-		QSETF(p, fld::super_damage_finished, 318192, 0.0f);
+		Ent (p).set (&qfields::super_damage_finished, 0.0f);
 		// cvar_set("vr_embed", "1");
 		QBUILTIN(qb::cvar_set, QSTR(51991, "vr_embed"), QSTR(54853, "1"));
 		// VR_ET_NextCase();
 		qc::VR_ET_NextCase();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_et_case >= VR_TG_CASES)
 	if (G->vr_et_case >= G->QVR_HS_RIGHT_HIP_HOLSTER_)
@@ -290,7 +304,7 @@ void VR_TG_Frame ()
 		// vr_et_on = 0;
 		G->vr_et_on = 0.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_et_case == 5)
 	if (G->vr_et_case == 5.0f)
@@ -304,7 +318,7 @@ void VR_TG_Frame ()
 			qc::VR_ET_NextCase();
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// string name = (vr_et_case == 1) ? "dagger" : "sword";
 	if (G->vr_et_case == 1.0f)
@@ -340,7 +354,7 @@ void VR_TG_Frame ()
 		sg = QBUILTINI(qb::find, G->world, fld::classname, QSTR(55205, "vr_smallgib"));
 		for (;;)
 		{
-			QCPP_LOOP(1);
+			frame.loop (1);
 			if (!sg) break;
 			// entity sgn = find(sg, classname, "vr_smallgib");
 			sgn = QBUILTINI(qb::find, sg, fld::classname, QSTR(55205, "vr_smallgib"));
@@ -353,7 +367,7 @@ void VR_TG_Frame ()
 		// setorigin(p, vr_eh_home);
 		QBUILTIN(qb::setorigin, p, G->vr_eh_home);
 		// p.velocity = '0 0 0';
-		QSETV3(p, fld::velocity, 318247, glm::vec3(0.0f, 0.0f, 0.0f));
+		Ent (p).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		// p.super_damage_finished = (vr_et_case == 2) ? (time + 30) : 0;
 		if (G->vr_et_case == 2.0f)
 		{
@@ -363,7 +377,7 @@ void VR_TG_Frame ()
 		{
 			ternary_77505 = 0.0f;
 		}
-		QSETF(p, fld::super_damage_finished, 318254, ternary_77505);
+		Ent (p).set (&qfields::super_damage_finished, ternary_77505);
 		// cvar_set("vr_embed", (vr_et_case == 4) ? "0" : "1");
 		if (G->vr_et_case == 4.0f)
 		{
@@ -379,7 +393,7 @@ void VR_TG_Frame ()
 		// vr_et_m = VR_ET_Grunt(110);
 		G->vr_et_m = qc::VR_ET_Grunt(110.0f);
 		// vr_et_m.health = 30; // (a grunt's own)
-		QSETF(G->vr_et_m, fld::health, 318268, 30.0f);
+		Ent (G->vr_et_m).set (&qfields::health, 30.0f);
 		// vr_tg_model = vr_et_m.model;
 		G->vr_tg_model = E(G->vr_et_m)->model;
 		// vr_tg_hp = vr_et_m.health;
@@ -410,7 +424,7 @@ void VR_TG_Frame ()
 		// vr_et_w.velocity = go * (VR_TG_SPEED * VRMetersToUnits());
 		F(OFS_RETURN) = qc::VRMetersToUnits();
 		v0 = go * (G->VR_MELEE_JUMP_ * F(OFS_RETURN));
-		QSETV3(G->vr_et_w, fld::velocity, 318302, v0);
+		Ent (G->vr_et_w).set (&qfields::velocity, v0);
 		// vr_tg_pf = VR_Throw_PointFirst(vr_et_w, vr_et_m);
 		G->vr_tg_pf = qc::VR_Throw_PointFirst(G->vr_et_w, G->vr_et_m);
 		// vr_tg_at = at - go * 8;
@@ -418,7 +432,7 @@ void VR_TG_Frame ()
 		// VR_ET_To(1);
 		qc::VR_ET_To(1.0f);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_et_s == 1)
 	if (G->vr_et_s == 1.0f)
@@ -464,7 +478,7 @@ void VR_TG_Frame ()
 			qc::VR_ET_To(2.0f);
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_et_s == 2 && t >= 0.5)
 	if ((G->vr_et_s == 2.0f) && (t >= 0.5f))
@@ -565,12 +579,11 @@ void VR_TG_Frame ()
 			QBUILTIN(qb::cvar_set, QSTR(51991, "vr_embed"), QSTR(54853, "1"));
 			// p.super_damage_finished = 0;
 		}
-		QSETF(p, fld::super_damage_finished, 318518, 0.0f);
+		Ent (p).set (&qfields::super_damage_finished, 0.0f);
 		// VR_ET_NextCase();
 		qc::VR_ET_NextCase();
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 
