@@ -10017,6 +10017,44 @@ His words 2026-11-30: "Hit zones for lying bots should match their visual bones.
 - Review pictures (flat, Show Hit Zones; side-on then from above, before over after):
   `C:/OHWorkspace/qvr-kit/review/botliearms/botlie_review.png`.
 
+## shipfast: a ship builds integ again only when a build input differs; ship builds get every core (kit, 2026-11-30)
+
+His ask (2026-11-30): ships get CPU priority ("Yes"), and "Can we also avoid the double build without losing anything?"
+
+- What the logs said vs what happened. ship_next.sh already skipped its integ build when integ had exactly the tree's
+  recorded sources (ship_stamp.sh match), but tree_ship.sh piped ship_next.sh through `tail -1`, so its "no integ build"
+  line never reached a ship log (1 of ~300 logs had it). The skip did happen: of the last 271 ship merges on next, 241
+  had no commit on the branch after the tree's build, and the hashes of the 9 trees' latest ships all matched; integ's
+  build.log stayed untouched through the five ships of the 11-30 chain (weaponident, vmremove, textedit, cltidy2,
+  menufilter: integ stage 28-54 s, smoke run included).
+- The real miss: next moving during the tree's build. tree_ship.sh merges origin/next again after the build (its
+  checklist lines go on next's latest list), and the old hash was the whole tree minus the checklist: a coordinator
+  commit to next in between (11-30 00:12 "ignore", one .gitignore line) made glmvendor build integ from scratch (its
+  integ stage 629 s, total ship 876 s). Of the 30 ships (of 271) with such a post-build merge, 29 brought real source
+  changes (the parallel ships of earlier rounds: integ must build) and 1 only non-build files. The second miss:
+  ship_any.sh's menu_paths.txt regen commit (after a menu_paths conflict) lands after the record: menurows (11-30 00:52)
+  built integ again (integ stage 224 s); its built commit and shipped merge now hash the same. No record refusal in any
+  ship log.
+- Now (kit scratch/ship_stamp.sh): the stamp hashes only build inputs: the commit's tree without docs/, *.md, the
+  checklist (and checklist_ticks.txt), .gitignore files and Misc/quakevr/menu_paths.txt (nothing in a build, a check or a
+  game run reads them). Game data (quakevr/data, maps) stays in: the smoke run runs the tree's exe with the tree's data,
+  so the tree's data must be integ's. The stamp is "v2 <hash> <built commit> <exe> [<progs.dat>]" (an old stamp never
+  matches: one integ build); `match` prints why or why not, naming up to 3 differing build files; `hash <dir> [commit]`
+  for diagnosis. The "built" check (ship_any.sh's own rebuild skip) uses the same non-build list (plus quakevr/data).
+- Logs: ship_next.sh prints "integ: <reason>: no integ build (smoke-testing <tree>'s exe)" or "integ: building: <reason>
+  (CPU pool bypassed: 32 compile threads)", "integ: built in Ns" and "integ: smoke run (<exe>) Ns"; tree_ship.sh keeps
+  ship_next's output in scratch/ship_next_out_<tree>.txt and copies its "integ: " lines and last line into the ship log.
+- CPU priority: both ship builds run with QVR_NO_POOL=1 (every core, test runs keep their game slots; coordinator's edit,
+  11-30), and ship_any.sh's "building" line says so with the thread count. A pool build under load had 2 threads.
+- Edit safety: ship_next.sh, ship_any.sh, tree_ship.sh and ship_stamp.sh are each one `{ ... exit }` block, read whole
+  before they run, so a later edit can't break a running ship. The edit was applied under the ship lock
+  (scratch/.ship_lock, taken the way ship_when_closed.sh takes it).
+- Tests: shipfast_t2 (dagger scratch; the new ship_stamp.sh end to end on the dagger tree, probe commits undone): 5/0
+  (fresh record matches; docs + .gitignore + menu_paths.txt changes still match; a Quake/ file, a quakevr/data file or a
+  rebuilt exe each force the integ build, naming the file). On history: glmvendor's built commit and its shipped merge
+  now hash the same (only .gitignore between); two different ships differ.
+- Open: untracked files in the tree's quakevr/ (studio test files) are seen by the tree-exe smoke run and not by integ;
+  harmless for the e1m1 smoke, not checked. The smoke run itself still waits `wait120` frames (an existing check).
 ## spatialflat (agent/spatialflat)
 
 His question: spatial audio on/off in flat seems to make no difference. Cause: vr_snd_spatial is 0 Off / 1 In VR / 2 Always;
