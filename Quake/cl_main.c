@@ -126,14 +126,6 @@ CL_ClearState
 */
 void CL_ClearState (void)
 {
-	if (cl.qcvm.extfuncs.CSQC_Shutdown)
-	{
-		PR_SwitchQCVM(&cl.qcvm);
-		PR_ExecuteProgram(qcvm->extfuncs.CSQC_Shutdown);
-		qcvm->extfuncs.CSQC_Shutdown = 0;
-		PR_SwitchQCVM(NULL);
-	}
-
 	if (!sv.active)
 		Host_ClearMemory ();
 
@@ -170,14 +162,6 @@ whose slot was cleared (no nodes: "Mod_PointInLeaf: bad model"; archive/ROUND22.
 void CL_ForgetModels (void)
 {
 	int i;
-
-	if (cl.qcvm.extfuncs.CSQC_Shutdown)
-	{
-		PR_SwitchQCVM(&cl.qcvm);
-		PR_ExecuteProgram(qcvm->extfuncs.CSQC_Shutdown);
-		qcvm->extfuncs.CSQC_Shutdown = 0;
-		PR_SwitchQCVM(NULL);
-	}
 
 	CL_FreeState (); // cl.worldmodel, the model precaches, the static entities, the view model, the stats
 

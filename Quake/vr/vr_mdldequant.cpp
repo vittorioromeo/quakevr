@@ -49,6 +49,7 @@
 #include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/String/String.hpp"
 #include "vr_api_render.h"
+#include "../game/game_frames.h"
 
 #include <string.h>
 
@@ -201,12 +202,12 @@ struct QcLoop
 struct QcKey
 {
     unsigned crc{0};
-    int statements{-1};
+    int states{-1};
     int functions{0};
     int globals{0};
     [[nodiscard]] bool operator==(const QcKey& o) const
     {
-        return crc == o.crc && statements == o.statements && functions == o.functions && globals == o.globals;
+        return crc == o.crc && states == o.states && functions == o.functions && globals == o.globals;
     }
 };
 struct QcLoopCache
@@ -218,32 +219,32 @@ struct QcLoopCache
 };
 mem::Cache<QcLoopCache> qcLoops{"mdl dequant loops", mem::GameDirChange};
 
-// A frame function's frame and next function (its first statement an OP_STATE), or false.
+// A frame function's frame and next function (its QCPP_STATE: game_frames.cpp, by function number), or false.
 [[nodiscard]] bool stateOf(const qcvm_t& vm, int func, int& frame, int& next)
 {
-    const dprograms_t* pr = vm.progs;
-    if(func <= 0 || func >= pr->numfunctions)
+    if(func <= 0 || func >= vm.progs->numfunctions)
     {
         return false;
     }
-    const int first = vm.functions[func].first_statement;
-    if(first <= 0 || first >= pr->numstatements || vm.statements[first].op != OP_STATE)
+    int lo = 0, hi = qcpp_frames.numstates;
+    while(lo < hi)
+    {
+        const int mid = (lo + hi) / 2;
+        if(qcpp_frames.states[mid].fn < func)
+        {
+            lo = mid + 1;
+        }
+        else
+        {
+            hi = mid;
+        }
+    }
+    if(lo >= qcpp_frames.numstates || qcpp_frames.states[lo].fn != func)
     {
         return false;
     }
-    const unsigned int a = vm.statements[first].a;
-    const unsigned int b = vm.statements[first].b;
-    if(a >= static_cast<unsigned int>(pr->numglobals) || b >= static_cast<unsigned int>(pr->numglobals))
-    {
-        return false;
-    }
-    const float f = vm.globals[a];
-    if(!(f >= 0.f && f < 65536.f) || static_cast<float>(static_cast<int>(f)) != f)
-    {
-        return false;
-    }
-    frame = static_cast<int>(f);
-    next = reinterpret_cast<const int*>(vm.globals)[b];
+    frame = qcpp_frames.states[lo].frame;
+    next = qcpp_frames.states[lo].next;
     return true;
 }
 
@@ -315,7 +316,7 @@ void buildQcLoops()
         return;
     }
     const dprograms_t* pr = vm.progs;
-    const QcKey key{vm.crc, pr->numstatements, pr->numfunctions, pr->numglobals};
+    const QcKey key{vm.crc, qcpp_frames.numstates, pr->numfunctions, pr->numglobals};
     if(qcLoops.key == key)
     {
         return;
@@ -323,78 +324,21 @@ void buildQcLoops()
     const double t0 = Sys_DoubleTime();
     qcLoops.key = key;
     qcLoops.loops.clear();
-    const int* gi = reinterpret_cast<const int*>(vm.globals);
 
-    // the globals that hold a model's name (the string immediates: "progs/knight.mdl"; not a variable, named, a
-    // function's local or the calls' parameters and return, whatever it last held), and the frame functions
-    za::Vector<char> local(static_cast<za::SizeT>(pr->numglobals), 0);
-    for(int g = 0; g < za::min(RESERVED_OFS, pr->numglobals); g++)
-    {
-        local[static_cast<za::SizeT>(g)] = 1;
-    }
-    for(int f = 1; f < pr->numfunctions; f++)
-    {
-        const dfunction_t& fn = vm.functions[f];
-        for(int g = za::max(fn.parm_start, 0); g < za::min(fn.parm_start + fn.locals, pr->numglobals); g++)
-        {
-            local[static_cast<za::SizeT>(g)] = 1;
-        }
-    }
-    for(int d = 0; d < pr->numglobaldefs; d++)
-    {
-        if(vm.globaldefs[d].ofs < pr->numglobals)
-        {
-            local[vm.globaldefs[d].ofs] = 1;
-        }
-    }
-    za::Vector<int> modelOf(static_cast<za::SizeT>(pr->numglobals), -1);
+    // each function's models and frame functions named: game_frames.cpp (Misc/quakevr/game_frames.py, from the game
+    // code: the ".mdl" strings and the frame functions each function names)
     za::Vector<const char*> names;
-    for(int g = 0; g < pr->numglobals; g++)
-    {
-        const int v = gi[g];
-        if(local[static_cast<za::SizeT>(g)] || v <= 0 || v >= vm.stringssize || vm.strings[v - 1] != 0)
+    const auto modelId = [&](const char* s) {
+        for(za::SizeT k = 0; k < names.size(); k++)
         {
-            continue; // (a local, or not the start of a string)
+            if(!q_strcasecmp(names[k], s))
+            {
+                return static_cast<int>(k);
+            }
         }
-        const char* s = vm.strings + v;
-        const za::SizeT len = strnlen(s, za::min(static_cast<za::SizeT>(vm.stringssize - v), static_cast<za::SizeT>(MAX_QPATH)));
-        if(len < 5 || len >= MAX_QPATH || q_strcasecmp(s + len - 4, ".mdl"))
-        {
-            continue;
-        }
-        int id = -1;
-        for(za::SizeT k = 0; k < names.size() && id < 0; k++)
-        {
-            id = q_strcasecmp(names[k], s) ? -1 : static_cast<int>(k);
-        }
-        if(id < 0)
-        {
-            id = static_cast<int>(names.size());
-            names.pushBack(s);
-        }
-        modelOf[static_cast<za::SizeT>(g)] = id;
-    }
-    za::Vector<int> stateFuncOf(static_cast<za::SizeT>(pr->numglobals), -1);
-    for(int d = 0; d < pr->numglobaldefs; d++)
-    {
-        const ddef_t& def = vm.globaldefs[d];
-        int frame = 0, next = 0;
-        if((def.type & ~DEF_SAVEGLOBAL) == ev_function && def.ofs < pr->numglobals && stateOf(vm, gi[def.ofs], frame, next))
-        {
-            stateFuncOf[def.ofs] = gi[def.ofs];
-        }
-    }
-
-    // each function's models and frame functions named (its statements run on from its first to the next function's)
-    za::Vector<int> owner(static_cast<za::SizeT>(pr->numstatements), -1);
-    for(int f = 1; f < pr->numfunctions; f++)
-    {
-        const int first = vm.functions[f].first_statement;
-        if(first > 0 && first < pr->numstatements)
-        {
-            owner[static_cast<za::SizeT>(first)] = f;
-        }
-    }
+        names.pushBack(s);
+        return static_cast<int>(names.size() - 1);
+    };
     struct Support
     {
         Cycle cycle;
@@ -453,29 +397,21 @@ void buildQcLoops()
         refs.clear();
     };
     int cur = -1;
-    for(int s = 1; s < pr->numstatements; s++)
+    for(int u = 0; u < qcpp_frames.numuses; u++)
     {
-        if(owner[static_cast<za::SizeT>(s)] >= 0 && owner[static_cast<za::SizeT>(s)] != cur)
+        const QCppFrameUse& use = qcpp_frames.uses[u];
+        if(use.fn != cur)
         {
             flush();
-            cur = owner[static_cast<za::SizeT>(s)];
+            cur = use.fn;
         }
-        const dstatement_t& st = vm.statements[s];
-        for(const unsigned int operand : {st.a, st.b, st.c})
+        if(use.model)
         {
-            if(operand >= static_cast<unsigned int>(pr->numglobals))
-            {
-                continue;
-            }
-            const int g = static_cast<int>(operand);
-            if(modelOf[static_cast<za::SizeT>(g)] >= 0)
-            {
-                addUnique(models, modelOf[static_cast<za::SizeT>(g)]);
-            }
-            if(stateFuncOf[static_cast<za::SizeT>(g)] >= 0)
-            {
-                addUnique(refs, stateFuncOf[static_cast<za::SizeT>(g)]);
-            }
+            addUnique(models, modelId(use.model));
+        }
+        else if(use.ref > 0 && use.ref < pr->numfunctions)
+        {
+            addUnique(refs, use.ref);
         }
     }
     flush();

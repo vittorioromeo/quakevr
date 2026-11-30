@@ -4284,7 +4284,7 @@ void VR_AGTest_DualRow ()
 		if (I(l_locked_9780))
 		{
 			QCPP_COUNT(2, 701624);
-			F(l_ternary) = 1.01564711e-40f;
+			I(l_ternary) = QSTR(45459, "1");
 		}
 		else
 		{
@@ -4292,7 +4292,7 @@ void VR_AGTest_DualRow ()
 			I(l_ternary) = I(53525); // "0"
 		}
 		QCPP_COUNT(3, 701627);
-		F(g::parm0) = 1.11193033e-41f;
+		I(g::parm0) = QSTR(51443, "vr_agrunt_test_kind");
 		I(g::parm1) = I(l_ternary);
 		QCPP_BUILTIN(701629, 2, 49); // cvar_set
 		// makevectors(p.angles);
@@ -4349,13 +4349,13 @@ void VR_AGTest_DualRow ()
 	I(g::parm0) = I(l_keepKind);
 	QCPP_BUILTIN(701663, 1, 23); // ftos
 	QCPP_COUNT(3, 701664);
-	F(g::parm0) = 1.11193033e-41f;
+	I(g::parm0) = QSTR(51443, "vr_agrunt_test_kind");
 	I(g::parm1) = I(l_return);
 	QCPP_BUILTIN(701666, 2, 49); // cvar_set
 	// cvar_set("vr_agrunt_test", "0");
 	QCPP_COUNT(3, 701667);
-	F(g::parm0) = 1.10702579e-41f;
-	F(g::parm1) = 9.10143353e-42f;
+	I(g::parm0) = QSTR(51441, "vr_agrunt_test");
+	I(g::parm1) = QSTR(45497, "0");
 	QCPP_BUILTIN(701669, 2, 49); // cvar_set
 	// };
 	QCPP_COUNT(1, 701670);

@@ -3367,4 +3367,5 @@ struct qfields
 	float vr_humt_yaw; // 4386
 	float vr_humo_prop; // 4387
 };
-static_assert (sizeof (qfields) == 4388 * 4);
+// (new fields go at the struct's end, after its last member: the progs' entityfields is sizeof (qfields); each has its line in
+// game_table.cpp's qcpp_fields.)
