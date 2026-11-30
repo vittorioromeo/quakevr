@@ -29,8 +29,14 @@ inline constexpr Tunable vr_rope_thumb_lift{"vr_rope_thumb_lift", "0", tunableVa
 inline constexpr Tunable vr_rope_thumb_shift_x{"vr_rope_thumb_shift_x", "0", tunableValue("0")};
 inline constexpr Tunable vr_rope_thumb_shift_y{"vr_rope_thumb_shift_y", "0", tunableValue("0")};
 inline constexpr Tunable vr_rope_thumb_shift_z{"vr_rope_thumb_shift_z", "0", tunableValue("0")};
+inline constexpr Tunable vr_rope_braid{"vr_rope_braid", "1", tunableValue("1")};
+inline constexpr Tunable vr_rope_braid_strands{"vr_rope_braid_strands", "3", tunableValue("3")};
+inline constexpr Tunable vr_rope_braid_lay{"vr_rope_braid_lay", "3.2", tunableValue("3.2")};
+inline constexpr Tunable vr_rope_braid_relief{"vr_rope_braid_relief", "0.8", tunableValue("0.8")};
+inline constexpr Tunable vr_rope_braid_parallax{"vr_rope_braid_parallax", "1", tunableValue("1")};
+inline constexpr Tunable vr_rope_braid_colour{"vr_rope_braid_colour", "0.5", tunableValue("0.5")};
 #else
-extern Tunable tunables[2804]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[2810]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_rope_thumb_wrap = tunables[2693];
 inline constexpr Tunable& vr_rope_hand_pitch = tunables[2694];
 inline constexpr Tunable& vr_rope_elbow_wide = tunables[2695];
@@ -51,6 +57,12 @@ inline constexpr Tunable& vr_rope_thumb_lift = tunables[2709];
 inline constexpr Tunable& vr_rope_thumb_shift_x = tunables[2710];
 inline constexpr Tunable& vr_rope_thumb_shift_y = tunables[2711];
 inline constexpr Tunable& vr_rope_thumb_shift_z = tunables[2712];
+inline constexpr Tunable& vr_rope_braid = tunables[2713];
+inline constexpr Tunable& vr_rope_braid_strands = tunables[2714];
+inline constexpr Tunable& vr_rope_braid_lay = tunables[2715];
+inline constexpr Tunable& vr_rope_braid_relief = tunables[2716];
+inline constexpr Tunable& vr_rope_braid_parallax = tunables[2717];
+inline constexpr Tunable& vr_rope_braid_colour = tunables[2718];
 #endif
 
 } // namespace qvr
