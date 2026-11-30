@@ -118,6 +118,8 @@ Heavy revolver: fire a few shots, swing the cylinder out and press B/Y (or push 
 Heavy revolver: the pouch gives a taped pair of blue slugs that loads two chambers at once with the two-shell sound; with only one chamber empty one goes in and the other stays in your hand (Slug Pairs, on by default). {tags:vr,weapons} {test:revolver_reload}
 ## The grappling hook
 Hook an explosive box, a zombie and a far wall with the grappling hook and hold B/Y each time: the load (or you) comes in fast, slows as it arrives and stops short of the gun. {tags:vr,weapons} {test:grapple_reel}
+Flat-screen or VR: Reload the shotgun and the super shotgun (VR: let a shell go at the port held crooked; flat-screen: R): the shell turns quickly as it slides in, to lie along the tube or into the chambers, instead of keeping the angle it was let go at. {tags:vr,flatscreen,weapons} {test:flat_proc_reload}
+VR: Load the heavy revolver's chambers with the round held at an angle: each one turns smoothly to the bore's way as it slides into its chamber. {tags:vr,weapons} {test:revolver_reload}
 
 [5. Ropes and chains]
 ## Climbing
