@@ -5412,6 +5412,9 @@
     <ClCompile Include="..\..\Quake\vr\vr_seatlocal.cpp">
       <Filter>VR</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\Quake\vr\vr_seatmixed_test.cpp">
+      <Filter>VR</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\Quake\vr\vr_seatlook.cpp">
       <Filter>VR</Filter>
     </ClCompile>

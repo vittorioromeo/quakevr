@@ -10212,6 +10212,21 @@ Full numbers, tables and the ClangBuildAnalyzer summary: BUILD_SPEED.md, "buildp
   unity exes. Files: quakevr.cache.props, quakevr.props (targets QvrGameUnity, QvrOneBatch, QvrBuildLibsBeforeLink),
   Misc/quakevr/game_unity.py, the kit's build.sh ccache block.
 
+## Mixed VR + flat seats, phase 1: a flat player on the desktop beside the headset (branch agent/mixedseats-1, 2026-11-30)
+
+- What: in the headset hosting a local coop/deathmatch game (maxplayers 2+), `vr_coop_flatseat 1` (Debug > Reports, "Local
+  Co-op: Flat-Screen Player"; default 0, not saved) brings in a second local player as the desk seat (splitscreen's seat 2,
+  own loopback, slot, client and flat state) who plays flat with the desktop's keyboard, mouse and spare pads; the VR
+  controllers stay player 1's. The window does not show his view yet (phase 2). Design, per-phase plan and audio design:
+  SPLITSCREEN.md section 44.
+- How: `vrActive()`/`VR_IsActive()` now answer for the current seat (false for the desk seat), `headsetUp()`/`VR_HeadsetUp()`
+  keep the session check for pacing, mirror, focus and tiles; `flatplay::active()` is on for the desk seat; in_sdl.c routes
+  the keyboard/mouse/spare pads to `CL_SeatDesk()`. `IN_FovScale` falls back to scr_fov for a view never drawn (base fov 0).
+- Files: vr_main.cpp/.hpp, vr_seat.cpp/.hpp, vr_seatplay.cpp, vr_flatplay.cpp, vr_seatmixed_test.cpp (new), in_sdl.c,
+  host.c, main_sdl.c, gl_screen.c, client.h, vr_api.h, vr_cvars.inc, vr_menu_debug.inc.
+- Tests: Misc/quakevr/seat_mixed_test.sh (vr_seat_mixed_test, mock headset, coop e1m1): 22 passed, 0 failed.
+- Open: phase 2 (the window shows the desk seat's view, frame budget), 3 (its flat play end to end, menus/console), 4 (audio,
+  the full coop test).
 ## Include untangling, phase 1: quakedef.h split, no SDL.h / intrin.h through it, windows.h wrapped (branch agent/includes-1, 2026-11-30)
 
 - What: q_stdinc.h takes byte order and swaps from compiler builtins (`Quake/q_endian.h`) instead of SDL_endian.h (which

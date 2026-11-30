@@ -16,9 +16,11 @@
 #include "Zancle/Base/Strstr.hpp"
 #include "Zancle/Math/Sqrt.hpp"
 
+#include "vr_cvars.hpp"
 #include "vr_engine.hpp"
 #include "vr_api.h"
 #include "vr_flatfeet.hpp"
+#include "vr_main.hpp"
 #include "vr_progs.hpp"
 #include "vr_testkit.hpp"
 #include "vr_weapon_ids.h"
@@ -121,7 +123,14 @@ bool join(const int s, const int pad, const bool needGame = true)
     lookDefaultHue(s); // (splitmenu2: every seat's markers and effects in a hue of its own until its player picks one)
     IN_PadSetUnseated(pad, false);
     joins.toldFull[s] = false;
-    Con_Printf("seat %d joins (pad %d)\n", s + 1, pad);
+    if(pad >= 0)
+    {
+        Con_Printf("seat %d joins (pad %d)\n", s + 1, pad);
+    }
+    else
+    {
+        Con_Printf("seat %d joins (the desktop's keyboard, mouse and spare pads)\n", s + 1); // (mixedseats: the desk seat)
+    }
     return true;
 }
 
@@ -208,7 +217,7 @@ void status_f()
         char name[64];
         CL_SeatName(s, name, sizeof(name));
         Con_Printf("seat %d: %s%s pad %d, %s, signon %d, slot %d (%s)\n", s + 1, plays(s) ? "plays" : "out",
-            s == 0 ? " (keyboard and mouse)" : "", padOf(s), n && n->cstatic.state == ca_connected ? "connected" : "not connected",
+            s == deskSeat() ? " (keyboard and mouse)" : s == 0 ? " (the headset)" : "", padOf(s), n && n->cstatic.state == ca_connected ? "connected" : "not connected",
             n ? n->cstatic.signon : 0, slotOf(s), name);
     }
 }
@@ -620,6 +629,43 @@ void playTestPrint(const char* text)
     }
 }
 
+// mixedseats (SPLITSCREEN.md, "Mixed VR + flat seats"): vr_coop_flatseat 1 with a headset up and a local multiplayer
+// game with room: the next free seat joins as the desk seat (no pad: the desktop's keyboard, mouse and spare pads,
+// in_sdl.c's CL_SeatDesk), its bindings the keyboard player's (seat 1's, the config's) with the pads' layout where they
+// leave a button free. The opt-in off, or the headset gone: it leaves. Once a host frame (CL_SeatFrame).
+void deskFrame()
+{
+    const int d = deskJoined();
+    const bool want = vr_coop_flatseat.value != 0.f && headsetUp();
+    if(!want)
+    {
+        if(d > 0)
+        {
+            leave(d);
+            Con_Printf("Local co-op: the flat-screen player leaves\n");
+        }
+        return;
+    }
+    if(d > 0 || !localGameInPlay() || svs.maxclients <= 1 || freeSlots() < 1)
+    {
+        return; // (in already, or no local multiplayer game with room yet: it joins when there is one)
+    }
+    const int s = freeSeat();
+    if(s < 0 || !join(s, -1))
+    {
+        return;
+    }
+    setDesk(s);
+    Key_SeatCopyBindings(s, 0);
+    Con_Printf("Local co-op: the flat-screen player joins as player %d (keyboard, mouse and controllers on the desktop "
+               "window; the headset's controllers stay player 1's)\n", s + 1);
+}
+
+int serverSlot(const int s)
+{
+    return slotOf(s);
+}
+
 int joinPad(const int pad)
 {
     const int s = freeSeat();
@@ -675,6 +721,7 @@ extern "C" void VR_SeatDropIn(const int pad)
 extern "C" void CL_SeatFrame()
 {
     using namespace qvr::seat;
+    deskFrame(); // (mixedseats: vr_coop_flatseat's desk seat in or out)
     for(int s = 1; s < maxSeats; s++)
     {
         if(!plays(s))
@@ -726,5 +773,6 @@ extern "C" void CL_SeatFrame()
     menuPadTestFrame(); // splitmenu2
     syncTestFrame(); // splitsync
     localTestFrame(); // seatlocal
+    mixedTestFrame(); // mixedseats
     joinTestFrame();
 }

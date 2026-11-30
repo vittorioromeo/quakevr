@@ -553,7 +553,7 @@ void SCR_SeatWindow (vrect_t *out)
 
 int SCR_SeatsDrawn (void)
 {
-	if (VR_IsActive ()) // (a headset's view is seat 0's: a VR host with flat seats is phase 14's)
+	if (VR_HeadsetUp ()) // (a headset's view is seat 0's: a VR host with flat seats is phase 14's)
 		return 1;
 	return q_max (1, CL_SeatsInPlay ());
 }

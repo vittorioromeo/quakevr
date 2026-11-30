@@ -560,6 +560,7 @@
       ..\..\Quake\vr\vr_seat.cpp;
       ..\..\Quake\vr\vr_seated.cpp;
       ..\..\Quake\vr\vr_seatlocal.cpp;
+      ..\..\Quake\vr\vr_seatmixed_test.cpp;
       ..\..\Quake\vr\vr_seatlook.cpp;
       ..\..\Quake\vr\vr_seatmenu.cpp;
       ..\..\Quake\vr\vr_seatmenupad_test.cpp;
