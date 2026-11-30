@@ -13303,3 +13303,99 @@ or C++ Standard Library dependency?" The audit with its tables: BUILD_SPEED.md, 
   vr_hands.hpp / vr_backend.hpp data-only parts, box3d forward types, sys.h without `<time.h>`, mathlib.h without
   `<math.h>`.
 - Checked: Release build (ccache, no PCH), Android build; no tests (his rule for include work).
+## Can Zancle replace GLM? gap report (branch agent/zanclevec, 2026-12-01)
+
+His words (2026-12-01, item 3): "Also can you check if Zancle's Vector2<T> and Vector3<T> classes could replace GLM's? If we wanted to get rid of GLM in favour of Zancle, what functionality is missing from Zancle that we could reimplement from GLM?"
+Research only, no code change: GLM_TO_ZANCLE.md. Zancle has Vec2/Vec3 only (no Vec4, matrices, quaternions, free functions); GLM use is 63k refs in 1,776 files. Zancle vectors parse ~10x faster than the GLM fork per file but GLM is now ~1% of build CPU (bound ~5-8 of 737 CPU-s). Feasible bit-exact (glm_check as oracle, -ffp-contract=off already global); ~3 weeks; recommendation: not for build speed.
+## bs3engine: engine compile cost: Dear ImGui and the menu at -O1, debug commands at minsize, NIS without <algorithm> (branch agent/bs3engine, 2026-11-30)
+
+His ask (2026-12-01): "new build time report, please look into it and see if we can optimize further". Build only, no tests
+(his rule, words_1130o), apart from the two runtime checks below. Numbers: each file compiled alone (MSBuild
+`-t:ClCompile -p:SelectedFiles`, `-ftime-trace`, frontend+backend s; a shared machine, so a tenth either way is noise),
+then cba_report.ps1 before/after on the whole tree (2026-11-30_204907 -> 2026-11-30_211306: wall 83.9 -> 54.8 s, CPU
+895 -> 737 s, but the "before" run had more load on the machine, so read the per-file numbers alone).
+
+- **Dear ImGui** (ironwail.vcxproj, outside Debug): `/clang:-O1 /Ob1` (vr.cmake: `-O1` outside Debug, not MSVC).
+  Backend alone imgui 2.38 -> 1.20, imgui_draw 2.19 -> 0.67 (`ImFontAtlasBuildUpdateBasicTexData` 0.76 s: the mouse
+  cursors' bitmap loop over a constant string, fully unrolled at -O2), widgets 1.41 -> ~1.0, tables 0.44 -> 0.35.
+  Variants measured on the four files' backend: -O2 6.4 s, /Ob1 3.8, -O1 4.2, -Os 4.1, **-O1 /Ob1 3.2**, -Os /Ob1 3.6.
+  Runtime (scratch bench: NewFrame + the demo window + 400 widgets + Render, no GPU backend, 3000 frames): 62 -> 71 us
+  a frame, i.e. ~9 us on a heavy tools frame (the Rig Studio and the other studios only; nothing in VR).
+  `IMGUI_DISABLE_DEMO_WINDOWS` (imconfig.h): nothing shows the demo; imgui_demo.cpp 1.03 -> 0.16 s.
+  (An in-game timing of the Rig Studio wasn't possible headless: the kit's runs never reach VR_ImGuiRender.)
+- **The menu** (quakevr.props, vr_menu.cpp and vr_menu_pages_*.cpp, already /Ob1 without the PCH): `/clang:-O1`
+  outside Debug. vr_menu.cpp backend alone 4.10 -> 2.85 s (no single hot function: thousands of page builders; codegen
+  ~55% of it); vr_menu_pages_debug 1.32 s after. UI code; Android already builds vr_menu.cpp at -Os.
+- **Debug commands**: `QVR_DEBUG_CMD` (vr_testkit.hpp: clang's `minsize`, nothing elsewhere) on the command shells,
+  their hot loops kept in `[[gnu::noinline]]` helpers optimised as usual. vr_agarmor_check.cpp: check_f, checkModel,
+  lookCheck_f, popCheck_f (helpers skinShell, measure, lookCoverage, lookFit, lookMirror, lookPoseBone, popPose,
+  popBulk, popPoseBone noinline): backend alone 1.56 -> 0.53 s (lookCheck_f 0.51 -> 0.02, checkModel 0.45 -> 0.02).
+  `vr_agarmor_check; vr_agarmor_look_check` (24/0, 114/0) took 32 s before and 31 s after; the whole file at minsize
+  instead took 93 s (so: shells only). bridgeCheck_f too (vr_agarmor_bridge.cpp 0.70 -> 0.55 s alone).
+  VR_OnProgsLoaded: findFunction and findGlobalDef `[[gnu::noinline]]` (~100 name lookups were each inlined): 294 ->
+  220 ms; once per progs load.
+- **NIS_Config.h** (vendored NVIDIA Image Scaling): `<algorithm>` and `<cmath>` were 1.3 s of vr_upscale.cpp's 1.5 s
+  parse for six float min/max calls: NISMinF/NISMaxF instead; vr_upscale.cpp frontend 1.53 -> 0.11 s.
+- Looked at, not changed:
+  - vr_flatsight (backend 2.58 s alone: apply 0.25, pushBack 0.16, frame 0.13, print 0.10, the rest spread), vr_view
+    (2.23: VR_SetupViewEntities 0.24, `PartOf<SeatView>`'s constructor 0.14), vr_toolgun (1.82: frame 0.29),
+    vr_flatplay (1.19: poseHands 0.23): the report's per-function times are ~2.4x these (load). No hot spot that a
+    noinline or a split removes without moving the same work elsewhere; -O1 on these per-frame files would cost
+    runtime, so they stay at -O2.
+  - vr_gpustats (1.9 s parse under load): windows.h + pdh.h, needed for the PDH counters; intrin.h comes in through
+    the SDK's wchar.h (ROUND22's finding). vr_ao: immintrin.h (0.44 s), needed for its AVX bake.
+  - zancle threadpool.cpp (0.86 s parse): moodycamel's blockingconcurrentqueue.h brings <chrono> (its timed waits'
+    overloads), <thread>, <mutex>, <algorithm>; ~0.4 s for one file if the chrono overloads were guarded: Zancle's.
+- Files: Windows/VisualStudio/ironwail.vcxproj, Windows/VisualStudio/quakevr.props, Quake/vr/vr.cmake,
+  Quake/thirdparty/imgui/imconfig.h, Quake/vr/external/nis/NIS_Config.h, Quake/vr/vr_testkit.hpp,
+  Quake/vr/vr_agarmor_check.cpp, Quake/vr/vr_agarmor_bridge.cpp, Quake/vr/vr_progs.cpp.
+## pcfromquest: the Quest's optimisations checked for PC VR and PC flat (branch agent/pcfromquest, 2026-12-01)
+
+His words (2026-12-01, item 3): "Look at all the successful Quest optimizations so far, and see if there's anything
+worthwhile that we could apply to PCVR or PC flatscreen without sacrificing quality significantly."
+
+- **Result: nothing new to turn on.** Everything platform-independent from the Quest rounds (questopt5-2..19's server
+  and renderer CPU speed-ups, the QuakeC/agpose/nav work, questframe's think spread and sound lead, the mesh pools, the
+  decal reach filter) already runs on the PC: no `__ANDROID__` or ES gate, `sv_perf_off` / `r_perf_off` 0 everywhere.
+  Measured there (in-run ABBA, Release, his game closed): the server speed-ups -1.2 to -1.6 ms a frame in ad_sepulcher
+  and ad_magna all woken (VR and flat), the renderer's CPU bits -0.1 to -0.2 ms of alias; the GPU items at noise.
+- **Gated to the Quest, measured and left off:** the tick cap (`host_fixedtick_max` 3; at the PC's 5.5 ms frames no
+  frame ran 3 ticks: it never engages), the world models' pre-pass off (+0.53 ms GPU at 3072 eyes: slower), D24 eye
+  depth (-0.18 ms, noise, and the near plane's loss), the program binary cache (warm start the same: the driver caches),
+  plus pcopt's earlier no-gain items (ES forms, dlmap, sub-image, invalidation). Full table with numbers:
+  QUEST_OPTIMISATIONS.md "Quest optimisations on the PC, checked again (pcfromquest)".
+- No code or defaults changed; docs only. Scripts in `scratch/` (pcq_ab.sh, pcq_sum.py, pcq_progcache.sh), not
+  committed.
+
+## dlssreflex: flat-screen NVIDIA DLSS and Reflex + Boost, design (branch agent/dlssreflex, 2026-11-30)
+
+His words (2026-12-01, item 4): "Also please add NVIDIA DLSS and NVIDIA Reflex + Boost support to our PC flatscreen
+pipeline."
+
+- Design only, in TEMPORAL.md section 9a; no code. DLSS (NGX) has no OpenGL path and Reflex has no OpenGL API (NVAPI's
+  sleep/markers take the presenting D3D11/D3D12 device; Vulkan's `VK_NV_low_latency2` takes a swapchain). Route: one
+  D3D11 device on the GL GPU shared through `WGL_NV_DX_interop2`: DLSS via NGX's D3D11 path on flat TAA's existing
+  inputs (scene, depth copy, motion vectors, Halton jitter, reactive mask), Reflex via NVAPI with the window presented
+  through a DXGI flip-model swapchain while Reflex is on (otherwise the present is unchanged).
+- Licences: NVAPI is MIT and `nvapi64.dll` is the driver's (nothing to ship; Reflex can go in the GPL exe). DLSS is under
+  the NVIDIA RTX SDKs License, whose §4.e forbids making it subject to an open-source licence: `nvngx_dlss.dll` in the
+  main zip is section 3.3's high-risk case, so packaging is his call (TEMPORAL section 12, question 9).
+- Blocked: neither SDK is on the machine and workers may not download without his go-ahead (question 10). Dev machine:
+  RTX 4090, driver 621.01.
+
+## NVIDIA Reflex + Boost in flat-screen play (branch agent/dlssreflex2, 2026-12-01)
+
+- What: Options > Display and Graphics > Desktop Screen > **NVIDIA Reflex** (`vr_flat_reflex`: Off (default), On,
+  On + Boost; flat-screen play only). On: the window presents through a D3D11 flip swapchain beside GL
+  (`WGL_NV_DX_interop2`; GL's back buffer blitted into a shared texture each present), NVAPI's sleep mode paces the
+  frames (host_maxfps's cap becomes its minimum interval) and the frame loop sets the latency markers. Debug >
+  Profiling's first line and `vr_reflex_stats`: the measured latency. Unavailable: the row dimmed with the reason
+  (`vr_nvidia_force_unavailable 1..4` forces them).
+- Files: `Quake/vr/vr_d3dbridge.cpp`, `vr_reflex.cpp`, `external/nvapi/nvapi_reflex.h` (no SDK: the IDs and structs
+  declared, MIT), hooks in host.c (`VR_ReflexFrameBegin`, `VR_ReflexMark`, `VR_ReflexPaces`) and gl_vidsdl.c
+  (`VR_ReflexPresent`). Details: TEMPORAL.md 9a.6.
+- Tests: `Misc/quakevr/reflex_test.sh <tree>` (3 runs: the forced reasons; On with a window resize; On + Boost; real
+  clock): 3/3 on the 4090 (64 latency reports, 0 marker failures, the presented image GL's to the pixel). The VR game
+  with vr_flat_reflex 1: the bridge never starts (checked).
+- Not done: DLSS (the DLSS SDK isn't on the machine; the relayed download OK wasn't usable by the worker: TEMPORAL.md
+  9a.5, section 12 questions 9-10).
