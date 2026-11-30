@@ -194,6 +194,7 @@ struct TwoPointTest
     int stage{0};
     int frames{0};
     bool flat{false};
+    bool shots{false}; // `flat shots`: a screenshot of the two strung (flat-screen play: the view turned to them)
     bool aiming{false};
     glm::vec3 aimAt{0.f};
     int which{0};      // the case
@@ -412,10 +413,27 @@ void twoPointTestFrame()
         {
             twoTestCheckMade(t.which, t.ent[t.which]);
             t.which++;
-            twoTestNext(t.which < twoTestCaseCount ? 10 : 30);
+            twoTestNext(t.which < twoTestCaseCount ? 10 : t.shots ? 20 : 30);
         }
         break;
     }
+    case 20: // (shots) the view turned to them (west, a little down), the aim off them: a screenshot
+        t.aiming = false;
+        cl.viewangles[PITCH] = 8.f;
+        cl.viewangles[YAW] = 150.f;
+        cl.viewangles[ROLL] = 0.f;
+        if(t.frames >= 144) // (2 s: the rope settled into its sag)
+        {
+            Cbuf_AddText("screenshot\n");
+            twoTestNext(21);
+        }
+        break;
+    case 21:
+        if(t.frames >= 3)
+        {
+            twoTestNext(30);
+        }
+        break;
     case 30: // cancelling: a first end taken, then the panel opened
         t.which = 0;
         (void)twoTestSelect("Two-Point Rope");
@@ -527,6 +545,7 @@ void twoPointTest_f()
     twoTest = TwoPointTest{};
     twoTest.worlds = worlds;
     twoTest.flat = Cmd_Argc() > 1 && !ZA_STRCMP(Cmd_Argv(1), "flat");
+    twoTest.shots = twoTest.flat && Cmd_Argc() > 2 && !ZA_STRCMP(Cmd_Argv(2), "shots");
     twoTest.permanentWas = vr_toolgun_permanent.value;
     Cvar_SetValueQuick(&vr_toolgun_permanent, 1.f); // (its dir the test's: the script sets vr_toolgun_permanent_dir)
     twoTest.stage = 1;

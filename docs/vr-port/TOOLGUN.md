@@ -289,6 +289,29 @@ example." (`vr_ladders.cpp`.)
   physgun's moves of the crate and the ladder written and reloaded at their new places). `vr_ladder_spawn [wood|metal]
   [side]` (Debug > Tools > Toolgun, "Spawn Ladders Ahead"): one against the wall ahead (a look for screenshots).
 
+## Two-point ropes and poles
+
+His ask (2026-12-01): ropes and poles "by clicking on two points with the toolgun", as their own tiles
+(`vr_toolgun_tworope.inc`).
+
+- **Spawning:** Spawn > Props > Ropes > **Two-Point Rope** / **Two-Point Pole** (the group's second row; the settings
+  button moves under it). The first trigger takes a point on the world (a wall, floor, ceiling or brush entity; things
+  in front are looked past); a line then follows the aim (a rope's sag as it will hang, a pole straight; red when too
+  short, under 16 units, or longer than a rope can be, 2048 with its slack). The second trigger strings it between the
+  two points at any angle. The gun's screen says START / END. B/Y (flat: the toolgun menu key, mouse 3), the game menu or
+  console, another tile or tool, or putting the toolgun down cancel a first point.
+- **What it makes:** a strung `vr_rope` / `vr_pole` (its top the higher end, `rope_end` the other; ends out of the
+  surfaces by half the thickness and a unit: `climbrope::strungEnd`), with the Rope Settings page's thickness, pieces,
+  mass, stiffness, damping, Slack (0: taut) and a pole's metal or wood (`climbrope::toolgunStrung`, sharing
+  `spawnSettings` with the hung tiles). So it climbs, hangs (a monkey traverse past `vr_rope_monkey_angle`), moves with the
+  physgun and is kept by Permanent exactly as a map's strung rope or the Span option's.
+- **Tests:** `Misc/quakevr/toolgun_tworope_test.sh <tree> [vr|flat|climb|shots]`: `vr_toolgun_tworope_test [flat]` in
+  vrropes (the real trigger: the mock's or +attack; the aim turned to each end): a level rope wall to wall and a pole
+  from the floor up a wall, their ends checked, a hold on each, monkey/pole as expected, kept by Permanent; a first end
+  cancelled by the panel and by another tile; the map reloaded: both back, then removed (16 checks). `climb`:
+  `vr_rope_flat_test strung|strungpole toolgun` and the mock's monkey_drop / pole_monkey plays with `... toolgun`, the
+  rope strung by `toolgunStrung`.
+
 ## Known limits
 
 - With the gun in the right hand, A (jump) is the tool's while you hold it: with the physgun it is the snap, and while
