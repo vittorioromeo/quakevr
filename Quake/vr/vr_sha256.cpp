@@ -14,11 +14,15 @@
 #include <stdio.h>
 
 #if defined(_M_X64) || defined(__x86_64__)
+#if defined(__clang__)
+#include <cpuid.h> // (not <immintrin.h>, <intrin.h>: ~280 ms each to parse; the few operations below, bs3headers)
+#else
 #include <immintrin.h>
 #ifdef _MSC_VER
 #include <intrin.h>
 #else
 #include <cpuid.h>
+#endif
 #endif
 #endif
 
@@ -91,7 +95,7 @@ void compress(za::U32 (&h)[8], const za::U8* block)
 // Lake and Goldmont, AMD since Zen.
 [[nodiscard]] bool detectShaNi()
 {
-#ifdef _MSC_VER
+#if defined(_MSC_VER) && !defined(__clang__)
     int info[4] = {};
     __cpuid(info, 0);
     if(info[0] < 7)
@@ -120,47 +124,133 @@ void compress(za::U32 (&h)[8], const za::U8* block)
 const bool shaNiPresent = detectShaNi();
 bool shaNiOn = shaNiPresent; // (vr_sha256_test turns it off to compare the portable blocks)
 
+// The SHA blocks' operations: with clang, what its emmintrin.h / tmmintrin.h / smmintrin.h / shaintrin.h define each
+// intrinsic as (the same builtin or vector expression: the same code), without parsing <immintrin.h>; else the intrinsics.
+namespace ni
+{
+#if defined(__clang__)
+#define QVR_SHA_FN static inline __attribute__((__always_inline__, __nodebug__, __target__("sha,sse4.1,ssse3"), __min_vector_width__(128)))
+using M128i = long long __attribute__((__vector_size__(16), __aligned__(16))); // __m128i
+using M128iU = long long __attribute__((__vector_size__(16), __aligned__(1)));  // __m128i_u
+using V4si = int __attribute__((__vector_size__(16)));
+using V4su = unsigned __attribute__((__vector_size__(16)));
+using V8hi = short __attribute__((__vector_size__(16)));
+using V16qi = char __attribute__((__vector_size__(16)));
+using V2di = long long __attribute__((__vector_size__(16)));
+
+QVR_SHA_FN M128i set64(long long q1, long long q0)
+{
+    return __extension__(M128i)(V2di){q0, q1};
+}
+QVR_SHA_FN M128i loadu(const void* p)
+{
+    struct LoaduSi128
+    {
+        M128iU v;
+    } __attribute__((__packed__, __may_alias__));
+    return ((const LoaduSi128*)p)->v;
+}
+QVR_SHA_FN void storeu(void* p, M128i a)
+{
+    struct StoreuSi128
+    {
+        M128iU v;
+    } __attribute__((__packed__, __may_alias__));
+    ((StoreuSi128*)p)->v = a;
+}
+template <int Imm>
+QVR_SHA_FN M128i shuffle32(M128i a)
+{
+    return (M128i)__builtin_ia32_pshufd((V4si)a, Imm);
+}
+template <int N>
+QVR_SHA_FN M128i alignr8(M128i a, M128i b)
+{
+    return (M128i)__builtin_ia32_palignr128((V16qi)a, (V16qi)b, N);
+}
+template <int M>
+QVR_SHA_FN M128i blend16(M128i a, M128i b)
+{
+    return (M128i)__builtin_ia32_pblendw128((V8hi)a, (V8hi)b, M);
+}
+QVR_SHA_FN M128i shuffle8(M128i a, M128i b)
+{
+    return (M128i)__builtin_ia32_pshufb128((V16qi)a, (V16qi)b);
+}
+QVR_SHA_FN M128i add32(M128i a, M128i b)
+{
+    return (M128i)((V4su)a + (V4su)b);
+}
+QVR_SHA_FN M128i msg1(M128i x, M128i y)
+{
+    return (M128i)__builtin_ia32_sha256msg1((V4si)x, (V4si)y);
+}
+QVR_SHA_FN M128i msg2(M128i x, M128i y)
+{
+    return (M128i)__builtin_ia32_sha256msg2((V4si)x, (V4si)y);
+}
+QVR_SHA_FN M128i rnds2(M128i x, M128i y, M128i z)
+{
+    return (M128i)__builtin_ia32_sha256rnds2((V4si)x, (V4si)y, (V4si)z);
+}
+#undef QVR_SHA_FN
+#else
+using M128i = __m128i;
+inline M128i set64(long long q1, long long q0) { return _mm_set_epi64x(q1, q0); }
+inline M128i loadu(const void* p) { return _mm_loadu_si128(static_cast<const __m128i*>(p)); }
+inline void storeu(void* p, M128i a) { _mm_storeu_si128(static_cast<__m128i*>(p), a); }
+template <int Imm> inline M128i shuffle32(M128i a) { return _mm_shuffle_epi32(a, Imm); }
+template <int N> inline M128i alignr8(M128i a, M128i b) { return _mm_alignr_epi8(a, b, N); }
+template <int M> inline M128i blend16(M128i a, M128i b) { return _mm_blend_epi16(a, b, M); }
+inline M128i shuffle8(M128i a, M128i b) { return _mm_shuffle_epi8(a, b); }
+inline M128i add32(M128i a, M128i b) { return _mm_add_epi32(a, b); }
+inline M128i msg1(M128i x, M128i y) { return _mm_sha256msg1_epu32(x, y); }
+inline M128i msg2(M128i x, M128i y) { return _mm_sha256msg2_epu32(x, y); }
+inline M128i rnds2(M128i x, M128i y, M128i z) { return _mm_sha256rnds2_epu32(x, y, z); }
+#endif
+} // namespace ni
+
 // `count` 64-byte blocks into the state with the SHA extensions (map loads: vr_pbr's content hash of every world
 // texture, 7-8 times the portable blocks' speed). The same rounds as compress(): four at a time, the state kept as
 // ABEF and CDGH.
 QVR_TARGET_SHA void compressShaNi(za::U32 (&h)[8], const za::U8* data, za::SizeT count)
 {
-    const __m128i swap = _mm_set_epi64x(0x0c0d0e0f08090a0bll, 0x0405060700010203ll); // big-endian words
-    __m128i tmp = _mm_shuffle_epi32(_mm_loadu_si128(reinterpret_cast<const __m128i*>(&h[0])), 0xB1); // CDAB
-    __m128i state1 = _mm_shuffle_epi32(_mm_loadu_si128(reinterpret_cast<const __m128i*>(&h[4])), 0x1B); // EFGH
-    __m128i state0 = _mm_alignr_epi8(tmp, state1, 8);    // ABEF
-    state1 = _mm_blend_epi16(state1, tmp, 0xF0);         // CDGH
+    const ni::M128i swap = ni::set64(0x0c0d0e0f08090a0bll, 0x0405060700010203ll); // big-endian words
+    ni::M128i tmp = ni::shuffle32<0xB1>(ni::loadu(&h[0])); // CDAB
+    ni::M128i state1 = ni::shuffle32<0x1B>(ni::loadu(&h[4])); // EFGH
+    ni::M128i state0 = ni::alignr8<8>(tmp, state1);    // ABEF
+    state1 = ni::blend16<0xF0>(state1, tmp);         // CDGH
     for(; count; count--, data += 64)
     {
-        const __m128i abef = state0, cdgh = state1;
-        __m128i w[4]; // the schedule's last 16 words, four at a time (w[i & 3]: words 4i to 4i + 3)
+        const ni::M128i abef = state0, cdgh = state1;
+        ni::M128i w[4]; // the schedule's last 16 words, four at a time (w[i & 3]: words 4i to 4i + 3)
         for(int i = 0; i < 16; i++)
         {
             if(i < 4)
             {
-                w[i] = _mm_shuffle_epi8(_mm_loadu_si128(reinterpret_cast<const __m128i*>(data + i * 16)), swap);
+                w[i] = ni::shuffle8(ni::loadu(data + i * 16), swap);
             }
             else
             {
                 // W[t] = s1(W[t-2]) + W[t-7] + s0(W[t-15]) + W[t-16]
-                const __m128i m = _mm_add_epi32(_mm_sha256msg1_epu32(w[i & 3], w[(i + 1) & 3]),
-                    _mm_alignr_epi8(w[(i + 3) & 3], w[(i + 2) & 3], 4));
-                w[i & 3] = _mm_sha256msg2_epu32(m, w[(i + 3) & 3]);
+                const ni::M128i m = ni::add32(ni::msg1(w[i & 3], w[(i + 1) & 3]),
+                    ni::alignr8<4>(w[(i + 3) & 3], w[(i + 2) & 3]));
+                w[i & 3] = ni::msg2(m, w[(i + 3) & 3]);
             }
-            __m128i msg = _mm_add_epi32(w[i & 3], _mm_loadu_si128(reinterpret_cast<const __m128i*>(&roundK[i * 4])));
-            state1 = _mm_sha256rnds2_epu32(state1, state0, msg);
-            msg = _mm_shuffle_epi32(msg, 0x0E);
-            state0 = _mm_sha256rnds2_epu32(state0, state1, msg);
+            ni::M128i msg = ni::add32(w[i & 3], ni::loadu(&roundK[i * 4]));
+            state1 = ni::rnds2(state1, state0, msg);
+            msg = ni::shuffle32<0x0E>(msg);
+            state0 = ni::rnds2(state0, state1, msg);
         }
-        state0 = _mm_add_epi32(state0, abef);
-        state1 = _mm_add_epi32(state1, cdgh);
+        state0 = ni::add32(state0, abef);
+        state1 = ni::add32(state1, cdgh);
     }
-    tmp = _mm_shuffle_epi32(state0, 0x1B);        // FEBA
-    state1 = _mm_shuffle_epi32(state1, 0xB1);     // DCHG
-    state0 = _mm_blend_epi16(tmp, state1, 0xF0);  // DCBA
-    state1 = _mm_alignr_epi8(state1, tmp, 8);     // HGFE
-    _mm_storeu_si128(reinterpret_cast<__m128i*>(&h[0]), state0);
-    _mm_storeu_si128(reinterpret_cast<__m128i*>(&h[4]), state1);
+    tmp = ni::shuffle32<0x1B>(state0);        // FEBA
+    state1 = ni::shuffle32<0xB1>(state1);     // DCHG
+    state0 = ni::blend16<0xF0>(tmp, state1);  // DCBA
+    state1 = ni::alignr8<8>(state1, tmp);     // HGFE
+    ni::storeu(&h[0], state0);
+    ni::storeu(&h[4], state1);
 }
 #endif
 

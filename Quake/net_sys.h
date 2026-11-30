@@ -161,7 +161,19 @@ typedef u_long	in_addr_t;	/* uint32_t */
 typedef int	socklen_t;
 #endif	/* socklen_t type */
 
-typedef SOCKET	sys_socket_t;
+#ifndef QVR_SYS_SOCKET_T /* QVR (bs3headers): net_defs.h's, the same type, when it came first */
+#define QVR_SYS_SOCKET_T
+#if defined(_WIN64)
+typedef unsigned long long sys_socket_t;
+#else
+typedef unsigned int sys_socket_t;
+#endif
+#endif
+#ifdef __cplusplus
+static_assert(sizeof(sys_socket_t) == sizeof(SOCKET) && (sys_socket_t)-1 == (SOCKET)-1, "sys_socket_t is SOCKET");
+#else
+_Static_assert(sizeof(sys_socket_t) == sizeof(SOCKET) && (sys_socket_t)-1 == (SOCKET)-1, "sys_socket_t is SOCKET");
+#endif
 
 #define	selectsocket	select
 #define	IOCTLARG_P(x)	/* (u_long *) */ x

@@ -790,10 +790,12 @@
       ..\..\Quake\vr\vr_autopump.hpp;
       ..\..\Quake\vr\vr_avatar.hpp;
       ..\..\Quake\vr\vr_avatar_internal.hpp;
+      ..\..\Quake\vr\vr_avx.hpp;
       ..\..\Quake\vr\vr_axestick.hpp;
       ..\..\Quake\vr\vr_b3glm.hpp;
       ..\..\Quake\vr\vr_backend.hpp;
       ..\..\Quake\vr\vr_backend_openxr_internal.hpp;
+      ..\..\Quake\vr\vr_backend_place.hpp;
       ..\..\Quake\vr\vr_barrelmask.hpp;
       ..\..\Quake\vr\vr_beastarmour.hpp;
       ..\..\Quake\vr\vr_bench.hpp;
@@ -3211,18 +3213,21 @@
        Fewer, larger compiles for a full build; an edit compiles the edited file's whole group. -->
   <PropertyGroup>
     <QvrGameUnity Condition="'$(QvrGameUnity)'==''">8</QvrGameUnity>
+    <!-- the tests' groups compile their own code unoptimised (on; /p:QvrGameTestsO0=0 optimises it too; bs3game) -->
+    <QvrGameTestsO0 Condition="'$(QvrGameTestsO0)'==''">1</QvrGameTestsO0>
   </PropertyGroup>
   <Target Name="QvrGameUnity" BeforeTargets="ComputeCLOutputs;ClCompile" DependsOnTargets="QvrItemsCheck"
           Condition="'$(QvrGameUnity)'!='' and '$(QvrGameUnity)'!='0' and '@(SelectedFiles)'==''">
     <PropertyGroup>
       <_QvrGUDir>$(IntDir)gameunity\</_QvrGUDir>
+      <_QvrGUTestsO0 Condition="'$(QvrGameTestsO0)'!='0'">--tests-o0</_QvrGUTestsO0>
     </PropertyGroup>
     <ItemGroup>
       <_QvrGUAll Include="@(ClCompile)" Condition="'%(ClCompile.QvrGame)'=='true'" />
     </ItemGroup>
     <MakeDir Directories="$(_QvrGUDir)" />
     <WriteLinesToFile File="$(_QvrGUDir)items.txt" Lines="@(_QvrGUAll)" Overwrite="true" WriteOnlyWhenDifferent="true" />
-    <Exec Command="python &quot;$(MSBuildThisFileDirectory)..\..\Misc\quakevr\game_unity.py&quot; $(QvrGameUnity) &quot;$(_QvrGUDir)items.txt&quot; &quot;$(_QvrGUDir).&quot; &quot;$(_QvrGUDir)reps.txt&quot; &quot;$(_QvrGUDir)solo.txt&quot;" />
+    <Exec Command="python &quot;$(MSBuildThisFileDirectory)..\..\Misc\quakevr\game_unity.py&quot; $(QvrGameUnity) &quot;$(_QvrGUDir)items.txt&quot; &quot;$(_QvrGUDir).&quot; &quot;$(_QvrGUDir)reps.txt&quot; &quot;$(_QvrGUDir)solo.txt&quot; $(_QvrGUTestsO0)" />
     <ReadLinesFromFile File="$(_QvrGUDir)reps.txt">
       <Output TaskParameter="Lines" ItemName="_QvrGURepSpec" />
     </ReadLinesFromFile>

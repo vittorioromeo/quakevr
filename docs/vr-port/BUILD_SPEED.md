@@ -1308,10 +1308,43 @@ doesn't expose any platform-specific type."
   `vr_discord` (named pipes, overlapped I/O), `vr_gpustats` (PDH counters), `vr_alloccount` (stack traces, dbghelp),
   `vr_xr_runtime` (the OpenXR runtime registry, env, modules), `vr_runlogs` (file finds, MessageBox, registry),
   `vr_files` (the file layer itself: wide-char paths), `vr_obs` / the net files (Winsock: `winsock2.h` is windows.h
-  anyway; net_sys.h's 6 TUs), the process spawners `vr_blender`, `vr_motion_child`, `vr_relight_process` (each
-  `CreateProcessW` with its own pipes, job object or environment block: a shared `plat::spawn` is the next step),
-  `vr_backend_openxr.cpp` (the Win32 binding, wgl interop), `vr_platform_win.cpp`, engine `sys_sdl_win.c`, `pl_win.c`,
+  anyway; net_sys.h's TUs), `vr_backend_openxr.cpp` (the Win32 binding, wgl interop), `vr_platform_win.cpp`, engine `sys_sdl_win.c`, `pl_win.c`,
   and third-party code (Zancle's own platform TUs, mimalloc, imgui, box3d, opus, doomgeneric).
+
+- **bs3headers** (2026-11-30, his words 2026-12-01: "new build time report, please look into it and see if we can
+  optimize further"): `plat::spawn` / `spawnRunning` / `spawnKill` / `spawnStop` / `spawnId` / `spawnCloseJob` /
+  `findOnPath` (CreateProcessW with a log file, an added environment, a job object; posix_spawn elsewhere) took
+  `vr_blender`, `vr_motion_child`, `vr_relight_process` off `<windows.h>`; `plat::resolveIpv4` (getaddrinfo) took
+  `vr_netlookup`; net_defs.h names `sys_socket_t` itself on Windows (net_sys.h asserts it is SOCKET), so `net_loop.c`
+  no longer parses Winsock. windows.h x36 -> x31.
+
+## The intrinsics headers, the glm instantiations, vr_hands.hpp / vr_backend.hpp (bs3headers, 2026-11-30)
+
+His words as above. Build only (his rule for include work); measured with cba_report.ps1 on the worker tree, Release, PCH
+(wall and total CPU move with the machine's load: per-header averages and counts are the comparison).
+- `<immintrin.h>`: clang's includes every x86 extension's header (~280 ms). `vr_ao.cpp`'s AVX rays use `vr_avx.hpp`
+  (the dozen operations, each written as clang's avxintrin.h defines it: the same builtin or vector expression and
+  attributes), `vr_sha256.cpp`'s SHA-NI blocks the same (its own `ni::` helpers; `<cpuid.h>` for the check),
+  `vr_findradius.cpp`'s clock `__builtin_ia32_rdtsc` (what `__rdtsc` is). Objects disassembled before and after:
+  identical (0 differing lines in all three). Other compilers than clang keep the intrinsics. immintrin.h x16 -> x12;
+  the rest: box3d (its SIMD), stb_image, mimalloc, rnnoise, Zancle's threadpool (concurrentqueue's `<algorithm>`), and
+  windows.h's (vr_crash, vr_gpustats, vr_crtheap_info) and NIS_Config.h's `<algorithm>` (vr_upscale).
+- glm: the VR PCH (vr_pch.hpp) now makes vec2/3/4, ivec2/3, mat3/4 and quat complete (a static_assert on their sizes)
+  and uses the common operators in an inline function (clang-cl's PCH instantiates templates: -fpch-instantiate-
+  templates by default with /Yc). Before, each VR file instantiated them in its first header holding one. Templates
+  (CBA): glm::mat<4,4> 1.7 s (x357), operator* 1.7 s (x628), vec<3> 1.5 s (x529), qua 0.7 s -> together ~0.2 s.
+- vr_hands.hpp (x260) 27 -> 9 ms a file and vr_backend.hpp (x192) 36 -> 6 ms: their cost was the glm classes'
+  instantiation (now the PCH's), the overload resolution of `glm::vec3{0.f}` member initializers against glm's
+  constructor templates (now `{}`: glm's default constructor is defaulted, so value-initialization is the same zero),
+  and vr_backend.hpp's two inline helpers (`placeRuntimePanel`: 10 ms of za::atan2 and angleAxis; `legacyGripInRaw`),
+  now `vr_backend_place.hpp`, included by the five backend files that call them.
+- Not done: glm/vec3.hpp (x136, 25 ms) is the game's (game_rt.h, 127 unity TUs without a PCH: bs3game's split); an
+  extern template does not help glm (every member is inline). vr_geom.hpp (x228, 17 ms) is next in line.
+
+| cba_report.ps1 (worker tree) | wall | compile CPU-s | frontend | backend |
+|---|---|---|---|---|
+| before (origin/next 5bcdbeb5d) | 84.2 s | 905 | 295 | 566 |
+| after bs3headers | 56.4 s | 689 | 177 | 485 |
 
 ## Zancle builtins for `<math.h>` / `<string.h>` / `<stdint.h>` / `<float.h>` (branch agent/zanclelib, 2026-11-30)
 
@@ -1423,3 +1456,46 @@ cba_report.ps1, Release, full rebuild; a shared machine (other workers' builds),
 The middle run was the most loaded (engine TUs 15-30% slower: imgui 3.24 / 5.15 / 3.90 s). The total game backend does
 not change (the same code, regrouped); the longest TU, which bounds a full build's tail, is 2.4x shorter. The engine's
 longest backends are now vr_menu (5.2 s), vr_flatsight (4.0), imgui (3.9), vr_agarmor (3.7).
+
+## Game TUs back in their groups; tests unoptimised; a cheap gview check (branch agent/bs3game, 2026-12-01)
+
+His report 2026-11-30_203857 against _151023: game backend 203 -> 274 s, game TUs 98 -> 127. Measured on one tree,
+one after another (cba_report.ps1, Release, nothing else building; CPU-s of the game part, cpu_sum.py):
+
+| tree | game TUs | game fe s | game be s |
+|---|---|---|---|
+| a084d7314 (the code of his _151023 run) | 108 | 59.8 | 255.4 |
+| origin/next before (5bcdbeb5d) | 127 | 52.8 | 245.9 |
+| + hoisted includes, name clashes kept apart, tests grouped apart | 94 | 42.8 | 236.4 |
+| + the tests' groups unoptimised (QvrGameTestsO0) | 94 | 41.1 | 195.3 |
+
+- **The backend "regression" was load:** the same code as his 15:10 run costs as much or more here (255 s); his
+  _151023 run and _203857 ran under other workers' load (wall 107 / 99 s, ours ~50 s). The game code did not grow
+  (bs3g weight: 1.24 M before and after; the +42k statements were game_gview_check.cpp's asserts).
+- **The TU count was real:** game_unity.py left a member out of the groups when it included anything but the game
+  headers; includes-8/9 (cvars/tunables by area: `vr_tunables_nav.hpp`...), qcprofile (`vr/vr_tracy.h` in 13 files)
+  and console.h/cmd.h in tests put 22 more files on their own. Now a member's other includes are hoisted into the unity
+  file after the game headers (before the renaming macros; only headers with an include guard and no file-scope
+  `static` variable, else the file stays alone): 3 files alone (game_defs, game_table, game_gview_check), 91 groups.
+- **File-local name clashes:** files that were alone before (vr_crucified + its test: `flMonster`; the newer tests:
+  `Step`, `check`, `giveUp`...) define names at namespace scope outside g/fld/qb/fnum. local_names() collects every
+  file's namespace-scope definitions (column 0, comments stripped; a function counts when defined) and pack() starts
+  a new group rather than put two definitions of one name together (16 such names today, all in tests and
+  vr_crucified/vr_embedhold).
+- **Tests apart and unoptimised:** the *_test.cpp files group among themselves (26 groups), and each test group's
+  own code compiles under `#pragma clang optimize off` (after the hoisted headers, so header inline code is as
+  before): game test backend 50 -> 15 s. Precise FP and -ffp-contract=off: the float steps are the same. A release
+  build (QVR_NO_TESTS) has no tests anyway. `/p:QvrGameTestsO0=0` optimises them again.
+- **game_gview_check.cpp** (42,000 static_asserts, 1.4 s frontend in every build) is 13 asserts: the layout model's
+  compiler-side facts (each qglobals member type's sizeof is its model size and its alignment divides 4; sizeof
+  (qglobals) is the model's total; SelfOther's two members). With layout()'s offset-comment check and every view
+  written from the same model (qvr_checks game_gview: no view differs), each view member is at qglobals' offset with
+  qglobals' type, as before.
+- **game_rt.h** (95 includes after the regrouping, 7.6 s, 81 ms each) has ~9 ms of its own: the rest is glm/vec3.hpp
+  (~42 ms with the CRT base it brings first), progs.h (~26: protocol.h, mathlib.h, common.h) and q_defs.h (~22, the
+  C headers). Nothing most game files don't need: no split. The lever left is a game precompiled header (~7 s CPU),
+  not done (the game files are ccache's best hits).
+- The heaviest game backends now: gu_ad_client_ghook 4.9 s, gu_ad_ai_ammoresist 4.7, gu_ad_hipspawn 4.5,
+  gu_ad_traps 4.2 (the weight model under-rates some AD files); the test groups are all under 1 s.
+- Checked: game_idiom_hash.sh's 5 scenes identical to origin/next (beasts_bare, armed_mix16, crowd_ad, e1m1_run,
+  hip1m1_fight).

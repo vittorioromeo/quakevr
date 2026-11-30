@@ -13261,3 +13261,28 @@ His answer to adrigreview's question: "Yes, level it".
   -> 3780. 12 -> 11 passed of 35 (the death guard: 18).
 - vr_adrigs_test 59/0. Screenshot (low-res, not committed): scratch/adclav_review.png (ad_rig_review: unchanged by
   this, the held pose doesn't read the neutral).
+
+## bs3headers: windows.h, immintrin.h, glm instantiations, vr_hands.hpp / vr_backend.hpp parse costs (branch agent/bs3headers, 2026-11-30)
+
+His words (2026-12-01): "new build time report, please look into it and see if we can optimize further". Build only.
+Details and numbers: BUILD_SPEED.md, "The intrinsics headers, the glm instantiations, vr_hands.hpp / vr_backend.hpp"
+and the bs3headers line under "windows.h behind vr_platform.h".
+- windows.h x36 -> x31 (plat::spawn for the three process spawners, plat::resolveIpv4 for vr_netlookup, net_defs.h's
+  own sys_socket_t for net_loop.c); immintrin.h x16 -> x12 (vr_ao, vr_sha256, vr_findradius on clang's builtins:
+  objects identical); the glm classes and operators instantiated once in the VR PCH (~5.5 s of instantiations -> 0.2);
+  vr_hands.hpp 27 -> 9 ms a file, vr_backend.hpp 36 -> 6 ms.
+- Behaviour unchanged by design: the spawners' Win32 calls moved as they were (relight: log file, job object, below
+  normal, no window; the motion child: this exe, two env switches, no activate; Blender: detached in its folder). Not
+  run in a test here (build only); the relight batch, the motion review's Re-evaluate and Edit in Blender exercise them.
+## Game build: TUs back in their groups, tests unoptimised, a cheap gview check (branch agent/bs3game, 2026-12-01)
+
+His ask (build report 2026-11-30_203857): "see if we can optimize further". Details and numbers: BUILD_SPEED.md,
+"Game TUs back in their groups; tests unoptimised; a cheap gview check".
+- Game TUs 127 -> 94 (game_unity.py hoists a member's other includes; file-local name clashes start a new group; the
+  tests group apart), game frontend 52.8 -> 41.1 s, backend 245.9 -> 195.3 s (same tree, back to back).
+- The tests' groups compile unoptimised (`#pragma clang optimize off`; `/p:QvrGameTestsO0=0` turns it off).
+- game_gview_check.cpp: 13 asserts on the layout model instead of 42,000 (game_gview.py's docstring says why that
+  keeps the guarantee).
+- The game backend "regression" (203 -> 274 s) was machine load: the code of his 15:10 run costs 255 s here.
+- game_rt.h: no split (its own text ~9 ms of 81; the rest is glm, progs.h, the C headers).
+- Checked: build (Release), game_idiom_hash 5 scenes identical to origin/next.
