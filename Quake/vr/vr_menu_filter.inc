@@ -445,6 +445,11 @@ void filterOpen(int i)
     Draw_GetTransformBounds(&t, &canvasLeft, &canvasTop, &cr, &canvasBottom);
     f.k = za::fmax(1.f, -t.scale[1] * vid.guiheight / (t.scale[0] * vid.guiwidth));
     f.x0 = static_cast<float>(midPos + 200) + 8.f; // (right of the scrollbar's box)
+    // Beside the content column (menulayout3, his item 20), as the corner's other widgets.
+    if(float cx0, cx1, cy0, cy1; menuui::contentColumn(cx0, cx1, cy0, cy1))
+    {
+        f.x0 = za::fmax(f.x0, cx1 + CLAMP(0.f, vr_menu_column_gap.value, 64.f));
+    }
     // As wide as the canvas leaves room for, up to twice its width; as tall as the rows' part of the menu (his item 13).
     f.x1 = za::fmin(cr - 4.f, f.x0 + filterPanelMaxWidth);
     f.top = za::fmax(static_cast<float>(l.listTop) - 4.f, menuui::statusBottom(f.x1) + 4.f);

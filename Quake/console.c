@@ -3272,7 +3272,7 @@ static void Con_DrawBar (void)
 {
 	char buf[64];
 	const char *tip;
-	int b, x0, x1, y0, y1, tx, gx, i;
+	int b, x0, x1, y0, y1, tx, gx, gy, i;
 	int bt = con_layout.bartop, w = vid.conwidth, h = vid.conheight;
 	qboolean lit, on, edge;
 
@@ -3299,11 +3299,13 @@ static void Con_DrawBar (void)
 	edge = con_uihover.kind == CUI_RESIZE || con_uipress.kind == CUI_RESIZE;
 	if (!con_forcedup)
 	{
-		// the grip: three short lines between the buttons and the tip
-		gx = (Con_ButtonsRight () + tx) / 2;
-		if (tx - Con_ButtonsRight () > 48)
+		// the grip: three short lines in the bar's middle, across and down (menulayout3, his item 19: static, not
+		// between the buttons and the tip, whose text changes under the mouse), where it clears them both
+		gy = (bt + h - 2) / 2;
+		gx = w / 2;
+		if (gx - 8 > Con_ButtonsRight () + 4 && gx + 8 < tx - 4)
 			for (i = 0; i < 3; i++)
-				Con_Box (gx - 8, bt + 4 + i * 3, gx + 8, bt + 5 + i * 3, edge ? con_rgb_accent : con_rgb_knob, 0.6f, 0);
+				Con_Box (gx - 8, gy - 4 + i * 3, gx + 8, gy - 3 + i * 3, edge ? con_rgb_accent : con_rgb_knob, 0.6f, 0);
 	}
 	Con_Box (0, h - 2, w, h, con_rgb_accent, edge ? 1.f : (con_forcedup ? 0.35f : 0.75f), 0);
 }

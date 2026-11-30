@@ -77,6 +77,11 @@ Flat-screen: on Options, the Item Collection entry is hidden under Hide and grey
 Flat-screen or VR: switch the filter panel to Grey: the other mode's rows come back greyed on every page; Hide leaves them out again, and no greyed row of the other mode is left on any page you open. {tags:vr,flatscreen} {test:hub_start}
 Flat-screen or VR: Options > HUD, Haptics and Sound > Voice Chat: Microphone lists "Default (system)" then your microphones; pick one, restart the game: it is still picked (unplugged, Default is used until it is back). {tags:vr,flatscreen,multiplayer} {test:hub_start}
 Flat-screen or VR: Voice Chat > Test Microphone on: the bar below it moves with your voice (dB and peak) and you hear yourself back as the others would (Noise Suppression, Microphone Gain); leaving the page turns it off. {tags:vr,flatscreen,multiplayer} {test:hub_start}
+Flat-screen or VR: with a fresh config, Options > HUD, Haptics and Sound > Voice Chat > Microphone reads "Default (system)" and voice chat, Voice Notes and smoke blowing use the system's default microphone {tags:vr,flatscreen,audio,menus} {test:e1m1}
+Flat-screen or VR: Open the main menu, Options and Play Custom Map: every page sits in one fixed subtle panel down the middle, the bindings box, status box, logo, version box and zoom buttons beside it without overlapping; no MAIN/OPTIONS plaques. {tags:vr,flatscreen} {test:hub_start}
+Flat-screen or VR: In Options > Advanced Settings > Graphics, the breadcrumb trail at the top reads Main Menu > Options > Advanced Settings > Graphics; press Advanced Settings and then Main Menu on it: each opens that page. {tags:vr,flatscreen} {test:hub_start}
+Flat-screen or VR: The version box in the bottom right: its lines centred, Support on Ko-fi a bigger button pulsing with a soft glow; the status box in the top right in short grouped lines. {tags:vr,flatscreen} {test:hub_start}
+Flat-screen: The bindings box in the bottom left is no larger than before on a big window, its Setup Bindings a bright button; the console bar's grip sits still in its middle when hovered; Continue's save shows in a small card; the level list's highlight stops short of its scrollbar. {tags:flatscreen} {test:hub_start}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install

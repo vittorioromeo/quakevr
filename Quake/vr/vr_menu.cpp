@@ -1368,6 +1368,18 @@ void onPresetChosen(cvar_t* var)
 // ----------------------------------------------------------------------------
 
 constexpr int midPos = 204; // as Ironwail's OPTIONS_MIDPOS
+// A page's name and its rows from the menu's top (menulayout3, his item 22: the vanilla "OPTIONS" plaque above them, 24
+// tall, no longer drawn: they were 28 and 36).
+constexpr int pageTitleY = 4;
+constexpr int pageListOfs = 12;
+
+// A page's name's top (menu y): pageTitleY under the menu's top, and under the breadcrumb trail along it
+// (menulayout3, his item 18); its rows 8 under that at least.
+[[nodiscard]] int pageTitleTop(int top)
+{
+    const float crumbs = menuui::breadcrumbBottom();
+    return crumbs > -1e8f ? q_max(top + pageTitleY, static_cast<int>(za::ceil(crumbs)) + 3) : top + pageTitleY;
+}
 
 constexpr int helpMinLines = 4;     // the help's box: four lines at least (Search's and the Map Library's)
 constexpr int helpMaxLines = 7;     // and at most; a longer help turns pages in it (drawHelp)
@@ -2838,10 +2850,12 @@ void consoleEdges(float& left, float& right);
     // Under the title, or below the corner's buttons where they are over the rows (not left of them: a narrow panel),
     // and below the status box in the top right corner where the page reaches under it (Search and the Map Library,
     // from x 12 440 and 460 across; the other pages to their scrollbar).
-    int listTop = menuui::toolbarBeside() ? top + 36 : q_max(top + 36, static_cast<int>(za::ceil(menuui::toolbarBottom())) + 2);
+    // (Under the page's name, at the top: menulayout3, his item 22, no vanilla "OPTIONS" plaque over it.)
+    int listTop = menuui::toolbarBeside() ? top + pageListOfs : q_max(top + pageListOfs, static_cast<int>(za::ceil(menuui::toolbarBottom())) + 2);
     const auto build = PageRef::at(ui().page);
     const float right = build == pageMaps ? 12.f + 460.f : build == pageSearch ? 12.f + 440.f : midPos + 200.f;
     listTop = q_max(listTop, static_cast<int>(za::ceil(menuui::statusBottom(right))) + 2);
+    listTop = q_max(listTop, pageTitleTop(top) + 8);
     return {top, listTop, bottom - 4 - 8 * helpBoxLines(), bottom};
 }
 
@@ -7155,8 +7169,6 @@ extern "C" void VR_Menu_Draw()
     // (Below a flat screen's row of icons where that reaches over it: a window narrower than 16:9.)
     const bool underRow = menuui::toolbarRow() && menuui::toolbarRight() > 16.f;
     M_DrawPlaque(16, underRow ? q_max(l.top + 4, static_cast<int>(za::ceil(menuui::toolbarBottom())) + 2) : l.top + 4);
-    qpic_t* title = Draw_CachePic("gfx/p_option.lmp");
-    M_DrawPic((320 - title->width) / 2, l.top + 4, title);
     const char* name = pages[ui().page].title;
 #ifndef QVR_RELEASE
     if(const char* submenu = tunablesTitle(ui().page))
@@ -7171,7 +7183,7 @@ extern "C" void VR_Menu_Draw()
         q_snprintf(refused, sizeof(refused), "%.22s: in panel %d", pages[ui().refusedPage].title, ui().refusedBy + 1);
         name = refused;
     }
-    M_PrintWhite((320 - 8 * static_cast<int>(ZA_STRLEN(name))) / 2, l.top + 28, name);
+    M_PrintWhite((320 - 8 * static_cast<int>(ZA_STRLEN(name))) / 2, pageTitleTop(l.top), name);
 
     const int n = static_cast<int>(list.size());
     if(ui().flashCentre && ui().flashPage == ui().page)
