@@ -908,3 +908,4 @@ vr_flatblood_test 5       vr_flatblood_test.cpp             his 11-10 note: crou
 vr_flatblood_test 6       vr_flatblood_test.cpp             test aid: as 5, he steps 3 units 4 frames after each pop (the fountain compared with him still)
 vr_flatblood_test 7       vr_flatblood_test.cpp             test aid: as 5, the limb popped by the shotgun (a tap a second at it, 8 at most), as he did
 vr_agrunt_test   246      vr_armedgrunt_ragrate_test.cpp    ragrate: a downed shotgun grunt and nailgun grunt fire at their weapon's standing rate x vr_agrunt_ragfire_rate (0.75)
+vr_agrunt_test   247      vr_bulletorigin_test.cpp          bulletorigin: a vanilla grunt fires from 10 units along its own facing (a stale v_forward); a replaced grunt's and enforcer's own gun and a picked-up shotgun fire from the drawn muzzle

@@ -2221,8 +2221,12 @@ void VR_AGR_NativeShot (int p)
 	glm::vec3 from, ternary, org, ternary_77509, aimAt, ternary_77515, ldir, ternary_77521, v0;
 	// vector from = '0 0 0';
 	from = glm::vec3(0.0f, 0.0f, 0.0f);
-	// if(self.vr_ag_prop2 || vr_ag_rf_dir != '0 0 0')
-	if (E(G->self)->vr_ag_prop2.bits () || qvne(G->vr_ag_rf_dir, glm::vec3(0.0f, 0.0f, 0.0f)))
+	// if(p)
+	// (bulletorigin, 2026-12-01, his words: "For armed humanoids, shots should come out of their weapon's muzzles."
+	// Every native shot now leaves its drawn gun's muzzle, a single gun's too; before, only a dual wielder's or a
+	// ragdoll's did, and a single gun's left the body (EnemyFireBullets' 10 units in front at 0.7 of its height, the
+	// enforcer's laser 30 in front, 8.5 right, 16 up). The same muzzle as a picked-up gun's (VR_AG_SetHand).)
+	if (p)
 	{
 		// VR_AG_PlaceProp(self, p);
 		qc::VR_AG_PlaceProp(G->self.ofs (), p);

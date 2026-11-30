@@ -427,6 +427,7 @@
 #include "gview/vr_botgrab_test.h"
 #include "gview/vr_botnav_test.h"
 #include "gview/vr_bots_test.h"
+#include "gview/vr_bulletorigin_test.h"
 #include "gview/vr_burning.h"
 #include "gview/vr_burning_test.h"
 #include "gview/vr_burnmark_test.h"
@@ -29667,6 +29668,13 @@ QGV_CHECK (qgv_vr_bots_test, vr_bt_base);
 QGV_CHECK (qgv_vr_bots_test, vr_bt_right);
 QGV_CHECK (qgv_vr_bots_test, vr_bt_side);
 QGV_CHECK (qgv_vr_bots_test, VR_BT_FRAMES_);
+QGV_CHECK (qgv_vr_bulletorigin_test, self);
+QGV_CHECK (qgv_vr_bulletorigin_test, world);
+QGV_CHECK (qgv_vr_bulletorigin_test, time);
+QGV_CHECK (qgv_vr_bulletorigin_test, v_forward);
+QGV_CHECK (qgv_vr_bulletorigin_test, vr_tracer_from);
+QGV_CHECK (qgv_vr_bulletorigin_test, vr_agt_step);
+QGV_CHECK (qgv_vr_bulletorigin_test, vr_agt_player);
 QGV_CHECK (qgv_vr_burning, self);
 QGV_CHECK (qgv_vr_burning, other);
 QGV_CHECK (qgv_vr_burning, world);

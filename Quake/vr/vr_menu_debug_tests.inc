@@ -1047,6 +1047,10 @@ za::Vector<Item> pageDebugTests()
         command("Melee Arcs Drawn", "vr_enemy_melee_arc_status")
             .help("vr_enemy_melee_arc_status: how many of each rule Show Melee Arcs last drew (arc, leap, all round, "
                   "shove), and each monster's arc, reach and whether you are inside."),
+        command("Test: Shot Origins (Muzzles)", "vr_agrunt_test 247")
+            .help("vr_agrunt_test 247 (vrtesthall): a vanilla grunt fires from 10 units along its own facing whatever "
+                  "ran makevectors before; a replaced grunt's and enforcer's own gun and a picked-up shotgun fire from "
+                  "their drawn muzzles (agtest: test 247 over: N passed, M failed)."),
         command("Test: Elite Armed Humanoids", "vr_agrunt_test 233")
             .help("vr_agrunt_test 233 (vrtesthall, god): each armed kind ordinary beside elite: the elite's factors, 1.25x "
                   "steps, health, look, quicker swings, shrugged pains; infected too; the Hard/Nightmare roll and the "
