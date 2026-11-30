@@ -1777,6 +1777,7 @@ za::Vector<Item> pageDebugTests()
                   "Quake's own hull's answer (vr_stuck_trace <dx> <dy> <dz> [edict])."),
         row(opt::vr_debug_walkmove),
         row(opt::vr_debug_sound_log),
+        row(opt::vr_debug_headvel),
         header("Player Hitbox (Prototype)"),
         open("Player Hitbox Settings", pageIndex(pageHitbox)).help("Movement > Player Hitbox: the widths and their toggles."),
         open("Monster Hitbox Settings", pageIndex(pageMonsterHitbox)).help("Movement > Monster Hitbox: monsters' widths by class, and their walk tests."),

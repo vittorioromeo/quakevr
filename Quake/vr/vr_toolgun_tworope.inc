@@ -472,7 +472,7 @@ void twoPointTestFrame()
                 Con_Printf("%s: PASS the panel cancels a first end\n", twoTestName);
             }
             // The panel open, the gun's screen says why the trigger places nothing (the menu closed to place).
-            const bool hint = std::strstr(screenLine(), "CLOSE MENU") != nullptr;
+            const bool hint = ZA_STRCMP(toolgun::screenText(), "CLOSE MENU TO PLACE") == 0;
             t.tally.check(hint, twoTestName, "the panel open: the gun's screen says to close the menu to place");
             if(hint)
             {
