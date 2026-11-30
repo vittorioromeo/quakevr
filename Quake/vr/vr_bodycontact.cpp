@@ -26,6 +26,7 @@
 #include "vr_hull.hpp"
 #include "vr_lines.hpp"
 #include "vr_meleeshow.hpp"
+#include "vr_edictindex.hpp"
 #include "vr_progs.hpp"
 #include "vr_text3d.hpp"
 #include "vr_geom.hpp"
@@ -813,7 +814,7 @@ void qvr::bodycontact::serverFrame(bool worldRan)
             continue;
         }
         const glm::vec3 head = headOf(p);
-        progs::forEachEdict(svs.maxclients + 1, [&](edict_t* m) {
+        const auto visit = [&](edict_t* m) {
             if(!isMonster(m) || m->v.health <= 0.f)
             {
                 return;
@@ -824,7 +825,18 @@ void qvr::bodycontact::serverFrame(bool worldRan)
                 return;
             }
             (void)pushApart(p, m, dt);
-        });
+        };
+        if(static_cast<int>(sv_perf_off.value) & 4096)
+        {
+            progs::forEachEdict(svs.maxclients + 1, visit);
+            continue;
+        }
+        // (questopt5-17: the FL_MONSTER edicts through the edict index, in the same order, rather than a read of
+        // every edict's flags: 0.12 ms a server tick on the PC in ad_sepulcher)
+        for(int e = edictindex::nextFlagged(svs.maxclients, FL_MONSTER); e > 0; e = edictindex::nextFlagged(e, FL_MONSTER))
+        {
+            visit(EDICT_NUM(e));
+        }
     }
 }
 

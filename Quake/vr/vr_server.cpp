@@ -58,6 +58,7 @@
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Math/Ceil.hpp"
 #include "Zancle/String/String.hpp"
+#include "vr_edictindex.hpp"
 #include "vr_progs.hpp"
 #include "vr_protocol.hpp"
 #include "vr_playerhit.hpp"
@@ -347,7 +348,11 @@ za::Vector<int> instReferrer; // seat-shared: the server's (one world)
 [[nodiscard]] bool weaponInstsKept(const int* refs, int nrefs, int count)
 {
     const FieldOffsets& f = fields();
-    for(int i = 1; i < count; i++)
+    // (questopt5-17: through the edicts with .wi_uid not 0, the edict index's, rather than a read of every edict's;
+    // sv_perf_off 4096: the walk)
+    const bool walk = static_cast<int>(sv_perf_off.value) & 4096;
+    for(int i = walk ? 1 : qvr::edictindex::nextNonzero(0, f.wi_uid); i > 0 && i < count;
+        i = walk ? i + 1 : qvr::edictindex::nextNonzero(i, f.wi_uid))
     {
         edict_t* e = EDICT_NUM(i);
         if(e->free || fieldFloat(e, f.wi_uid) <= 0.f)

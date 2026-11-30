@@ -75,6 +75,7 @@
 #include "vr_hitmodel.hpp"
 #include "vr_mem.hpp"
 #include "vr_profile.hpp"
+#include "vr_edictindex.hpp"
 #include "vr_progs.hpp"
 #include "vr_ragdoll.hpp"
 #include "vr_protocol.hpp"
@@ -146,6 +147,13 @@ enum Kind : int
 using geom::vec;
 
 using geom::store;
+
+// .vr_stick_kind set in C: the edict index told (serverFrame steps through the edicts with it not 0, questopt5-17).
+void setStickKind(edict_t* ent, float kind)
+{
+    setFieldFloat(ent, fields().vr_stick_kind, kind);
+    edictindex::fieldStored(ent, fields().vr_stick_kind);
+}
 
 [[nodiscard]] qmodel_t* modelOf(edict_t* ent)
 {
@@ -1099,7 +1107,7 @@ void easeOnBody(edict_t* ent, const Blade& blade, glm::vec3& origin, glm::mat3& 
     pr_global_struct->other = oldOther;
     if(stops)
     {
-        setFieldFloat(ent, fields().vr_stick_kind, static_cast<float>(Out));
+        setStickKind(ent, static_cast<float>(Out));
     }
     return stops;
 }
@@ -1172,7 +1180,7 @@ void freeHandle(edict_t* ent, const Blade& blade, edict_t* host, const glm::vec3
     const glm::mat3 inv = glm::transpose(frameAxes); // (orthonormal)
     vec3_t localAngles;
     held::anglesFromAxes(inv * stuckAxes, localAngles, true);
-    setFieldFloat(ent, f.vr_stick_kind, static_cast<float>(best.kind));
+    setStickKind(ent, static_cast<float>(best.kind));
     fieldInt(ent, f.vr_stick_ent) = EDICT_TO_PROG(best.host);
     setFieldVec(ent, f.vr_stick_ofs, inv * (stuckOrigin - framePoint));
     setFieldVec(ent, f.vr_stick_ang, vec(localAngles));
@@ -1526,7 +1534,7 @@ bool beforeStep(edict_t* ent, const glm::vec3& com, const glm::vec3& vel, const 
                          (glm::length(glm::vec2{dv.x, dv.y}) > 25.f || dv.z > 25.f || dv.z < -fall - 25.f);
     if(touched || changed)
     {
-        setFieldFloat(ent, f.vr_stick_kind, static_cast<float>(Out));
+        setStickKind(ent, static_cast<float>(Out));
         reason(ent, "hit something with %s at %.0f %.0f %.0f (%.0f u/s, spin %.1f rad/s changed): never sticks now",
             touched ? partOf(ent, *blade, touch) : "?", touch.x, touch.y, touch.z, glm::length(dv), glm::length(spin - lastSpin));
         return false;
@@ -1637,7 +1645,7 @@ bool beforeStep(edict_t* ent, const glm::vec3& com, const glm::vec3& vel, const 
         const bool now = first.fraction <= 1.f;
         if(now)
         {
-            setFieldFloat(ent, f.vr_stick_kind, static_cast<float>(Out));
+            setStickKind(ent, static_cast<float>(Out));
         }
         if(now || vr_debug_axestick.value >= 2)
         {
@@ -2148,7 +2156,7 @@ void serverFrame(bool worldRan)
         return;
     }
     QVR_PROFILE("axe stick");
-    progs::forEachEdict(1, [&](edict_t* ent) {
+    const auto visit = [&](edict_t* ent) {
         if(fieldFloat(ent, f.vr_stick_kind) <= 0.f || static_cast<int>(ent->v.movetype) != MOVETYPE_NONE)
         {
             return;
@@ -2201,7 +2209,18 @@ void serverFrame(bool worldRan)
             setFieldVec(ent, f.vr_stick_lean, glm::length(lean) < 1e-3f ? glm::vec3{0.f} : lean);
         }
         place(ent, *blade, stuckAt, stuckAxes);
-    });
+    };
+    if(static_cast<int>(sv_perf_off.value) & 4096)
+    {
+        progs::forEachEdict(1, visit);
+        return;
+    }
+    // (questopt5-17: the edicts with .vr_stick_kind not 0, the edict index's, in the same order, rather than a read of
+    // every edict's: 0.12 ms a server tick on the PC in ad_sepulcher)
+    for(int e = edictindex::nextNonzero(0, f.vr_stick_kind); e > 0; e = edictindex::nextNonzero(e, f.vr_stick_kind))
+    {
+        visit(EDICT_NUM(e));
+    }
 }
 
 // `text`'s lines (split at \n and wrapped) one under another from `at`, facing `eye`; the overlay itself draws one line.

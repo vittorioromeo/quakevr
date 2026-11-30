@@ -17,6 +17,7 @@
 #include "gl_model.h"
 #include "glquake.h"
 #include "Zancle/Base/SizeT.hpp"
+#include "vr_edictindex.hpp"
 #include "vr_progs.hpp"
 #include "vr_protocol.hpp"
 
@@ -39,6 +40,7 @@ constexpr float fadeIn = 96.f;
 constexpr int maxShown = 64; // the foes outlined in one view at most (a wave's last few: a handful)
 
 za::Vector<unsigned char> sent;   // the server's: per entity, what the clients were last told
+za::Vector<int> kept, visit; // seat-shared: the server's (serverFrame: the entities last sent 1; those it visits)
 za::Vector<unsigned char> marked; // the client's: per entity, marked by the server
 int numMarked = 0;
 entity_t* shown[maxShown];        // this view's outlined foes (VR_DrawArenaXray)
@@ -75,8 +77,7 @@ void serverFrame()
     {
         sent.resize(static_cast<za::SizeT>(n), 0);
     }
-    for(int i = svs.maxclients + 1; i < static_cast<int>(sent.size()); i++)
-    {
+    const auto check = [n](int i) {
         const unsigned char now = i < n ? stateOf(EDICT_NUM(i)) : 0;
         unsigned char& was = sent[static_cast<za::SizeT>(i)];
         if(now != was && sv.reliable_datagram.cursize + 8 < sv.reliable_datagram.maxsize)
@@ -84,6 +85,30 @@ void serverFrame()
             writeState(&sv.reliable_datagram, i, now);
             was = now;
         }
+    };
+    if(static_cast<int>(sv_perf_off.value) & 4096)
+    {
+        for(int i = svs.maxclients + 1; i < static_cast<int>(sent.size()); i++)
+        {
+            check(i);
+        }
+        return;
+    }
+    // (questopt5-17: only the edicts whose state can be 1 (.vr_xray not 0: the edict index's) or was last sent 1, in
+    // the same order; the walk of every edict was 0.1 ms a server tick on the PC in ad_sepulcher, no arena)
+    kept.clear();
+    for(za::SizeT i = static_cast<za::SizeT>(svs.maxclients) + 1; i < sent.size(); i++)
+    {
+        if(sent[i])
+        {
+            kept.pushBack(static_cast<int>(i));
+        }
+    }
+    const int field = progs::fields().vr_xray;
+    edictindex::nonzeroOrKept(svs.maxclients, &field, 1, kept, visit);
+    for(const int i : visit)
+    {
+        check(i);
     }
 }
 
