@@ -3,7 +3,12 @@
 // Tests (QVR_TESTS: not in a release, QVR_NO_TESTS), but for AD_HasMelee, AD_HasMissile and AD_IsBoss, which the
 // release keeps (Show Melee Arcs, Show Aim Cones).
 #include "game_rt.h"
-#include "game_funcs.h"
+#include "decls/vr_ad.h"
+#include "decls/ad_ai.h"
+#include "decls/ad_misc.h"
+#include "decls/base.h"
+#include "decls/vr.h"
+#include "decls/weapons.h"
 #include "game_globals.h"
 #include "game_fields.h"
 

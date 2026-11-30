@@ -2313,7 +2313,130 @@
       <AssemblerListingLocation></AssemblerListingLocation>
       <AssemblerOutput>NoListing</AssemblerOutput>
     </ClCompile>
-    <ClInclude Label="qvr-items: ..\..\Quake\game\*.h => Game" Include="
+    <ClInclude Label="qvr-items: ..\..\Quake\game\**\*.h => Game" Include="
+      ..\..\Quake\game\decls\ad.h;
+      ..\..\Quake\game\decls\ad_ai.h;
+      ..\..\Quake\game\decls\ad_client.h;
+      ..\..\Quake\game\decls\ad_func.h;
+      ..\..\Quake\game\decls\ad_items.h;
+      ..\..\Quake\game\decls\ad_misc.h;
+      ..\..\Quake\game\decls\ad_mon.h;
+      ..\..\Quake\game\decls\ad_mon_boil.h;
+      ..\..\Quake\game\decls\ad_mon_bossboglord.h;
+      ..\..\Quake\game\decls\ad_mon_bossicegolem.h;
+      ..\..\Quake\game\decls\ad_mon_bossidchthon.h;
+      ..\..\Quake\game\decls\ad_mon_bossjudicator.h;
+      ..\..\Quake\game\decls\ad_mon_bossnour.h;
+      ..\..\Quake\game\decls\ad_mon_centurion.h;
+      ..\..\Quake\game\decls\ad_mon_dcrossbow.h;
+      ..\..\Quake\game\decls\ad_mon_deflector.h;
+      ..\..\Quake\game\decls\ad_mon_dfury.h;
+      ..\..\Quake\game\decls\ad_mon_dguard.h;
+      ..\..\Quake\game\decls\ad_mon_dguardquoth.h;
+      ..\..\Quake\game\decls\ad_mon_dknight.h;
+      ..\..\Quake\game\decls\ad_mon_dlord.h;
+      ..\..\Quake\game\decls\ad_mon_dog.h;
+      ..\..\Quake\game\decls\ad_mon_dprince.h;
+      ..\..\Quake\game\decls\ad_mon_drole.h;
+      ..\..\Quake\game\decls\ad_mon_dsergeant.h;
+      ..\..\Quake\game\decls\ad_mon_enforcer.h;
+      ..\..\Quake\game\decls\ad_mon_floyd.h;
+      ..\..\Quake\game\decls\ad_mon_freddie.h;
+      ..\..\Quake\game\decls\ad_mon_gargoyle.h;
+      ..\..\Quake\game\decls\ad_mon_gaunt.h;
+      ..\..\Quake\game\decls\ad_mon_golem.h;
+      ..\..\Quake\game\decls\ad_mon_hknight.h;
+      ..\..\Quake\game\decls\ad_mon_hogre.h;
+      ..\..\Quake\game\decls\ad_mon_hogreham.h;
+      ..\..\Quake\game\decls\ad_mon_hogremac.h;
+      ..\..\Quake\game\decls\ad_mon_knight.h;
+      ..\..\Quake\game\decls\ad_mon_minotaur.h;
+      ..\..\Quake\game\decls\ad_mon_ogre.h;
+      ..\..\Quake\game\decls\ad_mon_pyro.h;
+      ..\..\Quake\game\decls\ad_mon_scorpion.h;
+      ..\..\Quake\game\decls\ad_mon_shambler.h;
+      ..\..\Quake\game\decls\ad_mon_skullwiz.h;
+      ..\..\Quake\game\decls\ad_mon_soldier.h;
+      ..\..\Quake\game\decls\ad_mon_spider.h;
+      ..\..\Quake\game\decls\ad_mon_steelclaw.h;
+      ..\..\Quake\game\decls\ad_mon_swampling.h;
+      ..\..\Quake\game\decls\ad_mon_turretbal.h;
+      ..\..\Quake\game\decls\ad_mon_voreling.h;
+      ..\..\Quake\game\decls\ad_mon_wraith.h;
+      ..\..\Quake\game\decls\ad_mon_xmas.h;
+      ..\..\Quake\game\decls\ad_mon_zombie.h;
+      ..\..\Quake\game\decls\ad_mon_zombiek.h;
+      ..\..\Quake\game\decls\ad_player.h;
+      ..\..\Quake\game\decls\ad_triggers.h;
+      ..\..\Quake\game\decls\base.h;
+      ..\..\Quake\game\decls\combat.h;
+      ..\..\Quake\game\decls\copper_cu.h;
+      ..\..\Quake\game\decls\copper_cu_m.h;
+      ..\..\Quake\game\decls\copper_cu_m_boss.h;
+      ..\..\Quake\game\decls\copper_cu_m_demon.h;
+      ..\..\Quake\game\decls\copper_cu_m_dog.h;
+      ..\..\Quake\game\decls\copper_cu_m_enforcer.h;
+      ..\..\Quake\game\decls\copper_cu_m_fish.h;
+      ..\..\Quake\game\decls\copper_cu_m_hknight.h;
+      ..\..\Quake\game\decls\copper_cu_m_knight.h;
+      ..\..\Quake\game\decls\copper_cu_m_ogre.h;
+      ..\..\Quake\game\decls\copper_cu_m_oldone.h;
+      ..\..\Quake\game\decls\copper_cu_m_shambler.h;
+      ..\..\Quake\game\decls\copper_cu_m_soldier.h;
+      ..\..\Quake\game\decls\copper_cu_m_tarbaby.h;
+      ..\..\Quake\game\decls\copper_cu_m_wizard.h;
+      ..\..\Quake\game\decls\copper_cu_m_zombie.h;
+      ..\..\Quake\game\decls\copper_cu_player.h;
+      ..\..\Quake\game\decls\copper_cu_t.h;
+      ..\..\Quake\game\decls\dwell.h;
+      ..\..\Quake\game\decls\frikbot.h;
+      ..\..\Quake\game\decls\hip.h;
+      ..\..\Quake\game\decls\honey.h;
+      ..\..\Quake\game\decls\items.h;
+      ..\..\Quake\game\decls\orig_mon.h;
+      ..\..\Quake\game\decls\orig_mon_boss.h;
+      ..\..\Quake\game\decls\orig_mon_demon.h;
+      ..\..\Quake\game\decls\orig_mon_dog.h;
+      ..\..\Quake\game\decls\orig_mon_enforcer.h;
+      ..\..\Quake\game\decls\orig_mon_fish.h;
+      ..\..\Quake\game\decls\orig_mon_hknight.h;
+      ..\..\Quake\game\decls\orig_mon_knight.h;
+      ..\..\Quake\game\decls\orig_mon_ogre.h;
+      ..\..\Quake\game\decls\orig_mon_shambler.h;
+      ..\..\Quake\game\decls\orig_mon_soldier.h;
+      ..\..\Quake\game\decls\orig_mon_zombie.h;
+      ..\..\Quake\game\decls\player.h;
+      ..\..\Quake\game\decls\rogue.h;
+      ..\..\Quake\game\decls\rogue_dragon.h;
+      ..\..\Quake\game\decls\rogue_lavaman.h;
+      ..\..\Quake\game\decls\rogue_morph.h;
+      ..\..\Quake\game\decls\rogue_mummy.h;
+      ..\..\Quake\game\decls\rogue_s.h;
+      ..\..\Quake\game\decls\rogue_wrath.h;
+      ..\..\Quake\game\decls\vr.h;
+      ..\..\Quake\game\decls\vr_ad.h;
+      ..\..\Quake\game\decls\vr_agarmor.h;
+      ..\..\Quake\game\decls\vr_arena.h;
+      ..\..\Quake\game\decls\vr_armedgrunt.h;
+      ..\..\Quake\game\decls\vr_armedgrunt_play.h;
+      ..\..\Quake\game\decls\vr_armedgrunt_pose.h;
+      ..\..\Quake\game\decls\vr_carry.h;
+      ..\..\Quake\game\decls\vr_embed.h;
+      ..\..\Quake\game\decls\vr_grapple.h;
+      ..\..\Quake\game\decls\vr_melee.h;
+      ..\..\Quake\game\decls\vr_mg.h;
+      ..\..\Quake\game\decls\vr_mg3.h;
+      ..\..\Quake\game\decls\vr_mg3_chthon.h;
+      ..\..\Quake\game\decls\vr_mg3_rknight.h;
+      ..\..\Quake\game\decls\vr_mg3_shub.h;
+      ..\..\Quake\game\decls\vr_mg3_supershambler.h;
+      ..\..\Quake\game\decls\vr_reload.h;
+      ..\..\Quake\game\decls\vr_run.h;
+      ..\..\Quake\game\decls\vr_smallgibs.h;
+      ..\..\Quake\game\decls\vr_stealth.h;
+      ..\..\Quake\game\decls\vr_util.h;
+      ..\..\Quake\game\decls\vr_wpnholster.h;
+      ..\..\Quake\game\decls\weapons.h;
       ..\..\Quake\game\game_fields.h;
       ..\..\Quake\game\game_frames.h;
       ..\..\Quake\game\game_funcs.h;
@@ -2383,7 +2506,7 @@
   <!-- qvr-items check: written by Misc/quakevr/gen_vcxproj_items.py (don't edit) -->
   <Target Name="QvrItemsCheck" BeforeTargets="ClCompile" Condition="'$(QvrItemsCheck)'!='0'">
     <ItemGroup>
-      <_QvrItemsDisk Include="..\..\Quake\game\**\*.cpp;..\..\Quake\game\*.h;..\..\Quake\vr\*.cpp;..\..\Quake\vr\*.h;..\..\Quake\vr\*.hpp;..\..\Quake\vr\external\box3d\include\box3d\*.h;..\..\Quake\vr\external\box3d\src\*.c;..\..\Quake\vr\external\box3d\src\*.h;..\..\Quake\vr\external\box3d\src\*.inl;..\..\Quake\vr\external\mimalloc\include\*.h;..\..\Quake\vr\external\mimalloc\include\mimalloc\*.h" />
+      <_QvrItemsDisk Include="..\..\Quake\game\**\*.cpp;..\..\Quake\game\**\*.h;..\..\Quake\vr\*.cpp;..\..\Quake\vr\*.h;..\..\Quake\vr\*.hpp;..\..\Quake\vr\external\box3d\include\box3d\*.h;..\..\Quake\vr\external\box3d\src\*.c;..\..\Quake\vr\external\box3d\src\*.h;..\..\Quake\vr\external\box3d\src\*.inl;..\..\Quake\vr\external\mimalloc\include\*.h;..\..\Quake\vr\external\mimalloc\include\mimalloc\*.h" />
       <_QvrItemsNew Include="@(_QvrItemsDisk)" Exclude="@(ClCompile);@(ClInclude)" />
       <_QvrItemsGone Include="@(ClCompile)" Condition="'%(ClCompile.QvrListed)'=='true' and !Exists('%(ClCompile.FullPath)')" />
       <_QvrItemsGone Include="@(ClInclude)" Condition="'%(ClInclude.QvrListed)'=='true' and !Exists('%(ClInclude.FullPath)')" />

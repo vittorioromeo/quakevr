@@ -1,7 +1,18 @@
 // orig_mon_enforcer.cpp -- the game code of QuakeC's orig_mon_enforcer.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
-#include "game_funcs.h"
+#include "decls/orig_mon_enforcer.h"
+#include "decls/base.h"
+#include "decls/combat.h"
+#include "decls/frikbot.h"
+#include "decls/honey.h"
+#include "decls/items.h"
+#include "decls/player.h"
+#include "decls/vr.h"
+#include "decls/vr_armedgrunt.h"
+#include "decls/vr_mg3.h"
+#include "decls/vr_util.h"
+#include "decls/weapons.h"
 #include "game_globals.h"
 #include "game_fields.h"
 

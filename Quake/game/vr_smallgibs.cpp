@@ -1,7 +1,13 @@
 // vr_smallgibs.cpp -- the game code of QuakeC's vr_smallgibs.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
-#include "game_funcs.h"
+#include "decls/vr_smallgibs.h"
+#include "decls/combat.h"
+#include "decls/player.h"
+#include "decls/vr_carry.h"
+#include "decls/vr_util.h"
+#include "decls/vr_wpnholster.h"
+#include "decls/weapons.h"
 #include "game_globals.h"
 #include "game_fields.h"
 
