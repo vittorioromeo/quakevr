@@ -514,6 +514,11 @@ def render(st):
     return out
 
 
+# a function in the translation's frame mode whose locals alias the parameter or return globals
+# (`constexpr int l_return = 1;`) or that reads them by number (`F(4)`, `qg[...]`): the rules can't follow those
+FRAME_MODE = re.compile(r"constexpr int l_\w+ = (?:[0-9]|1[0-9]|2[0-7]);|\b(?:F|I|QV|V)\((?:[0-9]|1[0-9]|2[0-7])\)|qg\[")
+
+
 def process(path, th, bi, stats, dry, do_calls, do_bi):
     src = open(path, encoding="utf-8", newline="").read()
     nl = "\r\n" if "\r\n" in src else "\n"
@@ -526,6 +531,11 @@ def process(path, th, bi, stats, dry, do_calls, do_bi):
         res.extend(st[last:a])
         body = st[a:e]
         banned = set()
+        if any(FRAME_MODE.search(s.text) for s in body):
+            stats["func_frame_mode_skipped"] += 1
+            res.extend(body)
+            last = e
+            continue
         while True:
             fst = Counter()
             new = convert_body(body, th, bi, banned, fst, do_calls, do_bi)
