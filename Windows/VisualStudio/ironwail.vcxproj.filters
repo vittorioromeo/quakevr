@@ -4749,6 +4749,9 @@
     <ClCompile Include="..\..\Quake\game\vr_magholster.cpp">
       <Filter>Game</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\Quake\game\vr_magmom_test.cpp">
+      <Filter>Game</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\Quake\game\vr_magslide_test.cpp">
       <Filter>Game</Filter>
     </ClCompile>

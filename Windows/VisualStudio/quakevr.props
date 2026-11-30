@@ -2153,6 +2153,7 @@
       ..\..\Quake\game\vr_liquids.cpp;
       ..\..\Quake\game\vr_load_models_test.cpp;
       ..\..\Quake\game\vr_magholster.cpp;
+      ..\..\Quake\game\vr_magmom_test.cpp;
       ..\..\Quake\game\vr_magslide_test.cpp;
       ..\..\Quake\game\vr_material.cpp;
       ..\..\Quake\game\vr_melee.cpp;

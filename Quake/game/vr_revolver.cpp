@@ -1242,7 +1242,7 @@ s244631:
 		{
 			// s.velocity = VRGetEntHandVel(self, xHand) * VRMetersToUnits() - vr_rv_axis * 40 + '0 0 1' * (20 + random() * 20) +
 			v10 = (self->handvel * float(xHand != G->cVR_OffHand)) + (self->offhandvel * float(xHand == G->cVR_OffHand));
-			v9 = v10 * qc::VRMetersToUnits();
+			v9 = (v10 * qc::VRMetersToUnits()) + qc::VR_Reload_CarrierVel(G->self.ofs ()); // (+ the motion he carries)
 			v9 = v9 - (G->vr_rv_axis * 40.0f);
 			t3 = qbi::random() * 20.0f;
 			v9 = v9 + (glm::vec3(0.0f, 0.0f, 1.0f) * (20.0f + t3));
@@ -1257,7 +1257,7 @@ s244631:
 		else
 		{
 			v9 = xPush * qc::VRMetersToUnits();
-			v9 = v9 * qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_revolver_eject_impulse));
+			v9 = (v9 * qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_revolver_eject_impulse))) + qc::VR_Reload_CarrierVel(G->self.ofs ());
 			// (vr_rv_left * crandom() + vr_rv_up * crandom()) * 4;
 			F(OFS_RETURN) = qc::crandom();
 			v10 = G->vr_rv_left * F(OFS_RETURN);
