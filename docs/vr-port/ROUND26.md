@@ -12136,3 +12136,20 @@ quicksaving/quickloading to see if the panels needed to be refreshed, but nothin
 - New vr_worldui_head_test (menu::worldNameBox): sets size, space above and below to two values each live and checks the name's
   letters, y and the rows' top change and the name stays centred. 4/0. Before/after: scratch/wh2_b.png (head 1.25 -> 2.2, above 4 -> 10,
   below 2 -> 8; the panel grew to fit).
+## bannercolon: no stray ':' before apostrophes on the world text boards (branch agent/bannercolon, 2026-12-01)
+
+His words (2026-12-01): "Small bug: stray ':' characters seem to be rendered in world text banners" (vrtutorial's
+LESSON 1 board in flat play: "MOVE: :'W' :'A' :'S' :'D'", "HOLD :'SHIFT'").
+- Not the text: msgtokens expands {key:+forward} to plain 'W' (vr_msgtokens_test 12/0 checks the exact strings), and
+  not wuitweak's lodBias (panels only). The marks are in id's conchars itself: the apostrophe (39) has two near-black
+  texels at its left edge (rows 4 and 7), the closing bracket (93) one (row 7), and so do their gold copies (167, 221),
+  each touching no other texel of its glyph. Unseen on Quake's dark backgrounds; on the boards' lit green face they
+  read as a dark ':', made bolder by the World font's outline (vr_font_world_outline 0.75) drawn round them.
+- Fix: Draw_LoadPics loads each glyph through VR_FontStyle_CleanGlyph (vr_fontstyle.cpp), which clears a letter cell's
+  stray texels: dark (brightest channel under 64) and with no lit 8-neighbour in its cell. It removes exactly those six
+  in id's font; a mod's font loses only such lone dark specks (a lone bright dot, e.g. a one-pixel full stop, stays).
+  Every user of the console font (menus, console, centre prints, boards in VR and flat, the restyled atlases) gets the
+  clean glyphs. (vr_shaderload.cpp's loading-screen text reads the raw lump and is unchanged.)
+- Test: vr_fontstyle_test (98/0) now checks no stray texel is left as loaded, and that the World font's atlas (Classic,
+  0.75 outline) has nothing in the left font pixel column of 39, 93, 167 and 221 (id's font). Checklist scene
+  tutorial_lesson1 faces the board. Before/after crop: qvr-kit/scratch/fb1127n/bannercolon_before_after.png.
