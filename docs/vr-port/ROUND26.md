@@ -13333,3 +13333,19 @@ then cba_report.ps1 before/after on the whole tree (2026-11-30_204907 -> 2026-11
 - Files: Windows/VisualStudio/ironwail.vcxproj, Windows/VisualStudio/quakevr.props, Quake/vr/vr.cmake,
   Quake/thirdparty/imgui/imconfig.h, Quake/vr/external/nis/NIS_Config.h, Quake/vr/vr_testkit.hpp,
   Quake/vr/vr_agarmor_check.cpp, Quake/vr/vr_agarmor_bridge.cpp, Quake/vr/vr_progs.cpp.
+
+## dlssreflex: flat-screen NVIDIA DLSS and Reflex + Boost, design (branch agent/dlssreflex, 2026-11-30)
+
+His words (2026-12-01, item 4): "Also please add NVIDIA DLSS and NVIDIA Reflex + Boost support to our PC flatscreen
+pipeline."
+
+- Design only, in TEMPORAL.md section 9a; no code. DLSS (NGX) has no OpenGL path and Reflex has no OpenGL API (NVAPI's
+  sleep/markers take the presenting D3D11/D3D12 device; Vulkan's `VK_NV_low_latency2` takes a swapchain). Route: one
+  D3D11 device on the GL GPU shared through `WGL_NV_DX_interop2`: DLSS via NGX's D3D11 path on flat TAA's existing
+  inputs (scene, depth copy, motion vectors, Halton jitter, reactive mask), Reflex via NVAPI with the window presented
+  through a DXGI flip-model swapchain while Reflex is on (otherwise the present is unchanged).
+- Licences: NVAPI is MIT and `nvapi64.dll` is the driver's (nothing to ship; Reflex can go in the GPL exe). DLSS is under
+  the NVIDIA RTX SDKs License, whose §4.e forbids making it subject to an open-source licence: `nvngx_dlss.dll` in the
+  main zip is section 3.3's high-risk case, so packaging is his call (TEMPORAL section 12, question 9).
+- Blocked: neither SDK is on the machine and workers may not download without his go-ahead (question 10). Dev machine:
+  RTX 4090, driver 621.01.
