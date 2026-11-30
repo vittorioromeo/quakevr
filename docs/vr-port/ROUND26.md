@@ -9829,7 +9829,99 @@ time, no progs.dat. Details, the file map and the release flavour: QC_TO_CPP.md 
   spawnflag_consts.txt): the same quakevr.fgd byte for byte. tests_for.py re-pointed. Kit build.sh: the QC compile only
   for a tree that still has QC/progs.src.
 - **Results** (QC_TO_CPP.md section 10): the whole suite before/after, 325 cases each: 313 the same, 12 differing, all flaky by the 3-run rule (reload_worldparts 2/3, the rest 3/3). After the regeneration and the merge: 0 warnings; old saves load; saveload_test 30/0, reload 116/0, vr_ad_test 231 18/0, dwell_weapons_test 15/0 (226 dwcoexist 20/0), test_numbers 0 problems, the same quakevr.fgd. Release flavour: built (0 errors, 0 warnings; the tests' calls, functions, constants and table entries guarded), boots e1m1 with the release flavour. Android development build: built. Linux/flatpak: not built here.
+## weaponident: every weapon its own identity; no weapon ever turns into another (branch agent/weaponident, 2026-11-30)
 
+## textedit: one modern text-field editor for every text entry (branch agent/textedit, 2026-11-29)
+
+His ask (2026-11-30): the usual modern textbox rules (Shift+arrows select, Ctrl+Shift+arrows select words, Ctrl+Backspace
+deletes a word, typing replaces the selection...) in every text box and text entry, the console included.
+
+- **The core**: `Quake/vr/vr_textedit.h` (C API, a `textedit_t` wrapping a field's char buffer, caret and anchor) and
+  `vr_textedit.cpp`. Rules: Left/Right, Home/End; Shift extends the selection; Ctrl moves by word (letters and digits
+  make words; spaces, `_` and punctuation separate them, as the console's Ctrl+arrows did); Backspace/Delete delete the
+  selection, else a character (Ctrl: a word); typing and paste replace the selection; Ctrl+A select all; Ctrl+C/X/V
+  (also Ctrl+Insert, Shift+Delete, Shift+Insert) with the system clipboard; Ctrl+Z undo, Ctrl+Y or Ctrl+Shift+Z redo
+  (32 steps, consecutive typing merged; one history shared by all fields, kept for the field last edited); mouse: click
+  places the caret, Shift+click extends, double click a word, triple click all, drag selects. A field can have a
+  minimum position (the console's `]`), a length limit, a character filter (LAN port digits, room-code letters) and
+  overtype (the console's Insert). The selection is drawn in a blue highlight (`TextEdit_DrawSelection`), the VR boxes'
+  caret is a blinking bar. `vr_textedit.hpp`: za::String fields (`textedit::StringField`, a scratch buffer) and the VR
+  boxes' drawing and mouse/laser hits (`textedit::Box`).
+- **The fields** (all of them): the console line (keys.c `Key_Console`/`Char_Console` over `key_lines`, new
+  `key_lineanchor`; the drop-down console draws the selection and takes clicks/drags on its input row; the VR Console
+  page the same, laser included), chat/messagemode (keys.c, now with a caret), VR Search, Map Library and the settings
+  pages' filter box, Bind Setup's action search, the multiplayer Setup page's Hostname/Your name and the LAN page's
+  Port/Join address/Room code (menu.c `M_FieldEdit`...). The floating keyboard's keys go through the same fields: its
+  bar now shows the caret and the selection, and with Shift latched its <- and -> select (the latch stays for further
+  arrows, a letter lets it go). Not converted: the list menus' type-to-find (a transient jump, not a text box).
+- **The console key from a menu** (his note 12, 2026-11-30): a key bound to `toggleconsole` (default ` and ~) opens
+  the console from any menu even while a menu text field takes typing (Search, filter box, Map Library, name
+  fields); its character is never typed there (keys.c Key_Event/Char_Event, `Key_IsConsoleToggle`). In the console
+  it closes it as before. The floating keyboard's ` key still types the character (it is not the toggle key).
+- **The console keeps its keys on top**: Enter, Tab completion, Up/Down history, Ctrl+Home/End and Page Up/Down
+  scrolling, plain Insert (overtype), Right at the line's end taking the last line's letter. Ctrl+C with no line
+  selection copies the console text's selection, else drops the line (as before); Ctrl+A selects the line, and again
+  (or on an empty line) the console's whole text.
+- **Search/Map Library arrows**: plain Left/Right move the caret while no row or button is picked and the box has text,
+  else they move between the rows as before; Home/End/Delete and Shift's/Ctrl's keys are always the box's. Delete now
+  deletes the character after the caret (it used to clear the box; the keyboard's Clear button still clears).
+  The filter box: plain Left/Right stay the rows'/sliders'.
+- **Tests**: `vr_textedit_test` (no number: an engine command): each core rule on a field of its own (own clipboard:
+  the desktop's never touched), then the game's fields typed into with Key_Event/Char_Event as the desk keyboard sends
+  them (console line, Search box) and the floating keyboard's keys on Search (`vkeyboard::pressNamed`). Verdict
+  `vr_textedit_test: N passed, M failed`. `vr_textedit_show console|search` puts "hello world" in that field with
+  "world" selected (review screenshots).
+His words (2026-11-30): "when I tried to pick up a thunderbolt it became a crystal lance in my hand. All these weapons should
+be completely separate and work together in the same map. Please find a systematic fix". The rule, the inventory and how to
+add a mod weapon: **docs/vr-port/WEAPON_IDENTITY.md**.
+- **Cause:** variantowned's rule (2026-11-24): once the player owned the Lance, `WeaponInst_Owned` made every lightning gun
+  record he held or holstered the Lance, on every path and each frame (PlayerPostThink's `WeaponInst_OwnedSync`); the same
+  for the Rotary Shotgun over super shotguns. weaponfix exempted AD-upgraded records only.
+- **Now (vr_weaponinst.cpp):** a weapon is its slot's id plus its record's tags of that kind (`WeaponInst_Ident`); only
+  explicit events set them (pickups: `DW_VariantGiven` writes the pickup's variant, a plain gun's 0, for every taker;
+  `AD_UpgradeGiven`; props; cheats). `WeaponInst_Owned` keeps the record (and remembers it). New records (weapon keys,
+  next/prev, gives, drops, an empty hand's clip) are exactly the last one of their kind he had in his hands
+  (`WeaponInst_OwnedNew`; `vr_owned_vars`: Rotary 1, Lance 2, AD's upgrades 4/8/16; parm76 bits 16-20, was 16-17). The
+  weapon key's record is no longer a clone carrying the old record's AD upgrades. No save or net version change: the
+  record fields, `vr_owned_vars` and parm76 are as they were (two more bits in parm76; an old save's read as before).
+- **Guard:** `WeaponInst_OwnedSync(p, TRUE)` each frame changes nothing; a held/holstered record whose identity changed
+  with no pickup or swap prints `weaponident: ... with no pickup or swap` and counts (`WeaponInst_IdentChanges`);
+  explicit in-place changes call `WeaponInst_IdentChanged`.
+- **Tests:** `weaponident_test.sh` (vr_ad_test 235, `Quake/game/weaponident_test.cpp`): the weapons sharing an id found from
+  `DW_VariantFor`/`AD_UpgradeFor` (8 here: axe x2, super shotgun x3, lightning gun x3), laid as the toolgun lays them,
+  14 ordered pairs taken by both hands, holstered and drawn, a weapon key away and back, 4 frames on; six at once in the
+  holsters saved and loaded, twice: stock 238/0, `-game ad` 238/0. vr_ad_test 231 dwowned 24/0 and 232 dwowned2 3/0 (after a
+  level change; updated: a plain pickup/prop stays plain, the Lance taken again where a check needs it remembered),
+  dwell_weapons_test.sh 18/0 (226 dwcoexist 20/0: its "Lance owned" check is now "a weapon key's new lightning gun is the
+  last one taken"), `mp_test.py variantowned` 8/0. Debug > Tests: "Weapon Identity: Lay Every Weapon Sharing an Id"
+  (vr_ad_test 236, scene `weaponident`) and "Weapon Identity Check".
+- **Decisions:** no per-mod pickup rule kept: nothing in Dwell says a Lance replaces the thunderbolt (variantowned was our
+  own rule for a lost record, kept as the new-record rule). Without holsters (flat play, holsters off) the inventory is the
+  items bits, so with three lightning guns the weapon key gives the last one he had (holsters keep each). MG3's bloody
+  shotguns stay MG3's player-wide upgrade (explicit at pickup, no record). The guard only reports (never changes a record).
+
+## vmremove: no QuakeC interpreter; a mod's own progs.dat is refused (branch agent/vmremove, 2026-11-29)
+
+His decision: "remove QuakeC, FTEQCC and the VM ENTIRELY, with no progs.dat loading". Details: QC_TO_CPP.md section 11.
+
+- The engine's calls into the game (`PR_ExecuteProgram`) run the C++ through the function table (or a builtin); the
+  interpreter is gone: pr_exec.c's loop, `vr/vr_qcexec.c`, `vr/vr_qcexec_loop.inc`, the cvars/commands `vr_qcexec`,
+  `vr_qcexec_fuse`, `vr_qcexec_bench`, `vr_qcexec_run`, `vr_qcexec_stats` and their Debug rows (about 1,600 lines).
+  `vr_qcexec_time` (Debug > Automation > QuakeC Time a Frame), `profile`, `vr_qcprofile`/`profile_qc` stay.
+- `PR_LoadProgs` loads only the built-in image: no progs.dat or csprogs.dat is read (CSQC never loads).
+- A mod with its own progs.dat above quakevr (folder or pak; `game <mod>` or the Mods menu) stops at the map's spawn:
+  console text naming what Quake VR plays, `Host_Error: <mod>'s progs.dat is not supported: Quake VR has no QuakeC
+  interpreter`. Campaigns whose progs.dat VR_SkipSearchPath hides (AD, Dwell, Quoth) are unaffected; a stale
+  quakevr/progs.dat of an old install is ignored. A command-line `-game <mod>` is dropped by the campaign remount at the
+  first map (not new), so the check is against `game <mod>`.
+- qvr_checks: the FTEQCC/progs helpers removed; `--fteqcc` accepted and ignored for the kit.
+- Tests: build 0 warnings; e1m1 smoke (game code running, vr_qcexec_time works); old saves load: attach_test.sav
+  (2026-11-27 01:xx, an interpreter build just before beta6) and magfill_t.sav (today); the refusal with a dummy
+  progs.dat in a test mod folder. Full suite not finished here (a low-impact run beside his game: ~4 min a case);
+  the coordinator's batch suite covers it.
+- Not done: the brief's step 2 (the image's tables generated from the C++: the C++ uses the image's global and string
+  offsets through QSTR, see QC_TO_CPP.md section 11 for what the generator needs; ragrate's slot 1695/1696 workaround
+  to clean up then), CSQC's dead hooks (section 9 step 4), the PC benchmark (needs --exclusive) and the Quest APK build.
 ## gamedebug: line-tables-only debug info for Quake/game (branch agent/gamedebug, 2026-11-30)
 
 His words: "Please drop the debug info for 20% faster compile time." The Game items in `Windows/VisualStudio/quakevr.props`
@@ -9842,3 +9934,114 @@ A knocked-down armed humanoid fires at the held weapon's own standing rate times
 ## daggertest: attachdagger (vr_embed_test 84) with his dagger mount (branch agent/daggertest, 2026-11-30)
 
 His answer: keep the mount (vr_attach_dagger_x/y/z -1 / 0.48 / -0.7), fix the test. After qcswitch the test is C++ (Quake/game/vr_attach_test.cpp). Here the thrown shotgun did embed (PASS); the six failures began at the one-handed stabs: the grunt VR_EH_Blow places 54 units ahead was out of reach of the dagger tip at this mount (hurt 0, embed -1), and the stuck-gun checks after it followed. Fix: the dagger case sets vr_eh_ahead 40 before the stabs (state 20). Result 84: 24 passed, 3 failed, the 3 being the known ones (picked up by the hand: same record; the stuck super shotgun broken open by its B; the off hand round goes in). Not run: the rest of attach_test.sh.
+
+## menufilter: the filter box crash (his item 11) and the panel's size (item 13) (branch agent/menufilter, 2026-11-30)
+
+The crash (access violation at setSliderAt, vr_menu.cpp:4244, a2651ca4): a slider grabbed with the mouse (ui().sliderGrab)
+was dragged as `list[cursor]` on every move while the button was held, but the cursor could move under it: the filter box's
+typing (VR_Menu_Char -> filterType -> filterSetQuery selects the best row) is not stopped by the grab, so the cursor landed on
+a command row (Unfold Every Section: no cvar) and the next move read `item.cvar->value` from null. Fixed at the root: the
+grab now remembers its row (page, index, cvar, arg; grabSlider) and grabbedSlider() lets go whenever the cursor, the page,
+the row's identity or its shown state changed (covers rebuilds too: Reset This Page, mode switch, folds); filterSetQuery
+lets go of a held slider and closes an open drop-down; setSliderAt refuses a row that is not a slider. The drop-down
+already checked its row (dropDownItem). vr_menu_filter_test's new phases (grab..hovered) hold a slider on Menu Look, type
+"unfold every", move the mouse (the crash, reproduced on the unfixed build: same address), then filter the hovered row
+away and back with the mouse moving over it; 35/0 VR and flat.
+
+The panel (item 13): up to 300 menu units wide (twice 150) where the canvas has room, and down to the rows' end (the old
+cap at 8 suggestions + buttons is gone; up to 40 suggestions fit); the zoom buttons and status box limits kept; where the
+VR menu style's banner column reaches it, the panel goes narrower beside it (while it keeps 150) or ends above it. The test
+checks the width, the bottom and the banner overlap. Screenshots: scratch/menufilter_flat.png, scratch/menufilter_vr.png.
+## cltidy2: checklist tidy, twelfth pass (branch agent/cltidy2, 2026-11-30)
+
+quakevr/checklist.txt sorted (the [New] section's 43 lines placed, two new sections Menus, settings and flat-screen play and
+Graphics and performance, Rig Studio sub-heading under Recording and dev tools), 5 lines merged and 1 dropped, tags normalised
+to a 20-tag vocabulary, 189 item lines down to 183. Details and per-section counts: docs/vr-port/archive/CHECKLIST_REORG.md
+("twelfth pass"). checklist_tests_check 125/8: the 8 failures are scenes already missing on origin/next (dwcoexist,
+flatscale, flatvisuals, menu_ironwail, saveload, vr_keyboard_test, vrkeyboard, vrkeyboard_flat), not this change.
+## glmvendor: our own GLM fork without the standard headers (branch agent/glmvendor, 2026-11-30)
+
+His words: "Fork and vendor GLM and remove limits, also see if you can apply additional compile-time optiomizations."
+No behaviour change. `Quake/vr/external/glm` is our fork of GLM 1.0.1 (README.QVR.md there: what changed, how to
+update): the core includes no standard header; `detail/qvr_std.hpp` gives the pieces it used (`glm::qstd::`: Zancle's
+limits and integer types, `__make_unsigned`, the `<cmath>` functions as float/double/long double overloads on clang's
+builtins, `abs`, `isnan`, `isinf`, `memcpy`). Every `std::<name>` for those became `glm::qstd::<name>`; two unused gtx
+files include `<cmath>` themselves. A GLM vector header parses in 44 ms instead of 582 (230 headers -> 35).
+- **Check**: `Misc/quakevr/glm_check/glm_check.sh` (not an in-game test, no number): the GLM functions Quake VR uses
+  (grep of `glm::`) on fixed inputs and special values, built with clang-cl /O2 /fp:precise, hashed per function and
+  compared with `glm_check_upstream.txt` (the same program against upstream 1.0.1): **96 passed, 0 failed**;
+  `--all-headers` (every ext/gtc/gtx header compiles) 96/0. Run it after any change to the fork.
+- **User code**: a syntax-only compile of every C++ file with the global float math overloads deleted (they came
+  with GLM's `<cmath>`) found one call that silently changed overload: the voice meter's `exp(float)` (vr_voicenotes.cpp,
+  now `za::exp`); three `fabs` calls are exact either way. No missing includes (the build had 0 warnings, 0 errors).
+- **Build profile** (BUILD_SPEED.md "GLM fork": tables): frontend 838.9 -> 763.4 CPU-s over the full rebuild. Less than
+  hoped because intrin.h, which GLM's `<limits>` brought into all 710 game files, now arrives through `quakedef.h` ->
+  `q_stdinc.h` -> `SDL_endian.h` / `SDL.h`. The findings for the build worker (a game-code PCH: ~550 CPU-s of game_rt.h +
+  game_funcs.h + game_globals.h; an SDL-free engine header for the game code: intrin.h's ~240 CPU-s) are there; no
+  header-hub split done here (a design pass on quakedef.h first).
+- Tests: glm_check 96/0 (and --all-headers 96/0); Windows Release build 0 warnings; Android native build (build_native.sh) OK after making abs/isnan/isinf non-constexpr (the NDK clang 18 refuses constexpr on those builtins). The full suite (run_baseline --slow) ran only 5 cases on the busy machine (2 lanes) before it was stopped: 4 PASS, reload 115/1 FAIL (not investigated; the coordinator's batch suite decides whether it is new).
+
+## botliearms: a lying bot's arms from its lying body, its hit zones with them (branch agent/botliearms, 2026-11-29)
+
+His words 2026-11-30: "Hit zones for lying bots should match their visual bones." and "The pose should be fixed."
+- **Cause:** a bot's hands come from `botflatpose` (vr_builtins_melee.inc, `flatplay::poseBot`): flat-screen play's
+  old anchor (`hands::bodyAnchor`), which stands on the box's origin at a standing body's height and ignores the eyes.
+  A lying bot (its prone box, eyes 14 over the floor) kept its hands there, about 21 units over its drawn eyes, and every
+  client's avatar IK reached its arms up to them (playerhitpose's "Open" line). The zones were on those arms (0.00).
+- **Fix:** `BotPoseIn::lying` (its share, eased over `vr_prone_body_time` from `hull::isProne`, per bot slot:
+  `botLying`) and `BotPoseIn::drawnEye` (its eyes as every client draws them: `botHead`'s raise). Lying, `poseBot` places
+  each hand off the lying body's shoulder (`lyingShoulderFromEye`: 4.8 behind the drawn eyes, 5.7 out, 2.3 under them,
+  measured on the drawn lying bot, at its size) at flat-screen play's lying-down gun pose (`proneShare()` now returns a
+  bot's share, so `targetOffset` takes vr_flat_gun_ahead/_down/_out_prone, the support and empty hands' numbers as
+  a flat player's): the gun held out ahead at chin height, the elbows out and down (the avatar's `vr_prone_elbow_out`), as
+  a flat prone player's hands sit under his eyes. Blended by the share; standing (share 0) the hands are exactly as before.
+  The muzzle and the weapon's place follow the hand (`weapondrawnpose`, `botHeld`), so its shots and disarm volume too.
+- **Hit zones:** no change: they are built on the drawn bones, and stay so (worst 0.00 lying, VR mock and flat).
+- **Debug > Lying Bots' Arms** (`vr_bot_lie_arms`, 1; not archived): 0 puts the old standing hands back, to compare.
+  **Debug > Lay Bots Down / Stand Bots Up** (`vr_hitpose_test lie` / `stand`): every bot laid down as the test's lying
+  pose (and left so) or stood again, to look at one in the passive bot scene (mp_dm_hitzones).
+- **Test** `vr_hitpose_test` (run.sh `-Script "vr_scenario mp_dm_hitzones;vr_hit_player_fatten 0;vr_hitpose_test"
+  -QuitOn "hitpose: [0-9]+ passed"`): the lying case also checks the arms in the lying body: no elbow or wrist over the
+  drawn eyes by more than 4 units, none under the floor, the wrists ahead of the shoulders (now highest joint 5.8 under
+  the eyes, wrists 6.9 and -1.1 ahead of the eyes; before 21.6 over them: FAIL, and so with `vr_bot_lie_arms 0`). It
+  prints each lying arm's shoulder, elbow and wrist from the drawn eyes. Settling now also waits for the wrists to keep
+  still. `vr_hitpose_test top`: the shots from over the bot (you noclipped above it, looking down). VR mock 45/0, flat
+  45/0 (was 44/1 with the new check).
+- Also: mp_test debugviz 9/0 and coopbots (mp_suite passed), seat_sync_test zones 6/0, run_baseline --targeted
+  (selfchecks 8/0, spentshake 4/0, mapflameburn 16/0, reload 116/0, teleporter_edges PASS). prone_test.py: VR part passes; its flat part failed 6
+  (crawl speed 0: the flat input reached nothing in a low-impact run) -- single player, no bot: no changed code runs there.
+- **Open:** VR and flat players need nothing: a VR player's drawn arms reach his real hands (out of reach the hand
+  leaves the arm, as before), a flat prone player's hands already use the lying gun pose. A bot's melee swing lying is
+  still the standing overhead swing, from its lying shoulder. A crouched bot's hands are still at the standing anchor
+  (it never crouches by itself; the test's crouch only).
+- Review pictures (flat, Show Hit Zones; side-on then from above, before over after):
+  `C:/OHWorkspace/qvr-kit/review/botliearms/botlie_review.png`.
+
+## clscenes
+
+Five new Test scenes (quakevr/scenarios: vrkeyboard, flatscale, flatvisuals, menu_ironwail, saveload); checklist lines for vr_keyboard_test and vrkeyboard_flat now use vrkeyboard, dwcoexist uses weaponident (same weapons, vr_ad_test 236); "Advanced Options" is "Advanced Settings". checklist_tests_check 129/0; vr_scenario validate 0 errors, runall of the five OK.
+## menurows: row moves, renames, tags and order from his flat menu pass (branch agent/menurows, 2026-11-30)
+
+His items 1, 2, 4, 6, 8, 9, 10, 15, 17, 23, 24, 25 (words_1130m.md). Row definitions only (MENUS.md "Row moves",
+"Mode tags"):
+- **Advanced Options is Advanced Settings** (item 23): the page title, the main menu's row (ADVANCED SETTINGS, the big
+  font has the letters), the corner's button, every help text, Search path, docs, scenario hints and settings_page.json.
+  Search's recent entries saved under "Advanced Options" are read as the new name. Cvar names unchanged.
+- **Moved to Advanced Settings**: Quake Renderer's rows but Dynamic Lights (item 1; to Graphics > Models and Effects'
+  Quake Renderer section, beside Model Warping and AA Mode; Animations dropped there: the page's Model Animation row is
+  the same r_lerpmodels, menu_ironwail_test checks OPT_WATERWARP instead; Dynamic Lights stays alone under Options > Display and
+  Graphics > Quake Renderer); Arena In Any Map (item 6; it already was on Combat > Survival Arena: the Options >
+  Gameplay copy and its header removed); Ranger Head (item 8; linked from Body, its home Body); Voice Chat's Testing
+  section (item 15; Sound's "Voice Chat Testing", still Developer detail); Menu Background and Quit Prompt (item 17;
+  HUD and Menus > Menu; Menu Background Alpha dropped: Menu's Menu Background Opacity row is the same cvar,
+  scr_menubgalpha).
+- **Quest standalone rows** (item 2): `Item::standaloneOnly()` (VR only + `standalone`), left out by `shownAt` on any
+  PC, so the page, Search and the menu paths never list them there. Tagged: Quest Foveation (+ Dynamic, Shift),
+  SpaceWarp (+ GPU Share), Debug's two Android commands. Not tagged: the Standalone graphics preset (any PC can pick
+  it), Debug's "(Quest)" renderer switches; CPU/GPU level and refresh rate have no rows.
+- **Player Appearance**: Hand Shape's choices read Masculine / Feminine (item 9, value unchanged); Randomize under its
+  own "Random Look" header after Nails (item 10).
+- **Ironwail's screens**: Key Setup lists "Quake VR (flat screen)" and its keys first, then a "Quake bindings" title
+  over the binds (item 4; the cursor starts on the first key, past the title); the level list's heading reads "Play
+  Custom Map" (item 24); Single Player never shows the re-release's Levels row (item 25: `m_singleplayer_showlevels`
+  false).

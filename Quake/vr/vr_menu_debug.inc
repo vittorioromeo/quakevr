@@ -173,6 +173,11 @@ za::Vector<Item> pageDebugViews()
             .help("vr_agrunt_melee_speed: armed humanoids' melee swings and punches slowed (their whole timing: keys, "
                   "blow, parry window), for parry practice. 1: normal."),
         row(opt::vr_debug_hitzones_xray),
+        row(opt::vr_bot_lie_arms),
+        command("Lay Bots Down", "vr_hitpose_test lie")
+            .help("vr_hitpose_test lie: every bot lies down (a lying box, its eyes Flat Prone Eye over its feet) and "
+                  "stays so, to look at a lying body's arms and Show Hit Zones' zones on them. Stand Bots Up: back up."),
+        command("Stand Bots Up", "vr_hitpose_test stand").help("vr_hitpose_test stand: every bot laid down stands again."),
         row(opt::vr_agarmor_debug),
         cycle("Show Gadget Button", vr_debug_gadget_button,
             {{0.f, "Off"}, {1.f, "Its Hit Volume"}, {2.f, "And the Screen Tap"}, {3.f, "And Print Sync"}})
@@ -690,14 +695,6 @@ za::Vector<Item> pageDebugProfiling()
             .help("profile_qc 30: the 30 QuakeC functions and builtins that took the most time a frame since the last "
                   "report (Time QuakeC Functions on), in the console; then all are zeroed. Press it, do the thing, press "
                   "it again."),
-        row(opt::vr_qcexec),
-        row(opt::vr_qcexec_fuse),
-        command("QuakeC Opcode Stats Start", "vr_qcexec_stats start")
-            .help("vr_qcexec_stats start: counts the server QuakeC's opcodes, the pairs and triples run one after the "
-                  "other and the calls (a slower loop while on); QuakeC Opcode Stats prints them."),
-        command("QuakeC Opcode Stats", "vr_qcexec_stats dump 30")
-            .help("vr_qcexec_stats dump 30: the 30 most run opcodes, pairs, triples and builtins since Start, in the "
-                  "console (stop ends the count; hash prints a hash of every function's statement count)."),
         command("Edict Index Stats", "vr_edictindex_stats")
             .help("vr_edictindex_stats: the edict index (find() by classname and findflags() on monsters, clients, "
                   "items, lit torches and bodies step straight to the next match): its searches, rebuilds and edicts "
@@ -1087,10 +1084,10 @@ za::Vector<Item> pageDebugProfiling()
             .help("vr_gl_probe 4: the probe, with the world's vertices and indices drawn in green through the frame's "
                   "ViewProj by a minimal program (5: through the first instance's matrix too; 6 to 8: with the world's "
                   "clip distances): green means the data and the transform are good."),
-        command("Android: Export Eye Images", "vr_android_export eyeshots")
+        command("Android: Export Eye Images", "vr_android_export eyeshots").standaloneOnly() // (menurows: the Quest only)
             .help("vr_android_export eyeshots: the eye images (vr_eyeshot) copied into the app's internal export/ "
                   "folder, which a debuggable APK's `adb shell run-as` reads (Android only)."),
-        command("Android: Open the Game's Files to adb", "vr_android_share")
+        command("Android: Open the Game's Files to adb", "vr_android_share").standaloneOnly()
             .help("vr_android_share: everything the game made in its folder (saves, autosave, config, logs, caches) "
                   "opened to adb (folders 2777, files 0666, as Setup's), so `adb pull` backs it all up before an "
                   "uninstall (Android only)."),
@@ -2210,7 +2207,7 @@ za::Vector<Item> pageDebugTools()
         command("Search Filter Test", "vr_menu_search_filter_test")
             .help("vr_menu_search_filter_test: Search's filter row (Show: Both, Cvars, Tunables): each choice's results, then chosen by the mouse, the laser and the sticks; a release build: no row. Prints a verdict."),
         command("Main Menu, Corner and Scrollbar Test", "vr_menu_quick_test")
-            .help("vr_menu_quick_test: the main menu's rows (Play Tutorial, Go to Hub, Advanced Options; VR Calibration only with VR on), the corner's buttons named as their pages (Console only with VR on), a long page's scrollbar 8 wide, clear of the status box, lit hovered and dragged. Prints its verdict line."),
+            .help("vr_menu_quick_test: the main menu's rows (Play Tutorial, Go to Hub, Advanced Settings; VR Calibration only with VR on), the corner's buttons named as their pages (Console only with VR on), a long page's scrollbar 8 wide, clear of the status box, lit hovered and dragged. Prints its verdict line."),
         command("Menu Layout Test", "vr_menu_layout_test")
             .help("vr_menu_layout_test: the sidebar at the panel's left edge with OBS and Recording after Relighting, the zoom buttons over the version box, the bindings in their box in the bottom left corner, the logo at the right edge, nothing overlapping; the main menu, then Options. Prints its verdict line."),
         command("Menu Stops Walking Test", "vr_menu_stop_test")

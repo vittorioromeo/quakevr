@@ -50,7 +50,7 @@ namespace detail
 		}
 	};
 
-	template<typename T, qualifier Q, int IsInt, std::size_t Size, bool Aligned>
+	template<typename T, qualifier Q, int IsInt, glm::qstd::size_t Size, bool Aligned>
 	struct compute_vec4_and
 	{
 		GLM_FUNC_QUALIFIER GLM_CONSTEXPR static vec<4, T, Q> call(vec<4, T, Q> const& a, vec<4, T, Q> const& b)
@@ -59,7 +59,7 @@ namespace detail
 		}
 	};
 
-	template<typename T, qualifier Q, int IsInt, std::size_t Size, bool Aligned>
+	template<typename T, qualifier Q, int IsInt, glm::qstd::size_t Size, bool Aligned>
 	struct compute_vec4_or
 	{
 		GLM_FUNC_QUALIFIER GLM_CONSTEXPR static vec<4, T, Q> call(vec<4, T, Q> const& a, vec<4, T, Q> const& b)
@@ -68,7 +68,7 @@ namespace detail
 		}
 	};
 
-	template<typename T, qualifier Q, int IsInt, std::size_t Size, bool Aligned>
+	template<typename T, qualifier Q, int IsInt, glm::qstd::size_t Size, bool Aligned>
 	struct compute_vec4_xor
 	{
 		GLM_FUNC_QUALIFIER GLM_CONSTEXPR static vec<4, T, Q> call(vec<4, T, Q> const& a, vec<4, T, Q> const& b)
@@ -77,7 +77,7 @@ namespace detail
 		}
 	};
 
-	template<typename T, qualifier Q, int IsInt, std::size_t Size, bool Aligned>
+	template<typename T, qualifier Q, int IsInt, glm::qstd::size_t Size, bool Aligned>
 	struct compute_vec4_shift_left
 	{
 		GLM_FUNC_QUALIFIER GLM_CONSTEXPR static vec<4, T, Q> call(vec<4, T, Q> const& a, vec<4, T, Q> const& b)
@@ -86,7 +86,7 @@ namespace detail
 		}
 	};
 
-	template<typename T, qualifier Q, int IsInt, std::size_t Size, bool Aligned>
+	template<typename T, qualifier Q, int IsInt, glm::qstd::size_t Size, bool Aligned>
 	struct compute_vec4_shift_right
 	{
 		GLM_FUNC_QUALIFIER GLM_CONSTEXPR static vec<4, T, Q> call(vec<4, T, Q> const& a, vec<4, T, Q> const& b)
@@ -95,20 +95,20 @@ namespace detail
 		}
 	};
 
-	template<typename T, qualifier Q, int IsInt, std::size_t Size, bool Aligned>
+	template<typename T, qualifier Q, int IsInt, glm::qstd::size_t Size, bool Aligned>
 	struct compute_vec4_equal
 	{
 		GLM_FUNC_QUALIFIER GLM_CONSTEXPR static bool call(vec<4, T, Q> const& v1, vec<4, T, Q> const& v2)
 		{
 			return
-				detail::compute_equal<T, std::numeric_limits<T>::is_iec559>::call(v1.x, v2.x) &&
-				detail::compute_equal<T, std::numeric_limits<T>::is_iec559>::call(v1.y, v2.y) &&
-				detail::compute_equal<T, std::numeric_limits<T>::is_iec559>::call(v1.z, v2.z) &&
-				detail::compute_equal<T, std::numeric_limits<T>::is_iec559>::call(v1.w, v2.w);
+				detail::compute_equal<T, glm::qstd::numeric_limits<T>::is_iec559>::call(v1.x, v2.x) &&
+				detail::compute_equal<T, glm::qstd::numeric_limits<T>::is_iec559>::call(v1.y, v2.y) &&
+				detail::compute_equal<T, glm::qstd::numeric_limits<T>::is_iec559>::call(v1.z, v2.z) &&
+				detail::compute_equal<T, glm::qstd::numeric_limits<T>::is_iec559>::call(v1.w, v2.w);
 		}
 	};
 
-	template<typename T, qualifier Q, int IsInt, std::size_t Size, bool Aligned>
+	template<typename T, qualifier Q, int IsInt, glm::qstd::size_t Size, bool Aligned>
 	struct compute_vec4_nequal
 	{
 		GLM_FUNC_QUALIFIER GLM_CONSTEXPR static bool call(vec<4, T, Q> const& v1, vec<4, T, Q> const& v2)
@@ -117,7 +117,7 @@ namespace detail
 		}
 	};
 
-	template<typename T, qualifier Q, int IsInt, std::size_t Size, bool Aligned>
+	template<typename T, qualifier Q, int IsInt, glm::qstd::size_t Size, bool Aligned>
 	struct compute_vec4_bitwise_not
 	{
 		GLM_FUNC_QUALIFIER GLM_CONSTEXPR static vec<4, T, Q> call(vec<4, T, Q> const& v)

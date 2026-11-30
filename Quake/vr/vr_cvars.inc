@@ -1835,7 +1835,7 @@ QVR_CVAR(vr_body_mode, "3", CVAR_ARCHIVE)           // 3 shipped (vr_defaults.cf
 QVR_CVAR(vr_body_build, "1", CVAR_ARCHIVE)            // 0 lean, 1 athletic, 2 brawny, 3 feminine (progs/vrbody_lean, vrbody, vrbody_brawny, vrbody_fem)
 QVR_CVAR(vr_body_ranger_head, "1", CVAR_ARCHIVE)      // the body's head: 1 the Quake ranger's, from your progs/player.mdl (vr_rangerhead.cpp), 0 the placeholder; at the next start
 QVR_CVAR(vr_body_ranger_head_model, "1", CVAR_ARCHIVE) // which ranger head: 1 Quake VR's detailed one (its progs/player.mdl, the corpses'), 0 Quake's (id1's); 1 falls back to 0 when not found; at the next start
-// The ranger's head on the body, placed live (vr_rangerhead.cpp; Appearance > Ranger Head): cm on the model and degrees,
+// The ranger's head on the body, placed live (vr_rangerhead.cpp; Advanced Settings > Body > Ranger Head): cm on the model and degrees,
 // about the bottom of his head (pitch nods down, yaw turns left, roll tilts right), his size, and the neck sunk into him.
 QVR_CVAR(vr_body_head_forward, "0", CVAR_ARCHIVE)     // cm forward (-10 to 10)
 QVR_CVAR(vr_body_head_side, "0", CVAR_ARCHIVE)           // cm to the right (-10 to 10)
@@ -3446,6 +3446,7 @@ QVR_CVAR(vr_grapple_test_stuck, "0", CVAR_NONE)       // what hangs on the rope 
 QVR_CVAR(vr_debug_rope, "0", CVAR_NONE)                // each grappling hook rope's drawn chain (points white, pieces green), the corners it wraps round (red) and its taut path (yellow) (vr_rope.cpp)
 QVR_CVAR(vr_debug_hitzones, "0", CVAR_NONE)          // 1 animated positional damage surfaces, 2 legacy decapitation reference zones, 3 both; precise hits off: standing box/ray references
 QVR_CVAR(vr_debug_hitzones_xray, "0", CVAR_NONE)     // see animated region surfaces through models and walls
+QVR_CVAR(vr_bot_lie_arms, "1", CVAR_NONE)            // a lying bot's hands from its lying body (botliearms, vr_builtins_melee.inc botflatpose); 0: a standing bot's, the old pose (for comparison)
 QVR_CVAR(vr_debug_disarm, "0", CVAR_NONE)            // each armed humanoid's (alive or an active ragdoll) held weapon and hand volumes as the disarm, grab, strike, parry and shot-disarm tests use them, your fists and blow lines, the weapon a grip would take now and the one in a tug, and the last disarm-relevant hit (QC vr_disarmviz.qc, vr_disarmviz.cpp); 2: also prints each hit and each hover change (disarmviz:)
 QVR_CVAR(vr_debug_physics_shapes, "0", CVAR_NONE)     // Box3D's bodies drawn as wireframes (props awake green, asleep blue, held yellow, doors purple, monsters orange, players cyan, hanging pickups grey; contact points), and the hands' grab probes (as vr_debug_carry)
 QVR_CVAR(vr_debug_hand_bones, "0", CVAR_NONE)         // the jointed hands' joints and bones, the grasp's contact spheres (green touching, yellow near, red sunk in) and the palm's fit (where it was, where the grasp put it)
@@ -4276,7 +4277,7 @@ QVR_CVAR(vr_jobs_parallel, "1", CVAR_NONE)            // parallelFor (the grasp 
 // other hand and pushed into the gun's loading port; the others reload at the hip holsters, as 2. Needs Weapon Mode
 // Immersive (vr_holster_mode 0); bots never reload.
 QVR_CVAR(vr_reload_mode, "3", CVAR_ARCHIVE | QVR_PREF)
-// Per-weapon reload overrides (Advanced Options > Weapons > Reloading > Per-Weapon Reload Overrides): the reloading mode of
+// Per-weapon reload overrides (Advanced Settings > Weapons > Reloading > Per-Weapon Reload Overrides): the reloading mode of
 // one gun, in vr_reload_mode's values (0 off, 1 all holsters, 2 hip holsters, 3 immersive); -1 (the default) follows
 // vr_reload_mode. Per gun: vr_reload_mode_<shot|sshot|nail|snail|gl|prox|rl|light> (QC VR_Reload_ModeOf; the server's
 // STAT_QVR_RELOADMODE is the highest of the global and these, so the clients draw the pouch and magazines if any gun needs them).
@@ -4545,7 +4546,7 @@ QVR_CVAR(vr_findradius_grid, "1", CVAR_NONE)       // 0 Quake's walk; 1 the grid
 // its own and cached in the game dir (quakevr/cache/maps_index.txt). No UI page yet: maps_list / maps_info /
 // maps_stats in the console, and Debug > Tools.
 QVR_CVAR(vr_maps_index_url, "https://www.quaddicted.com/api/v1/", CVAR_ARCHIVE) // where the index comes from (a paged API: ?q=*:*&rows=200&start=N). Another URL re-fetches: a cached copy of a different one is not used
-QVR_CVAR(vr_maps_allow_progs, "0", CVAR_ARCHIVE)       // packages that carry their own progs.dat: 0 left out of the list (they replace the game's code), 1 included. They are in the index either way (maps_info shows them; maps_stats counts them)
+QVR_CVAR(vr_maps_allow_progs, "0", CVAR_ARCHIVE)       // packages that carry their own progs.dat: 0 left out of the list (they cannot run: no QuakeC interpreter), 1 included (the index tests). They are in the index either way (maps_info shows them; maps_stats counts them)
 QVR_CVAR(vr_maps_max_download_mb, "0", CVAR_ARCHIVE)  // a package's zip refused over this many MB (the index's size, and the bytes as they arrive); 0: no limit (the free disk space is checked either way)
 QVR_CVAR(vr_maps_debug_free_mb, "0", CVAR_NONE)       // test aid: the free disk space the map installer is told it has, in MB (0: the real one). A low disk simulated
 QVR_CVAR(vr_maps_skill, "1", CVAR_ARCHIVE)              // the Run Setup screen's Difficulty (the Map Library's Play, New Game, the hub): the last choice (0 Easy .. 3 Nightmare; an old config's 4, Bloody Nightmare, becomes 3), selected next time. A start map with skill halls skips it

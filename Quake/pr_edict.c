@@ -1942,7 +1942,6 @@ void PR_ClearProgs(qcvm_t *vm)
 	PR_ShutdownExtensions();
 
 	free ((void *)qcvm->knownstrings); // QVR: realloc'd (PR_AllocStringSlot)
-	free (qcvm->qx_fused); // QVR: vr_qcexec_fuse's statements (vr/vr_qcexec.c)
 	VR_HeapFree(qcvm->edicts); // ericw -- sv.edicts switched to use malloc()
 	if (qcvm->fielddefs != (ddef_t *)((byte *)qcvm->progs + qcvm->progs->ofs_fielddefs))
 		VR_HeapFree(qcvm->fielddefs);
@@ -2446,20 +2445,16 @@ qboolean PR_LoadProgs (const char *filename, qboolean fatal)
 
 	PR_ClearProgs(qcvm);	//just in case.
 
-	// QVR: the built-in image (the server's progs for Quake VR's game: vr_qccpp.cpp), its CRC
-	// progs.dat's; nobytecode when it has no statements for the interpreter
-	qcvm->nobytecode = false;
+	// QVR (vmremove): no QuakeC interpreter. The server's progs is the game code's built-in image (vr_qccpp.cpp: its
+	// tables, CRC progs.dat's at the switch); no progs file is read: CSQC's csprogs.dat is never loaded, and a mod's own
+	// progs.dat is refused (fatal: the server's spawn ends with the reason, VR_QCCpp_BuiltinProgs)
 	builtincrc = -1;
-	qcvm->progs = (dprograms_t *)VR_QCCpp_BuiltinProgs (filename, &com_filesize, &builtincrc);
-	if (builtincrc == -2) // (the client's CSQC probe of Quake VR's progs.dat: it has none)
-		return false;
-	if (!qcvm->progs)
-		qcvm->progs = (dprograms_t *)COM_LoadHunkFile (filename, NULL);
+	qcvm->progs = (dprograms_t *)VR_QCCpp_BuiltinProgs (filename, &com_filesize, &builtincrc, fatal);
 	if (!qcvm->progs)
 		return false;
 	Con_DPrintf ("Programs occupy %" SDL_PRIs64 "K.\n", com_filesize/1024);
 
-	qcvm->crc = builtincrc >= 0 ? (unsigned short)builtincrc : CRC_Block (qcvm->progs, com_filesize);
+	qcvm->crc = (unsigned short)builtincrc;
 	VR_StepNote ("%s: %" SDL_PRIs64 " bytes, CRC %u", filename, com_filesize, (unsigned) qcvm->crc); // QVR: the start-up trace
 
 	// byte swap the header
@@ -2497,43 +2492,8 @@ qboolean PR_LoadProgs (const char *filename, qboolean fatal)
 		}
 	}
 
-	if (qcvm->progs->crc != PROGHEADER_CRC)
-	{
-		if (fatal)
-			Host_Error ("%s system vars have been modified, progdefs.h is out of date", filename);
-		else
-		{
-			switch(qcvm->progs->crc)
-			{
-			case 22390:	//full csqc
-				Con_Printf("%s - full csqc is not supported\n", filename);
-				break;
-			case 52195:	//dp csqc
-				Con_Printf("%s - obsolete csqc is not supported\n", filename);
-				break;
-			case 54730:	//quakeworld
-				Con_Printf("%s - quakeworld gamecode is not supported\n", filename);
-				break;
-			case 26940:	//prerelease
-				Con_Printf("%s - prerelease gamecode is not supported\n", filename);
-				break;
-			case 32401:	//tenebrae
-				Con_Printf("%s - tenebrae gamecode is not supported\n", filename);
-				break;
-			case 38488:	//hexen2 release
-			case 26905:	//hexen2 mission pack
-			case 14046: //hexen2 demo
-				Con_Printf("%s - hexen2 gamecode is not supported\n", filename);
-				break;
-			//case 5927: //nq PROGHEADER_CRC as above. shouldn't happen, obviously.
-			default:
-				Con_Printf("%s system vars are not supported\n", filename);
-				break;
-			}
-			qcvm->progs = NULL;
-			return false;
-		}
-	}
+	if (qcvm->progs->crc != PROGHEADER_CRC) // QVR: (the built-in image's: progdefs.h out of date)
+		Host_Error ("%s system vars have been modified, progdefs.h is out of date", filename);
 
 	qcvm->functions = (dfunction_t *)((byte *)qcvm->progs + qcvm->progs->ofs_functions);
 	qcvm->strings = (char *)qcvm->progs + qcvm->progs->ofs_strings;
@@ -2681,6 +2641,7 @@ static void ED_Nomonsters_f (cvar_t *cvar)
 }
 
 static void PR_KnownStringsCheck_f (void);
+void PR_QCTime_f (void); // QVR: vr_qcexec_time (pr_exec.c)
 
 /*
 ===============
@@ -2700,7 +2661,7 @@ void PR_Init (void)
 	Cmd_AddCommand ("profile_qc", PR_ProfileQC_f); // QVR: per-function time (vr_qcprofile)
 	Cmd_AddCommand ("pr_knownstrings_check", PR_KnownStringsCheck_f); // QVR: archive/ROUND25.md "norealloc"
 	Cvar_RegisterVariable (&vr_qcprofile);
-	VR_QCExec_Init (); // QVR: vr_qcexec, vr_qcexec_bench
+	Cmd_AddCommand ("vr_qcexec_time", PR_QCTime_f); // QVR: the game code's time a frame (pr_exec.c)
 	Cvar_RegisterVariable (&nomonsters);
 	Cvar_SetCallback (&nomonsters, ED_Nomonsters_f);
 	Cvar_RegisterVariable (&gamecfg);

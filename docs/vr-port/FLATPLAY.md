@@ -247,7 +247,7 @@ same button opens). While it is open time runs at `vr_flat_holster_menu_timescal
 (`vr_flat_holster_menu_blur`, 6 px at 1080p; `visor::menuBlur`), the crosshair fades (`vr_flat_holster_menu_xhair_fade`),
 the mouse moves the menu's cursor and not the view (`VR_FlatToolgunMouse`; `vr_flat_holster_menu_cursor_speed`) and the
 left button clicks on it instead of firing (`flatplay::routeFire` routes nothing). How the button works is
-`vr_flat_holster_menu_mode` (his words 2026-11-10; Advanced Options > Movement > Locomotion, "Holster Menu Wheel Button"): 0
+`vr_flat_holster_menu_mode` (his words 2026-11-10; Advanced Settings > Movement > Locomotion, "Holster Menu Wheel Button"): 0
 (Release to Pick, the default) open while held, and letting go clicks the button under the cursor ("so that I can quickly
 hover what I want and release the mouse wheel"); letting go over no button, or after a left click in that hold, only
 closes it (the old hold + left click still works, one or more clicks, with no second click on release); 1 (Toggle) a

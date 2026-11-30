@@ -9,6 +9,7 @@
 #include "vr_menuui.hpp"
 #include "vr_seat.hpp"
 #include "vr_testkit.hpp"
+#include "vr_textedit.hpp"
 
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strlen.hpp"
@@ -456,6 +457,8 @@ struct Screen
     int listCursor{0};
     int listScroll{0};
     char search[32]{};
+    int searchCaret{-1};  // its caret (-1: the end) and selection's other end (-1: none): textedit
+    int searchAnchor{-1};
     za::Vector<int> filtered;
     Rect listBox;
     float listRowsTop{0.f};
@@ -607,6 +610,32 @@ void refilter()
     scr().listCursor = za::min(scr().listCursor, za::max(0, static_cast<int>(scr().filtered.size()) - 1));
 }
 
+// The action list's search box as the one text-field editor's field (vr_textedit.h).
+[[nodiscard]] textedit_t searchEdit()
+{
+    textedit_t te = TextEdit_Make(scr().search, static_cast<int>(sizeof(scr().search)), 0);
+    if(scr().searchCaret >= 0)
+    {
+        te.caret = scr().searchCaret;
+        te.anchor = scr().searchAnchor;
+        TextEdit_Clamp(&te);
+    }
+    return te;
+}
+
+// The edit kept (the list filtered again when the text changed); true when it changed.
+bool searchDone(const textedit_t& te, int result)
+{
+    scr().searchCaret = te.caret;
+    scr().searchAnchor = TextEdit_Selection(&te, nullptr, nullptr) ? te.anchor : -1;
+    if(result != TEXTEDIT_CHANGED)
+    {
+        return false;
+    }
+    refilter();
+    return true;
+}
+
 void openList(int slot)
 {
     if(slot < 0 || slot >= static_cast<int>(scr().slots.size()) || scr().slots[slot].key < 0)
@@ -617,6 +646,7 @@ void openList(int slot)
     scr().listOpen = true;
     scr().listSlot = slot;
     scr().search[0] = 0;
+    scr().searchCaret = scr().searchAnchor = -1;
     scr().listCursor = 0;
     refilter();
     const char* b = bindingOf(scr().slots[slot].key);
@@ -924,8 +954,12 @@ void drawList(float left, float top, float width, float bottom)
     char buf[96];
     q_snprintf(buf, sizeof(buf), "%s: pick an action", s.art->name);
     printCentred(x0 + w * 0.5f, y0 + 4.f, buf, true);
-    q_snprintf(buf, sizeof(buf), "Search: %s%s", scr().search, (static_cast<int>(realtime * 4.0) & 1) ? "_" : " ");
-    M_Print(static_cast<int>(x0 + 6.f), static_cast<int>(y0 + 16.f), buf);
+    M_Print(static_cast<int>(x0 + 6.f), static_cast<int>(y0 + 16.f), "Search:");
+    {
+        const textedit_t te = searchEdit(); // (textedit: the selection highlighted, the caret a bar)
+        textedit::Box box;
+        textedit::draw(te, box, x0 + 6.f + 8.f * 8.f, y0 + 16.f, 8.f, w - 8.f * 8.f - 12.f);
+    }
     scr().listRowsTop = y0 + 28.f;
     const int n = static_cast<int>(scr().filtered.size());
     scr().listScroll = za::max(0, za::min(scr().listScroll, n - scr().listRows));
@@ -1893,6 +1927,16 @@ extern "C" void VR_BindSetup_Key(int key)
     if(scr().listOpen)
     {
         const int n = static_cast<int>(scr().filtered.size());
+        if(textedit_t te = searchEdit(); key != K_MOUSE1)
+        {
+            // The search box's editing keys (textedit): Backspace, Delete, the arrows, Home, End, Shift's and Ctrl's.
+            const int r = TextEdit_KeyEvent(&te, key);
+            if(r != TEXTEDIT_IGNORED)
+            {
+                searchDone(te, r);
+                return;
+            }
+        }
         switch(key)
         {
             case K_ESCAPE:
@@ -1907,16 +1951,6 @@ extern "C" void VR_BindSetup_Key(int key)
             case K_ENTER:
             case K_KP_ENTER:
             case K_ABUTTON: pickAction(scr().listCursor); return;
-            case K_BACKSPACE:
-            {
-                const int len = static_cast<int>(ZA_STRLEN(scr().search));
-                if(len > 0)
-                {
-                    scr().search[len - 1] = 0;
-                    refilter();
-                }
-                return;
-            }
             case K_MOUSE1:
                 if(!scr().listBox.has(m_mousex, m_mousey))
                 {
@@ -2018,11 +2052,9 @@ extern "C" void VR_BindSetup_Char(int key)
     {
         return;
     }
-    const int len = static_cast<int>(ZA_STRLEN(scr().search));
-    if(len < static_cast<int>(sizeof(scr().search)) - 1)
+    textedit_t te = searchEdit(); // (textedit: at the caret, in place of the selection)
+    if(searchDone(te, TextEdit_Char(&te, key)))
     {
-        scr().search[len] = static_cast<char>(key);
-        scr().search[len + 1] = 0;
         scr().listCursor = 0;
         scr().listScroll = 0;
         refilter();

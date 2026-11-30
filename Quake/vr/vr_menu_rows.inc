@@ -4715,7 +4715,7 @@ QVR_SLIDER(vr_menu_holster_pouch_y, "Ammo Pouch Right", -10.f, 10.f, 0.5f, "%+.1
 QVR_SLIDER(vr_menu_holster_pouch_z, "Ammo Pouch Up", -10.f, 10.f, 0.5f, "%+.1f", ext(-40.f, 40.f), nullptr)
 QVR_TOGGLE(vr_holster_weapons_draw_shoulder, "Shoulder Holster Weapons",
     "Draws the guns in the two holsters on your back, reached over your shoulders (the highest pair). Off: "
-    "out of your view; you still take them and put them away there. The other pairs: Advanced Options "
+    "out of your view; you still take them and put them away there. The other pairs: Advanced Settings "
     "> Body and Display.")
 
 // vr_menu_settings.inc: pageVrsItemCollection
@@ -4723,7 +4723,7 @@ QVR_CYCLE(vr_menu_pickup_mode, "Item Pickup Mode",
     "Immersive: grip ammo, health and backpacks to carry them, and let go of them at a holster to put them "
     "away. Auto-Collect: an ammo or health box is taken the moment a hand grips it or a force grab brings "
     "it in, seen shrinking into the hand. Vanilla: walking into it takes it, as in Quake. The details: "
-    "Advanced Options > Carrying and Throwing > Carrying.",
+    "Advanced Settings > Carrying and Throwing > Carrying.",
     {0.f, "Immersive"}, {1.f, "Auto-Collect"}, {2.f, "Vanilla"})
 
 // vr_menu_settings.inc: pageVrsAmmoPouch
@@ -4806,7 +4806,7 @@ QVR_CYCLE_BYNAME(vr_bullettime_tap_gesture, "Screen Tap",
     {0.f, "Single Tap"}, {1.f, "Double Tap"})
 QVR_SLIDER_BYNAME(vr_bullettime_tap_blow_quiet, "Quiet After Blows", 0.f, 1.5f, 0.05f, "%.2f s", ext(0.f, 3.f),
     "Screen taps don't count for this long after a melee blow of yours lands, or you shove or bash, nor "
-    "while your hands move fast (Calm Hands Speed, Advanced Options > Combat > Bullet Time): no slow "
+    "while your hands move fast (Calm Hands Speed, Advanced Settings > Combat > Bullet Time): no slow "
     "motion by accident in a melee. 0: off.")
 
 // vr_menu_settings.inc: pageVrsBody
@@ -4954,7 +4954,7 @@ QVR_CYCLE(vr_hand_shape, "Hand Shape",
     "The shape of your hands. Feminine: slimmer fingers and palm, finer knuckles, tapered fingertips with "
     "longer nails. The joints are the same, so grips, weapons and reloads fit as before; "
     "skin tone, gloves and nails work on both. Changes at once.",
-    {0.f, "Standard"}, {1.f, "Feminine"})
+    {0.f, "Masculine"}, {1.f, "Feminine"})
 QVR_CYCLE(vr_voice, "Voice",
     "Your character's voice: pain, death, the jump's grunt, landing hard, gasping for air, drowning, "
     "burning. Feminine: Quake's recordings pitched up with their formants raised as they load (no new "
@@ -5014,7 +5014,7 @@ QVR_CYCLE(vr_body_pauldron_style, "Pauldron Style",
     "Armour colour: green, yellow or red as the armour you wear (leather without).",
     {0.f, "Ranger leather"}, {1.f, "Armour colour"}, {2.f, "Steel"})
 QVR_SLIDER(vr_body_pauldron_size, "Pauldron Size", 0.5f, 1.5f, 0.05f, "%.2fx", ext(0.25f, 4.f),
-    "Their size (scaled with the build too). Their fit: Advanced Options > Body > Arms and Pauldrons.")
+    "Their size (scaled with the build too). Their fit: Advanced Settings > Body > Arms and Pauldrons.")
 QVR_CYCLE(vr_ghost_hands, "Ghost Hands",
     "A see-through copy of each hand where your real hand is, whenever the game draws your hand elsewhere: a "
     "heavy weapon lagging or drooping, a two-handed grip aiming it, a wall stopping it. It fades out as "
@@ -5959,6 +5959,9 @@ QVR_CYCLE(vr_debug_disarm, "Show Disarm Volumes",
     "lines (blue). The last hit is marked a moment: parry cyan, disarm red, body grey, shot magenta, blocked "
     "yellow.",
     {0.f, "Off"}, {1.f, "On"}, {2.f, "And Print Hits"})
+QVR_TOGGLE(vr_bot_lie_arms, "Lying Bots' Arms",
+    "A bot lying down holds its hands from its lying body (its gun aimed lying, as a flat-screen player's), and its "
+    "hit zones follow. Off: its hands where a standing bot's would be, the arms reaching up (the old pose, to compare).")
 QVR_TOGGLE(vr_debug_hitzones_xray, "Hit Zones Through Walls",
     "Draws the animated positional regions through walls and the back of the model. Off: only visible surfaces.")
 QVR_TOGGLE(vr_agarmor_debug, "Show Armour Plates",
@@ -6391,17 +6394,6 @@ QVR_CYCLE_BYNAME(sv_fte_hulltrace, "Hull Trace",
     "(after vkQuake and FTE: fewer moves slipping through thin brushes or ending inside them); Quake: the "
     "original, to compare.",
     {1.f, "FTE"}, {0.f, "Quake"})
-QVR_CYCLE(vr_qcexec, "QuakeC Loop",
-    "vr_qcexec: the QuakeC interpreter's loop. Fast (goto), the default: the same results, errors and "
-    "instruction counts as the original, quicker (docs/vr-port/QC_VM.md). Original: the old loop, to "
-    "compare or to rule it out. Goto, Old Calls: the fast loop with calls and returns through the original's "
-    "function entry and exit (the loop before 2026-11-28, to compare).",
-    {0.f, "Original"}, {1.f, "Fast (goto)"}, {2.f, "Fast (switch)"}, {3.f, "Goto, Old Calls"})
-QVR_CYCLE(vr_qcexec_fuse, "QuakeC Combined Instructions",
-    "vr_qcexec_fuse: with the Fast (goto) loop, the most frequent pairs of QuakeC statements (a compare and its "
-    "if, two stores, a store and its call, a field load and its compare...) run as one instruction: the same "
-    "results, errors and instruction counts, quicker (docs/vr-port/QC_VM.md). Off: one at a time, to compare.",
-    {1.f, "On"}, {0.f, "Off"})
 QVR_CYCLE(vr_gun_pieces_cache, "Gun Shapes on Disk",
     "The guns' convex pieces kept on disk (cache/gunpieces) and read back the first time a gun is dropped, "
     "picked up or holstered in a session, instead of cut again (10-85 ms each: a hitch as the first "
@@ -7288,7 +7280,7 @@ QVR_TOGGLE(vr_maps_slipseer, "Slipseer Maps",
 QVR_SLIDER(vr_maps_slipseer_delay, "Slipseer Page Spacing", 1.f, 30.f, 1.f, "%.0f s", ext(1.f, 600.f),
     "vr_maps_slipseer_delay: at least this long between two Slipseer page requests (each wait is this to twice it, at random), so the site is read at a person's pace.")
 QVR_TOGGLE(vr_maps_allow_progs, "Include Packages with progs.dat",
-    "vr_maps_allow_progs: packages that ship their own progs.dat replace the game's code, so they are left out of the list by default. They are in the index either way (maps_info shows them, maps_stats counts them).")
+    "vr_maps_allow_progs: packages that ship their own progs.dat cannot run (Quake VR has no QuakeC interpreter: such a mod is refused when its map loads), so they are left out of the list by default (on: listed, for the index tests). They are in the index either way (maps_info shows them, maps_stats counts them).")
 QVR_SLIDER(vr_maps_cache_mb, "Download Cache Size", 0.f, 4096.f, 64.f, "%.0f MB", ext(0.f, 65536.f),
     "vr_maps_cache_mb: the downloaded packages' zips (cache/maps/) kept up to this size; past it the oldest are removed (before a download, at start-up, and when this is lowered). 0: none kept once a package is installed. Installed maps are not affected. The Slipseer page and screenshot cache (cache/slipseer/) is held under the same size at start-up, the least recently fetched first (0: not trimmed).")
 QVR_TOGGLE(vr_maps_allow_local, "Allow Local Map Hosts",

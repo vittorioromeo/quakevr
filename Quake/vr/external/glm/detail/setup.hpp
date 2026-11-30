@@ -1,7 +1,7 @@
 #ifndef GLM_SETUP_INCLUDED
 
-#include <cassert>
-#include <cstddef>
+#include <assert.h>
+#include "qvr_std.hpp"
 
 #define GLM_VERSION_MAJOR 1
 #define GLM_VERSION_MINOR 0
@@ -631,7 +631,7 @@
 
 namespace glm
 {
-	using std::size_t;
+	using glm::qstd::size_t;
 #	if GLM_CONFIG_LENGTH_TYPE == GLM_LENGTH_SIZE_T
 		typedef size_t length_t;
 #	else
@@ -647,8 +647,8 @@ namespace glm
 
 	namespace glm
 	{
-		template<typename T, std::size_t N>
-		constexpr std::size_t countof(T const (&)[N])
+		template<typename T, glm::qstd::size_t N>
+		constexpr glm::qstd::size_t countof(T const (&)[N])
 		{
 			return N;
 		}
@@ -696,15 +696,14 @@ namespace detail
 // 64-bit int
 
 #if GLM_HAS_EXTENDED_INTEGER_TYPE
-#	include <cstdint>
 #endif
 
 namespace glm{
 namespace detail
 {
 #	if GLM_HAS_EXTENDED_INTEGER_TYPE
-		typedef std::uint64_t						uint64;
-		typedef std::int64_t						int64;
+		typedef glm::qstd::uint64_t						uint64;
+		typedef glm::qstd::int64_t						int64;
 #	elif (defined(__STDC_VERSION__) && (__STDC_VERSION__ >= 199901L)) // C99 detected, 64 bit types available
 		typedef uint64_t							uint64;
 		typedef int64_t								int64;
@@ -730,12 +729,11 @@ namespace detail
 // make_unsigned
 
 #if GLM_HAS_MAKE_SIGNED
-#	include <type_traits>
 
 namespace glm{
 namespace detail
 {
-	using std::make_unsigned;
+	using glm::qstd::make_unsigned;
 }//namespace detail
 }//namespace glm
 
@@ -1134,7 +1132,7 @@ namespace detail
 
 	// Report .length() type
 #	if GLM_CONFIG_LENGTH_TYPE == GLM_LENGTH_SIZE_T
-#		pragma message("GLM: GLM_FORCE_SIZE_T_LENGTH is defined. .length() returns a glm::length_t, a typedef of std::size_t.")
+#		pragma message("GLM: GLM_FORCE_SIZE_T_LENGTH is defined. .length() returns a glm::length_t, a typedef of glm::qstd::size_t.")
 #	else
 #		pragma message("GLM: GLM_FORCE_SIZE_T_LENGTH is undefined. .length() returns a glm::length_t, a typedef of int following GLSL.")
 #	endif

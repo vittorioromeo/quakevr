@@ -482,7 +482,7 @@ void VR_EdictIndex_Address (int ofs, int watched);	// OP_ADDRESS of a watched fi
 void VR_EdictIndex_Stored (int ofs);		// OP_STOREP into ofs while some are pending (watchpending)
 qboolean VR_QCCpp_Run (func_t fnum);		// vr_qccpp.cpp: the game code (Quake/game) runs the outermost call fnum (true: ran)
 void VR_QCCpp_ProgsLoaded (void);			// PR_LoadProgs: check the game code against the new progs
-byte *VR_QCCpp_BuiltinProgs (const char *filename, qfileofs_t *size, int *crc); // vr_qccpp.cpp: the server progs of Quake VR's game from the built-in image, *crc progs.dat's at the switch (nullptr: the file)
+byte *VR_QCCpp_BuiltinProgs (const char *filename, qfileofs_t *size, int *crc, qboolean fatal); // vr_qccpp.cpp: the server progs, the built-in image, *crc progs.dat's at the switch (nullptr: refused: CSQC, a mod's own progs.dat)
 qboolean VR_QCCpp_BuiltinLoaded (void); // vr_qccpp.cpp: the server's progs came from the built-in image (vr_progs.cpp's game code check)
 void VR_QCCpp_Init (void);
 void VR_EdictIndex_TopLevelDone (void);		// PR_ExecuteProgram, the server's outermost call returned
@@ -880,7 +880,7 @@ qboolean M_Options_Opens (int id);						// menu.c: it opens a screen or does som
 void M_Options_Enter (int id);							// menu.c: enter on it
 qboolean M_Options_Enabled (int id);					// menu.c: it can be changed now (not a seat 2-4's machine setting...)
 int M_Options_Cvars (int id, cvar_t **out, int max);	// menu.c (ironwailrows): the settings its row changes, its own first (0: a screen, an action)
-void VR_Menu_OpenFromMain (int advanced);				// the main menu's VR Settings (advanced: Advanced Options) row: Back returns there
+void VR_Menu_OpenFromMain (int advanced);				// the main menu's VR Settings (advanced: Advanced Settings) row: Back returns there
 void VR_NavJump (int state);							// a jump to Ironwail's menu `state` (Levels: Play Custom Map, the corner's): Back from it returns here
 void VR_NavEntered (int state, int previous);			// M_Menu_Maps_f: opened by a jump or by Back (kept), else from its own way in
 int VR_NavBack (int state);								// its Back: nonzero if it went back where the jump came from
@@ -936,7 +936,7 @@ int VR_MenuWheelRows (int visible);						// the rows a wheel notch scrolls a lis
 float VR_MenuMainGap (void);								// Menu Look: the main menu's groups' gap over Quake's (vr_menu_main_gap)
 int VR_MenuDrawButton (int x0, int x1, int y, int selected);	// M_Confirm's buttons (x0..x1 across, the label's row y): the VR menu style's; nonzero if drawn
 // The corner's buttons (vr_menuui.cpp): "Back to game" closing the menu from any page, which reopens
-// there; "Advanced Options" and "Levels" jumping to those from any page.
+// there; "Advanced Settings" and "Levels" jumping to those from any page.
 void VR_MenuDrawStatus (void);							// M_Draw, last: the status box (vr_menu_status) in the top right corner
 void VR_MenuDrawOverlay (void);							// M_Draw, after the menu: the buttons
 // The flat screen's VR menu layout (vr_menu_flat_vr_style; vr_menuui.cpp, FlatPanel): the menu canvas in a panel of the window.
