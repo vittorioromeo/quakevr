@@ -1042,6 +1042,7 @@ void VR_SysTest_Frame ()
 	}
 	qc::VR_CrucTest_Frame(); // (vr_crucified_test.cpp: 19-20's frames)
 	qc::VR_MagMomTest_Frame(); // (vr_magmom_test.cpp: 21's frames)
+	qc::VR_EmbedGhostTest_Frame(); // (vr_embedghost_test.cpp: 22's frames)
 	// float ask = cvar_hget(cvarh_vr_systems_test);
 	ask = qbi::cvar_hget(G->cvarh_vr_systems_test);
 	// if(!ask)
@@ -1077,6 +1078,11 @@ void VR_SysTest_Frame ()
 	if (ask == 21.0f)
 	{
 		qc::VR_MagMomTest_Start();
+	}
+	// if(ask == 22) // every bayonet gun stuck in a grunt, its eject pressed and let go of: no ghost gun in the hand (vr_embedghost_test.cpp)
+	if (ask == 22.0f)
+	{
+		qc::VR_EmbedGhostTest_Start();
 	}
 	// if(ask >= 10 && ask <= 17)
 	if ((ask >= 10.0f) && (ask <= 17.0f))

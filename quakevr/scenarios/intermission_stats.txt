@@ -1,0 +1,6 @@
+# intermission_stats: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one"
+title The end of level's stats: e1m1's exit slipgate ahead of you
+map e1m1
+god
+start 1304 680 -239 -90
+hint The exit's slipgate is ahead. First open the menu, move its panel behind you (grip on its frame) or open a New Panel, and go back to the game; then walk into the slipgate: the intermission's camera shows the level from above and the Completed stats panel is in front of you (flat-screen: on the screen), whichever way you face. Debug > Tests > Intermission Stats Shown checks it by itself.

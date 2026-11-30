@@ -2855,6 +2855,50 @@ bool revolverParts(const view::ViewEntity& gun, RevolverDrawn& st, int bits, vie
     return true;
 }
 
+// embedghost (his VR notes vrtesthall_2026-11-30_17-36-25, 17-43-51: "visually the cylinder will not open"): a heavy
+// revolver stuck in a body by its bayonet and held (STAT_QVR_EMBED*) is a world entity, never the hand's weapon; its frame
+// runs on the hand (QC vr_propfire.qc), so the hand's revolver state (STAT_QVR_REVOLVER*, .vr_rv_hud) is the stuck gun's.
+// Drawn in its parts where it is (swung out, its chambers, the cylinder's turn) in place of its own entity, as the hand's
+// own revolver is (the world's open super shotguns: setupWorldSsgs). Whether it is.
+bool embeddedRevolverParts(int hand, int bits)
+{
+    RevolverDrawn& st = rvEmbedded()[hand];
+    rvEmbeddedSource()[hand] = nullptr;
+    const int stat = cl.stats[hand == HAND_MAIN ? protocol::STAT_QVR_EMBEDMAIN : protocol::STAT_QVR_EMBEDOFF];
+    const int num = stat > 0 ? embedStatEnt(stat) : 0;
+    int at = -1;
+    for(int i = 0; num > 0 && num < cl_max_edicts && i < cl_numvisedicts; i++)
+    {
+        if(cl_visedicts[i] == cl_entities + num)
+        {
+            at = i;
+            break;
+        }
+    }
+    entity_t* const e = at >= 0 ? cl_visedicts[at] : nullptr;
+    const bool rv = e && e->model && e->model->type == mod_alias && modelmeta::is(e->model, modelmeta::Id::VRevolver);
+    view::ViewEntity gun;
+    if(rv)
+    {
+        gun.ent = *e;
+        gun.visible = true;
+        gun.netEntity = num; // (drawn with its networked scale and offset, as it is)
+    }
+    (void)revolverStep(st, rv ? e->model : nullptr, bits, cl.statsf[hand == HAND_MAIN ? protocol::STAT_QVR_REVOLVERCYL : protocol::STAT_QVR_REVOLVERCYL2]);
+    if(!rv || !revolverParts(gun, st, bits, entities().rvFrame[hand], entities().rvCrane[hand], entities().rvCyl[hand],
+                  entities().rvShell[hand], hand))
+    {
+        return false;
+    }
+    for(int i = at; i + 1 < cl_numvisedicts; i++) // (not drawn itself)
+    {
+        cl_visedicts[i] = cl_visedicts[i + 1];
+    }
+    cl_numvisedicts--;
+    rvEmbeddedSource()[hand] = e;
+    return true;
+}
+
 void setupRevolverParts()
 {
     for(int hand = 0; hand < 2; hand++)
@@ -2862,8 +2906,14 @@ void setupRevolverParts()
         // (reloadstudio3: the Reload Studio's lock swung out as a real reload: its spent shells out, flat play's eject.)
         const int bits =
             flatprocreload::lockRevolverBits(hand, cl.stats[hand == HAND_MAIN ? protocol::STAT_QVR_REVOLVER : protocol::STAT_QVR_REVOLVER2]);
-        (void)revolverParts(entities().weapon[hand], rvHands()[hand], bits, entities().rvFrame[hand],
-            entities().rvCrane[hand], entities().rvCyl[hand], entities().rvShell[hand], hand);
+        if(revolverParts(entities().weapon[hand], rvHands()[hand], bits, entities().rvFrame[hand], entities().rvCrane[hand],
+               entities().rvCyl[hand], entities().rvShell[hand], hand))
+        {
+            rvEmbeddedSource()[hand] = nullptr;
+            rvEmbedded()[hand].parts = false;
+            continue;
+        }
+        (void)embeddedRevolverParts(hand, bits);
     }
 }
 
@@ -4754,6 +4804,21 @@ float revolverSwing(int hand)
                : 0.f;
 }
 
+bool embeddedRevolverProbe(int hand, float& swing, int& ent, bool& gunInHand)
+{
+    if(hand < 0 || hand > 1)
+    {
+        return false;
+    }
+    const entity_t* src = rvEmbeddedSource()[hand];
+    swing = src && rvEmbedded()[hand].parts ? rvEmbedded()[hand].swing : 0.f;
+    ent = src ? static_cast<int>(src - cl_entities) : 0;
+    const ViewEntity& w = entities().weapon[hand];
+    const int slot = w.visible && w.ent.model && w.ent.model->type == mod_alias ? weapons::slotForModel(w.ent.model) : -1;
+    gunInHand = slot >= 0 && slot != weapons::fistSlot();
+    return true;
+}
+
 float ssgOpenAngle(int hand)
 {
     return hand >= 0 && hand < 2 && entities().weapon[hand].visible && ssgHands()[hand].gun == entities().weapon[hand].ent.model
@@ -5793,6 +5858,13 @@ int gunPartsOf(const entity_t* gun, entity_t* out[2])
             return both(entities().worldSsgFrame[i], entities().worldSsgBarrels[i]);
         }
     }
+    for(int hand = 0; hand < 2; hand++)
+    {
+        if(gun == rvEmbeddedSource()[hand]) // (embedghost: a stuck revolver held, drawn in the hand's revolver parts)
+        {
+            return both(entities().rvFrame[hand], entities().rvCyl[hand]);
+        }
+    }
     return 0;
 }
 
@@ -5806,7 +5878,7 @@ const entity_t* gunPartSource(const entity_t* part)
     {
         if(part == &entities().rvFrame[hand].ent || part == &entities().rvCrane[hand].ent || part == &entities().rvCyl[hand].ent)
         {
-            return &entities().weapon[hand].ent;
+            return rvEmbeddedSource()[hand] ? rvEmbeddedSource()[hand] : &entities().weapon[hand].ent;
         }
         if(part == &entities().ssgFrame[hand].ent || part == &entities().ssgBarrels[hand].ent ||
            part == &entities().pumpBody[hand].ent || part == &entities().pump[hand].ent || part == &entities().weaponMorph[hand].ent)

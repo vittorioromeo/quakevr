@@ -736,8 +736,8 @@ QVR_TUNABLE(vr_reload_contact_angle, "35")
 QVR_TUNABLE(vr_reload_pouch_contact, "4")
 QVR_TUNABLE(vr_reload_pouch_angle, "35")
 QVR_TUNABLE(vr_reload_pouch_clearance, "4")
-QVR_TUNABLE(vr_reload_pouch_mag_contact, "6")
-QVR_TUNABLE(vr_reload_pouch_mag_angle, "45")
+QVR_TUNABLE(vr_reload_pouch_mag_contact, "7")
+QVR_TUNABLE(vr_reload_pouch_mag_angle, "50")
 QVR_TUNABLE(vr_reload_insert_turn_time, "0.03") // seconds (time constant) a shell sliding into a gun turns to lie as the receiver takes it (vr_collectfx.cpp); 0 keeps the turn it was let go of with
 
 // Weapons > Reloading - Cell Cords

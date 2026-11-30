@@ -5762,7 +5762,7 @@ QVR_TOGGLE(vr_prone, "Lie Down and Crawl",
     "crouch can't pass, slowly, and you can't jump. Getting up needs room for a crouch over you. Flat-screen: the "
     "prone key (X) lies down and gets up. Needs the Crouched Hitbox. Off: never lying down (vr_prone).")
 QVR_SLIDER(vr_prone_eye, "Lying Down Below", 8.f, 48.f, 1.f, "%.0f units", noExt,
-    "Your eyes' height over your feet under which you lie down (22 is about 0.6 m: propped on your elbows; 30 or "
+    "Your eyes' height over your feet under which you lie down (18 is about 0.5 m: lying on the floor, under a deep crouch; 30 or "
     "more: on all fours; at most 48). Up again with them Getting Up Margin over this or your lying box's top, the "
     "higher, where a crouch fits (vr_prone_eye).")
 QVR_SLIDER(vr_prone_rise_margin, "Getting Up Margin", 2.f, 16.f, 1.f, "%.0f units", noExt,

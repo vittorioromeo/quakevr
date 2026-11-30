@@ -279,6 +279,11 @@ void bareShade(const entity_t* e, float lightdir[4], float ambient[6][4]);
 // shells out of the chambers). Its load point (the cylinder's back face's middle) turns with it (modelLoadPort's
 // `ssgOpen` for the revolver).
 [[nodiscard]] float revolverSwing(int hand);
+// embedghost: `hand`'s heavy revolver stuck in a body by its bayonet and held (setupRevolverParts' embeddedRevolverParts),
+// as drawn this frame: its crane's swing (degrees; 0 home or not drawn in its parts), the entity it is drawn for (0 none),
+// and whether the hand itself draws a gun (its view weapon a gun's model: the ghost it must never be while it holds a
+// stuck gun). False for no hand. (QC weapondrawnpose(p, hand, 60).)
+bool embeddedRevolverProbe(int hand, float& swing, int& ent, bool& gunInHand);
 // Chamber `chamber` (0..5) of the heavy revolver in `hand` as drawn now (setupRevolverParts: its crane's swing, its
 // cylinder's own turn): the point on its axis `back` units along the bore from the cylinder's back face (its model's
 // space). The way from the bore's axis out to the cylinder's, the crane swung `swing` degrees (a unit vector, across the

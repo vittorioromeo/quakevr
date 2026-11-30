@@ -744,6 +744,36 @@ float VR_Reload_PouchLeftHalf (int p, glm::vec3 xPoint)
 	return qdot(xPoint - E(p)->ammopouchpos, E(p)->ammopouchy) > 0.0f;
 }
 
+namespace
+{
+// pouch (his note e1m1_2026-11-30_17-17-46): a gun whose ammo follows the rounds loaded (VR_Reload_AmmoByMag, two kinds
+// by magazine: the nail pistol's, the nailguns' plain and lava) splits the pouch in halves only while p carries both
+// kinds; with one, the usual layout of that one. 0: the plain kind (or none at all), 1: the other kind alone, 2: both,
+// the halves (plain right, the other left).
+float reloadPouchKinds (int p, float xHand)
+{
+	const float plain = VR_AmmoUtil_GetAmmoCountByAmmoId(p, VR_Reload_KindAid(p, xHand, 0.0f));
+	const float other = VR_AmmoUtil_GetAmmoCountByAmmoId(p, VR_Reload_KindAid(p, xHand, 1.0f));
+	if (other < 1.0f)
+	{
+		return 0.0f;
+	}
+	return plain < 1.0f ? 1.0f : 2.0f;
+}
+
+// The kind (TRUE: the other) a by-magazine gun in xHand takes from the pouch at xPoint: its half when split, else the
+// one kind carried.
+float reloadPouchOtherKindAt (int p, float xHand, glm::vec3 xPoint)
+{
+	const float kinds = reloadPouchKinds(p, xHand);
+	if (kinds == 2.0f)
+	{
+		return VR_Reload_PouchLeftHalf(p, xPoint);
+	}
+	return kinds == 1.0f ? 1.0f : 0.0f;
+}
+} // namespace
+
 // vr_reload.qc:387
 float VR_Reload_HasMagBox (int p, float xHand)
 {
@@ -3058,7 +3088,7 @@ void VR_Reload_PlayerFrame ()
 	const FnFrame frame (fnum::VR_Reload_PlayerFrame, 1);
 	const Ent self = game::self ();
 	float t16 = F(77535); // (read before written on a path: the VM's slot)
-	float corded, near_, ternary, split, h, hand, ternary_77505, ternary_77506, f, byMag, aid, ternary_77510, w, ternary_77512, ternary_77513, ternary_77514, ternary_77515, ternary_77516, ternary_77517, ternary_77518, t0, t2, t5, t15;
+	float corded, near_, ternary, split, h, hand, ternary_77505, ternary_77506, f, byMag, byMagKinds, aid, ternary_77510, w, ternary_77512, ternary_77513, ternary_77514, ternary_77515, ternary_77516, ternary_77517, ternary_77518, t0, t2, t5, t15;
 	int t6;
 	// VR_Reload_MagOutFrame();
 	qc::VR_Reload_MagOutFrame();
@@ -3158,11 +3188,18 @@ void VR_Reload_PlayerFrame ()
 		f = (self->weaponflags * (hand != G->cVR_OffHand)) + (self->weaponflags2 * (hand == G->cVR_OffHand));
 		// float byMag = VR_Reload_AmmoByMag(self, hand);
 		byMag = qc::VR_Reload_AmmoByMag(G->self.ofs (), hand);
+		byMagKinds = 0.0f;
 		// if(byMag)
 		if (byMag != 0.0f)
 		{
 			// f = f - (f & QVR_WPNFLAG_USE_SECONDARY_AMMO); // (the right half's: its basic kind)
 			f = f - (float)((int)f & (int)G->TRUE_);
+			// (pouch: halves only with both kinds carried; the other kind alone fills the pouch as usual)
+			byMagKinds = reloadPouchKinds(G->self.ofs (), hand);
+			if (byMagKinds == 1.0f)
+			{
+				f = (float)((int)f | (int)G->TRUE_);
+			}
 		}
 		// float aid = VR_Reload_KindOf(VRGetEntWeapon(self, hand), f);
 		aid = qc::VR_Reload_KindOf((self->weapon * (hand != G->cVR_OffHand)) + (self->weapon2 * (hand == G->cVR_OffHand)), f);
@@ -3188,8 +3225,8 @@ void VR_Reload_PlayerFrame ()
 			self.set (&qfields::vr_pouch_front, G->vr_reload_kind_front);
 			// self.vr_pouch_slug = vr_reload_kind_slug;
 			self.set (&qfields::vr_pouch_slug, G->vr_reload_kind_slug);
-			// split = byMag ? hand : -1;
-			if (byMag != 0.0f)
+			// split = byMag ? hand : -1; (pouch: and both kinds carried)
+			if (byMag != 0.0f && byMagKinds == 2.0f)
 			{
 				ternary_77510 = hand;
 			}
@@ -3354,8 +3391,8 @@ float VR_Reload_PouchKind (float xHand)
 	{
 		// f = f - (f & QVR_WPNFLAG_USE_SECONDARY_AMMO);
 		f = f - (float)((int)f & (int)G->TRUE_);
-		// if(VR_Reload_PouchLeftHalf(self, VRGetEntHandPos(self, xHand)))
-		t7 = qc::VR_Reload_PouchLeftHalf(G->self.ofs (), (self->handpos * float(xHand != G->cVR_OffHand)) + (self->offhandpos * float(xHand == G->cVR_OffHand))) != 0.0f;
+		// if(VR_Reload_PouchLeftHalf(self, VRGetEntHandPos(self, xHand))) (pouch: its half when split, else the kind carried)
+		t7 = reloadPouchOtherKindAt(G->self.ofs (), other, (self->handpos * float(xHand != G->cVR_OffHand)) + (self->offhandpos * float(xHand == G->cVR_OffHand))) != 0.0f;
 		if (QI(t7))
 		{
 			// f = f | QVR_WPNFLAG_USE_SECONDARY_AMMO;
@@ -6623,6 +6660,13 @@ float VR_Reload_PouchMagDist (int p, float xHand, glm::vec3 xPoint)
 	{
 		// VR_Reload_AmmoByMag(p, xHand)) // (ammomags: a pouch in halves: its rounds' row, the half by the well's side)
 		F(OFS_RETURN) = qc::VR_Reload_AmmoByMag(p, xHand);
+		// (pouch: in halves only with both kinds carried; with one, its magazines drawn as usual, that kind's)
+		if (F(OFS_RETURN) != 0.0f)
+		{
+			const float kinds = reloadPouchKinds(p, xHand);
+			aid = qc::VR_Reload_KindAid(p, xHand, kinds == 1.0f ? 1.0f : 0.0f);
+			F(OFS_RETURN) = kinds == 2.0f ? 1.0f : 0.0f;
+		}
 	}
 	if (t4 || F(OFS_RETURN))
 	{
@@ -7000,7 +7044,7 @@ void VR_Reload_PouchFrame (float xHand)
 		{
 			ternary_77516 = self->offloadportpos;
 		}
-		F(OFS_RETURN) = qc::VR_Reload_PouchLeftHalf(G->self.ofs (), ternary_77516);
+		F(OFS_RETURN) = reloadPouchOtherKindAt(G->self.ofs (), xHand, ternary_77516); // (pouch: its half when split)
 		aid = qc::VR_Reload_KindAid(G->self.ofs (), xHand, F(OFS_RETURN));
 	}
 	// float most = cvar_hget(ssg ? cvarh_vr_reload_pouch_sshot_angle :

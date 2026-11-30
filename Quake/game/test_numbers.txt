@@ -384,6 +384,7 @@ vr_reload_test   45-48    vr_reload_test.cpp                (VR_Reload_TestStart
 vr_reload_test   49       vr_reload_test.cpp                a holstered gun keeps its rounds, every path and reload mode (VR_HolsterAmmo_Test, vr_holsterammo_test.cpp)
 vr_reload_test   50       vr_reload_test.cpp                switching ammo type ejects old magazine before flags/model flip, flat and VR (VR_AmmoSwitch_Test, vr_holsterammo_test.cpp)
 vr_reload_test   51-55    vr_reload_test.cpp                the ammo follows the rounds loaded: switch refused, pouch halves, lava magazine fires lava, no mixed launcher loads, simple/flat keep the switch; 52-55 the mock's end to end (VR_AmmoMags_Test, vr_ammomags_test.cpp; ammomags)
+vr_reload_test   56       vr_reload_test.cpp                pouch: the pouch in halves only with both kinds carried (plain only, both, lava only); a magazine reload from the pouch just past the old tolerance (6.5 cm, 47 deg) seats, past the new contact not (VR_PouchKinds_Test, vr_pouchkinds_test.cpp; pouchkinds)
 
 vr_rv_test       1*       vr_revolver_test.cpp              (the self-test (its fall-through))
 vr_rv_test       2-4      vr_revolver_test.cpp              (VR_WeaponUtil_EntAddWeapon)
@@ -544,6 +545,7 @@ vr_systems_test  10-17    vr_systems_test.cpp               the shared systems' 
 vr_systems_test  18       vr_systems_test.cpp               (hip_clock_test.cpp) Hipnotic's func_clock: its spawn's fields, 200 thinks' hand angles, its event at each pass of 12, a hash of the angles (the idiomatic rewrite's proof, qcidiom3)
 vr_systems_test  19       vr_systems_test.cpp               (vr_crucified_test.cpp, map start) a crucified zombie shot: a hit under vr_crucified_tear_damage leaves it on its wall, the next tears it off; it falls, gets up out of the wall, an active zombie
 vr_systems_test  20       vr_systems_test.cpp               (vr_crucified_test.cpp, map start) a crucified zombie struck off its wall by a thrown crate; it falls and gets up an active zombie
+vr_systems_test  22       vr_systems_test.cpp               (vr_embedghost_test.cpp, any open floor; embedghost) VR: every bayonet gun stabbed into a grunt so it sticks, its eject pressed: no second gun in the hand (model, drawn), the super shotgun broken open there, the heavy revolver's cylinder out on the first press and drawn out where it is; let go: the hand empty, the gun stuck
 vr_systems_test  21       vr_systems_test.cpp               (vr_magmom_test.cpp, any map; magmomentum) the nailgun's magazine let out still and running, flat then VR: the running one's velocity is the still one's plus his, it lands further ahead; a lift he stands on adds its velocity, the air does not
 
 vr_deadanim_test 1        vr_deadanim.cpp                   (VR_DeadAnim_IsDead)
