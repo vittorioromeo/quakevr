@@ -86,7 +86,7 @@
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sqrt.hpp"
-#include "vr_api.h"
+#include "vr_api_progs.h"
 
 namespace box3d::detail
 {

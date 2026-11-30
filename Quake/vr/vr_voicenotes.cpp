@@ -40,7 +40,7 @@
 #include "vr_protocol.hpp"
 #include "vr_text3d.hpp"
 #include "vr_units.hpp"
-#include "vr_api.h"
+#include "vr_api_runtime.h"
 
 #include "q_sdl.h" // (SDL_InitSubSystem is in SDL.h itself)
 

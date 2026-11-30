@@ -35,7 +35,8 @@
 #include "Zancle/Base/Strncmp.hpp"
 #include "Zancle/Container/AnkerlUnorderedDense.hpp"
 #include "Zancle/Container/Vector.hpp"
-#include "vr_api.h"
+#include "vr_api_runtime.h"
+#include "vr_api_fs.h"
 #include "vr_api_render.h"
 
 namespace qvr::pbr

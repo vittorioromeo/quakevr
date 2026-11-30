@@ -13,7 +13,7 @@
 #include "world.h"
 
 #include "Zancle/Container/Array.hpp"
-#include "vr_api.h"
+#include "vr_api_progs.h"
 
 
 using namespace qvr;

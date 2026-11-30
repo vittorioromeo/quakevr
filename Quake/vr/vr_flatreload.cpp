@@ -18,7 +18,7 @@
 #include "keys_seat.h"
 #include "vr_hand.hpp"
 
-#include "vr_api.h"
+#include "vr_api_host.h"
 #include "vr_body.hpp"
 #include "cvars/vr_cvars_flat.hpp"
 #include "vr_flatplay.hpp"

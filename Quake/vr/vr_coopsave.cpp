@@ -15,7 +15,8 @@
 // A single player save (no `qvr_coop` line) loads as before: slot 0's edict is the loaded player's for as long as the
 // loaded level lasts.
 
-#include "vr_api.h"
+#include "vr_api_progs.h"
+#include "vr_api_client.h"
 #include "cvars/vr_cvars_mp.hpp"
 #include "Zancle/Base/InitializerList.hpp"
 #include "q_limits.h"

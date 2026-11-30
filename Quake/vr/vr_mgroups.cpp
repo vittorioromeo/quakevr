@@ -26,7 +26,7 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Round.hpp"
 #include "Zancle/Vocabulary/Span.hpp"
-#include "vr_api.h"
+#include "vr_api_progs.h"
 
 #include <cstdlib>
 #include <cstdio>

@@ -9,7 +9,7 @@
 #include "vr_motion_review.hpp"
 #include "vr_motion_take.hpp"
 
-#include "vr_api.h"
+#include "vr_api_fs.h"
 #include "vr_backend.hpp"
 #include "cvars/vr_cvars_misc_m.hpp"
 #include <glm/vec3.hpp>

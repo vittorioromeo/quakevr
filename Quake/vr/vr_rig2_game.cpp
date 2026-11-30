@@ -62,7 +62,7 @@
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/String/String.hpp"
-#include "vr_api.h"
+#include "vr_api_proto.h"
 
 #include <glm/vec3.hpp>
 #include <glm/mat3x3.hpp>

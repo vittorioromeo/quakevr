@@ -26,7 +26,8 @@
 #include "vr_mem.hpp"
 #include "vr_startlog.hpp"
 
-#include "vr_api.h"
+#include "vr_api_host.h"
+#include "vr_api_runtime.h"
 #include "q_gltypes.h"
 
 #include "Zancle/Base/Memcpy.hpp"

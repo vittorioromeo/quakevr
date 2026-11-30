@@ -85,7 +85,8 @@
 #include "Zancle/Math/Pow.hpp"
 #include "Zancle/Math/Round.hpp"
 #include "Zancle/Math/Sqrt.hpp"
-#include "vr_api.h"
+#include "vr_api_host.h"
+#include "vr_api_fs.h"
 #include "q_gltypes.h"
 #include "vr_api_render.h"
 

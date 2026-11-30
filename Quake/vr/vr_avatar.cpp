@@ -97,7 +97,7 @@
 
 
 #include "vr_geom.hpp"
-#include "vr_api.h"
+#include "vr_api_host.h"
 #include "vr_api_render.h"
 #include "vr_mem.hpp"
 

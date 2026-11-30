@@ -40,7 +40,7 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Tan.hpp"
 #include "Zancle/String/String.hpp"
-#include "vr_api.h"
+#include "vr_api_fs.h"
 #include "q_gltypes.h"
 #include "vr_api_render.h"
 

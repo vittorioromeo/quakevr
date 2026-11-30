@@ -53,7 +53,8 @@
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
-#include "vr_api.h"
+#include "vr_api_runtime.h"
+#include "vr_api_progs.h"
 
 namespace qvr::box3d
 {

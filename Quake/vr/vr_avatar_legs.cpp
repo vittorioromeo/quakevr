@@ -42,7 +42,7 @@
 
 #include <string.h>
 #include "vr_geom.hpp"
-#include "vr_api.h"
+#include "vr_api_host.h"
 
 namespace qvr::avatar
 {

@@ -44,7 +44,7 @@
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/String/String.hpp"
-#include "vr_api.h"
+#include "vr_api_runtime.h"
 #include "q_gltypes.h"
 
 #include <stdarg.h>

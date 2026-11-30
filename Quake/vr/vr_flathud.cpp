@@ -6,7 +6,7 @@
 
 #include "cvar_type.h"
 #include "vr_hand.hpp"
-#include "vr_api.h"
+#include "vr_api_proto.h"
 #include "vr_bullettime.hpp"
 #include "cvars/vr_cvars_flat.hpp"
 #include "q_items.h"

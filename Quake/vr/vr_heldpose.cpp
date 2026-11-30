@@ -27,7 +27,7 @@
 
 #include "vr_client.hpp"
 
-#include "vr_api.h"
+#include "vr_api_host.h"
 #include "vr_body.hpp"
 #include "vr_server.hpp"
 #include "vr_clientprefs.hpp"

@@ -91,7 +91,8 @@
 #include "Zancle/Math/Pow.hpp"
 #include "Zancle/String/String.hpp"
 #include "Zancle/String/StringView.hpp"
-#include "vr_api.h"
+#include "vr_api_runtime.h"
+#include "vr_api_fs.h"
 
 #include <math.h>
 #include <stdio.h>

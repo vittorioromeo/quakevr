@@ -24,7 +24,7 @@
 #include "SDL_atomic.h"
 #include "Zancle/String/StringView.hpp"
 #include "vr_files.hpp"
-#include "vr_api.h"
+#include "vr_api_runtime.h"
 
 #include "SDL_timer.h"
 

@@ -267,7 +267,11 @@
 #include "vr_ladders.hpp"
 #include "vr_permanent.hpp"
 #include "vr_upscale.hpp"
-#include "vr_api.h"
+#include "vr_api_host.h"
+#include "vr_api_runtime.h"
+#include "vr_api_fs.h"
+#include "vr_api_client.h"
+#include "vr_api_content.h"
 #include "q_gltypes.h"
 #include "vr_api_render.h"
 

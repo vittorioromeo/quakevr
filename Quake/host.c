@@ -66,7 +66,13 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "steam.h"
 #include <setjmp.h>
 #include "vr/vr_tracy.h"
-#include "vr/vr_api.h"
+#include "vr/vr_api_host.h"
+#include "vr/vr_api_runtime.h"
+#include "vr/vr_api_fs.h"
+#include "vr/vr_api_progs.h"
+#include "vr/vr_api_proto.h"
+#include "vr/vr_api_client.h"
+#include "vr/vr_api_content.h"
 #include "cvar_type.h"
 
 /*

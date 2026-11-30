@@ -83,7 +83,13 @@
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/String/String.hpp"
-#include "vr_api.h"
+#include "vr_api_core.h"
+#include "vr_api_runtime.h"
+#include "vr_api_fs.h"
+#include "vr_api_progs.h"
+#include "vr_api_proto.h"
+#include "vr_api_client.h"
+#include "vr_api_content.h"
 
 #include <string.h>
 

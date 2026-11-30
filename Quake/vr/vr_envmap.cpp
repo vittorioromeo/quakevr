@@ -43,7 +43,7 @@
 #include "vr_view.hpp"
 #include "vr_weapons.hpp"
 #include "vr_api_render.h"
-#include "vr_api.h"
+#include "vr_api_fs.h"
 #include "q_gltypes.h"
 #include "vr_glutil.hpp"
 

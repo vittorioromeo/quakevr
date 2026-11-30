@@ -17,7 +17,7 @@
 #include "host.h"
 #include "Zancle/Base/Macros.hpp"
 #include "Zancle/Base/PtrDiffT.hpp"
-#include "vr_api.h"
+#include "vr_api_content.h"
 #include "vr_files.hpp"
 #include "vr_mem.hpp"
 #include "vr_ragdoll.hpp"

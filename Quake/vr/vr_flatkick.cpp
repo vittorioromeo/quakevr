@@ -4,7 +4,7 @@
 // torso-height aim both share, and vr_flat_kick_test.
 
 #include "vr_flatkick.hpp"
-#include "vr_api.h"
+#include "vr_api_host.h"
 #include "q_limits.h"
 #include "cvar_type.h"
 #include "cvars/vr_cvars_flat.hpp"

@@ -27,7 +27,7 @@
 #include "host.h"
 #include "vr_backend.hpp"
 #include "vr_hands.hpp"
-#include "vr_api.h"
+#include "vr_api_host.h"
 #include "vr_window.hpp"
 
 #include "cvars/vr_cvars_misc_m.hpp"

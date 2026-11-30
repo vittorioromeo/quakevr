@@ -23,7 +23,7 @@
 #include "world.h"
 #include "vr_engine_server.hpp"
 #include "vr_hitmodel.hpp"
-#include "vr_api.h"
+#include "vr_api_core.h"
 #include "cvars/vr_cvars_debug.hpp"
 #include "cvars/vr_cvars_misc_d.hpp"
 #include "cvars/vr_cvars_misc_h.hpp"

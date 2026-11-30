@@ -17,7 +17,7 @@
 #include "vr_flatfgrab.hpp"
 #include "vr_hand.hpp"
 
-#include "vr_api.h"
+#include "vr_api_host.h"
 #include "common.h"
 #include "cvars/vr_cvars_misc_f.hpp"
 #include "tunables/vr_tunables_flat.hpp"

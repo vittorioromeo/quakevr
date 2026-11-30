@@ -51,7 +51,8 @@
 #include "Zancle/String/StringView.hpp"
 #include "Zancle/String/ToString.hpp"
 #include "Zancle/Vocabulary/Span.hpp"
-#include "vr_api.h"
+#include "vr_api_fs.h"
+#include "vr_api_client.h"
 #include "q_gltypes.h"
 #include "vr_api_render.h"
 

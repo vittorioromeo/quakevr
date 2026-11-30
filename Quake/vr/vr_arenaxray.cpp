@@ -3,7 +3,7 @@
 #include "vr_arenaxray.hpp"
 #include "q_types.h"
 
-#include "vr_api.h"
+#include "vr_api_content.h"
 #include "vr_api_render.h"
 #include "cvars/vr_cvars_arena.hpp"
 #include "common.h"

@@ -6,7 +6,7 @@
 #include <stdint.h>
 #include "vr_random.hpp"
 #include "vr_rig2.hpp"
-#include "vr_api.h"
+#include "vr_api_content.h"
 #include "vr_api_render.h"
 #include "q_defs.h"
 #include "q_limits.h"

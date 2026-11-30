@@ -204,7 +204,8 @@
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/String/String.hpp"
-#include "vr_api.h"
+#include "vr_api_host.h"
+#include "vr_api_client.h"
 #include "vr_api_render.h"
 
 namespace view_detail

@@ -22,7 +22,8 @@ extern "C" void VR_InstallZancleAssertHandler (void);
 #if defined(__has_include)
 #if __has_include("qvr_buildver.h")
 #include "qvr_buildver.h"
-#include "vr_api.h"
+#include "vr_api_runtime.h"
+#include "vr_api_fs.h"
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/Memset.hpp"
 #include "Zancle/Base/SizeT.hpp"

@@ -40,7 +40,7 @@
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Random/FastNonCryptoRng.hpp"
-#include "vr_api.h"
+#include "vr_api_proto.h"
 
 #include <stdlib.h>
 

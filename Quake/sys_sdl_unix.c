@@ -39,7 +39,8 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "filelist.h"
 #include "vr/vr_alloccount.h"
 #include "steam.h"
-#include "vr/vr_api.h"
+#include "vr/vr_api_runtime.h"
+#include "vr/vr_api_fs.h"
 
 #include <sys/types.h>
 #include <errno.h>

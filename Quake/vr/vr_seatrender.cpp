@@ -64,7 +64,7 @@
 #include "vr_text3d.hpp"
 #include "vr_trace.hpp"
 #include "vr_weapon_ids.h"
-#include "vr_api.h"
+#include "vr_api_proto.h"
 #include "vr_api_render.h"
 #include "vr_view.hpp"
 #include "vr_visor.hpp"

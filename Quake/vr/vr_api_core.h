@@ -1,0 +1,55 @@
+/*
+Copyright (C) 2020-2026 Vittorio Romeo and Quake VR contributors
+
+This program is free software; you can redistribute it and/or
+modify it under the terms of the GNU General Public License
+as published by the Free Software Foundation; either version 2
+of the License, or (at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+See the GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program; if not, write to the Free Software
+Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
+*/
+
+// vr_api_core.h -- vr_api.h's core hooks (includes12: vr_api.h by area; a file includes the areas it
+// calls): liquids, the VR protocol's flags and network version.
+
+#ifndef QVR_VR_API_CORE_H
+#define QVR_VR_API_CORE_H
+
+#include "vr_api_types.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+// Teleporter brushes use water contents in BSP, but their interactions have no liquid effects.
+int VR_LiquidContents(struct qmodel_s* model, const float* point, int contents);
+int VR_NoLiquidEffects(struct qmodel_s* model, const float* point);
+
+// PROTOCOL_RMQ flags (see vr/vr_protocol.hpp): the VR protocol (a server for VR clients, whatever
+// its progs), and progs implementing Quake VR's gameplay (without it, VR in compatibility mode).
+#define PRFL_QUAKEVR				(1 << 16)
+#define PRFL_QUAKEVR_PROGS			(1 << 17)
+#define VR_ENTITY_UPDATE_MAXSIZE	40		// bytes VR_WriteEntityUpdate may add
+// Quake VR's network version, sent after NetQuake's in the connect request ("QVR", then this long; net_dgrm.c): a
+// server whose protocol is the VR one rejects a client without it or with another, with the reason (MP_PLAN.md, B2).
+// Raise it with any change to what client and server send each other.
+#define QVR_NET_VERSION				52 // (52: splitmenu2, each player's Player Effects Hue: the "vr_hue" client command, a hue byte in QVR_SVC_PLAYERPOS's records; 51: 51: vr_player_plates a per-player preference, each player's armour look his own, vr_prefs's 35 values, splitmenu; QVR_SVC_PLAYERPOS 60, the other players' places for their markers, coopmarkers; 50: the avatar's ammo pouch's left half (kind, count) and the gun look's ammo-follows-its-rounds bit, ammomags; 49: Show Melee Arcs' armed humanoids' swings to the remote clients drawing them, QVR_SVC_MELEEARC 59 and the "vr_meleearcs_want" client command, mparcs; 48: weapon attachments: QVR_SVC_WEAPONATTACH 58, an attachment byte in each gun look and holstered gun of the avatar, attach1; 47: the move's .handsynth a short, 256 the flat two-fisted blow, flatmelee6; 46: each player's holsters' places in his avatar calibration, vr_avatarcal 5 and QVR_SVC_AVATARCAL's 84 fields, holstersync; 45: QVR_SVC_CAMPAIGN 57, the server's campaign to a joining client, mpcampaign; 44: the room-scale budget left in QVR_SVC_PREDICT, onecopy (review B6); 43: QVR_SVC_BOTPATH 53, flakehunt; QVR_SVC_HUMLOOK 54, humrepl; and 42 was two wires: syncfix4 coarsened the worn gear in the move and added QVR_SVC_EJECTOTHER 52 after ragsync had shipped 42, mpopen; 42: the ragdolls' parts in the snapshot, QVR_SVC_RAGPOSE, ragsync; a bot's weapons placed by the server in its avatar, bots3; the players' worn gear in the move and the avatar, their power-ups in its gear byte, a bot's holstered weapons, syncfix; 41: the players' guns' looks and torches in the avatar, their torch in the move, wpnsync; 40: a connect request gets a slot only with the server's cookie for its address, CCREP_CHALLENGE, mpfix A1; 39: the channels' first sequences drawn at random by each side, in the connect request and the accept, review 2026-11-18 finding 2; 38: what a remote client's hands hold, and where (QVR_SVC_HELDPLACE), B27; 37: the movers' exact places and the server's tick in the predict state, B24; 36: one server socket for every client, B23; 35: bots' hands solved by the clients, B11 part 3; 34: B13's selective acks, the version in the accept reply)
+// A remote client's moves (vr/vr_netmove.hpp: quantized deltas with repeats; the loopback's stay clc_move; MP_PLAN.md, B7).
+#define QVR_CLC_MOVES				16
+// A client's voice frames (vr/vr_voicechat.hpp: Opus, 20 ms each; MP_PLAN.md, B10v), after his move.
+#define QVR_CLC_VOICE				17
+#define SOLID_NOT_BUT_TOUCHABLE		5		// Quake VR: not solid, but can be (hand) touched
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif // QVR_VR_API_CORE_H

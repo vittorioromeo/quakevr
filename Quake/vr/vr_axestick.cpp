@@ -95,7 +95,8 @@
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "vr_geom.hpp"
-#include "vr_api.h"
+#include "vr_api_core.h"
+#include "vr_api_host.h"
 
 #include <stdarg.h>
 #include <string.h>

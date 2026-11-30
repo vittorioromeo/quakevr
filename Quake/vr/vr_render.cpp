@@ -63,7 +63,7 @@
 #include "vr_rig2.hpp"
 #include "vr_rigstudio.hpp"
 #include "vr_strings.hpp"
-#include "vr_api.h" // (VR_GLESForm)
+#include "vr_api_fs.h"
 #include "vr_dirparryviz.hpp"
 #include "vr_hitreact.hpp"
 #include "vr_humlook.hpp"

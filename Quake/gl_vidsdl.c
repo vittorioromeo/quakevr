@@ -50,7 +50,10 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "bgmusic.h"
 #include "resource.h"
 #include "vr/vr_tracy.h"
-#include "vr/vr_api.h"
+#include "vr/vr_api_host.h"
+#include "vr/vr_api_runtime.h"
+#include "vr/vr_api_fs.h"
+#include "vr/vr_api_client.h"
 #include "cvar_type.h"
 #include "vr/vr_api_render.h"
 #if defined(SDL_FRAMEWORK) || defined(NO_SDL_CONFIG)

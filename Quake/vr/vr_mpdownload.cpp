@@ -10,7 +10,10 @@
 
 #include "vr_mpdownload.hpp"
 
-#include "vr_api.h"
+#include "vr_api_core.h"
+#include "vr_api_host.h"
+#include "vr_api_fs.h"
+#include "vr_api_content.h"
 #include "cvars/vr_cvars_mp.hpp"
 #include "common.h"
 #include "cmd.h"

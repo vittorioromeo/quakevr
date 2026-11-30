@@ -33,7 +33,8 @@
 #include "Zancle/Concurrency/LockGuard.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/String/String.hpp"
-#include "vr_api.h"
+#include "vr_api_runtime.h"
+#include "vr_api_content.h"
 
 #include "Zancle/Concurrency/Atomic.hpp"
 #include "Zancle/Base/Memcmp.hpp"

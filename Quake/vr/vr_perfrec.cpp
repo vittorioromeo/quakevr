@@ -21,7 +21,7 @@
 #include "vr_dynres.hpp"
 #include "vr_lighting.hpp"
 #include "vr_alloccount.hpp"
-#include "vr_api.h"
+#include "vr_api_proto.h"
 #include "vr_tunables_api.hpp"
 #include "vr_stats.hpp"
 

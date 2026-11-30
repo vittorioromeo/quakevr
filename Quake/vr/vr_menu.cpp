@@ -148,7 +148,11 @@
 #include "Zancle/Base/Strncmp.hpp"
 #include "Zancle/Base/Strstr.hpp"
 #include "vr_toolgun_icons.hpp"
-#include "vr_api.h"
+#include "vr_api_host.h"
+#include "vr_api_runtime.h"
+#include "vr_api_fs.h"
+#include "vr_api_client.h"
+#include "vr_api_content.h"
 
 extern "C" cvar_t scr_fov; // gl_screen.c (Aim Sensitivity's help)
 extern "C" int Key_StringToKeynum(const char* str);   // keys.c: a key's number from its bind name

@@ -27,7 +27,7 @@
 #include "tunables/vr_tunables_misc_w.hpp"
 #include "vr_jobs.hpp"
 #include "vr_geom.hpp"
-#include "vr_api.h"
+#include "vr_api_runtime.h"
 #include "vr_api_render.h"
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/SizeT.hpp"

@@ -35,7 +35,8 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "vr/vr_alloccount.h"
 #include "SDL_stdinc.h"
 #include "SDL_timer.h"
-#include "vr/vr_api.h"
+#include "vr/vr_api_host.h"
+#include "vr/vr_api_content.h"
 #include "cvar_type.h"
 
 #define	PAINTBUFFER_SIZE	2048

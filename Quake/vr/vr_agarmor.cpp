@@ -10,7 +10,6 @@
 #include "vr_agarmor.hpp"
 #include "vr_agarmor_internal.hpp"
 
-#include "vr_api.h"
 #include "cvar.h"
 #include "vr_armourdata.hpp"
 #include "vr_avatar.hpp"

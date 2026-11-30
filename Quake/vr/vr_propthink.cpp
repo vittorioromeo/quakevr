@@ -17,7 +17,8 @@
 #include "console.h"
 #include "vr_progs.hpp"
 #include "vr_trace.hpp"
-#include "vr_api.h"
+#include "vr_api_core.h"
+#include "vr_api_progs.h"
 
 #include <math.h>
 #include <stddef.h>

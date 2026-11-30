@@ -41,7 +41,7 @@
 #include "vr_hand.hpp"
 #include "vr_seat.hpp"
 
-#include "vr_api.h"
+#include "vr_api_host.h"
 #include "vr_body.hpp"
 #include "vr_client.hpp"
 #include "cvars/vr_cvars_flat.hpp"

@@ -4,7 +4,7 @@
 #include "vr_hand.hpp"
 #include <string.h>
 
-#include "vr_api.h"
+#include "vr_api_host.h"
 #include "tunables/vr_tunables_flat.hpp"
 #include <glm/vec3.hpp>
 #include <glm/geometric.hpp>

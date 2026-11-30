@@ -26,7 +26,9 @@
 #include "Zancle/Base/Macros.hpp"
 #include "Zancle/String/StringView.hpp"
 #include "vr_mapindex.hpp"
-#include "vr_api.h" // VR_FileCacheForget: the engine's directory listings, told that files appeared
+#include "vr_api_runtime.h"
+#include "vr_api_fs.h"
+#include "vr_api_content.h"
 #include "vr_files.hpp"
 #include "vr_mem.hpp"
 #include "vr_sha256.hpp"

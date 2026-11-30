@@ -5,7 +5,7 @@
 #include "vr_hand.hpp"
 #include <string.h>
 
-#include "vr_api.h"
+#include "vr_api_proto.h"
 #include "vr_attach.hpp"
 #include "vr_avatar.hpp"
 #include "vr_bindpanel.hpp"

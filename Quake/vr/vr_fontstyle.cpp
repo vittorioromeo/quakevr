@@ -43,7 +43,7 @@
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Container/Array.hpp"
 #include "Zancle/Container/Vector.hpp"
-#include "vr_api.h"
+#include "vr_api_client.h"
 
 #include <math.h>
 

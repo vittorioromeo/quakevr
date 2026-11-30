@@ -36,7 +36,7 @@
 #include "cdaudio.h"
 #include "snd_codec.h"
 #include "bgmusic.h"
-#include "vr/vr_api.h"
+#include "vr/vr_api_content.h"
 #include "cvar_type.h"
 #include "snd_vorbis.h"
 

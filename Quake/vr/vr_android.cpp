@@ -7,7 +7,8 @@
 // default: nothing here changes a PC run without the switch. vr_android_test checks the layer (Debug > Startup).
 
 #include <string.h>
-#include "vr_api.h"
+#include "vr_api_runtime.h"
+#include "vr_api_fs.h"
 #include "q_version.h"
 #include "q_stdinc.h"
 #include "sys.h"

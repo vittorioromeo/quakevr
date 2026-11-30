@@ -66,7 +66,8 @@
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/Pow.hpp"
 #include "Zancle/Math/Round.hpp"
-#include "vr_api.h"
+#include "vr_api_runtime.h"
+#include "vr_api_client.h"
 
 #include "SDL_error.h"
 #include "SDL_misc.h"

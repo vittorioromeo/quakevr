@@ -30,7 +30,7 @@
 #include "Zancle/Base/Strstr.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/MinMax.hpp"
-#include "vr_api.h"
+#include "vr_api_fs.h"
 #include "mathlib.h"
 
 #include <math.h>

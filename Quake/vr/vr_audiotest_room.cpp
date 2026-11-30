@@ -29,7 +29,8 @@
 #include "Zancle/String/String.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
-#include "vr_api.h"
+#include "vr_api_host.h"
+#include "vr_api_content.h"
 
 extern "C" int VR_SndSpatialize(channel_t* ch);
 

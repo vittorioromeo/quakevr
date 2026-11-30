@@ -57,7 +57,7 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/Math/Sqrt.hpp"
-#include "vr_api.h"
+#include "vr_api_progs.h"
 
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>

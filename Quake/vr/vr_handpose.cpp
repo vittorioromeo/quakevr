@@ -55,7 +55,7 @@
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Vocabulary/Optional.hpp"
-#include "vr_api.h"
+#include "vr_api_host.h"
 #include "vr_seat.hpp"
 
 
