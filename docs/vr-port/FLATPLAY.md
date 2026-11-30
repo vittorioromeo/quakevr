@@ -1560,9 +1560,12 @@ an item, a carried body, a stuck blade; vr_flatplay.cpp `fistsOnly`):
 ## The front kick
 
 The kick key (`vr_flat_key_kick`, the middle mouse button; flatkick 2026-12-01) kicks with the right leg (`vr_flat_kick_leg`):
-the knee comes up (chamber), the foot snaps out at the torso height of what is in front (`flatkick::torsoAim`, shared with the
-game's blow), holds, comes back and down; the trunk leans back about the neck, both hands go down and back, the view tips,
-rolls and goes back with the body and jolts on the impact. The game's kick (impulse 19, `VR_FlatKick`) is the two-handed
+two chained motions (flatkick2): the knee comes up almost to the chest (the chamber: the trunk leans back a little, the
+hands pull back a little, the view moves a little), then the leg extends fully (handed over before the chamber ends, a
+combo): the foot snaps out over the torso height of what is in front (`flatkick::torsoAim`, shared with the game's blow;
+the drawn foot `vr_flat_kick_aim_up` over it, near the middle of the view), the thigh and shin stretching up to
+`vr_flat_kick_stretch` to reach; the trunk leans back further, the hands pull down, the view snaps and jolts on the
+impact; then the leg holds, comes back and down. The game's kick (impulse 19, `VR_FlatKick`) is the two-handed
 shove's blow with the kick's numbers: 1.5 times its stamina, 1.25 times its push, 1.75 times its knockdown chance. Every
 time, curve and offset: Tunables > Flatscreen > Front Kick. The quick punch keeps V. `vr_flat_kick_test`, `vr_flat_kick_report`
 (vr_flatkick.cpp; ROUND26.md, "Flat-screen front kick on MMB").
