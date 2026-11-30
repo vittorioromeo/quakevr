@@ -12022,6 +12022,22 @@ His words (2026-12-01): "Is there a way to tweak position/rotation offsets of th
   yaw -25, roll 30): gun moved and turned, crosshair and panel unchanged.
 - Adding tunables renumbers the generated headers: after a merge run python Misc/quakevr/includes/gen_tunable_areas.py.
 
+## questopt5-14: whole-frame profile on the Quest; ad_magna's GPU is the world shader's decal walk (branch agent/questopt5-14, 2026-11-30)
+
+- **Profile** (QUEST_OPTIMISATIONS.md "Whole frame again"): measurement APK of origin/next dfed20874, 8 launches. hip1m1
+  69 woken holds 72 Hz (busy 8.2, GPU 5.5, 0% late). ad_sepulcher all woken: 39-46 ms busy, CPU-bound; the server runs
+  3.14 ticks a host frame there (~9.4 ms a tick: QuakeC 3.5, Box3D 2.0, SV_Physics' own ~1.4, send 0.65), so a tick's
+  ms is ~3 ms of frame. ad_magna all woken (374 monsters): CPU 12.7, GPU 20.3 at scale 0.55, GPU-bound (78% late).
+- **ad_magna's GPU**: one launch of switches, then three narrowing it: the world shader's live decal walk costs 6.7 ms
+  of 19.5 (`r_perf_off 16777216`), whatever the marks' number (`vr_decal_max` 32: the same); the baked layer 0.7.
+  Particles, loot beams, dynamic lights, blob shadows, the body: nothing. Not fixed this round (the next: the walk only
+  on surfaces a mark reaches; plan in the ledger).
+- **Measure bits** (`r_perf_off` 8388608 / 16777216: the baked layer / the live marks skipped in the world's shader;
+  off by default, the pictures wrong when on): vr_permdecals.cpp, vr_decals.cpp.
+- Scripts: scratch/q14/q14_prof.py (a scene's cfg: blocks over sets, `Q14SEQ` in order, `Q14SHOT` a paused eyeshot),
+  q14_dump.py (a block's vr_profile_dump from the logcat), q14_pre.sh, q14_park.sh.
+- Headset: beta6 put back (`install -r`), his 461 saves/configs md5-equal (8 autosaves restored); the runs' 4 new files
+  and 2 eyeshots moved to /data/local/tmp/q5_parked14/. No prox_close, no setting changed.
 ## Toolgun: two-point ropes and poles (branch agent/tworope, 2026-11-30)
 
 His words (2026-12-01): "Can you also please make it possible to spawn horizontal/diagonal ropes/poles by clicking on two

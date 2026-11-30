@@ -3178,7 +3178,8 @@ extern "C" void VR_DecalsFrame(float clock[4])
     }
     clock[0] = static_cast<float>(cl.time - worldClock);
     clock[1] = static_cast<float>(life);
-    clock[2] = 1.f;
+    // questopt5-14 (r_perf_off 16777216, a measure: the live marks not drawn): the world shader's walk skipped.
+    clock[2] = (static_cast<int>(r_perf_off.value) & 16777216) ? 0.f : 1.f;
     clock[3] = static_cast<float>(retro::categorySet(retro::Category::Decals)); // their retro set (0 none)
 }
 
