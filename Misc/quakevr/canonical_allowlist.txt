@@ -112,7 +112,7 @@ qc-cvar-by-name QC/vr_smallgibs_test.qc 1  # a multiplier's value printed by its
 # --- field-by-name: use progs::fields().x (add the field to vr_fields.inc)
 field-by-name Quake/vr/vr_portals.cpp 1  # `mangle`: also read with non-VR progs (ROUND23 A2, left on purpose)
 field-by-name Quake/vr/vr_progs.cpp 5  # the binder itself: mh_* fields and the isVrProgs probe
-field-by-name Quake/vr/vr_edictindex.cpp 2  # nextthink2, vr_rigid: their watch is set up before VR_OnProgsLoaded fills progs::fields()
+field-by-name Quake/vr/vr_edictindex.cpp 1  # nextthink2: its watch is set up before VR_OnProgsLoaded fills progs::fields()
 
 # --- qc-find-player: use VR_Player() / VR_NextPlayer(p) (QC/vr_util.qc)
 qc-find-player QC/vr_util.qc 1  # canonical

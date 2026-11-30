@@ -37,7 +37,6 @@
 #include "vr_mem.hpp"
 #include "vr_progs.hpp"
 #include "vr_cvars.hpp"
-#include "vr_physics.hpp"
 
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strcmp.hpp"
@@ -145,13 +144,10 @@ struct EdictIndex
     // min-heap of (time, edict) entries, stale ones (wakeAt changed since) skipped as they come out.
     za::Vector<float> wakeAt;
     za::Vector<PhysWake> wakes;
-    // [words]: the tosses asleep at rest on the world (physTossRest): also woken by a link (SV_LinkEdict: the engine moved
-    // it), a store to .flags or to its origin, size or solid. A set bit of an awake edict is stale (its visit decides).
-    za::Vector<uint64_t> tossRest;
     auto members()
     {
         return mem::list(valid, words, maxEdicts, floatBits, floatValue, classBits, classBucket, volatileBits, bucketOfText,
-            bucketOfString, pendingMask, pending, physActive, wakeAt, wakes, tossRest);
+            bucketOfString, pendingMask, pending, physActive, wakeAt, wakes);
     }
 };
 mem::Cache<EdictIndex> edictIndex{"edict index", mem::MapChange};
@@ -173,11 +169,9 @@ struct Watch
     int floatMask[maxFloats]{};           // [numFloats] its bits indexed
     bool floatNonzero[maxFloats]{};       // [numFloats] indexed as "not 0" (bit 0; WatchedFloat::nonzero)
     int nextthink2{-1};                   // .nextthink2's offset (-1: the progs have none)
-    Mask flagsMask{0};                    // .flags' bit in a pending mask (a store wakes a resting toss)
     int64_t queries{0}, rebuilds{0}, touches{0};
     int64_t physFrames{0}, physVisits{0}, physWalked{0}; // SV_Physics's loops through physActive, edicts visited, walks
     int64_t timedSleeps{0}, timedWakes{0};                // ... its timed sleeps begun and ended by their time
-    int64_t tossSleeps{0};                                // ... resting tosses put to sleep
 };
 Watch watch;
 
@@ -239,21 +233,6 @@ void setBit(uint64_t* bits, int e, bool on)
 {
     const uint64_t m = uint64_t{1} << (e & 63);
     bits[e >> 6] = on ? (bits[e >> 6] | m) : (bits[e >> 6] & ~m);
-}
-
-// A resting toss woken (questopt5-5: the engine or QuakeC changed what its visit reads; physTossRest).
-void wakeToss(EdictIndex& ix, int e)
-{
-    if(!ix.valid || e <= 0 || e >= ix.maxEdicts)
-    {
-        return;
-    }
-    const uint64_t m = uint64_t{1} << (e & 63);
-    if(ix.tossRest[static_cast<za::SizeT>(e) >> 6] & m)
-    {
-        ix.tossRest[static_cast<za::SizeT>(e) >> 6] &= ~m;
-        setBit(ix.physActive.data(), e, true);
-    }
 }
 
 // A string_t whose text never changes: the progs' own strings, or a known string made once (PR_AllocString).
@@ -349,10 +328,6 @@ void readEdict(EdictIndex& ix, int e, Mask mask)
         setBit(ix.physActive.data(), e, true); // (awake: its next visit decides)
         ix.wakeAt[static_cast<za::SizeT>(e)] = 0.f; // (a timed sleep's heap entry stale)
     }
-    if(mask & watch.flagsMask)
-    {
-        wakeToss(ix, e);
-    }
     for(int i = 0; i < watch.numFloats; i++)
     {
         if(mask & (2u << i))
@@ -379,7 +354,6 @@ void rebuild(EdictIndex& ix)
     ix.pending.clear();
     ix.physActive.assign(static_cast<za::SizeT>(ix.words), 0);
     ix.wakeAt.assign(static_cast<za::SizeT>(ix.maxEdicts), 0.f);
-    ix.tossRest.assign(static_cast<za::SizeT>(ix.words), 0);
     ix.wakes.clear();
     ix.wakes.reserve(static_cast<za::SizeT>(ix.maxEdicts) * 2); // (compacted before it grows past: physSleepUntil)
     for(int e = 1; e < sv.qcvm.num_edicts; e++)
@@ -447,7 +421,6 @@ void markStored(int e, Mask mask)
     if(mask == 0)
     {
         findradius::markDirty(e);
-        wakeToss(edictIndex, e); // (its origin, size or solid)
         return;
     }
     markPending(e, mask);
@@ -505,27 +478,6 @@ void VR_EdictIndex_ProgsLoaded()
         n++;
     }
     watch.numFloats = n;
-    watch.flagsMask = 0;
-    for(int i = 0; i < n; i++)
-    {
-        if(watch.floatField[i] == static_cast<int>(offsetof(entvars_t, flags) / 4))
-        {
-            watch.flagsMask = static_cast<Mask>(2u << i);
-        }
-    }
-    // A resting toss's other fields its visit reads (questopt5-5, physTossRest): a store wakes it.
-    for(const int ofs : {static_cast<int>(offsetof(entvars_t, groundentity) / 4), static_cast<int>(offsetof(entvars_t, watertype) / 4),
-            ED_FindFieldOffset("vr_rigid")})
-    {
-        if(ofs >= 0 && ofs < qcvm->progs->entityfields && watch.fieldwatch[ofs] == 0)
-        {
-            watch.fieldwatch[ofs] = watchPhys;
-        }
-        else if(ofs >= 0 && ofs < qcvm->progs->entityfields && watch.fieldwatch[ofs] != watchPhys)
-        {
-            watch.flagsMask = 0; // (watched for something else: no resting toss sleeps)
-        }
-    }
     qcvm->fieldwatch = watch.fieldwatch.data();
     qcvm->fieldwatch_n = static_cast<int>(watch.fieldwatch.size());
     qcvm->watchpending = 0;
@@ -717,29 +669,6 @@ int64_t physCheckWrong{0}; // seat-shared: the server's
     return static_cast<double>(t) > sv.qcvm.time + 2.0 * host_frametime ? t : 0.f;
 }
 
-// Whether a visit of `ed`, a toss, bounce or gib, would do nothing as long as its fields stay (questopt5-5): resting on
-// the world (FL_ONGROUND, .groundentity the world: VR_TossKeepsGround keeps it, SV_Physics_Toss returns) with no think
-// set and sendinterval clear, not a monster (Freeze Monsters), and VR_RigidToss's part a no-op (physics::tossRestIdle).
-// Woken by a store to .movetype, .nextthink(2), .groundentity, .watertype, .vr_rigid, .flags, .origin, .mins, .maxs,
-// .solid, a link (VR_EdictIndex_Linked) or the engine's change (VR_EdictIndex_Touch).
-[[nodiscard]] bool physTossRest(const edict_t* ed)
-{
-    const int m = static_cast<int>(ed->v.movetype);
-    if(ed->free || (m != MOVETYPE_TOSS && m != MOVETYPE_BOUNCE && m != MOVETYPE_GIB) || watch.flagsMask == 0 ||
-       ed->v.nextthink > 0.f || (watch.nextthink2 >= 0 && fieldFloat(ed, watch.nextthink2) > 0.f) || ed->sendinterval ||
-       ed->v.groundentity != 0 || (static_cast<int>(ed->v.flags) & FL_MONSTER))
-    {
-        return false;
-    }
-    return physics::tossRestIdle(ed);
-}
-
-[[nodiscard]] bool isTossType(const edict_t* ed)
-{
-    const int m = static_cast<int>(ed->v.movetype);
-    return m == MOVETYPE_TOSS || m == MOVETYPE_BOUNCE || m == MOVETYPE_GIB;
-}
-
 // The wakes' min-heap.
 void wakePush(za::Vector<PhysWake>& h, PhysWake w)
 {
@@ -831,13 +760,7 @@ extern "C" void VR_EdictIndex_PhysicsVisited(int e)
     }
     const edict_t* ed = edictAt(e);
     float until = 0.f;
-    setBit(ix.tossRest.data(), e, false);
-    if(!physIdle(ed) && !(static_cast<int>(sv_perf_off.value) & 512) && isTossType(ed) && physTossRest(ed))
-    {
-        setBit(ix.tossRest.data(), e, true);
-        watch.tossSleeps++;
-    }
-    else if(!physIdle(ed))
+    if(!physIdle(ed))
     {
         until = (static_cast<int>(sv_perf_off.value) & 256) ? 0.f : physTimedSleep(ed);
         if(until <= 0.f)
@@ -873,22 +796,6 @@ extern "C" void VR_EdictIndex_Thinks(edict_t* ed)
     const int e = static_cast<int>((p - base) / sv.qcvm.edict_size);
     setBit(ix.physActive.data(), e, true);
     ix.wakeAt[static_cast<za::SizeT>(e)] = 0.f; // (its heap entry stale)
-}
-
-extern "C" void VR_EdictIndex_Linked(edict_t* ed)
-{
-    EdictIndex& ix = edictIndex;
-    if(!ix.valid || !sv.qcvm.edicts)
-    {
-        return;
-    }
-    const byte* p = reinterpret_cast<const byte*>(ed);
-    const byte* base = reinterpret_cast<const byte*>(sv.qcvm.edicts);
-    if(p < base || p >= base + static_cast<za::SizeT>(ix.maxEdicts) * sv.qcvm.edict_size)
-    {
-        return; // (the client VM's)
-    }
-    wakeToss(ix, static_cast<int>((p - base) / sv.qcvm.edict_size));
 }
 
 extern "C" void VR_EdictIndex_PhysicsWake(void)
@@ -961,16 +868,6 @@ extern "C" void VR_EdictIndex_PhysicsCheck(void)
         }
         // What a visit this frame would do (SV_Physics_None, after the wake: VR_EdictIndex_PhysicsWake): a think due, a
         // monster's think set while Freeze Monsters is on, or sendinterval changed.
-        if(isTossType(ed))
-        {
-            if(!physTossRest(ed))
-            {
-                physCheckWrong++;
-                Con_Printf("vr_edictindex_physcheck: toss %d (%s) asleep: flags %d ground %d nextthink %.3f\n", e,
-                    PR_GetString(ed->v.classname), static_cast<int>(ed->v.flags), ed->v.groundentity, ed->v.nextthink);
-            }
-            continue;
-        }
         const double due = sv.qcvm.time + host_frametime;
         const float t2 = watch.nextthink2 < 0 ? 0.f : fieldFloat(ed, watch.nextthink2);
         const bool sends = ed->v.nextthink > sv.qcvm.time && ed->v.frame != ed->oldframe &&
@@ -1006,10 +903,10 @@ void stats_f()
         static_cast<long long>(watch.physWalked), physCheck ? "on" : "off", static_cast<long long>(physCheckWrong));
     watch.physFrames = watch.physVisits = watch.physWalked = 0;
     const EdictIndex& heapOf = edictIndex;
-    Con_Printf("vr_edictindex: timed sleeps %lld, woken by their time %lld, %d in the heap; resting tosses put to sleep %lld\n",
+    Con_Printf("vr_edictindex: timed sleeps %lld, woken by their time %lld, %d in the heap\n",
         static_cast<long long>(watch.timedSleeps), static_cast<long long>(watch.timedWakes),
-        static_cast<int>(heapOf.wakes.size()), static_cast<long long>(watch.tossSleeps));
-    watch.timedSleeps = watch.timedWakes = watch.tossSleeps = 0;
+        static_cast<int>(heapOf.wakes.size()));
+    watch.timedSleeps = watch.timedWakes = 0;
     // The awake edicts now by movetype (those with a think set in brackets).
     const EdictIndex& ix = edictIndex;
     if(ix.valid && sv.active)
@@ -1053,13 +950,6 @@ void stats_f()
             {
                 tossRest++;
                 tossRestWorld += ed->v.groundentity == 0 ? 1 : 0;
-                if(tossRest <= 4)
-                {
-                    const progs::ServerVm vm;
-                    Con_Printf("vr_edictindex: awake toss at rest %d %s watertype %.0f flags %d sendinterval %d idle %d\n", e,
-                        PR_GetString(ed->v.classname), static_cast<double>(ed->v.watertype), static_cast<int>(ed->v.flags),
-                        ed->sendinterval ? 1 : 0, physics::tossRestIdle(ed) ? 1 : 0);
-                }
             }
         }
         Con_Printf("vr_edictindex: awake none with a think not due in 0.1 s: %d (%d frame-dependent); toss at rest no "

@@ -82,7 +82,7 @@ typedef struct
 // that can have some (vr_agarmor.cpp serverFrame). questopt5-4: 32 SV_Physics visits only the awake edicts (sv_phys.c,
 // vr_edictindex.cpp physActive), 128 the entity send and Box3D's sync and hull prebuild step through the edicts with a
 // model (VR_EdictIndex_NextModel). questopt5-5: 256 MOVETYPE_NONE thinkers sleep until their think can fall due
-// (VR_EdictIndex_PhysicsWake), 512 tosses resting on the world sleep until moved or changed (VR_EdictIndex_Linked).
+// (VR_EdictIndex_PhysicsWake).
 cvar_t sv_perf_off = {"sv_perf_off", "0", CVAR_NONE};
 
 
@@ -698,8 +698,6 @@ void SV_LinkEdict (edict_t *ent, qboolean touch_triggers)
 
 	if (ent->free)
 		return;
-
-	VR_EdictIndex_Linked (ent); // QVR (questopt5-5): a toss asleep at rest wakes (the engine moved it)
 
 // set the abs box
 	VectorAdd (ent->v.origin, ent->v.mins, ent->v.absmin);
