@@ -11216,3 +11216,10 @@ their position is smoothed to the target, but the rotation stays the same as whe
   VR shotgun, the shell held crooked: before (turn 0) 19.7 / 19.7 deg, now 19.7 / 0.3; VR super shotgun's pair 23.1 / 0.4;
   flat-screen procedural reload's pair 97.9 / 1.5 (the flat hand brings it up the port crosswise). Also run: vr_rv_test 2-7
   (the revolver's chambers, the slide's end on the chamber's axis) and collectfx_test.sh.
+## tgpages: toolgun Monsters order and a 5x3 panel (agent/tgpages)
+
+His words (words_1201a items 3, 4): "Can you move the vanilla (non-armed humanoid) versions of the grunt, enforcer, knight, and death knight, from the toolgun's first page to a new final page? Same for the MG3 infected versions too ... Make 'armed humanoid' the first toolgun option in the monsters tab." and "Make the toolgun panel canvas bigger, so that we have a 5x3 layout of tiles instead of 2x4."
+
+- vr_toolgun_panel.cpp: canvas 256x192 -> 320x250 virtual pixels (tile size unchanged, so labels are as readable as before); a virtual pixel keeps its world size (quadOf scales the width by 320/256); flat scales with the window height. gridColumns 5, gridRows 3, so 15 tiles a page. The tile/page layout lives in gridColumns/gridRows/spawnGrid() and the bottom bar in barTop (tgspawn/permanent: use those, no literal y of 175).
+- Monsters: Armed Humanoid is the first tile; legacyHumanoid() (grunt, enforcer, knight, death knight and the four MG3 infected) takes them off the packs' flow onto a fresh last page (a ">>" group stop too). Spawnable indices unchanged.
+- Checked: flat and VR screenshots of page 1 and the last page (11/11); toolgun_fire_test PASS.
