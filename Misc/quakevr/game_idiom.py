@@ -418,8 +418,8 @@ def convert_store(line, fld, qf, hoisted, stats):
 SELF_READ = re.compile(r'(?<!&)E\(G->self\)->(\w+)(?!(?:\.[xyz])?\s*(?:[-+*/]?=(?!=)|\+\+|--))')
 
 
-def convert_function(body, fnname, fld, qf, analysis, stats):
-    """the rewritten body, or None to keep it"""
+def convert_function(body, fnname, fld, qf, analysis, stats, sig=''):
+    """the rewritten body, or None to keep it (sig: the signature line, for the names the body may not take)"""
     code_idx = [k for k, l in enumerate(body) if l.strip() and not l.lstrip().startswith('//')]
     if not code_idx:
         return None
@@ -440,7 +440,13 @@ def convert_function(body, fnname, fld, qf, analysis, stats):
     if len(re.findall(r'\bQRET\(', joined)) != len(re.findall(r'\breturn QRET\(', joined)):
         stats['skip_leave'] += 1
         return None
-    hoisted = analysis.hoistable(body)
+    # a parameter or local already named `frame` (vr_rigseq's VR_RigSeq_Event (..., float frame)) would clash with
+    # the FnFrame: such a function keeps its QCPP_ENTERF; one naming `self` keeps E(G->self) (qcidiom5)
+    own = sig + '\n' + joined.replace('E(G->self)', '').replace('G->self', '')
+    if re.search(r'(?<![\w:>.])frame\b', own):
+        stats['skip_name'] += 1
+        return None
+    hoisted = analysis.hoistable(body) and not re.search(r'(?<![\w:>.])self\b', own)
     out = []
     for k, l in enumerate(body):
         if k == first or l.lstrip().startswith('//'):
@@ -492,7 +498,7 @@ def convert_file(path, analysis, qf, dry):
              'self_reads': 0, 'fnum': {}}
     for s, b, e, name in reversed(functions(lines)):
         body = lines[b + 1:e]
-        new = convert_function(body, name, fld, qf, analysis, stats)
+        new = convert_function(body, name, fld, qf, analysis, stats, lines[s])
         if new is not None:
             lines[b + 1:e] = new
     if not stats['frames'] and 'namespace fnum\n{' not in text:
