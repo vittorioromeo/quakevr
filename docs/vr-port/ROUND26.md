@@ -12200,3 +12200,15 @@ His words (2026-12-01): "The type-safety seems worth it. Can we keep the type-sa
 - Result: game_globals.h's ~57 ms leaves every game compile (a view costs 1-2 ms); the game code's frontend in a full
   rebuild 63.7 -> 45.7 CPU-s.
 - Tests: 5 game_idiom_hash scenes identical to origin/next 95eb071a4; saveload 30/0; syntax_check 716/716 game files.
+
+## xhairstatic: static visor crosshair, hidden under a panel cursor (agent/xhairstatic)
+
+His words 2026-12-01 (flatscreen session feedback, item 3): "Can you add an option for the visor crosshair to always stay static? It would
+still grow with recoil and look the same, but it would always be at the center (i.e. it doesn't try to predict throws, react to weapons being
+occluded, etc.)." And: "One more small thing: crosshair should be hidden when the cursor is visible in a world ui panel".
+
+- `vr_flat_xhair_static` (saved, default 0; Options row "Static Visor Crosshair" beside Visor Crosshair Centring): each hand's point is the
+  view's centre, snapped, never dimmed as blocked or reloading, no throw landing; recoil/melee spread still applies (vr_flatxhair.cpp, update).
+- A world panel's arrow cursor up (worldui::pointing(), static on or off): the visor crosshair is not drawn and Quake's own is hidden too
+  (VR_FlatXhairOn); back when the cursor goes.
+- Test: flatxhair_test.sh scenarios staticflush/staticwall/staticthrow and panel/panelstatic/panelaway (37 passed, 0 failed).
