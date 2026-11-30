@@ -85,7 +85,7 @@ inline constexpr Tunable vr_ragdoll_active_torque_torso{"vr_ragdoll_active_torqu
 inline constexpr Tunable vr_ragdoll_active_torque_arms{"vr_ragdoll_active_torque_arms", "1", tunableValue("1")};
 inline constexpr Tunable vr_ragdoll_active_torque_head{"vr_ragdoll_active_torque_head", "1", tunableValue("1")};
 #else
-extern Tunable tunables[2728]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[2785]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_ragdoll_float_water = tunables[349];
 inline constexpr Tunable& vr_ragdoll_float_slime = tunables[350];
 inline constexpr Tunable& vr_ragdoll_float_lava = tunables[351];

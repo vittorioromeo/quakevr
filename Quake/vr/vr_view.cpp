@@ -107,6 +107,7 @@
 #include "vr_view.hpp"
 #include "vr_weaponfx.hpp"
 #include "vr_weapons.hpp"
+#include "vr_worldui.hpp"
 #include "vr_window.hpp"
 #include "vr_wounds.hpp"
 #include "vr_drips.hpp"
@@ -330,7 +331,15 @@ void updateFingerFrames()
         // so its fingers' solve started from another pose and wrapped the same item differently.)
         HandInput onRound = input.hands[hand];
         onRound.gripValue = za::fmax(onRound.gripValue, roundShare);
-        const HandInput& in = holder || flatGrips ? holding : roundShare > 0.f ? onRound : fistShare > 0.f ? fist : input.hands[hand];
+        const HandInput& chosen = holder || flatGrips ? holding : roundShare > 0.f ? onRound : fistShare > 0.f ? fist : input.hands[hand];
+        // (Flat-screen play at a world menu panel, both hands empty: the main hand points at its cursor, its index out and
+        // the rest closed, as a headset's grip held with the trigger untouched; vr_worldui.cpp flatPose.)
+        const float pointShare = flatplay::active() && !holder && !flatGrips ? worldui::flatPointShare(hand) : 0.f;
+        HandInput pointed = chosen;
+        pointed.gripValue = za::fmax(pointed.gripValue, pointShare);
+        pointed.triggerValue *= 1.f - pointShare;
+        pointed.triggerTouch = pointed.triggerTouch && pointShare <= 0.f;
+        const HandInput& in = pointShare > 0.f ? pointed : chosen;
         // Holding something (the index finger closes with the grip, the trigger or not): the other hand's weapon, a prop,
         // the torch, a body (an enemy, a limb, a tug's weapon: holdsBody).
         const bool holdsOther = posingHotspot ? !holder

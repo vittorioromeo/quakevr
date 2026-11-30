@@ -40,6 +40,7 @@
 #include "Zancle/Container/Vector.hpp"
 #include "vr_seat.hpp"
 #include "vr_flatplay.hpp"
+#include "vr_flatkick.hpp"
 #include "vr_flatsight.hpp"
 #include "vr_flatspeedfov.hpp"
 #include "vr_flycam.hpp"
@@ -3063,11 +3064,11 @@ namespace
 // while flat play runs (VR_FlatKeyOwned: the flat key wins); Controls rebinds them (VR_FlatKeySet). Each holds up to
 // flatplay::keySlots keys (his words 2026-11-25: "the same action to have two separate bindings"): their bind names, a
 // space between ("c CTRL"), read by flatplay::keyNum / keyIs / keyHeld, set by flatplay::setKey.
-cvar_t* const flatKeyList[] = {&vr_flat_key_lean_left, &vr_flat_key_lean_right, &vr_flat_key_crouch, &vr_flat_key_prone, &vr_flat_key_swap, &vr_flat_key_grab, &vr_flat_key_shove, &vr_flat_key_punch,
+cvar_t* const flatKeyList[] = {&vr_flat_key_lean_left, &vr_flat_key_lean_right, &vr_flat_key_crouch, &vr_flat_key_prone, &vr_flat_key_swap, &vr_flat_key_grab, &vr_flat_key_shove, &vr_flat_key_punch, &vr_flat_key_kick,
     &vr_flat_key_reload, &vr_flat_key_ammo, &vr_flat_key_pull, &vr_flat_key_cycle_left, &vr_flat_key_cycle_right,
     &vr_flat_key_holster_left, &vr_flat_key_holster_right, &vr_flat_key_drop_left, &vr_flat_key_drop_right, &vr_flat_key_grenade, &vr_flat_key_throw, &vr_flat_key_bullettime, &vr_flat_key_flashlight, &vr_flat_key_gearlights, &vr_flat_key_attach, &vr_flat_key_voicechat, &vr_flat_key_holster_menu, &vr_flat_key_flycam,
     &vr_flat_key_toolgun, &vr_flat_key_toolgun_menu, &vr_flat_key_toolgun_adjust};
-const char* const flatKeyLabels[] = {"Lean left", "Lean right", "Crouch / slide", "Lie down", "Swap hands", "Force grab", "Shove", "Punch", "Reload", "Next ammo type", "Grab / pull",
+const char* const flatKeyLabels[] = {"Lean left", "Lean right", "Crouch / slide", "Lie down", "Swap hands", "Force grab", "Shove", "Punch", "Front kick", "Reload", "Next ammo type", "Grab / pull",
     "Cycle left hand", "Cycle right hand", "Holster left hand", "Holster right hand", "Drop left hand", "Drop right hand", "Quick grenade", "Throw / drop", "Bullet time", "Flashlight", "Gear lights", "Attach / detach", "Push-to-talk", "Holster menu", "Fly camera", "Toolgun", "Toolgun panel", "Toolgun adjust"};
 static_assert(za::getArraySize(flatKeyList) == za::getArraySize(flatKeyLabels), "a label for every flat key");
 static_assert(flatplay::keySlots == VR_FLATKEY_SLOTS + 1, "the menu's slots are the keyboard's, a gamepad button after them");
@@ -3237,6 +3238,24 @@ bool qvr::flatplay::keyHeld(const cvar_t& c)
     for(int i = 0; i < n; i++)
     {
         if(Key_Seat()->down[keys[i]])
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool qvr::flatplay::keyHeldExcept(const cvar_t& c, const cvar_t& except)
+{
+    if(CL_SeatIndex() != 0 && Key_SeatDest() != key_game)
+    {
+        return false; // (as keyHeld)
+    }
+    int keys[keySlots];
+    const int n = flatKeyNums(c, keys);
+    for(int i = 0; i < n; i++)
+    {
+        if(Key_Seat()->down[keys[i]] && !keyIs(except, keys[i]))
         {
             return true;
         }
@@ -3647,6 +3666,16 @@ extern "C" void VR_FlatViewLean(float* vieworg, float* viewangles)
     const glm::vec3 blowTilt = flatplay::meleeViewTilt();
     viewangles[PITCH] += blowTilt.x;
     viewangles[ROLL] += blowTilt.z;
+    // The front kick's (vr_flatkick.cpp): the view tips and goes back with the lean, and jolts on the impact.
+    {
+        glm::vec3 kickAngles{0.f}, kickShift{0.f};
+        flatkick::view(viewangles[YAW], kickAngles, kickShift);
+        viewangles[PITCH] += kickAngles.x;
+        viewangles[ROLL] += kickAngles.z;
+        vieworg[0] += kickShift.x;
+        vieworg[1] += kickShift.y;
+        vieworg[2] += kickShift.z;
+    }
     // The roll he sees, every one on the view by here (the lean's, cl_rollangle's strafe roll, a hit's kick): the look
     // turns along it (VR_FlatLookTurn). The strafe roll counts too -- the screen is as tilted by it, and it only turns
     // the mouse's way with the screen, adding no motion of its own, so strafing straight is no less steady. Dead (the

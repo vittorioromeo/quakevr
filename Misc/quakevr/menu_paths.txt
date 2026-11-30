@@ -4573,6 +4573,47 @@ vr_flat_torchnail_out|2|Tunables|Torch at Muzzle: Out|Advanced Settings > Debug 
 vr_flat_torchnail_up|2|Tunables|Torch at Muzzle: Up|Advanced Settings > Debug > Tunables > Torch at Muzzle: Up
 vr_flat_torchnail_tilt|2|Tunables|Torch at Muzzle: Tilt In|Advanced Settings > Debug > Tunables > Torch at Muzzle: Tilt In
 vr_flat_torchnail_lean|2|Tunables|Torch at Muzzle: Lean Forward|Advanced Settings > Debug > Tunables > Torch at Muzzle: Lean Forward
+vr_flat_kick_chamber_time|2|Tunables|Front Kick: Chamber Time|Advanced Settings > Debug > Tunables > Front Kick: Chamber Time
+vr_flat_kick_extend_time|2|Tunables|Front Kick: Extend Time|Advanced Settings > Debug > Tunables > Front Kick: Extend Time
+vr_flat_kick_hold_time|2|Tunables|Front Kick: Hold Time|Advanced Settings > Debug > Tunables > Front Kick: Hold Time
+vr_flat_kick_retract_time|2|Tunables|Front Kick: Retract Time|Advanced Settings > Debug > Tunables > Front Kick: Retract Time
+vr_flat_kick_recover_time|2|Tunables|Front Kick: Recover Time|Advanced Settings > Debug > Tunables > Front Kick: Recover Time
+vr_flat_kick_anim_speed|2|Tunables|Front Kick: Animation Speed|Advanced Settings > Debug > Tunables > Front Kick: Animation Speed
+vr_flat_kick_chamber_ease|2|Tunables|Front Kick: Chamber Curve|Advanced Settings > Debug > Tunables > Front Kick: Chamber Curve
+vr_flat_kick_extend_ease|2|Tunables|Front Kick: Extend Curve|Advanced Settings > Debug > Tunables > Front Kick: Extend Curve
+vr_flat_kick_retract_ease|2|Tunables|Front Kick: Retract Curve|Advanced Settings > Debug > Tunables > Front Kick: Retract Curve
+vr_flat_kick_recover_ease|2|Tunables|Front Kick: Recover Curve|Advanced Settings > Debug > Tunables > Front Kick: Recover Curve
+vr_flat_kick_cooldown|2|Tunables|Front Kick: Cooldown|Advanced Settings > Debug > Tunables > Front Kick: Cooldown
+vr_flat_kick_leg|2|Tunables|Front Kick: Kicking Leg|Advanced Settings > Debug > Tunables > Front Kick: Kicking Leg
+vr_flat_kick_chamber_fwd|2|Tunables|Front Kick: Leg: Chamber Forward|Advanced Settings > Debug > Tunables > Front Kick: Leg: Chamber Forward
+vr_flat_kick_chamber_down|2|Tunables|Front Kick: Leg: Chamber Down|Advanced Settings > Debug > Tunables > Front Kick: Leg: Chamber Down
+vr_flat_kick_knee_up|2|Tunables|Front Kick: Leg: Knee Up|Advanced Settings > Debug > Tunables > Front Kick: Leg: Knee Up
+vr_flat_kick_reach|2|Tunables|Front Kick: Leg: Reach|Advanced Settings > Debug > Tunables > Front Kick: Leg: Reach
+vr_flat_kick_height|2|Tunables|Front Kick: Leg: Height (No Target)|Advanced Settings > Debug > Tunables > Front Kick: Leg: Height (No Target)
+vr_flat_kick_aim_up|2|Tunables|Front Kick: Leg: Aim Up|Advanced Settings > Debug > Tunables > Front Kick: Leg: Aim Up
+vr_flat_kick_foot_out|2|Tunables|Front Kick: Leg: Foot Out|Advanced Settings > Debug > Tunables > Front Kick: Leg: Foot Out
+vr_flat_kick_toes_up|2|Tunables|Front Kick: Leg: Toes Up|Advanced Settings > Debug > Tunables > Front Kick: Leg: Toes Up
+vr_flat_kick_lean|2|Tunables|Front Kick: Torso: Lean Back|Advanced Settings > Debug > Tunables > Front Kick: Torso: Lean Back
+vr_flat_kick_hands_down|2|Tunables|Front Kick: Hands: Down|Advanced Settings > Debug > Tunables > Front Kick: Hands: Down
+vr_flat_kick_hands_back|2|Tunables|Front Kick: Hands: Back|Advanced Settings > Debug > Tunables > Front Kick: Hands: Back
+vr_flat_kick_hands_apart|2|Tunables|Front Kick: Hands: Apart|Advanced Settings > Debug > Tunables > Front Kick: Hands: Apart
+vr_flat_kick_cam_follow|2|Tunables|Front Kick: Camera: Follow|Advanced Settings > Debug > Tunables > Front Kick: Camera: Follow
+vr_flat_kick_cam_pitch|2|Tunables|Front Kick: Camera: Pitch|Advanced Settings > Debug > Tunables > Front Kick: Camera: Pitch
+vr_flat_kick_cam_roll|2|Tunables|Front Kick: Camera: Roll|Advanced Settings > Debug > Tunables > Front Kick: Camera: Roll
+vr_flat_kick_cam_back|2|Tunables|Front Kick: Camera: Back|Advanced Settings > Debug > Tunables > Front Kick: Camera: Back
+vr_flat_kick_cam_down|2|Tunables|Front Kick: Camera: Down|Advanced Settings > Debug > Tunables > Front Kick: Camera: Down
+vr_flat_kick_cam_impact_pitch|2|Tunables|Front Kick: Camera: Impact Pitch|Advanced Settings > Debug > Tunables > Front Kick: Camera: Impact Pitch
+vr_flat_kick_cam_impact_back|2|Tunables|Front Kick: Camera: Impact Back|Advanced Settings > Debug > Tunables > Front Kick: Camera: Impact Back
+vr_flat_kick_cam_settle|2|Tunables|Front Kick: Camera: Impact Settle|Advanced Settings > Debug > Tunables > Front Kick: Camera: Impact Settle
+vr_flat_kick_stamina|2|Tunables|Front Kick: Game: Stamina|Advanced Settings > Debug > Tunables > Front Kick: Game: Stamina
+vr_flat_kick_push|2|Tunables|Front Kick: Game: Push|Advanced Settings > Debug > Tunables > Front Kick: Game: Push
+vr_flat_kick_knockdown|2|Tunables|Front Kick: Game: Knockdown Chance|Advanced Settings > Debug > Tunables > Front Kick: Game: Knockdown Chance
+vr_flat_kick_damage|2|Tunables|Front Kick: Game: Damage|Advanced Settings > Debug > Tunables > Front Kick: Game: Damage
+vr_flat_kick_sweep_reach|2|Tunables|Front Kick: Game: Reach|Advanced Settings > Debug > Tunables > Front Kick: Game: Reach
+vr_flat_kick_sweep_width|2|Tunables|Front Kick: Game: Width|Advanced Settings > Debug > Tunables > Front Kick: Game: Width
+vr_flat_kick_aim_cone|2|Tunables|Front Kick: Aim: Cone|Advanced Settings > Debug > Tunables > Front Kick: Aim: Cone
+vr_flat_kick_aim_range|2|Tunables|Front Kick: Aim: Range|Advanced Settings > Debug > Tunables > Front Kick: Aim: Range
+vr_flat_kick_aim_torso|2|Tunables|Front Kick: Aim: Torso Height|Advanced Settings > Debug > Tunables > Front Kick: Aim: Torso Height
 vr_flat_swap_in|2|Tunables|Swap: Meet Time|Advanced Settings > Debug > Tunables > Swap: Meet Time
 vr_flat_swap_out|2|Tunables|Swap: Back Time|Advanced Settings > Debug > Tunables > Swap: Back Time
 vr_flat_swap_gap|2|Tunables|Swap: Hands Apart|Advanced Settings > Debug > Tunables > Swap: Hands Apart
@@ -6016,6 +6057,8 @@ vr_flat_prl_scrub|2|Debug - Reports|Procedural Reload: Scrub|Advanced Settings >
 |2|Debug - Reports|Holster Menu: Hold Open|Advanced Settings > Debug > Reports > Holster Menu: Hold Open
 |2|Debug - Reports|Holster Menu: Let Go|Advanced Settings > Debug > Reports > Holster Menu: Let Go
 |2|Debug - Reports|Holster Menu Test|Advanced Settings > Debug > Reports > Holster Menu Test
+|2|Debug - Reports|Front Kick Test|Advanced Settings > Debug > Reports > Front Kick Test
+|2|Debug - Reports|Front Kick Report|Advanced Settings > Debug > Reports > Front Kick Report
 |2|Debug - Reports|Torch at Nail Muzzle Test|Advanced Settings > Debug > Reports > Torch at Nail Muzzle Test
 |2|Debug - Reports|Weapon Wheel Dump|Advanced Settings > Debug > Reports > Weapon Wheel Dump
 |2|Debug - Reports|Weapon Wheel Test|Advanced Settings > Debug > Reports > Weapon Wheel Test
