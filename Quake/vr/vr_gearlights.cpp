@@ -12,7 +12,6 @@
 #include <glm/vec4.hpp>
 #include <glm/common.hpp>
 #include <glm/geometric.hpp>
-#include <glm/glm.hpp>
 #include <glm/trigonometric.hpp>
 #include "q_defs.h"
 #include "cvar.h"

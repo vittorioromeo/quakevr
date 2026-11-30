@@ -9,7 +9,6 @@
 #include "vr_anchor.hpp"
 #include <glm/vec3.hpp>
 #include <glm/geometric.hpp>
-#include <glm/glm.hpp>
 #include <glm/trigonometric.hpp>
 #include <math.h>
 #include "q_defs.h"

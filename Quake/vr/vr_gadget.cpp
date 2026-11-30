@@ -35,9 +35,8 @@
 #include <glm/common.hpp>
 #include <glm/exponential.hpp>
 #include <glm/geometric.hpp>
-#include <glm/glm.hpp>
 #include <glm/matrix.hpp>
-#include "q_defs.h"
+#include "q_stdinc.h" /* (the C library its included pieces call) */
 #include <stdlib.h>
 #include "protocol.h" // (its .inc files)
 #include "strl_fn.h" // (its .inc files)

@@ -21,7 +21,7 @@
  *
  */
 
-#include "q_defs.h"
+#include "q_stdinc.h" /* (the C library its included pieces call) */
 #include <stdio.h>
 #include "common.h"
 #include "zone.h"

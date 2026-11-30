@@ -7,8 +7,8 @@ the tool names GLM's internal headers; they are mapped to the public ones:
   - ext/quaternion_{float,double,common,geometric,trigonometric,transform,relational}*.hpp, detail/type_quat.hpp
                                                                   -> <glm/gtc/quaternion.hpp>
   - the GLSL function headers (geometric, trigonometric, common, exponential, matrix, ...), ext/*, gtc/*: as named.
-A GLM include the file has and the tool finds used stays; the rest go. Files with .inc pieces (the tool sees only the
-main file) keep every GLM include they have and only gain. A file whose analysis fails, or that needs an unmapped
+A GLM include the file has and the tool finds used stays; the rest go. A file's .inc pieces (the tool sees only the
+main file) add the headers of the glm:: names they spell (NAMES); a name outside NAMES keeps every GLM include. A file whose analysis fails, or that needs an unmapped
 GLM detail header, is left as it is (listed). Results are cached in scratch/replace_glm.json (--rescan: run again).
 Default files: Quake/vr/*.{cpp,hpp} except vr_pch.hpp / vr_engine.hpp (his path's PCH umbrella keeps all of GLM)."""
 import concurrent.futures
@@ -71,6 +71,30 @@ def public(h):
     return h
 
 
+# the GLM names an .inc piece (a data table, an X-macro list) may use, by the public header that declares them
+NAMES = {**{"%svec%d" % (p, n): "glm/vec%d.hpp" % n for p in ("", "i", "u", "b", "d") for n in (2, 3, 4)},
+         "mat3": "glm/mat3x3.hpp", "mat4": "glm/mat4x4.hpp", "quat": "glm/gtc/quaternion.hpp",
+         **{n: "glm/trigonometric.hpp" for n in ("radians", "degrees", "sin", "cos", "tan", "atan", "asin", "acos")},
+         **{n: "glm/geometric.hpp" for n in ("dot", "cross", "normalize", "length", "distance")},
+         **{n: "glm/common.hpp" for n in ("min", "max", "clamp", "mix", "abs", "floor", "ceil", "round", "sign")},
+         **{n: "glm/gtc/constants.hpp" for n in ("pi", "half_pi", "two_pi", "epsilon")}}
+
+
+def inc_uses(f, incs):
+    """The GLM headers a file's .inc pieces need (their glm:: names, by NAMES), or None for a name not in NAMES.
+    (The tool sees only the main file; .inc pieces here are data tables and X-macro lists.)"""
+    out = set()
+    for inc in incs:
+        p = os.path.join(os.path.dirname(f), inc)
+        if not os.path.exists(p):
+            return None
+        for name in re.findall(r"glm::(\w+)", read(p)):
+            if name not in NAMES:
+                return None
+            out.add(NAMES[name])
+    return out
+
+
 def order(h):
     for k, rx in enumerate((r"glm/vec\d", r"glm/mat\d", r"glm/[a-z_]+\.hpp$", r"glm/ext/", r"glm/gtc/", r"glm/gtx/")):
         if re.match(rx, h):
@@ -110,8 +134,12 @@ for f in files:
         kept += 1
         continue
     want |= {public(h) for h in res["adds"]}
-    has_inc = bool(re.search(r'^\s*#\s*include\s*"[^"]+\.inc"', text, re.M))
-    want |= {h for h in present if has_inc or h not in res["drops"]}
+    incs = re.findall(r'^\s*#\s*include\s*"([^"]+\.inc)"', text, re.M)
+    inc_glm = inc_uses(f, incs)
+    if inc_glm is None:  # an .inc piece uses GLM names this can't map: every GLM include stays
+        want |= set(present)
+    else:
+        want |= inc_glm | {h for h in present if h not in res["drops"]}
     if set(present) == want:
         continue
     lines = sorted(want, key=order)

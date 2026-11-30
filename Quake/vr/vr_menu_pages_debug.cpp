@@ -1,6 +1,7 @@
 // vr_menu_pages_debug.cpp -- the VR menu's Debug pages: Recording, Cheats, the ragdoll tests, Arcane Dimensions' monsters, Debug, its Tests and Automation.
 // Split from vr_menu.cpp (a move); what they share is in vr_menu_internal.hpp.
 
+#include "q_stdinc.h" /* (the C library its included pieces call) */
 #include "vr_menu_internal.hpp"
 #include "cmd.h" // (its .inc files)
 #include "common.h" // (its .inc files)

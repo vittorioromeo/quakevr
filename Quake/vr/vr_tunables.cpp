@@ -23,7 +23,7 @@
 #include <stdlib.h>
 #include "vr_cvars.hpp"
 #include "vr_tunables.hpp"
-#include "q_defs.h"
+#include "q_stdinc.h" /* (the C library its included pieces call) */
 #include "sys.h"
 #include "strl_fn.h"
 #include "common.h"

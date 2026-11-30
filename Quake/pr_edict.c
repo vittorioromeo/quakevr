@@ -21,7 +21,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 // sv_edict.c -- entity dictionary
 
-#include "q_defs.h"
+#include "q_stdinc.h" /* (the C library its included pieces call) */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

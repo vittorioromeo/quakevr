@@ -22,7 +22,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 // r_world.c: world model rendering
 
-#include "q_defs.h"
+#include "q_stdinc.h" /* (the C library its included pieces call) */
 #include <stdlib.h>
 #include <string.h>
 #include "sys.h"

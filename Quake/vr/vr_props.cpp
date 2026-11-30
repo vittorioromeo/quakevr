@@ -3,7 +3,6 @@
 #include "cvar_type.h"
 #include <glm/vec3.hpp>
 #include <glm/common.hpp>
-#include <glm/glm.hpp>
 #include "q_defs.h"
 #include "strl_fn.h"
 #include "common.h"

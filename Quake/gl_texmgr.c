@@ -22,7 +22,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 //gl_texmgr.c -- fitzquake's texture manager. manages opengl texture images
 
-#include "q_defs.h"
+#include "q_stdinc.h" /* (the C library its included pieces call) */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

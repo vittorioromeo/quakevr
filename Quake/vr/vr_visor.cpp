@@ -10,10 +10,8 @@
 #include <glm/mat4x4.hpp>
 #include <glm/common.hpp>
 #include <glm/geometric.hpp>
-#include <glm/glm.hpp>
 #include <glm/trigonometric.hpp>
 #include <glm/ext/scalar_constants.hpp>
-#include <glm/gtc/constants.hpp>
 #include "q_defs.h"
 #include "q_limits.h"
 #include "q_items.h"

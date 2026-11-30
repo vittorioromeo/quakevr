@@ -4,7 +4,6 @@
 
 #include "cvar_type.h"
 #include <glm/vec3.hpp>
-#include <glm/glm.hpp>
 #include "q_defs.h"
 #include "cvar.h"
 #include "gl_model.h"

@@ -31,10 +31,9 @@
 #include <glm/vec4.hpp>
 #include <glm/mat3x3.hpp>
 #include <glm/geometric.hpp>
-#include <glm/glm.hpp>
 #include <glm/trigonometric.hpp>
 #include <glm/gtc/quaternion.hpp>
-#include "q_defs.h"
+#include "q_stdinc.h" /* (the C library its included pieces call) */
 #include "q_limits.h"
 #include "q_items.h"
 #include "strl_fn.h"

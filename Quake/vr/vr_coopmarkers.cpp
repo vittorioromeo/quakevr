@@ -5,7 +5,7 @@
 #include "client_seat.h"
 #include <string.h>
 
-#include "q_defs.h"
+#include "q_stdinc.h" /* (the C library its included pieces call) */
 #include "cvar.h" // (its .inc files)
 #include "input.h" // (its .inc files)
 #include "net.h" // (its .inc files)
@@ -58,7 +58,6 @@
 #include <glm/vec4.hpp>
 #include <glm/common.hpp>
 #include <glm/geometric.hpp>
-#include <glm/glm.hpp>
 #include <glm/trigonometric.hpp>
 
 using namespace qvr;

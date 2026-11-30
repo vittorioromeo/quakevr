@@ -25,10 +25,9 @@
 #include <glm/vec3.hpp>
 #include <glm/mat3x3.hpp>
 #include <glm/geometric.hpp>
-#include <glm/glm.hpp>
 #include <glm/trigonometric.hpp>
 #include <math.h>
-#include "q_defs.h"
+#include "q_stdinc.h" /* (the C library its included pieces call) */
 #include "gl_texmgr.h" // (its .inc files)
 #include "progs.h" // (its .inc files)
 #include "q_items.h" // (its .inc files)
