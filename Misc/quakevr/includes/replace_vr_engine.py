@@ -10,6 +10,9 @@ The new includes go where vr_engine.hpp was. A file whose analysis reports a com
 tool's results are cached in scratch/replace_vr_engine.json (--rescan: run it again). Files with other-OS branches are
 done too (the Android build checks them); a macro a file tests with #if/#ifdef that a header it no longer gets defines
 is listed ("macro check"), since no build fails for it (obj_compare.py proves the Windows side).
+--transitive --force=a.hpp,b.hpp: those VR headers forced in too (what a slimmed header stopped bringing). --drop
+(includes-5): a .cpp also loses the project headers the tool finds unused (not with .inc pieces, other-OS branches,
+an unmapped insertion or an #if on that header's macro; never in headers).
 Default files: Quake/vr/*.{cpp,hpp,h} that include vr_engine.hpp (not vr_pch.hpp, the umbrella's one user)."""
 import concurrent.futures
 import glob
