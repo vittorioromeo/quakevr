@@ -237,7 +237,9 @@ void restartVr()
 }
 
 void stampMode(Item& item, int page); // (below rowMode: a built row's mode tag)
+[[nodiscard]] Item::Mode contentMode(int page); // (below stampMode: a submenu's mode from its rows)
 void applyFilter(int page, za::Vector<Item>& list); // (vr_menu_filter.inc: the filter panel's rows left out)
+bool filterKeepCursor(const za::Vector<Item>& list, int cursor); // (vr_menu_filter.inc: a path's row kept shown)
 void navSyncTop();
 
 [[nodiscard]] Item cycle(const char* label, cvar_t& cvar, za::Vector<Choice> choices)
@@ -2120,7 +2122,8 @@ struct MenuPages
     int cvars[pageCount]{}; // how many cvars there were (Cvar_Count): a row whose cvar came later, left out till then
     bool qcTests[pageCount]{}; // whether the progs had the QC tests then (qcTestsPresent: the Tests pages' notice)
     bool vr[pageCount]{};      // whether a headset session ran then (byMode: a merged row shows the mode's setting)
-    auto members() { return qvr::mem::list(built, done, level, cvars, qcTests, vr); }
+    bool stamping[pageCount]{}; // its rows' modes being stamped now (a link back to it: taken as both; linkMode)
+    auto members() { return qvr::mem::list(built, done, level, cvars, qcTests, vr, stamping); }
 };
 mem::Cache<MenuPages> menuPages{"menu pages", mem::Never};
 
@@ -2308,6 +2311,12 @@ void addMenuDetail(za::Vector<Item>& list, int page)
                             "second time within 3 seconds.").minor());
     }
     list.pushBack(row(opt::vr_menu_level).minor());
+}
+
+// One of the rows addMenuDetail puts under every page (not the page's own: a submenu's mode, contentMode).
+[[nodiscard]] bool footerRow(const Item& item)
+{
+    return item.cvar == &vr_menu_level || (item.kind == Item::Action && item.action == resetThisPage);
 }
 
 // Folding sections (archive/ROUND25.md, "Menu look"): a header pressed (Enter, a click, the laser's trigger;
@@ -2627,10 +2636,12 @@ void applyFolds(int page, za::Vector<Item>& list)
         }
         dropEmptyHeaders(built[page]);
         addMenuDetail(built[page], page);
+        menuPages.stamping[page] = true;
         for(Item& item : built[page])
         {
             stampMode(item, page); // (menumerge: every row's mode tag, from its own, its cvar's or its page's)
         }
+        menuPages.stamping[page] = false;
         // The same row again, on the same line of the view; gone, the cursor kept where it was (on a
         // setting). Each panel's.
         const int n = static_cast<int>(built[page].size());
@@ -3245,7 +3256,10 @@ void showPage(int target)
     // (by Search, a menu path or Changed Settings, which build every page).
     menuPages.done[ui().page] = false;
     const auto& list = items(ui().page);
-    if(const Item& at = list[ui().cursors[ui().page]]; !selectable(at) && !navigable(at))
+    // (Its row left out by the filter panel, the other mode's under Hide among them: the first row shown, not that row
+    // kept shown as a path's or Search's is (filterKeepCursor), menuvis3: Weapon Grip's, the Weapons page's first row,
+    // was shown greyed under Hide.)
+    if(const Item& at = list[ui().cursors[ui().page]]; at.hidden || (!selectable(at) && !navigable(at)))
     {
         ui().cursors[ui().page] = firstSetting(list); // (a setting in a folded section stays: unfoldAtCursor)
     }
@@ -3620,10 +3634,40 @@ void stampMode(Item& item, int page)
     }
     if(item.kind == Item::Action && item.page >= 0 && item.page < pageCount)
     {
-        item.mode = pageModes.of[item.page];
+        item.mode = pageModes.of[item.page] != Item::BothModes || item.actionArg ? pageModes.of[item.page]
+                                                                                  : contentMode(item.page);
         return;
     }
     item.mode = page >= 0 && page < pageCount ? pageModes.of[page] : Item::BothModes;
+}
+
+// A submenu's mode from what is in it (menuvis3, his item 7, 2026-11-30: "All items inside the "item collections"
+// submenu are VR-only, so the submenu entry itself should also be greyed out or hidden in the parent menu. Apply this
+// logic to every submenu, recursively."): the page built (as Search builds every page), then VR only when every row
+// of it is (its links too: their own pages', stamped as it was built), flat only likewise, else both. A page being
+// built up the way here (a link back to it), Search, Changed Settings, the Console and the Map Library: both.
+[[nodiscard]] Item::Mode contentMode(int page)
+{
+    if(page < 0 || page >= pageCount || menuPages.stamping[page] || page == pageIndex(pageSearch) ||
+        page == pageIndex(pageChanged) || page == pageIndex(pageConsole) || page == pageIndex(pageMaps))
+    {
+        return Item::BothModes;
+    }
+    Item::Mode found = Item::AnyMode;
+    for(const Item& item : items(page))
+    {
+        if(item.kind == Item::Header || item.kind == Item::Info || footerRow(item))
+        {
+            continue; // (and every page's footer: addMenuDetail)
+        }
+        const Item::Mode m = rowMode(item);
+        if(m == Item::BothModes || (found != Item::AnyMode && m != found))
+        {
+            return Item::BothModes;
+        }
+        found = m;
+    }
+    return found == Item::AnyMode ? Item::BothModes : found;
 }
 
 // A row for the other mode than the game runs in (rowMode): dimmed, its help saying so; still changed from here.
@@ -4052,6 +4096,80 @@ void keepCursorVisible()
 // page (none: every page, at the Menu Detail shown): MMODE|page|label|vr or flat|dimmed now for the one-mode rows, then
 // "menu modes: <n> rows, <n> VR only, <n> flat only, <n> both, <n> untagged, <n> dimmed (headset <0|1>, flatscreen play
 // <0|1>)": untagged (a row left AnyMode after its page was built) must be 0.
+// menuvis3 (his items 5 and 7, 2026-11-30), for menu_vr modes: under Hide (vr_menu_other_mode 1) every page opened as
+// from its parent, its cursor left on its first row of the other mode (as Grey or an earlier visit leaves it: where the
+// Weapons page kept Weapon Grip shown greyed), then drawn's way (filterKeepCursor): no row of the other mode shown on
+// any page (MHIDE|page|title|label for each found). A submenu whose rows are all one mode is that mode (contentMode):
+// Item Collection's link VR only (MSUB|page|label|vr or flat for each such link). The mode and the page put back.
+void hideWalk(testkit::Tally& tally)
+{
+    const float otherWas = vr_menu_other_mode.value;
+    const int pageWas = ui().page;
+    Cvar_SetValueQuick(&vr_menu_other_mode, 1.f);
+    int walked = 0, whole = 0, shown = 0, links = 0;
+    for(int p = 0; p < pageCount; p++)
+    {
+        if(p == pageIndex(pageSearch) || p == pageIndex(pageConsole) || p == pageIndex(pageMaps))
+        {
+            continue; // (their own pages: no rows of settings)
+        }
+        const za::Vector<Item>& before = items(p);
+        for(int i = 0; i < static_cast<int>(before.size()); i++)
+        {
+            if(before[i].kind != Item::Header && selectable(before[i]) && otherModeItem(before[i]))
+            {
+                ui().cursors[p] = i;
+                break;
+            }
+        }
+        showPage(p);
+        if(ui().page != p)
+        {
+            continue;
+        }
+        walked++;
+        if(filterKeepCursor(items(p), ui().cursors[p]))
+        {
+            (void)items(p);
+        }
+        const za::Vector<Item>& list = items(p);
+        if(!za::anyOf(list.begin(), list.end(), [](const Item& item) {
+               return item.kind != Item::Header && item.kind != Item::Info && !footerRow(item) && !otherModeItem(item);
+           }))
+        {
+            whole++; // (a page all of the other mode, its link hidden: its rows shown greyed if it is opened anyway)
+            continue;
+        }
+        for(const Item& item : list)
+        {
+            if(item.kind == Item::Action && item.page >= 0 && item.page < pageCount && !item.actionArg &&
+                pageModes.of[item.page] == Item::BothModes && rowMode(item) != Item::BothModes)
+            {
+                links++;
+                Con_Printf("MSUB|%d|%s|%s\n", p, item.label ? item.label : "", rowMode(item) == Item::VrOnly ? "vr" : "flat");
+            }
+            if(!item.hidden && item.kind != Item::Header && item.kind != Item::Info && otherModeItem(item))
+            {
+                shown++;
+                Con_Printf("MHIDE|%d|%s|%s\n", p, pages[p].title, item.label ? item.label : "");
+            }
+        }
+    }
+    bool collection = false;
+    for(const Item& item : items(PageMain))
+    {
+        collection = collection || (item.kind == Item::Action && item.page == pageIndex(pageVrsItemCollection) &&
+                                       rowMode(item) == Item::VrOnly && otherModeItem(item) == !vrActive());
+    }
+    showPage(pageWas);
+    Cvar_SetValueQuick(&vr_menu_other_mode, otherWas);
+    Con_Printf("menu_hide_check: %d pages opened (%d all of the other mode), %d rows of the other mode shown under Hide, "
+               "%d submenu links of one mode\n",
+        walked, whole, shown, links);
+    tally.check(walked > 100 && shown == 0, "menu_mode_check", "Hide: no row of the other mode shown on any page");
+    tally.check(collection, "menu_mode_check", "Item Collection's link VR only (its rows all are)");
+}
+
 void printModes(const int only)
 {
     if(only >= pageCount)
@@ -4096,6 +4214,7 @@ void printModes(const int only)
         testkit::Tally tally;
         tally.check(untagged == 0 && rows > 0, "menu_mode_check", "every row has a mode tag");
         tally.check(vr > 0 && flat > 0, "menu_mode_check", "VR-only and flat-only rows tagged");
+        hideWalk(tally);
         tally.verdict("menu_mode_check");
     }
 }

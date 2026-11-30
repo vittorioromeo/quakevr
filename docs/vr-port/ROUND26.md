@@ -10115,3 +10115,32 @@ His items 1, 2, 4, 6, 8, 9, 10, 15, 17, 23, 24, 25 (words_1130m.md). Row definit
   over the binds (item 4; the cursor starts on the first key, past the title); the level list's heading reads "Play
   Custom Map" (item 24); Single Player never shows the re-release's Levels row (item 25: `m_singleplayer_showlevels`
   false).
+
+## menuvis3: the other mode's rows hidden by default; Hide really hides; a submenu takes its rows' mode (branch agent/menuvis3, 2026-11-30)
+
+- **Hide by default** (his item 3): `vr_menu_other_mode` defaults to 1 (the filter panel's Hide). The config is sparse,
+  so a config that never changed it gets Hide; an explicit Grey (0) stays.
+- **Weapon Grip shown greyed under Hide** (his item 5). Cause: `showPage` kept the page's remembered cursor while its
+  row was still selectable, even if the filter had hidden it. `VR_Menu_Draw`'s `filterKeepCursor`, there to keep a menu
+  path's or Search's row on screen, then showed it again. Weapon Grip is the Weapons page's first row, where the cursor
+  starts, so it came back greyed. Now `showPage` moves a cursor on a hidden row to the first row shown (Search and
+  `menu_vr <page> <row>` set their row after `showPage`, so they still keep theirs). `applyFilter` also drops the kept
+  row and moves the cursor when the mode key changes (Hide set from the console or a config, a headset session starting
+  or ending). The walk found no other row with the same cause. Rows it showed before the fix were all on pages wholly
+  of the other mode (Visor HUD Look, Third-Person Camera in the headset; Seated Play, Ammo Pouch, Holster Calibration on
+  the flat screen). Such a page, opened anyway (a path, a board button), now shows its rows greyed instead of an empty
+  page.
+- **Submenus** (his item 7): a link to a page of both modes takes `contentMode(page)`: VR only when every row of the
+  page is, flat only likewise, else both. The page is built for it, as Search builds pages. Its own links count by their
+  stamped modes, so this works recursively. The footer (Reset This Page, Menu Detail: `footerRow`) is left out. Search,
+  Changed Settings, the Console and the Map Library count as both, and so does a page already being built further up
+  (a guard: `MenuPages::stamping`). So the link is greyed or hidden as its rows are. Today this catches Options > Item
+  Collection (Backpacks Too is now tagged VR only, like Item Pickup Mode). Links to pages tagged in `pageModeTags`
+  already had their page's mode.
+- **Test:** `menu_mode_check.sh` (`menu_vr modes`, both modes) now opens every page under Hide with its cursor left on
+  its first row of the other mode, as the Weapons page had it. It fails on any row of the other mode shown (an `MHIDE`
+  line names each) and checks that Item Collection's link is VR only (`MSUB` lines list the links that inherit). Result:
+  4/0 in VR and 4/0 flat, 313 pages opened. Also run: vr_menu_filter_test 35/0 in VR and flat, settings_page_test 23/0,
+  vr_menu_path_check 0 missing.
+- Files: vr_menu.cpp (showPage, contentMode, footerRow, hideWalk), vr_menu_filter.inc (applyFilter),
+  vr_menu_settings.inc, vr_cvars.inc, menu_mode_check.sh, MENUS.md "Mode tags".
