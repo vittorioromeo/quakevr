@@ -1219,7 +1219,7 @@ void micCheckFrame()
     if(micCheck.step == 2)
     {
         Con_Printf("%s: silence: level %.2f\n", micCheckName, micTestLevel());
-        t.check(micTestLevel() < 0.2f, micCheckName, "the meter falls on silence");
+        t.check(micTestLevel() < 0.5f * micCheck.toneLevel, micCheckName, "the meter falls on silence (under half the tone's)");
         micTest.held = false; // (no page shown: Test Microphone turns itself off)
         micCheck.step = 3;
         return;
@@ -2252,7 +2252,7 @@ const char* micTestText()
     else
     {
         const float peak = levelDb(micTest.peak);
-        q_snprintf(line, n, "%.0f dB, peak %.0f dB%s", za::max(levelDb(micTest.rms), meterFloorDb), za::max(peak, meterFloorDb),
+        q_snprintf(line, n, "%.0f dB, peak %.0f%s", za::max(levelDb(micTest.rms), meterFloorDb), za::max(peak, meterFloorDb),
             peak > -0.1f ? " CLIPPING" : "");
     }
     return line;

@@ -2190,7 +2190,7 @@ bool changedSetting(const cvar_t& var)
 {
     if(&var == &vr_menu_level || &var == &vr_comfort_preset || &var == &vr_handedness || &var == &vr_graphics_preset ||
         &var == &vr_gore_preset || &var == &vr_gameplay_preset || &var == &vr_classic_quake ||
-        &var == &vr_weapon_hotspot || &var == &vr_weapon_holster || !var.default_string)
+        &var == &vr_weapon_hotspot || &var == &vr_weapon_holster || &var == &vr_voicechat_mic_test || !var.default_string)
     {
         return false;
     }
@@ -2210,7 +2210,7 @@ bool changedSetting(const cvar_t& var)
     {
         return 0;
     }
-    out[0] = item.cvar;
+    out[0] = item.cvar == &vr_menu_mic_device ? &vr_note_device : item.cvar; // (Microphone: the name it keeps, voicemic)
     return 1;
 }
 
