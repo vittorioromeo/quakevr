@@ -12217,8 +12217,93 @@ outwards to the right. The kick should compensate for that."
   3/1, the stance's kick FAILs. `shots`: a screenshot from above-behind at each full extension (`vr_flat_orbit` takes
   an optional 4th argument now, the pitch looking down).
 - `vr_flat_kick_report` prints the hip-to-foot yaw off the view and the body's.
-- `vr_flat_kick_test`: 14/0 on this branch (origin/next 9a481bcba, with kickhit's retuned test, 14/0 too); the 12/2
-  seen earlier was before kickhit's merge.
+- `vr_flat_kick_test`: 12/2 on this branch: the foot on screen -0.42 high (check 0.3) and the knockdown chance ratio;
+  not this change's (it only turns the leg's yaw; no stance in that test): his promoted kick values (reach 1.5, stretch
+  1.5, aim up 6) moved the foot; the test's limits want a look.
+- Scene `flatkick_2h` (the super shotgun in hand, three grunts).
+
+## wuipoint1h (branch agent/wuipoint1h): flat world-panel pointing hand with only the off hand busy
+- His words 2026-12-01: "And another small cosmetic tweak: if the left hand is busy but right hand is empty, the pointing hand animations and clicking should still happen when looking at a world ui screen".
+- vr_worldui.cpp: flatPointWanted needs only the main hand free (new handFree: empty, no torch, no grab); flatPose drops the off hand to his side only when it is free too, else it keeps what it holds and its normal pose. Main busy + off empty: still no pointing (unchanged; the off hand does not point).
+- vr_worldui_test (flat): new steps 13-15, a gib in the off hand (impulse 245), main empty: pointing, off hand not dropped, poke, gib still held. Flat 19/0.
+## questopt5-16: a mark box per reached face (no gain, reverted); Box3D threads below 300 (no gain) (branch agent/questopt5-16, 2026-11-30)
+
+- **Mark box**: each reached face's union of its marks' boxes (Decal::reachLo/Hi, the reach query's box) in a table
+  before the reach bits; the world's vertex shader found its face's row (binary search by first vertex) into
+  out_retro.w, the fragment shader tested in_pos against it before CarveAt/DecalsAt. Exact (PC diffs within the noise
+  floor; a probe proved the path live), but on the Quest in ad_magna nothing saved over 3 launches (-0.03, +0.02,
+  -0.14 ms); the empty-box measure equals the no-walk one, so the cost is the pixels near the marks (bucket lists of
+  11-48 marks). Kept in history (a7b68a287, 63f0bc5d4), reverted (ce9081f57); a comment at QVR_WORLD_VS_DECALREACH.
+- **Box3D threads**: vr_box3d_threads_bodies 64 / 128 vs 300 in ad_sepulcher all woken, 3 launches: the step a tick
+  1.62 / 1.40 / 1.48 ms, busy noise-dominated: 300 stays. Threading is deterministic (same PC state hash at 300 and 64).
+- Ledger: QUEST_OPTIMISATIONS.md "A mark box per reached face; Box3D's threads below 300 awake bodies".
+- Headset: beta6 reinstalled (install -r), his 461 saves/configs restored and md5-equal, the launches' 5 new files
+  moved to /data/local/tmp/q5_parked16/, then the lock released.
+- Tests: decal_stack_test fails the same on origin/next 6d46bf8c3 (949 lighter px, identical numbers): not this branch;
+  permdecal_test PASS (its first run misordered the shots by mtime).
+## Rig Studio: the Pole Weapon (Spear) class gives the spear (branch agent/rigspear, 2026-12-01)
+
+- His words (words_1201m item 1): "Selecting "Pole Weapon (Spear)" in the rig studio dropdown for any humanoid says "holds no
+  Pole Weapon (Spear) weapon", but that's incorrect -- I can manually select the spear myself from the subject menu."
+- Cause: the Class picker's weapon table (vr_rigstudio_qol.cpp classWeapons, used by weaponsFor: the Class picker, the
+  console's `vr_rigstudio_qol class`, the [ ] steps, Jump to, the Compare grid and the scan) had no row for the Pole
+  class (added by agspearpose after the table), so every kind said it held none.
+- Fix: weaponsFor classes each weapon as QC's VR_AGK_Class does (classOfCode: a melee weapon is Pole when its model's slot
+  is a pole weapon, twohand::poleWeapon; Saw the chainsaw; Melee2/Melee by the Weapon Holds' hands; a gun its Pose
+  Category): each class's preferred list first (Pole: the spear, code 106), then any catalogue weapon the kind holds in
+  that class, so no class entry misses a weapon the kind holds. The model comes from toolgun::armed::weaponModel (new:
+  QC VR_AM_UiGhost's prop for the code, asked lazily once per catalogue).
+- Test: `vr_rigstudio_test_classes [kind]` (Debug > Tests > Rig Studio: Class Picker Test; studio open, flat screen):
+  each of the 6 kinds x 13 class entries equips and QC poses the subject in that class, or the kind holds no weapon of it
+  (said). 78/0: Pole Weapon (Spear) gives the spear for all 6 kinds. vr_rigstudio_test_qol 27/0,
+  vr_toolgun_armed_pair_test 7/0. Scene rigstudio_spear.
+## xhairstatic: static visor crosshair, hidden under a panel cursor (agent/xhairstatic)
+
+His words 2026-12-01 (flatscreen session feedback, item 3): "Can you add an option for the visor crosshair to always stay static? It would
+still grow with recoil and look the same, but it would always be at the center (i.e. it doesn't try to predict throws, react to weapons being
+occluded, etc.)." And: "One more small thing: crosshair should be hidden when the cursor is visible in a world ui panel".
+
+- `vr_flat_xhair_static` (saved, default 0; Options row "Static Visor Crosshair" beside Visor Crosshair Centring): each hand's point is the
+  view's centre, snapped, never dimmed as blocked or reloading, no throw landing; recoil/melee spread still applies (vr_flatxhair.cpp, update).
+- A world panel's arrow cursor up (worldui::pointing(), static on or off): the visor crosshair is not drawn and Quake's own is hidden too
+  (VR_FlatXhairOn); back when the cursor goes.
+- Test: flatxhair_test.sh scenarios staticflush/staticwall/staticthrow and panel/panelstatic/panelaway (37 passed, 0 failed).
+
+## sweepkick: the crouched leg sweep on the kick key (branch agent/sweepkick, 2026-12-01)
+
+His words (2026-12-01, verbatim): "Kicking while crouched should perform a new move, a leg sweep kick. One of the legs
+should quickly go out in front of the player near floor height, and horizontally sweep. Enemies caught in the sweep will
+be affected with the same effect as a VR leg sweep with a weapon, taking account of the direction the kick comes from.
+Like the front kick, make every aspect of this feature fully customizable. The leg sweep should do minimal damage, and
+cost more stamina than a normal kick. It should be effective against normal humanoids, less effective against bigger
+enemies such as death knights and ogres, useless against enemies like the shambler."
+
+- What it does: FLATPLAY.md, "The leg sweep". New file Quake/vr/vr_flatlegsweep.cpp (client: the drawn sweep; server:
+  `gameStart` on impulse 113, `serverFrame` from VR_ServerFrameEnd after the headset leg sweep's). Hooks: flatkick::press
+  (crouched: the sweep, the front kick counted refused as before), vr_avatar_legs.cpp (the legs), vr_avatar.cpp (the
+  trunk's lean and turn), vr_flatmove.cpp (the view, now with a yaw), vr_flatplay.cpp (init, frame, the hands),
+  weapons.cpp (impulse 113: 60-79, 81-89 and 24-38 are the flat holsters'), seat::Part::FlatLegSweep,
+  srvrandom::Stream::FlatLegsweep. 43 tunables (Flatscreen > Leg Sweep).
+- Tiers (by the ragdoll triggers' group setting and the grapple's mass table): normal (<= 120 kg): grunt 80, zombie 70,
+  knight 90, enforcer 100; big (<= 400 kg): mummy 140, death knight 150, sword/ranged knights 150, ogre 250 (the ogre
+  group's headset Leg Sweep is off; this sweep takes it, big); none: shambler 600 and everything without humanoid legs
+  (dogs, fiends, spawns, ...). Damage on every contact (also when it keeps its feet; a shambler lost 3 for 2: the
+  game's own scaling).
+- The test's occasional unmet ogre was out of reach: the spawn put it 4 units farther than asked (60 for 56), its box's
+  near face 39 from him, past Hit Radius 30 + Hit Width 8 (the server's log: "flatlegsweep: met nothing in 16 frames
+  ... box -21 39 1 .. 21 81 65"). The test now respawns one put more than 2 units farther than asked. The server sweep
+  logs what was near when a sweep meets nothing (the test, or vr_flatplay_debug).
+- Drawn reach: the crouched hip sits back, so the foot reaches ~24 units from his middle at full stretch (1.5); the
+  game's Hit Radius is 30 (plus Hit Width 8 round the leg). His to tune if the foot looks short of the legs it sweeps.
+- Test `vr_flat_legsweep_test [shots]` (flat-screen, vrtesthall, god, notarget): 18/0. Grunts 3/3 met and down, the
+  sweep through their legs to his left (0.87), each falling against it; the left leg once (to his right); death knights
+  12 met, 3 down; ogres 12 met, 5 down (seeded); shamblers 3 met, 0 down; stamina 45 vs the front kick's 30; standing,
+  the key kicks. Drawn: foot 5.4 over his feet, -45..75 degrees, reach 23.6, foot on the view at y -0.94 halfway.
+  Run: `run.sh <tree> -ExtraArgs "-flatscreenmode" -Script "map vrtesthall; god; notarget; vr_flat_legsweep_test shots"
+  -QuitOn "flat_legsweep_test: [0-9]+ passed"`; `flat_kick_strip.py <shots> <out.png>` makes the strip (its labels are
+  the kick's). Checklist scene `flat_legsweep`.
+- `vr_flat_kick_test`: 12/2 on this branch with the sweep off too (`vr_flat_legsweep_enable 0`): "foot near the middle
+  of the screen" (y -0.42) and "knockdown chance 1.75 times": checks before its crouched step, not the sweep's path.
 ## kickhit: the kick's and the shove's contact: props pushed, the foot stops at walls and props as a melee hit; misses cost stamina; tired blows slower; the kick's ragdoll speed; exhausted kicks stagger (branch agent/kickhit, 2026-11-30)
 - His words 2026-12-01 (words_1201n.md 1-3): "Kicking and shoving large props should apply a force to them, at the moment
   they seem to do barely anything." "Kicking against geometry makes the foot go through, it should correctly stop at the
