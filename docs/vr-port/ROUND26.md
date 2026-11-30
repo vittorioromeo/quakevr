@@ -13286,3 +13286,19 @@ His ask (build report 2026-11-30_203857): "see if we can optimize further". Deta
 - The game backend "regression" (203 -> 274 s) was machine load: the code of his 15:10 run costs 255 s here.
 - game_rt.h: no split (its own text ~9 ms of 81; the rest is glm, progs.h, the C headers).
 - Checked: build (Release), game_idiom_hash 5 scenes identical to origin/next.
+
+## unitybench: game unity groups stay on with ccache (branch agent/unitybench, 2026-12-01)
+
+His words (2026-12-01): "Is using unity builds actually a positive if we're using ccache now? Maybe it's better to
+disable them? Please do a quick benchmarking test."
+
+- Measured ON (`QvrGameUnity` 8) vs OFF (0) on two checkouts of one commit, his VS path (PCH, no cache) and the kit
+  path (ccache, no PCH), 3 interleaved reps, medians: full rebuild VS 150 vs 281 s, kit cold cache 257 vs 336 s, kit
+  warm cache 175 vs 209 s; a game header edit (80 includers) kit 18 vs 41 s, VS 34 vs 46 s; one game .cpp kit 23 vs
+  17 s, VS 14 vs 15.5 s (the only case OFF can win, by a few seconds); engine edits the same (no engine unity).
+  cba_report.ps1: 66 vs 216 s. Table and ccache hit rates: BUILD_SPEED.md, "unitybench".
+- **No default changed** (OFF doesn't win the everyday loop clearly). `/p:QvrGameUnity=0` still turns it off.
+- Tool: `Misc/quakevr/includes/unity_bench.py <on_tree> <off_tree> <rep> [steps] [--stats]` (+ unity_bench_table.py):
+  timed A/B builds in a job object (wall, CPU of every process, others' load).
+- Notes: a comment-only edit is a ccache hit (preprocessed mode), so edit code when timing; a widely used engine header
+  costs ~1.8x more on the kit path than his VS path (no PCH under ccache).
