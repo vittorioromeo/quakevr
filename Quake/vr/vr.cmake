@@ -170,6 +170,9 @@ add_library(qvr_imgui STATIC ${QVR_IMGUI_SRC})
 target_include_directories(qvr_imgui PUBLIC "${CMAKE_CURRENT_LIST_DIR}/../thirdparty/imgui")
 target_link_libraries(qvr_imgui PRIVATE SDL2::SDL2 ${CMAKE_DL_LIBS})
 set_target_properties(qvr_imgui PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED ON)
+if(NOT MSVC) # (tools-only UI: -O1 outside Debug halves its compile time, as ironwail.vcxproj's /clang:-O1 /Ob1)
+	target_compile_options(qvr_imgui PRIVATE $<$<NOT:$<CONFIG:Debug>>:-O1>)
+endif()
 target_link_libraries(ironwail PRIVATE qvr_imgui)
 
 # Box3D (external/box3d/README.md): the rigid-body physics library (vr_box3d.cpp), C17, run on the engine's job pool.
