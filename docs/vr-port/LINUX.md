@@ -29,14 +29,9 @@ in `build-debug/`, unoptimised with the asserts on. Without the presets (CMake b
   built-in trait ... in function signature") and instantiates a defaulted `za::Pair::operator==` eagerly
   (`vr_motion.cpp`). Both are in vendored Zancle (no local changes), so gcc stays unsupported: configure stops with a
   message when the compiler is gcc (`-DQVR_ALLOW_GCC=ON` tries it anyway).
-- **The QuakeC** (`Misc/cmake/QuakeC.cmake`): the build compiles it with `QC/build.sh` (its flags and checks) whenever
-  a QC source changes, its output in `build/qc-build.log`. The compiler is FTEQCC with the `fte32` flag
-  (`Tools/fteqcc/README.md`; a stock FTEQCC fails the format check): the first build downloads the source pinned in
-  `Misc/linux/flatpak/fteqcc.json` (the Flatpak's fteqcc module, the one place the URL, checksum and patch are written;
-  checksum checked), applies its patch (`Tools/fteqcc/fte32.patch`) and builds it in `build/fteqcc` (network once,
-  `make`, `patch` and zlib). `-DQVR_FTEQCC=<path>` uses your own instead; `-DQVR_QC=OFF` leaves `progs.dat` alone;
-  `-DQVR_QC_RELEASE=ON` compiles the release flavour (`-DQVR_NO_TESTS`, `QC/build.sh`'s `QVR_QC_RELEASE=1`), as the
-  Flatpak does.
+- **The QuakeC is gone** (source switch, 2026-11-29): the game code is C++ in `Quake/game/` (no FTEQCC, no `QC/`, no
+  `progs.dat`: [QUAKEC_MIGRATION.md](QUAKEC_MIGRATION.md)). The CMake build compiles `Quake/game/**/*.cpp` on every
+  platform (`Quake/vr/vr.cmake`: `QVR_GAME_SRC`); `-DQVR_NO_TESTS=ON` is the release flavour (no test functions).
 - The build number shows `build 0 (unknown)` when git can't read the checkout (a Windows worktree seen from WSL).
 
 ## Run

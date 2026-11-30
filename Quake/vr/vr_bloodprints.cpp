@@ -8,7 +8,6 @@
 #include "vr_tunables.hpp"
 #include "vr_decals.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "q_items.h"
 #include "sys.h"
@@ -32,7 +31,6 @@
 #include "Zancle/Math/Fabs.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sin.hpp"
-#include "vr_zancle.hpp"
 
 #include <stdlib.h>
 

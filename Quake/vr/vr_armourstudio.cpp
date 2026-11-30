@@ -1,6 +1,8 @@
 // vr_armourstudio.cpp -- see vr_armourstudio.hpp (the Armour Studio).
 
 #include "vr_armourstudio.hpp"
+#include "cvar_type.h"
+#include "keys_seat.h"
 #include <stdint.h>
 #include <string.h>
 #include "vr_agarmor.hpp"
@@ -9,7 +11,6 @@
 #include "vr_beastarmour.hpp"
 #include "vr_bodyclone.hpp"
 #include "vr_cvars.hpp"
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "strl_fn.h"
 #include "common.h"

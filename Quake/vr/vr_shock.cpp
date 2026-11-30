@@ -6,6 +6,9 @@
 // The effects are few at once (the surfaces: one a place, however many bolts go in there; kept a
 // moment past the last).
 
+#include "q_types.h"
+#include "client_seat.h"
+#include "vr_hand.hpp"
 #include "vr_random.hpp"
 #include "vr_geom.hpp"
 #include "vr_modelmetadata.hpp"
@@ -13,7 +16,6 @@
 #include "vr_smoulder.hpp"
 #include "vr_modelcollide.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "common.h"
 #include "bspfile.h"
 #include "mathlib.h"
@@ -34,7 +36,6 @@
 #include "vr_main.hpp"
 #include "vr_mem.hpp"
 #include "vr_profile.hpp"
-#include "vr_protocol.hpp"
 #include "vr_trace.hpp"
 #include "vr_units.hpp"
 #include "vr_view.hpp"

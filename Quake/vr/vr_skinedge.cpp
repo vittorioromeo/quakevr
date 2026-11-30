@@ -1,11 +1,11 @@
+#include "q_types.h"
+#include "cvar_type.h"
 #include <stdlib.h>
-#include "vr_alloccount.h"
 // vr_skinedge.cpp -- skin edge fill: the texels a model's triangles touch only at an edge filled from inside (see
 // vr_skinedge.hpp).
 
 #include "vr_skinedge.hpp"
 #include "vr_cvars.hpp"
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "strl_fn.h"
 #include "common.h"
@@ -33,7 +33,6 @@
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strstr.hpp"
-#include "vr_zancle.hpp"
 #include "vr_api_render.h"
 
 

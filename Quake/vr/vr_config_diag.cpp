@@ -14,11 +14,11 @@
 // trackedit" its writes, a failed one and a name two settings share; "vr_config_test cost [n]" a menu close's no-change
 // test timed, saveConfigNow's against the map of every setting it made until 2026-11-19.
 
+#include "cvar_type.h"
 #include "vr_alloccount.hpp"
 #include "vr_api.h"
 #include "vr_config.hpp"
 #include "q_version.h"
-#include "q_stdinc.h"
 #include "sys.h"
 #include "common.h"
 #include "zone.h"
@@ -40,7 +40,6 @@
 #include "Zancle/String/String.hpp"
 #include "Zancle/String/StringView.hpp"
 #include "Zancle/Vocabulary/Span.hpp"
-#include "vr_zancle.hpp"
 
 #include <cstdio>
 #include <cstdlib>

@@ -1,5 +1,6 @@
+#include <stdint.h>
+#include "q_types.h"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "sys.h"
 #include "common.h"
 #include "cmd.h"
@@ -10,7 +11,6 @@
 #include "gl_model.h"
 #include "glquake.h"
 #include "Zancle/Base/SizeT.hpp"
-#include "vr_alloccount.h"
 // vr_kickcancel.cpp -- see vr_kickcancel.hpp.
 
 #include "vr_kickcancel.hpp"
@@ -32,7 +32,6 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/String/String.hpp"
-#include "vr_zancle.hpp"
 
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/quaternion.hpp>

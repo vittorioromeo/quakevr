@@ -14,12 +14,10 @@
 #include "vr_api.h"
 #include "vr_tunables.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "q_items.h"
 #include "strl_fn.h"
 #include "common.h"
-#include "cvar.h"
 #include "cmd.h"
 #include "console.h"
 #include "vid.h"

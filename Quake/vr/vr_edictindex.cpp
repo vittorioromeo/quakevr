@@ -1,6 +1,6 @@
+#include "q_types.h"
 #include <stddef.h>
 #include <stdint.h>
-#include "vr_alloccount.h"
 // vr_edictindex.cpp -- the server's edicts indexed by classname and by the bits of a few flag fields, kept exact as
 // they change, so that find() on .classname and findflags() on those fields step straight to the next match instead of
 // walking every edict (an edict is several KB: a walk of 1800 costs ~10 us, and secret2's fight made ~50 a frame).
@@ -23,7 +23,6 @@
 // (PERF_DECISIONS.md 9).
 
 #include "vr_edictindex.hpp"
-#include "q_stdinc.h"
 #include "cmd.h"
 #include "pr_comp.h"
 #include "progdefs.h"
@@ -74,6 +73,8 @@ constexpr WatchedFloat watchedFloats[] = {
     {"vr_hosecut", 1, true},              // AD's cut hoses' pieces (vr_adtank.cpp setupStubs)
     {"vr_skewer_grip", 1, true},          // the gibs a hand holds on a blade (vr_view_hands.cpp skewerGripped)
     {"vr_gib", allBits},                  // the loose gibs and heads: deathmatch's cap (vr_dmloose.qc), a shot past a held one
+    {"vr_ar_type", 1, true},              // the armour sent to the clients (vr_agarmor.cpp serverFrame; questopt5-3)
+    {"vr_pp_type", 1, true},              // ... the player's plates' too
 };
 constexpr int maxFloats = static_cast<int>(sizeof(watchedFloats) / sizeof(watchedFloats[0]));
 using Mask = uint16_t; // a pending mask: bit 0 for .classname, 2 << i for watchedFloats[i]

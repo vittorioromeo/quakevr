@@ -2,10 +2,10 @@
 // docs/vr-port/ATTACHMENTS.md).
 
 #include "vr_attach.hpp"
+#include <stdio.h>
+#include "q_types.h"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "common.h"
-#include "cvar.h"
 #include "protocol.h"
 #include "cmd.h"
 #include "progs.h"
@@ -14,7 +14,6 @@
 #include "gl_model.h"
 #include "Zancle/Base/SizeT.hpp"
 
-#include "vr_api.h"
 #include "vr_cvars.hpp"
 #include "vr_hands.hpp"
 #include "vr_mdldequant.hpp"

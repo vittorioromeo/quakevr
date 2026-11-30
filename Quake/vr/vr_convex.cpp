@@ -1,6 +1,7 @@
 // vr_convex.cpp -- a drawn model's solid in convex pieces; see vr_convex.hpp.
 
 #include "vr_convex.hpp"
+#include <stdio.h>
 #include <glm/glm.hpp>
 #include "q_stdinc.h"
 #include "sys.h"

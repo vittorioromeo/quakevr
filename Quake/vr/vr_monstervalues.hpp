@@ -4,6 +4,7 @@
 #pragma once
 
 extern "C" {
+#include "cvar_type.h"
 #include "q_stdinc.h"
 #include "cvar.h"
 }

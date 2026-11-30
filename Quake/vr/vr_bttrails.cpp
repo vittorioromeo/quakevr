@@ -1,5 +1,6 @@
 // vr_bttrails.cpp -- see vr_bttrails.hpp.
 
+#include "q_types.h"
 #include "vr_random.hpp"
 #include "vr_geom.hpp"
 #include "vr_modelmetadata.hpp"
@@ -8,10 +9,8 @@
 #include "vr_cvars.hpp"
 #include "vr_tunables.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "mathlib.h"
 #include "cmd.h"
-#include "q_gl.h"
 #include "console.h"
 #include "render.h"
 #include "client.h"

@@ -2,8 +2,8 @@
 // rectangle, the flat light, and the bake from the map's lights (Quake's and ericw-tools' light formulas, traced).
 
 #include "vr_brushlight.hpp"
+#include "q_types.h"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "sys.h"
 #include "strl_fn.h"

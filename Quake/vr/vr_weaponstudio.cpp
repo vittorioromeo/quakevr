@@ -4,8 +4,10 @@
 // armed humanoid preview, the markers drawn over the game's own view, the console commands, and the tests.
 // The window itself is vr_weaponstudio_ui.cpp.
 
+#include "q_types.h"
+#include "client_seat.h"
+#include "keys_seat.h"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "strl_fn.h"
 #include "common.h"
 #include "mathlib.h"
@@ -15,7 +17,6 @@
 #include "progs.h"
 #include "server.h"
 #include "console.h"
-#include "client.h"
 #include "gl_model.h"
 #include "keys.h"
 #include "input.h"

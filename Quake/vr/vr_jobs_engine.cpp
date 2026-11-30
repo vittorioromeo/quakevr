@@ -5,7 +5,7 @@
 // independent of the thread count, a pool destroyed with work queued, the game's pool: one line per check, then the
 // totals).
 
-#include "q_stdinc.h"
+#include "cvar_type.h"
 #include "common.h"
 #include "cvar.h"
 #include "console.h"

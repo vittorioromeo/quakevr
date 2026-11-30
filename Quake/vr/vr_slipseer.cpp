@@ -10,9 +10,9 @@
 // restart does not knock again before it ends.
 
 #include "vr_slipseer.hpp"
+#include "q_types.h"
 #include <stdio.h>
 #include "vr_cvars.hpp"
-#include "q_stdinc.h"
 #include "sys.h"
 #include "common.h"
 #include "cvar.h"
@@ -35,7 +35,6 @@
 #include "vr_strings.hpp"
 #include "vr_testkit.hpp"
 #include "vr_tunables.hpp"
-#include "vr_zancle.hpp"
 
 #include "SDL_timer.h"
 
@@ -64,7 +63,6 @@
 extern "C"
 {
 #include "json.h"
-#include "q_ctype.h"
 }
 
 extern "C" unsigned char* Image_DecodeMemory(const unsigned char* bytes, int length, int* width, int* height); // image.c

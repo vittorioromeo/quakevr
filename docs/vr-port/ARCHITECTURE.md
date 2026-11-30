@@ -12,8 +12,8 @@ Companions: [CODE_STYLE.md](CODE_STYLE.md) (rules and the canonical helper table
 |---|---|---|
 | Ironwail engine (C) | `Quake/*.c` | Quake's host, client, server, renderer, VM. VR edits are marked `// QVR` and call into the VR module through `vr_api.h` / `vr_api_render.h` (C linkage, `VR_*` functions) |
 | VR module (C++20, Zancle, glm) | `Quake/vr/` (~600 files; `external/` is third party) | everything VR: headset, hands, body, weapons, physics, ragdolls, gore, menus, tools, diagnostics. Namespaces per subsystem (`qvr::hands`, `qvr::progs`, `qvr::box3d`, ...) |
-| Game code | `Quake/game/**/*.cpp` (the C++ converted from QuakeC at the source switch, 2026-11-29: one file per former `.qc`; `game_rt.h`, `game_table.cpp`, the built-in progs image `game_image.cpp`; docs/vr-port/QC_TO_CPP.md) | id1's game plus the VR rules: weapons, melee, monsters, campaigns, arena, tests (`*_test.cpp`, inside `#ifdef QVR_TESTS`) |
-| Third-party QC | `QC/ad/` (Arcane Dimensions), `QC/frikbot/` | kept close to upstream; VR edits marked |
+| Game code | `Quake/game/**/*.cpp` (the C++ converted from QuakeC at the source switch, 2026-11-29: one file per former `.qc`; `game_rt.h`, the tables `game_table.cpp` / `game_defs.cpp` / `game_frames.cpp` the engine builds its progs from, `decls/<group>.h`; guide: [QUAKEC_MIGRATION.md](QUAKEC_MIGRATION.md), history: QC_TO_CPP.md) | id1's game plus the VR rules: weapons, melee, monsters, campaigns, arena, tests (`*_test.cpp`, inside `#ifdef QVR_TESTS`) |
+| Imported mods' game code | `Quake/game/ad/` (Arcane Dimensions), `copper/`, `dwell/`, `frikbot/`, `rogue_*.cpp`, `hip_*.cpp` | C++ ports of the mods' QuakeC, names prefixed per mod (QUAKEC_MIGRATION.md) |
 | Data | `quakevr/` (models, sounds, maps, `checklist.txt`, prop/offset files) | shipped assets of our own (never id's) |
 | Tools | `Misc/quakevr/` (checks, generators, test scripts), `Misc/release/` (packaging, `run_test_suite.py`), `Misc/trenchbroom/` | Python and shell; the kit (`C:/OHWorkspace/qvr-kit`, outside the repo) wraps build, run, eval and bench |
 
@@ -43,15 +43,15 @@ Split files (a module over several `.cpp`): [SOURCE_MAP.md](SOURCE_MAP.md); a mo
 One owner per rule: the QC owns game rules (damage, AI, items, stamina pool); the C++ owns what needs the headset,
 physics, rendering or speed. Where both read a number, it lives in a shared header (below), not in two copies.
 
-| channel | C++ side | QC side | rule |
+| channel | engine/VR C++ side | game code side (`Quake/game`; "QC" below means those game functions) | rule |
 |---|---|---|---|
-| **builtins** (QC calls C++) | `vrBuiltins[]` in `vr_builtins.cpp` (the table) with the `PF_*` bodies in `vr_builtins_<group>.inc` (held, hitmodel, melee, nav, ragdoll) | `name = #0;` prototypes, mostly `QC/builtins.qc` | bound by name at load; `qvr_checks builtins` fails the build on an unbound prototype or a dead entry |
-| **entity fields** (C++ reads/writes edicts) | `QVR_FIELD(name)` rows in `vr_fields.inc` -> `progs::fields().name`, `progs::handFields(hand)` | `.float name;` in `vr_sys_fields.qc` / `vr_fields.qc` | add the row; no `ED_FindFieldOffset("...")` for a fixed name |
+| **builtins** (QC calls C++) | `vrBuiltins[]` in `vr_builtins.cpp` (the table) with the `PF_*` bodies in `vr_builtins_<group>.inc` (held, hitmodel, melee, nav, ragdoll) | `QBUILTIN(qb::name, ...)` calls (and `qbi::` functions for hot ones) in the game files; see `Quake/game/builtins.cpp` | bound by name when the progs are built from the tables (QUAKEC_MIGRATION.md 3.5) |
+| **entity fields** (C++ reads/writes edicts) | `QVR_FIELD(name)` rows in `vr_fields.inc` -> `progs::fields().name`, `progs::handFields(hand)` | a member of `qfields` (game_fields.h) and a row in game_table.cpp `qcpp_fields` | add the row; no `ED_FindFieldOffset("...")` for a fixed name |
 | **QC functions** (C++ calls QC) | `progs::Bindings` (resolved once a map: `progs::bindings().x`), `progs::callQc/qcFloat/qcText/qcVec`, `progs::findFunction` for rare calls | ordinary QC functions (`VR_Carry_Handtouch`, `VR_RagImpact_Hit`, ...) | never `findFunction("...")` per frame |
-| **cvars** | `QVR_CVAR(name, default, flags)` rows in `vr_cvars.inc`; read `vr_x.value` | handles `cvarh_<name>` generated into `QC/vr_cvars_gen.qc` by `qvr_checks cvars_qc (Tools/qvr_checks)`; read `cvar_hget(cvarh_x)` | the build fails on a stale generated file or an unknown name; QC `cvar("...")` only at allowlisted sites (qvr_checks canonical qc-cvar-by-name) |
-| **shared constants** | `vr_melee_shared.h`, `vr_weapon_ids.h`, `vr_agpose_shared.h` | `#include "../Quake/vr/<header>"` (vr_melee_params.qc, vr_defs.qc, vr_armedgrunt_defs.qc) | a number both sides use goes in one of these (or a new `*_shared.h`), never two literals |
+| **cvars** | `QVR_CVAR(name, default, flags)` rows in `vr_cvars.inc`; read `vr_x.value` | handles `cvarh_<name>`: a `qglobals` member, a `globaldefs` row, made in `VR_CVars_InitGenerated` (`Quake/game/vr_cvars_gen.cpp`); read `qbi::cvar_hget(G->cvarh_x)` | by handle, never by name per call (qvr_checks canonical) |
+| **shared constants** | `vr_melee_shared.h`, `vr_weapon_ids.h`, `vr_agpose_shared.h` | `#include "../vr/<header>"` from the game's files (vr_melee_params.cpp, vr_defs.cpp, vr_armedgrunt_defs.cpp where present) | a number both sides use goes in one of these (or a new `*_shared.h`), never two literals |
 | **network** | `vr_protocol.hpp`; client writes hand poses and VR input with `VR_WriteMoveExtras` (vr_client.cpp), the server reads them in `VR_ReadMoveExtras` (vr_server.cpp); entity extras `VR_WriteEntityUpdate`, client messages `VR_ParseServerMessage` | fields the server fills from the move (hand pos/rot, ...) | the server's copy of the hands is what game rules use |
-| **engine constants** | server.h, world.h | defs.qc | MOVETYPE_*, SOLID_*, ...: same values, both Quake's |
+| **engine constants** | server.h, world.h | game_rt.h / the game's decls | MOVETYPE_*, SOLID_*, ...: same values, both Quake's |
 
 The VM: the server's QC runs in `sv.qcvm`; code outside a server frame that touches edicts or calls QC makes it current
 with `progs::ServerVm vm;` (RAII). The player: `progs::localPlayer()` / `progs::playerEdict()` (CODE_STYLE.md says
@@ -97,6 +97,19 @@ are forgotten by the registered resets (`mem::Reset`: `VR_OnClearMemory`, `VR_On
 mixing, Box3D steps and per-frame batches; the server runs on the main thread ([SERVER_THREAD.md](SERVER_THREAD.md) is a
 shelved design).
 
+**The job system** (`vr_jobs.hpp`, on Zancle's `ThreadPool`; made in `VR_Init`, joined in `VR_Shutdown`): fixed
+workers (`vr_jobs_threads`, 0: the hardware's threads less one; `+vr_jobs_threads <n>` from the start), one shared queue,
+no allocation per `parallelFor` (its slots are on the caller's stack). `jobs::parallelFor(site, count, chunk, body)`
+shares a loop out (the caller takes chunks too; only free workers help, so it never waits for a task that has not
+started); `jobs::async(f)` returns a `jobs::Future` (its `get()` runs `f` itself if no worker took it). The engine's C
+side has `VR_ParallelFor` (vr_api.h; the map load's face extents, the alias skins). Each call site names a `jobs::Site`:
+`vr_jobs_sites` prints their calls, items and the caller's share; `vr_jobs_parallel 0` runs every `parallelFor` on its
+caller (the serial reference: a workload's hashes must match it); `vr_jobs_info`, `vr_jobs_test`, `vr_jobs_bench`
+(Debug > Profiling). The rules (what a task may touch, how results come back): CODE_STYLE.md, "Threads". The dedicated
+threads left are the ones that block for their whole life: the save thread (a condition wait between saves), the
+map-description parser and the mod list's downloads and installs (Ironwail's, file and network I/O), the GPU stats
+sampler, Box3D's own scheduler (unused: its tasks go to the pool), the body-tracking permission prompt (Android).
+
 ## 5. Canonical helpers (the short list)
 
 One implementation each; the full tables with signatures are in CODE_STYLE.md, "Canonical helpers". The build's
@@ -124,18 +137,17 @@ One implementation each; the full tables with signatures are in CODE_STYLE.md, "
 | per-slot cvars | `SlotTable<Key, Slots, Keys>` | vr_slottable.hpp |
 | particles, debris, decals, wounds | `particles::` emitters, `debris::add`, `decals::`, `wounds::` | their headers |
 | C++ test verdicts | `testkit::Tally`, `testkit::verdict` | vr_testkit.hpp |
-| QC: the player (g) | `VR_Player()`, `VR_NextPlayer(p)`, `VR_PlayerAlive()` (never `find(world, classname, "player")`) | QC/vr_util.qc |
-| QC: math (g) | `clamp`, `VR_Wrap180`, `VR_Cross`, `VR_Lerp`, `VR_Smooth`, `VR_PointSegmentDistance`, `VR_SegmentDistance(Eps)` | QC/vr_util.qc |
-| QC: a hand's field of a pair | `VR_HAND_FIELD(e, hand, mainField, offField)` | QC/vr_util.qc |
-| QC: weapon numbers, names, models | the `VR_WEAPONS` table rows (`WeaponIdTo*` read them) | QC/vr_weaponutil.qc |
-| QC: test checks and verdicts (g) | `VR_Test_Begin/Check/Verdict`, or the armed grunts' `VR_AGT_*` | QC/vr_testutil.qc, vr_armedgrunt_test.qc |
+| game code: the player (g) | `VR_Player()`, `VR_NextPlayer(p)`, `VR_PlayerAlive()` (never `find(world, classname, "player")`) | Quake/game/vr_util.cpp |
+| game code: math (g) | `clamp`, `VR_Wrap180`, `VR_Cross`, `VR_Lerp`, `VR_Smooth`, `VR_PointSegmentDistance`, `VR_SegmentDistance(Eps)` | Quake/game/vr_util.cpp |
+| game code: weapon numbers, names, models | the `VR_WEAPONS` table rows (`WeaponIdTo*` read them) | Quake/game/vr_weaponutil.cpp |
+| game code: test checks and verdicts (g) | `VR_Test_Begin/Check/Verdict`, or the armed grunts' `VR_AGT_*` | Quake/game/vr_testutil.cpp, vr_armedgrunt_test.cpp |
 
 ## 6. Where to put new code
 
 - **Reuse first.** Look the need up in section 5 and CODE_STYLE.md before writing a helper. A file's own wrapper is
   fine only when it bakes in that site's rule, and its body then calls the canonical one.
 - **A new general helper** goes into the canonical header of its family (math: vr_geom.hpp; engine access:
-  vr_progs.hpp / vr_trace.hpp; strings: vr_strings.hpp; QC: vr_util.qc), with a line in CODE_STYLE.md's tables,
+  vr_progs.hpp / vr_trace.hpp; strings: vr_strings.hpp; game code: Quake/game/vr_util.cpp), with a line in CODE_STYLE.md's tables,
   and (when copies are likely) a family in `qvr_checks canonical`.
 - **A feature** goes in its area's files (section 2). A new module: `vr_<name>.cpp/.hpp` in `qvr::<name>`; its
   diagnostics in `vr_<name>_diag.cpp`; a file nearing 3000 lines is split by its clusters (SOURCE_MAP.md's pattern).
@@ -158,8 +170,8 @@ One implementation each; the full tables with signatures are in CODE_STYLE.md, "
   in vr_tunables_rows.inc, no menu row of its own; read as `name.value` everywhere. Development builds tune them live
   (`tune`, Debug > Tunables, `tunables.cfg`; vr_tunables.cpp), releases (`QVR_RELEASE`) fold them in; tuned values
   become defaults with `Misc/quakevr/tune_promote.py` (CODE_STYLE.md, "Settings and the config").
-- **Debug and test aids**: in the Debug menu pages; tests in QC `*_test.qc` under `#ifdef QVR_TESTS`, or C++
-  `_diag.cpp` commands; a numbered test claims its number in `Quake/game/test_numbers.txt`.txt`.
+- **Debug and test aids**: in the Debug menu pages; tests in the game's `Quake/game/*_test.cpp` under `#ifdef QVR_TESTS`, or C++
+  `_diag.cpp` commands; a numbered test claims its number in `Quake/game/test_numbers.txt`.
 - **A view's sizes**: a pass that sizes or reads by the view takes its allocated or its drawn size from
   `stereo::viewSize()` (CODE_STYLE.md, "A view's two sizes": dynamic resolution draws a part of targets allocated at
   its ceiling), never `vid.width` for the drawn one.
@@ -189,7 +201,7 @@ builds the tool before its compile.
 - **Headless runs**: the mock headset (`vr_backend_mock.cpp`), fixed game clock (`vr_fixed_frames 1`: every frame
   1/72 s), uncapped frames; the kit's `run.sh <agent> -Script "...;toggleconsole;quit" -QuitOn "<verdict>"`. Every
   test ends on its own verdict line (`<name>: N passed, M failed`); a timeout is a safety net, not an end.
-- **Kinds**: QC console tests (`vr_<x>_test N`, a state machine in a `*_test.qc`); C++ console tests and diagnostics
+- **Kinds**: game-code console tests (`vr_<x>_test N`, a state machine in a `Quake/game/*_test.cpp`); C++ console tests and diagnostics
   (`_diag.cpp`, `testkit::Tally`); script suites in `Misc/quakevr/` (ragdoll, climb, foegrab, teleporters, ...); the
   release suite `Misc/release/run_test_suite.py` (its verdict scripts); batched cases (`vr_testbatch.cpp`: many cases
   a game); checklist scenarios (`vr_scenario.cpp`, TESTING.md); the melee canary `eval.sh` (archived takes).

@@ -17,8 +17,8 @@
 // over the gun (not depth tested, as the menus). Tests: vr_toolgun_mock_laser (the laser on a spot or on a widget by its
 // name), vr_toolgun_panel_dump (the widgets, where the laser is).
 
+#include "keys_seat.h"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "strl_fn.h"
 #include "common.h"
 #include "cvar.h"
@@ -42,7 +42,6 @@
 #include "vr_glutil.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_flatholster.hpp"
-#include "vr_main.hpp"
 #include "vr_menu.hpp"
 #include "vr_menupaint.hpp"
 #include "vr_menuui.hpp"

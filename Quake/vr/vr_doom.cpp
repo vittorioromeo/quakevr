@@ -1,6 +1,9 @@
 // vr_doom.cpp -- see vr_doom.hpp; docs/vr-port/DOOM.md.
 
 #include "vr_doom.hpp"
+#include "q_types.h"
+#include "keys_seat.h"
+#include "vr_hand.hpp"
 #include <stdint.h>
 #include <stdlib.h>
 

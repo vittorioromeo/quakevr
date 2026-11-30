@@ -8,7 +8,6 @@
 // (Sys_Error; in a test run, the crash report with its stack). With the library built without its asserts (Release
 // settings) it has no assert function for the engine's Debug files to call: this file defines it, the same report.
 
-#include "q_stdinc.h"
 #include "sys.h"
 #include "common.h"
 #include "host.h"

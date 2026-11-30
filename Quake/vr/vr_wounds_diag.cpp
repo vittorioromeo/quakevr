@@ -2,11 +2,10 @@
 // vr_wrist_blood_test, vr_gore_wash_test, vr_gore_hands_info and vr_gore_spatter_test.
 // Split from vr_wounds.cpp (a pure move); what they share is in vr_wounds_internal.hpp.
 
+#include "q_types.h"
 #include "vr_modelmetadata.hpp"
 #include "vr_geom.hpp"
 #include "vr_wounds_internal.hpp"
-#include "vr_dents.hpp"
-#include "vr_bloodstream.hpp"
 #include <glm/glm.hpp>
 #include "q_stdinc.h"
 #include "q_limits.h"
@@ -15,7 +14,6 @@
 #include "common.h"
 #include "mathlib.h"
 #include "cmd.h"
-#include "q_gl.h"
 #include "console.h"
 #include "render.h"
 #include "client.h"
@@ -26,8 +24,6 @@
 #include "vr_wounds.hpp"
 #include "vr_cvars.hpp"
 #include "vr_modelcollide.hpp"
-#include "vr_particles.hpp"
-#include "vr_profile.hpp"
 #include "vr_protocol.hpp"
 #include "vr_view.hpp"
 #include "vr_avatar.hpp"

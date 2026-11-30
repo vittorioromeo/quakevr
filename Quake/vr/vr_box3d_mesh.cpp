@@ -1,3 +1,5 @@
+#include <stdint.h>
+#include <stdio.h>
 #include <glm/glm.hpp>
 #include "q_stdinc.h"
 #include "sys.h"

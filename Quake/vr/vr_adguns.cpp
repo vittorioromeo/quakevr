@@ -1,7 +1,7 @@
 // vr_adguns.cpp -- see vr_adguns.hpp.
 
+#include "q_types.h"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "strl_fn.h"
 #include "common.h"

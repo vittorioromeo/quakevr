@@ -3,7 +3,6 @@
 #include "vr_toolpanel.hpp"
 
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "console.h"
 #include "draw.h"
 #include "host.h"

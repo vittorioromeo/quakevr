@@ -1,3 +1,5 @@
+#include "q_types.h"
+#include "cvar_type.h"
 #include <stdlib.h>
 #include "vr_strings.hpp"
 #include "vr_alloccount.h"
@@ -5,7 +7,6 @@
 
 #include "vr_cleanskins.hpp"
 #include "vr_cvars.hpp"
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "strl_fn.h"
 #include "common.h"
@@ -25,7 +26,6 @@
 #include "Zancle/Base/Strstr.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/MinMax.hpp"
-#include "vr_zancle.hpp"
 #include "vr_api_render.h"
 
 using namespace qvr;

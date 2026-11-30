@@ -1,9 +1,9 @@
 // vr_grip.cpp -- see vr_grip.hpp.
 
 #include "vr_grip.hpp"
+#include "q_types.h"
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "progs.h"
 #include "server.h"

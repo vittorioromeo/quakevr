@@ -13,8 +13,7 @@ section is Windows.
 - **Windows x64** and **Visual Studio 2022** with the C++ desktop workload and its **C++ Clang tools for Windows**
   (the ClangCL toolset: the whole engine is built by clang-cl and linked by lld-link). The VR code is C++23, and the
   engine is C (C11).
-- **[FTEQCC](https://www.fteqcc.org/)** (`fteqcc64.exe`) to compile the QuakeC (the Visual Studio build runs it: see
-  [Building the QuakeC](#building-the-quakec)).
+- No QuakeC compiler: the game code is C++ (see [The game code](#the-game-code)).
 - **Python 3**, only for the tool scripts.
 - Your Quake folder (with `id1`) to run the game.
 
@@ -29,8 +28,8 @@ and utilities the VR code is written on, instead of the C++ standard library).
 | `Quake/` | The Ironwail engine (0.8.2). Changes to it are small hooks marked `// QVR`, so `git grep QVR` shows the engine's whole footprint. |
 | `Quake/vr/` | The VR module (C++23, on Zancle): OpenXR and mock backends, rendering, input, body, physics, menus, effects. The engine sees only `vr_api.h`. |
 | `Quake/vr/vr_cvars.inc` | Every `vr_*` variable, with its default and a comment |
-| `QC/` | Quake VR's QuakeC (Quake, Scourge of Armagon and Dissolution of Eternity in one progs, plus FrikBot) |
-| `quakevr/` | The game folder: models, sounds, textures, Quake VR's maps, configs. `progs.dat` is built here. |
+| `Quake/game/` | Quake VR's game code, C++ (Quake, Scourge of Armagon, Dissolution of Eternity, Arcane Dimensions, Copper, FrikBot...; converted from QuakeC on 2026-11-29): [vr-port/QUAKEC_MIGRATION.md](vr-port/QUAKEC_MIGRATION.md) |
+| `quakevr/` | The game folder: models, sounds, textures, Quake VR's maps, configs. There is no `progs.dat`: the engine builds the game's progs at each load. |
 | `Misc/quakevr/` | Tool scripts (see below) and the source models they work on |
 | `Windows/package-quakevr.ps1` | Builds the release package |
 | `docs/vr-port/` | Developer notes: the plan, the playtest guide, research, and the notes of each feedback round |
@@ -92,28 +91,14 @@ a message. On Linux use clang (`CMakePresets.json`: `linux-release`, `linux-debu
 **Linux** is the CMake build with OpenXR (GLX or EGL binding): [vr-port/LINUX.md](vr-port/LINUX.md). **Other
 platforms:** the Makefile builds (macOS, MinGW) compile the VR module with the mock backend only.
 
-## Building the QuakeC
+## The game code
 
-**The Visual Studio build compiles it** (`ironwail.vcxproj`'s `QvrCompileQC` target, before the C/C++): it runs
-FTEQCC on `QC\progs.src` into `quakevr\progs.dat` when a `.qc` file or `progs.src` is newer than `progs.dat`, and a QC
-error fails the build. The compiler's path is the MSBuild property `QvrQcCompiler` (its default is the author's
-`C:\OHWorkspace\quakevr\QC\fteqcc64.exe`; elsewhere pass `-p:QvrQcCompiler=C:\path\to\fteqcc64.exe`). Without the
-compiler the build warns and keeps the old `progs.dat`. It does not run the checks below.
-
-**The CMake build compiles it outside Windows** (`Misc/cmake/QuakeC.cmake`): it runs `QC/build.sh`, checks included,
-when a QC source changes, with FTEQCC built from the pinned source and `fte32.patch` on the first build, or yours with
-`-DQVR_FTEQCC=<path>` ([vr-port/LINUX.md](vr-port/LINUX.md#build)).
-
-On its own, or with the checks:
-
-```
-set FTEQCC=C:\path\to\fteqcc64.exe
-QC\build.bat
-```
-
-This writes `quakevr\progs.dat` (`QC/build.sh` does the same elsewhere), then runs `qvr_checks qc_precedence` (no
-expression that FTEQCC reads differently from C) and TrenchBroom's entity-definition check (`fgdgen.py --check`). A new engine with old progs, or the other
-way round, can break level changes and saves, so rebuild both together.
+There is no QuakeC step, no FTEQCC and no `progs.dat` (since the source switch, 2026-11-29): the game code is C++ in
+`Quake/game/`, compiled with the engine (one translation unit a file), and the engine builds the server's progs from the
+game's C++ tables at each load. A mod's own `progs.dat` is refused. How QuakeC concepts map, and how to add a global,
+field, function, entity class, builtin or cvar: [vr-port/QUAKEC_MIGRATION.md](vr-port/QUAKEC_MIGRATION.md). The build's
+source checks (`Tools/qvr_checks`: test numbers, statics, `game_frames`, the FGD...) run with the build (the kit's
+`build.sh`, or `build\qvr_checks\qvr_checks.exe all`).
 
 ## Building the release package
 
@@ -122,12 +107,12 @@ A whole release (this package, the installer, the checks, `latest.json`, the tag
 below are what it uses.
 
 ```
-powershell -ExecutionPolicy Bypass -File Windows\package-quakevr.ps1 [-Build] [-Fteqcc C:\path\to\fteqcc64.exe]
+powershell -ExecutionPolicy Bypass -File Windows\package-quakevr.ps1 [-Build] [-WithTests]
 ```
 
 - `-Build` builds the solution (Release | x64) first. Without it, the script uses the last build.
-- `-Fteqcc` is the compiler. The script falls back to the `FTEQCC` environment variable, then to `fteqcc64` on
-  `PATH`. The QuakeC is always compiled fresh.
+- The game code is in the exe; the package is the release flavour (`QvrQcNoTests=1`, no test functions) unless
+  `-WithTests`.
 - The result is `dist\QuakeVR\` and `dist\QuakeVR.zip`. They contain the engine's `.exe`, `.dll` and `.pak` files
   and its `ironwail.pdb` (crash reports name functions only with it), the `quakevr` folder, `QuakeVR.bat`
   (`ironwail.exe -game quakevr %*`), a short `README-QuakeVR.txt`, and `manifest.json` (every file's size and

@@ -1,7 +1,6 @@
 // vr_coil.cpp -- see vr_coil.hpp.
 
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "render.h"
 #include "client.h"
 #include "glquake.h"

@@ -2,8 +2,8 @@
 // smoke, steam and spark emitters, the gore's drips, specks and droplets, and the chainsaw, contact, battery and torch
 // smoke.
 
+#include "q_types.h"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "common.h"
 #include "mathlib.h"
 #include "cvar.h"

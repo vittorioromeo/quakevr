@@ -3,6 +3,8 @@
 // the file and the smoothing are vr_animrec_data.cpp's.
 
 #include "vr_animrec.hpp"
+#include "keys_seat.h"
+#include "vr_hand.hpp"
 #include <stdlib.h>
 #include "vr_animrec_internal.hpp"
 
@@ -10,7 +12,6 @@
 #include "vr_cvars.hpp"
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "q_items.h"
 #include "sys.h"

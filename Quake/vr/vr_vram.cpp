@@ -3,7 +3,6 @@
 // touched); its label (glObjectLabel: the engine's textures' names, the VR module's targets') says what it is.
 
 #include "vr_vram.hpp"
-#include "q_stdinc.h"
 #include "sys.h"
 #include "common.h"
 #include "cmd.h"
@@ -25,7 +24,6 @@
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/String/String.hpp"
-#include "vr_zancle.hpp"
 
 #include "SDL_video.h"
 

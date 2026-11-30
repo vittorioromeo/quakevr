@@ -1,12 +1,12 @@
 // vr_goresound.cpp -- see vr_goresound.hpp.
 
 #include "vr_goresound.hpp"
+#include "q_types.h"
 #include "vr_bullettime.hpp"
 #include "vr_cvars.hpp"
 #include "vr_mem.hpp"
 #include "vr_tunables.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "q_items.h"
 #include "common.h"
@@ -34,7 +34,6 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Random/FastNonCryptoRng.hpp"
 #include "Zancle/Base/Strcmp.hpp"
-#include "vr_zancle.hpp"
 #include "vr_api.h"
 
 #include <stdlib.h>

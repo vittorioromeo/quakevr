@@ -1,6 +1,6 @@
 // vr_datafile.cpp -- see vr_slottable.hpp (readDataFile: the data tables' files, quakevr/data/*.txt).
 
-#include "q_stdinc.h"
+#include "q_types.h"
 #include "common.h"
 #include "console.h"
 #include "Zancle/Base/SizeT.hpp"

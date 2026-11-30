@@ -16,10 +16,14 @@
 #define QVR_TESTS
 #endif
 
-#include <glm/vec3.hpp> // (before quakedef.h: its countof macro)
+#include <glm/vec3.hpp>
+#include <math.h>
+
+// (not quakedef.h: the game code needs the VM, its edicts and builtins, and sv.state; includes-4)
+#include "progs.h"
+#include "server.h"
 
 extern "C" {
-#include "quakedef.h"
 void VR_EdictIndex_Address (int ofs, int watched); // (vr_api.h, which C++ includes with glm)
 void VR_EdictIndex_Stored (int ofs);
 

@@ -2484,6 +2484,7 @@ QVR_CVAR(vr_player_shadows, "3", CVAR_ARCHIVE)
 QVR_CVAR(vr_entity_shadows, "1", CVAR_ARCHIVE)        // blob shadows under monsters and items
 // Dynamic ambient occlusion (vr_ao.cpp): what moves darkens the baked light round it.
 QVR_CVAR(vr_ao_dynamic, "1.5", CVAR_ARCHIVE)            // ellipsoids round monsters, items, gibs and your body: strength (0 off .. 2)
+QVR_CVAR(vr_ao_jobs, "1", CVAR_NONE)                    // the frame's occluder candidates gathered on the job threads (each visible model's shape; the hooks that write as they go, your body, armour, reacting, brains, flames, on the main thread after; the same occluders, vr_ao_hash); 0 all on the main thread (before)
 QVR_CVAR(vr_ao_dynamic_range, "4", CVAR_ARCHIVE)    // how far their darkening reaches, in their radii (1.25 .. 5)
 QVR_CVAR(vr_ao_brush, "1", CVAR_ARCHIVE)              // boxes round doors, lifts, platforms and the item boxes: strength (0 off .. 2)
 QVR_CVAR(vr_ao_models, "1.5", CVAR_ARCHIVE)             // models' own occlusion, baked per vertex as they load (armpits, under guns): strength (0 off .. 2)
@@ -3339,6 +3340,7 @@ QVR_CVAR(vr_think_spread, "12", CVAR_NONE)          // (questframe) a server fra
 QVR_CVAR(vr_think_spread_frames, "4", CVAR_NONE)   // (questframe) the most server frames one monster's due think may wait under vr_think_spread (then it runs whatever the count)
 QVR_CVAR(vr_agposesend, "1", CVAR_NONE)            // QC VR_AGP_Pose: 1 an armed humanoid's pose message (QVR_SVC_ARMPOSE) written by one builtin, agposesend (the same bytes: vr_agarms_hash); 0 by QuakeC's ~50 Write calls (before)
 QVR_CVAR(vr_agarms_jobs, "1", CVAR_NONE)          // vr_agarms: 1 the armed humanoids' arm solves of a frame on the job threads (gathered and committed on the main thread; the same results bit for bit, vr_agarms_hash); 0 each solved in place on the main thread (before)
+QVR_CVAR(vr_agarms_jobs_order, "1", CVAR_NONE)    // vr_agarms_jobs' batch: 1 the longest solves first (each one's last solve time: the caller and the job threads end together); 0 in the order queued (before; the results the same either way, vr_agarms_hash)
 QVR_CVAR(vr_agarms_elbow_rate, "720", CVAR_NONE)      // vr_agarms: an elbow swings round its reach line at most this fast (degrees a second; the way round outside the body: no flips); 0 anywhere at once (before)
 QVR_CVAR(vr_agrunt_upper, "1", CVAR_NONE)           // vr_agarms: 1 armed humanoids' chests (and heads) held on their hips as they stand (the frames' own chest and shoulder motion in shots, reloads, pains and runs, which the posed arms don't follow, taken out; hit flinches and strikes' turns on top; the frames' in a pickup's crouch); 0 the frames' (before)
 QVR_CVAR(vr_agrunt_aim_twist, "0.5", CVAR_NONE)      // ... a gun aimed turns their chest towards its aim by this share of the aim's yaw and pitch off their body's way (at most 25 and 20 degrees; a shot's kick leans it back, a reload turns it towards the off hand); 0 none

@@ -1,7 +1,8 @@
 // vr_chainsaw.cpp -- see vr_chainsaw.hpp.
 
+#include "q_types.h"
+#include "vr_hand.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "q_items.h"
 #include "common.h"
@@ -18,7 +19,6 @@
 #include "gl_model.h"
 #include "glquake.h"
 #include "host.h"
-#include "vr_backend.hpp"
 #include "vr_hands.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_geom.hpp"

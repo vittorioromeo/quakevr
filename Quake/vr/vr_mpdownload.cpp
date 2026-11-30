@@ -12,7 +12,6 @@
 
 #include "vr_api.h"
 #include "vr_cvars.hpp"
-#include "q_stdinc.h"
 #include "common.h"
 #include "cmd.h"
 #include "server.h"

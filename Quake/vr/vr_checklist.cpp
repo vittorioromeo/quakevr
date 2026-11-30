@@ -6,7 +6,6 @@
 
 #include "vr_strings.hpp"
 #include "vr_checklist.hpp"
-#include "q_stdinc.h"
 #include "common.h"
 #include "cmd.h"
 #include "console.h"
@@ -24,7 +23,6 @@
 #include "Zancle/String/String.hpp"
 #include "Zancle/String/StringView.hpp"
 #include "Zancle/Vocabulary/Pair.hpp"
-#include "vr_zancle.hpp"
 
 #include <stdio.h>
 

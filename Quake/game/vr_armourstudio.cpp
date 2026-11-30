@@ -1,7 +1,13 @@
 // vr_armourstudio.cpp -- the game code of QuakeC's vr_armourstudio.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
-#include "game_funcs.h"
+#include "decls/vr.h"
+#include "decls/orig_mon.h"
+#include "decls/orig_mon_demon.h"
+#include "decls/orig_mon_dog.h"
+#include "decls/orig_mon_ogre.h"
+#include "decls/orig_mon_shambler.h"
+#include "decls/vr_armedgrunt.h"
 #include "game_globals.h"
 #include "game_fields.h"
 

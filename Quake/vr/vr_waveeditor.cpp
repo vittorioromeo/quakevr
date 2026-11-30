@@ -1,16 +1,17 @@
 // vr_waveeditor.cpp -- the Arena Wave Editor: see vr_waveeditor.hpp.
 
 #include "vr_waveeditor.hpp"
+#include <float.h>
+#include "keys_seat.h"
+#include "vr_hand.hpp"
 
 #include "vr_agpose_shared.h"
 #include "vr_arenawaves.hpp"
 #include "vr_cvars.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "strl_fn.h"
 #include "common.h"
 #include "cmd.h"
-#include "q_gl.h"
 #include "pr_comp.h"
 #include "server.h"
 #include "console.h"
@@ -20,7 +21,6 @@
 #include "glquake.h"
 #include "host.h"
 #include "SDL_stdinc.h"
-#include "vr_backend.hpp"
 #include "vr_hands.hpp"
 #include "vr_posing.hpp"
 #include "vr_gfx.hpp"

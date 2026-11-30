@@ -1,5 +1,8 @@
 // vr_adweapons.cpp -- see vr_adweapons.hpp. AD support.
 
+#include <math.h>
+#include "q_types.h"
+#include "vr_hand.hpp"
 #include <glm/glm.hpp>
 #include "q_stdinc.h"
 #include "q_limits.h"
@@ -8,7 +11,6 @@
 #include "common.h"
 #include "bspfile.h"
 #include "mathlib.h"
-#include "cvar.h"
 #include "protocol.h"
 #include "cmd.h"
 #include "console.h"
@@ -24,7 +26,6 @@
 #include "vr_bytes.hpp"
 #include "vr_adweapons.hpp"
 
-#include "vr_backend.hpp"
 #include "vr_client.hpp"
 #include "vr_cvars.hpp"
 #include "vr_gunvariants.hpp"

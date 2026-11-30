@@ -13,11 +13,12 @@
 // another ImGui tool open (it closes when one opens).
 
 #include "vr_reloadstudio.hpp"
+#include "cvar_type.h"
+#include "keys_seat.h"
 
 #include "vr_armourstudio.hpp"
 #include "vr_cvars.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "q_items.h"
 #include "strl_fn.h"
 #include "common.h"

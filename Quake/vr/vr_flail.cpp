@@ -3,7 +3,6 @@
 #include "vr_flail.hpp"
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>
-#include "q_stdinc.h"
 #include "protocol.h"
 #include "server.h"
 #include "console.h"

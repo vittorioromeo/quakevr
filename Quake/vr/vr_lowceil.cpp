@@ -1,10 +1,10 @@
 // vr_lowceil.cpp -- see vr_lowceil.hpp.
 
 #include "vr_lowceil.hpp"
+#include "keys_seat.h"
 #include "vr_comfortfade.hpp"
 #include "vr_cvars.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "cmd.h"
 #include "console.h"
 #include "keys.h"

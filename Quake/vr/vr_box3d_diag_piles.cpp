@@ -2,8 +2,8 @@
 // pyramids, piles and the stress tests' big piles (and taking them away), a blast. Moved out of vr_box3d_diag.cpp;
 // what they share with it is vr_box3d_diag_internal.hpp.
 
+#include "q_types.h"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "common.h"
 #include "mathlib.h"
 #include "protocol.h"
@@ -17,15 +17,10 @@
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/Math/Sqrt.hpp"
 #include "vr_server.hpp"
-#include "vr_stats.hpp"
-#include "vr_alloccount.h"
-#include "vr_geom.hpp"
 #include "vr_progs.hpp"
 
 #include "vr_box3d_diag_internal.hpp"
 #include "vr_box3d_internal.hpp"
-#include "vr_hands.hpp"
-#include "vr_units.hpp"
 #include "vr_cvars.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strcmp.hpp"

@@ -1,3 +1,4 @@
+#include "q_types.h"
 #include "vr_alloccount.h"
 // vr_skinrelief.cpp -- the relief of the weapons Quake VR makes from other models as they load (AD's upgraded weapons
 // "<model>#vr", our burst rifle's variants "#adv<n>", AD's guns "#gun<n>", AD's monsters' melee weapons "#melee"): a
@@ -14,7 +15,6 @@
 // the made skins' maps (vr_normalmap_cache). vr_weapon_relief 0: the map made from the skin's colours, as before.
 
 #include "vr_diskcache.hpp"
-#include "q_stdinc.h"
 #include "sys.h"
 #include "common.h"
 #include "zone.h"

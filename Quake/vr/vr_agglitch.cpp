@@ -7,7 +7,6 @@
 #include "vr_backend.hpp"
 #include "vr_cvars.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "common.h"
 #include "cvar.h"
 #include "cmd.h"
@@ -29,7 +28,6 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/String/String.hpp"
-#include "vr_zancle.hpp"
 #include "vr_geom.hpp"
 
 

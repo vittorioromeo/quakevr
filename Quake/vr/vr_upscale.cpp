@@ -10,6 +10,7 @@
 // names. The constants are made on the CPU: FsrEasuCon's and FsrRcasCon's formulas here, NIS_Config.h's
 // NVScalerUpdateConfig and coefficient tables as they are.
 
+#include "cvar_type.h"
 #include <glm/glm.hpp>
 #include "q_stdinc.h"
 #include "cvar.h"

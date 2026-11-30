@@ -3,16 +3,15 @@
 // brush (planes, hulls 0/1/2 as chains, faces), its slot in the brush buffers (vertices, indices, draw commands, its
 // flat light) and the vr_brush_* commands.
 
+#include "q_types.h"
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "strl_fn.h"
 #include "common.h"
 #include "zone.h"
 #include "mathlib.h"
 #include "cmd.h"
-#include "q_gl.h"
 #include "progs.h"
 #include "server.h"
 #include "console.h"
@@ -39,7 +38,6 @@
 #include "vr_tunables.hpp"
 #include "vr_decals.hpp"
 #include "vr_files.hpp"
-#include "vr_held.hpp"
 #include "vr_ledges.hpp"
 #include "vr_mem.hpp"
 #include "vr_modelcollide.hpp"

@@ -1,12 +1,11 @@
 // vr_heldpose.cpp -- see vr_heldpose.hpp.
 
 #include "vr_heldpose.hpp"
+#include "q_types.h"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "common.h"
 #include "mathlib.h"
-#include "cvar.h"
 #include "protocol.h"
 #include "cmd.h"
 #include "progs.h"

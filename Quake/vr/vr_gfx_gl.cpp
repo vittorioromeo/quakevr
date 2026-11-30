@@ -3,6 +3,7 @@
 // at a target. The only GL in the module besides the stereo view setup (vr_stereo.cpp), the
 // OpenXR graphics binding and the engine's own entity hooks.
 
+#include <stddef.h>
 #include "vr_glutil.hpp"
 #include "vr_gfx.hpp"
 #include "vr_diskcache.hpp"
@@ -10,7 +11,6 @@
 #include "vr_flatplay.hpp"
 #include <glm/glm.hpp>
 #include "q_version.h"
-#include "q_stdinc.h"
 #include "sys.h"
 #include "q_gl.h"
 #include "console.h"
@@ -31,7 +31,6 @@
 #include "vr_stereo.hpp"
 #include "vr_temporal.hpp"
 #include "vr_particles.hpp"
-#include "vr_units.hpp"
 
 #include "Zancle/Algorithm/Find.hpp"
 #include "Zancle/Base/IntTypes.hpp"
@@ -50,7 +49,6 @@
 #include "Zancle/String/StringView.hpp"
 #include "Zancle/String/ToString.hpp"
 #include "Zancle/Vocabulary/Span.hpp"
-#include "vr_zancle.hpp"
 #include "vr_api.h"
 #include "vr_api_render.h"
 

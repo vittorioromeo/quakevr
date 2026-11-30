@@ -1,18 +1,17 @@
 // vr_physics_water.cpp -- server-side water: splashes and sounds (things, shots, hands and wading going in or out of a
 //    liquid) and swimming (vr_swim). Moved out of vr_physics.cpp; the rest of the server physics stays there.
-#include "vr_box3d.hpp"
+#include "q_types.h"
+#include "cvar_type.h"
+#include "vr_hand.hpp"
 #include "vr_random.hpp"
 #include "vr_trace.hpp"
-#include "vr_climb.hpp"
 #include "vr_cvars.hpp"
 #include "vr_tunables.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "common.h"
 #include "bspfile.h"
 #include "mathlib.h"
-#include "cvar.h"
 #include "progs.h"
 #include "server.h"
 #include "console.h"
@@ -20,7 +19,6 @@
 #include "world.h"
 #include "host.h"
 #include "Zancle/Base/IntTypes.hpp"
-#include "vr_backend.hpp"
 #include "vr_physics.hpp"
 #include "vr_physics_internal.hpp"
 #include "vr_physsound.hpp"
@@ -31,12 +29,10 @@
 #include "vr_modelmetadata.hpp"
 #include "vr_move.hpp"
 #include "vr_server.hpp"
-#include "vr_portals.hpp"
 #include "vr_protocol.hpp"
 #include "vr_units.hpp"
 #include "vr_particles.hpp"
 #include "vr_profile.hpp"
-#include "vr_tracy.h"
 
 #include "Zancle/Algorithm/Fill.hpp"
 #include "Zancle/Algorithm/Find.hpp"
@@ -55,8 +51,6 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Pow.hpp"
 #include "Zancle/Math/Sin.hpp"
-#include "vr_zancle.hpp"
-#include "vr_geom.hpp"
 #include "vr_api.h"
 
 #include <stdlib.h>

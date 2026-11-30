@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include "cvar_type.h"
 #include "q_stdinc.h"
 #include "cvar.h"
 #include "Zancle/Base/SizeT.hpp"

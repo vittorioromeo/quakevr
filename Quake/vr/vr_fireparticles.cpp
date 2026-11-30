@@ -1,7 +1,6 @@
 #include "vr_modelmetadata.hpp"
 #include "vr_fireparticles.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "protocol.h"
 #include "cmd.h"
 #include "console.h"

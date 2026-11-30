@@ -1,12 +1,13 @@
 // vr_sights.cpp -- see vr_sights.hpp.
 
 #include "vr_sights.hpp"
+#include "q_types.h"
+#include "cvar_type.h"
 #include "vr_alloccount.h"
 #include "vr_color.hpp"
 #include "vr_cvars.hpp"
 #include "vr_hue.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "common.h"
 #include "cvar.h"
@@ -28,7 +29,6 @@
 #include "Zancle/Math/Fmod.hpp"
 #include "Zancle/Math/Lround.hpp"
 #include "Zancle/Math/MinMax.hpp"
-#include "vr_zancle.hpp"
 #include "vr_api_render.h"
 
 

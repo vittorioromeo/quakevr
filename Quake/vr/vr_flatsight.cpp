@@ -53,6 +53,8 @@
 // None of it runs outside flatscreen play: every entry point says so, and a headset run is untouched.
 
 #include "vr_flatsight.hpp"
+#include "keys_seat.h"
+#include "vr_hand.hpp"
 #include "vr_rigstudio.hpp"
 #include "vr_flatfgrab.hpp"
 #include "vr_flatgrenade.hpp"
@@ -65,14 +67,12 @@
 #include "vr_flattp.hpp"
 
 #include "vr_api.h"
-#include "vr_backend.hpp" // HAND_OFF / HAND_MAIN / HAND_COUNT
 #include "vr_cvars.hpp"
 #include "vr_tunables.hpp"
 #include "vr_avatar.hpp"
 #include "vr_client.hpp"
 #include <glm/glm.hpp>
 #include <math.h>
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "common.h"
 #include "cmd.h"
@@ -111,7 +111,6 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/Math/Tan.hpp"
-#include "vr_zancle.hpp"
 
 #include <glm/gtc/quaternion.hpp>
 

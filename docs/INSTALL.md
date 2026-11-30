@@ -338,12 +338,10 @@ folder for a zip install).
 - **Arcane Dimensions** is played natively (its monsters, items and effects with QVR:U's gameplay) while its 1.80
   (patch 1) folder `ad` is installed in the Quake folder; Map Library maps made for it play the same way, and say so
   on their page, or say that it is needed when it is not installed.
-- **A mod with its own `progs.dat`** (Copper, Quoth, ...): `-game <mod>` runs it in a
-  **compatibility mode**. You get the headset, tracked hands and body, the wrist gadget, movement, room-scale,
-  teleport and QVR:U's particles. The mod's weapons fire from the gun in your main hand, and your hand aims them.
-  QVR:U's own gameplay (off-hand weapons, holsters, throwing, force grab, melee, hand pickups) isn't available,
-  and items are picked up by walking over them. The details are in
-  [vr-port/MODS.md](vr-port/MODS.md).
+- **A mod with its own `progs.dat`** (a QuakeC mod we have not ported): not supported. QVR:U has no QuakeC
+  interpreter any more (its game code is C++), so loading such a mod stops at the map with a message saying so. Arcane
+  Dimensions, Copper, Dwell, Rogue and Hipnotic are built in as C++ (the lists above). For modders: the guide to
+  porting a mod's code is [vr-port/QUAKEC_MIGRATION.md](vr-port/QUAKEC_MIGRATION.md).
 
 ## HD textures (QRP)
 

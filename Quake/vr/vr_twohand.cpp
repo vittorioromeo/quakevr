@@ -33,9 +33,10 @@
 // gun's handle (HS_CARRIED_GRIP) takes it back.
 
 #include "vr_twohand.hpp"
+#include "q_types.h"
+#include "vr_hand.hpp"
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>
-#include "q_stdinc.h"
 #include "protocol.h"
 #include "console.h"
 #include "q_sound.h"

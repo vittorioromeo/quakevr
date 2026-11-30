@@ -1,9 +1,9 @@
 // vr_highlights.cpp -- see vr_highlights.hpp.
 
 #include "vr_highlights.hpp"
+#include "cvar_type.h"
 #include "vr_audio.hpp"
 #include "vr_cvars.hpp"
-#include "q_stdinc.h"
 #include "common.h"
 #include "cvar.h"
 #include "cmd.h"

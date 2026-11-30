@@ -1,8 +1,11 @@
 // vr_portals_gates.cpp -- part of vr_portals.cpp (see vr_portals.hpp, vr_portals_internal.hpp): crossing a gate (players,
 // monsters and what flies, the split body, unsticking), the AI's images and routes through gates, pulls and tosses.
 
+#include <math.h>
+#include <stdint.h>
+#include <stdlib.h>
+#include "q_types.h"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "sys.h"
 #include "common.h"

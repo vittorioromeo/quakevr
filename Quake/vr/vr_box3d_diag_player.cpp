@@ -2,6 +2,7 @@
 // shape, props in the level, approaching and inside them, the shots' bench and fire, the shock check, the knockdown
 // test. Moved out of vr_box3d_diag.cpp; what they share with it is vr_box3d_diag_internal.hpp.
 
+#include "q_types.h"
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>
 #include "q_stdinc.h"

@@ -1,11 +1,11 @@
 // vr_trace.cpp -- see vr_trace.hpp.
 
+#include "q_types.h"
 #include "vr_client.hpp"
 #include "vr_progs.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_trace.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "mathlib.h"
 #include "protocol.h"
 #include "progs.h"

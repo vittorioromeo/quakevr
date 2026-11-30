@@ -3,6 +3,8 @@
 //
 // The self-check (vr_agarmor_check) is vr_agarmor_check.cpp; what the two share is vr_agarmor_internal.hpp.
 
+#include "q_types.h"
+#include "client_seat.h"
 #include <stdint.h>
 #include "vr_testkit.hpp"
 #include "vr_agarmor.hpp"
@@ -17,14 +19,13 @@
 #include "vr_box3d.hpp"
 #include "vr_cvars.hpp"
 #include "vr_drawnpose.hpp"
+#include "vr_edictindex.hpp"
 #include <math.h>
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "sys.h"
 #include "strl_fn.h"
 #include "common.h"
 #include "zone.h"
-#include "cvar.h"
 #include "protocol.h"
 #include "cmd.h"
 #include "pr_comp.h"
@@ -44,6 +45,7 @@
 #include "vr_held.hpp"
 #include "vr_hitmodel.hpp"
 #include "vr_humlook.hpp"
+#include "vr_profile.hpp"
 #include "vr_progs.hpp"
 #include "vr_protocol.hpp"
 #include "vr_mdldequant.hpp"
@@ -56,6 +58,7 @@
 
 #include "vr_lines.hpp"
 
+#include "Zancle/Algorithm/Sort.hpp"
 #include "Zancle/Base/Memcmp.hpp"
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/SizeT.hpp"
@@ -4209,6 +4212,7 @@ int drawnOffRagdoll(int seat, int num)
 namespace
 {
 za::Vector<uint64_t> sent; // per entity: what the clients were last told (packState)
+za::Vector<int> sentVisit; // seat-shared: the server's (serverFrame's entities to check this frame: scratch)
 
 [[nodiscard]] uint64_t stateOf(edict_t* e, bool player)
 {
@@ -4423,19 +4427,61 @@ void serverFrame()
     {
         return;
     }
+    QVR_PROFILE("armour sent");
     const int n = sv.qcvm.num_edicts;
     if(count(sent) < n)
     {
         sent.resize(static_cast<za::SizeT>(n), 0u);
     }
-    for(int i = 1; i < count(sent); i++)
-    {
+    const auto check = [n](int i) {
         const uint64_t now = i < n ? stateOf(EDICT_NUM(i), i <= svs.maxclients) : 0u;
         if(now != at(sent, i) && sv.reliable_datagram.cursize + 16 < sv.reliable_datagram.maxsize)
         {
             writeState(&sv.reliable_datagram, i, now);
             at(sent, i) = now;
         }
+    };
+    if(static_cast<int>(sv_perf_off.value) & 64)
+    {
+        for(int i = 1; i < count(sent); i++)
+        {
+            check(i);
+        }
+        return;
+    }
+    // (questopt5-3: only the entities whose state can be other than 0 or was not 0, in the same order: the players,
+    // .vr_ar_type or .vr_pp_type not 0 (the edict index's; stateOf is 0 with both 0) and the ones last sent a state;
+    // a walk of every edict was 0.15 ms a frame on the PC in ad_sepulcher)
+    za::Vector<int>& visit = sentVisit;
+    visit.clear();
+    for(int i = 1; i <= svs.maxclients && i < count(sent); i++)
+    {
+        visit.pushBack(i);
+    }
+    const progs::FieldOffsets& f = progs::fields();
+    for(const int field : {f.vr_ar_type, f.vr_pp_type})
+    {
+        for(int i = field >= 0 ? edictindex::nextNonzero(svs.maxclients, field) : 0; i > 0; i = edictindex::nextNonzero(i, field))
+        {
+            visit.pushBack(i);
+        }
+    }
+    for(int i = svs.maxclients + 1; i < count(sent); i++)
+    {
+        if(at(sent, i) != 0u)
+        {
+            visit.pushBack(i);
+        }
+    }
+    za::quickSort(visit.data(), visit.data() + visit.size());
+    int last = 0;
+    for(const int i : visit)
+    {
+        if(i != last && i < count(sent))
+        {
+            check(i);
+        }
+        last = i;
     }
 }
 

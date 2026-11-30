@@ -1,8 +1,6 @@
 // vr_presets.cpp -- the preset machinery the Graphics, Gore and Gameplay presets share (vr_presets.hpp).
 
 #include "vr_presets.hpp"
-#include "vr_cvars.hpp"
-#include "q_stdinc.h"
 #include "strl_fn.h"
 #include "common.h"
 #include "cvar.h"

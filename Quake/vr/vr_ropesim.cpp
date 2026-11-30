@@ -19,8 +19,8 @@
 // and the others as 2-byte offsets from the one before, in eighths of a unit. The ends travel with the rope's beam.
 
 #include "vr_ropesim.hpp"
+#include "q_types.h"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "common.h"
 #include "mathlib.h"

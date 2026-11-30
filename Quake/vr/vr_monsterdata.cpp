@@ -1,6 +1,7 @@
 // vr_monsterdata.cpp -- see vr_monsterdata.hpp (the monsters' per-class values, quakevr/data/monsters.txt).
 
 #include "vr_monsterdata.hpp"
+#include "cvar_type.h"
 #include "q_stdinc.h"
 #include "strl_fn.h"
 #include "common.h"

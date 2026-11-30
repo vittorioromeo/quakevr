@@ -1,8 +1,8 @@
 // vr_gfxpresets.cpp -- graphics presets and My Settings (vr_gfxpresets.hpp), on vr_presets.cpp's machinery.
 
 #include "vr_gfxpresets.hpp"
+#include "cvar_type.h"
 #include "vr_cvars.hpp"
-#include "q_stdinc.h"
 #include "sys.h"
 #include "common.h"
 #include "cvar.h"

@@ -17,9 +17,16 @@
 // localcmd ("wait" frames, then "vr_ad_test 235" again); the verdict line "weaponident: N passed, M failed" ends the run.
 // Run: Misc/quakevr/weaponident_test.sh (vanilla only, AD, Dwell, AD + Dwell).
 #include "game_rt.h"
-#include "game_funcs.h"
+#include "decls/base.h"
+#include "decls/dwell.h"
+#include "decls/vr.h"
+#include "decls/vr_ad.h"
+#include "decls/vr_util.h"
+#include "decls/vr_wpnholster.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "cmd.h"
+#include "console.h"
 #ifdef QVR_TESTS
 #include <cstdarg>
 #include <cstdio>

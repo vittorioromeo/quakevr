@@ -2,7 +2,6 @@
 
 #include "vr_brainjiggle.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "cmd.h"
 #include "console.h"
 #include "render.h"
@@ -166,6 +165,11 @@ void info_f()
 }
 
 } // namespace
+
+bool brainChunk(const entity_t* e)
+{
+    return isBrain(e);
+}
 
 void squashModel(const entity_t* e, float matrix[16])
 {

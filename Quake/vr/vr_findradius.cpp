@@ -19,7 +19,7 @@
 // Small maps walk (gridMinEdicts): there the walk is as quick.
 
 #include "vr_findradius.hpp"
-#include "q_stdinc.h"
+#include "q_types.h"
 #include "sys.h"
 #include "mathlib.h"
 #include "cmd.h"

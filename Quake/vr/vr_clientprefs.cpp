@@ -1,8 +1,8 @@
 // vr_clientprefs.cpp -- see vr_clientprefs.hpp.
 
 #include "vr_clientprefs.hpp"
+#include "q_types.h"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "common.h"
 #include "cvar.h"

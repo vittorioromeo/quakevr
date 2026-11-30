@@ -1,5 +1,9 @@
 // vr_envmap.cpp -- see vr_envmap.hpp.
 
+#include <stddef.h>
+#include <stdint.h>
+#include <stdio.h>
+#include "q_types.h"
 #include <glm/glm.hpp>
 #include "q_stdinc.h"
 #include "sys.h"

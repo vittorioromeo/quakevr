@@ -2,13 +2,13 @@
 // MP_PLAN.md, B7b).
 
 #include "vr_netsnap.hpp"
+#include "q_types.h"
 #include <math.h>
 #include "vr_seat.hpp"
 #include "vr_clientprefs.hpp"
 #include "vr_netmove.hpp"
 #include "vr_mpavatar.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "common.h"
 #include "mathlib.h"

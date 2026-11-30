@@ -1,7 +1,7 @@
 // vr_flamewobble.cpp -- see vr_flamewobble.hpp.
 
+#include "vr_hand.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "common.h"
 #include "protocol.h"
 #include "cmd.h"
@@ -11,7 +11,6 @@
 #include "gl_model.h"
 #include "glquake.h"
 #include "host.h"
-#include "vr_backend.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_flamewobble.hpp"
 #include "vr_cvars.hpp"
@@ -421,6 +420,11 @@ glm::vec2 source(za::U32 key, const glm::vec3& foot, float height, int carrier)
     }
     const auto it = springs.wobbles.find(k);
     return it != springs.wobbles.end() ? it->second.lean : glm::vec2{0.f};
+}
+
+bool wobbling(const entity_t* e)
+{
+    return e && !springs.wobbles.empty() && springs.wobbles.find(reinterpret_cast<za::UIntPtrT>(e)) != springs.wobbles.end();
 }
 
 void leanModel(const entity_t* e, float matrix[16])

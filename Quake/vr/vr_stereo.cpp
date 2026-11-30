@@ -9,6 +9,9 @@
 // UI is drawn over the final image at its full size. The eye the window shows (or both: vr_window_view) is then
 // mirrored to it, where the 2D layer is drawn as usual.
 
+#include "vid_rect.h"
+#include "refdef.h"
+#include "keys_seat.h"
 #include "vr_bench.hpp"
 #include "vr_fgfx.hpp"
 #include "vr_flatlook.hpp"
@@ -20,7 +23,6 @@
 #include "vr_envmap.hpp"
 #include "vr_foveated.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "sys.h"
 #include "common.h"
 #include "mathlib.h"

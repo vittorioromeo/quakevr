@@ -14,6 +14,7 @@
 // in the start-up, on to the first map's first frame. vr_startup_log 0: no console lines (the file still written).
 
 #include "vr_startlog.hpp"
+#include "cvar_type.h"
 
 #include "vr_cvars.hpp"
 #include "q_stdinc.h"

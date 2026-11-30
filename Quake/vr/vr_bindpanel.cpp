@@ -1,15 +1,14 @@
 // vr_bindpanel.cpp -- see vr_bindpanel.hpp.
 
 #include "vr_bindpanel.hpp"
+#include "keys_seat.h"
 
 #include "vr_api.h"
 #include "vr_bindsetup.hpp"
 #include "vr_cvars.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "strl_fn.h"
 #include "common.h"
-#include "cvar.h"
 #include "cmd.h"
 #include "console.h"
 #include "keys.h"

@@ -2,7 +2,6 @@
 #include "vr_mapstyle.hpp"
 
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "strl_fn.h"
 #include "common.h"
 #include "cmd.h"

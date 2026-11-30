@@ -1,7 +1,16 @@
 // dw_items.cpp -- the game code of QuakeC's dwell/dw_items.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
-#include "game_funcs.h"
+#include "decls/dwell.h"
+#include "decls/base.h"
+#include "decls/frikbot.h"
+#include "decls/items.h"
+#include "decls/rogue.h"
+#include "decls/vr.h"
+#include "decls/vr_ad.h"
+#include "decls/vr_stealth.h"
+#include "decls/vr_util.h"
+#include "decls/weapons.h"
 #include "game_globals.h"
 #include "game_fields.h"
 

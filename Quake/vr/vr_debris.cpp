@@ -1,5 +1,8 @@
+#include <stdint.h>
+#include <stdlib.h>
+#include "q_types.h"
+#include "cvar_type.h"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "sys.h"
 #include "common.h"
 #include "bspfile.h"
@@ -61,7 +64,6 @@
 #include "Zancle/String/String.hpp"
 #include "Zancle/String/StringView.hpp"
 #include "Zancle/Vocabulary/Pair.hpp"
-#include "vr_zancle.hpp"
 #include "vr_geom.hpp"
 #include "vr_api.h"
 

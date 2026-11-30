@@ -1,6 +1,7 @@
 // vr_box3d_diag_perf.cpp -- the physics timing commands: the step's and the frame's times, the multithreaded
 // bench. Moved out of vr_box3d_diag.cpp; what they share with it is vr_box3d_diag_internal.hpp.
 
+#include <stdint.h>
 #include "q_stdinc.h"
 #include "sys.h"
 #include "common.h"

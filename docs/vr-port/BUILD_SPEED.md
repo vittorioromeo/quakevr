@@ -830,3 +830,74 @@ SDL_opengl.h to the GL files; vr_engine.hpp (glm 84 ms + quakedef.h); the game h
 - Next: the widely included VR headers (vr_backend.hpp, vr_seat.hpp, vr_cvars.hpp, vr_main.hpp, vr_mem.hpp): forward
   declarations and opaque types instead of engine headers and glm in their interfaces, then re-run replace_vr_engine's
   `--transitive` pass; glm (87 ms alone) out of headers that only pass vectors; then the game headers (vmimage shipped).
+
+**includes-4** (the game headers: game_funcs.h split by group, game_rt.h without quakedef.h, progs.h without SDL):
+- `game_funcs.h` (24,844 functions and 24,826 table thunks, ~81 ms a parse) is split into 123 `Quake/game/decls/<group>.h`:
+  a group is a file-name prefix (`decls/ad_mon_golem.h`, `decls/vr_mg3.h`, `decls/copper_cu_m.h`; the small ones pooled
+  in their parent: `decls/vr.h`, `decls/base.h`), split until a group declares <= 1500 functions, siblings under 150
+  pooled. Each game file includes the decls headers of the qc::/qct:: names it uses (its own group first);
+  `game_funcs.h` includes them all (game_table.cpp only). game_unity.py's unity file includes the union of its members'
+  decls headers: a group parses ~25% of the declarations it did. A declaration edit now recompiles its users only.
+  (The one-off splitter was scratch-only: its input, the old game_funcs.h, is gone; CODE_STYLE.md says where a new
+  function's declaration goes.)
+- `game_rt.h` includes `progs.h` + `server.h` (the VM, edicts, builtins, `sv.state`) instead of quakedef.h (86 ms);
+  two game files that call `Con_Printf`/`Cbuf_AddText` include console.h/cmd.h.
+- `savedata_t` (its `SDL_atomic_t`) moves from progs.h to `savedata.h` (host_cmd.c, pr_edict.c, quakedef.h include it):
+  progs.h and its ~600 includers no longer parse SDL_atomic.h/SDL_stdinc.h (~13 ms each).
+- obj_compare (--old-tree --align-lines): 35 + 51 + 18 sampled files, all byte-identical.
+- What is left in a game file's headers (header_cost, quiet-ish): game_rt.h ~88 ms (progs.h 60: common.h -> q_stdinc.h's
+  C library 30, protocol.h -> mathlib.h's emmintrin.h 9, glm/vec3.hpp 15), game_globals.h ~42 ms (one struct of every
+  global: G->name needs it whole; splitting means changing the accesses), decls ~10 ms, game_fields.h ~5 ms.
+
+| full rebuild (his path, profile_build.sh, QVR_NO_POOL=1) | wall | load | compile CPU-s | game frontend | game_rt.h | game_funcs.h / decls | game_globals.h |
+|---|---|---|---|---|---|---|---|
+| before (next c379473ce) | 82.3 s | 54% | 780 | 76.6 | 22.7 s | 16.6 s | 8.6 s |
+| after (2e5bc6ef8) | 63.4 s | 70% | 849 | 68.0 | 18.2 s | 5.1 s | 10.2 s |
+
+Other workers built throughout: the second run's load was higher (engine-vr's frontend 137 -> 162 CPU-s, game_globals.h,
+unchanged, 8.6 -> 10.2 s: ~+19%). Scaled by that, the game frontend is 76.6 -> ~57 CPU-s, game_rt.h 22.7 -> ~15 s,
+game_funcs.h 16.6 -> ~4.3 s (decls).
+- Next (includes-5): the VR side (vr_seat.hpp's client.h/render.h/keys.h: the seat structs it embeds by value need
+  small headers of their own, e.g. a `client_seat.h`; vr_cvars.hpp: 54 ms x 418, its ~5000 externs and q_stdinc.h;
+  vr_backend.hpp's glm: Pose/quat members, the minimal glm headers save only 121 -> 93 ms), then `--transitive` again.
+
+**includes-5** (the widely shared VR headers: vr_seat.hpp, vr_cvars.hpp, vr_main.hpp, vr_backend.hpp's Hand):
+- Small engine headers for what those headers embed or declare: `q_types.h` (byte, qboolean, vec3_t...: no C library;
+  q_stdinc.h includes it), `vid_rect.h` (vrect_t), `refdef.h` (refdef_t), `client_seat.h` (kbutton_t, cshift_t, the
+  seat's seatinput_t/seatview_t/seathud_t, MAX_SPLITSEATS, CL_SeatEffectFirst), `keys_seat.h` (MAX_KEYS, keydest_t,
+  seatkeys_t), `cvar_type.h` (cvarflags_t, cvar_t: no includes). The big headers include them; nothing moved in meaning.
+- vr_seat.hpp includes client_seat.h / keys_seat.h / refdef.h (cvar_t, entity_t, clientseat_t declared only), not
+  client.h / keys.h / render.h / cvar.h / q_stdinc.h. vr_cvars.hpp includes cvar_type.h, not q_stdinc.h + cvar.h.
+  vr_main.hpp declares TrackingState / FrameState / Backend instead of including vr_backend.hpp (glm); `vr_hand.hpp`
+  holds the Hand enum alone.
+- `replace_vr_engine.py --transitive --drop --force=vr_backend.hpp`: with vr_engine.hpp and vr_backend.hpp forced in, each
+  VR .cpp/.hpp gets the includes it uses directly (502 files), and (`--drop`, new) a .cpp loses the project headers the
+  tool finds unused, except files with .inc pieces, other-OS branches, an unmapped insertion, or an #if on a macro of
+  that header; never in .hpp files (a first try dropping in headers broke the `_internal.hpp` bundles: their .cpp files'
+  `using namespace` and GL types). C library insertions are written `<x.h>` (std_uses allows the C library, not `<cx>`).
+- Proof: obj_compare --old-tree --align-lines, 60 sampled changed .cpp files: 58 byte-identical, 2 OpenXR files without
+  an old side (as in includes-3).
+- Each header alone (header_cost, like vr_gunsfx.cpp, best of 3; the machine loaded by an Android build, so ~3x a quiet
+  run's): vr_seat.hpp 220 -> 19 ms, vr_cvars.hpp 195 -> 59 ms (the externs alone now), vr_main.hpp 422 -> 61 ms.
+
+| full rebuild (profile_build.sh, QVR_NO_POOL=1) | wall | load | compile CPU-s | frontend | engine-vr fe | game fe | engine-c fe |
+|---|---|---|---|---|---|---|---|
+| his path (PCH), before (next 1d2a58baf) | 162.7 s | 70% | 792 | 241 | | | |
+| his path (PCH), after | 100.5 s | 71% | 889 | 275 | | | |
+| no PCH, before | 131.5 s | 67% | 948 | 396 | 292 | 58 | 29 |
+| no PCH, after | 126.0 s | 63% | 1004 | 427 | 319 | 68 | 22 |
+
+- Result: the headers themselves are 4-10x cheaper, but the whole build did not shrink (both runs within the +-15% that
+  other workers' builds swing; the game frontend, untouched, moved 58 -> 68 too). The expensive headers still reach
+  nearly every VR file by its own direct includes: glm.hpp x435 -> x431 (360 VR .cpp and 218 .hpp include glm
+  themselves: they do vector math), q_stdinc.h x683 -> x681 (280 VR files include it, and every engine header does),
+  progs.h x613 -> x610 (226 VR files include it directly). What this phase buys is the dependency graph: an edit of
+  client.h, keys.h, render.h, cvar.h or vr_backend.hpp no longer recompiles every vr_seat.hpp / vr_cvars.hpp /
+  vr_main.hpp user, only the files that use them.
+- Next: the cost is now the headers every file genuinely uses: (1) glm (166 ms a file without PCH, x431): a slim
+  `glm/core` in the vendored fork (vec2/3/4, quat, mat4 and the functions the VR code calls; no gtx, no matrix_*
+  extensions) used instead of glm.hpp + quaternion.hpp; (2) q_stdinc.h's C library (74 ms, x681): headers that only need
+  the types include q_types.h (cvar.h, mathlib.h, protocol.h, common.h's declarations), the C library only where called;
+  (3) progs.h (38 ms, x610) for the VR files that only need edict_t / the field accessors: a progs_types.h; (4) the
+  vr_cvars.hpp split by area (now 5000 externs, ~20 ms clean): generated per-prefix headers with a qvr_checks sync check,
+  worth it only after (1)-(3).
