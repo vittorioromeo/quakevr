@@ -7,7 +7,15 @@
 // default: nothing here changes a PC run without the switch. vr_android_test checks the layer (Debug > Startup).
 
 #include "vr_api.h"
-#include "vr_engine.hpp"
+#include "q_version.h"
+#include "q_stdinc.h"
+#include "sys.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "cmd.h"
+#include "console.h"
+#include "SDL_atomic.h"
+#include "Zancle/String/String.hpp"
 #include "vr_files.hpp"
 #include "vr_testkit.hpp"
 #include "Zancle/Base/Memcpy.hpp"

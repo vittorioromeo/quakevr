@@ -17,7 +17,9 @@
 // about its pivot (the rest pose's angles to the pose's), so a bone's world motion is F_b = F_parent L_b; the vertices
 // are blended linearly (p' = sum w_i F_i p) or, with dual quaternions (vr_rig2_dq), without the candy wrapper.
 
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "render.h"
+#include "gl_model.h"
 #include "vr_rigpose.hpp"
 
 #include "Zancle/Base/IntTypes.hpp"

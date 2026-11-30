@@ -3,7 +3,11 @@
 #include "vr_relight_vis.hpp"
 
 #include "vr_cvars.hpp"
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "Zancle/Base/SizeT.hpp"
 #include "vr_files.hpp"
 
 #include "Zancle/Base/Memcmp.hpp"

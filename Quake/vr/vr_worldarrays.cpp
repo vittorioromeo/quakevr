@@ -17,7 +17,14 @@
 // 2 on any bound path. vr_world_texarrays_report: the sets and the last frame's draws.
 
 #include "vr_worldarrays.hpp"
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "cmd.h"
+#include "q_gl.h"
+#include "console.h"
+#include "client.h"
+#include "gl_model.h"
+#include "gl_texmgr.h"
+#include "glquake.h"
 #include "vr_cvars.hpp"
 #include "vr_tunables.hpp"
 #include "vr_api.h"

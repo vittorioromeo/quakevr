@@ -11,7 +11,17 @@
 
 #include "vr_renderdoc.hpp"
 #include "vr_cvars.hpp"
-#include "vr_engine.hpp"
+#include <libloaderapi.h>
+#include "q_stdinc.h"
+#include "sys.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "cmd.h"
+#include "console.h"
+#include "screen.h"
+#include "keys.h"
+#include "menu.h"
+#include "host.h"
 #include "vr_menu.hpp"
 #include "vr_api.h"
 

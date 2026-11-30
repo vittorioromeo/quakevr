@@ -8,7 +8,8 @@
 #include "vr_bodytrack_xr.hpp"
 #include "vr_bodytrack.hpp"
 #include "vr_cvars.hpp"
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "common.h"
 #include "vr_xr_runtime.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 

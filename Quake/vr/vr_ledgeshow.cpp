@@ -4,7 +4,11 @@
 
 #include "vr_cvars.hpp"
 #include "vr_tunables.hpp"
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "progs.h"
+#include "console.h"
+#include "world.h"
 #include "vr_geom.hpp"
 #include "vr_lines.hpp"
 #include "vr_progs.hpp"

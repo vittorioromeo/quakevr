@@ -26,7 +26,11 @@
 // own; the shared effects fed once per event by the drawn seats (CL_SeatEffectFirst).
 #pragma once
 
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "cvar.h"
+#include "render.h"
+#include "client.h"
+#include "keys.h"
 
 #include "Zancle/Vocabulary/UniquePtr.hpp"
 

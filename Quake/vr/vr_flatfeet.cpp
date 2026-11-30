@@ -11,7 +11,17 @@
 
 #include "vr_api.h"
 #include "vr_avatar.hpp"
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "common.h"
+#include "cmd.h"
+#include "server.h"
+#include "console.h"
+#include "client.h"
+#include "world.h"
+#include "input.h"
+#include "Zancle/Container/Vector.hpp"
 #include "vr_mpavatar.hpp"
 #include "vr_seat.hpp"
 #include "vr_testkit.hpp"

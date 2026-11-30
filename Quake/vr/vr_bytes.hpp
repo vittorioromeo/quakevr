@@ -3,7 +3,8 @@
 // vr_bytes.hpp -- little-endian reads from a byte buffer (model, BSP and pack files). le32/lef32 are the unchecked
 // reads the model makers use on files they have already sized; View is the bounds-checked one (0 past the end).
 
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "common.h"
 
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/SizeT.hpp"

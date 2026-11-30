@@ -4,7 +4,13 @@
 // game folder's quakevr.cfg.
 
 #include "vr_cvars.hpp"
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "mathlib.h"
+#include "pr_comp.h"
+#include "progs.h"
+#include "server.h"
+#include "world.h"
 
 #include "Zancle/Container/Array.hpp"
 #include "vr_api.h"

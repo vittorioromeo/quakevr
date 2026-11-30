@@ -16,7 +16,11 @@
 // lenses' hidden area), it is pulled back towards the eye, and the filters with it (a slow turn beyond the margin then
 // follows the head at the margin's edge, and settles as soon as the head stops).
 
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "host.h"
+#include "vr_backend.hpp"
+#include "vr_hands.hpp"
 #include "vr_api.h"
 #include "vr_window.hpp"
 

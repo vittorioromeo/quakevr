@@ -16,7 +16,11 @@
 // pixels waiting; the loop's Image_LoadImage takes each as it asks for it (the file it opens the same one: identity,
 // offset, length), so the uploads run in their order on the main thread while the workers decode.
 
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "sys.h"
+#include "common.h"
+#include "cmd.h"
+#include "console.h"
 #include "vr_files.hpp"
 #include "vr_imgprefetch.hpp"
 #include "vr_jobs.hpp"

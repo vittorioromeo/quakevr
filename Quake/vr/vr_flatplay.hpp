@@ -13,7 +13,9 @@
 #pragma once
 
 #include "vr_tunables_api.hpp"
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "cvar.h"
 #include "vr_hands.hpp"
 
 #include "Zancle/Vocabulary/Span.hpp"

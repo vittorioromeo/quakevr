@@ -4,7 +4,15 @@
 
 #include "vr_cleanskins.hpp"
 #include "vr_cvars.hpp"
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "zone.h"
+#include "cvar.h"
+#include "console.h"
+#include "host.h"
+#include "vr_engine_render.hpp"
 #include "vr_mem.hpp"
 
 #include "Zancle/Base/IntTypes.hpp"

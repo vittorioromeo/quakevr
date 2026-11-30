@@ -3,7 +3,13 @@
 // root now, one way to make a folder, prune it, write a file and count.
 
 #include "vr_diskcache.hpp"
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "sys.h"
+#include "cvar.h"
+#include "console.h"
+#include "host.h"
+#include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Base/Macros.hpp"
 #include "vr_cvars.hpp"
 #include "vr_files.hpp"
 #include "vr_jobs.hpp"

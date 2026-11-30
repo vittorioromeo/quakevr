@@ -6,7 +6,12 @@
 #include "vr_reloadsys.hpp"
 
 #include "vr_cvars.hpp"
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "cmd.h"
+#include "console.h"
 #include "vr_files.hpp"
 #include "vr_strings.hpp"
 #include "vr_tunables.hpp"

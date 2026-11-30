@@ -1,7 +1,14 @@
 // vr_msgtokens.cpp -- see vr_msgtokens.hpp.
 
 #include "vr_msgtokens.hpp"
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "cvar.h"
+#include "console.h"
+#include "client.h"
+#include "keys.h"
+#include "Zancle/Vocabulary/Span.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_main.hpp"
 #include "vr_testkit.hpp"

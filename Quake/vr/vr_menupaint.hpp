@@ -3,7 +3,10 @@
 
 #pragma once
 
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "vid.h"
+#include "screen.h"
+#include "draw.h"
 
 #include "Zancle/Math/Fmax.hpp"
 #include "Zancle/Math/Fmin.hpp"

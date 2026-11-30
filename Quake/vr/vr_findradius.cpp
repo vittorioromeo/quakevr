@@ -19,7 +19,15 @@
 // Small maps walk (gridMinEdicts): there the walk is as quick.
 
 #include "vr_findradius.hpp"
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "sys.h"
+#include "mathlib.h"
+#include "cmd.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
+#include "Zancle/Math/MinMax.hpp"
+#include "vr_engine_server.hpp"
 #include "vr_cvars.hpp"
 #include "vr_mem.hpp"
 

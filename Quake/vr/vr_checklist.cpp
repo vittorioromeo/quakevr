@@ -6,7 +6,11 @@
 
 #include "vr_strings.hpp"
 #include "vr_checklist.hpp"
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "common.h"
+#include "cmd.h"
+#include "console.h"
+#include "host.h"
 #include "vr_files.hpp"
 #include "vr_mem.hpp"
 #include "vr_scenario.hpp"

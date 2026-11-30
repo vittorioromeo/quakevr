@@ -5,7 +5,11 @@
 // (quakevr/data/props.txt, vr_props.cpp) and the monster groups' (quakevr/data/groups.txt, vr_mgroups.cpp).
 // docs/vr-port/CODE_STYLE.md, "Canonical helpers".
 
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "cvar.h"
+#include "Zancle/Base/Macros.hpp"
 
 #include "Zancle/Base/PtrDiffT.hpp"
 #include "Zancle/Base/Strcmp.hpp"

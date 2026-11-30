@@ -2,7 +2,9 @@
 
 #pragma once
 
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "progs.h"
 
 extern "C" int VR_ClientTeleport(edict_t* ent); // VR_ClientSpecialMove: 1 teleported, -1 freed
 

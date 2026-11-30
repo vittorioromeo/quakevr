@@ -21,7 +21,11 @@
 #include "vr_cvars.hpp"
 #include "vr_mem.hpp"
 #include "vr_tunables.hpp"
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "common.h"
+#include "host.h"
+#include "vr_backend.hpp"
 #include "vr_timescale.hpp"
 #include "vr_units.hpp"
 

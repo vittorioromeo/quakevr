@@ -21,7 +21,15 @@
 // (PERF_DECISIONS.md 9).
 
 #include "vr_edictindex.hpp"
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "cmd.h"
+#include "pr_comp.h"
+#include "progdefs.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
+#include "Zancle/Base/PtrDiffT.hpp"
+#include "vr_engine_server.hpp"
 #include "vr_findradius.hpp"
 #include "vr_mem.hpp"
 

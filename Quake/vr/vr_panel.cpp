@@ -14,7 +14,22 @@
 
 #include "vr_cvars.hpp"
 #include "vr_deathview.hpp"
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include <glm/gtc/quaternion.hpp>
+#include "q_stdinc.h"
+#include "common.h"
+#include "q_gl.h"
+#include "console.h"
+#include "vid.h"
+#include "screen.h"
+#include "draw.h"
+#include "client.h"
+#include "keys.h"
+#include "menu.h"
+#include "glquake.h"
+#include "host.h"
+#include "vr_engine_draw.hpp"
+#include "vr_backend.hpp"
 #include "vr_api.h"
 #include "vr_gadget.hpp"
 #include "vr_flatholster.hpp"

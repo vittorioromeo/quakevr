@@ -15,7 +15,8 @@
 
 #pragma once
 
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "render.h"
 
 #include <glm/glm.hpp>
 

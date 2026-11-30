@@ -17,7 +17,14 @@
 #ifdef QVR_HAVE_OPENXR
 
 #include "vr_bodytrack_xr.hpp"
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include <basetsd.h>
+#include <excpt.h>
+#include <libloaderapi.h>
+#include "q_stdinc.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "q_gl.h"
 #include "vr_input.hpp"
 #include "vr_main.hpp"
 #include "vr_profile.hpp"

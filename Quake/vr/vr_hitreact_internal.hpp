@@ -15,7 +15,15 @@
 #include "vr_aglegs.hpp"
 #include "vr_aggrip.hpp"
 #include "vr_animsmooth.hpp"
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include <glm/gtc/quaternion.hpp>
+#include "q_stdinc.h"
+#include "protocol.h"
+#include "render.h"
+#include "gl_model.h"
+#include "vr_modelmetadata.hpp"
+#include "vr_ragdoll.hpp"
+#include "vr_rigpose.hpp"
 #include "vr_mem.hpp"
 #include "vr_poselive.hpp"
 #include "vr_posestudio.hpp"

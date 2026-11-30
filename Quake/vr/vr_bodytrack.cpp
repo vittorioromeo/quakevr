@@ -13,7 +13,16 @@
 #include "vr_bodycal.hpp"
 #include "vr_cvars.hpp"
 #include "vr_tunables.hpp"
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include <glm/gtc/quaternion.hpp>
+#include "q_stdinc.h"
+#include "sys.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "cvar.h"
+#include "cmd.h"
+#include "console.h"
+#include "host.h"
 #include "vr_hands.hpp"
 #include "vr_lines.hpp"
 #include "vr_profile.hpp"

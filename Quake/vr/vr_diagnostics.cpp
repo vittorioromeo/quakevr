@@ -19,7 +19,19 @@
 // Off (the default), none of it runs: one branch in the GL debug callback, which is only installed with -gldebug.
 
 #include "vr_cvars.hpp"
-#include "vr_engine.hpp"
+#include <basetsd.h>
+#include <errhandlingapi.h>
+#include <excpt.h>
+#include <libloaderapi.h>
+#include <processenv.h>
+#include <synchapi.h>
+#include "q_stdinc.h"
+#include "sys.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "cvar.h"
+#include "cmd.h"
+#include "console.h"
 #include "vr_runlogs.hpp"
 #include "vr_xr_runtime.hpp"
 #include "vr_api.h"

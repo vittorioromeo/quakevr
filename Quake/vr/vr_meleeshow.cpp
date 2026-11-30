@@ -2,7 +2,13 @@
 
 #include "vr_meleeshow.hpp"
 
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "common.h"
+#include "cmd.h"
+#include "server.h"
+#include "client.h"
 #include "vr_api.h"
 #include "vr_client.hpp"
 #include "vr_cvars.hpp"

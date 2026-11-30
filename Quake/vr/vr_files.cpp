@@ -4,7 +4,17 @@
 
 #include "vr_files.hpp"
 
-#include "vr_engine.hpp"
+#include <ctime>
+#include <fileapi.h>
+#include <handleapi.h>
+#include <processenv.h>
+#include <stringapiset.h>
+#include "q_stdinc.h"
+#include "sys.h"
+#include "common.h"
+#include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/String/StringView.hpp"
+#include "Zancle/Vocabulary/FunctionRef.hpp"
 
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/SizeT.hpp"

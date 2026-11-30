@@ -19,7 +19,8 @@
 
 #pragma once
 
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "gl_model.h"
 #include "vr_ragdoll.hpp"
 #include "vr_rigpose.hpp"
 

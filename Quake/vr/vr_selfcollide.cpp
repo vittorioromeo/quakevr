@@ -2,7 +2,18 @@
 
 #include "vr_stats.hpp"
 #include "vr_selfcollide.hpp"
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include <glm/gtc/quaternion.hpp>
+#include "q_stdinc.h"
+#include "q_items.h"
+#include "common.h"
+#include "cmd.h"
+#include "console.h"
+#include "render.h"
+#include "client.h"
+#include "gl_model.h"
+#include "host.h"
+#include "vr_backend.hpp"
 #include "vr_avatar.hpp"
 #include "vr_body.hpp"
 #include "vr_cvars.hpp"

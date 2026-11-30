@@ -2,7 +2,13 @@
 
 #include "vr_xr_stall.hpp"
 #include "vr_cvars.hpp"
-#include "vr_engine.hpp"
+#include <handleapi.h>
+#include <processthreadsapi.h>
+#include <sysinfoapi.h>
+#include "q_stdinc.h"
+#include "sys.h"
+#include "common.h"
+#include "console.h"
 #include "vr_main.hpp"
 #include "vr_profile.hpp"
 #include "vr_tracy.h"

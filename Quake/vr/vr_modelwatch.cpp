@@ -16,7 +16,20 @@
 
 #include "vr_modelwatch.hpp"
 #include "vr_cvars.hpp"
-#include "vr_engine.hpp"
+#include <fileapi.h>
+#include <handleapi.h>
+#include <stringapiset.h>
+#include <synchapi.h>
+#include "q_stdinc.h"
+#include "sys.h"
+#include "common.h"
+#include "cmd.h"
+#include "console.h"
+#include "modelgen.h"
+#include "gl_model.h"
+#include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Base/SizeT.hpp"
+#include "vr_engine_render.hpp"
 #include "vr_files.hpp"
 #include "vr_limbmodel.hpp"
 #include "vr_strings.hpp"

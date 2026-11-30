@@ -29,7 +29,12 @@
 #endif
 
 #include "vr_cvars.hpp"
-#include "vr_engine.hpp"
+#include <inaddr.h>
+#include "q_stdinc.h"
+#include "sys.h"
+#include "strl_fn.h"
+#include "cmd.h"
+#include "console.h"
 #include "vr_jobs.hpp"
 #include "vr_api.h"
 

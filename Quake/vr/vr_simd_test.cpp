@@ -5,7 +5,9 @@
 // (QUEST_OPTIMISATIONS.md, C2: the SIMD layer the Quest build needs, checked on the PC first).
 
 #include "vr_simd.hpp"
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "cmd.h"
+#include "console.h"
 #include "vr_api.h"
 #include "vr_testkit.hpp"
 #include "Zancle/Base/Memcmp.hpp"

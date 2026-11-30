@@ -10,7 +10,8 @@
 
 #pragma once
 
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "render.h"
 
 namespace qvr::brainjiggle
 {

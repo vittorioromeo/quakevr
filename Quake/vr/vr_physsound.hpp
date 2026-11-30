@@ -3,7 +3,10 @@
 // with friction, and a climbing hand taking a hold. Server side: sent to every client as Quake's sounds are. See
 // vr_physsound.cpp.
 #pragma once
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "progs.h"
+#include "gl_model.h"
 
 
 namespace qvr::physsound

@@ -13,7 +13,12 @@
 #include "vr_particles.hpp"
 #include "vr_tracy.h"
 #include "vr_units.hpp"
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "render.h"
+#include "gl_model.h"
+#include "gl_texmgr.h"
+#include "vr_engine_server.hpp"
 #include "vr_cvars.hpp"
 #include "vr_gfx.hpp"
 #include "vr_hue.hpp"
