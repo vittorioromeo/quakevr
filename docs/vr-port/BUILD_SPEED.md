@@ -1270,3 +1270,30 @@ His words (2026-12-01, with his cba_report.ps1 run):
   Zancle includes, not time). The rest of `<string.h>`'s cost comes through quakedef.h / q_stdinc.h (the C engine).
 - Checks: Release builds (ccache, no PCH: the missing-include check) after each batch, the full PCH rebuild (the
   report's), the Android build once. No tests (his rule for include/build work).
+
+### zanclelib, part 2: the leftovers into Zancle, and Quake/game/ (2026-12-01)
+
+His words (words_1201l.md), on the leftovers (strchr, strrchr, strcspn, strspn, strcpy; isfinite, M_PI, tanhf):
+
+> Can you add these to Zancle (both in the SFML folder and in the vendored folder) using the same pattern as the
+> existing utilities (prefer builtins, avoid dependencies and standard library, etc), and then update the remaining
+> files in our Quake VR project?
+
+- **New in Zancle** (written in his `C:/OHWorkspace/SFML` checkout, not committed there; copied byte for byte into
+  the vendored tree): `Base/Strchr.hpp`, `Strrchr.hpp`, `Strcspn.hpp`, `Strspn.hpp`, `Strcpy.hpp` (`ZA_STRCHR` ..,
+  `Strncpy.hpp`'s pattern: `__builtin_*`, `<cstring>` only in the no-builtin fallback), `Math/Tanh.hpp`
+  (`ZA_MATH_TANH`/`F`/`L`, `Cosh.hpp`'s pattern), `Base/IsFiniteBits.hpp` (`ZA_ISFINITE_BITS(x)`: float or double,
+  the exponent bits through `ZA_BIT_CAST`, so it stays right under `-ffinite-math-only`, where `ZA_ISFINITE` folds to
+  true) and `Math/Constants.hpp`'s `za::piDouble` (`static_assert(za::piDouble == M_PI)`).
+- Checked (`scratch/zl_newtest.cpp`, clang-cl -O2 and the NDK's clang -O2): `tanhf` and `ZA_MATH_TANHF` agree on every
+  4097th float bit pattern (the same libm function: on the Quest the compiler merges the two calls into one);
+  `ZA_ISFINITE_BITS` matches `isfinite` on those floats and on doubles; the string macros return what the C library's do.
+- **Quake/vr**: 227 more string calls (`strchr` 130, `strrchr` 49, `strcspn` 34, `strspn` 7, `strcpy` 7), 2 `tanhf`,
+  25 `isfinite`/`M_PI`. `<math.h>` is now in no VR C++ file (11 -> 0), `<string.h>` in 9 (86 -> 9: `wcsncmp`,
+  `strnlen`, `strtok`, `strpbrk`, `_stricmp`, `strdup` left).
+- **Quake/game/**: its unqualified `floor`/`rint`/`sin` .. are the QC builtins (`qbi::`, float in, float out: game_rt.h),
+  not the C library's, so they stay; the C library calls inside those wrappers (`::sqrt ((double)..)` ..: 8) became
+  `ZA_MATH_SQRT` .. (the same double functions), `strcmp` (6, with `QCPP_SEQ`/`QCPP_SNE`) `ZA_STRCMP`. game_rt.h
+  (99 TUs) no longer includes `<math.h>` or `<string.h>`. The 5 `game_idiom_hash.sh` scenes: see the result line below.
+- `Misc/quakevr/includes/zancle_builtins.py` knows the new macros (and `tanh` in the probe).
+- Result: the 5 game_idiom_hash scenes identical to the base run (e1m1_run daf4b5931e155447, hip1m1_fight 5647a37608b43698, beasts_bare 2ca190b29f2f1334, armed_mix16 74298de8ad17bac8, crowd_ad b09bbbcf531f8a7d), which also covers part 2's Quake/vr conversion (same build). Release and Android builds pass.

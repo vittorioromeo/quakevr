@@ -41,7 +41,10 @@ uses (the no-PCH build checks it: `Misc/quakevr/check_nopch.sh`).
 | `std::strcmp` / `strncmp` / `strlen` / `strstr` | `ZA_STRCMP` / `ZA_STRNCMP` / `ZA_STRLEN` / `ZA_STRSTR` | `Base/Strcmp.hpp` .. |
 | `std::memcpy` / `memset` / `memcmp` / `memmove` / `memchr` | `ZA_MEMCPY` / `ZA_MEMSET` / `ZA_MEMCMP` / `ZA_MEMMOVE` / `ZA_MEMCHR` | `Base/Memcpy.hpp` .. |
 | `std::strncpy` | `ZA_STRNCPY` | `Base/Strncpy.hpp` |
-| `std::strchr` | none: the C `strchr` (unqualified; quakedef.h's `<string.h>`); nor `strrchr`, `strcspn`, `strspn`, `strcpy` (what keeps `<string.h>` in 88 VR files) | |
+| `strchr` / `strrchr` / `strcspn` / `strspn` / `strcpy` | `ZA_STRCHR` / `ZA_STRRCHR` / `ZA_STRCSPN` / `ZA_STRSPN` / `ZA_STRCPY` | `Base/Strchr.hpp` .. |
+| `isfinite(x)` (float or double) | `ZA_ISFINITE_BITS(x)` (a bit test: right under fast-math too) | `Base/IsFiniteBits.hpp` |
+| `M_PI` | `za::piDouble` (the same double) | `Math/Constants.hpp` |
+| `tanhf(x)` | `ZA_MATH_TANHF(x)` | `Math/Tanh.hpp` |
 
 ### Types and traits
 
