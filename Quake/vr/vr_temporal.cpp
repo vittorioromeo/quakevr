@@ -29,6 +29,7 @@
 #include "cvar_type.h"
 #include "vr_glutil.hpp"
 #include "vr_temporal.hpp"
+#include "vr_dlss.hpp"
 #include "cvars/vr_cvars_flat.hpp"
 #include "cvars/vr_cvars_misc_s.hpp"
 #include "cvars/vr_cvars_misc_t.hpp"
@@ -490,7 +491,8 @@ bool invert4(const float* m, float* out)
 
 [[nodiscard]] bool taaOn()
 {
-    return (state.flat ? vr_flat_taa.value : vr_taa.value) != 0.f && vr_temporal_debug.value == 0.f;
+    // (flat DLSS takes the TAA's jitter and inputs, and resolves in its place: vr_dlss.cpp)
+    return (state.flat ? vr_flat_taa.value != 0.f || dlss::active() : vr_taa.value != 0.f) && vr_temporal_debug.value == 0.f;
 }
 
 // Collecting the view being drawn: the eye's (not the spectator camera's), or the flat window's; never a teleporter's
@@ -746,7 +748,7 @@ float eyeFsaa(float fsaa)
 
 bool flatWanted()
 {
-    return vr_flat_taa.value != 0.f && flatplay::active() && SCR_ViewsDrawn() <= 1; // (splitscreen: one history, one view; mixedseats: the eyes have theirs, the desk view none yet)
+    return (vr_flat_taa.value != 0.f || dlss::active()) && flatplay::active() && SCR_ViewsDrawn() <= 1; // (splitscreen: one history, one view; mixedseats: the eyes have theirs, the desk view none yet)
 }
 
 int windowSamples(int samples)
@@ -755,7 +757,7 @@ int windowSamples(int samples)
     {
         state.attachedScene = state.attachedComposite = state.attachedTex = 0;
     }
-    return vr_flat_taa.value != 0.f && flatplay::flagGiven() ? 1 : samples;
+    return (vr_flat_taa.value != 0.f || static_cast<int>(vr_flat_upscale.value) == 4) && flatplay::flagGiven() ? 1 : samples; // (4: DLSS)
 }
 
 namespace
@@ -818,7 +820,9 @@ void begin(unsigned sceneFbo, unsigned compositeFbo, int width, int height, int 
     state.frameActive = true;
 
     // Halton (2, 3), 8 phases, centred: the same offset in both eyes (TEMPORAL.md 6); only with TAA resolving
-    const int phase = static_cast<int>(state.frameIndex % 8) + 1;
+    // (flat DLSS: 8 x (display/render)^2 phases, NVIDIA's guidance: every render pixel's spread over the output's)
+    const int phases = flat && dlss::active() ? dlss::jitterPhases() : 8;
+    const int phase = static_cast<int>(state.frameIndex % phases) + 1;
     state.jitter[0] = taa ? halton(phase, 2) - 0.5f : 0.f;
     state.jitter[1] = taa ? halton(phase, 3) - 0.5f : 0.f;
 
@@ -861,18 +865,21 @@ void endEye()
 
 void registerCommands()
 {
-    // vr_flat_taa changed in flat-screen play: the window's targets made again, without MSAA under it (windowSamples)
-    Cvar_SetCallback(&vr_flat_taa,
-        [](cvar_t*)
+    // vr_flat_taa (or Upscaling to or from DLSS) changed in flat-screen play: the window's targets made again, without
+    // MSAA under it (windowSamples)
+    constexpr auto remakeWindow = [](cvar_t*)
+    {
+        const int samples = Q_nextPow2(static_cast<int>(q_max(1.f, vid_fsaa.value)));
+        if(host_initialized && flatplay::flagGiven() && framebufs.scene.fbo &&
+            q_min(windowSamples(samples), framebufs.max_samples) != framebufs.scene.samples)
         {
-            const int samples = Q_nextPow2(static_cast<int>(q_max(1.f, vid_fsaa.value)));
-            if(host_initialized && flatplay::flagGiven() && framebufs.scene.fbo &&
-                q_min(windowSamples(samples), framebufs.max_samples) != framebufs.scene.samples)
-            {
-                GL_DeleteFrameBuffers();
-                GL_CreateFrameBuffers();
-            }
-        });
+            GL_DeleteFrameBuffers();
+            GL_CreateFrameBuffers();
+        }
+    };
+    Cvar_SetCallback(&vr_flat_taa, remakeWindow);
+    Cvar_SetCallback(&vr_flat_upscale, remakeWindow);
+    dlss::registerCommands(); // vr_dlss_stats, vr_dlss_test (vr_dlss.cpp)
     Cmd_AddCommand("vr_temporal_error",
         []
         {
@@ -1239,6 +1246,25 @@ extern "C" void VR_TemporalResolve(unsigned fbo, unsigned color, unsigned depth)
         GL_MemoryBarrierFunc(GL_TEXTURE_FETCH_BARRIER_BIT | GL_SHADER_IMAGE_ACCESS_BARRIER_BIT);
     }
 
+    // Flat DLSS resolves in the TAA's place, the same inputs (vr_dlss.cpp): its result in the scene at the window view's
+    // size; the TAA's history restarts if it takes over again. (A failure: the TAA resolves this frame.)
+    if(state.flat && mode == 0 && dlss::active())
+    {
+        QVR_GPU_PROFILE("dlss");
+        const dlss::Inputs in{fbo, color, depth, state.motionTex, state.maskTex, state.width, state.height, state.jitter[0],
+            state.jitter[1], jump, gl_clipcontrol_able != 0}; // (jump: DLSS keeps its own history; e.valid is the TAA's)
+        if(dlss::evaluate(in))
+        {
+            e.valid = false;
+            e.frame = state.frameIndex;
+            ZA_MEMCPY(e.prevViewProj, e.viewProj, sizeof(e.prevViewProj));
+            e.havePrev = true;
+            VectorCopy(e.origin, e.prevOrigin);
+            VectorCopy(e.angles, e.prevAngles);
+            return;
+        }
+    }
+
     {
         QVR_GPU_PROFILE("taa resolve");
         GL_UseProgram(state.resolveProgram);
@@ -1292,6 +1318,7 @@ extern "C" void VR_TemporalResolve(unsigned fbo, unsigned color, unsigned depth)
 // the crosshair and the 2D are drawn after the resolve, never jittered or kept.
 extern "C" void VR_FlatRenderView()
 {
+    dlss::frameBegin(); // (vr_dlss.cpp: nothing of DLSS's in this frame's view yet)
     if(temporal::flatWanted() || state.flat) // (once more after it is turned off: the motion target detached)
     {
         int w = 0, h = 0;

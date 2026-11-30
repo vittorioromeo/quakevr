@@ -1041,6 +1041,8 @@ window, a gate's deeper view's), within the targets.
 void R_SceneDrawnSize (int *w, int *h)
 {
 	float scale = r_refdef.scale > 0.f ? r_refdef.scale : 1.f;
+	if (VR_DlssDrawn ()) // QVR: DLSS wrote the view back at its full size (vr/vr_dlss.cpp): the warp takes it as native
+		scale = 1.f;
 	*w = (int) (r_refdef.vrect.width / scale + 0.001f);
 	*h = (int) (r_refdef.vrect.height / scale + 0.001f);
 	if (framebufs.scene_width > 0)
