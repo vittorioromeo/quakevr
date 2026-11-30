@@ -713,8 +713,7 @@ void VR_AKNT_Frame ()
 		// cvar_set(VR_AKNT_Flag(), ftos(vr_aknt_flag0));
 		I(OFS_RETURN) = qc::VR_AKNT_Flag();
 		t0 = F(OFS_RETURN);
-		bi::ftos (G->vr_aknt_flag0);
-		bi::cvar_set (Str (QI (t0)), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (Str (QI (t0)), Str (QI (bi::ftos (G->vr_aknt_flag0).bits ())));
 		// vr_aknt_case = 0;
 		G->vr_aknt_case = 0.0f;
 		// vr_agt_step = 0;

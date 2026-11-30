@@ -1415,14 +1415,11 @@ void VR_Reload_SelfTest ()
 	// VR_Reload_AmmoChanged(self);
 	qc::VR_Reload_AmmoChanged(G->self.ofs ());
 	// cvar_set("vr_reload_mode", ftos(mode));
-	bi::ftos (mode);
-	bi::cvar_set (QSTRS(52933, "vr_reload_mode"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(52933, "vr_reload_mode"), Str (QI (bi::ftos (mode).bits ())));
 	// cvar_set("vr_reload_shell_pairs", ftos(pairs));
-	bi::ftos (pairs);
-	bi::cvar_set (QSTRS(52980, "vr_reload_shell_pairs"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(52980, "vr_reload_shell_pairs"), Str (QI (bi::ftos (pairs).bits ())));
 	// cvar_set("vr_reload_ssg_break", ftos(ssgBreak));
-	bi::ftos (ssgBreak);
-	bi::cvar_set (QSTRS(52982, "vr_reload_ssg_break"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(52982, "vr_reload_ssg_break"), Str (QI (bi::ftos (ssgBreak).bits ())));
 	// VR_Test_Verdict();
 	qc::VR_Test_Verdict();
 	// };
@@ -2264,8 +2261,7 @@ void VR_Reload_TestReinsert ()
 		}
 		extra = ternary;
 		// cvar_set("vr_reload_reinsert_clearance", ftos(extra));
-		bi::ftos (extra);
-		bi::cvar_set (QSTRS(52978, "vr_reload_reinsert_clearance"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(52978, "vr_reload_reinsert_clearance"), Str (QI (bi::ftos (extra).bits ())));
 		// float reach = VR_Reload_PortRadius(WID_NAILGUN) + VR_Reload_MagRadius(r.vr_ammo_wid);
 		F(OFS_RETURN) = qc::VR_Reload_PortRadius(6.0f);
 		t0 = QI(F(OFS_RETURN));
@@ -2422,8 +2418,7 @@ void VR_Reload_TestReinsert ()
 	bi::sprintf (QSTRS(54991, "%g"), oldTime);
 	bi::cvar_set (QSTRS(52979, "vr_reload_reinsert_time"), Str (QI (F(OFS_RETURN))));
 	// cvar_set("vr_reload_reinsert_clearance", ftos(old));
-	bi::ftos (old);
-	bi::cvar_set (QSTRS(52978, "vr_reload_reinsert_clearance"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(52978, "vr_reload_reinsert_clearance"), Str (QI (bi::ftos (old).bits ())));
 	// VR_Hand_Release(self, cVR_MainHand, "test");
 	qc::VR_Hand_Release(G->self.ofs (), G->TRUE_, QSTR(54850, "test"));
 	// r.carry_player = world;

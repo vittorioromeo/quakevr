@@ -117,8 +117,7 @@ void sacrifice_gib ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::sacrifice_gib);
 	// void() sacrifice_gib = { MG3_Sacrifice_Gib(TRUE); };
-	F(OFS_PARM0) = G->TRUE_;
-	QCPP_CALL(405055, 1, qct::MG3_Sacrifice_Gib);
+	qc::MG3_Sacrifice_Gib (G->TRUE_);
 }
 
 // vr_mg3_sacrifice.qc:51
@@ -127,8 +126,7 @@ void sacrifice_die ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::sacrifice_die);
 	// void() sacrifice_die = { MG3_Sacrifice_Gib(FALSE); };
-	F(OFS_PARM0) = G->cVR_OffHand;
-	QCPP_CALL(405058, 1, qct::MG3_Sacrifice_Gib);
+	qc::MG3_Sacrifice_Gib (G->cVR_OffHand);
 }
 
 // vr_mg3_sacrifice.qc:55

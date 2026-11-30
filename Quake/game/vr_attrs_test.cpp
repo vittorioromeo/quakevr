@@ -709,8 +709,7 @@ void VR_ATT_Frame ()
 	t1 = t1 && (!none);
 	qc::VR_AGT_Check(QI(t0), float(t1 && (!off)));
 	// cvar_set("vr_elite_spawn", ftos(spawn0));
-	bi::ftos (spawn0);
-	bi::cvar_set (QSTRS(51986, "vr_elite_spawn"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51986, "vr_elite_spawn"), Str (QI (bi::ftos (spawn0).bits ())));
 	// skill = skill0;
 	G->skill = skill0;
 	// VR_AGT_Remove(n);

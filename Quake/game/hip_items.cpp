@@ -334,9 +334,7 @@ void weapon_laser_gun ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::weapon_laser_gun);
 	// impl_weapon_item("progs/g_laserg.mdl", WID_LASER_CANNON);
-	I(OFS_PARM0) = QSTR(62117, "progs/g_laserg.mdl");
-	F(OFS_PARM1) = 12.0f;
-	QCPP_CALL(367432, 2, qct::impl_weapon_item);
+	qc::impl_weapon_item (QSTR(62117, "progs/g_laserg.mdl"), 12.0f);
 	// }
 }
 
@@ -348,9 +346,7 @@ void weapon_proximity_gun ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::weapon_proximity_gun);
 	// impl_weapon_item("progs/g_prox.mdl", WID_PROXIMITY_GUN);
-	I(OFS_PARM0) = QSTR(62118, "progs/g_prox.mdl");
-	F(OFS_PARM1) = 9.0f;
-	QCPP_CALL(367436, 2, qct::impl_weapon_item);
+	qc::impl_weapon_item (QSTR(62118, "progs/g_prox.mdl"), 9.0f);
 	// }
 }
 

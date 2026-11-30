@@ -2929,8 +2929,7 @@ float VR_Weight_MeleeMult (int p, float xHand)
 	if (c != G->world.ofs ())
 	{
 		// return propvalue(c, "melee_dmg") * weightdamage(propvalue(c, "mass"));
-		bi::propvalue (Ent (c), QSTRS(54355, "melee_dmg"));
-		t0 = F(OFS_RETURN);
+		t0 = bi::propvalue (Ent (c), QSTRS(54355, "melee_dmg"));
 		t0 = t0 * bi::weightdamage (bi::propvalue (Ent (c), QSTRS(54238, "mass")));
 		return t0;
 	}
@@ -2938,8 +2937,7 @@ float VR_Weight_MeleeMult (int p, float xHand)
 	t6 = (E(p)->weapon * (xHand != G->cVR_OffHand)) + (E(p)->weapon2 * (xHand == G->cVR_OffHand));
 	model = qc::WeaponIdToModel(t6, (E(p)->weaponflags * (xHand != G->cVR_OffHand)) + (E(p)->weaponflags2 * (xHand == G->cVR_OffHand)));
 	// return weaponvalue(model, "w_meleedmg") * weightdamage(weaponvalue(model, "w_mass"));
-	bi::weaponvalue (Str (model), QSTRS(54356, "w_meleedmg"));
-	t6 = F(OFS_RETURN);
+	t6 = bi::weaponvalue (Str (model), QSTRS(54356, "w_meleedmg"));
 	t6 = t6 * bi::weightdamage (bi::weaponvalue (Str (model), QSTRS(54222, "w_mass")));
 	return t6;
 }

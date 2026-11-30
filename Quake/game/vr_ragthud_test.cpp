@@ -188,8 +188,7 @@ void VR_RTH_Frame ()
 			t0 = E(p)->flags - (float)((int)E(p)->flags & (int)G->VR_HANDGUARD_MAIN_);
 			Ent (p).set (&qfields::flags, t0);
 			// cvar_set("vr_knockdown_chance", ftos(rth_keep_chance));
-			bi::ftos (G->rth_keep_chance);
-			bi::cvar_set (QSTRS(52554, "vr_knockdown_chance"), Str (QI (F(OFS_RETURN))));
+			bi::cvar_set (QSTRS(52554, "vr_knockdown_chance"), Str (QI (bi::ftos (G->rth_keep_chance).bits ())));
 			// localcmd(sprintf("tune vr_physsound_living %g\n", rth_keep_living)); // (a tuning constant: tune)
 			bi::localcmd (bi::sprintf (QSTRS(73572, "tune vr_physsound_living %g\n"), G->rth_keep_living));
 			// rth_trial = 0; // (another run starts over)

@@ -543,8 +543,7 @@ void VR_AGPP_KeepAll (float restore)
 		if (!QI(restore))
 		{
 			// vr_agpp_keep[i] = cvar(n);
-			bi::cvar (Str (n));
-			qc::ArraySet_vr_agpp_keep(i, F(OFS_RETURN));
+			qc::ArraySet_vr_agpp_keep(i, bi::cvar (Str (n)));
 			// else
 			// localcmd(sprintf("%s%s %g\n", i < VR_AGPP_KEEP_CVARS ? "tune " : "", n, vr_agpp_keep[i]));
 		}

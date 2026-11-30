@@ -207,8 +207,7 @@ float VR_AxeStick_LooseIn (int m, float xBone)
 		return 0.0f;
 	}
 	// return (ragdolllimbs(m, 1) & VR_AgArmor_Bit(xBone)) == 0;
-	bi::ragdolllimbs (Ent (m), 1.0f);
-	t0 = F(OFS_RETURN);
+	t0 = bi::ragdolllimbs (Ent (m), 1.0f);
 	t0 = (float)((int)t0 & (int)qc::VR_AgArmor_Bit(xBone));
 	return t0 == 0.0f;
 }
@@ -711,8 +710,7 @@ float VR_AxeStick_BoneCut (int m, float xBone)
 		return 0.0f;
 	}
 	// if(ragdolllimbs(m, 2) & VR_AgArmor_Bit(xBone))
-	bi::ragdolllimbs (Ent (m), 2.0f);
-	t0 = F(OFS_RETURN);
+	t0 = bi::ragdolllimbs (Ent (m), 2.0f);
 	t0 = (float)((int)t0 & (int)qc::VR_AgArmor_Bit(xBone));
 	if (t0 != 0.0f)
 	{
@@ -724,8 +722,7 @@ float VR_AxeStick_BoneCut (int m, float xBone)
 	t1 = t0 != 0.0f;
 	if (QI(t1))
 	{
-		bi::ragdolllimbs (Ent (m), 1.0f);
-		t1 = F(OFS_RETURN);
+		t1 = bi::ragdolllimbs (Ent (m), 1.0f);
 		t1 = (float)((int)t1 & (int)qc::VR_AgArmor_Bit(xBone));
 	}
 	return t0 && t1;

@@ -356,8 +356,7 @@ void VR_AGMZ_Frame ()
 		t0 = E(pl)->flags - (float)((int)E(pl)->flags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
 		Ent (pl).set (&qfields::flags, t0);
 		// cvar_set("vr_agrunt_shotdisarm", ftos(vr_agmz_keep_sd));
-		bi::ftos (G->vr_agmz_keep_sd);
-		bi::cvar_set (QSTRS(51401, "vr_agrunt_shotdisarm"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(51401, "vr_agrunt_shotdisarm"), Str (QI (bi::ftos (G->vr_agmz_keep_sd).bits ())));
 		// localcmd("vr_agrunt_grip_fit\n"); // (every kind's hands drawn: the knights' grip fits, vr_aggrip.cpp gripFits)
 		bi::localcmd (QSTRS(75231, "vr_agrunt_grip_fit\n"));
 		// cvar_set("vr_agrunt_test", "0");
@@ -377,8 +376,7 @@ void VR_AGMZ_Frame ()
 			bi::cvar_set (QSTRS(51401, "vr_agrunt_shotdisarm"), QSTRS(53525, "0"));
 		}
 		// cvar_set("vr_agrunt_test_kind", ftos(vr_agmz_kind));
-		bi::ftos (G->vr_agmz_kind);
-		bi::cvar_set (QSTRS(51443, "vr_agrunt_test_kind"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(51443, "vr_agrunt_test_kind"), Str (QI (bi::ftos (G->vr_agmz_kind).bits ())));
 		// VR_AGT_ClearWeapons();
 		qc::VR_AGT_ClearWeapons();
 		// vr_agt_grunt = VR_AGT_SpawnPair(wid, wid, 300);

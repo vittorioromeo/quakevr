@@ -55,8 +55,7 @@ float VR_WZ_WaterAt (glm::vec3 xAt)
 	t1 = t0 != 0.0f;
 	if (t1)
 	{
-		bi::pointcontents (xAt + glm::vec3(0.0f, 0.0f, 8.0f));
-		t1 = F(OFS_RETURN) == G->MGH_HORDE_SQUAD_CAT_ERROR_;
+		t1 = bi::pointcontents (xAt + glm::vec3(0.0f, 0.0f, 8.0f)) == G->MGH_HORDE_SQUAD_CAT_ERROR_;
 	}
 	return t0 && t1;
 }

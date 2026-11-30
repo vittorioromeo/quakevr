@@ -182,8 +182,7 @@ float VR_SelfShot_Segment (int pl, float xHand, glm::vec3 xFrom, glm::vec3 xTo)
 	v0 = xFrom + ((xTo - xFrom) * f);
 	QSETV(OFS_RETURN, qbi::normalize(xTo - xFrom));
 	v1 = QV(OFS_RETURN);
-	bi::selfhit_info (0.0f);
-	qc::VR_SelfShot_Note(pl, v0, v1, F(OFS_RETURN), xHand);
+	qc::VR_SelfShot_Note(pl, v0, v1, bi::selfhit_info (0.0f), xHand);
 	// return TRUE;
 	return G->TRUE_;
 }

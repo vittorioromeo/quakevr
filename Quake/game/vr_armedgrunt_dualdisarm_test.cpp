@@ -446,8 +446,7 @@ void VR_AGDD_Frame ()
 		// VR_AGT_ClearWeapons();
 		qc::VR_AGT_ClearWeapons();
 		// cvar_set("vr_agrunt_test_kind", ftos(VR_AGDD_Kind(c)));
-		bi::ftos (qc::VR_AGDD_Kind(c));
-		bi::cvar_set (QSTRS(51443, "vr_agrunt_test_kind"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(51443, "vr_agrunt_test_kind"), Str (QI (bi::ftos (qc::VR_AGDD_Kind(c)).bits ())));
 		// vr_agt_grunt = VR_AGT_SpawnPair(VR_AGDD_Wid(c), VR_AGDD_Wid(c), VR_AGDD_Method(c) ? 60 : 200);
 		F(OFS_RETURN) = qc::VR_AGDD_Wid(c);
 		t0 = F(OFS_RETURN);

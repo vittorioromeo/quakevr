@@ -1031,8 +1031,7 @@ float VR_Classic_DropCheck (float, float, float)
 	// self = oldSelf;
 	G->self = game::Ent (oldSelf);
 	// cvar_set("vr_grunt_burst", ftos(burst));
-	bi::ftos (burst);
-	bi::cvar_set (QSTRS(52408, "vr_grunt_burst"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(52408, "vr_grunt_burst"), Str (QI (bi::ftos (burst).bits ())));
 	// VR_Test_Check(clip >= VR_BURST_ROUNDS && clip == VR_GruntGun_ClipSize() && clip == rint(clip / VR_BURST_ROUNDS) * VR_BURST_ROUNDS,
 	t0 = clip >= G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 	if (QI(t0))

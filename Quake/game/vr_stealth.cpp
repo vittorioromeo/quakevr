@@ -865,8 +865,7 @@ void VR_Stealth_Crossed (int m, glm::vec3 xFrom, float xYaw, float xFace, float 
 	F(OFS_RETURN) = qc::VR_Stealth_ViaAfter(E(m)->stl_post_via, xFace, xBack);
 	Ent (m).set (&qfields::stl_post_via, F(OFS_RETURN));
 	// m.stl_post_yaw = anglemod(m.stl_post_yaw + xYaw);
-	bi::anglemod (E(m)->stl_post_yaw + xYaw);
-	Ent (m).set (&qfields::stl_post_yaw, F(OFS_RETURN));
+	Ent (m).set (&qfields::stl_post_yaw, bi::anglemod (E(m)->stl_post_yaw + xYaw));
 	// m.stl_lost_at = VR_Stealth_Carried(m.stl_lost_at, xFrom, to, xYaw);
 	QSETV(OFS_RETURN, qc::VR_Stealth_Carried(E(m)->stl_lost_at, xFrom, to, xYaw));
 	Ent (m).set (&qfields::stl_lost_at, QV(OFS_RETURN));
@@ -960,8 +959,7 @@ void VR_Stealth_ChaseGate (float dist)
 	{
 		// self.ideal_yaw = vectoyaw(VR_AI_Origin(self.enemy) - self.origin);
 		QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(self->enemy.bits ())));
-		bi::vectoyaw (QV(OFS_RETURN) - self->origin);
-		self.set (&qfields::ideal_yaw, F(OFS_RETURN));
+		self.set (&qfields::ideal_yaw, bi::vectoyaw (QV(OFS_RETURN) - self->origin));
 		// ChangeYaw();
 		bi::ChangeYaw ();
 		// return;
@@ -1022,8 +1020,7 @@ int VR_Stealth_MarkerAt (int m, glm::vec3 at)
 	if (QF(t0) || QF(t1))
 	{
 		// m.stl_marker = spawn();
-		bi::spawn ();
-		Ent (m).set (&qfields::stl_marker, Ent (I(OFS_RETURN)));
+		Ent (m).set (&qfields::stl_marker, bi::spawn ());
 		// m.stl_marker.classname = "stl_marker";
 		Ent (E(m)->stl_marker).set (&qfields::classname, game::Str (QSTR(55939, "stl_marker")));
 		// m.stl_marker.owner = m;
@@ -1236,8 +1233,7 @@ void VR_Stealth_GoBack (int m)
 	I(OFS_RETURN) = qc::VR_Stealth_MarkerAt(m, way);
 	Ent (m).set (&qfields::goalentity, Ent (I(OFS_RETURN)));
 	// m.ideal_yaw = vectoyaw(way - m.origin); // (movetogoal keeps stepping its way while it can)
-	bi::vectoyaw (way - E(m)->origin);
-	Ent (m).set (&qfields::ideal_yaw, F(OFS_RETURN));
+	Ent (m).set (&qfields::ideal_yaw, bi::vectoyaw (way - E(m)->origin));
 	// VR_Stealth_Anim(m, TRUE);
 	qc::VR_Stealth_Anim(m, G->TRUE_);
 	// };
@@ -1622,7 +1618,7 @@ void VR_Stealth_ShareThink ()
 	F(OFS_PARM0) = 1.0f;
 	QCPP_BUILTIN(163472, 1, 280); // stealthprofile
 	// VR_Stealth_ShareThinkNow();
-	QCPP_CALL(163473, 0, qct::VR_Stealth_ShareThinkNow);
+	qc::VR_Stealth_ShareThinkNow ();
 	// stealthprofile(0);
 	F(OFS_PARM0) = 0.0f;
 	QCPP_BUILTIN(163475, 1, 280); // stealthprofile
@@ -2627,7 +2623,7 @@ void VR_Stealth_Tick ()
 	F(OFS_PARM0) = 1.0f;
 	QCPP_BUILTIN(164339, 1, 280); // stealthprofile
 	// VR_Stealth_TickNow();
-	QCPP_CALL(164340, 0, qct::VR_Stealth_TickNow);
+	qc::VR_Stealth_TickNow ();
 	// stealthprofile(0);
 	F(OFS_PARM0) = 0.0f;
 	QCPP_BUILTIN(164342, 1, 280); // stealthprofile
@@ -2739,8 +2735,7 @@ void VR_Stealth_ScoutNext (int m)
 	// m.stl_stuck = 0;
 	Ent (m).set (&qfields::stl_stuck, 0.0f);
 	// m.ideal_yaw = vectoyaw(at - m.origin);
-	bi::vectoyaw (at - E(m)->origin);
-	Ent (m).set (&qfields::ideal_yaw, F(OFS_RETURN));
+	Ent (m).set (&qfields::ideal_yaw, bi::vectoyaw (at - E(m)->origin));
 	// VR_Stealth_Anim(m, TRUE);
 	qc::VR_Stealth_Anim(m, G->TRUE_);
 	// if(cvar_hget(cvarh_vr_stealth_debug))
@@ -2919,8 +2914,7 @@ float VR_Stealth_StandNow ()
 	if (self->stl_phase == G->TRUE_)
 	{
 		// self.ideal_yaw = vectoyaw(self.stl_point - self.origin);
-		bi::vectoyaw (self->stl_point - self->origin);
-		self.set (&qfields::ideal_yaw, F(OFS_RETURN));
+		self.set (&qfields::ideal_yaw, bi::vectoyaw (self->stl_point - self->origin));
 		// VR_Stealth_Turn();
 		qc::VR_Stealth_Turn();
 		// if(FacingIdeal() || time - self.stl_phase_time > 2.5)
@@ -3027,8 +3021,7 @@ float VR_Stealth_StandNow ()
 			// self.ideal_yaw = anglemod(self.stl_look_base + (random() - 0.5) * 120);
 			t0 = self->stl_look_base;
 			t2 = QI(qbi::random() - 0.5f);
-			bi::anglemod (t0 + (QF(t2) * 120.0f));
-			self.set (&qfields::ideal_yaw, F(OFS_RETURN));
+			self.set (&qfields::ideal_yaw, bi::anglemod (t0 + (QF(t2) * 120.0f)));
 		}
 		// VR_Stealth_Turn();
 		qc::VR_Stealth_Turn();
@@ -3194,8 +3187,7 @@ float VR_Stealth_WalkNow (float dist)
 		if (!QI(self->stl_stuck))
 		{
 			// self.ideal_yaw = vectoyaw(goal - self.origin);
-			bi::vectoyaw (goal - self->origin);
-			self.set (&qfields::ideal_yaw, F(OFS_RETURN));
+			self.set (&qfields::ideal_yaw, bi::vectoyaw (goal - self->origin));
 		}
 		// float molten = VR_Stealth_Molten(self, to, dist);
 	}
@@ -4937,7 +4929,7 @@ void VR_Stealth_NoiseThink ()
 	F(OFS_PARM0) = 1.0f;
 	QCPP_BUILTIN(166458, 1, 280); // stealthprofile
 	// VR_Stealth_NoiseThinkNow();
-	QCPP_CALL(166459, 0, qct::VR_Stealth_NoiseThinkNow);
+	qc::VR_Stealth_NoiseThinkNow ();
 	// stealthprofile(0);
 	F(OFS_PARM0) = 0.0f;
 	QCPP_BUILTIN(166461, 1, 280); // stealthprofile
@@ -5585,7 +5577,7 @@ void VR_Stealth_PlayerFrame ()
 	F(OFS_PARM0) = 1.0f;
 	QCPP_BUILTIN(167041, 1, 280); // stealthprofile
 	// VR_Stealth_PlayerFrameNow();
-	QCPP_CALL(167042, 0, qct::VR_Stealth_PlayerFrameNow);
+	qc::VR_Stealth_PlayerFrameNow ();
 	// stealthprofile(0);
 	F(OFS_PARM0) = 0.0f;
 	QCPP_BUILTIN(167044, 1, 280); // stealthprofile

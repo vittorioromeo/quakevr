@@ -468,8 +468,7 @@ void AD_WorldTest (float request, int p)
 			cfg = cfg + 1.0f;
 		}
 		// cvar_set("vr_climb_ladders", ftos(ladders));
-		bi::ftos (ladders);
-		bi::cvar_set (QSTRS(51731, "vr_climb_ladders"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(51731, "vr_climb_ladders"), Str (QI (bi::ftos (ladders).bits ())));
 		// p.vrbits0 = bits; p.button2 = 0; ladder.spawnflags = oldflags; p.gravity = oldgrav; p.velocity = '0 0 0';
 		Ent (p).set (&qfields::vrbits0, bits);
 		Ent (p).set (&qfields::button2, 0.0f);

@@ -244,14 +244,11 @@ void VR_AGPT2_End ()
 	// entity p = vr_agt_player;
 	p = G->vr_agt_player.ofs ();
 	// cvar_set("vr_agrunt_parry_chance", ftos(vr_agpt2_chance));
-	bi::ftos (G->vr_agpt2_chance);
-	bi::cvar_set (QSTRS(51303, "vr_agrunt_parry_chance"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51303, "vr_agrunt_parry_chance"), Str (QI (bi::ftos (G->vr_agpt2_chance).bits ())));
 	// cvar_set("vr_agrunt_parry", ftos(vr_agpt2_parry));
-	bi::ftos (G->vr_agpt2_parry);
-	bi::cvar_set (QSTRS(51302, "vr_agrunt_parry"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51302, "vr_agrunt_parry"), Str (QI (bi::ftos (G->vr_agpt2_parry).bits ())));
 	// cvar_set("vr_agrunt_dual_pickup", ftos(vr_agpt2_dual));
-	bi::ftos (G->vr_agpt2_dual);
-	bi::cvar_set (QSTRS(51271, "vr_agrunt_dual_pickup"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51271, "vr_agrunt_dual_pickup"), Str (QI (bi::ftos (G->vr_agpt2_dual).bits ())));
 	// if(vr_agpt2_ogre)
 	if (G->vr_agpt2_ogre)
 	{

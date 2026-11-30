@@ -376,8 +376,7 @@ void MG3_WT_BurstStep ()
 		t0 = E(p)->flags - (float)((int)E(p)->flags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
 		Ent (p).set (&qfields::flags, t0);
 		// cvar_set("vr_weapon_grip_mode", ftos(mg3wt_gripmode));
-		bi::ftos (G->mg3wt_gripmode);
-		bi::cvar_set (QSTRS(53387, "vr_weapon_grip_mode"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(53387, "vr_weapon_grip_mode"), Str (QI (bi::ftos (G->mg3wt_gripmode).bits ())));
 		// VR_Test_VerdictPart("superaxe");
 		qc::VR_Test_VerdictPart(QSTR(61869, "superaxe"));
 		// mg3wt_step = 0;
@@ -877,8 +876,7 @@ void MG3_WT_FaceAxeButton ()
 	// setorigin(p, at);
 	bi::setorigin (Ent (p), at);
 	// p.angles = vectoangles(out * -1);
-	bi::vectoangles (out * -1.0f);
-	Ent (p).set (&qfields::angles, QV(OFS_RETURN));
+	Ent (p).set (&qfields::angles, bi::vectoangles (out * -1.0f));
 	// p.v_angle = p.angles;
 	Ent (p).set (&qfields::v_angle, E(p)->angles);
 	// p.fixangle = TRUE;
@@ -1096,8 +1094,7 @@ void MG3_WT_LaserPickup ()
 	t0 = QI(bi::vtos (E(best)->origin).bits ());
 	F(OFS_RETURN) = qc::VR_Pack_Hipnotic();
 	t1 = F(OFS_RETURN);
-	bi::fileexists (QSTRS(54123, "progs/v_laserg.mdl"));
-	t2 = F(OFS_RETURN);
+	t2 = bi::fileexists (QSTRS(54123, "progs/v_laserg.mdl"));
 	bi::fileexists (QSTRS(56963, "progs/lasrspik.mdl"));
 	bi::dprint (bi::sprintf (QSTRS(61903, "mg3wtest: laser pickup %s (Hipnotic %g), its model %s; v_las..."), t0, t1, E(best)->model.bits (), t2, F(OFS_RETURN)));
 	// entity oldself = self, oldother = other;

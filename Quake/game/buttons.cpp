@@ -1321,8 +1321,7 @@ void func_button ()
 	if (QI(t0))
 	{
 		// self.worldtext = strcat(self.worldtext, "\n(unavailable)");
-		bi::strcat (self->worldtext, QSTRS(56433, "\n(unavailable)"));
-		self.set (&qfields::worldtext, game::Str (I(OFS_RETURN)));
+		self.set (&qfields::worldtext, bi::strcat (self->worldtext, QSTRS(56433, "\n(unavailable)")));
 	}
 	// if(self.sounds == 0)
 	switch (qcpp_case(self->sounds))
@@ -1729,8 +1728,7 @@ void func_worldtext_banner ()
 		return;
 	}
 	// self.t_length = strlen(self.worldtext);
-	bi::strlen (self->worldtext);
-	self.set (&qfields::t_length, F(OFS_RETURN));
+	self.set (&qfields::t_length, bi::strlen (self->worldtext));
 	// self.state = 0; // Current page
 	self.set (&qfields::state, 0.0f);
 	// self.lip = VR_WorldTextUtil_InitializePages(self); // Number of pages
@@ -2031,9 +2029,7 @@ void weapon_axe ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::weapon_axe);
 	// void() weapon_axe = { VR_WeaponClass_Spawn(WID_AXE, 0); };
-	F(OFS_PARM0) = 2.0f;
-	F(OFS_PARM1) = 0.0f;
-	QCPP_CALL(178021, 2, qct::VR_WeaponClass_Spawn);
+	qc::VR_WeaponClass_Spawn (2.0f, 0.0f);
 }
 
 /*QUAKED weapon_knight_sword (0 .5 .8) (-8 -8 -8) (8 8 8) AS_PLACED BY_HANDLE
@@ -2046,9 +2042,7 @@ void weapon_knight_sword ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::weapon_knight_sword);
 	// void() weapon_knight_sword = { VR_WeaponClass_Spawn(WID_SWORD, 0); };
-	F(OFS_PARM0) = 13.0f;
-	F(OFS_PARM1) = 0.0f;
-	QCPP_CALL(178025, 2, qct::VR_WeaponClass_Spawn);
+	qc::VR_WeaponClass_Spawn (13.0f, 0.0f);
 }
 
 /*QUAKED weapon_hknight_sword (0 .5 .8) (-8 -8 -8) (8 8 8) AS_PLACED BY_HANDLE
@@ -2062,9 +2056,7 @@ void weapon_hknight_sword ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::weapon_hknight_sword);
 	// void() weapon_hknight_sword = { VR_WeaponClass_Spawn(WID_SWORD, QVR_WPNFLAG_USE_SECONDARY_AMMO); };
-	F(OFS_PARM0) = 13.0f;
-	F(OFS_PARM1) = G->TRUE_;
-	QCPP_CALL(178029, 2, qct::VR_WeaponClass_Spawn);
+	qc::VR_WeaponClass_Spawn (13.0f, G->TRUE_);
 }
 
 /*QUAKED weapon_dagger (0 .5 .8) (-8 -8 -8) (8 8 8) AS_PLACED BY_HANDLE
@@ -2078,11 +2070,8 @@ void weapon_dagger ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::weapon_dagger);
 	// void() weapon_dagger = { VR_WeaponClass_Spawn(WID_SWORD, VR_ADMelee_Flags(VR_SWORDKIND_DAGGER)); };
-	F(OFS_PARM0) = G->IID_EMPATHY_SHIELDS_;
-	QCPP_CALL(178032, 1, qct::VR_ADMelee_Flags);
-	F(OFS_PARM0) = 13.0f;
-	F(OFS_PARM1) = F(OFS_RETURN);
-	QCPP_CALL(178035, 2, qct::VR_WeaponClass_Spawn);
+	qc::VR_ADMelee_Flags (G->IID_EMPATHY_SHIELDS_);
+	qc::VR_WeaponClass_Spawn (13.0f, F(OFS_RETURN));
 }
 
 /*QUAKED weapon_spear (0 .5 .8) (-8 -8 -8) (8 8 8) AS_PLACED BY_HANDLE
@@ -2097,11 +2086,8 @@ void weapon_spear ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::weapon_spear);
 	// void() weapon_spear = { VR_WeaponClass_Spawn(WID_SWORD, VR_ADMelee_Flags(VR_SWORDKIND_SPEAR)); };
-	F(OFS_PARM0) = G->IID_HORN_OF_CONJURING_;
-	QCPP_CALL(178038, 1, qct::VR_ADMelee_Flags);
-	F(OFS_PARM0) = 13.0f;
-	F(OFS_PARM1) = F(OFS_RETURN);
-	QCPP_CALL(178041, 2, qct::VR_WeaponClass_Spawn);
+	qc::VR_ADMelee_Flags (G->IID_HORN_OF_CONJURING_);
+	qc::VR_WeaponClass_Spawn (13.0f, F(OFS_RETURN));
 }
 
 /*QUAKED weapon_chainsaw (0 .5 .8) (-8 -8 -8) (8 8 8) AS_PLACED BY_HANDLE
@@ -2115,9 +2101,7 @@ void weapon_chainsaw ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::weapon_chainsaw);
 	// void() weapon_chainsaw = { VR_WeaponClass_Spawn(WID_CHAINSAW, 0); };
-	F(OFS_PARM0) = 14.0f;
-	F(OFS_PARM1) = 0.0f;
-	QCPP_CALL(178045, 2, qct::VR_WeaponClass_Spawn);
+	qc::VR_WeaponClass_Spawn (14.0f, 0.0f);
 }
 
 /*QUAKED weapon_gruntgun (0 .5 .8) (-8 -8 -8) (8 8 8) AS_PLACED BY_HANDLE
@@ -2131,9 +2115,7 @@ void weapon_gruntgun ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::weapon_gruntgun);
 	// void() weapon_gruntgun = { VR_WeaponClass_Spawn(WID_GRUNTGUN, 0); };
-	F(OFS_PARM0) = 15.0f;
-	F(OFS_PARM1) = 0.0f;
-	QCPP_CALL(178049, 2, qct::VR_WeaponClass_Spawn);
+	qc::VR_WeaponClass_Spawn (15.0f, 0.0f);
 }
 
 /*QUAKED weapon_enfrifle (0 .5 .8) (-8 -8 -8) (8 8 8) AS_PLACED BY_HANDLE
@@ -2147,9 +2129,7 @@ void weapon_enfrifle ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::weapon_enfrifle);
 	// void() weapon_enfrifle = { VR_WeaponClass_Spawn(WID_ENFRIFLE, 0); };
-	F(OFS_PARM0) = 16.0f;
-	F(OFS_PARM1) = 0.0f;
-	QCPP_CALL(178053, 2, qct::VR_WeaponClass_Spawn);
+	qc::VR_WeaponClass_Spawn (16.0f, 0.0f);
 }
 
 // buttons.qc:986

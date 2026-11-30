@@ -67,11 +67,9 @@ void VR_GFT_End ()
 	const FnFrame frame (fnum::VR_GFT_End);
 	int p;
 	// cvar_set("vr_grenade_catch", ftos(vr_gft_catch)); // (cvars set at once: a localcmd waits behind the run's script)
-	bi::ftos (G->vr_gft_catch);
-	bi::cvar_set (QSTRS(52393, "vr_grenade_catch"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(52393, "vr_grenade_catch"), Str (QI (bi::ftos (G->vr_gft_catch).bits ())));
 	// cvar_set("vr_grenade_countdown", ftos(vr_gft_count));
-	bi::ftos (G->vr_gft_count);
-	bi::cvar_set (QSTRS(52396, "vr_grenade_countdown"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(52396, "vr_grenade_countdown"), Str (QI (bi::ftos (G->vr_gft_count).bits ())));
 	// entity p = VR_Player();
 	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// if(p != world)

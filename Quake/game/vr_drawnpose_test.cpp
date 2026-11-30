@@ -180,8 +180,7 @@ void VR_DPT_Measure (int g_, int what)
 		at = bi::limbpiece (Ent (g_), 0.0f, 20.0f);
 		// wn, src_y, src_x, want, vlen(pk.origin - at), vlen(limbpiece(g, 0, 22) - limbpiece(g, 0, 25))),
 		t0 = qbi::vlen(E(pk)->origin - at);
-		bi::limbpiece (Ent (g_), 0.0f, 22.0f);
-		v0 = QV(OFS_RETURN);
+		v0 = bi::limbpiece (Ent (g_), 0.0f, 22.0f);
 		F(OFS_RETURN) = qbi::vlen(v0 - bi::limbpiece (Ent (g_), 0.0f, 25.0f));
 		bi::sprintf (QSTRS(73893, "%s: pack on chest bone %g as drawn (%g, want %g), its entity..."), wn, src.y, src.x, want, t0, F(OFS_RETURN));
 		// src_x == want && vlen(pk.origin - at) < 3);

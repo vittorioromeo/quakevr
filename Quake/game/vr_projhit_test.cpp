@@ -145,8 +145,7 @@ int VR_ProjTest_Launch (float xKind, glm::vec3 from, glm::vec3 dir)
 	v0 = dir * qbi::max_(speed, qbi::vlen(E(m)->velocity));
 	Ent (m).set (&qfields::velocity, v0);
 	// m.angles = vectoangles(m.velocity);
-	bi::vectoangles (E(m)->velocity);
-	Ent (m).set (&qfields::angles, QV(OFS_RETURN));
+	Ent (m).set (&qfields::angles, bi::vectoangles (E(m)->velocity));
 	// return m;
 	return m;
 }

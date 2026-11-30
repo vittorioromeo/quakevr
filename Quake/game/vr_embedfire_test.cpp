@@ -142,13 +142,11 @@ void VR_EF_Next ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_EF_Next);
 	// VR_EF_Trigger(FALSE);
-	F(OFS_PARM0) = G->cVR_OffHand;
-	QCPP_CALL(309475, 1, qct::VR_EF_Trigger);
+	qc::VR_EF_Trigger (G->cVR_OffHand);
 	// VR_EF_To(0);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(309477, 1, qct::VR_EF_To);
+	qc::VR_EF_To (0.0f);
 	// VR_EH_NextCase();
-	QCPP_CALL(309478, 0, qct::VR_EH_NextCase);
+	qc::VR_EH_NextCase ();
 	// };
 }
 

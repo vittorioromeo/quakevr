@@ -151,8 +151,7 @@ void VR_MeleeArcTest_Start (int p, float request)
 	// setorigin(best, o);
 	bi::setorigin (Ent (best), o);
 	// float yaw = vectoyaw(-1 * d) + (mode == 2 ? 180 : 0);
-	bi::vectoyaw (-1.0f * d);
-	t1 = F(OFS_RETURN);
+	t1 = bi::vectoyaw (-1.0f * d);
 	if (mode == 2.0f)
 	{
 		ternary_77517 = 180.0f;

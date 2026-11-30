@@ -1122,8 +1122,7 @@ void MG1_H_Route (float request)
 						if (G->intermission_running != 0.0f)
 						{
 							// float hadtext = strlen(MG_intermissiontext) + strlen(world.endtext);
-							bi::strlen (G->MG_intermissiontext);
-							t0 = F(OFS_RETURN);
+							t0 = bi::strlen (G->MG_intermissiontext);
 							hadtext = t0 + bi::strlen (E(G->world)->endtext);
 							// ExitIntermission();
 							qc::ExitIntermission();

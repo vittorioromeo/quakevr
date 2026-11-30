@@ -813,7 +813,7 @@ void info_intermission ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::info_intermission);
 	// MG3_RuneRemoved(); // Dawn of the Machine: a view only with so many runes (vr_mg3_defs.qc)
-	QCPP_CALL(179139, 0, qct::MG3_RuneRemoved);
+	qc::MG3_RuneRemoved ();
 	// };
 }
 
@@ -1040,7 +1040,7 @@ void OnSpawnServerBeforeLoad ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::OnSpawnServerBeforeLoad);
 	// VR_CVars_InitAllHandles();
-	QCPP_CALL(179309, 0, qct::VR_CVars_InitAllHandles);
+	qc::VR_CVars_InitAllHandles ();
 	// }
 }
 
@@ -1050,7 +1050,7 @@ void OnSpawnServerAfterLoad ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::OnSpawnServerAfterLoad);
 	// VR_CVars_InitAllHandles();
-	QCPP_CALL(179311, 0, qct::VR_CVars_InitAllHandles);
+	qc::VR_CVars_InitAllHandles ();
 	// }
 }
 
@@ -2590,19 +2590,16 @@ float VR_DMSpotBeside (int spot)
 					}
 					else
 					{
-						bi::pointcontents (p + glm::vec3(0.0f, 0.0f, 22.0f));
-						t0 = F(OFS_RETURN) != G->MGH_HORDE_SQUAD_CAT_ERROR_;
+						t0 = bi::pointcontents (p + glm::vec3(0.0f, 0.0f, 22.0f)) != G->MGH_HORDE_SQUAD_CAT_ERROR_;
 						if (!QI(t0))
 						{
-							bi::pointcontents (p);
-							t2 = F(OFS_RETURN) != G->MGH_HORDE_SQUAD_CAT_ERROR_;
+							t2 = bi::pointcontents (p) != G->MGH_HORDE_SQUAD_CAT_ERROR_;
 						}
 						t0 = t0 || t2;
 						if (!QI(t0))
 						{
 							// pointcontents(p - '0 0 23') != CONTENT_EMPTY)
-							bi::pointcontents (p - glm::vec3(0.0f, 0.0f, 23.0f));
-							t2 = F(OFS_RETURN) != G->MGH_HORDE_SQUAD_CAT_ERROR_;
+							t2 = bi::pointcontents (p - glm::vec3(0.0f, 0.0f, 23.0f)) != G->MGH_HORDE_SQUAD_CAT_ERROR_;
 						}
 						if (t0 || t2)
 						{
@@ -2705,9 +2702,8 @@ int VR_DMBesideSpot (int from)
 		if (t0)
 		{
 			// dprint(sprintf("dm spawn: every start taken; beside one at %s (%.0f units from it)\n", vtos(vr_dm_beside_at),
-			bi::vtos (G->vr_dm_beside_at);
 			// vlen(vr_dm_beside_at - spot.origin)));
-			t0 = QI(F(OFS_RETURN));
+			t0 = QI(bi::vtos (G->vr_dm_beside_at).bits ());
 			F(OFS_RETURN) = qbi::vlen(G->vr_dm_beside_at - E(spot)->origin);
 			bi::dprint (bi::sprintf (QSTRS(56545, "dm spawn: every start taken; beside one at %s (%.0f units fr..."), t0, F(OFS_RETURN)));
 			// return VR_BesideSpotTake(spot);
@@ -3534,7 +3530,7 @@ void info_player_deathmatch ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::info_player_deathmatch);
 	// SpawnRunes();
-	QCPP_CALL(181412, 0, qct::SpawnRunes);
+	qc::SpawnRunes ();
 	// };
 }
 

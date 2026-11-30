@@ -320,8 +320,7 @@ void VR_Limb_WearTestHit (float xTest, int m)
 				// s.velocity = dir * 1000;
 				Ent (s).set (&qfields::velocity, dir * 1000.0f);
 				// s.angles = vectoangles(dir);
-				bi::vectoangles (dir);
-				Ent (s).set (&qfields::angles, QV(OFS_RETURN));
+				Ent (s).set (&qfields::angles, bi::vectoangles (dir));
 				// s.think = SUB_Remove;
 				Ent (s).set (&qfields::think, G->SUB_Remove);
 				// s.nextthink = time + 0.1;
@@ -494,8 +493,7 @@ void VR_Limb_WearTestEvery (int m)
 			t1 = piece > 0.0f;
 			if (QI(t1))
 			{
-				bi::ragdolllimbs (Ent (m), 0.0f);
-				t2 = F(OFS_RETURN);
+				t2 = bi::ragdolllimbs (Ent (m), 0.0f);
 				t2 = (float)((int)t2 & (int)qc::VR_AgArmor_Bit(piece));
 				t2 = !t2;
 			}

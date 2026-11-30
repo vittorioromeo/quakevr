@@ -910,11 +910,9 @@ void VR_AGIT_Ledge ()
 			// VR_AGPT_Clear();
 			qc::VR_AGPT_Clear();
 			// cvar_set("vr_knockdown_ledge", ftos(vr_agit_lkeep1));
-			bi::ftos (G->vr_agit_lkeep1);
-			bi::cvar_set (QSTRS(52577, "vr_knockdown_ledge"), Str (QI (F(OFS_RETURN))));
+			bi::cvar_set (QSTRS(52577, "vr_knockdown_ledge"), Str (QI (bi::ftos (G->vr_agit_lkeep1).bits ())));
 			// cvar_set("vr_knockdown_chance", ftos(vr_agit_lkeep2));
-			bi::ftos (G->vr_agit_lkeep2);
-			bi::cvar_set (QSTRS(52554, "vr_knockdown_chance"), Str (QI (F(OFS_RETURN))));
+			bi::cvar_set (QSTRS(52554, "vr_knockdown_chance"), Str (QI (bi::ftos (G->vr_agit_lkeep2).bits ())));
 			// p.flags = p.flags - (p.flags & FL_NOTARGET);
 			t0 = E(p)->flags - (float)((int)E(p)->flags & (int)G->VR_HANDGUARD_MAIN_);
 			Ent (p).set (&qfields::flags, t0);
@@ -977,8 +975,7 @@ void VR_AGIT_Frame ()
 			// vr_agit_keep_impact = cvar_hget(cvarh_vr_agrunt_fall_keep_impact);
 			G->vr_agit_keep_impact = qbi::cvar_hget(G->cvarh_vr_agrunt_fall_keep_impact);
 			// cvar_set("vr_agrunt_fall_keep_impact", ftos(VR_AGIT_IMPACT));
-			bi::ftos (G->VR_AGIT_IMPACT_);
-			bi::cvar_set (QSTRS(51279, "vr_agrunt_fall_keep_impact"), Str (QI (F(OFS_RETURN))));
+			bi::cvar_set (QSTRS(51279, "vr_agrunt_fall_keep_impact"), Str (QI (bi::ftos (G->VR_AGIT_IMPACT_).bits ())));
 			// if(cvar_hget(cvarh_scratch1) > 0)
 			t0 = qbi::cvar_hget(G->cvarh_scratch1) > 0.0f;
 			if (QI(t0))
@@ -1454,9 +1451,8 @@ void VR_AGIT_Frame ()
 		{
 			ternary_77532 = QSTR(53425, "");
 		}
-		bi::strcat (Str (QI (t1)), Str (ternary_77532));
 		// t < VR_AGIT_GIVEUP && dropped == wants && hard == wants && ((c != VR_AGIT_SWING && c != VR_AGIT_BANG) || vr_agit_held));
-		t1 = F(OFS_RETURN);
+		t1 = bi::strcat (Str (QI (t1)), Str (ternary_77532)).bits ();
 		t0 = (t < G->AID_LAVA_NAILS_) && (dropped == wants);
 		t6 = hard == wants;
 		t0 = t0 && t6;
@@ -1508,11 +1504,9 @@ void VR_AGIT_Frame ()
 		// VR_AGPT_EmptyHand(p);
 		qc::VR_AGPT_EmptyHand(p);
 		// cvar_set("vr_agrunt_disarm_yank", ftos(vr_agit_keep_yank));
-		bi::ftos (G->vr_agit_keep_yank);
-		bi::cvar_set (QSTRS(51267, "vr_agrunt_disarm_yank"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(51267, "vr_agrunt_disarm_yank"), Str (QI (bi::ftos (G->vr_agit_keep_yank).bits ())));
 		// cvar_set("vr_agrunt_fall_keep_impact", ftos(vr_agit_keep_impact));
-		bi::ftos (G->vr_agit_keep_impact);
-		bi::cvar_set (QSTRS(51279, "vr_agrunt_fall_keep_impact"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(51279, "vr_agrunt_fall_keep_impact"), Str (QI (bi::ftos (G->vr_agit_keep_impact).bits ())));
 		// cvar_set("vr_mock_hand_glide", "0");
 		bi::cvar_set (QSTRS(73532, "vr_mock_hand_glide"), QSTRS(53525, "0"));
 		// setorigin(p, vr_agit_home);

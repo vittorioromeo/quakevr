@@ -686,8 +686,7 @@ void VR_AGX_End ()
 	// setorigin(vr_agt_player, vr_agx_start);
 	bi::setorigin (G->vr_agt_player, G->vr_agx_start);
 	// cvar_set("vr_agrunt_aim_exposed", ftos(vr_agx_keep));
-	bi::ftos (G->vr_agx_keep);
-	bi::cvar_set (QSTRS(51225, "vr_agrunt_aim_exposed"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51225, "vr_agrunt_aim_exposed"), Str (QI (bi::ftos (G->vr_agx_keep).bits ())));
 	// vr_agx_tr_n / max(0.1, vr_agx_tr_secs), vr_agx_tr_n, vr_agx_tr_secs));
 	F(OFS_RETURN) = qbi::max_(0.100000001f, G->vr_agx_tr_secs);
 	qc::VR_AGT_Print(QI(bi::sprintf (QSTRS(73951, "expose: the looks' traces %.1f a second per armed grunt (%g ..."), G->vr_agx_tr_n / F(OFS_RETURN), G->vr_agx_tr_n, G->vr_agx_tr_secs).bits ()));
@@ -819,8 +818,7 @@ void VR_AGX_Frame ()
 			return;
 		}
 		// cvar_set("vr_agrunt_aim_exposed", ftos(vr_agx_mode));
-		bi::ftos (G->vr_agx_mode);
-		bi::cvar_set (QSTRS(51225, "vr_agrunt_aim_exposed"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(51225, "vr_agrunt_aim_exposed"), Str (QI (bi::ftos (G->vr_agx_mode).bits ())));
 		// vr_agt_grunt = VR_AGT_Spawn(VR_AGX_Wid(vr_agx_w), 300);
 		G->vr_agt_grunt = Ent (qc::VR_AGT_Spawn(qc::VR_AGX_Wid(G->vr_agx_w), 300.0f));
 		// g = vr_agt_grunt;

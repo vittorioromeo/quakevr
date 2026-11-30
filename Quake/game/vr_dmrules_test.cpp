@@ -281,20 +281,16 @@ void VR_DMT_End ()
 	if (QI(t0))
 	{
 		// cvar_set("vr_bot_dual_wield", ftos(vr_dmt_dual));
-		bi::ftos (G->vr_dmt_dual);
-		bi::cvar_set (QSTRS(51621, "vr_bot_dual_wield"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(51621, "vr_bot_dual_wield"), Str (QI (bi::ftos (G->vr_dmt_dual).bits ())));
 		// vr_dmt_dual_set = FALSE;
 		G->vr_dmt_dual_set = G->cVR_OffHand;
 	}
 	// cvar_set("vr_player_disarm_chance", ftos(vr_dmt_chance));
-	bi::ftos (G->vr_dmt_chance);
-	bi::cvar_set (QSTRS(52782, "vr_player_disarm_chance"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(52782, "vr_player_disarm_chance"), Str (QI (bi::ftos (G->vr_dmt_chance).bits ())));
 	// cvar_set("vr_player_disarm", ftos(vr_dmt_pve));
-	bi::ftos (G->vr_dmt_pve);
-	bi::cvar_set (QSTRS(52781, "vr_player_disarm"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(52781, "vr_player_disarm"), Str (QI (bi::ftos (G->vr_dmt_pve).bits ())));
 	// cvar_set("vr_player_disarm_pvp", ftos(vr_dmt_pvp));
-	bi::ftos (G->vr_dmt_pvp);
-	bi::cvar_set (QSTRS(52787, "vr_player_disarm_pvp"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(52787, "vr_player_disarm_pvp"), Str (QI (bi::ftos (G->vr_dmt_pvp).bits ())));
 	// deathmatch = vr_dmt_dm;
 	G->deathmatch = G->vr_dmt_dm;
 	// vr_dml_test_off = FALSE;
@@ -822,8 +818,7 @@ void VR_DMT_Run (float ask)
 		// VR_Test_Check(vr_pd_hits == vr_dmt_hits0, "PvP off: the human's shot across the bot's weapon does nothing");
 		qc::VR_Test_Check(float(G->vr_pd_hits == G->vr_dmt_hits0), QSTR(72068, "PvP off: the human's shot across the bot's weapon does nothi..."));
 		// cvar_set("vr_player_disarm_pvp", ftos(vr_dmt_pvp));
-		bi::ftos (G->vr_dmt_pvp);
-		bi::cvar_set (QSTRS(52787, "vr_player_disarm_pvp"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(52787, "vr_player_disarm_pvp"), Str (QI (bi::ftos (G->vr_dmt_pvp).bits ())));
 		// if(!vr_dmt_foe)
 		if (!G->vr_dmt_foe)
 		{
@@ -845,8 +840,7 @@ void VR_DMT_Run (float ask)
 		// VR_Test_Check(vr_pd_hits > vr_dmt_hits0, "PvE on: a monster's shot across it counts");
 		qc::VR_Test_Check(float(G->vr_pd_hits > G->vr_dmt_hits0), QSTR(72071, "PvE on: a monster's shot across it counts"));
 		// cvar_set("vr_player_disarm", ftos(vr_dmt_pve));
-		bi::ftos (G->vr_dmt_pve);
-		bi::cvar_set (QSTRS(52781, "vr_player_disarm"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(52781, "vr_player_disarm"), Str (QI (bi::ftos (G->vr_dmt_pve).bits ())));
 		// VR_DMT_To(6, 2);
 		qc::VR_DMT_To(6.0f, 2.0f);
 		// return;
@@ -924,8 +918,7 @@ void VR_DMT_Run (float ask)
 		// bot.velocity = '0 0 0';
 		Ent (bot).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		// bot.v_angle = bot.angles = vectoangles(vr_dmt_human.origin - vr_dmt_spot);
-		bi::vectoangles (E(G->vr_dmt_human)->origin - G->vr_dmt_spot);
-		Ent (bot).set (&qfields::angles, QV(OFS_RETURN));
+		Ent (bot).set (&qfields::angles, bi::vectoangles (E(G->vr_dmt_human)->origin - G->vr_dmt_spot));
 		Ent (bot).set (&qfields::v_angle, QV(OFS_RETURN));
 		// bot.fixangle = TRUE;
 		Ent (bot).set (&qfields::fixangle, G->TRUE_);
@@ -1120,8 +1113,7 @@ void VR_DMT_HoldBot ()
 	// bot.velocity = '0 0 0';
 	Ent (bot).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// bot.v_angle = bot.angles = vectoangles(vr_dmt_human.origin - vr_dmt_spot);
-	bi::vectoangles (E(G->vr_dmt_human)->origin - G->vr_dmt_spot);
-	Ent (bot).set (&qfields::angles, QV(OFS_RETURN));
+	Ent (bot).set (&qfields::angles, bi::vectoangles (E(G->vr_dmt_human)->origin - G->vr_dmt_spot));
 	Ent (bot).set (&qfields::v_angle, QV(OFS_RETURN));
 	// bot.fixangle = TRUE;
 	Ent (bot).set (&qfields::fixangle, G->TRUE_);
@@ -2428,11 +2420,9 @@ void VR_DMT_Loose (float ask)
 		bi::sprintf (QSTRS(72107, "... the weapons going soonest go first (%g gone), the 2 youn..."), G->vr_dml_weapons_gone - G->vr_dmt_wgone, weapons);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// cvar_set("vr_dm_gibs_max", ftos(vr_dmt_gmax));
-		bi::ftos (G->vr_dmt_gmax);
-		bi::cvar_set (QSTRS(51902, "vr_dm_gibs_max"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(51902, "vr_dm_gibs_max"), Str (QI (bi::ftos (G->vr_dmt_gmax).bits ())));
 		// cvar_set("vr_dm_weapons_max", ftos(vr_dmt_wmax));
-		bi::ftos (G->vr_dmt_wmax);
-		bi::cvar_set (QSTRS(51908, "vr_dm_weapons_max"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(51908, "vr_dm_weapons_max"), Str (QI (bi::ftos (G->vr_dmt_wmax).bits ())));
 		// VR_DMT_End();
 		qc::VR_DMT_End();
 		// return;
@@ -2490,8 +2480,7 @@ void VR_DMT_Loose (float ask)
 		t0 = (t0 && t1) && qbi::vlen(at - E(G->vr_dmt_human)->origin) >= 64.0f;
 		// vr_dmt_human.origin), vtos(at)));
 		t1 = qbi::vlen(at - E(G->vr_dmt_human)->origin);
-		bi::vtos (at);
-		bi::sprintf (QSTRS(72109, "every start taken: the bot respawned beside it, %.0f units f..."), far_, t1, F(OFS_RETURN));
+		bi::sprintf (QSTRS(72109, "every start taken: the bot respawned beside it, %.0f units f..."), far_, t1, bi::vtos (at).bits ());
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// VR_DMT_To(51, 36); // (0.5 s: the spawn's teledeath lasts 0.2 s)
 		qc::VR_DMT_To(51.0f, 36.0f);
@@ -2641,8 +2630,7 @@ void VR_DMT_HoldPair ()
 		// b.velocity = '0 0 0';
 		Ent (b).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		// b.v_angle = b.angles = vectoangles(o.origin - b.origin);
-		bi::vectoangles (E(o)->origin - E(b)->origin);
-		Ent (b).set (&qfields::angles, QV(OFS_RETURN));
+		Ent (b).set (&qfields::angles, bi::vectoangles (E(o)->origin - E(b)->origin));
 		Ent (b).set (&qfields::v_angle, QV(OFS_RETURN));
 		// b.fixangle = TRUE;
 		Ent (b).set (&qfields::fixangle, G->TRUE_);
@@ -2794,8 +2782,7 @@ void VR_DMT_Bots (float ask)
 		if (!QI(ok))
 		{
 			// cvar_set("vr_bot_parry_chance", ftos(vr_dmt_pchance));
-			bi::ftos (G->vr_dmt_pchance);
-			bi::cvar_set (QSTRS(51627, "vr_bot_parry_chance"), Str (QI (F(OFS_RETURN))));
+			bi::cvar_set (QSTRS(51627, "vr_bot_parry_chance"), Str (QI (bi::ftos (G->vr_dmt_pchance).bits ())));
 			// VR_DMT_End();
 			qc::VR_DMT_End();
 			// return;
@@ -2940,8 +2927,7 @@ void VR_DMT_Bots (float ask)
 		bi::sprintf (QSTRS(72117, "its parry chance 0: no guard, the blow lands (%s)"), got);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// cvar_set("vr_bot_parry_chance", ftos(vr_dmt_pchance));
-		bi::ftos (G->vr_dmt_pchance);
-		bi::cvar_set (QSTRS(51627, "vr_bot_parry_chance"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(51627, "vr_bot_parry_chance"), Str (QI (bi::ftos (G->vr_dmt_pchance).bits ())));
 		// vr_dmt_human.health = 100;
 		Ent (G->vr_dmt_human).set (&qfields::health, 100.0f);
 		// VR_DMT_End();
@@ -2956,8 +2942,7 @@ void VR_DMT_Bots (float ask)
 	// bot.velocity = '0 0 0';
 	Ent (bot).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// bot.v_angle = bot.angles = vectoangles(vr_dmt_human.origin - vr_dmt_spot);
-	bi::vectoangles (E(G->vr_dmt_human)->origin - G->vr_dmt_spot);
-	Ent (bot).set (&qfields::angles, QV(OFS_RETURN));
+	Ent (bot).set (&qfields::angles, bi::vectoangles (E(G->vr_dmt_human)->origin - G->vr_dmt_spot));
 	Ent (bot).set (&qfields::v_angle, QV(OFS_RETURN));
 	// bot.fixangle = TRUE;
 	Ent (bot).set (&qfields::fixangle, G->TRUE_);
@@ -3186,8 +3171,7 @@ void VR_DMT_Coop (float ask)
 			t0 = G->trace_fraction == 1.0f;
 			if (QI(t0))
 			{
-				bi::pointcontents (at);
-				t1 = F(OFS_RETURN) == G->MGH_HORDE_SQUAD_CAT_ERROR_;
+				t1 = bi::pointcontents (at) == G->MGH_HORDE_SQUAD_CAT_ERROR_;
 			}
 			if (t0 && t1)
 			{

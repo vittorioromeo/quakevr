@@ -297,37 +297,37 @@ void VR_World_Precache ()
 	I(OFS_PARM0) = QSTR(53586, "progs/v_spear.mdl");
 	QCPP_BUILTIN(339539, 1, 19); // precache_model
 	// VR_Chainsaw_Precache(); // VR: the ogres' chainsaw (vr_chainsaw.qc)
-	QCPP_CALL(339540, 0, qct::VR_Chainsaw_Precache);
+	qc::VR_Chainsaw_Precache ();
 	// VR_Crowbar_Precache(); // VR: the crowbar (vr_crowbar.qc)
-	QCPP_CALL(339541, 0, qct::VR_Crowbar_Precache);
+	qc::VR_Crowbar_Precache ();
 	// VR_Toolgun_Precache(); // VR: the toolgun (vr_toolgun.qc)
-	QCPP_CALL(339542, 0, qct::VR_Toolgun_Precache);
+	qc::VR_Toolgun_Precache ();
 	// VR_NailPistol_Precache(); // VR: the nail pistol (vr_nailpistol.qc)
-	QCPP_CALL(339543, 0, qct::VR_NailPistol_Precache);
+	qc::VR_NailPistol_Precache ();
 	// VR_FlareGun_Precache(); // VR: the flare gun (vr_flaregun.qc)
-	QCPP_CALL(339544, 0, qct::VR_FlareGun_Precache);
+	qc::VR_FlareGun_Precache ();
 	// VR_Revolver_Precache(); // VR: the heavy revolver (vr_revolver.qc)
-	QCPP_CALL(339545, 0, qct::VR_Revolver_Precache);
+	qc::VR_Revolver_Precache ();
 	// VR_MG3_Weapons_Precache(); // VR: Dawn of the Machine's weapons, when its data is there (vr_mg3_weapons.qc)
-	QCPP_CALL(339546, 0, qct::VR_MG3_Weapons_Precache);
+	qc::VR_MG3_Weapons_Precache ();
 	// VR_EnemyGuns_Precache(); // VR: the grunts' shotguns and the enforcers' laser rifles (vr_enemyguns.qc)
-	QCPP_CALL(339547, 0, qct::VR_EnemyGuns_Precache);
+	qc::VR_EnemyGuns_Precache ();
 	// VR_Debris_Precache(); // VR: rocks and bricks lying about (vr_debris.qc)
-	QCPP_CALL(339548, 0, qct::VR_Debris_Precache);
+	qc::VR_Debris_Precache ();
 	// VR_Bayonet_Precache(); // VR: the bayonet (vr_bayonet.qc: a prop on its own; the shotguns' attachment)
-	QCPP_CALL(339549, 0, qct::VR_Bayonet_Precache);
+	qc::VR_Bayonet_Precache ();
 	// VR_SmallGib_Precache(); // VR: small gibs' squishes (vr_smallgibs.qc)
-	QCPP_CALL(339550, 0, qct::VR_SmallGib_Precache);
+	qc::VR_SmallGib_Precache ();
 	// VR_Crates_Precache(); // VR: wooden crates (vr_crates.qc)
-	QCPP_CALL(339551, 0, qct::VR_Crates_Precache);
+	qc::VR_Crates_Precache ();
 	// VR_Reload_Precache(); // VR: immersive reloading's shells and sounds (vr_reload.qc)
-	QCPP_CALL(339552, 0, qct::VR_Reload_Precache);
+	qc::VR_Reload_Precache ();
 	// VR_AGR_Precache(); // VR: armed humanoid replacements' bodies and weapons, when on (vr_armedrepl.qc)
-	QCPP_CALL(339553, 0, qct::VR_AGR_Precache);
+	qc::VR_AGR_Precache ();
 	// VR_AGR_PrecacheArmour(); // VR: the armed kinds' armour debris models and break sounds (vr_armedrepl.qc)
-	QCPP_CALL(339554, 0, qct::VR_AGR_PrecacheArmour);
+	qc::VR_AGR_PrecacheArmour ();
 	// VR_PP_Precache(); // VR: and the player's (vr_playerplates.qc)
-	QCPP_CALL(339555, 0, qct::VR_PP_Precache);
+	qc::VR_PP_Precache ();
 	// };
 }
 
@@ -730,7 +730,7 @@ void StartFrame ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::StartFrame);
 	// BotFrame();
-	QCPP_CALL(339917, 0, qct::BotFrame);
+	qc::BotFrame ();
 	// teamplay = cvar_hget(cvarh_teamplay);
 	F(OFS_PARM0) = G->cvarh_teamplay;
 	QCPP_BUILTIN(339919, 1, 241); // cvar_hget
@@ -740,84 +740,84 @@ void StartFrame ()
 	QCPP_BUILTIN(339922, 1, 241); // cvar_hget
 	G->skill = F(OFS_RETURN);
 	// VR_CVars_Frame();
-	QCPP_CALL(339924, 0, qct::VR_CVars_Frame);
+	qc::VR_CVars_Frame ();
 	// VR_Stealth_Frame(); // QVR: the stealth AI switched off: the monsters back to Quake's AI (vr_stealth.qc)
-	QCPP_CALL(339925, 0, qct::VR_Stealth_Frame);
+	qc::VR_Stealth_Frame ();
 	// VR_MeleeArc_ShowFrame(); // QVR: Show Melee Arcs: the arcs and reaches the engine draws (fight.qc)
-	QCPP_CALL(339926, 0, qct::VR_MeleeArc_ShowFrame);
+	qc::VR_MeleeArc_ShowFrame ();
 	// VR_DV_Frame(); // QVR: Show Disarm Volumes: the armed humanoids' disarm volumes the engine draws (vr_disarmviz.qc)
-	QCPP_CALL(339927, 0, qct::VR_DV_Frame);
+	qc::VR_DV_Frame ();
 	// VR_AimCone_ShowFrame(); // QVR: Show Aim Cones: the ranged monsters' cones the engine draws (vr_aimcone.qc)
-	QCPP_CALL(339928, 0, qct::VR_AimCone_ShowFrame);
+	qc::VR_AimCone_ShowFrame ();
 	// VR_Tutorial_Frame(); // QVR: Debug's Go to a Lesson (vrtutorial only: vr_tutorial.qc)
-	QCPP_CALL(339929, 0, qct::VR_Tutorial_Frame);
+	qc::VR_Tutorial_Frame ();
 	// VR_Trailer_Frame(); // QVR: the trailer scene's reset and log (vrtrailer only: vr_trailer.qc)
-	QCPP_CALL(339930, 0, qct::VR_Trailer_Frame);
+	qc::VR_Trailer_Frame ();
 	// MG_WorldFrame();
-	QCPP_CALL(339931, 0, qct::MG_WorldFrame);
+	qc::MG_WorldFrame ();
 	// VR_AGR_Frame(); // QVR: armed humanoid replacements' loadouts, once a player is in (vr_armedrepl.qc)
-	QCPP_CALL(339932, 0, qct::VR_AGR_Frame);
+	qc::VR_AGR_Frame ();
 	// VR_ARENA_Frame(); // QVR: Survival Arena: the players down to their fists, once its clients are in (vr_arena.qc)
-	QCPP_CALL(339933, 0, qct::VR_ARENA_Frame);
+	qc::VR_ARENA_Frame ();
 	// VR_GoreTrim_Frame(); // QVR: settled gibs, heads and limbs past Most Settled Gore, the farthest first (vr_dmloose.qc, qtune)
-	QCPP_CALL(339934, 0, qct::VR_GoreTrim_Frame);
+	qc::VR_GoreTrim_Frame ();
 	// VR_DMLoose_Frame(); // QVR: deathmatch's loose gibs and dropped weapons capped, the oldest first (vr_dmloose.qc, B13b)
-	QCPP_CALL(339935, 0, qct::VR_DMLoose_Frame);
+	qc::VR_DMLoose_Frame ();
 	// MGH_PowerupFrame();
-	QCPP_CALL(339936, 0, qct::MGH_PowerupFrame);
+	qc::MGH_PowerupFrame ();
 	// MG3_Frame();
-	QCPP_CALL(339937, 0, qct::MG3_Frame);
+	qc::MG3_Frame ();
 	// AD_Frame(); // AD support: AD's frame in an AD map (vr_ad_bridge.qc)
-	QCPP_CALL(339938, 0, qct::AD_Frame);
+	qc::AD_Frame ();
 	// CU_Frame(); // Copper's frame in a Copper map (vr_copper_bridge.qc)
-	QCPP_CALL(339939, 0, qct::CU_Frame);
+	qc::CU_Frame ();
 	// VR_FuelTank_Frame(); // AD support: the fuelled guns lying about have their tanks (vr_ad_enemyguns.qc)
-	QCPP_CALL(339940, 0, qct::VR_FuelTank_Frame);
+	qc::VR_FuelTank_Frame ();
 	// VR_FlailHead_Frame(); // AD support: the flails lying about have their heads (vr_ad_melee.qc)
-	QCPP_CALL(339941, 0, qct::VR_FlailHead_Frame);
+	qc::VR_FlailHead_Frame ();
 	// VR_Quoth_Frame(); // Quoth support: an entity's second name (targetname2) made, once a map (vr_quoth.qc)
-	QCPP_CALL(339942, 0, qct::VR_Quoth_Frame);
+	qc::VR_Quoth_Frame ();
 	// VR_MG3_Weapons_Frame(); // the Super Axe's glow and chain (vr_mg3_weapons.qc)
-	QCPP_CALL(339943, 0, qct::VR_MG3_Weapons_Frame);
+	qc::VR_MG3_Weapons_Frame ();
 	// VR_DeadAnim_TestFrame(); // VR: vr_deadanim_test (vr_deadanim.qc)
-	QCPP_CALL(339944, 0, qct::VR_DeadAnim_TestFrame);
+	qc::VR_DeadAnim_TestFrame ();
 	// VR_DeadAnim_Frame(); // VR: dead monsters animating again, logged (vr_debug_deadanim, vr_deadanim.qc)
-	QCPP_CALL(339945, 0, qct::VR_DeadAnim_Frame);
+	qc::VR_DeadAnim_Frame ();
 	// VR_Liquids_Frame(); // VR: monsters in slime and lava burn (vr_liquids.qc)
-	QCPP_CALL(339946, 0, qct::VR_Liquids_Frame);
+	qc::VR_Liquids_Frame ();
 	// VR_Buzzsaw_Frame(); // QVR: Rogue's buzzsaws cut the ragdolls in their blades (rogue_buzzsaw.qc)
-	QCPP_CALL(339947, 0, qct::VR_Buzzsaw_Frame);
+	qc::VR_Buzzsaw_Frame ();
 	// VR_Wounds_Frame(); // VR: wet up to where the liquid comes (vr_wounds.qc)
-	QCPP_CALL(339948, 0, qct::VR_Wounds_Frame);
+	qc::VR_Wounds_Frame ();
 	// VR_Crates_Frame(); // VR: at a new map's first frame, its crates (vr_crates.qc; before the rocks and bricks: they keep clear)
-	QCPP_CALL(339949, 0, qct::VR_Crates_Frame);
+	qc::VR_Crates_Frame ();
 	// VR_Debris_Frame(); // VR: at a new map's first frame, its rocks and bricks (vr_debris.qc)
-	QCPP_CALL(339950, 0, qct::VR_Debris_Frame);
+	qc::VR_Debris_Frame ();
 	// VR_Reload_PropsFrame(); // VR: guns lying about load as held ones do (vr_reload.qc)
-	QCPP_CALL(339951, 0, qct::VR_Reload_PropsFrame);
+	qc::VR_Reload_PropsFrame ();
 	// VR_KdTrig_Frame(); // VR: the situational knockdowns' tests (vr_kdtrig_test; vr_kdtrig.qc)
-	QCPP_CALL(339952, 0, qct::VR_KdTrig_Frame);
+	qc::VR_KdTrig_Frame ();
 	// VR_Guard_Frame(); // VR: monsters guard their heads from a hand swung at them (vr_ragdoll_active_guard, vr_hitreact.qc)
-	QCPP_CALL(339953, 0, qct::VR_Guard_Frame);
+	qc::VR_Guard_Frame ();
 	// VR_Burn_MapFrame(); // VR: visible mapper flames burn tracked hands/body (vr_burning.qc)
-	QCPP_CALL(339954, 0, qct::VR_Burn_MapFrame);
+	qc::VR_Burn_MapFrame ();
 	// VR_Burn_NailFrame(); // VR: nails through a torch's flame become lava nails (vr_burning.qc)
-	QCPP_CALL(339955, 0, qct::VR_Burn_NailFrame);
+	qc::VR_Burn_NailFrame ();
 	// VR_Burn_LavaFrame(); // VR: wood in lava catches fire (vr_burning.qc)
-	QCPP_CALL(339956, 0, qct::VR_Burn_LavaFrame);
+	qc::VR_Burn_LavaFrame ();
 	// VR_Burn_MapBodiesFrame(); // VR: monsters and bodies touching the map's flames catch fire (vr_burning.qc)
-	QCPP_CALL(339957, 0, qct::VR_Burn_MapBodiesFrame);
+	qc::VR_Burn_MapBodiesFrame ();
 	// VR_Burn_LavaNailsWater(); // VR: lava nails going into water are put out (vr_burning.qc)
-	QCPP_CALL(339958, 0, qct::VR_Burn_LavaNailsWater);
+	qc::VR_Burn_LavaNailsWater ();
 	// VR_Grapple_WorldFrame(); // VR: the grappling hooks whose guns lie about (vr_grapple.qc)
-	QCPP_CALL(339959, 0, qct::VR_Grapple_WorldFrame);
+	qc::VR_Grapple_WorldFrame ();
 	// VR_Throw_SelfFrame(); // VR: things you threw hurt you once vr_throw_self_grace is over (vr_carry.qc)
-	QCPP_CALL(339960, 0, qct::VR_Throw_SelfFrame);
+	qc::VR_Throw_SelfFrame ();
 	// VR_Decap_DebugFrame(); // VR: Debug > Show Hit Zones (vr_decap.qc; hitzones: was only in the tests' frame, never shipped)
-	QCPP_CALL(339961, 0, qct::VR_Decap_DebugFrame);
+	qc::VR_Decap_DebugFrame ();
 #ifdef QVR_TESTS
 	// VR_TestsFrame(); // the tests' frames, once each (vr_testutil.qc)
-	QCPP_CALL(339962, 0, qct::VR_TestsFrame);
+	qc::VR_TestsFrame ();
 #endif
 	// framecount = framecount + 1;
 	G->framecount = G->framecount + 1.0f;
@@ -848,14 +848,12 @@ void InitBodyQue ()
 	Ent (E(G->bodyque_head)->owner).set (&qfields::classname, game::Str (QSTR(57280, "bodyque")));
 	// bodyque_head.owner.owner = spawn();
 	t0 = E(G->bodyque_head)->owner.ofs ();
-	bi::spawn ();
-	Ent (t0).set (&qfields::owner, Ent (I(OFS_RETURN)));
+	Ent (t0).set (&qfields::owner, bi::spawn ());
 	// bodyque_head.owner.owner.classname = "bodyque";
 	Ent (E(E(G->bodyque_head)->owner)->owner).set (&qfields::classname, game::Str (QSTR(57280, "bodyque")));
 	// bodyque_head.owner.owner.owner = spawn();
 	t0 = E(E(G->bodyque_head)->owner)->owner.ofs ();
-	bi::spawn ();
-	Ent (t0).set (&qfields::owner, Ent (I(OFS_RETURN)));
+	Ent (t0).set (&qfields::owner, bi::spawn ());
 	// bodyque_head.owner.owner.owner.classname = "bodyque";
 	Ent (E(E(E(G->bodyque_head)->owner)->owner)->owner).set (&qfields::classname, game::Str (QSTR(57280, "bodyque")));
 	// bodyque_head.owner.owner.owner.owner = bodyque_head;

@@ -102,9 +102,7 @@ void VR_FA_Begin ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FA_Begin);
 	// VR_Test_BeginFlags("floataxe", VR_TEST_LOUD);
-	I(OFS_PARM0) = QSTR(60400, "floataxe");
-	F(OFS_PARM1) = G->TRUE_;
-	QCPP_CALL(320384, 2, qct::VR_Test_BeginFlags);
+	qc::VR_Test_BeginFlags (QSTR(60400, "floataxe"), G->TRUE_);
 	// vr_eh_home = VR_Player().origin;
 	I(OFS_PARM0) = G->world.ofs ();
 	I(OFS_PARM1) = fld::classname;
@@ -122,8 +120,7 @@ void VR_FA_Begin ()
 	// vr_et_case = 0;
 	G->vr_et_case = 0.0f;
 	// VR_ET_To(0);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(320397, 1, qct::VR_ET_To);
+	qc::VR_ET_To (0.0f);
 	// };
 }
 
@@ -343,8 +340,7 @@ void VR_FA_Frame ()
 			if (!QI(t0))
 			{
 				// cvar_set("vr_decap_thrown", ftos(vr_fa_keepcut));
-				bi::ftos (G->vr_fa_keepcut);
-				bi::cvar_set (QSTRS(51873, "vr_decap_thrown"), Str (QI (F(OFS_RETURN))));
+				bi::cvar_set (QSTRS(51873, "vr_decap_thrown"), Str (QI (bi::ftos (G->vr_fa_keepcut).bits ())));
 				// float inIt = VR_AxeStick_InMonster(w) && w.vr_stick_ent == m;
 				t0 = qc::VR_AxeStick_InMonster(w);
 				t2 = t0 != 0.0f;

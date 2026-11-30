@@ -100,8 +100,7 @@ void eel_pitch_change ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::eel_pitch_change);
 	// if(pointcontents(self.origin) != CONTENT_WATER)
-	bi::pointcontents (E(G->self)->origin);
-	if (F(OFS_RETURN) != G->CONTENT_WATER_)
+	if (bi::pointcontents (E(G->self)->origin) != G->CONTENT_WATER_)
 	{
 		// droptofloor();
 		bi::droptofloor ();
@@ -147,8 +146,8 @@ void eel_stand1 ()
 	// void() eel_stand1  =[ $eelswim1, eel_stand2 ]
 	QCPP_STATE(0.0f, G->eel_stand2);
 	// { ai_stand(); eel_pitch_change();} ;
-	QCPP_CALL(381160, 0, qct::ai_stand);
-	QCPP_CALL(381161, 0, qct::eel_pitch_change);
+	qc::ai_stand ();
+	qc::eel_pitch_change ();
 }
 
 // rogue_eel.qc:35
@@ -159,8 +158,8 @@ void eel_stand2 ()
 	// void() eel_stand2  =[ $eelswim2, eel_stand3 ]
 	QCPP_STATE(1.0f, G->eel_stand3);
 	// { ai_stand(); eel_pitch_change();};
-	QCPP_CALL(381164, 0, qct::ai_stand);
-	QCPP_CALL(381165, 0, qct::eel_pitch_change);
+	qc::ai_stand ();
+	qc::eel_pitch_change ();
 }
 
 // rogue_eel.qc:37
@@ -171,8 +170,8 @@ void eel_stand3 ()
 	// void() eel_stand3  =[ $eelswim3, eel_stand4 ]
 	QCPP_STATE(2.0f, G->eel_stand4);
 	// { ai_stand(); eel_pitch_change();};
-	QCPP_CALL(381168, 0, qct::ai_stand);
-	QCPP_CALL(381169, 0, qct::eel_pitch_change);
+	qc::ai_stand ();
+	qc::eel_pitch_change ();
 }
 
 // rogue_eel.qc:39
@@ -183,8 +182,8 @@ void eel_stand4 ()
 	// void() eel_stand4  =[ $eelswim4, eel_stand5 ]
 	QCPP_STATE(3.0f, G->eel_stand5);
 	// { ai_stand(); eel_pitch_change();};
-	QCPP_CALL(381172, 0, qct::ai_stand);
-	QCPP_CALL(381173, 0, qct::eel_pitch_change);
+	qc::ai_stand ();
+	qc::eel_pitch_change ();
 }
 
 // rogue_eel.qc:41
@@ -195,8 +194,8 @@ void eel_stand5 ()
 	// void() eel_stand5  =[ $eelswim5, eel_stand6 ]
 	QCPP_STATE(4.0f, G->eel_stand6);
 	// { ai_stand(); eel_pitch_change();};
-	QCPP_CALL(381176, 0, qct::ai_stand);
-	QCPP_CALL(381177, 0, qct::eel_pitch_change);
+	qc::ai_stand ();
+	qc::eel_pitch_change ();
 }
 
 // rogue_eel.qc:43
@@ -207,8 +206,8 @@ void eel_stand6 ()
 	// void() eel_stand6  =[ $eelswim6, eel_stand1 ]
 	QCPP_STATE(5.0f, G->eel_stand1);
 	// { ai_stand(); eel_pitch_change();};
-	QCPP_CALL(381180, 0, qct::ai_stand);
-	QCPP_CALL(381181, 0, qct::eel_pitch_change);
+	qc::ai_stand ();
+	qc::eel_pitch_change ();
 }
 
 // rogue_eel.qc:46
@@ -240,9 +239,8 @@ void eel_walk2 ()
 	const FnFrame frame (fnum::eel_walk2);
 	// void() eel_walk2  =[ $eelswim2, eel_walk3 ] {ai_walk(6);eel_pitch_change();};
 	QCPP_STATE(1.0f, G->eel_walk3);
-	F(OFS_PARM0) = 6.0f;
-	QCPP_CALL(381199, 1, qct::ai_walk);
-	QCPP_CALL(381200, 0, qct::eel_pitch_change);
+	qc::ai_walk (6.0f);
+	qc::eel_pitch_change ();
 }
 
 // rogue_eel.qc:54
@@ -252,9 +250,8 @@ void eel_walk3 ()
 	const FnFrame frame (fnum::eel_walk3);
 	// void() eel_walk3  =[ $eelswim3, eel_walk4 ] {ai_walk(6);eel_pitch_change();};
 	QCPP_STATE(2.0f, G->eel_walk4);
-	F(OFS_PARM0) = 6.0f;
-	QCPP_CALL(381204, 1, qct::ai_walk);
-	QCPP_CALL(381205, 0, qct::eel_pitch_change);
+	qc::ai_walk (6.0f);
+	qc::eel_pitch_change ();
 }
 
 // rogue_eel.qc:55
@@ -264,9 +261,8 @@ void eel_walk4 ()
 	const FnFrame frame (fnum::eel_walk4);
 	// void() eel_walk4  =[ $eelswim4, eel_walk5 ] {ai_walk(6);eel_pitch_change();};
 	QCPP_STATE(3.0f, G->eel_walk5);
-	F(OFS_PARM0) = 6.0f;
-	QCPP_CALL(381209, 1, qct::ai_walk);
-	QCPP_CALL(381210, 0, qct::eel_pitch_change);
+	qc::ai_walk (6.0f);
+	qc::eel_pitch_change ();
 }
 
 // rogue_eel.qc:56
@@ -276,9 +272,8 @@ void eel_walk5 ()
 	const FnFrame frame (fnum::eel_walk5);
 	// void() eel_walk5  =[ $eelswim5, eel_walk6 ] {ai_walk(6);eel_pitch_change();};
 	QCPP_STATE(4.0f, G->eel_walk6);
-	F(OFS_PARM0) = 6.0f;
-	QCPP_CALL(381214, 1, qct::ai_walk);
-	QCPP_CALL(381215, 0, qct::eel_pitch_change);
+	qc::ai_walk (6.0f);
+	qc::eel_pitch_change ();
 }
 
 // rogue_eel.qc:57
@@ -288,9 +283,8 @@ void eel_walk6 ()
 	const FnFrame frame (fnum::eel_walk6);
 	// void() eel_walk6  =[ $eelswim6, eel_walk1 ] {ai_walk(6);eel_pitch_change();};
 	QCPP_STATE(5.0f, G->eel_walk1);
-	F(OFS_PARM0) = 6.0f;
-	QCPP_CALL(381219, 1, qct::ai_walk);
-	QCPP_CALL(381220, 0, qct::eel_pitch_change);
+	qc::ai_walk (6.0f);
+	qc::eel_pitch_change ();
 }
 
 // rogue_eel.qc:59
@@ -322,9 +316,8 @@ void eel_run2 ()
 	const FnFrame frame (fnum::eel_run2);
 	// void() eel_run2  =[ $eelswim2, eel_run3 ] {ai_run(10);eel_pitch_change();};
 	QCPP_STATE(1.0f, G->eel_run3);
-	F(OFS_PARM0) = 10.0f;
-	QCPP_CALL(381238, 1, qct::ai_run);
-	QCPP_CALL(381239, 0, qct::eel_pitch_change);
+	qc::ai_run (10.0f);
+	qc::eel_pitch_change ();
 }
 
 // rogue_eel.qc:67
@@ -334,9 +327,8 @@ void eel_run3 ()
 	const FnFrame frame (fnum::eel_run3);
 	// void() eel_run3  =[ $eelswim3, eel_run4 ] {ai_run(10);eel_pitch_change();};
 	QCPP_STATE(2.0f, G->eel_run4);
-	F(OFS_PARM0) = 10.0f;
-	QCPP_CALL(381243, 1, qct::ai_run);
-	QCPP_CALL(381244, 0, qct::eel_pitch_change);
+	qc::ai_run (10.0f);
+	qc::eel_pitch_change ();
 }
 
 // rogue_eel.qc:68
@@ -346,9 +338,8 @@ void eel_run4 ()
 	const FnFrame frame (fnum::eel_run4);
 	// void() eel_run4  =[ $eelswim4, eel_run5 ] {ai_run(10);eel_pitch_change();};
 	QCPP_STATE(3.0f, G->eel_run5);
-	F(OFS_PARM0) = 10.0f;
-	QCPP_CALL(381248, 1, qct::ai_run);
-	QCPP_CALL(381249, 0, qct::eel_pitch_change);
+	qc::ai_run (10.0f);
+	qc::eel_pitch_change ();
 }
 
 // rogue_eel.qc:69
@@ -358,9 +349,8 @@ void eel_run5 ()
 	const FnFrame frame (fnum::eel_run5);
 	// void() eel_run5  =[ $eelswim5, eel_run6 ] {ai_run(10);eel_pitch_change();};
 	QCPP_STATE(4.0f, G->eel_run6);
-	F(OFS_PARM0) = 10.0f;
-	QCPP_CALL(381253, 1, qct::ai_run);
-	QCPP_CALL(381254, 0, qct::eel_pitch_change);
+	qc::ai_run (10.0f);
+	qc::eel_pitch_change ();
 }
 
 // rogue_eel.qc:70
@@ -370,9 +360,8 @@ void eel_run6 ()
 	const FnFrame frame (fnum::eel_run6);
 	// void() eel_run6  =[ $eelswim6, eel_run1 ] {ai_run(10);eel_pitch_change();};
 	QCPP_STATE(5.0f, G->eel_run1);
-	F(OFS_PARM0) = 10.0f;
-	QCPP_CALL(381258, 1, qct::ai_run);
-	QCPP_CALL(381259, 0, qct::eel_pitch_change);
+	qc::ai_run (10.0f);
+	qc::eel_pitch_change ();
 }
 
 // rogue_eel.qc:73
@@ -418,9 +407,8 @@ void eel_attack1 ()
 	// void() eel_attack1 =[ $eelswim1, eel_attack2 ]
 	QCPP_STATE(0.0f, G->eel_attack2);
 	// { ai_charge(8); eel_pitch_change();};
-	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(381289, 1, qct::ai_charge);
-	QCPP_CALL(381290, 0, qct::eel_pitch_change);
+	qc::ai_charge (8.0f);
+	qc::eel_pitch_change ();
 }
 
 // rogue_eel.qc:93
@@ -431,9 +419,8 @@ void eel_attack2 ()
 	// void() eel_attack2 =[ $eelswim2, eel_attack3 ]
 	QCPP_STATE(1.0f, G->eel_attack3);
 	// { ai_charge(8); eel_pitch_change();};
-	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(381294, 1, qct::ai_charge);
-	QCPP_CALL(381295, 0, qct::eel_pitch_change);
+	qc::ai_charge (8.0f);
+	qc::eel_pitch_change ();
 }
 
 // rogue_eel.qc:95
@@ -444,9 +431,8 @@ void eel_attack3 ()
 	// void() eel_attack3 =[ $eelswim3, eel_attack4 ]
 	QCPP_STATE(2.0f, G->eel_attack4);
 	// { ai_charge(8); eel_pitch_change();};
-	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(381299, 1, qct::ai_charge);
-	QCPP_CALL(381300, 0, qct::eel_pitch_change);
+	qc::ai_charge (8.0f);
+	qc::eel_pitch_change ();
 }
 
 // rogue_eel.qc:97
@@ -457,9 +443,8 @@ void eel_attack4 ()
 	// void() eel_attack4 =[ $eelswim4, eel_attack5 ]
 	QCPP_STATE(3.0f, G->eel_attack5);
 	// { ai_charge(8); eel_pitch_change();};
-	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(381304, 1, qct::ai_charge);
-	QCPP_CALL(381305, 0, qct::eel_pitch_change);
+	qc::ai_charge (8.0f);
+	qc::eel_pitch_change ();
 }
 
 // rogue_eel.qc:99
@@ -470,9 +455,8 @@ void eel_attack5 ()
 	// void() eel_attack5 =[ $eelswim5, eel_attack6 ]
 	QCPP_STATE(4.0f, G->eel_attack6);
 	// { ai_charge(8); eel_pitch_change();};
-	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(381309, 1, qct::ai_charge);
-	QCPP_CALL(381310, 0, qct::eel_pitch_change);
+	qc::ai_charge (8.0f);
+	qc::eel_pitch_change ();
 }
 
 // rogue_eel.qc:101
@@ -483,9 +467,8 @@ void eel_attack6 ()
 	// void() eel_attack6 =[ $eelswim6, eel_attack7 ]
 	QCPP_STATE(5.0f, G->eel_attack7);
 	// { ai_charge(8); eel_pitch_change();};
-	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(381314, 1, qct::ai_charge);
-	QCPP_CALL(381315, 0, qct::eel_pitch_change);
+	qc::ai_charge (8.0f);
+	qc::eel_pitch_change ();
 }
 
 // rogue_eel.qc:103
@@ -496,9 +479,8 @@ void eel_attack7 ()
 	// void() eel_attack7 =[ $eelswim1, eel_attack8 ]
 	QCPP_STATE(0.0f, G->eel_attack8);
 	// { ai_charge(8); eel_pitch_change();};
-	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(381319, 1, qct::ai_charge);
-	QCPP_CALL(381320, 0, qct::eel_pitch_change);
+	qc::ai_charge (8.0f);
+	qc::eel_pitch_change ();
 }
 
 // rogue_eel.qc:105

@@ -663,8 +663,7 @@ void MG3_T_Triggers ()
 			moved = moved + 1.0f;
 		}
 		// if(pointcontents(p.origin) != CONTENT_SOLID) open++;
-		bi::pointcontents (E(p)->origin);
-		if (F(OFS_RETURN) != G->CONTENT_SOLID_)
+		if (bi::pointcontents (E(p)->origin) != G->CONTENT_SOLID_)
 		{
 			open = open + 1.0f;
 			// else dprint(sprintf("mg3test: silent teleport at %v lands in solid at %v\n", c, p.origin));
@@ -1728,8 +1727,7 @@ void MG3_T_Items ()
 				t0 = QI(E(p)->origin.z == wantz);
 				if (t0)
 				{
-					bi::pointcontents (E(p)->origin);
-					t2 = F(OFS_RETURN) != G->CONTENT_SOLID_;
+					t2 = bi::pointcontents (E(p)->origin) != G->CONTENT_SOLID_;
 				}
 				good = QF(t0) && t2;
 				// dprint(sprintf("mg3test: %s height %g%s: %v -> %v %s\n", e.classname, e.height, dest ? " (to its target)" : "", from, p.origin, good ? "ok" : "WRONG"));
@@ -2815,8 +2813,7 @@ void MG3_T_RouteFrame ()
 			frame.loop ();
 			if (b)
 			{
-				bi::stof (E(b)->message);
-				t0 = F(OFS_RETURN) != (request - 40.0f);
+				t0 = bi::stof (E(b)->message) != (request - 40.0f);
 			}
 			t0 = QF(b) && t0;
 			if (!QI(t0)) break;

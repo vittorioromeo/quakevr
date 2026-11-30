@@ -1634,9 +1634,7 @@ void VR_CratePiece_Die ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_CratePiece_Die);
 	// VR_CratePiece_Burst(self, '0 0 0');
-	I(OFS_PARM0) = G->self.ofs ();
-	QSETV(OFS_PARM1, glm::vec3(0.0f, 0.0f, 0.0f));
-	QCPP_CALL(141814, 2, qct::VR_CratePiece_Burst);
+	qc::VR_CratePiece_Burst (G->self.ofs (), glm::vec3(0.0f, 0.0f, 0.0f));
 	// };
 }
 
@@ -1814,7 +1812,7 @@ void VR_CratePiece_Touch ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_CratePiece_Touch);
 	// forcegrabbable_touch();
-	QCPP_CALL(141988, 0, qct::forcegrabbable_touch);
+	qc::forcegrabbable_touch ();
 	// };
 }
 

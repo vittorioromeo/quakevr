@@ -327,8 +327,7 @@ s640519:
 			// AD_FirePellets(cVR_MainHand, count, dir, '0 0 0', from);
 			qc::AD_FirePellets(G->TRUE_, count, dir, glm::vec3(0.0f, 0.0f, 0.0f), from);
 			// cvar_set("vr_ad_pellet_spread", ftos(spread));
-			bi::ftos (spread);
-			bi::cvar_set (QSTRS(51132, "vr_ad_pellet_spread"), Str (QI (F(OFS_RETURN))));
+			bi::cvar_set (QSTRS(51132, "vr_ad_pellet_spread"), Str (QI (bi::ftos (spread).bits ())));
 			// else
 			// ad_Launch_Bullet(from, dir, ad_CT_PROJ_SG, 1000);
 		}
@@ -369,8 +368,7 @@ s640519:
 		// laser.velocity = dir * 1000;
 		Ent (laser).set (&qfields::velocity, dir * 1000.0f);
 		// laser.angles = vectoangles(dir);
-		bi::vectoangles (dir);
-		Ent (laser).set (&qfields::angles, QV(OFS_RETURN));
+		Ent (laser).set (&qfields::angles, bi::vectoangles (dir));
 		// laser.vr_laser_damage = 18;
 		Ent (laser).set (&qfields::vr_laser_damage, 18.0f);
 		// laser.touch = VR_RifleLaser_Touch;
@@ -589,8 +587,7 @@ void AD_ShotsTest (float request, int p)
 			// g.model, g.vr_grenade, (g.flags & FL_FORCEGRABBABLE) != 0, g.vr_rigid, g.vr_shootnade,
 			t0 = (float)((int)E(g__77524)->flags & (int)G->FL_FORCEGRABBABLE_) != 0.0f;
 			// drawnbounds(g, 1) - drawnbounds(g, 0)));
-			bi::drawnbounds (Ent (g__77524), 1.0f);
-			v0 = QV(OFS_RETURN);
+			v0 = bi::drawnbounds (Ent (g__77524), 1.0f);
 			v0 = v0 - bi::drawnbounds (Ent (g__77524), 0.0f);
 			bi::bprint (bi::sprintf (QSTRS(70965, "adshots-test: grenade model %s catch %g force %g rigid %g sh..."), E(g__77524)->model.bits (), E(g__77524)->vr_grenade, t0, E(g__77524)->vr_rigid, E(g__77524)->vr_shootnade, v0));
 			// bprint(sprintf(" hull %v fuse %.2f\n", g.size, g.vr_gren_fuse - time));
@@ -789,8 +786,7 @@ void AD_PelletMat_Step ()
 	// AD_FirePellets(cVR_MainHand, 7, dir, '0 0 0', eye);
 	qc::AD_FirePellets(G->TRUE_, 7.0f, dir, glm::vec3(0.0f, 0.0f, 0.0f), eye);
 	// cvar_set("vr_ad_pellet_spread", ftos(spread));
-	bi::ftos (spread);
-	bi::cvar_set (QSTRS(51132, "vr_ad_pellet_spread"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51132, "vr_ad_pellet_spread"), Str (QI (bi::ftos (spread).bits ())));
 	// self = os;
 	G->self = Ent (os);
 	// self.cnt = 1;

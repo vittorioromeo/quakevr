@@ -476,7 +476,7 @@ void VR_FSW_End ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FSW_End);
 	// VR_Test_Verdict();
-	QCPP_CALL(331807, 0, qct::VR_Test_Verdict);
+	qc::VR_Test_Verdict ();
 	// vr_fsw_on = 0;
 	G->vr_fsw_on = 0.0f;
 	// cvar_set("vr_flatswap_test", "0");
@@ -653,7 +653,7 @@ void VR_FSW_PressWatched ()
 	I(OFS_PARM1) = QSTR(54936, "-1");
 	QCPP_BUILTIN(331935, 2, 49); // cvar_set
 	// VR_FSW_Press();
-	QCPP_CALL(331936, 0, qct::VR_FSW_Press);
+	qc::VR_FSW_Press ();
 	// };
 }
 
@@ -733,8 +733,7 @@ void VR_FSW_Melee (int p, float first)
 			return;
 		}
 		// cvar_set("vr_flat_melee_2h", ftos(vr_fsw_stance));
-		bi::ftos (G->vr_fsw_stance);
-		bi::cvar_set (QSTRS(60807, "vr_flat_melee_2h"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(60807, "vr_flat_melee_2h"), Str (QI (bi::ftos (G->vr_fsw_stance).bits ())));
 		// VR_FSW_Give(p, cVR_OffHand, WID_FIST);
 		qc::VR_FSW_Give(p, G->cVR_OffHand, 0.0f);
 		// if(kind)

@@ -320,8 +320,7 @@ glm::vec3 VR_AI_HomePoint (glm::vec3 point)
 	if (!t0)
 	{
 		// self.vr_ai_gate = portal_ai_sight(self, self.enemy, self.origin, point, 0);
-		bi::portal_ai_sight (G->self, self->enemy, self->origin, point, 0.0f);
-		self.set (&qfields::vr_ai_gate, F(OFS_RETURN));
+		self.set (&qfields::vr_ai_gate, bi::portal_ai_sight (G->self, self->enemy, self->origin, point, 0.0f));
 	}
 	// return portal_ai_map(self.vr_ai_gate, point, FALSE);
 	return bi::portal_ai_map (self->vr_ai_gate, point, G->cVR_OffHand);

@@ -348,19 +348,9 @@ void VR_E3_Spawn ()
 	// vr_att_dist = 200;
 	G->vr_att_dist = 200.0f;
 	// e3_ents[0] = VR_ATT_Spawn(0, WID_SHOTGUN, -70, 0);
-	F(OFS_PARM0) = 0.0f;
-	F(OFS_PARM1) = 4.0f;
-	F(OFS_PARM2) = -70.0f;
-	F(OFS_PARM3) = 0.0f;
-	QCPP_CALL(724401, 4, qct::VR_ATT_Spawn);
-	G->e3_ents[0] = I(OFS_RETURN);
+	G->e3_ents[0] = qc::VR_ATT_Spawn (0.0f, 4.0f, -70.0f, 0.0f);
 	// e3_ents[1] = VR_ATT_Spawn(0, WID_SHOTGUN, 70, VR_ATTR_ELITE);
-	F(OFS_PARM0) = 0.0f;
-	F(OFS_PARM1) = 4.0f;
-	F(OFS_PARM2) = 70.0f;
-	F(OFS_PARM3) = G->VR_ATT_DAGGER_;
-	QCPP_CALL(724407, 4, qct::VR_ATT_Spawn);
-	G->e3_ents[1] = I(OFS_RETURN);
+	G->e3_ents[1] = qc::VR_ATT_Spawn (0.0f, 4.0f, 70.0f, G->VR_ATT_DAGGER_);
 	// vr_att_dist = 0;
 	G->vr_att_dist = 0.0f;
 	// e3_done[0] = e3_done[1] = 0;
@@ -380,11 +370,9 @@ void VR_E3_Clear ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_E3_Clear);
 	// VR_AGT_Remove(e3_ents[0]);
-	I(OFS_PARM0) = G->e3_ents[0];
-	QCPP_CALL(724418, 1, qct::VR_AGT_Remove);
+	qc::VR_AGT_Remove (G->e3_ents[0]);
 	// VR_AGT_Remove(e3_ents[1]);
-	I(OFS_PARM0) = G->e3_ents[1];
-	QCPP_CALL(724420, 1, qct::VR_AGT_Remove);
+	qc::VR_AGT_Remove (G->e3_ents[1]);
 	// e3_ents[0] = e3_ents[1] = world;
 	G->e3_ents[1] = G->world.ofs ();
 	G->e3_ents[0] = G->world.ofs ();
@@ -765,11 +753,9 @@ void VR_E3_Frame ()
 		if (G->e3_case == 2.0f)
 		{
 			// cvar_set("vr_knockdown_time_min", ftos(E3_DOWN));
-			bi::ftos (G->VR_MELEE_GUN_LAND_);
-			bi::cvar_set (QSTRS(52600, "vr_knockdown_time_min"), Str (QI (F(OFS_RETURN))));
+			bi::cvar_set (QSTRS(52600, "vr_knockdown_time_min"), Str (QI (bi::ftos (G->VR_MELEE_GUN_LAND_).bits ())));
 			// cvar_set("vr_knockdown_time_max", ftos(E3_DOWN));
-			bi::ftos (G->VR_MELEE_GUN_LAND_);
-			bi::cvar_set (QSTRS(52599, "vr_knockdown_time_max"), Str (QI (F(OFS_RETURN))));
+			bi::cvar_set (QSTRS(52599, "vr_knockdown_time_max"), Str (QI (bi::ftos (G->VR_MELEE_GUN_LAND_).bits ())));
 		}
 		// VR_E3_Begin();
 		qc::VR_E3_Begin();
@@ -911,11 +897,9 @@ void VR_E3_Frame ()
 		return;
 	}
 	// cvar_set("vr_knockdown_time_min", ftos(e3_keep_min));
-	bi::ftos (G->e3_keep_min);
-	bi::cvar_set (QSTRS(52600, "vr_knockdown_time_min"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(52600, "vr_knockdown_time_min"), Str (QI (bi::ftos (G->e3_keep_min).bits ())));
 	// cvar_set("vr_knockdown_time_max", ftos(e3_keep_max));
-	bi::ftos (G->e3_keep_max);
-	bi::cvar_set (QSTRS(52599, "vr_knockdown_time_max"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(52599, "vr_knockdown_time_max"), Str (QI (bi::ftos (G->e3_keep_max).bits ())));
 	// e3_case = 0;
 	G->e3_case = 0.0f;
 	// cvar_set("vr_agrunt_test", "0");

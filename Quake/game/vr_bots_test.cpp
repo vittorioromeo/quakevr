@@ -178,17 +178,13 @@ void VR_BT_End ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_BT_End);
 	// cvar_set("vr_bot_aim_error", ftos(vr_bt_aim));
-	bi::ftos (G->vr_bt_aim);
-	bi::cvar_set (QSTRS(51620, "vr_bot_aim_error"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51620, "vr_bot_aim_error"), Str (QI (bi::ftos (G->vr_bt_aim).bits ())));
 	// cvar_set("vr_bot_reaction", ftos(vr_bt_react));
-	bi::ftos (G->vr_bt_react);
-	bi::cvar_set (QSTRS(51628, "vr_bot_reaction"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51628, "vr_bot_reaction"), Str (QI (bi::ftos (G->vr_bt_react).bits ())));
 	// cvar_set("vr_bot_swing_windup", ftos(vr_bt_wind));
-	bi::ftos (G->vr_bt_wind);
-	bi::cvar_set (QSTRS(51629, "vr_bot_swing_windup"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51629, "vr_bot_swing_windup"), Str (QI (bi::ftos (G->vr_bt_wind).bits ())));
 	// cvar_set("vr_bot_parry_chance", ftos(vr_bt_pch));
-	bi::ftos (G->vr_bt_pch);
-	bi::cvar_set (QSTRS(51627, "vr_bot_parry_chance"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51627, "vr_bot_parry_chance"), Str (QI (bi::ftos (G->vr_bt_pch).bits ())));
 	// if(vr_dmt_bot)
 	if (G->vr_dmt_bot)
 	{
@@ -469,8 +465,7 @@ void VR_BT_Skill ()
 		Ent (b).set (&qfields::vr_botreact_of, G->world);
 		Ent (b).set (&qfields::enemy, G->world);
 		// b.v_angle = b.angles = vectoangles(vr_bt_base - vr_bt_spot);
-		bi::vectoangles (G->vr_bt_base - G->vr_bt_spot);
-		Ent (b).set (&qfields::angles, QV(OFS_RETURN));
+		Ent (b).set (&qfields::angles, bi::vectoangles (G->vr_bt_base - G->vr_bt_spot));
 		Ent (b).set (&qfields::v_angle, QV(OFS_RETURN));
 		// b.fixangle = TRUE;
 		Ent (b).set (&qfields::fixangle, G->TRUE_);
@@ -565,8 +560,7 @@ void VR_BT_Skill ()
 	// vr_bt_fs[vr_bt_case] = vr_bt_first;
 	qc::ArraySet_vr_bt_fs(G->vr_bt_case, G->vr_bt_first);
 	// b.b_skill, ftos(cvar_hget(cvarh_vr_bot_aim_error)), ftos(cvar_hget(cvarh_vr_bot_reaction)), vr_bt_first, vr_bt_shots, vr_bt_hits,
-	bi::ftos (qbi::cvar_hget(G->cvarh_vr_bot_aim_error));
-	t0 = F(OFS_RETURN);
+	t0 = bi::ftos (qbi::cvar_hget(G->cvarh_vr_bot_aim_error)).bits ();
 	bi::ftos (qbi::cvar_hget(G->cvarh_vr_bot_reaction));
 	// rate * 100));
 	qc::VR_Test_Print(QI(bi::sprintf (QSTRS(72132, "dmtest: table: skill %g, aim error %s, reaction %s: first sh..."), E(b)->b_skill, t0, F(OFS_RETURN), G->vr_bt_first, G->vr_bt_shots, G->vr_bt_hits, rate * 100.0f).bits ()));
@@ -667,8 +661,7 @@ void VR_BT_Weapons ()
 		Ent (b).set (&qfields::vr_botreact_of, G->world);
 		Ent (b).set (&qfields::enemy, G->world);
 		// b.v_angle = b.angles = vectoangles(vr_bt_base - vr_bt_spot);
-		bi::vectoangles (G->vr_bt_base - G->vr_bt_spot);
-		Ent (b).set (&qfields::angles, QV(OFS_RETURN));
+		Ent (b).set (&qfields::angles, bi::vectoangles (G->vr_bt_base - G->vr_bt_spot));
 		Ent (b).set (&qfields::v_angle, QV(OFS_RETURN));
 		// b.fixangle = TRUE;
 		Ent (b).set (&qfields::fixangle, G->TRUE_);
@@ -797,8 +790,7 @@ void VR_BT_Weapons ()
 		Ent (b).set (&qfields::vr_botreact_of, G->world);
 		Ent (b).set (&qfields::enemy, G->world);
 		// b.v_angle = b.angles = vectoangles(vr_bt_base - vr_bt_spot);
-		bi::vectoangles (G->vr_bt_base - G->vr_bt_spot);
-		Ent (b).set (&qfields::angles, QV(OFS_RETURN));
+		Ent (b).set (&qfields::angles, bi::vectoangles (G->vr_bt_base - G->vr_bt_spot));
 		Ent (b).set (&qfields::v_angle, QV(OFS_RETURN));
 		// b.fixangle = TRUE;
 		Ent (b).set (&qfields::fixangle, G->TRUE_);

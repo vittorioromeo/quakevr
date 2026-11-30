@@ -281,8 +281,7 @@ void VR_NailPistol_SpikeTouch ()
 		G->vr_np_lasthitat = G->time;
 	}
 	// if(pointcontents(self.origin) == CONTENT_SKY)
-	bi::pointcontents (E(G->self)->origin);
-	if (F(OFS_RETURN) == G->CONTENT_SKY_)
+	if (bi::pointcontents (E(G->self)->origin) == G->CONTENT_SKY_)
 	{
 		// remove(self);
 		bi::remove (G->self);
@@ -872,11 +871,9 @@ void VR_NailPistol_PlayerFrame ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_NailPistol_PlayerFrame);
 	// VR_NailPistol_HandFrame(cVR_MainHand);
-	F(OFS_PARM0) = G->TRUE_;
-	QCPP_CALL(243709, 1, qct::VR_NailPistol_HandFrame);
+	qc::VR_NailPistol_HandFrame (G->TRUE_);
 	// VR_NailPistol_HandFrame(cVR_OffHand);
-	F(OFS_PARM0) = G->cVR_OffHand;
-	QCPP_CALL(243711, 1, qct::VR_NailPistol_HandFrame);
+	qc::VR_NailPistol_HandFrame (G->cVR_OffHand);
 	// };
 }
 
@@ -890,9 +887,7 @@ void weapon_nailpistol ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::weapon_nailpistol);
 	// impl_weapon_item("progs/v_nailpistol.mdl", WID_NAILPISTOL);
-	I(OFS_PARM0) = QSTR(54142, "progs/v_nailpistol.mdl");
-	F(OFS_PARM1) = 29.0f;
-	QCPP_CALL(243715, 2, qct::impl_weapon_item);
+	qc::impl_weapon_item (QSTR(54142, "progs/v_nailpistol.mdl"), 29.0f);
 	// };
 }
 } // namespace qc

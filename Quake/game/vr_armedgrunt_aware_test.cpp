@@ -269,16 +269,13 @@ void VR_AGAW_End ()
 	// localcmd("vr_mock_button off grip 0\nvr_mock_hand_glide 0\n");
 	bi::localcmd (QSTRS(72987, "vr_mock_button off grip 0\nvr_mock_hand_glide 0\n"));
 	// cvar_set("vr_agrunt_shotdisarm_chance", ftos(vr_agaw_keep_chance));
-	bi::ftos (G->vr_agaw_keep_chance);
-	bi::cvar_set (QSTRS(51403, "vr_agrunt_shotdisarm_chance"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51403, "vr_agrunt_shotdisarm_chance"), Str (QI (bi::ftos (G->vr_agaw_keep_chance).bits ())));
 	// cvar_set("vr_agrunt_shotdisarm_chance_scale", ftos(vr_agaw_keep_scale));
-	bi::ftos (G->vr_agaw_keep_scale);
-	bi::cvar_set (QSTRS(51404, "vr_agrunt_shotdisarm_chance_scale"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51404, "vr_agrunt_shotdisarm_chance_scale"), Str (QI (bi::ftos (G->vr_agaw_keep_scale).bits ())));
 	// localcmd(sprintf("tune vr_agrunt_strike_beat %g\n", vr_agaw_keep_beat)); // (a tunable: set by `tune`)
 	bi::localcmd (bi::sprintf (QSTRS(73049, "tune vr_agrunt_strike_beat %g\n"), G->vr_agaw_keep_beat));
 	// cvar_set("vr_agrunt_disarm_yank", ftos(vr_agaw_keep_yank));
-	bi::ftos (G->vr_agaw_keep_yank);
-	bi::cvar_set (QSTRS(51267, "vr_agrunt_disarm_yank"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51267, "vr_agrunt_disarm_yank"), Str (QI (bi::ftos (G->vr_agaw_keep_yank).bits ())));
 	// VR_AGPT_Clear();
 	qc::VR_AGPT_Clear();
 	// vr_agt_grunt = world;
@@ -887,11 +884,9 @@ void VR_AGAW_Frame ()
 			qc::VR_AGT_Check(t1, float(t0 && t2));
 			// cvar_set("vr_agrunt_shotdisarm_chance", ftos(vr_agaw_keep_chance));
 		}
-		bi::ftos (G->vr_agaw_keep_chance);
-		bi::cvar_set (QSTRS(51403, "vr_agrunt_shotdisarm_chance"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(51403, "vr_agrunt_shotdisarm_chance"), Str (QI (bi::ftos (G->vr_agaw_keep_chance).bits ())));
 		// cvar_set("vr_agrunt_shotdisarm_chance_scale", ftos(vr_agaw_keep_scale));
-		bi::ftos (G->vr_agaw_keep_scale);
-		bi::cvar_set (QSTRS(51404, "vr_agrunt_shotdisarm_chance_scale"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(51404, "vr_agrunt_shotdisarm_chance_scale"), Str (QI (bi::ftos (G->vr_agaw_keep_scale).bits ())));
 		// vr_agaw_case = vr_agaw_case + 1;
 		G->vr_agaw_case = G->vr_agaw_case + 1.0f;
 		// vr_agaw_step = 0;

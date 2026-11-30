@@ -592,11 +592,9 @@ void VR_Trailer_Log ()
 	// time, g.health, g.enemy.classname, g.frame, doing, g.stl_state, g.vr_oblivious));
 	bi::bprint (bi::sprintf (QSTRS(62043, "trailer: t %.2f grunt health %g enemy %s frame %g think %s s..."), G->time, E(g_)->health, E(E(g_)->enemy)->classname.bits (), E(g_)->frame, doing, E(g_)->stl_state, E(g_)->vr_oblivious));
 	// bprint(sprintf("trailer: t %.2f yaw %.0f at %s | %s | player %s dist %.0f\n", time, g.angles_y, vtos(g.origin), axe,
-	bi::vtos (E(g_)->origin);
 	// vtos(p.origin), vlen(p.origin - g.origin)));
-	t0 = F(OFS_RETURN);
-	bi::vtos (E(p)->origin);
-	t1 = F(OFS_RETURN);
+	t0 = bi::vtos (E(g_)->origin).bits ();
+	t1 = bi::vtos (E(p)->origin).bits ();
 	F(OFS_RETURN) = qbi::vlen(E(p)->origin - E(g_)->origin);
 	bi::bprint (bi::sprintf (QSTRS(62044, "trailer: t %.2f yaw %.0f at %s | %s | player %s dist %.0f\n"), G->time, E(g_)->angles.y, t0, axe, t1, F(OFS_RETURN)));
 	// };

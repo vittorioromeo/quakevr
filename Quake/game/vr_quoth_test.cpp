@@ -918,8 +918,7 @@ void VR_Quoth_FieldTest (int p)
 	QSETV(OFS_RETURN, qc::VR_QF_Floor(c + (n * 96.0f)));
 	bi::setorigin (Ent (p), QV(OFS_RETURN));
 	// p.angles = p.v_angle = vectoangles(-n);
-	bi::vectoangles (glm::vec3(0.0f, 0.0f, 0.0f) - n);
-	Ent (p).set (&qfields::v_angle, QV(OFS_RETURN));
+	Ent (p).set (&qfields::v_angle, bi::vectoangles (glm::vec3(0.0f, 0.0f, 0.0f) - n));
 	Ent (p).set (&qfields::angles, QV(OFS_RETURN));
 	// p.fixangle = TRUE;
 	Ent (p).set (&qfields::fixangle, G->TRUE_);

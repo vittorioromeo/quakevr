@@ -2490,8 +2490,7 @@ void VR_Melee_SweepTestFrame ()
 	t0 = G->vr_b1_on != 0.0f;
 	if (t0)
 	{
-		bi::find (G->world, fld::classname, QSTRS(53483, "player"));
-		t0 = I(OFS_RETURN) != G->world.ofs ();
+		t0 = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs () != G->world.ofs ();
 	}
 	if (G->vr_b1_on && t0)
 	{

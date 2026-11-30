@@ -393,8 +393,7 @@ void VR_ADGun_TestThink ()
 		// VR_Test_Verdict();
 		qc::VR_Test_Verdict();
 		// cvar_set("vr_weapon_grip_mode", ftos(vr_adgun_test_grip));
-		bi::ftos (G->vr_adgun_test_grip);
-		bi::cvar_set (QSTRS(53387, "vr_weapon_grip_mode"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(53387, "vr_weapon_grip_mode"), Str (QI (bi::ftos (G->vr_adgun_test_grip).bits ())));
 		// remove(vr_adgun_test_target);
 		bi::remove (G->vr_adgun_test_target);
 		// vr_adgun_test_target = world;
@@ -670,8 +669,7 @@ void VR_ADGun_FxTestThink ()
 			// VR_Test_Verdict();
 			qc::VR_Test_Verdict();
 			// cvar_set("vr_weapon_grip_mode", ftos(vr_adgun_test_grip));
-			bi::ftos (G->vr_adgun_test_grip);
-			bi::cvar_set (QSTRS(53387, "vr_weapon_grip_mode"), Str (QI (F(OFS_RETURN))));
+			bi::cvar_set (QSTRS(53387, "vr_weapon_grip_mode"), Str (QI (bi::ftos (G->vr_adgun_test_grip).bits ())));
 			// remove(self);
 			bi::remove (G->self);
 			// return;
@@ -741,8 +739,7 @@ void VR_ADGun_FxTestThink ()
 		// VR_Test_Verdict();
 		qc::VR_Test_Verdict();
 		// cvar_set("vr_weapon_grip_mode", ftos(vr_adgun_test_grip));
-		bi::ftos (G->vr_adgun_test_grip);
-		bi::cvar_set (QSTRS(53387, "vr_weapon_grip_mode"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(53387, "vr_weapon_grip_mode"), Str (QI (bi::ftos (G->vr_adgun_test_grip).bits ())));
 		// remove(self);
 		bi::remove (G->self);
 		// return;
@@ -845,8 +842,7 @@ void VR_ADGun_ShotsTestThink ()
 			// og.avelocity = '300 300 300';
 			Ent (og).set (&qfields::avelocity, glm::vec3(300.0f, 300.0f, 300.0f));
 			// og.angles = vectoangles(og.velocity);
-			bi::vectoangles (E(og)->velocity);
-			Ent (og).set (&qfields::angles, QV(OFS_RETURN));
+			Ent (og).set (&qfields::angles, bi::vectoangles (E(og)->velocity));
 			// og.touch = GrenadeTouch;
 			Ent (og).set (&qfields::touch, G->GrenadeTouch);
 			// og.nextthink = time + 2.5;
@@ -1184,8 +1180,7 @@ void VR_ADGun_ShotsTestThink ()
 		// VR_Test_Verdict();
 		qc::VR_Test_Verdict();
 		// cvar_set("vr_weapon_grip_mode", ftos(vr_adgun_test_grip));
-		bi::ftos (G->vr_adgun_test_grip);
-		bi::cvar_set (QSTRS(53387, "vr_weapon_grip_mode"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(53387, "vr_weapon_grip_mode"), Str (QI (bi::ftos (G->vr_adgun_test_grip).bits ())));
 		// remove(self);
 		bi::remove (G->self);
 		// return;
@@ -1685,8 +1680,7 @@ void VR_ADXbow_Think ()
 	}
 	bi::bprint (bi::sprintf (QSTRS(70696, "adxb: crossbow test %s\n"), ternary_77525));
 	// cvar_set("vr_weapon_grip_mode", ftos(vr_adxb_grip));
-	bi::ftos (G->vr_adxb_grip);
-	bi::cvar_set (QSTRS(53387, "vr_weapon_grip_mode"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(53387, "vr_weapon_grip_mode"), Str (QI (bi::ftos (G->vr_adxb_grip).bits ())));
 	// remove(vr_adgun_test_target);
 	bi::remove (G->vr_adgun_test_target);
 	// vr_adgun_test_target = world;

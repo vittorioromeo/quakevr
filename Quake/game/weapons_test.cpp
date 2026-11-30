@@ -665,12 +665,10 @@ int VR_Test_FireFrom (float xKind, glm::vec3 from, glm::vec3 dir)
 		if (QI(t0))
 		{
 			// dprint(sprintf("through %d teleporter(s) (in at %v, out at %v, on along %v) ", portal_crossings(), portal_entry(0),
-			bi::portal_crossings ();
-			t0 = F(OFS_RETURN);
+			t0 = bi::portal_crossings ();
 			// portal_exit(portal_crossings() - 1), portal_turn(dir)));
 			v0 = bi::portal_entry (0.0f);
-			bi::portal_exit (bi::portal_crossings () - 1.0f);
-			v1 = QV(OFS_RETURN);
+			v1 = bi::portal_exit (bi::portal_crossings () - 1.0f);
 			bi::portal_turn (dir);
 			bi::dprint (bi::sprintf (QSTRS(57647, "through %d teleporter(s) (in at %v, out at %v, on along %v) "), t0, v0, v1, QV(OFS_RETURN)));
 		}
@@ -764,8 +762,7 @@ int VR_Test_FireFrom (float xKind, glm::vec3 from, glm::vec3 dir)
 		// m.angles = vectoangles(m.velocity);
 	}
 s224802:
-	bi::vectoangles (E(m)->velocity);
-	Ent (m).set (&qfields::angles, QV(OFS_RETURN));
+	Ent (m).set (&qfields::angles, bi::vectoangles (E(m)->velocity));
 	// return m;
 	return m;
 }

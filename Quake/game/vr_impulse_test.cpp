@@ -1024,8 +1024,7 @@ float VR_TestImpulse ()
 		// setorigin(shooter, aim + away * 300);
 		bi::setorigin (Ent (shooter), aim + (away * 300.0f));
 		// shooter.angles = vectoangles(away * -1);
-		bi::vectoangles (away * -1.0f);
-		Ent (shooter).set (&qfields::angles, QV(OFS_RETURN));
+		Ent (shooter).set (&qfields::angles, bi::vectoangles (away * -1.0f));
 		// shooter.think = SUB_Remove;
 		Ent (shooter).set (&qfields::think, G->SUB_Remove);
 		// shooter.nextthink = time + 6;

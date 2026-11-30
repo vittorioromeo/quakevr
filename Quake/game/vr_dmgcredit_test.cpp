@@ -914,8 +914,7 @@ void VR_DCTest_Think ()
 		t0 = (E(p)->flags - (float)((int)E(p)->flags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_)) + G->vr_dctest_godmode;
 		Ent (p).set (&qfields::flags, t0);
 		// cvar_set("vr_weapon_grip_mode", ftos(vr_dctest_grip));
-		bi::ftos (G->vr_dctest_grip);
-		bi::cvar_set (QSTRS(53387, "vr_weapon_grip_mode"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(53387, "vr_weapon_grip_mode"), Str (QI (bi::ftos (G->vr_dctest_grip).bits ())));
 		// remove(vr_dctest_target);
 		bi::remove (G->vr_dctest_target);
 		// vr_dctest_target = world;

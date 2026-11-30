@@ -35,17 +35,11 @@ void Honey_UpdateSecrets ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::Honey_UpdateSecrets);
 	// WriteByte(MSG_ALL, SVC_UPDATESTAT);
-	F(OFS_PARM0) = G->VR_ATT_DAGGER_;
-	F(OFS_PARM1) = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
-	QCPP_CALL(394810, 2, qct::WriteByte);
+	qc::WriteByte (G->VR_ATT_DAGGER_, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// WriteByte(MSG_ALL, 11); // STAT_SECRETS
-	F(OFS_PARM0) = G->VR_ATT_DAGGER_;
-	F(OFS_PARM1) = 11.0f;
-	QCPP_CALL(394813, 2, qct::WriteByte);
+	qc::WriteByte (G->VR_ATT_DAGGER_, 11.0f);
 	// WriteLong(MSG_ALL, total_secrets);
-	F(OFS_PARM0) = G->VR_ATT_DAGGER_;
-	F(OFS_PARM1) = G->total_secrets;
-	QCPP_CALL(394816, 2, qct::WriteLong);
+	qc::WriteLong (G->VR_ATT_DAGGER_, G->total_secrets);
 	// }
 }
 } // namespace qc

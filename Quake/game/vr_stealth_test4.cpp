@@ -71,12 +71,10 @@ glm::vec3 VR_STT4_Hide (int p, float xMin)
 		// vector at = p.origin - '0 0 1' * down;
 		at = E(p)->origin - (glm::vec3(0.0f, 0.0f, 1.0f) * down);
 		// if(pointcontents(at) == CONTENT_SOLID && pointcontents(at + p.view_ofs) == CONTENT_SOLID)
-		bi::pointcontents (at);
-		t0 = F(OFS_RETURN) == G->CONTENT_SOLID_;
+		t0 = bi::pointcontents (at) == G->CONTENT_SOLID_;
 		if (QI(t0))
 		{
-			bi::pointcontents (at + E(p)->view_ofs);
-			t1 = F(OFS_RETURN) == G->CONTENT_SOLID_;
+			t1 = bi::pointcontents (at + E(p)->view_ofs) == G->CONTENT_SOLID_;
 		}
 		if (t0 && t1)
 		{
@@ -358,8 +356,7 @@ glm::vec3 VR_STT4_Beyond (int m, glm::vec3 p1)
 			// vector c = p1 + v_forward * r;
 			c = p1 + (G->v_forward * r);
 			// if(pointcontents(c) == CONTENT_SOLID) { continue; }
-			bi::pointcontents (c);
-			if (F(OFS_RETURN) == G->CONTENT_SOLID_)
+			if (bi::pointcontents (c) == G->CONTENT_SOLID_)
 			{
 				// traceline(c, c - '0 0 256', TRUE, world);
 			}
@@ -1083,8 +1080,7 @@ void VR_STT4_Corner (int p, int m, float t)
 		// setorigin(p, stt4_pp);
 		bi::setorigin (Ent (p), G->stt4_pp);
 		// VR_STT2_Calm(m, vectoyaw(stt2_dir));
-		bi::vectoyaw (G->stt2_dir);
-		qc::VR_STT2_Calm(m, F(OFS_RETURN));
+		qc::VR_STT2_Calm(m, bi::vectoyaw (G->stt2_dir));
 		// VR_Stealth_Spot(m, p);
 		qc::VR_Stealth_Spot(m, p);
 		// VR_STT2_Stage(2);
@@ -1242,8 +1238,7 @@ void VR_STT4_NoiseTrial (int, float xTrial)
 	// setorigin(stt2_m1, stt4_mpos);
 	bi::setorigin (G->stt2_m1, G->stt4_mpos);
 	// VR_STT2_Calm(stt2_m1, vectoyaw(stt2_dir));
-	bi::vectoyaw (G->stt2_dir);
-	qc::VR_STT2_Calm(G->stt2_m1.ofs (), F(OFS_RETURN));
+	qc::VR_STT2_Calm(G->stt2_m1.ofs (), bi::vectoyaw (G->stt2_dir));
 	// stt2_m1.stl_scouted = 0;
 	Ent (G->stt2_m1).set (&qfields::stl_scouted, 0.0f);
 	// stt4_minD = 99999;
@@ -1514,8 +1509,7 @@ void VR_STT4_Noises (int p, int m, float t)
 		// setorigin(m, stt4_mpos);
 		bi::setorigin (Ent (m), G->stt4_mpos);
 		// VR_STT2_Calm(m, vectoyaw(stt2_dir));
-		bi::vectoyaw (G->stt2_dir);
-		qc::VR_STT2_Calm(m, F(OFS_RETURN));
+		qc::VR_STT2_Calm(m, bi::vectoyaw (G->stt2_dir));
 		// if(stt2_m2 != world)
 		if (G->stt2_m2 != G->world)
 		{
@@ -1625,8 +1619,7 @@ void VR_STT4_Noises (int p, int m, float t)
 		ternary_77531 = ternary_77532;
 	}
 	bi::sprintf (QSTRS(56186, "%g navmesh steps; the far grunt %s"), nsteps, ternary_77531);
-	bi::strcat (Str (t2), Str (QI (F(OFS_RETURN))));
-	qc::VR_STT2_Report(nm, t0, QI(F(OFS_RETURN)));
+	qc::VR_STT2_Report(nm, t0, QI(bi::strcat (Str (t2), Str (QI (F(OFS_RETURN)))).bits ()));
 	// stt4_nt = 0;
 	G->stt4_nt = 0.0f;
 	// VR_STT4_NoiseTrial(p, stt4_trial + 1);

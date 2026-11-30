@@ -64,8 +64,7 @@ void VR_NPL_End ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_NPL_End);
 	// VR_NPT_Trigger(0);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(772210, 1, qct::VR_NPT_Trigger);
+	qc::VR_NPT_Trigger (0.0f);
 	// if(vr_np_target) { remove(vr_np_target); vr_np_target = world; }
 	if (G->vr_np_target)
 	{
@@ -86,10 +85,9 @@ void VR_NPL_End ()
 	F(OFS_PARM1) = F(OFS_RETURN);
 	QCPP_BUILTIN(772224, 2, 49); // cvar_set
 	// VR_NPT_Freeze(FALSE);
-	F(OFS_PARM0) = G->cVR_OffHand;
-	QCPP_CALL(772226, 1, qct::VR_NPT_Freeze);
+	qc::VR_NPT_Freeze (G->cVR_OffHand);
 	// VR_Test_Verdict();
-	QCPP_CALL(772227, 0, qct::VR_Test_Verdict);
+	qc::VR_Test_Verdict ();
 	// vr_npl_on = FALSE;
 	G->vr_npl_on = G->cVR_OffHand;
 	// };

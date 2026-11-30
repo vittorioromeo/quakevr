@@ -3836,9 +3836,7 @@ void SuperDamageSound ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::SuperDamageSound);
 	// VR_QuadSound(self, "a shot");
-	I(OFS_PARM0) = G->self.ofs ();
-	I(OFS_PARM1) = QSTR(57279, "a shot");
-	QCPP_CALL(209750, 2, qct::VR_QuadSound);
+	qc::VR_QuadSound (G->self.ofs (), QSTR(57279, "a shot"));
 	// };
 }
 } // namespace qc

@@ -107,8 +107,7 @@ float VR_HitStagger_Chance (int e, float xImpact, float xDamage)
 	}
 	// return p * max(0, cvar_hget(cvarh_vr_hit_stagger_chance)) * max(0, monstergroupget(e, MGP_STAGGER)) * VR_Poise_Factor(e);
 	t0 = p * qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_hit_stagger_chance));
-	bi::monstergroupget (Ent (e), G->IID_HORN_OF_CONJURING_);
-	t0 = t0 * qbi::max_(0.0f, F(OFS_RETURN));
+	t0 = t0 * qbi::max_(0.0f, bi::monstergroupget (Ent (e), G->IID_HORN_OF_CONJURING_));
 	t0 = t0 * qc::VR_Poise_Factor(e);
 	return t0;
 }
@@ -245,8 +244,7 @@ float VR_HitStagger_Try (int e, int xBy, glm::vec3 xDir, float xImpact, float xD
 	push = t0 * qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_hit_stagger_push));
 	// float bashPush = cvar_hget(cvarh_vr_bash_push) * push * max(0, monstergroupget(e, MGP_PUSH)); // (its group's push)
 	t0 = qbi::cvar_hget(G->cvarh_vr_bash_push) * push;
-	bi::monstergroupget (Ent (e), G->IID_EMPATHY_SHIELDS_);
-	bashPush = t0 * qbi::max_(0.0f, F(OFS_RETURN));
+	bashPush = t0 * qbi::max_(0.0f, bi::monstergroupget (Ent (e), G->IID_EMPATHY_SHIELDS_));
 	// VR_Push(e, xDir, 520 * bashPush, 140 * bashPush);
 	qc::VR_Push(e, xDir, 520.0f * bashPush, 140.0f * bashPush);
 	// if(cvar_hget(cvarh_vr_knockdown) && e.vr_kd_chance_h && !(e.flags & (FL_FLY | FL_SWIM)) && canragdoll(e) &&
@@ -271,8 +269,7 @@ float VR_HitStagger_Try (int e, int xBy, glm::vec3 xDir, float xImpact, float xD
 	if (t0 && F(OFS_RETURN))
 	{
 		// float kd = monstergroupget(e, MGP_SHOVE) * VR_Poise_Factor(e) * max(0, cvar_hget(cvarh_vr_knockdown_chance)) *
-		bi::monstergroupget (Ent (e), G->IID_WETSUIT_);
-		t0 = F(OFS_RETURN);
+		t0 = bi::monstergroupget (Ent (e), G->IID_WETSUIT_);
 		t0 = t0 * qc::VR_Poise_Factor(e);
 		t0 = t0 * qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_knockdown_chance));
 		// min(1.5, xImpact) * VR_KD_Scale(e);

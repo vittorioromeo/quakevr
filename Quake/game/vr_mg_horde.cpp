@@ -3096,8 +3096,7 @@ void MGH_SpawnGoldKey ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::MGH_SpawnGoldKey);
 	// MGH_SpawnKey(TRUE);
-	F(OFS_PARM0) = G->TRUE_;
-	QCPP_CALL(153235, 1, qct::MGH_SpawnKey);
+	qc::MGH_SpawnKey (G->TRUE_);
 	// };
 }
 
@@ -3107,8 +3106,7 @@ void MGH_SpawnSilverKey ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::MGH_SpawnSilverKey);
 	// MGH_SpawnKey(FALSE);
-	F(OFS_PARM0) = G->cVR_OffHand;
-	QCPP_CALL(153238, 1, qct::MGH_SpawnKey);
+	qc::MGH_SpawnKey (G->cVR_OffHand);
 	// };
 }
 

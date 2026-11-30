@@ -675,8 +675,7 @@ void MG3_CT_AfterFit (int c, int p)
 			qc::VR_Test_Check(float(G->mg3ct_w3 == 1.0f), QSTR(63677, "phase 5: wave3 sent"));
 		}
 		// VR_Test_Check(find(world, classname, "chthon_spiral") != world && mg3_chthon_spirals == 1, "phase 5: the spiral");
-		bi::find (G->world, fld::classname, QSTRS(63120, "chthon_spiral"));
-		qc::VR_Test_Check(float(float(I(OFS_RETURN) != G->world.ofs ()) && float(G->mg3_chthon_spirals == 1.0f)), QSTR(63678, "phase 5: the spiral"));
+		qc::VR_Test_Check(float(float(bi::find (G->world, fld::classname, QSTRS(63120, "chthon_spiral")).ofs () != G->world.ofs ()) && float(G->mg3_chthon_spirals == 1.0f)), QSTR(63678, "phase 5: the spiral"));
 	}
 	// };
 }

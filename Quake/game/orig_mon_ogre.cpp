@@ -395,8 +395,7 @@ void OgreFireGrenade ()
 	}
 	Ent (missile).set (&qfields::avelocity, glm::vec3(300.0f, 300.0f, 300.0f));
 	// missile.angles = vectoangles(missile.velocity);
-	bi::vectoangles (E(missile)->velocity);
-	Ent (missile).set (&qfields::angles, QV(OFS_RETURN));
+	Ent (missile).set (&qfields::angles, bi::vectoangles (E(missile)->velocity));
 	// if(!VR_OtherFlags() && (self.spawnflags & OGRE_BOSS))
 	t0 = !qc::VR_OtherFlags();
 	if (QI(t0))
@@ -541,7 +540,7 @@ void ogre_stand1 ()
 	const FnFrame frame (fnum::ogre_stand1);
 	// void() ogre_stand1    =[    $stand1,    ogre_stand2    ] {ai_stand();};
 	QCPP_STATE(0.0f, G->ogre_stand2);
-	QCPP_CALL(359411, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // orig_mon_ogre.qc:258
@@ -551,7 +550,7 @@ void ogre_stand2 ()
 	const FnFrame frame (fnum::ogre_stand2);
 	// void() ogre_stand2    =[    $stand2,    ogre_stand3    ] {ai_stand();};
 	QCPP_STATE(1.0f, G->ogre_stand3);
-	QCPP_CALL(359414, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // orig_mon_ogre.qc:259
@@ -561,7 +560,7 @@ void ogre_stand3 ()
 	const FnFrame frame (fnum::ogre_stand3);
 	// void() ogre_stand3    =[    $stand3,    ogre_stand4    ] {ai_stand();};
 	QCPP_STATE(2.0f, G->ogre_stand4);
-	QCPP_CALL(359417, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // orig_mon_ogre.qc:260
@@ -571,7 +570,7 @@ void ogre_stand4 ()
 	const FnFrame frame (fnum::ogre_stand4);
 	// void() ogre_stand4    =[    $stand4,    ogre_stand5    ] {ai_stand();};
 	QCPP_STATE(3.0f, G->ogre_stand5);
-	QCPP_CALL(359420, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // orig_mon_ogre.qc:261
@@ -614,7 +613,7 @@ void ogre_stand6 ()
 	const FnFrame frame (fnum::ogre_stand6);
 	// void() ogre_stand6    =[    $stand6,    ogre_stand7    ] {ai_stand();};
 	QCPP_STATE(5.0f, G->ogre_stand7);
-	QCPP_CALL(359448, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // orig_mon_ogre.qc:269
@@ -624,7 +623,7 @@ void ogre_stand7 ()
 	const FnFrame frame (fnum::ogre_stand7);
 	// void() ogre_stand7    =[    $stand7,    ogre_stand8    ] {ai_stand();};
 	QCPP_STATE(6.0f, G->ogre_stand8);
-	QCPP_CALL(359451, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // orig_mon_ogre.qc:270
@@ -634,7 +633,7 @@ void ogre_stand8 ()
 	const FnFrame frame (fnum::ogre_stand8);
 	// void() ogre_stand8    =[    $stand8,    ogre_stand9    ] {ai_stand();};
 	QCPP_STATE(7.0f, G->ogre_stand9);
-	QCPP_CALL(359454, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // orig_mon_ogre.qc:271
@@ -644,7 +643,7 @@ void ogre_stand9 ()
 	const FnFrame frame (fnum::ogre_stand9);
 	// void() ogre_stand9    =[    $stand9,    ogre_stand1    ] {ai_stand();};
 	QCPP_STATE(8.0f, G->ogre_stand1);
-	QCPP_CALL(359457, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // orig_mon_ogre.qc:273
@@ -654,8 +653,7 @@ void ogre_walk1 ()
 	const FnFrame frame (fnum::ogre_walk1);
 	// void() ogre_walk1    =[    $walk1,        ogre_walk2    ] {ai_walk(3);};
 	QCPP_STATE(9.0f, G->ogre_walk2);
-	F(OFS_PARM0) = 3.0f;
-	QCPP_CALL(359461, 1, qct::ai_walk);
+	qc::ai_walk (3.0f);
 }
 
 // orig_mon_ogre.qc:274
@@ -665,8 +663,7 @@ void ogre_walk2 ()
 	const FnFrame frame (fnum::ogre_walk2);
 	// void() ogre_walk2    =[    $walk2,        ogre_walk3    ] {ai_walk(2);};
 	QCPP_STATE(10.0f, G->ogre_walk3);
-	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(359465, 1, qct::ai_walk);
+	qc::ai_walk (2.0f);
 }
 
 // orig_mon_ogre.qc:275
@@ -697,8 +694,7 @@ void ogre_walk4 ()
 	const FnFrame frame (fnum::ogre_walk4);
 	// void() ogre_walk4    =[    $walk4,        ogre_walk5    ] {ai_walk(2);};
 	QCPP_STATE(12.0f, G->ogre_walk5);
-	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(359485, 1, qct::ai_walk);
+	qc::ai_walk (2.0f);
 }
 
 // orig_mon_ogre.qc:281
@@ -708,8 +704,7 @@ void ogre_walk5 ()
 	const FnFrame frame (fnum::ogre_walk5);
 	// void() ogre_walk5    =[    $walk5,        ogre_walk6    ] {ai_walk(2);};
 	QCPP_STATE(13.0f, G->ogre_walk6);
-	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(359489, 1, qct::ai_walk);
+	qc::ai_walk (2.0f);
 }
 
 // orig_mon_ogre.qc:282
@@ -739,8 +734,7 @@ void ogre_walk7 ()
 	const FnFrame frame (fnum::ogre_walk7);
 	// void() ogre_walk7    =[    $walk7,        ogre_walk8    ] {ai_walk(3);};
 	QCPP_STATE(15.0f, G->ogre_walk8);
-	F(OFS_PARM0) = 3.0f;
-	QCPP_CALL(359506, 1, qct::ai_walk);
+	qc::ai_walk (3.0f);
 }
 
 // orig_mon_ogre.qc:288
@@ -750,8 +744,7 @@ void ogre_walk8 ()
 	const FnFrame frame (fnum::ogre_walk8);
 	// void() ogre_walk8    =[    $walk8,        ogre_walk9    ] {ai_walk(2);};
 	QCPP_STATE(16.0f, G->ogre_walk9);
-	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(359510, 1, qct::ai_walk);
+	qc::ai_walk (2.0f);
 }
 
 // orig_mon_ogre.qc:289
@@ -761,8 +754,7 @@ void ogre_walk9 ()
 	const FnFrame frame (fnum::ogre_walk9);
 	// void() ogre_walk9    =[    $walk9,        ogre_walk10    ] {ai_walk(3);};
 	QCPP_STATE(17.0f, G->ogre_walk10);
-	F(OFS_PARM0) = 3.0f;
-	QCPP_CALL(359514, 1, qct::ai_walk);
+	qc::ai_walk (3.0f);
 }
 
 // orig_mon_ogre.qc:290
@@ -772,8 +764,7 @@ void ogre_walk10 ()
 	const FnFrame frame (fnum::ogre_walk10);
 	// void() ogre_walk10    =[    $walk10,    ogre_walk11    ] {ai_walk(1);};
 	QCPP_STATE(18.0f, G->ogre_walk11);
-	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(359518, 1, qct::ai_walk);
+	qc::ai_walk (1.0f);
 }
 
 // orig_mon_ogre.qc:291
@@ -783,8 +774,7 @@ void ogre_walk11 ()
 	const FnFrame frame (fnum::ogre_walk11);
 	// void() ogre_walk11    =[    $walk11,    ogre_walk12    ] {ai_walk(2);};
 	QCPP_STATE(19.0f, G->ogre_walk12);
-	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(359522, 1, qct::ai_walk);
+	qc::ai_walk (2.0f);
 }
 
 // orig_mon_ogre.qc:292
@@ -794,8 +784,7 @@ void ogre_walk12 ()
 	const FnFrame frame (fnum::ogre_walk12);
 	// void() ogre_walk12    =[    $walk12,    ogre_walk13    ] {ai_walk(3);};
 	QCPP_STATE(20.0f, G->ogre_walk13);
-	F(OFS_PARM0) = 3.0f;
-	QCPP_CALL(359526, 1, qct::ai_walk);
+	qc::ai_walk (3.0f);
 }
 
 // orig_mon_ogre.qc:293
@@ -805,8 +794,7 @@ void ogre_walk13 ()
 	const FnFrame frame (fnum::ogre_walk13);
 	// void() ogre_walk13    =[    $walk13,    ogre_walk14    ] {ai_walk(3);};
 	QCPP_STATE(21.0f, G->ogre_walk14);
-	F(OFS_PARM0) = 3.0f;
-	QCPP_CALL(359530, 1, qct::ai_walk);
+	qc::ai_walk (3.0f);
 }
 
 // orig_mon_ogre.qc:294
@@ -816,8 +804,7 @@ void ogre_walk14 ()
 	const FnFrame frame (fnum::ogre_walk14);
 	// void() ogre_walk14    =[    $walk14,    ogre_walk15    ] {ai_walk(3);};
 	QCPP_STATE(22.0f, G->ogre_walk15);
-	F(OFS_PARM0) = 3.0f;
-	QCPP_CALL(359534, 1, qct::ai_walk);
+	qc::ai_walk (3.0f);
 }
 
 // orig_mon_ogre.qc:295
@@ -827,8 +814,7 @@ void ogre_walk15 ()
 	const FnFrame frame (fnum::ogre_walk15);
 	// void() ogre_walk15    =[    $walk15,    ogre_walk16    ] {ai_walk(3);};
 	QCPP_STATE(23.0f, G->ogre_walk16);
-	F(OFS_PARM0) = 3.0f;
-	QCPP_CALL(359538, 1, qct::ai_walk);
+	qc::ai_walk (3.0f);
 }
 
 // orig_mon_ogre.qc:296
@@ -838,8 +824,7 @@ void ogre_walk16 ()
 	const FnFrame frame (fnum::ogre_walk16);
 	// void() ogre_walk16    =[    $walk16,    ogre_walk1    ] {ai_walk(4);};
 	QCPP_STATE(24.0f, G->ogre_walk1);
-	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(359542, 1, qct::ai_walk);
+	qc::ai_walk (4.0f);
 }
 
 // orig_mon_ogre.qc:298
@@ -869,8 +854,7 @@ void ogre_run2 ()
 	const FnFrame frame (fnum::ogre_run2);
 	// void() ogre_run2    =[    $run2,        ogre_run3    ] {ai_run(12);};
 	QCPP_STATE(26.0f, G->ogre_run3);
-	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(359562, 1, qct::ai_run);
+	qc::ai_run (12.0f);
 }
 
 // orig_mon_ogre.qc:303
@@ -880,8 +864,7 @@ void ogre_run3 ()
 	const FnFrame frame (fnum::ogre_run3);
 	// void() ogre_run3    =[    $run3,        ogre_run4    ] {ai_run(8);};
 	QCPP_STATE(27.0f, G->ogre_run4);
-	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(359566, 1, qct::ai_run);
+	qc::ai_run (8.0f);
 }
 
 // orig_mon_ogre.qc:304
@@ -891,8 +874,7 @@ void ogre_run4 ()
 	const FnFrame frame (fnum::ogre_run4);
 	// void() ogre_run4    =[    $run4,        ogre_run5    ] {ai_run(22);};
 	QCPP_STATE(28.0f, G->ogre_run5);
-	F(OFS_PARM0) = 22.0f;
-	QCPP_CALL(359570, 1, qct::ai_run);
+	qc::ai_run (22.0f);
 }
 
 // orig_mon_ogre.qc:305
@@ -902,8 +884,7 @@ void ogre_run5 ()
 	const FnFrame frame (fnum::ogre_run5);
 	// void() ogre_run5    =[    $run5,        ogre_run6    ] {ai_run(16);};
 	QCPP_STATE(29.0f, G->ogre_run6);
-	F(OFS_PARM0) = 16.0f;
-	QCPP_CALL(359574, 1, qct::ai_run);
+	qc::ai_run (16.0f);
 }
 
 // orig_mon_ogre.qc:306
@@ -913,8 +894,7 @@ void ogre_run6 ()
 	const FnFrame frame (fnum::ogre_run6);
 	// void() ogre_run6    =[    $run6,        ogre_run7    ] {ai_run(4);};
 	QCPP_STATE(30.0f, G->ogre_run7);
-	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(359578, 1, qct::ai_run);
+	qc::ai_run (4.0f);
 }
 
 // orig_mon_ogre.qc:307
@@ -924,8 +904,7 @@ void ogre_run7 ()
 	const FnFrame frame (fnum::ogre_run7);
 	// void() ogre_run7    =[    $run7,        ogre_run8    ] {ai_run(13);};
 	QCPP_STATE(31.0f, G->ogre_run8);
-	F(OFS_PARM0) = 13.0f;
-	QCPP_CALL(359582, 1, qct::ai_run);
+	qc::ai_run (13.0f);
 }
 
 // orig_mon_ogre.qc:308
@@ -935,8 +914,7 @@ void ogre_run8 ()
 	const FnFrame frame (fnum::ogre_run8);
 	// void() ogre_run8    =[    $run8,        ogre_run1    ] {ai_run(24);};
 	QCPP_STATE(32.0f, G->ogre_run1);
-	F(OFS_PARM0) = 24.0f;
-	QCPP_CALL(359586, 1, qct::ai_run);
+	qc::ai_run (24.0f);
 }
 
 // orig_mon_ogre.qc:310
@@ -946,15 +924,9 @@ void ogre_swing1 ()
 	const FnFrame frame (fnum::ogre_swing1);
 	// void() ogre_swing1    =[    $swing1,        ogre_swing2    ] {ai_charge(11);
 	QCPP_STATE(33.0f, G->ogre_swing2);
-	F(OFS_PARM0) = 11.0f;
-	QCPP_CALL(359590, 1, qct::ai_charge);
+	qc::ai_charge (11.0f);
 	// sound(self, CHAN_WEAPON, "ogre/ogsawatk.wav", 1, ATTN_NORM);
-	I(OFS_PARM0) = G->self.ofs ();
-	F(OFS_PARM1) = G->TRUE_;
-	I(OFS_PARM2) = QSTR(55581, "ogre/ogsawatk.wav");
-	F(OFS_PARM3) = 1.0f;
-	F(OFS_PARM4) = G->TRUE_;
-	QCPP_CALL(359596, 5, qct::sound);
+	qc::sound (G->self.ofs (), G->TRUE_, QSTR(55581, "ogre/ogsawatk.wav"), 1.0f, G->TRUE_);
 	// };
 }
 
@@ -965,8 +937,7 @@ void ogre_swing2 ()
 	const FnFrame frame (fnum::ogre_swing2);
 	// void() ogre_swing2    =[    $swing2,        ogre_swing3    ] {ai_charge(1);};
 	QCPP_STATE(34.0f, G->ogre_swing3);
-	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(359600, 1, qct::ai_charge);
+	qc::ai_charge (1.0f);
 }
 
 // orig_mon_ogre.qc:314
@@ -976,8 +947,7 @@ void ogre_swing3 ()
 	const FnFrame frame (fnum::ogre_swing3);
 	// void() ogre_swing3    =[    $swing3,        ogre_swing4    ] {ai_charge(4);};
 	QCPP_STATE(35.0f, G->ogre_swing4);
-	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(359604, 1, qct::ai_charge);
+	qc::ai_charge (4.0f);
 }
 
 // orig_mon_ogre.qc:315
@@ -987,8 +957,7 @@ void ogre_swing4 ()
 	const FnFrame frame (fnum::ogre_swing4);
 	// void() ogre_swing4    =[    $swing4,        ogre_swing5    ] {ai_charge(13);};
 	QCPP_STATE(36.0f, G->ogre_swing5);
-	F(OFS_PARM0) = 13.0f;
-	QCPP_CALL(359608, 1, qct::ai_charge);
+	qc::ai_charge (13.0f);
 }
 
 // orig_mon_ogre.qc:316
@@ -1104,8 +1073,7 @@ void ogre_swing12 ()
 	const FnFrame frame (fnum::ogre_swing12);
 	// void() ogre_swing12    =[    $swing12,        ogre_swing13 ] {ai_charge(3);};
 	QCPP_STATE(44.0f, G->ogre_swing13);
-	F(OFS_PARM0) = 3.0f;
-	QCPP_CALL(359684, 1, qct::ai_charge);
+	qc::ai_charge (3.0f);
 }
 
 // orig_mon_ogre.qc:324
@@ -1115,8 +1083,7 @@ void ogre_swing13 ()
 	const FnFrame frame (fnum::ogre_swing13);
 	// void() ogre_swing13    =[    $swing13,        ogre_swing14 ] {ai_charge(8);};
 	QCPP_STATE(45.0f, G->ogre_swing14);
-	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(359688, 1, qct::ai_charge);
+	qc::ai_charge (8.0f);
 }
 
 // orig_mon_ogre.qc:325
@@ -1126,8 +1093,7 @@ void ogre_swing14 ()
 	const FnFrame frame (fnum::ogre_swing14);
 	// void() ogre_swing14    =[    $swing14,        ogre_run1    ] {ai_charge(9);};
 	QCPP_STATE(46.0f, G->ogre_run1);
-	F(OFS_PARM0) = 9.0f;
-	QCPP_CALL(359692, 1, qct::ai_charge);
+	qc::ai_charge (9.0f);
 }
 
 // orig_mon_ogre.qc:327
@@ -1137,15 +1103,9 @@ void ogre_smash1 ()
 	const FnFrame frame (fnum::ogre_smash1);
 	// void() ogre_smash1    =[    $smash1,        ogre_smash2    ] {ai_charge(6);
 	QCPP_STATE(47.0f, G->ogre_smash2);
-	F(OFS_PARM0) = 6.0f;
-	QCPP_CALL(359696, 1, qct::ai_charge);
+	qc::ai_charge (6.0f);
 	// sound(self, CHAN_WEAPON, "ogre/ogsawatk.wav", 1, ATTN_NORM);
-	I(OFS_PARM0) = G->self.ofs ();
-	F(OFS_PARM1) = G->TRUE_;
-	I(OFS_PARM2) = QSTR(55581, "ogre/ogsawatk.wav");
-	F(OFS_PARM3) = 1.0f;
-	F(OFS_PARM4) = G->TRUE_;
-	QCPP_CALL(359702, 5, qct::sound);
+	qc::sound (G->self.ofs (), G->TRUE_, QSTR(55581, "ogre/ogsawatk.wav"), 1.0f, G->TRUE_);
 	// };
 }
 
@@ -1156,8 +1116,7 @@ void ogre_smash2 ()
 	const FnFrame frame (fnum::ogre_smash2);
 	// void() ogre_smash2    =[    $smash2,        ogre_smash3    ] {ai_charge(0);};
 	QCPP_STATE(48.0f, G->ogre_smash3);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(359706, 1, qct::ai_charge);
+	qc::ai_charge (0.0f);
 }
 
 // orig_mon_ogre.qc:331
@@ -1167,8 +1126,7 @@ void ogre_smash3 ()
 	const FnFrame frame (fnum::ogre_smash3);
 	// void() ogre_smash3    =[    $smash3,        ogre_smash4    ] {ai_charge(0);};
 	QCPP_STATE(49.0f, G->ogre_smash4);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(359710, 1, qct::ai_charge);
+	qc::ai_charge (0.0f);
 }
 
 // orig_mon_ogre.qc:332
@@ -1178,8 +1136,7 @@ void ogre_smash4 ()
 	const FnFrame frame (fnum::ogre_smash4);
 	// void() ogre_smash4    =[    $smash4,        ogre_smash5    ] {ai_charge(1);};
 	QCPP_STATE(50.0f, G->ogre_smash5);
-	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(359714, 1, qct::ai_charge);
+	qc::ai_charge (1.0f);
 }
 
 // orig_mon_ogre.qc:333
@@ -1189,8 +1146,7 @@ void ogre_smash5 ()
 	const FnFrame frame (fnum::ogre_smash5);
 	// void() ogre_smash5    =[    $smash5,        ogre_smash6    ] {ai_charge(4);};
 	QCPP_STATE(51.0f, G->ogre_smash6);
-	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(359718, 1, qct::ai_charge);
+	qc::ai_charge (4.0f);
 }
 
 // orig_mon_ogre.qc:334
@@ -1200,10 +1156,8 @@ void ogre_smash6 ()
 	const FnFrame frame (fnum::ogre_smash6);
 	// void() ogre_smash6    =[    $smash6,        ogre_smash7    ] {VR_MeleeArc_ChargeAhead(4); chainsaw(0);};
 	QCPP_STATE(52.0f, G->ogre_smash7);
-	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(359722, 1, qct::VR_MeleeArc_ChargeAhead);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(359724, 1, qct::chainsaw);
+	qc::VR_MeleeArc_ChargeAhead (4.0f);
+	qc::chainsaw (0.0f);
 }
 
 // orig_mon_ogre.qc:335
@@ -1213,10 +1167,8 @@ void ogre_smash7 ()
 	const FnFrame frame (fnum::ogre_smash7);
 	// void() ogre_smash7    =[    $smash7,        ogre_smash8    ] {VR_MeleeArc_ChargeAhead(4); chainsaw(0);};
 	QCPP_STATE(53.0f, G->ogre_smash8);
-	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(359728, 1, qct::VR_MeleeArc_ChargeAhead);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(359730, 1, qct::chainsaw);
+	qc::VR_MeleeArc_ChargeAhead (4.0f);
+	qc::chainsaw (0.0f);
 }
 
 // orig_mon_ogre.qc:336
@@ -1226,10 +1178,8 @@ void ogre_smash8 ()
 	const FnFrame frame (fnum::ogre_smash8);
 	// void() ogre_smash8    =[    $smash8,        ogre_smash9    ] {VR_MeleeArc_ChargeAhead(10); chainsaw(0);};
 	QCPP_STATE(54.0f, G->ogre_smash9);
-	F(OFS_PARM0) = 10.0f;
-	QCPP_CALL(359734, 1, qct::VR_MeleeArc_ChargeAhead);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(359736, 1, qct::chainsaw);
+	qc::VR_MeleeArc_ChargeAhead (10.0f);
+	qc::chainsaw (0.0f);
 }
 
 // orig_mon_ogre.qc:337
@@ -1239,10 +1189,8 @@ void ogre_smash9 ()
 	const FnFrame frame (fnum::ogre_smash9);
 	// void() ogre_smash9    =[    $smash9,        ogre_smash10 ] {VR_MeleeArc_ChargeAhead(13); chainsaw(0);};
 	QCPP_STATE(55.0f, G->ogre_smash10);
-	F(OFS_PARM0) = 13.0f;
-	QCPP_CALL(359740, 1, qct::VR_MeleeArc_ChargeAhead);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(359742, 1, qct::chainsaw);
+	qc::VR_MeleeArc_ChargeAhead (13.0f);
+	qc::chainsaw (0.0f);
 }
 
 // orig_mon_ogre.qc:338
@@ -1252,8 +1200,7 @@ void ogre_smash10 ()
 	const FnFrame frame (fnum::ogre_smash10);
 	// void() ogre_smash10    =[    $smash10,        ogre_smash11 ] {chainsaw(1);};
 	QCPP_STATE(56.0f, G->ogre_smash11);
-	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(359746, 1, qct::chainsaw);
+	qc::chainsaw (1.0f);
 }
 
 // orig_mon_ogre.qc:339
@@ -1280,8 +1227,7 @@ void ogre_smash12 ()
 	const FnFrame frame (fnum::ogre_smash12);
 	// void() ogre_smash12    =[    $smash12,        ogre_smash13 ] {ai_charge(0);};
 	QCPP_STATE(58.0f, G->ogre_smash13);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(359762, 1, qct::ai_charge);
+	qc::ai_charge (0.0f);
 }
 
 // orig_mon_ogre.qc:342
@@ -1291,8 +1237,7 @@ void ogre_smash13 ()
 	const FnFrame frame (fnum::ogre_smash13);
 	// void() ogre_smash13    =[    $smash13,        ogre_smash14 ] {ai_charge(4);};
 	QCPP_STATE(59.0f, G->ogre_smash14);
-	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(359766, 1, qct::ai_charge);
+	qc::ai_charge (4.0f);
 }
 
 // orig_mon_ogre.qc:343
@@ -1302,8 +1247,7 @@ void ogre_smash14 ()
 	const FnFrame frame (fnum::ogre_smash14);
 	// void() ogre_smash14    =[    $smash14,        ogre_run1    ] {ai_charge(12);};
 	QCPP_STATE(60.0f, G->ogre_run1);
-	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(359770, 1, qct::ai_charge);
+	qc::ai_charge (12.0f);
 }
 
 // orig_mon_ogre.qc:345
@@ -1313,7 +1257,7 @@ void ogre_nail1 ()
 	const FnFrame frame (fnum::ogre_nail1);
 	// void() ogre_nail1    =[    $shoot1,        ogre_nail2    ] {ai_face();};
 	QCPP_STATE(61.0f, G->ogre_nail2);
-	QCPP_CALL(359773, 0, qct::ai_face);
+	qc::ai_face ();
 }
 
 // orig_mon_ogre.qc:346
@@ -1323,7 +1267,7 @@ void ogre_nail2 ()
 	const FnFrame frame (fnum::ogre_nail2);
 	// void() ogre_nail2    =[    $shoot2,        ogre_nail3    ] {ai_face();};
 	QCPP_STATE(62.0f, G->ogre_nail3);
-	QCPP_CALL(359776, 0, qct::ai_face);
+	qc::ai_face ();
 }
 
 // orig_mon_ogre.qc:347
@@ -1333,7 +1277,7 @@ void ogre_nail3 ()
 	const FnFrame frame (fnum::ogre_nail3);
 	// void() ogre_nail3    =[    $shoot2,        ogre_nail4    ] {ai_face();};
 	QCPP_STATE(62.0f, G->ogre_nail4);
-	QCPP_CALL(359779, 0, qct::ai_face);
+	qc::ai_face ();
 }
 
 // orig_mon_ogre.qc:348
@@ -1385,7 +1329,7 @@ void ogre_nail5 ()
 	const FnFrame frame (fnum::ogre_nail5);
 	// void() ogre_nail5    =[    $shoot4,        ogre_nail6    ] {ai_face();};
 	QCPP_STATE(64.0f, G->ogre_nail6);
-	QCPP_CALL(359806, 0, qct::ai_face);
+	qc::ai_face ();
 }
 
 // orig_mon_ogre.qc:363
@@ -1395,7 +1339,7 @@ void ogre_nail6 ()
 	const FnFrame frame (fnum::ogre_nail6);
 	// void() ogre_nail6    =[    $shoot5,        ogre_nail7    ] {ai_face();};
 	QCPP_STATE(65.0f, G->ogre_nail7);
-	QCPP_CALL(359809, 0, qct::ai_face);
+	qc::ai_face ();
 }
 
 // orig_mon_ogre.qc:364
@@ -1405,7 +1349,7 @@ void ogre_nail7 ()
 	const FnFrame frame (fnum::ogre_nail7);
 	// void() ogre_nail7    =[    $shoot6,        ogre_run1    ] {ai_face();};
 	QCPP_STATE(66.0f, G->ogre_run1);
-	QCPP_CALL(359812, 0, qct::ai_face);
+	qc::ai_face ();
 }
 
 // orig_mon_ogre.qc:366
@@ -1550,8 +1494,7 @@ void ogre_paind2 ()
 	const FnFrame frame (fnum::ogre_paind2);
 	// void()    ogre_paind2    =[    $paind2,    ogre_paind3    ] {ai_pain(10);};
 	QCPP_STATE(82.0f, G->ogre_paind3);
-	F(OFS_PARM0) = 10.0f;
-	QCPP_CALL(359846, 1, qct::ai_pain);
+	qc::ai_pain (10.0f);
 }
 
 // orig_mon_ogre.qc:388
@@ -1561,8 +1504,7 @@ void ogre_paind3 ()
 	const FnFrame frame (fnum::ogre_paind3);
 	// void()    ogre_paind3    =[    $paind3,    ogre_paind4    ] {ai_pain(9);};
 	QCPP_STATE(83.0f, G->ogre_paind4);
-	F(OFS_PARM0) = 9.0f;
-	QCPP_CALL(359850, 1, qct::ai_pain);
+	qc::ai_pain (9.0f);
 }
 
 // orig_mon_ogre.qc:389
@@ -1572,8 +1514,7 @@ void ogre_paind4 ()
 	const FnFrame frame (fnum::ogre_paind4);
 	// void()    ogre_paind4    =[    $paind4,    ogre_paind5    ] {ai_pain(4);};
 	QCPP_STATE(84.0f, G->ogre_paind5);
-	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(359854, 1, qct::ai_pain);
+	qc::ai_pain (4.0f);
 }
 
 // orig_mon_ogre.qc:390
@@ -1700,8 +1641,7 @@ void ogre_paine2 ()
 	const FnFrame frame (fnum::ogre_paine2);
 	// void()    ogre_paine2    =[    $paine2,    ogre_paine3    ] {ai_pain(10);};
 	QCPP_STATE(98.0f, G->ogre_paine3);
-	F(OFS_PARM0) = 10.0f;
-	QCPP_CALL(359884, 1, qct::ai_pain);
+	qc::ai_pain (10.0f);
 }
 
 // orig_mon_ogre.qc:405
@@ -1711,8 +1651,7 @@ void ogre_paine3 ()
 	const FnFrame frame (fnum::ogre_paine3);
 	// void()    ogre_paine3    =[    $paine3,    ogre_paine4    ] {ai_pain(9);};
 	QCPP_STATE(99.0f, G->ogre_paine4);
-	F(OFS_PARM0) = 9.0f;
-	QCPP_CALL(359888, 1, qct::ai_pain);
+	qc::ai_pain (9.0f);
 }
 
 // orig_mon_ogre.qc:406
@@ -1722,8 +1661,7 @@ void ogre_paine4 ()
 	const FnFrame frame (fnum::ogre_paine4);
 	// void()    ogre_paine4    =[    $paine4,    ogre_paine5    ] {ai_pain(4);};
 	QCPP_STATE(100.0f, G->ogre_paine5);
-	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(359892, 1, qct::ai_pain);
+	qc::ai_pain (4.0f);
 }
 
 // orig_mon_ogre.qc:407
@@ -2115,7 +2053,7 @@ void ogre_die14 ()
 	const FnFrame frame (fnum::ogre_die14);
 	// void()    ogre_die14    =[    $death14,    ogre_die14    ] {monster_check_remove_corpse();};
 	QCPP_STATE(125.0f, G->ogre_die14);
-	QCPP_CALL(360088, 0, qct::monster_check_remove_corpse);
+	qc::monster_check_remove_corpse ();
 }
 
 // orig_mon_ogre.qc:516
@@ -2134,8 +2072,7 @@ void ogre_bdie2 ()
 	const FnFrame frame (fnum::ogre_bdie2);
 	// void()    ogre_bdie2    =[    $bdeath2,    ogre_bdie3    ] {ai_forward(5);};
 	QCPP_STATE(127.0f, G->ogre_bdie3);
-	F(OFS_PARM0) = 5.0f;
-	QCPP_CALL(360094, 1, qct::ai_forward);
+	qc::ai_forward (5.0f);
 }
 
 // orig_mon_ogre.qc:518
@@ -2179,8 +2116,7 @@ void ogre_bdie4 ()
 	const FnFrame frame (fnum::ogre_bdie4);
 	// void()    ogre_bdie4    =[    $bdeath4,    ogre_bdie5    ] {ai_forward(1);};
 	QCPP_STATE(129.0f, G->ogre_bdie5);
-	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(360115, 1, qct::ai_forward);
+	qc::ai_forward (1.0f);
 }
 
 // orig_mon_ogre.qc:532
@@ -2190,8 +2126,7 @@ void ogre_bdie5 ()
 	const FnFrame frame (fnum::ogre_bdie5);
 	// void()    ogre_bdie5    =[    $bdeath5,    ogre_bdie6    ] {ai_forward(3);};
 	QCPP_STATE(130.0f, G->ogre_bdie6);
-	F(OFS_PARM0) = 3.0f;
-	QCPP_CALL(360119, 1, qct::ai_forward);
+	qc::ai_forward (3.0f);
 }
 
 // orig_mon_ogre.qc:533
@@ -2201,8 +2136,7 @@ void ogre_bdie6 ()
 	const FnFrame frame (fnum::ogre_bdie6);
 	// void()    ogre_bdie6    =[    $bdeath6,    ogre_bdie7    ] {ai_forward(7);};
 	QCPP_STATE(131.0f, G->ogre_bdie7);
-	F(OFS_PARM0) = 7.0f;
-	QCPP_CALL(360123, 1, qct::ai_forward);
+	qc::ai_forward (7.0f);
 }
 
 // orig_mon_ogre.qc:534
@@ -2212,8 +2146,7 @@ void ogre_bdie7 ()
 	const FnFrame frame (fnum::ogre_bdie7);
 	// void()    ogre_bdie7    =[    $bdeath7,    ogre_bdie8    ] {ai_forward(25);};
 	QCPP_STATE(132.0f, G->ogre_bdie8);
-	F(OFS_PARM0) = 25.0f;
-	QCPP_CALL(360127, 1, qct::ai_forward);
+	qc::ai_forward (25.0f);
 }
 
 // orig_mon_ogre.qc:535
@@ -2241,7 +2174,7 @@ void ogre_bdie10 ()
 	const FnFrame frame (fnum::ogre_bdie10);
 	// void()    ogre_bdie10    =[    $bdeath10,    ogre_bdie10    ] {monster_check_remove_corpse();};
 	QCPP_STATE(135.0f, G->ogre_bdie10);
-	QCPP_CALL(360134, 0, qct::monster_check_remove_corpse);
+	qc::monster_check_remove_corpse ();
 }
 
 // orig_mon_ogre.qc:540

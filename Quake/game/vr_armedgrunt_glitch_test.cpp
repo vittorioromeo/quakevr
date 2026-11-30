@@ -519,8 +519,7 @@ void VR_AGG_Next ()
 	// float set = vr_agg_i - kind * VR_AGG_SETS;
 	set = G->vr_agg_i - (kind * G->IID_HORN_OF_CONJURING_);
 	// cvar_set("vr_agrunt_test_kind", ftos(kind));
-	bi::ftos (kind);
-	bi::cvar_set (QSTRS(51443, "vr_agrunt_test_kind"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51443, "vr_agrunt_test_kind"), Str (QI (bi::ftos (kind).bits ())));
 	// float w1 = VR_AGG_Set(set);
 	w1 = qc::VR_AGG_Set(set);
 	// entity g = VR_AGT_Spawn(w1, 300);
@@ -599,8 +598,7 @@ void VR_AGG_Next ()
 	// vector num = weapondrawnpose(g, 0, 20); // (its entity number)
 	num = bi::weapondrawnpose (Ent (g_), 0.0f, 20.0f);
 	// cvar_set("vr_agglitch_ent", ftos(num_x));
-	bi::ftos (num.x);
-	bi::cvar_set (QSTRS(72709, "vr_agglitch_ent"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(72709, "vr_agglitch_ent"), Str (QI (bi::ftos (num.x).bits ())));
 	// VR_AGT_Print(sprintf("agglitch: subject %g: %s", vr_agg_i, sub));
 	qc::VR_AGT_Print(QI(bi::sprintf (QSTRS(72710, "agglitch: subject %g: %s"), G->vr_agg_i, sub).bits ()));
 	// };

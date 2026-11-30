@@ -243,8 +243,7 @@ void VR_AGTP_Frame ()
 		// localcmd("vr_mock_button off grip 0\nvr_mock_hand_glide 0\n");
 		bi::localcmd (QSTRS(72987, "vr_mock_button off grip 0\nvr_mock_hand_glide 0\n"));
 		// cvar_set("vr_agrunt_disarm_yank", ftos(vr_agtp_yank));
-		bi::ftos (G->vr_agtp_yank);
-		bi::cvar_set (QSTRS(51267, "vr_agrunt_disarm_yank"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(51267, "vr_agrunt_disarm_yank"), Str (QI (bi::ftos (G->vr_agtp_yank).bits ())));
 		// VR_AGT_Remove(g);
 		qc::VR_AGT_Remove(g_);
 		// vr_agt_grunt = world;

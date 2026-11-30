@@ -248,8 +248,7 @@ void VR_AGRB_End (int p, int g_)
 	// cvar_set("vr_mock_hand_to_absolute", "0");
 	bi::cvar_set (QSTRS(72504, "vr_mock_hand_to_absolute"), QSTRS(53525, "0"));
 	// cvar_set("vr_debug_disarm", ftos(vr_agrb_keep_dv));
-	bi::ftos (G->vr_agrb_keep_dv);
-	bi::cvar_set (QSTRS(51810, "vr_debug_disarm"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51810, "vr_debug_disarm"), Str (QI (bi::ftos (G->vr_agrb_keep_dv).bits ())));
 	// VR_AGPT_EmptyHand(p);
 	qc::VR_AGPT_EmptyHand(p);
 	// p.weapon2 = WID_FIST;
@@ -436,22 +435,17 @@ void VR_AGRB_Frame ()
 		// cvar_set("vr_mock_hand_pull_off", "0");
 		bi::cvar_set (QSTRS(72958, "vr_mock_hand_pull_off"), QSTRS(53525, "0"));
 		// cvar_set("vr_agrunt_debug", ftos(vr_agrb_keep_dbg));
-		bi::ftos (G->vr_agrb_keep_dbg);
-		bi::cvar_set (QSTRS(51260, "vr_agrunt_debug"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(51260, "vr_agrunt_debug"), Str (QI (bi::ftos (G->vr_agrb_keep_dbg).bits ())));
 		// cvar_set("vr_agrunt_disarm_yank", "1");
 		bi::cvar_set (QSTRS(51267, "vr_agrunt_disarm_yank"), QSTRS(54853, "1"));
 		// cvar_set("vr_agrunt_tug_downed_scale", ftos(vr_agrb_keep_scale));
-		bi::ftos (G->vr_agrb_keep_scale);
-		bi::cvar_set (QSTRS(51457, "vr_agrunt_tug_downed_scale"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(51457, "vr_agrunt_tug_downed_scale"), Str (QI (bi::ftos (G->vr_agrb_keep_scale).bits ())));
 		// cvar_set("vr_agrunt_fall_keep_impact", ftos(vr_agrb_keep_impact));
-		bi::ftos (G->vr_agrb_keep_impact);
-		bi::cvar_set (QSTRS(51279, "vr_agrunt_fall_keep_impact"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(51279, "vr_agrunt_fall_keep_impact"), Str (QI (bi::ftos (G->vr_agrb_keep_impact).bits ())));
 		// cvar_set("vr_agrunt_fall_drop", ftos(vr_agrb_keep_drop));
-		bi::ftos (G->vr_agrb_keep_drop);
-		bi::cvar_set (QSTRS(51272, "vr_agrunt_fall_drop"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(51272, "vr_agrunt_fall_drop"), Str (QI (bi::ftos (G->vr_agrb_keep_drop).bits ())));
 		// cvar_set("vr_debug_disarm", ftos(vr_agrb_keep_dv));
-		bi::ftos (G->vr_agrb_keep_dv);
-		bi::cvar_set (QSTRS(51810, "vr_debug_disarm"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(51810, "vr_debug_disarm"), Str (QI (bi::ftos (G->vr_agrb_keep_dv).bits ())));
 		// setorigin(p, vr_agrb_home);
 		bi::setorigin (Ent (p), G->vr_agrb_home);
 		// p.flags = p.flags - (p.flags & FL_NOTARGET);
@@ -774,8 +768,7 @@ void VR_AGRB_Frame ()
 		if (!QI(near_))
 		{
 			// ragdollbone(g, p.handpos), cvar_hget(cvarh_vr_agrunt_grab_gap)));
-			bi::ragdollbone (Ent (g_), E(p)->handpos);
-			t0 = F(OFS_RETURN);
+			t0 = bi::ragdollbone (Ent (g_), E(p)->handpos);
 			F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_agrunt_grab_gap);
 			qc::VR_AGT_Print(QI(bi::sprintf (QSTRS(73005, "%s: no state (the hand never got there: bone %g, nearest %g,..."), name, bone, t0, F(OFS_RETURN)).bits ()));
 			// vr_agrb_nost = vr_agrb_nost + 1;

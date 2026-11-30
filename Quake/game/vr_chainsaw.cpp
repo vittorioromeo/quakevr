@@ -203,13 +203,11 @@ void VR_Chainsaw_Silence ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Chainsaw_Silence);
 	// VR_Saw_SoundsLive();
-	QCPP_CALL(225779, 0, qct::VR_Saw_SoundsLive);
+	qc::VR_Saw_SoundsLive ();
 	// VR_Saw_Silence(cVR_MainHand);
-	F(OFS_PARM0) = G->TRUE_;
-	QCPP_CALL(225781, 1, qct::VR_Saw_Silence);
+	qc::VR_Saw_Silence (G->TRUE_);
 	// VR_Saw_Silence(cVR_OffHand);
-	F(OFS_PARM0) = G->cVR_OffHand;
-	QCPP_CALL(225783, 1, qct::VR_Saw_Silence);
+	qc::VR_Saw_Silence (G->cVR_OffHand);
 	// };
 }
 

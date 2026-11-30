@@ -294,14 +294,11 @@ void VR_Clash_TestAll ()
 	// VR_Test_Check(vr_clash_rsparks == 0, "enemy: fist on its sword no sparks");
 	qc::VR_Test_Check(float(G->vr_clash_rsparks == 0.0f), QSTR(73146, "enemy: fist on its sword no sparks"));
 	// cvar_set("vr_clash_melee", ftos(melee));
-	bi::ftos (melee);
-	bi::cvar_set (QSTRS(51723, "vr_clash_melee"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51723, "vr_clash_melee"), Str (QI (bi::ftos (melee).bits ())));
 	// cvar_set("vr_clash_ranged", ftos(ranged));
-	bi::ftos (ranged);
-	bi::cvar_set (QSTRS(51724, "vr_clash_ranged"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51724, "vr_clash_ranged"), Str (QI (bi::ftos (ranged).bits ())));
 	// cvar_set("vr_clash_speed", ftos(need));
-	bi::ftos (need);
-	bi::cvar_set (QSTRS(51726, "vr_clash_speed"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51726, "vr_clash_speed"), Str (QI (bi::ftos (need).bits ())));
 	// self.vr_clash_next = 0;
 	self.set (&qfields::vr_clash_next, 0.0f);
 	// VR_Test_Verdict();

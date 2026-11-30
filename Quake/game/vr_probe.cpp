@@ -416,8 +416,7 @@ void VR_Probe_Kinds (float pass)
 				if (kind >= 0.0f)
 				{
 					// vr_probe_ready = vr_probe_ready | pow(2, kind);
-					bi::pow (2.0f, kind);
-					G->vr_probe_ready = (float)((int)G->vr_probe_ready | (int)F(OFS_RETURN));
+					G->vr_probe_ready = (float)((int)G->vr_probe_ready | (int)bi::pow (2.0f, kind));
 				}
 				// }
 			}

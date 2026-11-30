@@ -863,8 +863,7 @@ void VR_AGGT_Run ()
 	if (G->vr_agt_step == 9.0f)
 	{
 		// cvar_set("vr_timescale", ftos(vr_aggt_keepscale));
-		bi::ftos (G->vr_aggt_keepscale);
-		bi::cvar_set (QSTRS(53366, "vr_timescale"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(53366, "vr_timescale"), Str (QI (bi::ftos (G->vr_aggt_keepscale).bits ())));
 		// cvar_set("vr_mock_hand_to_absolute", "0");
 		bi::cvar_set (QSTRS(72504, "vr_mock_hand_to_absolute"), QSTRS(53525, "0"));
 		// for(i = 0; i < 2; i++)

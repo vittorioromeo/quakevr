@@ -1084,95 +1084,23 @@ void VR_KdTrig_Init ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_KdTrig_Init);
 	// cvarh_vr_kdtrig_ledge_push, TRUE, 16);
-	F(OFS_PARM0) = 0.0f;
-	I(OFS_PARM1) = QSTR(63819, "ledge");
-	F(OFS_PARM2) = G->cvarh_vr_kdtrig_ledge_on;
-	F(OFS_PARM3) = G->cvarh_vr_kdtrig_ledge;
-	F(OFS_PARM4) = G->cvarh_vr_kdtrig_ledge_min;
-	F(OFS_PARM5) = G->cvarh_vr_kdtrig_ledge_push;
-	F(OFS_PARM6) = G->TRUE_;
-	F(OFS_PARM7) = 16.0f;
-	QCPP_CALL(421144, 8, qct::VR_KdTrig_Def);
+	qc::VR_KdTrig_Def (0.0f, QSTR(63819, "ledge"), G->cvarh_vr_kdtrig_ledge_on, G->cvarh_vr_kdtrig_ledge, G->cvarh_vr_kdtrig_ledge_min, G->cvarh_vr_kdtrig_ledge_push, G->TRUE_, 16.0f);
 	// cvarh_vr_kdtrig_stairs_push, TRUE, 16);
-	F(OFS_PARM0) = 1.0f;
-	I(OFS_PARM1) = QSTR(63820, "stairs");
-	F(OFS_PARM2) = G->cvarh_vr_kdtrig_stairs_on;
-	F(OFS_PARM3) = G->cvarh_vr_kdtrig_stairs;
-	F(OFS_PARM4) = G->cvarh_vr_kdtrig_stairs_min;
-	F(OFS_PARM5) = G->cvarh_vr_kdtrig_stairs_push;
-	F(OFS_PARM6) = G->TRUE_;
-	F(OFS_PARM7) = 16.0f;
-	QCPP_CALL(421153, 8, qct::VR_KdTrig_Def);
+	qc::VR_KdTrig_Def (1.0f, QSTR(63820, "stairs"), G->cvarh_vr_kdtrig_stairs_on, G->cvarh_vr_kdtrig_stairs, G->cvarh_vr_kdtrig_stairs_min, G->cvarh_vr_kdtrig_stairs_push, G->TRUE_, 16.0f);
 	// cvarh_vr_kdtrig_slope_push, FALSE, 16);
-	F(OFS_PARM0) = 2.0f;
-	I(OFS_PARM1) = QSTR(63821, "slope");
-	F(OFS_PARM2) = G->cvarh_vr_kdtrig_slope_on;
-	F(OFS_PARM3) = G->cvarh_vr_kdtrig_slope;
-	F(OFS_PARM4) = G->cvarh_vr_kdtrig_slope_min;
-	F(OFS_PARM5) = G->cvarh_vr_kdtrig_slope_push;
-	F(OFS_PARM6) = G->cVR_OffHand;
-	F(OFS_PARM7) = 16.0f;
-	QCPP_CALL(421162, 8, qct::VR_KdTrig_Def);
+	qc::VR_KdTrig_Def (2.0f, QSTR(63821, "slope"), G->cvarh_vr_kdtrig_slope_on, G->cvarh_vr_kdtrig_slope, G->cvarh_vr_kdtrig_slope_min, G->cvarh_vr_kdtrig_slope_push, G->cVR_OffHand, 16.0f);
 	// FALSE, 16);
-	F(OFS_PARM0) = 3.0f;
-	I(OFS_PARM1) = QSTR(58864, "shotgun");
-	F(OFS_PARM2) = G->cvarh_vr_kdtrig_shotgun_on;
-	F(OFS_PARM3) = G->cvarh_vr_kdtrig_shotgun;
-	F(OFS_PARM4) = 0.0f;
-	F(OFS_PARM5) = G->cvarh_vr_kdtrig_shotgun_push;
-	F(OFS_PARM6) = G->cVR_OffHand;
-	F(OFS_PARM7) = 16.0f;
-	QCPP_CALL(421171, 8, qct::VR_KdTrig_Def);
+	qc::VR_KdTrig_Def (3.0f, QSTR(58864, "shotgun"), G->cvarh_vr_kdtrig_shotgun_on, G->cvarh_vr_kdtrig_shotgun, 0.0f, G->cvarh_vr_kdtrig_shotgun_push, G->cVR_OffHand, 16.0f);
 	// cvarh_vr_kdtrig_wounded_push, FALSE, 16);
-	F(OFS_PARM0) = 4.0f;
-	I(OFS_PARM1) = QSTR(63822, "wounded");
-	F(OFS_PARM2) = G->cvarh_vr_kdtrig_wounded_on;
-	F(OFS_PARM3) = G->cvarh_vr_kdtrig_wounded;
-	F(OFS_PARM4) = G->cvarh_vr_kdtrig_wounded_min;
-	F(OFS_PARM5) = G->cvarh_vr_kdtrig_wounded_push;
-	F(OFS_PARM6) = G->cVR_OffHand;
-	F(OFS_PARM7) = 16.0f;
-	QCPP_CALL(421180, 8, qct::VR_KdTrig_Def);
+	qc::VR_KdTrig_Def (4.0f, QSTR(63822, "wounded"), G->cvarh_vr_kdtrig_wounded_on, G->cvarh_vr_kdtrig_wounded, G->cvarh_vr_kdtrig_wounded_min, G->cvarh_vr_kdtrig_wounded_push, G->cVR_OffHand, 16.0f);
 	// cvarh_vr_kdtrig_blow_push, FALSE, 16);
-	F(OFS_PARM0) = 5.0f;
-	I(OFS_PARM1) = QSTR(54630, "blow");
-	F(OFS_PARM2) = G->cvarh_vr_kdtrig_blow_on;
-	F(OFS_PARM3) = G->cvarh_vr_kdtrig_blow;
-	F(OFS_PARM4) = G->cvarh_vr_kdtrig_blow_min;
-	F(OFS_PARM5) = G->cvarh_vr_kdtrig_blow_push;
-	F(OFS_PARM6) = G->cVR_OffHand;
-	F(OFS_PARM7) = 16.0f;
-	QCPP_CALL(421189, 8, qct::VR_KdTrig_Def);
+	qc::VR_KdTrig_Def (5.0f, QSTR(54630, "blow"), G->cvarh_vr_kdtrig_blow_on, G->cvarh_vr_kdtrig_blow, G->cvarh_vr_kdtrig_blow_min, G->cvarh_vr_kdtrig_blow_push, G->cVR_OffHand, 16.0f);
 	// cvarh_vr_kdtrig_blast_push, FALSE, 48);
-	F(OFS_PARM0) = 6.0f;
-	I(OFS_PARM1) = QSTR(63823, "blast");
-	F(OFS_PARM2) = G->cvarh_vr_kdtrig_blast_on;
-	F(OFS_PARM3) = G->cvarh_vr_kdtrig_blast;
-	F(OFS_PARM4) = G->cvarh_vr_kdtrig_blast_min;
-	F(OFS_PARM5) = G->cvarh_vr_kdtrig_blast_push;
-	F(OFS_PARM6) = G->cVR_OffHand;
-	F(OFS_PARM7) = 48.0f;
-	QCPP_CALL(421198, 8, qct::VR_KdTrig_Def);
+	qc::VR_KdTrig_Def (6.0f, QSTR(63823, "blast"), G->cvarh_vr_kdtrig_blast_on, G->cvarh_vr_kdtrig_blast, G->cvarh_vr_kdtrig_blast_min, G->cvarh_vr_kdtrig_blast_push, G->cVR_OffHand, 48.0f);
 	// FALSE, 32);
-	F(OFS_PARM0) = G->AID_PLASMA_;
-	I(OFS_PARM1) = QSTR(55241, "thrown");
-	F(OFS_PARM2) = G->cvarh_vr_kdtrig_thrown_on;
-	F(OFS_PARM3) = G->cvarh_vr_kdtrig_thrown;
-	F(OFS_PARM4) = 0.0f;
-	F(OFS_PARM5) = G->cvarh_vr_kdtrig_thrown_push;
-	F(OFS_PARM6) = G->cVR_OffHand;
-	F(OFS_PARM7) = 32.0f;
-	QCPP_CALL(421207, 8, qct::VR_KdTrig_Def);
+	qc::VR_KdTrig_Def (G->AID_PLASMA_, QSTR(55241, "thrown"), G->cvarh_vr_kdtrig_thrown_on, G->cvarh_vr_kdtrig_thrown, 0.0f, G->cvarh_vr_kdtrig_thrown_push, G->cVR_OffHand, 32.0f);
 	// FALSE, 32);
-	F(OFS_PARM0) = G->FL_CLIENT_;
-	I(OFS_PARM1) = QSTR(63824, "tackle");
-	F(OFS_PARM2) = G->cvarh_vr_kdtrig_tackle;
-	F(OFS_PARM3) = G->cvarh_vr_kdtrig_tackle;
-	F(OFS_PARM4) = 0.0f;
-	F(OFS_PARM5) = G->cvarh_vr_kdtrig_tackle_push;
-	F(OFS_PARM6) = G->cVR_OffHand;
-	F(OFS_PARM7) = 32.0f;
-	QCPP_CALL(421216, 8, qct::VR_KdTrig_Def);
+	qc::VR_KdTrig_Def (G->FL_CLIENT_, QSTR(63824, "tackle"), G->cvarh_vr_kdtrig_tackle, G->cvarh_vr_kdtrig_tackle, 0.0f, G->cvarh_vr_kdtrig_tackle_push, G->cVR_OffHand, 32.0f);
 	// vr_kdt_ready = TRUE;
 	G->vr_kdt_ready = G->TRUE_;
 	// };
@@ -1657,8 +1585,7 @@ float VR_KdTrig_Resist (int e)
 	t0 = qbi::max_(1.0f, volume);
 	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_kdtrig_resist_size);
 	F(OFS_RETURN) = qbi::max_(0.0f, F(OFS_RETURN));
-	bi::pow (t0, F(OFS_RETURN));
-	return qbi::max_(0.25f, F(OFS_RETURN));
+	return qbi::max_(0.25f, bi::pow (t0, F(OFS_RETURN)));
 }
 
 // vr_kdtrig.qc:323
@@ -2225,8 +2152,7 @@ float VR_KdTrig_Hit (int targ, int inflictor, int attacker, float take)
 		}
 		base = ternary_77515;
 		// base = base * max(0, monstergroupget(targ, MGP_LEDGE + i)) * VR_KD_Scale(targ); // (its monster group's share of
-		bi::monstergroupget (Ent (targ), G->VR_ATT_DAGGER_ + i);
-		t0 = base * qbi::max_(0.0f, F(OFS_RETURN));
+		t0 = base * qbi::max_(0.0f, bi::monstergroupget (Ent (targ), G->VR_ATT_DAGGER_ + i));
 		base = t0 * qc::VR_KD_Scale(targ);
 		// if(base <= 0)
 		if (base <= 0.0f)
@@ -3673,8 +3599,7 @@ void VR_KdTrig_ChargeHit (int best, glm::vec3 run, float speed, float least, int
 		F(OFS_RETURN) = qc::VR_KdTrig_BoxGap(G->self.ofs (), best);
 		// bodygap(self, best), vlen(toMid), model, model < 0 ? -1 : model - 0.18 * m2u));
 		t0 = F(OFS_RETURN);
-		bi::bodygap (G->self, Ent (best));
-		t1 = F(OFS_RETURN);
+		t1 = bi::bodygap (G->self, Ent (best));
 		t4 = qbi::vlen(toMid);
 		if (model < 0.0f)
 		{

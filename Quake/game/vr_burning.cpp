@@ -443,8 +443,7 @@ void VR_Burn_Anchor (int v, int fl, glm::vec3 p)
 		// fl.burn_bone = bone + 1;
 		Ent (fl).set (&qfields::burn_bone, bone + 1.0f);
 		// fl.burn_off = ragdollpoint(v, bone, p, 0);
-		bi::ragdollpoint (Ent (v), bone, p, 0.0f);
-		Ent (fl).set (&qfields::burn_off, QV(OFS_RETURN));
+		Ent (fl).set (&qfields::burn_off, bi::ragdollpoint (Ent (v), bone, p, 0.0f));
 		// return;
 		return;
 	}
@@ -2565,11 +2564,9 @@ float VR_Burn_Touches (int e, glm::vec3 xHead)
 		// vector l = VR_Burn_ToLocal(e, xHead);
 		l = qc::VR_Burn_ToLocal(e, xHead);
 		// vector lo = modelbounds(e, 0) - '1 1 1' * r;
-		bi::modelbounds (Ent (e), 0.0f);
-		lo = QV(OFS_RETURN) - (glm::vec3(1.0f, 1.0f, 1.0f) * r);
+		lo = bi::modelbounds (Ent (e), 0.0f) - (glm::vec3(1.0f, 1.0f, 1.0f) * r);
 		// vector hi = modelbounds(e, 1) + '1 1 1' * r;
-		bi::modelbounds (Ent (e), 1.0f);
-		hi = QV(OFS_RETURN) + (glm::vec3(1.0f, 1.0f, 1.0f) * r);
+		hi = bi::modelbounds (Ent (e), 1.0f) + (glm::vec3(1.0f, 1.0f, 1.0f) * r);
 		// return l_x >= lo_x && l_x <= hi_x && l_y >= lo_y && l_y <= hi_y && l_z >= lo_z && l_z <= hi_z;
 		t9 = (l.x >= lo.x) && (l.x <= hi.x);
 		t9 = t9 && (l.y >= lo.y);
@@ -3078,8 +3075,7 @@ void VR_Burn_MapFrame ()
 					t0 = G->vr_fire_spots > 0.0f;
 					if (!QI(t0))
 					{
-						bi::find (G->world, fld::classname, QSTRS(55270, "light_torch_small_walltorch"));
-						t1 = I(OFS_RETURN) != G->world.ofs ();
+						t1 = bi::find (G->world, fld::classname, QSTRS(55270, "light_torch_small_walltorch")).ofs () != G->world.ofs ();
 					}
 					t0 = t0 || t1;
 					if (!QI(t0))
@@ -4197,8 +4193,7 @@ void VR_Burn_MapBodiesFrame ()
 	t0 = G->vr_fire_spots <= 0.0f;
 	if (t0)
 	{
-		bi::find (G->world, fld::classname, QSTRS(55270, "light_torch_small_walltorch"));
-		t1 = I(OFS_RETURN) == G->world.ofs ();
+		t1 = bi::find (G->world, fld::classname, QSTRS(55270, "light_torch_small_walltorch")).ofs () == G->world.ofs ();
 	}
 	t0 = t0 && t1;
 	if (t0)
@@ -4210,8 +4205,7 @@ void VR_Burn_MapBodiesFrame ()
 	t0 = t0 && t1;
 	if (t0)
 	{
-		bi::find (G->world, fld::classname, QSTRS(58510, "vr_flare"));
-		t1 = I(OFS_RETURN) == G->world.ofs ();
+		t1 = bi::find (G->world, fld::classname, QSTRS(58510, "vr_flare")).ofs () == G->world.ofs ();
 	}
 	if (t0 && t1)
 	{
@@ -4285,8 +4279,7 @@ void VR_Burn_LavaWood (int xClass)
 			// at_z = e.absmin_z + 2;
 			at.z = E(e)->absmin.z + 2.0f;
 			// if(pointcontents(at) == CONTENT_LAVA && VR_Burn_Can(e))
-			bi::pointcontents (at);
-			t0 = QI(F(OFS_RETURN) == G->CONTENT_LAVA_);
+			t0 = QI(bi::pointcontents (at) == G->CONTENT_LAVA_);
 			if (t0)
 			{
 				F(OFS_RETURN) = qc::VR_Burn_Can(e);
@@ -4317,12 +4310,10 @@ float VR_Burn_BodyInLava (int e)
 	// at_z = e.absmin_z + 2;
 	at.z = E(e)->absmin.z + 2.0f;
 	// return pointcontents(at) == CONTENT_LAVA || pointcontents(e.origin) == CONTENT_LAVA ||
-	bi::pointcontents (at);
-	t0 = F(OFS_RETURN) == G->CONTENT_LAVA_;
+	t0 = bi::pointcontents (at) == G->CONTENT_LAVA_;
 	if (!QI(t0))
 	{
-		bi::pointcontents (E(e)->origin);
-		t1 = F(OFS_RETURN) == G->CONTENT_LAVA_;
+		t1 = bi::pointcontents (E(e)->origin) == G->CONTENT_LAVA_;
 	}
 	t0 = t0 || t1;
 	if (!QI(t0))
@@ -4332,8 +4323,7 @@ float VR_Burn_BodyInLava (int e)
 		t3 = t1 != 0.0f;
 		if (t3)
 		{
-			bi::pointcontents (bi::ragdollcut (Ent (e), 6.0f));
-			t3 = F(OFS_RETURN) == G->CONTENT_LAVA_;
+			t3 = bi::pointcontents (bi::ragdollcut (Ent (e), 6.0f)) == G->CONTENT_LAVA_;
 		}
 		t1 = t1 && t3;
 	}

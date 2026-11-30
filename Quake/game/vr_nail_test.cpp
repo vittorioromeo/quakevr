@@ -917,8 +917,7 @@ void VR_NLT_WoundStep ()
 		v0 = d * qbi::vlen(E(n)->velocity);
 		Ent (n).set (&qfields::velocity, v0);
 		// n.angles = vectoangles(n.velocity);
-		bi::vectoangles (E(n)->velocity);
-		Ent (n).set (&qfields::angles, QV(OFS_RETURN));
+		Ent (n).set (&qfields::angles, bi::vectoangles (E(n)->velocity));
 		// if(c == 4) { VR_Burn_NailToLava(n, n.origin, n); }
 		if (c == 4.0f)
 		{

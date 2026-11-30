@@ -111,7 +111,7 @@ void path_corner ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::path_corner);
 	// movetarget_f();
-	QCPP_CALL(87068, 0, qct::movetarget_f);
+	qc::movetarget_f ();
 	// }
 }
 
@@ -149,12 +149,10 @@ void t_movetarget ()
 	if (QI(QCPP_SNE(E(G->other)->target, I(616))))
 	{
 		// self.goalentity = self.movetarget = find(world, targetname, other.target);
-		bi::find (G->world, fld::targetname, E(G->other)->target);
-		game::self ().set (&qfields::movetarget, Ent (I(OFS_RETURN)));
+		game::self ().set (&qfields::movetarget, bi::find (G->world, fld::targetname, E(G->other)->target));
 		game::self ().set (&qfields::goalentity, Ent (I(OFS_RETURN)));
 		// self.ideal_yaw = vectoyaw(self.goalentity.origin - self.origin);
-		bi::vectoyaw (E(E(G->self)->goalentity)->origin - E(G->self)->origin);
-		game::self ().set (&qfields::ideal_yaw, F(OFS_RETURN));
+		game::self ().set (&qfields::ideal_yaw, bi::vectoyaw (E(E(G->self)->goalentity)->origin - E(G->self)->origin));
 		// if(!self.movetarget)
 		if (!E(G->self)->movetarget)
 		{
@@ -240,12 +238,10 @@ void t_followtarget ()
 	// other = temp;
 	G->other = Ent (t0);
 	// self.goalentity = self.movetarget = find(world, targetname, other.target);
-	bi::find (G->world, fld::targetname, E(G->other)->target);
-	game::self ().set (&qfields::movetarget, Ent (I(OFS_RETURN)));
+	game::self ().set (&qfields::movetarget, bi::find (G->world, fld::targetname, E(G->other)->target));
 	game::self ().set (&qfields::goalentity, Ent (I(OFS_RETURN)));
 	// self.ideal_yaw = vectoyaw(self.goalentity.origin - self.origin);
-	bi::vectoyaw (E(E(G->self)->goalentity)->origin - E(G->self)->origin);
-	game::self ().set (&qfields::ideal_yaw, F(OFS_RETURN));
+	game::self ().set (&qfields::ideal_yaw, bi::vectoyaw (E(E(G->self)->goalentity)->origin - E(G->self)->origin));
 	// self.wetsuit_time = time + 2;
 	game::self ().set (&qfields::wetsuit_time, G->time + 2.0f);
 	// if(!self.movetarget)
@@ -311,7 +307,7 @@ void path_follow ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::path_follow);
 	// followtarget_f();
-	QCPP_CALL(87227, 0, qct::followtarget_f);
+	qc::followtarget_f ();
 	// };
 }
 
@@ -518,16 +514,13 @@ float visible (int client)
 	if (QI(t0))
 	{
 		// (pointcontents(spot1) <= CONTENT_WATER) == (pointcontents(spot2) <= CONTENT_WATER))
-		bi::pointcontents (spot1);
-		t1 = F(OFS_RETURN) <= G->CONTENT_WATER_;
-		bi::pointcontents (spot2);
-		t1 = t1 == (F(OFS_RETURN) <= G->CONTENT_WATER_);
+		t1 = bi::pointcontents (spot1) <= G->CONTENT_WATER_;
+		t1 = t1 == (bi::pointcontents (spot2) <= G->CONTENT_WATER_);
 	}
 	if (t0 && t1)
 	{
 		// self.vr_ai_gate = portal_ai_sight(self, client, spot1, spot2, 0);
-		bi::portal_ai_sight (G->self, Ent (client), spot1, spot2, 0.0f);
-		self.set (&qfields::vr_ai_gate, F(OFS_RETURN));
+		self.set (&qfields::vr_ai_gate, bi::portal_ai_sight (G->self, Ent (client), spot1, spot2, 0.0f));
 		// if(!ranged && !(portal_ai_gateinfo(self.vr_ai_gate, 1) & 2)) { self.vr_ai_gate = 0; }
 		t0 = !ranged;
 		if (QI(t0))
@@ -636,8 +629,7 @@ void HuntCharmer ()
 	// self.think = self.th_walk;
 	self.set (&qfields::think, self->th_walk);
 	// self.ideal_yaw = vectoyaw(self.goalentity.origin - self.origin);
-	bi::vectoyaw (E(self->goalentity)->origin - self->origin);
-	self.set (&qfields::ideal_yaw, F(OFS_RETURN));
+	self.set (&qfields::ideal_yaw, bi::vectoyaw (E(self->goalentity)->origin - self->origin));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
@@ -720,8 +712,7 @@ void HuntTarget ()
 		// self.ideal_yaw = vectoyaw(VR_AI_Origin(self.enemy) - self.origin);
 	}
 	QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(self->enemy.bits ())));
-	bi::vectoyaw (QV(OFS_RETURN) - self->origin);
-	self.set (&qfields::ideal_yaw, F(OFS_RETURN));
+	self.set (&qfields::ideal_yaw, bi::vectoyaw (QV(OFS_RETURN) - self->origin));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// SUB_AttackFinished (1);    // wait a while before first attack
@@ -1914,8 +1905,7 @@ void ai_run (float dist)
 	if (G->vr_eshove_holdfire != 0.0f)
 	{
 		// self.ideal_yaw = vectoyaw(self.enemy.origin - self.origin);
-		bi::vectoyaw (E(E(G->self)->enemy)->origin - E(G->self)->origin);
-		game::self ().set (&qfields::ideal_yaw, F(OFS_RETURN));
+		game::self ().set (&qfields::ideal_yaw, bi::vectoyaw (E(E(G->self)->enemy)->origin - E(G->self)->origin));
 		// ChangeYaw();
 		bi::ChangeYaw ();
 		// return;

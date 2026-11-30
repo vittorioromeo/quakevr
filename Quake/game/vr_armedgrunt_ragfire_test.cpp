@@ -9229,17 +9229,13 @@ void VR_AGRF_Frame ()
 			}
 			bi::localcmd (QSTRS(73791, "tune vr_raggoals_overlap 0\n"));
 			// cvar_set("vr_agrunt_ragfire", ftos(vr_agrf_on0));
-			bi::ftos (G->vr_agrf_on0);
-			bi::cvar_set (QSTRS(51351, "vr_agrunt_ragfire"), Str (QI (F(OFS_RETURN))));
+			bi::cvar_set (QSTRS(51351, "vr_agrunt_ragfire"), Str (QI (bi::ftos (G->vr_agrf_on0).bits ())));
 			// cvar_set("vr_agrunt_fall_keep_impact", ftos(vr_agrf_keep0));
-			bi::ftos (G->vr_agrf_keep0);
-			bi::cvar_set (QSTRS(51279, "vr_agrunt_fall_keep_impact"), Str (QI (F(OFS_RETURN))));
+			bi::cvar_set (QSTRS(51279, "vr_agrunt_fall_keep_impact"), Str (QI (bi::ftos (G->vr_agrf_keep0).bits ())));
 			// cvar_set("vr_knockdown_time_min", ftos(vr_agrf_tmin0));
-			bi::ftos (G->vr_agrf_tmin0);
-			bi::cvar_set (QSTRS(52600, "vr_knockdown_time_min"), Str (QI (F(OFS_RETURN))));
+			bi::cvar_set (QSTRS(52600, "vr_knockdown_time_min"), Str (QI (bi::ftos (G->vr_agrf_tmin0).bits ())));
 			// cvar_set("vr_knockdown_time_max", ftos(vr_agrf_tmax0));
-			bi::ftos (G->vr_agrf_tmax0);
-			bi::cvar_set (QSTRS(52599, "vr_knockdown_time_max"), Str (QI (F(OFS_RETURN))));
+			bi::cvar_set (QSTRS(52599, "vr_knockdown_time_max"), Str (QI (bi::ftos (G->vr_agrf_tmax0).bits ())));
 			// cvar_set("vr_agrunt_test_kind", "0");
 			bi::cvar_set (QSTRS(51443, "vr_agrunt_test_kind"), QSTRS(53525, "0"));
 			// p.flags = p.flags - (p.flags & (FL_NOTARGET | FL_GODMODE));
@@ -9274,8 +9270,7 @@ void VR_AGRF_Frame ()
 		}
 		bi::cvar_set (QSTRS(51351, "vr_agrunt_ragfire"), Str (ternary_77504));
 		// cvar_set("vr_agrunt_test_kind", ftos(VR_AGRF_Kind(VR_AGRF_C())));
-		bi::ftos (qc::VR_AGRF_Kind(qc::VR_AGRF_C_()));
-		bi::cvar_set (QSTRS(51443, "vr_agrunt_test_kind"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(51443, "vr_agrunt_test_kind"), Str (QI (bi::ftos (qc::VR_AGRF_Kind(qc::VR_AGRF_C_())).bits ())));
 		// p.flags = p.flags | FL_NOTARGET;
 		Ent (p).set (&qfields::flags, (float)((int)E(p)->flags | (int)G->VR_HANDGUARD_MAIN_));
 		// setorigin(p, vr_agrf_home);

@@ -887,10 +887,8 @@ void VR_FlailHead_Attach (int xGun, int xFrom)
 	// setmodel(h, VR_FLAILHEAD_MODEL);
 	bi::setmodel (Ent (h), Str (G->VR_FLAILHEAD_MODEL_));
 	// setsize(h, modelbounds(h, 0), modelbounds(h, 1));
-	bi::modelbounds (Ent (h), 0.0f);
-	v0 = QV(OFS_RETURN);
-	bi::modelbounds (Ent (h), 1.0f);
-	bi::setsize (Ent (h), v0, QV(OFS_RETURN));
+	v0 = bi::modelbounds (Ent (h), 0.0f);
+	bi::setsize (Ent (h), v0, bi::modelbounds (Ent (h), 1.0f));
 	// h.owner = xGun;
 	Ent (h).set (&qfields::owner, Ent (xGun));
 	// vector at = '0 0 0', vel = '0 0 0';
@@ -985,8 +983,7 @@ void VR_FlailHead_Attach (int xGun, int xFrom)
 	}
 	Ent (h).set (&qfields::vr_monster_drop, E(xGun)->vr_monster_drop);
 	// h.angles = vectoangles(xGun.origin - at); // (its ring, +x, towards the handle)
-	bi::vectoangles (E(xGun)->origin - at);
-	Ent (h).set (&qfields::angles, QV(OFS_RETURN));
+	Ent (h).set (&qfields::angles, bi::vectoangles (E(xGun)->origin - at));
 	// setorigin(h, at);
 	bi::setorigin (Ent (h), at);
 	// h.velocity = vel;
@@ -1419,8 +1416,7 @@ void VR_ADMelee_Finish ()
 		qc::VR_ADMelee_Hold(p, G->cVR_OffHand);
 	}
 	// cvar_set("vr_weapon_grip_mode", ftos(vr_admelee_grip));
-	bi::ftos (G->vr_admelee_grip);
-	bi::cvar_set (QSTRS(53387, "vr_weapon_grip_mode"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(53387, "vr_weapon_grip_mode"), Str (QI (bi::ftos (G->vr_admelee_grip).bits ())));
 	// bprint(sprintf("admelee: %s test %s\n", WeaponNameOf(WID_SWORD, vr_admelee_flags), vr_admelee_ok ? "PASS" : "FAIL"));
 	I(OFS_RETURN) = qc::WeaponNameOf(13.0f, G->vr_admelee_flags);
 	t1 = F(OFS_RETURN);
@@ -1718,8 +1714,7 @@ void VR_ADMelee_Think ()
 		}
 		bi::bprint (bi::sprintf (QSTRS(70826, "admelee: %s test %s\n"), t7, ternary_77516));
 		// cvar_set("vr_weapon_grip_mode", ftos(vr_admelee_grip));
-		bi::ftos (G->vr_admelee_grip);
-		bi::cvar_set (QSTRS(53387, "vr_weapon_grip_mode"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(53387, "vr_weapon_grip_mode"), Str (QI (bi::ftos (G->vr_admelee_grip).bits ())));
 		// remove(self);
 		bi::remove (G->self);
 		// return;

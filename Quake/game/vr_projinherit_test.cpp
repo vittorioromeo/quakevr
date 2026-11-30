@@ -79,8 +79,7 @@ void VR_PIT_End ()
 		bi::localcmd (QSTRS(60716, "-right\n"));
 	}
 	// cvar_set("vr_proj_inherit_rocket_across", ftos(vr_pit_rocket));
-	bi::ftos (G->vr_pit_rocket);
-	bi::cvar_set (QSTRS(52807, "vr_proj_inherit_rocket_across"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(52807, "vr_proj_inherit_rocket_across"), Str (QI (bi::ftos (G->vr_pit_rocket).bits ())));
 	// VR_Test_Verdict();
 	qc::VR_Test_Verdict();
 	// vr_pit_on = 0;
@@ -323,8 +322,7 @@ void VR_PIT_Strafe (int p)
 	// remove(r);
 	bi::remove (Ent (r));
 	// cvar_set("vr_proj_inherit_rocket_across", ftos(vr_pit_rocket));
-	bi::ftos (G->vr_pit_rocket);
-	bi::cvar_set (QSTRS(52807, "vr_proj_inherit_rocket_across"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(52807, "vr_proj_inherit_rocket_across"), Str (QI (bi::ftos (G->vr_pit_rocket).bits ())));
 	// p.velocity = vel0;
 	Ent (p).set (&qfields::velocity, vel0);
 	// };

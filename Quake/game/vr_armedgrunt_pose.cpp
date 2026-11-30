@@ -2255,14 +2255,11 @@ void VR_AGP_Geo (int p)
 	// p.vr_agp_geo = 1;
 	Ent (p).set (&qfields::vr_agp_geo, 1.0f);
 	// p.vr_agp_muz = weapondrawnpose(p, 0, 8);
-	bi::weapondrawnpose (Ent (p), 0.0f, 8.0f);
-	Ent (p).set (&qfields::vr_agp_muz, QV(OFS_RETURN));
+	Ent (p).set (&qfields::vr_agp_muz, bi::weapondrawnpose (Ent (p), 0.0f, 8.0f));
 	// p.vr_agp_butt = weapondrawnpose(p, 0, 9);
-	bi::weapondrawnpose (Ent (p), 0.0f, 9.0f);
-	Ent (p).set (&qfields::vr_agp_butt, QV(OFS_RETURN));
+	Ent (p).set (&qfields::vr_agp_butt, bi::weapondrawnpose (Ent (p), 0.0f, 9.0f));
 	// p.vr_agp_sec = weapondrawnpose(p, 0, 10);
-	bi::weapondrawnpose (Ent (p), 0.0f, 10.0f);
-	Ent (p).set (&qfields::vr_agp_sec, QV(OFS_RETURN));
+	Ent (p).set (&qfields::vr_agp_sec, bi::weapondrawnpose (Ent (p), 0.0f, 10.0f));
 	// VR_AG_Log(sprintf("agarms: %s muzzle %v butt %v second %v", p.netname, p.vr_agp_muz, p.vr_agp_butt, p.vr_agp_sec));
 	qc::VR_AG_Log(QI(bi::sprintf (QSTRS(71636, "agarms: %s muzzle %v butt %v second %v"), E(p)->netname.bits (), E(p)->vr_agp_muz, E(p)->vr_agp_butt, E(p)->vr_agp_sec).bits ()));
 	// };
@@ -5340,8 +5337,7 @@ void VR_AGP_CastLands (int g_)
 		QSETV(OFS_RETURN, qc::VR_AGP_Palm(g_));
 		v0 = QV(OFS_RETURN);
 		F(OFS_RETURN) = qc::VR_AGP_CastSide(g_);
-		bi::weapondrawnpose (Ent (g_), F(OFS_RETURN), 42.0f);
-		qc::VR_AGP_CastVolley(g_, v0, QV(OFS_RETURN), 4.0f);
+		qc::VR_AGP_CastVolley(g_, v0, bi::weapondrawnpose (Ent (g_), F(OFS_RETURN), 42.0f), 4.0f);
 	}
 	// };
 }
@@ -6897,7 +6893,7 @@ void vr_agp_act ()
 	const FnFrame frame (fnum::vr_agp_act);
 	// void() vr_agp_act = [0, vr_agp_act] { VR_AGP_Frame(); };
 	QCPP_STATE(0.0f, G->vr_agp_act);
-	QCPP_CALL(664083, 0, qct::VR_AGP_Frame);
+	qc::VR_AGP_Frame ();
 }
 
 // vr_armedgrunt_pose.qc:3048

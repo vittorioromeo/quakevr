@@ -277,8 +277,7 @@ float VR_RunEnemyCount_Fits (glm::vec3 o, glm::vec3 p, float row, glm::vec3 bmn,
 		t0 = here == G->CONTENT_WATER_;
 		if (QI(t0))
 		{
-			bi::pointcontents (o);
-			t3 = F(OFS_RETURN) == G->CONTENT_WATER_;
+			t3 = bi::pointcontents (o) == G->CONTENT_WATER_;
 		}
 		return t0 && t3;
 	}

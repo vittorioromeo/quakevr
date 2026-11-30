@@ -1113,8 +1113,7 @@ float VR_RagImpact_Stomp (int m, int p, float xSpeed)
 		if (G->vr_rimp_test || F(OFS_RETURN))
 		{
 			// m.classname, m.vr_knockdown, isragdoll(m), canragdoll(m)));
-			bi::isragdoll (Ent (m));
-			t0 = F(OFS_RETURN);
+			t0 = bi::isragdoll (Ent (m));
 			bi::canragdoll (Ent (m));
 			bi::dprint (bi::sprintf (QSTRS(63954, "ragimpact stomp: %s cannot be knocked down (knockdown %g, ra..."), E(m)->classname.bits (), E(m)->vr_knockdown, t0, F(OFS_RETURN)));
 		}

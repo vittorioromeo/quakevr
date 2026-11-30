@@ -242,17 +242,13 @@ void VR_STT2_RemoveAll ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_STT2_RemoveAll);
 	// VR_STT2_Remove(stt2_m1);
-	I(OFS_PARM0) = G->stt2_m1.ofs ();
-	QCPP_CALL(168073, 1, qct::VR_STT2_Remove);
+	qc::VR_STT2_Remove (G->stt2_m1.ofs ());
 	// VR_STT2_Remove(stt2_m2);
-	I(OFS_PARM0) = G->stt2_m2.ofs ();
-	QCPP_CALL(168075, 1, qct::VR_STT2_Remove);
+	qc::VR_STT2_Remove (G->stt2_m2.ofs ());
 	// VR_STT2_Remove(stt2_m3);
-	I(OFS_PARM0) = G->stt2_m3.ofs ();
-	QCPP_CALL(168077, 1, qct::VR_STT2_Remove);
+	qc::VR_STT2_Remove (G->stt2_m3.ofs ());
 	// VR_STT2_Remove(stt2_m4);
-	I(OFS_PARM0) = G->stt2_m4.ofs ();
-	QCPP_CALL(168079, 1, qct::VR_STT2_Remove);
+	qc::VR_STT2_Remove (G->stt2_m4.ofs ());
 	// stt2_m1 = stt2_m2 = stt2_m3 = stt2_m4 = world;
 	G->stt2_m4 = G->world;
 	G->stt2_m3 = G->world;
@@ -275,8 +271,7 @@ float VR_STT2_Room (glm::vec3 at)
 	t0 = (!G->trace_startsolid) && t1;
 	if (QI(t0))
 	{
-		bi::pointcontents (at);
-		t1 = F(OFS_RETURN) == G->MGH_HORDE_SQUAD_CAT_ERROR_;
+		t1 = bi::pointcontents (at) == G->MGH_HORDE_SQUAD_CAT_ERROR_;
 	}
 	return t0 && t1;
 }
@@ -1124,21 +1119,16 @@ void VR_STT2_Frame ()
 				return;
 			}
 			// clientlight(p), stealthlight(p.origin), clientlight(p2), stealthlight(p2.origin)));
-			bi::clientlight (Ent (p));
-			t0 = F(OFS_RETURN);
-			bi::stealthlight (E(p)->origin);
-			t1 = F(OFS_RETURN);
-			bi::clientlight (Ent (p2));
-			t2 = F(OFS_RETURN);
+			t0 = bi::clientlight (Ent (p));
+			t1 = bi::stealthlight (E(p)->origin);
+			t2 = bi::clientlight (Ent (p2));
 			bi::stealthlight (E(p2)->origin);
 			bi::bprint (bi::sprintf (QSTRS(56026, "stealthtest: coop: host light %.1f (the host's view %.1f), c..."), t0, t1, t2, F(OFS_RETURN)));
 			// VR_STT2_Report("coop_client_light", clientlight(p) >= 0 && clientlight(p2) >= 0,
 			t0 = bi::clientlight (Ent (p)) >= 0.0f && bi::clientlight (Ent (p2)) >= 0.0f;
 			// sprintf("host %.1f, client %.1f", clientlight(p), clientlight(p2)));
-			bi::clientlight (Ent (p));
-			t1 = F(OFS_RETURN);
-			bi::clientlight (Ent (p2));
-			bi::sprintf (QSTRS(56028, "host %.1f, client %.1f"), t1, F(OFS_RETURN));
+			t1 = bi::clientlight (Ent (p));
+			bi::sprintf (QSTRS(56028, "host %.1f, client %.1f"), t1, bi::clientlight (Ent (p2)));
 			qc::VR_STT2_Report(QSTR(56027, "coop_client_light"), t0, QI(F(OFS_RETURN)));
 			// vector beam = flashlightbeam(p2, 2);
 			beam = bi::flashlightbeam (Ent (p2), 2.0f);
@@ -1237,8 +1227,7 @@ void VR_STT2_Frame ()
 			Ent (p2).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 			Ent (p).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 			// VR_STT2_Calm(m, vectoyaw(-stt2_at));
-			bi::vectoyaw (glm::vec3(0.0f, 0.0f, 0.0f) - G->stt2_at);
-			qc::VR_STT2_Calm(m, F(OFS_RETURN));
+			qc::VR_STT2_Calm(m, bi::vectoyaw (glm::vec3(0.0f, 0.0f, 0.0f) - G->stt2_at));
 			// stt2_v = -1;
 			G->stt2_v = -1.0f;
 			// VR_STT2_Stage(2);
@@ -1362,8 +1351,7 @@ void VR_STT2_Frame ()
 			// setorigin(p, stt2_phome);
 			bi::setorigin (Ent (p), G->stt2_phome);
 			// VR_STT2_Calm(m, vectoyaw(dir));
-			bi::vectoyaw (dir);
-			qc::VR_STT2_Calm(m, F(OFS_RETURN));
+			qc::VR_STT2_Calm(m, bi::vectoyaw (dir));
 			// traceline(lens, lens + dir * 160, TRUE, p2);
 			bi::traceline (lens, lens + (dir * 160.0f), G->TRUE_, Ent (p2));
 			// setorigin(m, trace_endpos - dir * 24 - '0 0 8');
@@ -1504,8 +1492,7 @@ void VR_STT2_Frame ()
 				ring = ring + 56.0f;
 			}
 			// cvar_set("vr_stealth_light_force", ftos(cvar_hget(cvarh_vr_stealth_light_dark) + 0.5));
-			bi::ftos (qbi::cvar_hget(G->cvarh_vr_stealth_light_dark) + 0.5f);
-			bi::cvar_set (QSTRS(53221, "vr_stealth_light_force"), Str (QI (F(OFS_RETURN))));
+			bi::cvar_set (QSTRS(53221, "vr_stealth_light_force"), Str (QI (bi::ftos (qbi::cvar_hget(G->cvarh_vr_stealth_light_dark) + 0.5f).bits ())));
 			// bprint(sprintf("stealthtest: horde: %g grunts\n", n));
 			bi::bprint (bi::sprintf (QSTRS(56046, "stealthtest: horde: %g grunts\n"), n));
 			// stt2_v = n;
@@ -1937,8 +1924,7 @@ void VR_STT2_Frame ()
 			// stt2_x = max(stt2_x, m.stl_phase);
 			G->stt2_x = qbi::max_(G->stt2_x, E(m)->stl_phase);
 			// VR_STT2_Calm(m, vectoyaw(p.origin - m.origin));
-			bi::vectoyaw (E(p)->origin - E(m)->origin);
-			qc::VR_STT2_Calm(m, F(OFS_RETURN));
+			qc::VR_STT2_Calm(m, bi::vectoyaw (E(p)->origin - E(m)->origin));
 			// cvar_set("vr_stealth_light_force", "128");
 			bi::cvar_set (QSTRS(53221, "vr_stealth_light_force"), QSTRS(56062, "128"));
 			// stt2_r = -1;
@@ -2126,8 +2112,7 @@ void VR_STT2_Frame ()
 						if (QI(t0))
 						{
 							// pointcontents(q + '0 0 40') == CONTENT_EMPTY)
-							bi::pointcontents (q + glm::vec3(0.0f, 0.0f, 40.0f));
-							t1 = F(OFS_RETURN) == G->MGH_HORDE_SQUAD_CAT_ERROR_;
+							t1 = bi::pointcontents (q + glm::vec3(0.0f, 0.0f, 40.0f)) == G->MGH_HORDE_SQUAD_CAT_ERROR_;
 						}
 						if (t0 && t1)
 						{
@@ -2216,8 +2201,7 @@ void VR_STT2_Frame ()
 						if (QI(t0))
 						{
 							// pointcontents(trace_endpos + '0 0 1') == CONTENT_EMPTY);
-							bi::pointcontents (G->trace_endpos + glm::vec3(0.0f, 0.0f, 1.0f));
-							t1 = F(OFS_RETURN) == G->MGH_HORDE_SQUAD_CAT_ERROR_;
+							t1 = bi::pointcontents (G->trace_endpos + glm::vec3(0.0f, 0.0f, 1.0f)) == G->MGH_HORDE_SQUAD_CAT_ERROR_;
 						}
 						roomBack = t0 && t1;
 						// if(!roomBack)

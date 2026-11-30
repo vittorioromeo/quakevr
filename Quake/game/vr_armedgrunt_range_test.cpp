@@ -830,8 +830,7 @@ void VR_AGRG_Frame ()
 	// float mean = vr_agrg_dsum / max(1, vr_agrg_dn);
 	mean = G->vr_agrg_dsum / qbi::max_(1.0f, G->vr_agrg_dn);
 	// strcat(strcat(VR_AGT_Name(wid), " "), VR_AGRG_CaseName(vr_agrg_case)), vr_agrg_dmin, mean, vr_agrg_inside,
-	bi::strcat (Str (QI (QF(qc::VR_AGT_Name(wid)))), QSTRS(53739, " "));
-	t0 = F(OFS_RETURN);
+	t0 = bi::strcat (Str (QI (QF(qc::VR_AGT_Name(wid)))), QSTRS(53739, " ")).bits ();
 	I(OFS_RETURN) = qc::VR_AGRG_CaseName(G->vr_agrg_case);
 	bi::strcat (Str (QI (t0)), Str (QI (F(OFS_RETURN))));
 	// vr_agrg_shots, vr_agrg_walkshots, vr_ag_range_backs - vr_agrg_backs0);
@@ -966,8 +965,7 @@ void VR_AGRG_Frame ()
 			// p.weapon2 = vr_agrg_keepw2;
 			Ent (p).set (&qfields::weapon2, G->vr_agrg_keepw2);
 			// cvar_set("vr_weapon_grip_mode", ftos(vr_agrg_keepgrip));
-			bi::ftos (G->vr_agrg_keepgrip);
-			bi::cvar_set (QSTRS(53387, "vr_weapon_grip_mode"), Str (QI (F(OFS_RETURN))));
+			bi::cvar_set (QSTRS(53387, "vr_weapon_grip_mode"), Str (QI (bi::ftos (G->vr_agrg_keepgrip).bits ())));
 			// cvar_set("vr_agrunt_test", "0");
 			bi::cvar_set (QSTRS(51441, "vr_agrunt_test"), QSTRS(53525, "0"));
 		}
@@ -1178,11 +1176,9 @@ void VR_AGAIM_Frame ()
 		// setorigin(p, vr_agrg_start);
 		bi::setorigin (Ent (p), G->vr_agrg_start);
 		// cvar_set("vr_agrunt_aim_error", ftos(vr_agaim_keep_err));
-		bi::ftos (G->vr_agaim_keep_err);
-		bi::cvar_set (QSTRS(51224, "vr_agrunt_aim_error"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(51224, "vr_agrunt_aim_error"), Str (QI (bi::ftos (G->vr_agaim_keep_err).bits ())));
 		// cvar_set("vr_agrunt_range", ftos(vr_agaim_keep_range));
-		bi::ftos (G->vr_agaim_keep_range);
-		bi::cvar_set (QSTRS(51362, "vr_agrunt_range"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(51362, "vr_agrunt_range"), Str (QI (bi::ftos (G->vr_agaim_keep_range).bits ())));
 		// cvar_set("vr_agrunt_test", "0");
 		bi::cvar_set (QSTRS(51441, "vr_agrunt_test"), QSTRS(53525, "0"));
 	}

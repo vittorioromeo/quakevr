@@ -78,8 +78,7 @@ void VR_BN_End ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_BN_End);
 	// cvar_set("vr_bot_navmesh", ftos(vr_bn_nav));
-	bi::ftos (G->vr_bn_nav);
-	bi::cvar_set (QSTRS(51623, "vr_bot_navmesh"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51623, "vr_bot_navmesh"), Str (QI (bi::ftos (G->vr_bn_nav).bits ())));
 	// if(vr_dmt_human)
 	if (G->vr_dmt_human)
 	{
@@ -110,8 +109,7 @@ void VR_BN_Reset ()
 	// b.velocity = '0 0 0';
 	Ent (b).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// b.angles = b.v_angle = vectoangles(vr_bn_fwd);
-	bi::vectoangles (G->vr_bn_fwd);
-	Ent (b).set (&qfields::v_angle, QV(OFS_RETURN));
+	Ent (b).set (&qfields::v_angle, bi::vectoangles (G->vr_bn_fwd));
 	Ent (b).set (&qfields::angles, QV(OFS_RETURN));
 	// b.health = 100;
 	Ent (b).set (&qfields::health, 100.0f);
@@ -208,8 +206,7 @@ void VR_BN_Door ()
 	if (G->vr_bn_s == 1.0f)
 	{
 		// cvar_set("vr_bot_navmesh", ftos(vr_bn_case));
-		bi::ftos (G->vr_bn_case);
-		bi::cvar_set (QSTRS(51623, "vr_bot_navmesh"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(51623, "vr_bot_navmesh"), Str (QI (bi::ftos (G->vr_bn_case).bits ())));
 		// VR_BN_Reset();
 		qc::VR_BN_Reset();
 		// VR_BN_Hold(vr_bn_seen);

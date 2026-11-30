@@ -149,8 +149,7 @@ float VR_WP_Place (int pk, int g_)
 		return 0.0f;
 	}
 	// pk.angles = limbpiece(g, 0, 31);
-	bi::limbpiece (Ent (g_), 0.0f, 31.0f);
-	Ent (pk).set (&qfields::angles, QV(OFS_RETURN));
+	Ent (pk).set (&qfields::angles, bi::limbpiece (Ent (g_), 0.0f, 31.0f));
 	// pk.origin = o; // (linked once, by setsize below: setorigin's link as well cost a second one each frame, archive/PERF_1102.md)
 	Ent (pk).set (&qfields::origin, o);
 	// vector mid = limbpiece(g, 0, 32) - o;

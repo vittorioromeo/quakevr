@@ -418,14 +418,11 @@ void VR_RK_Frame ()
 			// VR_KdTrig_TestClear();
 			qc::VR_KdTrig_TestClear();
 			// cvar_set("vr_knockdown_chance", ftos(rk_keep_chance));
-			bi::ftos (G->rk_keep_chance);
-			bi::cvar_set (QSTRS(52554, "vr_knockdown_chance"), Str (QI (F(OFS_RETURN))));
+			bi::cvar_set (QSTRS(52554, "vr_knockdown_chance"), Str (QI (bi::ftos (G->rk_keep_chance).bits ())));
 			// cvar_set("vr_kdtrig_test_class", ftos(rk_keep_class));
-			bi::ftos (G->rk_keep_class);
-			bi::cvar_set (QSTRS(52525, "vr_kdtrig_test_class"), Str (QI (F(OFS_RETURN))));
+			bi::cvar_set (QSTRS(52525, "vr_kdtrig_test_class"), Str (QI (bi::ftos (G->rk_keep_class).bits ())));
 			// cvar_set("vr_kill_push", ftos(rk_keep_push));
-			bi::ftos (G->rk_keep_push);
-			bi::cvar_set (QSTRS(52551, "vr_kill_push"), Str (QI (F(OFS_RETURN))));
+			bi::cvar_set (QSTRS(52551, "vr_kill_push"), Str (QI (bi::ftos (G->rk_keep_push).bits ())));
 			// p.flags = p.flags - (p.flags & FL_NOTARGET);
 			t0 = E(p)->flags - (float)((int)E(p)->flags & (int)G->VR_HANDGUARD_MAIN_);
 			Ent (p).set (&qfields::flags, t0);

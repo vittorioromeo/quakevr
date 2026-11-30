@@ -229,8 +229,7 @@ void MG3_LaserAltTouch ()
 		return;
 	}
 	// if(pointcontents(self.origin) == CONTENT_SKY)
-	bi::pointcontents (E(G->self)->origin);
-	if (F(OFS_RETURN) == G->CONTENT_SKY_)
+	if (bi::pointcontents (E(G->self)->origin) == G->CONTENT_SKY_)
 	{
 		// remove(self);
 		bi::remove (G->self);
@@ -324,8 +323,7 @@ void MG3_EnforcerAltLaser (glm::vec3 org)
 	// m.velocity = vec * 600;
 	Ent (m).set (&qfields::velocity, vec * 600.0f);
 	// m.angles = vectoangles(m.velocity);
-	bi::vectoangles (E(m)->velocity);
-	Ent (m).set (&qfields::angles, QV(OFS_RETURN));
+	Ent (m).set (&qfields::angles, bi::vectoangles (E(m)->velocity));
 	// m.nextthink = time + 5;
 	Ent (m).set (&qfields::nextthink, G->time + 5.0f);
 	// m.think = SUB_Remove;

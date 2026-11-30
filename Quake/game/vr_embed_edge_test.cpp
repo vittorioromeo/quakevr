@@ -96,7 +96,7 @@ void VR_EE_Verdict ()
 	// vr_et_on = 0;
 	G->vr_et_on = 0.0f;
 	// VR_Test_Verdict();
-	QCPP_CALL(299320, 0, qct::VR_Test_Verdict);
+	qc::VR_Test_Verdict ();
 	// };
 }
 

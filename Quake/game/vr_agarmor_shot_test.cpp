@@ -549,9 +549,8 @@ void VR_ARS_Judge ()
 		t0 = qdot(G->vr_proj_at - G->vr_ars_at, G->vr_ars_dir);
 		qc::VR_Test_Print(QI(bi::sprintf (QSTRS(60457, "%s projectile met %s at %v, %.1f along the line, its flight ..."), head, E(G->vr_proj_target)->classname.bits (), G->vr_proj_at - G->vr_ars_at, t0, G->vr_ar_fly_from - G->vr_ars_at).bits ()));
 		// ragdollbone(e, vr_proj_at, QVR_ARMOR_SHOT, vr_proj_dir),
-		bi::ragdollbone (Ent (e), G->vr_proj_at, G->QVR_ARMOR_SHOT_, G->vr_proj_dir);
 		// ragdollbone(e, vr_ars_at, QVR_ARMOR_SHOT, vr_ars_dir), e.origin - vr_ars_org, vr_ars_pre - vr_ars_org,
-		t0 = F(OFS_RETURN);
+		t0 = bi::ragdollbone (Ent (e), G->vr_proj_at, G->QVR_ARMOR_SHOT_, G->vr_proj_dir);
 		bi::ragdollbone (Ent (e), G->vr_ars_at, G->QVR_ARMOR_SHOT_, G->vr_ars_dir);
 		// e.velocity, e.movetype, e.flags));
 		qc::VR_Test_Print(QI(bi::sprintf (QSTRS(60458, "agarmor shot test:   asked now %g, from the face %g; the bod..."), t0, F(OFS_RETURN), E(e)->origin - G->vr_ars_org, G->vr_ars_pre - G->vr_ars_org, E(e)->velocity, E(e)->movetype, E(e)->flags).bits ()));
@@ -709,8 +708,7 @@ float VR_ARS_Fire ()
 		// vr_ars_at = at;
 		G->vr_ars_at = at;
 		// vr_ars_fc0 = vr_ars_fc = limbpiece(e, i, 14);
-		bi::limbpiece (Ent (e), i, 14.0f);
-		G->vr_ars_fc = QV(OFS_RETURN);
+		G->vr_ars_fc = bi::limbpiece (Ent (e), i, 14.0f);
 		G->vr_ars_fc0 = QV(OFS_RETURN);
 		// vr_ars_dir = -out;
 		G->vr_ars_dir = glm::vec3(0.0f, 0.0f, 0.0f) - out;
@@ -806,32 +804,26 @@ void VR_ARS_End ()
 	float i, t0;
 	int pl, e;
 	// cvar_set("vr_agarmor_rule", ftos(vr_ars_rule));
-	bi::ftos (G->vr_ars_rule);
-	bi::cvar_set (QSTRS(51196, "vr_agarmor_rule"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51196, "vr_agarmor_rule"), Str (QI (bi::ftos (G->vr_ars_rule).bits ())));
 	// cvar_set("vr_agarmor_debris_time", ftos(vr_ars_dtime));
-	bi::ftos (G->vr_ars_dtime);
-	bi::cvar_set (QSTRS(51188, "vr_agarmor_debris_time"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51188, "vr_agarmor_debris_time"), Str (QI (bi::ftos (G->vr_ars_dtime).bits ())));
 	// vr_pellet_damage = vr_ars_pdmg;
 	G->vr_pellet_damage = G->vr_ars_pdmg;
 	// if(vr_ars_busy == 11)
 	if (G->vr_ars_busy == 11.0f)
 	{
 		// cvar_set("vr_ragdoll_active", ftos(vr_ars_ragact));
-		bi::ftos (G->vr_ars_ragact);
-		bi::cvar_set (QSTRS(52843, "vr_ragdoll_active"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(52843, "vr_ragdoll_active"), Str (QI (bi::ftos (G->vr_ars_ragact).bits ())));
 		// cvar_set("vr_shot_push", ftos(vr_ars_push));
-		bi::ftos (G->vr_ars_push);
-		bi::cvar_set (QSTRS(53089, "vr_shot_push"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(53089, "vr_shot_push"), Str (QI (bi::ftos (G->vr_ars_push).bits ())));
 		// cvar_set("vr_shot_push_speed", ftos(vr_ars_pspeed));
-		bi::ftos (G->vr_ars_pspeed);
-		bi::cvar_set (QSTRS(53093, "vr_shot_push_speed"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(53093, "vr_shot_push_speed"), Str (QI (bi::ftos (G->vr_ars_pspeed).bits ())));
 	}
 	// if(vr_ars_busy == 10)
 	if (G->vr_ars_busy == 10.0f)
 	{
 		// cvar_set("vr_hit_react", ftos(vr_ars_react));
-		bi::ftos (G->vr_ars_react);
-		bi::cvar_set (QSTRS(52433, "vr_hit_react"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(52433, "vr_hit_react"), Str (QI (bi::ftos (G->vr_ars_react).bits ())));
 		// entity pl = VR_Player();
 		pl = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 		// pl.flags = pl.flags - (pl.flags & FL_GODMODE) + vr_ars_god;
@@ -973,11 +965,9 @@ void VR_ARS_Frame (float request)
 			// vr_ars_pspeed = cvar_hget(cvarh_vr_shot_push_speed);
 			G->vr_ars_pspeed = qbi::cvar_hget(G->cvarh_vr_shot_push_speed);
 			// cvar_set("vr_shot_push", ftos(max(1, vr_ars_push) * 100));
-			bi::ftos (qbi::max_(1.0f, G->vr_ars_push) * 100.0f);
-			bi::cvar_set (QSTRS(53089, "vr_shot_push"), Str (QI (F(OFS_RETURN))));
+			bi::cvar_set (QSTRS(53089, "vr_shot_push"), Str (QI (bi::ftos (qbi::max_(1.0f, G->vr_ars_push) * 100.0f).bits ())));
 			// cvar_set("vr_shot_push_speed", ftos(max(1, vr_ars_pspeed) * 100));
-			bi::ftos (qbi::max_(1.0f, G->vr_ars_pspeed) * 100.0f);
-			bi::cvar_set (QSTRS(53093, "vr_shot_push_speed"), Str (QI (F(OFS_RETURN))));
+			bi::cvar_set (QSTRS(53093, "vr_shot_push_speed"), Str (QI (bi::ftos (qbi::max_(1.0f, G->vr_ars_pspeed) * 100.0f).bits ())));
 			// vr_ars_until = time + 15;
 			G->vr_ars_until = G->time + 15.0f;
 			// return; // (their poses first drawn)
@@ -1259,8 +1249,7 @@ void VR_ARS_Frame (float request)
 		// VR_ART_Check(propvalue(vr_ars_proj, "melee_dmg") > 0, sprintf("a plate in the fist has a prop's blow (Melee Damage x %g, %g kg)",
 		t0 = bi::propvalue (G->vr_ars_proj, QSTRS(54355, "melee_dmg")) > 0.0f;
 		// propvalue(vr_ars_proj, "melee_dmg"), propvalue(vr_ars_proj, "mass")));
-		bi::propvalue (G->vr_ars_proj, QSTRS(54355, "melee_dmg"));
-		t1 = QI(F(OFS_RETURN));
+		t1 = QI(bi::propvalue (G->vr_ars_proj, QSTRS(54355, "melee_dmg")));
 		bi::propvalue (G->vr_ars_proj, QSTRS(54238, "mass"));
 		bi::sprintf (QSTRS(60474, "a plate in the fist has a prop's blow (Melee Damage x %g, %g..."), t1, F(OFS_RETURN));
 		qc::VR_ART_Check(t0, QI(F(OFS_RETURN)));

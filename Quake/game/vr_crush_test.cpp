@@ -130,30 +130,15 @@ void VR_CST_ParkAll ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_CST_ParkAll);
 	// VR_CST_Park(VR_CST_Mover("crush_small"));
-	I(OFS_PARM0) = QSTR(72669, "crush_small");
-	QCPP_CALL(707245, 1, qct::VR_CST_Mover);
-	F(OFS_PARM0) = F(OFS_RETURN);
-	QCPP_CALL(707247, 1, qct::VR_CST_Park);
+	qc::VR_CST_Park (QI (QF (qc::VR_CST_Mover (QSTR(72669, "crush_small")))));
 	// VR_CST_Park(VR_CST_Mover("crush_big"));
-	I(OFS_PARM0) = QSTR(72670, "crush_big");
-	QCPP_CALL(707249, 1, qct::VR_CST_Mover);
-	F(OFS_PARM0) = F(OFS_RETURN);
-	QCPP_CALL(707251, 1, qct::VR_CST_Park);
+	qc::VR_CST_Park (QI (QF (qc::VR_CST_Mover (QSTR(72670, "crush_big")))));
 	// VR_CST_Park(VR_CST_Mover("crush_pair_a"));
-	I(OFS_PARM0) = QSTR(72671, "crush_pair_a");
-	QCPP_CALL(707253, 1, qct::VR_CST_Mover);
-	F(OFS_PARM0) = F(OFS_RETURN);
-	QCPP_CALL(707255, 1, qct::VR_CST_Park);
+	qc::VR_CST_Park (QI (QF (qc::VR_CST_Mover (QSTR(72671, "crush_pair_a")))));
 	// VR_CST_Park(VR_CST_Mover("crush_pair_b"));
-	I(OFS_PARM0) = QSTR(72672, "crush_pair_b");
-	QCPP_CALL(707257, 1, qct::VR_CST_Mover);
-	F(OFS_PARM0) = F(OFS_RETURN);
-	QCPP_CALL(707259, 1, qct::VR_CST_Park);
+	qc::VR_CST_Park (QI (QF (qc::VR_CST_Mover (QSTR(72672, "crush_pair_b")))));
 	// VR_CST_Park(VR_CST_Mover("crush_lift"));
-	I(OFS_PARM0) = QSTR(72673, "crush_lift");
-	QCPP_CALL(707261, 1, qct::VR_CST_Mover);
-	F(OFS_PARM0) = F(OFS_RETURN);
-	QCPP_CALL(707263, 1, qct::VR_CST_Park);
+	qc::VR_CST_Park (QI (QF (qc::VR_CST_Mover (QSTR(72673, "crush_lift")))));
 	// };
 }
 
@@ -277,8 +262,7 @@ glm::vec3 VR_CST_Across (int g_, float j)
 	float t0;
 	glm::vec3 along, ternary, v0;
 	// vector along = ragdollpoint(g, j + 1, '0 0 0', 2) - ragdollpoint(g, j, '0 0 0', 2);
-	bi::ragdollpoint (Ent (g_), j + 1.0f, glm::vec3(0.0f, 0.0f, 0.0f), 2.0f);
-	v0 = QV(OFS_RETURN);
+	v0 = bi::ragdollpoint (Ent (g_), j + 1.0f, glm::vec3(0.0f, 0.0f, 0.0f), 2.0f);
 	along = v0 - bi::ragdollpoint (Ent (g_), j, glm::vec3(0.0f, 0.0f, 0.0f), 2.0f);
 	// return (fabs(along_x) < fabs(along_y)) ? '1 0 0' : '0 1 0';
 	t0 = qbi::fabs(along.x);
@@ -306,8 +290,7 @@ float VR_CST_Forearm (int g_)
 		frame.loop ();
 		if (!(j <= 11.0f)) break;
 		// if(ragdolllimbs(g, 5, j) != j - 1)
-		bi::ragdolllimbs (Ent (g_), 5.0f, j);
-		if (F(OFS_RETURN) != (j - 1.0f))
+		if (bi::ragdolllimbs (Ent (g_), 5.0f, j) != (j - 1.0f))
 		{
 			// continue;
 			// vector at = ragdollpoint(g, j + 1, '0 0 0', 2);
@@ -354,11 +337,11 @@ void VR_CST_Finish ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_CST_Finish);
 	// VR_CST_ParkAll();
-	QCPP_CALL(707422, 0, qct::VR_CST_ParkAll);
+	qc::VR_CST_ParkAll ();
 	// vr_cst_state = 0;
 	G->vr_cst_state = 0.0f;
 	// VR_Test_Verdict();
-	QCPP_CALL(707424, 0, qct::VR_Test_Verdict);
+	qc::VR_Test_Verdict ();
 	// };
 }
 
@@ -644,8 +627,7 @@ void VR_CST_Judge ()
 	// string n = VR_CST_Name(vr_cst_case);
 	n = qc::VR_CST_Name(G->vr_cst_case);
 	// float cut = ragdolllimbs(g, 2) - (ragdolllimbs(g, 2) & vr_cst_cut0);
-	bi::ragdolllimbs (Ent (g_), 2.0f);
-	t0 = F(OFS_RETURN);
+	t0 = bi::ragdolllimbs (Ent (g_), 2.0f);
 	bi::ragdolllimbs (Ent (g_), 2.0f);
 	cut = t0 - (float)((int)F(OFS_RETURN) & (int)G->vr_cst_cut0);
 	// float gibbed = vr_crush_gibs > vr_cst_gibs0;

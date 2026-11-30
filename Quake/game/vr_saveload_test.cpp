@@ -43,9 +43,7 @@ void VR_SLTest_Start ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SLTest_Start);
 	// VR_Test_BeginFlags("sltest", VR_TEST_LOUD | VR_TEST_ECHO);
-	I(OFS_PARM0) = QSTR(72489, "sltest");
-	F(OFS_PARM1) = 5.0f;
-	QCPP_CALL(702246, 2, qct::VR_Test_BeginFlags);
+	qc::VR_Test_BeginFlags (QSTR(72489, "sltest"), 5.0f);
 	// vr_slt_phase = 1;
 	G->vr_slt_phase = 1.0f;
 	// vr_slt_until = time + 30;

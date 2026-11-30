@@ -950,8 +950,7 @@ float VR_AgArmor_ShareOf (int e, float i)
 	v0.y = i;
 	v0.z = 0.0f;
 	t0 = F(OFS_RETURN);
-	bi::ragdollbone (Ent (e), v0, G->QVR_ARMOR_BEAST_);
-	t0 = t0 / qbi::max_(1.0f, F(OFS_RETURN));
+	t0 = t0 / qbi::max_(1.0f, bi::ragdollbone (Ent (e), v0, G->QVR_ARMOR_BEAST_));
 	return t0;
 }
 
@@ -2271,10 +2270,8 @@ int VR_AgArmor_DebrisOf (int m, float type, float i, glm::vec3 at, glm::vec3 ang
 	// h.velocity = vel;
 	Ent (h).set (&qfields::velocity, vel);
 	// setsize(h, modelbounds(h, 0), modelbounds(h, 1));
-	bi::modelbounds (Ent (h), 0.0f);
-	v0 = QV(OFS_RETURN);
-	bi::modelbounds (Ent (h), 1.0f);
-	bi::setsize (Ent (h), v0, QV(OFS_RETURN));
+	v0 = bi::modelbounds (Ent (h), 0.0f);
+	bi::setsize (Ent (h), v0, bi::modelbounds (Ent (h), 1.0f));
 	// h.solid = SOLID_NOT_BUT_TOUCHABLE;
 	Ent (h).set (&qfields::solid, G->AID_LAVA_NAILS_);
 	// h.handtouch = SUB_Null;
@@ -2554,8 +2551,7 @@ void VR_AgArmor_Shed (int e, float dm)
 			v0.x = 3.0f;
 			v0.y = i;
 			v0.z = 0.0f;
-			bi::ragdollbone (Ent (e), v0, G->QVR_ARMOR_BEAST_);
-			t0 = qbi::max_(1.0f, F(OFS_RETURN));
+			t0 = qbi::max_(1.0f, bi::ragdollbone (Ent (e), v0, G->QVR_ARMOR_BEAST_));
 			ternary = t0;
 		}
 		else
@@ -2649,12 +2645,10 @@ void VR_AgArmor_CutPrepare (int e, float takes)
 			G->vr_ar_cut_mask = (float)((int)G->vr_ar_cut_mask | (int)F(OFS_RETURN));
 			// vr_ar_cut_at[i] = limbpiece(e, i, 10);
 			t0 = i * 3.0f;
-			bi::limbpiece (Ent (e), i, 10.0f);
-			qc::ArraySet_vr_ar_cut_at(t0 / 3.0f, QV(OFS_RETURN));
+			qc::ArraySet_vr_ar_cut_at(t0 / 3.0f, bi::limbpiece (Ent (e), i, 10.0f));
 			// vr_ar_cut_ang[i] = limbpiece(e, i, 11);
 			t0 = i * 3.0f;
-			bi::limbpiece (Ent (e), i, 11.0f);
-			qc::ArraySet_vr_ar_cut_ang(t0 / 3.0f, QV(OFS_RETURN));
+			qc::ArraySet_vr_ar_cut_ang(t0 / 3.0f, bi::limbpiece (Ent (e), i, 11.0f));
 		}
 		// }
 		i = i + 1.0f;

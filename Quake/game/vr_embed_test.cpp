@@ -230,12 +230,11 @@ void VR_ET_NextCase ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ET_NextCase);
 	// VR_ET_Clean();
-	QCPP_CALL(283414, 0, qct::VR_ET_Clean);
+	qc::VR_ET_Clean ();
 	// vr_et_case = vr_et_case + 1;
 	G->vr_et_case = G->vr_et_case + 1.0f;
 	// VR_ET_To(0);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(283417, 1, qct::VR_ET_To);
+	qc::VR_ET_To (0.0f);
 	// };
 }
 
@@ -699,12 +698,10 @@ void VR_ET_Step ()
 		if (t0 && t1)
 		{
 			// VR_Test_Check(bladewoundage(vr_et_w) > cvar_hget(cvarh_vr_gore_streams_time) * 1.25, sprintf("it outlasts any timed one (pouring %.1f s; those at most %.1f s)",
-			bi::bladewoundage (G->vr_et_w);
-			t0 = F(OFS_RETURN);
+			t0 = bi::bladewoundage (G->vr_et_w);
 			t1 = qbi::cvar_hget(G->cvarh_vr_gore_streams_time) * 1.25f;
 			t0 = t0 > t1;
-			bi::bladewoundage (G->vr_et_w);
-			t1 = F(OFS_RETURN);
+			t1 = bi::bladewoundage (G->vr_et_w);
 			t2 = qbi::cvar_hget(G->cvarh_vr_gore_streams_time) * 1.25f;
 			bi::sprintf (QSTRS(59082, "it outlasts any timed one (pouring %.1f s; those at most %.1..."), t1, t2);
 			qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
@@ -3144,12 +3141,10 @@ s286415:
 		if (t68 && t69)
 		{
 			// VR_Test_Check(bladewoundage(vr_et_w) > cvar_hget(cvarh_vr_gore_streams_time) * 1.25, sprintf("its stream outlasts any timed one (pouring %.1f s; those at most %
-			bi::bladewoundage (G->vr_et_w);
-			t68 = F(OFS_RETURN);
+			t68 = bi::bladewoundage (G->vr_et_w);
 			t69 = qbi::cvar_hget(G->cvarh_vr_gore_streams_time) * 1.25f;
 			t68 = t68 > t69;
-			bi::bladewoundage (G->vr_et_w);
-			t69 = F(OFS_RETURN);
+			t69 = bi::bladewoundage (G->vr_et_w);
 			t70 = qbi::cvar_hget(G->cvarh_vr_gore_streams_time) * 1.25f;
 			bi::sprintf (QSTRS(59177, "its stream outlasts any timed one (pouring %.1f s; those at ..."), t69, t70);
 			qc::VR_Test_Check(t68, QI(F(OFS_RETURN)));
@@ -6910,8 +6905,7 @@ s290472:
 					qc::VR_Test_Check(t28, QI(F(OFS_RETURN)));
 				}
 				// cvar_set("vr_embed_hold_strength", ftos(vr_ef_strength));
-				bi::ftos (G->vr_ef_strength);
-				bi::cvar_set (QSTRS(52021, "vr_embed_hold_strength"), Str (QI (F(OFS_RETURN))));
+				bi::cvar_set (QSTRS(52021, "vr_embed_hold_strength"), Str (QI (bi::ftos (G->vr_ef_strength).bits ())));
 				// VR_EM_NextCase();
 				qc::VR_EM_NextCase();
 			}
@@ -7277,8 +7271,7 @@ s291495:
 	// localcmd("vr_mock_hand_to_absolute 0\n");
 	bi::localcmd (QSTRS(59219, "vr_mock_hand_to_absolute 0\n"));
 	// cvar_set("vr_embed_hold_strength", ftos(vr_ef_strength));
-	bi::ftos (G->vr_ef_strength);
-	bi::cvar_set (QSTRS(52021, "vr_embed_hold_strength"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(52021, "vr_embed_hold_strength"), Str (QI (bi::ftos (G->vr_ef_strength).bits ())));
 	// cvar_set("vr_hit_stagger", "1");
 	bi::cvar_set (QSTRS(52436, "vr_hit_stagger"), QSTRS(54853, "1"));
 	// cvar_set("vr_kdtrig", "1");
@@ -7581,10 +7574,8 @@ int VR_ETS_Head (int p, glm::vec3 xAt)
 	// setmodel(g, "progs/h_player.mdl");
 	bi::setmodel (Ent (g_), QSTRS(53722, "progs/h_player.mdl"));
 	// setsize(g, modelbounds(g, 0), modelbounds(g, 1));
-	bi::modelbounds (Ent (g_), 0.0f);
-	v0 = QV(OFS_RETURN);
-	bi::modelbounds (Ent (g_), 1.0f);
-	bi::setsize (Ent (g_), v0, QV(OFS_RETURN));
+	v0 = bi::modelbounds (Ent (g_), 0.0f);
+	bi::setsize (Ent (g_), v0, bi::modelbounds (Ent (g_), 1.0f));
 	// setorigin(g, xAt - (g.mins + g.maxs) * 0.5);
 	bi::setorigin (Ent (g_), xAt - ((E(g_)->mins + E(g_)->maxs) * 0.5f));
 	// g.gorging = TRUE;
@@ -9902,7 +9893,7 @@ void VR_EC_Next ()
 	// vr_ec_tries = 0;
 	G->vr_ec_tries = 0.0f;
 	// VR_EH_NextCase();
-	QCPP_CALL(294609, 0, qct::VR_EH_NextCase);
+	qc::VR_EH_NextCase ();
 	// };
 }
 
@@ -10352,7 +10343,7 @@ void VR_LA_Next ()
 	// vr_eh_home = vr_la_home;
 	G->vr_eh_home = G->vr_la_home;
 	// VR_EH_NextCase();
-	QCPP_CALL(295074, 0, qct::VR_EH_NextCase);
+	qc::VR_EH_NextCase ();
 	// };
 }
 
@@ -11128,8 +11119,7 @@ void VR_Embed_TestFrame ()
 	t0 = t0 && t1;
 	if (QI(t0))
 	{
-		bi::find (G->world, fld::classname, QSTRS(53483, "player"));
-		t1 = I(OFS_RETURN) != G->world.ofs ();
+		t1 = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs () != G->world.ofs ();
 	}
 	if (t0 && t1)
 	{
@@ -11712,8 +11702,7 @@ void VR_Embed_TestFrame ()
 		if (ask == 5.0f)
 		{
 			// VR_ET_View(VR_Player(), vr_et_w2.vr_stick_at, 100, 0); // (far enough back to see it on the floor: the head isn't ours to tilt)
-			bi::find (G->world, fld::classname, QSTRS(53483, "player"));
-			qc::VR_ET_View(QI(F(OFS_RETURN)), E(G->vr_et_w2)->vr_stick_at, 100.0f, 0.0f);
+			qc::VR_ET_View(QI(bi::find (G->world, fld::classname, QSTRS(53483, "player")).bits ()), E(G->vr_et_w2)->vr_stick_at, 100.0f, 0.0f);
 		}
 		// if(!vr_et_on)
 	}

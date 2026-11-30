@@ -238,8 +238,7 @@ void VR_ARENA_DirPlan (float xWave)
 		// float j = ar_plan_n;
 		j = G->ar_plan_n;
 		// VR_ARENA_PlanAdd(kind, gun, arenadirget(0, i, AR_DF_BOSS));
-		bi::arenadirget (0.0f, i, G->QVR_HS_RIGHT_HIP_HOLSTER_);
-		qc::VR_ARENA_PlanAdd(kind, gun, F(OFS_RETURN));
+		qc::VR_ARENA_PlanAdd(kind, gun, bi::arenadirget (0.0f, i, G->QVR_HS_RIGHT_HIP_HOLSTER_));
 		// float row2 = arenadirget(0, i, AR_DF_ROW2);
 		row2 = bi::arenadirget (0.0f, i, G->VR_ATT_DAGGER_);
 		// float am = VR_ARENA_ArmedRow(kind);
@@ -280,8 +279,7 @@ void VR_ARENA_DirPlan (float xWave)
 		i = i + 1.0f;
 	}
 	// ar_dir_threat = max(1, arenadirget(1, 0, AR_DW_SPENT));
-	bi::arenadirget (1.0f, 0.0f, G->VR_ATT_DAGGER_);
-	G->ar_dir_threat = qbi::max_(1.0f, F(OFS_RETURN));
+	G->ar_dir_threat = qbi::max_(1.0f, bi::arenadirget (1.0f, 0.0f, G->VR_ATT_DAGGER_));
 	// }
 }
 

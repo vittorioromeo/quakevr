@@ -1548,8 +1548,7 @@ void VR_PropImp_FtStep ()
 			ternary_77522 = QSTR(71116, "small crate");
 			// propvalue(t, "mass"), speed, ogre ? "ogre" : "grunt"),
 		}
-		bi::propvalue (Ent (t), QSTRS(54238, "mass"));
-		t1 = QI(F(OFS_RETURN));
+		t1 = QI(bi::propvalue (Ent (t), QSTRS(54238, "mass")));
 		if (ogre != 0.0f)
 		{
 			ternary_77523 = QSTR(55674, "ogre");
@@ -1670,8 +1669,7 @@ void VR_PropImp_FtStep ()
 		// vr_propimp_ft_on = FALSE;
 		G->vr_propimp_ft_on = G->cVR_OffHand;
 		// cvar_set("vr_adgun_tank_rope", ftos(vr_propimp_ft_rope));
-		bi::ftos (G->vr_propimp_ft_rope);
-		bi::cvar_set (QSTRS(51174, "vr_adgun_tank_rope"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(51174, "vr_adgun_tank_rope"), Str (QI (bi::ftos (G->vr_propimp_ft_rope).bits ())));
 		// VR_Test_Verdict();
 		qc::VR_Test_Verdict();
 	}
@@ -2238,8 +2236,7 @@ void VR_PropImp_FhStep ()
 		// vr_propimp_fh_on = FALSE;
 		G->vr_propimp_fh_on = G->cVR_OffHand;
 		// cvar_set("vr_flail_chain", ftos(vr_propimp_fh_chain));
-		bi::ftos (G->vr_propimp_fh_chain);
-		bi::cvar_set (QSTRS(52163, "vr_flail_chain"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(52163, "vr_flail_chain"), Str (QI (bi::ftos (G->vr_propimp_fh_chain).bits ())));
 		// VR_Test_Verdict();
 		qc::VR_Test_Verdict();
 	}
@@ -2409,9 +2406,8 @@ void VR_PropImp_MtStep ()
 	}
 	ok = t0 && QF(t1);
 	// bprint(strcat(sprintf("magthrow: %s (%.2f kg, Throw Damage x%.2f) at %g m/s into a grunt: ", t.model, propvalue(t, "mass"),
-	bi::propvalue (Ent (t), QSTRS(54238, "mass"));
 	// propvalue(t, "throw_dmg"), VR_PROPIMP_MT_SPEED),
-	t0 = F(OFS_RETURN);
+	t0 = bi::propvalue (Ent (t), QSTRS(54238, "mass"));
 	bi::propvalue (Ent (t), QSTRS(54241, "throw_dmg"));
 	bi::sprintf (QSTRS(71172, "magthrow: %s (%.2f kg, Throw Damage x%.2f) at %g m/s into a ..."), E(t)->model.bits (), t0, F(OFS_RETURN), G->VR_GRAB_GRENADE_POUCH_);
 	// ok ? "passed" : "FAILED")));
@@ -3619,8 +3615,7 @@ void VR_PropImp_HpStep ()
 		if (dmg > 0.0f)
 		{
 			// vr_propimp_hp_hits = vr_propimp_hp_hits + pow(16, group);
-			bi::pow (16.0f, group);
-			G->vr_propimp_hp_hits = G->vr_propimp_hp_hits + F(OFS_RETURN);
+			G->vr_propimp_hp_hits = G->vr_propimp_hp_hits + bi::pow (16.0f, group);
 		}
 		// localcmd(sprintf("vr_mock_hand_glide 0.4\nvr_mock_hand_to main %s\n", VR_PropImp_HpXyz(vr_propimp_hp_from)));
 		I(OFS_RETURN) = qc::VR_PropImp_HpXyz(G->vr_propimp_hp_from);

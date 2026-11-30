@@ -873,10 +873,7 @@ void toolgun_bloody_sg ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::toolgun_bloody_sg);
 	// void() toolgun_bloody_sg = { MG3_Bloody_Prop(WID_SHOTGUN, MG3_BLOODY_SG, "Bloody Shotgun"); };
-	F(OFS_PARM0) = 4.0f;
-	F(OFS_PARM1) = G->TRUE_;
-	I(OFS_PARM2) = QSTR(58194, "Bloody Shotgun");
-	QCPP_CALL(246951, 3, qct::MG3_Bloody_Prop);
+	qc::MG3_Bloody_Prop (4.0f, G->TRUE_, QSTR(58194, "Bloody Shotgun"));
 }
 
 // vr_mg3_weapons.qc:464
@@ -885,10 +882,7 @@ void toolgun_bloody_ssg ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::toolgun_bloody_ssg);
 	// void() toolgun_bloody_ssg = { MG3_Bloody_Prop(WID_SUPER_SHOTGUN, MG3_BLOODY_SSG, "Bloody Super Shotgun"); };
-	F(OFS_PARM0) = 5.0f;
-	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
-	I(OFS_PARM2) = QSTR(58195, "Bloody Super Shotgun");
-	QCPP_CALL(246956, 3, qct::MG3_Bloody_Prop);
+	qc::MG3_Bloody_Prop (5.0f, G->VR_ATT_DAGGER_, QSTR(58195, "Bloody Super Shotgun"));
 }
 
 // vr_mg3_weapons.qc:469
@@ -945,10 +939,7 @@ void weapon_bloody_sg ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::weapon_bloody_sg);
 	// void() weapon_bloody_sg = { MG3_Bloody_Spawn(WID_SHOTGUN, MG3_BLOODY_SG, "Bloody Shotgun"); };
-	F(OFS_PARM0) = 4.0f;
-	F(OFS_PARM1) = G->TRUE_;
-	I(OFS_PARM2) = QSTR(58194, "Bloody Shotgun");
-	QCPP_CALL(246998, 3, qct::MG3_Bloody_Spawn);
+	qc::MG3_Bloody_Spawn (4.0f, G->TRUE_, QSTR(58194, "Bloody Shotgun"));
 }
 
 /*QUAKED weapon_bloody_ssg (0 .5 .8) (-16 -16 0) (16 16 32)
@@ -962,10 +953,7 @@ void weapon_bloody_ssg ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::weapon_bloody_ssg);
 	// void() weapon_bloody_ssg = { MG3_Bloody_Spawn(WID_SUPER_SHOTGUN, MG3_BLOODY_SSG, "Bloody Super Shotgun"); };
-	F(OFS_PARM0) = 5.0f;
-	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
-	I(OFS_PARM2) = QSTR(58195, "Bloody Super Shotgun");
-	QCPP_CALL(247003, 3, qct::MG3_Bloody_Spawn);
+	qc::MG3_Bloody_Spawn (5.0f, G->VR_ATT_DAGGER_, QSTR(58195, "Bloody Super Shotgun"));
 }
 } // namespace qc
 

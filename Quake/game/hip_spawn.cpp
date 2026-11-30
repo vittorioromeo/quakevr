@@ -442,7 +442,7 @@ void func_spawn_small ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_spawn_small);
 	// func_spawn();
-	QCPP_CALL(377379, 0, qct::func_spawn);
+	qc::func_spawn ();
 	// };
 }
 } // namespace qc

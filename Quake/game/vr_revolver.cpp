@@ -2699,13 +2699,9 @@ void VR_Revolver_PlayerFrame ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Revolver_PlayerFrame);
 	// VR_PropFire_With(cVR_MainHand, VR_Revolver_HandFrame);
-	F(OFS_PARM0) = G->TRUE_;
-	I(OFS_PARM1) = G->VR_Revolver_HandFrame.num ();
-	QCPP_CALL(246297, 2, qct::VR_PropFire_With);
+	qc::VR_PropFire_With (G->TRUE_, G->VR_Revolver_HandFrame.num ());
 	// VR_PropFire_With(cVR_OffHand, VR_Revolver_HandFrame);
-	F(OFS_PARM0) = G->cVR_OffHand;
-	I(OFS_PARM1) = G->VR_Revolver_HandFrame.num ();
-	QCPP_CALL(246300, 2, qct::VR_PropFire_With);
+	qc::VR_PropFire_With (G->cVR_OffHand, G->VR_Revolver_HandFrame.num ());
 	// };
 }
 
@@ -2719,9 +2715,7 @@ void weapon_revolver ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::weapon_revolver);
 	// impl_weapon_item("progs/v_revolver.mdl", WID_REVOLVER);
-	I(OFS_PARM0) = QSTR(54147, "progs/v_revolver.mdl");
-	F(OFS_PARM1) = 31.0f;
-	QCPP_CALL(246304, 2, qct::impl_weapon_item);
+	qc::impl_weapon_item (QSTR(54147, "progs/v_revolver.mdl"), 31.0f);
 	// };
 }
 } // namespace qc

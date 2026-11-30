@@ -91,8 +91,7 @@ float VR_AI_Detour (float dist)
 		return 0.0f;
 	}
 	// self.ideal_yaw = vectoyaw(d);
-	bi::vectoyaw (d);
-	self.set (&qfields::ideal_yaw, F(OFS_RETURN));
+	self.set (&qfields::ideal_yaw, bi::vectoyaw (d));
 	// ChangeYaw();
 	bi::ChangeYaw ();
 	// if(walkmove(self.ideal_yaw, min(dist, vlen(d))))
@@ -478,8 +477,7 @@ float VR_NAV_Step (float dist)
 		// vector keep = g.origin;
 		keep = E(g_)->origin;
 		// setorigin(g, portal_ai_gate(via, 3, keep));
-		bi::portal_ai_gate (via, 3.0f, keep);
-		bi::setorigin (Ent (g_), QV(OFS_RETURN));
+		bi::setorigin (Ent (g_), bi::portal_ai_gate (via, 3.0f, keep));
 		// yaw = navsteer(self, g);
 		yaw = bi::navsteer (G->self, Ent (g_));
 		// setorigin(g, keep);
@@ -753,8 +751,7 @@ void VR_AI_MoveToGoal (float dist)
 	// self.goalentity = nav;
 	self.set (&qfields::goalentity, Ent (nav));
 	// self.ideal_yaw = vectoyaw(nav.origin - self.origin);
-	bi::vectoyaw (E(nav)->origin - self->origin);
-	self.set (&qfields::ideal_yaw, F(OFS_RETURN));
+	self.set (&qfields::ideal_yaw, bi::vectoyaw (E(nav)->origin - self->origin));
 	// VR_AI_MoveRound(dist);
 	qc::VR_AI_MoveRound(dist);
 	// self.goalentity = goal;

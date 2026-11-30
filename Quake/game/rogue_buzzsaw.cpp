@@ -109,7 +109,7 @@ void buzzsaw_fly1 ()
 	const FnFrame frame (fnum::buzzsaw_fly1);
 	// void() buzzsaw_fly1 = [ $bzzrot01, buzzsaw_fly1 ] { buzzsaw_fly(); };
 	QCPP_STATE(1.0f, G->buzzsaw_fly1);
-	QCPP_CALL(378612, 0, qct::buzzsaw_fly);
+	qc::buzzsaw_fly ();
 }
 
 // rogue_buzzsaw.qc:49
@@ -372,8 +372,7 @@ void buzzsaw_use ()
 	if (QI(QCPP_SNE(self->target, I(616))))
 	{
 		// self.movetarget = find(world, targetname, self.target);
-		bi::find (G->world, fld::targetname, self->target);
-		self.set (&qfields::movetarget, Ent (I(OFS_RETURN)));
+		self.set (&qfields::movetarget, bi::find (G->world, fld::targetname, self->target));
 		// self.goalentity = self.movetarget;
 		self.set (&qfields::goalentity, self->movetarget);
 		// self.th_stand =  buzzsaw_fly1;

@@ -2895,8 +2895,7 @@ void VR_FlatThrow_Throw (float xHeld)
 		t28 = qbi::cvar_hget(G->cvarh_vr_throw_spin_max) / spun;
 		most = qbi::min_(G->VR_MELEE_WRIST_POMMEL_, qbi::max_(1.0f, t28));
 		// thrown.vr_spin = bladespinto(thrown, thrown.vr_spin, VR_FLATTHROW_SPIN_LEAST, most);
-		bi::bladespinto (Ent (thrown), E(thrown)->vr_spin, G->VR_RAGDOLL_LETGO_SPARE_, most);
-		Ent (thrown).set (&qfields::vr_spin, QV(OFS_RETURN));
+		Ent (thrown).set (&qfields::vr_spin, bi::bladespinto (Ent (thrown), E(thrown)->vr_spin, G->VR_RAGDOLL_LETGO_SPARE_, most));
 	}
 	// vr_flatthrow_count++;
 	G->vr_flatthrow_count = G->vr_flatthrow_count + 1.0f;

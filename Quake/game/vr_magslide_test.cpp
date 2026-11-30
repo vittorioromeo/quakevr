@@ -225,7 +225,7 @@ void VR_MST_End ()
 	I(OFS_PARM1) = QSTR(53525, "0");
 	QCPP_BUILTIN(773051, 2, 49); // cvar_set
 	// VR_Test_Verdict();
-	QCPP_CALL(773052, 0, qct::VR_Test_Verdict);
+	qc::VR_Test_Verdict ();
 	// vr_mst_step = 0;
 	G->vr_mst_step = 0.0f;
 	// };

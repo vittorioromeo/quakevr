@@ -2148,8 +2148,7 @@ void VR_Decap_FountainThink ()
 	}
 	else
 	{
-		bi::ragdolllimbs (Ent (c), 2.0f);
-		t0 = F(OFS_RETURN);
+		t0 = bi::ragdolllimbs (Ent (c), 2.0f);
 		ternary = (float)((int)t0 & (int)qbi::floor(bi::pow (2.0f, bone)));
 	}
 	stump = ternary;
@@ -2271,21 +2270,16 @@ void VR_Decap_Effects (int e, glm::vec3 xVel, float xHow)
 	if (pop != 0.0f)
 	{
 		// VR_Decap_PopEffects(e, ragdollcut(e, 0), xVel);
-		bi::ragdollcut (Ent (e), 0.0f);
-		qc::VR_Decap_PopEffects(e, QV(OFS_RETURN), xVel);
+		qc::VR_Decap_PopEffects(e, bi::ragdollcut (Ent (e), 0.0f), xVel);
 		// else if(m != "")
 	}
 	else if (QI(QCPP_SNE(m, QSTR(53425, ""))))
 	{
 		// VR_Decap_ThrowHead(e, m, ragdollcut(e, 0), ragdollcut(e, 1), ragdollcut(e, 2), ragdollcut(e, 3));
-		bi::ragdollcut (Ent (e), 0.0f);
-		v0 = QV(OFS_RETURN);
-		bi::ragdollcut (Ent (e), 1.0f);
-		v1 = QV(OFS_RETURN);
-		bi::ragdollcut (Ent (e), 2.0f);
-		v2 = QV(OFS_RETURN);
-		bi::ragdollcut (Ent (e), 3.0f);
-		qc::VR_Decap_ThrowHead(e, m, v0, v1, v2, QV(OFS_RETURN));
+		v0 = bi::ragdollcut (Ent (e), 0.0f);
+		v1 = bi::ragdollcut (Ent (e), 1.0f);
+		v2 = bi::ragdollcut (Ent (e), 2.0f);
+		qc::VR_Decap_ThrowHead(e, m, v0, v1, v2, bi::ragdollcut (Ent (e), 3.0f));
 	}
 	// vector neck = ragdollcut(e, 4);
 	neck = bi::ragdollcut (Ent (e), 4.0f);
@@ -2429,11 +2423,9 @@ float VR_Decap_Cut (int e, int by, glm::vec3 xVel, float xHow)
 		Ent (e).set (&qfields::solid, 0.0f);
 	}
 	// VR_AgArmor_CutPrepare(e, ragdolllimbs(e, 1)); // (its helmet: vr_agarmor.qc)
-	bi::ragdolllimbs (Ent (e), 1.0f);
-	qc::VR_AgArmor_CutPrepare(e, F(OFS_RETURN));
+	qc::VR_AgArmor_CutPrepare(e, bi::ragdolllimbs (Ent (e), 1.0f));
 	// VR_AxeStick_CutPrepare(e, ragdolllimbs(e, 1)); // (the blades stuck in its head fall: vr_axestick.qc)
-	bi::ragdolllimbs (Ent (e), 1.0f);
-	qc::VR_AxeStick_CutPrepare(e, F(OFS_RETURN));
+	qc::VR_AxeStick_CutPrepare(e, bi::ragdolllimbs (Ent (e), 1.0f));
 	// if(!ragdolldecap(e, xVel, VR_Decap_IsPop(xHow) ? max(0, cvar_hget(cvarh_vr_decap_pop_body_speed)) : 1))
 	t0 = qc::VR_Decap_IsPop(xHow) != 0.0f;
 	if (QI(t0))

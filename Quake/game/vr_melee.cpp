@@ -5343,8 +5343,7 @@ float VR_Melee_Decide (float xHand, int b, float xI, float xKind)
 				t0 = E(b)->mh_thing == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 				if (QI(t0))
 				{
-					bi::meleerun (Ent (b), G->TRUE_);
-					t1 = F(OFS_RETURN);
+					t1 = bi::meleerun (Ent (b), G->TRUE_);
 					t1 = t1 < qbi::cvar_hget(G->cvarh_vr_melee_butt_run);
 				}
 				if (t0 && t1)
@@ -5377,9 +5376,8 @@ float VR_Melee_Decide (float xHand, int b, float xI, float xKind)
 		qc::ArrayGet_vr_mpt_fh(xI);
 		bi::dprint (bi::sprintf (QSTRS(54444, "melee debug: hand %g %s at %s (point %g, %.2f on the weapon)..."), xHand, t0, t1, xI, F(OFS_RETURN), vgrip, vfar));
 		// dprint(sprintf(" along %.2f lead %.2f need %.1f run %.2f wrist %.2f\n", along, lead, need, meleerun(b, TRUE),
-		bi::meleerun (Ent (b), G->TRUE_);
 		// meleewristspeed(b)));
-		t0 = F(OFS_RETURN);
+		t0 = bi::meleerun (Ent (b), G->TRUE_);
 		bi::meleewristspeed (Ent (b));
 		bi::dprint (bi::sprintf (QSTRS(54445, " along %.2f lead %.2f need %.1f run %.2f wrist %.2f\n"), along, lead, need, t0, F(OFS_RETURN)));
 	}

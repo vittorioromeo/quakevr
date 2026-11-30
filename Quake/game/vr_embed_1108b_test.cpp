@@ -50,9 +50,7 @@ void VR_E9_Begin ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_E9_Begin);
 	// VR_Test_BeginFlags("embed1108b", VR_TEST_LOUD);
-	I(OFS_PARM0) = QSTR(59721, "embed1108b");
-	F(OFS_PARM1) = G->TRUE_;
-	QCPP_CALL(302242, 2, qct::VR_Test_BeginFlags);
+	qc::VR_Test_BeginFlags (QSTR(59721, "embed1108b"), G->TRUE_);
 	// vr_e9_snap = cvar_hget(cvarh_vr_snap_turn);
 	F(OFS_PARM0) = G->cvarh_vr_snap_turn;
 	QCPP_BUILTIN(302244, 1, 241); // cvar_hget
@@ -85,8 +83,7 @@ void VR_E9_Begin ()
 	// vr_et_case = 0;
 	G->vr_et_case = 0.0f;
 	// VR_ET_To(0);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(302267, 1, qct::VR_ET_To);
+	qc::VR_ET_To (0.0f);
 	// };
 }
 
@@ -106,8 +103,7 @@ void VR_E9_Next ()
 	// cvar_set("vr_carry_local", "1");
 	bi::cvar_set (QSTRS(59724, "vr_carry_local"), QSTRS(54853, "1"));
 	// cvar_set("vr_snap_turn", ftos(vr_e9_snap));
-	bi::ftos (G->vr_e9_snap);
-	bi::cvar_set (QSTRS(53198, "vr_snap_turn"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(53198, "vr_snap_turn"), Str (QI (bi::ftos (G->vr_e9_snap).bits ())));
 	// VR_EH_NextCase();
 	qc::VR_EH_NextCase();
 	// };
@@ -423,9 +419,7 @@ void VR_EP_Begin ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_EP_Begin);
 	// VR_Test_BeginFlags("embedprops", VR_TEST_LOUD);
-	I(OFS_PARM0) = QSTR(59739, "embedprops");
-	F(OFS_PARM1) = G->TRUE_;
-	QCPP_CALL(302577, 2, qct::VR_Test_BeginFlags);
+	qc::VR_Test_BeginFlags (QSTR(59739, "embedprops"), G->TRUE_);
 	// cvar_set("vr_knockdown", "0");
 	I(OFS_PARM0) = QSTR(52552, "vr_knockdown");
 	I(OFS_PARM1) = QSTR(53525, "0");
@@ -448,8 +442,7 @@ void VR_EP_Begin ()
 	// vr_et_case = 0;
 	G->vr_et_case = 0.0f;
 	// VR_ET_To(0);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(302594, 1, qct::VR_ET_To);
+	qc::VR_ET_To (0.0f);
 	// };
 }
 
@@ -467,7 +460,7 @@ void VR_EP_Next ()
 	// vr_ee_target = world; // (VR_ET_Clean removes it: it is vr_et_m)
 	G->vr_ee_target = G->world;
 	// VR_EH_NextCase();
-	QCPP_CALL(302602, 0, qct::VR_EH_NextCase);
+	qc::VR_EH_NextCase ();
 	// };
 }
 

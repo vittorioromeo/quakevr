@@ -76,8 +76,7 @@ float VR_KD_Scale (int m)
 	const FnFrame frame (fnum::VR_KD_Scale);
 	float t0;
 	// return max(0, monstergroupget(m, MGP_KDSCALE)) / VR_Attr_Mult(m, VR_ATTR_ST_STEADY);
-	bi::monstergroupget (Ent (m), G->SVC_TEMPENTITY_);
-	t0 = qbi::max_(0.0f, F(OFS_RETURN));
+	t0 = qbi::max_(0.0f, bi::monstergroupget (Ent (m), G->SVC_TEMPENTITY_));
 	t0 = t0 / qc::VR_Attr_Mult(m, G->IID_EMPATHY_SHIELDS_);
 	return t0;
 }
@@ -89,8 +88,7 @@ float VR_KD_DownScale (int m)
 	const FnFrame frame (fnum::VR_KD_DownScale);
 	float t0;
 	// return max(0.05, monstergroupget(m, MGP_DOWNTIME)) / VR_Attr_Mult(m, VR_ATTR_ST_GETUP);
-	bi::monstergroupget (Ent (m), G->IID_NAILS_);
-	t0 = qbi::max_(0.0500000007f, F(OFS_RETURN));
+	t0 = qbi::max_(0.0500000007f, bi::monstergroupget (Ent (m), G->IID_NAILS_));
 	t0 = t0 / qc::VR_Attr_Mult(m, G->IID_WETSUIT_);
 	return t0;
 }
@@ -240,8 +238,7 @@ float VR_Knockdown_Interval ()
 	float t0;
 	// return 0.1 / min(10, max(0.1, cvar_hget(cvarh_vr_knockdown_getup_speed) * max(0.1, monstergroupget(self, MGP_GETUP)) *
 	t0 = qbi::cvar_hget(G->cvarh_vr_knockdown_getup_speed);
-	bi::monstergroupget (G->self, G->IID_ROCKETS_);
-	t0 = t0 * qbi::max_(0.100000001f, F(OFS_RETURN));
+	t0 = t0 * qbi::max_(0.100000001f, bi::monstergroupget (G->self, G->IID_ROCKETS_));
 	// VR_Attr_Mult(self, VR_ATTR_ST_GETUP)));
 	t0 = t0 * qc::VR_Attr_Mult(G->self.ofs (), G->IID_WETSUIT_);
 	t0 = 0.100000001f / qbi::min_(10.0f, qbi::max_(0.100000001f, t0));
@@ -1726,8 +1723,7 @@ float VR_Knockdown_Try (int e, glm::vec3 xForward, float xKind, float xHand, flo
 	// VR_Manhandle_Shaken(e); // (a hand's hold may knock it down a moment: vr_foegrab_manhandle_stagger)
 	qc::VR_Manhandle_Shaken(e);
 	// float base = monstergroupget(e, MGP_SHOVE) * VR_Poise_Factor(e);
-	bi::monstergroupget (Ent (e), G->IID_WETSUIT_);
-	t0 = F(OFS_RETURN);
+	t0 = bi::monstergroupget (Ent (e), G->IID_WETSUIT_);
 	base = t0 * qc::VR_Poise_Factor(e);
 	// float chance = base * max(0, cvar_hget(cvarh_vr_knockdown_chance));
 	chance = base * qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_knockdown_chance));
@@ -1814,8 +1810,7 @@ float VR_Knockdown_Try (int e, glm::vec3 xForward, float xKind, float xHand, flo
 	// Quake slide of its whole launch, past where a stagger stops it.)
 	if (qvr::flatkick::gameFlatBlow () && chance <= 0.0f && rested > 0.0f && stamina <= 0.0f)
 	{
-		bi::ragdollcanstagger (Ent (e));
-		if (F(OFS_RETURN) != 0.0f)
+		if (bi::ragdollcanstagger (Ent (e)) != 0.0f)
 		{
 			qvr::flatkick::gameReport ().tiredStaggers++;
 			return qc::VR_Knockdown_Stagger(e, xForward, xPush, 1.0f);
@@ -2257,22 +2252,17 @@ void VR_Knockdown_WhyNot (int m)
 	// m.vr_knockdown, m.vr_kd_chance_h, m.flags & (FL_FLY | FL_SWIM))); // (sprintf: 8 arguments at most)
 	bi::dprint (bi::sprintf (QSTRS(63764, "whynot: %s health %g, vr_knockdown %g, chance handle %g, fla..."), E(m)->classname.bits (), E(m)->health, E(m)->vr_knockdown, E(m)->vr_kd_chance_h, (float)((int)E(m)->flags & (int)3.0f)));
 	// dprint(sprintf(", monster group %g's chance %g x vr_knockdown_chance %g\n", monstergroup(m),
-	bi::monstergroup (Ent (m));
 	// monstergroupget(m, MGP_SHOVE), cvar_hget(cvarh_vr_knockdown_chance)));
-	t0 = F(OFS_RETURN);
-	bi::monstergroupget (Ent (m), G->IID_WETSUIT_);
-	t1 = F(OFS_RETURN);
+	t0 = bi::monstergroup (Ent (m));
+	t1 = bi::monstergroupget (Ent (m), G->IID_WETSUIT_);
 	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_knockdown_chance);
 	bi::dprint (bi::sprintf (QSTRS(63765, ", monster group %g's chance %g x vr_knockdown_chance %g\n"), t0, t1, F(OFS_RETURN)));
 	// cvar_hget(cvarh_vr_knockdown), canragdoll(m), ragdollcanstagger(m), isragdoll(m),
 	t0 = qbi::cvar_hget(G->cvarh_vr_knockdown);
-	bi::canragdoll (Ent (m));
-	t1 = F(OFS_RETURN);
-	bi::ragdollcanstagger (Ent (m));
-	t2 = F(OFS_RETURN);
-	bi::isragdoll (Ent (m));
+	t1 = bi::canragdoll (Ent (m));
+	t2 = bi::ragdollcanstagger (Ent (m));
 	// VR_IsDummy(m) && cvar_hget(cvarh_vr_dummy_anchored), VR_Stamina_On() ? VR_Stamina_Left(self) : -1, VR_Stamina_Max()));
-	t3 = F(OFS_RETURN);
+	t3 = bi::isragdoll (Ent (m));
 	t4 = qc::VR_IsDummy(m);
 	if (t4 != 0.0f)
 	{

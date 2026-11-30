@@ -701,8 +701,7 @@ void VR_AGSH_Frame ()
 			// vr_agsh_case = 0;
 			G->vr_agsh_case = 0.0f;
 			// cvar_set("vr_agrunt_shove", ftos(vr_agsh_keep));
-			bi::ftos (G->vr_agsh_keep);
-			bi::cvar_set (QSTRS(51423, "vr_agrunt_shove"), Str (QI (F(OFS_RETURN))));
+			bi::cvar_set (QSTRS(51423, "vr_agrunt_shove"), Str (QI (bi::ftos (G->vr_agsh_keep).bits ())));
 			// cvar_set("vr_agrunt_test_kind", "0");
 			bi::cvar_set (QSTRS(51443, "vr_agrunt_test_kind"), QSTRS(53525, "0"));
 			// cvar_set("vr_agrunt_test", "0");

@@ -2481,8 +2481,7 @@ void GrappleAnchor ()
 		holder = G->gg_player.ofs ();
 	}
 	// if(pointcontents(self.origin) == CONTENT_SKY)
-	bi::pointcontents (E(G->self)->origin);
-	if (F(OFS_RETURN) == G->CONTENT_SKY_)
+	if (bi::pointcontents (E(G->self)->origin) == G->CONTENT_SKY_)
 	{
 		// setorigin(self, self.origin - normalize(self.velocity) * 8);
 		v0 = E(G->self)->origin;
@@ -2808,8 +2807,7 @@ void W_FireGrapple (float xHand)
 	QSETV(OFS_RETURN, qc::vrProjectileVelocity(xHand, G->cVR_OffHand));
 	Ent (newmis).set (&qfields::velocity, E(newmis)->velocity + QV(OFS_RETURN));
 	// newmis.angles = vectoangles(v_forward);
-	bi::vectoangles (G->v_forward);
-	Ent (newmis).set (&qfields::angles, QV(OFS_RETURN));
+	Ent (newmis).set (&qfields::angles, bi::vectoangles (G->v_forward));
 	// newmis.touch = GrappleAnchor;
 	Ent (newmis).set (&qfields::touch, G->GrappleAnchor);
 	// newmis.think = VR_Grapple_FlightOver;
@@ -4815,8 +4813,7 @@ void VR_Grapple_ServiceRetract (int h, float xHand)
 		// vector was = h.origin;
 		was = E(h)->origin;
 		// setorigin(h, roperetract(h, gg_at, h.origin, d - step));
-		bi::roperetract (Ent (h), G->gg_at, E(h)->origin, d - step);
-		bi::setorigin (Ent (h), QV(OFS_RETURN));
+		bi::setorigin (Ent (h), bi::roperetract (Ent (h), G->gg_at, E(h)->origin, d - step));
 		// vector ahead = ropepivot(h, 1) - h.origin;
 		bi::ropepivot (Ent (h), 1.0f);
 		ahead = QV(OFS_RETURN) - E(h)->origin;
@@ -4852,8 +4849,7 @@ void VR_Grapple_ServiceRetract (int h, float xHand)
 		bi::setorigin (Ent (h), E(h)->origin + (dir * step));
 		// h.angles = vectoangles('0 0 0' - dir);
 	}
-	bi::vectoangles (glm::vec3(0.0f, 0.0f, 0.0f) - dir);
-	Ent (h).set (&qfields::angles, QV(OFS_RETURN));
+	Ent (h).set (&qfields::angles, bi::vectoangles (glm::vec3(0.0f, 0.0f, 0.0f) - dir));
 	// h.gh_len = d - step;
 	Ent (h).set (&qfields::gh_len, d - step);
 	// GrappleTrail(h, h.origin, 0);

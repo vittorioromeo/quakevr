@@ -680,16 +680,11 @@ void VR_AGBY_SpawnOne ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGBY_SpawnOne);
 	// VR_AGPT_Clear();
-	QCPP_CALL(715144, 0, qct::VR_AGPT_Clear);
+	qc::VR_AGPT_Clear ();
 	// vr_agt_grunt = VR_AGBY_Spawn(WID_SHOTGUN, 160, "1");
-	F(OFS_PARM0) = 4.0f;
-	F(OFS_PARM1) = 160.0f;
-	I(OFS_PARM2) = QSTR(54853, "1");
-	QCPP_CALL(715148, 3, qct::VR_AGBY_Spawn);
-	G->vr_agt_grunt = Ent (I(OFS_RETURN));
+	G->vr_agt_grunt = Ent (qc::VR_AGBY_Spawn (4.0f, 160.0f, QSTR(54853, "1")));
 	// VR_AGT_Hunt(vr_agt_grunt);
-	I(OFS_PARM0) = G->vr_agt_grunt.ofs ();
-	QCPP_CALL(715151, 1, qct::VR_AGT_Hunt);
+	qc::VR_AGT_Hunt (G->vr_agt_grunt.ofs ());
 	// VR_AGBY_Has(vr_agt_grunt)));
 	I(OFS_PARM0) = G->vr_agt_grunt.ofs ();
 	QCPP_CALL(715153, 1, qct::VR_AGBY_Has);
@@ -697,8 +692,7 @@ void VR_AGBY_SpawnOne ()
 	I(OFS_PARM0) = QSTR(72899, "agbayonet: a %s with a bayonet (%g) 160 units ahead, hunting...");
 	F(OFS_PARM2) = F(OFS_RETURN);
 	QCPP_BUILTIN(715157, 3, 65); // sprintf
-	F(OFS_PARM0) = F(OFS_RETURN);
-	QCPP_CALL(715159, 1, qct::VR_AGT_Print);
+	qc::VR_AGT_Print (QI (F(OFS_RETURN)));
 	// cvar_set("vr_agrunt_test", "0");
 	I(OFS_PARM0) = QSTR(51441, "vr_agrunt_test");
 	I(OFS_PARM1) = QSTR(53525, "0");

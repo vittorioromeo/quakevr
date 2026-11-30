@@ -1567,14 +1567,11 @@ void VR_AG_RagProp (int g_, int p)
 		// p.vr_ag_rb = b + 1;
 		Ent (p).set (&qfields::vr_ag_rb, b + 1.0f);
 		// p.vr_ag_rbo = ragdollpoint(g, b, p.origin, 0);
-		bi::ragdollpoint (Ent (g_), b, E(p)->origin, 0.0f);
-		Ent (p).set (&qfields::vr_ag_rbo, QV(OFS_RETURN));
+		Ent (p).set (&qfields::vr_ag_rbo, bi::ragdollpoint (Ent (g_), b, E(p)->origin, 0.0f));
 		// p.vr_ag_rbf = ragdollpoint(g, b, p.origin + fw0 * 16, 0);
-		bi::ragdollpoint (Ent (g_), b, E(p)->origin + (fw0 * 16.0f), 0.0f);
-		Ent (p).set (&qfields::vr_ag_rbf, QV(OFS_RETURN));
+		Ent (p).set (&qfields::vr_ag_rbf, bi::ragdollpoint (Ent (g_), b, E(p)->origin + (fw0 * 16.0f), 0.0f));
 		// p.vr_ag_rbu = ragdollpoint(g, b, p.origin + up0 * 16, 0);
-		bi::ragdollpoint (Ent (g_), b, E(p)->origin + (up0 * 16.0f), 0.0f);
-		Ent (p).set (&qfields::vr_ag_rbu, QV(OFS_RETURN));
+		Ent (p).set (&qfields::vr_ag_rbu, bi::ragdollpoint (Ent (g_), b, E(p)->origin + (up0 * 16.0f), 0.0f));
 	}
 	// float bone = p.vr_ag_rb - 1;
 	bone = E(p)->vr_ag_rb - 1.0f;
@@ -3255,8 +3252,7 @@ int VR_AG_FallImpact (int g_, float most)
 			{
 				ternary_77545 = QSTR(53425, "");
 			}
-			bi::strcat (Str (ternary_77544), Str (ternary_77545));
-			t6 = F(OFS_RETURN);
+			t6 = bi::strcat (Str (ternary_77544), Str (ternary_77545)).bits ();
 			if (struck != 0.0f)
 			{
 				ternary_77546 = QSTR(71863, ", struck");
@@ -3527,8 +3523,7 @@ float VR_AG_Reachable (int g_, int w)
 	float n, i, t0;
 	glm::vec3 end, from, flat, prev, s, here;
 	// if(pointcontents(w.origin + '0 0 4') != CONTENT_EMPTY)
-	bi::pointcontents (E(w)->origin + glm::vec3(0.0f, 0.0f, 4.0f));
-	if (F(OFS_RETURN) != G->MGH_HORDE_SQUAD_CAT_ERROR_)
+	if (bi::pointcontents (E(w)->origin + glm::vec3(0.0f, 0.0f, 4.0f)) != G->MGH_HORDE_SQUAD_CAT_ERROR_)
 	{
 		// vr_ag_reach_why = "in a liquid";
 		G->vr_ag_reach_why = game::Str (QSTR(58515, "in a liquid"));
@@ -3541,8 +3536,7 @@ float VR_AG_Reachable (int g_, int w)
 	t0 = (G->trace_fraction == 1.0f) || G->trace_startsolid;
 	if (!QI(t0))
 	{
-		bi::pointcontents (G->trace_endpos + glm::vec3(0.0f, 0.0f, 2.0f));
-		t6 = F(OFS_RETURN) != G->MGH_HORDE_SQUAD_CAT_ERROR_;
+		t6 = bi::pointcontents (G->trace_endpos + glm::vec3(0.0f, 0.0f, 2.0f)) != G->MGH_HORDE_SQUAD_CAT_ERROR_;
 	}
 	if (t0 || t6)
 	{
@@ -3588,8 +3582,7 @@ float VR_AG_Reachable (int g_, int w)
 		if (!QI(t0))
 		{
 			// pointcontents(trace_endpos + '0 0 2') != CONTENT_EMPTY)
-			bi::pointcontents (G->trace_endpos + glm::vec3(0.0f, 0.0f, 2.0f));
-			t6 = F(OFS_RETURN) != G->MGH_HORDE_SQUAD_CAT_ERROR_;
+			t6 = bi::pointcontents (G->trace_endpos + glm::vec3(0.0f, 0.0f, 2.0f)) != G->MGH_HORDE_SQUAD_CAT_ERROR_;
 		}
 		if (t0 || t6)
 		{

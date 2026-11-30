@@ -56,9 +56,7 @@ float VR_RG_Dagger ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RG_Dagger);
 	// float() VR_RG_Dagger = { return VR_ADMelee_Flags(VR_SWORDKIND_DAGGER); };
-	F(OFS_PARM0) = G->IID_EMPATHY_SHIELDS_;
-	QCPP_CALL(315138, 1, qct::VR_ADMelee_Flags);
-	return F(OFS_RETURN);
+	return qc::VR_ADMelee_Flags (G->IID_EMPATHY_SHIELDS_);
 }
 
 // vr_revgrip_test.qc:28
@@ -289,9 +287,7 @@ void VR_RG_Begin ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RG_Begin);
 	// VR_Test_BeginFlags("revgrip", VR_TEST_LOUD);
-	I(OFS_PARM0) = QSTR(60203, "revgrip");
-	F(OFS_PARM1) = G->TRUE_;
-	QCPP_CALL(315419, 2, qct::VR_Test_BeginFlags);
+	qc::VR_Test_BeginFlags (QSTR(60203, "revgrip"), G->TRUE_);
 	// cvar_set("vr_knockdown", "0");
 	I(OFS_PARM0) = QSTR(52552, "vr_knockdown");
 	I(OFS_PARM1) = QSTR(53525, "0");
@@ -318,8 +314,7 @@ void VR_RG_Begin ()
 	// vr_et_case = 0;
 	G->vr_et_case = 0.0f;
 	// VR_ET_To(0);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(315439, 1, qct::VR_ET_To);
+	qc::VR_ET_To (0.0f);
 	// };
 }
 

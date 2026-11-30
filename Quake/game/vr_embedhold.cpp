@@ -4104,8 +4104,7 @@ float VR_Embed_Try (float xHand, int m, float xModel, glm::vec3 xAt, glm::vec3 x
 		t36 = ((self->weapon * (other != G->cVR_OffHand)) + (self->weapon2 * (other == G->cVR_OffHand))) == 0.0f;
 		// VRGet2HAiming(self), weaponanygrip(self, other), VR_Hand_Kind(self, other)));
 		t38 = !(!(float)((int)self->vrbits0 & (int)G->FL_MONSTER_));
-		bi::weaponanygrip (G->self, other);
-		t41 = F(OFS_RETURN);
+		t41 = bi::weaponanygrip (G->self, other);
 		if (other == G->cVR_OffHand)
 		{
 			ternary_77514 = self->vr_hold_kind_off;

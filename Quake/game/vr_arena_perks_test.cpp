@@ -217,8 +217,7 @@ void VR_APK_Save ()
 	{
 		frame.loop ();
 		if (!(i < G->QVR_HS_RIGHT_HIP_HOLSTER_)) break;
-		bi::cvar (Str (QI (QF(qc::VR_APK_CvarName(i)))));
-		qc::ArraySet_ark_t_keep(i, F(OFS_RETURN));
+		qc::ArraySet_ark_t_keep(i, bi::cvar (Str (QI (QF(qc::VR_APK_CvarName(i))))));
 		i = i + 1.0f;
 	}
 	// }
@@ -238,8 +237,7 @@ void VR_APK_Restore ()
 		if (!(i < G->QVR_HS_RIGHT_HIP_HOLSTER_)) break;
 		I(OFS_RETURN) = qc::VR_APK_CvarName(i);
 		t0 = F(OFS_RETURN);
-		bi::ftos ((qc::ArrayGet_ark_t_keep(i), F(OFS_RETURN)));
-		bi::cvar_set (Str (QI (t0)), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (Str (QI (t0)), Str (QI (bi::ftos ((qc::ArrayGet_ark_t_keep(i), F(OFS_RETURN))).bits ())));
 		i = i + 1.0f;
 	}
 	// }
@@ -776,9 +774,9 @@ void VR_APK1_Run ()
 		return;
 	}
 	// VR_APK1_Pool();
-	QCPP_CALL(765423, 0, qct::VR_APK1_Pool);
+	qc::VR_APK1_Pool ();
 	// VR_APK1_State();
-	QCPP_CALL(765424, 0, qct::VR_APK1_State);
+	qc::VR_APK1_State ();
 	// }
 }
 
@@ -788,8 +786,7 @@ void VR_APK3_Save ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_APK3_Save);
 	// ark_t_p = VR_PlayerAlive();
-	QCPP_CALL(765426, 0, qct::VR_PlayerAlive);
-	G->ark_t_p = Ent (I(OFS_RETURN));
+	G->ark_t_p = Ent (qc::VR_PlayerAlive ());
 	// if(!ark_t_p) { return; }
 	if (!G->ark_t_p)
 	{
@@ -806,10 +803,7 @@ void VR_APK3_Save ()
 	// ark_t_items0 = ark_t_p.items;
 	G->ark_t_items0 = E(G->ark_t_p)->items;
 	// ark_t_shells0 = VR_AmmoUtil_GetAmmoCountByAmmoId(ark_t_p, AID_SHELLS);
-	I(OFS_PARM0) = G->ark_t_p.ofs ();
-	F(OFS_PARM1) = G->TRUE_;
-	QCPP_CALL(765437, 2, qct::VR_AmmoUtil_GetAmmoCountByAmmoId);
-	G->ark_t_shells0 = F(OFS_RETURN);
+	G->ark_t_shells0 = qc::VR_AmmoUtil_GetAmmoCountByAmmoId (G->ark_t_p.ofs (), G->TRUE_);
 	// ark_t_quad0 = ark_t_p.super_damage_finished;
 	G->ark_t_quad0 = E(G->ark_t_p)->super_damage_finished;
 	// }
@@ -1163,8 +1157,7 @@ void VR_APK3_Spoils ()
 	// VR_APK_Check(VR_ARENA_GunMost() == 24, "Spoils: not taken, vr_arena_gun_max of them");
 	qc::VR_APK_Check(float(qc::VR_ARENA_GunMost() == 24.0f), QSTR(75104, "Spoils: not taken, vr_arena_gun_max of them"));
 	// cvar_set("vr_arena_gun_max", ftos(gun0));
-	bi::ftos (gun0);
-	bi::cvar_set (QSTRS(51573, "vr_arena_gun_max"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51573, "vr_arena_gun_max"), Str (QI (bi::ftos (gun0).bits ())));
 	// VR_APK_Check(VR_ARK_Running(), "Spoils: and the perks only ever work inside a running arena run");
 	qc::VR_APK_Check(qc::VR_ARK_Running(), QSTR(75105, "Spoils: and the perks only ever work inside a running arena ..."));
 	// }

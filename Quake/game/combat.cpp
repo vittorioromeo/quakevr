@@ -3554,8 +3554,7 @@ void VR_Push (int e, glm::vec3 dir, float speed, float up)
 			// self = e;
 			G->self = Ent (e);
 			// walkmove(vectoyaw(dir), speed * 0.08);
-			bi::vectoyaw (dir);
-			bi::walkmove (F(OFS_RETURN), speed * 0.0799999982f);
+			bi::walkmove (bi::vectoyaw (dir), speed * 0.0799999982f);
 			// self = oldSelf;
 			G->self = Ent (oldSelf);
 			// return;
@@ -5405,8 +5404,7 @@ float VR_Parry_Strength (int p, float hand, float xCrossed)
 		else
 		{
 			t11 = (E(p)->weapon * (hand != G->cVR_OffHand)) + (E(p)->weapon2 * (hand == G->cVR_OffHand));
-			bi::weaponheft (Str (QI (QF(qc::WeaponIdToModel(t11, (E(p)->weaponflags * (hand != G->cVR_OffHand)) + (E(p)->weaponflags2 * (hand == G->cVR_OffHand)))))));
-			ternary = qbi::min_(1.0f, qbi::max_(0.0f, F(OFS_RETURN)));
+			ternary = qbi::min_(1.0f, qbi::max_(0.0f, bi::weaponheft (Str (QI (QF(qc::WeaponIdToModel(t11, (E(p)->weaponflags * (hand != G->cVR_OffHand)) + (E(p)->weaponflags2 * (hand == G->cVR_OffHand)))))))));
 		}
 		heft = ternary;
 		// float light = max(0, cvar_hget(cvarh_vr_parry_tool_weapon));

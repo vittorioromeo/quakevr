@@ -732,8 +732,7 @@ void VR_RifleLaser_Touch ()
 		return;
 	}
 	// if(pointcontents(self.origin) == CONTENT_SKY)
-	bi::pointcontents (E(G->self)->origin);
-	if (F(OFS_RETURN) == G->CONTENT_SKY_)
+	if (bi::pointcontents (E(G->self)->origin) == G->CONTENT_SKY_)
 	{
 		// remove(self);
 		bi::remove (G->self);
@@ -834,8 +833,7 @@ void VR_FireEnforcerRifle (float xHand)
 	v3 = v3 + qc::vrProjectileVelocity(xHand, G->cVR_OffHand);
 	Ent (laser).set (&qfields::velocity, v3);
 	// laser.angles = vectoangles(laser.velocity);
-	bi::vectoangles (E(laser)->velocity);
-	Ent (laser).set (&qfields::angles, QV(OFS_RETURN));
+	Ent (laser).set (&qfields::angles, bi::vectoangles (E(laser)->velocity));
 	// laser.touch = VR_RifleLaser_Touch;
 	Ent (laser).set (&qfields::touch, G->VR_RifleLaser_Touch);
 	// laser.classname = "rifle_laser";

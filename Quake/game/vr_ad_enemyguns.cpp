@@ -905,10 +905,8 @@ void VR_FuelTank_Attach (int xGun, int xFrom)
 	}
 	bi::setmodel (Ent (t), Str (ternary));
 	// setsize(t, modelbounds(t, 0), modelbounds(t, 1));
-	bi::modelbounds (Ent (t), 0.0f);
-	v0 = QV(OFS_RETURN);
-	bi::modelbounds (Ent (t), 1.0f);
-	bi::setsize (Ent (t), v0, QV(OFS_RETURN));
+	v0 = bi::modelbounds (Ent (t), 0.0f);
+	bi::setsize (Ent (t), v0, bi::modelbounds (Ent (t), 1.0f));
 	// vector from = xGun.origin, at;
 	from = E(xGun)->origin;
 	// t.owner = xGun;
@@ -1483,8 +1481,7 @@ void VR_ADGun_LimbCut (int e, float xTakes)
 	I(OFS_RETURN) = qc::WeaponInst_New(qc::WeaponIdToBaseClipSize(7.0f));
 	// at, ragdollcut(e, 1), vel, randomVec(60),
 	t0 = F(OFS_RETURN);
-	bi::ragdollcut (Ent (e), 1.0f);
-	v0 = QV(OFS_RETURN);
+	v0 = bi::ragdollcut (Ent (e), 1.0f);
 	QSETV(OFS_RETURN, qc::randomVec(60.0f));
 	// WeaponIdToThrowDamage(WID_SUPER_NAILGUN));
 	v1 = QV(OFS_RETURN);
@@ -1737,8 +1734,7 @@ void VR_ADGun_PlasmaTouch ()
 		return;
 	}
 	// if(pointcontents(self.origin) == CONTENT_SKY)
-	bi::pointcontents (E(G->self)->origin);
-	if (F(OFS_RETURN) == G->CONTENT_SKY_)
+	if (bi::pointcontents (E(G->self)->origin) == G->CONTENT_SKY_)
 	{
 		// remove(self);
 		bi::remove (G->self);
@@ -1846,8 +1842,7 @@ void VR_ADGun_FirePlasma (float xHand, float xWid)
 	v3 = v3 + qc::vrProjectileVelocity(xHand, G->cVR_OffHand);
 	Ent (m).set (&qfields::velocity, v3);
 	// m.angles = vectoangles(m.velocity);
-	bi::vectoangles (E(m)->velocity);
-	Ent (m).set (&qfields::angles, QV(OFS_RETURN));
+	Ent (m).set (&qfields::angles, bi::vectoangles (E(m)->velocity));
 	// m.vr_adgun_wid = xWid;
 	Ent (m).set (&qfields::vr_adgun_wid, xWid);
 	// m.vr_adgun_dmg = VR_ADGun_Value(xWid, "damage");
@@ -1883,8 +1878,7 @@ void VR_ADGun_BoltTouch ()
 		return;
 	}
 	// if(pointcontents(self.origin) == CONTENT_SKY)
-	bi::pointcontents (E(G->self)->origin);
-	if (F(OFS_RETURN) == G->CONTENT_SKY_)
+	if (bi::pointcontents (E(G->self)->origin) == G->CONTENT_SKY_)
 	{
 		// remove(self);
 		bi::remove (G->self);
@@ -2022,8 +2016,7 @@ void VR_ADGun_FireCrossbow (float xHand)
 	v3 = v3 + qc::vrProjectileVelocity(xHand, G->cVR_OffHand);
 	Ent (m).set (&qfields::velocity, v3);
 	// m.angles = vectoangles(m.velocity);
-	bi::vectoangles (E(m)->velocity);
-	Ent (m).set (&qfields::angles, QV(OFS_RETURN));
+	Ent (m).set (&qfields::angles, bi::vectoangles (E(m)->velocity));
 	// m.vr_adgun_wid = WID_ADCROSSBOW;
 	Ent (m).set (&qfields::vr_adgun_wid, 28.0f);
 	// m.vr_adgun_dmg = VR_ADGun_Value(WID_ADCROSSBOW, "damage");
@@ -2544,8 +2537,7 @@ void VR_TankField_Damage (int f)
 						}
 						else
 						{
-							bi::pointcontents (at);
-							if (F(OFS_RETURN) <= G->CONTENT_WATER_)
+							if (bi::pointcontents (at) <= G->CONTENT_WATER_)
 							{
 								// continue;
 								// vr_burn_len = burn;
@@ -2679,8 +2671,7 @@ void VR_TankField_Look (int f, float xStrength, float xDt)
 			t1 = t0 != 0.0f;
 			if (QI(t1))
 			{
-				bi::pointcontents (G->vr_tankfield_spot + glm::vec3(0.0f, 0.0f, 4.0f));
-				t1 = F(OFS_RETURN) > G->CONTENT_WATER_;
+				t1 = bi::pointcontents (G->vr_tankfield_spot + glm::vec3(0.0f, 0.0f, 4.0f)) > G->CONTENT_WATER_;
 			}
 			if (t0 && t1)
 			{
@@ -2711,8 +2702,7 @@ void VR_TankField_Look (int f, float xStrength, float xDt)
 			t1 = t0 != 0.0f;
 			if (QI(t1))
 			{
-				bi::pointcontents (G->vr_tankfield_spot + glm::vec3(0.0f, 0.0f, 4.0f));
-				t1 = F(OFS_RETURN) > G->CONTENT_WATER_;
+				t1 = bi::pointcontents (G->vr_tankfield_spot + glm::vec3(0.0f, 0.0f, 4.0f)) > G->CONTENT_WATER_;
 			}
 			if (t0 && t1)
 			{
@@ -2878,8 +2868,7 @@ void VR_TankField_Flames (int f, float s, float xLife)
 			t1 = t0 != 0.0f;
 			if (QI(t1))
 			{
-				bi::pointcontents (G->vr_tankfield_spot + glm::vec3(0.0f, 0.0f, 4.0f));
-				t1 = F(OFS_RETURN) > G->CONTENT_WATER_;
+				t1 = bi::pointcontents (G->vr_tankfield_spot + glm::vec3(0.0f, 0.0f, 4.0f)) > G->CONTENT_WATER_;
 			}
 			ok = t0 && t1;
 			// tries++;
@@ -3550,8 +3539,7 @@ void VR_FuelTank_BurstNow (int t, int xBy)
 						t0 = burn > 0.0f;
 						if (QI(t0))
 						{
-							bi::pointcontents (mid);
-							t4 = F(OFS_RETURN) > G->CONTENT_WATER_;
+							t4 = bi::pointcontents (mid) > G->CONTENT_WATER_;
 						}
 						if (t0 && t4)
 						{
@@ -3962,8 +3950,7 @@ void VR_ADGun_FlameTouch ()
 	t0 = QI(E(G->self)->vr_adgun_burn > 0.0f);
 	if (t0)
 	{
-		bi::pointcontents (E(G->self)->origin);
-		t1 = F(OFS_RETURN) > G->CONTENT_WATER_;
+		t1 = bi::pointcontents (E(G->self)->origin) > G->CONTENT_WATER_;
 	}
 	if (QF(t0) && t1)
 	{
@@ -4086,8 +4073,7 @@ void VR_ADGun_FireFlame (float xHand, float xWid)
 	// f.solid = SOLID_TRIGGER;
 	Ent (f).set (&qfields::solid, G->TRUE_);
 	// float water = (pointcontents(org) <= CONTENT_WATER);
-	bi::pointcontents (org);
-	water = F(OFS_RETURN) <= G->CONTENT_WATER_;
+	water = bi::pointcontents (org) <= G->CONTENT_WATER_;
 	// setmodel(f, poison ? ad_SBURST_POISON : (water ? ad_SBURST_SMOKE : ad_SBURST_FLAME));
 	if (poison != 0.0f)
 	{

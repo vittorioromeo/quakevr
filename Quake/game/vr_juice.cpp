@@ -432,8 +432,7 @@ void VR_Deflect_Send (int e, glm::vec3 xVel, float xHand, int xHow)
 	// e.velocity = dir * speed;
 	Ent (e).set (&qfields::velocity, dir * speed);
 	// e.angles = vectoangles(e.velocity);
-	bi::vectoangles (E(e)->velocity);
-	Ent (e).set (&qfields::angles, QV(OFS_RETURN));
+	Ent (e).set (&qfields::angles, bi::vectoangles (E(e)->velocity));
 	// e.owner = self;
 	Ent (e).set (&qfields::owner, G->self);
 	// e.enemy = oldOwner; // homing ones (a vore's ball) go for their thrower
@@ -717,11 +716,9 @@ void VR_Deflect (float xHand, int b)
 		if (!QI(t0))
 		{
 			// b.bat_wrist = meleewristspeed(b);
-			bi::meleewristspeed (Ent (b));
-			Ent (b).set (&qfields::bat_wrist, F(OFS_RETURN));
+			Ent (b).set (&qfields::bat_wrist, bi::meleewristspeed (Ent (b)));
 			// b.bat_run = meleerun(b, TRUE);
-			bi::meleerun (Ent (b), G->TRUE_);
-			Ent (b).set (&qfields::bat_run, F(OFS_RETURN));
+			Ent (b).set (&qfields::bat_run, bi::meleerun (Ent (b), G->TRUE_));
 			// b.bat_i = b.bat_i + 1;
 			Ent (b).set (&qfields::bat_i, E(b)->bat_i + 1.0f);
 			// if(b.bat_i >= VR_BAT_KEEP)

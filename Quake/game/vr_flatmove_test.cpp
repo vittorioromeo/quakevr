@@ -79,8 +79,7 @@ float VR_FMT_Ledge (int pl, glm::vec3 p, glm::vec3 d)
 	// vector back = p - d * 48;
 	back = p - (d * 48.0f);
 	// if(pointcontents(back) != CONTENT_WATER)
-	bi::pointcontents (back);
-	if (F(OFS_RETURN) != G->CONTENT_WATER_)
+	if (bi::pointcontents (back) != G->CONTENT_WATER_)
 	{
 		// return FALSE;
 		return 0.0f;
@@ -114,12 +113,10 @@ void VR_FMT_ScanRow (int pl)
 		v0.z = G->vr_fmt_from.z;
 		p = v0;
 		// if(pointcontents(p + '0 0 4') != CONTENT_WATER || pointcontents(p + '0 0 22') == CONTENT_WATER)
-		bi::pointcontents (p + glm::vec3(0.0f, 0.0f, 4.0f));
-		t0 = F(OFS_RETURN) != G->CONTENT_WATER_;
+		t0 = bi::pointcontents (p + glm::vec3(0.0f, 0.0f, 4.0f)) != G->CONTENT_WATER_;
 		if (!QI(t0))
 		{
-			bi::pointcontents (p + glm::vec3(0.0f, 0.0f, 22.0f));
-			t4 = F(OFS_RETURN) == G->CONTENT_WATER_;
+			t4 = bi::pointcontents (p + glm::vec3(0.0f, 0.0f, 22.0f)) == G->CONTENT_WATER_;
 		}
 		if (t0 || t4)
 		{
@@ -201,19 +198,16 @@ void VR_FMT_DeepRow (int pl)
 			v0.z = z;
 			p = v0;
 			// if(pointcontents(p + '0 0 150') != CONTENT_WATER || pointcontents(p - '0 0 152') != CONTENT_WATER ||
-			bi::pointcontents (p + glm::vec3(0.0f, 0.0f, 150.0f));
-			t0 = F(OFS_RETURN) != G->CONTENT_WATER_;
+			t0 = bi::pointcontents (p + glm::vec3(0.0f, 0.0f, 150.0f)) != G->CONTENT_WATER_;
 			if (!QI(t0))
 			{
-				bi::pointcontents (p - glm::vec3(0.0f, 0.0f, 152.0f));
-				t4 = F(OFS_RETURN) != G->CONTENT_WATER_;
+				t4 = bi::pointcontents (p - glm::vec3(0.0f, 0.0f, 152.0f)) != G->CONTENT_WATER_;
 			}
 			t0 = t0 || t4;
 			if (!QI(t0))
 			{
 				// pointcontents(p) != CONTENT_WATER)
-				bi::pointcontents (p);
-				t4 = F(OFS_RETURN) != G->CONTENT_WATER_;
+				t4 = bi::pointcontents (p) != G->CONTENT_WATER_;
 			}
 			if (t0 || t4)
 			{

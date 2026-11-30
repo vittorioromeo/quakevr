@@ -46,9 +46,7 @@ float VR_DG_Flags ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DG_Flags);
 	// float() VR_DG_Flags = { return VR_ADMelee_Flags(VR_SWORDKIND_DAGGER); };
-	F(OFS_PARM0) = G->IID_EMPATHY_SHIELDS_;
-	QCPP_CALL(304993, 1, qct::VR_ADMelee_Flags);
-	return F(OFS_RETURN);
+	return qc::VR_ADMelee_Flags (G->IID_EMPATHY_SHIELDS_);
 }
 
 // vr_dagger_test.qc:23

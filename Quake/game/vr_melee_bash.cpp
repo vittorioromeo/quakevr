@@ -1841,8 +1841,7 @@ void VR_Bash_Hit (int e, glm::vec3 xAt, glm::vec3 xForward, float xKind, float x
 	if ((float)((int)E(e)->flags & (int)G->FL_MONSTER_) != 0.0f)
 	{
 		// push = push * max(0, monstergroupget(e, MGP_PUSH)); // (its monster group's Shove Push: Combat > Monster Groups)
-		bi::monstergroupget (Ent (e), G->IID_EMPATHY_SHIELDS_);
-		push = push * qbi::max_(0.0f, F(OFS_RETURN));
+		push = push * qbi::max_(0.0f, bi::monstergroupget (Ent (e), G->IID_EMPATHY_SHIELDS_));
 	}
 	// VR_Hit_Begin(xKind, xHand, xAt, xForward);
 	qc::VR_Hit_Begin(xKind, xHand, xAt, xForward);
@@ -1901,8 +1900,7 @@ void VR_Bash_Hit (int e, glm::vec3 xAt, glm::vec3 xForward, float xKind, float x
 		}
 		run = ternary;
 		// run = run * min(1, max(0, monstergroupget(e, MGP_PUSH)) / VR_Push_Mass(e));
-		bi::monstergroupget (Ent (e), G->IID_EMPATHY_SHIELDS_);
-		t0 = qbi::max_(0.0f, F(OFS_RETURN));
+		t0 = qbi::max_(0.0f, bi::monstergroupget (Ent (e), G->IID_EMPATHY_SHIELDS_));
 		t0 = t0 / qc::VR_Push_Mass(e);
 		run = run * qbi::min_(1.0f, t0);
 	}

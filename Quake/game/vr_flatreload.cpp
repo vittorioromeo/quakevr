@@ -1366,8 +1366,7 @@ float VR_FlatReload_ProcEjectHand (float xHand, int xWhy)
 	// VR_Reload_EjectOut(self, xHand, max(0, cvar_hget(cvarh_vr_flat_mag_eject_speed)), strcat("flat-screen play: ", xWhy));
 	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_flat_mag_eject_speed);
 	t8 = qbi::max_(0.0f, F(OFS_RETURN));
-	bi::strcat (QSTRS(57286, "flat-screen play: "), Str (xWhy));
-	qc::VR_Reload_EjectOut(G->self.ofs (), xHand, t8, QI(F(OFS_RETURN)));
+	qc::VR_Reload_EjectOut(G->self.ofs (), xHand, t8, QI(bi::strcat (QSTRS(57286, "flat-screen play: "), Str (xWhy)).bits ()));
 	// self.vr_fprl_prog = time;
 	self.set (&qfields::vr_fprl_prog, G->time);
 	// self.vr_fprl_clip = VRGetEntWeaponClip(self, xHand);
@@ -1702,13 +1701,9 @@ void VR_FlatReload_ProcClose ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FlatReload_ProcClose);
 	// VR_FlatReload_ProcCloseHand(cVR_MainHand, "flat-screen play: the reload's flick");
-	F(OFS_PARM0) = G->TRUE_;
-	I(OFS_PARM1) = QSTR(57307, "flat-screen play: the reload's flick");
-	QCPP_CALL(211785, 2, qct::VR_FlatReload_ProcCloseHand);
+	qc::VR_FlatReload_ProcCloseHand (G->TRUE_, QSTR(57307, "flat-screen play: the reload's flick"));
 	// VR_FlatReload_ProcCloseHand(cVR_OffHand, "flat-screen play: the reload's flick");
-	F(OFS_PARM0) = G->cVR_OffHand;
-	I(OFS_PARM1) = QSTR(57307, "flat-screen play: the reload's flick");
-	QCPP_CALL(211788, 2, qct::VR_FlatReload_ProcCloseHand);
+	qc::VR_FlatReload_ProcCloseHand (G->cVR_OffHand, QSTR(57307, "flat-screen play: the reload's flick"));
 	// };
 }
 

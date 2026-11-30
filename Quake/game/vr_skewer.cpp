@@ -599,8 +599,7 @@ void VR_Skewer_Take (int g_, int p, float xHand)
 	{
 		// setorigin(g, skewerplace(g, VRGetEntHandPos(p, xHand), VRGetEntHandRot(p, xHand), g.vr_skewer_gripl, g.vr_skewer_gript));
 		v6 = (E(p)->handpos * float(xHand != G->cVR_OffHand)) + (E(p)->offhandpos * float(xHand == G->cVR_OffHand));
-		bi::skewerplace (Ent (g_), v6, (E(p)->handrot * float(xHand != G->cVR_OffHand)) + (E(p)->offhandrot * float(xHand == G->cVR_OffHand)), E(g_)->vr_skewer_gripl, E(g_)->vr_skewer_gript);
-		bi::setorigin (Ent (g_), QV(OFS_RETURN));
+		bi::setorigin (Ent (g_), bi::skewerplace (Ent (g_), v6, (E(p)->handrot * float(xHand != G->cVR_OffHand)) + (E(p)->offhandrot * float(xHand == G->cVR_OffHand)), E(g_)->vr_skewer_gripl, E(g_)->vr_skewer_gript));
 	}
 	// VR_Skewer_Clear(g);
 	qc::VR_Skewer_Clear(g_);
@@ -994,11 +993,9 @@ float VR_Skewer_Grip (int g_)
 			Ent (g_).set (&qfields::vr_skewer_gripd, v10 - E(g_)->vr_skewer_c);
 			// g.vr_skewer_gripl = skewerhold(g, g.vr_skewer_c + g.vr_skewer_gripd, VRGetEntHandRot(p, h), 0);
 			v10 = E(g_)->vr_skewer_c + E(g_)->vr_skewer_gripd;
-			bi::skewerhold (Ent (g_), v10, (E(p)->handrot * float(h != G->cVR_OffHand)) + (E(p)->offhandrot * float(h == G->cVR_OffHand)), 0.0f);
-			Ent (g_).set (&qfields::vr_skewer_gripl, QV(OFS_RETURN));
+			Ent (g_).set (&qfields::vr_skewer_gripl, bi::skewerhold (Ent (g_), v10, (E(p)->handrot * float(h != G->cVR_OffHand)) + (E(p)->offhandrot * float(h == G->cVR_OffHand)), 0.0f));
 			// g.vr_skewer_gript = skewerhold(g, '0 0 0', VRGetEntHandRot(p, h), 1);
-			bi::skewerhold (Ent (g_), glm::vec3(0.0f, 0.0f, 0.0f), (E(p)->handrot * float(h != G->cVR_OffHand)) + (E(p)->offhandrot * float(h == G->cVR_OffHand)), 1.0f);
-			Ent (g_).set (&qfields::vr_skewer_gript, QV(OFS_RETURN));
+			Ent (g_).set (&qfields::vr_skewer_gript, bi::skewerhold (Ent (g_), glm::vec3(0.0f, 0.0f, 0.0f), (E(p)->handrot * float(h != G->cVR_OffHand)) + (E(p)->offhandrot * float(h == G->cVR_OffHand)), 1.0f));
 			// if(g.vr_skewer_cut)
 			if (E(g_)->vr_skewer_cut != 0.0f)
 			{

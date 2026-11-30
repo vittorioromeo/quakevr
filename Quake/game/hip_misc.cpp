@@ -492,24 +492,15 @@ void effect_teleport_use ()
 	const FnFrame frame (fnum::effect_teleport_use);
 	const Ent self = game::self ();
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	F(OFS_PARM0) = G->cVR_OffHand;
-	F(OFS_PARM1) = G->SVC_TEMPENTITY_;
-	QCPP_CALL(368756, 2, qct::WriteByte);
+	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_TELEPORT);
-	F(OFS_PARM0) = G->cVR_OffHand;
-	F(OFS_PARM1) = G->IID_WETSUIT_;
-	QCPP_CALL(368759, 2, qct::WriteByte);
+	qc::WriteByte (G->cVR_OffHand, G->IID_WETSUIT_);
 	// WriteVec3(MSG_BROADCAST, self.origin);
 	QSETV(OFS_PARM1, self->origin);
 	F(OFS_PARM0) = G->cVR_OffHand;
 	QCPP_BUILTIN(368762, 2, 273); // WriteVec3
 	// sound(self, CHAN_VOICE, "misc/r_tele1.wav", 1, ATTN_NORM);
-	I(OFS_PARM0) = G->self.ofs ();
-	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
-	I(OFS_PARM2) = QSTR(56854, "misc/r_tele1.wav");
-	F(OFS_PARM3) = 1.0f;
-	F(OFS_PARM4) = G->TRUE_;
-	QCPP_CALL(368768, 5, qct::sound);
+	qc::sound (G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(56854, "misc/r_tele1.wav"), 1.0f, G->TRUE_);
 	// };
 }
 
@@ -705,7 +696,7 @@ void info_startendtext_use ()
 	// intermission_running = 1;
 	G->intermission_running = 1.0f;
 	// ExitIntermission();
-	QCPP_CALL(368929, 0, qct::ExitIntermission);
+	qc::ExitIntermission ();
 	// };
 }
 

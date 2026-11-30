@@ -103,14 +103,11 @@ float VR_AGST_Setup (float c)
 	// vr_agst_dual = FALSE;
 	G->vr_agst_dual = G->cVR_OffHand;
 	// cvar_set("vr_agrunt_shotdisarm_parts", ftos(vr_agst_keep_parts));
-	bi::ftos (G->vr_agst_keep_parts);
-	bi::cvar_set (QSTRS(51410, "vr_agrunt_shotdisarm_parts"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51410, "vr_agrunt_shotdisarm_parts"), Str (QI (bi::ftos (G->vr_agst_keep_parts).bits ())));
 	// cvar_set("vr_agrunt_vol_shot_weapon", ftos(vr_agst_keep_size));
-	bi::ftos (G->vr_agst_keep_size);
-	bi::cvar_set (QSTRS(51485, "vr_agrunt_vol_shot_weapon"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51485, "vr_agrunt_vol_shot_weapon"), Str (QI (bi::ftos (G->vr_agst_keep_size).bits ())));
 	// cvar_set("vr_agrunt_vol_shot_hand", ftos(vr_agst_keep_hand));
-	bi::ftos (G->vr_agst_keep_hand);
-	bi::cvar_set (QSTRS(51484, "vr_agrunt_vol_shot_hand"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51484, "vr_agrunt_vol_shot_hand"), Str (QI (bi::ftos (G->vr_agst_keep_hand).bits ())));
 	// cvar_set("vr_agrunt_shotdisarm_block", "0"); // (the cases as measured: on into the body; case 14 stopped)
 	bi::cvar_set (QSTRS(51402, "vr_agrunt_shotdisarm_block"), QSTRS(53525, "0"));
 	// if(c == 0) { vr_agst_name = "shotgun 2 m on the gun"; return TRUE; }
@@ -577,11 +574,9 @@ void VR_AGS_TestFrame (float)
 		if (!QI(t0))
 		{
 			// cvar_set("vr_agrunt_fall_drop", ftos(vr_agst_keep_disarm));
-			bi::ftos (G->vr_agst_keep_disarm);
-			bi::cvar_set (QSTRS(51272, "vr_agrunt_fall_drop"), Str (QI (F(OFS_RETURN))));
+			bi::cvar_set (QSTRS(51272, "vr_agrunt_fall_drop"), Str (QI (bi::ftos (G->vr_agst_keep_disarm).bits ())));
 			// cvar_set("vr_agrunt_shotdisarm_block", ftos(vr_agst_keep_absorb));
-			bi::ftos (G->vr_agst_keep_absorb);
-			bi::cvar_set (QSTRS(51402, "vr_agrunt_shotdisarm_block"), Str (QI (F(OFS_RETURN))));
+			bi::cvar_set (QSTRS(51402, "vr_agrunt_shotdisarm_block"), Str (QI (bi::ftos (G->vr_agst_keep_absorb).bits ())));
 			// VR_Test_VerdictPart("done:");
 			qc::VR_Test_VerdictPart(QSTR(72941, "done:"));
 			// VR_Test_Unnest();
@@ -1011,8 +1006,7 @@ void VR_AGPJ_Fire (int g_, int p, float k, float w)
 		// e.touch = T_MissileTouch;
 		Ent (e).set (&qfields::touch, G->T_MissileTouch);
 		// e.angles = vectoangles(dir);
-		bi::vectoangles (dir);
-		Ent (e).set (&qfields::angles, QV(OFS_RETURN));
+		Ent (e).set (&qfields::angles, bi::vectoangles (dir));
 		// setmodel(e, "progs/missile.mdl");
 		bi::setmodel (Ent (e), QSTRS(56739, "progs/missile.mdl"));
 		// setsize(e, '0 0 0', '0 0 0');
@@ -1196,17 +1190,13 @@ void VR_AGS_ProjTestFrame ()
 		if (G->vr_agpj_case >= 20.0f)
 		{
 			// cvar_set("vr_agrunt_shotdisarm_proj", ftos(vr_agpj_keep_proj));
-			bi::ftos (G->vr_agpj_keep_proj);
-			bi::cvar_set (QSTRS(51411, "vr_agrunt_shotdisarm_proj"), Str (QI (F(OFS_RETURN))));
+			bi::cvar_set (QSTRS(51411, "vr_agrunt_shotdisarm_proj"), Str (QI (bi::ftos (G->vr_agpj_keep_proj).bits ())));
 			// cvar_set("vr_agrunt_fall_drop", ftos(vr_agpj_keep_drop));
-			bi::ftos (G->vr_agpj_keep_drop);
-			bi::cvar_set (QSTRS(51272, "vr_agrunt_fall_drop"), Str (QI (F(OFS_RETURN))));
+			bi::cvar_set (QSTRS(51272, "vr_agrunt_fall_drop"), Str (QI (bi::ftos (G->vr_agpj_keep_drop).bits ())));
 			// cvar_set("vr_agrunt_shotdisarm_block", ftos(vr_agpj_keep_block));
-			bi::ftos (G->vr_agpj_keep_block);
-			bi::cvar_set (QSTRS(51402, "vr_agrunt_shotdisarm_block"), Str (QI (F(OFS_RETURN))));
+			bi::cvar_set (QSTRS(51402, "vr_agrunt_shotdisarm_block"), Str (QI (bi::ftos (G->vr_agpj_keep_block).bits ())));
 			// cvar_set("vr_agrunt_shotdisarm_parts", ftos(vr_agpj_keep_parts));
-			bi::ftos (G->vr_agpj_keep_parts);
-			bi::cvar_set (QSTRS(51410, "vr_agrunt_shotdisarm_parts"), Str (QI (F(OFS_RETURN))));
+			bi::cvar_set (QSTRS(51410, "vr_agrunt_shotdisarm_parts"), Str (QI (bi::ftos (G->vr_agpj_keep_parts).bits ())));
 			// VR_Test_VerdictPart("projectiles done:");
 			qc::VR_Test_VerdictPart(QSTR(72950, "projectiles done:"));
 			// VR_Test_Unnest();

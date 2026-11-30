@@ -655,13 +655,11 @@ void VR_DRPT_End ()
 	// VR_DRPT_TimingCurve();
 	qc::VR_DRPT_TimingCurve();
 	// cvar_set("vr_agrunt_parry", ftos(vr_drpt_keep_parry));
-	bi::ftos (G->vr_drpt_keep_parry);
-	bi::cvar_set (QSTRS(51302, "vr_agrunt_parry"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51302, "vr_agrunt_parry"), Str (QI (bi::ftos (G->vr_drpt_keep_parry).bits ())));
 	// localcmd(sprintf("tune vr_dirparry_contact %g\ntune vr_dirparry_through_monster 0\ntune vr_dirparry_through_armed 0\n", vr_drpt_keep_contact)); // (tunables: se
 	bi::localcmd (bi::sprintf (QSTRS(73260, "tune vr_dirparry_contact %g\ntune vr_dirparry_through_monster..."), G->vr_drpt_keep_contact));
 	// cvar_set("vr_dirparry_debug", ftos(vr_drpt_keep_debug));
-	bi::ftos (G->vr_drpt_keep_debug);
-	bi::cvar_set (QSTRS(51888, "vr_dirparry_debug"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51888, "vr_dirparry_debug"), Str (QI (bi::ftos (G->vr_drpt_keep_debug).bits ())));
 	// if(vr_drpt_drawn_forced)
 	if (G->vr_drpt_drawn_forced != 0.0f)
 	{
@@ -671,14 +669,11 @@ void VR_DRPT_End ()
 		G->vr_drpt_drawn_forced = G->cVR_OffHand;
 	}
 	// cvar_set("vr_agrunt_melee_speed", ftos(vr_drpt_keep_speed));
-	bi::ftos (G->vr_drpt_keep_speed);
-	bi::cvar_set (QSTRS(51296, "vr_agrunt_melee_speed"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51296, "vr_agrunt_melee_speed"), Str (QI (bi::ftos (G->vr_drpt_keep_speed).bits ())));
 	// cvar_set("vr_agknight", ftos(vr_drpt_keep_knight));
-	bi::ftos (G->vr_drpt_keep_knight);
-	bi::cvar_set (QSTRS(51215, "vr_agknight"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51215, "vr_agknight"), Str (QI (bi::ftos (G->vr_drpt_keep_knight).bits ())));
 	// cvar_set("vr_melee_bloodlust", ftos(vr_drpt_keep_lust));
-	bi::ftos (G->vr_drpt_keep_lust);
-	bi::cvar_set (QSTRS(52631, "vr_melee_bloodlust"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(52631, "vr_melee_bloodlust"), Str (QI (bi::ftos (G->vr_drpt_keep_lust).bits ())));
 	// localcmd("vr_mock_button main grip 0\n");
 	bi::localcmd (QSTRS(58287, "vr_mock_button main grip 0\n"));
 	// VR_AGPT_Clear();
@@ -1265,8 +1260,7 @@ void VR_DRPT_BStart (int g_, float k)
 	// self = g;
 	G->self = Ent (g_);
 	// g.enemy = VR_Player();
-	bi::find (G->world, fld::classname, QSTRS(53483, "player"));
-	Ent (g_).set (&qfields::enemy, Ent (I(OFS_RETURN)));
+	Ent (g_).set (&qfields::enemy, bi::find (G->world, fld::classname, QSTRS(53483, "player")));
 	// if(k != 8)
 	if (k != 8.0f)
 	{
@@ -1383,11 +1377,9 @@ void VR_DRPT_BFrame ()
 		}
 		bi::localcmd (bi::sprintf (QSTRS(73297, "tune vr_dirparry_through_monster %g\ntune vr_dirparry_through..."), ternary, ternary_77505));
 		// cvar_set("vr_dirparry_debug", ftos(vr_drpt_keep_debug));
-		bi::ftos (G->vr_drpt_keep_debug);
-		bi::cvar_set (QSTRS(51888, "vr_dirparry_debug"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(51888, "vr_dirparry_debug"), Str (QI (bi::ftos (G->vr_drpt_keep_debug).bits ())));
 		// cvar_set("vr_agrunt_melee_speed", ftos(vr_drpt_keep_speed));
-		bi::ftos (G->vr_drpt_keep_speed);
-		bi::cvar_set (QSTRS(51296, "vr_agrunt_melee_speed"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(51296, "vr_agrunt_melee_speed"), Str (QI (bi::ftos (G->vr_drpt_keep_speed).bits ())));
 		// VR_AGPT_Clear();
 		qc::VR_AGPT_Clear();
 		// VR_AGPT_EmptyHand(p);
@@ -2207,8 +2199,7 @@ void VR_DRPT_Frame ()
 			// vr_drpt_keep_lust = cvar_hget(cvarh_vr_melee_bloodlust);
 			G->vr_drpt_keep_lust = qbi::cvar_hget(G->cvarh_vr_melee_bloodlust);
 			// cvar_set("vr_melee_bloodlust", ftos(QVR_MELEEBLOODLUST_DISABLED)); // (0 is on: QVR_MELEEBLOODLUST_ENABLED)
-			bi::ftos (G->TRUE_);
-			bi::cvar_set (QSTRS(52631, "vr_melee_bloodlust"), Str (QI (F(OFS_RETURN))));
+			bi::cvar_set (QSTRS(52631, "vr_melee_bloodlust"), Str (QI (bi::ftos (G->TRUE_).bits ())));
 			// cvar_set("vr_agrunt_parry", "0"); // (its own guard and parries out of it: its swing as forced)
 			bi::cvar_set (QSTRS(51302, "vr_agrunt_parry"), QSTRS(53525, "0"));
 			// localcmd("vr_mock_button main grip 1\n"); // (your weapon held: not let go of)

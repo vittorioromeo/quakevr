@@ -499,8 +499,7 @@ void VR_AimCone_HoldThink ()
 		{
 			// self.ideal_yaw = vectoyaw(VR_AI_Origin(self.enemy) - self.origin);
 			QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(E(G->self)->enemy.bits ())));
-			bi::vectoyaw (QV(OFS_RETURN) - E(G->self)->origin);
-			game::self ().set (&qfields::ideal_yaw, F(OFS_RETURN));
+			game::self ().set (&qfields::ideal_yaw, bi::vectoyaw (QV(OFS_RETURN) - E(G->self)->origin));
 			// ChangeYaw();
 			bi::ChangeYaw ();
 		}

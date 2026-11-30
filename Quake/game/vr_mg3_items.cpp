@@ -309,13 +309,7 @@ void item_draught_insight ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::item_draught_insight);
 	// void() item_draught_insight = { MG3_DraughtSpawn(VR_ModelOr("progs/gold_ring.mdl", "owned/mg3/progs/gold_ring.mdl"), "$mg3_qc_ring_of_insight", -2048); };
-	I(OFS_PARM0) = QSTR(56932, "progs/gold_ring.mdl");
-	I(OFS_PARM1) = QSTR(56933, "owned/mg3/progs/gold_ring.mdl");
-	QCPP_CALL(193231, 2, qct::VR_ModelOr);
-	F(OFS_PARM0) = F(OFS_RETURN);
-	I(OFS_PARM1) = QSTR(56934, "$mg3_qc_ring_of_insight");
-	F(OFS_PARM2) = -2048.0f;
-	QCPP_CALL(193235, 3, qct::MG3_DraughtSpawn);
+	qc::MG3_DraughtSpawn (QI (QF (qc::VR_ModelOr (QSTR(56932, "progs/gold_ring.mdl"), QSTR(56933, "owned/mg3/progs/gold_ring.mdl")))), QSTR(56934, "$mg3_qc_ring_of_insight"), -2048.0f);
 }
 
 /*QUAKED item_draught_stupor (0 .5 .8) (0 0 0) (32 32 32) OVERRIDE_DEST
@@ -328,13 +322,7 @@ void item_draught_stupor ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::item_draught_stupor);
 	// void() item_draught_stupor = { MG3_DraughtSpawn(VR_ModelOr("progs/onyx_ring.mdl", "owned/mg3/progs/onyx_ring.mdl"), "$mg3_qc_ring_of_oblivion", 2048); };
-	I(OFS_PARM0) = QSTR(56935, "progs/onyx_ring.mdl");
-	I(OFS_PARM1) = QSTR(56936, "owned/mg3/progs/onyx_ring.mdl");
-	QCPP_CALL(193239, 2, qct::VR_ModelOr);
-	F(OFS_PARM0) = F(OFS_RETURN);
-	I(OFS_PARM1) = QSTR(56937, "$mg3_qc_ring_of_oblivion");
-	F(OFS_PARM2) = 2048.0f;
-	QCPP_CALL(193243, 3, qct::MG3_DraughtSpawn);
+	qc::MG3_DraughtSpawn (QI (QF (qc::VR_ModelOr (QSTR(56935, "progs/onyx_ring.mdl"), QSTR(56936, "owned/mg3/progs/onyx_ring.mdl")))), QSTR(56937, "$mg3_qc_ring_of_oblivion"), 2048.0f);
 }
 
 /*QUAKED item_artifact_lavasuit (0 .5 .8) (-16 -16 -24) (16 16 32)
@@ -550,14 +538,9 @@ void MG3_ItemSpawn ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_ItemSpawn);
 	// item_spawn();
-	QCPP_CALL(193418, 0, qct::item_spawn);
+	qc::item_spawn ();
 	// sound(self, CHAN_VOICE, "items/itembk2.wav", 1, ATTN_NORM);
-	I(OFS_PARM0) = G->self.ofs ();
-	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
-	I(OFS_PARM2) = QSTR(53877, "items/itembk2.wav");
-	F(OFS_PARM3) = 1.0f;
-	F(OFS_PARM4) = G->TRUE_;
-	QCPP_CALL(193424, 5, qct::sound);
+	qc::sound (G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(53877, "items/itembk2.wav"), 1.0f, G->TRUE_);
 	// };
 }
 

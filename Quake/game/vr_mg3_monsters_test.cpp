@@ -62,11 +62,9 @@ void MG3_MT_Total ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_MT_Total);
 	// VR_Test_VerdictPart("total");
-	I(OFS_PARM0) = QSTR(63014, "total");
-	QCPP_CALL(402602, 1, qct::VR_Test_VerdictPart);
+	qc::VR_Test_VerdictPart (QSTR(63014, "total"));
 	// VR_Test_Begin("mg3mtest");
-	I(OFS_PARM0) = QSTR(63015, "mg3mtest");
-	QCPP_CALL(402604, 1, qct::VR_Test_Begin);
+	qc::VR_Test_Begin (QSTR(63015, "mg3mtest"));
 	// };
 }
 
@@ -1215,8 +1213,7 @@ void MG3_MT_Step ()
 	if (G->mg3mt_step == 10.0f)
 	{
 		// cvar_set("vr_test_spawn_flags", ftos(MG3_CORPSE_A));
-		bi::ftos (G->SPAWNFLAG_SF_SILENT_WAKEUP_);
-		bi::cvar_set (QSTRS(53332, "vr_test_spawn_flags"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(53332, "vr_test_spawn_flags"), Str (QI (bi::ftos (G->SPAWNFLAG_SF_SILENT_WAKEUP_).bits ())));
 		// mg3mt_m1 = MG3_MT_Spawn(p, 33, 128, 0);
 		G->mg3mt_m1 = game::Ent (qc::MG3_MT_Spawn(p, 33.0f, 128.0f, 0.0f));
 		// cvar_set("vr_test_spawn_flags", "0");

@@ -454,7 +454,7 @@ void VR_AT_Finish ()
 	F(OFS_PARM1) = F(OFS_RETURN);
 	QCPP_BUILTIN(310395, 2, 49); // cvar_set
 	// VR_PE_Finish();
-	QCPP_CALL(310396, 0, qct::VR_PE_Finish);
+	qc::VR_PE_Finish ();
 	// };
 }
 
@@ -765,8 +765,7 @@ void VR_AT_Begin (float xAsk)
 	// vr_at_mode = cvar_hget(cvarh_vr_holster_mode);
 	G->vr_at_mode = qbi::cvar_hget(G->cvarh_vr_holster_mode);
 	// cvar_set("vr_holster_mode", ftos(QVR_WEAPONMODE_IMMERSIVE)); // (holstered: the hand's record itself, not a quick slot's copy)
-	bi::ftos (G->cVR_OffHand);
-	bi::cvar_set (QSTRS(52449, "vr_holster_mode"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(52449, "vr_holster_mode"), Str (QI (bi::ftos (G->cVR_OffHand).bits ())));
 	// if(!vr_at_flat)
 	if (!QI(G->vr_at_flat))
 	{
@@ -3669,8 +3668,7 @@ void VR_AttachMPTest_Frame ()
 					// look_z = 0;
 					look.z = 0.0f;
 					// pm.v_angle = pm.angles = vectoangles(look);
-					bi::vectoangles (look);
-					Ent (pm).set (&qfields::angles, QV(OFS_RETURN));
+					Ent (pm).set (&qfields::angles, bi::vectoangles (look));
 					Ent (pm).set (&qfields::v_angle, QV(OFS_RETURN));
 					// pm.fixangle = TRUE;
 					Ent (pm).set (&qfields::fixangle, G->TRUE_);
@@ -4545,9 +4543,7 @@ void VR_AER_PhaseStart ()
 	// vr_aer_press = 0;
 	G->vr_aer_press = 0.0f;
 	// VRSetAttackFinished(cVR_MainHand, 0);
-	F(OFS_PARM0) = G->TRUE_;
-	F(OFS_PARM1) = 0.0f;
-	QCPP_CALL(314635, 2, qct::VRSetAttackFinished);
+	qc::VRSetAttackFinished (G->TRUE_, 0.0f);
 	// };
 }
 

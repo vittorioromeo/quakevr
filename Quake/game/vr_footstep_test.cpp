@@ -435,8 +435,7 @@ void VR_Footstep_TestFrame ()
 		// self.movetarget = vr_fst_goal;
 		game::self ().set (&qfields::movetarget, G->vr_fst_goal);
 		// self.ideal_yaw = vectoyaw(vr_fst_way);
-		bi::vectoyaw (G->vr_fst_way);
-		game::self ().set (&qfields::ideal_yaw, F(OFS_RETURN));
+		game::self ().set (&qfields::ideal_yaw, bi::vectoyaw (G->vr_fst_way));
 		// self.pausetime = 0;
 		game::self ().set (&qfields::pausetime, 0.0f);
 		// self.th_walk();

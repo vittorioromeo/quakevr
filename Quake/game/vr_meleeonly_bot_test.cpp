@@ -56,8 +56,7 @@ void VR_MeleeOnlyBotTest_Run ()
 	// cvar_set("vr_run_meleeonly", "1");
 	bi::cvar_set (QSTRS(53060, "vr_run_meleeonly"), QSTRS(54853, "1"));
 	// cvar_set("vr_run_startmelee", ftos(RUN_SM_DAGGER));
-	bi::ftos (G->TRUE_);
-	bi::cvar_set (QSTRS(53065, "vr_run_startmelee"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(53065, "vr_run_startmelee"), Str (QI (bi::ftos (G->TRUE_).bits ())));
 	// float f = ClientNextAvailable();
 	f = qc::ClientNextAvailable();
 	// VR_Test_Check(f != -1, "a client slot free for a bot (maxplayers 2 or more)");
@@ -66,11 +65,9 @@ void VR_MeleeOnlyBotTest_Run ()
 	if (f == -1.0f)
 	{
 		// cvar_set("vr_run_meleeonly", ftos(was));
-		bi::ftos (was);
-		bi::cvar_set (QSTRS(53060, "vr_run_meleeonly"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(53060, "vr_run_meleeonly"), Str (QI (bi::ftos (was).bits ())));
 		// cvar_set("vr_run_startmelee", ftos(wasMelee));
-		bi::ftos (wasMelee);
-		bi::cvar_set (QSTRS(53065, "vr_run_startmelee"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(53065, "vr_run_startmelee"), Str (QI (bi::ftos (wasMelee).bits ())));
 		// VR_Test_Verdict();
 		qc::VR_Test_Verdict();
 		// return;
@@ -286,11 +283,9 @@ void VR_MeleeOnlyBotTest_Run ()
 	// self = pl;
 	G->self = Ent (pl);
 	// cvar_set("vr_run_meleeonly", ftos(was));
-	bi::ftos (was);
-	bi::cvar_set (QSTRS(53060, "vr_run_meleeonly"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(53060, "vr_run_meleeonly"), Str (QI (bi::ftos (was).bits ())));
 	// cvar_set("vr_run_startmelee", ftos(wasMelee));
-	bi::ftos (wasMelee);
-	bi::cvar_set (QSTRS(53065, "vr_run_startmelee"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(53065, "vr_run_startmelee"), Str (QI (bi::ftos (wasMelee).bits ())));
 	// VR_Test_Verdict();
 	qc::VR_Test_Verdict();
 	// };

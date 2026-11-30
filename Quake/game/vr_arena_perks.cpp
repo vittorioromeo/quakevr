@@ -635,8 +635,7 @@ float VR_ARK_Running ()
 		return 0.0f;
 	}
 	// return VR_ARENA_On();
-	QCPP_CALL(695996, 0, qct::VR_ARENA_On);
-	return F(OFS_RETURN);
+	return qc::VR_ARENA_On ();
 }
 
 // vr_arena_perks.qc:157
@@ -861,7 +860,7 @@ void VR_ARK_CloseOffer ()
 	// ark_open = 0;
 	G->ark_open = 0.0f;
 	// VR_ARK_Resume();
-	QCPP_CALL(696135, 0, qct::VR_ARK_Resume);
+	qc::VR_ARK_Resume ();
 	// }
 }
 

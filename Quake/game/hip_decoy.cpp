@@ -228,8 +228,7 @@ void become_decoy (int targ, glm::vec3 orig)
 	const FnFrame frame (fnum::become_decoy);
 	int decoy, t0, t1, t2;
 	// decoy = hipdecoy = spawn();
-	bi::spawn ();
-	G->hipdecoy = Ent (I(OFS_RETURN));
+	G->hipdecoy = bi::spawn ();
 	decoy = I(OFS_RETURN);
 	// temp = self;
 	t0 = G->self.ofs ();
@@ -261,12 +260,10 @@ void become_decoy (int targ, glm::vec3 orig)
 	if (QI(QCPP_SNE(E(decoy)->target, I(616))))
 	{
 		// decoy.goalentity = decoy.movetarget = find(world, targetname, decoy.target);
-		bi::find (G->world, fld::targetname, E(decoy)->target);
-		Ent (decoy).set (&qfields::movetarget, Ent (I(OFS_RETURN)));
+		Ent (decoy).set (&qfields::movetarget, bi::find (G->world, fld::targetname, E(decoy)->target));
 		Ent (decoy).set (&qfields::goalentity, Ent (I(OFS_RETURN)));
 		// decoy.ideal_yaw = vectoyaw(decoy.goalentity.origin - decoy.origin);
-		bi::vectoyaw (E(E(decoy)->goalentity)->origin - E(decoy)->origin);
-		Ent (decoy).set (&qfields::ideal_yaw, F(OFS_RETURN));
+		Ent (decoy).set (&qfields::ideal_yaw, bi::vectoyaw (E(E(decoy)->goalentity)->origin - E(decoy)->origin));
 		// if(!decoy.movetarget)
 		if (!E(decoy)->movetarget)
 		{

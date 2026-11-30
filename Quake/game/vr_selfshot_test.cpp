@@ -271,8 +271,7 @@ void VR_SST_Aimed (int p)
 			return;
 		}
 		// VR_Test_Check(TRUE, sprintf("the drawn body: %g parts", selfhit_info(4)));
-		bi::selfhit_info (4.0f);
-		bi::sprintf (QSTRS(60685, "the drawn body: %g parts"), F(OFS_RETURN));
+		bi::sprintf (QSTRS(60685, "the drawn body: %g parts"), bi::selfhit_info (4.0f));
 		qc::VR_Test_Check(G->TRUE_, QI(F(OFS_RETURN)));
 		// vr_sst_case = 0;
 		G->vr_sst_case = 0.0f;
@@ -402,10 +401,8 @@ void VR_SST_Aimed (int p)
 		}
 		t0 = (t0 && t1) && bi::selfhit_info (3.0f) == part;
 		// sprintf("%s: wound %.2f units from the hit, on part %g", n, selfhit_info(2), selfhit_info(3)));
-		bi::selfhit_info (2.0f);
-		t1 = F(OFS_RETURN);
-		bi::selfhit_info (3.0f);
-		bi::sprintf (QSTRS(60689, "%s: wound %.2f units from the hit, on part %g"), n, t1, F(OFS_RETURN));
+		t1 = bi::selfhit_info (2.0f);
+		bi::sprintf (QSTRS(60689, "%s: wound %.2f units from the hit, on part %g"), n, t1, bi::selfhit_info (3.0f));
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// if(vr_sst_case == 5)
 		if (G->vr_sst_case == 5.0f)
@@ -601,8 +598,7 @@ void VR_SST_Aimed (int p)
 		// guest.flags = FL_CLIENT;
 		Ent (guest).set (&qfields::flags, G->FL_CLIENT_);
 		// float f = selfhit_segment(guest, m, selfhit_point(QVR_SS_PART_OFF_HAND, 0.6) + (selfhit_point(QVR_SS_PART_OFF_HAND, 0.6) - m), 0, 0);
-		bi::selfhit_point (G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.600000024f);
-		v6 = QV(OFS_RETURN);
+		v6 = bi::selfhit_point (G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.600000024f);
 		v7 = bi::selfhit_point (G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.600000024f) - m;
 		f = bi::selfhit_segment (Ent (guest), m, v6 + v7, 0.0f, 0.0f);
 		// remove(guest);

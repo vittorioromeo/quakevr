@@ -733,8 +733,7 @@ int VR_Limb_Throw (int c, int m, float xBone, glm::vec3 xAt, glm::vec3 xAng, glm
 	// VR_Limb_SetMass(h, c, xBone);
 	qc::VR_Limb_SetMass(h, c, xBone);
 	// h.vr_limb_end = limbpiece(c, xBone, 1); // (its cut end, model space: the tests' look at its cap)
-	bi::limbpiece (Ent (c), xBone, 1.0f);
-	Ent (h).set (&qfields::vr_limb_end, QV(OFS_RETURN));
+	Ent (h).set (&qfields::vr_limb_end, bi::limbpiece (Ent (c), xBone, 1.0f));
 	// VR_Limb_EndFountain(h, c, xBone, FALSE);
 	qc::VR_Limb_EndFountain(h, c, xBone, G->cVR_OffHand);
 	// particle2(xAt, xVel * 0.3, QVR_PARTICLE_PRESET_BLOOD, 20);
@@ -1241,11 +1240,9 @@ float VR_Limb_Cut (int e, int by, glm::vec3 xVel, float xHow, float xBone, float
 		settle = t0 + 0.5f;
 	}
 	// VR_AgArmor_CutPrepare(e, ragdolllimbs(e, 4, xBone)); // (the plates it carries: vr_agarmor.qc)
-	bi::ragdolllimbs (Ent (e), 4.0f, xBone);
-	qc::VR_AgArmor_CutPrepare(e, F(OFS_RETURN));
+	qc::VR_AgArmor_CutPrepare(e, bi::ragdolllimbs (Ent (e), 4.0f, xBone));
 	// VR_AxeStick_CutPrepare(e, ragdolllimbs(e, 4, xBone)); // (the blades stuck in it fall: vr_axestick.qc)
-	bi::ragdolllimbs (Ent (e), 4.0f, xBone);
-	qc::VR_AxeStick_CutPrepare(e, F(OFS_RETURN));
+	qc::VR_AxeStick_CutPrepare(e, bi::ragdolllimbs (Ent (e), 4.0f, xBone));
 	// if(!ragdollcutlimb(e, xBone, xVel, settle))
 	t0 = bi::ragdollcutlimb (Ent (e), xBone, xVel, settle);
 	if (!QI(t0))
@@ -1291,21 +1288,17 @@ float VR_Limb_Cut (int e, int by, glm::vec3 xVel, float xHow, float xBone, float
 		if (QI(QCPP_SNE(m, QSTR(53425, ""))))
 		{
 			// entity piece = VR_Limb_Throw(e, m, xBone, mid, ragdollcut(e, 1), ragdollcut(e, 2), ragdollcut(e, 3));
-			bi::ragdollcut (Ent (e), 1.0f);
-			v0 = QV(OFS_RETURN);
-			bi::ragdollcut (Ent (e), 2.0f);
-			v1 = QV(OFS_RETURN);
+			v0 = bi::ragdollcut (Ent (e), 1.0f);
+			v1 = bi::ragdollcut (Ent (e), 2.0f);
 			bi::ragdollcut (Ent (e), 3.0f);
 			piece = qc::VR_Limb_Throw(e, m, xBone, mid, v0, v1, QV(OFS_RETURN));
 			// VR_Skewer_CutOn(piece, e, by, xHow, ragdollcut(e, 4, xBone)); // (on the blade that cut it: vr_skewer.qc)
-			bi::ragdollcut (Ent (e), 4.0f, xBone);
-			qc::VR_Skewer_CutOn(piece, e, by, xHow, QV(OFS_RETURN));
+			qc::VR_Skewer_CutOn(piece, e, by, xHow, bi::ragdollcut (Ent (e), 4.0f, xBone));
 		}
 		// vr_limb_cuts++;
 		G->vr_limb_cuts = G->vr_limb_cuts + 1.0f;
 		// VR_GoreSnd_Tear(e, ragdollcut(e, 4, xBone)); // (the rip and the bone's crack: vr_decap.qc)
-		bi::ragdollcut (Ent (e), 4.0f, xBone);
-		qc::VR_GoreSnd_Tear(e, QV(OFS_RETURN));
+		qc::VR_GoreSnd_Tear(e, bi::ragdollcut (Ent (e), 4.0f, xBone));
 		// VR_Decap_HowName(xHow), vlen(xVel) / VRMetersToUnits(), m, vlen(ragdollcut(e, 2))));
 		I(OFS_RETURN) = qc::VR_Decap_HowName(xHow);
 		t0 = F(OFS_RETURN);
@@ -2875,8 +2868,7 @@ void VR_Limb_GibAll (float dm)
 				// spin_z = crandom() * 8;
 				spin.z = qc::crandom() * 8.0f;
 				// VR_Limb_Throw(self, m, b, limbplace(self, b, 0), limbplace(self, b, 1), vel, spin);
-				bi::limbplace (G->self, b, 0.0f);
-				v0 = QV(OFS_RETURN);
+				v0 = bi::limbplace (G->self, b, 0.0f);
 				bi::limbplace (G->self, b, 1.0f);
 				qc::VR_Limb_Throw(G->self.ofs (), m, b, v0, QV(OFS_RETURN), vel, spin);
 				// vr_limb_cuts++;

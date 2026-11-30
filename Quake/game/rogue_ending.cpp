@@ -162,8 +162,7 @@ void track_camera ()
 	// cameraAngle_z = 0 - cameraAngle_z;
 	cameraAngle.z = 0.0f - cameraAngle.z;
 	// self.angles = vectoangles (cameraAngle);
-	bi::vectoangles (cameraAngle);
-	self.set (&qfields::angles, QV(OFS_RETURN));
+	self.set (&qfields::angles, bi::vectoangles (cameraAngle));
 	// self.v_angle = self.angles;
 	self.set (&qfields::v_angle, self->angles);
 	// self.think = track_camera;
@@ -208,8 +207,7 @@ void move_camera (int)
 	// cameraAngle = theActor.origin - self.origin;
 	cameraAngle = E(G->theActor)->origin - self->origin;
 	// self.angles = vectoangles (cameraAngle);
-	bi::vectoangles (cameraAngle);
-	self.set (&qfields::angles, QV(OFS_RETURN));
+	self.set (&qfields::angles, bi::vectoangles (cameraAngle));
 	// self.v_angle = self.angles;
 	self.set (&qfields::v_angle, self->angles);
 	// self.think = track_camera;
@@ -266,8 +264,7 @@ void actor_run ()
 	int pointOne;
 	[[maybe_unused]] glm::vec3 dist;
 	// if(pointcontents(self.origin) == CONTENT_LAVA)
-	bi::pointcontents (self->origin);
-	if (F(OFS_RETURN) == G->CONTENT_LAVA_)
+	if (bi::pointcontents (self->origin) == G->CONTENT_LAVA_)
 	{
 		// pointOne = find(world, targetname, "point1");
 		pointOne = bi::find (G->world, fld::targetname, QSTRS(62382, "point1")).ofs ();
@@ -338,8 +335,7 @@ void actor_fire1 ()
 	// theMachine.health = 1;
 	Ent (G->theMachine).set (&qfields::health, 1.0f);
 	// self.angles = vectoangles (self.goalentity.origin - self.origin);
-	bi::vectoangles (E(self->goalentity)->origin - self->origin);
-	self.set (&qfields::angles, QV(OFS_RETURN));
+	self.set (&qfields::angles, bi::vectoangles (E(self->goalentity)->origin - self->origin));
 	// self.v_angle = self.angles;
 	self.set (&qfields::v_angle, self->angles);
 	// self.v_angle_x = 0 - self.angles_x;
@@ -629,8 +625,7 @@ void actor_control ()
 		// self.target = "point1";
 		self.set (&qfields::target, game::Str (QSTR(62382, "point1")));
 		// self.movetarget = find(world, targetname, self.target);
-		bi::find (G->world, fld::targetname, self->target);
-		self.set (&qfields::movetarget, Ent (I(OFS_RETURN)));
+		self.set (&qfields::movetarget, bi::find (G->world, fld::targetname, self->target));
 		// self.goalentity = self.movetarget;
 		self.set (&qfields::goalentity, self->movetarget);
 		// if(self.goalentity == world)
@@ -656,8 +651,7 @@ void actor_control ()
 		// self.target = "machine";
 		self.set (&qfields::target, game::Str (QSTR(62387, "machine")));
 		// self.movetarget = find(world, targetname, self.target);
-		bi::find (G->world, fld::targetname, self->target);
-		self.set (&qfields::movetarget, Ent (I(OFS_RETURN)));
+		self.set (&qfields::movetarget, bi::find (G->world, fld::targetname, self->target));
 		// self.goalentity = self.movetarget;
 		self.set (&qfields::goalentity, self->movetarget);
 		// if(self.goalentity == world)
@@ -697,8 +691,7 @@ void actor_control ()
 		// self.target = "point2";
 		self.set (&qfields::target, game::Str (QSTR(62390, "point2")));
 		// self.movetarget = find(world, targetname, self.target);
-		bi::find (G->world, fld::targetname, self->target);
-		self.set (&qfields::movetarget, Ent (I(OFS_RETURN)));
+		self.set (&qfields::movetarget, bi::find (G->world, fld::targetname, self->target));
 		// self.goalentity = self.movetarget;
 		self.set (&qfields::goalentity, self->movetarget);
 		// if(self.goalentity == world)
@@ -763,8 +756,7 @@ void spawn_actor (int)
 	// actorStage = STAGE_START;
 	G->actorStage = G->cVR_OffHand;
 	// if(pointcontents(theActor.origin) == CONTENT_LAVA)
-	bi::pointcontents (E(G->theActor)->origin);
-	if (F(OFS_RETURN) == G->CONTENT_LAVA_)
+	if (bi::pointcontents (E(G->theActor)->origin) == G->CONTENT_LAVA_)
 	{
 		// pointOne = find(world, targetname, "point1");
 		pointOne = bi::find (G->world, fld::targetname, QSTRS(62382, "point1")).ofs ();

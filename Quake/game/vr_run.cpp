@@ -101,7 +101,7 @@ void VR_Run_ItemSpawned ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Run_ItemSpawned);
 	// VR_RunPickups_ItemSpawned();
-	QCPP_CALL(202982, 0, qct::VR_RunPickups_ItemSpawned);
+	qc::VR_RunPickups_ItemSpawned ();
 	// };
 }
 
@@ -128,8 +128,7 @@ float VR_Run_Respawn ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Run_Respawn);
 	// return VR_RunIronman_Respawn();
-	QCPP_CALL(202990, 0, qct::VR_RunIronman_Respawn);
-	return F(OFS_RETURN);
+	return qc::VR_RunIronman_Respawn ();
 }
 
 // vr_run.qc:74
@@ -203,8 +202,7 @@ float VR_Run_EnemiesChains ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Run_EnemiesChains);
 	// float() VR_Run_EnemiesChains = { return VR_RunEnemyCount_Chains(); };
-	QCPP_CALL(203039, 0, qct::VR_RunEnemyCount_Chains);
-	return F(OFS_RETURN);
+	return qc::VR_RunEnemyCount_Chains ();
 }
 
 // vr_run.qc:113

@@ -691,10 +691,8 @@ void VR_Grenade_Setup (int g_, int xBoom, float xFuse)
 	// g.vr_gren_thrower = g.owner;
 	Ent (g_).set (&qfields::vr_gren_thrower, E(g_)->owner);
 	// setsize(g, drawnbounds(g, 0), drawnbounds(g, 1));
-	bi::drawnbounds (Ent (g_), 0.0f);
-	v0 = QV(OFS_RETURN);
-	bi::drawnbounds (Ent (g_), 1.0f);
-	bi::setsize (Ent (g_), v0, QV(OFS_RETURN));
+	v0 = bi::drawnbounds (Ent (g_), 0.0f);
+	bi::setsize (Ent (g_), v0, bi::drawnbounds (Ent (g_), 1.0f));
 	// g.solid = SOLID_NOT_BUT_TOUCHABLE;
 	Ent (g_).set (&qfields::solid, G->AID_LAVA_NAILS_);
 	// g.vr_gren_touch = g.touch;
@@ -2434,8 +2432,7 @@ void VR_HandGrenade_Take (float xHand)
 	// VR_GrenShot_Update(g); // (in a hand: no shot meets it)
 	qc::VR_GrenShot_Update(g_);
 	// g.carry_offset = carrypouch(g, VRGetEntHandRot(p, xHand), g.carry_offset);
-	bi::carrypouch (Ent (g_), (E(p)->handrot * float(xHand != G->cVR_OffHand)) + (E(p)->offhandrot * float(xHand == G->cVR_OffHand)), E(g_)->carry_offset);
-	Ent (g_).set (&qfields::carry_offset, QV(OFS_RETURN));
+	Ent (g_).set (&qfields::carry_offset, bi::carrypouch (Ent (g_), (E(p)->handrot * float(xHand != G->cVR_OffHand)) + (E(p)->offhandrot * float(xHand == G->cVR_OffHand)), E(g_)->carry_offset));
 	// sound(p, VRGetHandChannel(xHand), "vr/grenade_pouch.wav", 0.9, ATTN_NORM);
 	qc::sound(p, (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), QSTR(54680, "vr/grenade_pouch.wav"), 0.899999976f, G->TRUE_);
 	// VR_HandGrenade_Haptic(p, xHand, 0.1, 90, 0.8);

@@ -1212,10 +1212,7 @@ void fd_secret_move2 ()
 	F(OFS_PARM4) = G->TRUE_;
 	QCPP_CALL(185076, 5, qct::sound);
 	// SUB_CalcMove(self.dest2, self.speed, fd_secret_move3);
-	QSETV(OFS_PARM0, self->dest2);
-	F(OFS_PARM1) = self->speed;
-	I(OFS_PARM2) = G->fd_secret_move3.num ();
-	QCPP_CALL(185080, 3, qct::SUB_CalcMove);
+	qc::SUB_CalcMove (self->dest2, self->speed, G->fd_secret_move3.num ());
 	// };
 }
 
@@ -1254,10 +1251,7 @@ void fd_secret_move4 ()
 	F(OFS_PARM4) = G->TRUE_;
 	QCPP_CALL(185104, 5, qct::sound);
 	// SUB_CalcMove(self.dest1, self.speed, fd_secret_move5);
-	QSETV(OFS_PARM0, self->dest1);
-	F(OFS_PARM1) = self->speed;
-	I(OFS_PARM2) = G->fd_secret_move5.num ();
-	QCPP_CALL(185108, 3, qct::SUB_CalcMove);
+	qc::SUB_CalcMove (self->dest1, self->speed, G->fd_secret_move5.num ());
 	// };
 }
 
@@ -1290,10 +1284,7 @@ void fd_secret_move6 ()
 	F(OFS_PARM4) = G->TRUE_;
 	QCPP_CALL(185128, 5, qct::sound);
 	// SUB_CalcMove(self.oldorigin, self.speed, fd_secret_done);
-	QSETV(OFS_PARM0, self->oldorigin);
-	F(OFS_PARM1) = self->speed;
-	I(OFS_PARM2) = G->fd_secret_done.num ();
-	QCPP_CALL(185132, 3, qct::SUB_CalcMove);
+	qc::SUB_CalcMove (self->oldorigin, self->speed, G->fd_secret_done.num ());
 	// };
 }
 

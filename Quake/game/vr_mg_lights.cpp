@@ -472,8 +472,7 @@ void MG_target_lightramp_init ()
 		bi::objerror (QSTRS(55436, "\n\ntarget_lightramp with no targetname.\n\n"));
 	}
 	// self.owner = find(world, targetname, self.target);
-	bi::find (G->world, fld::targetname, self->target);
-	self.set (&qfields::owner, Ent (I(OFS_RETURN)));
+	self.set (&qfields::owner, bi::find (G->world, fld::targetname, self->target));
 	// if(!self.owner) objerror("\n\ntarget_lightramp with unmatched target.\n\n");
 	if (!self->owner)
 	{

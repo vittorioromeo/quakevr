@@ -298,7 +298,7 @@ void orb_stand1 ()
 	const FnFrame frame (fnum::orb_stand1);
 	// void() orb_stand1 = [$hover1, orb_stand1] {ai_stand();};
 	QCPP_STATE(0.0f, G->orb_stand1);
-	QCPP_CALL(404192, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // vr_mg3_orb.qc:164
@@ -308,9 +308,8 @@ void orb_walk1 ()
 	const FnFrame frame (fnum::orb_walk1);
 	// void() orb_walk1 = [$hover1, orb_walk1] {ai_walk(8); Orb_idlesound();};
 	QCPP_STATE(0.0f, G->orb_walk1);
-	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(404196, 1, qct::ai_walk);
-	QCPP_CALL(404197, 0, qct::Orb_idlesound);
+	qc::ai_walk (8.0f);
+	qc::Orb_idlesound ();
 }
 
 // vr_mg3_orb.qc:165
@@ -320,10 +319,9 @@ void orb_side1 ()
 	const FnFrame frame (fnum::orb_side1);
 	// void() orb_side1 = [$hover1, orb_side1] {ai_face(); ai_run(16); Orb_idlesound();};
 	QCPP_STATE(0.0f, G->orb_side1);
-	QCPP_CALL(404200, 0, qct::ai_face);
-	F(OFS_PARM0) = 16.0f;
-	QCPP_CALL(404202, 1, qct::ai_run);
-	QCPP_CALL(404203, 0, qct::Orb_idlesound);
+	qc::ai_face ();
+	qc::ai_run (16.0f);
+	qc::Orb_idlesound ();
 }
 
 // vr_mg3_orb.qc:166
@@ -333,9 +331,8 @@ void orb_run1 ()
 	const FnFrame frame (fnum::orb_run1);
 	// void() orb_run1 = [$hover1, orb_run1] {ai_run(16); Orb_idlesound();};
 	QCPP_STATE(0.0f, G->orb_run1);
-	F(OFS_PARM0) = 16.0f;
-	QCPP_CALL(404207, 1, qct::ai_run);
-	QCPP_CALL(404208, 0, qct::Orb_idlesound);
+	qc::ai_run (16.0f);
+	qc::Orb_idlesound ();
 }
 
 // vr_mg3_orb.qc:169
@@ -413,10 +410,9 @@ void orb_fast5 ()
 	const FnFrame frame (fnum::orb_fast5);
 	// void() orb_fast5 = [$blink2, orb_run1] {ai_face(); SUB_AttackFinished(2); OrbAttackFinished();};
 	QCPP_STATE(2.0f, G->orb_run1);
-	QCPP_CALL(404251, 0, qct::ai_face);
-	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(404253, 1, qct::SUB_AttackFinished);
-	QCPP_CALL(404254, 0, qct::OrbAttackFinished);
+	qc::ai_face ();
+	qc::SUB_AttackFinished (2.0f);
+	qc::OrbAttackFinished ();
 }
 
 // vr_mg3_orb.qc:186
@@ -595,7 +591,7 @@ void orb_die ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::orb_die);
 	// orb_death1();
-	QCPP_CALL(404392, 0, qct::orb_death1);
+	qc::orb_death1 ();
 	// };
 }
 
@@ -634,7 +630,7 @@ void Orb_Missile ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::Orb_Missile);
 	// orb_fast1();
-	QCPP_CALL(404414, 0, qct::orb_fast1);
+	qc::orb_fast1 ();
 	// };
 }
 
@@ -800,8 +796,7 @@ void T_OrbTouch ()
 		return;
 	}
 	// if(pointcontents(self.origin) == CONTENT_SKY)
-	bi::pointcontents (E(G->self)->origin);
-	if (F(OFS_RETURN) == G->CONTENT_SKY_)
+	if (bi::pointcontents (E(G->self)->origin) == G->CONTENT_SKY_)
 	{
 		// remove(self);
 		bi::remove (G->self);

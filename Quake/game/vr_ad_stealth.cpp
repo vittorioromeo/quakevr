@@ -224,7 +224,7 @@ void VR_AD_StealthTestUse ()
 	// ad_activator = activator;
 	G->ad_activator = G->activator;
 	// ad_monster_use();
-	QCPP_CALL(626291, 0, qct::ad_monster_use);
+	qc::ad_monster_use ();
 	// };
 }
 
@@ -297,7 +297,7 @@ void VR_AD_StealthHostile ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_StealthHostile);
 	// VR_Stealth_Hostile();
-	QCPP_CALL(626324, 0, qct::VR_Stealth_Hostile);
+	qc::VR_Stealth_Hostile ();
 	// };
 }
 
@@ -307,8 +307,7 @@ float VR_AD_StealthStand ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_StealthStand);
 	// return VR_Stealth_Stand();
-	QCPP_CALL(626326, 0, qct::VR_Stealth_Stand);
-	return F(OFS_RETURN);
+	return qc::VR_Stealth_Stand ();
 }
 
 // vr_ad_stealth.qc:119

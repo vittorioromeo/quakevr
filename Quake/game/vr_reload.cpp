@@ -1315,10 +1315,8 @@ void VR_Reload_SetModel (int r)
 		}
 		bi::setmodel (Ent (r), Str (ternary));
 		// setsize(r, drawnbounds(r, 0), drawnbounds(r, 1));
-		bi::drawnbounds (Ent (r), 0.0f);
-		v0 = QV(OFS_RETURN);
-		bi::drawnbounds (Ent (r), 1.0f);
-		bi::setsize (Ent (r), v0, QV(OFS_RETURN));
+		v0 = bi::drawnbounds (Ent (r), 0.0f);
+		bi::setsize (Ent (r), v0, bi::drawnbounds (Ent (r), 1.0f));
 		// return;
 		return;
 	}
@@ -3596,16 +3594,14 @@ void VR_Reload_Take (float xHand)
 	if (front != 0.0f)
 	{
 		// r.carry_offset = carryfrontpouch(r, VRGetEntHandRot(self, xHand), r.carry_offset);
-		bi::carryfrontpouch (Ent (r), (self->handrot * float(xHand != G->cVR_OffHand)) + (self->offhandrot * float(xHand == G->cVR_OffHand)), E(r)->carry_offset);
-		Ent (r).set (&qfields::carry_offset, QV(OFS_RETURN));
+		Ent (r).set (&qfields::carry_offset, bi::carryfrontpouch (Ent (r), (self->handrot * float(xHand != G->cVR_OffHand)) + (self->offhandrot * float(xHand == G->cVR_OffHand)), E(r)->carry_offset));
 	}
 	// VR_Reload_Sound(self, VRGetHandChannel(xHand), "vr/reload_pouch.wav", 0.9);
 	qc::VR_Reload_Sound(G->self.ofs (), (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), QSTR(54702, "vr/reload_pouch.wav"), 0.899999976f);
 	// VR_Reload_Haptic(self, xHand, 0.07, 120, 0.7);
 	qc::VR_Reload_Haptic(G->self.ofs (), xHand, 0.0700000003f, 120.0f, 0.699999988f);
 	// VR_Anim_Event(self, "pouch_take", xHand, ftos(n)); // (the animation recorder's: vr_animrec.cpp)
-	bi::ftos (n);
-	qc::VR_Anim_Event(G->self.ofs (), QSTR(54769, "pouch_take"), xHand, QI(F(OFS_RETURN)));
+	qc::VR_Anim_Event(G->self.ofs (), QSTR(54769, "pouch_take"), xHand, QI(bi::ftos (n).bits ()));
 	// VR_Reload_Log(sprintf("%s taken from the pouch by hand %g: %g left", (w || front) ? VR_Reload_Desc(r) : (n > 2 ?
 	if (w || front)
 	{
@@ -5630,8 +5626,7 @@ float VR_Reload_LoadInto (float xGunHand, int r, float xHeld)
 	// VR_Reload_Haptic(self, gunHand, 0.08, 70, 0.7);  // the gun taking it
 	qc::VR_Reload_Haptic(G->self.ofs (), gunHand, 0.0799999982f, 70.0f, 0.699999988f);
 	// VR_Anim_Event(self, "rounds_in", gunHand, ftos(n)); // (the animation recorder's: vr_animrec.cpp)
-	bi::ftos (n);
-	qc::VR_Anim_Event(G->self.ofs (), QSTR(54803, "rounds_in"), gunHand, QI(F(OFS_RETURN)));
+	qc::VR_Anim_Event(G->self.ofs (), QSTR(54803, "rounds_in"), gunHand, QI(bi::ftos (n).bits ()));
 	// xHeld ? "" : ", a loose round by contact", clip + n, size,
 	if (xHeld != 0.0f)
 	{
@@ -7180,8 +7175,7 @@ void VR_Reload_PouchFrame (float xHand)
 	bi::setmodel (Ent (t), Str (ternary_77533));
 	// collectfx(VRGetOtherHand(xHand), world, QVR_CFX_INTO_GUN, t.modelindex, top, vectoangles(self.ammopouchz * -1));
 	t11 = (G->cVR_OffHand * (xHand != G->cVR_OffHand)) + (xHand == G->cVR_OffHand);
-	bi::vectoangles (self->ammopouchz * -1.0f);
-	bi::collectfx (t11, G->world, G->QVR_CFX_INTO_GUN_, E(t)->modelindex, top, QV(OFS_RETURN));
+	bi::collectfx (t11, G->world, G->QVR_CFX_INTO_GUN_, E(t)->modelindex, top, bi::vectoangles (self->ammopouchz * -1.0f));
 	// remove(t);
 	bi::remove (Ent (t));
 	// VR_Anim_Event(self, "rounds_in", xHand, "from the pouch"); // (the animation recorder's: vr_animrec.cpp)

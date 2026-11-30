@@ -94,7 +94,7 @@ void AD_WorldDefaults ()
 	// ad_engine = ad_ENG_FITZ;
 	G->ad_engine = G->TRUE_;
 	// ad_player_fallspeed_reset(); // (the jump speed the boots start from; the fall rules stay Quake VR's here)
-	QCPP_CALL(619594, 0, qct::ad_player_fallspeed_reset);
+	qc::ad_player_fallspeed_reset ();
 	// ad_map_bleedingdmg = ad_DAMAGE_BLEEDING;
 	G->ad_map_bleedingdmg = G->ad_DAMAGE_BLEEDING;
 	// ad_map_hazarddmg_x = ad_WATER_DAMAGE;
@@ -118,7 +118,7 @@ void VR_AD_WorldOnDemand ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_WorldOnDemand);
 	// AD_WorldDefaults();
-	QCPP_CALL(619604, 0, qct::AD_WorldDefaults);
+	qc::AD_WorldDefaults ();
 	// precache_sound(ad_SOUND_HEARTBEAT);
 	I(OFS_PARM0) = G->ad_SOUND_HEARTBEAT;
 	QCPP_BUILTIN(619606, 1, 18); // precache_sound
@@ -217,7 +217,7 @@ void item_healthgem ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::item_healthgem);
 	// void() item_healthgem = { item_healthvial(); };
-	QCPP_CALL(619687, 0, qct::item_healthvial);
+	qc::item_healthvial ();
 }
 
 // vr_ad_items.qc:102
@@ -342,8 +342,7 @@ void AD_NailPierce (int xBody)
 	t0 = steps >= 8.0f;
 	if (!QI(t0))
 	{
-		bi::pointcontents (at);
-		t1 = F(OFS_RETURN) != G->MGH_HORDE_SQUAD_CAT_ERROR_;
+		t1 = bi::pointcontents (at) != G->MGH_HORDE_SQUAD_CAT_ERROR_;
 	}
 	if (t0 || t1)
 	{
@@ -1162,8 +1161,7 @@ void VR_AD_BackpackSetup (int bag)
 	// setmodel(ref, "progs/backpack.mdl");
 	bi::setmodel (Ent (ref), QSTRS(54033, "progs/backpack.mdl"));
 	// vector target = (modelbounds(ref, 1) - modelbounds(ref, 0)) * 0.75;
-	bi::modelbounds (Ent (ref), 1.0f);
-	v0 = QV(OFS_RETURN);
+	v0 = bi::modelbounds (Ent (ref), 1.0f);
 	v0 = v0 - bi::modelbounds (Ent (ref), 0.0f);
 	target = v0 * 0.75f;
 	// remove(ref);

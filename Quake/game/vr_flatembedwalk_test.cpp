@@ -79,7 +79,7 @@ void VR_FW_Finish ()
 	I(OFS_PARM1) = QSTR(53425, "");
 	QCPP_BUILTIN(307530, 2, 49); // cvar_set
 	// VR_Test_Verdict();
-	QCPP_CALL(307531, 0, qct::VR_Test_Verdict);
+	qc::VR_Test_Verdict ();
 	// vr_et_on = 0;
 	G->vr_et_on = 0.0f;
 	// };
@@ -91,9 +91,7 @@ void VR_FW_Begin ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FW_Begin);
 	// VR_Test_BeginFlags("flatembedwalk", VR_TEST_LOUD);
-	I(OFS_PARM0) = QSTR(59926, "flatembedwalk");
-	F(OFS_PARM1) = G->TRUE_;
-	QCPP_CALL(307536, 2, qct::VR_Test_BeginFlags);
+	qc::VR_Test_BeginFlags (QSTR(59926, "flatembedwalk"), G->TRUE_);
 	// vr_fw_saved_kd = cvar_hget(cvarh_vr_knockdown);
 	F(OFS_PARM0) = G->cvarh_vr_knockdown;
 	QCPP_BUILTIN(307538, 1, 241); // cvar_hget
@@ -134,8 +132,7 @@ void VR_FW_Begin ()
 	QCPP_BUILTIN(307565, 2, 58); // max
 	G->vr_et_case = F(OFS_RETURN);
 	// VR_ET_To(0);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(307568, 1, qct::VR_ET_To);
+	qc::VR_ET_To (0.0f);
 	// };
 }
 
@@ -148,11 +145,9 @@ void VR_FW_Next ()
 	I(OFS_PARM0) = QSTR(59925, "-back\n");
 	QCPP_BUILTIN(307571, 1, 39); // localcmd
 	// VRSetHandEmpty(self, cVR_OffHand);
-	I(OFS_PARM0) = G->self.ofs ();
-	F(OFS_PARM1) = G->cVR_OffHand;
-	QCPP_CALL(307574, 2, qct::VRSetHandEmpty);
+	qc::VRSetHandEmpty (G->self.ofs (), G->cVR_OffHand);
 	// VR_EH_NextCase();
-	QCPP_CALL(307575, 0, qct::VR_EH_NextCase);
+	qc::VR_EH_NextCase ();
 	// };
 }
 

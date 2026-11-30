@@ -6477,8 +6477,7 @@ int VR_WallTorch_FireAt (int t, glm::vec3 xHead)
 	int f, ternary, e;
 	glm::vec3 o, h;
 	// if(pointcontents(xHead) == CONTENT_LAVA)
-	bi::pointcontents (xHead);
-	if (F(OFS_RETURN) == G->CONTENT_LAVA_)
+	if (bi::pointcontents (xHead) == G->CONTENT_LAVA_)
 	{
 		// return "lava";
 		return QSTR(55304, "lava");
@@ -6663,8 +6662,7 @@ void VR_WallTorch_Think ()
 	if (!QI(held))
 	{
 		// held = pointcontents(head) == CONTENT_LAVA; // (lying in lava, it burns as if held)
-		bi::pointcontents (head);
-		held = F(OFS_RETURN) == G->CONTENT_LAVA_;
+		held = bi::pointcontents (head) == G->CONTENT_LAVA_;
 	}
 	// if(t.carry_player == world && t.fg_state != 1)
 	t0 = E(t)->carry_player == G->world;
@@ -6932,8 +6930,7 @@ void VR_FlameProp_Think ()
 		qc::VR_WallTorch_Crackle(G->self.ofs (), G->TRUE_);
 	}
 	// if(pointcontents(VR_FlameProp_Centre(self)) == CONTENT_WATER)
-	bi::pointcontents (qc::VR_FlameProp_Centre(G->self.ofs ()));
-	if (F(OFS_RETURN) == G->CONTENT_WATER_)
+	if (bi::pointcontents (qc::VR_FlameProp_Centre(G->self.ofs ())) == G->CONTENT_WATER_)
 	{
 		// return; // (under water it burns nothing; out again, it does)
 		return;

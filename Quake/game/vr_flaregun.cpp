@@ -259,8 +259,7 @@ void VR_Flare_Stick (int f, glm::vec3 n, glm::vec3 dir, float xKeepEnd)
 	}
 	else
 	{
-		bi::vectoangles (qbi::normalize((n * 0.600000024f) - (dir * 0.400000006f)));
-		Ent (f).set (&qfields::angles, QV(OFS_RETURN));
+		Ent (f).set (&qfields::angles, bi::vectoangles (qbi::normalize((n * 0.600000024f) - (dir * 0.400000006f))));
 		// setorigin(f, f.origin + n * 0.6);
 		bi::setorigin (Ent (f), E(f)->origin + (n * 0.600000024f));
 		// if(!xKeepEnd)
@@ -445,8 +444,7 @@ void VR_Flare_Touch ()
 		return;
 	}
 	// if(pointcontents(self.origin) == CONTENT_SKY)
-	bi::pointcontents (self->origin);
-	if (F(OFS_RETURN) == G->CONTENT_SKY_)
+	if (bi::pointcontents (self->origin) == G->CONTENT_SKY_)
 	{
 		// VR_Flare_Log(self, "into the sky");
 		qc::VR_Flare_Log(G->self.ofs (), QSTR(58643, "into the sky"));
@@ -529,8 +527,7 @@ void VR_Flare_Touch ()
 	if (G->trace_fraction < 1.0f)
 	{
 		// if(pointcontents(trace_endpos + dir) == CONTENT_SKY)
-		bi::pointcontents (G->trace_endpos + dir);
-		if (F(OFS_RETURN) == G->CONTENT_SKY_)
+		if (bi::pointcontents (G->trace_endpos + dir) == G->CONTENT_SKY_)
 		{
 			// VR_Flare_Log(self, "into the sky");
 			qc::VR_Flare_Log(G->self.ofs (), QSTR(58643, "into the sky"));
@@ -726,8 +723,7 @@ void VR_Flare_Think ()
 		if (qvne(self->velocity, glm::vec3(0.0f, 0.0f, 0.0f)))
 		{
 			// self.angles = vectoangles(self.velocity);
-			bi::vectoangles (self->velocity);
-			self.set (&qfields::angles, QV(OFS_RETURN));
+			self.set (&qfields::angles, bi::vectoangles (self->velocity));
 		}
 		// if(self.vr_flare_up && self.velocity_z <= 0 && time - self.vr_flare_born > 0.2)
 		t0 = self->vr_flare_up;
@@ -802,8 +798,7 @@ int VR_Flare_Launch (glm::vec3 xFrom, glm::vec3 xDir, float xSpeed, glm::vec3 xC
 	// f.velocity = xDir * xSpeed + xCarried;
 	Ent (f).set (&qfields::velocity, (xDir * xSpeed) + xCarried);
 	// f.angles = vectoangles(f.velocity);
-	bi::vectoangles (E(f)->velocity);
-	Ent (f).set (&qfields::angles, QV(OFS_RETURN));
+	Ent (f).set (&qfields::angles, bi::vectoangles (E(f)->velocity));
 	// f.touch = VR_Flare_Touch;
 	Ent (f).set (&qfields::touch, G->VR_Flare_Touch);
 	// f.think = VR_Flare_Think;
@@ -1173,11 +1168,9 @@ void VR_FlareGun_PlayerFrame ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FlareGun_PlayerFrame);
 	// VR_FlareGun_HandFrame(cVR_MainHand);
-	F(OFS_PARM0) = G->TRUE_;
-	QCPP_CALL(270192, 1, qct::VR_FlareGun_HandFrame);
+	qc::VR_FlareGun_HandFrame (G->TRUE_);
 	// VR_FlareGun_HandFrame(cVR_OffHand);
-	F(OFS_PARM0) = G->cVR_OffHand;
-	QCPP_CALL(270194, 1, qct::VR_FlareGun_HandFrame);
+	qc::VR_FlareGun_HandFrame (G->cVR_OffHand);
 	// };
 }
 

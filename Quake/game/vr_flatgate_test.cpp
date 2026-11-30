@@ -118,7 +118,7 @@ void VR_FGT_End ()
 	I(OFS_PARM0) = QSTR(60536, "-forward\n");
 	QCPP_BUILTIN(328056, 1, 39); // localcmd
 	// VR_Test_Verdict();
-	QCPP_CALL(328057, 0, qct::VR_Test_Verdict);
+	qc::VR_Test_Verdict ();
 	// vr_fgt_on = 0;
 	G->vr_fgt_on = 0.0f;
 	// cvar_set("vr_flatgate_test", "0");

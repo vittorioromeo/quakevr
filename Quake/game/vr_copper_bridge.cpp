@@ -219,8 +219,7 @@ void CU_PlayerSpawnedAt (int xSpot)
 	for (;;)
 	{
 		frame.loop ();
-		bi::find (Ent (l), fld::classname, QSTRS(75925, "target_lock"));
-		l = I(OFS_RETURN);
+		l = bi::find (Ent (l), fld::classname, QSTRS(75925, "target_lock")).ofs ();
 		if (!QI(F(OFS_RETURN))) break;
 		// if(l.think == cu_lock_targets && l.nextthink > time) { after = max(after, l.nextthink); }
 		t0 = E(l)->think == G->cu_lock_targets;

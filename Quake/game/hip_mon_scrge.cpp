@@ -253,10 +253,7 @@ void SCOURGE_FireSpikes (float ox)
 	QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(self->enemy.bits ())));
 	vec = (QV(OFS_RETURN) + (200.0f * G->v_forward)) - src;
 	// vec = VR_AimCone_Bend(normalize(vec), VR_AIM_NARROW); // QVR: bent to its facing's aim cone (vr_aimcone.qc)
-	QSETV(OFS_PARM0, qbi::normalize(vec));
-	F(OFS_PARM1) = G->TRUE_;
-	QCPP_CALL(374005, 2, qct::VR_AimCone_Bend);
-	vec = QV(OFS_RETURN);
+	vec = qc::VR_AimCone_Bend (qbi::normalize(vec), G->TRUE_);
 	// sound(self, CHAN_WEAPON, "weapons/rocket1i.wav", 1, ATTN_NORM);
 	qc::sound(G->self.ofs (), G->TRUE_, QSTR(56741, "weapons/rocket1i.wav"), 1.0f, G->TRUE_);
 	// launch_spike(src, vec);
@@ -574,8 +571,7 @@ void scourge_walk2 ()
 	const FnFrame frame (fnum::scourge_walk2);
 	// void()   scourge_walk2   =[ $walk2.asc , scourge_walk3   ] {ai_walk(8);};
 	QCPP_STATE(13.0f, G->scourge_walk3);
-	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(374229, 1, qct::ai_walk);
+	qc::ai_walk (8.0f);
 }
 
 // hip_mon_scrge.qc:188
@@ -585,8 +581,7 @@ void scourge_walk3 ()
 	const FnFrame frame (fnum::scourge_walk3);
 	// void()   scourge_walk3   =[ $walk3.asc , scourge_walk4   ] {ai_walk(8);};
 	QCPP_STATE(14.0f, G->scourge_walk4);
-	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(374233, 1, qct::ai_walk);
+	qc::ai_walk (8.0f);
 }
 
 // hip_mon_scrge.qc:189
@@ -596,8 +591,7 @@ void scourge_walk4 ()
 	const FnFrame frame (fnum::scourge_walk4);
 	// void()   scourge_walk4   =[ $walk4.asc , scourge_walk5   ] {ai_walk(8);};
 	QCPP_STATE(15.0f, G->scourge_walk5);
-	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(374237, 1, qct::ai_walk);
+	qc::ai_walk (8.0f);
 }
 
 // hip_mon_scrge.qc:190
@@ -607,8 +601,7 @@ void scourge_walk5 ()
 	const FnFrame frame (fnum::scourge_walk5);
 	// void()   scourge_walk5   =[ $walk5.asc , scourge_walk6   ] {ai_walk(8);};
 	QCPP_STATE(16.0f, G->scourge_walk6);
-	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(374241, 1, qct::ai_walk);
+	qc::ai_walk (8.0f);
 }
 
 // hip_mon_scrge.qc:191
@@ -618,8 +611,7 @@ void scourge_walk6 ()
 	const FnFrame frame (fnum::scourge_walk6);
 	// void()   scourge_walk6   =[ $walk6.asc , scourge_walk1   ] {ai_walk(8);};
 	QCPP_STATE(17.0f, G->scourge_walk1);
-	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(374245, 1, qct::ai_walk);
+	qc::ai_walk (8.0f);
 }
 
 // hip_mon_scrge.qc:193
@@ -652,9 +644,8 @@ void scourge_run2 ()
 	const FnFrame frame (fnum::scourge_run2);
 	// void()   scourge_run2 =[ $walk2.asc  , scourge_run3 ] {scourge_think();ai_run(14);};
 	QCPP_STATE(13.0f, G->scourge_run3);
-	QCPP_CALL(374264, 0, qct::scourge_think);
-	F(OFS_PARM0) = 14.0f;
-	QCPP_CALL(374266, 1, qct::ai_run);
+	qc::scourge_think ();
+	qc::ai_run (14.0f);
 }
 
 // hip_mon_scrge.qc:200
@@ -664,8 +655,7 @@ void scourge_run3 ()
 	const FnFrame frame (fnum::scourge_run3);
 	// void()   scourge_run3 =[ $walk3.asc  , scourge_run4 ] {ai_run(14);};
 	QCPP_STATE(14.0f, G->scourge_run4);
-	F(OFS_PARM0) = 14.0f;
-	QCPP_CALL(374270, 1, qct::ai_run);
+	qc::ai_run (14.0f);
 }
 
 // hip_mon_scrge.qc:201
@@ -675,8 +665,7 @@ void scourge_run4 ()
 	const FnFrame frame (fnum::scourge_run4);
 	// void()   scourge_run4 =[ $walk4.asc  , scourge_run5 ] {ai_run(14);};
 	QCPP_STATE(15.0f, G->scourge_run5);
-	F(OFS_PARM0) = 14.0f;
-	QCPP_CALL(374274, 1, qct::ai_run);
+	qc::ai_run (14.0f);
 }
 
 // hip_mon_scrge.qc:202
@@ -686,8 +675,7 @@ void scourge_run5 ()
 	const FnFrame frame (fnum::scourge_run5);
 	// void()   scourge_run5 =[ $walk5.asc  , scourge_run6 ] {ai_run(14);};
 	QCPP_STATE(16.0f, G->scourge_run6);
-	F(OFS_PARM0) = 14.0f;
-	QCPP_CALL(374278, 1, qct::ai_run);
+	qc::ai_run (14.0f);
 }
 
 // hip_mon_scrge.qc:203
@@ -697,8 +685,7 @@ void scourge_run6 ()
 	const FnFrame frame (fnum::scourge_run6);
 	// void()   scourge_run6 =[ $walk6.asc  , scourge_run1 ] {ai_run(14);};
 	QCPP_STATE(17.0f, G->scourge_run1);
-	F(OFS_PARM0) = 14.0f;
-	QCPP_CALL(374282, 1, qct::ai_run);
+	qc::ai_run (14.0f);
 }
 
 // hip_mon_scrge.qc:205
@@ -721,8 +708,7 @@ void scourge_strafeleft2 ()
 	const FnFrame frame (fnum::scourge_strafeleft2);
 	// void()   scourge_strafeleft2   =[ $walk2.asc , scourge_strafeleft3   ] {ai_left(20);};
 	QCPP_STATE(13.0f, G->scourge_strafeleft3);
-	F(OFS_PARM0) = 20.0f;
-	QCPP_CALL(374293, 1, qct::ai_left);
+	qc::ai_left (20.0f);
 }
 
 // hip_mon_scrge.qc:207
@@ -732,8 +718,7 @@ void scourge_strafeleft3 ()
 	const FnFrame frame (fnum::scourge_strafeleft3);
 	// void()   scourge_strafeleft3   =[ $walk3.asc , scourge_strafeleft4   ] {ai_left(20);};
 	QCPP_STATE(14.0f, G->scourge_strafeleft4);
-	F(OFS_PARM0) = 20.0f;
-	QCPP_CALL(374297, 1, qct::ai_left);
+	qc::ai_left (20.0f);
 }
 
 // hip_mon_scrge.qc:208
@@ -743,8 +728,7 @@ void scourge_strafeleft4 ()
 	const FnFrame frame (fnum::scourge_strafeleft4);
 	// void()   scourge_strafeleft4   =[ $walk4.asc , scourge_strafeleft5   ] {ai_left(14);};
 	QCPP_STATE(15.0f, G->scourge_strafeleft5);
-	F(OFS_PARM0) = 14.0f;
-	QCPP_CALL(374301, 1, qct::ai_left);
+	qc::ai_left (14.0f);
 }
 
 // hip_mon_scrge.qc:209
@@ -754,8 +738,7 @@ void scourge_strafeleft5 ()
 	const FnFrame frame (fnum::scourge_strafeleft5);
 	// void()   scourge_strafeleft5   =[ $walk5.asc , scourge_strafeleft6   ] {ai_left(14);};
 	QCPP_STATE(16.0f, G->scourge_strafeleft6);
-	F(OFS_PARM0) = 14.0f;
-	QCPP_CALL(374305, 1, qct::ai_left);
+	qc::ai_left (14.0f);
 }
 
 // hip_mon_scrge.qc:210
@@ -765,8 +748,7 @@ void scourge_strafeleft6 ()
 	const FnFrame frame (fnum::scourge_strafeleft6);
 	// void()   scourge_strafeleft6   =[ $walk6.asc , scourge_run1   ] {ai_left(14);};
 	QCPP_STATE(17.0f, G->scourge_run1);
-	F(OFS_PARM0) = 14.0f;
-	QCPP_CALL(374309, 1, qct::ai_left);
+	qc::ai_left (14.0f);
 }
 
 // hip_mon_scrge.qc:212
@@ -789,8 +771,7 @@ void scourge_straferight2 ()
 	const FnFrame frame (fnum::scourge_straferight2);
 	// void()   scourge_straferight2   =[ $walk2.asc , scourge_straferight3   ] {ai_right(20);};
 	QCPP_STATE(13.0f, G->scourge_straferight3);
-	F(OFS_PARM0) = 20.0f;
-	QCPP_CALL(374320, 1, qct::ai_right);
+	qc::ai_right (20.0f);
 }
 
 // hip_mon_scrge.qc:214
@@ -800,8 +781,7 @@ void scourge_straferight3 ()
 	const FnFrame frame (fnum::scourge_straferight3);
 	// void()   scourge_straferight3   =[ $walk3.asc , scourge_straferight4   ] {ai_right(20);};
 	QCPP_STATE(14.0f, G->scourge_straferight4);
-	F(OFS_PARM0) = 20.0f;
-	QCPP_CALL(374324, 1, qct::ai_right);
+	qc::ai_right (20.0f);
 }
 
 // hip_mon_scrge.qc:215
@@ -811,8 +791,7 @@ void scourge_straferight4 ()
 	const FnFrame frame (fnum::scourge_straferight4);
 	// void()   scourge_straferight4   =[ $walk4.asc , scourge_straferight5   ] {ai_right(14);};
 	QCPP_STATE(15.0f, G->scourge_straferight5);
-	F(OFS_PARM0) = 14.0f;
-	QCPP_CALL(374328, 1, qct::ai_right);
+	qc::ai_right (14.0f);
 }
 
 // hip_mon_scrge.qc:216
@@ -822,8 +801,7 @@ void scourge_straferight5 ()
 	const FnFrame frame (fnum::scourge_straferight5);
 	// void()   scourge_straferight5   =[ $walk5.asc , scourge_straferight6   ] {ai_right(14);};
 	QCPP_STATE(16.0f, G->scourge_straferight6);
-	F(OFS_PARM0) = 14.0f;
-	QCPP_CALL(374332, 1, qct::ai_right);
+	qc::ai_right (14.0f);
 }
 
 // hip_mon_scrge.qc:217
@@ -833,8 +811,7 @@ void scourge_straferight6 ()
 	const FnFrame frame (fnum::scourge_straferight6);
 	// void()   scourge_straferight6   =[ $walk6.asc , scourge_run1   ] {ai_right(14);};
 	QCPP_STATE(17.0f, G->scourge_run1);
-	F(OFS_PARM0) = 14.0f;
-	QCPP_CALL(374336, 1, qct::ai_right);
+	qc::ai_right (14.0f);
 }
 
 // hip_mon_scrge.qc:219
@@ -857,7 +834,7 @@ void scourge_turn2 ()
 	const FnFrame frame (fnum::scourge_turn2);
 	// void()   scourge_turn2  =[ $walk2.asc, scourge_turn3  ] {ai_turn_in_place();};
 	QCPP_STATE(13.0f, G->scourge_turn3);
-	QCPP_CALL(374345, 0, qct::ai_turn_in_place);
+	qc::ai_turn_in_place ();
 }
 
 // hip_mon_scrge.qc:221
@@ -867,7 +844,7 @@ void scourge_turn3 ()
 	const FnFrame frame (fnum::scourge_turn3);
 	// void()   scourge_turn3  =[ $walk3.asc, scourge_turn4  ] {ai_turn_in_place();};
 	QCPP_STATE(14.0f, G->scourge_turn4);
-	QCPP_CALL(374348, 0, qct::ai_turn_in_place);
+	qc::ai_turn_in_place ();
 }
 
 // hip_mon_scrge.qc:222
@@ -877,7 +854,7 @@ void scourge_turn4 ()
 	const FnFrame frame (fnum::scourge_turn4);
 	// void()   scourge_turn4  =[ $walk4.asc, scourge_turn5  ] {ai_turn_in_place();};
 	QCPP_STATE(15.0f, G->scourge_turn5);
-	QCPP_CALL(374351, 0, qct::ai_turn_in_place);
+	qc::ai_turn_in_place ();
 }
 
 // hip_mon_scrge.qc:223
@@ -887,7 +864,7 @@ void scourge_turn5 ()
 	const FnFrame frame (fnum::scourge_turn5);
 	// void()   scourge_turn5  =[ $walk5.asc, scourge_turn6  ] {ai_turn_in_place();};
 	QCPP_STATE(16.0f, G->scourge_turn6);
-	QCPP_CALL(374354, 0, qct::ai_turn_in_place);
+	qc::ai_turn_in_place ();
 }
 
 // hip_mon_scrge.qc:224
@@ -897,7 +874,7 @@ void scourge_turn6 ()
 	const FnFrame frame (fnum::scourge_turn6);
 	// void()   scourge_turn6  =[ $walk6.asc, scourge_turn1  ] {ai_turn_in_place();};
 	QCPP_STATE(17.0f, G->scourge_turn1);
-	QCPP_CALL(374357, 0, qct::ai_turn_in_place);
+	qc::ai_turn_in_place ();
 }
 
 // hip_mon_scrge.qc:226
@@ -1046,8 +1023,7 @@ void scourge_melee2 ()
 	const FnFrame frame (fnum::scourge_melee2);
 	// void()   scourge_melee2 =[ $sting2.asc,   scourge_melee3 ] {ai_charge(3);};
 	QCPP_STATE(21.0f, G->scourge_melee3);
-	F(OFS_PARM0) = 3.0f;
-	QCPP_CALL(374438, 1, qct::ai_charge);
+	qc::ai_charge (3.0f);
 }
 
 // hip_mon_scrge.qc:272
@@ -1057,8 +1033,7 @@ void scourge_melee3 ()
 	const FnFrame frame (fnum::scourge_melee3);
 	// void()   scourge_melee3 =[ $sting3.asc,   scourge_melee4 ] {ai_charge(2);};
 	QCPP_STATE(22.0f, G->scourge_melee4);
-	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(374442, 1, qct::ai_charge);
+	qc::ai_charge (2.0f);
 }
 
 // hip_mon_scrge.qc:273
@@ -1068,8 +1043,7 @@ void scourge_melee4 ()
 	const FnFrame frame (fnum::scourge_melee4);
 	// void()   scourge_melee4 =[ $sting4.asc,   scourge_melee5 ] {ai_charge(2);};
 	QCPP_STATE(23.0f, G->scourge_melee5);
-	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(374446, 1, qct::ai_charge);
+	qc::ai_charge (2.0f);
 }
 
 // hip_mon_scrge.qc:274
@@ -1080,15 +1054,9 @@ void scourge_melee5 ()
 	// void()   scourge_melee5 =[ $sting5.asc,   scourge_melee6 ]
 	QCPP_STATE(24.0f, G->scourge_melee6);
 	// sound(self, CHAN_WEAPON, "scourge/tailswng.wav", 1, ATTN_NORM);
-	I(OFS_PARM0) = G->self.ofs ();
-	F(OFS_PARM1) = G->TRUE_;
-	I(OFS_PARM2) = QSTR(62232, "scourge/tailswng.wav");
-	F(OFS_PARM3) = 1.0f;
-	F(OFS_PARM4) = G->TRUE_;
-	QCPP_CALL(374454, 5, qct::sound);
+	qc::sound (G->self.ofs (), G->TRUE_, QSTR(62232, "scourge/tailswng.wav"), 1.0f, G->TRUE_);
 	// ai_charge(3);
-	F(OFS_PARM0) = 3.0f;
-	QCPP_CALL(374456, 1, qct::ai_charge);
+	qc::ai_charge (3.0f);
 	// };
 }
 
@@ -1099,8 +1067,7 @@ void scourge_melee6 ()
 	const FnFrame frame (fnum::scourge_melee6);
 	// void()   scourge_melee6 =[ $sting6.asc,   scourge_melee7 ] {ai_charge(1);};
 	QCPP_STATE(25.0f, G->scourge_melee7);
-	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(374460, 1, qct::ai_charge);
+	qc::ai_charge (1.0f);
 }
 
 // hip_mon_scrge.qc:280
@@ -1111,7 +1078,7 @@ void scourge_melee7 ()
 	// void()   scourge_melee7   =[ $sting7.asc,   scourge_melee8   ]
 	QCPP_STATE(26.0f, G->scourge_melee8);
 	// Attack_With_Tail();
-	QCPP_CALL(374463, 0, qct::Attack_With_Tail);
+	qc::Attack_With_Tail ();
 	// };
 }
 
@@ -1122,7 +1089,7 @@ void scourge_melee8 ()
 	const FnFrame frame (fnum::scourge_melee8);
 	// void()   scourge_melee8   =[ $sting8.asc,   scourge_melee9   ] {ai_face();};
 	QCPP_STATE(27.0f, G->scourge_melee9);
-	QCPP_CALL(374466, 0, qct::ai_face);
+	qc::ai_face ();
 }
 
 // hip_mon_scrge.qc:285
@@ -1132,7 +1099,7 @@ void scourge_melee9 ()
 	const FnFrame frame (fnum::scourge_melee9);
 	// void()   scourge_melee9   =[ $sting9.asc,   scourge_melee10   ] {ai_face();};
 	QCPP_STATE(28.0f, G->scourge_melee10);
-	QCPP_CALL(374469, 0, qct::ai_face);
+	qc::ai_face ();
 }
 
 // hip_mon_scrge.qc:286
@@ -1142,7 +1109,7 @@ void scourge_melee10 ()
 	const FnFrame frame (fnum::scourge_melee10);
 	// void()   scourge_melee10   =[ $sting10.asc,   scourge_melee11   ] {ai_face();};
 	QCPP_STATE(29.0f, G->scourge_melee11);
-	QCPP_CALL(374472, 0, qct::ai_face);
+	qc::ai_face ();
 }
 
 // hip_mon_scrge.qc:287
@@ -1152,10 +1119,9 @@ void scourge_melee11 ()
 	const FnFrame frame (fnum::scourge_melee11);
 	// void()   scourge_melee11   =[ $sting11.asc,  scourge_run1 ] {ai_face();
 	QCPP_STATE(30.0f, G->scourge_run1);
-	QCPP_CALL(374475, 0, qct::ai_face);
+	qc::ai_face ();
 	// SUB_CheckRefire (scourge_melee1);
-	I(OFS_PARM0) = G->scourge_melee1.num ();
-	QCPP_CALL(374477, 1, qct::SUB_CheckRefire);
+	qc::SUB_CheckRefire (G->scourge_melee1.num ());
 	// };
 }
 
@@ -1300,7 +1266,7 @@ void scourge_die3 ()
 	const FnFrame frame (fnum::scourge_die3);
 	// void()   scourge_die3 =[ $death3.asc, scourge_die4 ] {ScourgeDrop();};
 	QCPP_STATE(38.0f, G->scourge_die4);
-	QCPP_CALL(374547, 0, qct::ScourgeDrop);
+	qc::ScourgeDrop ();
 }
 
 // hip_mon_scrge.qc:331
@@ -1368,11 +1334,10 @@ void scourge_melee ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::scourge_melee);
 	// scourge_melee1();
-	QCPP_CALL(374592, 0, qct::scourge_melee1);
+	qc::scourge_melee1 ();
 	// SUB_AttackFinished (2*random());
 	QCPP_BUILTIN(374593, 0, 7); // random
-	F(OFS_PARM0) = 2.0f * F(OFS_RETURN);
-	QCPP_CALL(374595, 1, qct::SUB_AttackFinished);
+	qc::SUB_AttackFinished (2.0f * F(OFS_RETURN));
 	// }
 }
 

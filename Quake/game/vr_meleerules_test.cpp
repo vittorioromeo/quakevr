@@ -407,8 +407,7 @@ void VR_MRT_Frame ()
 	// localcmd("vr_enemy_melee_arc_status\n");
 	bi::localcmd (QSTRS(72852, "vr_enemy_melee_arc_status\n"));
 	// cvar_set("vr_enemy_melee_arc_show", ftos(vr_mrt_keep_show));
-	bi::ftos (G->vr_mrt_keep_show);
-	bi::cvar_set (QSTRS(52130, "vr_enemy_melee_arc_show"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(52130, "vr_enemy_melee_arc_show"), Str (QI (bi::ftos (G->vr_mrt_keep_show).bits ())));
 	// vr_mrt_case = 0;
 	G->vr_mrt_case = 0.0f;
 	// cvar_set("vr_agrunt_test", "0");
@@ -509,8 +508,7 @@ void VR_MRT_SwingFrame ()
 	}
 	qc::VR_AGT_Check(QI(t0), float((struck && t1) && (drawn == 0.0f)));
 	// cvar_set("vr_enemy_melee_arc_show", ftos(vr_mrt_keep_show));
-	bi::ftos (G->vr_mrt_keep_show);
-	bi::cvar_set (QSTRS(52130, "vr_enemy_melee_arc_show"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(52130, "vr_enemy_melee_arc_show"), Str (QI (bi::ftos (G->vr_mrt_keep_show).bits ())));
 	// vr_mrt_case = 0;
 	G->vr_mrt_case = 0.0f;
 	// cvar_set("vr_agrunt_test", "0");
@@ -741,11 +739,9 @@ void VR_MRT_ParryFrame ()
 		bi::sprintf (QSTRS(72860, "meleerules: %s's bite parried (%g bites parried, %g other pa..."), E(mon)->classname.bits (), G->vr_mrt_bites, G->vr_mrt_others, F(OFS_RETURN), E(mon)->health, E(en)->classname.bits (), via);
 		qc::VR_AGT_Check(QI(F(OFS_RETURN)), float(G->vr_mrt_bites > 0.0f));
 		// cvar_set("vr_parry_test_guard", ftos(vr_mrt_guard));
-		bi::ftos (G->vr_mrt_guard);
-		bi::cvar_set (QSTRS(52764, "vr_parry_test_guard"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(52764, "vr_parry_test_guard"), Str (QI (bi::ftos (G->vr_mrt_guard).bits ())));
 		// cvar_set("vr_weapon_grip_mode", ftos(vr_mrt_grip0));
-		bi::ftos (G->vr_mrt_grip0);
-		bi::cvar_set (QSTRS(53387, "vr_weapon_grip_mode"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(53387, "vr_weapon_grip_mode"), Str (QI (bi::ftos (G->vr_mrt_grip0).bits ())));
 		// cvar_set("vr_agrunt_test", "0");
 		bi::cvar_set (QSTRS(51441, "vr_agrunt_test"), QSTRS(53525, "0"));
 	}

@@ -315,14 +315,11 @@ void VR_AGST_End ()
 	// localcmd(sprintf("tune vr_agrunt_strike_beat %g\n", vr_agst_keep_beat)); // (a tunable: set by `tune`)
 	bi::localcmd (bi::sprintf (QSTRS(73049, "tune vr_agrunt_strike_beat %g\n"), G->vr_agst_keep_beat));
 	// cvar_set("vr_agrunt_parry", ftos(vr_agst_keep_parry));
-	bi::ftos (G->vr_agst_keep_parry);
-	bi::cvar_set (QSTRS(51302, "vr_agrunt_parry"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51302, "vr_agrunt_parry"), Str (QI (bi::ftos (G->vr_agst_keep_parry).bits ())));
 	// cvar_set("vr_timescale", ftos(vr_agst_keep_scale));
-	bi::ftos (G->vr_agst_keep_scale);
-	bi::cvar_set (QSTRS(53366, "vr_timescale"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(53366, "vr_timescale"), Str (QI (bi::ftos (G->vr_agst_keep_scale).bits ())));
 	// cvar_set("vr_agarmor_rule", ftos(vr_agst_keep_armor));
-	bi::ftos (G->vr_agst_keep_armor);
-	bi::cvar_set (QSTRS(51196, "vr_agarmor_rule"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51196, "vr_agarmor_rule"), Str (QI (bi::ftos (G->vr_agst_keep_armor).bits ())));
 	// VR_AGPT_Clear();
 	qc::VR_AGPT_Clear();
 	// p.flags = p.flags - (p.flags & FL_NOTARGET);

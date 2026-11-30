@@ -526,8 +526,7 @@ void VR_DeathDropTest_Frame ()
 	if (ask == 21.0f)
 	{
 		// if(VR_Player() == world)
-		bi::find (G->world, fld::classname, QSTRS(53483, "player"));
-		if (I(OFS_RETURN) == G->world.ofs ())
+		if (bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs () == G->world.ofs ())
 		{
 			// return; // (kept until the player is in)
 			return;

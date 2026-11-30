@@ -579,15 +579,9 @@ void fire_touch ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::fire_touch);
 	// VR_Proj_Begin(QVR_PROJ_BLAST, 0); // VR: every projectile's hit (weapons.qc VR_Proj_Begin)
-	F(OFS_PARM0) = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
-	F(OFS_PARM1) = 0.0f;
-	QCPP_CALL(185642, 2, qct::VR_Proj_Begin);
+	qc::VR_Proj_Begin (G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.0f);
 	// T_Damage(other, self, self, 20);
-	I(OFS_PARM0) = G->other.ofs ();
-	I(OFS_PARM1) = G->self.ofs ();
-	I(OFS_PARM2) = G->self.ofs ();
-	F(OFS_PARM3) = 20.0f;
-	QCPP_CALL(185647, 4, qct::T_Damage);
+	qc::T_Damage (G->other.ofs (), G->self.ofs (), G->self.ofs (), 20.0f);
 	// remove(self);
 	I(OFS_PARM0) = G->self.ofs ();
 	QCPP_BUILTIN(185649, 1, 14); // remove
@@ -886,8 +880,7 @@ void spikeshooter_use ()
 		// lavaball.velocity = self.movedir * 300;
 		Ent (lavaball).set (&qfields::velocity, self->movedir * 300.0f);
 		// lavaball.angles = vectoangles(lavaball.velocity);
-		bi::vectoangles (E(lavaball)->velocity);
-		Ent (lavaball).set (&qfields::angles, QV(OFS_RETURN));
+		Ent (lavaball).set (&qfields::angles, bi::vectoangles (E(lavaball)->velocity));
 		// lavaball.owner = self;
 		Ent (lavaball).set (&qfields::owner, G->self);
 		// lavaball.touch = T_MissileTouch;
@@ -1630,7 +1623,7 @@ void ambient_suck_wind ()
 	F(OFS_PARM3) = G->VR_ATT_DAGGER_;
 	QCPP_BUILTIN(186487, 4, 50); // ambientsound
 	// SUB_Remove();
-	QCPP_CALL(186488, 0, qct::SUB_Remove);
+	qc::SUB_Remove ();
 	// };
 }
 
@@ -1652,7 +1645,7 @@ void ambient_drone ()
 	F(OFS_PARM3) = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 	QCPP_BUILTIN(186496, 4, 50); // ambientsound
 	// SUB_Remove();
-	QCPP_CALL(186497, 0, qct::SUB_Remove);
+	qc::SUB_Remove ();
 	// };
 }
 
@@ -1674,7 +1667,7 @@ void ambient_flouro_buzz ()
 	F(OFS_PARM3) = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 	QCPP_BUILTIN(186505, 4, 50); // ambientsound
 	// SUB_Remove();
-	QCPP_CALL(186506, 0, qct::SUB_Remove);
+	qc::SUB_Remove ();
 	// };
 }
 
@@ -1696,7 +1689,7 @@ void ambient_drip ()
 	F(OFS_PARM3) = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 	QCPP_BUILTIN(186514, 4, 50); // ambientsound
 	// SUB_Remove();
-	QCPP_CALL(186515, 0, qct::SUB_Remove);
+	qc::SUB_Remove ();
 	// };
 }
 
@@ -1718,7 +1711,7 @@ void ambient_comp_hum ()
 	F(OFS_PARM3) = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 	QCPP_BUILTIN(186523, 4, 50); // ambientsound
 	// SUB_Remove();
-	QCPP_CALL(186524, 0, qct::SUB_Remove);
+	qc::SUB_Remove ();
 	// };
 }
 
@@ -1740,7 +1733,7 @@ void ambient_thunder ()
 	F(OFS_PARM3) = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 	QCPP_BUILTIN(186532, 4, 50); // ambientsound
 	// SUB_Remove();
-	QCPP_CALL(186533, 0, qct::SUB_Remove);
+	qc::SUB_Remove ();
 	// };
 }
 
@@ -1762,7 +1755,7 @@ void ambient_light_buzz ()
 	F(OFS_PARM3) = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 	QCPP_BUILTIN(186541, 4, 50); // ambientsound
 	// SUB_Remove();
-	QCPP_CALL(186542, 0, qct::SUB_Remove);
+	qc::SUB_Remove ();
 	// };
 }
 
@@ -1784,7 +1777,7 @@ void ambient_swamp1 ()
 	F(OFS_PARM3) = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 	QCPP_BUILTIN(186550, 4, 50); // ambientsound
 	// SUB_Remove();
-	QCPP_CALL(186551, 0, qct::SUB_Remove);
+	qc::SUB_Remove ();
 	// };
 }
 
@@ -1806,7 +1799,7 @@ void ambient_swamp2 ()
 	F(OFS_PARM3) = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 	QCPP_BUILTIN(186559, 4, 50); // ambientsound
 	// SUB_Remove();
-	QCPP_CALL(186560, 0, qct::SUB_Remove);
+	qc::SUB_Remove ();
 	// };
 }
 

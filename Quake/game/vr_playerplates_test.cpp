@@ -444,8 +444,7 @@ void VR_PPT_Hits (int p)
 	// VR_ART_SplitCheckBy(VR_Test_Check, "your plates, vr_agarmor_split 0", "progs/vrbody.mdl", 0);
 	qc::VR_ART_SplitCheckBy(G->VR_Test_Check.num (), QSTR(59539, "your plates, vr_agarmor_split 0"), QSTR(57956, "progs/vrbody.mdl"), 0.0f);
 	// cvar_set("vr_agarmor_split", ftos(split0));
-	bi::ftos (split0);
-	bi::cvar_set (QSTRS(51209, "vr_agarmor_split"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51209, "vr_agarmor_split"), Str (QI (bi::ftos (split0).bits ())));
 	// VR_PPT_Set(p, 1, 100);
 	qc::VR_PPT_Set(p, 1.0f, 100.0f);
 	// VR_PP_Frame(p);
@@ -2347,11 +2346,9 @@ void VR_PP_TestFrame ()
 			// VR_PPT_Crooked(p);
 			qc::VR_PPT_Crooked(p);
 			// cvar_set("scratch1", ftos(vr_ppt_mask));
-			bi::ftos (G->vr_ppt_mask);
-			bi::cvar_set (QSTRS(51103, "scratch1"), Str (QI (F(OFS_RETURN))));
+			bi::cvar_set (QSTRS(51103, "scratch1"), Str (QI (bi::ftos (G->vr_ppt_mask).bits ())));
 			// cvar_set("scratch2", ftos(VR_PPT_Client(p, 14)));
-			bi::ftos (qc::VR_PPT_Client(p, 14.0f));
-			bi::cvar_set (QSTRS(51104, "scratch2"), Str (QI (F(OFS_RETURN))));
+			bi::cvar_set (QSTRS(51104, "scratch2"), Str (QI (bi::ftos (qc::VR_PPT_Client(p, 14.0f)).bits ())));
 			// bprint(sprintf("pplevel: leaving with mask %g, armour %g\n", vr_ppt_mask, p.armorvalue));
 			bi::bprint (bi::sprintf (QSTRS(59614, "pplevel: leaving with mask %g, armour %g\n"), G->vr_ppt_mask, E(p)->armorvalue));
 			// localcmd("wait; wait; changelevel e1m1; wait; vr_pp_test 30\n");

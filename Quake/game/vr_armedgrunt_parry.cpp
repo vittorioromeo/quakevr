@@ -86,11 +86,7 @@ float VR_AGPar_SkillChance ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGPar_SkillChance);
 	// float() VR_AGPar_SkillChance = { return VR_AGAI_Skill(0.6, 1.15, 1.3); };
-	F(OFS_PARM0) = 0.600000024f;
-	F(OFS_PARM1) = 1.14999998f;
-	F(OFS_PARM2) = 1.29999995f;
-	QCPP_CALL(671342, 3, qct::VR_AGAI_Skill);
-	return F(OFS_RETURN);
+	return qc::VR_AGAI_Skill (0.600000024f, 1.14999998f, 1.29999995f);
 }
 
 // vr_armedgrunt_parry.qc:44
@@ -99,11 +95,7 @@ float VR_AGPar_SkillReact ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGPar_SkillReact);
 	// float() VR_AGPar_SkillReact = { return VR_AGAI_Skill(1.4, 0.85, 0.7); };
-	F(OFS_PARM0) = 1.39999998f;
-	F(OFS_PARM1) = 0.850000024f;
-	F(OFS_PARM2) = 0.699999988f;
-	QCPP_CALL(671347, 3, qct::VR_AGAI_Skill);
-	return F(OFS_RETURN);
+	return qc::VR_AGAI_Skill (1.39999998f, 0.850000024f, 0.699999988f);
 }
 
 // vr_armedgrunt_parry.qc:49

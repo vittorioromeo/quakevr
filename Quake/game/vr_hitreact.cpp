@@ -124,8 +124,7 @@ float VR_HitReact_Dist (float dist)
 		// self.vr_hr_hitch = '0 0 0';
 		self.set (&qfields::vr_hr_hitch, glm::vec3(0.0f, 0.0f, 0.0f));
 		// float moved = walkmove(vectoyaw(hitch), vlen(hitch));
-		bi::vectoyaw (hitch);
-		t0 = F(OFS_RETURN);
+		t0 = bi::vectoyaw (hitch);
 		F(OFS_RETURN) = qbi::vlen(hitch);
 		moved = bi::walkmove (t0, F(OFS_RETURN));
 		// if(cvar_hget(cvarh_vr_hit_react_debug))

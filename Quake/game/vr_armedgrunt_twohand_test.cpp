@@ -57,11 +57,9 @@ void VR_AG2_Pull (float m, float o)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AG2_Pull);
 	// cvar_set("vr_mock_hand_pull", ftos(m));
-	bi::ftos (m);
-	bi::cvar_set (QSTRS(52687, "vr_mock_hand_pull"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(52687, "vr_mock_hand_pull"), Str (QI (bi::ftos (m).bits ())));
 	// cvar_set("vr_mock_hand_pull_off", ftos(o));
-	bi::ftos (o);
-	bi::cvar_set (QSTRS(72958, "vr_mock_hand_pull_off"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(72958, "vr_mock_hand_pull_off"), Str (QI (bi::ftos (o).bits ())));
 	// };
 }
 
@@ -187,11 +185,9 @@ void VR_AG2_Frame ()
 		if (ph > 6.0f)
 		{
 			// cvar_set("vr_agrunt_fall_drop", ftos(vr_ag2_keep_drop));
-			bi::ftos (G->vr_ag2_keep_drop);
-			bi::cvar_set (QSTRS(51272, "vr_agrunt_fall_drop"), Str (QI (F(OFS_RETURN))));
+			bi::cvar_set (QSTRS(51272, "vr_agrunt_fall_drop"), Str (QI (bi::ftos (G->vr_ag2_keep_drop).bits ())));
 			// cvar_set("vr_agrunt_tug_downed_scale", ftos(vr_ag2_keep_scale));
-			bi::ftos (G->vr_ag2_keep_scale);
-			bi::cvar_set (QSTRS(51457, "vr_agrunt_tug_downed_scale"), Str (QI (F(OFS_RETURN))));
+			bi::cvar_set (QSTRS(51457, "vr_agrunt_tug_downed_scale"), Str (QI (bi::ftos (G->vr_ag2_keep_scale).bits ())));
 			// VR_AG2_Pull(0, 0);
 			qc::VR_AG2_Pull(0.0f, 0.0f);
 			// VR_AGPT_Clear();

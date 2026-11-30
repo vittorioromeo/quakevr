@@ -1542,8 +1542,7 @@ void VR_Forcegrab_PortalTest (glm::vec3 at)
 	// portal_pullimage(VRGetHandPos(cVR_MainHand), VR_Forcegrab_Centre(g)), VR_Forcegrab_Centre(g)));
 	v16 = (self->handpos * 1.0f) + (self->offhandpos * 0.0f);
 	QSETV(OFS_RETURN, qc::VR_Forcegrab_Centre(g_));
-	bi::portal_pullimage (v16, QV(OFS_RETURN));
-	v15 = QV(OFS_RETURN);
+	v15 = bi::portal_pullimage (v16, QV(OFS_RETURN));
 	QSETV(OFS_RETURN, qc::VR_Forcegrab_Centre(g_));
 	bi::bprint (bi::sprintf (QSTRS(54196, "portalpulltest: selected=%g image=%v point=%v\n"), t0, v15, QV(OFS_RETURN)));
 	// VR_Forcegrab_Launch(g, cVR_MainHand);
@@ -1795,11 +1794,9 @@ void W_Frame_Forcegrab ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::W_Frame_Forcegrab);
 	// VR_Forcegrab_HandFrame(cVR_MainHand);
-	F(OFS_PARM0) = G->TRUE_;
-	QCPP_CALL(104367, 1, qct::VR_Forcegrab_HandFrame);
+	qc::VR_Forcegrab_HandFrame (G->TRUE_);
 	// VR_Forcegrab_HandFrame(cVR_OffHand);
-	F(OFS_PARM0) = G->cVR_OffHand;
-	QCPP_CALL(104369, 1, qct::VR_Forcegrab_HandFrame);
+	qc::VR_Forcegrab_HandFrame (G->cVR_OffHand);
 	// }
 }
 } // namespace qc

@@ -2577,8 +2577,7 @@ void vr_dummy_attack_toggle_think ()
 	if (self->enemy == G->world)
 	{
 		// self.enemy = find(world, target, self.targetname);
-		bi::find (G->world, fld::target, self->targetname);
-		self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
+		self.set (&qfields::enemy, bi::find (G->world, fld::target, self->targetname));
 	}
 	// vr_dummy_attack_toggle_show();
 	qc::vr_dummy_attack_toggle_show();

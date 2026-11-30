@@ -1841,8 +1841,7 @@ void VR_PickupObj_Place ()
 	if (self->vr_pickup_spin != 0.0f)
 	{
 		// self.model_offset = modeloffsetto(self, '0 0 0');
-		bi::modeloffsetto (G->self, glm::vec3(0.0f, 0.0f, 0.0f));
-		self.set (&qfields::model_offset, QV(OFS_RETURN));
+		self.set (&qfields::model_offset, bi::modeloffsetto (G->self, glm::vec3(0.0f, 0.0f, 0.0f)));
 		// lo = drawnbounds(self, 0);
 		lo = bi::drawnbounds (G->self, 0.0f);
 		// hi = drawnbounds(self, 1);
@@ -1966,8 +1965,7 @@ void item_armor1 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::item_armor1);
 	// impl_equipment_armor(0);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(99136, 1, qct::impl_equipment_armor);
+	qc::impl_equipment_armor (0.0f);
 	// }
 }
 
@@ -1979,8 +1977,7 @@ void item_armor2 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::item_armor2);
 	// impl_equipment_armor(1);
-	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(99139, 1, qct::impl_equipment_armor);
+	qc::impl_equipment_armor (1.0f);
 	// }
 }
 
@@ -1992,8 +1989,7 @@ void item_armorInv ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::item_armorInv);
 	// impl_equipment_armor(2);
-	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(99142, 1, qct::impl_equipment_armor);
+	qc::impl_equipment_armor (2.0f);
 	// }
 }
 
@@ -2003,7 +1999,7 @@ void item_armorinv ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::item_armorinv);
 	// item_armorInv();
-	QCPP_CALL(99144, 0, qct::item_armorInv);
+	qc::item_armorInv ();
 	// }
 }
 
@@ -2296,16 +2292,14 @@ void VR_WeaponPickup_Centre ()
 	const Ent self = game::self ();
 	glm::vec3 lo;
 	// self.model_offset = modeloffsetto(self, '0 0 1' * self.vr_pickup_mid);
-	bi::modeloffsetto (G->self, glm::vec3(0.0f, 0.0f, 1.0f) * self->vr_pickup_mid);
-	self.set (&qfields::model_offset, QV(OFS_RETURN));
+	self.set (&qfields::model_offset, bi::modeloffsetto (G->self, glm::vec3(0.0f, 0.0f, 1.0f) * self->vr_pickup_mid));
 	// vector lo = drawnbounds(self, 0);
 	lo = bi::drawnbounds (G->self, 0.0f);
 	// if(lo_z < -3)
 	if (lo.z < -3.0f)
 	{
 		// self.model_offset = modeloffsetto(self, '0 0 1' * (self.vr_pickup_mid - 3 - lo_z));
-		bi::modeloffsetto (G->self, glm::vec3(0.0f, 0.0f, 1.0f) * ((self->vr_pickup_mid - 3.0f) - lo.z));
-		self.set (&qfields::model_offset, QV(OFS_RETURN));
+		self.set (&qfields::model_offset, bi::modeloffsetto (G->self, glm::vec3(0.0f, 0.0f, 1.0f) * ((self->vr_pickup_mid - 3.0f) - lo.z)));
 	}
 	// }
 }
@@ -2476,9 +2470,7 @@ void weapon_shotgun ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::weapon_shotgun);
 	// impl_weapon_item("progs/g_shot0.mdl", WID_SHOTGUN);
-	I(OFS_PARM0) = QSTR(53940, "progs/g_shot0.mdl");
-	F(OFS_PARM1) = 4.0f;
-	QCPP_CALL(99638, 2, qct::impl_weapon_item);
+	qc::impl_weapon_item (QSTR(53940, "progs/g_shot0.mdl"), 4.0f);
 	// }
 }
 
@@ -2490,9 +2482,7 @@ void weapon_supershotgun ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::weapon_supershotgun);
 	// impl_weapon_item("progs/g_shot.mdl", WID_SUPER_SHOTGUN);
-	I(OFS_PARM0) = QSTR(53941, "progs/g_shot.mdl");
-	F(OFS_PARM1) = 5.0f;
-	QCPP_CALL(99642, 2, qct::impl_weapon_item);
+	qc::impl_weapon_item (QSTR(53941, "progs/g_shot.mdl"), 5.0f);
 	// }
 }
 
@@ -2504,9 +2494,7 @@ void weapon_nailgun ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::weapon_nailgun);
 	// impl_weapon_item("progs/g_nail.mdl", WID_NAILGUN);
-	I(OFS_PARM0) = QSTR(53942, "progs/g_nail.mdl");
-	F(OFS_PARM1) = 6.0f;
-	QCPP_CALL(99646, 2, qct::impl_weapon_item);
+	qc::impl_weapon_item (QSTR(53942, "progs/g_nail.mdl"), 6.0f);
 	// }
 }
 
@@ -2518,9 +2506,7 @@ void weapon_supernailgun ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::weapon_supernailgun);
 	// impl_weapon_item("progs/g_nail2.mdl", WID_SUPER_NAILGUN);
-	I(OFS_PARM0) = QSTR(53943, "progs/g_nail2.mdl");
-	F(OFS_PARM1) = 7.0f;
-	QCPP_CALL(99650, 2, qct::impl_weapon_item);
+	qc::impl_weapon_item (QSTR(53943, "progs/g_nail2.mdl"), 7.0f);
 	// }
 }
 
@@ -2532,9 +2518,7 @@ void weapon_grenadelauncher ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::weapon_grenadelauncher);
 	// impl_weapon_item("progs/g_rock.mdl", WID_GRENADE_LAUNCHER);
-	I(OFS_PARM0) = QSTR(53944, "progs/g_rock.mdl");
-	F(OFS_PARM1) = 8.0f;
-	QCPP_CALL(99654, 2, qct::impl_weapon_item);
+	qc::impl_weapon_item (QSTR(53944, "progs/g_rock.mdl"), 8.0f);
 	// }
 }
 
@@ -2546,9 +2530,7 @@ void weapon_rocketlauncher ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::weapon_rocketlauncher);
 	// impl_weapon_item("progs/g_rock2.mdl", WID_ROCKET_LAUNCHER);
-	I(OFS_PARM0) = QSTR(53945, "progs/g_rock2.mdl");
-	F(OFS_PARM1) = 10.0f;
-	QCPP_CALL(99658, 2, qct::impl_weapon_item);
+	qc::impl_weapon_item (QSTR(53945, "progs/g_rock2.mdl"), 10.0f);
 	// }
 }
 
@@ -2560,9 +2542,7 @@ void weapon_lightning ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::weapon_lightning);
 	// impl_weapon_item("progs/g_light.mdl", WID_LIGHTNING);
-	I(OFS_PARM0) = QSTR(53946, "progs/g_light.mdl");
-	F(OFS_PARM1) = 11.0f;
-	QCPP_CALL(99662, 2, qct::impl_weapon_item);
+	qc::impl_weapon_item (QSTR(53946, "progs/g_light.mdl"), 11.0f);
 	// }
 }
 
@@ -3065,13 +3045,7 @@ void item_shells ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::item_shells);
 	// AID_SHELLS, '24 24 24');
-	I(OFS_PARM0) = QSTR(53949, "maps/b_shell0.bsp");
-	I(OFS_PARM1) = QSTR(53950, "maps/b_shell1.bsp");
-	F(OFS_PARM2) = 20.0f;
-	F(OFS_PARM3) = 40.0f;
-	F(OFS_PARM4) = G->TRUE_;
-	QSETV(OFS_PARM5, glm::vec3(24.0f, 24.0f, 24.0f));
-	QCPP_CALL(100119, 6, qct::impl_item_ammo_pickup);
+	qc::impl_item_ammo_pickup (QSTR(53949, "maps/b_shell0.bsp"), QSTR(53950, "maps/b_shell1.bsp"), 20.0f, 40.0f, G->TRUE_, glm::vec3(24.0f, 24.0f, 24.0f));
 	// };
 }
 
@@ -3084,13 +3058,7 @@ void item_spikes ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::item_spikes);
 	// AID_NAILS, '24 24 24');
-	I(OFS_PARM0) = QSTR(53954, "maps/b_nail0.bsp");
-	I(OFS_PARM1) = QSTR(53955, "maps/b_nail1.bsp");
-	F(OFS_PARM2) = 25.0f;
-	F(OFS_PARM3) = 50.0f;
-	F(OFS_PARM4) = G->VR_ATT_DAGGER_;
-	QSETV(OFS_PARM5, glm::vec3(24.0f, 24.0f, 24.0f));
-	QCPP_CALL(100127, 6, qct::impl_item_ammo_pickup);
+	qc::impl_item_ammo_pickup (QSTR(53954, "maps/b_nail0.bsp"), QSTR(53955, "maps/b_nail1.bsp"), 25.0f, 50.0f, G->VR_ATT_DAGGER_, glm::vec3(24.0f, 24.0f, 24.0f));
 	// };
 }
 
@@ -3103,13 +3071,7 @@ void item_lava_spikes ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::item_lava_spikes);
 	// AID_LAVA_NAILS, '24 24 24');
-	I(OFS_PARM0) = QSTR(53956, "maps/b_lnail0.bsp");
-	I(OFS_PARM1) = QSTR(53957, "maps/b_lnail1.bsp");
-	F(OFS_PARM2) = 25.0f;
-	F(OFS_PARM3) = 50.0f;
-	F(OFS_PARM4) = G->AID_LAVA_NAILS_;
-	QSETV(OFS_PARM5, glm::vec3(24.0f, 24.0f, 24.0f));
-	QCPP_CALL(100135, 6, qct::impl_item_ammo_pickup);
+	qc::impl_item_ammo_pickup (QSTR(53956, "maps/b_lnail0.bsp"), QSTR(53957, "maps/b_lnail1.bsp"), 25.0f, 50.0f, G->AID_LAVA_NAILS_, glm::vec3(24.0f, 24.0f, 24.0f));
 	// };
 }
 
@@ -3122,13 +3084,7 @@ void item_rockets ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::item_rockets);
 	// AID_ROCKETS, '16 16 32');
-	I(OFS_PARM0) = QSTR(53958, "maps/b_rock0.bsp");
-	I(OFS_PARM1) = QSTR(53959, "maps/b_rock1.bsp");
-	F(OFS_PARM2) = 5.0f;
-	F(OFS_PARM3) = 10.0f;
-	F(OFS_PARM4) = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
-	QSETV(OFS_PARM5, glm::vec3(16.0f, 16.0f, 32.0f));
-	QCPP_CALL(100143, 6, qct::impl_item_ammo_pickup);
+	qc::impl_item_ammo_pickup (QSTR(53958, "maps/b_rock0.bsp"), QSTR(53959, "maps/b_rock1.bsp"), 5.0f, 10.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, glm::vec3(16.0f, 16.0f, 32.0f));
 	// };
 }
 
@@ -3141,13 +3097,7 @@ void item_multi_rockets ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::item_multi_rockets);
 	// AID_MULTI_ROCKETS, '24 24 24');
-	I(OFS_PARM0) = QSTR(53960, "maps/b_mrock1.bsp");
-	I(OFS_PARM1) = QSTR(53961, "maps/b_mrock0.bsp");
-	F(OFS_PARM2) = 5.0f;
-	F(OFS_PARM3) = 10.0f;
-	F(OFS_PARM4) = G->QVR_HS_RIGHT_HIP_HOLSTER_;
-	QSETV(OFS_PARM5, glm::vec3(24.0f, 24.0f, 24.0f));
-	QCPP_CALL(100151, 6, qct::impl_item_ammo_pickup);
+	qc::impl_item_ammo_pickup (QSTR(53960, "maps/b_mrock1.bsp"), QSTR(53961, "maps/b_mrock0.bsp"), 5.0f, 10.0f, G->QVR_HS_RIGHT_HIP_HOLSTER_, glm::vec3(24.0f, 24.0f, 24.0f));
 	// };
 }
 
@@ -3160,13 +3110,7 @@ void item_cells ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::item_cells);
 	// AID_CELLS, '24 24 24');
-	I(OFS_PARM0) = QSTR(53962, "maps/b_batt1.bsp");
-	I(OFS_PARM1) = QSTR(53963, "maps/b_batt0.bsp");
-	F(OFS_PARM2) = 6.0f;
-	F(OFS_PARM3) = 12.0f;
-	F(OFS_PARM4) = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
-	QSETV(OFS_PARM5, glm::vec3(24.0f, 24.0f, 24.0f));
-	QCPP_CALL(100159, 6, qct::impl_item_ammo_pickup);
+	qc::impl_item_ammo_pickup (QSTR(53962, "maps/b_batt1.bsp"), QSTR(53963, "maps/b_batt0.bsp"), 6.0f, 12.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, glm::vec3(24.0f, 24.0f, 24.0f));
 	// };
 }
 
@@ -3179,13 +3123,7 @@ void item_plasma ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::item_plasma);
 	// AID_PLASMA, '24 24 24');
-	I(OFS_PARM0) = QSTR(53964, "maps/b_plas1.bsp");
-	I(OFS_PARM1) = QSTR(53965, "maps/b_plas0.bsp");
-	F(OFS_PARM2) = 6.0f;
-	F(OFS_PARM3) = 12.0f;
-	F(OFS_PARM4) = G->AID_PLASMA_;
-	QSETV(OFS_PARM5, glm::vec3(24.0f, 24.0f, 24.0f));
-	QCPP_CALL(100167, 6, qct::impl_item_ammo_pickup);
+	qc::impl_item_ammo_pickup (QSTR(53964, "maps/b_plas1.bsp"), QSTR(53965, "maps/b_plas0.bsp"), 6.0f, 12.0f, G->AID_PLASMA_, glm::vec3(24.0f, 24.0f, 24.0f));
 	// };
 }
 

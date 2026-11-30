@@ -872,8 +872,7 @@ float VR_FlatGrab_Drags (int e)
 	t0 = t0 && QF(t1);
 	if (QI(t0))
 	{
-		bi::propvalue (Ent (e), QSTRS(54238, "mass"));
-		t1 = QI(F(OFS_RETURN));
+		t1 = QI(bi::propvalue (Ent (e), QSTRS(54238, "mass")));
 		t1 = QI(QF(t1) >= qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_flat_grab_drag_mass)));
 	}
 	return t0 && QF(t1);
@@ -1029,9 +1028,8 @@ float VR_FlatGrab_TakeDrag (int e, glm::vec3 eye, glm::vec3 aim, float canMain, 
 	// vr_flatgrab_count++;
 	G->vr_flatgrab_count = G->vr_flatgrab_count + 1.0f;
 	// dprint(sprintf("flat grab: drags %s (%.0f kg) by its surface %s\n", e.classname, propvalue(e, "mass"),
-	bi::propvalue (Ent (e), QSTRS(54238, "mass"));
 	// took > 1 ? "with both hands" : sprintf("with %s hand", VR_FlatGrenade_HandName(first))));
-	t2 = QI(F(OFS_RETURN));
+	t2 = QI(bi::propvalue (Ent (e), QSTRS(54238, "mass")));
 	if (took > 1.0f)
 	{
 		ternary_77525 = QSTR(57559, "with both hands");

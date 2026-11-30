@@ -6361,8 +6361,7 @@ float VR_SmallGib_RockSize ()
 			}
 			bi::setmodel (Ent (t), Str (ternary));
 			// vector d = modelbounds(t, 1) - modelbounds(t, 0);
-			bi::modelbounds (Ent (t), 1.0f);
-			v0 = QV(OFS_RETURN);
+			v0 = bi::modelbounds (Ent (t), 1.0f);
 			d = v0 - bi::modelbounds (Ent (t), 0.0f);
 			// sum = sum + max(d_x, max(d_y, d_z));
 			sum = sum + qbi::max_(d.x, qbi::max_(d.y, d.z));

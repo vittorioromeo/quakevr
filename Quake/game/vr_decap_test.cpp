@@ -1652,8 +1652,7 @@ void VR_Decap_BluntTest (float xTest)
 		// p.solid = SOLID_BBOX;
 		Ent (p).set (&qfields::solid, G->VR_ATT_DAGGER_);
 		// p.angles = vectoangles(dir);
-		bi::vectoangles (dir);
-		Ent (p).set (&qfields::angles, QV(OFS_RETURN));
+		Ent (p).set (&qfields::angles, bi::vectoangles (dir));
 		// p.velocity = dir * ((xTest == 58) ? 600 : 1000);
 		if (xTest == 58.0f)
 		{

@@ -356,9 +356,7 @@ int VR_Skewer_ListFirst ()
 	// vr_skewer_prev = world;
 	G->vr_skewer_prev = G->world;
 	// return VR_Skewer_ListFrom(vr_skewer_head);
-	I(OFS_PARM0) = G->vr_skewer_head.ofs ();
-	QCPP_CALL(104457, 1, qct::VR_Skewer_ListFrom);
-	return I(OFS_RETURN);
+	return qc::VR_Skewer_ListFrom (G->vr_skewer_head.ofs ());
 }
 
 // vr_carry.qc:152
@@ -2248,8 +2246,7 @@ float VR_Thrown_HeavyMult (int e, float xMass)
 	t0 = QI(xMass / from);
 	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_throw_heavy_exp);
 	F(OFS_RETURN) = qbi::max_(0.0f, F(OFS_RETURN));
-	bi::pow (QF (t0), F(OFS_RETURN));
-	t0 = QI(F(OFS_RETURN));
+	t0 = QI(bi::pow (QF (t0), F(OFS_RETURN)));
 	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_throw_heavy_max);
 	F(OFS_RETURN) = qbi::max_(1.0f, F(OFS_RETURN));
 	return qbi::min_(QF(t0), F(OFS_RETURN));
@@ -2757,8 +2754,7 @@ float VR_Prop_ImpactWeight (float xMass)
 	// float ref = max(0.01, cvar_hget(cvarh_vr_prop_impact_weight_ref));
 	ref = qbi::max_(0.00999999978f, qbi::cvar_hget(G->cvarh_vr_prop_impact_weight_ref));
 	// return min(pow(xMass / ref, k), max(0.01, cvar_hget(cvarh_vr_prop_impact_weight_max)));
-	bi::pow (xMass / ref, k);
-	t0 = F(OFS_RETURN);
+	t0 = bi::pow (xMass / ref, k);
 	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_prop_impact_weight_max);
 	F(OFS_RETURN) = qbi::max_(0.00999999978f, F(OFS_RETURN));
 	return qbi::min_(t0, F(OFS_RETURN));
@@ -5343,10 +5339,8 @@ void VR_MakeGibGrabbable (int xGib)
 		return;
 	}
 	// setsize(xGib, modelbounds(xGib, 0), modelbounds(xGib, 1));
-	bi::modelbounds (Ent (xGib), 0.0f);
-	v0 = QV(OFS_RETURN);
-	bi::modelbounds (Ent (xGib), 1.0f);
-	bi::setsize (Ent (xGib), v0, QV(OFS_RETURN));
+	v0 = bi::modelbounds (Ent (xGib), 0.0f);
+	bi::setsize (Ent (xGib), v0, bi::modelbounds (Ent (xGib), 1.0f));
 	// xGib.solid = SOLID_NOT_BUT_TOUCHABLE;
 	Ent (xGib).set (&qfields::solid, G->AID_LAVA_NAILS_);
 	// xGib.touch = VR_Gib_Touch;
@@ -6671,9 +6665,7 @@ void VR_Gib_Die ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Gib_Die);
 	// VR_Gib_Burst(self, '0 0 0');
-	I(OFS_PARM0) = G->self.ofs ();
-	QSETV(OFS_PARM1, glm::vec3(0.0f, 0.0f, 0.0f));
-	QCPP_CALL(110556, 2, qct::VR_Gib_Burst);
+	qc::VR_Gib_Burst (G->self.ofs (), glm::vec3(0.0f, 0.0f, 0.0f));
 	// };
 }
 
@@ -6703,12 +6695,7 @@ void VR_Head_RemoveSilenced ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Head_RemoveSilenced);
 	// sound(self, 6, "misc/null.wav", 1, ATTN_STATIC);
-	I(OFS_PARM0) = G->self.ofs ();
-	F(OFS_PARM1) = 6.0f;
-	I(OFS_PARM2) = QSTR(54326, "misc/null.wav");
-	F(OFS_PARM3) = 1.0f;
-	F(OFS_PARM4) = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
-	QCPP_CALL(110583, 5, qct::sound);
+	qc::sound (G->self.ofs (), 6.0f, QSTR(54326, "misc/null.wav"), 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// remove(self);
 	I(OFS_PARM0) = G->self.ofs ();
 	QCPP_BUILTIN(110585, 1, 14); // remove

@@ -67,8 +67,7 @@ void VR_Mount_Detach (int e, int xBy, glm::vec3 xDir)
 	t0 = qbi::cvar_hget(G->cvarh_developer) != 0.0f;
 	if (QI(t0))
 	{
-		bi::vtos (E(e)->origin);
-		t0 = F(OFS_RETURN);
+		t0 = bi::vtos (E(e)->origin).bits ();
 		bi::vtos (E(xBy)->origin);
 		bi::dprint (bi::sprintf (QSTRS(55264, "mount: %s (%s) off by %s (%s)\n"), E(e)->classname.bits (), t0, E(xBy)->classname.bits (), F(OFS_RETURN)));
 	}

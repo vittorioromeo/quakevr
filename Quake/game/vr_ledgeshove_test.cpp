@@ -677,8 +677,7 @@ void VR_LST_Frame ()
 			// vr_test_shove_run = 0;
 			G->vr_test_shove_run = 0.0f;
 			// cvar_set("vr_knockdown_chance", ftos(lst_keep_chance));
-			bi::ftos (G->lst_keep_chance);
-			bi::cvar_set (QSTRS(52554, "vr_knockdown_chance"), Str (QI (F(OFS_RETURN))));
+			bi::cvar_set (QSTRS(52554, "vr_knockdown_chance"), Str (QI (bi::ftos (G->lst_keep_chance).bits ())));
 			// localcmd(sprintf("tune vr_knockdown_ledge_topple %g\ntune vr_knockdown_ledge_backpedal_reach %g\n", lst_keep_topple, lst_keep_reach));
 			bi::localcmd (bi::sprintf (QSTRS(73548, "tune vr_knockdown_ledge_topple %g\ntune vr_knockdown_ledge_ba..."), G->lst_keep_topple, G->lst_keep_reach));
 			// cvar_set("vr_agrunt_test", "0");
