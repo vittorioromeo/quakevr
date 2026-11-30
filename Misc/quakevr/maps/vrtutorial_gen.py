@@ -621,7 +621,7 @@ FLAT_BANNERS = {
                          JUMP + " lets go: you fly across.", "", "Fall in? The ladder brings you back up."],
     "ARMOUR": ["ARMOUR", "", "Walk over it to put it on.", "(Only if it beats what you wear.)"],
     "BULLET TIME": ["BULLET TIME", "", "Press " + K("vr_flat_key_bullettime") + ": time slows down.",
-                    "Press it again to stop it.", "It runs down, then recharges."],
+                    "Press it again to stop it.", "It runs down: damaging enemies", "recharges it."],
 }
 _flat_used = set()
 
@@ -1993,7 +1993,7 @@ def build_extras():
         # double tap on its screen, by the other hand (or the butt of the gun in it); the meter
         # (vr_bullettime_duration, vr_bullettime_recharge) runs down and fills again.
         banner(N.join(["BULLET TIME", "", "Double-tap your wrist gadget's screen", "with your other hand: time slows down.",
-                       "Double-tap again to stop it.", "It runs down, then recharges."]), 1500, HALL15[3] - 4,
+                       "Double-tap again to stop it.", "It runs down: damaging enemies", "recharges it."]), 1500, HALL15[3] - 4,
                LOW + 96, 270, "0.28")
         # the hall to the arena (hall_15): lamps (lit by nothing but the arena's door, it was near black)
         out = group("halls12")

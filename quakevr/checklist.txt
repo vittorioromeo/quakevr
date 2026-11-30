@@ -47,6 +47,8 @@ Flat-screen: Kick and shove at nothing: the stamina bar drops a little (a fifth 
 Flat-screen: Kick a grunt with full stamina and again with none: it staggers back about as far either way (no longer flung far back when you are out of stamina). {tags:flatscreen,enemies} {test:flatkick_hit}
 Flat-screen: crouch and press the kick key (middle mouse button): a low leg sweep from the right across to the left; grunts go down (feet along the sweep, body the other way), death knights and ogres only sometimes, the shambler never; little damage, more stamina than the front kick; tunable in Tunables > Flatscreen > Leg Sweep {tags:flatscreen,enemies} {test:flat_legsweep}
 Flat-screen: jump and kick (middle mouse button) in the air: the kicking leg chambers and kicks out just as on the ground, steady through the jump, the heel turned a little in; the jumping kick pushes and hurts a bit more (1.2x) and costs a bit more stamina. Tune it under Front Kick: Jumping in the Tunables. {tags:flatscreen} {test:flatkick_jump}
+Flat-screen or VR: set All Elites on and Hard in the Run Setup, then press the Tutorial button: its enemies are normal (Easy, no elites); start any other game afterwards and your Hard and All Elites are back. {tags:vr,flatscreen,enemies} {test:tutorial_skill}
+Flat-screen or VR: in the tutorial's bullet time lesson, the panel says the meter recharges by damaging enemies (not by itself). {tags:vr,flatscreen} {test:tutorial_skill}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install

@@ -63,6 +63,9 @@ struct WatchedFloat
     int mask; // the bits indexed: those only QuakeC writes
     // Indexed as one bit, "not 0" (the engine's own loops: nextNonzero), instead of its bits; findflags() on it walks.
     bool nonzero{false};
+    // A string field (nonzero only): "not 0" is its string_t's (an int: read as a float, a small one is a denormal that
+    // a flush-to-zero CPU reads as 0).
+    bool text{false};
 };
 
 // The float fields findflags() steps through by the index. .flags: not the bits the engine sets in C (sv_phys.c,
@@ -91,6 +94,7 @@ constexpr WatchedFloat watchedFloats[] = {
     {"vr_hum_look", 1, true},
     {"vr_wp_state", 1, true},
     {"vr_stick_kind", 1, true},           // the thrown blades stuck in things (vr_axestick.cpp serverFrame; setStickKind)
+    {"vr_rigseq", 1, true, true},         // the Rig Studio sequences QuakeC asks for (a string; vr_rigseq.cpp serverFrame)
 };
 constexpr int maxFloats = static_cast<int>(sizeof(watchedFloats) / sizeof(watchedFloats[0]));
 using Mask = za::U32; // a pending mask: bit 0 for .classname, 2 << i for watchedFloats[i], physMask
@@ -180,6 +184,7 @@ struct Watch
     int floatField[maxFloats]{};          // [numFloats] the field's offset
     int floatMask[maxFloats]{};           // [numFloats] its bits indexed
     bool floatNonzero[maxFloats]{};       // [numFloats] indexed as "not 0" (bit 0; WatchedFloat::nonzero)
+    bool floatText[maxFloats]{};          // [numFloats] a string field: its string_t not 0 (WatchedFloat::text)
     int nextthink2{-1};                   // .nextthink2's offset (-1: the progs have none)
     za::I64 queries{0}, rebuilds{0}, touches{0};
     za::I64 physFrames{0}, physVisits{0}, physWalked{0}; // SV_Physics's loops through physActive, edicts visited, walks
@@ -315,8 +320,16 @@ void readClassname(EdictIndex& ix, int e, const edict_t* ed)
 
 void readFloat(EdictIndex& ix, int i, int e, const edict_t* ed)
 {
-    const float value = ed->free ? 0.f : fieldFloat(ed, watch.floatField[i]);
-    const int now = watch.floatNonzero[i] ? (value != 0.f ? 1 : 0) : (static_cast<int>(value) & watch.floatMask[i]);
+    int now;
+    if(watch.floatText[i])
+    {
+        now = !ed->free && fieldInt(ed, watch.floatField[i]) != 0 ? 1 : 0;
+    }
+    else
+    {
+        const float value = ed->free ? 0.f : fieldFloat(ed, watch.floatField[i]);
+        now = watch.floatNonzero[i] ? (value != 0.f ? 1 : 0) : (static_cast<int>(value) & watch.floatMask[i]);
+    }
     int& listed = ix.floatValue[static_cast<za::SizeT>(i) * ix.maxEdicts + e];
     int changed = listed ^ now;
     while(changed)
@@ -479,7 +492,7 @@ void VR_EdictIndex_ProgsLoaded()
                 break;
             }
         }
-        if(!def || (def->type & ~DEF_SAVEGLOBAL) != ev_float)
+        if(!def || (def->type & ~DEF_SAVEGLOBAL) != (w.text ? ev_string : ev_float))
         {
             continue;
         }
@@ -487,6 +500,7 @@ void VR_EdictIndex_ProgsLoaded()
         watch.floatField[n] = ofs;
         watch.floatMask[n] = w.mask;
         watch.floatNonzero[n] = w.nonzero;
+        watch.floatText[n] = w.text;
         n++;
     }
     watch.numFloats = n;
@@ -1023,10 +1037,11 @@ int nextNonzero(int from, int field)
             return found < end ? found : 0;
         }
     }
+    const bool text = i >= 0 && watch.floatText[i];
     for(int e = from + 1; e < qcvm->num_edicts; e++)
     {
         const edict_t* ed = EDICT_NUM(e);
-        if(!ed->free && fieldFloat(ed, field) != 0.f)
+        if(!ed->free && (text ? fieldInt(ed, field) != 0 : fieldFloat(ed, field) != 0.f))
         {
             return e;
         }

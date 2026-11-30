@@ -290,6 +290,14 @@ struct State
 };
 State state;
 
+// The tutorial's game (newGame): the skill to put back when it is left.
+struct Tutorial
+{
+    bool on{false};
+    int skill{0};
+};
+Tutorial tutorial; // seat-shared: the one game's run setup, as `state`
+
 // A new run seed (1..0xFFFF, exact in QC's floats): sv_random_seed's when a test fixes it, else the clock's (not
 // rand()'s: the C library's sequence starts the same each launch).
 [[nodiscard]] int newSeed()
@@ -1005,6 +1013,7 @@ int restoreStartValues()
 void startWith(int (*value)(int), bool mapNow)
 {
     scenario::endBeforeRun(); // (a test scene's settings put back first, never over the run's: presetlate)
+    tutorial.on = false; // (a Start after the tutorial: its own skill and values)
     int values[registryCount];
     for(int i = 0; i < registryCount; i++)
     {
@@ -1040,8 +1049,51 @@ void startArena()
     startWith(arenaValue, true); // (the picks untouched: the next run's Start sets its own again)
 }
 
-void newGame()
+// The tutorial (vrtutorial) plays on Easy with the basic run setup (every mutator at its default: no elites, no
+// modifiers), whatever the Run Setup's picks and the last skill are: the picks themselves are never touched, and the
+// mutators and the skill are put back when another map begins (beforeMapLoad).
+bool isTutorial(const char* map)
 {
+    return map && (!q_strcasecmp(map, "vrtutorial") || !q_strcasecmp(map, "vrtutorial.bsp"));
+}
+
+void setMutatorsTo(bool basic)
+{
+    for(int i = 0; i < registryCount; i++)
+    {
+        const Mutator& m = registry[i];
+        if(!m.apply)
+        {
+            setActive(i, basic ? m.def : pickValue(i));
+        }
+    }
+}
+
+void newGame(const char* map)
+{
+    if(isTutorial(map))
+    {
+        if(!tutorial.on)
+        {
+            tutorial.skill = cvarInt(skill);
+        }
+        tutorial.on = true;
+        setMutatorsTo(true);
+        Cvar_SetValueQuick(&skill, 0.f);
+        Con_Printf("Run setup: the tutorial: Easy, the basic run setup (the picks untouched)\n");
+        return;
+    }
+    if(tutorial.on)
+    {
+        // A `map` out of the tutorial: his skill back before the server reads it (the mutators: set below; a
+        // changelevel out of it: beforeMapLoad).
+        tutorial.on = false;
+        if(!state.runSet)
+        {
+            Cvar_SetValueQuick(&skill, static_cast<float>(tutorial.skill));
+        }
+        Con_Printf("Run setup: left the tutorial: skill %d, the Run Setup's picks back\n", tutorial.skill);
+    }
     // Begun by the Run Setup's Start (or the hub's end of a run, `vr_run <id> <value>`): as set.
     if(state.runSet)
     {
@@ -1073,6 +1125,20 @@ void newGame()
 
 void beforeMapLoad(bool loadingSave)
 {
+    if(tutorial.on && !isTutorial(sv.name))
+    {
+        // Left the tutorial: the picks' mutators and the skill as they were (a loaded save has its own skill).
+        tutorial.on = false;
+        if(!state.runSet)
+        {
+            setMutatorsTo(false); // (a Start's own values, set since, stay)
+        }
+        if(!loadingSave && !state.runSet)
+        {
+            Cvar_SetValueQuick(&skill, static_cast<float>(tutorial.skill));
+        }
+        Con_Printf("Run setup: left the tutorial: skill %d, the Run Setup's picks back\n", tutorial.skill);
+    }
     if(!loadingSave && vr_run_seed.value <= 0.f)
     {
         Cvar_SetValueQuick(&vr_run_seed, static_cast<float>(newSeed()));
@@ -1348,9 +1414,9 @@ void init()
 } // namespace qvr::runsetup
 
 // Host_Map_f: a new game (runsetup::newGame: the run's choices, never the last run's).
-extern "C" void VR_RunNewGame()
+extern "C" void VR_RunNewGame(const char* map)
 {
-    qvr::runsetup::newGame();
+    qvr::runsetup::newGame(map);
 }
 
 // Ironman (vr_run_ironman): saving refused (host_cmd.c's save: every save, quick and auto too), the autosaves not tried
