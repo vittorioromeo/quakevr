@@ -1394,6 +1394,18 @@ constexpr int pageListOfs = 12;
     return pageTitleDrawn() ? pageTitleTop(top) + 8 : pageTitleTop(top);
 }
 
+// The settings pages' scrollbar's left (menu x; its thumb 8 across from there, its box 12): at the VR menu style's content
+// column's right edge, just inside its border (menulayout4, his item 3: it was over long values), else right of the
+// values (Ironwail's midPos + 188), on the canvas.
+[[nodiscard]] int scrollbarSpot()
+{
+    if(float x0, x1, y0, y1; menuui::contentColumn(x0, x1, y0, y1))
+    {
+        return static_cast<int>(za::floor(x1)) - 12;
+    }
+    return q_min(midPos + 188, static_cast<int>(glcanvas.right) - 16);
+}
+
 constexpr int helpMinLines = 4;     // the help's box: four lines at least (Search's and the Map Library's)
 constexpr int helpMaxLines = 7;     // and at most; a longer help turns pages in it (drawHelp)
 
@@ -2870,7 +2882,7 @@ void mapsEdges(float& left, float& right)
     {
         return 12.f + 440.f; // (Search's)
     }
-    return za::fmax(static_cast<float>(midPos + 200), static_cast<float>((320 + 8 * helpColumns()) / 2 + 5));
+    return za::fmax(static_cast<float>(scrollbarSpot() + 12), static_cast<float>((320 + 8 * helpColumns()) / 2 + 5));
 }
 
 [[nodiscard]] Layout layout()
@@ -2890,7 +2902,7 @@ void mapsEdges(float& left, float& right)
     // (Under the page's name, at the top: menulayout3, his item 22, no vanilla "OPTIONS" plaque over it.)
     int listTop = menuui::toolbarBeside() ? top + pageListOfs : q_max(top + pageListOfs, static_cast<int>(za::ceil(menuui::toolbarBottom())) + 2);
     const auto build = PageRef::at(ui().page);
-    const float right = build == pageMaps ? pageRight(build) : build == pageSearch ? 12.f + 440.f : midPos + 200.f;
+    const float right = build == pageMaps ? pageRight(build) : build == pageSearch ? 12.f + 440.f : static_cast<float>(scrollbarSpot() + 12);
     listTop = q_max(listTop, static_cast<int>(za::ceil(menuui::statusBottom(right))) + 2);
     listTop = q_max(listTop, pageTitleBottom(top));
     return {top, listTop, bottom - 4 - 8 * helpBoxLines(), bottom};
@@ -7388,7 +7400,7 @@ extern "C" void VR_Menu_Draw()
 
     if(int y, height; scrollbar(list, y, height))
     {
-        ui().scrollbarX = q_min(midPos + 188, static_cast<int>(glcanvas.right) - 16);
+        ui().scrollbarX = scrollbarSpot(); // (the column's right edge: menulayout4)
         // Hovered (the laser or the mouse in its column, as a click takes it) or dragged: it looks so (VR_MenuDrawTextBox).
         const int trackBottom = l.listTop + 8 * trackRows(list);
         const bool hovered = onScrollColumn(m_mousex) && m_mousey >= l.listTop && m_mousey < trackBottom;

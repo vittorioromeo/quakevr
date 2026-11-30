@@ -2818,7 +2818,7 @@ float pageContentRightBelow(float y)
     float right = -1e9f;
     if(y < static_cast<float>(help ? l.helpTop - 4 : l.bottom - 8))
     {
-        right = static_cast<float>(midPos + 200);
+        right = static_cast<float>(scrollbarSpot() + 12);
     }
     // The filter panel right of the scrollbar (vr_menu_filter.inc).
     if(const FilterLayout f = filterLayout(); f.shown && y >= f.top && y <= f.bottom)
@@ -3197,6 +3197,12 @@ void qvr::menu::quickMenuTest_f()
         check(thumb.drawn && za::fabs(thumb.x1 - thumb.x0 - 8.f) < 0.01f, "the thumb drawn 8 wide");
         check(thumb.top >= trackTop - 0.01f && thumb.bottom <= trackBottom + 0.01f, "the thumb inside its track");
         check(thumb.top > status, "the thumb below the status box");
+        if(float cx0, cx1, cy0, cy1; menuui::contentColumn(cx0, cx1, cy0, cy1))
+        {
+            // (menulayout4, his item 3: at the column's right edge, clear of the rows' values.)
+            check(thumb.x1 <= cx1 - 2.f && thumb.x1 >= cx1 - 8.f && thumb.x0 > static_cast<float>(midPos + 188),
+                va("the thumb at the content column's right edge (x %.1f-%.1f, the column to %.1f)", thumb.x0, thumb.x1, cx1));
+        }
         check(thumb.state == 0, "the thumb as it is with the mouse away");
         Cbuf_AddText(va("vr_mock_mouse %d %d\nwait\nwait\nvr_menu_quick_test hover\n", ui().scrollbarX + 4,
             static_cast<int>(trackTop) + barY + 4));
