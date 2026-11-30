@@ -165,10 +165,13 @@ def take_to_holster(hand, cls, holster=3, hover=20, onto=0, tries=1, lift=0):
         w(30)
 
 
-def take_spinning(hand, cls, holster, onto=7, rounds=3):
-    """A floating pickup that spins (a key): the hand held on it and the grip pressed again and again (a press takes
-    what the fist touches within 0.2 s of it: VR_CARRY_GRIP_WINDOW; the thin card's turn has to come round to the
-    fist), then brought to a holster (collected if held). `rounds` times."""
+def take_spinning(hand, cls, holster, onto=7, rounds=6):
+    """A floating pickup that spins (a key), or one knocked off its float lying on the floor: each round one take,
+    held: the hand over it, the grip pressed, the hand onto it (a press takes what the fist touches within 0.2 s of it:
+    VR_CARRY_GRIP_WINDOW), then brought to a holster (collected if held). `rounds` times; once it is collected, the
+    rounds after find none (the hand stays put, nothing in it). (Before 2026-12-01 a round pressed 12 times, letting
+    go between presses: a press that took the card let it fall again, and the hand re-aimed at it pushed it to the
+    floor: the key gate failed.)"""
     for r in range(rounds):
         if r:   # (a card knocked off its float lies on the floor: a hand reaching for it slantwise stops on the floor)
             c("vr_mock_walk_to nearest %s 44" % cls)   # (not over it: a touch by the body is not a hand's)
@@ -178,24 +181,11 @@ def take_spinning(hand, cls, holster, onto=7, rounds=3):
         c(LEAN if not r else CROUCH)   # (crouched, not leant: a lean takes the body along, onto it)
         w(10)
         for _ in range(2):
-            c("vr_mock_hand_to %s nearest %s %d" % (hand, cls, onto + 20))
+            c("vr_mock_hand_to %s nearest %s %d" % (hand, cls, onto + 12))
             w(4)
-        for _ in range(2):
-            c("vr_mock_hand_to %s nearest %s %d" % (hand, cls, onto))
-            w(4)
-        for _ in range(12):
-            if r:   # (lying still, it is touched only as the hand comes onto it: the grip pressed just before)
-                c("vr_mock_hand_to %s nearest %s %d" % (hand, cls, onto + 12))
-                w(4)
-            c("+grab%s" % hand, "vr_mock_button %s grip 1" % hand)
-            if r:
-                c("vr_mock_hand_to %s nearest %s %d" % (hand, cls, onto))
-            w(12)
-            c("-grab%s" % hand, "vr_mock_button %s grip 0" % hand)
-            w(2)
-            c("vr_mock_hand_to %s nearest %s %d" % (hand, cls, onto))   # (nothing taken: still over it)
-            w(2)
         c("+grab%s" % hand, "vr_mock_button %s grip 1" % hand)
+        for _ in range(3):   # (onto it within the press's window, a few units a frame: not a swat)
+            c("vr_mock_hand_to %s nearest %s %d" % (hand, cls, onto + 8 - 4 * _), "wait")
         w(12)
         c(STAND)
         w(10)
@@ -361,6 +351,19 @@ def g6_heal():
 
 
 PUNCH = None   # the punch play's path (made by script())
+PUNCH_LOW = None   # the crouched punch's (the keycard crate)
+
+
+def punch_crate(n):
+    """Room 6's keycard crate punched `n` times, crouched (PUNCH_LOW), walked up to again before each punch (the light
+    crate slides off a blow); once it is broken (none within 200) only the punches into the air."""
+    for _ in range(n):
+        c("vr_mock_walk_to nearest vr_crate 38 200")
+        w(50)
+        c("vr_mock_walk_to off", "vr_mock_turn_to 0")
+        w(20)
+        c('vr_mock_play "%s"' % PUNCH_LOW)
+        w(110)
 
 
 def g7_melee_key():
@@ -369,13 +372,14 @@ def g7_melee_key():
     c("vr_mock_turn_to 0")
     w(40)
     c("+grabmain", "vr_mock_fingers main 1 1", "vr_mock_button main grip 1")
-    for _ in range(14):
-        c('vr_mock_play "%s"' % PUNCH)
-        w(150)
+    punch_crate(14)
     c("-grabmain", "vr_mock_fingers main 0 0", "vr_mock_button main grip 0", "vr_mock_hand main")
     w(30)
     mark("key", "find")
-    walk(5192, 1340, 6, 100)   # by where the crate stood (the card lies there; not standing in its box)
+    # by where the crate broke (the card lies there; not standing in its box)
+    c("vr_mock_walk_to nearest item_key1 24 200")
+    w(100)
+    c("vr_mock_walk_to off")
     take_spinning("main", "item_key1", 3)
     walk(5216, 1180, 8, 200)
     walk(5216, 1100, 8, 120)
@@ -818,12 +822,12 @@ def sl_key_after_death():
     c("vr_mock_turn_to 0")
     w(40)
     fist(True)
-    for _ in range(14):
-        c('vr_mock_play "%s"' % PUNCH)
-        w(150)
+    punch_crate(14)
     fist(False)
     w(30)
-    walk(5192, 1340, 6, 100)
+    c("vr_mock_walk_to nearest item_key1 24 200")
+    w(100)
+    c("vr_mock_walk_to off")
     take_spinning("main", "item_key1", 3)
     mark("sl_key", "kill")
     c("kill")
@@ -965,6 +969,15 @@ def script(args):
                     "--distance", "0.95", "--mock", "--out", plays, "--name", "punch"], check=True,
                    capture_output=True)
     PUNCH = plays + "/" + [f for f in sorted(os.listdir(plays)) if f.startswith("punch") and f.endswith(".mock")][-1]
+    # the keycard crate's punch: crouched (the head at 1.0 m, the fist at 0.8): the crate is the small one since tutmap
+    # (32 high), and the standing punch (the fist 44 over the floor) goes over its top
+    global PUNCH_LOW
+    low = plays + "/low"
+    os.makedirs(low, exist_ok=True)
+    subprocess.run([sys.executable, os.path.join(ROOT, "Misc", "quakevr", "motion_synth.py"), "punch_straight",
+                    "--distance", "0.95", "--eye-height", "1.0", "--mock", "--out", low, "--name", "punch"], check=True,
+                   capture_output=True)
+    PUNCH_LOW = low + "/" + [f for f in sorted(os.listdir(low)) if f.startswith("punch") and f.endswith(".mock")][-1]
     global THROW, END_PLAY
     END_PLAY = plays + "/end.txt"
     with open(END_PLAY, "w", newline="\n") as f:
