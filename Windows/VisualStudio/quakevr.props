@@ -2091,6 +2091,7 @@
       ..\..\Quake\game\vr_embed_test.cpp;
       ..\..\Quake\game\vr_embeddual_test.cpp;
       ..\..\Quake\game\vr_embedfire_test.cpp;
+      ..\..\Quake\game\vr_embedghost_test.cpp;
       ..\..\Quake\game\vr_embedhold.cpp;
       ..\..\Quake\game\vr_enemyguns.cpp;
       ..\..\Quake\game\vr_enemyshove.cpp;
@@ -2952,6 +2953,7 @@
       ..\..\Quake\game\gview\vr_embed_test.h;
       ..\..\Quake\game\gview\vr_embeddual_test.h;
       ..\..\Quake\game\gview\vr_embedfire_test.h;
+      ..\..\Quake\game\gview\vr_embedghost_test.h;
       ..\..\Quake\game\gview\vr_embedhold.h;
       ..\..\Quake\game\gview\vr_enemyguns.h;
       ..\..\Quake\game\gview\vr_enemyshove.h;
