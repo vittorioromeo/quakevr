@@ -21,6 +21,9 @@ Flat-screen or VR: The shortcut sidebar has no Main Menu button; Search sits in 
 Flat-screen or VR: Voice Chat is on Options itself, right below "HUD, Haptics and Sound" (no longer inside that page). {tags:vr,flatscreen,multiplayer,menus} {test:hub_start}
 Flat-screen or VR: load one of your saves from before today's build and play on a minute: everything is where you left it (weapons, ammo, enemies), and a new save of it loads too. {tags:vr,flatscreen} {test:hub_start}
 Flat-screen or VR: in Arcane Dimensions and in Dwell, start a map and watch the monsters' idle and walk loops: no stutter at a loop's end (the progs loops now come from the game code). {tags:vr,flatscreen,mods,enemies} {test:dwell_monsters}
+Local co-op with a flat-screen player (Debug > Reports "Local Co-op: Flat-Screen Player" on): the desk player walks over a weapon and takes it, switches weapons with the holster menu (mouse wheel button), fires with the left mouse button and reloads with R, all in his own view on the window, while your headset play is unaffected. {tags:vr,flatscreen,splitscreen,weapons} {test:mp_coop_flatseat}
+Local co-op with a flat-screen player: his Escape opens his own menu on the window (not in your headset) and the game keeps running for you, you can still walk and shoot; Escape again shuts it. His console key opens the console in his view only. {tags:vr,flatscreen,splitscreen} {test:mp_coop_flatseat}
+Local co-op with a flat-screen player: his menu's Quit asks "Leave the game, player 2?" and takes him out; he does not join again until the Debug toggle is turned on again. {tags:vr,flatscreen,splitscreen} {test:mp_coop_flatseat}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
