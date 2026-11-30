@@ -12123,3 +12123,21 @@ specifically, and ensure that these subsection headers are horizonally centered 
 - Each world panel now keeps its own rows' middle (worldCentres) and is redrawn once when it moved, so the first frame is centred too (the
   one shared value was the previously drawn panel's). lookScale/title layout test the shown instance, not only the drawn one.
 - Tests: vr_worldui_panels_test 20/0. Normal menus unchanged.
+## questopt5-15: the world shader's live decal walk only on the faces a mark reaches (branch agent/questopt5-15, 2026-11-30)
+
+- **What**: the world's vertex shader reads a bit a vertex (`DecalReach`, binding 12, by gl_VertexID: the cull's and the
+  array twins' indices are the brush buffer's own) and clears `out_retro.w` on the world's faces no live mark can reach,
+  so CarveAt and DecalsAt (the hash and the bucket's two dependent reads on every world pixel once any mark is live) run
+  only where a mark may show. Same picture: a face is reached when the shader's own tests could pass there (its normal
+  within 63 degrees of the mark's, the mark's middle within n.w + 1 of its plane, its box over the mark's rectangle or
+  crater widened by the parallax's shift); everything not the world's own faces (the boxes made in the game) walks.
+- **CPU**: each mark's faces are found once (a BSP walk with its box along its axes; `Decal::reach`, kept with the
+  ring's slot buffers) and the bits made from them at each grid (`worldReachBuild`, from buildWorld).
+- **Quest** (QUEST_OPTIMISATIONS.md "The live marks' walk only on the faces a mark reaches"): ad_magna all woken
+  1.5 ms GPU saved (1.1-1.8, 4 launches); ad_sepulcher CPU-bound, its GPU A/B noise (median +1.5). "decal reach" 0.09
+  ms a frame.
+- **Measure bits** (`r_perf_off`, off by default): 33554432 every face walks (as before), 67108864 none (marks gone).
+  `vr_decal_count` prints "world decal reach: N of M world faces walk the marks".
+- Files: Quake/vr/vr_decals.cpp, vr_glsl_world.h (QVR_WORLD_VS_DECALREACH), gl_shaders.h, gl_rmain.c (the bits' text).
+- Tests: decal_stack_test PASS, permdecal_test PASS; PC exactness (scratch/q15/q15_pc.sh, q15_diff.py): see the ledger.
+- Not done: the Box3D threads threshold A/B on the Quest (brief item 3).
