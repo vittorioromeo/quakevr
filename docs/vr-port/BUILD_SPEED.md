@@ -830,3 +830,33 @@ SDL_opengl.h to the GL files; vr_engine.hpp (glm 84 ms + quakedef.h); the game h
 - Next: the widely included VR headers (vr_backend.hpp, vr_seat.hpp, vr_cvars.hpp, vr_main.hpp, vr_mem.hpp): forward
   declarations and opaque types instead of engine headers and glm in their interfaces, then re-run replace_vr_engine's
   `--transitive` pass; glm (87 ms alone) out of headers that only pass vectors; then the game headers (vmimage shipped).
+
+**includes-4** (the game headers: game_funcs.h split by group, game_rt.h without quakedef.h, progs.h without SDL):
+- `game_funcs.h` (24,844 functions and 24,826 table thunks, ~81 ms a parse) is split into 123 `Quake/game/decls/<group>.h`:
+  a group is a file-name prefix (`decls/ad_mon_golem.h`, `decls/vr_mg3.h`, `decls/copper_cu_m.h`; the small ones pooled
+  in their parent: `decls/vr.h`, `decls/base.h`), split until a group declares <= 1500 functions, siblings under 150
+  pooled. Each game file includes the decls headers of the qc::/qct:: names it uses (its own group first);
+  `game_funcs.h` includes them all (game_table.cpp only). game_unity.py's unity file includes the union of its members'
+  decls headers: a group parses ~25% of the declarations it did. A declaration edit now recompiles its users only.
+  (The one-off splitter was scratch-only: its input, the old game_funcs.h, is gone; CODE_STYLE.md says where a new
+  function's declaration goes.)
+- `game_rt.h` includes `progs.h` + `server.h` (the VM, edicts, builtins, `sv.state`) instead of quakedef.h (86 ms);
+  two game files that call `Con_Printf`/`Cbuf_AddText` include console.h/cmd.h.
+- `savedata_t` (its `SDL_atomic_t`) moves from progs.h to `savedata.h` (host_cmd.c, pr_edict.c, quakedef.h include it):
+  progs.h and its ~600 includers no longer parse SDL_atomic.h/SDL_stdinc.h (~13 ms each).
+- obj_compare (--old-tree --align-lines): 35 + 51 + 18 sampled files, all byte-identical.
+- What is left in a game file's headers (header_cost, quiet-ish): game_rt.h ~88 ms (progs.h 60: common.h -> q_stdinc.h's
+  C library 30, protocol.h -> mathlib.h's emmintrin.h 9, glm/vec3.hpp 15), game_globals.h ~42 ms (one struct of every
+  global: G->name needs it whole; splitting means changing the accesses), decls ~10 ms, game_fields.h ~5 ms.
+
+| full rebuild (his path, profile_build.sh, QVR_NO_POOL=1) | wall | load | compile CPU-s | game frontend | game_rt.h | game_funcs.h / decls | game_globals.h |
+|---|---|---|---|---|---|---|---|
+| before (next c379473ce) | 82.3 s | 54% | 780 | 76.6 | 22.7 s | 16.6 s | 8.6 s |
+| after (2e5bc6ef8) | 63.4 s | 70% | 849 | 68.0 | 18.2 s | 5.1 s | 10.2 s |
+
+Other workers built throughout: the second run's load was higher (engine-vr's frontend 137 -> 162 CPU-s, game_globals.h,
+unchanged, 8.6 -> 10.2 s: ~+19%). Scaled by that, the game frontend is 76.6 -> ~57 CPU-s, game_rt.h 22.7 -> ~15 s,
+game_funcs.h 16.6 -> ~4.3 s (decls).
+- Next (includes-5): the VR side (vr_seat.hpp's client.h/render.h/keys.h: the seat structs it embeds by value need
+  small headers of their own, e.g. a `client_seat.h`; vr_cvars.hpp: 54 ms x 418, its ~5000 externs and q_stdinc.h;
+  vr_backend.hpp's glm: Pose/quat members, the minimal glm headers save only 121 -> 93 ms), then `--transitive` again.

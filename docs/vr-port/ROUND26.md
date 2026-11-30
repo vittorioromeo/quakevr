@@ -10468,3 +10468,17 @@ Each case run with run_baseline (`--slow --only`, QVR_NO_POOL=1) before and afte
   (stalepose forearm shots), agrunt_231 (AD adpose reach short on rows 5), agrunt_232 (enforcer's dazzle hand 14.6 from
   its eyes, limit 14; the dual case's left hand 7.6 but another condition fails: its message is cut in the log),
   ragdoll_ragtest (ledge: ragact not begun in 4 s on monster_army 73).
+
+## Include untangling, phase 4: game_funcs.h split into decls/<group>.h, game_rt.h without quakedef.h (branch agent/includes-4, 2026-11-30)
+
+- The game code's function declarations are split by file group: `Quake/game/decls/<group>.h` (123 headers); each game
+  file includes only the groups it calls into (its own first); `game_funcs.h` is the umbrella for game_table.cpp.
+  A new function's declaration goes in its file's group (CODE_STYLE.md, "Game code: globals, fields and functions").
+  `Misc/quakevr/game_unity.py`: a unity group includes its members' decls headers (any `decls/*.h` keeps a file in a group).
+- `game_rt.h` includes progs.h + server.h, not quakedef.h; `savedata_t` moved to `Quake/savedata.h` (SDL_atomic.h out of
+  progs.h). vr_weaponinst.cpp / weaponident_test.cpp include console.h / cmd.h.
+- Measured (BUILD_SPEED.md, "includes-4"): game frontend 76.6 -> 68.0 CPU-s raw at higher load (~57 load-scaled);
+  game_funcs.h 16.6 s -> decls 5.1 s; game_rt.h 22.7 -> 18.2 s.
+- Tests: none (his words: build only). obj_compare: 104 sampled objects byte-identical. Kit build (ccache, no PCH) built;
+  his path profiled; Android native build: see the report.
+- Not done (includes-5): vr_seat.hpp / vr_cvars.hpp / vr_backend.hpp / vr_main.hpp (BUILD_SPEED.md "Next").
