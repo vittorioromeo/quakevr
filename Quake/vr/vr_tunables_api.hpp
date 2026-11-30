@@ -12,6 +12,8 @@ extern "C" {
 #include "cvar.h"
 }
 
+#include "vr_tunable_type.hpp"
+
 namespace qvr
 {
 
@@ -27,48 +29,7 @@ namespace qvr
 // The QC reads them by name in both (cvar(), cvar_hmake: tunableFind's stand-in cvars), so progs.dat is the same; an
 // old config's line for one is ignored. New defaults: Misc/quakevr/tune_promote.py writes a tunables.cfg's values
 // into vr_tunables.inc (a source edit, on a worker's tree; the game never writes sources).
-struct Tunable
-{
-    const char* name;
-    const char* string;
-    float value;
-};
-
-// Q_atof's value of a decimal default, at compile time (its digits, then one division by 10 a decimal; the same float).
-[[nodiscard]] constexpr float tunableValue(const char* s)
-{
-    double val = 0.0;
-    double sign = 1.0;
-    if(*s == '-')
-    {
-        sign = -1.0;
-        ++s;
-    }
-    int decimal = -1;
-    int total = 0;
-    for(;; ++s)
-    {
-        if(*s == '.')
-        {
-            decimal = total;
-            continue;
-        }
-        if(*s < '0' || *s > '9')
-        {
-            break;
-        }
-        val = val * 10 + (*s - '0');
-        ++total;
-    }
-    if(decimal != -1)
-    {
-        for(; total > decimal; --total)
-        {
-            val /= 10;
-        }
-    }
-    return static_cast<float>(val * sign);
-}
+// Their type, Tunable, and tunableValue: vr_tunable_type.hpp; their names by area: tunables/vr_tunables_<area>.hpp.
 
 // A tuning constant's stand-in cvar by name (not registered: the console and the config never see it), for the QC's
 // cvar() and cvar_hmake (its string and value are the constant's now); nullptr for any other name.

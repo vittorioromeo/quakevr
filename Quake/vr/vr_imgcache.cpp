@@ -13,7 +13,7 @@
 // cache holds more than vr_image_cache_mb (0: none kept). Main thread only (Image_LoadImage allocates on the hunk).
 
 #include "vr_imgcache.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_misc_i.hpp"
 #include "sys.h"
 #include "cmd.h"
 #include "console.h"

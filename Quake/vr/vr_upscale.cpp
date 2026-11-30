@@ -26,7 +26,7 @@
 #include "vr_backend.hpp"
 #include "cvars/vr_cvars_flat.hpp"
 #include "cvars/vr_cvars_misc_u.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_misc_u.hpp"
 #include "vr_main.hpp"
 
 #include "nis/NIS_Config.h"

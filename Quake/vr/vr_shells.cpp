@@ -45,7 +45,7 @@
 #include "cvars/vr_cvars_revolver.hpp"
 #include "cvars/vr_cvars_snd.hpp"
 #include "cvars/vr_cvars_water.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_misc_s.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_flatreload.hpp"
 #include "vr_flick.hpp"

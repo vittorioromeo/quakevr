@@ -1133,6 +1133,7 @@
       ..\..\Quake\vr\vr_touch.hpp;
       ..\..\Quake\vr\vr_trace.hpp;
       ..\..\Quake\vr\vr_tracy.h;
+      ..\..\Quake\vr\vr_tunable_type.hpp;
       ..\..\Quake\vr\vr_tunables.hpp;
       ..\..\Quake\vr\vr_tunables_api.hpp;
       ..\..\Quake\vr\vr_twohand.hpp;
@@ -2441,8 +2442,8 @@
       ..\..\Quake\game\decls\vr_util.h;
       ..\..\Quake\game\decls\vr_wpnholster.h;
       ..\..\Quake\game\decls\weapons.h;
-      ..\..\Quake\game\game_fields.h;
       ..\..\Quake\game\game_ent.h;
+      ..\..\Quake\game\game_fields.h;
       ..\..\Quake\game\game_frames.h;
       ..\..\Quake\game\game_funcs.h;
       ..\..\Quake\game\game_globals.h;

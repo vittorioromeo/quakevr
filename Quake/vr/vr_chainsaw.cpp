@@ -36,7 +36,7 @@
 #include "vr_coil.hpp"
 #include "cvars/vr_cvars_debug.hpp"
 #include "cvars/vr_cvars_misc_c.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_chainsaw.hpp"
 #include "vr_flashlight.hpp"
 #include "vr_gfx.hpp"
 #include "vr_grip.hpp"

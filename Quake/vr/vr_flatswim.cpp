@@ -61,7 +61,7 @@
 #include "vr_progs.hpp"
 #include "vr_seat.hpp"
 #include "vr_trace.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_flat.hpp"
 #include "vr_twohand.hpp"
 
 #include "Zancle/Math/Abs.hpp"

@@ -19,7 +19,7 @@
 #include "vr_avatar_internal.hpp"
 #include "cvars/vr_cvars_body.hpp"
 #include "cvars/vr_cvars_prone.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_flat.hpp"
 #include <glm/vec3.hpp>
 #include <glm/mat3x3.hpp>
 #include <glm/geometric.hpp>

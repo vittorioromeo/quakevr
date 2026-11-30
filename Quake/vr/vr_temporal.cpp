@@ -32,7 +32,7 @@
 #include "cvars/vr_cvars_flat.hpp"
 #include "cvars/vr_cvars_misc_s.hpp"
 #include "cvars/vr_cvars_misc_t.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_misc_t.hpp"
 #include "common.h"
 #include "mathlib.h"
 #include "cvar.h"

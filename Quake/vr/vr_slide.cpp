@@ -33,7 +33,7 @@
 #include "vr_progs.hpp"
 #include "vr_slidesound.hpp"
 #include "vr_testkit.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_flat.hpp"
 #include "vr_units.hpp"
 
 #include "Zancle/Base/SizeT.hpp"

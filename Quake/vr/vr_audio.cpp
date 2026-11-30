@@ -75,7 +75,7 @@
 #include "cvars/vr_cvars_misc_p.hpp"
 #include "cvars/vr_cvars_misc_t.hpp"
 #include "cvars/vr_cvars_snd.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_misc_s.hpp"
 #include "vr_hands.hpp"
 #include "vr_jobs.hpp"
 #include "vr_main.hpp"

@@ -12,7 +12,7 @@
 #include "vr_avatar_internal.hpp"
 #include "vr_body.hpp"
 #include "cvars/vr_cvars_prone.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_flat.hpp"
 #include "q_limits.h"
 #include "common.h"
 #include "cmd.h"

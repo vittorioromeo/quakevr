@@ -26,7 +26,7 @@
 #include "vr_body.hpp"
 #include "cvars/vr_cvars_body.hpp"
 #include "cvars/vr_cvars_debug.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_misc_h.hpp"
 #include "vr_flashlight.hpp"
 #include "vr_flatprocreload.hpp"
 #include "vr_gadget.hpp"

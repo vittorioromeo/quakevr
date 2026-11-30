@@ -32,7 +32,7 @@
 #include "cvars/vr_cvars_agrunt.hpp"
 #include "cvars/vr_cvars_misc_a.hpp"
 #include "cvars/vr_cvars_misc_p.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_misc_p.hpp"
 #include "vr_files.hpp"
 #include "vr_hands.hpp"
 #include "vr_holstersetup.hpp"

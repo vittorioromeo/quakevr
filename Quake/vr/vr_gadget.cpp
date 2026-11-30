@@ -62,7 +62,7 @@
 #include "vr_backend.hpp"
 #include "vr_ad.hpp"
 #include "vr_cvars.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_bullettime.hpp"
 #include "vr_lighting.hpp"
 #include "vr_main.hpp"
 #include "vr_mem.hpp"

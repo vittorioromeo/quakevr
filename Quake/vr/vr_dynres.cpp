@@ -17,7 +17,7 @@
 #include "vr_profile.hpp"
 #include "vr_spacewarp.hpp"
 #include "vr_tracy.h"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_misc_m.hpp"
 #include "vr_api.h"
 
 #include "Zancle/Base/Strcmp.hpp"

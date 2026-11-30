@@ -53,7 +53,7 @@
 #include "cvars/vr_cvars_misc_s.hpp"
 #include "cvars/vr_cvars_misc_w.hpp"
 #include "vr_dlightmap.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_misc_g.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_held.hpp"
 #include "vr_shells.hpp"

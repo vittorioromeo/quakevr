@@ -1638,6 +1638,9 @@
     <ClCompile Include="..\..\Quake\game\game_defs.cpp">
       <Filter>Game</Filter>
     </ClCompile>
+    <ClInclude Include="..\..\Quake\game\game_ent.h">
+      <Filter>Game</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\Quake\game\game_fields.h">
       <Filter>Game</Filter>
     </ClInclude>
@@ -1654,9 +1657,6 @@
       <Filter>Game</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Quake\game\game_rt.h">
-      <Filter>Game</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\Quake\game\game_ent.h">
       <Filter>Game</Filter>
     </ClInclude>
     <ClCompile Include="..\..\Quake\game\game_table.cpp">
@@ -6193,6 +6193,9 @@
       <Filter>VR</Filter>
     </ClCompile>
     <ClInclude Include="..\..\Quake\vr\vr_tracy.h">
+      <Filter>VR</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\Quake\vr\vr_tunable_type.hpp">
       <Filter>VR</Filter>
     </ClInclude>
     <ClCompile Include="..\..\Quake\vr\vr_tunables.cpp">

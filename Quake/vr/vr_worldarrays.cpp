@@ -23,7 +23,7 @@
 #include "gl_model.h"
 #include "gl_texmgr.h"
 #include "glquake.h"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_misc_w.hpp"
 #include "vr_api.h"
 #include "vr_api_render.h"
 

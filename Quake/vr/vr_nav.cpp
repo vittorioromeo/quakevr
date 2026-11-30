@@ -44,7 +44,8 @@
 #include "vr_progs.hpp"
 #include "vr_testkit.hpp"
 #include "vr_trace.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_misc_s.hpp"
+#include "tunables/vr_tunables_nav.hpp"
 
 #include "DetourCommon.h"
 #include "DetourNavMesh.h"

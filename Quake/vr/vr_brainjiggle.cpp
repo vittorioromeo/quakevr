@@ -15,7 +15,7 @@
 #include "render.h"
 #include "client.h"
 #include "gl_model.h"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_smallgibs.hpp"
 #include "vr_mem.hpp"
 #include "vr_units.hpp"
 

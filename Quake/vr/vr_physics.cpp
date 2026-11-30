@@ -19,7 +19,11 @@
 #include "cvars/vr_cvars_misc_t.hpp"
 #include "cvars/vr_cvars_prop.hpp"
 #include "cvars/vr_cvars_weapon.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_agrunt.hpp"
+#include "tunables/vr_tunables_misc_c.hpp"
+#include "tunables/vr_tunables_misc_p.hpp"
+#include "tunables/vr_tunables_reload.hpp"
+#include "tunables/vr_tunables_weight.hpp"
 #include "vr_disarmhull.hpp"
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>

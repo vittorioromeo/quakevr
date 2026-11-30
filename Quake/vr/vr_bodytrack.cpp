@@ -16,7 +16,7 @@
 #include "vr_backend.hpp"
 #include "vr_bodycal.hpp"
 #include "vr_cvars.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_misc_b.hpp"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>

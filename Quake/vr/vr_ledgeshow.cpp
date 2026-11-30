@@ -3,7 +3,7 @@
 #include "vr_ledgeshow.hpp"
 
 #include "cvars/vr_cvars_knockdown.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_knockdown.hpp"
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
 #include <glm/trigonometric.hpp>

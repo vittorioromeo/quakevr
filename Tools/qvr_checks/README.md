@@ -22,6 +22,7 @@ qvr_checks [--tree DIR] <check> [arguments]      (--tree: the repository, defaul
   fgd [args]                     Misc/trenchbroom/fgdgen.py (still Python), as a process
   game_frames                    Quake/game/game_frames.cpp current (Misc/quakevr/game_frames.py --check, Python)
   cvar_areas                     Quake/vr/cvars/ matches vr_cvars.inc (Misc/quakevr/includes/gen_cvar_areas.py --check, Python)
+  tunable_areas                  Quake/vr/tunables/ matches vr_tunables.inc (Misc/quakevr/includes/gen_tunable_areas.py --check, Python)
   all [--qchash H] [--times]     every check at once, a thread each; prints each failing check's last lines and a
                                  "... FAILED" line, in a fixed order; exit 1 when one fails (the FGD check only warns)
 ```

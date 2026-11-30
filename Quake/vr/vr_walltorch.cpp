@@ -41,7 +41,8 @@ extern "C" byte* VR_AdArmedModelFile(const char* name, unsigned int* path_id); /
 
 #include "cvars/vr_cvars_burn.hpp"
 #include "cvars/vr_cvars_misc_w.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_misc_f.hpp"
+#include "tunables/vr_tunables_misc_w.hpp"
 #include "vr_held.hpp"
 #include "vr_hands.hpp"
 #include "vr_main.hpp"
