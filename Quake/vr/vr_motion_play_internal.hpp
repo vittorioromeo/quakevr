@@ -2,7 +2,9 @@
 // vr_motion_play_internal.hpp -- what vr_motion_play.cpp (the playback) shares with vr_motion_eval.cpp (vr_motion_eval,
 // vr_motion_header_check). Internal: included by those two alone. Namespace motion::detail: the types and the state
 // (once vr_motion_play.cpp's anonymous namespace) and the functions the other file calls.
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "cvar.h"
+#include "vr_backend.hpp"
 #include "vr_hands.hpp"
 #include "vr_motion.hpp"
 #include "vr_motion_take.hpp"

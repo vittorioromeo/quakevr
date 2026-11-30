@@ -1,7 +1,11 @@
 // vr_menu_pages_vrsettings.cpp -- the VR menu's Stealth and VR Settings pages (split from vr_menu_pages_settings.cpp
 // for the build's speed); what they share is in vr_menu_internal.hpp.
 
+#include "vr_deskaudio.hpp"
 #include "vr_flatplay.hpp"
+#include "cvar.h" // (its .inc files)
+#include "vr_gameplaypresets.hpp" // (its .inc files)
+#include "vr_xr_runtime.hpp" // (its .inc files)
 #include "vr_foveated.hpp"
 #include "vr_menu_internal.hpp"
 #include "vr_cvars.hpp"

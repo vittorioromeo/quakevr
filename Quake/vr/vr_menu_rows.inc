@@ -1845,6 +1845,7 @@ QVR_TOGGLE(vr_smallgibs_pass_inside, "Not Pushed Out of Bodies",
     "Still inside a monster, you, a hand or a blade after that (melee, the chainsaw), they pass through it until clear, not pushed out at 2 to 3 m/s.")
 QVR_TOGGLE(vr_smallgibs_blow_burst, "Burst by Blows Meanwhile",
     "In that time a blow still bursts one (the blade that tore it out too, going on through it), with Can Be Destroyed on; it is never batted or pushed. Off: blows pass through it.")
+QVR_SLIDER(vr_smallgibs_count_mult, "How Many Torn Out", 0.1f, 2.f, 0.1f, "%.1f", ext(0.f, 4.f), "How many a hit or a gibbing tears out, times this (each enemy's own counts first). The Quest's Standalone graphics preset sets 0.6.")
 QVR_SLIDER(vr_smallgibs_max, "Most Lying About", 1.f, 128.f, 1.f, "%.0f", ext(1.f, 256.f), "Past it, the oldest go first (not one in your hand).")
 QVR_SLIDER(vr_smallgibs_time, "Last", 0.f, 120.f, 5.f, "%.0f s", noExt,
     "Then they fade away (0: never). Held, and in the air after, they wait.")
@@ -2406,6 +2407,8 @@ QVR_SLIDER_BYNAME(vr_menu_minor_alpha, "Page Footer Opacity", 0.2f, 1.f, 0.05f, 
     "How faint the Advanced section is (1: as the rest).")
 QVR_SLIDER_BYNAME(vr_menu_fold_time, "Fold Animation Time", 0.f, 0.5f, 0.01f, "%.2f s", noExt,
     "How long a section takes to fold or unfold (its rows slide and fade). 0: at once.")
+QVR_TOGGLE_BYNAME(vr_menu_smooth_scroll, "Smooth Scrolling",
+    "The settings pages' rows slide quickly to where a scroll puts them (the mouse wheel, the stick, the keys, the scroll bar dragged) instead of jumping. Its speed: the vr_menu_smooth_scroll_speed tunable.")
 QVR_SLIDER_BYNAME(vr_menu_wheel_scroll, "Mouse Wheel Scroll", 0.f, 1.f, 0.05f, "%.2f", noExt,
     "On a menu with a scroll bar, a notch of the mouse wheel scrolls the page by this part of the rows shown (the selection stays on the page). 0: the wheel moves the selection a row at a time.")
 QVR_SLIDER_BYNAME(vr_menu_big_hl_alpha, "Big Menu Bar Opacity", 0.02f, 0.5f, 0.02f, "%.2f", noExt,

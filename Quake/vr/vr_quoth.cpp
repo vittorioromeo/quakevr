@@ -1,7 +1,11 @@
 // vr_quoth.cpp -- Quoth support, the engine's side (vr_quoth.hpp; docs/vr-port/QUOTH.md).
 
 #include "vr_quoth.hpp"
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "sys.h"
+#include "common.h"
+#include "cvar.h"
+#include "console.h"
 #include "vr_sha256.hpp"
 #include "vr_strings.hpp"
 

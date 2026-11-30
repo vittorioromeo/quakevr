@@ -6,7 +6,12 @@
 
 #pragma once
 
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "common.h"
+#include "progs.h"
+#include "render.h"
+#include "Zancle/Base/IntTypes.hpp"
 #include "vr_move.hpp"
 
 namespace qvr::view

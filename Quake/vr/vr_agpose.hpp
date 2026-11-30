@@ -25,9 +25,9 @@ namespace qvr::agpose
 // retarget made one key bend both knights' elbows alike: his words, "make the rigs not share the same poses"), seeded
 // from the AD Knight kind's (shippedFrom: its shipped keys as they are); the grips stay the AD Knight kind's, shared
 // (aggrip::gripKind). Kind 4 is the death guard's alone now. A pose kind is not a row past 3 (armedPoseKind).
-inline constexpr int numKinds = 6;
-inline constexpr int adKnight = 4;
-inline constexpr int adCrossbow = 5;
+inline constexpr int numKinds = VR_AGK_NUM_KINDS;
+inline constexpr int adKnight = VR_AGK_KIND_ADKNIGHT;
+inline constexpr int adCrossbow = VR_AGK_KIND_ADCROSSBOW;
 inline constexpr int numRowKinds = 4; // (the kinds that are their own row's: QC VR_AM_COUNT)
 [[nodiscard]] const char* kindName(int kind);  // "grunt", "enforcer"
 [[nodiscard]] const char* kindsName(int kind); // "grunts", "enforcers"

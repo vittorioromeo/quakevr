@@ -13,7 +13,7 @@
 
 #pragma once
 
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
 #include "vr_posing.hpp"
 
 namespace qvr::bladeedit

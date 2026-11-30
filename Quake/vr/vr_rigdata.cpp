@@ -1,8 +1,21 @@
 // vr_rigdata.cpp -- the rigs' and animations' override data: see vr_rigdata.hpp.
 
 #include "vr_rigdata.hpp"
+#include <stdint.h>
 #include "vr_cvars.hpp"
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "sys.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "cvar.h"
+#include "cmd.h"
+#include "console.h"
+#include "modelgen.h"
+#include "gl_model.h"
+#include "host.h"
+#include "Zancle/Base/Macros.hpp"
+#include "Zancle/Base/PtrDiffT.hpp"
 #include "vr_api.h"
 #include "vr_files.hpp"
 #include "vr_mem.hpp"

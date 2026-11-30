@@ -20,8 +20,15 @@
 
 #pragma once
 
+#include <stdint.h>
 #include "vr_modelmetadata.hpp"
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include <glm/gtc/quaternion.hpp>
+#include "q_stdinc.h"
+#include "render.h"
+#include "gl_model.h"
+#include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Base/SizeT.hpp"
 
 #include "Zancle/Container/Vector.hpp"
 

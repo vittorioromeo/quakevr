@@ -1,9 +1,16 @@
 // vr_armourdata.cpp -- see vr_armourdata.hpp (the armour's hand tweaks, quakevr/data/armour.txt).
 
 #include "vr_armourdata.hpp"
+#include <stdint.h>
 #include "vr_agarmor.hpp"
 #include "vr_cvars.hpp"
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "cmd.h"
+#include "console.h"
+#include "host.h"
+#include "Zancle/Base/IntTypes.hpp"
 #include "vr_files.hpp"
 #include "vr_rig2.hpp"
 

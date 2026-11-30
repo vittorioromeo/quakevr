@@ -23,7 +23,16 @@
 // A start ends well at the first map's 30th drawn frame, or at a quit or an error (Sys_Error: not a crash).
 
 #include "vr_cvars.hpp"
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "sys.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "cmd.h"
+#include "q_gl.h"
+#include "console.h"
+#include "gl_texmgr.h"
+#include "glquake.h"
+#include "Zancle/String/String.hpp"
 #include "vr_startlog.hpp"
 #include "vr_api.h"
 #include "vr_envmap.hpp"

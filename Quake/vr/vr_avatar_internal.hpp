@@ -4,7 +4,7 @@
 // skeleton's types and constants and the legs' and climbing's state (once vr_avatar.cpp's anonymous namespace), and
 // the functions each file calls in another.
 #include "vr_avatar.hpp"
-#include "vr_engine.hpp"
+#include "vr_bodycal.hpp"
 #include "vr_geom.hpp"
 #include "vr_hands.hpp"
 #include "vr_seated.hpp"

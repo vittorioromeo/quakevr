@@ -26,13 +26,13 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifndef QVR_VR_API_RENDER_H
 #define QVR_VR_API_RENDER_H
 
-#ifdef __cplusplus
-#include "vr_engine.hpp" // the engine's types (quakedef.h) for a VR file that includes this before it
-#else // (C: the engine headers it uses; includes-2)
+// The engine headers it uses (C and C++ alike: each has its own extern "C"; includes-3)
+#include "q_stdinc.h"
 #include "render.h"
 #include "gl_model.h"
 #include "gl_texmgr.h"
-#endif
+#include "bspfile.h"
+#include "modelgen.h"
 
 #include "vr_retro.h" // QVR_RETRO_LUT_UNIT_* (VR_RetroBind)
 

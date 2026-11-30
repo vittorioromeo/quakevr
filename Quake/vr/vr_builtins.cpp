@@ -3,6 +3,7 @@
 // The QC declares these as `= #0`; after Ironwail's own by-name binding they are still
 // unbound, so they are given numbers from a private range here and bound by name.
 
+#include <math.h>
 #include "vr_arenadirector.hpp"
 #include "vr_arenawaves.hpp"
 #include "vr_progs.hpp"
@@ -53,7 +54,34 @@
 #include "vr_motion.hpp"
 #include "vr_animrec.hpp"
 #include "vr_mem.hpp"
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "progdefs.h" // (its .inc files)
+#include "protocol.h" // (its .inc files)
+#include "render.h" // (its .inc files)
+#include "vr_agpose_shared.h" // (its .inc files)
+#include "vr_backend.hpp" // (its .inc files)
+#include "vr_pmove.hpp" // (its .inc files)
+#include "vr_ragdoll.hpp" // (its .inc files)
+#include "vr_rigpose.hpp" // (its .inc files)
+#include "host.h" // developer, host_framecount (the .inc files)
+#include "q_limits.h"
+#include "sys.h"
+#include "common.h"
+#include "mathlib.h"
+#include "cvar.h"
+#include "cmd.h"
+#include "pr_comp.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
+#include "client.h"
+#include "gl_model.h"
+#include "world.h"
+#include "glquake.h"
+#include "vr_engine_server.hpp"
+#include "vr_engine_sound.hpp"
+#include "vr_tunables_api.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_physics.hpp"
 #include "vr_physsound.hpp"
@@ -1217,24 +1245,6 @@ void sendWound(int num, const float* org, const float* dir, int kind, int amount
 void sendParticle2(const float* org, const float* dir, int preset, int count)
 {
     particle2Message(org, dir, preset, count);
-}
-
-// vr_agpose_compare: vr_agpose_native 2's differences since the last (vr_builtins_agpose.inc).
-void agposeCompare_f()
-{
-    if(!sv.active)
-    {
-        Con_Printf("vr_agpose_compare: enter a map first\n");
-        return;
-    }
-    ServerVm vm;
-    agposeCompareReport();
-}
-
-// vr_agthink_compare: vr_qc_native_think's answers and comparisons since the last (vr_builtins_agthink.inc).
-void agthinkCompare_f()
-{
-    agthinkCompareReport();
 }
 
 // vr_forcegrab_grid_stats: the force grab's searches since the last (and resets them).

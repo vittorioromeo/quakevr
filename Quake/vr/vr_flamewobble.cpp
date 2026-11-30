@@ -1,5 +1,17 @@
 // vr_flamewobble.cpp -- see vr_flamewobble.hpp.
 
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "common.h"
+#include "protocol.h"
+#include "cmd.h"
+#include "console.h"
+#include "render.h"
+#include "client.h"
+#include "gl_model.h"
+#include "glquake.h"
+#include "host.h"
+#include "vr_backend.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_flamewobble.hpp"
 #include "vr_cvars.hpp"

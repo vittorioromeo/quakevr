@@ -5,7 +5,11 @@
 #include "vr_dazzledata.hpp"
 
 #include "vr_agpose.hpp"
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include <glm/gtc/quaternion.hpp>
+#include "q_stdinc.h"
+#include "pr_comp.h"
+#include "progs.h"
 #include "vr_held.hpp"
 
 #include "Zancle/Math/Acos.hpp"

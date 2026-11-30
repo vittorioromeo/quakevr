@@ -13,7 +13,12 @@
 #pragma once
 
 #include "vr_bodycal.hpp" // bodycal::Arms
-#include "vr_engine.hpp" // qmodel_t, entity_t
+#include <glm/glm.hpp>
+#include <glm/gtc/quaternion.hpp>
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "render.h"
+#include "gl_model.h"
 #include "vr_hands.hpp"
 #include "vr_units.hpp"
 #include "Zancle/Container/Vector.hpp"

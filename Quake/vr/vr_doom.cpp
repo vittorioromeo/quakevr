@@ -1,11 +1,29 @@
 // vr_doom.cpp -- see vr_doom.hpp; docs/vr-port/DOOM.md.
 
 #include "vr_doom.hpp"
+#include <stdint.h>
+#include <stdlib.h>
 
 #include "vr_bullettime.hpp"
 #include "vr_cvars.hpp"
 #include "vr_tunables.hpp"
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "sys.h"
+#include "common.h"
+#include "cvar.h"
+#include "cmd.h"
+#include "server.h"
+#include "console.h"
+#include "q_sound.h"
+#include "client.h"
+#include "keys.h"
+#include "host.h"
+#include "Zancle/Math/Fabs.hpp"
+#include "vr_alloccount.h"
+#include "vr_backend.hpp"
+#include "vr_gfx.hpp"
 #include "vr_files.hpp"
 #include "vr_gadget.hpp"
 #include "vr_glutil.hpp"

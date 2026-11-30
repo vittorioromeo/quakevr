@@ -34,6 +34,10 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "render.h"
 #include "q_sound.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 // client.h
 
 typedef struct
@@ -481,6 +485,9 @@ qboolean CL_SeatEffectFirst (int kind, int key, const float *org);
 // Phase 7 part 3: the drawn seats' listeners for the sounds (snd_dma.c; seatview_t's drawnorg and drawnright, the seat's
 // player's entity): their count, 0 unless seats are drawn in tiles (the one listener, as before).
 int CL_SeatListeners (vec3_t org[MAX_SPLITSEATS], vec3_t right[MAX_SPLITSEATS], int ent[MAX_SPLITSEATS], int seat[MAX_SPLITSEATS]);
+// mixedseats phase 4: the desk seat's listener beside a headset (its drawn view; its player's entity): 0 with no desk
+// seat drawn and signed on
+int CL_DeskListener (vec3_t org, vec3_t right, int *ent);
 // Phase 7 part 3: a server event's effects fed once (Quake VR's spawners: gore, impacts, the gun effects, ...). Around a
 // temporary entity's or a Quake VR message's parse (cl_parse.c, vr_client.cpp): the bytes read are the event (the same in
 // every seat's client that reads it); a later seat's identical one this frame has the particles it spawned (both pools)
@@ -597,5 +604,8 @@ void TraceLine (vec3_t start, vec3_t end, vec3_t impact);
 void Chase_UpdateForClient (void);	//johnfitz
 void Chase_UpdateForDrawing (void);	//johnfitz
 
+#ifdef __cplusplus
+}
+#endif
 #endif	/* _CLIENT_H_ */
 

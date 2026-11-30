@@ -37,7 +37,15 @@
 #include "vr_avatar.hpp"
 #include "vr_backend.hpp" // HAND_OFF / HAND_MAIN
 #include "vr_client.hpp"
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "cmd.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
+#include "q_sound.h"
+#include "client.h"
+#include "glquake.h"
 #include "vr_flatfgrab.hpp"
 #include "vr_flatgrenade.hpp"
 #include "vr_flatplay.hpp"

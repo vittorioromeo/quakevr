@@ -77,6 +77,10 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 	def (K_TOUCHPAD_ALT,	/*auto*/,		NULL,				"TOUCHPAD (alt)",			NULL)				\
 
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 //
 // these are the key numbers that should be passed to Key_Event
 //
@@ -280,5 +284,8 @@ qboolean Key_IsConsoleToggle (int key);	// QVR (textedit): the key runs toggleco
 void History_Init (void);
 void History_Shutdown (void);
 
+#ifdef __cplusplus
+}
+#endif
 #endif	/* _QUAKE_KEYS_H */
 

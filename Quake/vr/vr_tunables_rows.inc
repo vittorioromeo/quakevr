@@ -1827,6 +1827,8 @@ QVR_TUNABLE_SLIDER(vr_menu_column_width, "Menu Column Width", 320.0f, 960.0f, 16
 QVR_TUNABLE_SLIDER(vr_menu_column_fill, "Menu Column Fill", 0.0f, 1.0f, 0.02f, "%.2f", 0.0f, 1.0f, "its background's opacity (very subtle; 0: no fill)")
 QVR_TUNABLE_SLIDER(vr_menu_column_border, "Menu Column Border", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 1.0f, "its border's opacity (0: no border)")
 QVR_TUNABLE_SLIDER(vr_menu_column_gap, "Menu Column Gap", 0.0f, 32.0f, 1.0f, "%.0f", 0.0f, 64.0f, "the corner's widgets at least this clear of it (menu pixels)")
+QVR_TUNABLE_SLIDER(vr_menu_smooth_scroll_speed, "Smooth Scroll Speed", 4.0f, 60.0f, 1.0f, "%.0f", 1.0f, 200.0f, "menulayout4: smooth scrolling (vr_menu_smooth_scroll): how fast the rows catch up with the scroll (per second; 24: most of the way in about 0.1 s)")
+QVR_TUNABLE_SLIDER(vr_menu_continue_scale, "Continue Card Size", 0.5f, 1.0f, 0.05f, "%.2f", 0.5f, 1.0f, "menulayout4: the main menu's Continue card (its save) at this size (1: as menulayout3 drew it, touching Load Autosave below)")
 QVR_TUNABLE_SLIDER(vr_menu_bindpanel_max_width, "Bindings Panel Max Width", 80.0f, 400.0f, 10.0f, "%.0f", 40.0f, 2000.0f, "the bindings reminder's box at most this wide (menu pixels; both columns)")
 QVR_TUNABLE_SLIDER(vr_menu_bindpanel_max_height, "Bindings Panel Max Height", 80.0f, 600.0f, 10.0f, "%.0f", 40.0f, 2000.0f, "and this tall (true pixels)")
 QVR_TUNABLE_SLIDER(vr_menu_kofi_glow, "Ko-fi Glow", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 1.0f, "the Support on Ko-fi button's pulsing glow at its strongest (0: none)")

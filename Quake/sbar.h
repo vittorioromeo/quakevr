@@ -25,6 +25,10 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 #include "q_stdinc.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 // the status bar is only redrawn if something has changed, but if anything
 // does, the entire thing will be redrawn for the next vid.numpages frames.
 
@@ -46,5 +50,8 @@ void Sbar_IntermissionOverlay (void);
 
 void Sbar_FinaleOverlay (void);
 
+#ifdef __cplusplus
+}
+#endif
 #endif	/* _QUAKE_SBAR_H */
 

@@ -6,7 +6,14 @@
 
 #pragma once
 
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "strl_fn.h"
+#include "pr_comp.h"
+#include "progs.h"
+#include "server.h"
+#include "client.h"
 #include "vr_cvars.hpp"
 
 namespace qvr::progs
@@ -522,4 +529,4 @@ void gameCode_f();
 
 } // namespace qvr::progs
 
-namespace qvr::progs { void propQueriesTest_f(); void forcegrabGridStats_f(); void agposeCompare_f(); void agthinkCompare_f(); }
+namespace qvr::progs { void propQueriesTest_f(); void forcegrabGridStats_f(); }

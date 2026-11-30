@@ -7,6 +7,20 @@
 // test (Misc/quakevr/ragdoll/ragtest_test.sh, which reads this table) follow.
 
 #include "vr_ragtest.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "common.h"
+#include "bspfile.h"
+#include "cvar.h"
+#include "cmd.h"
+#include "pr_comp.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
+#include "client.h"
+#include "world.h"
+#include "vr_ragactive.hpp"
+#include "vr_tunables_api.hpp"
 #include "vr_trace.hpp"
 
 #include "vr_box3d.hpp"

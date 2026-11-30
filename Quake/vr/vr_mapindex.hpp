@@ -8,6 +8,7 @@
 // carry a progs.dat are kept in the list with `hasProgs` set, and left out of the results unless
 // vr_maps_allow_progs is on: re-including them is the cvar, never a change to this model.
 
+#include "Zancle/String/StringView.hpp"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Container/Vector.hpp"

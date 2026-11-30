@@ -28,7 +28,8 @@
 // frame, the trace order decides (the main hand's reach first), as before.
 // QC/vr_grab.qc's VR_GRAB_* are these numbers (build.sh checks nothing: keep them in step).
 
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "progs.h"
 
 #include "Zancle/Base/IntTypes.hpp"
 

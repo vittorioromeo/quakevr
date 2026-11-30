@@ -1,3 +1,15 @@
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "sys.h"
+#include "common.h"
+#include "cmd.h"
+#include "console.h"
+#include "render.h"
+#include "client.h"
+#include "modelgen.h"
+#include "gl_model.h"
+#include "glquake.h"
+#include "Zancle/Base/SizeT.hpp"
 #include "vr_alloccount.h"
 // vr_kickcancel.cpp -- see vr_kickcancel.hpp.
 

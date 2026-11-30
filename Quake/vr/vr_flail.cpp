@@ -1,6 +1,18 @@
 // vr_flail.cpp -- see vr_flail.hpp.
 
 #include "vr_flail.hpp"
+#include <glm/glm.hpp>
+#include <glm/gtc/quaternion.hpp>
+#include "q_stdinc.h"
+#include "protocol.h"
+#include "server.h"
+#include "console.h"
+#include "vid.h"
+#include "render.h"
+#include "client.h"
+#include "gl_model.h"
+#include "host.h"
+#include "vr_hands.hpp"
 
 #include "vr_admelee.hpp"
 #include "vr_box3d.hpp"

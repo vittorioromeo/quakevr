@@ -1,6 +1,8 @@
 // vr_seat.cpp -- splitscreen seats (vr_seat.hpp; docs/vr-port/SPLITSCREEN.md): the seats, the current one, the
 // `seat` command, and vr_seat_test (two seats' state kept apart).
 #include "vr_seat.hpp"
+#include "menu.h"
+#include <stdio.h>
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strncmp.hpp"
 #include "Zancle/Base/GetArraySize.hpp"
@@ -8,7 +10,25 @@
 
 #include "vr_avatar.hpp"
 #include "vr_bindsetup.hpp"
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "mathlib.h"
+#include "protocol.h"
+#include "net.h"
+#include "cmd.h"
+#include "console.h"
+#include "vid.h"
+#include "screen.h"
+#include "render.h"
+#include "view.h"
+#include "client.h"
+#include "keys.h"
+#include "input.h"
+#include "glquake.h"
+#include "host.h"
+#include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Vocabulary/UniquePtr.hpp"
 #include "vr_flatholster.hpp"
 #include "vr_flatmove.hpp"
 #include "vr_flatplay.hpp"
@@ -1031,6 +1051,25 @@ extern "C" int CL_SeatListeners(vec3_t org[MAX_SPLITSEATS], vec3_t right[MAX_SPL
         n++;
     }
     return n;
+}
+
+extern "C" int CL_DeskListener(vec3_t org, vec3_t right, int* ent)
+{
+    const int s = qvr::seat::deskSeat();
+    if(s <= 0 || !qvr::seat::plays(s))
+    {
+        return 0;
+    }
+    const clientseat_t* c = qvr::seat::netIfMade(s);
+    const seatview_t* v = V_SeatViewOf(s);
+    if(!c || c->cstatic.signon != SIGNONS || v->drawnframes <= 0)
+    {
+        return 0;
+    }
+    VectorCopy(v->drawnorg, org);
+    VectorCopy(v->drawnright, right);
+    *ent = c->cstate.viewentity;
+    return 1;
 }
 
 int qvr::seat::seatOfPlayer(const int ent)

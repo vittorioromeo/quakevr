@@ -12,6 +12,17 @@
 // portal copies, pushes), _api (loads, queries), _debugdraw, _standing (players on props, the SV_ hooks), _climb
 // and _diag (the commands, benches and tests). docs/vr-port/SOURCE_MAP.md has the map.
 
+#include <glm/glm.hpp>
+#include <glm/gtc/quaternion.hpp>
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "mathlib.h"
+#include "cvar.h"
+#include "progdefs.h"
+#include "progs.h"
+#include "console.h"
+#include "gl_model.h"
+#include "world.h"
 #include "vr_alloccount.h"
 
 #include "vr_modelmetadata.hpp"

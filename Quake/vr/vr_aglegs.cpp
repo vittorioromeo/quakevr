@@ -1,6 +1,20 @@
 // vr_aglegs.cpp -- armed humanoids' legs posed for a crouch (vr_aglegs.hpp; archive/ROUND22.md, "Armed humanoids' legs: the
 // pickup's kneel").
 
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "common.h"
+#include "cmd.h"
+#include "console.h"
+#include "render.h"
+#include "client.h"
+#include "modelgen.h"
+#include "gl_model.h"
+#include "glquake.h"
+#include "host.h"
+#include "Zancle/Base/SizeT.hpp"
+#include "vr_ragdoll.hpp"
+#include "vr_rigpose.hpp"
 #include "vr_mdldequant.hpp"
 #include "vr_aglegs.hpp"
 #include "vr_client.hpp"

@@ -42,6 +42,10 @@ See the GNU General Public License for more details.
 					  (((uint32_t) (x) >> 8) & 0xff00u) | ((uint32_t) (x) >> 24))
 #endif
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 static inline uint16_t Q_Swap16 (uint16_t x) { return (uint16_t) Q_BSWAP16 (x); }
 static inline uint32_t Q_Swap32 (uint32_t x) { return (uint32_t) Q_BSWAP32 (x); }
 static inline float Q_SwapFloat (float x)
@@ -68,4 +72,7 @@ static inline float Q_SwapFloat (float x)
 #define Q_SwapFloatBE(x)	Q_SwapFloat (x)
 #endif
 
+#ifdef __cplusplus
+}
+#endif
 #endif /* Q_ENDIAN_H */

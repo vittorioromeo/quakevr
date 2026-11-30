@@ -4,7 +4,14 @@
 
 #include "vr_lightstyle.hpp"
 #include "vr_cvars.hpp"
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "common.h"
+#include "cmd.h"
+#include "console.h"
+#include "client.h"
+#include "glquake.h"
+#include "host.h"
 #include "vr_main.hpp"
 #include "vr_api_render.h"
 

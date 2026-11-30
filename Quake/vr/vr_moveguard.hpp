@@ -11,6 +11,7 @@
 
 #pragma once
 
+#include <glm/glm.hpp>
 #include "vr_move.hpp"
 
 namespace qvr::moveguard

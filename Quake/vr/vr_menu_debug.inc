@@ -316,7 +316,7 @@ za::Vector<Item> pageDebugViews()
                   "monsters' paths, bit for bit: two runs of the same play print the same (determinism tests)."),
         command("Time the Chasers' Path Searches", "vr_nav_pathbench 20")
             .help("vr_nav_pathbench 20: the last 64 path searches of chasing monsters run 20 times each, by Detour's own way "
-                  "and by Quake VR's faster one (vr_qc_builtin_fast): the time a search each way and whether every result matched."),
+                  "and by Quake VR's faster one (the game's): the time a search each way and whether every result matched."),
         command("Print Chasers' Shared Searches", "vr_nav_sharestats reset")
             .help("vr_nav_sharestats reset: the chasers' path searches since the last press: how many a frame, full or shared "
                   "(chasers of a foe they can't reach share one search of their island), their time, why "
@@ -946,19 +946,6 @@ za::Vector<Item> pageDebugProfiling()
             .help("vr_agarms_retarget: the crossbow knight's weapon holds moved so one AD Knight pose key bends his elbows "
                   "as it bends the death guard's (his right forearm is shorter in AD's mesh); off: the key's places as they "
                   "are, his elbows straighter."),
-        toggle("Armed Humanoids: Pose in the Engine", vr_agpose_native)
-            .help("vr_agpose_native: an armed humanoid's weapon pose (QC VR_AGP_Pose and its helpers) worked out by the "
-                  "engine, the same results; off: by QuakeC, as before. 2 (console): both, compared; vr_agpose_compare "
-                  "prints the differences."),
-        toggle("Armed Humanoids: Quiet Weapon Checks in the Engine", vr_qc_native_think)
-            .help("vr_qc_native_think: an armed humanoid's weapon checks on frames where nothing comes at it (no shot, "
-                  "throw or hand near: agstruck; no blow or raise to parry: agparry) done by the engine, the same results; "
-                  "off: by QuakeC, as before. 2 (console): both, compared; vr_agthink_compare prints the verdict."),
-        toggle("QuakeC's Busiest Builtins, Faster", vr_qc_builtin_fast)
-            .help("vr_qc_builtin_fast: faster native ways for the engine functions QuakeC calls most, the same results "
-                  "(a worn backpack's place on a body out of view from the bones of the few vertices it rides, not the whole "
-                  "skeleton; a chasing monster's path search without Detour's linear open-list search; an armed humanoid's gun "
-                  "vertices with its frame set up once). Off: as before, to compare. 2 (console): both, compared bit for bit."),
         slider("Monsters' Thinks Spread over Frames", vr_think_spread, 0.f, 32.f, 1.f, "%.0f")
             .help("vr_think_spread: a server frame runs at most 12 monsters' thinks; the rest wait a frame (each at most "
                   "vr_think_spread_frames, 4) and run at that frame's time: a crowd woken together (a shot's noise) no "

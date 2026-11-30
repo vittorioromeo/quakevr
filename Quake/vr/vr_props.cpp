@@ -1,5 +1,16 @@
 // vr_props.cpp -- see vr_props.hpp.
 
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "cvar.h"
+#include "cmd.h"
+#include "server.h"
+#include "console.h"
+#include "client.h"
+#include "gl_model.h"
+#include "host.h"
 #include "vr_box3d.hpp"
 #include "vr_mem.hpp"
 #include "vr_modelmetadata.hpp"

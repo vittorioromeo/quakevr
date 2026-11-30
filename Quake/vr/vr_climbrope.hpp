@@ -10,7 +10,11 @@
 
 #pragma once
 
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "common.h"
+#include "progs.h"
+#include "world.h"
 #include "vr_physsound.hpp"
 #include "Zancle/Container/Vector.hpp"
 

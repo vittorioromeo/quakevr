@@ -1,3 +1,28 @@
+#include <glm/glm.hpp>
+#include <glm/gtc/quaternion.hpp>
+#include <math.h>
+#include "q_stdinc.h"
+#include "q_items.h"
+#include "sys.h"
+#include "common.h"
+#include "cvar.h"
+#include "protocol.h"
+#include "cmd.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
+#include "vid.h"
+#include "render.h"
+#include "q_sound.h"
+#include "client.h"
+#include "modelgen.h"
+#include "gl_model.h"
+#include "world.h"
+#include "keys.h"
+#include "host.h"
+#include "Zancle/Math/Fabs.hpp"
+#include "vr_backend.hpp"
+#include "vr_move.hpp"
 #include "vr_alloccount.h"
 // vr_flashlight.cpp -- see vr_flashlight.hpp.
 

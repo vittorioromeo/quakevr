@@ -3,7 +3,14 @@
 #include "vr_moveguard.hpp"
 
 #include "vr_cvars.hpp"
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "common.h"
+#include "cmd.h"
+#include "console.h"
+#include "vr_engine_server.hpp"
+#include "vr_move.hpp"
 #include "vr_mpavatar.hpp"
 #include "vr_testkit.hpp"
 #include "vr_units.hpp"

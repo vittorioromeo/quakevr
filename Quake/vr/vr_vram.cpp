@@ -3,7 +3,15 @@
 // touched); its label (glObjectLabel: the engine's textures' names, the VR module's targets') says what it is.
 
 #include "vr_vram.hpp"
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "sys.h"
+#include "common.h"
+#include "cmd.h"
+#include "q_gl.h"
+#include "console.h"
+#include "client.h"
+#include "gl_model.h" // cl.worldmodel->name
+#include "Zancle/Base/Macros.hpp"
 #include "vr_files.hpp"
 #include "vr_gpustats.hpp"
 

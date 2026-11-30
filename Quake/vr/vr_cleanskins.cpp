@@ -1,10 +1,19 @@
+#include <stdlib.h>
 #include "vr_strings.hpp"
 #include "vr_alloccount.h"
 // vr_cleanskins.cpp -- clean weapon skins: a skin's patch applied as it is uploaded (see vr_cleanskins.hpp).
 
 #include "vr_cleanskins.hpp"
 #include "vr_cvars.hpp"
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "zone.h"
+#include "cvar.h"
+#include "console.h"
+#include "host.h"
+#include "vr_engine_render.hpp"
 #include "vr_mem.hpp"
 
 #include "Zancle/Base/IntTypes.hpp"

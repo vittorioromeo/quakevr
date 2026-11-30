@@ -26,6 +26,10 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 #include "q_stdinc.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 // sys.h -- non-portable functions
 
 typedef struct steamgame_s steamgame_t;
@@ -176,5 +180,8 @@ static inline qboolean Sys_IsPathSep (char c)
 #endif
 }
 
+#ifdef __cplusplus
+}
+#endif
 #endif	/* _QUAKE_SYS_H */
 

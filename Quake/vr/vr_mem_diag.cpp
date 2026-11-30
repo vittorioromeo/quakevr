@@ -12,7 +12,11 @@
 //   vr_resets test                 the registry itself: the test's own resets, made out of order, run in order
 //   vr_resets verdict              "vr_resets: N passed, M failed" for the checks and tests since the last verdict
 
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "common.h"
+#include "cmd.h"
+#include "console.h"
+#include "Zancle/Base/SizeT.hpp"
 #include "vr_mem.hpp"
 #include "vr_testkit.hpp"
 

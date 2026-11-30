@@ -20,10 +20,28 @@
 // passed, M failed`): the shove's times from QC, its keys parked and scrubbed (the hands moving), playback's speed, the
 // onion's ghosts taken, the IK ghost of an out-of-reach key (undone exactly), the fly camera; screenshots of each.
 
+#include <stddef.h>
+#include <stdint.h>
 #include "vr_rigstudio_internal.hpp"
 #include "vr_progs.hpp"
 #include "vr_cvars.hpp"
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "common.h"
+#include "cvar.h"
+#include "protocol.h"
+#include "cmd.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
+#include "render.h"
+#include "client.h"
+#include "modelgen.h"
+#include "gl_model.h"
+#include "host.h"
+#include "vr_agarms.hpp"
+#include "vr_agpose.hpp"
+#include "vr_posestudio.hpp"
+#include "vr_rigpose.hpp"
 #include "vr_render.hpp"
 #include "vr_geom.hpp"
 #include "vr_testkit.hpp"

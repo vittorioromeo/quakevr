@@ -1,6 +1,19 @@
 // vr_bodycal.cpp -- see vr_bodycal.hpp.
 
 #include "vr_bodycal.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "q_items.h"
+#include "sys.h"
+#include "common.h"
+#include "cvar.h"
+#include "cmd.h"
+#include "console.h"
+#include "q_sound.h"
+#include "client.h"
+#include "keys.h"
+#include "host.h"
+#include "vr_backend.hpp"
 #include "vr_avatar.hpp"
 #include "vr_bodytrack.hpp"
 #include "vr_config.hpp"

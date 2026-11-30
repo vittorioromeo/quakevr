@@ -2,6 +2,17 @@
 // another monster while falling, a living one's climb up a ledge. Moved out of vr_ragactive.cpp; what they share is
 // vr_ragactive_internal.hpp.
 
+#include <glm/glm.hpp>
+#include <glm/gtc/quaternion.hpp>
+#include "q_stdinc.h"
+#include "common.h"
+#include "console.h"
+#include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Math/Abs.hpp"
+#include "Zancle/Math/Atan2.hpp"
+#include "Zancle/Math/Sin.hpp"
+#include "Zancle/Math/Sqrt.hpp"
+#include "vr_ragactive.hpp"
 #include "vr_ragactive_internal.hpp"
 #include "vr_cvars.hpp"
 #include "Zancle/Container/Vector.hpp"

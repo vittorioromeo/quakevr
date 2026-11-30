@@ -1,6 +1,15 @@
 // vr_blade.cpp -- see vr_blade.hpp.
 
 #include "vr_blade.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "common.h"
+#include "cvar.h"
+#include "protocol.h"
+#include "cmd.h"
+#include "console.h"
+#include "gl_model.h"
+#include "Zancle/Math/Fabs.hpp"
 #include "vr_anchor.hpp"
 #include "vr_cvars.hpp"
 #include "vr_render.hpp"

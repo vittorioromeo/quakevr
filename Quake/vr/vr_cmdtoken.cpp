@@ -3,7 +3,6 @@
 // into a string that grows. COM_Parse cut every token at 1023 characters (com_token), silently, so a long cvar value
 // (vr_menu_positions, vr_bodycal_undo...) set from the config or the console lost its end.
 
-#include "vr_engine.hpp"
 #include "vr_mem.hpp"
 
 #include "Zancle/String/String.hpp"

@@ -18,7 +18,9 @@
 
 #pragma once
 
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "gl_model.h"
 #include "vr_posing.hpp"
 
 namespace qvr::barrelmask

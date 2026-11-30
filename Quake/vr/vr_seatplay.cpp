@@ -11,13 +11,32 @@
 // vr_seat_play_test: seat 2 joins a running game by a mock pad, moves by its stick, is seen by seat 1 as a player,
 // leaves, and joins again with its things (coop); in deathmatch it spawns, moves and leaves. Verdict
 // "seat_play_test: N passed, M failed".
+#include "cvar.h"
+#include "glquake.h"
+#include "host.h"
 #include "vr_seat.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strstr.hpp"
 #include "Zancle/Math/Sqrt.hpp"
 
 #include "vr_cvars.hpp"
-#include "vr_engine.hpp"
+#include "vr_deskaudio.hpp"
+#include "q_stdinc.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "mathlib.h"
+#include "net.h"
+#include "cmd.h"
+#include "pr_comp.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
+#include "render.h"
+#include "client.h"
+#include "world.h"
+#include "keys.h"
+#include "input.h"
+#include "menu.h"
 #include "vr_api.h"
 #include "vr_flatfeet.hpp"
 #include "vr_flatplay.hpp"
@@ -661,6 +680,7 @@ void deskFrame()
             GL_CreateFrameBuffers();
         }
     }
+    deskaudio::frame(); // (phase 4: his sound shared or on his own output)
 }
 
 static void deskJoinLeave()
@@ -726,6 +746,7 @@ void registerPlayCommands()
     Cmd_AddCommand("seat_mockpad", mockPad_f);
     Cmd_AddCommand("seat_status", status_f);
     Cmd_AddCommand("vr_seat_play_test", playTest_f);
+    deskaudio::init();
 }
 
 } // namespace qvr::seat

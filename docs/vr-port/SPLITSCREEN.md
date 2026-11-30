@@ -2219,3 +2219,57 @@ refused meanwhile, up again; his menu's Quit, Enter: he leaves, the opt-in off, 
 (pictures: his menu over his view, his console). Unchanged: seat_menu_test 52/0, split_join, seat_play, seat_opts,
 flatinput, mp_rules, a VR mock smoke (ROUND26.md "mixedseats-3"). The test lets a tapped desktop key go 2 frames later, as a
 hand does: down and up in one frame put the up after the menu it opened, whose keyboard capture took it.
+
+### Phase 4 (agent/mixedseats-4, 2026-11-30): two listeners, the full coop test
+
+#### How to try it (for him)
+
+As phase 3 (host coop in the headset, Debug > Reports "Local Co-op: Flat-Screen Player" on, or `mp_coop_flatseat`). By
+default the desk player's sound **shares your output**: what he is near and you are not (his gun, his footsteps, a
+monster by him) is mixed into your headset at half volume; what you both hear is not doubled. To give him **his own
+sound**, pick his speakers or headphones in Options > Sound > **Desk Player Audio Output** (his menu or yours): he hears
+the game from his own view on that device, you hear it from your head in the headset. **Desk Player Volume** sets his
+share when shared (0: you never hear his side). `vr_coop_flatseat_audio_devices` lists the outputs.
+
+#### The design (what was chosen)
+
+- The headset's output is the system default device (SDL_OpenAudio(NULL): SteamVR, Link or Virtual Desktop set the
+  default to the headset), so "Default (system)" for the desk player **is** the headset's device: shared. A device by
+  the default's name is shared too.
+- **Shared** (`vr_coop_flatseat_audio ""`): the headset's mix is untouched (its spatial voices, effects, limiter); per
+  channel, the desk listener's volume x `vr_coop_flatseat_audio_level` (0.5) **less what the headset's listener already
+  gives it** is painted in. A sound only the desk player is near is added; one both hear adds nothing (the splitscreen
+  rule's "nearest listener" without touching the headset's own path). The ambience is the headset's alone.
+- **His own output** (another device's name): a second SDL output in push mode (SDL_QueueAudio), the same format as the
+  mix, fed chunk by chunk as the one mix paints (the same paintedtime, the same latency); a queue over 0.25 s (the
+  two devices' clocks drifting) is cleared and catches up. His mix: plain Quake stereo from his view (no HRTF), his own
+  sounds full, the music, the headset's ambience; the headset's mix from the headset's listener alone. A device that
+  will not open: shared, said once, tried again when the setting changes.
+- **Shared work**: one channel list, one sound cache; the per-listener parts are each channel's two volumes
+  (`S_SpatializeDesk`, beside `SND_Spatialize`) and a second paint (`S_DeskPaint`) that reads each sound where the
+  channel is (`length - (end - paintedtime)`, or pos + frac resampled) without moving it, so the headset's paint keeps
+  the channel's state. A sound only the desk listener hears now starts (S_StartChannel kept it out before).
+- **Cost** (the test, 32 looping sounds round the headset, Release, low-impact run): the whole mix 32.6 ms of CPU per
+  second of sound (3.3% of a core, mostly the headset's spatial voices), the desk player's mix 1.2 ms of it (4%).
+
+#### What changed
+
+- `snd_dma.c`: `snd_deskmode` and the desk listener (S_Update, from `VR_DeskAudioMode` and `CL_DeskListener`; off
+  while seats share tiles), `S_SpatializeDesk` (S_Update, S_StartChannel, S_StaticSound), channel_t's `deskleft`/`deskright`.
+- `snd_mix.c`: the desk paint per chunk, added in (shared) or to `VR_DeskAudioOut` with the music (his own);
+  `S_OutputStats`: each output's level (dB, peak) and the mix's and the desk mix's CPU since a reset.
+- `vr_deskaudio.cpp/.hpp` (new): the mode, his device opened and fed, the device list, the test's sink.
+- `vr_seat.cpp`: `CL_DeskListener`. `vr_seatplay.cpp`: `deskaudio::frame` in `deskFrame`.
+- Menu: Options > Sound "Desk Player Audio Output" (wrapper `vr_menu_desk_audio` for the saved name) and "Desk Player
+  Volume". Cvars: `vr_coop_flatseat_audio` (""), `vr_coop_flatseat_audio_level` (0.5), both saved, the player's own.
+
+#### Tests
+
+`seat_mixed_test.sh` now runs with sound (`-Sound`, SDL's dummy driver, volume 0.5) and gains: seat 1 fires in the
+headset (grip, impulse 154, trigger: magazine 8 -> 7) and is hurt (100 -> 90), seat 2's ammo and health kept; the audio
+step (a quiet world, a looping crackle heard to half the listeners' 254 units): shared, his own sound in the one output
+-35 dB and no output of his; his own output (the test's sink: the dummy driver has one device), his own sound in his
+output -31 dB, the headset's -68 dB; a sound at the head in the headset's -28 dB, not his; the cost step; after the
+menu's Quit, `vr_coop_flatseat 1` brings him back and `0` takes him out (his sound with him), the key seat 1's again.
+77 passed, 0 failed. Unchanged: seat_local_test 2 seats 29/0, seat_play 63/0, mp_rules, menu_mode_check 4/0 + 4/0,
+vr_snd_wrap_test 5/0 (VR mock e1m1, the smoke).

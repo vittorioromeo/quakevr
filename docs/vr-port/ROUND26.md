@@ -10425,6 +10425,104 @@ His item 5 (words_1130p.md): on Options, "recoil" left out Display and Graphics 
 - `vr_flat_model_fov` is a saved cvar (CVAR_ARCHIVE, default 0, was a tuning constant), a slider "Model FOV" under Advanced Settings > Graphics, flat-only. Its near/far stay tunables (Debug > Tunables > Model FOV). An old tunables.cfg line for it still sets the cvar (vr_tunables.cpp, tunablesLoad: a name that is a cvar now is set, not dropped). His config carried no value: default kept.
 - Tests: menu_mode_check vr 4/0 flat 4/0, tunables_test 13/0, menu_paths.txt regenerated (current).
 
+## Mixed VR + flat seats, phase 4: the desk player's sound, the full coop test (branch agent/mixedseats-4, 2026-11-30)
+
+- **What**: the flat-screen player beside the headset has a listener of his own. Default: shared: what only he is near is
+  mixed into the headset's output (the system default device) at `vr_coop_flatseat_audio_level` (0.5), less what the
+  headset's listener already hears (nothing doubled; the headset's own mix and spatial voices untouched). Another output
+  device in Options > Sound "Desk Player Audio Output" (`vr_coop_flatseat_audio`, saved, the player's own): his own mix
+  from his view (plain stereo, the music) on that device via SDL_QueueAudio, the headset's from the head alone.
+  `vr_coop_flatseat_audio_devices` lists the outputs. Design and numbers: SPLITSCREEN.md section 44, "Phase 4".
+- **Cost**: 32 looping sounds: the mix 32.6 ms CPU per second of sound, his mix 1.2 ms of it (4%).
+- **Files**: snd_dma.c (S_SpatializeDesk, snd_deskmode; a sound only he hears now starts), snd_mix.c (S_DeskPaint, the
+  outputs' stats S_OutputStats), q_sound.h, vr_deskaudio.cpp/.hpp (new), vr_seat.cpp (CL_DeskListener), vr_seatplay.cpp,
+  vr_menu.cpp + vr_menu_settings.inc (the two rows; wrapper vr_menu_desk_audio), vr_cvars.inc.
+- **Tests**: seat_mixed_test.sh (now with sound, the dummy driver) 77/0: seat 1 fires in the headset and is hurt, the
+  audio step (shared; his own output via the test's sink: each output's level), the cost, and vr_coop_flatseat 1/0 as
+  a second way out. seat_local_test 2 seats 29/0, seat_play 63/0, mp_rules, menu_mode_check 4/0 4/0, vr_snd_wrap_test 5/0.
+- **Open**: a real second device was not opened in a test (the dummy driver has one output): the queue's drift handling
+  is untested on hardware. His mix has the headset's ambience (not his leaf's) and no HRTF; shared mode does not add his
+  ambience.
+## qcidiom1: the game C++'s first idiomatic pass: the QC-vs-C++ compare modes gone, the pose kinds named, the Standalone preset's 0.6x small gibs torn out (branch agent/qcidiom1, 2026-11-30)
+
+His standing order (2026-11-28/29): QuakeC -> C++ correct, then idiomatic. The queued cleanups (brief qcidiom1); the
+game tables (game_*.{h,cpp}) left alone: vmimage changes them.
+- **Compare modes removed** (AUDIT_CODE.md 1a, items 2, 3 and 5: "after the conversion", now): `vr_agpose_native`,
+  `vr_qc_native_think` and `vr_qc_builtin_fast` (their 0 = the generated QuakeC only, 2 = both, compared) and the
+  `vr_agpose_compare` / `vr_agthink_compare` commands, with their Debug > Profiling and Memory rows. The engine's pose
+  (agpose), the quiet weapon thinks (agstruck, agparry) and the fast builtins (limbpiece's bones of the asked vertices,
+  findPathQvr, agpose's batched gun vertices) are always on, as they were by default. Gone with them: agpCompare and its
+  scratch and stats, the coverage counters in agPose, agposesend's argument capture, the agthink re-run and field
+  compares and their stats, animsmooth's pointBonesCheck, vr_nav's pathCheck, srvrandom's stream save/restore (only the
+  pose compare used it), 4 seat-state allowlist rows. VR_AGP_PoseQC stays: agpose still hands back the studios' holds and
+  freeze, the toolgun ghost, a pole weapon, a bayonet thrust, the debug prints. vr_nav_pathbench keeps timing both path
+  searches. ~600 lines.
+- **Pose kinds named** (retarget2's kind 5): vr_agpose_shared.h `VR_AGK_KIND_KNIGHT` 2, `VR_AGK_KIND_ADKNIGHT` 4,
+  `VR_AGK_KIND_ADCROSSBOW` 5, `VR_AGK_NUM_KINDS` 6; agpose::adKnight/adCrossbow/numKinds and the engine's agPoseKind from
+  them. **Fix**: the game's VR_AM_PoseKind still said 4 for both AD knights, so in the poses handed back to it the crossbow
+  knight took the death guard's keys (the Rig Studio's frozen subject among them: his kind 5 edits would not show while
+  frozen). Now it says 5, as agPoseKind. Test 231 (adpose, frozen poses: VR_AGP_PoseQC) now measures the crossbow
+  knight's own keys: 243/4 (was 244/3): the new failure, tag 946 (row 5, Ogre's Chainsaw, pose 2 phase 0, right hand 3.77
+  short), is his kind 5 chainsaw key, which the game's own pose already used; tags 661/752/757 as before.
+- **Small gibs torn out, 0.6x on the Quest** (questspikes2 left it for "a QC multiplier after the conversion"):
+  `vr_smallgibs_count_mult` (default 1; Gore > Small Gibs > How Many Torn Out), Standalone preset rows 0.6 (all three
+  levels). In VR_SmallGib_Times, after each monster's own multiplier: n x it, the fraction a chance (a hit's one gib at
+  0.6: one 60% of the time), so the average is 0.6x; plain rounding to at least one left a hit's one or two gibs nearly
+  all (test 4's axe blade 237 -> 200). At 1 nothing changes and no random number is drawn.
+- **Tests**: vr_smallgibs_test 27 (mults) 12/0; test 4 (e1m1, a grunt, 200 blows each) at 1: axe blade 237, pommel 66, sword 238, punch 29 (the same as before the
+  change); at 0.6: 138, 34, 132, 12;
+  agrunt subset (1-15, 18, 20-39, 50-59, 65, 66, 79, 85, 95) 46/2 (65 5/1 and 79 36/2 as on origin/next); 92 22/0, 203 81/0, 213 1/0, 232 21/2 (as on origin/next: dazzle), 231 243/4 (above); animsmooth
+  9/0, judo 16/0, limb_wear 20/0; saveload 30/0 (after the merge of origin/next).
+- **Next idiomatic targets** (game C++, by reach): `qbi::cvar_hget` (4,297 calls: each a handle lookup through
+  VR_QC_CvarHGet; typed cvar refs as here would cut them); the 72 uncalled imported-mod functions (AUDIT_CODE.md 4: needs
+  the function table, after vmimage); th_die/classname chains like VR_SmallGib_Mult's 19 th_die compares (a kind field or
+  table); float flags as bit ops (QI(...) & casts) in the pose and think hot paths; `find`/`findradius` scans (73 find
+  calls) where a per-class list exists; host.c's csprogs.dat CSQC load (dead since vmremove).
+## menulayout4: scrollbar in the column, a vertical-slice column, smaller Continue card, wider Search, smooth scrolling (branch agent/menulayout4, 2026-11-30)
+
+His flat menu pass 2026-11-30 (words_1130p.md items 3, 4, 12, 13, 16), on top of menulayout3 and menunav4.
+
+- Item 3: the settings pages' scrollbar sits at the VR menu style's content column's right edge, just inside its line
+  (`scrollbarSpot()` in vr_menu.cpp: column right - 12, the thumb 8 wide from there; without the column, Ironwail's
+  midPos + 188 as before). Its click column (`onScrollColumn`), pageRight, the status-box clearance and
+  pageContentRightBelow follow it. Ironwail's own lists (levels, servers) keep their scrollbar at their own right edge,
+  already inside the column (VR_MenuBounds, 8 in).
+- Item 13: `menuui::contentColumn` is the panel's whole height (y top..bottom, no corner inset); VR_MenuDrawColumn draws a
+  plain fill and only the two side lines. The breadcrumbs and the rows under them move up the 4 recovered pixels.
+- Item 4: the main menu's Continue card at `vr_menu_continue_scale` (tunable, 0.8): letters, padding, accent and corners
+  scaled; it is now no taller than the row's selection bar (row + 10, 11 each way), so off Load Autosave's row as much as
+  the bar is.
+- Item 16: Search uses the column's full width (`columnEdges()`, shared with the Map Library's `mapsEdges`): the recent
+  list from the column's left (+4), the results to its right (-4).
+- Item 12: smooth scrolling, `vr_menu_smooth_scroll` (cvar, on, Advanced Settings > Menu Look "Smooth Scrolling") with
+  `vr_menu_smooth_scroll_speed` (tunable, 24 per second). Only the drawing lags: a change of the page's scroll (wheel,
+  stick, keys, the bar dragged, a row selected off the page, a Search result centred) adds its distance in pixels
+  (a page's height at most) to `MenuInstance::scrollLag`, which decays exponentially; the rows coming in are drawn too
+  and the list's part is clipped (Draw_SetClipRect) while it slides. Scroll, cursor and clicks stay where the scroll puts
+  them. Another page, a rebuild or the setting off: no lag. Settings pages only (not Ironwail's lists, Search's results
+  or the Map Library's list).
+- Also: a page refused here (another panel shows it) is said under the breadcrumb trail with the rows moved down under it
+  for its 2.5 s (it was drawn over the first row since menunav4 removed the title). The checklist's Voice Chat path was
+  already "Options > Voice Chat" on origin/next (nothing to change).
+- Tests: vr_menu_quick_test (menu_quick_test.sh) checks the thumb at the column's right edge, the refused note under the
+  trail, and smooth scrolling (at rest, a wheel notch sliding, settled within 40 frames, off: at once); vr_menu_layout_test
+  (menu_layout_test.sh) checks the column's whole height and the Continue card within its row's bar (when a save shows
+  Continue); vr_menu_search_filter_test checks Search at the column's width.
+## Include untangling, phase 3: VR files include what they use instead of vr_engine.hpp (branch agent/includes-3, 2026-11-30)
+
+- What: engine headers carry their own `extern "C"` (Misc/quakevr/includes/extern_c.py); vr_engine.hpp's declarations
+  split into `vr_engine_{render,draw,console,server,sound,zone}.hpp`; vr_engine.hpp is only vr_pch.hpp's umbrella now.
+  All 468 VR files that included it, and the 342 that got the engine through a header, include the engine headers,
+  vr_engine_* parts and glm they use (replace_vr_engine.py, clang-include-cleaner). The 12 engine files with other-OS
+  branches (host.c, sys_sdl_unix.c, net_bsd.c, ...) dropped quakedef.h. glm's countof made macro-proof; protocol.h
+  includes mathlib.h (ENTALPHA_ENCODE uses Q_rint).
+- Proof: obj_compare.py --old-tree --align-lines (new options): 189 of 199 sampled objects byte-identical, the rest
+  comdat order / a stdio linker directive / __TIME__ only.
+- Numbers: little gain (VR files' frontend 315 -> 312 ms; no-PCH rebuild in the noise): the shared VR headers
+  (vr_backend, vr_seat, vr_cvars, vr_main) still pull glm and most engine headers into every file. BUILD_SPEED.md,
+  "Includes", includes-3 has the table and the next step.
+- Tests: none (his words: build only). Kit build (ccache, no PCH) built; Android native build (build_native.sh, OpenXR
+  backend on, so the unix files and Android branches compile) built; profiled rebuilds with and without PCH built.
 ## testfix1: the suite's standing failures on next (branch agent/testfix1, 2026-11-30)
 
 Each case run with run_baseline (`--slow --only`, QVR_NO_POOL=1) before and after; one commit per case.
@@ -10488,3 +10586,6 @@ Each case run with run_baseline (`--slow --no-cache --only`, QVR_NO_POOL=1), 3 r
   balance/stagger tuning, a task of its own (core behaviour).
 - **ragdoll_ragtest** 30/1, not fixed: "ledge: ragact on monster_army (73): NOT begun in 4.0 s"; on test_flaky.txt (its
   "catch" scene 4/5); this run's failure is the ledge scene's. Left.
+## filtersugg
+
+vr_menu_filter_test "best suggestion" failure was a stale expectation, not a ranking bug: Fold Animation Time lives under Advanced Settings (menunav4 moved it out of the Options tree), and the root phase types on Options, whose suggestions cover only its own tree (the only hits for "fold anim" were weak ones, Teleport first). The phase now types "teleport rang" and expects Teleport Range (Options > Comfort, Teleport and Turning). vr_menu_filter_test 32/0 VR and flat, vr_menu_search_filter_test 12/0.

@@ -8,12 +8,30 @@
 // numpad . frame the picked part, numpad / isolate), the Class picker's weapon (the class's most common weapon equipped)
 // and vr_rigstudio_test_qol. All of it the main thread's, only while the studio is open.
 
+#include <stddef.h>
+#include <string.h>
 #include "vr_rigstudio_internal.hpp"
 #include "vr_aggrip.hpp"
 #include "vr_agpose.hpp"
 #include "vr_box3d.hpp"
 #include "vr_cvars.hpp"
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "cvar.h"
+#include "cmd.h"
+#include "pr_comp.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
+#include "vid.h"
+#include "glquake.h"
+#include "host.h"
+#include "Zancle/Base/SizeT.hpp"
+#include "Zancle/String/StringView.hpp"
+#include "vr_agarms.hpp"
+#include "vr_posestudio.hpp"
+#include "vr_rigpose.hpp"
 #include "vr_files.hpp"
 #include "vr_geom.hpp"
 #include "vr_hitreact.hpp"

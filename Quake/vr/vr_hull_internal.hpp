@@ -5,6 +5,12 @@
 // hull::detail: its types and variables here (each variable one object: inline), its functions declared here
 // and defined in the file that owns them.
 
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "cvar.h"
+#include "progs.h"
+#include "gl_model.h"
+#include "world.h"
 #include "vr_hull.hpp"
 #include "vr_alloccount.hpp"
 #include "vr_brushes.hpp"

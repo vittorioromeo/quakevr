@@ -1,11 +1,27 @@
 // vr_rig2.cpp -- the authored humanoid rig (vr_rig2.hpp): its file, its joints' math, its skinning, and its drawing
 // as a skeletal model ("<model>#rig2") for the Rig Studio's subject. The checks: vr_rig2_check.cpp.
 
+#include <stdint.h>
 #include "vr_random.hpp"
 #include "vr_rig2.hpp"
 #include "vr_api.h"
 #include "vr_api_render.h"
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "zone.h"
+#include "console.h"
+#include "render.h"
+#include "client.h"
+#include "modelgen.h"
+#include "gl_model.h"
+#include "gl_texmgr.h"
+#include "glquake.h"
+#include "host.h"
+#include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Base/Macros.hpp"
+#include "vr_rigpose.hpp"
 #include "vr_files.hpp"
 #include "vr_mdldequant.hpp"
 #include "vr_rigdata.hpp"

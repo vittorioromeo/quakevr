@@ -14,7 +14,7 @@
 
 #pragma once
 
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
 #include "vr_view.hpp"
 
 namespace qvr::adweapons

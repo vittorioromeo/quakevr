@@ -4,6 +4,14 @@
 // Requested on Android alone, each when the runtime offers it (docs/vr-port/QUEST_OPTIMISATIONS.md, C4a); on the PC every
 // function here finds nothing enabled and does nothing.
 
+#include "q_stdinc.h"
+#include "common.h"
+#include "cvar.h"
+#include "console.h"
+#include "Zancle/Container/Vector.hpp"
+#include "Zancle/String/String.hpp"
+#include "vr_cvars.hpp"
+#include "vr_xr_runtime.hpp"
 #include "vr_backend_openxr_internal.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 

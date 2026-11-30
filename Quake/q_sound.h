@@ -29,6 +29,10 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "zone.h"
 #include "cvar.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* !!! if this is changed, it must be changed in asm_i386.h too !!! */
 typedef struct
 {
@@ -91,6 +95,8 @@ typedef struct
 	float	pitch;			/* QVR: its playback rate (protocol.h SND_PITCH; 0 or 1 as recorded): S_CHANPITCH */
 	int	seatwater;		/* QVR: splitscreen: the seat hearing it best is under water (several listeners): muffled alone */
 	int	seat;			/* QVR: seatlocal: the seat hearing it best (its own player's sound: his; -1: one listener) */
+	int	deskleft;		/* QVR: mixedseats: its volumes from the desk player's listener (snd_deskmode; shared: what */
+	int	deskright;		/* the headset's listener does not already hear, at vr_coop_flatseat_audio_level) */
 } channel_t;
 
 /* QVR: a channel's playback rate (1 as recorded) */
@@ -130,6 +136,23 @@ void S_MixJoinAt (const char *file, int line);	/* QVR: the pool's mix done (ever
 #define S_MixJoin() S_MixJoinAt (__FILE__, __LINE__)	/* (snd_mixstats lists the joins by where) */
 void S_TransferTest (dma_t *fmt, const portable_samplepair_t *paint, int n);	/* QVR: the output stage alone into fmt's buffer (vr_snd_outtest) */
 const char *SNDDMA_DefaultDevice (int *rate, int *channels);	/* QVR: the system's default output device as SDL reports it (its name; rate and channels 0 when unknown) */
+
+/* QVR: mixedseats phase 4 (docs/vr-port/SPLITSCREEN.md section 44, "Phase 4"): the desk player's listener beside the
+ * headset's. snd_deskmode (set by S_Update from VR_DeskAudioMode, with the desk listener there): 0 none; 1 shared: what
+ * the desk listener hears beyond the headset's listener mixed into the one output at vr_coop_flatseat_audio_level; 2
+ * the desk player's own mix (his listener alone) to his own output device (VR_DeskAudioOut), the headset's mix from
+ * the headset's listener alone. */
+extern int snd_deskmode;
+typedef struct
+{
+	double	paintsec;	/* S_PaintChannels' time (seconds of CPU, the desk's part in it) */
+	double	desksec;	/* the desk mix's own part: its channels painted, its output */
+	int	painted;	/* samples painted */
+	double	mainrms;	/* the outputs' levels (dB of full scale; -200: silent or none) and loudest samples */
+	double	deskrms;
+	int	mainpeak, deskpeak;
+} snd_outputstats_t;
+void S_OutputStats (snd_outputstats_t *out, qboolean reset);	/* QVR: the outputs' levels and the mix's cost since the last reset */
 
 void S_BlockSound (void);
 void S_UnblockSound (void);
@@ -242,5 +265,8 @@ wavinfo_t GetWavinfo (const char *name, byte *wav, int wavlength);
 
 void SND_InitScaletable (void);
 
+#ifdef __cplusplus
+}
+#endif
 #endif	/* __QUAKE_SOUND__ */
 

@@ -18,6 +18,10 @@ See the GNU General Public License for more details.
 #ifndef Q_ITEMS_H
 #define Q_ITEMS_H
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 // The client stats and the item bits of id1, Rogue and Hipnotic (quakedef.h's, includes-1).
 
 //
@@ -123,4 +127,7 @@ typedef enum
 
 //===========================================
 
+#ifdef __cplusplus
+}
+#endif
 #endif /* Q_ITEMS_H */

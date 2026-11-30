@@ -9,6 +9,7 @@
 
 #pragma once
 
+#include <stdint.h>
 #include "vr_ragdoll.hpp"
 
 #include <glm/glm.hpp>

@@ -1,6 +1,17 @@
 // vr_ragactive.cpp -- active ragdolls (vr_ragactive.hpp; archive/ROUND22.md, "Active ragdolls: core and deaths").
 
 #include "vr_ragactive.hpp"
+#include <glm/glm.hpp>
+#include <glm/gtc/quaternion.hpp>
+#include "q_stdinc.h"
+#include "sys.h"
+#include "common.h"
+#include "console.h"
+#include "gl_model.h"
+#include "Zancle/Math/Acos.hpp"
+#include "vr_modelmetadata.hpp"
+#include "vr_ragdoll.hpp"
+#include "vr_tunables_api.hpp"
 #include "vr_ragactive_internal.hpp"
 
 #include "vr_b3glm.hpp"

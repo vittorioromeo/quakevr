@@ -8,7 +8,10 @@
 #include "vr_bodyclone.hpp"
 #include "vr_armourstudio.hpp"
 #include "vr_backend.hpp"
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "console.h"
+#include "host.h"
 #include "vr_cvars.hpp"
 #include "vr_hands.hpp"
 #include "vr_holstersetup.hpp"

@@ -3903,6 +3903,12 @@
     <ClInclude Include="..\..\Quake\vr\vr_dents.hpp">
       <Filter>VR</Filter>
     </ClInclude>
+    <ClCompile Include="..\..\Quake\vr\vr_deskaudio.cpp">
+      <Filter>VR</Filter>
+    </ClCompile>
+    <ClInclude Include="..\..\Quake\vr\vr_deskaudio.hpp">
+      <Filter>VR</Filter>
+    </ClInclude>
     <ClCompile Include="..\..\Quake\vr\vr_detail.cpp">
       <Filter>VR</Filter>
     </ClCompile>
@@ -3997,6 +4003,24 @@
       <Filter>VR</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Quake\vr\vr_engine.hpp">
+      <Filter>VR</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\Quake\vr\vr_engine_console.hpp">
+      <Filter>VR</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\Quake\vr\vr_engine_draw.hpp">
+      <Filter>VR</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\Quake\vr\vr_engine_render.hpp">
+      <Filter>VR</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\Quake\vr\vr_engine_server.hpp">
+      <Filter>VR</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\Quake\vr\vr_engine_sound.hpp">
+      <Filter>VR</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\Quake\vr\vr_engine_zone.hpp">
       <Filter>VR</Filter>
     </ClInclude>
     <ClCompile Include="..\..\Quake\vr\vr_envmap.cpp">
@@ -5421,9 +5445,6 @@
     <ClCompile Include="..\..\Quake\vr\vr_seatlocal.cpp">
       <Filter>VR</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\Quake\vr\vr_seatmixed_test.cpp">
-      <Filter>VR</Filter>
-    </ClCompile>
     <ClCompile Include="..\..\Quake\vr\vr_seatlook.cpp">
       <Filter>VR</Filter>
     </ClCompile>
@@ -5431,6 +5452,9 @@
       <Filter>VR</Filter>
     </ClCompile>
     <ClCompile Include="..\..\Quake\vr\vr_seatmenupad_test.cpp">
+      <Filter>VR</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\Quake\vr\vr_seatmixed_test.cpp">
       <Filter>VR</Filter>
     </ClCompile>
     <ClCompile Include="..\..\Quake\vr\vr_seatopts_test.cpp">

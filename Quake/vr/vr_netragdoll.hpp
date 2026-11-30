@@ -15,7 +15,8 @@
 
 #pragma once
 
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "common.h"
 
 namespace qvr::netrag
 {

@@ -1,5 +1,6 @@
 // vr_bloodstream.cpp -- see vr_bloodstream.hpp.
 
+#include <stdlib.h>
 #include "vr_ambient.hpp"
 #include "vr_random.hpp"
 #include "vr_bloodstream.hpp"
@@ -10,7 +11,24 @@
 #include "vr_tunables.hpp"
 #include "vr_decals.hpp"
 #include "vr_dents.hpp"
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "sys.h"
+#include "mathlib.h"
+#include "protocol.h"
+#include "cmd.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
+#include "render.h"
+#include "client.h"
+#include "modelgen.h"
+#include "gl_model.h"
+#include "world.h"
+#include "host.h"
+#include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Vocabulary/Optional.hpp"
+#include "vr_engine_server.hpp"
 #include "vr_geom.hpp"
 #include "vr_gore.hpp"
 #include "vr_goresound.hpp"

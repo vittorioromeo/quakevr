@@ -3,6 +3,7 @@
 // vr_flatgrenade.qc; docs/vr-port/FLATPLAY.md, "The quick grenade").
 #pragma once
 
+#include <glm/glm.hpp>
 #include "vr_hands.hpp"
 
 namespace qvr::flatgrenade

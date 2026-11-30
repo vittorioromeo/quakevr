@@ -26,9 +26,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifndef QVR_VR_API_H
 #define QVR_VR_API_H
 
-#ifdef __cplusplus
-#include "vr_engine.hpp" // the engine's types (quakedef.h) for a VR file that includes this before it
-#else // (C: the engine headers it uses; includes-2)
+// The engine headers it uses (C and C++ alike: each has its own extern "C"; includes-3)
 #include "q_stdinc.h"
 #include "progs.h"
 #include "wad.h"
@@ -37,7 +35,10 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "modelgen.h"
 #include "world.h"
 #include "gl_texmgr.h"
-#endif
+#include "sys.h"
+#include "zone.h"
+#include "cvar.h"
+#include "pr_comp.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -1059,6 +1060,9 @@ int VR_VoicechatChannel (const channel_t *ch);		// S_PaintChannels: 1 a voice ch
 void VR_SndBus (portable_samplepair_t *buffer, int count);		// S_PaintChannels, the effects' sum: clipped (wider with vr_snd_limiter), then halved
 void VR_SndLimit (portable_samplepair_t *buffer, int count);		// S_PaintChannels, the whole mix before the transfer: vr_snd_limiter
 void VR_SndCapture (const portable_samplepair_t *buffer, int count);	// S_PaintChannels, before the transfer: vr_snd_capture's recording
+int VR_DeskAudioMode (void);						// S_Update: mixedseats: the desk player's sound (vr_deskaudio.cpp): 0 none, 1 shared with the headset's output, 2 his own output
+float VR_DeskAudioLevel (void);						// S_Update, shared: the desk listener's share (vr_coop_flatseat_audio_level)
+void VR_DeskAudioOut (const portable_samplepair_t *buffer, int count);	// S_PaintChannels, mode 2: the desk mix's chunk (8.8 fixed point, as the paint buffer) to his output
 void VR_SndShadow (int count);						// S_PaintChannels, each chunk before the music: the game-time render's share of it (vr_timescale_wav, vr_snd_capture_game)
 void VR_SndGameMix (const portable_samplepair_t *buffer, int count);	// the game-time render's samples: its limiter, vr_snd_capture_game, the WAV
 byte *VR_SndMemory (const char *name, int *size);	// S_LoadSound, no file of `name`: a WAV file made in memory (VR_HeapMalloc'd; the wrist gadget's Doom's sounds, "doom/..."), or NULL

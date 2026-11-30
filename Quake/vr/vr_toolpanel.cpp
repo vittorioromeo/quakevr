@@ -2,7 +2,11 @@
 
 #include "vr_toolpanel.hpp"
 
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "console.h"
+#include "draw.h"
+#include "host.h"
 
 #include "Zancle/Base/Strlen.hpp"
 #include "Zancle/Math/MinMax.hpp"

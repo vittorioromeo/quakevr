@@ -22,7 +22,11 @@
 // variants, Quake's particle colours: no longer the C library's rand()); randmap keeps rand().
 
 #include "vr_srvrandom.hpp"
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "common.h"
+#include "cmd.h"
+#include "console.h"
+#include "Zancle/Base/IntTypes.hpp"
 #include "vr_cvars.hpp"
 #include "Zancle/Chrono/Clock.hpp"
 #include "Zancle/Random/FastNonCryptoRng.hpp"
@@ -140,8 +144,6 @@ void seedNow(za::U64 seed)
 
 float draw01(Stream s) { return streams[static_cast<int>(s)].getF(0.f, 1.f); }
 
-za::FastNonCryptoRng streamState() { return rng; }
-void setStreamState(const za::FastNonCryptoRng& s) { rng = s; }
 
 void seedNextMap(za::U64 seed)
 {

@@ -4,7 +4,12 @@
 
 #pragma once
 
-#include "vr_engine.hpp"
+#include <stdint.h>
+#include <glm/glm.hpp>
+#include <glm/gtc/quaternion.hpp>
+#include "q_stdinc.h"
+#include "progs.h"
+#include "gl_model.h"
 
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Container/Vector.hpp"

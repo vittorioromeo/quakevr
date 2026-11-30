@@ -27,11 +27,35 @@
 // so the flag is what asks for no backend at all, and noteBackendImplied says so once.
 
 #include "vr_flatplay.hpp"
+#include <stdlib.h>
 #include "vr_bindpanel.hpp"
 #include "vr_flatholster.hpp"
 #include "vr_tracy.h"
 
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include <glm/gtc/quaternion.hpp>
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "q_items.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "cvar.h"
+#include "cmd.h"
+#include "progs.h"
+#include "console.h"
+#include "vid.h"
+#include "render.h"
+#include "client.h"
+#include "gl_model.h"
+#include "keys.h"
+#include "glquake.h"
+#include "host.h"
+#include "SDL_stdinc.h"
+#include "Zancle/Math/Atan2.hpp"
+#include "Zancle/Math/Round.hpp"
+#include "vr_backend.hpp"
+#include "vr_posing.hpp"
+#include "vr_tunables_api.hpp"
 #include "vr_seat.hpp"
 #include "vr_api.h"
 #include "vr_avatar.hpp"
