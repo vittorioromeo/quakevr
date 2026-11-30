@@ -1138,6 +1138,7 @@
       ..\..\Quake\vr\vr_tunables_api.hpp;
       ..\..\Quake\vr\vr_twohand.hpp;
       ..\..\Quake\vr\vr_units.hpp;
+      ..\..\Quake\vr\vr_units_bot.hpp;
       ..\..\Quake\vr\vr_unstick.hpp;
       ..\..\Quake\vr\vr_update.hpp;
       ..\..\Quake\vr\vr_upscale.hpp;

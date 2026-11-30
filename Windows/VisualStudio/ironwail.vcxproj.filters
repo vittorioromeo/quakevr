@@ -6216,6 +6216,9 @@
     <ClInclude Include="..\..\Quake\vr\vr_units.hpp">
       <Filter>VR</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\Quake\vr\vr_units_bot.hpp">
+      <Filter>VR</Filter>
+    </ClInclude>
     <ClCompile Include="..\..\Quake\vr\vr_unstick.cpp">
       <Filter>VR</Filter>
     </ClCompile>
