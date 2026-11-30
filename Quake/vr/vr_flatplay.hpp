@@ -95,6 +95,11 @@ struct FireRoute
 // Whether this hand pushes in a shove running now (its windup, push and way back; vr_flat_key_shove). The free hand on a
 // grip lets go of it for as long, as for a punch.
 [[nodiscard]] bool shoving(int h);
+// Whether a melee blow may start now (his words 2026-12-01: "Kicking should be disabled while crouching, laying down,
+// sliding, swimming, mantling, and climbing ropes. Shoving should be disabled when laying down, climbing ropes, or holding
+// a ragdoll/heavy prop via the H key."): null when it may, else why not ("crouching", ...). `kick` the front kick
+// (vr_flatkick.cpp), else the shove (startShove).
+[[nodiscard]] const char* blowBlocked(bool kick);
 // The drawn view's tilt from a blow (degrees: pitch down, 0, roll): a punch tips it into the punch, a weapon's overhead
 // swing back with the windup and forward with the strike (vr_flat_punch_cam_*, vr_flat_swing_cam_*). The view only: the
 // aim and the shots stay (VR_FlatViewLean adds it). 0 outside the mode.
