@@ -747,6 +747,7 @@ vr_voicechat_vad|0|Voice Chat|Activation Threshold|Options > HUD, Haptics and So
 |0|Voice Chat|Push-to-Talk|Options > HUD, Haptics and Sound > Voice Chat > Push-to-Talk
 vr_voicechat_denoise|0|Voice Chat|Noise Suppression|Options > HUD, Haptics and Sound > Voice Chat > Noise Suppression
 vr_voicechat_mic_gain|0|Voice Chat|Microphone Gain|Options > HUD, Haptics and Sound > Voice Chat > Microphone Gain
+vr_voicechat_agc|0|Voice Chat|Automatic Gain|Options > HUD, Haptics and Sound > Voice Chat > Automatic Gain
 vr_menu_mic_device|0|Voice Chat|Microphone|Options > HUD, Haptics and Sound > Voice Chat > Microphone
 vr_voicechat_mic_test|0|Voice Chat|Test Microphone|Options > HUD, Haptics and Sound > Voice Chat > Test Microphone
 vr_voicechat_volume|0|Voice Chat|Volume|Options > HUD, Haptics and Sound > Voice Chat > Volume
@@ -4350,6 +4351,15 @@ vr_menu_grab_reach|2|Tunables|Menu Grab Reach|Advanced Settings > Debug > Tunabl
 vr_menu_grab_dist_min|2|Tunables|Menu Grab Dist Min|Advanced Settings > Debug > Tunables > Menu Grab Dist Min
 vr_menu_grab_dist_max|2|Tunables|Menu Grab Dist Max|Advanced Settings > Debug > Tunables > Menu Grab Dist Max
 vr_menu_grab_deadzone|2|Tunables|Menu Grab Deadzone|Advanced Settings > Debug > Tunables > Menu Grab Deadzone
+vr_menu_column_width|2|Tunables|Menu Column Width|Advanced Settings > Debug > Tunables > Menu Column Width
+vr_menu_column_fill|2|Tunables|Menu Column Fill|Advanced Settings > Debug > Tunables > Menu Column Fill
+vr_menu_column_border|2|Tunables|Menu Column Border|Advanced Settings > Debug > Tunables > Menu Column Border
+vr_menu_column_gap|2|Tunables|Menu Column Gap|Advanced Settings > Debug > Tunables > Menu Column Gap
+vr_menu_bindpanel_max_width|2|Tunables|Bindings Panel Max Width|Advanced Settings > Debug > Tunables > Bindings Panel Max Width
+vr_menu_bindpanel_max_height|2|Tunables|Bindings Panel Max Height|Advanced Settings > Debug > Tunables > Bindings Panel Max Height
+vr_menu_kofi_glow|2|Tunables|Ko-fi Glow|Advanced Settings > Debug > Tunables > Ko-fi Glow
+vr_menu_kofi_pulse|2|Tunables|Ko-fi Pulse|Advanced Settings > Debug > Tunables > Ko-fi Pulse
+vr_menu_kofi_scale|2|Tunables|Ko-fi Scale|Advanced Settings > Debug > Tunables > Ko-fi Scale
 vr_worn_backpack_lift_hold|2|Tunables|Worn Backpack Lift Hold|Advanced Settings > Debug > Tunables > Worn Backpack Lift Hold
 vr_worn_backpack_lift_stiffness|2|Tunables|Worn Backpack Lift Stiffness|Advanced Settings > Debug > Tunables > Worn Backpack Lift Stiffness
 vr_climb_prop_pull|2|Tunables|Light Prop Pull|Advanced Settings > Debug > Tunables > Light Prop Pull
@@ -6123,6 +6133,8 @@ vr_debug_screen_offhand|2|Debug - Reports|Off Hand's Ammo Screen|Advanced Settin
 |2|Debug - Reports|Network: Control Reply Budget|Advanced Settings > Debug > Reports > Network: Control Reply Budget
 |2|Debug - Reports|Network: Players Seen|Advanced Settings > Debug > Reports > Network: Players Seen
 |2|Debug - Reports|Splitscreen: Join Screen|Advanced Settings > Debug > Reports > Splitscreen: Join Screen
+vr_coop_flatseat|2|Debug - Reports|Local Co-op: Flat-Screen Player|Advanced Settings > Debug > Reports > Local Co-op: Flat-Screen Player
+|2|Debug - Reports|Local Co-op: Mixed Seats Test|Advanced Settings > Debug > Reports > Local Co-op: Mixed Seats Test
 |2|Debug - Reports|Splitscreen: Join a Seat (Pad 1)|Advanced Settings > Debug > Reports > Splitscreen: Join a Seat (Pad 1)
 |2|Debug - Reports|Splitscreen: Leave the Last Seat|Advanced Settings > Debug > Reports > Splitscreen: Leave the Last Seat
 |2|Debug - Reports|Splitscreen: Seats Status|Advanced Settings > Debug > Reports > Splitscreen: Seats Status
@@ -6184,6 +6196,7 @@ vr_net_movebuffer_max|2|Debug - Reports|Network: Move Buffer Most|Advanced Setti
 vr_net_voice_bytes|2|Debug - Reports|Network: Voice Budget|Advanced Settings > Debug > Reports > Network: Voice Budget
 |2|Debug - Reports|Keyboard Hook|Advanced Settings > Debug > Reports > Keyboard Hook
 |2|Debug - Reports|Microphones|Advanced Settings > Debug > Reports > Microphones
+|2|Debug - Reports|Check Voice Sound Quality|Advanced Settings > Debug > Reports > Check Voice Sound Quality
 |2|Debug - Reports|Check Microphone Picker and Test|Advanced Settings > Debug > Reports > Check Microphone Picker and Test
 vr_debug_mic_level|2|Debug - Reports|Show Microphone Level|Advanced Settings > Debug > Reports > Show Microphone Level
 vr_test_mic_level|2|Debug - Reports|Fake Microphone Level|Advanced Settings > Debug > Reports > Fake Microphone Level
