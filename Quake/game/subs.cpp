@@ -9,6 +9,7 @@
 #include "decls/vr_mg.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -17,31 +18,7 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int angles = 19;
-constexpr int movedir = 96;
-constexpr int solid = 9;
-constexpr int movetype = 8;
-constexpr int modelindex = 0;
-constexpr int model = 29;
-constexpr int think1 = 520;
-constexpr int finaldest = 521;
-constexpr int think = 44;
-constexpr int velocity = 16;
-constexpr int nextthink = 46;
-constexpr int avelocity = 22;
-constexpr int finalangle = 524;
-constexpr int delayedThink = 1094;
-constexpr int classname = 28;
-constexpr int enemy = 75;
-constexpr int message = 99;
-constexpr int killtarget = 459;
-constexpr int target = 90;
 constexpr int targetname = 91;
-constexpr int spawnflags = 89;
-constexpr int use = 43;
-constexpr int owner = 95;
-constexpr int cnt = 519;
-constexpr int attack_finished = 475;
 } // namespace fld
 namespace qb
 {
@@ -53,6 +30,27 @@ constexpr int remove = 14;
 constexpr int spawn = 13;
 constexpr int find = 17;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int SUB_Null = 879;
+constexpr int SUB_NullPain = 880;
+constexpr int SUB_Remove = 881;
+constexpr int SetMovedir = 882;
+constexpr int InitTrigger = 883;
+constexpr int SUB_CalcMove = 885;
+constexpr int SUB_CalcMoveDone = 886;
+constexpr int SUB_CalcAngleMove = 888;
+constexpr int SUB_CalcAngleMoveDone = 889;
+constexpr int DelayThink = 890;
+constexpr int Honey_KillTarget = 891;
+constexpr int SUB_KillTarget = 892;
+constexpr int SUB_UseTargets = 893;
+constexpr int SUB_AttackFinished = 894;
+constexpr int SUB_CheckRefire = 895;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -61,95 +59,97 @@ namespace qc
 // subs.qc:3
 void SUB_Null ()
 {
-	QCPP_ENTERF(879, 1);
+	const FnFrame frame (fnum::SUB_Null, 1);
 	// void() SUB_Null = {};
-	QCPP_LEAVE(); return;
 }
 
 // subs.qc:4
 void SUB_NullPain (int, float)
 {
-	QCPP_ENTERF(880, 1);
+	const FnFrame frame (fnum::SUB_NullPain, 1);
 	// void(entity attacker, float damage) SUB_NullPain = {};
-	QCPP_LEAVE(); return;
 }
 
 // subs.qc:6
 void SUB_Remove ()
 {
-	QCPP_ENTERF(881, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::SUB_Remove, 2);
 	// void() SUB_Remove = {remove(self);};
 	I(OFS_PARM0) = G->self;
 	QCPP_BUILTIN(101115, 1, 14); // remove
-	QCPP_LEAVE(); return;
 }
 
 // subs.qc:14
 void SetMovedir ()
 {
-	QCPP_ENTERF(882, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::SetMovedir, 1);
+	const Ent self = game::self ();
 	float t0;
 	// if(MG_ExplicitMoveDir()) { self.angles = '0 0 0'; return; }
 	t0 = qc::MG_ExplicitMoveDir() != 0.0f;
 	if (QI(t0))
 	{
-		QSETV3(G->self, fld::angles, 101120, glm::vec3(0.0f, 0.0f, 0.0f));
-		QCPP_LEAVE(); return;
+		self.set (&qfields::angles, glm::vec3(0.0f, 0.0f, 0.0f));
+		return;
 	}
 	// if(self.angles == '0 -1 0')
-	if (qveq(E(G->self)->angles, glm::vec3(0.0f, -1.0f, 0.0f)))
+	if (qveq(self->angles, glm::vec3(0.0f, -1.0f, 0.0f)))
 	{
 		// self.movedir = '0 0 1';
-		QSETV3(G->self, fld::movedir, 101126, glm::vec3(0.0f, 0.0f, 1.0f));
+		self.set (&qfields::movedir, glm::vec3(0.0f, 0.0f, 1.0f));
 		// else if(self.angles == '0 -2 0')
 	}
-	else if (qveq(E(G->self)->angles, glm::vec3(0.0f, -2.0f, 0.0f)))
+	else if (qveq(self->angles, glm::vec3(0.0f, -2.0f, 0.0f)))
 	{
 		// self.movedir = '0 0 -1';
-		QSETV3(G->self, fld::movedir, 101132, glm::vec3(0.0f, 0.0f, -1.0f));
+		self.set (&qfields::movedir, glm::vec3(0.0f, 0.0f, -1.0f));
 		// else
 		// makevectors(self.angles);
 	}
 	else
 	{
-		QBUILTIN(qb::makevectors, E(G->self)->angles);
+		QBUILTIN(qb::makevectors, self->angles);
 		// self.movedir = v_forward;
-		QSETV3(G->self, fld::movedir, 101137, G->v_forward);
+		self.set (&qfields::movedir, G->v_forward);
 		// self.angles = '0 0 0';
 	}
-	QSETV3(G->self, fld::angles, 101139, glm::vec3(0.0f, 0.0f, 0.0f));
+	self.set (&qfields::angles, glm::vec3(0.0f, 0.0f, 0.0f));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // subs.qc:35
 void InitTrigger ()
 {
-	QCPP_ENTERF(883, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::InitTrigger, 3);
+	const Ent self = game::self ();
 	// if(self.angles != '0 0 0')
-	if (qvne(E(G->self)->angles, glm::vec3(0.0f, 0.0f, 0.0f)))
+	if (qvne(self->angles, glm::vec3(0.0f, 0.0f, 0.0f)))
 	{
 		// SetMovedir();
 		qc::SetMovedir();
 	}
 	// self.solid = SOLID_TRIGGER;
-	QSETF(G->self, fld::solid, 101146, G->TRUE_);
+	self.set (&qfields::solid, G->TRUE_);
 	// setmodel(self, self.model);    // set size and link into world
-	QBUILTIN(qb::setmodel, G->self, QF(E(G->self)->model));
+	QBUILTIN(qb::setmodel, G->self, QF(self->model));
 	// self.movetype = MOVETYPE_NONE;
-	QSETF(G->self, fld::movetype, 101151, 0.0f);
+	self.set (&qfields::movetype, 0.0f);
 	// self.modelindex = 0;
-	QSETF(G->self, fld::modelindex, 101153, 0.0f);
+	self.set (&qfields::modelindex, 0.0f);
 	// self.model = "";
-	QSETI(G->self, fld::model, 101155, QSTR(53425, ""));
+	self.set (&qfields::model, QSTR(53425, ""));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // subs.qc:66
 void SUB_CalcMove (glm::vec3 tdest, float tspeed, int func)
 {
-	QCPP_ENTERF(885, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::SUB_CalcMove, 1);
+	const Ent self = game::self ();
 	float len, traveltime;
 	glm::vec3 vdestdelta, v0;
 	// if(!tspeed)
@@ -159,23 +159,23 @@ void SUB_CalcMove (glm::vec3 tdest, float tspeed, int func)
 		QBUILTIN(qb::objerror, QSTR(54046, "No speed is defined!"));
 	}
 	// self.think1 = func;
-	QSETI(G->self, fld::think1, 101169, func);
+	self.set (&qfields::think1, func);
 	// self.finaldest = tdest;
-	QSETV3(G->self, fld::finaldest, 101171, tdest);
+	self.set (&qfields::finaldest, tdest);
 	// self.think = SUB_CalcMoveDone;
-	QSETI(G->self, fld::think, 101173, G->SUB_CalcMoveDone);
+	self.set (&qfields::think, G->SUB_CalcMoveDone);
 	// if(tdest == self.origin)
-	if (qveq(tdest, E(G->self)->origin))
+	if (qveq(tdest, self->origin))
 	{
 		// self.velocity = '0 0 0';
-		QSETV3(G->self, fld::velocity, 101178, glm::vec3(0.0f, 0.0f, 0.0f));
+		self.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		// self.nextthink = self.ltime + 0.1;
-		QSETF(G->self, fld::nextthink, 101182, E(G->self)->ltime + 0.100000001f);
+		self.set (&qfields::nextthink, self->ltime + 0.100000001f);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// vdestdelta = tdest - self.origin;
-	vdestdelta = tdest - E(G->self)->origin;
+	vdestdelta = tdest - self->origin;
 	// len = vlen(vdestdelta);
 	len = qbi::vlen(vdestdelta);
 	// traveltime = len / tspeed;
@@ -187,24 +187,24 @@ void SUB_CalcMove (glm::vec3 tdest, float tspeed, int func)
 		traveltime = 0.100000001f;
 	}
 	// self.nextthink = self.ltime + traveltime;
-	QSETF(G->self, fld::nextthink, 101196, E(G->self)->ltime + traveltime);
+	self.set (&qfields::nextthink, self->ltime + traveltime);
 	// self.velocity = vdestdelta * (1/traveltime);    // qcc won't take vec/float
 	v0 = vdestdelta * (1.0f / traveltime);
-	QSETV3(G->self, fld::velocity, 101200, v0);
+	self.set (&qfields::velocity, v0);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // subs.qc:114
 void SUB_CalcMoveDone ()
 {
-	QCPP_ENTERF(886, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::SUB_CalcMoveDone, 3);
 	// setorigin(self, self.finaldest);
 	QBUILTIN(qb::setorigin, G->self, E(G->self)->finaldest);
 	// self.velocity = '0 0 0';
-	QSETV3(G->self, fld::velocity, 101206, glm::vec3(0.0f, 0.0f, 0.0f));
+	game::self ().set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.nextthink = -1;
-	QSETF(G->self, fld::nextthink, 101208, -1.0f);
+	game::self ().set (&qfields::nextthink, -1.0f);
 	// if(self.think1)
 	if (E(G->self)->think1)
 	{
@@ -212,13 +212,14 @@ void SUB_CalcMoveDone ()
 		QCALLD(E(G->self)->think1);
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // subs.qc:143
 void SUB_CalcAngleMove (glm::vec3 destangle, float tspeed, int func)
 {
-	QCPP_ENTERF(888, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::SUB_CalcAngleMove, 1);
+	const Ent self = game::self ();
 	float len, traveltime;
 	glm::vec3 destdelta, v0;
 	// if(!tspeed)
@@ -228,36 +229,36 @@ void SUB_CalcAngleMove (glm::vec3 destangle, float tspeed, int func)
 		QBUILTIN(qb::objerror, QSTR(54046, "No speed is defined!"));
 	}
 	// destdelta = destangle - self.angles;
-	destdelta = destangle - E(G->self)->angles;
+	destdelta = destangle - self->angles;
 	// len = vlen(destdelta);
 	len = qbi::vlen(destdelta);
 	// traveltime = len / tspeed;
 	traveltime = len / tspeed;
 	// self.nextthink = self.ltime + traveltime;
-	QSETF(G->self, fld::nextthink, 101234, E(G->self)->ltime + traveltime);
+	self.set (&qfields::nextthink, self->ltime + traveltime);
 	// self.avelocity = destdelta * (1 / traveltime);
 	v0 = destdelta * (1.0f / traveltime);
-	QSETV3(G->self, fld::avelocity, 101238, v0);
+	self.set (&qfields::avelocity, v0);
 	// self.think1 = func;
-	QSETI(G->self, fld::think1, 101240, func);
+	self.set (&qfields::think1, func);
 	// self.finalangle = destangle;
-	QSETV3(G->self, fld::finalangle, 101242, destangle);
+	self.set (&qfields::finalangle, destangle);
 	// self.think = SUB_CalcAngleMoveDone;
-	QSETI(G->self, fld::think, 101244, G->SUB_CalcAngleMoveDone);
+	self.set (&qfields::think, G->SUB_CalcAngleMoveDone);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // subs.qc:176
 void SUB_CalcAngleMoveDone ()
 {
-	QCPP_ENTERF(889, 9);
+	QCPP_VM ();
+	const FnFrame frame (fnum::SUB_CalcAngleMoveDone, 9);
 	// self.angles = self.finalangle;
-	QSETV3(G->self, fld::angles, 101248, E(G->self)->finalangle);
+	game::self ().set (&qfields::angles, E(G->self)->finalangle);
 	// self.avelocity = '0 0 0';
-	QSETV3(G->self, fld::avelocity, 101250, glm::vec3(0.0f, 0.0f, 0.0f));
+	game::self ().set (&qfields::avelocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.nextthink = -1;
-	QSETF(G->self, fld::nextthink, 101252, -1.0f);
+	game::self ().set (&qfields::nextthink, -1.0f);
 	// if(self.think1)
 	if (E(G->self)->think1)
 	{
@@ -265,39 +266,40 @@ void SUB_CalcAngleMoveDone ()
 		QCALLD(E(G->self)->think1);
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // subs.qc:191
 void DelayThink ()
 {
-	QCPP_ENTERF(890, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::DelayThink, 2);
+	const Ent self = game::self ();
 	float t0;
 	int t1 = I(78229); // (read before written on a path: the VM's slot)
 	// activator = self.enemy;
-	G->activator = E(G->self)->enemy;
+	G->activator = self->enemy;
 	// SUB_UseTargets();
 	qc::SUB_UseTargets();
 	// if(!MG_WorldCampaign() && self.owner.delayedThink == self) self.owner.delayedThink = world;
 	t0 = !qc::MG_WorldCampaign();
 	if (QI(t0))
 	{
-		t1 = QI(E(E(G->self)->owner)->delayedThink == G->self);
+		t1 = QI(E(self->owner)->delayedThink == G->self);
 	}
 	if (t0 && QF(t1))
 	{
-		QSETI(E(G->self)->owner, fld::delayedThink, 101270, G->world);
+		Ent (self->owner).set (&qfields::delayedThink, G->world);
 	}
 	// remove(self);
 	QBUILTIN(qb::remove, G->self);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // subs.qc:204
 void Honey_KillTarget (int t)
 {
-	QCPP_ENTERF(891, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::Honey_KillTarget, 2);
 	float t1;
 	int t0;
 	// if(t.delayedThink) remove(t.delayedThink);
@@ -319,7 +321,7 @@ void Honey_KillTarget (int t)
 		// remove(t);
 		QBUILTIN(qb::remove, t);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// }else if(t.classname == "func_door_secret"){
 	if (QCPP_SEQ(E(t)->classname, QSTR(54048, "func_door_secret")))
@@ -333,7 +335,7 @@ void Honey_KillTarget (int t)
 		// remove(t);
 		QBUILTIN(qb::remove, t);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// }else if(t.flags & FL_MONSTER && t.health > 0){
 	t0 = QI((float)((int)E(t)->flags & (int)G->FL_MONSTER_));
@@ -347,19 +349,18 @@ void Honey_KillTarget (int t)
 		// Killed (t, activator);
 		qc::Killed(t, G->activator);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// remove (t);
 	QBUILTIN(qb::remove, t);
 	// };
 s101321:
-	QCPP_LEAVE(); return;
 }
 
 // subs.qc:226
 void SUB_KillTarget (int t)
 {
-	QCPP_ENTERF(892, 1);
+	const FnFrame frame (fnum::SUB_KillTarget, 1);
 	bool t0;
 	// if(MG_WorldCampaign()) MG_KillTarget(t); else Honey_KillTarget(t);
 	t0 = qc::MG_WorldCampaign() != 0.0f;
@@ -367,18 +368,18 @@ void SUB_KillTarget (int t)
 	{
 		qc::MG_KillTarget(t);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(MG_WorldCampaign()) MG_KillTarget(t); else Honey_KillTarget(t);
 	qc::Honey_KillTarget(t);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // subs.qc:250
 void SUB_UseTargets ()
 {
-	QCPP_ENTERF(893, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::SUB_UseTargets, 1);
 	float t0;
 	int t1 = I(78229); // (read before written on a path: the VM's slot)
 	int t, stemp, otemp, act;
@@ -390,38 +391,38 @@ void SUB_UseTargets ()
 		// t = spawn();
 		t = QBUILTINI(qb::spawn);
 		// t.classname = "DelayedUse";
-		QSETI(t, fld::classname, 101337, QSTR(54049, "DelayedUse"));
+		Ent (t).set (&qfields::classname, QSTR(54049, "DelayedUse"));
 		// t.nextthink = time + self.delay;
-		QSETF(t, fld::nextthink, 101341, G->time + E(G->self)->delay);
+		Ent (t).set (&qfields::nextthink, G->time + E(G->self)->delay);
 		// t.think = DelayThink;
-		QSETI(t, fld::think, 101343, G->DelayThink);
+		Ent (t).set (&qfields::think, G->DelayThink);
 		// t.enemy = activator;
-		QSETI(t, fld::enemy, 101345, G->activator);
+		Ent (t).set (&qfields::enemy, G->activator);
 		// t.message = self.message;
-		QSETI(t, fld::message, 101348, E(G->self)->message);
+		Ent (t).set (&qfields::message, E(G->self)->message);
 		// t.killtarget = self.killtarget;
-		QSETI(t, fld::killtarget, 101351, E(G->self)->killtarget);
+		Ent (t).set (&qfields::killtarget, E(G->self)->killtarget);
 		// t.target = self.target;
-		QSETI(t, fld::target, 101354, E(G->self)->target);
+		Ent (t).set (&qfields::target, E(G->self)->target);
 		// if(MG_WorldCampaign()) {
 		t0 = qc::MG_WorldCampaign() != 0.0f;
 		if (QI(t0))
 		{
 			// t.targetname = self.targetname;
-			QSETI(t, fld::targetname, 101360, E(G->self)->targetname);
+			Ent (t).set (&qfields::targetname, E(G->self)->targetname);
 			// t.spawnflags = self.spawnflags;
-			QSETF(t, fld::spawnflags, 101363, E(G->self)->spawnflags);
+			Ent (t).set (&qfields::spawnflags, E(G->self)->spawnflags);
 			// t.use = SUB_Null;
-			QSETI(t, fld::use, 101365, G->SUB_Null);
+			Ent (t).set (&qfields::use, G->SUB_Null);
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// t.owner = self;
-		QSETI(t, fld::owner, 101368, G->self);
+		Ent (t).set (&qfields::owner, G->self);
 		// self.delayedThink = t;
-		QSETI(G->self, fld::delayedThink, 101370, t);
+		game::self ().set (&qfields::delayedThink, t);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if((activator.classname == "player" || MG_MessageAll(self)) && self.message != "")
 	t0 = QCPP_SEQ(E(G->activator)->classname, QSTR(53483, "player")) || qc::MG_MessageAll(G->self);
@@ -457,7 +458,7 @@ void SUB_UseTargets ()
 		// while(t)
 		for (;;)
 		{
-			QCPP_LOOP(1);
+			frame.loop (1);
 			if (!t) break;
 			// SUB_KillTarget(t);
 			qc::SUB_KillTarget(t);
@@ -476,13 +477,13 @@ void SUB_UseTargets ()
 		// t = find(t, targetname, self.target);
 		for (;;)
 		{
-			QCPP_LOOP(4);
+			frame.loop (4);
 			t = QBUILTINI(qb::find, t, fld::targetname, QF(E(G->self)->target));
 			// if(!t)
 			if (!t)
 			{
 				// };
-				QCPP_LEAVE(); return;
+				return;
 			}
 			// stemp = self;
 			stemp = G->self;
@@ -512,55 +513,56 @@ void SUB_UseTargets ()
 		// } while(1);
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // subs.qc:350
 void SUB_AttackFinished (float normal)
 {
-	QCPP_ENTERF(894, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::SUB_AttackFinished, 4);
+	const Ent self = game::self ();
 	// self.cnt = 0;        // refire count for nightmare
-	QSETF(G->self, fld::cnt, 101448, 0.0f);
+	self.set (&qfields::cnt, 0.0f);
 	// if(skill != 3)
 	if (G->skill != 3.0f)
 	{
 		// self.attack_finished = time + normal;
-		QSETF(G->self, fld::attack_finished, 101453, G->time + normal);
+		self.set (&qfields::attack_finished, G->time + normal);
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // subs.qc:359
 void SUB_CheckRefire (int thinkst)
 {
-	QCPP_ENTERF(895, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::SUB_CheckRefire, 2);
+	const Ent self = game::self ();
 	float t0;
 	// if(skill != 3)
 	if (G->skill != 3.0f)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(self.cnt == 1)
-	if (E(G->self)->cnt == 1.0f)
+	if (self->cnt == 1.0f)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(!visible (self.enemy))
-	t0 = qc::visible(QI(QF(E(G->self)->enemy)));
+	t0 = qc::visible(QI(QF(self->enemy)));
 	if (!QI(t0))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.cnt = 1;
-	QSETF(G->self, fld::cnt, 101468, 1.0f);
+	self.set (&qfields::cnt, 1.0f);
 	// self.think = thinkst;
-	QSETI(G->self, fld::think, 101470, thinkst);
+	self.set (&qfields::think, thinkst);
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 
