@@ -49,7 +49,8 @@
 #include "Zancle/String/String.hpp"
 #include "vr_api.h"
 
-#include <SDL.h>
+#include "SDL_events.h"
+#include "SDL_mouse.h"
 
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>

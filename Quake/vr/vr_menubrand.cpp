@@ -34,24 +34,25 @@
 #include "vr_menu.hpp"
 #include "vr_menupaint.hpp"
 #include "vr_menuui.hpp"
+#include "vr_tunables.hpp"
 #include "vr_update.hpp"
 
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strlen.hpp"
+#include "Zancle/Base/Strstr.hpp"
 #include "Zancle/Math/Atan2.hpp"
 #include "Zancle/Math/Cbrt.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Fmax.hpp"
 #include "Zancle/Math/Fmin.hpp"
+#include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/Pow.hpp"
+#include "Zancle/Math/Round.hpp"
 #include "vr_api.h"
 
-#if defined(SDL_FRAMEWORK) || defined(NO_SDL_CONFIG)
-#include <SDL2/SDL.h>
-#else
-#include "SDL.h"
-#endif
+#include "SDL_error.h"
+#include "SDL_misc.h"
 
 extern "C" int M_TextLeft(void); // menu.c
 extern "C" float m_mousex, m_mousey; // menu.c: the menus' mouse, in menu coordinates
@@ -343,7 +344,7 @@ constexpr float versionPad = 4.f;    // its lines from its edges (true pixels; t
 constexpr float versionGap = 8.f;    // clear of what the menu draws beside it (menu x) and of the status box (true pixels)
 constexpr float versionGapAbove = 4.f; // and of what it draws above it (true pixels; a VR page's help box ends 4 above its bottom)
 constexpr float buildInfoSize = 5.f; // the build text's glyphs, the version box's last row (true pixels)
-constexpr float buildInfoGap = 4.f;  // its row that far under the link's (menulayout: true pixels)
+constexpr float buildInfoStep = 7.f; // its two rows this far apart (true pixels)
 constexpr double linkFeedback = 3.0;  // seconds the link says it opened the page
 constexpr double linkRepeat = 1.5;     // seconds a second press does nothing (a double click, both triggers)
 
@@ -433,18 +434,42 @@ float drawSmall(float x, float ym, float size, const char* text, bool white = fa
 // Where the box goes (menu x and y), from the menu canvas's transform (as the menus lay out, whether or not it is the
 // one set): versionCorner from the canvas's right and bottom edges, its lines versionPad inside it, right-aligned:
 // the title, the author, and a little lower the link (Ko-fi's cup and its text).
+// menulayout3 (his item 21): every line centred in the box, the title over the version over the author, then apart from
+// them and from the build under it a button, its letters vr_menu_kofi_scale times the box's, pulsing with a glow.
 struct VersionBox
 {
     float x0, x1, y0, y1;     // the box
     float right, bottom;      // the canvas's corner
     float size, step, k;
-    float textRight;          // the lines' right end
-    float titleY, authorY, linkY, buildY; // the rows' middles
-    float linkHalf;           // the link's row: half its height, its highlight's (true pixels)
+    float textRight;          // the box's inside right end (the update notice's lines' right end)
+    float xc;                 // the box's middle (menu x): every line centred on it
+    float titleY, versionY, authorY, linkY, buildY; // the rows' middles
+    float linkSize;           // the button's letters (true pixels)
+    float linkHalf;           // the button's half height (true pixels)
+    float linkX0, linkX1;     // its ends (menu x)
     float iconHeight;         // Ko-fi's cup (true pixels)
-    float titleWidth, authorWidth, buildWidth;
+    float titleWidth, versionWidth, authorWidth, buildWidth;
+    int titleChars;           // the title's part of `title` ("Quake VR: UNLEASHED", before " - ")
+    char build[2][48];        // the build's rows (buildInfoRows; the second "" for one row), from buildY down
     bool dev;
 };
+
+// VR_BuildInfo ("1.1.0-dev build 4321 (abc1234+dirty) 2026-10-17 14:05") as the version box shows it: from "build" to
+// the commit's ")", then the date (the whole in one row where it is not in that form).
+void buildInfoRows(char* first, char* second, za::SizeT size)
+{
+    const char* info = VR_BuildInfo();
+    const char* from = ZA_STRSTR(info, "build ");
+    const char* close = from ? strchr(from, ')') : nullptr;
+    if(!close || close[1] != ' ')
+    {
+        q_strlcpy(first, info, size);
+        second[0] = '\0';
+        return;
+    }
+    q_snprintf(first, size, "%.*s", static_cast<int>(close + 1 - from), from);
+    q_strlcpy(second, close + 2, size);
+}
 [[nodiscard]] VersionBox versionBox(char* title, za::SizeT titleSize)
 {
     drawtransform_t t;
@@ -459,30 +484,42 @@ struct VersionBox
     b.size = headset ? 7.f : 5.f;
     b.step = headset ? 9.f : 7.f;
     b.k = za::fmax(1.f, -t.scale[1] * vid.guiheight / (t.scale[0] * vid.guiwidth)); // (as glyphStretch)
-    const float linkGap = headset ? 3.f : 2.f; // the link's row a little apart from the lines above it (true pixels)
-    b.linkHalf = b.size * 0.5f + 2.f;
-    b.iconHeight = b.size + 3.f; // (within the highlight)
+    const float linkGap = headset ? 6.f : 4.f; // the button this far from the lines above and below it (true pixels)
+    b.linkSize = za::round(b.size * CLAMP(0.5f, qvr::vr_menu_kofi_scale.value, 3.f));
+    b.linkHalf = b.linkSize * 0.5f + 3.f;
+    b.iconHeight = b.linkSize + 3.f; // (within the button)
     char version[40];
     versionShown(version, sizeof(version));
     b.dev = VR_VersionIsDev() != 0;
     q_snprintf(title, titleSize, "%s%s", versionTitle, version);
-    b.titleWidth = b.size * static_cast<float>(ZA_STRLEN(title) + (b.dev ? ZA_STRLEN(versionDevMark) : 0));
+    b.titleChars = static_cast<int>(ZA_STRLEN(versionTitle)) - 3; // (less " - ")
+    b.titleWidth = b.size * static_cast<float>(b.titleChars);
+    b.versionWidth = b.size * static_cast<float>(ZA_STRLEN(version) + (b.dev ? ZA_STRLEN(versionDevMark) : 0));
     b.authorWidth = b.size * static_cast<float>(ZA_STRLEN(versionAuthor));
-    // (The link as wide as its longest text, so that a press does not change the box.)
-    const float iconWidth = b.iconHeight * 1.25f + b.size * 0.5f;
-    const float linkWidth = iconWidth + b.size * static_cast<float>(ZA_STRLEN("Opened on your desktop"));
+    // (The button as wide as its longest text, so that a press does not change it.)
+    const float iconWidth = b.iconHeight * 1.25f + b.linkSize * 0.5f;
+    const float linkWidth = 6.f + iconWidth + b.linkSize * static_cast<float>(ZA_STRLEN("Opened on your desktop")) + 6.f;
     b.x1 = right - versionCorner;
     b.textRight = b.x1 - versionPad;
-    // menulayout (his words 2026-11-30): the build (VR_BuildInfo) at its bottom, small and faint, a little under the link.
-    b.buildWidth = buildInfoSize * static_cast<float>(ZA_STRLEN(VR_BuildInfo()));
-    b.x0 = b.textRight - za::fmax(za::fmax(za::fmax(b.titleWidth, b.authorWidth), linkWidth), b.buildWidth) - versionPad;
+    // menulayout (his words 2026-11-30): the build (VR_BuildInfo) at its bottom, small and faint, under the button: in
+    // two rows from its "build" on (the version is over the button already), the commit's, then the date's.
+    buildInfoRows(b.build[0], b.build[1], sizeof(b.build[0]));
+    b.buildWidth = buildInfoSize * static_cast<float>(q_max(ZA_STRLEN(b.build[0]), ZA_STRLEN(b.build[1])));
+    const float widest = za::fmax(za::fmax(za::fmax(b.titleWidth, b.versionWidth), za::fmax(b.authorWidth, linkWidth)), b.buildWidth);
+    b.x0 = b.textRight - widest - versionPad;
+    b.xc = (b.x0 + b.x1) * 0.5f;
+    b.linkX0 = b.xc - linkWidth * 0.5f;
+    b.linkX1 = b.xc + linkWidth * 0.5f;
     b.y1 = bottom - versionCorner / b.k;
-    const float height = versionPad + 2.f * b.step + linkGap + b.size + buildInfoGap + buildInfoSize + versionPad; // true pixels
+    const float buildRows = b.build[1][0] ? 2.f * buildInfoSize + buildInfoStep - buildInfoSize : buildInfoSize;
+    const float height = versionPad + 3.f * b.step - (b.step - b.size) + linkGap + 2.f * b.linkHalf + linkGap + buildRows +
+                         versionPad; // true pixels
     b.y0 = b.y1 - height / b.k;
     b.titleY = b.y0 + (versionPad + b.size * 0.5f) / b.k;
-    b.authorY = b.y0 + (versionPad + b.step + b.size * 0.5f) / b.k;
-    b.linkY = b.y0 + (versionPad + 2.f * b.step + linkGap + b.size * 0.5f) / b.k;
-    b.buildY = b.y1 - (versionPad + buildInfoSize * 0.5f) / b.k;
+    b.versionY = b.titleY + b.step / b.k;
+    b.authorY = b.versionY + b.step / b.k;
+    b.linkY = b.authorY + (b.size * 0.5f + linkGap + b.linkHalf) / b.k;
+    b.buildY = b.y1 - (versionPad + buildRows - buildInfoSize * 0.5f) / b.k;
     return b;
 }
 
@@ -791,12 +828,12 @@ extern "C" void VR_MenuDrawVersion()
     v.leftOut = nullptr;
     v.menu = m_state;
     v.frame = host_framecount;
-    // The link takes its row as wide as the box, and on to the canvas's corner.
-    v.lx0 = b.x0;
-    v.lx1 = b.right;
-    v.ly0 = b.linkY - b.linkHalf / k;
-    v.ly1 = b.bottom;
-    v.lxc = (b.x0 + b.x1) * 0.5f;
+    // The link takes its button, and a little round it.
+    v.lx0 = b.linkX0 - 2.f;
+    v.lx1 = b.linkX1 + 2.f;
+    v.ly0 = b.linkY - (b.linkHalf + 2.f) / k;
+    v.ly1 = b.linkY + (b.linkHalf + 2.f) / k;
+    v.lxc = b.xc;
     v.lyc = b.linkY;
     v.hot = qvr::menuui::versionLinkAt(m_mousex, m_mousey) && qvr::menuui::pointerOn(true);
 
@@ -808,40 +845,62 @@ extern "C" void VR_MenuDrawVersion()
     p.rounded(b.x0, b.x1, yc, half, 3.f, colors::boxBorder);
     p.rounded(b.x0 + 1.f, b.x1 - 1.f, yc, half - 1.f, 2.f, colors::boxFill);
 
+    // The title over the version (a dev build's "-dev" fainter) over the author, centred.
     pushFaded(0.85f);
-    const float devX = drawSmall(b.textRight - b.titleWidth, b.titleY, size, v.text);
+    drawSmall(b.xc - b.titleWidth * 0.5f, b.titleY, size, va("%.*s", b.titleChars, v.text));
+    const char* version = v.text + ZA_STRLEN(versionTitle);
+    const float devX = drawSmall(b.xc - b.versionWidth * 0.5f, b.versionY, size, version);
     GL_PopCanvasColor();
     if(b.dev)
     {
         pushFaded(0.45f); // (subtle: a build not made for a release)
-        drawSmall(devX, b.titleY, size, versionDevMark);
+        drawSmall(devX, b.versionY, size, versionDevMark);
         GL_PopCanvasColor();
     }
     pushFaded(0.6f);
-    drawSmall(b.textRight - b.authorWidth, b.authorY, size, versionAuthor);
+    drawSmall(b.xc - b.authorWidth * 0.5f, b.authorY, size, versionAuthor);
     GL_PopCanvasColor();
 
-    // The link: lit as the corner's buttons under the laser or the mouse, white for a while once pressed.
-    const bool pressed = realtime - v.pressed < linkFeedback;
-    if(v.hot)
+    // The button: a soft glow round it pulsing (vr_menu_kofi_glow, vr_menu_kofi_pulse), to draw the eye; its frame lit as
+    // the corner's buttons under the laser or the mouse, its text white (where the page opened, a while once pressed).
+    const float glow = CLAMP(0.f, qvr::vr_menu_kofi_glow.value, 1.f);
+    if(glow > 0.f)
     {
-        p.rounded(b.x0 + 2.f, b.x1 - 2.f, b.linkY, b.linkHalf, 2.f, colors::highlightEdge);
-        p.rounded(b.x0 + 3.f, b.x1 - 3.f, b.linkY, b.linkHalf - 1.f, 1.5f, colors::buttonHover);
+        const double period = CLAMP(0.1, static_cast<double>(qvr::vr_menu_kofi_pulse.value), 30.0);
+        const float wave = 0.5f - 0.5f * za::cos(static_cast<float>(realtime / period * 6.283185307179586));
+        const float a = glow * (0.35f + 0.65f * wave);
+        for(int ring = 3; ring >= 1; ring--)
+        {
+            const float grow = 1.5f * static_cast<float>(ring) * (0.6f + 0.4f * wave);
+            p.rounded(b.linkX0 - grow, b.linkX1 + grow, b.linkY, b.linkHalf + grow, 3.f + grow, glm::vec4{1.f, 0.62f, 0.25f, a * 0.2f});
+        }
     }
+    p.rounded(b.linkX0, b.linkX1, b.linkY, b.linkHalf, 3.f, v.hot ? colors::highlightEdge : colors::fill);
+    p.rounded(b.linkX0 + 1.f, b.linkX1 - 1.f, b.linkY, b.linkHalf - 1.f, 2.f, v.hot ? colors::buttonHover : colors::boxFill);
     const char* text = linkShown();
-    const float textX = b.textRight - size * static_cast<float>(ZA_STRLEN(text));
-    drawSmall(textX, b.linkY, size, text, v.hot || pressed);
-    if(qpic_t* pic = imagePic(kofiLogo))
+    float iconWidth = 0.f;
+    qpic_t* pic = imagePic(kofiLogo);
+    if(pic)
+    {
+        iconWidth = b.iconHeight * imageAspect(kofiLogo) + b.linkSize * 0.5f;
+    }
+    const float textX = b.xc - (iconWidth + b.linkSize * static_cast<float>(ZA_STRLEN(text))) * 0.5f + iconWidth;
+    drawSmall(textX, b.linkY, b.linkSize, text, true);
+    if(pic)
     {
         const float height = b.iconHeight;
         const float width = height * imageAspect(kofiLogo);
-        drawImage(kofiLogo, pic, textX - size * 0.5f - width, b.linkY - height * 0.5f / k, width, height);
+        drawImage(kofiLogo, pic, textX - b.linkSize * 0.5f - width, b.linkY - height * 0.5f / k, width, height);
     }
 
     // The build (VR_BuildInfo: "1.1.0 build 4321 (abc1234) 2026-10-17 14:05") at its bottom, small and faint, for a bug
     // report or a screenshot to name it.
     pushFaded(0.55f);
-    drawSmall(b.textRight - b.buildWidth, b.buildY, buildInfoSize, VR_BuildInfo());
+    for(int row = 0; row < 2 && b.build[row][0]; row++)
+    {
+        const float w = buildInfoSize * static_cast<float>(ZA_STRLEN(b.build[row]));
+        drawSmall(b.xc - w * 0.5f, b.buildY + static_cast<float>(row) * buildInfoStep / k, buildInfoSize, b.build[row]);
+    }
     GL_PopCanvasColor();
 
     drawUpdateNotice(b);

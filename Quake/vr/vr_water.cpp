@@ -52,11 +52,6 @@
 #include "vr_api.h"
 #include "vr_api_render.h"
 
-#if defined(SDL_FRAMEWORK) || defined(NO_SDL_CONFIG)
-#include <SDL2/SDL.h>
-#else
-#include "SDL.h"
-#endif
 
 
 extern "C" za::SizeT gl_bmodel_vbo_size; // r_brush.c

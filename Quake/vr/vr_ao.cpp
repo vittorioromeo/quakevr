@@ -51,11 +51,7 @@
 #include "vr_zancle.hpp"
 #include "vr_api_render.h"
 
-#if defined(SDL_FRAMEWORK) || defined(NO_SDL_CONFIG)
-#include <SDL2/SDL.h>
-#else
-#include "SDL.h"
-#endif
+#include "SDL_cpuinfo.h"
 
 #include "vr_simd.hpp" // (the bake's rays four at a time: SSE2 on x64, NEON on ARM)
 #if defined(QVR_SIMD_SSE2)

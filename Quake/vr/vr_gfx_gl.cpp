@@ -39,11 +39,7 @@
 #include "vr_api.h"
 #include "vr_api_render.h"
 
-#if defined(SDL_FRAMEWORK) || defined(NO_SDL_CONFIG)
-#include <SDL2/SDL.h>
-#else
-#include "SDL.h"
-#endif
+#include "SDL_video.h"
 
 
 #ifndef GL_TEXTURE_LOD_BIAS

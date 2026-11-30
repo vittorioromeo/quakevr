@@ -28,11 +28,7 @@
 #include "vr_sha256.hpp"
 #include "vr_files.hpp"
 
-#if defined(SDL_FRAMEWORK) || defined(NO_SDL_CONFIG)
-#include <SDL2/SDL.h>
-#else
-#include "SDL.h"
-#endif
+#include "SDL_timer.h"
 
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Macros.hpp"
@@ -66,7 +62,7 @@ extern "C"
 #endif
 #include <winsock2.h>
 #include <ws2tcpip.h>
-#include <windows.h>
+#include "q_windows.h"
 #include <tlhelp32.h>
 using Socket = SOCKET;
 constexpr Socket noSocket = INVALID_SOCKET;

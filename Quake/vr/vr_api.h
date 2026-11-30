@@ -933,6 +933,8 @@ int VR_MenuDrawCheckbox (int x, int y, int on);			// M_DrawCheckbox: a switch
 void VR_MenuScrollbarState (int state, int trackTop, int trackBottom); // the next scrollbar thumb drawn (M_DrawTextBox, width 0): 1 hovered, 2 dragged; its track's top and bottom (menu y)
 int VR_MenuDrawTextBox (int x, int y, int width, int lines); // M_DrawTextBox: a panel
 int VR_MenuDrawHighlight (int cx, int cy);				// M_DrawArrowCursor: the selected row's highlight; nonzero: no cursor (the corner's buttons have the selection)
+int VR_MenuDrawHighlightTo (int cx, int cy, float right);	// as VR_MenuDrawHighlight, the bar ending at right (the level list's short of its scrollbar)
+float VR_MenuDrawContinueCard (float x, float yc, const char *title, const char *detail); // M_Main_Draw: Continue's save in a card right of its row (menulayout3); its right end, -1e9 where not drawn (Quake's own two lines then)
 void VR_MenuDrawBigHighlight (float x0, float x1, float yc, float half); // Menu Look: a big-letter menu's selected row's soft bar (vr_menu_big_hl)
 int VR_MenuWheelRows (int visible);						// the rows a wheel notch scrolls a list with a scroll bar (vr_menu_wheel_scroll; 0: off)
 float VR_MenuMainGap (void);								// Menu Look: the main menu's groups' gap over Quake's (vr_menu_main_gap)
@@ -951,6 +953,7 @@ int VR_MenuHidesPlaque (void);							// M_DrawTransPic: the options pages' verti
 int VR_MenuDrawBanner (int x, int y);					// M_DrawPlaque: the banner where the plaque's top left would be; nonzero if drawn (0: no image, draw the plaque)
 int VR_MenuBannerExtent (int x, float *left, float *right); // M_Main_Draw: where M_DrawPlaque (x, y) puts the banner (or the plaque) across (menu x); 0 if nothing
 void VR_MenuDrawBannerColumn (void);					// M_Draw, before the page: the VR menu style's banner, in the left column under the corner's buttons
+void VR_MenuDrawColumn (void);							// M_Draw, before the page: the VR menu style's content column (menulayout3: a subtle panel round the menu's contents)
 void VR_MenuBrandPreload (void);					// Host_Init, after Draw_Init: the menus' images (the banner, Ko-fi's logo) loaded, not at the first menu draw
 void VR_MenuDrawVersion (void);						// M_Draw, before the page: "Quake VR: UNLEASHED - v1.0" / "by Vittorio Romeo" / a "Support on Ko-fi" link, in a box in the bottom right corner (vr_menu_version)
 void VR_MenuRecolor (float *params);					// Draw_SetMenuRecolor: the gui shader's MenuRecolor (vr_menu_recolor; x 0: off)

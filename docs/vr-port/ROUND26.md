@@ -10116,6 +10116,23 @@ His items 1, 2, 4, 6, 8, 9, 10, 15, 17, 23, 24, 25 (words_1130m.md). Row definit
   Custom Map" (item 24); Single Player never shows the re-release's Levels row (item 25: `m_singleplayer_showlevels`
   false).
 
+## menulayout3 (his flat menu pass 2026-11-30: items 14, 18, 19, 20, 21, 22, 26, 29, 30, 31)
+
+The VR menu style's pages in a fixed content column (640 wide round x 160, a subtle panel), the corner's widgets beside
+it through `menu::contentLeft`/`contentRightBelow` (so no per-widget special cases); the status box regrouped and wrapped
+to fit right of it; the version box centred with a bigger, glowing Ko-fi button (it had to shrink to fit beside the
+column: the build is in two rows); the vanilla title plaques gone everywhere; a breadcrumb trail along the column's top;
+the bindings box capped; Setup Bindings standing out; the console grip centred and static; Continue's save in a card; the
+level list's highlight short of its scrollbar. Details: MENUS.md, "Content column, breadcrumbs, no plaques".
+
+Decisions: the column is centred on x 160 (the lists and the main menu's centre); 640 rather than the old 576 list width
+so that the Map Library (x 12..472) fits inside it with the version box and filter panel beside it at the default canvas.
+On a narrower canvas the column keeps its width and the side widgets degrade as before (labels to icons, the version box
+or banner left out). The filter panel now starts right of the column, so on Options the banner yields to it. Quake's fixed
+big menus (Single Player, Multiplayer...) keep their rows where they were (their hit tests use the same constants); only
+the plaque above them is gone. Tests: menu_layout_test VR 31/0, flat 32/0 (new checks: column, status groups, trail,
+crumb press); menu_flat_panel_test 31/0; vr_menu_filter_test 35/0; update_notice_test all passed; bindpanel_test 37/0
+(caps 220 x 300 keep its "letters 8 or more" check); split_join_test 113/0; tunables_test passed.
 ## voicemic: Voice Chat's Microphone picker and Test Microphone (branch agent/voicemic, 2026-11-30)
 
 His item 15 (words_1130m.md): the "Microphones" button (it only listed them in the console) is now two rows and a meter
@@ -10210,3 +10227,21 @@ Full numbers, tables and the ClangBuildAnalyzer summary: BUILD_SPEED.md, "buildp
 - Tests: Misc/quakevr/seat_mixed_test.sh (vr_seat_mixed_test, mock headset, coop e1m1): 22 passed, 0 failed.
 - Open: phase 2 (the window shows the desk seat's view, frame budget), 3 (its flat play end to end, menus/console), 4 (audio,
   the full coop test).
+## Include untangling, phase 1: quakedef.h split, no SDL.h / intrin.h through it, windows.h wrapped (branch agent/includes-1, 2026-11-30)
+
+- What: q_stdinc.h takes byte order and swaps from compiler builtins (`Quake/q_endian.h`) instead of SDL_endian.h (which
+  brought `<intrin.h>`, 146 of quakedef.h's 238 ms). quakedef.h includes only SDL's core headers for every file;
+  files that call SDL include the SDL headers they use, or `q_sdl.h` (all of SDL) in the platform layers. quakedef.h's
+  own declarations are in `q_version.h`, `q_limits.h`, `q_items.h`, `host.h`, `filelist.h`, `download.h`. Windows API
+  files include `q_windows.h` (lean, NOMINMAX). The .rc and CMake read the version from q_version.h.
+- Numbers: quakedef.h 238 -> 88 ms (C++), 203 -> 76 ms (C); game frontend 105 -> 58-71 CPU-s; full table and the
+  tool loop in BUILD_SPEED.md, "Includes". Tools: `Misc/quakevr/includes/` (compile_commands.json from MSBuild,
+  clang-include-cleaner runner, header cost, profiled rebuild + ClangBuildAnalyzer). CODE_STYLE: include what you use.
+- Tests: none (his words: build only). PC Release build (kit, ccache = no PCH) and the profiled rebuild (PCH) built;
+  Android native build (build_native.sh, Release) built.
+- Open: per-file replacement of quakedef.h (phase 2); host.c / host_cmd.c / vr_main.cpp and the other files with
+  non-Windows branches still include all of SDL.
+## cltidy4: checklist tidy, pre-flat-test pass (branch agent/cltidy4, 2026-11-30)
+
+- Retire pass: nothing ticked and unretired. [New] held 69 lines: 30 were stale twins (same text, older tags) of lines already sorted, dropped; the other 39 went into sections 1, 2, 3, 4, 6, 10, 11 (new sub-headings in section 2: Filter panel and search, Keyboards and text editing, Sound and voice chat).
+- Merged: main-menu lettering (VR Calibration, Go to Hub, Download Maps w, Splitscreen row), Advanced Settings moves, filter panel (Grey/Hide, size), typing in the filter box, Ironwail rows, Back loop, keyboard minimize/drag/on-screen, text editing, mic, hit zones, dazzle, weapon identity, QuakeC to C++, flat render scale rows. Within every sub-heading: Flat-screen first, then Flat-screen or VR, then the rest. A bad {test:e1m1} became hub_start. checklist_tests_check: 129 passed, 0 failed.

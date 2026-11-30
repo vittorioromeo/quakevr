@@ -504,8 +504,8 @@ For recording footage from the desktop window (Body and Display > *Recording*):
   and hold **Y** to talk. Let go to save the note. "REC" shows while you record, and the hand buzzes as a note starts
   and ends. Away from your mouth, Y does what it always does. A note shorter than 0.8 seconds counts as an accidental
   press and is dropped. Each note is saved in `quakevr\notes\` as a `.wav`, with a screenshot and where you were: the
-  map, your position, health, and what each hand held. By default the microphone is Virtual Desktop's if there is
-  one, otherwise the default microphone (`vr_note_device`; `vr_note_devices` lists them).
+  map, your position, health, and what each hand held. By default the microphone is the system's default (pick
+  another on Voice Chat's Microphone row, or `vr_note_device`; `vr_note_devices` lists them).
   [INSTALL.md](INSTALL.md#voice-notes) explains how to turn them into text.
 - **Checklist** (the corner's *Checklist*): what to test this round, one line each; tick what works, hide the ticked
   ones, and *Undo Last Tick* takes a tick back.

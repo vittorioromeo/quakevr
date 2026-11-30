@@ -76,7 +76,8 @@ qboolean Con_CopySelectionToClipboard (void);
 //
 // debuglog
 //
-void LOG_Init (quakeparms_t *parms);
+struct quakeparms_s; // (host.h)
+void LOG_Init (struct quakeparms_s *parms);
 void LOG_Close (void);
 void LOG_OpenRun (const char *path); // QVR: the run's console.log (vr/vr_runlogs.cpp; console.c: the log is buffered)
 void LOG_Flush (void); // QVR: the buffered lines out now (never waits: the crash reporter's)

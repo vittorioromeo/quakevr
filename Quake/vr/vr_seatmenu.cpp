@@ -45,7 +45,7 @@
 #include "vr_visor.hpp"
 #include "vr_api.h"
 
-#include <SDL.h>
+#include "SDL_gamecontroller.h"
 
 cvar_t scr_splitmenu = {"scr_splitmenu", "0", CVAR_ARCHIVE};   // 0: the menu its opener's (its tile, its pad); 1: the window's
 cvar_t scr_splitpause = {"scr_splitpause", "1", CVAR_ARCHIVE}; // a menu holds the game: 0 never, 1 coop, 2 coop and dm

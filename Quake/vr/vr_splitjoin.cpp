@@ -24,7 +24,7 @@
 #include "vr_api.h"
 #include "vr_testkit.hpp"
 
-#include <SDL.h>
+#include "SDL_gamecontroller.h"
 
 namespace qvr::seat
 {
@@ -808,9 +808,7 @@ extern "C" void M_Splitscreen_Mousemove(const int cx, const int cy)
 extern "C" void M_Splitscreen_Draw()
 {
     M_DrawPlaque(16, 4);
-    qpic_t* p = Draw_CachePic("gfx/p_multi.lmp");
-    M_DrawPic((320 - p->width) / 2, 4, p);
-    M_PrintWhite(72, 28, "Splitscreen: who plays");
+    M_PrintWhite(72, 28, "Splitscreen: who plays"); // (no vanilla title plaque over it: menulayout3, his item 22)
 
     // the seats: seat 1 the keyboard and mouse, the others the controllers that joined (or how to join)
     for(int s = 0; s < maxSeats; s++)
