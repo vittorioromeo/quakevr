@@ -12633,6 +12633,34 @@ flat texts now read "It runs down: damaging enemies recharges it." (vrtutorial_g
 - Headset: beta6 reinstalled (install -r), his 461 saves/configs restored and md5-equal (two AD start autosaves needed
   the second restore pass, as in questopt5-17), the launches' new files moved to /data/local/tmp/q5_parked18/, the
   lock released. No proximity/power settings touched.
+## A bayonet gun held anywhere stabs in and stays in; it fires only from its grip (branch agent/propbayonet, 2026-11-30)
+
+His words (vrtutorial_2026-11-30_16-54-49): "bayonets and weapon embedding with attached bayonets or daggers and guns only
+works if I'm holding the gun via the main grip ... I would like the feature to work regardless of whether the weapon is being
+held by the main handle or not. And obviously I should only be able to shoot the weapon if I'm holding it by the main
+handle, but I should still be able to use it as a melee weapon with the attached bayonet that actually embeds into enemies."
+
+- Cause: a gun held anywhere but its grip is still the hand's weapon, flagged QVR_WPNFLAG_FOREGRIP_CARRIED (taken off the
+  floor by its barrel or stock: Weapons Anywhere / by a hotspot; or left carried by its foregrip). Its melee line is the
+  free one (VR_Melee_FreeLine) and its bayonet already cut and stabbed, but VR_Embed_Blow refused every carried gun, so
+  it never stayed in. Also the free line's striking end was whichever end lay further from the hand: held near the muzzle,
+  the butt led and a bayonet thrust read as a pommel blow.
+- Fix (shared paths, no copy): VR_Embed_Blow takes the carried gun like the gripped one (vr_embedhold.cpp). VR_Embed_Try
+  marks the hand that stabbed it in holding it off its grip on the stuck gun (new field `vr_hold_offgrip`, a hand bit
+  per VR_Embed_Bit; game_fields.h/game_table.cpp, saved) and keeps FOREGRIP_CARRIED off the stuck gun's own flags;
+  VR_PropFire_Held (vr_propfire.cpp) refuses a marked hand, so the trigger does nothing there (and the eject/open
+  actions that bracket through PropFire, as in the hand while carried). VR_Embed_TakeHand (a regrip of a stuck gun takes
+  its handle) and VR_Embed_DropHand clear the hand's bit. VR_Melee_FreeLine (vr_melee_params.cpp): a gun with a striking
+  attachment (VR_Attach_Strikes: bayonet, dagger) strikes with its blade's end wherever it is held; its butt is the near
+  end (pommel blows). Other free-held weapons unchanged. Settings help "Weapons Anywhere" says it stabs and stays in.
+- Test vr_systems_test 23 (vr_propbayonet_test.cpp, Debug > Systems Tests > Bayonet Guns Held Anywhere: Stab, No Fire;
+  any open floor, vrtesthall): the shotgun and the nailgun by the grip (sticks, hurts, the trigger fires it stuck), then
+  each dropped and taken off the floor by one end (weaponpalm 0.08 / 0.25 shotgun, 0.92 nailgun; carried): sticks,
+  hurts, marked off its grip, the trigger fires nothing; let go: unmarked. 36/0. embedghost (vr_systems_test 22) 93/0.
+- Open: a stuck gun pulled out comes back into the hand by its handle (VR_Embed_Free's vr_grab_by_handle), not where the
+  hand held it. A helping hand on a stuck gun (two-handed stab) still becomes its firing hand when the handle hand lets go
+  (unchanged). The test runs the by-grip cases first: VR_EH_Give's gun right after a carried case kept a carried-looking
+  blade line for its stab (the view's carried pose a few frames on; a test give, not a pickup).
 ## laddertex: toolgun ladders seen as world brushes, id1's dark wood and grimy metal (branch agent/laddertex, 2026-11-30)
 
 ## tutpanels: climbing always on; vrtutorial's pool, firing range and darkness buttons become world panels (branch agent/tutpanels, 2026-12-01)
