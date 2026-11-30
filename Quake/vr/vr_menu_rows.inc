@@ -4896,6 +4896,11 @@ QVR_CYCLE(vr_flat_upscale, "Upscaling",
     {0.f, "Bilinear"}, {1.f, "FSR"}, {2.f, "NIS"}, {3.f, "Nearest (pixelated)"})
 QVR_SLIDER(vr_flat_upscale_sharpness, "Sharpening", 0.f, 1.f, 0.05f, "%.2f", noExt,
     "How much the upscaler sharpens the desktop screen's view (FSR, NIS). Too much makes edges shimmer.")
+QVR_CYCLE(vr_flat_reflex, "NVIDIA Reflex",
+    "Less delay between your mouse and the screen: the game reads your input as late as the graphics card allows, "
+    "so finished frames don't queue up. On + Boost also keeps the card's clocks up (more power). It also caps the "
+    "frame rate at the FPS limit. NVIDIA graphics cards only.",
+    {0.f, "Off"}, {1.f, "On"}, {2.f, "On + Boost"})
 QVR_SLIDER(vr_flat_model_fov, "Model FOV", 0.f, 150.f, 1.f, "%.0f", ext(0.f, 170.f),
     "The field of view your own body, hands and weapons are drawn at on the desktop screen, in the same terms as the "
     "game's field of view; the world keeps its own. Looks only. 0: off. Its reach: Debug > Tunables > Model FOV.")

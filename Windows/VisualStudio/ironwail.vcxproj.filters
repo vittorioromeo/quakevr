@@ -6465,6 +6465,12 @@
     <ClInclude Include="..\..\Quake\vr\vr_cvars_util.hpp">
       <Filter>VR</Filter>
     </ClInclude>
+    <ClCompile Include="..\..\Quake\vr\vr_d3dbridge.cpp">
+      <Filter>VR</Filter>
+    </ClCompile>
+    <ClInclude Include="..\..\Quake\vr\vr_d3dbridge.hpp">
+      <Filter>VR</Filter>
+    </ClInclude>
     <ClCompile Include="..\..\Quake\vr\vr_datafile.cpp">
       <Filter>VR</Filter>
     </ClCompile>
@@ -7885,6 +7891,12 @@
       <Filter>VR</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Quake\vr\vr_recbutton.hpp">
+      <Filter>VR</Filter>
+    </ClInclude>
+    <ClCompile Include="..\..\Quake\vr\vr_reflex.cpp">
+      <Filter>VR</Filter>
+    </ClCompile>
+    <ClInclude Include="..\..\Quake\vr\vr_reflex.hpp">
       <Filter>VR</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Quake\vr\vr_region_shared.h">

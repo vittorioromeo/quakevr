@@ -308,6 +308,7 @@
       ..\..\Quake\vr\vr_crates.cpp;
       ..\..\Quake\vr\vr_crosshair.cpp;
       ..\..\Quake\vr\vr_cvars.cpp;
+      ..\..\Quake\vr\vr_d3dbridge.cpp;
       ..\..\Quake\vr\vr_datafile.cpp;
       ..\..\Quake\vr\vr_dazzledata.cpp;
       ..\..\Quake\vr\vr_dazzletest.cpp;
@@ -548,6 +549,7 @@
       ..\..\Quake\vr\vr_ragtest.cpp;
       ..\..\Quake\vr\vr_ragtool.cpp;
       ..\..\Quake\vr\vr_rangerhead.cpp;
+      ..\..\Quake\vr\vr_reflex.cpp;
       ..\..\Quake\vr\vr_relight.cpp;
       ..\..\Quake\vr\vr_relight_bsp.cpp;
       ..\..\Quake\vr\vr_relight_glow.cpp;
@@ -853,6 +855,7 @@
       ..\..\Quake\vr\vr_crtheap.h;
       ..\..\Quake\vr\vr_cvars.hpp;
       ..\..\Quake\vr\vr_cvars_util.hpp;
+      ..\..\Quake\vr\vr_d3dbridge.hpp;
       ..\..\Quake\vr\vr_dazzledata.hpp;
       ..\..\Quake\vr\vr_dazzletest.hpp;
       ..\..\Quake\vr\vr_deathview.hpp;
@@ -1087,6 +1090,7 @@
       ..\..\Quake\vr\vr_random.hpp;
       ..\..\Quake\vr\vr_rangerhead.hpp;
       ..\..\Quake\vr\vr_recbutton.hpp;
+      ..\..\Quake\vr\vr_reflex.hpp;
       ..\..\Quake\vr\vr_region_shared.h;
       ..\..\Quake\vr\vr_relight.hpp;
       ..\..\Quake\vr\vr_relight_internal.hpp;
