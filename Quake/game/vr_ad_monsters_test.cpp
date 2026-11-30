@@ -22,13 +22,6 @@ constexpr int classname = 28;
 } // namespace fld
 namespace qb
 {
-constexpr int nextent = 41;
-constexpr int canragdoll = 159;
-constexpr int sprintf = 65;
-constexpr int dprint = 22;
-constexpr int find = 17;
-constexpr int isragdoll = 149;
-constexpr int cvar_set = 49;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -39,6 +32,7 @@ constexpr int AD_MonstersTestFrame = 19741;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -55,7 +49,7 @@ void AD_MT_Report ()
 	// float n = 0;
 	n = 0.0f;
 	// for(e = nextent(world); e; e = nextent(e))
-	e = QBUILTINI(qb::nextent, G->world);
+	e = bi::nextent (G->world).ofs ();
 	for (;;)
 	{
 		frame.loop ();
@@ -111,7 +105,7 @@ void AD_MT_Report ()
 						reg = reg + 1.0f;
 					}
 					// if(canragdoll(f)) { rig++; }
-					t0 = QBUILTINF(qb::canragdoll, f) != 0.0f;
+					t0 = bi::canragdoll (Ent (f)) != 0.0f;
 					if (QI(t0))
 					{
 						rig = rig + 1.0f;
@@ -123,18 +117,18 @@ void AD_MT_Report ()
 					}
 					// }
 				}
-				f = QBUILTINI(qb::nextent, f);
+				f = bi::nextent (Ent (f)).ofs ();
 			}
 			// n++;
 			n = n + 1.0f;
 			// e.model));
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(70890, "admtest: %s %g registered %g rigged %g alive %g model %s\n"), E(e)->classname.bits (), count, reg, rig, alive, E(e)->model.bits ()));
+			bi::dprint (bi::sprintf (QSTRS(70890, "admtest: %s %g registered %g rigged %g alive %g model %s\n"), E(e)->classname.bits (), count, reg, rig, alive, E(e)->model.bits ()));
 			// }
 		}
-		e = QBUILTINI(qb::nextent, e);
+		e = bi::nextent (Ent (e)).ofs ();
 	}
 	// for(e = nextent(world); e; e = nextent(e))
-	e = QBUILTINI(qb::nextent, G->world);
+	e = bi::nextent (G->world).ofs ();
 	for (;;)
 	{
 		frame.loop ();
@@ -142,10 +136,10 @@ void AD_MT_Report ()
 		// e.vr_ad_tested = 0;
 		Ent (e).set (&qfields::vr_ad_tested, 0.0f);
 		// }
-		e = QBUILTINI(qb::nextent, e);
+		e = bi::nextent (Ent (e)).ofs ();
 	}
 	// dprint(sprintf("admtest: %g AD monster classes\n", n));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(70891, "admtest: %g AD monster classes\n"), n));
+	bi::dprint (bi::sprintf (QSTRS(70891, "admtest: %g AD monster classes\n"), n));
 	// };
 }
 
@@ -157,13 +151,13 @@ int AD_MT_Find ()
 	float bestd, t0, t1;
 	int p, best, e;
 	// entity p = VR_Player();
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// entity best = world;
 	best = G->world.ofs ();
 	// float bestd = 100000;
 	bestd = 100000.0f;
 	// for(entity e = nextent(world); e; e = nextent(e))
-	e = QBUILTINI(qb::nextent, G->world);
+	e = bi::nextent (G->world).ofs ();
 	for (;;)
 	{
 		frame.loop ();
@@ -191,13 +185,13 @@ int AD_MT_Find ()
 			bestd = qbi::vlen(E(e)->origin - E(p)->origin);
 		}
 		// }
-		e = QBUILTINI(qb::nextent, e);
+		e = bi::nextent (Ent (e)).ofs ();
 	}
 	// if(best == world)
 	if (best == G->world.ofs ())
 	{
 		// dprint("admtest: no AD monster\n");
-		QBUILTIN(qb::dprint, QSTR(70892, "admtest: no AD monster\n"));
+		bi::dprint (QSTRS(70892, "admtest: no AD monster\n"));
 	}
 	// return best;
 	return best;
@@ -210,7 +204,7 @@ void AD_MT_Nearest ()
 	float head, t0, t1;
 	int p, m;
 	// entity p = VR_Player();
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// entity m = AD_MT_Find();
 	m = qc::AD_MT_Find();
 	// if(m == world)
@@ -222,27 +216,27 @@ void AD_MT_Nearest ()
 	// float head = VR_AD_PositionalHead(m);
 	head = qc::VR_AD_PositionalHead(m);
 	// dprint(sprintf("admtest: near %s model %s mon %g head %g", m.classname, m.model, m.vr_ad_mon, head));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(70893, "admtest: near %s model %s mon %g head %g"), E(m)->classname.bits (), E(m)->model.bits (), E(m)->vr_ad_mon, head));
+	bi::dprint (bi::sprintf (QSTRS(70893, "admtest: near %s model %s mon %g head %g"), E(m)->classname.bits (), E(m)->model.bits (), E(m)->vr_ad_mon, head));
 	// dprint(sprintf(" (%g %g %g left %g) headmdl %s", m.vr_ad_headf, m.vr_ad_headu, m.vr_ad_headr, m.vr_ad_headl, VR_Decap_HeadModel(m)));
 	I(OFS_RETURN) = qc::VR_Decap_HeadModel(m);
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(70894, " (%g %g %g left %g) headmdl %s"), E(m)->vr_ad_headf, E(m)->vr_ad_headu, E(m)->vr_ad_headr, E(m)->vr_ad_headl, F(OFS_RETURN)));
+	bi::dprint (bi::sprintf (QSTRS(70894, " (%g %g %g left %g) headmdl %s"), E(m)->vr_ad_headf, E(m)->vr_ad_headu, E(m)->vr_ad_headr, E(m)->vr_ad_headl, F(OFS_RETURN)));
 	// dprint(sprintf(" corpse %g kd %g rig %g\n", m.vr_ad_corpseh != 0, m.vr_kd_chance_h != 0, canragdoll(m)));
 	t0 = E(m)->vr_ad_corpseh != 0.0f;
 	t1 = E(m)->vr_kd_chance_h != 0.0f;
-	QBUILTIN(qb::canragdoll, m);
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(70895, " corpse %g kd %g rig %g\n"), t0, t1, F(OFS_RETURN)));
+	bi::canragdoll (Ent (m));
+	bi::dprint (bi::sprintf (QSTRS(70895, " corpse %g kd %g rig %g\n"), t0, t1, F(OFS_RETURN)));
 	// dprint(sprintf("admtest: state health %g ragdoll %g knockdown %g headless %g limbcut %g", m.health, isragdoll(m),
-	QBUILTIN(qb::isragdoll, m);
+	bi::isragdoll (Ent (m));
 	// m.vr_knockdown, m.vr_headless, m.vr_limbcut));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(70896, "admtest: state health %g ragdoll %g knockdown %g headless %g..."), E(m)->health, F(OFS_RETURN), E(m)->vr_knockdown, E(m)->vr_headless, E(m)->vr_limbcut));
+	bi::dprint (bi::sprintf (QSTRS(70896, "admtest: state health %g ragdoll %g knockdown %g headless %g..."), E(m)->health, F(OFS_RETURN), E(m)->vr_knockdown, E(m)->vr_headless, E(m)->vr_limbcut));
 	// m.ad_gibbed));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(70897, " corpse %g dying %g solid %g frame %g gibbed %g"), E(m)->vr_corpse, E(m)->vr_corpse_dying, E(m)->solid, E(m)->frame, E(m)->ad_gibbed));
+	bi::dprint (bi::sprintf (QSTRS(70897, " corpse %g dying %g solid %g frame %g gibbed %g"), E(m)->vr_corpse, E(m)->vr_corpse_dying, E(m)->solid, E(m)->frame, E(m)->ad_gibbed));
 	// dprint(sprintf(" flags %g away %.0f\n", m.flags, vlen(m.origin - p.origin)));
 	F(OFS_RETURN) = qbi::vlen(E(m)->origin - E(p)->origin);
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(70898, " flags %g away %.0f\n"), E(m)->flags, F(OFS_RETURN)));
+	bi::dprint (bi::sprintf (QSTRS(70898, " flags %g away %.0f\n"), E(m)->flags, F(OFS_RETURN)));
 	// dprint(sprintf("admtest: stealth enemy %s state %g meter %.2f class %g time %.1f\n", m.enemy.classname, m.stl_state,
 	// m.stl_meter, m.stl_class, time));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(70899, "admtest: stealth enemy %s state %g meter %.2f class %g time ..."), E(E(m)->enemy)->classname.bits (), E(m)->stl_state, E(m)->stl_meter, E(m)->stl_class, G->time));
+	bi::dprint (bi::sprintf (QSTRS(70899, "admtest: stealth enemy %s state %g meter %.2f class %g time ..."), E(E(m)->enemy)->classname.bits (), E(m)->stl_state, E(m)->stl_meter, E(m)->stl_class, G->time));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -264,7 +258,7 @@ void AD_MonstersTestFrame ()
 		return;
 	}
 	// cvar_set("vr_ad_mtest", "0");
-	QBUILTIN(qb::cvar_set, QSTR(51129, "vr_ad_mtest"), QSTR(53525, "0"));
+	bi::cvar_set (QSTRS(51129, "vr_ad_mtest"), QSTRS(53525, "0"));
 	// if(request == 1)
 	if (request == 1.0f)
 	{
@@ -285,7 +279,7 @@ void AD_MonstersTestFrame ()
 	if ((request == 3.0f) || (request == 4.0f))
 	{
 		// entity p = VR_Player();
-		p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+		p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 		// entity m = AD_MT_Find();
 		m = qc::AD_MT_Find();
 		// if(m != world)
@@ -308,7 +302,7 @@ void AD_MonstersTestFrame ()
 		// self = oldSelf;
 		G->self = Ent (oldSelf);
 		// m.ad_gibbed, m.modelindex != 0));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(70900, "admtest: %s hit: health %g corpse %g gibbed %g drawn %g\n"), E(m)->classname.bits (), E(m)->health, E(m)->vr_corpse, E(m)->ad_gibbed, float(E(m)->modelindex != 0.0f)));
+		bi::dprint (bi::sprintf (QSTRS(70900, "admtest: %s hit: health %g corpse %g gibbed %g drawn %g\n"), E(m)->classname.bits (), E(m)->health, E(m)->vr_corpse, E(m)->ad_gibbed, float(E(m)->modelindex != 0.0f)));
 		// };
 		return;
 	}
@@ -316,11 +310,11 @@ void AD_MonstersTestFrame ()
 	if (request == 5.0f)
 	{
 		// entity p5 = VR_Player();
-		p5 = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+		p5 = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 		// entity m5 = world;
 		m5 = G->world.ofs ();
 		// for(entity e5 = nextent(world); e5; e5 = nextent(e5))
-		e5 = QBUILTINI(qb::nextent, G->world);
+		e5 = bi::nextent (G->world).ofs ();
 		for (;;)
 		{
 			frame.loop ();
@@ -354,7 +348,7 @@ void AD_MonstersTestFrame ()
 				m5 = e5;
 			}
 			// }
-			e5 = QBUILTINI(qb::nextent, e5);
+			e5 = bi::nextent (Ent (e5)).ofs ();
 		}
 		// if(m5 != world)
 		if (m5 != G->world.ofs ())
@@ -370,7 +364,7 @@ void AD_MonstersTestFrame ()
 			// self = oldSelf5;
 			G->self = Ent (oldSelf5);
 			// m5.health, m5.deadflag, killed_monsters - before));
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(70901, "admtest: %s neck snapped: result %g health %g deadflag %g ki..."), E(m5)->classname.bits (), r, E(m5)->health, E(m5)->deadflag, G->killed_monsters - before));
+			bi::dprint (bi::sprintf (QSTRS(70901, "admtest: %s neck snapped: result %g health %g deadflag %g ki..."), E(m5)->classname.bits (), r, E(m5)->health, E(m5)->deadflag, G->killed_monsters - before));
 		}
 		// };
 	}

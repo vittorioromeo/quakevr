@@ -18,14 +18,6 @@ constexpr int classname = 28;
 } // namespace fld
 namespace qb
 {
-constexpr int atan2 = 64;
-constexpr int anglemod = 283;
-constexpr int sprintf = 65;
-constexpr int bprint = 21;
-constexpr int vectoyaw = 12;
-constexpr int ChangeYaw = 43;
-constexpr int find = 17;
-constexpr int findradius = 20;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -44,6 +36,7 @@ constexpr int VR_AimCone_ShowFrame = 781;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -264,8 +257,8 @@ float VR_AimCone_Yaw (int m, glm::vec3 dir)
 	const FnFrame frame (fnum::VR_AimCone_Yaw);
 	float d, ternary;
 	// float d = anglemod(atan2(dir_y, dir_x) * VR_AIMCONE_DEG - m.angles_y);
-	QBUILTIN(qb::atan2, dir.y, dir.x);
-	d = QBUILTINF(qb::anglemod, (F(OFS_RETURN) * G->VR_AIMCONE_DEG_) - E(m)->angles.y);
+	bi::atan2 (dir.y, dir.x);
+	d = bi::anglemod ((F(OFS_RETURN) * G->VR_AIMCONE_DEG_) - E(m)->angles.y);
 	// return d > 180 ? d - 360 : d;
 	if (d > 180.0f)
 	{
@@ -376,7 +369,7 @@ glm::vec3 VR_AimCone_Bend (glm::vec3 dir, float kind)
 		F(OFS_RETURN) = qc::VR_AimCone_Fire(kind);
 		t0 = F(OFS_RETURN);
 		F(OFS_RETURN) = qc::VR_AimCone_Off(m);
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(53871, "aimcone: %s at %v shot %.0f deg off (aim %.0f, fire %.0f; hi..."), E(m)->classname.bits (), E(m)->origin, G->vr_aimcone_last_off, cone, t0, F(OFS_RETURN), G->vr_aimcone_last_bent));
+		bi::bprint (bi::sprintf (QSTRS(53871, "aimcone: %s at %v shot %.0f deg off (aim %.0f, fire %.0f; hi..."), E(m)->classname.bits (), E(m)->origin, G->vr_aimcone_last_off, cone, t0, F(OFS_RETURN), G->vr_aimcone_last_bent));
 	}
 	// return dir;
 	return dir;
@@ -473,7 +466,7 @@ float VR_AimCone_Wait (int fn, float kind)
 		// VR_AimCone_Fire(kind)));
 		t0 = F(OFS_RETURN);
 		F(OFS_RETURN) = qc::VR_AimCone_Fire(kind);
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(53872, "aimcone: %s waits: him %.0f deg off (fire %.0f)\n"), E(m)->classname.bits (), t0, F(OFS_RETURN)));
+		bi::bprint (bi::sprintf (QSTRS(53872, "aimcone: %s waits: him %.0f deg off (fire %.0f)\n"), E(m)->classname.bits (), t0, F(OFS_RETURN)));
 	}
 	// return TRUE;
 	return G->TRUE_;
@@ -506,10 +499,10 @@ void VR_AimCone_HoldThink ()
 		{
 			// self.ideal_yaw = vectoyaw(VR_AI_Origin(self.enemy) - self.origin);
 			QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(E(G->self)->enemy.bits ())));
-			QBUILTIN(qb::vectoyaw, QV(OFS_RETURN) - E(G->self)->origin);
+			bi::vectoyaw (QV(OFS_RETURN) - E(G->self)->origin);
 			game::self ().set (&qfields::ideal_yaw, F(OFS_RETURN));
 			// ChangeYaw();
-			QBUILTIN(qb::ChangeYaw);
+			bi::ChangeYaw ();
 		}
 		// go = VR_AimCone_Off(m) <= VR_AimCone_Fire(self.vr_aim_kind);
 		F(OFS_RETURN) = qc::VR_AimCone_Off(m);
@@ -534,7 +527,7 @@ void VR_AimCone_HoldThink ()
 	{
 		// VR_AimCone_Off(m)));
 		F(OFS_RETURN) = qc::VR_AimCone_Off(m);
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(53873, "aimcone: %s waited %.2f s: him %.0f deg off\n"), E(m)->classname.bits (), G->vr_aimcone_last_wait, F(OFS_RETURN)));
+		bi::bprint (bi::sprintf (QSTRS(53873, "aimcone: %s waited %.2f s: him %.0f deg off\n"), E(m)->classname.bits (), G->vr_aimcone_last_wait, F(OFS_RETURN)));
 	}
 	// self.vr_aim_holding = 0;
 	game::self ().set (&qfields::vr_aim_holding, 0.0f);
@@ -580,14 +573,14 @@ void VR_AimCone_ShowFrame ()
 		G->vr_aimcone_show_print = G->time;
 	}
 	// entity p = VR_Player();
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// while(p)
 	for (;;)
 	{
 		frame.loop ();
 		if (!p) break;
 		// entity m = findradius(p.origin, 1000);
-		m = QBUILTINI(qb::findradius, E(p)->origin, 1000.0f);
+		m = bi::findradius (E(p)->origin, 1000.0f).ofs ();
 		// while(m)
 		for (;;)
 		{
@@ -668,7 +661,7 @@ void VR_AimCone_ShowFrame ()
 						{
 							ternary_77506 = QSTR(53425, "");
 						}
-						QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(53874, "aimcone: show %s kind %g aim %.0f fire %.0f him %.0f deg off..."), E(m)->classname.bits (), kind, E(m)->vr_aim_cone, E(m)->vr_aim_fire, t1, ternary_77506));
+						bi::bprint (bi::sprintf (QSTRS(53874, "aimcone: show %s kind %g aim %.0f fire %.0f him %.0f deg off..."), E(m)->classname.bits (), kind, E(m)->vr_aim_cone, E(m)->vr_aim_fire, t1, ternary_77506));
 					}
 					// m = m.chain;
 				}
@@ -677,7 +670,7 @@ void VR_AimCone_ShowFrame ()
 		}
 		// }
 		// p = VR_NextPlayer(p);
-		p = QBUILTINI(qb::find, p, fld::classname, QSTR(53483, "player"));
+		p = bi::find (Ent (p), fld::classname, QSTRS(53483, "player")).ofs ();
 	}
 	// }
 	// };

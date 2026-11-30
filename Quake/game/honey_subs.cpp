@@ -18,7 +18,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int objerror = 10;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -29,6 +28,7 @@ constexpr int DelayCenterprint_think = 8432;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -45,7 +45,7 @@ void SUB_CalcMove_time (glm::vec3 tdest, float traveltime, int func)
 	if (!QI(traveltime))
 	{
 		// objerror("No time is defined!");
-		QBUILTIN(qb::objerror, QSTR(62968, "No time is defined!"));
+		bi::objerror (QSTRS(62968, "No time is defined!"));
 	}
 	// self.think1 = func;
 	self.set (&qfields::think1, game::Fn (func));

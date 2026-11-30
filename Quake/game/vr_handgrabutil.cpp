@@ -20,8 +20,6 @@ constexpr int mainhand_lastreleasetime = 570;
 } // namespace fld
 namespace qb
 {
-constexpr int sprintf = 65;
-constexpr int dprint = 22;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -32,6 +30,7 @@ constexpr int VR_HandGrabUtil_StartedHandGrabbing = 557;
 constexpr int VR_FoeGrab_HandHolds = 559;
 } // namespace fnum
 using game::FnFrame;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -97,7 +96,7 @@ void VR_HandGrabUtil_UpdateState (int xEntPlayer)
 		{
 			ternary = QSTR(53514, "let go");
 		}
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(53512, "grip: %s's main hand %s at %.3f\n"), E(xEntPlayer)->netname.bits (), ternary, G->time));
+		bi::dprint (bi::sprintf (QSTRS(53512, "grip: %s's main hand %s at %.3f\n"), E(xEntPlayer)->netname.bits (), ternary, G->time));
 	}
 	// if(cvar_hget(cvarh_vr_debug_carry) >= 2 && VRGetOffHandGrabbingBit(xEntPlayer) != VRGetOffHandPrevGrabbingBit(xEntPlayer))
 	if (qbi::cvar_hget(G->cvarh_vr_debug_carry) >= 2.0f && (!(!(float)((int)E(xEntPlayer)->vrbits0 & (int)G->VR_ATT_DAGGER_))) != (!(!(float)((int)E(xEntPlayer)->vrbits0 & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_))))
@@ -111,7 +110,7 @@ void VR_HandGrabUtil_UpdateState (int xEntPlayer)
 		{
 			ternary_77501 = QSTR(53514, "let go");
 		}
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(53515, "grip: %s's off hand %s at %.3f\n"), E(xEntPlayer)->netname.bits (), ternary_77501, G->time));
+		bi::dprint (bi::sprintf (QSTRS(53515, "grip: %s's off hand %s at %.3f\n"), E(xEntPlayer)->netname.bits (), ternary_77501, G->time));
 	}
 	// }
 }

@@ -21,8 +21,6 @@ constexpr int targetname = 91;
 } // namespace fld
 namespace qb
 {
-constexpr int find = 17;
-constexpr int objerror = 10;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -45,6 +43,7 @@ constexpr int trigger_fogcontroller = 8333;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -418,7 +417,7 @@ void fogcontroller_linkgroups ()
 			Ent (starte).set (&qfields::attack_finished, E(G->self)->attack_finished);
 		}
 		// t = find(t, targetname, self.targetname);
-		t = QBUILTINI(qb::find, t, fld::targetname, E(G->self)->targetname.bits ());
+		t = bi::find (Ent (t), fld::targetname, E(G->self)->targetname).ofs ();
 		// if(!t)
 		if (!t)
 		{
@@ -433,7 +432,7 @@ void fogcontroller_linkgroups ()
 		if (E(t)->oldenemy)
 		{
 			// objerror ("cross connected fogcontrollers");
-			QBUILTIN(qb::objerror, QSTR(62821, "cross connected fogcontrollers"));
+			bi::objerror (QSTRS(62821, "cross connected fogcontrollers"));
 		}
 		// self.oldenemy = t;
 		game::self ().set (&qfields::oldenemy, Ent (t));

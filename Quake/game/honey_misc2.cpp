@@ -27,19 +27,6 @@ constexpr int dest_z = 504;
 } // namespace fld
 namespace qb
 {
-constexpr int fileexists = 301;
-constexpr int remove = 14;
-constexpr int precache_model = 19;
-constexpr int setmodel = 4;
-constexpr int makestatic = 47;
-constexpr int find = 17;
-constexpr int objerror = 10;
-constexpr int setorigin = 3;
-constexpr int traceline = 15;
-constexpr int spawn = 13;
-constexpr int precache_sound = 18;
-constexpr int bprint = 21;
-constexpr int setsize = 5;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -83,6 +70,8 @@ constexpr int func_pump = 8383;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -95,23 +84,23 @@ void misc_tree ()
 	const FnFrame frame (fnum::misc_tree);
 	float t0;
 	// if(!fileexists("progs/tree1.mdl")) { remove(self); return; }
-	t0 = QBUILTINF(qb::fileexists, QSTR(62824, "progs/tree1.mdl"));
+	t0 = bi::fileexists (QSTRS(62824, "progs/tree1.mdl"));
 	if (!QI(t0))
 	{
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		return;
 	}
 	// precache_model("progs/tree1.mdl");
-	QBUILTIN(qb::precache_model, QSTR(62824, "progs/tree1.mdl"));
+	bi::precache_model (QSTRS(62824, "progs/tree1.mdl"));
 	// setmodel(self, "progs/tree1.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(62824, "progs/tree1.mdl"));
+	bi::setmodel (G->self, QSTRS(62824, "progs/tree1.mdl"));
 	// if(vr_spawn_live) return; // QVR: the toolgun's stays an entity (made static, the edict went: nothing spawned)
 	if (G->vr_spawn_live != 0.0f)
 	{
 		return;
 	}
 	// makestatic(self);
-	QBUILTIN(qb::makestatic, G->self);
+	bi::makestatic (G->self);
 	// }
 }
 
@@ -122,7 +111,7 @@ void info_stuffcmd_do ()
 	const FnFrame frame (fnum::info_stuffcmd_do);
 	int isc;
 	// isc = find(world, classname, "info_stuffcmd");
-	isc = QBUILTINI(qb::find, G->world, fld::classname, QSTR(62825, "info_stuffcmd"));
+	isc = bi::find (G->world, fld::classname, QSTRS(62825, "info_stuffcmd")).ofs ();
 	// while(isc){
 	for (;;)
 	{
@@ -133,7 +122,7 @@ void info_stuffcmd_do ()
 		// stuffcmd(self, "\n");
 		qc::stuffcmd(G->self.ofs (), QSTR(53510, "\n"));
 		// isc = find(isc, classname, "info_stuffcmd");
-		isc = QBUILTINI(qb::find, isc, fld::classname, QSTR(62825, "info_stuffcmd"));
+		isc = bi::find (Ent (isc), fld::classname, QSTRS(62825, "info_stuffcmd")).ofs ();
 	}
 	// }
 	// }
@@ -165,7 +154,7 @@ void trigger_settarget_use ()
 	const Ent self = game::self ();
 	int t;
 	// t = find(world, targetname, self.target);
-	t = QBUILTINI(qb::find, G->world, fld::targetname, self->target.bits ());
+	t = bi::find (G->world, fld::targetname, self->target).ofs ();
 	// while(t){
 	for (;;)
 	{
@@ -174,7 +163,7 @@ void trigger_settarget_use ()
 		// t.target = self.message;
 		Ent (t).set (&qfields::target, self->message);
 		// t = find(t, targetname, self.target);
-		t = QBUILTINI(qb::find, t, fld::targetname, self->target.bits ());
+		t = bi::find (Ent (t), fld::targetname, self->target).ofs ();
 	}
 	// }
 	// SUB_Remove();
@@ -197,7 +186,7 @@ void trigger_settarget ()
 	if (QCPP_SNOT(self->target))
 	{
 		// objerror("setTarget with no Target!\n");
-		QBUILTIN(qb::objerror, QSTR(62826, "setTarget with no Target!\n"));
+		bi::objerror (QSTRS(62826, "setTarget with no Target!\n"));
 		// SUB_Remove();
 		qc::SUB_Remove();
 		// return;
@@ -207,7 +196,7 @@ void trigger_settarget ()
 	if (QCPP_SNOT(self->message))
 	{
 		// objerror("setTarget with no Message!\n");
-		QBUILTIN(qb::objerror, QSTR(62827, "setTarget with no Message!\n"));
+		bi::objerror (QSTRS(62827, "setTarget with no Message!\n"));
 		// SUB_Remove();
 		qc::SUB_Remove();
 		// return;
@@ -226,7 +215,7 @@ void trigger_setmessage_use ()
 	const Ent self = game::self ();
 	int t;
 	// t = find(world, targetname, self.target);
-	t = QBUILTINI(qb::find, G->world, fld::targetname, self->target.bits ());
+	t = bi::find (G->world, fld::targetname, self->target).ofs ();
 	// while(t){
 	for (;;)
 	{
@@ -235,7 +224,7 @@ void trigger_setmessage_use ()
 		// t.message = self.message;
 		Ent (t).set (&qfields::message, self->message);
 		// t = find(t, targetname, self.target);
-		t = QBUILTINI(qb::find, t, fld::targetname, self->target.bits ());
+		t = bi::find (Ent (t), fld::targetname, self->target).ofs ();
 	}
 	// }
 	// SUB_Remove();
@@ -258,7 +247,7 @@ void trigger_setmessage ()
 	if (QCPP_SNOT(self->target))
 	{
 		// objerror("setMessage with no Target!\n");
-		QBUILTIN(qb::objerror, QSTR(62828, "setMessage with no Target!\n"));
+		bi::objerror (QSTRS(62828, "setMessage with no Target!\n"));
 		// SUB_Remove();
 		qc::SUB_Remove();
 		// return;
@@ -268,7 +257,7 @@ void trigger_setmessage ()
 	if (QCPP_SNOT(self->message))
 	{
 		// objerror("setMessage with no Message!\n");
-		QBUILTIN(qb::objerror, QSTR(62829, "setMessage with no Message!\n"));
+		bi::objerror (QSTRS(62829, "setMessage with no Message!\n"));
 		// SUB_Remove();
 		qc::SUB_Remove();
 		// return;
@@ -298,16 +287,16 @@ void func_refwall ()
 	if (QI(QCPP_SNE(self->target, I(616))))
 	{
 		// ref = find(world, targetname, self.target);
-		ref = QBUILTINI(qb::find, G->world, fld::targetname, self->target.bits ());
+		ref = bi::find (G->world, fld::targetname, self->target).ofs ();
 		// if(!ref)
 		if (!ref)
 		{
 			// {    objerror("Warning: RefWall without valid reference! (target = ");
-			QBUILTIN(qb::objerror, QSTR(62830, "Warning: RefWall without valid reference! (target = "));
+			bi::objerror (QSTRS(62830, "Warning: RefWall without valid reference! (target = "));
 			// objerror(self.target);
-			QBUILTIN(qb::objerror, self->target.bits ());
+			bi::objerror (self->target);
 			// objerror(")\n");
-			QBUILTIN(qb::objerror, QSTR(62831, ")\n"));
+			bi::objerror (QSTRS(62831, ")\n"));
 			// SUB_Remove();
 			qc::SUB_Remove();
 			// return;
@@ -326,7 +315,7 @@ void func_refwall ()
 		// myModel = self.model;
 		myModel = self->model.id ();
 		// precache_model(self.model);
-		QBUILTIN(qb::precache_model, self->model.bits ());
+		bi::precache_model (self->model);
 		// }else{
 		// SUB_Remove();
 	}
@@ -357,9 +346,9 @@ void func_refwall ()
 	}
 	self.set (&qfields::use, G->func_wall_use);
 	// setmodel(self, myModel);
-	QBUILTIN(qb::setmodel, G->self, myModel);
+	bi::setmodel (G->self, Str (myModel));
 	// setorigin(self, self.origin);
-	QBUILTIN(qb::setorigin, G->self, self->origin);
+	bi::setorigin (G->self, self->origin);
 	// }
 }
 
@@ -380,7 +369,7 @@ glm::vec3 missile_check_aimhelp (int client, glm::vec3 morg, glm::vec3 defaultve
 		return defaultvec;
 	}
 	// aimhelp = find(world, classname, "info_aimhelp_rocket");
-	aimhelp = QBUILTINI(qb::find, G->world, fld::classname, QSTR(62832, "info_aimhelp_rocket"));
+	aimhelp = bi::find (G->world, fld::classname, QSTRS(62832, "info_aimhelp_rocket")).ofs ();
 	// while(aimhelp)
 	for (;;)
 	{
@@ -397,7 +386,7 @@ glm::vec3 missile_check_aimhelp (int client, glm::vec3 morg, glm::vec3 defaultve
 		if (t0 && t1)
 		{
 			// traceline (morg, aimhelp.origin, FALSE, client);
-			QBUILTIN(qb::traceline, morg, E(aimhelp)->origin, G->cVR_OffHand, client);
+			bi::traceline (morg, E(aimhelp)->origin, G->cVR_OffHand, Ent (client));
 			// if(trace_fraction == 1)
 			if (G->trace_fraction == 1.0f)
 			{
@@ -414,7 +403,7 @@ glm::vec3 missile_check_aimhelp (int client, glm::vec3 morg, glm::vec3 defaultve
 				// aimhelp = find(aimhelp, classname, "info_aimhelp_rocket");
 			}
 		}
-		aimhelp = QBUILTINI(qb::find, aimhelp, fld::classname, QSTR(62832, "info_aimhelp_rocket"));
+		aimhelp = bi::find (Ent (aimhelp), fld::classname, QSTRS(62832, "info_aimhelp_rocket")).ofs ();
 	}
 	// }
 	// return defaultvec;
@@ -610,7 +599,7 @@ void deathpit_checkplayer_think ()
 	if (depth <= 0.0f)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -625,7 +614,7 @@ void deathpit_checkplayer_think ()
 			// o_z = 0;
 			o.z = 0.0f;
 			// setorigin(self.enemy, o);
-			QBUILTIN(qb::setorigin, self->enemy.bits (), o);
+			bi::setorigin (self->enemy, o);
 			// stuffcmd(self.enemy, "\nnoclip\n");
 			qc::stuffcmd(QI(self->enemy.bits ()), QSTR(62834, "\nnoclip\n"));
 			// centerprint(self.enemy,"Saved by the godmode!\n");
@@ -635,7 +624,7 @@ void deathpit_checkplayer_think ()
 			// fog_releaseOverride(self.enemy);
 			qc::fog_releaseOverride(QI(self->enemy.bits ()));
 			// remove(self);
-			QBUILTIN(qb::remove, G->self);
+			bi::remove (G->self);
 			// return;
 			return;
 		}
@@ -650,7 +639,7 @@ void deathpit_checkplayer_think ()
 		// self.enemy.trigger_field = world;
 		Ent (self->enemy).set (&qfields::trigger_field, G->world);
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -674,9 +663,9 @@ void deathpit_checkmonster_think ()
 		// Killed(self.enemy, self.owner);
 		qc::Killed(QI(self->enemy.bits ()), QI(self->owner.bits ()));
 		// remove(self.enemy);
-		QBUILTIN(qb::remove, self->enemy.bits ());
+		bi::remove (self->enemy);
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -764,7 +753,7 @@ void deathpit_touch ()
 			return;
 		}
 		// tmp = spawn();
-		t0 = QBUILTINI(qb::spawn);
+		t0 = bi::spawn ().ofs ();
 		// tmp.enemy = other;
 		Ent (t0).set (&qfields::enemy, G->other);
 		// tmp.owner = self;
@@ -821,7 +810,7 @@ void deathpit_touch ()
 			return;
 		}
 		// tmp = spawn();
-		t0 = QBUILTINI(qb::spawn);
+		t0 = bi::spawn ().ofs ();
 		// other.trigger_field = tmp;
 		Ent (G->other).set (&qfields::trigger_field, Ent (t0));
 		// tmp.enemy = other; //monster
@@ -864,7 +853,7 @@ void trigger_deathpit ()
 	const FnFrame frame (fnum::trigger_deathpit);
 	const Ent self = game::self ();
 	// precache_sound("ambience/windfly.wav");
-	QBUILTIN(qb::precache_sound, QSTR(56865, "ambience/windfly.wav"));
+	bi::precache_sound (QSTRS(56865, "ambience/windfly.wav"));
 	// InitTrigger ();
 	qc::InitTrigger();
 	// if(!self.height)
@@ -1069,9 +1058,9 @@ void func_door_temp ()
 	if (self->sounds == 0.0f)
 	{
 		// precache_sound("misc/null.wav");
-		QBUILTIN(qb::precache_sound, QSTR(54326, "misc/null.wav"));
+		bi::precache_sound (QSTRS(54326, "misc/null.wav"));
 		// precache_sound("misc/null.wav");
-		QBUILTIN(qb::precache_sound, QSTR(54326, "misc/null.wav"));
+		bi::precache_sound (QSTRS(54326, "misc/null.wav"));
 		// self.noise1 = "misc/null.wav";
 		self.set (&qfields::noise1, game::Str (QSTR(54326, "misc/null.wav")));
 		// self.noise2 = "misc/null.wav";
@@ -1081,9 +1070,9 @@ void func_door_temp ()
 	if (self->sounds == 1.0f)
 	{
 		// precache_sound("doors/drclos4.wav");
-		QBUILTIN(qb::precache_sound, QSTR(55537, "doors/drclos4.wav"));
+		bi::precache_sound (QSTRS(55537, "doors/drclos4.wav"));
 		// precache_sound("doors/doormv1.wav");
-		QBUILTIN(qb::precache_sound, QSTR(55538, "doors/doormv1.wav"));
+		bi::precache_sound (QSTRS(55538, "doors/doormv1.wav"));
 		// self.noise1 = "doors/drclos4.wav";
 		self.set (&qfields::noise1, game::Str (QSTR(55537, "doors/drclos4.wav")));
 		// self.noise2 = "doors/doormv1.wav";
@@ -1093,9 +1082,9 @@ void func_door_temp ()
 	if (self->sounds == 2.0f)
 	{
 		// precache_sound("doors/hydro1.wav");
-		QBUILTIN(qb::precache_sound, QSTR(56702, "doors/hydro1.wav"));
+		bi::precache_sound (QSTRS(56702, "doors/hydro1.wav"));
 		// precache_sound("doors/hydro2.wav");
-		QBUILTIN(qb::precache_sound, QSTR(56703, "doors/hydro2.wav"));
+		bi::precache_sound (QSTRS(56703, "doors/hydro2.wav"));
 		// self.noise2 = "doors/hydro1.wav";
 		self.set (&qfields::noise2, game::Str (QSTR(56702, "doors/hydro1.wav")));
 		// self.noise1 = "doors/hydro2.wav";
@@ -1105,9 +1094,9 @@ void func_door_temp ()
 	if (self->sounds == 3.0f)
 	{
 		// precache_sound("doors/stndr1.wav");
-		QBUILTIN(qb::precache_sound, QSTR(56704, "doors/stndr1.wav"));
+		bi::precache_sound (QSTRS(56704, "doors/stndr1.wav"));
 		// precache_sound("doors/stndr2.wav");
-		QBUILTIN(qb::precache_sound, QSTR(56705, "doors/stndr2.wav"));
+		bi::precache_sound (QSTRS(56705, "doors/stndr2.wav"));
 		// self.noise2 = "doors/stndr1.wav";
 		self.set (&qfields::noise2, game::Str (QSTR(56704, "doors/stndr1.wav")));
 		// self.noise1 = "doors/stndr2.wav";
@@ -1117,9 +1106,9 @@ void func_door_temp ()
 	if (self->sounds == 4.0f)
 	{
 		// precache_sound("doors/ddoor1.wav");
-		QBUILTIN(qb::precache_sound, QSTR(56706, "doors/ddoor1.wav"));
+		bi::precache_sound (QSTRS(56706, "doors/ddoor1.wav"));
 		// precache_sound("doors/ddoor2.wav");
-		QBUILTIN(qb::precache_sound, QSTR(56707, "doors/ddoor2.wav"));
+		bi::precache_sound (QSTRS(56707, "doors/ddoor2.wav"));
 		// self.noise1 = "doors/ddoor2.wav";
 		self.set (&qfields::noise1, game::Str (QSTR(56707, "doors/ddoor2.wav")));
 		// self.noise2 = "doors/ddoor1.wav";
@@ -1136,9 +1125,9 @@ void func_door_temp ()
 	// self.movetype = MOVETYPE_PUSH;
 	self.set (&qfields::movetype, G->AID_PLASMA_);
 	// setorigin(self, self.origin);
-	QBUILTIN(qb::setorigin, G->self, self->origin);
+	bi::setorigin (G->self, self->origin);
 	// setmodel(self, self.model);
-	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
+	bi::setmodel (G->self, self->model);
 	// self.classname = "door_temp";
 	self.set (&qfields::classname, game::Str (QSTR(62836, "door_temp")));
 	// self.spawnflags = self.spawnflags & DOOR_START_OPEN; //Clear all but this one
@@ -1194,7 +1183,7 @@ void func_door_temp ()
 	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// setorigin(self, self.pos2);
-		QBUILTIN(qb::setorigin, G->self, self->pos2);
+		bi::setorigin (G->self, self->pos2);
 		// self.pos2 = self.pos1;
 		self.set (&qfields::pos2, self->pos1);
 		// self.pos1 = self.origin;
@@ -1242,9 +1231,9 @@ void hublevel_touch ()
 	if (G->coop || G->deathmatch)
 	{
 		// bprint(other.netname);
-		QBUILTIN(qb::bprint, E(G->other)->netname.bits ());
+		bi::bprint (E(G->other)->netname);
 		// bprint(" exited the level\n");
-		QBUILTIN(qb::bprint, QSTR(56531, " exited the level\n"));
+		bi::bprint (QSTRS(56531, " exited the level\n"));
 	}
 	// serverflags = serverflags | self.spawnflags;
 	G->serverflags = (float)((int)G->serverflags | (int)E(G->self)->spawnflags);
@@ -1297,14 +1286,14 @@ void trigger_backtohub ()
 	const FnFrame frame (fnum::trigger_backtohub);
 	const Ent self = game::self ();
 	// precache_sound("misc/null.wav"); //Don't ask
-	QBUILTIN(qb::precache_sound, QSTR(54326, "misc/null.wav"));
+	bi::precache_sound (QSTRS(54326, "misc/null.wav"));
 	// precache_sound("misc/runekey.wav"); //Don't ask
-	QBUILTIN(qb::precache_sound, QSTR(53968, "misc/runekey.wav"));
+	bi::precache_sound (QSTRS(53968, "misc/runekey.wav"));
 	// if(!self.spawnflags)
 	if (!QI(self->spawnflags))
 	{
 		// objerror ("backtohub without level flag set");
-		QBUILTIN(qb::objerror, QSTR(62837, "backtohub without level flag set"));
+		bi::objerror (QSTRS(62837, "backtohub without level flag set"));
 	}
 	// InitTrigger ();
 	qc::InitTrigger();
@@ -1478,7 +1467,7 @@ void ghost ()
 	if (!E(G->ghost_boss)->think)
 	{
 		// ghost_boss = spawn();
-		G->ghost_boss = Ent (QBUILTINI(qb::spawn));
+		G->ghost_boss = Ent (bi::spawn ().ofs ());
 		// ghost_boss.classname = "ghost_manager";
 		Ent (G->ghost_boss).set (&qfields::classname, game::Str (QSTR(62838, "ghost_manager")));
 		// ghost_boss.think = ghost_think;
@@ -1531,17 +1520,17 @@ void ghost ()
 	// self.th_pain = SUB_NullPain;
 	self.set (&qfields::th_pain, G->SUB_NullPain);
 	// setorigin(self, self.origin);
-	QBUILTIN(qb::setorigin, G->self, self->origin);
+	bi::setorigin (G->self, self->origin);
 	// self.oldorigin = self.origin;
 	self.set (&qfields::oldorigin, self->origin);
 	// setmodel(self, self.model);
-	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
+	bi::setmodel (G->self, self->model);
 	// self.dest = (self.mins + self.maxs) * 0.5;
 	self.set (&qfields::dest, (self->mins + self->maxs) * 0.5f);
 	// self.dest_z = self.dest_z - 15;
 	QSETF(G->self, fld::dest_z, 397241, self->dest.z - 15.0f);
 	// setsize(self, self.mins - '60 60 30', self.maxs + '60 60 30');
-	QBUILTIN(qb::setsize, G->self, self->mins - glm::vec3(60.0f, 60.0f, 30.0f), self->maxs + glm::vec3(60.0f, 60.0f, 30.0f));
+	bi::setsize (G->self, self->mins - glm::vec3(60.0f, 60.0f, 30.0f), self->maxs + glm::vec3(60.0f, 60.0f, 30.0f));
 	// }
 }
 
@@ -1646,7 +1635,7 @@ void func_pump ()
 	// self.use = func_pump_use;
 	self.set (&qfields::use, G->func_pump_use);
 	// setmodel(self, self.model);
-	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
+	bi::setmodel (G->self, self->model);
 	// if(!self.pos2) self.pos2 = '0 0 20';
 	if (qvnot(self->pos2))
 	{
@@ -1680,11 +1669,11 @@ void func_pump ()
 		self.set (&qfields::noise3, game::Str (QSTR(54326, "misc/null.wav")));
 	}
 	// precache_sound(self.noise1);
-	QBUILTIN(qb::precache_sound, self->noise1.bits ());
+	bi::precache_sound (self->noise1);
 	// precache_sound(self.noise2);
-	QBUILTIN(qb::precache_sound, self->noise2.bits ());
+	bi::precache_sound (self->noise2);
 	// precache_sound(self.noise3);
-	QBUILTIN(qb::precache_sound, self->noise3.bits ());
+	bi::precache_sound (self->noise3);
 	// self.nextthink = time + 0.2;
 	self.set (&qfields::nextthink, G->time + 0.200000003f);
 	// }

@@ -10,6 +10,7 @@
 #include "game_rt.h"
 #include "game_types.h"
 #include "game_fields.h"
+#include "game_bi.h" // the builtins as typed calls, game::bi:: (generated from Misc/quakevr/game_bi.txt)
 // (not game_globals.h: glob<View> () reads a file's view of the globals, self () / other () SelfOther below)
 
 
@@ -117,22 +118,6 @@ inline void doneReturn ()
 {
 	qcpp_retg (qcvm->globals, 0);
 }
-
-// Builtins as typed C++ calls (GAME_CPP_IDIOMS.md step 5): the engine's PF_* through QBUILTIN's path (its progs
-// function number: the builtin's game_table.cpp index; a profiler's hooks while one runs). The pure ones (math,
-// vectors) are qbi:: (game_rt.h); these marshal through OFS_PARM*/OFS_RETURN until the engine side takes values.
-namespace bi
-{
-inline Ent spawn ()
-{
-	qcpp_builtin (qcvm, 13);
-	return Ent (((const int *)qcvm->globals)[OFS_RETURN]);
-}
-inline void remove (Ent e)
-{
-	qcpp_builtin (qcvm, 14, e.ofs ());
-}
-} // namespace bi
 
 // A game function's VM frame for its duration (QCPP_ENTERF ... QCPP_LEAVE on every return): the call stack
 // PR_RunError traces and the nested-call depth check (no statement counts since qcprofile: profile with Tracy).

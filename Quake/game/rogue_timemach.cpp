@@ -21,14 +21,6 @@ constexpr int velocity_z = 18;
 } // namespace fld
 namespace qb
 {
-constexpr int spawn = 13;
-constexpr int setmodel = 4;
-constexpr int makevectors = 2;
-constexpr int setorigin = 3;
-constexpr int WriteVec3 = 273;
-constexpr int setsize = 5;
-constexpr int remove = 14;
-constexpr int precache_model = 19;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -49,6 +41,7 @@ constexpr int item_time_core = 8192;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -63,18 +56,18 @@ void time_chunk ()
 	int timeChunk;
 	glm::vec3 v0;
 	// timeChunk = spawn();
-	timeChunk = QBUILTINI(qb::spawn);
+	timeChunk = bi::spawn ().ofs ();
 	// setmodel(timeChunk, "progs/timegib.mdl");
-	QBUILTIN(qb::setmodel, timeChunk, QSTR(62789, "progs/timegib.mdl"));
+	bi::setmodel (Ent (timeChunk), QSTRS(62789, "progs/timegib.mdl"));
 	// timeChunk.solid = SOLID_NOT;
 	Ent (timeChunk).set (&qfields::solid, 0.0f);
 	// timeChunk.movetype = MOVETYPE_TOSS;
 	Ent (timeChunk).set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	// makevectors(self.owner.angles);
-	QBUILTIN(qb::makevectors, E(self->owner)->angles);
+	bi::makevectors (E(self->owner)->angles);
 	// setorigin(timeChunk, self.owner.origin + v_forward*84 - v_up * 136);
 	v0 = E(self->owner)->origin + (G->v_forward * 84.0f);
-	QBUILTIN(qb::setorigin, timeChunk, v0 - (G->v_up * 136.0f));
+	bi::setorigin (Ent (timeChunk), v0 - (G->v_up * 136.0f));
 	// timeChunk.velocity = v_up * -50;
 	Ent (timeChunk).set (&qfields::velocity, G->v_up * -50.0f);
 	// timeChunk.avelocity = '300 300 300';
@@ -89,7 +82,7 @@ void time_chunk ()
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
 	qc::WriteByte(G->cVR_OffHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// WriteVec3(MSG_BROADCAST, timeChunk.origin);
-	QBUILTIN(qb::WriteVec3, G->cVR_OffHand, E(timeChunk)->origin);
+	bi::WriteVec3 (G->cVR_OffHand, E(timeChunk)->origin);
 	// self.owner.frame = 1;
 	Ent (self->owner).set (&qfields::frame, 1.0f);
 	// timeChunk.think = SUB_Remove;
@@ -164,7 +157,7 @@ void time_boom ()
 		// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
 		qc::WriteByte(G->cVR_OffHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// WriteVec3(MSG_BROADCAST, self.origin);
-		QBUILTIN(qb::WriteVec3, G->cVR_OffHand, self->origin);
+		bi::WriteVec3 (G->cVR_OffHand, self->origin);
 		// else
 		// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	}
@@ -174,7 +167,7 @@ void time_boom ()
 		// WriteByte(MSG_BROADCAST, TE_EXPLOSION2);
 		qc::WriteByte(G->cVR_OffHand, G->IID_EMPATHY_SHIELDS_);
 		// WriteVec3(MSG_BROADCAST, self.origin);
-		QBUILTIN(qb::WriteVec3, G->cVR_OffHand, self->origin);
+		bi::WriteVec3 (G->cVR_OffHand, self->origin);
 		// WriteByte(MSG_BROADCAST, 244);
 		qc::WriteByte(G->cVR_OffHand, 244.0f);
 		// WriteByte(MSG_BROADCAST, 3);
@@ -183,7 +176,7 @@ void time_boom ()
 	}
 	qc::BecomeExplosion();
 	// stopShakeEnt = spawn();
-	stopShakeEnt = QBUILTINI(qb::spawn);
+	stopShakeEnt = bi::spawn ().ofs ();
 	// stopShakeEnt.target = self.target;
 	Ent (stopShakeEnt).set (&qfields::target, self->target);
 	// stopShakeEnt.think = time_stop_shake;
@@ -230,7 +223,7 @@ void time_fall ()
 				// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
 				qc::WriteByte(G->cVR_OffHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 				// WriteVec3(MSG_BROADCAST, self.origin);
-				QBUILTIN(qb::WriteVec3, G->cVR_OffHand, self->origin);
+				bi::WriteVec3 (G->cVR_OffHand, self->origin);
 			}
 			// self.velocity_z = self.velocity_z - 5;
 		}
@@ -260,7 +253,7 @@ void time_crash_impl ()
 	// self.avelocity = '15 0 5';
 	self.set (&qfields::avelocity, glm::vec3(15.0f, 0.0f, 5.0f));
 	// setsize(self, '0 0 0', '0 0 0');
-	QBUILTIN(qb::setsize, G->self, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+	bi::setsize (G->self, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.think = time_fall;
 	self.set (&qfields::think, G->time_fall);
 	// self.nextthink = time + 0.1;
@@ -330,9 +323,9 @@ void time_pain_impl ()
 		// painRnd = random();
 		painRnd = qbi::random();
 		// makevectors(self.angles);
-		QBUILTIN(qb::makevectors, self->angles);
+		bi::makevectors (self->angles);
 		// painEnt = spawn();
-		painEnt = QBUILTINI(qb::spawn);
+		painEnt = bi::spawn ().ofs ();
 		// if(painRnd < 0.33)
 		if (painRnd < 0.330000013f)
 		{
@@ -422,16 +415,16 @@ void item_time_machine ()
 	if (G->deathmatch != 0.0f)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
 	// precache_model("progs/timemach.mdl");
-	QBUILTIN(qb::precache_model, QSTR(62797, "progs/timemach.mdl"));
+	bi::precache_model (QSTRS(62797, "progs/timemach.mdl"));
 	// precache_model("progs/timegib.mdl");
-	QBUILTIN(qb::precache_model, QSTR(62789, "progs/timegib.mdl"));
+	bi::precache_model (QSTRS(62789, "progs/timegib.mdl"));
 	// setmodel(self, "progs/timemach.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(62797, "progs/timemach.mdl"));
+	bi::setmodel (G->self, QSTRS(62797, "progs/timemach.mdl"));
 	// self.solid = SOLID_SLIDEBOX;
 	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// self.movetype = MOVETYPE_STEP;
@@ -445,7 +438,7 @@ void item_time_machine ()
 	// self.movetype = MOVETYPE_FLY;
 	self.set (&qfields::movetype, G->AID_LAVA_NAILS_);
 	// setsize(self, '-64 -64 -144', '64 64 0');
-	QBUILTIN(qb::setsize, G->self, glm::vec3(-64.0f, -64.0f, -144.0f), glm::vec3(64.0f, 64.0f, 0.0f));
+	bi::setsize (G->self, glm::vec3(-64.0f, -64.0f, -144.0f), glm::vec3(64.0f, 64.0f, 0.0f));
 	// self.avelocity = '0 60 0';
 	self.set (&qfields::avelocity, glm::vec3(0.0f, 60.0f, 0.0f));
 	// self.flags = self.flags | FL_MONSTER;
@@ -486,14 +479,14 @@ void item_time_core ()
 	if (G->deathmatch != 0.0f)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
 	// precache_model("progs/timecore.mdl");
-	QBUILTIN(qb::precache_model, QSTR(62804, "progs/timecore.mdl"));
+	bi::precache_model (QSTRS(62804, "progs/timecore.mdl"));
 	// setmodel(self, "progs/timecore.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(62804, "progs/timecore.mdl"));
+	bi::setmodel (G->self, QSTRS(62804, "progs/timecore.mdl"));
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// self.movetype = MOVETYPE_FLY;

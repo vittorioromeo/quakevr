@@ -19,13 +19,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int sprintf = 65;
-constexpr int error = 9;
-constexpr int traceline = 15;
-constexpr int nextent = 41;
-constexpr int strlen = 60;
-constexpr int str2chr = 63;
-constexpr int dprint = 22;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -45,6 +38,7 @@ constexpr int VR_Run_KindRefused = 2998;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -887,7 +881,7 @@ void ArrayGet_vr_run_er_bad (float __indexg)
 			QCPP_RETURNG(g::vr_run_er_bad + 159); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 160.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 160.0f));
 	QCPP_RETURNG(g::vr_run_er_bad + 159); return;
 }
 
@@ -1891,7 +1885,7 @@ void ArraySet_vr_run_er_bad (float indexs___, float value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
+	bi::error (QSTRS(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
@@ -2055,7 +2049,7 @@ float VR_RunEnemyRandom_Headroom (int e, float xTop, float to)
 			at.y = at.y - r;
 		}
 		// traceline(at, at + '0 0 1' * top, TRUE, e);
-		QBUILTIN(qb::traceline, at, at + (glm::vec3(0.0f, 0.0f, 1.0f) * top), G->TRUE_, e);
+		bi::traceline (at, at + (glm::vec3(0.0f, 0.0f, 1.0f) * top), G->TRUE_, Ent (e));
 		// if(trace_startsolid || trace_allsolid)
 		if (G->trace_startsolid || G->trace_allsolid)
 		{
@@ -2370,7 +2364,7 @@ float VR_RunEnemyRandom_Check (float mode)
 	// float hash = 0; // (the outcome: each map monster's kind and place, compared across changes of the kinds' data)
 	hash = 0.0f;
 	// entity e = nextent(world);
-	e = QBUILTINI(qb::nextent, G->world);
+	e = bi::nextent (G->world).ofs ();
 	// while(e)
 	for (;;)
 	{
@@ -2387,12 +2381,12 @@ float VR_RunEnemyRandom_Check (float mode)
 			// looked = looked + 1;
 			looked = looked + 1.0f;
 			// float kl = strlen(e.vr_run_kind);
-			kl = QBUILTINF(qb::strlen, E(e)->vr_run_kind.bits ());
+			kl = bi::strlen (E(e)->vr_run_kind);
 			// hash = VR_AGR_Mod(hash * 31 + kl * 7 + str2chr(e.vr_run_kind, 8) * 13 + str2chr(e.vr_run_kind, kl - 1) * 3 +
 			t0 = QI((hash * 31.0f) + (kl * 7.0f));
-			t1 = QBUILTINF(qb::str2chr, E(e)->vr_run_kind.bits (), 8.0f) * 13.0f;
+			t1 = bi::str2chr (E(e)->vr_run_kind, 8.0f) * 13.0f;
 			t0 = QI(QF(t0) + t1);
-			t1 = QBUILTINF(qb::str2chr, E(e)->vr_run_kind.bits (), kl - 1.0f) * 3.0f;
+			t1 = bi::str2chr (E(e)->vr_run_kind, kl - 1.0f) * 3.0f;
 			t0 = QI(QF(t0) + t1);
 			// VR_AGR_Mod(fabs(rint(e.origin_x + e.origin_y * 3)), 1009), 1000003);
 			t2 = E(e)->origin.y * 3.0f;
@@ -2492,12 +2486,12 @@ float VR_RunEnemyRandom_Check (float mode)
 					// ok = FALSE;
 					ok = G->cVR_OffHand;
 					// e.origin, e.vr_run_kind, mode));
-					QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57208, "vr_run_enemies_check: %s at %v swapped for %s (mode %g)\n"), E(e)->vr_run_mapclass.bits (), E(e)->origin, E(e)->vr_run_kind.bits (), mode));
+					bi::dprint (bi::sprintf (QSTRS(57208, "vr_run_enemies_check: %s at %v swapped for %s (mode %g)\n"), E(e)->vr_run_mapclass.bits (), E(e)->origin, E(e)->vr_run_kind.bits (), mode));
 				}
 				// e = nextent(e);
 			}
 		}
-		e = QBUILTINI(qb::nextent, e);
+		e = bi::nextent (Ent (e)).ofs ();
 	}
 	// }
 	// if(mode > 0 && looked >= 8 && !swapped)
@@ -2507,10 +2501,10 @@ float VR_RunEnemyRandom_Check (float mode)
 		// ok = FALSE;
 		ok = G->cVR_OffHand;
 		// dprint(sprintf("vr_run_enemies_check: none of %g monsters swapped (mode %g)\n", looked, mode));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57209, "vr_run_enemies_check: none of %g monsters swapped (mode %g)\n"), looked, mode));
+		bi::dprint (bi::sprintf (QSTRS(57209, "vr_run_enemies_check: none of %g monsters swapped (mode %g)\n"), looked, mode));
 	}
 	// looked, swapped, adin, expin, VR_MONSTER_KINDS_N, hash));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57210, "vr_run_enemies_check: %g monsters looked at, %g swapped (%g ..."), looked, swapped, adin, expin, 129.0f, hash));
+	bi::dprint (bi::sprintf (QSTRS(57210, "vr_run_enemies_check: %g monsters looked at, %g swapped (%g ..."), looked, swapped, adin, expin, 129.0f, hash));
 	// return ok;
 	return ok;
 }
@@ -2531,7 +2525,7 @@ void VR_Run_KindRefused ()
 	G->total_monsters = G->vr_run_er_tm;
 	// VR_MONSTER_KINDS[vr_run_er_lastrow].cls));
 	qc::ArrayGet_VR_MONSTER_KINDS(G->vr_run_er_lastrow * 7.0f);
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57211, "Randomized enemies: %s refused on this map (its spawn functi..."), F(OFS_RETURN)));
+	bi::dprint (bi::sprintf (QSTRS(57211, "Randomized enemies: %s refused on this map (its spawn functi..."), F(OFS_RETURN)));
 	// };
 }
 } // namespace qc

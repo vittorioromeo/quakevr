@@ -171,6 +171,7 @@ void begin ()
 	moverChecks ();
 	eject (0);
 }
+namespace bi = game::bi;
 } // namespace
 
 namespace qc

@@ -1635,6 +1635,12 @@
     <ClCompile Include="..\..\Quake\game\frikbot\bot_way.cpp">
       <Filter>Game</Filter>
     </ClCompile>
+    <ClInclude Include="..\..\Quake\game\game_bi.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\Quake\game\game_bicore.h">
+      <Filter>Game</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\Quake\game\game_consts.h">
       <Filter>Game</Filter>
     </ClInclude>

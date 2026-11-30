@@ -17,15 +17,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int pow = 59;
-constexpr int spawn = 13;
-constexpr int setorigin = 3;
-constexpr int fileexists = 301;
-constexpr int remove = 14;
-constexpr int nextent = 41;
-constexpr int substring = 62;
-constexpr int sprintf = 65;
-constexpr int dprint = 22;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -36,6 +27,9 @@ constexpr int VR_Probe_Make = 9660;
 constexpr int VR_Probe_Kinds = 9661;
 } // namespace fnum
 using game::FnFrame;
+namespace bi = game::bi;
+using game::Ent;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -294,7 +288,7 @@ void VR_Probe_Make (float kind, glm::vec3 org)
 		return;
 	}
 	// float bit = pow(2, kind);
-	bit = QBUILTINF(qb::pow, 2.0f, kind);
+	bit = bi::pow (2.0f, kind);
 	// if(vr_probe_ready & bit)
 	if ((float)((int)G->vr_probe_ready & (int)bit) != 0.0f)
 	{
@@ -306,9 +300,9 @@ void VR_Probe_Make (float kind, glm::vec3 org)
 	// entity oldSelf = self;
 	oldSelf = G->self.ofs ();
 	// self = spawn();
-	G->self = game::Ent (QBUILTINI(qb::spawn));
+	G->self = game::Ent (bi::spawn ().ofs ());
 	// setorigin(self, org);
-	QBUILTIN(qb::setorigin, G->self, org);
+	bi::setorigin (G->self, org);
 	// if(kind < VR_DUMMY_TYPES)
 	if (kind < G->VR_DUMMY_TYPES_)
 	{
@@ -349,12 +343,12 @@ void VR_Probe_Make (float kind, glm::vec3 org)
 	t0 = QCPP_SNE(mdl, I(616));
 	if (QI(t0))
 	{
-		t1 = !QBUILTINF(qb::fileexists, mdl);
+		t1 = !bi::fileexists (Str (mdl));
 	}
 	if (t0 && t1)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// self = oldSelf;
 		G->self = game::Ent (oldSelf);
 		// return;
@@ -408,7 +402,7 @@ void VR_Probe_Kinds (float pass)
 	if (pass == 1.0f)
 	{
 		// for(e = nextent(world); e; e = nextent(e))
-		e = QBUILTINI(qb::nextent, G->world);
+		e = bi::nextent (G->world).ofs ();
 		for (;;)
 		{
 			frame.loop ();
@@ -422,12 +416,12 @@ void VR_Probe_Kinds (float pass)
 				if (kind >= 0.0f)
 				{
 					// vr_probe_ready = vr_probe_ready | pow(2, kind);
-					QBUILTIN(qb::pow, 2.0f, kind);
+					bi::pow (2.0f, kind);
 					G->vr_probe_ready = (float)((int)G->vr_probe_ready | (int)F(OFS_RETURN));
 				}
 				// }
 			}
-			e = QBUILTINI(qb::nextent, e);
+			e = bi::nextent (Ent (e)).ofs ();
 		}
 	}
 	// float dummies = FALSE;
@@ -435,7 +429,7 @@ void VR_Probe_Kinds (float pass)
 	// entity last = world; // (the map's entities only: the probes come after them)
 	last = G->world.ofs ();
 	// for(e = nextent(world); e; e = nextent(e))
-	e = QBUILTINI(qb::nextent, G->world);
+	e = bi::nextent (G->world).ofs ();
 	for (;;)
 	{
 		frame.loop ();
@@ -443,10 +437,10 @@ void VR_Probe_Kinds (float pass)
 		// last = e;
 		last = e;
 		// }
-		e = QBUILTINI(qb::nextent, e);
+		e = bi::nextent (Ent (e)).ofs ();
 	}
 	// for(e = nextent(world); e; e = nextent(e))
-	e = QBUILTINI(qb::nextent, G->world);
+	e = bi::nextent (G->world).ofs ();
 	for (;;)
 	{
 		frame.loop ();
@@ -492,7 +486,7 @@ void VR_Probe_Kinds (float pass)
 				t0 = t0 && QF(t1);
 				if (QI(t0))
 				{
-					t1 = QI(QCPP_SEQ(QBUILTINI(qb::substring, E(e)->classname.bits (), 0.0f, 8.0f), QSTR(57159, "monster_")));
+					t1 = QI(QCPP_SEQ(bi::substring (E(e)->classname, 0.0f, 8.0f).id (), QSTR(57159, "monster_")));
 				}
 				if (t0 && QF(t1))
 				{
@@ -509,7 +503,7 @@ void VR_Probe_Kinds (float pass)
 			break;
 		}
 		// }
-		e = QBUILTINI(qb::nextent, e);
+		e = bi::nextent (Ent (e)).ofs ();
 	}
 	// if(pass == 1)
 	if (pass == 1.0f)
@@ -557,7 +551,7 @@ void VR_Probe_Kinds (float pass)
 	}
 	// vr_probe_counted, total_monsters));
 s443755:
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(66910, "probes: kinds ready %g (bits), monsters counted %g before, %..."), G->vr_probe_ready, G->vr_probe_counted, G->total_monsters));
+	bi::dprint (bi::sprintf (QSTRS(66910, "probes: kinds ready %g (bits), monsters counted %g before, %..."), G->vr_probe_ready, G->vr_probe_counted, G->total_monsters));
 	// };
 }
 } // namespace qc

@@ -27,13 +27,6 @@ constexpr int velocity_z = 18;
 } // namespace fld
 namespace qb
 {
-constexpr int remove = 14;
-constexpr int makevectors = 2;
-constexpr int traceline = 15;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
-constexpr int spawn = 13;
-constexpr int setorigin = 3;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -111,6 +104,7 @@ constexpr int monster_wizard = 6251;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -166,7 +160,7 @@ float WizardCheckAttack ()
 	{
 		ternary = G->cVR_OffHand;
 	}
-	QBUILTIN(qb::traceline, spot1, spot2, ternary, G->self);
+	bi::traceline (spot1, spot2, ternary, G->self);
 	// if(trace_ent != targ && !VR_Lean_Clear(targ)) // (QVR: or seen leaning from cover: vr_leanaim.qc)
 	if (G->trace_ent.ofs () != targ && !qc::VR_Lean_Clear(targ))
 	{
@@ -281,7 +275,7 @@ void Wiz_FastFire ()
 	t0 = qc::VR_AI_ShotReady(self->origin);
 	if (!QI(t0))
 	{
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		return;
 	}
 	// if(self.owner.health > 0)
@@ -290,7 +284,7 @@ void Wiz_FastFire ()
 		// self.owner.effects = self.owner.effects | EF_MUZZLEFLASH;
 		Ent (self->owner).set (&qfields::effects, (float)((int)E(self->owner)->effects | (int)G->VR_ATT_DAGGER_));
 		// makevectors(self.enemy.angles);
-		QBUILTIN(qb::makevectors, E(self->enemy)->angles);
+		bi::makevectors (E(self->enemy)->angles);
 		// dst = VR_AI_Origin(self.enemy) - 13*self.movedir;
 		QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(self->enemy.bits ())));
 		dst = QV(OFS_RETURN) - (13.0f * self->movedir);
@@ -311,14 +305,14 @@ void Wiz_FastFire ()
 		// newmis.classname = "wizspike";
 		Ent (newmis).set (&qfields::classname, game::Str (QSTR(55223, "wizspike")));
 		// setmodel(newmis, "progs/w_spike.mdl");
-		QBUILTIN(qb::setmodel, newmis, QSTR(53531, "progs/w_spike.mdl"));
+		bi::setmodel (Ent (newmis), QSTRS(53531, "progs/w_spike.mdl"));
 		// setsize(newmis, VEC_ORIGIN, VEC_ORIGIN);
-		QBUILTIN(qb::setsize, newmis, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+		bi::setsize (Ent (newmis), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 		// MG3_WizardExtraSpikes(vec); // QVR: Dawn of the Machine's Bloody Nightmare (vr_mg3_bn.qc)
 		qc::MG3_WizardExtraSpikes(vec);
 	}
 	// remove(self);
-	QBUILTIN(qb::remove, G->self);
+	bi::remove (G->self);
 	// };
 }
 
@@ -335,18 +329,18 @@ void Wiz_StartFast ()
 	// self.v_angle = self.angles;
 	self.set (&qfields::v_angle, self->angles);
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// missile = spawn();
-	missile = QBUILTINI(qb::spawn);
+	missile = bi::spawn ().ofs ();
 	// missile.owner = self;
 	Ent (missile).set (&qfields::owner, G->self);
 	// missile.nextthink = time + 0.6;
 	Ent (missile).set (&qfields::nextthink, G->time + 0.600000024f);
 	// setsize(missile, '0 0 0', '0 0 0');
-	QBUILTIN(qb::setsize, missile, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+	bi::setsize (Ent (missile), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// setorigin(missile, self.origin + '0 0 30' + v_forward*14 + v_right*14);
 	v0 = (self->origin + glm::vec3(0.0f, 0.0f, 30.0f)) + (G->v_forward * 14.0f);
-	QBUILTIN(qb::setorigin, missile, v0 + (G->v_right * 14.0f));
+	bi::setorigin (Ent (missile), v0 + (G->v_right * 14.0f));
 	// missile.enemy = self.enemy;
 	Ent (missile).set (&qfields::enemy, self->enemy);
 	// missile.vr_ai_target = self.enemy;
@@ -360,16 +354,16 @@ void Wiz_StartFast ()
 	// missile.movedir = v_right;
 	Ent (missile).set (&qfields::movedir, G->v_right);
 	// missile = spawn();
-	missile = QBUILTINI(qb::spawn);
+	missile = bi::spawn ().ofs ();
 	// missile.owner = self;
 	Ent (missile).set (&qfields::owner, G->self);
 	// missile.nextthink = time + 1;
 	Ent (missile).set (&qfields::nextthink, G->time + 1.0f);
 	// setsize(missile, '0 0 0', '0 0 0');
-	QBUILTIN(qb::setsize, missile, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+	bi::setsize (Ent (missile), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// setorigin(missile, self.origin + '0 0 30' + v_forward*14 + v_right* -14);
 	v0 = (self->origin + glm::vec3(0.0f, 0.0f, 30.0f)) + (G->v_forward * 14.0f);
-	QBUILTIN(qb::setorigin, missile, v0 + (G->v_right * -14.0f));
+	bi::setorigin (Ent (missile), v0 + (G->v_right * -14.0f));
 	// missile.enemy = self.enemy;
 	Ent (missile).set (&qfields::enemy, self->enemy);
 	// missile.vr_ai_target = self.enemy;
@@ -1183,7 +1177,7 @@ void monster_wizard ()
 	if (G->deathmatch != 0.0f)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -1229,9 +1223,9 @@ void monster_wizard ()
 	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, "progs/wizard.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(55481, "progs/wizard.mdl"));
+	bi::setmodel (G->self, QSTRS(55481, "progs/wizard.mdl"));
 	// setsize(self, '-12 -12 -24', '12 12 42');
-	QBUILTIN(qb::setsize, G->self, glm::vec3(-12.0f, -12.0f, -24.0f), glm::vec3(12.0f, 12.0f, 42.0f));
+	bi::setsize (G->self, glm::vec3(-12.0f, -12.0f, -24.0f), glm::vec3(12.0f, 12.0f, 42.0f));
 	// flymonster_start();
 	qc::flymonster_start();
 	// };

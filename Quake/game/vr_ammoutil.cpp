@@ -19,7 +19,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int bprint = 21;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -38,6 +37,7 @@ constexpr int VR_MegaHealthCap = 906;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -84,7 +84,7 @@ float VR_AmmoUtil_AmmoIdToItemId (float xAid)
 		return G->IID_PLASMA_AMMO_;
 	}
 	// ASSERT(FALSE);
-	QBUILTIN(qb::bprint, QSTR(54051, "Assertion failure!\n'VR_AmmoUtil_AmmoIdToItemId' at 18\nExpres..."));
+	bi::bprint (QSTRS(54051, "Assertion failure!\n'VR_AmmoUtil_AmmoIdToItemId' at 18\nExpres..."));
 	// return 0;
 	return 0.0f;
 }
@@ -137,7 +137,7 @@ float VR_AmmoUtil_GetAmmoCountByAmmoId (int xEnt, float xAid)
 		return E(xEnt)->ammo_plasma;
 	}
 	// ASSERT(FALSE);
-	QBUILTIN(qb::bprint, QSTR(54052, "Assertion failure!\n'VR_AmmoUtil_GetAmmoCountByAmmoId' at 34\n..."));
+	bi::bprint (QSTRS(54052, "Assertion failure!\n'VR_AmmoUtil_GetAmmoCountByAmmoId' at 34\n..."));
 	// return 0;
 	return 0.0f;
 }
@@ -197,7 +197,7 @@ void VR_AmmoUtil_SetAmmoCountByAmmoId (int xEnt, float xAid, float xValue)
 		return;
 	}
 	// ASSERT(FALSE);
-	QBUILTIN(qb::bprint, QSTR(54053, "Assertion failure!\n'VR_AmmoUtil_SetAmmoCountByAmmoId' at 50\n..."));
+	bi::bprint (QSTRS(54053, "Assertion failure!\n'VR_AmmoUtil_SetAmmoCountByAmmoId' at 50\n..."));
 	// }
 }
 
@@ -256,7 +256,7 @@ void VR_AmmoUtil_AddAmmoCountByAmmoId (int xEnt, float xAid, float xValue)
 		return;
 	}
 	// ASSERT(FALSE);
-	QBUILTIN(qb::bprint, QSTR(54054, "Assertion failure!\n'VR_AmmoUtil_AddAmmoCountByAmmoId' at 65\n..."));
+	bi::bprint (QSTRS(54054, "Assertion failure!\n'VR_AmmoUtil_AddAmmoCountByAmmoId' at 65\n..."));
 	// }
 }
 
@@ -301,7 +301,7 @@ int VR_AmmoUtil_AmmoIdToItemName (float xAid)
 		return G->ITEM_NAME_PLASMA_;
 	}
 	// ASSERT(FALSE);
-	QBUILTIN(qb::bprint, QSTR(54055, "Assertion failure!\n'VR_AmmoUtil_AmmoIdToItemName' at 78\nExpr..."));
+	bi::bprint (QSTRS(54055, "Assertion failure!\n'VR_AmmoUtil_AmmoIdToItemName' at 78\nExpr..."));
 	// return NULLSTR;
 	return I(616);
 }
@@ -347,7 +347,7 @@ int VR_AmmoUtil_AmmoIdToNetname (float xAid)
 		return QSTR(53560, "plasma");
 	}
 	// ASSERT(FALSE);
-	QBUILTIN(qb::bprint, QSTR(54062, "Assertion failure!\n'VR_AmmoUtil_AmmoIdToNetname' at 92\nExpre..."));
+	bi::bprint (QSTRS(54062, "Assertion failure!\n'VR_AmmoUtil_AmmoIdToNetname' at 92\nExpre..."));
 	// return NULLSTR;
 	return I(616);
 }
@@ -365,7 +365,7 @@ void VR_AmmoUtil_DelAmmoCountByAmmoId (int xEnt, float xAid, float xValue)
 	if (QI(t0))
 	{
 		// bprint("ERROR: ammo count less than zero!\n");
-		QBUILTIN(qb::bprint, QSTR(54063, "ERROR: ammo count less than zero!\n"));
+		bi::bprint (QSTRS(54063, "ERROR: ammo count less than zero!\n"));
 	}
 	// }
 }

@@ -17,7 +17,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int remove = 14;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -32,6 +31,7 @@ constexpr int func_oncount = 6502;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -98,7 +98,7 @@ void counter_think ()
 				return;
 			}
 			// remove(self);
-			QBUILTIN(qb::remove, G->self);
+			bi::remove (G->self);
 		}
 		// };
 	}

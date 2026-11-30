@@ -36,18 +36,6 @@ constexpr int angles_z = 21;
 } // namespace fld
 namespace qb
 {
-constexpr int playerstepsilent = 239;
-constexpr int sprintf = 65;
-constexpr int dprint = 22;
-constexpr int remove = 14;
-constexpr int spawn = 13;
-constexpr int setmodel = 4;
-constexpr int setorigin = 3;
-constexpr int setsize = 5;
-constexpr int particle2 = 67;
-constexpr int vtos = 24;
-constexpr int makevectors = 2;
-constexpr int WriteVec3 = 273;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -215,6 +203,8 @@ constexpr int player_touch = 2637;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -369,7 +359,7 @@ void player_run (float xHand)
 						self.set (&qfields::spawnsilent, 0.5f * (self->spawnsilent - 95.0f));
 						// if(!playerstepsilent(self))
 					}
-					t4 = QBUILTINF(qb::playerstepsilent, G->self);
+					t4 = bi::playerstepsilent (G->self);
 					if (!QI(t4))
 					{
 						// r = random();
@@ -966,7 +956,7 @@ void player_nail_BaseImpl (float xHand, float xOffset, float xNailAtt, int xNail
 	if (QI(t12))
 	{
 		// dprint(sprintf("nailside hand %g frame %g ox %g\n", xHand, VRGetWeaponFrame(xHand), xOffset));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(56795, "nailside hand %g frame %g ox %g\n"), xHand, (E(G->self)->weaponframe * (xHand != G->cVR_OffHand)) + (E(G->self)->weaponframe2 * (xHand == G->cVR_OffHand)), xOffset));
+		bi::dprint (bi::sprintf (QSTRS(56795, "nailside hand %g frame %g ox %g\n"), xHand, (E(G->self)->weaponframe * (xHand != G->cVR_OffHand)) + (E(G->self)->weaponframe2 * (xHand == G->cVR_OffHand)), xOffset));
 	}
 	// xFireFn(xHand, xOffset);
 	QCALLD(xFireFn, xHand, xOffset);
@@ -1710,16 +1700,16 @@ void DeathBubblesSpawn ()
 	if (QF(t0) && QF(t1))
 	{
 		// remove(self);    // remove bubble spawner
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
 	// bubble = spawn();
-	bubble = QBUILTINI(qb::spawn);
+	bubble = bi::spawn ().ofs ();
 	// setmodel(bubble, "progs/s_bubble.spr");
-	QBUILTIN(qb::setmodel, bubble, QSTR(56742, "progs/s_bubble.spr"));
+	bi::setmodel (Ent (bubble), QSTRS(56742, "progs/s_bubble.spr"));
 	// setorigin(bubble, self.owner.origin + '0 0 24');
-	QBUILTIN(qb::setorigin, bubble, E(self->owner)->origin + glm::vec3(0.0f, 0.0f, 24.0f));
+	bi::setorigin (Ent (bubble), E(self->owner)->origin + glm::vec3(0.0f, 0.0f, 24.0f));
 	// bubble.movetype = MOVETYPE_NOCLIP;
 	Ent (bubble).set (&qfields::movetype, G->FL_CLIENT_);
 	// bubble.solid = SOLID_NOT;
@@ -1739,7 +1729,7 @@ void DeathBubblesSpawn ()
 	// bubble.count = 20;
 	Ent (bubble).set (&qfields::count, 20.0f);
 	// setsize(bubble, '-8 -8 -8', '8 8 8');
-	QBUILTIN(qb::setsize, bubble, glm::vec3(-8.0f, -8.0f, -8.0f), glm::vec3(8.0f, 8.0f, 8.0f));
+	bi::setsize (Ent (bubble), glm::vec3(-8.0f, -8.0f, -8.0f), glm::vec3(8.0f, 8.0f, 8.0f));
 	// self.nextthink = time + 0.01;
 	self.set (&qfields::nextthink, G->time + 0.00999999978f);
 	// self.think = DeathBubblesSpawn;
@@ -1750,7 +1740,7 @@ void DeathBubblesSpawn ()
 	if (self->air_finished >= self->bubble_count)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 	}
 	// };
 }
@@ -1763,9 +1753,9 @@ void DeathBubbles (float num_bubbles)
 	const Ent self = game::self ();
 	int bubble_spawner;
 	// bubble_spawner = spawn();
-	bubble_spawner = QBUILTINI(qb::spawn);
+	bubble_spawner = bi::spawn ().ofs ();
 	// setorigin(bubble_spawner, self.origin);
-	QBUILTIN(qb::setorigin, bubble_spawner, self->origin);
+	bi::setorigin (Ent (bubble_spawner), self->origin);
 	// bubble_spawner.movetype = MOVETYPE_NONE;
 	Ent (bubble_spawner).set (&qfields::movetype, 0.0f);
 	// bubble_spawner.solid = SOLID_NOT;
@@ -1933,13 +1923,13 @@ void ThrowGib (int gibname, float dm)
 		return;
 	}
 	// new = spawn();
-	new_ = QBUILTINI(qb::spawn);
+	new_ = bi::spawn ().ofs ();
 	// new.origin = self.origin;
 	Ent (new_).set (&qfields::origin, self->origin);
 	// setmodel(new, gibname);
-	QBUILTIN(qb::setmodel, new_, gibname);
+	bi::setmodel (Ent (new_), Str (gibname));
 	// setsize(new, '0 0 0', '0 0 0');
-	QBUILTIN(qb::setsize, new_, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+	bi::setsize (Ent (new_), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// new.velocity = VR_Gore_Fling(VelocityForDamage(dm)); // VR: harder with vr_gore 2
 	QSETV(OFS_RETURN, qc::VR_Gore_Fling(qc::VelocityForDamage(dm)));
 	Ent (new_).set (&qfields::velocity, QV(OFS_RETURN));
@@ -1980,7 +1970,7 @@ void ThrowGib (int gibname, float dm)
 	// VR_Gore_WatchFling(new); // VR: it may stick to a ceiling or a wall (vr_gore_stick)
 	qc::VR_Gore_WatchFling(new_);
 	// particle2(self.origin, new.velocity, QVR_PARTICLE_PRESET_BLOOD, 40);
-	QBUILTIN(qb::particle2, self->origin, E(new_)->velocity, G->TRUE_, 40.0f);
+	bi::particle2 (self->origin, E(new_)->velocity, G->TRUE_, 40.0f);
 	// };
 }
 
@@ -2012,9 +2002,9 @@ void HeadThink ()
 			// self.vr_flies = TRUE; // QVR: it loops; stopped when the head goes (VR_Head_StopFlies, vr_carry.qc)
 			self.set (&qfields::vr_flies, G->TRUE_);
 			// dprint("head: flies at "); dprint(vtos(self.origin)); dprint("\n");
-			QBUILTIN(qb::dprint, QSTR(56821, "head: flies at "));
-			QBUILTIN(qb::dprint, QBUILTINF(qb::vtos, self->origin));
-			QBUILTIN(qb::dprint, QSTR(53510, "\n"));
+			bi::dprint (QSTRS(56821, "head: flies at "));
+			bi::dprint (bi::vtos (self->origin));
+			bi::dprint (QSTRS(53510, "\n"));
 		}
 		// };
 	}
@@ -2037,7 +2027,7 @@ void ThrowHead (int gibname, float dm)
 	{
 		ternary = 1.0f;
 	}
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(56822, "gibbed: %s (gib speed x%.2f)\n"), self->classname.bits (), ternary));
+	bi::dprint (bi::sprintf (QSTRS(56822, "gibbed: %s (gib speed x%.2f)\n"), self->classname.bits (), ternary));
 	// VR_Gore_Gibbed(); // VR: blood all round (vr_gore, vr_carry.qc)
 	qc::VR_Gore_Gibbed();
 	// VR_SmallGib_Gibbed(dm); // VR: and small gibs (vr_smallgibs.qc)
@@ -2051,7 +2041,7 @@ void ThrowHead (int gibname, float dm)
 	// VR_Limb_GibAll(dm); // VR: and its own limbs (vr_gib_limbs; vr_limbs.qc)
 	qc::VR_Limb_GibAll(dm);
 	// setmodel(self, gibname);
-	QBUILTIN(qb::setmodel, G->self, gibname);
+	bi::setmodel (G->self, Str (gibname));
 	// self.frame = 0;
 	self.set (&qfields::frame, 0.0f);
 	// self.nextthink = time + 1.5;
@@ -2065,7 +2055,7 @@ void ThrowHead (int gibname, float dm)
 	// self.view_ofs = '0 0 8';
 	self.set (&qfields::view_ofs, glm::vec3(0.0f, 0.0f, 8.0f));
 	// setsize(self, '-10 -10 0', '10 10 10');
-	QBUILTIN(qb::setsize, G->self, glm::vec3(-10.0f, -10.0f, 0.0f), glm::vec3(10.0f, 10.0f, 10.0f));
+	bi::setsize (G->self, glm::vec3(-10.0f, -10.0f, 0.0f), glm::vec3(10.0f, 10.0f, 10.0f));
 	// self.velocity = VelocityForDamage(dm);
 	QSETV(OFS_RETURN, qc::VelocityForDamage(dm));
 	self.set (&qfields::velocity, QV(OFS_RETURN));
@@ -2094,7 +2084,7 @@ void ThrowHead (int gibname, float dm)
 	// VR_Gore_WatchFling(self); // VR: it may stick to a ceiling or a wall (vr_gore_stick)
 	qc::VR_Gore_WatchFling(G->self.ofs ());
 	// particle2(self.origin, self.velocity, QVR_PARTICLE_PRESET_BLOOD, 40);
-	QBUILTIN(qb::particle2, self->origin, self->velocity, G->TRUE_, 40.0f);
+	bi::particle2 (self->origin, self->velocity, G->TRUE_, 40.0f);
 	// };
 }
 
@@ -2930,7 +2920,7 @@ void player_touch ()
 		if (QCPP_SEQ(E(G->other)->classname, QSTR(53483, "player")))
 		{
 			// makevectors(self.angles);
-			QBUILTIN(qb::makevectors, E(G->self)->angles);
+			bi::makevectors (E(G->self)->angles);
 			// vec = normalize(other.origin - self.origin);
 			vec = qbi::normalize(E(G->other)->origin - E(G->self)->origin);
 			// dot = vec * v_forward;
@@ -2942,7 +2932,7 @@ void player_touch ()
 				return;
 			}
 			// makevectors(self.angles);
-			QBUILTIN(qb::makevectors, E(G->self)->angles);
+			bi::makevectors (E(G->self)->angles);
 			// other.velocity = v_forward * 500;
 			Ent (G->other).set (&qfields::velocity, G->v_forward * 500.0f);
 			// other.velocity_z = 250;
@@ -2970,7 +2960,7 @@ void player_touch ()
 				// WriteByte(MSG_BROADCAST, TE_EXPLOSION2);
 				qc::WriteByte(G->cVR_OffHand, G->IID_EMPATHY_SHIELDS_);
 				// WriteVec3(MSG_BROADCAST, other.origin);
-				QBUILTIN(qb::WriteVec3, G->cVR_OffHand, E(G->other)->origin);
+				bi::WriteVec3 (G->cVR_OffHand, E(G->other)->origin);
 				// WriteByte(MSG_BROADCAST, 230);
 				qc::WriteByte(G->cVR_OffHand, 230.0f);
 				// WriteByte(MSG_BROADCAST, 5);

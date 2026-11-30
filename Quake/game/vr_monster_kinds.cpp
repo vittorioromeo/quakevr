@@ -17,12 +17,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int sprintf = 65;
-constexpr int error = 9;
-constexpr int strlen = 60;
-constexpr int substring = 62;
-constexpr int functionname = 127;
-constexpr int dprint = 22;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -34,6 +28,8 @@ constexpr int VR_MonsterKinds_Unclassified = 2965;
 constexpr int VR_MonsterKinds_AllClassified = 2966;
 } // namespace fnum
 using game::FnFrame;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -4424,7 +4420,7 @@ void ArrayGet_VR_MONSTER_KINDS (float __indexg)
 			QCPP_RETURNG(g::VR_MONSTER_KINDS_ + 902); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 903.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 903.0f));
 	QCPP_RETURNG(g::VR_MONSTER_KINDS_ + 902); return;
 }
 
@@ -4477,9 +4473,9 @@ float VR_MonsterKinds_Helper (int xName)
 	const FnFrame frame (fnum::VR_MonsterKinds_Helper);
 	float n, t0;
 	// float n = strlen(xName);
-	n = QBUILTINF(qb::strlen, xName);
+	n = bi::strlen (Str (xName));
 	// if(n > 9 && substring(xName, n - 9, 9) == "_precache") return TRUE;
-	if (n > 9.0f && QCPP_SEQ(QBUILTINI(qb::substring, xName, n - 9.0f, 9.0f), QSTR(57134, "_precache")))
+	if (n > 9.0f && QCPP_SEQ(bi::substring (Str (xName), n - 9.0f, 9.0f).id (), QSTR(57134, "_precache")))
 	{
 		return G->TRUE_;
 	}
@@ -4531,7 +4527,7 @@ float VR_MonsterKinds_Unclassified ()
 		frame.loop ();
 		if (!(f < 1000000.0f)) break;
 		// string name = functionname(f);
-		name = QBUILTINI(qb::functionname, f);
+		name = bi::functionname (f).id ();
 		// if(name == "") break;
 		if (QCPP_SEQ(name, QSTR(53425, "")))
 		{
@@ -4539,13 +4535,13 @@ float VR_MonsterKinds_Unclassified ()
 			return n;
 		}
 		// if(substring(name, 0, 3) == "ad_") name = substring(name, 3, -1);
-		t0 = QCPP_SEQ(QBUILTINI(qb::substring, name, 0.0f, 3.0f), QSTR(57158, "ad_"));
+		t0 = QCPP_SEQ(bi::substring (Str (name), 0.0f, 3.0f).id (), QSTR(57158, "ad_"));
 		if (QI(t0))
 		{
-			name = QBUILTINI(qb::substring, name, 3.0f, -1.0f);
+			name = bi::substring (Str (name), 3.0f, -1.0f).id ();
 		}
 		// if(substring(name, 0, 8) != "monster_" || VR_MonsterKinds_Helper(name)) continue;
-		t0 = QCPP_SNE(QBUILTINI(qb::substring, name, 0.0f, 8.0f), QSTR(57159, "monster_"));
+		t0 = QCPP_SNE(bi::substring (Str (name), 0.0f, 8.0f).id (), QSTR(57159, "monster_"));
 		if (!QI(t0))
 		{
 			F(OFS_RETURN) = qc::VR_MonsterKinds_Helper(name);
@@ -4572,7 +4568,7 @@ float VR_MonsterKinds_Unclassified ()
 				// n++;
 				n = n + 1.0f;
 				// name));
-				QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57160, "monster kinds: %s is not classified: a kind row of vr_monste..."), name));
+				bi::dprint (bi::sprintf (QSTRS(57160, "monster kinds: %s is not classified: a kind row of vr_monste..."), name));
 			}
 			// }
 		}

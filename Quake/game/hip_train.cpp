@@ -19,12 +19,6 @@ constexpr int targetname = 91;
 } // namespace fld
 namespace qb
 {
-constexpr int find = 17;
-constexpr int objerror = 10;
-constexpr int setorigin = 3;
-constexpr int precache_sound = 18;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -37,6 +31,7 @@ constexpr int func_train2 = 7101;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -107,7 +102,7 @@ void HIP_train_next ()
 	// current = self.cnt;
 	current = self->cnt;
 	// targ = find(world, targetname, self.target);
-	targ = QBUILTINI(qb::find, G->world, fld::targetname, self->target.bits ());
+	targ = bi::find (G->world, fld::targetname, self->target).ofs ();
 	// self.cnt = targ.speed;
 	self.set (&qfields::cnt, E(targ)->speed);
 	// self.target = targ.target;
@@ -116,7 +111,7 @@ void HIP_train_next ()
 	if (QCPP_SNOT(self->target))
 	{
 		// objerror ("HIP_train_next: no next target");
-		QBUILTIN(qb::objerror, QSTR(62288, "HIP_train_next: no next target"));
+		bi::objerror (QSTRS(62288, "HIP_train_next: no next target"));
 	}
 	// sound(self, CHAN_VOICE, self.noise1, 1, ATTN_NORM);
 	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise1.bits ()), 1.0f, G->TRUE_);
@@ -156,7 +151,7 @@ void HIP_train_next ()
 	if (current == -1.0f)
 	{
 		// setorigin(self, targ.origin - self.mins);
-		QBUILTIN(qb::setorigin, G->self, E(targ)->origin - self->mins);
+		bi::setorigin (G->self, E(targ)->origin - self->mins);
 		// self.nextthink = self.ltime + 0.01;
 		self.set (&qfields::nextthink, self->ltime + 0.00999999978f);
 		// };
@@ -181,7 +176,7 @@ void HIP_func_train_find ()
 	const Ent self = game::self ();
 	int targ;
 	// targ = find(world, targetname, self.target);
-	targ = QBUILTINI(qb::find, G->world, fld::targetname, self->target.bits ());
+	targ = bi::find (G->world, fld::targetname, self->target).ofs ();
 	// self.goalentity = targ;
 	self.set (&qfields::goalentity, Ent (targ));
 	// self.cnt = targ.speed;
@@ -189,7 +184,7 @@ void HIP_func_train_find ()
 	// self.target = targ.target;
 	self.set (&qfields::target, E(targ)->target);
 	// setorigin(self, targ.origin - self.mins);
-	QBUILTIN(qb::setorigin, G->self, E(targ)->origin - self->mins);
+	bi::setorigin (G->self, E(targ)->origin - self->mins);
 	// if(!self.targetname)
 	if (QCPP_SNOT(self->targetname))
 	{
@@ -246,7 +241,7 @@ void func_train2 ()
 	if (QCPP_SNOT(self->target))
 	{
 		// objerror ("func_train without a target");
-		QBUILTIN(qb::objerror, QSTR(56766, "func_train without a target"));
+		bi::objerror (QSTRS(56766, "func_train without a target"));
 	}
 	// if(!self.dmg)
 	if (!QI(self->dmg))
@@ -287,9 +282,9 @@ void func_train2 ()
 		}
 		// precache_sound(self.noise);
 	}
-	QBUILTIN(qb::precache_sound, self->noise.bits ());
+	bi::precache_sound (self->noise);
 	// precache_sound(self.noise1);
-	QBUILTIN(qb::precache_sound, self->noise1.bits ());
+	bi::precache_sound (self->noise1);
 	// self.cnt = 1;
 	self.set (&qfields::cnt, 1.0f);
 	// self.solid = SOLID_BSP;
@@ -303,11 +298,11 @@ void func_train2 ()
 	// self.classname = "train2";
 	self.set (&qfields::classname, game::Str (QSTR(62289, "train2")));
 	// setmodel(self, self.model);
-	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
+	bi::setmodel (G->self, self->model);
 	// setsize(self, self.mins , self.maxs);
-	QBUILTIN(qb::setsize, G->self, self->mins, self->maxs);
+	bi::setsize (G->self, self->mins, self->maxs);
 	// setorigin(self, self.origin);
-	QBUILTIN(qb::setorigin, G->self, self->origin);
+	bi::setorigin (G->self, self->origin);
 	// self.nextthink = self.ltime + 0.1;
 	self.set (&qfields::nextthink, self->ltime + 0.100000001f);
 	// self.think = HIP_func_train_find;

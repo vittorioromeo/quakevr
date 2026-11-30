@@ -10,6 +10,7 @@
 // A frame test; ends on "agtest: test 247 over: N passed, M failed".
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_bi.h"
 #include "decls/vr_armedgrunt.h"
 #include "decls/vr.h"
 #include "decls/weapons.h"
@@ -104,6 +105,7 @@ void boVanilla (qcvm_t *vm, QG_VIEW *G, const game::Ent &p)
 	boCheck (staleOff > 5.0f, s);
 	qc::VR_AGRT_Remove (g.ofs ());
 }
+namespace bi = game::bi;
 } // namespace
 
 namespace qc

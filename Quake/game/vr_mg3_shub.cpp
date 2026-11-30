@@ -32,20 +32,6 @@ constexpr int angles_y = 20;
 } // namespace fld
 namespace qb
 {
-constexpr int fileexists = 301;
-constexpr int WriteVec3 = 273;
-constexpr int spawn = 13;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
-constexpr int find = 17;
-constexpr int dprint = 22;
-constexpr int remove = 14;
-constexpr int lightstyle = 31;
-constexpr int makevectors = 2;
-constexpr int setorigin = 3;
-constexpr int traceline = 15;
-constexpr int vectoangles = 44;
-constexpr int pointcontents = 36;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -232,6 +218,7 @@ constexpr int MG3_Shub_SphereDir = 9268;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -244,32 +231,32 @@ float MG3_Shub_Available ()
 	const FnFrame frame (fnum::MG3_Shub_Available);
 	float t0;
 	// return fileexists("progs/oldone.mdl") && fileexists("owned/mg3/progs/teleporter_eye.mdl") &&
-	t0 = QBUILTINF(qb::fileexists, QSTR(62020, "progs/oldone.mdl"));
+	t0 = bi::fileexists (QSTRS(62020, "progs/oldone.mdl"));
 	if (t0 != 0.0f)
 	{
-		QBUILTIN(qb::fileexists, QSTR(56465, "owned/mg3/progs/teleporter_eye.mdl"));
+		bi::fileexists (QSTRS(56465, "owned/mg3/progs/teleporter_eye.mdl"));
 	}
 	t0 = t0 && F(OFS_RETURN);
 	if (QI(t0))
 	{
 		// fileexists("owned/mg3/progs/rogue/sphere.mdl") && fileexists("owned/mg3/progs/rogue/plasma.mdl") &&
-		QBUILTIN(qb::fileexists, QSTR(63066, "owned/mg3/progs/rogue/sphere.mdl"));
+		bi::fileexists (QSTRS(63066, "owned/mg3/progs/rogue/sphere.mdl"));
 	}
 	t0 = t0 && F(OFS_RETURN);
 	if (QI(t0))
 	{
-		QBUILTIN(qb::fileexists, QSTR(63097, "owned/mg3/progs/rogue/plasma.mdl"));
+		bi::fileexists (QSTRS(63097, "owned/mg3/progs/rogue/plasma.mdl"));
 	}
 	t0 = t0 && F(OFS_RETURN);
 	if (QI(t0))
 	{
 		// fileexists("owned/mg3/progs/diamond.mdl") && fileexists("owned/mg3/maps/bmodel/b_splash.bsp");
-		QBUILTIN(qb::fileexists, QSTR(63132, "owned/mg3/progs/diamond.mdl"));
+		bi::fileexists (QSTRS(63132, "owned/mg3/progs/diamond.mdl"));
 	}
 	t0 = t0 && F(OFS_RETURN);
 	if (QI(t0))
 	{
-		QBUILTIN(qb::fileexists, QSTR(63133, "owned/mg3/maps/bmodel/b_splash.bsp"));
+		bi::fileexists (QSTRS(63133, "owned/mg3/maps/bmodel/b_splash.bsp"));
 	}
 	return t0 && F(OFS_RETURN);
 }
@@ -347,9 +334,9 @@ void MG3_Shub_Beam (float te, float id, glm::vec3 from, glm::vec3 to)
 	// WriteByte(MSG_BROADCAST, id); // (Quake VR's beam id: VR_ParseBeamEntity)
 	qc::WriteByte(G->cVR_OffHand, id);
 	// WriteVec3(MSG_BROADCAST, from);
-	QBUILTIN(qb::WriteVec3, G->cVR_OffHand, from);
+	bi::WriteVec3 (G->cVR_OffHand, from);
 	// WriteVec3(MSG_BROADCAST, to);
-	QBUILTIN(qb::WriteVec3, G->cVR_OffHand, to);
+	bi::WriteVec3 (G->cVR_OffHand, to);
 	// };
 }
 
@@ -363,7 +350,7 @@ void MG3_Shub_Blast (glm::vec3 org)
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION2);
 	qc::WriteByte(G->cVR_OffHand, G->IID_EMPATHY_SHIELDS_);
 	// WriteVec3(MSG_BROADCAST, org);
-	QBUILTIN(qb::WriteVec3, G->cVR_OffHand, org);
+	bi::WriteVec3 (G->cVR_OffHand, org);
 	// WriteByte(MSG_BROADCAST, 244);
 	qc::WriteByte(G->cVR_OffHand, 244.0f);
 	// WriteByte(MSG_BROADCAST, 3);
@@ -1924,7 +1911,7 @@ void MG3_Shub_ThrowGibVec (glm::vec3 org, glm::vec3 vec)
 	int g_, t0, t1;
 	glm::vec3 v0;
 	// entity g = spawn();
-	g_ = QBUILTINI(qb::spawn);
+	g_ = bi::spawn ().ofs ();
 	// g.origin = org;
 	Ent (g_).set (&qfields::origin, org);
 	// float r = random();
@@ -1933,22 +1920,22 @@ void MG3_Shub_ThrowGibVec (glm::vec3 org, glm::vec3 vec)
 	if (r < 0.300000012f)
 	{
 		// setmodel(g, "progs/gib1.mdl");
-		QBUILTIN(qb::setmodel, g_, QSTR(53702, "progs/gib1.mdl"));
+		bi::setmodel (Ent (g_), QSTRS(53702, "progs/gib1.mdl"));
 		// else if(r < 0.6)
 	}
 	else if (r < 0.600000024f)
 	{
 		// setmodel(g, "progs/gib2.mdl");
-		QBUILTIN(qb::setmodel, g_, QSTR(53703, "progs/gib2.mdl"));
+		bi::setmodel (Ent (g_), QSTRS(53703, "progs/gib2.mdl"));
 		// else
 		// setmodel(g, "progs/gib3.mdl");
 	}
 	else
 	{
-		QBUILTIN(qb::setmodel, g_, QSTR(53704, "progs/gib3.mdl"));
+		bi::setmodel (Ent (g_), QSTRS(53704, "progs/gib3.mdl"));
 		// setsize(g, '0 0 0', '0 0 0');
 	}
-	QBUILTIN(qb::setsize, g_, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+	bi::setsize (Ent (g_), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// g.velocity = vec * (800 + crandom() * 200);
 	t0 = QI(qc::crandom() * 200.0f);
 	v0 = vec * (800.0f + QF(t0));
@@ -1998,12 +1985,12 @@ void oldnew_finale_4 ()
 	if (!QI(G->coop))
 	{
 		// entity p = VR_Player();
-		p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+		p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 		// if(p.health <= 0)
 		if (E(p)->health <= 0.0f)
 		{
 			// dprint("MG3 Shub: the player is dead, no completion\n");
-			QBUILTIN(qb::dprint, QSTR(63135, "MG3 Shub: the player is dead, no completion\n"));
+			bi::dprint (QSTRS(63135, "MG3 Shub: the player is dead, no completion\n"));
 			// oldnew_idle1();
 			qc::oldnew_idle1();
 			// return;
@@ -2032,9 +2019,9 @@ void oldnew_finale_4 ()
 	// float free = self.mg3_shub_free;
 	free = E(G->self)->mg3_shub_free;
 	// remove(self);
-	QBUILTIN(qb::remove, G->self);
+	bi::remove (G->self);
 	// lightstyle(0, "m");
-	QBUILTIN(qb::lightstyle, 0.0f, QSTR(55419, "m"));
+	bi::lightstyle (0.0f, QSTRS(55419, "m"));
 	// if(free)
 	if (free != 0.0f)
 	{
@@ -2066,7 +2053,7 @@ void oldnew_cleanup_think ()
 		return;
 	}
 	// remove(self);
-	QBUILTIN(qb::remove, G->self);
+	bi::remove (G->self);
 	// };
 }
 
@@ -2079,7 +2066,7 @@ void oldnew_cleanup_zombies ()
 	float t1;
 	int f;
 	// entity f = find(world, classname, "monster_zombie");
-	f = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53635, "monster_zombie"));
+	f = bi::find (G->world, fld::classname, QSTRS(53635, "monster_zombie")).ofs ();
 	// while(f && !MG3_SZombie_Is(f))
 	for (;;)
 	{
@@ -2091,7 +2078,7 @@ void oldnew_cleanup_zombies ()
 		t0 = QF(f) && t0;
 		if (!QI(t0)) break;
 		// f = find(f, classname, "monster_zombie");
-		f = QBUILTINI(qb::find, f, fld::classname, QSTR(53635, "monster_zombie"));
+		f = bi::find (Ent (f), fld::classname, QSTRS(53635, "monster_zombie")).ofs ();
 	}
 	// if(f)
 	if (f)
@@ -2118,7 +2105,7 @@ void oldnew_cleanup ()
 	const FnFrame frame (fnum::oldnew_cleanup);
 	int f;
 	// entity f = find(world, classname, "oldnew_child");
-	f = QBUILTINI(qb::find, G->world, fld::classname, QSTR(62059, "oldnew_child"));
+	f = bi::find (G->world, fld::classname, QSTRS(62059, "oldnew_child")).ofs ();
 	// while(f)
 	for (;;)
 	{
@@ -2129,11 +2116,11 @@ void oldnew_cleanup ()
 		// f.think = oldnew_cleanup_think;
 		Ent (f).set (&qfields::think, G->oldnew_cleanup_think);
 		// f = find(f, classname, "oldnew_child");
-		f = QBUILTINI(qb::find, f, fld::classname, QSTR(62059, "oldnew_child"));
+		f = bi::find (Ent (f), fld::classname, QSTRS(62059, "oldnew_child")).ofs ();
 	}
 	// }
 	// f = find(world, classname, "oldnew_eye");
-	f = QBUILTINI(qb::find, G->world, fld::classname, QSTR(63134, "oldnew_eye"));
+	f = bi::find (G->world, fld::classname, QSTRS(63134, "oldnew_eye")).ofs ();
 	// while(f)
 	for (;;)
 	{
@@ -2144,11 +2131,11 @@ void oldnew_cleanup ()
 		// f.nextthink = time + 0.1;
 		Ent (f).set (&qfields::nextthink, G->time + 0.100000001f);
 		// f = find(f, classname, "oldnew_eye");
-		f = QBUILTINI(qb::find, f, fld::classname, QSTR(63134, "oldnew_eye"));
+		f = bi::find (Ent (f), fld::classname, QSTRS(63134, "oldnew_eye")).ofs ();
 	}
 	// }
 	// f = spawn();
-	f = QBUILTINI(qb::spawn);
+	f = bi::spawn ().ofs ();
 	// f.classname = "oldnew_zombie_cleaner";
 	Ent (f).set (&qfields::classname, game::Str (QSTR(63136, "oldnew_zombie_cleaner")));
 	// f.think = oldnew_cleanup_zombies;
@@ -2332,7 +2319,7 @@ void monster_oldone_new ()
 	if (G->deathmatch != 0.0f)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -2349,18 +2336,18 @@ void monster_oldone_new ()
 	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, "progs/oldone.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(62020, "progs/oldone.mdl"));
+	bi::setmodel (G->self, QSTRS(62020, "progs/oldone.mdl"));
 	// if(self.spawnflags & 128)
 	if ((float)((int)self->spawnflags & (int)128.0f) != 0.0f)
 	{
 		// setsize(self, '1 1 -24', '1 1 0');
-		QBUILTIN(qb::setsize, G->self, glm::vec3(1.0f, 1.0f, -24.0f), glm::vec3(1.0f, 1.0f, 0.0f));
+		bi::setsize (G->self, glm::vec3(1.0f, 1.0f, -24.0f), glm::vec3(1.0f, 1.0f, 0.0f));
 		// else
 		// setsize(self, '-128 -128 -24', '128 128 256');
 	}
 	else
 	{
-		QBUILTIN(qb::setsize, G->self, glm::vec3(-128.0f, -128.0f, -24.0f), glm::vec3(128.0f, 128.0f, 256.0f));
+		bi::setsize (G->self, glm::vec3(-128.0f, -128.0f, -24.0f), glm::vec3(128.0f, 128.0f, 256.0f));
 		// self.health = 12000;
 	}
 	self.set (&qfields::health, 12000.0f);
@@ -2457,7 +2444,7 @@ void oldnew_spam_touch ()
 		// self.solid = SOLID_NOT;
 		game::self ().set (&qfields::solid, 0.0f);
 		// setmodel(self, "owned/mg3/maps/bmodel/b_splash.bsp");
-		QBUILTIN(qb::setmodel, G->self, QSTR(63133, "owned/mg3/maps/bmodel/b_splash.bsp"));
+		bi::setmodel (G->self, QSTRS(63133, "owned/mg3/maps/bmodel/b_splash.bsp"));
 		// self.touch = SUB_Null;
 		game::self ().set (&qfields::touch, G->SUB_Null);
 		// self.think = oldnew_spam_think;
@@ -2477,7 +2464,7 @@ void oldnew_spam_touch ()
 		// mg3_shub_spamhits = mg3_shub_spamhits + 1;
 		G->mg3_shub_spamhits = G->mg3_shub_spamhits + 1.0f;
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 	}
 	// };
 }
@@ -2496,9 +2483,9 @@ void oldnew_spam_shot (glm::vec3 offset)
 	// vec_y = vec_y + offset_y * 6;
 	vec.y = vec.y + (offset.y * 6.0f);
 	// makevectors(vec);
-	QBUILTIN(qb::makevectors, vec);
+	bi::makevectors (vec);
 	// entity m = spawn();
-	m = QBUILTINI(qb::spawn);
+	m = bi::spawn ().ofs ();
 	// m.owner = self.owner;
 	Ent (m).set (&qfields::owner, self->owner);
 	// m.classname = "spam";
@@ -2506,11 +2493,11 @@ void oldnew_spam_shot (glm::vec3 offset)
 	// VR_AI_Tag(m);
 	qc::VR_AI_Tag(m);
 	// setmodel(m, "owned/mg3/progs/rogue/plasma.mdl");
-	QBUILTIN(qb::setmodel, m, QSTR(63097, "owned/mg3/progs/rogue/plasma.mdl"));
+	bi::setmodel (Ent (m), QSTRS(63097, "owned/mg3/progs/rogue/plasma.mdl"));
 	// setorigin(m, self.origin + '0 0 50' + v_forward * 48);
-	QBUILTIN(qb::setorigin, m, (self->origin + glm::vec3(0.0f, 0.0f, 50.0f)) + (G->v_forward * 48.0f));
+	bi::setorigin (Ent (m), (self->origin + glm::vec3(0.0f, 0.0f, 50.0f)) + (G->v_forward * 48.0f));
 	// setsize(m, '0 0 0', '0 0 0');
-	QBUILTIN(qb::setsize, m, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+	bi::setsize (Ent (m), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// m.touch = oldnew_spam_touch;
 	Ent (m).set (&qfields::touch, G->oldnew_spam_touch);
 	// sound(self, CHAN_WEAPON, "weapons/grenade.wav", 1, ATTN_NORM);
@@ -2625,7 +2612,7 @@ void spammer_think ()
 	if (self->count > 12.0f)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -2644,11 +2631,11 @@ void spawn_spammer ()
 	const Ent self = game::self ();
 	int s;
 	// entity s = spawn();
-	s = QBUILTINI(qb::spawn);
+	s = bi::spawn ().ofs ();
 	// s.classname = "oldnew_child";
 	Ent (s).set (&qfields::classname, game::Str (QSTR(62059, "oldnew_child")));
 	// setorigin(s, self.origin);
-	QBUILTIN(qb::setorigin, s, self->origin);
+	bi::setorigin (Ent (s), self->origin);
 	// s.think = spammer_think;
 	Ent (s).set (&qfields::think, G->spammer_think);
 	// s.owner = self;
@@ -2663,7 +2650,7 @@ void spawn_spammer ()
 	}
 	else
 	{
-		QBUILTIN(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+		bi::find (G->world, fld::classname, QSTRS(53483, "player"));
 		Ent (s).set (&qfields::enemy, Ent (I(OFS_RETURN)));
 		// s.nextthink = time + 0.1;
 	}
@@ -2703,11 +2690,11 @@ void oldnew_swipe ()
 	// ang_y = ang_y + a;
 	ang.y = ang.y + a;
 	// makevectors(ang);
-	QBUILTIN(qb::makevectors, ang);
+	bi::makevectors (ang);
 	// vector org = self.origin + v_forward * 130;
 	org = E(G->self)->origin + (G->v_forward * 130.0f);
 	// traceline(org, self.origin + v_forward * 1000, FALSE, self);
-	QBUILTIN(qb::traceline, org, E(G->self)->origin + (G->v_forward * 1000.0f), G->cVR_OffHand, G->self);
+	bi::traceline (org, E(G->self)->origin + (G->v_forward * 1000.0f), G->cVR_OffHand, G->self);
 	// if(trace_ent && (trace_ent.health != 0))
 	if (G->trace_ent)
 	{
@@ -2765,7 +2752,7 @@ void spawn_swiper ()
 	const Ent self = game::self ();
 	int s;
 	// entity s = spawn();
-	s = QBUILTINI(qb::spawn);
+	s = bi::spawn ().ofs ();
 	// s.classname = "oldnew_child";
 	Ent (s).set (&qfields::classname, game::Str (QSTR(62059, "oldnew_child")));
 	// s.think = oldnew_swipe;
@@ -2775,7 +2762,7 @@ void spawn_swiper ()
 	// s.count = 0;
 	Ent (s).set (&qfields::count, 0.0f);
 	// setorigin(s, self.origin);
-	QBUILTIN(qb::setorigin, s, self->origin);
+	bi::setorigin (Ent (s), self->origin);
 	// s.angles = self.angles;
 	Ent (s).set (&qfields::angles, self->angles);
 	// s.owner = self;
@@ -2801,7 +2788,7 @@ void blast_touch ()
 	if (G->other == G->world)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -2822,7 +2809,7 @@ void blast_touch ()
 	if (QI(t0))
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -2841,7 +2828,7 @@ void blast_touch ()
 		qc::T_Damage(G->other.ofs (), G->self.ofs (), QI(E(G->self)->owner.bits ()), 15.0f);
 	}
 	// remove(self);
-	QBUILTIN(qb::remove, G->self);
+	bi::remove (G->self);
 	// };
 }
 
@@ -2870,7 +2857,7 @@ void blast ()
 	if (t0 || QF(t1))
 	{
 		// self.enemy = VR_Player();
-		QBUILTIN(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+		bi::find (G->world, fld::classname, QSTRS(53483, "player"));
 		game::self ().set (&qfields::enemy, Ent (I(OFS_RETURN)));
 	}
 	// vector vec = normalize(self.enemy.origin - self.origin);
@@ -2881,7 +2868,7 @@ void blast ()
 	t0 = qbi::cos(E(G->self)->count * 15.0f) * 0.5f;
 	vec = qbi::normalize(vec + ((t0 * E(G->self)->aflag) * cross));
 	// self.angles = vectoangles(vec);
-	QBUILTIN(qb::vectoangles, vec);
+	bi::vectoangles (vec);
 	QSETV3(G->self, fld::angles, 410328, QV(OFS_RETURN));
 	// entity m = launch_spike(self.origin + vec * 8, vec);
 	m = qc::launch_spike(E(G->self)->origin + (vec * 8.0f), vec);
@@ -2890,11 +2877,11 @@ void blast ()
 	// m.owner = self;
 	Ent (m).set (&qfields::owner, G->self);
 	// setmodel(m, "owned/mg3/progs/rogue/sphere.mdl");
-	QBUILTIN(qb::setmodel, m, QSTR(63066, "owned/mg3/progs/rogue/sphere.mdl"));
+	bi::setmodel (Ent (m), QSTRS(63066, "owned/mg3/progs/rogue/sphere.mdl"));
 	// sound(self, CHAN_WEAPON, "weapons/spike2.wav", 1, ATTN_NORM);
 	qc::sound(G->self.ofs (), G->TRUE_, QSTR(56731, "weapons/spike2.wav"), 1.0f, G->TRUE_);
 	// setsize(m, '0 0 0', '0 0 0');
-	QBUILTIN(qb::setsize, m, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+	bi::setsize (Ent (m), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// m.velocity = vec * 500;
 	Ent (m).set (&qfields::velocity, vec * 500.0f);
 	// m.avelocity = '300 300 300' * crandom();
@@ -2981,7 +2968,7 @@ void spawn_boss_tdeath (glm::vec3 org, int death_owner)
 	const FnFrame frame (fnum::spawn_boss_tdeath);
 	int death;
 	// entity death = spawn();
-	death = QBUILTINI(qb::spawn);
+	death = bi::spawn ().ofs ();
 	// death.classname = "teledeath";
 	Ent (death).set (&qfields::classname, game::Str (QSTR(56628, "teledeath")));
 	// death.movetype = MOVETYPE_NONE;
@@ -2991,9 +2978,9 @@ void spawn_boss_tdeath (glm::vec3 org, int death_owner)
 	// death.angles = '0 0 0';
 	Ent (death).set (&qfields::angles, glm::vec3(0.0f, 0.0f, 0.0f));
 	// setsize(death, death_owner.mins - '1 1 1', death_owner.maxs + '1 1 1');
-	QBUILTIN(qb::setsize, death, E(death_owner)->mins - glm::vec3(1.0f, 1.0f, 1.0f), E(death_owner)->maxs + glm::vec3(1.0f, 1.0f, 1.0f));
+	bi::setsize (Ent (death), E(death_owner)->mins - glm::vec3(1.0f, 1.0f, 1.0f), E(death_owner)->maxs + glm::vec3(1.0f, 1.0f, 1.0f));
 	// setorigin(death, org);
-	QBUILTIN(qb::setorigin, death, org);
+	bi::setorigin (Ent (death), org);
 	// death.touch = tdeath_boss_touch;
 	Ent (death).set (&qfields::touch, G->tdeath_boss_touch);
 	// death.nextthink = time + 0.2;
@@ -3015,13 +3002,13 @@ int MG3_Shub_TurretEye (glm::vec3 org, float side)
 	const Ent self = game::self ();
 	int e;
 	// entity e = spawn();
-	e = QBUILTINI(qb::spawn);
+	e = bi::spawn ().ofs ();
 	// e.classname = "oldnew_child";
 	Ent (e).set (&qfields::classname, game::Str (QSTR(62059, "oldnew_child")));
 	// setorigin(e, org);
-	QBUILTIN(qb::setorigin, e, org);
+	bi::setorigin (Ent (e), org);
 	// setmodel(e, "owned/mg3/progs/teleporter_eye.mdl");
-	QBUILTIN(qb::setmodel, e, QSTR(56465, "owned/mg3/progs/teleporter_eye.mdl"));
+	bi::setmodel (Ent (e), QSTRS(56465, "owned/mg3/progs/teleporter_eye.mdl"));
 	// e.solid = SOLID_SLIDEBOX;
 	Ent (e).set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// e.th_die = eye_die;
@@ -3033,7 +3020,7 @@ int MG3_Shub_TurretEye (glm::vec3 org, float side)
 	// e.flags = FL_MONSTER | FL_FLY;
 	Ent (e).set (&qfields::flags, 33.0f);
 	// setsize(e, VEC_HULL2_MIN, VEC_HULL2_MAX);
-	QBUILTIN(qb::setsize, e, G->VEC_HULL2_MIN_, G->VEC_HULL2_MAX_);
+	bi::setsize (Ent (e), G->VEC_HULL2_MIN_, G->VEC_HULL2_MAX_);
 	// spawn_boss_tdeath(org, e);
 	qc::spawn_boss_tdeath(org, e);
 	// e.health = 120;
@@ -3070,7 +3057,7 @@ void spawn_blaster ()
 	const Ent self = game::self ();
 	glm::vec3 v0;
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// MG3_Shub_TurretEye(self.origin + v_right * 300 + v_up * 80 + v_forward * 200, 1);
 	v0 = self->origin + (G->v_right * 300.0f);
 	v0 = v0 + (G->v_up * 80.0f);
@@ -3094,7 +3081,7 @@ void spawn_vortex ()
 	int v;
 	glm::vec3 v0;
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// float side = self.ammo_cells ? 1 : -1;
 	if (self->ammo_cells != 0.0f)
 	{
@@ -3151,7 +3138,7 @@ void eye_chase ()
 		self.set (&qfields::velocity, QV(OFS_RETURN));
 	}
 	// self.angles = vectoangles(self.velocity);
-	QBUILTIN(qb::vectoangles, self->velocity);
+	bi::vectoangles (self->velocity);
 	self.set (&qfields::angles, QV(OFS_RETURN));
 	// self.velocity = self.velocity * self.speed;
 	v0 = self->velocity * self->speed;
@@ -3227,17 +3214,17 @@ int MG3_Shub_SeekerEye (glm::vec3 org)
 	const FnFrame frame (fnum::MG3_Shub_SeekerEye);
 	int e;
 	// entity e = spawn();
-	e = QBUILTINI(qb::spawn);
+	e = bi::spawn ().ofs ();
 	// e.classname = "oldnew_eye";
 	Ent (e).set (&qfields::classname, game::Str (QSTR(63134, "oldnew_eye")));
 	// spawn_tfog(org);
 	qc::spawn_tfog(org);
 	// setorigin(e, org);
-	QBUILTIN(qb::setorigin, e, org);
+	bi::setorigin (Ent (e), org);
 	// setmodel(e, "owned/mg3/progs/teleporter_eye.mdl");
-	QBUILTIN(qb::setmodel, e, QSTR(56465, "owned/mg3/progs/teleporter_eye.mdl"));
+	bi::setmodel (Ent (e), QSTRS(56465, "owned/mg3/progs/teleporter_eye.mdl"));
 	// setsize(e, VEC_HULL2_MIN, VEC_HULL2_MAX);
-	QBUILTIN(qb::setsize, e, G->VEC_HULL2_MIN_, G->VEC_HULL2_MAX_);
+	bi::setsize (Ent (e), G->VEC_HULL2_MIN_, G->VEC_HULL2_MAX_);
 	// e.solid = SOLID_SLIDEBOX;
 	Ent (e).set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// e.movetype = MOVETYPE_FLY;
@@ -3267,7 +3254,7 @@ int MG3_Shub_SeekerEye (glm::vec3 org)
 	// e.touch = eye_touch;
 	Ent (e).set (&qfields::touch, G->eye_touch);
 	// e.enemy = VR_Player();
-	QBUILTIN(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	bi::find (G->world, fld::classname, QSTRS(53483, "player"));
 	Ent (e).set (&qfields::enemy, Ent (I(OFS_RETURN)));
 	// return e;
 	return e;
@@ -3307,7 +3294,7 @@ void sphere_mis_touch ()
 	if (QF(t0) || F(OFS_RETURN))
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -3318,11 +3305,11 @@ void sphere_mis_touch ()
 		return;
 	}
 	// if(pointcontents(self.origin) == CONTENT_SKY)
-	QBUILTIN(qb::pointcontents, E(G->self)->origin);
+	bi::pointcontents (E(G->self)->origin);
 	if (F(OFS_RETURN) == G->CONTENT_SKY_)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -3335,7 +3322,7 @@ void sphere_mis_touch ()
 		qc::T_Damage(G->other.ofs (), G->self.ofs (), QI(E(G->self)->owner.bits ()), 18.0f);
 	}
 	// remove(self);
-	QBUILTIN(qb::remove, G->self);
+	bi::remove (G->self);
 	// };
 }
 
@@ -3352,11 +3339,11 @@ void actual_sphere ()
 	if (!self->enemy)
 	{
 		// self.enemy = VR_Player();
-		QBUILTIN(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+		bi::find (G->world, fld::classname, QSTRS(53483, "player"));
 		self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
 	}
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// vector vec = v_forward;
 	vec = G->v_forward;
 	// float i = 0;
@@ -3383,9 +3370,9 @@ void actual_sphere ()
 		// m.dmg = 18;
 		Ent (m).set (&qfields::dmg, 18.0f);
 		// setmodel(m, "owned/mg3/progs/rogue/sphere.mdl");
-		QBUILTIN(qb::setmodel, m, QSTR(63066, "owned/mg3/progs/rogue/sphere.mdl"));
+		bi::setmodel (Ent (m), QSTRS(63066, "owned/mg3/progs/rogue/sphere.mdl"));
 		// setsize(m, '0 0 0', '0 0 0');
-		QBUILTIN(qb::setsize, m, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+		bi::setsize (Ent (m), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 		// i++;
 		i = i + 1.0f;
 	}
@@ -3413,7 +3400,7 @@ void actual_sphere ()
 		return;
 	}
 	// remove(self);
-	QBUILTIN(qb::remove, G->self);
+	bi::remove (G->self);
 	// };
 s410826:
 }
@@ -3427,18 +3414,18 @@ void spawn_sphere_manager (float max_)
 	int m, t1;
 	glm::vec3 vec;
 	// entity m = spawn();
-	m = QBUILTINI(qb::spawn);
+	m = bi::spawn ().ofs ();
 	// m.classname = "oldnew_spheres";
 	Ent (m).set (&qfields::classname, game::Str (QSTR(63152, "oldnew_spheres")));
 	// setorigin(m, self.origin);
-	QBUILTIN(qb::setorigin, m, self->origin);
+	bi::setorigin (Ent (m), self->origin);
 	// m.owner = self;
 	Ent (m).set (&qfields::owner, G->self);
 	// if(!self.enemy)
 	if (!self->enemy)
 	{
 		// self.enemy = VR_Player();
-		QBUILTIN(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+		bi::find (G->world, fld::classname, QSTRS(53483, "player"));
 		self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
 	}
 	// vector vec = self.enemy.origin - self.origin;
@@ -3448,13 +3435,13 @@ void spawn_sphere_manager (float max_)
 	// vec = normalize(vec);
 	vec = qbi::normalize(vec);
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// m.aflag = (MG3_FlatDot(v_right, VR_Cross(vec, '0 0 1')) > 1);
 	QSETV(OFS_RETURN, qc::VR_Cross(vec, glm::vec3(0.0f, 0.0f, 1.0f)));
 	t1 = QI(qc::MG3_FlatDot(G->v_right, QV(OFS_RETURN)) > 1.0f);
 	Ent (m).set (&qfields::aflag, QF(t1));
 	// m.angles = vectoangles(vec);
-	QBUILTIN(qb::vectoangles, vec);
+	bi::vectoangles (vec);
 	Ent (m).set (&qfields::angles, QV(OFS_RETURN));
 	// m.count = max;
 	Ent (m).set (&qfields::count, max_);
@@ -3483,14 +3470,14 @@ void sphere_chunk ()
 	// attack = normalize(attack);
 	attack = qbi::normalize(attack);
 	// self.angles = vectoangles(attack);
-	QBUILTIN(qb::vectoangles, attack);
+	bi::vectoangles (attack);
 	self.set (&qfields::angles, QV(OFS_RETURN));
 	// makevectors(self.angles + '0 22.5 0');
-	QBUILTIN(qb::makevectors, self->angles + glm::vec3(0.0f, 22.5f, 0.0f));
+	bi::makevectors (self->angles + glm::vec3(0.0f, 22.5f, 0.0f));
 	// vector exclude1 = v_forward;
 	exclude1 = G->v_forward;
 	// makevectors(self.angles - '0 22.5 0');
-	QBUILTIN(qb::makevectors, self->angles - glm::vec3(0.0f, 22.5f, 0.0f));
+	bi::makevectors (self->angles - glm::vec3(0.0f, 22.5f, 0.0f));
 	// vector exclude2 = v_forward;
 	exclude2 = G->v_forward;
 	// sound(self, CHAN_WEAPON, "weapons/spike2.wav", 1, ATTN_NORM);
@@ -3510,7 +3497,7 @@ void sphere_chunk ()
 			frame.loop ();
 			if (!(x < 45.0f)) break;
 			// makevectors(self.angles + '0 1 0' * x * 8);
-			QBUILTIN(qb::makevectors, self->angles + ((glm::vec3(0.0f, 1.0f, 0.0f) * x) * 8.0f));
+			bi::makevectors (self->angles + ((glm::vec3(0.0f, 1.0f, 0.0f) * x) * 8.0f));
 			// if((MG3_FlatDot(v_forward, attack) > 0.5) &&
 			t0 = QI(qc::MG3_FlatDot(G->v_forward, attack) > 0.5f);
 			if (t0)
@@ -3535,9 +3522,9 @@ void sphere_chunk ()
 				// m.touch = sphere_mis_touch;
 				Ent (m).set (&qfields::touch, G->sphere_mis_touch);
 				// setmodel(m, "owned/mg3/progs/diamond.mdl");
-				QBUILTIN(qb::setmodel, m, QSTR(63132, "owned/mg3/progs/diamond.mdl"));
+				bi::setmodel (Ent (m), QSTRS(63132, "owned/mg3/progs/diamond.mdl"));
 				// setsize(m, '0 0 0', '0 0 0');
-				QBUILTIN(qb::setsize, m, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+				bi::setsize (Ent (m), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 				// m.velocity = normalize(m.velocity) * 400;
 				v0 = qbi::normalize(E(m)->velocity) * 400.0f;
 				Ent (m).set (&qfields::velocity, v0);
@@ -3563,7 +3550,7 @@ void sphere_chunk ()
 	if (self->count > self->cnt)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 	}
 	// };
 }
@@ -3576,11 +3563,11 @@ void spawn_sphere_chunk_manager (float max_)
 	const Ent self = game::self ();
 	int m;
 	// entity m = spawn();
-	m = QBUILTINI(qb::spawn);
+	m = bi::spawn ().ofs ();
 	// m.classname = "oldnew_chunks";
 	Ent (m).set (&qfields::classname, game::Str (QSTR(63160, "oldnew_chunks")));
 	// setorigin(m, self.origin);
-	QBUILTIN(qb::setorigin, m, self->origin);
+	bi::setorigin (Ent (m), self->origin);
 	// m.aflag = 1;
 	Ent (m).set (&qfields::aflag, 1.0f);
 	// m.owner = self;
@@ -3605,7 +3592,7 @@ void spawn_sphere_chunk_manager (float max_)
 	}
 	else
 	{
-		QBUILTIN(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+		bi::find (G->world, fld::classname, QSTRS(53483, "player"));
 		Ent (m).set (&qfields::enemy, Ent (I(OFS_RETURN)));
 		// m.think = sphere_chunk;
 	}
@@ -3624,7 +3611,7 @@ void auto_gun (glm::vec3 org, float a)
 	int p, m;
 	glm::vec3 vec, v0;
 	// entity p = VR_Player();
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// vector vec = normalize(p.origin - org);
 	vec = qbi::normalize(E(p)->origin - org);
 	// if(a != 0)
@@ -3654,9 +3641,9 @@ void auto_gun (glm::vec3 org, float a)
 		Ent (m).set (&qfields::velocity, vec * 800.0f);
 		// setmodel(m, "owned/mg3/progs/rogue/sphere.mdl");
 	}
-	QBUILTIN(qb::setmodel, m, QSTR(63066, "owned/mg3/progs/rogue/sphere.mdl"));
+	bi::setmodel (Ent (m), QSTRS(63066, "owned/mg3/progs/rogue/sphere.mdl"));
 	// setsize(m, '0 0 0', '0 0 0');
-	QBUILTIN(qb::setsize, m, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+	bi::setsize (Ent (m), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// mg3_shub_autogun = mg3_shub_autogun + 1;
 	G->mg3_shub_autogun = G->mg3_shub_autogun + 1.0f;
 	// };
@@ -3693,7 +3680,7 @@ void oldnew_autogun_check (float b, float a, float c)
 		return;
 	}
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// sound(self, CHAN_WEAPON, "weapons/spike2.wav", 1, ATTN_NORM);
 	qc::sound(G->self.ofs (), G->TRUE_, QSTR(56731, "weapons/spike2.wav"), 1.0f, G->TRUE_);
 	// auto_gun(self.origin + '0 0 80' + v_right * b * 64, a);
@@ -3718,7 +3705,7 @@ void MG3_Shub_GrenadeHit ()
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
 	qc::WriteByte(G->cVR_OffHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// WriteVec3(MSG_BROADCAST, self.origin);
-	QBUILTIN(qb::WriteVec3, G->cVR_OffHand, E(G->self)->origin);
+	bi::WriteVec3 (G->cVR_OffHand, E(G->self)->origin);
 	// BecomeExplosion();
 	qc::BecomeExplosion();
 	// };
@@ -3744,7 +3731,7 @@ void monster_shub_eye ()
 	if (G->deathmatch != 0.0f)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -3761,7 +3748,7 @@ void monster_shub_eye ()
 	// e.classname = "oldnew_child";
 	Ent (e).set (&qfields::classname, game::Str (QSTR(62059, "oldnew_child")));
 	// setmodel(e, "owned/mg3/progs/teleporter_eye.mdl");
-	QBUILTIN(qb::setmodel, e, QSTR(56465, "owned/mg3/progs/teleporter_eye.mdl"));
+	bi::setmodel (Ent (e), QSTRS(56465, "owned/mg3/progs/teleporter_eye.mdl"));
 	// e.solid = SOLID_SLIDEBOX;
 	Ent (e).set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// e.th_die = eye_die;
@@ -3773,7 +3760,7 @@ void monster_shub_eye ()
 	// e.flags = FL_MONSTER | FL_FLY;
 	Ent (e).set (&qfields::flags, 33.0f);
 	// setsize(e, VEC_HULL2_MIN, VEC_HULL2_MAX);
-	QBUILTIN(qb::setsize, e, G->VEC_HULL2_MIN_, G->VEC_HULL2_MAX_);
+	bi::setsize (Ent (e), G->VEC_HULL2_MIN_, G->VEC_HULL2_MAX_);
 	// e.health = 120;
 	Ent (e).set (&qfields::health, 120.0f);
 	// e.max_health = 120;
@@ -3807,7 +3794,7 @@ void monster_shub_seeker ()
 	if (G->deathmatch != 0.0f)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -3824,9 +3811,9 @@ void monster_shub_seeker ()
 	// e.classname = "oldnew_eye";
 	Ent (e).set (&qfields::classname, game::Str (QSTR(63134, "oldnew_eye")));
 	// setmodel(e, "owned/mg3/progs/teleporter_eye.mdl");
-	QBUILTIN(qb::setmodel, e, QSTR(56465, "owned/mg3/progs/teleporter_eye.mdl"));
+	bi::setmodel (Ent (e), QSTRS(56465, "owned/mg3/progs/teleporter_eye.mdl"));
 	// setsize(e, VEC_HULL2_MIN, VEC_HULL2_MAX);
-	QBUILTIN(qb::setsize, e, G->VEC_HULL2_MIN_, G->VEC_HULL2_MAX_);
+	bi::setsize (Ent (e), G->VEC_HULL2_MIN_, G->VEC_HULL2_MAX_);
 	// e.solid = SOLID_SLIDEBOX;
 	Ent (e).set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// e.movetype = MOVETYPE_FLY;
@@ -3852,7 +3839,7 @@ void monster_shub_seeker ()
 	// e.touch = eye_touch;
 	Ent (e).set (&qfields::touch, G->eye_touch);
 	// e.enemy = VR_Player();
-	QBUILTIN(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	bi::find (G->world, fld::classname, QSTRS(53483, "player"));
 	Ent (e).set (&qfields::enemy, Ent (I(OFS_RETURN)));
 	// };
 }

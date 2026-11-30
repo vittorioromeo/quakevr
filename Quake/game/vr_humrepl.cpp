@@ -33,6 +33,7 @@ constexpr int VR_HUM_Look = 20524;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc

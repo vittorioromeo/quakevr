@@ -22,18 +22,6 @@ constexpr int angles_y = 20;
 } // namespace fld
 namespace qb
 {
-constexpr int sprintf = 65;
-constexpr int dprint = 22;
-constexpr int remove = 14;
-constexpr int makevectors = 2;
-constexpr int setorigin = 3;
-constexpr int vectoangles = 44;
-constexpr int spawn = 13;
-constexpr int setmodel = 4;
-constexpr int modelbounds = 201;
-constexpr int setsize = 5;
-constexpr int traceline = 15;
-constexpr int find = 17;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -49,6 +37,8 @@ constexpr int VR_FuelTank_TestWorn = 20764;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -128,14 +118,14 @@ void VR_FuelTank_WornThink ()
 		if (QI(t0))
 		{
 			// dprint(sprintf("adgun: %s's worn tank goes (its gun gone or spent, or it died)\n", m.classname));
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(72403, "adgun: %s's worn tank goes (its gun gone or spent, or it die..."), E(m)->classname.bits ()));
+			bi::dprint (bi::sprintf (QSTRS(72403, "adgun: %s's worn tank goes (its gun gone or spent, or it die..."), E(m)->classname.bits ()));
 		}
 		// VR_FuelTank_Hush(self);
 		qc::VR_FuelTank_Hush(G->self.ofs ());
 		// self.vr_fuellink = world;
 		game::self ().set (&qfields::vr_fuellink, G->world);
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -166,7 +156,7 @@ void VR_FuelTank_WornPlace (int t, int m)
 	float ok, side, out, t6, t7;
 	glm::vec3 fw, lo, hi, up, f, rt, v0;
 	// makevectors('0 1 0' * m.angles_y);
-	QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * E(m)->angles.y);
+	bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(m)->angles.y);
 	// vector fw = v_forward;
 	fw = G->v_forward;
 	// vector lo = (modelvertex(m, t.vr_tw_lo_x) + modelvertex(m, t.vr_tw_lo_y)) * 0.5;
@@ -216,9 +206,9 @@ void VR_FuelTank_WornPlace (int t, int m)
 	v0 = (lo + hi) * 0.5f;
 	t6 = 0.0599999987f * qc::VRMetersToUnits();
 	v0 = v0 - (fw * ((t6 + 1.0f) + out));
-	QBUILTIN(qb::setorigin, t, v0 + (rt * side));
+	bi::setorigin (Ent (t), v0 + (rt * side));
 	// t.angles = vectoangles(f); // (an alias model: its pitch as vectoangles gives it; its up then along the back)
-	QBUILTIN(qb::vectoangles, f);
+	bi::vectoangles (f);
 	Ent (t).set (&qfields::angles, QV(OFS_RETURN));
 	// };
 }
@@ -232,7 +222,7 @@ int VR_FuelTank_WornMake (int p, int m)
 	int t, ternary, t0;
 	glm::vec3 v0;
 	// entity t = spawn();
-	t = QBUILTINI(qb::spawn);
+	t = bi::spawn ().ofs ();
 	// t.classname = "vr_fueltank_worn";
 	Ent (t).set (&qfields::classname, game::Str (QSTR(55117, "vr_fueltank_worn")));
 	// t.netname = "fuel tank";
@@ -250,12 +240,12 @@ int VR_FuelTank_WornMake (int p, int m)
 	{
 		ternary = QSTR(70618, "progs/vr_fueltank.mdl#7");
 	}
-	QBUILTIN(qb::setmodel, t, ternary);
+	bi::setmodel (Ent (t), Str (ternary));
 	// setsize(t, modelbounds(t, 0), modelbounds(t, 1));
-	QBUILTIN(qb::modelbounds, t, 0.0f);
+	bi::modelbounds (Ent (t), 0.0f);
 	v0 = QV(OFS_RETURN);
-	QBUILTIN(qb::modelbounds, t, 1.0f);
-	QBUILTIN(qb::setsize, t, v0, QV(OFS_RETURN));
+	bi::modelbounds (Ent (t), 1.0f);
+	bi::setsize (Ent (t), v0, QV(OFS_RETURN));
 	// t.owner = m; // (its wearer's shots and moves pass it)
 	Ent (t).set (&qfields::owner, Ent (m));
 	// t.vr_fuellink = p;
@@ -297,7 +287,7 @@ int VR_FuelTank_WornMake (int p, int m)
 	if (t0)
 	{
 		// dprint(sprintf("adgun: %s wears %s's tank\n", m.classname, p.netname));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(72404, "adgun: %s wears %s's tank\n"), E(m)->classname.bits (), E(p)->netname.bits ()));
+		bi::dprint (bi::sprintf (QSTRS(72404, "adgun: %s wears %s's tank\n"), E(m)->classname.bits (), E(p)->netname.bits ()));
 	}
 	// return t;
 	return t;
@@ -371,17 +361,17 @@ int VR_FuelTank_TestWearer (int p, float xWid, float xDist)
 	int oldself, g_;
 	glm::vec3 fw;
 	// makevectors('0 1 0' * p.angles_y);
-	QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->angles.y);
+	bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->angles.y);
 	// vector fw = v_forward;
 	fw = G->v_forward;
 	// traceline(p.origin, p.origin + fw * xDist, TRUE, p);
-	QBUILTIN(qb::traceline, E(p)->origin, E(p)->origin + (fw * xDist), G->TRUE_, p);
+	bi::traceline (E(p)->origin, E(p)->origin + (fw * xDist), G->TRUE_, Ent (p));
 	// entity oldself = self;
 	oldself = G->self.ofs ();
 	// self = spawn();
-	G->self = Ent (QBUILTINI(qb::spawn));
+	G->self = Ent (bi::spawn ().ofs ());
 	// setorigin(self, trace_endpos - fw * 24);
-	QBUILTIN(qb::setorigin, G->self, G->trace_endpos - (fw * 24.0f));
+	bi::setorigin (G->self, G->trace_endpos - (fw * 24.0f));
 	// self.angles_y = p.angles_y; // (its back to you)
 	QSETF(G->self, fld::angles_y, 697642, E(p)->angles.y);
 	// self.weapon = xWid;
@@ -407,7 +397,7 @@ int VR_FuelTank_TestWorn (int p)
 	// entity best = world;
 	best = G->world.ofs ();
 	// for(entity t = find(world, classname, "vr_fueltank_worn"); t; t = find(t, classname, "vr_fueltank_worn"))
-	t = QBUILTINI(qb::find, G->world, fld::classname, QSTR(55117, "vr_fueltank_worn"));
+	t = bi::find (G->world, fld::classname, QSTRS(55117, "vr_fueltank_worn")).ofs ();
 	for (;;)
 	{
 		frame.loop ();
@@ -425,7 +415,7 @@ int VR_FuelTank_TestWorn (int p)
 			best = t;
 		}
 		// }
-		t = QBUILTINI(qb::find, t, fld::classname, QSTR(55117, "vr_fueltank_worn"));
+		t = bi::find (Ent (t), fld::classname, QSTRS(55117, "vr_fueltank_worn")).ofs ();
 	}
 	// return best;
 	return best;

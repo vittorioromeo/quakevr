@@ -21,10 +21,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int fileexists = 301;
-constexpr int remove = 14;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -37,6 +33,7 @@ constexpr int monster_lava_man_mg3 = 8800;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -49,10 +46,10 @@ float MG3_LavaMan_Available ()
 	const FnFrame frame (fnum::MG3_LavaMan_Available);
 	float t0;
 	// return fileexists("owned/mg3/progs/lavaman.mdl") && fileexists("progs/lavaball.mdl");
-	t0 = QBUILTINF(qb::fileexists, QSTR(56463, "owned/mg3/progs/lavaman.mdl"));
+	t0 = bi::fileexists (QSTRS(56463, "owned/mg3/progs/lavaman.mdl"));
 	if (t0 != 0.0f)
 	{
-		QBUILTIN(qb::fileexists, QSTR(56721, "progs/lavaball.mdl"));
+		bi::fileexists (QSTRS(56721, "progs/lavaball.mdl"));
 	}
 	return t0 && F(OFS_RETURN);
 }
@@ -139,7 +136,7 @@ void MG3_LavaMan_Spawn ()
 	if (G->deathmatch != 0.0f)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -150,23 +147,23 @@ void MG3_LavaMan_Spawn ()
 		return;
 	}
 	// precache_model("owned/mg3/progs/lavaman.mdl");
-	QBUILTIN(qb::precache_model, QSTR(56463, "owned/mg3/progs/lavaman.mdl"));
+	bi::precache_model (QSTRS(56463, "owned/mg3/progs/lavaman.mdl"));
 	// precache_model("progs/lavaball.mdl");
-	QBUILTIN(qb::precache_model, QSTR(56721, "progs/lavaball.mdl"));
+	bi::precache_model (QSTRS(56721, "progs/lavaball.mdl"));
 	// precache_sound("weapons/rocket1i.wav");
-	QBUILTIN(qb::precache_sound, QSTR(56741, "weapons/rocket1i.wav"));
+	bi::precache_sound (QSTRS(56741, "weapons/rocket1i.wav"));
 	// precache_sound("boss1/out1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(61922, "boss1/out1.wav"));
+	bi::precache_sound (QSTRS(61922, "boss1/out1.wav"));
 	// precache_sound("boss1/sight1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(61923, "boss1/sight1.wav"));
+	bi::precache_sound (QSTRS(61923, "boss1/sight1.wav"));
 	// precache_sound("misc/power.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55499, "misc/power.wav"));
+	bi::precache_sound (QSTRS(55499, "misc/power.wav"));
 	// precache_sound("boss1/throw.wav");
-	QBUILTIN(qb::precache_sound, QSTR(61934, "boss1/throw.wav"));
+	bi::precache_sound (QSTRS(61934, "boss1/throw.wav"));
 	// precache_sound("boss1/pain.wav");
-	QBUILTIN(qb::precache_sound, QSTR(61941, "boss1/pain.wav"));
+	bi::precache_sound (QSTRS(61941, "boss1/pain.wav"));
 	// precache_sound("boss1/death.wav");
-	QBUILTIN(qb::precache_sound, QSTR(61930, "boss1/death.wav"));
+	bi::precache_sound (QSTRS(61930, "boss1/death.wav"));
 	// self.classname = "monster_lava_man";
 	self.set (&qfields::classname, game::Str (QSTR(53859, "monster_lava_man")));
 	// self.mg3_lavaman = TRUE;

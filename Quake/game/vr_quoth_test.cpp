@@ -28,18 +28,6 @@ constexpr int angles_y = 20;
 } // namespace fld
 namespace qb
 {
-constexpr int find = 17;
-constexpr int sprintf = 65;
-constexpr int remove = 14;
-constexpr int spawn = 13;
-constexpr int makevectors = 2;
-constexpr int setorigin = 3;
-constexpr int nextent = 41;
-constexpr int bprint = 21;
-constexpr int localcmd = 39;
-constexpr int traceline = 15;
-constexpr int vectoangles = 44;
-constexpr int vectoyaw = 12;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -60,6 +48,8 @@ constexpr int VR_Quoth_FieldTest = 24737;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -92,7 +82,7 @@ float VR_QT_Grunts ()
 	float t0, t1;
 	int e;
 	// for (e = find(world, classname, "monster_army"); e; e = find(e, classname, "monster_army"))
-	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53651, "monster_army"));
+	e = bi::find (G->world, fld::classname, QSTRS(53651, "monster_army")).ofs ();
 	for (;;)
 	{
 		frame.loop ();
@@ -114,7 +104,7 @@ float VR_QT_Grunts ()
 			// n = n + 1;
 			n = n + 1.0f;
 		}
-		e = QBUILTINI(qb::find, e, fld::classname, QSTR(53651, "monster_army"));
+		e = bi::find (Ent (e), fld::classname, QSTRS(53651, "monster_army")).ofs ();
 	}
 	// return n;
 	return n;
@@ -139,7 +129,7 @@ void VR_QT_SpawnersDone ()
 		}
 		t0 = t0 && QF(t1);
 		// sprintf("the map's spawner made its %g %s", vr_qt_map.count, vr_qt_map.spawnclassname));
-		QBUILTIN(qb::sprintf, QSTR(76483, "the map's spawner made its %g %s"), E(G->vr_qt_map)->count, E(G->vr_qt_map)->spawnclassname.bits ());
+		bi::sprintf (QSTRS(76483, "the map's spawner made its %g %s"), E(G->vr_qt_map)->count, E(G->vr_qt_map)->spawnclassname.bits ());
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	}
 	// VR_Test_Check(VR_QT_Grunts() - vr_qt_before == 2,
@@ -147,12 +137,12 @@ void VR_QT_SpawnersDone ()
 	t0 = (F(OFS_RETURN) - G->vr_qt_before) == 2.0f;
 	// sprintf("the made spawner made 2 grunts carrying its target (%g)", VR_QT_Grunts() - vr_qt_before));
 	F(OFS_RETURN) = qc::VR_QT_Grunts();
-	QBUILTIN(qb::sprintf, QSTR(76484, "the made spawner made 2 grunts carrying its target (%g)"), F(OFS_RETURN) - G->vr_qt_before);
+	bi::sprintf (QSTRS(76484, "the made spawner made 2 grunts carrying its target (%g)"), F(OFS_RETURN) - G->vr_qt_before);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// VR_Test_Verdict();
 	qc::VR_Test_Verdict();
 	// remove(self);
-	QBUILTIN(qb::remove, G->self);
+	bi::remove (G->self);
 	// };
 }
 
@@ -182,7 +172,7 @@ void VR_Quoth_Test (int p)
 	// VR_Test_BeginFlags("quothkeys", VR_TEST_LOUD); // (not ECHO: its localcmd would queue after a script's quit)
 	qc::VR_Test_BeginFlags(QSTR(76485, "quothkeys"), G->TRUE_);
 	// t = spawn();
-	t = QBUILTINI(qb::spawn);
+	t = bi::spawn ().ofs ();
 	// t.classname = "vr_qt_target";
 	Ent (t).set (&qfields::classname, game::Str (QSTR(76486, "vr_qt_target")));
 	// t.use = VR_QT_CountUse;
@@ -196,17 +186,17 @@ void VR_Quoth_Test (int p)
 	// vr_quoth_aliased = 0; // (this map's aliases once more: the old ones renamed first, so each entity keeps one)
 	G->vr_quoth_aliased = 0.0f;
 	// for (u = find(world, classname, "vr_quoth_alias"); u; u = find(u, classname, "vr_quoth_alias"))
-	u = QBUILTINI(qb::find, G->world, fld::classname, QSTR(76465, "vr_quoth_alias"));
+	u = bi::find (G->world, fld::classname, QSTRS(76465, "vr_quoth_alias")).ofs ();
 	for (;;)
 	{
 		frame.loop ();
 		if (!u) break;
 		// u.classname = "vr_qt_oldalias";
 		Ent (u).set (&qfields::classname, game::Str (QSTR(76489, "vr_qt_oldalias")));
-		u = QBUILTINI(qb::find, u, fld::classname, QSTR(76465, "vr_quoth_alias"));
+		u = bi::find (Ent (u), fld::classname, QSTRS(76465, "vr_quoth_alias")).ofs ();
 	}
 	// for (u = find(world, classname, "vr_qt_oldalias"); u; u = find(u, classname, "vr_qt_oldalias"))
-	u = QBUILTINI(qb::find, G->world, fld::classname, QSTR(76489, "vr_qt_oldalias"));
+	u = bi::find (G->world, fld::classname, QSTRS(76489, "vr_qt_oldalias")).ofs ();
 	for (;;)
 	{
 		frame.loop ();
@@ -216,10 +206,10 @@ void VR_Quoth_Test (int p)
 		// u.owner.targetname3 = "";
 		Ent (E(u)->owner).set (&qfields::targetname3, game::Str (QSTR(53425, "")));
 		// }
-		u = QBUILTINI(qb::find, u, fld::classname, QSTR(76489, "vr_qt_oldalias"));
+		u = bi::find (Ent (u), fld::classname, QSTRS(76489, "vr_qt_oldalias")).ofs ();
 	}
 	// w = spawn(); // (fired by its target3 and target4 through its relays)
-	w = QBUILTINI(qb::spawn);
+	w = bi::spawn ().ofs ();
 	// w.classname = "vr_qt_more";
 	Ent (w).set (&qfields::classname, game::Str (QSTR(76490, "vr_qt_more")));
 	// w.targetname = "vr_qt_more";
@@ -227,7 +217,7 @@ void VR_Quoth_Test (int p)
 	// w.use = VR_QT_CountMore;
 	Ent (w).set (&qfields::use, G->VR_QT_CountMore);
 	// s = spawn();
-	s = QBUILTINI(qb::spawn);
+	s = bi::spawn ().ofs ();
 	// s.classname = "vr_qt_source";
 	Ent (s).set (&qfields::classname, game::Str (QSTR(76491, "vr_qt_source")));
 	// s.ad_target3 = s.ad_target4 = "vr_qt_more";
@@ -250,10 +240,10 @@ void VR_Quoth_Test (int p)
 	G->self = Ent (oself);
 	// VR_Test_Check(vr_qt_more == 2, sprintf("its target3 and target4 both used (%g)", vr_qt_more));
 	t0 = QI(G->vr_qt_more == 2.0f);
-	QBUILTIN(qb::sprintf, QSTR(76492, "its target3 and target4 both used (%g)"), G->vr_qt_more);
+	bi::sprintf (QSTRS(76492, "its target3 and target4 both used (%g)"), G->vr_qt_more);
 	qc::VR_Test_Check(QF(t0), QI(F(OFS_RETURN)));
 	// u = spawn();
-	u = QBUILTINI(qb::spawn);
+	u = bi::spawn ().ofs ();
 	// u.target = "vr_qt_second";
 	Ent (u).set (&qfields::target, game::Str (QSTR(76487, "vr_qt_second")));
 	// oself = self;
@@ -266,7 +256,7 @@ void VR_Quoth_Test (int p)
 	qc::SUB_UseTargets();
 	// VR_Test_Check(vr_qt_uses == 1, sprintf("used by its targetname2 once (%g)", vr_qt_uses));
 	t0 = QI(G->vr_qt_uses == 1.0f);
-	QBUILTIN(qb::sprintf, QSTR(76493, "used by its targetname2 once (%g)"), G->vr_qt_uses);
+	bi::sprintf (QSTRS(76493, "used by its targetname2 once (%g)"), G->vr_qt_uses);
 	qc::VR_Test_Check(QF(t0), QI(F(OFS_RETURN)));
 	// u.target = "vr_qt_third";
 	Ent (u).set (&qfields::target, game::Str (QSTR(76488, "vr_qt_third")));
@@ -277,13 +267,13 @@ void VR_Quoth_Test (int p)
 	// VR_Test_Check(vr_qt_uses == 2, sprintf("used by its targetname3 once (%g in all)", vr_qt_uses - 1));
 	t0 = QI(G->vr_qt_uses == 2.0f);
 	t1 = QI(G->vr_qt_uses - 1.0f);
-	QBUILTIN(qb::sprintf, QSTR(76494, "used by its targetname3 once (%g in all)"), t1);
+	bi::sprintf (QSTRS(76494, "used by its targetname3 once (%g in all)"), t1);
 	qc::VR_Test_Check(QF(t0), QI(F(OFS_RETURN)));
 	// if (mapname == "kellbase1") // (its count3 is known only by its targetname3: the engine made that its name)
 	if (QCPP_SEQ(G->mapname, QSTR(76474, "kellbase1")))
 	{
 		// u = find(world, targetname, "count3");
-		u = QBUILTINI(qb::find, G->world, fld::targetname, QSTR(76495, "count3"));
+		u = bi::find (G->world, fld::targetname, QSTRS(76495, "count3")).ofs ();
 		// VR_Test_Check(u.classname == "trigger_counter" && u.targetname3 == "",
 		t0 = QI(QCPP_SEQ(E(u)->classname, QSTR(57223, "trigger_counter")));
 		if (t0)
@@ -292,11 +282,11 @@ void VR_Quoth_Test (int p)
 		}
 		t0 = QI(QF(t0) && QF(t1));
 		// sprintf("count3, named only by targetname3, kept as its targetname (%s)", u.classname));
-		QBUILTIN(qb::sprintf, QSTR(76496, "count3, named only by targetname3, kept as its targetname (%..."), E(u)->classname.bits ());
+		bi::sprintf (QSTRS(76496, "count3, named only by targetname3, kept as its targetname (%..."), E(u)->classname.bits ());
 		qc::VR_Test_Check(QF(t0), QI(F(OFS_RETURN)));
 	}
 	// vr_qt_map = find(world, classname, "info_multispawn");
-	G->vr_qt_map = Ent (QBUILTINI(qb::find, G->world, fld::classname, QSTR(76497, "info_multispawn")));
+	G->vr_qt_map = Ent (bi::find (G->world, fld::classname, QSTRS(76497, "info_multispawn")).ofs ());
 	// if (vr_qt_map)
 	if (G->vr_qt_map)
 	{
@@ -313,13 +303,13 @@ void VR_Quoth_Test (int p)
 		}
 		t0 = QI(QF(t0) && QF(t1));
 		// sprintf("the map's spawner named its thing from spawnfunction (%s)", vr_qt_map.spawnclassname));
-		QBUILTIN(qb::sprintf, QSTR(76498, "the map's spawner named its thing from spawnfunction (%s)"), E(G->vr_qt_map)->spawnclassname.bits ());
+		bi::sprintf (QSTRS(76498, "the map's spawner named its thing from spawnfunction (%s)"), E(G->vr_qt_map)->spawnclassname.bits ());
 		qc::VR_Test_Check(QF(t0), QI(F(OFS_RETURN)));
 		// VR_QT_Use(vr_qt_map);
 		qc::VR_QT_Use(G->vr_qt_map.ofs ());
 	}
 	// vr_qt_made = spawn();
-	G->vr_qt_made = Ent (QBUILTINI(qb::spawn));
+	G->vr_qt_made = Ent (bi::spawn ().ofs ());
 	// vr_qt_made.classname = "info_multispawn";
 	Ent (G->vr_qt_made).set (&qfields::classname, game::Str (QSTR(76497, "info_multispawn")));
 	// vr_qt_made.spawnfunction = monster_army;
@@ -331,9 +321,9 @@ void VR_Quoth_Test (int p)
 	// vr_qt_made.target = "vr_qt_wave";
 	Ent (G->vr_qt_made).set (&qfields::target, game::Str (QSTR(76482, "vr_qt_wave")));
 	// makevectors(p.angles);
-	QBUILTIN(qb::makevectors, E(p)->angles);
+	bi::makevectors (E(p)->angles);
 	// setorigin(vr_qt_made, p.origin + v_forward * 160 + '0 0 8');
-	QBUILTIN(qb::setorigin, G->vr_qt_made, (E(p)->origin + (G->v_forward * 160.0f)) + glm::vec3(0.0f, 0.0f, 8.0f));
+	bi::setorigin (G->vr_qt_made, (E(p)->origin + (G->v_forward * 160.0f)) + glm::vec3(0.0f, 0.0f, 8.0f));
 	// oself = self;
 	oself = G->self.ofs ();
 	// self = vr_qt_made;
@@ -347,7 +337,7 @@ void VR_Quoth_Test (int p)
 	// VR_QT_Use(vr_qt_made);
 	qc::VR_QT_Use(G->vr_qt_made.ofs ());
 	// w = spawn();
-	w = QBUILTINI(qb::spawn);
+	w = bi::spawn ().ofs ();
 	// w.think = VR_QT_SpawnersDone;
 	Ent (w).set (&qfields::think, G->VR_QT_SpawnersDone);
 	// w.nextthink = time + 0.3 * 2 + 0.5;
@@ -410,7 +400,7 @@ void VR_QP_Round ()
 	if (QI(QCPP_SNE(E(G->vr_qp_player)->classname, QSTR(53483, "player"))))
 	{
 		// vr_qp_player = VR_Player();
-		G->vr_qp_player = Ent (QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player")));
+		G->vr_qp_player = Ent (bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ());
 		// if (!vr_qp_player)
 		if (!G->vr_qp_player)
 		{
@@ -426,7 +416,7 @@ void VR_QP_Round ()
 	// vr_qp_round = vr_qp_round + 1;
 	G->vr_qp_round = G->vr_qp_round + 1.0f;
 	// for (e = nextent(world); e; e = nextent(e))
-	e = QBUILTINI(qb::nextent, G->world);
+	e = bi::nextent (G->world).ofs ();
 	for (;;)
 	{
 		frame.loop ();
@@ -450,14 +440,14 @@ void VR_QP_Round ()
 			}
 			// }
 		}
-		e = QBUILTINI(qb::nextent, e);
+		e = bi::nextent (Ent (e)).ofs ();
 	}
 	// oself = self;
 	oself = G->self.ofs ();
 	// oother = other;
 	oother = G->other.ofs ();
 	// for (e = nextent(world); e; e = nextent(e))
-	e = QBUILTINI(qb::nextent, G->world);
+	e = bi::nextent (G->world).ofs ();
 	for (;;)
 	{
 		frame.loop ();
@@ -530,10 +520,10 @@ void VR_QP_Round ()
 			G->vr_qp_touched = G->vr_qp_touched + 1.0f;
 		}
 		// }
-		e = QBUILTINI(qb::nextent, e);
+		e = bi::nextent (Ent (e)).ofs ();
 	}
 	// for (e = find(world, classname, "func_button"); e; e = find(e, classname, "func_button"))
-	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(54047, "func_button"));
+	e = bi::find (G->world, fld::classname, QSTRS(54047, "func_button")).ofs ();
 	for (;;)
 	{
 		frame.loop ();
@@ -591,14 +581,14 @@ void VR_QP_Round ()
 			}
 			// }
 		}
-		e = QBUILTINI(qb::find, e, fld::classname, QSTR(54047, "func_button"));
+		e = bi::find (Ent (e), fld::classname, QSTRS(54047, "func_button")).ofs ();
 	}
 	// self = oself;
 	G->self = Ent (oself);
 	// other = oother;
 	G->other = Ent (oother);
 	// for (e = nextent(world); e; e = nextent(e))
-	e = QBUILTINI(qb::nextent, G->world);
+	e = bi::nextent (G->world).ofs ();
 	for (;;)
 	{
 		frame.loop ();
@@ -628,7 +618,7 @@ void VR_QP_Round ()
 			G->vr_qp_killed = G->vr_qp_killed + 1.0f;
 		}
 		// }
-		e = QBUILTINI(qb::nextent, e);
+		e = bi::nextent (Ent (e)).ofs ();
 	}
 	// if (vr_qp_goalused)
 	if (G->vr_qp_goalused != 0.0f)
@@ -649,7 +639,7 @@ void VR_QP_Round ()
 		// VR_Test_Check(vr_qp_killed > 0,
 		t0 = QI(G->vr_qp_killed > 0.0f);
 		// mapname, vr_qp_killed, vr_qp_round, vr_qp_made, vr_qp_touched, vr_qp_pressed));
-		QBUILTIN(qb::sprintf, QSTR(76509, "%s: %g monsters killed in %g rounds, %g made by spawners, %g..."), G->mapname, G->vr_qp_killed, G->vr_qp_round, G->vr_qp_made, G->vr_qp_touched, G->vr_qp_pressed);
+		bi::sprintf (QSTRS(76509, "%s: %g monsters killed in %g rounds, %g made by spawners, %g..."), G->mapname, G->vr_qp_killed, G->vr_qp_round, G->vr_qp_made, G->vr_qp_touched, G->vr_qp_pressed);
 		qc::VR_Test_Check(QF(t0), QI(F(OFS_RETURN)));
 		// if (VR_QP_Goal() != "")
 		t0 = QI(QCPP_SNE(qc::VR_QP_Goal(), QSTR(53425, "")));
@@ -662,14 +652,14 @@ void VR_QP_Round ()
 			t1 = QI(F(OFS_RETURN));
 			if (G->vr_qp_goalused != 0.0f)
 			{
-				t2 = QI(QBUILTINF(qb::sprintf, QSTR(76511, "reached in round %g"), G->vr_qp_round - G->vr_qp_after));
+				t2 = QI(bi::sprintf (QSTRS(76511, "reached in round %g"), G->vr_qp_round - G->vr_qp_after).bits ());
 				ternary = t2;
 			}
 			else
 			{
 				ternary = QSTR(60373, "timed out");
 			}
-			QBUILTIN(qb::sprintf, QSTR(76510, "%s: its last stage (%s) %s"), G->mapname, t1, ternary);
+			bi::sprintf (QSTRS(76510, "%s: its last stage (%s) %s"), G->mapname, t1, ternary);
 			qc::VR_Test_Check(QF(t0), QI(F(OFS_RETURN)));
 		}
 		// if (VR_QP_Goal() != "" && !vr_qp_goalused) // (where the flow stopped: each counter's uses still to come, and
@@ -678,18 +668,18 @@ void VR_QP_Round ()
 		if (QF(t0) && QF(t2))
 		{
 			// for (e = find(world, classname, "trigger_counter"); e; e = find(e, classname, "trigger_counter"))
-			e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(57223, "trigger_counter"));
+			e = bi::find (G->world, fld::classname, QSTRS(57223, "trigger_counter")).ofs ();
 			for (;;)
 			{
 				frame.loop ();
 				if (!e) break;
 				// e.height, e.ad_estate));
-				QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(76512, "quothplay: counter %s (%s) %g of %g left, state %g\n"), E(e)->targetname.bits (), E(e)->target.bits (), E(e)->count, E(e)->height, E(e)->ad_estate));
-				e = QBUILTINI(qb::find, e, fld::classname, QSTR(57223, "trigger_counter"));
+				bi::bprint (bi::sprintf (QSTRS(76512, "quothplay: counter %s (%s) %g of %g left, state %g\n"), E(e)->targetname.bits (), E(e)->target.bits (), E(e)->count, E(e)->height, E(e)->ad_estate));
+				e = bi::find (Ent (e), fld::classname, QSTRS(57223, "trigger_counter")).ofs ();
 			}
 			// for (e = find(world, target, VR_QP_Goal()); e; e = find(e, target, VR_QP_Goal()))
 			I(OFS_RETURN) = qc::VR_QP_Goal();
-			e = QBUILTINI(qb::find, G->world, fld::target, F(OFS_RETURN));
+			e = bi::find (G->world, fld::target, Str (QI (F(OFS_RETURN)))).ofs ();
 			for (;;)
 			{
 				frame.loop ();
@@ -703,9 +693,9 @@ void VR_QP_Round ()
 				t0 = QI(QF(t0) && QF(t2));
 				t2 = QI(E(e)->use.num () != I(616));
 				// e.size));
-				QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(76513, "quothplay: source %s %s: solid %g, touch %g, use %g, state %..."), E(e)->classname.bits (), E(e)->targetname.bits (), E(e)->solid, t0, t2, E(e)->ad_estate, E(e)->size));
+				bi::bprint (bi::sprintf (QSTRS(76513, "quothplay: source %s %s: solid %g, touch %g, use %g, state %..."), E(e)->classname.bits (), E(e)->targetname.bits (), E(e)->solid, t0, t2, E(e)->ad_estate, E(e)->size));
 				I(OFS_RETURN) = qc::VR_QP_Goal();
-				e = QBUILTINI(qb::find, e, fld::target, F(OFS_RETURN));
+				e = bi::find (Ent (e), fld::target, Str (QI (F(OFS_RETURN)))).ofs ();
 			}
 		}
 		// VR_Test_Check(vr_qp_player.health > 0, "the player alive (god)");
@@ -713,9 +703,9 @@ void VR_QP_Round ()
 		// VR_Test_Verdict();
 		qc::VR_Test_Verdict();
 		// localcmd("qp_next\n"); // (quoth_play.sh's next step, its alias; elsewhere an unknown command)
-		QBUILTIN(qb::localcmd, QSTR(76515, "qp_next\n"));
+		bi::localcmd (QSTRS(76515, "qp_next\n"));
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -748,7 +738,7 @@ void VR_Quoth_Play (int p)
 	if (QI(t0))
 	{
 		// s = spawn();
-		s = QBUILTINI(qb::spawn);
+		s = bi::spawn ().ofs ();
 		// s.classname = "vr_qp_goal";
 		Ent (s).set (&qfields::classname, game::Str (QSTR(76517, "vr_qp_goal")));
 		// s.targetname = VR_QP_Goal();
@@ -758,7 +748,7 @@ void VR_Quoth_Play (int p)
 		Ent (s).set (&qfields::use, G->VR_QP_GoalUse);
 	}
 	// w = spawn();
-	w = QBUILTINI(qb::spawn);
+	w = bi::spawn ().ofs ();
 	// w.classname = "vr_qp_driver";
 	Ent (w).set (&qfields::classname, game::Str (QSTR(76518, "vr_qp_driver")));
 	// w.think = VR_QP_Round;
@@ -774,7 +764,7 @@ glm::vec3 VR_QF_Floor (glm::vec3 at)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_QF_Floor);
 	// traceline(at, at - '0 0 256', TRUE, world);
-	QBUILTIN(qb::traceline, at, at - glm::vec3(0.0f, 0.0f, 256.0f), G->TRUE_, G->world);
+	bi::traceline (at, at - glm::vec3(0.0f, 0.0f, 256.0f), G->TRUE_, G->world);
 	// return trace_endpos + '0 0 24.03';
 	return G->trace_endpos + glm::vec3(0.0f, 0.0f, 24.0300007f);
 }
@@ -819,13 +809,13 @@ void VR_QF_Think ()
 	// VR_Test_Check(hits <= 2, sprintf("the enforcer behind it touched it %g times in 20 s (at most 2), health %g, at %v",
 	t0 = hits <= 2.0f;
 	// hits, vr_qf_foe.health, vr_qf_foe.origin));
-	QBUILTIN(qb::sprintf, QSTR(76522, "the enforcer behind it touched it %g times in 20 s (at most ..."), hits, E(G->vr_qf_foe)->health, E(G->vr_qf_foe)->origin);
+	bi::sprintf (QSTRS(76522, "the enforcer behind it touched it %g times in 20 s (at most ..."), hits, E(G->vr_qf_foe)->health, E(G->vr_qf_foe)->origin);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// VR_Test_Check(vr_qf_player.health > 0, "the player alive (god)");
 	t0 = E(G->vr_qf_player)->health;
 	qc::VR_Test_Check(float(t0 > 0.0f), QSTR(76514, "the player alive (god)"));
 	// local entity fx = find(world, classname, "vr_twall_fx");
-	fx = QBUILTINI(qb::find, G->world, fld::classname, QSTR(68375, "vr_twall_fx"));
+	fx = bi::find (G->world, fld::classname, QSTRS(68375, "vr_twall_fx")).ofs ();
 	// VR_Test_Check(fx && fx.owner == vr_qf_wall && fx.color == 47 && fx.count == 50,
 	if (fx)
 	{
@@ -843,17 +833,17 @@ void VR_QF_Think ()
 	}
 	t0 = t0 && QF(t1);
 	// sprintf("its particle field made (Quoth's spawnflag 2: colour %g, %g sparks a tenth)", fx.color, fx.count));
-	QBUILTIN(qb::sprintf, QSTR(76523, "its particle field made (Quoth's spawnflag 2: colour %g, %g ..."), E(fx)->color, E(fx)->count);
+	bi::sprintf (QSTRS(76523, "its particle field made (Quoth's spawnflag 2: colour %g, %g ..."), E(fx)->color, E(fx)->count);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// VR_Test_Check(vr_twall_sparks - vr_qf_sparks0 > 1000, sprintf("its sparks drawn with you near: %g in 20 s",
 	t0 = (G->vr_twall_sparks - G->vr_qf_sparks0) > 1000.0f;
 	// vr_twall_sparks - vr_qf_sparks0));
-	QBUILTIN(qb::sprintf, QSTR(76524, "its sparks drawn with you near: %g in 20 s"), G->vr_twall_sparks - G->vr_qf_sparks0);
+	bi::sprintf (QSTRS(76524, "its sparks drawn with you near: %g in 20 s"), G->vr_twall_sparks - G->vr_qf_sparks0);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// VR_Test_Verdict();
 	qc::VR_Test_Verdict();
 	// remove(self);
-	QBUILTIN(qb::remove, G->self);
+	bi::remove (G->self);
 	// };
 }
 
@@ -873,7 +863,7 @@ void VR_Quoth_FieldTest (int p)
 	// vr_qf_wall = world;
 	G->vr_qf_wall = G->world;
 	// for (e = nextent(world); e; e = nextent(e))
-	e = QBUILTINI(qb::nextent, G->world);
+	e = bi::nextent (G->world).ofs ();
 	for (;;)
 	{
 		frame.loop ();
@@ -894,7 +884,7 @@ void VR_Quoth_FieldTest (int p)
 			// vr_qf_wall = e;
 			G->vr_qf_wall = Ent (e);
 		}
-		e = QBUILTINI(qb::nextent, e);
+		e = bi::nextent (Ent (e)).ofs ();
 	}
 	// if (!vr_qf_wall)
 	if (!G->vr_qf_wall)
@@ -926,20 +916,20 @@ void VR_Quoth_FieldTest (int p)
 	}
 	// setorigin(p, VR_QF_Floor(c + n * 96));
 	QSETV(OFS_RETURN, qc::VR_QF_Floor(c + (n * 96.0f)));
-	QBUILTIN(qb::setorigin, p, QV(OFS_RETURN));
+	bi::setorigin (Ent (p), QV(OFS_RETURN));
 	// p.angles = p.v_angle = vectoangles(-n);
-	QBUILTIN(qb::vectoangles, glm::vec3(0.0f, 0.0f, 0.0f) - n);
+	bi::vectoangles (glm::vec3(0.0f, 0.0f, 0.0f) - n);
 	Ent (p).set (&qfields::v_angle, QV(OFS_RETURN));
 	Ent (p).set (&qfields::angles, QV(OFS_RETURN));
 	// p.fixangle = TRUE;
 	Ent (p).set (&qfields::fixangle, G->TRUE_);
 	// e = spawn();
-	e = QBUILTINI(qb::spawn);
+	e = bi::spawn ().ofs ();
 	// setorigin(e, VR_QF_Floor(c - n * 96));
 	QSETV(OFS_RETURN, qc::VR_QF_Floor(c - (n * 96.0f)));
-	QBUILTIN(qb::setorigin, e, QV(OFS_RETURN));
+	bi::setorigin (Ent (e), QV(OFS_RETURN));
 	// e.angles_y = vectoyaw(n);
-	QBUILTIN(qb::vectoyaw, n);
+	bi::vectoyaw (n);
 	QSETF(e, fld::angles_y, 838841, F(OFS_RETURN));
 	// e.weapon = WID_ENFRIFLE;
 	Ent (e).set (&qfields::weapon, 16.0f);
@@ -962,9 +952,9 @@ void VR_Quoth_FieldTest (int p)
 	// vr_qf_end = time + 20;
 	G->vr_qf_end = G->time + 20.0f;
 	// bprint(sprintf("quothfield: wall at %v size %v, you at %v, the enforcer at %v\n", c, sz, p.origin, e.origin));
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(76527, "quothfield: wall at %v size %v, you at %v, the enforcer at %..."), c, sz, E(p)->origin, E(e)->origin));
+	bi::bprint (bi::sprintf (QSTRS(76527, "quothfield: wall at %v size %v, you at %v, the enforcer at %..."), c, sz, E(p)->origin, E(e)->origin));
 	// w = spawn();
-	w = QBUILTINI(qb::spawn);
+	w = bi::spawn ().ofs ();
 	// w.classname = "vr_qf_driver";
 	Ent (w).set (&qfields::classname, game::Str (QSTR(76528, "vr_qf_driver")));
 	// w.think = VR_QF_Think;

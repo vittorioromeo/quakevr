@@ -17,9 +17,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int ftos = 23;
-constexpr int sprintf = 65;
-constexpr int bprint = 21;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -29,6 +26,7 @@ constexpr int VR_Grab_Name = 538;
 constexpr int VR_Grab_Answers = 539;
 } // namespace fnum
 using game::FnFrame;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -95,7 +93,7 @@ int VR_Grab_Name (float xKind)
 		ternary = QSTR(53498, "none");
 		return ternary;
 	}
-	ternary = QBUILTINI(qb::ftos, xKind);
+	ternary = bi::ftos (xKind).id ();
 	return ternary;
 }
 
@@ -139,9 +137,9 @@ float VR_Grab_Answers (float xHand, float xKind)
 		else
 		{
 			I(OFS_RETURN) = qc::VR_Grab_Name(xKind);
-			ternary_77504 = QBUILTINI(qb::sprintf, QSTR(53503, ", not the %s's"), F(OFS_RETURN));
+			ternary_77504 = bi::sprintf (QSTRS(53503, ", not the %s's"), F(OFS_RETURN)).id ();
 		}
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(53499, "grabquery: %s hand, %s (%s, %.1f u)%s\n"), ternary, t1, ternary_77503, G->vr_grab_dist, ternary_77504));
+		bi::bprint (bi::sprintf (QSTRS(53499, "grabquery: %s hand, %s (%s, %.1f u)%s\n"), ternary, t1, ternary_77503, G->vr_grab_dist, ternary_77504));
 	}
 	// return kind == xKind;
 	return kind == xKind;

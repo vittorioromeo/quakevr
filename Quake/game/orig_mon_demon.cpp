@@ -24,14 +24,6 @@ constexpr int origin_z = 12;
 } // namespace fld
 namespace qb
 {
-constexpr int makevectors = 2;
-constexpr int remove = 14;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
-constexpr int walkmove = 29;
-constexpr int checkbottom = 35;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -117,6 +109,7 @@ constexpr int Demon_JumpTouch = 5015;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -466,7 +459,7 @@ void demon1_jump4 ()
 	// self.touch = Demon_JumpTouch;
 	self.set (&qfields::touch, G->Demon_JumpTouch);
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// self.origin_z = self.origin_z + 1;
 	QSETF(G->self, fld::origin_z, 354883, self->origin.z + 1.0f);
 	// self.velocity = v_forward * 600 + '0 0 250';
@@ -958,7 +951,7 @@ void monster_demon1 ()
 	if (G->deathmatch != 0.0f)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -969,21 +962,21 @@ void monster_demon1 ()
 		return;
 	}
 	// precache_model("progs/demon.mdl");
-	QBUILTIN(qb::precache_model, QSTR(55468, "progs/demon.mdl"));
+	bi::precache_model (QSTRS(55468, "progs/demon.mdl"));
 	// precache_model("progs/h_demon.mdl");
-	QBUILTIN(qb::precache_model, QSTR(53708, "progs/h_demon.mdl"));
+	bi::precache_model (QSTRS(53708, "progs/h_demon.mdl"));
 	// precache_sound("demon/ddeath.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55572, "demon/ddeath.wav"));
+	bi::precache_sound (QSTRS(55572, "demon/ddeath.wav"));
 	// precache_sound("demon/dhit2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55573, "demon/dhit2.wav"));
+	bi::precache_sound (QSTRS(55573, "demon/dhit2.wav"));
 	// precache_sound("demon/djump.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55574, "demon/djump.wav"));
+	bi::precache_sound (QSTRS(55574, "demon/djump.wav"));
 	// precache_sound("demon/dpain1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55575, "demon/dpain1.wav"));
+	bi::precache_sound (QSTRS(55575, "demon/dpain1.wav"));
 	// precache_sound("demon/idle1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55576, "demon/idle1.wav"));
+	bi::precache_sound (QSTRS(55576, "demon/idle1.wav"));
 	// precache_sound("demon/sight2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(53632, "demon/sight2.wav"));
+	bi::precache_sound (QSTRS(53632, "demon/sight2.wav"));
 	// if((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE)) && !self.cnt) {
 	t0 = !qc::VR_OtherFlags();
 	if (QI(t0))
@@ -1026,9 +1019,9 @@ void monster_demon1 ()
 	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, "progs/demon.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(55468, "progs/demon.mdl"));
+	bi::setmodel (G->self, QSTRS(55468, "progs/demon.mdl"));
 	// setsize(self, '-16 -16 -24', '16 16 24');
-	QBUILTIN(qb::setsize, G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 24.0f));
+	bi::setsize (G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 24.0f));
 	// walkmonster_start();
 	qc::walkmonster_start();
 	// };
@@ -1148,7 +1141,7 @@ void Demon_Melee (float side)
 	// VR_MeleeArc_Face(); // QVR: (melee arc: fight.qc)
 	qc::VR_MeleeArc_Face();
 	// walkmove(self.ideal_yaw, 12);    // allow a little closing
-	QBUILTIN(qb::walkmove, E(G->self)->ideal_yaw, 12.0f);
+	bi::walkmove (E(G->self)->ideal_yaw, 12.0f);
 	// delta = self.enemy.origin - self.origin;
 	delta = E(E(G->self)->enemy)->origin - E(G->self)->origin;
 	// if(!VR_MeleeBlow_Near(100, FALSE, TRUE))
@@ -1166,7 +1159,7 @@ void Demon_Melee (float side)
 	// T_Damage(self.enemy, self, self, ldmg);
 	qc::T_Damage(QI(E(G->self)->enemy.bits ()), G->self.ofs (), G->self.ofs (), ldmg);
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, E(G->self)->angles);
+	bi::makevectors (E(G->self)->angles);
 	// SpawnMeatSpray (self.origin + v_forward*16, side * v_right);
 	v0 = E(G->self)->origin + (G->v_forward * 16.0f);
 	qc::SpawnMeatSpray(v0, side * G->v_right);
@@ -1209,7 +1202,7 @@ void Demon_JumpTouch ()
 			// if(!checkbottom(self))
 		}
 	}
-	t0 = QBUILTINF(qb::checkbottom, G->self);
+	t0 = bi::checkbottom (G->self);
 	if (!QI(t0))
 	{
 		// if(self.flags & FL_ONGROUND)

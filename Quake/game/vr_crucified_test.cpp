@@ -169,6 +169,7 @@ void begin (float which)
 	ct.step = Step::CrateMade;
 	ct.since = g.time;
 }
+namespace bi = game::bi;
 } // namespace
 
 namespace qc

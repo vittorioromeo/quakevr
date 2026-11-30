@@ -26,19 +26,6 @@ constexpr int attack_state = 473;
 } // namespace fld
 namespace qb
 {
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
-constexpr int findradius = 20;
-constexpr int WriteVec3 = 273;
-constexpr int remove = 14;
-constexpr int checkclient = 16;
-constexpr int makevectors = 2;
-constexpr int traceline = 15;
-constexpr int spawn = 13;
-constexpr int find = 17;
-constexpr int bprint = 21;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -76,6 +63,7 @@ constexpr int trap_gravity_well = 6549;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -165,23 +153,23 @@ void item_artifact_wetsuit ()
 	// self.handtouch = HIP_powerup_touch;
 	self.set (&qfields::handtouch, G->HIP_powerup_touch);
 	// precache_model("progs/wetsuit.mdl");
-	QBUILTIN(qb::precache_model, QSTR(53433, "progs/wetsuit.mdl"));
+	bi::precache_model (QSTRS(53433, "progs/wetsuit.mdl"));
 	// precache_sound("misc/wetsuit.wav");
-	QBUILTIN(qb::precache_sound, QSTR(56571, "misc/wetsuit.wav"));
+	bi::precache_sound (QSTRS(56571, "misc/wetsuit.wav"));
 	// precache_sound("misc/weton.wav");
-	QBUILTIN(qb::precache_sound, QSTR(62109, "misc/weton.wav"));
+	bi::precache_sound (QSTRS(62109, "misc/weton.wav"));
 	// precache_sound("items/suit2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(54008, "items/suit2.wav"));
+	bi::precache_sound (QSTRS(54008, "items/suit2.wav"));
 	// self.noise = "misc/weton.wav";
 	self.set (&qfields::noise, game::Str (QSTR(62109, "misc/weton.wav")));
 	// setmodel(self, "progs/wetsuit.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(53433, "progs/wetsuit.mdl"));
+	bi::setmodel (G->self, QSTRS(53433, "progs/wetsuit.mdl"));
 	// self.netname = "Wetsuit";
 	self.set (&qfields::netname, game::Str (QSTR(62110, "Wetsuit")));
 	// self.vr_itemId = IID_WETSUIT;
 	self.set (&qfields::vr_itemId, G->IID_WETSUIT_);
 	// setsize(self, '-16 -16 -24', '16 16 32');
-	QBUILTIN(qb::setsize, G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 32.0f));
+	bi::setsize (G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 32.0f));
 	// StartItem();
 	qc::StartItem();
 	// VR_PickupObj_Mark(QVR_PICKUPOBJ_HOLSTER); // VR: an object, taken at a holster (items.qc)
@@ -257,17 +245,17 @@ void item_hornofconjuring ()
 	// self.handtouch = horn_touch;
 	self.set (&qfields::handtouch, G->horn_touch);
 	// precache_model("progs/horn.mdl");
-	QBUILTIN(qb::precache_model, QSTR(53437, "progs/horn.mdl"));
+	bi::precache_model (QSTRS(53437, "progs/horn.mdl"));
 	// precache_sound("hipitems/horn.wav");
-	QBUILTIN(qb::precache_sound, QSTR(62112, "hipitems/horn.wav"));
+	bi::precache_sound (QSTRS(62112, "hipitems/horn.wav"));
 	// setmodel(self, "progs/horn.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(53437, "progs/horn.mdl"));
+	bi::setmodel (G->self, QSTRS(53437, "progs/horn.mdl"));
 	// self.noise = "hipitems/horn.wav";
 	self.set (&qfields::noise, game::Str (QSTR(62112, "hipitems/horn.wav")));
 	// self.netname = "Horn of Conjuring";
 	self.set (&qfields::netname, game::Str (QSTR(62113, "Horn of Conjuring")));
 	// setsize(self, '-16 -16 0', '16 16 32');
-	QBUILTIN(qb::setsize, G->self, glm::vec3(-16.0f, -16.0f, 0.0f), glm::vec3(16.0f, 16.0f, 32.0f));
+	bi::setsize (G->self, glm::vec3(-16.0f, -16.0f, 0.0f), glm::vec3(16.0f, 16.0f, 32.0f));
 	// StartItem();
 	qc::StartItem();
 	// VR_PickupObj_Mark(QVR_PICKUPOBJ_HOLSTER); // VR: an object, taken at a holster (items.qc)
@@ -294,15 +282,15 @@ void item_artifact_empathy_shields ()
 	// self.handtouch = HIP_powerup_touch;
 	self.set (&qfields::handtouch, G->HIP_powerup_touch);
 	// precache_model("progs/empathy.mdl");
-	QBUILTIN(qb::precache_model, QSTR(53434, "progs/empathy.mdl"));
+	bi::precache_model (QSTRS(53434, "progs/empathy.mdl"));
 	// precache_sound("hipitems/empathy.wav");
-	QBUILTIN(qb::precache_sound, QSTR(62114, "hipitems/empathy.wav"));
+	bi::precache_sound (QSTRS(62114, "hipitems/empathy.wav"));
 	// precache_sound("hipitems/empathy2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(53770, "hipitems/empathy2.wav"));
+	bi::precache_sound (QSTRS(53770, "hipitems/empathy2.wav"));
 	// precache_sound("items/suit2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(54008, "items/suit2.wav"));
+	bi::precache_sound (QSTRS(54008, "items/suit2.wav"));
 	// setmodel(self, "progs/empathy.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(53434, "progs/empathy.mdl"));
+	bi::setmodel (G->self, QSTRS(53434, "progs/empathy.mdl"));
 	// self.noise = "hipitems/empathy.wav";
 	self.set (&qfields::noise, game::Str (QSTR(62114, "hipitems/empathy.wav")));
 	// self.netname = "Empathy Shields";
@@ -310,7 +298,7 @@ void item_artifact_empathy_shields ()
 	// self.vr_itemId = IID_EMPATHY_SHIELDS;
 	self.set (&qfields::vr_itemId, G->IID_EMPATHY_SHIELDS_);
 	// setsize(self, '-16 -16 0', '16 16 32');
-	QBUILTIN(qb::setsize, G->self, glm::vec3(-16.0f, -16.0f, 0.0f), glm::vec3(16.0f, 16.0f, 32.0f));
+	bi::setsize (G->self, glm::vec3(-16.0f, -16.0f, 0.0f), glm::vec3(16.0f, 16.0f, 32.0f));
 	// StartItem();
 	qc::StartItem();
 	// };
@@ -395,7 +383,7 @@ void spikemine_Home ()
 		// cur_dist = 2000;
 		cur_dist = 2000.0f;
 		// head = findradius(self.origin, 2000);
-		head = QBUILTINI(qb::findradius, self->origin, 2000.0f);
+		head = bi::findradius (self->origin, 2000.0f).ofs ();
 		// while(head)
 		for (;;)
 		{
@@ -525,7 +513,7 @@ void spikemine_Touch ()
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
 	qc::WriteByte(G->cVR_OffHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// WriteVec3(MSG_BROADCAST, self.origin);
-	QBUILTIN(qb::WriteVec3, G->cVR_OffHand, E(G->self)->origin);
+	bi::WriteVec3 (G->cVR_OffHand, E(G->self)->origin);
 	// sound(self, CHAN_VOICE, "misc/null.wav", 1, ATTN_NORM);
 	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(54326, "misc/null.wav"), 1.0f, G->TRUE_);
 	// self.velocity = '0 0 0';
@@ -533,7 +521,7 @@ void spikemine_Touch ()
 	// self.touch = SUB_Null;
 	game::self ().set (&qfields::touch, G->SUB_Null);
 	// setmodel(self, "progs/s_explod.spr");
-	QBUILTIN(qb::setmodel, G->self, QSTR(57005, "progs/s_explod.spr"));
+	bi::setmodel (G->self, QSTRS(57005, "progs/s_explod.spr"));
 	// self.solid = SOLID_NOT;
 	game::self ().set (&qfields::solid, 0.0f);
 	// s_explode1();
@@ -579,22 +567,22 @@ void trap_spike_mine ()
 	if (G->deathmatch != 0.0f)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
 	// precache_model("progs/spikmine.mdl");
-	QBUILTIN(qb::precache_model, QSTR(62121, "progs/spikmine.mdl"));
+	bi::precache_model (QSTRS(62121, "progs/spikmine.mdl"));
 	// precache_sound("weapons/r_exp3.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55486, "weapons/r_exp3.wav"));
+	bi::precache_sound (QSTRS(55486, "weapons/r_exp3.wav"));
 	// precache_sound("hipitems/spikmine.wav");
-	QBUILTIN(qb::precache_sound, QSTR(62119, "hipitems/spikmine.wav"));
+	bi::precache_sound (QSTRS(62119, "hipitems/spikmine.wav"));
 	// precache_sound("misc/null.wav");
-	QBUILTIN(qb::precache_sound, QSTR(54326, "misc/null.wav"));
+	bi::precache_sound (QSTRS(54326, "misc/null.wav"));
 	// setmodel(self, "progs/spikmine.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(62121, "progs/spikmine.mdl"));
+	bi::setmodel (G->self, QSTRS(62121, "progs/spikmine.mdl"));
 	// setsize(self, self.mins, self.maxs);
-	QBUILTIN(qb::setsize, G->self, self->mins, self->maxs);
+	bi::setsize (G->self, self->mins, self->maxs);
 	// self.classname = "trap_spike_mine";
 	self.set (&qfields::classname, game::Str (QSTR(62120, "trap_spike_mine")));
 	// self.solid = SOLID_BBOX;
@@ -655,14 +643,14 @@ void SpawnLightningThink ()
 	if (G->time > E(G->self)->delay)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
 	// self.think = SpawnLightningThink;
 	game::self ().set (&qfields::think, G->SpawnLightningThink);
 	// if(checkclient())
-	t0 = QBUILTINF(qb::checkclient);
+	t0 = bi::checkclient ().bits ();
 	if (QI(t0))
 	{
 		// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
@@ -674,9 +662,9 @@ void SpawnLightningThink ()
 		// WriteByte(MSG_BROADCAST, 0); /* disambiguator ./
 		qc::WriteByte(G->cVR_OffHand, 0.0f);
 		// WriteVec3(MSG_BROADCAST, self.origin);
-		QBUILTIN(qb::WriteVec3, G->cVR_OffHand, E(G->self)->origin);
+		bi::WriteVec3 (G->cVR_OffHand, E(G->self)->origin);
 		// WriteVec3(MSG_BROADCAST, self.oldorigin);
-		QBUILTIN(qb::WriteVec3, G->cVR_OffHand, E(G->self)->oldorigin);
+		bi::WriteVec3 (G->cVR_OffHand, E(G->self)->oldorigin);
 	}
 	// LightningDamage(self.origin, self.oldorigin, self.lastvictim, self.dmg);
 	qc::LightningDamage(E(G->self)->origin, E(G->self)->oldorigin, QI(E(G->self)->lastvictim.bits ()), E(G->self)->dmg);
@@ -727,11 +715,11 @@ void trap_lightning_use ()
 	}
 	else
 	{
-		QBUILTIN(qb::makevectors, E(G->self)->angles);
+		bi::makevectors (E(G->self)->angles);
 		// self.movedir = v_forward;
 		game::self ().set (&qfields::movedir, G->v_forward);
 		// traceline(self.origin, self.origin + self.movedir*600, TRUE, self);
-		QBUILTIN(qb::traceline, E(G->self)->origin, E(G->self)->origin + (E(G->self)->movedir * 600.0f), G->TRUE_, G->self);
+		bi::traceline (E(G->self)->origin, E(G->self)->origin + (E(G->self)->movedir * 600.0f), G->TRUE_, G->self);
 		// p1 = self.origin;
 		p1 = E(G->self)->origin;
 		// p2 = trace_endpos;
@@ -763,7 +751,7 @@ void trap_lightning_use ()
 		// temp = self;
 		t0 = G->self.ofs ();
 		// self = spawn();
-		G->self = Ent (QBUILTINI(qb::spawn));
+		G->self = Ent (bi::spawn ().ofs ());
 		// self.origin = p1;
 		game::self ().set (&qfields::origin, p1);
 		// self.oldorigin = p2;
@@ -782,7 +770,7 @@ void trap_lightning_use ()
 		return;
 	}
 	// else if(checkclient())
-	t1 = QBUILTINF(qb::checkclient);
+	t1 = bi::checkclient ().bits ();
 	if (QI(t1))
 	{
 		// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
@@ -794,9 +782,9 @@ void trap_lightning_use ()
 		// WriteByte(MSG_BROADCAST, 0); /* disambiguator ./
 		qc::WriteByte(G->cVR_OffHand, 0.0f);
 		// WriteVec3(MSG_BROADCAST, p1);
-		QBUILTIN(qb::WriteVec3, G->cVR_OffHand, p1);
+		bi::WriteVec3 (G->cVR_OffHand, p1);
 		// WriteVec3(MSG_BROADCAST, p2);
-		QBUILTIN(qb::WriteVec3, G->cVR_OffHand, p2);
+		bi::WriteVec3 (G->cVR_OffHand, p2);
 		// LightningDamage(p1, p2, self, self.dmg);
 		qc::LightningDamage(p1, p2, G->self.ofs (), E(G->self)->dmg);
 		// };
@@ -882,7 +870,7 @@ void lightning_firstthink ()
 	if (QI(QCPP_SNE(self->target, I(616))))
 	{
 		// targ = find(world,targetname,self.target);
-		targ = QBUILTINI(qb::find, G->world, fld::targetname, self->target.bits ());
+		targ = bi::find (G->world, fld::targetname, self->target).ofs ();
 		// self.dest = targ.origin;
 		self.set (&qfields::dest, E(targ)->origin);
 		// self.enemy = targ;
@@ -948,9 +936,9 @@ void trap_lightning_triggered ()
 	// self.use = trap_lightning_use;
 	self.set (&qfields::use, G->trap_lightning_use);
 	// precache_sound("weapons/lhit.wav");
-	QBUILTIN(qb::precache_sound, QSTR(57012, "weapons/lhit.wav"));
+	bi::precache_sound (QSTRS(57012, "weapons/lhit.wav"));
 	// precache_sound("weapons/lstart.wav");
-	QBUILTIN(qb::precache_sound, QSTR(57019, "weapons/lstart.wav"));
+	bi::precache_sound (QSTRS(57019, "weapons/lstart.wav"));
 	// self.huntingcharmer = self.nextthink;
 	self.set (&qfields::huntingcharmer, self->nextthink);
 	// self.think = lightning_firstthink;
@@ -1049,7 +1037,7 @@ void trap_tesla_scan ()
 	// tesla_numtargets = 0;
 	G->tesla_numtargets = 0.0f;
 	// entity head = findradius(self.origin, self.distance);
-	head = QBUILTINI(qb::findradius, self->origin, self->distance);
+	head = bi::findradius (self->origin, self->distance).ofs ();
 	// while(head)
 	for (;;)
 	{
@@ -1090,7 +1078,7 @@ void trap_tesla_scan ()
 				{
 					if (!(prev != G->world.ofs ()))
 					{
-						QBUILTIN(qb::bprint, QSTR(62133, "Assertion failure!\n'trap_tesla_scan' at 604\nExpression is fa..."));
+						bi::bprint (QSTRS(62133, "Assertion failure!\n'trap_tesla_scan' at 604\nExpression is fa..."));
 					}
 					// prev.next_ent = head;
 					Ent (prev).set (&qfields::next_ent, Ent (head));
@@ -1128,12 +1116,12 @@ void TeslaLightningThink ()
 		// self.enemy.struck_by_mjolnir = 0;
 		Ent (E(G->self)->enemy).set (&qfields::struck_by_mjolnir, 0.0f);
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
 	// traceline(self.origin, self.enemy.origin, TRUE, self);
-	QBUILTIN(qb::traceline, E(G->self)->origin, E(E(G->self)->enemy)->origin, G->TRUE_, G->self);
+	bi::traceline (E(G->self)->origin, E(E(G->self)->enemy)->origin, G->TRUE_, G->self);
 	// if(trace_fraction != 1.0 || self.enemy.health<=0 || vlen(self.origin-self.enemy.origin) > (self.distance+10))
 	t0 = QI(G->trace_fraction != 1.0f);
 	if (!t0)
@@ -1150,7 +1138,7 @@ void TeslaLightningThink ()
 		// self.enemy.struck_by_mjolnir = 0;
 		Ent (E(G->self)->enemy).set (&qfields::struck_by_mjolnir, 0.0f);
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -1163,9 +1151,9 @@ void TeslaLightningThink ()
 	// WriteByte(MSG_BROADCAST, 0); /* disambiguator ./
 	qc::WriteByte(G->cVR_OffHand, 0.0f);
 	// WriteVec3(MSG_BROADCAST, self.origin);
-	QBUILTIN(qb::WriteVec3, G->cVR_OffHand, E(G->self)->origin);
+	bi::WriteVec3 (G->cVR_OffHand, E(G->self)->origin);
 	// WriteVec3(MSG_BROADCAST, trace_endpos);
-	QBUILTIN(qb::WriteVec3, G->cVR_OffHand, G->trace_endpos);
+	bi::WriteVec3 (G->cVR_OffHand, G->trace_endpos);
 	// LightningDamage(self.origin, trace_endpos, self.lastvictim, self.dmg);
 	qc::LightningDamage(E(G->self)->origin, G->trace_endpos, QI(E(G->self)->lastvictim.bits ()), E(G->self)->dmg);
 	// self.nextthink = time + 0.1;
@@ -1181,7 +1169,7 @@ void SpawnTeslaLightning (int targ)
 	const Ent self = game::self ();
 	int lgt;
 	// lgt = spawn();
-	lgt = QBUILTINI(qb::spawn);
+	lgt = bi::spawn ().ofs ();
 	// if(self.duration>0)
 	if (self->duration > 0.0f)
 	{
@@ -1337,9 +1325,9 @@ void trap_tesla_coil ()
 	const Ent self = game::self ();
 	float t0;
 	// precache_sound("misc/tesla.wav");
-	QBUILTIN(qb::precache_sound, QSTR(62134, "misc/tesla.wav"));
+	bi::precache_sound (QSTRS(62134, "misc/tesla.wav"));
 	// precache_sound("hipweap/mjolhit.wav");   // lightning sound
-	QBUILTIN(qb::precache_sound, QSTR(56968, "hipweap/mjolhit.wav"));
+	bi::precache_sound (QSTRS(56968, "hipweap/mjolhit.wav"));
 	// if(self.wait == 0)
 	if (self->wait == 0.0f)
 	{
@@ -1548,7 +1536,7 @@ void trap_gravity_well ()
 	// self.movetype = MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
 	// setsize(self, '-16 -16 -16','16 16 16');
-	QBUILTIN(qb::setsize, G->self, glm::vec3(-16.0f, -16.0f, -16.0f), glm::vec3(16.0f, 16.0f, 16.0f));
+	bi::setsize (G->self, glm::vec3(-16.0f, -16.0f, -16.0f), glm::vec3(16.0f, 16.0f, 16.0f));
 	// if(self.dmg == 0)
 	if (self->dmg == 0.0f)
 	{

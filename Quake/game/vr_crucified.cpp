@@ -74,6 +74,7 @@ bool worthChasing (Ent z, Ent by)
 {
 	return by && by != z && ((int)by->flags & (flClient | flMonster)) && by->health > 0.0f;
 }
+namespace bi = game::bi;
 } // namespace
 
 namespace qc

@@ -527,6 +527,7 @@ bool inGame ()
 {
 	return svs.maxclients >= 1 && svs.clients[0].active && svs.clients[0].spawned;
 }
+namespace bi = game::bi;
 } // namespace
 
 namespace qc

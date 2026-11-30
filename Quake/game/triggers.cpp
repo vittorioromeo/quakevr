@@ -30,18 +30,6 @@ constexpr int velocity_z = 18;
 } // namespace fld
 namespace qb
 {
-constexpr int remove = 14;
-constexpr int makevectors = 2;
-constexpr int precache_sound = 18;
-constexpr int objerror = 10;
-constexpr int setorigin = 3;
-constexpr int spawn = 13;
-constexpr int WriteVec3 = 273;
-constexpr int setsize = 5;
-constexpr int portal_handles = 250;
-constexpr int find = 17;
-constexpr int ambientsound = 50;
-constexpr int cvar_set = 49;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -85,6 +73,7 @@ constexpr int trigger_monsterjump = 2673;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -151,7 +140,7 @@ void multi_trigger ()
 		if (G->skill == 0.0f)
 		{
 			// remove(self.oldenemy);
-			QBUILTIN(qb::remove, self->oldenemy.bits ());
+			bi::remove (self->oldenemy);
 		}
 		// if(self.noise != NULLSTR)
 	}
@@ -245,7 +234,7 @@ void multi_touch ()
 	if (qvne(self->movedir, glm::vec3(0.0f, 0.0f, 0.0f)))
 	{
 		// makevectors(other.angles);
-		QBUILTIN(qb::makevectors, E(G->other)->angles);
+		bi::makevectors (E(G->other)->angles);
 		// if(v_forward * self.movedir < 0)
 		if (qdot(G->v_forward, self->movedir) < 0.0f)
 		{
@@ -292,21 +281,21 @@ void trigger_multiple ()
 	{
 	case 1:
 		// precache_sound("misc/secret.wav");
-		QBUILTIN(qb::precache_sound, QSTR(56845, "misc/secret.wav"));
+		bi::precache_sound (QSTRS(56845, "misc/secret.wav"));
 		// self.noise = "misc/secret.wav";
 		self.set (&qfields::noise, game::Str (QSTR(56845, "misc/secret.wav")));
 		// else if(self.sounds == 2)
 		break;
 	case 2:
 		// precache_sound("misc/talk.wav");
-		QBUILTIN(qb::precache_sound, QSTR(54050, "misc/talk.wav"));
+		bi::precache_sound (QSTRS(54050, "misc/talk.wav"));
 		// self.noise = "misc/talk.wav";
 		self.set (&qfields::noise, game::Str (QSTR(54050, "misc/talk.wav")));
 		// else if(self.sounds == 3)
 		break;
 	case 3:
 		// precache_sound("misc/trigger1.wav");
-		QBUILTIN(qb::precache_sound, QSTR(56846, "misc/trigger1.wav"));
+		bi::precache_sound (QSTRS(56846, "misc/trigger1.wav"));
 		// self.noise = "misc/trigger1.wav";
 		self.set (&qfields::noise, game::Str (QSTR(56846, "misc/trigger1.wav")));
 		break;
@@ -351,7 +340,7 @@ void trigger_multiple ()
 		if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 		{
 			// objerror ("health and notouch don't make sense\n");
-			QBUILTIN(qb::objerror, QSTR(56847, "health and notouch don't make sense\n"));
+			bi::objerror (QSTRS(56847, "health and notouch don't make sense\n"));
 		}
 		// self.max_health = self.health;
 		t1 = QF(QCPP_ADDRESS(G->self, fld::max_health, 189869));
@@ -363,7 +352,7 @@ void trigger_multiple ()
 		// self.solid = SOLID_BBOX;
 		self.set (&qfields::solid, G->VR_ATT_DAGGER_);
 		// setorigin(self, self.origin);    // make sure it links into the world
-		QBUILTIN(qb::setorigin, G->self, self->origin);
+		bi::setorigin (G->self, self->origin);
 		// else
 		// if(!(self.spawnflags & SPAWNFLAG_NOTOUCH))
 	}
@@ -487,7 +476,7 @@ void trigger_secret ()
 	if (self->sounds == 1.0f)
 	{
 		// precache_sound("misc/secret.wav");
-		QBUILTIN(qb::precache_sound, QSTR(56845, "misc/secret.wav"));
+		bi::precache_sound (QSTRS(56845, "misc/secret.wav"));
 		// self.noise = "misc/secret.wav";
 		self.set (&qfields::noise, game::Str (QSTR(56845, "misc/secret.wav")));
 		// else if(self.sounds == 2)
@@ -495,7 +484,7 @@ void trigger_secret ()
 	else if (self->sounds == 2.0f)
 	{
 		// precache_sound("misc/talk.wav");
-		QBUILTIN(qb::precache_sound, QSTR(54050, "misc/talk.wav"));
+		bi::precache_sound (QSTRS(54050, "misc/talk.wav"));
 		// self.noise = "misc/talk.wav";
 		self.set (&qfields::noise, game::Str (QSTR(54050, "misc/talk.wav")));
 	}
@@ -688,7 +677,7 @@ void play_teleport ()
 	}
 	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, t0, 1.0f, G->TRUE_);
 	// remove(self);
-	QBUILTIN(qb::remove, G->self);
+	bi::remove (G->self);
 	// };
 }
 
@@ -699,7 +688,7 @@ void spawn_tfog (glm::vec3 org)
 	const FnFrame frame (fnum::spawn_tfog);
 	int s;
 	// s = spawn();
-	s = QBUILTINI(qb::spawn);
+	s = bi::spawn ().ofs ();
 	// s.origin = org;
 	Ent (s).set (&qfields::origin, org);
 	// s.nextthink = time + 0.2;
@@ -711,7 +700,7 @@ void spawn_tfog (glm::vec3 org)
 	// WriteByte(MSG_BROADCAST, TE_TELEPORT);
 	qc::WriteByte(G->cVR_OffHand, G->IID_WETSUIT_);
 	// WriteVec3(MSG_BROADCAST, org);
-	QBUILTIN(qb::WriteVec3, G->cVR_OffHand, org);
+	bi::WriteVec3 (G->cVR_OffHand, org);
 	// };
 }
 
@@ -760,7 +749,7 @@ void spawn_tdeath (glm::vec3 org, int death_owner)
 	const FnFrame frame (fnum::spawn_tdeath);
 	int death;
 	// death = spawn();
-	death = QBUILTINI(qb::spawn);
+	death = bi::spawn ().ofs ();
 	// death.classname = "teledeath";
 	Ent (death).set (&qfields::classname, game::Str (QSTR(56628, "teledeath")));
 	// death.movetype = MOVETYPE_NONE;
@@ -770,9 +759,9 @@ void spawn_tdeath (glm::vec3 org, int death_owner)
 	// death.angles = '0 0 0';
 	Ent (death).set (&qfields::angles, glm::vec3(0.0f, 0.0f, 0.0f));
 	// setsize(death, death_owner.mins - '1 1 1', death_owner.maxs + '1 1 1');
-	QBUILTIN(qb::setsize, death, E(death_owner)->mins - glm::vec3(1.0f, 1.0f, 1.0f), E(death_owner)->maxs + glm::vec3(1.0f, 1.0f, 1.0f));
+	bi::setsize (Ent (death), E(death_owner)->mins - glm::vec3(1.0f, 1.0f, 1.0f), E(death_owner)->maxs + glm::vec3(1.0f, 1.0f, 1.0f));
 	// setorigin(death, org);
-	QBUILTIN(qb::setorigin, death, org);
+	bi::setorigin (Ent (death), org);
 	// death.touch = tdeath_touch;
 	Ent (death).set (&qfields::touch, G->tdeath_touch);
 	// death.nextthink = time + 0.2;
@@ -853,7 +842,7 @@ void teleport_touch ()
 		return;
 	}
 	// if(portal_handles(self, other))
-	t0 = QBUILTINF(qb::portal_handles, G->self, G->other) != 0.0f;
+	t0 = bi::portal_handles (G->self, G->other) != 0.0f;
 	if (QI(t0))
 	{
 		// return;
@@ -864,15 +853,15 @@ void teleport_touch ()
 	// spawn_tfog (other.origin);
 	qc::spawn_tfog(E(G->other)->origin);
 	// t = find(world, targetname, self.target);
-	t = QBUILTINI(qb::find, G->world, fld::targetname, self->target.bits ());
+	t = bi::find (G->world, fld::targetname, self->target).ofs ();
 	// if(!t)
 	if (!t)
 	{
 		// objerror ("couldn't find target");
-		QBUILTIN(qb::objerror, QSTR(56858, "couldn't find target"));
+		bi::objerror (QSTRS(56858, "couldn't find target"));
 	}
 	// makevectors(t.mangle);
-	QBUILTIN(qb::makevectors, E(t)->mangle);
+	bi::makevectors (E(t)->mangle);
 	// org = t.origin + 32 * v_forward;
 	org = E(t)->origin + (32.0f * G->v_forward);
 	// spawn_tfog (org);
@@ -908,7 +897,7 @@ void teleport_touch ()
 		qc::VR_Fog_PushFrom(G->other.ofs (), t, 0.0f);
 	}
 	// setorigin(other, t.origin);
-	QBUILTIN(qb::setorigin, G->other, E(t)->origin);
+	bi::setorigin (G->other, E(t)->origin);
 	// other.angles = t.mangle;
 	Ent (G->other).set (&qfields::angles, E(t)->mangle);
 	// if(other.classname == "player")
@@ -986,7 +975,7 @@ void info_teleport_destination ()
 	if (QCPP_SNOT(self->targetname))
 	{
 		// objerror ("no targetname");
-		QBUILTIN(qb::objerror, QSTR(56862, "no targetname"));
+		bi::objerror (QSTRS(56862, "no targetname"));
 	}
 	// };
 }
@@ -1056,7 +1045,7 @@ void trigger_teleport ()
 		if ((G->teamplay < G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) || (G->teamplay > G->QVR_HS_RIGHT_HIP_HOLSTER_))
 		{
 			// remove(self);
-			QBUILTIN(qb::remove, G->self);
+			bi::remove (G->self);
 			// return;
 			return;
 		}
@@ -1069,7 +1058,7 @@ void trigger_teleport ()
 	if (QCPP_SNOT(self->target))
 	{
 		// objerror ("no target");
-		QBUILTIN(qb::objerror, QSTR(56863, "no target"));
+		bi::objerror (QSTRS(56863, "no target"));
 	}
 	// self.use = teleport_use;
 	self.set (&qfields::use, G->teleport_use);
@@ -1091,11 +1080,11 @@ void trigger_teleport ()
 	if (!QI((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_)))
 	{
 		// precache_sound("ambience/hum1.wav");
-		QBUILTIN(qb::precache_sound, QSTR(56864, "ambience/hum1.wav"));
+		bi::precache_sound (QSTRS(56864, "ambience/hum1.wav"));
 		// o = (self.mins + self.maxs)*0.5;
 		o = (self->mins + self->maxs) * 0.5f;
 		// ambientsound(o, "ambience/hum1.wav",0.5 , ATTN_STATIC);
-		QBUILTIN(qb::ambientsound, o, QSTR(56864, "ambience/hum1.wav"), 0.5f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		bi::ambientsound (o, QSTRS(56864, "ambience/hum1.wav"), 0.5f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	}
 	// };
 }
@@ -1113,7 +1102,7 @@ void trigger_skill_touch ()
 		return;
 	}
 	// cvar_set ("skill", self.message);
-	QBUILTIN(qb::cvar_set, QSTR(51107, "skill"), self->message.bits ());
+	bi::cvar_set (QSTRS(51107, "skill"), self->message);
 	// };
 }
 
@@ -1164,7 +1153,7 @@ void trigger_onlyregistered_touch ()
 		// SUB_UseTargets();
 		qc::SUB_UseTargets();
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// };
 		return;
 	}
@@ -1189,7 +1178,7 @@ void trigger_onlyregistered ()
 	const FnFrame frame (fnum::trigger_onlyregistered);
 	const Ent self = game::self ();
 	// precache_sound("misc/talk.wav");
-	QBUILTIN(qb::precache_sound, QSTR(54050, "misc/talk.wav"));
+	bi::precache_sound (QSTRS(54050, "misc/talk.wav"));
 	// InitTrigger();
 	qc::InitTrigger();
 	// self.touch = trigger_onlyregistered_touch;
@@ -1360,7 +1349,7 @@ void trigger_push_touch ()
 	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 	}
 	// };
 }
@@ -1410,7 +1399,7 @@ void trigger_push ()
 	}
 	qc::InitTrigger();
 	// precache_sound("ambience/windfly.wav");
-	QBUILTIN(qb::precache_sound, QSTR(56865, "ambience/windfly.wav"));
+	bi::precache_sound (QSTRS(56865, "ambience/windfly.wav"));
 	// self.touch = trigger_push_touch;
 	self.set (&qfields::touch, G->trigger_push_touch);
 	// if(!self.speed)

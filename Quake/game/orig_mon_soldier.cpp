@@ -25,9 +25,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int remove = 14;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -152,6 +149,7 @@ constexpr int monster_army = 6104;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -1609,7 +1607,7 @@ void monster_army ()
 	if (G->deathmatch != 0.0f)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -1663,9 +1661,9 @@ void monster_army ()
 	// self.movetype = MOVETYPE_STEP;
 	game::self ().set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, "progs/soldier.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(55480, "progs/soldier.mdl"));
+	bi::setmodel (G->self, QSTRS(55480, "progs/soldier.mdl"));
 	// setsize(self, '-12 -12 -24', '12 12 27');
-	QBUILTIN(qb::setsize, G->self, glm::vec3(-12.0f, -12.0f, -24.0f), glm::vec3(12.0f, 12.0f, 27.0f));
+	bi::setsize (G->self, glm::vec3(-12.0f, -12.0f, -24.0f), glm::vec3(12.0f, 12.0f, 27.0f));
 	// VR_Knockdown_SetupOwn(cvarh_vr_knockdown_chance_army, $painb7, army_painb7); // VR: knocked down (vr_knockdown.qc): sat on the floor: painb7 on rises
 	qc::VR_Knockdown_SetupOwn(G->cvarh_vr_knockdown_chance_army, 52.0f, G->army_painb7.num ());
 	// walkmonster_start();

@@ -22,11 +22,6 @@ constexpr int v_angle_y = 71;
 } // namespace fld
 namespace qb
 {
-constexpr int sprintf = 65;
-constexpr int cvar_set = 49;
-constexpr int setorigin = 3;
-constexpr int makevectors = 2;
-constexpr int vectoyaw = 12;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -37,6 +32,8 @@ constexpr int VR_AGSC_Frame = 21610;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -112,10 +109,10 @@ void VR_AGSC_Frame ()
 		// float nearOk = vr_agsc_near_ok >= 0.75 * vr_agsc_near_n;
 		nearOk = G->vr_agsc_near_ok >= (0.75f * G->vr_agsc_near_n);
 		// "step-ins):", vr_agsc_near_ok, vr_agsc_near_n, vr_agsc_stepins), vr_agsc_near_n > 0 && nearOk);
-		QBUILTIN(qb::sprintf, QSTR(75236, "shove close: near (in reach, just beyond): %g of %g shoved w..."), G->vr_agsc_near_ok, G->vr_agsc_near_n, G->vr_agsc_stepins);
+		bi::sprintf (QSTRS(75236, "shove close: near (in reach, just beyond): %g of %g shoved w..."), G->vr_agsc_near_ok, G->vr_agsc_near_n, G->vr_agsc_stepins);
 		qc::VR_AGT_Check(QI(F(OFS_RETURN)), float((G->vr_agsc_near_n > 0.0f) && nearOk));
 		// "shoved:", vr_agsc_band_ok, vr_agsc_band_n, vr_agsc_band_shoved),
-		QBUILTIN(qb::sprintf, QSTR(75237, "shove close: band (beyond the step-in, inside its least dist..."), G->vr_agsc_band_ok, G->vr_agsc_band_n, G->vr_agsc_band_shoved);
+		bi::sprintf (QSTRS(75237, "shove close: band (beyond the step-in, inside its least dist..."), G->vr_agsc_band_ok, G->vr_agsc_band_n, G->vr_agsc_band_shoved);
 		// vr_agsc_band_n > 0 && vr_agsc_band_ok >= 0.75 * vr_agsc_band_n && vr_agsc_band_shoved == 0);
 		t1 = G->vr_agsc_band_n > 0.0f;
 		t2 = QI(F(OFS_RETURN));
@@ -126,7 +123,7 @@ void VR_AGSC_Frame ()
 		t1 = t1 && t3;
 		qc::VR_AGT_Check(t2, float(t1 && (G->vr_agsc_band_shoved == 0.0f)));
 		// VR_AGT_Check(sprintf("shove close: far: %g of %g as before (no step-ins, no shove):", vr_agsc_far_ok, vr_agsc_far_n),
-		QBUILTIN(qb::sprintf, QSTR(75238, "shove close: far: %g of %g as before (no step-ins, no shove)..."), G->vr_agsc_far_ok, G->vr_agsc_far_n);
+		bi::sprintf (QSTRS(75238, "shove close: far: %g of %g as before (no step-ins, no shove)..."), G->vr_agsc_far_ok, G->vr_agsc_far_n);
 		// vr_agsc_far_n > 0 && vr_agsc_far_ok == vr_agsc_far_n);
 		t1 = (G->vr_agsc_far_n > 0.0f) && (G->vr_agsc_far_ok == G->vr_agsc_far_n);
 		qc::VR_AGT_Check(QI(F(OFS_RETURN)), t1);
@@ -142,12 +139,12 @@ void VR_AGSC_Frame ()
 		// VR_AGT_ClearWeapons();
 		qc::VR_AGT_ClearWeapons();
 		// cvar_set("vr_agrunt_test_kind", "0");
-		QBUILTIN(qb::cvar_set, QSTR(51443, "vr_agrunt_test_kind"), QSTR(53525, "0"));
+		bi::cvar_set (QSTRS(51443, "vr_agrunt_test_kind"), QSTRS(53525, "0"));
 		// pl.flags = pl.flags - (pl.flags & FL_GODMODE);
 		t1 = E(pl)->flags - (float)((int)E(pl)->flags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
 		Ent (pl).set (&qfields::flags, t1);
 		// cvar_set("vr_agrunt_test", "0");
-		QBUILTIN(qb::cvar_set, QSTR(51441, "vr_agrunt_test"), QSTR(53525, "0"));
+		bi::cvar_set (QSTRS(51441, "vr_agrunt_test"), QSTRS(53525, "0"));
 		// return;
 		return;
 	}
@@ -182,7 +179,7 @@ void VR_AGSC_Frame ()
 		// pl.fixangle = TRUE;
 		Ent (pl).set (&qfields::fixangle, G->TRUE_);
 		// setorigin(pl, vr_agsc_home);
-		QBUILTIN(qb::setorigin, pl, G->vr_agsc_home);
+		bi::setorigin (Ent (pl), G->vr_agsc_home);
 		// pl.velocity = '0 0 0';
 		Ent (pl).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		// pl.vr_eshove_speed = 0;
@@ -196,7 +193,7 @@ void VR_AGSC_Frame ()
 		{
 			ternary = QSTR(53525, "0");
 		}
-		QBUILTIN(qb::cvar_set, QSTR(51443, "vr_agrunt_test_kind"), ternary);
+		bi::cvar_set (QSTRS(51443, "vr_agrunt_test_kind"), Str (ternary));
 		// vr_agt_grunt = VR_AGT_Spawn(wid, 300);
 		G->vr_agt_grunt = Ent (qc::VR_AGT_Spawn(wid, 300.0f));
 		// g = vr_agt_grunt;
@@ -227,15 +224,15 @@ void VR_AGSC_Frame ()
 			break;
 		}
 		// makevectors([0, vr_agsc_yaw, 0]);
-		QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * G->vr_agsc_yaw);
+		bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * G->vr_agsc_yaw);
 		// vector at = vr_agsc_home + v_forward * d;
 		at = G->vr_agsc_home + (G->v_forward * d);
 		// at_z = g.origin_z;
 		at.z = E(g_)->origin.z;
 		// setorigin(g, at);
-		QBUILTIN(qb::setorigin, g_, at);
+		bi::setorigin (Ent (g_), at);
 		// g.angles_y = vectoyaw(pl.origin - g.origin);
-		QBUILTIN(qb::vectoyaw, E(pl)->origin - E(g_)->origin);
+		bi::vectoyaw (E(pl)->origin - E(g_)->origin);
 		QSETF(g_, fld::angles_y, 768681, F(OFS_RETURN));
 		// VR_AGT_Hunt(g);
 		qc::VR_AGT_Hunt(g_);
@@ -251,7 +248,7 @@ void VR_AGSC_Frame ()
 		G->vr_agsc_step = 1.0f;
 		// "%.0f)", vr_agsc_trial, VR_AGT_Name(wid), vr_agsc_band, vr_agsc_d0, reach, reach + close, vr_ag_rmin));
 		I(OFS_RETURN) = qc::VR_AGT_Name(wid);
-		qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(75239, "shove close: trial %g: %s, band %g, %.0f units apart (reach ..."), G->vr_agsc_trial, F(OFS_RETURN), G->vr_agsc_band, G->vr_agsc_d0, reach, reach + close, G->vr_ag_rmin)));
+		qc::VR_AGT_Print(QI(bi::sprintf (QSTRS(75239, "shove close: trial %g: %s, band %g, %.0f units apart (reach ..."), G->vr_agsc_trial, F(OFS_RETURN), G->vr_agsc_band, G->vr_agsc_d0, reach, reach + close, G->vr_ag_rmin).bits ()));
 		// return;
 		return;
 	}
@@ -306,7 +303,7 @@ void VR_AGSC_Frame ()
 				ternary_77518 = QSTR(75243, "no shove");
 				// t, backs, ins, dNow);
 			}
-			what = QBUILTINI(qb::sprintf, QSTR(75241, "%s after %.2f s, %g backing steps, %g step-ins, %.0f apart"), ternary_77518, t, backs, ins, dNow);
+			what = bi::sprintf (QSTRS(75241, "%s after %.2f s, %g backing steps, %g step-ins, %.0f apart"), ternary_77518, t, backs, ins, dNow).id ();
 			// done = TRUE;
 			done = G->TRUE_;
 		}
@@ -352,7 +349,7 @@ void VR_AGSC_Frame ()
 				}
 				ternary_77519 = ternary_77520;
 			}
-			what = QBUILTINI(qb::sprintf, QSTR(75241, "%s after %.2f s, %g backing steps, %g step-ins, %.0f apart"), ternary_77519, t, backs, ins, dNow);
+			what = bi::sprintf (QSTRS(75241, "%s after %.2f s, %g backing steps, %g step-ins, %.0f apart"), ternary_77519, t, backs, ins, dNow).id ();
 			// done = TRUE;
 			done = G->TRUE_;
 		}
@@ -374,7 +371,7 @@ void VR_AGSC_Frame ()
 		{
 			ternary_77521 = QSTR(75247, "as before");
 		}
-		what = QBUILTINI(qb::sprintf, QSTR(75246, "%s after %.2f s, %g step-ins, %.0f apart"), ternary_77521, t, ins, dNow);
+		what = bi::sprintf (QSTRS(75246, "%s after %.2f s, %g step-ins, %.0f apart"), ternary_77521, t, ins, dNow).id ();
 		// done = TRUE;
 		done = G->TRUE_;
 	}
@@ -382,7 +379,7 @@ void VR_AGSC_Frame ()
 	if (done != 0.0f)
 	{
 		// VR_AGT_Print(sprintf("shove close: trial %g: %s", vr_agsc_trial, what));
-		qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(75248, "shove close: trial %g: %s"), G->vr_agsc_trial, what)));
+		qc::VR_AGT_Print(QI(bi::sprintf (QSTRS(75248, "shove close: trial %g: %s"), G->vr_agsc_trial, what).bits ()));
 		// vr_agsc_trial = vr_agsc_trial + 1;
 		G->vr_agsc_trial = G->vr_agsc_trial + 1.0f;
 		// vr_agsc_step = 0;

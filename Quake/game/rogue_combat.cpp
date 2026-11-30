@@ -17,7 +17,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int findradius = 20;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -25,6 +24,7 @@ namespace fnum
 constexpr int T_EELZap = 7127;
 } // namespace fnum
 using game::FnFrame;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -40,7 +40,7 @@ void T_EELZap (int inflictor, int attacker, float damage)
 	int head;
 	glm::vec3 org;
 	// head = findradius(inflictor.origin, damage+40);
-	head = QBUILTINI(qb::findradius, E(inflictor)->origin, damage + 40.0f);
+	head = bi::findradius (E(inflictor)->origin, damage + 40.0f).ofs ();
 	// while (head)
 	for (;;)
 	{

@@ -22,11 +22,6 @@ constexpr int flags = 76;
 } // namespace fld
 namespace qb
 {
-constexpr int cvar_set = 49;
-constexpr int sprintf = 65;
-constexpr int localcmd = 39;
-constexpr int ftos = 23;
-constexpr int weapondrawnpose = 95;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -39,6 +34,8 @@ constexpr int VR_AGAP_Frame = 21626;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -210,22 +207,22 @@ void VR_AGAP_End ()
 	// vr_agk_test_phase = 0;
 	G->vr_agk_test_phase = 0.0f;
 	// cvar_set("vr_agrunt_ik_tag", "-1");
-	QBUILTIN(qb::cvar_set, QSTR(72445, "vr_agrunt_ik_tag"), QSTR(54936, "-1"));
+	bi::cvar_set (QSTRS(72445, "vr_agrunt_ik_tag"), QSTRS(54936, "-1"));
 	// cvar_set("vr_agrunt_freeze", "0");
-	QBUILTIN(qb::cvar_set, QSTR(51281, "vr_agrunt_freeze"), QSTR(53525, "0"));
+	bi::cvar_set (QSTRS(51281, "vr_agrunt_freeze"), QSTRS(53525, "0"));
 	// cvar_set("vr_agrunt_test_kind", "0");
-	QBUILTIN(qb::cvar_set, QSTR(51443, "vr_agrunt_test_kind"), QSTR(53525, "0"));
+	bi::cvar_set (QSTRS(51443, "vr_agrunt_test_kind"), QSTRS(53525, "0"));
 	// vr_agt_player.flags = vr_agt_player.flags - (vr_agt_player.flags & FL_GODMODE);
 	t0 = QI(E(G->vr_agt_player)->flags - (float)((int)E(G->vr_agt_player)->flags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
 	Ent (G->vr_agt_player).set (&qfields::flags, QF(t0));
 	// VR_AGT_Print(sprintf("adpose: %g keys held on AD's knights", vr_agap_keys));
-	qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(75269, "adpose: %g keys held on AD's knights"), G->vr_agap_keys)));
+	qc::VR_AGT_Print(QI(bi::sprintf (QSTRS(75269, "adpose: %g keys held on AD's knights"), G->vr_agap_keys).bits ()));
 	// VR_Test_Check(vr_agap_keys > 0, "keys held");
 	qc::VR_Test_Check(float(G->vr_agap_keys > 0.0f), QSTR(75270, "keys held"));
 	// vr_agap_step = 0;
 	G->vr_agap_step = 0.0f;
 	// cvar_set("vr_agrunt_test", "0");
-	QBUILTIN(qb::cvar_set, QSTR(51441, "vr_agrunt_test"), QSTR(53525, "0"));
+	bi::cvar_set (QSTRS(51441, "vr_agrunt_test"), QSTRS(53525, "0"));
 	// };
 }
 
@@ -304,9 +301,9 @@ void VR_AGAP_Frame ()
 		// VR_AGT_ClearWeapons();
 		qc::VR_AGT_ClearWeapons();
 		// cvar_set("vr_agrunt_freeze", "1");
-		QBUILTIN(qb::cvar_set, QSTR(51281, "vr_agrunt_freeze"), QSTR(54853, "1"));
+		bi::cvar_set (QSTRS(51281, "vr_agrunt_freeze"), QSTRS(54853, "1"));
 		// localcmd("vr_agrunt_ik_err\n"); // (counted afresh)
-		QBUILTIN(qb::localcmd, QSTR(72446, "vr_agrunt_ik_err\n"));
+		bi::localcmd (QSTRS(72446, "vr_agrunt_ik_err\n"));
 		// vr_agap_step = 1;
 		G->vr_agap_step = 1.0f;
 		// return;
@@ -326,8 +323,8 @@ void VR_AGAP_Frame ()
 			qc::VR_AGT_Remove(G->vr_agt_grunt.ofs ());
 		}
 		// cvar_set("vr_agrunt_test_kind", ftos(vr_agap_first + vr_agap_row));
-		QBUILTIN(qb::ftos, G->vr_agap_first + G->vr_agap_row);
-		QBUILTIN(qb::cvar_set, QSTR(51443, "vr_agrunt_test_kind"), F(OFS_RETURN));
+		bi::ftos (G->vr_agap_first + G->vr_agap_row);
+		bi::cvar_set (QSTRS(51443, "vr_agrunt_test_kind"), Str (QI (F(OFS_RETURN))));
 		// float w1 = VR_AGAP_Set(vr_agap_set);
 		w1 = qc::VR_AGAP_Set(G->vr_agap_set);
 		// vr_agt_weapon2 = vr_agap_w2;
@@ -360,7 +357,7 @@ void VR_AGAP_Frame ()
 	if (t0 || QF(t1))
 	{
 		// VR_AGAP_Fail(sprintf("row %g set %g: its subject gone", vr_agap_first + vr_agap_row, vr_agap_set));
-		qc::VR_AGAP_Fail(QI(QBUILTINF(qb::sprintf, QSTR(75273, "row %g set %g: its subject gone"), G->vr_agap_first + G->vr_agap_row, G->vr_agap_set)));
+		qc::VR_AGAP_Fail(QI(bi::sprintf (QSTRS(75273, "row %g set %g: its subject gone"), G->vr_agap_first + G->vr_agap_row, G->vr_agap_set).bits ()));
 		// VR_AGAP_End();
 		qc::VR_AGAP_End();
 		// return;
@@ -411,9 +408,9 @@ void VR_AGAP_Frame ()
 		if (G->vr_agap_meas >= 4.0f)
 		{
 			// cvar_set("vr_agrunt_ik_tag", "-1");
-			QBUILTIN(qb::cvar_set, QSTR(72445, "vr_agrunt_ik_tag"), QSTR(54936, "-1"));
+			bi::cvar_set (QSTRS(72445, "vr_agrunt_ik_tag"), QSTRS(54936, "-1"));
 			// vector m = weapondrawnpose(world, tag, 54);
-			m = QBUILTINV(qb::weapondrawnpose, G->world, tag, 54.0f);
+			m = bi::weapondrawnpose (G->world, tag, 54.0f);
 			// float take = vr_agap_pose == VR_AGK_PICKUP;
 			take = G->vr_agap_pose == 3.0f;
 			// float tol = take ? VR_AGAP_TOL_TAKE : VR_AGAP_TOL;
@@ -444,18 +441,18 @@ void VR_AGAP_Frame ()
 			t0 = G->vr_agap_first + G->vr_agap_row;
 			// VR_AGT_Name(VR_AGAP_Set(vr_agap_set)), cls, vr_agap_pose, vr_agap_phase);
 			I(OFS_RETURN) = qc::VR_AGT_Name(qc::VR_AGAP_Set(G->vr_agap_set));
-			what = QBUILTINI(qb::sprintf, QSTR(75274, "tag %g: row %g %s class %g pose %g phase %g"), tag, t0, F(OFS_RETURN), cls_, G->vr_agap_pose, G->vr_agap_phase);
+			what = bi::sprintf (QSTRS(75274, "tag %g: row %g %s class %g pose %g phase %g"), tag, t0, F(OFS_RETURN), cls_, G->vr_agap_pose, G->vr_agap_phase).id ();
 			// VR_Test_Check(ok, sprintf("%s: reach short right %.2f left %.2f, off its second grip %.2f", what, m_x, m_y, m_z));
-			QBUILTIN(qb::sprintf, QSTR(75275, "%s: reach short right %.2f left %.2f, off its second grip %...."), what, m.x, m.y, m.z);
+			bi::sprintf (QSTRS(75275, "%s: reach short right %.2f left %.2f, off its second grip %...."), what, m.x, m.y, m.z);
 			qc::VR_Test_Check(ok, QI(F(OFS_RETURN)));
 			// VR_AGT_Print(sprintf("adkey %g %g %g %g %v %v %v", tag, vr_agap_first + vr_agap_row, cls,
 			t0 = G->vr_agap_first + G->vr_agap_row;
 			// vr_agap_pose * 10 + vr_agap_phase, m, weapondrawnpose(world, tag, 55), weapondrawnpose(world, tag, 56)));
 			t1 = QI((G->vr_agap_pose * 10.0f) + G->vr_agap_phase);
-			QBUILTIN(qb::weapondrawnpose, G->world, tag, 55.0f);
+			bi::weapondrawnpose (G->world, tag, 55.0f);
 			v0 = QV(OFS_RETURN);
-			QBUILTIN(qb::weapondrawnpose, G->world, tag, 56.0f);
-			qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(75276, "adkey %g %g %g %g %v %v %v"), tag, t0, cls_, t1, m, v0, QV(OFS_RETURN))));
+			bi::weapondrawnpose (G->world, tag, 56.0f);
+			qc::VR_AGT_Print(QI(bi::sprintf (QSTRS(75276, "adkey %g %g %g %g %v %v %v"), tag, t0, cls_, t1, m, v0, QV(OFS_RETURN)).bits ()));
 			// vr_agap_keys = vr_agap_keys + 1;
 			G->vr_agap_keys = G->vr_agap_keys + 1.0f;
 			// vr_agap_key = vr_agap_key + 1;
@@ -471,9 +468,9 @@ void VR_AGAP_Frame ()
 		return;
 	}
 	// vector r = weapondrawnpose(g, 0, 29);
-	r = QBUILTINV(qb::weapondrawnpose, g_, 0.0f, 29.0f);
+	r = bi::weapondrawnpose (Ent (g_), 0.0f, 29.0f);
 	// vector l = weapondrawnpose(g, 1, 29);
-	l = QBUILTINV(qb::weapondrawnpose, g_, 1.0f, 29.0f);
+	l = bi::weapondrawnpose (Ent (g_), 1.0f, 29.0f);
 	// float drawn = vlen(r) > 0.001 && vlen(l) > 0.001;
 	t0 = qbi::vlen(r) > 0.00100000005f;
 	if (QI(t0))
@@ -519,8 +516,8 @@ void VR_AGAP_Frame ()
 	if (t0 || QF(t1))
 	{
 		// cvar_set("vr_agrunt_ik_tag", ftos(tag));
-		QBUILTIN(qb::ftos, tag);
-		QBUILTIN(qb::cvar_set, QSTR(72445, "vr_agrunt_ik_tag"), F(OFS_RETURN));
+		bi::ftos (tag);
+		bi::cvar_set (QSTRS(72445, "vr_agrunt_ik_tag"), Str (QI (F(OFS_RETURN))));
 		// vr_agap_meas = 0;
 		G->vr_agap_meas = 0.0f;
 		// };
@@ -530,7 +527,7 @@ void VR_AGAP_Frame ()
 	if ((G->time - G->vr_agap_at) > 3.0f)
 	{
 		// vr_agap_first + vr_agap_row, vr_agap_set, cls, vr_agap_pose, vr_agap_phase));
-		qc::VR_AGAP_Fail(QI(QBUILTINF(qb::sprintf, QSTR(75277, "tag %g (row %g set %g class %g pose %g phase %g): timed out ..."), tag, G->vr_agap_first + G->vr_agap_row, G->vr_agap_set, cls_, G->vr_agap_pose, G->vr_agap_phase)));
+		qc::VR_AGAP_Fail(QI(bi::sprintf (QSTRS(75277, "tag %g (row %g set %g class %g pose %g phase %g): timed out ..."), tag, G->vr_agap_first + G->vr_agap_row, G->vr_agap_set, cls_, G->vr_agap_pose, G->vr_agap_phase).bits ()));
 		// vr_agap_key = vr_agap_key + 1;
 		G->vr_agap_key = G->vr_agap_key + 1.0f;
 		// vr_agap_still = 0;

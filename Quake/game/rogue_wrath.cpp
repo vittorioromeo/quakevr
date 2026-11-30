@@ -24,16 +24,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int WriteVec3 = 273;
-constexpr int remove = 14;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
-constexpr int makevectors = 2;
-constexpr int spawn = 13;
-constexpr int bprint = 21;
-constexpr int setorigin = 3;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -140,6 +130,7 @@ constexpr int WrathMissileTouch = 8291;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -1208,13 +1199,13 @@ void wrath_die15 ()
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION2);
 	qc::WriteByte(G->cVR_OffHand, G->IID_EMPATHY_SHIELDS_);
 	// WriteVec3(MSG_BROADCAST, self.origin);
-	QBUILTIN(qb::WriteVec3, G->cVR_OffHand, E(G->self)->origin);
+	bi::WriteVec3 (G->cVR_OffHand, E(G->self)->origin);
 	// WriteByte(MSG_BROADCAST, 0);
 	qc::WriteByte(G->cVR_OffHand, 0.0f);
 	// WriteByte(MSG_BROADCAST, 4);
 	qc::WriteByte(G->cVR_OffHand, 4.0f);
 	// remove(self);
-	QBUILTIN(qb::remove, G->self);
+	bi::remove (G->self);
 	// };
 }
 
@@ -1247,28 +1238,28 @@ void monster_wrath ()
 	if (G->deathmatch != 0.0f)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
 	// precache_model("progs/wrath.mdl");
-	QBUILTIN(qb::precache_model, QSTR(56454, "progs/wrath.mdl"));
+	bi::precache_model (QSTRS(56454, "progs/wrath.mdl"));
 	// precache_model("progs/w_ball.mdl");
-	QBUILTIN(qb::precache_model, QSTR(62661, "progs/w_ball.mdl"));
+	bi::precache_model (QSTRS(62661, "progs/w_ball.mdl"));
 	// precache_model("progs/wrthgib1.mdl");
-	QBUILTIN(qb::precache_model, QSTR(62657, "progs/wrthgib1.mdl"));
+	bi::precache_model (QSTRS(62657, "progs/wrthgib1.mdl"));
 	// precache_model("progs/wrthgib2.mdl");
-	QBUILTIN(qb::precache_model, QSTR(62658, "progs/wrthgib2.mdl"));
+	bi::precache_model (QSTRS(62658, "progs/wrthgib2.mdl"));
 	// precache_model("progs/wrthgib3.mdl");
-	QBUILTIN(qb::precache_model, QSTR(62659, "progs/wrthgib3.mdl"));
+	bi::precache_model (QSTRS(62659, "progs/wrthgib3.mdl"));
 	// precache_sound("wrath/wsee.wav");
-	QBUILTIN(qb::precache_sound, QSTR(53645, "wrath/wsee.wav"));
+	bi::precache_sound (QSTRS(53645, "wrath/wsee.wav"));
 	// precache_sound("wrath/watt.wav");
-	QBUILTIN(qb::precache_sound, QSTR(62667, "wrath/watt.wav"));
+	bi::precache_sound (QSTRS(62667, "wrath/watt.wav"));
 	// precache_sound("wrath/wpain.wav");
-	QBUILTIN(qb::precache_sound, QSTR(62654, "wrath/wpain.wav"));
+	bi::precache_sound (QSTRS(62654, "wrath/wpain.wav"));
 	// precache_sound("wrath/wdthc.wav");
-	QBUILTIN(qb::precache_sound, QSTR(62668, "wrath/wdthc.wav"));
+	bi::precache_sound (QSTRS(62668, "wrath/wdthc.wav"));
 	// monster_add_to_counter();
 	qc::monster_add_to_counter();
 	// self.solid = SOLID_SLIDEBOX;
@@ -1276,9 +1267,9 @@ void monster_wrath ()
 	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, "progs/wrath.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(56454, "progs/wrath.mdl"));
+	bi::setmodel (G->self, QSTRS(56454, "progs/wrath.mdl"));
 	// setsize(self, VEC_HULL_MIN, VEC_HULL_MAX);
-	QBUILTIN(qb::setsize, G->self, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
+	bi::setsize (G->self, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
 	// self.health = 400;
 	self.set (&qfields::health, 400.0f);
 	// self.yaw_speed = 35;
@@ -1332,9 +1323,9 @@ void WrathMissile (float AttackNumber)
 	// self.effects = self.effects | EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// missile = spawn();
-	missile = QBUILTINI(qb::spawn);
+	missile = bi::spawn ().ofs ();
 	// missile.owner = self;
 	Ent (missile).set (&qfields::owner, G->self);
 	// VR_AI_Tag(missile);
@@ -1344,9 +1335,9 @@ void WrathMissile (float AttackNumber)
 	// missile.movetype = MOVETYPE_FLYMISSILE;
 	Ent (missile).set (&qfields::movetype, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
 	// setmodel(missile, "progs/w_ball.mdl");
-	QBUILTIN(qb::setmodel, missile, QSTR(62661, "progs/w_ball.mdl"));
+	bi::setmodel (Ent (missile), QSTRS(62661, "progs/w_ball.mdl"));
 	// setsize(missile, '0 0 0', '0 0 0');
-	QBUILTIN(qb::setsize, missile, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+	bi::setsize (Ent (missile), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// if(AttackNumber == 1)
 	switch (qcpp_case(AttackNumber))
 	{
@@ -1373,7 +1364,7 @@ void WrathMissile (float AttackNumber)
 	default:
 		if (!(AttackNumber == 4.0f))
 		{
-			QBUILTIN(qb::bprint, QSTR(62808, "Assertion failure!\n'WrathMissile' at 285\nExpression is false..."));
+			bi::bprint (QSTRS(62808, "Assertion failure!\n'WrathMissile' at 285\nExpression is false..."));
 		}
 		// org = self.origin + v_forward*20 + v_up*16;
 		v0 = self->origin + (G->v_forward * 20.0f);
@@ -1384,11 +1375,11 @@ void WrathMissile (float AttackNumber)
 	t0 = qc::VR_AI_ShotReady(org);
 	if (!QI(t0))
 	{
-		QBUILTIN(qb::remove, missile);
+		bi::remove (Ent (missile));
 		return;
 	}
 	// setorigin(missile, org);
-	QBUILTIN(qb::setorigin, missile, org);
+	bi::setorigin (Ent (missile), org);
 	// missile.velocity = dir * 400;
 	Ent (missile).set (&qfields::velocity, dir * 400.0f);
 	// missile.avelocity = '300 300 300';
@@ -1418,7 +1409,7 @@ void WrathHome ()
 	if (E(self->enemy)->health < 1.0f)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -1482,7 +1473,7 @@ void WrathMissileTouch ()
 	if (QF(t0) || QF(t1))
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;        // don't explode on any wraths
 		return;
 	}
@@ -1503,13 +1494,13 @@ void WrathMissileTouch ()
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
 	qc::WriteByte(G->cVR_OffHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// WriteVec3(MSG_BROADCAST, self.origin);
-	QBUILTIN(qb::WriteVec3, G->cVR_OffHand, E(G->self)->origin);
+	bi::WriteVec3 (G->cVR_OffHand, E(G->self)->origin);
 	// self.velocity = '0 0 0';
 	game::self ().set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.touch = SUB_Null;
 	game::self ().set (&qfields::touch, G->SUB_Null);
 	// setmodel(self, "progs/s_explod.spr");
-	QBUILTIN(qb::setmodel, G->self, QSTR(57005, "progs/s_explod.spr"));
+	bi::setmodel (G->self, QSTRS(57005, "progs/s_explod.spr"));
 	// self.solid = SOLID_NOT;
 	game::self ().set (&qfields::solid, 0.0f);
 	// s_explode1();

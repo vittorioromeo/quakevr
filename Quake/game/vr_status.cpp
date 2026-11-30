@@ -28,6 +28,7 @@ constexpr int VR_Status_Douse = 4019;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc

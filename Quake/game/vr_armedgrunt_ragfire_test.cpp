@@ -22,19 +22,6 @@ constexpr int flags = 76;
 } // namespace fld
 namespace qb
 {
-constexpr int error = 9;
-constexpr int sprintf = 65;
-constexpr int ragdolllimbs = 184;
-constexpr int isragdoll = 149;
-constexpr int ragdollpoint = 179;
-constexpr int atan2 = 64;
-constexpr int strcat = 9630;
-constexpr int cvar_set = 49;
-constexpr int localcmd = 39;
-constexpr int ftos = 23;
-constexpr int setorigin = 3;
-constexpr int makevectors = 2;
-constexpr int ragdollshovetopple = 161;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -60,6 +47,8 @@ constexpr int VR_AGRF_Frame = 21221;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -4741,7 +4730,7 @@ void ArraySet_vr_agrf_hist (float indexs___, float value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
+	bi::error (QSTRS(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
@@ -8638,7 +8627,7 @@ void ArrayGet_vr_agrf_hist (float __indexg)
 			QCPP_RETURNG(g::vr_agrf_hist + 779); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 780.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 780.0f));
 	QCPP_RETURNG(g::vr_agrf_hist + 779); return;
 }
 
@@ -8890,7 +8879,7 @@ int VR_AGRF_Name (float c)
 	{
 		ternary_77504 = QSTR(53425, "");
 	}
-	return QBUILTINI(qb::sprintf, QSTR(73778, "%s, %s%s"), g_, t0, ternary_77504);
+	return bi::sprintf (QSTRS(73778, "%s, %s%s"), g_, t0, ternary_77504).id ();
 }
 
 // vr_armedgrunt_ragfire_test.qc:125
@@ -9004,24 +8993,24 @@ float VR_AGRF_FaceAngle (int g_, int p)
 	float head, c, t0;
 	glm::vec3 o, f, to, v0;
 	// float head = ragdolllimbs(g, 3);
-	head = QBUILTINF(qb::ragdolllimbs, g_, 3.0f);
+	head = bi::ragdolllimbs (Ent (g_), 3.0f);
 	// if(head < 0 || !isragdoll(g))
-	if (head < 0.0f || !QBUILTINF(qb::isragdoll, g_))
+	if (head < 0.0f || !bi::isragdoll (Ent (g_)))
 	{
 		// return -1;
 		return -1.0f;
 	}
 	// vector o = ragdollpoint(g, head, '0 0 0', 1);
-	o = QBUILTINV(qb::ragdollpoint, g_, head, glm::vec3(0.0f, 0.0f, 0.0f), 1.0f);
+	o = bi::ragdollpoint (Ent (g_), head, glm::vec3(0.0f, 0.0f, 0.0f), 1.0f);
 	// vector f = normalize(ragdollpoint(g, head, '10 0 0', 1) - o);
-	f = qbi::normalize(QBUILTINV(qb::ragdollpoint, g_, head, glm::vec3(10.0f, 0.0f, 0.0f), 1.0f) - o);
+	f = qbi::normalize(bi::ragdollpoint (Ent (g_), head, glm::vec3(10.0f, 0.0f, 0.0f), 1.0f) - o);
 	// vector to = normalize(p.origin + p.view_ofs - ragdollpoint(g, head, '0 0 0', 2));
 	v0 = E(p)->origin + E(p)->view_ofs;
-	to = qbi::normalize(v0 - QBUILTINV(qb::ragdollpoint, g_, head, glm::vec3(0.0f, 0.0f, 0.0f), 2.0f));
+	to = qbi::normalize(v0 - bi::ragdollpoint (Ent (g_), head, glm::vec3(0.0f, 0.0f, 0.0f), 2.0f));
 	// float c = f * to;
 	c = qdot(f, to);
 	// return atan2(vlen(to - f * c), c) * 57.29578;
-	t0 = QBUILTINF(qb::atan2, qbi::vlen(to - (f * c)), c) * 57.2957802f;
+	t0 = bi::atan2 (qbi::vlen(to - (f * c)), c) * 57.2957802f;
 	return t0;
 }
 
@@ -9053,7 +9042,7 @@ void VR_AGRF_Summary ()
 		F(OFS_RETURN) = qc::VR_AGRF_Quantile(base, 0.899999976f);
 		t2 = F(OFS_RETURN);
 		F(OFS_RETURN) = qc::VR_AGRF_Total(base);
-		qc::VR_Test_Print(QI(QBUILTINF(qb::sprintf, QSTR(73783, "ragfire summary: %s: gun angle off its target median %.0f, p..."), t0, t1, t2, F(OFS_RETURN))));
+		qc::VR_Test_Print(QI(bi::sprintf (QSTRS(73783, "ragfire summary: %s: gun angle off its target median %.0f, p..."), t0, t1, t2, F(OFS_RETURN)).bits ()));
 		// float fb = VR_AGRF_BINS * (VR_AGRF_FACE + 1 + pose);
 		fb = G->VR_MELEE_TIPJUMP_ * (8.0f + pose);
 		// float fm = VR_AGRF_Quantile(fb, 0.5);
@@ -9064,7 +9053,7 @@ void VR_AGRF_Summary ()
 		F(OFS_RETURN) = qc::VR_AGRF_Quantile(fb, 0.899999976f);
 		t1 = F(OFS_RETURN);
 		F(OFS_RETURN) = qc::VR_AGRF_Total(fb);
-		fl = QBUILTINI(qb::sprintf, QSTR(73784, "ragfire summary: %s: face angle off its target median %.0f, ..."), t0, fm, t1, F(OFS_RETURN));
+		fl = bi::sprintf (QSTRS(73784, "ragfire summary: %s: face angle off its target median %.0f, ..."), t0, fm, t1, F(OFS_RETURN)).id ();
 		// if((pose == 0 || pose == 2 || pose == 3) && cvar_hget(cvarh_vr_agrunt_ragfire_head) > 0)
 		t0 = (pose == 0.0f) || (pose == 2.0f);
 		t1 = pose == 3.0f;
@@ -9076,14 +9065,14 @@ void VR_AGRF_Summary ()
 		if (t0 && t1)
 		{
 			// VR_AGT_Check(sprintf("%s; median within %g", fl, VR_AGRF_FACE_MEDIAN), fm >= 0 && fm <= VR_AGRF_FACE_MEDIAN);
-			QBUILTIN(qb::sprintf, QSTR(73785, "%s; median within %g"), fl, G->MG3_DEMON_DEATH1_);
+			bi::sprintf (QSTRS(73785, "%s; median within %g"), fl, G->MG3_DEMON_DEATH1_);
 			qc::VR_AGT_Check(QI(F(OFS_RETURN)), float((fm >= 0.0f) && (fm <= G->MG3_DEMON_DEATH1_)));
 			// else
 			// VR_Test_Print(strcat(fl, "\n"));
 		}
 		else
 		{
-			qc::VR_Test_Print(QI(QBUILTINF(qb::strcat, fl, QSTR(53510, "\n"))));
+			qc::VR_Test_Print(QI(bi::strcat (Str (fl), QSTRS(53510, "\n")).bits ()));
 			// pose = pose + 1;
 		}
 		pose = pose + 1.0f;
@@ -9133,7 +9122,7 @@ void VR_AGRF_Summary ()
 	F(OFS_RETURN) = qc::VR_AGRF_Quantile(0.0f, 0.5f);
 	t0 = F(OFS_RETURN);
 	F(OFS_RETURN) = qc::VR_AGRF_Quantile(0.0f, 0.899999976f);
-	qc::VR_Test_Print(QI(QBUILTINF(qb::sprintf, QSTR(73786, "ragfire summary: all: gun angle off its target median %.0f, ..."), t0, F(OFS_RETURN), all, G->vr_agrf_shots, G->vr_agrf_downtime, per10)));
+	qc::VR_Test_Print(QI(bi::sprintf (QSTRS(73786, "ragfire summary: all: gun angle off its target median %.0f, ..."), t0, F(OFS_RETURN), all, G->vr_agrf_shots, G->vr_agrf_downtime, per10).bits ()));
 	// float sm = VR_AGRF_Quantile(shotBase, 0.5);
 	sm = qc::VR_AGRF_Quantile(shotBase, 0.5f);
 	// float s90 = VR_AGRF_Quantile(shotBase, 0.9);
@@ -9147,7 +9136,7 @@ void VR_AGRF_Summary ()
 	const float shotMedian = cone * 0.6f;
 	// sm, s90, VR_AGRF_Total(shotBase), shotMedian, cone), sm >= 0 && sm <= shotMedian);
 	F(OFS_RETURN) = qc::VR_AGRF_Total(shotBase);
-	QBUILTIN(qb::sprintf, QSTR(73787, "ragfire summary: shots: drawn gun angle off its target media..."), sm, s90, F(OFS_RETURN), shotMedian, cone);
+	bi::sprintf (QSTRS(73787, "ragfire summary: shots: drawn gun angle off its target media..."), sm, s90, F(OFS_RETURN), shotMedian, cone);
 	qc::VR_AGT_Check(QI(F(OFS_RETURN)), float((sm >= 0.0f) && (sm <= shotMedian)));
 	// };
 }
@@ -9184,11 +9173,11 @@ void VR_AGRF_Frame ()
 			// vr_agrf_tmax0 = cvar_hget(cvarh_vr_knockdown_time_max);
 			G->vr_agrf_tmax0 = qbi::cvar_hget(G->cvarh_vr_knockdown_time_max);
 			// cvar_set("vr_agrunt_fall_keep_impact", "100");
-			QBUILTIN(qb::cvar_set, QSTR(51279, "vr_agrunt_fall_keep_impact"), QSTR(61166, "100"));
+			bi::cvar_set (QSTRS(51279, "vr_agrunt_fall_keep_impact"), QSTRS(61166, "100"));
 			// cvar_set("vr_knockdown_time_min", "6");
-			QBUILTIN(qb::cvar_set, QSTR(52600, "vr_knockdown_time_min"), QSTR(56385, "6"));
+			bi::cvar_set (QSTRS(52600, "vr_knockdown_time_min"), QSTRS(56385, "6"));
 			// cvar_set("vr_knockdown_time_max", "6");
-			QBUILTIN(qb::cvar_set, QSTR(52599, "vr_knockdown_time_max"), QSTR(56385, "6"));
+			bi::cvar_set (QSTRS(52599, "vr_knockdown_time_max"), QSTRS(56385, "6"));
 			// float b = 0;
 			b = 0.0f;
 			// while(b < 13)
@@ -9217,7 +9206,7 @@ void VR_AGRF_Frame ()
 			}
 			G->vr_agrf_case = ternary;
 			// localcmd("vr_raggoals_stats reset\n"); // (the goals' and the old drives' measures: RAGDOLL_GOALS.md)
-			QBUILTIN(qb::localcmd, QSTR(73788, "vr_raggoals_stats reset\n"));
+			bi::localcmd (QSTRS(73788, "vr_raggoals_stats reset\n"));
 		}
 		// if(vr_agrf_case >= VR_AGRF_Count())
 		F(OFS_RETURN) = qc::VR_AGRF_Count();
@@ -9227,7 +9216,7 @@ void VR_AGRF_Frame ()
 			if (G->vr_agrf_mode != 0.0f)
 			{
 				// localcmd("vr_raggoals_stats\nvr_raggoals_check\n");
-				QBUILTIN(qb::localcmd, QSTR(73789, "vr_raggoals_stats\nvr_raggoals_check\n"));
+				bi::localcmd (QSTRS(73789, "vr_raggoals_stats\nvr_raggoals_check\n"));
 				// else
 				// VR_AGRF_Summary();
 			}
@@ -9235,31 +9224,31 @@ void VR_AGRF_Frame ()
 			{
 				qc::VR_AGRF_Summary();
 				// localcmd("vr_raggoals_stats\n");
-				QBUILTIN(qb::localcmd, QSTR(73790, "vr_raggoals_stats\n"));
+				bi::localcmd (QSTRS(73790, "vr_raggoals_stats\n"));
 				// localcmd("tune vr_raggoals_overlap 0\n");
 			}
-			QBUILTIN(qb::localcmd, QSTR(73791, "tune vr_raggoals_overlap 0\n"));
+			bi::localcmd (QSTRS(73791, "tune vr_raggoals_overlap 0\n"));
 			// cvar_set("vr_agrunt_ragfire", ftos(vr_agrf_on0));
-			QBUILTIN(qb::ftos, G->vr_agrf_on0);
-			QBUILTIN(qb::cvar_set, QSTR(51351, "vr_agrunt_ragfire"), F(OFS_RETURN));
+			bi::ftos (G->vr_agrf_on0);
+			bi::cvar_set (QSTRS(51351, "vr_agrunt_ragfire"), Str (QI (F(OFS_RETURN))));
 			// cvar_set("vr_agrunt_fall_keep_impact", ftos(vr_agrf_keep0));
-			QBUILTIN(qb::ftos, G->vr_agrf_keep0);
-			QBUILTIN(qb::cvar_set, QSTR(51279, "vr_agrunt_fall_keep_impact"), F(OFS_RETURN));
+			bi::ftos (G->vr_agrf_keep0);
+			bi::cvar_set (QSTRS(51279, "vr_agrunt_fall_keep_impact"), Str (QI (F(OFS_RETURN))));
 			// cvar_set("vr_knockdown_time_min", ftos(vr_agrf_tmin0));
-			QBUILTIN(qb::ftos, G->vr_agrf_tmin0);
-			QBUILTIN(qb::cvar_set, QSTR(52600, "vr_knockdown_time_min"), F(OFS_RETURN));
+			bi::ftos (G->vr_agrf_tmin0);
+			bi::cvar_set (QSTRS(52600, "vr_knockdown_time_min"), Str (QI (F(OFS_RETURN))));
 			// cvar_set("vr_knockdown_time_max", ftos(vr_agrf_tmax0));
-			QBUILTIN(qb::ftos, G->vr_agrf_tmax0);
-			QBUILTIN(qb::cvar_set, QSTR(52599, "vr_knockdown_time_max"), F(OFS_RETURN));
+			bi::ftos (G->vr_agrf_tmax0);
+			bi::cvar_set (QSTRS(52599, "vr_knockdown_time_max"), Str (QI (F(OFS_RETURN))));
 			// cvar_set("vr_agrunt_test_kind", "0");
-			QBUILTIN(qb::cvar_set, QSTR(51443, "vr_agrunt_test_kind"), QSTR(53525, "0"));
+			bi::cvar_set (QSTRS(51443, "vr_agrunt_test_kind"), QSTRS(53525, "0"));
 			// p.flags = p.flags - (p.flags & (FL_NOTARGET | FL_GODMODE));
 			t0 = E(p)->flags - (float)((int)E(p)->flags & (int)192.0f);
 			Ent (p).set (&qfields::flags, t0);
 			// vr_agrf_case = 0;
 			G->vr_agrf_case = 0.0f;
 			// cvar_set("vr_agrunt_test", "0");
-			QBUILTIN(qb::cvar_set, QSTR(51441, "vr_agrunt_test"), QSTR(53525, "0"));
+			bi::cvar_set (QSTRS(51441, "vr_agrunt_test"), QSTRS(53525, "0"));
 			// return;
 			return;
 		}
@@ -9272,7 +9261,7 @@ void VR_AGRF_Frame ()
 		{
 			ternary_77503 = QSTR(73791, "tune vr_raggoals_overlap 0\n");
 		}
-		QBUILTIN(qb::localcmd, ternary_77503);
+		bi::localcmd (Str (ternary_77503));
 		// cvar_set("vr_agrunt_ragfire", VR_AGRF_Gun(VR_AGRF_C()) == 4 ? "0" : "1");
 		t0 = qc::VR_AGRF_Gun(qc::VR_AGRF_C_()) == 4.0f;
 		if (QI(t0))
@@ -9283,14 +9272,14 @@ void VR_AGRF_Frame ()
 		{
 			ternary_77504 = QSTR(54853, "1");
 		}
-		QBUILTIN(qb::cvar_set, QSTR(51351, "vr_agrunt_ragfire"), ternary_77504);
+		bi::cvar_set (QSTRS(51351, "vr_agrunt_ragfire"), Str (ternary_77504));
 		// cvar_set("vr_agrunt_test_kind", ftos(VR_AGRF_Kind(VR_AGRF_C())));
-		QBUILTIN(qb::ftos, qc::VR_AGRF_Kind(qc::VR_AGRF_C_()));
-		QBUILTIN(qb::cvar_set, QSTR(51443, "vr_agrunt_test_kind"), F(OFS_RETURN));
+		bi::ftos (qc::VR_AGRF_Kind(qc::VR_AGRF_C_()));
+		bi::cvar_set (QSTRS(51443, "vr_agrunt_test_kind"), Str (QI (F(OFS_RETURN))));
 		// p.flags = p.flags | FL_NOTARGET;
 		Ent (p).set (&qfields::flags, (float)((int)E(p)->flags | (int)G->VR_HANDGUARD_MAIN_));
 		// setorigin(p, vr_agrf_home);
-		QBUILTIN(qb::setorigin, p, G->vr_agrf_home);
+		bi::setorigin (Ent (p), G->vr_agrf_home);
 		// p.velocity = '0 0 0';
 		Ent (p).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		// vr_agt_grunt = g = VR_AGT_Spawn(VR_AGRF_Wid(VR_AGRF_C()), VR_AGRF_Round(VR_AGRF_C()) ? 120 : 80);
@@ -9381,12 +9370,12 @@ void VR_AGRF_Frame ()
 		}
 		yaw = yaw + ternary_77513;
 		// makevectors('0 1 0' * yaw);
-		QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * yaw);
+		bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * yaw);
 		// if(pose == 4)
 		if (pose == 4.0f)
 		{
 			// makevectors('0 1 0' * (g.angles_y + 180));
-			QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * (E(g_)->angles.y + 180.0f));
+			bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * (E(g_)->angles.y + 180.0f));
 			// if(!VR_Knockdown_Stagger(g, v_forward, 1, 0.3))
 			t0 = qc::VR_Knockdown_Stagger(g_, G->v_forward, 1.0f, 0.300000012f);
 			if (!QI(t0))
@@ -9394,7 +9383,7 @@ void VR_AGRF_Frame ()
 				// VR_Knockdown_Start(g);
 				qc::VR_Knockdown_Start(g_);
 				// ragdollshovetopple(g, v_forward, 1, FALSE, 40);
-				QBUILTIN(qb::ragdollshovetopple, g_, G->v_forward, 1.0f, G->cVR_OffHand, 40.0f);
+				bi::ragdollshovetopple (Ent (g_), G->v_forward, 1.0f, G->cVR_OffHand, 40.0f);
 			}
 			// else
 			// VR_Knockdown_Start(g);
@@ -9403,7 +9392,7 @@ void VR_AGRF_Frame ()
 		{
 			qc::VR_Knockdown_Start(g_);
 			// ragdollshovetopple(g, v_forward, 1, FALSE, 40);
-			QBUILTIN(qb::ragdollshovetopple, g_, G->v_forward, 1.0f, G->cVR_OffHand, 40.0f);
+			bi::ragdollshovetopple (Ent (g_), G->v_forward, 1.0f, G->cVR_OffHand, 40.0f);
 			// g.enemy = p; // (it knows where you are: its AI asleep while it lies, its gun not)
 		}
 		Ent (g_).set (&qfields::enemy, Ent (p));
@@ -9431,7 +9420,7 @@ void VR_AGRF_Frame ()
 	t0 = E(g_)->vr_knockdown == 1.0f;
 	if (QI(t0))
 	{
-		QBUILTIN(qb::isragdoll, g_);
+		bi::isragdoll (Ent (g_));
 	}
 	t0 = t0 && F(OFS_RETURN);
 	if (QI(t0))
@@ -9547,7 +9536,7 @@ void VR_AGRF_Frame ()
 	F(OFS_RETURN) = qc::VR_AGRF_Quantile(fb, 0.5f);
 	t2 = F(OFS_RETURN);
 	F(OFS_RETURN) = qc::VR_AGRF_Quantile(fb, 0.899999976f);
-	angs = QBUILTINI(qb::sprintf, QSTR(73794, "gun angle median %.0f, p90 %.0f deg, face %.0f / %.0f"), t0, t1, t2, F(OFS_RETURN));
+	angs = bi::sprintf (QSTRS(73794, "gun angle median %.0f, p90 %.0f deg, face %.0f / %.0f"), t0, t1, t2, F(OFS_RETURN)).id ();
 	// name, shots, t, vr_ag_rf_asked - vr_agrf_asked0, vr_ag_rf_blocked - vr_agrf_blocked0, angs,
 	t0 = G->vr_ag_rf_asked - G->vr_agrf_asked0;
 	t1 = QI(G->vr_ag_rf_blocked - G->vr_agrf_blocked0);
@@ -9558,9 +9547,9 @@ void VR_AGRF_Frame ()
 	}
 	else
 	{
-		ternary_77522 = QBUILTINI(qb::strcat, QSTR(73796, ": "), why);
+		ternary_77522 = bi::strcat (QSTRS(73796, ": "), Str (why)).id ();
 	}
-	qc::VR_AGT_Check(QI(QBUILTINF(qb::sprintf, QSTR(73795, "ragfire %s: %g shots as a ragdoll in %.2f s (%g due within t..."), name, shots, t, t0, t1, angs, ternary_77522)), ok);
+	qc::VR_AGT_Check(QI(bi::sprintf (QSTRS(73795, "ragfire %s: %g shots as a ragdoll in %.2f s (%g due within t..."), name, shots, t, t0, t1, angs, ternary_77522).bits ()), ok);
 	// VR_AGT_Remove(g);
 	qc::VR_AGT_Remove(g_);
 	// vr_agt_grunt = world;

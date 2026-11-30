@@ -70,28 +70,6 @@ constexpr int v_angle = 70;
 } // namespace fld
 namespace qb
 {
-constexpr int sprintf = 65;
-constexpr int error = 9;
-constexpr int nextent = 41;
-constexpr int movetogoal = 45;
-constexpr int traceline = 15;
-constexpr int walkmove = 29;
-constexpr int remove = 14;
-constexpr int spawn = 13;
-constexpr int setsize = 5;
-constexpr int vectoangles = 44;
-constexpr int makevectors = 2;
-constexpr int anglemod = 283;
-constexpr int setorigin = 3;
-constexpr int vectoyaw = 12;
-constexpr int ChangeYaw = 43;
-constexpr int isragdoll = 149;
-constexpr int setmodel = 4;
-constexpr int objerror = 10;
-constexpr int findradius = 20;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
-constexpr int checkbottom = 35;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -318,6 +296,7 @@ constexpr int Gremlin_FlipTouch = 6952;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -367,7 +346,7 @@ void ArrayGet_victimWeapons (float __indexg)
 			QCPP_RETURNG(l_victimWeapons + 7); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 8.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 8.0f));
 	QCPP_RETURNG(l_victimWeapons + 7); return;
 }
 
@@ -920,7 +899,7 @@ float GremlinFindTarget ()
 		// gorge = world;
 		gorge = G->world.ofs ();
 		// head = nextent(world);
-		head = QBUILTINI(qb::nextent, G->world);
+		head = bi::nextent (G->world).ofs ();
 		// while(head!=world)
 		for (;;)
 		{
@@ -950,7 +929,7 @@ float GremlinFindTarget ()
 				}
 				// head = nextent(head);
 			}
-			head = QBUILTINI(qb::nextent, head);
+			head = bi::nextent (Ent (head)).ofs ();
 		}
 		// }
 		// if((gorge != world) && (dist < (700*random())))
@@ -1019,7 +998,7 @@ void gremlin_walk (float dist)
 		return;
 	}
 	// movetogoal (dist);
-	QBUILTIN(qb::movetogoal, dist);
+	bi::movetogoal (dist);
 	// };
 }
 
@@ -1078,7 +1057,7 @@ void gremlin_run (float dist)
 	if (E(G->self)->gorging != 0.0f)
 	{
 		// traceline(self.origin, self.enemy.origin, TRUE, self);
-		QBUILTIN(qb::traceline, E(G->self)->origin, E(E(G->self)->enemy)->origin, G->TRUE_, G->self);
+		bi::traceline (E(G->self)->origin, E(E(G->self)->enemy)->origin, G->TRUE_, G->self);
 		// if(trace_fraction != 1.0)
 		if (G->trace_fraction != 1.0f)
 		{
@@ -1118,7 +1097,7 @@ void gremlin_run (float dist)
 				return;
 			}
 			// else if(walkmove(self.angles_y, dist) == FALSE)
-			QBUILTIN(qb::walkmove, E(G->self)->angles.y, dist);
+			bi::walkmove (E(G->self)->angles.y, dist);
 			if (F(OFS_RETURN) == G->cVR_OffHand)
 			{
 				// self.gorging = FALSE;
@@ -1130,7 +1109,7 @@ void gremlin_run (float dist)
 			return;
 		}
 		// movetogoal (dist);      // done in C code...
-		QBUILTIN(qb::movetogoal, dist);
+		bi::movetogoal (dist);
 		// };
 		return;
 	}
@@ -1176,7 +1155,7 @@ void gremlin_run (float dist)
 			if (E(G->self)->t_length == 1.0f)
 			{
 				// remove(self.trigger_field);
-				QBUILTIN(qb::remove, E(G->self)->trigger_field.bits ());
+				bi::remove (E(G->self)->trigger_field);
 				// self.goalentity = self.enemy;
 				game::self ().set (&qfields::goalentity, E(G->self)->enemy);
 				// self.t_length = 0;
@@ -1196,10 +1175,10 @@ void gremlin_run (float dist)
 			if (r < 150.0f)
 			{
 				// self.trigger_field = spawn();
-				QBUILTIN(qb::spawn);
+				bi::spawn ();
 				game::self ().set (&qfields::trigger_field, Ent (I(OFS_RETURN)));
 				// setsize(self.trigger_field,'-1 -1 -1','1 1 1');
-				QBUILTIN(qb::setsize, E(G->self)->trigger_field.bits (), glm::vec3(-1.0f, -1.0f, -1.0f), glm::vec3(1.0f, 1.0f, 1.0f));
+				bi::setsize (E(G->self)->trigger_field, glm::vec3(-1.0f, -1.0f, -1.0f), glm::vec3(1.0f, 1.0f, 1.0f));
 				// self.t_length = 1;
 				game::self ().set (&qfields::t_length, 1.0f);
 			}
@@ -1211,7 +1190,7 @@ void gremlin_run (float dist)
 			if (r > 250.0f)
 			{
 				// remove(self.trigger_field);
-				QBUILTIN(qb::remove, E(G->self)->trigger_field.bits ());
+				bi::remove (E(G->self)->trigger_field);
 				// self.goalentity = self.enemy;
 				game::self ().set (&qfields::goalentity, E(G->self)->enemy);
 				// self.t_length = 0;
@@ -1226,7 +1205,7 @@ void gremlin_run (float dist)
 					// vector end = self.enemy.origin;
 					end = E(E(G->self)->enemy)->origin;
 					// ang = vectoangles(d);
-					ang = QBUILTINV(qb::vectoangles, d);
+					ang = bi::vectoangles (d);
 					// done = 0;
 					done = 0.0f;
 					// c = 0;
@@ -1237,16 +1216,16 @@ void gremlin_run (float dist)
 						frame.loop ();
 						if (!(done == 0.0f)) break;
 						// makevectors(ang);
-						QBUILTIN(qb::makevectors, ang);
+						bi::makevectors (ang);
 						// end = self.enemy.origin + v_forward * 350;
 						end = E(E(G->self)->enemy)->origin + (G->v_forward * 350.0f);
 						// traceline(self.enemy.origin,end,FALSE,self);
-						QBUILTIN(qb::traceline, E(E(G->self)->enemy)->origin, end, G->cVR_OffHand, G->self);
+						bi::traceline (E(E(G->self)->enemy)->origin, end, G->cVR_OffHand, G->self);
 						// if(trace_fraction == 1.0)
 						if (G->trace_fraction == 1.0f)
 						{
 							// traceline(self.origin,end,FALSE,self);
-							QBUILTIN(qb::traceline, E(G->self)->origin, end, G->cVR_OffHand, G->self);
+							bi::traceline (E(G->self)->origin, end, G->cVR_OffHand, G->self);
 							// if(trace_fraction == 1.0)
 							if (G->trace_fraction == 1.0f)
 							{
@@ -1255,7 +1234,7 @@ void gremlin_run (float dist)
 							}
 							// ang_y = anglemod(ang_y + 36);
 						}
-						ang.y = QBUILTINF(qb::anglemod, ang.y + 36.0f);
+						ang.y = bi::anglemod (ang.y + 36.0f);
 						// c = c + 1;
 						c = c + 1.0f;
 						// if(c == 10)
@@ -1265,17 +1244,17 @@ void gremlin_run (float dist)
 					}
 					// }
 					// setorigin(self.trigger_field,end);
-					QBUILTIN(qb::setorigin, E(G->self)->trigger_field.bits (), end);
+					bi::setorigin (E(G->self)->trigger_field, end);
 				}
 				// self.goalentity = self.trigger_field;
 				game::self ().set (&qfields::goalentity, E(G->self)->trigger_field);
 				// self.ideal_yaw = vectoyaw(normalize(self.goalentity.origin-self.origin));
-				QBUILTIN(qb::vectoyaw, qbi::normalize(E(E(G->self)->goalentity)->origin - E(G->self)->origin));
+				bi::vectoyaw (qbi::normalize(E(E(G->self)->goalentity)->origin - E(G->self)->origin));
 				game::self ().set (&qfields::ideal_yaw, F(OFS_RETURN));
 				// ChangeYaw();
-				QBUILTIN(qb::ChangeYaw);
+				bi::ChangeYaw ();
 				// movetogoal (dist);      // done in C code...
-				QBUILTIN(qb::movetogoal, dist);
+				bi::movetogoal (dist);
 				// self.nextthink = time + 0.1;
 				game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
 				// return;
@@ -1845,7 +1824,7 @@ void gremlin_jump5 ()
 		// self.touch = Gremlin_JumpTouch;
 		game::self ().set (&qfields::touch, G->Gremlin_JumpTouch);
 		// makevectors(self.angles);
-		QBUILTIN(qb::makevectors, E(G->self)->angles);
+		bi::makevectors (E(G->self)->angles);
 		// self.origin_z = self.origin_z + 1;
 		QSETF(G->self, fld::origin_z, 371837, E(G->self)->origin.z + 1.0f);
 		// self.velocity = v_forward * 300 + '0 0 300';
@@ -3440,7 +3419,7 @@ void gremlin_flip1 ()
 	// ai_face();
 	qc::ai_face();
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// self.origin_z = self.origin_z + 1;
 	QSETF(G->self, fld::origin_z, 372472, self->origin.z + 1.0f);
 	// self.velocity = '0 0 350' - (v_forward * 200);
@@ -3511,7 +3490,7 @@ void gremlin_flip_stuck ()
 	const FnFrame frame (fnum::gremlin_flip_stuck);
 	bool t0;
 	// if(isragdoll(self))
-	t0 = QBUILTINF(qb::isragdoll, G->self) != 0.0f;
+	t0 = bi::isragdoll (G->self) != 0.0f;
 	if (t0)
 	{
 		// gremlin_flip8();
@@ -3571,7 +3550,7 @@ void GremlinDropBackpack ()
 		return;
 	}
 	// item = spawn();
-	item = QBUILTINI(qb::spawn);
+	item = bi::spawn ().ofs ();
 	// item.origin = self.origin - '0 0 24';
 	Ent (item).set (&qfields::origin, self->origin - glm::vec3(0.0f, 0.0f, 24.0f));
 	// item.ammo_shells = self.ammo_shells;
@@ -3617,9 +3596,9 @@ void GremlinDropBackpack ()
 	// item.movetype = MOVETYPE_TOSS;
 	Ent (item).set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	// setmodel(item, "progs/backpack.mdl");
-	QBUILTIN(qb::setmodel, item, QSTR(54033, "progs/backpack.mdl"));
+	bi::setmodel (Ent (item), QSTRS(54033, "progs/backpack.mdl"));
 	// setsize(item, '-8 -8 0', '8 8 24');
-	QBUILTIN(qb::setsize, item, glm::vec3(-8.0f, -8.0f, 0.0f), glm::vec3(8.0f, 8.0f, 24.0f));
+	bi::setsize (Ent (item), glm::vec3(-8.0f, -8.0f, 0.0f), glm::vec3(8.0f, 8.0f, 24.0f));
 	// item.touch = BackpackTouch;
 	Ent (item).set (&qfields::touch, G->BackpackTouch);
 	// item.nextthink = time + 120;    // remove after 2 minutes
@@ -3649,7 +3628,7 @@ void gremlin_die ()
 		self.set (&qfields::stoleweapon, 0.0f);
 	}
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// vec = normalize(damage_attacker.origin - self.origin);
 	vec = qbi::normalize(E(G->damage_attacker)->origin - self->origin);
 	// dot = vec * v_forward;
@@ -3711,7 +3690,7 @@ void Gremlin_MeleeAttack ()
 		if (self->weapon != 2.0f)
 		{
 			// objerror("gremlin meleeing with stolen weapon");
-			QBUILTIN(qb::objerror, QSTR(62204, "gremlin meleeing with stolen weapon"));
+			bi::objerror (QSTRS(62204, "gremlin meleeing with stolen weapon"));
 		}
 		// else if((self.enemy.flags & FL_CLIENT) && random() < 0.4)
 	}
@@ -3797,7 +3776,7 @@ int GremlinFindVictim ()
 	// dist = 1000;
 	dist = 1000.0f;
 	// head = findradius(self.origin, 1000);
-	head = QBUILTINI(qb::findradius, self->origin, 1000.0f);
+	head = bi::findradius (self->origin, 1000.0f).ofs ();
 	// while(head)
 	for (;;)
 	{
@@ -3895,7 +3874,7 @@ void Gremlin_FireRocket ()
 	// self.punchangle_x = -2;
 	QSETF(G->self, fld::punchangle_x, 372798, -2.0f);
 	// missile = spawn();
-	missile = QBUILTINI(qb::spawn);
+	missile = bi::spawn ().ofs ();
 	// missile.owner = self;
 	Ent (missile).set (&qfields::owner, G->self);
 	// VR_AI_Tag(missile);
@@ -3910,10 +3889,10 @@ void Gremlin_FireRocket ()
 	QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(self->enemy.bits ())));
 	dir = qbi::normalize(QV(OFS_RETURN) - self->origin);
 	// self.v_angle = vectoangles(dir);
-	QBUILTIN(qb::vectoangles, dir);
+	bi::vectoangles (dir);
 	self.set (&qfields::v_angle, QV(OFS_RETURN));
 	// makevectors(self.v_angle);
-	QBUILTIN(qb::makevectors, self->v_angle);
+	bi::makevectors (self->v_angle);
 	// dir = dir + crandom()* 0.1 * v_right + crandom()* 0.1 *v_up;
 	t0 = qc::crandom() * 0.100000001f;
 	v0 = dir + (t0 * G->v_right);
@@ -3927,7 +3906,7 @@ void Gremlin_FireRocket ()
 	// missile.velocity = missile.velocity * 1000;
 	Ent (missile).set (&qfields::velocity, E(missile)->velocity * 1000.0f);
 	// missile.angles = vectoangles(missile.velocity);
-	QBUILTIN(qb::vectoangles, E(missile)->velocity);
+	bi::vectoangles (E(missile)->velocity);
 	Ent (missile).set (&qfields::angles, QV(OFS_RETURN));
 	// missile.touch = T_MissileTouch;
 	Ent (missile).set (&qfields::touch, G->T_MissileTouch);
@@ -3936,11 +3915,11 @@ void Gremlin_FireRocket ()
 	// missile.think = SUB_Remove;
 	Ent (missile).set (&qfields::think, G->SUB_Remove);
 	// setmodel(missile, "progs/missile.mdl");
-	QBUILTIN(qb::setmodel, missile, QSTR(56739, "progs/missile.mdl"));
+	bi::setmodel (Ent (missile), QSTRS(56739, "progs/missile.mdl"));
 	// setsize(missile, '0 0 0', '0 0 0');
-	QBUILTIN(qb::setsize, missile, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+	bi::setsize (Ent (missile), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// setorigin(missile, self.origin + v_forward*8 + '0 0 16');
-	QBUILTIN(qb::setorigin, missile, (self->origin + (G->v_forward * 8.0f)) + glm::vec3(0.0f, 0.0f, 16.0f));
+	bi::setorigin (Ent (missile), (self->origin + (G->v_forward * 8.0f)) + glm::vec3(0.0f, 0.0f, 16.0f));
 	// };
 }
 
@@ -3970,10 +3949,10 @@ void Gremlin_FireNailGun (float)
 	QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(self->enemy.bits ())));
 	dir = qbi::normalize(QV(OFS_RETURN) - self->origin);
 	// self.v_angle = vectoangles(dir);
-	QBUILTIN(qb::vectoangles, dir);
+	bi::vectoangles (dir);
 	self.set (&qfields::v_angle, QV(OFS_RETURN));
 	// makevectors(self.v_angle);
-	QBUILTIN(qb::makevectors, self->v_angle);
+	bi::makevectors (self->v_angle);
 	// dir = dir + crandom()* 0.1 * v_right + crandom()* 0.1 *v_up;
 	t0 = qc::crandom() * 0.100000001f;
 	v0 = dir + (t0 * G->v_right);
@@ -4015,10 +3994,10 @@ void Gremlin_FireLaserGun (float)
 	QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(self->enemy.bits ())));
 	dir = qbi::normalize(QV(OFS_RETURN) - self->origin);
 	// self.v_angle = vectoangles(dir);
-	QBUILTIN(qb::vectoangles, dir);
+	bi::vectoangles (dir);
 	self.set (&qfields::v_angle, QV(OFS_RETURN));
 	// makevectors(self.v_angle);
-	QBUILTIN(qb::makevectors, self->v_angle);
+	bi::makevectors (self->v_angle);
 	// dir = dir + crandom()* 0.1 * v_right + crandom()* 0.1 *v_up;
 	t0 = qc::crandom() * 0.100000001f;
 	v0 = dir + (t0 * G->v_right);
@@ -4056,10 +4035,10 @@ void Gremlin_FireShotGun ()
 	QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(E(G->self)->enemy.bits ())));
 	dir = qbi::normalize(QV(OFS_RETURN) - E(G->self)->origin);
 	// self.v_angle = vectoangles(dir);
-	QBUILTIN(qb::vectoangles, dir);
+	bi::vectoangles (dir);
 	QSETV3(G->self, fld::v_angle, 373004, QV(OFS_RETURN));
 	// makevectors(self.v_angle);
-	QBUILTIN(qb::makevectors, E(G->self)->v_angle);
+	bi::makevectors (E(G->self)->v_angle);
 	// dir = dir + crandom()* 0.1 *v_right + crandom()* 0.1 *v_up;
 	t0 = qc::crandom() * 0.100000001f;
 	v0 = dir + (t0 * G->v_right);
@@ -4068,7 +4047,7 @@ void Gremlin_FireShotGun ()
 	// dir = normalize(dir);
 	dir = qbi::normalize(dir);
 	// self.v_angle = vectoangles(dir);
-	QBUILTIN(qb::vectoangles, dir);
+	bi::vectoangles (dir);
 	QSETV3(G->self, fld::v_angle, 373021, QV(OFS_RETURN));
 	// EnemyFireBullets(6, dir, '0.04 0.04 0');
 	qc::EnemyFireBullets(6.0f, dir, glm::vec3(0.0399999991f, 0.0399999991f, 0.0f));
@@ -4100,10 +4079,10 @@ void Gremlin_FireSuperShotGun ()
 	QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(E(G->self)->enemy.bits ())));
 	dir = qbi::normalize(QV(OFS_RETURN) - E(G->self)->origin);
 	// self.v_angle = vectoangles(dir);
-	QBUILTIN(qb::vectoangles, dir);
+	bi::vectoangles (dir);
 	QSETV3(G->self, fld::v_angle, 373058, QV(OFS_RETURN));
 	// makevectors(self.v_angle);
-	QBUILTIN(qb::makevectors, E(G->self)->v_angle);
+	bi::makevectors (E(G->self)->v_angle);
 	// dir = dir + crandom()* 0.3 *v_right + crandom()* 0.3 *v_up;
 	t0 = qc::crandom() * 0.300000012f;
 	v0 = dir + (t0 * G->v_right);
@@ -4112,7 +4091,7 @@ void Gremlin_FireSuperShotGun ()
 	// dir = normalize(dir);
 	dir = qbi::normalize(dir);
 	// self.v_angle = vectoangles(dir);
-	QBUILTIN(qb::vectoangles, dir);
+	bi::vectoangles (dir);
 	QSETV3(G->self, fld::v_angle, 373075, QV(OFS_RETURN));
 	// EnemyFireBullets(14, dir, '0.14 0.08 0');
 	qc::EnemyFireBullets(14.0f, dir, glm::vec3(0.140000001f, 0.0799999982f, 0.0f));
@@ -4167,10 +4146,10 @@ void Gremlin_FireLightningGun ()
 	QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(E(G->self)->enemy.bits ())));
 	dir = qbi::normalize(QV(OFS_RETURN) - E(G->self)->origin);
 	// self.v_angle = vectoangles(dir);
-	QBUILTIN(qb::vectoangles, dir);
+	bi::vectoangles (dir);
 	QSETV3(G->self, fld::v_angle, 373131, QV(OFS_RETURN));
 	// makevectors(self.v_angle);
-	QBUILTIN(qb::makevectors, E(G->self)->v_angle);
+	bi::makevectors (E(G->self)->v_angle);
 	// dir = dir + crandom()* 0.1 *v_right + crandom()* 0.1 *v_up;
 	t0 = qc::crandom() * 0.100000001f;
 	v0 = dir + (t0 * G->v_right);
@@ -4210,7 +4189,7 @@ void GremlinFireProximityGrenade ()
 	// sound(self, CHAN_WEAPON, "weapons/grenade.wav", 1, ATTN_NORM);
 	qc::sound(G->self.ofs (), G->TRUE_, QSTR(56878, "weapons/grenade.wav"), 1.0f, G->TRUE_);
 	// missile = spawn();
-	missile = QBUILTINI(qb::spawn);
+	missile = bi::spawn ().ofs ();
 	// missile.owner = self;
 	Ent (missile).set (&qfields::owner, G->self);
 	// VR_AI_Tag(missile);
@@ -4233,10 +4212,10 @@ void GremlinFireProximityGrenade ()
 	QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(self->enemy.bits ())));
 	dir = qbi::normalize(QV(OFS_RETURN) - self->origin);
 	// self.v_angle = vectoangles(dir);
-	QBUILTIN(qb::vectoangles, dir);
+	bi::vectoangles (dir);
 	self.set (&qfields::v_angle, QV(OFS_RETURN));
 	// makevectors(self.v_angle);
-	QBUILTIN(qb::makevectors, self->v_angle);
+	bi::makevectors (self->v_angle);
 	// dir = dir + crandom()* 0.1 *v_right + crandom()* 0.1 *v_up;
 	t0 = qc::crandom() * 0.100000001f;
 	v0 = dir + (t0 * G->v_right);
@@ -4254,7 +4233,7 @@ void GremlinFireProximityGrenade ()
 	// missile.avelocity = '100 600 100';
 	Ent (missile).set (&qfields::avelocity, glm::vec3(100.0f, 600.0f, 100.0f));
 	// missile.angles = vectoangles(missile.velocity);
-	QBUILTIN(qb::vectoangles, E(missile)->velocity);
+	bi::vectoangles (E(missile)->velocity);
 	Ent (missile).set (&qfields::angles, QV(OFS_RETURN));
 	// missile.touch = ProximityGrenadeTouch;
 	Ent (missile).set (&qfields::touch, G->ProximityGrenadeTouch);
@@ -4270,11 +4249,11 @@ void GremlinFireProximityGrenade ()
 	// missile.th_die = ProximityGrenadeExplode;
 	Ent (missile).set (&qfields::th_die, G->ProximityGrenadeExplode);
 	// setmodel(missile, "progs/proxbomb.mdl");
-	QBUILTIN(qb::setmodel, missile, QSTR(54216, "progs/proxbomb.mdl"));
+	bi::setmodel (Ent (missile), QSTRS(54216, "progs/proxbomb.mdl"));
 	// setorigin(missile, self.origin);
-	QBUILTIN(qb::setorigin, missile, self->origin);
+	bi::setorigin (Ent (missile), self->origin);
 	// setsize(missile, '-1 -1 -1', '1 1 1');
-	QBUILTIN(qb::setsize, missile, glm::vec3(-1.0f, -1.0f, -1.0f), glm::vec3(1.0f, 1.0f, 1.0f));
+	bi::setsize (Ent (missile), glm::vec3(-1.0f, -1.0f, -1.0f), glm::vec3(1.0f, 1.0f, 1.0f));
 	// };
 }
 
@@ -4473,34 +4452,34 @@ void monster_gremlin ()
 	if (G->deathmatch != 0.0f)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
 	// NumGremlins = NumGremlins + 1;
 	G->NumGremlins = G->NumGremlins + 1.0f;
 	// precache_model("progs/grem.mdl");
-	QBUILTIN(qb::precache_model, QSTR(56451, "progs/grem.mdl"));
+	bi::precache_model (QSTRS(56451, "progs/grem.mdl"));
 	// precache_model("progs/h_grem.mdl");
-	QBUILTIN(qb::precache_model, QSTR(53718, "progs/h_grem.mdl"));
+	bi::precache_model (QSTRS(53718, "progs/h_grem.mdl"));
 	// precache_sound("grem/death.wav");
-	QBUILTIN(qb::precache_sound, QSTR(62194, "grem/death.wav"));
+	bi::precache_sound (QSTRS(62194, "grem/death.wav"));
 	// precache_sound("grem/attack.wav");
-	QBUILTIN(qb::precache_sound, QSTR(62214, "grem/attack.wav"));
+	bi::precache_sound (QSTRS(62214, "grem/attack.wav"));
 	// precache_sound("demon/djump.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55574, "demon/djump.wav"));
+	bi::precache_sound (QSTRS(55574, "demon/djump.wav"));
 	// precache_sound("demon/dhit2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55573, "demon/dhit2.wav"));
+	bi::precache_sound (QSTRS(55573, "demon/dhit2.wav"));
 	// precache_sound("grem/pain1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(62191, "grem/pain1.wav"));
+	bi::precache_sound (QSTRS(62191, "grem/pain1.wav"));
 	// precache_sound("grem/pain2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(62192, "grem/pain2.wav"));
+	bi::precache_sound (QSTRS(62192, "grem/pain2.wav"));
 	// precache_sound("grem/pain3.wav");
-	QBUILTIN(qb::precache_sound, QSTR(62193, "grem/pain3.wav"));
+	bi::precache_sound (QSTRS(62193, "grem/pain3.wav"));
 	// precache_sound("grem/idle.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55944, "grem/idle.wav"));
+	bi::precache_sound (QSTRS(55944, "grem/idle.wav"));
 	// precache_sound("grem/sight1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(53655, "grem/sight1.wav"));
+	bi::precache_sound (QSTRS(53655, "grem/sight1.wav"));
 	// monster_add_to_counter();
 	qc::monster_add_to_counter();
 	// self.solid = SOLID_SLIDEBOX;
@@ -4508,9 +4487,9 @@ void monster_gremlin ()
 	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, "progs/grem.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(56451, "progs/grem.mdl"));
+	bi::setmodel (G->self, QSTRS(56451, "progs/grem.mdl"));
 	// setsize(self, '-12 -12 -18', '12 12 18');
-	QBUILTIN(qb::setsize, G->self, glm::vec3(-12.0f, -12.0f, -18.0f), glm::vec3(12.0f, 12.0f, 18.0f));
+	bi::setsize (G->self, glm::vec3(-12.0f, -12.0f, -18.0f), glm::vec3(12.0f, 12.0f, 18.0f));
 	// self.health = 100;
 	self.set (&qfields::health, 100.0f);
 	// self.max_health = 101;
@@ -4620,7 +4599,7 @@ void Gremlin_Melee (float side)
 	// T_Damage(self.enemy, self, self, ldmg);
 	qc::T_Damage(QI(E(G->self)->enemy.bits ()), G->self.ofs (), G->self.ofs (), ldmg);
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, E(G->self)->angles);
+	bi::makevectors (E(G->self)->angles);
 	// SpawnMeatSpray (self.origin + v_forward*16, side * v_right);
 	v0 = E(G->self)->origin + (G->v_forward * 16.0f);
 	qc::SpawnMeatSpray(v0, side * G->v_right);
@@ -4807,11 +4786,11 @@ s373661:
 	if (done == 0.0f)
 	{
 		// makevectors(ang);
-		QBUILTIN(qb::makevectors, ang);
+		bi::makevectors (ang);
 		// pos = self.origin + (80 * v_forward);
 		pos = E(G->self)->origin + (80.0f * G->v_forward);
 		// entity head = findradius(pos, 35);
-		head = QBUILTINI(qb::findradius, pos, 35.0f);
+		head = bi::findradius (pos, 35.0f).ofs ();
 		// float proceed = 1;
 		proceed = 1.0f;
 		// while(head)
@@ -4835,28 +4814,28 @@ s373661:
 		}
 		// }
 		// traceline(self.origin, pos, FALSE, self);
-		QBUILTIN(qb::traceline, E(G->self)->origin, pos, G->cVR_OffHand, G->self);
+		bi::traceline (E(G->self)->origin, pos, G->cVR_OffHand, G->self);
 		// if(trace_fraction == 1 && (proceed == 1))
 		t3 = proceed == 1.0f;
 		if ((G->trace_fraction == 1.0f) && t3)
 		{
 			// traceline(self.origin, (pos - '40 40 0'), FALSE, self);
-			QBUILTIN(qb::traceline, E(G->self)->origin, pos - glm::vec3(40.0f, 40.0f, 0.0f), G->cVR_OffHand, G->self);
+			bi::traceline (E(G->self)->origin, pos - glm::vec3(40.0f, 40.0f, 0.0f), G->cVR_OffHand, G->self);
 			// if(trace_fraction == 1)
 			if (G->trace_fraction == 1.0f)
 			{
 				// traceline(self.origin, (pos + '40 40 0'), FALSE, self);
-				QBUILTIN(qb::traceline, E(G->self)->origin, pos + glm::vec3(40.0f, 40.0f, 0.0f), G->cVR_OffHand, G->self);
+				bi::traceline (E(G->self)->origin, pos + glm::vec3(40.0f, 40.0f, 0.0f), G->cVR_OffHand, G->self);
 				// if(trace_fraction == 1)
 				if (G->trace_fraction == 1.0f)
 				{
 					// traceline(self.origin, (pos + '0 0 64'), FALSE, self);
-					QBUILTIN(qb::traceline, E(G->self)->origin, pos + glm::vec3(0.0f, 0.0f, 64.0f), G->cVR_OffHand, G->self);
+					bi::traceline (E(G->self)->origin, pos + glm::vec3(0.0f, 0.0f, 64.0f), G->cVR_OffHand, G->self);
 					// if(trace_fraction == 1)
 					if (G->trace_fraction == 1.0f)
 					{
 						// traceline(self.origin, (pos - '0 0 64'), FALSE, self);
-						QBUILTIN(qb::traceline, E(G->self)->origin, pos - glm::vec3(0.0f, 0.0f, 64.0f), G->cVR_OffHand, G->self);
+						bi::traceline (E(G->self)->origin, pos - glm::vec3(0.0f, 0.0f, 64.0f), G->cVR_OffHand, G->self);
 						// if(trace_fraction != 1)
 						if (G->trace_fraction != 1.0f)
 						{
@@ -4881,7 +4860,7 @@ s373661:
 	// NumSpawnGremlins = NumSpawnGremlins + 1;
 	G->NumSpawnGremlins = G->NumSpawnGremlins + 1.0f;
 	// entity grem = spawn();
-	grem = QBUILTINI(qb::spawn);
+	grem = bi::spawn ().ofs ();
 	// SUB_CopyEntity(self, grem);
 	qc::SUB_CopyEntity(G->self.ofs (), grem);
 	// grem.solid = SOLID_SLIDEBOX;
@@ -4889,9 +4868,9 @@ s373661:
 	// grem.movetype = MOVETYPE_STEP;
 	Ent (grem).set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(grem, "progs/grem.mdl");
-	QBUILTIN(qb::setmodel, grem, QSTR(56451, "progs/grem.mdl"));
+	bi::setmodel (Ent (grem), QSTRS(56451, "progs/grem.mdl"));
 	// setsize(grem, '-12 -12 -18', '12 12 18');
-	QBUILTIN(qb::setsize, grem, glm::vec3(-12.0f, -12.0f, -18.0f), glm::vec3(12.0f, 12.0f, 18.0f));
+	bi::setsize (Ent (grem), glm::vec3(-12.0f, -12.0f, -18.0f), glm::vec3(12.0f, 12.0f, 18.0f));
 	// if(self.health < 100)
 	if (E(G->self)->health < 100.0f)
 	{
@@ -4915,7 +4894,7 @@ s373661:
 	// WriteLong(MSG_BROADCAST, total_monsters);
 	qc::WriteLong(G->cVR_OffHand, G->total_monsters);
 	// setorigin(grem, pos);
-	QBUILTIN(qb::setorigin, grem, pos);
+	bi::setorigin (Ent (grem), pos);
 	// entity temp = self;
 	t0 = G->self.ofs ();
 	// self = grem;
@@ -4950,7 +4929,7 @@ void Gremlin_Gorge (float side)
 	// Gremlin_Damage(self.enemy, self, self, ldmg);
 	qc::Gremlin_Damage(QI(E(G->self)->enemy.bits ()), G->self.ofs (), G->self.ofs (), ldmg);
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, E(G->self)->angles);
+	bi::makevectors (E(G->self)->angles);
 	// SpawnMeatSpray(self.origin + v_forward*16, side * v_right);
 	v0 = E(G->self)->origin + (G->v_forward * 16.0f);
 	qc::SpawnMeatSpray(v0, side * G->v_right);
@@ -5004,7 +4983,7 @@ void Gremlin_JumpTouch ()
 		return;
 	}
 	// if(!checkbottom(self))
-	t0 = QBUILTINF(qb::checkbottom, G->self);
+	t0 = bi::checkbottom (G->self);
 	if (!QI(t0))
 	{
 		// if(self.flags & FL_ONGROUND)
@@ -5037,7 +5016,7 @@ void Gremlin_FlipTouch ()
 	const Ent self = game::self ();
 	float t0;
 	// if(!checkbottom(self))
-	t0 = QBUILTINF(qb::checkbottom, G->self);
+	t0 = bi::checkbottom (G->self);
 	if (!QI(t0))
 	{
 		// if(self.flags & FL_ONGROUND)

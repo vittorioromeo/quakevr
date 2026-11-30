@@ -20,17 +20,6 @@ constexpr int targetname = 91;
 } // namespace fld
 namespace qb
 {
-constexpr int sprintf = 65;
-constexpr int error = 9;
-constexpr int remove = 14;
-constexpr int lightstyle = 31;
-constexpr int objerror = 10;
-constexpr int find = 17;
-constexpr int fileexists = 301;
-constexpr int precache_model = 19;
-constexpr int setmodel = 4;
-constexpr int spawn = 13;
-constexpr int setorigin = 3;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -48,6 +37,8 @@ constexpr int light_flame_gas = 1757;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -186,7 +177,7 @@ void ArrayGet_LightStyles (float __indexg)
 			QCPP_RETURNG(g::LightStyles + 25); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 26.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 26.0f));
 	QCPP_RETURNG(g::LightStyles + 25); return;
 }
 
@@ -259,7 +250,7 @@ void ArrayGet_LightStylesHalf (float __indexg)
 			QCPP_RETURNG(g::LightStylesHalf + 12); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 13.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 13.0f));
 	QCPP_RETURNG(g::LightStylesHalf + 12); return;
 }
 
@@ -289,7 +280,7 @@ void dynamiclight ()
 	if (G->coop && t0)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 	}
 	// }
 }
@@ -351,13 +342,13 @@ void MG_target_lightramp_setlight (float style, float frac)
 	{
 		// lightstyle(style, MG_LightFractionToStyle(frac));
 		I(OFS_RETURN) = qc::MG_LightFractionToStyle(frac);
-		QBUILTIN(qb::lightstyle, style, F(OFS_RETURN));
+		bi::lightstyle (style, Str (QI (F(OFS_RETURN))));
 		// }
 		return;
 	}
 	// lightstyle(style, MG_LightFractionToStyleHalf(frac));
 	I(OFS_RETURN) = qc::MG_LightFractionToStyleHalf(frac);
-	QBUILTIN(qb::lightstyle, style, F(OFS_RETURN));
+	bi::lightstyle (style, Str (QI (F(OFS_RETURN))));
 	// }
 }
 
@@ -473,20 +464,20 @@ void MG_target_lightramp_init ()
 	// if(!self.target) objerror("\n\ntarget_lightramp with no target.\n\n");
 	if (QCPP_SNOT(self->target))
 	{
-		QBUILTIN(qb::objerror, QSTR(55435, "\n\ntarget_lightramp with no target.\n\n"));
+		bi::objerror (QSTRS(55435, "\n\ntarget_lightramp with no target.\n\n"));
 	}
 	// if(!self.targetname) objerror("\n\ntarget_lightramp with no targetname.\n\n");
 	if (QCPP_SNOT(self->targetname))
 	{
-		QBUILTIN(qb::objerror, QSTR(55436, "\n\ntarget_lightramp with no targetname.\n\n"));
+		bi::objerror (QSTRS(55436, "\n\ntarget_lightramp with no targetname.\n\n"));
 	}
 	// self.owner = find(world, targetname, self.target);
-	QBUILTIN(qb::find, G->world, fld::targetname, self->target.bits ());
+	bi::find (G->world, fld::targetname, self->target);
 	self.set (&qfields::owner, Ent (I(OFS_RETURN)));
 	// if(!self.owner) objerror("\n\ntarget_lightramp with unmatched target.\n\n");
 	if (!self->owner)
 	{
-		QBUILTIN(qb::objerror, QSTR(55437, "\n\ntarget_lightramp with unmatched target.\n\n"));
+		bi::objerror (QSTRS(55437, "\n\ntarget_lightramp with unmatched target.\n\n"));
 	}
 	// if(self.owner.spawnflags & START_OFF)
 	if ((float)((int)E(self->owner)->spawnflags & (int)G->TRUE_) != 0.0f)
@@ -545,19 +536,19 @@ int VR_MG_FlameModel ()
 	const FnFrame frame (fnum::VR_MG_FlameModel);
 	bool t0;
 	// if(fileexists("progs/flame3.mdl")) { return "progs/flame3.mdl"; }
-	t0 = QBUILTINF(qb::fileexists, QSTR(55438, "progs/flame3.mdl")) != 0.0f;
+	t0 = bi::fileexists (QSTRS(55438, "progs/flame3.mdl")) != 0.0f;
 	if (t0)
 	{
 		return QSTR(55438, "progs/flame3.mdl");
 	}
 	// if(fileexists("owned/mg1/progs/flame3.mdl")) { return "owned/mg1/progs/flame3.mdl"; }
-	t0 = QBUILTINF(qb::fileexists, QSTR(55439, "owned/mg1/progs/flame3.mdl")) != 0.0f;
+	t0 = bi::fileexists (QSTRS(55439, "owned/mg1/progs/flame3.mdl")) != 0.0f;
 	if (t0)
 	{
 		return QSTR(55439, "owned/mg1/progs/flame3.mdl");
 	}
 	// if(fileexists("owned/mg3/progs/flame3.mdl")) { return "owned/mg3/progs/flame3.mdl"; }
-	t0 = QBUILTINF(qb::fileexists, QSTR(55440, "owned/mg3/progs/flame3.mdl")) != 0.0f;
+	t0 = bi::fileexists (QSTRS(55440, "owned/mg3/progs/flame3.mdl")) != 0.0f;
 	if (t0)
 	{
 		return QSTR(55440, "owned/mg3/progs/flame3.mdl");
@@ -581,21 +572,21 @@ void light_flame_gas ()
 	// if(m == "") { remove(self); return; }
 	if (QCPP_SEQ(m, QSTR(53425, "")))
 	{
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		return;
 	}
 	// precache_model (m);
-	QBUILTIN(qb::precache_model, m);
+	bi::precache_model (Str (m));
 	// setmodel (self, m);
-	QBUILTIN(qb::setmodel, G->self, m);
+	bi::setmodel (G->self, Str (m));
 	// self.alpha = 0.6;
 	self.set (&qfields::alpha, 0.600000024f);
 	// entity s = spawn();
-	s = QBUILTINI(qb::spawn);
+	s = bi::spawn ().ofs ();
 	// setorigin(s, self.origin);
-	QBUILTIN(qb::setorigin, s, self->origin);
+	bi::setorigin (Ent (s), self->origin);
 	// setmodel (s, m);
-	QBUILTIN(qb::setmodel, s, m);
+	bi::setmodel (Ent (s), Str (m));
 	// s.alpha = 0.4;
 	Ent (s).set (&qfields::alpha, 0.400000006f);
 	// s.frame = 1;

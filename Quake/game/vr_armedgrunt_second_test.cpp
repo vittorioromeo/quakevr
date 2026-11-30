@@ -20,13 +20,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int ftos = 23;
-constexpr int cvar_set = 49;
-constexpr int makevectors = 2;
-constexpr int traceline = 15;
-constexpr int setorigin = 3;
-constexpr int remove = 14;
-constexpr int sprintf = 65;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -37,6 +30,8 @@ constexpr int VR_AGSN_Frame = 21184;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -111,8 +106,8 @@ void VR_AGSN_Frame ()
 		if (c >= 5.0f)
 		{
 			// cvar_set("vr_agrunt_dual_pickup", ftos(vr_agsn_keep_pickup));
-			QBUILTIN(qb::ftos, G->vr_agsn_keep_pickup);
-			QBUILTIN(qb::cvar_set, QSTR(51271, "vr_agrunt_dual_pickup"), F(OFS_RETURN));
+			bi::ftos (G->vr_agsn_keep_pickup);
+			bi::cvar_set (QSTRS(51271, "vr_agrunt_dual_pickup"), Str (QI (F(OFS_RETURN))));
 			// p.flags = p.flags - (p.flags & (FL_GODMODE | FL_NOTARGET));
 			t0 = E(p)->flags - (float)((int)E(p)->flags & (int)192.0f);
 			Ent (p).set (&qfields::flags, t0);
@@ -121,7 +116,7 @@ void VR_AGSN_Frame ()
 			// vr_agsn_case = 0;
 			G->vr_agsn_case = 0.0f;
 			// cvar_set("vr_agrunt_test", "0");
-			QBUILTIN(qb::cvar_set, QSTR(51441, "vr_agrunt_test"), QSTR(53525, "0"));
+			bi::cvar_set (QSTRS(51441, "vr_agrunt_test"), QSTRS(53525, "0"));
 			// return;
 			return;
 		}
@@ -131,7 +126,7 @@ void VR_AGSN_Frame ()
 			// vr_agsn_keep_pickup = cvar_hget(cvarh_vr_agrunt_dual_pickup);
 			G->vr_agsn_keep_pickup = qbi::cvar_hget(G->cvarh_vr_agrunt_dual_pickup);
 			// cvar_set("vr_agrunt_dual_pickup", "1");
-			QBUILTIN(qb::cvar_set, QSTR(51271, "vr_agrunt_dual_pickup"), QSTR(54853, "1"));
+			bi::cvar_set (QSTRS(51271, "vr_agrunt_dual_pickup"), QSTRS(54853, "1"));
 		}
 		// VR_AGT_ClearWeapons();
 		qc::VR_AGT_ClearWeapons();
@@ -160,15 +155,15 @@ void VR_AGSN_Frame ()
 		// vr_agsn_w = VR_AGT_LyingNear(at);
 		G->vr_agsn_w = Ent (qc::VR_AGT_LyingNear(at));
 		// makevectors(vr_agsn_g.angles);
-		QBUILTIN(qb::makevectors, E(G->vr_agsn_g)->angles);
+		bi::makevectors (E(G->vr_agsn_g)->angles);
 		// vector spot = vr_agsn_g.origin + v_right * VR_AGSN_Dist(c);
 		v0 = E(G->vr_agsn_g)->origin;
 		F(OFS_RETURN) = qc::VR_AGSN_Dist(c);
 		spot = v0 + (G->v_right * F(OFS_RETURN));
 		// traceline(spot, spot - '0 0 64', TRUE, vr_agsn_w);
-		QBUILTIN(qb::traceline, spot, spot - glm::vec3(0.0f, 0.0f, 64.0f), G->TRUE_, G->vr_agsn_w);
+		bi::traceline (spot, spot - glm::vec3(0.0f, 0.0f, 64.0f), G->TRUE_, G->vr_agsn_w);
 		// setorigin(vr_agsn_w, trace_endpos + '0 0 2');
-		QBUILTIN(qb::setorigin, G->vr_agsn_w, G->trace_endpos + glm::vec3(0.0f, 0.0f, 2.0f));
+		bi::setorigin (G->vr_agsn_w, G->trace_endpos + glm::vec3(0.0f, 0.0f, 2.0f));
 		// vr_agsn_w.velocity = '0 0 0';
 		Ent (G->vr_agsn_w).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		// vr_agsn_home = vr_agsn_g.origin;
@@ -214,7 +209,7 @@ void VR_AGSN_Frame ()
 				// vr_agsn_w.classname = "taken"; // (a freed entity keeps its classname: what a pick-up by another does)
 				Ent (G->vr_agsn_w).set (&qfields::classname, game::Str (QSTR(57365, "taken")));
 				// remove(vr_agsn_w); // (taken away by someone else)
-				QBUILTIN(qb::remove, G->vr_agsn_w);
+				bi::remove (G->vr_agsn_w);
 			}
 			// if(c == 4)
 		}
@@ -261,7 +256,7 @@ void VR_AGSN_Frame ()
 			if (c == 2.0f)
 			{
 				// setorigin(g, vr_agsn_home); // (a hunter walks about and would pass the weapon: held where it stands, fire only)
-				QBUILTIN(qb::setorigin, g_, G->vr_agsn_home);
+				bi::setorigin (Ent (g_), G->vr_agsn_home);
 				// g.velocity = '0 0 0';
 				Ent (g_).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 			}
@@ -296,7 +291,7 @@ void VR_AGSN_Frame ()
 				{
 					ternary_77511 = QSTR(57035, "empty");
 				}
-				QBUILTIN(qb::sprintf, QSTR(73695, "second %g: %s weapon %.0f away left: set out %s, pickups %g,..."), c, ternary, t1, ternary_77510, E(g_)->vr_ag_pickups, ternary_77511);
+				bi::sprintf (QSTRS(73695, "second %g: %s weapon %.0f away left: set out %s, pickups %g,..."), c, ternary, t1, ternary_77510, E(g_)->vr_ag_pickups, ternary_77511);
 				t0 = !G->vr_agsn_t0;
 				t1 = QI(F(OFS_RETURN));
 				if (QI(t0))
@@ -341,7 +336,7 @@ void VR_AGSN_Frame ()
 				ternary_77513 = QSTR(73699, "in a fight");
 			}
 			F(OFS_RETURN) = qc::VR_AGSN_Dist(c);
-			QBUILTIN(qb::sprintf, QSTR(73698, "second %g: %s, %.0f away: took it up, the trip (downtime, no..."), c, ternary_77513, F(OFS_RETURN), trip, E(E(g_)->vr_ag_prop2)->netname.bits ());
+			bi::sprintf (QSTRS(73698, "second %g: %s, %.0f away: took it up, the trip (downtime, no..."), c, ternary_77513, F(OFS_RETURN), trip, E(E(g_)->vr_ag_prop2)->netname.bits ());
 			// g.vr_ag_pickups == 1 && (c == 0 || trip < cvar_hget(cvarh_vr_agrunt_second_combat_time) + VR_AG_SECOND_TAKE + 0.5));
 			t0 = E(g_)->vr_ag_pickups == 1.0f;
 			t1 = QI(F(OFS_RETURN));
@@ -364,7 +359,7 @@ void VR_AGSN_Frame ()
 		{
 			// VR_AGT_Check(sprintf("second %g: %.0f away: not taken in time", c, VR_AGSN_Dist(c)), FALSE);
 			F(OFS_RETURN) = qc::VR_AGSN_Dist(c);
-			F(OFS_PARM0) = QBUILTINF(qb::sprintf, QSTR(73700, "second %g: %.0f away: not taken in time"), c, F(OFS_RETURN));
+			F(OFS_PARM0) = bi::sprintf (QSTRS(73700, "second %g: %.0f away: not taken in time"), c, F(OFS_RETURN)).bits ();
 			F(OFS_PARM1) = G->cVR_OffHand;
 			QCPP_CALL(737178, 2, qct::VR_AGT_Check);
 			// VR_AGT_Remove(g);
@@ -402,7 +397,7 @@ void VR_AGSN_Frame ()
 		{
 			ternary_77515 = QSTR(58773, "cleared");
 		}
-		QBUILTIN(qb::sprintf, QSTR(73701, "second 4: weapon taken away on the way: gave up (pickups %g,..."), E(g_)->vr_ag_pickups, ternary_77514, ternary_77515);
+		bi::sprintf (QSTRS(73701, "second 4: weapon taken away on the way: gave up (pickups %g,..."), E(g_)->vr_ag_pickups, ternary_77514, ternary_77515);
 		// g.vr_ag_pickups == 0 && !g.vr_ag_prop2 && !g.vr_ag_seek);
 		t0 = E(g_)->vr_ag_pickups == 0.0f;
 		t1 = QI(F(OFS_RETURN));

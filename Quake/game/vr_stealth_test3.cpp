@@ -19,13 +19,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int portal_ai_gateinfo = 325;
-constexpr int portal_ai_gate = 334;
-constexpr int cvar_set = 49;
-constexpr int sprintf = 65;
-constexpr int portal_ai_map = 323;
-constexpr int setorigin = 3;
-constexpr int bprint = 21;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -39,6 +32,7 @@ constexpr int VR_STT3_Frame = 2179;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -76,7 +70,7 @@ float VR_STT3_Gate (glm::vec3 mid)
 	float n, g_;
 	bool t0;
 	// float n = portal_ai_gateinfo(0, 0);
-	n = QBUILTINF(qb::portal_ai_gateinfo, 0.0f, 0.0f);
+	n = bi::portal_ai_gateinfo (0.0f, 0.0f);
 	// for(float g = 1; g <= n; g++)
 	g_ = 1.0f;
 	for (;;)
@@ -84,7 +78,7 @@ float VR_STT3_Gate (glm::vec3 mid)
 		frame.loop ();
 		if (!(g_ <= n)) break;
 		// if(vlen(portal_ai_gate(g, 0, VEC_ORIGIN) - mid) < 8)
-		t0 = qbi::vlen(QBUILTINV(qb::portal_ai_gate, g_, 0.0f, G->VEC_ORIGIN_) - mid) < 8.0f;
+		t0 = qbi::vlen(bi::portal_ai_gate (g_, 0.0f, G->VEC_ORIGIN_) - mid) < 8.0f;
 		if (t0)
 		{
 			// return g;
@@ -104,9 +98,9 @@ void VR_STT3_End ()
 	const FnFrame frame (fnum::VR_STT3_End);
 	float t0;
 	// cvar_set("vr_stealth_gates", "1");
-	QBUILTIN(qb::cvar_set, QSTR(53214, "vr_stealth_gates"), QSTR(54853, "1"));
+	bi::cvar_set (QSTRS(53214, "vr_stealth_gates"), QSTRS(54853, "1"));
 	// cvar_set("vr_ai_enhanced", "1");
-	QBUILTIN(qb::cvar_set, QSTR(51540, "vr_ai_enhanced"), QSTR(54853, "1"));
+	bi::cvar_set (QSTRS(51540, "vr_ai_enhanced"), QSTRS(54853, "1"));
 	// stt2_p.flags = stt2_p.flags - (stt2_p.flags & FL_NOTARGET);
 	t0 = E(G->stt2_p)->flags - (float)((int)E(G->stt2_p)->flags & (int)G->VR_HANDGUARD_MAIN_);
 	Ent (G->stt2_p).set (&qfields::flags, t0);
@@ -188,7 +182,7 @@ float VR_STT3_Walk (int m, int xName, float t)
 	// home_z = 0;
 	home.z = 0.0f;
 	// VR_STT2_Report(sprintf("%s_walk", xName), stt3_near < 96 && !stt3_hostile,
-	QBUILTIN(qb::sprintf, QSTR(56085, "%s_walk"), xName);
+	bi::sprintf (QSTRS(56085, "%s_walk"), xName);
 	t1 = F(OFS_RETURN);
 	t0 = (G->stt3_near < 96.0f) && (!G->stt3_hostile);
 	// sprintf("in U came within %.0f of the spot (96)%s", stt3_near, stt3_hostile ? "; went hostile" : ""));
@@ -200,10 +194,10 @@ float VR_STT3_Walk (int m, int xName, float t)
 	{
 		ternary = QSTR(53425, "");
 	}
-	QBUILTIN(qb::sprintf, QSTR(56086, "in U came within %.0f of the spot (96)%s"), G->stt3_near, ternary);
+	bi::sprintf (QSTRS(56086, "in U came within %.0f of the spot (96)%s"), G->stt3_near, ternary);
 	qc::VR_STT2_Report(QI(t1), t0, QI(F(OFS_RETURN)));
 	// VR_STT2_Report(sprintf("%s_back", xName), stt3_cross == 2 && r == 1 && vlen(home) < 48 && m.stl_state == STL_IDLE,
-	QBUILTIN(qb::sprintf, QSTR(56088, "%s_back"), xName);
+	bi::sprintf (QSTRS(56088, "%s_back"), xName);
 	t1 = F(OFS_RETURN);
 	t4 = r == 1.0f;
 	t0 = (G->stt3_cross == 2.0f) && t4;
@@ -214,7 +208,7 @@ float VR_STT3_Walk (int m, int xName, float t)
 	t0 = (t0 && t4) && E(m)->stl_state == G->cVR_OffHand;
 	// vlen(home), m.stl_state, t));
 	F(OFS_RETURN) = qbi::vlen(home);
-	QBUILTIN(qb::sprintf, QSTR(56089, "%g crossings (2), back in room %g (1), %.0f from its post (4..."), G->stt3_cross, r, F(OFS_RETURN), E(m)->stl_state, t);
+	bi::sprintf (QSTRS(56089, "%g crossings (2), back in room %g (1), %.0f from its post (4..."), G->stt3_cross, r, F(OFS_RETURN), E(m)->stl_state, t);
 	qc::VR_STT2_Report(QI(t1), t0, QI(F(OFS_RETURN)));
 	// return TRUE;
 	return G->TRUE_;
@@ -250,7 +244,7 @@ void VR_STT3_Frame ()
 		if (t0 || t1)
 		{
 			// stt3_gate, p.origin));
-			QBUILTIN(qb::sprintf, QSTR(56094, "SKIP: not on vrteleporters in room U (gate %g, at %v), or te..."), G->stt3_gate, E(p)->origin);
+			bi::sprintf (QSTRS(56094, "SKIP: not on vrteleporters in room U (gate %g, at %v), or te..."), G->stt3_gate, E(p)->origin);
 			qc::VR_STT2_Report(QSTR(56093, "gates"), G->cVR_OffHand, QI(F(OFS_RETURN)));
 			// VR_STT3_End();
 			qc::VR_STT3_End();
@@ -260,11 +254,11 @@ void VR_STT3_Frame ()
 		// p.flags = p.flags | FL_NOTARGET;
 		Ent (p).set (&qfields::flags, (float)((int)E(p)->flags | (int)G->VR_HANDGUARD_MAIN_));
 		// cvar_set("vr_stealth_light_force", "128");
-		QBUILTIN(qb::cvar_set, QSTR(53221, "vr_stealth_light_force"), QSTR(56062, "128"));
+		bi::cvar_set (QSTRS(53221, "vr_stealth_light_force"), QSTRS(56062, "128"));
 		// cvar_set("vr_stealth_gates", "1");
-		QBUILTIN(qb::cvar_set, QSTR(53214, "vr_stealth_gates"), QSTR(54853, "1"));
+		bi::cvar_set (QSTRS(53214, "vr_stealth_gates"), QSTRS(54853, "1"));
 		// cvar_set("vr_ai_enhanced", "1");
-		QBUILTIN(qb::cvar_set, QSTR(51540, "vr_ai_enhanced"), QSTR(54853, "1"));
+		bi::cvar_set (QSTRS(51540, "vr_ai_enhanced"), QSTRS(54853, "1"));
 		// stt3_spot = p.origin;
 		G->stt3_spot = E(p)->origin;
 		// stt3_post = '-1280 450 24';
@@ -323,13 +317,13 @@ void VR_STT3_Frame ()
 		if (G->stt2_step == 113.0f)
 		{
 			// cvar_set("vr_ai_enhanced", "0");
-			QBUILTIN(qb::cvar_set, QSTR(51540, "vr_ai_enhanced"), QSTR(53525, "0"));
+			bi::cvar_set (QSTRS(51540, "vr_ai_enhanced"), QSTRS(53525, "0"));
 		}
 		// if(stt2_step == 111)
 		if (G->stt2_step == 111.0f)
 		{
 			// stt3_image = portal_ai_map(stt3_gate, stt3_spot, FALSE);
-			G->stt3_image = QBUILTINV(qb::portal_ai_map, G->stt3_gate, G->stt3_spot, G->cVR_OffHand);
+			G->stt3_image = bi::portal_ai_map (G->stt3_gate, G->stt3_spot, G->cVR_OffHand);
 			// VR_Stealth_Noise(stt3_spot, 600, world, STL_N_PROP);
 			qc::VR_Stealth_Noise(G->stt3_spot, 600.0f, G->world.ofs (), G->VR_ATT_DAGGER_);
 			// else
@@ -337,7 +331,7 @@ void VR_STT3_Frame ()
 		}
 		else
 		{
-			G->stt3_image = QBUILTINV(qb::portal_ai_map, G->stt3_gate, G->stt3_spot, G->cVR_OffHand);
+			G->stt3_image = bi::portal_ai_map (G->stt3_gate, G->stt3_spot, G->cVR_OffHand);
 			// p.flags = p.flags - (p.flags & FL_NOTARGET);
 			t0 = E(p)->flags - (float)((int)E(p)->flags & (int)G->VR_HANDGUARD_MAIN_);
 			Ent (p).set (&qfields::flags, t0);
@@ -377,7 +371,7 @@ void VR_STT3_Frame ()
 			// miss_z = 0;
 			miss.z = 0.0f;
 			// VR_STT2_Report(sprintf("%s_point", name), m.stl_state == STL_ALERT && vlen(miss) < 40 && m.stl_via == stt3_gate,
-			QBUILTIN(qb::sprintf, QSTR(56106, "%s_point"), name);
+			bi::sprintf (QSTRS(56106, "%s_point"), name);
 			t0 = E(m)->stl_state == G->TRUE_;
 			t1 = F(OFS_RETURN);
 			if (QI(t0))
@@ -387,7 +381,7 @@ void VR_STT3_Frame ()
 			t0 = (t0 && t3) && E(m)->stl_via == G->stt3_gate;
 			// m.stl_point, stt3_image, vlen(miss), m.stl_via, stt3_gate));
 			F(OFS_RETURN) = qbi::vlen(miss);
-			QBUILTIN(qb::sprintf, QSTR(56107, "state %g after %.1f s, at %v (the image %v: %.0f off, 40), v..."), E(m)->stl_state, t, E(m)->stl_point, G->stt3_image, F(OFS_RETURN), E(m)->stl_via, G->stt3_gate);
+			bi::sprintf (QSTRS(56107, "state %g after %.1f s, at %v (the image %v: %.0f off, 40), v..."), E(m)->stl_state, t, E(m)->stl_point, G->stt3_image, F(OFS_RETURN), E(m)->stl_via, G->stt3_gate);
 			qc::VR_STT2_Report(QI(t1), t0, QI(F(OFS_RETURN)));
 			// if(m.stl_state != STL_ALERT)
 			if (E(m)->stl_state != G->TRUE_)
@@ -416,11 +410,11 @@ void VR_STT3_Frame ()
 			if (G->stt2_step == 111.0f)
 			{
 				// setorigin(m, stt3_post);
-				QBUILTIN(qb::setorigin, m, G->stt3_post);
+				bi::setorigin (Ent (m), G->stt3_post);
 				// VR_STT2_Calm(m, 270);
 				qc::VR_STT2_Calm(m, 270.0f);
 				// cvar_set("vr_stealth_gates", "0");
-				QBUILTIN(qb::cvar_set, QSTR(53214, "vr_stealth_gates"), QSTR(53525, "0"));
+				bi::cvar_set (QSTRS(53214, "vr_stealth_gates"), QSTRS(53525, "0"));
 				// VR_Stealth_Noise(stt3_spot, 600, world, STL_N_PROP);
 				qc::VR_Stealth_Noise(G->stt3_spot, 600.0f, G->world.ofs (), G->VR_ATT_DAGGER_);
 				// VR_STT2_Stage(4);
@@ -440,10 +434,10 @@ void VR_STT3_Frame ()
 			// VR_STT2_Report("gate_noise_off", m.stl_state == STL_IDLE && m.stl_heard == 0,
 			t0 = E(m)->stl_state == G->cVR_OffHand && E(m)->stl_heard == 0.0f;
 			// sprintf("vr_stealth_gates 0: state %g, heard at %.1f (0)", m.stl_state, m.stl_heard));
-			QBUILTIN(qb::sprintf, QSTR(56109, "vr_stealth_gates 0: state %g, heard at %.1f (0)"), E(m)->stl_state, E(m)->stl_heard);
+			bi::sprintf (QSTRS(56109, "vr_stealth_gates 0: state %g, heard at %.1f (0)"), E(m)->stl_state, E(m)->stl_heard);
 			qc::VR_STT2_Report(QSTR(56108, "gate_noise_off"), t0, QI(F(OFS_RETURN)));
 			// cvar_set("vr_stealth_gates", "1");
-			QBUILTIN(qb::cvar_set, QSTR(53214, "vr_stealth_gates"), QSTR(54853, "1"));
+			bi::cvar_set (QSTRS(53214, "vr_stealth_gates"), QSTRS(54853, "1"));
 			// stt2_w = vlen(stt3_image - (m.origin + m.view_ofs));
 			G->stt2_w = qbi::vlen(G->stt3_image - (E(m)->origin + E(m)->view_ofs));
 			// VR_Stealth_Noise(stt3_spot, stt2_w * 0.85, world, STL_N_PROP);
@@ -465,7 +459,7 @@ void VR_STT3_Frame ()
 			}
 			t0 = t0 && t1;
 			// stt2_w * 0.85, stt2_w, m.stl_state, m.stl_heard));
-			QBUILTIN(qb::sprintf, QSTR(56111, "a knock reaching %.0f of the %.0f units through the gate: st..."), G->stt2_w * 0.850000024f, G->stt2_w, E(m)->stl_state, E(m)->stl_heard);
+			bi::sprintf (QSTRS(56111, "a knock reaching %.0f of the %.0f units through the gate: st..."), G->stt2_w * 0.850000024f, G->stt2_w, E(m)->stl_state, E(m)->stl_heard);
 			qc::VR_STT2_Report(QSTR(56110, "gate_noise_reach"), t0, QI(F(OFS_RETURN)));
 			// VR_STT3_Next(112);
 			qc::VR_STT3_Next(112.0f);
@@ -505,16 +499,16 @@ void VR_STT3_Frame ()
 			}
 			t0 = G->stt2_v && t0;
 			// m.enemy.classname, m.origin));
-			QBUILTIN(qb::sprintf, QSTR(56113, "saw him %g, in U after %.1f s (25), state %g, enemy %s, at %..."), G->stt2_v, t, E(m)->stl_state, E(E(m)->enemy)->classname.bits (), E(m)->origin);
+			bi::sprintf (QSTRS(56113, "saw him %g, in U after %.1f s (25), state %g, enemy %s, at %..."), G->stt2_v, t, E(m)->stl_state, E(E(m)->enemy)->classname.bits (), E(m)->origin);
 			qc::VR_STT2_Report(QSTR(56112, "gate_dog"), t0, QI(F(OFS_RETURN)));
 			// p.flags = p.flags | FL_NOTARGET;
 			Ent (p).set (&qfields::flags, (float)((int)E(p)->flags | (int)G->VR_HANDGUARD_MAIN_));
 			// setorigin(m, stt3_post);
-			QBUILTIN(qb::setorigin, m, G->stt3_post);
+			bi::setorigin (Ent (m), G->stt3_post);
 			// VR_STT2_Calm(m, 90);
 			qc::VR_STT2_Calm(m, 90.0f);
 			// cvar_set("vr_stealth_gates", "0");
-			QBUILTIN(qb::cvar_set, QSTR(53214, "vr_stealth_gates"), QSTR(53525, "0"));
+			bi::cvar_set (QSTRS(53214, "vr_stealth_gates"), QSTRS(53525, "0"));
 			// VR_STT2_Stage(3);
 			qc::VR_STT2_Stage(3.0f);
 			// return;
@@ -558,10 +552,10 @@ void VR_STT3_Frame ()
 			// m.enemy.classname, VR_STT3_Room(m.origin)));
 			t1 = E(m)->enemy.bits ();
 			F(OFS_RETURN) = qc::VR_STT3_Room(E(m)->origin);
-			QBUILTIN(qb::sprintf, QSTR(56115, "vr_stealth_gates 0: meter %.2f, state %g, enemy %s, in room ..."), E(m)->stl_meter, E(m)->stl_state, E(QI(t1))->classname.bits (), F(OFS_RETURN));
+			bi::sprintf (QSTRS(56115, "vr_stealth_gates 0: meter %.2f, state %g, enemy %s, in room ..."), E(m)->stl_meter, E(m)->stl_state, E(QI(t1))->classname.bits (), F(OFS_RETURN));
 			qc::VR_STT2_Report(QSTR(56114, "gate_dog_off"), t0, QI(F(OFS_RETURN)));
 			// cvar_set("vr_stealth_gates", "1");
-			QBUILTIN(qb::cvar_set, QSTR(53214, "vr_stealth_gates"), QSTR(54853, "1"));
+			bi::cvar_set (QSTRS(53214, "vr_stealth_gates"), QSTRS(54853, "1"));
 			// VR_STT3_Next(113);
 			qc::VR_STT3_Next(113.0f);
 		}
@@ -604,10 +598,10 @@ void VR_STT3_Frame ()
 		// "(player) after %.1f s", m.enemy.classname, m.vr_ai_gate, VR_STT3_Room(m.origin), stt2_m2.enemy.classname, t));
 		t1 = E(m)->enemy.bits ();
 		F(OFS_RETURN) = qc::VR_STT3_Room(E(m)->origin);
-		QBUILTIN(qb::sprintf, QSTR(56117, "vr_ai_enhanced 0: the dog's enemy %s (none), gate %g, room %..."), E(QI(t1))->classname.bits (), E(m)->vr_ai_gate, F(OFS_RETURN), E(E(G->stt2_m2)->enemy)->classname.bits (), t);
+		bi::sprintf (QSTRS(56117, "vr_ai_enhanced 0: the dog's enemy %s (none), gate %g, room %..."), E(QI(t1))->classname.bits (), E(m)->vr_ai_gate, F(OFS_RETURN), E(E(G->stt2_m2)->enemy)->classname.bits (), t);
 		qc::VR_STT2_Report(QSTR(56116, "gate_quake_ai"), t0, QI(F(OFS_RETURN)));
 		// bprint(sprintf("stealthtest: gates done, %g failed\n", stt2_fails));
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(56118, "stealthtest: gates done, %g failed\n"), G->stt2_fails));
+		bi::bprint (bi::sprintf (QSTRS(56118, "stealthtest: gates done, %g failed\n"), G->stt2_fails));
 		// VR_STT3_End();
 		qc::VR_STT3_End();
 	}

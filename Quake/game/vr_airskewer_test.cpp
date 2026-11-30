@@ -23,13 +23,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int spawn = 13;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
-constexpr int setorigin = 3;
-constexpr int sprintf = 65;
-constexpr int localcmd = 39;
-constexpr int remove = 14;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -40,6 +33,7 @@ constexpr int VR_AS_Frame = 4415;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -87,11 +81,11 @@ int VR_AS_Gib (int p, glm::vec3 xAt, float xThrown)
 	int g_, t0;
 	glm::vec3 v0;
 	// entity g = spawn();
-	g_ = QBUILTINI(qb::spawn);
+	g_ = bi::spawn ().ofs ();
 	// setmodel(g, "progs/gib1.mdl");
-	QBUILTIN(qb::setmodel, g_, QSTR(53702, "progs/gib1.mdl"));
+	bi::setmodel (Ent (g_), QSTRS(53702, "progs/gib1.mdl"));
 	// setsize(g, '0 0 0', '0 0 0');
-	QBUILTIN(qb::setsize, g_, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+	bi::setsize (Ent (g_), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// g.think = SUB_Remove;
 	Ent (g_).set (&qfields::think, G->SUB_Remove);
 	// g.nextthink = time + 10;
@@ -101,7 +95,7 @@ int VR_AS_Gib (int p, glm::vec3 xAt, float xThrown)
 	// VR_Gib_MakeDestroyable(g, 1);
 	qc::VR_Gib_MakeDestroyable(g_, 1.0f);
 	// setorigin(g, xAt - (g.mins + g.maxs) * 0.5);
-	QBUILTIN(qb::setorigin, g_, xAt - ((E(g_)->mins + E(g_)->maxs) * 0.5f));
+	bi::setorigin (Ent (g_), xAt - ((E(g_)->mins + E(g_)->maxs) * 0.5f));
 	// g.movetype = MOVETYPE_NONE;
 	Ent (g_).set (&qfields::movetype, 0.0f);
 	// if(xThrown)
@@ -128,7 +122,7 @@ int VR_AS_Gib (int p, glm::vec3 xAt, float xThrown)
 		}
 		gs = ternary;
 		// setorigin(g, g.origin - '0 0 1' * VR_AS_RISE);
-		QBUILTIN(qb::setorigin, g_, E(g_)->origin - glm::vec3(0.0f, 0.0f, 20.0f));
+		bi::setorigin (Ent (g_), E(g_)->origin - glm::vec3(0.0f, 0.0f, 20.0f));
 		// g.velocity = '0 0 1' * sqrt(2 * cvar_hget(cvarh_sv_gravity) * gs * VR_AS_RISE);
 		t0 = QI(2.0f * qbi::cvar_hget(G->cvarh_sv_gravity));
 		v0 = glm::vec3(0.0f, 0.0f, 1.0f) * qbi::sqrt((QF(t0) * gs) * G->VR_MELEE_JUMP_);
@@ -184,7 +178,7 @@ void VR_AS_Frame ()
 	if (G->vr_et_s == 1.0f)
 	{
 		// localcmd(sprintf("vr_mock_hand_glide 0\nvr_mock_hand_to main %v\n", vr_as_rest));
-		QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(59421, "vr_mock_hand_glide 0\nvr_mock_hand_to main %v\n"), G->vr_as_rest));
+		bi::localcmd (bi::sprintf (QSTRS(59421, "vr_mock_hand_glide 0\nvr_mock_hand_to main %v\n"), G->vr_as_rest));
 		// b.mh_far = '0 0 0';
 		Ent (b).set (&qfields::mh_far, glm::vec3(0.0f, 0.0f, 0.0f));
 		// VR_ET_To(2);
@@ -273,7 +267,7 @@ void VR_AS_Frame ()
 		}
 		G->vr_as_glide = qbi::vlen(move) / (speed * cm);
 		// localcmd(sprintf("vr_mock_hand_glide %g\nvr_mock_hand_to main %v\n", vr_as_glide, VRGetHandPos(cVR_MainHand) + move));
-		QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(59144, "vr_mock_hand_glide %g\nvr_mock_hand_to main %v\n"), G->vr_as_glide, ((self->handpos * 1.0f) + (self->offhandpos * 0.0f)) + move));
+		bi::localcmd (bi::sprintf (QSTRS(59144, "vr_mock_hand_glide %g\nvr_mock_hand_to main %v\n"), G->vr_as_glide, ((self->handpos * 1.0f) + (self->offhandpos * 0.0f)) + move));
 		// VR_ET_To(4);
 		qc::VR_ET_To(4.0f);
 		// };
@@ -333,7 +327,7 @@ void VR_AS_Frame ()
 		{
 			ternary_77524 = QSTR(60418, "not on it");
 		}
-		QBUILTIN(qb::sprintf, QSTR(60416, "case %g, %s (%.2f s; his throw %g): %s"), G->vr_as_case, what, G->vr_as_glide, G->vr_as_owned, ternary_77524);
+		bi::sprintf (QSTRS(60416, "case %g, %s (%.2f s; his throw %g): %s"), G->vr_as_case, what, G->vr_as_glide, G->vr_as_owned, ternary_77524);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// vr_as_owned = 0;
 		G->vr_as_owned = 0.0f;
@@ -347,7 +341,7 @@ void VR_AS_Frame ()
 		if (QCPP_SNE(E(g_)->model, G->string_null) || E(g_)->vr_gib)
 		{
 			// remove(g);
-			QBUILTIN(qb::remove, g_);
+			bi::remove (Ent (g_));
 		}
 		// vr_as_g = world;
 		G->vr_as_g = G->world;
@@ -370,7 +364,7 @@ void VR_AS_Frame ()
 	if (G->vr_et_s == 5.0f)
 	{
 		// localcmd("vr_mock_hand_glide 0\n");
-		QBUILTIN(qb::localcmd, QSTR(59417, "vr_mock_hand_glide 0\n"));
+		bi::localcmd (QSTRS(59417, "vr_mock_hand_glide 0\n"));
 		// VR_Test_Verdict();
 		qc::VR_Test_Verdict();
 		// vr_et_on = 0;

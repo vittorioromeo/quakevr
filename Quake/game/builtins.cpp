@@ -15,9 +15,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int ragdollgrab = 155;
-constexpr int ragdollguard = 167;
-constexpr int ragdollstagger = 169;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -29,6 +26,8 @@ constexpr int ragdollaim = 168;
 constexpr int ragdollpace = 171;
 } // namespace fnum
 using game::FnFrame;
+namespace bi = game::bi;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -39,7 +38,7 @@ float ragdolltug (int e, int player, float hand, float what, glm::vec3 grip, flo
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ragdolltug);
-	return QBUILTINF(qb::ragdollgrab, e, player, hand, what + 1.0f, grip, strength, force);
+	return bi::ragdollgrab (Ent (e), Ent (player), hand, what + 1.0f, grip, strength, force);
 }
 
 // builtins.qc:463
@@ -47,7 +46,7 @@ float ragdollgrabreach (int e, int player, float hand, glm::vec3 target, float r
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ragdollgrabreach);
-	return QBUILTINF(qb::ragdollgrab, e, player, hand, -1.0f, target, reach, avoidPart, aim);
+	return bi::ragdollgrab (Ent (e), Ent (player), hand, -1.0f, target, reach, avoidPart, aim);
 }
 
 // builtins.qc:468
@@ -55,7 +54,7 @@ float ragdollthrow (int e, int player, glm::vec3 vel)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ragdollthrow);
-	return QBUILTINF(qb::ragdollgrab, e, player, 0.0f, -2.0f, vel, 0.0f, 0.0f);
+	return bi::ragdollgrab (Ent (e), Ent (player), 0.0f, -2.0f, vel, 0.0f, 0.0f);
 }
 
 // builtins.qc:529
@@ -63,7 +62,7 @@ float ragdollaim (int e, glm::vec3 at, float hold, glm::vec3 grip, float strengt
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ragdollaim);
-	return QBUILTINF(qb::ragdollguard, e, at, hold, grip, strength, barrel, look);
+	return bi::ragdollguard (Ent (e), at, hold, grip, strength, barrel, look);
 }
 
 // builtins.qc:543
@@ -71,7 +70,7 @@ float ragdollpace (int e, float stagger, float rise)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ragdollpace);
-	return QBUILTINF(qb::ragdollstagger, e, glm::vec3(0.0f, 0.0f, 0.0f), stagger, rise, 0.0f, 0.0f, 4.0f);
+	return bi::ragdollstagger (Ent (e), glm::vec3(0.0f, 0.0f, 0.0f), stagger, rise, 0.0f, 0.0f, 4.0f);
 }
 } // namespace qc
 

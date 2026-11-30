@@ -19,7 +19,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int spawn = 13;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -37,6 +36,7 @@ constexpr int qcconv_bench_keep = 1530;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -222,7 +222,7 @@ float qcconv_fuse_check (float n)
 	if (!G->qcconv_bench_ent)
 	{
 		// qcconv_bench_ent = spawn();
-		G->qcconv_bench_ent = Ent (QBUILTINI(qb::spawn));
+		G->qcconv_bench_ent = Ent (bi::spawn ().ofs ());
 	}
 	// e = qcconv_bench_ent;
 	e = G->qcconv_bench_ent.ofs ();

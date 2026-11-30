@@ -21,11 +21,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int isragdoll = 149;
-constexpr int atan2 = 64;
-constexpr int sprintf = 65;
-constexpr int traceline = 15;
-constexpr int makevectors = 2;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -36,6 +31,7 @@ constexpr int VR_AG_RagFire = 20314;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -127,7 +123,7 @@ void VR_AG_RagFire (int g_, int p)
 	t0 = QI(QF(t0) || t12);
 	if (!t0)
 	{
-		t12 = !QBUILTINF(qb::isragdoll, g_);
+		t12 = !bi::isragdoll (Ent (g_));
 	}
 	t0 = QI(QF(t0) || t12);
 	t0 = QI(QF(t0) || E(g_)->vr_kd_rise);
@@ -265,7 +261,7 @@ void VR_AG_RagFire (int g_, int p)
 	// float c = fw * to;
 	c = qdot(fw, to);
 	// float ang = atan2(vlen(to - fw * c), c) * 57.29578;
-	ang = QBUILTINF(qb::atan2, qbi::vlen(to - (fw * c)), c) * 57.2957802f;
+	ang = bi::atan2 (qbi::vlen(to - (fw * c)), c) * 57.2957802f;
 	// vr_ag_rf_ang = ang;
 	G->vr_ag_rf_ang = ang;
 	// vr_ag_rf_ang_at = time;
@@ -293,7 +289,7 @@ void VR_AG_RagFire (int g_, int p)
 			{
 				ternary_77531 = QSTR(71964, "not driven");
 			}
-			qc::VR_AG_Log(QI(QBUILTINF(qb::sprintf, QSTR(71963, "ragfire: %s pointing %.0f deg off its target (arm reach %s),..."), E(p)->netname.bits (), ang, ternary_77531, E(p)->origin, m, fw)));
+			qc::VR_AG_Log(QI(bi::sprintf (QSTRS(71963, "ragfire: %s pointing %.0f deg off its target (arm reach %s),..."), E(p)->netname.bits (), ang, ternary_77531, E(p)->origin, m, fw).bits ()));
 		}
 		// g.vr_ag_rf_next = time + 0.25; // (looked at again soon: its arm swinging round)
 		Ent (g_).set (&qfields::vr_ag_rf_next, G->time + 0.25f);
@@ -303,7 +299,7 @@ void VR_AG_RagFire (int g_, int p)
 	// vr_ag_rf_asked = vr_ag_rf_asked + 1;
 	G->vr_ag_rf_asked = G->vr_ag_rf_asked + 1.0f;
 	// traceline(p.origin, m, TRUE, g);
-	QBUILTIN(qb::traceline, E(p)->origin, m, G->TRUE_, g_);
+	bi::traceline (E(p)->origin, m, G->TRUE_, Ent (g_));
 	// float blocked = (trace_fraction < 1 || trace_startsolid);
 	blocked = (G->trace_fraction < 1.0f) || G->trace_startsolid;
 	// float steer = max(0, cvar_hget(cvarh_vr_agrunt_ragfire_steer));
@@ -339,7 +335,7 @@ void VR_AG_RagFire (int g_, int p)
 	{
 		// traceline(m, m + dir * vlen(at - m), FALSE, g);
 		v0 = dir * qbi::vlen(at - m);
-		QBUILTIN(qb::traceline, m, m + v0, G->cVR_OffHand, g_);
+		bi::traceline (m, m + v0, G->cVR_OffHand, Ent (g_));
 		// blocked = (trace_fraction < 1 && trace_ent != t);
 		blocked = (G->trace_fraction < 1.0f) && (G->trace_ent.ofs () != t);
 	}
@@ -368,7 +364,7 @@ void VR_AG_RagFire (int g_, int p)
 		t0 = QI(qc::crandom() * err);
 		a.y = a.y + QF(t0);
 		// makevectors(a);
-		QBUILTIN(qb::makevectors, a);
+		bi::makevectors (a);
 		// dir = v_forward;
 		dir = G->v_forward;
 	}
@@ -415,7 +411,7 @@ void VR_AG_RagFire (int g_, int p)
 			ternary_77548 = ternary_77549;
 		}
 		F(OFS_RETURN) = qbi::min_(ang, steer);
-		qc::VR_AG_Log(QI(QBUILTINF(qb::sprintf, QSTR(71965, "ragfire: %s fired as a ragdoll (%s), its gun %.1f deg off %s..."), E(p)->netname.bits (), ternary_77548, ang, E(t)->classname.bits (), F(OFS_RETURN))));
+		qc::VR_AG_Log(QI(bi::sprintf (QSTRS(71965, "ragfire: %s fired as a ragdoll (%s), its gun %.1f deg off %s..."), E(p)->netname.bits (), ternary_77548, ang, E(t)->classname.bits (), F(OFS_RETURN)).bits ()));
 	}
 	// };
 }

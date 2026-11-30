@@ -24,14 +24,6 @@ constexpr int origin_z = 12;
 } // namespace fld
 namespace qb
 {
-constexpr int checkbottom = 35;
-constexpr int makevectors = 2;
-constexpr int tracebox = 208;
-constexpr int remove = 14;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -133,6 +125,7 @@ constexpr int monster_dog = 5109;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -223,7 +216,7 @@ void Dog_JumpTouch ()
 			// if(!checkbottom(self))
 		}
 	}
-	t0 = QBUILTINF(qb::checkbottom, G->self);
+	t0 = bi::checkbottom (G->self);
 	if (!QI(t0))
 	{
 		// if(self.flags & FL_ONGROUND)
@@ -692,7 +685,7 @@ void dog_leap2 ()
 	// self.touch = Dog_JumpTouch;
 	self.set (&qfields::touch, G->Dog_JumpTouch);
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// self.origin_z = self.origin_z + 1;
 	QSETF(G->self, fld::origin_z, 355576, self->origin.z + 1.0f);
 	// self.velocity = v_forward * 300 + '0 0 200';
@@ -1281,7 +1274,7 @@ float CheckDogJump ()
 	if (QI(t1))
 	{
 		// tracebox(self.origin, self.mins, self.maxs, self.enemy.origin, TRUE, self); // (nomonsters)
-		QBUILTIN(qb::tracebox, self->origin, self->mins, self->maxs, E(self->enemy)->origin, G->TRUE_, G->self);
+		bi::tracebox (self->origin, self->mins, self->maxs, E(self->enemy)->origin, G->TRUE_, G->self);
 		// if(trace_fraction < 1 || trace_startsolid)
 		if ((G->trace_fraction < 1.0f) || G->trace_startsolid)
 		{
@@ -1343,24 +1336,24 @@ void monster_dog ()
 	if (G->deathmatch != 0.0f)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
 	// precache_model("progs/h_dog.mdl");
-	QBUILTIN(qb::precache_model, QSTR(53707, "progs/h_dog.mdl"));
+	bi::precache_model (QSTRS(53707, "progs/h_dog.mdl"));
 	// precache_model("progs/dog.mdl");
-	QBUILTIN(qb::precache_model, QSTR(55469, "progs/dog.mdl"));
+	bi::precache_model (QSTRS(55469, "progs/dog.mdl"));
 	// precache_sound("dog/dattack1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55568, "dog/dattack1.wav"));
+	bi::precache_sound (QSTRS(55568, "dog/dattack1.wav"));
 	// precache_sound("dog/ddeath.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55569, "dog/ddeath.wav"));
+	bi::precache_sound (QSTRS(55569, "dog/ddeath.wav"));
 	// precache_sound("dog/dpain1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55570, "dog/dpain1.wav"));
+	bi::precache_sound (QSTRS(55570, "dog/dpain1.wav"));
 	// precache_sound("dog/dsight.wav");
-	QBUILTIN(qb::precache_sound, QSTR(53637, "dog/dsight.wav"));
+	bi::precache_sound (QSTRS(53637, "dog/dsight.wav"));
 	// precache_sound("dog/idle.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55571, "dog/idle.wav"));
+	bi::precache_sound (QSTRS(55571, "dog/idle.wav"));
 	// if((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE)) && !self.cnt) {
 	t0 = !qc::VR_OtherFlags();
 	if (QI(t0))
@@ -1403,9 +1396,9 @@ void monster_dog ()
 	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, "progs/dog.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(55469, "progs/dog.mdl"));
+	bi::setmodel (G->self, QSTRS(55469, "progs/dog.mdl"));
 	// setsize(self, '-12 -12 -24', '12 12 16');
-	QBUILTIN(qb::setsize, G->self, glm::vec3(-12.0f, -12.0f, -24.0f), glm::vec3(12.0f, 12.0f, 16.0f));
+	bi::setsize (G->self, glm::vec3(-12.0f, -12.0f, -24.0f), glm::vec3(12.0f, 12.0f, 16.0f));
 	// VR_Knockdown_SetupOwn(cvarh_vr_knockdown_chance_dog, $painb9, dog_painb9); // VR: knocked down (vr_knockdown.qc): rolled over: painb9 on rises
 	qc::VR_Knockdown_SetupOwn(G->cvarh_vr_knockdown_chance_dog, 40.0f, G->dog_painb9.num ());
 	// walkmonster_start();

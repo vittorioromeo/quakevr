@@ -27,17 +27,6 @@ constexpr int angles_y = 20;
 } // namespace fld
 namespace qb
 {
-constexpr int remove = 14;
-constexpr int spawn = 13;
-constexpr int traceline = 15;
-constexpr int setorigin = 3;
-constexpr int sprintf = 65;
-constexpr int localcmd = 39;
-constexpr int find = 17;
-constexpr int makevectors = 2;
-constexpr int vectoyaw = 12;
-constexpr int ftos = 23;
-constexpr int cvar_set = 49;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -59,6 +48,8 @@ constexpr int VR_PlayerDisarmTest_Frame = 20380;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -196,10 +187,10 @@ int VR_PDT_Shooter (int cls_)
 	if (G->vr_pdt_shooter)
 	{
 		// remove(vr_pdt_shooter);
-		QBUILTIN(qb::remove, G->vr_pdt_shooter);
+		bi::remove (G->vr_pdt_shooter);
 	}
 	// vr_pdt_shooter = spawn();
-	G->vr_pdt_shooter = Ent (QBUILTINI(qb::spawn));
+	G->vr_pdt_shooter = Ent (bi::spawn ().ofs ());
 	// vr_pdt_shooter.classname = cls;
 	Ent (G->vr_pdt_shooter).set (&qfields::classname, game::Str (cls_));
 	// vr_pdt_shooter.flags = FL_MONSTER;
@@ -245,7 +236,7 @@ void VR_PDT_Aim (int p, float xLow)
 	}
 	at = ternary;
 	// traceline(at, at + side * 200, TRUE, p); // (never inside a wall)
-	QBUILTIN(qb::traceline, at, at + (side * 200.0f), G->TRUE_, p);
+	bi::traceline (at, at + (side * 200.0f), G->TRUE_, Ent (p));
 	// vr_pdt_from = trace_endpos - side * 8;
 	G->vr_pdt_from = G->trace_endpos - (side * 8.0f);
 	// vr_pdt_dir = normalize(at - vr_pdt_from);
@@ -264,7 +255,7 @@ void VR_PDT_Blast (int)
 	// self = VR_PDT_Shooter("monster_army");
 	G->self = Ent (qc::VR_PDT_Shooter(QSTR(53651, "monster_army")));
 	// setorigin(self, vr_pdt_from);
-	QBUILTIN(qb::setorigin, G->self, G->vr_pdt_from);
+	bi::setorigin (G->self, G->vr_pdt_from);
 	// FireBulletsImpl(6, vr_pdt_dir, '0 0 0', vr_pdt_from, 2048, FALSE);
 	qc::FireBulletsImpl(6.0f, G->vr_pdt_dir, glm::vec3(0.0f, 0.0f, 0.0f), G->vr_pdt_from, 2048.0f, G->cVR_OffHand);
 	// self = oldSelf;
@@ -283,7 +274,7 @@ void VR_PDT_Laser (int)
 	// self = VR_PDT_Shooter("monster_enforcer");
 	G->self = Ent (qc::VR_PDT_Shooter(QSTR(53646, "monster_enforcer")));
 	// setorigin(self, vr_pdt_from);
-	QBUILTIN(qb::setorigin, G->self, G->vr_pdt_from);
+	bi::setorigin (G->self, G->vr_pdt_from);
 	// vr_pdt_laser = LaunchLaser(vr_pdt_from, vr_pdt_dir);
 	G->vr_pdt_laser = Ent (qc::LaunchLaser(G->vr_pdt_from, G->vr_pdt_dir));
 	// vr_pdt_laser.velocity = vr_pdt_dir * 600; // (straight at it: no aim cone)
@@ -327,7 +318,7 @@ void VR_PDT_Run (int p)
 		qc::VR_PDT_Blast(p);
 		// VR_Test_Check(vr_pd_hits > vr_pdt_hits0, sprintf("a blast across the gun: hits counted on it (%g)", vr_pd_hits - vr_pdt_hits0));
 		t0 = G->vr_pd_hits > G->vr_pdt_hits0;
-		QBUILTIN(qb::sprintf, QSTR(72016, "a blast across the gun: hits counted on it (%g)"), G->vr_pd_hits - G->vr_pdt_hits0);
+		bi::sprintf (QSTRS(72016, "a blast across the gun: hits counted on it (%g)"), G->vr_pd_hits - G->vr_pdt_hits0);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// VR_PDT_To(2, 2); // (the roll: the next PlayerPostThink)
 		qc::VR_PDT_To(2.0f, 2.0f);
@@ -341,7 +332,7 @@ void VR_PDT_Run (int p)
 		t0 = (G->vr_pd_disarms == (G->vr_pdt_dis0 + 1.0f)) && (G->vr_pd_last_hand == G->TRUE_);
 		t0 = t0 && (G->vr_pd_warns == G->vr_pdt_warn0);
 		// vr_pd_disarms - vr_pdt_dis0, vr_pd_warns - vr_pdt_warn0));
-		QBUILTIN(qb::sprintf, QSTR(72017, "a full blast across the gun (two jolts at once): knocked out..."), G->vr_pd_disarms - G->vr_pdt_dis0, G->vr_pd_warns - G->vr_pdt_warn0);
+		bi::sprintf (QSTRS(72017, "a full blast across the gun (two jolts at once): knocked out..."), G->vr_pd_disarms - G->vr_pdt_dis0, G->vr_pd_warns - G->vr_pdt_warn0);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// VR_Test_Check(VRIsHandWeaponless(p, cVR_MainHand), "the main hand empty");
 		t0 = E(p)->weapon;
@@ -349,7 +340,7 @@ void VR_PDT_Run (int p)
 		// VR_Test_Check(vr_pd_sounds == vr_pd_disarms, sprintf("its sounds started (the clang, the sting): %g of %g disarms",
 		t2 = G->vr_pd_sounds == G->vr_pd_disarms;
 		// vr_pd_sounds, vr_pd_disarms));
-		QBUILTIN(qb::sprintf, QSTR(72019, "its sounds started (the clang, the sting): %g of %g disarms"), G->vr_pd_sounds, G->vr_pd_disarms);
+		bi::sprintf (QSTRS(72019, "its sounds started (the clang, the sting): %g of %g disarms"), G->vr_pd_sounds, G->vr_pd_disarms);
 		qc::VR_Test_Check(t2, QI(F(OFS_RETURN)));
 		// vr_pdt_drop = vr_wpn_dropped;
 		G->vr_pdt_drop = G->vr_wpn_dropped;
@@ -372,12 +363,12 @@ void VR_PDT_Run (int p)
 		}
 		t2 = t2 && QF(t4);
 		// sprintf("dropped as a world weapon you can take: %s, weapon %g", vr_pdt_drop.classname, vr_pdt_drop.weapon));
-		QBUILTIN(qb::sprintf, QSTR(72020, "dropped as a world weapon you can take: %s, weapon %g"), E(G->vr_pdt_drop)->classname.bits (), E(G->vr_pdt_drop)->weapon);
+		bi::sprintf (QSTRS(72020, "dropped as a world weapon you can take: %s, weapon %g"), E(G->vr_pdt_drop)->classname.bits (), E(G->vr_pdt_drop)->weapon);
 		qc::VR_Test_Check(t2, QI(F(OFS_RETURN)));
 		// VR_Test_Check(vr_pdt_drop.weaponinst.wi_clip == VR_PDT_CLIP,
 		t2 = E(E(G->vr_pdt_drop)->weaponinst)->wi_clip == G->AID_LAVA_NAILS_;
 		// sprintf("its clip kept: %g (was %g)", vr_pdt_drop.weaponinst.wi_clip, VR_PDT_CLIP));
-		QBUILTIN(qb::sprintf, QSTR(72021, "its clip kept: %g (was %g)"), E(E(G->vr_pdt_drop)->weaponinst)->wi_clip, G->AID_LAVA_NAILS_);
+		bi::sprintf (QSTRS(72021, "its clip kept: %g (was %g)"), E(E(G->vr_pdt_drop)->weaponinst)->wi_clip, G->AID_LAVA_NAILS_);
 		qc::VR_Test_Check(t2, QI(F(OFS_RETURN)));
 		// VR_PDT_To(3, 0);
 		qc::VR_PDT_To(3.0f, 0.0f);
@@ -407,7 +398,7 @@ void VR_PDT_Run (int p)
 			return;
 		}
 		// traceline(vr_pdt_drop.origin, vr_pdt_drop.origin - '0 0 32', TRUE, vr_pdt_drop);
-		QBUILTIN(qb::traceline, E(G->vr_pdt_drop)->origin, E(G->vr_pdt_drop)->origin - glm::vec3(0.0f, 0.0f, 32.0f), G->TRUE_, G->vr_pdt_drop);
+		bi::traceline (E(G->vr_pdt_drop)->origin, E(G->vr_pdt_drop)->origin - glm::vec3(0.0f, 0.0f, 32.0f), G->TRUE_, G->vr_pdt_drop);
 		// VR_Test_Check(trace_fraction < 1 && vr_pdt_drop.origin_z - trace_endpos_z < 16 && vr_pdt_drop.origin_z < p.origin_z,
 		t2 = G->trace_fraction < 1.0f;
 		if (QI(t2))
@@ -422,10 +413,10 @@ void VR_PDT_Run (int p)
 		t2 = t2 && QF(t4);
 		// sprintf("it lies on the floor: %.1f units over it (you at %.1f, it at %.1f)", vr_pdt_drop.origin_z - trace_endpos_z,
 		// p.origin_z, vr_pdt_drop.origin_z));
-		QBUILTIN(qb::sprintf, QSTR(72022, "it lies on the floor: %.1f units over it (you at %.1f, it at..."), E(G->vr_pdt_drop)->origin.z - G->trace_endpos.z, E(p)->origin.z, E(G->vr_pdt_drop)->origin.z);
+		bi::sprintf (QSTRS(72022, "it lies on the floor: %.1f units over it (you at %.1f, it at..."), E(G->vr_pdt_drop)->origin.z - G->trace_endpos.z, E(p)->origin.z, E(G->vr_pdt_drop)->origin.z);
 		qc::VR_Test_Check(t2, QI(F(OFS_RETURN)));
 		// remove(vr_pdt_drop);
-		QBUILTIN(qb::remove, G->vr_pdt_drop);
+		bi::remove (G->vr_pdt_drop);
 		// vr_pdt_drop = world;
 		G->vr_pdt_drop = G->world;
 		// VR_PDT_Arm(p);
@@ -460,7 +451,7 @@ void VR_PDT_Run (int p)
 		t2 = t2 && t6;
 		// sprintf("a blast across the body: no hit on the gun (%g), not disarmed (%g)", vr_pd_hits - vr_pdt_hits0,
 		// vr_pd_disarms - vr_pdt_dis0));
-		QBUILTIN(qb::sprintf, QSTR(72023, "a blast across the body: no hit on the gun (%g), not disarme..."), G->vr_pd_hits - G->vr_pdt_hits0, G->vr_pd_disarms - G->vr_pdt_dis0);
+		bi::sprintf (QSTRS(72023, "a blast across the body: no hit on the gun (%g), not disarme..."), G->vr_pd_hits - G->vr_pdt_hits0, G->vr_pd_disarms - G->vr_pdt_dis0);
 		qc::VR_Test_Check(t2, QI(F(OFS_RETURN)));
 		// VR_PDT_Arm(p);
 		qc::VR_PDT_Arm(p);
@@ -512,7 +503,7 @@ void VR_PDT_Run (int p)
 			}
 			t2 = t2 && t9;
 			// vr_pd_warns - vr_pdt_warn0, vr_pd_disarms - vr_pdt_dis0));
-			QBUILTIN(qb::sprintf, QSTR(72024, "an enforcer's laser across the gun (15 damage: one jolt): th..."), G->vr_pd_warns - G->vr_pdt_warn0, G->vr_pd_disarms - G->vr_pdt_dis0);
+			bi::sprintf (QSTRS(72024, "an enforcer's laser across the gun (15 damage: one jolt): th..."), G->vr_pd_warns - G->vr_pdt_warn0, G->vr_pd_disarms - G->vr_pdt_dis0);
 			qc::VR_Test_Check(t2, QI(F(OFS_RETURN)));
 			// vr_pdt_case = 1;
 			G->vr_pdt_case = 1.0f;
@@ -534,20 +525,20 @@ void VR_PDT_Run (int p)
 		}
 		t2 = t2 && t14;
 		// sprintf("a second laser within the window: knocked out (%g)", vr_pd_disarms - vr_pdt_dis0));
-		QBUILTIN(qb::sprintf, QSTR(72025, "a second laser within the window: knocked out (%g)"), G->vr_pd_disarms - G->vr_pdt_dis0);
+		bi::sprintf (QSTRS(72025, "a second laser within the window: knocked out (%g)"), G->vr_pd_disarms - G->vr_pdt_dis0);
 		qc::VR_Test_Check(t2, QI(F(OFS_RETURN)));
 		// if(vr_wpn_dropped != world)
 		if (G->vr_wpn_dropped != G->world)
 		{
 			// remove(vr_wpn_dropped);
-			QBUILTIN(qb::remove, G->vr_wpn_dropped);
+			bi::remove (G->vr_wpn_dropped);
 			// vr_wpn_dropped = world;
 			G->vr_wpn_dropped = G->world;
 		}
 		// VR_PDT_Arm(p);
 		qc::VR_PDT_Arm(p);
 		// localcmd("reset vr_player_disarm\n"); // its default: off in 1.1 (checked in state 7)
-		QBUILTIN(qb::localcmd, QSTR(72026, "reset vr_player_disarm\n"));
+		bi::localcmd (QSTRS(72026, "reset vr_player_disarm\n"));
 		// VR_PDT_To(7, VR_PDT_POSE_FRAMES);
 		qc::VR_PDT_To(7.0f, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 		// return;
@@ -580,7 +571,7 @@ void VR_PDT_Run (int p)
 		t2 = t2 && t16;
 		// sprintf("vr_player_disarm 0 (the default): a blast across the gun does nothing (%g hits, %g disarms)", vr_pd_hits - vr_pdt_hits0,
 		// vr_pd_disarms - vr_pdt_dis0));
-		QBUILTIN(qb::sprintf, QSTR(72028, "vr_player_disarm 0 (the default): a blast across the gun doe..."), G->vr_pd_hits - G->vr_pdt_hits0, G->vr_pd_disarms - G->vr_pdt_dis0);
+		bi::sprintf (QSTRS(72028, "vr_player_disarm 0 (the default): a blast across the gun doe..."), G->vr_pd_hits - G->vr_pdt_hits0, G->vr_pd_disarms - G->vr_pdt_dis0);
 		qc::VR_Test_Check(t2, QI(F(OFS_RETURN)));
 		// VR_PDT_End();
 		qc::VR_PDT_End();
@@ -596,9 +587,9 @@ int VR_PDT_Grunt (float wid, float wid2)
 	int p, oldself, g_;
 	glm::vec3 fw, at;
 	// entity p = VR_Player();
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// makevectors(p.angles);
-	QBUILTIN(qb::makevectors, E(p)->angles);
+	bi::makevectors (E(p)->angles);
 	// vector fw = v_forward;
 	fw = G->v_forward;
 	// fw_z = 0;
@@ -606,17 +597,17 @@ int VR_PDT_Grunt (float wid, float wid2)
 	// fw = normalize(fw);
 	fw = qbi::normalize(fw);
 	// traceline(p.origin, p.origin + fw * 70, TRUE, p);
-	QBUILTIN(qb::traceline, E(p)->origin, E(p)->origin + (fw * 70.0f), G->TRUE_, p);
+	bi::traceline (E(p)->origin, E(p)->origin + (fw * 70.0f), G->TRUE_, Ent (p));
 	// vector at = trace_endpos - fw * 16;
 	at = G->trace_endpos - (fw * 16.0f);
 	// entity oldself = self;
 	oldself = G->self.ofs ();
 	// self = spawn();
-	G->self = Ent (QBUILTINI(qb::spawn));
+	G->self = Ent (bi::spawn ().ofs ());
 	// setorigin(self, at);
-	QBUILTIN(qb::setorigin, G->self, at);
+	bi::setorigin (G->self, at);
 	// self.angles_y = vectoyaw(p.origin - at);
-	QBUILTIN(qb::vectoyaw, E(p)->origin - at);
+	bi::vectoyaw (E(p)->origin - at);
 	QSETF(G->self, fld::angles_y, 680017, F(OFS_RETURN));
 	// self.weapon = wid;
 	game::self ().set (&qfields::weapon, wid);
@@ -703,7 +694,7 @@ void VR_PDT_Melee (int p)
 		}
 		t0 = t0 || t1;
 		// vr_pdt_g.vr_ag_gunaxe));
-		QBUILTIN(qb::sprintf, QSTR(72029, "case %g: spawned holding %g and %g (gun and axe %g)"), G->vr_pdt_case, E(G->vr_pdt_g)->vr_ag_wid, E(G->vr_pdt_g)->vr_ag_wid2, E(G->vr_pdt_g)->vr_ag_gunaxe);
+		bi::sprintf (QSTRS(72029, "case %g: spawned holding %g and %g (gun and axe %g)"), G->vr_pdt_case, E(G->vr_pdt_g)->vr_ag_wid, E(G->vr_pdt_g)->vr_ag_wid2, E(G->vr_pdt_g)->vr_ag_gunaxe);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// VR_PDT_To(1, 0);
 		qc::VR_PDT_To(1.0f, 0.0f);
@@ -727,7 +718,7 @@ void VR_PDT_Melee (int p)
 		if (G->vr_wpn_dropped != G->world)
 		{
 			// remove(vr_wpn_dropped);
-			QBUILTIN(qb::remove, G->vr_wpn_dropped);
+			bi::remove (G->vr_wpn_dropped);
 			// vr_wpn_dropped = world;
 			G->vr_wpn_dropped = G->world;
 		}
@@ -772,28 +763,28 @@ void VR_PDT_Melee (int p)
 	// VR_Test_Check(held == ended, sprintf("%s: %g blows; every one held back for your weapon near its way ended (%g of %g)", what,
 	t2 = held == ended;
 	// blows, ended, held));
-	QBUILTIN(qb::sprintf, QSTR(72032, "%s: %g blows; every one held back for your weapon near its w..."), what, blows, ended, held);
+	bi::sprintf (QSTRS(72032, "%s: %g blows; every one held back for your weapon near its w..."), what, blows, ended, held);
 	qc::VR_Test_Check(t2, QI(F(OFS_RETURN)));
 	// VR_Test_Check(vr_pdt_hurt > 0, sprintf("%s: the blows that landed hurt you (%g damage; %g parried)", what, vr_pdt_hurt,
 	t2 = G->vr_pdt_hurt > 0.0f;
 	// vr_drp_parries - vr_pdt_pr0));
-	QBUILTIN(qb::sprintf, QSTR(72033, "%s: the blows that landed hurt you (%g damage; %g parried)"), what, G->vr_pdt_hurt, G->vr_drp_parries - G->vr_pdt_pr0);
+	bi::sprintf (QSTRS(72033, "%s: the blows that landed hurt you (%g damage; %g parried)"), what, G->vr_pdt_hurt, G->vr_drp_parries - G->vr_pdt_pr0);
 	qc::VR_Test_Check(t2, QI(F(OFS_RETURN)));
 	// VR_Test_Check(rolls > 0 && dis == rolls, sprintf("%s: blows landing on your weapon jolted it (%g warnings), the jolts "
 	t2 = (rolls > 0.0f) && (dis == rolls);
 	// "reached knocked it out each time at a certain chance (%g of %g)", what, vr_pd_warns - vr_pdt_warn0, dis, rolls));
-	QBUILTIN(qb::sprintf, QSTR(72034, "%s: blows landing on your weapon jolted it (%g warnings), th..."), what, G->vr_pd_warns - G->vr_pdt_warn0, dis, rolls);
+	bi::sprintf (QSTRS(72034, "%s: blows landing on your weapon jolted it (%g warnings), th..."), what, G->vr_pd_warns - G->vr_pdt_warn0, dis, rolls);
 	qc::VR_Test_Check(t2, QI(F(OFS_RETURN)));
 	// remove(g.vr_ag_prop);
-	QBUILTIN(qb::remove, E(g_)->vr_ag_prop.bits ());
+	bi::remove (E(g_)->vr_ag_prop);
 	// if(g.vr_ag_prop2)
 	if (E(g_)->vr_ag_prop2)
 	{
 		// remove(g.vr_ag_prop2);
-		QBUILTIN(qb::remove, E(g_)->vr_ag_prop2.bits ());
+		bi::remove (E(g_)->vr_ag_prop2);
 	}
 	// remove(g);
-	QBUILTIN(qb::remove, g_);
+	bi::remove (Ent (g_));
 	// vr_pdt_g = world;
 	G->vr_pdt_g = G->world;
 	// vr_pdt_case = vr_pdt_case + 1;
@@ -807,8 +798,8 @@ void VR_PDT_Melee (int p)
 		return;
 	}
 	// cvar_set("vr_agrunt_vol_blow", ftos(vr_pdt_volblow));
-	QBUILTIN(qb::ftos, G->vr_pdt_volblow);
-	QBUILTIN(qb::cvar_set, QSTR(51483, "vr_agrunt_vol_blow"), F(OFS_RETURN));
+	bi::ftos (G->vr_pdt_volblow);
+	bi::cvar_set (QSTRS(51483, "vr_agrunt_vol_blow"), Str (QI (F(OFS_RETURN))));
 	// VR_PDT_End();
 	qc::VR_PDT_End();
 	// };
@@ -905,19 +896,19 @@ int VR_PDT_RuleBlow (int p, float k)
 	// if(k == 8) { cvar_set("vr_player_disarm", "0"); }
 	if (k == 8.0f)
 	{
-		QBUILTIN(qb::cvar_set, QSTR(52781, "vr_player_disarm"), QSTR(53525, "0"));
+		bi::cvar_set (QSTRS(52781, "vr_player_disarm"), QSTRS(53525, "0"));
 	}
 	// if(k == 9) { cvar_set("vr_player_disarm_jolts", "1"); }
 	if (k == 9.0f)
 	{
-		QBUILTIN(qb::cvar_set, QSTR(52785, "vr_player_disarm_jolts"), QSTR(54853, "1"));
+		bi::cvar_set (QSTRS(52785, "vr_player_disarm_jolts"), QSTRS(54853, "1"));
 	}
 	// entity by = VR_PDT_Shooter(cls);
 	by = qc::VR_PDT_Shooter(cls_);
 	// by.vr_ag = ag;
 	Ent (by).set (&qfields::vr_ag, ag);
 	// setorigin(by, p.origin + '40 0 0');
-	QBUILTIN(qb::setorigin, by, E(p)->origin + glm::vec3(40.0f, 0.0f, 0.0f));
+	bi::setorigin (Ent (by), E(p)->origin + glm::vec3(40.0f, 0.0f, 0.0f));
 	// vr_pdt_d0 = vr_pd_disarms;
 	G->vr_pdt_d0 = G->vr_pd_disarms;
 	// vr_pdt_w0 = vr_pd_warns;
@@ -1041,24 +1032,24 @@ void VR_PDT_Rules (int p)
 		}
 		ternary_77511 = ternary_77512;
 	}
-	QBUILTIN(qb::sprintf, QSTR(72045, "%s: %s (jolts %g, warnings %g, knocked out %g, held %g)"), G->vr_pdt_name, ternary_77511, j, w, d, held);
+	bi::sprintf (QSTRS(72045, "%s: %s (jolts %g, warnings %g, knocked out %g, held %g)"), G->vr_pdt_name, ternary_77511, j, w, d, held);
 	qc::VR_Test_Check(t2, QI(F(OFS_RETURN)));
 	// if(k == 8) { cvar_set("vr_player_disarm", "1"); }
 	if (k == 8.0f)
 	{
-		QBUILTIN(qb::cvar_set, QSTR(52781, "vr_player_disarm"), QSTR(54853, "1"));
+		bi::cvar_set (QSTRS(52781, "vr_player_disarm"), QSTRS(54853, "1"));
 	}
 	// if(k == 9) { cvar_set("vr_player_disarm_jolts", ftos(vr_pdt_jolts)); }
 	if (k == 9.0f)
 	{
-		QBUILTIN(qb::ftos, G->vr_pdt_jolts);
-		QBUILTIN(qb::cvar_set, QSTR(52785, "vr_player_disarm_jolts"), F(OFS_RETURN));
+		bi::ftos (G->vr_pdt_jolts);
+		bi::cvar_set (QSTRS(52785, "vr_player_disarm_jolts"), Str (QI (F(OFS_RETURN))));
 	}
 	// if(vr_wpn_dropped != world && !held)
 	if ((G->vr_wpn_dropped != G->world) && (!held))
 	{
 		// remove(vr_wpn_dropped);
-		QBUILTIN(qb::remove, G->vr_wpn_dropped);
+		bi::remove (G->vr_wpn_dropped);
 		// vr_wpn_dropped = world;
 		G->vr_wpn_dropped = G->world;
 	}
@@ -1103,7 +1094,7 @@ void VR_PlayerDisarmTest_Frame ()
 		return;
 	}
 	// entity p = VR_Player();
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// if(p == world)
 	if (p == G->world.ofs ())
 	{
@@ -1131,14 +1122,14 @@ void VR_PlayerDisarmTest_Frame ()
 		if (G->vr_pdt_on == 3.0f)
 		{
 			// cvar_set("vr_player_disarm_window", "0.25"); // (case 4: the grip recovered after it)
-			QBUILTIN(qb::cvar_set, QSTR(52792, "vr_player_disarm_window"), QSTR(58972, "0.25"));
+			bi::cvar_set (QSTRS(52792, "vr_player_disarm_window"), QSTRS(58972, "0.25"));
 		}
 		// cvar_set("vr_player_disarm", "1"); // (PvE: the grunts' and enforcers' shots and blows)
-		QBUILTIN(qb::cvar_set, QSTR(52781, "vr_player_disarm"), QSTR(54853, "1"));
+		bi::cvar_set (QSTRS(52781, "vr_player_disarm"), QSTRS(54853, "1"));
 		// cvar_set("vr_player_disarm_chance", "100"); // (certain)
-		QBUILTIN(qb::cvar_set, QSTR(52782, "vr_player_disarm_chance"), QSTR(61166, "100"));
+		bi::cvar_set (QSTRS(52782, "vr_player_disarm_chance"), QSTRS(61166, "100"));
 		// localcmd(sprintf("%s\n", VR_PDT_POSE));
-		QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(70758, "%s\n"), G->VR_PDT_POSE_));
+		bi::localcmd (bi::sprintf (QSTRS(70758, "%s\n"), G->VR_PDT_POSE_));
 		// VR_PDT_To(0, VR_PDT_POSE_FRAMES);
 		qc::VR_PDT_To(0.0f, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 		// vr_pdt_case = 0;
@@ -1150,7 +1141,7 @@ void VR_PlayerDisarmTest_Frame ()
 		if (QI(t0))
 		{
 			// cvar_set("vr_agrunt_vol_blow", "40");
-			QBUILTIN(qb::cvar_set, QSTR(51483, "vr_agrunt_vol_blow"), QSTR(58876, "40"));
+			bi::cvar_set (QSTRS(51483, "vr_agrunt_vol_blow"), QSTRS(58876, "40"));
 		}
 		// if(vr_pdt_wait > 0)
 	}
@@ -1187,19 +1178,19 @@ void VR_PlayerDisarmTest_Frame ()
 			t2 = G->vr_drp_held_done - G->vr_pdt_hd0;
 			// vr_pdt_g.vr_drp_pend, vr_pdt_g.vr_ag_act, vr_pdt_g.vr_ag_wid, vlen(vr_pdt_g.origin - VR_Player().origin))));
 			v0 = E(G->vr_pdt_g)->origin;
-			v1 = E(QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player")))->origin;
+			v1 = E(bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ())->origin;
 			F(OFS_RETURN) = qbi::vlen(v0 - v1);
-			ternary_77502 = QBUILTINI(qb::sprintf, QSTR(72049, " (blows %g, held %g, ended %g, pending %g, act %g, its weapo..."), t0, t1, t2, E(G->vr_pdt_g)->vr_drp_pend, E(G->vr_pdt_g)->vr_ag_act, E(G->vr_pdt_g)->vr_ag_wid, F(OFS_RETURN));
+			ternary_77502 = bi::sprintf (QSTRS(72049, " (blows %g, held %g, ended %g, pending %g, act %g, its weapo..."), t0, t1, t2, E(G->vr_pdt_g)->vr_drp_pend, E(G->vr_pdt_g)->vr_ag_act, E(G->vr_pdt_g)->vr_ag_wid, F(OFS_RETURN)).id ();
 		}
-		QBUILTIN(qb::sprintf, QSTR(72048, "timed out: state %g, case %g, rule case %g%s"), G->vr_pdt_s, G->vr_pdt_case, G->vr_pdt_k, ternary_77502);
+		bi::sprintf (QSTRS(72048, "timed out: state %g, case %g, rule case %g%s"), G->vr_pdt_s, G->vr_pdt_case, G->vr_pdt_k, ternary_77502);
 		qc::VR_Test_Check(G->cVR_OffHand, QI(F(OFS_RETURN)));
 		// if(VR_PDT_IsMelee())
 		t0 = qc::VR_PDT_IsMelee() != 0.0f;
 		if (QI(t0))
 		{
 			// cvar_set("vr_agrunt_vol_blow", ftos(vr_pdt_volblow));
-			QBUILTIN(qb::ftos, G->vr_pdt_volblow);
-			QBUILTIN(qb::cvar_set, QSTR(51483, "vr_agrunt_vol_blow"), F(OFS_RETURN));
+			bi::ftos (G->vr_pdt_volblow);
+			bi::cvar_set (QSTRS(51483, "vr_agrunt_vol_blow"), Str (QI (F(OFS_RETURN))));
 		}
 		// VR_PDT_End();
 		qc::VR_PDT_End();

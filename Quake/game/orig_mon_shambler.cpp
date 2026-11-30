@@ -25,12 +25,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int makevectors = 2;
-constexpr int spawn = 13;
-constexpr int setmodel = 4;
-constexpr int setorigin = 3;
-constexpr int remove = 14;
-constexpr int setsize = 5;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -139,6 +133,7 @@ constexpr int monster_shambler = 5987;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -749,7 +744,7 @@ void ShamClaw (float side)
 	if (side != 0.0f)
 	{
 		// makevectors(self.angles);
-		QBUILTIN(qb::makevectors, E(G->self)->angles);
+		bi::makevectors (E(G->self)->angles);
 		// SpawnMeatSpray (self.origin + v_forward*16, side * v_right);
 		v0 = E(G->self)->origin + (G->v_forward * 16.0f);
 		qc::SpawnMeatSpray(v0, side * G->v_right);
@@ -1121,14 +1116,14 @@ void sham_magic3 ()
 	// ai_face();
 	qc::ai_face();
 	// self.owner = spawn();
-	QBUILTIN(qb::spawn);
+	bi::spawn ();
 	self.set (&qfields::owner, Ent (I(OFS_RETURN)));
 	// o = self.owner;
 	o = self->owner.ofs ();
 	// setmodel(o, "progs/s_light.mdl");
-	QBUILTIN(qb::setmodel, o, QSTR(55594, "progs/s_light.mdl"));
+	bi::setmodel (Ent (o), QSTRS(55594, "progs/s_light.mdl"));
 	// setorigin(o, self.origin);
-	QBUILTIN(qb::setorigin, o, self->origin);
+	bi::setorigin (Ent (o), self->origin);
 	// o.angles = self.angles;
 	Ent (o).set (&qfields::angles, self->angles);
 	// o.nextthink = time + 0.7;
@@ -1184,7 +1179,7 @@ void sham_magic6 ()
 	// void() sham_magic6     =[      $magic6,       sham_magic9    ]
 	QCPP_STATE(70.0f, G->sham_magic9);
 	// remove(self.owner);
-	QBUILTIN(qb::remove, E(G->self)->owner.bits ());
+	bi::remove (E(G->self)->owner);
 	// if(MG3_Campaign()) self.count = 0; // (Dawn of the Machine's blows before its lightning: MG3_ShamblerCasts)
 	t0 = qc::MG3_Campaign() != 0.0f;
 	if (QI(t0))
@@ -1619,7 +1614,7 @@ void monster_shambler ()
 	if (G->deathmatch != 0.0f)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -1667,9 +1662,9 @@ void monster_shambler ()
 	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, "progs/shambler.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(55478, "progs/shambler.mdl"));
+	bi::setmodel (G->self, QSTRS(55478, "progs/shambler.mdl"));
 	// setsize(self, VEC_HULL2_MIN, VEC_HULL2_MAX);
-	QBUILTIN(qb::setsize, G->self, G->VEC_HULL2_MIN_, G->VEC_HULL2_MAX_);
+	bi::setsize (G->self, G->VEC_HULL2_MIN_, G->VEC_HULL2_MAX_);
 	// walkmonster_start();
 	qc::walkmonster_start();
 	// };

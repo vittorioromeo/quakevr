@@ -25,20 +25,6 @@ constexpr int model = 29;
 } // namespace fld
 namespace qb
 {
-constexpr int find = 17;
-constexpr int sprintf = 65;
-constexpr int dprint = 22;
-constexpr int remove = 14;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
-constexpr int makevectors = 2;
-constexpr int drawnbounds = 202;
-constexpr int traceline = 15;
-constexpr int spawn = 13;
-constexpr int setorigin = 3;
-constexpr int vectoangles = 44;
-constexpr int cvar_set = 49;
-constexpr int localcmd = 39;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -65,6 +51,8 @@ constexpr int VR_NailTest_Frame = 21681;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -87,14 +75,14 @@ void VR_NLT_MarkSpikes ()
 	const FnFrame frame (fnum::VR_NLT_MarkSpikes);
 	int e;
 	// entity e = find(world, classname, "spike");
-	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(55218, "spike"));
+	e = bi::find (G->world, fld::classname, QSTRS(55218, "spike")).ofs ();
 	// while(e) { e.vr_nlt_mark = TRUE; e = find(e, classname, "spike"); }
 	for (;;)
 	{
 		frame.loop ();
 		if (!e) break;
 		Ent (e).set (&qfields::vr_nlt_mark, G->TRUE_);
-		e = QBUILTINI(qb::find, e, fld::classname, QSTR(55218, "spike"));
+		e = bi::find (Ent (e), fld::classname, QSTRS(55218, "spike")).ofs ();
 	}
 	// };
 }
@@ -106,7 +94,7 @@ int VR_NLT_NewSpike ()
 	const FnFrame frame (fnum::VR_NLT_NewSpike);
 	int e;
 	// entity e = find(world, classname, "spike");
-	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(55218, "spike"));
+	e = bi::find (G->world, fld::classname, QSTRS(55218, "spike")).ofs ();
 	// while(e)
 	for (;;)
 	{
@@ -118,7 +106,7 @@ int VR_NLT_NewSpike ()
 			return e;
 		}
 		// e = find(e, classname, "spike");
-		e = QBUILTINI(qb::find, e, fld::classname, QSTR(55218, "spike"));
+		e = bi::find (Ent (e), fld::classname, QSTRS(55218, "spike")).ofs ();
 	}
 	// }
 	// return world;
@@ -248,7 +236,7 @@ void VR_NLT_NailTouch ()
 	if (QI(t0))
 	{
 		// dprint(sprintf("nailtest: debug sweep %g met %s at %v\n", self.vr_nlt_off, other.classname, self.origin));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(75410, "nailtest: debug sweep %g met %s at %v\n"), self->vr_nlt_off, E(G->other)->classname.bits (), self->origin));
+		bi::dprint (bi::sprintf (QSTRS(75410, "nailtest: debug sweep %g met %s at %v\n"), self->vr_nlt_off, E(G->other)->classname.bits (), self->origin));
 	}
 	// if(other == vr_nlt_g)
 	if (G->other == G->vr_nlt_g)
@@ -264,7 +252,7 @@ void VR_NLT_NailTouch ()
 		G->vr_nlt_hithi = qbi::max_(G->vr_nlt_hithi, self->vr_nlt_off);
 	}
 	// remove(self);
-	QBUILTIN(qb::remove, G->self);
+	bi::remove (G->self);
 	// };
 }
 
@@ -278,7 +266,7 @@ float VR_NLT_SweepLeft ()
 	// float c = 0;
 	c = 0.0f;
 	// entity e = find(world, classname, "spike");
-	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(55218, "spike"));
+	e = bi::find (G->world, fld::classname, QSTRS(55218, "spike")).ofs ();
 	// while(e) { if(e.touch == VR_NLT_NailTouch) { c++; } e = find(e, classname, "spike"); }
 	for (;;)
 	{
@@ -288,7 +276,7 @@ float VR_NLT_SweepLeft ()
 		{
 			c = c + 1.0f;
 		}
-		e = QBUILTINI(qb::find, e, fld::classname, QSTR(55218, "spike"));
+		e = bi::find (Ent (e), fld::classname, QSTRS(55218, "spike")).ofs ();
 	}
 	// return c;
 	return c;
@@ -340,7 +328,7 @@ void VR_NLT_SweepNail (float xOff)
 		}
 		t0 = QI(QF(t0) && t6);
 		// n.mins, n.maxs));
-		QBUILTIN(qb::sprintf, QSTR(75411, "a nail's hit box: a point (mins %v, maxs %v)"), E(n)->mins, E(n)->maxs);
+		bi::sprintf (QSTRS(75411, "a nail's hit box: a point (mins %v, maxs %v)"), E(n)->mins, E(n)->maxs);
 		qc::VR_Test_Check(QF(t0), QI(F(OFS_RETURN)));
 	}
 	// };
@@ -361,9 +349,9 @@ int VR_NLT_Hang (int xModel, glm::vec3 xAt, glm::vec3 xDir, float xLife)
 	// self = os;
 	G->self = Ent (os);
 	// setmodel(n, xModel);
-	QBUILTIN(qb::setmodel, n, xModel);
+	bi::setmodel (Ent (n), Str (xModel));
 	// setsize(n, VEC_ORIGIN, VEC_ORIGIN);
-	QBUILTIN(qb::setsize, n, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (Ent (n), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// n.movetype = MOVETYPE_NONE;
 	Ent (n).set (&qfields::movetype, 0.0f);
 	// n.solid = SOLID_NOT;
@@ -420,7 +408,7 @@ void VR_NLT_BagShape ()
 	// a_x = -a_x; // (an alias model's pitch, as held::axesFromAngles)
 	a.x = 0.0f - a.x;
 	// makevectors(a);
-	QBUILTIN(qb::makevectors, a);
+	bi::makevectors (a);
 	// vr_nlt_bx = v_forward;
 	G->vr_nlt_bx = G->v_forward;
 	// vr_nlt_by = '0 0 0' - v_right;
@@ -428,9 +416,9 @@ void VR_NLT_BagShape ()
 	// vr_nlt_bz = v_up;
 	G->vr_nlt_bz = G->v_up;
 	// vector lo = drawnbounds(b, 0);
-	lo = QBUILTINV(qb::drawnbounds, b, 0.0f);
+	lo = bi::drawnbounds (Ent (b), 0.0f);
 	// vector hi = drawnbounds(b, 1);
-	hi = QBUILTINV(qb::drawnbounds, b, 1.0f);
+	hi = bi::drawnbounds (Ent (b), 1.0f);
 	// vector mid = (lo + hi) * 0.5;
 	mid = (lo + hi) * 0.5f;
 	// vr_nlt_bhalf = (hi - lo) * 0.5;
@@ -508,7 +496,7 @@ void VR_NLT_BagTouch ()
 		{
 			ternary = E(G->other)->classname.id ();
 		}
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(75412, "nailtest: debug bag nail %g across, %g up met %s at %v, the ..."), self->vr_nlt_off, self->vr_nlt_up, ternary, self->origin, E(G->vr_nlt_bag)->origin));
+		bi::dprint (bi::sprintf (QSTRS(75412, "nailtest: debug bag nail %g across, %g up met %s at %v, the ..."), self->vr_nlt_off, self->vr_nlt_up, ternary, self->origin, E(G->vr_nlt_bag)->origin));
 	}
 	// if(VR_OwnerSpared(other))
 	t0 = qc::VR_OwnerSpared(G->other.ofs ()) != 0.0f;
@@ -571,7 +559,7 @@ void VR_NLT_BagTouch ()
 		}
 		// remove(self);
 	}
-	QBUILTIN(qb::remove, G->self);
+	bi::remove (G->self);
 	// };
 }
 
@@ -628,7 +616,7 @@ float VR_NLT_BagLeft ()
 	// float c = 0;
 	c = 0.0f;
 	// entity e = find(world, classname, "spike");
-	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(55218, "spike"));
+	e = bi::find (G->world, fld::classname, QSTRS(55218, "spike")).ofs ();
 	// while(e) { if(e.touch == VR_NLT_BagTouch) { c++; } e = find(e, classname, "spike"); }
 	for (;;)
 	{
@@ -638,7 +626,7 @@ float VR_NLT_BagLeft ()
 		{
 			c = c + 1.0f;
 		}
-		e = QBUILTINI(qb::find, e, fld::classname, QSTR(55218, "spike"));
+		e = bi::find (Ent (e), fld::classname, QSTRS(55218, "spike")).ofs ();
 	}
 	// return c;
 	return c;
@@ -655,15 +643,15 @@ void VR_NLT_BagStep ()
 	if (G->vr_nlt_frames == 1.0f)
 	{
 		// makevectors('0 1 0' * vr_nlt_player.angles_y);
-		QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * E(G->vr_nlt_player)->angles.y);
+		bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(G->vr_nlt_player)->angles.y);
 		// traceline(vr_nlt_player.origin, vr_nlt_player.origin + v_forward * 160, TRUE, vr_nlt_player);
-		QBUILTIN(qb::traceline, E(G->vr_nlt_player)->origin, E(G->vr_nlt_player)->origin + (G->v_forward * 160.0f), G->TRUE_, G->vr_nlt_player);
+		bi::traceline (E(G->vr_nlt_player)->origin, E(G->vr_nlt_player)->origin + (G->v_forward * 160.0f), G->TRUE_, G->vr_nlt_player);
 		// entity os = self;
 		os = G->self.ofs ();
 		// self = spawn();
-		G->self = Ent (QBUILTINI(qb::spawn));
+		G->self = Ent (bi::spawn ().ofs ());
 		// setorigin(self, trace_endpos - v_forward * 24 + '0 0 24');
-		QBUILTIN(qb::setorigin, G->self, (G->trace_endpos - (G->v_forward * 24.0f)) + glm::vec3(0.0f, 0.0f, 24.0f));
+		bi::setorigin (G->self, (G->trace_endpos - (G->v_forward * 24.0f)) + glm::vec3(0.0f, 0.0f, 24.0f));
 		// self.flags = FL_MONSTER;
 		game::self ().set (&qfields::flags, G->FL_MONSTER_);
 		// self.ammo_shells = 5;
@@ -671,20 +659,20 @@ void VR_NLT_BagStep ()
 		// DropBackpack();
 		qc::DropBackpack();
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// self = os;
 		G->self = Ent (os);
 		// vr_nlt_bag = world;
 		G->vr_nlt_bag = G->world;
 		// entity nb = find(world, model, "progs/backpack.mdl");
-		nb = QBUILTINI(qb::find, G->world, fld::model, QSTR(54033, "progs/backpack.mdl"));
+		nb = bi::find (G->world, fld::model, QSTRS(54033, "progs/backpack.mdl")).ofs ();
 		// while(nb) { vr_nlt_bag = nb; nb = find(nb, model, "progs/backpack.mdl"); }
 		for (;;)
 		{
 			frame.loop ();
 			if (!nb) break;
 			G->vr_nlt_bag = Ent (nb);
-			nb = QBUILTINI(qb::find, nb, fld::model, QSTR(54033, "progs/backpack.mdl"));
+			nb = bi::find (Ent (nb), fld::model, QSTRS(54033, "progs/backpack.mdl")).ofs ();
 		}
 		// vr_nlt_settled = 0;
 		G->vr_nlt_settled = 0.0f;
@@ -760,7 +748,7 @@ void VR_NLT_BagStep ()
 			G->vr_nlt_bagwide = 0.0f;
 			G->vr_nlt_baghits = 0.0f;
 			// b.origin, b.angles, vr_nlt_bmid, vr_nlt_bhalf));
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(75415, "nailtest: the backpack lies at %v, angles %v; its drawn box'..."), E(b)->origin, E(b)->angles, G->vr_nlt_bmid, G->vr_nlt_bhalf));
+			bi::dprint (bi::sprintf (QSTRS(75415, "nailtest: the backpack lies at %v, angles %v; its drawn box'..."), E(b)->origin, E(b)->angles, G->vr_nlt_bmid, G->vr_nlt_bhalf));
 		}
 		// return;
 		return;
@@ -818,26 +806,26 @@ void VR_NLT_BagStep ()
 	{
 		ternary = QSTR(75418, "MISSED");
 	}
-	QBUILTIN(qb::sprintf, QSTR(75416, "a lying backpack: the nails across it met it from %g to %g u..."), G->vr_nlt_hitlo, G->vr_nlt_hithi, ternary, G->vr_nlt_reach, G->vr_nlt_bagwide);
+	bi::sprintf (QSTRS(75416, "a lying backpack: the nails across it met it from %g to %g u..."), G->vr_nlt_hitlo, G->vr_nlt_hithi, ternary, G->vr_nlt_reach, G->vr_nlt_bagwide);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// VR_Test_Check(vr_nlt_uphi >= 0 && vr_nlt_uphi <= vr_nlt_reachup + 1,
 	t0 = G->vr_nlt_uphi >= 0.0f && G->vr_nlt_uphi <= (G->vr_nlt_reachup + 1.0f);
 	// vr_nlt_reachup));
-	QBUILTIN(qb::sprintf, QSTR(75419, "a lying backpack: the nails over it met it up to %g over its..."), G->vr_nlt_uphi, G->vr_nlt_reachup);
+	bi::sprintf (QSTRS(75419, "a lying backpack: the nails over it met it up to %g over its..."), G->vr_nlt_uphi, G->vr_nlt_reachup);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// VR_Test_Check(vr_nlt_baghits > 0 && vr_nlt_bagoff == 0,
 	t1 = G->vr_nlt_bagoff == 0.0f;
 	t0 = (G->vr_nlt_baghits > 0.0f) && t1;
 	// sprintf("a lying backpack: each nail met it at its drawn box (%g of %g away from it)", vr_nlt_bagoff, vr_nlt_baghits));
-	QBUILTIN(qb::sprintf, QSTR(75420, "a lying backpack: each nail met it at its drawn box (%g of %..."), G->vr_nlt_bagoff, G->vr_nlt_baghits);
+	bi::sprintf (QSTRS(75420, "a lying backpack: each nail met it at its drawn box (%g of %..."), G->vr_nlt_bagoff, G->vr_nlt_baghits);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// VR_Test_Check(vr_nlt_bagthru == 0 && vlen(b.origin - vr_nlt_bat) <= 0.1,
 	t0 = G->vr_nlt_bagthru == 0.0f && qbi::vlen(E(b)->origin - G->vr_nlt_bat) <= 0.100000001f;
 	// sprintf("a lying backpack: no nail flew on through it having pushed it (%g did)", vr_nlt_bagthru));
-	QBUILTIN(qb::sprintf, QSTR(75421, "a lying backpack: no nail flew on through it having pushed i..."), G->vr_nlt_bagthru);
+	bi::sprintf (QSTRS(75421, "a lying backpack: no nail flew on through it having pushed i..."), G->vr_nlt_bagthru);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// remove(b);
-	QBUILTIN(qb::remove, b);
+	bi::remove (Ent (b));
 	// vr_nlt_bag = world;
 	G->vr_nlt_bag = G->world;
 	// VR_NLT_End();
@@ -865,7 +853,7 @@ void VR_NLT_WoundStep ()
 		if ((c == 4.0f) && (!G->vr_have_lava))
 		{
 			// dprint("nailtest: no lava nails here (Dissolution of Eternity): the lava nail's case skipped\n");
-			QBUILTIN(qb::dprint, QSTR(75422, "nailtest: no lava nails here (Dissolution of Eternity): the ..."));
+			bi::dprint (QSTRS(75422, "nailtest: no lava nails here (Dissolution of Eternity): the ..."));
 			// VR_NLT_End();
 			qc::VR_NLT_End();
 			// return;
@@ -908,7 +896,7 @@ void VR_NLT_WoundStep ()
 			{
 				ternary_77503 = qc::VR_NLT_CaseName(c);
 			}
-			QBUILTIN(qb::sprintf, QSTR(75424, "wounds: %s: no nail"), ternary_77503);
+			bi::sprintf (QSTRS(75424, "wounds: %s: no nail"), ternary_77503);
 			qc::VR_Test_Check(G->cVR_OffHand, QI(F(OFS_RETURN)));
 			// vr_nlt_frames = 100;
 			G->vr_nlt_frames = 100.0f;
@@ -924,12 +912,12 @@ void VR_NLT_WoundStep ()
 		// d = normalize(d);
 		d = qbi::normalize(d);
 		// setorigin(n, chest - d * 48);
-		QBUILTIN(qb::setorigin, n, chest - (d * 48.0f));
+		bi::setorigin (Ent (n), chest - (d * 48.0f));
 		// n.velocity = d * vlen(n.velocity);
 		v0 = d * qbi::vlen(E(n)->velocity);
 		Ent (n).set (&qfields::velocity, v0);
 		// n.angles = vectoangles(n.velocity);
-		QBUILTIN(qb::vectoangles, E(n)->velocity);
+		bi::vectoangles (E(n)->velocity);
 		Ent (n).set (&qfields::angles, QV(OFS_RETURN));
 		// if(c == 4) { VR_Burn_NailToLava(n, n.origin, n); }
 		if (c == 4.0f)
@@ -991,13 +979,13 @@ void VR_NLT_WoundStep ()
 		{
 			ternary_77514 = QSTR(64279, "the player");
 		}
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(75426, "nailtest: wounds: %s (%s, owner %s): wound kind %g, blood +%..."), nm, G->vr_nlt_nclass, ternary_77514, k, blood, float(E(t)->burn_fire != G->world), E(t)->health));
+		bi::dprint (bi::sprintf (QSTRS(75426, "nailtest: wounds: %s (%s, owner %s): wound kind %g, blood +%..."), nm, G->vr_nlt_nclass, ternary_77514, k, blood, float(E(t)->burn_fire != G->world), E(t)->health));
 		// if(c == 4)
 		if (c == 4.0f)
 		{
 			// VR_Test_Check(k == QVR_WOUND_BURN, sprintf("wounds: %s burns (wound kind %g, want %g)", nm, k, QVR_WOUND_BURN));
 			t0 = k == G->AID_LAVA_NAILS_;
-			QBUILTIN(qb::sprintf, QSTR(75428, "wounds: %s burns (wound kind %g, want %g)"), nm, k, G->AID_LAVA_NAILS_);
+			bi::sprintf (QSTRS(75428, "wounds: %s burns (wound kind %g, want %g)"), nm, k, G->AID_LAVA_NAILS_);
 			qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 			// else
 			// VR_Test_Check(vr_wound_sent > vr_nlt_wsent, sprintf("wounds: %s struck (a wound event)", nm));
@@ -1005,21 +993,21 @@ void VR_NLT_WoundStep ()
 		else
 		{
 			t0 = G->vr_wound_sent > G->vr_nlt_wsent;
-			QBUILTIN(qb::sprintf, QSTR(75429, "wounds: %s struck (a wound event)"), nm);
+			bi::sprintf (QSTRS(75429, "wounds: %s struck (a wound event)"), nm);
 			qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 			// VR_Test_Check(k == QVR_WOUND_NAIL, sprintf("wounds: %s dents and bleeds (wound kind %g, want %g)", nm, k,
 			t0 = k == G->VR_ATT_DAGGER_;
 			// QVR_WOUND_NAIL));
-			QBUILTIN(qb::sprintf, QSTR(75430, "wounds: %s dents and bleeds (wound kind %g, want %g)"), nm, k, G->VR_ATT_DAGGER_);
+			bi::sprintf (QSTRS(75430, "wounds: %s dents and bleeds (wound kind %g, want %g)"), nm, k, G->VR_ATT_DAGGER_);
 			qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 			// VR_Test_Check(blood > 0, sprintf("wounds: %s spawned blood (+%g)", nm, blood));
 			t0 = blood > 0.0f;
-			QBUILTIN(qb::sprintf, QSTR(75431, "wounds: %s spawned blood (+%g)"), nm, blood);
+			bi::sprintf (QSTRS(75431, "wounds: %s spawned blood (+%g)"), nm, blood);
 			qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 			// VR_Test_Check(vr_nlt_nclass == "spike" && t.burn_fire == world,
 			t0 = QCPP_SEQ(G->vr_nlt_nclass, QSTR(55218, "spike")) && E(t)->burn_fire == G->world;
 			// sprintf("wounds: %s not burnt (nail %s, on fire %g)", nm, vr_nlt_nclass, t.burn_fire != world));
-			QBUILTIN(qb::sprintf, QSTR(75432, "wounds: %s not burnt (nail %s, on fire %g)"), nm, G->vr_nlt_nclass, float(E(t)->burn_fire != G->world));
+			bi::sprintf (QSTRS(75432, "wounds: %s not burnt (nail %s, on fire %g)"), nm, G->vr_nlt_nclass, float(E(t)->burn_fire != G->world));
 			qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 			// vr_nlt_nail = world;
 		}
@@ -1052,20 +1040,20 @@ void VR_NailTest_Frame ()
 	if (req != 0.0f)
 	{
 		// cvar_set("vr_nail_test", "0");
-		QBUILTIN(qb::cvar_set, QSTR(52696, "vr_nail_test"), QSTR(53525, "0"));
+		bi::cvar_set (QSTRS(52696, "vr_nail_test"), QSTRS(53525, "0"));
 		// vr_nlt_player = VR_Player();
-		G->vr_nlt_player = Ent (QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player")));
+		G->vr_nlt_player = Ent (bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ());
 		// if(!vr_nlt_player) { dprint("nailtest: no player\n"); return; }
 		if (!G->vr_nlt_player)
 		{
-			QBUILTIN(qb::dprint, QSTR(75433, "nailtest: no player\n"));
+			bi::dprint (QSTRS(75433, "nailtest: no player\n"));
 			return;
 		}
 		// if(req == 2)
 		if (req == 2.0f)
 		{
 			// makevectors(vr_nlt_player.v_angle);
-			QBUILTIN(qb::makevectors, E(G->vr_nlt_player)->v_angle);
+			bi::makevectors (E(G->vr_nlt_player)->v_angle);
 			// vector eye = vr_nlt_player.origin + vr_nlt_player.view_ofs + v_forward * 40;
 			v0 = E(G->vr_nlt_player)->origin + E(G->vr_nlt_player)->view_ofs;
 			eye = v0 + (G->v_forward * 40.0f);
@@ -1080,7 +1068,7 @@ void VR_NailTest_Frame ()
 			}
 			// dprint(sprintf("nailtest: nails hung before your eyes (vr_nail_scale %g)\n", cvar_hget(cvarh_vr_nail_scale)));
 			F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_nail_scale);
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(75434, "nailtest: nails hung before your eyes (vr_nail_scale %g)\n"), F(OFS_RETURN)));
+			bi::dprint (bi::sprintf (QSTRS(75434, "nailtest: nails hung before your eyes (vr_nail_scale %g)\n"), F(OFS_RETURN)));
 			// return;
 			return;
 		}
@@ -1108,9 +1096,9 @@ void VR_NailTest_Frame ()
 			// vr_nlt_t = VR_NPT_Grunt(200, -1, 0);          // (the one they strike)
 			G->vr_nlt_t = Ent (qc::VR_NPT_Grunt(200.0f, -1.0f, 0.0f));
 			// makevectors('0 1 0' * vr_nlt_player.angles_y);
-			QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * E(G->vr_nlt_player)->angles.y);
+			bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(G->vr_nlt_player)->angles.y);
 			// setorigin(vr_nlt_g, vr_nlt_g.origin + v_right * 96); // (aside: the other one in its way would hold its fire)
-			QBUILTIN(qb::setorigin, G->vr_nlt_g, E(G->vr_nlt_g)->origin + (G->v_right * 96.0f));
+			bi::setorigin (G->vr_nlt_g, E(G->vr_nlt_g)->origin + (G->v_right * 96.0f));
 			// vr_nlt_case = 0;
 			G->vr_nlt_case = 0.0f;
 			// vr_nlt_step = 10;
@@ -1133,14 +1121,14 @@ void VR_NailTest_Frame ()
 		// vr_nlt_frames = -10; // (the main hand's pose settled first)
 		G->vr_nlt_frames = -10.0f;
 		// localcmd("vr_mock_hand main 0.03 1.69 -0.20 70 0 0\n"); // (level, at the eye: the nail pistol's aim test's sight picture)
-		QBUILTIN(qb::localcmd, QSTR(75349, "vr_mock_hand main 0.03 1.69 -0.20 70 0 0\n"));
+		bi::localcmd (QSTRS(75349, "vr_mock_hand main 0.03 1.69 -0.20 70 0 0\n"));
 		// dprint(sprintf("nailtest: vr_nail_speed %g, vr_nailpistol_speed %g, vr_nail_scale %g\n", cvar_hget(cvarh_vr_nail_speed),
 		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_nail_speed);
 		// cvar_hget(cvarh_vr_nailpistol_speed), cvar_hget(cvarh_vr_nail_scale)));
 		t0 = F(OFS_RETURN);
 		t1 = QI(qbi::cvar_hget(G->cvarh_vr_nailpistol_speed));
 		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_nail_scale);
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(75436, "nailtest: vr_nail_speed %g, vr_nailpistol_speed %g, vr_nail_..."), t0, t1, F(OFS_RETURN)));
+		bi::dprint (bi::sprintf (QSTRS(75436, "nailtest: vr_nail_speed %g, vr_nailpistol_speed %g, vr_nail_..."), t0, t1, F(OFS_RETURN)));
 		// return;
 		return;
 	}
@@ -1158,7 +1146,7 @@ void VR_NailTest_Frame ()
 	if (G->vr_nlt_frames > 1200.0f)
 	{
 		// VR_Test_Check(FALSE, sprintf("timed out (step %g)", s));
-		QBUILTIN(qb::sprintf, QSTR(75437, "timed out (step %g)"), s);
+		bi::sprintf (QSTRS(75437, "timed out (step %g)"), s);
 		qc::VR_Test_Check(G->cVR_OffHand, QI(F(OFS_RETURN)));
 		// VR_NLT_End();
 		qc::VR_NLT_End();
@@ -1178,7 +1166,7 @@ void VR_NailTest_Frame ()
 			{
 				// VR_Test_Check(FALSE, sprintf("%s: no nail", VR_NLT_CaseName(vr_nlt_case)));
 				I(OFS_RETURN) = qc::VR_NLT_CaseName(G->vr_nlt_case);
-				QBUILTIN(qb::sprintf, QSTR(75438, "%s: no nail"), F(OFS_RETURN));
+				bi::sprintf (QSTRS(75438, "%s: no nail"), F(OFS_RETURN));
 				qc::VR_Test_Check(G->cVR_OffHand, QI(F(OFS_RETURN)));
 				// vr_nlt_frames = 6;
 				G->vr_nlt_frames = 6.0f;
@@ -1231,10 +1219,10 @@ void VR_NailTest_Frame ()
 			// sprintf("%s: %.0f u/s flown (setting %g; before %g: x%.3f, want x1.14..1.16)", VR_NLT_CaseName(vr_nlt_case),
 			I(OFS_RETURN) = qc::VR_NLT_CaseName(G->vr_nlt_case);
 			// flown, want, before, r));
-			QBUILTIN(qb::sprintf, QSTR(75443, "%s: %.0f u/s flown (setting %g; before %g: x%.3f, want x1.14..."), F(OFS_RETURN), flown, want, before, r);
+			bi::sprintf (QSTRS(75443, "%s: %.0f u/s flown (setting %g; before %g: x%.3f, want x1.14..."), F(OFS_RETURN), flown, want, before, r);
 			qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 			// remove(vr_nlt_nail);
-			QBUILTIN(qb::remove, G->vr_nlt_nail);
+			bi::remove (G->vr_nlt_nail);
 			// vr_nlt_nail = world;
 			G->vr_nlt_nail = G->world;
 		}
@@ -1305,7 +1293,7 @@ void VR_NailTest_Frame ()
 		{
 			ternary_77511 = QSTR(75418, "MISSED");
 		}
-		QBUILTIN(qb::sprintf, QSTR(75444, "precise hits (its model): the nails that met the grunt from ..."), G->vr_nlt_hitlo, G->vr_nlt_hithi, ternary_77511, lim);
+		bi::sprintf (QSTRS(75444, "precise hits (its model): the nails that met the grunt from ..."), G->vr_nlt_hitlo, G->vr_nlt_hithi, ternary_77511, lim);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// vr_nlt_frames = 0;
 		G->vr_nlt_frames = 0.0f;
@@ -1325,7 +1313,7 @@ void VR_NailTest_Frame ()
 		if (G->vr_nlt_frames == 1.0f)
 		{
 			// makevectors('0 1 0' * vr_nlt_player.angles_y);
-			QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * E(G->vr_nlt_player)->angles.y);
+			bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(G->vr_nlt_player)->angles.y);
 			// vector at = vr_nlt_player.origin + v_forward * 64 + '0 0 16';
 			at = (E(G->vr_nlt_player)->origin + (G->v_forward * 64.0f)) + glm::vec3(0.0f, 0.0f, 16.0f);
 			// VR_NLT_Hang("progs/spike.mdl", at - v_right * 8, v_right, 2);
@@ -1339,25 +1327,25 @@ void VR_NailTest_Frame ()
 		{
 			// dprint(sprintf("nailtest: the nails' drawn size (vr_nail_scale %g; 1 before):\n", cvar_hget(cvarh_vr_nail_scale)));
 			F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_nail_scale);
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(75445, "nailtest: the nails' drawn size (vr_nail_scale %g; 1 before)..."), F(OFS_RETURN)));
+			bi::dprint (bi::sprintf (QSTRS(75445, "nailtest: the nails' drawn size (vr_nail_scale %g; 1 before)..."), F(OFS_RETURN)));
 			// localcmd(sprintf("vr_debug_box3d 1; vr_physics_list spike; vr_debug_box3d %g\n", cvar_hget(cvarh_vr_debug_box3d)));
 			F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_debug_box3d);
-			QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(75446, "vr_debug_box3d 1; vr_physics_list spike; vr_debug_box3d %g\n"), F(OFS_RETURN)));
+			bi::localcmd (bi::sprintf (QSTRS(75446, "vr_debug_box3d 1; vr_physics_list spike; vr_debug_box3d %g\n"), F(OFS_RETURN)));
 			// else if(vr_nlt_frames == 7)
 			goto s775131;
 		}
 		if (!(G->vr_nlt_frames == 7.0f)) goto s775131;
 		// entity e = find(world, classname, "spike");
-		e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(55218, "spike"));
+		e = bi::find (G->world, fld::classname, QSTRS(55218, "spike")).ofs ();
 		// while(e) { entity nx = find(e, classname, "spike"); if(e.movetype == MOVETYPE_NONE) { remove(e); } e = nx; }
 		for (;;)
 		{
 			frame.loop ();
 			if (!e) break;
-			nx = QBUILTINI(qb::find, e, fld::classname, QSTR(55218, "spike"));
+			nx = bi::find (Ent (e), fld::classname, QSTRS(55218, "spike")).ofs ();
 			if (E(e)->movetype == G->cVR_OffHand)
 			{
-				QBUILTIN(qb::remove, e);
+				bi::remove (Ent (e));
 			}
 			e = nx;
 		}

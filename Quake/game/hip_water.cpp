@@ -17,9 +17,6 @@ constexpr int origin_z = 12;
 } // namespace fld
 namespace qb
 {
-constexpr int makevectors = 2;
-constexpr int setorigin = 3;
-constexpr int setmodel = 4;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -29,6 +26,7 @@ constexpr int func_bobbingwater = 7116;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -58,11 +56,11 @@ void bobbingwater_think ()
 	// ang_z = 0;
 	ang.z = 0.0f;
 	// makevectors(ang);
-	QBUILTIN(qb::makevectors, ang);
+	bi::makevectors (ang);
 	// self.origin_z = v_forward_z * self.cnt;
 	QSETF(G->self, fld::origin_z, 378516, G->v_forward.z * self->cnt);
 	// setorigin(self, self.origin);
-	QBUILTIN(qb::setorigin, G->self, self->origin);
+	bi::setorigin (G->self, self->origin);
 	// self.ltime = time;
 	self.set (&qfields::ltime, G->time);
 	// self.nextthink = time + 0.02;
@@ -90,7 +88,7 @@ void func_bobbingwater ()
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// setmodel(self,self.model);
-	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
+	bi::setmodel (G->self, self->model);
 	// self.think = bobbingwater_think;
 	self.set (&qfields::think, G->bobbingwater_think);
 	// self.count = 0;

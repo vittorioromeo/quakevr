@@ -21,11 +21,6 @@ constexpr int flags = 76;
 } // namespace fld
 namespace qb
 {
-constexpr int findflags = 304;
-constexpr int setorigin = 3;
-constexpr int sprintf = 65;
-constexpr int bprint = 21;
-constexpr int cvar_set = 49;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -41,6 +36,7 @@ constexpr int VR_STT5_Frame = 2205;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -153,7 +149,7 @@ int VR_STT5_Find (glm::vec3 at)
 	// float bd = 64;
 	bd = 64.0f;
 	// for(entity e = findflags(world, flags, FL_MONSTER); e; e = findflags(e, flags, FL_MONSTER))
-	e = QBUILTINI(qb::findflags, G->world, fld::flags, G->FL_MONSTER_);
+	e = bi::findflags (G->world, fld::flags, G->FL_MONSTER_).ofs ();
 	for (;;)
 	{
 		frame.loop ();
@@ -169,7 +165,7 @@ int VR_STT5_Find (glm::vec3 at)
 			best = e;
 		}
 		// }
-		e = QBUILTINI(qb::findflags, e, fld::flags, G->FL_MONSTER_);
+		e = bi::findflags (Ent (e), fld::flags, G->FL_MONSTER_).ofs ();
 	}
 	// return best;
 	return best;
@@ -202,7 +198,7 @@ void VR_STT5_Reset ()
 		m = qc::VR_STT5_Get(i);
 		// setorigin(m, VR_STT5_Home(i));
 		QSETV(OFS_RETURN, qc::VR_STT5_Home(i));
-		QBUILTIN(qb::setorigin, m, QV(OFS_RETURN));
+		bi::setorigin (Ent (m), QV(OFS_RETURN));
 		// VR_STT2_Calm(m, VR_STT5_Yaw(i));
 		F(OFS_RETURN) = qc::VR_STT5_Yaw(i);
 		qc::VR_STT2_Calm(m, F(OFS_RETURN));
@@ -216,7 +212,7 @@ void VR_STT5_Reset ()
 	// stt2_p.velocity = '0 0 0';
 	Ent (G->stt2_p).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// setorigin(stt2_p, stt5_booth);
-	QBUILTIN(qb::setorigin, G->stt2_p, G->stt5_booth);
+	bi::setorigin (G->stt2_p, G->stt5_booth);
 	// sight_entity = world;
 	G->sight_entity = G->world;
 	// sight_entity_time = -100;
@@ -273,12 +269,12 @@ void VR_STT5_Check (int xScene, int xName, int m, float xWant)
 	F(OFS_RETURN) = qbi::vlen(v0 - qc::VR_STT5_Home(0.0f));
 	t1 = F(OFS_RETURN);
 	F(OFS_RETURN) = qc::VR_Stealth_NoisePath(cry, m, G->stt5_v.ofs ());
-	info = QBUILTINI(qb::sprintf, QSTR(56259, "state %g (0 idle, 1 alert, 2 hostile), heard %g kind %g, %.0..."), s, t0, E(m)->stl_heard_kind, t1, F(OFS_RETURN));
+	info = bi::sprintf (QSTRS(56259, "state %g (0 idle, 1 alert, 2 hostile), heard %g kind %g, %.0..."), s, t0, E(m)->stl_heard_kind, t1, F(OFS_RETURN)).id ();
 	// if(xWant < 0)
 	if (xWant < 0.0f)
 	{
 		// bprint(sprintf("stealthtest:   alarm_%s_%s (info) %s\n", xScene, xName, info));
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(56260, "stealthtest:   alarm_%s_%s (info) %s\n"), xScene, xName, info));
+		bi::bprint (bi::sprintf (QSTRS(56260, "stealthtest:   alarm_%s_%s (info) %s\n"), xScene, xName, info));
 		// return;
 		return;
 	}
@@ -302,10 +298,10 @@ void VR_STT5_Check (int xScene, int xName, int m, float xWant)
 		t0 = (s == 0.0f) || (s == 1.0f);
 		pass = t0 && (off < 24.0f);
 		// info = sprintf("%s, %.0f units off its post", info, off);
-		info = QBUILTINI(qb::sprintf, QSTR(56261, "%s, %.0f units off its post"), info, off);
+		info = bi::sprintf (QSTRS(56261, "%s, %.0f units off its post"), info, off).id ();
 	}
 	// VR_STT2_Report(sprintf("alarm_%s_%s", xScene, xName), pass, info);
-	qc::VR_STT2_Report(QI(QBUILTINF(qb::sprintf, QSTR(56262, "alarm_%s_%s"), xScene, xName)), pass, info);
+	qc::VR_STT2_Report(QI(bi::sprintf (QSTRS(56262, "alarm_%s_%s"), xScene, xName).bits ()), pass, info);
 	// };
 }
 
@@ -345,14 +341,14 @@ void VR_STT5_Frame ()
 			// VR_STT2_Report("alarm", FALSE, "not on vralert (a grunt missing from its mark)");
 			qc::VR_STT2_Report(QSTR(56263, "alarm"), G->cVR_OffHand, QSTR(56264, "not on vralert (a grunt missing from its mark)"));
 			// bprint("stealthtest: alarm done, 1 failed\n");
-			QBUILTIN(qb::bprint, QSTR(56265, "stealthtest: alarm done, 1 failed\n"));
+			bi::bprint (QSTRS(56265, "stealthtest: alarm done, 1 failed\n"));
 			// VR_STT2_End();
 			qc::VR_STT2_End();
 			// return;
 			return;
 		}
 		// cvar_set("vr_stealth_light_force", "0");
-		QBUILTIN(qb::cvar_set, QSTR(53221, "vr_stealth_light_force"), QSTR(53525, "0"));
+		bi::cvar_set (QSTRS(53221, "vr_stealth_light_force"), QSTRS(53525, "0"));
 		// stt5_scene = 0;
 		G->stt5_scene = 0.0f;
 		// VR_STT5_Reset();
@@ -445,7 +441,7 @@ void VR_STT5_Frame ()
 		if (G->stt5_scene > 2.0f)
 		{
 			// bprint(sprintf("stealthtest: alarm done, %g failed\n", stt2_fails));
-			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(56275, "stealthtest: alarm done, %g failed\n"), G->stt2_fails));
+			bi::bprint (bi::sprintf (QSTRS(56275, "stealthtest: alarm done, %g failed\n"), G->stt2_fails));
 			// VR_STT2_End();
 			qc::VR_STT2_End();
 			// return;

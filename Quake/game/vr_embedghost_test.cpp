@@ -253,6 +253,7 @@ void begin ()
 	G->vr_et_m = G->world;
 	startGun (0);
 }
+namespace bi = game::bi;
 } // namespace
 
 namespace qc

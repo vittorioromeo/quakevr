@@ -17,11 +17,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int floattext = 270;
-constexpr int isragdoll = 149;
-constexpr int sprintf = 65;
-constexpr int dprint = 22;
-constexpr int canragdoll = 159;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -30,6 +25,7 @@ constexpr int VR_LegSweep_Down = 9418;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -47,7 +43,7 @@ float VR_LegSweep_Down (int m, float xYaw, float xDamage)
 	if (QI(t0))
 	{
 		// floattext(m.origin + '0 0 1' * (m.maxs_z + 8), "swept", '0.4 1 0.4', 0.6);
-		QBUILTIN(qb::floattext, E(m)->origin + (glm::vec3(0.0f, 0.0f, 1.0f) * (E(m)->maxs.z + 8.0f)), QSTR(63932, "swept"), glm::vec3(0.400000006f, 1.0f, 0.400000006f), 0.600000024f);
+		bi::floattext (E(m)->origin + (glm::vec3(0.0f, 0.0f, 1.0f) * (E(m)->maxs.z + 8.0f)), QSTRS(63932, "swept"), glm::vec3(0.400000006f, 1.0f, 0.400000006f), 0.600000024f);
 		// return 2;
 		return 2.0f;
 	}
@@ -55,7 +51,7 @@ float VR_LegSweep_Down (int m, float xYaw, float xDamage)
 	t0 = (E(m)->vr_knockdown == 1.0f) && E(m)->vr_kd_stagger;
 	if (QI(t0))
 	{
-		QBUILTIN(qb::isragdoll, m);
+		bi::isragdoll (Ent (m));
 	}
 	staggering = t0 && F(OFS_RETURN);
 	// if(staggering)
@@ -66,7 +62,7 @@ float VR_LegSweep_Down (int m, float xYaw, float xDamage)
 		if (QI(t0))
 		{
 			// dprint(sprintf("legsweep: %s swept while staggering (%.2f s in)\n", m.classname, time - m.vr_kd_since));
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63933, "legsweep: %s swept while staggering (%.2f s in)\n"), E(m)->classname.bits (), G->time - E(m)->vr_kd_since));
+			bi::dprint (bi::sprintf (QSTRS(63933, "legsweep: %s swept while staggering (%.2f s in)\n"), E(m)->classname.bits (), G->time - E(m)->vr_kd_since));
 		}
 		// else if((m.flags & (FL_FLY | FL_SWIM)) || m.vr_knockdown || !m.vr_kd_chance_h || !canragdoll(m) || !VR_Knockdown_MakeRoom(m))
 	}
@@ -82,7 +78,7 @@ float VR_LegSweep_Down (int m, float xYaw, float xDamage)
 		t0 = t0 || t1;
 		if (!QI(t0))
 		{
-			t1 = !QBUILTINF(qb::canragdoll, m);
+			t1 = !bi::canragdoll (Ent (m));
 		}
 		if ((t0 || t1) || !qc::VR_Knockdown_MakeRoom(m))
 		{
@@ -110,7 +106,7 @@ float VR_LegSweep_Down (int m, float xYaw, float xDamage)
 	// m.vr_rag_letgo_time = time;
 	Ent (m).set (&qfields::vr_rag_letgo_time, G->time);
 	// dprint(sprintf("legsweep: %s knocked down, to fall towards yaw %.0f, %.0f damage\n", m.classname, xYaw, xDamage));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63934, "legsweep: %s knocked down, to fall towards yaw %.0f, %.0f da..."), E(m)->classname.bits (), xYaw, xDamage));
+	bi::dprint (bi::sprintf (QSTRS(63934, "legsweep: %s knocked down, to fall towards yaw %.0f, %.0f da..."), E(m)->classname.bits (), xYaw, xDamage));
 	// if(xDamage > 0)
 	if (xDamage > 0.0f)
 	{

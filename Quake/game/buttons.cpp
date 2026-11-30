@@ -54,35 +54,6 @@ constexpr int flags = 76;
 } // namespace fld
 namespace qb
 {
-constexpr int strlen = 60;
-constexpr int substring = 62;
-constexpr int precache_model = 19;
-constexpr int haptic = 71;
-constexpr int sprintf = 65;
-constexpr int dprint = 22;
-constexpr int particle2 = 67;
-constexpr int bprint = 21;
-constexpr int localcmd = 39;
-constexpr int nextent = 41;
-constexpr int heldbox = 146;
-constexpr int remove = 14;
-constexpr int strcat = 9630;
-constexpr int precache_sound = 18;
-constexpr int setmodel = 4;
-constexpr int vectoangles = 44;
-constexpr int str2chr = 63;
-constexpr int worldtext_hmake = 244;
-constexpr int worldtext_hsettext = 245;
-constexpr int worldtext_hsetpos = 248;
-constexpr int worldtext_hsetangles = 249;
-constexpr int worldtext_hsethalign = 259;
-constexpr int worldtext_hsetscale = 260;
-constexpr int drawnbounds = 202;
-constexpr int makevectors = 2;
-constexpr int traceline = 15;
-constexpr int setorigin = 3;
-constexpr int fileexists = 301;
-constexpr int spawn = 13;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -140,6 +111,8 @@ constexpr int func_enemy_dispenser = 2293;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -152,10 +125,10 @@ void VR_PrecacheOwnModel ()
 	const FnFrame frame (fnum::VR_PrecacheOwnModel);
 	const Ent self = game::self ();
 	// if(strlen(self.model) > 0 && substring(self.model, 0, 1) != "*")
-	if (QBUILTINF(qb::strlen, self->model.bits ()) > 0.0f && QCPP_SNE(QBUILTINI(qb::substring, self->model.bits (), 0.0f, 1.0f), QSTR(55122, "*")))
+	if (bi::strlen (self->model) > 0.0f && QCPP_SNE(bi::substring (self->model, 0.0f, 1.0f).id (), QSTR(55122, "*")))
 	{
 		// precache_model(self.model);
-		QBUILTIN(qb::precache_model, self->model.bits ());
+		bi::precache_model (self->model);
 	}
 	// };
 }
@@ -182,15 +155,15 @@ void VRButtonPressHaptic (int entPlayer)
 	if (QI(t0))
 	{
 		// haptic(0, 0.0, 0.3, 75, 1.0);
-		QBUILTIN(qb::haptic, 0.0f, 0.0f, 0.300000012f, 75.0f, 1.0f);
+		bi::haptic (0.0f, 0.0f, 0.300000012f, 75.0f, 1.0f);
 		// haptic(1, 0.0, 0.3, 75, 1.0);
-		QBUILTIN(qb::haptic, 1.0f, 0.0f, 0.300000012f, 75.0f, 1.0f);
+		bi::haptic (1.0f, 0.0f, 0.300000012f, 75.0f, 1.0f);
 		// else
 		// haptic(VRGetTouchingHand(entPlayer), 0.0, 0.3, 75, 1.0);
 	}
 	else
 	{
-		QBUILTIN(qb::haptic, qc::VRGetTouchingHand(entPlayer), 0.0f, 0.300000012f, 75.0f, 1.0f);
+		bi::haptic (qc::VRGetTouchingHand(entPlayer), 0.0f, 0.300000012f, 75.0f, 1.0f);
 		// self = oldSelf;
 	}
 	G->self = Ent (oldSelf);
@@ -220,7 +193,7 @@ void button_wait ()
 	if (t0)
 	{
 		// dprint(sprintf("button: %s in, frame %.0f, by %s\n", self.model, self.frame, self.enemy.classname));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(56402, "button: %s in, frame %.0f, by %s\n"), E(G->self)->model.bits (), E(G->self)->frame, E(E(G->self)->enemy)->classname.bits ()));
+		bi::dprint (bi::sprintf (QSTRS(56402, "button: %s in, frame %.0f, by %s\n"), E(G->self)->model.bits (), E(G->self)->frame, E(E(G->self)->enemy)->classname.bits ()));
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -251,7 +224,7 @@ void button_return ()
 	// porg_z = self.absmin_z + ((self.absmax_z - self.absmin_z) / 2);
 	porg.z = self->absmin.z + ((self->absmax.z - self->absmin.z) / 2.0f);
 	// particle2(porg, '0 0 0', QVR_PARTICLE_PRESET_SPARKS, 64);
-	QBUILTIN(qb::particle2, porg, glm::vec3(0.0f, 0.0f, 0.0f), G->AID_LAVA_NAILS_, 64.0f);
+	bi::particle2 (porg, glm::vec3(0.0f, 0.0f, 0.0f), G->AID_LAVA_NAILS_, 64.0f);
 	// self.state = STATE_DOWN;
 	self.set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// SUB_CalcMove (self.pos1, self.speed, button_done);
@@ -288,7 +261,7 @@ float button_campaign_unavailable ()
 		return 0.0f;
 	}
 	// string prefix = substring(self.targetname, 0, 28);
-	prefix = QBUILTINI(qb::substring, self->targetname.bits (), 0.0f, 28.0f);
+	prefix = bi::substring (self->targetname, 0.0f, 28.0f).id ();
 	// if(prefix == "vr_activestartpaknameidx 1; ") return !VR_Pack_Hipnotic();
 	if (QCPP_SEQ(prefix, QSTR(56403, "vr_activestartpaknameidx 1; ")))
 	{
@@ -349,7 +322,7 @@ int button_campaign_unavailable_text ()
 	const Ent self = game::self ();
 	int prefix;
 	// string prefix = substring(self.targetname, 0, 28);
-	prefix = QBUILTINI(qb::substring, self->targetname.bits (), 0.0f, 28.0f);
+	prefix = bi::substring (self->targetname, 0.0f, 28.0f).id ();
 	// if(prefix == "vr_activestartpaknameidx 6; ") return "Arcane Dimensions is not installed.\nOfficial Campaigns says what it needs.";
 	if (QCPP_SEQ(prefix, QSTR(56408, "vr_activestartpaknameidx 6; ")))
 	{
@@ -458,7 +431,7 @@ void button_fire ()
 		{
 			ternary = QSTR(56417, "used or shot");
 		}
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(56416, "button: %s (target \"%s\") pressed by %s: %s\n"), self->model.bits (), self->target.bits (), E(QI(t0))->classname.bits (), ternary));
+		bi::dprint (bi::sprintf (QSTRS(56416, "button: %s (target \"%s\") pressed by %s: %s\n"), self->model.bits (), self->target.bits (), E(QI(t0))->classname.bits (), ternary));
 		// if(self.enemy.classname == "player")
 		if (QCPP_SEQ(E(self->enemy)->classname, QSTR(53483, "player")))
 		{
@@ -482,7 +455,7 @@ void button_fire ()
 			v0 = QV(OFS_RETURN);
 			QCPP_BUILTIN(176715, 1, 11); // vlen
 			// time));
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(56418, "button:   hand %g at %v, %.0f from the button's middle %v, %..."), h, hp, t0, v0, F(OFS_RETURN), E(self->enemy)->origin, G->time));
+			bi::dprint (bi::sprintf (QSTRS(56418, "button:   hand %g at %v, %.0f from the button's middle %v, %..."), h, hp, t0, v0, F(OFS_RETURN), E(self->enemy)->origin, G->time));
 		}
 		// vr_button_how = NULLSTR;
 	}
@@ -521,7 +494,7 @@ void button_fire ()
 	if (self->buttonEffect == 1.0f)
 	{
 		// bprint("EFFECTS BUTTON!");
-		QBUILTIN(qb::bprint, QSTR(56419, "EFFECTS BUTTON!"));
+		bi::bprint (QSTRS(56419, "EFFECTS BUTTON!"));
 		// };
 		return;
 	}
@@ -529,7 +502,7 @@ void button_fire ()
 	if (self->buttonEffect == 2.0f)
 	{
 		// bprint("Congratulations! You have hands.\n");
-		QBUILTIN(qb::bprint, QSTR(56420, "Congratulations! You have hands.\n"));
+		bi::bprint (QSTRS(56420, "Congratulations! You have hands.\n"));
 		// };
 		return;
 	}
@@ -537,7 +510,7 @@ void button_fire ()
 	if (self->buttonEffect == 3.0f)
 	{
 		// localcmd(self.targetname);
-		QBUILTIN(qb::localcmd, self->targetname.bits ());
+		bi::localcmd (self->targetname);
 	}
 	// };
 }
@@ -622,7 +595,7 @@ void button_handtouch ()
 		else
 		{
 			F(OFS_RETURN) = qc::VRGetTouchingHand(G->other.ofs ());
-			ternary = QBUILTINI(qb::sprintf, QSTR(54540, "hand %g"), F(OFS_RETURN));
+			ternary = bi::sprintf (QSTRS(54540, "hand %g"), F(OFS_RETURN)).id ();
 		}
 		G->vr_button_how = game::Str (ternary);
 	}
@@ -641,7 +614,7 @@ void button_wpntouch ()
 	{
 		// vr_button_how = sprintf("the line from hand %g to its muzzle", VRGetTouchingHand(other));
 		F(OFS_RETURN) = qc::VRGetTouchingHand(G->other.ofs ());
-		G->vr_button_how = game::Str (QBUILTINI(qb::sprintf, QSTR(56422, "the line from hand %g to its muzzle"), F(OFS_RETURN)));
+		G->vr_button_how = game::Str (bi::sprintf (QSTRS(56422, "the line from hand %g to its muzzle"), F(OFS_RETURN)).id ());
 	}
 	// button_touch();
 	qc::button_touch();
@@ -659,7 +632,7 @@ void VR_Buttons_List ()
 	// vr_buttons = world;
 	G->vr_buttons = G->world;
 	// entity b = nextent(world);
-	b = QBUILTINI(qb::nextent, G->world);
+	b = bi::nextent (G->world).ofs ();
 	// while(b != world)
 	for (;;)
 	{
@@ -679,7 +652,7 @@ void VR_Buttons_List ()
 		}
 		if (t0 && t1)
 		{
-			b = QBUILTINI(qb::nextent, b);
+			b = bi::nextent (Ent (b)).ofs ();
 			continue;
 		}
 		// if(b.vr_wpntouch == button_wpntouch)
@@ -691,7 +664,7 @@ void VR_Buttons_List ()
 			G->vr_buttons = Ent (b);
 		}
 		// b = nextent(b);
-		b = QBUILTINI(qb::nextent, b);
+		b = bi::nextent (Ent (b)).ofs ();
 	}
 	// }
 	// vr_buttons_listed = TRUE;
@@ -865,7 +838,7 @@ void VR_Buttons_PropFrame (int xPlayer, float xHand)
 	if (QI(t0))
 	{
 		// held.absmax, reach));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(56423, "button: hand %g holds %s, box %v to %v, reach %.1f\n"), xHand, E(held)->classname.bits (), E(held)->absmin, E(held)->absmax, reach));
+		bi::dprint (bi::sprintf (QSTRS(56423, "button: hand %g holds %s, box %v to %v, reach %.1f\n"), xHand, E(held)->classname.bits (), E(held)->absmin, E(held)->absmax, reach));
 	}
 	// for(b = vr_buttons; b != world; b = b.vr_button_next)
 	b = G->vr_buttons.ofs ();
@@ -886,7 +859,7 @@ void VR_Buttons_PropFrame (int xPlayer, float xHand)
 			// vector hi = b.origin + b.maxs;
 			hi = E(b)->origin + E(b)->maxs;
 			// float meets = heldbox(held, lo, hi, reach);
-			meets = QBUILTINF(qb::heldbox, held, lo, hi, reach);
+			meets = bi::heldbox (Ent (held), lo, hi, reach);
 			// string how = "shape";
 			how = QSTR(56424, "shape");
 			// if(meets < 0)
@@ -931,7 +904,7 @@ void VR_Buttons_PropFrame (int xPlayer, float xHand)
 			if (meets > 0.0f)
 			{
 				// vr_button_how = sprintf("the %s held in hand %g (its %s)", held.classname, xHand, how);
-				G->vr_button_how = game::Str (QBUILTINI(qb::sprintf, QSTR(56426, "the %s held in hand %g (its %s)"), E(held)->classname.bits (), xHand, how));
+				G->vr_button_how = game::Str (bi::sprintf (QSTRS(56426, "the %s held in hand %g (its %s)"), E(held)->classname.bits (), xHand, how).id ());
 				// VR_Button_PressBy(xPlayer, xHand, b);
 				qc::VR_Button_PressBy(xPlayer, xHand, b);
 			}
@@ -1012,7 +985,7 @@ void VR_Buttons_WeaponFrame ()
 			if (QI(t0))
 			{
 				// dprint(sprintf("button: hand %g weapon line %v to %v, reach %.1f\n", h, lineNear, lineFar, reach));
-				QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(56427, "button: hand %g weapon line %v to %v, reach %.1f\n"), h, lineNear, lineFar, reach));
+				bi::dprint (bi::sprintf (QSTRS(56427, "button: hand %g weapon line %v to %v, reach %.1f\n"), h, lineNear, lineFar, reach));
 			}
 			// for(b = vr_buttons; b != world; b = b.vr_button_next)
 			b = G->vr_buttons.ofs ();
@@ -1035,7 +1008,7 @@ void VR_Buttons_WeaponFrame ()
 				}
 				else
 				{
-					G->vr_button_how = game::Str (QBUILTINI(qb::sprintf, QSTR(56428, "the weapon in hand %g (all of it: %v to %v)"), h, lineNear, lineFar));
+					G->vr_button_how = game::Str (bi::sprintf (QSTRS(56428, "the weapon in hand %g (all of it: %v to %v)"), h, lineNear, lineFar).id ());
 					// VR_Button_PressBy(p, h, b);
 					qc::VR_Button_PressBy(p, h, b);
 					// }
@@ -1168,7 +1141,7 @@ float VR_Button_PressedBy (int xThing)
 		return 0.0f;
 	}
 	// vr_button_how = sprintf("%s on it", xThing.classname);
-	G->vr_button_how = game::Str (QBUILTINI(qb::sprintf, QSTR(56429, "%s on it"), E(xThing)->classname.bits ()));
+	G->vr_button_how = game::Str (bi::sprintf (QSTRS(56429, "%s on it"), E(xThing)->classname.bits ()).id ());
 	// self.enemy = xThing;
 	self.set (&qfields::enemy, Ent (xThing));
 	// button_fire();
@@ -1266,7 +1239,7 @@ void button_touch_any ()
 		return;
 	}
 	// vr_button_how = sprintf("%s thrown at it, %.0f u/s", other.classname, speed);
-	G->vr_button_how = game::Str (QBUILTINI(qb::sprintf, QSTR(56431, "%s thrown at it, %.0f u/s"), E(G->other)->classname.bits (), speed));
+	G->vr_button_how = game::Str (bi::sprintf (QSTRS(56431, "%s thrown at it, %.0f u/s"), E(G->other)->classname.bits (), speed).id ());
 	// self.enemy = who;
 	self.set (&qfields::enemy, Ent (who));
 	// button_fire();
@@ -1334,12 +1307,12 @@ void func_button ()
 	t0 = self->buttonEffect == 3.0f;
 	if (QI(t0))
 	{
-		t1 = QCPP_SEQ(QBUILTINI(qb::substring, self->targetname.bits (), 0.0f, 11.0f), QSTR(56432, "vr_continue"));
+		t1 = QCPP_SEQ(bi::substring (self->targetname, 0.0f, 11.0f).id (), QSTR(56432, "vr_continue"));
 	}
 	if ((t0 && t1) && !qbi::cvar_hget(G->cvarh_vr_continue_available))
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -1348,7 +1321,7 @@ void func_button ()
 	if (QI(t0))
 	{
 		// self.worldtext = strcat(self.worldtext, "\n(unavailable)");
-		QBUILTIN(qb::strcat, self->worldtext.bits (), QSTR(56433, "\n(unavailable)"));
+		bi::strcat (self->worldtext, QSTRS(56433, "\n(unavailable)"));
 		self.set (&qfields::worldtext, game::Str (I(OFS_RETURN)));
 	}
 	// if(self.sounds == 0)
@@ -1356,28 +1329,28 @@ void func_button ()
 	{
 	case 0:
 		// precache_sound("buttons/airbut1.wav");
-		QBUILTIN(qb::precache_sound, QSTR(56434, "buttons/airbut1.wav"));
+		bi::precache_sound (QSTRS(56434, "buttons/airbut1.wav"));
 		// self.noise = "buttons/airbut1.wav";
 		self.set (&qfields::noise, game::Str (QSTR(56434, "buttons/airbut1.wav")));
 		// else if(self.sounds == 1)
 		break;
 	case 1:
 		// precache_sound("buttons/switch21.wav");
-		QBUILTIN(qb::precache_sound, QSTR(56435, "buttons/switch21.wav"));
+		bi::precache_sound (QSTRS(56435, "buttons/switch21.wav"));
 		// self.noise = "buttons/switch21.wav";
 		self.set (&qfields::noise, game::Str (QSTR(56435, "buttons/switch21.wav")));
 		// else if(self.sounds == 2)
 		break;
 	case 2:
 		// precache_sound("buttons/switch02.wav");
-		QBUILTIN(qb::precache_sound, QSTR(56436, "buttons/switch02.wav"));
+		bi::precache_sound (QSTRS(56436, "buttons/switch02.wav"));
 		// self.noise = "buttons/switch02.wav";
 		self.set (&qfields::noise, game::Str (QSTR(56436, "buttons/switch02.wav")));
 		// else if(self.sounds == 3)
 		break;
 	case 3:
 		// precache_sound("buttons/switch04.wav");
-		QBUILTIN(qb::precache_sound, QSTR(56437, "buttons/switch04.wav"));
+		bi::precache_sound (QSTRS(56437, "buttons/switch04.wav"));
 		// self.noise = "buttons/switch04.wav";
 		self.set (&qfields::noise, game::Str (QSTR(56437, "buttons/switch04.wav")));
 		break;
@@ -1393,7 +1366,7 @@ void func_button ()
 	// VR_PrecacheOwnModel();
 	qc::VR_PrecacheOwnModel();
 	// setmodel(self, self.model);
-	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
+	bi::setmodel (G->self, self->model);
 	// self.blocked = button_blocked;
 	self.set (&qfields::blocked, G->button_blocked);
 	// self.use = button_use;
@@ -1479,7 +1452,7 @@ void func_button ()
 		// vector dir = self.movedir;
 		dir = self->movedir;
 		// vector ang = vectoangles(dir);
-		ang = QBUILTINV(qb::vectoangles, dir);
+		ang = bi::vectoangles (dir);
 		// float sc = self.worldtext_scale != 0 ? self.worldtext_scale : 1;
 		if (self->worldtext_scale != 0.0f)
 		{
@@ -1493,7 +1466,7 @@ void func_button ()
 		// float rows = 1;
 		rows = 1.0f;
 		// float n = strlen(self.worldtext);
-		n = QBUILTINF(qb::strlen, self->worldtext.bits ());
+		n = bi::strlen (self->worldtext);
 		// for(float i = 0; i < n; i++)
 		i = 0.0f;
 		for (;;)
@@ -1501,7 +1474,7 @@ void func_button ()
 			frame.loop ();
 			if (!(i < n)) break;
 			// if(str2chr(self.worldtext, i) == 10) rows++;
-			t0 = QBUILTINF(qb::str2chr, self->worldtext.bits (), i) == 10.0f;
+			t0 = bi::str2chr (self->worldtext, i) == 10.0f;
 			if (QI(t0))
 			{
 				rows = rows + 1.0f;
@@ -1522,21 +1495,21 @@ void func_button ()
 		t0 = (up + half) - (self->size.z * 0.5f);
 		self.set (&qfields::vr_button_label_top, t0);
 		// float wth = worldtext_hmake();
-		wth = QBUILTINF(qb::worldtext_hmake);
+		wth = bi::worldtext_hmake ();
 		// worldtext_hsettext(wth, self.worldtext);
-		QBUILTIN(qb::worldtext_hsettext, wth, self->worldtext.bits ());
+		bi::worldtext_hsettext (wth, self->worldtext);
 		// worldtext_hsetpos(wth, realorigin(self) + '0 0 1' * up - dir * 6.0);
 		QSETV(OFS_RETURN, qc::realorigin(G->self.ofs ()));
-		QBUILTIN(qb::worldtext_hsetpos, wth, (QV(OFS_RETURN) + (glm::vec3(0.0f, 0.0f, 1.0f) * up)) - (dir * 6.0f));
+		bi::worldtext_hsetpos (wth, (QV(OFS_RETURN) + (glm::vec3(0.0f, 0.0f, 1.0f) * up)) - (dir * 6.0f));
 		// worldtext_hsetangles(wth, ang);
-		QBUILTIN(qb::worldtext_hsetangles, wth, ang);
+		bi::worldtext_hsetangles (wth, ang);
 		// worldtext_hsethalign(wth, self.worldtext_halign);
-		QBUILTIN(qb::worldtext_hsethalign, wth, self->worldtext_halign);
+		bi::worldtext_hsethalign (wth, self->worldtext_halign);
 		// if(self.worldtext_scale != 0)
 		if (self->worldtext_scale != 0.0f)
 		{
 			// worldtext_hsetscale(wth, self.worldtext_scale);
-			QBUILTIN(qb::worldtext_hsetscale, wth, self->worldtext_scale);
+			bi::worldtext_hsetscale (wth, self->worldtext_scale);
 		}
 		// };
 	}
@@ -1549,7 +1522,7 @@ void func_particle_emitter_think ()
 	const FnFrame frame (fnum::func_particle_emitter_think);
 	const Ent self = game::self ();
 	// particle2(self.origin, '0 0 0', QVR_PARTICLE_PRESET_BIGSMOKE, 1);
-	QBUILTIN(qb::particle2, self->origin, glm::vec3(0.0f, 0.0f, 0.0f), G->IID_WETSUIT_, 1.0f);
+	bi::particle2 (self->origin, glm::vec3(0.0f, 0.0f, 0.0f), G->IID_WETSUIT_, 1.0f);
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// }
@@ -1607,9 +1580,9 @@ void func_worldtext_banner_think ()
 		endIdx = qc::VR_WorldTextUtil_GetPageStringCharStartIdx(G->self.ofs (), self->state);
 		// string newText = substring(self.worldtext, startIdx, endIdx - startIdx);
 	}
-	newText = QBUILTINI(qb::substring, self->worldtext.bits (), startIdx, endIdx - startIdx);
+	newText = bi::substring (self->worldtext, startIdx, endIdx - startIdx).id ();
 	// worldtext_hsettext(wth, newText);
-	QBUILTIN(qb::worldtext_hsettext, wth, newText);
+	bi::worldtext_hsettext (wth, Str (newText));
 	// self.state += 1;
 	self.set (&qfields::state, self->state + 1.0f);
 	// if(self.state == nPages)
@@ -1633,17 +1606,17 @@ float VR_WorldTextUtil_GetPageStringCharStartIdx (int xEntWorldText, float xPage
 	// ASSERT(xPageIdx >= 0);
 	if (!(xPageIdx >= 0.0f))
 	{
-		QBUILTIN(qb::bprint, QSTR(56438, "Assertion failure!\n'VR_WorldTextUtil_GetPageStringCharStartI..."));
+		bi::bprint (QSTRS(56438, "Assertion failure!\n'VR_WorldTextUtil_GetPageStringCharStartI..."));
 	}
 	// ASSERT(xPageIdx < 6);
 	if (!(xPageIdx < 6.0f))
 	{
-		QBUILTIN(qb::bprint, QSTR(56439, "Assertion failure!\n'VR_WorldTextUtil_GetPageStringCharStartI..."));
+		bi::bprint (QSTRS(56439, "Assertion failure!\n'VR_WorldTextUtil_GetPageStringCharStartI..."));
 	}
 	// ASSERT(xPageIdx < xEntWorldText.lip);
 	if (!(xPageIdx < E(xEntWorldText)->lip))
 	{
-		QBUILTIN(qb::bprint, QSTR(56440, "Assertion failure!\n'VR_WorldTextUtil_GetPageStringCharStartI..."));
+		bi::bprint (QSTRS(56440, "Assertion failure!\n'VR_WorldTextUtil_GetPageStringCharStartI..."));
 	}
 	// return xEntWorldText.holsterhover[xPageIdx];
 	t0 = QCPP_LOADF(xEntWorldText, (qc::ArrayGet_holsterhover(xPageIdx), I(OFS_RETURN)));
@@ -1658,17 +1631,17 @@ void VR_WorldTextUtil_SetPageStringCharStartIdx (int xEntWorldText, float xPageI
 	// ASSERT(xPageIdx >= 0);
 	if (!(xPageIdx >= 0.0f))
 	{
-		QBUILTIN(qb::bprint, QSTR(56442, "Assertion failure!\n'VR_WorldTextUtil_SetPageStringCharStartI..."));
+		bi::bprint (QSTRS(56442, "Assertion failure!\n'VR_WorldTextUtil_SetPageStringCharStartI..."));
 	}
 	// ASSERT(xPageIdx < 6);
 	if (!(xPageIdx < 6.0f))
 	{
-		QBUILTIN(qb::bprint, QSTR(56443, "Assertion failure!\n'VR_WorldTextUtil_SetPageStringCharStartI..."));
+		bi::bprint (QSTRS(56443, "Assertion failure!\n'VR_WorldTextUtil_SetPageStringCharStartI..."));
 	}
 	// ASSERT(xPageIdx < xEntWorldText.lip);
 	if (!(xPageIdx < E(xEntWorldText)->lip))
 	{
-		QBUILTIN(qb::bprint, QSTR(56444, "Assertion failure!\n'VR_WorldTextUtil_SetPageStringCharStartI..."));
+		bi::bprint (QSTRS(56444, "Assertion failure!\n'VR_WorldTextUtil_SetPageStringCharStartI..."));
 	}
 	// xEntWorldText.holsterhover[xPageIdx] = xCharStartIdx;
 	qc::ArrayGet_holsterhover(xPageIdx);
@@ -1689,7 +1662,7 @@ float VR_WorldTextUtil_InitializePages (int xEntWorldText)
 	// ASSERT(s != NULLSTR);
 	if (!QI(QCPP_SNE(s, I(616))))
 	{
-		QBUILTIN(qb::bprint, QSTR(56445, "Assertion failure!\n'VR_WorldTextUtil_InitializePages' at 724..."));
+		bi::bprint (QSTRS(56445, "Assertion failure!\n'VR_WorldTextUtil_InitializePages' at 724..."));
 	}
 	// float nSeps = 0;
 	nSeps = 0.0f;
@@ -1702,7 +1675,7 @@ float VR_WorldTextUtil_InitializePages (int xEntWorldText)
 		frame.loop ();
 		if (!(i < len)) break;
 		// if(str2chr(s, i) == '$')
-		t0 = QBUILTINF(qb::str2chr, s, i) == 36.0f;
+		t0 = bi::str2chr (Str (s), i) == 36.0f;
 		if (QI(t0))
 		{
 			// VR_WorldTextUtil_SetPageStringCharStartIdx(xEntWorldText, nSeps, i);
@@ -1741,14 +1714,14 @@ void func_worldtext_banner ()
 	if (!(t0 || t1))
 	{
 		// setmodel(self, self.model);
-		QBUILTIN(qb::bprint, QSTR(56446, "Assertion failure!\n'func_worldtext_banner' at 750\nExpression..."));
+		bi::bprint (QSTRS(56446, "Assertion failure!\n'func_worldtext_banner' at 750\nExpression..."));
 	}
 	// self.movetype = MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// setmodel(self, self.model);
-	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
+	bi::setmodel (G->self, self->model);
 	// if(self.worldtext == NULLSTR)
 	if (QCPP_SEQ(self->worldtext, I(616)))
 	{
@@ -1756,7 +1729,7 @@ void func_worldtext_banner ()
 		return;
 	}
 	// self.t_length = strlen(self.worldtext);
-	QBUILTIN(qb::strlen, self->worldtext.bits ());
+	bi::strlen (self->worldtext);
 	self.set (&qfields::t_length, F(OFS_RETURN));
 	// self.state = 0; // Current page
 	self.set (&qfields::state, 0.0f);
@@ -1764,21 +1737,21 @@ void func_worldtext_banner ()
 	F(OFS_RETURN) = qc::VR_WorldTextUtil_InitializePages(G->self.ofs ());
 	self.set (&qfields::lip, F(OFS_RETURN));
 	// float wth = worldtext_hmake();
-	wth = QBUILTINF(qb::worldtext_hmake);
+	wth = bi::worldtext_hmake ();
 	// self.weapon = wth;
 	self.set (&qfields::weapon, wth);
 	// worldtext_hsetpos(wth, realorigin(self));
 	QSETV(OFS_RETURN, qc::realorigin(G->self.ofs ()));
-	QBUILTIN(qb::worldtext_hsetpos, wth, QV(OFS_RETURN));
+	bi::worldtext_hsetpos (wth, QV(OFS_RETURN));
 	// worldtext_hsetangles(wth, self.angles + '0 180 0');
-	QBUILTIN(qb::worldtext_hsetangles, wth, self->angles + glm::vec3(0.0f, 180.0f, 0.0f));
+	bi::worldtext_hsetangles (wth, self->angles + glm::vec3(0.0f, 180.0f, 0.0f));
 	// worldtext_hsethalign(wth, self.worldtext_halign);
-	QBUILTIN(qb::worldtext_hsethalign, wth, self->worldtext_halign);
+	bi::worldtext_hsethalign (wth, self->worldtext_halign);
 	// if(self.worldtext_scale != 0)
 	if (self->worldtext_scale != 0.0f)
 	{
 		// worldtext_hsetscale(wth, self.worldtext_scale);
-		QBUILTIN(qb::worldtext_hsetscale, wth, self->worldtext_scale);
+		bi::worldtext_hsetscale (wth, self->worldtext_scale);
 	}
 	// if(self.lip > 1)
 	if (self->lip > 1.0f)
@@ -1791,7 +1764,7 @@ void func_worldtext_banner ()
 		return;
 	}
 	// worldtext_hsettext(wth, self.worldtext);
-	QBUILTIN(qb::worldtext_hsettext, wth, self->worldtext.bits ());
+	bi::worldtext_hsettext (wth, self->worldtext);
 	// }
 }
 
@@ -1834,7 +1807,7 @@ void func_weapon_dispenser ()
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// setmodel(self, self.model);
-	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
+	bi::setmodel (G->self, self->model);
 	// self.use = func_weapon_dispenser_use;
 	self.set (&qfields::use, G->func_weapon_dispenser_use);
 	// }
@@ -1848,13 +1821,13 @@ float VR_WeaponGrabbable_Lowest (int w)
 	float lo, c, ternary, ternary_77512, ternary_77513, t9;
 	glm::vec3 dlo, dhi, k, v0;
 	// vector dlo = drawnbounds(w, 0);
-	dlo = QBUILTINV(qb::drawnbounds, w, 0.0f);
+	dlo = bi::drawnbounds (Ent (w), 0.0f);
 	// vector dhi = drawnbounds(w, 1);
-	dhi = QBUILTINV(qb::drawnbounds, w, 1.0f);
+	dhi = bi::drawnbounds (Ent (w), 1.0f);
 	// makevectors('-1 0 0' * w.angles_x + '0 1 0' * w.angles_y + '0 0 1' * w.angles_z);
 	v0 = glm::vec3(-1.0f, 0.0f, 0.0f) * E(w)->angles.x;
 	v0 = v0 + (glm::vec3(0.0f, 1.0f, 0.0f) * E(w)->angles.y);
-	QBUILTIN(qb::makevectors, v0 + (glm::vec3(0.0f, 0.0f, 1.0f) * E(w)->angles.z));
+	bi::makevectors (v0 + (glm::vec3(0.0f, 0.0f, 1.0f) * E(w)->angles.z));
 	// float lo = 100000;
 	lo = 100000.0f;
 	// for(float c = 0; c < 8; c++)
@@ -1910,7 +1883,7 @@ void VR_WeaponGrabbable_Clear (int w)
 	// float lo = VR_WeaponGrabbable_Lowest(w);
 	lo = qc::VR_WeaponGrabbable_Lowest(w);
 	// traceline(w.origin, w.origin + '0 0 1' * (lo - 8), TRUE, w);
-	QBUILTIN(qb::traceline, E(w)->origin, E(w)->origin + (glm::vec3(0.0f, 0.0f, 1.0f) * (lo - 8.0f)), G->TRUE_, w);
+	bi::traceline (E(w)->origin, E(w)->origin + (glm::vec3(0.0f, 0.0f, 1.0f) * (lo - 8.0f)), G->TRUE_, Ent (w));
 	// if(trace_fraction >= 1 || trace_startsolid)
 	if ((G->trace_fraction >= 1.0f) || G->trace_startsolid)
 	{
@@ -1923,7 +1896,7 @@ void VR_WeaponGrabbable_Clear (int w)
 	if (lift > 0.0f)
 	{
 		// setorigin(w, w.origin + '0 0 1' * lift);
-		QBUILTIN(qb::setorigin, w, E(w)->origin + (glm::vec3(0.0f, 0.0f, 1.0f) * lift));
+		bi::setorigin (Ent (w), E(w)->origin + (glm::vec3(0.0f, 0.0f, 1.0f) * lift));
 	}
 	// };
 }
@@ -2011,12 +1984,12 @@ void func_weapon_grabbable ()
 	// if(self.model != NULLSTR) { precache_model(self.model); }
 	if (QI(QCPP_SNE(self->model, I(616))))
 	{
-		QBUILTIN(qb::precache_model, self->model.bits ());
+		bi::precache_model (self->model);
 	}
 	// self.model = NULLSTR;
 	self.set (&qfields::model, game::Str (I(616)));
 	// setmodel(self, NULLSTR);
-	QBUILTIN(qb::setmodel, G->self, 0.0f);
+	bi::setmodel (G->self, Str (QI (0.0f)));
 	// VR_WeaponGrabbable_Make(self);
 	qc::VR_WeaponGrabbable_Make(G->self.ofs ());
 	// }
@@ -2033,7 +2006,7 @@ void VR_WeaponClass_Spawn (float xWid, float xFlags)
 	t0 = qc::VR_Pack_WeaponAvailable(xWid);
 	if (!QI(t0))
 	{
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		return;
 	}
 	// self.weapon = xWid;
@@ -2041,7 +2014,7 @@ void VR_WeaponClass_Spawn (float xWid, float xFlags)
 	// self.weaponflags = xFlags;
 	self.set (&qfields::weaponflags, xFlags);
 	// precache_model(WeaponIdToModel(xWid, xFlags)); // (the weapon's; the spawner itself draws nothing)
-	QBUILTIN(qb::precache_model, QF(qc::WeaponIdToModel(xWid, xFlags)));
+	bi::precache_model (Str (QI (QF(qc::WeaponIdToModel(xWid, xFlags)))));
 	// func_weapon_grabbable();
 	qc::func_weapon_grabbable();
 	// };
@@ -2759,7 +2732,7 @@ void func_enemy_dispenser_use ()
 	t0 = QCPP_SNE(mdl, I(616));
 	if (QI(t0))
 	{
-		t1 = !QBUILTINF(qb::fileexists, mdl);
+		t1 = !bi::fileexists (Str (mdl));
 	}
 	if (t0 && t1)
 	{
@@ -2767,7 +2740,7 @@ void func_enemy_dispenser_use ()
 		if (QCPP_SEQ(E(G->activator)->classname, QSTR(53483, "player")))
 		{
 			// if(choice >= 40 && substring(mdl, 0, 6) == "owned/")
-			if (choice >= 40.0f && QCPP_SEQ(QBUILTINI(qb::substring, mdl, 0.0f, 6.0f), QSTR(56480, "owned/")))
+			if (choice >= 40.0f && QCPP_SEQ(bi::substring (Str (mdl), 0.0f, 6.0f).id (), QSTR(56480, "owned/")))
 			{
 				// centerprint(activator, "Needs Dawn of the Machine (from the Quake re-release)");
 				qc::centerprint(G->activator.ofs (), QSTR(56481, "Needs Dawn of the Machine (from the Quake re-release)"));
@@ -2813,7 +2786,7 @@ void func_enemy_dispenser_use ()
 		return;
 	}
 	// self = spawn();
-	G->self = Ent (QBUILTINI(qb::spawn));
+	G->self = Ent (bi::spawn ().ofs ());
 	// self.spawnflags = cvar_hget(cvarh_vr_test_spawn_flags); // (0; the tests' variants: 2 a statue knight, a multi-grenade ogre)
 	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_test_spawn_flags);
 	game::self ().set (&qfields::spawnflags, F(OFS_RETURN));
@@ -2832,13 +2805,13 @@ void func_enemy_dispenser_use ()
 	// self.angles = '0 1 0' * yaw; // (before its spawn function: walkmonster_start's ideal_yaw is taken from it)
 	game::self ().set (&qfields::angles, glm::vec3(0.0f, 1.0f, 0.0f) * yaw);
 	// setorigin(self, org);
-	QBUILTIN(qb::setorigin, G->self, org);
+	bi::setorigin (G->self, org);
 	// VR_AD_DispenserBossPrepare(choice); // AD support: a scripted boss named, or its spawn drops it (no trigger)
 	qc::VR_AD_DispenserBossPrepare(choice);
 	// VR_EnemyDispenser_Spawn(choice);
 	qc::VR_EnemyDispenser_Spawn(choice);
 	// setorigin(self, org);
-	QBUILTIN(qb::setorigin, G->self, org);
+	bi::setorigin (G->self, org);
 	// if(self.targetname == "vr_test_statue" && self.use)
 	if (QCPP_SEQ(E(G->self)->targetname, QSTR(56485, "vr_test_statue")) && E(G->self)->use.bits ())
 	{
@@ -2881,12 +2854,12 @@ void func_enemy_dispenser ()
 		t0 = QCPP_SNE(mdl, I(616));
 		if (QI(t0))
 		{
-			QBUILTIN(qb::fileexists, mdl);
+			bi::fileexists (Str (mdl));
 		}
 		if (t0 && F(OFS_RETURN))
 		{
 			// precache_model(mdl);
-			QBUILTIN(qb::precache_model, mdl);
+			bi::precache_model (Str (mdl));
 		}
 		// self.movetype = MOVETYPE_NONE;
 	}
@@ -2894,7 +2867,7 @@ void func_enemy_dispenser ()
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// setmodel(self, self.model);
-	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
+	bi::setmodel (G->self, self->model);
 	// self.use = func_enemy_dispenser_use;
 	self.set (&qfields::use, G->func_enemy_dispenser_use);
 	// }

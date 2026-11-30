@@ -163,7 +163,7 @@ def derive():
     for num, code, where in sorted(bodies, key=lambda b: b[0]):
         models, refs = [], []
         for l in code:
-            for g in re.finditer(r'QSTR\((\d+), ', l):
+            for g in re.finditer(r'QSTRS?\((\d+), ', l):  # (QSTRS: the typed form, a bi:: call's Str argument)
                 s = strs.get(int(g.group(1)), '')
                 if 5 <= len(s) < 64 and s.lower().endswith('.mdl') and s.lower() not in models:
                     models.append(s.lower())

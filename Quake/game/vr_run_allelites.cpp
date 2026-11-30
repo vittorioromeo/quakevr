@@ -23,6 +23,7 @@ namespace fnum
 constexpr int VR_RunAllElites_Forces = 3492;
 } // namespace fnum
 using game::FnFrame;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc

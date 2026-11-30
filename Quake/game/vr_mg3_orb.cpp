@@ -28,15 +28,6 @@ constexpr int avelocity_z = 24;
 } // namespace fld
 namespace qb
 {
-constexpr int fileexists = 301;
-constexpr int makevectors = 2;
-constexpr int traceline = 15;
-constexpr int WriteVec3 = 273;
-constexpr int setsize = 5;
-constexpr int remove = 14;
-constexpr int vectoangles = 44;
-constexpr int setmodel = 4;
-constexpr int pointcontents = 36;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -74,6 +65,7 @@ constexpr int monster_orb = 8707;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -86,10 +78,10 @@ float MG3_Orb_Available ()
 	const FnFrame frame (fnum::MG3_Orb_Available);
 	float t0;
 	// return fileexists("owned/mg3/progs/teleporter_eye_blink.mdl") && fileexists("owned/mg3/progs/rogue/sphere.mdl");
-	t0 = QBUILTINF(qb::fileexists, QSTR(56461, "owned/mg3/progs/teleporter_eye_blink.mdl"));
+	t0 = bi::fileexists (QSTRS(56461, "owned/mg3/progs/teleporter_eye_blink.mdl"));
 	if (t0 != 0.0f)
 	{
-		QBUILTIN(qb::fileexists, QSTR(63066, "owned/mg3/progs/rogue/sphere.mdl"));
+		bi::fileexists (QSTRS(63066, "owned/mg3/progs/rogue/sphere.mdl"));
 	}
 	return t0 && F(OFS_RETURN);
 }
@@ -110,11 +102,11 @@ void MG3_PainLightning (glm::vec3 p)
 	// tang_y = random() * 360;
 	tang.y = qbi::random() * 360.0f;
 	// makevectors(tang);
-	QBUILTIN(qb::makevectors, tang);
+	bi::makevectors (tang);
 	// vector org = self.origin + p;
 	org = self->origin + p;
 	// traceline(org, org + v_forward * 1000, TRUE, self);
-	QBUILTIN(qb::traceline, org, org + (G->v_forward * 1000.0f), G->TRUE_, G->self);
+	bi::traceline (org, org + (G->v_forward * 1000.0f), G->TRUE_, G->self);
 	// sound(self, CHAN_BODY, "misc/power.wav", 1, ATTN_NORM);
 	qc::sound(G->self.ofs (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(55499, "misc/power.wav"), 1.0f, G->TRUE_);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
@@ -126,9 +118,9 @@ void MG3_PainLightning (glm::vec3 p)
 	// WriteByte(MSG_BROADCAST, 0); // (Quake VR's beam id: VR_ParseBeamEntity)
 	qc::WriteByte(G->cVR_OffHand, 0.0f);
 	// WriteVec3(MSG_BROADCAST, org);
-	QBUILTIN(qb::WriteVec3, G->cVR_OffHand, org);
+	bi::WriteVec3 (G->cVR_OffHand, org);
 	// WriteVec3(MSG_BROADCAST, trace_endpos);
-	QBUILTIN(qb::WriteVec3, G->cVR_OffHand, G->trace_endpos);
+	bi::WriteVec3 (G->cVR_OffHand, G->trace_endpos);
 	// };
 }
 
@@ -182,7 +174,7 @@ float OrbCheckAttack ()
 	{
 		ternary = G->cVR_OffHand;
 	}
-	QBUILTIN(qb::traceline, spot1, spot2, ternary, G->self);
+	bi::traceline (spot1, spot2, ternary, G->self);
 	// if(trace_ent != targ && !VR_Lean_Clear(targ)) // (QVR: or seen leaning from cover: vr_leanaim.qc)
 	if (G->trace_ent.ofs () != targ && !qc::VR_Lean_Clear(targ))
 	{
@@ -504,7 +496,7 @@ void orb_death1 ()
 	// self.solid = SOLID_BBOX;
 	self.set (&qfields::solid, G->VR_ATT_DAGGER_);
 	// setsize(self, '0 0 0', '0 0 0');
-	QBUILTIN(qb::setsize, G->self, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+	bi::setsize (G->self, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// sound(self, CHAN_VOICE, "owned/mg3/orb/orb_death.wav", 1, ATTN_NORM);
 	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(63067, "owned/mg3/orb/orb_death.wav"), 1.0f, G->TRUE_);
 	// };
@@ -539,7 +531,7 @@ void orb_death4 ()
 	// void() orb_death4 = [$blink2, orb_death4]
 	QCPP_STATE(2.0f, G->orb_death4);
 	// traceline(self.origin, self.origin - '0 0 2', TRUE, self);
-	QBUILTIN(qb::traceline, E(G->self)->origin, E(G->self)->origin - glm::vec3(0.0f, 0.0f, 2.0f), G->TRUE_, G->self);
+	bi::traceline (E(G->self)->origin, E(G->self)->origin - glm::vec3(0.0f, 0.0f, 2.0f), G->TRUE_, G->self);
 	// if((self.flags & FL_ONGROUND) || trace_fraction < 1 || vlen(self.velocity) < 1)
 	t0 = (float)((int)E(G->self)->flags & (int)G->FL_ONGROUND_);
 	t1 = G->trace_fraction < 1.0f;
@@ -593,7 +585,7 @@ void orb_death_touch ()
 	// T_RadiusDamage(self, self, 100, world);
 	qc::T_RadiusDamage(G->self.ofs (), G->self.ofs (), 100.0f, G->world.ofs ());
 	// remove(self);
-	QBUILTIN(qb::remove, G->self);
+	bi::remove (G->self);
 	// };
 }
 
@@ -683,7 +675,7 @@ void orb_blast ()
 	// vector target = VR_AI_Origin(self.enemy);
 	target = qc::VR_AI_Origin(QI(self->enemy.bits ()));
 	// makevectors(vectoangles(target - self.origin));
-	QBUILTIN(qb::makevectors, QBUILTINV(qb::vectoangles, target - self->origin));
+	bi::makevectors (bi::vectoangles (target - self->origin));
 	// vector org = self.origin + 15 * v_forward;
 	org = self->origin + (15.0f * G->v_forward);
 	// float t = vlen(target - org) / baseSpeed;
@@ -721,9 +713,9 @@ void orb_blast ()
 		// mis.owner = self;
 		Ent (mis).set (&qfields::owner, G->self);
 		// setmodel(mis, "owned/mg3/progs/rogue/sphere.mdl");
-		QBUILTIN(qb::setmodel, mis, QSTR(63066, "owned/mg3/progs/rogue/sphere.mdl"));
+		bi::setmodel (Ent (mis), QSTRS(63066, "owned/mg3/progs/rogue/sphere.mdl"));
 		// setsize(mis, '0 0 0', '0 0 0');
-		QBUILTIN(qb::setsize, mis, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+		bi::setsize (Ent (mis), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 		// mis.velocity = newVec * (baseSpeed + crandom() * 100);
 		t0 = qc::crandom() * 100.0f;
 		v0 = newVec * (baseSpeed + t0);
@@ -791,7 +783,7 @@ void T_OrbTouch ()
 	if (QF(t0) || QF(t1))
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -808,11 +800,11 @@ void T_OrbTouch ()
 		return;
 	}
 	// if(pointcontents(self.origin) == CONTENT_SKY)
-	QBUILTIN(qb::pointcontents, E(G->self)->origin);
+	bi::pointcontents (E(G->self)->origin);
 	if (F(OFS_RETURN) == G->CONTENT_SKY_)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -841,7 +833,7 @@ void T_OrbTouch ()
 		qc::WriteCoord(G->cVR_OffHand, E(G->self)->origin.z);
 	}
 	// remove(self);
-	QBUILTIN(qb::remove, G->self);
+	bi::remove (G->self);
 	// };
 }
 
@@ -897,7 +889,7 @@ void monster_orb ()
 	if (G->deathmatch != 0.0f)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -930,9 +922,9 @@ void monster_orb ()
 	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, "owned/mg3/progs/teleporter_eye_blink.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(56461, "owned/mg3/progs/teleporter_eye_blink.mdl"));
+	bi::setmodel (G->self, QSTRS(56461, "owned/mg3/progs/teleporter_eye_blink.mdl"));
 	// setsize(self, VEC_HULL2_MIN, VEC_HULL2_MAX); // (upstream: MONSTER_SIZE_LARGE)
-	QBUILTIN(qb::setsize, G->self, G->VEC_HULL2_MIN_, G->VEC_HULL2_MAX_);
+	bi::setsize (G->self, G->VEC_HULL2_MIN_, G->VEC_HULL2_MAX_);
 	// flymonster_start();
 	qc::flymonster_start();
 	// };

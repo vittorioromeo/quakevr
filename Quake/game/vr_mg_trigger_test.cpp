@@ -24,19 +24,6 @@ constexpr int classname = 28;
 } // namespace fld
 namespace qb
 {
-constexpr int spawn = 13;
-constexpr int remove = 14;
-constexpr int find = 17;
-constexpr int precache_sound = 18;
-constexpr int cvar_set = 49;
-constexpr int ftos = 23;
-constexpr int dprint = 22;
-constexpr int setorigin = 3;
-constexpr int traceline = 15;
-constexpr int setsize = 5;
-constexpr int portal_handles = 250;
-constexpr int sprintf = 65;
-constexpr int localcmd = 39;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -57,6 +44,8 @@ constexpr int MG_TriggerTestFrame = 4727;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -94,7 +83,7 @@ int MG_T_NewSink (int name)
 	const FnFrame frame (fnum::MG_T_NewSink);
 	int e;
 	// entity e = spawn(); e.targetname = name; e.use = MG_T_Sink; return e;
-	e = QBUILTINI(qb::spawn);
+	e = bi::spawn ().ofs ();
 	Ent (e).set (&qfields::targetname, game::Str (name));
 	Ent (e).set (&qfields::use, G->MG_T_Sink);
 	return e;
@@ -107,7 +96,7 @@ int MG_T_NewRelay (int name)
 	const FnFrame frame (fnum::MG_T_NewRelay);
 	int e;
 	// entity e = spawn(); e.target = name; e.use = SUB_UseTargets; return e;
-	e = QBUILTINI(qb::spawn);
+	e = bi::spawn ().ofs ();
 	Ent (e).set (&qfields::target, game::Str (name));
 	Ent (e).set (&qfields::use, G->SUB_UseTargets);
 	return e;
@@ -126,7 +115,7 @@ void MG_T_Fire (int name, int actor)
 	G->self = Ent (r);
 	G->activator = Ent (actor);
 	qc::SUB_UseTargets();
-	QBUILTIN(qb::remove, r);
+	bi::remove (Ent (r));
 	G->self = Ent (oldself);
 	// };
 }
@@ -142,7 +131,7 @@ void MG_T_Finish ()
 	// entity manager = self;
 	manager = G->self.ofs ();
 	// entity e = find(world,targetname,"mgtt_explosion_sink");
-	e = QBUILTINI(qb::find, G->world, fld::targetname, QSTR(61376, "mgtt_explosion_sink"));
+	e = bi::find (G->world, fld::targetname, QSTRS(61376, "mgtt_explosion_sink")).ofs ();
 	// VR_Test_Check(e.cnt == 1 && !e.MG_T_bad,"no-damage delayed explosion fires target once with activating player");
 	t0 = E(e)->cnt == 1.0f;
 	if (QI(t0))
@@ -151,7 +140,7 @@ void MG_T_Finish ()
 	}
 	qc::VR_Test_Check(float(t0 && t1), QSTR(61377, "no-damage delayed explosion fires target once with activatin..."));
 	// e = find(world, targetname, "mgtt_repeat_sink");
-	e = QBUILTINI(qb::find, G->world, fld::targetname, QSTR(61378, "mgtt_repeat_sink"));
+	e = bi::find (G->world, fld::targetname, QSTRS(61378, "mgtt_repeat_sink")).ofs ();
 	// VR_Test_Check(e.cnt >= 3 && e.cnt <= 6, "repeater fires at authored cadence");
 	t0 = E(e)->cnt >= 3.0f;
 	if (QI(t0))
@@ -169,15 +158,15 @@ void MG_T_Finish ()
 	// VR_Test_Check(!e.MG_T_bad, "repeater retains physical player activator");
 	qc::VR_Test_Check(float(!E(e)->MG_T_bad), QSTR(61382, "repeater retains physical player activator"));
 	// e = find(world, targetname, "mgtt_stopped_sink");
-	e = QBUILTINI(qb::find, G->world, fld::targetname, QSTR(61383, "mgtt_stopped_sink"));
+	e = bi::find (G->world, fld::targetname, QSTRS(61383, "mgtt_stopped_sink")).ofs ();
 	// VR_Test_Check(e.cnt == 0, "toggled-off repeater never fires");
 	qc::VR_Test_Check(float(E(e)->cnt == 0.0f), QSTR(61384, "toggled-off repeater never fires"));
 	// e = find(world, targetname, "mgtt_delayed_sink");
-	e = QBUILTINI(qb::find, G->world, fld::targetname, QSTR(61385, "mgtt_delayed_sink"));
+	e = bi::find (G->world, fld::targetname, QSTRS(61385, "mgtt_delayed_sink")).ofs ();
 	// VR_Test_Check(e.cnt == 0, "all canceled delayed activations stay canceled");
 	qc::VR_Test_Check(float(E(e)->cnt == 0.0f), QSTR(61386, "all canceled delayed activations stay canceled"));
 	// e = find(world, targetname, "mgtt_other_sink");
-	e = QBUILTINI(qb::find, G->world, fld::targetname, QSTR(61387, "mgtt_other_sink"));
+	e = bi::find (G->world, fld::targetname, QSTRS(61387, "mgtt_other_sink")).ofs ();
 	// VR_Test_Check(e.cnt == 1 && !e.MG_T_bad, "unrelated delayed target fires once with actor");
 	t0 = E(e)->cnt == 1.0f;
 	if (QI(t0))
@@ -186,9 +175,9 @@ void MG_T_Finish ()
 	}
 	qc::VR_Test_Check(float(t0 && t1), QSTR(61388, "unrelated delayed target fires once with actor"));
 	// VR_Test_Check(!find(world, targetname, "mgtt_fade_dead"), "fade removes the dead target");
-	qc::VR_Test_Check(float(QCPP_ENOT(QBUILTINI(qb::find, G->world, fld::targetname, QSTR(61389, "mgtt_fade_dead")))), QSTR(61390, "fade removes the dead target"));
+	qc::VR_Test_Check(float(QCPP_ENOT(bi::find (G->world, fld::targetname, QSTRS(61389, "mgtt_fade_dead")).ofs ())), QSTR(61390, "fade removes the dead target"));
 	// e = find(world, targetname, "mgtt_fade_alive");
-	e = QBUILTINI(qb::find, G->world, fld::targetname, QSTR(61391, "mgtt_fade_alive"));
+	e = bi::find (G->world, fld::targetname, QSTRS(61391, "mgtt_fade_alive")).ofs ();
 	// VR_Test_Check(e && e.health == 1 && e.alpha == 1, "fade preserves living target");
 	if (e)
 	{
@@ -201,7 +190,7 @@ void MG_T_Finish ()
 	}
 	qc::VR_Test_Check(float(t0 && t1), QSTR(61392, "fade preserves living target"));
 	// e = find(world, targetname, "mgtt_light_sink");
-	e = QBUILTINI(qb::find, G->world, fld::targetname, QSTR(61393, "mgtt_light_sink"));
+	e = bi::find (G->world, fld::targetname, QSTRS(61393, "mgtt_light_sink")).ofs ();
 	// VR_Test_Check(e.cnt == 11 && !e.MG_T_bad, "lightning flags and delayed double pulses preserve activator");
 	t0 = E(e)->cnt == 11.0f;
 	if (QI(t0))
@@ -210,7 +199,7 @@ void MG_T_Finish ()
 	}
 	qc::VR_Test_Check(float(t0 && t1), QSTR(61394, "lightning flags and delayed double pulses preserve activator"));
 	// entity timed = find(world, targetname, "mgtt_timed");
-	timed = QBUILTINI(qb::find, G->world, fld::targetname, QSTR(61395, "mgtt_timed"));
+	timed = bi::find (G->world, fld::targetname, QSTRS(61395, "mgtt_timed")).ofs ();
 	// VR_Test_Check(timed.count == 2, "actual timed-counter timeout restores original count");
 	qc::VR_Test_Check(float(E(timed)->count == 2.0f), QSTR(61396, "actual timed-counter timeout restores original count"));
 	// self = timed; activator = manager.MG_T_actor;
@@ -220,7 +209,7 @@ void MG_T_Finish ()
 	qc::MG_counter_timed_use();
 	qc::MG_counter_timed_use();
 	// e = find(world, targetname, "mgtt_timed_sink");
-	e = QBUILTINI(qb::find, G->world, fld::targetname, QSTR(61397, "mgtt_timed_sink"));
+	e = bi::find (G->world, fld::targetname, QSTRS(61397, "mgtt_timed_sink")).ofs ();
 	// VR_Test_Check(e.cnt == 1 && !e.MG_T_bad, "timed completion fires immediately once after reset");
 	t0 = E(e)->cnt == 1.0f;
 	if (QI(t0))
@@ -229,15 +218,15 @@ void MG_T_Finish ()
 	}
 	qc::VR_Test_Check(float(t0 && t1), QSTR(61398, "timed completion fires immediately once after reset"));
 	// e = find(world, targetname, "mgtt_repeat"); self = e; MG_repeater_use();
-	e = QBUILTINI(qb::find, G->world, fld::targetname, QSTR(61399, "mgtt_repeat"));
+	e = bi::find (G->world, fld::targetname, QSTRS(61399, "mgtt_repeat")).ofs ();
 	G->self = Ent (e);
 	qc::MG_repeater_use();
 	// VR_Test_Verdict();
 	qc::VR_Test_Verdict();
 	// remove(self);
-	QBUILTIN(qb::remove, G->self);
+	bi::remove (G->self);
 	// remove(manager);
-	QBUILTIN(qb::remove, manager);
+	bi::remove (Ent (manager));
 	// };
 }
 
@@ -254,7 +243,7 @@ void MG_T_Interactions (int p)
 	// float oldItems = p.items;
 	oldItems = E(p)->items;
 	// entity button = spawn(); self = button;
-	button = QBUILTINI(qb::spawn);
+	button = bi::spawn ().ofs ();
 	G->self = Ent (button);
 	// button.classname = "func_button"; button.state = STATE_BOTTOM; button.spawnflags = 16; button.speed = 100;
 	Ent (button).set (&qfields::classname, game::Str (QSTR(54047, "func_button")));
@@ -267,7 +256,7 @@ void MG_T_Interactions (int p)
 	Ent (button).set (&qfields::pos2, E(button)->pos1 + glm::vec3(0.0f, 0.0f, 1.0f));
 	// button.noise = "buttons/switch02.wav"; precache_sound(button.noise);
 	Ent (button).set (&qfields::noise, game::Str (QSTR(56436, "buttons/switch02.wav")));
-	QBUILTIN(qb::precache_sound, E(button)->noise.bits ());
+	bi::precache_sound (E(button)->noise);
 	// MG_ButtonInit();
 	qc::MG_ButtonInit();
 	// VR_Test_Check(button.items == IT_KEY1, "authored silver key button bit16 selects silver key");
@@ -283,7 +272,7 @@ void MG_T_Interactions (int p)
 	// VR_Test_Check(button.state == STATE_BOTTOM, "held prop/weapon activation cannot bypass key button");
 	qc::VR_Test_Check(float(E(button)->state == G->TRUE_), QSTR(61402, "held prop/weapon activation cannot bypass key button"));
 	// entity thrown = spawn(); thrown.classname = "thrown_weapon"; thrown.movetype = MOVETYPE_TOSS;
-	thrown = QBUILTINI(qb::spawn);
+	thrown = bi::spawn ().ofs ();
 	Ent (thrown).set (&qfields::classname, game::Str (QSTR(53762, "thrown_weapon")));
 	Ent (thrown).set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	// thrown.carry_letgo = p; thrown.velocity = '1000 0 0';
@@ -291,7 +280,7 @@ void MG_T_Interactions (int p)
 	Ent (thrown).set (&qfields::velocity, glm::vec3(1000.0f, 0.0f, 0.0f));
 	// float oldThrow = cvar_hget(cvarh_vr_button_throw); cvar_set("vr_button_throw","1");
 	oldThrow = qbi::cvar_hget(G->cvarh_vr_button_throw);
-	QBUILTIN(qb::cvar_set, QSTR(51687, "vr_button_throw"), QSTR(54853, "1"));
+	bi::cvar_set (QSTRS(51687, "vr_button_throw"), QSTRS(54853, "1"));
 	// other = thrown; button_touch_any();
 	G->other = Ent (thrown);
 	qc::button_touch_any();
@@ -336,17 +325,17 @@ void MG_T_Interactions (int p)
 	// VR_Test_Check(button.state == STATE_BOTTOM, "always-required button needs another key for another physical press");
 	qc::VR_Test_Check(float(E(button)->state == G->TRUE_), QSTR(61409, "always-required button needs another key for another physica..."));
 	// cvar_set("vr_button_throw",ftos(oldThrow)); p.items = oldItems;
-	QBUILTIN(qb::ftos, oldThrow);
-	QBUILTIN(qb::cvar_set, QSTR(51687, "vr_button_throw"), F(OFS_RETURN));
+	bi::ftos (oldThrow);
+	bi::cvar_set (QSTRS(51687, "vr_button_throw"), Str (QI (F(OFS_RETURN))));
 	Ent (p).set (&qfields::items, oldItems);
 	// remove(button); remove(thrown);
-	QBUILTIN(qb::remove, button);
-	QBUILTIN(qb::remove, thrown);
+	bi::remove (Ent (button));
+	bi::remove (Ent (thrown));
 	// entity door = spawn(); self = door; door.noise2 = "misc/null.wav"; precache_sound(door.noise2);
-	door = QBUILTINI(qb::spawn);
+	door = bi::spawn ().ofs ();
 	G->self = Ent (door);
 	Ent (door).set (&qfields::noise2, game::Str (QSTR(54326, "misc/null.wav")));
-	QBUILTIN(qb::precache_sound, E(door)->noise2.bits ());
+	bi::precache_sound (E(door)->noise2);
 	// door.origin = '0 0 4000'; door.pos1 = door.origin + '100 0 0'; door.speed = 50; door.speed2 = 100; door.cnt = 5;
 	Ent (door).set (&qfields::origin, glm::vec3(0.0f, 0.0f, 4000.0f));
 	Ent (door).set (&qfields::pos1, E(door)->origin + glm::vec3(100.0f, 0.0f, 0.0f));
@@ -361,19 +350,19 @@ void MG_T_Interactions (int p)
 	qc::door_go_down();
 	qc::VR_Test_Check(float(qbi::fabs(qbi::vlen(E(door)->velocity) + -50.0f) < 0.00100000005f), QSTR(61411, "official door without speed2 ignores Honey cnt multiplier"));
 	// remove(door);
-	QBUILTIN(qb::remove, door);
+	bi::remove (Ent (door));
 	// entity corpse = spawn(); corpse.flags = FL_MONSTER; corpse.health = 0; corpse.targetname = "mgtt_cleanup_dead";
-	corpse = QBUILTINI(qb::spawn);
+	corpse = bi::spawn ().ofs ();
 	Ent (corpse).set (&qfields::flags, G->FL_MONSTER_);
 	Ent (corpse).set (&qfields::health, 0.0f);
 	Ent (corpse).set (&qfields::targetname, game::Str (QSTR(61412, "mgtt_cleanup_dead")));
 	// entity live = spawn(); live.flags = FL_MONSTER; live.health = 1; live.targetname = "mgtt_cleanup_live";
-	live = QBUILTINI(qb::spawn);
+	live = bi::spawn ().ofs ();
 	Ent (live).set (&qfields::flags, G->FL_MONSTER_);
 	Ent (live).set (&qfields::health, 1.0f);
 	Ent (live).set (&qfields::targetname, game::Str (QSTR(61413, "mgtt_cleanup_live")));
 	// entity cleanup = spawn(); self = cleanup; float oldCoop = coop; coop = 1; trigger_cleanup_corpses(); MG_cleanup_corpses_use(); coop = oldCoop;
-	cleanup = QBUILTINI(qb::spawn);
+	cleanup = bi::spawn ().ofs ();
 	G->self = Ent (cleanup);
 	oldCoop = G->coop;
 	G->coop = 1.0f;
@@ -381,10 +370,10 @@ void MG_T_Interactions (int p)
 	qc::MG_cleanup_corpses_use();
 	G->coop = oldCoop;
 	// VR_Test_Check(!find(world,targetname,"mgtt_cleanup_dead") && find(world,targetname,"mgtt_cleanup_live") == live && p.health > 0,"cooperative corpse cleanup remo
-	t0 = QI(QCPP_ENOT(QBUILTINI(qb::find, G->world, fld::targetname, QSTR(61412, "mgtt_cleanup_dead"))));
+	t0 = QI(QCPP_ENOT(bi::find (G->world, fld::targetname, QSTRS(61412, "mgtt_cleanup_dead")).ofs ()));
 	if (t0)
 	{
-		t1 = QBUILTINI(qb::find, G->world, fld::targetname, QSTR(61413, "mgtt_cleanup_live")) == live;
+		t1 = bi::find (G->world, fld::targetname, QSTRS(61413, "mgtt_cleanup_live")).ofs () == live;
 	}
 	t0 = QI(QF(t0) && t1);
 	if (t0)
@@ -393,9 +382,9 @@ void MG_T_Interactions (int p)
 	}
 	qc::VR_Test_Check(float(QF(t0) && t1), QSTR(61414, "cooperative corpse cleanup removes dead monsters and preserv..."));
 	// remove(live);
-	QBUILTIN(qb::remove, live);
+	bi::remove (Ent (live));
 	// entity explosion = spawn(); self = explosion; explosion.spawnflags = 1; explosion.delay = 0.05;
-	explosion = QBUILTINI(qb::spawn);
+	explosion = bi::spawn ().ofs ();
 	G->self = Ent (explosion);
 	Ent (explosion).set (&qfields::spawnflags, 1.0f);
 	Ent (explosion).set (&qfields::delay, 0.0500000007f);
@@ -433,19 +422,19 @@ void MG_T_Start ()
 	oldother = G->other.ofs ();
 	oldact = G->activator.ofs ();
 	// entity p = VR_Player();
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// VR_Test_Begin("mgtriggertest");
 	qc::VR_Test_Begin(QSTR(61417, "mgtriggertest"));
 	// if(!p || !MG_WorldCampaign()) { dprint("mgtriggertest: native campaign with a player required\n"); return; }
 	if (QCPP_ENOT(p) || !qc::MG_WorldCampaign())
 	{
-		QBUILTIN(qb::dprint, QSTR(61418, "mgtriggertest: native campaign with a player required\n"));
+		bi::dprint (QSTRS(61418, "mgtriggertest: native campaign with a player required\n"));
 		return;
 	}
 	// MG_T_Interactions(p);
 	qc::MG_T_Interactions(p);
 	// entity manager = spawn(); manager.MG_T_actor = p;
-	manager = QBUILTINI(qb::spawn);
+	manager = bi::spawn ().ofs ();
 	Ent (manager).set (&qfields::MG_T_actor, Ent (p));
 	// manager.think = MG_T_Finish; manager.nextthink = time + 0.45;
 	Ent (manager).set (&qfields::think, G->MG_T_Finish);
@@ -454,7 +443,7 @@ void MG_T_Start ()
 	qc::MG_T_NewSink(QSTR(61378, "mgtt_repeat_sink"));
 	qc::MG_T_NewSink(QSTR(61383, "mgtt_stopped_sink"));
 	// entity r = spawn(); self = r; r.targetname = "mgtt_repeat"; r.target = "mgtt_repeat_sink";
-	r = QBUILTINI(qb::spawn);
+	r = bi::spawn ().ofs ();
 	G->self = Ent (r);
 	Ent (r).set (&qfields::targetname, game::Str (QSTR(61399, "mgtt_repeat")));
 	Ent (r).set (&qfields::target, game::Str (QSTR(61378, "mgtt_repeat_sink")));
@@ -473,7 +462,7 @@ void MG_T_Start ()
 	}
 	qc::VR_Test_Check(float(t0 && t1), QSTR(61421, "repeater schedules first interval with random jitter"));
 	// entity stopped = spawn(); self = stopped; stopped.target = "mgtt_stopped_sink"; stopped.spawnflags = 1;
-	stopped = QBUILTINI(qb::spawn);
+	stopped = bi::spawn ().ofs ();
 	G->self = Ent (stopped);
 	Ent (stopped).set (&qfields::target, game::Str (QSTR(61383, "mgtt_stopped_sink")));
 	Ent (stopped).set (&qfields::spawnflags, 1.0f);
@@ -503,20 +492,20 @@ void MG_T_Start ()
 	// VR_Test_Check(MG_CountTargets(source) == 1, "delayed source retains its independent target");
 	qc::VR_Test_Check(float(qc::MG_CountTargets(source) == 1.0f), QSTR(61424, "delayed source retains its independent target"));
 	// entity killer = spawn(); self = killer; killer.killtarget = "mgtt_cancel"; SUB_UseTargets();
-	killer = QBUILTINI(qb::spawn);
+	killer = bi::spawn ().ofs ();
 	G->self = Ent (killer);
 	Ent (killer).set (&qfields::killtarget, game::Str (QSTR(61423, "mgtt_cancel")));
 	qc::SUB_UseTargets();
 	// VR_Test_Check(!find(world, targetname, "mgtt_cancel"), "killtarget cancels source plus every pending use"); remove(killer);
-	qc::VR_Test_Check(float(QCPP_ENOT(QBUILTINI(qb::find, G->world, fld::targetname, QSTR(61423, "mgtt_cancel")))), QSTR(61425, "killtarget cancels source plus every pending use"));
-	QBUILTIN(qb::remove, killer);
+	qc::VR_Test_Check(float(QCPP_ENOT(bi::find (G->world, fld::targetname, QSTRS(61423, "mgtt_cancel")).ofs ())), QSTR(61425, "killtarget cancels source plus every pending use"));
+	bi::remove (Ent (killer));
 	// source = MG_T_NewRelay("mgtt_other_sink"); self = source; source.delay = 0.1; SUB_UseTargets();
 	source = qc::MG_T_NewRelay(QSTR(61387, "mgtt_other_sink"));
 	G->self = Ent (source);
 	Ent (source).set (&qfields::delay, 0.100000001f);
 	qc::SUB_UseTargets();
 	// entity counter = spawn(); self = counter; counter.count = 2; counter.delay = 0.12; counter.spawnflags = 1;
-	counter = QBUILTINI(qb::spawn);
+	counter = bi::spawn ().ofs ();
 	G->self = Ent (counter);
 	Ent (counter).set (&qfields::count, 2.0f);
 	Ent (counter).set (&qfields::delay, 0.119999997f);
@@ -536,7 +525,7 @@ void MG_T_Start ()
 	}
 	qc::VR_Test_Check(float(t0 && t1), QSTR(61426, "timed counter schedules authored inactivity window"));
 	// entity loop = spawn(); self = loop; loop.count = 2; loop.spawnflags = 3; loop.target = "mgtt_loop_sink";
-	loop = QBUILTINI(qb::spawn);
+	loop = bi::spawn ().ofs ();
 	G->self = Ent (loop);
 	Ent (loop).set (&qfields::count, 2.0f);
 	Ent (loop).set (&qfields::spawnflags, 3.0f);
@@ -554,8 +543,8 @@ void MG_T_Start ()
 	}
 	qc::VR_Test_Check(float(t0 && t1), QSTR(61428, "looping counter restores authored count on completion"));
 	// entity change = spawn(); entity changed = spawn(); changed.targetname = "mgtt_rewire"; changed.target = "old";
-	change = QBUILTINI(qb::spawn);
-	changed = QBUILTINI(qb::spawn);
+	change = bi::spawn ().ofs ();
+	changed = bi::spawn ().ofs ();
 	Ent (changed).set (&qfields::targetname, game::Str (QSTR(61429, "mgtt_rewire")));
 	Ent (changed).set (&qfields::target, game::Str (QSTR(61430, "old")));
 	// self = change; change.target = "mgtt_rewire"; change.killtarget = "new"; trigger_changetarget(); MG_changetarget_use();
@@ -568,19 +557,19 @@ void MG_T_Start ()
 	t0 = QCPP_SEQ(E(changed)->target, QSTR(61431, "new"));
 	if (QI(t0))
 	{
-		t1 = QBUILTINI(qb::find, G->world, fld::targetname, QSTR(61429, "mgtt_rewire")) == changed;
+		t1 = bi::find (G->world, fld::targetname, QSTRS(61429, "mgtt_rewire")).ofs () == changed;
 	}
 	qc::VR_Test_Check(float(t0 && t1), QSTR(61432, "changetarget rewrites without removing endpoint"));
 	// entity dead = spawn(); dead.health = 0; dead.targetname = "mgtt_fade_dead";
-	dead = QBUILTINI(qb::spawn);
+	dead = bi::spawn ().ofs ();
 	Ent (dead).set (&qfields::health, 0.0f);
 	Ent (dead).set (&qfields::targetname, game::Str (QSTR(61389, "mgtt_fade_dead")));
 	// entity alive = spawn(); alive.health = 1; alive.targetname = "mgtt_fade_alive";
-	alive = QBUILTINI(qb::spawn);
+	alive = bi::spawn ().ofs ();
 	Ent (alive).set (&qfields::health, 1.0f);
 	Ent (alive).set (&qfields::targetname, game::Str (QSTR(61391, "mgtt_fade_alive")));
 	// entity fade = spawn(); self = fade; fade.target = dead.targetname; fade.delay = 0.1; trigger_fade(); MG_spawn_fade_manager();
-	fade = QBUILTINI(qb::spawn);
+	fade = bi::spawn ().ofs ();
 	G->self = Ent (fade);
 	Ent (fade).set (&qfields::target, E(dead)->targetname);
 	Ent (fade).set (&qfields::delay, 0.100000001f);
@@ -590,8 +579,8 @@ void MG_T_Start ()
 	Ent (fade).set (&qfields::target, E(alive)->targetname);
 	qc::MG_spawn_fade_manager();
 	// entity freeze = spawn(); entity frozenTarget = spawn(); frozenTarget.targetname = "mgtt_freeze"; frozenTarget.nextthink = time + 1; frozenTarget.think = SUB_Nul
-	freeze = QBUILTINI(qb::spawn);
-	frozenTarget = QBUILTINI(qb::spawn);
+	freeze = bi::spawn ().ofs ();
+	frozenTarget = bi::spawn ().ofs ();
 	Ent (frozenTarget).set (&qfields::targetname, game::Str (QSTR(61433, "mgtt_freeze")));
 	Ent (frozenTarget).set (&qfields::nextthink, G->time + 1.0f);
 	Ent (frozenTarget).set (&qfields::think, G->SUB_Null);
@@ -617,7 +606,7 @@ void MG_T_Start ()
 	}
 	qc::VR_Test_Check(float(t0 && t1), QSTR(61435, "freeze toggle restores authored pending time"));
 	// entity quake = spawn(); self = quake; quake.spawnflags = 1; quake.wait = 0.2; trigger_screenshake(); MG_screenshake_use();
-	quake = QBUILTINI(qb::spawn);
+	quake = bi::spawn ().ofs ();
 	G->self = Ent (quake);
 	Ent (quake).set (&qfields::spawnflags, 1.0f);
 	Ent (quake).set (&qfields::wait, 0.200000003f);
@@ -643,22 +632,22 @@ void MG_T_Start ()
 	// entity light_sink = MG_T_NewSink("mgtt_light_sink");
 	light_sink = qc::MG_T_NewSink(QSTR(61393, "mgtt_light_sink"));
 	// entity endpoint = spawn(); endpoint.targetname = "mgtt_light_end"; endpoint.target = light_sink.targetname;
-	endpoint = QBUILTINI(qb::spawn);
+	endpoint = bi::spawn ().ofs ();
 	Ent (endpoint).set (&qfields::targetname, game::Str (QSTR(61437, "mgtt_light_end")));
 	Ent (endpoint).set (&qfields::target, E(light_sink)->targetname);
 	// setorigin(endpoint,p.origin + '0 0 48');
-	QBUILTIN(qb::setorigin, endpoint, E(p)->origin + glm::vec3(0.0f, 0.0f, 48.0f));
+	bi::setorigin (Ent (endpoint), E(p)->origin + glm::vec3(0.0f, 0.0f, 48.0f));
 	// entity endpoint2 = spawn(); endpoint2.targetname = endpoint.targetname; endpoint2.target = light_sink.targetname;
-	endpoint2 = QBUILTINI(qb::spawn);
+	endpoint2 = bi::spawn ().ofs ();
 	Ent (endpoint2).set (&qfields::targetname, E(endpoint)->targetname);
 	Ent (endpoint2).set (&qfields::target, E(light_sink)->targetname);
 	// setorigin(endpoint2,p.origin + '8 0 48');
-	QBUILTIN(qb::setorigin, endpoint2, E(p)->origin + glm::vec3(8.0f, 0.0f, 48.0f));
+	bi::setorigin (Ent (endpoint2), E(p)->origin + glm::vec3(8.0f, 0.0f, 48.0f));
 	// entity bolt = spawn(); self = bolt; bolt.target = endpoint.targetname; setorigin(bolt,p.origin + '0 0 48'); trigger_lightning();
-	bolt = QBUILTINI(qb::spawn);
+	bolt = bi::spawn ().ofs ();
 	G->self = Ent (bolt);
 	Ent (bolt).set (&qfields::target, E(endpoint)->targetname);
-	QBUILTIN(qb::setorigin, bolt, E(p)->origin + glm::vec3(0.0f, 0.0f, 48.0f));
+	bi::setorigin (Ent (bolt), E(p)->origin + glm::vec3(0.0f, 0.0f, 48.0f));
 	qc::trigger_lightning();
 	// MG_play_lightning(); // two endpoints, each immediate plus delayed (4)
 	qc::MG_play_lightning();
@@ -697,18 +686,18 @@ void MG_T_MapFinish ()
 	// entity manager = self;
 	manager = G->self.ofs ();
 	// entity counter = find(world,targetname,"rune_puz_counter");
-	counter = QBUILTINI(qb::find, G->world, fld::targetname, QSTR(61445, "rune_puz_counter"));
+	counter = bi::find (G->world, fld::targetname, QSTRS(61445, "rune_puz_counter")).ofs ();
 	// VR_Test_Check(!counter, "authored rune puzzle counter completes exactly once");
 	qc::VR_Test_Check(float(QCPP_ENOT(counter)), QSTR(61446, "authored rune puzzle counter completes exactly once"));
 	// VR_Test_Check(!find(world,targetname,"rune_puz_1") && !find(world,targetname,"rune_puz_2"), "authored completion removes buttons and pending flashes");
-	t0 = QCPP_ENOT(QBUILTINI(qb::find, G->world, fld::targetname, QSTR(61447, "rune_puz_1")));
+	t0 = QCPP_ENOT(bi::find (G->world, fld::targetname, QSTRS(61447, "rune_puz_1")).ofs ());
 	if (QI(t0))
 	{
-		t1 = QCPP_ENOT(QBUILTINI(qb::find, G->world, fld::targetname, QSTR(61448, "rune_puz_2")));
+		t1 = QCPP_ENOT(bi::find (G->world, fld::targetname, QSTRS(61448, "rune_puz_2")).ofs ());
 	}
 	qc::VR_Test_Check(float(t0 && t1), QSTR(61449, "authored completion removes buttons and pending flashes"));
 	// entity door = find(world,targetname,"rune_puz_unlock");
-	door = QBUILTINI(qb::find, G->world, fld::targetname, QSTR(61450, "rune_puz_unlock"));
+	door = bi::find (G->world, fld::targetname, QSTRS(61450, "rune_puz_unlock")).ofs ();
 	// while(door && door.classname != "door") door = find(door,targetname,"rune_puz_unlock");
 	for (;;)
 	{
@@ -719,7 +708,7 @@ void MG_T_MapFinish ()
 		}
 		t0 = QF(door) && t0;
 		if (!QI(t0)) break;
-		door = QBUILTINI(qb::find, door, fld::targetname, QSTR(61450, "rune_puz_unlock"));
+		door = bi::find (Ent (door), fld::targetname, QSTRS(61450, "rune_puz_unlock")).ofs ();
 	}
 	// VR_Test_Check(door && door.state == STATE_TOP && vlen(door.origin - door.pos2) < 0.01, "real engine movement reaches rune door authored 120-unit endpoint");
 	if (door)
@@ -733,7 +722,7 @@ void MG_T_MapFinish ()
 	}
 	qc::VR_Test_Check(float(t0 && t1), QSTR(61451, "real engine movement reaches rune door authored 120-unit end..."));
 	// entity monster = find(world,targetname,"rune_puz_unlock");
-	monster = QBUILTINI(qb::find, G->world, fld::targetname, QSTR(61450, "rune_puz_unlock"));
+	monster = bi::find (G->world, fld::targetname, QSTRS(61450, "rune_puz_unlock")).ofs ();
 	// while(monster && monster.classname != "monster_shalrath") monster = find(monster,targetname,"rune_puz_unlock");
 	for (;;)
 	{
@@ -744,7 +733,7 @@ void MG_T_MapFinish ()
 		}
 		t0 = QF(monster) && t0;
 		if (!QI(t0)) break;
-		monster = QBUILTINI(qb::find, monster, fld::targetname, QSTR(61450, "rune_puz_unlock"));
+		monster = bi::find (Ent (monster), fld::targetname, QSTRS(61450, "rune_puz_unlock")).ofs ();
 	}
 	// VR_Test_Check(monster && !monster.MG_deferred, "authored puzzle completion activates deferred monster after 1.5 seconds");
 	if (monster)
@@ -753,15 +742,15 @@ void MG_T_MapFinish ()
 	}
 	qc::VR_Test_Check(float(QF(monster) && t0), QSTR(61452, "authored puzzle completion activates deferred monster after ..."));
 	// VR_Test_Check(!find(world,targetname,"spookydoor_open_kill"), "authored quake sequence removes blocking geometry after nine seconds");
-	qc::VR_Test_Check(float(QCPP_ENOT(QBUILTINI(qb::find, G->world, fld::targetname, QSTR(61453, "spookydoor_open_kill")))), QSTR(61454, "authored quake sequence removes blocking geometry after nine..."));
+	qc::VR_Test_Check(float(QCPP_ENOT(bi::find (G->world, fld::targetname, QSTRS(61453, "spookydoor_open_kill")).ofs ())), QSTR(61454, "authored quake sequence removes blocking geometry after nine..."));
 	// entity rep = find(world,targetname,"spookydoor_lightning_repeater");
-	rep = QBUILTINI(qb::find, G->world, fld::targetname, QSTR(61455, "spookydoor_lightning_repeater"));
+	rep = bi::find (G->world, fld::targetname, QSTRS(61455, "spookydoor_lightning_repeater")).ofs ();
 	// VR_Test_Check(!rep, "authored quake sequence stops lightning repeater");
 	qc::VR_Test_Check(float(QCPP_ENOT(rep)), QSTR(61456, "authored quake sequence stops lightning repeater"));
 	// VR_Test_VerdictPart("mge5m2");
 	qc::VR_Test_VerdictPart(QSTR(61457, "mge5m2"));
 	// remove(manager);
-	QBUILTIN(qb::remove, manager);
+	bi::remove (Ent (manager));
 	// };
 }
 
@@ -775,7 +764,7 @@ void MG_T_MapSecond ()
 	// entity manager = self;
 	manager = G->self.ofs ();
 	// entity counter = find(world,targetname,"rune_puz_counter");
-	counter = QBUILTINI(qb::find, G->world, fld::targetname, QSTR(61445, "rune_puz_counter"));
+	counter = bi::find (G->world, fld::targetname, QSTRS(61445, "rune_puz_counter")).ofs ();
 	// VR_Test_Check(counter && counter.count == counter.cnt, "authored rune puzzle resets after missed two-second window");
 	if (counter)
 	{
@@ -783,7 +772,7 @@ void MG_T_MapSecond ()
 	}
 	qc::VR_Test_Check(float(QF(counter) && t0), QSTR(61458, "authored rune puzzle resets after missed two-second window"));
 	// entity b = find(world,targetname,"rune_puz_1");
-	b = QBUILTINI(qb::find, G->world, fld::targetname, QSTR(61447, "rune_puz_1"));
+	b = bi::find (G->world, fld::targetname, QSTRS(61447, "rune_puz_1")).ofs ();
 	// while(b && b.classname != "func_button") b = find(b,targetname,"rune_puz_1");
 	for (;;)
 	{
@@ -794,14 +783,14 @@ void MG_T_MapSecond ()
 		}
 		t0 = QF(b) && t0;
 		if (!QI(t0)) break;
-		b = QBUILTINI(qb::find, b, fld::targetname, QSTR(61447, "rune_puz_1"));
+		b = bi::find (Ent (b), fld::targetname, QSTRS(61447, "rune_puz_1")).ofs ();
 	}
 	// self = b; other = manager.MG_T_actor; button_handtouch();
 	G->self = Ent (b);
 	G->other = E(manager)->MG_T_actor;
 	qc::button_handtouch();
 	// b = find(world,targetname,"rune_puz_2");
-	b = QBUILTINI(qb::find, G->world, fld::targetname, QSTR(61448, "rune_puz_2"));
+	b = bi::find (G->world, fld::targetname, QSTRS(61448, "rune_puz_2")).ofs ();
 	// while(b && b.classname != "func_button") b = find(b,targetname,"rune_puz_2");
 	for (;;)
 	{
@@ -812,7 +801,7 @@ void MG_T_MapSecond ()
 		}
 		t0 = QF(b) && t0;
 		if (!QI(t0)) break;
-		b = QBUILTINI(qb::find, b, fld::targetname, QSTR(61448, "rune_puz_2"));
+		b = bi::find (Ent (b), fld::targetname, QSTRS(61448, "rune_puz_2")).ofs ();
 	}
 	// self = b; other = manager.MG_T_actor; button_handtouch();
 	G->self = Ent (b);
@@ -835,7 +824,7 @@ void MG_T_MapStart ()
 	// if(mapname != "mge5m2") { dprint("mgtriggertest: authored test needs mge5m2\n"); return; }
 	if (QI(QCPP_SNE(G->mapname, QSTR(61457, "mge5m2"))))
 	{
-		QBUILTIN(qb::dprint, QSTR(61460, "mgtriggertest: authored test needs mge5m2\n"));
+		bi::dprint (QSTRS(61460, "mgtriggertest: authored test needs mge5m2\n"));
 		return;
 	}
 	// entity oldself = self; entity oldother = other; entity oldact = activator;
@@ -843,16 +832,16 @@ void MG_T_MapStart ()
 	oldother = G->other.ofs ();
 	oldact = G->activator.ofs ();
 	// entity p = VR_Player(); VR_Test_Begin("mgtriggertest"); MG_T_started = time;
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	qc::VR_Test_Begin(QSTR(61417, "mgtriggertest"));
 	G->MG_T_started = G->time;
 	// entity manager = spawn(); manager.MG_T_actor = p; manager.think = MG_T_MapSecond; manager.nextthink = time + 3.2;
-	manager = QBUILTINI(qb::spawn);
+	manager = bi::spawn ().ofs ();
 	Ent (manager).set (&qfields::MG_T_actor, Ent (p));
 	Ent (manager).set (&qfields::think, G->MG_T_MapSecond);
 	Ent (manager).set (&qfields::nextthink, G->time + 3.20000005f);
 	// entity teleport = find(world,targetname,"voidtele"); MG_T_Fire("pickup_rune",p);
-	teleport = QBUILTINI(qb::find, G->world, fld::targetname, QSTR(61462, "voidtele"));
+	teleport = bi::find (G->world, fld::targetname, QSTRS(61462, "voidtele")).ofs ();
 	qc::MG_T_Fire(QSTR(61463, "pickup_rune"), p);
 	// VR_Test_Check(teleport.target == "voidsave_2", "authored rune pickup rewires safety teleport");
 	qc::VR_Test_Check(float(QCPP_SEQ(E(teleport)->target, QSTR(61464, "voidsave_2"))), QSTR(61465, "authored rune pickup rewires safety teleport"));
@@ -861,7 +850,7 @@ void MG_T_MapStart ()
 	t0 = E(teleport)->target.bits ();
 	qc::VR_Test_Check(float(QCPP_SEQ(QI(t0), QSTR(61467, "voidsave_3"))), QSTR(61468, "authored progression advances safety teleport"));
 	// entity d = find(world,targetname,"spookydoor_open");
-	d = QBUILTINI(qb::find, G->world, fld::targetname, QSTR(61469, "spookydoor_open"));
+	d = bi::find (G->world, fld::targetname, QSTRS(61469, "spookydoor_open")).ofs ();
 	// VR_Test_Check(d && fabs(vlen(d.pos2-d.pos1)-60)<0.01, "authored movedir is exact door delta, independent of brush size");
 	if (d)
 	{
@@ -869,7 +858,7 @@ void MG_T_MapStart ()
 	}
 	qc::VR_Test_Check(float(QF(d) && t0), QSTR(61470, "authored movedir is exact door delta, independent of brush s..."));
 	// entity b = find(world,targetname,"rune_puz_1");
-	b = QBUILTINI(qb::find, G->world, fld::targetname, QSTR(61447, "rune_puz_1"));
+	b = bi::find (G->world, fld::targetname, QSTRS(61447, "rune_puz_1")).ofs ();
 	// while(b && b.classname != "func_button") b = find(b,targetname,"rune_puz_1");
 	for (;;)
 	{
@@ -880,7 +869,7 @@ void MG_T_MapStart ()
 		}
 		t0 = QF(b) && t0;
 		if (!QI(t0)) break;
-		b = QBUILTINI(qb::find, b, fld::targetname, QSTR(61447, "rune_puz_1"));
+		b = bi::find (Ent (b), fld::targetname, QSTRS(61447, "rune_puz_1")).ofs ();
 	}
 	// self = b; other = p; button_handtouch();
 	G->self = Ent (b);
@@ -907,40 +896,40 @@ void MG_T_LightningDamage ()
 	oldother = G->other.ofs ();
 	oldact = G->activator.ofs ();
 	// entity p = VR_Player(); VR_Test_Begin("mgtriggertest");
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	qc::VR_Test_Begin(QSTR(61417, "mgtriggertest"));
 	// vector startpos = p.origin + '0 0 16';
 	startpos = E(p)->origin + glm::vec3(0.0f, 0.0f, 16.0f);
 	// vector raydir = '1 0 0';
 	raydir = glm::vec3(1.0f, 0.0f, 0.0f);
 	// traceline(startpos,startpos+raydir*128,TRUE,p);
-	QBUILTIN(qb::traceline, startpos, startpos + (raydir * 128.0f), G->TRUE_, p);
+	bi::traceline (startpos, startpos + (raydir * 128.0f), G->TRUE_, Ent (p));
 	// if(trace_fraction != 1) { raydir = '0 1 0'; traceline(startpos,startpos+raydir*128,TRUE,p); }
 	if (G->trace_fraction != 1.0f)
 	{
 		raydir = glm::vec3(0.0f, 1.0f, 0.0f);
-		QBUILTIN(qb::traceline, startpos, startpos + (raydir * 128.0f), G->TRUE_, p);
+		bi::traceline (startpos, startpos + (raydir * 128.0f), G->TRUE_, Ent (p));
 	}
 	// if(trace_fraction != 1) { raydir = '-1 0 0'; traceline(startpos,startpos+raydir*128,TRUE,p); }
 	if (G->trace_fraction != 1.0f)
 	{
 		raydir = glm::vec3(-1.0f, 0.0f, 0.0f);
-		QBUILTIN(qb::traceline, startpos, startpos + (raydir * 128.0f), G->TRUE_, p);
+		bi::traceline (startpos, startpos + (raydir * 128.0f), G->TRUE_, Ent (p));
 	}
 	// if(trace_fraction != 1) { raydir = '0 -1 0'; traceline(startpos,startpos+raydir*128,TRUE,p); }
 	if (G->trace_fraction != 1.0f)
 	{
 		raydir = glm::vec3(0.0f, -1.0f, 0.0f);
-		QBUILTIN(qb::traceline, startpos, startpos + (raydir * 128.0f), G->TRUE_, p);
+		bi::traceline (startpos, startpos + (raydir * 128.0f), G->TRUE_, Ent (p));
 	}
 	// if(trace_fraction != 1) { dprint("mgtriggertest: damage test needs a clear 128-unit corridor\n"); return; }
 	if (G->trace_fraction != 1.0f)
 	{
-		QBUILTIN(qb::dprint, QSTR(61472, "mgtriggertest: damage test needs a clear 128-unit corridor\n"));
+		bi::dprint (QSTRS(61472, "mgtriggertest: damage test needs a clear 128-unit corridor\n"));
 		return;
 	}
 	// entity dummy = spawn(); dummy.classname = "mgtt_damage_dummy"; dummy.solid = SOLID_BBOX;
-	dummy = QBUILTINI(qb::spawn);
+	dummy = bi::spawn ().ofs ();
 	Ent (dummy).set (&qfields::classname, game::Str (QSTR(61473, "mgtt_damage_dummy")));
 	Ent (dummy).set (&qfields::solid, G->VR_ATT_DAGGER_);
 	// dummy.health = 100; dummy.takedamage = DAMAGE_YES; dummy.th_pain = SUB_NullPain;
@@ -948,17 +937,17 @@ void MG_T_LightningDamage ()
 	Ent (dummy).set (&qfields::takedamage, G->TRUE_);
 	Ent (dummy).set (&qfields::th_pain, G->SUB_NullPain);
 	// setsize(dummy,'-4 -4 -4','4 4 4'); setorigin(dummy,startpos+raydir*64);
-	QBUILTIN(qb::setsize, dummy, glm::vec3(-4.0f, -4.0f, -4.0f), glm::vec3(4.0f, 4.0f, 4.0f));
-	QBUILTIN(qb::setorigin, dummy, startpos + (raydir * 64.0f));
+	bi::setsize (Ent (dummy), glm::vec3(-4.0f, -4.0f, -4.0f), glm::vec3(4.0f, 4.0f, 4.0f));
+	bi::setorigin (Ent (dummy), startpos + (raydir * 64.0f));
 	// entity endpoint = spawn(); endpoint.targetname = "mgtt_damage_end"; setorigin(endpoint,startpos+raydir*128);
-	endpoint = QBUILTINI(qb::spawn);
+	endpoint = bi::spawn ().ofs ();
 	Ent (endpoint).set (&qfields::targetname, game::Str (QSTR(61474, "mgtt_damage_end")));
-	QBUILTIN(qb::setorigin, endpoint, startpos + (raydir * 128.0f));
+	bi::setorigin (Ent (endpoint), startpos + (raydir * 128.0f));
 	// entity bolt = spawn(); self = bolt; bolt.target = endpoint.targetname; setorigin(bolt,startpos);
-	bolt = QBUILTINI(qb::spawn);
+	bolt = bi::spawn ().ofs ();
 	G->self = Ent (bolt);
 	Ent (bolt).set (&qfields::target, E(endpoint)->targetname);
-	QBUILTIN(qb::setorigin, bolt, startpos);
+	bi::setorigin (Ent (bolt), startpos);
 	// trigger_lightning(); bolt.dmg = 10; activator = p; MG_play_lightning();
 	qc::trigger_lightning();
 	Ent (bolt).set (&qfields::dmg, 10.0f);
@@ -977,9 +966,9 @@ void MG_T_LightningDamage ()
 	// VR_Test_Check(dummy.health == 80,"lightning respects native wetsuit protection");
 	qc::VR_Test_Check(float(E(dummy)->health == 80.0f), QSTR(61477, "lightning respects native wetsuit protection"));
 	// remove(dummy); remove(endpoint); remove(bolt);
-	QBUILTIN(qb::remove, dummy);
-	QBUILTIN(qb::remove, endpoint);
-	QBUILTIN(qb::remove, bolt);
+	bi::remove (Ent (dummy));
+	bi::remove (Ent (endpoint));
+	bi::remove (Ent (bolt));
 	// self = caller; other = oldother; activator = oldact;
 	G->self = Ent (caller);
 	G->other = Ent (oldother);
@@ -1002,31 +991,31 @@ void MG_T_RetargetGate ()
 	oldother = G->other.ofs ();
 	oldact = G->activator.ofs ();
 	// entity p = VR_Player();
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// entity gate = find(world,classname,"trigger_teleport");
-	gate = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53551, "trigger_teleport"));
+	gate = bi::find (G->world, fld::classname, QSTRS(53551, "trigger_teleport")).ofs ();
 	// while(gate && !portal_handles(gate,p)) gate = find(gate,classname,"trigger_teleport");
 	for (;;)
 	{
 		frame.loop ();
 		if (gate)
 		{
-			t0 = !QBUILTINF(qb::portal_handles, gate, p);
+			t0 = !bi::portal_handles (Ent (gate), Ent (p));
 		}
 		t0 = QF(gate) && t0;
 		if (!QI(t0)) break;
-		gate = QBUILTINI(qb::find, gate, fld::classname, QSTR(53551, "trigger_teleport"));
+		gate = bi::find (Ent (gate), fld::classname, QSTRS(53551, "trigger_teleport")).ofs ();
 	}
 	// if(!gate) { dprint("mgtriggertest: retarget test needs a native visible teleporter\n"); return; }
 	if (!gate)
 	{
-		QBUILTIN(qb::dprint, QSTR(61479, "mgtriggertest: retarget test needs a native visible teleport..."));
+		bi::dprint (QSTRS(61479, "mgtriggertest: retarget test needs a native visible teleport..."));
 		return;
 	}
 	// entity olddest = find(world,targetname,gate.target);
-	olddest = QBUILTINI(qb::find, G->world, fld::targetname, E(gate)->target.bits ());
+	olddest = bi::find (G->world, fld::targetname, E(gate)->target).ofs ();
 	// entity dest = spawn(); self = dest; dest.targetname = "mgtt_gate_destination";
-	dest = QBUILTINI(qb::spawn);
+	dest = bi::spawn ().ofs ();
 	G->self = Ent (dest);
 	Ent (dest).set (&qfields::targetname, game::Str (QSTR(61480, "mgtt_gate_destination")));
 	// dest.origin = olddest.origin + '128 64 -27'; dest.angles = olddest.mangle;
@@ -1038,7 +1027,7 @@ void MG_T_RetargetGate ()
 	Ent (gate).set (&qfields::targetname, game::Str (QSTR(61484, "mgtt_cached_gate")));
 	Ent (gate).set (&qfields::spawnflags, (float)((int)E(gate)->spawnflags | (int)4.0f));
 	// entity change = spawn(); self = change; change.target = gate.targetname; change.killtarget = dest.targetname;
-	change = QBUILTINI(qb::spawn);
+	change = bi::spawn ().ofs ();
 	G->self = Ent (change);
 	Ent (change).set (&qfields::target, E(gate)->targetname);
 	Ent (change).set (&qfields::killtarget, E(dest)->targetname);
@@ -1046,16 +1035,16 @@ void MG_T_RetargetGate ()
 	qc::trigger_changetarget();
 	qc::MG_changetarget_use();
 	// float carries = portal_handles(gate,p);
-	carries = QBUILTINF(qb::portal_handles, gate, p);
+	carries = bi::portal_handles (Ent (gate), Ent (p));
 	// dprint(sprintf("mgtriggertest: retarget cached gate carries %g expected destination (%.0f %.0f %.0f)\n",carries,dest.origin_x,dest.origin_y,dest.origin_z));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61485, "mgtriggertest: retarget cached gate carries %g expected dest..."), carries, E(dest)->origin.x, E(dest)->origin.y, E(dest)->origin.z));
+	bi::dprint (bi::sprintf (QSTRS(61485, "mgtriggertest: retarget cached gate carries %g expected dest..."), carries, E(dest)->origin.x, E(dest)->origin.y, E(dest)->origin.z));
 	// remove(change); self = caller; other = oldother; activator = oldact;
-	QBUILTIN(qb::remove, change);
+	bi::remove (Ent (change));
 	G->self = Ent (caller);
 	G->other = Ent (oldother);
 	G->activator = Ent (oldact);
 	// localcmd("vr_portals_info\n");
-	QBUILTIN(qb::localcmd, QSTR(61486, "vr_portals_info\n"));
+	bi::localcmd (QSTRS(61486, "vr_portals_info\n"));
 	// };
 }
 
@@ -1072,12 +1061,12 @@ void MG_TriggerTestFrame ()
 		return;
 	}
 	// cvar_set("vr_mg_trigger_test","0");
-	QBUILTIN(qb::cvar_set, QSTR(52683, "vr_mg_trigger_test"), QSTR(53525, "0"));
+	bi::cvar_set (QSTRS(52683, "vr_mg_trigger_test"), QSTRS(53525, "0"));
 	// if(!MG_WorldCampaign()) { dprint("mgtriggertest: select a native campaign first\n"); return; }
 	t0 = qc::MG_WorldCampaign();
 	if (!QI(t0))
 	{
-		QBUILTIN(qb::dprint, QSTR(61487, "mgtriggertest: select a native campaign first\n"));
+		bi::dprint (QSTRS(61487, "mgtriggertest: select a native campaign first\n"));
 		return;
 	}
 	// if(request == 2) MG_T_MapStart(); else if(request == 3) MG_T_LightningDamage(); else if(request == 4) MG_T_RetargetGate(); else MG_T_Start();

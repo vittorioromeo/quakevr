@@ -23,13 +23,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int findradius = 20;
-constexpr int dprint = 22;
-constexpr int sprintf = 65;
-constexpr int makevectors = 2;
-constexpr int setorigin = 3;
-constexpr int WriteVec3 = 273;
-constexpr int spawn = 13;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -39,6 +32,7 @@ constexpr int VR_Climb_TestBlast = 2040;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -56,7 +50,7 @@ void VR_EnemyShove_TestShoveNearest ()
 	// float bestDist = 200;
 	bestDist = 200.0f;
 	// entity e = findradius(self.origin, 200);
-	e = QBUILTINI(qb::findradius, E(G->self)->origin, 200.0f);
+	e = bi::findradius (E(G->self)->origin, 200.0f).ofs ();
 	// while(e)
 	for (;;)
 	{
@@ -89,7 +83,7 @@ void VR_EnemyShove_TestShoveNearest ()
 	if (best == G->world.ofs ())
 	{
 		// dprint("enemy shove: no monster within 200 units to shove\n");
-		QBUILTIN(qb::dprint, QSTR(55930, "enemy shove: no monster within 200 units to shove\n"));
+		bi::dprint (QSTRS(55930, "enemy shove: no monster within 200 units to shove\n"));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -102,7 +96,7 @@ void VR_EnemyShove_TestShoveNearest ()
 	// vr_bash_exhaust_push = 0;
 	G->vr_bash_exhaust_push = 0.0f;
 	// dprint(sprintf("enemy shove: test: shoving %s %.0f units away (frame %g)\n", best.classname, bestDist, best.frame));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55931, "enemy shove: test: shoving %s %.0f units away (frame %g)\n"), E(best)->classname.bits (), bestDist, E(best)->frame));
+	bi::dprint (bi::sprintf (QSTRS(55931, "enemy shove: test: shoving %s %.0f units away (frame %g)\n"), E(best)->classname.bits (), bestDist, E(best)->frame));
 	// VR_Bash_Hit(best, best.origin, normalize(dir), QVR_HITKIND_SHOVE, -1, 1, 1);
 	QSETV(OFS_RETURN, qbi::normalize(dir));
 	qc::VR_Bash_Hit(best, E(best)->origin, QV(OFS_RETURN), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, -1.0f, 1.0f, 1.0f);
@@ -119,11 +113,11 @@ void VR_Climb_TestBlastGo ()
 	// entity p = self.owner;
 	p = E(G->self)->owner.ofs ();
 	// makevectors('0 1 0' * p.v_viewangle_y);
-	QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->v_viewangle.y);
+	bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->v_viewangle.y);
 	// setorigin(self, p.origin + v_forward * 12 - '0 0 20');
-	QBUILTIN(qb::setorigin, G->self, (E(p)->origin + (G->v_forward * 12.0f)) - glm::vec3(0.0f, 0.0f, 20.0f));
+	bi::setorigin (G->self, (E(p)->origin + (G->v_forward * 12.0f)) - glm::vec3(0.0f, 0.0f, 20.0f));
 	// dprint(sprintf("climb test: a blast of 60 at %v, the player at %v\n", self.origin, p.origin));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55932, "climb test: a blast of 60 at %v, the player at %v\n"), E(G->self)->origin, E(p)->origin));
+	bi::dprint (bi::sprintf (QSTRS(55932, "climb test: a blast of 60 at %v, the player at %v\n"), E(G->self)->origin, E(p)->origin));
 	// T_RadiusDamage(self, world, 60, world);
 	qc::T_RadiusDamage(G->self.ofs (), G->world.ofs (), 60.0f, G->world.ofs ());
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
@@ -131,7 +125,7 @@ void VR_Climb_TestBlastGo ()
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
 	qc::WriteByte(G->cVR_OffHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// WriteVec3(MSG_BROADCAST, self.origin);
-	QBUILTIN(qb::WriteVec3, G->cVR_OffHand, E(G->self)->origin);
+	bi::WriteVec3 (G->cVR_OffHand, E(G->self)->origin);
 	// BecomeExplosion();
 	qc::BecomeExplosion();
 	// };
@@ -144,7 +138,7 @@ void VR_Climb_TestBlast ()
 	const FnFrame frame (fnum::VR_Climb_TestBlast);
 	int b;
 	// entity b = spawn();
-	b = QBUILTINI(qb::spawn);
+	b = bi::spawn ().ofs ();
 	// b.classname = "vr_testblast";
 	Ent (b).set (&qfields::classname, game::Str (QSTR(55933, "vr_testblast")));
 	// b.owner = self;
@@ -154,7 +148,7 @@ void VR_Climb_TestBlast ()
 	// b.nextthink = time + 3;
 	Ent (b).set (&qfields::nextthink, G->time + 3.0f);
 	// dprint("climb test: a blast at your feet in 3 s\n");
-	QBUILTIN(qb::dprint, QSTR(55934, "climb test: a blast at your feet in 3 s\n"));
+	bi::dprint (QSTRS(55934, "climb test: a blast at your feet in 3 s\n"));
 	// };
 }
 } // namespace qc

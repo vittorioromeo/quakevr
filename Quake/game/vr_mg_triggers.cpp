@@ -25,16 +25,6 @@ constexpr int delay = 512;
 } // namespace fld
 namespace qb
 {
-constexpr int find = 17;
-constexpr int remove = 14;
-constexpr int objerror = 10;
-constexpr int nextent = 41;
-constexpr int haptic = 71;
-constexpr int precache_sound = 18;
-constexpr int dprint = 22;
-constexpr int traceline = 15;
-constexpr int spawn = 13;
-constexpr int WriteVec3 = 273;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -75,6 +65,8 @@ constexpr int MG_trigger_explosion_use = 1818;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -127,14 +119,14 @@ void MG_PrintAll (int text)
 	const FnFrame frame (fnum::MG_PrintAll);
 	int p;
 	// entity p = VR_Player();
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// while(p) { centerprint(p, text); p = VR_NextPlayer(p); }
 	for (;;)
 	{
 		frame.loop ();
 		if (!p) break;
 		qc::centerprint(p, text);
-		p = QBUILTINI(qb::find, p, fld::classname, QSTR(53483, "player"));
+		p = bi::find (Ent (p), fld::classname, QSTRS(53483, "player")).ofs ();
 	}
 	// };
 }
@@ -149,7 +141,7 @@ float MG_CountTargets (int e)
 	// float count = 0;
 	count = 0.0f;
 	// entity t = find(world, targetname, e.target);
-	t = QBUILTINI(qb::find, G->world, fld::targetname, E(e)->target.bits ());
+	t = bi::find (G->world, fld::targetname, E(e)->target).ofs ();
 	// while(t) { if(t.classname != "DelayedUse") count++; t = find(t, targetname, e.target); }
 	for (;;)
 	{
@@ -159,7 +151,7 @@ float MG_CountTargets (int e)
 		{
 			count = count + 1.0f;
 		}
-		t = QBUILTINI(qb::find, t, fld::targetname, E(e)->target.bits ());
+		t = bi::find (Ent (t), fld::targetname, E(e)->target).ofs ();
 	}
 	// return count;
 	return count;
@@ -295,7 +287,7 @@ void MG_counter_timed_use ()
 	// multi_trigger();
 	qc::multi_trigger();
 	// remove(self);
-	QBUILTIN(qb::remove, G->self);
+	bi::remove (G->self);
 	// };
 }
 
@@ -441,14 +433,14 @@ void MG_changetarget_use ()
 	const Ent self = game::self ();
 	int e;
 	// entity e = find(world, targetname, self.target);
-	e = QBUILTINI(qb::find, G->world, fld::targetname, self->target.bits ());
+	e = bi::find (G->world, fld::targetname, self->target).ofs ();
 	// while(e) { e.target = self.killtarget; e = find(e, targetname, self.target); }
 	for (;;)
 	{
 		frame.loop ();
 		if (!e) break;
 		Ent (e).set (&qfields::target, self->killtarget);
-		e = QBUILTINI(qb::find, e, fld::targetname, self->target.bits ());
+		e = bi::find (Ent (e), fld::targetname, self->target).ofs ();
 	}
 	// };
 }
@@ -472,12 +464,12 @@ void trigger_changetarget ()
 	// if(!self.target) objerror("Missing target.");
 	if (QCPP_SNOT(self->target))
 	{
-		QBUILTIN(qb::objerror, QSTR(55493, "Missing target."));
+		bi::objerror (QSTRS(55493, "Missing target."));
 	}
 	// if(!self.killtarget) objerror("Missing target to change to.");
 	if (QCPP_SNOT(self->killtarget))
 	{
-		QBUILTIN(qb::objerror, QSTR(55494, "Missing target to change to."));
+		bi::objerror (QSTRS(55494, "Missing target to change to."));
 	}
 	// self.use = MG_changetarget_use;
 	self.set (&qfields::use, G->MG_changetarget_use);
@@ -492,14 +484,14 @@ void MG_cleanup_corpses_use ()
 	float t0, t1;
 	int e, n;
 	// entity e = nextent(world);
-	e = QBUILTINI(qb::nextent, G->world);
+	e = bi::nextent (G->world).ofs ();
 	// while(e) {
 	for (;;)
 	{
 		frame.loop ();
 		if (!e) break;
 		// entity n = nextent(e);
-		n = QBUILTINI(qb::nextent, e);
+		n = bi::nextent (Ent (e)).ofs ();
 		// if((e.flags & FL_MONSTER) && e.health <= 0) remove(e);
 		t0 = (float)((int)E(e)->flags & (int)G->FL_MONSTER_);
 		t1 = t0 != 0.0f;
@@ -509,14 +501,14 @@ void MG_cleanup_corpses_use ()
 		}
 		if (t0 && t1)
 		{
-			QBUILTIN(qb::remove, e);
+			bi::remove (Ent (e));
 		}
 		// e = n;
 		e = n;
 	}
 	// }
 	// remove(self);
-	QBUILTIN(qb::remove, G->self);
+	bi::remove (G->self);
 	// };
 }
 
@@ -539,7 +531,7 @@ void trigger_cleanup_corpses ()
 	// if(!coop) { remove(self); return; }
 	if (!QI(G->coop))
 	{
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		return;
 	}
 	// self.use = MG_cleanup_corpses_use;
@@ -589,7 +581,7 @@ void MG_T_Shake ()
 	}
 	hit = E(G->self)->dmg * hit;
 	// t = VR_Player();
-	t = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	t = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// while (t)
 	for (;;)
 	{
@@ -605,14 +597,14 @@ void MG_T_Shake ()
 			// float intensity = min(1, max(0, hit / 10));
 			intensity = qbi::min_(1.0f, qbi::max_(0.0f, hit / 10.0f));
 			// haptic(cVR_MainHand, 0, 0.055, 35, intensity);
-			QBUILTIN(qb::haptic, G->TRUE_, 0.0f, 0.0549999997f, 35.0f, intensity);
+			bi::haptic (G->TRUE_, 0.0f, 0.0549999997f, 35.0f, intensity);
 			// haptic(cVR_OffHand, 0, 0.055, 35, intensity);
-			QBUILTIN(qb::haptic, G->cVR_OffHand, 0.0f, 0.0549999997f, 35.0f, intensity);
+			bi::haptic (G->cVR_OffHand, 0.0f, 0.0549999997f, 35.0f, intensity);
 			// self = shaker;
 			G->self = Ent (shaker);
 		}
 		// t = VR_NextPlayer(t);
-		t = QBUILTINI(qb::find, t, fld::classname, QSTR(53483, "player"));
+		t = bi::find (Ent (t), fld::classname, QSTRS(53483, "player")).ofs ();
 	}
 	// }
 	// self.nextthink = time + 0.05;
@@ -669,9 +661,9 @@ void trigger_screenshake ()
 		// self.noise1 = "misc/quakeend.wav";
 		self.set (&qfields::noise1, game::Str (QSTR(55497, "misc/quakeend.wav")));
 		// precache_sound(self.noise);
-		QBUILTIN(qb::precache_sound, self->noise.bits ());
+		bi::precache_sound (self->noise);
 		// precache_sound(self.noise1);
-		QBUILTIN(qb::precache_sound, self->noise1.bits ());
+		bi::precache_sound (self->noise1);
 	}
 	// if (!self.wait) // no duration!
 	if (!QI(self->wait))
@@ -725,11 +717,11 @@ void trigger_sound ()
 	// if (!self.noise) { remove(self); return; }
 	if (QCPP_SNOT(self->noise))
 	{
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		return;
 	}
 	// precache_sound (self.noise);
-	QBUILTIN(qb::precache_sound, self->noise.bits ());
+	bi::precache_sound (self->noise);
 	// self.use = MG_trigger_sound_play;
 	self.set (&qfields::use, G->MG_trigger_sound_play);
 	// };
@@ -743,7 +735,7 @@ int MG_NextLightningTarget (int start, int name)
 	int t0 = I(80525); // (read before written on a path: the VM's slot)
 	int e;
 	// entity e = find(start,targetname,name);
-	e = QBUILTINI(qb::find, start, fld::targetname, name);
+	e = bi::find (Ent (start), fld::targetname, Str (name)).ofs ();
 	// while(e && e.classname == "DelayedUse") e = find(e,targetname,name);
 	for (;;)
 	{
@@ -754,7 +746,7 @@ int MG_NextLightningTarget (int start, int name)
 		}
 		t0 = QI(QF(e) && QF(t0));
 		if (!t0) break;
-		e = QBUILTINI(qb::find, e, fld::targetname, name);
+		e = bi::find (Ent (e), fld::targetname, Str (name)).ofs ();
 	}
 	// return e;
 	return e;
@@ -773,7 +765,7 @@ void MG_play_lightning ()
 	if (QCPP_SNOT(E(G->self)->target))
 	{
 		// dprint("lightning has no target!\n");
-		QBUILTIN(qb::dprint, QSTR(55498, "lightning has no target!\n"));
+		bi::dprint (QSTRS(55498, "lightning has no target!\n"));
 		// return;
 		return;
 	}
@@ -848,7 +840,7 @@ void MG_play_lightning ()
 		if ((float)((int)E(G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 		{
 			// traceline(t.origin, self.origin, TRUE, self);
-			QBUILTIN(qb::traceline, E(t)->origin, E(G->self)->origin, G->TRUE_, G->self);
+			bi::traceline (E(t)->origin, E(G->self)->origin, G->TRUE_, G->self);
 			// endpos = trace_endpos;
 			endpos = G->trace_endpos;
 			// startpos = t.origin;
@@ -858,7 +850,7 @@ void MG_play_lightning ()
 		}
 		else
 		{
-			QBUILTIN(qb::traceline, E(G->self)->origin, E(t)->origin, G->TRUE_, G->self);
+			bi::traceline (E(G->self)->origin, E(t)->origin, G->TRUE_, G->self);
 			// endpos = trace_endpos;
 			endpos = G->trace_endpos;
 			// startpos = self.origin;
@@ -956,7 +948,7 @@ void trigger_lightning ()
 		self.set (&qfields::noise, game::Str (QSTR(55499, "misc/power.wav")));
 	}
 	// precache_sound(self.noise);
-	QBUILTIN(qb::precache_sound, self->noise.bits ());
+	bi::precache_sound (self->noise);
 	// self.use = MG_play_lightning;
 	self.set (&qfields::use, G->MG_play_lightning);
 	// switch(self.style)
@@ -1027,7 +1019,7 @@ void MG_SUB_FadeTargets ()
 			// t = world;
 			t = G->world.ofs ();
 			// t = find (t, targetname, self.target);
-			t = QBUILTINI(qb::find, t, fld::targetname, self->target.bits ());
+			t = bi::find (Ent (t), fld::targetname, self->target).ofs ();
 			// while (t)
 			for (;;)
 			{
@@ -1036,7 +1028,7 @@ void MG_SUB_FadeTargets ()
 				// t.alpha = 1.0;
 				Ent (t).set (&qfields::alpha, 1.0f);
 				// t = find (t, targetname, self.target);
-				t = QBUILTINI(qb::find, t, fld::targetname, self->target.bits ());
+				t = bi::find (Ent (t), fld::targetname, self->target).ofs ();
 			}
 			// }
 			// self.state = 1; // Don't repeat this initialization after the first think.
@@ -1045,7 +1037,7 @@ void MG_SUB_FadeTargets ()
 		// t = world;
 		t = G->world.ofs ();
 		// t = find (t, targetname, self.target);
-		t = QBUILTINI(qb::find, t, fld::targetname, self->target.bits ());
+		t = bi::find (Ent (t), fld::targetname, self->target).ofs ();
 		// while (t)
 		for (;;)
 		{
@@ -1067,23 +1059,23 @@ void MG_SUB_FadeTargets ()
 				}
 				else
 				{
-					QBUILTIN(qb::dprint, QSTR(55500, "fade complete, removing "));
+					bi::dprint (QSTRS(55500, "fade complete, removing "));
 					// dprint(t.classname);
-					QBUILTIN(qb::dprint, E(t)->classname.bits ());
+					bi::dprint (E(t)->classname);
 					// dprint("\n");
-					QBUILTIN(qb::dprint, QSTR(53510, "\n"));
+					bi::dprint (QSTRS(53510, "\n"));
 					// remove(t);
-					QBUILTIN(qb::remove, t);
+					bi::remove (Ent (t));
 					// else
 					// dprint ("target is still alive\n");
 				}
 			}
 			else
 			{
-				QBUILTIN(qb::dprint, QSTR(55501, "target is still alive\n"));
+				bi::dprint (QSTRS(55501, "target is still alive\n"));
 				// t = find (t, targetname, self.target);
 			}
-			t = QBUILTINI(qb::find, t, fld::targetname, self->target.bits ());
+			t = bi::find (Ent (t), fld::targetname, self->target).ofs ();
 		}
 		// }
 	}
@@ -1096,9 +1088,9 @@ void MG_SUB_FadeTargets ()
 		return;
 	}
 	// remove(self);
-	QBUILTIN(qb::remove, G->self);
+	bi::remove (G->self);
 	// dprint("removed fade manager\n");
-	QBUILTIN(qb::dprint, QSTR(55502, "removed fade manager\n"));
+	bi::dprint (QSTRS(55502, "removed fade manager\n"));
 	// };
 }
 
@@ -1110,9 +1102,9 @@ void MG_spawn_fade_manager ()
 	const Ent self = game::self ();
 	int fademanager;
 	// fademanager = spawn();
-	fademanager = QBUILTINI(qb::spawn);
+	fademanager = bi::spawn ().ofs ();
 	// dprint("spawn fade manager\n");
-	QBUILTIN(qb::dprint, QSTR(55503, "spawn fade manager\n"));
+	bi::dprint (QSTRS(55503, "spawn fade manager\n"));
 	// fademanager.think = MG_SUB_FadeTargets;
 	Ent (fademanager).set (&qfields::think, G->MG_SUB_FadeTargets);
 	// fademanager.nextthink = time;
@@ -1164,7 +1156,7 @@ void MG_SUB_FreezeTargets ()
 		for (;;)
 		{
 			frame.loop ();
-			t = QBUILTINI(qb::find, t, fld::targetname, self->target.bits ());
+			t = bi::find (Ent (t), fld::targetname, self->target).ofs ();
 			// if (!t)
 			if (!t)
 			{
@@ -1348,8 +1340,8 @@ void MG_ButtonInit ()
 		self.set (&qfields::noise4, game::Str (QSTR(55515, "doors/meduse.wav")));
 		// precache_sound(self.noise3); precache_sound(self.noise4);
 	}
-	QBUILTIN(qb::precache_sound, self->noise3.bits ());
-	QBUILTIN(qb::precache_sound, self->noise4.bits ());
+	bi::precache_sound (self->noise3);
+	bi::precache_sound (self->noise4);
 	// };
 }
 
@@ -1374,7 +1366,7 @@ void MG_trigger_explosion_activate ()
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
 	qc::WriteByte(G->cVR_OffHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// WriteVec3(MSG_BROADCAST, self.origin);
-	QBUILTIN(qb::WriteVec3, G->cVR_OffHand, E(G->self)->origin);
+	bi::WriteVec3 (G->cVR_OffHand, E(G->self)->origin);
 	// BecomeExplosion();
 	qc::BecomeExplosion();
 	// };

@@ -16,14 +16,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int makevectors = 2;
-constexpr int ftos = 23;
-constexpr int dprint = 22;
-constexpr int walkmove = 29;
-constexpr int setorigin = 3;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
-constexpr int spawn = 13;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -33,6 +25,7 @@ constexpr int func_pushable = 7047;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -47,57 +40,57 @@ void push_use ()
 	float x, y;
 	glm::vec3 delta;
 	// makevectors(other.angles);
-	QBUILTIN(qb::makevectors, E(G->other)->angles);
+	bi::makevectors (E(G->other)->angles);
 	// x = fabs(other.velocity_x);
 	x = qbi::fabs(E(G->other)->velocity.x);
 	// y = fabs(other.velocity_y);
 	y = qbi::fabs(E(G->other)->velocity.y);
 	// dprint(ftos(x));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, x));
+	bi::dprint (bi::ftos (x));
 	// dprint(", ");
-	QBUILTIN(qb::dprint, QSTR(54021, ", "));
+	bi::dprint (QSTRS(54021, ", "));
 	// dprint(ftos(y));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, y));
+	bi::dprint (bi::ftos (y));
 	// if(x > y)
 	if (x > y)
 	{
 		// dprint(" x move\n\n\n\n");
-		QBUILTIN(qb::dprint, QSTR(62258, " x move\n\n\n\n"));
+		bi::dprint (QSTRS(62258, " x move\n\n\n\n"));
 		// if(other.velocity_x > 0)
 		if (E(G->other)->velocity.x > 0.0f)
 		{
 			// walkmove(0, 16 * frametime);
-			QBUILTIN(qb::walkmove, 0.0f, 16.0f * G->frametime);
+			bi::walkmove (0.0f, 16.0f * G->frametime);
 			// else
 			// walkmove(180, 16 * frametime);
 		}
 		else
 		{
-			QBUILTIN(qb::walkmove, 180.0f, 16.0f * G->frametime);
+			bi::walkmove (180.0f, 16.0f * G->frametime);
 			// else
 			// dprint(" y move\n\n\n\n");
 		}
 	}
 	else
 	{
-		QBUILTIN(qb::dprint, QSTR(62259, " y move\n\n\n\n"));
+		bi::dprint (QSTRS(62259, " y move\n\n\n\n"));
 		// if(other.velocity_y > 0)
 		if (E(G->other)->velocity.y > 0.0f)
 		{
 			// walkmove(90, 16 * frametime);
-			QBUILTIN(qb::walkmove, 90.0f, 16.0f * G->frametime);
+			bi::walkmove (90.0f, 16.0f * G->frametime);
 			// else
 			// walkmove(270, 16 * frametime);
 		}
 		else
 		{
-			QBUILTIN(qb::walkmove, 270.0f, 16.0f * G->frametime);
+			bi::walkmove (270.0f, 16.0f * G->frametime);
 			// delta = self.origin - self.oldorigin;
 		}
 	}
 	delta = self->origin - self->oldorigin;
 	// setorigin(self.owner, self.owner.oldorigin + delta);
-	QBUILTIN(qb::setorigin, self->owner.bits (), E(self->owner)->oldorigin + delta);
+	bi::setorigin (self->owner, E(self->owner)->oldorigin + delta);
 	// };
 }
 
@@ -123,15 +116,15 @@ void func_pushable ()
 	// self.movetype = MOVETYPE_PUSH;
 	self.set (&qfields::movetype, G->AID_PLASMA_);
 	// setmodel(self, self.model);
-	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
+	bi::setmodel (G->self, self->model);
 	// setorigin(self, self.origin);
-	QBUILTIN(qb::setorigin, G->self, self->origin);
+	bi::setorigin (G->self, self->origin);
 	// setsize(self, self.mins, self.maxs);
-	QBUILTIN(qb::setsize, G->self, self->mins, self->maxs);
+	bi::setsize (G->self, self->mins, self->maxs);
 	// self.oldorigin = self.origin;
 	self.set (&qfields::oldorigin, self->origin);
 	// new = spawn();
-	new_ = QBUILTINI(qb::spawn);
+	new_ = bi::spawn ().ofs ();
 	// new.owner = self;
 	Ent (new_).set (&qfields::owner, G->self);
 	// new.mangle = self.mangle;
@@ -153,9 +146,9 @@ void func_pushable ()
 	// new.maxs = '1 1 -2' + newsize;
 	Ent (new_).set (&qfields::maxs, glm::vec3(1.0f, 1.0f, -2.0f) + newsize);
 	// setsize(new, new.mins, new.maxs);
-	QBUILTIN(qb::setsize, new_, E(new_)->mins, E(new_)->maxs);
+	bi::setsize (Ent (new_), E(new_)->mins, E(new_)->maxs);
 	// setorigin(new, new.origin);
-	QBUILTIN(qb::setorigin, new_, E(new_)->origin);
+	bi::setorigin (Ent (new_), E(new_)->origin);
 	// new.oldorigin = new.origin;
 	Ent (new_).set (&qfields::oldorigin, E(new_)->origin);
 	// new.touch = push_use;
