@@ -11,7 +11,7 @@ namespace qvr
 #ifdef QVR_RELEASE
 inline constexpr Tunable vr_virtual_stock_thresh{"vr_virtual_stock_thresh", "10", tunableValue("10")};
 #else
-extern Tunable tunables[2720]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[2721]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_virtual_stock_thresh = tunables[539];
 #endif
 

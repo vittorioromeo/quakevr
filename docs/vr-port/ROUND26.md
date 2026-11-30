@@ -11188,3 +11188,31 @@ powershell Misc/quakevr/cba_report.ps1 [-NoPch] [-Open] rebuilds the checkout wi
   ad_sepulcher all woken under `vr_profile 1` stopped with "prog stack underflow" in ad_boil_hobb1 (qcidiom5's frames);
   it leaves now only if not left (game_ent.h).
 - Tests: ragdoll_test.sh's 17 cases ran clean; the checks above.
+
+## Reload: a shell sliding into the gun turns to the receiver's lie (branch agent/shellrot, 2026-11-30)
+
+His words (words_1201a, item 2): "During reload animations, can you make it so that inserted shells smoothly but quickly
+rotate to the correct orientation after they have been inserted into the shell receiver on the gun? At the moment it seems
+their position is smoothed to the target, but the rotation stays the same as when they were put in."
+
+- **What**: the copy drawn sliding into the gun (vr_collectfx.cpp's "into the gun" variant: VR's hand let go at the load
+  point, flat-screen's procedural reload, a gun lying about; QVR_SVC_COLLECT hotspots 240/241/243+) kept the turn it was let
+  go of with. It now turns, as it slides, towards how the receiver takes it (`seatedTurn`): its axis (QC
+  VR_Reload_RoundAxis: a model's forward, the multi-rocket's and a magazine's up) along the way in, its side across the
+  receiver's (the super shotgun's pair across its two chambers; of the two ways the nearer, so a round rolls at most a
+  quarter). The turn is a slerp from the let-go turn with weight `1 - exp(-t / vr_reload_insert_turn_time)` (game time:
+  the same at any frame rate, in VR and flat-screen alike; the first frame is the let-go turn, no pop).
+- **The receiver's lie**: `view::loadTurn(hand)` / `view::modelLoadTurn(model, open)` (vr_view.cpp, beside loadPath): the
+  tube's, bore's and barrels' forward (+x; the open super shotgun's turned down with its barrels), as modelLoadPort's
+  loadPortAxis. Taken through the gun's drawing (gunPoint: its scale, the off hand's mirror) into its turn's frame. Every
+  gun on this path: the shotgun's tube, the super shotgun's chambers, the heavy revolver's chambers, the Widowmaker's side
+  port, the launchers' muzzles, and those guns lying about.
+- **Setting**: tuning constant `vr_reload_insert_turn_time` 0.03 s (Debug > Tunables, "Shell Turn In"; 0 keeps the old
+  behaviour). With the slide's 0.13 s (vr_reload_insert_time) that is about four time constants: ~1% of the turn left.
+- **Debug**: `vr_debug_collect_fx 1` prints, as each copy goes in, `collect fx: turned in: <model> A deg off the receiver's
+  way, B after N frames`.
+- **Test**: `Misc/quakevr/reload/shellrot_test.sh <agent>` (4 runs, each ends on its turned-in line, -QuitOn; verdict
+  `shellrot: N passed, M failed`): 4/0. Before/after (the shell's axis off the receiver's, first frame / last frame of 10):
+  VR shotgun, the shell held crooked: before (turn 0) 19.7 / 19.7 deg, now 19.7 / 0.3; VR super shotgun's pair 23.1 / 0.4;
+  flat-screen procedural reload's pair 97.9 / 1.5 (the flat hand brings it up the port crosswise). Also run: vr_rv_test 2-7
+  (the revolver's chambers, the slide's end on the chamber's axis) and collectfx_test.sh.
