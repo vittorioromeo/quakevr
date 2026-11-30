@@ -167,6 +167,19 @@ local, arithmetic), `x.bits ()` for a float bit cast (`QF (self->enemy)` -> `sel
 lean on the implicit forms (the list below). Most `.ofs ()` are arguments to qc:: functions whose parameters are still
 `int` (the tables don't type parameters): step 6's typed signatures remove them.
 
+Done in 6 batches (each proven by the 5 hashes identical): 679 of 711 files compile with `QVR_GAME_TYPES_STRICT`,
+~29,500 conversions named. **Still leaning on the implicit forms** (32 tests; errors under the strict build: mostly
+`Ent == Fn`-style compares and declarations the script can't place, by hand): hip_clock_test 6, vr_ad_shots_test 38,
+vr_ad_world_test 42, vr_armedgrunt_aware_test 58, vr_armedgrunt_bayonet_test 58, vr_armedgrunt_bugs_test 21,
+vr_armedgrunt_close_test 13, vr_armedgrunt_grab_test 35, vr_armedgrunt_muzzle_test 20, vr_armedgrunt_play_test 159,
+vr_armedgrunt_ragrate_test 6, vr_armedgrunt_spear_test 14, vr_armedgrunt_tugpunch_test 12, vr_armedgrunt_twohand_test 34,
+vr_attach_test 170, vr_botnav_test 32, vr_deadleap_test 38 (one is its unused `fnum::VR_DeadLeap_Frame`, an error only
+alone), vr_deathdrop_test 17, vr_embed_1108_test 39, vr_embed_1108b_test 34, vr_embed_edge_test 97, vr_embed_prop_test 31,
+vr_embed_test 490, vr_embeddual_test 18, vr_gibprops_test 31, vr_knockdown_test 38, vr_meleerules_test 41,
+vr_mg3_monsters_test 90, vr_mg3_shub_test 75, vr_poleembed_test 27, vr_portal_ai_test 14, weaponident_test 32. When the
+list is empty, `QVR_GAME_TYPES_STRICT` becomes the default (game_types.h's transitional block goes) and a new file can't
+lean on them. Until then a new or changed game file should pass `game_types_strict.py <file>`.
+
 Order: 2 (biggest readability win, all mechanical) then 3 and 4 (types), 5 and 6 (calls), 7-9 (structure), 10 last.
 Hot paths first inside each step: the armed grunts' think/pose code, the player, ai.cpp, fight.cpp, combat.cpp
 (pcperf's hip1m1 fight and ad_sepulcher show them). Steps 2-6 are mostly automatic: about 4-6 weeks of worker time
