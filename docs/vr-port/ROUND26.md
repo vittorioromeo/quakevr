@@ -9945,8 +9945,10 @@ His ask (2026-11-30): ships get CPU priority ("Yes"), and "Can we also avoid the
   checklist lines go on next's latest list), and the old hash was the whole tree minus the checklist: a coordinator
   commit to next in between (11-30 00:12 "ignore", one .gitignore line) made glmvendor build integ from scratch (its
   integ stage 629 s, total ship 876 s). Of the 30 ships (of 271) with such a post-build merge, 29 brought real source
-  changes (the parallel ships of earlier rounds: integ must build) and 1 only non-build files. No record refusals and no
-  menu_paths regen commits in any ship log.
+  changes (the parallel ships of earlier rounds: integ must build) and 1 only non-build files. The second miss:
+  ship_any.sh's menu_paths.txt regen commit (after a menu_paths conflict) lands after the record: menurows (11-30 00:52)
+  built integ again (integ stage 224 s); its built commit and shipped merge now hash the same. No record refusal in any
+  ship log.
 - Now (kit scratch/ship_stamp.sh): the stamp hashes only build inputs: the commit's tree without docs/, *.md, the
   checklist (and checklist_ticks.txt), .gitignore files and Misc/quakevr/menu_paths.txt (nothing in a build, a check or a
   game run reads them). Game data (quakevr/data, maps) stays in: the smoke run runs the tree's exe with the tree's data,
