@@ -59,6 +59,8 @@ Flat-screen or VR: run forward with the nailgun (or super nailgun, thunderbolt, 
 Flat-screen: Options > Static Visor Crosshair on: the visor crosshair stays at the centre while winding up a throw, with the gun against a wall and aiming off-centre, and still widens when you fire. {tags:flatscreen,weapons} {test:flat_visor_center}
 Flat-screen: Pointing at a world panel (arrow cursor showing) hides the crosshair; looking away brings it back, with Static Visor Crosshair on or off. {tags:flatscreen} {test:vrtutorial}
 Flat-screen: in the Rig Studio, pick Class > Pole Weapon (Spear) for any humanoid: it takes the spear and is posed with both hands on its shaft (it used to say it holds no Pole Weapon); stepping the classes with [ and ] gives each class its weapon. {tags:flatscreen,enemies} {test:rigstudio_spear}
+Flat-screen: In the tutorial's settings room, hold something in your left hand (a gib, a prop, a weapon) with your right hand empty and look at a green menu panel from close: your right hand still points its index finger at the arrow cursor and pokes on each press of attack, while your left hand keeps what it holds. {tags:flatscreen,menus} {test:tutorial_worldui}
+Flat-screen: hold the super shotgun (the body turns into the two-handed stance) and kick a grunt with the middle mouse button: the foot goes straight ahead at the middle of the screen, not out to the right; with the axe or empty hands it goes the same way. {tags:flatscreen,weapons} {test:flatkick_2h}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install

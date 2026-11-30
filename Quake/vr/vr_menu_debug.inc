@@ -1245,6 +1245,10 @@ za::Vector<Item> pageDebugReports()
                   "shove: its push faster, its stamina 1.5 times, more knockdowns (same seed), its aim at the grunt's torso, and "
                   "with nothing ahead at your own. \"shots\": screenshots of the first kick from your side. Ends "
                   "\"flat_kick_test: N passed, M failed\"."),
+        command("Front Kick Aim Test", "map vrtesthall; god; notarget; vr_flat_kick_aim_test")
+            .help("vr_flat_kick_aim_test [shots]: flat-screen, a kick each with both hands empty, the axe and the super shotgun "
+                  "(the two-handed stance turns the body): the foot goes straight ahead along the view each time. \"shots\": "
+                  "a screenshot from above at each full extension. Ends \"flat_kick_aim_test: N passed, M failed\"."),
         command("Front Kick Report", "vr_flat_kick_report")
             .help("vr_flat_kick_report: the front kick as drawn (its parts' shares, the leg, the aim) and the game's last kick "
                   "(its aim, target, hits, push, stamina, knockdown chance). vr_flat_kick_now kicks from the console."),

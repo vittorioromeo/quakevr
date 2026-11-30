@@ -5946,12 +5946,13 @@ glm::vec3 eyeNudge(const glm::vec3& aim)
 
 Orbit orbit; // seat-shared: a tool's camera (vr_flat_orbit: one at a time)
 
-// vr_flat_orbit [yaw] [distance] [down]: the drawn view off him, looking back at his pose. No arguments: back in his eyes.
+// vr_flat_orbit [yaw] [distance] [down] [pitch]: the drawn view off him, looking back at his pose. No arguments: back in his eyes.
 void orbit_f()
 {
     orbit.yaw = Cmd_Argc() > 1 ? Q_atof(Cmd_Argv(1)) : 0.f;
     orbit.dist = Cmd_Argc() > 1 ? za::max(30.f, Cmd_Argc() > 2 ? static_cast<float>(Q_atof(Cmd_Argv(2))) : 44.f) : 0.f;
     orbit.down = Cmd_Argc() > 3 ? Q_atof(Cmd_Argv(3)) : 8.f;
+    orbit.pitch = Cmd_Argc() > 4 ? Q_atof(Cmd_Argv(4)) : 0.f;
 }
 
 void printMove(const hands::State& s)
@@ -6638,7 +6639,7 @@ extern "C" void VR_FlatOrbitView(float* vieworg, float* viewangles)
         vieworg[i] += fwd[i] * qvr::flatplay::orbit.dist;
     }
     vieworg[2] -= qvr::flatplay::orbit.down;
-    viewangles[0] = 0.f;
+    viewangles[0] = qvr::flatplay::orbit.pitch;
     viewangles[1] = yaw + 180.f;
     viewangles[2] = 0.f;
 }

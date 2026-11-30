@@ -639,7 +639,7 @@ void solveLeg(Body& b, const glm::vec3& stand, int side, bool shown, glm::mat3& 
     float kickStretch = 1.f;
     // (sweepkick: crouched, the leg sweep's instead: the leg out on its arc near the floor, the other foot back and out.)
     const bool sweeping = !posingOther() && flatlegsweep::leg(side, t.pos, a, l, b.fwd, b.left, target, kneeDir, kickStretch);
-    const bool kicking = sweeping || (!posingOther() && flatkick::leg(side, t.pos, a, l, b.fwd, b.left, target, kneeDir, kickStretch));
+    const bool kicking = sweeping || (!posingOther() && flatkick::leg(side, t.pos, a, l, target, kneeDir, kickStretch));
     const float thighNow = a * kickStretch;
     const float shinNow = l * kickStretch;
 

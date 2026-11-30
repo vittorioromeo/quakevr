@@ -368,6 +368,7 @@ struct Orbit
     float yaw{0.f};  // degrees round from the view's forward
     float dist{0.f}; // units off (0: in his eyes)
     float down{8.f}; // units below his eyes
+    float pitch{0.f}; // degrees looking down (kick2h: from above, the legs' way)
 };
 extern Orbit orbit;
 void orbit_f();
