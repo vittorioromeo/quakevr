@@ -3,6 +3,7 @@ title Dwell's Brute, Kamikaze and Construct; a sword and a shotgun in your hands
 map vrtesthall
 start 0 -288 25 90
 god
+notarget
 give "Knight's Sword" main
 give "Shotgun" off
 spawn "Brute" 300 -80
