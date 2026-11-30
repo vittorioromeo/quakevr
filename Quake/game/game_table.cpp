@@ -29788,6 +29788,7 @@ static const QCppField qcpp_fields[] = {
 	{"vr_humt_row", 4385, 2},
 	{"vr_humt_yaw", 4386, 2},
 	{"vr_humo_prop", 4387, 2},
+	{"vr_hold_offgrip", 4388, 2},
 };
 const QCppProgs qcpp_progs = {(int)Q_COUNTOF (qcpp_functions), (unsigned)(sizeof (qfields) / sizeof (int)),
 							 (int)Q_COUNTOF (qcpp_fields), qcpp_functions, qcpp_fields};

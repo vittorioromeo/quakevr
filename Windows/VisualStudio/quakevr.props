@@ -2241,6 +2241,7 @@
       ..\..\Quake\game\vr_probe.cpp;
       ..\..\Quake\game\vr_projhit_test.cpp;
       ..\..\Quake\game\vr_projinherit_test.cpp;
+      ..\..\Quake\game\vr_propbayonet_test.cpp;
       ..\..\Quake\game\vr_propfire.cpp;
       ..\..\Quake\game\vr_propimpact_test.cpp;
       ..\..\Quake\game\vr_quoth.cpp;
@@ -3102,6 +3103,7 @@
       ..\..\Quake\game\gview\vr_probe.h;
       ..\..\Quake\game\gview\vr_projhit_test.h;
       ..\..\Quake\game\gview\vr_projinherit_test.h;
+      ..\..\Quake\game\gview\vr_propbayonet_test.h;
       ..\..\Quake\game\gview\vr_propfire.h;
       ..\..\Quake\game\gview\vr_propimpact_test.h;
       ..\..\Quake\game\gview\vr_quoth.h;

@@ -109,6 +109,7 @@ constexpr int VR_Embed_LevelEnd = 3769;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+constexpr int foregripCarried = 2; // QC QVR_WPNFLAG_FOREGRIP_CARRIED: the hand holds its gun anywhere but its grip
 } // namespace
 
 namespace qc
@@ -665,6 +666,8 @@ void VR_Embed_TakeHand (int e, int xPlayer, float xHand)
 		// e.vr_hold_handle = bit;
 		Ent (e).set (&qfields::vr_hold_handle, bit);
 	}
+	// (a hand taking a stuck gun takes its handle, VR_RevGrip_Embed; VR_Embed_Try marks a blow's hand that held it off its grip)
+	Ent (e).set (&qfields::vr_hold_offgrip, (float)((int)E(e)->vr_hold_offgrip & ~(int)bit));
 	// e.vr_hold_last = time;
 	Ent (e).set (&qfields::vr_hold_last, G->time);
 	// e.vr_hold_flatfire = VR_Embed_FlatFire(e, xPlayer); // (a fire button still held from the blow is no pull: a fresh press is)
@@ -792,6 +795,7 @@ void VR_Embed_DropHand (int e, float xHand, int xWhy)
 	}
 	// e.vr_hold_hands = e.vr_hold_hands - bit;
 	Ent (e).set (&qfields::vr_hold_hands, E(e)->vr_hold_hands - bit);
+	Ent (e).set (&qfields::vr_hold_offgrip, (float)((int)E(e)->vr_hold_offgrip & ~(int)bit));
 	// if(e.vr_hold_handle == bit)
 	if (E(e)->vr_hold_handle == bit)
 	{
@@ -3821,9 +3825,11 @@ void VR_Embed_Blow (float xHand, int b, int m, glm::vec3 xAt, glm::vec3 xDir, fl
 	wid = (self->weapon * (xHand != G->cVR_OffHand)) + (self->weapon2 * (xHand == G->cVR_OffHand));
 	// float flags = VRGetEntWeaponFlags(self, xHand);
 	flags = (self->weaponflags * (xHand != G->cVR_OffHand)) + (self->weaponflags2 * (xHand == G->cVR_OffHand));
-	// if(VRIsHandWeaponless(self, xHand) || (flags & QVR_WPNFLAG_FOREGRIP_CARRIED))
+	// propbayonet (his VR note vrtutorial_2026-11-30_16-54-49): a gun held anywhere but its grip (QVR_WPNFLAG_FOREGRIP_CARRIED:
+	// taken by its barrel or stock, or left carried by its foregrip) stabs and stays in with its blade too; VR_Embed_Try
+	// marks that hand off the grip (vr_hold_offgrip), so the stuck gun never fires from it (VR_PropFire_Held).
 	t15 = ((self->weapon * (xHand != G->cVR_OffHand)) + (self->weapon2 * (xHand == G->cVR_OffHand))) == 0.0f;
-	if (t15 || (float)((int)flags & (int)G->VR_ATT_DAGGER_))
+	if (t15)
 	{
 		// return;
 		return;
@@ -4134,7 +4140,8 @@ float VR_Embed_Try (float xHand, int m, float xModel, glm::vec3 xAt, glm::vec3 x
 	F(54559) = G->cVR_OffHand;
 	F(54562) = G->cVR_OffHand;
 	F(54605) = 0.0f;
-	w = QCALLI(qc::CreateThrownWeapon, G->self, wid, flags - (float)((int)flags & (int)G->IID_EMPATHY_SHIELDS_), inst, v6, (self->handrot * float(xHand != G->cVR_OffHand)) + (self->offhandrot * float(xHand == G->cVR_OffHand)), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+	// (QVR_WPNFLAG_SAW_STATE and QVR_WPNFLAG_FOREGRIP_CARRIED are the hand's, not the gun's: the latter is vr_hold_offgrip below)
+	w = QCALLI(qc::CreateThrownWeapon, G->self, wid, flags - (float)((int)flags & ((int)G->IID_EMPATHY_SHIELDS_ | foregripCarried)), inst, v6, (self->handrot * float(xHand != G->cVR_OffHand)) + (self->offhandrot * float(xHand == G->cVR_OffHand)), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// if(w == world)
 	if (w == G->world.ofs ())
 	{
@@ -4189,6 +4196,8 @@ float VR_Embed_Try (float xHand, int m, float xModel, glm::vec3 xAt, glm::vec3 x
 	qc::W_SetCurrentAmmoFor(xHand);
 	// VR_Embed_TakeHand(w, self, xHand);
 	qc::VR_Embed_TakeHand(w, G->self.ofs (), xHand);
+	if ((int)flags & foregripCarried)
+		Ent (w).set (&qfields::vr_hold_offgrip, (float)((int)E(w)->vr_hold_offgrip | (int)qc::VR_Embed_Bit(xHand)));
 	// if(helping)
 	if (helping != 0.0f)
 	{
