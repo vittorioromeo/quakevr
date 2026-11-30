@@ -29,11 +29,7 @@
 
 #include <stdio.h>
 
-#ifdef _WIN32
-#include "q_windows.h"
-#else
-#include <dlfcn.h>
-#endif
+#include "vr_platform.h" // (includes10: no <windows.h>)
 
 namespace qvr::renderdoc
 {
@@ -123,22 +119,17 @@ void look()
     }
     rd.nextLook = now + 1.0;
     using GetApiFn = int(QVR_RDC_CC*)(int, void**);
+    // Only what RenderDoc itself put here (never loaded from here: GetModuleHandle, dlopen's RTLD_NOLOAD).
 #ifdef _WIN32
-    HMODULE dll = GetModuleHandleA("renderdoc.dll"); // (never LoadLibrary: only what RenderDoc itself put here)
-    if(!dll)
-    {
-        return;
-    }
-    const FARPROC proc = GetProcAddress(dll, "RENDERDOC_GetAPI");
+    void* const dll = qvr::plat::libFindLoaded("renderdoc.dll");
 #else
-    // Linux: librenderdoc.so only if RenderDoc put it here (RTLD_NOLOAD: never loaded from here).
-    void* dll = dlopen("librenderdoc.so", RTLD_NOW | RTLD_NOLOAD);
+    void* const dll = qvr::plat::libFindLoaded("librenderdoc.so");
+#endif
     if(!dll)
     {
         return;
     }
-    void* const proc = dlsym(dll, "RENDERDOC_GetAPI");
-#endif
+    void* const proc = qvr::plat::libSymbol(dll, "RENDERDOC_GetAPI");
     if(!proc)
     {
         return;

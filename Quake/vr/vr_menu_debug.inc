@@ -808,6 +808,10 @@ za::Vector<Item> pageDebugProfiling()
                   "kept while their bones held still against those made, and the models' light directions kept while "
                   "they and the doors held still against those traced (r_perf_off 32768 / 65536: the kept ones made "
                   "again and compared: those that differ should be 0), in the console."),
+        command("Model Mesh Pools Info", "r_alias_pool_info")
+            .help("r_alias_pool_info: the shared buffers that hold the models' vertices and indices (r_alias_pool 1, so that "
+                  "the model batches are drawn without changing buffers): their blocks, use and free room, and how many of "
+                  "this map's models are in them, in the console."),
         command("Model Light Grid Test", "vr_model_light_grid_test")
             .help("vr_model_light_grid_test: on this map, whether effects read what a model reads, and what each of the Light "
                   "Grid tuning constants and lit liquids does; a verdict in the console."),
@@ -2418,6 +2422,9 @@ za::Vector<Item> pageDebugTools()
             .help("vr_toolgun_permanent_test: a rope, a crate and an armour made permanent here (in permanent_test/, not "
                   "the shipped files), then the map reloaded, saved, loaded, an entry removed and a coop server started: "
                   "each one there exactly once each time (console). Ends disconnected."),
+        command("Spawn Ladders Ahead", "vr_ladder_spawn wood -24; vr_ladder_spawn metal 24")
+            .help("vr_ladder_spawn [wood|metal] [side]: a ladder of the spawn panel's settings against the wall ahead (or the "
+                  "nearest round you), here a wooden and a metal one side by side; climb them (vr_ladders.cpp)."),
         command("Toolgun Status", "vr_toolgun_status")
             .help("vr_toolgun_status: its hand and tool, where it aims and what it meets (its place, pinned or loose, its joints), "
                   "the spawn choice and ghost (its offsets, turn, and which hand holds it), what the physgun holds, the scale "

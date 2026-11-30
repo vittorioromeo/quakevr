@@ -193,7 +193,7 @@ glm::vec3 VR_AGCT_Point (int g_, float i)
 	int w;
 	glm::vec3 ternary, v0;
 	// entity w = g.vr_ag_prop;
-	w = E(g_)->vr_ag_prop;
+	w = E(g_)->vr_ag_prop.ofs ();
 	// VR_AG_WeaponLine(w);
 	qc::VR_AG_WeaponLine(w);
 	// if(i == VR_AGCT_FIST)
@@ -227,9 +227,9 @@ void VR_AGCT_Grab ()
 	int p, g_, t5;
 	glm::vec3 fw, pt, off, pn, pe;
 	// entity p = vr_agt_player;
-	p = G->vr_agt_player;
+	p = G->vr_agt_player.ofs ();
 	// entity g = vr_agt_grunt;
-	g_ = G->vr_agt_grunt;
+	g_ = G->vr_agt_grunt.ofs ();
 	// if(vr_agt_step == 0)
 	if (G->vr_agt_step == 0.0f)
 	{
@@ -296,7 +296,7 @@ void VR_AGCT_Grab ()
 		// g.velocity = '0 0 0';
 		Ent (g_).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		// g.enemy = p;
-		Ent (g_).set (&qfields::enemy, p);
+		Ent (g_).set (&qfields::enemy, Ent (p));
 		// g.angles_y = p.angles_y + (vr_agct_case == VR_AGCT_FIST ? 180 : -90);
 		t0 = E(p)->angles.y;
 		if (G->vr_agct_case == G->AID_LAVA_NAILS_)
@@ -332,7 +332,7 @@ void VR_AGCT_Grab ()
 		// setorigin(g, g.origin + off);
 		QBUILTIN(qb::setorigin, g_, E(g_)->origin + off);
 		// VR_AG_PlaceProp(g, g.vr_ag_prop);
-		qc::VR_AG_PlaceProp(g_, QI(QF(E(g_)->vr_ag_prop)));
+		qc::VR_AG_PlaceProp(g_, QI(E(g_)->vr_ag_prop.bits ()));
 		// vr_agt_step = vr_agt_step + 1;
 		G->vr_agt_step = G->vr_agt_step + 1.0f;
 		// vr_agt_until = time + 0.2;
@@ -421,7 +421,7 @@ void VR_AGCT_Grab ()
 			// setorigin(g, g.origin - fw * 0.5);
 			QBUILTIN(qb::setorigin, g_, E(g_)->origin - (fw * 0.5f));
 			// VR_AG_PlaceProp(g, g.vr_ag_prop);
-			qc::VR_AG_PlaceProp(g_, QI(QF(E(g_)->vr_ag_prop)));
+			qc::VR_AG_PlaceProp(g_, QI(E(g_)->vr_ag_prop.bits ()));
 			// return;
 			return;
 		}
@@ -487,7 +487,7 @@ void VR_AGCT_Grab ()
 		taken = qc::VR_AGPT_Taken(g_, p);
 		// VR_AGCT_Name(vr_agct_case), vr_agt_clip, vr_agct_d, taken, g.vr_ag_tug_pl == p),
 		I(OFS_RETURN) = qc::VR_AGCT_Name(G->vr_agct_case);
-		QBUILTIN(qb::sprintf, QSTR(73409, "grab anywhere: %s: the fist %.1f cm off it after %.1f units,..."), F(OFS_RETURN), G->vr_agt_clip, G->vr_agct_d, taken, float(E(g_)->vr_ag_tug_pl == p));
+		QBUILTIN(qb::sprintf, QSTR(73409, "grab anywhere: %s: the fist %.1f cm off it after %.1f units,..."), F(OFS_RETURN), G->vr_agt_clip, G->vr_agct_d, taken, float(E(g_)->vr_ag_tug_pl.ofs () == p));
 		// sprintf(", its parry raised %.2f, parried %g, disarmed %g:", vr_agct_w, parried, dis)),
 		t0 = F(OFS_RETURN);
 		QBUILTIN(qb::sprintf, QSTR(73410, ", its parry raised %.2f, parried %g, disarmed %g:"), G->vr_agct_w, parried, dis);
@@ -553,9 +553,9 @@ void VR_AGCT_Lying ()
 	int p, g_, ternary, ternary_77503, s, ternary_77516, ternary_77517;
 	glm::vec3 at, ternary_77507, to;
 	// entity p = vr_agt_player;
-	p = G->vr_agt_player;
+	p = G->vr_agt_player.ofs ();
 	// entity g = vr_agt_grunt;
-	g_ = G->vr_agt_grunt;
+	g_ = G->vr_agt_grunt.ofs ();
 	// float u = VRMetersToUnits();
 	u = qc::VRMetersToUnits();
 	// if(vr_agt_step == 0)
@@ -595,7 +595,7 @@ void VR_AGCT_Lying ()
 		// VR_AGPT_Clear();
 		qc::VR_AGPT_Clear();
 		// vr_agt_grunt = VR_AGT_Spawn(WID_SHOTGUN, 110);
-		G->vr_agt_grunt = qc::VR_AGT_Spawn(4.0f, 110.0f);
+		G->vr_agt_grunt = Ent (qc::VR_AGT_Spawn(4.0f, 110.0f));
 		// vr_agt_step = 1;
 		G->vr_agt_step = 1.0f;
 		// vr_agt_until = time + 0.5;
@@ -633,7 +633,7 @@ void VR_AGCT_Lying ()
 		// VR_AGT_Print(sprintf("lying: down (knockdown %g), it holds %s", g.vr_knockdown, g.vr_ag_prop ? g.vr_ag_prop.netname : "nothing"));
 		if (E(g_)->vr_ag_prop)
 		{
-			ternary_77503 = E(E(g_)->vr_ag_prop)->netname;
+			ternary_77503 = E(E(g_)->vr_ag_prop)->netname.id ();
 		}
 		else
 		{
@@ -704,7 +704,7 @@ void VR_AGCT_Lying ()
 		}
 		// if(g.vr_ag_prop && time < vr_agt_until)
 		t1 = G->time < G->vr_agt_until;
-		if (QF(E(g_)->vr_ag_prop) && t1)
+		if (E(g_)->vr_ag_prop.bits () && t1)
 		{
 			// return; // (on until the 3 s are up, or it lets go)
 			return;
@@ -723,7 +723,7 @@ void VR_AGCT_Lying ()
 	}
 	if (E(g_)->vr_ag_prop)
 	{
-		ternary_77517 = E(E(g_)->vr_ag_prop)->netname;
+		ternary_77517 = E(E(g_)->vr_ag_prop)->netname.id ();
 	}
 	else
 	{

@@ -42,9 +42,7 @@
 #include "vr_testkit.hpp"
 #include "vr_strings.hpp"
 
-#ifdef _WIN32
-#include "q_windows.h" // (vr_snd_wav_check: a WAV laid against an unreadable page)
-#endif
+#include "vr_platform.h" // (vr_snd_wav_check: a WAV laid against an unreadable page)
 
 namespace qvr::audio
 {
@@ -565,19 +563,22 @@ int wavinfoGuarded(unsigned char* pageEnd, const WavBytes& wav, wavinfo_t* info)
 {
     unsigned char* at = pageEnd - wav.n;
     ZA_MEMCPY(at, wav.b, static_cast<za::SizeT>(wav.n));
-#ifdef _WIN32
-    __try
+    struct Parse
     {
-        *info = GetWavinfo("vr_snd_wav_check", at, wav.n);
-    }
-    __except(GetExceptionCode() == EXCEPTION_ACCESS_VIOLATION ? EXCEPTION_EXECUTE_HANDLER : EXCEPTION_CONTINUE_SEARCH)
-    {
-        return 1;
-    }
-#else
-    *info = GetWavinfo("vr_snd_wav_check", at, wav.n);
-#endif
-    return 0;
+        unsigned char* at;
+        int n;
+        wavinfo_t* info;
+    };
+    Parse parse{at, wav.n, info};
+    qvr::plat::Fault fault;
+    return qvr::plat::guardedRun(
+               [](void* p) {
+                   const Parse& w = *static_cast<Parse*>(p);
+                   *w.info = GetWavinfo("vr_snd_wav_check", w.at, w.n);
+               },
+               &parse, fault)
+               ? 0
+               : 1;
 }
 
 // vr_snd_wrap_test's state between its steps: the static sounds before the jump.
@@ -596,23 +597,17 @@ WrapTest wrapTest;
 // unreadable page: a read past the file faults, caught. Ends on "vr_snd_wav_check: N passed, M failed".
 void wavCheck_f()
 {
+    za::Array<unsigned char, 1024> mem{}; // (where there is no guard page: Linux, Android)
+    unsigned char* const guarded = qvr::plat::guardPageAlloc(mem.size());
 #ifdef _WIN32
-    SYSTEM_INFO si;
-    GetSystemInfo(&si);
-    const SIZE_T page = si.dwPageSize;
-    unsigned char* mem = static_cast<unsigned char*>(VirtualAlloc(nullptr, page * 2, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE));
-    DWORD old = 0;
-    if(!mem || !VirtualProtect(mem + page, page, PAGE_NOACCESS, &old))
+    if(!guarded)
     {
         Con_Printf("vr_snd_wav_check: FAIL no guard page\n");
         testkit::verdict("vr_snd_wav_check", 0, 1);
         return;
     }
-    unsigned char* pageEnd = mem + page;
-#else
-    za::Array<unsigned char, 1024> mem{};
-    unsigned char* pageEnd = mem.data() + 1024;
 #endif
+    unsigned char* pageEnd = guarded ? guarded : mem.data() + mem.size();
     testkit::Tally tally;
     const auto check = [&](const char* what, const WavBytes& wav, int samples, int loopStart, int width) {
         wavinfo_t info{};
@@ -665,9 +660,7 @@ void wavCheck_f()
     longLoop.finish();
     check("loop past the data (played to its end)", longLoop, 100, 10, 1);
 
-#ifdef _WIN32
-    VirtualFree(mem, 0, MEM_RELEASE);
-#endif
+    qvr::plat::guardPageFree(guarded, mem.size());
     tally.verdict("vr_snd_wav_check");
 }
 

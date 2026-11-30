@@ -790,7 +790,7 @@ bool OpenXrBackend::createSwapchain(Swapchain& sc, za::I32 width, za::I32 height
     {
         Cvar_SetValueQuick(&vr_xr_test_drop_context, 0.f);
 #ifdef _WIN32
-        wglMakeCurrent(nullptr, nullptr);
+        (void)qvr::plat::glMakeCurrent(nullptr, nullptr);
 #else
         xrgl::release();
 #endif

@@ -32,7 +32,7 @@ FLT = {"FLT_MAX": "ZA_FLOAT_MAX", "FLT_MIN": "ZA_FLOAT_MIN", "FLT_EPSILON": "ZA_
        "DBL_MANT_DIG": "ZA_DOUBLE_MANT_DIG"}
 FORCE = False
 PROBE_INC = '#include "' + ROOT + '/Misc/quakevr/includes/zancle_builtins_probe.hpp" // ZLPROBE\n'
-PROBE_INC_RX = re.compile(r'^#include "[^"]*zl_probe\.hpp" // ZLPROBE\r?\n')
+PROBE_INC_RX = re.compile(r'^#include "[^"]*_probe\.hpp" // ZLPROBE\r?\n')
 
 MATH_LEFT = re.compile(r'(?<![\w.>:])(?:std::|::)?(?:' + '|'.join(
     sorted([m + s for m in MATH for s in ("", "f", "l")] + "isnan isinf isfinite signbit fpclassify modf modff nan nanf frexp ldexp sinh tanh asinh acosh atanh expm1 log1p erf erfc tgamma lgamma ilogb scalbn nearbyint lrint llrint fdim fma remquo sinhf tanhf".split(), key=len, reverse=True))

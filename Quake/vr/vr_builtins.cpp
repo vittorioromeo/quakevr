@@ -13,6 +13,7 @@
 #include "vr_predict.hpp"
 #include "vr_bloodstream.hpp"
 #include "vr_brushes.hpp"
+#include "vr_ladders.hpp"
 #include "vr_edictindex.hpp"
 #include "vr_goresound.hpp"
 #include "Zancle/Algorithm/Sort.hpp"
@@ -1366,6 +1367,7 @@ void onEdictFree(edict_t* ed)
         toolgun::forget(num);   // (and what its tools hold)
         permanent::forget(num); // (no longer a permanent entity: its number is another's next)
         brushes::edictFreed(num); // (a box made in the game: its brush goes with it)
+        ladders::edictFreed(num); // (a ladder: its rails and rungs go with it)
     }
     if(num <= 0 || num >= static_cast<int>(woundsSent.size()) || !woundsSent[static_cast<za::SizeT>(num)])
     {

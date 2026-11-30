@@ -54,10 +54,7 @@
 #include "Zancle/Math/Exp.hpp"
 #include "Zancle/Math/MinMax.hpp"
 
-#ifdef _WIN32
-#include "q_windows.h"
-#include <objbase.h> // (CoInitializeEx: the meter's device opened on a worker)
-#endif
+#include "vr_platform.h" // (comInitThread: the meter's device opened on a worker)
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
@@ -674,10 +671,8 @@ void wantMicLevel()
     meterOpening = jobs::async(
         [name = za::String{named ? named : ""}]()
         {
-#ifdef _WIN32
             // (WASAPI's device objects are COM's: this worker joins the multithreaded apartment, once, and stays in it)
-            (void)CoInitializeEx(nullptr, COINIT_MULTITHREADED);
-#endif
+            qvr::plat::comInitThread();
             SDL_AudioSpec want{}, have{};
             want.freq = wantedRate;
             want.format = AUDIO_S16SYS;

@@ -67,10 +67,7 @@
 #include <string.h>
 
 
-#ifdef _WIN32
-#include "q_windows.h"
-#include <shellapi.h>
-#endif
+#include "vr_platform.h" // (includes10: no <windows.h>)
 
 namespace qvr::doom
 {
@@ -82,7 +79,7 @@ namespace
 struct Api
 {
 #ifdef _WIN32
-    HMODULE library{nullptr};
+    void* library{nullptr}; // (plat::libOpen's)
 #endif
     qvr_doom_version_fn version{nullptr};
     qvr_doom_init_fn init{nullptr};
@@ -105,13 +102,13 @@ bool loadLibrary()
     {
         return true;
     }
-    api.library = LoadLibraryA("qvr_doom.dll");
+    api.library = qvr::plat::libOpen("qvr_doom.dll");
     if(!api.library)
     {
-        Con_Printf("Doom: qvr_doom.dll not found beside the game (error %lu)\n", GetLastError());
+        Con_Printf("Doom: qvr_doom.dll not found beside the game (error %lu)\n", qvr::plat::lastError());
         return false;
     }
-    const auto get = [](const char* name) { return reinterpret_cast<void*>(GetProcAddress(api.library, name)); };
+    const auto get = [](const char* name) { return qvr::plat::libSymbol(api.library, name); };
     api.version = reinterpret_cast<qvr_doom_version_fn>(get("qvr_doom_version"));
     api.init = reinterpret_cast<qvr_doom_init_fn>(get("qvr_doom_init"));
     api.tick = reinterpret_cast<qvr_doom_tick_fn>(get("qvr_doom_tick"));
@@ -127,7 +124,7 @@ bool loadLibrary()
         !api.status || !api.set || !api.type || !api.menuTap || !api.error || !api.shutdown)
     {
         Con_Printf("Doom: qvr_doom.dll is another version than this game's\n");
-        FreeLibrary(api.library);
+        qvr::plat::libClose(api.library);
         api = Api{};
         return false;
     }
@@ -141,10 +138,7 @@ bool loadLibrary()
 void unloadLibrary()
 {
 #ifdef _WIN32
-    if(api.library)
-    {
-        FreeLibrary(api.library);
-    }
+    qvr::plat::libClose(api.library);
 #endif
     api = Api{};
 }
@@ -471,37 +465,24 @@ void scanFolder(const char* dir, const char* source, bool anyName, int depth)
 // no IWADs of this Doom's anyway, and only the known IWAD names are taken).
 void scanGog()
 {
-    HKEY games;
-    if(RegOpenKeyExA(HKEY_LOCAL_MACHINE, "SOFTWARE\\WOW6432Node\\GOG.com\\Games", 0, KEY_READ, &games) != ERROR_SUCCESS)
-    {
-        return;
-    }
-    for(DWORD i = 0;; i++)
+    const char* const games = "SOFTWARE\\WOW6432Node\\GOG.com\\Games";
+    for(unsigned i = 0;; i++)
     {
         char id[128];
-        DWORD idLength = sizeof(id);
-        if(RegEnumKeyExA(games, i, id, &idLength, nullptr, nullptr, nullptr, nullptr) != ERROR_SUCCESS)
+        if(!qvr::plat::registrySubkey(qvr::plat::RegistryRoot::LocalMachine, games, i, id, sizeof(id)))
         {
             break;
         }
-        HKEY game;
-        if(RegOpenKeyExA(games, id, 0, KEY_READ, &game) != ERROR_SUCCESS)
-        {
-            continue;
-        }
-        char name[256] = "", path[MAX_PATH] = "";
-        DWORD nameLength = sizeof(name) - 1, pathLength = sizeof(path) - 1;
-        const bool hasName = RegQueryValueExA(game, "gameName", nullptr, nullptr, reinterpret_cast<BYTE*>(name),
-                                 &nameLength) == ERROR_SUCCESS;
-        const bool hasPath = RegQueryValueExA(game, "path", nullptr, nullptr, reinterpret_cast<BYTE*>(path),
-                                 &pathLength) == ERROR_SUCCESS;
-        RegCloseKey(game);
+        char key[256], name[256] = "", path[MAX_OSPATH] = "";
+        q_snprintf(key, sizeof(key), "%s\\%s", games, id);
+        const bool hasName =
+            qvr::plat::registryString(qvr::plat::RegistryRoot::LocalMachine, key, "gameName", name, sizeof(name));
+        const bool hasPath = qvr::plat::registryString(qvr::plat::RegistryRoot::LocalMachine, key, "path", path, sizeof(path));
         if(hasName && hasPath && q_strcasestr(name, "doom"))
         {
             scanFolder(path, "GOG", false, 3);
         }
     }
-    RegCloseKey(games);
 }
 #endif
 
@@ -511,10 +492,8 @@ void scanGog()
 void scanSteam()
 {
 #ifdef _WIN32
-    char steam[MAX_PATH] = "";
-    DWORD length = sizeof(steam) - 1;
-    if(RegGetValueA(HKEY_CURRENT_USER, "Software\\Valve\\Steam", "SteamPath", RRF_RT_REG_SZ, nullptr, steam, &length) !=
-        ERROR_SUCCESS)
+    char steam[MAX_OSPATH] = "";
+    if(!qvr::plat::registryString(qvr::plat::RegistryRoot::CurrentUser, "Software\\Valve\\Steam", "SteamPath", steam, sizeof(steam)))
     {
         return;
     }
@@ -1618,13 +1597,7 @@ void openFolder_f()
     char path[MAX_OSPATH];
     q_snprintf(path, sizeof(path), "%s/wads", doomFolder().cStr());
     (void)files::createDirectories(path);
-#ifdef _WIN32
-    char full[MAX_PATH];
-    if(GetFullPathNameA(path, sizeof(full), full, nullptr) && !getenv("QVR_TEST_HIDDEN"))
-    {
-        ShellExecuteA(nullptr, "open", full, nullptr, nullptr, SW_SHOWNORMAL);
-    }
-#endif
+    (void)qvr::plat::shellOpen(path);
     Con_Printf("Doom's WAD folder: %s\n", path);
 }
 

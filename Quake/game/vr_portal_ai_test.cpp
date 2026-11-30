@@ -75,7 +75,7 @@ void VR_AI_TestFrame ()
 	// cvar_set("vr_portals_ai_test", "0");
 	QBUILTIN(qb::cvar_set, QSTR(52797, "vr_portals_ai_test"), QSTR(53525, "0"));
 	// entity player = self;
-	player = G->self;
+	player = G->self.ofs ();
 	// if(ask == 1)
 	if (ask == 1.0f)
 	{
@@ -88,7 +88,7 @@ void VR_AI_TestFrame ()
 		for (;;)
 		{
 			frame.loop (2);
-			if (!(m != G->world)) break;
+			if (!(m != G->world.ofs ())) break;
 			// if(!(m.flags & FL_MONSTER) || m.health <= 0) { continue; }
 			t0 = !(float)((int)E(m)->flags & (int)G->FL_MONSTER_);
 			if (!QI(t0))
@@ -106,14 +106,14 @@ void VR_AI_TestFrame ()
 				if (distance < nearest)
 				{
 					nearest = distance;
-					G->vr_ai_test_monster = m;
+					G->vr_ai_test_monster = Ent (m);
 				}
 				// }
 			}
 			m = QBUILTINI(qb::nextent, m);
 		}
 		// vr_ai_test_player = player;
-		G->vr_ai_test_player = player;
+		G->vr_ai_test_player = Ent (player);
 		// if(vr_ai_test_monster == world) { bprint("portalaitest: no monster\n"); return; }
 		if (G->vr_ai_test_monster == G->world)
 		{
@@ -133,7 +133,7 @@ void VR_AI_TestFrame ()
 		}
 		G->vr_ai_test_yaw = ternary;
 		// bprint(sprintf("portalaitest: monster=%s origin=%v eye=%v eligible_weapon=%g\n", vr_ai_test_monster.classname, vr_ai_test_monster.origin, vr_ai_test_monster.vie
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(53530, "portalaitest: monster=%s origin=%v eye=%v eligible_weapon=%g..."), QF(E(G->vr_ai_test_monster)->classname), E(G->vr_ai_test_monster)->origin, E(G->vr_ai_test_monster)->view_ofs, float(E(G->vr_ai_test_monster)->th_missile != G->SUB_Null)));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(53530, "portalaitest: monster=%s origin=%v eye=%v eligible_weapon=%g..."), E(G->vr_ai_test_monster)->classname.bits (), E(G->vr_ai_test_monster)->origin, E(G->vr_ai_test_monster)->view_ofs, float(E(G->vr_ai_test_monster)->th_missile != G->SUB_Null)));
 		// player.health = 1000;
 		Ent (player).set (&qfields::health, 1000.0f);
 		// precache_model("progs/w_spike.mdl");
@@ -173,14 +173,14 @@ void VR_AI_TestFrame ()
 		G->sight_entity_time = -100.0f;
 		// float pvs = checkclient() != world;
 		QBUILTIN(qb::checkclient);
-		pvs = I(OFS_RETURN) != G->world;
+		pvs = I(OFS_RETURN) != G->world.ofs ();
 		// float physical = point_visible(self.origin + self.view_ofs, player.origin + player.view_ofs);
 		v0 = E(G->self)->origin + E(G->self)->view_ofs;
 		physical = qc::point_visible(v0, E(player)->origin + E(player)->view_ofs);
 		// float found = FindTarget();
 		found = qc::FindTarget();
 		// found, self.enemy == player, physical, pvs, self.vr_ai_gate, range(player), VR_AI_Origin(player)));
-		t0 = E(G->self)->enemy == player;
+		t0 = E(G->self)->enemy.ofs () == player;
 		F(OFS_RETURN) = qc::range(player);
 		t1 = F(OFS_RETURN);
 		QSETV(OFS_RETURN, qc::VR_AI_Origin(player));
@@ -221,7 +221,7 @@ void VR_AI_TestFrame ()
 		for (;;)
 		{
 			frame.loop (2);
-			if (!(e != G->world)) break;
+			if (!(e != G->world.ofs ())) break;
 			// if(e.owner != self) { continue; }
 			if (E(e)->owner != G->self)
 			{
@@ -249,7 +249,7 @@ void VR_AI_TestFrame ()
 		}
 		// player.health, projectiles, pending, vlen(self.origin - vr_ai_test_origin), self.enemy == player, self.vr_ai_gate));
 		F(OFS_RETURN) = qbi::vlen(E(G->self)->origin - G->vr_ai_test_origin);
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(53535, "portalaitest: health=%g projectiles=%g pending=%g moved=%.2f..."), E(player)->health, projectiles, pending, F(OFS_RETURN), float(E(G->self)->enemy == player), E(G->self)->vr_ai_gate));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(53535, "portalaitest: health=%g projectiles=%g pending=%g moved=%.2f..."), E(player)->health, projectiles, pending, F(OFS_RETURN), float(E(G->self)->enemy.ofs () == player), E(G->self)->vr_ai_gate));
 		// else if(ask == 8 || ask == 9)
 	}
 	else
@@ -259,7 +259,7 @@ void VR_AI_TestFrame ()
 		{
 			// entity blocker = spawn(); blocker.classname = "portal_ai_blocker";
 			blocker = QBUILTINI(qb::spawn);
-			Ent (blocker).set (&qfields::classname, QSTR(53536, "portal_ai_blocker"));
+			Ent (blocker).set (&qfields::classname, game::Str (QSTR(53536, "portal_ai_blocker")));
 			// blocker.solid = SOLID_BBOX; blocker.movetype = MOVETYPE_NONE;
 			Ent (blocker).set (&qfields::solid, G->VR_ATT_DAGGER_);
 			Ent (blocker).set (&qfields::movetype, 0.0f);
@@ -298,7 +298,7 @@ void VR_AI_TestFrame ()
 				for (;;)
 				{
 					frame.loop (2);
-					if (!(block != G->world)) goto s86347;
+					if (!(block != G->world.ofs ())) goto s86347;
 					// block = find(world, classname, "portal_ai_blocker")) { remove(block); }
 					QBUILTIN(qb::remove, block);
 					block = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53536, "portal_ai_blocker"));
@@ -331,7 +331,7 @@ void VR_AI_TestFrame ()
 					for (;;)
 					{
 						frame.loop (2);
-						if (!(trigger != G->world)) goto s86347;
+						if (!(trigger != G->world.ofs ())) goto s86347;
 						// if(trigger.absmin_x > 544 || trigger.absmax_x < 544 ||
 						t0 = E(trigger)->absmin.x > 544.0f;
 						if (!QI(t0))
@@ -355,7 +355,7 @@ void VR_AI_TestFrame ()
 						}
 						else
 						{
-							destination = QBUILTINI(qb::find, G->world, fld::targetname, QF(E(trigger)->target));
+							destination = QBUILTINI(qb::find, G->world, fld::targetname, E(trigger)->target.bits ());
 							// setorigin(destination, '400 400 28'); destination.mangle_y = 180;
 							QBUILTIN(qb::setorigin, destination, glm::vec3(400.0f, 400.0f, 28.0f));
 							QSETF(destination, fld::mangle_y, 86329, 180.0f);
@@ -378,7 +378,7 @@ void VR_AI_TestFrame ()
 		}
 	}
 s86347:
-	G->self = player;
+	G->self = Ent (player);
 	// };
 }
 } // namespace qc

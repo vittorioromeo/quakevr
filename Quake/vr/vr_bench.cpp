@@ -44,9 +44,7 @@
 #include <stdlib.h>
 #include <time.h>
 
-#ifdef _WIN32
-#include "q_windows.h"
-#endif
+#include "vr_platform.h" // (includes10: no <windows.h>)
 
 extern "C" int r_numactiveparticles; // r_part.c
 
@@ -79,10 +77,10 @@ bool collectorFound()
 #ifdef _WIN32
         if(const char* path = getenv("INTEL_LIBITTNOTIFY64"); path && *path)
         {
-            if(HMODULE lib = LoadLibraryA(path))
+            if(void* lib = qvr::plat::libOpen(path))
             {
-                k.resume = reinterpret_cast<void (*)()>(reinterpret_cast<void*>(GetProcAddress(lib, "__itt_resume")));
-                k.pause = reinterpret_cast<void (*)()>(reinterpret_cast<void*>(GetProcAddress(lib, "__itt_pause")));
+                k.resume = reinterpret_cast<void (*)()>(qvr::plat::libSymbol(lib, "__itt_resume"));
+                k.pause = reinterpret_cast<void (*)()>(qvr::plat::libSymbol(lib, "__itt_pause"));
             }
         }
 #endif
@@ -127,12 +125,7 @@ constexpr const char* seriesNames[SeriesCount] = {
 // The main thread's CPU cycles so far (0 where not known).
 [[nodiscard]] za::U64 mainCycles()
 {
-#ifdef _WIN32
-    ULONG64 cycles = 0;
-    return QueryThreadCycleTime(GetCurrentThread(), &cycles) ? static_cast<za::U64>(cycles) : 0u;
-#else
-    return 0u;
-#endif
+    return qvr::plat::threadCycles();
 }
 
 // What there is, every 16th frame and at the start and end.

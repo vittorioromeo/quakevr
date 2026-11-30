@@ -16,11 +16,8 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/String/String.hpp"
 
-#include <string.h>
 
-#ifdef _WIN32
-#include "q_windows.h"
-#endif
+#include "vr_platform.h" // (includes10: no <windows.h>)
 
 namespace qvr::xrstall
 {
@@ -91,31 +88,14 @@ void clean(char* text)
 za::String foreground()
 {
 #ifdef _WIN32
-    HWND window = GetForegroundWindow();
-    if(!window)
+    qvr::plat::ForegroundWindow w;
+    if(!qvr::plat::foregroundWindow(w))
     {
         return "no foreground window";
     }
-    DWORD pid = 0;
-    GetWindowThreadProcessId(window, &pid);
-    char title[160] = "";
-    GetWindowTextA(window, title, sizeof(title));
-    clean(title);
-    char image[MAX_PATH] = "?";
-    if(HANDLE process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid))
-    {
-        DWORD size = sizeof(image);
-        if(!QueryFullProcessImageNameA(process, 0, image, &size))
-        {
-            strcpy(image, "?");
-        }
-        CloseHandle(process);
-    }
-    const char* slash = strrchr(image, '\\');
-    const char* name = slash ? slash + 1 : image;
-    const bool ours = pid == GetCurrentProcessId();
-    return va("foreground %s \"%s\" (pid %lu; %s)", name, title, static_cast<unsigned long>(pid),
-        ours ? "the game's window" : "not the game's window");
+    clean(w.title);
+    return va("foreground %s \"%s\" (pid %lu; %s)", w.program, w.title, w.pid,
+        w.ours ? "the game's window" : "not the game's window");
 #else
     return "foreground window not known";
 #endif
@@ -157,13 +137,11 @@ void say(const char* line)
 
 const char* wallClock()
 {
-#ifdef _WIN32
-    SYSTEMTIME t;
-    GetLocalTime(&t);
-    return va("%02d:%02d:%02d.%03d", t.wHour, t.wMinute, t.wSecond, t.wMilliseconds);
-#else
+    if(qvr::plat::LocalTime t; qvr::plat::localTime(t))
+    {
+        return va("%02d:%02d:%02d.%03d", t.hour, t.minute, t.second, t.millisecond);
+    }
     return va("%.3f", Sys_DoubleTime());
-#endif
 }
 
 void note(const char* line)

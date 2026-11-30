@@ -25,6 +25,13 @@
 #include "vr_profile.h"
 #include "vr_xr_runtime.hpp"
 #include "vr_xr_stall.hpp"
+#ifdef _WIN32
+// (includes10) The Win32 binding (XrGraphicsBindingOpenGLWin32KHR) is this TU's alone: <windows.h> and
+// XR_USE_PLATFORM_WIN32 before the backend's header (which includes openxr_platform.h without them).
+#include "q_windows.h"
+#include <unknwn.h> // IUnknown, which openxr_platform.h needs and lean Windows headers omit
+#define XR_USE_PLATFORM_WIN32
+#endif
 #include "vr_backend_openxr_internal.hpp"
 #include "cvars/vr_cvars_debug.hpp"
 #include "cvars/vr_cvars_misc_d.hpp"
@@ -891,7 +898,7 @@ bool OpenXrBackend::contextReady(const char* what)
 {
     const HGLRC rc = wglGetCurrentContext();
     const HDC dc = wglGetCurrentDC();
-    const HWND window = glDC ? WindowFromDC(glDC) : nullptr;
+    const HWND window = glDC ? WindowFromDC(static_cast<HDC>(glDC)) : nullptr;
     const bool windowOk = window && IsWindow(window);
     xrruntime::logLine(va("%s OpenXR: %s: GL context %p, DC %p current on thread %lu (the session's: %p, %p; its window %p%s)\n",
         wallClock(), what, static_cast<void*>(rc), static_cast<void*>(dc), GetCurrentThreadId(), static_cast<void*>(glRC),
@@ -906,7 +913,7 @@ bool OpenXrBackend::contextReady(const char* what)
     {
         return true;
     }
-    const BOOL made = wglMakeCurrent(glDC, glRC);
+    const BOOL made = wglMakeCurrent(static_cast<HDC>(glDC), static_cast<HGLRC>(glRC));
     xrruntime::warn("OpenXR: %s: the game's GL context wasn't current on this thread (%p, DC %p instead of %p, %p): "
                     "made current again: %s\n",
         what, static_cast<void*>(rc), static_cast<void*>(dc), static_cast<void*>(glRC), static_cast<void*>(glDC),

@@ -14,8 +14,6 @@
 #include "cvars/vr_cvars_xr.hpp"
 #include "vr_api.h"
 
-#include "Zancle/Base/UIntPtrT.hpp"
-
 #ifdef QVR_HAVE_OPENXR
 
 #include "vr_bodytrack_xr.hpp"
@@ -45,11 +43,13 @@
 #include "SDL.h"
 #endif
 
-#ifdef _WIN32
-#include "q_windows.h"
-#include <unknwn.h> // IUnknown, which openxr_platform.h needs and lean Windows headers omit
+#include "vr_platform.h"
 
-#define XR_USE_PLATFORM_WIN32
+#ifdef _WIN32
+// (includes10) No <windows.h> here: the Win32 binding (XrGraphicsBindingOpenGLWin32KHR, XR_USE_PLATFORM_WIN32) is
+// vr_backend_openxr.cpp's alone, which includes <windows.h> and defines it before this header; the GL context's
+// handles are void* here (vr_platform.h's glCurrentContext...). The GL structs without a platform
+// (XrSwapchainImageOpenGLKHR) need none.
 #elif defined(__ANDROID__)
 // Android (the Quest): the loader's Android init and instance (XR_KHR_loader_init_android,
 // XR_KHR_android_create_instance: the JavaVM and the activity) and the ES binding (XrGraphicsBindingOpenGLESAndroidKHR,
@@ -85,7 +85,6 @@ typedef void* EGLContext;
 #endif
 
 #include <stdarg.h>
-#include <string.h>
 
 namespace qvr::oxr
 {
@@ -175,101 +174,28 @@ inline void drainGlErrors()
 // GL images as made once its D3D11 images are, and reads the first of none. The D3D11 images are fetched before the
 // image structs' type is checked, so an earlier call that failed that check (an API layer's, enumerating the game's
 // swapchain as D3D11 or Vulkan ones) leaves the swapchain in that state (archive/ROUND22.md, "VDXR swapchain crash").
-#ifndef _WIN32
-// Linux: no structured exceptions; a crash inside the runtime is the crash handler's (vr_crash.cpp): never caught here.
-struct Fault
-{
-    unsigned code{0};
-};
+// (includes10) The structured exception handler is vr_platform_win.cpp's (plat::guardedRun); elsewhere call() is
+// just called (a crash inside the runtime is the crash handler's, vr_crash.cpp).
+using Fault = plat::Fault;
 
-template <typename Call>
-XrResult guardedCall(Call& call, Fault&)
-{
-    return call();
-}
-
-inline void describeFault(const Fault& fault, char* out, za::SizeT size)
-{
-    q_snprintf(out, size, "fault %u", fault.code);
-}
-#else
-struct Fault
-{
-    DWORD code{0};
-    void* address{nullptr};
-    ULONG_PTR access{0}; // 0 read, 1 write, 8 execute
-    ULONG_PTR target{0}; // the address read or written
-};
-
-inline int faultFilter(const EXCEPTION_POINTERS* ep, Fault& fault)
-{
-    const DWORD code = ep->ExceptionRecord->ExceptionCode;
-    // A crash's exceptions only (a C++ exception, a debugger's breakpoint: the runtime's own or not ours).
-    if(code != EXCEPTION_ACCESS_VIOLATION && code != EXCEPTION_IN_PAGE_ERROR && code != EXCEPTION_ILLEGAL_INSTRUCTION &&
-        code != EXCEPTION_PRIV_INSTRUCTION && code != EXCEPTION_INT_DIVIDE_BY_ZERO && code != EXCEPTION_ARRAY_BOUNDS_EXCEEDED)
-    {
-        return EXCEPTION_CONTINUE_SEARCH;
-    }
-    fault.code = code;
-    fault.address = ep->ExceptionRecord->ExceptionAddress;
-    if(ep->ExceptionRecord->NumberParameters >= 2)
-    {
-        fault.access = ep->ExceptionRecord->ExceptionInformation[0];
-        fault.target = ep->ExceptionRecord->ExceptionInformation[1];
-    }
-    return EXCEPTION_EXECUTE_HANDLER;
-}
-
-// call() under a structured exception handler (no object to unwind in here); fault.code nonzero when it crashed.
 template <typename Call>
 XrResult guardedCall(Call& call, Fault& fault)
 {
-#ifdef _MSC_VER
-    __try
+    struct Run
     {
-        return call();
-    }
-    __except(faultFilter(GetExceptionInformation(), fault))
+        Call* call;
+        XrResult result;
+    };
+    Run run{&call, XR_ERROR_RUNTIME_FAILURE};
+    if(!plat::guardedRun([](void* r) { static_cast<Run*>(r)->result = (*static_cast<Run*>(r)->call)(); }, &run, fault))
     {
         return XR_ERROR_RUNTIME_FAILURE;
     }
-#else
-    (void)fault;
-    return call();
-#endif
+    return run.result;
 }
 
-// "an access violation reading 0x0 in virtualdesktop-openxr.dll+0x9a668"
-inline void describeFault(const Fault& fault, char* out, za::SizeT size)
-{
-    char module[MAX_PATH] = "an unknown module";
-    za::UIntPtrT offset = reinterpret_cast<za::UIntPtrT>(fault.address);
-    HMODULE m = nullptr;
-    if(GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
-           static_cast<LPCSTR>(fault.address), &m) &&
-        m)
-    {
-        char path[MAX_PATH];
-        if(GetModuleFileNameA(m, path, sizeof(path)))
-        {
-            const char* slash = strrchr(path, '\\');
-            q_strlcpy(module, slash ? slash + 1 : path, sizeof(module));
-        }
-        offset -= reinterpret_cast<za::UIntPtrT>(m);
-    }
-    if(fault.code == EXCEPTION_ACCESS_VIOLATION || fault.code == EXCEPTION_IN_PAGE_ERROR)
-    {
-        q_snprintf(out, size, "an access violation %s 0x%llx in %s+0x%llx",
-            fault.access == 0 ? "reading" : fault.access == 1 ? "writing" : "executing",
-            static_cast<unsigned long long>(fault.target), module, static_cast<unsigned long long>(offset));
-    }
-    else
-    {
-        q_snprintf(out, size, "exception 0x%08lx in %s+0x%llx", static_cast<unsigned long>(fault.code), module,
-            static_cast<unsigned long long>(offset));
-    }
-}
-#endif // _WIN32
+// describeFault(fault, ...): plat::describeFault ("an access violation reading 0x0 in virtualdesktop-openxr.dll+0x9a668").
+using plat::describeFault;
 
 class OpenXrBackend final : public Backend
 {
@@ -495,8 +421,8 @@ private:
     za::U32 maxImageWidth{0};                    // the system's largest swapchain image (0: not known)
     za::U32 maxImageHeight{0};
 #ifdef _WIN32
-    HDC glDC{nullptr};                            // the game's GL context, as bound to the session
-    HGLRC glRC{nullptr};
+    void* glDC{nullptr};                          // the game's GL context, as bound to the session (HDC, HGLRC)
+    void* glRC{nullptr};
 #else
     xrgl::Binding glctx;                          // the game's GLX or EGL context, as bound to the session
     bool eglExtension{false};                     // XR_MNDX_egl_enable enabled (the EGL binding possible)
@@ -631,9 +557,9 @@ private:
         VR_GLStep("OpenXR: %s crashed: %s (caught)", what, text);
         // The runtime may have left its own GL context current (VDXR switches to the game's around its GL calls).
 #ifdef _WIN32
-        if(glRC && wglGetCurrentContext() != glRC)
+        if(glRC && plat::glCurrentContext() != glRC)
         {
-            const BOOL made = wglMakeCurrent(glDC, glRC);
+            const bool made = plat::glMakeCurrent(glDC, glRC);
             xrruntime::warn("OpenXR: the game's GL context made current again after the crash: %s\n", made ? "done" : "FAILED");
         }
 #endif

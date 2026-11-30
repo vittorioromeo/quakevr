@@ -8813,7 +8813,7 @@ void ImpulseCommands ()
 		return;
 	}
 	// flatkick: impulse 19, the front kick (vr_melee_bash.cpp VR_FlatKick; sent by vr_flatkick.cpp as the leg reaches out)
-	if (E(G->self)->impulse == 19.0f && qc::VR_FlatPlay(G->self))
+	if (E(G->self)->impulse == 19.0f && qc::VR_FlatPlay(G->self.ofs ()))
 	{
 		qc::VR_FlatReload_ProcCancelAll(QSTR(57048, "a quick melee (a shove)"));
 		qc::VR_FlatKick();
