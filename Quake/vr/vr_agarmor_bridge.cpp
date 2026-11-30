@@ -8,12 +8,10 @@
 // skinned path (lighting, shadows, culling and the rest as the plates').
 
 #include "q_types.h"
-#include <stdint.h>
 #include "vr_agarmor_internal.hpp"
 
 #include "vr_armourdata.hpp"
 #include "cvars/vr_cvars_agarmor.hpp"
-#include <math.h>
 #include "sys.h"
 #include "strl_fn.h"
 #include "common.h"
@@ -31,6 +29,7 @@
 #include "vr_rigpose.hpp"
 #include "vr_testkit.hpp"
 
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/Memset.hpp"
 #include "Zancle/Base/SizeT.hpp"
@@ -821,7 +820,7 @@ bool makeBridgeModel(qmodel_t* mod, const Shell& s, const aliashdr_t* kh)
                 for(int a = 0; a < 3; a++)
                 {
                     o.xyz[a] = p[a];
-                    o.norm[a] = static_cast<int8_t>(za::clamp(static_cast<int>(n[a] * 127.f + (n[a] < 0.f ? -0.5f : 0.5f)), -127, 127));
+                    o.norm[a] = static_cast<za::I8>(za::clamp(static_cast<int>(n[a] * 127.f + (n[a] < 0.f ? -0.5f : 0.5f)), -127, 127));
                 }
                 o.norm[3] = 0;
                 o.st[0] = (jx0 + 0.5f + za::clamp(u, 0.f, 1.f) * (jx1 - jx0 - 1.f)) / padW;
@@ -832,7 +831,7 @@ bool makeBridgeModel(qmodel_t* mod, const Shell& s, const aliashdr_t* kh)
                     o.idx[q] = 0;
                 }
                 o.weight[0] = 255;
-                o.idx[0] = static_cast<uint8_t>(k);
+                o.idx[0] = static_cast<za::U8>(k);
             }
         }
     }
@@ -1230,7 +1229,7 @@ void restCheck(const char* model, const Shell& s, const rig2::Rig& rig, const Ch
                 {
                     continue;
                 }
-                const glm::vec3 axis = d / sqrtf(len2);
+                const glm::vec3 axis = d / ZA_MATH_SQRTF(len2);
                 const glm::vec3 o = C[i] + d * t;
                 glm::vec3 rel = p - o;
                 rel -= axis * glm::dot(rel, axis);
@@ -1736,7 +1735,7 @@ void bridgeCheck_f()
         Override* tu = entry("grunt", PartThighSleeve, SideLeft, false);
         Override* tl = entry("grunt", PartShinSleeve, SideLeft, false);
         const Override wasU = *tu, wasL = *tl;
-        const uint32_t hashWas = s->hash;
+        const za::U32 hashWas = s->hash;
         const auto ringMean = [](const Shell& sh, int j, int ring) {
             const Bridge& br = sh.bridges[j];
             glm::vec3 m{0.f};

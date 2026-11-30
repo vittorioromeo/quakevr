@@ -24,6 +24,9 @@
 #include "draw.h"
 #include "download.h"
 #include "SDL_atomic.h"
+#include "Zancle/Base/Strchr.hpp"
+#include "Zancle/Base/Strrchr.hpp"
+#include "Zancle/Base/Strspn.hpp"
 #include "Zancle/String/StringView.hpp"
 #include "vr_engine_draw.hpp"
 #include "vr_alloccount.h"
@@ -71,7 +74,6 @@ extern "C" int Image_InfoMemory(const unsigned char* bytes, int length, int* wid
 #include <ctype.h>
 #include <stdarg.h>
 #include <stdlib.h>
-#include <string.h>
 #include <time.h>
 
 namespace qvr::slipseer
@@ -260,7 +262,7 @@ bool readMeta(const za::String& path, Meta& m)
     }
     files::forLines(text, [&](za::StringView l) {
         const za::String line{l};
-        const char* tab = strchr(line.cStr(), '\t');
+        const char* tab = ZA_STRCHR(line.cStr(), '\t');
         if(!tab)
         {
             return;
@@ -466,7 +468,7 @@ CacheTrimmed trimCacheDir(const za::String& dir, za::U64 capBytes, za::I64 at)
         const za::String path = dir + "/" + name;
         const za::U64 bytes = files::fileSize(path.cStr());
         t.before += bytes;
-        if(strspn(name, "0123456789abcdef") != 16 || name[16] != '.')
+        if(ZA_STRSPN(name, "0123456789abcdef") != 16 || name[16] != '.')
         {
             return; // (backoff.txt, anything not ours: kept)
         }
@@ -557,7 +559,7 @@ za::SizeT headerLine(char* buffer, za::SizeT size, za::SizeT nitems, void* userd
         r = Received{}; // (a redirect's next response)
         return n;
     }
-    const char* colon = strchr(line.cStr(), ':');
+    const char* colon = ZA_STRCHR(line.cStr(), ':');
     if(!colon)
     {
         return n;
@@ -642,7 +644,7 @@ bool waitTurn(double gapMs, int host)
     {
         return false;
     }
-    p = strchr(p + 3, '/');
+    p = ZA_STRCHR(p + 3, '/');
     path = za::String{p ? p : "/"};
     return true;
 }
@@ -675,11 +677,11 @@ void parseRobots(const char* text, za::Vector<za::String>& out, double* crawlDel
     bool forAll = false, inRules = false;
     files::forLines(za::StringView{text}, [&](za::StringView l) {
         za::String line{l};
-        if(const char* hash = strchr(line.cStr(), '#'))
+        if(const char* hash = ZA_STRCHR(line.cStr(), '#'))
         {
             line = za::String{line.cStr(), static_cast<za::SizeT>(hash - line.cStr())};
         }
-        const char* colon = strchr(line.cStr(), ':');
+        const char* colon = ZA_STRCHR(line.cStr(), ':');
         if(!colon)
         {
             return;
@@ -1100,7 +1102,7 @@ void appendDecoded(za::String& out, const char* s, za::SizeT n)
 // An attribute's value in the tag starting at `tag` ("" : none).
 [[nodiscard]] za::String attribute(const char* tag, const char* name)
 {
-    const char* end = strchr(tag, '>');
+    const char* end = ZA_STRCHR(tag, '>');
     if(!end)
     {
         return za::String{};
@@ -1136,7 +1138,7 @@ bool innerRange(const char* tag, const char*& s, const char*& e)
         name[n++] = static_cast<char>(tolower(static_cast<unsigned char>(*p)));
     }
     name[n] = 0;
-    const char* open = strchr(tag, '>');
+    const char* open = ZA_STRCHR(tag, '>');
     if(!open || !n)
     {
         return false;
@@ -1216,7 +1218,7 @@ za::String absoluteUrl(const char* base, const za::String& href)
         return za::String{"https:"} + href;
     }
     const char* scheme = ZA_STRSTR(base, "://");
-    const char* hostEnd = scheme ? strchr(scheme + 3, '/') : nullptr;
+    const char* hostEnd = scheme ? ZA_STRCHR(scheme + 3, '/') : nullptr;
     const za::String origin = hostEnd ? za::String{base, static_cast<za::SizeT>(hostEnd - base)} : za::String{base};
     if(href.cStr()[0] == '/')
     {
@@ -1224,11 +1226,11 @@ za::String absoluteUrl(const char* base, const za::String& href)
     }
     // Relative to the base's folder (its query left out).
     za::String folder{base};
-    if(const char* q = strchr(folder.cStr(), '?'))
+    if(const char* q = ZA_STRCHR(folder.cStr(), '?'))
     {
         folder = za::String{folder.cStr(), static_cast<za::SizeT>(q - folder.cStr())};
     }
-    const char* slash = strrchr(folder.cStr(), '/');
+    const char* slash = ZA_STRRCHR(folder.cStr(), '/');
     if(slash && hostEnd && slash >= folder.cStr() + (hostEnd - base))
     {
         folder = za::String{folder.cStr(), static_cast<za::SizeT>(slash - folder.cStr() + 1)};
@@ -1428,7 +1430,7 @@ bool parseDetails(const char* html, const char* pageUrl, Details& out)
     bool any = false;
     for(const char* ld = ZA_STRSTR(html, "application/ld+json"); ld; ld = ZA_STRSTR(ld + 1, "application/ld+json"))
     {
-        const char* open = strchr(ld, '>');
+        const char* open = ZA_STRCHR(ld, '>');
         const char* close = open ? ZA_STRSTR(open, "</script>") : nullptr;
         if(!close)
         {

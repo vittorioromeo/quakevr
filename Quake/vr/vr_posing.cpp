@@ -40,6 +40,7 @@
 #include "Zancle/Base/Memset.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strcmp.hpp"
+#include "Zancle/Base/Strrchr.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Copysign.hpp"
 #include "Zancle/Math/Fabs.hpp"
@@ -47,7 +48,6 @@
 #include "Zancle/String/StringView.hpp"
 #include "Zancle/String/ToString.hpp"
 
-#include <string.h>
 
 namespace qvr::posing
 {
@@ -136,7 +136,7 @@ constexpr float turnSpeed = 120.f; // degrees a second, the stick all the way
 // "v_shot2" for progs/v_shot2.mdl.
 [[nodiscard]] za::String shortName(const char* model)
 {
-    const char* base = strrchr(model, '/');
+    const char* base = ZA_STRRCHR(model, '/');
     za::String s = base ? base + 1 : model;
     if(const za::SizeT dot = s.rfind('.'); dot != za::StringView::nPos)
     {

@@ -10,7 +10,6 @@
 
 #include "cvar_type.h"
 #include <stddef.h>
-#include <string.h>
 #include "vr_rigstudio_internal.hpp"
 #include "vr_aggrip.hpp"
 #include "vr_agpose.hpp"
@@ -27,6 +26,7 @@
 #include "vid.h"
 #include "glquake.h"
 #include "host.h"
+#include "Zancle/Base/Memmove.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/String/StringView.hpp"
 #include "vr_agarms.hpp"
@@ -1021,11 +1021,11 @@ void modalKeys()
         // (Blender's: the sign toggled)
         if(m.typed[0] == '-')
         {
-            memmove(m.typed, m.typed + 1, sizeof(m.typed) - 1);
+            ZA_MEMMOVE(m.typed, m.typed + 1, sizeof(m.typed) - 1);
         }
         else
         {
-            memmove(m.typed + 1, m.typed, sizeof(m.typed) - 1);
+            ZA_MEMMOVE(m.typed + 1, m.typed, sizeof(m.typed) - 1);
             m.typed[0] = '-';
             m.typed[sizeof(m.typed) - 1] = 0;
         }

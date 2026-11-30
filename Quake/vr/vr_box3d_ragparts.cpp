@@ -1,4 +1,3 @@
-#include <stdint.h>
 #include "q_types.h"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
@@ -17,6 +16,7 @@
 #include "console.h"
 #include "gl_model.h"
 #include "world.h"
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Math/Acos.hpp"
 #include "Zancle/Math/Cos.hpp"
@@ -171,7 +171,7 @@ bool cutLimb(RagdollBodies& r, edict_t* ent, int bone, const glm::vec3& blade, b
     {
         return false;
     }
-    const uint32_t bones = (isHead ? ragdoll::headBones(rig) : ragdoll::limbBones(rig, bone)) & ~r.cut;
+    const za::U32 bones = (isHead ? ragdoll::headBones(rig) : ragdoll::limbBones(rig, bone)) & ~r.cut;
     const int head = bone;
     if(!bones || head >= r.count || (r.cut & (1u << head)))
     {
@@ -2716,8 +2716,8 @@ namespace
     }
     const b3ShapeProxy proxy{corners, 8, 0.f};
     b3QueryFilter filter = b3DefaultQueryFilter();
-    filter.categoryBits = ~uint64_t{0};
-    filter.maskBits = ~uint64_t{0};
+    filter.categoryBits = ~za::U64{0};
+    filter.maskBits = ~za::U64{0};
     return b3Body_OverlapShape(body, world->toM((lo + hi) * 0.5f), &proxy, filter, b3Body_GetTransform(body));
 }
 
@@ -2744,7 +2744,7 @@ namespace
         int best;
     } q{after, 0};
     b3QueryFilter filter = b3DefaultQueryFilter();
-    filter.categoryBits = ~uint64_t{0};
+    filter.categoryBits = ~za::U64{0};
     filter.maskBits = catCorpse;
     b3World_OverlapAABB(world->id, b3AABB{world->toM(lo), world->toM(hi)}, filter,
         [](b3ShapeId shape, void* raw) {
@@ -2904,7 +2904,7 @@ glm::vec3 ragdollCut(int num, int what, int bone)
     if(r && what == 6 && bone >= 0 && bone < r->count && !partCut(*r, bone))
     {
         // (The piece's middle now, on: the tests' cut at it.)
-        const uint32_t bones = bone == r->rig->head ? (1u << bone) : ragdoll::limbBones(*r->rig, bone) & ~r->cut;
+        const za::U32 bones = bone == r->rig->head ? (1u << bone) : ragdoll::limbBones(*r->rig, bone) & ~r->cut;
         const glm::vec3 mid = ragdoll::limbMiddle(*r->rig, bones);
         const b3WorldTransform hx = b3Body_GetTransform(r->body[static_cast<za::SizeT>(bone)]);
         return fromB3(hx.q) * (mid * r->scale) + world->toU(hx.p);
@@ -2962,7 +2962,7 @@ glm::vec3 ragdollCut(int num, int what, int bone)
 // `ent`'s bones as drawn now: p_world = rot[b] * (scale * p_rest) + pos[b]: a ragdoll's bodies (the cut bones and the
 // hidden ones in `cut`), else its frame's pose where it stands (yaw only). False: no rig.
 [[nodiscard]] bool posedBones(edict_t* ent, const ragdoll::Rig*& rig, za::Array<glm::quat, ragdoll::maxBones>& rot,
-    za::Array<glm::vec3, ragdoll::maxBones>& pos, float& scale, uint32_t& cut)
+    za::Array<glm::vec3, ragdoll::maxBones>& pos, float& scale, za::U32& cut)
 {
     const int num = NUM_FOR_EDICT(ent);
     if(world)
@@ -2993,7 +2993,7 @@ glm::vec3 ragdollCut(int num, int what, int bone)
         return false;
     }
     scale = za::clamp(1.f + fieldVec(ent, fields().model_scale).x, 0.25f, 4.f);
-    cut = static_cast<uint32_t>(za::max(fieldFloatOr(ent, fields().vr_limbcut, 0.f), 0.f));
+    cut = static_cast<za::U32>(za::max(fieldFloatOr(ent, fields().vr_limbcut, 0.f), 0.f));
     const int pose = ragdoll::poseOfFrame(model, static_cast<int>(ent->v.frame));
     const glm::quat turn = glm::angleAxis(glm::radians(ent->v.angles[1]), glm::vec3{0.f, 0.f, 1.f});
     const glm::vec3 origin = vec(ent->v.origin);
@@ -3014,7 +3014,7 @@ int limbAt(edict_t* ent, const glm::vec3& at)
     za::Array<glm::quat, ragdoll::maxBones> rot{};
     za::Array<glm::vec3, ragdoll::maxBones> pos{};
     float scale = 1.f;
-    uint32_t cut = 0;
+    za::U32 cut = 0;
     if(!posedBones(ent, rig, rot, pos, scale, cut))
     {
         return -2;
@@ -3077,7 +3077,7 @@ int boneAt(edict_t* ent, const glm::vec3& at, const char** name, glm::vec3* end)
     za::Array<glm::quat, ragdoll::maxBones> rot{};
     za::Array<glm::vec3, ragdoll::maxBones> pos{};
     float scale = 1.f;
-    uint32_t cut = 0;
+    za::U32 cut = 0;
     if(!posedBones(ent, rig, rot, pos, scale, cut))
     {
         return -1;
@@ -3119,7 +3119,7 @@ int boneNamed(edict_t* ent, const char* name)
     za::Array<glm::quat, ragdoll::maxBones> rot{};
     za::Array<glm::vec3, ragdoll::maxBones> pos{};
     float scale = 1.f;
-    uint32_t cut = 0;
+    za::U32 cut = 0;
     if(!name || !posedBones(ent, rig, rot, pos, scale, cut))
     {
         return -1;
@@ -3134,23 +3134,23 @@ int boneNamed(edict_t* ent, const char* name)
     return -1;
 }
 
-uint32_t limbInfo(edict_t* ent, int what, int bone)
+za::U32 limbInfo(edict_t* ent, int what, int bone)
 {
     const ragdoll::Rig* rig = nullptr;
     za::Array<glm::quat, ragdoll::maxBones> rot{};
     za::Array<glm::vec3, ragdoll::maxBones> pos{};
     float scale = 1.f;
-    uint32_t cut = 0;
+    za::U32 cut = 0;
     if(!posedBones(ent, rig, rot, pos, scale, cut))
     {
         return what == 3 ? ~0u : 0u;
     }
-    const uint32_t head = ragdoll::headBones(*rig);
+    const za::U32 head = ragdoll::headBones(*rig);
     switch(what)
     {
     case 0: // the limb joints not cut (not the head's)
     {
-        uint32_t m = 0;
+        za::U32 m = 0;
         for(int b = 0; b < rig->numBones; b++)
         {
             m |= ragdoll::limbJoint(*rig, b) && !(head & (1u << b)) && !(cut & (1u << b)) ? 1u << b : 0u;
@@ -3159,15 +3159,15 @@ uint32_t limbInfo(edict_t* ent, int what, int bone)
     }
     case 1: return head;
     case 2: return cut;
-    case 3: return static_cast<uint32_t>(rig->head);
+    case 3: return static_cast<za::U32>(rig->head);
     case 4: return bone >= 0 && bone < rig->numBones ? (bone == rig->head ? head : ragdoll::limbBones(*rig, bone)) & ~cut : 0u;
-    case 5: return bone >= 0 && bone < rig->numBones ? static_cast<uint32_t>(rig->bones[bone].parent) : ~0u;
+    case 5: return bone >= 0 && bone < rig->numBones ? static_cast<za::U32>(rig->bones[bone].parent) : ~0u;
     case 7: // the part holding loose piece `bone` (its weapon, welded there while down: looseHolder), else `bone`
         return bone < 0 || bone >= rig->numBones ? ~0u
-               : static_cast<uint32_t>(rig->bones[bone].joint == ragdoll::Joint::Loose ? looseHolder(*rig, bone) : bone);
+               : static_cast<za::U32>(rig->bones[bone].joint == ragdoll::Joint::Loose ? looseHolder(*rig, bone) : bone);
     case 6: // limb `bone` % 4's joint by its bones' names (0 the left shoulder, 1 the right, 2 the left hip, 3 the right;
             // 4-7 their elbow or knee), 0 none (the tests' cuts: vr_test_cut)
-        return bone < 0 || bone > 7 ? 0u : static_cast<uint32_t>(za::max(ragactive::limbJointOf(*rig, bone & 3, bone >= 4), 0));
+        return bone < 0 || bone > 7 ? 0u : static_cast<za::U32>(za::max(ragactive::limbJointOf(*rig, bone & 3, bone >= 4), 0));
     default: return 0u;
     }
 }
@@ -3178,7 +3178,7 @@ const char* limbModel(edict_t* ent, int bone)
     za::Array<glm::quat, ragdoll::maxBones> rot{};
     za::Array<glm::vec3, ragdoll::maxBones> pos{};
     float scale = 1.f;
-    uint32_t cut = 0;
+    za::U32 cut = 0;
     const int index = static_cast<int>(ent->v.modelindex);
     if(!posedBones(ent, rig, rot, pos, scale, cut) || index <= 0 || index >= MAX_MODELS || !sv.model_precache[index] ||
         !ragdoll::limbJoint(*rig, bone))
@@ -3186,10 +3186,10 @@ const char* limbModel(edict_t* ent, int bone)
         return "";
     }
     const char* base = sv.model_precache[index];
-    const uint32_t all = ragdoll::limbBones(*rig, bone);
+    const za::U32 all = ragdoll::limbBones(*rig, bone);
     // (After the cut: the piece cut off is what it took then, `lastCutBones`.)
     const RagdollBodies* r = world ? ragdollOf(NUM_FOR_EDICT(ent)) : nullptr;
-    uint32_t bones = all & ~cut;
+    za::U32 bones = all & ~cut;
     if(r && r->lastCut == bone && r->lastCutBones)
     {
         bones = r->lastCutBones;
@@ -3210,7 +3210,7 @@ const char* limbModel(edict_t* ent, int bone)
 // piece (a gun) nothing.
 namespace limbmass
 {
-enum class Kind : uint8_t { Head, Jaw, UpperArm, Forearm, Hand, Arm, Thigh, Shin, Foot, Leg, Other };
+enum class Kind : za::U8 { Head, Jaw, UpperArm, Forearm, Hand, Arm, Thigh, Shin, Foot, Leg, Other };
 constexpr float headShare = 0.07f, jawShare = 0.01f;
 constexpr float upperArmShare = 0.035f, forearmShare = 0.02f, handShare = 0.008f;
 constexpr float thighShare = 0.095f, shinShare = 0.045f, footShare = 0.015f;
@@ -3299,7 +3299,7 @@ glm::vec3 limbPiece(edict_t* ent, int bone, int what)
     za::Array<glm::quat, ragdoll::maxBones> rot{};
     za::Array<glm::vec3, ragdoll::maxBones> pos{};
     float scale = 1.f;
-    uint32_t cut = 0;
+    za::U32 cut = 0;
     if(!posedBones(ent, rig, rot, pos, scale, cut))
     {
         return glm::vec3{0.f};
@@ -3311,7 +3311,7 @@ glm::vec3 limbPiece(edict_t* ent, int bone, int what)
     }
     // The piece: what a cut there takes now (a body gibbed whole: the limb as it is); just cut, what it took then (as
     // limbModel's).
-    uint32_t bones = (bone == rig->head ? ragdoll::headBones(*rig) : ragdoll::limbBones(*rig, bone)) & ~cut;
+    za::U32 bones = (bone == rig->head ? ragdoll::headBones(*rig) : ragdoll::limbBones(*rig, bone)) & ~cut;
     const RagdollBodies* r = world ? ragdollOf(NUM_FOR_EDICT(ent)) : nullptr;
     if(r && r->lastCut == bone && r->lastCutBones && (cut & (1u << bone)))
     {
@@ -3384,7 +3384,7 @@ glm::vec3 limbPlace(edict_t* ent, int bone, int what)
     za::Array<glm::quat, ragdoll::maxBones> rot{};
     za::Array<glm::vec3, ragdoll::maxBones> pos{};
     float scale = 1.f;
-    uint32_t cut = 0;
+    za::U32 cut = 0;
     if(!posedBones(ent, rig, rot, pos, scale, cut) || bone < 0 || bone >= rig->numBones)
     {
         return glm::vec3{0.f};
@@ -3401,7 +3401,7 @@ glm::vec3 limbPlace(edict_t* ent, int bone, int what)
         const RagdollBodies* r = world ? ragdollOf(NUM_FOR_EDICT(ent)) : nullptr;
         return r && bone < r->count ? world->toU(b3Body_GetLinearVelocity(r->body[static_cast<za::SizeT>(bone)])) : vec(ent->v.velocity);
     }
-    const uint32_t bones = (bone == rig->head ? (1u << bone) : ragdoll::limbBones(*rig, bone)) & ~cut;
+    const za::U32 bones = (bone == rig->head ? (1u << bone) : ragdoll::limbBones(*rig, bone)) & ~cut;
     if(what == 3)
     {
         // (A point on its own bone's surface: its vertex nearest that bone's middle; the tests' hit.)
@@ -3430,7 +3430,7 @@ int ragdollHeadAt(int num, const glm::vec3& at, float neck)
         return -1;
     }
     const ragdoll::Rig& rig = *r->rig;
-    const uint32_t bones = ragdoll::headBones(rig);
+    const za::U32 bones = ragdoll::headBones(rig);
     if(!bones || rig.head >= r->count || (r->cut & bones))
     {
         return 0;

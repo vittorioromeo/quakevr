@@ -42,6 +42,7 @@
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strncmp.hpp"
+#include "Zancle/Base/Strrchr.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Cos.hpp"
@@ -51,7 +52,6 @@
 #include "Zancle/Math/Sin.hpp"
 #include "vr_api.h"
 
-#include <string.h>
 
 
 namespace qvr::wounds
@@ -847,7 +847,7 @@ void dump_f()
                     rgb[static_cast<za::SizeT>(p) * 3 + c] = static_cast<byte>(za::max<int>(rgba[static_cast<za::SizeT>(p) * 4 + c], heat));
                 }
             }
-            const char* slash = strrchr(m.model->name, '/');
+            const char* slash = ZA_STRRCHR(m.model->name, '/');
             char name[MAX_OSPATH];
             q_snprintf(name, sizeof(name), "wounds/mask_%02d_%s%s.png", i, slash ? slash + 1 : m.model->name, side[k] == 1 ? "_right" : "");
             Image_WritePNG(name, rgb.data(), m.w, m.h, 24, true);

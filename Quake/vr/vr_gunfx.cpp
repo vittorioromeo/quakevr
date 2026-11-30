@@ -41,6 +41,7 @@
 
 #include "Zancle/Base/GetArraySize.hpp"
 #include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Base/Strchr.hpp"
 #include "Zancle/Base/Strlen.hpp"
 #include "Zancle/Base/Strncmp.hpp"
 #include "Zancle/Base/Strstr.hpp"
@@ -53,7 +54,6 @@
 #include "Zancle/Random/FastNonCryptoRng.hpp"
 
 #include <stdlib.h>
-#include <string.h>
 
 
 namespace qvr::gunfx
@@ -543,7 +543,7 @@ void exhaustOf(const Muzzle& m, glm::vec3& where, glm::vec3& dir, bool& onGun)
     }
     else
     {
-        const char* hash = strchr(model->name, '#');
+        const char* hash = ZA_STRCHR(model->name, '#');
         const za::SizeT len = hash ? static_cast<za::SizeT>(hash - model->name) : ZA_STRLEN(model->name);
         const ModelExhaust* e = nullptr;
         for(const ModelExhaust& x : exhausts)
@@ -618,7 +618,7 @@ constexpr ModelVents rocketVents[] = {
     {
         return nullptr;
     }
-    const char* hash = strchr(model->name, '#');
+    const char* hash = ZA_STRCHR(model->name, '#');
     const za::SizeT len = hash ? static_cast<za::SizeT>(hash - model->name) : ZA_STRLEN(model->name);
     for(const ModelVents& v : rocketVents)
     {
@@ -778,7 +778,7 @@ int firingBarrel(const Muzzle& m, glm::vec3& at)
         return -1;
     }
     const char* name = gunvariants::resolve(ve->ent.model->name); // (a lava nailgun: its nailgun's barrels)
-    const char* hash = strchr(name, '#');
+    const char* hash = ZA_STRCHR(name, '#');
     const za::SizeT len = hash ? static_cast<za::SizeT>(hash - name) : ZA_STRLEN(name);
     for(const FiringBarrels& g : firingBarrels)
     {
@@ -1062,7 +1062,7 @@ constexpr ModelBarrels barrelEnds[] = {
         const ModelBarrels* e = nullptr;
         if(model && gunFrame(m, f))
         {
-            const char* hash = strchr(model->name, '#');
+            const char* hash = ZA_STRCHR(model->name, '#');
             const za::SizeT len = hash ? static_cast<za::SizeT>(hash - model->name) : ZA_STRLEN(model->name);
             for(const ModelBarrels& x : barrelEnds)
             {
@@ -1306,7 +1306,7 @@ int weaponIdOf(const qmodel_t* model)
     {
         return v == adguns::EliminatorLegacy ? WID_ADCENTURION : WID_ADROCKET + v;
     }
-    const char* hash = strchr(model->name, '#');
+    const char* hash = ZA_STRCHR(model->name, '#');
     const za::SizeT len = hash ? static_cast<za::SizeT>(hash - model->name) : ZA_STRLEN(model->name);
     for(const ModelId& id : modelIds)
     {

@@ -25,6 +25,7 @@
 #include "gl_model.h"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Base/Strrchr.hpp"
 #include "vr_engine_render.hpp"
 #include "vr_files.hpp"
 #include "vr_limbmodel.hpp"
@@ -45,7 +46,6 @@
 
 #include <ctype.h>
 #include <stdio.h>
-#include <string.h>
 
 #include "vr_platform.h" // (includes10: no <windows.h>)
 
@@ -159,7 +159,7 @@ const Names& listing(const za::String& folder)
 // `name`'s path on disk when the first search path that has it is a folder (false: a pak has it first, or none does).
 [[nodiscard]] bool loosePath(const char* name, za::String& out)
 {
-    const char* slash = strrchr(name, '/');
+    const char* slash = ZA_STRRCHR(name, '/');
     const za::StringView sub = slash ? za::StringView{name, static_cast<za::SizeT>(slash - name)} : za::StringView{};
     const za::String base = lower(za::StringView{slash ? slash + 1 : name});
     for(const searchpath_t* s = com_searchpaths; s; s = s->next)

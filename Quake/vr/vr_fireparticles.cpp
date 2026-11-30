@@ -24,7 +24,6 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Container/AnkerlUnorderedDense.hpp"
 #include "vr_api.h"
-#include <string.h>
 
 namespace qvr::fireparticles
 {

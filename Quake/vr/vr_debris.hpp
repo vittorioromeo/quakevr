@@ -16,10 +16,10 @@
 
 #pragma once
 
-#include <stdint.h>
 #include <glm/vec3.hpp>
 #include "q_defs.h"
 #include "progs.h"
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
 
 #include "Zancle/Container/Vector.hpp"
@@ -45,7 +45,7 @@ enum class Material : int
 
 // Small helpers (also vr_crates.cpp's): FNV-1a of a string, a line through the level only (no entities), the contents
 // at a point.
-[[nodiscard]] uint64_t hashString(const char* s, uint64_t h = 1469598103934665603ull);
+[[nodiscard]] za::U64 hashString(const char* s, za::U64 h = 1469598103934665603ull);
 
 // What a map-start plan (the rocks', the crates') is made from, hashed: equal keys make the same plan, so a restart of
 // the map (a death in AD: their 200-250 ms) takes the last one again (vr_place_keep). planKey: the map (its name, the
@@ -54,8 +54,8 @@ enum class Material : int
 // each planner adds its models' sizes and skins (add).
 struct PlanKey
 {
-    uint64_t h = 1469598103934665603ull;
-    uint64_t parts[4]{}; // (vr_debug_crates, vr_debug_debris: the key after the settings, the map, the entities, all)
+    za::U64 h = 1469598103934665603ull;
+    za::U64 parts[4]{}; // (vr_debug_crates, vr_debug_debris: the key after the settings, the map, the entities, all)
     void add(const void* data, za::SizeT bytes);
     void add(float v) { add(&v, sizeof(v)); }
     void add(int v) { add(&v, sizeof(v)); }

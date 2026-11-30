@@ -40,6 +40,8 @@
 #include "SDL_stdinc.h"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Math/Atan2.hpp"
+#include "Zancle/Math/Constants.hpp"
 #include "vr_files.hpp"
 #include "vr_strings.hpp"
 #include "vr_testkit.hpp"
@@ -54,7 +56,6 @@
 #include "vr_api_render.h"
 
 #include <ctype.h>
-#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -530,7 +531,7 @@ bool showModel(const za::String& name)
     {
         preview.ent.origin[i] = centre[i] - (i == 2 ? mid[2] : 0.f); // (its middle at eye height)
     }
-    preview.yaw = atan2f(-fwd.y, -fwd.x) * 180.f / static_cast<float>(M_PI) -
+    preview.yaw = ZA_MATH_ATAN2F(-fwd.y, -fwd.x) * 180.f / static_cast<float>(za::piDouble) -
                   showSpin * static_cast<float>(cl.time); // (facing you now)
     preview.world = cl.worldmodel;
     preview.name = name;

@@ -12,6 +12,7 @@
 #include "client.h"
 #include "modelgen.h"
 #include "gl_model.h"
+#include "Zancle/Base/IsFiniteBits.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "vr_geom.hpp"
 #include "cvars/vr_cvars_debug.hpp"
@@ -26,7 +27,6 @@
 #include <glm/common.hpp>
 #include <glm/geometric.hpp>
 
-#include <math.h>
 
 
 using namespace qvr;
@@ -122,7 +122,7 @@ extern "C" void VR_DebugAliasPose(const entity_t* e, const void* aliashdr, int p
     {
         why = "pose out of range";
     }
-    else if(!isfinite(blend) || blend < 0.f || blend > 1.f)
+    else if(!ZA_ISFINITE_BITS(blend) || blend < 0.f || blend > 1.f)
     {
         why = "blend not in 0..1";
     }

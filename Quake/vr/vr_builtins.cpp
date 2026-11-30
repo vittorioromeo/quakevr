@@ -5,7 +5,6 @@
 
 #include "q_types.h"
 #include "cvar_type.h"
-#include <math.h>
 #include "vr_arenadirector.hpp"
 #include "vr_arenawaves.hpp"
 #include "vr_progs.hpp"
@@ -19,6 +18,7 @@
 #include "vr_goresound.hpp"
 #include "Zancle/Algorithm/Sort.hpp"
 #include "Zancle/Algorithm/Unique.hpp"
+#include "Zancle/Math/Fabs.hpp"
 #include "vr_melee_shared.h"
 #include "vr_weapon_ids.h"
 #include "Zancle/Base/Memcmp.hpp"
@@ -252,7 +252,7 @@ void PF_modeloffsetto()
     const glm::vec3 perUnit = (lo1 + hi1) * 0.5f - c0; // the drawn shift of a unit of offset, an axis
     for(int i = 0; i < 3; i++)
     {
-        out[i] = fabsf(perUnit[i]) > 1e-6f ? (a[i] - c0[i]) / perUnit[i] : 0.f;
+        out[i] = ZA_MATH_FABSF(perUnit[i]) > 1e-6f ? (a[i] - c0[i]) / perUnit[i] : 0.f;
     }
 }
 

@@ -24,9 +24,9 @@
 #include "cmd.h"
 #include "console.h"
 #include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Base/Strchr.hpp"
 #include "Zancle/Base/Strlen.hpp"
 
-#include <string.h>
 
 namespace qvr::browser
 {
@@ -98,7 +98,7 @@ void parse(const char* text, AddressList& out, int max)
     char item[addressLength];
     while(*text && out.count < max)
     {
-        const char* end = strchr(text, ';');
+        const char* end = ZA_STRCHR(text, ';');
         const int len = end ? static_cast<int>(end - text) : static_cast<int>(ZA_STRLEN(text));
         char raw[addressLength];
         q_strlcpy(raw, text, static_cast<za::SizeT>(q_min(len + 1, addressLength)));

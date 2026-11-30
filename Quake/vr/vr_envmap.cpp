@@ -1,7 +1,6 @@
 // vr_envmap.cpp -- see vr_envmap.hpp.
 
 #include <stddef.h>
-#include <stdint.h>
 #include <stdio.h>
 #include "q_types.h"
 #include <glm/vec2.hpp>
@@ -26,6 +25,7 @@
 #include "glquake.h"
 #include "host.h"
 #include "SDL_video.h"
+#include "Zancle/Base/UIntPtrT.hpp"
 #include "Zancle/Vocabulary/Span.hpp"
 #include "vr_engine_render.hpp"
 #include "vr_modelmetadata.hpp"
@@ -63,7 +63,6 @@
 #include "Zancle/String/ToString.hpp"
 
 
-#include <string.h>
 
 extern "C" float skyflatcolor[3]; // gl_sky.c: the sky's average colour
 
@@ -655,7 +654,7 @@ void drawFace(GLuint tex, int face, const glm::vec3& at, const GLfloat clear[4],
         }
         GL_Uniform1iFunc(96, t->fullbright ? 2 : 1);
         glDrawElements(GL_TRIANGLES, r.count, GL_UNSIGNED_INT,
-            reinterpret_cast<void*>(static_cast<uintptr_t>(r.first) * sizeof(za::U32)));
+            reinterpret_cast<void*>(static_cast<za::UIntPtrT>(r.first) * sizeof(za::U32)));
     }
 }
 

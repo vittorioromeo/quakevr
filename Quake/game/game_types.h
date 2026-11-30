@@ -12,7 +12,8 @@
 
 #include "game_rt.h"
 
-#include <string.h>
+#include "Zancle/Base/Strcmp.hpp"
+
 
 namespace game
 {
@@ -39,7 +40,7 @@ public:
 	bool empty () const { return !id_ || !*PR_GetString (id_); }
 	// (no file compared two string_t ints with == when the members were typed: the translation compares through
 	// QCPP_SEQ, so this changed nothing)
-	friend bool operator== (Str a, Str b) { return !strcmp (a.c_str (), b.c_str ()); }
+	friend bool operator== (Str a, Str b) { return !ZA_STRCMP (a.c_str (), b.c_str ()); }
 
 private:
 	int id_ = 0;

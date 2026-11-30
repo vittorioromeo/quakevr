@@ -13,20 +13,22 @@
 // what they share with this file is in vr_menu_internal.hpp.
 
 #include <stddef.h>
-#include <stdint.h>
 #include <stdlib.h>
-#include <string.h>
 #include "q_types.h"
 #include "cvar_type.h"
 #include "keys_seat.h"
+#include "Zancle/Base/Strchr.hpp"
+#include "Zancle/Base/Strcspn.hpp"
+#include "Zancle/Base/Strspn.hpp"
+#include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/Exp.hpp"
+#include "Zancle/Math/Fmod.hpp"
 #include "vr_hand.hpp"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 #include <glm/mat3x3.hpp>
 #include <glm/geometric.hpp>
 #include <glm/trigonometric.hpp>
-#include <math.h>
 #include "q_stdinc.h" /* (the C library its included pieces call) */
 #include "gl_texmgr.h" // (its .inc files)
 #include "progs.h" // (its .inc files)
@@ -1662,6 +1664,14 @@ struct WorldRows
 float worldCentreX = 160.f; // seat-shared: the world panel drawn within one render. The middle of the world panel's rows as last drawn (a section title centres on it)
 WorldRows worldRows; // seat-shared: the world menu instance's drawing, done and read within one panel's render
 
+// Each world panel's part shown (menu::worldView; menu coordinates x0 y0 x1 y1): a drop-down opened there is kept inside it.
+struct WorldView
+{
+    bool set{false};
+    float box[4]{};
+};
+WorldView worldViews[menu::worldInstances]; // seat-shared: the map's panels (vr_worldui.cpp)
+
 void noteWorldRow(float x0, float x1, float y0, float y1)
 {
     if(!menu::isWorldInstance(drawnInstance) || worldRows.count >= WorldRows::most)
@@ -1956,14 +1966,14 @@ void resetHandOffsets()
 // 10), the feminine voice 90 with it (else 10); the colours below are picked by percent.
 // (The engine's rand() is never seeded, so the first press of every session would repeat: this has its own xorshift
 // state, seeded once from the real clock; in the tests a fixed seed: vr_appearance_random <seed>.)
-uint32_t randomState{0};
+za::U32 randomState{0};
 int randomOtherShape{1}; // the last body shape other than the feminine one Randomize saw (vr_body_build)
 
-[[nodiscard]] uint32_t randomNext()
+[[nodiscard]] za::U32 randomNext()
 {
     if(randomState == 0)
     {
-        randomState = static_cast<uint32_t>(Sys_DoubleTime() * 1000000.0) | 1u;
+        randomState = static_cast<za::U32>(Sys_DoubleTime() * 1000000.0) | 1u;
     }
     return vrand::xorshift32(randomState);
 }
@@ -1982,7 +1992,7 @@ void randomAppearance()
 {
     // Skin tone: the mean of three rolls over the range (a bell round the authored skin, the extremes rare).
     const float tone = (randomRange(-1.f, 1.f) + randomRange(-1.f, 1.f) + randomRange(-1.f, 1.f)) / 3.f;
-    Cvar_SetValueQuick(&vr_skin_tone, roundf(tone * 100.f) / 100.f);
+    Cvar_SetValueQuick(&vr_skin_tone, ZA_MATH_ROUNDF(tone * 100.f) / 100.f);
 
     const int g = randomPercent();
     const int gloves = g < 50 ? 0 : (g < 75 ? 1 : 2);
@@ -2012,9 +2022,9 @@ void randomAppearance()
         s = randomRange(0.6f, 0.9f);
         l = randomRange(0.3f, 0.5f);
     }
-    Cvar_SetValueQuick(&vr_glove_hue, roundf(h));
-    Cvar_SetValueQuick(&vr_glove_saturation, roundf(s * 100.f) / 100.f);
-    Cvar_SetValueQuick(&vr_glove_lightness, roundf(l * 100.f) / 100.f);
+    Cvar_SetValueQuick(&vr_glove_hue, ZA_MATH_ROUNDF(h));
+    Cvar_SetValueQuick(&vr_glove_saturation, ZA_MATH_ROUNDF(s * 100.f) / 100.f);
+    Cvar_SetValueQuick(&vr_glove_lightness, ZA_MATH_ROUNDF(l * 100.f) / 100.f);
 
     const bool nails = randomPercent() < 50;
     Cvar_SetValueQuick(&vr_nails, nails ? 1.f : 0.f);
@@ -2024,7 +2034,7 @@ void randomAppearance()
         h = randomRange(0.f, 360.f);
         if(n < 35)
         {
-            h = fmodf(randomRange(347.f, 370.f), 360.f);
+            h = ZA_MATH_FMODF(randomRange(347.f, 370.f), 360.f);
             s = randomRange(0.7f, 0.95f);
             l = randomRange(0.28f, 0.42f);
         }
@@ -2050,10 +2060,10 @@ void randomAppearance()
             s = randomRange(0.7f, 1.f);
             l = randomRange(0.35f, 0.55f);
         }
-        Cvar_SetValueQuick(&vr_nail_hue, roundf(h));
-        Cvar_SetValueQuick(&vr_nail_saturation, roundf(s * 100.f) / 100.f);
-        Cvar_SetValueQuick(&vr_nail_lightness, roundf(l * 100.f) / 100.f);
-        Cvar_SetValueQuick(&vr_nail_gloss, roundf(randomRange(0.3f, 1.f) * 100.f) / 100.f);
+        Cvar_SetValueQuick(&vr_nail_hue, ZA_MATH_ROUNDF(h));
+        Cvar_SetValueQuick(&vr_nail_saturation, ZA_MATH_ROUNDF(s * 100.f) / 100.f);
+        Cvar_SetValueQuick(&vr_nail_lightness, ZA_MATH_ROUNDF(l * 100.f) / 100.f);
+        Cvar_SetValueQuick(&vr_nail_gloss, ZA_MATH_ROUNDF(randomRange(0.3f, 1.f) * 100.f) / 100.f);
     }
 
     // The body shape (vr_body_build; rolled last, so a seed's rolls above stay as they were): feminine one time in four,
@@ -3736,7 +3746,7 @@ void openPage(int target)
     {
         a = homeOf(a);
         const size_t n = ZA_STRLEN(pages[a].title);
-        if(!q_strncasecmp(title, pages[a].title, n) && !strncmp(title + n, " - ", 3) && title[n + 3])
+        if(!q_strncasecmp(title, pages[a].title, n) && !ZA_STRNCMP(title + n, " - ", 3) && title[n + 3])
         {
             return title + n + 3;
         }
@@ -4811,8 +4821,8 @@ constexpr int dropDownBar = 16; // the scrollbar's column, inside the box's righ
 
 [[nodiscard]] bool opensDropDown(const Item& item)
 {
-    // (Not on a map's menu panel, vr_worldui.cpp: a click there steps the choice; its list would spill past the panel.)
-    return !menu::isWorldInstance(currentMenu) && item.kind == Item::Cycle && vr_menu_dropdown.value >= 2.f && item.cvar &&
+    // (On a map's menu panel too, vr_worldui.cpp: the list kept inside the part the panel shows, openDropDown.)
+    return item.kind == Item::Cycle && vr_menu_dropdown.value >= 2.f && item.cvar &&
            !iconRowOn(item) &&
            static_cast<int>(item.choices.size()) >= static_cast<int>(vr_menu_dropdown.value) && !isToggle(item);
 }
@@ -4885,7 +4895,12 @@ void openDropDown(const Item& item, int row)
     d.cvar = item.cvar;
     d.count = n;
     d.labelChars = longest;
-    d.rows = q_min(n, CLAMP(4, (l.bottom - l.top - 32) / 8, 12));
+    // (A map's menu panel: inside the part it shows, menu::worldView; as many rows as fit there, 2 at least.)
+    const bool inWorld = menu::isWorldInstance(currentMenu) && worldViews[currentMenu - menu::worldInstance].set;
+    const float* view = inWorld ? worldViews[currentMenu - menu::worldInstance].box : nullptr;
+    const int boxTop = inWorld ? static_cast<int>(view[1]) + 6 : l.top + 12;
+    const int boxBottom = inWorld ? static_cast<int>(view[3]) - 6 : l.bottom - 12;
+    d.rows = q_min(n, inWorld ? CLAMP(2, (boxBottom - boxTop) / 8, 12) : CLAMP(4, (l.bottom - l.top - 32) / 8, 12));
     const int cur = currentChoice(item);
     d.hover = cur;
     d.scroll = CLAMP(0, cur - d.rows / 2, q_max(n - d.rows, 0));
@@ -4894,8 +4909,8 @@ void openDropDown(const Item& item, int row)
     const int inner = 12 + longest * 8 + 4 + (n > d.rows ? dropDownBar : 0);
     d.chars = (inner + 7) / 8;
     d.width = ((d.chars + 1) / 2) * 16; // as M_DrawTextBox draws it
-    const int right = static_cast<int>(glcanvas.right) - 12;
-    const int left = static_cast<int>(glcanvas.left) + 12;
+    const int right = inWorld ? static_cast<int>(view[2]) - 6 : static_cast<int>(glcanvas.right) - 12;
+    const int left = inWorld ? static_cast<int>(view[0]) + 6 : static_cast<int>(glcanvas.left) + 12;
     d.x = midPos - 12;
     if(d.x + d.width > right)
     {
@@ -4905,7 +4920,7 @@ void openDropDown(const Item& item, int row)
     // Up and down: the current choice level with the row, the box inside the menu.
     const int rowY = l.listTop + rowTop(items(ui().page), ui().scrolls[ui().page], row);
     d.top = rowY - (cur - d.scroll) * 8;
-    d.top = CLAMP(l.top + 12, d.top, q_max(l.top + 12, l.bottom - 12 - d.rows * 8));
+    d.top = CLAMP(boxTop, d.top, q_max(boxTop, boxBottom - d.rows * 8));
     qvr::menuui::uiSound(qvr::menuui::UiSound::Adjust);
 }
 
@@ -5259,7 +5274,7 @@ void drawGroupRow(const Item& item, int y, bool selected)
         return 0.f;
     }
     const float fade = CLAMP(0.f, (1.f - t / time) * 2.f, 1.f); // (whole for the first half, then fading out)
-    const float pulse = 0.7f + 0.3f * cosf(t * 2.f * 3.14159265f * 2.5f);
+    const float pulse = 0.7f + 0.3f * ZA_MATH_COSF(t * 2.f * 3.14159265f * 2.5f);
     return CLAMP(0.f, vr_menu_flash_strength.value, 1.f) * fade * pulse;
 }
 
@@ -6313,7 +6328,7 @@ void backLoopTest()
         {
             M_Keydown(press % 2 ? K_BBUTTON : K_ESCAPE, false);
             const int now = place();
-            q_snprintf(chain + strlen(chain), sizeof(chain) - strlen(chain), " > %d", now);
+            q_snprintf(chain + ZA_STRLEN(chain), sizeof(chain) - ZA_STRLEN(chain), " > %d", now);
             if(press == 0)
             {
                 q_snprintf(what, sizeof(what), "%s: the first Back to %d (wanted %d)", name, now, first);
@@ -6445,7 +6460,7 @@ void changedTest()
         a.default_string);
     check(!VR_ConfigSaves(&a) && !changedSetting(a) && !listed(&a), line);
 
-    const za::String other = za::String{a.default_string} + (strchr(a.default_string, '.') ? "0" : ".0");
+    const za::String other = za::String{a.default_string} + (ZA_STRCHR(a.default_string, '.') ? "0" : ".0");
     Cvar_SetQuick(&a, other.cStr());
     Cvar_SetQuick(&b, va("%g", Q_atof(b.default_string) + 1.5));
     q_snprintf(line, sizeof(line), "%s \"%s\": not changed; %s \"%s\": changed and listed", a.name, a.string, b.name, b.string);
@@ -7142,9 +7157,9 @@ void qvr::menu::command_f()
     {
         // (The rest of the line as typed: titles have spaces and apostrophes, which the arguments split.)
         const char* want = Cmd_Args();
-        want += strspn(want, " \t");
-        want += strcspn(want, " \t");
-        want += strspn(want, " \t");
+        want += ZA_STRSPN(want, " \t");
+        want += ZA_STRCSPN(want, " \t");
+        want += ZA_STRSPN(want, " \t");
         menuExpectCommand(want);
         return;
     }

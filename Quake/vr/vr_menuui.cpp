@@ -55,7 +55,6 @@
 #include <glm/matrix.hpp>
 #include <glm/trigonometric.hpp>
 #include <glm/gtc/quaternion.hpp>
-#include <math.h>
 #include "q_items.h"
 #include "sys.h"
 #include "strl_fn.h"
@@ -77,6 +76,9 @@
 #include "glquake.h"
 #include "host.h"
 #include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Base/Strchr.hpp"
+#include "Zancle/Math/Cos.hpp"
+#include "Zancle/Math/Sin.hpp"
 #include "vr_backend.hpp"
 #include "vr_gadget.hpp"
 #include "vr_hands.hpp"
@@ -124,7 +126,6 @@ extern "C" qboolean M_Main_ContinueRows(float* top, float* nextTop); // menu_mai
 #include "vr_api.h"
 #include "vr_api_render.h"
 
-#include <string.h>
 
 extern "C" {
 extern float m_mousex, m_mousey; // menu.c: the menus' mouse, in menu coordinates
@@ -2228,7 +2229,7 @@ void layoutChecks(const char* stage)
     // 1: OBS and Recording right after Relighting (New Panel between them in the headset); Recording pressed there.
     const int after = toolSlot(ToolRelighting) + 1 + (toolHidden(ToolNewPanel) ? 0 : 1);
     layoutCheck(!toolHidden(ToolRecording) && toolSlot(ToolObs) == after && toolSlot(ToolRecording) == after + (toolHidden(ToolObs) ? 0 : 1) &&
-                    !strcmp(toolLabels[ToolRecording], "Recording"),
+                    !ZA_STRCMP(toolLabels[ToolRecording], "Recording"),
         va("%s: OBS and Recording after Relighting (Recording slot %d, OBS %s)", stage, toolSlot(ToolRecording), toolHidden(ToolObs) ? "not shown" : "shown"));
     layoutCheck(toolAt((l.bx0(ToolRecording) + l.bx1(ToolRecording)) * 0.5f, l.yc(ToolRecording)) == ToolRecording,
         va("%s: a click on Recording takes Recording", stage));
@@ -2305,7 +2306,7 @@ void layoutChecks(const char* stage)
             inside = inside && (trail.x1[i] < trail.x0[i] || (trail.x0[i] >= cx0 && trail.x1[i] <= cx1));
         }
         const char* last = trail.n > 0 ? trail.crumbs[trail.n - 1].label : "";
-        layoutCheck(trail.n == (onMain ? 1 : 2) && inside && !strcmp(last, onMain ? "Main Menu" : "Options"),
+        layoutCheck(trail.n == (onMain ? 1 : 2) && inside && !ZA_STRCMP(last, onMain ? "Main Menu" : "Options"),
             va("%s: the breadcrumb trail in the column's top, %d crumbs, the last \"%s\" (y %.1f..%.1f)", stage, trail.n, last,
                 trail.yc - trail.half / k, trail.bottom));
     }
@@ -2403,7 +2404,7 @@ template <int N>
     const CrumbLayout trail = crumbLayout();
     for(int i = 0; i < N; i++)
     {
-        if(i >= trail.n || strcmp(trail.crumbs[i].label, want[i]) != 0)
+        if(i >= trail.n || ZA_STRCMP(trail.crumbs[i].label, want[i]) != 0)
         {
             Con_Printf("menu_layout: crumb %d \"%s\", not \"%s\"\n", i, i < trail.n ? trail.crumbs[i].label : "", want[i]);
             return false;
@@ -2496,7 +2497,7 @@ void layoutTest_f()
         Cbuf_AddText("vr_obs_mock 1\nmenu_vr\nwait\nwait\nwait\nvr_menu_layout_test page\n");
         return;
     }
-    layoutCheck(!toolHidden(ToolObs) && !strcmp(qvr::obs::banner().text, "OBS: Idle"),
+    layoutCheck(!toolHidden(ToolObs) && !ZA_STRCMP(qvr::obs::banner().text, "OBS: Idle"),
         va("Options: OBS's button shown with the mock, \"OBS: Idle\" (\"%s\")", qvr::obs::banner().text));
     Cvar_SetValueQuick(&vr_obs_mock, 0.f);
     // The trail's first crumb pressed (the laser and the trigger in the headset, the desktop mouse on a flat screen).
@@ -4025,8 +4026,8 @@ void qvr::menuui::paintFoldArrow(float xc, float yc, float size, float open)
     for(int v = 0; v < 3; v++)
     {
         const float a = angle + static_cast<float>(v) * 2.0943951f;
-        vx[v] = size * cosf(a);
-        vy[v] = size * sinf(a);
+        vx[v] = size * ZA_MATH_COSF(a);
+        vy[v] = size * ZA_MATH_SINF(a);
     }
     const float top = za::fmin(vy[0], za::fmin(vy[1], vy[2]));
     const float bottom = za::fmax(vy[0], za::fmax(vy[1], vy[2]));
@@ -4639,7 +4640,7 @@ extern "C" void VR_MenuDrawOverlay()
             if(l.labels)
             {
                 float x = ix + ToolbarLayout::icon + ToolbarLayout::labelGap;
-                const char* state = strchr(o.text, ':');
+                const char* state = ZA_STRCHR(o.text, ':');
                 for(const char* c = o.text; *c; c++, x += 8.f)
                 {
                     Draw_CharacterEx(x, yc - 4.f, 8.f, 8.f, hot || (state && c > state) ? *c : (*c | 128));
@@ -4723,7 +4724,7 @@ extern "C" void VR_MenuDrawOverlay()
             p.rounded(b.x0 + 1.f, b.x1 - 1.f, b.yc, ToolbarLayout::half - 1.f, 2.f, hot ? colors::buttonHover : colors::boxFill);
             p.disc(b.x0 + bannerLightX, b.yc, 2.5f, on ? colors::recording : colors::boxBorder); // as a camera's recording light
             float x = b.x0 + bannerTextX;
-            const char* state = strchr(b.text, ':');
+            const char* state = ZA_STRCHR(b.text, ':');
             for(const char* c = b.text; *c; c++, x += 8.f)
             {
                 // The label in the menus' tan, On or Off white (all white under the laser).

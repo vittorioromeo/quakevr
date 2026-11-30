@@ -4,11 +4,11 @@
 // Requested on Android alone, each when the runtime offers it (docs/vr-port/QUEST_OPTIMISATIONS.md, C4a); on the PC every
 // function here finds nothing enabled and does nothing.
 
-#include <stdint.h>
 #include "q_stdinc.h"
 #include "common.h"
 #include "cvar.h"
 #include "console.h"
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/String/String.hpp"
 #include "cvars/vr_cvars_xr.hpp"
@@ -29,10 +29,10 @@ constexpr bool questRuntime = true;
 constexpr bool questRuntime = false;
 #endif
 
-constexpr uint8_t foveationBit = 1;
-constexpr uint8_t foveationConfigurationBit = 2;
-constexpr uint8_t swapchainUpdateStateBit = 4;
-constexpr uint8_t foveationAll = foveationBit | foveationConfigurationBit | swapchainUpdateStateBit;
+constexpr za::U8 foveationBit = 1;
+constexpr za::U8 foveationConfigurationBit = 2;
+constexpr za::U8 swapchainUpdateStateBit = 4;
+constexpr za::U8 foveationAll = foveationBit | foveationConfigurationBit | swapchainUpdateStateBit;
 
 // vr_xr_foveation 4, High (Top): Meta's level past XR_FOVEATION_LEVEL_HIGH_FB (questfovmusic); where the runtime refuses
 // it, High with the pattern this many degrees lower (verticalOffset: positive up), the top reduced more.
@@ -147,13 +147,13 @@ void QuestExtensions::log(XrSession session) const
         return;
     }
     za::String rates;
-    uint32_t count = 0;
+    za::U32 count = 0;
     if(refreshRate && XR_SUCCEEDED(enumerateRefreshRates(session, 0, &count, nullptr)) && count > 0 && count <= 16)
     {
         float offered[16]{};
         if(XR_SUCCEEDED(enumerateRefreshRates(session, count, &count, offered)))
         {
-            for(uint32_t i = 0; i < count; i++)
+            for(za::U32 i = 0; i < count; i++)
             {
                 rates += va("%s%g", rates.empty() ? "" : " ", static_cast<double>(offered[i]));
             }
@@ -178,12 +178,12 @@ void QuestExtensions::apply(XrSession session, const XrSwapchain (&eyes)[2])
         const bool asked = refreshApplied > 0.f;
         refreshApplied = refresh;
         float rate = 0.f;
-        uint32_t count = 0;
+        za::U32 count = 0;
         float offered[16]{};
         if(refresh > 0.f && XR_SUCCEEDED(enumerateRefreshRates(session, 0, &count, nullptr)) && count > 0 && count <= 16 &&
             XR_SUCCEEDED(enumerateRefreshRates(session, count, &count, offered)))
         {
-            for(uint32_t i = 0; i < count; i++)
+            for(za::U32 i = 0; i < count; i++)
             {
                 const float d = offered[i] - refresh;
                 const float best = rate - refresh;

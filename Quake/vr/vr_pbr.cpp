@@ -4,7 +4,6 @@
 #include "q_defs.h"
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 #include "q_limits.h"
 #include "sys.h"
 #include "strl_fn.h"
@@ -17,6 +16,8 @@
 #include "gl_texmgr.h"
 #include "glquake.h"
 #include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Base/Strchr.hpp"
+#include "Zancle/Base/Strspn.hpp"
 #include "Zancle/String/String.hpp"
 #include "vr_engine_render.hpp"
 #include "vr_alloccount.h"
@@ -115,7 +116,7 @@ bool parseLines(const char* data, const char* header, F&& record)
     ++line;
     while(*line)
     {
-        const char* end = strchr(line, '\n');
+        const char* end = ZA_STRCHR(line, '\n');
         za::SizeT length = end ? static_cast<za::SizeT>(end - line) : ZA_STRLEN(line);
         const char* next = end ? end + 1 : line + length;
         if(length && line[length - 1] == '\r') --length;
@@ -130,7 +131,7 @@ int parseStock(const char* data, za::Vector<StockSource>& out)
     int records{};
     parseLines(data, "qvr-pbr-stock-v1", [&](const char* line, za::SizeT length)
     {
-        if(length != 32 || strspn(line, "0123456789abcdef") < 32) return false;
+        if(length != 32 || ZA_STRSPN(line, "0123456789abcdef") < 32) return false;
         StockSource source{};
         ZA_MEMCPY(source.hash, line, 32);
         out.emplaceBack(source);

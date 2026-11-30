@@ -24,6 +24,10 @@ void apply(hands::State& s);
 // (flatplay::routeFire: LMB the main hand, RMB the off hand).
 [[nodiscard]] int heldHand();
 
+// Whether either hand holds what Grab / Pull (H) took (a prop, a ragdoll, a gib: the server's report): no shove meanwhile
+// (flatplay::blowBlocked).
+[[nodiscard]] bool pullHolds();
+
 // Whether hand `h` is busy with a grenade (on its way to the pouch, holding one, its throw's follow-through): it neither
 // punches nor takes a weapon's grip (vr_flatsight.cpp, vr_twohand.cpp).
 [[nodiscard]] bool busy(int h);

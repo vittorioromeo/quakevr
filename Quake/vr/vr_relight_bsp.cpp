@@ -4,10 +4,10 @@
 
 #include <stdlib.h>
 #include "q_types.h"
-#include <math.h>
 #include "strl_fn.h"
 #include "common.h"
 #include "console.h"
+#include "Zancle/Base/IsFiniteBits.hpp"
 #include "Zancle/Base/Macros.hpp"
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/String/StringView.hpp"
@@ -321,7 +321,7 @@ namespace detail
         {
             ok = parseFloat(o[static_cast<za::SizeT>(j)], m.origin[j]);
         }
-        if(!ok || !isfinite(flags))
+        if(!ok || !ZA_ISFINITE_BITS(flags))
         {
             continue;
         }

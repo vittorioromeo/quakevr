@@ -2,7 +2,6 @@
 // toolgun's spawns kept in a companion file for the map, spawned with it at every load; a save's own copies kept.
 
 #include "vr_permanent.hpp"
-#include <string.h>
 #include <stdio.h>
 
 #include "q_stdinc.h"
@@ -18,10 +17,12 @@
 #include "render.h"
 #include "client.h"
 #include "glquake.h"
+#include "host.h"
 #include "vr_api.h"
 #include "cvars/vr_cvars_toolgun.hpp"
 #include "vr_engine_server.hpp"
 #include "vr_box3d.hpp"
+#include "vr_climbrope.hpp"
 #include "vr_files.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_hands.hpp"
@@ -34,6 +35,10 @@
 
 #include "Zancle/Algorithm/Erase.hpp"
 #include "Zancle/Base/Strcmp.hpp"
+#include "Zancle/Base/Strcpy.hpp"
+#include "Zancle/Base/Strlen.hpp"
+#include "Zancle/Base/Strrchr.hpp"
+#include "Zancle/Base/Strstr.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Asin.hpp"
 #include "Zancle/Math/Atan2.hpp"
@@ -156,7 +161,7 @@ mem::Reset serverWorldReset{"permanent", mem::ResetEvent::ServerWorld, mem::Rese
 [[nodiscard]] const char* folder()
 {
     const char* dir = vr_toolgun_permanent_dir.string;
-    return dir && dir[0] && !strstr(dir, "..") ? dir : "permanent";
+    return dir && dir[0] && !ZA_STRSTR(dir, "..") ? dir : "permanent";
 }
 
 // The map's game folder and the file's path (false: no map).
@@ -196,7 +201,7 @@ void readFile()
         return;
     }
     const char* data = text.cStr();
-    if(const char* n = strstr(data, "// next "))
+    if(const char* n = ZA_STRSTR(data, "// next "))
     {
         state.next = za::max(1, atoi(n + 8));
     }
@@ -263,7 +268,7 @@ void readFile()
     }
     char dir[MAX_OSPATH];
     q_strlcpy(dir, state.path, sizeof(dir));
-    if(char* slash = strrchr(dir, '/'))
+    if(char* slash = ZA_STRRCHR(dir, '/'))
     {
         *slash = '\0';
         files::createDirectories(dir);
@@ -370,8 +375,8 @@ int spawnEntry(const Entry& en)
     if(classname != given) // (an explicit ad_/cu_ variant: its plain name)
     {
         char* copy = nullptr;
-        e->v.classname = PR_AllocString(static_cast<int>(strlen(classname)) + 1, &copy);
-        strcpy(copy, classname);
+        e->v.classname = PR_AllocString(static_cast<int>(ZA_STRLEN(classname)) + 1, &copy);
+        ZA_STRCPY(copy, classname);
     }
     if(!box3d::runLiveSpawn(e, fn))
     {
@@ -540,8 +545,10 @@ void testCheck(bool ok, const char* what)
 }
 
 // One made `ahead` units in front of the player, `side` across, as the spawn tool makes it with Permanent on; an item
-// that fell out of the level there (its box in a wall: e1m1's start is a narrow hall) tried 32 units further on.
-void testMake(const char* classname, const char* label, float ahead, float side)
+// that fell out of the level there (its box in a wall: e1m1's start is a narrow hall) tried 32 units further on. `check`
+// the test's tally.
+void testMake(const char* classname, const char* label, float ahead, float side,
+    void (*check)(bool, const char*) = testCheck)
 {
     const int i = entryNamed(classname, label);
     edict_t* e = nullptr;
@@ -559,7 +566,7 @@ void testMake(const char* classname, const char* label, float ahead, float side)
         }
         e = toolgun::spawnEntryAt(i, feet, yaw + 180.f, true);
     }
-    testCheck(e != nullptr, va("made %s (entry %d)", classname, i));
+    check(e != nullptr, va("made %s (entry %d)", classname, i));
 }
 
 // Every entry of the file once on the map: its edict live, of its class, and no other of its class within 96 units.
@@ -819,6 +826,223 @@ void test_f()
     Con_Printf("%s: unknown step %s\n", testName, step);
 }
 
+// ---------------------------------------------------------------------------------------------------------------------
+// The load test: vr_toolgun_permanent_loadtest (docs/vr-port/TOOLGUN.md, "Permanent entities"; his ask 2026-12-01: they
+// took a split second to appear after a quickload): a rope, a crate, an armour and a ladder made permanent and a save
+// made; then the save loaded, the map started again and a changelevel to it. On the first frame drawn after each sign-on
+// every entry is there and drawn at its spot: the entity in the frame's list at its edict's origin, the rope's points
+// received, the ladder's rails drawn and its brushes made. A screenshot of the load's first frame.
+
+struct LoadSeen
+{
+    int num{0};
+    int id{0};
+    int frame{0}; // the frame after sign-on it was first drawn at its spot (1: the first; 0: not yet)
+};
+
+struct LoadTest
+{
+    bool running{false};
+    testkit::Tally tally;
+    char stage[16]{};       // the load watched ("" none)
+    bool spawned{false};    // its server has spawned (spawnMap): the next frames after sign-on are its
+    int waits{0};           // host frames it has been watched (testWaitLimit at most)
+    int frames{0};          // frames drawn after its sign-on
+    int early{0};           // frames of its world drawn before its sign-on
+    int lastFrame{-1};      // the host frame drawCheck last ran (once a frame: it is called in each eye)
+    za::Vector<LoadSeen> seen;
+};
+LoadTest loadTest; // seat-shared: a debug test (one at a time)
+constexpr const char* loadTestName = "vr_toolgun_permanent_loadtest";
+constexpr int loadTestFrames = 72; // frames after sign-on watched for a late one (a second of game time)
+
+void loadCheck(bool ok, const char* what)
+{
+    if(loadTest.tally.check(ok, loadTestName, what))
+    {
+        Con_Printf("%s: ok %s\n", loadTestName, what);
+    }
+}
+
+// The watched load's verdicts (every entry drawn on frame 1), then the test's next load.
+void loadStageEnd()
+{
+    const char* stage = loadTest.stage;
+    Con_Printf("%s: %s: %d frames of its world drawn before its sign-on\n", loadTestName, stage, loadTest.early);
+    for(const LoadSeen& s : loadTest.seen)
+    {
+        const edict_t* e = s.num > 0 && s.num < qcvm->num_edicts ? EDICT_NUM(s.num) : nullptr;
+        if(e)
+        {
+            Con_Printf("%s: %s: entry %d at %.0f %.0f %.0f\n", loadTestName, stage, s.id, static_cast<double>(e->v.origin[0]),
+                static_cast<double>(e->v.origin[1]), static_cast<double>(e->v.origin[2]));
+        }
+    }
+    loadCheck(static_cast<int>(loadTest.seen.size()) == static_cast<int>(state.entries.size()) && !loadTest.seen.empty(),
+        va("%s: %d of %d entries live", stage, static_cast<int>(loadTest.seen.size()), static_cast<int>(state.entries.size())));
+    for(const LoadSeen& s : loadTest.seen)
+    {
+        const char* classname = s.num > 0 && s.num < qcvm->num_edicts ? PR_GetString(EDICT_NUM(s.num)->v.classname) : "?";
+        loadCheck(s.frame == 1, va("%s: entry %d %s (edict %d) drawn at its spot on frame %d after sign-on (want 1; 0: not in %d)",
+                                    stage, s.id, classname, s.num, s.frame, loadTestFrames));
+    }
+    const char* map = sv.name;
+    if(!ZA_STRCMP(stage, "load"))
+    {
+        Cbuf_AddText(va("screenshot\n%s watch map\nmap %s\n", loadTestName, map));
+    }
+    else if(!ZA_STRCMP(stage, "map"))
+    {
+        Cbuf_AddText(va("%s watch changelevel\nchangelevel %s\n", loadTestName, map));
+    }
+    else
+    {
+        Cbuf_AddText(va("%s done\n", loadTestName));
+    }
+    loadTest.stage[0] = '\0';
+    loadTest.spawned = false;
+}
+
+// The scene's opaque pass (vr_text3d.cpp VR_DrawSceneOpaque), once a frame: each permanent entity drawn this frame?
+void loadDrawCheck()
+{
+    if(!loadTest.running || !loadTest.stage[0] || !loadTest.spawned || loadTest.lastFrame == host_framecount)
+    {
+        return;
+    }
+    if(cls.signon != SIGNONS || !sv.active)
+    {
+        loadTest.lastFrame = host_framecount;
+        loadTest.early++; // (the world drawn before its entities came in)
+        return;
+    }
+    loadTest.lastFrame = host_framecount;
+    loadTest.frames++;
+    const progs::ServerVm vm;
+    if(loadTest.frames == 1)
+    {
+        loadTest.seen.clear();
+        for(const Live& l : state.live)
+        {
+            loadTest.seen.pushBack(LoadSeen{l.num, l.id, 0});
+        }
+    }
+    bool all = true;
+    for(LoadSeen& s : loadTest.seen)
+    {
+        if(s.frame > 0)
+        {
+            continue;
+        }
+        const edict_t* e = s.num > 0 && s.num < qcvm->num_edicts ? EDICT_NUM(s.num) : nullptr;
+        if(!e || e->free)
+        {
+            all = false;
+            continue;
+        }
+        const char* classname = PR_GetString(e->v.classname);
+        const glm::vec3 at{e->v.origin[0], e->v.origin[1], e->v.origin[2]};
+        bool drawn = false;
+        if(ladders::isClass(classname))
+        {
+            drawn = ladders::drawnNear(at, 1.f) > 0 &&
+                    ladders::brushCount(s.num) == 2 + ladders::rungCount(ladders::paramsOf(const_cast<edict_t*>(e)));
+        }
+        else if(climbrope::isRopeClass(classname))
+        {
+            glm::vec3 top{0.f};
+            drawn = climbrope::clientPoints(s.num, top) >= 2 && glm::length(top - at) < 16.f;
+        }
+        else if(s.num < cl_max_edicts)
+        {
+            const entity_t* ce = &cl_entities[s.num];
+            for(int i = 0; i < cl_numvisedicts && !drawn; i++)
+            {
+                drawn = cl_visedicts[i] == ce && ce->model &&
+                        glm::length(glm::vec3{ce->origin[0], ce->origin[1], ce->origin[2]} - at) < 4.f;
+            }
+        }
+        if(drawn)
+        {
+            s.frame = loadTest.frames;
+        }
+        all = all && drawn;
+    }
+    if(all || loadTest.frames >= loadTestFrames)
+    {
+        loadStageEnd();
+    }
+}
+
+void loadTest_f()
+{
+    const char* step = Cmd_Argc() > 1 ? Cmd_Argv(1) : "start";
+    if(!ZA_STRCMP(step, "start"))
+    {
+        if(!sv.active)
+        {
+            Con_Printf("%s: no game running (map e1m1 first)\n", loadTestName);
+            return;
+        }
+        loadTest = LoadTest{};
+        loadTest.running = true;
+        if(ZA_STRCMP(vr_toolgun_permanent_dir.string, "permanent_test") != 0)
+        {
+            Cvar_Set("vr_toolgun_permanent_dir", "permanent_test"); // (never the shipped files)
+            Cbuf_InsertText(va("map %s\n%s start\n", sv.name, loadTestName));
+            return;
+        }
+        // A clean file, the map again without them; the four made, a save (a ladder's brushes: the next frame), loaded.
+        state.entries.clear();
+        state.next = 1;
+        (void)writeFile();
+        Cbuf_AddText(va("map %s\n%s make\nwait\nwait\nsave permload\n%s watch load\nload permload\n", sv.name, loadTestName,
+            loadTestName));
+        return;
+    }
+    if(!loadTest.running)
+    {
+        Con_Printf("%s: not running (%s start)\n", loadTestName, loadTestName);
+        return;
+    }
+    if(!ZA_STRCMP(step, "make"))
+    {
+        if(!testReady())
+        {
+            if(++loadTest.waits > testWaitLimit)
+            {
+                loadCheck(false, "make: timed out waiting for the map");
+                return;
+            }
+            Cbuf_InsertText(va("wait\n%s make\n", loadTestName));
+            return;
+        }
+        loadTest.waits = 0;
+        testMake("vr_rope", nullptr, 112.f, 0.f, loadCheck);
+        testMake("vr_crate", "Wooden Crate", 96.f, 64.f, loadCheck);
+        testMake("item_armor1", nullptr, 96.f, 0.f, loadCheck);
+        testMake("vr_ladder", nullptr, 128.f, -64.f, loadCheck);
+        return;
+    }
+    if(!ZA_STRCMP(step, "watch"))
+    {
+        q_strlcpy(loadTest.stage, Cmd_Argv(2), sizeof(loadTest.stage));
+        loadTest.spawned = false;
+        loadTest.waits = 0;
+        loadTest.frames = 0;
+        loadTest.early = 0;
+        loadTest.seen.clear();
+        return;
+    }
+    if(!ZA_STRCMP(step, "done"))
+    {
+        loadTest.running = false;
+        loadTest.tally.verdict(loadTestName);
+        return;
+    }
+    Con_Printf("%s: unknown step %s\n", loadTestName, step);
+}
+
 void list_f()
 {
     if(!state.valid)
@@ -917,6 +1141,11 @@ void settleFrame()
 
 } // namespace
 
+void drawCheck()
+{
+    loadDrawCheck();
+}
+
 // ---------------------------------------------------------------------------------------------------------------------
 
 void moved(int num)
@@ -940,6 +1169,12 @@ bool settling()
 void frame()
 {
     settleFrame();
+    // (the load test: a load never drawn after its sign-on given up on, a counted wait)
+    if(loadTest.running && loadTest.stage[0] && ++loadTest.waits > testWaitLimit)
+    {
+        loadCheck(false, va("%s: timed out waiting for its first frame (%d drawn)", loadTest.stage, loadTest.frames));
+        loadStageEnd();
+    }
 }
 
 bool record(edict_t* e, const Spawn& s)
@@ -1031,6 +1266,7 @@ void forget(int num)
 void spawnMap()
 {
     forgetMap();
+    loadTest.spawned = loadTest.stage[0] != '\0'; // (the load test: the frames after the next sign-on are this map's)
     if(!locate(state))
     {
         return;
@@ -1069,11 +1305,11 @@ void readSaveLines(const char* text)
 {
     staged = Staged{};
     staged.valid = true;
-    if(const char* l = text ? strstr(text, "\n// qvrperm ") : nullptr)
+    if(const char* l = text ? ZA_STRSTR(text, "\n// qvrperm ") : nullptr)
     {
         staged.known = za::max(0, atoi(l + 12));
     }
-    for(const char* l = text ? strstr(text, "\n// qvrperme ") : nullptr; l; l = strstr(l + 1, "\n// qvrperme "))
+    for(const char* l = text ? ZA_STRSTR(text, "\n// qvrperme ") : nullptr; l; l = ZA_STRSTR(l + 1, "\n// qvrperme "))
     {
         Live v;
         if(sscanf(l + 1, "// qvrperme %d %d", &v.num, &v.id) == 2 && v.num > 0 && v.id > 0)
@@ -1177,7 +1413,7 @@ void drawFlat()
             canvas = true;
         }
         const char* text = va("permanent %d", id);
-        const float w = static_cast<float>(strlen(text)) * cs;
+        const float w = static_cast<float>(ZA_STRLEN(text)) * cs;
         const float x = x0 + hw + n.x * hw - w * 0.5f, y = y0 + hh - n.y * hh - cs;
         const float black[3]{0.f, 0.f, 0.f};
         Draw_FillEx(x - 2.f, y - 2.f, w + 4.f, cs + 4.f, black, 0.4f);
@@ -1191,6 +1427,7 @@ void registerCommands()
 {
     Cmd_AddCommand("vr_toolgun_permanent_list", list_f);
     Cmd_AddCommand(testName, test_f);
+    Cmd_AddCommand(loadTestName, loadTest_f);
 }
 
 } // namespace qvr::permanent

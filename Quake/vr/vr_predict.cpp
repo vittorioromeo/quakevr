@@ -21,6 +21,9 @@
 #include "world.h"
 #include "host.h"
 #include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Math/Cos.hpp"
+#include "Zancle/Math/Exp.hpp"
+#include "Zancle/Math/Sin.hpp"
 #include "vr_engine_server.hpp"
 #include "vr_netmove.hpp"
 #include "vr_pmove.hpp"
@@ -53,7 +56,6 @@
 #include "Zancle/Base/Memset.hpp"
 #include "Zancle/Math/Clamp.hpp"
 
-#include <math.h>
 
 extern "C" void VR_PortalClientCross(edict_t* ent); // vr_portals_gates.cpp
 
@@ -2091,7 +2093,7 @@ void botWalk(edict_t* ent, float* obstructed)
         return;
     }
     const float yaw = DEG2RAD(in.steer[YAW]);
-    const glm::vec2 fwd{cosf(yaw), sinf(yaw)}, right{sinf(yaw), -cosf(yaw)};
+    const glm::vec2 fwd{ZA_MATH_COSF(yaw), ZA_MATH_SINF(yaw)}, right{ZA_MATH_SINF(yaw), -ZA_MATH_COSF(yaw)};
     const glm::vec2 wish = fwd * in.forward + right * in.side;
     const float wishSpeed = glm::length(wish);
     if(wishSpeed < 1e-3f)
@@ -2390,7 +2392,7 @@ extern "C" void VR_PredictRelink(int num, float* origin)
     const float frac =
         seatPredict().cp.lastDt > 0.f ? q_min(q_max(static_cast<float>((realtime - seatPredict().cp.lastNewTime) / seatPredict().cp.lastDt), 0.f), 1.f) : 1.f;
     seatPredict().cp.drawFrac = frac;
-    const float k = expf(-static_cast<float>(since) / easeTime);
+    const float k = ZA_MATH_EXPF(-static_cast<float>(since) / easeTime);
     VectorScale(seatPredict().cp.error, k, seatPredict().cp.error);
     VectorScale(seatPredict().cp.liftError, seatPredict().cp.ridden > 0 ? k : 0.f, seatPredict().cp.liftError);
     VectorScale(seatPredict().cp.transError, k, seatPredict().cp.transError);

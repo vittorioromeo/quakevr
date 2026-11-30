@@ -39,7 +39,6 @@
 #include "Zancle/Math/Sin.hpp"
 
 
-#include <string.h>
 
 namespace qvr::avatar
 {

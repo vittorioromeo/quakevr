@@ -12,6 +12,8 @@
 #include "game_ent.h"
 #include "console.h"
 
+#include "Zancle/Base/Strcmp.hpp"
+
 #ifdef QVR_TESTS
 
 namespace
@@ -75,7 +77,7 @@ void HipClock_Test ()
 	qc::func_clock ();
 	g.self = self0;
 	unsigned fieldHash = hashFields (2166136261u, clock);
-	check (!strcmp (clock.str (&qfields::classname).c_str (), "clock"), "its classname is clock");
+	check (!ZA_STRCMP (clock.str (&qfields::classname).c_str (), "clock"), "its classname is clock");
 	check (clock.fn (&qfields::think) == Fn (g.clock_firstthink), "its first think is clock_firstthink");
 	check (clock->nextthink == time0 + 0.1f && clock->ltime == time0, "it thinks in 0.1 s, its last angle the time");
 	check (clock->count == 60.0f && clock->cnt == startAt * 5.0f, "a turn a minute, started at cnt x count / 12");

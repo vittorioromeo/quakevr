@@ -2,7 +2,6 @@
 // vr_ragdoll_info (a rig). Split from vr_ragdoll.cpp (a pure move); registered in vr_box3d_diag.cpp; what they share is in
 // vr_ragdoll_internal.hpp.
 
-#include <stdint.h>
 #include <glm/vec3.hpp>
 #include <glm/geometric.hpp>
 #include "common.h"
@@ -12,6 +11,7 @@
 #include "render.h"
 #include "client.h"
 #include "gl_model.h"
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "vr_ragdoll.hpp"
 #include "vr_geom.hpp"
@@ -270,7 +270,7 @@ void info_f()
     {
         const Bone& bone = rig->bones[b];
         int n = 0;
-        for(const uint8_t vb : rig->vertBone)
+        for(const za::U8 vb : rig->vertBone)
         {
             n += vb == b ? 1 : 0;
         }

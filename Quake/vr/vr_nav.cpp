@@ -27,6 +27,7 @@
 #include "world.h"
 #include "host.h"
 #include "Zancle/Base/Macros.hpp"
+#include "Zancle/Base/Strchr.hpp"
 #include "vr_profile.h"
 
 #include "vr_box3d.hpp"
@@ -75,7 +76,6 @@
 #include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/String/String.hpp"
 
-#include <string.h>
 
 namespace qvr::nav
 {
@@ -5235,7 +5235,7 @@ void teletest_f()
     q_strlcpy(list, Cmd_Argv(2), sizeof(list));
     for(char* s = list; s && *s;)
     {
-        char* comma = strchr(s, ',');
+        char* comma = ZA_STRCHR(s, ',');
         if(comma)
         {
             *comma = 0;
@@ -5275,7 +5275,7 @@ void teletest_f()
             {
                 teleTest.gates.pushBack(g);
             }
-            char* comma = strchr(s, ',');
+            char* comma = ZA_STRCHR(s, ',');
             s = comma ? comma + 1 : nullptr;
         }
     }
