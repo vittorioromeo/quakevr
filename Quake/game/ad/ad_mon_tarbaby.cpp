@@ -68,7 +68,7 @@ namespace qc
 void ad_tbaby_standframe ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_tbaby_standframe, 3);
+	const FnFrame frame (fnum::ad_tbaby_standframe);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (self.deadflag > ad_DEAD_NO) { ad_tbaby_finaldeath(); return; }
@@ -121,7 +121,7 @@ void ad_tbaby_standframe ()
 // ad/ad_mon_tarbaby.qc:50
 void ad_tbaby_stand1 ()
 {
-	const FnFrame frame (fnum::ad_tbaby_stand1, 3);
+	const FnFrame frame (fnum::ad_tbaby_stand1);
 	// void() ad_tbaby_stand1 = { self.ad_walkframe = 0; ad_tbaby_standframe(); }
 	game::self ().set (&qfields::ad_walkframe, 0.0f);
 	qc::ad_tbaby_standframe();
@@ -131,7 +131,7 @@ void ad_tbaby_stand1 ()
 void ad_tbaby_hang1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_tbaby_hang1, 2);
+	const FnFrame frame (fnum::ad_tbaby_hang1);
 	// void() ad_tbaby_hang1 =[$walk1, ad_tbaby_hang1] {ad_ai_stand();};
 	QCPP_STATE(0.0f, G->ad_tbaby_hang1);
 	QCPP_CALL(547575, 0, qct::ad_ai_stand);
@@ -141,7 +141,7 @@ void ad_tbaby_hang1 ()
 void ad_tbaby_walkframe ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_tbaby_walkframe, 3);
+	const FnFrame frame (fnum::ad_tbaby_walkframe);
 	// if (self.deadflag > ad_DEAD_NO) { ad_tbaby_finaldeath(); return; }
 	if (E(G->self)->deadflag > G->cVR_OffHand)
 	{
@@ -182,7 +182,7 @@ void ad_tbaby_walkframe ()
 // ad/ad_mon_tarbaby.qc:77
 void ad_tbaby_walk1 ()
 {
-	const FnFrame frame (fnum::ad_tbaby_walk1, 3);
+	const FnFrame frame (fnum::ad_tbaby_walk1);
 	// void() ad_tbaby_walk1 = { self.ad_walkframe = 0; ad_tbaby_walkframe(); }
 	game::self ().set (&qfields::ad_walkframe, 0.0f);
 	qc::ad_tbaby_walkframe();
@@ -192,7 +192,7 @@ void ad_tbaby_walk1 ()
 void ad_tbaby_runframe ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_tbaby_runframe, 3);
+	const FnFrame frame (fnum::ad_tbaby_runframe);
 	// if (self.deadflag > ad_DEAD_NO) { ad_tbaby_finaldeath(); return; }
 	if (E(G->self)->deadflag > G->cVR_OffHand)
 	{
@@ -228,7 +228,7 @@ void ad_tbaby_runframe ()
 // ad/ad_mon_tarbaby.qc:100
 void ad_tbaby_run1 ()
 {
-	const FnFrame frame (fnum::ad_tbaby_run1, 3);
+	const FnFrame frame (fnum::ad_tbaby_run1);
 	// void() ad_tbaby_run1 = { self.ad_walkframe = 0; ad_tbaby_runframe(); }
 	game::self ().set (&qfields::ad_walkframe, 0.0f);
 	qc::ad_tbaby_runframe();
@@ -238,7 +238,7 @@ void ad_tbaby_run1 ()
 void ad_Tar_JumpTouch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Tar_JumpTouch, 3);
+	const FnFrame frame (fnum::ad_Tar_JumpTouch);
 	float ad_ldmg, t0, t1;
 	// if (self.deadflag > ad_DEAD_NO) { ad_tbaby_finaldeath(); return; }
 	if (E(G->self)->deadflag > G->cVR_OffHand)
@@ -348,7 +348,7 @@ void ad_Tar_JumpTouch ()
 void ad_tbaby_fly1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_tbaby_fly1, 2);
+	const FnFrame frame (fnum::ad_tbaby_fly1);
 	// void() ad_tbaby_fly1 =[$fly1, ad_tbaby_fly2] {};
 	QCPP_STATE(56.0f, G->ad_tbaby_fly2);
 }
@@ -357,7 +357,7 @@ void ad_tbaby_fly1 ()
 void ad_tbaby_fly2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_tbaby_fly2, 2);
+	const FnFrame frame (fnum::ad_tbaby_fly2);
 	// void() ad_tbaby_fly2 =[$fly2, ad_tbaby_fly3] {};
 	QCPP_STATE(57.0f, G->ad_tbaby_fly3);
 }
@@ -366,7 +366,7 @@ void ad_tbaby_fly2 ()
 void ad_tbaby_fly3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_tbaby_fly3, 2);
+	const FnFrame frame (fnum::ad_tbaby_fly3);
 	// void() ad_tbaby_fly3 =[$fly3, ad_tbaby_fly4] {};
 	QCPP_STATE(58.0f, G->ad_tbaby_fly4);
 }
@@ -375,7 +375,7 @@ void ad_tbaby_fly3 ()
 void ad_tbaby_fly4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_tbaby_fly4, 8);
+	const FnFrame frame (fnum::ad_tbaby_fly4);
 	// void() ad_tbaby_fly4 =[$fly4, ad_tbaby_fly1] {
 	QCPP_STATE(59.0f, G->ad_tbaby_fly1);
 	// self.cnt = self.cnt + 1;
@@ -392,7 +392,7 @@ void ad_tbaby_fly4 ()
 void ad_tbaby_jump1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_tbaby_jump1, 2);
+	const FnFrame frame (fnum::ad_tbaby_jump1);
 	// void() ad_tbaby_jump1 =[$jump1, ad_tbaby_jump2] {ad_ai_face();};
 	QCPP_STATE(50.0f, G->ad_tbaby_jump2);
 	QCPP_CALL(547777, 0, qct::ad_ai_face);
@@ -402,7 +402,7 @@ void ad_tbaby_jump1 ()
 void ad_tbaby_jump2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_tbaby_jump2, 2);
+	const FnFrame frame (fnum::ad_tbaby_jump2);
 	// void() ad_tbaby_jump2 =[$jump2, ad_tbaby_jump3] {ad_ai_face();};
 	QCPP_STATE(51.0f, G->ad_tbaby_jump3);
 	QCPP_CALL(547780, 0, qct::ad_ai_face);
@@ -412,7 +412,7 @@ void ad_tbaby_jump2 ()
 void ad_tbaby_jump3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_tbaby_jump3, 2);
+	const FnFrame frame (fnum::ad_tbaby_jump3);
 	// void() ad_tbaby_jump3 =[$jump3, ad_tbaby_jump4] {ad_ai_face();};
 	QCPP_STATE(52.0f, G->ad_tbaby_jump4);
 	QCPP_CALL(547783, 0, qct::ad_ai_face);
@@ -422,7 +422,7 @@ void ad_tbaby_jump3 ()
 void ad_tbaby_jump4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_tbaby_jump4, 2);
+	const FnFrame frame (fnum::ad_tbaby_jump4);
 	// void() ad_tbaby_jump4 =[$jump4, ad_tbaby_jump5] {ad_ai_face();};
 	QCPP_STATE(53.0f, G->ad_tbaby_jump5);
 	QCPP_CALL(547786, 0, qct::ad_ai_face);
@@ -432,7 +432,7 @@ void ad_tbaby_jump4 ()
 void ad_tbaby_jump5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_tbaby_jump5, 7);
+	const FnFrame frame (fnum::ad_tbaby_jump5);
 	const Ent self = game::self ();
 	int t0, t1;
 	// void() ad_tbaby_jump5 =[$jump5, ad_tbaby_jump6]
@@ -464,7 +464,7 @@ void ad_tbaby_jump5 ()
 void ad_tbaby_jump6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_tbaby_jump6, 2);
+	const FnFrame frame (fnum::ad_tbaby_jump6);
 	// void() ad_tbaby_jump6 =[$jump6, ad_tbaby_fly1] {};
 	QCPP_STATE(55.0f, G->ad_tbaby_fly1);
 }
@@ -473,7 +473,7 @@ void ad_tbaby_jump6 ()
 void ad_tbaby_pain (int, int ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_tbaby_pain, 3);
+	const FnFrame frame (fnum::ad_tbaby_pain);
 	// if (self.deadflag > ad_DEAD_NO) { ad_tbaby_finaldeath(); return; }
 	if (E(G->self)->deadflag > G->cVR_OffHand)
 	{
@@ -495,7 +495,7 @@ void ad_tbaby_pain (int, int ad_attacker, float ad_damage)
 void ad_tbaby_finished ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_tbaby_finished, 3);
+	const FnFrame frame (fnum::ad_tbaby_finished);
 	const Ent self = game::self ();
 	// if (self.healamount > 0) ad_DropHealthpack();
 	if (self->healamount > 0.0f)
@@ -511,7 +511,7 @@ void ad_tbaby_finished ()
 void ad_tbaby_explode ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_tbaby_explode, 8);
+	const FnFrame frame (fnum::ad_tbaby_explode);
 	glm::vec3 v0, v1;
 	// self.deadflag = ad_DEAD_FINISHED;
 	game::self ().set (&qfields::deadflag, G->QVR_HS_RIGHT_HIP_HOLSTER_);
@@ -552,7 +552,7 @@ void ad_tbaby_explode ()
 void ad_tbaby_die1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_tbaby_die1, 12);
+	const FnFrame frame (fnum::ad_tbaby_die1);
 	const Ent self = game::self ();
 	// self.deadflag = ad_DEAD_EXPLODE;
 	self.set (&qfields::deadflag, G->AID_LAVA_NAILS_);
@@ -571,7 +571,7 @@ void ad_tbaby_die1 ()
 void ad_tbaby_finaldeath ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_tbaby_finaldeath, 3);
+	const FnFrame frame (fnum::ad_tbaby_finaldeath);
 	// if (self.deadflag == ad_DEAD_DEAD) ad_tbaby_die1();
 	if (E(G->self)->deadflag == G->VR_ATT_DAGGER_)
 	{
@@ -595,7 +595,7 @@ void ad_tbaby_finaldeath ()
 void ad_tbaby_die ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_tbaby_die, 1);
+	const FnFrame frame (fnum::ad_tbaby_die);
 	// ad_monster_death_precheck();
 	QCPP_CALL(547919, 0, qct::ad_monster_death_precheck);
 	// ad_tbaby_finaldeath();
@@ -607,7 +607,7 @@ void ad_tbaby_die ()
 void ad_monster_tarbaby ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_tarbaby, 1);
+	const FnFrame frame (fnum::ad_monster_tarbaby);
 	float t0;
 	int t1;
 	// if (ad_monster_checkrandomizer() == ad_TRUE) return;

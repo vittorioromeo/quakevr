@@ -57,7 +57,7 @@ namespace qc
 float VR_WZ_WaterAt (glm::vec3 xAt)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_WZ_WaterAt, 2);
+	const FnFrame frame (fnum::VR_WZ_WaterAt);
 	float t0;
 	bool t1;
 	// return VR_Liquid_Is(pointcontents(xAt - '0 0 8')) && pointcontents(xAt + '0 0 8') == CONTENT_EMPTY;
@@ -75,14 +75,14 @@ float VR_WZ_WaterAt (glm::vec3 xAt)
 float VR_WZ_Stretch (glm::vec3 xAt, glm::vec3 xDir)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_WZ_Stretch, 1);
+	const FnFrame frame (fnum::VR_WZ_Stretch);
 	float d, t0;
 	// float d = 32;
 	d = 32.0f;
 	// while(d <= VR_WZ_REACH && VR_WZ_WaterAt(xAt + xDir * d))
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		t0 = d <= G->VR_WZ_REACH_;
 		if (QI(t0))
 		{
@@ -100,7 +100,7 @@ float VR_WZ_Stretch (glm::vec3 xAt, glm::vec3 xDir)
 // vr_waterzap_test.qc:55
 glm::vec3 VR_WZ_Dir (float xYaw)
 {
-	const FnFrame frame (fnum::VR_WZ_Dir, 3);
+	const FnFrame frame (fnum::VR_WZ_Dir);
 	float ternary, ternary_77504, ternary_77505, ternary_77506;
 	glm::vec3 dir;
 	// vector dir = '0 0 0';
@@ -149,7 +149,7 @@ glm::vec3 VR_WZ_Dir (float xYaw)
 float VR_WZ_FindWater ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_WZ_FindWater, 2);
+	const FnFrame frame (fnum::VR_WZ_FindWater);
 	float t3 = F(83985); // (read before written on a path: the VM's slot)
 	float best, x, y, yaw, along, t0;
 	glm::vec3 top, at;
@@ -159,13 +159,13 @@ float VR_WZ_FindWater ()
 	x = -4032.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(x <= 4032.0f)) break;
 		// for(float y = -4032; y <= 4032; y = y + 64)
 		y = -4032.0f;
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(y <= 4032.0f)) break;
 			// vector top = '0 0 4032';
 			top = glm::vec3(0.0f, 0.0f, 4032.0f);
@@ -221,7 +221,7 @@ float VR_WZ_FindWater ()
 					yaw = 0.0f;
 					for (;;)
 					{
-						frame.loop (2);
+						frame.loop ();
 						if (!(yaw < 360.0f)) break;
 						// float along = VR_WZ_Stretch(at, VR_WZ_Dir(yaw));
 						QSETV(OFS_RETURN, qc::VR_WZ_Dir(yaw));
@@ -254,7 +254,7 @@ float VR_WZ_FindWater ()
 // vr_waterzap_test.qc:102
 float VR_WZ_Pitch (float xCase)
 {
-	const FnFrame frame (fnum::VR_WZ_Pitch, 2);
+	const FnFrame frame (fnum::VR_WZ_Pitch);
 	// if(xCase == 1) { return 55; }
 	if (xCase == 1.0f)
 	{
@@ -278,7 +278,7 @@ float VR_WZ_Pitch (float xCase)
 void VR_WaterZap_TestFrame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_WaterZap_TestFrame, 2);
+	const FnFrame frame (fnum::VR_WaterZap_TestFrame);
 	float ask, ternary_77505, t0, t4;
 	int ternary = I(77501); // (read before written on a path: the VM's slot)
 	int p, ternary_77506, m, held, oself;

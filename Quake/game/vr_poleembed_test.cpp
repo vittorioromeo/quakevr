@@ -59,7 +59,7 @@ namespace qc
 void VR_PE_Finish ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PE_Finish, 2);
+	const FnFrame frame (fnum::VR_PE_Finish);
 	// localcmd("-offhandattack\n");
 	I(OFS_PARM0) = QSTR(59965, "-offhandattack\n");
 	QCPP_BUILTIN(308336, 1, 39); // localcmd
@@ -99,7 +99,7 @@ void VR_PE_Finish ()
 void VR_PE_Begin (float xTest)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PE_Begin, 2);
+	const FnFrame frame (fnum::VR_PE_Begin);
 	int ternary;
 	// VR_Test_BeginFlags(xTest == 71 ? "poleembed" : "poleembedjit", VR_TEST_LOUD);
 	if (xTest == 71.0f)
@@ -140,7 +140,7 @@ void VR_PE_Begin (float xTest)
 void VR_PE_Next ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PE_Next, 2);
+	const FnFrame frame (fnum::VR_PE_Next);
 	// localcmd("-offhandattack\n");
 	I(OFS_PARM0) = QSTR(59965, "-offhandattack\n");
 	QCPP_BUILTIN(308400, 1, 39); // localcmd
@@ -157,7 +157,7 @@ void VR_PE_Next ()
 void VR_PE_PoleCheck (int xState)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PE_PoleCheck, 2);
+	const FnFrame frame (fnum::VR_PE_PoleCheck);
 	float d, r, n, f, t0;
 	// float d = cvar_hget(cvarh_vr_embed_probe_pdist);
 	d = qbi::cvar_hget(G->cvarh_vr_embed_probe_pdist);
@@ -190,7 +190,7 @@ void VR_PE_PoleCheck (int xState)
 void VR_PE_HoldStill ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PE_HoldStill, 2);
+	const FnFrame frame (fnum::VR_PE_HoldStill);
 	float t1 = F(85358); // (read before written on a path: the VM's slot)
 	float t0;
 	// if(vr_et_m != world && (vr_et_m.flags & FL_MONSTER) && vr_et_m.health > 0 && vr_et_m.takedamage)
@@ -214,7 +214,7 @@ void VR_PE_HoldStill ()
 void VR_PE_Grunt (float xAhead)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PE_Grunt, 4);
+	const FnFrame frame (fnum::VR_PE_Grunt);
 	int p;
 	// entity p = self;
 	p = G->self.ofs ();
@@ -231,7 +231,7 @@ void VR_PE_Grunt (float xAhead)
 void VR_PE_PoleFrame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PE_PoleFrame, 4);
+	const FnFrame frame (fnum::VR_PE_PoleFrame);
 	float t, h, ternary_77504, ternary_77505, t0, t8, t9;
 	int p, w, ternary;
 	// entity p = self;
@@ -472,7 +472,7 @@ void VR_PE_PoleFrame ()
 void VR_PE_JitterFrame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PE_JitterFrame, 3);
+	const FnFrame frame (fnum::VR_PE_JitterFrame);
 	float t, raw, drawn, lag, n, hoff, most, ternary_77510, t0, t1;
 	int p, w, ternary, ternary_77503;
 	// entity p = self;
@@ -672,7 +672,7 @@ void VR_PE_JitterFrame ()
 void VR_VS_To (float xS)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_VS_To, 3);
+	const FnFrame frame (fnum::VR_VS_To);
 	// vr_vs_s = xS;
 	G->vr_vs_s = xS;
 	// vr_vs_t0 = time;
@@ -684,7 +684,7 @@ void VR_VS_To (float xS)
 void VR_VS_Begin (float xAsk)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_VS_Begin, 3);
+	const FnFrame frame (fnum::VR_VS_Begin);
 	float ternary, ternary_77501;
 	// VR_Test_BeginFlags("vrspear", VR_TEST_LOUD);
 	qc::VR_Test_BeginFlags(QSTR(59995, "vrspear"), G->TRUE_);
@@ -737,7 +737,7 @@ void VR_VS_Begin (float xAsk)
 void VR_VS_Next ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_VS_Next, 2);
+	const FnFrame frame (fnum::VR_VS_Next);
 	// localcmd("-grableft\nvr_mock_button off grip 0\nvr_mock_hand_glide 0\n");
 	I(OFS_PARM0) = QSTR(59996, "-grableft\nvr_mock_button off grip 0\nvr_mock_hand_glide 0\n");
 	QCPP_BUILTIN(308983, 1, 39); // localcmd
@@ -757,7 +757,7 @@ void VR_VS_Next ()
 void VR_VS_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_VS_Frame, 5);
+	const FnFrame frame (fnum::VR_VS_Frame);
 	float t4 = F(85369); // (read before written on a path: the VM's slot)
 	float t, u, off, fixed, ternary_77507, ternary_77509, ternary_77510, ternary_77511, ternary_77512, slid, ternary_77514, at, ternary_77516, t0, t1, t3;
 	int p, w, ternary, ternary_77506, ternary_77508;

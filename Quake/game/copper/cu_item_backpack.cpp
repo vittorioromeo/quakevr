@@ -45,7 +45,7 @@ namespace qc
 void cu_print_quant (float cu_amt, int cu_noun, int cu_to)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_print_quant, 2);
+	const FnFrame frame (fnum::cu_print_quant);
 	int cu_s;
 	// if (cu_amt == 1)
 	if (cu_amt == 1.0f)
@@ -74,7 +74,7 @@ void cu_print_quant (float cu_amt, int cu_noun, int cu_to)
 void cu_BackpackTouch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_BackpackTouch, 1);
+	const FnFrame frame (fnum::cu_BackpackTouch);
 	const Ent self = game::self ();
 	float cu_acount = F(77343); // (read before written on a path: the VM's slot)
 	float t0, t1;
@@ -256,7 +256,7 @@ void cu_BackpackTouch ()
 void cu_BackpackAutoTouch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_BackpackAutoTouch, 1);
+	const FnFrame frame (fnum::cu_BackpackAutoTouch);
 	const Ent self = game::self ();
 	float t0;
 	// if (!cu_CheckValidTouch()) return;
@@ -368,7 +368,7 @@ Keys:
 void cu_item_backpack ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_item_backpack, 1);
+	const FnFrame frame (fnum::cu_item_backpack);
 	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
@@ -422,7 +422,7 @@ void cu_item_backpack ()
 void cu_DropBackpack ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_DropBackpack, 8);
+	const FnFrame frame (fnum::cu_DropBackpack);
 	const Ent self = game::self ();
 	float t0;
 	int cu_item;

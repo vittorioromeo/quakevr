@@ -96,7 +96,7 @@ namespace qc
 // vr_dmrules_test.qc:855
 void ArraySet_vr_dmt_gibs (float indexs___, int value___)
 {
-	QCPP_ENTERF(25012, 2);
+	QCPP_ENTERF(25012);
 	// entity vr_dmt_gibs[8];
 	if (!(indexs___ < 0.0f))
 	{
@@ -154,7 +154,7 @@ void ArraySet_vr_dmt_gibs (float indexs___, int value___)
 // vr_dmrules_test.qc:856
 void ArraySet_vr_dmt_wpns (float indexs___, int value___)
 {
-	QCPP_ENTERF(25013, 2);
+	QCPP_ENTERF(25013);
 	// entity vr_dmt_wpns[5];
 	if (!(indexs___ < 0.0f))
 	{
@@ -197,7 +197,7 @@ void ArraySet_vr_dmt_wpns (float indexs___, int value___)
 // vr_dmrules_test.qc:855
 void ArrayGet_vr_dmt_gibs (float __indexg)
 {
-	QCPP_ENTERF(25014, 2);
+	QCPP_ENTERF(25014);
 	// entity vr_dmt_gibs[8];
 	if (!(__indexg < 0.0f))
 	{
@@ -244,7 +244,7 @@ void ArrayGet_vr_dmt_gibs (float __indexg)
 // vr_dmrules_test.qc:856
 void ArrayGet_vr_dmt_wpns (float __indexg)
 {
-	QCPP_ENTERF(25015, 2);
+	QCPP_ENTERF(25015);
 	// entity vr_dmt_wpns[5];
 	if (!(__indexg < 0.0f))
 	{
@@ -281,7 +281,7 @@ void ArrayGet_vr_dmt_wpns (float __indexg)
 void VR_DMT_To (float s, float frames)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DMT_To, 4);
+	const FnFrame frame (fnum::VR_DMT_To);
 	// vr_dmt_s = s;
 	G->vr_dmt_s = s;
 	// vr_dmt_n = 0;
@@ -295,7 +295,7 @@ void VR_DMT_To (float s, float frames)
 void VR_DMT_End ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DMT_End, 2);
+	const FnFrame frame (fnum::VR_DMT_End);
 	float t0;
 	// if(vr_dmt_dual_set)
 	t0 = G->vr_dmt_dual_set != 0.0f;
@@ -365,7 +365,7 @@ void VR_DMT_End ()
 void VR_DMT_Touch (int toucher)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DMT_Touch, 14);
+	const FnFrame frame (fnum::VR_DMT_Touch);
 	int os, oo, ternary, ternary_77503;
 	// entity os = self, oo = other;
 	os = G->self.ofs ();
@@ -416,7 +416,7 @@ void VR_DMT_Touch (int toucher)
 float VR_DMT_ShotAcross (int from, int pl)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DMT_ShotAcross, 3);
+	const FnFrame frame (fnum::VR_DMT_ShotAcross);
 	float t0;
 	glm::vec3 mid, a, b;
 	// if(!VR_Parry_WeaponLine(pl, cVR_MainHand))
@@ -447,7 +447,7 @@ float VR_DMT_ShotAcross (int from, int pl)
 void VR_DMT_Arm (int pl)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DMT_Arm, 7);
+	const FnFrame frame (fnum::VR_DMT_Arm);
 	float t0;
 	int os;
 	// if(!VRIsHandWeaponless(pl, cVR_MainHand))
@@ -474,7 +474,7 @@ void VR_DMT_Arm (int pl)
 void VR_DMT_Run (float ask)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DMT_Run, 2);
+	const FnFrame frame (fnum::VR_DMT_Run);
 	float t1 = F(77540); // (read before written on a path: the VM's slot)
 	float t2 = F(77541); // (read before written on a path: the VM's slot)
 	float t7 = F(77546); // (read before written on a path: the VM's slot)
@@ -516,7 +516,7 @@ void VR_DMT_Run (float ask)
 		p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!p) break;
 			// if(p.ishuman && !vr_dmt_human) { vr_dmt_human = p; }
 			t0 = E(p)->ishuman;
@@ -545,7 +545,7 @@ void VR_DMT_Run (float ask)
 		// while(e && !vr_dmt_item)
 		for (;;)
 		{
-			frame.loop (3);
+			frame.loop ();
 			if (!(QF(e) && QCPP_ENOT(G->vr_dmt_item))) break;
 			// if(substring(e.classname, 0, 7) == "weapon_" && e.model != string_null && e.solid != SOLID_NOT &&
 			t0 = QCPP_SEQ(QBUILTINI(qb::substring, E(e)->classname.bits (), 0.0f, 7.0f), QSTR(70888, "weapon_"));
@@ -1123,7 +1123,7 @@ void VR_DMT_Run (float ask)
 int VR_DMT_Rel (glm::vec3 d)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DMT_Rel, 8);
+	const FnFrame frame (fnum::VR_DMT_Rel);
 	// return sprintf("'%.0f %.0f %.0f'", d * v_forward, d * v_right, d * v_up);
 	return QBUILTINI(qb::sprintf, QSTR(72081, "'%.0f %.0f %.0f'"), qdot(d, G->v_forward), qdot(d, G->v_right), qdot(d, G->v_up));
 }
@@ -1132,7 +1132,7 @@ int VR_DMT_Rel (glm::vec3 d)
 void VR_DMT_HoldBot ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DMT_HoldBot, 4);
+	const FnFrame frame (fnum::VR_DMT_HoldBot);
 	int bot, p, t0, t1;
 	// entity bot = vr_dmt_bot;
 	bot = G->vr_dmt_bot.ofs ();
@@ -1155,7 +1155,7 @@ void VR_DMT_HoldBot ()
 	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!p) break;
 		// if(p != bot && !p.ishuman && (p.flags & FL_CLIENT))
 		t0 = QI(p != bot);
@@ -1195,13 +1195,13 @@ void VR_DMT_HoldBot ()
 void VR_DMT_HoldOffHands ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DMT_HoldOffHands, 4);
+	const FnFrame frame (fnum::VR_DMT_HoldOffHands);
 	int p;
 	// for(entity p = VR_Player(); p; p = VR_NextPlayer(p))
 	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!p) break;
 		// if(!p.ishuman && (p.flags & FL_CLIENT))
 		if (!E(p)->ishuman && (float)((int)E(p)->flags & (int)G->FL_CLIENT_))
@@ -1223,13 +1223,13 @@ void VR_DMT_HoldOffHands ()
 void VR_DMT_HoldGuards ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DMT_HoldGuards, 4);
+	const FnFrame frame (fnum::VR_DMT_HoldGuards);
 	int p;
 	// for(entity p = VR_Player(); p; p = VR_NextPlayer(p))
 	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!p) break;
 		// if(!p.ishuman && (p.flags & FL_CLIENT))
 		if (!E(p)->ishuman && (float)((int)E(p)->flags & (int)G->FL_CLIENT_))
@@ -1253,7 +1253,7 @@ void VR_DMT_HoldGuards ()
 void VR_DMT_ArmWith (int pl, float xWid)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DMT_ArmWith, 7);
+	const FnFrame frame (fnum::VR_DMT_ArmWith);
 	float wid, t0, t2, t4;
 	int os;
 	// float wid = VRGetEntWeapon(pl, cVR_MainHand);
@@ -1295,7 +1295,7 @@ void VR_DMT_ArmWith (int pl, float xWid)
 // vr_dmrules_test.qc:502
 void VR_DMT_ArmCrowbar (int pl)
 {
-	const FnFrame frame (fnum::VR_DMT_ArmCrowbar, 3);
+	const FnFrame frame (fnum::VR_DMT_ArmCrowbar);
 	// void(entity pl) VR_DMT_ArmCrowbar = { VR_DMT_ArmWith(pl, WID_CROWBAR); };
 	qc::VR_DMT_ArmWith(pl, 17.0f);
 }
@@ -1304,7 +1304,7 @@ void VR_DMT_ArmCrowbar (int pl)
 void VR_DMT_Parry (float ask)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DMT_Parry, 2);
+	const FnFrame frame (fnum::VR_DMT_Parry);
 	float t3 = F(77526); // (read before written on a path: the VM's slot)
 	float landed, lost, ternary, read, parried, t0, t1, t4, t5, t7, t8;
 	int p, os, got;
@@ -1341,7 +1341,7 @@ void VR_DMT_Parry (float ask)
 		p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!p) break;
 			// if(p.ishuman && p.health > 0 && !vr_dmt_human) { vr_dmt_human = p; }
 			t0 = E(p)->ishuman;
@@ -1587,7 +1587,7 @@ void VR_DMT_Parry (float ask)
 void VR_DMT_HandsHold ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DMT_HandsHold, 1);
+	const FnFrame frame (fnum::VR_DMT_HandsHold);
 	int ternary;
 	// VR_DMT_HoldBot();
 	qc::VR_DMT_HoldBot();
@@ -1611,7 +1611,7 @@ void VR_DMT_HandsHold ()
 void VR_DMT_Hands (float ask)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DMT_Hands, 2);
+	const FnFrame frame (fnum::VR_DMT_Hands);
 	float t17 = F(77536); // (read before written on a path: the VM's slot)
 	float t19 = F(77538); // (read before written on a path: the VM's slot)
 	float t33 = F(77552); // (read before written on a path: the VM's slot)
@@ -1670,7 +1670,7 @@ void VR_DMT_Hands (float ask)
 		p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!p) break;
 			// if(p.ishuman && p.health > 0 && !vr_dmt_human) { vr_dmt_human = p; }
 			t0 = E(p)->ishuman;
@@ -1854,7 +1854,7 @@ void VR_DMT_Hands (float ask)
 			g_ = QBUILTINI(qb::nextent, G->world);
 			for (;;)
 			{
-				frame.loop (1);
+				frame.loop ();
 				if (!g_) break;
 				// if((g.handtouch == wpnthrow_handtouch) && (g.weapon == WID_NAILGUN))
 				t18 = E(g_)->handtouch == G->wpnthrow_handtouch;
@@ -1893,7 +1893,7 @@ void VR_DMT_Hands (float ask)
 			// while(c)
 			for (;;)
 			{
-				frame.loop (1);
+				frame.loop ();
 				if (!c) break;
 				// entity cn = c.chain; // (read before the remove)
 				cn = E(c)->chain.ofs ();
@@ -2120,7 +2120,7 @@ void VR_DMT_Hands (float ask)
 void VR_DMT_LayLoose ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DMT_LayLoose, 3);
+	const FnFrame frame (fnum::VR_DMT_LayLoose);
 	float i, k;
 	int g_, w;
 	glm::vec3 at;
@@ -2132,7 +2132,7 @@ void VR_DMT_LayLoose ()
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < 8.0f)) break;
 		// entity g = spawn();
 		g_ = QBUILTINI(qb::spawn);
@@ -2165,7 +2165,7 @@ void VR_DMT_LayLoose ()
 	k = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(k < 5.0f)) break;
 		// entity w = spawn();
 		w = QBUILTINI(qb::spawn);
@@ -2196,7 +2196,7 @@ void VR_DMT_LayLoose ()
 float VR_DMT_GibsLeft (float a, float b)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DMT_GibsLeft, 2);
+	const FnFrame frame (fnum::VR_DMT_GibsLeft);
 	float t1 = F(87594); // (read before written on a path: the VM's slot)
 	float n, i, t0;
 	// float n = 0;
@@ -2205,7 +2205,7 @@ float VR_DMT_GibsLeft (float a, float b)
 	i = a;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < b)) break;
 		// if(vr_dmt_gibs[i].modelindex != 0 && vr_dmt_gibs[i].vr_gib)
 		t0 = E((qc::ArrayGet_vr_dmt_gibs(i), I(OFS_RETURN)))->modelindex;
@@ -2230,7 +2230,7 @@ float VR_DMT_GibsLeft (float a, float b)
 float VR_DMT_WeaponsLeft (float a, float b)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DMT_WeaponsLeft, 2);
+	const FnFrame frame (fnum::VR_DMT_WeaponsLeft);
 	float n, i, t0;
 	int t1 = I(87594); // (read before written on a path: the VM's slot)
 	// float n = 0;
@@ -2239,7 +2239,7 @@ float VR_DMT_WeaponsLeft (float a, float b)
 	i = a;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < b)) break;
 		// if(vr_dmt_wpns[i].modelindex != 0 && vr_dmt_wpns[i].classname == "thrown_weapon")
 		t0 = E((qc::ArrayGet_vr_dmt_wpns(i), I(OFS_RETURN)))->modelindex;
@@ -2265,7 +2265,7 @@ float VR_DMT_WeaponsLeft (float a, float b)
 void VR_DMT_Loose (float ask)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DMT_Loose, 2);
+	const FnFrame frame (fnum::VR_DMT_Loose);
 	float t1 = F(77511); // (read before written on a path: the VM's slot)
 	float gibs, weapons, far_, t0;
 	int p, e, os, e_77509;
@@ -2306,7 +2306,7 @@ void VR_DMT_Loose (float ask)
 		p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!p) break;
 			// if(p.ishuman && p.health > 0 && !vr_dmt_human) { vr_dmt_human = p; }
 			t0 = E(p)->ishuman;
@@ -2468,7 +2468,7 @@ void VR_DMT_Loose (float ask)
 		e = QBUILTINI(qb::find, G->vr_dmt_start, fld::classname, QSTR(56544, "info_player_deathmatch"));
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!e) break;
 			// e.classname = "info_player_deathmatch_vrtest";
 			Ent (e).set (&qfields::classname, game::Str (QSTR(72108, "info_player_deathmatch_vrtest")));
@@ -2541,7 +2541,7 @@ void VR_DMT_Loose (float ask)
 		e_77509 = QBUILTINI(qb::find, G->world, fld::classname, QSTR(72108, "info_player_deathmatch_vrtest"));
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!e_77509) break;
 			// e.classname = "info_player_deathmatch";
 			Ent (e_77509).set (&qfields::classname, game::Str (QSTR(56544, "info_player_deathmatch")));
@@ -2560,7 +2560,7 @@ void VR_DMT_Loose (float ask)
 float VR_DMT_PairFree ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DMT_PairFree, 3);
+	const FnFrame frame (fnum::VR_DMT_PairFree);
 	float k, clear, t0;
 	int d, a, o;
 	glm::vec3 p;
@@ -2572,7 +2572,7 @@ float VR_DMT_PairFree ()
 	k = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(k < 8.0f)) break;
 		// makevectors(d.angles_y * '0 1 0');
 		QBUILTIN(qb::makevectors, E(d)->angles.y * glm::vec3(0.0f, 1.0f, 0.0f));
@@ -2586,7 +2586,7 @@ float VR_DMT_PairFree ()
 		o = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!o) break;
 			// if(o != d && o != a && vlen(o.origin - p) < 40)
 			t1 = o != a;
@@ -2623,7 +2623,7 @@ float VR_DMT_PairFree ()
 void VR_DMT_HoldPair ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DMT_HoldPair, 5);
+	const FnFrame frame (fnum::VR_DMT_HoldPair);
 	float i, t0;
 	int d, a, b, ternary, o, ternary_77505;
 	// entity d = vr_dmt_bot, a = vr_dmt_bot2;
@@ -2637,7 +2637,7 @@ void VR_DMT_HoldPair ()
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < 2.0f)) break;
 		// entity b = i == 0 ? d : a;
 		if (i == 0.0f)
@@ -2697,7 +2697,7 @@ void VR_DMT_HoldPair ()
 void VR_DMT_Bots (float ask)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DMT_Bots, 2);
+	const FnFrame frame (fnum::VR_DMT_Bots);
 	float t11 = F(87609); // (read before written on a path: the VM's slot)
 	float ternary, ok, landed, parried, raised, ternary_77509, mw, ow, two, ternary_77514, both, t0, t1, t4, t6, t10;
 	int p, ternary_77503, os, got, bot, t5;
@@ -2753,7 +2753,7 @@ void VR_DMT_Bots (float ask)
 		p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!p) break;
 			// if(p.ishuman && p.health > 0 && !vr_dmt_human) { vr_dmt_human = p; }
 			t0 = E(p)->ishuman;
@@ -3071,7 +3071,7 @@ void VR_DMT_Bots (float ask)
 void VR_DMT_Coop (float ask)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DMT_Coop, 2);
+	const FnFrame frame (fnum::VR_DMT_Coop);
 	float ok, y, t0, t1;
 	int p, m, ternary;
 	glm::vec3 spot, at;
@@ -3112,7 +3112,7 @@ void VR_DMT_Coop (float ask)
 		p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!p) break;
 			// if(p.ishuman && p.health > 0 && !vr_dmt_human) { vr_dmt_human = p; }
 			t0 = E(p)->ishuman;
@@ -3150,7 +3150,7 @@ void VR_DMT_Coop (float ask)
 		m = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53651, "monster_army"));
 		for (;;)
 		{
-			frame.loop (3);
+			frame.loop ();
 			if (!(QF(m) && QCPP_ENOT(G->vr_dmt_grunt))) break;
 			// vr_dmt_grunt = m.health > 0 ? m : world;
 			if (E(m)->health > 0.0f)
@@ -3194,7 +3194,7 @@ void VR_DMT_Coop (float ask)
 		y = 0.0f;
 		for (;;)
 		{
-			frame.loop (4);
+			frame.loop ();
 			t1 = qveq(spot, glm::vec3(0.0f, 0.0f, 0.0f));
 			if (!((y < 360.0f) && t1)) break;
 			// makevectors((vr_dmt_bot.angles_y + y) * '0 1 0');
@@ -3277,7 +3277,7 @@ void VR_DMT_Coop (float ask)
 void VR_DMT_Rewind (float ask)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DMT_Rewind, 3);
+	const FnFrame frame (fnum::VR_DMT_Rewind);
 	float t1 = F(87609); // (read before written on a path: the VM's slot)
 	float b0, n0, b1, n1, b2, n2, t0;
 	int p, os;
@@ -3301,7 +3301,7 @@ void VR_DMT_Rewind (float ask)
 	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!p) break;
 		// if(p.ishuman && p.health > 0 && !vr_dmt_human && lagcompbegin(p)) // (a remote one: the scope opens for him)
 		t0 = E(p)->ishuman;
@@ -3374,7 +3374,7 @@ void VR_DMT_Rewind (float ask)
 void VR_DMRulesTest_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DMRulesTest_Frame, 2);
+	const FnFrame frame (fnum::VR_DMRulesTest_Frame);
 	float ask;
 	// float ask = cvar_hget(cvarh_vr_dm_test);
 	ask = qbi::cvar_hget(G->cvarh_vr_dm_test);

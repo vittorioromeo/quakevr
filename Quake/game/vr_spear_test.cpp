@@ -59,7 +59,7 @@ namespace qc
 float VR_SP_Flags ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SP_Flags, 2);
+	const FnFrame frame (fnum::VR_SP_Flags);
 	// float() VR_SP_Flags = { return VR_ADMelee_Flags(VR_SWORDKIND_SPEAR); };
 	F(OFS_PARM0) = G->IID_HORN_OF_CONJURING_;
 	QCPP_CALL(305715, 1, qct::VR_ADMelee_Flags);
@@ -70,7 +70,7 @@ float VR_SP_Flags ()
 float VR_SP_InHand (int p, float h)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SP_InHand, 9);
+	const FnFrame frame (fnum::VR_SP_InHand);
 	float t9 = F(85302); // (read before written on a path: the VM's slot)
 	float t4;
 	// return VRGetEntWeapon(p, h) == WID_SWORD && VR_ADMelee_Kind(VRGetEntWeaponFlags(p, h)) == VR_SWORDKIND_SPEAR;
@@ -87,7 +87,7 @@ float VR_SP_InHand (int p, float h)
 void VR_SP_Begin ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SP_Begin, 3);
+	const FnFrame frame (fnum::VR_SP_Begin);
 	float ternary;
 	bool t0;
 	// VR_Test_BeginFlags("embedspear", VR_TEST_LOUD);
@@ -121,7 +121,7 @@ void VR_SP_Begin ()
 // vr_spear_test.qc:49
 void VR_SP_Frame ()
 {
-	QCPP_ENTERF(4266, 4);
+	QCPP_ENTERF(4266);
 	float t21 = F(77542); // (read before written on a path: the VM's slot)
 	float t29 = F(77550); // (read before written on a path: the VM's slot)
 	float t33 = F(85334); // (read before written on a path: the VM's slot)

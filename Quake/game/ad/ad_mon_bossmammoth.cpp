@@ -118,7 +118,7 @@ namespace qc
 float ad_mammoth_FindTarget ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_mammoth_FindTarget, 3);
+	const FnFrame frame (fnum::ad_mammoth_FindTarget);
 	const Ent self = game::self ();
 	float t0;
 	int ad_client;
@@ -194,7 +194,7 @@ float ad_mammoth_FindTarget ()
 void ad_mammoth_WaveSetupHP ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_mammoth_WaveSetupHP, 4);
+	const FnFrame frame (fnum::ad_mammoth_WaveSetupHP);
 	const Ent self = game::self ();
 	float t0;
 	// if (self.ad_bosswave >= self.ad_bosswavetotal) {
@@ -237,7 +237,7 @@ void ad_mammoth_WaveSetupHP ()
 float ad_mammoth_WaveCheck ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_mammoth_WaveCheck, 3);
+	const FnFrame frame (fnum::ad_mammoth_WaveCheck);
 	const Ent self = game::self ();
 	// if (self.health > 1 && self.health < self.ad_bosswavetrig) {
 	if (self->health > 1.0f && self->health < self->ad_bosswavetrig)
@@ -287,7 +287,7 @@ float ad_mammoth_WaveCheck ()
 void ad_mammoth_shieldon ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_mammoth_shieldon, 26);
+	const FnFrame frame (fnum::ad_mammoth_shieldon);
 	const Ent self = game::self ();
 	// self.takedamage = ad_DAMAGE_YES; // Grenades bounce off
 	self.set (&qfields::takedamage, G->TRUE_);
@@ -316,7 +316,7 @@ void ad_mammoth_shieldon ()
 void ad_mammoth_shieldoff ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_mammoth_shieldoff, 19);
+	const FnFrame frame (fnum::ad_mammoth_shieldoff);
 	const Ent self = game::self ();
 	// self.takedamage = ad_DAMAGE_AIM; // Grenades can make contact
 	self.set (&qfields::takedamage, G->VR_ATT_DAGGER_);
@@ -355,7 +355,7 @@ void ad_mammoth_shieldoff ()
 void ad_mammothshield_finished ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_mammothshield_finished, 2);
+	const FnFrame frame (fnum::ad_mammothshield_finished);
 	const Ent self = game::self ();
 	// void() ad_mammothshield_finished = { if (self.ad_attachment) self.ad_attachment.ad_estate = ad_ESTATE_OFF;};
 	if (self->ad_attachment)
@@ -368,7 +368,7 @@ void ad_mammothshield_finished ()
 void ad_mammothshield_disable ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_mammothshield_disable, 2);
+	const FnFrame frame (fnum::ad_mammothshield_disable);
 	const Ent self = game::self ();
 	// void() ad_mammothshield_disable = { if (self.ad_attachment) self.ad_attachment.ad_estate = ad_ESTATE_DISABLE;};
 	if (self->ad_attachment)
@@ -381,7 +381,7 @@ void ad_mammothshield_disable ()
 void ad_mammothshield_enable ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_mammothshield_enable, 2);
+	const FnFrame frame (fnum::ad_mammothshield_enable);
 	const Ent self = game::self ();
 	// void() ad_mammothshield_enable = { if (self.ad_attachment) self.ad_attachment.ad_estate = ad_ESTATE_ON;};
 	if (self->ad_attachment)
@@ -394,7 +394,7 @@ void ad_mammothshield_enable ()
 void ad_mammothshield_switchoff ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_mammothshield_switchoff, 2);
+	const FnFrame frame (fnum::ad_mammothshield_switchoff);
 	const Ent self = game::self ();
 	// if (self.ad_part_emitter) ad_misc_particle_off(self.ad_part_emitter);
 	if (self->ad_part_emitter)
@@ -411,7 +411,7 @@ void ad_mammothshield_switchoff ()
 void ad_mammothshield_update ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_mammothshield_update, 3);
+	const FnFrame frame (fnum::ad_mammothshield_update);
 	const Ent self = game::self ();
 	float t0;
 	glm::vec3 v0;
@@ -496,7 +496,7 @@ void ad_mammothshield_update ()
 void ad_mammothshield_setup ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_mammothshield_setup, 2);
+	const FnFrame frame (fnum::ad_mammothshield_setup);
 	const Ent self = game::self ();
 	// if (self.ad_attachment) return;
 	if (self->ad_attachment)
@@ -537,7 +537,7 @@ void ad_mammothshield_setup ()
 int ad_mammoth_devmarker ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_mammoth_devmarker, 1);
+	const FnFrame frame (fnum::ad_mammoth_devmarker);
 	const Ent self = game::self ();
 	int ad_targ;
 	// ad_targ = spawn();
@@ -560,7 +560,7 @@ int ad_mammoth_devmarker ()
 void ad_mammoth_genericgibs (float ad_genqty)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_mammoth_genericgibs, 5);
+	const FnFrame frame (fnum::ad_mammoth_genericgibs);
 	const Ent self = game::self ();
 	int t0;
 	// self.ad_gibtype = ad_GIBTYPE_METAL;
@@ -577,7 +577,7 @@ void ad_mammoth_genericgibs (float ad_genqty)
 void ad_mammoth_uniquegibs ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_mammoth_uniquegibs, 3);
+	const FnFrame frame (fnum::ad_mammoth_uniquegibs);
 	const Ent self = game::self ();
 	// if (self.state == ad_MM_PHASE2_3) {
 	if (self->state == G->IID_EARTHQUAKE_)
@@ -632,7 +632,7 @@ void ad_mammoth_uniquegibs ()
 void ad_mammoth_smoke_think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_mammoth_smoke_think, 8);
+	const FnFrame frame (fnum::ad_mammoth_smoke_think);
 	const Ent self = game::self ();
 	// self.frame = self.frame + 1;
 	self.set (&qfields::frame, self->frame + 1.0f);
@@ -652,7 +652,7 @@ void ad_mammoth_smoke_think ()
 void ad_mammoth_spritesmoke (glm::vec3 ad_smorg, glm::vec3 ad_smdir)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_mammoth_spritesmoke, 2);
+	const FnFrame frame (fnum::ad_mammoth_spritesmoke);
 	// if (ad_query_configflag(ad_SVR_PARTICLES) != ad_SVR_PARTICLES) return;
 	F(OFS_RETURN) = qc::ad_query_configflag(G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_);
 	if (F(OFS_RETURN) != G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_)
@@ -699,7 +699,7 @@ void ad_mammoth_spritesmoke (glm::vec3 ad_smorg, glm::vec3 ad_smdir)
 void ad_mammoth_jet (float ad_start_angle, float ad_curr_angle, float ad_rnd_smoke)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_mammoth_jet, 7);
+	const FnFrame frame (fnum::ad_mammoth_jet);
 	const Ent self = game::self ();
 	float t1, t2, t3;
 	glm::vec3 ad_feetangle, ad_feetvec, ad_feetdest, v0;
@@ -740,7 +740,7 @@ void ad_mammoth_jet (float ad_start_angle, float ad_curr_angle, float ad_rnd_smo
 // ad/ad_mon_bossmammoth.qc:547
 void ad_mammoth_jeteffects (float ad_jet_frame, float ad_smoke_override)
 {
-	const FnFrame frame (fnum::ad_mammoth_jeteffects, 4);
+	const FnFrame frame (fnum::ad_mammoth_jeteffects);
 	const Ent self = game::self ();
 	// ad_mammoth_jet(self.ad_meleeoffset_x, ad_jet_frame, ad_smoke_override);
 	qc::ad_mammoth_jet(self->ad_meleeoffset.x, ad_jet_frame, ad_smoke_override);
@@ -755,7 +755,7 @@ void ad_mammoth_jeteffects (float ad_jet_frame, float ad_smoke_override)
 void ad_mammoth_frontlight (float ad_litchance, float ad_litvolume)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_mammoth_frontlight, 2);
+	const FnFrame frame (fnum::ad_mammoth_frontlight);
 	const Ent self = game::self ();
 	float t0;
 	// if (ad_litchance <= 0) ad_litchance =  random();
@@ -798,7 +798,7 @@ void ad_mammoth_frontlight (float ad_litchance, float ad_litvolume)
 void ad_mammoth_lightning (glm::vec3 ad_offset)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_mammoth_lightning, 4);
+	const FnFrame frame (fnum::ad_mammoth_lightning);
 	const Ent self = game::self ();
 	float t4;
 	glm::vec3 ad_startvec, ad_randvec, ad_finishvec;
@@ -851,7 +851,7 @@ void ad_mammoth_lightning (glm::vec3 ad_offset)
 void ad_mammoth_plasmabolt (glm::vec3 ad_offset)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_mammoth_plasmabolt, 2);
+	const FnFrame frame (fnum::ad_mammoth_plasmabolt);
 	const Ent self = game::self ();
 	glm::vec3 ad_org, ad_randvec, ad_dir, v0;
 	// makevectors(self.angles);
@@ -878,7 +878,7 @@ void ad_mammoth_plasmabolt (glm::vec3 ad_offset)
 void ad_mammoth_explosions (float ad_expl_type, float ad_expl_high, float ad_expl_size, float ad_expl_silent)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_mammoth_explosions, 2);
+	const FnFrame frame (fnum::ad_mammoth_explosions);
 	const Ent self = game::self ();
 	float t0, t3;
 	int ad_expl_wav;
@@ -960,7 +960,7 @@ s597443:
 void ad_mammoth_tiltbody (float ad_startblock, float ad_endblock)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_mammoth_tiltbody, 1);
+	const FnFrame frame (fnum::ad_mammoth_tiltbody);
 	const Ent self = game::self ();
 	float ad_bodytilt, ad_startperc, ad_endperc;
 	glm::vec3 ad_idealvec, ad_idealang;
@@ -1046,7 +1046,7 @@ void ad_mammoth_tiltbody (float ad_startblock, float ad_endblock)
 float ad_mammoth_CheckTether ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_mammoth_CheckTether, 5);
+	const FnFrame frame (fnum::ad_mammoth_CheckTether);
 	const Ent self = game::self ();
 	float ad_currentdist;
 	int t0;
@@ -1076,7 +1076,7 @@ float ad_mammoth_CheckTether ()
 void ad_mammothCheckAttack ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_mammothCheckAttack, 1);
+	const FnFrame frame (fnum::ad_mammothCheckAttack);
 	const Ent self = game::self ();
 	float t0;
 	int t1;
@@ -1219,7 +1219,7 @@ s597663:
 void ad_mammoth_laser (glm::vec3 ad_offset, float ad_side)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_mammoth_laser, 2);
+	const FnFrame frame (fnum::ad_mammoth_laser);
 	const Ent self = game::self ();
 	float ad_sideoff;
 	int t0, t1;
@@ -1329,7 +1329,7 @@ void ad_mammoth_laser (glm::vec3 ad_offset, float ad_side)
 void ad_mammoth_rocket (glm::vec3 ad_offset, float ad_side)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_mammoth_rocket, 2);
+	const FnFrame frame (fnum::ad_mammoth_rocket);
 	const Ent self = game::self ();
 	float ad_sideoff;
 	int t0;
@@ -1404,7 +1404,7 @@ void ad_mammoth_rocket (glm::vec3 ad_offset, float ad_side)
 void ad_mammoth_grenade (glm::vec3 ad_offset, float ad_side)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_mammoth_grenade, 2);
+	const FnFrame frame (fnum::ad_mammoth_grenade);
 	const Ent self = game::self ();
 	float ad_enemy_vlen, ad_targetang;
 	int t3;
@@ -1463,7 +1463,7 @@ void ad_mammoth_grenade (glm::vec3 ad_offset, float ad_side)
 void ad_mammoth_coreattack (glm::vec3 ad_offset)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_mammoth_coreattack, 2);
+	const FnFrame frame (fnum::ad_mammoth_coreattack);
 	const Ent self = game::self ();
 	glm::vec3 ad_org, ad_dir, ad_vec, v0;
 	// if (!self.enemy) return;
@@ -1528,7 +1528,7 @@ void ad_mammoth_coreattack (glm::vec3 ad_offset)
 void ad_mammoth_jetdump ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_mammoth_jetdump, 2);
+	const FnFrame frame (fnum::ad_mammoth_jetdump);
 	const Ent self = game::self ();
 	float ad_targetang;
 	int t3;
@@ -1578,7 +1578,7 @@ void ad_mammoth_jetdump ()
 void ad_mammoth_jetexplosion (float ad_fireqty)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_mammoth_jetexplosion, 2);
+	const FnFrame frame (fnum::ad_mammoth_jetexplosion);
 	const Ent self = game::self ();
 	float ad_targetang, ad_fire_loop, ad_fire_time, t3;
 	glm::vec3 ad_torg, ad_dir, ad_ang, v0;
@@ -1592,7 +1592,7 @@ void ad_mammoth_jetexplosion (float ad_fireqty)
 	// while (ad_fire_loop > 0) {
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(ad_fire_loop > 0.0f)) break;
 		// ad_fire_loop = ad_fire_loop - 1;
 		ad_fire_loop = ad_fire_loop - 1.0f;
@@ -1634,7 +1634,7 @@ void ad_mammoth_jetexplosion (float ad_fireqty)
 void ad_mammoth_firewreck (float ad_fireqty)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_mammoth_firewreck, 1);
+	const FnFrame frame (fnum::ad_mammoth_firewreck);
 	const Ent self = game::self ();
 	float ad_fire_loop, ad_fire_time, t0;
 	glm::vec3 ad_org, v0, v1;
@@ -1643,7 +1643,7 @@ void ad_mammoth_firewreck (float ad_fireqty)
 	// while (ad_fire_loop > 0) {
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(ad_fire_loop > 0.0f)) break;
 		// ad_fire_loop = ad_fire_loop - 1;
 		ad_fire_loop = ad_fire_loop - 1.0f;
@@ -1667,7 +1667,7 @@ void ad_mammoth_firewreck (float ad_fireqty)
 void ad_mammoth_fireprojectile (float ad_proj_type, glm::vec3 ad_body_offset, float ad_robotside)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_mammoth_fireprojectile, 2);
+	const FnFrame frame (fnum::ad_mammoth_fireprojectile);
 	const Ent self = game::self ();
 	glm::vec3 ad_bodyorg;
 	// if (ad_proj_type == ad_MM_PROJGREN) ad_bodyorg = ad_body_offset;
@@ -1713,7 +1713,7 @@ void ad_mammoth_fireprojectile (float ad_proj_type, glm::vec3 ad_body_offset, fl
 void ad_mammoth_frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_mammoth_frame, 3);
+	const FnFrame frame (fnum::ad_mammoth_frame);
 	float t0;
 	int t1;
 	glm::vec3 v0;
@@ -2976,7 +2976,7 @@ void ad_mammoth_frame ()
 void ad_mammoth_framecheck ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_mammoth_framecheck, 3);
+	const FnFrame frame (fnum::ad_mammoth_framecheck);
 	const Ent self = game::self ();
 	glm::vec3 v0;
 	// setmodel(self, self.ad_mdl2);
@@ -3014,7 +3014,7 @@ void ad_mammoth_framecheck ()
 void ad_mammoth_stand ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_mammoth_stand, 7);
+	const FnFrame frame (fnum::ad_mammoth_stand);
 	// self.ad_walkframe = 0;  // Reset animation block
 	game::self ().set (&qfields::ad_walkframe, 0.0f);
 	// self.angles_x = 0;  // Turn off any tilt angle
@@ -3030,7 +3030,7 @@ void ad_mammoth_stand ()
 void ad_mammoth_walk ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_mammoth_walk, 7);
+	const FnFrame frame (fnum::ad_mammoth_walk);
 	// self.ad_walkframe = 0;  // Reset animation block
 	game::self ().set (&qfields::ad_walkframe, 0.0f);
 	// self.angles_x = 0;  // Turn off any tilt angle
@@ -3046,7 +3046,7 @@ void ad_mammoth_walk ()
 void ad_mammoth_run ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_mammoth_run, 7);
+	const FnFrame frame (fnum::ad_mammoth_run);
 	// self.ad_walkframe = 0;  // Reset animation block
 	game::self ().set (&qfields::ad_walkframe, 0.0f);
 	// self.angles_x = 0;  // Turn off any tilt angle
@@ -3062,7 +3062,7 @@ void ad_mammoth_run ()
 void ad_mammoth_dump ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_mammoth_dump, 10);
+	const FnFrame frame (fnum::ad_mammoth_dump);
 	// self.ad_walkframe = 0;    // Reset animation block
 	game::self ().set (&qfields::ad_walkframe, 0.0f);
 	// self.angles_x = 0;    // Turn off any tilt angle
@@ -3080,7 +3080,7 @@ void ad_mammoth_dump ()
 void ad_mammoth_range ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_mammoth_range, 12);
+	const FnFrame frame (fnum::ad_mammoth_range);
 	// self.ad_walkframe = 0;    // Reset animation block
 	game::self ().set (&qfields::ad_walkframe, 0.0f);
 	// self.angles_x = 0;    // Turn off any tilt angle
@@ -3226,7 +3226,7 @@ void ad_mammoth_range ()
 void ad_mammoth_phaseswitch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_mammoth_phaseswitch, 3);
+	const FnFrame frame (fnum::ad_mammoth_phaseswitch);
 	// if (self.ad_bosswave == 2 || self.ad_bosswave == 4) return;
 	if (E(G->self)->ad_bosswave == 2.0f || E(G->self)->ad_bosswave == 4.0f)
 	{
@@ -3266,7 +3266,7 @@ void ad_mammoth_phaseswitch ()
 void ad_mammoth_pain (int, int ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_mammoth_pain, 1);
+	const FnFrame frame (fnum::ad_mammoth_pain);
 	// if (ad_mammoth_WaveCheck() == ad_TRUE) {self.ad_th_summon(); return;}
 	F(OFS_RETURN) = qc::ad_mammoth_WaveCheck();
 	if (F(OFS_RETURN) == G->TRUE_)
@@ -3289,7 +3289,7 @@ void ad_mammoth_pain (int, int ad_attacker, float ad_damage)
 void ad_mammoth_die ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_mammoth_die, 13);
+	const FnFrame frame (fnum::ad_mammoth_die);
 	// self.deadflag = ad_DEAD_DEAD; // Mammoth kicks the bucket
 	game::self ().set (&qfields::deadflag, G->VR_ATT_DAGGER_);
 	// self.effects = 0;   // Remove effects on death
@@ -3322,7 +3322,7 @@ void ad_mammoth_die ()
 void ad_mammoth_wakeframe ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_mammoth_wakeframe, 8);
+	const FnFrame frame (fnum::ad_mammoth_wakeframe);
 	const Ent self = game::self ();
 	float t0;
 	int t1;
@@ -3436,7 +3436,7 @@ void ad_mammoth_wakeframe ()
 void ad_mammoth_wakeup ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_mammoth_wakeup, 19);
+	const FnFrame frame (fnum::ad_mammoth_wakeup);
 	const Ent self = game::self ();
 	int t0;
 	// self.solid = ad_SOLID_SLIDEBOX;
@@ -3461,7 +3461,7 @@ void ad_mammoth_wakeup ()
 void ad_mammoth_locked1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_mammoth_locked1, 2);
+	const FnFrame frame (fnum::ad_mammoth_locked1);
 	// void() ad_mammoth_locked1 = [ $wake1, ad_mammoth_locked1 ] {};
 	QCPP_STATE(1.0f, G->ad_mammoth_locked1);
 }
@@ -3470,7 +3470,7 @@ void ad_mammoth_locked1 ()
 void ad_mammoth_start ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_mammoth_start, 13);
+	const FnFrame frame (fnum::ad_mammoth_start);
 	const Ent self = game::self ();
 	int t0;
 	// self.flags = ad_FL_MONSTER;  // Reset flag (no user settings)
@@ -3606,7 +3606,7 @@ void ad_mammoth_start ()
 void ad_monster_mammoth ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_mammoth, 1);
+	const FnFrame frame (fnum::ad_monster_mammoth);
 	const Ent self = game::self ();
 	float t0;
 	// if (ad_monster_checkspawn() == ad_TRUE) return;

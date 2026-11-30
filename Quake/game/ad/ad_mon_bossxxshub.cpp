@@ -65,7 +65,7 @@ namespace qc
 float ad_xxshub_FindTarget ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_xxshub_FindTarget, 3);
+	const FnFrame frame (fnum::ad_xxshub_FindTarget);
 	const Ent self = game::self ();
 	int ad_client;
 	// if (self.health < 1) return ad_FALSE;
@@ -124,7 +124,7 @@ float ad_xxshub_FindTarget ()
 void ad_xxshub_WaveSetupHP ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_xxshub_WaveSetupHP, 4);
+	const FnFrame frame (fnum::ad_xxshub_WaveSetupHP);
 	const Ent self = game::self ();
 	float t0;
 	// if (self.ad_bosswave >= self.ad_bosswavetotal) {
@@ -167,7 +167,7 @@ void ad_xxshub_WaveSetupHP ()
 float ad_xxshub_WaveCheck ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_xxshub_WaveCheck, 3);
+	const FnFrame frame (fnum::ad_xxshub_WaveCheck);
 	const Ent self = game::self ();
 	// if (self.health > 1 && self.health < self.ad_bosswavetrig) {
 	if (self->health > 1.0f && self->health < self->ad_bosswavetrig)
@@ -215,7 +215,7 @@ float ad_xxshub_WaveCheck ()
 void ad_xxshub_idleframe ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_xxshub_idleframe, 3);
+	const FnFrame frame (fnum::ad_xxshub_idleframe);
 	// if (self.health < 1) return;
 	if (E(G->self)->health < 1.0f)
 	{
@@ -304,7 +304,7 @@ void ad_xxshub_idleframe ()
 // ad/ad_mon_bossxxshub.qc:154
 void ad_xxshub_idle ()
 {
-	const FnFrame frame (fnum::ad_xxshub_idle, 3);
+	const FnFrame frame (fnum::ad_xxshub_idle);
 	// void() ad_xxshub_idle ={ self.ad_walkframe = 0; ad_xxshub_idleframe(); };
 	game::self ().set (&qfields::ad_walkframe, 0.0f);
 	qc::ad_xxshub_idleframe();
@@ -314,7 +314,7 @@ void ad_xxshub_idle ()
 void ad_xxshub_attack1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_xxshub_attack1, 2);
+	const FnFrame frame (fnum::ad_xxshub_attack1);
 	const Ent self = game::self ();
 	float t0;
 	// if (ad_visblocked(self.enemy)) return;
@@ -347,7 +347,7 @@ void ad_xxshub_attack1 ()
 void ad_xxshub_shakeattack ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_xxshub_shakeattack, 5);
+	const FnFrame frame (fnum::ad_xxshub_shakeattack);
 	const Ent self = game::self ();
 	glm::vec3 ad_org, ad_dir, ad_ang, ad_avel, v0;
 	// self.ad_attack_speed = self.ad_pos3_x;
@@ -378,7 +378,7 @@ void ad_xxshub_shakeattack ()
 void ad_xxshub_shakeframe ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_xxshub_shakeframe, 1);
+	const FnFrame frame (fnum::ad_xxshub_shakeframe);
 	const Ent self = game::self ();
 	float t0;
 	int t1;
@@ -435,7 +435,7 @@ s603331:
 void ad_xxshub_attack2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_xxshub_attack2, 3);
+	const FnFrame frame (fnum::ad_xxshub_attack2);
 	const Ent self = game::self ();
 	// ad_Resist_ChangeType(self, ad_TRUE);
 	qc::ad_Resist_ChangeType(G->self.ofs (), G->TRUE_);
@@ -451,7 +451,7 @@ void ad_xxshub_attack2 ()
 void ad_xxshub_pain (int ad_inflictor, int ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_xxshub_pain, 3);
+	const FnFrame frame (fnum::ad_xxshub_pain);
 	float t0, t1;
 	// if (self.style == ad_SHUB_PHASE1) {self.use(); return;}
 	if (E(G->self)->style == G->TRUE_)
@@ -502,7 +502,7 @@ void ad_xxshub_pain (int ad_inflictor, int ad_attacker, float ad_damage)
 void ad_xxshub_explode ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_xxshub_explode, 2);
+	const FnFrame frame (fnum::ad_xxshub_explode);
 	const Ent self = game::self ();
 	float t0;
 	// ad_entity_hide(self);
@@ -539,7 +539,7 @@ void ad_xxshub_explode ()
 void ad_xxshub_deathframe ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_xxshub_deathframe, 4);
+	const FnFrame frame (fnum::ad_xxshub_deathframe);
 	const Ent self = game::self ();
 	int t0, t1;
 	// self.ad_pos3 = ad_vecrand(100,100,ad_TRUE);
@@ -593,7 +593,7 @@ void ad_xxshub_deathframe ()
 void ad_xxshub_die ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_xxshub_die, 16);
+	const FnFrame frame (fnum::ad_xxshub_die);
 	const Ent self = game::self ();
 	// self.style = ad_SHUB_PHASE4;  // Game Over for Shub!
 	self.set (&qfields::style, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
@@ -619,7 +619,7 @@ void ad_xxshub_die ()
 void ad_xxshub_wakeup ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_xxshub_wakeup, 7);
+	const FnFrame frame (fnum::ad_xxshub_wakeup);
 	const Ent self = game::self ();
 	float t1;
 	int t0;
@@ -654,7 +654,7 @@ void ad_xxshub_wakeup ()
 void ad_xxshub_start ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_xxshub_start, 10);
+	const FnFrame frame (fnum::ad_xxshub_start);
 	int t0;
 	// self.use = ad_SUB_Null;   // Suppress trigger events
 	game::self ().set (&qfields::use, G->ad_SUB_Null);
@@ -764,7 +764,7 @@ void ad_xxshub_start ()
 void ad_monster_shub ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_shub, 1);
+	const FnFrame frame (fnum::ad_monster_shub);
 	const Ent self = game::self ();
 	float t0, t1;
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
@@ -936,7 +936,7 @@ void ad_monster_shub ()
 void ad_monster_shubupsd ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_shubupsd, 2);
+	const FnFrame frame (fnum::ad_monster_shubupsd);
 	const Ent self = game::self ();
 	float t0;
 	// if (deathmatch) { remove(self); return; }

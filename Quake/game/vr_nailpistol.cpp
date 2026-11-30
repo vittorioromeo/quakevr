@@ -67,7 +67,7 @@ namespace qc
 void VR_NailPistol_Precache ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NailPistol_Precache, 2);
+	const FnFrame frame (fnum::VR_NailPistol_Precache);
 	// precache_model("progs/v_nailpistol.mdl");
 	I(OFS_PARM0) = QSTR(54142, "progs/v_nailpistol.mdl");
 	QCPP_BUILTIN(242878, 1, 19); // precache_model
@@ -96,7 +96,7 @@ void VR_NailPistol_Precache ()
 float VR_NailPistol_MagSize ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NailPistol_MagSize, 2);
+	const FnFrame frame (fnum::VR_NailPistol_MagSize);
 	// return max(1, rint(cvar_hget(cvarh_vr_nailpistol_mag)));
 	F(OFS_PARM0) = G->cvarh_vr_nailpistol_mag;
 	QCPP_BUILTIN(242893, 1, 241); // cvar_hget
@@ -112,7 +112,7 @@ float VR_NailPistol_MagSize ()
 float VR_NailPistol_SlideBack ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NailPistol_SlideBack, 2);
+	const FnFrame frame (fnum::VR_NailPistol_SlideBack);
 	float t0;
 	// return max(0.014, max(0, cvar_hget(cvarh_vr_nailpistol_slide_cycle)) / 3);
 	t0 = qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_nailpistol_slide_cycle)) / 3.0f;
@@ -123,7 +123,7 @@ float VR_NailPistol_SlideBack ()
 void VR_NailPistol_Rack (int e, float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NailPistol_Rack, 6);
+	const FnFrame frame (fnum::VR_NailPistol_Rack);
 	bool t0;
 	// sound(e, CHAN_AUTO, "vr/nailpistol_rack.wav", 1, ATTN_NORM);
 	qc::sound(e, G->cVR_OffHand, QSTR(58138, "vr/nailpistol_rack.wav"), 1.0f, G->TRUE_);
@@ -144,7 +144,7 @@ void VR_NailPistol_Rack (int e, float xHand)
 void VR_NailPistol_PropShot (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NailPistol_PropShot, 1);
+	const FnFrame frame (fnum::VR_NailPistol_PropShot);
 	// p.vr_np_slide = time + VR_NailPistol_SlideBack();
 	F(OFS_RETURN) = qc::VR_NailPistol_SlideBack();
 	Ent (p).set (&qfields::vr_np_slide, G->time + F(OFS_RETURN));
@@ -157,7 +157,7 @@ void VR_NailPistol_PropShot (int p)
 void VR_NailPistol_PropFrame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NailPistol_PropFrame, 3);
+	const FnFrame frame (fnum::VR_NailPistol_PropFrame);
 	const Ent self = game::self ();
 	float empty, ternary, ternary_77501, t0;
 	int t1 = I(82973); // (read before written on a path: the VM's slot)
@@ -206,7 +206,7 @@ void VR_NailPistol_PropFrame ()
 // vr_nailpistol.qc:115
 float VR_NailPistol_CycleStep (float xWeapon, float xDir)
 {
-	const FnFrame frame (fnum::VR_NailPistol_CycleStep, 2);
+	const FnFrame frame (fnum::VR_NailPistol_CycleStep);
 	// if(xDir > 0)
 	if (xDir > 0.0f)
 	{
@@ -238,7 +238,7 @@ s242988:
 float VR_NailPistol_LavaFactor (int xOwner, int xHit)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NailPistol_LavaFactor, 4);
+	const FnFrame frame (fnum::VR_NailPistol_LavaFactor);
 	float k, ternary, t0;
 	// float k = VR_WpnDmg(xOwner, cvarh_vr_dmg_lava_nail, 15) / max(1, VR_WpnDmg(xOwner, cvarh_vr_dmg_nail, 9));
 	F(OFS_RETURN) = qc::VR_WpnDmg(xOwner, G->cvarh_vr_dmg_lava_nail, 15.0f);
@@ -259,7 +259,7 @@ float VR_NailPistol_LavaFactor (int xOwner, int xHit)
 void VR_NailPistol_SpikeTouch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NailPistol_SpikeTouch, 4);
+	const FnFrame frame (fnum::VR_NailPistol_SpikeTouch);
 	float lava, dmg, bleed, adjDmg;
 	int ternary, t0;
 	// float lava = self.classname == "lava_spike";
@@ -393,7 +393,7 @@ void VR_NailPistol_SpikeTouch ()
 float VR_DegreesBetween (glm::vec3 a, glm::vec3 b)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DegreesBetween, 2);
+	const FnFrame frame (fnum::VR_DegreesBetween);
 	float c, t0;
 	// a = normalize(a);
 	a = qbi::normalize(a);
@@ -410,7 +410,7 @@ float VR_DegreesBetween (glm::vec3 a, glm::vec3 b)
 void W_FireNailPistol (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::W_FireNailPistol, 2);
+	const FnFrame frame (fnum::W_FireNailPistol);
 	const Ent self = game::self ();
 	float vol, lava, ternary, k, heat, since, until, t0, t4, t6, t7, t10, t12;
 	int newmis, ternary_77508, t9;
@@ -582,7 +582,7 @@ void W_FireNailPistol (float xHand)
 void VR_NailPistol_Attack (float xHand, float, int xOutAttackFinished)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NailPistol_Attack, 9);
+	const FnFrame frame (fnum::VR_NailPistol_Attack);
 	const Ent self = game::self ();
 	float rearm, cool, t0, t1, t3;
 	// float rearm = VR_IMPL_SELECT(xHand, self.vr_np_rearm2, self.vr_np_rearm);
@@ -684,7 +684,7 @@ void VR_NailPistol_Attack (float xHand, float, int xOutAttackFinished)
 float VR_NailPistol_Empty (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NailPistol_Empty, 3);
+	const FnFrame frame (fnum::VR_NailPistol_Empty);
 	const Ent self = game::self ();
 	float t1 = F(77501); // (read before written on a path: the VM's slot)
 	float t6 = F(83037); // (read before written on a path: the VM's slot)
@@ -718,7 +718,7 @@ float VR_NailPistol_Empty (float xHand)
 void VR_NailPistol_HandFrame (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NailPistol_HandFrame, 9);
+	const FnFrame frame (fnum::VR_NailPistol_HandFrame);
 	const Ent self = game::self ();
 	float empty, waiting, seat, ternary, ternary_77504, back, ternary_77506, at, t8;
 	// if(VRGetWeapon(xHand) != WID_NAILPISTOL)
@@ -877,7 +877,7 @@ void VR_NailPistol_HandFrame (float xHand)
 void VR_NailPistol_PlayerFrame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NailPistol_PlayerFrame, 2);
+	const FnFrame frame (fnum::VR_NailPistol_PlayerFrame);
 	// VR_NailPistol_HandFrame(cVR_MainHand);
 	F(OFS_PARM0) = G->TRUE_;
 	QCPP_CALL(243709, 1, qct::VR_NailPistol_HandFrame);
@@ -895,7 +895,7 @@ other weapons are (with 24 nails); its own model lies there (no classic pickup m
 void weapon_nailpistol ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::weapon_nailpistol, 3);
+	const FnFrame frame (fnum::weapon_nailpistol);
 	// impl_weapon_item("progs/v_nailpistol.mdl", WID_NAILPISTOL);
 	I(OFS_PARM0) = QSTR(54142, "progs/v_nailpistol.mdl");
 	F(OFS_PARM1) = 29.0f;

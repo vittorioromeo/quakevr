@@ -42,7 +42,7 @@ namespace qc
 // vr_gunprep.qc:16
 void ArrayGet_vr_gp_seen (float __indexg)
 {
-	QCPP_ENTERF(25000, 2);
+	QCPP_ENTERF(25000);
 	// float vr_gp_seen[32];   // WID_* listed already
 	if (!(__indexg < 0.0f))
 	{
@@ -203,7 +203,7 @@ void ArrayGet_vr_gp_seen (float __indexg)
 // vr_gunprep.qc:16
 void ArraySet_vr_gp_seen (float indexs___, float value___)
 {
-	QCPP_ENTERF(25001, 2);
+	QCPP_ENTERF(25001);
 	// float vr_gp_seen[32];   // WID_* listed already
 	if (!(indexs___ < 0.0f))
 	{
@@ -399,7 +399,7 @@ void ArraySet_vr_gp_seen (float indexs___, float value___)
 // vr_gunprep.qc:17
 void ArraySet_vr_gp_order (float indexs___, float value___)
 {
-	QCPP_ENTERF(25002, 2);
+	QCPP_ENTERF(25002);
 	// float vr_gp_order[32];  // the WID_*s in the order listed
 	if (!(indexs___ < 0.0f))
 	{
@@ -595,7 +595,7 @@ void ArraySet_vr_gp_order (float indexs___, float value___)
 // vr_gunprep.qc:17
 void ArrayGet_vr_gp_order (float __indexg)
 {
-	QCPP_ENTERF(25003, 2);
+	QCPP_ENTERF(25003);
 	// float vr_gp_order[32];  // the WID_*s in the order listed
 	if (!(__indexg < 0.0f))
 	{
@@ -758,7 +758,7 @@ void ArrayGet_vr_gp_order (float __indexg)
 void VR_GunPrep_Wid (float wid)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_GunPrep_Wid, 4);
+	const FnFrame frame (fnum::VR_GunPrep_Wid);
 	bool t0;
 	// if(wid < 1 || wid > WID_LAST || vr_gp_seen[wid])
 	t0 = (wid < 1.0f) || (wid > 31.0f);
@@ -784,7 +784,7 @@ void VR_GunPrep_Wid (float wid)
 float VR_GunPrep_ClassWid (int c)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_GunPrep_ClassWid, 2);
+	const FnFrame frame (fnum::VR_GunPrep_ClassWid);
 	bool t0;
 	// if(c == "weapon_grapple")         { return WID_GRAPPLE; }
 	if (QCPP_SEQ(c, QSTR(54084, "weapon_grapple")))
@@ -921,7 +921,7 @@ float VR_GunPrep_ClassWid (int c)
 float VR_GunPrep_MonsterWid (int c, float t)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_GunPrep_MonsterWid, 2);
+	const FnFrame frame (fnum::VR_GunPrep_MonsterWid);
 	// if(c == "monster_army")                                 { return WID_GRUNTGUN; }
 	if (QCPP_SEQ(c, QSTR(53651, "monster_army")))
 	{
@@ -957,14 +957,14 @@ float VR_GunPrep_MonsterWid (int c, float t)
 float VR_GunPrep_Collect ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_GunPrep_Collect, 1);
+	const FnFrame frame (fnum::VR_GunPrep_Collect);
 	float i, t0;
 	int e, c;
 	// for(i = 0; i < 32; i = i + 1)
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < 32.0f)) break;
 		// vr_gp_seen[i] = FALSE;
 		qc::ArraySet_vr_gp_seen(i, 0.0f);
@@ -978,7 +978,7 @@ float VR_GunPrep_Collect ()
 	// while(e)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// string c = e.classname;
 		c = E(e)->classname.id ();
@@ -1084,7 +1084,7 @@ float VR_GunPrep_Collect ()
 int VR_GunPrep_Model (float k)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_GunPrep_Model, 2);
+	const FnFrame frame (fnum::VR_GunPrep_Model);
 	float h, ternary, t1;
 	// float h = floor(k / 2);
 	h = qbi::floor(k / 2.0f);

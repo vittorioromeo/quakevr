@@ -69,7 +69,7 @@ namespace qc
 // vr_dmgcredit_test.qc:31
 float VR_DCTest_Wid (float i)
 {
-	const FnFrame frame (fnum::VR_DCTest_Wid, 2);
+	const FnFrame frame (fnum::VR_DCTest_Wid);
 	// if(i == 0)  { return WID_SHOTGUN; }
 	if (i == 0.0f)
 	{
@@ -183,7 +183,7 @@ float VR_DCTest_Wid (float i)
 float VR_DCTest_Flags (float i)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DCTest_Flags, 4);
+	const FnFrame frame (fnum::VR_DCTest_Flags);
 	float ternary;
 	// float(float i) VR_DCTest_Flags = { return (i >= 9 && i <= 13) ? QVR_WPNFLAG_USE_SECONDARY_AMMO : 0; };
 	if ((i >= 9.0f) && (i <= 13.0f))
@@ -199,7 +199,7 @@ float VR_DCTest_Flags (float i)
 int VR_DCTest_Name (float i)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DCTest_Name, 2);
+	const FnFrame frame (fnum::VR_DCTest_Name);
 	// if(i == 0)  { return "shotgun"; }
 	if (i == 0.0f)
 	{
@@ -313,7 +313,7 @@ int VR_DCTest_Name (float i)
 float VR_DCTest_Expect (float i)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DCTest_Expect, 2);
+	const FnFrame frame (fnum::VR_DCTest_Expect);
 	float wid;
 	bool t0;
 	// float wid = VR_DCTest_Wid(i);
@@ -367,7 +367,7 @@ float VR_DCTest_Expect (float i)
 float VR_DCTest_Last (float i)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DCTest_Last, 2);
+	const FnFrame frame (fnum::VR_DCTest_Last);
 	float ternary;
 	// float(float i) VR_DCTest_Last = { return VR_DCTest_Expect(i) == IT_AXE ? IT_SHOTGUN : IT_AXE; };
 	F(OFS_RETURN) = qc::VR_DCTest_Expect(i);
@@ -384,7 +384,7 @@ float VR_DCTest_Last (float i)
 float VR_DCTest_Available (float i)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DCTest_Available, 1);
+	const FnFrame frame (fnum::VR_DCTest_Available);
 	// if(!vr_pack_refreshed) { VR_Pack_Refresh(); }
 	if (!QI(G->vr_pack_refreshed))
 	{
@@ -413,7 +413,7 @@ float VR_DCTest_Available (float i)
 void VR_DCTest_TargetPain (int, float)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DCTest_TargetPain, 3);
+	const FnFrame frame (fnum::VR_DCTest_TargetPain);
 	// vr_dctest_hit = TRUE;
 	G->vr_dctest_hit = G->TRUE_;
 	// vr_dctest_by = damage_inflictor.classname;
@@ -424,7 +424,7 @@ void VR_DCTest_TargetPain (int, float)
 // vr_dmgcredit_test.qc:116
 void VR_DCTest_TargetDie ()
 {
-	const FnFrame frame (fnum::VR_DCTest_TargetDie, 3);
+	const FnFrame frame (fnum::VR_DCTest_TargetDie);
 	const Ent self = game::self ();
 	// void() VR_DCTest_TargetDie = { self.health = 100000; };
 	self.set (&qfields::health, 100000.0f);
@@ -434,7 +434,7 @@ void VR_DCTest_TargetDie ()
 void VR_DCTest_ClearShots (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DCTest_ClearShots, 2);
+	const FnFrame frame (fnum::VR_DCTest_ClearShots);
 	float t2 = F(86981); // (read before written on a path: the VM's slot)
 	int e, n, t0, t1;
 	// entity e = nextent(world);
@@ -442,7 +442,7 @@ void VR_DCTest_ClearShots (int p)
 	// while(e)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// entity n = nextent(e);
 		n = QBUILTINI(qb::nextent, e);
@@ -501,7 +501,7 @@ void VR_DCTest_ClearShots (int p)
 void VR_DCTest_Place (float xDist, float xItems)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DCTest_Place, 3);
+	const FnFrame frame (fnum::VR_DCTest_Place);
 	const Ent self = game::self ();
 	int t;
 	glm::vec3 from, dir, v3;
@@ -553,7 +553,7 @@ void VR_DCTest_Place (float xDist, float xItems)
 void VR_DCTest_Fire (float i)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DCTest_Fire, 3);
+	const FnFrame frame (fnum::VR_DCTest_Fire);
 	float h, wid, trigger, t0;
 	glm::vec3 dir, v3, v4, v5;
 	// float h = cVR_MainHand;
@@ -729,7 +729,7 @@ void VR_DCTest_Fire (float i)
 int VR_DCTest_Hit (float b)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DCTest_Hit, 2);
+	const FnFrame frame (fnum::VR_DCTest_Hit);
 	int ternary;
 	// string(float b) VR_DCTest_Hit = { return b ? "hit" : "refused"; };
 	if (b != 0.0f)
@@ -745,7 +745,7 @@ int VR_DCTest_Hit (float b)
 void VR_DCTest_Think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DCTest_Think, 8);
+	const FnFrame frame (fnum::VR_DCTest_Think);
 	float i, wid, dist, ternary, clip, own, last, credited, ok, t0;
 	int p, oldSelf, ternary_77510, t1;
 	glm::vec3 v3, v4;
@@ -901,7 +901,7 @@ void VR_DCTest_Think ()
 	// while(vr_dctest_index < vr_dctest_end && !VR_DCTest_Available(vr_dctest_index))
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		t0 = G->vr_dctest_index < G->vr_dctest_end;
 		if (QI(t0))
 		{
@@ -942,7 +942,7 @@ void VR_DCTest_Think ()
 void VR_DCTest_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DCTest_Frame, 2);
+	const FnFrame frame (fnum::VR_DCTest_Frame);
 	float ask, t0;
 	int p, d;
 	// float ask = cvar_hget(cvarh_vr_dmgcredit_test);

@@ -82,7 +82,7 @@ namespace qc
 void cu_SetChangeParms ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_SetChangeParms, 2);
+	const FnFrame frame (fnum::cu_SetChangeParms);
 	float t0, t1;
 	int cu_pl;
 	// if(cu_reset_flag)
@@ -114,7 +114,7 @@ void cu_SetChangeParms ()
 		// while (cu_pl.flags & cu_FL_CLIENT)
 		for (;;)
 		{
-			frame.loop (4);
+			frame.loop ();
 			if (!((float)((int)E(cu_pl)->flags & (int)G->FL_CLIENT_) != 0.0f)) break;
 			// self.items |= cu_pl.items & cu_IT_WEAPONS;
 			t0 = (float)((int)E(G->self)->items | (int)(float)((int)E(cu_pl)->items & (int)G->cu_IT_WEAPONS));
@@ -183,7 +183,7 @@ void cu_SetChangeParms ()
 void cu_SetNewParms ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_SetNewParms, 10);
+	const FnFrame frame (fnum::cu_SetNewParms);
 	// parm1 = cu_IT_SHOTGUN | cu_IT_AXE;
 	G->parm1 = 4097.0f;
 	// parm2 = 100;
@@ -209,7 +209,7 @@ void cu_SetNewParms ()
 void cu_SetCoopParms ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_SetCoopParms, 6);
+	const FnFrame frame (fnum::cu_SetCoopParms);
 	const Ent self = game::self ();
 	// parm1 = self.items & cu_IT_WEAPONS;
 	G->parm1 = (float)((int)self->items & (int)G->cu_IT_WEAPONS);
@@ -246,7 +246,7 @@ void cu_SetCoopParms ()
 void cu_DecodeLevelParms ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_DecodeLevelParms, 3);
+	const FnFrame frame (fnum::cu_DecodeLevelParms);
 	const Ent self = game::self ();
 	int t0;
 	// if (world.model == "maps/start.bsp")
@@ -286,7 +286,7 @@ void cu_DecodeLevelParms ()
 // copper/cu_client.qc:135
 void cu_autosave (int, int)
 {
-	const FnFrame frame (fnum::cu_autosave, 1);
+	const FnFrame frame (fnum::cu_autosave);
 	// VR_CU_Autosave(); // QVR: our autosave (vr_copper_bridge.qc), not a save over a named slot
 	qc::VR_CU_Autosave();
 	// }
@@ -296,7 +296,7 @@ void cu_autosave (int, int)
 int cu_get_closest_client ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_get_closest_client, 4);
+	const FnFrame frame (fnum::cu_get_closest_client);
 	const Ent self = game::self ();
 	float cu_close, cu_dist;
 	int cu_best = I(77371); // (read before written on a path: the VM's slot)
@@ -314,7 +314,7 @@ int cu_get_closest_client ()
 	// while (cu_next.flags & cu_FL_CLIENT)
 	for (;;)
 	{
-		frame.loop (4);
+		frame.loop ();
 		if (!((float)((int)E(cu_next)->flags & (int)G->FL_CLIENT_) != 0.0f)) break;
 		// cu_dist = vlen(self.origin - cu_next.origin);
 		cu_dist = qbi::vlen(self->origin - E(cu_next)->origin);
@@ -338,7 +338,7 @@ int cu_get_closest_client ()
 int cu_get_next_client (int cu_start)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_get_next_client, 2);
+	const FnFrame frame (fnum::cu_get_next_client);
 	int cu_next;
 	// cu_next = nextent(cu_start);
 	cu_next = QBUILTINI(qb::nextent, cu_start);
@@ -356,7 +356,7 @@ int cu_get_next_client (int cu_start)
 float cu_TransferKeys ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_TransferKeys, 1);
+	const FnFrame frame (fnum::cu_TransferKeys);
 	const Ent self = game::self ();
 	float cu_silver, cu_gold, cu_give, t0;
 	int cu_recipient;
@@ -380,7 +380,7 @@ float cu_TransferKeys ()
 	// while (cu_recipient != self)
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(cu_recipient != G->self.ofs ())) break;
 		// if (cu_silver > 0)
 		if (cu_silver > 0.0f)
@@ -534,7 +534,7 @@ float cu_TransferKeys ()
 void cu_set_respawn_delay ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_set_respawn_delay, 8);
+	const FnFrame frame (fnum::cu_set_respawn_delay);
 	const Ent self = game::self ();
 	// self.cu_lifetime_finished = time + 1;
 	self.set (&qfields::cu_lifetime_finished, G->time + 1.0f);
@@ -564,7 +564,7 @@ void cu_set_respawn_delay ()
 void cu_clear_respawning_flag_do ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_clear_respawning_flag_do, 2);
+	const FnFrame frame (fnum::cu_clear_respawning_flag_do);
 	// dprint("RESPAWNING flag cleared\n");
 	I(OFS_PARM0) = QSTR(75875, "RESPAWNING flag cleared\n");
 	QCPP_BUILTIN(795777, 1, 22); // dprint
@@ -583,7 +583,7 @@ void cu_clear_respawning_flag_do ()
 void cu_clear_respawning_flag ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_clear_respawning_flag, 1);
+	const FnFrame frame (fnum::cu_clear_respawning_flag);
 	int cu_e;
 	// entity cu_e = spawn();
 	cu_e = QBUILTINI(qb::spawn);
@@ -598,7 +598,7 @@ void cu_clear_respawning_flag ()
 void cu_restart ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_restart, 4);
+	const FnFrame frame (fnum::cu_restart);
 	// serverflags = cu_startingserverflags | cu_SVFL_RESPAWNING; // notify starting autosaves not to autosave
 	G->serverflags = (float)((int)G->cu_startingserverflags | (int)G->QVR_VRBITS0_OFFHAND_PRIMARY_);
 	// cu_reset_flag = cu_TRUE;   // request a reset to the parms
@@ -619,7 +619,7 @@ void cu_restart ()
 void cu_respawn ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_respawn, 2);
+	const FnFrame frame (fnum::cu_respawn);
 	float t0;
 	// if (deathmatch)
 	if (G->deathmatch != 0.0f)
@@ -680,58 +680,58 @@ void cu_respawn ()
 					goto s795897;
 					// centerprint(self, "You can respawn in \b10\b seconds"); break;
 s795853:
-					frame.loop (3);
+					frame.loop ();
 					qc::centerprint(G->self.ofs (), QSTR(75879, "You can respawn in .. seconds"));
 					goto s795918;
 					// centerprint(self, "You can respawn in \b9\b seconds"); break;
 s795857:
-					frame.loop (3);
+					frame.loop ();
 					qc::centerprint(G->self.ofs (), QSTR(75880, "You can respawn in . seconds"));
 					goto s795918;
 					// centerprint(self, "You can respawn in \b8\b seconds"); break;
 s795861:
-					frame.loop (3);
+					frame.loop ();
 					qc::centerprint(G->self.ofs (), QSTR(75881, "You can respawn in . seconds"));
 					goto s795918;
 					// centerprint(self, "You can respawn in \b7\b seconds"); break;
 s795865:
-					frame.loop (3);
+					frame.loop ();
 					qc::centerprint(G->self.ofs (), QSTR(75882, "You can respawn in . seconds"));
 					goto s795918;
 					// centerprint(self, "You can respawn in \b6\b seconds"); break;
 s795869:
-					frame.loop (3);
+					frame.loop ();
 					qc::centerprint(G->self.ofs (), QSTR(75883, "You can respawn in . seconds"));
 					goto s795918;
 					// centerprint(self, "You can respawn in \b5\b seconds"); break;
 s795873:
-					frame.loop (3);
+					frame.loop ();
 					qc::centerprint(G->self.ofs (), QSTR(75884, "You can respawn in . seconds"));
 					goto s795918;
 					// centerprint(self, "You can respawn in \b4\b seconds"); break;
 s795877:
-					frame.loop (3);
+					frame.loop ();
 					qc::centerprint(G->self.ofs (), QSTR(75885, "You can respawn in . seconds"));
 					goto s795918;
 					// centerprint(self, "You can respawn in \b3\b seconds"); break;
 s795881:
-					frame.loop (3);
+					frame.loop ();
 					qc::centerprint(G->self.ofs (), QSTR(75886, "You can respawn in . seconds"));
 					goto s795918;
 					// centerprint(self, "You can respawn in \b2\b seconds"); break;
 s795885:
-					frame.loop (3);
+					frame.loop ();
 					qc::centerprint(G->self.ofs (), QSTR(75887, "You can respawn in . seconds"));
 					goto s795918;
 					// centerprint(self, "You can respawn in \b1\b second!"); break;
 s795889:
-					frame.loop (3);
+					frame.loop ();
 					qc::centerprint(G->self.ofs (), QSTR(75888, "You can respawn in . second!"));
 					goto s795918;
 					// centerprint(self, "You cannot respawn yet");
 					for (;;)
 					{
-						frame.loop (3);
+						frame.loop ();
 						qc::centerprint(G->self.ofs (), QSTR(75889, "You cannot respawn yet"));
 						// }
 						break;
@@ -786,7 +786,7 @@ s795918:
 int cu_NextCoopStart (int cu_spot)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_NextCoopStart, 4);
+	const FnFrame frame (fnum::cu_NextCoopStart);
 	int cu_next;
 	// cu_next = find(cu_spot, classname, "info_player_coop");
 	cu_next = QBUILTINI(qb::find, cu_spot, fld::classname, QSTR(55342, "info_player_coop"));
@@ -804,7 +804,7 @@ int cu_NextCoopStart (int cu_spot)
 int cu_SelectSpawnPoint ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_SelectSpawnPoint, 2);
+	const FnFrame frame (fnum::cu_SelectSpawnPoint);
 	float t1 = F(87872); // (read before written on a path: the VM's slot)
 	float cu_pcount, t0;
 	int cu_spot;
@@ -818,7 +818,7 @@ int cu_SelectSpawnPoint ()
 		// while (cu_pcount)
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(cu_pcount != 0.0f)) break;
 			// cu_pcount--;
 			cu_pcount = cu_pcount + -1.0f;
@@ -850,7 +850,7 @@ int cu_SelectSpawnPoint ()
 		cu_spot = G->cu_lastspawn.ofs ();
 		// if (!cu_teleport_check_for_client(cu_spot))
 s795988:
-		frame.loop (2);
+		frame.loop ();
 		t0 = qc::cu_teleport_check_for_client(cu_spot);
 		if (!QI(t0))
 		{
@@ -895,7 +895,7 @@ s795988:
 		cu_spot = G->world.ofs ();
 		// cu_spot = find (cu_spot, classname, "info_player_start2");
 s796021:
-		frame.loop (4);
+		frame.loop ();
 		cu_spot = QBUILTINI(qb::find, cu_spot, fld::classname, QSTR(56550, "info_player_start2"));
 		// if (!cu_spot) break;
 		if (!cu_spot)
@@ -961,7 +961,7 @@ s796021:
 void cu_PutClientInServer ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_PutClientInServer, 1);
+	const FnFrame frame (fnum::cu_PutClientInServer);
 	int cu_spot, t0, t1;
 	glm::vec3 v0;
 	// cu_spot = cu_SelectSpawnPoint();
@@ -1150,7 +1150,7 @@ void cu_PutClientInServer ()
 void cu_NextLevel ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_NextLevel, 2);
+	const FnFrame frame (fnum::cu_NextLevel);
 	float t0;
 	int cu_o;
 	// if (mapname == "start")
@@ -1235,7 +1235,7 @@ void cu_NextLevel ()
 void cu_IntermissionThink ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_IntermissionThink, 3);
+	const FnFrame frame (fnum::cu_IntermissionThink);
 	const Ent self = game::self ();
 	float t1 = F(87872); // (read before written on a path: the VM's slot)
 	int t0;
@@ -1339,7 +1339,7 @@ void cu_IntermissionThink ()
 void cu_PlayerDeathThink ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_PlayerDeathThink, 4);
+	const FnFrame frame (fnum::cu_PlayerDeathThink);
 	float t1 = F(87872); // (read before written on a path: the VM's slot)
 	float cu_forward, t0;
 	glm::vec3 v0;
@@ -1455,7 +1455,7 @@ void cu_PlayerDeathThink ()
 glm::vec3 cu_WaterTest ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_WaterTest, 3);
+	const FnFrame frame (fnum::cu_WaterTest);
 	const Ent self = game::self ();
 	float cu_wl, cu_wt, cu_wp;
 	glm::vec3 cu_waist;
@@ -1521,7 +1521,7 @@ glm::vec3 cu_WaterTest ()
 void cu_ClientObituary (float cu_dmgtype)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_ClientObituary, 1);
+	const FnFrame frame (fnum::cu_ClientObituary);
 	const Ent self = game::self ();
 	float cu_rnum, t0, t1;
 	int cu_deathstring = I(77376); // (read before written on a path: the VM's slot)
@@ -1540,7 +1540,7 @@ void cu_ClientObituary (float cu_dmgtype)
 		// while (cu_e.flags & cu_FL_CLIENT)
 		for (;;)
 		{
-			frame.loop (4);
+			frame.loop ();
 			if (!((float)((int)E(cu_e)->flags & (int)G->FL_CLIENT_) != 0.0f)) break;
 			// if (cu_e != self)
 			if (cu_e != G->self.ofs ())
@@ -2056,7 +2056,7 @@ The normal starting point for a level. Only one is allowed. Will fire its target
 void cu_info_player_start ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_info_player_start, 4);
+	const FnFrame frame (fnum::cu_info_player_start);
 	const Ent self = game::self ();
 	// setsize(self,cu_VEC_HULL_MIN,cu_VEC_HULL_MAX); // for telefrag testing
 	QBUILTIN(qb::setsize, G->self, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
@@ -2082,7 +2082,7 @@ Only used on start map for the return point from an episode. Will fire its targe
 void cu_info_player_start2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_info_player_start2, 4);
+	const FnFrame frame (fnum::cu_info_player_start2);
 	const Ent self = game::self ();
 	float t1 = F(87872); // (read before written on a path: the VM's slot)
 	int t0;
@@ -2122,7 +2122,7 @@ Debug starting point for a level.  Overrides info_player_start if present and 'U
 void cu_info_player_start_test ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_info_player_start_test, 3);
+	const FnFrame frame (fnum::cu_info_player_start_test);
 	const Ent self = game::self ();
 	// if (!(self.spawnflags & 1))
 	if (!QI((float)((int)self->spawnflags & (int)1.0f)))
@@ -2143,7 +2143,7 @@ void cu_info_player_start_test ()
 void cu_testplayerstart ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_testplayerstart, 1);
+	const FnFrame frame (fnum::cu_testplayerstart);
 	// void() cu_testplayerstart = {cu_info_player_start_test();} // back compat with old editors that use regioned compiles
 	QCPP_CALL(797792, 0, qct::cu_info_player_start_test);
 }
@@ -2158,7 +2158,7 @@ potential spawning position for deathmatch games
 void cu_info_player_deathmatch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_info_player_deathmatch, 1);
+	const FnFrame frame (fnum::cu_info_player_deathmatch);
 	// cu_fog_fixKeys();
 	QCPP_CALL(797794, 0, qct::cu_fog_fixKeys);
 	// }
@@ -2168,7 +2168,7 @@ void cu_info_player_deathmatch ()
 void cu_coop_lock (float cu_unlock)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_coop_lock, 2);
+	const FnFrame frame (fnum::cu_coop_lock);
 	const Ent self = game::self ();
 	// if (cu_unlock)
 	if (cu_unlock != 0.0f)
@@ -2187,7 +2187,7 @@ void cu_coop_lock (float cu_unlock)
 void cu_coop_enable ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_coop_enable, 5);
+	const FnFrame frame (fnum::cu_coop_enable);
 	const Ent self = game::self ();
 	// self.classname = "info_player_coop";
 	self.set (&qfields::classname, game::Str (QSTR(55342, "info_player_coop")));
@@ -2208,7 +2208,7 @@ TRIGGER_FIRST - this start won't be used to spawn coop players until triggered, 
 void cu_info_player_coop ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_info_player_coop, 7);
+	const FnFrame frame (fnum::cu_info_player_coop);
 	const Ent self = game::self ();
 	// self.mangle = self.angles;
 	self.set (&qfields::mangle, self->angles);

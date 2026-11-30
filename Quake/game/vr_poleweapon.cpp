@@ -46,7 +46,7 @@ namespace qc
 float VR_SpearHeld (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SpearHeld, 9);
+	const FnFrame frame (fnum::VR_SpearHeld);
 	const Ent self = game::self ();
 	float t9 = F(87880); // (read before written on a path: the VM's slot)
 	float t4;
@@ -64,7 +64,7 @@ float VR_SpearHeld (float xHand)
 float VR_PoleWeapon (float xWid, float xFlags)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PoleWeapon, 3);
+	const FnFrame frame (fnum::VR_PoleWeapon);
 	float t0;
 	// return weaponvalue(WeaponIdToModel(xWid, xFlags), "anygrip_mode") == 3;
 	t0 = QBUILTINF(qb::weaponvalue, QF(qc::WeaponIdToModel(xWid, xFlags)), QSTR(76149, "anygrip_mode")) == 3.0f;
@@ -75,7 +75,7 @@ float VR_PoleWeapon (float xWid, float xFlags)
 float VR_PoleHeld (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PoleHeld, 2);
+	const FnFrame frame (fnum::VR_PoleHeld);
 	float t0;
 	// return VR_SpearHeld(xHand) || DW_LanceHeld(xHand);
 	t0 = qc::VR_SpearHeld(xHand);
@@ -90,7 +90,7 @@ float VR_PoleHeld (float xHand)
 float VR_PoleHeadFrom (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PoleHeadFrom, 2);
+	const FnFrame frame (fnum::VR_PoleHeadFrom);
 	const Ent self = game::self ();
 	float from, t0;
 	// if(VR_SpearHeld(xHand))
@@ -113,7 +113,7 @@ float VR_PoleHeadFrom (float xHand)
 void VR_PoleMelee (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PoleMelee, 2);
+	const FnFrame frame (fnum::VR_PoleMelee);
 	float shaft, xdmg, ternary, head, ternary_77506, t0, t8;
 	int b, ternary_77504, ternary_77507, ternary_77508, victim;
 	glm::vec3 org;

@@ -55,7 +55,7 @@ namespace qc
 // vr_armedgrunt_ai_test.qc:37
 void ArraySet_vr_agait_val (float indexs___, float value___)
 {
-	QCPP_ENTERF(25148, 2);
+	QCPP_ENTERF(25148);
 	// float vr_agait_val[25]; // each case's measure (the checks compare them)
 	if (!(indexs___ < 0.0f))
 	{
@@ -218,7 +218,7 @@ void ArraySet_vr_agait_val (float indexs___, float value___)
 void VR_AGAIT_Setup (float c)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGAIT_Setup, 13);
+	const FnFrame frame (fnum::VR_AGAIT_Setup);
 	float sk, agg, acc, react, ret, fr, imp, rng, punch;
 	int ternary;
 	// float sk = 1;
@@ -465,7 +465,7 @@ void VR_AGAIT_Setup (float c)
 void VR_AGAIT_Defaults ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGAIT_Defaults, 3);
+	const FnFrame frame (fnum::VR_AGAIT_Defaults);
 	// cvar_set("vr_agrunt_ai_aggression", "1");
 	I(OFS_PARM0) = QSTR(51219, "vr_agrunt_ai_aggression");
 	I(OFS_PARM1) = QSTR(54853, "1");
@@ -509,7 +509,7 @@ void VR_AGAIT_Defaults ()
 void VR_AGAIT_Table ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGAIT_Table, 2);
+	const FnFrame frame (fnum::VR_AGAIT_Table);
 	float ok, imp, sk, t0, t1, t2;
 	int row;
 	// float ok = TRUE;
@@ -518,7 +518,7 @@ void VR_AGAIT_Table ()
 	imp = 1.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(imp >= 0.0f)) break;
 		// cvar_set("vr_agrunt_ai_skill", ftos(imp));
 		QBUILTIN(qb::ftos, imp);
@@ -527,7 +527,7 @@ void VR_AGAIT_Table ()
 		sk = 0.0f;
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(sk <= 3.0f)) break;
 			// skill = sk;
 			G->skill = sk;
@@ -604,7 +604,7 @@ void VR_AGAIT_Table ()
 void VR_AGAIT_Begin ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGAIT_Begin, 3);
+	const FnFrame frame (fnum::VR_AGAIT_Begin);
 	float dist, ternary, ternary_77502, ternary_77503, ternary_77504;
 	int p, src, g_;
 	// entity p = vr_agt_player;
@@ -727,7 +727,7 @@ void VR_AGAIT_Begin ()
 void VR_AGAIT_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGAIT_Frame, 4);
+	const FnFrame frame (fnum::VR_AGAIT_Frame);
 	float t1 = F(87717); // (read before written on a path: the VM's slot)
 	float ternary, ternary_77502, alive, shots, ternary_77505, t, done, c, mean, ok, want, aim, dev, ternary_77515, backs, t0;
 	int p, g_, s, ternary_77516, ternary_77518, ternary_77519;
@@ -1121,7 +1121,7 @@ void VR_AGAIT_Frame ()
 void VR_AGLT_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGLT_Frame, 4);
+	const FnFrame frame (fnum::VR_AGLT_Frame);
 	float t, speed, ternary, dir, ternary_77505, t0;
 	int t1 = I(87717); // (read before written on a path: the VM's slot)
 	int p, g_;

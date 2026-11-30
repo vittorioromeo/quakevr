@@ -59,7 +59,7 @@ namespace qc
 // vr_flipgrip_test.qc:34
 float VR_FG_Grip ()
 {
-	const FnFrame frame (fnum::VR_FG_Grip, 6);
+	const FnFrame frame (fnum::VR_FG_Grip);
 	const Ent self = game::self ();
 	float t0;
 	// float() VR_FG_Grip = { return VRGetEntWeaponFlags(self, cVR_MainHand); };
@@ -71,14 +71,14 @@ float VR_FG_Grip ()
 float VR_FG_Spot ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FG_Spot, 1);
+	const FnFrame frame (fnum::VR_FG_Spot);
 	float i;
 	bool t0;
 	// for(float i = 0; i < 4; i++)
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < 4.0f)) break;
 		// if(weaponhotspotinfo(self, cVR_MainHand, i, 0) >= 1)
 		t0 = QBUILTINF(qb::weaponhotspotinfo, G->self, G->TRUE_, i, 0.0f) >= 1.0f;
@@ -98,7 +98,7 @@ float VR_FG_Spot ()
 int VR_FG_Lying (glm::vec3 xAt, glm::vec3 xLine)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FG_Lying, 4);
+	const FnFrame frame (fnum::VR_FG_Lying);
 	int d;
 	// entity d = VR_RG_DaggerAt(xAt, xLine, '0 0 0');
 	d = qc::VR_RG_DaggerAt(xAt, xLine, glm::vec3(0.0f, 0.0f, 0.0f));
@@ -122,7 +122,7 @@ int VR_FG_Lying (glm::vec3 xAt, glm::vec3 xLine)
 float VR_FG_OffOnSpot (float s, float t)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FG_OffOnSpot, 2);
+	const FnFrame frame (fnum::VR_FG_OffOnSpot);
 	const Ent self = game::self ();
 	float t4 = F(85632); // (read before written on a path: the VM's slot)
 	float t0;
@@ -168,7 +168,7 @@ float VR_FG_OffOnSpot (float s, float t)
 float VR_FG_MainTakes (float s, float t, glm::vec3 xAway, glm::vec3 xAt, glm::vec3 xBlade, float xFlags)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FG_MainTakes, 2);
+	const FnFrame frame (fnum::VR_FG_MainTakes);
 	const Ent self = game::self ();
 	float t1 = F(77528); // (read before written on a path: the VM's slot)
 	float t3 = F(77530); // (read before written on a path: the VM's slot)
@@ -351,7 +351,7 @@ float VR_FG_MainTakes (float s, float t, glm::vec3 xAway, glm::vec3 xAt, glm::ve
 void VR_FG_HelpCheck (float xRevd, int xWhat)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FG_HelpCheck, 5);
+	const FnFrame frame (fnum::VR_FG_HelpCheck);
 	const Ent self = game::self ();
 	float bend, rel, t0;
 	int p;
@@ -417,7 +417,7 @@ void VR_FG_HelpCheck (float xRevd, int xWhat)
 void VR_FG_SpotCheck (int xWhat)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FG_SpotCheck, 4);
+	const FnFrame frame (fnum::VR_FG_SpotCheck);
 	const Ent self = game::self ();
 	float t0;
 	glm::vec3 hs, ln, v3;
@@ -450,7 +450,7 @@ void VR_FG_SpotCheck (int xWhat)
 void VR_FG_Begin ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FG_Begin, 3);
+	const FnFrame frame (fnum::VR_FG_Begin);
 	// VR_Test_BeginFlags("flipgrip", VR_TEST_LOUD);
 	I(OFS_PARM0) = QSTR(60241, "flipgrip");
 	F(OFS_PARM1) = G->TRUE_;
@@ -492,7 +492,7 @@ void VR_FG_Begin ()
 void VR_FG_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FG_Frame, 5);
+	const FnFrame frame (fnum::VR_FG_Frame);
 	float t5 = F(77568); // (read before written on a path: the VM's slot)
 	float t8 = F(77571); // (read before written on a path: the VM's slot)
 	float t13 = F(77588); // (read before written on a path: the VM's slot)
@@ -900,7 +900,7 @@ void VR_FG_Frame ()
 			e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53762, "thrown_weapon"));
 			for (;;)
 			{
-				frame.loop (1);
+				frame.loop ();
 				if (!e) break;
 				// if(e.vr_wpn_from == p && e.vr_drop_born == time)
 				t17 = E(e)->vr_wpn_from.ofs () == p;

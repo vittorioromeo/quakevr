@@ -92,7 +92,7 @@ namespace qc
 void ad_CheckAttack ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_CheckAttack, 2);
+	const FnFrame frame (fnum::ad_CheckAttack);
 	float t0;
 	// if (ad_visblocked(self.enemy)) return;
 	t0 = qc::ad_visblocked(QI(E(G->self)->enemy.bits ())) != 0.0f;
@@ -202,7 +202,7 @@ void ad_CheckAttack ()
 void ad_SoldierCheckAttack ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SoldierCheckAttack, 3);
+	const FnFrame frame (fnum::ad_SoldierCheckAttack);
 	float t0;
 	// if (self.ad_movespeed < 0) {
 	if (E(G->self)->ad_movespeed < 0.0f)
@@ -335,7 +335,7 @@ void ad_SoldierCheckAttack ()
 void ad_PyroCheckAttack ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_PyroCheckAttack, 2);
+	const FnFrame frame (fnum::ad_PyroCheckAttack);
 	float t0;
 	// if (ad_visblocked(self.enemy)) return;
 	t0 = qc::ad_visblocked(QI(E(G->self)->enemy.bits ())) != 0.0f;
@@ -365,7 +365,7 @@ void ad_PyroCheckAttack ()
 void ad_ShamCheckAttack ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ShamCheckAttack, 3);
+	const FnFrame frame (fnum::ad_ShamCheckAttack);
 	float t0;
 	// if (ad_ai_checkmelee(ad_MONAI_MELEESHAM,ad_MONAI_MELEEZTALL)) {
 	t0 = qc::ad_ai_checkmelee(G->VR_SHOVE_MINSPEED_, G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f;
@@ -415,7 +415,7 @@ void ad_ShamCheckAttack ()
 void ad_BogLordCheckAttack ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_BogLordCheckAttack, 3);
+	const FnFrame frame (fnum::ad_BogLordCheckAttack);
 	float t0;
 	// if (self.ad_attack_rage > 0) {
 	if (E(G->self)->ad_attack_rage > 0.0f)
@@ -534,7 +534,7 @@ s479206:
 void ad_SeekerCheckAttack ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SeekerCheckAttack, 3);
+	const FnFrame frame (fnum::ad_SeekerCheckAttack);
 	float t0;
 	// if (ad_ai_checkmelee(ad_MONAI_MELRAGESEEKER,ad_MONAI_MELEEZTALL)) {
 	t0 = qc::ad_ai_checkmelee(G->MIN_CHARMER_DISTANCE_, G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f;
@@ -588,7 +588,7 @@ s479228:
 void ad_SantaCheckAttack ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SantaCheckAttack, 3);
+	const FnFrame frame (fnum::ad_SantaCheckAttack);
 	const Ent self = game::self ();
 	float t0;
 	// if (ad_ai_checkmelee(ad_MONAI_MELEESANTA,ad_FALSE)) {
@@ -664,7 +664,7 @@ void ad_SantaCheckAttack ()
 void ad_RaindeerCheckAttack ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_RaindeerCheckAttack, 3);
+	const FnFrame frame (fnum::ad_RaindeerCheckAttack);
 	const Ent self = game::self ();
 	float t0;
 	// if (ad_ai_checkmelee(ad_MONAI_MELEERAINDEER,ad_FALSE)) {
@@ -726,7 +726,7 @@ void ad_RaindeerCheckAttack ()
 void ad_SnowmanCheckAttack ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SnowmanCheckAttack, 3);
+	const FnFrame frame (fnum::ad_SnowmanCheckAttack);
 	const Ent self = game::self ();
 	float t0;
 	// if (ad_ai_checkmelee(ad_MONAI_MELEESNOWMAN,ad_FALSE)) {
@@ -768,7 +768,7 @@ void ad_SnowmanCheckAttack ()
 void ad_GolemCheckAttack ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_GolemCheckAttack, 1);
+	const FnFrame frame (fnum::ad_GolemCheckAttack);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (!ad_enemy_vis) return;
@@ -827,7 +827,7 @@ void ad_GolemCheckAttack ()
 void ad_ShalCheckAttack ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ShalCheckAttack, 3);
+	const FnFrame frame (fnum::ad_ShalCheckAttack);
 	const Ent self = game::self ();
 	float t0, t1;
 	// if (self.ad_movespeed < 0) {
@@ -961,7 +961,7 @@ void ad_ShalCheckAttack ()
 void ad_EliminatorCheckAttack ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_EliminatorCheckAttack, 1);
+	const FnFrame frame (fnum::ad_EliminatorCheckAttack);
 	const Ent self = game::self ();
 	float t0;
 	// if (!ad_enemy_vis) return;
@@ -997,7 +997,7 @@ void ad_EliminatorCheckAttack ()
 void ad_DeflectorCheckAttack ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_DeflectorCheckAttack, 1);
+	const FnFrame frame (fnum::ad_DeflectorCheckAttack);
 	float t0, t1;
 	// if (!ad_enemy_vis) return;
 	if (!QI(G->ad_enemy_vis))
@@ -1078,7 +1078,7 @@ void ad_DeflectorCheckAttack ()
 void ad_DefenderCheckAttack ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_DefenderCheckAttack, 3);
+	const FnFrame frame (fnum::ad_DefenderCheckAttack);
 	float t0;
 	// if (ad_ai_checkmelee(ad_MONAI_RANGEDEFSSG,ad_FALSE)) {
 	t0 = qc::ad_ai_checkmelee(G->VR_SHOVE_MINSPEED_, G->cVR_OffHand) != 0.0f;
@@ -1141,7 +1141,7 @@ s479667:
 void ad_FloydCheckAttack ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_FloydCheckAttack, 1);
+	const FnFrame frame (fnum::ad_FloydCheckAttack);
 	const Ent self = game::self ();
 	float t0;
 	// if (!ad_enemy_vis) return;
@@ -1177,7 +1177,7 @@ void ad_FloydCheckAttack ()
 void ad_OgreCheckAttack ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_OgreCheckAttack, 4);
+	const FnFrame frame (fnum::ad_OgreCheckAttack);
 	const Ent self = game::self ();
 	float t0;
 	// if (self.ad_enemydist < self.ad_meleerange) {
@@ -1250,7 +1250,7 @@ void ad_OgreCheckAttack ()
 void ad_OgreHamCheckAttack ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_OgreHamCheckAttack, 4);
+	const FnFrame frame (fnum::ad_OgreHamCheckAttack);
 	const Ent self = game::self ();
 	float t0;
 	// if (self.spawnflags & ad_MON_HOGRE_METAL) {
@@ -1321,7 +1321,7 @@ s479765:
 void ad_FreddieCheckAttack ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_FreddieCheckAttack, 3);
+	const FnFrame frame (fnum::ad_FreddieCheckAttack);
 	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
@@ -1431,7 +1431,7 @@ s479897:
 void ad_WizardCheckAttack ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_WizardCheckAttack, 4);
+	const FnFrame frame (fnum::ad_WizardCheckAttack);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (self.spawnflags & ad_MON_WIZARD_ABOVE) {
@@ -1558,7 +1558,7 @@ s479991:
 void ad_SkullWizCheckAttack ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SkullWizCheckAttack, 3);
+	const FnFrame frame (fnum::ad_SkullWizCheckAttack);
 	const Ent self = game::self ();
 	float t0;
 	// if (self.ad_enemydist < ad_MONAI_MELEESKULLW && !self.ad_bodystatic) {
@@ -1599,7 +1599,7 @@ void ad_SkullWizCheckAttack ()
 void ad_LostCheckAttack ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_LostCheckAttack, 4);
+	const FnFrame frame (fnum::ad_LostCheckAttack);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	int t0;
 	// if (self.enemy.ad_classtype != ad_CT_ENEMYTARGET && self.height > 0) {
@@ -1704,7 +1704,7 @@ s480114:
 void ad_JimCheckAttack ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_JimCheckAttack, 1);
+	const FnFrame frame (fnum::ad_JimCheckAttack);
 	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
@@ -1816,7 +1816,7 @@ s480204:
 void ad_SweeperCheckAttack ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SweeperCheckAttack, 2);
+	const FnFrame frame (fnum::ad_SweeperCheckAttack);
 	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
@@ -1924,7 +1924,7 @@ s480303:
 void ad_SentinelCheckAttack ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SentinelCheckAttack, 1);
+	const FnFrame frame (fnum::ad_SentinelCheckAttack);
 	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	int t0;
@@ -1975,7 +1975,7 @@ void ad_SentinelCheckAttack ()
 void ad_TurretbCheckAttack ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_TurretbCheckAttack, 12);
+	const FnFrame frame (fnum::ad_TurretbCheckAttack);
 	const Ent self = game::self ();
 	int t0;
 	glm::vec3 v0;
@@ -2013,7 +2013,7 @@ void ad_TurretbCheckAttack ()
 void ad_CenturionCheckAttack ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_CenturionCheckAttack, 1);
+	const FnFrame frame (fnum::ad_CenturionCheckAttack);
 	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
@@ -2125,7 +2125,7 @@ s480464:
 void ad_GargoyleCheckAttack ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_GargoyleCheckAttack, 1);
+	const FnFrame frame (fnum::ad_GargoyleCheckAttack);
 	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
@@ -2237,7 +2237,7 @@ s480554:
 void ad_GauntCheckAttack ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_GauntCheckAttack, 1);
+	const FnFrame frame (fnum::ad_GauntCheckAttack);
 	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
@@ -2349,7 +2349,7 @@ s480644:
 void ad_FishCheckAttack ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_FishCheckAttack, 3);
+	const FnFrame frame (fnum::ad_FishCheckAttack);
 	float t0;
 	// if (ad_ai_checkmelee(ad_MONAI_MELEEKNIGHT,ad_FALSE)) {
 	t0 = qc::ad_ai_checkmelee(G->VR_TD_FROM_, G->cVR_OffHand) != 0.0f;
@@ -2373,7 +2373,7 @@ void ad_FishCheckAttack ()
 void ad_EelCheckAttack ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_EelCheckAttack, 3);
+	const FnFrame frame (fnum::ad_EelCheckAttack);
 	const Ent self = game::self ();
 	float t0;
 	// if (time > self.ad_attack_finished) {
@@ -2413,7 +2413,7 @@ s480688:
 void ad_WraithCheckAttack ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_WraithCheckAttack, 1);
+	const FnFrame frame (fnum::ad_WraithCheckAttack);
 	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
@@ -2511,7 +2511,7 @@ s480766:
 void ad_MinotaurCheckAttack ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_MinotaurCheckAttack, 4);
+	const FnFrame frame (fnum::ad_MinotaurCheckAttack);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
 	// if ( !(self.spawnflags & ad_MON_MINOTAUR_MINIONS) && self.ad_movespeed >= 0) {
@@ -2718,7 +2718,7 @@ s480944:
 void ad_DroleCheckAttack ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_DroleCheckAttack, 3);
+	const FnFrame frame (fnum::ad_DroleCheckAttack);
 	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
@@ -2870,7 +2870,7 @@ s481071:
 void ad_DGuardQCheckAttack ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_DGuardQCheckAttack, 2);
+	const FnFrame frame (fnum::ad_DGuardQCheckAttack);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (ad_visblocked(self.enemy)) return;
@@ -2971,7 +2971,7 @@ void ad_DGuardQCheckAttack ()
 void ad_DSergeantCheckAttack ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_DSergeantCheckAttack, 2);
+	const FnFrame frame (fnum::ad_DSergeantCheckAttack);
 	float t0;
 	int t1;
 	// if (ad_visblocked(self.enemy)) return;
@@ -3060,7 +3060,7 @@ s481228:
 void ad_DLordCheckAttack ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_DLordCheckAttack, 2);
+	const FnFrame frame (fnum::ad_DLordCheckAttack);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (ad_visblocked(self.enemy)) return;
@@ -3147,7 +3147,7 @@ void ad_DLordCheckAttack ()
 void ad_DPrinceCheckAttack ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_DPrinceCheckAttack, 2);
+	const FnFrame frame (fnum::ad_DPrinceCheckAttack);
 	float t0;
 	// if (ad_visblocked(self.enemy)) return;
 	t0 = qc::ad_visblocked(QI(E(G->self)->enemy.bits ())) != 0.0f;
@@ -3241,7 +3241,7 @@ void ad_DPrinceCheckAttack ()
 void ad_DFuryCheckAttack ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_DFuryCheckAttack, 2);
+	const FnFrame frame (fnum::ad_DFuryCheckAttack);
 	float t0, t1;
 	// if (ad_visblocked(self.enemy)) return;
 	t0 = qc::ad_visblocked(QI(E(G->self)->enemy.bits ())) != 0.0f;
@@ -3389,7 +3389,7 @@ void ad_DFuryCheckAttack ()
 void ad_JusticeCheckAttack ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_JusticeCheckAttack, 5);
+	const FnFrame frame (fnum::ad_JusticeCheckAttack);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	int t0;
 	// if (self.enemy.flags & ad_FL_MONSTER) {
@@ -3524,7 +3524,7 @@ void ad_JusticeCheckAttack ()
 void ad_DCrossCheckAttack ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_DCrossCheckAttack, 1);
+	const FnFrame frame (fnum::ad_DCrossCheckAttack);
 	float t0;
 	// if (!ad_enemy_vis) return;
 	if (!QI(G->ad_enemy_vis))
@@ -3590,7 +3590,7 @@ s481791:
 void ad_ZombiekCheckAttack ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ZombiekCheckAttack, 1);
+	const FnFrame frame (fnum::ad_ZombiekCheckAttack);
 	const Ent self = game::self ();
 	float t0;
 	int t1;
@@ -3660,7 +3660,7 @@ void ad_ZombiekCheckAttack ()
 void ad_BoilCheckAttack ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_BoilCheckAttack, 1);
+	const FnFrame frame (fnum::ad_BoilCheckAttack);
 	const Ent self = game::self ();
 	// if (!ad_enemy_vis) return;
 	if (!QI(G->ad_enemy_vis))
@@ -3679,7 +3679,7 @@ void ad_BoilCheckAttack ()
 void ad_SpawnCheckAttack ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SpawnCheckAttack, 2);
+	const FnFrame frame (fnum::ad_SpawnCheckAttack);
 	float t0;
 	// if (ad_visblocked(self.enemy)) return;
 	t0 = qc::ad_visblocked(QI(E(G->self)->enemy.bits ())) != 0.0f;
@@ -3764,7 +3764,7 @@ void ad_SpawnCheckAttack ()
 void ad_DemonCheckAttack ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_DemonCheckAttack, 3);
+	const FnFrame frame (fnum::ad_DemonCheckAttack);
 	const Ent self = game::self ();
 	float t0, t1;
 	// if (ad_ai_checkmelee(ad_MONAI_MELEEDEMON,ad_FALSE)) {
@@ -3857,7 +3857,7 @@ void ad_DemonCheckAttack ()
 void ad_ScorpionCheckAttack ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ScorpionCheckAttack, 3);
+	const FnFrame frame (fnum::ad_ScorpionCheckAttack);
 	float t0;
 	// if (ad_ai_checkmelee(ad_MONAI_MELEESCORPION,ad_FALSE)) {
 	t0 = qc::ad_ai_checkmelee(G->VR_TD_FROM_, G->cVR_OffHand) != 0.0f;
@@ -3970,7 +3970,7 @@ s482121:
 void ad_DogCheckAttack ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_DogCheckAttack, 3);
+	const FnFrame frame (fnum::ad_DogCheckAttack);
 	const Ent self = game::self ();
 	float t0, t1;
 	// if (ad_ai_checkmelee(ad_MONAI_MELEEDOG,ad_FALSE)) {
@@ -4047,7 +4047,7 @@ void ad_DogCheckAttack ()
 void ad_SpiderCheckAttack ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SpiderCheckAttack, 3);
+	const FnFrame frame (fnum::ad_SpiderCheckAttack);
 	float t0, t1;
 	// if (ad_ai_checkmelee(ad_MONAI_MELEESPIDER,ad_FALSE)) {
 	t0 = qc::ad_ai_checkmelee(G->VR_MELEE_TIPJUMP_, G->cVR_OffHand) != 0.0f;
@@ -4193,7 +4193,7 @@ s482338:
 void ad_SteelclawCheckAttack ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SteelclawCheckAttack, 3);
+	const FnFrame frame (fnum::ad_SteelclawCheckAttack);
 	const Ent self = game::self ();
 	float t0, t1;
 	// if (ad_ai_checkmelee(ad_MONAI_MELEESTEELCLAW,ad_FALSE) && random() < 0.5) {
@@ -4247,7 +4247,7 @@ void ad_SteelclawCheckAttack ()
 void ad_ElfCheckAttack ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ElfCheckAttack, 3);
+	const FnFrame frame (fnum::ad_ElfCheckAttack);
 	float t0, t1;
 	// if (ad_ai_checkmelee(ad_MONAI_MELEEELF,ad_FALSE)) {
 	t0 = qc::ad_ai_checkmelee(G->VR_MELEE_TIPJUMP_, G->cVR_OffHand) != 0.0f;
@@ -4393,7 +4393,7 @@ s482523:
 void ad_VorelingCheckAttack ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_VorelingCheckAttack, 3);
+	const FnFrame frame (fnum::ad_VorelingCheckAttack);
 	float t0, t1;
 	// if (ad_ai_checkmelee(ad_MONAI_MELEEVORELING,ad_FALSE)) {
 	t0 = qc::ad_ai_checkmelee(G->VR_MELEE_TIPJUMP_, G->cVR_OffHand) != 0.0f;
@@ -4539,7 +4539,7 @@ s482661:
 void ad_SwamplingCheckAttack ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SwamplingCheckAttack, 3);
+	const FnFrame frame (fnum::ad_SwamplingCheckAttack);
 	float t0, t1;
 	// if (ad_ai_checkmelee(ad_MONAI_MELEESWAMPLING,ad_FALSE)) {
 	t0 = qc::ad_ai_checkmelee(G->VR_MELEE_TIPJUMP_, G->cVR_OffHand) != 0.0f;

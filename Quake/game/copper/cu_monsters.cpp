@@ -85,7 +85,7 @@ namespace qc
 void cu_TallyHitpoints ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_TallyHitpoints, 2);
+	const FnFrame frame (fnum::cu_TallyHitpoints);
 	const Ent self = game::self ();
 	float cu_num, t0;
 	int t1 = I(87872); // (read before written on a path: the VM's slot)
@@ -153,7 +153,7 @@ void cu_TallyHitpoints ()
 void cu_monster_spawnsetup_go ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_monster_spawnsetup_go, 5);
+	const FnFrame frame (fnum::cu_monster_spawnsetup_go);
 	const Ent self = game::self ();
 	int t0;
 	// self.think = cu_SUB_Null;  // just to tidy up after ourselves
@@ -217,7 +217,7 @@ void cu_monster_spawnsetup_go ()
 float cu_monster_spawnsetup (int cu_spawnthink)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_monster_spawnsetup, 1);
+	const FnFrame frame (fnum::cu_monster_spawnsetup);
 	const Ent self = game::self ();
 	float t1 = F(87872); // (read before written on a path: the VM's slot)
 	float t0;
@@ -252,7 +252,7 @@ float cu_monster_spawnsetup (int cu_spawnthink)
 void cu_addmonster (float cu_num)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_addmonster, 2);
+	const FnFrame frame (fnum::cu_addmonster);
 	const Ent self = game::self ();
 	// if (!self.cu_th_checkattack)
 	if (!self->cu_th_checkattack)
@@ -280,7 +280,7 @@ void cu_addmonster (float cu_num)
 float cu_monster_check_enemy_activator (int)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_monster_check_enemy_activator, 4);
+	const FnFrame frame (fnum::cu_monster_check_enemy_activator);
 	float t0;
 	bool t1;
 	// if ((cu_activator.flags & (cu_FL_CLIENT|cu_FL_MONSTER)) && !cu_alive(cu_activator))
@@ -303,7 +303,7 @@ float cu_monster_check_enemy_activator (int)
 float cu_monster_check_enemy_inheritance (int)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_monster_check_enemy_inheritance, 3);
+	const FnFrame frame (fnum::cu_monster_check_enemy_inheritance);
 	float t1 = F(87872); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (!(cu_activator.flags & cu_FL_MONSTER))
@@ -342,7 +342,7 @@ float cu_monster_check_enemy_inheritance (int)
 int cu_find_touching (float cu_onlymonsters)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_find_touching, 2);
+	const FnFrame frame (fnum::cu_find_touching);
 	const Ent self = game::self ();
 	float t1 = F(87872); // (read before written on a path: the VM's slot)
 	float t0;
@@ -353,7 +353,7 @@ int cu_find_touching (float cu_onlymonsters)
 	// while (cu_head != world)
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(cu_head != G->world.ofs ())) goto s799088;
 		// if (cu_head.health <= 0 ||
 		t0 = E(cu_head)->health <= 0.0f;
@@ -394,7 +394,7 @@ s799088:
 void cu_mon_spawner_tryspawn ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_mon_spawner_tryspawn, 2);
+	const FnFrame frame (fnum::cu_mon_spawner_tryspawn);
 	float t0;
 	// if (cu_find_touching(cu_TRUE))
 	t0 = QF(qc::cu_find_touching(G->TRUE_));
@@ -420,7 +420,7 @@ void cu_mon_spawner_tryspawn ()
 int cu_mon_spawner_use (int cu_spawnthink)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_mon_spawner_use, 3);
+	const FnFrame frame (fnum::cu_mon_spawner_use);
 	const Ent self = game::self ();
 	float cu_pause, t0;
 	int cu_mon, t1;
@@ -578,7 +578,7 @@ int cu_mon_spawner_use (int cu_spawnthink)
 void cu_monster_kill (int cu_m)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_monster_kill, 8);
+	const FnFrame frame (fnum::cu_monster_kill);
 	// cu_T_Damage(cu_m, self, self, cu_m.health + 100, cu_DMGTYPE_SCRIPT | cu_DMGTYPE_NOARMOR);
 	qc::cu_T_Damage(cu_m, G->self.ofs (), G->self.ofs (), E(cu_m)->health + 100.0f, 2052.0f);
 	// }
@@ -588,7 +588,7 @@ void cu_monster_kill (int cu_m)
 void cu_monster_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_monster_use, 3);
+	const FnFrame frame (fnum::cu_monster_use);
 	const Ent self = game::self ();
 	float t0;
 	// if (self.health <= 0)
@@ -649,7 +649,7 @@ void cu_monster_use ()
 float cu_monster_alt_use (float cu_wake, float cu_hurt, float cu_bloody, float cu_dead)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_monster_alt_use, 3);
+	const FnFrame frame (fnum::cu_monster_alt_use);
 	const Ent self = game::self ();
 	int cu_t, cu_oact;
 	// if (!(self.spawnflags & cu_SPAWN_ALT_TARG))
@@ -774,7 +774,7 @@ float cu_monster_alt_use (float cu_wake, float cu_hurt, float cu_bloody, float c
 void cu_monster_death_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_monster_death_use, 3);
+	const FnFrame frame (fnum::cu_monster_death_use);
 	const Ent self = game::self ();
 	int t1 = I(87872); // (read before written on a path: the VM's slot)
 	int t0;
@@ -841,7 +841,7 @@ void cu_monster_death_use ()
 void cu_monster_start ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_monster_start, 3);
+	const FnFrame frame (fnum::cu_monster_start);
 	const Ent self = game::self ();
 	float t1 = F(87872); // (read before written on a path: the VM's slot)
 	float t0;
@@ -901,7 +901,7 @@ void cu_monster_start ()
 void cu_monster_start_go ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_monster_start_go, 14);
+	const FnFrame frame (fnum::cu_monster_start_go);
 	int cu_pathgoal, t2, t3;
 	glm::vec3 cu_wtt;
 	// self.takedamage = cu_DAMAGE_AIM;
@@ -1013,7 +1013,7 @@ void cu_monster_start_go ()
 void cu_walkmonster_start_go ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_walkmonster_start_go, 5);
+	const FnFrame frame (fnum::cu_walkmonster_start_go);
 	float t1 = F(87872); // (read before written on a path: the VM's slot)
 	int t0;
 	glm::vec3 v0;
@@ -1087,7 +1087,7 @@ void cu_walkmonster_start_go ()
 void cu_walkmonster_start ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_walkmonster_start, 1);
+	const FnFrame frame (fnum::cu_walkmonster_start);
 	// cu_monster_start();
 	qc::cu_monster_start();
 	// if (self.nextthink <= time)
@@ -1107,7 +1107,7 @@ void cu_walkmonster_start ()
 void cu_flymonster_start_go ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_flymonster_start_go, 5);
+	const FnFrame frame (fnum::cu_flymonster_start_go);
 	int t0;
 	// self.movetype = cu_MOVETYPE_FLY;
 	game::self ().set (&qfields::movetype, G->AID_LAVA_NAILS_);
@@ -1145,7 +1145,7 @@ void cu_flymonster_start_go ()
 void cu_flymonster_start ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_flymonster_start, 1);
+	const FnFrame frame (fnum::cu_flymonster_start);
 	// cu_monster_start();
 	qc::cu_monster_start();
 	// self.flags = self.flags | cu_FL_FLY;
@@ -1167,7 +1167,7 @@ void cu_flymonster_start ()
 void cu_swimmonster_start_go ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_swimmonster_start_go, 5);
+	const FnFrame frame (fnum::cu_swimmonster_start_go);
 	// self.movetype = cu_MOVETYPE_FLY;
 	game::self ().set (&qfields::movetype, G->AID_LAVA_NAILS_);
 	// if (self.oldorigin != cu_VEC_ORIGIN)
@@ -1193,7 +1193,7 @@ void cu_swimmonster_start_go ()
 void cu_swimmonster_start ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_swimmonster_start, 1);
+	const FnFrame frame (fnum::cu_swimmonster_start);
 	// cu_monster_start();
 	qc::cu_monster_start();
 	// self.flags = self.flags | cu_FL_SWIM;
@@ -1215,7 +1215,7 @@ void cu_swimmonster_start ()
 float cu_nomonster_findtarget ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_nomonster_findtarget, 3);
+	const FnFrame frame (fnum::cu_nomonster_findtarget);
 	const Ent self = game::self ();
 	float t1 = F(87872); // (read before written on a path: the VM's slot)
 	float cu_r, t0;
@@ -1274,7 +1274,7 @@ s799779:
 void cu_nomonster_sleep ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_nomonster_sleep, 1);
+	const FnFrame frame (fnum::cu_nomonster_sleep);
 	const Ent self = game::self ();
 	float t0;
 	// if (cu_nomonster_findtarget())
@@ -1301,7 +1301,7 @@ void cu_nomonster_sleep ()
 void cu_nomonster_find ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_nomonster_find, 8);
+	const FnFrame frame (fnum::cu_nomonster_find);
 	const Ent self = game::self ();
 	int cu_e;
 	// self.think = cu_nomonster_sleep;
@@ -1316,7 +1316,7 @@ void cu_nomonster_find ()
 		// while(cu_e)
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!cu_e) break;
 			// if (cu_e.classname != "path_corner")
 			if (QI(QCPP_SNE(E(cu_e)->classname, QSTR(55363, "path_corner"))))
@@ -1337,7 +1337,7 @@ void cu_nomonster_find ()
 		// while(cu_e)
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!cu_e) break;
 			// if (cu_e.classname != "path_corner")
 			if (QI(QCPP_SNE(E(cu_e)->classname, QSTR(55363, "path_corner"))))
@@ -1358,7 +1358,7 @@ void cu_nomonster_find ()
 		// while(cu_e)
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!cu_e) break;
 			// if (cu_e.classname != "path_corner")
 			if (QI(QCPP_SNE(E(cu_e)->classname, QSTR(55363, "path_corner"))))
@@ -1379,7 +1379,7 @@ void cu_nomonster_find ()
 		// while(cu_e)
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!cu_e) break;
 			// if (cu_e.classname != "path_corner")
 			if (QI(QCPP_SNE(E(cu_e)->classname, QSTR(55363, "path_corner"))))
@@ -1401,7 +1401,7 @@ void cu_nomonster_find ()
 void cu_nomonster_go ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_nomonster_go, 8);
+	const FnFrame frame (fnum::cu_nomonster_go);
 	const Ent self = game::self ();
 	int t0;
 	// self.solid = cu_SOLID_SLIDEBOX;
@@ -1425,7 +1425,7 @@ void cu_nomonster_go ()
 float cu_nomonster ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_nomonster, 2);
+	const FnFrame frame (fnum::cu_nomonster);
 	const Ent self = game::self ();
 	float t0;
 	int t1 = I(87872); // (read before written on a path: the VM's slot)

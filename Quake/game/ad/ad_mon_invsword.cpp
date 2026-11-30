@@ -82,7 +82,7 @@ namespace qc
 void ad_invsword_sword_sound ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_invsword_sword_sound, 1);
+	const FnFrame frame (fnum::ad_invsword_sword_sound);
 	const Ent self = game::self ();
 	// self.lip = random();
 	F(OFS_RETURN) = qbi::random();
@@ -117,7 +117,7 @@ void ad_invsword_sword_sound ()
 void ad_invsword_stand1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_invsword_stand1, 2);
+	const FnFrame frame (fnum::ad_invsword_stand1);
 	// void() ad_invsword_stand1 = [ $stand1, ad_invsword_stand1] {ad_ai_stand();};
 	QCPP_STATE(0.0f, G->ad_invsword_stand1);
 	QCPP_CALL(573870, 0, qct::ad_ai_stand);
@@ -127,7 +127,7 @@ void ad_invsword_stand1 ()
 void ad_invsword_stand ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_invsword_stand, 3);
+	const FnFrame frame (fnum::ad_invsword_stand);
 	// void() ad_invsword_stand = { self.state = ad_SWORD_STAND; ad_invsword_stand1(); };
 	game::self ().set (&qfields::state, G->TRUE_);
 	qc::ad_invsword_stand1();
@@ -137,7 +137,7 @@ void ad_invsword_stand ()
 void ad_invsword_runframe ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_invsword_runframe, 3);
+	const FnFrame frame (fnum::ad_invsword_runframe);
 	float t0;
 	int t1;
 	// if (self.health < 1) return;
@@ -195,7 +195,7 @@ void ad_invsword_runframe ()
 void ad_invsword_walk ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_invsword_walk, 5);
+	const FnFrame frame (fnum::ad_invsword_walk);
 	// self.ad_walkframe = 0; self.state = ad_SWORD_WALK;
 	game::self ().set (&qfields::ad_walkframe, 0.0f);
 	game::self ().set (&qfields::state, G->AID_LAVA_NAILS_);
@@ -208,7 +208,7 @@ void ad_invsword_walk ()
 void ad_invsword_run ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_invsword_run, 7);
+	const FnFrame frame (fnum::ad_invsword_run);
 	// self.ad_walkframe = 0; self.state = ad_SWORD_RUN;
 	game::self ().set (&qfields::ad_walkframe, 0.0f);
 	game::self ().set (&qfields::state, G->MOVETYPE_BOUNCE_);
@@ -230,7 +230,7 @@ void ad_invsword_run ()
 void ad_invsword_atk1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_invsword_atk1, 2);
+	const FnFrame frame (fnum::ad_invsword_atk1);
 	// void() ad_invsword_atk1 =[ $melee1, ad_invsword_atk2] {
 	QCPP_STATE(9.0f, G->ad_invsword_atk2);
 	// ad_invsword_sword_sound(); ad_ai_charge(14);};
@@ -243,7 +243,7 @@ void ad_invsword_atk1 ()
 void ad_invsword_atk2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_invsword_atk2, 3);
+	const FnFrame frame (fnum::ad_invsword_atk2);
 	// void() ad_invsword_atk2 =[ $melee2, ad_invsword_atk3] {ad_ai_charge(14);};
 	QCPP_STATE(10.0f, G->ad_invsword_atk3);
 	F(OFS_PARM0) = 14.0f;
@@ -254,7 +254,7 @@ void ad_invsword_atk2 ()
 void ad_invsword_atk3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_invsword_atk3, 3);
+	const FnFrame frame (fnum::ad_invsword_atk3);
 	// void() ad_invsword_atk3 =[ $melee3, ad_invsword_atk4] {ad_ai_charge(14);};
 	QCPP_STATE(11.0f, G->ad_invsword_atk4);
 	F(OFS_PARM0) = 14.0f;
@@ -265,7 +265,7 @@ void ad_invsword_atk3 ()
 void ad_invsword_atk4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_invsword_atk4, 3);
+	const FnFrame frame (fnum::ad_invsword_atk4);
 	// void() ad_invsword_atk4 =[ $melee4, ad_invsword_atk5] {ad_ai_charge(14);};
 	QCPP_STATE(12.0f, G->ad_invsword_atk5);
 	F(OFS_PARM0) = 14.0f;
@@ -276,7 +276,7 @@ void ad_invsword_atk4 ()
 void ad_invsword_atk5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_invsword_atk5, 2);
+	const FnFrame frame (fnum::ad_invsword_atk5);
 	// void() ad_invsword_atk5 =[ $melee5, ad_invsword_atk6] {
 	QCPP_STATE(13.0f, G->ad_invsword_atk6);
 	// ad_invsword_sword_sound(); ad_ai_melee();};
@@ -288,7 +288,7 @@ void ad_invsword_atk5 ()
 void ad_invsword_atk6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_invsword_atk6, 2);
+	const FnFrame frame (fnum::ad_invsword_atk6);
 	// void() ad_invsword_atk6 =[ $melee6, ad_invsword_atk7] {ad_ai_melee();};
 	QCPP_STATE(14.0f, G->ad_invsword_atk7);
 	QCPP_CALL(573967, 0, qct::ad_ai_melee);
@@ -298,7 +298,7 @@ void ad_invsword_atk6 ()
 void ad_invsword_atk7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_invsword_atk7, 2);
+	const FnFrame frame (fnum::ad_invsword_atk7);
 	// void() ad_invsword_atk7 =[ $melee7, ad_invsword_atk8] {ad_ai_melee();};
 	QCPP_STATE(15.0f, G->ad_invsword_atk8);
 	QCPP_CALL(573970, 0, qct::ad_ai_melee);
@@ -308,7 +308,7 @@ void ad_invsword_atk7 ()
 void ad_invsword_atk8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_invsword_atk8, 2);
+	const FnFrame frame (fnum::ad_invsword_atk8);
 	// void() ad_invsword_atk8 =[ $melee8, ad_invsword_atk9] {
 	QCPP_STATE(16.0f, G->ad_invsword_atk9);
 	// ad_invsword_sword_sound(); ad_ai_charge(14);};
@@ -321,7 +321,7 @@ void ad_invsword_atk8 ()
 void ad_invsword_atk9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_invsword_atk9, 3);
+	const FnFrame frame (fnum::ad_invsword_atk9);
 	// void() ad_invsword_atk9 =[ $melee9, ad_invsword_atk10] {ad_ai_charge(14);};
 	QCPP_STATE(17.0f, G->ad_invsword_atk10);
 	F(OFS_PARM0) = 14.0f;
@@ -332,7 +332,7 @@ void ad_invsword_atk9 ()
 void ad_invsword_atk10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_invsword_atk10, 3);
+	const FnFrame frame (fnum::ad_invsword_atk10);
 	// void() ad_invsword_atk10 =[ $melee10,ad_invsword_run] {ad_ai_charge(14);};
 	QCPP_STATE(18.0f, G->ad_invsword_run);
 	F(OFS_PARM0) = 14.0f;
@@ -343,7 +343,7 @@ void ad_invsword_atk10 ()
 void ad_invsword_pain1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_invsword_pain1, 3);
+	const FnFrame frame (fnum::ad_invsword_pain1);
 	// void() ad_invsword_pain1 =[ $melee2, ad_invsword_pain2] {ad_ai_back(3);}
 	QCPP_STATE(10.0f, G->ad_invsword_pain2);
 	F(OFS_PARM0) = 3.0f;
@@ -354,7 +354,7 @@ void ad_invsword_pain1 ()
 void ad_invsword_pain2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_invsword_pain2, 3);
+	const FnFrame frame (fnum::ad_invsword_pain2);
 	// void() ad_invsword_pain2 =[ $melee3, ad_invsword_pain3] {ad_ai_back(3);}
 	QCPP_STATE(11.0f, G->ad_invsword_pain3);
 	F(OFS_PARM0) = 3.0f;
@@ -365,7 +365,7 @@ void ad_invsword_pain2 ()
 void ad_invsword_pain3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_invsword_pain3, 3);
+	const FnFrame frame (fnum::ad_invsword_pain3);
 	// void() ad_invsword_pain3 =[ $melee4, ad_invsword_pain4] {ad_ai_back(2);}
 	QCPP_STATE(12.0f, G->ad_invsword_pain4);
 	F(OFS_PARM0) = 2.0f;
@@ -376,7 +376,7 @@ void ad_invsword_pain3 ()
 void ad_invsword_pain4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_invsword_pain4, 2);
+	const FnFrame frame (fnum::ad_invsword_pain4);
 	// void() ad_invsword_pain4 =[ $melee5, ad_invsword_run] {}
 	QCPP_STATE(13.0f, G->ad_invsword_run);
 }
@@ -385,7 +385,7 @@ void ad_invsword_pain4 ()
 void ad_invsword_pain (int, int ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_invsword_pain, 3);
+	const FnFrame frame (fnum::ad_invsword_pain);
 	const Ent self = game::self ();
 	// if (self.ad_attack_timer == ad_TRUE) return;
 	if (self->ad_attack_timer == G->TRUE_)
@@ -413,7 +413,7 @@ void ad_invsword_pain (int, int ad_attacker, float ad_damage)
 void ad_invsword_die1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_invsword_die1, 2);
+	const FnFrame frame (fnum::ad_invsword_die1);
 	// void() ad_invsword_die1 =[ $death1, ad_invsword_die2] {};
 	QCPP_STATE(19.0f, G->ad_invsword_die2);
 }
@@ -422,7 +422,7 @@ void ad_invsword_die1 ()
 void ad_invsword_die2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_invsword_die2, 2);
+	const FnFrame frame (fnum::ad_invsword_die2);
 	// void() ad_invsword_die2 =[ $death2, ad_invsword_die3] {ad_monster_check_gib();};
 	QCPP_STATE(20.0f, G->ad_invsword_die3);
 	QCPP_CALL(574027, 0, qct::ad_monster_check_gib);
@@ -432,7 +432,7 @@ void ad_invsword_die2 ()
 void ad_invsword_die3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_invsword_die3, 2);
+	const FnFrame frame (fnum::ad_invsword_die3);
 	// void() ad_invsword_die3 =[ $death3, ad_invsword_die4] {ad_monster_check_gib();
 	QCPP_STATE(21.0f, G->ad_invsword_die4);
 	qc::ad_monster_check_gib();
@@ -444,7 +444,7 @@ void ad_invsword_die3 ()
 void ad_invsword_die4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_invsword_die4, 2);
+	const FnFrame frame (fnum::ad_invsword_die4);
 	// void() ad_invsword_die4 =[ $death4, ad_invsword_die5] {};
 	QCPP_STATE(22.0f, G->ad_invsword_die5);
 }
@@ -453,7 +453,7 @@ void ad_invsword_die4 ()
 void ad_invsword_die5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_invsword_die5, 2);
+	const FnFrame frame (fnum::ad_invsword_die5);
 	// void() ad_invsword_die5 =[ $death5, ad_invsword_die6] {};
 	QCPP_STATE(23.0f, G->ad_invsword_die6);
 }
@@ -462,7 +462,7 @@ void ad_invsword_die5 ()
 void ad_invsword_die6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_invsword_die6, 2);
+	const FnFrame frame (fnum::ad_invsword_die6);
 	// void() ad_invsword_die6 =[ $death6, ad_invsword_die7] {};
 	QCPP_STATE(24.0f, G->ad_invsword_die7);
 }
@@ -471,7 +471,7 @@ void ad_invsword_die6 ()
 void ad_invsword_die7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_invsword_die7, 7);
+	const FnFrame frame (fnum::ad_invsword_die7);
 	// void() ad_invsword_die7 =[ $death7, ad_invsword_die8] {
 	QCPP_STATE(25.0f, G->ad_invsword_die8);
 	// sound (self, ad_CHAN_WEAPON, ad_GIB_SOUND_METALB, 1, ad_ATTN_NORM);};
@@ -487,7 +487,7 @@ void ad_invsword_die7 ()
 void ad_invsword_die8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_invsword_die8, 2);
+	const FnFrame frame (fnum::ad_invsword_die8);
 	// void() ad_invsword_die8 =[ $death8, ad_invsword_die9] {};
 	QCPP_STATE(26.0f, G->ad_invsword_die9);
 }
@@ -496,7 +496,7 @@ void ad_invsword_die8 ()
 void ad_invsword_die9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_invsword_die9, 2);
+	const FnFrame frame (fnum::ad_invsword_die9);
 	// void() ad_invsword_die9 =[ $death9, ad_invsword_die10] {ad_monster_death_postcheck();};
 	QCPP_STATE(27.0f, G->ad_invsword_die10);
 	QCPP_CALL(574051, 0, qct::ad_monster_death_postcheck);
@@ -506,7 +506,7 @@ void ad_invsword_die9 ()
 void ad_invsword_die10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_invsword_die10, 2);
+	const FnFrame frame (fnum::ad_invsword_die10);
 	// void() ad_invsword_die10 =[ $death10, ad_invsword_die10] {ad_monster_deadbody_check();};
 	QCPP_STATE(28.0f, G->ad_invsword_die10);
 	QCPP_CALL(574054, 0, qct::ad_monster_deadbody_check);
@@ -516,7 +516,7 @@ void ad_invsword_die10 ()
 void ad_invsword_dieb1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_invsword_dieb1, 2);
+	const FnFrame frame (fnum::ad_invsword_dieb1);
 	// void() ad_invsword_dieb1 =[ $deathb1, ad_invsword_dieb2] {};
 	QCPP_STATE(29.0f, G->ad_invsword_dieb2);
 }
@@ -525,7 +525,7 @@ void ad_invsword_dieb1 ()
 void ad_invsword_dieb2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_invsword_dieb2, 2);
+	const FnFrame frame (fnum::ad_invsword_dieb2);
 	// void() ad_invsword_dieb2 =[ $deathb2, ad_invsword_dieb3] {ad_monster_check_gib();};
 	QCPP_STATE(30.0f, G->ad_invsword_dieb3);
 	QCPP_CALL(574059, 0, qct::ad_monster_check_gib);
@@ -535,7 +535,7 @@ void ad_invsword_dieb2 ()
 void ad_invsword_dieb3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_invsword_dieb3, 2);
+	const FnFrame frame (fnum::ad_invsword_dieb3);
 	// void() ad_invsword_dieb3 =[ $deathb3, ad_invsword_dieb4] {ad_monster_check_gib();
 	QCPP_STATE(31.0f, G->ad_invsword_dieb4);
 	qc::ad_monster_check_gib();
@@ -547,7 +547,7 @@ void ad_invsword_dieb3 ()
 void ad_invsword_dieb4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_invsword_dieb4, 2);
+	const FnFrame frame (fnum::ad_invsword_dieb4);
 	// void() ad_invsword_dieb4 =[ $deathb4, ad_invsword_dieb5] {};
 	QCPP_STATE(32.0f, G->ad_invsword_dieb5);
 }
@@ -556,7 +556,7 @@ void ad_invsword_dieb4 ()
 void ad_invsword_dieb5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_invsword_dieb5, 2);
+	const FnFrame frame (fnum::ad_invsword_dieb5);
 	// void() ad_invsword_dieb5 =[ $deathb5, ad_invsword_dieb6] {};
 	QCPP_STATE(33.0f, G->ad_invsword_dieb6);
 }
@@ -565,7 +565,7 @@ void ad_invsword_dieb5 ()
 void ad_invsword_dieb6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_invsword_dieb6, 2);
+	const FnFrame frame (fnum::ad_invsword_dieb6);
 	// void() ad_invsword_dieb6 =[ $deathb6, ad_invsword_dieb7] {};
 	QCPP_STATE(34.0f, G->ad_invsword_dieb7);
 }
@@ -574,7 +574,7 @@ void ad_invsword_dieb6 ()
 void ad_invsword_dieb7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_invsword_dieb7, 7);
+	const FnFrame frame (fnum::ad_invsword_dieb7);
 	// void() ad_invsword_dieb7 =[ $deathb7, ad_invsword_dieb8] {
 	QCPP_STATE(35.0f, G->ad_invsword_dieb8);
 	// sound (self, ad_CHAN_WEAPON, ad_GIB_SOUND_METALB, 1, ad_ATTN_NORM);};
@@ -590,7 +590,7 @@ void ad_invsword_dieb7 ()
 void ad_invsword_dieb8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_invsword_dieb8, 2);
+	const FnFrame frame (fnum::ad_invsword_dieb8);
 	// void() ad_invsword_dieb8 =[ $deathb8, ad_invsword_dieb9] {};
 	QCPP_STATE(36.0f, G->ad_invsword_dieb9);
 }
@@ -599,7 +599,7 @@ void ad_invsword_dieb8 ()
 void ad_invsword_dieb9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_invsword_dieb9, 2);
+	const FnFrame frame (fnum::ad_invsword_dieb9);
 	// void() ad_invsword_dieb9 =[ $deathb9, ad_invsword_dieb10] {};
 	QCPP_STATE(37.0f, G->ad_invsword_dieb10);
 }
@@ -608,7 +608,7 @@ void ad_invsword_dieb9 ()
 void ad_invsword_dieb10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_invsword_dieb10, 2);
+	const FnFrame frame (fnum::ad_invsword_dieb10);
 	// void() ad_invsword_dieb10 =[ $deathb10, ad_invsword_dieb11] {ad_monster_death_postcheck();};
 	QCPP_STATE(38.0f, G->ad_invsword_dieb11);
 	QCPP_CALL(574085, 0, qct::ad_monster_death_postcheck);
@@ -618,7 +618,7 @@ void ad_invsword_dieb10 ()
 void ad_invsword_dieb11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_invsword_dieb11, 2);
+	const FnFrame frame (fnum::ad_invsword_dieb11);
 	// void() ad_invsword_dieb11 =[ $deathb11, ad_invsword_dieb11] {ad_monster_deadbody_check();};
 	QCPP_STATE(39.0f, G->ad_invsword_dieb11);
 	QCPP_CALL(574088, 0, qct::ad_monster_deadbody_check);
@@ -628,7 +628,7 @@ void ad_invsword_dieb11 ()
 void ad_invsword_die ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_invsword_die, 1);
+	const FnFrame frame (fnum::ad_invsword_die);
 	bool t0;
 	// ad_monster_death_precheck();
 	qc::ad_monster_death_precheck();
@@ -651,7 +651,7 @@ void ad_invsword_die ()
 void ad_monster_sword ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_sword, 1);
+	const FnFrame frame (fnum::ad_monster_sword);
 	const Ent self = game::self ();
 	float t0;
 	// if (ad_monster_checkspawn() == ad_TRUE) return;

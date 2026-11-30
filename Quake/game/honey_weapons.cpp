@@ -38,7 +38,7 @@ namespace qc
 void splashy ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::splashy, 2);
+	const FnFrame frame (fnum::splashy);
 	const Ent self = game::self ();
 	// spawn_tfog(self.origin);
 	qc::spawn_tfog(self->origin);
@@ -53,14 +53,14 @@ void splashy ()
 void poopy (int lol)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::poopy, 4);
+	const FnFrame frame (fnum::poopy);
 	int rnde;
 	// rnde = find(world, classname, lol);
 	rnde = QBUILTINI(qb::find, G->world, fld::classname, lol);
 	// while(rnde){
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!rnde) break;
 		// if(rnde.health > 0){
 		if (E(rnde)->health > 0.0f)

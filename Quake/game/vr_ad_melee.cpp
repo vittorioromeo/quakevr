@@ -95,7 +95,7 @@ namespace qc
 float VR_ADMelee_ForClass (float t)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ADMelee_ForClass, 2);
+	const FnFrame frame (fnum::VR_ADMelee_ForClass);
 	// if(t == ad_CT_MONDFURY)    { return VR_ADMELEE_FURY; }
 	if (t == G->ad_CT_MONDFURY)
 	{
@@ -154,7 +154,7 @@ float VR_ADMelee_ForClass (float t)
 void VR_ADMelee_Ensure (float xKind)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ADMelee_Ensure, 2);
+	const FnFrame frame (fnum::VR_ADMelee_Ensure);
 	int e;
 	// if(xKind <= 0)
 	if (xKind <= 0.0f)
@@ -184,7 +184,7 @@ void VR_ADMelee_Ensure (float xKind)
 void VR_ADMelee_Prepare (float xClass)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ADMelee_Prepare, 2);
+	const FnFrame frame (fnum::VR_ADMelee_Prepare);
 	bool t0;
 	// if(cvar_hget(cvarh_vr_admelee_drops))
 	t0 = qbi::cvar_hget(G->cvarh_vr_admelee_drops) != 0.0f;
@@ -199,7 +199,7 @@ void VR_ADMelee_Prepare (float xClass)
 // vr_ad_melee.qc:66
 void VR_ADMelee_Placed (float wid, float xFlags)
 {
-	const FnFrame frame (fnum::VR_ADMelee_Placed, 2);
+	const FnFrame frame (fnum::VR_ADMelee_Placed);
 	// if(wid == WID_SWORD)
 	if (wid == 13.0f)
 	{
@@ -212,7 +212,7 @@ void VR_ADMelee_Placed (float wid, float xFlags)
 // vr_ad_melee.qc:76
 void VR_ADMelee_EnsureCarried (int p)
 {
-	const FnFrame frame (fnum::VR_ADMelee_EnsureCarried, 3);
+	const FnFrame frame (fnum::VR_ADMelee_EnsureCarried);
 	// VR_ADMelee_Placed(p.weapon, p.weaponflags);
 	qc::VR_ADMelee_Placed(E(p)->weapon, E(p)->weaponflags);
 	// VR_ADMelee_Placed(p.weapon2, p.weaponflags2);
@@ -236,7 +236,7 @@ void VR_ADMelee_EnsureCarried (int p)
 void VR_ADMelee_DropOne (float xKind, float xSide)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ADMelee_DropOne, 2);
+	const FnFrame frame (fnum::VR_ADMelee_DropOne);
 	const Ent self = game::self ();
 	float t0, t1;
 	int w;
@@ -290,7 +290,7 @@ void VR_ADMelee_DropOne (float xKind, float xSide)
 float VR_ADMelee_KnightSwordOf (float t)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ADMelee_KnightSwordOf, 2);
+	const FnFrame frame (fnum::VR_ADMelee_KnightSwordOf);
 	bool t0;
 	// if(t == ad_CT_MONKNIGHT) { return 1; }
 	if (t == G->ad_CT_MONKNIGHT)
@@ -311,7 +311,7 @@ float VR_ADMelee_KnightSwordOf (float t)
 float VR_ADMelee_PhantomDrop ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ADMelee_PhantomDrop, 2);
+	const FnFrame frame (fnum::VR_ADMelee_PhantomDrop);
 	const Ent self = game::self ();
 	int t1 = I(86831); // (read before written on a path: the VM's slot)
 	bool t0;
@@ -339,7 +339,7 @@ float VR_ADMelee_PhantomDrop ()
 void VR_ADMelee_Drop ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ADMelee_Drop, 2);
+	const FnFrame frame (fnum::VR_ADMelee_Drop);
 	const Ent self = game::self ();
 	float ks, kind, t0, t1;
 	int ternary, ternary_77502;
@@ -440,7 +440,7 @@ void VR_ADMelee_Drop ()
 void VR_Flail_Rattle (int p, float, float xSpeed)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Flail_Rattle, 2);
+	const FnFrame frame (fnum::VR_Flail_Rattle);
 	// if(!cvar_hget(cvarh_vr_flail_rattle) || !cvar_hget(cvarh_vr_ad_mounted))
 	if (!qbi::cvar_hget(G->cvarh_vr_flail_rattle) || !qbi::cvar_hget(G->cvarh_vr_ad_mounted))
 	{
@@ -460,7 +460,7 @@ void VR_Flail_Rattle (int p, float, float xSpeed)
 void VR_Flail_Hit (int p, float xHand, int t, glm::vec3 xAt, glm::vec3 xDir, float xSpeed, float xMass)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Flail_Hit, 2);
+	const FnFrame frame (fnum::VR_Flail_Hit);
 	float t1 = F(77535); // (read before written on a path: the VM's slot)
 	float t6 = F(86836); // (read before written on a path: the VM's slot)
 	float least, xBoth, dmg, ternary, most, strength, counter, speed, dmgSpeed, before, t0, t3;
@@ -650,7 +650,7 @@ void VR_Flail_Hit (int p, float xHand, int t, glm::vec3 xAt, glm::vec3 xDir, flo
 float VR_FlailHead_IsFlail (int w)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlailHead_IsFlail, 3);
+	const FnFrame frame (fnum::VR_FlailHead_IsFlail);
 	float t1 = F(86836); // (read before written on a path: the VM's slot)
 	int t0;
 	// return w.classname == "thrown_weapon" && w.weapon == WID_SWORD && VR_ADMelee_Kind(w.weaponflags) == VR_ADMELEE_FLAIL;
@@ -672,7 +672,7 @@ float VR_FlailHead_IsFlail (int w)
 int VR_FlailHead_Of (int w)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlailHead_Of, 3);
+	const FnFrame frame (fnum::VR_FlailHead_Of);
 	float t1 = F(86836); // (read before written on a path: the VM's slot)
 	int h;
 	bool t0;
@@ -702,7 +702,7 @@ int VR_FlailHead_Of (int w)
 int VR_FlailHead_Handle (int h)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlailHead_Handle, 3);
+	const FnFrame frame (fnum::VR_FlailHead_Handle);
 	float t1 = F(86836); // (read before written on a path: the VM's slot)
 	int w;
 	bool t0;
@@ -732,7 +732,7 @@ int VR_FlailHead_Handle (int h)
 void VR_FlailHead_Think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlailHead_Think, 2);
+	const FnFrame frame (fnum::VR_FlailHead_Think);
 	const Ent self = game::self ();
 	float t1 = F(86836); // (read before written on a path: the VM's slot)
 	float t0;
@@ -788,7 +788,7 @@ void VR_FlailHead_Think ()
 void VR_FlailHead_Impact (float xSpeed)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlailHead_Impact, 2);
+	const FnFrame frame (fnum::VR_FlailHead_Impact);
 	float ternary, spare, t0, t1, t2;
 	int t3 = I(86838); // (read before written on a path: the VM's slot)
 	int w, was;
@@ -870,7 +870,7 @@ void VR_FlailHead_Impact (float xSpeed)
 void VR_FlailHead_Attach (int xGun, int xFrom)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlailHead_Attach, 2);
+	const FnFrame frame (fnum::VR_FlailHead_Attach);
 	float t1 = F(86836); // (read before written on a path: the VM's slot)
 	float dm, ternary, doff, ternary_77511, t0;
 	int h, ternary_77512;
@@ -1071,7 +1071,7 @@ void VR_FlailHead_Attach (int xGun, int xFrom)
 void VR_FlailHead_Taken (int xGun, int xPlayer, float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlailHead_Taken, 2);
+	const FnFrame frame (fnum::VR_FlailHead_Taken);
 	int h;
 	// entity h = VR_FlailHead_Of(xGun);
 	h = qc::VR_FlailHead_Of(xGun);
@@ -1118,7 +1118,7 @@ void VR_FlailHead_Taken (int xGun, int xPlayer, float xHand)
 void VR_FlailHead_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlailHead_Frame, 2);
+	const FnFrame frame (fnum::VR_FlailHead_Frame);
 	float t1 = F(86836); // (read before written on a path: the VM's slot)
 	float t0;
 	int w;
@@ -1145,7 +1145,7 @@ void VR_FlailHead_Frame ()
 	w = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53762, "thrown_weapon"));
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!w) break;
 		// if(VR_FlailHead_IsFlail(w) && !VR_FlailHead_Of(w))
 		t0 = qc::VR_FlailHead_IsFlail(w);
@@ -1169,7 +1169,7 @@ void VR_FlailHead_Frame ()
 void VR_ADMelee_Report (int xWhat, float xOk)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ADMelee_Report, 2);
+	const FnFrame frame (fnum::VR_ADMelee_Report);
 	int ternary;
 	// bprint(sprintf("admelee: %s: %s\n", xWhat, xOk ? "PASS" : "FAIL"));
 	if (xOk != 0.0f)
@@ -1190,7 +1190,7 @@ void VR_ADMelee_Report (int xWhat, float xOk)
 void VR_ADMelee_Take (int p, int w, float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ADMelee_Take, 6);
+	const FnFrame frame (fnum::VR_ADMelee_Take);
 	float catching;
 	int was, wasOther;
 	// VRGiveEntWeapon(p, xHand, WID_FIST, 0, 0);
@@ -1228,7 +1228,7 @@ void VR_ADMelee_Take (int p, int w, float xHand)
 void VR_ADMelee_Hand (int p, float xHand, float xFlags)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ADMelee_Hand, 2);
+	const FnFrame frame (fnum::VR_ADMelee_Hand);
 	int w;
 	// entity w = CreateThrownWeapon(p, WID_SWORD, xFlags, WeaponInst_New(0), p.origin, p.angles, '0 0 0', '0 0 0',
 	I(OFS_RETURN) = qc::WeaponInst_New(0.0f);
@@ -1250,7 +1250,7 @@ void VR_ADMelee_Hand (int p, float xHand, float xFlags)
 float VR_ADMelee_Blow (int p, float xHand, float xBoth)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ADMelee_Blow, 7);
+	const FnFrame frame (fnum::VR_ADMelee_Blow);
 	float bits, ternary;
 	int t, was, b;
 	// entity t = vr_adgun_test_target;
@@ -1313,7 +1313,7 @@ float VR_ADMelee_Blow (int p, float xHand, float xBoth)
 void VR_ADMelee_Hold (int p, float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ADMelee_Hold, 19);
+	const FnFrame frame (fnum::VR_ADMelee_Hold);
 	int was, ternary;
 	glm::vec3 d, v6;
 	// entity was = self;
@@ -1345,7 +1345,7 @@ void VR_ADMelee_Hold (int p, float xHand)
 float VR_ADMelee_ClassOf (float xKind)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ADMelee_ClassOf, 2);
+	const FnFrame frame (fnum::VR_ADMelee_ClassOf);
 	// if(xKind == VR_ADMELEE_FURY)    { return ad_CT_MONDFURY; }
 	if (xKind == G->TRUE_)
 	{
@@ -1404,7 +1404,7 @@ float VR_ADMelee_ClassOf (float xKind)
 void VR_ADMelee_Finish ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ADMelee_Finish, 15);
+	const FnFrame frame (fnum::VR_ADMelee_Finish);
 	float reach, t1;
 	int p, was, ternary, t0;
 	glm::vec3 v6;
@@ -1459,7 +1459,7 @@ void VR_ADMelee_Finish ()
 void VR_ADMelee_Think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ADMelee_Think, 3);
+	const FnFrame frame (fnum::VR_ADMelee_Think);
 	float t1 = F(77525); // (read before written on a path: the VM's slot)
 	float t2 = F(77526); // (read before written on a path: the VM's slot)
 	float t10 = F(77534); // (read before written on a path: the VM's slot)
@@ -1491,7 +1491,7 @@ void VR_ADMelee_Think ()
 		e = QBUILTINI(qb::nextent, G->world);
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!e) break;
 			// if((vr_admelee_class < 0 ? e.classname == "monster_sword" : e.ad_classtype == vr_admelee_class) && e.health > 0 &&
 			if (G->vr_admelee_class < 0.0f)
@@ -1609,7 +1609,7 @@ void VR_ADMelee_Think ()
 	t = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53762, "thrown_weapon"));
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!t) break;
 		// if(t.weapon == WID_SWORD && t.weaponflags == vr_admelee_flags)
 		t0 = E(t)->weapon == 13.0f;
@@ -1874,7 +1874,7 @@ void VR_ADMelee_Think ()
 float VR_ADMelee_Carried (int xWhere, float wid, float xFlags, int xModel)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ADMelee_Carried, 2);
+	const FnFrame frame (fnum::VR_ADMelee_Carried);
 	float k, ternary, ok, t0;
 	int ternary_77506;
 	// float k = wid == WID_SWORD ? VR_ADMelee_Kind(xFlags) : 0;
@@ -1908,7 +1908,7 @@ float VR_ADMelee_Carried (int xWhere, float wid, float xFlags, int xModel)
 void VR_ADMelee_TakeNearest (int p, float xKeep)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ADMelee_TakeNearest, 4);
+	const FnFrame frame (fnum::VR_ADMelee_TakeNearest);
 	float t1 = F(77513); // (read before written on a path: the VM's slot)
 	float bestD, flags, ok, hs, ternary, kept, t2, t3, t5, t6, t9, t12;
 	int t14 = I(86920); // (read before written on a path: the VM's slot)
@@ -1921,7 +1921,7 @@ void VR_ADMelee_TakeNearest (int p, float xKeep)
 	e = QBUILTINI(qb::nextent, G->world);
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if(e.classname == "thrown_weapon" && e.weapon == WID_SWORD && VR_ADMelee_Kind(e.weaponflags) > 0 &&
 		t0 = QI(QCPP_SEQ(E(e)->classname, QSTR(53762, "thrown_weapon")));
@@ -2062,7 +2062,7 @@ void VR_ADMelee_TakeNearest (int p, float xKeep)
 void VR_ADMelee_ReportCarried (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ADMelee_ReportCarried, 6);
+	const FnFrame frame (fnum::VR_ADMelee_ReportCarried);
 	float n;
 	// float n = 0;
 	n = 0.0f;
@@ -2091,7 +2091,7 @@ void VR_ADMelee_ReportCarried (int p)
 void VR_ADMelee_CurveTest (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ADMelee_CurveTest, 5);
+	const FnFrame frame (fnum::VR_ADMelee_CurveTest);
 	float ok, kind, bend, most, f, s, ternary, ternary_77526, ternary_77527, curvedOuter, curvedInner, straightOuter, straightInner, i, pass, t0, t2;
 	int was, ternary_77561;
 	glm::vec3 grip, far_, across, mostAt, at, line, pt, off, d, out, outer, inner, half, c0, l0, v3;
@@ -2129,7 +2129,7 @@ void VR_ADMelee_CurveTest (int p)
 	f = 0.270000011f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(f < 1.00999999f)) break;
 		// vector at = VR_Melee_At(min(1, f));
 		at = qc::VR_Melee_At(qbi::min_(1.0f, f));
@@ -2153,7 +2153,7 @@ void VR_ADMelee_CurveTest (int p)
 	s = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(s < 4.0f)) break;
 		// f = s == 0 ? 0.27 : (s == 1 ? 0.57 : (s == 2 ? 0.86 : 1));
 		if (s == 0.0f)
@@ -2214,7 +2214,7 @@ void VR_ADMelee_CurveTest (int p)
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < G->vr_mpt_n)) break;
 		// if(vr_mpt_kind[i] != VR_MPT_EDGE)
 		qc::ArrayGet_vr_mpt_kind(i);
@@ -2274,7 +2274,7 @@ void VR_ADMelee_CurveTest (int p)
 void VR_ADMelee_HolsterTest (int p, float xNew)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ADMelee_HolsterTest, 3);
+	const FnFrame frame (fnum::VR_ADMelee_HolsterTest);
 	float pass, hs, k, ternary, kind, ternary_77506, ternary_77507, flags, refused, inHolster, handEmpty, want, good, t0, t2, t3, t5, t7;
 	int was, lying, e, ternary_77517, ternary_77518, ternary_77519;
 	// float pass = TRUE;
@@ -2285,7 +2285,7 @@ void VR_ADMelee_HolsterTest (int p, float xNew)
 	k = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (xNew != 0.0f)
 		{
 			ternary = 4.0f;
@@ -2361,7 +2361,7 @@ void VR_ADMelee_HolsterTest (int p, float xNew)
 		e = QBUILTINI(qb::findradius, E(p)->origin, 96.0f);
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!e) break;
 			// if((e.classname == "thrown_weapon") && (e.weapon == WID_SWORD) && (VR_ADMelee_Kind(e.weaponflags) == kind))
 			t3 = QCPP_SEQ(E(e)->classname, QSTR(53762, "thrown_weapon"));
@@ -2440,7 +2440,7 @@ void VR_ADMelee_HolsterTest (int p, float xNew)
 int VR_FlailHead_Nearest (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlailHead_Nearest, 5);
+	const FnFrame frame (fnum::VR_FlailHead_Nearest);
 	float t2 = F(77504); // (read before written on a path: the VM's slot)
 	float t0;
 	int best, w;
@@ -2451,7 +2451,7 @@ int VR_FlailHead_Nearest (int p)
 	w = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53762, "thrown_weapon"));
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!w) break;
 		// if(VR_FlailHead_IsFlail(w) && (!best || vlen(w.origin - p.origin) < vlen(best.origin - p.origin)))
 		t0 = qc::VR_FlailHead_IsFlail(w);
@@ -2482,7 +2482,7 @@ int VR_FlailHead_Nearest (int p)
 void VR_FlailHead_Test (float request, int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlailHead_Test, 3);
+	const FnFrame frame (fnum::VR_FlailHead_Test);
 	float handles, heads, paired, orphans, bare, ternary, dw, t0, t2, t4;
 	int was, e, g_, n, m, ternary_77513, ternary_77514, h, ternary_77516, ternary_77517;
 	// entity was = self;
@@ -2500,7 +2500,7 @@ void VR_FlailHead_Test (float request, int p)
 		e = QBUILTINI(qb::nextent, G->world);
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!e) break;
 			// if(e.classname == "vr_flailhead")
 			if (QCPP_SEQ(E(e)->classname, QSTR(70817, "vr_flailhead")))
@@ -2677,7 +2677,7 @@ void VR_FlailHead_Test (float request, int p)
 void AD_MeleeTest (float request, int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::AD_MeleeTest, 2);
+	const FnFrame frame (fnum::AD_MeleeTest);
 	float m1, ternary, ternary_77503, ternary_77504, m2, ternary_77506, ternary_77507, ternary_77508, lone, ternary_77510, ternary_77511, ternary_77512, heavy, ternary_77514, a, ternary_77516, ternary_77517, ternary_77518, b, ternary_77520, ternary_77521, ternary_77522, ternary_77524, ternary_77525, kind, ternary_77527, t0;
 	int t;
 	// if(!cvar_hget(cvarh_vr_ad_mounted))

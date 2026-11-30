@@ -68,7 +68,7 @@ namespace qc
 void VR_STT_Report (int xName, float xPass, int xInfo)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT_Report, 1);
+	const FnFrame frame (fnum::VR_STT_Report);
 	int ternary;
 	// if(!xPass)
 	if (!QI(xPass))
@@ -93,7 +93,7 @@ void VR_STT_Report (int xName, float xPass, int xInfo)
 void VR_STT_Reset (float xAway)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT_Reset, 30);
+	const FnFrame frame (fnum::VR_STT_Reset);
 	float ternary;
 	int m, os, t0;
 	// entity m = stt_m;
@@ -171,7 +171,7 @@ void VR_STT_Reset (float xAway)
 void VR_STT_Stage (float xStage)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT_Stage, 3);
+	const FnFrame frame (fnum::VR_STT_Stage);
 	// stt_stage = xStage;
 	G->stt_stage = xStage;
 	// stt_t0 = time;
@@ -183,7 +183,7 @@ void VR_STT_Stage (float xStage)
 void VR_STT_Next (float xStep)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT_Next, 3);
+	const FnFrame frame (fnum::VR_STT_Next);
 	// stt_step = xStep;
 	G->stt_step = xStep;
 	// VR_STT_Stage(0);
@@ -195,7 +195,7 @@ void VR_STT_Next (float xStep)
 float VR_STT_FindWalled ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT_FindWalled, 4);
+	const FnFrame frame (fnum::VR_STT_FindWalled);
 	float a;
 	glm::vec3 eye, p;
 	// vector eye = stt_m.origin + stt_m.view_ofs;
@@ -204,7 +204,7 @@ float VR_STT_FindWalled ()
 	a = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(a < 360.0f)) break;
 		// makevectors('0 1 0' * a);
 		QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * a);
@@ -244,7 +244,7 @@ float VR_STT_FindWalled ()
 void VR_Stealth_TestFrame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_TestFrame, 2);
+	const FnFrame frame (fnum::VR_Stealth_TestFrame);
 	float t1 = F(77560); // (read before written on a path: the VM's slot)
 	float t8 = F(80715); // (read before written on a path: the VM's slot)
 	float ask, nearest, ternary, ternary_77503, t, walled, pvs, adclass, h0, sneak, plain, ternary_77525, d2, b0, b1, b2, b3, b4, b5, b6, b7, nall, l, t0;
@@ -283,7 +283,7 @@ void VR_Stealth_TestFrame ()
 		e = QBUILTINI(qb::findflags, G->world, fld::flags, G->FL_MONSTER_);
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!e) break;
 			// if(e.health > 0 && vlen(e.origin - stt_p.origin) < nearest)
 			t0 = E(e)->health > 0.0f;
@@ -1058,7 +1058,7 @@ void VR_Stealth_TestFrame ()
 			it = QBUILTINI(qb::findflags, G->world, fld::flags, G->QVR_VRBITS0_MAINHAND_RELOADING_);
 			for (;;)
 			{
-				frame.loop (1);
+				frame.loop ();
 				if (!it) break;
 				// traceline(m.origin + m.view_ofs, it.origin + '0 0 24', TRUE, m);
 				v0 = E(m)->origin + E(m)->view_ofs;
@@ -1251,7 +1251,7 @@ void VR_Stealth_TestFrame ()
 		h = QBUILTINI(qb::nextent, G->world);
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!h) break;
 			// if(!(h.flags & (FL_MONSTER | FL_ITEM)))
 			if (!QI((float)((int)E(h)->flags & (int)288.0f)))

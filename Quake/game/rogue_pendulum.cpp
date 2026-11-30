@@ -73,7 +73,7 @@ namespace qc
 void pend_swing1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::pend_swing1, 5);
+	const FnFrame frame (fnum::pend_swing1);
 	const Ent self = game::self ();
 	// void() pend_swing1   =[ $frame1,  pend_swing2  ]
 	QCPP_STATE(0.0f, G->pend_swing2);
@@ -100,7 +100,7 @@ void pend_swing1 ()
 void pend_swing2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::pend_swing2, 5);
+	const FnFrame frame (fnum::pend_swing2);
 	const Ent self = game::self ();
 	// void() pend_swing2   =[ $frame2,  pend_swing3  ]
 	QCPP_STATE(1.0f, G->pend_swing3);
@@ -125,7 +125,7 @@ void pend_swing2 ()
 void pend_swing3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::pend_swing3, 5);
+	const FnFrame frame (fnum::pend_swing3);
 	const Ent self = game::self ();
 	// void() pend_swing3   =[ $frame3,  pend_swing4  ]
 	QCPP_STATE(2.0f, G->pend_swing4);
@@ -150,7 +150,7 @@ void pend_swing3 ()
 void pend_swing4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::pend_swing4, 7);
+	const FnFrame frame (fnum::pend_swing4);
 	const Ent self = game::self ();
 	// void() pend_swing4   =[ $frame4,  pend_swing5  ]
 	QCPP_STATE(3.0f, G->pend_swing5);
@@ -177,7 +177,7 @@ void pend_swing4 ()
 void pend_swing5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::pend_swing5, 5);
+	const FnFrame frame (fnum::pend_swing5);
 	const Ent self = game::self ();
 	// void() pend_swing5   =[ $frame5,  pend_swing6  ]
 	QCPP_STATE(4.0f, G->pend_swing6);
@@ -202,7 +202,7 @@ void pend_swing5 ()
 void pend_swing6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::pend_swing6, 5);
+	const FnFrame frame (fnum::pend_swing6);
 	const Ent self = game::self ();
 	// void() pend_swing6   =[ $frame6,  pend_swing7  ]
 	QCPP_STATE(5.0f, G->pend_swing7);
@@ -227,7 +227,7 @@ void pend_swing6 ()
 void pend_swing7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::pend_swing7, 5);
+	const FnFrame frame (fnum::pend_swing7);
 	const Ent self = game::self ();
 	// void() pend_swing7   =[ $frame7,  pend_swing8  ]
 	QCPP_STATE(6.0f, G->pend_swing8);
@@ -252,7 +252,7 @@ void pend_swing7 ()
 void pend_swing8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::pend_swing8, 5);
+	const FnFrame frame (fnum::pend_swing8);
 	const Ent self = game::self ();
 	// void() pend_swing8   =[ $frame8,  pend_swing9  ]
 	QCPP_STATE(7.0f, G->pend_swing9);
@@ -277,7 +277,7 @@ void pend_swing8 ()
 void pend_swing9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::pend_swing9, 5);
+	const FnFrame frame (fnum::pend_swing9);
 	const Ent self = game::self ();
 	// void() pend_swing9   =[ $frame9,  pend_swing10 ]
 	QCPP_STATE(8.0f, G->pend_swing10);
@@ -302,7 +302,7 @@ void pend_swing9 ()
 void pend_swing10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::pend_swing10, 5);
+	const FnFrame frame (fnum::pend_swing10);
 	const Ent self = game::self ();
 	// void() pend_swing10  =[ $frame10, pend_swing11 ]
 	QCPP_STATE(9.0f, G->pend_swing11);
@@ -327,7 +327,7 @@ void pend_swing10 ()
 void pend_swing11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::pend_swing11, 5);
+	const FnFrame frame (fnum::pend_swing11);
 	const Ent self = game::self ();
 	// void() pend_swing11  =[ $frame11, pend_swing12 ]
 	QCPP_STATE(10.0f, G->pend_swing12);
@@ -352,7 +352,7 @@ void pend_swing11 ()
 void pend_swing12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::pend_swing12, 5);
+	const FnFrame frame (fnum::pend_swing12);
 	const Ent self = game::self ();
 	// void() pend_swing12  =[ $frame12, pend_swing13 ]
 	QCPP_STATE(11.0f, G->pend_swing13);
@@ -377,7 +377,7 @@ void pend_swing12 ()
 void pend_swing13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::pend_swing13, 5);
+	const FnFrame frame (fnum::pend_swing13);
 	const Ent self = game::self ();
 	// void() pend_swing13  =[ $frame13, pend_swing14 ]
 	QCPP_STATE(12.0f, G->pend_swing14);
@@ -402,7 +402,7 @@ void pend_swing13 ()
 void pend_swing14 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::pend_swing14, 5);
+	const FnFrame frame (fnum::pend_swing14);
 	const Ent self = game::self ();
 	// void() pend_swing14  =[ $frame13, pend_swing15 ]
 	QCPP_STATE(12.0f, G->pend_swing15);
@@ -415,7 +415,7 @@ void pend_swing14 ()
 void pend_swing15 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::pend_swing15, 5);
+	const FnFrame frame (fnum::pend_swing15);
 	const Ent self = game::self ();
 	// void() pend_swing15  =[ $frame12, pend_swing16 ]
 	QCPP_STATE(11.0f, G->pend_swing16);
@@ -442,7 +442,7 @@ void pend_swing15 ()
 void pend_swing16 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::pend_swing16, 5);
+	const FnFrame frame (fnum::pend_swing16);
 	const Ent self = game::self ();
 	// void() pend_swing16  =[ $frame11, pend_swing17 ]
 	QCPP_STATE(10.0f, G->pend_swing17);
@@ -467,7 +467,7 @@ void pend_swing16 ()
 void pend_swing17 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::pend_swing17, 7);
+	const FnFrame frame (fnum::pend_swing17);
 	const Ent self = game::self ();
 	// void() pend_swing17  =[ $frame10, pend_swing18 ]
 	QCPP_STATE(9.0f, G->pend_swing18);
@@ -494,7 +494,7 @@ void pend_swing17 ()
 void pend_swing18 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::pend_swing18, 5);
+	const FnFrame frame (fnum::pend_swing18);
 	const Ent self = game::self ();
 	// void() pend_swing18  =[ $frame9,  pend_swing19 ]
 	QCPP_STATE(8.0f, G->pend_swing19);
@@ -519,7 +519,7 @@ void pend_swing18 ()
 void pend_swing19 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::pend_swing19, 5);
+	const FnFrame frame (fnum::pend_swing19);
 	const Ent self = game::self ();
 	// void() pend_swing19  =[ $frame8,  pend_swing20 ]
 	QCPP_STATE(7.0f, G->pend_swing20);
@@ -544,7 +544,7 @@ void pend_swing19 ()
 void pend_swing20 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::pend_swing20, 5);
+	const FnFrame frame (fnum::pend_swing20);
 	const Ent self = game::self ();
 	// void() pend_swing20  =[ $frame7,  pend_swing21 ]
 	QCPP_STATE(6.0f, G->pend_swing21);
@@ -569,7 +569,7 @@ void pend_swing20 ()
 void pend_swing21 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::pend_swing21, 5);
+	const FnFrame frame (fnum::pend_swing21);
 	const Ent self = game::self ();
 	// void() pend_swing21  =[ $frame6,  pend_swing22 ]
 	QCPP_STATE(5.0f, G->pend_swing22);
@@ -594,7 +594,7 @@ void pend_swing21 ()
 void pend_swing22 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::pend_swing22, 5);
+	const FnFrame frame (fnum::pend_swing22);
 	const Ent self = game::self ();
 	// void() pend_swing22  =[ $frame5,  pend_swing23 ]
 	QCPP_STATE(4.0f, G->pend_swing23);
@@ -619,7 +619,7 @@ void pend_swing22 ()
 void pend_swing23 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::pend_swing23, 5);
+	const FnFrame frame (fnum::pend_swing23);
 	const Ent self = game::self ();
 	// void() pend_swing23  =[ $frame4,  pend_swing24 ]
 	QCPP_STATE(3.0f, G->pend_swing24);
@@ -644,7 +644,7 @@ void pend_swing23 ()
 void pend_swing24 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::pend_swing24, 5);
+	const FnFrame frame (fnum::pend_swing24);
 	const Ent self = game::self ();
 	// void() pend_swing24  =[ $frame3,  pend_swing25 ]
 	QCPP_STATE(2.0f, G->pend_swing25);
@@ -669,7 +669,7 @@ void pend_swing24 ()
 void pend_swing25 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::pend_swing25, 5);
+	const FnFrame frame (fnum::pend_swing25);
 	const Ent self = game::self ();
 	// void() pend_swing25  =[ $frame2,  pend_swing26 ]
 	QCPP_STATE(1.0f, G->pend_swing26);
@@ -694,7 +694,7 @@ void pend_swing25 ()
 void pend_swing26 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::pend_swing26, 5);
+	const FnFrame frame (fnum::pend_swing26);
 	const Ent self = game::self ();
 	// void() pend_swing26  =[ $frame1,  pend_swing1  ]
 	QCPP_STATE(0.0f, G->pend_swing1);
@@ -719,7 +719,7 @@ void pend_swing26 ()
 void pend_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::pend_touch, 3);
+	const FnFrame frame (fnum::pend_touch);
 	// if(other.health < 1 || other.takedamage == DAMAGE_NO)
 	if (E(G->other)->health < 1.0f || E(G->other)->takedamage == G->cVR_OffHand)
 	{
@@ -759,7 +759,7 @@ void pend_touch ()
 void pend_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::pend_use, 7);
+	const FnFrame frame (fnum::pend_use);
 	const Ent self = game::self ();
 	// self.nextthink = time + self.delay;
 	self.set (&qfields::nextthink, G->time + self->delay);
@@ -790,7 +790,7 @@ PEND_TRG - the pendulum must be triggered to start swinging. The delay value sti
 void pendulum ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::pendulum, 5);
+	const FnFrame frame (fnum::pendulum);
 	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/pendulum.mdl", "", "", ""), "Rogue")) { return; }

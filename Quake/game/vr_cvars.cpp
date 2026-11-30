@@ -35,7 +35,7 @@ namespace qc
 float VR_CVar_Make (int name)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_CVar_Make, 2);
+	const FnFrame frame (fnum::VR_CVar_Make);
 	float h;
 	// float h = cvar_hmake(name);
 	h = QBUILTINF(qb::cvar_hmake, name);
@@ -54,7 +54,7 @@ float VR_CVar_Make (int name)
 void VR_CVars_InitAllHandles ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_CVars_InitAllHandles, 1);
+	const FnFrame frame (fnum::VR_CVars_InitAllHandles);
 	// cvar_hclear();
 	QCPP_BUILTIN(82518, 0, 242); // cvar_hclear
 	// vr_cvar_handles_bad = 0;
@@ -68,7 +68,7 @@ void VR_CVars_InitAllHandles ()
 void VR_CVars_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_CVars_Frame, 2);
+	const FnFrame frame (fnum::VR_CVars_Frame);
 	float ternary, t0;
 	// vr_weapondrop_particles_on = cvar_hget(cvarh_vr_weapondrop_particles);
 	G->vr_weapondrop_particles_on = qbi::cvar_hget(G->cvarh_vr_weapondrop_particles);

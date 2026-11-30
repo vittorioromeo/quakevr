@@ -50,7 +50,7 @@ namespace qc
 int BotNav_StackGoal ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::BotNav_StackGoal, 2);
+	const FnFrame frame (fnum::BotNav_StackGoal);
 	const Ent self = game::self ();
 	int t1 = I(86474); // (read before written on a path: the VM's slot)
 	int t0;
@@ -122,7 +122,7 @@ int BotNav_StackGoal ()
 int BotNav_Why (float why)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::BotNav_Why, 2);
+	const FnFrame frame (fnum::BotNav_Why);
 	// if(why == 1) { return "seen"; }
 	if (why == 1.0f)
 	{
@@ -141,7 +141,7 @@ int BotNav_Why (float why)
 void BotNav_NoteSeen ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::BotNav_NoteSeen, 5);
+	const FnFrame frame (fnum::BotNav_NoteSeen);
 	const Ent self = game::self ();
 	int p, g_, t0;
 	// entity p = world;
@@ -190,7 +190,7 @@ void BotNav_NoteSeen ()
 void BotNav_Note ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::BotNav_Note, 2);
+	const FnFrame frame (fnum::BotNav_Note);
 	bool t0;
 	// if(cvar_hget(cvarh_vr_bot_navmesh))
 	t0 = qbi::cvar_hget(G->cvarh_vr_bot_navmesh) != 0.0f;
@@ -206,7 +206,7 @@ void BotNav_Note ()
 float BotNav_FoeOk (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::BotNav_FoeOk, 4);
+	const FnFrame frame (fnum::BotNav_FoeOk);
 	const Ent self = game::self ();
 	float t0, t1;
 	// if(!p || p == self || p.classname != "player" || p.health <= 0 || !p.modelindex)
@@ -244,7 +244,7 @@ float BotNav_FoeOk (int p)
 float BotNav_Needs (int g_)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::BotNav_Needs, 3);
+	const FnFrame frame (fnum::BotNav_Needs);
 	const Ent self = game::self ();
 	float t1 = F(77501); // (read before written on a path: the VM's slot)
 	float t0;
@@ -274,7 +274,7 @@ float BotNav_Needs (int g_)
 void BotNav_Stop (int why)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::BotNav_Stop, 2);
+	const FnFrame frame (fnum::BotNav_Stop);
 	const Ent self = game::self ();
 	// if(!self.vr_botnav)
 	if (!self->vr_botnav)
@@ -302,7 +302,7 @@ void BotNav_Stop (int why)
 float BotNav_Take (int g_, float why, float route)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::BotNav_Take, 2);
+	const FnFrame frame (fnum::BotNav_Take);
 	const Ent self = game::self ();
 	float t0, t3;
 	glm::vec3 pr;
@@ -369,7 +369,7 @@ float BotNav_Take (int g_, float why, float route)
 float BotNav_Look ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::BotNav_Look, 2);
+	const FnFrame frame (fnum::BotNav_Look);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float bestp, p, t0;
 	int best, e;
@@ -393,7 +393,7 @@ float BotNav_Look ()
 	e = QBUILTINI(qb::findradius, E(G->self)->origin, F(OFS_RETURN));
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if(e.classname == "player" && !fisible(e))
 		t0 = QCPP_SEQ(E(e)->classname, QSTR(53483, "player"));
@@ -448,7 +448,7 @@ float BotNav_Look ()
 float BotNav_Step ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::BotNav_Step, 2);
+	const FnFrame frame (fnum::BotNav_Step);
 	const Ent self = game::self ();
 	float why, t0, t5;
 	int g_, goal, ternary, ternary_77503;
@@ -649,7 +649,7 @@ float BotNav_Step ()
 void BotShaft ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::BotShaft, 2);
+	const FnFrame frame (fnum::BotShaft);
 	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float r, t0;

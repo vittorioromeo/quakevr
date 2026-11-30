@@ -43,7 +43,7 @@ namespace qc
 float ad_walkmove (float ad_yaw, float ad_dist)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_walkmove, 3);
+	const FnFrame frame (fnum::ad_walkmove);
 	const Ent self = game::self ();
 	// if (self.ad_attack_state == ad_AS_TURRET) return ad_FALSE;
 	if (self->ad_attack_state == G->QVR_HS_RIGHT_HIP_HOLSTER_)
@@ -68,7 +68,7 @@ float ad_walkmove (float ad_yaw, float ad_dist)
 void ad_movetogoal (float ad_step)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_movetogoal, 6);
+	const FnFrame frame (fnum::ad_movetogoal);
 	const Ent self = game::self ();
 	// self.ad_lastorigin = self.origin;
 	self.set (&qfields::ad_lastorigin, self->origin);
@@ -96,7 +96,7 @@ void ad_movetogoal (float ad_step)
 void ad_centerprint (int ad_client, int ad_s1)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_centerprint, 2);
+	const FnFrame frame (fnum::ad_centerprint);
 	// if (!ad_client.ad_suppressCenterPrint)
 	if (!QI(E(ad_client)->ad_suppressCenterPrint))
 	{
@@ -118,7 +118,7 @@ void ad_centerprint (int ad_client, int ad_s1)
 void ad_centerprint3 (int ad_client, int ad_s1, int ad_s2, int ad_s3)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_centerprint3, 2);
+	const FnFrame frame (fnum::ad_centerprint3);
 	// if (!ad_client.ad_suppressCenterPrint)
 	if (!QI(E(ad_client)->ad_suppressCenterPrint))
 	{
@@ -144,7 +144,7 @@ void ad_centerprint3 (int ad_client, int ad_s1, int ad_s2, int ad_s3)
 void ad_centerprint7 (int ad_client, int ad_s1, int ad_s2, int ad_s3, int ad_s4, int ad_s5, int ad_s6, int ad_s7)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_centerprint7, 2);
+	const FnFrame frame (fnum::ad_centerprint7);
 	// if (!ad_client.ad_suppressCenterPrint)
 	if (!QI(E(ad_client)->ad_suppressCenterPrint))
 	{

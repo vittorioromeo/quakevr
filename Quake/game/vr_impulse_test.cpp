@@ -74,7 +74,7 @@ namespace qc
 float VR_TestImpulse ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TestImpulse, 3);
+	const FnFrame frame (fnum::VR_TestImpulse);
 	float t1 = F(77600); // (read before written on a path: the VM's slot)
 	float t5 = F(77613); // (read before written on a path: the VM's slot)
 	float t10 = F(82555); // (read before written on a path: the VM's slot)
@@ -413,7 +413,7 @@ float VR_TestImpulse ()
 			// while(lying)
 			for (;;)
 			{
-				frame.loop (1);
+				frame.loop ();
 				if (!lying) break;
 				// if(lying.vr_gib && lying.ltime == time && lying.carry_player == world && lying.origin == self.origin)
 				t4 = E(lying)->vr_gib;
@@ -561,7 +561,7 @@ float VR_TestImpulse ()
 			pieceIndex = 0.0f;
 			for (;;)
 			{
-				frame.loop (2);
+				frame.loop ();
 				if (!(pieceIndex < 9.0f)) break;
 				// float pieceRow = pieceIndex < 5 ? 0 : 1;
 				if (pieceIndex < 5.0f)
@@ -696,7 +696,7 @@ float VR_TestImpulse ()
 				c = 0.0f;
 				for (;;)
 				{
-					frame.loop (2);
+					frame.loop ();
 					if (!(c < 8.0f)) break;
 					// vector corner = self.mins;
 					corner = E(G->self)->mins;
@@ -842,7 +842,7 @@ float VR_TestImpulse ()
 		// while(gib)
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!gib) break;
 			// if(gib.vr_gib && gib.carry_player == world && gib.ltime == time && gib.model == "progs/gib1.mdl")
 			t4 = E(gib)->vr_gib;
@@ -1113,7 +1113,7 @@ float VR_TestImpulse ()
 				shot = QBUILTINI(qb::nextent, G->world);
 				for (;;)
 				{
-					frame.loop (1);
+					frame.loop ();
 					if (!shot) goto s223760;
 					// if(shot.owner == shooter)
 					if (E(shot)->owner.ofs () == shooter)
@@ -1175,7 +1175,7 @@ s223760:
 		near_ = QBUILTINI(qb::findradius, E(G->self)->origin, 4000.0f);
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!near_) break;
 			// if((near.flags & FL_MONSTER) && near.health > 0 && vlen(near.origin - self.origin) < lobberDist &&
 			t5 = (float)((int)E(near_)->flags & (int)G->FL_MONSTER_);

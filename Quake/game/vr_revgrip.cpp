@@ -43,7 +43,7 @@ namespace qc
 float VR_RevGrip_OnTake (int ent, int p, float xHand, float xFlags, float xUpright)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RevGrip_OnTake, 4);
+	const FnFrame frame (fnum::VR_RevGrip_OnTake);
 	float own, flags, ternary_77510, t3;
 	int ternary;
 	glm::vec3 c;
@@ -99,7 +99,7 @@ float VR_RevGrip_OnTake (int ent, int p, float xHand, float xFlags, float xUprig
 void VR_RevGrip_Embed (int e, int p, float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RevGrip_Embed, 3);
+	const FnFrame frame (fnum::VR_RevGrip_Embed);
 	// if(e.vr_hold_hands)
 	if (E(e)->vr_hold_hands != 0.0f)
 	{
@@ -116,7 +116,7 @@ void VR_RevGrip_Embed (int e, int p, float xHand)
 float VR_RevGrip_TakeCarried (int p, float xHand, float xFlags)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RevGrip_TakeCarried, 4);
+	const FnFrame frame (fnum::VR_RevGrip_TakeCarried);
 	float flags, ternary_77507, t3;
 	int ternary;
 	glm::vec3 c;
@@ -159,7 +159,7 @@ float VR_RevGrip_TakeCarried (int p, float xHand, float xFlags)
 void VR_RevGrip_HandFrame (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RevGrip_HandFrame, 2);
+	const FnFrame frame (fnum::VR_RevGrip_HandFrame);
 	const Ent self = game::self ();
 	float bit, ternary, sec, secWas, t4;
 	// float bit = xHand == cVR_MainHand ? 2 : 1;
@@ -200,7 +200,7 @@ void VR_RevGrip_HandFrame (float xHand)
 void VR_RevGrip_Flip (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RevGrip_Flip, 3);
+	const FnFrame frame (fnum::VR_RevGrip_Flip);
 	const Ent self = game::self ();
 	float t5 = F(77516); // (read before written on a path: the VM's slot)
 	float flags, pulse, ternary, vol, k, t0, t6, t8, t11, t13;

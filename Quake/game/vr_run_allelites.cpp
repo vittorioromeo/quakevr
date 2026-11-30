@@ -32,7 +32,7 @@ namespace qc
 float VR_RunAllElites_Forces (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RunAllElites_Forces, 2);
+	const FnFrame frame (fnum::VR_RunAllElites_Forces);
 	float t1 = F(82832); // (read before written on a path: the VM's slot)
 	float t0;
 	// if(!cvar_hget(cvarh_vr_run_allelites) || !e.vr_ag || deathmatch)

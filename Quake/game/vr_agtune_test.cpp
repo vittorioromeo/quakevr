@@ -71,7 +71,7 @@ namespace qc
 // vr_agtune_test.qc:50
 void ArrayGet_vr_agtt_ref (float __indexg)
 {
-	QCPP_ENTERF(25149, 2);
+	QCPP_ENTERF(25149);
 	// vector vr_agtt_ref[512]; // swing: the reference swing's weapon forward, each frame
 	if (!(__indexg < 0.0f))
 	{
@@ -2512,7 +2512,7 @@ void ArrayGet_vr_agtt_ref (float __indexg)
 // vr_agtune_test.qc:51
 void ArrayGet_vr_agtt_refu (float __indexg)
 {
-	QCPP_ENTERF(25150, 2);
+	QCPP_ENTERF(25150);
 	// vector vr_agtt_refu[512];
 	if (!(__indexg < 0.0f))
 	{
@@ -4953,7 +4953,7 @@ void ArrayGet_vr_agtt_refu (float __indexg)
 // vr_agtune_test.qc:50
 void ArraySet_vr_agtt_ref (float indexs___, glm::vec3 value___)
 {
-	QCPP_ENTERF(25151, 2);
+	QCPP_ENTERF(25151);
 	// vector vr_agtt_ref[512]; // swing: the reference swing's weapon forward, each frame
 	if (!(indexs___ < 0.0f))
 	{
@@ -7909,7 +7909,7 @@ void ArraySet_vr_agtt_ref (float indexs___, glm::vec3 value___)
 // vr_agtune_test.qc:51
 void ArraySet_vr_agtt_refu (float indexs___, glm::vec3 value___)
 {
-	QCPP_ENTERF(25152, 2);
+	QCPP_ENTERF(25152);
 	// vector vr_agtt_refu[512];
 	if (!(indexs___ < 0.0f))
 	{
@@ -10867,7 +10867,7 @@ void ArraySet_vr_agtt_refu (float indexs___, glm::vec3 value___)
 int VR_AGTT_Spawn (float kind, float code, float dist)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGTT_Spawn, 4);
+	const FnFrame frame (fnum::VR_AGTT_Spawn);
 	int p, oldself, g_;
 	glm::vec3 at;
 	// entity p = vr_agtt_pl;
@@ -10903,7 +10903,7 @@ int VR_AGTT_Spawn (float kind, float code, float dist)
 void VR_AGTT_Remove (int g_)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGTT_Remove, 1);
+	const FnFrame frame (fnum::VR_AGTT_Remove);
 	// if(!g)
 	if (!g_)
 	{
@@ -10929,7 +10929,7 @@ void VR_AGTT_Remove (int g_)
 void VR_AGTT_Hold (int g_)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGTT_Hold, 12);
+	const FnFrame frame (fnum::VR_AGTT_Hold);
 	// g.think = SUB_Null;
 	Ent (g_).set (&qfields::think, G->SUB_Null);
 	// g.nextthink = -1;
@@ -10947,7 +10947,7 @@ void VR_AGTT_Hold (int g_)
 void VR_AGTT_Hunt (int g_)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGTT_Hunt, 5);
+	const FnFrame frame (fnum::VR_AGTT_Hunt);
 	int oldself;
 	// entity oldself = self;
 	oldself = G->self.ofs ();
@@ -10966,7 +10966,7 @@ void VR_AGTT_Hunt (int g_)
 void VR_AGTT_Next (float c)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGTT_Next, 2);
+	const FnFrame frame (fnum::VR_AGTT_Next);
 	// VR_AGTT_Remove(vr_agtt_g);
 	qc::VR_AGTT_Remove(G->vr_agtt_g.ofs ());
 	// vr_agtt_g = world;
@@ -10986,7 +10986,7 @@ void VR_AGTT_Next (float c)
 void VR_AGTT_End ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGTT_End, 2);
+	const FnFrame frame (fnum::VR_AGTT_End);
 	float t0;
 	// VR_AGTT_Remove(vr_agtt_g);
 	qc::VR_AGTT_Remove(G->vr_agtt_g.ofs ());
@@ -11020,7 +11020,7 @@ void VR_AGTT_End ()
 void VR_AGTT_Fire (float code, float want, int name)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGTT_Fire, 2);
+	const FnFrame frame (fnum::VR_AGTT_Fire);
 	float t0;
 	int p, ternary, t1;
 	// if(vr_agtt_phase == 0)
@@ -11112,7 +11112,7 @@ void VR_AGTT_Fire (float code, float want, int name)
 float VR_AGTT_Reload (float wid)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGTT_Reload, 2);
+	const FnFrame frame (fnum::VR_AGTT_Reload);
 	float t, ternary;
 	int oldself;
 	// if(vr_agtt_phase == 0)
@@ -11171,7 +11171,7 @@ float VR_AGTT_Reload (float wid)
 float VR_AGTT_Step (int g_, float rel)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGTT_Step, 7);
+	const FnFrame frame (fnum::VR_AGTT_Step);
 	float d;
 	int oldself;
 	glm::vec3 o;
@@ -11197,7 +11197,7 @@ float VR_AGTT_Step (int g_, float rel)
 void VR_AGTT_SpeedSet (float s, float b, float st)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGTT_SpeedSet, 2);
+	const FnFrame frame (fnum::VR_AGTT_SpeedSet);
 	float t1 = F(77507); // (read before written on a path: the VM's slot)
 	float f, bk, sd, t0;
 	int g_;
@@ -11243,7 +11243,7 @@ void VR_AGTT_SpeedSet (float s, float b, float st)
 void VR_AGTT_SwingBegin (int g_, float raised)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGTT_SwingBegin, 4);
+	const FnFrame frame (fnum::VR_AGTT_SwingBegin);
 	int oldself;
 	glm::vec3 v0;
 	// entity oldself = self;
@@ -11280,7 +11280,7 @@ void VR_AGTT_SwingBegin (int g_, float raised)
 float VR_AGTT_Off (glm::vec3 f, glm::vec3 u, float k)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGTT_Off, 3);
+	const FnFrame frame (fnum::VR_AGTT_Off);
 	float t0;
 	// return max(vlen(f - vr_agtt_ref[k]), vlen(u - vr_agtt_refu[k])) * 57.29578;
 	F(OFS_RETURN) = qbi::vlen(f - (qc::ArrayGet_vr_agtt_ref((k * 3.0f) / 3.0f), QV(OFS_RETURN)));
@@ -11295,7 +11295,7 @@ float VR_AGTT_Off (glm::vec3 f, glm::vec3 u, float k)
 void VR_AGTune_TestFrame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGTune_TestFrame, 2);
+	const FnFrame frame (fnum::VR_AGTune_TestFrame);
 	float req, sk, want, n, worn, c, t, ternary, ssg, k, shots, flying, seen, armed, cd, gun, span, t0, t1;
 	int e, pl, g_, oldself, p, e2, ternary_77517;
 	// float req = cvar_hget(cvarh_vr_agtune_test);
@@ -11342,7 +11342,7 @@ void VR_AGTune_TestFrame ()
 			// while(e)
 			for (;;)
 			{
-				frame.loop (1);
+				frame.loop ();
 				if (!e) break;
 				// if(e.vr_ag && e.vr_ag_kind <= 3)
 				t0 = E(e)->vr_ag;
@@ -11739,7 +11739,7 @@ void VR_AGTune_TestFrame ()
 		// while(e2)
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!e2) break;
 			// flying = flying + (e2.owner == g);
 			flying = flying + (E(e2)->owner.ofs () == g_);

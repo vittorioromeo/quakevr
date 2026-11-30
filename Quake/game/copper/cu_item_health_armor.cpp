@@ -44,7 +44,7 @@ namespace qc
 void cu_health_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_health_touch, 1);
+	const FnFrame frame (fnum::cu_health_touch);
 	const Ent self = game::self ();
 	float t1 = F(87872); // (read before written on a path: the VM's slot)
 	float t0;
@@ -75,7 +75,7 @@ void cu_health_touch ()
 		// while (cu_pl != other)
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(cu_pl != G->other.ofs ())) break;
 			// if (cu_T_Heal(cu_pl, 100, cu_FALSE))
 			t0 = qc::cu_T_Heal(cu_pl, 100.0f, G->cVR_OffHand) != 0.0f;
@@ -106,7 +106,7 @@ void cu_health_touch ()
 void cu_item_health_go ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_item_health_go, 8);
+	const FnFrame frame (fnum::cu_item_health_go);
 	const Ent self = game::self ();
 	// self.touch = cu_health_touch;
 	self.set (&qfields::touch, G->cu_health_touch);
@@ -182,7 +182,7 @@ Keys:
 void cu_item_health ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_item_health, 1);
+	const FnFrame frame (fnum::cu_item_health);
 	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
@@ -224,7 +224,7 @@ void cu_item_health ()
 void cu_armor_set_type (int cu_e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_armor_set_type, 3);
+	const FnFrame frame (fnum::cu_armor_set_type);
 	// if (cu_e.classname != "player")
 	if (QI(QCPP_SNE(E(cu_e)->classname, QSTR(53483, "player"))))
 	{
@@ -270,7 +270,7 @@ void cu_armor_set_type (int cu_e)
 float cu_armor_give (int cu_e, float cu_amt, float cu_absorb, float cu_replace)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_armor_give, 1);
+	const FnFrame frame (fnum::cu_armor_give);
 	float t1 = F(87872); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (!cu_amt)
@@ -395,7 +395,7 @@ s789657:
 void cu_armor_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_armor_touch, 1);
+	const FnFrame frame (fnum::cu_armor_touch);
 	const Ent self = game::self ();
 	float t0;
 	// if (!cu_CheckValidTouch()) return;
@@ -426,7 +426,7 @@ void cu_armor_touch ()
 void cu_StartArmor (float cu_skn, float cu_amt)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_StartArmor, 1);
+	const FnFrame frame (fnum::cu_StartArmor);
 	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
@@ -491,7 +491,7 @@ Keys:
 void cu_item_armor1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_item_armor1, 3);
+	const FnFrame frame (fnum::cu_item_armor1);
 	// void() cu_item_armor1 = { cu_StartArmor(0,100); }
 	F(OFS_PARM0) = 0.0f;
 	F(OFS_PARM1) = 100.0f;
@@ -511,7 +511,7 @@ Keys:
 void cu_item_armor2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_item_armor2, 3);
+	const FnFrame frame (fnum::cu_item_armor2);
 	// void() cu_item_armor2 = { cu_StartArmor(1,150); }
 	F(OFS_PARM0) = 1.0f;
 	F(OFS_PARM1) = 150.0f;

@@ -49,7 +49,7 @@ namespace qc
 void VR_AS_Begin ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AS_Begin, 3);
+	const FnFrame frame (fnum::VR_AS_Begin);
 	// VR_Test_BeginFlags("airskewer", VR_TEST_LOUD);
 	I(OFS_PARM0) = QSTR(60409, "airskewer");
 	F(OFS_PARM1) = G->TRUE_;
@@ -82,7 +82,7 @@ void VR_AS_Begin ()
 int VR_AS_Gib (int p, glm::vec3 xAt, float xThrown)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AS_Gib, 1);
+	const FnFrame frame (fnum::VR_AS_Gib);
 	float gs, ternary;
 	int g_, t0;
 	glm::vec3 v0;
@@ -144,7 +144,7 @@ int VR_AS_Gib (int p, glm::vec3 xAt, float xThrown)
 void VR_AS_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AS_Frame, 4);
+	const FnFrame frame (fnum::VR_AS_Frame);
 	const Ent self = game::self ();
 	float t2 = F(85778); // (read before written on a path: the VM's slot)
 	float t3 = F(85779); // (read before written on a path: the VM's slot)

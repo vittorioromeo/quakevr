@@ -49,7 +49,7 @@ namespace qc
 void VR_DeathDoll_Precache ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DeathDoll_Precache, 2);
+	const FnFrame frame (fnum::VR_DeathDoll_Precache);
 	float t0;
 	// if(fileexists("progs/vrdoll_lean.mdl") && fileexists("progs/vrdoll.mdl") && fileexists("progs/vrdoll_brawny.mdl") &&
 	t0 = QBUILTINF(qb::fileexists, QSTR(56490, "progs/vrdoll_lean.mdl"));
@@ -88,7 +88,7 @@ void VR_DeathDoll_Precache ()
 float VR_DeathDoll_Avatar (int b, int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DeathDoll_Avatar, 1);
+	const FnFrame frame (fnum::VR_DeathDoll_Avatar);
 	glm::vec3 ab, v0;
 	// if(!vr_deathdoll_models)
 	if (!QI(G->vr_deathdoll_models))
@@ -145,7 +145,7 @@ float VR_DeathDoll_Avatar (int b, int p)
 float VR_DeathDoll_Has (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DeathDoll_Has, 3);
+	const FnFrame frame (fnum::VR_DeathDoll_Has);
 	int t1 = I(80717); // (read before written on a path: the VM's slot)
 	int t0;
 	// return p.vr_deathdoll_body != world && p.vr_deathdoll_body.vr_deathdoll == p;
@@ -161,7 +161,7 @@ float VR_DeathDoll_Has (int p)
 float VR_DeathDoll_InUse (int b)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DeathDoll_InUse, 3);
+	const FnFrame frame (fnum::VR_DeathDoll_InUse);
 	int t1 = I(80717); // (read before written on a path: the VM's slot)
 	int t0;
 	// return b.vr_deathdoll != world && b.vr_deathdoll.health <= 0 && b.vr_deathdoll.vr_deathdoll_body == b;
@@ -182,7 +182,7 @@ float VR_DeathDoll_InUse (int b)
 void VR_DeathDoll_Anim ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DeathDoll_Anim, 7);
+	const FnFrame frame (fnum::VR_DeathDoll_Anim);
 	const Ent self = game::self ();
 	// self.frame = self.vr_deathdoll_next;
 	self.set (&qfields::frame, self->vr_deathdoll_next);
@@ -205,7 +205,7 @@ void VR_DeathDoll_Anim ()
 float VR_DeathDoll_Make (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DeathDoll_Make, 2);
+	const FnFrame frame (fnum::VR_DeathDoll_Make);
 	float t1 = F(80717); // (read before written on a path: the VM's slot)
 	float first, last, i, t0;
 	int b;

@@ -62,7 +62,7 @@ namespace qc
 void ad_ResetPowerInvRing (int ad_targ, float ad_powtimer)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ResetPowerInvRing, 2);
+	const FnFrame frame (fnum::ad_ResetPowerInvRing);
 	float t0;
 	// if (ad_powtimer == 0) {
 	if (ad_powtimer == 0.0f)
@@ -99,7 +99,7 @@ void ad_ResetPowerInvRing (int ad_targ, float ad_powtimer)
 void ad_ResetPowerPent (int ad_targ, float ad_powtimer)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ResetPowerPent, 2);
+	const FnFrame frame (fnum::ad_ResetPowerPent);
 	float t0;
 	// if (ad_powtimer == 0) {
 	if (ad_powtimer == 0.0f)
@@ -132,7 +132,7 @@ void ad_ResetPowerPent (int ad_targ, float ad_powtimer)
 void ad_ResetPowerEnvSuit (int ad_targ, float ad_powtimer)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ResetPowerEnvSuit, 2);
+	const FnFrame frame (fnum::ad_ResetPowerEnvSuit);
 	float t0;
 	// if (ad_powtimer == 0) {
 	if (ad_powtimer == 0.0f)
@@ -165,7 +165,7 @@ void ad_ResetPowerEnvSuit (int ad_targ, float ad_powtimer)
 void ad_ResetPowerQuad (int ad_targ, float ad_powtimer)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ResetPowerQuad, 2);
+	const FnFrame frame (fnum::ad_ResetPowerQuad);
 	// if (ad_powtimer == 0) {
 	if (ad_powtimer == 0.0f)
 	{
@@ -194,7 +194,7 @@ void ad_ResetPowerQuad (int ad_targ, float ad_powtimer)
 void ad_ResetPowerQuadItem (int ad_targ)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ResetPowerQuadItem, 7);
+	const FnFrame frame (fnum::ad_ResetPowerQuadItem);
 	float t0;
 	// ad_targ.items = ad_targ.items - (ad_targ.items & ad_IT_QUAD);
 	t0 = E(ad_targ)->items - (float)((int)E(ad_targ)->items & (int)G->QVR_VRBITS0_MAINHAND_PRIMARY_);
@@ -206,7 +206,7 @@ void ad_ResetPowerQuadItem (int ad_targ)
 void ad_ResetPowerSharp (int ad_targ, float ad_powtimer)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ResetPowerSharp, 2);
+	const FnFrame frame (fnum::ad_ResetPowerSharp);
 	float t0;
 	// if (ad_powtimer == 0) {
 	if (ad_powtimer == 0.0f)
@@ -239,7 +239,7 @@ void ad_ResetPowerSharp (int ad_targ, float ad_powtimer)
 void ad_ResetPowerPiercer (int ad_targ, float ad_powtimer)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ResetPowerPiercer, 2);
+	const FnFrame frame (fnum::ad_ResetPowerPiercer);
 	float t0;
 	// if (ad_powtimer == 0) {
 	if (ad_powtimer == 0.0f)
@@ -272,7 +272,7 @@ void ad_ResetPowerPiercer (int ad_targ, float ad_powtimer)
 void ad_ResetPowerLavaShield (int ad_targ, float ad_powtimer)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ResetPowerLavaShield, 2);
+	const FnFrame frame (fnum::ad_ResetPowerLavaShield);
 	float t0;
 	// if (ad_powtimer == 0) {
 	if (ad_powtimer == 0.0f)
@@ -305,7 +305,7 @@ void ad_ResetPowerLavaShield (int ad_targ, float ad_powtimer)
 void ad_ResetPowerAirTank (int ad_targ, float ad_powtimer)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ResetPowerAirTank, 2);
+	const FnFrame frame (fnum::ad_ResetPowerAirTank);
 	float t0;
 	// if (ad_powtimer == 0) {
 	if (ad_powtimer == 0.0f)
@@ -338,7 +338,7 @@ void ad_ResetPowerAirTank (int ad_targ, float ad_powtimer)
 void ad_ResetPowerBlastbelt (int ad_targ, float ad_powtimer)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ResetPowerBlastbelt, 2);
+	const FnFrame frame (fnum::ad_ResetPowerBlastbelt);
 	float t0;
 	// if (ad_powtimer == 0) {
 	if (ad_powtimer == 0.0f)
@@ -371,7 +371,7 @@ void ad_ResetPowerBlastbelt (int ad_targ, float ad_powtimer)
 void ad_ResetPowerJumpBoots (int ad_targ, float ad_powtimer)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ResetPowerJumpBoots, 2);
+	const FnFrame frame (fnum::ad_ResetPowerJumpBoots);
 	float t0;
 	// if (ad_powtimer == 0) {
 	if (ad_powtimer == 0.0f)
@@ -404,7 +404,7 @@ void ad_ResetPowerJumpBoots (int ad_targ, float ad_powtimer)
 void ad_ResetPowerSystem (int ad_targ, float ad_powtimer, float ad_novania)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ResetPowerSystem, 3);
+	const FnFrame frame (fnum::ad_ResetPowerSystem);
 	// if (!(ad_targ.flags & ad_FL_CLIENT)) return;
 	if (!QI((float)((int)E(ad_targ)->flags & (int)G->FL_CLIENT_)))
 	{
@@ -443,7 +443,7 @@ void ad_ResetPowerSystem (int ad_targ, float ad_powtimer, float ad_novania)
 void ad_PlayLavaShieldSound (int ad_targ)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_PlayLavaShieldSound, 3);
+	const FnFrame frame (fnum::ad_PlayLavaShieldSound);
 	float t0;
 	// if (!(ad_targ.flags & ad_FL_CLIENT)) return;
 	if (!QI((float)((int)E(ad_targ)->flags & (int)G->FL_CLIENT_)))
@@ -480,7 +480,7 @@ void ad_PlayLavaShieldSound (int ad_targ)
 void ad_PlayBlastBeltSound (int ad_targ)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_PlayBlastBeltSound, 3);
+	const FnFrame frame (fnum::ad_PlayBlastBeltSound);
 	float t0;
 	// if (!(ad_targ.flags & ad_FL_CLIENT)) return;
 	if (!QI((float)((int)E(ad_targ)->flags & (int)G->FL_CLIENT_)))
@@ -515,7 +515,7 @@ void ad_PlayBlastBeltSound (int ad_targ)
 void ad_PlayPentagramSound (int ad_targ)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_PlayPentagramSound, 3);
+	const FnFrame frame (fnum::ad_PlayPentagramSound);
 	// if (!(ad_targ.flags & ad_FL_CLIENT)) return;
 	if (!QI((float)((int)E(ad_targ)->flags & (int)G->FL_CLIENT_)))
 	{
@@ -536,7 +536,7 @@ void ad_PlayPentagramSound (int ad_targ)
 void ad_ClientPowerups ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ClientPowerups, 3);
+	const FnFrame frame (fnum::ad_ClientPowerups);
 	const Ent self = game::self ();
 	float t0;
 	int t1 = I(86474); // (read before written on a path: the VM's slot)

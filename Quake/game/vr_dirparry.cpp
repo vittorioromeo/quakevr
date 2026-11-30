@@ -78,7 +78,7 @@ namespace qc
 float VR_DRP_PlayerSeg (int pl, float h)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DRP_PlayerSeg, 5);
+	const FnFrame frame (fnum::VR_DRP_PlayerSeg);
 	float ok;
 	int was;
 	glm::vec3 grip;
@@ -118,7 +118,7 @@ float VR_DRP_PlayerSeg (int pl, float h)
 float VR_DRP_Lunge (int g_)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DRP_Lunge, 8);
+	const FnFrame frame (fnum::VR_DRP_Lunge);
 	float t0;
 	// if(g.vr_ag || g.vr_eshove_striking || g.vr_dummy_striking || vr_parry_test_force || cvar_hget(cvarh_vr_parry_test_guard))
 	t0 = E(g_)->vr_ag;
@@ -136,7 +136,7 @@ float VR_DRP_Lunge (int g_)
 void VR_DRP_LungeLine (int g_, int pl, glm::vec3 a, glm::vec3 b)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DRP_LungeLine, 11);
+	const FnFrame frame (fnum::VR_DRP_LungeLine);
 	glm::vec3 from, to, at, head, v0;
 	// vector from = g.origin;
 	from = E(g_)->origin;
@@ -172,7 +172,7 @@ void VR_DRP_LungeLine (int g_, int pl, glm::vec3 a, glm::vec3 b)
 float VR_DRP_Baked (int g_)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DRP_Baked, 4);
+	const FnFrame frame (fnum::VR_DRP_Baked);
 	float t1 = F(87330); // (read before written on a path: the VM's slot)
 	float t0;
 	// if((!(g.flags & FL_ONGROUND) && !(g.flags & (FL_FLY | FL_SWIM))) || g.vr_eshove_striking || g.vr_dummy_striking ||
@@ -197,7 +197,7 @@ float VR_DRP_Baked (int g_)
 float VR_DRP_Applies (int g_)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DRP_Applies, 2);
+	const FnFrame frame (fnum::VR_DRP_Applies);
 	float t0, t1;
 	int w, ternary;
 	// if(!g.vr_ag)
@@ -247,7 +247,7 @@ float VR_DRP_Applies (int g_)
 float VR_DRP_Done (int g_)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DRP_Done, 3);
+	const FnFrame frame (fnum::VR_DRP_Done);
 	int ternary;
 	// if(g.vr_drp_swing <= 0)
 	if (E(g_)->vr_drp_swing <= 0.0f)
@@ -275,7 +275,7 @@ float VR_DRP_Done (int g_)
 glm::vec3 VR_DRP_Stretch (int g_, glm::vec3 m)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DRP_Stretch, 4);
+	const FnFrame frame (fnum::VR_DRP_Stretch);
 	float y, t0;
 	glm::vec3 fw, v0;
 	// float y = g.angles_y * 0.0174533;
@@ -296,7 +296,7 @@ glm::vec3 VR_DRP_Stretch (int g_, glm::vec3 m)
 float VR_DRP_Marks (glm::vec3 px, glm::vec3 sq, float gap)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DRP_Marks, 2);
+	const FnFrame frame (fnum::VR_DRP_Marks);
 	float contact, lenient, zero, fall, ternary, ternary_77511, ternary_77512, t0;
 	// float contact = max(0.5, cvar_hget(cvarh_vr_dirparry_contact));
 	contact = qbi::max_(0.5f, qbi::cvar_hget(G->cvarh_vr_dirparry_contact));
@@ -353,7 +353,7 @@ float VR_DRP_Marks (glm::vec3 px, glm::vec3 sq, float gap)
 float VR_DRP_PvpApplies (int g_, float blowhand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DRP_PvpApplies, 3);
+	const FnFrame frame (fnum::VR_DRP_PvpApplies);
 	float wid, at, t4, t5;
 	// vr_drp_pvp = 0;
 	G->vr_drp_pvp = 0.0f;
@@ -389,7 +389,7 @@ float VR_DRP_PvpApplies (int g_, float blowhand)
 float VR_DRP_PvpPair (int g_, int pl)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DRP_PvpPair, 7);
+	const FnFrame frame (fnum::VR_DRP_PvpPair);
 	float h, best, span, t1, back, t0, ph, k, s, d, t0_87317, t1_87340;
 	glm::vec3 na, nb, oa, ob;
 	// float h = vr_drp_pvp - 1;
@@ -408,7 +408,7 @@ float VR_DRP_PvpPair (int g_, int pl)
 	back = 1.0f;
 	for (;;)
 	{
-		frame.loop (4);
+		frame.loop ();
 		t1_87340 = t1 >= 0.0f;
 		t0_87317 = (back < 32.0f) && t1_87340;
 		if (QI(t0_87317))
@@ -435,7 +435,7 @@ float VR_DRP_PvpPair (int g_, int pl)
 			ph = 0.0f;
 			for (;;)
 			{
-				frame.loop (2);
+				frame.loop ();
 				if (!(ph < 2.0f)) break;
 				// if(!VR_DRP_PlayerSeg(pl, ph))
 				t0_87317 = qc::VR_DRP_PlayerSeg(pl, ph);
@@ -449,7 +449,7 @@ float VR_DRP_PvpPair (int g_, int pl)
 					k = 0.0f;
 					for (;;)
 					{
-						frame.loop (2);
+						frame.loop ();
 						if (!(k <= 8.0f)) break;
 						// float s = k / 8;
 						s = k / 8.0f;
@@ -496,7 +496,7 @@ float VR_DRP_PvpPair (int g_, int pl)
 float VR_DRP_Eval (int g_, int w, int pl, float ahead)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DRP_Eval, 8);
+	const FnFrame frame (fnum::VR_DRP_Eval);
 	float t2 = F(87340); // (read before written on a path: the VM's slot)
 	float pvp, baked, lunge, strikers, dt, contact, lenient, zero, fall, span, n, ternary, h, st, best, bt, bs, bp, k, tau, d, score, off, angleScore, cs, t0;
 	glm::vec3 a1, b1, a0, b0, va, vb, keepA, keepB, pa, pb, on, ea, eb, sa, sb, axis, sw, v, turn, ba0, bb0, ternary_77587, sq, px, v0;
@@ -673,7 +673,7 @@ float VR_DRP_Eval (int g_, int w, int pl, float ahead)
 	h = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(h < 2.0f)) break;
 		// if(!VR_DRP_PlayerSeg(pl, h))
 		t0 = qc::VR_DRP_PlayerSeg(pl, h);
@@ -691,7 +691,7 @@ float VR_DRP_Eval (int g_, int w, int pl, float ahead)
 			st = 0.0f;
 			for (;;)
 			{
-				frame.loop (2);
+				frame.loop ();
 				if (!(st < strikers)) break;
 				// vector on = '0 0 0'; // (a baked line's stretch)
 				on = glm::vec3(0.0f, 0.0f, 0.0f);
@@ -735,7 +735,7 @@ float VR_DRP_Eval (int g_, int w, int pl, float ahead)
 				k = 0.0f;
 				for (;;)
 				{
-					frame.loop (4);
+					frame.loop ();
 					if (!((!lunge) && (k <= n))) break;
 					// float tau = -dt + span * k / n;
 					tau = (0.0f - dt) + ((span * k) / n);
@@ -970,7 +970,7 @@ float VR_DRP_Eval (int g_, int w, int pl, float ahead)
 void VR_DRP_Show (int, int w, float parried)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DRP_Show, 4);
+	const FnFrame frame (fnum::VR_DRP_Show);
 	float ternary;
 	int ternary_77503;
 	glm::vec3 v0;
@@ -1014,7 +1014,7 @@ void VR_DRP_Show (int, int w, float parried)
 void VR_DRP_Debug (int g_, float verdict)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DRP_Debug, 2);
+	const FnFrame frame (fnum::VR_DRP_Debug);
 	float half, shown, ternary, t0;
 	glm::vec3 v0, v1, v2, v3, v4;
 	// if(!cvar_hget(cvarh_vr_dirparry_debug) || vr_drp_hand < 0)
@@ -1085,7 +1085,7 @@ void VR_DRP_Debug (int g_, float verdict)
 void VR_DRP_DebugLine (int w)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DRP_DebugLine, 2);
+	const FnFrame frame (fnum::VR_DRP_DebugLine);
 	float fresh, gap;
 	glm::vec3 ternary, ternary_77505;
 	// if(!cvar_hget(cvarh_vr_dirparry_debug) || w.vr_drp_dbg_t == time)
@@ -1138,7 +1138,7 @@ void VR_DRP_DebugLine (int w)
 void VR_DRP_DropHeld (int g_, int why)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DRP_DropHeld, 3);
+	const FnFrame frame (fnum::VR_DRP_DropHeld);
 	// if(g.vr_drp_pend > 0)
 	if (E(g_)->vr_drp_pend > 0.0f)
 	{
@@ -1156,7 +1156,7 @@ void VR_DRP_DropHeld (int g_, int why)
 void VR_DRP_Frame (int g_, int w)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DRP_Frame, 2);
+	const FnFrame frame (fnum::VR_DRP_Frame);
 	float t1 = F(77518); // (read before written on a path: the VM's slot)
 	float t4 = F(87343); // (read before written on a path: the VM's slot)
 	float live, s, left, struck, ternary, pending, parried, thr, ternary_77510, ternary_77511, ternary_77512, ternary_77513, through, ternary_77515, hurt, t0;
@@ -1393,7 +1393,7 @@ void VR_DRP_Frame (int g_, int w)
 void VR_DRP_HandLines (int pl)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DRP_HandLines, 3);
+	const FnFrame frame (fnum::VR_DRP_HandLines);
 	float h;
 	glm::vec3 keepA, keepB;
 	bool t0;
@@ -1405,7 +1405,7 @@ void VR_DRP_HandLines (int pl)
 	h = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(h < 2.0f)) break;
 		// if(VR_DRP_PlayerSeg(pl, h))
 		t0 = qc::VR_DRP_PlayerSeg(pl, h) != 0.0f;
@@ -1434,7 +1434,7 @@ void VR_DRP_HandLines (int pl)
 float VR_DRP_TimingShare (float lead, float late)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DRP_TimingShare, 2);
+	const FnFrame frame (fnum::VR_DRP_TimingShare);
 	float least, early, tardy, x, t0;
 	// float least = min(1, max(0, cvar_hget(cvarh_vr_dirparry_offtime)));
 	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_dirparry_offtime);
@@ -1461,7 +1461,7 @@ float VR_DRP_TimingShare (float lead, float late)
 float VR_DRP_BecameValid (int g_, int pl, float h)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DRP_BecameValid, 2);
+	const FnFrame frame (fnum::VR_DRP_BecameValid);
 	float window, span, threshold, lunge, back, at, t0;
 	glm::vec3 ea, eb, sq, a, b, v0;
 	// float window = max(0, cvar_hget(cvarh_vr_dirparry_timed_window));
@@ -1489,7 +1489,7 @@ float VR_DRP_BecameValid (int g_, int pl, float h)
 	back = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(back < 128.0f)) break;
 		// float at = handlineat(pl, h, back);
 		at = QBUILTINF(qb::handlineat, pl, h, back);
@@ -1544,7 +1544,7 @@ float VR_DRP_BecameValid (int g_, int pl, float h)
 float VR_DRP_Timing (int g_, int pl, float h)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DRP_Timing, 4);
+	const FnFrame frame (fnum::VR_DRP_Timing);
 	float timed, ternary, t0;
 	// float timed = VR_DRP_BecameValid(g, pl, h);
 	timed = qc::VR_DRP_BecameValid(g_, pl, h);
@@ -1569,7 +1569,7 @@ float VR_DRP_Timing (int g_, int pl, float h)
 void VR_DRP_HeldThink ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DRP_HeldThink, 7);
+	const FnFrame frame (fnum::VR_DRP_HeldThink);
 	float t1 = F(77508); // (read before written on a path: the VM's slot)
 	float t4 = F(87352); // (read before written on a path: the VM's slot)
 	float keep, thr, parried, hurt, rest, t0;
@@ -1709,7 +1709,7 @@ void VR_DRP_HeldThink ()
 float VR_DRP_Blow (int pl, int g_, float damage)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DRP_Blow, 2);
+	const FnFrame frame (fnum::VR_DRP_Blow);
 	float t1 = F(87352); // (read before written on a path: the VM's slot)
 	float threshold, pvp, baked, window, ternary, ternary_77507, ternary_77508, ternary_77512, met, ternary_77515, ternary_77516, ternary_77517, t0;
 	int w, ternary_77510, ternary_77511, f, ternary_77518, ternary_77519, ternary_77520, ternary_77521;
@@ -1995,7 +1995,7 @@ float VR_DRP_Blow (int pl, int g_, float damage)
 void VR_DRP_Effects (int pl, int g_, float h)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DRP_Effects, 3);
+	const FnFrame frame (fnum::VR_DRP_Effects);
 	float mat, ternary_77515, t0;
 	int w, ternary_77512, ternary_77513;
 	glm::vec3 x, way, ternary;
@@ -2060,14 +2060,14 @@ void VR_DRP_Effects (int pl, int g_, float h)
 void VR_DRP_ShowLines (int pl)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DRP_ShowLines, 3);
+	const FnFrame frame (fnum::VR_DRP_ShowLines);
 	float n, st, ternary, t0, t1;
 	int e;
 	// for(entity e = findradius(pl.origin, 300); e; e = e.chain)
 	e = QBUILTINI(qb::findradius, E(pl)->origin, 300.0f);
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if((e.flags & FL_MONSTER) && !e.vr_ag && e.health > 0)
 		t0 = (float)((int)E(e)->flags & (int)G->FL_MONSTER_);
@@ -2089,7 +2089,7 @@ void VR_DRP_ShowLines (int pl)
 			st = 0.0f;
 			for (;;)
 			{
-				frame.loop (2);
+				frame.loop ();
 				if (!(st < n)) break;
 				// blowline(e, 0, st);
 				QBUILTIN(qb::blowline, e, 0.0f, st);

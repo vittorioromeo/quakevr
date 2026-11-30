@@ -53,7 +53,7 @@ namespace qc
 float VR_FoeGrab_ThrowMassTier (int m)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FoeGrab_ThrowMassTier, 11);
+	const FnFrame frame (fnum::VR_FoeGrab_ThrowMassTier);
 	float mass;
 	int c;
 	bool t0;
@@ -93,7 +93,7 @@ float VR_FoeGrab_ThrowMassTier (int m)
 float VR_FoeGrab_Throw (int m, float xYaw, float xTier)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FoeGrab_Throw, 2);
+	const FnFrame frame (fnum::VR_FoeGrab_Throw);
 	float t1 = F(86398); // (read before written on a path: the VM's slot)
 	float tier, ternary, dummy, full, ternary_77506, ternary_77507, left, ternary_77509, share, ternary_77511, result, ternary_77516, t0;
 	glm::vec3 was, at, v0, v1;
@@ -285,7 +285,7 @@ float VR_FoeGrab_Throw (int m, float xYaw, float xTier)
 float VR_FoeGrab_HandOver (int m, float xHand, float)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FoeGrab_HandOver, 4);
+	const FnFrame frame (fnum::VR_FoeGrab_HandOver);
 	// if(!VR_Hand_Free(self, xHand, VR_HANDFREE_FOE) || !isragdoll(m))
 	if (!qc::VR_Hand_Free(G->self.ofs (), xHand, G->VR_ATT_DAGGER_) || !QBUILTINF(qb::isragdoll, m))
 	{
@@ -302,7 +302,7 @@ float VR_FoeGrab_HandOver (int m, float xHand, float)
 float VR_FoeGrab_Lift (int m, float xUp, float xHold)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FoeGrab_Lift, 2);
+	const FnFrame frame (fnum::VR_FoeGrab_Lift);
 	float dummy, result, ternary, t0, t1;
 	glm::vec3 was, v0;
 	// float dummy = VR_IsDummy(m);
@@ -393,7 +393,7 @@ float VR_FoeGrab_Lift (int m, float xUp, float xHold)
 float VR_FoeGrab_BreakFree (int m, float xDist, float xSound)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FoeGrab_BreakFree, 3);
+	const FnFrame frame (fnum::VR_FoeGrab_BreakFree);
 	float t0;
 	// if(VR_Carry_Held(self, cVR_OffHand) == m)
 	t0 = qc::VR_Carry_Held(G->self.ofs (), G->cVR_OffHand) == m;
@@ -431,7 +431,7 @@ float VR_FoeGrab_BreakFree (int m, float xDist, float xSound)
 glm::vec3 VR_FoeGrab_HeadZone (int m)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FoeGrab_HeadZone, 2);
+	const FnFrame frame (fnum::VR_FoeGrab_HeadZone);
 	float t3;
 	glm::vec3 r;
 	// if(!VR_Decap_HeadZone(m))
@@ -455,7 +455,7 @@ glm::vec3 VR_FoeGrab_HeadZone (int m)
 float VR_FoeGrab_HeadLeft (int m)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FoeGrab_HeadLeft, 2);
+	const FnFrame frame (fnum::VR_FoeGrab_HeadLeft);
 	float ternary;
 	bool t0;
 	// return VR_Decap_HeadZone(m) ? xHeadLeft : 0;
@@ -473,7 +473,7 @@ float VR_FoeGrab_HeadLeft (int m)
 void VR_FoeGrab_Crack (int m, float xVolume)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FoeGrab_Crack, 2);
+	const FnFrame frame (fnum::VR_FoeGrab_Crack);
 	float hands;
 	// if(xVolume <= 0)
 	if (xVolume <= 0.0f)
@@ -501,7 +501,7 @@ void VR_FoeGrab_Crack (int m, float xVolume)
 float VR_FoeGrab_NeckSnap (int m, float xVolume, float xRagdoll)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FoeGrab_NeckSnap, 2);
+	const FnFrame frame (fnum::VR_FoeGrab_NeckSnap);
 	float t1 = F(86398); // (read before written on a path: the VM's slot)
 	float full, ternary, dmg, down, ternary_77511, t0;
 	int was, ternary_77506, ternary_77507, ternary_77509, ternary_77510;

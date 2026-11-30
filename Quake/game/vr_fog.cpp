@@ -52,7 +52,7 @@ namespace qc
 void VR_Fog_Set (int client, float density, glm::vec3 color, float transitionTime)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Fog_Set, 11);
+	const FnFrame frame (fnum::VR_Fog_Set);
 	int oldmsg, t0;
 	// client.MG_fog_valid = TRUE;
 	Ent (client).set (&qfields::MG_fog_valid, G->TRUE_);
@@ -95,7 +95,7 @@ void VR_Fog_Set (int client, float density, glm::vec3 color, float transitionTim
 int VR_Fog_InfoEntity (int e, int field)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Fog_InfoEntity, 3);
+	const FnFrame frame (fnum::VR_Fog_InfoEntity);
 	// if(e.field != "")
 	if (QI(QCPP_SNE(QCPP_LOAD(e, field), QSTR(53425, ""))))
 	{
@@ -116,7 +116,7 @@ int VR_Fog_InfoEntity (int e, int field)
 float VR_Fog_PushFrom (int client, int source, float transitionTime)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Fog_PushFrom, 3);
+	const FnFrame frame (fnum::VR_Fog_PushFrom);
 	float t1;
 	int t0;
 	glm::vec3 v0;
@@ -161,7 +161,7 @@ dest: fog color
 void info_fog ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::info_fog, 1);
+	const FnFrame frame (fnum::info_fog);
 	const Ent self = game::self ();
 	float t1 = F(80526); // (read before written on a path: the VM's slot)
 	float t0;
@@ -194,7 +194,7 @@ void info_fog ()
 void MG_trigger_fog_activate ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG_trigger_fog_activate, 3);
+	const FnFrame frame (fnum::MG_trigger_fog_activate);
 	const Ent self = game::self ();
 	// if(self == other.fog_active_fog_trigger) return;
 	if (G->self == E(G->other)->fog_active_fog_trigger)
@@ -218,7 +218,7 @@ void MG_trigger_fog_activate ()
 void MG_trigger_fog_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG_trigger_fog_use, 3);
+	const FnFrame frame (fnum::MG_trigger_fog_use);
 	int oother;
 	// entity oother = other;
 	oother = G->other.ofs ();
@@ -240,7 +240,7 @@ delay: time to fade the transition over
 void trigger_fog ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_fog, 1);
+	const FnFrame frame (fnum::trigger_fog);
 	const Ent self = game::self ();
 	float t0;
 	// if(!MG_WorldGuard()) return;
@@ -278,7 +278,7 @@ void trigger_fog ()
 // vr_fog.qc:128
 float MG_trigger_fog_transition_touch_get_tween (int pl)
 {
-	const FnFrame frame (fnum::MG_trigger_fog_transition_touch_get_tween, 10);
+	const FnFrame frame (fnum::MG_trigger_fog_transition_touch_get_tween);
 	const Ent self = game::self ();
 	float tween;
 	glm::vec3 t, b;
@@ -333,7 +333,7 @@ float MG_trigger_fog_transition_touch_get_tween (int pl)
 void MG_trigger_fog_transition_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG_trigger_fog_transition_touch, 3);
+	const FnFrame frame (fnum::MG_trigger_fog_transition_touch);
 	float tween, density;
 	int fog1, fog2, t0;
 	glm::vec3 color;
@@ -368,7 +368,7 @@ style: Which axis this trigger fades across. 0 = X, 1 = Y, 2 = Z
 void trigger_fog_transition ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_fog_transition, 1);
+	const FnFrame frame (fnum::trigger_fog_transition);
 	const Ent self = game::self ();
 	float t0;
 	// if(!MG_WorldGuard()) return;

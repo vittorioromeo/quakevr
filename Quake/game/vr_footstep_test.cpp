@@ -58,7 +58,7 @@ namespace qc
 glm::vec3 VR_FST_Way ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FST_Way, 4);
+	const FnFrame frame (fnum::VR_FST_Way);
 	float most, a, len;
 	int p;
 	glm::vec3 best, d;
@@ -72,7 +72,7 @@ glm::vec3 VR_FST_Way ()
 	a = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(a < 360.0f)) break;
 		// vector d = '0 0 0';
 		d = glm::vec3(0.0f, 0.0f, 0.0f);
@@ -103,7 +103,7 @@ glm::vec3 VR_FST_Way ()
 float VR_FST_Spawn ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FST_Spawn, 2);
+	const FnFrame frame (fnum::VR_FST_Spawn);
 	// if(vr_fst_case == 1) { monster_army(); }
 	if (G->vr_fst_case == 1.0f)
 	{
@@ -168,7 +168,7 @@ float VR_FST_Spawn ()
 int VR_FST_Class ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FST_Class, 2);
+	const FnFrame frame (fnum::VR_FST_Class);
 	// if(vr_fst_case == 1) { return "monster_army"; }
 	if (G->vr_fst_case == 1.0f)
 	{
@@ -212,7 +212,7 @@ int VR_FST_Class ()
 glm::vec3 VR_FST_At (float dist)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FST_At, 7);
+	const FnFrame frame (fnum::VR_FST_At);
 	// traceline(vr_fst_home, vr_fst_home + vr_fst_way * dist, TRUE, world);
 	QBUILTIN(qb::traceline, G->vr_fst_home, G->vr_fst_home + (G->vr_fst_way * dist), G->TRUE_, G->world);
 	// return trace_endpos - vr_fst_way * 32;
@@ -223,7 +223,7 @@ glm::vec3 VR_FST_At (float dist)
 void VR_FST_Next ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FST_Next, 3);
+	const FnFrame frame (fnum::VR_FST_Next);
 	float t0;
 	int oldself;
 	// vr_fst_case = vr_fst_case + 1;
@@ -276,7 +276,7 @@ void VR_FST_Next ()
 void VR_Footstep_TestFrame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Footstep_TestFrame, 2);
+	const FnFrame frame (fnum::VR_Footstep_TestFrame);
 	float req, i, t0;
 	int p, oself, oldself;
 	glm::vec3 v0;
@@ -331,7 +331,7 @@ void VR_Footstep_TestFrame ()
 			i = 0.0f;
 			for (;;)
 			{
-				frame.loop (2);
+				frame.loop ();
 				if (!(i < 32.0f)) break;
 				// entity oself = self;
 				oself = G->self.ofs ();
@@ -533,7 +533,7 @@ namespace qc
 {
 void VR_Footstep_TestFrame ()
 {
-	const FnFrame frame (fnum::VR_Footstep_TestFrame, 2);
+	const FnFrame frame (fnum::VR_Footstep_TestFrame);
 }
 } // namespace qc
 

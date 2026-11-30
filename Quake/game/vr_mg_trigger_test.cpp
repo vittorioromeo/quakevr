@@ -66,7 +66,7 @@ namespace qc
 void MG_T_Sink ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG_T_Sink, 7);
+	const FnFrame frame (fnum::MG_T_Sink);
 	const Ent self = game::self ();
 	// self.cnt++;
 	self.set (&qfields::cnt, self->cnt + 1.0f);
@@ -91,7 +91,7 @@ void MG_T_Sink ()
 int MG_T_NewSink (int name)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG_T_NewSink, 1);
+	const FnFrame frame (fnum::MG_T_NewSink);
 	int e;
 	// entity e = spawn(); e.targetname = name; e.use = MG_T_Sink; return e;
 	e = QBUILTINI(qb::spawn);
@@ -104,7 +104,7 @@ int MG_T_NewSink (int name)
 int MG_T_NewRelay (int name)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG_T_NewRelay, 1);
+	const FnFrame frame (fnum::MG_T_NewRelay);
 	int e;
 	// entity e = spawn(); e.target = name; e.use = SUB_UseTargets; return e;
 	e = QBUILTINI(qb::spawn);
@@ -117,7 +117,7 @@ int MG_T_NewRelay (int name)
 void MG_T_Fire (int name, int actor)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG_T_Fire, 3);
+	const FnFrame frame (fnum::MG_T_Fire);
 	int oldself, r;
 	// entity oldself = self;
 	oldself = G->self.ofs ();
@@ -135,7 +135,7 @@ void MG_T_Fire (int name, int actor)
 void MG_T_Finish ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG_T_Finish, 5);
+	const FnFrame frame (fnum::MG_T_Finish);
 	float t1 = F(86274); // (read before written on a path: the VM's slot)
 	float t0;
 	int manager, e, timed;
@@ -245,7 +245,7 @@ void MG_T_Finish ()
 void MG_T_Interactions (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG_T_Interactions, 3);
+	const FnFrame frame (fnum::MG_T_Interactions);
 	float t1 = F(86274); // (read before written on a path: the VM's slot)
 	float oldItems, oldThrow, oldCoop;
 	int caller, button, thrown, door, corpse, live, cleanup, explosion, t0;
@@ -423,7 +423,7 @@ void MG_T_Interactions (int p)
 void MG_T_Start ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG_T_Start, 7);
+	const FnFrame frame (fnum::MG_T_Start);
 	float t1 = F(86274); // (read before written on a path: the VM's slot)
 	float t0;
 	int oldself, oldother, oldact, p, manager, r, stopped, source, killer, counter, loop, loopsink, change, changed, dead, alive, fade, freeze, frozenTarget, quake, light_sink, endpoint, endpoint2, bolt;
@@ -690,7 +690,7 @@ void MG_T_Start ()
 void MG_T_MapFinish ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG_T_MapFinish, 5);
+	const FnFrame frame (fnum::MG_T_MapFinish);
 	float t1 = F(86274); // (read before written on a path: the VM's slot)
 	float t0;
 	int manager, counter, door, monster, rep;
@@ -712,7 +712,7 @@ void MG_T_MapFinish ()
 	// while(door && door.classname != "door") door = find(door,targetname,"rune_puz_unlock");
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (door)
 		{
 			t0 = QCPP_SNE(E(door)->classname, QSTR(55536, "door"));
@@ -737,7 +737,7 @@ void MG_T_MapFinish ()
 	// while(monster && monster.classname != "monster_shalrath") monster = find(monster,targetname,"rune_puz_unlock");
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (monster)
 		{
 			t0 = QCPP_SNE(E(monster)->classname, QSTR(53653, "monster_shalrath"));
@@ -769,7 +769,7 @@ void MG_T_MapFinish ()
 void MG_T_MapSecond ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG_T_MapSecond, 5);
+	const FnFrame frame (fnum::MG_T_MapSecond);
 	float t0 = F(86271); // (read before written on a path: the VM's slot)
 	int manager, counter, b;
 	// entity manager = self;
@@ -787,7 +787,7 @@ void MG_T_MapSecond ()
 	// while(b && b.classname != "func_button") b = find(b,targetname,"rune_puz_1");
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (b)
 		{
 			t0 = QCPP_SNE(E(b)->classname, QSTR(54047, "func_button"));
@@ -805,7 +805,7 @@ void MG_T_MapSecond ()
 	// while(b && b.classname != "func_button") b = find(b,targetname,"rune_puz_2");
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (b)
 		{
 			t0 = QCPP_SNE(E(b)->classname, QSTR(54047, "func_button"));
@@ -829,7 +829,7 @@ void MG_T_MapSecond ()
 void MG_T_MapStart ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG_T_MapStart, 2);
+	const FnFrame frame (fnum::MG_T_MapStart);
 	float t0;
 	int oldself, oldother, oldact, p, manager, teleport, d, b;
 	// if(mapname != "mge5m2") { dprint("mgtriggertest: authored test needs mge5m2\n"); return; }
@@ -873,7 +873,7 @@ void MG_T_MapStart ()
 	// while(b && b.classname != "func_button") b = find(b,targetname,"rune_puz_1");
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (b)
 		{
 			t0 = QCPP_SNE(E(b)->classname, QSTR(54047, "func_button"));
@@ -899,7 +899,7 @@ void MG_T_MapStart ()
 void MG_T_LightningDamage ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG_T_LightningDamage, 7);
+	const FnFrame frame (fnum::MG_T_LightningDamage);
 	int caller, oldother, oldact, p, dummy, endpoint, bolt;
 	glm::vec3 startpos, raydir;
 	// entity caller = self; entity oldother = other; entity oldact = activator;
@@ -993,7 +993,7 @@ void MG_T_LightningDamage ()
 void MG_T_RetargetGate ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG_T_RetargetGate, 7);
+	const FnFrame frame (fnum::MG_T_RetargetGate);
 	float t0 = F(86271); // (read before written on a path: the VM's slot)
 	float carries;
 	int caller, oldother, oldact, p, gate, olddest, dest, change;
@@ -1008,7 +1008,7 @@ void MG_T_RetargetGate ()
 	// while(gate && !portal_handles(gate,p)) gate = find(gate,classname,"trigger_teleport");
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (gate)
 		{
 			t0 = !QBUILTINF(qb::portal_handles, gate, p);
@@ -1063,7 +1063,7 @@ void MG_T_RetargetGate ()
 void MG_TriggerTestFrame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG_TriggerTestFrame, 2);
+	const FnFrame frame (fnum::MG_TriggerTestFrame);
 	float request, t0;
 	// float request = cvar_hget(cvarh_vr_mg_trigger_test); if(!request) return;
 	request = qbi::cvar_hget(G->cvarh_vr_mg_trigger_test);

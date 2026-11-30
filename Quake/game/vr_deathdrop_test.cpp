@@ -52,7 +52,7 @@ namespace qc
 // vr_deathdrop_test.qc:11
 void ArraySet_vr_ddt_uid (float indexs___, float value___)
 {
-	QCPP_ENTERF(24956, 2);
+	QCPP_ENTERF(24956);
 	// float vr_ddt_uid[8]; // the eight weapons' record ids, by slot (0, 1: the hands; 2..7: the holsters)
 	if (!(indexs___ < 0.0f))
 	{
@@ -110,7 +110,7 @@ void ArraySet_vr_ddt_uid (float indexs___, float value___)
 // vr_deathdrop_test.qc:11
 void ArrayGet_vr_ddt_uid (float __indexg)
 {
-	QCPP_ENTERF(24957, 2);
+	QCPP_ENTERF(24957);
 	// float vr_ddt_uid[8]; // the eight weapons' record ids, by slot (0, 1: the hands; 2..7: the holsters)
 	if (!(__indexg < 0.0f))
 	{
@@ -159,7 +159,7 @@ void ArrayGet_vr_ddt_uid (float __indexg)
 float VR_DDT_Holster (float s)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DDT_Holster, 2);
+	const FnFrame frame (fnum::VR_DDT_Holster);
 	// if(s == 2) { return QVR_HS_LEFT_SHOULDER_HOLSTER; }
 	if (s == 2.0f)
 	{
@@ -192,7 +192,7 @@ float VR_DDT_Holster (float s)
 // vr_deathdrop_test.qc:26
 float VR_DDT_Weapon (float s)
 {
-	const FnFrame frame (fnum::VR_DDT_Weapon, 2);
+	const FnFrame frame (fnum::VR_DDT_Weapon);
 	float ternary;
 	// return s == 6 ? WID_SHOTGUN : WID_SWORD;
 	if (s == 6.0f)
@@ -208,7 +208,7 @@ float VR_DDT_Weapon (float s)
 float VR_DDT_Flags (float s)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DDT_Flags, 2);
+	const FnFrame frame (fnum::VR_DDT_Flags);
 	// if(s >= 6) { return 0; }
 	if (s >= 6.0f)
 	{
@@ -228,7 +228,7 @@ float VR_DDT_Flags (float s)
 void VR_DDT_Arm (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DDT_Arm, 4);
+	const FnFrame frame (fnum::VR_DDT_Arm);
 	float s, hs, wid, ternary;
 	int oself, r;
 	// entity oself = self;
@@ -250,7 +250,7 @@ void VR_DDT_Arm (int p)
 	// while(s < 8)
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(s < 8.0f)) break;
 		// float hs = VR_DDT_Holster(s);
 		hs = qc::VR_DDT_Holster(s);
@@ -292,7 +292,7 @@ void VR_DDT_Arm (int p)
 void VR_DDT_KillAndCheck (int p, int who)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DDT_KillAndCheck, 2);
+	const FnFrame frame (fnum::VR_DDT_KillAndCheck);
 	float s, want, rev;
 	int t1 = I(77513); // (read before written on a path: the VM's slot)
 	int oself, w, hit, from, ternary, ternary_77507, what, ternary_77511, t0;
@@ -313,7 +313,7 @@ void VR_DDT_KillAndCheck (int p, int who)
 	// while(s < 8)
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(s < 8.0f)) break;
 		// entity w = find(world, classname, "thrown_weapon");
 		w = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53762, "thrown_weapon"));
@@ -322,7 +322,7 @@ void VR_DDT_KillAndCheck (int p, int who)
 		// while(w)
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!w) break;
 			// if(w.vr_drop_born == time && w.weaponinst.wi_uid == vr_ddt_uid[s])
 			t0 = QI(E(w)->vr_drop_born == G->time);
@@ -485,7 +485,7 @@ void VR_DDT_KillAndCheck (int p, int who)
 void VR_DeathDropTest_Run ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DeathDropTest_Run, 4);
+	const FnFrame frame (fnum::VR_DeathDropTest_Run);
 	float f;
 	int pl, bot;
 	// entity pl = self;
@@ -521,7 +521,7 @@ void VR_DeathDropTest_Run ()
 void VR_DeathDropTest_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DeathDropTest_Frame, 2);
+	const FnFrame frame (fnum::VR_DeathDropTest_Frame);
 	float ask;
 	int oself;
 	// float ask = cvar_hget(cvarh_vr_dm_test);

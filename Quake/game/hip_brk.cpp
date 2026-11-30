@@ -48,7 +48,7 @@ namespace qc
 void damagethreshold_killed ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::damagethreshold_killed, 7);
+	const FnFrame frame (fnum::damagethreshold_killed);
 	const Ent self = game::self ();
 	// self.health = self.max_health;
 	self.set (&qfields::health, self->max_health);
@@ -72,7 +72,7 @@ void damagethreshold_killed ()
 // hip_brk.qc:29
 void damagethreshold_pain (int, float)
 {
-	const FnFrame frame (fnum::damagethreshold_pain, 4);
+	const FnFrame frame (fnum::damagethreshold_pain);
 	const Ent self = game::self ();
 	// self.health = self.max_health;
 	self.set (&qfields::health, self->max_health);
@@ -97,7 +97,7 @@ Default is 60.
 void trigger_damagethreshold ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_damagethreshold, 14);
+	const FnFrame frame (fnum::trigger_damagethreshold);
 	const Ent self = game::self ();
 	// self.mangle = self.angles;
 	self.set (&qfields::mangle, self->angles);
@@ -147,7 +147,7 @@ Special walltype that removes itself when triggered.
 void func_breakawaywall ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::func_breakawaywall, 14);
+	const FnFrame frame (fnum::func_breakawaywall);
 	const Ent self = game::self ();
 	// self.mangle = self.angles;
 	self.set (&qfields::mangle, self->angles);
@@ -174,7 +174,7 @@ void func_breakawaywall ()
 void breakablewallwithrubble_killed ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::breakablewallwithrubble_killed, 2);
+	const FnFrame frame (fnum::breakablewallwithrubble_killed);
 	const Ent self = game::self ();
 	// activator = damage_attacker;
 	G->activator = G->damage_attacker;
@@ -193,7 +193,7 @@ void breakablewallwithrubble_killed ()
 // hip_brk.qc:112
 void func_breakablewallwithrubble_think ()
 {
-	const FnFrame frame (fnum::func_breakablewallwithrubble_think, 1);
+	const FnFrame frame (fnum::func_breakablewallwithrubble_think);
 	// }
 }
 
@@ -201,7 +201,7 @@ void func_breakablewallwithrubble_think ()
 void func_breakablewallwithrubble ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::func_breakablewallwithrubble, 3);
+	const FnFrame frame (fnum::func_breakablewallwithrubble);
 	const Ent self = game::self ();
 	// precache_model(VR_ModelOr("progs/rubble1.mdl", "progs/vr_rock1.mdl"));
 	QBUILTIN(qb::precache_model, QF(qc::VR_ModelOr(QSTR(62092, "progs/rubble1.mdl"), QSTR(53712, "progs/vr_rock1.mdl"))));

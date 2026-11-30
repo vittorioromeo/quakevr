@@ -48,7 +48,7 @@ namespace qc
 void VR_PDG_Log (int s)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PDG_Log, 3);
+	const FnFrame frame (fnum::VR_PDG_Log);
 	// void(string s) VR_PDG_Log = { dprint(sprintf("pdisarm: %s\n", s)); };
 	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(72005, "pdisarm: %s\n"), s));
 }
@@ -57,7 +57,7 @@ void VR_PDG_Log (int s)
 float VR_PDG_Gap (int v, float vh, glm::vec3 at)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PDG_Gap, 5);
+	const FnFrame frame (fnum::VR_PDG_Gap);
 	float ok, d, i;
 	int was;
 	glm::vec3 hs;
@@ -81,7 +81,7 @@ float VR_PDG_Gap (int v, float vh, glm::vec3 at)
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < 4.0f)) break;
 		// vector hs = weaponhotspot(v, vh, i);
 		hs = QBUILTINV(qb::weaponhotspot, v, vh, i);
@@ -102,7 +102,7 @@ float VR_PDG_Gap (int v, float vh, glm::vec3 at)
 void VR_PDG_End (int pl, int why)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PDG_End, 2);
+	const FnFrame frame (fnum::VR_PDG_End);
 	float t0;
 	// if(why != "")
 	if (QI(QCPP_SNE(why, QSTR(53425, ""))))
@@ -123,7 +123,7 @@ void VR_PDG_End (int pl, int why)
 float VR_PDG_Try (int pl, float h)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PDG_Try, 1);
+	const FnFrame frame (fnum::VR_PDG_Try);
 	float t2 = F(87451); // (read before written on a path: the VM's slot)
 	float m2u, reach, lc, bestHand, bestGap, vh, g_, most, sp, ternary, t0, t1;
 	int best, v;
@@ -148,7 +148,7 @@ float VR_PDG_Try (int pl, float h)
 	// while(v)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!v) break;
 		// if(v != pl && (v.flags & FL_CLIENT) && v.health > 0 && v.deadflag == DEAD_NO &&
 		t1 = v != pl;
@@ -178,7 +178,7 @@ float VR_PDG_Try (int pl, float h)
 			vh = 0.0f;
 			for (;;)
 			{
-				frame.loop (2);
+				frame.loop ();
 				if (!(vh < 2.0f)) break;
 				// float g = VR_PDG_Gap(v, vh, at);
 				g_ = qc::VR_PDG_Gap(v, vh, at);
@@ -264,7 +264,7 @@ float VR_PDG_Try (int pl, float h)
 void VR_PDG_Hold (int pl)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PDG_Hold, 6);
+	const FnFrame frame (fnum::VR_PDG_Hold);
 	float t5 = F(77534); // (read before written on a path: the VM's slot)
 	float h, vh, m2u, lc, gap, pull, ternary, t0, t7, t9, t10, t16, t23;
 	int v, name, why, ternary_77519;
@@ -380,7 +380,7 @@ void VR_PDG_Hold (int pl)
 void VR_PDG_Frame (int pl)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PDG_Frame, 2);
+	const FnFrame frame (fnum::VR_PDG_Frame);
 	float t1 = F(87500); // (read before written on a path: the VM's slot)
 	float h, t0;
 	// if(!cvar_hget(cvarh_vr_player_disarm_pvp) || !cvar_hget(cvarh_vr_player_disarm_grab) || !(pl.flags & FL_CLIENT))
@@ -419,7 +419,7 @@ void VR_PDG_Frame (int pl)
 	h = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(h < 2.0f)) break;
 		// if(VR_Hand_Free(pl, h, VR_HANDFREE_LOCKED) && VR_HandGrabUtil_StartedHandGrabbing(pl, h) && VR_PDG_Try(pl, h))
 		t0 = qc::VR_Hand_Free(pl, h, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);

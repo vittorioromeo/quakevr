@@ -41,7 +41,7 @@ namespace qc
 void counter_think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::counter_think, 8);
+	const FnFrame frame (fnum::counter_think);
 	const Ent self = game::self ();
 	float t0;
 	int t1;
@@ -108,7 +108,7 @@ void counter_think ()
 void counter_on_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::counter_on_use, 3);
+	const FnFrame frame (fnum::counter_on_use);
 	const Ent self = game::self ();
 	// if((self.cnt != 0) && (self.spawnflags & COUNTER_FINISHCOUNT))
 	if (self->cnt != 0.0f && (float)((int)self->spawnflags & (int)G->FL_MONSTER_))
@@ -131,7 +131,7 @@ void counter_on_use ()
 void counter_off_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::counter_off_use, 6);
+	const FnFrame frame (fnum::counter_off_use);
 	const Ent self = game::self ();
 	// self.aflag = FALSE;
 	self.set (&qfields::aflag, 0.0f);
@@ -174,7 +174,7 @@ void counter_off_use ()
 float counter_GetCount (int counter)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::counter_GetCount, 3);
+	const FnFrame frame (fnum::counter_GetCount);
 	// if(counter.classname == "counter")
 	if (QCPP_SEQ(E(counter)->classname, QSTR(61321, "counter")))
 	{
@@ -216,7 +216,7 @@ it specifies how high to count before reseting to zero.  Default is 10.
 void func_counter ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::func_counter, 2);
+	const FnFrame frame (fnum::func_counter);
 	const Ent self = game::self ();
 	// if(!self.wait)
 	if (!QI(self->wait))
@@ -258,7 +258,7 @@ void func_counter ()
 void oncount_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::oncount_use, 2);
+	const FnFrame frame (fnum::oncount_use);
 	const Ent self = game::self ();
 	// if(counter_GetCount(other) == self.count)
 	F(OFS_RETURN) = qc::counter_GetCount(G->other.ofs ());
@@ -284,7 +284,7 @@ reaches the value set by count, func_oncount triggers its targets.
 void func_oncount ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::func_oncount, 2);
+	const FnFrame frame (fnum::func_oncount);
 	const Ent self = game::self ();
 	// self.count = floor(self.count);
 	F(OFS_RETURN) = qbi::floor(self->count);

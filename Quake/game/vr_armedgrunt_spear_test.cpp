@@ -52,7 +52,7 @@ namespace qc
 // vr_armedgrunt_spear_test.qc:29
 glm::vec3 VR_AGSP_Local (int g_, int w)
 {
-	const FnFrame frame (fnum::VR_AGSP_Local, 2);
+	const FnFrame frame (fnum::VR_AGSP_Local);
 	// VR_AGP_Body(g);
 	qc::VR_AGP_Body(g_);
 	// return VR_AGP_ToLocal(w.origin - g.origin);
@@ -63,7 +63,7 @@ glm::vec3 VR_AGSP_Local (int g_, int w)
 float VR_AGSP_KeyCase (int g_, int w)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGSP_KeyCase, 2);
+	const FnFrame frame (fnum::VR_AGSP_KeyCase);
 	float t2 = F(87691); // (read before written on a path: the VM's slot)
 	float ternary;
 	int t1 = I(77510); // (read before written on a path: the VM's slot)
@@ -243,7 +243,7 @@ float VR_AGSP_KeyCase (int g_, int w)
 void VR_AGSP_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGSP_Frame, 4);
+	const FnFrame frame (fnum::VR_AGSP_Frame);
 	float t1 = F(77511); // (read before written on a path: the VM's slot)
 	float t2 = F(87691); // (read before written on a path: the VM's slot)
 	float off, dmg, t0;

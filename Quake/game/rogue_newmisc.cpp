@@ -58,7 +58,7 @@ Default style is 0
 void light_lantern ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::light_lantern, 5);
+	const FnFrame frame (fnum::light_lantern);
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/lantern.mdl", "", "", ""), "Rogue")) { return; }
 	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTR(58132, "progs/lantern.mdl"), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, "")), QSTR(62305, "Rogue"));
@@ -92,7 +92,7 @@ Default style is 0
 void light_candle ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::light_candle, 5);
+	const FnFrame frame (fnum::light_candle);
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/candle.mdl", "", "", ""), "Rogue")) { return; }
 	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTR(58131, "progs/candle.mdl"), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, "")), QSTR(62305, "Rogue"));
@@ -123,7 +123,7 @@ void light_candle ()
 void rubble_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::rubble_touch, 3);
+	const FnFrame frame (fnum::rubble_touch);
 	float t1 = F(86367); // (read before written on a path: the VM's slot)
 	int t0;
 	// if(other.classname == "player" || other.flags & FL_MONSTER)
@@ -149,7 +149,7 @@ void rubble_touch ()
 void rubble_throw ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::rubble_throw, 4);
+	const FnFrame frame (fnum::rubble_throw);
 	const Ent self = game::self ();
 	float t3;
 	int rubble;
@@ -215,7 +215,7 @@ void rubble_throw ()
 void rogue_rubble_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::rogue_rubble_use, 3);
+	const FnFrame frame (fnum::rogue_rubble_use);
 	const Ent self = game::self ();
 	// if(self.wait == 0)
 	if (self->wait == 0.0f)
@@ -248,7 +248,7 @@ delay - time between rubble pieces (Default 5 sec)
 void rubble_generator ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::rubble_generator, 3);
+	const FnFrame frame (fnum::rubble_generator);
 	const Ent self = game::self ();
 	// precache_model(VR_ModelOr("progs/rubble.mdl", "progs/vr_rock4.mdl"));
 	QBUILTIN(qb::precache_model, QF(qc::VR_ModelOr(QSTR(62442, "progs/rubble.mdl"), QSTR(55056, "progs/vr_rock4.mdl"))));
@@ -281,7 +281,7 @@ void rubble_generator ()
 void trigEx_die ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::trigEx_die, 1);
+	const FnFrame frame (fnum::trigEx_die);
 	const Ent self = game::self ();
 	// SUB_UseTargets();
 	qc::SUB_UseTargets();
@@ -303,7 +303,7 @@ health: amount of damage needed to set off trigger.
 void trigger_explosion ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_explosion, 1);
+	const FnFrame frame (fnum::trigger_explosion);
 	const Ent self = game::self ();
 	float t0;
 	// if(MG_WorldCampaign()) {

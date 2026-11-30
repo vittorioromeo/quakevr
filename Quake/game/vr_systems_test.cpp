@@ -65,7 +65,7 @@ namespace qc
 void VR_SysTest_MatLine (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SysTest_MatLine, 2);
+	const FnFrame frame (fnum::VR_SysTest_MatLine);
 	float m, t0, t1, t2;
 	// float m = VR_MaterialOf(e);
 	m = qc::VR_MaterialOf(e);
@@ -89,7 +89,7 @@ void VR_SysTest_MatLine (int e)
 void VR_SysTest_MatDump ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SysTest_MatDump, 3);
+	const FnFrame frame (fnum::VR_SysTest_MatDump);
 	float n;
 	int e;
 	// float n = 0;
@@ -99,7 +99,7 @@ void VR_SysTest_MatDump ()
 	// while(e)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if(e.classname != "")
 		if (QI(QCPP_SNE(E(e)->classname, QSTR(53425, ""))))
@@ -122,7 +122,7 @@ void VR_SysTest_MatDump ()
 glm::vec3 VR_ST_At (float xAhead, float xLeft, float xUp)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ST_At, 4);
+	const FnFrame frame (fnum::VR_ST_At);
 	int p;
 	glm::vec3 v0;
 	// entity p = VR_Player();
@@ -139,7 +139,7 @@ glm::vec3 VR_ST_At (float xAhead, float xLeft, float xUp)
 int VR_ST_Make (int xSpawn, int xClass, glm::vec3 xAt, float xFlags)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ST_Make, 1);
+	const FnFrame frame (fnum::VR_ST_Make);
 	int e, oself;
 	// entity e = spawn();
 	e = QBUILTINI(qb::spawn);
@@ -165,7 +165,7 @@ int VR_ST_Make (int xSpawn, int xClass, glm::vec3 xAt, float xFlags)
 int VR_ST_Grunt (glm::vec3 xAt, float xFreeze)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ST_Grunt, 4);
+	const FnFrame frame (fnum::VR_ST_Grunt);
 	int p, oself, g_;
 	// entity p = VR_Player();
 	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
@@ -209,7 +209,7 @@ int VR_ST_Grunt (glm::vec3 xAt, float xFreeze)
 void VR_ST_End (float xOk, int xWhy)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ST_End, 4);
+	const FnFrame frame (fnum::VR_ST_End);
 	// VR_Test_Check(xOk, sprintf("%g: %s", vr_st_case, xWhy));
 	QBUILTIN(qb::sprintf, QSTR(58589, "%g: %s"), G->vr_st_case, xWhy);
 	qc::VR_Test_Check(xOk, QI(F(OFS_RETURN)));
@@ -224,7 +224,7 @@ void VR_ST_End (float xOk, int xWhy)
 void VR_ST_Next (float xStep)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ST_Next, 3);
+	const FnFrame frame (fnum::VR_ST_Next);
 	// void(float xStep) VR_ST_Next = { vr_st_step = xStep; vr_st_t0 = time; };
 	G->vr_st_step = xStep;
 	G->vr_st_t0 = G->time;
@@ -234,7 +234,7 @@ void VR_ST_Next (float xStep)
 void VR_ST_Run ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ST_Run, 4);
+	const FnFrame frame (fnum::VR_ST_Run);
 	float t, lit, off, on, byMonster, byFlung, byPlayer, lit_77541, out, dry0, wet, left, ca, cb_77547, td, t0;
 	int t1 = I(83932); // (read before written on a path: the VM's slot)
 	int t2 = I(83933); // (read before written on a path: the VM's slot)
@@ -398,7 +398,7 @@ s268305:
 		// while(b != world && (b.state != STATE_BOTTOM || b.touch != button_touch_any))
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			t0 = b != G->world.ofs ();
 			if (QI(t0))
 			{
@@ -491,7 +491,7 @@ s268305:
 		// while(cb != world && (cb.buttonEffect != 3 || cb.state != STATE_BOTTOM || cb.touch != button_touch_any))
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			t0 = cb != G->world.ofs ();
 			if (QI(t0))
 			{
@@ -1032,7 +1032,7 @@ s269077:
 void VR_SysTest_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SysTest_Frame, 2);
+	const FnFrame frame (fnum::VR_SysTest_Frame);
 	float ask;
 	// if(vr_st_case)
 	if (G->vr_st_case != 0.0f)

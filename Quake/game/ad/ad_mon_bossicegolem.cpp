@@ -240,7 +240,7 @@ namespace qc
 float ad_iceg_FindTarget ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_FindTarget, 3);
+	const FnFrame frame (fnum::ad_iceg_FindTarget);
 	const Ent self = game::self ();
 	float t0;
 	int ad_client;
@@ -311,7 +311,7 @@ float ad_iceg_FindTarget ()
 void ad_iceg_WaveSetupHP ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_WaveSetupHP, 4);
+	const FnFrame frame (fnum::ad_iceg_WaveSetupHP);
 	const Ent self = game::self ();
 	float t0;
 	// if (self.ad_bosswave >= self.ad_bosswavetotal) {
@@ -354,7 +354,7 @@ void ad_iceg_WaveSetupHP ()
 float ad_iceg_WaveCheck ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_WaveCheck, 3);
+	const FnFrame frame (fnum::ad_iceg_WaveCheck);
 	// if (self.health > 1 && self.health < self.ad_bosswavetrig) {
 	if (E(G->self)->health > 1.0f && E(G->self)->health < E(G->self)->ad_bosswavetrig)
 	{
@@ -413,7 +413,7 @@ float ad_iceg_WaveCheck ()
 float ad_iceg_CheckTether ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_CheckTether, 5);
+	const FnFrame frame (fnum::ad_iceg_CheckTether);
 	const Ent self = game::self ();
 	int t0;
 	// self.t_length = vlen(self.origin - self.ad_movelast.origin);
@@ -443,7 +443,7 @@ float ad_iceg_CheckTether ()
 void ad_iceg_CheckCombo ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_CheckCombo, 3);
+	const FnFrame frame (fnum::ad_iceg_CheckCombo);
 	const Ent self = game::self ();
 	float t0;
 	// if (self.health < 1) return;
@@ -479,7 +479,7 @@ void ad_iceg_CheckCombo ()
 void ad_IcegCheckAttack ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_IcegCheckAttack, 3);
+	const FnFrame frame (fnum::ad_IcegCheckAttack);
 	float t0;
 	int t1 = I(86474); // (read before written on a path: the VM's slot)
 	// if (self.ad_enemydist < ad_MONAI_MELEEICEG) {
@@ -539,7 +539,7 @@ void ad_IcegCheckAttack ()
 void ad_iceg_idleframe ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_idleframe, 3);
+	const FnFrame frame (fnum::ad_iceg_idleframe);
 	const Ent self = game::self ();
 	// if (self.health < 1) return;
 	if (self->health < 1.0f)
@@ -574,7 +574,7 @@ void ad_iceg_idleframe ()
 // ad/ad_mon_bossicegolem.qc:264
 void ad_iceg_stand1 ()
 {
-	const FnFrame frame (fnum::ad_iceg_stand1, 3);
+	const FnFrame frame (fnum::ad_iceg_stand1);
 	const Ent self = game::self ();
 	// void() ad_iceg_stand1 = {self.ad_walkframe = 0; ad_iceg_idleframe();};
 	self.set (&qfields::ad_walkframe, 0.0f);
@@ -585,7 +585,7 @@ void ad_iceg_stand1 ()
 void ad_iceg_walkframe ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_walkframe, 3);
+	const FnFrame frame (fnum::ad_iceg_walkframe);
 	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
@@ -676,7 +676,7 @@ s607950:
 // ad/ad_mon_bossicegolem.qc:306
 void ad_iceg_walk1 ()
 {
-	const FnFrame frame (fnum::ad_iceg_walk1, 3);
+	const FnFrame frame (fnum::ad_iceg_walk1);
 	const Ent self = game::self ();
 	// void() ad_iceg_walk1 = { self.ad_walkframe = 0; ad_iceg_walkframe(); };
 	self.set (&qfields::ad_walkframe, 0.0f);
@@ -687,7 +687,7 @@ void ad_iceg_walk1 ()
 void ad_iceg_runframe ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_runframe, 3);
+	const FnFrame frame (fnum::ad_iceg_runframe);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (self.style != ad_ICEG_PHASE2) return;
@@ -788,7 +788,7 @@ s608035:
 // ad/ad_mon_bossicegolem.qc:346
 void ad_iceg_run1 ()
 {
-	const FnFrame frame (fnum::ad_iceg_run1, 3);
+	const FnFrame frame (fnum::ad_iceg_run1);
 	// void() ad_iceg_run1 = { self.ad_walkframe = 0; ad_iceg_runframe(); };
 	game::self ().set (&qfields::ad_walkframe, 0.0f);
 	qc::ad_iceg_runframe();
@@ -798,7 +798,7 @@ void ad_iceg_run1 ()
 void ad_iceg_mcharge (float ad_dist)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_mcharge, 2);
+	const FnFrame frame (fnum::ad_iceg_mcharge);
 	const Ent self = game::self ();
 	// ad_ai_charge(ad_dist);
 	qc::ad_ai_charge(ad_dist);
@@ -813,7 +813,7 @@ void ad_iceg_mcharge (float ad_dist)
 void ad_iceg_knock1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_knock1, 3);
+	const FnFrame frame (fnum::ad_iceg_knock1);
 	// void() ad_iceg_knock1 = [ $knock1, ad_iceg_knock2 ] {ad_iceg_mcharge(5);};
 	QCPP_STATE(227.0f, G->ad_iceg_knock2);
 	F(OFS_PARM0) = 5.0f;
@@ -824,7 +824,7 @@ void ad_iceg_knock1 ()
 void ad_iceg_knock2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_knock2, 3);
+	const FnFrame frame (fnum::ad_iceg_knock2);
 	// void() ad_iceg_knock2 = [ $knock2, ad_iceg_knock3 ] {ad_iceg_mcharge(6);};
 	QCPP_STATE(228.0f, G->ad_iceg_knock3);
 	F(OFS_PARM0) = 6.0f;
@@ -835,7 +835,7 @@ void ad_iceg_knock2 ()
 void ad_iceg_knock3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_knock3, 3);
+	const FnFrame frame (fnum::ad_iceg_knock3);
 	// void() ad_iceg_knock3 = [ $knock3, ad_iceg_knock4 ] {ad_iceg_mcharge(7);};
 	QCPP_STATE(229.0f, G->ad_iceg_knock4);
 	F(OFS_PARM0) = 7.0f;
@@ -846,7 +846,7 @@ void ad_iceg_knock3 ()
 void ad_iceg_knock4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_knock4, 3);
+	const FnFrame frame (fnum::ad_iceg_knock4);
 	// void() ad_iceg_knock4 = [ $knock4, ad_iceg_knock5 ] {ad_iceg_mcharge(8);};
 	QCPP_STATE(230.0f, G->ad_iceg_knock5);
 	F(OFS_PARM0) = 8.0f;
@@ -857,7 +857,7 @@ void ad_iceg_knock4 ()
 void ad_iceg_knock5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_knock5, 3);
+	const FnFrame frame (fnum::ad_iceg_knock5);
 	// void() ad_iceg_knock5 = [ $knock5, ad_iceg_knock6 ] {ad_iceg_mcharge(9);};
 	QCPP_STATE(231.0f, G->ad_iceg_knock6);
 	F(OFS_PARM0) = 9.0f;
@@ -868,7 +868,7 @@ void ad_iceg_knock5 ()
 void ad_iceg_knock6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_knock6, 3);
+	const FnFrame frame (fnum::ad_iceg_knock6);
 	// void() ad_iceg_knock6 = [ $knock7, ad_iceg_knock7 ] {ad_iceg_mcharge(10);};
 	QCPP_STATE(233.0f, G->ad_iceg_knock7);
 	F(OFS_PARM0) = 10.0f;
@@ -879,7 +879,7 @@ void ad_iceg_knock6 ()
 void ad_iceg_knock7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_knock7, 3);
+	const FnFrame frame (fnum::ad_iceg_knock7);
 	// void() ad_iceg_knock7 = [ $knock6, ad_iceg_knock8 ] {ad_iceg_mcharge(9);};
 	QCPP_STATE(232.0f, G->ad_iceg_knock8);
 	F(OFS_PARM0) = 9.0f;
@@ -890,7 +890,7 @@ void ad_iceg_knock7 ()
 void ad_iceg_knock8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_knock8, 3);
+	const FnFrame frame (fnum::ad_iceg_knock8);
 	// void() ad_iceg_knock8 = [ $knock8, ad_iceg_knock9 ] {ad_iceg_mcharge(8);};
 	QCPP_STATE(234.0f, G->ad_iceg_knock9);
 	F(OFS_PARM0) = 8.0f;
@@ -901,7 +901,7 @@ void ad_iceg_knock8 ()
 void ad_iceg_knock9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_knock9, 3);
+	const FnFrame frame (fnum::ad_iceg_knock9);
 	// void() ad_iceg_knock9 = [ $knock9, ad_iceg_knock10 ] {ad_iceg_mcharge(7);};
 	QCPP_STATE(235.0f, G->ad_iceg_knock10);
 	F(OFS_PARM0) = 7.0f;
@@ -912,7 +912,7 @@ void ad_iceg_knock9 ()
 void ad_iceg_knock10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_knock10, 3);
+	const FnFrame frame (fnum::ad_iceg_knock10);
 	// void() ad_iceg_knock10 = [ $knock10, ad_iceg_knock11 ] {ad_iceg_mcharge(6);};
 	QCPP_STATE(236.0f, G->ad_iceg_knock11);
 	F(OFS_PARM0) = 6.0f;
@@ -923,7 +923,7 @@ void ad_iceg_knock10 ()
 void ad_iceg_knock11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_knock11, 3);
+	const FnFrame frame (fnum::ad_iceg_knock11);
 	// void() ad_iceg_knock11 = [ $knock11, ad_iceg_knock12 ] {ad_iceg_mcharge(5);ad_monster_footstep(ad_FALSE);};
 	QCPP_STATE(237.0f, G->ad_iceg_knock12);
 	F(OFS_PARM0) = 5.0f;
@@ -936,7 +936,7 @@ void ad_iceg_knock11 ()
 void ad_iceg_knock12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_knock12, 3);
+	const FnFrame frame (fnum::ad_iceg_knock12);
 	// void() ad_iceg_knock12 = [ $knock12, ad_iceg_knock13 ] {ad_iceg_mcharge(5);
 	QCPP_STATE(238.0f, G->ad_iceg_knock13);
 	F(OFS_PARM0) = 5.0f;
@@ -954,7 +954,7 @@ void ad_iceg_knock12 ()
 void ad_iceg_knock13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_knock13, 3);
+	const FnFrame frame (fnum::ad_iceg_knock13);
 	// void() ad_iceg_knock13 = [ $knock13, ad_iceg_knock14 ] {ad_iceg_mcharge(4);};
 	QCPP_STATE(239.0f, G->ad_iceg_knock14);
 	F(OFS_PARM0) = 4.0f;
@@ -965,7 +965,7 @@ void ad_iceg_knock13 ()
 void ad_iceg_knock14 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_knock14, 3);
+	const FnFrame frame (fnum::ad_iceg_knock14);
 	// void() ad_iceg_knock14 = [ $knock14, ad_iceg_knock15 ] {ad_iceg_mcharge(3);};
 	QCPP_STATE(240.0f, G->ad_iceg_knock15);
 	F(OFS_PARM0) = 3.0f;
@@ -976,7 +976,7 @@ void ad_iceg_knock14 ()
 void ad_iceg_knock15 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_knock15, 3);
+	const FnFrame frame (fnum::ad_iceg_knock15);
 	// void() ad_iceg_knock15 = [ $knock15, ad_iceg_knock16 ] {ad_iceg_mcharge(2);};
 	QCPP_STATE(241.0f, G->ad_iceg_knock16);
 	F(OFS_PARM0) = 2.0f;
@@ -987,7 +987,7 @@ void ad_iceg_knock15 ()
 void ad_iceg_knock16 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_knock16, 3);
+	const FnFrame frame (fnum::ad_iceg_knock16);
 	int t1;
 	glm::vec3 v0;
 	// void() ad_iceg_knock16 = [ $knock16, ad_iceg_knock17 ] {ad_iceg_mcharge(1);
@@ -1027,7 +1027,7 @@ void ad_iceg_knock16 ()
 void ad_iceg_knock17 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_knock17, 3);
+	const FnFrame frame (fnum::ad_iceg_knock17);
 	// void() ad_iceg_knock17 = [ $knock17, ad_iceg_knock18 ] {ad_iceg_mcharge(1);};
 	QCPP_STATE(243.0f, G->ad_iceg_knock18);
 	F(OFS_PARM0) = 1.0f;
@@ -1038,7 +1038,7 @@ void ad_iceg_knock17 ()
 void ad_iceg_knock18 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_knock18, 3);
+	const FnFrame frame (fnum::ad_iceg_knock18);
 	// void() ad_iceg_knock18 = [ $knock18, ad_iceg_knock19 ] {ad_iceg_mcharge(2);};
 	QCPP_STATE(244.0f, G->ad_iceg_knock19);
 	F(OFS_PARM0) = 2.0f;
@@ -1049,7 +1049,7 @@ void ad_iceg_knock18 ()
 void ad_iceg_knock19 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_knock19, 3);
+	const FnFrame frame (fnum::ad_iceg_knock19);
 	// void() ad_iceg_knock19 = [ $knock19, ad_iceg_knock20 ] {ad_iceg_mcharge(3);};
 	QCPP_STATE(245.0f, G->ad_iceg_knock20);
 	F(OFS_PARM0) = 3.0f;
@@ -1060,7 +1060,7 @@ void ad_iceg_knock19 ()
 void ad_iceg_knock20 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_knock20, 3);
+	const FnFrame frame (fnum::ad_iceg_knock20);
 	// void() ad_iceg_knock20 = [ $knock20, ad_iceg_knock21 ] {ad_iceg_mcharge(4);};
 	QCPP_STATE(246.0f, G->ad_iceg_knock21);
 	F(OFS_PARM0) = 4.0f;
@@ -1071,7 +1071,7 @@ void ad_iceg_knock20 ()
 void ad_iceg_knock21 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_knock21, 3);
+	const FnFrame frame (fnum::ad_iceg_knock21);
 	// void() ad_iceg_knock21 = [ $knock21, ad_iceg_knock22 ] {ad_iceg_mcharge(5);};
 	QCPP_STATE(247.0f, G->ad_iceg_knock22);
 	F(OFS_PARM0) = 5.0f;
@@ -1082,7 +1082,7 @@ void ad_iceg_knock21 ()
 void ad_iceg_knock22 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_knock22, 3);
+	const FnFrame frame (fnum::ad_iceg_knock22);
 	// void() ad_iceg_knock22 = [ $knock22, ad_iceg_knock23 ] {ad_iceg_mcharge(5);};
 	QCPP_STATE(248.0f, G->ad_iceg_knock23);
 	F(OFS_PARM0) = 5.0f;
@@ -1093,7 +1093,7 @@ void ad_iceg_knock22 ()
 void ad_iceg_knock23 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_knock23, 3);
+	const FnFrame frame (fnum::ad_iceg_knock23);
 	// void() ad_iceg_knock23 = [ $knock23, ad_iceg_knock24 ] {ad_iceg_mcharge(5);};
 	QCPP_STATE(249.0f, G->ad_iceg_knock24);
 	F(OFS_PARM0) = 5.0f;
@@ -1104,7 +1104,7 @@ void ad_iceg_knock23 ()
 void ad_iceg_knock24 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_knock24, 3);
+	const FnFrame frame (fnum::ad_iceg_knock24);
 	// void() ad_iceg_knock24 = [ $knock24, ad_iceg_run1 ] {ad_iceg_mcharge(5);
 	QCPP_STATE(250.0f, G->ad_iceg_run1);
 	F(OFS_PARM0) = 5.0f;
@@ -1118,7 +1118,7 @@ void ad_iceg_knock24 ()
 void ad_iceg_shardanimate ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_shardanimate, 19);
+	const FnFrame frame (fnum::ad_iceg_shardanimate);
 	const Ent self = game::self ();
 	// self.frame = self.frame + 1;
 	self.set (&qfields::frame, self->frame + 1.0f);
@@ -1144,7 +1144,7 @@ void ad_iceg_shardanimate ()
 void ad_iceg_shardtrail ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_shardtrail, 1);
+	const FnFrame frame (fnum::ad_iceg_shardtrail);
 	const Ent self = game::self ();
 	int ad_oring, t0, t1;
 	glm::vec3 v0;
@@ -1225,7 +1225,7 @@ void ad_iceg_shardtrail ()
 void ad_iceg_icestorm (int ad_targ)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_icestorm, 1);
+	const FnFrame frame (fnum::ad_iceg_icestorm);
 	const Ent self = game::self ();
 	float ad_zpart, t0;
 	glm::vec3 ad_org, ad_targ_org, ad_dir, ad_yrand, ad_zrand, v0;
@@ -1309,7 +1309,7 @@ void ad_iceg_icestorm (int ad_targ)
 void ad_iceg_magtime ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_magtime, 7);
+	const FnFrame frame (fnum::ad_iceg_magtime);
 	const Ent self = game::self ();
 	// void() ad_iceg_magtime = {self.ad_ticktimer = 0.05; self.nextthink = time + self.ad_ticktimer;};
 	self.set (&qfields::ad_ticktimer, 0.0500000007f);
@@ -1320,7 +1320,7 @@ void ad_iceg_magtime ()
 void ad_iceg_magic1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_magic1, 2);
+	const FnFrame frame (fnum::ad_iceg_magic1);
 	const Ent self = game::self ();
 	// void() ad_iceg_magic1 = [ $magic1, ad_iceg_magic2 ] {ad_iceg_magtime();ad_ai_face();
 	QCPP_STATE(179.0f, G->ad_iceg_magic2);
@@ -1337,7 +1337,7 @@ void ad_iceg_magic1 ()
 void ad_iceg_magic2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_magic2, 2);
+	const FnFrame frame (fnum::ad_iceg_magic2);
 	// void() ad_iceg_magic2 = [ $magic2, ad_iceg_magic3 ] {ad_iceg_magtime();};
 	QCPP_STATE(180.0f, G->ad_iceg_magic3);
 	QCPP_CALL(608433, 0, qct::ad_iceg_magtime);
@@ -1347,7 +1347,7 @@ void ad_iceg_magic2 ()
 void ad_iceg_magic3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_magic3, 2);
+	const FnFrame frame (fnum::ad_iceg_magic3);
 	// void() ad_iceg_magic3 = [ $magic3, ad_iceg_magic4 ] {ad_iceg_magtime();ad_ai_face();};
 	QCPP_STATE(181.0f, G->ad_iceg_magic4);
 	QCPP_CALL(608436, 0, qct::ad_iceg_magtime);
@@ -1358,7 +1358,7 @@ void ad_iceg_magic3 ()
 void ad_iceg_magic4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_magic4, 2);
+	const FnFrame frame (fnum::ad_iceg_magic4);
 	// void() ad_iceg_magic4 = [ $magic4, ad_iceg_magic5 ] {ad_iceg_magtime();};
 	QCPP_STATE(182.0f, G->ad_iceg_magic5);
 	QCPP_CALL(608440, 0, qct::ad_iceg_magtime);
@@ -1368,7 +1368,7 @@ void ad_iceg_magic4 ()
 void ad_iceg_magic5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_magic5, 2);
+	const FnFrame frame (fnum::ad_iceg_magic5);
 	// void() ad_iceg_magic5 = [ $magic5, ad_iceg_magic6 ] {ad_iceg_magtime();ad_ai_face();};
 	QCPP_STATE(183.0f, G->ad_iceg_magic6);
 	QCPP_CALL(608443, 0, qct::ad_iceg_magtime);
@@ -1379,7 +1379,7 @@ void ad_iceg_magic5 ()
 void ad_iceg_magic6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_magic6, 2);
+	const FnFrame frame (fnum::ad_iceg_magic6);
 	// void() ad_iceg_magic6 = [ $magic6, ad_iceg_magic7 ] {ad_iceg_magtime();ad_ai_face();};
 	QCPP_STATE(184.0f, G->ad_iceg_magic7);
 	QCPP_CALL(608447, 0, qct::ad_iceg_magtime);
@@ -1390,7 +1390,7 @@ void ad_iceg_magic6 ()
 void ad_iceg_magic7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_magic7, 2);
+	const FnFrame frame (fnum::ad_iceg_magic7);
 	// void() ad_iceg_magic7 = [ $magic7, ad_iceg_magic8 ] {ad_iceg_magtime();ad_ai_face();};
 	QCPP_STATE(185.0f, G->ad_iceg_magic8);
 	QCPP_CALL(608451, 0, qct::ad_iceg_magtime);
@@ -1401,7 +1401,7 @@ void ad_iceg_magic7 ()
 void ad_iceg_magic8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_magic8, 2);
+	const FnFrame frame (fnum::ad_iceg_magic8);
 	// void() ad_iceg_magic8 = [ $magic8, ad_iceg_magic9 ] {ad_iceg_magtime();};
 	QCPP_STATE(186.0f, G->ad_iceg_magic9);
 	QCPP_CALL(608455, 0, qct::ad_iceg_magtime);
@@ -1411,7 +1411,7 @@ void ad_iceg_magic8 ()
 void ad_iceg_magic9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_magic9, 2);
+	const FnFrame frame (fnum::ad_iceg_magic9);
 	// void() ad_iceg_magic9 = [ $magic9, ad_iceg_magic10 ] {ad_iceg_magtime();ad_ai_face();};
 	QCPP_STATE(187.0f, G->ad_iceg_magic10);
 	QCPP_CALL(608458, 0, qct::ad_iceg_magtime);
@@ -1422,7 +1422,7 @@ void ad_iceg_magic9 ()
 void ad_iceg_magic10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_magic10, 2);
+	const FnFrame frame (fnum::ad_iceg_magic10);
 	// void() ad_iceg_magic10 = [ $magic10, ad_iceg_magic11 ] {ad_iceg_magtime();ad_ai_face();};
 	QCPP_STATE(188.0f, G->ad_iceg_magic11);
 	QCPP_CALL(608462, 0, qct::ad_iceg_magtime);
@@ -1433,7 +1433,7 @@ void ad_iceg_magic10 ()
 void ad_iceg_magic11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_magic11, 2);
+	const FnFrame frame (fnum::ad_iceg_magic11);
 	// void() ad_iceg_magic11 = [ $magic11, ad_iceg_magic12 ] {ad_iceg_magtime();ad_ai_face();};
 	QCPP_STATE(189.0f, G->ad_iceg_magic12);
 	QCPP_CALL(608466, 0, qct::ad_iceg_magtime);
@@ -1444,7 +1444,7 @@ void ad_iceg_magic11 ()
 void ad_iceg_magic12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_magic12, 2);
+	const FnFrame frame (fnum::ad_iceg_magic12);
 	// void() ad_iceg_magic12 = [ $magic12, ad_iceg_magic13 ] {ad_iceg_magtime();ad_ai_face();};
 	QCPP_STATE(190.0f, G->ad_iceg_magic13);
 	QCPP_CALL(608470, 0, qct::ad_iceg_magtime);
@@ -1455,7 +1455,7 @@ void ad_iceg_magic12 ()
 void ad_iceg_magic13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_magic13, 2);
+	const FnFrame frame (fnum::ad_iceg_magic13);
 	const Ent self = game::self ();
 	// void() ad_iceg_magic13 = [ $magic13, ad_iceg_magic14 ] {ad_iceg_magtime();ad_iceg_icestorm(self.enemy);};
 	QCPP_STATE(191.0f, G->ad_iceg_magic14);
@@ -1468,7 +1468,7 @@ void ad_iceg_magic13 ()
 void ad_iceg_magic14 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_magic14, 2);
+	const FnFrame frame (fnum::ad_iceg_magic14);
 	// void() ad_iceg_magic14 = [ $magic14, ad_iceg_magic15 ] {ad_iceg_magtime();ad_ai_face();};
 	QCPP_STATE(192.0f, G->ad_iceg_magic15);
 	QCPP_CALL(608479, 0, qct::ad_iceg_magtime);
@@ -1479,7 +1479,7 @@ void ad_iceg_magic14 ()
 void ad_iceg_magic15 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_magic15, 2);
+	const FnFrame frame (fnum::ad_iceg_magic15);
 	const Ent self = game::self ();
 	// void() ad_iceg_magic15 = [ $magic15, ad_iceg_magic16 ] {ad_iceg_magtime();ad_iceg_icestorm(self.enemy);};
 	QCPP_STATE(193.0f, G->ad_iceg_magic16);
@@ -1492,7 +1492,7 @@ void ad_iceg_magic15 ()
 void ad_iceg_magic16 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_magic16, 2);
+	const FnFrame frame (fnum::ad_iceg_magic16);
 	// void() ad_iceg_magic16 = [ $magic16, ad_iceg_magic17 ] {ad_iceg_magtime();ad_ai_face();};
 	QCPP_STATE(194.0f, G->ad_iceg_magic17);
 	QCPP_CALL(608488, 0, qct::ad_iceg_magtime);
@@ -1503,7 +1503,7 @@ void ad_iceg_magic16 ()
 void ad_iceg_magic17 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_magic17, 2);
+	const FnFrame frame (fnum::ad_iceg_magic17);
 	const Ent self = game::self ();
 	// void() ad_iceg_magic17 = [ $magic17, ad_iceg_magic18 ] {ad_iceg_magtime();ad_iceg_icestorm(self.enemy);};
 	QCPP_STATE(195.0f, G->ad_iceg_magic18);
@@ -1516,7 +1516,7 @@ void ad_iceg_magic17 ()
 void ad_iceg_magic18 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_magic18, 2);
+	const FnFrame frame (fnum::ad_iceg_magic18);
 	// void() ad_iceg_magic18 = [ $magic18, ad_iceg_magic19 ] {ad_iceg_magtime();ad_ai_face();};
 	QCPP_STATE(196.0f, G->ad_iceg_magic19);
 	QCPP_CALL(608497, 0, qct::ad_iceg_magtime);
@@ -1527,7 +1527,7 @@ void ad_iceg_magic18 ()
 void ad_iceg_magic19 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_magic19, 2);
+	const FnFrame frame (fnum::ad_iceg_magic19);
 	const Ent self = game::self ();
 	// void() ad_iceg_magic19 = [ $magic19, ad_iceg_magic20 ] {ad_iceg_magtime();ad_ai_face();
 	QCPP_STATE(197.0f, G->ad_iceg_magic20);
@@ -1545,7 +1545,7 @@ void ad_iceg_magic19 ()
 void ad_iceg_magic20 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_magic20, 2);
+	const FnFrame frame (fnum::ad_iceg_magic20);
 	// void() ad_iceg_magic20 = [ $magic20, ad_iceg_magic21 ] {ad_iceg_magtime();ad_ai_face();};
 	QCPP_STATE(198.0f, G->ad_iceg_magic21);
 	QCPP_CALL(608509, 0, qct::ad_iceg_magtime);
@@ -1556,7 +1556,7 @@ void ad_iceg_magic20 ()
 void ad_iceg_magic21 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_magic21, 2);
+	const FnFrame frame (fnum::ad_iceg_magic21);
 	const Ent self = game::self ();
 	// void() ad_iceg_magic21 = [ $magic21, ad_iceg_magic22 ] {ad_iceg_magtime();ad_ai_face();
 	QCPP_STATE(199.0f, G->ad_iceg_magic22);
@@ -1574,7 +1574,7 @@ void ad_iceg_magic21 ()
 void ad_iceg_magic22 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_magic22, 2);
+	const FnFrame frame (fnum::ad_iceg_magic22);
 	// void() ad_iceg_magic22 = [ $magic22, ad_iceg_magic23 ] {ad_iceg_magtime();};
 	QCPP_STATE(200.0f, G->ad_iceg_magic23);
 	QCPP_CALL(608521, 0, qct::ad_iceg_magtime);
@@ -1584,7 +1584,7 @@ void ad_iceg_magic22 ()
 void ad_iceg_magic23 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_magic23, 2);
+	const FnFrame frame (fnum::ad_iceg_magic23);
 	// void() ad_iceg_magic23 = [ $magic23, ad_iceg_magic24 ] {ad_iceg_magtime();};
 	QCPP_STATE(201.0f, G->ad_iceg_magic24);
 	QCPP_CALL(608524, 0, qct::ad_iceg_magtime);
@@ -1594,7 +1594,7 @@ void ad_iceg_magic23 ()
 void ad_iceg_magic24 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_magic24, 2);
+	const FnFrame frame (fnum::ad_iceg_magic24);
 	// void() ad_iceg_magic24 = [ $magic24, ad_iceg_run1 ] {ad_iceg_magtime();};
 	QCPP_STATE(202.0f, G->ad_iceg_run1);
 	QCPP_CALL(608527, 0, qct::ad_iceg_magtime);
@@ -1604,7 +1604,7 @@ void ad_iceg_magic24 ()
 void ad_iceg_ceilingrubble ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_ceilingrubble, 2);
+	const FnFrame frame (fnum::ad_iceg_ceilingrubble);
 	const Ent self = game::self ();
 	int t0, t1;
 	// if (!self.enemy) return;
@@ -1717,7 +1717,7 @@ void ad_iceg_ceilingrubble ()
 void ad_iceg_footstomp ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_footstomp, 7);
+	const FnFrame frame (fnum::ad_iceg_footstomp);
 	const Ent self = game::self ();
 	// void() ad_iceg_footstomp = {self.ad_ticktimer = 0.05;self.nextthink = time + self.ad_ticktimer;};
 	self.set (&qfields::ad_ticktimer, 0.0500000007f);
@@ -1728,7 +1728,7 @@ void ad_iceg_footstomp ()
 void ad_iceg_stomp1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_stomp1, 2);
+	const FnFrame frame (fnum::ad_iceg_stomp1);
 	const Ent self = game::self ();
 	// void() ad_iceg_stomp1 = [ $stomp1, ad_iceg_stomp2 ] {ad_iceg_footstomp();
 	QCPP_STATE(203.0f, G->ad_iceg_stomp2);
@@ -1741,7 +1741,7 @@ void ad_iceg_stomp1 ()
 void ad_iceg_stomp2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_stomp2, 2);
+	const FnFrame frame (fnum::ad_iceg_stomp2);
 	const Ent self = game::self ();
 	// void() ad_iceg_stomp2 = [ $stomp2, ad_iceg_stomp3 ] {ad_iceg_footstomp();
 	QCPP_STATE(204.0f, G->ad_iceg_stomp3);
@@ -1759,7 +1759,7 @@ void ad_iceg_stomp2 ()
 void ad_iceg_stomp3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_stomp3, 2);
+	const FnFrame frame (fnum::ad_iceg_stomp3);
 	// void() ad_iceg_stomp3 = [ $stomp3, ad_iceg_stomp4 ] {ad_iceg_footstomp();};
 	QCPP_STATE(205.0f, G->ad_iceg_stomp4);
 	QCPP_CALL(608704, 0, qct::ad_iceg_footstomp);
@@ -1769,7 +1769,7 @@ void ad_iceg_stomp3 ()
 void ad_iceg_stomp4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_stomp4, 2);
+	const FnFrame frame (fnum::ad_iceg_stomp4);
 	// void() ad_iceg_stomp4 = [ $stomp4, ad_iceg_stomp5 ] {ad_iceg_footstomp();};
 	QCPP_STATE(206.0f, G->ad_iceg_stomp5);
 	QCPP_CALL(608707, 0, qct::ad_iceg_footstomp);
@@ -1779,7 +1779,7 @@ void ad_iceg_stomp4 ()
 void ad_iceg_stomp5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_stomp5, 2);
+	const FnFrame frame (fnum::ad_iceg_stomp5);
 	// void() ad_iceg_stomp5 = [ $stomp5, ad_iceg_stomp6 ] {ad_iceg_footstomp();ad_monster_idle_sound();};
 	QCPP_STATE(207.0f, G->ad_iceg_stomp6);
 	QCPP_CALL(608710, 0, qct::ad_iceg_footstomp);
@@ -1790,7 +1790,7 @@ void ad_iceg_stomp5 ()
 void ad_iceg_stomp6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_stomp6, 2);
+	const FnFrame frame (fnum::ad_iceg_stomp6);
 	// void() ad_iceg_stomp6 = [ $stomp6, ad_iceg_stomp7 ] {ad_iceg_footstomp();};
 	QCPP_STATE(208.0f, G->ad_iceg_stomp7);
 	QCPP_CALL(608714, 0, qct::ad_iceg_footstomp);
@@ -1800,7 +1800,7 @@ void ad_iceg_stomp6 ()
 void ad_iceg_stomp7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_stomp7, 2);
+	const FnFrame frame (fnum::ad_iceg_stomp7);
 	// void() ad_iceg_stomp7 = [ $stomp7, ad_iceg_stomp8 ] {ad_iceg_footstomp();};
 	QCPP_STATE(209.0f, G->ad_iceg_stomp8);
 	QCPP_CALL(608717, 0, qct::ad_iceg_footstomp);
@@ -1810,7 +1810,7 @@ void ad_iceg_stomp7 ()
 void ad_iceg_stomp8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_stomp8, 2);
+	const FnFrame frame (fnum::ad_iceg_stomp8);
 	// void() ad_iceg_stomp8 = [ $stomp8, ad_iceg_stomp9 ] {ad_iceg_footstomp();};
 	QCPP_STATE(210.0f, G->ad_iceg_stomp9);
 	QCPP_CALL(608720, 0, qct::ad_iceg_footstomp);
@@ -1820,7 +1820,7 @@ void ad_iceg_stomp8 ()
 void ad_iceg_stomp9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_stomp9, 2);
+	const FnFrame frame (fnum::ad_iceg_stomp9);
 	// void() ad_iceg_stomp9 = [ $stomp9, ad_iceg_stomp10 ] {ad_iceg_footstomp();};
 	QCPP_STATE(211.0f, G->ad_iceg_stomp10);
 	QCPP_CALL(608723, 0, qct::ad_iceg_footstomp);
@@ -1830,7 +1830,7 @@ void ad_iceg_stomp9 ()
 void ad_iceg_stomp10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_stomp10, 2);
+	const FnFrame frame (fnum::ad_iceg_stomp10);
 	// void() ad_iceg_stomp10 = [ $stomp10, ad_iceg_stomp11 ] {ad_iceg_footstomp();};
 	QCPP_STATE(212.0f, G->ad_iceg_stomp11);
 	QCPP_CALL(608726, 0, qct::ad_iceg_footstomp);
@@ -1840,7 +1840,7 @@ void ad_iceg_stomp10 ()
 void ad_iceg_stomp11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_stomp11, 2);
+	const FnFrame frame (fnum::ad_iceg_stomp11);
 	// void() ad_iceg_stomp11 = [ $stomp11, ad_iceg_stomp12 ] {ad_iceg_footstomp();};
 	QCPP_STATE(213.0f, G->ad_iceg_stomp12);
 	QCPP_CALL(608729, 0, qct::ad_iceg_footstomp);
@@ -1850,7 +1850,7 @@ void ad_iceg_stomp11 ()
 void ad_iceg_stomp12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_stomp12, 2);
+	const FnFrame frame (fnum::ad_iceg_stomp12);
 	// void() ad_iceg_stomp12 = [ $stomp12, ad_iceg_stomp13 ] {ad_iceg_footstomp();};
 	QCPP_STATE(214.0f, G->ad_iceg_stomp13);
 	QCPP_CALL(608732, 0, qct::ad_iceg_footstomp);
@@ -1860,7 +1860,7 @@ void ad_iceg_stomp12 ()
 void ad_iceg_stomp13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_stomp13, 2);
+	const FnFrame frame (fnum::ad_iceg_stomp13);
 	// void() ad_iceg_stomp13 = [ $stomp13, ad_iceg_stomp14 ] {
 	QCPP_STATE(215.0f, G->ad_iceg_stomp14);
 	// ad_iceg_footstomp(); self.ad_meleehitsound = "golem/groundslam.wav";
@@ -1877,7 +1877,7 @@ void ad_iceg_stomp13 ()
 void ad_iceg_stomp14 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_stomp14, 2);
+	const FnFrame frame (fnum::ad_iceg_stomp14);
 	// void() ad_iceg_stomp14 = [ $stomp14, ad_iceg_stomp15 ] {ad_iceg_footstomp();};
 	QCPP_STATE(216.0f, G->ad_iceg_stomp15);
 	QCPP_CALL(608747, 0, qct::ad_iceg_footstomp);
@@ -1887,7 +1887,7 @@ void ad_iceg_stomp14 ()
 void ad_iceg_stomp15 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_stomp15, 2);
+	const FnFrame frame (fnum::ad_iceg_stomp15);
 	// void() ad_iceg_stomp15 = [ $stomp15, ad_iceg_stomp16 ] {ad_iceg_footstomp();};
 	QCPP_STATE(217.0f, G->ad_iceg_stomp16);
 	QCPP_CALL(608750, 0, qct::ad_iceg_footstomp);
@@ -1897,7 +1897,7 @@ void ad_iceg_stomp15 ()
 void ad_iceg_stomp16 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_stomp16, 2);
+	const FnFrame frame (fnum::ad_iceg_stomp16);
 	// void() ad_iceg_stomp16 = [ $stomp16, ad_iceg_stomp17 ] {ad_iceg_footstomp();ad_monster_idle_sound();};
 	QCPP_STATE(218.0f, G->ad_iceg_stomp17);
 	QCPP_CALL(608753, 0, qct::ad_iceg_footstomp);
@@ -1908,7 +1908,7 @@ void ad_iceg_stomp16 ()
 void ad_iceg_stomp17 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_stomp17, 2);
+	const FnFrame frame (fnum::ad_iceg_stomp17);
 	// void() ad_iceg_stomp17 = [ $stomp17, ad_iceg_stomp18 ] {ad_iceg_footstomp();};
 	QCPP_STATE(219.0f, G->ad_iceg_stomp18);
 	QCPP_CALL(608757, 0, qct::ad_iceg_footstomp);
@@ -1918,7 +1918,7 @@ void ad_iceg_stomp17 ()
 void ad_iceg_stomp18 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_stomp18, 2);
+	const FnFrame frame (fnum::ad_iceg_stomp18);
 	// void() ad_iceg_stomp18 = [ $stomp18, ad_iceg_stomp19 ] {ad_iceg_footstomp();};
 	QCPP_STATE(220.0f, G->ad_iceg_stomp19);
 	QCPP_CALL(608760, 0, qct::ad_iceg_footstomp);
@@ -1928,7 +1928,7 @@ void ad_iceg_stomp18 ()
 void ad_iceg_stomp19 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_stomp19, 2);
+	const FnFrame frame (fnum::ad_iceg_stomp19);
 	// void() ad_iceg_stomp19 = [ $stomp19, ad_iceg_stomp20 ] {ad_iceg_footstomp();};
 	QCPP_STATE(221.0f, G->ad_iceg_stomp20);
 	QCPP_CALL(608763, 0, qct::ad_iceg_footstomp);
@@ -1938,7 +1938,7 @@ void ad_iceg_stomp19 ()
 void ad_iceg_stomp20 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_stomp20, 2);
+	const FnFrame frame (fnum::ad_iceg_stomp20);
 	// void() ad_iceg_stomp20 = [ $stomp20, ad_iceg_stomp21 ] {ad_iceg_footstomp();};
 	QCPP_STATE(222.0f, G->ad_iceg_stomp21);
 	QCPP_CALL(608766, 0, qct::ad_iceg_footstomp);
@@ -1948,7 +1948,7 @@ void ad_iceg_stomp20 ()
 void ad_iceg_stomp21 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_stomp21, 2);
+	const FnFrame frame (fnum::ad_iceg_stomp21);
 	// void() ad_iceg_stomp21 = [ $stomp21, ad_iceg_stomp22 ] {ad_iceg_footstomp();};
 	QCPP_STATE(223.0f, G->ad_iceg_stomp22);
 	QCPP_CALL(608769, 0, qct::ad_iceg_footstomp);
@@ -1958,7 +1958,7 @@ void ad_iceg_stomp21 ()
 void ad_iceg_stomp22 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_stomp22, 2);
+	const FnFrame frame (fnum::ad_iceg_stomp22);
 	// void() ad_iceg_stomp22 = [ $stomp22, ad_iceg_stomp23 ] {ad_iceg_footstomp();};
 	QCPP_STATE(224.0f, G->ad_iceg_stomp23);
 	QCPP_CALL(608772, 0, qct::ad_iceg_footstomp);
@@ -1968,7 +1968,7 @@ void ad_iceg_stomp22 ()
 void ad_iceg_stomp23 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_stomp23, 2);
+	const FnFrame frame (fnum::ad_iceg_stomp23);
 	// void() ad_iceg_stomp23 = [ $stomp23, ad_iceg_stomp24 ] {ad_iceg_footstomp();};
 	QCPP_STATE(225.0f, G->ad_iceg_stomp24);
 	QCPP_CALL(608775, 0, qct::ad_iceg_footstomp);
@@ -1978,7 +1978,7 @@ void ad_iceg_stomp23 ()
 void ad_iceg_stomp24 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_stomp24, 2);
+	const FnFrame frame (fnum::ad_iceg_stomp24);
 	// void() ad_iceg_stomp24 = [ $stomp24, ad_iceg_run1 ] {ad_iceg_footstomp();
 	QCPP_STATE(226.0f, G->ad_iceg_run1);
 	QCPP_CALL(608778, 0, qct::ad_iceg_footstomp);
@@ -1994,7 +1994,7 @@ void ad_iceg_stomp24 ()
 void ad_iceg_aiturn ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_aiturn, 2);
+	const FnFrame frame (fnum::ad_iceg_aiturn);
 	const Ent self = game::self ();
 	glm::vec3 v0;
 	// if (self.ad_enemytarget) {
@@ -2042,7 +2042,7 @@ void ad_iceg_aiturn ()
 void ad_iceg_waveface ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_waveface, 7);
+	const FnFrame frame (fnum::ad_iceg_waveface);
 	const Ent self = game::self ();
 	// self.ad_ticktimer = 0.05;
 	self.set (&qfields::ad_ticktimer, 0.0500000007f);
@@ -2057,7 +2057,7 @@ void ad_iceg_waveface ()
 void ad_iceg_waveb1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_waveb1, 2);
+	const FnFrame frame (fnum::ad_iceg_waveb1);
 	// void() ad_iceg_waveb1 = [ $magic1, ad_iceg_waveb2 ] {ad_iceg_waveface();};
 	QCPP_STATE(179.0f, G->ad_iceg_waveb2);
 	QCPP_CALL(608833, 0, qct::ad_iceg_waveface);
@@ -2067,7 +2067,7 @@ void ad_iceg_waveb1 ()
 void ad_iceg_waveb2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_waveb2, 2);
+	const FnFrame frame (fnum::ad_iceg_waveb2);
 	// void() ad_iceg_waveb2 = [ $magic2, ad_iceg_waveb3 ] {ad_iceg_waveface();};
 	QCPP_STATE(180.0f, G->ad_iceg_waveb3);
 	QCPP_CALL(608836, 0, qct::ad_iceg_waveface);
@@ -2077,7 +2077,7 @@ void ad_iceg_waveb2 ()
 void ad_iceg_waveb3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_waveb3, 2);
+	const FnFrame frame (fnum::ad_iceg_waveb3);
 	// void() ad_iceg_waveb3 = [ $magic3, ad_iceg_waveb4 ] {ad_iceg_waveface();};
 	QCPP_STATE(181.0f, G->ad_iceg_waveb4);
 	QCPP_CALL(608839, 0, qct::ad_iceg_waveface);
@@ -2087,7 +2087,7 @@ void ad_iceg_waveb3 ()
 void ad_iceg_waveb4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_waveb4, 2);
+	const FnFrame frame (fnum::ad_iceg_waveb4);
 	// void() ad_iceg_waveb4 = [ $magic4, ad_iceg_waveb5 ] {ad_iceg_waveface();};
 	QCPP_STATE(182.0f, G->ad_iceg_waveb5);
 	QCPP_CALL(608842, 0, qct::ad_iceg_waveface);
@@ -2097,7 +2097,7 @@ void ad_iceg_waveb4 ()
 void ad_iceg_waveb5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_waveb5, 2);
+	const FnFrame frame (fnum::ad_iceg_waveb5);
 	// void() ad_iceg_waveb5 = [ $magic5, ad_iceg_waveb6 ] {ad_iceg_waveface();};
 	QCPP_STATE(183.0f, G->ad_iceg_waveb6);
 	QCPP_CALL(608845, 0, qct::ad_iceg_waveface);
@@ -2107,7 +2107,7 @@ void ad_iceg_waveb5 ()
 void ad_iceg_waveb6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_waveb6, 2);
+	const FnFrame frame (fnum::ad_iceg_waveb6);
 	// void() ad_iceg_waveb6 = [ $magic6, ad_iceg_waveb7 ] {ad_iceg_waveface();};
 	QCPP_STATE(184.0f, G->ad_iceg_waveb7);
 	QCPP_CALL(608848, 0, qct::ad_iceg_waveface);
@@ -2117,7 +2117,7 @@ void ad_iceg_waveb6 ()
 void ad_iceg_waveb7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_waveb7, 2);
+	const FnFrame frame (fnum::ad_iceg_waveb7);
 	// void() ad_iceg_waveb7 = [ $magic7, ad_iceg_waveb8 ] {ad_iceg_waveface();};
 	QCPP_STATE(185.0f, G->ad_iceg_waveb8);
 	QCPP_CALL(608851, 0, qct::ad_iceg_waveface);
@@ -2127,7 +2127,7 @@ void ad_iceg_waveb7 ()
 void ad_iceg_waveb8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_waveb8, 2);
+	const FnFrame frame (fnum::ad_iceg_waveb8);
 	// void() ad_iceg_waveb8 = [ $magic8, ad_iceg_waveb9 ] {ad_iceg_waveface();};
 	QCPP_STATE(186.0f, G->ad_iceg_waveb9);
 	QCPP_CALL(608854, 0, qct::ad_iceg_waveface);
@@ -2137,7 +2137,7 @@ void ad_iceg_waveb8 ()
 void ad_iceg_waveb9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_waveb9, 2);
+	const FnFrame frame (fnum::ad_iceg_waveb9);
 	// void() ad_iceg_waveb9 = [ $magic9, ad_iceg_waveb10 ] {ad_iceg_waveface();};
 	QCPP_STATE(187.0f, G->ad_iceg_waveb10);
 	QCPP_CALL(608857, 0, qct::ad_iceg_waveface);
@@ -2147,7 +2147,7 @@ void ad_iceg_waveb9 ()
 void ad_iceg_waveb10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_waveb10, 2);
+	const FnFrame frame (fnum::ad_iceg_waveb10);
 	const Ent self = game::self ();
 	// void() ad_iceg_waveb10 = [ $magic10, ad_iceg_waveb11 ] {ad_iceg_waveface();
 	QCPP_STATE(188.0f, G->ad_iceg_waveb11);
@@ -2163,7 +2163,7 @@ void ad_iceg_waveb10 ()
 void ad_iceg_waveb11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_waveb11, 2);
+	const FnFrame frame (fnum::ad_iceg_waveb11);
 	const Ent self = game::self ();
 	// void() ad_iceg_waveb11 = [ $magic11, ad_iceg_waveb12 ] {ad_iceg_waveface();
 	QCPP_STATE(189.0f, G->ad_iceg_waveb12);
@@ -2179,7 +2179,7 @@ void ad_iceg_waveb11 ()
 void ad_iceg_waveb12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_waveb12, 2);
+	const FnFrame frame (fnum::ad_iceg_waveb12);
 	const Ent self = game::self ();
 	// void() ad_iceg_waveb12 = [ $magic12, ad_iceg_waveb13 ] {ad_iceg_waveface();
 	QCPP_STATE(190.0f, G->ad_iceg_waveb13);
@@ -2195,7 +2195,7 @@ void ad_iceg_waveb12 ()
 void ad_iceg_waveb13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_waveb13, 2);
+	const FnFrame frame (fnum::ad_iceg_waveb13);
 	const Ent self = game::self ();
 	// void() ad_iceg_waveb13 = [ $magic13, ad_iceg_waveb14 ] {ad_iceg_waveface();
 	QCPP_STATE(191.0f, G->ad_iceg_waveb14);
@@ -2218,7 +2218,7 @@ void ad_iceg_waveb13 ()
 void ad_iceg_waveb14 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_waveb14, 2);
+	const FnFrame frame (fnum::ad_iceg_waveb14);
 	// void() ad_iceg_waveb14 = [ $magic14, ad_iceg_waveb15 ] {ad_iceg_waveface();};
 	QCPP_STATE(192.0f, G->ad_iceg_waveb15);
 	QCPP_CALL(608898, 0, qct::ad_iceg_waveface);
@@ -2228,7 +2228,7 @@ void ad_iceg_waveb14 ()
 void ad_iceg_waveb15 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_waveb15, 2);
+	const FnFrame frame (fnum::ad_iceg_waveb15);
 	// void() ad_iceg_waveb15 = [ $magic15, ad_iceg_waveb16 ] {ad_iceg_waveface();};
 	QCPP_STATE(193.0f, G->ad_iceg_waveb16);
 	QCPP_CALL(608901, 0, qct::ad_iceg_waveface);
@@ -2238,7 +2238,7 @@ void ad_iceg_waveb15 ()
 void ad_iceg_waveb16 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_waveb16, 2);
+	const FnFrame frame (fnum::ad_iceg_waveb16);
 	// void() ad_iceg_waveb16 = [ $magic16, ad_iceg_waveb17 ] {ad_iceg_waveface();};
 	QCPP_STATE(194.0f, G->ad_iceg_waveb17);
 	QCPP_CALL(608904, 0, qct::ad_iceg_waveface);
@@ -2248,7 +2248,7 @@ void ad_iceg_waveb16 ()
 void ad_iceg_waveb17 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_waveb17, 2);
+	const FnFrame frame (fnum::ad_iceg_waveb17);
 	const Ent self = game::self ();
 	// void() ad_iceg_waveb17 = [ $magic17, ad_iceg_waveb18 ] {ad_iceg_waveface();
 	QCPP_STATE(195.0f, G->ad_iceg_waveb18);
@@ -2264,7 +2264,7 @@ void ad_iceg_waveb17 ()
 void ad_iceg_waveb18 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_waveb18, 2);
+	const FnFrame frame (fnum::ad_iceg_waveb18);
 	const Ent self = game::self ();
 	// void() ad_iceg_waveb18 = [ $magic18, ad_iceg_waveb19 ] {ad_iceg_waveface();
 	QCPP_STATE(196.0f, G->ad_iceg_waveb19);
@@ -2280,7 +2280,7 @@ void ad_iceg_waveb18 ()
 void ad_iceg_waveb19 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_waveb19, 2);
+	const FnFrame frame (fnum::ad_iceg_waveb19);
 	const Ent self = game::self ();
 	// void() ad_iceg_waveb19 = [ $magic19, ad_iceg_waveb20 ] {ad_iceg_waveface();
 	QCPP_STATE(197.0f, G->ad_iceg_waveb20);
@@ -2296,7 +2296,7 @@ void ad_iceg_waveb19 ()
 void ad_iceg_waveb20 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_waveb20, 2);
+	const FnFrame frame (fnum::ad_iceg_waveb20);
 	const Ent self = game::self ();
 	// void() ad_iceg_waveb20 = [ $magic20, ad_iceg_waveb21 ] {ad_iceg_waveface();
 	QCPP_STATE(198.0f, G->ad_iceg_waveb21);
@@ -2316,7 +2316,7 @@ void ad_iceg_waveb20 ()
 void ad_iceg_waveb21 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_waveb21, 2);
+	const FnFrame frame (fnum::ad_iceg_waveb21);
 	// void() ad_iceg_waveb21 = [ $magic21, ad_iceg_waveb22 ] {ad_iceg_waveface();};
 	QCPP_STATE(199.0f, G->ad_iceg_waveb22);
 	QCPP_CALL(608938, 0, qct::ad_iceg_waveface);
@@ -2326,7 +2326,7 @@ void ad_iceg_waveb21 ()
 void ad_iceg_waveb22 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_waveb22, 2);
+	const FnFrame frame (fnum::ad_iceg_waveb22);
 	// void() ad_iceg_waveb22 = [ $magic22, ad_iceg_waveb23 ] {ad_iceg_waveface();};
 	QCPP_STATE(200.0f, G->ad_iceg_waveb23);
 	QCPP_CALL(608941, 0, qct::ad_iceg_waveface);
@@ -2336,7 +2336,7 @@ void ad_iceg_waveb22 ()
 void ad_iceg_waveb23 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_waveb23, 2);
+	const FnFrame frame (fnum::ad_iceg_waveb23);
 	// void() ad_iceg_waveb23 = [ $magic23, ad_iceg_waveb24 ] {ad_iceg_waveface();};
 	QCPP_STATE(201.0f, G->ad_iceg_waveb24);
 	QCPP_CALL(608944, 0, qct::ad_iceg_waveface);
@@ -2346,7 +2346,7 @@ void ad_iceg_waveb23 ()
 void ad_iceg_waveb24 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_waveb24, 6);
+	const FnFrame frame (fnum::ad_iceg_waveb24);
 	const Ent self = game::self ();
 	int t0;
 	// void() ad_iceg_waveb24 = [ $magic24, ad_iceg_run1 ] {
@@ -2368,7 +2368,7 @@ void ad_iceg_waveb24 ()
 void ad_iceg_turnframe ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_turnframe, 3);
+	const FnFrame frame (fnum::ad_iceg_turnframe);
 	const Ent self = game::self ();
 	// if (self.health < 1) return;
 	if (self->health < 1.0f)
@@ -2411,7 +2411,7 @@ void ad_iceg_turnframe ()
 void ad_iceg_waveboundary ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_waveboundary, 5);
+	const FnFrame frame (fnum::ad_iceg_waveboundary);
 	const Ent self = game::self ();
 	// self.ad_enemytarget = find(world, targetname, self.ad_attachment2.noise1);
 	QBUILTIN(qb::find, G->world, fld::targetname, E(self->ad_attachment2)->noise1.bits ());
@@ -2457,7 +2457,7 @@ void ad_iceg_waveboundary ()
 void ad_iceg_pain (int, int ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_pain, 1);
+	const FnFrame frame (fnum::ad_iceg_pain);
 	float t0;
 	// if (ad_iceg_WaveCheck() == ad_TRUE) {self.ad_th_jump(); return;}
 	F(OFS_RETURN) = qc::ad_iceg_WaveCheck();
@@ -2489,7 +2489,7 @@ void ad_iceg_pain (int, int ad_attacker, float ad_damage)
 void ad_iceg_fadeout ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_fadeout, 10);
+	const FnFrame frame (fnum::ad_iceg_fadeout);
 	const Ent self = game::self ();
 	float t0;
 	// self.origin_z = self.origin_z - 0.2; // Slowly sink into the ground (melting)
@@ -2518,7 +2518,7 @@ void ad_iceg_fadeout ()
 void ad_iceg_startfade ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_startfade, 3);
+	const FnFrame frame (fnum::ad_iceg_startfade);
 	const Ent self = game::self ();
 	// if (self.ad_message2 != "") ad_trigger_strs(self.ad_message2,self);
 	if (QI(QCPP_SNE(self->ad_message2, QSTR(53425, ""))))
@@ -2541,7 +2541,7 @@ void ad_iceg_startfade ()
 // ad/ad_mon_bossicegolem.qc:842
 void ad_iceg_brk (float ad_fdist)
 {
-	const FnFrame frame (fnum::ad_iceg_brk, 2);
+	const FnFrame frame (fnum::ad_iceg_brk);
 	const Ent self = game::self ();
 	bool t0;
 	// if (ad_fdist > 0) ad_ai_forward(ad_fdist);
@@ -2580,7 +2580,7 @@ void ad_iceg_brk (float ad_fdist)
 void ad_iceg_death1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_death1, 3);
+	const FnFrame frame (fnum::ad_iceg_death1);
 	// void() ad_iceg_death1 = [ $death1, ad_iceg_death2 ] {ad_iceg_brk(0);};
 	QCPP_STATE(157.0f, G->ad_iceg_death2);
 	F(OFS_PARM0) = 0.0f;
@@ -2591,7 +2591,7 @@ void ad_iceg_death1 ()
 void ad_iceg_death2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_death2, 3);
+	const FnFrame frame (fnum::ad_iceg_death2);
 	// void() ad_iceg_death2 = [ $death2, ad_iceg_death3 ] {ad_iceg_brk(0);};
 	QCPP_STATE(158.0f, G->ad_iceg_death3);
 	F(OFS_PARM0) = 0.0f;
@@ -2602,7 +2602,7 @@ void ad_iceg_death2 ()
 void ad_iceg_death3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_death3, 3);
+	const FnFrame frame (fnum::ad_iceg_death3);
 	// void() ad_iceg_death3 = [ $death3, ad_iceg_death4 ] {ad_iceg_brk(2);};
 	QCPP_STATE(159.0f, G->ad_iceg_death4);
 	F(OFS_PARM0) = 2.0f;
@@ -2613,7 +2613,7 @@ void ad_iceg_death3 ()
 void ad_iceg_death4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_death4, 3);
+	const FnFrame frame (fnum::ad_iceg_death4);
 	// void() ad_iceg_death4 = [ $death4, ad_iceg_death5 ] {ad_iceg_brk(5);};
 	QCPP_STATE(160.0f, G->ad_iceg_death5);
 	F(OFS_PARM0) = 5.0f;
@@ -2624,7 +2624,7 @@ void ad_iceg_death4 ()
 void ad_iceg_death5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_death5, 3);
+	const FnFrame frame (fnum::ad_iceg_death5);
 	// void() ad_iceg_death5 = [ $death5, ad_iceg_death6 ] {ad_iceg_brk(5);};
 	QCPP_STATE(161.0f, G->ad_iceg_death6);
 	F(OFS_PARM0) = 5.0f;
@@ -2635,7 +2635,7 @@ void ad_iceg_death5 ()
 void ad_iceg_death6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_death6, 3);
+	const FnFrame frame (fnum::ad_iceg_death6);
 	// void() ad_iceg_death6 = [ $death6, ad_iceg_death7 ] {ad_iceg_brk(10);};
 	QCPP_STATE(162.0f, G->ad_iceg_death7);
 	F(OFS_PARM0) = 10.0f;
@@ -2646,7 +2646,7 @@ void ad_iceg_death6 ()
 void ad_iceg_death7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_death7, 3);
+	const FnFrame frame (fnum::ad_iceg_death7);
 	// void() ad_iceg_death7 = [ $death7, ad_iceg_death8 ] {ad_iceg_brk(12);ad_monster_footstep(ad_FALSE);};
 	QCPP_STATE(163.0f, G->ad_iceg_death8);
 	F(OFS_PARM0) = 12.0f;
@@ -2659,7 +2659,7 @@ void ad_iceg_death7 ()
 void ad_iceg_death8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_death8, 3);
+	const FnFrame frame (fnum::ad_iceg_death8);
 	// void() ad_iceg_death8 = [ $death8, ad_iceg_death9 ] {ad_iceg_brk(10);};
 	QCPP_STATE(164.0f, G->ad_iceg_death9);
 	F(OFS_PARM0) = 10.0f;
@@ -2670,7 +2670,7 @@ void ad_iceg_death8 ()
 void ad_iceg_death9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_death9, 3);
+	const FnFrame frame (fnum::ad_iceg_death9);
 	// void() ad_iceg_death9 = [ $death9, ad_iceg_death10] {ad_iceg_brk(0);};
 	QCPP_STATE(165.0f, G->ad_iceg_death10);
 	F(OFS_PARM0) = 0.0f;
@@ -2681,7 +2681,7 @@ void ad_iceg_death9 ()
 void ad_iceg_death10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_death10, 3);
+	const FnFrame frame (fnum::ad_iceg_death10);
 	// void() ad_iceg_death10 = [ $death10, ad_iceg_death11] {ad_iceg_brk(0);};
 	QCPP_STATE(166.0f, G->ad_iceg_death11);
 	F(OFS_PARM0) = 0.0f;
@@ -2692,7 +2692,7 @@ void ad_iceg_death10 ()
 void ad_iceg_death11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_death11, 3);
+	const FnFrame frame (fnum::ad_iceg_death11);
 	// void() ad_iceg_death11 = [ $death11, ad_iceg_death12] {ad_iceg_brk(0);};
 	QCPP_STATE(167.0f, G->ad_iceg_death12);
 	F(OFS_PARM0) = 0.0f;
@@ -2703,7 +2703,7 @@ void ad_iceg_death11 ()
 void ad_iceg_death12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_death12, 3);
+	const FnFrame frame (fnum::ad_iceg_death12);
 	// void() ad_iceg_death12 = [ $death12, ad_iceg_death13] {ad_iceg_brk(0);};
 	QCPP_STATE(168.0f, G->ad_iceg_death13);
 	F(OFS_PARM0) = 0.0f;
@@ -2714,7 +2714,7 @@ void ad_iceg_death12 ()
 void ad_iceg_death13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_death13, 3);
+	const FnFrame frame (fnum::ad_iceg_death13);
 	// void() ad_iceg_death13 = [ $death13, ad_iceg_death14] {ad_iceg_brk(0);};
 	QCPP_STATE(169.0f, G->ad_iceg_death14);
 	F(OFS_PARM0) = 0.0f;
@@ -2725,7 +2725,7 @@ void ad_iceg_death13 ()
 void ad_iceg_death14 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_death14, 3);
+	const FnFrame frame (fnum::ad_iceg_death14);
 	// void() ad_iceg_death14 = [ $death14, ad_iceg_death15] {ad_iceg_brk(0);};
 	QCPP_STATE(170.0f, G->ad_iceg_death15);
 	F(OFS_PARM0) = 0.0f;
@@ -2736,7 +2736,7 @@ void ad_iceg_death14 ()
 void ad_iceg_death15 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_death15, 3);
+	const FnFrame frame (fnum::ad_iceg_death15);
 	// void() ad_iceg_death15 = [ $death15, ad_iceg_death16] {ad_iceg_brk(4);};
 	QCPP_STATE(171.0f, G->ad_iceg_death16);
 	F(OFS_PARM0) = 4.0f;
@@ -2747,7 +2747,7 @@ void ad_iceg_death15 ()
 void ad_iceg_death16 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_death16, 3);
+	const FnFrame frame (fnum::ad_iceg_death16);
 	// void() ad_iceg_death16 = [ $death16, ad_iceg_death17] {ad_iceg_brk(4);};
 	QCPP_STATE(172.0f, G->ad_iceg_death17);
 	F(OFS_PARM0) = 4.0f;
@@ -2758,7 +2758,7 @@ void ad_iceg_death16 ()
 void ad_iceg_death17 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_death17, 3);
+	const FnFrame frame (fnum::ad_iceg_death17);
 	// void() ad_iceg_death17 = [ $death17, ad_iceg_death18] {ad_iceg_brk(4);};
 	QCPP_STATE(173.0f, G->ad_iceg_death18);
 	F(OFS_PARM0) = 4.0f;
@@ -2769,7 +2769,7 @@ void ad_iceg_death17 ()
 void ad_iceg_death18 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_death18, 3);
+	const FnFrame frame (fnum::ad_iceg_death18);
 	// void() ad_iceg_death18 = [ $death18, ad_iceg_death19] {ad_iceg_brk(4);};
 	QCPP_STATE(174.0f, G->ad_iceg_death19);
 	F(OFS_PARM0) = 4.0f;
@@ -2780,7 +2780,7 @@ void ad_iceg_death18 ()
 void ad_iceg_death19 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_death19, 3);
+	const FnFrame frame (fnum::ad_iceg_death19);
 	// void() ad_iceg_death19 = [ $death19, ad_iceg_death20] {ad_iceg_brk(4);};
 	QCPP_STATE(175.0f, G->ad_iceg_death20);
 	F(OFS_PARM0) = 4.0f;
@@ -2791,7 +2791,7 @@ void ad_iceg_death19 ()
 void ad_iceg_death20 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_death20, 3);
+	const FnFrame frame (fnum::ad_iceg_death20);
 	// void() ad_iceg_death20 = [ $death20, ad_iceg_death21] {ad_iceg_brk(4);};
 	QCPP_STATE(176.0f, G->ad_iceg_death21);
 	F(OFS_PARM0) = 4.0f;
@@ -2802,7 +2802,7 @@ void ad_iceg_death20 ()
 void ad_iceg_death21 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_death21, 3);
+	const FnFrame frame (fnum::ad_iceg_death21);
 	// void() ad_iceg_death21 = [ $death21, ad_iceg_death22] {ad_iceg_brk(4);};
 	QCPP_STATE(177.0f, G->ad_iceg_death22);
 	F(OFS_PARM0) = 4.0f;
@@ -2813,7 +2813,7 @@ void ad_iceg_death21 ()
 void ad_iceg_death22 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_death22, 3);
+	const FnFrame frame (fnum::ad_iceg_death22);
 	const Ent self = game::self ();
 	float t0, t1;
 	// void() ad_iceg_death22 = [ $death22, ad_iceg_startfade] {
@@ -2834,7 +2834,7 @@ void ad_iceg_death22 ()
 void ad_iceg_die ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_die, 14);
+	const FnFrame frame (fnum::ad_iceg_die);
 	const Ent self = game::self ();
 	// self.deadflag = ad_DEAD_DEAD; // Nour bites the dust
 	self.set (&qfields::deadflag, G->VR_ATT_DAGGER_);
@@ -2857,7 +2857,7 @@ void ad_iceg_die ()
 void ad_iceg_birth ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_birth, 1);
+	const FnFrame frame (fnum::ad_iceg_birth);
 	const Ent self = game::self ();
 	float t0;
 	// if (random() < 0.4) ad_SpawnProjectileSmoke(self.origin, 200, 100, 100);
@@ -2889,7 +2889,7 @@ void ad_iceg_birth ()
 void ad_iceg_wake1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_wake1, 13);
+	const FnFrame frame (fnum::ad_iceg_wake1);
 	const Ent self = game::self ();
 	// void() ad_iceg_wake1 =[ $birth1, ad_iceg_wake2 ] {
 	QCPP_STATE(35.0f, G->ad_iceg_wake2);
@@ -2948,7 +2948,7 @@ void ad_iceg_wake1 ()
 void ad_iceg_wake2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_wake2, 2);
+	const FnFrame frame (fnum::ad_iceg_wake2);
 	// void() ad_iceg_wake2 =[ $birth2, ad_iceg_wake3 ] {ad_iceg_birth();ad_ai_forward(2);};
 	QCPP_STATE(36.0f, G->ad_iceg_wake3);
 	QCPP_CALL(609359, 0, qct::ad_iceg_birth);
@@ -2960,7 +2960,7 @@ void ad_iceg_wake2 ()
 void ad_iceg_wake3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_wake3, 2);
+	const FnFrame frame (fnum::ad_iceg_wake3);
 	// void() ad_iceg_wake3 =[ $birth3, ad_iceg_wake4 ] {ad_iceg_birth();ad_ai_forward(3);};
 	QCPP_STATE(37.0f, G->ad_iceg_wake4);
 	QCPP_CALL(609364, 0, qct::ad_iceg_birth);
@@ -2972,7 +2972,7 @@ void ad_iceg_wake3 ()
 void ad_iceg_wake4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_wake4, 2);
+	const FnFrame frame (fnum::ad_iceg_wake4);
 	// void() ad_iceg_wake4 =[ $birth4, ad_iceg_wake5 ] {ad_iceg_birth();ad_ai_forward(4);};
 	QCPP_STATE(38.0f, G->ad_iceg_wake5);
 	QCPP_CALL(609369, 0, qct::ad_iceg_birth);
@@ -2984,7 +2984,7 @@ void ad_iceg_wake4 ()
 void ad_iceg_wake5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_wake5, 2);
+	const FnFrame frame (fnum::ad_iceg_wake5);
 	// void() ad_iceg_wake5 =[ $birth5, ad_iceg_wake6 ] {ad_iceg_birth();ad_ai_forward(3);};
 	QCPP_STATE(39.0f, G->ad_iceg_wake6);
 	QCPP_CALL(609374, 0, qct::ad_iceg_birth);
@@ -2996,7 +2996,7 @@ void ad_iceg_wake5 ()
 void ad_iceg_wake6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_wake6, 2);
+	const FnFrame frame (fnum::ad_iceg_wake6);
 	// void() ad_iceg_wake6 =[ $birth6, ad_iceg_wake7 ] {ad_iceg_birth();ad_ai_forward(3);};
 	QCPP_STATE(40.0f, G->ad_iceg_wake7);
 	QCPP_CALL(609379, 0, qct::ad_iceg_birth);
@@ -3008,7 +3008,7 @@ void ad_iceg_wake6 ()
 void ad_iceg_wake7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_wake7, 2);
+	const FnFrame frame (fnum::ad_iceg_wake7);
 	// void() ad_iceg_wake7 =[ $birth7, ad_iceg_wake8 ] {ad_iceg_birth();ad_ai_forward(1);};
 	QCPP_STATE(41.0f, G->ad_iceg_wake8);
 	QCPP_CALL(609384, 0, qct::ad_iceg_birth);
@@ -3020,7 +3020,7 @@ void ad_iceg_wake7 ()
 void ad_iceg_wake8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_wake8, 2);
+	const FnFrame frame (fnum::ad_iceg_wake8);
 	// void() ad_iceg_wake8 =[ $birth8, ad_iceg_wake9 ] {ad_iceg_birth();ad_monster_footstep(ad_FALSE);};
 	QCPP_STATE(42.0f, G->ad_iceg_wake9);
 	QCPP_CALL(609389, 0, qct::ad_iceg_birth);
@@ -3032,7 +3032,7 @@ void ad_iceg_wake8 ()
 void ad_iceg_wake9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_wake9, 2);
+	const FnFrame frame (fnum::ad_iceg_wake9);
 	// void() ad_iceg_wake9 =[ $birth9, ad_iceg_wake10 ] {ad_iceg_birth();};
 	QCPP_STATE(43.0f, G->ad_iceg_wake10);
 	QCPP_CALL(609394, 0, qct::ad_iceg_birth);
@@ -3042,7 +3042,7 @@ void ad_iceg_wake9 ()
 void ad_iceg_wake10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_wake10, 2);
+	const FnFrame frame (fnum::ad_iceg_wake10);
 	// void() ad_iceg_wake10 =[ $birth10, ad_iceg_wake11 ] {ad_iceg_birth();};
 	QCPP_STATE(44.0f, G->ad_iceg_wake11);
 	QCPP_CALL(609397, 0, qct::ad_iceg_birth);
@@ -3052,7 +3052,7 @@ void ad_iceg_wake10 ()
 void ad_iceg_wake11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_wake11, 2);
+	const FnFrame frame (fnum::ad_iceg_wake11);
 	// void() ad_iceg_wake11 =[ $birth11, ad_iceg_wake12 ] {ad_iceg_birth();ad_monster_idle_sound();};
 	QCPP_STATE(45.0f, G->ad_iceg_wake12);
 	QCPP_CALL(609400, 0, qct::ad_iceg_birth);
@@ -3063,7 +3063,7 @@ void ad_iceg_wake11 ()
 void ad_iceg_wake12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_wake12, 2);
+	const FnFrame frame (fnum::ad_iceg_wake12);
 	// void() ad_iceg_wake12 =[ $birth12, ad_iceg_wake13 ] {ad_iceg_birth();};
 	QCPP_STATE(46.0f, G->ad_iceg_wake13);
 	QCPP_CALL(609404, 0, qct::ad_iceg_birth);
@@ -3073,7 +3073,7 @@ void ad_iceg_wake12 ()
 void ad_iceg_wake13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_wake13, 2);
+	const FnFrame frame (fnum::ad_iceg_wake13);
 	// void() ad_iceg_wake13 =[ $birth13, ad_iceg_wake14 ] {ad_iceg_birth();};
 	QCPP_STATE(47.0f, G->ad_iceg_wake14);
 	QCPP_CALL(609407, 0, qct::ad_iceg_birth);
@@ -3083,7 +3083,7 @@ void ad_iceg_wake13 ()
 void ad_iceg_wake14 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_wake14, 2);
+	const FnFrame frame (fnum::ad_iceg_wake14);
 	// void() ad_iceg_wake14 =[ $birth14, ad_iceg_wake15 ] {ad_iceg_birth();};
 	QCPP_STATE(48.0f, G->ad_iceg_wake15);
 	QCPP_CALL(609410, 0, qct::ad_iceg_birth);
@@ -3093,7 +3093,7 @@ void ad_iceg_wake14 ()
 void ad_iceg_wake15 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_wake15, 2);
+	const FnFrame frame (fnum::ad_iceg_wake15);
 	// void() ad_iceg_wake15 =[ $birth15, ad_iceg_wake16 ] {ad_iceg_birth();};
 	QCPP_STATE(49.0f, G->ad_iceg_wake16);
 	QCPP_CALL(609413, 0, qct::ad_iceg_birth);
@@ -3103,7 +3103,7 @@ void ad_iceg_wake15 ()
 void ad_iceg_wake16 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_wake16, 2);
+	const FnFrame frame (fnum::ad_iceg_wake16);
 	// void() ad_iceg_wake16 =[ $birth16, ad_iceg_tranB1 ] {ad_iceg_birth();};
 	QCPP_STATE(50.0f, G->ad_iceg_tranB1);
 	QCPP_CALL(609416, 0, qct::ad_iceg_birth);
@@ -3113,7 +3113,7 @@ void ad_iceg_wake16 ()
 void ad_iceg_tranB1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_tranB1, 7);
+	const FnFrame frame (fnum::ad_iceg_tranB1);
 	const Ent self = game::self ();
 	// void() ad_iceg_tranB1 = [ $tranB1, ad_iceg_tranB2 ] {
 	QCPP_STATE(22.0f, G->ad_iceg_tranB2);
@@ -3136,7 +3136,7 @@ void ad_iceg_tranB1 ()
 void ad_iceg_tranB2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_tranB2, 2);
+	const FnFrame frame (fnum::ad_iceg_tranB2);
 	// void() ad_iceg_tranB2 = [ $tranB2, ad_iceg_tranB3 ] {ad_iceg_birth();ad_ai_forward(5);};
 	QCPP_STATE(23.0f, G->ad_iceg_tranB3);
 	QCPP_CALL(609430, 0, qct::ad_iceg_birth);
@@ -3148,7 +3148,7 @@ void ad_iceg_tranB2 ()
 void ad_iceg_tranB3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_tranB3, 2);
+	const FnFrame frame (fnum::ad_iceg_tranB3);
 	// void() ad_iceg_tranB3 = [ $tranB3, ad_iceg_tranB4 ] {ad_iceg_birth();ad_ai_forward(5);ad_monster_idle_sound();};
 	QCPP_STATE(24.0f, G->ad_iceg_tranB4);
 	QCPP_CALL(609435, 0, qct::ad_iceg_birth);
@@ -3161,7 +3161,7 @@ void ad_iceg_tranB3 ()
 void ad_iceg_tranB4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_tranB4, 2);
+	const FnFrame frame (fnum::ad_iceg_tranB4);
 	// void() ad_iceg_tranB4 = [ $tranB4, ad_iceg_tranB5 ] {ad_iceg_birth();ad_ai_forward(5);};
 	QCPP_STATE(25.0f, G->ad_iceg_tranB5);
 	QCPP_CALL(609441, 0, qct::ad_iceg_birth);
@@ -3173,7 +3173,7 @@ void ad_iceg_tranB4 ()
 void ad_iceg_tranB5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_tranB5, 2);
+	const FnFrame frame (fnum::ad_iceg_tranB5);
 	// void() ad_iceg_tranB5 = [ $tranB5, ad_iceg_tranB6 ] {ad_iceg_birth();ad_ai_forward(5);};
 	QCPP_STATE(26.0f, G->ad_iceg_tranB6);
 	QCPP_CALL(609446, 0, qct::ad_iceg_birth);
@@ -3185,7 +3185,7 @@ void ad_iceg_tranB5 ()
 void ad_iceg_tranB6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_tranB6, 2);
+	const FnFrame frame (fnum::ad_iceg_tranB6);
 	// void() ad_iceg_tranB6 = [ $tranB6, ad_iceg_tranB7 ] {ad_iceg_birth();ad_ai_forward(5);};
 	QCPP_STATE(27.0f, G->ad_iceg_tranB7);
 	QCPP_CALL(609451, 0, qct::ad_iceg_birth);
@@ -3197,7 +3197,7 @@ void ad_iceg_tranB6 ()
 void ad_iceg_tranB7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_tranB7, 2);
+	const FnFrame frame (fnum::ad_iceg_tranB7);
 	// void() ad_iceg_tranB7 = [ $tranB7, ad_iceg_tranB8 ] {ad_iceg_birth();ad_ai_forward(5);ad_monster_idle_sound();};
 	QCPP_STATE(28.0f, G->ad_iceg_tranB8);
 	QCPP_CALL(609456, 0, qct::ad_iceg_birth);
@@ -3210,7 +3210,7 @@ void ad_iceg_tranB7 ()
 void ad_iceg_tranB8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_tranB8, 2);
+	const FnFrame frame (fnum::ad_iceg_tranB8);
 	// void() ad_iceg_tranB8 = [ $tranB8, ad_iceg_tranB9 ] {ad_iceg_birth();ad_ai_forward(5);};
 	QCPP_STATE(29.0f, G->ad_iceg_tranB9);
 	QCPP_CALL(609462, 0, qct::ad_iceg_birth);
@@ -3222,7 +3222,7 @@ void ad_iceg_tranB8 ()
 void ad_iceg_tranB9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_tranB9, 2);
+	const FnFrame frame (fnum::ad_iceg_tranB9);
 	// void() ad_iceg_tranB9 = [ $tranB9, ad_iceg_tranB10 ] {ad_iceg_birth();ad_ai_forward(5);};
 	QCPP_STATE(30.0f, G->ad_iceg_tranB10);
 	QCPP_CALL(609467, 0, qct::ad_iceg_birth);
@@ -3234,7 +3234,7 @@ void ad_iceg_tranB9 ()
 void ad_iceg_tranB10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_tranB10, 2);
+	const FnFrame frame (fnum::ad_iceg_tranB10);
 	// void() ad_iceg_tranB10 = [ $tranB10, ad_iceg_tranB11 ] {ad_iceg_birth();ad_ai_forward(5);};
 	QCPP_STATE(31.0f, G->ad_iceg_tranB11);
 	QCPP_CALL(609472, 0, qct::ad_iceg_birth);
@@ -3246,7 +3246,7 @@ void ad_iceg_tranB10 ()
 void ad_iceg_tranB11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_tranB11, 2);
+	const FnFrame frame (fnum::ad_iceg_tranB11);
 	// void() ad_iceg_tranB11 = [ $tranB11, ad_iceg_tranB12 ] {ad_iceg_birth();ad_ai_forward(5);};
 	QCPP_STATE(32.0f, G->ad_iceg_tranB12);
 	QCPP_CALL(609477, 0, qct::ad_iceg_birth);
@@ -3258,7 +3258,7 @@ void ad_iceg_tranB11 ()
 void ad_iceg_tranB12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_tranB12, 2);
+	const FnFrame frame (fnum::ad_iceg_tranB12);
 	// void() ad_iceg_tranB12 = [ $tranB12, ad_iceg_tranB13 ] {ad_iceg_birth();ad_ai_forward(5);};
 	QCPP_STATE(33.0f, G->ad_iceg_tranB13);
 	QCPP_CALL(609482, 0, qct::ad_iceg_birth);
@@ -3270,7 +3270,7 @@ void ad_iceg_tranB12 ()
 void ad_iceg_tranB13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_tranB13, 3);
+	const FnFrame frame (fnum::ad_iceg_tranB13);
 	// void() ad_iceg_tranB13 = [ $tranB13, ad_iceg_run1 ] {
 	QCPP_STATE(34.0f, G->ad_iceg_run1);
 	// ad_monster_footstep(ad_FALSE);
@@ -3292,7 +3292,7 @@ void ad_iceg_tranB13 ()
 void ad_iceg_setup ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_setup, 1);
+	const FnFrame frame (fnum::ad_iceg_setup);
 	const Ent self = game::self ();
 	int t0;
 	// VR_AD_MonsterSetup();
@@ -3447,7 +3447,7 @@ void ad_iceg_setup ()
 void ad_monster_icegolem ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_icegolem, 1);
+	const FnFrame frame (fnum::ad_monster_icegolem);
 	const Ent self = game::self ();
 	float t0;
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
@@ -3642,7 +3642,7 @@ void ad_monster_icegolem ()
 void ad_monster_icegolem_wavetrig ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_icegolem_wavetrig, 12);
+	const FnFrame frame (fnum::ad_monster_icegolem_wavetrig);
 	const Ent self = game::self ();
 	// self.ad_classtype = ad_CT_MONICEGOLEMWAVE;
 	self.set (&qfields::ad_classtype, G->ad_CT_MONICEGOLEMWAVE);

@@ -54,7 +54,7 @@ namespace qc
 void light_fade_in ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::light_fade_in, 3);
+	const FnFrame frame (fnum::light_fade_in);
 	const Ent self = game::self ();
 	// if(self.cnt == 0)   lightstyle(self.style, "b");
 	switch (qcpp_case(self->cnt))
@@ -120,7 +120,7 @@ void light_fade_in ()
 void light_fade_out ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::light_fade_out, 3);
+	const FnFrame frame (fnum::light_fade_out);
 	const Ent self = game::self ();
 	// if(self.cnt == 11)  lightstyle(self.style, "l");
 	switch (qcpp_case(self->cnt))
@@ -186,7 +186,7 @@ void light_fade_out ()
 void model_candle_think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::model_candle_think, 7);
+	const FnFrame frame (fnum::model_candle_think);
 	const Ent self = game::self ();
 	// self.frame = self.frame + 1;
 	self.set (&qfields::frame, self->frame + 1.0f);
@@ -205,7 +205,7 @@ void model_candle_think ()
 void model_candle ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::model_candle, 2);
+	const FnFrame frame (fnum::model_candle);
 	float t0;
 	// if(!fileexists("progs/candle.mdl")) { remove(self); return; }
 	t0 = QBUILTINF(qb::fileexists, QSTR(58131, "progs/candle.mdl"));
@@ -224,7 +224,7 @@ void model_candle ()
 // honey_misc.qc:62
 void air_bubbles_use ()
 {
-	const FnFrame frame (fnum::air_bubbles_use, 7);
+	const FnFrame frame (fnum::air_bubbles_use);
 	const Ent self = game::self ();
 	// self.state = 1 - self.state;
 	self.set (&qfields::state, 1.0f - self->state);
@@ -245,7 +245,7 @@ void air_bubbles_use ()
 void wow_whoa_plopp ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::wow_whoa_plopp, 2);
+	const FnFrame frame (fnum::wow_whoa_plopp);
 	const Ent self = game::self ();
 	// precache_sound("honey/blaahd.wav");
 	I(OFS_PARM0) = QSTR(62822, "honey/blaahd.wav");
@@ -265,7 +265,7 @@ void wow_whoa_plopp ()
 void ambient_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ambient_use, 6);
+	const FnFrame frame (fnum::ambient_use);
 	const Ent self = game::self ();
 	// sound(self, CHAN_VOICE, self.noise, self.volume, self.delay);
 	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), self->volume, self->delay);
@@ -278,7 +278,7 @@ void ambient_use ()
 void ambient_machine ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ambient_machine, 4);
+	const FnFrame frame (fnum::ambient_machine);
 	const Ent self = game::self ();
 	// self.noise = "honey/machine.wav";
 	self.set (&qfields::noise, game::Str (QSTR(62823, "honey/machine.wav")));
@@ -303,7 +303,7 @@ void ambient_machine ()
 void ambient_teleport ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ambient_teleport, 2);
+	const FnFrame frame (fnum::ambient_teleport);
 	const Ent self = game::self ();
 	// precache_sound("ambience/hum1.wav");
 	I(OFS_PARM0) = QSTR(56864, "ambience/hum1.wav");
@@ -323,7 +323,7 @@ void ambient_teleport ()
 void ambient_secret_think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ambient_secret_think, 1);
+	const FnFrame frame (fnum::ambient_secret_think);
 	const Ent self = game::self ();
 	float rnd, rnd2, t0;
 	// rnd = random();
@@ -374,7 +374,7 @@ void ambient_secret_think ()
 int ambient_secret_spawn (glm::vec3 org)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ambient_secret_spawn, 1);
+	const FnFrame frame (fnum::ambient_secret_spawn);
 	int ambi, oself;
 	// ambi = spawn();
 	ambi = QBUILTINI(qb::spawn);

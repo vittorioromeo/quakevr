@@ -48,7 +48,7 @@ namespace qc
 void cu_spawn_touchblood (float cu_damage)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_spawn_touchblood, 2);
+	const FnFrame frame (fnum::cu_spawn_touchblood);
 	const Ent self = game::self ();
 	float t0;
 	glm::vec3 cu_vel, v0;
@@ -68,7 +68,7 @@ void cu_spawn_touchblood (float cu_damage)
 glm::vec3 cu_W_SpikeOrigin (glm::vec3 cu_muzzle)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_W_SpikeOrigin, 9);
+	const FnFrame frame (fnum::cu_W_SpikeOrigin);
 	const Ent self = game::self ();
 	glm::vec3 v0;
 	// return (self.origin + '0 0 16' +
@@ -84,7 +84,7 @@ glm::vec3 cu_W_SpikeOrigin (glm::vec3 cu_muzzle)
 glm::vec3 cu_W_SpikeDir (glm::vec3 cu_fwd, float cu_spread)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_W_SpikeDir, 2);
+	const FnFrame frame (fnum::cu_W_SpikeDir);
 	glm::vec3 v0;
 	// return normalize(cu_fwd + (2 * v_right * cu_crandom() + v_up * cu_crandom()) * cu_spread / 100);
 	v0 = 2.0f * G->v_right;
@@ -97,7 +97,7 @@ glm::vec3 cu_W_SpikeDir (glm::vec3 cu_fwd, float cu_spread)
 void cu_W_FireNailgun ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_W_FireNailgun, 3);
+	const FnFrame frame (fnum::cu_W_FireNailgun);
 	const Ent self = game::self ();
 	float t2;
 	glm::vec3 cu_offset, cu_v, cu_org, cu_dir;
@@ -141,7 +141,7 @@ void cu_W_FireNailgun ()
 void cu_spike_unfatten ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_spike_unfatten, 3);
+	const FnFrame frame (fnum::cu_spike_unfatten);
 	const Ent self = game::self ();
 	// void() cu_spike_unfatten = { self.movetype = cu_MOVETYPE_FLY; }
 	self.set (&qfields::movetype, G->AID_LAVA_NAILS_);
@@ -151,7 +151,7 @@ void cu_spike_unfatten ()
 void cu_W_FirePerforator ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_W_FirePerforator, 6);
+	const FnFrame frame (fnum::cu_W_FirePerforator);
 	const Ent self = game::self ();
 	float t0;
 	int cu_spike1, cu_spike2;
@@ -238,7 +238,7 @@ void cu_W_FirePerforator ()
 void cu_W_FireSpikes ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_W_FireSpikes, 3);
+	const FnFrame frame (fnum::cu_W_FireSpikes);
 	const Ent self = game::self ();
 	// if (self.ammo_nails < 1 || (self.ammo_nails < 2 && !(self.items & cu_IT_NAILGUN)))
 	if (self->ammo_nails < 1.0f || (self->ammo_nails < 2.0f && !(float)((int)self->items & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)))
@@ -274,7 +274,7 @@ void cu_W_FireSpikes ()
 float cu_CheckValidSpikeTouch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_CheckValidSpikeTouch, 3);
+	const FnFrame frame (fnum::cu_CheckValidSpikeTouch);
 	const Ent self = game::self ();
 	int t0;
 	// if (other == self.owner) return cu_FALSE;
@@ -310,7 +310,7 @@ float cu_CheckValidSpikeTouch ()
 void cu_spike_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_spike_touch, 1);
+	const FnFrame frame (fnum::cu_spike_touch);
 	float t0;
 	// if (!cu_CheckValidSpikeTouch()) return;
 	t0 = qc::cu_CheckValidSpikeTouch();
@@ -339,23 +339,23 @@ void cu_spike_touch ()
 			goto s794142;
 			// WriteByte (cu_MSG_BROADCAST, cu_TE_WIZSPIKE); break;
 s794126:
-			frame.loop (3);
+			frame.loop ();
 			qc::WriteByte(G->cVR_OffHand, G->AID_PLASMA_);
 			goto s794149;
 			// WriteByte (cu_MSG_BROADCAST, cu_TE_KNIGHTSPIKE); break;
 s794130:
-			frame.loop (3);
+			frame.loop ();
 			qc::WriteByte(G->cVR_OffHand, G->FL_CLIENT_);
 			goto s794149;
 			// WriteByte(cu_MSG_BROADCAST, cu_TE_GUNSHOT); break;
 s794134:
-			frame.loop (3);
+			frame.loop ();
 			qc::WriteByte(G->cVR_OffHand, G->VR_ATT_DAGGER_);
 			goto s794149;
 			// WriteByte (cu_MSG_BROADCAST, cu_TE_SPIKE);
 			for (;;)
 			{
-				frame.loop (3);
+				frame.loop ();
 				qc::WriteByte(G->cVR_OffHand, G->cVR_OffHand);
 				// }
 				break;

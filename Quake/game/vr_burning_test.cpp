@@ -60,7 +60,7 @@ namespace qc
 void VR_Burn_TestPieces ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Burn_TestPieces, 6);
+	const FnFrame frame (fnum::VR_Burn_TestPieces);
 	float t1 = F(83922); // (read before written on a path: the VM's slot)
 	float n, charred, burning, near_, gap, ternary, ternary_77506, t0;
 	int e, o;
@@ -79,7 +79,7 @@ void VR_Burn_TestPieces ()
 	// while(e)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if(VR_CratePiece_Is(e))
 		t0 = qc::VR_CratePiece_Is(e) != 0.0f;
@@ -112,7 +112,7 @@ void VR_Burn_TestPieces ()
 			// while(o)
 			for (;;)
 			{
-				frame.loop (1);
+				frame.loop ();
 				if (!o) break;
 				// if(o != e && VR_Burn_Wood(o) && o.absmin_x <= e.absmax_x + gap && o.absmax_x >= e.absmin_x - gap &&
 				t0 = o != e && qc::VR_Burn_Wood(o);
@@ -172,7 +172,7 @@ void VR_Burn_TestPieces ()
 void VR_Burn_TestCrate (int p, float xAsk)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Burn_TestCrate, 5);
+	const FnFrame frame (fnum::VR_Burn_TestCrate);
 	float bestd, t0, t1;
 	int best, e;
 	glm::vec3 mid, v0;
@@ -185,7 +185,7 @@ void VR_Burn_TestCrate (int p, float xAsk)
 	// while(e)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if(VR_Crate_Is(e) && e.takedamage && vlen(e.origin - p.origin) < bestd)
 		t0 = qc::VR_Crate_Is(e);
@@ -259,7 +259,7 @@ void VR_Burn_TestCrate (int p, float xAsk)
 void VR_Burn_TestFlamesOff (int v)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Burn_TestFlamesOff, 3);
+	const FnFrame frame (fnum::VR_Burn_TestFlamesOff);
 	float most, n, d, ternary;
 	int f, list, how, fl;
 	glm::vec3 an;
@@ -285,7 +285,7 @@ void VR_Burn_TestFlamesOff (int v)
 	// while(fl != world)
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(fl != G->world.ofs ())) break;
 		// float d = -1;
 		d = -1.0f;
@@ -334,7 +334,7 @@ void VR_Burn_TestFlamesOff (int v)
 void VR_Burn_TestFrame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Burn_TestFrame, 2);
+	const FnFrame frame (fnum::VR_Burn_TestFrame);
 	float ask, before16, lit16, ok16, yourFlames, wid, btd, bi, bd, i, fk, back, d13, fd13, k13, i13, sk13, half13, npd, bestd, cand, ternary_77597, ternary_77598, ternary_77599, t0, t2, t4, t11;
 	int t1 = I(77604); // (read before written on a path: the VM's slot)
 	int p, mo, os16, oo16, n16, ternary, oself, bt, tt, ternary_77524, ternary_77525, os, fs, m13, e13, t13, ternary_77569, np, q, os11, nl, best, e, f, how, ternary_77590;
@@ -509,7 +509,7 @@ void VR_Burn_TestFrame ()
 		// while(tt)
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!tt) break;
 			// if(tt.modelindex && (tt.wt_state == 0 || tt.wt_fire > 0) && vlen(VR_WallTorch_Head(tt) - p.origin) < btd)
 			t4 = E(tt)->modelindex;
@@ -596,7 +596,7 @@ void VR_Burn_TestFrame ()
 		i = 0.0f;
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(i < G->vr_fire_spots)) break;
 			// vector so = vr_fire_spot[i];
 			so = (qc::ArrayGet_vr_fire_spot((i * 3.0f) / 3.0f), QV(OFS_RETURN));
@@ -663,7 +663,7 @@ void VR_Burn_TestFrame ()
 		e13 = QBUILTINI(qb::findflags, G->world, fld::flags, G->FL_MONSTER_);
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!e13) break;
 			// if(e13.modelindex && !e13.vr_gib && vlen(e13.origin - p.origin) < d13)
 			t4 = E(e13)->modelindex;
@@ -697,7 +697,7 @@ void VR_Burn_TestFrame ()
 		i13 = 0.0f;
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(i13 < G->vr_fire_spots)) break;
 			// vector s13 = vr_fire_spot[i13];
 			s13 = (qc::ArrayGet_vr_fire_spot((i13 * 3.0f) / 3.0f), QV(OFS_RETURN));
@@ -725,7 +725,7 @@ void VR_Burn_TestFrame ()
 		t13 = QBUILTINI(qb::find, G->world, fld::classname, QSTR(55270, "light_torch_small_walltorch"));
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!t13) break;
 			// if(t13.wt_state == 0 && t13.wt_fire > 0 && t13.modelindex && vlen(t13.origin - p.origin) < fd13)
 			t4 = E(t13)->wt_state == 0.0f && E(t13)->wt_fire > 0.0f;
@@ -825,7 +825,7 @@ void VR_Burn_TestFrame ()
 		// while(q)
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!q) break;
 			// if(VR_CratePiece_Is(q) && vlen(q.origin - p.origin) < npd)
 			t4 = qc::VR_CratePiece_Is(q);
@@ -890,7 +890,7 @@ void VR_Burn_TestFrame ()
 	// while(e)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// float cand = (e.flags & FL_MONSTER) || VR_Burn_Wood(e) || VR_Prop_Metal(e);
 		t4 = (float)((int)E(e)->flags & (int)G->FL_MONSTER_);

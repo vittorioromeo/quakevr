@@ -57,7 +57,7 @@ namespace qc
 // vr_armedgrunt_ammo_test.qc:114
 void ArraySet_vr_agam_e (float indexs___, float value___)
 {
-	QCPP_ENTERF(25153, 2);
+	QCPP_ENTERF(25153);
 	// float vr_agam_e[8]; // by AID_* (1..7)
 	if (!(indexs___ < 0.0f))
 	{
@@ -115,7 +115,7 @@ void ArraySet_vr_agam_e (float indexs___, float value___)
 // vr_armedgrunt_ammo_test.qc:114
 void ArrayGet_vr_agam_e (float __indexg)
 {
-	QCPP_ENTERF(25154, 2);
+	QCPP_ENTERF(25154);
 	// float vr_agam_e[8]; // by AID_* (1..7)
 	if (!(__indexg < 0.0f))
 	{
@@ -164,7 +164,7 @@ void ArrayGet_vr_agam_e (float __indexg)
 void VR_AGAM_Print (int s)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGAM_Print, 3);
+	const FnFrame frame (fnum::VR_AGAM_Print);
 	// void(string s) VR_AGAM_Print = { bprint(sprintf("agammo: %s\n", s)); };
 	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(74034, "agammo: %s\n"), s));
 }
@@ -173,7 +173,7 @@ void VR_AGAM_Print (int s)
 void VR_AGAM_Check (int what, float ok)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGAM_Check, 2);
+	const FnFrame frame (fnum::VR_AGAM_Check);
 	int ternary;
 	// VR_AGAM_Print(sprintf("%s %s", what, ok ? "PASS" : "FAIL"));
 	if (ok != 0.0f)
@@ -194,7 +194,7 @@ void VR_AGAM_Check (int what, float ok)
 float VR_AGAM_Code (float i)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGAM_Code, 2);
+	const FnFrame frame (fnum::VR_AGAM_Code);
 	float ad, ternary, ternary_77502, ternary_77503, ternary_77504, ternary_77505, ternary_77506, ternary_77507, ternary_77508, ternary_77509, ternary_77510, ternary_77511;
 	// vr_agt_weapon2 = 0;
 	G->vr_agt_weapon2 = 0.0f;
@@ -492,7 +492,7 @@ float VR_AGAM_Code (float i)
 float VR_AGAM_SpawnOk (int p, float reserve)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGAM_SpawnOk, 1);
+	const FnFrame frame (fnum::VR_AGAM_SpawnOk);
 	float size, ternary, full;
 	int ternary_77504, t0;
 	// if(!p)
@@ -546,14 +546,14 @@ float VR_AGAM_SpawnOk (int p, float reserve)
 void VR_AGAM_Expected (int g_)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGAM_Expected, 1);
+	const FnFrame frame (fnum::VR_AGAM_Expected);
 	float t1 = F(87717); // (read before written on a path: the VM's slot)
 	float k, a1, ternary, a2, ternary_77504, total, t0;
 	// for(k = 0; k < 8; k++) { vr_agam_e[k] = 0; }
 	k = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(k < 8.0f)) break;
 		qc::ArraySet_vr_agam_e(k, 0.0f);
 		k = k + 1.0f;
@@ -601,7 +601,7 @@ void VR_AGAM_Expected (int g_)
 	k = 1.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(k < 8.0f)) break;
 		qc::ArrayGet_vr_agam_e(k);
 		t0 = F(OFS_RETURN);
@@ -615,7 +615,7 @@ void VR_AGAM_Expected (int g_)
 	k = 1.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(k < 8.0f)) break;
 		total = total + (qc::ArrayGet_vr_agam_e(k), F(OFS_RETURN));
 		k = k + 1.0f;
@@ -635,7 +635,7 @@ void VR_AGAM_Expected (int g_)
 int VR_AGAM_Backpack ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGAM_Backpack, 2);
+	const FnFrame frame (fnum::VR_AGAM_Backpack);
 	float t1 = F(87717); // (read before written on a path: the VM's slot)
 	int e, t0;
 	// entity e = nextent(world);
@@ -643,7 +643,7 @@ int VR_AGAM_Backpack ()
 	// while(e)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if(e.model == "progs/backpack.mdl" && e.vr_wp_state != VR_WP_WORN)
 		t0 = QI(QCPP_SEQ(E(e)->model, QSTR(54033, "progs/backpack.mdl")));
@@ -668,7 +668,7 @@ int VR_AGAM_Backpack ()
 void VR_AGAM_ClearBackpacks ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGAM_ClearBackpacks, 2);
+	const FnFrame frame (fnum::VR_AGAM_ClearBackpacks);
 	float t1 = F(87717); // (read before written on a path: the VM's slot)
 	int e, n, t0;
 	// entity e = nextent(world);
@@ -676,7 +676,7 @@ void VR_AGAM_ClearBackpacks ()
 	// while(e)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// entity n = nextent(e);
 		n = QBUILTINI(qb::nextent, e);
@@ -702,7 +702,7 @@ void VR_AGAM_ClearBackpacks ()
 void VR_AGAM_Begin ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGAM_Begin, 2);
+	const FnFrame frame (fnum::VR_AGAM_Begin);
 	float ternary, t0;
 	// vr_agam_i = max(0, rint(cvar_hget(cvarh_scratch2)) - 1); // (scratch2 n: from case n-1; scratch3 k: k cases, 1 that one alone)
 	t0 = qbi::rint(qbi::cvar_hget(G->cvarh_scratch2)) - 1.0f;
@@ -732,7 +732,7 @@ void VR_AGAM_Begin ()
 void VR_AGAM_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGAM_Frame, 8);
+	const FnFrame frame (fnum::VR_AGAM_Frame);
 	float t1 = F(77532); // (read before written on a path: the VM's slot)
 	float t2 = F(87718); // (read before written on a path: the VM's slot)
 	float agamPass, agamFail, code, c, dist, ternary, ternary_77508, ok, dwid, kept, ternary_77513, ternary_77514, hits, done, raw, dmg, ternary_77520, ternary_77521, k, same, none;
@@ -782,7 +782,7 @@ void VR_AGAM_Frame ()
 			// while(bt)
 			for (;;)
 			{
-				frame.loop (1);
+				frame.loop ();
 				if (!bt) break;
 				// bt.takedamage = DAMAGE_NO;
 				Ent (bt).set (&qfields::takedamage, 0.0f);
@@ -1118,7 +1118,7 @@ void VR_AGAM_Frame ()
 	k = 1.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(k < 8.0f)) break;
 		// same = (same && (VR_AmmoUtil_GetAmmoCountByAmmoId(b, k) == vr_agam_e[k]));
 		t0 = QI(same != 0.0f);

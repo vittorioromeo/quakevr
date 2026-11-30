@@ -92,7 +92,7 @@ namespace qc
 float VR_FlatReload_Bit (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatReload_Bit, 2);
+	const FnFrame frame (fnum::VR_FlatReload_Bit);
 	float ternary;
 	// return xHand == cVR_MainHand ? 2 : 1;
 	if (xHand == G->TRUE_)
@@ -108,7 +108,7 @@ float VR_FlatReload_Bit (float xHand)
 int VR_FlatReload_HandName (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatReload_HandName, 2);
+	const FnFrame frame (fnum::VR_FlatReload_HandName);
 	int ternary;
 	// return xHand == cVR_MainHand ? "main" : "off";
 	if (xHand == G->TRUE_)
@@ -124,7 +124,7 @@ int VR_FlatReload_HandName (float xHand)
 float VR_FlatReload_NewGameCycles ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatReload_NewGameCycles, 2);
+	const FnFrame frame (fnum::VR_FlatReload_NewGameCycles);
 	const Ent self = game::self ();
 	float t0;
 	// if(cvar_hget(cvarh_vr_flat_holsters) != 0)
@@ -152,7 +152,7 @@ float VR_FlatReload_NewGameCycles ()
 // vr_flatreload.qc:108
 float VR_FlatReload_Busy (int p, float xHand)
 {
-	const FnFrame frame (fnum::VR_FlatReload_Busy, 3);
+	const FnFrame frame (fnum::VR_FlatReload_Busy);
 	float t0;
 	// return (p.vr_flatrl & VR_FlatReload_Bit(xHand)) != 0;
 	t0 = E(p)->vr_flatrl;
@@ -164,7 +164,7 @@ float VR_FlatReload_Busy (int p, float xHand)
 float VR_FlatReload_DownTime ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatReload_DownTime, 2);
+	const FnFrame frame (fnum::VR_FlatReload_DownTime);
 	// float() VR_FlatReload_DownTime = { return max(0.05, cvar_hget(cvarh_vr_flat_reload_down)); };
 	F(OFS_PARM0) = G->cvarh_vr_flat_reload_down;
 	QCPP_BUILTIN(210147, 1, 241); // cvar_hget
@@ -178,7 +178,7 @@ float VR_FlatReload_DownTime ()
 float VR_FlatReload_HoldTime ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatReload_HoldTime, 2);
+	const FnFrame frame (fnum::VR_FlatReload_HoldTime);
 	// float() VR_FlatReload_HoldTime = { return max(0, cvar_hget(cvarh_vr_flat_reload_hold)); };
 	F(OFS_PARM0) = G->cvarh_vr_flat_reload_hold;
 	QCPP_BUILTIN(210153, 1, 241); // cvar_hget
@@ -192,7 +192,7 @@ float VR_FlatReload_HoldTime ()
 float VR_FlatReload_UpTime ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatReload_UpTime, 2);
+	const FnFrame frame (fnum::VR_FlatReload_UpTime);
 	// float() VR_FlatReload_UpTime = { return max(0.05, cvar_hget(cvarh_vr_flat_reload_up)); };
 	F(OFS_PARM0) = G->cvarh_vr_flat_reload_up;
 	QCPP_BUILTIN(210159, 1, 241); // cvar_hget
@@ -206,7 +206,7 @@ float VR_FlatReload_UpTime ()
 float VR_FlatReload_Storage (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatReload_Storage, 10);
+	const FnFrame frame (fnum::VR_FlatReload_Storage);
 	const Ent self = game::self ();
 	float aid, ternary, t13;
 	// if(VRIsHandWeaponless(self, xHand)) { return 0; }
@@ -231,7 +231,7 @@ float VR_FlatReload_Storage (float xHand)
 float VR_FlatReload_Can (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatReload_Can, 2);
+	const FnFrame frame (fnum::VR_FlatReload_Can);
 	const Ent self = game::self ();
 	float t1 = F(77503); // (read before written on a path: the VM's slot)
 	float w, f, t0, t13, t14;
@@ -278,7 +278,7 @@ float VR_FlatReload_Can (float xHand)
 float VR_FlatReload_SsgBreaks (int p, float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatReload_SsgBreaks, 2);
+	const FnFrame frame (fnum::VR_FlatReload_SsgBreaks);
 	float t5 = F(81810); // (read before written on a path: the VM's slot)
 	float t0;
 	// return VR_FlatPlay(p) && cvar_hget(cvarh_vr_flat_ssg_break) && VRGetEntWeapon(p, xHand) == WID_SUPER_SHOTGUN &&
@@ -310,7 +310,7 @@ float VR_FlatReload_SsgBreaks (int p, float xHand)
 float VR_FlatReload_MagEjects (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatReload_MagEjects, 2);
+	const FnFrame frame (fnum::VR_FlatReload_MagEjects);
 	const Ent self = game::self ();
 	float t9 = F(81818); // (read before written on a path: the VM's slot)
 	float t0;
@@ -338,7 +338,7 @@ float VR_FlatReload_MagEjects (float xHand)
 float VR_FlatReload_RevolverOpens (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatReload_RevolverOpens, 2);
+	const FnFrame frame (fnum::VR_FlatReload_RevolverOpens);
 	const Ent self = game::self ();
 	float t5 = F(81822); // (read before written on a path: the VM's slot)
 	float t0;
@@ -372,7 +372,7 @@ float VR_FlatReload_RevolverOpens (float xHand)
 float VR_FlatReload_EjectWanted (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatReload_EjectWanted, 10);
+	const FnFrame frame (fnum::VR_FlatReload_EjectWanted);
 	const Ent self = game::self ();
 	float f, t4, t7, t9, t10;
 	int r;
@@ -438,7 +438,7 @@ float VR_FlatReload_EjectWanted (float xHand)
 void VR_FlatReload_SetDue (float xHand, float xDue)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatReload_SetDue, 2);
+	const FnFrame frame (fnum::VR_FlatReload_SetDue);
 	const Ent self = game::self ();
 	// if(xHand == cVR_MainHand)
 	if (xHand == G->TRUE_)
@@ -463,7 +463,7 @@ void VR_FlatReload_SetDue (float xHand, float xDue)
 void VR_FlatReload_RvOpen (float xHand, int xHow)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatReload_RvOpen, 3);
+	const FnFrame frame (fnum::VR_FlatReload_RvOpen);
 	const Ent self = game::self ();
 	float at, t0;
 	int r;
@@ -499,7 +499,7 @@ void VR_FlatReload_RvOpen (float xHand, int xHow)
 void VR_FlatReload_RvEjectFrame (float xHand, float xNow)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatReload_RvEjectFrame, 3);
+	const FnFrame frame (fnum::VR_FlatReload_RvEjectFrame);
 	const Ent self = game::self ();
 	float t1 = F(81831); // (read before written on a path: the VM's slot)
 	float main_, at, ternary, since, ternary_77507, t0;
@@ -587,7 +587,7 @@ void VR_FlatReload_RvEjectFrame (float xHand, float xNow)
 void VR_FlatReload_EjectNow (float xHand, int xWhy)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatReload_EjectNow, 3);
+	const FnFrame frame (fnum::VR_FlatReload_EjectNow);
 	const Ent self = game::self ();
 	float t8, t9;
 	int how;
@@ -643,7 +643,7 @@ void VR_FlatReload_EjectNow (float xHand, int xWhy)
 void VR_FlatReload_EjectFrame (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatReload_EjectFrame, 2);
+	const FnFrame frame (fnum::VR_FlatReload_EjectFrame);
 	const Ent self = game::self ();
 	float t1 = F(77508); // (read before written on a path: the VM's slot)
 	float t9 = F(77516); // (read before written on a path: the VM's slot)
@@ -809,7 +809,7 @@ void VR_FlatReload_EjectFrame (float xHand)
 void VR_FlatReload_Shut (float xHand, int xWhy)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatReload_Shut, 3);
+	const FnFrame frame (fnum::VR_FlatReload_Shut);
 	const Ent self = game::self ();
 	float main_, ternary, w;
 	int how;
@@ -867,7 +867,7 @@ void VR_FlatReload_Shut (float xHand, int xWhy)
 void VR_FlatReload_Start (float xHand, int xWhy)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatReload_Start, 3);
+	const FnFrame frame (fnum::VR_FlatReload_Start);
 	const Ent self = game::self ();
 	[[maybe_unused]] float w;
 	float shut, t0, t4, t9, t10, t11;
@@ -973,7 +973,7 @@ void VR_FlatReload_Start (float xHand, int xWhy)
 void VR_FlatReload_Stop (float xHand, float xDone)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatReload_Stop, 2);
+	const FnFrame frame (fnum::VR_FlatReload_Stop);
 	const Ent self = game::self ();
 	float bits, t0;
 	// if(xDone)
@@ -1005,7 +1005,7 @@ void VR_FlatReload_Stop (float xHand, float xDone)
 // vr_flatreload.qc:463
 float VR_FlatReload_ProcBit (float xHand)
 {
-	const FnFrame frame (fnum::VR_FlatReload_ProcBit, 2);
+	const FnFrame frame (fnum::VR_FlatReload_ProcBit);
 	float t0;
 	// return VR_FlatReload_Bit(xHand) * 16;
 	t0 = qc::VR_FlatReload_Bit(xHand) * 16.0f;
@@ -1016,7 +1016,7 @@ float VR_FlatReload_ProcBit (float xHand)
 float VR_FlatReload_ProcIn (int p, float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatReload_ProcIn, 2);
+	const FnFrame frame (fnum::VR_FlatReload_ProcIn);
 	float t0, t1;
 	// return VR_FlatPlay(p) && (p.vr_flatrl & VR_FlatReload_ProcBit(xHand)) != 0;
 	t0 = qc::VR_FlatPlay(p);
@@ -1034,14 +1034,14 @@ float VR_FlatReload_ProcIn (int p, float xHand)
 float VR_FlatReload_ProcHolds (int p, int xBox)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatReload_ProcHolds, 1);
+	const FnFrame frame (fnum::VR_FlatReload_ProcHolds);
 	float t3 = F(81870); // (read before written on a path: the VM's slot)
 	float h, t0;
 	// for(float h = 0; h < 2; h++)
 	h = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(h < 2.0f)) break;
 		// if(VR_FlatReload_ProcIn(p, h) && VR_Carry_Held(p, VRGetOtherHand(h)) == xBox)
 		t0 = qc::VR_FlatReload_ProcIn(p, h);
@@ -1065,7 +1065,7 @@ float VR_FlatReload_ProcHolds (int p, int xBox)
 float VR_FlatReload_ProcKind (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatReload_ProcKind, 9);
+	const FnFrame frame (fnum::VR_FlatReload_ProcKind);
 	const Ent self = game::self ();
 	float t6 = F(81875); // (read before written on a path: the VM's slot)
 	float w, t4, t5;
@@ -1108,7 +1108,7 @@ float VR_FlatReload_ProcKind (float xHand)
 float VR_FlatReload_ProcWanted (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatReload_ProcWanted, 2);
+	const FnFrame frame (fnum::VR_FlatReload_ProcWanted);
 	const Ent self = game::self ();
 	float t1 = F(77502); // (read before written on a path: the VM's slot)
 	float t10 = F(81883); // (read before written on a path: the VM's slot)
@@ -1156,7 +1156,7 @@ float VR_FlatReload_ProcWanted (float xHand)
 void VR_FlatReload_ProcPutBack (float xHand, int xWhy)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatReload_ProcPutBack, 7);
+	const FnFrame frame (fnum::VR_FlatReload_ProcPutBack);
 	float free, t2;
 	int r;
 	// float free = VRGetOtherHand(xHand);
@@ -1197,7 +1197,7 @@ void VR_FlatReload_ProcPutBack (float xHand, int xWhy)
 void VR_FlatReload_ProcStart (float xHand, int xWhy)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatReload_ProcStart, 3);
+	const FnFrame frame (fnum::VR_FlatReload_ProcStart);
 	const Ent self = game::self ();
 	float t0, t5, t6, t7;
 	// self.vr_flatrl = self.vr_flatrl | VR_FlatReload_ProcBit(xHand);
@@ -1233,7 +1233,7 @@ void VR_FlatReload_ProcStart (float xHand, int xWhy)
 void VR_FlatReload_ProcStop (float xHand, float xDone, int xWhy)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatReload_ProcStop, 3);
+	const FnFrame frame (fnum::VR_FlatReload_ProcStop);
 	const Ent self = game::self ();
 	float t13 = F(77517); // (read before written on a path: the VM's slot)
 	float ternary, t0, t1, t4;
@@ -1311,7 +1311,7 @@ void VR_FlatReload_ProcStop (float xHand, float xDone, int xWhy)
 void VR_FlatReload_ProcCancelAll (int xWhy)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatReload_ProcCancelAll, 4);
+	const FnFrame frame (fnum::VR_FlatReload_ProcCancelAll);
 	// VR_FlatReload_ProcStop(cVR_MainHand, FALSE, xWhy);
 	qc::VR_FlatReload_ProcStop(G->TRUE_, G->cVR_OffHand, xWhy);
 	// VR_FlatReload_ProcStop(cVR_OffHand, FALSE, xWhy);
@@ -1323,7 +1323,7 @@ void VR_FlatReload_ProcCancelAll (int xWhy)
 float VR_FlatReload_ProcEjectHand (float xHand, int xWhy)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatReload_ProcEjectHand, 16);
+	const FnFrame frame (fnum::VR_FlatReload_ProcEjectHand);
 	const Ent self = game::self ();
 	float w, f, n, aid, back, t8, t9;
 	// float w = VRGetEntWeapon(self, xHand);
@@ -1388,7 +1388,7 @@ float VR_FlatReload_ProcEjectHand (float xHand, int xWhy)
 void VR_FlatReload_ProcTake ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatReload_ProcTake, 3);
+	const FnFrame frame (fnum::VR_FlatReload_ProcTake);
 	const Ent self = game::self ();
 	float t3 = F(77509); // (read before written on a path: the VM's slot)
 	float gun, ternary, ternary_77501, free, spot, ternary_77504, t0, t2;
@@ -1488,7 +1488,7 @@ void VR_FlatReload_ProcTake ()
 float VR_FlatReload_ProcGun ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatReload_ProcGun, 3);
+	const FnFrame frame (fnum::VR_FlatReload_ProcGun);
 	float ternary, ternary_77500;
 	bool t0;
 	// return VR_FlatReload_ProcIn(self, cVR_MainHand) ? cVR_MainHand : (VR_FlatReload_ProcIn(self, cVR_OffHand) ? cVR_OffHand : -1);
@@ -1515,7 +1515,7 @@ float VR_FlatReload_ProcGun ()
 void VR_FlatReload_ProcEject ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatReload_ProcEject, 1);
+	const FnFrame frame (fnum::VR_FlatReload_ProcEject);
 	float gun;
 	// float gun = VR_FlatReload_ProcGun();
 	gun = qc::VR_FlatReload_ProcGun();
@@ -1532,7 +1532,7 @@ void VR_FlatReload_ProcEject ()
 void VR_FlatReload_ProcOpen ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatReload_ProcOpen, 1);
+	const FnFrame frame (fnum::VR_FlatReload_ProcOpen);
 	const Ent self = game::self ();
 	float t5 = F(77506); // (read before written on a path: the VM's slot)
 	float t9 = F(77510); // (read before written on a path: the VM's slot)
@@ -1627,7 +1627,7 @@ void VR_FlatReload_ProcOpen ()
 void VR_FlatReload_ProcCloseHand (float xHand, int xHow)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatReload_ProcCloseHand, 9);
+	const FnFrame frame (fnum::VR_FlatReload_ProcCloseHand);
 	const Ent self = game::self ();
 	float t9 = F(77510); // (read before written on a path: the VM's slot)
 	float t4, t12, t13;
@@ -1702,7 +1702,7 @@ void VR_FlatReload_ProcCloseHand (float xHand, int xHow)
 void VR_FlatReload_ProcClose ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatReload_ProcClose, 3);
+	const FnFrame frame (fnum::VR_FlatReload_ProcClose);
 	// VR_FlatReload_ProcCloseHand(cVR_MainHand, "flat-screen play: the reload's flick");
 	F(OFS_PARM0) = G->TRUE_;
 	I(OFS_PARM1) = QSTR(57307, "flat-screen play: the reload's flick");
@@ -1718,7 +1718,7 @@ void VR_FlatReload_ProcClose ()
 void VR_FlatReload_CloseDueFrame (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatReload_CloseDueFrame, 4);
+	const FnFrame frame (fnum::VR_FlatReload_CloseDueFrame);
 	const Ent self = game::self ();
 	float t1;
 	// if(self.vr_fprl_closeh == xHand + 1 && time >= self.vr_fprl_closeat)
@@ -1737,7 +1737,7 @@ void VR_FlatReload_CloseDueFrame (float xHand)
 void VR_FlatReload_ProcFrame (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatReload_ProcFrame, 6);
+	const FnFrame frame (fnum::VR_FlatReload_ProcFrame);
 	const Ent self = game::self ();
 	float t7 = F(77512); // (read before written on a path: the VM's slot)
 	float t10 = F(77515); // (read before written on a path: the VM's slot)
@@ -1859,7 +1859,7 @@ void VR_FlatReload_ProcFrame (float xHand)
 void VR_FlatReload_Begin (float xHand, int xWhy)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatReload_Begin, 4);
+	const FnFrame frame (fnum::VR_FlatReload_Begin);
 	bool t0;
 	// if(VR_FlatDual_Try(strstrofs(xWhy, "auto", 0) == 0, xWhy))
 	t0 = qc::VR_FlatDual_Try(float(QBUILTINF(qb::strstrofs, xWhy, QSTR(57321, "auto"), 0.0f) == 0.0f), xWhy) != 0.0f;
@@ -1886,7 +1886,7 @@ void VR_FlatReload_Begin (float xHand, int xWhy)
 void VR_FlatReload_Key ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatReload_Key, 2);
+	const FnFrame frame (fnum::VR_FlatReload_Key);
 	const Ent self = game::self ();
 	float n, h, hand, ternary, t0, t2, t3, t4, t6, t7, t8;
 	int prop, t5;
@@ -1896,7 +1896,7 @@ void VR_FlatReload_Key ()
 	h = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(h < 2.0f)) break;
 		// float hand = h == 0 ? cVR_MainHand : cVR_OffHand;
 		if (h == 0.0f)
@@ -1972,7 +1972,7 @@ void VR_FlatReload_Key ()
 void VR_FlatReload_CycleOut (float xHand, float xWeapon, float xWeaponFlags)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatReload_CycleOut, 2);
+	const FnFrame frame (fnum::VR_FlatReload_CycleOut);
 	float clip;
 	bool t0, t1;
 	// if(!VR_FlatPlay(self) || xWeapon == WID_FIST || !VRIsWeaponReloadingEnabledForInst(self, xWeapon, VRGetEntWeaponInst(self, xHand)))
@@ -2002,7 +2002,7 @@ void VR_FlatReload_CycleOut (float xHand, float xWeapon, float xWeaponFlags)
 float VR_FlatReload_Unloadable (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatReload_Unloadable, 10);
+	const FnFrame frame (fnum::VR_FlatReload_Unloadable);
 	const Ent self = game::self ();
 	float t14 = F(81969); // (read before written on a path: the VM's slot)
 	float t4, t5, t7;
@@ -2041,7 +2041,7 @@ float VR_FlatReload_Unloadable (float xHand)
 float VR_FlatReload_UnloadFits (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatReload_UnloadFits, 2);
+	const FnFrame frame (fnum::VR_FlatReload_UnloadFits);
 	const Ent self = game::self ();
 	float clip, aid, t6;
 	// float clip = VR_FlatReload_Unloadable(xHand);
@@ -2067,7 +2067,7 @@ float VR_FlatReload_UnloadFits (float xHand)
 float VR_FlatReload_ClipBack (float xHand, float xWeapon, float xWeaponFlags, float xCapped)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatReload_ClipBack, 3);
+	const FnFrame frame (fnum::VR_FlatReload_ClipBack);
 	float clip, aid, n, t0;
 	// float clip = VRGetEntWeaponClip(self, xHand);
 	clip = qc::VRGetEntWeaponClip(G->self.ofs (), xHand);
@@ -2106,7 +2106,7 @@ float VR_FlatReload_ClipBack (float xHand, float xWeapon, float xWeaponFlags, fl
 void VR_FlatReload_CycleIn (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatReload_CycleIn, 2);
+	const FnFrame frame (fnum::VR_FlatReload_CycleIn);
 	const Ent self = game::self ();
 	float t5 = F(77507); // (read before written on a path: the VM's slot)
 	float t8 = F(77510); // (read before written on a path: the VM's slot)
@@ -2156,7 +2156,7 @@ void VR_FlatReload_CycleIn (float xHand)
 void VR_FlatReload_AmmoSwitch (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatReload_AmmoSwitch, 2);
+	const FnFrame frame (fnum::VR_FlatReload_AmmoSwitch);
 	const Ent self = game::self ();
 	float t0, t8;
 	// if(!VR_FlatPlay(self))
@@ -2197,7 +2197,7 @@ void VR_FlatReload_AmmoSwitch (float xHand)
 void VR_FlatReload_HandFrame (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatReload_HandFrame, 3);
+	const FnFrame frame (fnum::VR_FlatReload_HandFrame);
 	int prop;
 	// entity prop = VR_PropFire_Held(self, xHand);
 	prop = qc::VR_PropFire_Held(G->self.ofs (), xHand);
@@ -2222,7 +2222,7 @@ void VR_FlatReload_HandFrame (float xHand)
 void VR_FlatReload_HandFrameOn (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatReload_HandFrameOn, 2);
+	const FnFrame frame (fnum::VR_FlatReload_HandFrameOn);
 	const Ent self = game::self ();
 	float t1 = F(77524); // (read before written on a path: the VM's slot)
 	float t12 = F(77535); // (read before written on a path: the VM's slot)

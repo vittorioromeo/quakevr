@@ -42,7 +42,7 @@ namespace qc
 // vr_hitreact_test.qc:7
 void VR_TestHit_Frame ()
 {
-	QCPP_ENTERF(3886, 4);
+	QCPP_ENTERF(3886);
 	float want, all, bestD, count, t0, t1;
 	int pl, best, e;
 	// if(vr_hr_watch != world && time < vr_hr_watch_until)
@@ -77,7 +77,7 @@ void VR_TestHit_Frame ()
 	// while(e)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		QCPP_LOOP();
 		if (!e) break;
 		// if((e.flags & FL_MONSTER) && e.health > 0 && e.takedamage && !VR_IsDummy(e) && !VR_TestSkips(e))
 		t0 = (float)((int)E(e)->flags & (int)G->FL_MONSTER_);
@@ -151,7 +151,7 @@ void VR_TestHit_Frame ()
 void VR_TestHit_One (int pl, int best, float part)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TestHit_One, 6);
+	const FnFrame frame (fnum::VR_TestHit_One);
 	float lo, hi, dmg, t0, t7;
 	glm::vec3 dir, right, at, v0;
 	// vector dir = best.origin - pl.origin;

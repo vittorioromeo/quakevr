@@ -50,7 +50,7 @@ namespace qc
 // ad/ad_switchshad.qc:24
 void ArrayGet_ad_shad_str (float __indexg)
 {
-	QCPP_ENTERF(24962, 2);
+	QCPP_ENTERF(24962);
 	// string ad_shad_str[10];
 	if (!(__indexg < 0.0f))
 	{
@@ -113,7 +113,7 @@ void ArrayGet_ad_shad_str (float __indexg)
 void ad_switch_shadow_setuparray ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_switch_shadow_setuparray, 11);
+	const FnFrame frame (fnum::ad_switch_shadow_setuparray);
 	// ad_shad_str[0] = "a";  ad_shad_str[1] = "c"; // Missing B
 	G->ad_shad_str[0] = QSTR(55407, "a");
 	G->ad_shad_str[1] = QSTR(55409, "c");
@@ -136,7 +136,7 @@ void ad_switch_shadow_setuparray ()
 void ad_switch_shadow_on ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_switch_shadow_on, 3);
+	const FnFrame frame (fnum::ad_switch_shadow_on);
 	const Ent self = game::self ();
 	// if (self.ad_switchshadstyle < 1) return;
 	if (self->ad_switchshadstyle < 1.0f)
@@ -152,7 +152,7 @@ void ad_switch_shadow_on ()
 void ad_switch_shadow_off ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_switch_shadow_off, 3);
+	const FnFrame frame (fnum::ad_switch_shadow_off);
 	const Ent self = game::self ();
 	// if (self.ad_switchshadstyle < 1) return;
 	if (self->ad_switchshadstyle < 1.0f)
@@ -168,7 +168,7 @@ void ad_switch_shadow_off ()
 void ad_func_shadow_controller ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_shadow_controller, 10);
+	const FnFrame frame (fnum::ad_func_shadow_controller);
 	int ad_tself, t1;
 	// self.think = ad_func_shadow_controller;
 	game::self ().set (&qfields::think, G->ad_func_shadow_controller);
@@ -219,7 +219,7 @@ void ad_func_shadow_controller ()
 void ad_func_shadow_setup_controller ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_shadow_setup_controller, 1);
+	const FnFrame frame (fnum::ad_func_shadow_setup_controller);
 	const Ent self = game::self ();
 	// self.ad_switchfader = spawn();
 	QBUILTIN(qb::spawn);
@@ -249,7 +249,7 @@ void ad_func_shadow_setup_controller ()
 void ad_func_shadow_on ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_shadow_on, 11);
+	const FnFrame frame (fnum::ad_func_shadow_on);
 	const Ent self = game::self ();
 	float t0;
 	// self.spawnflags = self.spawnflags - (self.spawnflags & ad_ENT_STARTOFF);
@@ -269,7 +269,7 @@ void ad_func_shadow_on ()
 void ad_func_shadow_off ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_shadow_off, 5);
+	const FnFrame frame (fnum::ad_func_shadow_off);
 	const Ent self = game::self ();
 	// self.ad_estate = ad_ESTATE_OFF;
 	self.set (&qfields::ad_estate, G->VR_ATT_DAGGER_);
@@ -285,7 +285,7 @@ void ad_func_shadow_off ()
 void ad_func_shadow ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_shadow, 1);
+	const FnFrame frame (fnum::ad_func_shadow);
 	float t0;
 	// if (ad_check_bmodel_keys()) return; // Check for bmodel errors
 	t0 = qc::ad_check_bmodel_keys() != 0.0f;

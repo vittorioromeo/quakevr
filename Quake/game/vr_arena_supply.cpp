@@ -57,7 +57,7 @@ namespace qc
 // vr_arena_supply.qc:38
 void ArrayGet_ar_sc_at (float __indexg)
 {
-	QCPP_ENTERF(25051, 2);
+	QCPP_ENTERF(25051);
 	// vector ar_sc_at[AR_SCATTER_MAX]; // this clear's supplies so far (ar_sc_n of them, ar_sc_high up high: vr_arena.qc)
 	if (!(__indexg < 0.0f))
 	{
@@ -126,7 +126,7 @@ void ArrayGet_ar_sc_at (float __indexg)
 // vr_arena_supply.qc:38
 void ArraySet_ar_sc_at (float indexs___, glm::vec3 value___)
 {
-	QCPP_ENTERF(25052, 2);
+	QCPP_ENTERF(25052);
 	// vector ar_sc_at[AR_SCATTER_MAX]; // this clear's supplies so far (ar_sc_n of them, ar_sc_high up high: vr_arena.qc)
 	if (!(indexs___ < 0.0f))
 	{
@@ -212,7 +212,7 @@ void ArraySet_ar_sc_at (float indexs___, glm::vec3 value___)
 float VR_ARENA_Opt_Scatter ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARENA_Opt_Scatter, 2);
+	const FnFrame frame (fnum::VR_ARENA_Opt_Scatter);
 	float t0;
 	// float() VR_ARENA_Opt_Scatter = { return cvar_hget(cvarh_vr_arena_scatter) != 0; }
 	t0 = qbi::cvar_hget(G->cvarh_vr_arena_scatter) != 0.0f;
@@ -223,7 +223,7 @@ float VR_ARENA_Opt_Scatter ()
 float VR_ARENA_Opt_Shards ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARENA_Opt_Shards, 2);
+	const FnFrame frame (fnum::VR_ARENA_Opt_Shards);
 	// float() VR_ARENA_Opt_Shards  = { return clamp(floor(cvar_hget(cvarh_vr_arena_shards)), 0, AR_SHARDS_MAX); }
 	F(OFS_PARM0) = G->cvarh_vr_arena_shards;
 	QCPP_BUILTIN(696715, 1, 241); // cvar_hget
@@ -240,7 +240,7 @@ float VR_ARENA_Opt_Shards ()
 void VR_ARENA_DropSeed (float xWave)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARENA_DropSeed, 2);
+	const FnFrame frame (fnum::VR_ARENA_DropSeed);
 	float base, t0;
 	// float base = VR_ARENA_Mod(cvar_hget(cvarh_vr_arena_seed), 30000);
 	base = qc::VR_ARENA_Mod(qbi::cvar_hget(G->cvarh_vr_arena_seed), 30000.0f);
@@ -265,7 +265,7 @@ void VR_ARENA_DropSeed (float xWave)
 float VR_ARENA_DropRand ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARENA_DropRand, 3);
+	const FnFrame frame (fnum::VR_ARENA_DropRand);
 	float r, t0;
 	// ar_ds1 = VR_ARENA_Mod(171 * ar_ds1, 30269);
 	G->ar_ds1 = qc::VR_ARENA_Mod(171.0f * G->ar_ds1, 30269.0f);
@@ -284,7 +284,7 @@ float VR_ARENA_DropRand ()
 // vr_arena_supply.qc:70
 float VR_ARENA_ShardCount ()
 {
-	const FnFrame frame (fnum::VR_ARENA_ShardCount, 1);
+	const FnFrame frame (fnum::VR_ARENA_ShardCount);
 	float most, t0;
 	// float most = VR_ARENA_Opt_Shards();
 	most = qc::VR_ARENA_Opt_Shards();
@@ -302,7 +302,7 @@ float VR_ARENA_ShardCount ()
 void VR_ARNAV_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARNAV_Frame, 2);
+	const FnFrame frame (fnum::VR_ARNAV_Frame);
 	float k, t3;
 	int s, p, ternary;
 	glm::vec3 from, walked, o, h;
@@ -357,7 +357,7 @@ void VR_ARNAV_Frame ()
 	k = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(k < G->ar_nav_n)) break;
 		// vector o = navplace(k);
 		o = QBUILTINV(qb::navplace, k);
@@ -373,7 +373,7 @@ void VR_ARNAV_Frame ()
 	k = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(k < G->ar_nav_n)) break;
 		// vector h = navplace(k);
 		h = QBUILTINV(qb::navplace, k);
@@ -404,7 +404,7 @@ void VR_ARNAV_Frame ()
 float VR_ARNAV_Ready ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARNAV_Ready, 4);
+	const FnFrame frame (fnum::VR_ARNAV_Ready);
 	// float() VR_ARNAV_Ready = { return ar_nav_state == 2 && ar_nav_n > 0; }
 	return (G->ar_nav_state == 2.0f) && (G->ar_nav_n > 0.0f);
 }
@@ -413,7 +413,7 @@ float VR_ARNAV_Ready ()
 void VR_ARENA_ScatterBegin (float xWave)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARENA_ScatterBegin, 2);
+	const FnFrame frame (fnum::VR_ARENA_ScatterBegin);
 	bool t0;
 	// VR_ARENA_DropSeed(xWave);
 	qc::VR_ARENA_DropSeed(xWave);
@@ -434,13 +434,13 @@ void VR_ARENA_ScatterBegin (float xWave)
 float VR_ARENA_ScatterCrowded (glm::vec3 f)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARENA_ScatterCrowded, 1);
+	const FnFrame frame (fnum::VR_ARENA_ScatterCrowded);
 	float k;
 	// for(k = 0; k < ar_sc_n; k++) { if(vlen(ar_sc_at[k] - f) < AR_SCATTER_GAP) { return TRUE; } }
 	k = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(k < G->ar_sc_n)) break;
 		F(OFS_RETURN) = qbi::vlen((qc::ArrayGet_ar_sc_at((k * 3.0f) / 3.0f), QV(OFS_RETURN)) - f);
 		if (F(OFS_RETURN) < G->ad_SPEED_ROCSTEERDIS)
@@ -457,7 +457,7 @@ float VR_ARENA_ScatterCrowded (glm::vec3 f)
 float VR_ARENA_SupplyRoom (glm::vec3 f)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARENA_SupplyRoom, 3);
+	const FnFrame frame (fnum::VR_ARENA_SupplyRoom);
 	float t1 = F(87669); // (read before written on a path: the VM's slot)
 	float t0;
 	glm::vec3 o;
@@ -498,7 +498,7 @@ float VR_ARENA_SupplyRoom (glm::vec3 f)
 glm::vec3 VR_ARENA_ScatterPlace ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARENA_ScatterPlace, 2);
+	const FnFrame frame (fnum::VR_ARENA_ScatterPlace);
 	float t2 = F(87669); // (read before written on a path: the VM's slot)
 	float high, t, up, t0;
 	int p;
@@ -529,7 +529,7 @@ glm::vec3 VR_ARENA_ScatterPlace ()
 	t = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(t < G->QVR_VRBITS0_OFFHAND_RELOADING_)) break;
 		// if(t == AR_SCATTER_TRIES / 2) { high = FALSE; } // (no room up high: anywhere)
 		if (t == 32.0f)
@@ -608,7 +608,7 @@ glm::vec3 VR_ARENA_ScatterPlace ()
 int VR_ARENA_ListAdd (int xSoFar, int xMore)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARENA_ListAdd, 2);
+	const FnFrame frame (fnum::VR_ARENA_ListAdd);
 	// if(xSoFar == "") { return xMore; }
 	if (QCPP_SEQ(xSoFar, QSTR(53425, "")))
 	{
@@ -622,7 +622,7 @@ int VR_ARENA_ListAdd (int xSoFar, int xMore)
 int VR_ARENA_SupplyLine ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARENA_SupplyLine, 3);
+	const FnFrame frame (fnum::VR_ARENA_SupplyLine);
 	float t0;
 	int s, ternary, ternary_77501, ternary_77502, ternary_77503;
 	// string s = "";
@@ -725,7 +725,7 @@ int VR_ARENA_SupplyLine ()
 void VR_ARENA_SupplyFrame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARENA_SupplyFrame, 2);
+	const FnFrame frame (fnum::VR_ARENA_SupplyFrame);
 	float ternary;
 	int s;
 	// if(ar_nav_state == 0 && VR_ARENA_Opt_Scatter()) { VR_ARNAV_Frame(); }
@@ -768,7 +768,7 @@ void VR_ARENA_SupplyFrame ()
 void VR_ARENA_SupplyReset ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARENA_SupplyReset, 7);
+	const FnFrame frame (fnum::VR_ARENA_SupplyReset);
 	// ar_nav_state = 0;
 	G->ar_nav_state = 0.0f;
 	// ar_nav_n = 0;

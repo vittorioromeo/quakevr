@@ -62,7 +62,7 @@ namespace qc
 // vr_ledgeshove_test.qc:38
 void ArrayGet_lst_vn (float __indexg)
 {
-	QCPP_ENTERF(25100, 2);
+	QCPP_ENTERF(25100);
 	// float lst_vsum[3], lst_vn[3], lst_vlo[3], lst_vhi[3]; // ... lip speeds
 	if (!(__indexg < 0.0f))
 	{
@@ -86,7 +86,7 @@ void ArrayGet_lst_vn (float __indexg)
 // vr_ledgeshove_test.qc:38
 void ArrayGet_lst_vsum (float __indexg)
 {
-	QCPP_ENTERF(25101, 2);
+	QCPP_ENTERF(25101);
 	// float lst_vsum[3], lst_vn[3], lst_vlo[3], lst_vhi[3]; // ... lip speeds
 	if (!(__indexg < 0.0f))
 	{
@@ -110,7 +110,7 @@ void ArrayGet_lst_vsum (float __indexg)
 // vr_ledgeshove_test.qc:36
 void ArrayGet_lst_n (float __indexg)
 {
-	QCPP_ENTERF(25102, 2);
+	QCPP_ENTERF(25102);
 	// float lst_n[3];                    // by strength: trials over
 	if (!(__indexg < 0.0f))
 	{
@@ -134,7 +134,7 @@ void ArrayGet_lst_n (float __indexg)
 // vr_ledgeshove_test.qc:37
 void ArrayGet_lst_gsum (float __indexg)
 {
-	QCPP_ENTERF(25103, 2);
+	QCPP_ENTERF(25103);
 	// float lst_gsum[3];                 // ... grounded units, as a share of the way to the lip
 	if (!(__indexg < 0.0f))
 	{
@@ -158,7 +158,7 @@ void ArrayGet_lst_gsum (float __indexg)
 // vr_ledgeshove_test.qc:38
 void ArrayGet_lst_vlo (float __indexg)
 {
-	QCPP_ENTERF(25104, 2);
+	QCPP_ENTERF(25104);
 	// float lst_vsum[3], lst_vn[3], lst_vlo[3], lst_vhi[3]; // ... lip speeds
 	if (!(__indexg < 0.0f))
 	{
@@ -182,7 +182,7 @@ void ArrayGet_lst_vlo (float __indexg)
 // vr_ledgeshove_test.qc:38
 void ArrayGet_lst_vhi (float __indexg)
 {
-	QCPP_ENTERF(25105, 2);
+	QCPP_ENTERF(25105);
 	// float lst_vsum[3], lst_vn[3], lst_vlo[3], lst_vhi[3]; // ... lip speeds
 	if (!(__indexg < 0.0f))
 	{
@@ -206,7 +206,7 @@ void ArrayGet_lst_vhi (float __indexg)
 // vr_ledgeshove_test.qc:36
 void ArraySet_lst_n (float indexs___, float value___)
 {
-	QCPP_ENTERF(25106, 2);
+	QCPP_ENTERF(25106);
 	// float lst_n[3];                    // by strength: trials over
 	if (!(indexs___ < 0.0f))
 	{
@@ -236,7 +236,7 @@ void ArraySet_lst_n (float indexs___, float value___)
 // vr_ledgeshove_test.qc:37
 void ArraySet_lst_gsum (float indexs___, float value___)
 {
-	QCPP_ENTERF(25107, 2);
+	QCPP_ENTERF(25107);
 	// float lst_gsum[3];                 // ... grounded units, as a share of the way to the lip
 	if (!(indexs___ < 0.0f))
 	{
@@ -266,7 +266,7 @@ void ArraySet_lst_gsum (float indexs___, float value___)
 // vr_ledgeshove_test.qc:38
 void ArraySet_lst_vlo (float indexs___, float value___)
 {
-	QCPP_ENTERF(25108, 2);
+	QCPP_ENTERF(25108);
 	// float lst_vsum[3], lst_vn[3], lst_vlo[3], lst_vhi[3]; // ... lip speeds
 	if (!(indexs___ < 0.0f))
 	{
@@ -296,7 +296,7 @@ void ArraySet_lst_vlo (float indexs___, float value___)
 // vr_ledgeshove_test.qc:38
 void ArraySet_lst_vhi (float indexs___, float value___)
 {
-	QCPP_ENTERF(25109, 2);
+	QCPP_ENTERF(25109);
 	// float lst_vsum[3], lst_vn[3], lst_vlo[3], lst_vhi[3]; // ... lip speeds
 	if (!(indexs___ < 0.0f))
 	{
@@ -326,7 +326,7 @@ void ArraySet_lst_vhi (float indexs___, float value___)
 // vr_ledgeshove_test.qc:38
 void ArraySet_lst_vsum (float indexs___, float value___)
 {
-	QCPP_ENTERF(25110, 2);
+	QCPP_ENTERF(25110);
 	// float lst_vsum[3], lst_vn[3], lst_vlo[3], lst_vhi[3]; // ... lip speeds
 	if (!(indexs___ < 0.0f))
 	{
@@ -356,7 +356,7 @@ void ArraySet_lst_vsum (float indexs___, float value___)
 // vr_ledgeshove_test.qc:38
 void ArraySet_lst_vn (float indexs___, float value___)
 {
-	QCPP_ENTERF(25111, 2);
+	QCPP_ENTERF(25111);
 	// float lst_vsum[3], lst_vn[3], lst_vlo[3], lst_vhi[3]; // ... lip speeds
 	if (!(indexs___ < 0.0f))
 	{
@@ -387,7 +387,7 @@ void ArraySet_lst_vn (float indexs___, float value___)
 // vr_ledgeshove_test.qc:40
 float LST_Strength (float c)
 {
-	const FnFrame frame (fnum::LST_Strength, 2);
+	const FnFrame frame (fnum::LST_Strength);
 	float ternary, t0, t1;
 	// float(float c) LST_Strength = { return c < 6 ? floor(c / 2) : (c - 6) - 3 * floor((c - 6) / 3); };
 	if (c < 6.0f)
@@ -405,7 +405,7 @@ float LST_Strength (float c)
 // vr_ledgeshove_test.qc:42
 float LST_Dist (float c)
 {
-	const FnFrame frame (fnum::LST_Dist, 2);
+	const FnFrame frame (fnum::LST_Dist);
 	float ternary, ternary_77501, ternary_77502;
 	// float(float c) LST_Dist = { return c < 6 ? ((c & 1) ? 72 : 48) : c < 9 ? 24 : 128; };
 	if (c < 6.0f)
@@ -436,7 +436,7 @@ float LST_Dist (float c)
 // vr_ledgeshove_test.qc:44
 float LST_Zone (float c)
 {
-	const FnFrame frame (fnum::LST_Zone, 2);
+	const FnFrame frame (fnum::LST_Zone);
 	float ternary, ternary_77501;
 	// float(float c) LST_Zone = { return c < 6 ? 2 : c < 9 ? 1 : 3; };
 	if (c < 6.0f)
@@ -460,7 +460,7 @@ float LST_Zone (float c)
 int LST_Name (float s)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::LST_Name, 2);
+	const FnFrame frame (fnum::LST_Name);
 	int ternary, ternary_77501;
 	// string(float s) LST_Name = { return s == 0 ? "one hand" : s == 1 ? "two hands" : "two hands, running"; };
 	if (s == 0.0f)
@@ -484,7 +484,7 @@ int LST_Name (float s)
 float LST_ShinZ (int g_)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::LST_ShinZ, 5);
+	const FnFrame frame (fnum::LST_ShinZ);
 	float lo, ternary;
 	glm::vec3 a, b;
 	// float lo = 0;
@@ -521,7 +521,7 @@ float LST_ShinZ (int g_)
 void LST_NextTrial ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::LST_NextTrial, 4);
+	const FnFrame frame (fnum::LST_NextTrial);
 	// lst_step = 0;
 	G->lst_step = 0.0f;
 	// lst_rep = lst_rep + 1;
@@ -541,7 +541,7 @@ void LST_NextTrial ()
 void LST_Verdict ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::LST_Verdict, 4);
+	const FnFrame frame (fnum::LST_Verdict);
 	float t2 = F(77510); // (read before written on a path: the VM's slot)
 	float s, grounded, mean, ternary, share, ternary_77504, m0, m1, m2, t0, t1, t3;
 	// VR_AGT_Check(sprintf("each shove's zone its distance's: %g of %g", lst_zone_ok, lst_zone_n), lst_zone_ok == lst_zone_n);
@@ -556,7 +556,7 @@ void LST_Verdict ()
 	s = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(s < 3.0f)) break;
 		// float mean = lst_vn[s] > 0 ? lst_vsum[s] / lst_vn[s] : 0;
 		t0 = (qc::ArrayGet_lst_vn(s), F(OFS_RETURN)) > 0.0f;
@@ -638,7 +638,7 @@ void LST_Verdict ()
 void VR_LST_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_LST_Frame, 4);
+	const FnFrame frame (fnum::VR_LST_Frame);
 	float t1 = F(77553); // (read before written on a path: the VM's slot)
 	float away, d, ternary, ternary_77510, s, ternary_77513, hand, ternary_77515, want, zoneOk, ternary_77521, x, gone, shin, pelvisUp, sunk, ternary_77531, ternary_77535, fell, back, lying, timedout, strength, ternary_77541, share, ternary_77545, ternary_77546, ternary_77547, ternary_77548, t0;
 	int p, g_, oldself, ternary_77522, ternary_77542, ternary_77543, ternary_77549, ternary_77550, ternary_77551;

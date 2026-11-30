@@ -43,7 +43,7 @@ namespace qc
 int VR_Crate_TestSpawn (glm::vec3 at, float kind, float yaw, float stacked)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Crate_TestSpawn, 1);
+	const FnFrame frame (fnum::VR_Crate_TestSpawn);
 	float t2;
 	int e, ternary, top;
 	glm::vec3 v0;
@@ -102,7 +102,7 @@ int VR_Crate_TestSpawn (glm::vec3 at, float kind, float yaw, float stacked)
 int VR_Crate_ClimbTestSpawn (glm::vec3 at, float yaw, float what)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Crate_ClimbTestSpawn, 1);
+	const FnFrame frame (fnum::VR_Crate_ClimbTestSpawn);
 	float ternary_77506, ternary_77509, t2;
 	int e, ternary, top, ternary_77508;
 	glm::vec3 v0;

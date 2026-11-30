@@ -32,7 +32,7 @@ namespace qc
 float VR_RunGlassCannon_Damage (int targ, float damage)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RunGlassCannon_Damage, 2);
+	const FnFrame frame (fnum::VR_RunGlassCannon_Damage);
 	float t0;
 	// if(!cvar_hget(cvarh_vr_run_glasscannon)) return damage;
 	t0 = qbi::cvar_hget(G->cvarh_vr_run_glasscannon);

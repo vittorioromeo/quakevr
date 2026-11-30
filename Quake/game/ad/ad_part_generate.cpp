@@ -82,7 +82,7 @@ namespace qc
 float ad_emit_checksource ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_emit_checksource, 5);
+	const FnFrame frame (fnum::ad_emit_checksource);
 	const Ent self = game::self ();
 	// if (self.ad_entno_unique != self.ad_pemit_source.ad_entno_unique)
 	if (self->ad_entno_unique != E(self->ad_pemit_source)->ad_entno_unique)
@@ -118,7 +118,7 @@ float ad_emit_checksource ()
 void ad_emitdpp_particle ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_emitdpp_particle, 1);
+	const FnFrame frame (fnum::ad_emitdpp_particle);
 	const Ent self = game::self ();
 	float t0;
 	glm::vec3 v0;
@@ -209,7 +209,7 @@ void ad_emitdpp_particle ()
 void ad_emitdpp_fcircle ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_emitdpp_fcircle, 1);
+	const FnFrame frame (fnum::ad_emitdpp_fcircle);
 	const Ent self = game::self ();
 	float ad_loop_cnt, t1;
 	glm::vec3 ad_circle_vec, ad_circle_org, v0;
@@ -235,7 +235,7 @@ void ad_emitdpp_fcircle ()
 	// while(ad_loop_cnt > 0) {
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(ad_loop_cnt > 0.0f)) break;
 		// ad_loop_cnt = ad_loop_cnt - 1;
 		ad_loop_cnt = ad_loop_cnt - 1.0f;
@@ -274,7 +274,7 @@ void ad_emitdpp_fcircle ()
 void ad_pe_splash1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pe_splash1, 5);
+	const FnFrame frame (fnum::ad_pe_splash1);
 	const Ent self = game::self ();
 	// void() ad_pe_splash1 = [0, ad_pe_splash2] {self.nextthink = time+0.05;};
 	QCPP_STATE(0.0f, G->ad_pe_splash2);
@@ -285,7 +285,7 @@ void ad_pe_splash1 ()
 void ad_pe_splash2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pe_splash2, 5);
+	const FnFrame frame (fnum::ad_pe_splash2);
 	const Ent self = game::self ();
 	// void() ad_pe_splash2 = [1, ad_pe_splash3] {self.nextthink = time+0.05;};
 	QCPP_STATE(1.0f, G->ad_pe_splash3);
@@ -296,7 +296,7 @@ void ad_pe_splash2 ()
 void ad_pe_splash3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pe_splash3, 5);
+	const FnFrame frame (fnum::ad_pe_splash3);
 	const Ent self = game::self ();
 	// void() ad_pe_splash3 = [2, ad_pe_splash4] {self.nextthink = time+0.05;};
 	QCPP_STATE(2.0f, G->ad_pe_splash4);
@@ -307,7 +307,7 @@ void ad_pe_splash3 ()
 void ad_pe_splash4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pe_splash4, 5);
+	const FnFrame frame (fnum::ad_pe_splash4);
 	const Ent self = game::self ();
 	// void() ad_pe_splash4 = [3, ad_pe_splash5] {self.nextthink = time+0.05;};
 	QCPP_STATE(3.0f, G->ad_pe_splash5);
@@ -318,7 +318,7 @@ void ad_pe_splash4 ()
 void ad_pe_splash5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pe_splash5, 5);
+	const FnFrame frame (fnum::ad_pe_splash5);
 	const Ent self = game::self ();
 	// void() ad_pe_splash5 = [4, ad_pe_splash6] {self.nextthink = time+0.05;};
 	QCPP_STATE(4.0f, G->ad_pe_splash6);
@@ -329,7 +329,7 @@ void ad_pe_splash5 ()
 void ad_pe_splash6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pe_splash6, 5);
+	const FnFrame frame (fnum::ad_pe_splash6);
 	const Ent self = game::self ();
 	// void() ad_pe_splash6 = [5, ad_finish_particle] {self.nextthink = time+0.05;};
 	QCPP_STATE(5.0f, G->ad_finish_particle);
@@ -340,7 +340,7 @@ void ad_pe_splash6 ()
 void ad_emitepp_weather ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_emitepp_weather, 3);
+	const FnFrame frame (fnum::ad_emitepp_weather);
 	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
@@ -412,7 +412,7 @@ void ad_emitepp_weather ()
 void ad_emit_weather_think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_emit_weather_think, 5);
+	const FnFrame frame (fnum::ad_emit_weather_think);
 	const Ent self = game::self ();
 	// if (self.origin_z < (self.pos2_z-4)) {
 	if (self->origin.z < (self->pos2.z + -4.0f))
@@ -441,7 +441,7 @@ void ad_emit_weather_think ()
 void ad_emit_weather ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_emit_weather, 1);
+	const FnFrame frame (fnum::ad_emit_weather);
 	const Ent self = game::self ();
 	float t0;
 	// if (ad_emit_checksource()) return;
@@ -545,7 +545,7 @@ void ad_emit_weather ()
 		}
 		for (;;)
 		{
-			frame.loop (3);
+			frame.loop ();
 			if (!(self->height > 0.0f)) break;
 			// if (fabs(ad_part.pos2_z-ad_part.pos1_z) < 8) self.height = 0;
 			t0 = qbi::fabs(E(G->ad_part)->pos2.z - E(G->ad_part)->pos1.z) < 8.0f;
@@ -594,7 +594,7 @@ s460350:
 void ad_emit_particle ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_emit_particle, 1);
+	const FnFrame frame (fnum::ad_emit_particle);
 	const Ent self = game::self ();
 	float ad_randno, t1;
 	int t2;
@@ -975,7 +975,7 @@ s460834:
 void ad_particle_style (int ad_part_ent, float ad_part_style)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_particle_style, 1);
+	const FnFrame frame (fnum::ad_particle_style);
 	float ad_ring_rand;
 	// ad_ring_rand = random();
 	ad_ring_rand = qbi::random();
@@ -1103,7 +1103,7 @@ void ad_particle_style (int ad_part_ent, float ad_part_style)
 void ad_particle_ring (glm::vec3 ad_ring_org, glm::vec3 ad_ring_dir, glm::vec3 ad_ring_rdir, float ad_ring_rad, float ad_ring_qty, float ad_ring_time, float ad_ring_style)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_particle_ring, 2);
+	const FnFrame frame (fnum::ad_particle_ring);
 	float t2 = F(86474); // (read before written on a path: the VM's slot)
 	float ad_ring_loop, ad_ring_angle, t1;
 	int ad_dpp_string = I(77177); // (read before written on a path: the VM's slot)
@@ -1176,7 +1176,7 @@ void ad_particle_ring (glm::vec3 ad_ring_org, glm::vec3 ad_ring_dir, glm::vec3 a
 	// while (ad_ring_loop < ad_ring_qty) {
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(ad_ring_loop < ad_ring_qty)) break;
 		// if (ad_ext_dppart && ad_query_configflag(ad_SVR_SPRPARTON) == ad_FALSE && world.ad_sprite_particles == ad_FALSE) {
 		t1 = G->ad_ext_dppart != 0.0f;
@@ -1257,7 +1257,7 @@ void ad_particle_ring (glm::vec3 ad_ring_org, glm::vec3 ad_ring_dir, glm::vec3 a
 void ad_explosion_style (int ad_part_ent, glm::vec3 ad_part_org, float ad_expl_style)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_explosion_style, 3);
+	const FnFrame frame (fnum::ad_explosion_style);
 	const Ent self = game::self ();
 	float t5;
 	glm::vec3 ad_org_volume, ad_expl_vel;
@@ -1476,7 +1476,7 @@ s461373:
 void ad_particle_implode (glm::vec3 ad_e_org, float ad_e_qty, float ad_e_speed, float ad_e_dist, float ad_p_style)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_particle_implode, 2);
+	const FnFrame frame (fnum::ad_particle_implode);
 	float ad_e_loop, ad_e_len, ad_e_traveltime, t0, t1;
 	[[maybe_unused]] int ad_dpp_string;
 	glm::vec3 ad_e_dir, ad_e_vdestdelta, ad_e_finaldest, v0;
@@ -1542,7 +1542,7 @@ void ad_particle_implode (glm::vec3 ad_e_org, float ad_e_qty, float ad_e_speed, 
 	// while (ad_e_loop < ad_e_qty) {
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(ad_e_loop < ad_e_qty)) break;
 		// ad_e_loop = ad_e_loop + 1; // Keep on loopin!
 		ad_e_loop = ad_e_loop + 1.0f;
@@ -1588,7 +1588,7 @@ void ad_particle_implode (glm::vec3 ad_e_org, float ad_e_qty, float ad_e_speed, 
 void ad_particle_explode (glm::vec3 ad_e_org, float ad_e_qty, float ad_e_time, float ad_p_style, float ad_e_style)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_particle_explode, 2);
+	const FnFrame frame (fnum::ad_particle_explode);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float ad_e_loop, t0;
 	int ad_dpp_string;
@@ -1673,7 +1673,7 @@ void ad_particle_explode (glm::vec3 ad_e_org, float ad_e_qty, float ad_e_time, f
 	// while (ad_e_loop < ad_e_qty) {
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(ad_e_loop < ad_e_qty)) break;
 		// ad_e_loop = ad_e_loop + 1; // Keep on loopin!
 		ad_e_loop = ad_e_loop + 1.0f;
@@ -1704,7 +1704,7 @@ s461586:
 void ad_particle_DPsmoke (glm::vec3 ad_e_org, glm::vec3 ad_e_dest, float ad_e_qty, float ad_e_volume, float ad_e_speedqty, float ad_e_colour)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_particle_DPsmoke, 2);
+	const FnFrame frame (fnum::ad_particle_DPsmoke);
 	float ad_e_speed;
 	int ad_dpp_string;
 	glm::vec3 ad_e_vel, ad_rnd_vec;
@@ -1781,7 +1781,7 @@ void ad_particle_DPsmoke (glm::vec3 ad_e_org, glm::vec3 ad_e_dest, float ad_e_qt
 void ad_particle_stream (glm::vec3 ad_e_org, glm::vec3 ad_e_dest, float ad_e_qty, float ad_e_time, float ad_e_volume, float ad_e_speedqty, float ad_p_style)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_particle_stream, 2);
+	const FnFrame frame (fnum::ad_particle_stream);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float ad_e_loop, ad_e_speed, t0;
 	int ad_dpp_string;
@@ -1864,7 +1864,7 @@ void ad_particle_stream (glm::vec3 ad_e_org, glm::vec3 ad_e_dest, float ad_e_qty
 	// while (ad_e_loop < ad_e_qty) {
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(ad_e_loop < ad_e_qty)) break;
 		// ad_e_loop = ad_e_loop + 1; // Keep on loopin!
 		ad_e_loop = ad_e_loop + 1.0f;
@@ -1909,7 +1909,7 @@ void ad_particle_stream (glm::vec3 ad_e_org, glm::vec3 ad_e_dest, float ad_e_qty
 void ad_particle_debuff (glm::vec3 ad_debuff_center, float ad_debuff_volsize, float ad_debuff_qty, float ad_debuff_style)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_particle_debuff, 2);
+	const FnFrame frame (fnum::ad_particle_debuff);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float ad_debuff_loop, ad_debuff_time, t0;
 	int ad_dpp_string = I(77192); // (read before written on a path: the VM's slot)
@@ -1982,7 +1982,7 @@ void ad_particle_debuff (glm::vec3 ad_debuff_center, float ad_debuff_volsize, fl
 	// while (ad_debuff_loop < ad_debuff_qty) {
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(ad_debuff_loop < ad_debuff_qty)) break;
 		// ad_debuff_vol = ad_vecrand(0,ad_debuff_volsize,ad_TRUE);
 		ad_debuff_vol = qc::ad_vecrand(0.0f, ad_debuff_volsize, G->TRUE_);
@@ -2048,7 +2048,7 @@ void ad_particle_debuff (glm::vec3 ad_debuff_center, float ad_debuff_volsize, fl
 void ad_particle_dust (glm::vec3 ad_dust_center, float ad_dust_qty, float ad_dust_volsize, float ad_dust_style)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_particle_dust, 2);
+	const FnFrame frame (fnum::ad_particle_dust);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float ad_dust_loop, ad_dust_time, t0;
 	int ad_dpp_string = I(77207); // (read before written on a path: the VM's slot)
@@ -2121,7 +2121,7 @@ void ad_particle_dust (glm::vec3 ad_dust_center, float ad_dust_qty, float ad_dus
 	// while (ad_dust_loop < ad_dust_qty) {
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(ad_dust_loop < ad_dust_qty)) break;
 		// ad_dust_vol = ad_vecrand(0,ad_dust_volsize,ad_TRUE);
 		ad_dust_vol = qc::ad_vecrand(0.0f, ad_dust_volsize, G->TRUE_);

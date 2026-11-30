@@ -85,7 +85,7 @@ namespace qc
 void ad_SetNewParms ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SetNewParms, 2);
+	const FnFrame frame (fnum::ad_SetNewParms);
 	float t0;
 	// dprint("\b[CLIENT]\b SetNewParms\n");
 	QBUILTIN(qb::dprint, QSTR(67842, "........ SetNewParms\n"));
@@ -218,7 +218,7 @@ void ad_SetNewParms ()
 void ad_DecodeWorldParms ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_DecodeWorldParms, 3);
+	const FnFrame frame (fnum::ad_DecodeWorldParms);
 	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float ad_parm_items, t0;
@@ -686,7 +686,7 @@ void ad_DecodeWorldParms ()
 void ad_SyncModInventory ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SyncModInventory, 1);
+	const FnFrame frame (fnum::ad_SyncModInventory);
 	// if (ad_Client_QueryEvilmode() == ad_FALSE) {
 	F(OFS_RETURN) = qc::ad_Client_QueryEvilmode();
 	if (F(OFS_RETURN) == G->cVR_OffHand)
@@ -860,7 +860,7 @@ void ad_SyncModInventory ()
 void ad_DecodeLevelParms ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_DecodeLevelParms, 2);
+	const FnFrame frame (fnum::ad_DecodeLevelParms);
 	const Ent self = game::self ();
 	// dprint("\b[CLIENT]\b Decode (Level) Parms\n");
 	QBUILTIN(qb::dprint, QSTR(67885, "........ Decode (Level) Parms\n"));
@@ -939,7 +939,7 @@ void ad_DecodeLevelParms ()
 void ad_GotoNextMap ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_GotoNextMap, 2);
+	const FnFrame frame (fnum::ad_GotoNextMap);
 	bool t0;
 	// if (cvar("samelevel")) changelevel (mapname);
 	t0 = QBUILTINF(qb::cvar, QSTR(51098, "samelevel")) != 0.0f;
@@ -958,7 +958,7 @@ void ad_GotoNextMap ()
 void ad_NextLevel ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_NextLevel, 2);
+	const FnFrame frame (fnum::ad_NextLevel);
 	float t0;
 	int ad_o;
 	// if (mapname == "start") {
@@ -1062,7 +1062,7 @@ void ad_NextLevel ()
 void ad_CheckRules ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_CheckRules, 2);
+	const FnFrame frame (fnum::ad_CheckRules);
 	const Ent self = game::self ();
 	float ad_timelimit, ad_fraglimit, t0;
 	// if (deathmatch == 0) return; // Playing SP?
@@ -1103,7 +1103,7 @@ void ad_CheckRules ()
 void ad_SetupSpawnCoopLocations ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SetupSpawnCoopLocations, 4);
+	const FnFrame frame (fnum::ad_SetupSpawnCoopLocations);
 	int ad_cooploc, ad_prevloc;
 	// ad_cooploc = find (world, classname, "info_player_coop");
 	ad_cooploc = QBUILTINI(qb::find, G->world, fld::classname, QSTR(55342, "info_player_coop"));
@@ -1115,7 +1115,7 @@ void ad_SetupSpawnCoopLocations ()
 		// while(ad_cooploc) {
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!ad_cooploc) break;
 			// if (!ad_prevloc) {
 			if (!ad_prevloc)
@@ -1166,7 +1166,7 @@ void ad_SetupSpawnCoopLocations ()
 int ad_SelectSpawnPoint ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SelectSpawnPoint, 1);
+	const FnFrame frame (fnum::ad_SelectSpawnPoint);
 	float ad_pcount, ad_start2, ad_runeactive, t0, t1;
 	int ad_spot, ad_thing;
 	// if (!ad_lastspawn) ad_lastspawn = find (world, classname, "info_player_start");
@@ -1217,7 +1217,7 @@ int ad_SelectSpawnPoint ()
 			// while(ad_pcount > 0) {
 			for (;;)
 			{
-				frame.loop (2);
+				frame.loop ();
 				if (!(ad_pcount > 0.0f)) break;
 				// ad_lastspawn = ad_lastspawn.owner;
 				G->ad_lastspawn = E(G->ad_lastspawn)->owner;
@@ -1248,7 +1248,7 @@ int ad_SelectSpawnPoint ()
 		ad_spot = G->ad_lastspawn.ofs ();
 		// ad_spot = find(ad_spot, classname, "info_player_deathmatch");
 s489470:
-		frame.loop (4);
+		frame.loop ();
 		ad_spot = QBUILTINI(qb::find, ad_spot, fld::classname, QSTR(56544, "info_player_deathmatch"));
 		// if (ad_spot == world) ad_spot = find (world, classname, "info_player_start");
 		if (ad_spot == G->world.ofs ())
@@ -1269,7 +1269,7 @@ s489470:
 		// while(ad_thing) {
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!ad_thing) break;
 			// if (ad_thing.flags & ad_FL_CLIENT) ad_pcount = ad_pcount + 1;
 			if ((float)((int)E(ad_thing)->flags & (int)G->FL_CLIENT_) != 0.0f)
@@ -1326,7 +1326,7 @@ s489470:
 		// while (ad_spot) {
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!ad_spot) break;
 			// if (ad_runeactive > 0 && ad_spot.ad_startspawn2 == 0)
 			t0 = ad_runeactive > 0.0f;
@@ -1365,7 +1365,7 @@ s489470:
 void ad_PutClientInServer ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_PutClientInServer, 2);
+	const FnFrame frame (fnum::ad_PutClientInServer);
 	const Ent self = game::self ();
 	int ad_spot, t0;
 	// dprint("\b[CLIENT]\b PutClientInServer\n");
@@ -1566,7 +1566,7 @@ s489753:
 void ad_Client_LadderSounds (int ad_targ)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Client_LadderSounds, 2);
+	const FnFrame frame (fnum::ad_Client_LadderSounds);
 	float ad_rndsound, t0;
 	int t1 = I(86474); // (read before written on a path: the VM's slot)
 	// if (ad_query_configflag(ad_SVR_FOOTSTEP) == ad_TRUE) return;
@@ -1634,7 +1634,7 @@ void ad_Client_LadderSounds (int ad_targ)
 void ad_PlayerPreThink ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_PlayerPreThink, 2);
+	const FnFrame frame (fnum::ad_PlayerPreThink);
 	float t0;
 	int t1;
 	// if (ad_chaoscount <= 2) {
@@ -1935,7 +1935,7 @@ void ad_PlayerPreThink ()
 void ad_PlayerPostThink ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_PlayerPostThink, 4);
+	const FnFrame frame (fnum::ad_PlayerPostThink);
 	float t0, t1;
 	glm::vec3 v0;
 	// if (ad_prethink == ad_TRUE && ad_postthink == ad_FALSE) {
@@ -2229,7 +2229,7 @@ void ad_PlayerPostThink ()
 			// while (self.ad_jumptouch) {
 			for (;;)
 			{
-				frame.loop (2);
+				frame.loop ();
 				if (!E(G->self)->ad_jumptouch) break;
 				// if (self.ad_jumptouch.ad_classtype == ad_CT_FUNCBREAKMDL) {
 				if (E(E(G->self)->ad_jumptouch)->ad_classtype == G->ad_CT_FUNCBREAKMDL)
@@ -2357,7 +2357,7 @@ void ad_PlayerPostThink ()
 void ad_PlayerJump ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_PlayerJump, 4);
+	const FnFrame frame (fnum::ad_PlayerJump);
 	const Ent self = game::self ();
 	float t0;
 	int t1 = I(86474); // (read before written on a path: the VM's slot)
@@ -2557,7 +2557,7 @@ s490730:
 void ad_WaterMove ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_WaterMove, 3);
+	const FnFrame frame (fnum::ad_WaterMove);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	glm::vec3 v0;
 	// if (self.movetype == ad_MOVETYPE_NOCLIP) {
@@ -2709,7 +2709,7 @@ void ad_WaterMove ()
 void ad_CheckWaterJump ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_CheckWaterJump, 2);
+	const FnFrame frame (fnum::ad_CheckWaterJump);
 	const Ent self = game::self ();
 	float t1;
 	glm::vec3 ad_start, ad_end;
@@ -2761,7 +2761,7 @@ void ad_CheckWaterJump ()
 void ad_ClientRespawn ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ClientRespawn, 2);
+	const FnFrame frame (fnum::ad_ClientRespawn);
 	// ad_rnd_ResetRandomSeed(ad_RND_NORESETDEATH);
 	qc::ad_rnd_ResetRandomSeed(G->QVR_VRBITS0_HANDSTRACKED_);
 	// if (coop) {
@@ -2797,7 +2797,7 @@ void ad_ClientRespawn ()
 void ad_ClientDeath ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ClientDeath, 4);
+	const FnFrame frame (fnum::ad_ClientDeath);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float ad_forward, t0;
 	glm::vec3 v0;
@@ -2860,7 +2860,7 @@ void ad_ClientDeath ()
 void ad_ClientObituary (int ad_targ, int ad_attacker)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ClientObituary, 1);
+	const FnFrame frame (fnum::ad_ClientObituary);
 	float ad_rnum, t0;
 	int ad_clientstring = I(77227); // (read before written on a path: the VM's slot)
 	int ad_clientstring2 = I(77228); // (read before written on a path: the VM's slot)

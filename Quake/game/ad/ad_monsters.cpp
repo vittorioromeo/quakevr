@@ -85,7 +85,7 @@ namespace qc
 void ad_monster_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_use, 2);
+	const FnFrame frame (fnum::ad_monster_use);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	int t0;
 	// if (self.enemy) return;
@@ -191,7 +191,7 @@ void ad_monster_use ()
 void ad_monster_liquid_check ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_liquid_check, 3);
+	const FnFrame frame (fnum::ad_monster_liquid_check);
 	float ad_monster_dmg, t1;
 	int t2;
 	glm::vec3 ad_monster_feet;
@@ -298,7 +298,7 @@ void ad_monster_liquid_check ()
 void ad_monster_idle_sound ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_idle_sound, 3);
+	const FnFrame frame (fnum::ad_monster_idle_sound);
 	const Ent self = game::self ();
 	float t0, t1;
 	// if ( !(self.flags & ad_FL_MONSTER) ) return;
@@ -390,7 +390,7 @@ s495819:
 void ad_monster_sightsound ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_sightsound, 3);
+	const FnFrame frame (fnum::ad_monster_sightsound);
 	const Ent self = game::self ();
 	float ad_rsnd;
 	// if ( !(self.flags & ad_FL_MONSTER) ) return;
@@ -501,7 +501,7 @@ s495941:
 void ad_monster_footstep (float ad_altfoot)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_footstep, 2);
+	const FnFrame frame (fnum::ad_monster_footstep);
 	const Ent self = game::self ();
 	float ad_footstep, ad_footstepnext, ad_footvol, t0;
 	int ad_footstepwav;
@@ -863,7 +863,7 @@ void ad_monster_footstep (float ad_altfoot)
 void ad_monster_death_precheck ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_death_precheck, 4);
+	const FnFrame frame (fnum::ad_monster_death_precheck);
 	// if (self.flags & ad_FL_MONSTER) {
 	if ((float)((int)E(G->self)->flags & (int)G->FL_MONSTER_) != 0.0f)
 	{
@@ -890,7 +890,7 @@ void ad_monster_death_precheck ()
 void ad_monster_fade ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_fade, 11);
+	const FnFrame frame (fnum::ad_monster_fade);
 	const Ent self = game::self ();
 	// self.height = 0;
 	self.set (&qfields::height, 0.0f);
@@ -907,7 +907,7 @@ void ad_monster_fade ()
 void ad_monster_death_postcheck ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_death_postcheck, 4);
+	const FnFrame frame (fnum::ad_monster_death_postcheck);
 	const Ent self = game::self ();
 	float ad_bodytimer;
 	int t0, t1;
@@ -961,7 +961,7 @@ void ad_monster_death_postcheck ()
 void ad_monster_deadbody_check ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_deadbody_check, 3);
+	const FnFrame frame (fnum::ad_monster_deadbody_check);
 	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
@@ -1032,7 +1032,7 @@ void ad_monster_deadbody_check ()
 void ad_monster_death_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_death_use, 4);
+	const FnFrame frame (fnum::ad_monster_death_use);
 	const Ent self = game::self ();
 	// if (self.flags & ad_FL_FLY) self.flags = self.flags - ad_FL_FLY;
 	if ((float)((int)self->flags & (int)G->TRUE_) != 0.0f)
@@ -1072,7 +1072,7 @@ void ad_monster_death_use ()
 void ad_monster_remove_kill (int ad_targ, float ad_deathfunc, float ad_gibdeath)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_remove_kill, 2);
+	const FnFrame frame (fnum::ad_monster_remove_kill);
 	float t0, t1;
 	// dprint("\b[MON_KILL]\b "); dprint(ad_targ.classname);
 	QBUILTIN(qb::dprint, QSTR(68027, ".......... "));
@@ -1182,7 +1182,7 @@ void ad_monster_remove_kill (int ad_targ, float ad_deathfunc, float ad_gibdeath)
 void ad_monster_pain_check (int ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_pain_check, 5);
+	const FnFrame frame (fnum::ad_monster_pain_check);
 	const Ent self = game::self ();
 	float t1;
 	int t0;
@@ -1258,7 +1258,7 @@ void ad_monster_pain_check (int ad_attacker, float ad_damage)
 void ad_monster_targets ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_targets, 12);
+	const FnFrame frame (fnum::ad_monster_targets);
 	const Ent self = game::self ();
 	float t1;
 	int t0;
@@ -1386,7 +1386,7 @@ s496677:
 void ad_monster_spawn ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_spawn, 3);
+	const FnFrame frame (fnum::ad_monster_spawn);
 	float t0;
 	int t1 = I(86474); // (read before written on a path: the VM's slot)
 	// if (self.ad_spawnnotelefrag > 0) {
@@ -2042,7 +2042,7 @@ void ad_monster_spawn ()
 void ad_monster_spawndelay ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_spawndelay, 7);
+	const FnFrame frame (fnum::ad_monster_spawndelay);
 	const Ent self = game::self ();
 	// self.think = ad_monster_spawn;
 	self.set (&qfields::think, G->ad_monster_spawn);
@@ -2055,7 +2055,7 @@ void ad_monster_spawndelay ()
 void ad_monster_bbox ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_bbox, 3);
+	const FnFrame frame (fnum::ad_monster_bbox);
 	const Ent self = game::self ();
 	// if (self.ad_bboxtype == ad_BBOX_CUSTOM) return;
 	if (self->ad_bboxtype == G->ad_BBOX_CUSTOM)
@@ -2234,7 +2234,7 @@ void ad_monster_bbox ()
 float ad_monster_checkspawn ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_checkspawn, 2);
+	const FnFrame frame (fnum::ad_monster_checkspawn);
 	bool t0;
 	// if (deathmatch) { remove(self); return ad_TRUE; }
 	if (G->deathmatch != 0.0f)
@@ -2269,7 +2269,7 @@ float ad_monster_checkspawn ()
 void ad_monster_start ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_start, 1);
+	const FnFrame frame (fnum::ad_monster_start);
 	const Ent self = game::self ();
 	int t0, t1;
 	// VR_AD_MonsterSetup();
@@ -2431,7 +2431,7 @@ void ad_monster_start ()
 void ad_walkmonster_start_go ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_walkmonster_start_go, 2);
+	const FnFrame frame (fnum::ad_walkmonster_start_go);
 	// void() ad_walkmonster_start_go = { remove(self); return; };
 	I(OFS_PARM0) = G->self.ofs ();
 	QCPP_BUILTIN(497666, 1, 14); // remove
@@ -2441,7 +2441,7 @@ void ad_walkmonster_start_go ()
 void ad_flymonster_start_go ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_flymonster_start_go, 2);
+	const FnFrame frame (fnum::ad_flymonster_start_go);
 	// void() ad_flymonster_start_go = { remove(self); return; };
 	I(OFS_PARM0) = G->self.ofs ();
 	QCPP_BUILTIN(497669, 1, 14); // remove
@@ -2451,7 +2451,7 @@ void ad_flymonster_start_go ()
 void ad_swimmonster_start_go ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_swimmonster_start_go, 2);
+	const FnFrame frame (fnum::ad_swimmonster_start_go);
 	// void() ad_swimmonster_start_go = { remove(self); return; };
 	I(OFS_PARM0) = G->self.ofs ();
 	QCPP_BUILTIN(497672, 1, 14); // remove

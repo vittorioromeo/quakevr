@@ -54,7 +54,7 @@ namespace qc
 int launch_lava_spike (glm::vec3 org, glm::vec3 dir)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::launch_lava_spike, 1);
+	const FnFrame frame (fnum::launch_lava_spike);
 	int newmis;
 	glm::vec3 v0;
 	// newmis = spawn();
@@ -99,7 +99,7 @@ int launch_lava_spike (glm::vec3 org, glm::vec3 dir)
 void W_FireSuperLavaSpikes (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::W_FireSuperLavaSpikes, 10);
+	const FnFrame frame (fnum::W_FireSuperLavaSpikes);
 	const Ent self = game::self ();
 	int newmis;
 	glm::vec3 dir;
@@ -143,7 +143,7 @@ void W_FireSuperLavaSpikes (float xHand)
 void W_FireLavaSpikes (float xHand, float ox)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::W_FireLavaSpikes, 2);
+	const FnFrame frame (fnum::W_FireLavaSpikes);
 	const Ent self = game::self ();
 	float t0;
 	int newmis;
@@ -197,7 +197,7 @@ void W_FireLavaSpikes (float xHand, float ox)
 void lavaspike_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::lavaspike_touch, 3);
+	const FnFrame frame (fnum::lavaspike_touch);
 	int t0;
 	// if(other == self.owner)
 	if (G->other == E(G->self)->owner)
@@ -286,7 +286,7 @@ void lavaspike_touch ()
 void superlavaspike_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::superlavaspike_touch, 3);
+	const FnFrame frame (fnum::superlavaspike_touch);
 	float old_armortype;
 	int t0;
 	// if(other == self.owner)

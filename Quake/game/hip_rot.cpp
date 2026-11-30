@@ -82,7 +82,7 @@ Used as the point of rotation for rotatable objects.
 void info_rotate ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::info_rotate, 6);
+	const FnFrame frame (fnum::info_rotate);
 	const Ent self = game::self ();
 	// self.nextthink = time + 2;
 	self.set (&qfields::nextthink, G->time + 2.0f);
@@ -95,7 +95,7 @@ void info_rotate ()
 void RotateTargets ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::RotateTargets, 2);
+	const FnFrame frame (fnum::RotateTargets);
 	const Ent self = game::self ();
 	int ent;
 	glm::vec3 vx, vy, vz, org, v0;
@@ -106,7 +106,7 @@ void RotateTargets ()
 	// while(ent)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!ent) break;
 		// if(ent.rotate_type == OBJECT_SETORIGIN)
 		if (E(ent)->rotate_type == G->VR_ATT_DAGGER_)
@@ -178,7 +178,7 @@ void RotateTargets ()
 void RotateTargetsFinal ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::RotateTargetsFinal, 4);
+	const FnFrame frame (fnum::RotateTargetsFinal);
 	const Ent self = game::self ();
 	int ent;
 	// ent = find(world, targetname, self.target);
@@ -186,7 +186,7 @@ void RotateTargetsFinal ()
 	// while(ent)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!ent) break;
 		// ent.velocity = '0 0 0';
 		Ent (ent).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
@@ -207,7 +207,7 @@ void RotateTargetsFinal ()
 void SetTargetOrigin ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::SetTargetOrigin, 4);
+	const FnFrame frame (fnum::SetTargetOrigin);
 	const Ent self = game::self ();
 	int ent;
 	glm::vec3 v0;
@@ -216,7 +216,7 @@ void SetTargetOrigin ()
 	// while(ent)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!ent) break;
 		// if(ent.rotate_type == OBJECT_MOVEWALL)
 		if (E(ent)->rotate_type == G->TRUE_)
@@ -243,7 +243,7 @@ void SetTargetOrigin ()
 void LinkRotateTargets ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::LinkRotateTargets, 7);
+	const FnFrame frame (fnum::LinkRotateTargets);
 	const Ent self = game::self ();
 	int ent;
 	glm::vec3 v0;
@@ -254,7 +254,7 @@ void LinkRotateTargets ()
 	// while(ent)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!ent) break;
 		// if(ent.classname == "rotate_object")
 		if (QCPP_SEQ(E(ent)->classname, QSTR(62266, "rotate_object")))
@@ -303,7 +303,7 @@ void LinkRotateTargets ()
 void SetDamageOnTargets (float amount)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::SetDamageOnTargets, 4);
+	const FnFrame frame (fnum::SetDamageOnTargets);
 	const Ent self = game::self ();
 	int ent;
 	// ent = find(world, targetname, self.target);
@@ -311,7 +311,7 @@ void SetDamageOnTargets (float amount)
 	// while(ent)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!ent) break;
 		// if(ent.classname == "trigger_hurt")
 		if (QCPP_SEQ(E(ent)->classname, QSTR(62268, "trigger_hurt")))
@@ -336,7 +336,7 @@ void SetDamageOnTargets (float amount)
 void rotate_entity_think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::rotate_entity_think, 7);
+	const FnFrame frame (fnum::rotate_entity_think);
 	const Ent self = game::self ();
 	float t, t0;
 	// t = time - self.ltime;
@@ -395,7 +395,7 @@ void rotate_entity_think ()
 void rotate_entity_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::rotate_entity_use, 7);
+	const FnFrame frame (fnum::rotate_entity_use);
 	const Ent self = game::self ();
 	// self.frame = 1 - self.frame;
 	self.set (&qfields::frame, 1.0f - self->frame);
@@ -465,7 +465,7 @@ s375742:
 void rotate_entity_firstthink ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::rotate_entity_firstthink, 1);
+	const FnFrame frame (fnum::rotate_entity_firstthink);
 	const Ent self = game::self ();
 	// LinkRotateTargets();
 	qc::LinkRotateTargets();
@@ -512,7 +512,7 @@ If "deathtype" is set with a string, this is the message that will appear when a
 void func_rotate_entity ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::func_rotate_entity, 7);
+	const FnFrame frame (fnum::func_rotate_entity);
 	const Ent self = game::self ();
 	// self.solid    = SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
@@ -562,7 +562,7 @@ void func_rotate_entity ()
 void path_rotate ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::path_rotate, 3);
+	const FnFrame frame (fnum::path_rotate);
 	const Ent self = game::self ();
 	// if(self.noise != NULLSTR)
 	if (QI(QCPP_SNE(self->noise, I(616))))
@@ -583,7 +583,7 @@ void path_rotate ()
 void rotate_train_think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::rotate_train_think, 7);
+	const FnFrame frame (fnum::rotate_train_think);
 	float t, timeelapsed, t0, t1;
 	// t = time - self.ltime;
 	t = G->time - E(G->self)->ltime;
@@ -645,7 +645,7 @@ void rotate_train_think ()
 void rotate_train_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::rotate_train_use, 3);
+	const FnFrame frame (fnum::rotate_train_use);
 	// if(self.think1 != rotate_train_find)
 	if (E(G->self)->think1 != G->rotate_train_find)
 	{
@@ -669,7 +669,7 @@ void rotate_train_use ()
 void rotate_train_wait ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::rotate_train_wait, 6);
+	const FnFrame frame (fnum::rotate_train_wait);
 	const Ent self = game::self ();
 	int t0;
 	// self.state = STATE_WAIT;
@@ -712,7 +712,7 @@ void rotate_train_wait ()
 void rotate_train_stop ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::rotate_train_stop, 6);
+	const FnFrame frame (fnum::rotate_train_stop);
 	const Ent self = game::self ();
 	// self.state = STATE_STOP;
 	self.set (&qfields::state, G->VR_ATT_DAGGER_);
@@ -753,7 +753,7 @@ void rotate_train_stop ()
 void rotate_train_next ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::rotate_train_next, 7);
+	const FnFrame frame (fnum::rotate_train_next);
 	const Ent self = game::self ();
 	float len, traveltime, div;
 	int targ, current, t0;
@@ -974,7 +974,7 @@ void rotate_train_next ()
 void rotate_train_find ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::rotate_train_find, 3);
+	const FnFrame frame (fnum::rotate_train_find);
 	const Ent self = game::self ();
 	int targ;
 	// self.state = STATE_FIND;
@@ -1037,7 +1037,7 @@ void rotate_train_find ()
 void rotate_train ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::rotate_train, 2);
+	const FnFrame frame (fnum::rotate_train);
 	// objerror ("rotate_train entities should be changed to rotate_object with\nfunc_rotate_train controllers\n");
 	I(OFS_PARM0) = QSTR(62272, "rotate_train entities should be changed to rotate_object wit...");
 	QCPP_BUILTIN(376241, 1, 10); // objerror
@@ -1075,7 +1075,7 @@ sounds
 void func_rotate_train ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::func_rotate_train, 2);
+	const FnFrame frame (fnum::func_rotate_train);
 	const Ent self = game::self ();
 	// if(!self.speed)
 	if (!QI(self->speed))
@@ -1168,7 +1168,7 @@ void func_rotate_train ()
 void movewall_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::movewall_touch, 4);
+	const FnFrame frame (fnum::movewall_touch);
 	// if(time < self.owner.attack_finished)
 	if (G->time < E(E(G->self)->owner)->attack_finished)
 	{
@@ -1200,7 +1200,7 @@ void movewall_touch ()
 void movewall_blocked ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::movewall_blocked, 4);
+	const FnFrame frame (fnum::movewall_blocked);
 	int t0;
 	// if(time < self.owner.attack_finished)
 	if (G->time < E(E(G->self)->owner)->attack_finished)
@@ -1247,7 +1247,7 @@ void movewall_blocked ()
 void movewall_think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::movewall_think, 6);
+	const FnFrame frame (fnum::movewall_think);
 	const Ent self = game::self ();
 	// self.ltime = time;
 	self.set (&qfields::ltime, G->time);
@@ -1271,7 +1271,7 @@ NONBLOCKING makes the brush non-solid.  This is useless if VISIBLE is set.
 void func_movewall ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::func_movewall, 8);
+	const FnFrame frame (fnum::func_movewall);
 	const Ent self = game::self ();
 	// self.angles = '0 0 0';
 	self.set (&qfields::angles, glm::vec3(0.0f, 0.0f, 0.0f));
@@ -1321,7 +1321,7 @@ This defines an object to be rotated.  Used as the target of func_rotate_door.
 void rotate_object ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::rotate_object, 9);
+	const FnFrame frame (fnum::rotate_object);
 	const Ent self = game::self ();
 	// self.classname = "rotate_object";
 	self.set (&qfields::classname, game::Str (QSTR(62266, "rotate_object")));
@@ -1342,7 +1342,7 @@ void rotate_object ()
 void rotate_door_think2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::rotate_door_think2, 14);
+	const FnFrame frame (fnum::rotate_door_think2);
 	[[maybe_unused]] float t;
 	// t = time - self.ltime;
 	t = G->time - E(G->self)->ltime;
@@ -1385,7 +1385,7 @@ void rotate_door_think2 ()
 void rotate_door_think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::rotate_door_think, 7);
+	const FnFrame frame (fnum::rotate_door_think);
 	const Ent self = game::self ();
 	float t;
 	// t = time - self.ltime;
@@ -1419,7 +1419,7 @@ void rotate_door_think ()
 void rotate_door_reversedirection ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::rotate_door_reversedirection, 7);
+	const FnFrame frame (fnum::rotate_door_reversedirection);
 	const Ent self = game::self ();
 	float t0;
 	glm::vec3 start, v0;
@@ -1466,7 +1466,7 @@ void rotate_door_reversedirection ()
 void rotate_door_group_reversedirection ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::rotate_door_group_reversedirection, 3);
+	const FnFrame frame (fnum::rotate_door_group_reversedirection);
 	int name;
 	// if(self.group != NULLSTR)
 	if (QI(QCPP_SNE(E(G->self)->group, I(616))))
@@ -1478,7 +1478,7 @@ void rotate_door_group_reversedirection ()
 		// while(self)
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!G->self) goto s376594;
 			// rotate_door_reversedirection();
 			qc::rotate_door_reversedirection();
@@ -1497,7 +1497,7 @@ s376594:
 void rotate_door_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::rotate_door_use, 3);
+	const FnFrame frame (fnum::rotate_door_use);
 	const Ent self = game::self ();
 	glm::vec3 start, v0;
 	// if((self.state != STATE_OPEN) && (self.state != STATE_CLOSED))
@@ -1571,7 +1571,7 @@ once door from closing again when it's blocked.
 void func_rotate_door ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::func_rotate_door, 5);
+	const FnFrame frame (fnum::func_rotate_door);
 	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/doors/airdoor1.wav", "sound/doors/airdoor2.wav", "sound/doors/basesec1.wav", "sound/doors/basesec2.wav") && VR_Has4("sou

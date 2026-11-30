@@ -49,7 +49,7 @@ namespace qc
 void ad_Client_SetEvilFlag ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Client_SetEvilFlag, 3);
+	const FnFrame frame (fnum::ad_Client_SetEvilFlag);
 	// void() ad_Client_SetEvilFlag = { cvar_set("scratch4", "1"); };
 	I(OFS_PARM0) = QSTR(51106, "scratch4");
 	I(OFS_PARM1) = QSTR(54853, "1");
@@ -60,7 +60,7 @@ void ad_Client_SetEvilFlag ()
 void ad_Client_ClearEvilFlag ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Client_ClearEvilFlag, 3);
+	const FnFrame frame (fnum::ad_Client_ClearEvilFlag);
 	// void() ad_Client_ClearEvilFlag = { cvar_set("scratch4", "0"); };
 	I(OFS_PARM0) = QSTR(51106, "scratch4");
 	I(OFS_PARM1) = QSTR(53525, "0");
@@ -71,7 +71,7 @@ void ad_Client_ClearEvilFlag ()
 void ad_Client_SetEvilSkill ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Client_SetEvilSkill, 2);
+	const FnFrame frame (fnum::ad_Client_SetEvilSkill);
 	// void() ad_Client_SetEvilSkill = { VR_AD_SetSkill(ad_SKILL_EVIL); ad_skill = ad_SKILL_EVIL; };
 	F(OFS_PARM0) = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
 	QCPP_CALL(488139, 1, qct::VR_AD_SetSkill);
@@ -82,7 +82,7 @@ void ad_Client_SetEvilSkill ()
 void ad_Client_SyncEvilmode ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Client_SyncEvilmode, 2);
+	const FnFrame frame (fnum::ad_Client_SyncEvilmode);
 	bool t0;
 	// if (cvar("scratch4") > 0) {
 	t0 = QBUILTINF(qb::cvar, QSTR(51106, "scratch4")) > 0.0f;
@@ -102,7 +102,7 @@ void ad_Client_SyncEvilmode ()
 void ad_Client_SyncPrevEvilmode ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Client_SyncPrevEvilmode, 2);
+	const FnFrame frame (fnum::ad_Client_SyncPrevEvilmode);
 	// if (ad_oskill >= ad_SKILL_EVIL) {
 	if (G->ad_oskill >= G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
@@ -122,7 +122,7 @@ void ad_Client_SyncPrevEvilmode ()
 float ad_Client_QueryEvilmode ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Client_QueryEvilmode, 2);
+	const FnFrame frame (fnum::ad_Client_QueryEvilmode);
 	bool t0;
 	// if (cvar("scratch4") > 0 || ad_skill >= ad_SKILL_EVIL) return ad_TRUE;
 	t0 = QBUILTINF(qb::cvar, QSTR(51106, "scratch4")) > 0.0f;
@@ -138,7 +138,7 @@ float ad_Client_QueryEvilmode ()
 float ad_Client_QueryEvilskill ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Client_QueryEvilskill, 2);
+	const FnFrame frame (fnum::ad_Client_QueryEvilskill);
 	// if (ad_skill >= ad_SKILL_EVIL) return ad_TRUE;
 	if (G->ad_skill >= G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
@@ -152,7 +152,7 @@ float ad_Client_QueryEvilskill ()
 void ad_Client_CheckMaxHP (int ad_targ, float ad_hpminimum)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Client_CheckMaxHP, 4);
+	const FnFrame frame (fnum::ad_Client_CheckMaxHP);
 	float t0;
 	// if (ad_targ.health > ad_targ.max_health) ad_targ.health = ad_targ.max_health;
 	if (E(ad_targ)->health > E(ad_targ)->max_health)
@@ -177,7 +177,7 @@ void ad_Client_CheckMaxHP (int ad_targ, float ad_hpminimum)
 void ad_Client_CheckEvilInv (int ad_targ)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Client_CheckEvilInv, 1);
+	const FnFrame frame (fnum::ad_Client_CheckEvilInv);
 	float t0;
 	// if (ad_Client_QueryEvilmode()) {
 	t0 = qc::ad_Client_QueryEvilmode() != 0.0f;
@@ -206,7 +206,7 @@ void ad_Client_CheckEvilInv (int ad_targ)
 void ad_Client_SetupEvilmode ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Client_SetupEvilmode, 2);
+	const FnFrame frame (fnum::ad_Client_SetupEvilmode);
 	const Ent self = game::self ();
 	// dprint("\b[SKILL4]\b EvilMode Enabled!\n");
 	QBUILTIN(qb::dprint, QSTR(67827, "........ EvilMode Enabled!\n"));
@@ -227,7 +227,7 @@ void ad_Client_SetupEvilmode ()
 void ad_Client_ResetEvilmode (float ad_prevskill)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Client_ResetEvilmode, 2);
+	const FnFrame frame (fnum::ad_Client_ResetEvilmode);
 	const Ent self = game::self ();
 	float t0, t1;
 	// dprint("\b[SKILL4]\b EvilMode Disabled!\n");
@@ -325,7 +325,7 @@ void ad_Client_ResetEvilmode (float ad_prevskill)
 void ad_Client_DispEvilmsg ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Client_DispEvilmsg, 1);
+	const FnFrame frame (fnum::ad_Client_DispEvilmsg);
 	float ad_rndmsg;
 	// ad_rndmsg = floor(random()*10);
 	ad_rndmsg = qbi::floor(qbi::random() * 10.0f);

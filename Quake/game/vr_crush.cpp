@@ -37,7 +37,7 @@ namespace qc
 void VR_Crush_Ragdoll (int m, int mover, float xJoint, glm::vec3 xAt, glm::vec3 xDir)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Crush_Ragdoll, 4);
+	const FnFrame frame (fnum::VR_Crush_Ragdoll);
 	float live, ternary, before, t0, t1;
 	glm::vec3 vel;
 	// vr_crush_calls++;

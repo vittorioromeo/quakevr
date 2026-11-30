@@ -37,7 +37,7 @@ namespace qc
 void VR_Status_Soak (int e, float xLevel)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Status_Soak, 2);
+	const FnFrame frame (fnum::VR_Status_Soak);
 	// if(xLevel >= 1)
 	if (xLevel >= 1.0f)
 	{
@@ -53,7 +53,7 @@ void VR_Status_Soak (int e, float xLevel)
 float VR_Status_Wet (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Status_Wet, 4);
+	const FnFrame frame (fnum::VR_Status_Wet);
 	float level, ternary, liquid, ternary_77503, dry, dt, t0;
 	// float level = (e.flags & FL_CLIENT) ? e.waterlevel : VR_Liquid_Level(e);
 	if ((float)((int)E(e)->flags & (int)G->FL_CLIENT_) != 0.0f)
@@ -106,7 +106,7 @@ float VR_Status_Wet (int e)
 float VR_Status (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Status, 4);
+	const FnFrame frame (fnum::VR_Status);
 	float s, t1;
 	int t0;
 	// float s = 0;
@@ -150,7 +150,7 @@ float VR_Status (int e)
 void VR_Status_Ignite (int e, int xBy)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Status_Ignite, 10);
+	const FnFrame frame (fnum::VR_Status_Ignite);
 	glm::vec3 mid;
 	// vector mid = (e.absmin + e.absmax) * 0.5;
 	mid = (E(e)->absmin + E(e)->absmax) * 0.5f;
@@ -163,7 +163,7 @@ void VR_Status_Ignite (int e, int xBy)
 void VR_Status_Douse (int e, int xWhy)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Status_Douse, 3);
+	const FnFrame frame (fnum::VR_Status_Douse);
 	// if(e.burn_fire != world)
 	if (E(e)->burn_fire != G->world)
 	{

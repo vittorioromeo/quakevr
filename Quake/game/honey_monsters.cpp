@@ -42,7 +42,7 @@ namespace qc
 void teleport_glitter ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::teleport_glitter, 3);
+	const FnFrame frame (fnum::teleport_glitter);
 	const Ent self = game::self ();
 	// spawn_tdeath(self.origin, self);
 	qc::spawn_tdeath(self->origin, G->self.ofs ());
@@ -59,7 +59,7 @@ void teleport_glitter ()
 void monster_add_to_counter ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::monster_add_to_counter, 1);
+	const FnFrame frame (fnum::monster_add_to_counter);
 	const Ent self = game::self ();
 	float t0, t1;
 	// if(MG_WorldCampaign() && self.classname == "monster_zombie" && (self.spawnflags & 1)) return;
@@ -107,7 +107,7 @@ s398570:
 void monster_SPAWNFLAG_REMOVE_CORPSE ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::monster_SPAWNFLAG_REMOVE_CORPSE, 2);
+	const FnFrame frame (fnum::monster_SPAWNFLAG_REMOVE_CORPSE);
 	// VR_Head_StopFlies(self); // QVR: a head's flies would loop on where it lay
 	I(OFS_PARM0) = G->self.ofs ();
 	QCPP_CALL(398572, 1, qct::VR_Head_StopFlies);
@@ -120,7 +120,7 @@ void monster_SPAWNFLAG_REMOVE_CORPSE ()
 void monster_check_remove_corpse ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::monster_check_remove_corpse, 1);
+	const FnFrame frame (fnum::monster_check_remove_corpse);
 	const Ent self = game::self ();
 	float t0, t1;
 	int player;
@@ -140,7 +140,7 @@ void monster_check_remove_corpse ()
 	// while (player)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!player) break;
 		// if(canSee(player, self)) {
 		t0 = qc::canSee(player, G->self.ofs ()) != 0.0f;

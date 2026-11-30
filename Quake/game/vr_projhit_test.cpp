@@ -59,7 +59,7 @@ namespace qc
 int VR_ProjTest_Launch (float xKind, glm::vec3 from, glm::vec3 dir)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ProjTest_Launch, 4);
+	const FnFrame frame (fnum::VR_ProjTest_Launch);
 	float speed, t, ternary, ternary_77510, t0;
 	int m;
 	glm::vec3 v0;
@@ -167,7 +167,7 @@ int VR_ProjTest_Launch (float xKind, glm::vec3 from, glm::vec3 dir)
 float VR_ProjTest_Way (int g_, glm::vec3 xAt, float xPart, float xDist, int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ProjTest_Way, 1);
+	const FnFrame frame (fnum::VR_ProjTest_Way);
 	float t1 = F(86936); // (read before written on a path: the VM's slot)
 	float elevation, angle, head, limb;
 	glm::vec3 trial, flight, v0;
@@ -176,13 +176,13 @@ float VR_ProjTest_Way (int g_, glm::vec3 xAt, float xPart, float xDist, int p)
 	elevation = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(elevation < 3.0f)) break;
 		// for(float angle = 0; angle < 16; angle++)
 		angle = 0.0f;
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(angle < 16.0f)) break;
 			// makevectors('0 1 0' * angle * 22.5);
 			QBUILTIN(qb::makevectors, (glm::vec3(0.0f, 1.0f, 0.0f) * angle) * 22.5f);
@@ -241,7 +241,7 @@ float VR_ProjTest_Way (int g_, glm::vec3 xAt, float xPart, float xDist, int p)
 void VR_ProjTest_Report ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ProjTest_Report, 5);
+	const FnFrame frame (fnum::VR_ProjTest_Report);
 	const Ent self = game::self ();
 	float moved, t0;
 	int g_;
@@ -265,7 +265,7 @@ void VR_ProjTest_Report ()
 void VR_ProjTest_Fire ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ProjTest_Fire, 6);
+	const FnFrame frame (fnum::VR_ProjTest_Fire);
 	float part, ternary, ternary_77504, ternary_77508, t0;
 	int report, p, g_;
 	glm::vec3 at, v0;
@@ -353,7 +353,7 @@ void VR_ProjTest_Fire ()
 void AD_ProjHitTest (float, int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::AD_ProjHitTest, 2);
+	const FnFrame frame (fnum::AD_ProjHitTest);
 	float t1 = F(86936); // (read before written on a path: the VM's slot)
 	float kind, scenario, ternary, wait, down, t0;
 	int os, g_, ternary_77507, r;

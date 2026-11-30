@@ -62,7 +62,7 @@ namespace qc
 // vr_botnav_test.qc:21
 void ArraySet_vr_bn_got (float indexs___, float value___)
 {
-	QCPP_ENTERF(25019, 2);
+	QCPP_ENTERF(25019);
 	// float vr_bn_got[2];  // 19: frames to reach him by case (-1 never)
 	if (!(indexs___ < 0.0f))
 	{
@@ -89,7 +89,7 @@ void ArraySet_vr_bn_got (float indexs___, float value___)
 void VR_BN_End ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BN_End, 2);
+	const FnFrame frame (fnum::VR_BN_End);
 	// cvar_set("vr_bot_navmesh", ftos(vr_bn_nav));
 	QBUILTIN(qb::ftos, G->vr_bn_nav);
 	QBUILTIN(qb::cvar_set, QSTR(51623, "vr_bot_navmesh"), F(OFS_RETURN));
@@ -114,7 +114,7 @@ void VR_BN_End ()
 void VR_BN_Reset ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BN_Reset, 4);
+	const FnFrame frame (fnum::VR_BN_Reset);
 	int b, os;
 	// entity b = vr_dmt_bot;
 	b = G->vr_dmt_bot.ofs ();
@@ -164,7 +164,7 @@ void VR_BN_Reset ()
 void VR_BN_Hold (glm::vec3 at)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BN_Hold, 4);
+	const FnFrame frame (fnum::VR_BN_Hold);
 	int h;
 	// entity h = vr_dmt_human;
 	h = G->vr_dmt_human.ofs ();
@@ -181,7 +181,7 @@ void VR_BN_Hold (glm::vec3 at)
 float VR_BN_Noticed ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BN_Noticed, 5);
+	const FnFrame frame (fnum::VR_BN_Noticed);
 	int t1 = I(87638); // (read before written on a path: the VM's slot)
 	int b, h, t0;
 	// entity b = vr_dmt_bot, h = vr_dmt_human;
@@ -209,7 +209,7 @@ float VR_BN_Noticed ()
 // vr_botnav_test.qc:81
 void VR_BN_Door ()
 {
-	QCPP_ENTERF(20428, 4);
+	QCPP_ENTERF(20428);
 	float dz, near_, ternary, t0, t1;
 	[[maybe_unused]] int h;
 	int b, ternary_77507;
@@ -378,7 +378,7 @@ void VR_BN_Door ()
 void VR_BN_Items ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BN_Items, 3);
+	const FnFrame frame (fnum::VR_BN_Items);
 	float d, got, t0;
 	int b, w0, w1, w2, w3, os;
 	// entity b = vr_dmt_bot;
@@ -492,7 +492,7 @@ void VR_BN_Items ()
 void VR_BN_Run (float ask)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BN_Run, 2);
+	const FnFrame frame (fnum::VR_BN_Run);
 	float ok, t0;
 	int os, st;
 	// if(vr_bn_on != ask)
@@ -594,7 +594,7 @@ void VR_BN_Run (float ask)
 void VR_BotNavTest_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BotNavTest_Frame, 2);
+	const FnFrame frame (fnum::VR_BotNavTest_Frame);
 	float ask;
 	// float ask = cvar_hget(cvarh_vr_dm_test);
 	ask = qbi::cvar_hget(G->cvarh_vr_dm_test);

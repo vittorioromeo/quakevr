@@ -57,7 +57,7 @@ namespace qc
 void monster_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::monster_use, 1);
+	const FnFrame frame (fnum::monster_use);
 	const Ent self = game::self ();
 	int t0;
 	// AD_SyncActivator(); // AD support: used by AD's triggers, whose activator is AD's (vr_ad_bridge.qc)
@@ -106,7 +106,7 @@ void monster_use ()
 void monster_death_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::monster_death_use, 4);
+	const FnFrame frame (fnum::monster_death_use);
 	const Ent self = game::self ();
 	float t0;
 	int t1 = I(80749); // (read before written on a path: the VM's slot)
@@ -146,7 +146,7 @@ void monster_death_use ()
 void walkmonster_start_go ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::walkmonster_start_go, 2);
+	const FnFrame frame (fnum::walkmonster_start_go);
 	float t2 = F(80750); // (read before written on a path: the VM's slot)
 	float t0;
 	int t1;
@@ -289,7 +289,7 @@ void walkmonster_start_go ()
 void walkmonster_start ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::walkmonster_start, 2);
+	const FnFrame frame (fnum::walkmonster_start);
 	const Ent self = game::self ();
 	float t0, t1;
 	// if(MG_MonsterPrepare(walkmonster_start_go)) return;
@@ -334,7 +334,7 @@ void walkmonster_start ()
 void flymonster_start_go ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::flymonster_start_go, 2);
+	const FnFrame frame (fnum::flymonster_start_go);
 	float t0;
 	int t1;
 	// if(!self.max_health)
@@ -461,7 +461,7 @@ void flymonster_start_go ()
 void flymonster_start ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::flymonster_start, 2);
+	const FnFrame frame (fnum::flymonster_start);
 	const Ent self = game::self ();
 	float t0, t1;
 	// if(MG_MonsterPrepare(flymonster_start_go)) return;
@@ -508,7 +508,7 @@ void flymonster_start ()
 void swimmonster_start_go ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::swimmonster_start_go, 2);
+	const FnFrame frame (fnum::swimmonster_start_go);
 	float t0;
 	int t1;
 	// if(!self.max_health)
@@ -622,7 +622,7 @@ void swimmonster_start_go ()
 void swimmonster_start ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::swimmonster_start, 2);
+	const FnFrame frame (fnum::swimmonster_start);
 	const Ent self = game::self ();
 	float t0;
 	int t1;

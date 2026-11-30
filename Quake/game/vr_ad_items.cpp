@@ -92,7 +92,7 @@ namespace qc
 void AD_WorldDefaults ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::AD_WorldDefaults, 3);
+	const FnFrame frame (fnum::AD_WorldDefaults);
 	// ad_skill = skill;
 	G->ad_skill = G->skill;
 	// ad_developer = cvar_hget(cvarh_developer);
@@ -124,7 +124,7 @@ void AD_WorldDefaults ()
 void VR_AD_WorldOnDemand ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AD_WorldOnDemand, 1);
+	const FnFrame frame (fnum::VR_AD_WorldOnDemand);
 	// AD_WorldDefaults();
 	QCPP_CALL(619604, 0, qct::AD_WorldDefaults);
 	// precache_sound(ad_SOUND_HEARTBEAT);
@@ -152,7 +152,7 @@ void VR_AD_WorldOnDemand ()
 void item_healthvial ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::item_healthvial, 1);
+	const FnFrame frame (fnum::item_healthvial);
 	const Ent self = game::self ();
 	float t0;
 	int ternary;
@@ -223,7 +223,7 @@ The health vial's old name (Arcane Dimensions).
 void item_healthgem ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::item_healthgem, 1);
+	const FnFrame frame (fnum::item_healthgem);
 	// void() item_healthgem = { item_healthvial(); };
 	QCPP_CALL(619687, 0, qct::item_healthvial);
 }
@@ -232,7 +232,7 @@ void item_healthgem ()
 float VR_AD_ArtifactItems (int xItem)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AD_ArtifactItems, 3);
+	const FnFrame frame (fnum::VR_AD_ArtifactItems);
 	// if(xItem.ad_classtype == ad_CT_ARTSHARP || xItem.ad_classtype == ad_CT_ARTPIERCE)
 	if (E(xItem)->ad_classtype == G->ad_CT_ARTSHARP || E(xItem)->ad_classtype == G->ad_CT_ARTPIERCE)
 	{
@@ -247,7 +247,7 @@ float VR_AD_ArtifactItems (int xItem)
 glm::vec3 AD_SharpSpread (glm::vec3 spread)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::AD_SharpSpread, 3);
+	const FnFrame frame (fnum::AD_SharpSpread);
 	const Ent self = game::self ();
 	// if(!(self.ad_moditems & ad_IT_ARTSHARP))
 	if (!QI((float)((int)self->ad_moditems & (int)G->QVR_VRBITS0_OFFHAND_PRIMARY_)))
@@ -273,7 +273,7 @@ glm::vec3 AD_SharpSpread (glm::vec3 spread)
 void AD_NailPierce (int xBody)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::AD_NailPierce, 5);
+	const FnFrame frame (fnum::AD_NailPierce);
 	float t1 = F(77511); // (read before written on a path: the VM's slot)
 	float steps, t0;
 	int p, nail, n;
@@ -330,7 +330,7 @@ void AD_NailPierce (int xBody)
 	// while(steps < 8)
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(steps < 8.0f)) break;
 		// traceline(at, at + dir * 512, FALSE, self);
 		QBUILTIN(qb::traceline, at, at + (dir * 512.0f), G->cVR_OffHand, G->self);
@@ -400,7 +400,7 @@ void AD_NailPierce (int xBody)
 float AD_ArtifactDamage (int targ, int inflictor, float damage)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::AD_ArtifactDamage, 4);
+	const FnFrame frame (fnum::AD_ArtifactDamage);
 	float t1 = F(86613); // (read before written on a path: the VM's slot)
 	float t0;
 	glm::vec3 dir;
@@ -445,7 +445,7 @@ float AD_ArtifactDamage (int targ, int inflictor, float damage)
 float AD_LavaShieldOn (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::AD_LavaShieldOn, 4);
+	const FnFrame frame (fnum::AD_LavaShieldOn);
 	// return (p.ad_moditems & ad_IT_ARTLAVASHIELD) != 0;
 	return (float)((int)E(p)->ad_moditems & (int)G->SPAWNFLAG_SF_AI_BBOX_CHECK_) != 0.0f;
 }
@@ -454,7 +454,7 @@ float AD_LavaShieldOn (int p)
 float AD_LavaShield (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::AD_LavaShield, 2);
+	const FnFrame frame (fnum::AD_LavaShield);
 	float t0;
 	// if(!AD_LavaShieldOn(p))
 	t0 = qc::AD_LavaShieldOn(p);
@@ -473,7 +473,7 @@ float AD_LavaShield (int p)
 float AD_JumpBoots ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::AD_JumpBoots, 3);
+	const FnFrame frame (fnum::AD_JumpBoots);
 	const Ent self = game::self ();
 	float ternary, ternary_77500, speed, t1;
 	glm::vec3 flat, v0;
@@ -599,7 +599,7 @@ float AD_JumpBoots ()
 float AD_ArtifactFade (int p, int xFinished, int xTime, int xFade, int xMessage)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::AD_ArtifactFade, 3);
+	const FnFrame frame (fnum::AD_ArtifactFade);
 	// if(p.xFinished <= 0)
 	if (QCPP_LOADF(p, xFinished) <= 0.0f)
 	{
@@ -638,7 +638,7 @@ float AD_ArtifactFade (int p, int xFinished, int xTime, int xFade, int xMessage)
 float AD_HudSeconds (float xFinished)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::AD_HudSeconds, 2);
+	const FnFrame frame (fnum::AD_HudSeconds);
 	float ternary, t0;
 	// if(xFinished == -1)
 	if (xFinished == -1.0f)
@@ -661,7 +661,7 @@ float AD_HudSeconds (float xFinished)
 float AD_Burning (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::AD_Burning, 3);
+	const FnFrame frame (fnum::AD_Burning);
 	int t1 = I(86613); // (read before written on a path: the VM's slot)
 	int t0;
 	// return p.burn_fire != world && p.burn_fire.enemy == p && p.burn_fire.burn_end > time;
@@ -682,7 +682,7 @@ float AD_Burning (int p)
 void AD_HudSoonest (float xFinished)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::AD_HudSoonest, 2);
+	const FnFrame frame (fnum::AD_HudSoonest);
 	// if(xFinished > time && (vr_ad_soonest == 0 || xFinished < vr_ad_soonest))
 	if (xFinished > G->time && ((G->vr_ad_soonest == 0.0f) || (xFinished < G->vr_ad_soonest)))
 	{
@@ -696,7 +696,7 @@ void AD_HudSoonest (float xFinished)
 void AD_HudUpdate (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::AD_HudUpdate, 5);
+	const FnFrame frame (fnum::AD_HudUpdate);
 	float m, bits, keys, ternary, ternary_77504, ternary_77505, ternary_77506, ternary_77507, ternary_77508, ternary_77509, burn, ternary_77511, ternary_77512, ternary_77513, ternary_77514, t0, t1;
 	// float m = p.ad_moditems;
 	m = E(p)->ad_moditems;
@@ -910,7 +910,7 @@ void AD_HudUpdate (int p)
 void AD_ArtifactsTick ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::AD_ArtifactsTick, 8);
+	const FnFrame frame (fnum::AD_ArtifactsTick);
 	const Ent self = game::self ();
 	float t0, t1;
 	// vr_ad_soonest = 0;
@@ -1067,7 +1067,7 @@ void AD_ArtifactsTick ()
 float VR_AD_ButtonEnabled (int b)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AD_ButtonEnabled, 3);
+	const FnFrame frame (fnum::VR_AD_ButtonEnabled);
 	float t1 = F(86613); // (read before written on a path: the VM's slot)
 	float t0;
 	// return b.ad_classtype != ad_CT_FUNCBUTTON || !(b.ad_estate & ad_ESTATE_BLOCK);
@@ -1083,7 +1083,7 @@ float VR_AD_ButtonEnabled (int b)
 float VR_AD_ButtonFire ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AD_ButtonFire, 3);
+	const FnFrame frame (fnum::VR_AD_ButtonFire);
 	const Ent self = game::self ();
 	// if(self.ad_classtype != ad_CT_FUNCBUTTON) return FALSE;
 	if (self->ad_classtype != G->ad_CT_FUNCBUTTON)
@@ -1102,7 +1102,7 @@ float VR_AD_ButtonFire ()
 float VR_AD_ButtonTouch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AD_ButtonTouch, 3);
+	const FnFrame frame (fnum::VR_AD_ButtonTouch);
 	const Ent self = game::self ();
 	float t1 = F(86613); // (read before written on a path: the VM's slot)
 	float t0;
@@ -1140,7 +1140,7 @@ float VR_AD_ButtonTouch ()
 void VR_AD_ButtonSpawned ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AD_ButtonSpawned, 7);
+	const FnFrame frame (fnum::VR_AD_ButtonSpawned);
 	const Ent self = game::self ();
 	// self.handtouch = button_handtouch;
 	self.set (&qfields::handtouch, G->button_handtouch);
@@ -1155,7 +1155,7 @@ void VR_AD_ButtonSpawned ()
 void VR_AD_BackpackSetup (int bag)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AD_BackpackSetup, 5);
+	const FnFrame frame (fnum::VR_AD_BackpackSetup);
 	int os, ref;
 	glm::vec3 lo, hi, target, size, scale, v0;
 	// entity os = self;
@@ -1237,7 +1237,7 @@ void VR_AD_BackpackSetup (int bag)
 float VR_AD_BackpackRestore ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AD_BackpackRestore, 3);
+	const FnFrame frame (fnum::VR_AD_BackpackRestore);
 	const Ent self = game::self ();
 	float t1;
 	int t0;
@@ -1270,7 +1270,7 @@ float VR_AD_BackpackRestore ()
 void AD_SpawnLive_Finish ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::AD_SpawnLive_Finish, 1);
+	const FnFrame frame (fnum::AD_SpawnLive_Finish);
 	float n, t0, t1;
 	// VR_AD_LiveBossStart(); // (a scripted boss, the judicator's or the ice golem's: named and woken, vr_ad_monsters.qc)
 	qc::VR_AD_LiveBossStart();
@@ -1279,7 +1279,7 @@ void AD_SpawnLive_Finish ()
 	// while(n < 3) // (a removed one: its think is cleared)
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(n < 3.0f)) break;
 		// if(self.think == ad_item_backpack_setup) { ad_item_backpack_setup(); }
 		if (E(G->self)->think == G->ad_item_backpack_setup)

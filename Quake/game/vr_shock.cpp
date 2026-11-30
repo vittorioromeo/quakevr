@@ -41,7 +41,7 @@ namespace qc
 void VR_Shock_Burns (int t, float n)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Shock_Burns, 2);
+	const FnFrame frame (fnum::VR_Shock_Burns);
 	float t12 = F(83985); // (read before written on a path: the VM's slot)
 	float reach, lying, i, a, t0;
 	glm::vec3 mid, size, at, dir;
@@ -70,7 +70,7 @@ void VR_Shock_Burns (int t, float n)
 	// while(i < n)
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < n)) break;
 		// vector at = mid;
 		at = mid;
@@ -127,7 +127,7 @@ void VR_Shock_Burns (int t, float n)
 void VR_Shock_Crackle (int t)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Shock_Crackle, 2);
+	const FnFrame frame (fnum::VR_Shock_Crackle);
 	float vol;
 	// float vol = cvar_hget(cvarh_vr_shock_sound);
 	vol = qbi::cvar_hget(G->cvarh_vr_shock_sound);
@@ -155,7 +155,7 @@ void VR_Shock_Crackle (int t)
 void VR_Shock_Hit (int t, float xAlive, glm::vec3 xAt, glm::vec3 xDir)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Shock_Hit, 6);
+	const FnFrame frame (fnum::VR_Shock_Hit);
 	float len, t0, t1;
 	// if(!(t.flags & FL_MONSTER) || t.vr_gib || !cvar_hget(cvarh_vr_shock_death) || (t.health > 0 && !cvar_hget(cvarh_vr_shock_living)))
 	t1 = E(t)->vr_gib;
@@ -242,7 +242,7 @@ void VR_Shock_Hit (int t, float xAlive, glm::vec3 xAt, glm::vec3 xDir)
 void VR_Shock_Killed (int t)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Shock_Killed, 3);
+	const FnFrame frame (fnum::VR_Shock_Killed);
 	float t1 = F(83985); // (read before written on a path: the VM's slot)
 	float left, t0;
 	// if(t.vr_shock_until <= time || !(t.flags & FL_MONSTER) || !cvar_hget(cvarh_vr_shock_death))

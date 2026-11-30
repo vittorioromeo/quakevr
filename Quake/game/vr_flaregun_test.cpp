@@ -79,7 +79,7 @@ namespace qc
 // vr_flaregun_test.qc:210
 void ArraySet_vr_flc_x (float indexs___, float value___)
 {
-	QCPP_ENTERF(25204, 2);
+	QCPP_ENTERF(25204);
 	// float vr_flc_x[256], vr_flc_y[256], vr_flc_z[256];
 	if (!(indexs___ < 0.0f))
 	{
@@ -1563,7 +1563,7 @@ void ArraySet_vr_flc_x (float indexs___, float value___)
 // vr_flaregun_test.qc:210
 void ArraySet_vr_flc_y (float indexs___, float value___)
 {
-	QCPP_ENTERF(25205, 2);
+	QCPP_ENTERF(25205);
 	// float vr_flc_x[256], vr_flc_y[256], vr_flc_z[256];
 	if (!(indexs___ < 0.0f))
 	{
@@ -3047,7 +3047,7 @@ void ArraySet_vr_flc_y (float indexs___, float value___)
 // vr_flaregun_test.qc:210
 void ArraySet_vr_flc_z (float indexs___, float value___)
 {
-	QCPP_ENTERF(25206, 2);
+	QCPP_ENTERF(25206);
 	// float vr_flc_x[256], vr_flc_y[256], vr_flc_z[256];
 	if (!(indexs___ < 0.0f))
 	{
@@ -4531,7 +4531,7 @@ void ArraySet_vr_flc_z (float indexs___, float value___)
 // vr_flaregun_test.qc:210
 void ArrayGet_vr_flc_x (float __indexg)
 {
-	QCPP_ENTERF(25207, 2);
+	QCPP_ENTERF(25207);
 	// float vr_flc_x[256], vr_flc_y[256], vr_flc_z[256];
 	if (!(__indexg < 0.0f))
 	{
@@ -5756,7 +5756,7 @@ void ArrayGet_vr_flc_x (float __indexg)
 // vr_flaregun_test.qc:210
 void ArrayGet_vr_flc_y (float __indexg)
 {
-	QCPP_ENTERF(25208, 2);
+	QCPP_ENTERF(25208);
 	// float vr_flc_x[256], vr_flc_y[256], vr_flc_z[256];
 	if (!(__indexg < 0.0f))
 	{
@@ -6981,7 +6981,7 @@ void ArrayGet_vr_flc_y (float __indexg)
 // vr_flaregun_test.qc:210
 void ArrayGet_vr_flc_z (float __indexg)
 {
-	QCPP_ENTERF(25209, 2);
+	QCPP_ENTERF(25209);
 	// float vr_flc_x[256], vr_flc_y[256], vr_flc_z[256];
 	if (!(__indexg < 0.0f))
 	{
@@ -8208,7 +8208,7 @@ void ArrayGet_vr_flc_z (float __indexg)
 void VR_FLT_Check (float ok, int what)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FLT_Check, 2);
+	const FnFrame frame (fnum::VR_FLT_Check);
 	int ternary, ternary_77502;
 	// VR_Test_Count(ok);
 	qc::VR_Test_Count(ok);
@@ -8237,7 +8237,7 @@ void VR_FLT_Check (float ok, int what)
 void VR_FLT_Next ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FLT_Next, 3);
+	const FnFrame frame (fnum::VR_FLT_Next);
 	// void() VR_FLT_Next = { vr_flt_step++; vr_flt_frames = 0; };
 	G->vr_flt_step = G->vr_flt_step + 1.0f;
 	G->vr_flt_frames = 0.0f;
@@ -8247,7 +8247,7 @@ void VR_FLT_Next ()
 void VR_FLT_Trigger (float xOn)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FLT_Trigger, 2);
+	const FnFrame frame (fnum::VR_FLT_Trigger);
 	float ternary;
 	int ternary_77501;
 	// xOn = xOn ? 1 : 0;
@@ -8283,14 +8283,14 @@ void VR_FLT_Trigger (float xOn)
 void VR_FLT_ClearFlares ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FLT_ClearFlares, 4);
+	const FnFrame frame (fnum::VR_FLT_ClearFlares);
 	int f, nx;
 	// entity f = find(world, classname, "vr_flare");
 	f = QBUILTINI(qb::find, G->world, fld::classname, QSTR(58510, "vr_flare"));
 	// while(f)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!f) break;
 		// entity nx = find(f, classname, "vr_flare");
 		nx = QBUILTINI(qb::find, f, fld::classname, QSTR(58510, "vr_flare"));
@@ -8309,7 +8309,7 @@ void VR_FLT_ClearFlares ()
 void VR_FLT_End ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FLT_End, 2);
+	const FnFrame frame (fnum::VR_FLT_End);
 	float t0;
 	// VR_FLT_Trigger(0);
 	qc::VR_FLT_Trigger(0.0f);
@@ -8352,7 +8352,7 @@ void VR_FLT_End ()
 glm::vec3 VR_FLT_Ahead (float xDist)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FLT_Ahead, 4);
+	const FnFrame frame (fnum::VR_FLT_Ahead);
 	float ternary;
 	int p;
 	glm::vec3 at;
@@ -8382,7 +8382,7 @@ glm::vec3 VR_FLT_Ahead (float xDist)
 int VR_FLT_FlareAt (glm::vec3 xAt)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FLT_FlareAt, 5);
+	const FnFrame frame (fnum::VR_FLT_FlareAt);
 	int os, f;
 	glm::vec3 dir, v0;
 	// entity os = self;
@@ -8409,7 +8409,7 @@ int VR_FLT_FlareAt (glm::vec3 xAt)
 void VR_FLT_Give (float req)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FLT_Give, 7);
+	const FnFrame frame (fnum::VR_FLT_Give);
 	int p, os, ternary;
 	// entity p = vr_flt_player;
 	p = G->vr_flt_player.ofs ();
@@ -8483,7 +8483,7 @@ void VR_FLT_Give (float req)
 void VR_FLT_Scene ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FLT_Scene, 3);
+	const FnFrame frame (fnum::VR_FLT_Scene);
 	int p, os, a;
 	glm::vec3 eye, v0;
 	// entity p = vr_flt_player;
@@ -8526,7 +8526,7 @@ void VR_FLT_Scene ()
 void VR_FLC_List (int xWhen)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FLC_List, 7);
+	const FnFrame frame (fnum::VR_FLC_List);
 	float near_, t0, t2;
 	int e, c;
 	glm::vec3 d;
@@ -8539,7 +8539,7 @@ void VR_FLC_List (int xWhen)
 	// while(e)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if(e.weapon == WID_FLAREGUN)
 		if (E(e)->weapon == 30.0f)
@@ -8560,7 +8560,7 @@ void VR_FLC_List (int xWhen)
 			// while(c)
 			for (;;)
 			{
-				frame.loop (1);
+				frame.loop ();
 				if (!c) break;
 				// vector d = c.origin - e.origin;
 				d = E(c)->origin - E(e)->origin;
@@ -8607,7 +8607,7 @@ void VR_FLC_List (int xWhen)
 int VR_FLC_CrateUnder (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FLC_CrateUnder, 3);
+	const FnFrame frame (fnum::VR_FLC_CrateUnder);
 	float t0, t4;
 	int c;
 	glm::vec3 d;
@@ -8616,7 +8616,7 @@ int VR_FLC_CrateUnder (int e)
 	// while(c)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!c) break;
 		// vector d = e.origin - c.origin;
 		d = E(e)->origin - E(c)->origin;
@@ -8659,7 +8659,7 @@ int VR_FLC_CrateUnder (int e)
 void VR_FLC_Tops (float xSettled)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FLC_Tops, 10);
+	const FnFrame frame (fnum::VR_FLC_Tops);
 	float t1 = F(77509); // (read before written on a path: the VM's slot)
 	float i, guns, bars, barrelGuns, off, moved, t0;
 	int e, c;
@@ -8675,7 +8675,7 @@ void VR_FLC_Tops (float xSettled)
 	// while(e && (i < VR_FLC_ITEMS))
 	for (;;)
 	{
-		frame.loop (3);
+		frame.loop ();
 		if (!(QF(e) && (i < G->QVR_VRBITS0_MAINHAND_RELOADING_))) break;
 		// if(e.weapon == WID_FLAREGUN || e.weapon == WID_CROWBAR)
 		t0 = E(e)->weapon == 30.0f;
@@ -8799,7 +8799,7 @@ void VR_FLC_Tops (float xSettled)
 void VR_FLC_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FLC_Frame, 3);
+	const FnFrame frame (fnum::VR_FLC_Frame);
 	float req, first, ok;
 	int ternary, ternary_77503;
 	bool t0;
@@ -8884,7 +8884,7 @@ void VR_FLC_Frame ()
 void VR_FLM_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FLM_Frame, 6);
+	const FnFrame frame (fnum::VR_FLM_Frame);
 	const Ent self = game::self ();
 	float s, off, want, along, across, off1, t0, t1;
 	int p;
@@ -9013,7 +9013,7 @@ void VR_FLM_Frame ()
 void VR_FLT_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FLT_Frame, 4);
+	const FnFrame frame (fnum::VR_FLT_Frame);
 	float t1 = F(77562); // (read before written on a path: the VM's slot)
 	float t2 = F(87829); // (read before written on a path: the VM's slot)
 	float s, best, k, lasted, room, sp, sank, lasted7, ternary_77534, main_, n0, n1, n2, sk1, sk2, draws, dead, t0;
@@ -9368,7 +9368,7 @@ void VR_FLT_Frame ()
 				k = 0.0f;
 				for (;;)
 				{
-					frame.loop (2);
+					frame.loop ();
 					if (!(k < 4.0f)) break;
 					// makevectors('0 1 0' * (p.angles_y + k * 90));
 					t1 = k * 90.0f;
@@ -9722,7 +9722,7 @@ void VR_FLT_Frame ()
 				// while(fl) { if(fl.owner == ag) n0++; fl = find(fl, classname, "vr_flare"); }
 				for (;;)
 				{
-					frame.loop (1);
+					frame.loop ();
 					if (!fl) break;
 					if (E(fl)->owner.ofs () == ag)
 					{
@@ -9741,7 +9741,7 @@ void VR_FLT_Frame ()
 				// while(fl) { if(fl.owner == ag) n1++; fl = find(fl, classname, "vr_flare"); }
 				for (;;)
 				{
-					frame.loop (1);
+					frame.loop ();
 					if (!fl) break;
 					if (E(fl)->owner.ofs () == ag)
 					{
@@ -9760,7 +9760,7 @@ void VR_FLT_Frame ()
 				// while(fl) { if(fl.owner == ag) n2++; fl = find(fl, classname, "vr_flare"); }
 				for (;;)
 				{
-					frame.loop (1);
+					frame.loop ();
 					if (!fl) break;
 					if (E(fl)->owner.ofs () == ag)
 					{
@@ -9789,7 +9789,7 @@ void VR_FLT_Frame ()
 				// while(tw) { if(tw.weapon == WID_FLAREGUN && vlen(tw.origin - ag.origin) < 128) thrown = tw; tw = find(tw, classname, "thrown_weapon"); }
 				for (;;)
 				{
-					frame.loop (1);
+					frame.loop ();
 					if (!tw) break;
 					t0 = E(tw)->weapon == 30.0f;
 					if (QI(t0))
@@ -10009,7 +10009,7 @@ s777039:
 void VR_FlareGun_TestFrame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlareGun_TestFrame, 2);
+	const FnFrame frame (fnum::VR_FlareGun_TestFrame);
 	float req, t0;
 	int ternary, os;
 	// float req = cvar_hget(cvarh_vr_flare_test);

@@ -43,7 +43,7 @@ namespace qc
 void ad_finish_particle ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_finish_particle, 3);
+	const FnFrame frame (fnum::ad_finish_particle);
 	const Ent self = game::self ();
 	// if (self.ad_classtype != ad_CT_PARTICLE) {
 	if (self->ad_classtype != G->GH_HOLD_SPEED_)
@@ -113,7 +113,7 @@ void ad_finish_particle ()
 int ad_fetch_particle ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_fetch_particle, 4);
+	const FnFrame frame (fnum::ad_fetch_particle);
 	int ad_tpart_ret;
 	// ad_tpart_ret = world;  // Default - no particle returned
 	ad_tpart_ret = G->world.ofs ();
@@ -210,7 +210,7 @@ s459637:
 void ad_generate_particlechain ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_generate_particlechain, 8);
+	const FnFrame frame (fnum::ad_generate_particlechain);
 	const Ent self = game::self ();
 	float ad_pcount;
 	int ad_part_prev, ad_part_first;
@@ -234,7 +234,7 @@ void ad_generate_particlechain ()
 		// while (ad_pcount < ad_PARTICLE_BANK) {
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(ad_pcount < G->QVR_VRBITS0_OFFHAND_RELOADING_)) break;
 			// ad_part = spawn();
 			G->ad_part = Ent (QBUILTINI(qb::spawn));
@@ -315,7 +315,7 @@ void ad_generate_particlechain ()
 void ad_setup_particlechain ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_setup_particlechain, 1);
+	const FnFrame frame (fnum::ad_setup_particlechain);
 	// ad_setup_particleprecache();
 	qc::ad_setup_particleprecache();
 	// if (ad_part_control.ad_classtype != ad_CT_PARTICLECONT) {
@@ -350,7 +350,7 @@ void ad_setup_particlechain ()
 void ad_extend_particlechain ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_extend_particlechain, 3);
+	const FnFrame frame (fnum::ad_extend_particlechain);
 	float ad_new_part_max = F(77155); // (read before written on a path: the VM's slot)
 	// if (ad_part_control.ad_classtype != ad_CT_PARTICLECONT) return;
 	if (E(G->ad_part_control)->ad_classtype != G->ad_CG_TEMPENT)
@@ -402,7 +402,7 @@ void ad_extend_particlechain ()
 void ad_setup_particleprecache ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_setup_particleprecache, 2);
+	const FnFrame frame (fnum::ad_setup_particleprecache);
 	// precache_model (ad_PART_TORCH1);   // Embers - Red/Yellow
 	I(OFS_PARM0) = G->ad_PART_TORCH1;
 	QCPP_BUILTIN(459790, 1, 19); // precache_model

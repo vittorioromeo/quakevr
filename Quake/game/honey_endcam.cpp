@@ -58,7 +58,7 @@ namespace qc
 void info_endcam ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::info_endcam, 3);
+	const FnFrame frame (fnum::info_endcam);
 	const Ent self = game::self ();
 	// endcam = self;
 	G->endcam = G->self;
@@ -78,7 +78,7 @@ void info_endcam ()
 void clear_idlescale ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::clear_idlescale, 2);
+	const FnFrame frame (fnum::clear_idlescale);
 	int p;
 	// endcam.pos1_x = cvar_hget(cvarh_v_iyaw_level);
 	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_v_iyaw_level);
@@ -94,7 +94,7 @@ void clear_idlescale ()
 	// while (p != world)
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(p != G->world.ofs ())) break;
 		// stuffcmd(p, "v_iyaw_level 0\nv_iroll_level 0\nv_ipitch_level 0\n");
 		qc::stuffcmd(p, QSTR(62809, "v_iyaw_level 0\nv_iroll_level 0\nv_ipitch_level 0\n"));
@@ -109,14 +109,14 @@ void clear_idlescale ()
 void reset_idlescale ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::reset_idlescale, 4);
+	const FnFrame frame (fnum::reset_idlescale);
 	int p;
 	// p = VR_Player();
 	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// while (p != world)
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(p != G->world.ofs ())) break;
 		// stuffcmd(p, "v_iyaw_level ");
 		qc::stuffcmd(p, QSTR(62810, "v_iyaw_level "));
@@ -143,7 +143,7 @@ void reset_idlescale ()
 void endcam_done ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::endcam_done, 1);
+	const FnFrame frame (fnum::endcam_done);
 	// reset_idlescale();
 	qc::reset_idlescale();
 	// if(!nextmap)
@@ -170,14 +170,14 @@ void endcam_done ()
 void endcam_cutscene ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::endcam_cutscene, 4);
+	const FnFrame frame (fnum::endcam_cutscene);
 	glm::vec3 v0;
 	// other = VR_Player();
 	G->other = Ent (QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player")));
 	// while (other != world)
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(G->other != G->world)) break;
 		// other.view_ofs = '0 0 0';
 		Ent (G->other).set (&qfields::view_ofs, glm::vec3(0.0f, 0.0f, 0.0f));
@@ -216,7 +216,7 @@ void endcam_cutscene ()
 void execute_endcam ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::execute_endcam, 1);
+	const FnFrame frame (fnum::execute_endcam);
 	// clear_idlescale();
 	qc::clear_idlescale();
 	// WriteByte(MSG_ALL, SVC_CDTRACK);
@@ -230,7 +230,7 @@ void execute_endcam ()
 	// while (other != world)
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(G->other != G->world)) break;
 		// other.movetype = MOVETYPE_NOCLIP;
 		Ent (G->other).set (&qfields::movetype, G->FL_CLIENT_);
@@ -253,7 +253,7 @@ void execute_endcam ()
 void endcam_muzak_start ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::endcam_muzak_start, 6);
+	const FnFrame frame (fnum::endcam_muzak_start);
 	// sound(self, CHAN_VOICE, "honey/muzak4.wav", 1, ATTN_NONE);
 	I(OFS_PARM0) = G->self.ofs ();
 	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
@@ -270,7 +270,7 @@ void endcam_muzak_start ()
 void endcam_muzak ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::endcam_muzak, 2);
+	const FnFrame frame (fnum::endcam_muzak);
 	const Ent self = game::self ();
 	// precache_sound("honey/muzak4.wav");
 	QBUILTIN(qb::precache_sound, QSTR(62813, "honey/muzak4.wav"));
@@ -291,7 +291,7 @@ void endcam_muzak ()
 void func_slide_think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::func_slide_think, 7);
+	const FnFrame frame (fnum::func_slide_think);
 	const Ent self = game::self ();
 	glm::vec3 tdest;
 	// tdest = self.origin + self.movedir;
@@ -305,7 +305,7 @@ void func_slide_think ()
 void func_slide_done ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::func_slide_done, 3);
+	const FnFrame frame (fnum::func_slide_done);
 	const Ent self = game::self ();
 	float t0;
 	// if(self.cnt){
@@ -346,7 +346,7 @@ s395042:
 void func_slide ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::func_slide, 7);
+	const FnFrame frame (fnum::func_slide);
 	const Ent self = game::self ();
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
@@ -385,7 +385,7 @@ void func_slide ()
 void func_slide_repeating_think_first ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::func_slide_repeating_think_first, 19);
+	const FnFrame frame (fnum::func_slide_repeating_think_first);
 	const Ent self = game::self ();
 	int t0;
 	// self.pos1 = self.origin;
@@ -416,7 +416,7 @@ void func_slide_repeating_think_first ()
 void func_slide_repeating_think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::func_slide_repeating_think, 3);
+	const FnFrame frame (fnum::func_slide_repeating_think);
 	const Ent self = game::self ();
 	// setorigin(self, self.pos1);
 	QSETV(OFS_PARM1, self->pos1);
@@ -434,7 +434,7 @@ void func_slide_repeating_think ()
 void func_slide_repeating_done ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::func_slide_repeating_done, 3);
+	const FnFrame frame (fnum::func_slide_repeating_done);
 	int oself;
 	// oself = self;
 	oself = G->self.ofs ();
@@ -463,7 +463,7 @@ void func_slide_repeating_done ()
 void func_slide_repeating ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::func_slide_repeating, 10);
+	const FnFrame frame (fnum::func_slide_repeating);
 	const Ent self = game::self ();
 	glm::vec3 org;
 	// self.solid = SOLID_NOT;

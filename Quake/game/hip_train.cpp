@@ -46,7 +46,7 @@ namespace qc
 void HIP_train_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::HIP_train_use, 3);
+	const FnFrame frame (fnum::HIP_train_use);
 	const Ent self = game::self ();
 	// if(self.think != HIP_func_train_find)
 	if (self->think != G->HIP_func_train_find)
@@ -67,7 +67,7 @@ void HIP_train_use ()
 void HIP_train_wait ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::HIP_train_wait, 3);
+	const FnFrame frame (fnum::HIP_train_wait);
 	const Ent self = game::self ();
 	float t0;
 	// if(self.wait)
@@ -100,7 +100,7 @@ void HIP_train_wait ()
 void HIP_train_next ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::HIP_train_next, 5);
+	const FnFrame frame (fnum::HIP_train_next);
 	const Ent self = game::self ();
 	float current;
 	int targ, t0;
@@ -177,7 +177,7 @@ void HIP_train_next ()
 void HIP_func_train_find ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::HIP_func_train_find, 4);
+	const FnFrame frame (fnum::HIP_func_train_find);
 	const Ent self = game::self ();
 	int targ;
 	// targ = find(world, targetname, self.target);
@@ -234,7 +234,7 @@ sounds
 void func_train2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::func_train2, 2);
+	const FnFrame frame (fnum::func_train2);
 	const Ent self = game::self ();
 	// if(!self.speed)
 	if (!QI(self->speed))

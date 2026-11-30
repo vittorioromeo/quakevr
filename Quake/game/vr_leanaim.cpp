@@ -41,7 +41,7 @@ namespace qc
 // vr_leanaim.qc:26
 float VR_Lean_Weight (float i)
 {
-	const FnFrame frame (fnum::VR_Lean_Weight, 2);
+	const FnFrame frame (fnum::VR_Lean_Weight);
 	float ternary;
 	// if(i == 2)
 	if (i == 2.0f)
@@ -69,7 +69,7 @@ float VR_Lean_Weight (float i)
 float VR_Lean_Scan (int m, int t, glm::vec3 eye)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Lean_Scan, 5);
+	const FnFrame frame (fnum::VR_Lean_Scan);
 	float seen, total, bestw, share, i, ternary_77518, w, ternary_77520;
 	glm::vec3 q, ternary, p, v0;
 	// float seen = 0;
@@ -84,7 +84,7 @@ float VR_Lean_Scan (int m, int t, glm::vec3 eye)
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < G->AID_PLASMA_)) break;
 		// vector q = (i > 0 && share == 2) ? playerbodypoint(t, i + 16) : '0 0 0';
 		if ((i > 0.0f) && (share == 2.0f))
@@ -156,7 +156,7 @@ float VR_Lean_Scan (int m, int t, glm::vec3 eye)
 float VR_Lean_Sight (int client, glm::vec3 spot1)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Lean_Sight, 2);
+	const FnFrame frame (fnum::VR_Lean_Sight);
 	const Ent self = game::self ();
 	float t1 = F(77998); // (read before written on a path: the VM's slot)
 	float expo, t0;
@@ -210,7 +210,7 @@ float VR_Lean_Sight (int client, glm::vec3 spot1)
 float VR_Lean_Clear (int targ)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Lean_Clear, 3);
+	const FnFrame frame (fnum::VR_Lean_Clear);
 	const Ent self = game::self ();
 	float t1 = F(77501); // (read before written on a path: the VM's slot)
 	int t0;
@@ -233,7 +233,7 @@ float VR_Lean_Clear (int targ)
 float VR_Lean_Spread (int m)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Lean_Spread, 2);
+	const FnFrame frame (fnum::VR_Lean_Spread);
 	// if(!cvar_hget(cvarh_vr_monster_lean) || time - m.vr_lean_seen > VR_LEAN_GAP)
 	if (!qbi::cvar_hget(G->cvarh_vr_monster_lean) || (G->time - E(m)->vr_lean_seen) > G->TRUE_)
 	{
@@ -250,7 +250,7 @@ float VR_Lean_Spread (int m)
 glm::vec3 VR_Lean_Aim (int m, glm::vec3 dir, float lobbed)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Lean_Aim, 3);
+	const FnFrame frame (fnum::VR_Lean_Aim);
 	float expo, s, len, flat, tf, t9, t10;
 	int t;
 	glm::vec3 eye, to, right, ternary, up, v0, v1;

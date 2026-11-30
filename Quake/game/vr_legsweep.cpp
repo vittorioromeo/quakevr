@@ -39,7 +39,7 @@ namespace qc
 float VR_LegSweep_Down (int m, float xYaw, float xDamage)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_LegSweep_Down, 2);
+	const FnFrame frame (fnum::VR_LegSweep_Down);
 	float staggering, t0, t1;
 	glm::vec3 was;
 	// if(VR_IsDummy(m))

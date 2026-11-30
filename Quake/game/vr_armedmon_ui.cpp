@@ -54,7 +54,7 @@ namespace qc
 float VR_AM_UiCount ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AM_UiCount, 2);
+	const FnFrame frame (fnum::VR_AM_UiCount);
 	float ternary, ternary_77500, t0;
 	// if(cvar_hget(cvarh_vr_agdknight) && cvar_hget(cvarh_vr_agknight) && cvar_hget(cvarh_vr_ad_mounted))
 	t0 = qbi::cvar_hget(G->cvarh_vr_agdknight);
@@ -91,7 +91,7 @@ float VR_AM_UiCount ()
 int VR_AM_UiKindName (float k)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AM_UiKindName, 2);
+	const FnFrame frame (fnum::VR_AM_UiKindName);
 	// string(float k) VR_AM_UiKindName = { VR_AM_Row(k); return vr_am_name; };
 	qc::VR_AM_Row(k);
 	return G->vr_am_name.id ();
@@ -101,7 +101,7 @@ int VR_AM_UiKindName (float k)
 int VR_AM_UiKindSpawn (float k)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AM_UiKindSpawn, 2);
+	const FnFrame frame (fnum::VR_AM_UiKindSpawn);
 	// string(float k) VR_AM_UiKindSpawn = { VR_AM_Row(k); return vr_am_spawnname; };
 	qc::VR_AM_Row(k);
 	return G->vr_am_spawnname.id ();
@@ -111,7 +111,7 @@ int VR_AM_UiKindSpawn (float k)
 int VR_AM_UiKindModel (float k)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AM_UiKindModel, 2);
+	const FnFrame frame (fnum::VR_AM_UiKindModel);
 	// string(float k) VR_AM_UiKindModel = { VR_AM_Row(k); return vr_am_model; };
 	qc::VR_AM_Row(k);
 	return G->vr_am_model.id ();
@@ -121,7 +121,7 @@ int VR_AM_UiKindModel (float k)
 float VR_AM_UiKindFrame (float k)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AM_UiKindFrame, 2);
+	const FnFrame frame (fnum::VR_AM_UiKindFrame);
 	// float(float k) VR_AM_UiKindFrame = { VR_AM_Row(k); return vr_am_f_stand; };
 	qc::VR_AM_Row(k);
 	return G->vr_am_f_stand;
@@ -131,7 +131,7 @@ float VR_AM_UiKindFrame (float k)
 float VR_AM_UiPairs (float w1, float w2)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AM_UiPairs, 2);
+	const FnFrame frame (fnum::VR_AM_UiPairs);
 	float m1, m2, t0, t1;
 	// float m1 = floor(w1 / 4) == VR_AG_CLASS_MELEE;
 	m1 = qbi::floor(w1 / 4.0f) == 1.0f;
@@ -152,7 +152,7 @@ float VR_AM_UiPairs (float w1, float w2)
 float VR_AM_UiWeapon (float k, float code)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AM_UiWeapon, 4);
+	const FnFrame frame (fnum::VR_AM_UiWeapon);
 	float c, ternary, t0, t1;
 	// if(code <= 0 || code == WID_FIST || !VR_AG_Decode(code))
 	t1 = code == 0.0f;
@@ -199,7 +199,7 @@ float VR_AM_UiWeapon (float k, float code)
 int VR_AM_UiWeaponName (float code)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AM_UiWeaponName, 2);
+	const FnFrame frame (fnum::VR_AM_UiWeaponName);
 	// VR_AG_Decode(code);
 	qc::VR_AG_Decode(code);
 	// if(code == VR_AG_CODE_SHADOWAXE) { return "Shadow Axe"; }
@@ -225,7 +225,7 @@ int VR_AM_UiWeaponName (float code)
 int VR_AM_UiProp (int g_, float code)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AM_UiProp, 2);
+	const FnFrame frame (fnum::VR_AM_UiProp);
 	int p, m;
 	// VR_AG_Decode(code);
 	qc::VR_AG_Decode(code);
@@ -265,7 +265,7 @@ int VR_AM_UiProp (int g_, float code)
 float VR_AM_UiGhost (float k, float code, float code2)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AM_UiGhost, 4);
+	const FnFrame frame (fnum::VR_AM_UiGhost);
 	float w1, ternary, w2, ternary_77505, keep, ternary_77510, t0;
 	int g_, p, pl;
 	// vr_am_ui_model1 = "";
@@ -393,7 +393,7 @@ float VR_AM_UiGhost (float k, float code, float code2)
 int VR_AM_UiGhostModel (float hand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AM_UiGhostModel, 2);
+	const FnFrame frame (fnum::VR_AM_UiGhostModel);
 	int ternary;
 	// string(float hand) VR_AM_UiGhostModel = { return hand ? vr_am_ui_model2 : vr_am_ui_model1; };
 	if (hand != 0.0f)
@@ -409,7 +409,7 @@ int VR_AM_UiGhostModel (float hand)
 glm::vec3 VR_AM_UiGhostOrigin (float hand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AM_UiGhostOrigin, 2);
+	const FnFrame frame (fnum::VR_AM_UiGhostOrigin);
 	glm::vec3 ternary;
 	// vector(float hand) VR_AM_UiGhostOrigin = { return hand ? vr_am_ui_org2 : vr_am_ui_org1; };
 	if (hand != 0.0f)
@@ -425,7 +425,7 @@ glm::vec3 VR_AM_UiGhostOrigin (float hand)
 glm::vec3 VR_AM_UiGhostAngles (float hand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AM_UiGhostAngles, 2);
+	const FnFrame frame (fnum::VR_AM_UiGhostAngles);
 	glm::vec3 ternary;
 	// vector(float hand) VR_AM_UiGhostAngles = { return hand ? vr_am_ui_ang2 : vr_am_ui_ang1; };
 	if (hand != 0.0f)

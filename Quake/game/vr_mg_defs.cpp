@@ -47,7 +47,7 @@ namespace qc
 float Dopa_Campaign ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::Dopa_Campaign, 2);
+	const FnFrame frame (fnum::Dopa_Campaign);
 	// float() Dopa_Campaign = { return cvar_hget(cvarh_vr_campaign) == VR_CAMPAIGN_DOPA; };
 	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_campaign);
 	return F(OFS_RETURN) == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
@@ -57,7 +57,7 @@ float Dopa_Campaign ()
 float MG_WorldCampaign ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG_WorldCampaign, 1);
+	const FnFrame frame (fnum::MG_WorldCampaign);
 	// float() MG_WorldCampaign = { return VR_Ruleset() == VR_RULES_MG; }; // (MG's campaigns: their ruleset, vr_rules.cpp)
 	F(OFS_RETURN) = qc::VR_Ruleset();
 	return F(OFS_RETURN) == G->TRUE_;
@@ -66,7 +66,7 @@ float MG_WorldCampaign ()
 // vr_mg_defs.qc:33
 float MG_ExplicitMoveDir ()
 {
-	const FnFrame frame (fnum::MG_ExplicitMoveDir, 1);
+	const FnFrame frame (fnum::MG_ExplicitMoveDir);
 	const Ent self = game::self ();
 	float t0;
 	bool t1;
@@ -84,7 +84,7 @@ float MG_ExplicitMoveDir ()
 float MG_WorldGuard ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG_WorldGuard, 1);
+	const FnFrame frame (fnum::MG_WorldGuard);
 	bool t0;
 	// float() MG_WorldGuard = { if(MG_WorldCampaign()) return TRUE; remove(self); return FALSE; };
 	t0 = qc::MG_WorldCampaign() != 0.0f;
@@ -100,7 +100,7 @@ float MG_WorldGuard ()
 void MG_RegisterFrameTickEntity (int ent)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG_RegisterFrameTickEntity, 3);
+	const FnFrame frame (fnum::MG_RegisterFrameTickEntity);
 	// void(entity ent) MG_RegisterFrameTickEntity = { ent.MG_registered = TRUE; };
 	Ent (ent).set (&qfields::MG_registered, G->TRUE_);
 }
@@ -108,7 +108,7 @@ void MG_RegisterFrameTickEntity (int ent)
 // vr_mg_defs.qc:36
 void MG_RemoveFrameTickEntity (int ent)
 {
-	const FnFrame frame (fnum::MG_RemoveFrameTickEntity, 3);
+	const FnFrame frame (fnum::MG_RemoveFrameTickEntity);
 	// void(entity ent) MG_RemoveFrameTickEntity = { ent.MG_registered = FALSE; };
 	Ent (ent).set (&qfields::MG_registered, 0.0f);
 }
@@ -117,7 +117,7 @@ void MG_RemoveFrameTickEntity (int ent)
 void MG_WorldFrame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG_WorldFrame, 1);
+	const FnFrame frame (fnum::MG_WorldFrame);
 	float t0;
 	int oself, ent;
 	// if(!MG_WorldCampaign()) return;
@@ -142,7 +142,7 @@ void MG_WorldFrame ()
 	// while(ent) {
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!ent) break;
 		// self = ent;
 		G->self = Ent (ent);
@@ -173,7 +173,7 @@ void MG_WorldFrame ()
 // vr_mg_defs.qc:54
 float MG_mod (float value, float modulus)
 {
-	const FnFrame frame (fnum::MG_mod, 2);
+	const FnFrame frame (fnum::MG_mod);
 	float t0;
 	// float(float value, float modulus) MG_mod = { return value - floor(value / modulus) * modulus; };
 	t0 = qbi::floor(value / modulus) * modulus;
@@ -183,7 +183,7 @@ float MG_mod (float value, float modulus)
 // vr_mg_defs.qc:55
 float MG_sin (float degrees)
 {
-	const FnFrame frame (fnum::MG_sin, 2);
+	const FnFrame frame (fnum::MG_sin);
 	// float(float degrees) MG_sin = { return sin(degrees * 0.01745329252); };
 	return qbi::sin(degrees * 0.0174532924f);
 }
@@ -191,7 +191,7 @@ float MG_sin (float degrees)
 // vr_mg_defs.qc:56
 float MG_cos (float degrees)
 {
-	const FnFrame frame (fnum::MG_cos, 2);
+	const FnFrame frame (fnum::MG_cos);
 	// float(float degrees) MG_cos = { return cos(degrees * 0.01745329252); };
 	return qbi::cos(degrees * 0.0174532924f);
 }

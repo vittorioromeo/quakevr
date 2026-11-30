@@ -169,7 +169,7 @@ namespace qc
 void boss_face ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_face, 4);
+	const FnFrame frame (fnum::boss_face);
 	const Ent self = game::self ();
 	float t1 = F(86274); // (read before written on a path: the VM's slot)
 	float selectedGate;
@@ -219,7 +219,7 @@ void boss_face ()
 void boss_rise1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_rise1, 7);
+	const FnFrame frame (fnum::boss_rise1);
 	// void() boss_rise1    =[    $rise1, boss_rise2 ] {
 	QCPP_STATE(0.0f, G->boss_rise2);
 	// sound(self, CHAN_WEAPON, "boss1/out1.wav", 1, ATTN_NORM);
@@ -236,7 +236,7 @@ void boss_rise1 ()
 void boss_rise2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_rise2, 7);
+	const FnFrame frame (fnum::boss_rise2);
 	// void() boss_rise2    =[    $rise2, boss_rise3 ] {
 	QCPP_STATE(1.0f, G->boss_rise3);
 	// sound(self, CHAN_VOICE, "boss1/sight1.wav", 1, ATTN_NORM);
@@ -253,7 +253,7 @@ void boss_rise2 ()
 void boss_rise3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_rise3, 2);
+	const FnFrame frame (fnum::boss_rise3);
 	// void() boss_rise3    =[    $rise3, boss_rise4 ] {};
 	QCPP_STATE(2.0f, G->boss_rise4);
 }
@@ -262,7 +262,7 @@ void boss_rise3 ()
 void boss_rise4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_rise4, 2);
+	const FnFrame frame (fnum::boss_rise4);
 	// void() boss_rise4    =[    $rise4, boss_rise5 ] {};
 	QCPP_STATE(3.0f, G->boss_rise5);
 }
@@ -271,7 +271,7 @@ void boss_rise4 ()
 void boss_rise5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_rise5, 2);
+	const FnFrame frame (fnum::boss_rise5);
 	// void() boss_rise5    =[    $rise5, boss_rise6 ] {};
 	QCPP_STATE(4.0f, G->boss_rise6);
 }
@@ -280,7 +280,7 @@ void boss_rise5 ()
 void boss_rise6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_rise6, 2);
+	const FnFrame frame (fnum::boss_rise6);
 	// void() boss_rise6    =[    $rise6, boss_rise7 ] {};
 	QCPP_STATE(5.0f, G->boss_rise7);
 }
@@ -289,7 +289,7 @@ void boss_rise6 ()
 void boss_rise7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_rise7, 2);
+	const FnFrame frame (fnum::boss_rise7);
 	// void() boss_rise7    =[    $rise7, boss_rise8 ] {};
 	QCPP_STATE(6.0f, G->boss_rise8);
 }
@@ -298,7 +298,7 @@ void boss_rise7 ()
 void boss_rise8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_rise8, 2);
+	const FnFrame frame (fnum::boss_rise8);
 	// void() boss_rise8    =[    $rise8, boss_rise9 ] {};
 	QCPP_STATE(7.0f, G->boss_rise9);
 }
@@ -307,7 +307,7 @@ void boss_rise8 ()
 void boss_rise9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_rise9, 2);
+	const FnFrame frame (fnum::boss_rise9);
 	// void() boss_rise9    =[    $rise9, boss_rise10 ] {};
 	QCPP_STATE(8.0f, G->boss_rise10);
 }
@@ -316,7 +316,7 @@ void boss_rise9 ()
 void boss_rise10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_rise10, 2);
+	const FnFrame frame (fnum::boss_rise10);
 	// void() boss_rise10    =[    $rise10, boss_rise11 ] {};
 	QCPP_STATE(9.0f, G->boss_rise11);
 }
@@ -325,7 +325,7 @@ void boss_rise10 ()
 void boss_rise11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_rise11, 2);
+	const FnFrame frame (fnum::boss_rise11);
 	// void() boss_rise11    =[    $rise11, boss_rise12 ] {};
 	QCPP_STATE(10.0f, G->boss_rise12);
 }
@@ -334,7 +334,7 @@ void boss_rise11 ()
 void boss_rise12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_rise12, 2);
+	const FnFrame frame (fnum::boss_rise12);
 	// void() boss_rise12    =[    $rise12, boss_rise13 ] {};
 	QCPP_STATE(11.0f, G->boss_rise13);
 }
@@ -343,7 +343,7 @@ void boss_rise12 ()
 void boss_rise13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_rise13, 2);
+	const FnFrame frame (fnum::boss_rise13);
 	// void() boss_rise13    =[    $rise13, boss_rise14 ] {};
 	QCPP_STATE(12.0f, G->boss_rise14);
 }
@@ -352,7 +352,7 @@ void boss_rise13 ()
 void boss_rise14 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_rise14, 2);
+	const FnFrame frame (fnum::boss_rise14);
 	// void() boss_rise14    =[    $rise14, boss_rise15 ] {};
 	QCPP_STATE(13.0f, G->boss_rise15);
 }
@@ -361,7 +361,7 @@ void boss_rise14 ()
 void boss_rise15 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_rise15, 2);
+	const FnFrame frame (fnum::boss_rise15);
 	// void() boss_rise15    =[    $rise15, boss_rise16 ] {};
 	QCPP_STATE(14.0f, G->boss_rise16);
 }
@@ -370,7 +370,7 @@ void boss_rise15 ()
 void boss_rise16 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_rise16, 2);
+	const FnFrame frame (fnum::boss_rise16);
 	// void() boss_rise16    =[    $rise16, boss_rise17 ] {};
 	QCPP_STATE(15.0f, G->boss_rise17);
 }
@@ -379,7 +379,7 @@ void boss_rise16 ()
 void boss_rise17 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_rise17, 2);
+	const FnFrame frame (fnum::boss_rise17);
 	// void() boss_rise17    =[    $rise17, boss_missile1 ] {};
 	QCPP_STATE(16.0f, G->boss_missile1);
 }
@@ -388,7 +388,7 @@ void boss_rise17 ()
 void boss_idle1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_idle1, 2);
+	const FnFrame frame (fnum::boss_idle1);
 	// void() boss_idle1    =[    $walk1, boss_idle2 ]
 	QCPP_STATE(17.0f, G->boss_idle2);
 	// };
@@ -398,7 +398,7 @@ void boss_idle1 ()
 void boss_idle2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_idle2, 2);
+	const FnFrame frame (fnum::boss_idle2);
 	// void() boss_idle2    =[    $walk2, boss_idle3 ] {boss_face();};
 	QCPP_STATE(18.0f, G->boss_idle3);
 	QCPP_CALL(354162, 0, qct::boss_face);
@@ -408,7 +408,7 @@ void boss_idle2 ()
 void boss_idle3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_idle3, 2);
+	const FnFrame frame (fnum::boss_idle3);
 	// void() boss_idle3    =[    $walk3, boss_idle4 ] {boss_face();};
 	QCPP_STATE(19.0f, G->boss_idle4);
 	QCPP_CALL(354165, 0, qct::boss_face);
@@ -418,7 +418,7 @@ void boss_idle3 ()
 void boss_idle4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_idle4, 2);
+	const FnFrame frame (fnum::boss_idle4);
 	// void() boss_idle4    =[    $walk4, boss_idle5 ] {boss_face();};
 	QCPP_STATE(20.0f, G->boss_idle5);
 	QCPP_CALL(354168, 0, qct::boss_face);
@@ -428,7 +428,7 @@ void boss_idle4 ()
 void boss_idle5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_idle5, 2);
+	const FnFrame frame (fnum::boss_idle5);
 	// void() boss_idle5    =[    $walk5, boss_idle6 ] {boss_face();};
 	QCPP_STATE(21.0f, G->boss_idle6);
 	QCPP_CALL(354171, 0, qct::boss_face);
@@ -438,7 +438,7 @@ void boss_idle5 ()
 void boss_idle6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_idle6, 2);
+	const FnFrame frame (fnum::boss_idle6);
 	// void() boss_idle6    =[    $walk6, boss_idle7 ] {boss_face();};
 	QCPP_STATE(22.0f, G->boss_idle7);
 	QCPP_CALL(354174, 0, qct::boss_face);
@@ -448,7 +448,7 @@ void boss_idle6 ()
 void boss_idle7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_idle7, 2);
+	const FnFrame frame (fnum::boss_idle7);
 	// void() boss_idle7    =[    $walk7, boss_idle8 ] {boss_face();};
 	QCPP_STATE(23.0f, G->boss_idle8);
 	QCPP_CALL(354177, 0, qct::boss_face);
@@ -458,7 +458,7 @@ void boss_idle7 ()
 void boss_idle8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_idle8, 2);
+	const FnFrame frame (fnum::boss_idle8);
 	// void() boss_idle8    =[    $walk8, boss_idle9 ] {boss_face();};
 	QCPP_STATE(24.0f, G->boss_idle9);
 	QCPP_CALL(354180, 0, qct::boss_face);
@@ -468,7 +468,7 @@ void boss_idle8 ()
 void boss_idle9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_idle9, 2);
+	const FnFrame frame (fnum::boss_idle9);
 	// void() boss_idle9    =[    $walk9, boss_idle10 ] {boss_face();};
 	QCPP_STATE(25.0f, G->boss_idle10);
 	QCPP_CALL(354183, 0, qct::boss_face);
@@ -478,7 +478,7 @@ void boss_idle9 ()
 void boss_idle10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_idle10, 2);
+	const FnFrame frame (fnum::boss_idle10);
 	// void() boss_idle10    =[    $walk10, boss_idle11 ] {boss_face();};
 	QCPP_STATE(26.0f, G->boss_idle11);
 	QCPP_CALL(354186, 0, qct::boss_face);
@@ -488,7 +488,7 @@ void boss_idle10 ()
 void boss_idle11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_idle11, 2);
+	const FnFrame frame (fnum::boss_idle11);
 	// void() boss_idle11    =[    $walk11, boss_idle12 ] {boss_face();};
 	QCPP_STATE(27.0f, G->boss_idle12);
 	QCPP_CALL(354189, 0, qct::boss_face);
@@ -498,7 +498,7 @@ void boss_idle11 ()
 void boss_idle12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_idle12, 2);
+	const FnFrame frame (fnum::boss_idle12);
 	// void() boss_idle12    =[    $walk12, boss_idle13 ] {boss_face();};
 	QCPP_STATE(28.0f, G->boss_idle13);
 	QCPP_CALL(354192, 0, qct::boss_face);
@@ -508,7 +508,7 @@ void boss_idle12 ()
 void boss_idle13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_idle13, 2);
+	const FnFrame frame (fnum::boss_idle13);
 	// void() boss_idle13    =[    $walk13, boss_idle14 ] {boss_face();};
 	QCPP_STATE(29.0f, G->boss_idle14);
 	QCPP_CALL(354195, 0, qct::boss_face);
@@ -518,7 +518,7 @@ void boss_idle13 ()
 void boss_idle14 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_idle14, 2);
+	const FnFrame frame (fnum::boss_idle14);
 	// void() boss_idle14    =[    $walk14, boss_idle15 ] {boss_face();};
 	QCPP_STATE(30.0f, G->boss_idle15);
 	QCPP_CALL(354198, 0, qct::boss_face);
@@ -528,7 +528,7 @@ void boss_idle14 ()
 void boss_idle15 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_idle15, 2);
+	const FnFrame frame (fnum::boss_idle15);
 	// void() boss_idle15    =[    $walk15, boss_idle16 ] {boss_face();};
 	QCPP_STATE(31.0f, G->boss_idle16);
 	QCPP_CALL(354201, 0, qct::boss_face);
@@ -538,7 +538,7 @@ void boss_idle15 ()
 void boss_idle16 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_idle16, 2);
+	const FnFrame frame (fnum::boss_idle16);
 	// void() boss_idle16    =[    $walk16, boss_idle17 ] {boss_face();};
 	QCPP_STATE(32.0f, G->boss_idle17);
 	QCPP_CALL(354204, 0, qct::boss_face);
@@ -548,7 +548,7 @@ void boss_idle16 ()
 void boss_idle17 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_idle17, 2);
+	const FnFrame frame (fnum::boss_idle17);
 	// void() boss_idle17    =[    $walk17, boss_idle18 ] {boss_face();};
 	QCPP_STATE(33.0f, G->boss_idle18);
 	QCPP_CALL(354207, 0, qct::boss_face);
@@ -558,7 +558,7 @@ void boss_idle17 ()
 void boss_idle18 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_idle18, 2);
+	const FnFrame frame (fnum::boss_idle18);
 	// void() boss_idle18    =[    $walk18, boss_idle19 ] {boss_face();};
 	QCPP_STATE(34.0f, G->boss_idle19);
 	QCPP_CALL(354210, 0, qct::boss_face);
@@ -568,7 +568,7 @@ void boss_idle18 ()
 void boss_idle19 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_idle19, 2);
+	const FnFrame frame (fnum::boss_idle19);
 	// void() boss_idle19    =[    $walk19, boss_idle20 ] {boss_face();};
 	QCPP_STATE(35.0f, G->boss_idle20);
 	QCPP_CALL(354213, 0, qct::boss_face);
@@ -578,7 +578,7 @@ void boss_idle19 ()
 void boss_idle20 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_idle20, 2);
+	const FnFrame frame (fnum::boss_idle20);
 	// void() boss_idle20    =[    $walk20, boss_idle21 ] {boss_face();};
 	QCPP_STATE(36.0f, G->boss_idle21);
 	QCPP_CALL(354216, 0, qct::boss_face);
@@ -588,7 +588,7 @@ void boss_idle20 ()
 void boss_idle21 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_idle21, 2);
+	const FnFrame frame (fnum::boss_idle21);
 	// void() boss_idle21    =[    $walk21, boss_idle22 ] {boss_face();};
 	QCPP_STATE(37.0f, G->boss_idle22);
 	QCPP_CALL(354219, 0, qct::boss_face);
@@ -598,7 +598,7 @@ void boss_idle21 ()
 void boss_idle22 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_idle22, 2);
+	const FnFrame frame (fnum::boss_idle22);
 	// void() boss_idle22    =[    $walk22, boss_idle23 ] {boss_face();};
 	QCPP_STATE(38.0f, G->boss_idle23);
 	QCPP_CALL(354222, 0, qct::boss_face);
@@ -608,7 +608,7 @@ void boss_idle22 ()
 void boss_idle23 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_idle23, 2);
+	const FnFrame frame (fnum::boss_idle23);
 	// void() boss_idle23    =[    $walk23, boss_idle24 ] {boss_face();};
 	QCPP_STATE(39.0f, G->boss_idle24);
 	QCPP_CALL(354225, 0, qct::boss_face);
@@ -618,7 +618,7 @@ void boss_idle23 ()
 void boss_idle24 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_idle24, 2);
+	const FnFrame frame (fnum::boss_idle24);
 	// void() boss_idle24    =[    $walk24, boss_idle25 ] {boss_face();};
 	QCPP_STATE(40.0f, G->boss_idle25);
 	QCPP_CALL(354228, 0, qct::boss_face);
@@ -628,7 +628,7 @@ void boss_idle24 ()
 void boss_idle25 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_idle25, 2);
+	const FnFrame frame (fnum::boss_idle25);
 	// void() boss_idle25    =[    $walk25, boss_idle26 ] {boss_face();};
 	QCPP_STATE(41.0f, G->boss_idle26);
 	QCPP_CALL(354231, 0, qct::boss_face);
@@ -638,7 +638,7 @@ void boss_idle25 ()
 void boss_idle26 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_idle26, 2);
+	const FnFrame frame (fnum::boss_idle26);
 	// void() boss_idle26    =[    $walk26, boss_idle27 ] {boss_face();};
 	QCPP_STATE(42.0f, G->boss_idle27);
 	QCPP_CALL(354234, 0, qct::boss_face);
@@ -648,7 +648,7 @@ void boss_idle26 ()
 void boss_idle27 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_idle27, 2);
+	const FnFrame frame (fnum::boss_idle27);
 	// void() boss_idle27    =[    $walk27, boss_idle28 ] {boss_face();};
 	QCPP_STATE(43.0f, G->boss_idle28);
 	QCPP_CALL(354237, 0, qct::boss_face);
@@ -658,7 +658,7 @@ void boss_idle27 ()
 void boss_idle28 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_idle28, 2);
+	const FnFrame frame (fnum::boss_idle28);
 	// void() boss_idle28    =[    $walk28, boss_idle29 ] {boss_face();};
 	QCPP_STATE(44.0f, G->boss_idle29);
 	QCPP_CALL(354240, 0, qct::boss_face);
@@ -668,7 +668,7 @@ void boss_idle28 ()
 void boss_idle29 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_idle29, 2);
+	const FnFrame frame (fnum::boss_idle29);
 	// void() boss_idle29    =[    $walk29, boss_idle30 ] {boss_face();};
 	QCPP_STATE(45.0f, G->boss_idle30);
 	QCPP_CALL(354243, 0, qct::boss_face);
@@ -678,7 +678,7 @@ void boss_idle29 ()
 void boss_idle30 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_idle30, 2);
+	const FnFrame frame (fnum::boss_idle30);
 	// void() boss_idle30    =[    $walk30, boss_idle31 ] {boss_face();};
 	QCPP_STATE(46.0f, G->boss_idle31);
 	QCPP_CALL(354246, 0, qct::boss_face);
@@ -688,7 +688,7 @@ void boss_idle30 ()
 void boss_idle31 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_idle31, 2);
+	const FnFrame frame (fnum::boss_idle31);
 	// void() boss_idle31    =[    $walk31, boss_idle1 ] {boss_face();};
 	QCPP_STATE(47.0f, G->boss_idle1);
 	QCPP_CALL(354249, 0, qct::boss_face);
@@ -698,7 +698,7 @@ void boss_idle31 ()
 void boss_missile1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_missile1, 2);
+	const FnFrame frame (fnum::boss_missile1);
 	// void() boss_missile1    =[    $attack1, boss_missile2 ] {boss_face();};
 	QCPP_STATE(57.0f, G->boss_missile2);
 	QCPP_CALL(354252, 0, qct::boss_face);
@@ -708,7 +708,7 @@ void boss_missile1 ()
 void boss_missile2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_missile2, 2);
+	const FnFrame frame (fnum::boss_missile2);
 	// void() boss_missile2    =[    $attack2, boss_missile3 ] {boss_face();};
 	QCPP_STATE(58.0f, G->boss_missile3);
 	QCPP_CALL(354255, 0, qct::boss_face);
@@ -718,7 +718,7 @@ void boss_missile2 ()
 void boss_missile3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_missile3, 2);
+	const FnFrame frame (fnum::boss_missile3);
 	// void() boss_missile3    =[    $attack3, boss_missile4 ] {boss_face();};
 	QCPP_STATE(59.0f, G->boss_missile4);
 	QCPP_CALL(354258, 0, qct::boss_face);
@@ -728,7 +728,7 @@ void boss_missile3 ()
 void boss_missile4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_missile4, 2);
+	const FnFrame frame (fnum::boss_missile4);
 	// void() boss_missile4    =[    $attack4, boss_missile5 ] {boss_face();};
 	QCPP_STATE(60.0f, G->boss_missile5);
 	QCPP_CALL(354261, 0, qct::boss_face);
@@ -738,7 +738,7 @@ void boss_missile4 ()
 void boss_missile5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_missile5, 2);
+	const FnFrame frame (fnum::boss_missile5);
 	// void() boss_missile5    =[    $attack5, boss_missile6 ] {boss_face();};
 	QCPP_STATE(61.0f, G->boss_missile6);
 	QCPP_CALL(354264, 0, qct::boss_face);
@@ -748,7 +748,7 @@ void boss_missile5 ()
 void boss_missile6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_missile6, 2);
+	const FnFrame frame (fnum::boss_missile6);
 	// void() boss_missile6    =[    $attack6, boss_missile7 ] {boss_face();};
 	QCPP_STATE(62.0f, G->boss_missile7);
 	QCPP_CALL(354267, 0, qct::boss_face);
@@ -758,7 +758,7 @@ void boss_missile6 ()
 void boss_missile7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_missile7, 2);
+	const FnFrame frame (fnum::boss_missile7);
 	// void() boss_missile7    =[    $attack7, boss_missile8 ] {boss_face();};
 	QCPP_STATE(63.0f, G->boss_missile8);
 	QCPP_CALL(354270, 0, qct::boss_face);
@@ -768,7 +768,7 @@ void boss_missile7 ()
 void boss_missile8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_missile8, 2);
+	const FnFrame frame (fnum::boss_missile8);
 	// void() boss_missile8    =[    $attack8, boss_missile9 ] {boss_face();};
 	QCPP_STATE(64.0f, G->boss_missile9);
 	QCPP_CALL(354273, 0, qct::boss_face);
@@ -778,7 +778,7 @@ void boss_missile8 ()
 void boss_missile9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_missile9, 4);
+	const FnFrame frame (fnum::boss_missile9);
 	// void() boss_missile9    =[    $attack9, boss_missile10 ] {boss_missile(0, '100 100 200');};
 	QCPP_STATE(65.0f, G->boss_missile10);
 	F(OFS_PARM0) = 0.0f;
@@ -790,7 +790,7 @@ void boss_missile9 ()
 void boss_missile10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_missile10, 2);
+	const FnFrame frame (fnum::boss_missile10);
 	// void() boss_missile10    =[    $attack10, boss_missile11 ] {boss_face();};
 	QCPP_STATE(66.0f, G->boss_missile11);
 	QCPP_CALL(354281, 0, qct::boss_face);
@@ -800,7 +800,7 @@ void boss_missile10 ()
 void boss_missile11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_missile11, 2);
+	const FnFrame frame (fnum::boss_missile11);
 	// void() boss_missile11    =[    $attack11, boss_missile12 ] {boss_face();};
 	QCPP_STATE(67.0f, G->boss_missile12);
 	QCPP_CALL(354284, 0, qct::boss_face);
@@ -810,7 +810,7 @@ void boss_missile11 ()
 void boss_missile12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_missile12, 2);
+	const FnFrame frame (fnum::boss_missile12);
 	// void() boss_missile12    =[    $attack12, boss_missile13 ] {boss_face();};
 	QCPP_STATE(68.0f, G->boss_missile13);
 	QCPP_CALL(354287, 0, qct::boss_face);
@@ -820,7 +820,7 @@ void boss_missile12 ()
 void boss_missile13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_missile13, 2);
+	const FnFrame frame (fnum::boss_missile13);
 	// void() boss_missile13    =[    $attack13, boss_missile14 ] {boss_face();};
 	QCPP_STATE(69.0f, G->boss_missile14);
 	QCPP_CALL(354290, 0, qct::boss_face);
@@ -830,7 +830,7 @@ void boss_missile13 ()
 void boss_missile14 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_missile14, 2);
+	const FnFrame frame (fnum::boss_missile14);
 	// void() boss_missile14    =[    $attack14, boss_missile15 ] {boss_face();};
 	QCPP_STATE(70.0f, G->boss_missile15);
 	QCPP_CALL(354293, 0, qct::boss_face);
@@ -840,7 +840,7 @@ void boss_missile14 ()
 void boss_missile15 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_missile15, 2);
+	const FnFrame frame (fnum::boss_missile15);
 	// void() boss_missile15    =[    $attack15, boss_missile16 ] {boss_face();};
 	QCPP_STATE(71.0f, G->boss_missile16);
 	QCPP_CALL(354296, 0, qct::boss_face);
@@ -850,7 +850,7 @@ void boss_missile15 ()
 void boss_missile16 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_missile16, 2);
+	const FnFrame frame (fnum::boss_missile16);
 	// void() boss_missile16    =[    $attack16, boss_missile17 ] {boss_face();};
 	QCPP_STATE(72.0f, G->boss_missile17);
 	QCPP_CALL(354299, 0, qct::boss_face);
@@ -860,7 +860,7 @@ void boss_missile16 ()
 void boss_missile17 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_missile17, 2);
+	const FnFrame frame (fnum::boss_missile17);
 	// void() boss_missile17    =[    $attack17, boss_missile18 ] {boss_face();};
 	QCPP_STATE(73.0f, G->boss_missile18);
 	QCPP_CALL(354302, 0, qct::boss_face);
@@ -870,7 +870,7 @@ void boss_missile17 ()
 void boss_missile18 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_missile18, 2);
+	const FnFrame frame (fnum::boss_missile18);
 	// void() boss_missile18    =[    $attack18, boss_missile19 ] {boss_face();};
 	QCPP_STATE(74.0f, G->boss_missile19);
 	QCPP_CALL(354305, 0, qct::boss_face);
@@ -880,7 +880,7 @@ void boss_missile18 ()
 void boss_missile19 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_missile19, 2);
+	const FnFrame frame (fnum::boss_missile19);
 	// void() boss_missile19    =[    $attack19, boss_missile20 ] {boss_face();};
 	QCPP_STATE(75.0f, G->boss_missile20);
 	QCPP_CALL(354308, 0, qct::boss_face);
@@ -890,7 +890,7 @@ void boss_missile19 ()
 void boss_missile20 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_missile20, 4);
+	const FnFrame frame (fnum::boss_missile20);
 	// void() boss_missile20    =[    $attack20, boss_missile21 ] {boss_missile(0, '100 -100 200');};
 	QCPP_STATE(76.0f, G->boss_missile21);
 	F(OFS_PARM0) = 0.0f;
@@ -902,7 +902,7 @@ void boss_missile20 ()
 void boss_missile21 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_missile21, 2);
+	const FnFrame frame (fnum::boss_missile21);
 	// void() boss_missile21    =[    $attack21, boss_missile22 ] {boss_face();};
 	QCPP_STATE(77.0f, G->boss_missile22);
 	QCPP_CALL(354316, 0, qct::boss_face);
@@ -912,7 +912,7 @@ void boss_missile21 ()
 void boss_missile22 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_missile22, 4);
+	const FnFrame frame (fnum::boss_missile22);
 	// void() boss_missile22    =[    $attack22, boss_missile23 ] {boss_missile(1, '100 -100 200');};
 	QCPP_STATE(78.0f, G->boss_missile23);
 	F(OFS_PARM0) = 1.0f;
@@ -924,7 +924,7 @@ void boss_missile22 ()
 void boss_missile23 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_missile23, 2);
+	const FnFrame frame (fnum::boss_missile23);
 	// void() boss_missile23    =[    $attack23, boss_missile1 ] {boss_face();};
 	QCPP_STATE(79.0f, G->boss_missile1);
 	QCPP_CALL(354324, 0, qct::boss_face);
@@ -934,7 +934,7 @@ void boss_missile23 ()
 void boss_shocka1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_shocka1, 2);
+	const FnFrame frame (fnum::boss_shocka1);
 	// void() boss_shocka1 =[    $shocka1, boss_shocka2 ] {};
 	QCPP_STATE(80.0f, G->boss_shocka2);
 }
@@ -943,7 +943,7 @@ void boss_shocka1 ()
 void boss_shocka2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_shocka2, 2);
+	const FnFrame frame (fnum::boss_shocka2);
 	// void() boss_shocka2 =[    $shocka2, boss_shocka3 ] {};
 	QCPP_STATE(81.0f, G->boss_shocka3);
 }
@@ -952,7 +952,7 @@ void boss_shocka2 ()
 void boss_shocka3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_shocka3, 2);
+	const FnFrame frame (fnum::boss_shocka3);
 	// void() boss_shocka3 =[    $shocka3, boss_shocka4 ] {};
 	QCPP_STATE(82.0f, G->boss_shocka4);
 }
@@ -961,7 +961,7 @@ void boss_shocka3 ()
 void boss_shocka4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_shocka4, 2);
+	const FnFrame frame (fnum::boss_shocka4);
 	// void() boss_shocka4 =[    $shocka4, boss_shocka5 ] {};
 	QCPP_STATE(83.0f, G->boss_shocka5);
 }
@@ -970,7 +970,7 @@ void boss_shocka4 ()
 void boss_shocka5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_shocka5, 2);
+	const FnFrame frame (fnum::boss_shocka5);
 	// void() boss_shocka5 =[    $shocka5, boss_shocka6 ] {};
 	QCPP_STATE(84.0f, G->boss_shocka6);
 }
@@ -979,7 +979,7 @@ void boss_shocka5 ()
 void boss_shocka6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_shocka6, 2);
+	const FnFrame frame (fnum::boss_shocka6);
 	// void() boss_shocka6 =[    $shocka6, boss_shocka7 ] {};
 	QCPP_STATE(85.0f, G->boss_shocka7);
 }
@@ -988,7 +988,7 @@ void boss_shocka6 ()
 void boss_shocka7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_shocka7, 2);
+	const FnFrame frame (fnum::boss_shocka7);
 	// void() boss_shocka7 =[    $shocka7, boss_shocka8 ] {};
 	QCPP_STATE(86.0f, G->boss_shocka8);
 }
@@ -997,7 +997,7 @@ void boss_shocka7 ()
 void boss_shocka8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_shocka8, 2);
+	const FnFrame frame (fnum::boss_shocka8);
 	// void() boss_shocka8 =[    $shocka8, boss_shocka9 ] {};
 	QCPP_STATE(87.0f, G->boss_shocka9);
 }
@@ -1006,7 +1006,7 @@ void boss_shocka8 ()
 void boss_shocka9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_shocka9, 2);
+	const FnFrame frame (fnum::boss_shocka9);
 	// void() boss_shocka9 =[    $shocka9, boss_shocka10 ] {};
 	QCPP_STATE(88.0f, G->boss_shocka10);
 }
@@ -1015,7 +1015,7 @@ void boss_shocka9 ()
 void boss_shocka10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_shocka10, 2);
+	const FnFrame frame (fnum::boss_shocka10);
 	// void() boss_shocka10 =[    $shocka10, boss_missile1 ] {};
 	QCPP_STATE(89.0f, G->boss_missile1);
 }
@@ -1024,7 +1024,7 @@ void boss_shocka10 ()
 void boss_shockb1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_shockb1, 2);
+	const FnFrame frame (fnum::boss_shockb1);
 	// void() boss_shockb1 =[    $shockb1, boss_shockb2 ] {};
 	QCPP_STATE(90.0f, G->boss_shockb2);
 }
@@ -1033,7 +1033,7 @@ void boss_shockb1 ()
 void boss_shockb2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_shockb2, 2);
+	const FnFrame frame (fnum::boss_shockb2);
 	// void() boss_shockb2 =[    $shockb2, boss_shockb3 ] {};
 	QCPP_STATE(91.0f, G->boss_shockb3);
 }
@@ -1042,7 +1042,7 @@ void boss_shockb2 ()
 void boss_shockb3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_shockb3, 2);
+	const FnFrame frame (fnum::boss_shockb3);
 	// void() boss_shockb3 =[    $shockb3, boss_shockb4 ] {};
 	QCPP_STATE(92.0f, G->boss_shockb4);
 }
@@ -1051,7 +1051,7 @@ void boss_shockb3 ()
 void boss_shockb4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_shockb4, 2);
+	const FnFrame frame (fnum::boss_shockb4);
 	// void() boss_shockb4 =[    $shockb4, boss_shockb5 ] {};
 	QCPP_STATE(93.0f, G->boss_shockb5);
 }
@@ -1060,7 +1060,7 @@ void boss_shockb4 ()
 void boss_shockb5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_shockb5, 2);
+	const FnFrame frame (fnum::boss_shockb5);
 	// void() boss_shockb5 =[    $shockb5, boss_shockb6 ] {};
 	QCPP_STATE(94.0f, G->boss_shockb6);
 }
@@ -1069,7 +1069,7 @@ void boss_shockb5 ()
 void boss_shockb6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_shockb6, 2);
+	const FnFrame frame (fnum::boss_shockb6);
 	// void() boss_shockb6 =[    $shockb6, boss_shockb7 ] {};
 	QCPP_STATE(95.0f, G->boss_shockb7);
 }
@@ -1078,7 +1078,7 @@ void boss_shockb6 ()
 void boss_shockb7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_shockb7, 2);
+	const FnFrame frame (fnum::boss_shockb7);
 	// void() boss_shockb7 =[    $shockb1, boss_shockb8 ] {};
 	QCPP_STATE(90.0f, G->boss_shockb8);
 }
@@ -1087,7 +1087,7 @@ void boss_shockb7 ()
 void boss_shockb8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_shockb8, 2);
+	const FnFrame frame (fnum::boss_shockb8);
 	// void() boss_shockb8 =[    $shockb2, boss_shockb9 ] {};
 	QCPP_STATE(91.0f, G->boss_shockb9);
 }
@@ -1096,7 +1096,7 @@ void boss_shockb8 ()
 void boss_shockb9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_shockb9, 2);
+	const FnFrame frame (fnum::boss_shockb9);
 	// void() boss_shockb9 =[    $shockb3, boss_shockb10 ] {};
 	QCPP_STATE(92.0f, G->boss_shockb10);
 }
@@ -1105,7 +1105,7 @@ void boss_shockb9 ()
 void boss_shockb10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_shockb10, 2);
+	const FnFrame frame (fnum::boss_shockb10);
 	// void() boss_shockb10 =[    $shockb4, boss_missile1 ] {};
 	QCPP_STATE(93.0f, G->boss_missile1);
 }
@@ -1114,7 +1114,7 @@ void boss_shockb10 ()
 void boss_shockc1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_shockc1, 2);
+	const FnFrame frame (fnum::boss_shockc1);
 	// void() boss_shockc1 =[    $shockc1, boss_shockc2 ] {};
 	QCPP_STATE(96.0f, G->boss_shockc2);
 }
@@ -1123,7 +1123,7 @@ void boss_shockc1 ()
 void boss_shockc2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_shockc2, 2);
+	const FnFrame frame (fnum::boss_shockc2);
 	// void() boss_shockc2 =[    $shockc2, boss_shockc3 ] {};
 	QCPP_STATE(97.0f, G->boss_shockc3);
 }
@@ -1132,7 +1132,7 @@ void boss_shockc2 ()
 void boss_shockc3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_shockc3, 2);
+	const FnFrame frame (fnum::boss_shockc3);
 	// void() boss_shockc3 =[    $shockc3, boss_shockc4 ] {};
 	QCPP_STATE(98.0f, G->boss_shockc4);
 }
@@ -1141,7 +1141,7 @@ void boss_shockc3 ()
 void boss_shockc4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_shockc4, 2);
+	const FnFrame frame (fnum::boss_shockc4);
 	// void() boss_shockc4 =[    $shockc4, boss_shockc5 ] {};
 	QCPP_STATE(99.0f, G->boss_shockc5);
 }
@@ -1150,7 +1150,7 @@ void boss_shockc4 ()
 void boss_shockc5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_shockc5, 2);
+	const FnFrame frame (fnum::boss_shockc5);
 	// void() boss_shockc5 =[    $shockc5, boss_shockc6 ] {};
 	QCPP_STATE(100.0f, G->boss_shockc6);
 }
@@ -1159,7 +1159,7 @@ void boss_shockc5 ()
 void boss_shockc6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_shockc6, 2);
+	const FnFrame frame (fnum::boss_shockc6);
 	// void() boss_shockc6 =[    $shockc6, boss_shockc7 ] {};
 	QCPP_STATE(101.0f, G->boss_shockc7);
 }
@@ -1168,7 +1168,7 @@ void boss_shockc6 ()
 void boss_shockc7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_shockc7, 2);
+	const FnFrame frame (fnum::boss_shockc7);
 	// void() boss_shockc7 =[    $shockc7, boss_shockc8 ] {};
 	QCPP_STATE(102.0f, G->boss_shockc8);
 }
@@ -1177,7 +1177,7 @@ void boss_shockc7 ()
 void boss_shockc8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_shockc8, 2);
+	const FnFrame frame (fnum::boss_shockc8);
 	// void() boss_shockc8 =[    $shockc8, boss_shockc9 ] {};
 	QCPP_STATE(103.0f, G->boss_shockc9);
 }
@@ -1186,7 +1186,7 @@ void boss_shockc8 ()
 void boss_shockc9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_shockc9, 2);
+	const FnFrame frame (fnum::boss_shockc9);
 	// void() boss_shockc9 =[    $shockc9, boss_shockc10 ] {};
 	QCPP_STATE(104.0f, G->boss_shockc10);
 }
@@ -1195,7 +1195,7 @@ void boss_shockc9 ()
 void boss_shockc10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_shockc10, 2);
+	const FnFrame frame (fnum::boss_shockc10);
 	// void() boss_shockc10 =[    $shockc10, boss_death1 ] {};
 	QCPP_STATE(105.0f, G->boss_death1);
 }
@@ -1204,7 +1204,7 @@ void boss_shockc10 ()
 void boss_death1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_death1, 7);
+	const FnFrame frame (fnum::boss_death1);
 	// void() boss_death1 = [$death1, boss_death2] {
 	QCPP_STATE(48.0f, G->boss_death2);
 	// sound(self, CHAN_VOICE, "boss1/death.wav", 1, ATTN_NORM);
@@ -1221,7 +1221,7 @@ void boss_death1 ()
 void boss_death2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_death2, 2);
+	const FnFrame frame (fnum::boss_death2);
 	// void() boss_death2 = [$death2, boss_death3] {};
 	QCPP_STATE(49.0f, G->boss_death3);
 }
@@ -1230,7 +1230,7 @@ void boss_death2 ()
 void boss_death3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_death3, 2);
+	const FnFrame frame (fnum::boss_death3);
 	// void() boss_death3 = [$death3, boss_death4] {};
 	QCPP_STATE(50.0f, G->boss_death4);
 }
@@ -1239,7 +1239,7 @@ void boss_death3 ()
 void boss_death4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_death4, 2);
+	const FnFrame frame (fnum::boss_death4);
 	// void() boss_death4 = [$death4, boss_death5] {};
 	QCPP_STATE(51.0f, G->boss_death5);
 }
@@ -1248,7 +1248,7 @@ void boss_death4 ()
 void boss_death5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_death5, 2);
+	const FnFrame frame (fnum::boss_death5);
 	// void() boss_death5 = [$death5, boss_death6] {};
 	QCPP_STATE(52.0f, G->boss_death6);
 }
@@ -1257,7 +1257,7 @@ void boss_death5 ()
 void boss_death6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_death6, 2);
+	const FnFrame frame (fnum::boss_death6);
 	// void() boss_death6 = [$death6, boss_death7] {};
 	QCPP_STATE(53.0f, G->boss_death7);
 }
@@ -1266,7 +1266,7 @@ void boss_death6 ()
 void boss_death7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_death7, 2);
+	const FnFrame frame (fnum::boss_death7);
 	// void() boss_death7 = [$death7, boss_death8] {};
 	QCPP_STATE(54.0f, G->boss_death8);
 }
@@ -1275,7 +1275,7 @@ void boss_death7 ()
 void boss_death8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_death8, 2);
+	const FnFrame frame (fnum::boss_death8);
 	// void() boss_death8 = [$death8, boss_death9] {};
 	QCPP_STATE(55.0f, G->boss_death9);
 }
@@ -1284,7 +1284,7 @@ void boss_death8 ()
 void boss_death9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_death9, 7);
+	const FnFrame frame (fnum::boss_death9);
 	const Ent self = game::self ();
 	// void() boss_death9 = [$death9, boss_death10]
 	QCPP_STATE(56.0f, G->boss_death10);
@@ -1314,7 +1314,7 @@ void boss_death9 ()
 void boss_death10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_death10, 5);
+	const FnFrame frame (fnum::boss_death10);
 	// void() boss_death10 = [$death9, boss_death10]
 	QCPP_STATE(56.0f, G->boss_death10);
 	// killed_monsters = killed_monsters + 1;
@@ -1335,7 +1335,7 @@ void boss_death10 ()
 void boss_missile (float r, glm::vec3 p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_missile, 2);
+	const FnFrame frame (fnum::boss_missile);
 	const Ent self = game::self ();
 	float t, vel, t0, t2;
 	int newmis;
@@ -1446,7 +1446,7 @@ void boss_missile (float r, glm::vec3 p)
 void boss_awake ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_awake, 9);
+	const FnFrame frame (fnum::boss_awake);
 	const Ent self = game::self ();
 	// self.solid = SOLID_SLIDEBOX;
 	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
@@ -1491,7 +1491,7 @@ void boss_awake ()
 void monster_boss ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::monster_boss, 1);
+	const FnFrame frame (fnum::monster_boss);
 	const Ent self = game::self ();
 	float t0;
 	// if(VR_SF_SpawnInhibited()) return;
@@ -1537,7 +1537,7 @@ void monster_boss ()
 void lightning_fire ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::lightning_fire, 2);
+	const FnFrame frame (fnum::lightning_fire);
 	glm::vec3 p1, p2, v0;
 	// if(time >= lightning_end)
 	if (G->time >= G->lightning_end)
@@ -1587,7 +1587,7 @@ void lightning_fire ()
 void lightning_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::lightning_use, 3);
+	const FnFrame frame (fnum::lightning_use);
 	float t0, t1;
 	// if(lightning_end >= time + 1)
 	if (G->lightning_end >= (G->time + 1.0f))
@@ -1691,7 +1691,7 @@ Just for boss level.
 void event_lightning ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::event_lightning, 3);
+	const FnFrame frame (fnum::event_lightning);
 	const Ent self = game::self ();
 	// self.use = lightning_use;
 	self.set (&qfields::use, G->lightning_use);

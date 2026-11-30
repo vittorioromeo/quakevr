@@ -45,7 +45,7 @@ namespace qc
 // qcconv_test.qc:11
 float qcconv_bench_id (float x)
 {
-	const FnFrame frame (fnum::qcconv_bench_id, 1);
+	const FnFrame frame (fnum::qcconv_bench_id);
 	// return x;
 	return x;
 }
@@ -54,7 +54,7 @@ float qcconv_bench_id (float x)
 float qcconv_bench_empty (float n)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::qcconv_bench_empty, 2);
+	const FnFrame frame (fnum::qcconv_bench_empty);
 	float i, x;
 	// local float i = 0, x = 1;
 	i = 0.0f;
@@ -62,7 +62,7 @@ float qcconv_bench_empty (float n)
 	// while(i < n)
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < n)) break;
 		// x = x + 1;
 		x = x + 1.0f;
@@ -80,7 +80,7 @@ float qcconv_bench_empty (float n)
 float qcconv_bench_builtin (float n)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::qcconv_bench_builtin, 2);
+	const FnFrame frame (fnum::qcconv_bench_builtin);
 	float i, x;
 	// local float i = 0, x = 1;
 	i = 0.0f;
@@ -88,7 +88,7 @@ float qcconv_bench_builtin (float n)
 	// while(i < n)
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < n)) break;
 		// x = fabs(x) + 1;
 		x = qbi::fabs(x) + 1.0f;
@@ -106,7 +106,7 @@ float qcconv_bench_builtin (float n)
 float qcconv_bench_vbuiltin (float n)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::qcconv_bench_vbuiltin, 3);
+	const FnFrame frame (fnum::qcconv_bench_vbuiltin);
 	float i, x;
 	glm::vec3 v;
 	// local float i = 0, x = 1;
@@ -117,7 +117,7 @@ float qcconv_bench_vbuiltin (float n)
 	// while(i < n)
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < n)) break;
 		// x = vlen(v) + 1;
 		x = qbi::vlen(v) + 1.0f;
@@ -135,7 +135,7 @@ float qcconv_bench_vbuiltin (float n)
 float qcconv_bench_qccall (float n)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::qcconv_bench_qccall, 2);
+	const FnFrame frame (fnum::qcconv_bench_qccall);
 	float i, x;
 	// local float i = 0, x = 1;
 	i = 0.0f;
@@ -143,7 +143,7 @@ float qcconv_bench_qccall (float n)
 	// while(i < n)
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < n)) break;
 		// x = qcconv_bench_id(x) + 1;
 		x = qc::qcconv_bench_id(x) + 1.0f;
@@ -161,7 +161,7 @@ float qcconv_bench_qccall (float n)
 float qcconv_bench_field (float n)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::qcconv_bench_field, 2);
+	const FnFrame frame (fnum::qcconv_bench_field);
 	float i, x;
 	// local float i = 0, x = 1;
 	i = 0.0f;
@@ -169,7 +169,7 @@ float qcconv_bench_field (float n)
 	// while(i < n)
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < n)) break;
 		// x = world.frags + 1;
 		x = E(G->world)->frags + 1.0f;
@@ -186,7 +186,7 @@ float qcconv_bench_field (float n)
 // qcconv_test.qc:83
 float qcconv_bench_add2 (float a, float b)
 {
-	const FnFrame frame (fnum::qcconv_bench_add2, 2);
+	const FnFrame frame (fnum::qcconv_bench_add2);
 	// return a + b;
 	return a + b;
 }
@@ -194,7 +194,7 @@ float qcconv_bench_add2 (float a, float b)
 // qcconv_test.qc:88
 float qcconv_bench_add3 (float a, float b, float c)
 {
-	const FnFrame frame (fnum::qcconv_bench_add3, 4);
+	const FnFrame frame (fnum::qcconv_bench_add3);
 	// if(a > b && b > c)
 	if ((a > b) && (b > c))
 	{
@@ -209,7 +209,7 @@ float qcconv_bench_add3 (float a, float b, float c)
 float qcconv_fuse_check (float n)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::qcconv_fuse_check, 4);
+	const FnFrame frame (fnum::qcconv_fuse_check);
 	float i, h, x, y, t1;
 	int e, t0;
 	glm::vec3 v;
@@ -231,7 +231,7 @@ float qcconv_fuse_check (float n)
 	// while(i < n)
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < n)) break;
 		// x = i * 0.5;
 		x = i * 0.5f;
@@ -347,7 +347,7 @@ float qcconv_fuse_check (float n)
 void qcconv_bench_keep ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::qcconv_bench_keep, 9);
+	const FnFrame frame (fnum::qcconv_bench_keep);
 	int f;
 	// f = qcconv_bench_empty;
 	f = G->qcconv_bench_empty.num ();

@@ -78,7 +78,7 @@ namespace qc
 void cu_teleport_flash ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_teleport_flash, 1);
+	const FnFrame frame (fnum::cu_teleport_flash);
 	const Ent self = game::self ();
 	float cu_v;
 	int cu_snd;
@@ -133,7 +133,7 @@ void cu_teleport_flash ()
 void cu_teleport_flasher ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_teleport_flasher, 1);
+	const FnFrame frame (fnum::cu_teleport_flasher);
 	// cu_teleport_flash();
 	QCPP_CALL(803440, 0, qct::cu_teleport_flash);
 	// remove(self);
@@ -146,7 +146,7 @@ void cu_teleport_flasher ()
 void cu_teleport_flash_delay (float cu_d)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_teleport_flash_delay, 2);
+	const FnFrame frame (fnum::cu_teleport_flash_delay);
 	const Ent self = game::self ();
 	int cu_flash;
 	// if (cu_d)
@@ -172,7 +172,7 @@ void cu_teleport_flash_delay (float cu_d)
 void cu_teleport_enter_limbo (int cu_client, int cu_dst, float cu_tfog, float cu_nofwd)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_teleport_enter_limbo, 2);
+	const FnFrame frame (fnum::cu_teleport_enter_limbo);
 	// cu_ClearItemEffects(cu_client); // remove powerups to clear glows/tints
 	qc::cu_ClearItemEffects(cu_client);
 	// cu_TintScreen(cu_client, 255);
@@ -209,7 +209,7 @@ void cu_teleport_enter_limbo (int cu_client, int cu_dst, float cu_tfog, float cu
 void cu_teleport_exit_limbo (int cu_client)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_teleport_exit_limbo, 3);
+	const FnFrame frame (fnum::cu_teleport_exit_limbo);
 	const Ent self = game::self ();
 	int t0;
 	// cu_TintScreen(cu_client, 0);
@@ -254,7 +254,7 @@ void cu_teleport_exit_limbo (int cu_client)
 void cu_teleport_limbo_think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_teleport_limbo_think, 3);
+	const FnFrame frame (fnum::cu_teleport_limbo_think);
 	float t0, t1;
 	// if (time >= self.cu_attack_finished)
 	if (G->time >= E(G->self)->cu_attack_finished)
@@ -290,7 +290,7 @@ void cu_teleport_limbo_think ()
 float cu_teleport_check_for_client (int cu_spot)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_teleport_check_for_client, 2);
+	const FnFrame frame (fnum::cu_teleport_check_for_client);
 	float cu_cl, t0;
 	int t1 = I(87872); // (read before written on a path: the VM's slot)
 	int cu_pl;
@@ -301,7 +301,7 @@ float cu_teleport_check_for_client (int cu_spot)
 	// while (cu_cl < cu_clients)
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(cu_cl < G->cu_clients)) break;
 		// cu_pl = find(cu_pl, classname, "player");
 		cu_pl = QBUILTINI(qb::find, cu_pl, fld::classname, QSTR(53483, "player"));
@@ -339,7 +339,7 @@ float cu_teleport_check_for_client (int cu_spot)
 	cu_pl = G->world.ofs ();
 	// cu_pl = find(cu_pl, classname, "teledeath");
 s803602:
-	frame.loop (4);
+	frame.loop ();
 	cu_pl = QBUILTINI(qb::find, cu_pl, fld::classname, QSTR(56628, "teledeath"));
 	// if (cu_pl)
 	if (cu_pl)
@@ -366,7 +366,7 @@ s803602:
 void cu_teleport (int cu_traveler, int cu_dst, float cu_tfog, float cu_nofwd)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_teleport, 3);
+	const FnFrame frame (fnum::cu_teleport);
 	float t2 = F(87872); // (read before written on a path: the VM's slot)
 	float cu_flash, t1;
 	int cu_t;
@@ -584,7 +584,7 @@ s803660:
 void cu_tpush_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_tpush_touch, 1);
+	const FnFrame frame (fnum::cu_tpush_touch);
 	const Ent self = game::self ();
 	float t0;
 	// if (!cu_CheckValidTouch()) return; // don't telepush monsters
@@ -624,7 +624,7 @@ void cu_tpush_touch ()
 void cu_spawn_tpush (int cu_spot, int cu_pusher)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_spawn_tpush, 1);
+	const FnFrame frame (fnum::cu_spawn_tpush);
 	int cu_p;
 	glm::vec3 cu_dir;
 	// cu_p = spawn();
@@ -672,7 +672,7 @@ void cu_spawn_tpush (int cu_spot, int cu_pusher)
 void cu_tdeath_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_tdeath_touch, 3);
+	const FnFrame frame (fnum::cu_tdeath_touch);
 	int t0;
 	// if (other == self.owner)
 	if (G->other == E(G->self)->owner)
@@ -723,7 +723,7 @@ void cu_tdeath_touch ()
 int cu_spawn_tdeath (glm::vec3 cu_org, int cu_death_owner)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_spawn_tdeath, 1);
+	const FnFrame frame (fnum::cu_spawn_tdeath);
 	int cu_death;
 	// cu_death = spawn();
 	cu_death = QBUILTINI(qb::spawn);
@@ -757,7 +757,7 @@ int cu_spawn_tdeath (glm::vec3 cu_org, int cu_death_owner)
 void cu_teleport_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_teleport_touch, 4);
+	const FnFrame frame (fnum::cu_teleport_touch);
 	float t1 = F(87872); // (read before written on a path: the VM's slot)
 	float t0;
 	int cu_t;
@@ -869,7 +869,7 @@ Keys:
 void cu_info_teleport_destination ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_info_teleport_destination, 1);
+	const FnFrame frame (fnum::cu_info_teleport_destination);
 	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
@@ -903,7 +903,7 @@ void cu_info_teleport_destination ()
 float cu_teleport_target_acton (int cu_fld)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_teleport_target_acton, 3);
+	const FnFrame frame (fnum::cu_teleport_target_acton);
 	float cu_did;
 	int cu_t, t0;
 	// if (self.cu_fld == cu_string_null)
@@ -919,7 +919,7 @@ float cu_teleport_target_acton (int cu_fld)
 	// while (cu_t)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!cu_t) break;
 		// if (cu_teleport_target_check(cu_t))
 		t0 = QI(qc::cu_teleport_target_check(cu_t) != 0.0f);
@@ -944,7 +944,7 @@ float cu_teleport_target_acton (int cu_fld)
 float cu_teleport_target_check (int cu_e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_teleport_target_check, 4);
+	const FnFrame frame (fnum::cu_teleport_target_check);
 	const Ent self = game::self ();
 	float t1 = F(87872); // (read before written on a path: the VM's slot)
 	float t2 = F(87873); // (read before written on a path: the VM's slot)
@@ -1000,7 +1000,7 @@ float cu_teleport_target_check (int cu_e)
 void cu_teleport_target_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_teleport_target_use, 4);
+	const FnFrame frame (fnum::cu_teleport_target_use);
 	float t0;
 	// if (self.cu_customflags & cu_CFL_LOCKED)
 	if ((float)((int)E(G->self)->cu_customflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
@@ -1109,7 +1109,7 @@ Keys:
 void cu_info_teleport_target ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_info_teleport_target, 1);
+	const FnFrame frame (fnum::cu_info_teleport_target);
 	const Ent self = game::self ();
 	float t1 = F(87872); // (read before written on a path: the VM's slot)
 	float t0;
@@ -1177,7 +1177,7 @@ void cu_info_teleport_target ()
 void cu_teleport_hum ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_teleport_hum, 3);
+	const FnFrame frame (fnum::cu_teleport_hum);
 	const Ent self = game::self ();
 	glm::vec3 cu_o;
 	// if (self.origin != '0 0 0')
@@ -1201,7 +1201,7 @@ void cu_teleport_hum ()
 void cu_teleport_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_teleport_use, 7);
+	const FnFrame frame (fnum::cu_teleport_use);
 	const Ent self = game::self ();
 	// self.nextthink = time + 0.2;
 	self.set (&qfields::nextthink, G->time + 0.200000003f);
@@ -1216,7 +1216,7 @@ void cu_teleport_use ()
 void cu_teleport_reactivate ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_teleport_reactivate, 1);
+	const FnFrame frame (fnum::cu_teleport_reactivate);
 	const Ent self = game::self ();
 	float t0, t1;
 	// cu_trigger_reactivate();
@@ -1242,7 +1242,7 @@ void cu_teleport_reactivate ()
 void cu_trigger_teleport_setup ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_trigger_teleport_setup, 5);
+	const FnFrame frame (fnum::cu_trigger_teleport_setup);
 	const Ent self = game::self ();
 	// self.touch = cu_teleport_touch;
 	self.set (&qfields::touch, G->cu_teleport_touch);
@@ -1295,7 +1295,7 @@ Keys:
 void cu_trigger_teleport ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_trigger_teleport, 1);
+	const FnFrame frame (fnum::cu_trigger_teleport);
 	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
@@ -1339,7 +1339,7 @@ Keys:
 void cu_trigger_teleport_box ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_trigger_teleport_box, 1);
+	const FnFrame frame (fnum::cu_trigger_teleport_box);
 	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;

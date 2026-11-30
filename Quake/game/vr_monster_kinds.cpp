@@ -42,7 +42,7 @@ namespace qc
 // vr_monster_kinds.qc:39
 void ArrayGet_VR_MONSTER_KINDS (float __indexg)
 {
-	QCPP_ENTERF(24844, 2);
+	QCPP_ENTERF(24844);
 	// {
 	if (!(__indexg < 0.0f))
 	{
@@ -4433,13 +4433,13 @@ void ArrayGet_VR_MONSTER_KINDS (float __indexg)
 float VR_MonsterKind_Row (int xCls)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MonsterKind_Row, 1);
+	const FnFrame frame (fnum::VR_MonsterKind_Row);
 	float i, ternary, t0;
 	// for(float i = 0; i < VR_MONSTER_KINDS_N; i++)
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < 129.0f)) break;
 		// if(VR_MONSTER_KINDS[i].cls == xCls) { return VR_MONSTER_KINDS[i].tier > 0 ? i : -1; }
 		t0 = QCPP_SEQ((qc::ArrayGet_VR_MONSTER_KINDS(i * 7.0f), I(OFS_RETURN)), xCls);
@@ -4465,7 +4465,7 @@ float VR_MonsterKind_Row (int xCls)
 float VR_MonsterKind_DataHere (float xRow)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MonsterKind_DataHere, 3);
+	const FnFrame frame (fnum::VR_MonsterKind_DataHere);
 	// return VR_Has(VR_MONSTER_KINDS[xRow].probe);
 	return qc::VR_Has(QI((qc::ArrayGet_VR_MONSTER_KINDS((xRow * 7.0f) + 6.0f), F(OFS_RETURN))));
 }
@@ -4474,7 +4474,7 @@ float VR_MonsterKind_DataHere (float xRow)
 float VR_MonsterKinds_Helper (int xName)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MonsterKinds_Helper, 2);
+	const FnFrame frame (fnum::VR_MonsterKinds_Helper);
 	float n, t0;
 	// float n = strlen(xName);
 	n = QBUILTINF(qb::strlen, xName);
@@ -4519,7 +4519,7 @@ float VR_MonsterKinds_Helper (int xName)
 float VR_MonsterKinds_Unclassified ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MonsterKinds_Unclassified, 2);
+	const FnFrame frame (fnum::VR_MonsterKinds_Unclassified);
 	float n, f, found, i, t0;
 	int name;
 	// float n = 0;
@@ -4528,7 +4528,7 @@ float VR_MonsterKinds_Unclassified ()
 	f = 1.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(f < 1000000.0f)) break;
 		// string name = functionname(f);
 		name = QBUILTINI(qb::functionname, f);
@@ -4561,7 +4561,7 @@ float VR_MonsterKinds_Unclassified ()
 			i = 0.0f;
 			for (;;)
 			{
-				frame.loop (4);
+				frame.loop ();
 				if (!((i < 129.0f) && (!found))) break;
 				found = QCPP_SEQ((qc::ArrayGet_VR_MONSTER_KINDS(i * 7.0f), I(OFS_RETURN)), name);
 				i = i + 1.0f;
@@ -4585,7 +4585,7 @@ float VR_MonsterKinds_Unclassified ()
 // vr_monster_kinds.qc:207
 float VR_MonsterKinds_AllClassified ()
 {
-	const FnFrame frame (fnum::VR_MonsterKinds_AllClassified, 1);
+	const FnFrame frame (fnum::VR_MonsterKinds_AllClassified);
 	float t0;
 	// float() VR_MonsterKinds_AllClassified = { return !VR_MonsterKinds_Unclassified(); };
 	t0 = !qc::VR_MonsterKinds_Unclassified();

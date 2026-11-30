@@ -42,7 +42,7 @@ namespace qc
 float VR_HUM_Row (float v)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HUM_Row, 2);
+	const FnFrame frame (fnum::VR_HUM_Row);
 	float ternary;
 	// if(v == VR_HUM_V_CROSSBOW) { return VR_AM_DCROSSBOW; } // (adknights: in its own look; without AD's data the knight)
 	if (v == G->FL_CLIENT_)
@@ -68,7 +68,7 @@ float VR_HUM_Row (float v)
 float VR_HUM_Weapon (float v)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HUM_Weapon, 2);
+	const FnFrame frame (fnum::VR_HUM_Weapon);
 	// if(v == VR_HUM_V_ROCKET)     { return WID_ADROCKET; }
 	if (v == G->TRUE_)
 	{
@@ -117,7 +117,7 @@ float VR_HUM_Weapon (float v)
 float VR_HUM_Health (float v)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HUM_Health, 2);
+	const FnFrame frame (fnum::VR_HUM_Health);
 	// if(v == VR_HUM_V_ROCKET)     { return 45; }
 	if (v == G->TRUE_)
 	{
@@ -156,7 +156,7 @@ float VR_HUM_Health (float v)
 int VR_HUM_ClassName (float v)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HUM_ClassName, 2);
+	const FnFrame frame (fnum::VR_HUM_ClassName);
 	// if(v == VR_HUM_V_ROCKET)     { return "monster_army_rocket"; }
 	if (v == G->TRUE_)
 	{
@@ -205,7 +205,7 @@ int VR_HUM_ClassName (float v)
 float VR_HUM_On (float v)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HUM_On, 2);
+	const FnFrame frame (fnum::VR_HUM_On);
 	float t1 = F(87669); // (read before written on a path: the VM's slot)
 	float t0;
 	// if(!cvar_hget(cvarh_vr_agrunt_repl_variants) || !cvar_hget(cvarh_vr_agrunt_repl) || !VR_AGR_InScope())
@@ -244,7 +244,7 @@ float VR_HUM_On (float v)
 float VR_HUM_Replace (float v)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HUM_Replace, 10);
+	const FnFrame frame (fnum::VR_HUM_Replace);
 	float kind, hp, ternary, ternary_77503, t0, t1;
 	int me;
 	// if(vr_am_spawning || vr_agr_hold > 0 || self.vr_mg3_infected || v < 1 || v >= VR_HUM_V_COUNT || !VR_HUM_On(v))
@@ -325,7 +325,7 @@ float VR_HUM_Replace (float v)
 float VR_HUM_Category (int e, float wid, float fl)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HUM_Category, 2);
+	const FnFrame frame (fnum::VR_HUM_Category);
 	float c;
 	int ternary;
 	bool t0, t1;
@@ -413,7 +413,7 @@ float VR_HUM_Category (int e, float wid, float fl)
 void VR_HUM_Look (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HUM_Look, 2);
+	const FnFrame frame (fnum::VR_HUM_Look);
 	float t1 = F(87669); // (read before written on a path: the VM's slot)
 	float c1, ternary, c2, ternary_77503, c, ternary_77505;
 	int t0;

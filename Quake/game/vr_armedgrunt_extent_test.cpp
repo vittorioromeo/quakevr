@@ -43,7 +43,7 @@ namespace qc
 float VR_AGXT_Front (int w)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGXT_Front, 2);
+	const FnFrame frame (fnum::VR_AGXT_Front);
 	float ternary;
 	glm::vec3 size;
 	// vector size = agweaponextent(w);
@@ -62,7 +62,7 @@ float VR_AGXT_Front (int w)
 void VR_AGXT_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGXT_Frame, 4);
+	const FnFrame frame (fnum::VR_AGXT_Frame);
 	float f, b, t0;
 	int p, g_, t1;
 	// entity p = vr_agt_player;

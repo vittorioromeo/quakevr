@@ -55,7 +55,7 @@ namespace qc
 void VR_EF_To (float xS)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EF_To, 3);
+	const FnFrame frame (fnum::VR_EF_To);
 	// vr_ef_s = xS;
 	G->vr_ef_s = xS;
 	// vr_ef_t0 = time;
@@ -67,7 +67,7 @@ void VR_EF_To (float xS)
 void VR_EF_Trigger (float xOn)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EF_Trigger, 3);
+	const FnFrame frame (fnum::VR_EF_Trigger);
 	int ternary;
 	// vr_ef_pressed = xOn;
 	G->vr_ef_pressed = xOn;
@@ -96,7 +96,7 @@ void VR_EF_Trigger (float xOn)
 void VR_EF_Begin (float xAsk)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EF_Begin, 3);
+	const FnFrame frame (fnum::VR_EF_Begin);
 	int ternary;
 	// vr_ef_flat = xAsk == 78;
 	G->vr_ef_flat = xAsk == 78.0f;
@@ -145,7 +145,7 @@ void VR_EF_Begin (float xAsk)
 void VR_EF_Next ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EF_Next, 2);
+	const FnFrame frame (fnum::VR_EF_Next);
 	// VR_EF_Trigger(FALSE);
 	F(OFS_PARM0) = G->cVR_OffHand;
 	QCPP_CALL(309475, 1, qct::VR_EF_Trigger);
@@ -161,7 +161,7 @@ void VR_EF_Next ()
 void VR_EF_Note ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EF_Note, 4);
+	const FnFrame frame (fnum::VR_EF_Note);
 	float ternary;
 	int p;
 	// entity p = self;
@@ -189,7 +189,7 @@ void VR_EF_Note ()
 float VR_EF_Stab (float t)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EF_Stab, 2);
+	const FnFrame frame (fnum::VR_EF_Stab);
 	float t0;
 	int p;
 	bool t1;
@@ -295,7 +295,7 @@ float VR_EF_Stab (float t)
 void VR_EF_ShotCheck (int w, float xProp)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EF_ShotCheck, 5);
+	const FnFrame frame (fnum::VR_EF_ShotCheck);
 	float t1 = F(77511); // (read before written on a path: the VM's slot)
 	float shots, pshots, ternary, ternary_77506, t0;
 	int p, ternary_77505;
@@ -383,7 +383,7 @@ void VR_EF_ShotCheck (int w, float xProp)
 void VR_EF_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EF_Frame, 5);
+	const FnFrame frame (fnum::VR_EF_Frame);
 	float t6 = F(85369); // (read before written on a path: the VM's slot)
 	float t7 = F(85383); // (read before written on a path: the VM's slot)
 	float t, u, h, full, ternary, ternary_77510, ternary_77512, pulls, ternary_77514, t0, t1;

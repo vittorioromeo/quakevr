@@ -71,7 +71,7 @@ namespace qc
 void cu_trigger_relay_msg ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_trigger_relay_msg, 2);
+	const FnFrame frame (fnum::cu_trigger_relay_msg);
 	const Ent self = game::self ();
 	// cu_activator = self.enemy;
 	G->cu_activator = self->enemy;
@@ -96,7 +96,7 @@ void cu_trigger_relay_msg ()
 void cu_trigger_relay_release ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_trigger_relay_release, 7);
+	const FnFrame frame (fnum::cu_trigger_relay_release);
 	const Ent self = game::self ();
 	// cu_activator = self.enemy;
 	G->cu_activator = self->enemy;
@@ -136,7 +136,7 @@ void cu_trigger_relay_release ()
 void cu_trigger_relay_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_trigger_relay_use, 4);
+	const FnFrame frame (fnum::cu_trigger_relay_use);
 	const Ent self = game::self ();
 	float t0, t1;
 	int cu_dly;
@@ -278,7 +278,7 @@ Alt Target Pattern: If 'Hold', 'target'/'target2' on first trigger, 'target3'/'t
 void cu_trigger_relay ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_trigger_relay, 1);
+	const FnFrame frame (fnum::cu_trigger_relay);
 	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
@@ -305,7 +305,7 @@ void cu_trigger_relay ()
 float cu_target_state_compare (int cu_inc)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_target_state_compare, 6);
+	const FnFrame frame (fnum::cu_target_state_compare);
 	const Ent self = game::self ();
 	float cu_out, t0;
 	// cu_dprint5("tstate '", self.targetname, "' comparing to '", self.cu_include,"': ");
@@ -348,7 +348,7 @@ float cu_target_state_compare (int cu_inc)
 void cu_target_state_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_target_state_use, 4);
+	const FnFrame frame (fnum::cu_target_state_use);
 	const Ent self = game::self ();
 	float cu_mx, t0;
 	int cu_inc;
@@ -431,7 +431,7 @@ Spawnflags:
 void cu_target_state ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_target_state, 1);
+	const FnFrame frame (fnum::cu_target_state);
 	const Ent self = game::self ();
 	float t1 = F(87872); // (read before written on a path: the VM's slot)
 	float t0;
@@ -474,7 +474,7 @@ void cu_target_state ()
 void cu_target_lock_do (int cu_tname, float cu_locking)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_target_lock_do, 2);
+	const FnFrame frame (fnum::cu_target_lock_do);
 	int cu_t, cu_oself;
 	// if (cu_tname == cu_string_null) return;
 	if (QCPP_SEQ(cu_tname, G->cu_string_null))
@@ -485,7 +485,7 @@ void cu_target_lock_do (int cu_tname, float cu_locking)
 	cu_t = G->world.ofs ();
 	// cu_t = find (cu_t, targetname, cu_tname);
 s805235:
-	frame.loop (4);
+	frame.loop ();
 	cu_t = QBUILTINI(qb::find, cu_t, fld::targetname, cu_tname);
 	// if (!cu_t) break;
 	if (!cu_t)
@@ -540,7 +540,7 @@ s805235:
 void cu_lock_targets ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_lock_targets, 3);
+	const FnFrame frame (fnum::cu_lock_targets);
 	const Ent self = game::self ();
 	// cu_target_lock_do(self.target,  cu_TRUE);
 	qc::cu_target_lock_do(QI(self->target.bits ()), G->TRUE_);
@@ -559,7 +559,7 @@ void cu_lock_targets ()
 void cu_unlock_targets ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_unlock_targets, 3);
+	const FnFrame frame (fnum::cu_unlock_targets);
 	const Ent self = game::self ();
 	// cu_target_lock_do(self.target,  cu_FALSE);
 	qc::cu_target_lock_do(QI(self->target.bits ()), G->cVR_OffHand);
@@ -578,7 +578,7 @@ void cu_unlock_targets ()
 void cu_target_lock_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_target_lock_use, 5);
+	const FnFrame frame (fnum::cu_target_lock_use);
 	const Ent self = game::self ();
 	float cu_undoing = F(77399); // (read before written on a path: the VM's slot)
 	float cu_locking, t0;
@@ -656,7 +656,7 @@ Spawnflags:
 void cu_target_lock ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_target_lock, 1);
+	const FnFrame frame (fnum::cu_target_lock);
 	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
@@ -684,7 +684,7 @@ void cu_target_lock ()
 void cu_counter_reset ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_counter_reset, 6);
+	const FnFrame frame (fnum::cu_counter_reset);
 	const Ent self = game::self ();
 	// self.state = 0;
 	self.set (&qfields::state, 0.0f);
@@ -705,7 +705,7 @@ void cu_counter_reset ()
 void cu_counter_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_counter_use, 2);
+	const FnFrame frame (fnum::cu_counter_use);
 	const Ent self = game::self ();
 	float cu_rem, t0;
 	int t1;
@@ -845,7 +845,7 @@ Keys:
 void cu_trigger_counter ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_trigger_counter, 1);
+	const FnFrame frame (fnum::cu_trigger_counter);
 	const Ent self = game::self ();
 	float t0;
 	int t1 = I(87872); // (read before written on a path: the VM's slot)
@@ -897,7 +897,7 @@ void cu_trigger_counter ()
 void cu_timer_think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_timer_think, 2);
+	const FnFrame frame (fnum::cu_timer_think);
 	const Ent self = game::self ();
 	float t0;
 	// cu_playercount_convert(count);
@@ -934,7 +934,7 @@ void cu_timer_think ()
 void cu_timer_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_timer_use, 2);
+	const FnFrame frame (fnum::cu_timer_use);
 	const Ent self = game::self ();
 	// dprint("in timer_use\n");
 	QBUILTIN(qb::dprint, QSTR(75975, "in timer_use\n"));
@@ -957,7 +957,7 @@ START_ON: do not wait until triggered to begin firing
 void cu_trigger_timer ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_trigger_timer, 1);
+	const FnFrame frame (fnum::cu_trigger_timer);
 	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
@@ -1004,7 +1004,7 @@ void cu_trigger_timer ()
 void cu_target_playercount_go ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_target_playercount_go, 4);
+	const FnFrame frame (fnum::cu_target_playercount_go);
 	const Ent self = game::self ();
 	float cu_f;
 	// if (self.spawnflags & cu_SPAWN_TPC_BY_TWOS)
@@ -1070,7 +1070,7 @@ void cu_target_playercount_go ()
 void cu_target_playercount_go_delay ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_target_playercount_go_delay, 1);
+	const FnFrame frame (fnum::cu_target_playercount_go_delay);
 	// cu_target_playercount_go();
 	QCPP_CALL(805645, 0, qct::cu_target_playercount_go);
 	// remove(self);
@@ -1083,7 +1083,7 @@ void cu_target_playercount_go_delay ()
 void cu_target_playercount_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_target_playercount_use, 3);
+	const FnFrame frame (fnum::cu_target_playercount_use);
 	const Ent self = game::self ();
 	int cu_tpc;
 	// if (self.delay > 0)
@@ -1118,7 +1118,7 @@ BY_TWOS: require double the number of players for each threshhold (for scaling u
 void cu_target_playercount ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_target_playercount, 1);
+	const FnFrame frame (fnum::cu_target_playercount);
 	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn())

@@ -41,7 +41,7 @@ namespace qc
 void VR_HandGrabUtil_Impl_UpdateStateForHand (float xCurrBit, float xPrevBit, int xOutLastGrabTime, int xOutLastReleaseTime)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HandGrabUtil_Impl_UpdateStateForHand, 3);
+	const FnFrame frame (fnum::VR_HandGrabUtil_Impl_UpdateStateForHand);
 	// if(!xPrevBit && xCurrBit) // Rising edge (grab)
 	if ((!xPrevBit) && xCurrBit)
 	{
@@ -61,7 +61,7 @@ void VR_HandGrabUtil_Impl_UpdateStateForHand (float xCurrBit, float xPrevBit, in
 void VR_HandGrabUtil_UpdateState (int xEntPlayer)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HandGrabUtil_UpdateState, 15);
+	const FnFrame frame (fnum::VR_HandGrabUtil_UpdateState);
 	float t16 = F(77518); // (read before written on a path: the VM's slot)
 	int ternary, ternary_77501, t8, t9, t14, t15;
 	// VRGetOffHandGrabbingBit(xEntPlayer),
@@ -120,7 +120,7 @@ void VR_HandGrabUtil_UpdateState (int xEntPlayer)
 float VR_HandGrabUtil_StartedHandGrabbing (int xEntPlayer, float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HandGrabUtil_StartedHandGrabbing, 17);
+	const FnFrame frame (fnum::VR_HandGrabUtil_StartedHandGrabbing);
 	float lastGrabTime, lastReleaseTime;
 	// float lastGrabTime = VR_HandGrabUtil_Impl_GetLastGrabTime(xEntPlayer, xHand);
 	lastGrabTime = (E(xEntPlayer)->mainhand_lastgrabtime * (xHand != G->cVR_OffHand)) + (E(xEntPlayer)->offhand_lastgrabtime * (xHand == G->cVR_OffHand));
@@ -141,7 +141,7 @@ float VR_HandGrabUtil_StartedHandGrabbing (int xEntPlayer, float xHand)
 float VR_FoeGrab_HandHolds (int p, float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FoeGrab_HandHolds, 2);
+	const FnFrame frame (fnum::VR_FoeGrab_HandHolds);
 	float ternary;
 	// return VR_Hand_Kind(p, xHand) == VR_HOLD_FOE;
 	if (xHand == G->cVR_OffHand)

@@ -80,7 +80,7 @@ namespace qc
 // vr_weaponinst.qc:72
 void ArrayGet_insts (float __indexg)
 {
-	QCPP_ENTERF(24761, 2);
+	QCPP_ENTERF(24761);
 	constexpr int l_insts = 77509;
 	// entity insts[8];
 	if (!(__indexg < 0.0f))
@@ -128,7 +128,7 @@ void ArrayGet_insts (float __indexg)
 // vr_weaponinst.qc:71
 void ArrayGet_wids (float __indexg)
 {
-	QCPP_ENTERF(24762, 2);
+	QCPP_ENTERF(24762);
 	constexpr int l_wids = 77501;
 	// float wids[8];
 	if (!(__indexg < 0.0f))
@@ -300,7 +300,7 @@ void WeaponInst_Remember (int p, float xWid, int xInst)
 int WeaponInst_Owned (int p, float xWid, int xInst)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::WeaponInst_Owned, 2);
+	const FnFrame frame (fnum::WeaponInst_Owned);
 	if (xInst == G->world.ofs () || !(float)((int)E(p)->flags & (int)G->FL_CLIENT_))
 	{
 		return xInst;
@@ -340,7 +340,7 @@ int WeaponInst_OwnedNew (int p, float xWid, int xInst)
 // vr_weaponinst.qc:62
 void WeaponInst_Disown (int p, float xWid)
 {
-	const FnFrame frame (fnum::WeaponInst_Disown, 2);
+	const FnFrame frame (fnum::WeaponInst_Disown);
 	float v, ternary, t0, t1;
 	// float v = DW_VariantFor(xWid);
 	v = qc::DW_VariantFor(xWid);
@@ -411,14 +411,14 @@ void WeaponInst_OwnedSync (int p, float xLate)
 int WeaponInst_Find (float xUid)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::WeaponInst_Find, 4);
+	const FnFrame frame (fnum::WeaponInst_Find);
 	int e;
 	// entity e = find(world, classname, "weapon_inst");
 	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53470, "weapon_inst"));
 	// while(e)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if(e.wi_uid == xUid)
 		if (E(e)->wi_uid == xUid)
@@ -438,7 +438,7 @@ int WeaponInst_Find (float xUid)
 float WeaponInst_IdTop ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::WeaponInst_IdTop, 2);
+	const FnFrame frame (fnum::WeaponInst_IdTop);
 	float top;
 	int e;
 	// if(qvr_weaponinst_idtop <= 0)
@@ -450,7 +450,7 @@ float WeaponInst_IdTop ()
 		e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53470, "weapon_inst"));
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!e) break;
 			// top = max(top, e.wi_uid + 1);
 			top = qbi::max_(top, E(e)->wi_uid + 1.0f);
@@ -468,7 +468,7 @@ float WeaponInst_IdTop ()
 float WeaponInst_Taken (float xUid)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::WeaponInst_Taken, 1);
+	const FnFrame frame (fnum::WeaponInst_Taken);
 	float t1 = F(77865); // (read before written on a path: the VM's slot)
 	float t0;
 	// return xUid < WeaponInst_IdTop() && WeaponInst_Find(xUid) != world;
@@ -485,7 +485,7 @@ float WeaponInst_Taken (float xUid)
 float WeaponInst_FreeUid (float xWant)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::WeaponInst_FreeUid, 2);
+	const FnFrame frame (fnum::WeaponInst_FreeUid);
 	float t0;
 	// if(xWant < 1 || WeaponInst_Taken(xWant))
 	t0 = xWant < 1.0f;
@@ -500,7 +500,7 @@ float WeaponInst_FreeUid (float xWant)
 		// while(WeaponInst_Taken(xWant))
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			t0 = qc::WeaponInst_Taken(xWant) != 0.0f;
 			if (!QI(t0)) break;
 			// xWant = xWant + 1;
@@ -521,7 +521,7 @@ float WeaponInst_FreeUid (float xWant)
 int WeaponInst_Make (float xClip, float xUid)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::WeaponInst_Make, 1);
+	const FnFrame frame (fnum::WeaponInst_Make);
 	int r;
 	// entity r = spawn();
 	r = QBUILTINI(qb::spawn);
@@ -539,7 +539,7 @@ int WeaponInst_Make (float xClip, float xUid)
 // vr_weaponinst.qc:180
 int WeaponInst_New (float xClip)
 {
-	const FnFrame frame (fnum::WeaponInst_New, 3);
+	const FnFrame frame (fnum::WeaponInst_New);
 	// return WeaponInst_Make(xClip, 0);
 	return qc::WeaponInst_Make(xClip, 0.0f);
 }
@@ -547,7 +547,7 @@ int WeaponInst_New (float xClip)
 // vr_weaponinst.qc:187
 int WeaponInst_Clone (int xFrom)
 {
-	const FnFrame frame (fnum::WeaponInst_Clone, 2);
+	const FnFrame frame (fnum::WeaponInst_Clone);
 	int r;
 	// entity r = WeaponInst_New(xFrom.wi_clip);
 	r = qc::WeaponInst_New(E(xFrom)->wi_clip);
@@ -570,7 +570,7 @@ int WeaponInst_Clone (int xFrom)
 // vr_weaponinst.qc:200
 void WeaponInst_SetClip (int xInst, float xClip)
 {
-	const FnFrame frame (fnum::WeaponInst_SetClip, 1);
+	const FnFrame frame (fnum::WeaponInst_SetClip);
 	// if(xInst)
 	if (xInst)
 	{
@@ -584,7 +584,7 @@ void WeaponInst_SetClip (int xInst, float xClip)
 int VRGetEntWeaponInst (int e, float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VRGetEntWeaponInst, 2);
+	const FnFrame frame (fnum::VRGetEntWeaponInst);
 	// if(xHand == cVR_OffHand) return e.weaponinst2;
 	if (xHand == G->cVR_OffHand)
 	{
@@ -598,7 +598,7 @@ int VRGetEntWeaponInst (int e, float xHand)
 float VR_Attach_Of (int xInst)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Attach_Of, 2);
+	const FnFrame frame (fnum::VR_Attach_Of);
 	float ternary;
 	// float(entity xInst) VR_Attach_Of = { return xInst != world ? xInst.wi_attach : 0; };
 	if (xInst != G->world.ofs ())
@@ -614,7 +614,7 @@ float VR_Attach_Of (int xInst)
 float VR_Attach_Hand (int p, float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Attach_Hand, 3);
+	const FnFrame frame (fnum::VR_Attach_Hand);
 	// float(entity p, float xHand) VR_Attach_Hand = { return VR_Attach_Of(VRGetEntWeaponInst(p, xHand)); };
 	return qc::VR_Attach_Of(QI(QF(qc::VRGetEntWeaponInst(p, xHand))));
 }
@@ -623,7 +623,7 @@ float VR_Attach_Hand (int p, float xHand)
 float VR_Attach_Strikes (float xKind)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Attach_Strikes, 4);
+	const FnFrame frame (fnum::VR_Attach_Strikes);
 	// float(float xKind) VR_Attach_Strikes = { return xKind == VR_ATT_BAYONET || xKind == VR_ATT_DAGGER; };
 	return (xKind == G->TRUE_) || (xKind == G->VR_ATT_DAGGER_);
 }
@@ -632,7 +632,7 @@ float VR_Attach_Strikes (float xKind)
 int VR_Attach_OkKey (float xKind)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Attach_OkKey, 2);
+	const FnFrame frame (fnum::VR_Attach_OkKey);
 	int ternary;
 	// string(float xKind) VR_Attach_OkKey = { return xKind == VR_ATT_DAGGER ? "att2_ok" : "att1_ok"; };
 	if (xKind == G->VR_ATT_DAGGER_)
@@ -648,7 +648,7 @@ int VR_Attach_OkKey (float xKind)
 float VR_Attach_BladeOn (int xModel, int xInst)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Attach_BladeOn, 2);
+	const FnFrame frame (fnum::VR_Attach_BladeOn);
 	float k, t0;
 	bool t1;
 	// float k = VR_Attach_Of(xInst);
@@ -668,7 +668,7 @@ float VR_Attach_BladeOn (int xModel, int xInst)
 float VR_Attach_Embed (int xModel, int xInst)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Attach_Embed, 3);
+	const FnFrame frame (fnum::VR_Attach_Embed);
 	float ternary;
 	bool t0;
 	// return VR_Attach_BladeOn(xModel, xInst) ? 1 : weaponvalue(xModel, "embed");
@@ -686,7 +686,7 @@ float VR_Attach_Embed (int xModel, int xInst)
 float VR_Attach_EmbedFire (int xModel, int xInst)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Attach_EmbedFire, 3);
+	const FnFrame frame (fnum::VR_Attach_EmbedFire);
 	float ternary;
 	bool t0;
 	// return VR_Attach_BladeOn(xModel, xInst) ? 1 : weaponvalue(xModel, "embed_fire");
@@ -704,7 +704,7 @@ float VR_Attach_EmbedFire (int xModel, int xInst)
 void VRSetEntWeaponInst (int e, float xHand, int xInst)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VRSetEntWeaponInst, 2);
+	const FnFrame frame (fnum::VRSetEntWeaponInst);
 	// if(xHand == cVR_OffHand) e.weaponinst2 = xInst;
 	if (xHand == G->cVR_OffHand)
 	{
@@ -721,7 +721,7 @@ void VRSetEntWeaponInst (int e, float xHand, int xInst)
 float VRGetEntWeaponClip (int e, float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VRGetEntWeaponClip, 2);
+	const FnFrame frame (fnum::VRGetEntWeaponClip);
 	// if(xHand == cVR_OffHand) return e.weaponinst2.wi_clip;
 	if (xHand == G->cVR_OffHand)
 	{
@@ -735,7 +735,7 @@ float VRGetEntWeaponClip (int e, float xHand)
 void VRSetEntWeaponClip (int e, float xHand, float xClip)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VRSetEntWeaponClip, 3);
+	const FnFrame frame (fnum::VRSetEntWeaponClip);
 	float ternary, ternary_77504;
 	int r;
 	// entity r = VRGetEntWeaponInst(e, xHand);
@@ -780,7 +780,7 @@ void VRSetEntWeaponClip (int e, float xHand, float xClip)
 float VRGetWeaponClip (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VRGetWeaponClip, 3);
+	const FnFrame frame (fnum::VRGetWeaponClip);
 	// return VRGetEntWeaponClip(self, xHand);
 	return qc::VRGetEntWeaponClip(G->self.ofs (), xHand);
 }
@@ -789,7 +789,7 @@ float VRGetWeaponClip (float xHand)
 void VRSetWeaponClip (float xHand, float xClip)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VRSetWeaponClip, 4);
+	const FnFrame frame (fnum::VRSetWeaponClip);
 	// VRSetEntWeaponClip(self, xHand, xClip);
 	qc::VRSetEntWeaponClip(G->self.ofs (), xHand, xClip);
 	// };
@@ -799,7 +799,7 @@ void VRSetWeaponClip (float xHand, float xClip)
 void VRGiveEntWeapon (int e, float xHand, float xWid, float xFlags, float xClip)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VRGiveEntWeapon, 2);
+	const FnFrame frame (fnum::VRGiveEntWeapon);
 	int ternary;
 	// VR_ADGun_Placed(xWid); // (an AD soldier's gun: its model made and precached first, the hands' models are sent by index)
 	qc::VR_ADGun_Placed(xWid);
@@ -833,7 +833,7 @@ void VRGiveEntWeapon (int e, float xHand, float xWid, float xFlags, float xClip)
 void VRCycleEntWeaponInst (int e, float xHand, float xWid)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VRCycleEntWeaponInst, 2);
+	const FnFrame frame (fnum::VRCycleEntWeaponInst);
 	int ternary;
 	// VRSetEntWeaponInst(e, xHand, xWid == WID_FIST ? world : WeaponInst_Owned(e, xWid, WeaponInst_Clone(VRGetEntWeaponInst(e, xHand))));
 	if (xWid == 0.0f)
@@ -853,7 +853,7 @@ void VRCycleEntWeaponInst (int e, float xHand, float xWid)
 void VRMoveEntWeaponInst (int e, float xFrom, float xTo)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VRMoveEntWeaponInst, 3);
+	const FnFrame frame (fnum::VRMoveEntWeaponInst);
 	// VRSetEntWeaponInst(e, xTo, VRGetEntWeaponInst(e, xFrom));
 	I(OFS_RETURN) = qc::VRGetEntWeaponInst(e, xFrom);
 	qc::VRSetEntWeaponInst(e, xTo, QI(F(OFS_RETURN)));
@@ -866,7 +866,7 @@ void VRMoveEntWeaponInst (int e, float xFrom, float xTo)
 int VRGetEntHolsterWeaponInst (int e, float xHolster)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VRGetEntHolsterWeaponInst, 2);
+	const FnFrame frame (fnum::VRGetEntHolsterWeaponInst);
 	// if(xHolster == QVR_HS_LEFT_SHOULDER_HOLSTER)  { return e.holsterweaponinst0; }
 	if (xHolster == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
@@ -905,7 +905,7 @@ int VRGetEntHolsterWeaponInst (int e, float xHolster)
 void VRSetEntHolsterWeaponInst (int e, float xHolster, int xInst)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VRSetEntHolsterWeaponInst, 2);
+	const FnFrame frame (fnum::VRSetEntHolsterWeaponInst);
 	// if(xHolster == QVR_HS_LEFT_SHOULDER_HOLSTER)  { e.holsterweaponinst0 = xInst; return; }
 	if (xHolster == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
@@ -951,7 +951,7 @@ void VRSetEntHolsterWeaponInst (int e, float xHolster, int xInst)
 int WeaponInst_Fixed (int r, int xWhat)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::WeaponInst_Fixed, 2);
+	const FnFrame frame (fnum::WeaponInst_Fixed);
 	float t0;
 	int t1 = I(77865); // (read before written on a path: the VM's slot)
 	int n, ternary, ternary_77503;
@@ -1026,14 +1026,14 @@ int WeaponInst_Fixed (int r, int xWhat)
 void WeaponInst_RepairAll ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::WeaponInst_RepairAll, 2);
+	const FnFrame frame (fnum::WeaponInst_RepairAll);
 	int t1 = I(77865); // (read before written on a path: the VM's slot)
 	int e, t0;
 	// for(entity e = nextent(world); e; e = nextent(e))
 	e = QBUILTINI(qb::nextent, G->world);
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if(e.classname == "weapon_inst")
 		if (QCPP_SEQ(E(e)->classname, QSTR(53470, "weapon_inst")))
@@ -1091,7 +1091,7 @@ void WeaponInst_RepairAll ()
 // vr_weaponinst.qc:407
 int WeaponInst_Ensure (int p, int xInst, float xWid, float xClip)
 {
-	const FnFrame frame (fnum::WeaponInst_Ensure, 2);
+	const FnFrame frame (fnum::WeaponInst_Ensure);
 	int ternary;
 	// if(xWid == WID_FIST)
 	if (xWid == 0.0f)
@@ -1112,7 +1112,7 @@ int WeaponInst_Ensure (int p, int xInst, float xWid, float xClip)
 int WeaponInst_Carried (float xWid, float xClip, float xUid)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::WeaponInst_Carried, 2);
+	const FnFrame frame (fnum::WeaponInst_Carried);
 	int ternary;
 	// return xWid == WID_FIST ? world : WeaponInst_Make(xClip, xUid);
 	if (xWid == 0.0f)
@@ -1128,7 +1128,7 @@ int WeaponInst_Carried (float xWid, float xClip, float xUid)
 int VRWeaponInstDesc (int e, float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VRWeaponInstDesc, 3);
+	const FnFrame frame (fnum::VRWeaponInstDesc);
 	float ternary;
 	int r;
 	// entity r = VRGetEntWeaponInst(e, xHand);
@@ -1149,7 +1149,7 @@ int VRWeaponInstDesc (int e, float xHand)
 float WeaponInst_HotParm (int r)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::WeaponInst_HotParm, 2);
+	const FnFrame frame (fnum::WeaponInst_HotParm);
 	float t1 = F(77865); // (read before written on a path: the VM's slot)
 	float ternary, t0;
 	// return (r != world && r.wi_hot_end > time) ? ceil((r.wi_hot_end - time) * 10) : 0;
@@ -1172,7 +1172,7 @@ float WeaponInst_HotParm (int r)
 void WeaponInst_PackHot (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::WeaponInst_PackHot, 2);
+	const FnFrame frame (fnum::WeaponInst_PackHot);
 	// parm65 = WeaponInst_HotParm(p.weaponinst);
 	G->parm65 = qc::WeaponInst_HotParm(QI(E(p)->weaponinst.bits ()));
 	// parm66 = WeaponInst_HotParm(p.weaponinst2);
@@ -1196,7 +1196,7 @@ void WeaponInst_PackHot (int p)
 void WeaponInst_UnpackHotOne (int r, float xTenths)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::WeaponInst_UnpackHotOne, 4);
+	const FnFrame frame (fnum::WeaponInst_UnpackHotOne);
 	// if(r != world && xTenths > 0)
 	if ((r != G->world.ofs ()) && (xTenths > 0.0f))
 	{
@@ -1214,7 +1214,7 @@ void WeaponInst_UnpackHotOne (int r, float xTenths)
 void WeaponInst_UnpackHot (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::WeaponInst_UnpackHot, 3);
+	const FnFrame frame (fnum::WeaponInst_UnpackHot);
 	// WeaponInst_UnpackHotOne(p.weaponinst, parm65);
 	qc::WeaponInst_UnpackHotOne(QI(E(p)->weaponinst.bits ()), G->parm65);
 	// WeaponInst_UnpackHotOne(p.weaponinst2, parm66);

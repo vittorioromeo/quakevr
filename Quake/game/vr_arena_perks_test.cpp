@@ -89,7 +89,7 @@ namespace qc
 // vr_arena_perks_test.qc:31
 void ArraySet_ark_t_keep (float indexs___, float value___)
 {
-	QCPP_ENTERF(25200, 2);
+	QCPP_ENTERF(25200);
 	// float ark_t_keep[6];     // the cvars the tests set, put back at the end
 	if (!(indexs___ < 0.0f))
 	{
@@ -137,7 +137,7 @@ void ArraySet_ark_t_keep (float indexs___, float value___)
 // vr_arena_perks_test.qc:31
 void ArrayGet_ark_t_keep (float __indexg)
 {
-	QCPP_ENTERF(25201, 2);
+	QCPP_ENTERF(25201);
 	// float ark_t_keep[6];     // the cvars the tests set, put back at the end
 	if (!(__indexg < 0.0f))
 	{
@@ -178,7 +178,7 @@ void ArrayGet_ark_t_keep (float __indexg)
 int VR_APK_CvarName (float i)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_APK_CvarName, 2);
+	const FnFrame frame (fnum::VR_APK_CvarName);
 	// if(i == 0) { return "vr_arena_perks"; }
 	if (i == 0.0f)
 	{
@@ -217,13 +217,13 @@ int VR_APK_CvarName (float i)
 void VR_APK_Save ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_APK_Save, 1);
+	const FnFrame frame (fnum::VR_APK_Save);
 	float i;
 	// for(i = 0; i < VR_APK_NCVARS; i++) { ark_t_keep[i] = cvar(VR_APK_CvarName(i)); }
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < G->QVR_HS_RIGHT_HIP_HOLSTER_)) break;
 		QBUILTIN(qb::cvar, QF(qc::VR_APK_CvarName(i)));
 		qc::ArraySet_ark_t_keep(i, F(OFS_RETURN));
@@ -236,13 +236,13 @@ void VR_APK_Save ()
 void VR_APK_Restore ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_APK_Restore, 1);
+	const FnFrame frame (fnum::VR_APK_Restore);
 	float i, t0;
 	// for(i = 0; i < VR_APK_NCVARS; i++) { cvar_set(VR_APK_CvarName(i), ftos(ark_t_keep[i])); }
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < G->QVR_HS_RIGHT_HIP_HOLSTER_)) break;
 		I(OFS_RETURN) = qc::VR_APK_CvarName(i);
 		t0 = F(OFS_RETURN);
@@ -257,7 +257,7 @@ void VR_APK_Restore ()
 void VR_APK_SetDefaults ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_APK_SetDefaults, 3);
+	const FnFrame frame (fnum::VR_APK_SetDefaults);
 	// cvar_set("vr_arena_perks", "1");
 	I(OFS_PARM0) = QSTR(51579, "vr_arena_perks");
 	I(OFS_PARM1) = QSTR(54853, "1");
@@ -276,7 +276,7 @@ void VR_APK_SetDefaults ()
 // vr_arena_perks_test.qc:67
 void VR_APK_Check (float ok, int what)
 {
-	const FnFrame frame (fnum::VR_APK_Check, 3);
+	const FnFrame frame (fnum::VR_APK_Check);
 	// void(float ok, string what) VR_APK_Check = { VR_Test_Check(ok, what); }; // (`arena_perks: FAIL <what>`)
 	qc::VR_Test_Check(ok, what);
 }
@@ -285,7 +285,7 @@ void VR_APK_Check (float ok, int what)
 void VR_APK_End ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_APK_End, 2);
+	const FnFrame frame (fnum::VR_APK_End);
 	// vr_test_tag = ark_t_prefix; // (arena_full, arena_cards: their verdict lines' own prefix)
 	G->vr_test_tag = G->ark_t_prefix;
 	// VR_Test_Verdict();
@@ -319,7 +319,7 @@ void VR_APK_End ()
 // vr_arena_perks_test.qc:88
 float VR_APK2_CardBits ()
 {
-	const FnFrame frame (fnum::VR_APK2_CardBits, 2);
+	const FnFrame frame (fnum::VR_APK2_CardBits);
 	float bits, i;
 	bool t0;
 	// float bits = 0;
@@ -328,7 +328,7 @@ float VR_APK2_CardBits ()
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		t0 = i < qc::VR_ARK_CardCount();
 		if (!t0) break;
 		bits = (float)((int)bits | (int)qc::VR_ARK_CardBit(i));
@@ -342,7 +342,7 @@ float VR_APK2_CardBits ()
 float VR_APK_BadCard ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_APK_BadCard, 3);
+	const FnFrame frame (fnum::VR_APK_BadCard);
 	float bad, bits, i, bit, t0;
 	// float bad = 0;
 	bad = 0.0f;
@@ -352,7 +352,7 @@ float VR_APK_BadCard ()
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		t0 = i < qc::VR_ARK_CardCount();
 		if (!QI(t0)) break;
 		// float bit = VR_ARK_CardBit(i);
@@ -387,7 +387,7 @@ float VR_APK_BadCard ()
 void VR_APK2_OfferChecks ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_APK2_OfferChecks, 1);
+	const FnFrame frame (fnum::VR_APK2_OfferChecks);
 	float t1 = F(87732); // (read before written on a path: the VM's slot)
 	float serial, later, i, t0;
 	// VR_APK_Check(VR_ARK_CardCount() == 3, "a boss wave's clear offers three cards");
@@ -450,7 +450,7 @@ void VR_APK2_OfferChecks ()
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < G->FL_CLIENT_)) break;
 		qc::VR_ARK_Take(qc::VR_ARK_PoolBit(i));
 		i = i + 1.0f;
@@ -470,7 +470,7 @@ void VR_APK2_OfferChecks ()
 void VR_APK2_PickChecks ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_APK2_PickChecks, 2);
+	const FnFrame frame (fnum::VR_APK2_PickChecks);
 	float t1 = F(87732); // (read before written on a path: the VM's slot)
 	float n, chosen, t0;
 	// VR_ARK_Offer(5);
@@ -516,7 +516,7 @@ void VR_APK2_PickChecks ()
 void VR_APK2_Begin ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_APK2_Begin, 2);
+	const FnFrame frame (fnum::VR_APK2_Begin);
 	// ark_t_step = 1;
 	G->ark_t_step = 1.0f;
 	// if(!ar_mgr)
@@ -542,7 +542,7 @@ void VR_APK2_Begin ()
 void VR_APK2_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_APK2_Frame, 2);
+	const FnFrame frame (fnum::VR_APK2_Frame);
 	// if(ark_t_step == 1) { ark_t_step = 2; return; } // (a frame, as a real clear's offer has)
 	if (G->ark_t_step == 1.0f)
 	{
@@ -570,7 +570,7 @@ void VR_APK2_Frame ()
 void VR_APK1_Pool ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_APK1_Pool, 3);
+	const FnFrame frame (fnum::VR_APK1_Pool);
 	float t1 = F(87732); // (read before written on a path: the VM's slot)
 	float i, bit, seen, distinct, named, j, coloured, k, t0;
 	glm::vec3 v0;
@@ -582,7 +582,7 @@ void VR_APK1_Pool ()
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < G->FL_CLIENT_)) break;
 		// bit = VR_ARK_PoolBit(i);
 		bit = qc::VR_ARK_PoolBit(i);
@@ -611,7 +611,7 @@ void VR_APK1_Pool ()
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < G->FL_CLIENT_)) break;
 		// bit = VR_ARK_PoolBit(i);
 		bit = qc::VR_ARK_PoolBit(i);
@@ -637,7 +637,7 @@ void VR_APK1_Pool ()
 		j = i + 1.0f;
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(j < G->FL_CLIENT_)) break;
 			// if(VR_ARK_Model(bit) == VR_ARK_Model(VR_ARK_PoolBit(j))) { named = FALSE; }
 			I(OFS_RETURN) = qc::VR_ARK_Model(bit);
@@ -661,7 +661,7 @@ void VR_APK1_Pool ()
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < G->FL_CLIENT_)) break;
 		// bit = VR_ARK_PoolBit(i);
 		bit = qc::VR_ARK_PoolBit(i);
@@ -685,7 +685,7 @@ void VR_APK1_Pool ()
 		k = i + 1.0f;
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(k < G->FL_CLIENT_)) break;
 			// if(VR_ARK_Colour(bit) == VR_ARK_Colour(VR_ARK_PoolBit(k))) { coloured = FALSE; }
 			QSETV(OFS_RETURN, qc::VR_ARK_Colour(bit));
@@ -731,7 +731,7 @@ void VR_APK1_Pool ()
 void VR_APK1_State ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_APK1_State, 4);
+	const FnFrame frame (fnum::VR_APK1_State);
 	float i;
 	// ar_mgr.ark_taken = 0;
 	Ent (G->ar_mgr).set (&qfields::ark_taken, 0.0f);
@@ -758,7 +758,7 @@ void VR_APK1_State ()
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < G->FL_CLIENT_)) break;
 		qc::VR_ARK_Take(qc::VR_ARK_PoolBit(i));
 		i = i + 1.0f;
@@ -772,7 +772,7 @@ void VR_APK1_State ()
 void VR_APK1_Run ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_APK1_Run, 1);
+	const FnFrame frame (fnum::VR_APK1_Run);
 	// if(!ar_mgr)
 	if (!G->ar_mgr)
 	{
@@ -794,7 +794,7 @@ void VR_APK1_Run ()
 void VR_APK3_Save ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_APK3_Save, 1);
+	const FnFrame frame (fnum::VR_APK3_Save);
 	// ark_t_p = VR_PlayerAlive();
 	QCPP_CALL(765426, 0, qct::VR_PlayerAlive);
 	G->ark_t_p = Ent (I(OFS_RETURN));
@@ -827,7 +827,7 @@ void VR_APK3_Save ()
 void VR_APK3_Restore ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_APK3_Restore, 4);
+	const FnFrame frame (fnum::VR_APK3_Restore);
 	float t1;
 	// if(!ark_t_saved || !ark_t_p) { return; }
 	t1 = QCPP_ENOT(G->ark_t_p);
@@ -861,7 +861,7 @@ void VR_APK3_Restore ()
 float VR_APK_Near (float xA, float xB)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_APK_Near, 3);
+	const FnFrame frame (fnum::VR_APK_Near);
 	float t1 = F(87732); // (read before written on a path: the VM's slot)
 	float t0;
 	// return (xA > xB - 0.01) && (xA < xB + 0.01);
@@ -876,7 +876,7 @@ float VR_APK_Near (float xA, float xB)
 // vr_arena_perks_test.qc:327
 void VR_APK3_Kill (int e, int by, float xKind)
 {
-	const FnFrame frame (fnum::VR_APK3_Kill, 5);
+	const FnFrame frame (fnum::VR_APK3_Kill);
 	// VR_Hit_Begin(xKind, -1, '0 0 0', '0 0 0');
 	qc::VR_Hit_Begin(xKind, -1.0f, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// VR_ARK_Kill(e, by);
@@ -890,7 +890,7 @@ void VR_APK3_Kill (int e, int by, float xKind)
 void VR_APK3_Off ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_APK3_Off, 7);
+	const FnFrame frame (fnum::VR_APK3_Off);
 	int t0;
 	// ar_mgr.ark_taken = 0;
 	Ent (G->ar_mgr).set (&qfields::ark_taken, 0.0f);
@@ -926,7 +926,7 @@ void VR_APK3_Off ()
 void VR_APK3_Quad ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_APK3_Quad, 8);
+	const FnFrame frame (fnum::VR_APK3_Quad);
 	// ar_mgr.ark_taken = ARK_QUAD;
 	Ent (G->ar_mgr).set (&qfields::ark_taken, G->TRUE_);
 	// ark_t_p.super_damage_finished = 0;
@@ -968,7 +968,7 @@ void VR_APK3_Quad ()
 void VR_APK3_QuadLate ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_APK3_QuadLate, 4);
+	const FnFrame frame (fnum::VR_APK3_QuadLate);
 	// VR_APK_Check(ark_t_p.super_damage_finished <= time, "Quad Strike: and it is gone again 2 seconds later");
 	qc::VR_APK_Check(float(E(G->ark_t_p)->super_damage_finished <= G->time), QSTR(75079, "Quad Strike: and it is gone again 2 seconds later"));
 	// }
@@ -978,7 +978,7 @@ void VR_APK3_QuadLate ()
 void VR_APK3_Feed ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_APK3_Feed, 10);
+	const FnFrame frame (fnum::VR_APK3_Feed);
 	// ar_mgr.ark_taken = ARK_FEED;
 	Ent (G->ar_mgr).set (&qfields::ark_taken, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
 	// ar_mgr.ark_feed_at = 0;
@@ -1020,7 +1020,7 @@ void VR_APK3_Feed ()
 void VR_APK3_Snap ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_APK3_Snap, 8);
+	const FnFrame frame (fnum::VR_APK3_Snap);
 	// ar_mgr.ark_taken = ARK_SNAP;
 	Ent (G->ar_mgr).set (&qfields::ark_taken, G->VR_ATT_DAGGER_);
 	// ark_t_p.health = 50;
@@ -1048,7 +1048,7 @@ void VR_APK3_Snap ()
 void VR_APK3_Iron ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_APK3_Iron, 7);
+	const FnFrame frame (fnum::VR_APK3_Iron);
 	// ar_mgr.ark_taken = ARK_IRON;
 	Ent (G->ar_mgr).set (&qfields::ark_taken, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// ark_t_p.armorvalue = 0;
@@ -1074,7 +1074,7 @@ void VR_APK3_Iron ()
 void VR_APK3_Wind ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_APK3_Wind, 4);
+	const FnFrame frame (fnum::VR_APK3_Wind);
 	int t0;
 	// ar_mgr.ark_taken = ARK_WIND;
 	Ent (G->ar_mgr).set (&qfields::ark_taken, G->FL_CLIENT_);
@@ -1112,7 +1112,7 @@ void VR_APK3_Wind ()
 void VR_APK3_Quart ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_APK3_Quart, 8);
+	const FnFrame frame (fnum::VR_APK3_Quart);
 	// ar_mgr.ark_taken = ARK_QUART;
 	Ent (G->ar_mgr).set (&qfields::ark_taken, G->FL_MONSTER_);
 	// ark_t_p.items = IT_SHOTGUN;
@@ -1152,7 +1152,7 @@ void VR_APK3_Quart ()
 void VR_APK3_Spoils ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_APK3_Spoils, 4);
+	const FnFrame frame (fnum::VR_APK3_Spoils);
 	float gun0;
 	// ar_mgr.ark_taken = ARK_SPOIL;
 	Ent (G->ar_mgr).set (&qfields::ark_taken, G->QVR_VRBITS0_OFFHAND_RELOADING_);
@@ -1182,7 +1182,7 @@ void VR_APK3_Spoils ()
 float VR_APK_CountEnts ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_APK_CountEnts, 3);
+	const FnFrame frame (fnum::VR_APK_CountEnts);
 	float n;
 	int e;
 	// float n = 0;
@@ -1191,7 +1191,7 @@ float VR_APK_CountEnts ()
 	e = QBUILTINI(qb::nextent, G->world);
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		n = n + 1.0f;
 		e = QBUILTINI(qb::nextent, e);
@@ -1204,7 +1204,7 @@ float VR_APK_CountEnts ()
 void VR_APK3_NoField ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_APK3_NoField, 3);
+	const FnFrame frame (fnum::VR_APK3_NoField);
 	float ents0, walk0;
 	int t0;
 	// ar_mgr.ark_taken = 0;
@@ -1235,7 +1235,7 @@ void VR_APK3_NoField ()
 void VR_APK3_Begin ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_APK3_Begin, 1);
+	const FnFrame frame (fnum::VR_APK3_Begin);
 	// if(!ar_mgr)
 	if (!G->ar_mgr)
 	{
@@ -1277,7 +1277,7 @@ void VR_APK3_Begin ()
 void VR_APK3_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_APK3_Frame, 2);
+	const FnFrame frame (fnum::VR_APK3_Frame);
 	// if(ark_t_step == 1)
 	if (G->ark_t_step == 1.0f)
 	{
@@ -1348,7 +1348,7 @@ void VR_APK3_Frame ()
 float VR_APK4_KillOne ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_APK4_KillOne, 1);
+	const FnFrame frame (fnum::VR_APK4_KillOne);
 	int p, e, next;
 	// entity p = VR_PlayerAlive();
 	p = qc::VR_PlayerAlive();
@@ -1362,7 +1362,7 @@ float VR_APK4_KillOne ()
 	// while(e)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// entity next = findflags(e, ar_slot, ar_wave);
 		next = QBUILTINI(qb::findflags, e, fld::ar_slot, G->ar_wave);
@@ -1384,7 +1384,7 @@ float VR_APK4_KillOne ()
 void VR_APK4_Begin ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_APK4_Begin, 1);
+	const FnFrame frame (fnum::VR_APK4_Begin);
 	// if(!ar_mgr)
 	if (!G->ar_mgr)
 	{
@@ -1422,7 +1422,7 @@ void VR_APK4_Begin ()
 void VR_APK4_OfferChecks ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_APK4_OfferChecks, 2);
+	const FnFrame frame (fnum::VR_APK4_OfferChecks);
 	float boss, chosen, t0;
 	// float boss = cvar_hget(cvarh_vr_arena_boss_every);
 	boss = qbi::cvar_hget(G->cvarh_vr_arena_boss_every);
@@ -1486,7 +1486,7 @@ void VR_APK4_OfferChecks ()
 void VR_APK4_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_APK4_Frame, 2);
+	const FnFrame frame (fnum::VR_APK4_Frame);
 	bool t0;
 	// if(ark_t_step == 1)
 	if (G->ark_t_step == 1.0f)
@@ -1511,7 +1511,7 @@ void VR_APK4_Frame ()
 void VR_APK5_Begin ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_APK5_Begin, 1);
+	const FnFrame frame (fnum::VR_APK5_Begin);
 	// if(!ar_mgr)
 	if (!G->ar_mgr)
 	{
@@ -1560,7 +1560,7 @@ void VR_APK5_Begin ()
 float VR_APK5_Still ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_APK5_Still, 2);
+	const FnFrame frame (fnum::VR_APK5_Still);
 	float t0;
 	// if(ar_wave != ark_t5_wave) { return FALSE; }
 	if (G->ar_wave != G->ark_t5_wave)
@@ -1591,7 +1591,7 @@ float VR_APK5_Still ()
 void VR_APK5_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_APK5_Frame, 2);
+	const FnFrame frame (fnum::VR_APK5_Frame);
 	float t0;
 	// if(ark_t_step == 1) // the boss wave's foes brought down until its clear's cards are up
 	if (G->ark_t_step == 1.0f)
@@ -1776,7 +1776,7 @@ void VR_APK5_Frame ()
 void VR_ARENA_PERKS_Test_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARENA_PERKS_Test_Frame, 2);
+	const FnFrame frame (fnum::VR_ARENA_PERKS_Test_Frame);
 	float c;
 	// float c = cvar_hget(cvarh_vr_arena_perks_test);
 	c = qbi::cvar_hget(G->cvarh_vr_arena_perks_test);

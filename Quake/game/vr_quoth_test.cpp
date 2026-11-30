@@ -69,7 +69,7 @@ namespace qc
 void VR_QT_CountUse ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_QT_CountUse, 2);
+	const FnFrame frame (fnum::VR_QT_CountUse);
 	// void() VR_QT_CountUse = { vr_qt_uses = vr_qt_uses + 1; };
 	G->vr_qt_uses = G->vr_qt_uses + 1.0f;
 }
@@ -78,7 +78,7 @@ void VR_QT_CountUse ()
 void VR_QT_CountMore ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_QT_CountMore, 2);
+	const FnFrame frame (fnum::VR_QT_CountMore);
 	// void() VR_QT_CountMore = { vr_qt_more = vr_qt_more + 1; };
 	G->vr_qt_more = G->vr_qt_more + 1.0f;
 }
@@ -87,7 +87,7 @@ void VR_QT_CountMore ()
 float VR_QT_Grunts ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_QT_Grunts, 4);
+	const FnFrame frame (fnum::VR_QT_Grunts);
 	float n = F(77491); // (read before written on a path: the VM's slot)
 	float t0, t1;
 	int e;
@@ -95,7 +95,7 @@ float VR_QT_Grunts ()
 	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53651, "monster_army"));
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if (e.flags & FL_MONSTER && e.health > 0 && e.target == "vr_qt_wave")
 		t0 = (float)((int)E(e)->flags & (int)G->FL_MONSTER_);
@@ -124,7 +124,7 @@ float VR_QT_Grunts ()
 void VR_QT_SpawnersDone ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_QT_SpawnersDone, 1);
+	const FnFrame frame (fnum::VR_QT_SpawnersDone);
 	float t0;
 	int t1;
 	// if (vr_qt_map)
@@ -160,7 +160,7 @@ void VR_QT_SpawnersDone ()
 void VR_QT_Use (int s)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_QT_Use, 4);
+	const FnFrame frame (fnum::VR_QT_Use);
 	int oself;
 	// oself = self;
 	oself = G->self.ofs ();
@@ -177,7 +177,7 @@ void VR_QT_Use (int s)
 void VR_Quoth_Test (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Quoth_Test, 3);
+	const FnFrame frame (fnum::VR_Quoth_Test);
 	int t, u, oself, w, s, t0, t1;
 	// VR_Test_BeginFlags("quothkeys", VR_TEST_LOUD); // (not ECHO: its localcmd would queue after a script's quit)
 	qc::VR_Test_BeginFlags(QSTR(76485, "quothkeys"), G->TRUE_);
@@ -199,7 +199,7 @@ void VR_Quoth_Test (int p)
 	u = QBUILTINI(qb::find, G->world, fld::classname, QSTR(76465, "vr_quoth_alias"));
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!u) break;
 		// u.classname = "vr_qt_oldalias";
 		Ent (u).set (&qfields::classname, game::Str (QSTR(76489, "vr_qt_oldalias")));
@@ -209,7 +209,7 @@ void VR_Quoth_Test (int p)
 	u = QBUILTINI(qb::find, G->world, fld::classname, QSTR(76489, "vr_qt_oldalias"));
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!u) break;
 		// u.owner.targetname2 = "";
 		Ent (E(u)->owner).set (&qfields::targetname2, game::Str (QSTR(53425, "")));
@@ -359,7 +359,7 @@ void VR_Quoth_Test (int p)
 void VR_QP_GoalUse ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_QP_GoalUse, 2);
+	const FnFrame frame (fnum::VR_QP_GoalUse);
 	// void() VR_QP_GoalUse = { vr_qp_goalused = vr_qp_goalused + 1; };
 	G->vr_qp_goalused = G->vr_qp_goalused + 1.0f;
 }
@@ -368,7 +368,7 @@ void VR_QP_GoalUse ()
 int VR_QP_Goal ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_QP_Goal, 2);
+	const FnFrame frame (fnum::VR_QP_Goal);
 	// if (mapname == "ne_marb") return "keyblockmarb"; // its four waves' counters (wave1..wave4, keyblock)
 	if (QCPP_SEQ(G->mapname, QSTR(76499, "ne_marb")))
 	{
@@ -402,7 +402,7 @@ int VR_QP_Goal ()
 void VR_QP_Round ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_QP_Round, 3);
+	const FnFrame frame (fnum::VR_QP_Round);
 	float awake = F(77495); // (read before written on a path: the VM's slot)
 	int t1 = I(77498); // (read before written on a path: the VM's slot)
 	int e, oself, oother, ternary, t0, t2;
@@ -429,7 +429,7 @@ void VR_QP_Round ()
 	e = QBUILTINI(qb::nextent, G->world);
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if (e.flags & FL_MONSTER && !e.vr_qp_mark)
 		t0 = QI((float)((int)E(e)->flags & (int)G->FL_MONSTER_));
@@ -460,7 +460,7 @@ void VR_QP_Round ()
 	e = QBUILTINI(qb::nextent, G->world);
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if (e.touch && e.vr_qp_mark != 2 && e.solid == SOLID_TRIGGER &&
 		t0 = E(e)->touch.num ();
@@ -536,7 +536,7 @@ void VR_QP_Round ()
 	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(54047, "func_button"));
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if (e.vr_qp_mark != 3 && e.state == STATE_BOTTOM && (e.touch || e.takedamage))
 		t0 = QI(E(e)->vr_qp_mark != 3.0f);
@@ -601,7 +601,7 @@ void VR_QP_Round ()
 	e = QBUILTINI(qb::nextent, G->world);
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if (e.flags & FL_MONSTER && e.health > 0 && e.takedamage && e.solid != SOLID_NOT && e.modelindex)
 		t0 = QI((float)((int)E(e)->flags & (int)G->FL_MONSTER_));
@@ -681,7 +681,7 @@ void VR_QP_Round ()
 			e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(57223, "trigger_counter"));
 			for (;;)
 			{
-				frame.loop (1);
+				frame.loop ();
 				if (!e) break;
 				// e.height, e.ad_estate));
 				QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(76512, "quothplay: counter %s (%s) %g of %g left, state %g\n"), E(e)->targetname.bits (), E(e)->target.bits (), E(e)->count, E(e)->height, E(e)->ad_estate));
@@ -692,7 +692,7 @@ void VR_QP_Round ()
 			e = QBUILTINI(qb::find, G->world, fld::target, F(OFS_RETURN));
 			for (;;)
 			{
-				frame.loop (1);
+				frame.loop ();
 				if (!e) break;
 				// e.targetname, e.solid, e.touch != SUB_Null && e.touch != __NULL__, e.use != __NULL__, e.ad_estate,
 				t0 = QI(E(e)->touch != G->SUB_Null);
@@ -728,7 +728,7 @@ void VR_QP_Round ()
 void VR_Quoth_Play (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Quoth_Play, 3);
+	const FnFrame frame (fnum::VR_Quoth_Play);
 	float t0;
 	int s, w;
 	// VR_Test_BeginFlags("quothplay", VR_TEST_LOUD);
@@ -772,7 +772,7 @@ void VR_Quoth_Play (int p)
 glm::vec3 VR_QF_Floor (glm::vec3 at)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_QF_Floor, 6);
+	const FnFrame frame (fnum::VR_QF_Floor);
 	// traceline(at, at - '0 0 256', TRUE, world);
 	QBUILTIN(qb::traceline, at, at - glm::vec3(0.0f, 0.0f, 256.0f), G->TRUE_, G->world);
 	// return trace_endpos + '0 0 24.03';
@@ -783,7 +783,7 @@ glm::vec3 VR_QF_Floor (glm::vec3 at)
 void VR_QF_Think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_QF_Think, 2);
+	const FnFrame frame (fnum::VR_QF_Think);
 	float hits, t0;
 	int t1 = I(88024); // (read before written on a path: the VM's slot)
 	int os, fx;
@@ -861,7 +861,7 @@ void VR_QF_Think ()
 void VR_Quoth_FieldTest (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Quoth_FieldTest, 3);
+	const FnFrame frame (fnum::VR_Quoth_FieldTest);
 	float t4 = F(88024); // (read before written on a path: the VM's slot)
 	float t3;
 	int e, w;
@@ -876,7 +876,7 @@ void VR_Quoth_FieldTest (int p)
 	e = QBUILTINI(qb::nextent, G->world);
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if (e.ad_classtype == ad_CT_FUNCTOGWALL && e.dmg > 0 && e.ad_estate == ad_ESTATE_ON)
 		t3 = E(e)->ad_classtype == G->ad_CT_FUNCTOGWALL;

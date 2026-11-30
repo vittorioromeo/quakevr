@@ -75,7 +75,7 @@ namespace qc
 // vr_armedrepl_test.qc:24
 void ArraySet_vr_agrt_keep (float indexs___, float value___)
 {
-	QCPP_ENTERF(25155, 2);
+	QCPP_ENTERF(25155);
 	// float vr_agrt_keep[16];   // the settings put back at the end
 	if (!(indexs___ < 0.0f))
 	{
@@ -179,7 +179,7 @@ void ArraySet_vr_agrt_keep (float indexs___, float value___)
 // vr_armedrepl_test.qc:24
 void ArrayGet_vr_agrt_keep (float __indexg)
 {
-	QCPP_ENTERF(25156, 2);
+	QCPP_ENTERF(25156);
 	// float vr_agrt_keep[16];   // the settings put back at the end
 	if (!(__indexg < 0.0f))
 	{
@@ -264,7 +264,7 @@ void ArrayGet_vr_agrt_keep (float __indexg)
 // vr_armedrepl_test.qc:407
 void ArrayGet_vr_agrt_res (float __indexg)
 {
-	QCPP_ENTERF(25157, 2);
+	QCPP_ENTERF(25157);
 	// float vr_agrt_res[32];         // per case (kind * 2 + replaced): shots, hits, dmg, guns, packs, ammo, extra, n
 	if (!(__indexg < 0.0f))
 	{
@@ -425,7 +425,7 @@ void ArrayGet_vr_agrt_res (float __indexg)
 // vr_armedrepl_test.qc:407
 void ArraySet_vr_agrt_res (float indexs___, float value___)
 {
-	QCPP_ENTERF(25158, 2);
+	QCPP_ENTERF(25158);
 	// float vr_agrt_res[32];         // per case (kind * 2 + replaced): shots, hits, dmg, guns, packs, ammo, extra, n
 	if (!(indexs___ < 0.0f))
 	{
@@ -623,7 +623,7 @@ void ArraySet_vr_agrt_res (float indexs___, float value___)
 int VR_AGRT_CvarName (float i)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGRT_CvarName, 2);
+	const FnFrame frame (fnum::VR_AGRT_CvarName);
 	// if(i == 0) { return "vr_agrunt_repl"; }
 	if (i == 0.0f)
 	{
@@ -687,13 +687,13 @@ int VR_AGRT_CvarName (float i)
 void VR_AGRT_Save ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGRT_Save, 1);
+	const FnFrame frame (fnum::VR_AGRT_Save);
 	float i;
 	// for(i = 0; i < VR_AGRT_NCVARS; i++)
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < G->IID_WETSUIT_)) break;
 		// vr_agrt_keep[i] = cvar(VR_AGRT_CvarName(i));
 		QBUILTIN(qb::cvar, QF(qc::VR_AGRT_CvarName(i)));
@@ -710,13 +710,13 @@ void VR_AGRT_Save ()
 void VR_AGRT_Restore ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGRT_Restore, 1);
+	const FnFrame frame (fnum::VR_AGRT_Restore);
 	float i, t0;
 	// for(i = 0; i < VR_AGRT_NCVARS; i++)
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < G->IID_WETSUIT_)) break;
 		// cvar_set(VR_AGRT_CvarName(i), ftos(vr_agrt_keep[i]));
 		I(OFS_RETURN) = qc::VR_AGRT_CvarName(i);
@@ -735,7 +735,7 @@ void VR_AGRT_Restore ()
 void VR_AGRT_Set (float common, float uncommon, float rare, float dual, float gunaxe)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGRT_Set, 3);
+	const FnFrame frame (fnum::VR_AGRT_Set);
 	// cvar_set("vr_agrunt_repl", "1");
 	QBUILTIN(qb::cvar_set, QSTR(51372, "vr_agrunt_repl"), QSTR(54853, "1"));
 	// cvar_set("vr_agrunt_repl_id", "1");
@@ -766,7 +766,7 @@ void VR_AGRT_Set (float common, float uncommon, float rare, float dual, float gu
 void VR_AGRT_Roll (float kind, float n, float base)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGRT_Roll, 11);
+	const FnFrame frame (fnum::VR_AGRT_Roll);
 	float i;
 	glm::vec3 s;
 	// vr_agrt_n = n;
@@ -793,7 +793,7 @@ void VR_AGRT_Roll (float kind, float n, float base)
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < n)) break;
 		// s_x = VR_AGR_Mod((base + i) * 37 + 11, 30011);
 		s.x = qc::VR_AGR_Mod(((base + i) * 37.0f) + 11.0f, 30011.0f);
@@ -855,7 +855,7 @@ void VR_AGRT_Roll (float kind, float n, float base)
 void VR_AGRT_Share (int what, float count, float lo, float hi)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGRT_Share, 3);
+	const FnFrame frame (fnum::VR_AGRT_Share);
 	float f;
 	// float f = count / max(1, vr_agrt_n);
 	f = count / qbi::max_(1.0f, G->vr_agrt_n);
@@ -869,7 +869,7 @@ void VR_AGRT_Share (int what, float count, float lo, float hi)
 void VR_AGRT_Own (float wid, float has)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGRT_Own, 2);
+	const FnFrame frame (fnum::VR_AGRT_Own);
 	// if(has)
 	if (has != 0.0f)
 	{
@@ -887,7 +887,7 @@ void VR_AGRT_Own (float wid, float has)
 int VR_AGRT_Make (float kind, glm::vec3 at, float repl)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGRT_Make, 2);
+	const FnFrame frame (fnum::VR_AGRT_Make);
 	int ternary, oldself, ternary_77506, g_;
 	// cvar_set("vr_agrunt_repl", repl ? "1" : "0");
 	if (repl != 0.0f)
@@ -939,7 +939,7 @@ int VR_AGRT_Make (float kind, glm::vec3 at, float repl)
 glm::vec3 VR_AGRT_Ahead (float fw, float side)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGRT_Ahead, 2);
+	const FnFrame frame (fnum::VR_AGRT_Ahead);
 	glm::vec3 f, l;
 	// makevectors(vr_agt_player.angles);
 	QBUILTIN(qb::makevectors, E(G->vr_agt_player)->angles);
@@ -963,7 +963,7 @@ glm::vec3 VR_AGRT_Ahead (float fw, float side)
 void VR_AGRT_Remove (int g_)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGRT_Remove, 3);
+	const FnFrame frame (fnum::VR_AGRT_Remove);
 	// if(g.vr_ag)
 	if (E(g_)->vr_ag != 0.0f)
 	{
@@ -981,7 +981,7 @@ void VR_AGRT_Remove (int g_)
 void VR_AGRT_Stats ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGRT_Stats, 6);
+	const FnFrame frame (fnum::VR_AGRT_Stats);
 	float n, st, wk, nax, ndg, bad, dg, ax, h1, k, sum1, sum2, armed, native, plain, pass, code, ternary, ternary_77520, tplain, t0, t1;
 	int wg, wb, g_, v, t;
 	// float n = 500; // (each case a frame of its own: QuakeC's instruction budget)
@@ -1220,7 +1220,7 @@ void VR_AGRT_Stats ()
 		wk = 0.0f;
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(wk < 16.0f)) break;
 			// entity wg = VR_AGRT_Make(wk & 1, VR_AGRT_Ahead(200 + floor(wk / 4) * 60, (wk & 3) * 60 - 90), TRUE);
 			t0 = (float)((int)wk & (int)1.0f);
@@ -1328,13 +1328,13 @@ void VR_AGRT_Stats ()
 		pass = 0.0f;
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(pass < 2.0f)) break;
 			// for(k = 0; k < 12; k++)
 			k = 0.0f;
 			for (;;)
 			{
-				frame.loop (2);
+				frame.loop ();
 				if (!(k < 12.0f)) break;
 				// entity g = VR_AGRT_Make(k & 1, VR_AGRT_Ahead(200 + floor(k / 4) * 60, (k & 3) * 60 - 90), TRUE);
 				t0 = (float)((int)k & (int)1.0f);
@@ -1446,7 +1446,7 @@ void VR_AGRT_Stats ()
 void VR_AGRT_Clear ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGRT_Clear, 2);
+	const FnFrame frame (fnum::VR_AGRT_Clear);
 	float t0;
 	int e, next;
 	// entity e = nextent(world);
@@ -1454,7 +1454,7 @@ void VR_AGRT_Clear ()
 	// while(e)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// entity next = nextent(e);
 		next = QBUILTINI(qb::nextent, e);
@@ -1478,7 +1478,7 @@ void VR_AGRT_Clear ()
 float VR_AGRT_Shots ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGRT_Shots, 2);
+	const FnFrame frame (fnum::VR_AGRT_Shots);
 	float ternary;
 	// float() VR_AGRT_Shots = { return (vr_agrt_case >= 2) ? vr_agr_shots_enf : vr_agr_shots_grunt; };
 	if (G->vr_agrt_case >= 2.0f)
@@ -1494,7 +1494,7 @@ float VR_AGRT_Shots ()
 void VR_AGRT_CountDrops (float c)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGRT_CountDrops, 3);
+	const FnFrame frame (fnum::VR_AGRT_CountDrops);
 	float t1 = F(77506); // (read before written on a path: the VM's slot)
 	float t2 = F(87718); // (read before written on a path: the VM's slot)
 	float at, on, mine;
@@ -1508,7 +1508,7 @@ void VR_AGRT_CountDrops (float c)
 	// while(e)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// entity next = nextent(e);
 		next = QBUILTINI(qb::nextent, e);
@@ -1595,7 +1595,7 @@ void VR_AGRT_CountDrops (float c)
 void VR_AGRT_Balance ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGRT_Balance, 3);
+	const FnFrame frame (fnum::VR_AGRT_Balance);
 	float t1 = F(77520); // (read before written on a path: the VM's slot)
 	float kind, repl, k, a, b, dpsA, dpsB, accA, accB, rateA, rateB, c, j, up, t0, t2;
 	int pl, nm, ternary, g_, m, e;
@@ -1616,7 +1616,7 @@ void VR_AGRT_Balance ()
 			k = 0.0f;
 			for (;;)
 			{
-				frame.loop (2);
+				frame.loop ();
 				if (!(k < 2.0f)) break;
 				// float a = k * 2;
 				a = k * 2.0f;
@@ -1900,7 +1900,7 @@ void VR_AGRT_Balance ()
 		j = 0.0f;
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(j < 8.0f)) break;
 			// entity m = VR_AGRT_Make(kind, VR_AGRT_Ahead(260, (j - 3.5) * 48), repl);
 			QSETV(OFS_RETURN, qc::VR_AGRT_Ahead(260.0f, (j - 3.5f) * 48.0f));
@@ -1934,7 +1934,7 @@ void VR_AGRT_Balance ()
 		// while(e)
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!e) break;
 			// if(e.vr_agrt_mark && e.health > 0)
 			t0 = E(e)->vr_agrt_mark;
@@ -1980,7 +1980,7 @@ void VR_AGRT_Balance ()
 void VR_AGRT_StepCheck (int what, float ok)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGRT_StepCheck, 3);
+	const FnFrame frame (fnum::VR_AGRT_StepCheck);
 	// VR_AGT_Check(what, ok);
 	qc::VR_AGT_Check(what, ok);
 	// vr_agrt_step = vr_agrt_step + 1;
@@ -1994,7 +1994,7 @@ void VR_AGRT_StepCheck (int what, float ok)
 float VR_AGRT_OnAxe ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGRT_OnAxe, 2);
+	const FnFrame frame (fnum::VR_AGRT_OnAxe);
 	float t1 = F(87717); // (read before written on a path: the VM's slot)
 	int t0;
 	// float() VR_AGRT_OnAxe = { return vr_agrt_g.vr_ag_prop && VR_AG_Class(vr_agrt_g.vr_ag_wid) == VR_AG_CLASS_MELEE; };
@@ -2010,7 +2010,7 @@ float VR_AGRT_OnAxe ()
 void VR_AGRT_GunAxe ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGRT_GunAxe, 6);
+	const FnFrame frame (fnum::VR_AGRT_GunAxe);
 	float timedOut, gunSide, axeSide, gunR, stabbed, dagger, t0, t1, t2;
 	int pl, g_, ternary, ternary_77505, gunP, ternary_77507, ternary_77509, b, ternary_77511, d, ternary_77515;
 	// entity pl = vr_agt_player;
@@ -2432,7 +2432,7 @@ void VR_AGRT_GunAxe ()
 void VR_AGRT_Census ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGRT_Census, 3);
+	const FnFrame frame (fnum::VR_AGRT_Census);
 	float live, armed, native, varied, waiting, pending, humans, lh, t0, t1;
 	int pl, e;
 	// entity pl = vr_agt_player;
@@ -2476,7 +2476,7 @@ void VR_AGRT_Census ()
 		// while(e)
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!e) break;
 			// if(e.MG_deferred)
 			if (E(e)->MG_deferred != 0.0f)
@@ -2540,7 +2540,7 @@ void VR_AGRT_Census ()
 		// while(e)
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!e) break;
 			// if((e.flags & FL_MONSTER) && e.health > 0 && !e.MG_deferred)
 			t0 = (float)((int)E(e)->flags & (int)G->FL_MONSTER_);
@@ -2580,7 +2580,7 @@ void VR_AGRT_Census ()
 // vr_armedrepl_test.qc:858
 void VR_AGRT_Frame (float t)
 {
-	const FnFrame frame (fnum::VR_AGRT_Frame, 2);
+	const FnFrame frame (fnum::VR_AGRT_Frame);
 	// if(t == 70) { VR_AGRT_Stats(); }
 	if (t == 70.0f)
 	{
@@ -2614,7 +2614,7 @@ void VR_AGRT_Frame (float t)
 void VR_AGRT_Begin ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGRT_Begin, 4);
+	const FnFrame frame (fnum::VR_AGRT_Begin);
 	float i;
 	// vr_agrt_step = 0;
 	G->vr_agrt_step = 0.0f;
@@ -2626,7 +2626,7 @@ void VR_AGRT_Begin ()
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < 32.0f)) break;
 		// vr_agrt_res[i] = 0;
 		qc::ArraySet_vr_agrt_res(i, 0.0f);

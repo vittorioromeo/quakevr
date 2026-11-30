@@ -49,7 +49,7 @@ namespace qc
 // vr_ragimpact_test.qc:15
 void ArrayGet_vr_rimp_test_parts (float __indexg)
 {
-	QCPP_ENTERF(24954, 2);
+	QCPP_ENTERF(24954);
 	// vector vr_rimp_test_parts[VR_LIMB_JOINTS];
 	if (!(__indexg < 0.0f))
 	{
@@ -178,7 +178,7 @@ void ArrayGet_vr_rimp_test_parts (float __indexg)
 // vr_ragimpact_test.qc:15
 void ArraySet_vr_rimp_test_parts (float indexs___, glm::vec3 value___)
 {
-	QCPP_ENTERF(24955, 2);
+	QCPP_ENTERF(24955);
 	// vector vr_rimp_test_parts[VR_LIMB_JOINTS];
 	if (!(indexs___ < 0.0f))
 	{
@@ -336,7 +336,7 @@ void ArraySet_vr_rimp_test_parts (float indexs___, glm::vec3 value___)
 void VR_RagImpact_Test (float xMode)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RagImpact_Test, 4);
+	const FnFrame frame (fnum::VR_RagImpact_Test);
 	float bestDist, down, limbs, i, head, near_, k, speed, up, ternary_77525, part, ternary_77530, ternary_77534, most, sum, n, b, moved, ternary_77547, drop, wall, w, move, full, ternary_77559, t0, t4;
 	int ternary, best, m, ternary_77505, ternary_77535;
 	glm::vec3 at, ternary_77512, from, dir, mid, on, over, at2, mid_77549, way, v0, v3, v4;
@@ -367,7 +367,7 @@ void VR_RagImpact_Test (float xMode)
 	m = QBUILTINI(qb::nextent, G->world);
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!m) break;
 		// if(!(m.flags & FL_MONSTER) || vlen(m.origin - self.origin) >= bestDist)
 		t0 = !(float)((int)E(m)->flags & (int)G->FL_MONSTER_);
@@ -465,7 +465,7 @@ void VR_RagImpact_Test (float xMode)
 		i = 1.0f;
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(i < 24.0f)) break;
 			// limbs = max(limbs, best.vr_limb_corpse_dmg[i]);
 			limbs = qbi::max_(limbs, QCPP_LOADF(best, (qc::ArrayGet_vr_limb_corpse_dmg(i), I(OFS_RETURN))));
@@ -514,7 +514,7 @@ void VR_RagImpact_Test (float xMode)
 		k = 0.0f;
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(k < 8.0f)) break;
 			// makevectors('0 1 0' * k * 45);
 			QBUILTIN(qb::makevectors, (glm::vec3(0.0f, 1.0f, 0.0f) * k) * 45.0f);
@@ -683,7 +683,7 @@ void VR_RagImpact_Test (float xMode)
 		b = 0.0f;
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(b < 24.0f)) break;
 			// vector at2 = ragdollpoint(best, b, '0 0 0', 1);
 			at2 = QBUILTINV(qb::ragdollpoint, best, b, glm::vec3(0.0f, 0.0f, 0.0f), 1.0f);
@@ -791,7 +791,7 @@ void VR_RagImpact_Test (float xMode)
 		w = 0.0f;
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(w < 8.0f)) break;
 			// makevectors('0 1 0' * w * 45);
 			QBUILTIN(qb::makevectors, (glm::vec3(0.0f, 1.0f, 0.0f) * w) * 45.0f);

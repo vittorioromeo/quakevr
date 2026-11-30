@@ -37,7 +37,7 @@ namespace qc
 void VR_HostErrorTest_Raise ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HostErrorTest_Raise, 3);
+	const FnFrame frame (fnum::VR_HostErrorTest_Raise);
 	int e;
 	// entity e = world;
 	e = G->world.ofs ();

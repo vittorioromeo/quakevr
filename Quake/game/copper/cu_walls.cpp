@@ -55,7 +55,7 @@ namespace qc
 void cu_bmodel_appear ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_bmodel_appear, 3);
+	const FnFrame frame (fnum::cu_bmodel_appear);
 	const Ent self = game::self ();
 	// if (!(self.spawnflags & 1))
 	if (!QI((float)((int)self->spawnflags & (int)1.0f)))
@@ -80,7 +80,7 @@ void cu_bmodel_appear ()
 void cu_bmodel_vanish ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_bmodel_vanish, 3);
+	const FnFrame frame (fnum::cu_bmodel_vanish);
 	const Ent self = game::self ();
 	// if (self.solid == cu_SOLID_NOT)
 	if (self->solid == G->cVR_OffHand)
@@ -126,7 +126,7 @@ void cu_bmodel_vanish ()
 void cu_wall_tdrop_think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wall_tdrop_think, 6);
+	const FnFrame frame (fnum::cu_wall_tdrop_think);
 	const Ent self = game::self ();
 	// self.owner.cu_buddy = world;
 	Ent (self->owner).set (&qfields::cu_buddy, G->world);
@@ -141,7 +141,7 @@ void cu_wall_tdrop_think ()
 void cu_bmodel_vanish_think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_bmodel_vanish_think, 2);
+	const FnFrame frame (fnum::cu_bmodel_vanish_think);
 	const Ent self = game::self ();
 	// if (self.cu_buddy)
 	if (self->cu_buddy)
@@ -158,7 +158,7 @@ void cu_bmodel_vanish_think ()
 void cu_bmodel_vanish_do ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_bmodel_vanish_do, 7);
+	const FnFrame frame (fnum::cu_bmodel_vanish_do);
 	const Ent self = game::self ();
 	// self.state = cu_STATE_TOP;
 	self.set (&qfields::state, 0.0f);
@@ -173,7 +173,7 @@ void cu_bmodel_vanish_do ()
 void cu_func_wall_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_func_wall_use, 3);
+	const FnFrame frame (fnum::cu_func_wall_use);
 	const Ent self = game::self ();
 	float t0;
 	// if (self.wait == -1)
@@ -212,7 +212,7 @@ void cu_func_wall_use ()
 void cu_func_wall_flip ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_func_wall_flip, 2);
+	const FnFrame frame (fnum::cu_func_wall_flip);
 	const Ent self = game::self ();
 	// if (self.noise) sound(self, cu_CHAN_BODY, self.noise, 1.0, cu_ATTN_NORM);
 	if (self->noise.id ())
@@ -244,7 +244,7 @@ void cu_func_wall_flip ()
 void cu_wall_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wall_touch, 3);
+	const FnFrame frame (fnum::cu_wall_touch);
 	const Ent self = game::self ();
 	// if (other.classname != "player") return;
 	if (QI(QCPP_SNE(E(G->other)->classname, QSTR(53483, "player"))))
@@ -297,7 +297,7 @@ Keys:
 void cu_func_wall ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_func_wall, 1);
+	const FnFrame frame (fnum::cu_func_wall);
 	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
@@ -381,7 +381,7 @@ Keys:
 void cu_func_wall_point ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_func_wall_point, 4);
+	const FnFrame frame (fnum::cu_func_wall_point);
 	const Ent self = game::self ();
 	float t0;
 	glm::vec3 v0;
@@ -411,7 +411,7 @@ Like a func_wall but calls makestatic.  Static entities are always nonsolid.
 void cu_func_static ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_func_static, 1);
+	const FnFrame frame (fnum::cu_func_static);
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
 	t0 = qc::cu_SUB_ShouldSpawn();
@@ -435,7 +435,7 @@ Like a func_wall but calls makestatic.  Static entities are always nonsolid.
 void cu_func_static_point ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_func_static_point, 1);
+	const FnFrame frame (fnum::cu_func_static_point);
 	// void() cu_func_static_point = { cu_func_wall_point(); makestatic(self); }
 	QCPP_CALL(810883, 0, qct::cu_func_wall_point);
 	I(OFS_PARM0) = G->self.ofs ();
@@ -449,7 +449,7 @@ A simple entity that looks solid but lets you walk through it. Functionally iden
 void cu_func_illusionary ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_func_illusionary, 1);
+	const FnFrame frame (fnum::cu_func_illusionary);
 	// cu_func_static();
 	QCPP_CALL(810887, 0, qct::cu_func_static);
 	// }
@@ -459,7 +459,7 @@ void cu_func_illusionary ()
 void cu_gate_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_gate_use, 2);
+	const FnFrame frame (fnum::cu_gate_use);
 	// cu_activator = self;
 	G->cu_activator = G->self;
 	// cu_SUB_UseTargetsSilent();
@@ -479,7 +479,7 @@ NEED_ALL	Must match all sigils/serverflags (default is to match any)
 void cu_func_episodegate ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_func_episodegate, 1);
+	const FnFrame frame (fnum::cu_func_episodegate);
 	const Ent self = game::self ();
 	float cu_runes, cu_inhibit, t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
@@ -546,7 +546,7 @@ If it does spawn, it fires its targets immediately.
 void cu_func_bossgate ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_func_bossgate, 1);
+	const FnFrame frame (fnum::cu_func_bossgate);
 	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;

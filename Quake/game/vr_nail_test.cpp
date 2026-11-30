@@ -74,7 +74,7 @@ namespace qc
 void VR_NLT_Next ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NLT_Next, 3);
+	const FnFrame frame (fnum::VR_NLT_Next);
 	// void() VR_NLT_Next = { vr_nlt_step++; vr_nlt_frames = 0; };
 	G->vr_nlt_step = G->vr_nlt_step + 1.0f;
 	G->vr_nlt_frames = 0.0f;
@@ -84,14 +84,14 @@ void VR_NLT_Next ()
 void VR_NLT_MarkSpikes ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NLT_MarkSpikes, 4);
+	const FnFrame frame (fnum::VR_NLT_MarkSpikes);
 	int e;
 	// entity e = find(world, classname, "spike");
 	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(55218, "spike"));
 	// while(e) { e.vr_nlt_mark = TRUE; e = find(e, classname, "spike"); }
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		Ent (e).set (&qfields::vr_nlt_mark, G->TRUE_);
 		e = QBUILTINI(qb::find, e, fld::classname, QSTR(55218, "spike"));
@@ -103,14 +103,14 @@ void VR_NLT_MarkSpikes ()
 int VR_NLT_NewSpike ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NLT_NewSpike, 4);
+	const FnFrame frame (fnum::VR_NLT_NewSpike);
 	int e;
 	// entity e = find(world, classname, "spike");
 	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(55218, "spike"));
 	// while(e)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if(!e.vr_nlt_mark) { return e; }
 		if (!QI(E(e)->vr_nlt_mark))
@@ -129,7 +129,7 @@ int VR_NLT_NewSpike ()
 void VR_NLT_Fire (float xCase)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NLT_Fire, 3);
+	const FnFrame frame (fnum::VR_NLT_Fire);
 	float wid, ternary, ternary_77505, ternary_77506, t0;
 	int p, os, a;
 	// entity p = vr_nlt_player;
@@ -216,7 +216,7 @@ void VR_NLT_Fire (float xCase)
 int VR_NLT_CaseName (float xCase)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NLT_CaseName, 2);
+	const FnFrame frame (fnum::VR_NLT_CaseName);
 	// if(xCase == 0) return "the player's nailgun";
 	if (xCase == 0.0f)
 	{
@@ -240,7 +240,7 @@ int VR_NLT_CaseName (float xCase)
 void VR_NLT_NailTouch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NLT_NailTouch, 2);
+	const FnFrame frame (fnum::VR_NLT_NailTouch);
 	const Ent self = game::self ();
 	float t0;
 	// if(cvar_hget(cvarh_developer) > 1)
@@ -272,7 +272,7 @@ void VR_NLT_NailTouch ()
 float VR_NLT_SweepLeft ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NLT_SweepLeft, 5);
+	const FnFrame frame (fnum::VR_NLT_SweepLeft);
 	float c;
 	int e;
 	// float c = 0;
@@ -282,7 +282,7 @@ float VR_NLT_SweepLeft ()
 	// while(e) { if(e.touch == VR_NLT_NailTouch) { c++; } e = find(e, classname, "spike"); }
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		if (E(e)->touch == G->VR_NLT_NailTouch)
 		{
@@ -298,7 +298,7 @@ float VR_NLT_SweepLeft ()
 void VR_NLT_SweepNail (float xOff)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NLT_SweepNail, 7);
+	const FnFrame frame (fnum::VR_NLT_SweepNail);
 	float t6 = F(87828); // (read before written on a path: the VM's slot)
 	int g_, os, n, t0;
 	glm::vec3 dir, side, v0;
@@ -350,7 +350,7 @@ void VR_NLT_SweepNail (float xOff)
 int VR_NLT_Hang (int xModel, glm::vec3 xAt, glm::vec3 xDir, float xLife)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NLT_Hang, 5);
+	const FnFrame frame (fnum::VR_NLT_Hang);
 	int os, n;
 	// entity os = self;
 	os = G->self.ofs ();
@@ -382,7 +382,7 @@ int VR_NLT_Hang (int xModel, glm::vec3 xAt, glm::vec3 xDir, float xLife)
 void VR_NLT_End ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NLT_End, 1);
+	const FnFrame frame (fnum::VR_NLT_End);
 	float t0;
 	// if(vr_nlt_g) { VR_AGT_Remove(vr_nlt_g); vr_nlt_g = world; }
 	if (G->vr_nlt_g)
@@ -410,7 +410,7 @@ void VR_NLT_End ()
 void VR_NLT_BagShape ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NLT_BagShape, 5);
+	const FnFrame frame (fnum::VR_NLT_BagShape);
 	int b;
 	glm::vec3 a, lo, hi, mid, v0;
 	// entity b = vr_nlt_bag;
@@ -452,7 +452,7 @@ void VR_NLT_BagShape ()
 float VR_NLT_BagReach (glm::vec3 s)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NLT_BagReach, 2);
+	const FnFrame frame (fnum::VR_NLT_BagReach);
 	float t0;
 	// return vr_nlt_bhalf_x * fabs(vr_nlt_bx * s) + vr_nlt_bhalf_y * fabs(vr_nlt_by * s) + vr_nlt_bhalf_z * fabs(vr_nlt_bz * s);
 	t0 = G->vr_nlt_bhalf.x * qbi::fabs(qdot(G->vr_nlt_bx, s));
@@ -465,7 +465,7 @@ float VR_NLT_BagReach (glm::vec3 s)
 float VR_NLT_InBag (glm::vec3 p, float xGrow)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NLT_InBag, 3);
+	const FnFrame frame (fnum::VR_NLT_InBag);
 	float t1 = F(87828); // (read before written on a path: the VM's slot)
 	float t0;
 	glm::vec3 d;
@@ -490,7 +490,7 @@ float VR_NLT_InBag (glm::vec3 p, float xGrow)
 void VR_NLT_BagTouch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NLT_BagTouch, 2);
+	const FnFrame frame (fnum::VR_NLT_BagTouch);
 	const Ent self = game::self ();
 	float t1 = F(87828); // (read before written on a path: the VM's slot)
 	float t0;
@@ -579,7 +579,7 @@ void VR_NLT_BagTouch ()
 void VR_NLT_BagNail (float xOff, float xUp)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NLT_BagNail, 5);
+	const FnFrame frame (fnum::VR_NLT_BagNail);
 	float t2 = F(87828); // (read before written on a path: the VM's slot)
 	float back;
 	int os, n, t1;
@@ -622,7 +622,7 @@ void VR_NLT_BagNail (float xOff, float xUp)
 float VR_NLT_BagLeft ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NLT_BagLeft, 5);
+	const FnFrame frame (fnum::VR_NLT_BagLeft);
 	float c;
 	int e;
 	// float c = 0;
@@ -632,7 +632,7 @@ float VR_NLT_BagLeft ()
 	// while(e) { if(e.touch == VR_NLT_BagTouch) { c++; } e = find(e, classname, "spike"); }
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		if (E(e)->touch == G->VR_NLT_BagTouch)
 		{
@@ -648,7 +648,7 @@ float VR_NLT_BagLeft ()
 void VR_NLT_BagStep ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NLT_BagStep, 2);
+	const FnFrame frame (fnum::VR_NLT_BagStep);
 	float t0, t1;
 	int os, nb, b, ternary;
 	// if(vr_nlt_frames == 1)
@@ -681,7 +681,7 @@ void VR_NLT_BagStep ()
 		// while(nb) { vr_nlt_bag = nb; nb = find(nb, model, "progs/backpack.mdl"); }
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!nb) break;
 			G->vr_nlt_bag = Ent (nb);
 			nb = QBUILTINI(qb::find, nb, fld::model, QSTR(54033, "progs/backpack.mdl"));
@@ -849,7 +849,7 @@ void VR_NLT_BagStep ()
 void VR_NLT_WoundStep ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NLT_WoundStep, 4);
+	const FnFrame frame (fnum::VR_NLT_WoundStep);
 	float t2 = F(87828); // (read before written on a path: the VM's slot)
 	float c, ternary, k, blood, t0;
 	int t, n, ternary_77503, nm, ternary_77511, ternary_77514;
@@ -1042,7 +1042,7 @@ void VR_NLT_WoundStep ()
 void VR_NailTest_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NailTest_Frame, 2);
+	const FnFrame frame (fnum::VR_NailTest_Frame);
 	float req, s, flown, want, ternary, before, ternary_77508, r, lim, t0;
 	int ternary_77511, e, nx, t1;
 	glm::vec3 eye, at, v0;
@@ -1352,7 +1352,7 @@ void VR_NailTest_Frame ()
 		// while(e) { entity nx = find(e, classname, "spike"); if(e.movetype == MOVETYPE_NONE) { remove(e); } e = nx; }
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!e) break;
 			nx = QBUILTINI(qb::find, e, fld::classname, QSTR(55218, "spike"));
 			if (E(e)->movetype == G->cVR_OffHand)

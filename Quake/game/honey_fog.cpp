@@ -54,7 +54,7 @@ namespace qc
 void setFog (int client, float density, glm::vec3 color)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::setFog, 3);
+	const FnFrame frame (fnum::setFog);
 	// stuffcmd(client, "\nfog ");
 	qc::stuffcmd(client, QSTR(62820, "\nfog "));
 	// stuffcmd_float(client, density);
@@ -80,7 +80,7 @@ void setFog (int client, float density, glm::vec3 color)
 void fog_updateAll ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::fog_updateAll, 1);
+	const FnFrame frame (fnum::fog_updateAll);
 	float t0;
 	int c;
 	// if(!VR_GameUtil_EnableHoneyExtensions() && !foundHoneyFogSettings)
@@ -191,7 +191,7 @@ void fog_updateAll ()
 void fog_setLocal (int c, glm::vec3 color, float density, float duration)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::fog_setLocal, 3);
+	const FnFrame frame (fnum::fog_setLocal);
 	float t1 = F(86367); // (read before written on a path: the VM's slot)
 	int t0;
 	// if(self == c.fog_local_owner) return;
@@ -234,7 +234,7 @@ void fog_setLocal (int c, glm::vec3 color, float density, float duration)
 void fog_releaseLocal (int c)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::fog_releaseLocal, 3);
+	const FnFrame frame (fnum::fog_releaseLocal);
 	// if(self != c.fog_local_owner) return;
 	if (G->self != E(c)->fog_local_owner)
 	{
@@ -254,7 +254,7 @@ void fog_releaseLocal (int c)
 void fog_setOverride (int c, glm::vec3 color, float density, float startAt, float duration)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::fog_setOverride, 14);
+	const FnFrame frame (fnum::fog_setOverride);
 	// c.fog_override_owner = self;
 	Ent (c).set (&qfields::fog_override_owner, G->self);
 	// c.fog_override_color = color;
@@ -298,7 +298,7 @@ s395445:
 void fog_releaseOverride (int c)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::fog_releaseOverride, 3);
+	const FnFrame frame (fnum::fog_releaseOverride);
 	// if(self != c.fog_override_owner) {
 	if (G->self != E(c)->fog_override_owner)
 	{
@@ -326,7 +326,7 @@ void fog_releaseOverride (int c)
 void fog_setOverrideConditional (int c, glm::vec3 color, float density, float currentFraction)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::fog_setOverrideConditional, 3);
+	const FnFrame frame (fnum::fog_setOverrideConditional);
 	// if(c.fog_override_owner == self) return;
 	if (E(c)->fog_override_owner == G->self)
 	{
@@ -355,7 +355,7 @@ void fog_setOverrideConditional (int c, glm::vec3 color, float density, float cu
 void fog_setOverrideFraction (int c, float fraction)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::fog_setOverrideFraction, 3);
+	const FnFrame frame (fnum::fog_setOverrideFraction);
 	// if(self != c.fog_override_owner) return;
 	if (G->self != E(c)->fog_override_owner)
 	{
@@ -371,7 +371,7 @@ void fog_setOverrideFraction (int c, float fraction)
 void fogcontroller_linkgroups ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::fogcontroller_linkgroups, 4);
+	const FnFrame frame (fnum::fogcontroller_linkgroups);
 	int t, starte;
 	// self.think = SUB_Null;
 	game::self ().set (&qfields::think, G->SUB_Null);
@@ -400,7 +400,7 @@ void fogcontroller_linkgroups ()
 	// self.owner = starte;            // master
 	for (;;)
 	{
-		frame.loop (5);
+		frame.loop ();
 		game::self ().set (&qfields::owner, Ent (starte));
 		// if(self.view_ofs) starte.view_ofs = self.view_ofs; //Target Color
 		if (!qvnot(E(G->self)->view_ofs))
@@ -447,7 +447,7 @@ void fogcontroller_linkgroups ()
 float trigger_touching (int o)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_touching, 9);
+	const FnFrame frame (fnum::trigger_touching);
 	const Ent self = game::self ();
 	glm::vec3 o_maxs, o_mins;
 	// o_maxs = o.maxs + o.origin;
@@ -498,7 +498,7 @@ float trigger_touching (int o)
 float trigger_touching_group (int o)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_touching_group, 3);
+	const FnFrame frame (fnum::trigger_touching_group);
 	float touching;
 	int starte, oself;
 	// touching = FALSE;
@@ -516,7 +516,7 @@ float trigger_touching_group (int o)
 	G->self = Ent (starte);
 	// touching = trigger_touching(o);
 s395597:
-	frame.loop (2);
+	frame.loop ();
 	touching = qc::trigger_touching(o);
 	// if(touching) break;
 	if (touching != 0.0f)
@@ -539,7 +539,7 @@ s395597:
 void fogcontroller_think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::fogcontroller_think, 2);
+	const FnFrame frame (fnum::fogcontroller_think);
 	float t0;
 	// if(trigger_touching_group(self.enemy)){
 	t0 = qc::trigger_touching_group(QI(E(G->self)->enemy.bits ())) != 0.0f;
@@ -563,7 +563,7 @@ void fogcontroller_think ()
 void fogcontroller_enable ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::fogcontroller_enable, 7);
+	const FnFrame frame (fnum::fogcontroller_enable);
 	const Ent self = game::self ();
 	// self.state = 1;
 	self.set (&qfields::state, 1.0f);
@@ -580,7 +580,7 @@ void fogcontroller_enable ()
 void fogcontroller_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::fogcontroller_touch, 3);
+	const FnFrame frame (fnum::fogcontroller_touch);
 	float t1;
 	int t0;
 	// if(other.classname != "player") return;
@@ -624,7 +624,7 @@ void fogcontroller_touch ()
 void trigger_fogcontroller ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_fogcontroller, 3);
+	const FnFrame frame (fnum::trigger_fogcontroller);
 	const Ent self = game::self ();
 	// if(!self.view_ofs) self.view_ofs = '1 0 0'; //Target Color
 	if (qvnot(self->view_ofs))

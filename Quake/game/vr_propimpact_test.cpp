@@ -111,7 +111,7 @@ namespace qc
 void VR_PropImp_StandInDie ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PropImp_StandInDie, 4);
+	const FnFrame frame (fnum::VR_PropImp_StandInDie);
 	const Ent self = game::self ();
 	// vr_propimp_dead = TRUE;
 	G->vr_propimp_dead = G->TRUE_;
@@ -124,7 +124,7 @@ void VR_PropImp_StandInDie ()
 float VR_PropImp_Broken (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PropImp_Broken, 2);
+	const FnFrame frame (fnum::VR_PropImp_Broken);
 	float t1 = F(86981); // (read before written on a path: the VM's slot)
 	float t0;
 	// return vr_propimp_dead || e.takedamage == DAMAGE_NO || e.health <= 0 || e.classname == "explo_box" ||
@@ -156,7 +156,7 @@ float VR_PropImp_Broken (int e)
 int VR_PropImp_Spawn (float xWhat, glm::vec3 xAt)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PropImp_Spawn, 3);
+	const FnFrame frame (fnum::VR_PropImp_Spawn);
 	float t0;
 	int e, os;
 	// vr_propimp_dead = FALSE;
@@ -228,7 +228,7 @@ int VR_PropImp_Spawn (float xWhat, glm::vec3 xAt)
 int VR_PropImp_Name (float xWhat)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PropImp_Name, 2);
+	const FnFrame frame (fnum::VR_PropImp_Name);
 	int ternary, ternary_77501, ternary_77502;
 	// return xWhat == 0 ? "small crate" : (xWhat == 1 ? "explosive box" : (xWhat == 2 ? "crate piece" : "rubble wall"));
 	if (xWhat == 0.0f)
@@ -260,7 +260,7 @@ int VR_PropImp_Name (float xWhat)
 void VR_PropImp_Done (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PropImp_Done, 2);
+	const FnFrame frame (fnum::VR_PropImp_Done);
 	float t0;
 	// if(!VR_PropImp_Broken(e))
 	t0 = qc::VR_PropImp_Broken(e);
@@ -278,7 +278,7 @@ void VR_PropImp_Done (int e)
 void VR_PropImp_Blow (int e, int xName, float xMult, float xHeft)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PropImp_Blow, 2);
+	const FnFrame frame (fnum::VR_PropImp_Blow);
 	float s0, st0, c0, x0, bs, h0, dmg, t0;
 	int b, ternary, ternary_77515, t1;
 	glm::vec3 mid;
@@ -358,7 +358,7 @@ void VR_PropImp_Blow (int e, int xName, float xMult, float xHeft)
 void VR_PropImp_Touch (int e, float xMult)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PropImp_Touch, 4);
+	const FnFrame frame (fnum::VR_PropImp_Touch);
 	float bs, h0, t0, t1;
 	int ternary, ternary_77507;
 	glm::vec3 oldVel, v0;
@@ -402,7 +402,7 @@ void VR_PropImp_Touch (int e, float xMult)
 float VR_PropImp_FindWall ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PropImp_FindWall, 4);
+	const FnFrame frame (fnum::VR_PropImp_FindWall);
 	const Ent self = game::self ();
 	float bestFrac, yaw;
 	glm::vec3 eye;
@@ -414,7 +414,7 @@ float VR_PropImp_FindWall ()
 	yaw = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(yaw < 360.0f)) break;
 		// makevectors('0 1 0' * yaw);
 		QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * yaw);
@@ -441,7 +441,7 @@ float VR_PropImp_FindWall ()
 void VR_PropImp_Smash (int e, int xName, float xMult)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PropImp_Smash, 1);
+	const FnFrame frame (fnum::VR_PropImp_Smash);
 	float m2u, bs, h0, held, clear, spd, broken, ternary;
 	int t4 = I(86981); // (read before written on a path: the VM's slot)
 	int ternary_77522, ternary_77523, t3;
@@ -528,7 +528,7 @@ void VR_PropImp_Smash (int e, int xName, float xMult)
 void VR_PropImp_Thrown (int e, int xName, float xSpeed, float xThrown)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PropImp_Thrown, 3);
+	const FnFrame frame (fnum::VR_PropImp_Thrown);
 	float h0, broken, ternary_77507;
 	int os, ternary, ternary_77508, ternary_77509;
 	// float h0 = e.health;
@@ -594,7 +594,7 @@ void VR_PropImp_Thrown (int e, int xName, float xSpeed, float xThrown)
 void VR_PropImp_ADStandIn (glm::vec3 xAt, float xStyle, float xHealth, int xName)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PropImp_ADStandIn, 1);
+	const FnFrame frame (fnum::VR_PropImp_ADStandIn);
 	float kind, t1;
 	int e, t0;
 	// entity e = spawn();
@@ -633,7 +633,7 @@ void VR_PropImp_ADStandIn (glm::vec3 xAt, float xStyle, float xHealth, int xName
 // vr_propimpact_test.qc:209
 float VR_PropImp_ThrowMult (float r)
 {
-	const FnFrame frame (fnum::VR_PropImp_ThrowMult, 2);
+	const FnFrame frame (fnum::VR_PropImp_ThrowMult);
 	float ternary;
 	// if(r == 0)
 	if (r == 0.0f)
@@ -679,7 +679,7 @@ float VR_PropImp_ThrowMult (float r)
 void VR_PropImp_Run ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PropImp_Run, 3);
+	const FnFrame frame (fnum::VR_PropImp_Run);
 	float t1 = F(86981); // (read before written on a path: the VM's slot)
 	float k, j, ternary, ternary_77507, ternary_77508, t, ternary_77511, ternary_77512, s, what, ternary_77515, ternary_77516, ternary_77518, ci, ei, pi, r, kindT, ternary_77524, ternary_77525, base, ternary_77527, ternary_77528, t0;
 	int name, e, p, h, q;
@@ -692,7 +692,7 @@ void VR_PropImp_Run ()
 	k = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(k < 4.0f)) break;
 		// string name = VR_PropImp_Name(k);
 		name = qc::VR_PropImp_Name(k);
@@ -711,7 +711,7 @@ void VR_PropImp_Run ()
 		j = 0.0f;
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(j < 4.0f)) break;
 			// e = VR_PropImp_Spawn(k, at);
 			e = qc::VR_PropImp_Spawn(k, at);
@@ -753,7 +753,7 @@ void VR_PropImp_Run ()
 	t = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(t < 3.0f)) break;
 		// entity p = VR_PropImp_Spawn(2, at);
 		p = qc::VR_PropImp_Spawn(2.0f, at);
@@ -798,7 +798,7 @@ void VR_PropImp_Run ()
 		s = 0.0f;
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(s < 4.0f)) break;
 			// float what = s < 2 ? 0 : (s == 2 ? 1 : 2);
 			if (s < 2.0f)
@@ -848,7 +848,7 @@ void VR_PropImp_Run ()
 	r = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(r < 9.0f)) break;
 		// float kindT = r < 3 ? 0 : (r < 5 ? 1 : 2);
 		if (r < 3.0f)
@@ -915,7 +915,7 @@ void VR_PropImp_Run ()
 int VR_PropImp_LightName (float k)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PropImp_LightName, 2);
+	const FnFrame frame (fnum::VR_PropImp_LightName);
 	int ternary, ternary_77501, ternary_77502, ternary_77503;
 	// return k == 0 ? "nail magazine" : (k == 1 ? "super nail magazine" : (k == 2 ? "cell" : (k == 3 ? "shell" : "small crate")));
 	if (k == 0.0f)
@@ -955,7 +955,7 @@ int VR_PropImp_LightName (float k)
 int VR_PropImp_LightMake (float k, glm::vec3 xAt)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PropImp_LightMake, 2);
+	const FnFrame frame (fnum::VR_PropImp_LightMake);
 	float wid, ternary, ternary_77506, ternary_77507, aid, ternary_77509, ternary_77510, ternary_77511, t0;
 	int c;
 	// if(k == 4)
@@ -1029,7 +1029,7 @@ int VR_PropImp_LightMake (float k, glm::vec3 xAt)
 void VR_PropImp_LightStep ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PropImp_LightStep, 2);
+	const FnFrame frame (fnum::VR_PropImp_LightStep);
 	const Ent self = game::self ();
 	float k, gone, h, ternary, t0, t1;
 	int ternary_77506, t;
@@ -1156,7 +1156,7 @@ void VR_PropImp_LightStep ()
 void VR_PropImp_BlastStep ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PropImp_BlastStep, 3);
+	const FnFrame frame (fnum::VR_PropImp_BlastStep);
 	float gone, ternary_77507, ternary_77508, ternary_77510;
 	int ternary, ternary_77504, ternary_77505, ternary_77506, boom;
 	glm::vec3 at, v0;
@@ -1299,7 +1299,7 @@ void VR_PropImp_BlastStep ()
 // vr_propimpact_test.qc:470
 float VR_PropImp_FtSpeed (float c)
 {
-	const FnFrame frame (fnum::VR_PropImp_FtSpeed, 2);
+	const FnFrame frame (fnum::VR_PropImp_FtSpeed);
 	float t0;
 	// float(float c) VR_PropImp_FtSpeed = { return 10 + 3 * mod(floor(c / 2), 3); };
 	t0 = 3.0f * qc::mod(qbi::floor(c / 2.0f), 3.0f);
@@ -1310,7 +1310,7 @@ float VR_PropImp_FtSpeed (float c)
 void VR_PropImp_FtClear ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PropImp_FtClear, 4);
+	const FnFrame frame (fnum::VR_PropImp_FtClear);
 	// if(vr_propimp_ft_mon != world && vr_propimp_ft_mon.modelindex)
 	if ((G->vr_propimp_ft_mon != G->world) && E(G->vr_propimp_ft_mon)->modelindex)
 	{
@@ -1344,7 +1344,7 @@ void VR_PropImp_FtClear ()
 void VR_PropImp_FtStep ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PropImp_FtStep, 4);
+	const FnFrame frame (fnum::VR_PropImp_FtStep);
 	float t3 = F(86994); // (read before written on a path: the VM's slot)
 	float c, tank, ogre, speed, hurt, dmg, ternary_77519, ternary_77520, whole, ratio, ternary_77528, ok, t0;
 	int t1 = I(77534); // (read before written on a path: the VM's slot)
@@ -1700,7 +1700,7 @@ void VR_PropImp_FtStep ()
 // vr_propimpact_test.qc:650
 float VR_PropImp_FhSpeed (float c)
 {
-	const FnFrame frame (fnum::VR_PropImp_FhSpeed, 2);
+	const FnFrame frame (fnum::VR_PropImp_FhSpeed);
 	float ternary, t0;
 	// float(float c) VR_PropImp_FhSpeed = { return c < 6 ? 13 + 3 * floor(c / 2) : 13; };
 	if (c < 6.0f)
@@ -1717,14 +1717,14 @@ float VR_PropImp_FhSpeed (float c)
 int VR_PropImp_FhFlail ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PropImp_FhFlail, 4);
+	const FnFrame frame (fnum::VR_PropImp_FhFlail);
 	float t0, t1;
 	int w;
 	// for(entity w = find(world, classname, "thrown_weapon"); w; w = find(w, classname, "thrown_weapon"))
 	w = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53762, "thrown_weapon"));
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!w) break;
 		// if(VR_FlailHead_IsFlail(w) && w.vr_drop_born == time)
 		t0 = qc::VR_FlailHead_IsFlail(w);
@@ -1749,7 +1749,7 @@ int VR_PropImp_FhFlail ()
 int VR_PropImp_FhRemake (int w, int xFrom)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PropImp_FhRemake, 2);
+	const FnFrame frame (fnum::VR_PropImp_FhRemake);
 	int h;
 	// entity h = VR_FlailHead_Of(w);
 	h = qc::VR_FlailHead_Of(w);
@@ -1771,7 +1771,7 @@ int VR_PropImp_FhRemake (int w, int xFrom)
 void VR_PropImp_FhClear ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PropImp_FhClear, 4);
+	const FnFrame frame (fnum::VR_PropImp_FhClear);
 	// if(vr_propimp_fh_mon != world && vr_propimp_fh_mon.modelindex)
 	if ((G->vr_propimp_fh_mon != G->world) && E(G->vr_propimp_fh_mon)->modelindex)
 	{
@@ -1805,7 +1805,7 @@ void VR_PropImp_FhClear ()
 void VR_PropImp_FhStep ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PropImp_FhStep, 3);
+	const FnFrame frame (fnum::VR_PropImp_FhStep);
 	float t2 = F(86981); // (read before written on a path: the VM's slot)
 	float c, crate, onYou, speed, m2u, ternary, ternary_77534, dmg, spared, ok, ratio, ternary_77546, t0;
 	int at, oself, m, target, ternary_77515, t, w, ternary_77533, ternary_77535, what, ternary_77539, how, ternary_77541, into, ternary_77543, ternary_77547, ternary_77548, ternary_77549;
@@ -2269,7 +2269,7 @@ void VR_PropImp_FhStep ()
 void VR_PropImp_MtClear ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PropImp_MtClear, 4);
+	const FnFrame frame (fnum::VR_PropImp_MtClear);
 	// if(vr_propimp_mt_mon != world && vr_propimp_mt_mon.modelindex)
 	if ((G->vr_propimp_mt_mon != G->world) && E(G->vr_propimp_mt_mon)->modelindex)
 	{
@@ -2295,7 +2295,7 @@ void VR_PropImp_MtClear ()
 void VR_PropImp_MtStep ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PropImp_MtStep, 4);
+	const FnFrame frame (fnum::VR_PropImp_MtStep);
 	float c, ternary, ternary_77513, ternary_77514, hurt, dmg, flinch, pain, ok, t0;
 	int t1 = I(77522); // (read before written on a path: the VM's slot)
 	int oself, m, t, ternary_77520;
@@ -2468,7 +2468,7 @@ void VR_PropImp_MtStep ()
 int VR_GT_PropName (float xPk)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_GT_PropName, 2);
+	const FnFrame frame (fnum::VR_GT_PropName);
 	int ternary, ternary_77501;
 	// return xPk == 0 ? "barrel" : (xPk == 1 ? "small crate" : "large crate");
 	if (xPk == 0.0f)
@@ -2491,7 +2491,7 @@ int VR_GT_PropName (float xPk)
 // vr_propimpact_test.qc:1037
 float VR_GT_PropMass (float xPk)
 {
-	const FnFrame frame (fnum::VR_GT_PropMass, 2);
+	const FnFrame frame (fnum::VR_GT_PropMass);
 	float ternary, ternary_77501;
 	// return xPk == 0 ? 30 : (xPk == 1 ? 40 : 65); // (props.txt; printed by the row against VR_Thrown_Mass)
 	if (xPk == 0.0f)
@@ -2515,7 +2515,7 @@ float VR_GT_PropMass (float xPk)
 int VR_GT_WeaponName (float xW)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_GT_WeaponName, 2);
+	const FnFrame frame (fnum::VR_GT_WeaponName);
 	int ternary, ternary_77501, ternary_77502, ternary_77503;
 	// return xW == 0 ? "fist" : (xW == 1 ? "axe" : (xW == 2 ? "crowbar" : (xW == 3 ? "knight's sword" : "war hammer")));
 	if (xW == 0.0f)
@@ -2555,7 +2555,7 @@ int VR_GT_WeaponName (float xW)
 float VR_GT_WeaponDamage (float xW)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_GT_WeaponDamage, 2);
+	const FnFrame frame (fnum::VR_GT_WeaponDamage);
 	float base, ternary_77506, ternary_77507, ternary_77508, ternary_77509, t0;
 	int model, ternary, ternary_77502, ternary_77503, ternary_77504;
 	// string model = xW == 0 ? "progs/hand.mdl" : (xW == 1 ? "progs/v_axe.mdl" : (xW == 2 ? "progs/v_crowbar.mdl" :
@@ -2646,7 +2646,7 @@ float VR_GT_WeaponDamage (float xW)
 float VR_GT_Row (float n)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_GT_Row, 6);
+	const FnFrame frame (fnum::VR_GT_Row);
 	float w, s, strength, ternary, ternary_77504, ternary_77505, ternary_77506, qw, qs, ternary_77514, t, ternary_77516, i, ternary_77518, ternary_77519, ternary_77520, ternary_77521, f, ternary_77524, ternary_77525, by, ternary_77527, t0, t1;
 	int how, ternary_77508, ternary_77509, ternary_77510, ternary_77511, ternary_77522;
 	// vr_gt_quad = FALSE;
@@ -2941,7 +2941,7 @@ float VR_GT_Row (float n)
 int VR_GT_MakeProp (float xPk, glm::vec3 xAt)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_GT_MakeProp, 2);
+	const FnFrame frame (fnum::VR_GT_MakeProp);
 	float t0;
 	int c, os, b;
 	// if(xPk > 0)
@@ -2978,7 +2978,7 @@ int VR_GT_MakeProp (float xPk, glm::vec3 xAt)
 void VR_GT_Clear ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_GT_Clear, 4);
+	const FnFrame frame (fnum::VR_GT_Clear);
 	// if(vr_gt_prop != world && vr_gt_prop.modelindex)
 	if ((G->vr_gt_prop != G->world) && E(G->vr_gt_prop)->modelindex)
 	{
@@ -3004,7 +3004,7 @@ void VR_GT_Clear ()
 float VR_GT_Deliver (int m)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_GT_Deliver, 5);
+	const FnFrame frame (fnum::VR_GT_Deliver);
 	float mean, m2u, least, t0;
 	int pr, os, oo, t1;
 	glm::vec3 dir, ternary, v0;
@@ -3139,7 +3139,7 @@ float VR_GT_Deliver (int m)
 void VR_GT_Step ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_GT_Step, 4);
+	const FnFrame frame (fnum::VR_GT_Step);
 	float t2 = F(86994); // (read before written on a path: the VM's slot)
 	float ternary, gibbed, limbs, ternary_77504, t0;
 	int m, oself, fate, ternary_77506, ternary_77507, ternary_77508, ternary_77509, t1;
@@ -3453,7 +3453,7 @@ void VR_GT_Step ()
 void VR_PropImp_HpClear ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PropImp_HpClear, 4);
+	const FnFrame frame (fnum::VR_PropImp_HpClear);
 	// if(vr_propimp_hp_crate != world && vr_propimp_hp_crate.modelindex)
 	if ((G->vr_propimp_hp_crate != G->world) && E(G->vr_propimp_hp_crate)->modelindex)
 	{
@@ -3469,7 +3469,7 @@ void VR_PropImp_HpClear ()
 int VR_PropImp_HpXyz (glm::vec3 v)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PropImp_HpXyz, 5);
+	const FnFrame frame (fnum::VR_PropImp_HpXyz);
 	// string(vector v) VR_PropImp_HpXyz = { return sprintf("%g %g %g", v_x, v_y, v_z); };
 	return QBUILTINI(qb::sprintf, QSTR(71196, "%g %g %g"), v.x, v.y, v.z);
 }
@@ -3478,7 +3478,7 @@ int VR_PropImp_HpXyz (glm::vec3 v)
 void VR_PropImp_HpStep ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PropImp_HpStep, 3);
+	const FnFrame frame (fnum::VR_PropImp_HpStep);
 	const Ent self = game::self ();
 	float c, group, hug, near_, gap, ternary_77511, z, ternary_77516, dmg, ternary_77518, hugged, inside, control, t0, t5;
 	int t, ternary_77519, ternary_77520;
@@ -3700,7 +3700,7 @@ void VR_PropImp_HpStep ()
 void VR_PropImp_TestFrame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PropImp_TestFrame, 2);
+	const FnFrame frame (fnum::VR_PropImp_TestFrame);
 	float ask, yaw, t0;
 	int p, oself;
 	glm::vec3 v0, v1, v2;

@@ -88,7 +88,7 @@ namespace qc
 // vr_mg3_infected.qc:301
 void ArrayGet_VR_INFECT_ROWS (float __indexg)
 {
-	QCPP_ENTERF(24936, 2);
+	QCPP_ENTERF(24936);
 	// {
 	if (!(__indexg < 0.0f))
 	{
@@ -387,7 +387,7 @@ void ArrayGet_VR_INFECT_ROWS (float __indexg)
 int MG3_Infected_RiseSound ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_Infected_RiseSound, 4);
+	const FnFrame frame (fnum::MG3_Infected_RiseSound);
 	// return VR_SoundOr("owned/mg3/infected/death1_rev.wav", "hknight/sight1.wav", "sound/owned/mg3/infected/death1_rev.wav");
 	I(OFS_PARM0) = QSTR(62984, "owned/mg3/infected/death1_rev.wav");
 	I(OFS_PARM1) = QSTR(53639, "hknight/sight1.wav");
@@ -400,7 +400,7 @@ int MG3_Infected_RiseSound ()
 void MG3_Infected_PrecacheZombie ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_Infected_PrecacheZombie, 2);
+	const FnFrame frame (fnum::MG3_Infected_PrecacheZombie);
 	// precache_model("progs/zombie.mdl");
 	I(OFS_PARM0) = QSTR(55615, "progs/zombie.mdl");
 	QCPP_BUILTIN(400359, 1, 19); // precache_model
@@ -450,7 +450,7 @@ void MG3_Infected_PrecacheZombie ()
 void MG3_Infected_PrecacheFiend ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_Infected_PrecacheFiend, 2);
+	const FnFrame frame (fnum::MG3_Infected_PrecacheFiend);
 	// precache_model("progs/demon.mdl");
 	I(OFS_PARM0) = QSTR(55468, "progs/demon.mdl");
 	QCPP_BUILTIN(400388, 1, 19); // precache_model
@@ -485,7 +485,7 @@ void MG3_Infected_PrecacheFiend ()
 void VR_Infect_PrecacheDog ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Infect_PrecacheDog, 2);
+	const FnFrame frame (fnum::VR_Infect_PrecacheDog);
 	// precache_model("progs/h_dog.mdl");
 	I(OFS_PARM0) = QSTR(53707, "progs/h_dog.mdl");
 	QCPP_BUILTIN(400407, 1, 19); // precache_model
@@ -514,7 +514,7 @@ void VR_Infect_PrecacheDog ()
 void VR_Infect_PrecacheKnight ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Infect_PrecacheKnight, 2);
+	const FnFrame frame (fnum::VR_Infect_PrecacheKnight);
 	// precache_model("progs/knight.mdl");
 	I(OFS_PARM0) = QSTR(55473, "progs/knight.mdl");
 	QCPP_BUILTIN(400422, 1, 19); // precache_model
@@ -546,7 +546,7 @@ void VR_Infect_PrecacheKnight ()
 void VR_Infect_PrecacheHKnight ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Infect_PrecacheHKnight, 2);
+	const FnFrame frame (fnum::VR_Infect_PrecacheHKnight);
 	// precache_model("progs/hknight.mdl");
 	I(OFS_PARM0) = QSTR(55472, "progs/hknight.mdl");
 	QCPP_BUILTIN(400439, 1, 19); // precache_model
@@ -593,7 +593,7 @@ void VR_Infect_PrecacheHKnight ()
 void VR_Infect_PrecacheShalrath ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Infect_PrecacheShalrath, 2);
+	const FnFrame frame (fnum::VR_Infect_PrecacheShalrath);
 	// precache_model("progs/shalrath.mdl");
 	I(OFS_PARM0) = QSTR(55477, "progs/shalrath.mdl");
 	QCPP_BUILTIN(400466, 1, 19); // precache_model
@@ -628,7 +628,7 @@ void VR_Infect_PrecacheShalrath ()
 void MG3_Infected_SetEnemy (int xClass)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_Infected_SetEnemy, 3);
+	const FnFrame frame (fnum::MG3_Infected_SetEnemy);
 	const Ent self = game::self ();
 	int t1 = I(86367); // (read before written on a path: the VM's slot)
 	int f, t0;
@@ -648,7 +648,7 @@ void MG3_Infected_SetEnemy (int xClass)
 	// while(f != world && f.health <= 0)
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		t0 = QI(f != G->world.ofs ());
 		if (t0)
 		{
@@ -678,7 +678,7 @@ void MG3_Infected_SetEnemy (int xClass)
 float MG3_Infected_Room (glm::vec3 xAt)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_Infected_Room, 2);
+	const FnFrame frame (fnum::MG3_Infected_Room);
 	const Ent self = game::self ();
 	float oldFlags, side, lift, room;
 	glm::vec3 at;
@@ -688,7 +688,7 @@ float MG3_Infected_Room (glm::vec3 xAt)
 	side = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(side < 5.0f)) break;
 		// vector at = xAt;
 		at = xAt;
@@ -715,7 +715,7 @@ float MG3_Infected_Room (glm::vec3 xAt)
 		lift = 0.0f;
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(lift < 4.0f)) break;
 			// setorigin(self, at + '0 0 8' * lift);
 			QBUILTIN(qb::setorigin, G->self, at + (glm::vec3(0.0f, 0.0f, 8.0f) * lift));
@@ -747,7 +747,7 @@ float MG3_Infected_Room (glm::vec3 xAt)
 void MG3_Infected_DropWeapon ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_Infected_DropWeapon, 4);
+	const FnFrame frame (fnum::MG3_Infected_DropWeapon);
 	const Ent self = game::self ();
 	float t1 = F(86367); // (read before written on a path: the VM's slot)
 	float t2 = F(86377); // (read before written on a path: the VM's slot)
@@ -834,7 +834,7 @@ void MG3_Infected_DropWeapon ()
 void MG3_Infected_BecomeFiend ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_Infected_BecomeFiend, 3);
+	const FnFrame frame (fnum::MG3_Infected_BecomeFiend);
 	const Ent self = game::self ();
 	// setmodel(self, "progs/demon.mdl");
 	QBUILTIN(qb::setmodel, G->self, QSTR(55468, "progs/demon.mdl"));
@@ -869,7 +869,7 @@ void MG3_Infected_BecomeFiend ()
 void MG3_Infected_BecomeZombie ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_Infected_BecomeZombie, 3);
+	const FnFrame frame (fnum::MG3_Infected_BecomeZombie);
 	const Ent self = game::self ();
 	// setmodel(self, "progs/zombie.mdl");
 	QBUILTIN(qb::setmodel, G->self, QSTR(55615, "progs/zombie.mdl"));
@@ -904,14 +904,14 @@ void MG3_Infected_BecomeZombie ()
 float VR_Infect_ByName (int xName)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Infect_ByName, 1);
+	const FnFrame frame (fnum::VR_Infect_ByName);
 	float i;
 	bool t0;
 	// for(float i = 0; i < VR_INFECT_N; i++)
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < 10.0f)) break;
 		// if(VR_INFECT_ROWS[i].name == xName) { return i; }
 		t0 = QCPP_SEQ((qc::ArrayGet_VR_INFECT_ROWS(i * 6.0f), I(OFS_RETURN)), xName);
@@ -930,7 +930,7 @@ float VR_Infect_ByName (int xName)
 void VR_Infect_Precache (float xRow)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Infect_Precache, 4);
+	const FnFrame frame (fnum::VR_Infect_Precache);
 	float t0;
 	int f;
 	// if(xRow <= 0 || xRow >= VR_INFECT_N) { return; }
@@ -956,7 +956,7 @@ void VR_Infect_Precache (float xRow)
 // vr_mg3_infected.qc:336
 float VR_Infect_UiCount ()
 {
-	const FnFrame frame (fnum::VR_Infect_UiCount, 1);
+	const FnFrame frame (fnum::VR_Infect_UiCount);
 	// float() VR_Infect_UiCount = { return VR_INFECT_N; };
 	return 10.0f;
 }
@@ -965,7 +965,7 @@ float VR_Infect_UiCount ()
 int VR_Infect_UiName (float xRow)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Infect_UiName, 3);
+	const FnFrame frame (fnum::VR_Infect_UiName);
 	// string(float xRow) VR_Infect_UiName = { return VR_INFECT_ROWS[max(0, min(VR_INFECT_N - 1, xRow))].name; };
 	F(OFS_RETURN) = qbi::min_(9.0f, xRow);
 	return (qc::ArrayGet_VR_INFECT_ROWS(qbi::max_(0.0f, F(OFS_RETURN)) * 6.0f), I(OFS_RETURN));
@@ -975,7 +975,7 @@ int VR_Infect_UiName (float xRow)
 void VR_Infect_Toolgun (int e, float xRow)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Infect_Toolgun, 2);
+	const FnFrame frame (fnum::VR_Infect_Toolgun);
 	// xRow = max(0, min(VR_INFECT_N - 1, floor(xRow)));
 	F(OFS_RETURN) = qbi::floor(xRow);
 	xRow = qbi::max_(0.0f, qbi::min_(9.0f, F(OFS_RETURN)));
@@ -996,7 +996,7 @@ void VR_Infect_Toolgun (int e, float xRow)
 void VR_Infect_Become (float xRow)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Infect_Become, 3);
+	const FnFrame frame (fnum::VR_Infect_Become);
 	float monsters;
 	int f;
 	// self.classname = VR_INFECT_ROWS[xRow].classname;
@@ -1054,7 +1054,7 @@ void VR_Infect_Become (float xRow)
 void MG3_Infected_Turn (int attacker)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_Infected_Turn, 5);
+	const FnFrame frame (fnum::MG3_Infected_Turn);
 	float kind, wasDown, row, room, t1;
 	int t2;
 	glm::vec3 oldMins, ternary, oldMaxs, ternary_77511, at, newMins, newMaxs;
@@ -1157,7 +1157,7 @@ void MG3_Infected_Turn (int attacker)
 	// while(row > 0 && row < VR_INFECT_N)
 	for (;;)
 	{
-		frame.loop (4);
+		frame.loop ();
 		if (!((row > 0.0f) && (row < 10.0f))) break;
 		// VR_Infect_Become(row);
 		qc::VR_Infect_Become(row);
@@ -1261,7 +1261,7 @@ void MG3_Infected_Turn (int attacker)
 void MG3_Infected_Mark ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_Infected_Mark, 2);
+	const FnFrame frame (fnum::MG3_Infected_Mark);
 	// VR_Infect_Precache(self.vr_mg3_infected);
 	F(OFS_PARM0) = E(G->self)->vr_mg3_infected;
 	QCPP_CALL(401025, 1, qct::VR_Infect_Precache);
@@ -1276,7 +1276,7 @@ Dawn of the Machine: an infected grunt. 30 health, a grunt's shotgun; killed, he
 void monster_army_infected ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::monster_army_infected, 3);
+	const FnFrame frame (fnum::monster_army_infected);
 	// self.vr_mg3_infected = MG3_INFECTED_ZOMBIE;
 	game::self ().set (&qfields::vr_mg3_infected, G->TRUE_);
 	// MG3_Infected_Mark();
@@ -1296,7 +1296,7 @@ Dawn of the Machine: an infected knight. 75 health, a knight's sword; killed, he
 void monster_knight_infected ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::monster_knight_infected, 3);
+	const FnFrame frame (fnum::monster_knight_infected);
 	// self.vr_mg3_infected = MG3_INFECTED_ZOMBIE;
 	game::self ().set (&qfields::vr_mg3_infected, G->TRUE_);
 	// MG3_Infected_Mark();
@@ -1316,7 +1316,7 @@ Dawn of the Machine: an infected enforcer. 80 health, an enforcer's laser; kille
 void monster_enforcer_infected ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::monster_enforcer_infected, 3);
+	const FnFrame frame (fnum::monster_enforcer_infected);
 	// self.vr_mg3_infected = MG3_INFECTED_FIEND;
 	game::self ().set (&qfields::vr_mg3_infected, G->VR_ATT_DAGGER_);
 	// MG3_Infected_Mark();
@@ -1332,7 +1332,7 @@ void monster_enforcer_infected ()
 void MG3_HKnight_Resurrect ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_HKnight_Resurrect, 7);
+	const FnFrame frame (fnum::MG3_HKnight_Resurrect);
 	// self.th_pain = hknight_pain;
 	game::self ().set (&qfields::th_pain, G->hknight_pain);
 	// self.th_run = hknight_run1;
@@ -1348,7 +1348,7 @@ void MG3_HKnight_Resurrect ()
 float MG3_HKnight_TestRise ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_HKnight_TestRise, 5);
+	const FnFrame frame (fnum::MG3_HKnight_TestRise);
 	const Ent self = game::self ();
 	int t0;
 	// self.solid = SOLID_SLIDEBOX;
@@ -1373,7 +1373,7 @@ float MG3_HKnight_TestRise ()
 void MG3_HKnight_Lie ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_HKnight_Lie, 4);
+	const FnFrame frame (fnum::MG3_HKnight_Lie);
 	const Ent self = game::self ();
 	float ternary;
 	// self.frame = (self.spawnflags & MG3_CORPSE_B) ? MG3_HKNIGHT_DEATHB1 + 8 : MG3_HKNIGHT_DEATH1 + 11;
@@ -1399,7 +1399,7 @@ void MG3_HKnight_Lie ()
 void MG3_HKnight_RiseStep ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_HKnight_RiseStep, 4);
+	const FnFrame frame (fnum::MG3_HKnight_RiseStep);
 	float first, ternary, d, t0;
 	// float first = (self.spawnflags & MG3_CORPSE_B) ? MG3_HKNIGHT_DEATHB1 : MG3_HKNIGHT_DEATH1;
 	if ((float)((int)E(G->self)->spawnflags & (int)G->IT_LASER_CANNON_) != 0.0f)
@@ -1485,7 +1485,7 @@ void MG3_HKnight_RiseStep ()
 void MG3_HKnight_Rise ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_HKnight_Rise, 1);
+	const FnFrame frame (fnum::MG3_HKnight_Rise);
 	float t0;
 	// if(!MG3_HKnight_TestRise())
 	t0 = qc::MG3_HKnight_TestRise();
@@ -1518,7 +1518,7 @@ lies as a corpse, not solid, until his targetname wakes him: then he rises (his 
 void monster_hell_knight_infected ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::monster_hell_knight_infected, 3);
+	const FnFrame frame (fnum::monster_hell_knight_infected);
 	float corpse;
 	// self.vr_mg3_infected = MG3_INFECTED_FIEND;
 	game::self ().set (&qfields::vr_mg3_infected, G->VR_ATT_DAGGER_);

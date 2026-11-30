@@ -32,7 +32,7 @@ namespace qc
 float VR_PelletHeavy (int targ, float xDamage, float xMult, float xHealth)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PelletHeavy, 2);
+	const FnFrame frame (fnum::VR_PelletHeavy);
 	float t1 = F(77504); // (read before written on a path: the VM's slot)
 	float t0;
 	t0 = xMult > 0.0f;

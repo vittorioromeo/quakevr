@@ -263,7 +263,7 @@ namespace qc
 void cu_zombie_stand1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_stand1, 2);
+	const FnFrame frame (fnum::cu_zombie_stand1);
 	// void() cu_zombie_stand1 =[ $stand1, cu_zombie_stand2 ] {cu_ai_stand();}
 	QCPP_STATE(0.0f, G->cu_zombie_stand2);
 	QCPP_CALL(820461, 0, qct::cu_ai_stand);
@@ -273,7 +273,7 @@ void cu_zombie_stand1 ()
 void cu_zombie_stand2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_stand2, 2);
+	const FnFrame frame (fnum::cu_zombie_stand2);
 	// void() cu_zombie_stand2 =[ $stand2, cu_zombie_stand3 ] {cu_ai_stand();}
 	QCPP_STATE(1.0f, G->cu_zombie_stand3);
 	QCPP_CALL(820464, 0, qct::cu_ai_stand);
@@ -283,7 +283,7 @@ void cu_zombie_stand2 ()
 void cu_zombie_stand3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_stand3, 2);
+	const FnFrame frame (fnum::cu_zombie_stand3);
 	// void() cu_zombie_stand3 =[ $stand3, cu_zombie_stand4 ] {cu_ai_stand();}
 	QCPP_STATE(2.0f, G->cu_zombie_stand4);
 	QCPP_CALL(820467, 0, qct::cu_ai_stand);
@@ -293,7 +293,7 @@ void cu_zombie_stand3 ()
 void cu_zombie_stand4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_stand4, 2);
+	const FnFrame frame (fnum::cu_zombie_stand4);
 	// void() cu_zombie_stand4 =[ $stand4, cu_zombie_stand5 ] {cu_ai_stand();}
 	QCPP_STATE(3.0f, G->cu_zombie_stand5);
 	QCPP_CALL(820470, 0, qct::cu_ai_stand);
@@ -303,7 +303,7 @@ void cu_zombie_stand4 ()
 void cu_zombie_stand5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_stand5, 2);
+	const FnFrame frame (fnum::cu_zombie_stand5);
 	// void() cu_zombie_stand5 =[ $stand5, cu_zombie_stand6 ] {cu_ai_stand();}
 	QCPP_STATE(4.0f, G->cu_zombie_stand6);
 	QCPP_CALL(820473, 0, qct::cu_ai_stand);
@@ -313,7 +313,7 @@ void cu_zombie_stand5 ()
 void cu_zombie_stand6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_stand6, 2);
+	const FnFrame frame (fnum::cu_zombie_stand6);
 	// void() cu_zombie_stand6 =[ $stand6, cu_zombie_stand7 ] {cu_ai_stand();}
 	QCPP_STATE(5.0f, G->cu_zombie_stand7);
 	QCPP_CALL(820476, 0, qct::cu_ai_stand);
@@ -323,7 +323,7 @@ void cu_zombie_stand6 ()
 void cu_zombie_stand7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_stand7, 2);
+	const FnFrame frame (fnum::cu_zombie_stand7);
 	// void() cu_zombie_stand7 =[ $stand7, cu_zombie_stand8 ] {cu_ai_stand();}
 	QCPP_STATE(6.0f, G->cu_zombie_stand8);
 	QCPP_CALL(820479, 0, qct::cu_ai_stand);
@@ -333,7 +333,7 @@ void cu_zombie_stand7 ()
 void cu_zombie_stand8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_stand8, 2);
+	const FnFrame frame (fnum::cu_zombie_stand8);
 	// void() cu_zombie_stand8 =[ $stand8, cu_zombie_stand9 ] {cu_ai_stand();}
 	QCPP_STATE(7.0f, G->cu_zombie_stand9);
 	QCPP_CALL(820482, 0, qct::cu_ai_stand);
@@ -343,7 +343,7 @@ void cu_zombie_stand8 ()
 void cu_zombie_stand9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_stand9, 2);
+	const FnFrame frame (fnum::cu_zombie_stand9);
 	// void() cu_zombie_stand9 =[ $stand9, cu_zombie_stand10 ] {cu_ai_stand();}
 	QCPP_STATE(8.0f, G->cu_zombie_stand10);
 	QCPP_CALL(820485, 0, qct::cu_ai_stand);
@@ -353,7 +353,7 @@ void cu_zombie_stand9 ()
 void cu_zombie_stand10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_stand10, 2);
+	const FnFrame frame (fnum::cu_zombie_stand10);
 	// void() cu_zombie_stand10 =[ $stand10, cu_zombie_stand11 ] {cu_ai_stand();}
 	QCPP_STATE(9.0f, G->cu_zombie_stand11);
 	QCPP_CALL(820488, 0, qct::cu_ai_stand);
@@ -363,7 +363,7 @@ void cu_zombie_stand10 ()
 void cu_zombie_stand11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_stand11, 2);
+	const FnFrame frame (fnum::cu_zombie_stand11);
 	// void() cu_zombie_stand11 =[ $stand11, cu_zombie_stand12 ] {cu_ai_stand();}
 	QCPP_STATE(10.0f, G->cu_zombie_stand12);
 	QCPP_CALL(820491, 0, qct::cu_ai_stand);
@@ -373,7 +373,7 @@ void cu_zombie_stand11 ()
 void cu_zombie_stand12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_stand12, 2);
+	const FnFrame frame (fnum::cu_zombie_stand12);
 	// void() cu_zombie_stand12 =[ $stand12, cu_zombie_stand13 ] {cu_ai_stand();}
 	QCPP_STATE(11.0f, G->cu_zombie_stand13);
 	QCPP_CALL(820494, 0, qct::cu_ai_stand);
@@ -383,7 +383,7 @@ void cu_zombie_stand12 ()
 void cu_zombie_stand13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_stand13, 2);
+	const FnFrame frame (fnum::cu_zombie_stand13);
 	// void() cu_zombie_stand13 =[ $stand13, cu_zombie_stand14 ] {cu_ai_stand();}
 	QCPP_STATE(12.0f, G->cu_zombie_stand14);
 	QCPP_CALL(820497, 0, qct::cu_ai_stand);
@@ -393,7 +393,7 @@ void cu_zombie_stand13 ()
 void cu_zombie_stand14 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_stand14, 2);
+	const FnFrame frame (fnum::cu_zombie_stand14);
 	// void() cu_zombie_stand14 =[ $stand14, cu_zombie_stand15 ] {cu_ai_stand();}
 	QCPP_STATE(13.0f, G->cu_zombie_stand15);
 	QCPP_CALL(820500, 0, qct::cu_ai_stand);
@@ -403,7 +403,7 @@ void cu_zombie_stand14 ()
 void cu_zombie_stand15 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_stand15, 2);
+	const FnFrame frame (fnum::cu_zombie_stand15);
 	// void() cu_zombie_stand15 =[ $stand15, cu_zombie_stand1 ] {cu_ai_stand();}
 	QCPP_STATE(14.0f, G->cu_zombie_stand1);
 	QCPP_CALL(820503, 0, qct::cu_ai_stand);
@@ -413,7 +413,7 @@ void cu_zombie_stand15 ()
 void cu_zombie_cruc1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_cruc1, 2);
+	const FnFrame frame (fnum::cu_zombie_cruc1);
 	const Ent self = game::self ();
 	// void() cu_zombie_cruc1 = [ $cruc_1, cu_zombie_cruc2 ] {
 	QCPP_STATE(192.0f, G->cu_zombie_cruc2);
@@ -429,7 +429,7 @@ void cu_zombie_cruc1 ()
 void cu_zombie_cruc2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_cruc2, 3);
+	const FnFrame frame (fnum::cu_zombie_cruc2);
 	const Ent self = game::self ();
 	float t0, t1;
 	// void() cu_zombie_cruc2 = [ $cruc_2, cu_zombie_cruc3 ] {self.nextthink = time + 0.1 + random()*0.1;}
@@ -444,7 +444,7 @@ void cu_zombie_cruc2 ()
 void cu_zombie_cruc3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_cruc3, 3);
+	const FnFrame frame (fnum::cu_zombie_cruc3);
 	const Ent self = game::self ();
 	float t0, t1;
 	// void() cu_zombie_cruc3 = [ $cruc_3, cu_zombie_cruc4 ] {self.nextthink = time + 0.1 + random()*0.1;}
@@ -459,7 +459,7 @@ void cu_zombie_cruc3 ()
 void cu_zombie_cruc4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_cruc4, 3);
+	const FnFrame frame (fnum::cu_zombie_cruc4);
 	const Ent self = game::self ();
 	float t0, t1;
 	// void() cu_zombie_cruc4 = [ $cruc_4, cu_zombie_cruc5 ] {self.nextthink = time + 0.1 + random()*0.1;}
@@ -474,7 +474,7 @@ void cu_zombie_cruc4 ()
 void cu_zombie_cruc5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_cruc5, 3);
+	const FnFrame frame (fnum::cu_zombie_cruc5);
 	const Ent self = game::self ();
 	float t0, t1;
 	// void() cu_zombie_cruc5 = [ $cruc_5, cu_zombie_cruc6 ] {self.nextthink = time + 0.1 + random()*0.1;}
@@ -489,7 +489,7 @@ void cu_zombie_cruc5 ()
 void cu_zombie_cruc6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_cruc6, 3);
+	const FnFrame frame (fnum::cu_zombie_cruc6);
 	const Ent self = game::self ();
 	float t0, t1;
 	// void() cu_zombie_cruc6 = [ $cruc_6, cu_zombie_cruc1 ] {self.nextthink = time + 0.1 + random()*0.1;}
@@ -504,7 +504,7 @@ void cu_zombie_cruc6 ()
 void cu_zombie_walk1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_walk1, 3);
+	const FnFrame frame (fnum::cu_zombie_walk1);
 	// void() cu_zombie_walk1  =[ $walk1,  cu_zombie_walk2 ] {cu_ai_walk(0);
 	QCPP_STATE(15.0f, G->cu_zombie_walk2);
 	qc::cu_ai_walk(0.0f);
@@ -518,7 +518,7 @@ void cu_zombie_walk1 ()
 void cu_zombie_walk2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_walk2, 3);
+	const FnFrame frame (fnum::cu_zombie_walk2);
 	// void() cu_zombie_walk2  =[ $walk2,  cu_zombie_walk3 ] {cu_ai_walk(2);}
 	QCPP_STATE(16.0f, G->cu_zombie_walk3);
 	F(OFS_PARM0) = 2.0f;
@@ -529,7 +529,7 @@ void cu_zombie_walk2 ()
 void cu_zombie_walk3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_walk3, 3);
+	const FnFrame frame (fnum::cu_zombie_walk3);
 	// void() cu_zombie_walk3  =[ $walk3,  cu_zombie_walk4 ] {cu_ai_walk(3);}
 	QCPP_STATE(17.0f, G->cu_zombie_walk4);
 	F(OFS_PARM0) = 3.0f;
@@ -540,7 +540,7 @@ void cu_zombie_walk3 ()
 void cu_zombie_walk4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_walk4, 3);
+	const FnFrame frame (fnum::cu_zombie_walk4);
 	// void() cu_zombie_walk4  =[ $walk4,  cu_zombie_walk5 ] {cu_ai_walk(2);}
 	QCPP_STATE(18.0f, G->cu_zombie_walk5);
 	F(OFS_PARM0) = 2.0f;
@@ -551,7 +551,7 @@ void cu_zombie_walk4 ()
 void cu_zombie_walk5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_walk5, 3);
+	const FnFrame frame (fnum::cu_zombie_walk5);
 	// void() cu_zombie_walk5  =[ $walk5,  cu_zombie_walk6 ] {cu_ai_walk(1);}
 	QCPP_STATE(19.0f, G->cu_zombie_walk6);
 	F(OFS_PARM0) = 1.0f;
@@ -562,7 +562,7 @@ void cu_zombie_walk5 ()
 void cu_zombie_walk6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_walk6, 3);
+	const FnFrame frame (fnum::cu_zombie_walk6);
 	// void() cu_zombie_walk6  =[ $walk6,  cu_zombie_walk7 ] {cu_ai_walk(0);}
 	QCPP_STATE(20.0f, G->cu_zombie_walk7);
 	F(OFS_PARM0) = 0.0f;
@@ -573,7 +573,7 @@ void cu_zombie_walk6 ()
 void cu_zombie_walk7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_walk7, 3);
+	const FnFrame frame (fnum::cu_zombie_walk7);
 	// void() cu_zombie_walk7  =[ $walk7,  cu_zombie_walk8 ] {cu_ai_walk(0);}
 	QCPP_STATE(21.0f, G->cu_zombie_walk8);
 	F(OFS_PARM0) = 0.0f;
@@ -584,7 +584,7 @@ void cu_zombie_walk7 ()
 void cu_zombie_walk8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_walk8, 3);
+	const FnFrame frame (fnum::cu_zombie_walk8);
 	// void() cu_zombie_walk8  =[ $walk8,  cu_zombie_walk9 ] {cu_ai_walk(0);}
 	QCPP_STATE(22.0f, G->cu_zombie_walk9);
 	F(OFS_PARM0) = 0.0f;
@@ -595,7 +595,7 @@ void cu_zombie_walk8 ()
 void cu_zombie_walk9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_walk9, 3);
+	const FnFrame frame (fnum::cu_zombie_walk9);
 	// void() cu_zombie_walk9  =[ $walk9,  cu_zombie_walk10 ] {cu_ai_walk(0);}
 	QCPP_STATE(23.0f, G->cu_zombie_walk10);
 	F(OFS_PARM0) = 0.0f;
@@ -606,7 +606,7 @@ void cu_zombie_walk9 ()
 void cu_zombie_walk10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_walk10, 3);
+	const FnFrame frame (fnum::cu_zombie_walk10);
 	// void() cu_zombie_walk10 =[ $walk10, cu_zombie_walk11 ] {cu_ai_walk(0);}
 	QCPP_STATE(24.0f, G->cu_zombie_walk11);
 	F(OFS_PARM0) = 0.0f;
@@ -617,7 +617,7 @@ void cu_zombie_walk10 ()
 void cu_zombie_walk11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_walk11, 3);
+	const FnFrame frame (fnum::cu_zombie_walk11);
 	// void() cu_zombie_walk11 =[ $walk11, cu_zombie_walk12 ] {cu_ai_walk(2);}
 	QCPP_STATE(25.0f, G->cu_zombie_walk12);
 	F(OFS_PARM0) = 2.0f;
@@ -628,7 +628,7 @@ void cu_zombie_walk11 ()
 void cu_zombie_walk12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_walk12, 3);
+	const FnFrame frame (fnum::cu_zombie_walk12);
 	// void() cu_zombie_walk12 =[ $walk12, cu_zombie_walk13 ] {cu_ai_walk(2);}
 	QCPP_STATE(26.0f, G->cu_zombie_walk13);
 	F(OFS_PARM0) = 2.0f;
@@ -639,7 +639,7 @@ void cu_zombie_walk12 ()
 void cu_zombie_walk13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_walk13, 3);
+	const FnFrame frame (fnum::cu_zombie_walk13);
 	// void() cu_zombie_walk13 =[ $walk13, cu_zombie_walk14 ] {cu_ai_walk(1);}
 	QCPP_STATE(27.0f, G->cu_zombie_walk14);
 	F(OFS_PARM0) = 1.0f;
@@ -650,7 +650,7 @@ void cu_zombie_walk13 ()
 void cu_zombie_walk14 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_walk14, 3);
+	const FnFrame frame (fnum::cu_zombie_walk14);
 	// void() cu_zombie_walk14 =[ $walk14, cu_zombie_walk15 ] {cu_ai_walk(0);}
 	QCPP_STATE(28.0f, G->cu_zombie_walk15);
 	F(OFS_PARM0) = 0.0f;
@@ -661,7 +661,7 @@ void cu_zombie_walk14 ()
 void cu_zombie_walk15 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_walk15, 3);
+	const FnFrame frame (fnum::cu_zombie_walk15);
 	// void() cu_zombie_walk15 =[ $walk15, cu_zombie_walk16 ] {cu_ai_walk(0);}
 	QCPP_STATE(29.0f, G->cu_zombie_walk16);
 	F(OFS_PARM0) = 0.0f;
@@ -672,7 +672,7 @@ void cu_zombie_walk15 ()
 void cu_zombie_walk16 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_walk16, 3);
+	const FnFrame frame (fnum::cu_zombie_walk16);
 	// void() cu_zombie_walk16 =[ $walk16, cu_zombie_walk17 ] {cu_ai_walk(0);}
 	QCPP_STATE(30.0f, G->cu_zombie_walk17);
 	F(OFS_PARM0) = 0.0f;
@@ -683,7 +683,7 @@ void cu_zombie_walk16 ()
 void cu_zombie_walk17 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_walk17, 3);
+	const FnFrame frame (fnum::cu_zombie_walk17);
 	// void() cu_zombie_walk17 =[ $walk17, cu_zombie_walk18 ] {cu_ai_walk(0);}
 	QCPP_STATE(31.0f, G->cu_zombie_walk18);
 	F(OFS_PARM0) = 0.0f;
@@ -694,7 +694,7 @@ void cu_zombie_walk17 ()
 void cu_zombie_walk18 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_walk18, 3);
+	const FnFrame frame (fnum::cu_zombie_walk18);
 	// void() cu_zombie_walk18 =[ $walk18, cu_zombie_walk19 ] {cu_ai_walk(0);}
 	QCPP_STATE(32.0f, G->cu_zombie_walk19);
 	F(OFS_PARM0) = 0.0f;
@@ -705,7 +705,7 @@ void cu_zombie_walk18 ()
 void cu_zombie_walk19 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_walk19, 3);
+	const FnFrame frame (fnum::cu_zombie_walk19);
 	// void() cu_zombie_walk19 =[ $walk19, cu_zombie_walk1 ] {
 	QCPP_STATE(33.0f, G->cu_zombie_walk1);
 	// cu_ai_walk(0);
@@ -722,7 +722,7 @@ void cu_zombie_walk19 ()
 void cu_zombie_run1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_run1, 3);
+	const FnFrame frame (fnum::cu_zombie_run1);
 	// void() cu_zombie_run1  =[ $run1, cu_zombie_run2 ] {
 	QCPP_STATE(34.0f, G->cu_zombie_run2);
 	// cu_ai_run(1);
@@ -737,7 +737,7 @@ void cu_zombie_run1 ()
 void cu_zombie_run2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_run2, 3);
+	const FnFrame frame (fnum::cu_zombie_run2);
 	// void() cu_zombie_run2  =[ $run2, cu_zombie_run3 ] {cu_ai_run(1);}
 	QCPP_STATE(35.0f, G->cu_zombie_run3);
 	F(OFS_PARM0) = 1.0f;
@@ -748,7 +748,7 @@ void cu_zombie_run2 ()
 void cu_zombie_run3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_run3, 3);
+	const FnFrame frame (fnum::cu_zombie_run3);
 	// void() cu_zombie_run3  =[ $run3, cu_zombie_run4 ] {cu_ai_run(0);}
 	QCPP_STATE(36.0f, G->cu_zombie_run4);
 	F(OFS_PARM0) = 0.0f;
@@ -759,7 +759,7 @@ void cu_zombie_run3 ()
 void cu_zombie_run4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_run4, 3);
+	const FnFrame frame (fnum::cu_zombie_run4);
 	// void() cu_zombie_run4  =[ $run4, cu_zombie_run5 ] {cu_ai_run(1);}
 	QCPP_STATE(37.0f, G->cu_zombie_run5);
 	F(OFS_PARM0) = 1.0f;
@@ -770,7 +770,7 @@ void cu_zombie_run4 ()
 void cu_zombie_run5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_run5, 3);
+	const FnFrame frame (fnum::cu_zombie_run5);
 	// void() cu_zombie_run5  =[ $run5, cu_zombie_run6 ] {cu_ai_run(2);}
 	QCPP_STATE(38.0f, G->cu_zombie_run6);
 	F(OFS_PARM0) = 2.0f;
@@ -781,7 +781,7 @@ void cu_zombie_run5 ()
 void cu_zombie_run6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_run6, 3);
+	const FnFrame frame (fnum::cu_zombie_run6);
 	// void() cu_zombie_run6  =[ $run6, cu_zombie_run7 ] {cu_ai_run(3);}
 	QCPP_STATE(39.0f, G->cu_zombie_run7);
 	F(OFS_PARM0) = 3.0f;
@@ -792,7 +792,7 @@ void cu_zombie_run6 ()
 void cu_zombie_run7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_run7, 3);
+	const FnFrame frame (fnum::cu_zombie_run7);
 	// void() cu_zombie_run7  =[ $run7, cu_zombie_run8 ] {cu_ai_run(4);}
 	QCPP_STATE(40.0f, G->cu_zombie_run8);
 	F(OFS_PARM0) = 4.0f;
@@ -803,7 +803,7 @@ void cu_zombie_run7 ()
 void cu_zombie_run8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_run8, 3);
+	const FnFrame frame (fnum::cu_zombie_run8);
 	// void() cu_zombie_run8  =[ $run8, cu_zombie_run9 ] {cu_ai_run(4);}
 	QCPP_STATE(41.0f, G->cu_zombie_run9);
 	F(OFS_PARM0) = 4.0f;
@@ -814,7 +814,7 @@ void cu_zombie_run8 ()
 void cu_zombie_run9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_run9, 3);
+	const FnFrame frame (fnum::cu_zombie_run9);
 	// void() cu_zombie_run9  =[ $run9, cu_zombie_run10] {cu_ai_run(2);}
 	QCPP_STATE(42.0f, G->cu_zombie_run10);
 	F(OFS_PARM0) = 2.0f;
@@ -825,7 +825,7 @@ void cu_zombie_run9 ()
 void cu_zombie_run10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_run10, 3);
+	const FnFrame frame (fnum::cu_zombie_run10);
 	// void() cu_zombie_run10  =[ $run10, cu_zombie_run11] {cu_ai_run(0);}
 	QCPP_STATE(43.0f, G->cu_zombie_run11);
 	F(OFS_PARM0) = 0.0f;
@@ -836,7 +836,7 @@ void cu_zombie_run10 ()
 void cu_zombie_run11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_run11, 3);
+	const FnFrame frame (fnum::cu_zombie_run11);
 	// void() cu_zombie_run11  =[ $run11, cu_zombie_run12] {cu_ai_run(0);}
 	QCPP_STATE(44.0f, G->cu_zombie_run12);
 	F(OFS_PARM0) = 0.0f;
@@ -847,7 +847,7 @@ void cu_zombie_run11 ()
 void cu_zombie_run12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_run12, 3);
+	const FnFrame frame (fnum::cu_zombie_run12);
 	// void() cu_zombie_run12  =[ $run12, cu_zombie_run13] {cu_ai_run(0);}
 	QCPP_STATE(45.0f, G->cu_zombie_run13);
 	F(OFS_PARM0) = 0.0f;
@@ -858,7 +858,7 @@ void cu_zombie_run12 ()
 void cu_zombie_run13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_run13, 3);
+	const FnFrame frame (fnum::cu_zombie_run13);
 	// void() cu_zombie_run13  =[ $run13, cu_zombie_run14] {cu_ai_run(2);}
 	QCPP_STATE(46.0f, G->cu_zombie_run14);
 	F(OFS_PARM0) = 2.0f;
@@ -869,7 +869,7 @@ void cu_zombie_run13 ()
 void cu_zombie_run14 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_run14, 3);
+	const FnFrame frame (fnum::cu_zombie_run14);
 	// void() cu_zombie_run14  =[ $run14, cu_zombie_run15] {cu_ai_run(4);}
 	QCPP_STATE(47.0f, G->cu_zombie_run15);
 	F(OFS_PARM0) = 4.0f;
@@ -880,7 +880,7 @@ void cu_zombie_run14 ()
 void cu_zombie_run15 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_run15, 3);
+	const FnFrame frame (fnum::cu_zombie_run15);
 	// void() cu_zombie_run15  =[ $run15, cu_zombie_run16] {cu_ai_run(6);}
 	QCPP_STATE(48.0f, G->cu_zombie_run16);
 	F(OFS_PARM0) = 6.0f;
@@ -891,7 +891,7 @@ void cu_zombie_run15 ()
 void cu_zombie_run16 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_run16, 3);
+	const FnFrame frame (fnum::cu_zombie_run16);
 	// void() cu_zombie_run16  =[ $run16, cu_zombie_run17] {cu_ai_run(7);}
 	QCPP_STATE(49.0f, G->cu_zombie_run17);
 	F(OFS_PARM0) = 7.0f;
@@ -902,7 +902,7 @@ void cu_zombie_run16 ()
 void cu_zombie_run17 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_run17, 3);
+	const FnFrame frame (fnum::cu_zombie_run17);
 	// void() cu_zombie_run17  =[ $run17, cu_zombie_run18] {cu_ai_run(3);}
 	QCPP_STATE(50.0f, G->cu_zombie_run18);
 	F(OFS_PARM0) = 3.0f;
@@ -913,7 +913,7 @@ void cu_zombie_run17 ()
 void cu_zombie_run18 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_run18, 3);
+	const FnFrame frame (fnum::cu_zombie_run18);
 	float t0;
 	// void() cu_zombie_run18  =[ $run18, cu_zombie_run1 ] {
 	QCPP_STATE(51.0f, G->cu_zombie_run1);
@@ -945,7 +945,7 @@ void cu_zombie_run18 ()
 void cu_ZombieGrenadeTouch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_ZombieGrenadeTouch, 1);
+	const FnFrame frame (fnum::cu_ZombieGrenadeTouch);
 	float t0;
 	// if (cu_CheckProjectilePassthru()) return;
 	t0 = qc::cu_CheckProjectilePassthru() != 0.0f;
@@ -980,7 +980,7 @@ void cu_ZombieGrenadeTouch ()
 void cu_ZombieFireGrenade (glm::vec3 cu_st)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_ZombieFireGrenade, 6);
+	const FnFrame frame (fnum::cu_ZombieFireGrenade);
 	const Ent self = game::self ();
 	float cu_dist;
 	int cu_missile;
@@ -1022,7 +1022,7 @@ void cu_ZombieFireGrenade (glm::vec3 cu_st)
 void cu_zombie_atta1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_atta1, 2);
+	const FnFrame frame (fnum::cu_zombie_atta1);
 	// void() cu_zombie_atta1  =[ $atta1,  cu_zombie_atta2 ] {cu_ai_face();}
 	QCPP_STATE(52.0f, G->cu_zombie_atta2);
 	QCPP_CALL(820847, 0, qct::cu_ai_face);
@@ -1032,7 +1032,7 @@ void cu_zombie_atta1 ()
 void cu_zombie_atta2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_atta2, 2);
+	const FnFrame frame (fnum::cu_zombie_atta2);
 	// void() cu_zombie_atta2  =[ $atta2,  cu_zombie_atta3 ] {cu_ai_face();}
 	QCPP_STATE(53.0f, G->cu_zombie_atta3);
 	QCPP_CALL(820850, 0, qct::cu_ai_face);
@@ -1042,7 +1042,7 @@ void cu_zombie_atta2 ()
 void cu_zombie_atta3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_atta3, 2);
+	const FnFrame frame (fnum::cu_zombie_atta3);
 	// void() cu_zombie_atta3  =[ $atta3,  cu_zombie_atta4 ] {cu_ai_face();}
 	QCPP_STATE(54.0f, G->cu_zombie_atta4);
 	QCPP_CALL(820853, 0, qct::cu_ai_face);
@@ -1052,7 +1052,7 @@ void cu_zombie_atta3 ()
 void cu_zombie_atta4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_atta4, 2);
+	const FnFrame frame (fnum::cu_zombie_atta4);
 	// void() cu_zombie_atta4  =[ $atta4,  cu_zombie_atta5 ] {cu_ai_face();}
 	QCPP_STATE(55.0f, G->cu_zombie_atta5);
 	QCPP_CALL(820856, 0, qct::cu_ai_face);
@@ -1062,7 +1062,7 @@ void cu_zombie_atta4 ()
 void cu_zombie_atta5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_atta5, 2);
+	const FnFrame frame (fnum::cu_zombie_atta5);
 	// void() cu_zombie_atta5  =[ $atta5,  cu_zombie_atta6 ] {cu_ai_face();}
 	QCPP_STATE(56.0f, G->cu_zombie_atta6);
 	QCPP_CALL(820859, 0, qct::cu_ai_face);
@@ -1072,7 +1072,7 @@ void cu_zombie_atta5 ()
 void cu_zombie_atta6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_atta6, 2);
+	const FnFrame frame (fnum::cu_zombie_atta6);
 	// void() cu_zombie_atta6  =[ $atta6,  cu_zombie_atta7 ] {cu_ai_face();}
 	QCPP_STATE(57.0f, G->cu_zombie_atta7);
 	QCPP_CALL(820862, 0, qct::cu_ai_face);
@@ -1082,7 +1082,7 @@ void cu_zombie_atta6 ()
 void cu_zombie_atta7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_atta7, 2);
+	const FnFrame frame (fnum::cu_zombie_atta7);
 	// void() cu_zombie_atta7  =[ $atta7,  cu_zombie_atta8 ] {cu_ai_face();}
 	QCPP_STATE(58.0f, G->cu_zombie_atta8);
 	QCPP_CALL(820865, 0, qct::cu_ai_face);
@@ -1092,7 +1092,7 @@ void cu_zombie_atta7 ()
 void cu_zombie_atta8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_atta8, 2);
+	const FnFrame frame (fnum::cu_zombie_atta8);
 	// void() cu_zombie_atta8  =[ $atta8,  cu_zombie_atta9 ] {cu_ai_face();}
 	QCPP_STATE(59.0f, G->cu_zombie_atta9);
 	QCPP_CALL(820868, 0, qct::cu_ai_face);
@@ -1102,7 +1102,7 @@ void cu_zombie_atta8 ()
 void cu_zombie_atta9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_atta9, 2);
+	const FnFrame frame (fnum::cu_zombie_atta9);
 	// void() cu_zombie_atta9  =[ $atta9,  cu_zombie_atta10 ] {cu_ai_face();}
 	QCPP_STATE(60.0f, G->cu_zombie_atta10);
 	QCPP_CALL(820871, 0, qct::cu_ai_face);
@@ -1112,7 +1112,7 @@ void cu_zombie_atta9 ()
 void cu_zombie_atta10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_atta10, 2);
+	const FnFrame frame (fnum::cu_zombie_atta10);
 	// void() cu_zombie_atta10 =[ $atta10, cu_zombie_atta11 ] {cu_ai_face();}
 	QCPP_STATE(61.0f, G->cu_zombie_atta11);
 	QCPP_CALL(820874, 0, qct::cu_ai_face);
@@ -1122,7 +1122,7 @@ void cu_zombie_atta10 ()
 void cu_zombie_atta11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_atta11, 2);
+	const FnFrame frame (fnum::cu_zombie_atta11);
 	// void() cu_zombie_atta11 =[ $atta11, cu_zombie_atta12 ] {cu_ai_face();}
 	QCPP_STATE(62.0f, G->cu_zombie_atta12);
 	QCPP_CALL(820877, 0, qct::cu_ai_face);
@@ -1132,7 +1132,7 @@ void cu_zombie_atta11 ()
 void cu_zombie_atta12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_atta12, 2);
+	const FnFrame frame (fnum::cu_zombie_atta12);
 	// void() cu_zombie_atta12 =[ $atta12, cu_zombie_atta13 ] {cu_ai_face();}
 	QCPP_STATE(63.0f, G->cu_zombie_atta13);
 	QCPP_CALL(820880, 0, qct::cu_ai_face);
@@ -1142,7 +1142,7 @@ void cu_zombie_atta12 ()
 void cu_zombie_atta13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_atta13, 2);
+	const FnFrame frame (fnum::cu_zombie_atta13);
 	// void() cu_zombie_atta13 =[ $atta13, cu_zombie_run1 ] {cu_ai_face();cu_ZombieFireGrenade('10 14 8');}
 	QCPP_STATE(64.0f, G->cu_zombie_run1);
 	QCPP_CALL(820883, 0, qct::cu_ai_face);
@@ -1154,7 +1154,7 @@ void cu_zombie_atta13 ()
 void cu_zombie_attb1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_attb1, 2);
+	const FnFrame frame (fnum::cu_zombie_attb1);
 	// void() cu_zombie_attb1  =[ $attb1,  cu_zombie_attb2 ] {cu_ai_face();}
 	QCPP_STATE(65.0f, G->cu_zombie_attb2);
 	QCPP_CALL(820888, 0, qct::cu_ai_face);
@@ -1164,7 +1164,7 @@ void cu_zombie_attb1 ()
 void cu_zombie_attb2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_attb2, 2);
+	const FnFrame frame (fnum::cu_zombie_attb2);
 	// void() cu_zombie_attb2  =[ $attb2,  cu_zombie_attb3 ] {cu_ai_face();}
 	QCPP_STATE(66.0f, G->cu_zombie_attb3);
 	QCPP_CALL(820891, 0, qct::cu_ai_face);
@@ -1174,7 +1174,7 @@ void cu_zombie_attb2 ()
 void cu_zombie_attb3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_attb3, 2);
+	const FnFrame frame (fnum::cu_zombie_attb3);
 	// void() cu_zombie_attb3  =[ $attb3,  cu_zombie_attb4 ] {cu_ai_face();}
 	QCPP_STATE(67.0f, G->cu_zombie_attb4);
 	QCPP_CALL(820894, 0, qct::cu_ai_face);
@@ -1184,7 +1184,7 @@ void cu_zombie_attb3 ()
 void cu_zombie_attb4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_attb4, 2);
+	const FnFrame frame (fnum::cu_zombie_attb4);
 	// void() cu_zombie_attb4  =[ $attb4,  cu_zombie_attb5 ] {cu_ai_face();}
 	QCPP_STATE(68.0f, G->cu_zombie_attb5);
 	QCPP_CALL(820897, 0, qct::cu_ai_face);
@@ -1194,7 +1194,7 @@ void cu_zombie_attb4 ()
 void cu_zombie_attb5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_attb5, 2);
+	const FnFrame frame (fnum::cu_zombie_attb5);
 	// void() cu_zombie_attb5  =[ $attb5,  cu_zombie_attb6 ] {cu_ai_face();}
 	QCPP_STATE(69.0f, G->cu_zombie_attb6);
 	QCPP_CALL(820900, 0, qct::cu_ai_face);
@@ -1204,7 +1204,7 @@ void cu_zombie_attb5 ()
 void cu_zombie_attb6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_attb6, 2);
+	const FnFrame frame (fnum::cu_zombie_attb6);
 	// void() cu_zombie_attb6  =[ $attb6,  cu_zombie_attb7 ] {cu_ai_face();}
 	QCPP_STATE(70.0f, G->cu_zombie_attb7);
 	QCPP_CALL(820903, 0, qct::cu_ai_face);
@@ -1214,7 +1214,7 @@ void cu_zombie_attb6 ()
 void cu_zombie_attb7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_attb7, 2);
+	const FnFrame frame (fnum::cu_zombie_attb7);
 	// void() cu_zombie_attb7  =[ $attb7,  cu_zombie_attb8 ] {cu_ai_face();}
 	QCPP_STATE(71.0f, G->cu_zombie_attb8);
 	QCPP_CALL(820906, 0, qct::cu_ai_face);
@@ -1224,7 +1224,7 @@ void cu_zombie_attb7 ()
 void cu_zombie_attb8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_attb8, 2);
+	const FnFrame frame (fnum::cu_zombie_attb8);
 	// void() cu_zombie_attb8  =[ $attb8,  cu_zombie_attb9 ] {cu_ai_face();}
 	QCPP_STATE(72.0f, G->cu_zombie_attb9);
 	QCPP_CALL(820909, 0, qct::cu_ai_face);
@@ -1234,7 +1234,7 @@ void cu_zombie_attb8 ()
 void cu_zombie_attb9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_attb9, 2);
+	const FnFrame frame (fnum::cu_zombie_attb9);
 	// void() cu_zombie_attb9  =[ $attb9,  cu_zombie_attb10 ] {cu_ai_face();}
 	QCPP_STATE(73.0f, G->cu_zombie_attb10);
 	QCPP_CALL(820912, 0, qct::cu_ai_face);
@@ -1244,7 +1244,7 @@ void cu_zombie_attb9 ()
 void cu_zombie_attb10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_attb10, 2);
+	const FnFrame frame (fnum::cu_zombie_attb10);
 	// void() cu_zombie_attb10 =[ $attb10, cu_zombie_attb11 ] {cu_ai_face();}
 	QCPP_STATE(74.0f, G->cu_zombie_attb11);
 	QCPP_CALL(820915, 0, qct::cu_ai_face);
@@ -1254,7 +1254,7 @@ void cu_zombie_attb10 ()
 void cu_zombie_attb11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_attb11, 2);
+	const FnFrame frame (fnum::cu_zombie_attb11);
 	// void() cu_zombie_attb11 =[ $attb11, cu_zombie_attb12 ] {cu_ai_face();}
 	QCPP_STATE(75.0f, G->cu_zombie_attb12);
 	QCPP_CALL(820918, 0, qct::cu_ai_face);
@@ -1264,7 +1264,7 @@ void cu_zombie_attb11 ()
 void cu_zombie_attb12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_attb12, 2);
+	const FnFrame frame (fnum::cu_zombie_attb12);
 	// void() cu_zombie_attb12 =[ $attb12, cu_zombie_attb13 ] {cu_ai_face();}
 	QCPP_STATE(76.0f, G->cu_zombie_attb13);
 	QCPP_CALL(820921, 0, qct::cu_ai_face);
@@ -1274,7 +1274,7 @@ void cu_zombie_attb12 ()
 void cu_zombie_attb13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_attb13, 2);
+	const FnFrame frame (fnum::cu_zombie_attb13);
 	// void() cu_zombie_attb13 =[ $attb13, cu_zombie_attb14 ] {cu_ai_face();}
 	QCPP_STATE(77.0f, G->cu_zombie_attb14);
 	QCPP_CALL(820924, 0, qct::cu_ai_face);
@@ -1284,7 +1284,7 @@ void cu_zombie_attb13 ()
 void cu_zombie_attb14 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_attb14, 2);
+	const FnFrame frame (fnum::cu_zombie_attb14);
 	// void() cu_zombie_attb14 =[ $attb13, cu_zombie_run1 ] {cu_ai_face();cu_ZombieFireGrenade('10 -10 16');}
 	QCPP_STATE(77.0f, G->cu_zombie_run1);
 	QCPP_CALL(820927, 0, qct::cu_ai_face);
@@ -1296,7 +1296,7 @@ void cu_zombie_attb14 ()
 void cu_zombie_attc1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_attc1, 2);
+	const FnFrame frame (fnum::cu_zombie_attc1);
 	// void() cu_zombie_attc1  =[ $attc1,  cu_zombie_attc2 ] {cu_ai_face();}
 	QCPP_STATE(79.0f, G->cu_zombie_attc2);
 	QCPP_CALL(820932, 0, qct::cu_ai_face);
@@ -1306,7 +1306,7 @@ void cu_zombie_attc1 ()
 void cu_zombie_attc2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_attc2, 2);
+	const FnFrame frame (fnum::cu_zombie_attc2);
 	// void() cu_zombie_attc2  =[ $attc2,  cu_zombie_attc3 ] {cu_ai_face();}
 	QCPP_STATE(80.0f, G->cu_zombie_attc3);
 	QCPP_CALL(820935, 0, qct::cu_ai_face);
@@ -1316,7 +1316,7 @@ void cu_zombie_attc2 ()
 void cu_zombie_attc3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_attc3, 2);
+	const FnFrame frame (fnum::cu_zombie_attc3);
 	// void() cu_zombie_attc3  =[ $attc3,  cu_zombie_attc4 ] {cu_ai_face();}
 	QCPP_STATE(81.0f, G->cu_zombie_attc4);
 	QCPP_CALL(820938, 0, qct::cu_ai_face);
@@ -1326,7 +1326,7 @@ void cu_zombie_attc3 ()
 void cu_zombie_attc4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_attc4, 2);
+	const FnFrame frame (fnum::cu_zombie_attc4);
 	// void() cu_zombie_attc4  =[ $attc4,  cu_zombie_attc5 ] {cu_ai_face();}
 	QCPP_STATE(82.0f, G->cu_zombie_attc5);
 	QCPP_CALL(820941, 0, qct::cu_ai_face);
@@ -1336,7 +1336,7 @@ void cu_zombie_attc4 ()
 void cu_zombie_attc5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_attc5, 2);
+	const FnFrame frame (fnum::cu_zombie_attc5);
 	// void() cu_zombie_attc5  =[ $attc5,  cu_zombie_attc6 ] {cu_ai_face();}
 	QCPP_STATE(83.0f, G->cu_zombie_attc6);
 	QCPP_CALL(820944, 0, qct::cu_ai_face);
@@ -1346,7 +1346,7 @@ void cu_zombie_attc5 ()
 void cu_zombie_attc6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_attc6, 2);
+	const FnFrame frame (fnum::cu_zombie_attc6);
 	// void() cu_zombie_attc6  =[ $attc6,  cu_zombie_attc7 ] {cu_ai_face();}
 	QCPP_STATE(84.0f, G->cu_zombie_attc7);
 	QCPP_CALL(820947, 0, qct::cu_ai_face);
@@ -1356,7 +1356,7 @@ void cu_zombie_attc6 ()
 void cu_zombie_attc7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_attc7, 2);
+	const FnFrame frame (fnum::cu_zombie_attc7);
 	// void() cu_zombie_attc7  =[ $attc7,  cu_zombie_attc8 ] {cu_ai_face();}
 	QCPP_STATE(85.0f, G->cu_zombie_attc8);
 	QCPP_CALL(820950, 0, qct::cu_ai_face);
@@ -1366,7 +1366,7 @@ void cu_zombie_attc7 ()
 void cu_zombie_attc8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_attc8, 2);
+	const FnFrame frame (fnum::cu_zombie_attc8);
 	// void() cu_zombie_attc8  =[ $attc8,  cu_zombie_attc9 ] {cu_ai_face();}
 	QCPP_STATE(86.0f, G->cu_zombie_attc9);
 	QCPP_CALL(820953, 0, qct::cu_ai_face);
@@ -1376,7 +1376,7 @@ void cu_zombie_attc8 ()
 void cu_zombie_attc9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_attc9, 2);
+	const FnFrame frame (fnum::cu_zombie_attc9);
 	// void() cu_zombie_attc9  =[ $attc9,  cu_zombie_attc10 ] {cu_ai_face();}
 	QCPP_STATE(87.0f, G->cu_zombie_attc10);
 	QCPP_CALL(820956, 0, qct::cu_ai_face);
@@ -1386,7 +1386,7 @@ void cu_zombie_attc9 ()
 void cu_zombie_attc10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_attc10, 2);
+	const FnFrame frame (fnum::cu_zombie_attc10);
 	// void() cu_zombie_attc10 =[ $attc10, cu_zombie_attc11 ] {cu_ai_face();}
 	QCPP_STATE(88.0f, G->cu_zombie_attc11);
 	QCPP_CALL(820959, 0, qct::cu_ai_face);
@@ -1396,7 +1396,7 @@ void cu_zombie_attc10 ()
 void cu_zombie_attc11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_attc11, 2);
+	const FnFrame frame (fnum::cu_zombie_attc11);
 	// void() cu_zombie_attc11 =[ $attc11, cu_zombie_attc12 ] {cu_ai_face();}
 	QCPP_STATE(89.0f, G->cu_zombie_attc12);
 	QCPP_CALL(820962, 0, qct::cu_ai_face);
@@ -1406,7 +1406,7 @@ void cu_zombie_attc11 ()
 void cu_zombie_attc12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_attc12, 2);
+	const FnFrame frame (fnum::cu_zombie_attc12);
 	// void() cu_zombie_attc12 =[ $attc12, cu_zombie_run1  ] {cu_ai_face();cu_ZombieFireGrenade('10 14 8');}
 	QCPP_STATE(90.0f, G->cu_zombie_run1);
 	QCPP_CALL(820965, 0, qct::cu_ai_face);
@@ -1417,7 +1417,7 @@ void cu_zombie_attc12 ()
 // copper/cu_m_zombie.qc:241
 void cu_zombie_missile ()
 {
-	const FnFrame frame (fnum::cu_zombie_missile, 1);
+	const FnFrame frame (fnum::cu_zombie_missile);
 	float cu_r;
 	// cu_r = random();
 	cu_r = qbi::random();
@@ -1446,7 +1446,7 @@ void cu_zombie_missile ()
 void cu_zombie_paina1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_paina1, 7);
+	const FnFrame frame (fnum::cu_zombie_paina1);
 	// void() cu_zombie_paina1 =[ $paina1, cu_zombie_paina2 ] {sound (self, cu_CHAN_VOICE, "zombie/z_pain.wav", 1, cu_ATTN_NORM);}
 	QCPP_STATE(91.0f, G->cu_zombie_paina2);
 	I(OFS_PARM0) = G->self.ofs ();
@@ -1461,7 +1461,7 @@ void cu_zombie_paina1 ()
 void cu_zombie_paina2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_paina2, 3);
+	const FnFrame frame (fnum::cu_zombie_paina2);
 	// void() cu_zombie_paina2 =[ $paina2, cu_zombie_paina3 ] {cu_ai_painforward(3);}
 	QCPP_STATE(92.0f, G->cu_zombie_paina3);
 	F(OFS_PARM0) = 3.0f;
@@ -1472,7 +1472,7 @@ void cu_zombie_paina2 ()
 void cu_zombie_paina3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_paina3, 3);
+	const FnFrame frame (fnum::cu_zombie_paina3);
 	// void() cu_zombie_paina3 =[ $paina3, cu_zombie_paina4 ] {cu_ai_painforward(1);}
 	QCPP_STATE(93.0f, G->cu_zombie_paina4);
 	F(OFS_PARM0) = 1.0f;
@@ -1483,7 +1483,7 @@ void cu_zombie_paina3 ()
 void cu_zombie_paina4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_paina4, 3);
+	const FnFrame frame (fnum::cu_zombie_paina4);
 	// void() cu_zombie_paina4 =[ $paina4, cu_zombie_paina5 ] {cu_ai_pain(1);}
 	QCPP_STATE(94.0f, G->cu_zombie_paina5);
 	F(OFS_PARM0) = 1.0f;
@@ -1494,7 +1494,7 @@ void cu_zombie_paina4 ()
 void cu_zombie_paina5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_paina5, 3);
+	const FnFrame frame (fnum::cu_zombie_paina5);
 	// void() cu_zombie_paina5 =[ $paina5, cu_zombie_paina6 ] {cu_ai_pain(3);}
 	QCPP_STATE(95.0f, G->cu_zombie_paina6);
 	F(OFS_PARM0) = 3.0f;
@@ -1505,7 +1505,7 @@ void cu_zombie_paina5 ()
 void cu_zombie_paina6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_paina6, 3);
+	const FnFrame frame (fnum::cu_zombie_paina6);
 	// void() cu_zombie_paina6 =[ $paina6, cu_zombie_paina7 ] {cu_ai_pain(1);}
 	QCPP_STATE(96.0f, G->cu_zombie_paina7);
 	F(OFS_PARM0) = 1.0f;
@@ -1516,7 +1516,7 @@ void cu_zombie_paina6 ()
 void cu_zombie_paina7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_paina7, 2);
+	const FnFrame frame (fnum::cu_zombie_paina7);
 	// void() cu_zombie_paina7 =[ $paina7, cu_zombie_paina8 ] {}
 	QCPP_STATE(97.0f, G->cu_zombie_paina8);
 }
@@ -1525,7 +1525,7 @@ void cu_zombie_paina7 ()
 void cu_zombie_paina8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_paina8, 2);
+	const FnFrame frame (fnum::cu_zombie_paina8);
 	// void() cu_zombie_paina8 =[ $paina8, cu_zombie_paina9 ] {}
 	QCPP_STATE(98.0f, G->cu_zombie_paina9);
 }
@@ -1534,7 +1534,7 @@ void cu_zombie_paina8 ()
 void cu_zombie_paina9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_paina9, 2);
+	const FnFrame frame (fnum::cu_zombie_paina9);
 	// void() cu_zombie_paina9 =[ $paina9, cu_zombie_paina10 ] {}
 	QCPP_STATE(99.0f, G->cu_zombie_paina10);
 }
@@ -1543,7 +1543,7 @@ void cu_zombie_paina9 ()
 void cu_zombie_paina10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_paina10, 4);
+	const FnFrame frame (fnum::cu_zombie_paina10);
 	const Ent self = game::self ();
 	// void() cu_zombie_paina10 =[ $paina10, cu_zombie_paina11 ] {
 	QCPP_STATE(100.0f, G->cu_zombie_paina11);
@@ -1557,7 +1557,7 @@ void cu_zombie_paina10 ()
 void cu_zombie_paina11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_paina11, 2);
+	const FnFrame frame (fnum::cu_zombie_paina11);
 	// void() cu_zombie_paina11 =[ $paina11, cu_zombie_paina12 ] {}
 	QCPP_STATE(101.0f, G->cu_zombie_paina12);
 }
@@ -1566,7 +1566,7 @@ void cu_zombie_paina11 ()
 void cu_zombie_paina12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_paina12, 2);
+	const FnFrame frame (fnum::cu_zombie_paina12);
 	// void() cu_zombie_paina12 =[ $paina12, cu_zombie_run1  ] {}
 	QCPP_STATE(102.0f, G->cu_zombie_run1);
 }
@@ -1575,7 +1575,7 @@ void cu_zombie_paina12 ()
 void cu_zombie_painb1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_painb1, 7);
+	const FnFrame frame (fnum::cu_zombie_painb1);
 	// void() cu_zombie_painb1 =[ $painb1, cu_zombie_painb2 ] {sound (self, cu_CHAN_VOICE, "zombie/z_pain1.wav", 1, cu_ATTN_NORM);}
 	QCPP_STATE(103.0f, G->cu_zombie_painb2);
 	I(OFS_PARM0) = G->self.ofs ();
@@ -1590,7 +1590,7 @@ void cu_zombie_painb1 ()
 void cu_zombie_painb2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_painb2, 3);
+	const FnFrame frame (fnum::cu_zombie_painb2);
 	// void() cu_zombie_painb2 =[ $painb2, cu_zombie_painb3 ] {cu_ai_pain(2);}
 	QCPP_STATE(104.0f, G->cu_zombie_painb3);
 	F(OFS_PARM0) = 2.0f;
@@ -1601,7 +1601,7 @@ void cu_zombie_painb2 ()
 void cu_zombie_painb3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_painb3, 3);
+	const FnFrame frame (fnum::cu_zombie_painb3);
 	// void() cu_zombie_painb3 =[ $painb3, cu_zombie_painb4 ] {cu_ai_pain(8);}
 	QCPP_STATE(105.0f, G->cu_zombie_painb4);
 	F(OFS_PARM0) = 8.0f;
@@ -1612,7 +1612,7 @@ void cu_zombie_painb3 ()
 void cu_zombie_painb4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_painb4, 3);
+	const FnFrame frame (fnum::cu_zombie_painb4);
 	// void() cu_zombie_painb4 =[ $painb4, cu_zombie_painb5 ] {cu_ai_pain(6);}
 	QCPP_STATE(106.0f, G->cu_zombie_painb5);
 	F(OFS_PARM0) = 6.0f;
@@ -1623,7 +1623,7 @@ void cu_zombie_painb4 ()
 void cu_zombie_painb5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_painb5, 3);
+	const FnFrame frame (fnum::cu_zombie_painb5);
 	// void() cu_zombie_painb5 =[ $painb5, cu_zombie_painb6 ] {cu_ai_pain(2);}
 	QCPP_STATE(107.0f, G->cu_zombie_painb6);
 	F(OFS_PARM0) = 2.0f;
@@ -1634,7 +1634,7 @@ void cu_zombie_painb5 ()
 void cu_zombie_painb6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_painb6, 2);
+	const FnFrame frame (fnum::cu_zombie_painb6);
 	// void() cu_zombie_painb6 =[ $painb6, cu_zombie_painb7 ] {}
 	QCPP_STATE(108.0f, G->cu_zombie_painb7);
 }
@@ -1643,7 +1643,7 @@ void cu_zombie_painb6 ()
 void cu_zombie_painb7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_painb7, 2);
+	const FnFrame frame (fnum::cu_zombie_painb7);
 	// void() cu_zombie_painb7 =[ $painb7, cu_zombie_painb8 ] {}
 	QCPP_STATE(109.0f, G->cu_zombie_painb8);
 }
@@ -1652,7 +1652,7 @@ void cu_zombie_painb7 ()
 void cu_zombie_painb8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_painb8, 2);
+	const FnFrame frame (fnum::cu_zombie_painb8);
 	// void() cu_zombie_painb8 =[ $painb8, cu_zombie_painb9 ] {}
 	QCPP_STATE(110.0f, G->cu_zombie_painb9);
 }
@@ -1661,7 +1661,7 @@ void cu_zombie_painb8 ()
 void cu_zombie_painb9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_painb9, 7);
+	const FnFrame frame (fnum::cu_zombie_painb9);
 	// void() cu_zombie_painb9 =[ $painb9, cu_zombie_painb10 ] {sound (self, cu_CHAN_BODY, "zombie/z_fall.wav", 1, cu_ATTN_NORM);}
 	QCPP_STATE(111.0f, G->cu_zombie_painb10);
 	I(OFS_PARM0) = G->self.ofs ();
@@ -1676,7 +1676,7 @@ void cu_zombie_painb9 ()
 void cu_zombie_painb10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_painb10, 2);
+	const FnFrame frame (fnum::cu_zombie_painb10);
 	// void() cu_zombie_painb10 =[ $painb10, cu_zombie_painb11 ] {}
 	QCPP_STATE(112.0f, G->cu_zombie_painb11);
 }
@@ -1685,7 +1685,7 @@ void cu_zombie_painb10 ()
 void cu_zombie_painb11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_painb11, 2);
+	const FnFrame frame (fnum::cu_zombie_painb11);
 	// void() cu_zombie_painb11 =[ $painb11, cu_zombie_painb12 ] {}
 	QCPP_STATE(113.0f, G->cu_zombie_painb12);
 }
@@ -1694,7 +1694,7 @@ void cu_zombie_painb11 ()
 void cu_zombie_painb12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_painb12, 2);
+	const FnFrame frame (fnum::cu_zombie_painb12);
 	// void() cu_zombie_painb12 =[ $painb12, cu_zombie_painb13 ] {}
 	QCPP_STATE(114.0f, G->cu_zombie_painb13);
 }
@@ -1703,7 +1703,7 @@ void cu_zombie_painb12 ()
 void cu_zombie_painb13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_painb13, 2);
+	const FnFrame frame (fnum::cu_zombie_painb13);
 	// void() cu_zombie_painb13 =[ $painb13, cu_zombie_painb14 ] {}
 	QCPP_STATE(115.0f, G->cu_zombie_painb14);
 }
@@ -1712,7 +1712,7 @@ void cu_zombie_painb13 ()
 void cu_zombie_painb14 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_painb14, 2);
+	const FnFrame frame (fnum::cu_zombie_painb14);
 	// void() cu_zombie_painb14 =[ $painb14, cu_zombie_painb15 ] {}
 	QCPP_STATE(116.0f, G->cu_zombie_painb15);
 }
@@ -1721,7 +1721,7 @@ void cu_zombie_painb14 ()
 void cu_zombie_painb15 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_painb15, 2);
+	const FnFrame frame (fnum::cu_zombie_painb15);
 	// void() cu_zombie_painb15 =[ $painb15, cu_zombie_painb16 ] {}
 	QCPP_STATE(117.0f, G->cu_zombie_painb16);
 }
@@ -1730,7 +1730,7 @@ void cu_zombie_painb15 ()
 void cu_zombie_painb16 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_painb16, 2);
+	const FnFrame frame (fnum::cu_zombie_painb16);
 	// void() cu_zombie_painb16 =[ $painb16, cu_zombie_painb17 ] {}
 	QCPP_STATE(118.0f, G->cu_zombie_painb17);
 }
@@ -1739,7 +1739,7 @@ void cu_zombie_painb16 ()
 void cu_zombie_painb17 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_painb17, 2);
+	const FnFrame frame (fnum::cu_zombie_painb17);
 	// void() cu_zombie_painb17 =[ $painb17, cu_zombie_painb18 ] {}
 	QCPP_STATE(119.0f, G->cu_zombie_painb18);
 }
@@ -1748,7 +1748,7 @@ void cu_zombie_painb17 ()
 void cu_zombie_painb18 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_painb18, 2);
+	const FnFrame frame (fnum::cu_zombie_painb18);
 	// void() cu_zombie_painb18 =[ $painb18, cu_zombie_painb19 ] {}
 	QCPP_STATE(120.0f, G->cu_zombie_painb19);
 }
@@ -1757,7 +1757,7 @@ void cu_zombie_painb18 ()
 void cu_zombie_painb19 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_painb19, 2);
+	const FnFrame frame (fnum::cu_zombie_painb19);
 	// void() cu_zombie_painb19 =[ $painb19, cu_zombie_painb20 ] {}
 	QCPP_STATE(121.0f, G->cu_zombie_painb20);
 }
@@ -1766,7 +1766,7 @@ void cu_zombie_painb19 ()
 void cu_zombie_painb20 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_painb20, 2);
+	const FnFrame frame (fnum::cu_zombie_painb20);
 	// void() cu_zombie_painb20 =[ $painb20, cu_zombie_painb21 ] {}
 	QCPP_STATE(122.0f, G->cu_zombie_painb21);
 }
@@ -1775,7 +1775,7 @@ void cu_zombie_painb20 ()
 void cu_zombie_painb21 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_painb21, 2);
+	const FnFrame frame (fnum::cu_zombie_painb21);
 	// void() cu_zombie_painb21 =[ $painb21, cu_zombie_painb22 ] {}
 	QCPP_STATE(123.0f, G->cu_zombie_painb22);
 }
@@ -1784,7 +1784,7 @@ void cu_zombie_painb21 ()
 void cu_zombie_painb22 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_painb22, 2);
+	const FnFrame frame (fnum::cu_zombie_painb22);
 	// void() cu_zombie_painb22 =[ $painb22, cu_zombie_painb23 ] {}
 	QCPP_STATE(124.0f, G->cu_zombie_painb23);
 }
@@ -1793,7 +1793,7 @@ void cu_zombie_painb22 ()
 void cu_zombie_painb23 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_painb23, 2);
+	const FnFrame frame (fnum::cu_zombie_painb23);
 	// void() cu_zombie_painb23 =[ $painb23, cu_zombie_painb24 ] {}
 	QCPP_STATE(125.0f, G->cu_zombie_painb24);
 }
@@ -1802,7 +1802,7 @@ void cu_zombie_painb23 ()
 void cu_zombie_painb24 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_painb24, 2);
+	const FnFrame frame (fnum::cu_zombie_painb24);
 	// void() cu_zombie_painb24 =[ $painb24, cu_zombie_painb25 ] {}
 	QCPP_STATE(126.0f, G->cu_zombie_painb25);
 }
@@ -1811,7 +1811,7 @@ void cu_zombie_painb24 ()
 void cu_zombie_painb25 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_painb25, 3);
+	const FnFrame frame (fnum::cu_zombie_painb25);
 	// void() cu_zombie_painb25 =[ $painb25, cu_zombie_painb26 ] {cu_ai_painforward(1);}
 	QCPP_STATE(127.0f, G->cu_zombie_painb26);
 	F(OFS_PARM0) = 1.0f;
@@ -1822,7 +1822,7 @@ void cu_zombie_painb25 ()
 void cu_zombie_painb26 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_painb26, 4);
+	const FnFrame frame (fnum::cu_zombie_painb26);
 	const Ent self = game::self ();
 	// void() cu_zombie_painb26 =[ $painb26, cu_zombie_painb27 ] {
 	QCPP_STATE(128.0f, G->cu_zombie_painb27);
@@ -1836,7 +1836,7 @@ void cu_zombie_painb26 ()
 void cu_zombie_painb27 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_painb27, 2);
+	const FnFrame frame (fnum::cu_zombie_painb27);
 	// void() cu_zombie_painb27 =[ $painb27, cu_zombie_painb28 ] {}
 	QCPP_STATE(129.0f, G->cu_zombie_painb28);
 }
@@ -1845,7 +1845,7 @@ void cu_zombie_painb27 ()
 void cu_zombie_painb28 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_painb28, 2);
+	const FnFrame frame (fnum::cu_zombie_painb28);
 	// void() cu_zombie_painb28 =[ $painb28, cu_zombie_run1  ] {}
 	QCPP_STATE(130.0f, G->cu_zombie_run1);
 }
@@ -1854,7 +1854,7 @@ void cu_zombie_painb28 ()
 void cu_zombie_painc1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_painc1, 7);
+	const FnFrame frame (fnum::cu_zombie_painc1);
 	// void() cu_zombie_painc1 =[ $painc1, cu_zombie_painc2 ] {sound (self, cu_CHAN_VOICE, "zombie/z_pain1.wav", 1, cu_ATTN_NORM);}
 	QCPP_STATE(131.0f, G->cu_zombie_painc2);
 	I(OFS_PARM0) = G->self.ofs ();
@@ -1869,7 +1869,7 @@ void cu_zombie_painc1 ()
 void cu_zombie_painc2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_painc2, 2);
+	const FnFrame frame (fnum::cu_zombie_painc2);
 	// void() cu_zombie_painc2 =[ $painc2, cu_zombie_painc3 ] {}
 	QCPP_STATE(132.0f, G->cu_zombie_painc3);
 }
@@ -1878,7 +1878,7 @@ void cu_zombie_painc2 ()
 void cu_zombie_painc3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_painc3, 3);
+	const FnFrame frame (fnum::cu_zombie_painc3);
 	// void() cu_zombie_painc3 =[ $painc3, cu_zombie_painc4 ] {cu_ai_pain(3);}
 	QCPP_STATE(133.0f, G->cu_zombie_painc4);
 	F(OFS_PARM0) = 3.0f;
@@ -1889,7 +1889,7 @@ void cu_zombie_painc3 ()
 void cu_zombie_painc4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_painc4, 3);
+	const FnFrame frame (fnum::cu_zombie_painc4);
 	// void() cu_zombie_painc4 =[ $painc4, cu_zombie_painc5 ] {cu_ai_pain(1);}
 	QCPP_STATE(134.0f, G->cu_zombie_painc5);
 	F(OFS_PARM0) = 1.0f;
@@ -1900,7 +1900,7 @@ void cu_zombie_painc4 ()
 void cu_zombie_painc5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_painc5, 2);
+	const FnFrame frame (fnum::cu_zombie_painc5);
 	// void() cu_zombie_painc5 =[ $painc5, cu_zombie_painc6 ] {}
 	QCPP_STATE(135.0f, G->cu_zombie_painc6);
 }
@@ -1909,7 +1909,7 @@ void cu_zombie_painc5 ()
 void cu_zombie_painc6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_painc6, 2);
+	const FnFrame frame (fnum::cu_zombie_painc6);
 	// void() cu_zombie_painc6 =[ $painc6, cu_zombie_painc7 ] {}
 	QCPP_STATE(136.0f, G->cu_zombie_painc7);
 }
@@ -1918,7 +1918,7 @@ void cu_zombie_painc6 ()
 void cu_zombie_painc7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_painc7, 2);
+	const FnFrame frame (fnum::cu_zombie_painc7);
 	// void() cu_zombie_painc7 =[ $painc7, cu_zombie_painc8 ] {}
 	QCPP_STATE(137.0f, G->cu_zombie_painc8);
 }
@@ -1927,7 +1927,7 @@ void cu_zombie_painc7 ()
 void cu_zombie_painc8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_painc8, 2);
+	const FnFrame frame (fnum::cu_zombie_painc8);
 	// void() cu_zombie_painc8 =[ $painc8, cu_zombie_painc9 ] {}
 	QCPP_STATE(138.0f, G->cu_zombie_painc9);
 }
@@ -1936,7 +1936,7 @@ void cu_zombie_painc8 ()
 void cu_zombie_painc9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_painc9, 2);
+	const FnFrame frame (fnum::cu_zombie_painc9);
 	// void() cu_zombie_painc9 =[ $painc9, cu_zombie_painc10 ] {}
 	QCPP_STATE(139.0f, G->cu_zombie_painc10);
 }
@@ -1945,7 +1945,7 @@ void cu_zombie_painc9 ()
 void cu_zombie_painc10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_painc10, 2);
+	const FnFrame frame (fnum::cu_zombie_painc10);
 	// void() cu_zombie_painc10 =[ $painc10, cu_zombie_painc11 ] {}
 	QCPP_STATE(140.0f, G->cu_zombie_painc11);
 }
@@ -1954,7 +1954,7 @@ void cu_zombie_painc10 ()
 void cu_zombie_painc11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_painc11, 3);
+	const FnFrame frame (fnum::cu_zombie_painc11);
 	// void() cu_zombie_painc11 =[ $painc11, cu_zombie_painc12 ] {cu_ai_painforward(1);}
 	QCPP_STATE(141.0f, G->cu_zombie_painc12);
 	F(OFS_PARM0) = 1.0f;
@@ -1965,7 +1965,7 @@ void cu_zombie_painc11 ()
 void cu_zombie_painc12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_painc12, 3);
+	const FnFrame frame (fnum::cu_zombie_painc12);
 	// void() cu_zombie_painc12 =[ $painc12, cu_zombie_painc13 ] {cu_ai_painforward(1);}
 	QCPP_STATE(142.0f, G->cu_zombie_painc13);
 	F(OFS_PARM0) = 1.0f;
@@ -1976,7 +1976,7 @@ void cu_zombie_painc12 ()
 void cu_zombie_painc13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_painc13, 2);
+	const FnFrame frame (fnum::cu_zombie_painc13);
 	// void() cu_zombie_painc13 =[ $painc13, cu_zombie_painc14 ] {}
 	QCPP_STATE(143.0f, G->cu_zombie_painc14);
 }
@@ -1985,7 +1985,7 @@ void cu_zombie_painc13 ()
 void cu_zombie_painc14 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_painc14, 2);
+	const FnFrame frame (fnum::cu_zombie_painc14);
 	// void() cu_zombie_painc14 =[ $painc14, cu_zombie_painc15 ] {}
 	QCPP_STATE(144.0f, G->cu_zombie_painc15);
 }
@@ -1994,7 +1994,7 @@ void cu_zombie_painc14 ()
 void cu_zombie_painc15 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_painc15, 2);
+	const FnFrame frame (fnum::cu_zombie_painc15);
 	// void() cu_zombie_painc15 =[ $painc15, cu_zombie_painc16 ] {}
 	QCPP_STATE(145.0f, G->cu_zombie_painc16);
 }
@@ -2003,7 +2003,7 @@ void cu_zombie_painc15 ()
 void cu_zombie_painc16 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_painc16, 4);
+	const FnFrame frame (fnum::cu_zombie_painc16);
 	const Ent self = game::self ();
 	// void() cu_zombie_painc16 =[ $painc16, cu_zombie_painc17 ] {
 	QCPP_STATE(146.0f, G->cu_zombie_painc17);
@@ -2017,7 +2017,7 @@ void cu_zombie_painc16 ()
 void cu_zombie_painc17 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_painc17, 2);
+	const FnFrame frame (fnum::cu_zombie_painc17);
 	// void() cu_zombie_painc17 =[ $painc17, cu_zombie_painc18 ] {}
 	QCPP_STATE(147.0f, G->cu_zombie_painc18);
 }
@@ -2026,7 +2026,7 @@ void cu_zombie_painc17 ()
 void cu_zombie_painc18 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_painc18, 2);
+	const FnFrame frame (fnum::cu_zombie_painc18);
 	// void() cu_zombie_painc18 =[ $painc18, cu_zombie_run1 ] {}
 	QCPP_STATE(148.0f, G->cu_zombie_run1);
 }
@@ -2035,7 +2035,7 @@ void cu_zombie_painc18 ()
 void cu_zombie_paind1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_paind1, 7);
+	const FnFrame frame (fnum::cu_zombie_paind1);
 	// void() cu_zombie_paind1 =[ $paind1, cu_zombie_paind2 ] {sound (self, cu_CHAN_VOICE, "zombie/z_pain.wav", 1, cu_ATTN_NORM);}
 	QCPP_STATE(149.0f, G->cu_zombie_paind2);
 	I(OFS_PARM0) = G->self.ofs ();
@@ -2050,7 +2050,7 @@ void cu_zombie_paind1 ()
 void cu_zombie_paind2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_paind2, 2);
+	const FnFrame frame (fnum::cu_zombie_paind2);
 	// void() cu_zombie_paind2 =[ $paind2, cu_zombie_paind3 ] {}
 	QCPP_STATE(150.0f, G->cu_zombie_paind3);
 }
@@ -2059,7 +2059,7 @@ void cu_zombie_paind2 ()
 void cu_zombie_paind3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_paind3, 2);
+	const FnFrame frame (fnum::cu_zombie_paind3);
 	// void() cu_zombie_paind3 =[ $paind3, cu_zombie_paind4 ] {}
 	QCPP_STATE(151.0f, G->cu_zombie_paind4);
 }
@@ -2068,7 +2068,7 @@ void cu_zombie_paind3 ()
 void cu_zombie_paind4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_paind4, 2);
+	const FnFrame frame (fnum::cu_zombie_paind4);
 	// void() cu_zombie_paind4 =[ $paind4, cu_zombie_paind5 ] {}
 	QCPP_STATE(152.0f, G->cu_zombie_paind5);
 }
@@ -2077,7 +2077,7 @@ void cu_zombie_paind4 ()
 void cu_zombie_paind5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_paind5, 2);
+	const FnFrame frame (fnum::cu_zombie_paind5);
 	// void() cu_zombie_paind5 =[ $paind5, cu_zombie_paind6 ] {}
 	QCPP_STATE(153.0f, G->cu_zombie_paind6);
 }
@@ -2086,7 +2086,7 @@ void cu_zombie_paind5 ()
 void cu_zombie_paind6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_paind6, 2);
+	const FnFrame frame (fnum::cu_zombie_paind6);
 	// void() cu_zombie_paind6 =[ $paind6, cu_zombie_paind7 ] {}
 	QCPP_STATE(154.0f, G->cu_zombie_paind7);
 }
@@ -2095,7 +2095,7 @@ void cu_zombie_paind6 ()
 void cu_zombie_paind7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_paind7, 2);
+	const FnFrame frame (fnum::cu_zombie_paind7);
 	// void() cu_zombie_paind7 =[ $paind7, cu_zombie_paind8 ] {}
 	QCPP_STATE(155.0f, G->cu_zombie_paind8);
 }
@@ -2104,7 +2104,7 @@ void cu_zombie_paind7 ()
 void cu_zombie_paind8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_paind8, 2);
+	const FnFrame frame (fnum::cu_zombie_paind8);
 	// void() cu_zombie_paind8 =[ $paind8, cu_zombie_paind9 ] {}
 	QCPP_STATE(156.0f, G->cu_zombie_paind9);
 }
@@ -2113,7 +2113,7 @@ void cu_zombie_paind8 ()
 void cu_zombie_paind9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_paind9, 3);
+	const FnFrame frame (fnum::cu_zombie_paind9);
 	// void() cu_zombie_paind9 =[ $paind9, cu_zombie_paind10 ] {cu_ai_pain(1);}
 	QCPP_STATE(157.0f, G->cu_zombie_paind10);
 	F(OFS_PARM0) = 1.0f;
@@ -2124,7 +2124,7 @@ void cu_zombie_paind9 ()
 void cu_zombie_paind10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_paind10, 2);
+	const FnFrame frame (fnum::cu_zombie_paind10);
 	// void() cu_zombie_paind10 =[ $paind10, cu_zombie_paind11 ] {}
 	QCPP_STATE(158.0f, G->cu_zombie_paind11);
 }
@@ -2133,7 +2133,7 @@ void cu_zombie_paind10 ()
 void cu_zombie_paind11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_paind11, 4);
+	const FnFrame frame (fnum::cu_zombie_paind11);
 	const Ent self = game::self ();
 	// void() cu_zombie_paind11 =[ $paind11, cu_zombie_paind12 ] {
 	QCPP_STATE(159.0f, G->cu_zombie_paind12);
@@ -2147,7 +2147,7 @@ void cu_zombie_paind11 ()
 void cu_zombie_paind12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_paind12, 2);
+	const FnFrame frame (fnum::cu_zombie_paind12);
 	// void() cu_zombie_paind12 =[ $paind12, cu_zombie_paind13 ] {}
 	QCPP_STATE(160.0f, G->cu_zombie_paind13);
 }
@@ -2156,7 +2156,7 @@ void cu_zombie_paind12 ()
 void cu_zombie_paind13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_paind13, 2);
+	const FnFrame frame (fnum::cu_zombie_paind13);
 	// void() cu_zombie_paind13 =[ $paind13, cu_zombie_run1 ] {}
 	QCPP_STATE(161.0f, G->cu_zombie_run1);
 }
@@ -2165,7 +2165,7 @@ void cu_zombie_paind13 ()
 float cu_zombie_forget (int cu_lay, int cu_getup)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_forget, 4);
+	const FnFrame frame (fnum::cu_zombie_forget);
 	// if (self.enemy.classname != "player")
 	if (QI(QCPP_SNE(E(E(G->self)->enemy)->classname, QSTR(53483, "player"))))
 	{
@@ -2209,7 +2209,7 @@ float cu_zombie_forget (int cu_lay, int cu_getup)
 void cu_zombie_paine1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_paine1, 11);
+	const FnFrame frame (fnum::cu_zombie_paine1);
 	const Ent self = game::self ();
 	// void() cu_zombie_paine1 =[ $paine1, cu_zombie_paine2 ] {
 	QCPP_STATE(162.0f, G->cu_zombie_paine2);
@@ -2224,7 +2224,7 @@ void cu_zombie_paine1 ()
 void cu_zombie_paine2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_paine2, 3);
+	const FnFrame frame (fnum::cu_zombie_paine2);
 	// void() cu_zombie_paine2 =[ $paine2, cu_zombie_paine3 ] {cu_ai_pain(8);}
 	QCPP_STATE(163.0f, G->cu_zombie_paine3);
 	F(OFS_PARM0) = 8.0f;
@@ -2235,7 +2235,7 @@ void cu_zombie_paine2 ()
 void cu_zombie_paine3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_paine3, 3);
+	const FnFrame frame (fnum::cu_zombie_paine3);
 	// void() cu_zombie_paine3 =[ $paine3, cu_zombie_paine4 ] {cu_ai_pain(5);}
 	QCPP_STATE(164.0f, G->cu_zombie_paine4);
 	F(OFS_PARM0) = 5.0f;
@@ -2246,7 +2246,7 @@ void cu_zombie_paine3 ()
 void cu_zombie_paine4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_paine4, 3);
+	const FnFrame frame (fnum::cu_zombie_paine4);
 	// void() cu_zombie_paine4 =[ $paine4, cu_zombie_paine5 ] {cu_ai_pain(3);}
 	QCPP_STATE(165.0f, G->cu_zombie_paine5);
 	F(OFS_PARM0) = 3.0f;
@@ -2257,7 +2257,7 @@ void cu_zombie_paine4 ()
 void cu_zombie_paine5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_paine5, 3);
+	const FnFrame frame (fnum::cu_zombie_paine5);
 	// void() cu_zombie_paine5 =[ $paine5, cu_zombie_paine6 ] {cu_ai_pain(1);}
 	QCPP_STATE(166.0f, G->cu_zombie_paine6);
 	F(OFS_PARM0) = 1.0f;
@@ -2268,7 +2268,7 @@ void cu_zombie_paine5 ()
 void cu_zombie_paine6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_paine6, 3);
+	const FnFrame frame (fnum::cu_zombie_paine6);
 	// void() cu_zombie_paine6 =[ $paine6, cu_zombie_paine7 ] {cu_ai_pain(2);}
 	QCPP_STATE(167.0f, G->cu_zombie_paine7);
 	F(OFS_PARM0) = 2.0f;
@@ -2279,7 +2279,7 @@ void cu_zombie_paine6 ()
 void cu_zombie_paine7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_paine7, 3);
+	const FnFrame frame (fnum::cu_zombie_paine7);
 	const Ent self = game::self ();
 	// void() cu_zombie_paine7 =[ $paine7, cu_zombie_paine8 ] {cu_ai_pain(1);self.solid = cu_SOLID_NOT;}
 	QCPP_STATE(168.0f, G->cu_zombie_paine8);
@@ -2291,7 +2291,7 @@ void cu_zombie_paine7 ()
 void cu_zombie_paine8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_paine8, 3);
+	const FnFrame frame (fnum::cu_zombie_paine8);
 	// void() cu_zombie_paine8 =[ $paine8, cu_zombie_paine9 ] {cu_ai_pain(1);}
 	QCPP_STATE(169.0f, G->cu_zombie_paine9);
 	F(OFS_PARM0) = 1.0f;
@@ -2302,7 +2302,7 @@ void cu_zombie_paine8 ()
 void cu_zombie_paine9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_paine9, 3);
+	const FnFrame frame (fnum::cu_zombie_paine9);
 	// void() cu_zombie_paine9 =[ $paine9, cu_zombie_paine10 ] {cu_ai_pain(2);}
 	QCPP_STATE(170.0f, G->cu_zombie_paine10);
 	F(OFS_PARM0) = 2.0f;
@@ -2313,7 +2313,7 @@ void cu_zombie_paine9 ()
 void cu_zombie_paine10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_paine10, 7);
+	const FnFrame frame (fnum::cu_zombie_paine10);
 	// void() cu_zombie_paine10 =[ $paine10, cu_zombie_paine11 ] {
 	QCPP_STATE(171.0f, G->cu_zombie_paine11);
 	// sound (self, cu_CHAN_BODY, "zombie/z_fall.wav", 1, cu_ATTN_NORM);
@@ -2330,7 +2330,7 @@ void cu_zombie_paine10 ()
 void cu_zombie_paine11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_paine11, 2);
+	const FnFrame frame (fnum::cu_zombie_paine11);
 	// void() cu_zombie_paine11 =[ $paine11, cu_zombie_paine12 ] {}
 	QCPP_STATE(172.0f, G->cu_zombie_paine12);
 }
@@ -2339,7 +2339,7 @@ void cu_zombie_paine11 ()
 void cu_zombie_paine12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_paine12, 7);
+	const FnFrame frame (fnum::cu_zombie_paine12);
 	const Ent self = game::self ();
 	// void() cu_zombie_paine12 =[ $paine12, cu_zombie_paine13 ] {
 	QCPP_STATE(173.0f, G->cu_zombie_paine13);
@@ -2354,7 +2354,7 @@ void cu_zombie_paine12 ()
 void cu_zombie_paine13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_paine13, 6);
+	const FnFrame frame (fnum::cu_zombie_paine13);
 	int t0;
 	// void() cu_zombie_paine13 =[ $paine13, cu_zombie_paine14 ]{
 	QCPP_STATE(174.0f, G->cu_zombie_paine14);
@@ -2378,7 +2378,7 @@ void cu_zombie_paine13 ()
 void cu_zombie_paine14 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_paine14, 2);
+	const FnFrame frame (fnum::cu_zombie_paine14);
 	// void() cu_zombie_paine14 =[ $paine14, cu_zombie_paine15 ] {}
 	QCPP_STATE(175.0f, G->cu_zombie_paine15);
 }
@@ -2387,7 +2387,7 @@ void cu_zombie_paine14 ()
 void cu_zombie_paine15 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_paine15, 8);
+	const FnFrame frame (fnum::cu_zombie_paine15);
 	const Ent self = game::self ();
 	// void() cu_zombie_paine15 =[ $paine15, cu_zombie_paine16 ] {
 	QCPP_STATE(176.0f, G->cu_zombie_paine16);
@@ -2404,7 +2404,7 @@ void cu_zombie_paine15 ()
 void cu_zombie_paine16 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_paine16, 2);
+	const FnFrame frame (fnum::cu_zombie_paine16);
 	// void() cu_zombie_paine16 =[ $paine16, cu_zombie_paine17 ] {}
 	QCPP_STATE(177.0f, G->cu_zombie_paine17);
 }
@@ -2413,7 +2413,7 @@ void cu_zombie_paine16 ()
 void cu_zombie_paine17 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_paine17, 2);
+	const FnFrame frame (fnum::cu_zombie_paine17);
 	// void() cu_zombie_paine17 =[ $paine17, cu_zombie_paine18 ] {}
 	QCPP_STATE(178.0f, G->cu_zombie_paine18);
 }
@@ -2422,7 +2422,7 @@ void cu_zombie_paine17 ()
 void cu_zombie_paine18 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_paine18, 2);
+	const FnFrame frame (fnum::cu_zombie_paine18);
 	// void() cu_zombie_paine18 =[ $paine18, cu_zombie_paine19 ] {}
 	QCPP_STATE(179.0f, G->cu_zombie_paine19);
 }
@@ -2431,7 +2431,7 @@ void cu_zombie_paine18 ()
 void cu_zombie_paine19 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_paine19, 2);
+	const FnFrame frame (fnum::cu_zombie_paine19);
 	// void() cu_zombie_paine19 =[ $paine19, cu_zombie_paine20 ] {}
 	QCPP_STATE(180.0f, G->cu_zombie_paine20);
 }
@@ -2440,7 +2440,7 @@ void cu_zombie_paine19 ()
 void cu_zombie_paine20 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_paine20, 2);
+	const FnFrame frame (fnum::cu_zombie_paine20);
 	// void() cu_zombie_paine20 =[ $paine20, cu_zombie_paine21 ] {}
 	QCPP_STATE(181.0f, G->cu_zombie_paine21);
 }
@@ -2449,7 +2449,7 @@ void cu_zombie_paine20 ()
 void cu_zombie_paine21 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_paine21, 2);
+	const FnFrame frame (fnum::cu_zombie_paine21);
 	// void() cu_zombie_paine21 =[ $paine21, cu_zombie_paine22 ] {}
 	QCPP_STATE(182.0f, G->cu_zombie_paine22);
 }
@@ -2458,7 +2458,7 @@ void cu_zombie_paine21 ()
 void cu_zombie_paine22 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_paine22, 2);
+	const FnFrame frame (fnum::cu_zombie_paine22);
 	// void() cu_zombie_paine22 =[ $paine22, cu_zombie_paine23 ] {}
 	QCPP_STATE(183.0f, G->cu_zombie_paine23);
 }
@@ -2467,7 +2467,7 @@ void cu_zombie_paine22 ()
 void cu_zombie_paine23 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_paine23, 2);
+	const FnFrame frame (fnum::cu_zombie_paine23);
 	// void() cu_zombie_paine23 =[ $paine23, cu_zombie_paine24 ] {}
 	QCPP_STATE(184.0f, G->cu_zombie_paine24);
 }
@@ -2476,7 +2476,7 @@ void cu_zombie_paine23 ()
 void cu_zombie_paine24 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_paine24, 2);
+	const FnFrame frame (fnum::cu_zombie_paine24);
 	// void() cu_zombie_paine24 =[ $paine24, cu_zombie_paine25 ] {}
 	QCPP_STATE(185.0f, G->cu_zombie_paine25);
 }
@@ -2485,7 +2485,7 @@ void cu_zombie_paine24 ()
 void cu_zombie_paine25 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_paine25, 3);
+	const FnFrame frame (fnum::cu_zombie_paine25);
 	// void() cu_zombie_paine25 =[ $paine25, cu_zombie_paine26 ] {cu_ai_painforward(5);}
 	QCPP_STATE(186.0f, G->cu_zombie_paine26);
 	F(OFS_PARM0) = 5.0f;
@@ -2496,7 +2496,7 @@ void cu_zombie_paine25 ()
 void cu_zombie_paine26 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_paine26, 3);
+	const FnFrame frame (fnum::cu_zombie_paine26);
 	// void() cu_zombie_paine26 =[ $paine26, cu_zombie_paine27 ] {cu_ai_painforward(3);}
 	QCPP_STATE(187.0f, G->cu_zombie_paine27);
 	F(OFS_PARM0) = 3.0f;
@@ -2507,7 +2507,7 @@ void cu_zombie_paine26 ()
 void cu_zombie_paine27 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_paine27, 3);
+	const FnFrame frame (fnum::cu_zombie_paine27);
 	const Ent self = game::self ();
 	// void() cu_zombie_paine27 =[ $paine27, cu_zombie_paine28 ] {cu_ai_painforward(1);
 	QCPP_STATE(188.0f, G->cu_zombie_paine28);
@@ -2525,7 +2525,7 @@ void cu_zombie_paine27 ()
 void cu_zombie_paine28 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_paine28, 3);
+	const FnFrame frame (fnum::cu_zombie_paine28);
 	// void() cu_zombie_paine28 =[ $paine28, cu_zombie_paine29 ] {cu_ai_pain(1);}
 	QCPP_STATE(189.0f, G->cu_zombie_paine29);
 	F(OFS_PARM0) = 1.0f;
@@ -2536,7 +2536,7 @@ void cu_zombie_paine28 ()
 void cu_zombie_paine29 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_paine29, 2);
+	const FnFrame frame (fnum::cu_zombie_paine29);
 	// void() cu_zombie_paine29 =[ $paine29, cu_zombie_paine30 ] {}
 	QCPP_STATE(190.0f, G->cu_zombie_paine30);
 }
@@ -2545,7 +2545,7 @@ void cu_zombie_paine29 ()
 void cu_zombie_paine30 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_paine30, 3);
+	const FnFrame frame (fnum::cu_zombie_paine30);
 	const Ent self = game::self ();
 	// void() cu_zombie_paine30 =[ $paine30, cu_zombie_run1  ] {cu_ai_attack_finished (1); self.think = self.cu_think1;}
 	QCPP_STATE(191.0f, G->cu_zombie_run1);
@@ -2557,7 +2557,7 @@ void cu_zombie_paine30 ()
 void cu_zombie_try_stand (int cu_giveup)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_try_stand, 3);
+	const FnFrame frame (fnum::cu_zombie_try_stand);
 	const Ent self = game::self ();
 	float t0;
 	// if (time > self.cu_show_hostile)
@@ -2586,7 +2586,7 @@ void cu_zombie_try_stand (int cu_giveup)
 void cu_zombie_layidle ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_layidle, 2);
+	const FnFrame frame (fnum::cu_zombie_layidle);
 	// void() cu_zombie_layidle =[ $paine12, cu_zombie_layidle ] {
 	QCPP_STATE(173.0f, G->cu_zombie_layidle);
 	// cu_ai_stand();
@@ -2602,7 +2602,7 @@ void cu_zombie_layidle ()
 void cu_zombie_getup ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_getup, 9);
+	const FnFrame frame (fnum::cu_zombie_getup);
 	const Ent self = game::self ();
 	// void() cu_zombie_getup =[ $paine12, cu_zombie_paine13 ]{
 	QCPP_STATE(173.0f, G->cu_zombie_paine13);
@@ -2621,7 +2621,7 @@ void cu_zombie_getup ()
 void cu_zombie_getupw ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_getupw, 5);
+	const FnFrame frame (fnum::cu_zombie_getupw);
 	const Ent self = game::self ();
 	// void() cu_zombie_getupw =[ $paine13, cu_zombie_paine14 ]{
 	QCPP_STATE(174.0f, G->cu_zombie_paine14);
@@ -2642,7 +2642,7 @@ void cu_zombie_getupw ()
 void cu_zombie_knockdown (int cu_zom)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_knockdown, 5);
+	const FnFrame frame (fnum::cu_zombie_knockdown);
 	int cu_oself;
 	// cu_oself = self;
 	cu_oself = G->self.ofs ();
@@ -2668,7 +2668,7 @@ void cu_zombie_knockdown (int cu_zom)
 void cu_zombie_pain (int, float cu_take)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_pain, 4);
+	const FnFrame frame (fnum::cu_zombie_pain);
 	const Ent self = game::self ();
 	float t1 = F(87872); // (read before written on a path: the VM's slot)
 	float cu_r;
@@ -2747,7 +2747,7 @@ void cu_zombie_pain (int, float cu_take)
 void cu_zombie_die ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_die, 6);
+	const FnFrame frame (fnum::cu_zombie_die);
 	const Ent self = game::self ();
 	float t0;
 	int t1;
@@ -2810,7 +2810,7 @@ void cu_zombie_die ()
 void cu_zombie_return ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_return, 2);
+	const FnFrame frame (fnum::cu_zombie_return);
 	float cu_pc, t0, t1;
 	glm::vec3 cu_org;
 	// cu_pc = pointcontents(self.origin);
@@ -2915,7 +2915,7 @@ void cu_zombie_return ()
 float cu_zombie_crucifix ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_crucifix, 7);
+	const FnFrame frame (fnum::cu_zombie_crucifix);
 	const Ent self = game::self ();
 	float cu_lowflags, cu_hiflags;
 	// cu_lowflags = self.spawnflags & 15;
@@ -2940,7 +2940,7 @@ float cu_zombie_crucifix ()
 void cu_monster_zombie_spawn ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_monster_zombie_spawn, 9);
+	const FnFrame frame (fnum::cu_monster_zombie_spawn);
 	// self.classname = "monster_zombie";
 	game::self ().set (&qfields::classname, game::Str (QSTR(53635, "monster_zombie")));
 	// self.cu_type = "zombie";
@@ -3012,7 +3012,7 @@ void cu_monster_zombie_spawn ()
 void cu_monster_zombie_spawner ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_monster_zombie_spawner, 2);
+	const FnFrame frame (fnum::cu_monster_zombie_spawner);
 	// void() cu_monster_zombie_spawner = {cu_mon_spawner_use(cu_monster_zombie_spawn);}
 	I(OFS_PARM0) = G->cu_monster_zombie_spawn.num ();
 	QCPP_CALL(821789, 1, qct::cu_mon_spawner_use);
@@ -3040,7 +3040,7 @@ Keys:
 void cu_monster_zombie ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_monster_zombie, 1);
+	const FnFrame frame (fnum::cu_monster_zombie);
 	float cu_crux, t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
 	t0 = qc::cu_SUB_ShouldSpawn();

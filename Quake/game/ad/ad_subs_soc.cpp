@@ -78,7 +78,7 @@ namespace qc
 // ad/ad_subs_soc.qc:10
 void ad_gen_unique_no (int ad_targ)
 {
-	const FnFrame frame (fnum::ad_gen_unique_no, 3);
+	const FnFrame frame (fnum::ad_gen_unique_no);
 	float t0;
 	// if (ad_targ.ad_entno_unique == 0)
 	if (E(ad_targ)->ad_entno_unique == 0.0f)
@@ -95,7 +95,7 @@ void ad_gen_unique_no (int ad_targ)
 glm::vec3 ad_attack_vector (glm::vec3 ad_attack_dir)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_attack_vector, 6);
+	const FnFrame frame (fnum::ad_attack_vector);
 	glm::vec3 ad_retvec;
 	// ad_retvec = v_forward * ad_attack_dir_x;
 	ad_retvec = G->v_forward * ad_attack_dir.x;
@@ -111,7 +111,7 @@ glm::vec3 ad_attack_vector (glm::vec3 ad_attack_dir)
 float ad_CheckZeroVector (glm::vec3 ad_check_vec)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_CheckZeroVector, 6);
+	const FnFrame frame (fnum::ad_CheckZeroVector);
 	bool t0;
 	// if (ad_check_vec_x == 0 && ad_check_vec_y == 0 && ad_check_vec_z == 0)
 	t0 = (ad_check_vec.x == 0.0f) && (ad_check_vec.y == 0.0f);
@@ -127,7 +127,7 @@ float ad_CheckZeroVector (glm::vec3 ad_check_vec)
 // ad/ad_subs_soc.qc:45
 glm::vec3 ad_CheckRangeVector (glm::vec3 ad_mrange)
 {
-	const FnFrame frame (fnum::ad_CheckRangeVector, 2);
+	const FnFrame frame (fnum::ad_CheckRangeVector);
 	glm::vec3 ad_retvec;
 	// ad_retvec_x = rint(fabs(ad_mrange_x));
 	ad_retvec.x = qbi::rint(qbi::fabs(ad_mrange.x));
@@ -142,7 +142,7 @@ glm::vec3 ad_CheckRangeVector (glm::vec3 ad_mrange)
 // ad/ad_subs_soc.qc:57
 glm::vec3 ad_bbox_volume (int ad_targ)
 {
-	const FnFrame frame (fnum::ad_bbox_volume, 2);
+	const FnFrame frame (fnum::ad_bbox_volume);
 	float t0;
 	glm::vec3 ad_retvec;
 	// ad_retvec_x = fabs(ad_targ.ad_bbmins_x) + fabs(ad_targ.ad_bbmaxs_x);
@@ -161,7 +161,7 @@ glm::vec3 ad_bbox_volume (int ad_targ)
 // ad/ad_subs_soc.qc:70
 glm::vec3 ad_bmodel_origin (int ad_bmodel_ent)
 {
-	const FnFrame frame (fnum::ad_bmodel_origin, 17);
+	const FnFrame frame (fnum::ad_bmodel_origin);
 	glm::vec3 ad_vdiff, ad_vorigin;
 	// ad_vdiff_x = (ad_bmodel_ent.maxs_x - ad_bmodel_ent.mins_x) * 0.5;
 	ad_vdiff.x = (E(ad_bmodel_ent)->maxs.x - E(ad_bmodel_ent)->mins.x) * 0.5f;
@@ -178,7 +178,7 @@ glm::vec3 ad_bmodel_origin (int ad_bmodel_ent)
 // ad/ad_subs_soc.qc:94
 glm::vec3 ad_bmodel_bborigin (int ad_bmodel_ent)
 {
-	const FnFrame frame (fnum::ad_bmodel_bborigin, 17);
+	const FnFrame frame (fnum::ad_bmodel_bborigin);
 	glm::vec3 ad_vdiff, ad_vorigin;
 	// ad_vdiff_x = (ad_bmodel_ent.ad_bbmaxs_x - ad_bmodel_ent.ad_bbmins_x) * 0.5;
 	ad_vdiff.x = (E(ad_bmodel_ent)->ad_bbmaxs.x - E(ad_bmodel_ent)->ad_bbmins.x) * 0.5f;
@@ -195,7 +195,7 @@ glm::vec3 ad_bmodel_bborigin (int ad_bmodel_ent)
 // ad/ad_subs_soc.qc:109
 glm::vec3 ad_vecrand (float ad_base, float ad_rndmix, float ad_plusminus)
 {
-	const FnFrame frame (fnum::ad_vecrand, 2);
+	const FnFrame frame (fnum::ad_vecrand);
 	float t3;
 	glm::vec3 ad_vecmix;
 	// if (ad_plusminus) {
@@ -230,7 +230,7 @@ glm::vec3 ad_vecrand (float ad_base, float ad_rndmix, float ad_plusminus)
 void ad_trigger_strs (int ad_target_strs, int ad_activator_ent)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_strs, 3);
+	const FnFrame frame (fnum::ad_trigger_strs);
 	int ad_tself, ad_tother, ad_tactivator, ad_ent_list;
 	// if (ad_activator_ent.ad_nodebuginfo == ad_FALSE) {
 	if (E(ad_activator_ent)->ad_nodebuginfo == G->cVR_OffHand)
@@ -271,7 +271,7 @@ void ad_trigger_strs (int ad_target_strs, int ad_activator_ent)
 		// while(ad_ent_list) {
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!ad_ent_list) break;
 			// self = ad_ent_list;
 			G->self = Ent (ad_ent_list);
@@ -306,7 +306,7 @@ void ad_trigger_strs (int ad_target_strs, int ad_activator_ent)
 void ad_trigger_ent (int ad_target_ent, int ad_activator_ent)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_ent, 3);
+	const FnFrame frame (fnum::ad_trigger_ent);
 	int ad_tself, ad_tother, ad_tactivator;
 	// if (ad_activator_ent.ad_nodebuginfo == ad_FALSE) {
 	if (E(ad_activator_ent)->ad_nodebuginfo == G->cVR_OffHand)
@@ -371,7 +371,7 @@ void ad_trigger_ent (int ad_target_ent, int ad_activator_ent)
 void ad_ent_floorcheck (int ad_source, float ad_floor_dist)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ent_floorcheck, 7);
+	const FnFrame frame (fnum::ad_ent_floorcheck);
 	float t2 = F(86474); // (read before written on a path: the VM's slot)
 	float ad_trace_dist, t1;
 	glm::vec3 ad_trace_pos1;
@@ -426,7 +426,7 @@ void ad_ent_floorcheck (int ad_source, float ad_floor_dist)
 float ad_check_skycontent (glm::vec3 ad_targ_origin)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_check_skycontent, 4);
+	const FnFrame frame (fnum::ad_check_skycontent);
 	const Ent self = game::self ();
 	float ad_surfnum;
 	int ad_texturename, t0;
@@ -464,7 +464,7 @@ s445533:
 float ad_check_skyvector (glm::vec3 ad_bborg, float ad_bbx, float ad_bby, float ad_bbz)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_check_skyvector, 5);
+	const FnFrame frame (fnum::ad_check_skyvector);
 	glm::vec3 ad_skyorg;
 	// ad_skyorg_x = ad_bborg_x + ad_bbx;
 	ad_skyorg.x = ad_bborg.x + ad_bbx;
@@ -486,7 +486,7 @@ float ad_check_skyvector (glm::vec3 ad_bborg, float ad_bbx, float ad_bby, float 
 float ad_entity_pcontent (glm::vec3 ad_pc_org)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_entity_pcontent, 2);
+	const FnFrame frame (fnum::ad_entity_pcontent);
 	float ad_pcontent;
 	bool t0;
 	// ad_pcontent = pointcontents(ad_pc_org);
@@ -510,7 +510,7 @@ float ad_entity_pcontent (glm::vec3 ad_pc_org)
 void ad_update_hud_totals (float ad_hud_item)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_update_hud_totals, 1);
+	const FnFrame frame (fnum::ad_update_hud_totals);
 	float t0 = F(86473); // (read before written on a path: the VM's slot)
 	// if (ad_client_ent && ad_client_ent.flags & ad_FL_CLIENT) {
 	if (G->ad_client_ent)
@@ -551,7 +551,7 @@ void ad_update_hud_totals (float ad_hud_item)
 void ad_entity_stop (int ad_targ)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_entity_stop, 2);
+	const FnFrame frame (fnum::ad_entity_stop);
 	// if (ad_targ == world) return;   // Targ is wrong
 	if (ad_targ == G->world.ofs ())
 	{
@@ -593,7 +593,7 @@ void ad_entity_stop (int ad_targ)
 void ad_entity_hide (int ad_targ)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_entity_hide, 2);
+	const FnFrame frame (fnum::ad_entity_hide);
 	// if (ad_targ == world) return;   // Targ is wrong
 	if (ad_targ == G->world.ofs ())
 	{
@@ -612,7 +612,7 @@ void ad_entity_hide (int ad_targ)
 void ad_entity_remove (int ad_targ, float ad_removetime)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_entity_remove, 2);
+	const FnFrame frame (fnum::ad_entity_remove);
 	// if (ad_targ == world) return;   // Targ is wrong
 	if (ad_targ == G->world.ofs ())
 	{
@@ -631,7 +631,7 @@ void ad_entity_remove (int ad_targ, float ad_removetime)
 void ad_spawn_marker (glm::vec3 ad_marker_org, float ad_marker_type)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_spawn_marker, 2);
+	const FnFrame frame (fnum::ad_spawn_marker);
 	float t0;
 	int ad_marker;
 	// if (ad_query_configflag(ad_SVR_DEVHELPER)) return;
@@ -675,7 +675,7 @@ void ad_spawn_marker (glm::vec3 ad_marker_org, float ad_marker_type)
 void ad_spawn_arrow (glm::vec3 ad_marker_org, glm::vec3 ad_marker_ang, float ad_marker_type)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_spawn_arrow, 2);
+	const FnFrame frame (fnum::ad_spawn_arrow);
 	float t0;
 	int ad_marker;
 	// if (ad_query_configflag(ad_SVR_DEVHELPER)) return;
@@ -724,7 +724,7 @@ void ad_spawn_arrow (glm::vec3 ad_marker_org, glm::vec3 ad_marker_ang, float ad_
 int ad_spawn_devmarker (glm::vec3 ad_spawn_org)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_spawn_devmarker, 1);
+	const FnFrame frame (fnum::ad_spawn_devmarker);
 	int ad_spawn_ent;
 	// ad_spawn_ent = spawn();
 	ad_spawn_ent = QBUILTINI(qb::spawn);
@@ -748,7 +748,7 @@ int ad_spawn_devmarker (glm::vec3 ad_spawn_org)
 void ad_monster_devmarker (int ad_targ)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_devmarker, 2);
+	const FnFrame frame (fnum::ad_monster_devmarker);
 	float t0;
 	// if (ad_query_configflag(ad_SVR_DEVHELPER)) return;
 	t0 = qc::ad_query_configflag(G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_) != 0.0f;
@@ -791,7 +791,7 @@ void ad_monster_devmarker (int ad_targ)
 float ad_check_nightmare ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_check_nightmare, 3);
+	const FnFrame frame (fnum::ad_check_nightmare);
 	const Ent self = game::self ();
 	// if (self.ad_nightmare == ad_TRUE) {
 	if (self->ad_nightmare == G->TRUE_)
@@ -832,7 +832,7 @@ float ad_check_nightmare ()
 float ad_check_coop ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_check_coop, 3);
+	const FnFrame frame (fnum::ad_check_coop);
 	const Ent self = game::self ();
 	// if (self.ad_cooponly == ad_TRUE || self.ad_cooponly == ad_NEGATIVE) {
 	if (self->ad_cooponly == G->TRUE_ || self->ad_cooponly == G->MGH_HORDE_SQUAD_CAT_ERROR_)
@@ -878,7 +878,7 @@ float ad_check_coop ()
 void ad_clear_trigstrs (int ad_targ)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_clear_trigstrs, 3);
+	const FnFrame frame (fnum::ad_clear_trigstrs);
 	// if (ad_targ.target != "") ad_targ.target = ad_string_null;
 	if (QI(QCPP_SNE(E(ad_targ)->target, QSTR(53425, ""))))
 	{
@@ -901,7 +901,7 @@ void ad_clear_trigstrs (int ad_targ)
 void ad_model_fade ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_model_fade, 8);
+	const FnFrame frame (fnum::ad_model_fade);
 	const Ent self = game::self ();
 	// self.alpha = 1 - ((time - self.ltime) / 1);
 	self.set (&qfields::alpha, 1.0f - (G->time - self->ltime));
@@ -939,7 +939,7 @@ void ad_model_fade ()
 glm::vec3 ad_SUB_Tracking (glm::vec3 ad_iorg, glm::vec3 ad_org_offset, int ad_targ, float ad_zspeed)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SUB_Tracking, 2);
+	const FnFrame frame (fnum::ad_SUB_Tracking);
 	const Ent self = game::self ();
 	float ad_diff;
 	glm::vec3 ad_vec, ad_org, v0;
@@ -972,7 +972,7 @@ glm::vec3 ad_SUB_Tracking (glm::vec3 ad_iorg, glm::vec3 ad_org_offset, int ad_ta
 float ad_SUB_Elevation (float ad_theta, glm::vec3 ad_sorg, glm::vec3 ad_mdest, float ad_zspeed)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SUB_Elevation, 3);
+	const FnFrame frame (fnum::ad_SUB_Elevation);
 	const Ent self = game::self ();
 	float t2 = F(86474); // (read before written on a path: the VM's slot)
 	float ad_a, ad_b, ad_c, y, z, ad_tan_theta, ad_dist, ad_sperc, t1;
@@ -1043,7 +1043,7 @@ float ad_SUB_Elevation (float ad_theta, glm::vec3 ad_sorg, glm::vec3 ad_mdest, f
 	// while(ad_theta > 90) ad_theta = ad_theta - 180;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(ad_theta > 90.0f)) break;
 		ad_theta = ad_theta - 180.0f;
 	}

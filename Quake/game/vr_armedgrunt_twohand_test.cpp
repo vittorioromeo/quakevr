@@ -51,7 +51,7 @@ namespace qc
 void VR_AG2_Print (int s)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AG2_Print, 3);
+	const FnFrame frame (fnum::VR_AG2_Print);
 	// void(string s) VR_AG2_Print = { bprint(sprintf("agtwo: %s\n", s)); };
 	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(72957, "agtwo: %s\n"), s));
 }
@@ -60,7 +60,7 @@ void VR_AG2_Print (int s)
 void VR_AG2_Pull (float m, float o)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AG2_Pull, 2);
+	const FnFrame frame (fnum::VR_AG2_Pull);
 	// cvar_set("vr_mock_hand_pull", ftos(m));
 	QBUILTIN(qb::ftos, m);
 	QBUILTIN(qb::cvar_set, QSTR(52687, "vr_mock_hand_pull"), F(OFS_RETURN));
@@ -74,7 +74,7 @@ void VR_AG2_Pull (float m, float o)
 void VR_AG2_Fresh ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AG2_Fresh, 2);
+	const FnFrame frame (fnum::VR_AG2_Fresh);
 	float ternary;
 	int p;
 	// entity p = vr_agt_player;
@@ -120,7 +120,7 @@ void VR_AG2_Fresh ()
 float VR_AG2_OffStrike (int g_, int p, float sp)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AG2_OffStrike, 3);
+	const FnFrame frame (fnum::VR_AG2_OffStrike);
 	int pl, was, b;
 	// entity pl = vr_agt_player;
 	pl = G->vr_agt_player.ofs ();
@@ -162,7 +162,7 @@ float VR_AG2_OffStrike (int g_, int p, float sp)
 void VR_AG2_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AG2_Frame, 5);
+	const FnFrame frame (fnum::VR_AG2_Frame);
 	float t2 = F(77532); // (read before written on a path: the VM's slot)
 	float ph, ternary_77507, slow, hard, ternary_77510, rate, ternary_77516, pull, ternary_77518, got, ternary_77520, won, ternary_77522, took, ternary_77524, t0, t1;
 	int p, g_, ternary, ternary_77503, ternary_77511, ternary_77512, ternary_77513, ternary_77514, what, ternary_77526, ternary_77527, ternary_77528, ternary_77529;

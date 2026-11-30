@@ -104,7 +104,7 @@ namespace qc
 void bot_map_load ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::bot_map_load, 2);
+	const FnFrame frame (fnum::bot_map_load);
 	// if(mapname == "dm1")
 	if (QCPP_SEQ(G->mapname, QSTR(63991, "dm1")))
 	{
@@ -158,7 +158,7 @@ void bot_map_load ()
 void stuffcmd (int client, int s)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::stuffcmd, 3);
+	const FnFrame frame (fnum::stuffcmd);
 	// if(client.ishuman == 1)
 	if (E(client)->ishuman == 1.0f)
 	{
@@ -170,7 +170,7 @@ void stuffcmd (int client, int s)
 	// while(b_temp1)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!G->b_temp1) break;
 		// if(b_temp1.classname == "botcam")
 		if (QCPP_SEQ(E(G->b_temp1)->classname, QSTR(63997, "botcam")))
@@ -193,7 +193,7 @@ void stuffcmd (int client, int s)
 void setspawnparms (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::setspawnparms, 3);
+	const FnFrame frame (fnum::setspawnparms);
 	// if(e.ishuman == 1)
 	if (E(e)->ishuman == 1.0f)
 	{
@@ -207,7 +207,7 @@ void setspawnparms (int e)
 	// while(b_temp1)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!G->b_temp1) break;
 		// if(b_temp1.ishuman)
 		if (E(G->b_temp1)->ishuman != 0.0f)
@@ -230,7 +230,7 @@ void setspawnparms (int e)
 void sprint (int client, int s)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sprint, 3);
+	const FnFrame frame (fnum::sprint);
 	// if(client.ishuman == 1)
 	if (E(client)->ishuman == 1.0f)
 	{
@@ -242,7 +242,7 @@ void sprint (int client, int s)
 	// while(b_temp1)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!G->b_temp1) break;
 		// if(b_temp1.classname == "botcam")
 		if (QCPP_SEQ(E(G->b_temp1)->classname, QSTR(63997, "botcam")))
@@ -265,7 +265,7 @@ void sprint (int client, int s)
 void centerprint (int client, int s)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::centerprint, 3);
+	const FnFrame frame (fnum::centerprint);
 	// if(client.ishuman == 1)
 	if (E(client)->ishuman == 1.0f)
 	{
@@ -277,7 +277,7 @@ void centerprint (int client, int s)
 	// while(b_temp1)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!G->b_temp1) break;
 		// if(b_temp1.classname == "botcam")
 		if (QCPP_SEQ(E(G->b_temp1)->classname, QSTR(63997, "botcam")))
@@ -300,7 +300,7 @@ void centerprint (int client, int s)
 glm::vec3 aim (int e, float sped)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::aim, 5);
+	const FnFrame frame (fnum::aim);
 	// e.missile_speed = sped;
 	Ent (e).set (&qfields::missile_speed, sped);
 	// return frik_aim(e, sped);
@@ -311,7 +311,7 @@ glm::vec3 aim (int e, float sped)
 void bot_heard (int e, int samp)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::bot_heard, 2);
+	const FnFrame frame (fnum::bot_heard);
 	// if(samp == "items/inv3.wav")
 	if (QCPP_SEQ(samp, QSTR(54013, "items/inv3.wav")))
 	{
@@ -339,7 +339,7 @@ void bot_heard (int e, int samp)
 void sound (int e, float chan, int samp, float vol, float atten)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sound, 6);
+	const FnFrame frame (fnum::sound);
 	// frik_sound(e, chan, samp, vol, atten);
 	QBUILTIN(qb::frik_sound, e, chan, samp, vol, atten);
 	// bot_heard(e, samp);
@@ -351,7 +351,7 @@ void sound (int e, float chan, int samp, float vol, float atten)
 void sound_pitch (int e, float chan, int samp, float vol, float atten, float xPitch)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sound_pitch, 7);
+	const FnFrame frame (fnum::sound_pitch);
 	// frik_sound_pitch(e, chan, samp, vol, atten, xPitch);
 	QBUILTIN(qb::frik_sound_pitch, e, chan, samp, vol, atten, xPitch);
 	// bot_heard(e, samp);
@@ -363,7 +363,7 @@ void sound_pitch (int e, float chan, int samp, float vol, float atten, float xPi
 void WriteByte (float to, float f)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::WriteByte, 2);
+	const FnFrame frame (fnum::WriteByte);
 	// if((to == MSG_ONE) && (msg_entity.ishuman != TRUE))
 	if (to == G->TRUE_ && E(G->msg_entity)->ishuman != G->TRUE_)
 	{
@@ -379,7 +379,7 @@ void WriteByte (float to, float f)
 void WriteChar (float to, float f)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::WriteChar, 2);
+	const FnFrame frame (fnum::WriteChar);
 	// if((to == MSG_ONE) && (msg_entity.ishuman != TRUE))
 	if (to == G->TRUE_ && E(G->msg_entity)->ishuman != G->TRUE_)
 	{
@@ -395,7 +395,7 @@ void WriteChar (float to, float f)
 void WriteShort (float to, float f)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::WriteShort, 2);
+	const FnFrame frame (fnum::WriteShort);
 	// if((to == MSG_ONE) && (msg_entity.ishuman != TRUE))
 	if (to == G->TRUE_ && E(G->msg_entity)->ishuman != G->TRUE_)
 	{
@@ -411,7 +411,7 @@ void WriteShort (float to, float f)
 void WriteLong (float to, float f)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::WriteLong, 2);
+	const FnFrame frame (fnum::WriteLong);
 	// if((to == MSG_ONE) && (msg_entity.ishuman != TRUE))
 	if (to == G->TRUE_ && E(G->msg_entity)->ishuman != G->TRUE_)
 	{
@@ -427,7 +427,7 @@ void WriteLong (float to, float f)
 void WriteCoord (float to, float f)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::WriteCoord, 2);
+	const FnFrame frame (fnum::WriteCoord);
 	// if((to == MSG_ONE) && (msg_entity.ishuman != TRUE))
 	if (to == G->TRUE_ && E(G->msg_entity)->ishuman != G->TRUE_)
 	{
@@ -443,7 +443,7 @@ void WriteCoord (float to, float f)
 void WriteAngle (float to, float f)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::WriteAngle, 2);
+	const FnFrame frame (fnum::WriteAngle);
 	// if((to == MSG_ONE) && (msg_entity.ishuman != TRUE))
 	if (to == G->TRUE_ && E(G->msg_entity)->ishuman != G->TRUE_)
 	{
@@ -459,7 +459,7 @@ void WriteAngle (float to, float f)
 void WriteString (float to, int s)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::WriteString, 2);
+	const FnFrame frame (fnum::WriteString);
 	// if((to == MSG_ONE) && (msg_entity.ishuman != TRUE))
 	if (to == G->TRUE_ && E(G->msg_entity)->ishuman != G->TRUE_)
 	{
@@ -475,7 +475,7 @@ void WriteString (float to, int s)
 void WriteEntity (float to, int s)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::WriteEntity, 2);
+	const FnFrame frame (fnum::WriteEntity);
 	// if((to == MSG_ONE) && (msg_entity.ishuman != TRUE))
 	if (to == G->TRUE_ && E(G->msg_entity)->ishuman != G->TRUE_)
 	{
@@ -491,7 +491,7 @@ void WriteEntity (float to, int s)
 float botcam ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::botcam, 3);
+	const FnFrame frame (fnum::botcam);
 	const Ent self = game::self ();
 	glm::vec3 v0;
 	// if(self.classname != "botcam")
@@ -564,7 +564,7 @@ float botcam ()
 void botcam_u ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::botcam_u, 3);
+	const FnFrame frame (fnum::botcam_u);
 	// if(self.classname != "botcam")
 	if (QI(QCPP_SNE(E(G->self)->classname, QSTR(63997, "botcam"))))
 	{
@@ -575,7 +575,7 @@ void botcam_u ()
 	}
 	// self.enemy = self.enemy._next;
 s428134:
-	frame.loop (8);
+	frame.loop ();
 	game::self ().set (&qfields::enemy, E(E(G->self)->enemy)->_next);
 	// while (self.enemy.classname == "botcam");
 	if (QCPP_SEQ(E(E(G->self)->enemy)->classname, QSTR(63997, "botcam"))) goto s428134;
@@ -585,7 +585,7 @@ s428142:
 	{
 		// self.enemy = self.enemy._next;
 s428145:
-		frame.loop (8);
+		frame.loop ();
 		game::self ().set (&qfields::enemy, E(E(G->self)->enemy)->_next);
 		// while (self.enemy.classname == "botcam");
 		if (QCPP_SEQ(E(E(G->self)->enemy)->classname, QSTR(63997, "botcam"))) goto s428145;
@@ -635,7 +635,7 @@ s428145:
 void ClientFixRankings ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ClientFixRankings, 3);
+	const FnFrame frame (fnum::ClientFixRankings);
 	const Ent self = game::self ();
 	float t1 = F(86398); // (read before written on a path: the VM's slot)
 	float cno, t0;
@@ -654,7 +654,7 @@ void ClientFixRankings ()
 	// while (cno < max_clients)
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(cno < G->max_clients)) break;
 		// if((!b_temp2.ishuman) && (active_clients & ClientBitFlag(cno)))
 		t0 = !E(G->b_temp2)->ishuman;
@@ -681,7 +681,7 @@ void ClientFixRankings ()
 void ClientInRankings ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ClientInRankings, 4);
+	const FnFrame frame (fnum::ClientInRankings);
 	const Ent self = game::self ();
 	float cno, t0;
 	int t1 = I(86398); // (read before written on a path: the VM's slot)
@@ -709,7 +709,7 @@ void ClientInRankings ()
 		// while (b_temp2 != world && b_temp2.owner != self)
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			t0 = G->b_temp2 != G->world;
 			if (QI(t0))
 			{
@@ -746,7 +746,7 @@ void ClientInRankings ()
 void ClientDisconnected ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ClientDisconnected, 2);
+	const FnFrame frame (fnum::ClientDisconnected);
 	const Ent self = game::self ();
 	// if(player_head == self)
 	if (G->player_head == G->self)
@@ -776,7 +776,7 @@ void ClientDisconnected ()
 float BotPreFrame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::BotPreFrame, 3);
+	const FnFrame frame (fnum::BotPreFrame);
 	const Ent self = game::self ();
 	// if(self.b_clientno == -1)
 	if (self->b_clientno == -1.0f)
@@ -839,7 +839,7 @@ float BotPreFrame ()
 float BotPostFrame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::BotPostFrame, 3);
+	const FnFrame frame (fnum::BotPostFrame);
 	float t0;
 	// if(self.b_clientno == -1)
 	if (E(G->self)->b_clientno == -1.0f)
@@ -876,7 +876,7 @@ float BotPostFrame ()
 void BotSay (int h)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::BotSay, 3);
+	const FnFrame frame (fnum::BotSay);
 	const Ent self = game::self ();
 	// WriteByte(MSG_ALL, 8);
 	qc::WriteByte(G->VR_ATT_DAGGER_, 8.0f);
@@ -897,7 +897,7 @@ void BotSay (int h)
 void BotSayInit ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::BotSayInit, 3);
+	const FnFrame frame (fnum::BotSayInit);
 	const Ent self = game::self ();
 	// WriteByte(MSG_ALL, 8);
 	F(OFS_PARM0) = G->VR_ATT_DAGGER_;
@@ -918,7 +918,7 @@ void BotSayInit ()
 void BotSay2 (int h)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::BotSay2, 3);
+	const FnFrame frame (fnum::BotSay2);
 	// WriteByte(MSG_ALL, 8);
 	qc::WriteByte(G->VR_ATT_DAGGER_, 8.0f);
 	// WriteByte(MSG_ALL, 2);
@@ -932,7 +932,7 @@ void BotSay2 (int h)
 void BotSayTeam (int h)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::BotSayTeam, 1);
+	const FnFrame frame (fnum::BotSayTeam);
 	const Ent self = game::self ();
 	int t;
 	// if(!teamplay)
@@ -946,7 +946,7 @@ void BotSayTeam (int h)
 	// while(t)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!t) break;
 		// if(t.team == self.team)
 		if (E(t)->team == self->team)
@@ -981,7 +981,7 @@ void BotSayTeam (int h)
 void BotInit ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::BotInit, 2);
+	const FnFrame frame (fnum::BotInit);
 	float numents;
 	int ent, fisent;
 	// entity ent = nextent(world);
@@ -991,7 +991,7 @@ void BotInit ()
 	// while(ent != world)
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(ent != G->world.ofs ())) break;
 		// max_clients = max_clients + 1;
 		G->max_clients = G->max_clients + 1.0f;
@@ -1014,7 +1014,7 @@ void BotInit ()
 	// while (numents < max_clients)
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(numents < G->max_clients)) break;
 		// phys_head = spawn();
 		G->phys_head = Ent (QBUILTINI(qb::spawn));
@@ -1051,7 +1051,7 @@ void BotInit ()
 void UpdateClient (int who)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::UpdateClient, 3);
+	const FnFrame frame (fnum::UpdateClient);
 	// WriteByte(MSG_ALL, SVC_UPDATENAME);
 	qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_HORN_OF_CONJURING_);
 	// WriteByte(MSG_ALL, who.b_clientno);
@@ -1076,7 +1076,7 @@ void UpdateClient (int who)
 // frikbot/bot.qc:847
 float ClientBitFlag (float clientno)
 {
-	const FnFrame frame (fnum::ClientBitFlag, 2);
+	const FnFrame frame (fnum::ClientBitFlag);
 	// if(clientno == 0)
 	if (clientno == 0.0f)
 	{
@@ -1181,13 +1181,13 @@ float ClientBitFlag (float clientno)
 float ClientNextAvailable ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ClientNextAvailable, 1);
+	const FnFrame frame (fnum::ClientNextAvailable);
 	float clientno;
 	// clientno = max_clients;
 	clientno = G->max_clients;
 	// while(clientno > 0)
 s428544:
-	frame.loop (2);
+	frame.loop ();
 	if (clientno > 0.0f)
 	{
 		// clientno = clientno - 1;
@@ -1206,7 +1206,7 @@ s428544:
 void DeveloperLightning (int e1, int e2, float flag)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DeveloperLightning, 3);
+	const FnFrame frame (fnum::DeveloperLightning);
 	// WriteByte(MSG_BROADCAST, 23);
 	qc::WriteByte(G->cVR_OffHand, 23.0f);
 	// if(flag)
@@ -1234,7 +1234,7 @@ void DeveloperLightning (int e1, int e2, float flag)
 float FindAnotherColor (float tcolor)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::FindAnotherColor, 3);
+	const FnFrame frame (fnum::FindAnotherColor);
 	float bestbet, pcount, bestp, scolor;
 	// float scolor = 0;
 	scolor = 0.0f;
@@ -1245,7 +1245,7 @@ float FindAnotherColor (float tcolor)
 	// while(scolor < 14)
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(scolor < 14.0f)) break;
 		// if(scolor != tcolor)
 		if (scolor != tcolor)
@@ -1257,7 +1257,7 @@ float FindAnotherColor (float tcolor)
 			// while(b_temp2 != world)
 			for (;;)
 			{
-				frame.loop (2);
+				frame.loop ();
 				if (!(G->b_temp2 != G->world)) break;
 				// if(b_temp2.team == scolor + 1)
 				if (E(G->b_temp2)->team == (scolor + 1.0f))
@@ -1290,7 +1290,7 @@ float FindAnotherColor (float tcolor)
 		// while (bestbet == tcolor)
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(bestbet == tcolor)) break;
 			// bestbet = floor(random() * 13);
 			bestbet = qbi::floor(qbi::random() * 13.0f);
@@ -1305,7 +1305,7 @@ float FindAnotherColor (float tcolor)
 int GetClientEntity (float num)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::GetClientEntity, 2);
+	const FnFrame frame (fnum::GetClientEntity);
 	int upsy;
 	// upsy = world;
 	upsy = G->world.ofs ();
@@ -1314,7 +1314,7 @@ int GetClientEntity (float num)
 	// while (num > 0)
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(num > 0.0f)) break;
 		// num = num - 1;
 		num = num - 1.0f;
@@ -1330,7 +1330,7 @@ int GetClientEntity (float num)
 void BotConnect (float whichteam, float whatbot, float whatskill)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::BotConnect, 1);
+	const FnFrame frame (fnum::BotConnect);
 	float f;
 	int h, uself;
 	// f = ClientNextAvailable();
@@ -1464,7 +1464,7 @@ void BotConnect (float whichteam, float whatbot, float whatskill)
 void BotDisconnect (int bot)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::BotDisconnect, 6);
+	const FnFrame frame (fnum::BotDisconnect);
 	int h, uself;
 	// uself = self;
 	uself = G->self.ofs ();
@@ -1525,7 +1525,7 @@ void BotDisconnect (int bot)
 void BotInvalidClientNo (float clientno)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::BotInvalidClientNo, 2);
+	const FnFrame frame (fnum::BotInvalidClientNo);
 	const Ent self = game::self ();
 	int bot;
 	// bot = GetClientEntity(clientno);
@@ -1557,7 +1557,7 @@ void BotInvalidClientNo (float clientno)
 void LoadWaypoint ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::LoadWaypoint, 2);
+	const FnFrame frame (fnum::LoadWaypoint);
 	float r;
 	int tep;
 	glm::vec3 org;
@@ -1593,7 +1593,7 @@ void LoadWaypoint ()
 void bot_return ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::bot_return, 2);
+	const FnFrame frame (fnum::bot_return);
 	// if(time > 2)
 	if (G->time > 2.0f)
 	{
@@ -1691,7 +1691,7 @@ void bot_return ()
 void WaypointWatch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::WaypointWatch, 2);
+	const FnFrame frame (fnum::WaypointWatch);
 	float bigboobs;
 	int h;
 	// if(framecount < 4)
@@ -1786,7 +1786,7 @@ s429083:
 void BotFrame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::BotFrame, 2);
+	const FnFrame frame (fnum::BotFrame);
 	float num;
 	// sv_maxspeed = cvar_hget(cvarh_sv_maxspeed);
 	G->sv_maxspeed = qbi::cvar_hget(G->cvarh_sv_maxspeed);
@@ -1807,7 +1807,7 @@ void BotFrame ()
 	// while (num < max_clients)
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(num < G->max_clients)) break;
 		// if(self.ishuman == FALSE)
 		if (E(G->self)->ishuman == G->cVR_OffHand)
@@ -1857,7 +1857,7 @@ void BotFrame ()
 void BotImpulses ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::BotImpulses, 3);
+	const FnFrame frame (fnum::BotImpulses);
 	float f;
 	// if(self.impulse == 100)
 	switch (qcpp_case(E(G->self)->impulse))

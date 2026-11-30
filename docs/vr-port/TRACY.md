@@ -45,7 +45,7 @@ Existing `vr_profile`, panel, CSV captures and benchmark commands remain functio
 | `vr_tracy_render_detail` | 0 | Per-model draw steps (r_alias.c: `alias model`, `alias frame`, `alias light point/finish`, `alias vr instance`, `alias smooth`, `alias motion`, `alias shadow model`): a few zones a model an eye |
 | `vr_tracy_physics_detail` | 0 | A zone per server edict a tick, by its movetype (sv_phys.c) |
 | `vr_tracy_preset full\|off` | command | Every detail cvar for a full capture, or all back to the defaults (Debug > Profiling and Memory: "Tracy Full Capture Preset") |
-| `vr_tracy_qc_detail` | 0 | QC zones in server/client VMs (see "QC zones"): 0 off (coarse `QC VM` only); 1 every QC function; 2 + builtins except the trivial ones; 3 every builtin too |
+| `vr_tracy_qc_detail` | 0 | Game entry zones (see "QC zones"): 0 off (coarse `QC VM` only); 1 a zone named by the game function at each engine call into the game code |
 | `vr_tracy_memory_detail` | 0 | Live baseline and allocation/free/reset events for Zone, Hunk and Cache |
 | `vr_tracy_test_memory` | command | Realloc, forced cache relocation, hunk reset, detail changes and independent byte/count checks |
 
@@ -56,6 +56,8 @@ duplicating all their queries. Detailed GPU zones and many tiny CPU zones can ch
 profiling overhead with the workload and settings you are investigating.
 
 ### QC zones (`vr_tracy_qc_detail`)
+
+Since qcprofile (2026-12-01) the game code is C++ with no interpreter hooks: level 1 zones the engine's calls into it (VR_QCCpp_Run: a think, touch, use, spawn function, the player's pre/post think), named by function; levels 2 and 3 no longer add builtin zones (the game code calls builtins straight). The costly game functions (ai_run/walk/stand, FindTarget, CheckAttack, T_Damage, T_RadiusDamage, PlayerPreThink/PostThink, StartFrame, SUB_UseTargets, the armed humanoids' thinks, AD's and Copper's AI) carry `QVR_TRACY_SCOPE` zones of their own, "game: <name>", in every Tracy build. The rest of this section is the interpreter-era design.
 
 Every QC function and builtin of a VM gets one persistent source location when its progs load (server and client
 VMs, rebuilt at every load), interned by name: map changes reuse the same rows. The zone's name is the function's;
@@ -128,7 +130,7 @@ them back to their defaults. Both are on Debug > Profiling and Memory ("Tracy Fu
 |---|---|---|
 | `vr_tracy_gpu` | 1 | GPU zones at all |
 | `vr_tracy_gpu_detail` | 1 | every pass its own GPU zone, per eye (below) |
-| `vr_tracy_qc_detail` | 1 | every QuakeC function call (2 adds the costlier builtins; see "QC zones") |
+| `vr_tracy_qc_detail` | 1 | a zone at each engine call into the game code (see "QC zones") |
 | `vr_tracy_physics_detail` | 1 | each server edict's physics by movetype |
 | `vr_tracy_render_detail` | 1 | each alias model's draw steps |
 | `vr_tracy_memory_detail` | **0** | left off: its allocation events cost about 5 ms of CPU a frame in a fight (`combat_48` busy p50 7.4 against 2.5 ms); turn it on by hand for an allocation capture, never a timing one |

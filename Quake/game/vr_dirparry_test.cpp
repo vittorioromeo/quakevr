@@ -79,7 +79,7 @@ namespace qc
 int VR_DRPT_Name (float c)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DRPT_Name, 2);
+	const FnFrame frame (fnum::VR_DRPT_Name);
 	// if(c == 0) { return "overhead vs your fists (reference)"; }
 	if (c == 0.0f)
 	{
@@ -178,7 +178,7 @@ int VR_DRPT_Name (float c)
 int VR_DRPT_Knight (float dist)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DRPT_Knight, 3);
+	const FnFrame frame (fnum::VR_DRPT_Knight);
 	int p, oldself, g_;
 	glm::vec3 fw, at;
 	// entity p = vr_agt_player;
@@ -219,7 +219,7 @@ int VR_DRPT_Knight (float dist)
 // vr_dirparry_test.qc:156
 float VR_DRPT_Geo (float c)
 {
-	const FnFrame frame (fnum::VR_DRPT_Geo, 4);
+	const FnFrame frame (fnum::VR_DRPT_Geo);
 	float ternary, ternary_77501, ternary_77502, ternary_77503;
 	// float(float c) VR_DRPT_Geo = { return ((c == 9) || (c == 12)) ? 2 : (c == 10) ? 7 : (c == 11) ? 0 : (c >= 13) ? 1 : c; };
 	if ((c == 9.0f) || (c == 12.0f))
@@ -258,7 +258,7 @@ float VR_DRPT_Geo (float c)
 // vr_dirparry_test.qc:161
 float VR_DRPT_LineWid (float c)
 {
-	const FnFrame frame (fnum::VR_DRPT_LineWid, 2);
+	const FnFrame frame (fnum::VR_DRPT_LineWid);
 	float ternary, ternary_77501, ternary_77502, ternary_77503, ternary_77504;
 	// return c == 14 ? WID_AXE : c == 16 ? WID_MJOLNIR : c == 17 ? WID_CHAINSAW : c == 18 ? WID_CROWBAR : c == 19 ?
 	if (c == 14.0f)
@@ -309,7 +309,7 @@ float VR_DRPT_LineWid (float c)
 float VR_DRPT_Kind (float c)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DRPT_Kind, 2);
+	const FnFrame frame (fnum::VR_DRPT_Kind);
 	float g_, ternary;
 	bool t0;
 	// if(c >= 13)
@@ -336,7 +336,7 @@ float VR_DRPT_Kind (float c)
 // vr_dirparry_test.qc:175
 float VR_DRPT_Wants (float c)
 {
-	const FnFrame frame (fnum::VR_DRPT_Wants, 14);
+	const FnFrame frame (fnum::VR_DRPT_Wants);
 	float t0;
 	// float(float c) VR_DRPT_Wants = { return (c == 2) || (c == 3) || (c == 4) || (c == 6) || (c == 9) || (c == 10) || (c == 12); };
 	t0 = (c == 2.0f) || (c == 3.0f);
@@ -350,7 +350,7 @@ float VR_DRPT_Wants (float c)
 // vr_dirparry_test.qc:178
 glm::vec3 VR_DRPT_Local (glm::vec3 d, glm::vec3 ang)
 {
-	QCPP_ENTERF(21077, 2);
+	QCPP_ENTERF(21077);
 	float t3, t4, t5;
 	// makevectors(ang);
 	QBUILTIN(qb::makevectors, ang);
@@ -365,7 +365,7 @@ glm::vec3 VR_DRPT_Local (glm::vec3 d, glm::vec3 ang)
 glm::vec3 VR_DRPT_World (glm::vec3 l, glm::vec3 ang)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DRPT_World, 2);
+	const FnFrame frame (fnum::VR_DRPT_World);
 	glm::vec3 v0;
 	// makevectors(ang);
 	QBUILTIN(qb::makevectors, ang);
@@ -378,7 +378,7 @@ glm::vec3 VR_DRPT_World (glm::vec3 l, glm::vec3 ang)
 glm::vec3 VR_DRPT_Solve (glm::vec3 axis)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DRPT_Solve, 2);
+	const FnFrame frame (fnum::VR_DRPT_Solve);
 	float best, step, pass, span, ternary, lo, ternary_77520, x, ternary_77522, y, ternary_77524, ternary_77525, z, ternary_77527, ternary_77528, d;
 	glm::vec3 dl, ba, a, c, ternary_77529, v0;
 	// vector dl = normalize(vr_drpt_lf - vr_drpt_lg);
@@ -395,7 +395,7 @@ glm::vec3 VR_DRPT_Solve (glm::vec3 axis)
 	pass = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(pass < 2.0f)) break;
 		// vector c = ba;
 		c = ba;
@@ -423,7 +423,7 @@ glm::vec3 VR_DRPT_Solve (glm::vec3 axis)
 		x = lo;
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (pass == 0.0f)
 			{
 				ternary_77522 = 90.0f;
@@ -445,7 +445,7 @@ glm::vec3 VR_DRPT_Solve (glm::vec3 axis)
 			y = ternary_77524;
 			for (;;)
 			{
-				frame.loop (2);
+				frame.loop ();
 				if (pass == 0.0f)
 				{
 					ternary_77525 = 345.0f;
@@ -467,7 +467,7 @@ glm::vec3 VR_DRPT_Solve (glm::vec3 axis)
 				z = ternary_77527;
 				for (;;)
 				{
-					frame.loop (2);
+					frame.loop ();
 					if (pass == 0.0f)
 					{
 						ternary_77528 = 345.0f;
@@ -525,7 +525,7 @@ glm::vec3 VR_DRPT_Solve (glm::vec3 axis)
 void VR_DRPT_Apply (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DRPT_Apply, 3);
+	const FnFrame frame (fnum::VR_DRPT_Apply);
 	glm::vec3 g_, f, m;
 	// vector g = VR_DRPT_World(vr_drpt_lg, vr_drpt_rot);
 	g_ = qc::VR_DRPT_World(G->vr_drpt_lg, G->vr_drpt_rot);
@@ -550,7 +550,7 @@ void VR_DRPT_Apply (int p)
 void VR_DRPT_TimingCurve ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DRPT_TimingCurve, 2);
+	const FnFrame frame (fnum::VR_DRPT_TimingCurve);
 	float t1 = F(77512); // (read before written on a path: the VM's slot)
 	float w, f, gr, lf, least, mid, ok, prevE, prevL, t, e, l, t0, t2;
 	// float w = max(0, cvar_hget(cvarh_vr_dirparry_timed_window));
@@ -616,7 +616,7 @@ void VR_DRPT_TimingCurve ()
 	t = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(t <= 1.0f)) break;
 		// float e = VR_DRP_TimingShare(t, 0);
 		e = qc::VR_DRP_TimingShare(t, 0.0f);
@@ -658,7 +658,7 @@ void VR_DRPT_TimingCurve ()
 void VR_DRPT_End ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DRPT_End, 2);
+	const FnFrame frame (fnum::VR_DRPT_End);
 	float t0;
 	int p;
 	// entity p = vr_agt_player;
@@ -710,7 +710,7 @@ void VR_DRPT_End ()
 void VR_DRPT_Judge (int g_, float c)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DRPT_Judge, 8);
+	const FnFrame frame (fnum::VR_DRPT_Judge);
 	float hurt, evals, parries, fx, want, ok, al, mid, extra, dn, df, lr, sr, ar, ln, dp, de, half, t0, t4;
 	int p, got, ternary;
 	glm::vec3 tf, tl, bx, yl;
@@ -915,7 +915,7 @@ void VR_DRPT_Judge (int g_, float c)
 // vr_dirparry_test.qc:390
 float VR_DRPT_BKind (float c)
 {
-	const FnFrame frame (fnum::VR_DRPT_BKind, 2);
+	const FnFrame frame (fnum::VR_DRPT_BKind);
 	float ternary, ternary_77501, ternary_77502, ternary_77503, ternary_77504, ternary_77505, ternary_77506, ternary_77507;
 	// return c < 26 ? 0 : c < 29 ? 1 : c < 31 ? 2 : c < 33 ? 3 : c < 35 ? 4 : c < 38 ? 5 : c < 41 ? 7 : c < 43 ? 6 : 8;
 	if (c < 26.0f)
@@ -986,7 +986,7 @@ float VR_DRPT_BKind (float c)
 // vr_dirparry_test.qc:397
 float VR_DRPT_BRole (float c)
 {
-	const FnFrame frame (fnum::VR_DRPT_BRole, 18);
+	const FnFrame frame (fnum::VR_DRPT_BRole);
 	float ternary, ternary_77501, ternary_77502;
 	bool t0;
 	// if((c == 20) || (c == 26) || (c == 29) || (c == 31) || (c == 33) || (c == 35) || (c == 38) || (c == 41) || (c == 43))
@@ -1056,7 +1056,7 @@ float VR_DRPT_BRole (float c)
 float VR_DRPT_BMark (int g_, float k)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DRPT_BMark, 2);
+	const FnFrame frame (fnum::VR_DRPT_BMark);
 	float ternary, ternary_77502, ternary_77503, ternary_77504, ternary_77505, ternary_77506;
 	// if(k == 8)
 	if (k == 8.0f)
@@ -1120,7 +1120,7 @@ float VR_DRPT_BMark (int g_, float k)
 int VR_DRPT_BName (float c)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DRPT_BName, 2);
+	const FnFrame frame (fnum::VR_DRPT_BName);
 	float k, r;
 	int who, ternary, ternary_77504, ternary_77505, ternary_77506, ternary_77507, ternary_77508, ternary_77509, ternary_77510, ternary_77511, ternary_77512, ternary_77513, ternary_77514, ternary_77515, ternary_77516, ternary_77517, ternary_77518;
 	// float k = VR_DRPT_BKind(c);
@@ -1269,7 +1269,7 @@ int VR_DRPT_BName (float c)
 void VR_DRPT_BStart (int g_, float k)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DRPT_BStart, 6);
+	const FnFrame frame (fnum::VR_DRPT_BStart);
 	int was, t0;
 	// entity was = self;
 	was = G->self.ofs ();
@@ -1347,7 +1347,7 @@ void VR_DRPT_BStart (int g_, float k)
 void VR_DRPT_BFrame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DRPT_BFrame, 5);
+	const FnFrame frame (fnum::VR_DRPT_BFrame);
 	float t1 = F(77585); // (read before written on a path: the VM's slot)
 	float t2 = F(77586); // (read before written on a path: the VM's slot)
 	float c, k, r, ternary, ternary_77505, ternary_77506, dist, ternary_77523, ternary_77524, ternary_77525, ternary_77526, ternary_77534, ternary_77535, ternary_77536, ternary_77537, late, ternary_77542, ternary_77543, ternary_77544, ternary_77545, ternary_77546, tt, ternary_77548, hurt, evals, parries, fx, ok, t0;
@@ -2153,7 +2153,7 @@ void VR_DRPT_BFrame ()
 void VR_DRPT_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DRPT_Frame, 5);
+	const FnFrame frame (fnum::VR_DRPT_Frame);
 	float t2 = F(87717); // (read before written on a path: the VM's slot)
 	float c, ternary_77504, geo, ternary_77507, ternary_77508, k, gc, upright, ternary_77546, ternary_77548, ternary_77550, t0;
 	int p, g_, ternary, ternary_77503, ternary_77505, ternary_77545, was2, was;

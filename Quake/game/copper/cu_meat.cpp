@@ -60,7 +60,7 @@ namespace qc
 glm::vec3 cu_GibVelocityForHealth (float cu_dm)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_GibVelocityForHealth, 1);
+	const FnFrame frame (fnum::cu_GibVelocityForHealth);
 	float cu_voom, t3;
 	glm::vec3 cu_v;
 	// cu_v_x = 150 * cu_crandom();
@@ -81,7 +81,7 @@ glm::vec3 cu_GibVelocityForHealth (float cu_dm)
 int cu_ThrowGib (int cu_gibname, glm::vec3 cu_vel)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_ThrowGib, 1);
+	const FnFrame frame (fnum::cu_ThrowGib);
 	const Ent self = game::self ();
 	float t1;
 	int cu_gib, t0;
@@ -133,7 +133,7 @@ int cu_ThrowGib (int cu_gibname, glm::vec3 cu_vel)
 void cu_ThrowHead (int cu_gibname, float cu_dm)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_ThrowHead, 3);
+	const FnFrame frame (fnum::cu_ThrowHead);
 	const Ent self = game::self ();
 	int t0;
 	glm::vec3 v0;
@@ -175,7 +175,7 @@ void cu_ThrowHead (int cu_gibname, float cu_dm)
 void cu_GibSpray (int cu_headmdl, float cu_dm)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_GibSpray, 2);
+	const FnFrame frame (fnum::cu_GibSpray);
 	const Ent self = game::self ();
 	int t1 = I(87872); // (read before written on a path: the VM's slot)
 	int t0;
@@ -210,7 +210,7 @@ void cu_GibSpray (int cu_headmdl, float cu_dm)
 void cu_Gib (int cu_headmdl, float cu_dm)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_Gib, 6);
+	const FnFrame frame (fnum::cu_Gib);
 	// sound (self, cu_CHAN_VOICE, "player/udeath.wav", 1, cu_ATTN_NORM);
 	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(53745, "player/udeath.wav"), 1.0f, G->TRUE_);
 	// cu_GibSpray(cu_headmdl, cu_dm);
@@ -222,7 +222,7 @@ void cu_Gib (int cu_headmdl, float cu_dm)
 void cu_SpawnMeatSpray (glm::vec3 cu_org, glm::vec3 cu_vel)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_SpawnMeatSpray, 2);
+	const FnFrame frame (fnum::cu_SpawnMeatSpray);
 	float t1;
 	int cu_meat;
 	glm::vec3 cu_mvel;
@@ -248,7 +248,7 @@ void cu_SpawnMeatSpray (glm::vec3 cu_org, glm::vec3 cu_vel)
 void cu_SpawnBlood (glm::vec3 cu_org, glm::vec3 cu_vel, float cu_damage)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_SpawnBlood, 7);
+	const FnFrame frame (fnum::cu_SpawnBlood);
 	// particle (cu_org, cu_vel*0.1, 73, cu_damage*2);
 	QBUILTIN(qb::particle, cu_org, cu_vel * 0.100000001f, 73.0f, cu_damage * 2.0f);
 	// }
@@ -258,7 +258,7 @@ void cu_SpawnBlood (glm::vec3 cu_org, glm::vec3 cu_vel, float cu_damage)
 void cu_meat_noise ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_meat_noise, 1);
+	const FnFrame frame (fnum::cu_meat_noise);
 	float cu_r;
 	// float cu_r = random();
 	cu_r = qbi::random();
@@ -295,7 +295,7 @@ void cu_meat_noise ()
 void cu_target_meat_fireworks_do (int cu_gibname)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_target_meat_fireworks_do, 4);
+	const FnFrame frame (fnum::cu_target_meat_fireworks_do);
 	const Ent self = game::self ();
 	int cu_gib, t3;
 	glm::vec3 cu_spray;
@@ -323,7 +323,7 @@ void cu_target_meat_fireworks_do (int cu_gibname)
 void cu_target_meat_fireworks_go ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_target_meat_fireworks_go, 1);
+	const FnFrame frame (fnum::cu_target_meat_fireworks_go);
 	const Ent self = game::self ();
 	float cu_i, t3;
 	glm::vec3 cu_spray, v0;
@@ -345,7 +345,7 @@ void cu_target_meat_fireworks_go ()
 	cu_i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(cu_i < 3.0f)) break;
 		// cu_spray = '1 1 1' - self.owner.mangle;
 		cu_spray = glm::vec3(1.0f, 1.0f, 1.0f) - E(self->owner)->mangle;
@@ -394,7 +394,7 @@ void cu_target_meat_fireworks_go ()
 void cu_target_meat_fireworks_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_target_meat_fireworks_use, 2);
+	const FnFrame frame (fnum::cu_target_meat_fireworks_use);
 	const Ent self = game::self ();
 	float t1 = F(87872); // (read before written on a path: the VM's slot)
 	float cu_i, cu_tnext, t0;
@@ -423,7 +423,7 @@ void cu_target_meat_fireworks_use ()
 	cu_i = 0.0f;
 	for (;;)
 	{
-		frame.loop (3);
+		frame.loop ();
 		if (!(cu_i < self->count)) break;
 		// cu_meats = spawn();
 		cu_meats = QBUILTINI(qb::spawn);
@@ -462,7 +462,7 @@ Keys
 void cu_target_meat_fireworks ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_target_meat_fireworks, 2);
+	const FnFrame frame (fnum::cu_target_meat_fireworks);
 	const Ent self = game::self ();
 	float t0;
 	// dprint("target_meat_fireworks\n");
@@ -540,7 +540,7 @@ s787265:
 void cu_misc_meat_fireworks ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_misc_meat_fireworks, 1);
+	const FnFrame frame (fnum::cu_misc_meat_fireworks);
 	// void() cu_misc_meat_fireworks = {cu_target_meat_fireworks();}
 	QCPP_CALL(787266, 0, qct::cu_target_meat_fireworks);
 }

@@ -55,7 +55,7 @@ namespace qc
 float VR_Trailer_Take (int targ, int attacker, float take)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Trailer_Take, 3);
+	const FnFrame frame (fnum::VR_Trailer_Take);
 	float t1 = F(86274); // (read before written on a path: the VM's slot)
 	float t0;
 	// if(!targ.vr_oblivious || !(attacker.flags & FL_CLIENT) || vr_decap_ent != targ || vr_decap_time != time ||
@@ -85,7 +85,7 @@ float VR_Trailer_Take (int targ, int attacker, float take)
 void VR_Trailer_StripParms ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Trailer_StripParms, 4);
+	const FnFrame frame (fnum::VR_Trailer_StripParms);
 	// if(mapname != "vrtrailer" && mapname != "vrtrailer2") // (vrtrailer2: the shorter variant, vrtrailer_gen.py)
 	if (QCPP_SNE(G->mapname, QSTR(62034, "vrtrailer")) && QCPP_SNE(G->mapname, QSTR(62035, "vrtrailer2")))
 	{
@@ -149,7 +149,7 @@ puts them back as they were for each retake. Recording mode on (no map tips, no 
 void info_vr_trailer ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::info_vr_trailer, 6);
+	const FnFrame frame (fnum::info_vr_trailer);
 	const Ent self = game::self ();
 	int ternary;
 	// vr_trailer = self;
@@ -173,7 +173,7 @@ void info_vr_trailer ()
 void VR_Trailer_Setup ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Trailer_Setup, 5);
+	const FnFrame frame (fnum::VR_Trailer_Setup);
 	float t1 = F(86274); // (read before written on a path: the VM's slot)
 	int e;
 	bool t0;
@@ -188,7 +188,7 @@ void VR_Trailer_Setup ()
 	// while(e != world)
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(e != G->world.ofs ())) break;
 		// if(vr_trailer_grunt == world && (e.flags & FL_MONSTER) && e.vr_oblivious)
 		t0 = G->vr_trailer_grunt == G->world && (float)((int)E(e)->flags & (int)G->FL_MONSTER_);
@@ -239,7 +239,7 @@ void VR_Trailer_Setup ()
 void VR_Trailer_TakeWeapon (int p, float xWid)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Trailer_TakeWeapon, 7);
+	const FnFrame frame (fnum::VR_Trailer_TakeWeapon);
 	float t0, t4;
 	int m;
 	// if(VRGetEntWeapon(p, cVR_MainHand) == xWid) { VRGiveEntWeapon(p, cVR_MainHand, WID_FIST, 0, 0); }
@@ -319,7 +319,7 @@ void VR_Trailer_TakeWeapon (int p, float xWid)
 void VR_Trailer_Reset ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Trailer_Reset, 2);
+	const FnFrame frame (fnum::VR_Trailer_Reset);
 	float t2 = F(77508); // (read before written on a path: the VM's slot)
 	float t4 = F(86282); // (read before written on a path: the VM's slot)
 	float removed, t0, t1;
@@ -346,7 +346,7 @@ void VR_Trailer_Reset ()
 	// while(e != world)
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(e != G->world.ofs ())) break;
 		// entity nx = nextent(e);
 		nx = QBUILTINI(qb::nextent, e);
@@ -444,7 +444,7 @@ void VR_Trailer_Reset ()
 		// while(p != world)
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(p != G->world.ofs ())) break;
 			// VR_Trailer_TakeWeapon(p, vr_trailer_axe.weapon);
 			qc::VR_Trailer_TakeWeapon(p, E(G->vr_trailer_axe)->weapon);
@@ -457,7 +457,7 @@ void VR_Trailer_Reset ()
 		// while(e != world)
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(e != G->world.ofs ())) break;
 			// entity nt = find(e, classname, "thrown_weapon");
 			nt = QBUILTINI(qb::find, e, fld::classname, QSTR(53762, "thrown_weapon"));
@@ -481,7 +481,7 @@ void VR_Trailer_Reset ()
 	// while(p != world)
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(p != G->world.ofs ())) break;
 		// setorigin(p, vr_trailer.origin);
 		QBUILTIN(qb::setorigin, p, E(G->vr_trailer)->origin);
@@ -522,7 +522,7 @@ void VR_Trailer_Reset ()
 void VR_Trailer_Log ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Trailer_Log, 5);
+	const FnFrame frame (fnum::VR_Trailer_Log);
 	float t1 = F(77506); // (read before written on a path: the VM's slot)
 	float t0;
 	int g_, a, p, axe, ternary, doing;
@@ -533,7 +533,7 @@ void VR_Trailer_Log ()
 	// while(a != world && a.weapon != vr_trailer_axe.weapon)
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		t0 = a != G->world.ofs ();
 		if (QI(t0))
 		{
@@ -614,7 +614,7 @@ void VR_Trailer_Log ()
 void VR_Trailer_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Trailer_Frame, 2);
+	const FnFrame frame (fnum::VR_Trailer_Frame);
 	float t0;
 	// if(vr_trailer == world)
 	if (G->vr_trailer == G->world)

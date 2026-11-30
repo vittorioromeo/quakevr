@@ -73,7 +73,7 @@ namespace qc
 void VR_AGS_Log (int s)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGS_Log, 2);
+	const FnFrame frame (fnum::VR_AGS_Log);
 	bool t0;
 	// if(cvar_hget(cvarh_vr_agrunt_shotdisarm_debug))
 	t0 = qbi::cvar_hget(G->cvarh_vr_agrunt_shotdisarm_debug) != 0.0f;
@@ -89,7 +89,7 @@ void VR_AGS_Log (int s)
 int VR_AGS_KindName (float kind)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGS_KindName, 2);
+	const FnFrame frame (fnum::VR_AGS_KindName);
 	// if(kind == QVR_AGS_PELLET) { return "pellet"; }
 	if (kind == G->cVR_OffHand)
 	{
@@ -118,7 +118,7 @@ int VR_AGS_KindName (float kind)
 float VR_AGS_KindWeight (float kind)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGS_KindWeight, 2);
+	const FnFrame frame (fnum::VR_AGS_KindWeight);
 	// if(kind == QVR_AGS_PELLET) { return cvar_hget(cvarh_vr_agrunt_shotdisarm_w_pellet); }
 	if (kind == G->cVR_OffHand)
 	{
@@ -147,7 +147,7 @@ float VR_AGS_KindWeight (float kind)
 float VR_AGS_Closest (glm::vec3 a0, glm::vec3 a1, glm::vec3 b0, glm::vec3 b1)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGS_Closest, 12);
+	const FnFrame frame (fnum::VR_AGS_Closest);
 	float a, e, f, s, t, c, b, den, ternary, t0;
 	glm::vec3 d1, d2, r;
 	// vector d1 = a1 - a0;
@@ -239,7 +239,7 @@ float VR_AGS_Closest (glm::vec3 a0, glm::vec3 a1, glm::vec3 b0, glm::vec3 b1)
 void VR_AGS_HandLine (int g_, int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGS_HandLine, 5);
+	const FnFrame frame (fnum::VR_AGS_HandLine);
 	float rowed, side, ternary_77518, ternary_77519, t0;
 	glm::vec3 sh, lm, an, l, ternary, d, ternary_77523, v0;
 	// vector sh = '0 0 0';
@@ -353,7 +353,7 @@ void VR_AGS_HandLine (int g_, int p)
 float VR_Disarm_Add (int h, float amount, glm::vec3 dir)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Disarm_Add, 3);
+	const FnFrame frame (fnum::VR_Disarm_Add);
 	float t1 = F(77505); // (read before written on a path: the VM's slot)
 	float t0;
 	glm::vec3 v0, v1;
@@ -401,7 +401,7 @@ float VR_Disarm_Add (int h, float amount, glm::vec3 dir)
 float VR_Disarm_Roll (int h, float scale)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Disarm_Roll, 4);
+	const FnFrame frame (fnum::VR_Disarm_Roll);
 	float need, acc, chance;
 	int t0;
 	// h.vr_ags_pend = FALSE;
@@ -451,7 +451,7 @@ float VR_Disarm_Roll (int h, float scale)
 float VR_Disarm_ProjChance (float dmg, float kind, float best, float scale)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Disarm_ProjChance, 2);
+	const FnFrame frame (fnum::VR_Disarm_ProjChance);
 	float ref, most, chance, t0;
 	// float ref = max(0.01, cvar_hget(cvarh_vr_agrunt_shotdisarm_proj_ref));
 	ref = qbi::max_(0.00999999978f, qbi::cvar_hget(G->cvarh_vr_agrunt_shotdisarm_proj_ref));
@@ -478,7 +478,7 @@ float VR_Disarm_ProjChance (float dmg, float kind, float best, float scale)
 // vr_armedgrunt_shot.qc:271
 float VR_AGS_HullGap (int g_, int p, float part, glm::vec3 a, glm::vec3 b, float grow)
 {
-	QCPP_ENTERF(20243, 2);
+	QCPP_ENTERF(20243);
 	float ternary_77515, d;
 	glm::vec3 v, ternary, v0;
 	// vector v = part == 1 ? disarmhull(p, 0, a, b, grow) : disarmhull(g, p.vr_ag_left ? 2 : 1, a, b, grow);
@@ -536,7 +536,7 @@ float VR_AGS_HullGap (int g_, int p, float part, glm::vec3 a, glm::vec3 b, float
 void VR_AGS_MeetOne (int g_, int p, glm::vec3 a, glm::vec3 b)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGS_MeetOne, 5);
+	const FnFrame frame (fnum::VR_AGS_MeetOne);
 	float parts, ternary, near_, ternary_77510, d, ternary_77512, ternary_77513, ternary_77514, ternary_77515;
 	bool t0;
 	// if(VR_AGS_Closest(a, b, p.origin, p.origin) > 96)
@@ -641,7 +641,7 @@ void VR_AGS_MeetOne (int g_, int p, glm::vec3 a, glm::vec3 b)
 float VR_AGS_Held (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGS_Held, 4);
+	const FnFrame frame (fnum::VR_AGS_Held);
 	float t0, t1;
 	int t2 = I(87265); // (read before written on a path: the VM's slot)
 	int g_;
@@ -676,7 +676,7 @@ float VR_AGS_Held (int p)
 void VR_AGS_Meet (glm::vec3 a, glm::vec3 b)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGS_Meet, 6);
+	const FnFrame frame (fnum::VR_AGS_Meet);
 	int p;
 	bool t0;
 	// vr_ags_mp = world;
@@ -688,7 +688,7 @@ void VR_AGS_Meet (glm::vec3 a, glm::vec3 b)
 	// while(p)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!p) break;
 		// if(VR_AGS_Held(p))
 		t0 = qc::VR_AGS_Held(p) != 0.0f;
@@ -708,7 +708,7 @@ void VR_AGS_Meet (glm::vec3 a, glm::vec3 b)
 void VR_AGS_Add (int p, float amount, glm::vec3 dir, float part, glm::vec3 at, float kind, int by)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGS_Add, 2);
+	const FnFrame frame (fnum::VR_AGS_Add);
 	float t0, t1;
 	int what, ternary, ternary_77512;
 	// if(amount <= 0)
@@ -784,7 +784,7 @@ void VR_AGS_Add (int p, float amount, glm::vec3 dir, float part, glm::vec3 at, f
 float VR_AGS_Blocks (int xOnly, glm::vec3 a, glm::vec3 b, int xEnd, float xBody)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGS_Blocks, 3);
+	const FnFrame frame (fnum::VR_AGS_Blocks);
 	float kpart, kf, ks, len, ok, t0, t1;
 	int kp;
 	// vr_ags_bp = world;
@@ -870,7 +870,7 @@ float VR_AGS_Blocks (int xOnly, glm::vec3 a, glm::vec3 b, int xEnd, float xBody)
 void VR_AGS_Stopped (int p, glm::vec3 at, float kind)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGS_Stopped, 6);
+	const FnFrame frame (fnum::VR_AGS_Stopped);
 	float t0;
 	int ternary;
 	// vr_ags_absorbed = vr_ags_absorbed + 1;
@@ -914,7 +914,7 @@ void VR_AGS_Stopped (int p, glm::vec3 at, float kind)
 float VR_AGS_Shot (int xFrom, glm::vec3 xA, glm::vec3 xB, glm::vec3 xDir, float xDamage, float xKind)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGS_Shot, 2);
+	const FnFrame frame (fnum::VR_AGS_Shot);
 	float t1 = F(87264); // (read before written on a path: the VM's slot)
 	float counts, blocks, tf, stopped, w, ternary_77536, t0;
 	int te, ternary;
@@ -1034,7 +1034,7 @@ float VR_AGS_Shot (int xFrom, glm::vec3 xA, glm::vec3 xB, glm::vec3 xDir, float 
 float VR_AGS_Hit (int targ, int inflictor, int attacker, float take)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGS_Hit, 2);
+	const FnFrame frame (fnum::VR_AGS_Hit);
 	float t1 = F(87264); // (read before written on a path: the VM's slot)
 	float w, t0;
 	glm::vec3 v0;
@@ -1103,7 +1103,7 @@ float VR_AGS_Hit (int targ, int inflictor, int attacker, float take)
 float VR_AGS_ProjKind (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGS_ProjKind, 3);
+	const FnFrame frame (fnum::VR_AGS_ProjKind);
 	float t0;
 	int t1 = I(87264); // (read before written on a path: the VM's slot)
 	// if(e.vr_ags_kind > 0)
@@ -1142,7 +1142,7 @@ float VR_AGS_ProjKind (int e)
 float VR_AGS_ProjDamage (int e, float kind)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGS_ProjDamage, 3);
+	const FnFrame frame (fnum::VR_AGS_ProjDamage);
 	int t1 = I(87264); // (read before written on a path: the VM's slot)
 	int t0;
 	// if(e.touch == VR_NailPistol_SpikeTouch)
@@ -1177,7 +1177,7 @@ float VR_AGS_ProjDamage (int e, float kind)
 void VR_AGS_ProjRoll (int g_, int p, int e, float kind, glm::vec3 a, glm::vec3 b)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGS_ProjRoll, 5);
+	const FnFrame frame (fnum::VR_AGS_ProjRoll);
 	float t1 = F(87264); // (read before written on a path: the VM's slot)
 	float parts, near_, best, part, s, d, f, ternary, ternary_77517, ternary_77518, ternary_77519, len, body, dmg, chance, r, t0;
 	int what, ternary_77526, ternary_77527;
@@ -1353,7 +1353,7 @@ void VR_AGS_ProjRoll (int g_, int p, int e, float kind, glm::vec3 a, glm::vec3 b
 void VR_AGS_Projectiles (int g_, int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGS_Projectiles, 4);
+	const FnFrame frame (fnum::VR_AGS_Projectiles);
 	float kind, ternary, len, body, ternary_77513, w, ternary_77518, t0, t1;
 	int e, next;
 	glm::vec3 a, b, at;
@@ -1375,7 +1375,7 @@ void VR_AGS_Projectiles (int g_, int p)
 	// while(e)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// entity next = e.chain;
 		next = E(e)->chain.ofs ();
@@ -1520,7 +1520,7 @@ void VR_AGS_Projectiles (int g_, int p)
 void VR_AGS_Show (int g_, int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGS_Show, 4);
+	const FnFrame frame (fnum::VR_AGS_Show);
 	float k;
 	// if(time - p.vr_ags_shown < 0.15)
 	if ((G->time - E(p)->vr_ags_shown) < 0.150000006f)
@@ -1536,7 +1536,7 @@ void VR_AGS_Show (int g_, int p)
 	k = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(k <= 6.0f)) break;
 		// particle2(vr_ag_wa + (vr_ag_wb - vr_ag_wa) * (k / 6), '0 0 0', QVR_PARTICLE_PRESET_CONTACTSPARKS, 1);
 		QBUILTIN(qb::particle2, G->vr_ag_wa + ((G->vr_ag_wb - G->vr_ag_wa) * (k / 6.0f)), glm::vec3(0.0f, 0.0f, 0.0f), G->QVR_PARTICLE_PRESET_CONTACTSPARKS_, 1.0f);
@@ -1549,7 +1549,7 @@ void VR_AGS_Show (int g_, int p)
 	k = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(k <= 3.0f)) break;
 		// particle2(vr_ags_ha + (vr_ags_hb - vr_ags_ha) * (k / 3), '0 0 0', QVR_PARTICLE_PRESET_SPARKS, 1);
 		QBUILTIN(qb::particle2, G->vr_ags_ha + ((G->vr_ags_hb - G->vr_ags_ha) * (k / 3.0f)), glm::vec3(0.0f, 0.0f, 0.0f), G->AID_LAVA_NAILS_, 1.0f);
@@ -1563,7 +1563,7 @@ void VR_AGS_Show (int g_, int p)
 void VR_AGS_ShotOut (int g_, int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGS_ShotOut, 2);
+	const FnFrame frame (fnum::VR_AGS_ShotOut);
 	float t0;
 	// VR_AG_WeaponLine(p);
 	qc::VR_AG_WeaponLine(p);
@@ -1583,7 +1583,7 @@ void VR_AGS_ShotOut (int g_, int p)
 float VR_AGS_Frame (int g_, int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGS_Frame, 2);
+	const FnFrame frame (fnum::VR_AGS_Frame);
 	float won, acc, chance, r, t0, t1;
 	glm::vec3 dir;
 	// if(!(cvar_hget(cvarh_vr_agrunt_shotdisarm) || cvar_hget(cvarh_vr_agrunt_shotdisarm_block)) || g.vr_ag_tug_pl ||

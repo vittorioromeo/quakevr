@@ -173,7 +173,7 @@ namespace qc
 void ad_deflect_shieldon ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_shieldon, 21);
+	const FnFrame frame (fnum::ad_deflect_shieldon);
 	const Ent self = game::self ();
 	// self.takedamage = ad_DAMAGE_YES; // Grenades bounce off
 	self.set (&qfields::takedamage, G->TRUE_);
@@ -200,7 +200,7 @@ void ad_deflect_shieldon ()
 void ad_deflect_shieldoff ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_shieldoff, 21);
+	const FnFrame frame (fnum::ad_deflect_shieldoff);
 	const Ent self = game::self ();
 	// self.takedamage = ad_DAMAGE_AIM; // Grenades can make contact
 	self.set (&qfields::takedamage, G->VR_ATT_DAGGER_);
@@ -227,7 +227,7 @@ void ad_deflect_shieldoff ()
 void ad_deflect_shieldsound_on ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_shieldsound_on, 6);
+	const FnFrame frame (fnum::ad_deflect_shieldsound_on);
 	// sound (self, ad_CHAN_ITEM, "deflector/shield_on.wav", 1, ad_ATTN_NORM);
 	I(OFS_PARM0) = G->self.ofs ();
 	F(OFS_PARM1) = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
@@ -242,7 +242,7 @@ void ad_deflect_shieldsound_on ()
 void ad_deflect_shieldsound_off ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_shieldsound_off, 6);
+	const FnFrame frame (fnum::ad_deflect_shieldsound_off);
 	// sound (self, ad_CHAN_ITEM, "deflector/shield_off.wav", 1, ad_ATTN_NORM);
 	I(OFS_PARM0) = G->self.ofs ();
 	F(OFS_PARM1) = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
@@ -257,7 +257,7 @@ void ad_deflect_shieldsound_off ()
 void ad_deflect_shieldparticle ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_shieldparticle, 5);
+	const FnFrame frame (fnum::ad_deflect_shieldparticle);
 	const Ent self = game::self ();
 	float t1;
 	int t0;
@@ -289,7 +289,7 @@ void ad_deflect_shieldparticle ()
 void ad_deflect_stand1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_stand1, 2);
+	const FnFrame frame (fnum::ad_deflect_stand1);
 	// void() ad_deflect_stand1=[ $stand1, ad_deflect_stand2] {ad_ai_stand();
 	QCPP_STATE(0.0f, G->ad_deflect_stand2);
 	qc::ad_ai_stand();
@@ -312,7 +312,7 @@ void ad_deflect_stand1 ()
 void ad_deflect_stands7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_stands7, 2);
+	const FnFrame frame (fnum::ad_deflect_stands7);
 	// void() ad_deflect_stands7=[ $fieldon7, ad_deflect_stands6] {ad_ai_stand();
 	QCPP_STATE(125.0f, G->ad_deflect_stands6);
 	QCPP_CALL(553240, 0, qct::ad_ai_stand);
@@ -325,7 +325,7 @@ void ad_deflect_stands7 ()
 void ad_deflect_stands6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_stands6, 2);
+	const FnFrame frame (fnum::ad_deflect_stands6);
 	// void() ad_deflect_stands6=[ $fieldon6, ad_deflect_stands5] {ad_ai_stand();};
 	QCPP_STATE(124.0f, G->ad_deflect_stands5);
 	QCPP_CALL(553245, 0, qct::ad_ai_stand);
@@ -335,7 +335,7 @@ void ad_deflect_stands6 ()
 void ad_deflect_stands5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_stands5, 2);
+	const FnFrame frame (fnum::ad_deflect_stands5);
 	// void() ad_deflect_stands5=[ $fieldon5, ad_deflect_stand2] {ad_ai_stand();};
 	QCPP_STATE(123.0f, G->ad_deflect_stand2);
 	QCPP_CALL(553248, 0, qct::ad_ai_stand);
@@ -345,7 +345,7 @@ void ad_deflect_stands5 ()
 void ad_deflect_stand2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_stand2, 2);
+	const FnFrame frame (fnum::ad_deflect_stand2);
 	// void() ad_deflect_stand2=[ $stand2, ad_deflect_stand3] {ad_ai_stand();};
 	QCPP_STATE(1.0f, G->ad_deflect_stand3);
 	QCPP_CALL(553251, 0, qct::ad_ai_stand);
@@ -355,7 +355,7 @@ void ad_deflect_stand2 ()
 void ad_deflect_stand3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_stand3, 2);
+	const FnFrame frame (fnum::ad_deflect_stand3);
 	// void() ad_deflect_stand3=[ $stand3, ad_deflect_stand4] {ad_ai_stand();};
 	QCPP_STATE(2.0f, G->ad_deflect_stand4);
 	QCPP_CALL(553254, 0, qct::ad_ai_stand);
@@ -365,7 +365,7 @@ void ad_deflect_stand3 ()
 void ad_deflect_stand4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_stand4, 2);
+	const FnFrame frame (fnum::ad_deflect_stand4);
 	// void() ad_deflect_stand4=[ $stand4, ad_deflect_stand5] {ad_ai_stand();};
 	QCPP_STATE(3.0f, G->ad_deflect_stand5);
 	QCPP_CALL(553257, 0, qct::ad_ai_stand);
@@ -375,7 +375,7 @@ void ad_deflect_stand4 ()
 void ad_deflect_stand5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_stand5, 2);
+	const FnFrame frame (fnum::ad_deflect_stand5);
 	// void() ad_deflect_stand5=[ $stand5, ad_deflect_stand6] {ad_ai_stand();};
 	QCPP_STATE(4.0f, G->ad_deflect_stand6);
 	QCPP_CALL(553260, 0, qct::ad_ai_stand);
@@ -385,7 +385,7 @@ void ad_deflect_stand5 ()
 void ad_deflect_stand6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_stand6, 2);
+	const FnFrame frame (fnum::ad_deflect_stand6);
 	// void() ad_deflect_stand6=[ $stand6, ad_deflect_stand7] {ad_ai_stand();};
 	QCPP_STATE(5.0f, G->ad_deflect_stand7);
 	QCPP_CALL(553263, 0, qct::ad_ai_stand);
@@ -395,7 +395,7 @@ void ad_deflect_stand6 ()
 void ad_deflect_stand7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_stand7, 2);
+	const FnFrame frame (fnum::ad_deflect_stand7);
 	// void() ad_deflect_stand7=[ $stand7, ad_deflect_stand1] {ad_ai_stand();};
 	QCPP_STATE(6.0f, G->ad_deflect_stand1);
 	QCPP_CALL(553266, 0, qct::ad_ai_stand);
@@ -405,7 +405,7 @@ void ad_deflect_stand7 ()
 void ad_deflect_walk1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_walk1, 3);
+	const FnFrame frame (fnum::ad_deflect_walk1);
 	// void() ad_deflect_walk1=[ $walk1, ad_deflect_walk2] {ad_ai_walk(2);
 	QCPP_STATE(7.0f, G->ad_deflect_walk2);
 	qc::ad_ai_walk(2.0f);
@@ -428,7 +428,7 @@ void ad_deflect_walk1 ()
 void ad_deflect_walks5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_walks5, 3);
+	const FnFrame frame (fnum::ad_deflect_walks5);
 	// void() ad_deflect_walks5=[ $fieldon5, ad_deflect_walks6] {ad_ai_walk(0);
 	QCPP_STATE(123.0f, G->ad_deflect_walks6);
 	F(OFS_PARM0) = 0.0f;
@@ -442,7 +442,7 @@ void ad_deflect_walks5 ()
 void ad_deflect_walks6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_walks6, 3);
+	const FnFrame frame (fnum::ad_deflect_walks6);
 	// void() ad_deflect_walks6=[ $fieldon6, ad_deflect_walks7] {ad_ai_walk(0);};
 	QCPP_STATE(124.0f, G->ad_deflect_walks7);
 	F(OFS_PARM0) = 0.0f;
@@ -453,7 +453,7 @@ void ad_deflect_walks6 ()
 void ad_deflect_walks7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_walks7, 3);
+	const FnFrame frame (fnum::ad_deflect_walks7);
 	// void() ad_deflect_walks7=[ $fieldon7, ad_deflect_walk2] {ad_ai_walk(0);};
 	QCPP_STATE(125.0f, G->ad_deflect_walk2);
 	F(OFS_PARM0) = 0.0f;
@@ -464,7 +464,7 @@ void ad_deflect_walks7 ()
 void ad_deflect_walk2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_walk2, 2);
+	const FnFrame frame (fnum::ad_deflect_walk2);
 	// void() ad_deflect_walk2=[ $walk2, ad_deflect_walk3] {
 	QCPP_STATE(8.0f, G->ad_deflect_walk3);
 	// ad_deflect_shieldparticle(); ad_monster_footstep(ad_FALSE);ad_ai_walk(4);};
@@ -479,7 +479,7 @@ void ad_deflect_walk2 ()
 void ad_deflect_walk3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_walk3, 3);
+	const FnFrame frame (fnum::ad_deflect_walk3);
 	// void() ad_deflect_walk3=[ $walk3, ad_deflect_walk4] {ad_ai_walk(4);};
 	QCPP_STATE(9.0f, G->ad_deflect_walk4);
 	F(OFS_PARM0) = 4.0f;
@@ -490,7 +490,7 @@ void ad_deflect_walk3 ()
 void ad_deflect_walk4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_walk4, 3);
+	const FnFrame frame (fnum::ad_deflect_walk4);
 	// void() ad_deflect_walk4=[ $walk4, ad_deflect_walk5] {ad_ai_walk(3);};
 	QCPP_STATE(10.0f, G->ad_deflect_walk5);
 	F(OFS_PARM0) = 3.0f;
@@ -501,7 +501,7 @@ void ad_deflect_walk4 ()
 void ad_deflect_walk5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_walk5, 3);
+	const FnFrame frame (fnum::ad_deflect_walk5);
 	// void() ad_deflect_walk5=[ $walk5, ad_deflect_walk6] {ad_ai_walk(1);};
 	QCPP_STATE(11.0f, G->ad_deflect_walk6);
 	F(OFS_PARM0) = 1.0f;
@@ -512,7 +512,7 @@ void ad_deflect_walk5 ()
 void ad_deflect_walk6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_walk6, 3);
+	const FnFrame frame (fnum::ad_deflect_walk6);
 	// void() ad_deflect_walk6=[ $walk6, ad_deflect_walk7] {ad_ai_walk(2);};
 	QCPP_STATE(12.0f, G->ad_deflect_walk7);
 	F(OFS_PARM0) = 2.0f;
@@ -523,7 +523,7 @@ void ad_deflect_walk6 ()
 void ad_deflect_walk7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_walk7, 3);
+	const FnFrame frame (fnum::ad_deflect_walk7);
 	// void() ad_deflect_walk7=[ $walk7, ad_deflect_walk8] {ad_ai_walk(2);};
 	QCPP_STATE(13.0f, G->ad_deflect_walk8);
 	F(OFS_PARM0) = 2.0f;
@@ -534,7 +534,7 @@ void ad_deflect_walk7 ()
 void ad_deflect_walk8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_walk8, 3);
+	const FnFrame frame (fnum::ad_deflect_walk8);
 	// void() ad_deflect_walk8=[ $walk8, ad_deflect_walk9] {ad_ai_walk(1);};
 	QCPP_STATE(14.0f, G->ad_deflect_walk9);
 	F(OFS_PARM0) = 1.0f;
@@ -545,7 +545,7 @@ void ad_deflect_walk8 ()
 void ad_deflect_walk9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_walk9, 3);
+	const FnFrame frame (fnum::ad_deflect_walk9);
 	// void() ad_deflect_walk9=[ $walk9, ad_deflect_walk10] {ad_ai_walk(2);};
 	QCPP_STATE(15.0f, G->ad_deflect_walk10);
 	F(OFS_PARM0) = 2.0f;
@@ -556,7 +556,7 @@ void ad_deflect_walk9 ()
 void ad_deflect_walk10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_walk10, 2);
+	const FnFrame frame (fnum::ad_deflect_walk10);
 	// void() ad_deflect_walk10=[ $walk10, ad_deflect_walk11] {
 	QCPP_STATE(16.0f, G->ad_deflect_walk11);
 	// ad_deflect_shieldparticle(); ad_monster_footstep(ad_FALSE); ad_ai_walk(4);};
@@ -571,7 +571,7 @@ void ad_deflect_walk10 ()
 void ad_deflect_walk11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_walk11, 3);
+	const FnFrame frame (fnum::ad_deflect_walk11);
 	// void() ad_deflect_walk11=[ $walk11, ad_deflect_walk12] {ad_ai_walk(4);};
 	QCPP_STATE(17.0f, G->ad_deflect_walk12);
 	F(OFS_PARM0) = 4.0f;
@@ -582,7 +582,7 @@ void ad_deflect_walk11 ()
 void ad_deflect_walk12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_walk12, 3);
+	const FnFrame frame (fnum::ad_deflect_walk12);
 	// void() ad_deflect_walk12=[ $walk12, ad_deflect_walk13] {ad_ai_walk(1);};
 	QCPP_STATE(18.0f, G->ad_deflect_walk13);
 	F(OFS_PARM0) = 1.0f;
@@ -593,7 +593,7 @@ void ad_deflect_walk12 ()
 void ad_deflect_walk13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_walk13, 3);
+	const FnFrame frame (fnum::ad_deflect_walk13);
 	// void() ad_deflect_walk13=[ $walk13, ad_deflect_walk14] {ad_ai_walk(2);};
 	QCPP_STATE(19.0f, G->ad_deflect_walk14);
 	F(OFS_PARM0) = 2.0f;
@@ -604,7 +604,7 @@ void ad_deflect_walk13 ()
 void ad_deflect_walk14 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_walk14, 3);
+	const FnFrame frame (fnum::ad_deflect_walk14);
 	// void() ad_deflect_walk14=[ $walk14, ad_deflect_walk15] {ad_ai_walk(3);};
 	QCPP_STATE(20.0f, G->ad_deflect_walk15);
 	F(OFS_PARM0) = 3.0f;
@@ -615,7 +615,7 @@ void ad_deflect_walk14 ()
 void ad_deflect_walk15 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_walk15, 3);
+	const FnFrame frame (fnum::ad_deflect_walk15);
 	// void() ad_deflect_walk15=[ $walk15, ad_deflect_walk16] {ad_ai_walk(4);};
 	QCPP_STATE(21.0f, G->ad_deflect_walk16);
 	F(OFS_PARM0) = 4.0f;
@@ -626,7 +626,7 @@ void ad_deflect_walk15 ()
 void ad_deflect_walk16 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_walk16, 3);
+	const FnFrame frame (fnum::ad_deflect_walk16);
 	// void() ad_deflect_walk16=[ $walk16, ad_deflect_walk1] {ad_ai_walk(2);};
 	QCPP_STATE(22.0f, G->ad_deflect_walk1);
 	F(OFS_PARM0) = 2.0f;
@@ -637,7 +637,7 @@ void ad_deflect_walk16 ()
 void ad_deflect_run (float ad_movespd)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_run, 3);
+	const FnFrame frame (fnum::ad_deflect_run);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (self.health < 1) return;
@@ -700,7 +700,7 @@ void ad_deflect_run (float ad_movespd)
 void ad_deflect_slow1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_slow1, 5);
+	const FnFrame frame (fnum::ad_deflect_slow1);
 	// void() ad_deflect_slow1=[ $walk1, ad_deflect_slow2 ] {self.ad_walkframe=0;ad_deflect_run(3);};
 	QCPP_STATE(7.0f, G->ad_deflect_slow2);
 	game::self ().set (&qfields::ad_walkframe, 0.0f);
@@ -711,7 +711,7 @@ void ad_deflect_slow1 ()
 void ad_deflect_slow2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_slow2, 2);
+	const FnFrame frame (fnum::ad_deflect_slow2);
 	// void() ad_deflect_slow2=[ $walk2, ad_deflect_slow3 ] {
 	QCPP_STATE(8.0f, G->ad_deflect_slow3);
 	// ad_deflect_shieldparticle(); ad_monster_footstep(ad_FALSE); ad_deflect_run(6);
@@ -727,7 +727,7 @@ void ad_deflect_slow2 ()
 void ad_deflect_slow3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_slow3, 3);
+	const FnFrame frame (fnum::ad_deflect_slow3);
 	// void() ad_deflect_slow3=[ $walk3, ad_deflect_slow4 ] {ad_deflect_run(6);};
 	QCPP_STATE(9.0f, G->ad_deflect_slow4);
 	F(OFS_PARM0) = 6.0f;
@@ -738,7 +738,7 @@ void ad_deflect_slow3 ()
 void ad_deflect_slow4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_slow4, 3);
+	const FnFrame frame (fnum::ad_deflect_slow4);
 	// void() ad_deflect_slow4=[ $walk4, ad_deflect_slow5 ] {ad_deflect_run(4.5);};
 	QCPP_STATE(10.0f, G->ad_deflect_slow5);
 	F(OFS_PARM0) = 4.5f;
@@ -749,7 +749,7 @@ void ad_deflect_slow4 ()
 void ad_deflect_slow5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_slow5, 3);
+	const FnFrame frame (fnum::ad_deflect_slow5);
 	// void() ad_deflect_slow5=[ $walk5, ad_deflect_slow6 ] {ad_deflect_run(1.5);};
 	QCPP_STATE(11.0f, G->ad_deflect_slow6);
 	F(OFS_PARM0) = 1.5f;
@@ -760,7 +760,7 @@ void ad_deflect_slow5 ()
 void ad_deflect_slow6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_slow6, 3);
+	const FnFrame frame (fnum::ad_deflect_slow6);
 	// void() ad_deflect_slow6=[ $walk6, ad_deflect_slow7 ] {ad_deflect_run(3);};
 	QCPP_STATE(12.0f, G->ad_deflect_slow7);
 	F(OFS_PARM0) = 3.0f;
@@ -771,7 +771,7 @@ void ad_deflect_slow6 ()
 void ad_deflect_slow7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_slow7, 3);
+	const FnFrame frame (fnum::ad_deflect_slow7);
 	// void() ad_deflect_slow7=[ $walk7, ad_deflect_slow8 ] {ad_deflect_run(3);};
 	QCPP_STATE(13.0f, G->ad_deflect_slow8);
 	F(OFS_PARM0) = 3.0f;
@@ -782,7 +782,7 @@ void ad_deflect_slow7 ()
 void ad_deflect_slow8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_slow8, 3);
+	const FnFrame frame (fnum::ad_deflect_slow8);
 	// void() ad_deflect_slow8=[ $walk8, ad_deflect_slow9 ] {ad_deflect_run(1.5);};
 	QCPP_STATE(14.0f, G->ad_deflect_slow9);
 	F(OFS_PARM0) = 1.5f;
@@ -793,7 +793,7 @@ void ad_deflect_slow8 ()
 void ad_deflect_slow9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_slow9, 3);
+	const FnFrame frame (fnum::ad_deflect_slow9);
 	// void() ad_deflect_slow9=[ $walk9, ad_deflect_slow10] {ad_deflect_run(3);};
 	QCPP_STATE(15.0f, G->ad_deflect_slow10);
 	F(OFS_PARM0) = 3.0f;
@@ -804,7 +804,7 @@ void ad_deflect_slow9 ()
 void ad_deflect_slow10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_slow10, 2);
+	const FnFrame frame (fnum::ad_deflect_slow10);
 	// void() ad_deflect_slow10=[ $walk10, ad_deflect_slow11] {
 	QCPP_STATE(16.0f, G->ad_deflect_slow11);
 	// ad_deflect_shieldparticle(); ad_monster_footstep(ad_FALSE); ad_deflect_run(6);
@@ -820,7 +820,7 @@ void ad_deflect_slow10 ()
 void ad_deflect_slow11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_slow11, 3);
+	const FnFrame frame (fnum::ad_deflect_slow11);
 	// void() ad_deflect_slow11=[ $walk11, ad_deflect_slow12] {ad_deflect_run(6);};
 	QCPP_STATE(17.0f, G->ad_deflect_slow12);
 	F(OFS_PARM0) = 6.0f;
@@ -831,7 +831,7 @@ void ad_deflect_slow11 ()
 void ad_deflect_slow12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_slow12, 3);
+	const FnFrame frame (fnum::ad_deflect_slow12);
 	// void() ad_deflect_slow12=[ $walk12, ad_deflect_slow13] {ad_deflect_run(1.5);};
 	QCPP_STATE(18.0f, G->ad_deflect_slow13);
 	F(OFS_PARM0) = 1.5f;
@@ -842,7 +842,7 @@ void ad_deflect_slow12 ()
 void ad_deflect_slow13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_slow13, 3);
+	const FnFrame frame (fnum::ad_deflect_slow13);
 	// void() ad_deflect_slow13=[ $walk13, ad_deflect_slow14] {ad_deflect_run(3);};
 	QCPP_STATE(19.0f, G->ad_deflect_slow14);
 	F(OFS_PARM0) = 3.0f;
@@ -853,7 +853,7 @@ void ad_deflect_slow13 ()
 void ad_deflect_slow14 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_slow14, 3);
+	const FnFrame frame (fnum::ad_deflect_slow14);
 	// void() ad_deflect_slow14=[ $walk14, ad_deflect_slow15] {ad_deflect_run(4.5);};
 	QCPP_STATE(20.0f, G->ad_deflect_slow15);
 	F(OFS_PARM0) = 4.5f;
@@ -864,7 +864,7 @@ void ad_deflect_slow14 ()
 void ad_deflect_slow15 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_slow15, 3);
+	const FnFrame frame (fnum::ad_deflect_slow15);
 	// void() ad_deflect_slow15=[ $walk15, ad_deflect_slow16] {ad_deflect_run(6);};
 	QCPP_STATE(21.0f, G->ad_deflect_slow16);
 	F(OFS_PARM0) = 6.0f;
@@ -875,7 +875,7 @@ void ad_deflect_slow15 ()
 void ad_deflect_slow16 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_slow16, 3);
+	const FnFrame frame (fnum::ad_deflect_slow16);
 	// void() ad_deflect_slow16=[ $walk16, ad_deflect_slow1] {ad_deflect_run(3);};
 	QCPP_STATE(22.0f, G->ad_deflect_slow1);
 	F(OFS_PARM0) = 3.0f;
@@ -886,7 +886,7 @@ void ad_deflect_slow16 ()
 void ad_deflect_fast1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_fast1, 5);
+	const FnFrame frame (fnum::ad_deflect_fast1);
 	// void() ad_deflect_fast1=[ $run1, ad_deflect_fast2] {self.ad_walkframe=0;ad_deflect_run(18); };
 	QCPP_STATE(23.0f, G->ad_deflect_fast2);
 	game::self ().set (&qfields::ad_walkframe, 0.0f);
@@ -897,7 +897,7 @@ void ad_deflect_fast1 ()
 void ad_deflect_fast2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_fast2, 3);
+	const FnFrame frame (fnum::ad_deflect_fast2);
 	// void() ad_deflect_fast2=[ $run2, ad_deflect_fast3] {ad_deflect_run(14);};
 	QCPP_STATE(24.0f, G->ad_deflect_fast3);
 	F(OFS_PARM0) = 14.0f;
@@ -908,7 +908,7 @@ void ad_deflect_fast2 ()
 void ad_deflect_fast3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_fast3, 2);
+	const FnFrame frame (fnum::ad_deflect_fast3);
 	// void() ad_deflect_fast3=[ $run3, ad_deflect_fast4] {
 	QCPP_STATE(25.0f, G->ad_deflect_fast4);
 	// ad_deflect_shieldparticle(); ad_monster_footstep(ad_FALSE); ad_deflect_run(7);
@@ -924,7 +924,7 @@ void ad_deflect_fast3 ()
 void ad_deflect_fast4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_fast4, 3);
+	const FnFrame frame (fnum::ad_deflect_fast4);
 	// void() ad_deflect_fast4=[ $run4, ad_deflect_fast5] {ad_deflect_run(12);};
 	QCPP_STATE(26.0f, G->ad_deflect_fast5);
 	F(OFS_PARM0) = 12.0f;
@@ -935,7 +935,7 @@ void ad_deflect_fast4 ()
 void ad_deflect_fast5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_fast5, 3);
+	const FnFrame frame (fnum::ad_deflect_fast5);
 	// void() ad_deflect_fast5=[ $run5, ad_deflect_fast6] {ad_deflect_run(14);};
 	QCPP_STATE(27.0f, G->ad_deflect_fast6);
 	F(OFS_PARM0) = 14.0f;
@@ -946,7 +946,7 @@ void ad_deflect_fast5 ()
 void ad_deflect_fast6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_fast6, 3);
+	const FnFrame frame (fnum::ad_deflect_fast6);
 	// void() ad_deflect_fast6=[ $run6, ad_deflect_fast7] {ad_deflect_run(14);};
 	QCPP_STATE(28.0f, G->ad_deflect_fast7);
 	F(OFS_PARM0) = 14.0f;
@@ -957,7 +957,7 @@ void ad_deflect_fast6 ()
 void ad_deflect_fast7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_fast7, 2);
+	const FnFrame frame (fnum::ad_deflect_fast7);
 	// void() ad_deflect_fast7=[ $run7, ad_deflect_fast8] {
 	QCPP_STATE(29.0f, G->ad_deflect_fast8);
 	// ad_deflect_shieldparticle(); ad_monster_footstep(ad_FALSE); ad_deflect_run(7);
@@ -973,7 +973,7 @@ void ad_deflect_fast7 ()
 void ad_deflect_fast8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_fast8, 3);
+	const FnFrame frame (fnum::ad_deflect_fast8);
 	// void() ad_deflect_fast8=[ $run8, ad_deflect_fast1] {ad_deflect_run(11);};
 	QCPP_STATE(30.0f, G->ad_deflect_fast1);
 	F(OFS_PARM0) = 11.0f;
@@ -984,7 +984,7 @@ void ad_deflect_fast8 ()
 void ad_deflect_fireflame (float ad_fire_explode)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_fireflame, 2);
+	const FnFrame frame (fnum::ad_deflect_fireflame);
 	const Ent self = game::self ();
 	float ad_expl_type, ad_targetang;
 	int t1;
@@ -1073,7 +1073,7 @@ void ad_deflect_fireflame (float ad_fire_explode)
 void ad_deflect_flameframe ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_flameframe, 3);
+	const FnFrame frame (fnum::ad_deflect_flameframe);
 	const Ent self = game::self ();
 	float t0;
 	// if (self.health < 1) return;
@@ -1207,7 +1207,7 @@ void ad_deflect_flameframe ()
 void ad_deflect_fireplasma (float ad_sideang)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_fireplasma, 2);
+	const FnFrame frame (fnum::ad_deflect_fireplasma);
 	const Ent self = game::self ();
 	glm::vec3 ad_org, ad_targ_org, ad_dir, v0;
 	// if (!self.enemy) return;
@@ -1243,7 +1243,7 @@ void ad_deflect_fireplasma (float ad_sideang)
 void ad_deflect_plasmaframe ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_plasmaframe, 3);
+	const FnFrame frame (fnum::ad_deflect_plasmaframe);
 	const Ent self = game::self ();
 	float t0;
 	// if (self.health < 1) return;
@@ -1366,7 +1366,7 @@ void ad_deflect_plasmaframe ()
 void ad_deflect_melee ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_melee, 10);
+	const FnFrame frame (fnum::ad_deflect_melee);
 	const Ent self = game::self ();
 	// self.ad_walkframe = 0;  // Frame counter
 	self.set (&qfields::ad_walkframe, 0.0f);
@@ -1390,7 +1390,7 @@ void ad_deflect_melee ()
 void ad_deflect_fire_rocket (float ad_sideang)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_fire_rocket, 2);
+	const FnFrame frame (fnum::ad_deflect_fire_rocket);
 	const Ent self = game::self ();
 	glm::vec3 ad_org, ad_torg, ad_dir, v0;
 	// if (!self.enemy) return;
@@ -1424,7 +1424,7 @@ void ad_deflect_fire_rocket (float ad_sideang)
 void ad_deflect_rocketframe ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_rocketframe, 3);
+	const FnFrame frame (fnum::ad_deflect_rocketframe);
 	const Ent self = game::self ();
 	// if (self.health < 1) return;
 	if (self->health < 1.0f)
@@ -1528,7 +1528,7 @@ void ad_deflect_rocketframe ()
 // ad/ad_mon_deflector.qc:535
 void ad_deflector_range ()
 {
-	const FnFrame frame (fnum::ad_deflector_range, 3);
+	const FnFrame frame (fnum::ad_deflector_range);
 	const Ent self = game::self ();
 	// void() ad_deflector_range = { self.ad_walkframe = 0; ad_deflect_rocketframe(); };
 	self.set (&qfields::ad_walkframe, 0.0f);
@@ -1539,7 +1539,7 @@ void ad_deflector_range ()
 void ad_deflect_paina1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_paina1, 2);
+	const FnFrame frame (fnum::ad_deflect_paina1);
 	// void() ad_deflect_paina1=[ $paina1, ad_deflect_paina2] {};
 	QCPP_STATE(76.0f, G->ad_deflect_paina2);
 }
@@ -1548,7 +1548,7 @@ void ad_deflect_paina1 ()
 void ad_deflect_paina2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_paina2, 2);
+	const FnFrame frame (fnum::ad_deflect_paina2);
 	// void() ad_deflect_paina2=[ $paina2, ad_deflect_paina3] {};
 	QCPP_STATE(77.0f, G->ad_deflect_paina3);
 }
@@ -1557,7 +1557,7 @@ void ad_deflect_paina2 ()
 void ad_deflect_paina3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_paina3, 2);
+	const FnFrame frame (fnum::ad_deflect_paina3);
 	// void() ad_deflect_paina3=[ $paina3, ad_deflect_paina4] {};
 	QCPP_STATE(78.0f, G->ad_deflect_paina4);
 }
@@ -1566,7 +1566,7 @@ void ad_deflect_paina3 ()
 void ad_deflect_paina4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_paina4, 2);
+	const FnFrame frame (fnum::ad_deflect_paina4);
 	// void() ad_deflect_paina4=[ $paina4, ad_deflect_slow1] {
 	QCPP_STATE(79.0f, G->ad_deflect_slow1);
 	// ad_deflect_shieldon();ad_deflect_shieldsound_on();};
@@ -1578,7 +1578,7 @@ void ad_deflect_paina4 ()
 void ad_deflect_painb1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_painb1, 2);
+	const FnFrame frame (fnum::ad_deflect_painb1);
 	// void() ad_deflect_painb1=[ $painb1, ad_deflect_painb2] {};
 	QCPP_STATE(80.0f, G->ad_deflect_painb2);
 }
@@ -1587,7 +1587,7 @@ void ad_deflect_painb1 ()
 void ad_deflect_painb2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_painb2, 2);
+	const FnFrame frame (fnum::ad_deflect_painb2);
 	// void() ad_deflect_painb2=[ $painb2, ad_deflect_painb3] {};
 	QCPP_STATE(81.0f, G->ad_deflect_painb3);
 }
@@ -1596,7 +1596,7 @@ void ad_deflect_painb2 ()
 void ad_deflect_painb3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_painb3, 2);
+	const FnFrame frame (fnum::ad_deflect_painb3);
 	// void() ad_deflect_painb3=[ $painb3, ad_deflect_painb4] {};
 	QCPP_STATE(82.0f, G->ad_deflect_painb4);
 }
@@ -1605,7 +1605,7 @@ void ad_deflect_painb3 ()
 void ad_deflect_painb4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_painb4, 2);
+	const FnFrame frame (fnum::ad_deflect_painb4);
 	// void() ad_deflect_painb4=[ $painb4, ad_deflect_painb5] {};
 	QCPP_STATE(83.0f, G->ad_deflect_painb5);
 }
@@ -1614,7 +1614,7 @@ void ad_deflect_painb4 ()
 void ad_deflect_painb5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_painb5, 2);
+	const FnFrame frame (fnum::ad_deflect_painb5);
 	// void() ad_deflect_painb5=[ $painb5, ad_deflect_slow1] {
 	QCPP_STATE(84.0f, G->ad_deflect_slow1);
 	// ad_deflect_shieldon();ad_deflect_shieldsound_on();};
@@ -1626,7 +1626,7 @@ void ad_deflect_painb5 ()
 void ad_deflect_painc1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_painc1, 2);
+	const FnFrame frame (fnum::ad_deflect_painc1);
 	// void() ad_deflect_painc1=[ $painc1, ad_deflect_painc2] {};
 	QCPP_STATE(85.0f, G->ad_deflect_painc2);
 }
@@ -1635,7 +1635,7 @@ void ad_deflect_painc1 ()
 void ad_deflect_painc2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_painc2, 3);
+	const FnFrame frame (fnum::ad_deflect_painc2);
 	// void() ad_deflect_painc2=[ $painc2, ad_deflect_painc3] {ad_monster_footstep(ad_FALSE);};
 	QCPP_STATE(86.0f, G->ad_deflect_painc3);
 	F(OFS_PARM0) = G->cVR_OffHand;
@@ -1646,7 +1646,7 @@ void ad_deflect_painc2 ()
 void ad_deflect_painc3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_painc3, 2);
+	const FnFrame frame (fnum::ad_deflect_painc3);
 	// void() ad_deflect_painc3=[ $painc3, ad_deflect_painc4] {};
 	QCPP_STATE(87.0f, G->ad_deflect_painc4);
 }
@@ -1655,7 +1655,7 @@ void ad_deflect_painc3 ()
 void ad_deflect_painc4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_painc4, 2);
+	const FnFrame frame (fnum::ad_deflect_painc4);
 	// void() ad_deflect_painc4=[ $painc4, ad_deflect_painc5] {};
 	QCPP_STATE(88.0f, G->ad_deflect_painc5);
 }
@@ -1664,7 +1664,7 @@ void ad_deflect_painc4 ()
 void ad_deflect_painc5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_painc5, 2);
+	const FnFrame frame (fnum::ad_deflect_painc5);
 	// void() ad_deflect_painc5=[ $painc5, ad_deflect_painc6] {};
 	QCPP_STATE(89.0f, G->ad_deflect_painc6);
 }
@@ -1673,7 +1673,7 @@ void ad_deflect_painc5 ()
 void ad_deflect_painc6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_painc6, 2);
+	const FnFrame frame (fnum::ad_deflect_painc6);
 	// void() ad_deflect_painc6=[ $painc6, ad_deflect_painc7] {};
 	QCPP_STATE(90.0f, G->ad_deflect_painc7);
 }
@@ -1682,7 +1682,7 @@ void ad_deflect_painc6 ()
 void ad_deflect_painc7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_painc7, 2);
+	const FnFrame frame (fnum::ad_deflect_painc7);
 	// void() ad_deflect_painc7=[ $painc7, ad_deflect_painc8] {};
 	QCPP_STATE(91.0f, G->ad_deflect_painc8);
 }
@@ -1691,7 +1691,7 @@ void ad_deflect_painc7 ()
 void ad_deflect_painc8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_painc8, 2);
+	const FnFrame frame (fnum::ad_deflect_painc8);
 	// void() ad_deflect_painc8=[ $painc8, ad_deflect_slow1] {
 	QCPP_STATE(92.0f, G->ad_deflect_slow1);
 	// ad_deflect_shieldon();ad_deflect_shieldsound_on();};
@@ -1703,7 +1703,7 @@ void ad_deflect_painc8 ()
 void ad_deflect_paind1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_paind1, 2);
+	const FnFrame frame (fnum::ad_deflect_paind1);
 	// void() ad_deflect_paind1=[ $paind1, ad_deflect_paind2] {};
 	QCPP_STATE(93.0f, G->ad_deflect_paind2);
 }
@@ -1712,7 +1712,7 @@ void ad_deflect_paind1 ()
 void ad_deflect_paind2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_paind2, 2);
+	const FnFrame frame (fnum::ad_deflect_paind2);
 	// void() ad_deflect_paind2=[ $paind2, ad_deflect_paind3] {};
 	QCPP_STATE(94.0f, G->ad_deflect_paind3);
 }
@@ -1721,7 +1721,7 @@ void ad_deflect_paind2 ()
 void ad_deflect_paind3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_paind3, 3);
+	const FnFrame frame (fnum::ad_deflect_paind3);
 	// void() ad_deflect_paind3=[ $paind3, ad_deflect_paind4] {ad_monster_footstep(ad_FALSE);};
 	QCPP_STATE(95.0f, G->ad_deflect_paind4);
 	F(OFS_PARM0) = G->cVR_OffHand;
@@ -1732,7 +1732,7 @@ void ad_deflect_paind3 ()
 void ad_deflect_paind4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_paind4, 3);
+	const FnFrame frame (fnum::ad_deflect_paind4);
 	// void() ad_deflect_paind4=[ $paind4, ad_deflect_paind5] {ad_ai_painforward(2);};
 	QCPP_STATE(96.0f, G->ad_deflect_paind5);
 	F(OFS_PARM0) = 2.0f;
@@ -1743,7 +1743,7 @@ void ad_deflect_paind4 ()
 void ad_deflect_paind5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_paind5, 3);
+	const FnFrame frame (fnum::ad_deflect_paind5);
 	// void() ad_deflect_paind5=[ $paind5, ad_deflect_paind6] {ad_ai_painforward(1);};
 	QCPP_STATE(97.0f, G->ad_deflect_paind6);
 	F(OFS_PARM0) = 1.0f;
@@ -1754,7 +1754,7 @@ void ad_deflect_paind5 ()
 void ad_deflect_paind6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_paind6, 2);
+	const FnFrame frame (fnum::ad_deflect_paind6);
 	// void() ad_deflect_paind6=[ $paind6, ad_deflect_paind7] {};
 	QCPP_STATE(98.0f, G->ad_deflect_paind7);
 }
@@ -1763,7 +1763,7 @@ void ad_deflect_paind6 ()
 void ad_deflect_paind7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_paind7, 2);
+	const FnFrame frame (fnum::ad_deflect_paind7);
 	// void() ad_deflect_paind7=[ $paind7, ad_deflect_paind8] {};
 	QCPP_STATE(99.0f, G->ad_deflect_paind8);
 }
@@ -1772,7 +1772,7 @@ void ad_deflect_paind7 ()
 void ad_deflect_paind8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_paind8, 2);
+	const FnFrame frame (fnum::ad_deflect_paind8);
 	// void() ad_deflect_paind8=[ $paind8, ad_deflect_paind9] {};
 	QCPP_STATE(100.0f, G->ad_deflect_paind9);
 }
@@ -1781,7 +1781,7 @@ void ad_deflect_paind8 ()
 void ad_deflect_paind9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_paind9, 2);
+	const FnFrame frame (fnum::ad_deflect_paind9);
 	// void() ad_deflect_paind9=[ $paind9, ad_deflect_paind10] {};
 	QCPP_STATE(101.0f, G->ad_deflect_paind10);
 }
@@ -1790,7 +1790,7 @@ void ad_deflect_paind9 ()
 void ad_deflect_paind10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_paind10, 2);
+	const FnFrame frame (fnum::ad_deflect_paind10);
 	// void() ad_deflect_paind10=[ $paind10, ad_deflect_paind11] {};
 	QCPP_STATE(102.0f, G->ad_deflect_paind11);
 }
@@ -1799,7 +1799,7 @@ void ad_deflect_paind10 ()
 void ad_deflect_paind11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_paind11, 3);
+	const FnFrame frame (fnum::ad_deflect_paind11);
 	// void() ad_deflect_paind11=[ $paind11, ad_deflect_paind12] {ad_ai_painforward(1);};
 	QCPP_STATE(103.0f, G->ad_deflect_paind12);
 	F(OFS_PARM0) = 1.0f;
@@ -1810,7 +1810,7 @@ void ad_deflect_paind11 ()
 void ad_deflect_paind12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_paind12, 3);
+	const FnFrame frame (fnum::ad_deflect_paind12);
 	// void() ad_deflect_paind12=[ $paind12, ad_deflect_paind13] {ad_ai_painforward(1);};
 	QCPP_STATE(104.0f, G->ad_deflect_paind13);
 	F(OFS_PARM0) = 1.0f;
@@ -1821,7 +1821,7 @@ void ad_deflect_paind12 ()
 void ad_deflect_paind13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_paind13, 3);
+	const FnFrame frame (fnum::ad_deflect_paind13);
 	// void() ad_deflect_paind13=[ $paind13, ad_deflect_paind14] {ad_ai_painforward(1);};
 	QCPP_STATE(105.0f, G->ad_deflect_paind14);
 	F(OFS_PARM0) = 1.0f;
@@ -1832,7 +1832,7 @@ void ad_deflect_paind13 ()
 void ad_deflect_paind14 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_paind14, 2);
+	const FnFrame frame (fnum::ad_deflect_paind14);
 	// void() ad_deflect_paind14=[ $paind14, ad_deflect_paind15] {};
 	QCPP_STATE(106.0f, G->ad_deflect_paind15);
 }
@@ -1841,7 +1841,7 @@ void ad_deflect_paind14 ()
 void ad_deflect_paind15 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_paind15, 2);
+	const FnFrame frame (fnum::ad_deflect_paind15);
 	// void() ad_deflect_paind15=[ $paind15, ad_deflect_paind16] {};
 	QCPP_STATE(107.0f, G->ad_deflect_paind16);
 }
@@ -1850,7 +1850,7 @@ void ad_deflect_paind15 ()
 void ad_deflect_paind16 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_paind16, 3);
+	const FnFrame frame (fnum::ad_deflect_paind16);
 	// void() ad_deflect_paind16=[ $paind16, ad_deflect_paind17] {ad_ai_pain(1);};
 	QCPP_STATE(108.0f, G->ad_deflect_paind17);
 	F(OFS_PARM0) = 1.0f;
@@ -1861,7 +1861,7 @@ void ad_deflect_paind16 ()
 void ad_deflect_paind17 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_paind17, 3);
+	const FnFrame frame (fnum::ad_deflect_paind17);
 	// void() ad_deflect_paind17=[ $paind17, ad_deflect_paind18] {ad_ai_pain(1);};
 	QCPP_STATE(109.0f, G->ad_deflect_paind18);
 	F(OFS_PARM0) = 1.0f;
@@ -1872,7 +1872,7 @@ void ad_deflect_paind17 ()
 void ad_deflect_paind18 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_paind18, 2);
+	const FnFrame frame (fnum::ad_deflect_paind18);
 	// void() ad_deflect_paind18=[ $paind18, ad_deflect_paind19] {};
 	QCPP_STATE(110.0f, G->ad_deflect_paind19);
 }
@@ -1881,7 +1881,7 @@ void ad_deflect_paind18 ()
 void ad_deflect_paind19 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_paind19, 2);
+	const FnFrame frame (fnum::ad_deflect_paind19);
 	// void() ad_deflect_paind19=[ $paind19, ad_deflect_slow1] {
 	QCPP_STATE(111.0f, G->ad_deflect_slow1);
 	// ad_deflect_shieldon();ad_deflect_shieldsound_on();};
@@ -1893,7 +1893,7 @@ void ad_deflect_paind19 ()
 void ad_deflect_pain (int, int ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_pain, 3);
+	const FnFrame frame (fnum::ad_deflect_pain);
 	const Ent self = game::self ();
 	// ad_monster_pain_check(ad_attacker, ad_damage);
 	qc::ad_monster_pain_check(ad_attacker, ad_damage);
@@ -1965,7 +1965,7 @@ s554264:
 void ad_deflect_die1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_die1, 2);
+	const FnFrame frame (fnum::ad_deflect_die1);
 	// void() ad_deflect_die1=[ $death1, ad_deflect_die2] {};
 	QCPP_STATE(51.0f, G->ad_deflect_die2);
 }
@@ -1974,7 +1974,7 @@ void ad_deflect_die1 ()
 void ad_deflect_die2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_die2, 2);
+	const FnFrame frame (fnum::ad_deflect_die2);
 	// void() ad_deflect_die2=[ $death2, ad_deflect_die3] {ad_monster_check_gib();};
 	QCPP_STATE(52.0f, G->ad_deflect_die3);
 	QCPP_CALL(554268, 0, qct::ad_monster_check_gib);
@@ -1984,7 +1984,7 @@ void ad_deflect_die2 ()
 void ad_deflect_die3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_die3, 2);
+	const FnFrame frame (fnum::ad_deflect_die3);
 	// void() ad_deflect_die3=[ $death3, ad_deflect_die4] {ad_monster_check_gib();
 	QCPP_STATE(53.0f, G->ad_deflect_die4);
 	qc::ad_monster_check_gib();
@@ -2000,7 +2000,7 @@ void ad_deflect_die3 ()
 void ad_deflect_die4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_die4, 3);
+	const FnFrame frame (fnum::ad_deflect_die4);
 	// void() ad_deflect_die4=[ $death4, ad_deflect_die5] {ad_ai_forward(14);};
 	QCPP_STATE(54.0f, G->ad_deflect_die5);
 	F(OFS_PARM0) = 14.0f;
@@ -2011,7 +2011,7 @@ void ad_deflect_die4 ()
 void ad_deflect_die5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_die5, 3);
+	const FnFrame frame (fnum::ad_deflect_die5);
 	// void() ad_deflect_die5=[ $death5, ad_deflect_die6] {ad_ai_forward(2);};
 	QCPP_STATE(55.0f, G->ad_deflect_die6);
 	F(OFS_PARM0) = 2.0f;
@@ -2022,7 +2022,7 @@ void ad_deflect_die5 ()
 void ad_deflect_die6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_die6, 2);
+	const FnFrame frame (fnum::ad_deflect_die6);
 	// void() ad_deflect_die6=[ $death6, ad_deflect_die7] {};
 	QCPP_STATE(56.0f, G->ad_deflect_die7);
 }
@@ -2031,7 +2031,7 @@ void ad_deflect_die6 ()
 void ad_deflect_die7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_die7, 2);
+	const FnFrame frame (fnum::ad_deflect_die7);
 	// void() ad_deflect_die7=[ $death7, ad_deflect_die8] {};
 	QCPP_STATE(57.0f, G->ad_deflect_die8);
 }
@@ -2040,7 +2040,7 @@ void ad_deflect_die7 ()
 void ad_deflect_die8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_die8, 2);
+	const FnFrame frame (fnum::ad_deflect_die8);
 	// void() ad_deflect_die8=[ $death8, ad_deflect_die9] {};
 	QCPP_STATE(58.0f, G->ad_deflect_die9);
 }
@@ -2049,7 +2049,7 @@ void ad_deflect_die8 ()
 void ad_deflect_die9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_die9, 3);
+	const FnFrame frame (fnum::ad_deflect_die9);
 	// void() ad_deflect_die9=[ $death9, ad_deflect_die10] {ad_ai_forward(3);};
 	QCPP_STATE(59.0f, G->ad_deflect_die10);
 	F(OFS_PARM0) = 3.0f;
@@ -2060,7 +2060,7 @@ void ad_deflect_die9 ()
 void ad_deflect_die10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_die10, 3);
+	const FnFrame frame (fnum::ad_deflect_die10);
 	// void() ad_deflect_die10=[ $death10, ad_deflect_die11] {ad_ai_forward(5);};
 	QCPP_STATE(60.0f, G->ad_deflect_die11);
 	F(OFS_PARM0) = 5.0f;
@@ -2071,7 +2071,7 @@ void ad_deflect_die10 ()
 void ad_deflect_die11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_die11, 3);
+	const FnFrame frame (fnum::ad_deflect_die11);
 	// void() ad_deflect_die11=[ $death11, ad_deflect_die12] {ad_ai_forward(5);};
 	QCPP_STATE(61.0f, G->ad_deflect_die12);
 	F(OFS_PARM0) = 5.0f;
@@ -2082,7 +2082,7 @@ void ad_deflect_die11 ()
 void ad_deflect_die12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_die12, 3);
+	const FnFrame frame (fnum::ad_deflect_die12);
 	// void() ad_deflect_die12=[ $death12, ad_deflect_die13] {ad_ai_forward(5);};
 	QCPP_STATE(62.0f, G->ad_deflect_die13);
 	F(OFS_PARM0) = 5.0f;
@@ -2093,7 +2093,7 @@ void ad_deflect_die12 ()
 void ad_deflect_die13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_die13, 2);
+	const FnFrame frame (fnum::ad_deflect_die13);
 	// void() ad_deflect_die13=[ $death13, ad_deflect_die14] {ad_monster_death_postcheck();};
 	QCPP_STATE(63.0f, G->ad_deflect_die14);
 	QCPP_CALL(554309, 0, qct::ad_monster_death_postcheck);
@@ -2103,7 +2103,7 @@ void ad_deflect_die13 ()
 void ad_deflect_die14 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_die14, 2);
+	const FnFrame frame (fnum::ad_deflect_die14);
 	// void() ad_deflect_die14=[ $death14, ad_deflect_die14] {ad_monster_deadbody_check();};
 	QCPP_STATE(64.0f, G->ad_deflect_die14);
 	QCPP_CALL(554312, 0, qct::ad_monster_deadbody_check);
@@ -2113,7 +2113,7 @@ void ad_deflect_die14 ()
 void ad_deflect_fdie1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_fdie1, 2);
+	const FnFrame frame (fnum::ad_deflect_fdie1);
 	// void() ad_deflect_fdie1=[ $fdeath1, ad_deflect_fdie2] {};
 	QCPP_STATE(65.0f, G->ad_deflect_fdie2);
 }
@@ -2122,7 +2122,7 @@ void ad_deflect_fdie1 ()
 void ad_deflect_fdie2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_fdie2, 2);
+	const FnFrame frame (fnum::ad_deflect_fdie2);
 	// void() ad_deflect_fdie2=[ $fdeath2, ad_deflect_fdie3] {ad_monster_check_gib();};
 	QCPP_STATE(66.0f, G->ad_deflect_fdie3);
 	QCPP_CALL(554317, 0, qct::ad_monster_check_gib);
@@ -2132,7 +2132,7 @@ void ad_deflect_fdie2 ()
 void ad_deflect_fdie3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_fdie3, 2);
+	const FnFrame frame (fnum::ad_deflect_fdie3);
 	// void() ad_deflect_fdie3=[ $fdeath3, ad_deflect_fdie4] {ad_monster_check_gib();
 	QCPP_STATE(67.0f, G->ad_deflect_fdie4);
 	qc::ad_monster_check_gib();
@@ -2148,7 +2148,7 @@ void ad_deflect_fdie3 ()
 void ad_deflect_fdie4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_fdie4, 2);
+	const FnFrame frame (fnum::ad_deflect_fdie4);
 	// void() ad_deflect_fdie4=[ $fdeath4, ad_deflect_fdie5] {};
 	QCPP_STATE(68.0f, G->ad_deflect_fdie5);
 }
@@ -2157,7 +2157,7 @@ void ad_deflect_fdie4 ()
 void ad_deflect_fdie5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_fdie5, 2);
+	const FnFrame frame (fnum::ad_deflect_fdie5);
 	// void() ad_deflect_fdie5=[ $fdeath5, ad_deflect_fdie6] {};
 	QCPP_STATE(69.0f, G->ad_deflect_fdie6);
 }
@@ -2166,7 +2166,7 @@ void ad_deflect_fdie5 ()
 void ad_deflect_fdie6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_fdie6, 2);
+	const FnFrame frame (fnum::ad_deflect_fdie6);
 	// void() ad_deflect_fdie6=[ $fdeath6, ad_deflect_fdie7] {};
 	QCPP_STATE(70.0f, G->ad_deflect_fdie7);
 }
@@ -2175,7 +2175,7 @@ void ad_deflect_fdie6 ()
 void ad_deflect_fdie7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_fdie7, 2);
+	const FnFrame frame (fnum::ad_deflect_fdie7);
 	// void() ad_deflect_fdie7=[ $fdeath7, ad_deflect_fdie8] {};
 	QCPP_STATE(71.0f, G->ad_deflect_fdie8);
 }
@@ -2184,7 +2184,7 @@ void ad_deflect_fdie7 ()
 void ad_deflect_fdie8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_fdie8, 2);
+	const FnFrame frame (fnum::ad_deflect_fdie8);
 	// void() ad_deflect_fdie8=[ $fdeath8, ad_deflect_fdie9] {};
 	QCPP_STATE(72.0f, G->ad_deflect_fdie9);
 }
@@ -2193,7 +2193,7 @@ void ad_deflect_fdie8 ()
 void ad_deflect_fdie9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_fdie9, 2);
+	const FnFrame frame (fnum::ad_deflect_fdie9);
 	// void() ad_deflect_fdie9=[ $fdeath9, ad_deflect_fdie10] {};
 	QCPP_STATE(73.0f, G->ad_deflect_fdie10);
 }
@@ -2202,7 +2202,7 @@ void ad_deflect_fdie9 ()
 void ad_deflect_fdie10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_fdie10, 2);
+	const FnFrame frame (fnum::ad_deflect_fdie10);
 	// void() ad_deflect_fdie10=[ $fdeath10, ad_deflect_fdie11] {ad_monster_death_postcheck();};
 	QCPP_STATE(74.0f, G->ad_deflect_fdie11);
 	QCPP_CALL(554340, 0, qct::ad_monster_death_postcheck);
@@ -2212,7 +2212,7 @@ void ad_deflect_fdie10 ()
 void ad_deflect_fdie11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_fdie11, 2);
+	const FnFrame frame (fnum::ad_deflect_fdie11);
 	// void() ad_deflect_fdie11=[ $fdeath11, ad_deflect_fdie11] {ad_monster_deadbody_check();};
 	QCPP_STATE(75.0f, G->ad_deflect_fdie11);
 	QCPP_CALL(554343, 0, qct::ad_monster_deadbody_check);
@@ -2222,7 +2222,7 @@ void ad_deflect_fdie11 ()
 void ad_deflect_die ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_die, 1);
+	const FnFrame frame (fnum::ad_deflect_die);
 	float t0;
 	// ad_monster_death_precheck();
 	qc::ad_monster_death_precheck();
@@ -2254,7 +2254,7 @@ void ad_deflect_die ()
 void ad_monster_deflector ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_deflector, 1);
+	const FnFrame frame (fnum::ad_monster_deflector);
 	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;

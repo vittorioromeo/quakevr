@@ -76,7 +76,7 @@ typedef struct edict_s
 	showbboxflags_t		showbboxflags;		/* highlighted entity link types */
 
 	float		freetime;		/* sv.time when the object was freed */
-	double		thinkcost;		/* QVR: QC statements its thinks ran (SV_RunThink; QC thinkcost: the armed grunts' census) */
+	double		thinkcount;		/* QVR: its thinks run (SV_RunThink; the game's thinkcount: the armed grunts' census) */
 	unsigned char	thinkdefer;	/* QVR: server frames its due think has waited (vr_think_spread: VR_ThinkSpreadDefer) */
 	entvars_t	v;			/* C exported fields from progs */
 
@@ -226,7 +226,6 @@ typedef struct qcvm_s
 
 	builtin_t		builtins[MAX_BUILTINS];
 	int				numbuiltins;
-	double			instr_total;	// QVR: QC statements run in all (each outermost or nested run's, PR_ExecuteProgram)
 
 	int				argc;
 
@@ -299,10 +298,9 @@ typedef struct qcvm_s
 	int			fieldwatch_n;
 	int			watchpending;
 
-	// QVR: the C++ QuakeC's statement count in the running outermost call (vr/vr_qccpp.cpp: the
-	// interpreter's profile), and its slow path (a profiler on: vr_qcprofile, vr_profile_detail 2, Tracy), latched at
-	// each outermost call: its entries, exits and builtin calls then go through the interpreter's hooks
-	int			qcpp_prof, qcpp_slow;
+	// QVR: the game code's loop iterations in the running outermost or nested run (game_rt.h's QCPP_LOOP: the
+	// runaway check, vr/vr_qccpp.cpp VR_QCCpp_Run)
+	int			qcpp_iters;
 } qcvm_t;
 
 // the save being written (savedata.h: its SDL_atomic_t keeps SDL out of progs.h's includers; includes-4)
@@ -339,9 +337,6 @@ void PR_MarkZonedString (size_t id); // QVR: flags known string id as Z_Malloc'd
 extern char pr_save_error[128]; // QVR: the first reason a save stopped (pr_edict.c; Host_IsSaving prints it)
 int PR_AllocString (int bufferlength, char **ptr);
 
-void PR_Profile_f (void);
-void PR_ProfileQC_f (void); // QVR: per-function QuakeC time
-extern cvar_t vr_qcprofile;
 
 edict_t *ED_Alloc (void);
 void ED_Free (edict_t *ed);

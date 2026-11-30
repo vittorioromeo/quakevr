@@ -50,7 +50,7 @@ namespace qc
 // vr_disarmhull_test.qc:39
 float VR_DHT_Wid (float w)
 {
-	const FnFrame frame (fnum::VR_DHT_Wid, 2);
+	const FnFrame frame (fnum::VR_DHT_Wid);
 	// if(w == 0) { return WID_AXE; }
 	if (w == 0.0f)
 	{
@@ -89,7 +89,7 @@ float VR_DHT_Wid (float w)
 int VR_DHT_WName (float w)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DHT_WName, 2);
+	const FnFrame frame (fnum::VR_DHT_WName);
 	// if(w == 0) { return "axe"; }
 	if (w == 0.0f)
 	{
@@ -128,7 +128,7 @@ int VR_DHT_WName (float w)
 float VR_DHT_Shot (int g_, int p, glm::vec3 a, glm::vec3 b)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DHT_Shot, 8);
+	const FnFrame frame (fnum::VR_DHT_Shot);
 	// vr_ags_mp = world;
 	G->vr_ags_mp = G->world;
 	// vr_ags_ms = 2;
@@ -147,7 +147,7 @@ float VR_DHT_Shot (int g_, int p, glm::vec3 a, glm::vec3 b)
 float VR_DHT_Blow (int g_, int p, glm::vec3 at)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DHT_Blow, 6);
+	const FnFrame frame (fnum::VR_DHT_Blow);
 	int t1 = I(87717); // (read before written on a path: the VM's slot)
 	int pl, t0;
 	// entity pl = vr_agt_player;
@@ -175,7 +175,7 @@ float VR_DHT_Blow (int g_, int p, glm::vec3 at)
 // vr_disarmhull_test.qc:87
 float VR_DHT_Gap (int p, glm::vec3 c, glm::vec3 u, glm::vec3 w, float s)
 {
-	QCPP_ENTERF(21277, 14);
+	QCPP_ENTERF(21277);
 	glm::vec3 v, v0;
 	// vector v = disarmhull(p, 0, c + u * s - w * 30, c + u * s + w * 30, 0);
 	v0 = (c + (u * s)) - (w * 30.0f);
@@ -188,7 +188,7 @@ float VR_DHT_Gap (int p, glm::vec3 c, glm::vec3 u, glm::vec3 w, float s)
 void VR_DHT_Measure (int g_, int p, float side, int wn)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DHT_Measure, 6);
+	const FnFrame frame (fnum::VR_DHT_Measure);
 	float ang, s, g2, k, through, part, off, ternary, ternary_77556, gk, kept, gf, dis, t0, t1, t17;
 	glm::vec3 m, mh, up, ax, ext, ld, ga, gb, gl, c, to, u, w, gc, f, side_77557, at, v0;
 	// vector m = disarmhull(p, 10, '0 0 0', '0 0 0', 0);
@@ -259,7 +259,7 @@ void VR_DHT_Measure (int g_, int p, float side, int wn)
 	k = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(k < 4.0f)) break;
 		// s = s - (g2 - 2);
 		s = s - (g2 - 2.0f);
@@ -318,7 +318,7 @@ void VR_DHT_Measure (int g_, int p, float side, int wn)
 	k = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(k < 4.0f)) break;
 		// at = at + side * (3 - gk);
 		at = at + (side_77557 * (3.0f - gk));
@@ -352,7 +352,7 @@ void VR_DHT_Measure (int g_, int p, float side, int wn)
 void VR_DHT_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DHT_Frame, 10);
+	const FnFrame frame (fnum::VR_DHT_Frame);
 	float t, dual, ternary, ternary_77504, ternary_77505, ternary_77517, ternary_77519, ternary_77520, t0, t7;
 	int pl, g_, p, ternary_77507, wn, ternary_77509, ternary_77510, ternary_77518, hp, t6;
 	glm::vec3 o, ternary_77514, r, ternary_77525, gr, sq, gs, v0;

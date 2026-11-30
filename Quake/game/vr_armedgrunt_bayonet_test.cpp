@@ -68,7 +68,7 @@ namespace qc
 // vr_armedgrunt_bayonet_test.qc:36
 float VR_AGBY_ShotAt (float i)
 {
-	const FnFrame frame (fnum::VR_AGBY_ShotAt, 2);
+	const FnFrame frame (fnum::VR_AGBY_ShotAt);
 	float ternary, ternary_77501, ternary_77502, ternary_77503, ternary_77504, ternary_77505, ternary_77506;
 	// return i == 0 ? 0 : i == 1 ? 0.16 : i == 2 ? 0.31 : i == 3 ? 0.37 : i == 4 ? 0.42 : i == 5 ? 0.49 : i == 6 ? 0.62 : 0.85;
 	if (i == 0.0f)
@@ -132,7 +132,7 @@ float VR_AGBY_ShotAt (float i)
 void VR_AGBY_Chances (int xVal)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGBY_Chances, 3);
+	const FnFrame frame (fnum::VR_AGBY_Chances);
 	// cvar_set("vr_agrunt_bayonet_chance_easy", xVal);
 	QBUILTIN(qb::cvar_set, QSTR(51232, "vr_agrunt_bayonet_chance_easy"), xVal);
 	// cvar_set("vr_agrunt_bayonet_chance_normal", xVal);
@@ -148,7 +148,7 @@ void VR_AGBY_Chances (int xVal)
 void VR_AGBY_ChancesBack ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGBY_ChancesBack, 2);
+	const FnFrame frame (fnum::VR_AGBY_ChancesBack);
 	// cvar_set("vr_agrunt_bayonet_chance_easy", ftos(vr_agby_keep1));
 	F(OFS_PARM0) = G->vr_agby_keep1;
 	QCPP_BUILTIN(714627, 1, 23); // ftos
@@ -180,7 +180,7 @@ void VR_AGBY_ChancesBack ()
 int VR_AGBY_Spawn (float wid, float dist, int xChance)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGBY_Spawn, 2);
+	const FnFrame frame (fnum::VR_AGBY_Spawn);
 	int g_;
 	// vr_agby_keep1 = cvar_hget(cvarh_vr_agrunt_bayonet_chance_easy);
 	G->vr_agby_keep1 = qbi::cvar_hget(G->cvarh_vr_agrunt_bayonet_chance_easy);
@@ -204,7 +204,7 @@ int VR_AGBY_Spawn (float wid, float dist, int xChance)
 float VR_AGBY_Has (int g_)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGBY_Has, 3);
+	const FnFrame frame (fnum::VR_AGBY_Has);
 	int t1 = I(87690); // (read before written on a path: the VM's slot)
 	int t0;
 	// float(entity g) VR_AGBY_Has = { return g && g.vr_ag_prop && VR_Attach_Of(g.vr_ag_prop.weaponinst) == VR_ATT_BAYONET; };
@@ -221,7 +221,7 @@ float VR_AGBY_Has (int g_)
 void VR_AGBY_End ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGBY_End, 2);
+	const FnFrame frame (fnum::VR_AGBY_End);
 	// localcmd("-grabmain\n-graboff\nvr_test_handcontact 1 0\n");
 	I(OFS_PARM0) = QSTR(72880, "-grabmain\n-graboff\nvr_test_handcontact 1 0\n");
 	QCPP_BUILTIN(714677, 1, 39); // localcmd
@@ -236,7 +236,7 @@ void VR_AGBY_End ()
 void VR_AGBY_To (float xCase)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGBY_To, 4);
+	const FnFrame frame (fnum::VR_AGBY_To);
 	// vr_agby_case = xCase;
 	G->vr_agby_case = xCase;
 	// vr_agby_n = 0;
@@ -250,7 +250,7 @@ void VR_AGBY_To (float xCase)
 void VR_AGBY_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGBY_Frame, 5);
+	const FnFrame frame (fnum::VR_AGBY_Frame);
 	float t1 = F(77513); // (read before written on a path: the VM's slot)
 	float t2 = F(77514); // (read before written on a path: the VM's slot)
 	float t4 = F(77516); // (read before written on a path: the VM's slot)
@@ -500,7 +500,7 @@ void VR_AGBY_Frame ()
 		// while(w && w.weaponinst != vr_agby_rec)
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (w)
 			{
 				t0 = E(w)->weaponinst != G->vr_agby_rec;
@@ -687,7 +687,7 @@ void VR_AGBY_Frame ()
 void VR_AGBY_SpawnOne ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGBY_SpawnOne, 1);
+	const FnFrame frame (fnum::VR_AGBY_SpawnOne);
 	// VR_AGPT_Clear();
 	QCPP_CALL(715144, 0, qct::VR_AGPT_Clear);
 	// vr_agt_grunt = VR_AGBY_Spawn(WID_SHOTGUN, 160, "1");
@@ -719,7 +719,7 @@ void VR_AGBY_SpawnOne ()
 void VR_AGBY_StripFrame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGBY_StripFrame, 4);
+	const FnFrame frame (fnum::VR_AGBY_StripFrame);
 	float t1 = F(87701); // (read before written on a path: the VM's slot)
 	float side, s, t0;
 	int p, g_, t, ternary, os;
@@ -849,7 +849,7 @@ void VR_AGBY_StripFrame ()
 void VR_AGBY_LoopStop ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGBY_LoopStop, 3);
+	const FnFrame frame (fnum::VR_AGBY_LoopStop);
 	// if(vr_agt_grunt && vr_agt_grunt == vr_agby_lg)
 	if (G->vr_agt_grunt.bits () && (G->vr_agt_grunt == G->vr_agby_lg))
 	{
@@ -877,7 +877,7 @@ void VR_AGBY_LoopStop ()
 void VR_AGBY_LoopFrame (float atYou)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGBY_LoopFrame, 6);
+	const FnFrame frame (fnum::VR_AGBY_LoopFrame);
 	float ok, most, t0, t1;
 	int p, g_, ternary, ternary_77503, t, ternary_77505, ternary_77507, os;
 	// entity p = vr_agt_player;

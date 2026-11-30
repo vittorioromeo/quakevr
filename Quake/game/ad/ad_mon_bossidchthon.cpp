@@ -172,7 +172,7 @@ namespace qc
 void ad_idchthon_tracking ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_tracking, 2);
+	const FnFrame frame (fnum::ad_idchthon_tracking);
 	// if (!self.enemy) {
 	if (!E(G->self)->enemy)
 	{
@@ -222,7 +222,7 @@ void ad_idchthon_tracking ()
 void ad_idchthon_idle1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_idle1, 2);
+	const FnFrame frame (fnum::ad_idchthon_idle1);
 	// void() ad_idchthon_idle1 =[ $walk1, ad_idchthon_idle2 ] {ad_idchthon_tracking();};
 	QCPP_STATE(17.0f, G->ad_idchthon_idle2);
 	QCPP_CALL(600473, 0, qct::ad_idchthon_tracking);
@@ -232,7 +232,7 @@ void ad_idchthon_idle1 ()
 void ad_idchthon_idle2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_idle2, 2);
+	const FnFrame frame (fnum::ad_idchthon_idle2);
 	// void() ad_idchthon_idle2 =[ $walk2, ad_idchthon_idle3 ] {};
 	QCPP_STATE(18.0f, G->ad_idchthon_idle3);
 }
@@ -241,7 +241,7 @@ void ad_idchthon_idle2 ()
 void ad_idchthon_idle3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_idle3, 2);
+	const FnFrame frame (fnum::ad_idchthon_idle3);
 	// void() ad_idchthon_idle3 =[ $walk3, ad_idchthon_idle4 ] {};
 	QCPP_STATE(19.0f, G->ad_idchthon_idle4);
 }
@@ -250,7 +250,7 @@ void ad_idchthon_idle3 ()
 void ad_idchthon_idle4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_idle4, 2);
+	const FnFrame frame (fnum::ad_idchthon_idle4);
 	// void() ad_idchthon_idle4 =[ $walk4, ad_idchthon_idle5 ] {};
 	QCPP_STATE(20.0f, G->ad_idchthon_idle5);
 }
@@ -259,7 +259,7 @@ void ad_idchthon_idle4 ()
 void ad_idchthon_idle5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_idle5, 2);
+	const FnFrame frame (fnum::ad_idchthon_idle5);
 	// void() ad_idchthon_idle5 =[ $walk5, ad_idchthon_idle6 ] {};
 	QCPP_STATE(21.0f, G->ad_idchthon_idle6);
 }
@@ -268,7 +268,7 @@ void ad_idchthon_idle5 ()
 void ad_idchthon_idle6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_idle6, 2);
+	const FnFrame frame (fnum::ad_idchthon_idle6);
 	// void() ad_idchthon_idle6 =[ $walk6, ad_idchthon_idle7 ] {};
 	QCPP_STATE(22.0f, G->ad_idchthon_idle7);
 }
@@ -277,7 +277,7 @@ void ad_idchthon_idle6 ()
 void ad_idchthon_idle7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_idle7, 2);
+	const FnFrame frame (fnum::ad_idchthon_idle7);
 	// void() ad_idchthon_idle7 =[ $walk7, ad_idchthon_idle8 ] {};
 	QCPP_STATE(23.0f, G->ad_idchthon_idle8);
 }
@@ -286,7 +286,7 @@ void ad_idchthon_idle7 ()
 void ad_idchthon_idle8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_idle8, 2);
+	const FnFrame frame (fnum::ad_idchthon_idle8);
 	// void() ad_idchthon_idle8 =[ $walk8, ad_idchthon_idle9 ] {};
 	QCPP_STATE(24.0f, G->ad_idchthon_idle9);
 }
@@ -295,7 +295,7 @@ void ad_idchthon_idle8 ()
 void ad_idchthon_idle9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_idle9, 2);
+	const FnFrame frame (fnum::ad_idchthon_idle9);
 	// void() ad_idchthon_idle9 =[ $walk9, ad_idchthon_idle10 ] {};
 	QCPP_STATE(25.0f, G->ad_idchthon_idle10);
 }
@@ -304,7 +304,7 @@ void ad_idchthon_idle9 ()
 void ad_idchthon_idle10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_idle10, 2);
+	const FnFrame frame (fnum::ad_idchthon_idle10);
 	// void() ad_idchthon_idle10 =[ $walk10, ad_idchthon_idle11 ] {ad_idchthon_tracking();};
 	QCPP_STATE(26.0f, G->ad_idchthon_idle11);
 	QCPP_CALL(600492, 0, qct::ad_idchthon_tracking);
@@ -314,7 +314,7 @@ void ad_idchthon_idle10 ()
 void ad_idchthon_idle11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_idle11, 2);
+	const FnFrame frame (fnum::ad_idchthon_idle11);
 	// void() ad_idchthon_idle11 =[ $walk11, ad_idchthon_idle12 ] {};
 	QCPP_STATE(27.0f, G->ad_idchthon_idle12);
 }
@@ -323,7 +323,7 @@ void ad_idchthon_idle11 ()
 void ad_idchthon_idle12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_idle12, 2);
+	const FnFrame frame (fnum::ad_idchthon_idle12);
 	// void() ad_idchthon_idle12 =[ $walk12, ad_idchthon_idle13 ] {};
 	QCPP_STATE(28.0f, G->ad_idchthon_idle13);
 }
@@ -332,7 +332,7 @@ void ad_idchthon_idle12 ()
 void ad_idchthon_idle13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_idle13, 2);
+	const FnFrame frame (fnum::ad_idchthon_idle13);
 	// void() ad_idchthon_idle13 =[ $walk13, ad_idchthon_idle14 ] {};
 	QCPP_STATE(29.0f, G->ad_idchthon_idle14);
 }
@@ -341,7 +341,7 @@ void ad_idchthon_idle13 ()
 void ad_idchthon_idle14 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_idle14, 2);
+	const FnFrame frame (fnum::ad_idchthon_idle14);
 	// void() ad_idchthon_idle14 =[ $walk14, ad_idchthon_idle15 ] {};
 	QCPP_STATE(30.0f, G->ad_idchthon_idle15);
 }
@@ -350,7 +350,7 @@ void ad_idchthon_idle14 ()
 void ad_idchthon_idle15 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_idle15, 2);
+	const FnFrame frame (fnum::ad_idchthon_idle15);
 	// void() ad_idchthon_idle15 =[ $walk15, ad_idchthon_idle16 ] {};
 	QCPP_STATE(31.0f, G->ad_idchthon_idle16);
 }
@@ -359,7 +359,7 @@ void ad_idchthon_idle15 ()
 void ad_idchthon_idle16 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_idle16, 2);
+	const FnFrame frame (fnum::ad_idchthon_idle16);
 	// void() ad_idchthon_idle16 =[ $walk16, ad_idchthon_idle17 ] {};
 	QCPP_STATE(32.0f, G->ad_idchthon_idle17);
 }
@@ -368,7 +368,7 @@ void ad_idchthon_idle16 ()
 void ad_idchthon_idle17 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_idle17, 2);
+	const FnFrame frame (fnum::ad_idchthon_idle17);
 	// void() ad_idchthon_idle17 =[ $walk17, ad_idchthon_idle18 ] {};
 	QCPP_STATE(33.0f, G->ad_idchthon_idle18);
 }
@@ -377,7 +377,7 @@ void ad_idchthon_idle17 ()
 void ad_idchthon_idle18 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_idle18, 2);
+	const FnFrame frame (fnum::ad_idchthon_idle18);
 	// void() ad_idchthon_idle18 =[ $walk18, ad_idchthon_idle19 ] {};
 	QCPP_STATE(34.0f, G->ad_idchthon_idle19);
 }
@@ -386,7 +386,7 @@ void ad_idchthon_idle18 ()
 void ad_idchthon_idle19 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_idle19, 2);
+	const FnFrame frame (fnum::ad_idchthon_idle19);
 	// void() ad_idchthon_idle19 =[ $walk19, ad_idchthon_idle20 ] {};
 	QCPP_STATE(35.0f, G->ad_idchthon_idle20);
 }
@@ -395,7 +395,7 @@ void ad_idchthon_idle19 ()
 void ad_idchthon_idle20 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_idle20, 2);
+	const FnFrame frame (fnum::ad_idchthon_idle20);
 	// void() ad_idchthon_idle20 =[ $walk20, ad_idchthon_idle21 ] {};
 	QCPP_STATE(36.0f, G->ad_idchthon_idle21);
 }
@@ -404,7 +404,7 @@ void ad_idchthon_idle20 ()
 void ad_idchthon_idle21 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_idle21, 2);
+	const FnFrame frame (fnum::ad_idchthon_idle21);
 	// void() ad_idchthon_idle21 =[ $walk21, ad_idchthon_idle22 ] {ad_idchthon_tracking();};
 	QCPP_STATE(37.0f, G->ad_idchthon_idle22);
 	QCPP_CALL(600515, 0, qct::ad_idchthon_tracking);
@@ -414,7 +414,7 @@ void ad_idchthon_idle21 ()
 void ad_idchthon_idle22 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_idle22, 2);
+	const FnFrame frame (fnum::ad_idchthon_idle22);
 	// void() ad_idchthon_idle22 =[ $walk22, ad_idchthon_idle23 ] {};
 	QCPP_STATE(38.0f, G->ad_idchthon_idle23);
 }
@@ -423,7 +423,7 @@ void ad_idchthon_idle22 ()
 void ad_idchthon_idle23 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_idle23, 2);
+	const FnFrame frame (fnum::ad_idchthon_idle23);
 	// void() ad_idchthon_idle23 =[ $walk23, ad_idchthon_idle24 ] {};
 	QCPP_STATE(39.0f, G->ad_idchthon_idle24);
 }
@@ -432,7 +432,7 @@ void ad_idchthon_idle23 ()
 void ad_idchthon_idle24 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_idle24, 2);
+	const FnFrame frame (fnum::ad_idchthon_idle24);
 	// void() ad_idchthon_idle24 =[ $walk24, ad_idchthon_idle25 ] {};
 	QCPP_STATE(40.0f, G->ad_idchthon_idle25);
 }
@@ -441,7 +441,7 @@ void ad_idchthon_idle24 ()
 void ad_idchthon_idle25 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_idle25, 2);
+	const FnFrame frame (fnum::ad_idchthon_idle25);
 	// void() ad_idchthon_idle25 =[ $walk25, ad_idchthon_idle26 ] {};
 	QCPP_STATE(41.0f, G->ad_idchthon_idle26);
 }
@@ -450,7 +450,7 @@ void ad_idchthon_idle25 ()
 void ad_idchthon_idle26 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_idle26, 2);
+	const FnFrame frame (fnum::ad_idchthon_idle26);
 	// void() ad_idchthon_idle26 =[ $walk26, ad_idchthon_idle27 ] {};
 	QCPP_STATE(42.0f, G->ad_idchthon_idle27);
 }
@@ -459,7 +459,7 @@ void ad_idchthon_idle26 ()
 void ad_idchthon_idle27 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_idle27, 2);
+	const FnFrame frame (fnum::ad_idchthon_idle27);
 	// void() ad_idchthon_idle27 =[ $walk27, ad_idchthon_idle28 ] {};
 	QCPP_STATE(43.0f, G->ad_idchthon_idle28);
 }
@@ -468,7 +468,7 @@ void ad_idchthon_idle27 ()
 void ad_idchthon_idle28 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_idle28, 2);
+	const FnFrame frame (fnum::ad_idchthon_idle28);
 	// void() ad_idchthon_idle28 =[ $walk28, ad_idchthon_idle29 ] {};
 	QCPP_STATE(44.0f, G->ad_idchthon_idle29);
 }
@@ -477,7 +477,7 @@ void ad_idchthon_idle28 ()
 void ad_idchthon_idle29 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_idle29, 2);
+	const FnFrame frame (fnum::ad_idchthon_idle29);
 	// void() ad_idchthon_idle29 =[ $walk29, ad_idchthon_idle30 ] {};
 	QCPP_STATE(45.0f, G->ad_idchthon_idle30);
 }
@@ -486,7 +486,7 @@ void ad_idchthon_idle29 ()
 void ad_idchthon_idle30 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_idle30, 2);
+	const FnFrame frame (fnum::ad_idchthon_idle30);
 	// void() ad_idchthon_idle30 =[ $walk30, ad_idchthon_idle31 ] {};
 	QCPP_STATE(46.0f, G->ad_idchthon_idle31);
 }
@@ -495,7 +495,7 @@ void ad_idchthon_idle30 ()
 void ad_idchthon_idle31 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_idle31, 2);
+	const FnFrame frame (fnum::ad_idchthon_idle31);
 	// void() ad_idchthon_idle31 =[ $walk31, ad_idchthon_idle1 ] {ad_idchthon_tracking();};
 	QCPP_STATE(47.0f, G->ad_idchthon_idle1);
 	QCPP_CALL(600536, 0, qct::ad_idchthon_tracking);
@@ -505,7 +505,7 @@ void ad_idchthon_idle31 ()
 void ad_idchthon_missile (glm::vec3 ad_orgofs)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_missile, 3);
+	const FnFrame frame (fnum::ad_idchthon_missile);
 	float ad_projlen;
 	int t2 = I(86474); // (read before written on a path: the VM's slot)
 	int t1;
@@ -568,7 +568,7 @@ void ad_idchthon_missile (glm::vec3 ad_orgofs)
 void ad_idchthon_face ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_face, 2);
+	const FnFrame frame (fnum::ad_idchthon_face);
 	const Ent self = game::self ();
 	// if (!self.enemy) {
 	if (!self->enemy)
@@ -619,7 +619,7 @@ void ad_idchthon_face ()
 void ad_idchthon_missile1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_missile1, 2);
+	const FnFrame frame (fnum::ad_idchthon_missile1);
 	// void() ad_idchthon_missile1 =[ $attack1, ad_idchthon_missile2 ] {ad_idchthon_face();};
 	QCPP_STATE(57.0f, G->ad_idchthon_missile2);
 	QCPP_CALL(600658, 0, qct::ad_idchthon_face);
@@ -629,7 +629,7 @@ void ad_idchthon_missile1 ()
 void ad_idchthon_missile2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_missile2, 2);
+	const FnFrame frame (fnum::ad_idchthon_missile2);
 	// void() ad_idchthon_missile2 =[ $attack2, ad_idchthon_missile3 ] {ad_idchthon_face();};
 	QCPP_STATE(58.0f, G->ad_idchthon_missile3);
 	QCPP_CALL(600661, 0, qct::ad_idchthon_face);
@@ -639,7 +639,7 @@ void ad_idchthon_missile2 ()
 void ad_idchthon_missile3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_missile3, 2);
+	const FnFrame frame (fnum::ad_idchthon_missile3);
 	// void() ad_idchthon_missile3 =[ $attack3, ad_idchthon_missile4 ] {ad_idchthon_face();};
 	QCPP_STATE(59.0f, G->ad_idchthon_missile4);
 	QCPP_CALL(600664, 0, qct::ad_idchthon_face);
@@ -649,7 +649,7 @@ void ad_idchthon_missile3 ()
 void ad_idchthon_missile4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_missile4, 2);
+	const FnFrame frame (fnum::ad_idchthon_missile4);
 	// void() ad_idchthon_missile4 =[ $attack4, ad_idchthon_missile5 ] {ad_idchthon_face();};
 	QCPP_STATE(60.0f, G->ad_idchthon_missile5);
 	QCPP_CALL(600667, 0, qct::ad_idchthon_face);
@@ -659,7 +659,7 @@ void ad_idchthon_missile4 ()
 void ad_idchthon_missile5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_missile5, 2);
+	const FnFrame frame (fnum::ad_idchthon_missile5);
 	// void() ad_idchthon_missile5 =[ $attack5, ad_idchthon_missile6 ] {ad_idchthon_face();};
 	QCPP_STATE(61.0f, G->ad_idchthon_missile6);
 	QCPP_CALL(600670, 0, qct::ad_idchthon_face);
@@ -669,7 +669,7 @@ void ad_idchthon_missile5 ()
 void ad_idchthon_missile6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_missile6, 2);
+	const FnFrame frame (fnum::ad_idchthon_missile6);
 	// void() ad_idchthon_missile6 =[ $attack6, ad_idchthon_missile7 ] {ad_idchthon_face();};
 	QCPP_STATE(62.0f, G->ad_idchthon_missile7);
 	QCPP_CALL(600673, 0, qct::ad_idchthon_face);
@@ -679,7 +679,7 @@ void ad_idchthon_missile6 ()
 void ad_idchthon_missile7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_missile7, 2);
+	const FnFrame frame (fnum::ad_idchthon_missile7);
 	// void() ad_idchthon_missile7 =[ $attack7, ad_idchthon_missile8 ] {ad_idchthon_face();};
 	QCPP_STATE(63.0f, G->ad_idchthon_missile8);
 	QCPP_CALL(600676, 0, qct::ad_idchthon_face);
@@ -689,7 +689,7 @@ void ad_idchthon_missile7 ()
 void ad_idchthon_missile8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_missile8, 2);
+	const FnFrame frame (fnum::ad_idchthon_missile8);
 	// void() ad_idchthon_missile8 =[ $attack8, ad_idchthon_missile9 ] {ad_idchthon_face();};
 	QCPP_STATE(64.0f, G->ad_idchthon_missile9);
 	QCPP_CALL(600679, 0, qct::ad_idchthon_face);
@@ -699,7 +699,7 @@ void ad_idchthon_missile8 ()
 void ad_idchthon_missile9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_missile9, 3);
+	const FnFrame frame (fnum::ad_idchthon_missile9);
 	// void() ad_idchthon_missile9 =[ $attack9, ad_idchthon_missile10 ] {ad_idchthon_missile('100 100 200');};
 	QCPP_STATE(65.0f, G->ad_idchthon_missile10);
 	QSETV(OFS_PARM0, glm::vec3(100.0f, 100.0f, 200.0f));
@@ -710,7 +710,7 @@ void ad_idchthon_missile9 ()
 void ad_idchthon_missile10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_missile10, 2);
+	const FnFrame frame (fnum::ad_idchthon_missile10);
 	// void() ad_idchthon_missile10 =[ $attack10, ad_idchthon_missile11 ] {ad_idchthon_face();};
 	QCPP_STATE(66.0f, G->ad_idchthon_missile11);
 	QCPP_CALL(600686, 0, qct::ad_idchthon_face);
@@ -720,7 +720,7 @@ void ad_idchthon_missile10 ()
 void ad_idchthon_missile11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_missile11, 2);
+	const FnFrame frame (fnum::ad_idchthon_missile11);
 	// void() ad_idchthon_missile11 =[ $attack11, ad_idchthon_missile12 ] {ad_idchthon_face();};
 	QCPP_STATE(67.0f, G->ad_idchthon_missile12);
 	QCPP_CALL(600689, 0, qct::ad_idchthon_face);
@@ -730,7 +730,7 @@ void ad_idchthon_missile11 ()
 void ad_idchthon_missile12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_missile12, 2);
+	const FnFrame frame (fnum::ad_idchthon_missile12);
 	// void() ad_idchthon_missile12 =[ $attack12, ad_idchthon_missile13 ] {ad_idchthon_face();};
 	QCPP_STATE(68.0f, G->ad_idchthon_missile13);
 	QCPP_CALL(600692, 0, qct::ad_idchthon_face);
@@ -740,7 +740,7 @@ void ad_idchthon_missile12 ()
 void ad_idchthon_missile13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_missile13, 2);
+	const FnFrame frame (fnum::ad_idchthon_missile13);
 	// void() ad_idchthon_missile13 =[ $attack13, ad_idchthon_missile14 ] {ad_idchthon_face();};
 	QCPP_STATE(69.0f, G->ad_idchthon_missile14);
 	QCPP_CALL(600695, 0, qct::ad_idchthon_face);
@@ -750,7 +750,7 @@ void ad_idchthon_missile13 ()
 void ad_idchthon_missile14 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_missile14, 2);
+	const FnFrame frame (fnum::ad_idchthon_missile14);
 	// void() ad_idchthon_missile14 =[ $attack14, ad_idchthon_missile15 ] {ad_idchthon_face();};
 	QCPP_STATE(70.0f, G->ad_idchthon_missile15);
 	QCPP_CALL(600698, 0, qct::ad_idchthon_face);
@@ -760,7 +760,7 @@ void ad_idchthon_missile14 ()
 void ad_idchthon_missile15 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_missile15, 2);
+	const FnFrame frame (fnum::ad_idchthon_missile15);
 	// void() ad_idchthon_missile15 =[ $attack15, ad_idchthon_missile16 ] {ad_idchthon_face();};
 	QCPP_STATE(71.0f, G->ad_idchthon_missile16);
 	QCPP_CALL(600701, 0, qct::ad_idchthon_face);
@@ -770,7 +770,7 @@ void ad_idchthon_missile15 ()
 void ad_idchthon_missile16 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_missile16, 2);
+	const FnFrame frame (fnum::ad_idchthon_missile16);
 	// void() ad_idchthon_missile16 =[ $attack16, ad_idchthon_missile17 ] {ad_idchthon_face();};
 	QCPP_STATE(72.0f, G->ad_idchthon_missile17);
 	QCPP_CALL(600704, 0, qct::ad_idchthon_face);
@@ -780,7 +780,7 @@ void ad_idchthon_missile16 ()
 void ad_idchthon_missile17 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_missile17, 2);
+	const FnFrame frame (fnum::ad_idchthon_missile17);
 	// void() ad_idchthon_missile17 =[ $attack17, ad_idchthon_missile18 ] {ad_idchthon_face();};
 	QCPP_STATE(73.0f, G->ad_idchthon_missile18);
 	QCPP_CALL(600707, 0, qct::ad_idchthon_face);
@@ -790,7 +790,7 @@ void ad_idchthon_missile17 ()
 void ad_idchthon_missile18 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_missile18, 2);
+	const FnFrame frame (fnum::ad_idchthon_missile18);
 	// void() ad_idchthon_missile18 =[ $attack18, ad_idchthon_missile19 ] {ad_idchthon_face();};
 	QCPP_STATE(74.0f, G->ad_idchthon_missile19);
 	QCPP_CALL(600710, 0, qct::ad_idchthon_face);
@@ -800,7 +800,7 @@ void ad_idchthon_missile18 ()
 void ad_idchthon_missile19 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_missile19, 2);
+	const FnFrame frame (fnum::ad_idchthon_missile19);
 	// void() ad_idchthon_missile19 =[ $attack19, ad_idchthon_missile20 ] {ad_idchthon_face();};
 	QCPP_STATE(75.0f, G->ad_idchthon_missile20);
 	QCPP_CALL(600713, 0, qct::ad_idchthon_face);
@@ -810,7 +810,7 @@ void ad_idchthon_missile19 ()
 void ad_idchthon_missile20 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_missile20, 3);
+	const FnFrame frame (fnum::ad_idchthon_missile20);
 	// void() ad_idchthon_missile20 =[ $attack20, ad_idchthon_missile21 ] {ad_idchthon_missile('100 -100 200');};
 	QCPP_STATE(76.0f, G->ad_idchthon_missile21);
 	QSETV(OFS_PARM0, glm::vec3(100.0f, -100.0f, 200.0f));
@@ -821,7 +821,7 @@ void ad_idchthon_missile20 ()
 void ad_idchthon_missile21 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_missile21, 2);
+	const FnFrame frame (fnum::ad_idchthon_missile21);
 	// void() ad_idchthon_missile21 =[ $attack21, ad_idchthon_missile22 ] {ad_idchthon_face();};
 	QCPP_STATE(77.0f, G->ad_idchthon_missile22);
 	QCPP_CALL(600720, 0, qct::ad_idchthon_face);
@@ -831,7 +831,7 @@ void ad_idchthon_missile21 ()
 void ad_idchthon_missile22 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_missile22, 2);
+	const FnFrame frame (fnum::ad_idchthon_missile22);
 	// void() ad_idchthon_missile22 =[ $attack22, ad_idchthon_missile23 ] {ad_idchthon_face();};
 	QCPP_STATE(78.0f, G->ad_idchthon_missile23);
 	QCPP_CALL(600723, 0, qct::ad_idchthon_face);
@@ -841,7 +841,7 @@ void ad_idchthon_missile22 ()
 void ad_idchthon_missile23 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_missile23, 2);
+	const FnFrame frame (fnum::ad_idchthon_missile23);
 	// void() ad_idchthon_missile23 =[ $attack23, ad_idchthon_missile1 ] {ad_idchthon_face();};
 	QCPP_STATE(79.0f, G->ad_idchthon_missile1);
 	QCPP_CALL(600726, 0, qct::ad_idchthon_face);
@@ -851,7 +851,7 @@ void ad_idchthon_missile23 ()
 void ad_idchthon_rise1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_rise1, 2);
+	const FnFrame frame (fnum::ad_idchthon_rise1);
 	// void() ad_idchthon_rise1 =[ $rise1, ad_idchthon_rise2 ] {};
 	QCPP_STATE(0.0f, G->ad_idchthon_rise2);
 }
@@ -860,7 +860,7 @@ void ad_idchthon_rise1 ()
 void ad_idchthon_rise2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_rise2, 7);
+	const FnFrame frame (fnum::ad_idchthon_rise2);
 	const Ent self = game::self ();
 	// void() ad_idchthon_rise2 =[ $rise2, ad_idchthon_rise3 ] {
 	QCPP_STATE(1.0f, G->ad_idchthon_rise3);
@@ -877,7 +877,7 @@ void ad_idchthon_rise2 ()
 void ad_idchthon_rise3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_rise3, 2);
+	const FnFrame frame (fnum::ad_idchthon_rise3);
 	// void() ad_idchthon_rise3 =[ $rise3, ad_idchthon_rise4 ] {};
 	QCPP_STATE(2.0f, G->ad_idchthon_rise4);
 }
@@ -886,7 +886,7 @@ void ad_idchthon_rise3 ()
 void ad_idchthon_rise4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_rise4, 2);
+	const FnFrame frame (fnum::ad_idchthon_rise4);
 	// void() ad_idchthon_rise4 =[ $rise4, ad_idchthon_rise5 ] {ad_ai_face();};
 	QCPP_STATE(3.0f, G->ad_idchthon_rise5);
 	QCPP_CALL(600741, 0, qct::ad_ai_face);
@@ -896,7 +896,7 @@ void ad_idchthon_rise4 ()
 void ad_idchthon_rise5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_rise5, 2);
+	const FnFrame frame (fnum::ad_idchthon_rise5);
 	// void() ad_idchthon_rise5 =[ $rise5, ad_idchthon_rise6 ] {};
 	QCPP_STATE(4.0f, G->ad_idchthon_rise6);
 }
@@ -905,7 +905,7 @@ void ad_idchthon_rise5 ()
 void ad_idchthon_rise6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_rise6, 2);
+	const FnFrame frame (fnum::ad_idchthon_rise6);
 	// void() ad_idchthon_rise6 =[ $rise6, ad_idchthon_rise7 ] {ad_ai_face();};
 	QCPP_STATE(5.0f, G->ad_idchthon_rise7);
 	QCPP_CALL(600746, 0, qct::ad_ai_face);
@@ -915,7 +915,7 @@ void ad_idchthon_rise6 ()
 void ad_idchthon_rise7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_rise7, 2);
+	const FnFrame frame (fnum::ad_idchthon_rise7);
 	// void() ad_idchthon_rise7 =[ $rise7, ad_idchthon_rise8 ] {};
 	QCPP_STATE(6.0f, G->ad_idchthon_rise8);
 }
@@ -924,7 +924,7 @@ void ad_idchthon_rise7 ()
 void ad_idchthon_rise8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_rise8, 2);
+	const FnFrame frame (fnum::ad_idchthon_rise8);
 	// void() ad_idchthon_rise8 =[ $rise8, ad_idchthon_rise9 ] {ad_ai_face();};
 	QCPP_STATE(7.0f, G->ad_idchthon_rise9);
 	QCPP_CALL(600751, 0, qct::ad_ai_face);
@@ -934,7 +934,7 @@ void ad_idchthon_rise8 ()
 void ad_idchthon_rise9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_rise9, 2);
+	const FnFrame frame (fnum::ad_idchthon_rise9);
 	// void() ad_idchthon_rise9 =[ $rise9, ad_idchthon_rise10 ] {};
 	QCPP_STATE(8.0f, G->ad_idchthon_rise10);
 }
@@ -943,7 +943,7 @@ void ad_idchthon_rise9 ()
 void ad_idchthon_rise10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_rise10, 2);
+	const FnFrame frame (fnum::ad_idchthon_rise10);
 	// void() ad_idchthon_rise10 =[ $rise10, ad_idchthon_rise11 ] {ad_ai_face();};
 	QCPP_STATE(9.0f, G->ad_idchthon_rise11);
 	QCPP_CALL(600756, 0, qct::ad_ai_face);
@@ -953,7 +953,7 @@ void ad_idchthon_rise10 ()
 void ad_idchthon_rise11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_rise11, 2);
+	const FnFrame frame (fnum::ad_idchthon_rise11);
 	// void() ad_idchthon_rise11 =[ $rise11, ad_idchthon_rise12 ] {};
 	QCPP_STATE(10.0f, G->ad_idchthon_rise12);
 }
@@ -962,7 +962,7 @@ void ad_idchthon_rise11 ()
 void ad_idchthon_rise12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_rise12, 2);
+	const FnFrame frame (fnum::ad_idchthon_rise12);
 	// void() ad_idchthon_rise12 =[ $rise12, ad_idchthon_rise13 ] {ad_ai_face();};
 	QCPP_STATE(11.0f, G->ad_idchthon_rise13);
 	QCPP_CALL(600761, 0, qct::ad_ai_face);
@@ -972,7 +972,7 @@ void ad_idchthon_rise12 ()
 void ad_idchthon_rise13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_rise13, 2);
+	const FnFrame frame (fnum::ad_idchthon_rise13);
 	// void() ad_idchthon_rise13 =[ $rise13, ad_idchthon_rise14 ] {};
 	QCPP_STATE(12.0f, G->ad_idchthon_rise14);
 }
@@ -981,7 +981,7 @@ void ad_idchthon_rise13 ()
 void ad_idchthon_rise14 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_rise14, 2);
+	const FnFrame frame (fnum::ad_idchthon_rise14);
 	// void() ad_idchthon_rise14 =[ $rise14, ad_idchthon_rise15 ] {ad_ai_face();};
 	QCPP_STATE(13.0f, G->ad_idchthon_rise15);
 	QCPP_CALL(600766, 0, qct::ad_ai_face);
@@ -991,7 +991,7 @@ void ad_idchthon_rise14 ()
 void ad_idchthon_rise15 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_rise15, 2);
+	const FnFrame frame (fnum::ad_idchthon_rise15);
 	// void() ad_idchthon_rise15 =[ $rise15, ad_idchthon_rise16 ] {};
 	QCPP_STATE(14.0f, G->ad_idchthon_rise16);
 }
@@ -1000,7 +1000,7 @@ void ad_idchthon_rise15 ()
 void ad_idchthon_rise16 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_rise16, 2);
+	const FnFrame frame (fnum::ad_idchthon_rise16);
 	// void() ad_idchthon_rise16 =[ $rise16, ad_idchthon_rise17 ] {ad_ai_face();};
 	QCPP_STATE(15.0f, G->ad_idchthon_rise17);
 	QCPP_CALL(600771, 0, qct::ad_ai_face);
@@ -1010,7 +1010,7 @@ void ad_idchthon_rise16 ()
 void ad_idchthon_rise17 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_rise17, 2);
+	const FnFrame frame (fnum::ad_idchthon_rise17);
 	// void() ad_idchthon_rise17 =[ $rise17, ad_idchthon_missile1 ] {};
 	QCPP_STATE(16.0f, G->ad_idchthon_missile1);
 }
@@ -1019,7 +1019,7 @@ void ad_idchthon_rise17 ()
 void ad_idchthon_awake ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_awake, 11);
+	const FnFrame frame (fnum::ad_idchthon_awake);
 	const Ent self = game::self ();
 	// self.solid = ad_SOLID_SLIDEBOX;
 	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
@@ -1072,7 +1072,7 @@ void ad_idchthon_awake ()
 void ad_idchthon_shocka1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_shocka1, 2);
+	const FnFrame frame (fnum::ad_idchthon_shocka1);
 	// void() ad_idchthon_shocka1 =[ $shocka1, ad_idchthon_shocka2 ] {};
 	QCPP_STATE(80.0f, G->ad_idchthon_shocka2);
 }
@@ -1081,7 +1081,7 @@ void ad_idchthon_shocka1 ()
 void ad_idchthon_shocka2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_shocka2, 2);
+	const FnFrame frame (fnum::ad_idchthon_shocka2);
 	// void() ad_idchthon_shocka2 =[ $shocka2, ad_idchthon_shocka3 ] {};
 	QCPP_STATE(81.0f, G->ad_idchthon_shocka3);
 }
@@ -1090,7 +1090,7 @@ void ad_idchthon_shocka2 ()
 void ad_idchthon_shocka3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_shocka3, 2);
+	const FnFrame frame (fnum::ad_idchthon_shocka3);
 	// void() ad_idchthon_shocka3 =[ $shocka3, ad_idchthon_shocka4 ] {};
 	QCPP_STATE(82.0f, G->ad_idchthon_shocka4);
 }
@@ -1099,7 +1099,7 @@ void ad_idchthon_shocka3 ()
 void ad_idchthon_shocka4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_shocka4, 2);
+	const FnFrame frame (fnum::ad_idchthon_shocka4);
 	// void() ad_idchthon_shocka4 =[ $shocka4, ad_idchthon_shocka5 ] {};
 	QCPP_STATE(83.0f, G->ad_idchthon_shocka5);
 }
@@ -1108,7 +1108,7 @@ void ad_idchthon_shocka4 ()
 void ad_idchthon_shocka5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_shocka5, 2);
+	const FnFrame frame (fnum::ad_idchthon_shocka5);
 	// void() ad_idchthon_shocka5 =[ $shocka5, ad_idchthon_shocka6 ] {};
 	QCPP_STATE(84.0f, G->ad_idchthon_shocka6);
 }
@@ -1117,7 +1117,7 @@ void ad_idchthon_shocka5 ()
 void ad_idchthon_shocka6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_shocka6, 2);
+	const FnFrame frame (fnum::ad_idchthon_shocka6);
 	// void() ad_idchthon_shocka6 =[ $shocka6, ad_idchthon_shocka7 ] {};
 	QCPP_STATE(85.0f, G->ad_idchthon_shocka7);
 }
@@ -1126,7 +1126,7 @@ void ad_idchthon_shocka6 ()
 void ad_idchthon_shocka7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_shocka7, 2);
+	const FnFrame frame (fnum::ad_idchthon_shocka7);
 	// void() ad_idchthon_shocka7 =[ $shocka7, ad_idchthon_shocka8 ] {};
 	QCPP_STATE(86.0f, G->ad_idchthon_shocka8);
 }
@@ -1135,7 +1135,7 @@ void ad_idchthon_shocka7 ()
 void ad_idchthon_shocka8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_shocka8, 2);
+	const FnFrame frame (fnum::ad_idchthon_shocka8);
 	// void() ad_idchthon_shocka8 =[ $shocka8, ad_idchthon_shocka9 ] {};
 	QCPP_STATE(87.0f, G->ad_idchthon_shocka9);
 }
@@ -1144,7 +1144,7 @@ void ad_idchthon_shocka8 ()
 void ad_idchthon_shocka9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_shocka9, 2);
+	const FnFrame frame (fnum::ad_idchthon_shocka9);
 	// void() ad_idchthon_shocka9 =[ $shocka9, ad_idchthon_shocka10 ] {};
 	QCPP_STATE(88.0f, G->ad_idchthon_shocka10);
 }
@@ -1153,7 +1153,7 @@ void ad_idchthon_shocka9 ()
 void ad_idchthon_shocka10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_shocka10, 2);
+	const FnFrame frame (fnum::ad_idchthon_shocka10);
 	// void() ad_idchthon_shocka10 =[ $shocka10, ad_idchthon_missile1 ] {};
 	QCPP_STATE(89.0f, G->ad_idchthon_missile1);
 }
@@ -1162,7 +1162,7 @@ void ad_idchthon_shocka10 ()
 void ad_idchthon_shockb1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_shockb1, 2);
+	const FnFrame frame (fnum::ad_idchthon_shockb1);
 	// void() ad_idchthon_shockb1 =[ $shockb1, ad_idchthon_shockb2 ] {};
 	QCPP_STATE(90.0f, G->ad_idchthon_shockb2);
 }
@@ -1171,7 +1171,7 @@ void ad_idchthon_shockb1 ()
 void ad_idchthon_shockb2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_shockb2, 2);
+	const FnFrame frame (fnum::ad_idchthon_shockb2);
 	// void() ad_idchthon_shockb2 =[ $shockb2, ad_idchthon_shockb3 ] {};
 	QCPP_STATE(91.0f, G->ad_idchthon_shockb3);
 }
@@ -1180,7 +1180,7 @@ void ad_idchthon_shockb2 ()
 void ad_idchthon_shockb3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_shockb3, 2);
+	const FnFrame frame (fnum::ad_idchthon_shockb3);
 	// void() ad_idchthon_shockb3 =[ $shockb3, ad_idchthon_shockb4 ] {};
 	QCPP_STATE(92.0f, G->ad_idchthon_shockb4);
 }
@@ -1189,7 +1189,7 @@ void ad_idchthon_shockb3 ()
 void ad_idchthon_shockb4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_shockb4, 2);
+	const FnFrame frame (fnum::ad_idchthon_shockb4);
 	// void() ad_idchthon_shockb4 =[ $shockb4, ad_idchthon_shockb5 ] {};
 	QCPP_STATE(93.0f, G->ad_idchthon_shockb5);
 }
@@ -1198,7 +1198,7 @@ void ad_idchthon_shockb4 ()
 void ad_idchthon_shockb5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_shockb5, 2);
+	const FnFrame frame (fnum::ad_idchthon_shockb5);
 	// void() ad_idchthon_shockb5 =[ $shockb5, ad_idchthon_shockb6 ] {};
 	QCPP_STATE(94.0f, G->ad_idchthon_shockb6);
 }
@@ -1207,7 +1207,7 @@ void ad_idchthon_shockb5 ()
 void ad_idchthon_shockb6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_shockb6, 2);
+	const FnFrame frame (fnum::ad_idchthon_shockb6);
 	// void() ad_idchthon_shockb6 =[ $shockb6, ad_idchthon_shockb7 ] {};
 	QCPP_STATE(95.0f, G->ad_idchthon_shockb7);
 }
@@ -1216,7 +1216,7 @@ void ad_idchthon_shockb6 ()
 void ad_idchthon_shockb7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_shockb7, 2);
+	const FnFrame frame (fnum::ad_idchthon_shockb7);
 	// void() ad_idchthon_shockb7 =[ $shockb1, ad_idchthon_shockb8 ] {};
 	QCPP_STATE(90.0f, G->ad_idchthon_shockb8);
 }
@@ -1225,7 +1225,7 @@ void ad_idchthon_shockb7 ()
 void ad_idchthon_shockb8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_shockb8, 2);
+	const FnFrame frame (fnum::ad_idchthon_shockb8);
 	// void() ad_idchthon_shockb8 =[ $shockb2, ad_idchthon_shockb9 ] {};
 	QCPP_STATE(91.0f, G->ad_idchthon_shockb9);
 }
@@ -1234,7 +1234,7 @@ void ad_idchthon_shockb8 ()
 void ad_idchthon_shockb9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_shockb9, 2);
+	const FnFrame frame (fnum::ad_idchthon_shockb9);
 	// void() ad_idchthon_shockb9 =[ $shockb3, ad_idchthon_shockb10 ] {};
 	QCPP_STATE(92.0f, G->ad_idchthon_shockb10);
 }
@@ -1243,7 +1243,7 @@ void ad_idchthon_shockb9 ()
 void ad_idchthon_shockb10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_shockb10, 2);
+	const FnFrame frame (fnum::ad_idchthon_shockb10);
 	// void() ad_idchthon_shockb10 =[ $shockb4, ad_idchthon_missile1 ] {};
 	QCPP_STATE(93.0f, G->ad_idchthon_missile1);
 }
@@ -1252,7 +1252,7 @@ void ad_idchthon_shockb10 ()
 void ad_idchthon_shockc1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_shockc1, 2);
+	const FnFrame frame (fnum::ad_idchthon_shockc1);
 	// void() ad_idchthon_shockc1 =[ $shockc1, ad_idchthon_shockc2 ] {};
 	QCPP_STATE(96.0f, G->ad_idchthon_shockc2);
 }
@@ -1261,7 +1261,7 @@ void ad_idchthon_shockc1 ()
 void ad_idchthon_shockc2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_shockc2, 2);
+	const FnFrame frame (fnum::ad_idchthon_shockc2);
 	// void() ad_idchthon_shockc2 =[ $shockc2, ad_idchthon_shockc3 ] {};
 	QCPP_STATE(97.0f, G->ad_idchthon_shockc3);
 }
@@ -1270,7 +1270,7 @@ void ad_idchthon_shockc2 ()
 void ad_idchthon_shockc3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_shockc3, 2);
+	const FnFrame frame (fnum::ad_idchthon_shockc3);
 	// void() ad_idchthon_shockc3 =[ $shockc3, ad_idchthon_shockc4 ] {};
 	QCPP_STATE(98.0f, G->ad_idchthon_shockc4);
 }
@@ -1279,7 +1279,7 @@ void ad_idchthon_shockc3 ()
 void ad_idchthon_shockc4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_shockc4, 2);
+	const FnFrame frame (fnum::ad_idchthon_shockc4);
 	// void() ad_idchthon_shockc4 =[ $shockc4, ad_idchthon_shockc5 ] {};
 	QCPP_STATE(99.0f, G->ad_idchthon_shockc5);
 }
@@ -1288,7 +1288,7 @@ void ad_idchthon_shockc4 ()
 void ad_idchthon_shockc5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_shockc5, 2);
+	const FnFrame frame (fnum::ad_idchthon_shockc5);
 	// void() ad_idchthon_shockc5 =[ $shockc5, ad_idchthon_shockc6 ] {};
 	QCPP_STATE(100.0f, G->ad_idchthon_shockc6);
 }
@@ -1297,7 +1297,7 @@ void ad_idchthon_shockc5 ()
 void ad_idchthon_shockc6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_shockc6, 2);
+	const FnFrame frame (fnum::ad_idchthon_shockc6);
 	// void() ad_idchthon_shockc6 =[ $shockc6, ad_idchthon_shockc7 ] {};
 	QCPP_STATE(101.0f, G->ad_idchthon_shockc7);
 }
@@ -1306,7 +1306,7 @@ void ad_idchthon_shockc6 ()
 void ad_idchthon_shockc7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_shockc7, 2);
+	const FnFrame frame (fnum::ad_idchthon_shockc7);
 	// void() ad_idchthon_shockc7 =[ $shockc7, ad_idchthon_shockc8 ] {};
 	QCPP_STATE(102.0f, G->ad_idchthon_shockc8);
 }
@@ -1315,7 +1315,7 @@ void ad_idchthon_shockc7 ()
 void ad_idchthon_shockc8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_shockc8, 2);
+	const FnFrame frame (fnum::ad_idchthon_shockc8);
 	// void() ad_idchthon_shockc8 =[ $shockc8, ad_idchthon_shockc9 ] {};
 	QCPP_STATE(103.0f, G->ad_idchthon_shockc9);
 }
@@ -1324,7 +1324,7 @@ void ad_idchthon_shockc8 ()
 void ad_idchthon_shockc9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_shockc9, 2);
+	const FnFrame frame (fnum::ad_idchthon_shockc9);
 	// void() ad_idchthon_shockc9 =[ $shockc9, ad_idchthon_shockc10 ] {};
 	QCPP_STATE(104.0f, G->ad_idchthon_shockc10);
 }
@@ -1333,7 +1333,7 @@ void ad_idchthon_shockc9 ()
 void ad_idchthon_shockc10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_shockc10, 2);
+	const FnFrame frame (fnum::ad_idchthon_shockc10);
 	// void() ad_idchthon_shockc10 =[ $shockc10, ad_idchthon_death1 ] {};
 	QCPP_STATE(105.0f, G->ad_idchthon_death1);
 }
@@ -1342,7 +1342,7 @@ void ad_idchthon_shockc10 ()
 void ad_lightning_fire ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_lightning_fire, 2);
+	const FnFrame frame (fnum::ad_lightning_fire);
 	glm::vec3 ad_p1, ad_p2, v0;
 	// if (time >= ad_lightning_end) {
 	if (G->time >= G->ad_lightning_end)
@@ -1399,7 +1399,7 @@ void ad_lightning_fire ()
 void ad_lightning_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_lightning_use, 3);
+	const FnFrame frame (fnum::ad_lightning_use);
 	float t0, t1;
 	// if (ad_lightning_end >= time + 1) return;
 	if (G->ad_lightning_end >= (G->time + 1.0f))
@@ -1495,7 +1495,7 @@ void ad_lightning_use ()
 void ad_idchthon_death1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_death1, 7);
+	const FnFrame frame (fnum::ad_idchthon_death1);
 	const Ent self = game::self ();
 	// void() ad_idchthon_death1 = [$death1, ad_idchthon_death2] {
 	QCPP_STATE(48.0f, G->ad_idchthon_death2);
@@ -1512,7 +1512,7 @@ void ad_idchthon_death1 ()
 void ad_idchthon_death2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_death2, 2);
+	const FnFrame frame (fnum::ad_idchthon_death2);
 	// void() ad_idchthon_death2 = [$death2, ad_idchthon_death3] {};
 	QCPP_STATE(49.0f, G->ad_idchthon_death3);
 }
@@ -1521,7 +1521,7 @@ void ad_idchthon_death2 ()
 void ad_idchthon_death3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_death3, 2);
+	const FnFrame frame (fnum::ad_idchthon_death3);
 	// void() ad_idchthon_death3 = [$death3, ad_idchthon_death4] {};
 	QCPP_STATE(50.0f, G->ad_idchthon_death4);
 }
@@ -1530,7 +1530,7 @@ void ad_idchthon_death3 ()
 void ad_idchthon_death4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_death4, 2);
+	const FnFrame frame (fnum::ad_idchthon_death4);
 	// void() ad_idchthon_death4 = [$death4, ad_idchthon_death5] {};
 	QCPP_STATE(51.0f, G->ad_idchthon_death5);
 }
@@ -1539,7 +1539,7 @@ void ad_idchthon_death4 ()
 void ad_idchthon_death5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_death5, 2);
+	const FnFrame frame (fnum::ad_idchthon_death5);
 	// void() ad_idchthon_death5 = [$death5, ad_idchthon_death6] {};
 	QCPP_STATE(52.0f, G->ad_idchthon_death6);
 }
@@ -1548,7 +1548,7 @@ void ad_idchthon_death5 ()
 void ad_idchthon_death6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_death6, 2);
+	const FnFrame frame (fnum::ad_idchthon_death6);
 	// void() ad_idchthon_death6 = [$death6, ad_idchthon_death7] {};
 	QCPP_STATE(53.0f, G->ad_idchthon_death7);
 }
@@ -1557,7 +1557,7 @@ void ad_idchthon_death6 ()
 void ad_idchthon_death7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_death7, 2);
+	const FnFrame frame (fnum::ad_idchthon_death7);
 	// void() ad_idchthon_death7 = [$death7, ad_idchthon_death8] {};
 	QCPP_STATE(54.0f, G->ad_idchthon_death8);
 }
@@ -1566,7 +1566,7 @@ void ad_idchthon_death7 ()
 void ad_idchthon_death8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_death8, 2);
+	const FnFrame frame (fnum::ad_idchthon_death8);
 	// void() ad_idchthon_death8 = [$death8, ad_idchthon_death9] {};
 	QCPP_STATE(55.0f, G->ad_idchthon_death9);
 }
@@ -1575,7 +1575,7 @@ void ad_idchthon_death8 ()
 void ad_idchthon_death9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_death9, 7);
+	const FnFrame frame (fnum::ad_idchthon_death9);
 	const Ent self = game::self ();
 	// void() ad_idchthon_death9 = [$death9, ad_idchthon_death10] {
 	QCPP_STATE(56.0f, G->ad_idchthon_death10);
@@ -1613,7 +1613,7 @@ void ad_idchthon_death9 ()
 void ad_idchthon_death10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_death10, 5);
+	const FnFrame frame (fnum::ad_idchthon_death10);
 	// void() ad_idchthon_death10 = [$death9, ad_idchthon_death10] {
 	QCPP_STATE(56.0f, G->ad_idchthon_death10);
 	// killed_monsters = killed_monsters + 1;
@@ -1634,7 +1634,7 @@ void ad_idchthon_death10 ()
 void ad_monster_boss ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_boss, 1);
+	const FnFrame frame (fnum::ad_monster_boss);
 	const Ent self = game::self ();
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
 	F(OFS_RETURN) = qc::ad_monster_checkspawn();
@@ -1729,7 +1729,7 @@ void ad_monster_boss ()
 void ad_event_lightning ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_event_lightning, 3);
+	const FnFrame frame (fnum::ad_event_lightning);
 	const Ent self = game::self ();
 	// self.use = ad_lightning_use;
 	self.set (&qfields::use, G->ad_lightning_use);
@@ -1740,7 +1740,7 @@ void ad_event_lightning ()
 void ad_teleporttrain_target ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_teleporttrain_target, 3);
+	const FnFrame frame (fnum::ad_teleporttrain_target);
 	const Ent self = game::self ();
 	glm::vec3 ad_dir, v0;
 	// if (self.target != "") {
@@ -1781,7 +1781,7 @@ void ad_teleporttrain_target ()
 void ad_teleporttrain_next ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_teleporttrain_next, 2);
+	const FnFrame frame (fnum::ad_teleporttrain_next);
 	const Ent self = game::self ();
 	// if (!self.enemy) return;
 	if (!self->enemy)
@@ -1809,7 +1809,7 @@ void ad_teleporttrain_next ()
 void ad_misc_teleporttrain ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_teleporttrain, 4);
+	const FnFrame frame (fnum::ad_misc_teleporttrain);
 	const Ent self = game::self ();
 	// self.mdl = "progs/teleport.mdl";
 	self.set (&qfields::mdl, game::Str (QSTR(56773, "progs/teleport.mdl")));

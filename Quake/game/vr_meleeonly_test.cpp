@@ -54,7 +54,7 @@ namespace qc
 int VR_MOT_Name (float k)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MOT_Name, 2);
+	const FnFrame frame (fnum::VR_MOT_Name);
 	// if(k == 0) { return "a grunt's dropped burst rifle"; }
 	if (k == 0.0f)
 	{
@@ -88,7 +88,7 @@ int VR_MOT_Name (float k)
 int VR_MOT_Make (int pl, float k)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MOT_Make, 3);
+	const FnFrame frame (fnum::VR_MOT_Make);
 	float wid, ternary, ternary_77507, fl, ternary_77509, t0;
 	int w, oself;
 	glm::vec3 at;
@@ -190,7 +190,7 @@ int VR_MOT_Make (int pl, float k)
 float VR_MOT_Offer (int pl, float k, float how)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MOT_Offer, 12);
+	const FnFrame frame (fnum::VR_MOT_Offer);
 	float h, bits, grabT, relT, oldHand, catching, ternary, carry, inHand, held, took, t4, t5, t10, t11;
 	int oldOther, oself, w;
 	// float h = cVR_OffHand;
@@ -357,7 +357,7 @@ float VR_MOT_Offer (int pl, float k, float how)
 float VR_MOT_Eligible (int pl, float k)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MOT_Eligible, 3);
+	const FnFrame frame (fnum::VR_MOT_Eligible);
 	float ok;
 	int t1 = I(86149); // (read before written on a path: the VM's slot)
 	int w;
@@ -387,7 +387,7 @@ float VR_MOT_Eligible (int pl, float k)
 void VR_MeleeOnlyTest_Run ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MeleeOnlyTest_Run, 4);
+	const FnFrame frame (fnum::VR_MeleeOnlyTest_Run);
 	float was, holds, holdFlags, k, melee, j, t2, t5, t7, t8;
 	int pl, s, want, ternary, t, t6;
 	// entity pl = self;
@@ -408,7 +408,7 @@ void VR_MeleeOnlyTest_Run ()
 	k = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(k < G->QVR_HS_RIGHT_HIP_HOLSTER_)) break;
 		// float melee = k >= 4;
 		melee = k >= 4.0f;
@@ -467,7 +467,7 @@ void VR_MeleeOnlyTest_Run ()
 	j = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(j < 4.0f)) break;
 		// string t = VR_MOT_Name(j);
 		t = qc::VR_MOT_Name(j);

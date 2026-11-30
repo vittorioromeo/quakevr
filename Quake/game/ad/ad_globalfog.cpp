@@ -55,7 +55,7 @@ namespace qc
 void ad_lftos (int ad_str_player, float ad_str_num, float ad_topbit, float ad_botbit, float ad_buffer)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_lftos, 4);
+	const FnFrame frame (fnum::ad_lftos);
 	[[maybe_unused]] float ad_str_remain;
 	float ad_str_counter, ad_str_pow, ad_str_result, ad_str_first, t0;
 	// ad_str_counter = ad_topbit;  // Upper number length
@@ -97,7 +97,7 @@ void ad_lftos (int ad_str_player, float ad_str_num, float ad_topbit, float ad_bo
 	// while(ad_str_counter > 0) {
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(ad_str_counter > 0.0f)) break;
 		// ad_str_pow = ad_str_pow / 10;
 		ad_str_pow = ad_str_pow / 10.0f;
@@ -241,7 +241,7 @@ void ad_lftos (int ad_str_player, float ad_str_num, float ad_topbit, float ad_bo
 		// while (ad_botbit > 0) {
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(ad_botbit > 0.0f)) break;
 			// ad_str_num = ad_str_num * 10;
 			ad_str_num = ad_str_num * 10.0f;
@@ -255,7 +255,7 @@ void ad_lftos (int ad_str_player, float ad_str_num, float ad_topbit, float ad_bo
 	// while(ad_str_counter > 0) {
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(ad_str_counter > 0.0f)) break;
 		// ad_str_pow = ad_str_pow / 10;
 		ad_str_pow = ad_str_pow / 10.0f;
@@ -306,7 +306,7 @@ void ad_lftos (int ad_str_player, float ad_str_num, float ad_topbit, float ad_bo
 // ad/ad_globalfog.qc:149
 float ad_fog_check_range (float ad_fogrange)
 {
-	const FnFrame frame (fnum::ad_fog_check_range, 2);
+	const FnFrame frame (fnum::ad_fog_check_range);
 	// if (ad_fogrange < 0.01) return 0.01;
 	if (ad_fogrange < 0.00999999978f)
 	{
@@ -325,7 +325,7 @@ float ad_fog_check_range (float ad_fogrange)
 void ad_change_fog (int ad_client)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_change_fog, 1);
+	const FnFrame frame (fnum::ad_change_fog);
 	bool t0;
 	// if (!ad_fog_control) return;
 	if (!G->ad_fog_control)
@@ -371,7 +371,7 @@ void ad_change_fog (int ad_client)
 void ad_fog_controller_think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_fog_controller_think, 3);
+	const FnFrame frame (fnum::ad_fog_controller_think);
 	const Ent self = game::self ();
 	float t0;
 	int t1 = I(86474); // (read before written on a path: the VM's slot)
@@ -481,7 +481,7 @@ void ad_fog_controller_think ()
 void ad_fade_fog (float ad_gf_den, glm::vec3 ad_gf_col, float ad_gf_time)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_fade_fog, 1);
+	const FnFrame frame (fnum::ad_fade_fog);
 	// if (!ad_fog_control) return;
 	if (!G->ad_fog_control)
 	{
@@ -518,7 +518,7 @@ void ad_fade_fog (float ad_gf_den, glm::vec3 ad_gf_col, float ad_gf_time)
 void ad_setup_fog_controller ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_setup_fog_controller, 1);
+	const FnFrame frame (fnum::ad_setup_fog_controller);
 	int t0;
 	// if (!ad_fog_control) {
 	if (!G->ad_fog_control)
@@ -617,7 +617,7 @@ void ad_setup_fog_controller ()
 void ad_change_skyfog (int ad_client)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_change_skyfog, 1);
+	const FnFrame frame (fnum::ad_change_skyfog);
 	bool t0;
 	// if (!ad_skyfog_control) return;
 	if (!G->ad_skyfog_control)
@@ -643,7 +643,7 @@ void ad_change_skyfog (int ad_client)
 void ad_skyfog_controller_think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_skyfog_controller_think, 3);
+	const FnFrame frame (fnum::ad_skyfog_controller_think);
 	const Ent self = game::self ();
 	float t0;
 	int t1 = I(86474); // (read before written on a path: the VM's slot)
@@ -720,7 +720,7 @@ void ad_skyfog_controller_think ()
 void ad_fade_skyfog (float ad_gf_den, float ad_gf_time)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_fade_skyfog, 1);
+	const FnFrame frame (fnum::ad_fade_skyfog);
 	// if (!ad_skyfog_control) return;
 	if (!G->ad_skyfog_control)
 	{
@@ -741,7 +741,7 @@ void ad_fade_skyfog (float ad_gf_den, float ad_gf_time)
 void ad_setup_skyfog_controller ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_setup_skyfog_controller, 1);
+	const FnFrame frame (fnum::ad_setup_skyfog_controller);
 	// if (!ad_skyfog_control) {
 	if (!G->ad_skyfog_control)
 	{

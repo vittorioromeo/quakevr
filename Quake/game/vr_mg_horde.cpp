@@ -131,7 +131,7 @@ namespace qc
 // vr_mg_horde.qc:1063
 void ArrayGet_MGH_SQUADS (float __indexg)
 {
-	QCPP_ENTERF(24838, 2);
+	QCPP_ENTERF(24838);
 	// {
 	if (!(__indexg < 0.0f))
 	{
@@ -1052,7 +1052,7 @@ void ArrayGet_MGH_SQUADS (float __indexg)
 // vr_mg_horde.qc:1161
 void ArrayGet_MGH_WAVES (float __indexg)
 {
-	QCPP_ENTERF(24839, 2);
+	QCPP_ENTERF(24839);
 	// {
 	if (!(__indexg < 0.0f))
 	{
@@ -1479,7 +1479,7 @@ void ArrayGet_MGH_WAVES (float __indexg)
 float MGH_HordeGetPlayersAlive ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MGH_HordeGetPlayersAlive, 5);
+	const FnFrame frame (fnum::MGH_HordeGetPlayersAlive);
 	float playercount;
 	int e;
 	// local float playercount = 0;
@@ -1489,7 +1489,7 @@ float MGH_HordeGetPlayersAlive ()
 	// while(e)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if (e.health > 0)
 		if (E(e)->health > 0.0f)
@@ -1525,7 +1525,7 @@ float MGH_HordeGetPlayersAlive ()
 float MGH_HordeGetMonstersAlive ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MGH_HordeGetMonstersAlive, 5);
+	const FnFrame frame (fnum::MGH_HordeGetMonstersAlive);
 	float monstercount, t0;
 	int t1 = I(80529); // (read before written on a path: the VM's slot)
 	int e;
@@ -1536,7 +1536,7 @@ float MGH_HordeGetMonstersAlive ()
 	// while(e)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if ((e.health > 0) && (e.classname != "monster_zombie"))
 		t0 = E(e)->health > 0.0f;
@@ -1567,7 +1567,7 @@ float MGH_HordeGetMonstersAlive ()
 int MGH_HordeFindTarget ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MGH_HordeFindTarget, 1);
+	const FnFrame frame (fnum::MGH_HordeFindTarget);
 	float playercount, rcount;
 	int e;
 	// local float playercount = MGH_HordeGetPlayersAlive();
@@ -1587,7 +1587,7 @@ int MGH_HordeFindTarget ()
 	// while(e)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if (e.health > 0)
 		if (E(e)->health > 0.0f)
@@ -1613,7 +1613,7 @@ int MGH_HordeFindTarget ()
 void MGH_monster_start_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MGH_monster_start_use, 4);
+	const FnFrame frame (fnum::MGH_monster_start_use);
 	const Ent self = game::self ();
 	// if (self.spawnflags & MGH_START_OFF)
 	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
@@ -1635,7 +1635,7 @@ if targeted, it will toggle between on or off, like lights
 void info_monster_start ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::info_monster_start, 1);
+	const FnFrame frame (fnum::info_monster_start);
 	const Ent self = game::self ();
 	float t0;
 	// if(!MG1_Campaign()) { remove(self); return; }
@@ -1660,7 +1660,7 @@ void info_monster_start ()
 void info_monster_start_ranged ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::info_monster_start_ranged, 1);
+	const FnFrame frame (fnum::info_monster_start_ranged);
 	const Ent self = game::self ();
 	float t0;
 	// if(!MG1_Campaign()) { remove(self); return; }
@@ -1685,7 +1685,7 @@ void info_monster_start_ranged ()
 void info_monster_start_flying ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::info_monster_start_flying, 1);
+	const FnFrame frame (fnum::info_monster_start_flying);
 	const Ent self = game::self ();
 	float t0;
 	// if(!MG1_Campaign()) { remove(self); return; }
@@ -1710,7 +1710,7 @@ void info_monster_start_flying ()
 void info_monster_start_boss ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::info_monster_start_boss, 1);
+	const FnFrame frame (fnum::info_monster_start_boss);
 	const Ent self = game::self ();
 	float t0;
 	// if(!MG1_Campaign()) { remove(self); return; }
@@ -1735,7 +1735,7 @@ void info_monster_start_boss ()
 void info_horde_ammo ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::info_horde_ammo, 1);
+	const FnFrame frame (fnum::info_horde_ammo);
 	const Ent self = game::self ();
 	float t0, t1;
 	// if(!MG1_Campaign()) { remove(self); return; }
@@ -1759,7 +1759,7 @@ void info_horde_ammo ()
 void info_horde_item ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::info_horde_item, 1);
+	const FnFrame frame (fnum::info_horde_item);
 	const Ent self = game::self ();
 	float t0;
 	// if(!MG1_Campaign()) { remove(self); return; }
@@ -1778,7 +1778,7 @@ void info_horde_item ()
 void info_horde_key ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::info_horde_key, 1);
+	const FnFrame frame (fnum::info_horde_key);
 	const Ent self = game::self ();
 	float t0;
 	// if(!MG1_Campaign()) { remove(self); return; }
@@ -1797,7 +1797,7 @@ void info_horde_key ()
 void MGH_PrecacheMonsters ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MGH_PrecacheMonsters, 2);
+	const FnFrame frame (fnum::MGH_PrecacheMonsters);
 	// precache_model ("progs/knight.mdl");
 	QBUILTIN(qb::precache_model, QSTR(55473, "progs/knight.mdl"));
 	// precache_model ("progs/h_knight.mdl");
@@ -2111,7 +2111,7 @@ void MGH_PrecacheMonsters ()
 int MGH_SpawnMonster (int class_, glm::vec3 org, glm::vec3 v0)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MGH_SpawnMonster, 2);
+	const FnFrame frame (fnum::MGH_SpawnMonster);
 	float k;
 	int manager, monster, kindSpawn;
 	// entity manager = self, monster = spawn(); self = monster;
@@ -2160,7 +2160,7 @@ int MGH_SpawnMonster (int class_, glm::vec3 org, glm::vec3 v0)
 void MGH_MonsterStart ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MGH_MonsterStart, 2);
+	const FnFrame frame (fnum::MGH_MonsterStart);
 	// self.MGH_start();
 	QCALLD(E(G->self)->MGH_start);
 	// self.enemy = MGH_HordeFindTarget();
@@ -2179,7 +2179,7 @@ void MGH_MonsterStart ()
 void MGH_horde_ammo_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MGH_horde_ammo_touch, 3);
+	const FnFrame frame (fnum::MGH_horde_ammo_touch);
 	float t2 = F(77502); // (read before written on a path: the VM's slot)
 	float t3 = F(77503); // (read before written on a path: the VM's slot)
 	int t0, t, t1;
@@ -2264,7 +2264,7 @@ void MGH_horde_ammo_touch ()
 	// while(temp_player)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!t0) break;
 		// if (temp_player.health > 0) // only give ammo to living players
 		if (E(t0)->health > 0.0f)
@@ -2335,7 +2335,7 @@ void MGH_horde_ammo_touch ()
 void MGH_horde_health_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MGH_horde_health_touch, 3);
+	const FnFrame frame (fnum::MGH_horde_health_touch);
 	const Ent self = game::self ();
 	int t0;
 	// if (other.classname != "player")
@@ -2374,7 +2374,7 @@ void MGH_horde_health_touch ()
 void MGH_horde_armor_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MGH_horde_armor_touch, 6);
+	const FnFrame frame (fnum::MGH_horde_armor_touch);
 	const Ent self = game::self ();
 	float type, value, bit, ternary, ternary_77503, t0;
 	// local float type = 0, value = 0, bit = 0;
@@ -2477,7 +2477,7 @@ void MGH_horde_armor_touch ()
 void MGH_horde_print_keys ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MGH_horde_print_keys, 2);
+	const FnFrame frame (fnum::MGH_horde_print_keys);
 	// dprint(ftos(MGH_keys_silver));
 	F(OFS_PARM0) = G->MGH_keys_silver;
 	QCPP_BUILTIN(152743, 1, 23); // ftos
@@ -2501,7 +2501,7 @@ void MGH_horde_print_keys ()
 void MGH_horde_set_keys (int p0)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MGH_horde_set_keys, 3);
+	const FnFrame frame (fnum::MGH_horde_set_keys);
 	float t0 = QF(p0);
 	// VR_ItemUtil_EntDelItem(temp_player, IID_KEY1); VR_ItemUtil_EntDelItem(temp_player, IID_KEY2);
 	qc::VR_ItemUtil_EntDelItem(QI(t0), G->AID_LAVA_NAILS_);
@@ -2525,7 +2525,7 @@ void MGH_horde_set_keys (int p0)
 void MGH_horde_key_set_all (float key_item, float xGive)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MGH_horde_key_set_all, 4);
+	const FnFrame frame (fnum::MGH_horde_key_set_all);
 	float ternary, ternary_77503;
 	int t0;
 	// temp_player = VR_Player();
@@ -2533,7 +2533,7 @@ void MGH_horde_key_set_all (float key_item, float xGive)
 	// while (temp_player)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!t0) break;
 		// if (xGive)
 		if (xGive != 0.0f)
@@ -2576,7 +2576,7 @@ void MGH_horde_key_set_all (float key_item, float xGive)
 void MGH_horde_key_give_all (float key_item)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MGH_horde_key_give_all, 3);
+	const FnFrame frame (fnum::MGH_horde_key_give_all);
 	// void(float key_item) MGH_horde_key_give_all = { MGH_horde_key_set_all(key_item, TRUE); };
 	qc::MGH_horde_key_set_all(key_item, G->TRUE_);
 }
@@ -2585,7 +2585,7 @@ void MGH_horde_key_give_all (float key_item)
 void MGH_horde_key_remove_all (float key_item)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MGH_horde_key_remove_all, 3);
+	const FnFrame frame (fnum::MGH_horde_key_remove_all);
 	// void(float key_item) MGH_horde_key_remove_all = { MGH_horde_key_set_all(key_item, FALSE); };
 	qc::MGH_horde_key_set_all(key_item, G->cVR_OffHand);
 }
@@ -2594,7 +2594,7 @@ void MGH_horde_key_remove_all (float key_item)
 void MGH_horde_key_give (float key_item)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MGH_horde_key_give, 3);
+	const FnFrame frame (fnum::MGH_horde_key_give);
 	// if (key_item & IT_KEY1)
 	if ((float)((int)key_item & (int)G->SPAWNFLAG_SF_AI_BBOX_CHECK_) != 0.0f)
 	{
@@ -2628,7 +2628,7 @@ void MGH_horde_key_give (float key_item)
 void MGH_horde_key_spend (float key_item)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MGH_horde_key_spend, 3);
+	const FnFrame frame (fnum::MGH_horde_key_spend);
 	// if (key_item & IT_KEY1)
 	if ((float)((int)key_item & (int)G->SPAWNFLAG_SF_AI_BBOX_CHECK_) != 0.0f)
 	{
@@ -2670,7 +2670,7 @@ void MGH_horde_key_spend (float key_item)
 void MGH_horde_key_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MGH_horde_key_touch, 3);
+	const FnFrame frame (fnum::MGH_horde_key_touch);
 	const Ent self = game::self ();
 	// if (other.classname != "player")
 	if (QI(QCPP_SNE(E(G->other)->classname, QSTR(53483, "player"))))
@@ -2724,7 +2724,7 @@ void MGH_horde_key_touch ()
 void MGH_SpawnAmmo ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MGH_SpawnAmmo, 2);
+	const FnFrame frame (fnum::MGH_SpawnAmmo);
 	const Ent self = game::self ();
 	float r, is_big, t0;
 	int item;
@@ -2880,7 +2880,7 @@ void MGH_SpawnAmmo ()
 void MGH_SpawnItem ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MGH_SpawnItem, 1);
+	const FnFrame frame (fnum::MGH_SpawnItem);
 	const Ent self = game::self ();
 	float r, ternary;
 	int item;
@@ -2977,7 +2977,7 @@ void MGH_SpawnItem ()
 void MGH_SpawnKey (float is_gold)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MGH_SpawnKey, 1);
+	const FnFrame frame (fnum::MGH_SpawnKey);
 	const Ent self = game::self ();
 	float ternary;
 	int item;
@@ -3110,7 +3110,7 @@ void MGH_SpawnKey (float is_gold)
 void MGH_SpawnGoldKey ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MGH_SpawnGoldKey, 2);
+	const FnFrame frame (fnum::MGH_SpawnGoldKey);
 	// MGH_SpawnKey(TRUE);
 	F(OFS_PARM0) = G->TRUE_;
 	QCPP_CALL(153235, 1, qct::MGH_SpawnKey);
@@ -3121,7 +3121,7 @@ void MGH_SpawnGoldKey ()
 void MGH_SpawnSilverKey ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MGH_SpawnSilverKey, 2);
+	const FnFrame frame (fnum::MGH_SpawnSilverKey);
 	// MGH_SpawnKey(FALSE);
 	F(OFS_PARM0) = G->cVR_OffHand;
 	QCPP_CALL(153238, 1, qct::MGH_SpawnKey);
@@ -3132,7 +3132,7 @@ void MGH_SpawnSilverKey ()
 void MGH_GetKey ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MGH_GetKey, 4);
+	const FnFrame frame (fnum::MGH_GetKey);
 	const Ent self = game::self ();
 	int t, l;
 	// t = find(world, classname, "info_horde_key");
@@ -3154,7 +3154,7 @@ void MGH_GetKey ()
 	// while(t != world)
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(t != G->world.ofs ())) break;
 		// if (self.wave <= 3) // looking for MGH_KEY_FIRST
 		if (self->wave <= 3.0f)
@@ -3232,7 +3232,7 @@ s153306:
 void MGH_SpawnSquad2 (int name, glm::vec3 org, glm::vec3 v0)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MGH_SpawnSquad2, 2);
+	const FnFrame frame (fnum::MGH_SpawnSquad2);
 	float t1 = F(77513); // (read before written on a path: the VM's slot)
 	float found, i, skills, t0;
 	glm::vec3 v1;
@@ -3276,7 +3276,7 @@ void MGH_SpawnSquad2 (int name, glm::vec3 org, glm::vec3 v0)
 		i = 0.0f;
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(i < 30.0f)) break;
 			// if (MGH_SQUADS[i].squad == name)
 			t0 = QCPP_SEQ((qc::ArrayGet_MGH_SQUADS(i * 6.0f), I(OFS_RETURN)), name);
@@ -3323,7 +3323,7 @@ void MGH_SpawnSquad2 (int name, glm::vec3 org, glm::vec3 v0)
 float MGH_WaveRow (float xArmy, float xCat, float xRoll)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MGH_WaveRow, 3);
+	const FnFrame frame (fnum::MGH_WaveRow);
 	float t1 = F(80529); // (read before written on a path: the VM's slot)
 	float i, first, last, r, t0;
 	// float i, first = -1, last = -1;
@@ -3333,7 +3333,7 @@ float MGH_WaveRow (float xArmy, float xCat, float xRoll)
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < 16.0f)) break;
 		// if (MGH_WAVES[i].army == xArmy && MGH_WAVES[i].cat == xCat)
 		t0 = (qc::ArrayGet_MGH_WAVES(i * 5.0f), F(OFS_RETURN)) == xArmy;
@@ -3361,7 +3361,7 @@ float MGH_WaveRow (float xArmy, float xCat, float xRoll)
 	i = first;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < last)) break;
 		// if (r < MGH_WAVES[i].below)
 		t0 = r < (qc::ArrayGet_MGH_WAVES((i * 5.0f) + 2.0f), F(OFS_RETURN));
@@ -3381,7 +3381,7 @@ float MGH_WaveRow (float xArmy, float xCat, float xRoll)
 int MGH_HordeFindSpawnpoint (float squad_type)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MGH_HordeFindSpawnpoint, 4);
+	const FnFrame frame (fnum::MGH_HordeFindSpawnpoint);
 	float t3 = F(80529); // (read before written on a path: the VM's slot)
 	float spawnpoint, t0, loopcount, randomspawn, t1, t2;
 	int t, squad_class;
@@ -3422,7 +3422,7 @@ int MGH_HordeFindSpawnpoint (float squad_type)
 	// while (t)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!t) break;
 		// temp_spawncount++;
 		t0 = t0 + 1.0f;
@@ -3479,7 +3479,7 @@ int MGH_HordeFindSpawnpoint (float squad_type)
 		// while (t)
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!t) break;
 			// temp_spawncount++;
 			t0 = t0 + 1.0f;
@@ -3532,7 +3532,7 @@ int MGH_HordeFindSpawnpoint (float squad_type)
 	// while(t)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!t) break;
 		// spawnpoint++;
 		spawnpoint = spawnpoint + 1.0f;
@@ -3590,7 +3590,7 @@ int MGH_HordeFindSpawnpoint (float squad_type)
 void MGH_SpawnWave2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MGH_SpawnWave2, 6);
+	const FnFrame frame (fnum::MGH_SpawnWave2);
 	float squad_type, squad_cat, row, ternary, t0, t1;
 	int t, oself, squad_name;
 	// local float squad_type = 0;
@@ -3750,7 +3750,7 @@ s153764:
 float MGH_SpawnWavePrep ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MGH_SpawnWavePrep, 2);
+	const FnFrame frame (fnum::MGH_SpawnWavePrep);
 	float playercount, playerscalar, t0, t1;
 	int p, stemp, t2;
 	// MGH_key_spawned = FALSE;
@@ -3769,7 +3769,7 @@ float MGH_SpawnWavePrep ()
 	// while (p)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!p) break;
 		// if (!p.wait)
 		if (!QI(E(p)->wait))
@@ -3894,7 +3894,7 @@ float MGH_SpawnWavePrep ()
 	// while(p)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!p) break;
 		// stemp = self;
 		stemp = G->self.ofs ();
@@ -3926,7 +3926,7 @@ float MGH_SpawnWavePrep ()
 void MGH_Countdown4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MGH_Countdown4, 3);
+	const FnFrame frame (fnum::MGH_Countdown4);
 	const Ent self = game::self ();
 	bool t0;
 	// if (self.wave % 3 == 0)
@@ -3953,7 +3953,7 @@ void MGH_Countdown4 ()
 void MGH_Countdown3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MGH_Countdown3, 2);
+	const FnFrame frame (fnum::MGH_Countdown3);
 	const Ent self = game::self ();
 	// MGH_CenterprintAll("1");
 	qc::MGH_CenterprintAll(QSTR(54853, "1"));
@@ -3970,7 +3970,7 @@ void MGH_Countdown3 ()
 void MGH_Countdown2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MGH_Countdown2, 2);
+	const FnFrame frame (fnum::MGH_Countdown2);
 	const Ent self = game::self ();
 	// MGH_CenterprintAll("2");
 	qc::MGH_CenterprintAll(QSTR(54925, "2"));
@@ -3987,7 +3987,7 @@ void MGH_Countdown2 ()
 void MGH_Countdown ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MGH_Countdown, 1);
+	const FnFrame frame (fnum::MGH_Countdown);
 	const Ent self = game::self ();
 	float t0;
 	// if (!MGH_SpawnWavePrep())
@@ -4012,14 +4012,14 @@ void MGH_Countdown ()
 void MGH_RespawnAllPlayers ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MGH_RespawnAllPlayers, 4);
+	const FnFrame frame (fnum::MGH_RespawnAllPlayers);
 	int p, oself;
 	// p = VR_Player();
 	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// while (p)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!p) break;
 		// if (p.deadflag > 0)
 		if (E(p)->deadflag > 0.0f)
@@ -4044,7 +4044,7 @@ void MGH_RespawnAllPlayers ()
 void MGH_Wavecheck ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MGH_Wavecheck, 3);
+	const FnFrame frame (fnum::MGH_Wavecheck);
 	const Ent self = game::self ();
 	float t0;
 	int t, t1;
@@ -4079,7 +4079,7 @@ void MGH_Wavecheck ()
 		// while(t)
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!t) break;
 			// if (t.health > 0)
 			if (E(t)->health > 0.0f)
@@ -4168,7 +4168,7 @@ s154082:
 void MGH_SetHorde ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MGH_SetHorde, 2);
+	const FnFrame frame (fnum::MGH_SetHorde);
 	const Ent self = game::self ();
 	float t0, t1;
 	int m;
@@ -4178,7 +4178,7 @@ void MGH_SetHorde ()
 	m = QBUILTINI(qb::nextent, G->world);
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!m) break;
 		t0 = (float)((int)E(m)->flags & (int)G->FL_MONSTER_);
 		t1 = t0 != 0.0f;
@@ -4211,7 +4211,7 @@ Machine Horde manager with source waves, rewards, and spawn selection.
 void horde_manager ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::horde_manager, 1);
+	const FnFrame frame (fnum::horde_manager);
 	const Ent self = game::self ();
 	float t0;
 	// if(!MG1_Campaign() || deathmatch) { remove(self); return; }
@@ -4253,7 +4253,7 @@ void horde_manager ()
 void MGH_PowerupFade ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MGH_PowerupFade, 3);
+	const FnFrame frame (fnum::MGH_PowerupFade);
 	const Ent self = game::self ();
 	float t0;
 	// if (self.alpha > 0)
@@ -4277,7 +4277,7 @@ void MGH_PowerupFade ()
 void MGH_horde_powerup_think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MGH_horde_powerup_think, 3);
+	const FnFrame frame (fnum::MGH_horde_powerup_think);
 	const Ent self = game::self ();
 	// if (self.velocity_z < 0)
 	if (self->velocity.z < 0.0f)
@@ -4303,7 +4303,7 @@ void MGH_horde_powerup_think ()
 void MGH_horde_spawn_powerup ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MGH_horde_spawn_powerup, 1);
+	const FnFrame frame (fnum::MGH_horde_spawn_powerup);
 	float t0;
 	int powerup, caller;
 	// if (!MGH_powerup_chance)
@@ -4395,7 +4395,7 @@ void MGH_horde_spawn_powerup ()
 void MGH_remote_wavecheck ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MGH_remote_wavecheck, 3);
+	const FnFrame frame (fnum::MGH_remote_wavecheck);
 	int stemp;
 	// if(!MGH_horde_ent || (intermission_running))
 	if (QCPP_ENOT(G->MGH_horde_ent) || G->intermission_running)
@@ -4440,7 +4440,7 @@ void MGH_remote_wavecheck ()
 float MGH_CheckBlockedSpawn (int spawnpoint)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MGH_CheckBlockedSpawn, 5);
+	const FnFrame frame (fnum::MGH_CheckBlockedSpawn);
 	float t13 = F(80529); // (read before written on a path: the VM's slot)
 	float blocked, t12;
 	int p;
@@ -4458,7 +4458,7 @@ float MGH_CheckBlockedSpawn (int spawnpoint)
 	// while(p && !blocked)
 	for (;;)
 	{
-		frame.loop (3);
+		frame.loop ();
 		if (!(QF(p) && (!blocked))) break;
 		// if ((p.health > 0) && (p.deadflag <= 0))
 		t12 = E(p)->health > 0.0f;
@@ -4510,7 +4510,7 @@ float MGH_CheckBlockedSpawn (int spawnpoint)
 float MGH_Active ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MGH_Active, 1);
+	const FnFrame frame (fnum::MGH_Active);
 	float t0;
 	// float() MGH_Active = { return MG1_Campaign() && MGH_horde_ent != world; };
 	t0 = qc::MG1_Campaign();
@@ -4521,13 +4521,13 @@ float MGH_Active ()
 void MGH_CenterprintAll (int text)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MGH_CenterprintAll, 4);
+	const FnFrame frame (fnum::MGH_CenterprintAll);
 	int p;
 	// entity p = VR_Player(); while(p) { centerprint(p,text); p=VR_NextPlayer(p); }
 	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!p) break;
 		qc::centerprint(p, text);
 		p = QBUILTINI(qb::find, p, fld::classname, QSTR(53483, "player"));
@@ -4539,7 +4539,7 @@ void MGH_CenterprintAll (int text)
 void MGH_SilentFog (glm::vec3 org)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MGH_SilentFog, 3);
+	const FnFrame frame (fnum::MGH_SilentFog);
 	// WriteByte(MSG_BROADCAST,SVC_TEMPENTITY); WriteByte(MSG_BROADCAST,TE_TELEPORT);
 	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
 	qc::WriteByte(G->cVR_OffHand, G->IID_WETSUIT_);
@@ -4554,7 +4554,7 @@ void MGH_SilentFog (glm::vec3 org)
 void MGH_PlacePickup (int item, float kind)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MGH_PlacePickup, 9);
+	const FnFrame frame (fnum::MGH_PlacePickup);
 	float ternary, ternary_77503;
 	int caller, t0;
 	// entity caller=self; self=item;
@@ -4610,7 +4610,7 @@ void MGH_PlacePickup (int item, float kind)
 void MGH_Revive ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MGH_Revive, 12);
+	const FnFrame frame (fnum::MGH_Revive);
 	int mainrecord, offrecord, record0, record1, record2, record3, record4, record5;
 	// entity mainrecord=self.weaponinst, offrecord=self.weaponinst2;
 	mainrecord = E(G->self)->weaponinst.ofs ();
@@ -4659,7 +4659,7 @@ void MGH_Revive ()
 void MGH_DeathThink ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MGH_DeathThink, 2);
+	const FnFrame frame (fnum::MGH_DeathThink);
 	bool t0;
 	// if(coop && MGH_HordeGetPlayersAlive() > 0) return;
 	t0 = G->coop != 0.0f;
@@ -4689,7 +4689,7 @@ void MGH_DeathThink ()
 void MGH_ResetHunger (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MGH_ResetHunger, 1);
+	const FnFrame frame (fnum::MGH_ResetHunger);
 	float t0;
 	// void(entity p) MGH_ResetHunger = { if(MGH_Active() && (serverflags & 2)) p.MGH_hunger_time=time+10; };
 	t0 = qc::MGH_Active();
@@ -4703,7 +4703,7 @@ void MGH_ResetHunger (int p)
 void MGH_RuneHunger ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MGH_RuneHunger, 1);
+	const FnFrame frame (fnum::MGH_RuneHunger);
 	const Ent self = game::self ();
 	int p;
 	// if(!MGH_Active() || !(self.spawnflags & 2)) return;
@@ -4715,7 +4715,7 @@ void MGH_RuneHunger ()
 	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!p) break;
 		Ent (p).set (&qfields::MGH_hunger_time, G->time + 10.0f);
 		p = QBUILTINI(qb::find, p, fld::classname, QSTR(53483, "player"));
@@ -4727,7 +4727,7 @@ void MGH_RuneHunger ()
 void MGH_Kill (int attacker)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MGH_Kill, 1);
+	const FnFrame frame (fnum::MGH_Kill);
 	const Ent self = game::self ();
 	float t0, t1;
 	// if(!MGH_Active()) return;
@@ -4793,7 +4793,7 @@ void MGH_Kill (int attacker)
 void MGH_PowerupFrame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MGH_PowerupFrame, 1);
+	const FnFrame frame (fnum::MGH_PowerupFrame);
 	float t1 = F(80529); // (read before written on a path: the VM's slot)
 	float t0;
 	int e, next;
@@ -4807,7 +4807,7 @@ void MGH_PowerupFrame ()
 	e = QBUILTINI(qb::findflags, G->world, fld::MGH_expiring, 1.0f);
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// entity next=findflags(e,MGH_expiring,1);
 		next = QBUILTINI(qb::findflags, e, fld::MGH_expiring, 1.0f);
@@ -4862,7 +4862,7 @@ void MGH_PowerupFrame ()
 int MGH_SelectSpawn ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MGH_SelectSpawn, 1);
+	const FnFrame frame (fnum::MGH_SelectSpawn);
 	float t1 = F(80529); // (read before written on a path: the VM's slot)
 	float blocked, t0;
 	int spot, thing;
@@ -4877,7 +4877,7 @@ int MGH_SelectSpawn ()
 	// while(spot) {
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!spot) break;
 		// entity thing=findradius(spot.origin,64); float blocked=FALSE;
 		thing = QBUILTINI(qb::findradius, E(spot)->origin, 64.0f);
@@ -4885,7 +4885,7 @@ int MGH_SelectSpawn ()
 		// while(thing) { if(thing.classname=="player" && thing.health>0 && thing!=self) blocked=TRUE; thing=thing.chain; }
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!thing) break;
 			t0 = QCPP_SEQ(E(thing)->classname, QSTR(53483, "player")) && E(thing)->health > 0.0f;
 			t1 = thing != G->self.ofs ();
@@ -4912,7 +4912,7 @@ int MGH_SelectSpawn ()
 void MGH_powerup_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MGH_powerup_touch, 3);
+	const FnFrame frame (fnum::MGH_powerup_touch);
 	float t1 = F(80529); // (read before written on a path: the VM's slot)
 	int t0;
 	// if(other.classname != "player" || other.health <= 0 || self.model == string_null) return;
@@ -4941,7 +4941,7 @@ void MGH_powerup_touch ()
 void MGH_MarkMonster ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MGH_MarkMonster, 4);
+	const FnFrame frame (fnum::MGH_MarkMonster);
 	const Ent self = game::self ();
 	float t0, t1;
 	// void() MGH_MarkMonster = { if((self.flags & FL_MONSTER) && self.health > 0) self.MGH_category=MGH_CATEGORY_MONSTER; };
@@ -4961,7 +4961,7 @@ void MGH_MarkMonster ()
 int MGH_NextArena ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MGH_NextArena, 2);
+	const FnFrame frame (fnum::MGH_NextArena);
 	float current, i, tries;
 	int name;
 	bool t0;
@@ -4971,7 +4971,7 @@ int MGH_NextArena ()
 	// while(i<=7) { if(mapname==sprintf("horde%g",i)) current=i; i++; }
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i <= 7.0f)) break;
 		QBUILTIN(qb::sprintf, QSTR(55732, "horde%g"), i);
 		if (QCPP_SEQ(G->mapname, I(OFS_RETURN)))
@@ -4986,7 +4986,7 @@ int MGH_NextArena ()
 	// while(tries<7) { if(i>7) i=1; string name=sprintf("horde%g",i); if(fileexists(sprintf("maps/%s.bsp",name))) return name; i++; tries++; }
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(tries < 7.0f)) break;
 		if (i > 7.0f)
 		{

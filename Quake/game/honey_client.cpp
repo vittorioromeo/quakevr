@@ -33,7 +33,7 @@ namespace qc
 void Honey_UpdateSecrets ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::Honey_UpdateSecrets, 3);
+	const FnFrame frame (fnum::Honey_UpdateSecrets);
 	// WriteByte(MSG_ALL, SVC_UPDATESTAT);
 	F(OFS_PARM0) = G->VR_ATT_DAGGER_;
 	F(OFS_PARM1) = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;

@@ -52,7 +52,7 @@ namespace qc
 void earthquake_rumble ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::earthquake_rumble, 3);
+	const FnFrame frame (fnum::earthquake_rumble);
 	const Ent self = game::self ();
 	// if(self.attack_finished < time)
 	if (self->attack_finished < G->time)
@@ -76,7 +76,7 @@ void earthquake_rumble ()
 void start_earthquake ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::start_earthquake, 5);
+	const FnFrame frame (fnum::start_earthquake);
 	const Ent self = game::self ();
 	// earthquake_active = 1;
 	G->earthquake_active = 1.0f;
@@ -102,7 +102,7 @@ void start_earthquake ()
 void stop_earthquake ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::stop_earthquake, 7);
+	const FnFrame frame (fnum::stop_earthquake);
 	const Ent self = game::self ();
 	// earthquake_active = 0;
 	G->earthquake_active = 0.0f;
@@ -139,7 +139,7 @@ can vary between -20 and +20, a range of 40.
 void earthquake ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::earthquake, 2);
+	const FnFrame frame (fnum::earthquake);
 	const Ent self = game::self ();
 	// if(!self.delay)
 	if (!QI(self->delay))
@@ -178,7 +178,7 @@ void earthquake ()
 void earthquake_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::earthquake_touch, 3);
+	const FnFrame frame (fnum::earthquake_touch);
 	const Ent self = game::self ();
 	float t0;
 	// if(self.delay)
@@ -232,7 +232,7 @@ void earthquake_touch ()
 // rogue_earthq.qc:104
 void rogue_earthquake_use ()
 {
-	const FnFrame frame (fnum::rogue_earthquake_use, 5);
+	const FnFrame frame (fnum::rogue_earthquake_use);
 	const Ent self = game::self ();
 	// self.delay = !self.delay;
 	self.set (&qfields::delay, !self->delay);
@@ -253,7 +253,7 @@ can vary between -20 and +20, a range of 40.
 void trigger_earthquake ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_earthquake, 4);
+	const FnFrame frame (fnum::trigger_earthquake);
 	const Ent self = game::self ();
 	// precache_sound(VR_SoundOr("equake/rumble.wav", "misc/quake.wav", "sound/equake/rumble.wav"));
 	QBUILTIN(qb::precache_sound, QF(qc::VR_SoundOr(QSTR(62363, "equake/rumble.wav"), QSTR(55496, "misc/quake.wav"), QSTR(62364, "sound/equake/rumble.wav"))));
@@ -286,7 +286,7 @@ void trigger_earthquake ()
 void kill_earthquake ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::kill_earthquake, 3);
+	const FnFrame frame (fnum::kill_earthquake);
 	int eq;
 	// if(other.classname != "player")
 	if (QI(QCPP_SNE(E(G->other)->classname, QSTR(53483, "player"))))
@@ -314,7 +314,7 @@ Trigger to kill the level-wide earthquake.
 void trigger_earthquake_kill ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_earthquake_kill, 3);
+	const FnFrame frame (fnum::trigger_earthquake_kill);
 	const Ent self = game::self ();
 	// self.touch = kill_earthquake;
 	self.set (&qfields::touch, G->kill_earthquake);

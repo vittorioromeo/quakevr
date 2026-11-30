@@ -106,7 +106,7 @@ namespace qc
 void ad_breakable_remove ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_breakable_remove, 9);
+	const FnFrame frame (fnum::ad_breakable_remove);
 	const Ent self = game::self ();
 	// self.think = ad_model_fade;
 	self.set (&qfields::think, G->ad_model_fade);
@@ -121,7 +121,7 @@ void ad_breakable_remove ()
 void ad_breakable_checkfloor ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_breakable_checkfloor, 3);
+	const FnFrame frame (fnum::ad_breakable_checkfloor);
 	const Ent self = game::self ();
 	// if (self.ad_pain_finished > time) {
 	if (self->ad_pain_finished > G->time)
@@ -144,7 +144,7 @@ void ad_breakable_checkfloor ()
 void ad_breakable_particle ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_breakable_particle, 3);
+	const FnFrame frame (fnum::ad_breakable_particle);
 	const Ent self = game::self ();
 	float t0;
 	// if (self.wait) {
@@ -194,7 +194,7 @@ void ad_breakable_particle ()
 void ad_breakable_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_breakable_touch, 3);
+	const FnFrame frame (fnum::ad_breakable_touch);
 	float t0, t1;
 	// if (self.ad_touchedvoid) { ad_entity_remove(self,0.1); return; }
 	if (E(G->self)->ad_touchedvoid != 0.0f)
@@ -295,7 +295,7 @@ void ad_breakable_touch ()
 void ad_funcbreakable_delayexplode ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_funcbreakable_delayexplode, 6);
+	const FnFrame frame (fnum::ad_funcbreakable_delayexplode);
 	// ad_T_RadiusDamage (self.ad_attachment, self.ad_attachment, self.dmg, self.ad_attachment, ad_DAMAGEALL);
 	F(OFS_PARM0) = E(G->self)->ad_attachment.bits ();
 	F(OFS_PARM1) = E(G->self)->ad_attachment.bits ();
@@ -310,7 +310,7 @@ void ad_funcbreakable_delayexplode ()
 void ad_funcbreakable_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_funcbreakable_use, 3);
+	const FnFrame frame (fnum::ad_funcbreakable_use);
 	const Ent self = game::self ();
 	float ad_content_loop, ad_content_flag, ad_bbox_over, t0;
 	int t4 = I(86474); // (read before written on a path: the VM's slot)
@@ -520,7 +520,7 @@ void ad_funcbreakable_use ()
 	}
 	for (;;)
 	{
-		frame.loop (3);
+		frame.loop ();
 		t0 = self->count > 0.0f;
 		if (QI(t0))
 		{
@@ -532,7 +532,7 @@ void ad_funcbreakable_use ()
 		// while (ad_content_loop > 0) {
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(ad_content_loop > 0.0f)) break;
 			// if (self.ad_classtype == ad_CT_FUNCBREAK) {
 			if (self->ad_classtype == G->ad_CT_FUNCBREAK)
@@ -769,7 +769,7 @@ void ad_funcbreakable_use ()
 void ad_funcbreakable_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_funcbreakable_touch, 3);
+	const FnFrame frame (fnum::ad_funcbreakable_touch);
 	// if (!(other.flags & ad_FL_MONSTER)) return;
 	if (!QI((float)((int)E(G->other)->flags & (int)G->FL_MONSTER_)))
 	{
@@ -796,7 +796,7 @@ void ad_funcbreakable_touch ()
 void ad_funcbreakable_pain (int ad_inflictor, int ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_funcbreakable_pain, 3);
+	const FnFrame frame (fnum::ad_funcbreakable_pain);
 	const Ent self = game::self ();
 	float ad_loop_count = F(77136); // (read before written on a path: the VM's slot)
 	float t0, t1;
@@ -840,7 +840,7 @@ void ad_funcbreakable_pain (int ad_inflictor, int ad_attacker, float ad_damage)
 	// while(ad_loop_count < 4) {
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(ad_loop_count < 4.0f)) break;
 		// particle (ad_inflictor.origin, ad_vel*0.1, self.ad_bleedcolour + rint(random()*7), ad_damage);
 		v0 = ad_vel * 0.100000001f;
@@ -858,7 +858,7 @@ void ad_funcbreakable_pain (int ad_inflictor, int ad_attacker, float ad_damage)
 void ad_funcbreakable_death ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_funcbreakable_death, 4);
+	const FnFrame frame (fnum::ad_funcbreakable_death);
 	const Ent self = game::self ();
 	float t0, t1;
 	// if (self.spawnflags & ad_BREAK_NOSHOOT) return;
@@ -886,7 +886,7 @@ void ad_funcbreakable_death ()
 void ad_breakable_cache ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_breakable_cache, 3);
+	const FnFrame frame (fnum::ad_breakable_cache);
 	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
@@ -2323,7 +2323,7 @@ void ad_breakable_cache ()
 void ad_breakable_defaults ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_breakable_defaults, 7);
+	const FnFrame frame (fnum::ad_breakable_defaults);
 	const Ent self = game::self ();
 	int t0, t1;
 	// self.waitmin = self.ad_waitmin2 = ad_FALSE;
@@ -2443,7 +2443,7 @@ void ad_breakable_defaults ()
 void ad_funcbreakable_damageon ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_funcbreakable_damageon, 7);
+	const FnFrame frame (fnum::ad_funcbreakable_damageon);
 	const Ent self = game::self ();
 	// self.takedamage = ad_DAMAGE_YES;
 	self.set (&qfields::takedamage, G->TRUE_);
@@ -2458,7 +2458,7 @@ void ad_funcbreakable_damageon ()
 void ad_breakable_trigger_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_breakable_trigger_touch, 4);
+	const FnFrame frame (fnum::ad_breakable_trigger_touch);
 	// { if (other.flags & ad_FL_CLIENT) dprint("Client "); };
 	if ((float)((int)E(G->other)->flags & (int)G->FL_CLIENT_) != 0.0f)
 	{
@@ -2470,7 +2470,7 @@ void ad_breakable_trigger_touch ()
 void ad_breakable_trigger_field (int ad_targ)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_breakable_trigger_field, 1);
+	const FnFrame frame (fnum::ad_breakable_trigger_field);
 	// ad_targ.ad_trigger_field = spawn();
 	QBUILTIN(qb::spawn);
 	Ent (ad_targ).set (&qfields::ad_trigger_field, Ent (I(OFS_RETURN)));
@@ -2495,7 +2495,7 @@ void ad_breakable_trigger_field (int ad_targ)
 void ad_breakable_on ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_breakable_on, 5);
+	const FnFrame frame (fnum::ad_breakable_on);
 	const Ent self = game::self ();
 	int t0;
 	// self.use = ad_SUB_Null;
@@ -2620,7 +2620,7 @@ void ad_breakable_on ()
 void ad_func_breakable ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_breakable, 1);
+	const FnFrame frame (fnum::ad_func_breakable);
 	const Ent self = game::self ();
 	float t0;
 	// if (ad_check_bmodel_keys()) return; // Check for bmodel errors
@@ -2699,7 +2699,7 @@ void ad_func_breakable ()
 void ad_func_breakable_spawner ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_breakable_spawner, 3);
+	const FnFrame frame (fnum::ad_func_breakable_spawner);
 	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	int t0;
@@ -2766,7 +2766,7 @@ void ad_func_breakable_spawner ()
 void ad_breakable_wall_state ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_breakable_wall_state, 3);
+	const FnFrame frame (fnum::ad_breakable_wall_state);
 	const Ent self = game::self ();
 	// if (self.state == ad_STATE_ENABLED) {
 	if (self->state == G->AID_LAVA_NAILS_)
@@ -2807,7 +2807,7 @@ void ad_breakable_wall_state ()
 void ad_breakable_wall_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_breakable_wall_use, 4);
+	const FnFrame frame (fnum::ad_breakable_wall_use);
 	const Ent self = game::self ();
 	float t0, t1;
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
@@ -2865,7 +2865,7 @@ void ad_breakable_wall_use ()
 void ad_func_breakable_wall ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_breakable_wall, 1);
+	const FnFrame frame (fnum::ad_func_breakable_wall);
 	const Ent self = game::self ();
 	float t0;
 	// if (ad_check_bmodel_keys()) return; // Check for bmodel errors
@@ -2934,7 +2934,7 @@ void ad_func_breakable_wall ()
 void ad_trig_monbreak_delay ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trig_monbreak_delay, 3);
+	const FnFrame frame (fnum::ad_trig_monbreak_delay);
 	// if (self.target != "") {
 	if (QI(QCPP_SNE(E(G->self)->target, QSTR(53425, ""))))
 	{
@@ -2959,7 +2959,7 @@ void ad_trig_monbreak_delay ()
 void ad_trig_monbreak_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trig_monbreak_use, 4);
+	const FnFrame frame (fnum::ad_trig_monbreak_use);
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
 	if ((float)((int)E(G->self)->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
 	{
@@ -3008,7 +3008,7 @@ void ad_trig_monbreak_use ()
 void ad_trigger_monsterbreak ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_monsterbreak, 7);
+	const FnFrame frame (fnum::ad_trigger_monsterbreak);
 	const Ent self = game::self ();
 	// self.ad_classtype = ad_CT_TRIGMONBREAK;
 	self.set (&qfields::ad_classtype, G->ad_CT_TRIGMONBREAK);
@@ -3035,7 +3035,7 @@ void ad_trigger_monsterbreak ()
 void ad_func_breakable_ceramic_model ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_breakable_ceramic_model, 10);
+	const FnFrame frame (fnum::ad_func_breakable_ceramic_model);
 	const Ent self = game::self ();
 	int t0;
 	// self.ad_classtype = ad_CT_FUNCBREAKMDL;
@@ -3099,7 +3099,7 @@ void ad_func_breakable_ceramic_model ()
 void ad_misc_breakable_vase1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_breakable_vase1, 3);
+	const FnFrame frame (fnum::ad_misc_breakable_vase1);
 	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	int t0;
@@ -3181,7 +3181,7 @@ void ad_misc_breakable_vase1 ()
 void ad_func_breakable_vase ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_breakable_vase, 1);
+	const FnFrame frame (fnum::ad_func_breakable_vase);
 	// void() ad_func_breakable_vase = { ad_misc_breakable_vase1(); };
 	QCPP_CALL(458058, 0, qct::ad_misc_breakable_vase1);
 }
@@ -3190,7 +3190,7 @@ void ad_func_breakable_vase ()
 void ad_misc_breakable_pot_setup ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_breakable_pot_setup, 3);
+	const FnFrame frame (fnum::ad_misc_breakable_pot_setup);
 	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
@@ -3474,7 +3474,7 @@ void ad_misc_breakable_pot_setup ()
 // ad/ad_breakable.qc:1763
 void ad_misc_breakable_pot1a ()
 {
-	const FnFrame frame (fnum::ad_misc_breakable_pot1a, 3);
+	const FnFrame frame (fnum::ad_misc_breakable_pot1a);
 	const Ent self = game::self ();
 	// if (self.ad_brkmdltype < 0) self.ad_brkmdltype = -1;
 	if (self->ad_brkmdltype < 0.0f)
@@ -3494,7 +3494,7 @@ void ad_misc_breakable_pot1a ()
 // ad/ad_breakable.qc:1768
 void ad_misc_breakable_pot1b ()
 {
-	const FnFrame frame (fnum::ad_misc_breakable_pot1b, 3);
+	const FnFrame frame (fnum::ad_misc_breakable_pot1b);
 	const Ent self = game::self ();
 	// if (self.ad_brkmdltype < 0) self.ad_brkmdltype = -1;
 	if (self->ad_brkmdltype < 0.0f)
@@ -3514,7 +3514,7 @@ void ad_misc_breakable_pot1b ()
 // ad/ad_breakable.qc:1773
 void ad_misc_breakable_pot1c ()
 {
-	const FnFrame frame (fnum::ad_misc_breakable_pot1c, 3);
+	const FnFrame frame (fnum::ad_misc_breakable_pot1c);
 	const Ent self = game::self ();
 	// if (self.ad_brkmdltype < 0) self.ad_brkmdltype = -1;
 	if (self->ad_brkmdltype < 0.0f)
@@ -3534,7 +3534,7 @@ void ad_misc_breakable_pot1c ()
 // ad/ad_breakable.qc:1778
 void ad_misc_breakable_pot1d ()
 {
-	const FnFrame frame (fnum::ad_misc_breakable_pot1d, 3);
+	const FnFrame frame (fnum::ad_misc_breakable_pot1d);
 	const Ent self = game::self ();
 	// if (self.ad_brkmdltype < 0) self.ad_brkmdltype = -1;
 	if (self->ad_brkmdltype < 0.0f)
@@ -3554,7 +3554,7 @@ void ad_misc_breakable_pot1d ()
 // ad/ad_breakable.qc:1783
 void ad_misc_breakable_pot1aflr ()
 {
-	const FnFrame frame (fnum::ad_misc_breakable_pot1aflr, 3);
+	const FnFrame frame (fnum::ad_misc_breakable_pot1aflr);
 	const Ent self = game::self ();
 	// self.ad_brkmdltype = 15;
 	self.set (&qfields::ad_brkmdltype, 15.0f);
@@ -3566,7 +3566,7 @@ void ad_misc_breakable_pot1aflr ()
 // ad/ad_breakable.qc:1788
 void ad_misc_breakable_pot2a ()
 {
-	const FnFrame frame (fnum::ad_misc_breakable_pot2a, 3);
+	const FnFrame frame (fnum::ad_misc_breakable_pot2a);
 	const Ent self = game::self ();
 	// if (self.ad_brkmdltype < 0) self.ad_brkmdltype = -2;
 	if (self->ad_brkmdltype < 0.0f)
@@ -3586,7 +3586,7 @@ void ad_misc_breakable_pot2a ()
 // ad/ad_breakable.qc:1793
 void ad_misc_breakable_pot2b ()
 {
-	const FnFrame frame (fnum::ad_misc_breakable_pot2b, 3);
+	const FnFrame frame (fnum::ad_misc_breakable_pot2b);
 	const Ent self = game::self ();
 	// if (self.ad_brkmdltype < 0) self.ad_brkmdltype = -2;
 	if (self->ad_brkmdltype < 0.0f)
@@ -3606,7 +3606,7 @@ void ad_misc_breakable_pot2b ()
 // ad/ad_breakable.qc:1798
 void ad_misc_breakable_pot2c ()
 {
-	const FnFrame frame (fnum::ad_misc_breakable_pot2c, 3);
+	const FnFrame frame (fnum::ad_misc_breakable_pot2c);
 	const Ent self = game::self ();
 	// if (self.ad_brkmdltype < 0) self.ad_brkmdltype = -2;
 	if (self->ad_brkmdltype < 0.0f)
@@ -3626,7 +3626,7 @@ void ad_misc_breakable_pot2c ()
 // ad/ad_breakable.qc:1803
 void ad_misc_breakable_pot2d ()
 {
-	const FnFrame frame (fnum::ad_misc_breakable_pot2d, 3);
+	const FnFrame frame (fnum::ad_misc_breakable_pot2d);
 	const Ent self = game::self ();
 	// if (self.ad_brkmdltype < 0) self.ad_brkmdltype = -2;
 	if (self->ad_brkmdltype < 0.0f)
@@ -3646,7 +3646,7 @@ void ad_misc_breakable_pot2d ()
 // ad/ad_breakable.qc:1808
 void ad_misc_breakable_pot2aflr ()
 {
-	const FnFrame frame (fnum::ad_misc_breakable_pot2aflr, 3);
+	const FnFrame frame (fnum::ad_misc_breakable_pot2aflr);
 	const Ent self = game::self ();
 	// self.ad_brkmdltype = 25;
 	self.set (&qfields::ad_brkmdltype, 25.0f);

@@ -40,7 +40,7 @@ namespace qc
 int VR_Ogre_FriendOnLob (float deg)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Ogre_FriendOnLob, 1);
+	const FnFrame frame (fnum::VR_Ogre_FriendOnLob);
 	const Ent self = game::self ();
 	float i, ternary, ternary_77509;
 	int probe;
@@ -58,7 +58,7 @@ int VR_Ogre_FriendOnLob (float deg)
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (deg > 0.0f)
 		{
 			ternary = 3.0f;
@@ -104,7 +104,7 @@ int VR_Ogre_FriendOnLob (float deg)
 int VR_Ogre_FriendInWay ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Ogre_FriendInWay, 3);
+	const FnFrame frame (fnum::VR_Ogre_FriendInWay);
 	const Ent self = game::self ();
 	float t1 = F(87042); // (read before written on a path: the VM's slot)
 	float deg, d, ternary;
@@ -149,7 +149,7 @@ int VR_Ogre_FriendInWay ()
 float VR_Ogre_FriendHold ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Ogre_FriendHold, 2);
+	const FnFrame frame (fnum::VR_Ogre_FriendHold);
 	const Ent self = game::self ();
 	float care, giveup, t0, t1;
 	// float care = cvar_hget(cvarh_vr_ogre_friendly_care);
@@ -195,7 +195,7 @@ float VR_Ogre_FriendHold ()
 void VR_Ogre_FriendStepOver ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Ogre_FriendStepOver, 3);
+	const FnFrame frame (fnum::VR_Ogre_FriendStepOver);
 	const Ent self = game::self ();
 	float t1 = F(87042); // (read before written on a path: the VM's slot)
 	float t0;

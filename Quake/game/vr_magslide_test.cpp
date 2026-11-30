@@ -52,7 +52,7 @@ namespace qc
 int VR_MST_Name (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MST_Name, 2);
+	const FnFrame frame (fnum::VR_MST_Name);
 	int ternary;
 	// return xHand == cVR_MainHand ? "main" : "off";
 	if (xHand == G->TRUE_)
@@ -68,7 +68,7 @@ int VR_MST_Name (float xHand)
 void VR_MST_Pose (float xTurn)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MST_Pose, 2);
+	const FnFrame frame (fnum::VR_MST_Pose);
 	float side, ternary, t0, t1;
 	// float side = vr_mst_hand == cVR_MainHand ? 0.25 : -0.25;
 	if (G->vr_mst_hand == G->TRUE_)
@@ -93,7 +93,7 @@ void VR_MST_Pose (float xTurn)
 void VR_MST_Give (float xWid, float xClip)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MST_Give, 6);
+	const FnFrame frame (fnum::VR_MST_Give);
 	float t3;
 	int p, os;
 	// entity p = vr_mst_player;
@@ -126,7 +126,7 @@ void VR_MST_Give (float xWid, float xClip)
 void VR_MST_Seat ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MST_Seat, 9);
+	const FnFrame frame (fnum::VR_MST_Seat);
 	float other;
 	int p, os, r;
 	// entity p = vr_mst_player;
@@ -156,7 +156,7 @@ void VR_MST_Seat ()
 void VR_MST_Button (int xPress)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MST_Button, 2);
+	const FnFrame frame (fnum::VR_MST_Button);
 	// localcmd(sprintf("vr_mock_button %s secondary %s\n", VR_MST_Name(vr_mst_hand), xPress));
 	I(OFS_RETURN) = qc::VR_MST_Name(G->vr_mst_hand);
 	QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(75371, "vr_mock_button %s secondary %s\n"), F(OFS_RETURN), xPress));
@@ -166,7 +166,7 @@ void VR_MST_Button (int xPress)
 // vr_magslide_test.qc:92
 void VR_MST_CheckSlide (int xWhat, float xFirst, float xLast, float xStepMost)
 {
-	QCPP_ENTERF(21660, 2);
+	QCPP_ENTERF(21660);
 	float full, off, n, first, last, step, t0, t1;
 	// float full = cvar_hget(cvarh_vr_test_magslide_full);
 	full = qbi::cvar_hget(G->cvarh_vr_test_magslide_full);
@@ -205,7 +205,7 @@ void VR_MST_CheckSlide (int xWhat, float xFirst, float xLast, float xStepMost)
 void VR_MST_End ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MST_End, 2);
+	const FnFrame frame (fnum::VR_MST_End);
 	// cvar_set("vr_reload_mode_npistol", ftos(vr_mst_mode0));
 	F(OFS_PARM0) = G->vr_mst_mode0;
 	QCPP_BUILTIN(773035, 1, 23); // ftos
@@ -239,7 +239,7 @@ void VR_MST_End ()
 void VR_MagSlide_TestFrame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MagSlide_TestFrame, 2);
+	const FnFrame frame (fnum::VR_MagSlide_TestFrame);
 	[[maybe_unused]] float full;
 	float req, bit, ternary, s, f, eject, seat, pop, share, mode, ejectStep, seatStep, ternary_77513, ternary_77514, ternary_77515, ternary_77516, ternary_77517, ternary_77518, ternary_77519, ternary_77520, ternary_77521, along, ternary_77536, ternary_77537, hp, t0, t1, t2, t10, t11, t12;
 	int p, r, os9, os32, os15, m15;

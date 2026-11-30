@@ -88,7 +88,7 @@ namespace qc
 float ent_is_holding (int e, float wid)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ent_is_holding, 3);
+	const FnFrame frame (fnum::ent_is_holding);
 	float t1 = F(86398); // (read before written on a path: the VM's slot)
 	float t0;
 	// return e.weapon == wid || e.weapon2 == wid;
@@ -104,7 +104,7 @@ float ent_is_holding (int e, float wid)
 float bot_size_player (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::bot_size_player, 8);
+	const FnFrame frame (fnum::bot_size_player);
 	float sz, t0;
 	// sz = e.health + e.armorvalue * e.armortype;
 	sz = E(e)->health + (E(e)->armorvalue * E(e)->armortype);
@@ -214,7 +214,7 @@ float bot_size_player (int e)
 void bot_dodge_stuff ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::bot_dodge_stuff, 2);
+	const FnFrame frame (fnum::bot_dodge_stuff);
 	const Ent self = game::self ();
 	float avdist, foesz, flen, tsz, t0, t1;
 	int foe;
@@ -252,7 +252,7 @@ void bot_dodge_stuff ()
 	// while(foe)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!foe) break;
 		// flen = vlen(foe.origin - self.origin);
 		flen = qbi::vlen(E(foe)->origin - self->origin);
@@ -276,7 +276,7 @@ void bot_dodge_stuff ()
 		// while(foe)
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!foe) break;
 			// if(foe.owner != self)
 			if (E(foe)->owner != G->self)
@@ -304,7 +304,7 @@ void bot_dodge_stuff ()
 			// while(foe)
 			for (;;)
 			{
-				frame.loop (1);
+				frame.loop ();
 				if (!foe) break;
 				// if(foe.owner != self)
 				if (E(foe)->owner != G->self)
@@ -336,7 +336,7 @@ void bot_dodge_stuff ()
 		// while(foe)
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!foe) goto s430627;
 			// if(foe.flags & FL_MONSTER)
 			if ((float)((int)E(foe)->flags & (int)G->FL_MONSTER_) != 0.0f)
@@ -374,7 +374,7 @@ void bot_dodge_stuff ()
 	// while(foe)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!foe) break;
 		// if(foe != self)
 		if (foe != G->self.ofs ())
@@ -448,7 +448,7 @@ s430627:
 // frikbot/bot_fight.qc:232
 glm::vec3 weapon_range (float wid)
 {
-	const FnFrame frame (fnum::weapon_range, 2);
+	const FnFrame frame (fnum::weapon_range);
 	float c;
 	bool t0;
 	// if(wid == WID_AXE)              { return '48 0 64'; }
@@ -537,7 +537,7 @@ glm::vec3 weapon_range (float wid)
 float bot_has_usable (float wid)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::bot_has_usable, 3);
+	const FnFrame frame (fnum::bot_has_usable);
 	float t0;
 	bool t1;
 	// return VR_WeaponUtil_EntHasWeapon(self, wid) && !VR_Run_RefusesFire(wid);
@@ -553,7 +553,7 @@ float bot_has_usable (float wid)
 // frikbot/bot_fight.qc:274
 float bot_melee_weapon ()
 {
-	const FnFrame frame (fnum::bot_melee_weapon, 7);
+	const FnFrame frame (fnum::bot_melee_weapon);
 	const Ent self = game::self ();
 	float m;
 	bool t0;
@@ -572,7 +572,7 @@ float bot_melee_weapon ()
 // frikbot/bot_fight.qc:286
 float bot_pick_nth (float i)
 {
-	const FnFrame frame (fnum::bot_pick_nth, 2);
+	const FnFrame frame (fnum::bot_pick_nth);
 	float ternary, ternary_77501, ternary_77502, ternary_77503, ternary_77504, ternary_77505, ternary_77506, ternary_77507, ternary_77508, ternary_77509;
 	// return i == 0 ? WID_ROCKET_LAUNCHER : i == 1 ? WID_LIGHTNING : i == 2 ? WID_LASER_CANNON : i == 3 ? WID_SUPER_NAILGUN :
 	if (i == 0.0f)
@@ -664,14 +664,14 @@ float bot_pick_nth (float i)
 void bot_clips_to_ammo ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::bot_clips_to_ammo, 1);
+	const FnFrame frame (fnum::bot_clips_to_ammo);
 	const Ent self = game::self ();
 	float hand, xHand, ternary, n, wid, aid, t8;
 	// for(float hand = 0; hand < 2; hand++)
 	hand = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(hand < 2.0f)) break;
 		// float xHand = hand == 0 ? cVR_MainHand : cVR_OffHand;
 		if (hand == 0.0f)
@@ -712,7 +712,7 @@ void bot_clips_to_ammo ()
 float bot_can_fire (float wid)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::bot_can_fire, 2);
+	const FnFrame frame (fnum::bot_can_fire);
 	const Ent self = game::self ();
 	float aid, need, ternary, t0;
 	// if(!bot_has_usable(wid) || (wid == WID_LIGHTNING && self.waterlevel > 1))
@@ -748,7 +748,7 @@ float bot_can_fire (float wid)
 float bot_pick_weapon (float brange)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::bot_pick_weapon, 1);
+	const FnFrame frame (fnum::bot_pick_weapon);
 	float t3 = F(86430); // (read before written on a path: the VM's slot)
 	float i, wid;
 	glm::vec3 v;
@@ -757,7 +757,7 @@ float bot_pick_weapon (float brange)
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < G->IID_WETSUIT_)) break;
 		// float wid = bot_pick_nth(i);
 		wid = qc::bot_pick_nth(i);
@@ -790,7 +790,7 @@ float bot_pick_weapon (float brange)
 void bot_weapon_switch (float brange)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::bot_weapon_switch, 2);
+	const FnFrame frame (fnum::bot_weapon_switch);
 	const Ent self = game::self ();
 	float t1 = F(86430); // (read before written on a path: the VM's slot)
 	float wid, t0;
@@ -832,7 +832,7 @@ void bot_weapon_switch (float brange)
 float bot_by_skill (float sk, float a, float b, float c, float d)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::bot_by_skill, 2);
+	const FnFrame frame (fnum::bot_by_skill);
 	float ternary, ternary_77505, ternary_77506;
 	// sk = max(0, min(3, rint(sk)));
 	F(OFS_RETURN) = qbi::rint(sk);
@@ -866,7 +866,7 @@ float bot_by_skill (float sk, float a, float b, float c, float d)
 // frikbot/bot_fight.qc:380
 float bot_aim_err (int b)
 {
-	const FnFrame frame (fnum::bot_aim_err, 6);
+	const FnFrame frame (fnum::bot_aim_err);
 	// float(entity b) bot_aim_err = { return bot_by_skill(b.b_skill, 6, 4, 2.5, 1.2); };       // degrees
 	return qc::bot_by_skill(E(b)->b_skill, 6.0f, 4.0f, 2.5f, 1.20000005f);
 }
@@ -874,7 +874,7 @@ float bot_aim_err (int b)
 // frikbot/bot_fight.qc:381
 float bot_aim_lag (int b)
 {
-	const FnFrame frame (fnum::bot_aim_lag, 6);
+	const FnFrame frame (fnum::bot_aim_lag);
 	// float(entity b) bot_aim_lag = { return bot_by_skill(b.b_skill, 0.12, 0.08, 0.05, 0.02); }; // s
 	return qc::bot_by_skill(E(b)->b_skill, 0.119999997f, 0.0799999982f, 0.0500000007f, 0.0199999996f);
 }
@@ -882,7 +882,7 @@ float bot_aim_lag (int b)
 // frikbot/bot_fight.qc:382
 float bot_react (int b)
 {
-	const FnFrame frame (fnum::bot_react, 6);
+	const FnFrame frame (fnum::bot_react);
 	// float(entity b) bot_react   = { return bot_by_skill(b.b_skill, 0.8, 0.55, 0.35, 0.2); };  // s
 	return qc::bot_by_skill(E(b)->b_skill, 0.800000012f, 0.550000012f, 0.349999994f, 0.200000003f);
 }
@@ -890,7 +890,7 @@ float bot_react (int b)
 // frikbot/bot_fight.qc:383
 float bot_burst (int b)
 {
-	const FnFrame frame (fnum::bot_burst, 6);
+	const FnFrame frame (fnum::bot_burst);
 	// float(entity b) bot_burst   = { return bot_by_skill(b.b_skill, 0.9, 1.2, 1.8, 3); };      // s
 	return qc::bot_by_skill(E(b)->b_skill, 0.899999976f, 1.20000005f, 1.79999995f, 3.0f);
 }
@@ -898,7 +898,7 @@ float bot_burst (int b)
 // frikbot/bot_fight.qc:384
 float bot_pause (int b)
 {
-	const FnFrame frame (fnum::bot_pause, 6);
+	const FnFrame frame (fnum::bot_pause);
 	// float(entity b) bot_pause   = { return bot_by_skill(b.b_skill, 0.7, 0.5, 0.3, 0.15); };   // s
 	return qc::bot_by_skill(E(b)->b_skill, 0.699999988f, 0.5f, 0.300000012f, 0.150000006f);
 }
@@ -906,7 +906,7 @@ float bot_pause (int b)
 // frikbot/bot_fight.qc:385
 float bot_turn (int b)
 {
-	const FnFrame frame (fnum::bot_turn, 6);
+	const FnFrame frame (fnum::bot_turn);
 	// float(entity b) bot_turn    = { return bot_by_skill(b.b_skill, 0.6, 0.8, 1, 1); };         // of the keys' turn speed
 	return qc::bot_by_skill(E(b)->b_skill, 0.600000024f, 0.800000012f, 1.0f, 1.0f);
 }
@@ -914,7 +914,7 @@ float bot_turn (int b)
 // frikbot/bot_fight.qc:386
 float bot_notice (int b)
 {
-	const FnFrame frame (fnum::bot_notice, 6);
+	const FnFrame frame (fnum::bot_notice);
 	// float(entity b) bot_notice  = { return bot_by_skill(b.b_skill, 800, 1200, 1800, 100000); }; // units
 	return qc::bot_by_skill(E(b)->b_skill, 800.0f, 1200.0f, 1800.0f, 100000.0f);
 }
@@ -923,7 +923,7 @@ float bot_notice (int b)
 glm::vec3 bot_aim_point (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::bot_aim_point, 6);
+	const FnFrame frame (fnum::bot_aim_point);
 	const Ent self = game::self ();
 	float scale, ang, r, a, dist, t0;
 	glm::vec3 mid, at, eye, v0;
@@ -979,7 +979,7 @@ glm::vec3 bot_aim_point (int e)
 float bot_fire_ready ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::bot_fire_ready, 4);
+	const FnFrame frame (fnum::bot_fire_ready);
 	const Ent self = game::self ();
 	float t2;
 	int t0, t1;
@@ -1042,7 +1042,7 @@ float bot_fire_ready ()
 float bot_windup (int b)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::bot_windup, 2);
+	const FnFrame frame (fnum::bot_windup);
 	float t0;
 	// return max(0, cvar_hget(cvarh_vr_bot_swing_windup)) * bot_by_skill(b.b_skill, 1, 0.75, 0.5, 0.25);
 	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_bot_swing_windup);
@@ -1055,7 +1055,7 @@ float bot_windup (int b)
 float bot_blow_coming (int a)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::bot_blow_coming, 4);
+	const FnFrame frame (fnum::bot_blow_coming);
 	const Ent self = game::self ();
 	float t6 = F(86435); // (read before written on a path: the VM's slot)
 	float t0, t1, t2;
@@ -1140,7 +1140,7 @@ float bot_blow_coming (int a)
 void bot_parry_frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::bot_parry_frame, 6);
+	const FnFrame frame (fnum::bot_parry_frame);
 	const Ent self = game::self ();
 	float melee, sk, chance, ternary_77505, ternary_77506, ternary_77507, delay, ternary_77509, ternary_77510, ternary_77511, want, ease, ternary_77515, was, ternary_77517, ternary_77518, ternary_77519, t0, t2, t3;
 	int a, p, ternary, ternary_77512;
@@ -1182,7 +1182,7 @@ void bot_parry_frame ()
 			p = QBUILTINI(qb::findradius, self->origin, G->BOT_PARRY_NEAR_);
 			for (;;)
 			{
-				frame.loop (3);
+				frame.loop ();
 				if (!(QF(p) && QCPP_ENOT(a))) break;
 				// if(((p.flags & FL_CLIENT) && (deathmatch || teamplay)) || (p.flags & FL_MONSTER))
 				t2 = (float)((int)E(p)->flags & (int)G->FL_CLIENT_);
@@ -1363,7 +1363,7 @@ void bot_parry_frame ()
 glm::vec3 bot_reach_point (int e, float vh)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::bot_reach_point, 3);
+	const FnFrame frame (fnum::bot_reach_point);
 	float ok;
 	int was;
 	glm::vec3 ternary;
@@ -1395,7 +1395,7 @@ glm::vec3 bot_reach_point (int e, float vh)
 void bot_reach_end (float xAgain)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::bot_reach_end, 10);
+	const FnFrame frame (fnum::bot_reach_end);
 	const Ent self = game::self ();
 	// self.vr_botreach = world;
 	self.set (&qfields::vr_botreach, G->world);
@@ -1412,7 +1412,7 @@ void bot_reach_end (float xAgain)
 void bot_reach_start (int e, float vh, glm::vec3 xFrom)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::bot_reach_start, 11);
+	const FnFrame frame (fnum::bot_reach_start);
 	const Ent self = game::self ();
 	// self.vr_botreach = e;
 	self.set (&qfields::vr_botreach, Ent (e));
@@ -1431,7 +1431,7 @@ void bot_reach_start (int e, float vh, glm::vec3 xFrom)
 void bot_punch_start (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::bot_punch_start, 5);
+	const FnFrame frame (fnum::bot_punch_start);
 	const Ent self = game::self ();
 	// self.vr_botpunch = time;
 	self.set (&qfields::vr_botpunch, G->time);
@@ -1444,7 +1444,7 @@ void bot_punch_start (int e)
 float bot_reach_valid (int e, float vh)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::bot_reach_valid, 4);
+	const FnFrame frame (fnum::bot_reach_valid);
 	float t0;
 	// if(e.flags & FL_CLIENT)
 	if ((float)((int)E(e)->flags & (int)G->FL_CLIENT_) != 0.0f)
@@ -1466,7 +1466,7 @@ float bot_reach_valid (int e, float vh)
 void bot_reach_frame (glm::vec3 xChest)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::bot_reach_frame, 4);
+	const FnFrame frame (fnum::bot_reach_frame);
 	const Ent self = game::self ();
 	float t5 = F(86446); // (read before written on a path: the VM's slot)
 	float st, s, m2u, step, t2, t4;
@@ -1612,7 +1612,7 @@ void bot_reach_frame (glm::vec3 xChest)
 float bot_punch_pose (glm::vec3 xChest, glm::vec3 xRest)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::bot_punch_pose, 10);
+	const FnFrame frame (fnum::bot_punch_pose);
 	const Ent self = game::self ();
 	float st, thrust, t0;
 	int e;
@@ -1689,7 +1689,7 @@ float bot_punch_pose (glm::vec3 xChest, glm::vec3 xRest)
 void bot_setvrfields ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::bot_setvrfields, 3);
+	const FnFrame frame (fnum::bot_setvrfields);
 	const Ent self = game::self ();
 	float t3 = F(77541); // (read before written on a path: the VM's slot)
 	float fresh, synth, m2u, t0;
@@ -1919,7 +1919,7 @@ void bot_setvrfields ()
 void bot_shoot ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::bot_shoot, 3);
+	const FnFrame frame (fnum::bot_shoot);
 	const Ent self = game::self ();
 	float t4 = F(86454); // (read before written on a path: the VM's slot)
 	float g_, ow, t0, t2;
@@ -1971,13 +1971,13 @@ void bot_shoot ()
 float bot_dual_pick (float mw, float mf)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::bot_dual_pick, 1);
+	const FnFrame frame (fnum::bot_dual_pick);
 	float w, i, ternary, ternary_77504, ternary_77505, ternary_77506, ternary_77507, ternary_77508, ternary_77509;
 	// for(float i = 0; i < 8; i++)
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < 8.0f)) break;
 		// w = i == 0 ? WID_SUPER_NAILGUN : i == 1 ? WID_SUPER_SHOTGUN : i == 2 ? WID_NAILGUN : i == 3 ? WID_LIGHTNING :
 		if (i == 0.0f)
@@ -2055,7 +2055,7 @@ float bot_dual_pick (float mw, float mf)
 void bot_offhand_ai ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::bot_offhand_ai, 5);
+	const FnFrame frame (fnum::bot_offhand_ai);
 	float t11 = F(77531); // (read before written on a path: the VM's slot)
 	float t22 = F(86474); // (read before written on a path: the VM's slot)
 	float ow, mw, mf, dual, of, pick, vh, ternary, bestd, gun, d, t0, t2, t5, t9, t12, t14, t20;
@@ -2275,7 +2275,7 @@ void bot_offhand_ai ()
 	e = QBUILTINI(qb::findradius, chest, G->VR_MELEE_RIBS_);
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// float gun = (e.handtouch == wpnthrow_handtouch) && (e.vr_wpn_from != self) &&
 		t20 = E(e)->handtouch == G->wpnthrow_handtouch;
@@ -2330,7 +2330,7 @@ void bot_offhand_ai ()
 void bot_fight_style ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::bot_fight_style, 6);
+	const FnFrame frame (fnum::bot_fight_style);
 	const Ent self = game::self ();
 	float mysz, foesz, foedist;
 	int t7;

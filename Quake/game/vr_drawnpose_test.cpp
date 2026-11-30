@@ -47,7 +47,7 @@ namespace qc
 // vr_drawnpose_test.qc:18
 float VR_DPT_Wid (float k)
 {
-	const FnFrame frame (fnum::VR_DPT_Wid, 2);
+	const FnFrame frame (fnum::VR_DPT_Wid);
 	// if(k == 0) { return WID_NAILPISTOL; }
 	if (k == 0.0f)
 	{
@@ -66,7 +66,7 @@ float VR_DPT_Wid (float k)
 void VR_DPT_Measure (int g_, int what)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DPT_Measure, 3);
+	const FnFrame frame (fnum::VR_DPT_Measure);
 	float ang, len, grip, ternary_77523, want, ternary_77529, t0, t1, t6;
 	int p, wn, ternary, ternary_77504, pk;
 	glm::vec3 dfw, dat, ax, size, hv, src, at, v0;
@@ -206,7 +206,7 @@ void VR_DPT_Measure (int g_, int what)
 float VR_DPT_Pellet (int g_, float along)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DPT_Pellet, 3);
+	const FnFrame frame (fnum::VR_DPT_Pellet);
 	float n;
 	int p;
 	glm::vec3 ax, q, side, v0;
@@ -247,7 +247,7 @@ float VR_DPT_Pellet (int g_, float along)
 void VR_DPT_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DPT_Frame, 5);
+	const FnFrame frame (fnum::VR_DPT_Frame);
 	float t, ternary, t0;
 	int t1 = I(87717); // (read before written on a path: the VM's slot)
 	int pl, g_;

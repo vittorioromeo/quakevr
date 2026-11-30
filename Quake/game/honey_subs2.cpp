@@ -75,7 +75,7 @@ namespace qc
 float mod (float v, float m)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::mod, 2);
+	const FnFrame frame (fnum::mod);
 	float r, t0;
 	// if(m == 0) objerror("Illegal op: mod(x, 0)!");
 	if (m == 0.0f)
@@ -102,7 +102,7 @@ float mod (float v, float m)
 // honey_subs2.qc:19
 glm::vec3 modvec (glm::vec3 v, float m)
 {
-	const FnFrame frame (fnum::modvec, 3);
+	const FnFrame frame (fnum::modvec);
 	// v_x = mod(v_x, m);
 	v.x = qc::mod(v.x, m);
 	// v_y = mod(v_y, m);
@@ -116,7 +116,7 @@ glm::vec3 modvec (glm::vec3 v, float m)
 // honey_subs2.qc:28
 float tween_f (float from, float to, float fraction)
 {
-	const FnFrame frame (fnum::tween_f, 5);
+	const FnFrame frame (fnum::tween_f);
 	// return (from * (1 - fraction)) + (to * fraction);
 	return (from * (1.0f - fraction)) + (to * fraction);
 }
@@ -124,7 +124,7 @@ float tween_f (float from, float to, float fraction)
 // honey_subs2.qc:33
 glm::vec3 tween_v (glm::vec3 from, glm::vec3 to, float fraction)
 {
-	const FnFrame frame (fnum::tween_v, 4);
+	const FnFrame frame (fnum::tween_v);
 	glm::vec3 res;
 	// res_x = tween_f(from_x, to_x, fraction);
 	res.x = qc::tween_f(from.x, to.x, fraction);
@@ -139,7 +139,7 @@ glm::vec3 tween_v (glm::vec3 from, glm::vec3 to, float fraction)
 // honey_subs2.qc:44
 float tween_f_sq (float from, float to, float fraction)
 {
-	const FnFrame frame (fnum::tween_f_sq, 8);
+	const FnFrame frame (fnum::tween_f_sq);
 	// fraction = 1 - fraction;
 	fraction = 1.0f - fraction;
 	// fraction = fraction * fraction;
@@ -153,7 +153,7 @@ float tween_f_sq (float from, float to, float fraction)
 // honey_subs2.qc:54
 glm::vec3 tween_v_sq (glm::vec3 from, glm::vec3 to, float fraction)
 {
-	const FnFrame frame (fnum::tween_v_sq, 4);
+	const FnFrame frame (fnum::tween_v_sq);
 	glm::vec3 res;
 	// res_x = tween_f_sq(from_x, to_x, fraction);
 	res.x = qc::tween_f_sq(from.x, to.x, fraction);
@@ -169,7 +169,7 @@ glm::vec3 tween_v_sq (glm::vec3 from, glm::vec3 to, float fraction)
 void stuffcmd_digit (int client, float f)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::stuffcmd_digit, 2);
+	const FnFrame frame (fnum::stuffcmd_digit);
 	float d;
 	// d = floor(f);
 	d = qbi::floor(f);
@@ -260,7 +260,7 @@ void stuffcmd_digit (int client, float f)
 void stuffcmd_int (int client, float f, float numdigits)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::stuffcmd_int, 2);
+	const FnFrame frame (fnum::stuffcmd_int);
 	float t0;
 	// if(f == 0){
 	if (f == 0.0f)
@@ -288,7 +288,7 @@ void stuffcmd_int (int client, float f, float numdigits)
 		// while(tmp >= 1){
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(t0 >= 1.0f)) break;
 			// tmp = tmp / 10;
 			t0 = t0 / 10.0f;
@@ -300,7 +300,7 @@ void stuffcmd_int (int client, float f, float numdigits)
 	// while(numdigits > 1){
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(numdigits > 1.0f)) break;
 		// numdigits = numdigits / 10;
 		numdigits = numdigits / 10.0f;
@@ -316,7 +316,7 @@ void stuffcmd_int (int client, float f, float numdigits)
 void stuffcmd_float (int client, float f)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::stuffcmd_float, 3);
+	const FnFrame frame (fnum::stuffcmd_float);
 	float intpart, decpart, isNegative;
 	// isNegative = FALSE;
 	isNegative = G->cVR_OffHand;
@@ -361,7 +361,7 @@ void stuffcmd_float (int client, float f)
 void dprint_digit (float f)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::dprint_digit, 2);
+	const FnFrame frame (fnum::dprint_digit);
 	float d;
 	// d = floor(f);
 	d = qbi::floor(f);
@@ -452,7 +452,7 @@ void dprint_digit (float f)
 void dprint_int (float f, float numdigits)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::dprint_int, 2);
+	const FnFrame frame (fnum::dprint_int);
 	float t0;
 	// if(f == 0){
 	if (f == 0.0f)
@@ -480,7 +480,7 @@ void dprint_int (float f, float numdigits)
 		// while(tmp >= 1){
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(t0 >= 1.0f)) break;
 			// tmp = tmp / 10;
 			t0 = t0 / 10.0f;
@@ -492,7 +492,7 @@ void dprint_int (float f, float numdigits)
 	// while(numdigits > 1){
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(numdigits > 1.0f)) break;
 		// numdigits = numdigits / 10;
 		numdigits = numdigits / 10.0f;
@@ -508,7 +508,7 @@ void dprint_int (float f, float numdigits)
 void dprint_float (float f)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::dprint_float, 3);
+	const FnFrame frame (fnum::dprint_float);
 	float intpart, decpart, isNegative;
 	// isNegative = FALSE;
 	isNegative = G->cVR_OffHand;
@@ -553,7 +553,7 @@ void dprint_float (float f)
 void dprint_str_f_str (int s1, float f, int s2)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::dprint_str_f_str, 2);
+	const FnFrame frame (fnum::dprint_str_f_str);
 	// dprint(s1);
 	QBUILTIN(qb::dprint, s1);
 	// dprint_float(f);
@@ -567,7 +567,7 @@ void dprint_str_f_str (int s1, float f, int s2)
 void dprint_str_v_str (int s1, glm::vec3 v, int s2)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::dprint_str_v_str, 2);
+	const FnFrame frame (fnum::dprint_str_v_str);
 	// dprint(s1);
 	QBUILTIN(qb::dprint, s1);
 	// dprint("[");
@@ -593,7 +593,7 @@ void dprint_str_v_str (int s1, glm::vec3 v, int s2)
 void SUB_CalcMoveRotate (glm::vec3 tdest, float tspeed, glm::vec3 tangle, int func)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::SUB_CalcMoveRotate, 1);
+	const FnFrame frame (fnum::SUB_CalcMoveRotate);
 	const Ent self = game::self ();
 	float len, traveltime;
 	glm::vec3 vdestdelta, adestdelta, v0;
@@ -688,7 +688,7 @@ void SUB_CalcMoveRotate (glm::vec3 tdest, float tspeed, glm::vec3 tangle, int fu
 void SUB_CalcMoveRotateTime (glm::vec3 tdest, float ttime, glm::vec3 tangle, int func)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::SUB_CalcMoveRotateTime, 1);
+	const FnFrame frame (fnum::SUB_CalcMoveRotateTime);
 	const Ent self = game::self ();
 	[[maybe_unused]] float travelspeed;
 	float len;
@@ -774,7 +774,7 @@ void SUB_CalcMoveRotateTime (glm::vec3 tdest, float ttime, glm::vec3 tangle, int
 void SUB_CalcMoveRotateDone ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::SUB_CalcMoveRotateDone, 3);
+	const FnFrame frame (fnum::SUB_CalcMoveRotateDone);
 	// setorigin(self, self.finaldest);
 	QBUILTIN(qb::setorigin, G->self, E(G->self)->finaldest);
 	// self.velocity = '0 0 0';
@@ -798,7 +798,7 @@ void SUB_CalcMoveRotateDone ()
 void SUB_CalcMoveSpline (glm::vec3 tdest, glm::vec3 tangle, float ttime, float cpOffset, glm::vec3 aOffset, int func)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::SUB_CalcMoveSpline, 1);
+	const FnFrame frame (fnum::SUB_CalcMoveSpline);
 	const Ent self = game::self ();
 	glm::vec3 a;
 	// if(!cpOffset) cpOffset = 128;
@@ -855,7 +855,7 @@ void SUB_CalcMoveSpline (glm::vec3 tdest, glm::vec3 tangle, float ttime, float c
 void SUB_CalcMoveSpline_norotate (glm::vec3 tdest, glm::vec3 tangle, float ttime, float cpOffset, int func)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::SUB_CalcMoveSpline_norotate, 1);
+	const FnFrame frame (fnum::SUB_CalcMoveSpline_norotate);
 	const Ent self = game::self ();
 	glm::vec3 a;
 	// if(!cpOffset) cpOffset = 128;
@@ -910,7 +910,7 @@ void SUB_CalcMoveSpline_norotate (glm::vec3 tdest, glm::vec3 tangle, float ttime
 void SUB_CalcMoveSplineTick ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::SUB_CalcMoveSplineTick, 8);
+	const FnFrame frame (fnum::SUB_CalcMoveSplineTick);
 	const Ent self = game::self ();
 	glm::vec3 nextOrigin, nextAngle;
 	// self.currentTick = self.currentTick + 1;
@@ -940,7 +940,7 @@ void SUB_CalcMoveSplineTick ()
 void SUB_CalcMoveSplineTick_norotate ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::SUB_CalcMoveSplineTick_norotate, 8);
+	const FnFrame frame (fnum::SUB_CalcMoveSplineTick_norotate);
 	const Ent self = game::self ();
 	glm::vec3 nextOrigin;
 	// self.currentTick = self.currentTick + 1;
@@ -966,7 +966,7 @@ void SUB_CalcMoveSplineTick_norotate ()
 void SUB_CalcMoveSplineDone ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::SUB_CalcMoveSplineDone, 3);
+	const FnFrame frame (fnum::SUB_CalcMoveSplineDone);
 	int doIt;
 	// setorigin(self, self.s_p3);
 	QBUILTIN(qb::setorigin, G->self, E(G->self)->s_p3);
@@ -995,7 +995,7 @@ void SUB_CalcMoveSplineDone ()
 void SUB_CalcMoveSplineDone_norotate ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::SUB_CalcMoveSplineDone_norotate, 3);
+	const FnFrame frame (fnum::SUB_CalcMoveSplineDone_norotate);
 	int doIt;
 	// setorigin(self, self.s_p3);
 	QBUILTIN(qb::setorigin, G->self, E(G->self)->s_p3);
@@ -1021,7 +1021,7 @@ void SUB_CalcMoveSplineDone_norotate ()
 // honey_subs2.qc:743
 float B1_ (float t)
 {
-	const FnFrame frame (fnum::B1, 3);
+	const FnFrame frame (fnum::B1);
 	// float(float t) B1 = { return t * t * t;}
 	return (t * t) * t;
 }
@@ -1029,7 +1029,7 @@ float B1_ (float t)
 // honey_subs2.qc:744
 float B2_ (float t)
 {
-	const FnFrame frame (fnum::B2, 5);
+	const FnFrame frame (fnum::B2);
 	// float(float t) B2 = { return 3 * t * t * (1 - t);}
 	return ((3.0f * t) * t) * (1.0f - t);
 }
@@ -1037,7 +1037,7 @@ float B2_ (float t)
 // honey_subs2.qc:745
 float B3_ (float t)
 {
-	const FnFrame frame (fnum::B3, 6);
+	const FnFrame frame (fnum::B3);
 	float t0;
 	// float(float t) B3 = { return 3 * t * (1 - t) * (1 - t);}
 	t0 = (3.0f * t) * (1.0f - t);
@@ -1047,7 +1047,7 @@ float B3_ (float t)
 // honey_subs2.qc:746
 float B4_ (float t)
 {
-	const FnFrame frame (fnum::B4, 6);
+	const FnFrame frame (fnum::B4);
 	float t0;
 	// float(float t) B4 = { return (1 - t) * (1 - t) * (1 - t);}
 	t0 = (1.0f - t) * (1.0f - t);
@@ -1057,7 +1057,7 @@ float B4_ (float t)
 // honey_subs2.qc:749
 glm::vec3 InterpolatePoint ()
 {
-	const FnFrame frame (fnum::InterpolatePoint, 7);
+	const FnFrame frame (fnum::InterpolatePoint);
 	const Ent self = game::self ();
 	float t;
 	glm::vec3 ret, v0;
@@ -1086,7 +1086,7 @@ glm::vec3 InterpolatePoint ()
 glm::vec3 InterpolateAngle ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::InterpolateAngle, 30);
+	const FnFrame frame (fnum::InterpolateAngle);
 	const Ent self = game::self ();
 	float t;
 	glm::vec3 A_, B_, C_, AB_, BC_, DE_;
@@ -1118,7 +1118,7 @@ glm::vec3 InterpolateAngle ()
 void SUB_DoLater_think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::SUB_DoLater_think, 6);
+	const FnFrame frame (fnum::SUB_DoLater_think);
 	int oself, oactivator;
 	// oself = self;
 	oself = G->self.ofs ();
@@ -1143,7 +1143,7 @@ void SUB_DoLater_think ()
 void SUB_DoLater (int func, float later)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::SUB_DoLater, 2);
+	const FnFrame frame (fnum::SUB_DoLater);
 	int t0;
 	// if(later <= 0){
 	if (later <= 0.0f)
@@ -1172,7 +1172,7 @@ void SUB_DoLater (int func, float later)
 void SUB_DoLaterSelf_think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::SUB_DoLaterSelf_think, 4);
+	const FnFrame frame (fnum::SUB_DoLaterSelf_think);
 	int oactivator;
 	// oactivator = activator;
 	oactivator = G->activator.ofs ();
@@ -1189,7 +1189,7 @@ void SUB_DoLaterSelf_think ()
 void SUB_DoLaterSelf (int func, float later)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::SUB_DoLaterSelf, 2);
+	const FnFrame frame (fnum::SUB_DoLaterSelf);
 	// if(later <= 0){
 	if (later <= 0.0f)
 	{
@@ -1212,7 +1212,7 @@ void SUB_DoLaterSelf (int func, float later)
 // honey_subs2.qc:869
 float sin_tbl (float v)
 {
-	const FnFrame frame (fnum::sin_tbl, 3);
+	const FnFrame frame (fnum::sin_tbl);
 	float r;
 	// v = mod(v, 20);
 	v = qc::mod(v, 20.0f);
@@ -1365,7 +1365,7 @@ float sin_tbl (float v)
 // honey_subs2.qc:922
 float sin_interpolate (float v)
 {
-	const FnFrame frame (fnum::sin_interpolate, 2);
+	const FnFrame frame (fnum::sin_interpolate);
 	float y1, y2, frac;
 	// y1 = sin_tbl(v);
 	y1 = qc::sin_tbl(v);

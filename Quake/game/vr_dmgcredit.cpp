@@ -37,7 +37,7 @@ namespace qc
 float WeaponIdToDamageCredit (float wid)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::WeaponIdToDamageCredit, 6);
+	const FnFrame frame (fnum::WeaponIdToDamageCredit);
 	bool t0;
 	// if(wid == WID_SHOTGUN || wid == WID_GRUNTGUN || wid == WID_REVOLVER)             { return IT_SHOTGUN; }
 	t0 = (wid == 4.0f) || (wid == 15.0f);
@@ -106,7 +106,7 @@ float WeaponIdToDamageCredit (float wid)
 void VR_DamageCredit_SetWeapon (int xDealer, float wid)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DamageCredit_SetWeapon, 2);
+	const FnFrame frame (fnum::VR_DamageCredit_SetWeapon);
 	// xDealer.damage_weapon = WeaponIdToDamageCredit(wid);
 	F(OFS_RETURN) = qc::WeaponIdToDamageCredit(wid);
 	Ent (xDealer).set (&qfields::damage_weapon, F(OFS_RETURN));
@@ -117,7 +117,7 @@ void VR_DamageCredit_SetWeapon (int xDealer, float wid)
 void VR_DamageCredit_FromHand (int xDealer, int xShooter, float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DamageCredit_FromHand, 10);
+	const FnFrame frame (fnum::VR_DamageCredit_FromHand);
 	// VR_DamageCredit_SetWeapon(xDealer, VRGetEntWeapon(xShooter, xHand));
 	qc::VR_DamageCredit_SetWeapon(xDealer, (E(xShooter)->weapon * (xHand != G->cVR_OffHand)) + (E(xShooter)->weapon2 * (xHand == G->cVR_OffHand)));
 	// };
@@ -126,7 +126,7 @@ void VR_DamageCredit_FromHand (int xDealer, int xShooter, float xHand)
 // vr_dmgcredit.qc:48
 void VR_DamageCredit_Inherit (int xDealer, int xFrom)
 {
-	const FnFrame frame (fnum::VR_DamageCredit_Inherit, 4);
+	const FnFrame frame (fnum::VR_DamageCredit_Inherit);
 	// xDealer.damage_weapon = xFrom.damage_weapon;
 	Ent (xDealer).set (&qfields::damage_weapon, E(xFrom)->damage_weapon);
 	// };
@@ -136,7 +136,7 @@ void VR_DamageCredit_Inherit (int xDealer, int xFrom)
 float VR_DamageCredit_Accepts (int xTarget, int xInflictor)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DamageCredit_Accepts, 3);
+	const FnFrame frame (fnum::VR_DamageCredit_Accepts);
 	// if(!(xTarget.flags & FL_SPECIFICDAMAGE))
 	if (!QI((float)((int)E(xTarget)->flags & (int)G->QVR_VRBITS0_HANDSTRACKED_)))
 	{

@@ -32,7 +32,7 @@ namespace qc
 // vr_scaleutil.qc:9
 void VR_ScaleUtil_SetScale (int xEnt, glm::vec3 xScale)
 {
-	const FnFrame frame (fnum::VR_ScaleUtil_SetScale, 4);
+	const FnFrame frame (fnum::VR_ScaleUtil_SetScale);
 	// xEnt.model_scale = xScale - '1 1 1';
 	Ent (xEnt).set (&qfields::model_scale, xScale - glm::vec3(1.0f, 1.0f, 1.0f));
 	// }
@@ -41,7 +41,7 @@ void VR_ScaleUtil_SetScale (int xEnt, glm::vec3 xScale)
 // vr_scaleutil.qc:14
 glm::vec3 VR_ScaleUtil_GetUniformScaleVector (float xFactor)
 {
-	const FnFrame frame (fnum::VR_ScaleUtil_GetUniformScaleVector, 4);
+	const FnFrame frame (fnum::VR_ScaleUtil_GetUniformScaleVector);
 	glm::vec3 factorVector;
 	// factorVector.x = xFactor;
 	factorVector.x = xFactor;

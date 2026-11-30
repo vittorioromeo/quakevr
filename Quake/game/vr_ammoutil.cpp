@@ -47,7 +47,7 @@ namespace qc
 float VR_AmmoUtil_AmmoIdToItemId (float xAid)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AmmoUtil_AmmoIdToItemId, 2);
+	const FnFrame frame (fnum::VR_AmmoUtil_AmmoIdToItemId);
 	// if(xAid == AID_SHELLS)        { return IID_SHELLS; }
 	if (xAid == G->TRUE_)
 	{
@@ -93,7 +93,7 @@ float VR_AmmoUtil_AmmoIdToItemId (float xAid)
 float VR_AmmoUtil_GetAmmoCountByAmmoId (int xEnt, float xAid)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AmmoUtil_GetAmmoCountByAmmoId, 2);
+	const FnFrame frame (fnum::VR_AmmoUtil_GetAmmoCountByAmmoId);
 	float t0;
 	// if(!VR_Pack_AmmoAvailable(xAid)) { return 0; }
 	t0 = qc::VR_Pack_AmmoAvailable(xAid);
@@ -146,7 +146,7 @@ float VR_AmmoUtil_GetAmmoCountByAmmoId (int xEnt, float xAid)
 void VR_AmmoUtil_SetAmmoCountByAmmoId (int xEnt, float xAid, float xValue)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AmmoUtil_SetAmmoCountByAmmoId, 2);
+	const FnFrame frame (fnum::VR_AmmoUtil_SetAmmoCountByAmmoId);
 	float t0;
 	// if(!VR_Pack_AmmoAvailable(xAid)) { return; }
 	t0 = qc::VR_Pack_AmmoAvailable(xAid);
@@ -205,7 +205,7 @@ void VR_AmmoUtil_SetAmmoCountByAmmoId (int xEnt, float xAid, float xValue)
 void VR_AmmoUtil_AddAmmoCountByAmmoId (int xEnt, float xAid, float xValue)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AmmoUtil_AddAmmoCountByAmmoId, 2);
+	const FnFrame frame (fnum::VR_AmmoUtil_AddAmmoCountByAmmoId);
 	float t0;
 	// if(!VR_Pack_AmmoAvailable(xAid)) { return; }
 	t0 = qc::VR_Pack_AmmoAvailable(xAid);
@@ -264,7 +264,7 @@ void VR_AmmoUtil_AddAmmoCountByAmmoId (int xEnt, float xAid, float xValue)
 int VR_AmmoUtil_AmmoIdToItemName (float xAid)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AmmoUtil_AmmoIdToItemName, 2);
+	const FnFrame frame (fnum::VR_AmmoUtil_AmmoIdToItemName);
 	// if(xAid == AID_SHELLS)        { return ITEM_NAME_SHELLS; }
 	if (xAid == G->TRUE_)
 	{
@@ -310,7 +310,7 @@ int VR_AmmoUtil_AmmoIdToItemName (float xAid)
 int VR_AmmoUtil_AmmoIdToNetname (float xAid)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AmmoUtil_AmmoIdToNetname, 2);
+	const FnFrame frame (fnum::VR_AmmoUtil_AmmoIdToNetname);
 	// if(xAid == AID_SHELLS)        { return "shells"; }
 	if (xAid == G->TRUE_)
 	{
@@ -356,7 +356,7 @@ int VR_AmmoUtil_AmmoIdToNetname (float xAid)
 void VR_AmmoUtil_DelAmmoCountByAmmoId (int xEnt, float xAid, float xValue)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AmmoUtil_DelAmmoCountByAmmoId, 5);
+	const FnFrame frame (fnum::VR_AmmoUtil_DelAmmoCountByAmmoId);
 	float t0;
 	// VR_AmmoUtil_AddAmmoCountByAmmoId(xEnt, xAid, -xValue);
 	qc::VR_AmmoUtil_AddAmmoCountByAmmoId(xEnt, xAid, 0.0f - xValue);
@@ -374,7 +374,7 @@ void VR_AmmoUtil_DelAmmoCountByAmmoId (int xEnt, float xAid, float xValue)
 float VR_MaxAmmo (int, float xAid)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MaxAmmo, 4);
+	const FnFrame frame (fnum::VR_MaxAmmo);
 	// if(xAid >= AID_SHELLS && xAid <= AID_CELLS && MG3_Campaign()) { return MG3_Capacity(xAid); }
 	if (((xAid >= G->TRUE_) && (xAid <= G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)) && qc::MG3_Campaign())
 	{
@@ -393,7 +393,7 @@ float VR_MaxAmmo (int, float xAid)
 float VR_BaseHealth ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BaseHealth, 2);
+	const FnFrame frame (fnum::VR_BaseHealth);
 	float ternary, t0;
 	// if(deathmatch) { return 100; }
 	if (G->deathmatch != 0.0f)
@@ -431,7 +431,7 @@ float VR_BaseHealth ()
 float VR_MaxHealth (int)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MaxHealth, 1);
+	const FnFrame frame (fnum::VR_MaxHealth);
 	bool t0;
 	// if(AD_Evil()) { return 50; } // AD support: AD's Evil skill (vr_ad_player.qc)
 	t0 = qc::AD_Evil() != 0.0f;
@@ -452,7 +452,7 @@ float VR_MaxHealth (int)
 // vr_ammoutil.qc:139
 float VR_MegaHealthCap (int)
 {
-	const FnFrame frame (fnum::VR_MegaHealthCap, 1);
+	const FnFrame frame (fnum::VR_MegaHealthCap);
 	float ternary;
 	bool t0;
 	// if(AD_Evil()) { return 100; } // AD support: AD's Evil skill: megahealth to 100 (vr_ad_player.qc)

@@ -46,7 +46,7 @@ namespace qc
 void elvtr_button_wait ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::elvtr_button_wait, 5);
+	const FnFrame frame (fnum::elvtr_button_wait);
 	const Ent self = game::self ();
 	float t0;
 	// ELV_BUTN_DIR = 0;
@@ -83,7 +83,7 @@ void elvtr_button_wait ()
 void elvtr_button_done ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::elvtr_button_done, 3);
+	const FnFrame frame (fnum::elvtr_button_done);
 	const Ent self = game::self ();
 	// self.state = STATE_BOTTOM;
 	self.set (&qfields::state, G->TRUE_);
@@ -94,7 +94,7 @@ void elvtr_button_done ()
 void elvtr_button_return ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::elvtr_button_return, 6);
+	const FnFrame frame (fnum::elvtr_button_return);
 	const Ent self = game::self ();
 	// self.state = STATE_DOWN;
 	self.set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
@@ -114,7 +114,7 @@ void elvtr_button_return ()
 // rogue_elevatr.qc:39
 void elvtr_button_blocked ()
 {
-	const FnFrame frame (fnum::elvtr_button_blocked, 1);
+	const FnFrame frame (fnum::elvtr_button_blocked);
 	// };
 }
 
@@ -122,7 +122,7 @@ void elvtr_button_blocked ()
 void elvtr_button_fire ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::elvtr_button_fire, 3);
+	const FnFrame frame (fnum::elvtr_button_fire);
 	const Ent self = game::self ();
 	// if(self.state == STATE_UP || self.state == STATE_TOP)
 	if (self->state == G->VR_ATT_DAGGER_ || self->state == G->cVR_OffHand)
@@ -143,7 +143,7 @@ void elvtr_button_fire ()
 void elvtr_button_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::elvtr_button_use, 3);
+	const FnFrame frame (fnum::elvtr_button_use);
 	const Ent self = game::self ();
 	// self.enemy = activator;
 	self.set (&qfields::enemy, G->activator);
@@ -156,7 +156,7 @@ void elvtr_button_use ()
 void elvtr_button_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::elvtr_button_touch, 3);
+	const FnFrame frame (fnum::elvtr_button_touch);
 	const Ent self = game::self ();
 	// if(other.classname != "player")
 	if (QI(QCPP_SNE(E(G->other)->classname, QSTR(53483, "player"))))
@@ -175,7 +175,7 @@ void elvtr_button_touch ()
 void elvtr_button_killed ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::elvtr_button_killed, 8);
+	const FnFrame frame (fnum::elvtr_button_killed);
 	const Ent self = game::self ();
 	// self.enemy = damage_attacker;
 	self.set (&qfields::enemy, G->damage_attacker);
@@ -212,7 +212,7 @@ When a button is touched, it moves some distance in the direction of it's angle,
 void func_elvtr_button ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::func_elvtr_button, 5);
+	const FnFrame frame (fnum::func_elvtr_button);
 	const Ent self = game::self ();
 	float t0;
 	glm::vec3 v0, v1;

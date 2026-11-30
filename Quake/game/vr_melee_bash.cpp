@@ -114,7 +114,7 @@ namespace qc
 // vr_melee_bash.qc:38
 float VR_Swish_Ease (float t)
 {
-	const FnFrame frame (fnum::VR_Swish_Ease, 4);
+	const FnFrame frame (fnum::VR_Swish_Ease);
 	// t = clamp(t, 0, 1);
 	t = qc::clamp(t, 0.0f, 1.0f);
 	// return t * t * (3 - 2 * t);
@@ -125,7 +125,7 @@ float VR_Swish_Ease (float t)
 float VR_Swish_Share (float xHand, int b)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Swish_Share, 4);
+	const FnFrame frame (fnum::VR_Swish_Share);
 	float need, s;
 	// float need = VR_Melee_LandNeed(xHand, b, b.mh_vgrip);
 	need = qc::VR_Melee_LandNeed(xHand, b, E(b)->mh_vgrip);
@@ -151,7 +151,7 @@ float VR_Swish_Share (float xHand, int b)
 float VR_Swish_Mean (float xHand, int b)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Swish_Mean, 3);
+	const FnFrame frame (fnum::VR_Swish_Mean);
 	float t0;
 	// return (VR_Swish_Share(xHand, b) + b.mh_sw_h1 + b.mh_sw_h2 + b.mh_sw_h3) * 0.25;
 	F(OFS_RETURN) = qc::VR_Swish_Share(xHand, b);
@@ -163,7 +163,7 @@ float VR_Swish_Mean (float xHand, int b)
 int VR_Swish_Sample (float xHand, int b, float slap)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Swish_Sample, 8);
+	const FnFrame frame (fnum::VR_Swish_Sample);
 	float t4 = F(79197); // (read before written on a path: the VM's slot)
 	float t3;
 	int ternary, ternary_77503;
@@ -219,7 +219,7 @@ int VR_Swish_Sample (float xHand, int b, float slap)
 void VR_Swish_Play (int s, float chan, float vol, float more)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Swish_Play, 4);
+	const FnFrame frame (fnum::VR_Swish_Play);
 	float j, t0, t1, t2;
 	// if(vol == 1 && more == 0)
 	if ((vol == 1.0f) && (more == 0.0f))
@@ -244,7 +244,7 @@ void VR_Swish_Play (int s, float chan, float vol, float more)
 void VR_Swish_Blow (float xHand, int b, int s)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Swish_Blow, 3);
+	const FnFrame frame (fnum::VR_Swish_Blow);
 	float t1 = F(79197); // (read before written on a path: the VM's slot)
 	float x, u, vol, t0;
 	// vr_swish_blew = TRUE;
@@ -278,7 +278,7 @@ void VR_Swish_Blow (float xHand, int b, int s)
 void VR_Swish_Frame (float xHand, int b)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Swish_Frame, 3);
+	const FnFrame frame (fnum::VR_Swish_Frame);
 	float x, blew, least, t, vol, open, t0;
 	int s, t1;
 	// float x = VR_Swish_Mean(xHand, b);
@@ -408,7 +408,7 @@ void VR_Swish_Frame (float xHand, int b)
 void VR_Melee_Whoosh (float xHand, int b)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Melee_Whoosh, 2);
+	const FnFrame frame (fnum::VR_Melee_Whoosh);
 	float minSpeed, fastNow, ternary, slap, how, kind, t0, t1, t2;
 	int s;
 	glm::vec3 v0;
@@ -611,7 +611,7 @@ void VR_Melee_Whoosh (float xHand, int b)
 float VR_Stamina_Max ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stamina_Max, 2);
+	const FnFrame frame (fnum::VR_Stamina_Max);
 	// return max(1, cvar_hget(cvarh_vr_parry_stamina_max));
 	F(OFS_PARM0) = G->cvarh_vr_parry_stamina_max;
 	QCPP_BUILTIN(119323, 1, 241); // cvar_hget
@@ -625,7 +625,7 @@ float VR_Stamina_Max ()
 float VR_Stamina_Climbing ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stamina_Climbing, 2);
+	const FnFrame frame (fnum::VR_Stamina_Climbing);
 	float t0;
 	// if(cvar_hget(cvarh_vr_climb_stamina)) (climbing always on: tutpanels)
 	t0 = qbi::cvar_hget(G->cvarh_vr_climb_stamina);
@@ -642,7 +642,7 @@ float VR_Stamina_Climbing ()
 float VR_Stamina_On ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stamina_On, 2);
+	const FnFrame frame (fnum::VR_Stamina_On);
 	float t0;
 	// if(cvar_hget(cvarh_vr_parry_stamina) || cvar_hget(cvarh_vr_shove_stamina) || cvar_hget(cvarh_vr_strike_stamina))
 	t0 = qbi::cvar_hget(G->cvarh_vr_parry_stamina);
@@ -663,7 +663,7 @@ float VR_Stamina_On ()
 float VR_Stamina_LowAt ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stamina_LowAt, 3);
+	const FnFrame frame (fnum::VR_Stamina_LowAt);
 	float at, t0;
 	// float at = 0;
 	at = 0.0f;
@@ -704,7 +704,7 @@ float VR_Stamina_LowAt ()
 float VR_Stamina_Left (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stamina_Left, 1);
+	const FnFrame frame (fnum::VR_Stamina_Left);
 	float most;
 	// float most = VR_Stamina_Max();
 	most = qc::VR_Stamina_Max();
@@ -717,7 +717,7 @@ float VR_Stamina_Left (int p)
 float VR_Stamina_Parry (int p, float hand, float twoHanded)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stamina_Parry, 1);
+	const FnFrame frame (fnum::VR_Stamina_Parry);
 	float most, oneCost, cost, ternary, before, left, knocked, low, warn, t0, t2;
 	int oldSelf, ternary_77512, ternary_77513, ternary_77514;
 	// float most = VR_Stamina_Max();
@@ -822,7 +822,7 @@ float VR_Stamina_Parry (int p, float hand, float twoHanded)
 // vr_melee_bash.qc:397
 float VR_Stamina_Mult (float xShare, float xPenalty)
 {
-	const FnFrame frame (fnum::VR_Stamina_Mult, 3);
+	const FnFrame frame (fnum::VR_Stamina_Mult);
 	float pen, t0;
 	// float pen = min(1, max(0, xPenalty));
 	pen = qbi::min_(1.0f, qbi::max_(0.0f, xPenalty));
@@ -836,7 +836,7 @@ float VR_Stamina_Mult (float xShare, float xPenalty)
 float VR_Stamina_Effort (float xCost, int xWhat)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stamina_Effort, 3);
+	const FnFrame frame (fnum::VR_Stamina_Effort);
 	const Ent self = game::self ();
 	float cost, most, before, paid, left, share, lowAt, wasLow, isLow, warn, t0;
 	int state, t1;
@@ -934,7 +934,7 @@ float VR_Stamina_Effort (float xCost, int xWhat)
 float VR_ADMelee_VeryHeavy (int p, float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ADMelee_VeryHeavy, 2);
+	const FnFrame frame (fnum::VR_ADMelee_VeryHeavy);
 	float wid, ternary, flags, ternary_77504, t0;
 	// float wid = VR_HAND_FIELD(p, xHand, weapon, weapon2);
 	if (xHand == G->TRUE_)
@@ -969,7 +969,7 @@ float VR_ADMelee_VeryHeavy (int p, float xHand)
 void VR_HeavyMelee_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HeavyMelee_Frame, 3);
+	const FnFrame frame (fnum::VR_HeavyMelee_Frame);
 	const Ent self = game::self ();
 	float slow, ternary, t0;
 	// float slow = VR_ADMelee_VeryHeavy(self, cVR_MainHand) || VR_ADMelee_VeryHeavy(self, cVR_OffHand);
@@ -998,7 +998,7 @@ void VR_HeavyMelee_Frame ()
 void VR_Stamina_Strike (float xHand, int b)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stamina_Strike, 3);
+	const FnFrame frame (fnum::VR_Stamina_Strike);
 	const Ent self = game::self ();
 	float cost, share, t0, t3;
 	int what;
@@ -1074,7 +1074,7 @@ void VR_Stamina_Strike (float xHand, int b)
 void VR_Stamina_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stamina_Frame, 1);
+	const FnFrame frame (fnum::VR_Stamina_Frame);
 	const Ent self = game::self ();
 	float t1 = F(77500); // (read before written on a path: the VM's slot)
 	float t0;
@@ -1130,7 +1130,7 @@ void VR_Stamina_Frame ()
 void VR_Counter_Open (int p, float hand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Counter_Open, 2);
+	const FnFrame frame (fnum::VR_Counter_Open);
 	float window, volume, ternary, t0;
 	int ternary_77504;
 	// float window = cvar_hget(cvarh_vr_counter_window) * VR_Parry_TimingShare(); // (a directional parry early or late: shorter)
@@ -1183,7 +1183,7 @@ void VR_Counter_Open (int p, float hand)
 float VR_Counter_Ready ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Counter_Ready, 3);
+	const FnFrame frame (fnum::VR_Counter_Ready);
 	const Ent self = game::self ();
 	float t0;
 	// return self.vr_counter_until > time && cvar_hget(cvarh_vr_counter);
@@ -1199,7 +1199,7 @@ float VR_Counter_Ready ()
 float VR_Counter_Use (int xWhat, int xOn)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Counter_Use, 2);
+	const FnFrame frame (fnum::VR_Counter_Use);
 	const Ent self = game::self ();
 	float mult, volume;
 	// float mult = max(0.1, cvar_hget(cvarh_vr_counter_damage));
@@ -1227,7 +1227,7 @@ float VR_Counter_Use (int xWhat, int xOn)
 float VR_Counter_Left (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Counter_Left, 3);
+	const FnFrame frame (fnum::VR_Counter_Left);
 	float t0;
 	// if(p.vr_counter_until <= time)
 	if (E(p)->vr_counter_until <= G->time)
@@ -1245,7 +1245,7 @@ float VR_Counter_Left (int p)
 void VR_Counter_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Counter_Frame, 3);
+	const FnFrame frame (fnum::VR_Counter_Frame);
 	const Ent self = game::self ();
 	float left, strength, amp;
 	// if(self.vr_counter_until <= 0)
@@ -1288,7 +1288,7 @@ void VR_Counter_Frame ()
 void VR_Melee_Hud ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Melee_Hud, 2);
+	const FnFrame frame (fnum::VR_Melee_Hud);
 	const Ent self = game::self ();
 	float hud, left, oneCost, t0, t1;
 	// float hud = 0;
@@ -1342,7 +1342,7 @@ void VR_Melee_Hud ()
 void VR_Parry_TestBlow ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Parry_TestBlow, 5);
+	const FnFrame frame (fnum::VR_Parry_TestBlow);
 	float t1 = F(79205); // (read before written on a path: the VM's slot)
 	float bestDist, t0;
 	int best, e;
@@ -1355,7 +1355,7 @@ void VR_Parry_TestBlow ()
 	// while(e)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if(e.health > 0 && (e.flags & FL_MONSTER) && VR_Parry_MeleeMonster(e) && vlen(e.origin - self.origin) <= bestDist)
 		t0 = E(e)->health > 0.0f;
@@ -1398,7 +1398,7 @@ void VR_Parry_TestBlow ()
 float VR_Bash_Stance (float xHand, int b, glm::vec3 xForward)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Bash_Stance, 3);
+	const FnFrame frame (fnum::VR_Bash_Stance);
 	float ternary, t0, t1;
 	// if(b.mh_thing == VR_MTHING_NONE)
 	if (E(b)->mh_thing == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
@@ -1439,7 +1439,7 @@ float VR_Bash_Stance (float xHand, int b, glm::vec3 xForward)
 // vr_melee_bash.qc:698
 glm::vec3 VR_Bash_PushVel (int b)
 {
-	const FnFrame frame (fnum::VR_Bash_PushVel, 3);
+	const FnFrame frame (fnum::VR_Bash_PushVel);
 	// if(b.mh_stance == 2)
 	if (E(b)->mh_stance == 2.0f)
 	{
@@ -1454,7 +1454,7 @@ glm::vec3 VR_Bash_PushVel (int b)
 float VR_Bash_Extends (float xHand, int b, glm::vec3 v, glm::vec3 xFwd)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Bash_Extends, 4);
+	const FnFrame frame (fnum::VR_Bash_Extends);
 	float t0;
 	// return v * VR_Melee_ArmOut(xHand, b, xFwd) >= vlen(v) * VR_BASH_PALM_RADIAL;
 	t0 = qdot(v, qc::VR_Melee_ArmOut(xHand, b, xFwd));
@@ -1466,7 +1466,7 @@ float VR_Bash_Extends (float xHand, int b, glm::vec3 v, glm::vec3 xFwd)
 float VR_Bash_TorchPushing (float xHand, int b, glm::vec3 xFwd, float xSpeed)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Bash_TorchPushing, 3);
+	const FnFrame frame (fnum::VR_Bash_TorchPushing);
 	float t1 = F(79205); // (read before written on a path: the VM's slot)
 	float ahead, t0;
 	glm::vec3 v;
@@ -1513,7 +1513,7 @@ float VR_Bash_TorchPushing (float xHand, int b, glm::vec3 xFwd, float xSpeed)
 float VR_Bash_Pushing (float xHand, int b, glm::vec3 xFwd, float xSpeed)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Bash_Pushing, 3);
+	const FnFrame frame (fnum::VR_Bash_Pushing);
 	float t1 = F(79205); // (read before written on a path: the VM's slot)
 	float an, af, ahead, t0;
 	glm::vec3 v, palm;
@@ -1585,7 +1585,7 @@ float VR_Bash_Pushing (float xHand, int b, glm::vec3 xFwd, float xSpeed)
 float VR_Bash_Find (float xHand, int b, glm::vec3 xForward)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Bash_Find, 2);
+	const FnFrame frame (fnum::VR_Bash_Find);
 	float lc, hits;
 	// float lc = lagcompbegin(self);
 	lc = QBUILTINF(qb::lagcompbegin, G->self);
@@ -1605,7 +1605,7 @@ float VR_Bash_Find (float xHand, int b, glm::vec3 xForward)
 float VR_Bash_FindNow (float, int b, glm::vec3 xForward)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Bash_FindNow, 5);
+	const FnFrame frame (fnum::VR_Bash_FindNow);
 	float t2 = F(79206); // (read before written on a path: the VM's slot)
 	float reach, ternary, pad, ternary_77513, hits, precise, boxPad, k, t0, t1;
 	int e;
@@ -1656,7 +1656,7 @@ float VR_Bash_FindNow (float, int b, glm::vec3 xForward)
 	// while(e)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if(e != self && e.takedamage && e.health > 0 && e.vr_bash_mark != time &&
 		t1 = E(e)->takedamage;
@@ -1710,7 +1710,7 @@ float VR_Bash_FindNow (float, int b, glm::vec3 xForward)
 			k = 0.0f;
 			for (;;)
 			{
-				frame.loop (2);
+				frame.loop ();
 				if (!(k <= 3.0f)) break;
 				// vector off = xForward * (reach * k / 3);
 				off = xForward * ((reach * k) / 3.0f);
@@ -1755,7 +1755,7 @@ float VR_Bash_FindNow (float, int b, glm::vec3 xForward)
 float VR_Shove_HandsPush (float xBoth)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Shove_HandsPush, 2);
+	const FnFrame frame (fnum::VR_Shove_HandsPush);
 	float ternary;
 	// return max(0, cvar_hget(xBoth ? cvarh_vr_shove_push_twohand : cvarh_vr_shove_push_onehand));
 	if (xBoth != 0.0f)
@@ -1774,7 +1774,7 @@ float VR_Shove_HandsPush (float xBoth)
 float VR_Knockdown_Surprised (int e, int by, glm::vec3 xForward)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Knockdown_Surprised, 2);
+	const FnFrame frame (fnum::VR_Knockdown_Surprised);
 	float t2 = F(79205); // (read before written on a path: the VM's slot)
 	float half, ternary, t1;
 	glm::vec3 f;
@@ -1823,7 +1823,7 @@ float VR_Knockdown_Surprised (int e, int by, glm::vec3 xForward)
 void VR_Bash_Hit (int e, glm::vec3 xAt, glm::vec3 xForward, float xKind, float xHand, float xScale, float xPush)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Bash_Hit, 4);
+	const FnFrame frame (fnum::VR_Bash_Hit);
 	float push, dmg, stagger, run, ternary, knock, pushSpeed, carried, speedUp, ternary_77525, hands, t0, t3;
 	int oldSelf;
 	glm::vec3 way, runVel;
@@ -2007,7 +2007,7 @@ void VR_Bash_Hit (int e, glm::vec3 xAt, glm::vec3 xForward, float xKind, float x
 void VR_Bash_Pay (float xBoth, float xArmed)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Bash_Pay, 4);
+	const FnFrame frame (fnum::VR_Bash_Pay);
 	const Ent self = game::self ();
 	float share, ternary, t0, t1;
 	int ternary_77503, ternary_77504, ternary_77505;
@@ -2106,7 +2106,7 @@ void VR_Bash_Pay (float xBoth, float xArmed)
 glm::vec3 VR_Bash_Direction (float xHand, float xT, glm::vec3 xPush, glm::vec3 xForward)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Bash_Direction, 2);
+	const FnFrame frame (fnum::VR_Bash_Direction);
 	const Ent self = game::self ();
 	float t1 = F(77540); // (read before written on a path: the VM's slot)
 	float t, two, grip, t0, t3, t6;
@@ -2222,7 +2222,7 @@ glm::vec3 VR_Bash_Direction (float xHand, float xT, glm::vec3 xPush, glm::vec3 x
 void VR_Bash_Deflect (glm::vec3 xForward)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Bash_Deflect, 2);
+	const FnFrame frame (fnum::VR_Bash_Deflect);
 	const Ent self = game::self ();
 	float radius, dt, mArmed, oArmed, together, near_, onHand, onT, nearOff, nearBoth, strength, batSpeed, t0, t1, t2;
 	int bm, bo, e, ternary;
@@ -2266,7 +2266,7 @@ void VR_Bash_Deflect (glm::vec3 xForward)
 	// while(e)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if(VR_Deflect_IsProjectile(e) && time >= e.vr_deflect_time + 0.3 && (e.origin - head) * xForward > -8)
 		t0 = qc::VR_Deflect_IsProjectile(e);
@@ -2396,7 +2396,7 @@ void VR_Bash_Deflect (glm::vec3 xForward)
 void VR_Bash_DeflectStart (float xHand, glm::vec3 xForward, glm::vec3 xPushVel, float xBoth)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Bash_DeflectStart, 2);
+	const FnFrame frame (fnum::VR_Bash_DeflectStart);
 	const Ent self = game::self ();
 	float t0;
 	glm::vec3 v0;
@@ -2432,7 +2432,7 @@ void VR_Bash_DeflectStart (float xHand, glm::vec3 xForward, glm::vec3 xPushVel, 
 void VR_Bash_Land ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Bash_Land, 5);
+	const FnFrame frame (fnum::VR_Bash_Land);
 	float xHand = F(OFS_PARM0);
 	float xBoth = F(OFS_PARM1);
 	float xArmed = F(OFS_PARM2);
@@ -2487,7 +2487,7 @@ void VR_Bash_Land ()
 	// while(e)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// entity next = e.vr_bash_next;
 		next = E(e)->vr_bash_next.ofs ();
@@ -2659,7 +2659,7 @@ void VR_Bash_Land ()
 void VR_Bash ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Bash, 2);
+	const FnFrame frame (fnum::VR_Bash);
 	const Ent self = game::self ();
 	float t1 = F(77553); // (read before written on a path: the VM's slot)
 	float t4 = F(77556); // (read before written on a path: the VM's slot)
@@ -2721,7 +2721,7 @@ void VR_Bash ()
 	h = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(h < 2.0f)) break;
 		// b = h == cVR_OffHand ? bo : bm;
 		if (h == G->cVR_OffHand)
@@ -3288,7 +3288,7 @@ void VR_FlatKick_Strike (int xEnt, glm::vec3 xAt, glm::vec3 xNormal, glm::vec3 x
 void VR_FlatShove (float xHand, float xBoth)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatShove, 2);
+	const FnFrame frame (fnum::VR_FlatShove);
 	const Ent self = game::self ();
 	float t1 = F(77518); // (read before written on a path: the VM's slot)
 	float swv, m2u, oldStance, hits, ternary_77516, t0, t3, t4;
@@ -3531,7 +3531,7 @@ void VR_FlatKick ()
 void VR_FlatBash (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatBash, 2);
+	const FnFrame frame (fnum::VR_FlatBash);
 	const Ent self = game::self ();
 	float t1 = F(77526); // (read before written on a path: the VM's slot)
 	float thing, other, both, m2u, ternary, swv, speed, ternary_77512, oldStance, hits, ternary_77515, t0, t5, t9, t10;
@@ -3694,7 +3694,7 @@ void VR_FlatBash (float xHand)
 void VR_Melee_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Melee_Frame, 1);
+	const FnFrame frame (fnum::VR_Melee_Frame);
 	const Ent self = game::self ();
 	float t1 = F(77503); // (read before written on a path: the VM's slot)
 	float h, fresh, t0;
@@ -3703,7 +3703,7 @@ void VR_Melee_Frame ()
 	h = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(h < 2.0f)) break;
 		// entity b = VR_Blow(h);
 		b = qc::VR_Blow(h);
@@ -3767,7 +3767,7 @@ void VR_Melee_Frame ()
 float VR_Melee_Strike (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Melee_Strike, 2);
+	const FnFrame frame (fnum::VR_Melee_Strike);
 	const Ent self = game::self ();
 	float struck, t4, t5;
 	int b;
@@ -3828,7 +3828,7 @@ float VR_Melee_Strike (float xHand)
 float VR_Melee_StrikeAfter (float xHand, int b, float xStruck)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Melee_StrikeAfter, 5);
+	const FnFrame frame (fnum::VR_Melee_StrikeAfter);
 	const Ent self = game::self ();
 	float struck, t4, t5;
 	int t0;
@@ -3899,7 +3899,7 @@ float VR_Melee_StrikeAfter (float xHand, int b, float xStruck)
 float VR_Melee_StrikeMore (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Melee_StrikeMore, 2);
+	const FnFrame frame (fnum::VR_Melee_StrikeMore);
 	const Ent self = game::self ();
 	float struck, t4, t5, t6;
 	int b;
@@ -3957,7 +3957,7 @@ float VR_Melee_StrikeMore (float xHand)
 void VR_Melee_Landed (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Melee_Landed, 2);
+	const FnFrame frame (fnum::VR_Melee_Landed);
 	const Ent self = game::self ();
 	float wall, multi;
 	int b, what, ternary, ternary_77508, t0, t1;
@@ -4082,7 +4082,7 @@ void VR_Melee_Landed (float xHand)
 void VR_Melee_WallMark (float xHand, float xDmg, float xBlunt)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Melee_WallMark, 13);
+	const FnFrame frame (fnum::VR_Melee_WallMark);
 	const Ent self = game::self ();
 	float t9 = F(79346); // (read before written on a path: the VM's slot)
 	float tracked, thing, ternary, kind, ternary_77507, blade, mark, ternary_77516, ternary_77517, t6, t7, t8;

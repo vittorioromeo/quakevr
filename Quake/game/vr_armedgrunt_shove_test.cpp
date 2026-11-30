@@ -53,7 +53,7 @@ namespace qc
 // vr_armedgrunt_shove_test.qc:31
 float VR_AGSH_Wid (float c)
 {
-	const FnFrame frame (fnum::VR_AGSH_Wid, 2);
+	const FnFrame frame (fnum::VR_AGSH_Wid);
 	// if(c == 0) { return WID_SHOTGUN; }
 	if (c == 0.0f)
 	{
@@ -102,7 +102,7 @@ float VR_AGSH_Wid (float c)
 int VR_AGSH_Name (float c)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGSH_Name, 2);
+	const FnFrame frame (fnum::VR_AGSH_Name);
 	// if(c == 0) { return "grunt, shotgun"; }
 	if (c == 0.0f)
 	{
@@ -156,7 +156,7 @@ int VR_AGSH_Name (float c)
 void VR_AGSH_CheckKeys (int g_, float c)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGSH_CheckKeys, 4);
+	const FnFrame frame (fnum::VR_AGSH_CheckKeys);
 	float ok, t0, t2;
 	int p;
 	glm::vec3 own;
@@ -220,7 +220,7 @@ void VR_AGSH_CheckKeys (int g_, float c)
 void VR_AGSH_Hold (int g_, float yaw)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGSH_Hold, 12);
+	const FnFrame frame (fnum::VR_AGSH_Hold);
 	float t0;
 	int pl;
 	// entity pl = vr_agt_player;
@@ -255,7 +255,7 @@ void VR_AGSH_Hold (int g_, float yaw)
 // vr_armedgrunt_shove_test.qc:112
 void VR_AGSH_Frame ()
 {
-	QCPP_ENTERF(21603, 7);
+	QCPP_ENTERF(21603);
 	float t3 = F(87733); // (read before written on a path: the VM's slot)
 	float c, ternary_77506, ternary_77507, s, due, ternary_77513, ternary_77515, t0, t1;
 	int pl, g_, ternary, ternary_77514;

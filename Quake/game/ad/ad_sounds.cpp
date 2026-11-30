@@ -69,7 +69,7 @@ namespace qc
 void ad_ambient_sound_setup ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ambient_sound_setup, 3);
+	const FnFrame frame (fnum::ad_ambient_sound_setup);
 	const Ent self = game::self ();
 	// if (self.volume > 1) self.volume = 1;
 	if (self->volume > 1.0f)
@@ -100,7 +100,7 @@ void ad_ambient_sound_setup ()
 void ad_ambient_custom_loop ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ambient_custom_loop, 3);
+	const FnFrame frame (fnum::ad_ambient_custom_loop);
 	const Ent self = game::self ();
 	// if (self.noise == "") {
 	if (QCPP_SEQ(self->noise, QSTR(53425, "")))
@@ -135,7 +135,7 @@ void ad_ambient_custom_loop ()
 void ad_ambient_comp_hum ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ambient_comp_hum, 4);
+	const FnFrame frame (fnum::ad_ambient_comp_hum);
 	const Ent self = game::self ();
 	// self.noise = "ambience/comp1.wav";
 	self.set (&qfields::noise, game::Str (QSTR(56747, "ambience/comp1.wav")));
@@ -154,7 +154,7 @@ void ad_ambient_comp_hum ()
 void ad_ambient_drip ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ambient_drip, 4);
+	const FnFrame frame (fnum::ad_ambient_drip);
 	const Ent self = game::self ();
 	// self.noise = "ambience/drip1.wav";
 	self.set (&qfields::noise, game::Str (QSTR(56746, "ambience/drip1.wav")));
@@ -173,7 +173,7 @@ void ad_ambient_drip ()
 void ad_ambient_drone ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ambient_drone, 4);
+	const FnFrame frame (fnum::ad_ambient_drone);
 	const Ent self = game::self ();
 	// self.noise = "ambience/drone6.wav";
 	self.set (&qfields::noise, game::Str (QSTR(56745, "ambience/drone6.wav")));
@@ -192,7 +192,7 @@ void ad_ambient_drone ()
 void ad_ambient_flouro_buzz ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ambient_flouro_buzz, 4);
+	const FnFrame frame (fnum::ad_ambient_flouro_buzz);
 	const Ent self = game::self ();
 	// self.noise = "ambience/buzz1.wav";
 	self.set (&qfields::noise, game::Str (QSTR(56717, "ambience/buzz1.wav")));
@@ -211,7 +211,7 @@ void ad_ambient_flouro_buzz ()
 void ad_ambient_light_buzz ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ambient_light_buzz, 4);
+	const FnFrame frame (fnum::ad_ambient_light_buzz);
 	const Ent self = game::self ();
 	// self.noise = "ambience/fl_hum1.wav";
 	self.set (&qfields::noise, game::Str (QSTR(56716, "ambience/fl_hum1.wav")));
@@ -230,7 +230,7 @@ void ad_ambient_light_buzz ()
 void ad_ambient_hum1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ambient_hum1, 4);
+	const FnFrame frame (fnum::ad_ambient_hum1);
 	const Ent self = game::self ();
 	// self.noise = "ambience/hum1.wav";
 	self.set (&qfields::noise, game::Str (QSTR(56864, "ambience/hum1.wav")));
@@ -249,7 +249,7 @@ void ad_ambient_hum1 ()
 void ad_ambient_suck_wind ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ambient_suck_wind, 4);
+	const FnFrame frame (fnum::ad_ambient_suck_wind);
 	const Ent self = game::self ();
 	// self.noise = "ambience/suck1.wav";
 	self.set (&qfields::noise, game::Str (QSTR(56744, "ambience/suck1.wav")));
@@ -268,7 +268,7 @@ void ad_ambient_suck_wind ()
 void ad_ambient_swamp1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ambient_swamp1, 4);
+	const FnFrame frame (fnum::ad_ambient_swamp1);
 	const Ent self = game::self ();
 	// self.noise = "ambience/swamp1.wav";
 	self.set (&qfields::noise, game::Str (QSTR(56749, "ambience/swamp1.wav")));
@@ -287,7 +287,7 @@ void ad_ambient_swamp1 ()
 void ad_ambient_swamp2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ambient_swamp2, 4);
+	const FnFrame frame (fnum::ad_ambient_swamp2);
 	const Ent self = game::self ();
 	// self.noise = "ambience/swamp2.wav";
 	self.set (&qfields::noise, game::Str (QSTR(56750, "ambience/swamp2.wav")));
@@ -306,7 +306,7 @@ void ad_ambient_swamp2 ()
 void ad_ambient_thunder ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ambient_thunder, 4);
+	const FnFrame frame (fnum::ad_ambient_thunder);
 	const Ent self = game::self ();
 	// self.noise = "ambience/thunder1.wav";
 	self.set (&qfields::noise, game::Str (QSTR(56748, "ambience/thunder1.wav")));
@@ -325,7 +325,7 @@ void ad_ambient_thunder ()
 void ad_ambient_generalpurpose ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ambient_generalpurpose, 3);
+	const FnFrame frame (fnum::ad_ambient_generalpurpose);
 	const Ent self = game::self ();
 	// if (self.noise == "") {
 	if (QCPP_SEQ(self->noise, QSTR(53425, "")))
@@ -353,7 +353,7 @@ void ad_ambient_generalpurpose ()
 void ad_ambient_lavagurg ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ambient_lavagurg, 4);
+	const FnFrame frame (fnum::ad_ambient_lavagurg);
 	const Ent self = game::self ();
 	// self.noise = "ambience/lavagurg.wav";
 	self.set (&qfields::noise, game::Str (QSTR(68674, "ambience/lavagurg.wav")));
@@ -370,7 +370,7 @@ void ad_ambient_lavagurg ()
 void ad_ambient_hevifals ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ambient_hevifals, 4);
+	const FnFrame frame (fnum::ad_ambient_hevifals);
 	const Ent self = game::self ();
 	// self.noise = "ambience/hevifals.wav";
 	self.set (&qfields::noise, game::Str (QSTR(68675, "ambience/hevifals.wav")));
@@ -387,7 +387,7 @@ void ad_ambient_hevifals ()
 void ad_ambient_bublfals ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ambient_bublfals, 4);
+	const FnFrame frame (fnum::ad_ambient_bublfals);
 	const Ent self = game::self ();
 	// self.noise = "ambience/bublfals.wav";
 	self.set (&qfields::noise, game::Str (QSTR(68676, "ambience/bublfals.wav")));
@@ -404,7 +404,7 @@ void ad_ambient_bublfals ()
 void ad_ambient_custom_stop ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ambient_custom_stop, 3);
+	const FnFrame frame (fnum::ad_ambient_custom_stop);
 	const Ent self = game::self ();
 	// if (self.state == ad_STATE_OFF) return;
 	if (self->state == G->VR_ATT_DAGGER_)
@@ -442,7 +442,7 @@ void ad_ambient_custom_stop ()
 void ad_ambient_custom_play ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ambient_custom_play, 4);
+	const FnFrame frame (fnum::ad_ambient_custom_play);
 	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
@@ -540,7 +540,7 @@ void ad_ambient_custom_play ()
 void ad_ambient_custom_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ambient_custom_use, 4);
+	const FnFrame frame (fnum::ad_ambient_custom_use);
 	// if (self.spawnflags & ad_ENT_STARTOFF) {
 	if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
 	{
@@ -579,7 +579,7 @@ void ad_ambient_custom_use ()
 void ad_ambient_custom_on ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ambient_custom_on, 3);
+	const FnFrame frame (fnum::ad_ambient_custom_on);
 	const Ent self = game::self ();
 	// self.ad_estate = ad_ESTATE_ON;
 	self.set (&qfields::ad_estate, G->TRUE_);
@@ -592,7 +592,7 @@ void ad_ambient_custom_on ()
 void ad_ambient_custom_off ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ambient_custom_off, 1);
+	const FnFrame frame (fnum::ad_ambient_custom_off);
 	const Ent self = game::self ();
 	// ad_ambient_custom_stop();
 	qc::ad_ambient_custom_stop();
@@ -605,7 +605,7 @@ void ad_ambient_custom_off ()
 void ad_ambient_custom_disable ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ambient_custom_disable, 8);
+	const FnFrame frame (fnum::ad_ambient_custom_disable);
 	const Ent self = game::self ();
 	// self.state = ad_STATE_OFF;
 	self.set (&qfields::state, G->VR_ATT_DAGGER_);
@@ -618,7 +618,7 @@ void ad_ambient_custom_disable ()
 void ad_ambient_custom_sound ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ambient_custom_sound, 3);
+	const FnFrame frame (fnum::ad_ambient_custom_sound);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	int t0;
 	// if (self.noise == "") {
@@ -761,7 +761,7 @@ void ad_ambient_custom_sound ()
 void ad_play_sound_triggered ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_play_sound_triggered, 5);
+	const FnFrame frame (fnum::ad_play_sound_triggered);
 	// self.spawnflags = self.spawnflags | ad_ENT_STARTOFF;
 	game::self ().set (&qfields::spawnflags, (float)((int)E(G->self)->spawnflags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
 	// ad_ambient_custom_sound();
@@ -773,7 +773,7 @@ void ad_play_sound_triggered ()
 void ad_ambient_custom_water ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ambient_custom_water, 3);
+	const FnFrame frame (fnum::ad_ambient_custom_water);
 	const Ent self = game::self ();
 	// if (self.noise == "") self.noise = "ambience/water1.wav";
 	if (QCPP_SEQ(self->noise, QSTR(53425, "")))
@@ -794,7 +794,7 @@ void ad_ambient_custom_water ()
 void ad_ambient_custom_rain ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ambient_custom_rain, 3);
+	const FnFrame frame (fnum::ad_ambient_custom_rain);
 	// if (self.count == 1) {
 	if (E(G->self)->count == 1.0f)
 	{
@@ -848,7 +848,7 @@ void ad_ambient_custom_rain ()
 void ad_ambient_custom_rumble ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ambient_custom_rumble, 2);
+	const FnFrame frame (fnum::ad_ambient_custom_rumble);
 	float t0;
 	// precache_sound ("ambience/rumble1.wav");
 	QBUILTIN(qb::precache_sound, QSTR(68679, "ambience/rumble1.wav"));
@@ -961,7 +961,7 @@ void ad_ambient_custom_rumble ()
 void ad_ambient_custom_wind ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ambient_custom_wind, 2);
+	const FnFrame frame (fnum::ad_ambient_custom_wind);
 	float t0;
 	// precache_sound ("ambience/windgust1.wav");
 	QBUILTIN(qb::precache_sound, QSTR(68682, "ambience/windgust1.wav"));
@@ -1142,7 +1142,7 @@ void ad_ambient_custom_wind ()
 void ad_ambient_custom_wood ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ambient_custom_wood, 2);
+	const FnFrame frame (fnum::ad_ambient_custom_wood);
 	float t0;
 	// precache_sound ("ambience/woodcreak2a.wav");
 	QBUILTIN(qb::precache_sound, QSTR(68688, "ambience/woodcreak2a.wav"));
@@ -1277,7 +1277,7 @@ void ad_ambient_custom_wood ()
 void ad_ambient_custom_chime ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ambient_custom_chime, 3);
+	const FnFrame frame (fnum::ad_ambient_custom_chime);
 	int t0;
 	// if (self.noise == "") self.noise = "ambience/chimes.wav";
 	if (QCPP_SEQ(E(G->self)->noise, QSTR(53425, "")))

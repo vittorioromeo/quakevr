@@ -48,7 +48,7 @@ namespace qc
 void VR_Motion_Event (int xKind, int xSub, float xHand, float xValue, glm::vec3 xAt, int xTarg, int xDetail)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Motion_Event, 8);
+	const FnFrame frame (fnum::VR_Motion_Event);
 	// motionevent(xKind, xSub, xHand, xValue, xAt, xTarg, xDetail);
 	QBUILTIN(qb::motionevent, xKind, xSub, xHand, xValue, xAt, xTarg, xDetail);
 	// };
@@ -58,7 +58,7 @@ void VR_Motion_Event (int xKind, int xSub, float xHand, float xValue, glm::vec3 
 void VR_Anim_Event (int xPlayer, int xKind, float xHand, int xDetail)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Anim_Event, 5);
+	const FnFrame frame (fnum::VR_Anim_Event);
 	// animevent(xPlayer, xKind, xHand, xDetail);
 	QBUILTIN(qb::animevent, xPlayer, xKind, xHand, xDetail);
 	// };
@@ -68,7 +68,7 @@ void VR_Anim_Event (int xPlayer, int xKind, float xHand, int xDetail)
 int VR_Motion_HandSub (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Motion_HandSub, 2);
+	const FnFrame frame (fnum::VR_Motion_HandSub);
 	// if(xHand == cVR_MainHand) return "main";
 	if (xHand == G->TRUE_)
 	{
@@ -87,7 +87,7 @@ int VR_Motion_HandSub (float xHand)
 void VR_Motion_Hit (int xTarg, int xAttacker, float xDamage, float xIsVRMelee)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Motion_Hit, 6);
+	const FnFrame frame (fnum::VR_Motion_Hit);
 	float hand, ternary_77505, decap;
 	int ternary, sub, point, oldSelf, b, oldSelf2, ternary_77515;
 	glm::vec3 at;
@@ -211,7 +211,7 @@ void VR_Motion_Hit (int xTarg, int xAttacker, float xDamage, float xIsVRMelee)
 void VR_Motion_Sample (int xTarget)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Motion_Sample, 1);
+	const FnFrame frame (fnum::VR_Motion_Sample);
 	const Ent self = game::self ();
 	float hand, t0, t1;
 	int pb, ternary, ternary_77503, bm, bo;
@@ -220,7 +220,7 @@ void VR_Motion_Sample (int xTarget)
 	hand = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(hand < 2.0f)) break;
 		// entity pb = VR_Blow(hand);
 		pb = qc::VR_Blow(hand);
@@ -453,7 +453,7 @@ void VR_Motion_Sample (int xTarget)
 void VR_Motion_Equip (float xHand, float xWid, float xFlags)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Motion_Equip, 4);
+	const FnFrame frame (fnum::VR_Motion_Equip);
 	float t0;
 	// if(xWid < WID_FIST || xWid > WID_LAST)
 	if ((xWid < 0.0f) || (xWid > 31.0f))

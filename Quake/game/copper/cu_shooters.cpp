@@ -58,7 +58,7 @@ namespace qc
 void cu_spikeshooter_fire ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_spikeshooter_fire, 3);
+	const FnFrame frame (fnum::cu_spikeshooter_fire);
 	const Ent self = game::self ();
 	float t0;
 	int cu_e = I(77432); // (read before written on a path: the VM's slot)
@@ -163,7 +163,7 @@ void cu_spikeshooter_fire ()
 void cu_shooter_proxy_think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_shooter_proxy_think, 7);
+	const FnFrame frame (fnum::cu_shooter_proxy_think);
 	const Ent self = game::self ();
 	// self.cu_buddy.enemy = self.enemy;
 	Ent (self->cu_buddy).set (&qfields::enemy, self->enemy);
@@ -178,7 +178,7 @@ void cu_shooter_proxy_think ()
 void cu_shooter_once_think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_shooter_once_think, 3);
+	const FnFrame frame (fnum::cu_shooter_once_think);
 	const Ent self = game::self ();
 	int cu_shooty;
 	// if (self.nextthink)
@@ -210,7 +210,7 @@ void cu_shooter_once_think ()
 void cu_shooter_think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_shooter_think, 1);
+	const FnFrame frame (fnum::cu_shooter_think);
 	const Ent self = game::self ();
 	float t0, t1;
 	// cu_spikeshooter_fire ();
@@ -228,7 +228,7 @@ void cu_shooter_think ()
 void cu_spikeshooter_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_spikeshooter_use, 1);
+	const FnFrame frame (fnum::cu_spikeshooter_use);
 	// void() cu_spikeshooter_use = {cu_spikeshooter_fire();} // for id1 hacks
 	QCPP_CALL(810057, 0, qct::cu_spikeshooter_fire);
 }
@@ -237,7 +237,7 @@ void cu_spikeshooter_use ()
 void cu_shooter_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_shooter_use, 7);
+	const FnFrame frame (fnum::cu_shooter_use);
 	const Ent self = game::self ();
 	// self.state = !(self.state);
 	self.set (&qfields::state, !self->state);
@@ -266,7 +266,7 @@ When triggered, fires a spike in the direction set by "angle".
 void cu_trap_spikeshooter ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_trap_spikeshooter, 1);
+	const FnFrame frame (fnum::cu_trap_spikeshooter);
 	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
@@ -336,7 +336,7 @@ Laser is only for REGISTERED. YOU PAY FOR LASER
 void cu_trap_shooter ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_trap_shooter, 1);
+	const FnFrame frame (fnum::cu_trap_shooter);
 	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
@@ -375,7 +375,7 @@ void cu_trap_shooter ()
 void cu_trap_lightning_effect (glm::vec3 cu_tgt)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_trap_lightning_effect, 3);
+	const FnFrame frame (fnum::cu_trap_lightning_effect);
 	const Ent self = game::self ();
 	// WriteByte (cu_MSG_ALL, cu_SVC_TEMPENTITY);
 	qc::WriteByte(G->VR_ATT_DAGGER_, G->SVC_TEMPENTITY_);
@@ -419,7 +419,7 @@ void cu_trap_lightning_effect (glm::vec3 cu_tgt)
 void cu_trap_lightning_fire ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_trap_lightning_fire, 3);
+	const FnFrame frame (fnum::cu_trap_lightning_fire);
 	float t2 = F(87873); // (read before written on a path: the VM's slot)
 	float cu_i;
 	int t1 = I(87872); // (read before written on a path: the VM's slot)
@@ -539,7 +539,7 @@ void cu_trap_lightning_fire ()
 			cu_last = G->self.ofs ();
 			// cu_i++;
 s810311:
-			frame.loop (6);
+			frame.loop ();
 			cu_i = cu_i + 1.0f;
 			// cu_traceline2(cu_org, cu_tgt, cu_last, 0);
 			qc::cu_traceline2(cu_org, cu_tgt, cu_last, 0.0f);
@@ -698,7 +698,7 @@ s810311:
 void cu_trap_lightning_proxy ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_trap_lightning_proxy, 5);
+	const FnFrame frame (fnum::cu_trap_lightning_proxy);
 	const Ent self = game::self ();
 	// if (self.cu_buddy.spawnflags & cu_SF_LSHOOT_TRACKME)
 	if ((float)((int)E(self->cu_buddy)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
@@ -719,7 +719,7 @@ void cu_trap_lightning_proxy ()
 void cu_trap_lightning_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_trap_lightning_use, 4);
+	const FnFrame frame (fnum::cu_trap_lightning_use);
 	int cu_proxy;
 	// if (self.spawnflags & cu_SF_LSHOOT_TRACKME)
 	if ((float)((int)E(G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
@@ -815,7 +815,7 @@ AT_ACTIVATOR	Ignore target and fire at whatever activated it if LOS is not broke
 void cu_trap_lightning ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_trap_lightning, 1);
+	const FnFrame frame (fnum::cu_trap_lightning);
 	const Ent self = game::self ();
 	float t0;
 	glm::vec3 v0;

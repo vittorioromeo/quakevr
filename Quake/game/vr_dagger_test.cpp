@@ -50,7 +50,7 @@ namespace qc
 float VR_DG_Flags ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DG_Flags, 2);
+	const FnFrame frame (fnum::VR_DG_Flags);
 	// float() VR_DG_Flags = { return VR_ADMelee_Flags(VR_SWORDKIND_DAGGER); };
 	F(OFS_PARM0) = G->IID_EMPATHY_SHIELDS_;
 	QCPP_CALL(304993, 1, qct::VR_ADMelee_Flags);
@@ -61,7 +61,7 @@ float VR_DG_Flags ()
 void VR_DG_Begin ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DG_Begin, 3);
+	const FnFrame frame (fnum::VR_DG_Begin);
 	float ternary;
 	bool t0;
 	// VR_Test_BeginFlags("embeddagger", VR_TEST_LOUD);
@@ -96,7 +96,7 @@ void VR_DG_Begin ()
 void VR_DG_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DG_Frame, 4);
+	const FnFrame frame (fnum::VR_DG_Frame);
 	float t9 = F(77538); // (read before written on a path: the VM's slot)
 	float t25 = F(77554); // (read before written on a path: the VM's slot)
 	float t45 = F(85306); // (read before written on a path: the VM's slot)

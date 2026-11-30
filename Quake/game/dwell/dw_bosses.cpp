@@ -116,7 +116,7 @@ namespace qc
 // dwell/dw_bosses.qc:638
 void ArrayGet_DW_HELL (float __indexg)
 {
-	QCPP_ENTERF(25211, 2);
+	QCPP_ENTERF(25211);
 	// {
 	if (!(__indexg < 0.0f))
 	{
@@ -1707,7 +1707,7 @@ void ArrayGet_DW_HELL (float __indexg)
 float dw_d1_missile (float offSide, float isDash)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::dw_d1_missile, 2);
+	const FnFrame frame (fnum::dw_d1_missile);
 	const Ent self = game::self ();
 	float d, spread, ternary, delay, ternary_77511, ternary_77512, dmg, ternary_77514, ternary_77515;
 	int m;
@@ -1817,7 +1817,7 @@ float dw_d1_missile (float offSide, float isDash)
 void dw_d1_strafe (float dist, float toLeft)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::dw_d1_strafe, 5);
+	const FnFrame frame (fnum::dw_d1_strafe);
 	const Ent self = game::self ();
 	float ofs, ternary;
 	int t0;
@@ -1849,7 +1849,7 @@ void dw_d1_strafe (float dist, float toLeft)
 void dw_d1_run ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::dw_d1_run, 2);
+	const FnFrame frame (fnum::dw_d1_run);
 	// if(!self.takedamage) { self.takedamage = DAMAGE_AIM; }
 	if (!QI(E(G->self)->takedamage))
 	{
@@ -1864,7 +1864,7 @@ void dw_d1_run ()
 void dw_d1_bigev ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::dw_d1_bigev, 3);
+	const FnFrame frame (fnum::dw_d1_bigev);
 	const Ent self = game::self ();
 	// if(self.frame == 41) { sound(self, CHAN_VOICE, "d1boss/atk.wav", 1, ATTN_NORM); self.cnt = TRUE; }
 	if (self->frame == 41.0f)
@@ -1901,7 +1901,7 @@ void dw_d1_bigev ()
 void dw_d1_sideev ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::dw_d1_sideev, 4);
+	const FnFrame frame (fnum::dw_d1_sideev);
 	const Ent self = game::self ();
 	float left, k, ternary, dash, step, ternary_77504, ternary_77505, ternary_77506, ternary_77507, ternary_77508, ternary_77509, ternary_77510, ternary_77511, t0;
 	// float left = self.dw_dist; // (1: to its left)
@@ -2013,7 +2013,7 @@ void dw_d1_sideev ()
 void dw_d1_sidenext ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::dw_d1_sidenext, 5);
+	const FnFrame frame (fnum::dw_d1_sidenext);
 	float t0;
 	int t1;
 	// if(self.lip > 0 && self.enemy && self.enemy.health > 0) { dw_d1_side(); return; }
@@ -2040,7 +2040,7 @@ void dw_d1_sidenext ()
 void dw_d1_side ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::dw_d1_side, 1);
+	const FnFrame frame (fnum::dw_d1_side);
 	float left;
 	// float left = random() < 0.5;
 	left = qbi::random() < 0.5f;
@@ -2060,7 +2060,7 @@ void dw_d1_side ()
 void dw_d1_attack ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::dw_d1_attack, 1);
+	const FnFrame frame (fnum::dw_d1_attack);
 	float t0;
 	// if(random() > 0.8 && !self.cnt)
 	if (qbi::random() > 0.800000012f && !E(G->self)->cnt)
@@ -2095,7 +2095,7 @@ void dw_d1_attack ()
 float dw_d1_check ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::dw_d1_check, 4);
+	const FnFrame frame (fnum::dw_d1_check);
 	const Ent self = game::self ();
 	// if(time > self.attack_finished && enemy_vis)
 	if ((G->time > self->attack_finished) && G->enemy_vis)
@@ -2113,7 +2113,7 @@ float dw_d1_check ()
 void dw_d1_channel ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::dw_d1_channel, 9);
+	const FnFrame frame (fnum::dw_d1_channel);
 	// void() dw_d1_channel = { self.takedamage = DAMAGE_NO; DW_Seq(65, 87, DW_AI_STAND, 0, __NULL__, __NULL__); };
 	game::self ().set (&qfields::takedamage, 0.0f);
 	qc::DW_Seq(65.0f, 87.0f, G->TRUE_, 0.0f, QI(0.0f), QI(0.0f));
@@ -2123,7 +2123,7 @@ void dw_d1_channel ()
 void dw_d1_wake ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::dw_d1_wake, 8);
+	const FnFrame frame (fnum::dw_d1_wake);
 	int dest;
 	// self.takedamage = DAMAGE_AIM;
 	game::self ().set (&qfields::takedamage, G->VR_ATT_DAGGER_);
@@ -2151,7 +2151,7 @@ void dw_d1_wake ()
 float dw_d1_survive ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::dw_d1_survive, 3);
+	const FnFrame frame (fnum::dw_d1_survive);
 	float phase;
 	int ternary;
 	// float phase = self.state & 15;
@@ -2209,7 +2209,7 @@ float dw_d1_survive ()
 void dw_d1_deathev ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::dw_d1_deathev, 3);
+	const FnFrame frame (fnum::dw_d1_deathev);
 	const Ent self = game::self ();
 	float i, t0;
 	// if(self.frame != 112) { return; }
@@ -2221,7 +2221,7 @@ void dw_d1_deathev ()
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < 6.0f)) break;
 		// ThrowGib("progs/gib1.mdl", -50 - random() * 50);
 		t0 = qbi::random() * 50.0f;
@@ -2239,7 +2239,7 @@ void dw_d1_deathev ()
 void dw_d1_die ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::dw_d1_die, 2);
+	const FnFrame frame (fnum::dw_d1_die);
 	// dprint("dwboss: d1boss died\n");
 	QBUILTIN(qb::dprint, QSTR(76237, "dwboss: d1boss died\n"));
 	// self.solid = SOLID_NOT;
@@ -2257,7 +2257,7 @@ void dw_d1_die ()
 void dw_d1_pain (int, float damage)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::dw_d1_pain, 3);
+	const FnFrame frame (fnum::dw_d1_pain);
 	const Ent self = game::self ();
 	float t1 = F(87952); // (read before written on a path: the VM's slot)
 	float t0;
@@ -2293,7 +2293,7 @@ void dw_d1_pain (int, float damage)
 void dw_d1_walk ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::dw_d1_walk, 7);
+	const FnFrame frame (fnum::dw_d1_walk);
 	// void() dw_d1_walk = { DW_Seq(0, 22, DW_AI_WALK, 16, __NULL__, __NULL__); };
 	F(OFS_PARM0) = 0.0f;
 	F(OFS_PARM1) = 22.0f;
@@ -2314,7 +2314,7 @@ include: where it wakes after a phase
 void dw_monster_d1boss ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::dw_monster_d1boss, 1);
+	const FnFrame frame (fnum::dw_monster_d1boss);
 	const Ent self = game::self ();
 	float t0;
 	// if(!DW_SpawnOk()) { return; }
@@ -2399,7 +2399,7 @@ void dw_monster_d1boss ()
 void dw_d2_head ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::dw_d2_head, 2);
+	const FnFrame frame (fnum::dw_d2_head);
 	const Ent self = game::self ();
 	int t0;
 	glm::vec3 d, v0;
@@ -2428,7 +2428,7 @@ void dw_d2_head ()
 void dw_d2_nextcorner ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::dw_d2_nextcorner, 2);
+	const FnFrame frame (fnum::dw_d2_nextcorner);
 	const Ent self = game::self ();
 	int ternary, t0;
 	// self.goalentity = self.goalentity ? find(world, targetname, self.goalentity.target) : find(world, targetname, self.cu_include);
@@ -2451,7 +2451,7 @@ void dw_d2_nextcorner ()
 void dw_d2_turn (float want)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::dw_d2_turn, 5);
+	const FnFrame frame (fnum::dw_d2_turn);
 	const Ent self = game::self ();
 	float d, y, t0;
 	// float d = want - self.angles_x;
@@ -2475,7 +2475,7 @@ void dw_d2_turn (float want)
 int DW_SwarmShot (glm::vec3 from, glm::vec3 spot, float dmg, float spd)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_SwarmShot, 7);
+	const FnFrame frame (fnum::DW_SwarmShot);
 	int m, mk;
 	// entity m = DW_Missile(from, '0 0 400', "progs/e2/hell_rocket.mdl", 0, dmg, 8);
 	m = qc::DW_Missile(from, glm::vec3(0.0f, 0.0f, 400.0f), QSTR(76248, "progs/e2/hell_rocket.mdl"), 0.0f, dmg, 8.0f);
@@ -2513,7 +2513,7 @@ int DW_SwarmShot (glm::vec3 from, glm::vec3 spot, float dmg, float spd)
 void dw_d2_swarm ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::dw_d2_swarm, 4);
+	const FnFrame frame (fnum::dw_d2_swarm);
 	const Ent self = game::self ();
 	float a, dmg, ternary_77514, ternary_77515, i, ternary_77520;
 	int centre;
@@ -2566,7 +2566,7 @@ void dw_d2_swarm ()
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < 7.0f)) break;
 		// vector spot = aim + DW_Yaw(i * 51.4) * (i ? 192 : 0);
 		QSETV(OFS_RETURN, qc::DW_Yaw(i * 51.4000015f));
@@ -2594,7 +2594,7 @@ void dw_d2_swarm ()
 void dw_d2_fly ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::dw_d2_fly, 3);
+	const FnFrame frame (fnum::dw_d2_fly);
 	const Ent self = game::self ();
 	// setmodel(self.dw_child, "");
 	QBUILTIN(qb::setmodel, self->dw_child.bits (), QSTR(53425, ""));
@@ -2619,7 +2619,7 @@ void dw_d2_fly ()
 float dw_d2_pushout (int p, glm::vec3 xDir)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::dw_d2_pushout, 13);
+	const FnFrame frame (fnum::dw_d2_pushout);
 	const Ent self = game::self ();
 	float hx, hy, t, t6;
 	glm::vec3 c, at, to;
@@ -2694,7 +2694,7 @@ float dw_d2_pushout (int p, glm::vec3 xDir)
 void dw_d2_freeplayers ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::dw_d2_freeplayers, 3);
+	const FnFrame frame (fnum::dw_d2_freeplayers);
 	const Ent self = game::self ();
 	float t2 = F(87952); // (read before written on a path: the VM's slot)
 	float yaw, ternary, k, done, a, ternary_77508, t1;
@@ -2710,7 +2710,7 @@ void dw_d2_freeplayers ()
 	// while(p)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!p) break;
 		// if(p.health > 0 && p.solid == SOLID_SLIDEBOX && p.absmin_x < self.absmax_x && p.absmax_x > self.absmin_x &&
 		t1 = E(p)->health > 0.0f;
@@ -2774,7 +2774,7 @@ void dw_d2_freeplayers ()
 			k = 0.0f;
 			for (;;)
 			{
-				frame.loop (4);
+				frame.loop ();
 				t2 = !done;
 				if (!((k < 9.0f) && t2)) break;
 				// float a = yaw + 45 * ceil(k / 2) * ((k & 1) ? 1 : -1);
@@ -2814,7 +2814,7 @@ void dw_d2_freeplayers ()
 void dw_d2_think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::dw_d2_think, 4);
+	const FnFrame frame (fnum::dw_d2_think);
 	const Ent self = game::self ();
 	float e, ternary, t1;
 	int sh, dest, t2;
@@ -2990,7 +2990,7 @@ s831749:
 void DW_D2_FightBox (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_D2_FightBox, 6);
+	const FnFrame frame (fnum::DW_D2_FightBox);
 	// e.solid = SOLID_BBOX;
 	Ent (e).set (&qfields::solid, G->VR_ATT_DAGGER_);
 	// setsize(e, '-144 -144 -144', '144 144 144');
@@ -3002,7 +3002,7 @@ void DW_D2_FightBox (int e)
 void dw_d2_wake ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::dw_d2_wake, 2);
+	const FnFrame frame (fnum::dw_d2_wake);
 	const Ent self = game::self ();
 	// dprint("dwboss: d2boss fight\n");
 	QBUILTIN(qb::dprint, QSTR(76259, "dwboss: d2boss fight\n"));
@@ -3026,7 +3026,7 @@ void dw_d2_wake ()
 void dw_d2_intro ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::dw_d2_intro, 3);
+	const FnFrame frame (fnum::dw_d2_intro);
 	const Ent self = game::self ();
 	// if(self.state != DW_D2_DORMANT) { return; }
 	if (self->state != G->cVR_OffHand)
@@ -3062,7 +3062,7 @@ void dw_d2_intro ()
 float dw_d2_survive ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::dw_d2_survive, 3);
+	const FnFrame frame (fnum::dw_d2_survive);
 	const Ent self = game::self ();
 	int ternary;
 	// if(self.dw_marked) { return FALSE; } // (trigger_killboss's mark)
@@ -3106,7 +3106,7 @@ float dw_d2_survive ()
 void dw_d2_deathev ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::dw_d2_deathev, 5);
+	const FnFrame frame (fnum::dw_d2_deathev);
 	const Ent self = game::self ();
 	float t0;
 	glm::vec3 v0, v1;
@@ -3131,7 +3131,7 @@ void dw_d2_deathev ()
 void dw_d2_dead ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::dw_d2_dead, 4);
+	const FnFrame frame (fnum::dw_d2_dead);
 	const Ent self = game::self ();
 	int ternary;
 	// activator = self.enemy.classname == "player" ? self.enemy : activator;
@@ -3160,7 +3160,7 @@ void dw_d2_dead ()
 void dw_d2_die ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::dw_d2_die, 2);
+	const FnFrame frame (fnum::dw_d2_die);
 	// dprint("dwboss: d2boss died\n");
 	QBUILTIN(qb::dprint, QSTR(76268, "dwboss: d2boss died\n"));
 	// sound(self, CHAN_VOICE, "d2boss/death.wav", 1, ATTN_NONE);
@@ -3196,7 +3196,7 @@ target4: fired at its death
 void dw_monster_d2boss ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::dw_monster_d2boss, 1);
+	const FnFrame frame (fnum::dw_monster_d2boss);
 	const Ent self = game::self ();
 	float ternary, ternary_77501, t0;
 	int sh;
@@ -3330,7 +3330,7 @@ void dw_monster_d2boss ()
 void dw_killboss_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::dw_killboss_use, 4);
+	const FnFrame frame (fnum::dw_killboss_use);
 	const Ent self = game::self ();
 	int b;
 	// entity b = find(world, targetname, self.target);
@@ -3356,7 +3356,7 @@ Dwell: used, marks the boss its target names to die next time (666 health left).
 void dw_trigger_killboss ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::dw_trigger_killboss, 1);
+	const FnFrame frame (fnum::dw_trigger_killboss);
 	const Ent self = game::self ();
 	float t0;
 	// if(!DW_Data()) { remove(self); return; }
@@ -3375,7 +3375,7 @@ void dw_trigger_killboss ()
 void DW_HellHit (int victim, int inflictor, int attacker, float dmg)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_HellHit, 7);
+	const FnFrame frame (fnum::DW_HellHit);
 	glm::vec3 keep;
 	// dw_hell_hits = dw_hell_hits + 1;
 	G->dw_hell_hits = G->dw_hell_hits + 1.0f;
@@ -3395,7 +3395,7 @@ void DW_HellHit (int victim, int inflictor, int attacker, float dmg)
 void dw_hb_fade ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::dw_hb_fade, 5);
+	const FnFrame frame (fnum::dw_hb_fade);
 	const Ent self = game::self ();
 	float t0;
 	// self.alpha = 0.9 - 0.3 * floor((time - self.pain_finished) * 10 + 0.01);
@@ -3420,7 +3420,7 @@ void dw_hb_fade ()
 void dw_hb_resume ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::dw_hb_resume, 14);
+	const FnFrame frame (fnum::dw_hb_resume);
 	const Ent self = game::self ();
 	int t0;
 	// self.velocity = self.dw_vel;
@@ -3440,7 +3440,7 @@ void dw_hb_resume ()
 void dw_hb_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::dw_hb_touch, 2);
+	const FnFrame frame (fnum::dw_hb_touch);
 	float t1 = F(87952); // (read before written on a path: the VM's slot)
 	float batted, t0;
 	int ternary = I(77500); // (read before written on a path: the VM's slot)
@@ -3514,7 +3514,7 @@ void dw_hb_touch ()
 int DW_HellShot (glm::vec3 org, glm::vec3 dir, float spd, float hurt, float life)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_HellShot, 1);
+	const FnFrame frame (fnum::DW_HellShot);
 	const Ent self = game::self ();
 	int b;
 	glm::vec3 v0;
@@ -3566,7 +3566,7 @@ int DW_HellShot (glm::vec3 org, glm::vec3 dir, float spd, float hurt, float life
 int DW_HellPiece (glm::vec3 org)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_HellPiece, 1);
+	const FnFrame frame (fnum::DW_HellPiece);
 	int b;
 	// entity b = spawn();
 	b = QBUILTINI(qb::spawn);
@@ -3592,7 +3592,7 @@ int DW_HellPiece (glm::vec3 org)
 void DW_HellRing (glm::vec3 c, float lo, float hi, float dmg)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_HellRing, 4);
+	const FnFrame frame (fnum::DW_HellRing);
 	float t0, t2;
 	int p;
 	glm::vec3 d;
@@ -3601,7 +3601,7 @@ void DW_HellRing (glm::vec3 c, float lo, float hi, float dmg)
 	// while(p)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!p) break;
 		// if(p.health > 0 && p.takedamage && c_z > p.absmin_z && c_z < p.absmax_z)
 		t2 = E(p)->takedamage;
@@ -3642,7 +3642,7 @@ void DW_HellRing (glm::vec3 c, float lo, float hi, float dmg)
 // dwell/dw_bosses.qc:791
 float DW_PulseRadius (float e, float lo, float hi, float idle, float spd, float n)
 {
-	const FnFrame frame (fnum::DW_PulseRadius, 8);
+	const FnFrame frame (fnum::DW_PulseRadius);
 	float d, per, t0, t1;
 	// e = e - 0.4;
 	e = e - 0.400000006f;
@@ -3687,7 +3687,7 @@ float DW_PulseRadius (float e, float lo, float hi, float idle, float spd, float 
 void dw_hell_wheelshot ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::dw_hell_wheelshot, 4);
+	const FnFrame frame (fnum::dw_hell_wheelshot);
 	const Ent self = game::self ();
 	float t1 = F(87952); // (read before written on a path: the VM's slot)
 	float rad, e, r, ang;
@@ -3738,7 +3738,7 @@ void dw_hell_wheelshot ()
 void dw_hell_tick ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::dw_hell_tick, 4);
+	const FnFrame frame (fnum::dw_hell_tick);
 	float r_dmg, r_flag, i, steps, half, ternary_77523, ternary_77524, e, total, now, next, seen, ternary_77532, t0, t1, t2;
 	int m, s, sct, nx, t3;
 	glm::vec3 v0, v1, v2, at, ternary, spot, v3, v4, v5, v6, v7;
@@ -3861,7 +3861,7 @@ void dw_hell_tick ()
 		i = 0.0f;
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(i < steps)) break;
 			QSETV(OFS_RETURN, qc::DW_Yaw(((v0.z + i) + half) * 15.0f));
 			qc::DW_HellShot(E(G->self)->origin, QV(OFS_RETURN), v2.z, r_dmg, v2.x);
@@ -3933,7 +3933,7 @@ void dw_hell_tick ()
 			i = 0.0f;
 			for (;;)
 			{
-				frame.loop (2);
+				frame.loop ();
 				if (!(i < v1.y)) break;
 				// entity s = DW_HellPiece(self.origin);
 				s = qc::DW_HellPiece(E(G->self)->origin);
@@ -3980,7 +3980,7 @@ void dw_hell_tick ()
 		i = 23.0f;
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(i >= 0.0f)) break;
 			// sct = DW_HellPiece(self.origin + DW_Yaw(i * 15) * r.a);
 			v3 = E(G->self)->origin;
@@ -4030,7 +4030,7 @@ void dw_hell_tick ()
 	// while(sct)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!sct) break;
 		// entity nx = sct.enemy;
 		nx = E(sct)->enemy.ofs ();
@@ -4080,7 +4080,7 @@ void dw_hell_tick ()
 void DW_HellStart (float row)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_HellStart, 3);
+	const FnFrame frame (fnum::DW_HellStart);
 	const Ent self = game::self ();
 	[[maybe_unused]] float r_dmg;
 	float r_flag, each, ternary_77515, ternary_77516, ternary_77517, t0, t1, t2, t3;
@@ -4121,7 +4121,7 @@ void DW_HellStart (float row)
 	p = ternary;
 	// if(!each || (p.health > 0 && p.deadflag == DEAD_NO))
 s832821:
-	frame.loop (2);
+	frame.loop ();
 	t0 = !each;
 	if (!QI(t0))
 	{
@@ -4200,7 +4200,7 @@ s832821:
 void dw_bullethell_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::dw_bullethell_use, 3);
+	const FnFrame frame (fnum::dw_bullethell_use);
 	const Ent self = game::self ();
 	[[maybe_unused]] float r_dmg;
 	[[maybe_unused]] float r_flag;
@@ -4222,7 +4222,7 @@ void dw_bullethell_use ()
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < G->SVC_FOUNDSECRET_)) break;
 		// dw_hell_row r = DW_HELL[i];
 		t0 = i * 11.0f;
@@ -4259,7 +4259,7 @@ style: 0 random (1-7), 1 a line at each player, 2 two lines, 3 ring, 4 two spira
 void dw_target_bullethell ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::dw_target_bullethell, 1);
+	const FnFrame frame (fnum::dw_target_bullethell);
 	const Ent self = game::self ();
 	float t0;
 	// if(!DW_Data()) { remove(self); return; }

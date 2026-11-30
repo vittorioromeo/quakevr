@@ -104,7 +104,7 @@ namespace qc
 void ad_func_bmodelfade_think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_bmodelfade_think, 14);
+	const FnFrame frame (fnum::ad_func_bmodelfade_think);
 	const Ent self = game::self ();
 	float t0;
 	// self.ad_waitmin2 = time - self.ltime;
@@ -174,7 +174,7 @@ s518306:
 void ad_func_bmodelfade_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_bmodelfade_use, 4);
+	const FnFrame frame (fnum::ad_func_bmodelfade_use);
 	// if (self.spawnflags & ad_ENT_STARTOFF) self.ad_estate_on();
 	if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
 	{
@@ -229,7 +229,7 @@ void ad_func_bmodelfade_use ()
 float ad_func_bmodelfade_setup ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_bmodelfade_setup, 3);
+	const FnFrame frame (fnum::ad_func_bmodelfade_setup);
 	const Ent self = game::self ();
 	// if (self.ad_alphastart > 0) {
 	if (self->ad_alphastart > 0.0f)
@@ -299,7 +299,7 @@ float ad_func_bmodelfade_setup ()
 void ad_func_wall_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_wall_use, 4);
+	const FnFrame frame (fnum::ad_func_wall_use);
 	// if (self.spawnflags & ad_ENT_STARTOFF) self.ad_estate_on();
 	if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
 	{
@@ -321,7 +321,7 @@ void ad_func_wall_use ()
 void ad_func_wall_on ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_wall_on, 7);
+	const FnFrame frame (fnum::ad_func_wall_on);
 	const Ent self = game::self ();
 	float t0, t1;
 	// self.spawnflags = self.spawnflags - (self.spawnflags & ad_ENT_STARTOFF);
@@ -369,7 +369,7 @@ void ad_func_wall_on ()
 void ad_func_wall_off ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_wall_off, 9);
+	const FnFrame frame (fnum::ad_func_wall_off);
 	const Ent self = game::self ();
 	// self.ad_estate = ad_ESTATE_OFF;
 	self.set (&qfields::ad_estate, G->VR_ATT_DAGGER_);
@@ -387,7 +387,7 @@ void ad_func_wall_off ()
 // ad/ad_func.qc:229
 void ad_func_wall_aframe ()
 {
-	const FnFrame frame (fnum::ad_func_wall_aframe, 1);
+	const FnFrame frame (fnum::ad_func_wall_aframe);
 	// void() ad_func_wall_aframe = { };
 }
 
@@ -395,7 +395,7 @@ void ad_func_wall_aframe ()
 void ad_func_wall ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_wall, 1);
+	const FnFrame frame (fnum::ad_func_wall);
 	float t0;
 	// if (ad_check_bmodel_keys()) return; // Check for bmodel errors
 	t0 = qc::ad_check_bmodel_keys() != 0.0f;
@@ -474,7 +474,7 @@ void ad_func_wall ()
 void ad_func_illusionary_on ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_illusionary_on, 7);
+	const FnFrame frame (fnum::ad_func_illusionary_on);
 	const Ent self = game::self ();
 	float t0;
 	// self.spawnflags = self.spawnflags - (self.spawnflags & ad_ENT_STARTOFF);
@@ -508,7 +508,7 @@ void ad_func_illusionary_on ()
 // ad/ad_func.qc:305
 void ad_func_illusionary_aframe ()
 {
-	const FnFrame frame (fnum::ad_func_illusionary_aframe, 1);
+	const FnFrame frame (fnum::ad_func_illusionary_aframe);
 	// void() ad_func_illusionary_aframe = { };
 }
 
@@ -516,7 +516,7 @@ void ad_func_illusionary_aframe ()
 void ad_func_illusionary ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_illusionary, 1);
+	const FnFrame frame (fnum::ad_func_illusionary);
 	float t0;
 	// if (ad_check_bmodel_keys()) return; // Check for bmodel errors
 	t0 = qc::ad_check_bmodel_keys() != 0.0f;
@@ -589,7 +589,7 @@ void ad_func_illusionary ()
 void ad_func_togglewall_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_togglewall_touch, 4);
+	const FnFrame frame (fnum::ad_func_togglewall_touch);
 	float t0, t1;
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
 	if ((float)((int)E(G->self)->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
@@ -634,7 +634,7 @@ void ad_func_togglewall_touch ()
 void ad_func_togglewall_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_togglewall_use, 4);
+	const FnFrame frame (fnum::ad_func_togglewall_use);
 	// if (self.ad_estate & ad_ESTATE_DISABLE) return;
 	if ((float)((int)E(G->self)->ad_estate & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 	{
@@ -656,7 +656,7 @@ void ad_func_togglewall_use ()
 void ad_func_togglewall_on ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_togglewall_on, 15);
+	const FnFrame frame (fnum::ad_func_togglewall_on);
 	const Ent self = game::self ();
 	float t0;
 	// self.spawnflags = self.spawnflags - (self.spawnflags & ad_ENT_STARTOFF);
@@ -681,7 +681,7 @@ void ad_func_togglewall_on ()
 void ad_func_togglewall_off ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_togglewall_off, 9);
+	const FnFrame frame (fnum::ad_func_togglewall_off);
 	const Ent self = game::self ();
 	// self.ad_estate = ad_ESTATE_OFF;
 	self.set (&qfields::ad_estate, G->VR_ATT_DAGGER_);
@@ -700,7 +700,7 @@ void ad_func_togglewall_off ()
 void vr_twall_fx_think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::vr_twall_fx_think, 3);
+	const FnFrame frame (fnum::vr_twall_fx_think);
 	const Ent self = game::self ();
 	float n, axis, ternary, ternary_77513, ternary_77514;
 	int w, e;
@@ -726,7 +726,7 @@ void vr_twall_fx_think ()
 	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	for (;;)
 	{
-		frame.loop (3);
+		frame.loop ();
 		if (!(QF(e) && (!n))) break;
 		// n = vlen(e.origin - self.origin) < 1500;
 		n = qbi::vlen(E(e)->origin - self->origin) < 1500.0f;
@@ -749,7 +749,7 @@ void vr_twall_fx_think ()
 	n = 0.0f;
 	for (;;)
 	{
-		frame.loop (3);
+		frame.loop ();
 		if (!(n < self->count)) break;
 		// pos_x = axis == 0 ? (lo_x + hi_x) * 0.5 : lo_x + random() * (hi_x - lo_x);
 		if (axis == 0.0f)
@@ -798,7 +798,7 @@ void vr_twall_fx_think ()
 void vr_twall_fx (int w)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::vr_twall_fx, 1);
+	const FnFrame frame (fnum::vr_twall_fx);
 	float ternary, ternary_77505, t4;
 	int e, t3;
 	glm::vec3 sz;
@@ -863,7 +863,7 @@ void vr_twall_fx (int w)
 void ad_func_togglewall ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_togglewall, 1);
+	const FnFrame frame (fnum::ad_func_togglewall);
 	float t0;
 	// if (ad_check_bmodel_keys()) return; // Check for bmodel errors
 	t0 = qc::ad_check_bmodel_keys() != 0.0f;
@@ -979,7 +979,7 @@ void ad_func_togglewall ()
 void ad_func_episodegate_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_episodegate_touch, 4);
+	const FnFrame frame (fnum::ad_func_episodegate_touch);
 	const Ent self = game::self ();
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
 	if ((float)((int)self->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
@@ -1013,7 +1013,7 @@ void ad_func_episodegate_touch ()
 void ad_func_episodegate_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_episodegate_use, 2);
+	const FnFrame frame (fnum::ad_func_episodegate_use);
 	// if (ad_query_configflag(self.ad_customkey) == self.ad_customkey) {
 	F(OFS_RETURN) = qc::ad_query_configflag(E(G->self)->ad_customkey);
 	if (F(OFS_RETURN) == E(G->self)->ad_customkey)
@@ -1033,7 +1033,7 @@ void ad_func_episodegate_use ()
 // ad/ad_func.qc:571
 void ad_func_episodegate_aframe ()
 {
-	const FnFrame frame (fnum::ad_func_episodegate_aframe, 1);
+	const FnFrame frame (fnum::ad_func_episodegate_aframe);
 	// void() ad_func_episodegate_aframe = { };
 }
 
@@ -1041,7 +1041,7 @@ void ad_func_episodegate_aframe ()
 void ad_func_episodegate ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_episodegate, 1);
+	const FnFrame frame (fnum::ad_func_episodegate);
 	const Ent self = game::self ();
 	float t0;
 	// if (ad_check_bmodel_keys()) return; // Check for bmodel errors
@@ -1110,7 +1110,7 @@ void ad_func_episodegate ()
 void ad_func_bossgate_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_bossgate_use, 2);
+	const FnFrame frame (fnum::ad_func_bossgate_use);
 	// if (ad_query_configflag(ad_SVR_RUNE_ALL) == ad_SVR_RUNE_ALL) self.ad_estate_off();
 	F(OFS_RETURN) = qc::ad_query_configflag(G->VR_GRAB_AMMO_POUCH_);
 	if (F(OFS_RETURN) == G->VR_GRAB_AMMO_POUCH_)
@@ -1127,7 +1127,7 @@ void ad_func_bossgate_use ()
 // ad/ad_func.qc:632
 void ad_func_bossgate_aframe ()
 {
-	const FnFrame frame (fnum::ad_func_bossgate_aframe, 1);
+	const FnFrame frame (fnum::ad_func_bossgate_aframe);
 	// void() ad_func_bossgate_aframe = { };
 }
 
@@ -1135,7 +1135,7 @@ void ad_func_bossgate_aframe ()
 void ad_func_bossgate ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_bossgate, 1);
+	const FnFrame frame (fnum::ad_func_bossgate);
 	const Ent self = game::self ();
 	float t0;
 	// if (ad_check_bmodel_keys()) return; // Check for bmodel errors
@@ -1195,7 +1195,7 @@ void ad_func_bossgate ()
 void ad_func_laser_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_laser_touch, 4);
+	const FnFrame frame (fnum::ad_func_laser_touch);
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
 	if ((float)((int)E(G->self)->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
 	{
@@ -1226,7 +1226,7 @@ void ad_func_laser_touch ()
 void ad_func_laser_think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_laser_think, 3);
+	const FnFrame frame (fnum::ad_func_laser_think);
 	const Ent self = game::self ();
 	float t0, t1, t2;
 	// if (self.ad_estate == ad_ESTATE_BLOCK) return;
@@ -1256,7 +1256,7 @@ void ad_func_laser_think ()
 void ad_func_laser_on ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_laser_on, 11);
+	const FnFrame frame (fnum::ad_func_laser_on);
 	const Ent self = game::self ();
 	float t0, t1;
 	// self.spawnflags = self.spawnflags - (self.spawnflags & ad_ENT_STARTOFF);
@@ -1352,7 +1352,7 @@ void ad_func_laser_on ()
 void ad_func_laser_off ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_laser_off, 5);
+	const FnFrame frame (fnum::ad_func_laser_off);
 	const Ent self = game::self ();
 	int t1 = I(86474); // (read before written on a path: the VM's slot)
 	int t0;
@@ -1413,7 +1413,7 @@ void ad_func_laser_off ()
 void ad_func_laser ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_laser, 1);
+	const FnFrame frame (fnum::ad_func_laser);
 	float t0;
 	int t1;
 	// if (ad_check_bmodel_keys()) return; // Check for bmodel errors
@@ -1549,7 +1549,7 @@ void ad_func_laser ()
 void ad_func_pillar_particles ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_pillar_particles, 3);
+	const FnFrame frame (fnum::ad_func_pillar_particles);
 	const Ent self = game::self ();
 	// if (self.target != "") {
 	if (QI(QCPP_SNE(self->target, QSTR(53425, ""))))
@@ -1560,7 +1560,7 @@ void ad_func_pillar_particles ()
 		// while (self.enemy) {
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!self->enemy) break;
 			// if (self.enemy.ad_classtype == ad_CT_PARTICLEEMIT) {
 			if (E(self->enemy)->ad_classtype == G->ad_CT_PARTICLEEMIT)
@@ -1589,7 +1589,7 @@ void ad_func_pillar_particles ()
 void ad_func_chaos_check ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_chaos_check, 4);
+	const FnFrame frame (fnum::ad_func_chaos_check);
 	const Ent self = game::self ();
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
 	if ((float)((int)self->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
@@ -1633,7 +1633,7 @@ void ad_func_chaos_check ()
 void ad_func_chaos_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_chaos_touch, 4);
+	const FnFrame frame (fnum::ad_func_chaos_touch);
 	const Ent self = game::self ();
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
 	if ((float)((int)self->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
@@ -1710,7 +1710,7 @@ void ad_func_chaos_touch ()
 void ad_func_skill_check ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_skill_check, 4);
+	const FnFrame frame (fnum::ad_func_skill_check);
 	const Ent self = game::self ();
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
 	if ((float)((int)self->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
@@ -1751,7 +1751,7 @@ void ad_func_skill_check ()
 void ad_func_skill_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_skill_touch, 4);
+	const FnFrame frame (fnum::ad_func_skill_touch);
 	const Ent self = game::self ();
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
 	if ((float)((int)self->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
@@ -1860,7 +1860,7 @@ void ad_func_skill_touch ()
 void ad_func_skill_killed ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_skill_killed, 6);
+	const FnFrame frame (fnum::ad_func_skill_killed);
 	// other = ad_damage_attacker;  // The attacker
 	G->other = G->ad_damage_attacker;
 	// self.health = self.max_health; // Reset health to original value
@@ -1874,7 +1874,7 @@ void ad_func_skill_killed ()
 void ad_func_skill_on ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_skill_on, 21);
+	const FnFrame frame (fnum::ad_func_skill_on);
 	const Ent self = game::self ();
 	float t0;
 	// self.spawnflags = self.spawnflags - (self.spawnflags & ad_ENT_STARTOFF);
@@ -1900,7 +1900,7 @@ void ad_func_skill_on ()
 void ad_func_skill_finishmove ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_skill_finishmove, 6);
+	const FnFrame frame (fnum::ad_func_skill_finishmove);
 	// sound (self, ad_CHAN_VOICE, self.noise1, self.volume, ad_ATTN_NORM);
 	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(E(G->self)->noise1.bits ()), E(G->self)->volume, G->TRUE_);
 	// self.ltime = time;
@@ -1914,7 +1914,7 @@ void ad_func_skill_finishmove ()
 void ad_func_skill_startmove ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_skill_startmove, 20);
+	const FnFrame frame (fnum::ad_func_skill_startmove);
 	const Ent self = game::self ();
 	int t0;
 	// self.ad_estate_use = ad_SUB_Null;
@@ -1936,7 +1936,7 @@ void ad_func_skill_startmove ()
 void ad_func_skill_disable ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_skill_disable, 9);
+	const FnFrame frame (fnum::ad_func_skill_disable);
 	const Ent self = game::self ();
 	// self.ad_estate = ad_ESTATE_DISABLE;
 	self.set (&qfields::ad_estate, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
@@ -1957,7 +1957,7 @@ void ad_func_skill_disable ()
 void ad_func_skill_off ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_skill_off, 9);
+	const FnFrame frame (fnum::ad_func_skill_off);
 	const Ent self = game::self ();
 	// self.ad_estate = ad_ESTATE_OFF;
 	self.set (&qfields::ad_estate, G->VR_ATT_DAGGER_);
@@ -1978,7 +1978,7 @@ void ad_func_skill_off ()
 void ad_func_skill ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_skill, 1);
+	const FnFrame frame (fnum::ad_func_skill);
 	const Ent self = game::self ();
 	float t0;
 	int t1;
@@ -2206,7 +2206,7 @@ void ad_func_skill ()
 void ad_func_bob_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_bob_use, 4);
+	const FnFrame frame (fnum::ad_func_bob_use);
 	// if (self.spawnflags & ad_ENT_STARTOFF) self.ad_estate_on();
 	if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
 	{
@@ -2230,7 +2230,7 @@ void ad_func_bob_use ()
 void ad_func_bob_timer ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_bob_timer, 5);
+	const FnFrame frame (fnum::ad_func_bob_timer);
 	const Ent self = game::self ();
 	int t0;
 	glm::vec3 v0;
@@ -2313,7 +2313,7 @@ void ad_func_bob_timer ()
 void ad_func_bob_on ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_bob_on, 11);
+	const FnFrame frame (fnum::ad_func_bob_on);
 	const Ent self = game::self ();
 	float t0;
 	// self.spawnflags = self.spawnflags - (self.spawnflags & ad_ENT_STARTOFF);
@@ -2382,7 +2382,7 @@ void ad_func_bob_on ()
 void ad_func_bob_off ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_bob_off, 9);
+	const FnFrame frame (fnum::ad_func_bob_off);
 	const Ent self = game::self ();
 	// self.ad_estate = ad_ESTATE_OFF;
 	self.set (&qfields::ad_estate, G->VR_ATT_DAGGER_);
@@ -2401,7 +2401,7 @@ void ad_func_bob_off ()
 void ad_func_bob ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_bob, 5);
+	const FnFrame frame (fnum::ad_func_bob);
 	int t0;
 	// self.ad_classtype = ad_CT_FUNCBOB;
 	game::self ().set (&qfields::ad_classtype, G->ad_CT_FUNCBOB);
@@ -2487,7 +2487,7 @@ void ad_func_bob ()
 void ad_misc_bob ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_bob, 3);
+	const FnFrame frame (fnum::ad_misc_bob);
 	// if (self.mdl == "") self.mdl = ad_MODEL_BROKEN;
 	if (QCPP_SEQ(E(G->self)->mdl, QSTR(53425, "")))
 	{

@@ -1,6 +1,7 @@
 // combat.cpp -- the game code of QuakeC's combat.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "vr/vr_tracy.h" // (QVR_TRACY_SCOPE: the game functions' zones)
 #include "decls/combat.h"
 #include "decls/base.h"
 #include "decls/dwell.h"
@@ -188,7 +189,7 @@ namespace qc
 // combat.qc:186
 void ArraySet_hit_s_kind (float indexs___, float value___)
 {
-	QCPP_ENTERF(24763, 2);
+	QCPP_ENTERF(24763);
 	// float hit_s_kind[8];       // the outer records: kind,
 	if (!(indexs___ < 0.0f))
 	{
@@ -246,7 +247,7 @@ void ArraySet_hit_s_kind (float indexs___, float value___)
 // combat.qc:187
 void ArraySet_hit_s_hand (float indexs___, float value___)
 {
-	QCPP_ENTERF(24764, 2);
+	QCPP_ENTERF(24764);
 	// float hit_s_hand[8];       // hand,
 	if (!(indexs___ < 0.0f))
 	{
@@ -304,7 +305,7 @@ void ArraySet_hit_s_hand (float indexs___, float value___)
 // combat.qc:188
 void ArraySet_hit_s_weapon (float indexs___, int value___)
 {
-	QCPP_ENTERF(24765, 2);
+	QCPP_ENTERF(24765);
 	// string hit_s_weapon[8];    // what fired,
 	if (!(indexs___ < 0.0f))
 	{
@@ -362,7 +363,7 @@ void ArraySet_hit_s_weapon (float indexs___, int value___)
 // combat.qc:189
 void ArraySet_hit_s_proj (float indexs___, float value___)
 {
-	QCPP_ENTERF(24766, 2);
+	QCPP_ENTERF(24766);
 	// float hit_s_proj[8];       // projectile,
 	if (!(indexs___ < 0.0f))
 	{
@@ -420,7 +421,7 @@ void ArraySet_hit_s_proj (float indexs___, float value___)
 // combat.qc:190
 void ArraySet_hit_s_pos (float indexs___, glm::vec3 value___)
 {
-	QCPP_ENTERF(24767, 2);
+	QCPP_ENTERF(24767);
 	// vector hit_s_pos[8];       // point,
 	if (!(indexs___ < 0.0f))
 	{
@@ -478,7 +479,7 @@ void ArraySet_hit_s_pos (float indexs___, glm::vec3 value___)
 // combat.qc:191
 void ArraySet_hit_s_dir (float indexs___, glm::vec3 value___)
 {
-	QCPP_ENTERF(24768, 2);
+	QCPP_ENTERF(24768);
 	// vector hit_s_dir[8];       // direction,
 	if (!(indexs___ < 0.0f))
 	{
@@ -536,7 +537,7 @@ void ArraySet_hit_s_dir (float indexs___, glm::vec3 value___)
 // combat.qc:192
 void ArraySet_hit_s_nobleed (float indexs___, float value___)
 {
-	QCPP_ENTERF(24769, 2);
+	QCPP_ENTERF(24769);
 	// float hit_s_nobleed[8];    // bloodless,
 	if (!(indexs___ < 0.0f))
 	{
@@ -594,7 +595,7 @@ void ArraySet_hit_s_nobleed (float indexs___, float value___)
 // combat.qc:193
 void ArraySet_hit_s_core (float indexs___, float value___)
 {
-	QCPP_ENTERF(24770, 2);
+	QCPP_ENTERF(24770);
 	// float hit_s_core[8];       // and its priced blow's strength
 	if (!(indexs___ < 0.0f))
 	{
@@ -652,7 +653,7 @@ void ArraySet_hit_s_core (float indexs___, float value___)
 // combat.qc:186
 void ArrayGet_hit_s_kind (float __indexg)
 {
-	QCPP_ENTERF(24771, 2);
+	QCPP_ENTERF(24771);
 	// float hit_s_kind[8];       // the outer records: kind,
 	if (!(__indexg < 0.0f))
 	{
@@ -699,7 +700,7 @@ void ArrayGet_hit_s_kind (float __indexg)
 // combat.qc:187
 void ArrayGet_hit_s_hand (float __indexg)
 {
-	QCPP_ENTERF(24772, 2);
+	QCPP_ENTERF(24772);
 	// float hit_s_hand[8];       // hand,
 	if (!(__indexg < 0.0f))
 	{
@@ -746,7 +747,7 @@ void ArrayGet_hit_s_hand (float __indexg)
 // combat.qc:188
 void ArrayGet_hit_s_weapon (float __indexg)
 {
-	QCPP_ENTERF(24773, 2);
+	QCPP_ENTERF(24773);
 	// string hit_s_weapon[8];    // what fired,
 	if (!(__indexg < 0.0f))
 	{
@@ -793,7 +794,7 @@ void ArrayGet_hit_s_weapon (float __indexg)
 // combat.qc:189
 void ArrayGet_hit_s_proj (float __indexg)
 {
-	QCPP_ENTERF(24774, 2);
+	QCPP_ENTERF(24774);
 	// float hit_s_proj[8];       // projectile,
 	if (!(__indexg < 0.0f))
 	{
@@ -840,7 +841,7 @@ void ArrayGet_hit_s_proj (float __indexg)
 // combat.qc:190
 void ArrayGet_hit_s_pos (float __indexg)
 {
-	QCPP_ENTERF(24775, 2);
+	QCPP_ENTERF(24775);
 	// vector hit_s_pos[8];       // point,
 	if (!(__indexg < 0.0f))
 	{
@@ -887,7 +888,7 @@ void ArrayGet_hit_s_pos (float __indexg)
 // combat.qc:191
 void ArrayGet_hit_s_dir (float __indexg)
 {
-	QCPP_ENTERF(24776, 2);
+	QCPP_ENTERF(24776);
 	// vector hit_s_dir[8];       // direction,
 	if (!(__indexg < 0.0f))
 	{
@@ -934,7 +935,7 @@ void ArrayGet_hit_s_dir (float __indexg)
 // combat.qc:192
 void ArrayGet_hit_s_nobleed (float __indexg)
 {
-	QCPP_ENTERF(24777, 2);
+	QCPP_ENTERF(24777);
 	// float hit_s_nobleed[8];    // bloodless,
 	if (!(__indexg < 0.0f))
 	{
@@ -981,7 +982,7 @@ void ArrayGet_hit_s_nobleed (float __indexg)
 // combat.qc:193
 void ArrayGet_hit_s_core (float __indexg)
 {
-	QCPP_ENTERF(24778, 2);
+	QCPP_ENTERF(24778);
 	// float hit_s_core[8];       // and its priced blow's strength
 	if (!(__indexg < 0.0f))
 	{
@@ -1030,7 +1031,7 @@ void ArrayGet_hit_s_core (float __indexg)
 float VR_Hit_Bloodless ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Hit_Bloodless, 6);
+	const FnFrame frame (fnum::VR_Hit_Bloodless);
 	float t0;
 	bool t1;
 	// return hit_nobleed || hit_kind == QVR_HITKIND_BASH || hit_kind == QVR_HITKIND_SHOVE ||
@@ -1048,7 +1049,7 @@ float VR_Hit_Bloodless ()
 void VR_Hit_SetZone (int xTarg, float xZone, glm::vec3 xAt)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Hit_SetZone, 5);
+	const FnFrame frame (fnum::VR_Hit_SetZone);
 	// hit_targ = xTarg;
 	G->hit_targ = Ent (xTarg);
 	// hit_time = time;
@@ -1064,7 +1065,7 @@ void VR_Hit_SetZone (int xTarg, float xZone, glm::vec3 xAt)
 float VR_Hit_On (int xTarg)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Hit_On, 4);
+	const FnFrame frame (fnum::VR_Hit_On);
 	// return hit_targ == xTarg && hit_time == time;
 	return (G->hit_targ.ofs () == xTarg) && (G->hit_time == G->time);
 }
@@ -1073,7 +1074,7 @@ float VR_Hit_On (int xTarg)
 float VR_Hit_Zone (int xTarg)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Hit_Zone, 2);
+	const FnFrame frame (fnum::VR_Hit_Zone);
 	float ternary;
 	bool t0;
 	// return VR_Hit_On(xTarg) ? hit_zone : -1;
@@ -1091,7 +1092,7 @@ float VR_Hit_Zone (int xTarg)
 float VR_Hit_Pellets ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Hit_Pellets, 2);
+	const FnFrame frame (fnum::VR_Hit_Pellets);
 	float ternary;
 	// return hit_blast ? hit_pellets : 0;
 	if (G->hit_blast != 0.0f)
@@ -1107,7 +1108,7 @@ float VR_Hit_Pellets ()
 float VR_Hit_PelletPart (float xLimbs)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Hit_PelletPart, 3);
+	const FnFrame frame (fnum::VR_Hit_PelletPart);
 	float t0;
 	// if(hit_pelparts_x * 2 >= hit_pellets)
 	if ((G->hit_pelparts.x * 2.0f) >= G->hit_pellets)
@@ -1140,7 +1141,7 @@ float VR_Hit_PelletPart (float xLimbs)
 float VR_Hit_Discharge (int xInflictor, int xAttacker)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Hit_Discharge, 4);
+	const FnFrame frame (fnum::VR_Hit_Discharge);
 	float t0, t1;
 	// return hit_kind == QVR_HITKIND_SPLASH && xInflictor == xAttacker && (xAttacker.flags & FL_CLIENT);
 	t1 = xInflictor == xAttacker;
@@ -1156,7 +1157,7 @@ float VR_Hit_Discharge (int xInflictor, int xAttacker)
 float VR_Hit_Blast (int xInflictor, int xAttacker)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Hit_Blast, 3);
+	const FnFrame frame (fnum::VR_Hit_Blast);
 	float t1 = F(77998); // (read before written on a path: the VM's slot)
 	float t0;
 	// return (hit_kind == QVR_HITKIND_SPLASH || IsExplosionDamage) && !VR_Hit_Discharge(xInflictor, xAttacker);
@@ -1172,7 +1173,7 @@ float VR_Hit_Blast (int xInflictor, int xAttacker)
 void VR_Hit_Where (int xTarg, int xInflictor, int xAttacker, glm::vec3 xDir)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Hit_Where, 7);
+	const FnFrame frame (fnum::VR_Hit_Where);
 	float missile, t4;
 	glm::vec3 mid, at, p, ternary;
 	bool t0;
@@ -1291,7 +1292,7 @@ void VR_Hit_Where (int xTarg, int xInflictor, int xAttacker, glm::vec3 xDir)
 void VR_Hit_Push ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Hit_Push, 4);
+	const FnFrame frame (fnum::VR_Hit_Push);
 	float i;
 	// if(hit_depth > 0 && hit_begun != time)
 	if ((G->hit_depth > 0.0f) && (G->hit_begun != G->time))
@@ -1332,7 +1333,7 @@ void VR_Hit_Push ()
 void VR_Hit_Begin (float xKind, float xHand, glm::vec3 xPos, glm::vec3 xDir)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Hit_Begin, 1);
+	const FnFrame frame (fnum::VR_Hit_Begin);
 	// VR_Hit_Push();
 	qc::VR_Hit_Push();
 	// hit_kind = xKind;
@@ -1352,7 +1353,7 @@ void VR_Hit_Begin (float xKind, float xHand, glm::vec3 xPos, glm::vec3 xDir)
 void VR_Hit_BeginProjectile (glm::vec3 xPos, glm::vec3 xDir)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Hit_BeginProjectile, 5);
+	const FnFrame frame (fnum::VR_Hit_BeginProjectile);
 	// VR_Hit_Begin(QVR_HITKIND_SHOT, -1, xPos, xDir);
 	qc::VR_Hit_Begin(G->AID_LAVA_NAILS_, -1.0f, xPos, xDir);
 	// hit_proj = TRUE;
@@ -1364,7 +1365,7 @@ void VR_Hit_BeginProjectile (glm::vec3 xPos, glm::vec3 xDir)
 void VR_Hit_BeginBloodless (glm::vec3 xPos, glm::vec3 xDir)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Hit_BeginBloodless, 5);
+	const FnFrame frame (fnum::VR_Hit_BeginBloodless);
 	// VR_Hit_Begin(QVR_HITKIND_NONE, -1, xPos, xDir);
 	qc::VR_Hit_Begin(G->cVR_OffHand, -1.0f, xPos, xDir);
 	// hit_nobleed = TRUE;
@@ -1376,7 +1377,7 @@ void VR_Hit_BeginBloodless (glm::vec3 xPos, glm::vec3 xDir)
 void VR_Hit_BeginAs (float xKind, float xBloodless)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Hit_BeginAs, 1);
+	const FnFrame frame (fnum::VR_Hit_BeginAs);
 	// VR_Hit_Push();
 	qc::VR_Hit_Push();
 	// if(xKind >= 0)
@@ -1398,7 +1399,7 @@ void VR_Hit_BeginAs (float xKind, float xBloodless)
 void VR_Hit_At (glm::vec3 xPos, glm::vec3 xDir)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Hit_At, 3);
+	const FnFrame frame (fnum::VR_Hit_At);
 	// hit_pos = xPos;
 	G->hit_pos = xPos;
 	// hit_dir = xDir;
@@ -1410,7 +1411,7 @@ void VR_Hit_At (glm::vec3 xPos, glm::vec3 xDir)
 float VR_Hit_Hitscan ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Hit_Hitscan, 4);
+	const FnFrame frame (fnum::VR_Hit_Hitscan);
 	// return hit_kind == QVR_HITKIND_SHOT && !hit_proj;
 	return (G->hit_kind == G->AID_LAVA_NAILS_) && (!G->hit_proj);
 }
@@ -1419,7 +1420,7 @@ float VR_Hit_Hitscan ()
 float VR_Melee_CapDamage (float xDamage, float xZone)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Melee_CapDamage, 7);
+	const FnFrame frame (fnum::VR_Melee_CapDamage);
 	float c, lo, hi, capped, t0;
 	bool t1;
 	// float c = vr_mdmg_core * xZone;
@@ -1452,7 +1453,7 @@ float VR_Melee_CapDamage (float xDamage, float xZone)
 void VR_Hit_End ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Hit_End, 4);
+	const FnFrame frame (fnum::VR_Hit_End);
 	float i;
 	// if(hit_depth > 1 && hit_begun == time)
 	if ((G->hit_depth > 1.0f) && (G->hit_begun == G->time))
@@ -1509,7 +1510,7 @@ void VR_Hit_End ()
 float CanDamage (int targ, int inflictor)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::CanDamage, 3);
+	const FnFrame frame (fnum::CanDamage);
 	// if(targ.movetype == MOVETYPE_PUSH)
 	if (E(targ)->movetype == G->AID_PLASMA_)
 	{
@@ -1578,7 +1579,7 @@ float CanDamage (int targ, int inflictor)
 void Killed (int targ, int attacker)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::Killed, 2);
+	const FnFrame frame (fnum::Killed);
 	float kept, kdDown, kdModel, t1;
 	int t2 = I(78001); // (read before written on a path: the VM's slot)
 	int oself, t0;
@@ -1792,7 +1793,7 @@ void Killed (int targ, int attacker)
 float VR_Corpse_Parts (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Corpse_Parts, 8);
+	const FnFrame frame (fnum::VR_Corpse_Parts);
 	float ternary_77501, ternary_77502, t0;
 	int t1 = I(77998); // (read before written on a path: the VM's slot)
 	int ternary;
@@ -2055,7 +2056,7 @@ s89416:
 float VR_Corpse_Health ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Corpse_Health, 2);
+	const FnFrame frame (fnum::VR_Corpse_Health);
 	float t0;
 	// return max(1, cvar_hget(vr_corpse_healthh) * cvar_hget(cvarh_vr_corpse_health_mult));
 	t0 = qbi::cvar_hget(G->vr_corpse_healthh);
@@ -2067,7 +2068,7 @@ float VR_Corpse_Health ()
 float VR_Corpse_NoGib (float xLevel)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Corpse_NoGib, 2);
+	const FnFrame frame (fnum::VR_Corpse_NoGib);
 	float t0;
 	// return cvar_hget(cvarh_vr_corpse_nogib) >= xLevel;
 	t0 = qbi::cvar_hget(G->cvarh_vr_corpse_nogib) >= xLevel;
@@ -2078,7 +2079,7 @@ float VR_Corpse_NoGib (float xLevel)
 void VR_Corpse_DieWhole (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Corpse_DieWhole, 2);
+	const FnFrame frame (fnum::VR_Corpse_DieWhole);
 	float t0, t1;
 	// if(VR_Corpse_NoGib(2) && (e.flags & FL_MONSTER) && e.health < -1 && VR_Corpse_Parts(e))
 	t0 = qc::VR_Corpse_NoGib(2.0f);
@@ -2101,7 +2102,7 @@ void VR_Corpse_DieWhole (int e)
 void VR_Corpse_Watch (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Corpse_Watch, 2);
+	const FnFrame frame (fnum::VR_Corpse_Watch);
 	float t1 = F(77998); // (read before written on a path: the VM's slot)
 	float t0;
 	// if(!cvar_hget(cvarh_vr_corpse_gib) || !(e.flags & FL_MONSTER) || e.vr_gib || e.movetype == MOVETYPE_BOUNCE ||
@@ -2147,7 +2148,7 @@ void VR_Corpse_Watch (int e)
 void VR_Corpse_Unwatch (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Corpse_Unwatch, 3);
+	const FnFrame frame (fnum::VR_Corpse_Unwatch);
 	// if(e.vr_corpse_dying)
 	if (E(e)->vr_corpse_dying != 0.0f)
 	{
@@ -2181,7 +2182,7 @@ void VR_Corpse_Unwatch (int e)
 void VR_Corpse_ArmDying (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Corpse_ArmDying, 2);
+	const FnFrame frame (fnum::VR_Corpse_ArmDying);
 	// if(!e.vr_corpse_dying)
 	if (!QI(E(e)->vr_corpse_dying))
 	{
@@ -2218,7 +2219,7 @@ void VR_Corpse_ArmDying (int e)
 void VR_Corpse_Think2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Corpse_Think2, 3);
+	const FnFrame frame (fnum::VR_Corpse_Think2);
 	const Ent self = game::self ();
 	float t1 = F(77998); // (read before written on a path: the VM's slot)
 	float still, resting, t0;
@@ -2283,7 +2284,7 @@ void VR_Corpse_Think2 ()
 float VR_Corpse_Clear (int e, glm::vec3 xFrom, glm::vec3 xDir, float xMax)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Corpse_Clear, 7);
+	const FnFrame frame (fnum::VR_Corpse_Clear);
 	float ternary;
 	// traceline(xFrom, xFrom + xDir * xMax, TRUE, e);
 	QBUILTIN(qb::traceline, xFrom, xFrom + (xDir * xMax), G->TRUE_, e);
@@ -2301,7 +2302,7 @@ float VR_Corpse_Clear (int e, glm::vec3 xFrom, glm::vec3 xDir, float xMax)
 void VR_Corpse_Arm (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Corpse_Arm, 3);
+	const FnFrame frame (fnum::VR_Corpse_Arm);
 	float dyingHp, ternary, height, r, half, t7;
 	glm::vec3 lo, hi, mid;
 	// float dyingHp = e.vr_corpse_dying ? e.vr_corpse_hp : -1; // the damage it took dying counts
@@ -2419,7 +2420,7 @@ void VR_Corpse_Arm (int e)
 float VR_Corpse_PositionalFactor (int targ)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Corpse_PositionalFactor, 2);
+	const FnFrame frame (fnum::VR_Corpse_PositionalFactor);
 	float head, limb, leg, f, body, t0;
 	// if(cvar_hget(cvarh_vr_positional_damage) == 0)
 	t0 = qbi::cvar_hget(G->cvarh_vr_positional_damage) == 0.0f;
@@ -2482,7 +2483,7 @@ float VR_Corpse_PositionalFactor (int targ)
 float VR_Hit_Class (int inflictor, int attacker)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Hit_Class, 2);
+	const FnFrame frame (fnum::VR_Hit_Class);
 	float c;
 	bool t0;
 	// if(inflictor == world)
@@ -2534,7 +2535,7 @@ float VR_Hit_Class (int inflictor, int attacker)
 float VR_Hit_Bleeds (int inflictor, int attacker)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Hit_Bleeds, 2);
+	const FnFrame frame (fnum::VR_Hit_Bleeds);
 	float t1 = F(77998); // (read before written on a path: the VM's slot)
 	float t0;
 	// return inflictor != world && !VR_Hit_Bloodless() && VR_Hit_Class(inflictor, attacker) != QVR_HITCLASS_BURN;
@@ -2556,7 +2557,7 @@ float VR_Hit_Bleeds (int inflictor, int attacker)
 float VR_Hit_TargetBleeds (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Hit_TargetBleeds, 6);
+	const FnFrame frame (fnum::VR_Hit_TargetBleeds);
 	float t0, t1;
 	// if(!(e.flags & (FL_MONSTER | FL_CLIENT)) || e.vr_gib || e.model == string_null || VR_Dummy_Clean(e))
 	t1 = E(e)->vr_gib;
@@ -2588,7 +2589,7 @@ float VR_Hit_TargetBleeds (int e)
 float VR_Hit_ShotKind (int inflictor, int attacker, float xElse)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Hit_ShotKind, 2);
+	const FnFrame frame (fnum::VR_Hit_ShotKind);
 	float t1 = F(77998); // (read before written on a path: the VM's slot)
 	float ternary;
 	bool t0;
@@ -2618,7 +2619,7 @@ float VR_Hit_ShotKind (int inflictor, int attacker, float xElse)
 float VR_Hit_BlowKind (int inflictor, int attacker, float xElse)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Hit_BlowKind, 3);
+	const FnFrame frame (fnum::VR_Hit_BlowKind);
 	float c;
 	// float c = VR_Hit_Class(inflictor, attacker);
 	c = qc::VR_Hit_Class(inflictor, attacker);
@@ -2642,7 +2643,7 @@ float VR_Hit_BlowKind (int inflictor, int attacker, float xElse)
 float VR_Corpse_Damage (int targ, int inflictor, int attacker, float damage)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Corpse_Damage, 2);
+	const FnFrame frame (fnum::VR_Corpse_Damage);
 	float kind, kindMult, overkill, blast, gibs, hitMin, t0, t1;
 	int kindName, ternary, ternary_77511;
 	// if(!cvar_hget(cvarh_vr_corpse_gib))
@@ -2824,7 +2825,7 @@ s90050:
 void VR_Corpse_Gib (int c, int inflictor, int attacker, float damage)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Corpse_Gib, 4);
+	const FnFrame frame (fnum::VR_Corpse_Gib);
 	float ternary, dm, ternary_77509, t0, t1;
 	int oldSelf;
 	glm::vec3 dir, v0;
@@ -2951,7 +2952,7 @@ void VR_Corpse_Gib (int c, int inflictor, int attacker, float damage)
 void VR_Corpse_Struck (float xHand, int c, glm::vec3 at, glm::vec3 dir, float speed, float xBlunt)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Corpse_Struck, 2);
+	const FnFrame frame (fnum::VR_Corpse_Struck);
 	float t1 = F(77512); // (read before written on a path: the VM's slot)
 	float dmg, t0, t4, t9;
 	int ternary;
@@ -3046,7 +3047,7 @@ void VR_Corpse_Struck (float xHand, int c, glm::vec3 at, glm::vec3 dir, float sp
 void VR_Corpse_StrikeFrame (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Corpse_StrikeFrame, 2);
+	const FnFrame frame (fnum::VR_Corpse_StrikeFrame);
 	float t1 = F(77537); // (read before written on a path: the VM's slot)
 	float speed, thing, bodyHit, ternary, least, blunt, dealt, toward, t0;
 	int c;
@@ -3165,7 +3166,7 @@ void VR_Corpse_StrikeFrame (float xHand)
 float getVRMeleeBloodlust ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::getVRMeleeBloodlust, 2);
+	const FnFrame frame (fnum::getVRMeleeBloodlust);
 	// return cvar_hget(cvarh_vr_melee_bloodlust);
 	F(OFS_PARM0) = G->cvarh_vr_melee_bloodlust;
 	QCPP_BUILTIN(90603, 1, 241); // cvar_hget
@@ -3176,7 +3177,7 @@ float getVRMeleeBloodlust ()
 void VR_Monster_Fall (int m, float xSpeed)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Monster_Fall, 3);
+	const FnFrame frame (fnum::VR_Monster_Fall);
 	float t1 = F(78030); // (read before written on a path: the VM's slot)
 	float drop, dmg, t0;
 	int ternary;
@@ -3231,7 +3232,7 @@ void VR_Monster_Fall (int m, float xSpeed)
 void VR_Shove_Start (int e, glm::vec3 xDir, float xSpeed)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Shove_Start, 2);
+	const FnFrame frame (fnum::VR_Shove_Start);
 	float t0, t1;
 	int s;
 	// if(VR_IsDummy(e) && cvar_hget(cvarh_vr_dummy_anchored))
@@ -3286,7 +3287,7 @@ void VR_Shove_Start (int e, glm::vec3 xDir, float xSpeed)
 void VR_Shove_Landed (int m, float xDrop)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Shove_Landed, 2);
+	const FnFrame frame (fnum::VR_Shove_Landed);
 	float dmg;
 	// float dmg = VR_Liquid_LandDamage(VR_Liquid_AtFeet(m)); // (vr_liquids.qc)
 	dmg = qc::VR_Liquid_LandDamage(qc::VR_Liquid_AtFeet(m));
@@ -3316,7 +3317,7 @@ void VR_Shove_Landed (int m, float xDrop)
 void VR_Shove_End ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Shove_End, 2);
+	const FnFrame frame (fnum::VR_Shove_End);
 	const Ent self = game::self ();
 	float t0, t2;
 	glm::vec3 went;
@@ -3358,7 +3359,7 @@ void VR_Shove_End ()
 void VR_Shove_Think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Shove_Think, 4);
+	const FnFrame frame (fnum::VR_Shove_Think);
 	float t2 = F(78030); // (read before written on a path: the VM's slot)
 	float supported, gap, ternary, t3;
 	int m, t1;
@@ -3517,7 +3518,7 @@ void VR_Shove_Think ()
 // combat.qc:1623
 float VR_Push_Mass (int e)
 {
-	const FnFrame frame (fnum::VR_Push_Mass, 2);
+	const FnFrame frame (fnum::VR_Push_Mass);
 	float t0;
 	// return max(0.6, vlen(e.size) / vlen('32 32 56'));
 	t0 = qbi::vlen(E(e)->size);
@@ -3529,7 +3530,7 @@ float VR_Push_Mass (int e)
 void VR_Push (int e, glm::vec3 dir, float speed, float up)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Push, 2);
+	const FnFrame frame (fnum::VR_Push);
 	float mass, t0, t1;
 	int oldSelf;
 	glm::vec3 v0;
@@ -3626,7 +3627,7 @@ void VR_Push (int e, glm::vec3 dir, float speed, float up)
 float VR_GibKind (int inflictor, int attacker, float isVRMelee)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_GibKind, 4);
+	const FnFrame frame (fnum::VR_GibKind);
 	float k, r, ternary, c, t0;
 	bool t1;
 	// float k = hit_kind;
@@ -3702,7 +3703,7 @@ float VR_GibKind (int inflictor, int attacker, float isVRMelee)
 float VR_KillPush_Mult (int inflictor)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_KillPush_Mult, 3);
+	const FnFrame frame (fnum::VR_KillPush_Mult);
 	float t1 = F(78030); // (read before written on a path: the VM's slot)
 	int t0;
 	// if(inflictor.classname == "thrown_weapon" && VR_Attach_Embed(inflictor.model, inflictor.weaponinst) > 0)
@@ -3724,7 +3725,7 @@ float VR_KillPush_Mult (int inflictor)
 void VR_Gib_Overkill (int targ, int inflictor, int attacker, float isVRMelee)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Gib_Overkill, 4);
+	const FnFrame frame (fnum::VR_Gib_Overkill);
 	float t1 = F(78030); // (read before written on a path: the VM's slot)
 	float share, t0;
 	int t2 = I(78037); // (read before written on a path: the VM's slot)
@@ -3827,7 +3828,7 @@ void VR_Gib_Overkill (int targ, int inflictor, int attacker, float isVRMelee)
 float VR_GibSpeedScale (int inflictor, int attacker, float isVRMelee)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_GibSpeedScale, 4);
+	const FnFrame frame (fnum::VR_GibSpeedScale);
 	float k, h;
 	// float k = VR_GibKind(inflictor, attacker, isVRMelee);
 	k = qc::VR_GibKind(inflictor, attacker, isVRMelee);
@@ -3855,7 +3856,7 @@ float VR_GibSpeedScale (int inflictor, int attacker, float isVRMelee)
 void VR_Climb_KnockOff (int p, int xWhy)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Climb_KnockOff, 3);
+	const FnFrame frame (fnum::VR_Climb_KnockOff);
 	float t6 = F(78041); // (read before written on a path: the VM's slot)
 	float t5;
 	// if(p.classname != "player")
@@ -3884,7 +3885,7 @@ void VR_Climb_KnockOff (int p, int xWhy)
 void VR_Ragdoll_NoteDeathHit (int targ)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Ragdoll_NoteDeathHit, 4);
+	const FnFrame frame (fnum::VR_Ragdoll_NoteDeathHit);
 	float part, t0;
 	glm::vec3 at;
 	bool t1;
@@ -3938,7 +3939,7 @@ void VR_Ragdoll_NoteDeathHit (int targ)
 void VR_BulletTime_Earn (int targ, int attacker, float take, float healthBefore)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BulletTime_Earn, 7);
+	const FnFrame frame (fnum::VR_BulletTime_Earn);
 	float t0, t1;
 	// if(deathmatch || coop || take <= 0 || healthBefore <= 0 || !(targ.flags & FL_MONSTER) || targ.vr_corpse ||
 	t0 = (G->deathmatch || G->coop) || (take <= 0.0f);
@@ -3974,7 +3975,7 @@ void VR_BulletTime_Earn (int targ, int attacker, float take, float healthBefore)
 void VR_Provoke (int m, int by)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Provoke, 6);
+	const FnFrame frame (fnum::VR_Provoke);
 	float t0, t1;
 	int was;
 	// if(!(m.flags & FL_MONSTER) || !by)
@@ -4040,7 +4041,7 @@ void VR_Provoke (int m, int by)
 float T_DamageDeal (int targ, int inflictor, int attacker, float damage, float isVRMelee)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::T_DamageDeal, 2);
+	const FnFrame frame (fnum::T_DamageDeal);
 	float t1 = F(78038); // (read before written on a path: the VM's slot)
 	float save, take, ternary, plated, blastLetGo, healthBefore, bloodlustAmount, hlScore, kdState, kdFrame, kdNext, t0;
 	int oldself, hlWhat, kdThink;
@@ -4563,7 +4564,7 @@ float T_DamageDeal (int targ, int inflictor, int attacker, float damage, float i
 float T_DamageImpl (int targ, int inflictor, int attacker, float damage, float isVRMelee)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::T_DamageImpl, 4);
+	const FnFrame frame (fnum::T_DamageImpl);
 	float t1 = F(78038); // (read before written on a path: the VM's slot)
 	float oldGibSpeed, r;
 	int t0;
@@ -4640,7 +4641,7 @@ float T_DamageImpl (int targ, int inflictor, int attacker, float damage, float i
 float VR_Parry_MeleeMonster (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Parry_MeleeMonster, 39);
+	const FnFrame frame (fnum::VR_Parry_MeleeMonster);
 	float t0, t1;
 	int c;
 	// string c = e.classname;
@@ -4693,7 +4694,7 @@ float VR_Parry_MeleeMonster (int e)
 float VR_Parry_Range (int e, float usual)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Parry_Range, 3);
+	const FnFrame frame (fnum::VR_Parry_Range);
 	// if(e.vr_melee_blow_time == time && e.vr_melee_blow_reach > usual)
 	if (E(e)->vr_melee_blow_time == G->time && E(e)->vr_melee_blow_reach > usual)
 	{
@@ -4708,7 +4709,7 @@ float VR_Parry_Range (int e, float usual)
 float VR_Parry_WeaponLine (int p, float hand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Parry_WeaponLine, 10);
+	const FnFrame frame (fnum::VR_Parry_WeaponLine);
 	float thing, t6;
 	// if(VRIsHandWeaponless(p, hand))
 	if ((((E(p)->weapon * (hand != G->cVR_OffHand)) + (E(p)->weapon2 * (hand == G->cVR_OffHand))) == 0.0f) != 0.0f)
@@ -4737,7 +4738,7 @@ float VR_Parry_WeaponLine (int p, float hand)
 float VR_Parry_LineBlocks (int p, glm::vec3 butt, glm::vec3 end, glm::vec3 toAttacker)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Parry_LineBlocks, 3);
+	const FnFrame frame (fnum::VR_Parry_LineBlocks);
 	float t1 = F(77533); // (read before written on a path: the VM's slot)
 	float len, mu, reach, i, aheadBody, aheadHead, lateral, dz, t0;
 	glm::vec3 a, flat, head, side, pt;
@@ -4791,7 +4792,7 @@ float VR_Parry_LineBlocks (int p, glm::vec3 butt, glm::vec3 end, glm::vec3 toAtt
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i <= 4.0f)) break;
 		// vector pt = butt + a * (i * 0.25);
 		pt = butt + (a * (i * 0.25f));
@@ -4831,7 +4832,7 @@ float VR_Parry_LineBlocks (int p, glm::vec3 butt, glm::vec3 end, glm::vec3 toAtt
 float VR_Parry_Blocks (int p, float hand, glm::vec3 toAttacker)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Parry_Blocks, 3);
+	const FnFrame frame (fnum::VR_Parry_Blocks);
 	float t0, t3;
 	glm::vec3 toward, ternary, h, o, v0;
 	// if(!VR_Parry_WeaponLine(p, hand))
@@ -4903,7 +4904,7 @@ float VR_Parry_Blocks (int p, float hand, glm::vec3 toAttacker)
 void VR_Parry_Probe ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Parry_Probe, 4);
+	const FnFrame frame (fnum::VR_Parry_Probe);
 	const Ent self = game::self ();
 	float hand, lvl, off, blocks, t0;
 	int ternary, ternary_77516;
@@ -4918,7 +4919,7 @@ void VR_Parry_Probe ()
 	hand = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(hand < 2.0f)) break;
 		// if(!VR_Parry_WeaponLine(self, hand))
 		t0 = qc::VR_Parry_WeaponLine(G->self.ofs (), hand);
@@ -5008,7 +5009,7 @@ void VR_Parry_Probe ()
 float VR_Parry_ArmsCrossed (int p, glm::vec3 toAttacker)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Parry_ArmsCrossed, 2);
+	const FnFrame frame (fnum::VR_Parry_ArmsCrossed);
 	float t2 = F(77531); // (read before written on a path: the VM's slot)
 	float t12 = F(78076); // (read before written on a path: the VM's slot)
 	float i, ahead, t0, t5, t11;
@@ -5048,7 +5049,7 @@ float VR_Parry_ArmsCrossed (int p, glm::vec3 toAttacker)
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < 2.0f)) break;
 		// vector rel = i == 0 ? m : o;
 		if (i == 0.0f)
@@ -5086,7 +5087,7 @@ float VR_Parry_ArmsCrossed (int p, glm::vec3 toAttacker)
 // combat.qc:2602
 float VR_Parry_Guard (int p, float hand, glm::vec3 xForward)
 {
-	const FnFrame frame (fnum::VR_Parry_Guard, 4);
+	const FnFrame frame (fnum::VR_Parry_Guard);
 	// return VR_Parry_Blocks(p, hand, xForward);
 	return qc::VR_Parry_Blocks(p, hand, xForward);
 }
@@ -5095,7 +5096,7 @@ float VR_Parry_Guard (int p, float hand, glm::vec3 xForward)
 void VR_Parry_Hold (int m)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Parry_Hold, 5);
+	const FnFrame frame (fnum::VR_Parry_Hold);
 	float t1 = F(78076); // (read before written on a path: the VM's slot)
 	float rocking, ternary;
 	int t0;
@@ -5126,7 +5127,7 @@ void VR_Parry_Hold (int m)
 void VR_Parry_Unsway (int m)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Parry_Unsway, 3);
+	const FnFrame frame (fnum::VR_Parry_Unsway);
 	// if(m.vr_parry_sway)
 	if (E(m)->vr_parry_sway != 0.0f)
 	{
@@ -5144,7 +5145,7 @@ void VR_Parry_Unsway (int m)
 void VR_Parry_Pose (int m)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Parry_Pose, 3);
+	const FnFrame frame (fnum::VR_Parry_Pose);
 	float n, s, ternary, t, t0;
 	// float n = m.vr_parry_frames;
 	n = E(m)->vr_parry_frames;
@@ -5188,7 +5189,7 @@ void VR_Parry_Pose (int m)
 float VR_Leap_BlowEnded ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Leap_BlowEnded, 3);
+	const FnFrame frame (fnum::VR_Leap_BlowEnded);
 	const Ent self = game::self ();
 	float t1 = F(78076); // (read before written on a path: the VM's slot)
 	float t0;
@@ -5205,7 +5206,7 @@ float VR_Leap_BlowEnded ()
 void VR_Parry_Recover ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Parry_Recover, 5);
+	const FnFrame frame (fnum::VR_Parry_Recover);
 	// if(self.health <= 0 || self.vr_knockdown)
 	if ((E(G->self)->health <= 0.0f) || E(G->self)->vr_knockdown)
 	{
@@ -5241,7 +5242,7 @@ void VR_Parry_Recover ()
 float VR_Parry_TimingShare ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Parry_TimingShare, 3);
+	const FnFrame frame (fnum::VR_Parry_TimingShare);
 	float t0;
 	// float() VR_Parry_TimingShare = { return 1 - min(1, max(0, vr_parry_timing_cut)); };
 	t0 = 1.0f - qbi::min_(1.0f, qbi::max_(0.0f, G->vr_parry_timing_cut));
@@ -5252,7 +5253,7 @@ float VR_Parry_TimingShare ()
 float VR_Poise (int m)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Poise, 3);
+	const FnFrame frame (fnum::VR_Poise);
 	// return monstergroupget(m, MGP_POISE);
 	return QBUILTINF(qb::monstergroupget, m, G->MGP_POISE_);
 }
@@ -5261,7 +5262,7 @@ float VR_Poise (int m)
 float VR_Poise_Factor (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Poise_Factor, 2);
+	const FnFrame frame (fnum::VR_Poise_Factor);
 	float k, poise, ternary, t0;
 	// float k = max(0, cvar_hget(cvarh_vr_poise_chances));
 	k = qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_poise_chances));
@@ -5288,7 +5289,7 @@ float VR_Poise_Factor (int e)
 void VR_Parry_GuardFrame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Parry_GuardFrame, 2);
+	const FnFrame frame (fnum::VR_Parry_GuardFrame);
 	const Ent self = game::self ();
 	float yaw, up, ternary, ternary_77514, ternary_77515, ternary_77516, ternary_77517, ternary_77518, t0, t1;
 	glm::vec3 fwd, oldForward, oldRight, oldUp, v0, v1;
@@ -5401,7 +5402,7 @@ void VR_Parry_GuardFrame ()
 float VR_Parry_Strength (int p, float hand, float xCrossed)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Parry_Strength, 2);
+	const FnFrame frame (fnum::VR_Parry_Strength);
 	float t17 = F(77533); // (read before written on a path: the VM's slot)
 	float f, tool, twoHands, heft, ternary, light, since, ternary_77510, ternary_77511, ternary_77513, ternary_77514, ternary_77515, t0, t11, t16;
 	int ternary_77508, ternary_77512;
@@ -5520,7 +5521,7 @@ float VR_Parry_Strength (int p, float hand, float xCrossed)
 void VR_Parry_InterruptFor (int m, int p, float xStagger)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Parry_InterruptFor, 7);
+	const FnFrame frame (fnum::VR_Parry_InterruptFor);
 	float stagger, ragdollOk, ragged, frameBefore, ternary, t0, t1;
 	int oldSelf;
 	// if(m.health <= 0 || m.vr_knockdown || m.vr_dummy_striking || !m.th_run)
@@ -5684,7 +5685,7 @@ void VR_Parry_InterruptFor (int m, int p, float xStagger)
 void VR_Parry_Interrupt (int m, int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Parry_Interrupt, 7);
+	const FnFrame frame (fnum::VR_Parry_Interrupt);
 	float stagger, ragdollOk, poise, ratio, ternary, lo, hi, flinch, window, ternary_77513, shorter, t0, t1;
 	int how, ternary_77507, ternary_77508, ternary_77515, ternary_77516;
 	// if(m.health <= 0 || m.vr_knockdown || m.vr_dummy_striking || !m.th_run)
@@ -5870,7 +5871,7 @@ void VR_Parry_Interrupt (int m, int p)
 float VR_Parry_HandFor (int targ, glm::vec3 to)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Parry_HandFor, 7);
+	const FnFrame frame (fnum::VR_Parry_HandFor);
 	float h;
 	int was;
 	bool t0;
@@ -5907,7 +5908,7 @@ float VR_Parry_HandFor (int targ, glm::vec3 to)
 float VR_Parry_FlatGuard (int p, glm::vec3 to)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Parry_FlatGuard, 2);
+	const FnFrame frame (fnum::VR_Parry_FlatGuard);
 	float h, cone, off, t0;
 	int was;
 	glm::vec3 ternary;
@@ -5962,7 +5963,7 @@ float VR_Parry_FlatGuard (int p, glm::vec3 to)
 float VR_Parry_FlatFists (int p, glm::vec3 to)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Parry_FlatFists, 2);
+	const FnFrame frame (fnum::VR_Parry_FlatFists);
 	float cone, off, t0;
 	// float cone = cvar_hget(cvarh_vr_flat_fist_guard_cone);
 	cone = qbi::cvar_hget(G->cvarh_vr_flat_fist_guard_cone);
@@ -5996,7 +5997,7 @@ float VR_Parry_FlatFists (int p, glm::vec3 to)
 float VR_Parry (int targ, int inflictor, int attacker, float damage)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Parry, 3);
+	const FnFrame frame (fnum::VR_Parry);
 	float t1 = F(77577); // (read before written on a path: the VM's slot)
 	float t2 = F(77578); // (read before written on a path: the VM's slot)
 	float t3 = F(77579); // (read before written on a path: the VM's slot)
@@ -6862,8 +6863,9 @@ s93663:
 // combat.qc:3387
 float T_Damage (int targ, int inflictor, int attacker, float damage)
 {
+	QVR_TRACY_SCOPE (tracyZone, "game: T_Damage");
 	QCPP_VM ();
-	const FnFrame frame (fnum::T_Damage, 2);
+	const FnFrame frame (fnum::T_Damage);
 	float parried, agp, agpPain, corpse, qpop, r, ternary, stuckShot, ternary_77517, hitPush, killPush, t0, t1;
 	glm::vec3 from, ternary_77513, v0;
 	// if(vr_dmg_dealonly)
@@ -7067,7 +7069,7 @@ float T_Damage (int targ, int inflictor, int attacker, float damage)
 void VR_QuadSound (int xPlayer, int xWhy)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_QuadSound, 3);
+	const FnFrame frame (fnum::VR_QuadSound);
 	float t0;
 	// if(xPlayer.super_damage_finished <= time || xPlayer.super_sound >= time)
 	if (E(xPlayer)->super_damage_finished <= G->time || E(xPlayer)->super_sound >= G->time)
@@ -7093,7 +7095,7 @@ void VR_QuadSound (int xPlayer, int xWhy)
 float T_Damage_VRMelee (int targ, int inflictor, int attacker, float damage)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::T_Damage_VRMelee, 3);
+	const FnFrame frame (fnum::T_Damage_VRMelee);
 	float agp, agpPain, prop, mult, pushTwoFist, pushDamage, decap, alive, hotHand, ternary, head, ternary_77520, r, ternary_77522, t0, t1;
 	glm::vec3 hotAt, hotDir, v0;
 	// if(attacker.vr_ag && (attacker.flags & FL_MONSTER) && (targ.flags & FL_CLIENT))
@@ -7406,7 +7408,7 @@ s94894:
 void VR_ExplosionRumble (glm::vec3 xOrigin, float xPower)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ExplosionRumble, 2);
+	const FnFrame frame (fnum::VR_ExplosionRumble);
 	float reach, d, a, t0;
 	int oldSelf, p;
 	// if(!cvar_hget(cvarh_vr_explosion_rumble))
@@ -7425,7 +7427,7 @@ void VR_ExplosionRumble (glm::vec3 xOrigin, float xPower)
 	// while(p)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!p) break;
 		// float d = vlen(p.origin - xOrigin);
 		d = qbi::vlen(E(p)->origin - xOrigin);
@@ -7454,8 +7456,9 @@ void VR_ExplosionRumble (glm::vec3 xOrigin, float xPower)
 // combat.qc:3679
 void T_RadiusDamage (int inflictor, int attacker, float damage, int ignore)
 {
+	QVR_TRACY_SCOPE (tracyZone, "game: T_RadiusDamage");
 	QCPP_VM ();
-	const FnFrame frame (fnum::T_RadiusDamage, 3);
+	const FnFrame frame (fnum::T_RadiusDamage);
 	float points, hlKills, t0;
 	int head;
 	glm::vec3 org;
@@ -7482,7 +7485,7 @@ void T_RadiusDamage (int inflictor, int attacker, float damage, int ignore)
 	// while(head)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!head) break;
 		// if(head != ignore)
 		if (head != ignore)

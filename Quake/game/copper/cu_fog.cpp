@@ -48,7 +48,7 @@ namespace qc
 void cu_fog_fixKeys ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_fog_fixKeys, 3);
+	const FnFrame frame (fnum::cu_fog_fixKeys);
 	const Ent self = game::self ();
 	float t1 = F(87872); // (read before written on a path: the VM's slot)
 	float t0;
@@ -120,7 +120,7 @@ void cu_fog_fixKeys ()
 float cu_fog_sigdif (int cu_e, float cu_dens, glm::vec3 cu_col, float cu_sky)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_fog_sigdif, 5);
+	const FnFrame frame (fnum::cu_fog_sigdif);
 	float cu_sig, t0;
 	// if ((cu_e.fog_density + cu_dens) * 0.5 < 0.1) cu_sig = 0.0025;
 	if (((E(cu_e)->fog_density + cu_dens) * 0.5f) < 0.100000001f)
@@ -209,7 +209,7 @@ float cu_fog_sigdif (int cu_e, float cu_dens, glm::vec3 cu_col, float cu_sky)
 // copper/cu_fog.qc:104
 float cu_fog_lerpf (float cu_a, float cu_b, float cu_f)
 {
-	const FnFrame frame (fnum::cu_fog_lerpf, 4);
+	const FnFrame frame (fnum::cu_fog_lerpf);
 	// if (cu_a < 0 || cu_f >= 1) return cu_b;
 	if ((cu_a < 0.0f) || (cu_f >= 1.0f))
 	{
@@ -227,7 +227,7 @@ float cu_fog_lerpf (float cu_a, float cu_b, float cu_f)
 // copper/cu_fog.qc:111
 float cu_fog_lerpHermite (float cu_a, float cu_b, float cu_f)
 {
-	const FnFrame frame (fnum::cu_fog_lerpHermite, 4);
+	const FnFrame frame (fnum::cu_fog_lerpHermite);
 	// if (cu_a < 0 || cu_f >= 1) return cu_b;
 	if ((cu_a < 0.0f) || (cu_f >= 1.0f))
 	{
@@ -246,7 +246,7 @@ float cu_fog_lerpHermite (float cu_a, float cu_b, float cu_f)
 void cu_fog_save (int cu_client, float cu_density, glm::vec3 cu_color, float cu_sky)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_fog_save, 3);
+	const FnFrame frame (fnum::cu_fog_save);
 	// if (cu_client.classname != "player") return;
 	if (QI(QCPP_SNE(E(cu_client)->classname, QSTR(53483, "player"))))
 	{
@@ -265,7 +265,7 @@ void cu_fog_save (int cu_client, float cu_density, glm::vec3 cu_color, float cu_
 void cu_fog_setFromEnt (int cu_client, int cu_fogger)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_fog_setFromEnt, 2);
+	const FnFrame frame (fnum::cu_fog_setFromEnt);
 	// dprint("setting fog values\n");
 	QBUILTIN(qb::dprint, QSTR(76021, "setting fog values\n"));
 	// if (cu_fogger.fog_density == -1 && cu_fogger.cu_fog_sky == -1)
@@ -283,7 +283,7 @@ void cu_fog_setFromEnt (int cu_client, int cu_fogger)
 void cu_fog_set (int cu_client, float cu_density, glm::vec3 cu_color, float cu_sky)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_fog_set, 3);
+	const FnFrame frame (fnum::cu_fog_set);
 	float t1 = F(87872); // (read before written on a path: the VM's slot)
 	float cu_skyz;
 	int t0;
@@ -360,7 +360,7 @@ void cu_fog_set (int cu_client, float cu_density, glm::vec3 cu_color, float cu_s
 void cu_fog_blendTouch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_fog_blendTouch, 1);
+	const FnFrame frame (fnum::cu_fog_blendTouch);
 	const Ent self = game::self ();
 	float cu_f, cu_ldensity, cu_lsky, cu_leaving, cu_force, t3, t4;
 	glm::vec3 cu_dorg, cu_mid, cu_ovel, cu_lcolor;
@@ -499,7 +499,7 @@ CAVEATS:
 void cu_trigger_fogblend ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_trigger_fogblend, 1);
+	const FnFrame frame (fnum::cu_trigger_fogblend);
 	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
@@ -531,7 +531,7 @@ void cu_trigger_fogblend ()
 void cu_target_fogblend_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_target_fogblend_use, 1);
+	const FnFrame frame (fnum::cu_target_fogblend_use);
 	const Ent self = game::self ();
 	int t0;
 	// self.enemy = cu_SUB_PlayerizeActivator();
@@ -576,7 +576,7 @@ void cu_target_fogblend_use ()
 void cu_fog_blendTimeThink ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_fog_blendTimeThink, 3);
+	const FnFrame frame (fnum::cu_fog_blendTimeThink);
 	const Ent self = game::self ();
 	float cu_force = F(77437); // (read before written on a path: the VM's slot)
 	float cu_f, cu_ldensity, cu_lsky, t0;
@@ -672,7 +672,7 @@ void cu_fog_blendTimeThink ()
 			// while (cu_pl.flags & cu_FL_CLIENT)
 			for (;;)
 			{
-				frame.loop (4);
+				frame.loop ();
 				if (!((float)((int)E(cu_pl)->flags & (int)G->FL_CLIENT_) != 0.0f)) goto s811999;
 				// cu_fog_set(cu_pl, cu_ldensity, cu_lcolor, cu_lsky);
 				qc::cu_fog_set(cu_pl, cu_ldensity, cu_lcolor, cu_lsky);
@@ -707,7 +707,7 @@ CAVEATS:
 void cu_target_fogblend ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_target_fogblend, 1);
+	const FnFrame frame (fnum::cu_target_fogblend);
 	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;

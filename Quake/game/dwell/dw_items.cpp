@@ -117,7 +117,7 @@ namespace qc
 // dwell/dw_items.qc:306
 void ArrayGet_wids_25210 (float __indexg)
 {
-	QCPP_ENTERF(25210, 2);
+	QCPP_ENTERF(25210);
 	constexpr int l_wids = 77501;
 	// float wids[8];
 	if (!(__indexg < 0.0f))
@@ -166,7 +166,7 @@ void ArrayGet_wids_25210 (float __indexg)
 // dwell/dw_items.qc:11
 glm::vec3 DW_Yaw (float deg)
 {
-	const FnFrame frame (fnum::DW_Yaw, 2);
+	const FnFrame frame (fnum::DW_Yaw);
 	glm::vec3 v0, v1;
 	// return '1 0 0' * cos(deg * 0.0174533) + '0 1 0' * sin(deg * 0.0174533);
 	v0 = glm::vec3(1.0f, 0.0f, 0.0f) * qbi::cos(deg * 0.0174532998f);
@@ -178,7 +178,7 @@ glm::vec3 DW_Yaw (float deg)
 void dw_powerup_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::dw_powerup_touch, 3);
+	const FnFrame frame (fnum::dw_powerup_touch);
 	float t1 = F(87922); // (read before written on a path: the VM's slot)
 	int t0;
 	// if(other.classname != "player" || other.health <= 0) { return; }
@@ -251,7 +251,7 @@ void dw_powerup_touch ()
 void dw_powerup (int mdl, int nm, int snd, float kind)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::dw_powerup, 1);
+	const FnFrame frame (fnum::dw_powerup);
 	const Ent self = game::self ();
 	float t0;
 	// if(!DW_Data()) { remove(self); return; }
@@ -289,7 +289,7 @@ Dwell's Haste: 20 s, weapons refire in 0.6 of their time.
 void dw_item_artifact_haste ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::dw_item_artifact_haste, 5);
+	const FnFrame frame (fnum::dw_item_artifact_haste);
 	// void() dw_item_artifact_haste = { dw_powerup("progs/e2/item_haste.mdl", "Haste", "items/haste1.wav", DW_PW_HASTE); };
 	I(OFS_PARM0) = QSTR(76156, "progs/e2/item_haste.mdl");
 	I(OFS_PARM1) = QSTR(76157, "Haste");
@@ -305,7 +305,7 @@ Dwell's Berserk: 30 s, melee 11 times as hard, half the damage taken.
 void dw_item_artifact_berserk ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::dw_item_artifact_berserk, 5);
+	const FnFrame frame (fnum::dw_item_artifact_berserk);
 	// void() dw_item_artifact_berserk = { dw_powerup("progs/item_berserk.mdl", "Berserk", "items/axe_powerup.wav", DW_PW_BERSERK); };
 	I(OFS_PARM0) = QSTR(76159, "progs/item_berserk.mdl");
 	I(OFS_PARM1) = QSTR(76160, "Berserk");
@@ -318,7 +318,7 @@ void dw_item_artifact_berserk ()
 void dw_item_artifact_wetsuit ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::dw_item_artifact_wetsuit, 5);
+	const FnFrame frame (fnum::dw_item_artifact_wetsuit);
 	// void() dw_item_artifact_wetsuit = { dw_powerup("progs/item_diving.mdl", "Wetsuit", "items/wetsuit.wav", DW_PW_WETSUIT); };
 	I(OFS_PARM0) = QSTR(76162, "progs/item_diving.mdl");
 	I(OFS_PARM1) = QSTR(62110, "Wetsuit");
@@ -331,7 +331,7 @@ void dw_item_artifact_wetsuit ()
 void dw_powerup_end (float f, float bit, int what)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::dw_powerup_end, 1);
+	const FnFrame frame (fnum::dw_powerup_end);
 	const Ent self = game::self ();
 	float t1;
 	// if(!f) { return; }
@@ -357,7 +357,7 @@ void dw_powerup_end (float f, float bit, int what)
 void dw_powerup_tint ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::dw_powerup_tint, 7);
+	const FnFrame frame (fnum::dw_powerup_tint);
 	const Ent self = game::self ();
 	float h, b, t0, t1;
 	// float h = self.dw_haste_finished > time, b = self.dw_berserk_finished > time;
@@ -412,7 +412,7 @@ void dw_powerup_tint ()
 void DW_PowerupFrame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_PowerupFrame, 3);
+	const FnFrame frame (fnum::DW_PowerupFrame);
 	const Ent self = game::self ();
 	float t1 = F(87922); // (read before written on a path: the VM's slot)
 	float ternary, ternary_77500, ternary_77501, t0;
@@ -550,7 +550,7 @@ void DW_PowerupFrame ()
 void dw_weapon (int mdl, float wid, float xVar, int nm)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::dw_weapon, 1);
+	const FnFrame frame (fnum::dw_weapon);
 	const Ent self = game::self ();
 	float t0;
 	// if(!DW_Data()) { remove(self); return; }
@@ -589,7 +589,7 @@ Dwell's Rotary Shotgun (for now a super shotgun firing Dwell's 20 pellets).
 void dw_weapon_quad_shotgun ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::dw_weapon_quad_shotgun, 5);
+	const FnFrame frame (fnum::dw_weapon_quad_shotgun);
 	// void() dw_weapon_quad_shotgun = { dw_weapon("progs/g_shot3.mdl", WID_SUPER_SHOTGUN, DW_VAR_ROTARY, "Rotary Shotgun"); };
 	I(OFS_PARM0) = QSTR(66922, "progs/g_shot3.mdl");
 	F(OFS_PARM1) = 5.0f;
@@ -605,7 +605,7 @@ Dwell's Crystal Lance (for now a lightning gun firing Dwell's piercing beam: 150
 void dw_weapon_railgun ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::dw_weapon_railgun, 5);
+	const FnFrame frame (fnum::dw_weapon_railgun);
 	// void() dw_weapon_railgun = { dw_weapon("progs/g_rail.mdl", WID_LIGHTNING, DW_VAR_LANCE, "Crystal Lance"); };
 	I(OFS_PARM0) = QSTR(76176, "progs/g_rail.mdl");
 	F(OFS_PARM1) = 11.0f;
@@ -618,7 +618,7 @@ void dw_weapon_railgun ()
 void DW_WeaponProp (float xWid, float xVar)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_WeaponProp, 1);
+	const FnFrame frame (fnum::DW_WeaponProp);
 	const Ent self = game::self ();
 	// if(!DW_Data() || !VR_Pack_WeaponAvailable(xWid)) { remove(self); return; }
 	if (!qc::DW_Data() || !qc::VR_Pack_WeaponAvailable(xWid))
@@ -643,7 +643,7 @@ void DW_WeaponProp (float xWid, float xVar)
 void toolgun_dw_rotary ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::toolgun_dw_rotary, 3);
+	const FnFrame frame (fnum::toolgun_dw_rotary);
 	// void() toolgun_dw_rotary = { DW_WeaponProp(WID_SUPER_SHOTGUN, DW_VAR_ROTARY); };
 	F(OFS_PARM0) = 5.0f;
 	F(OFS_PARM1) = G->TRUE_;
@@ -654,7 +654,7 @@ void toolgun_dw_rotary ()
 void toolgun_dw_lance ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::toolgun_dw_lance, 3);
+	const FnFrame frame (fnum::toolgun_dw_lance);
 	// void() toolgun_dw_lance = { DW_WeaponProp(WID_LIGHTNING, DW_VAR_LANCE); };
 	F(OFS_PARM0) = 11.0f;
 	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
@@ -665,7 +665,7 @@ void toolgun_dw_lance ()
 void DW_PickupOwned (int xPickup, int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_PickupOwned, 3);
+	const FnFrame frame (fnum::DW_PickupOwned);
 	float v, ternary, t0;
 	// float v = xPickup.vr_dw_var;
 	v = E(xPickup)->vr_dw_var;
@@ -695,7 +695,7 @@ void DW_PickupOwned (int xPickup, int p)
 float DW_PickupNewVariant (int xPickup, int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_PickupNewVariant, 3);
+	const FnFrame frame (fnum::DW_PickupNewVariant);
 	float t1 = F(87922); // (read before written on a path: the VM's slot)
 	float v, ternary, t0;
 	// float v = xPickup.vr_dw_var;
@@ -727,7 +727,7 @@ float DW_PickupNewVariant (int xPickup, int p)
 void DW_VariantGiven (int xPickup, int p, float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_VariantGiven, 3);
+	const FnFrame frame (fnum::DW_VariantGiven);
 	int inst;
 	// entity inst = VRGetEntWeaponInst(p, xHand);
 	inst = qc::VRGetEntWeaponInst(p, xHand);
@@ -760,7 +760,7 @@ void DW_VariantGiven (int xPickup, int p, float xHand)
 int DW_VariantName (float xVar)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_VariantName, 2);
+	const FnFrame frame (fnum::DW_VariantName);
 	// if(xVar == DW_VAR_ROTARY) { return "Rotary Shotgun"; }
 	if (xVar == G->TRUE_)
 	{
@@ -779,7 +779,7 @@ int DW_VariantName (float xVar)
 int DW_VRModelOf (float xWid)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_VRModelOf, 2);
+	const FnFrame frame (fnum::DW_VRModelOf);
 	int ternary, ternary_77501;
 	bool t0;
 	// if(xWid == WID_SUPER_SHOTGUN) { return DW_RotaryGauntlet() ? "progs/dw_rotary.mdl#vr" : "progs/dw_shot3.mdl#vr"; }
@@ -814,7 +814,7 @@ int DW_VRModelOf (float xWid)
 float DW_LancePole ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_LancePole, 2);
+	const FnFrame frame (fnum::DW_LancePole);
 	float t0;
 	// float() DW_LancePole = { return cvar_hget(cvarh_vr_dw_lance_pole) != 0; };
 	t0 = qbi::cvar_hget(G->cvarh_vr_dw_lance_pole) != 0.0f;
@@ -825,7 +825,7 @@ float DW_LancePole ()
 float DW_RotaryGauntlet ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_RotaryGauntlet, 2);
+	const FnFrame frame (fnum::DW_RotaryGauntlet);
 	float t0;
 	// float() DW_RotaryGauntlet = { return cvar_hget(cvarh_vr_dw_rotary_gauntlet) != 0; };
 	t0 = qbi::cvar_hget(G->cvarh_vr_dw_rotary_gauntlet) != 0.0f;
@@ -836,7 +836,7 @@ float DW_RotaryGauntlet ()
 float DW_LanceFedFromPouch (int xInst)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_LanceFedFromPouch, 3);
+	const FnFrame frame (fnum::DW_LanceFedFromPouch);
 	float t0;
 	// return xInst.wi_dwvar == DW_VAR_LANCE && DW_LancePole();
 	t0 = E(xInst)->wi_dwvar == G->VR_ATT_DAGGER_;
@@ -851,7 +851,7 @@ float DW_LanceFedFromPouch (int xInst)
 float DW_LanceHeld (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_LanceHeld, 1);
+	const FnFrame frame (fnum::DW_LanceHeld);
 	const Ent self = game::self ();
 	float t5 = F(87930); // (read before written on a path: the VM's slot)
 	float t4;
@@ -881,7 +881,7 @@ float DW_LanceHeld (float xHand)
 int DW_WeaponModel (float xWid, int xInst)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_WeaponModel, 2);
+	const FnFrame frame (fnum::DW_WeaponModel);
 	float t1 = F(87930); // (read before written on a path: the VM's slot)
 	float bit, t0;
 	int m, e;
@@ -935,7 +935,7 @@ int DW_WeaponModel (float xWid, int xInst)
 float DW_VariantFor (float xWid)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_VariantFor, 2);
+	const FnFrame frame (fnum::DW_VariantFor);
 	// if(xWid == WID_SUPER_SHOTGUN) { return DW_VAR_ROTARY; }
 	if (xWid == 5.0f)
 	{
@@ -954,7 +954,7 @@ float DW_VariantFor (float xWid)
 float DW_PackWeaponVariants (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_PackWeaponVariants, 3);
+	const FnFrame frame (fnum::DW_PackWeaponVariants);
 	float packed, k, i;
 	int inst;
 	// float packed = 0, k = 1;
@@ -964,7 +964,7 @@ float DW_PackWeaponVariants (int p)
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < 8.0f)) break;
 		// entity inst = AD_CarriedInst(p, i);
 		inst = qc::AD_CarriedInst(p, i);
@@ -1000,7 +1000,6 @@ void DW_UnpackWeaponVariants (int p0, float p1)
 	constexpr int l_inst = 77511;
 	constexpr int l_ternary = 77512;
 	// wids[0] = p.weapon; wids[1] = p.weapon2; wids[2] = p.holsterweapon0; wids[3] = p.holsterweapon1;
-	QCPP_COUNT(9, 828613);
 	I(l_wids) = QCPP_LOAD(I(l_p), fld::weapon);
 	I(l_wids + 1) = QCPP_LOAD(I(l_p), fld::weapon2);
 	I(l_wids + 2) = QCPP_LOAD(I(l_p), fld::holsterweapon0);
@@ -1014,55 +1013,43 @@ void DW_UnpackWeaponVariants (int p0, float p1)
 	F(l_i) = 0.0f;
 	for (;;)
 	{
-		QCPP_COUNT(2, 828622);
 		F(87925) = F(l_i) < 8.0f;
 		if (!I(87925)) break;
 		// float code = xPacked - floor(xPacked / 4) * 4;
-		QCPP_COUNT(2, 828624);
 		F(g::parm0) = F(l_xPacked) / 4.0f;
 		QCPP_BUILTIN(828625, 1, 33); // floor
-		QCPP_COUNT(4, 828626);
 		F(87925) = F(l_return) * 4.0f;
 		F(l_code) = F(l_xPacked) - F(87925);
 		// xPacked = floor(xPacked / 4);
 		F(g::parm0) = F(l_xPacked) / 4.0f;
 		QCPP_BUILTIN(828629, 1, 33); // floor
-		QCPP_COUNT(4, 828630);
 		I(l_xPacked) = I(l_return);
 		// entity inst = AD_CarriedInst(p, i);
 		I(g::parm0) = I(l_p);
 		I(g::parm1) = I(l_i);
 		QCPP_CALL(828633, 2, qct::AD_CarriedInst);
-		QCPP_COUNT(3, 828634);
 		I(l_inst) = I(l_return);
 		// if(inst == world) { continue; }
 		F(87925) = I(l_inst) == I(g::world);
 		if (I(87925))
 		{
-			QCPP_COUNT(1, 828637);
 			// inst.wi_dwvar = code == DW_VariantFor(wids[i]) ? code : 0;
 		}
 		else
 		{
-			QCPP_COUNT(2, 828638);
 			I(g::parm0) = I(l_i);
 			QCPP_CALL(828639, 1, qct::ArrayGet_wids_25210);
-			QCPP_COUNT(2, 828640);
 			I(g::parm0) = I(l_return);
 			QCPP_CALL(828641, 1, qct::DW_VariantFor);
-			QCPP_COUNT(2, 828642);
 			F(87925) = F(l_code) == F(l_return);
 			if (I(87925))
 			{
-				QCPP_COUNT(2, 828644);
 				I(l_ternary) = I(l_code);
 			}
 			else
 			{
-				QCPP_COUNT(1, 828646);
 				F(l_ternary) = 0.0f;
 			}
-			QCPP_COUNT(5, 828647);
 			I(87925) = QCPP_ADDRESS(I(l_inst), fld::wi_dwvar, 828647);
 			QCPP_STOREP(I(87925), I(l_ternary));
 			// if(inst.wi_dwvar) { inst.wi_adup = 0; }
@@ -1070,17 +1057,14 @@ void DW_UnpackWeaponVariants (int p0, float p1)
 			F(87925) = F(87925) != 0.0f;
 			if (I(87925))
 			{
-				QCPP_COUNT(2, 828652);
 				I(87925) = QCPP_ADDRESS(I(l_inst), fld::wi_adup, 828652);
 				QCPP_STOREP(I(87925), I(616));
 			}
 			// }
 		}
-		QCPP_COUNT(2, 828654);
 		F(l_i) = F(l_i) + 1.0f;
 	}
 	// p.vr_owned_vars = p.vr_owned_vars | (xPacked & 31); (weaponident: the kinds' last weapons, bits 16-20)
-	QCPP_COUNT(8, 828656);
 	I(87925) = QCPP_LOAD(I(l_p), fld::vr_owned_vars);
 	F(87930) = (float)((int)F(l_xPacked) & 31);
 	F(87925) = (float)((int)F(87925) | (int)F(87930));
@@ -1091,7 +1075,6 @@ void DW_UnpackWeaponVariants (int p0, float p1)
 	I(g::parm1) = I(g::FALSE_);
 	QCPP_CALL(828663, 2, qct::WeaponInst_OwnedSync);
 	// };
-	QCPP_COUNT(1, 828664);
 	QCPP_RETURN(0, 828664); return;
 }
 
@@ -1099,7 +1082,7 @@ void DW_UnpackWeaponVariants (int p0, float p1)
 void dw_fire_lance (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::dw_fire_lance, 2);
+	const FnFrame frame (fnum::dw_fire_lance);
 	float push, wasDecap, lc, n, sparks, smoke, ternary_77530, t1, t2;
 	int ignore, hit, ternary_77529;
 	glm::vec3 src, ternary, dir, ternary_77509, start, end, stop, v3, v4;
@@ -1153,7 +1136,7 @@ void dw_fire_lance (float xHand)
 	n = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(n < 8.0f)) break;
 		// traceline(src, src + dir * 8192, MOVE_HITGIBS | MOVE_HITMODEL, ignore);
 		QBUILTIN(qb::traceline, src, src + (dir * 8192.0f), 768.0f, ignore);
@@ -1289,7 +1272,7 @@ void dw_fire_lance (float xHand)
 float DW_FireVariant (float xHand, int xOutAttackFinished)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_FireVariant, 3);
+	const FnFrame frame (fnum::DW_FireVariant);
 	float v, ternary, t0, t2;
 	int inst;
 	glm::vec3 dir;
@@ -1386,7 +1369,7 @@ float DW_FireVariant (float xHand, int xOutAttackFinished)
 float DW_LanceInHand (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_LanceInHand, 9);
+	const FnFrame frame (fnum::DW_LanceInHand);
 	const Ent self = game::self ();
 	float t9 = F(87952); // (read before written on a path: the VM's slot)
 	float t8;
@@ -1416,7 +1399,7 @@ float DW_LanceInHand (float xHand)
 float DW_LanceCharged (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_LanceCharged, 2);
+	const FnFrame frame (fnum::DW_LanceCharged);
 	float t0;
 	// return cvar_hget(cvarh_vr_dw_lance_charge) > 0 && DW_LanceInHand(xHand);
 	t0 = qbi::cvar_hget(G->cvarh_vr_dw_lance_charge) > 0.0f;
@@ -1431,7 +1414,7 @@ float DW_LanceCharged (float xHand)
 float DW_LanceCanPay (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_LanceCanPay, 3);
+	const FnFrame frame (fnum::DW_LanceCanPay);
 	float have, ternary, t0;
 	// float have = VRIsWeaponReloadingEnabledFor(self, xHand) ? VRGetWeaponClip(xHand) : VR_AmmoUtil_GetAmmoCountByAmmoId(self, AID_CELLS);
 	t0 = qc::VRIsWeaponReloadingEnabledFor(G->self.ofs (), xHand) != 0.0f;
@@ -1453,7 +1436,7 @@ float DW_LanceCanPay (float xHand)
 void DW_LanceChargeSend (float xHand, float xState)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_LanceChargeSend, 3);
+	const FnFrame frame (fnum::DW_LanceChargeSend);
 	float t0;
 	// WriteByte(MSG_ALL, 39); // svc_quakevr
 	qc::WriteByte(G->VR_ATT_DAGGER_, 39.0f);
@@ -1477,7 +1460,7 @@ void DW_LanceChargeSend (float xHand, float xState)
 float DW_LanceChargeFrame (float xHand, float xPressed)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_LanceChargeFrame, 3);
+	const FnFrame frame (fnum::DW_LanceChargeFrame);
 	const Ent self = game::self ();
 	float off, charge, ternary, last, ternary_77505, began, ternary_77507, dt, full, fire, t0;
 	// float off = xHand == cVR_OffHand;
@@ -1625,7 +1608,7 @@ mangle: its angles
 void dw_misc_crystal ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::dw_misc_crystal, 1);
+	const FnFrame frame (fnum::dw_misc_crystal);
 	const Ent self = game::self ();
 	float t0;
 	int m;
@@ -1703,7 +1686,7 @@ void dw_misc_crystal ()
 void dw_fade_think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::dw_fade_think, 7);
+	const FnFrame frame (fnum::dw_fade_think);
 	const Ent self = game::self ();
 	float near_, f, t0;
 	int p, t1;
@@ -1716,7 +1699,7 @@ void dw_fade_think ()
 	// while(p)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!p) break;
 		// near = min(near, vlen(p.origin - self.oldorigin));
 		near_ = qbi::min_(near_, qbi::vlen(E(p)->origin - self->oldorigin));
@@ -1750,7 +1733,7 @@ void dw_fade_think ()
 // dwell/dw_items.qc:589
 void dw_fade_use ()
 {
-	const FnFrame frame (fnum::dw_fade_use, 5);
+	const FnFrame frame (fnum::dw_fade_use);
 	const Ent self = game::self ();
 	// self.state = !self.state;
 	self.set (&qfields::state, !self->state);
@@ -1767,7 +1750,7 @@ speed: fade speed
 void dw_func_fade ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::dw_func_fade, 1);
+	const FnFrame frame (fnum::dw_func_fade);
 	const Ent self = game::self ();
 	float ternary, ternary_77500, ternary_77501, t0;
 	// if(!DW_Data()) { remove(self); return; }
@@ -1833,7 +1816,7 @@ void dw_func_fade ()
 void dw_storycam_page ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::dw_storycam_page, 3);
+	const FnFrame frame (fnum::dw_storycam_page);
 	const Ent self = game::self ();
 	float t0;
 	int t1 = I(87952); // (read before written on a path: the VM's slot)
@@ -1919,7 +1902,7 @@ void dw_storycam_page ()
 void dw_storycam_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::dw_storycam_use, 5);
+	const FnFrame frame (fnum::dw_storycam_use);
 	const Ent self = game::self ();
 	// self.enemy = activator;
 	self.set (&qfields::enemy, G->activator);
@@ -1937,7 +1920,7 @@ Dwell: used, shows its pages (message, noise, noise1..noise4), 5 s each, then fi
 void dw_info_storycamera ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::dw_info_storycamera, 1);
+	const FnFrame frame (fnum::dw_info_storycamera);
 	const Ent self = game::self ();
 	float t0;
 	// if(!DW_Data()) { remove(self); return; }

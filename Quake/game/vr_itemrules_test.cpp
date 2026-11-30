@@ -80,7 +80,7 @@ namespace qc
 // vr_itemrules_test.qc:145
 void ArrayGet_names (float __indexg)
 {
-	QCPP_ENTERF(24928, 2);
+	QCPP_ENTERF(24928);
 	constexpr int l_names = 77502;
 	// string names[8] = { "item_shells", "item_spikes", "item_rockets", "item_cells", "item_lava_spikes",
 	if (!(__indexg < 0.0f))
@@ -130,7 +130,7 @@ void ArrayGet_names (float __indexg)
 void VR_ITT_Use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ITT_Use, 2);
+	const FnFrame frame (fnum::VR_ITT_Use);
 	// vr_itt_fired = vr_itt_fired + 1;
 	G->vr_itt_fired = G->vr_itt_fired + 1.0f;
 	// };
@@ -140,7 +140,7 @@ void VR_ITT_Use ()
 int VR_ITT_Spawn (int xClass, glm::vec3 xAt, float xFlags)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ITT_Spawn, 2);
+	const FnFrame frame (fnum::VR_ITT_Spawn);
 	int oldself, it;
 	// entity oldself = self;
 	oldself = G->self.ofs ();
@@ -193,7 +193,7 @@ int VR_ITT_Spawn (int xClass, glm::vec3 xAt, float xFlags)
 void VR_ITT_Touch (int p, int xItem)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ITT_Touch, 11);
+	const FnFrame frame (fnum::VR_ITT_Touch);
 	int oldself, oldother;
 	// entity oldself = self, oldother = other;
 	oldself = G->self.ofs ();
@@ -221,7 +221,7 @@ void VR_ITT_Touch (int p, int xItem)
 void VR_ITT_Set (int p, float xStep)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ITT_Set, 3);
+	const FnFrame frame (fnum::VR_ITT_Set);
 	float k, ternary, ternary_77503, ternary_77504, ternary_77505;
 	// float k = vr_itt_case;
 	k = G->vr_itt_case;
@@ -301,7 +301,7 @@ s335602:
 void VR_ITT_Case (int p, int xClass, int xWhat, float xFlags)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ITT_Case, 3);
+	const FnFrame frame (fnum::VR_ITT_Case);
 	float secrets, t0;
 	int t1 = I(86159); // (read before written on a path: the VM's slot)
 	int it, ternary, ternary_77506;
@@ -385,7 +385,7 @@ void VR_ITT_Case (int p, int xClass, int xWhat, float xFlags)
 void VR_ItemTargetsTest_Run ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ItemTargetsTest_Run, 3);
+	const FnFrame frame (fnum::VR_ItemTargetsTest_Run);
 	float oldHealth, oldShells, oldType, oldArmor, hadKey;
 	int p, counter, t0;
 	// VR_Test_BeginFlags("itemtargets", VR_TEST_LOUD);
@@ -485,16 +485,13 @@ void VR_AmmoRollTest_Run ()
 	constexpr int l_again = 77516;
 	constexpr int l_e2 = 77517;
 	// VR_Test_BeginFlags("ammoroll", VR_TEST_LOUD);
-	QCPP_COUNT(3, 335796);
 	I(g::parm0) = PR_SetEngineString ("ammoroll");
 	I(g::parm1) = I(g::VR_TEST_LOUD_);
 	QCPP_CALL(335798, 2, qct::VR_Test_BeginFlags);
 	// entity p = self;
-	QCPP_COUNT(2, 335799);
 	I(l_p) = I(g::self);
 	// entity probe = spawn();
 	QCPP_BUILTIN(335800, 0, 13); // spawn
-	QCPP_COUNT(11, 335801);
 	I(l_probe) = I(l_return);
 	// float ok = TRUE;
 	I(l_ok) = I(g::VR_TEST_LOUD_);
@@ -512,126 +509,100 @@ void VR_AmmoRollTest_Run ()
 	F(l_i) = 0.0f;
 	for (;;)
 	{
-		QCPP_COUNT(2, 335812);
 		F(l_locked_8294) = F(l_i) < 8.0f;
 		if (!I(l_locked_8294)) break;
 		// probe.classname = names[i];
-		QCPP_COUNT(2, 335814);
 		I(g::parm0) = I(l_i);
 		QCPP_CALL(335815, 1, qct::ArrayGet_names);
-		QCPP_COUNT(4, 335816);
 		I(l_locked_8294) = QCPP_ADDRESS(I(l_probe), fld::classname, 335816);
 		QCPP_STOREP(I(l_locked_8294), I(l_return));
 		// if(IsAmmoBox(probe) != (i < 7))
 		I(g::parm0) = I(l_probe);
 		QCPP_CALL(335819, 1, qct::IsAmmoBox);
-		QCPP_COUNT(3, 335820);
 		F(l_locked_8294) = F(l_i) < 7.0f;
 		F(l_locked_8294) = F(l_return) != F(l_locked_8294);
 		if (I(l_locked_8294))
 		{
 			// ok = FALSE;
-			QCPP_COUNT(3, 335823);
 			I(l_ok) = I(g::FALSE_);
 			// VR_Test_Print(sprintf("ammoroll: IsAmmoBox(%s) is %g\n", names[i], IsAmmoBox(probe)));
 			I(g::parm0) = I(l_i);
 			QCPP_CALL(335825, 1, qct::ArrayGet_names);
-			QCPP_COUNT(3, 335826);
 			I(g::parm0) = I(l_probe);
 			I(l_locked_8294) = I(g::return_);
 			QCPP_CALL(335828, 1, qct::IsAmmoBox);
-			QCPP_COUNT(4, 335829);
 			I(g::parm0) = PR_SetEngineString ("ammoroll: IsAmmoBox(%s) is %g\n");
 			I(g::parm1) = I(l_locked_8294);
 			I(g::parm2) = I(l_return);
 			QCPP_BUILTIN(335832, 3, 65); // sprintf
-			QCPP_COUNT(2, 335833);
 			I(g::parm0) = I(l_return);
 			QCPP_CALL(335834, 1, qct::VR_Test_Print);
 		}
 		// }
-		QCPP_COUNT(2, 335835);
 		F(l_i) = F(l_i) + 1.0f;
 	}
 	// remove(probe);
-	QCPP_COUNT(2, 335837);
 	I(g::parm0) = I(l_probe);
 	QCPP_BUILTIN(335838, 1, 14); // remove
 	// VR_Test_Check(ok, "the seven ammo boxes (Rogue's lava nails, multi-rockets and plasma too) are ammo boxes, health isn't");
-	QCPP_COUNT(3, 335839);
 	I(g::parm0) = I(l_ok);
 	I(g::parm1) = PR_SetEngineString ("the seven ammo boxes (Rogue's lava nails, multi-rockets and plasma too) are ammo boxes, health isn't");
 	QCPP_CALL(335841, 2, qct::VR_Test_Check);
 	// VR_Test_Check(vr_ammobox_rolled_map, "the map's roll ran (the first PutClientInServer)");
-	QCPP_COUNT(3, 335842);
 	I(g::parm0) = I(g::vr_ammobox_rolled_map);
 	I(g::parm1) = PR_SetEngineString ("the map's roll ran (the first PutClientInServer)");
 	QCPP_CALL(335844, 2, qct::VR_Test_Check);
 	// VR_Test_Check(vr_ammobox_roller == p, sprintf("the last roll was against the player (%s)", vr_ammobox_roller.classname));
-	QCPP_COUNT(4, 335845);
 	F(l_locked_8294) = I(g::vr_ammobox_roller) == I(l_p);
 	I(g::parm1) = QCPP_LOAD(I(g::vr_ammobox_roller), fld::classname);
 	I(g::parm0) = PR_SetEngineString ("the last roll was against the player (%s)");
 	QCPP_BUILTIN(335848, 2, 65); // sprintf
-	QCPP_COUNT(3, 335849);
 	I(g::parm0) = I(l_locked_8294);
 	I(g::parm1) = I(l_return);
 	QCPP_CALL(335851, 2, qct::VR_Test_Check);
 	// float boxes = 0, once = 0;
-	QCPP_COUNT(4, 335852);
 	F(l_boxes) = 0.0f;
 	F(l_once) = 0.0f;
 	// for(entity e = nextent(world); e; e = nextent(e))
 	I(g::parm0) = I(g::world);
 	QCPP_BUILTIN(335855, 1, 41); // nextent
-	QCPP_COUNT(1, 335856);
 	I(l_e) = I(l_return);
 	for (;;)
 	{
-		QCPP_COUNT(1, 335857);
 		if (!I(l_e)) break;
 		// if(IsAmmoBox(e))
-		QCPP_COUNT(2, 335858);
 		I(g::parm0) = I(l_e);
 		QCPP_CALL(335859, 1, qct::IsAmmoBox);
-		QCPP_COUNT(2, 335860);
 		F(l_locked_8294) = F(l_return) != 0.0f;
 		if (I(l_locked_8294))
 		{
 			// boxes = boxes + 1;
-			QCPP_COUNT(4, 335862);
 			F(l_boxes) = F(l_boxes) + 1.0f;
 			// if(e.vr_ammobox_rolls == 1) { once = once + 1; }
 			I(l_locked_8294) = QCPP_LOAD(I(l_e), fld::vr_ammobox_rolls);
 			F(l_locked_8294) = F(l_locked_8294) == 1.0f;
 			if (I(l_locked_8294))
 			{
-				QCPP_COUNT(2, 335866);
 				F(l_once) = F(l_once) + 1.0f;
 				// else { VR_Test_Print(sprintf("ammoroll: %s at %v rolled %g times\n", e.classname, e.origin, e.vr_ammobox_rolls)); }
 			}
 			else
 			{
-				QCPP_COUNT(5, 335868);
 				I(g::parm1) = QCPP_LOAD(I(l_e), fld::classname);
 				QCPP_LOADV(g::parm2, I(l_e), fld::origin);
 				I(g::parm3) = QCPP_LOAD(I(l_e), fld::vr_ammobox_rolls);
 				I(g::parm0) = PR_SetEngineString ("ammoroll: %s at %v rolled %g times\n");
 				QCPP_BUILTIN(335872, 4, 65); // sprintf
-				QCPP_COUNT(2, 335873);
 				I(g::parm0) = I(l_return);
 				QCPP_CALL(335874, 1, qct::VR_Test_Print);
 				// }
 			}
 		}
-		QCPP_COUNT(2, 335875);
 		I(g::parm0) = I(l_e);
 		QCPP_BUILTIN(335876, 1, 41); // nextent
-		QCPP_COUNT(2, 335877);
 		I(l_e) = I(l_return);
 	}
 	// VR_Test_Check(boxes > 0 && once == boxes, sprintf("each of the map's %g ammo boxes rolled exactly once (%g)", boxes, once));
-	QCPP_COUNT(7, 335879);
 	F(l_locked_8294) = F(l_boxes) > 0.0f;
 	F(86159) = F(l_once) == F(l_boxes);
 	F(l_locked_8294) = F(l_locked_8294) && F(86159);
@@ -639,23 +610,19 @@ void VR_AmmoRollTest_Run ()
 	I(g::parm1) = I(l_boxes);
 	I(g::parm2) = I(l_once);
 	QCPP_BUILTIN(335885, 3, 65); // sprintf
-	QCPP_COUNT(3, 335886);
 	I(g::parm0) = I(l_locked_8294);
 	I(g::parm1) = I(l_return);
 	QCPP_CALL(335888, 2, qct::VR_Test_Check);
 	// vr_ammobox_roller = world;
-	QCPP_COUNT(4, 335889);
 	I(g::vr_ammobox_roller) = I(g::world);
 	// makevectors(p.v_angle_y * '0 1 0');
 	I(l_locked_8294) = QCPP_LOAD(I(l_p), fld::v_angle_y);
 	QCPP_MULFV(g::parm0, l_locked_8294, 53614);
 	QCPP_BUILTIN(335892, 1, 2); // makevectors
 	// entity oldself = self;
-	QCPP_COUNT(2, 335893);
 	I(l_oldself) = I(g::self);
 	// entity box = spawn();
 	QCPP_BUILTIN(335894, 0, 13); // spawn
-	QCPP_COUNT(7, 335895);
 	I(l_box) = I(l_return);
 	// setorigin(box, p.origin + v_forward * 64);
 	QCPP_LOADV(86059, I(l_p), fld::origin);
@@ -665,7 +632,6 @@ void VR_AmmoRollTest_Run ()
 	QCPP_VSTORE(g::parm1, 86059);
 	QCPP_BUILTIN(335901, 2, 3); // setorigin
 	// box.classname = "item_shells";
-	QCPP_COUNT(4, 335902);
 	I(l_locked_8294) = QCPP_ADDRESS(I(l_box), fld::classname, 335902);
 	QCPP_STOREP(I(l_locked_8294), I(51081)); // "item_shells"
 	// self = box;
@@ -673,10 +639,8 @@ void VR_AmmoRollTest_Run ()
 	// item_shells();
 	QCPP_CALL(335905, 0, qct::item_shells);
 	// VRPlaceItemNow();
-	QCPP_COUNT(1, 335906);
 	QCPP_CALL(335906, 0, qct::VRPlaceItemNow);
 	// self = oldself;
-	QCPP_COUNT(9, 335907);
 	I(g::self) = I(l_oldself);
 	// VR_Test_Check(box.vr_ammobox_rolls == 1 && vr_ammobox_roller == p,
 	I(l_locked_8294) = QCPP_LOAD(I(l_box), fld::vr_ammobox_rolls);
@@ -688,72 +652,55 @@ void VR_AmmoRollTest_Run ()
 	I(g::parm2) = QCPP_LOAD(I(g::vr_ammobox_roller), fld::classname);
 	I(g::parm0) = PR_SetEngineString ("a box placed now rolled once at its placement (%g), against the player (%s)");
 	QCPP_BUILTIN(335915, 3, 65); // sprintf
-	QCPP_COUNT(3, 335916);
 	I(g::parm0) = I(l_locked_8294);
 	I(g::parm1) = I(l_return);
 	QCPP_CALL(335918, 2, qct::VR_Test_Check);
 	// SpawnAllAmmoBoxWeapons(p); // (a coop respawn's PutClientInServer)
-	QCPP_COUNT(2, 335919);
 	I(g::parm0) = I(l_p);
 	QCPP_CALL(335920, 1, qct::SpawnAllAmmoBoxWeapons);
 	// float again = 0;
-	QCPP_COUNT(3, 335921);
 	F(l_again) = 0.0f;
 	// for(entity e2 = nextent(world); e2; e2 = nextent(e2))
 	I(g::parm0) = I(g::world);
 	QCPP_BUILTIN(335923, 1, 41); // nextent
-	QCPP_COUNT(1, 335924);
 	I(l_e2) = I(l_return);
 	for (;;)
 	{
-		QCPP_COUNT(1, 335925);
 		if (!I(l_e2)) break;
 		// if(IsAmmoBox(e2) && e2.vr_ammobox_rolls != 1) { again = again + 1; }
-		QCPP_COUNT(2, 335926);
 		I(g::parm0) = I(l_e2);
 		QCPP_CALL(335927, 1, qct::IsAmmoBox);
-		QCPP_COUNT(3, 335928);
 		I(l_locked_8294) = I(g::return_);
 		F(86159) = F(l_locked_8294) != 0.0f;
 		if (I(86159))
 		{
-			QCPP_COUNT(2, 335931);
 			I(86159) = QCPP_LOAD(I(l_e2), fld::vr_ammobox_rolls);
 			F(86159) = F(86159) != 1.0f;
 		}
-		QCPP_COUNT(2, 335933);
 		F(l_locked_8294) = F(l_locked_8294) && F(86159);
 		if (I(l_locked_8294))
 		{
-			QCPP_COUNT(1, 335935);
 			F(l_again) = F(l_again) + 1.0f;
 		}
 		// }
-		QCPP_COUNT(2, 335936);
 		I(g::parm0) = I(l_e2);
 		QCPP_BUILTIN(335937, 1, 41); // nextent
-		QCPP_COUNT(2, 335938);
 		I(l_e2) = I(l_return);
 	}
 	// VR_Test_Check(again == 0, sprintf("the map's roll asked again rolls nothing (%g boxes rolled more than once)", again));
-	QCPP_COUNT(4, 335940);
 	F(l_locked_8294) = F(l_again) == 0.0f;
 	I(g::parm0) = PR_SetEngineString ("the map's roll asked again rolls nothing (%g boxes rolled more than once)");
 	I(g::parm1) = I(l_again);
 	QCPP_BUILTIN(335943, 2, 65); // sprintf
-	QCPP_COUNT(3, 335944);
 	I(g::parm0) = I(l_locked_8294);
 	I(g::parm1) = I(l_return);
 	QCPP_CALL(335946, 2, qct::VR_Test_Check);
 	// remove(box);
-	QCPP_COUNT(2, 335947);
 	I(g::parm0) = I(l_box);
 	QCPP_BUILTIN(335948, 1, 14); // remove
 	// VR_Test_Verdict();
-	QCPP_COUNT(1, 335949);
 	QCPP_CALL(335949, 0, qct::VR_Test_Verdict);
 	// };
-	QCPP_COUNT(1, 335950);
 	QCPP_RETURN(0, 335950); return;
 }
 
@@ -761,7 +708,7 @@ void VR_AmmoRollTest_Run ()
 void VR_CtfParmsTest_Run ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_CtfParmsTest_Run, 3);
+	const FnFrame frame (fnum::VR_CtfParmsTest_Run);
 	float oldTeamplay, bad;
 	int p, t0;
 	// VR_Test_BeginFlags("ctfparms", VR_TEST_LOUD);
@@ -834,7 +781,7 @@ void VR_CtfParmsTest_Run ()
 float VR_RDT_Clip ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RDT_Clip, 4);
+	const FnFrame frame (fnum::VR_RDT_Clip);
 	// float() VR_RDT_Clip = { return VRGetEntWeaponClip(VR_Player(), cVR_MainHand); };
 	I(OFS_PARM0) = G->world.ofs ();
 	I(OFS_PARM1) = fld::classname;
@@ -850,7 +797,7 @@ float VR_RDT_Clip ()
 void VR_ReadyTest_Start ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ReadyTest_Start, 3);
+	const FnFrame frame (fnum::VR_ReadyTest_Start);
 	float t1 = F(86159); // (read before written on a path: the VM's slot)
 	int p, t0;
 	// VR_Test_BeginFlags("readytime", VR_TEST_LOUD);
@@ -894,7 +841,7 @@ void VR_ReadyTest_Start ()
 void VR_ReadyTest_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ReadyTest_Frame, 4);
+	const FnFrame frame (fnum::VR_ReadyTest_Frame);
 	float t0;
 	int p;
 	// entity p = VR_Player();
@@ -971,7 +918,7 @@ void VR_ReadyTest_Frame ()
 void VR_MjolnirModelTest_Run ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MjolnirModelTest_Run, 3);
+	const FnFrame frame (fnum::VR_MjolnirModelTest_Run);
 	float t1 = F(86159); // (read before written on a path: the VM's slot)
 	float hadHealth;
 	int p, t0;
@@ -1022,7 +969,7 @@ void VR_MjolnirModelTest_Run ()
 void VR_CLTest_Wait ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_CLTest_Wait, 4);
+	const FnFrame frame (fnum::VR_CLTest_Wait);
 	const Ent self = game::self ();
 	float t0;
 	int lift, ternary;
@@ -1060,7 +1007,7 @@ void VR_CLTest_Wait ()
 void VR_CrucialLiftTest_Run ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_CrucialLiftTest_Run, 3);
+	const FnFrame frame (fnum::VR_CrucialLiftTest_Run);
 	int t0 = I(77503); // (read before written on a path: the VM's slot)
 	int p, lift, gun, w;
 	// VR_Test_BeginFlags("crucial_lift", VR_TEST_LOUD);
@@ -1072,7 +1019,7 @@ void VR_CrucialLiftTest_Run ()
 	// while(lift && lift.classname != "func_plat")
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (lift)
 		{
 			t0 = QI(QCPP_SNE(E(lift)->classname, QSTR(61014, "func_plat")));
@@ -1088,7 +1035,7 @@ void VR_CrucialLiftTest_Run ()
 	// while(gun && gun.classname != "weapon_supershotgun")
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (gun)
 		{
 			t0 = QI(QCPP_SNE(E(gun)->classname, QSTR(54096, "weapon_supershotgun")));

@@ -57,7 +57,7 @@ namespace qc
 float VR_Deflect_IsProjectile (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Deflect_IsProjectile, 3);
+	const FnFrame frame (fnum::VR_Deflect_IsProjectile);
 	float t0, t1, t2;
 	// if(e.vr_gib || !((e.owner.flags & FL_MONSTER) || e.vr_foeshot) || e.solid == SOLID_NOT || !e.touch || (e.takedamage && !e.vr_shootnade))
 	t0 = E(e)->vr_gib;
@@ -117,7 +117,7 @@ float VR_Deflect_IsProjectile (int e)
 float VR_Deflect_Need (int b)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Deflect_Need, 2);
+	const FnFrame frame (fnum::VR_Deflect_Need);
 	float share, t0;
 	// float share = max(0, cvar_hget(cvarh_vr_deflect_speed));
 	share = qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_deflect_speed));
@@ -136,7 +136,7 @@ float VR_Deflect_Need (int b)
 float VR_Deflect_SwingWhy (int b)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Deflect_SwingWhy, 2);
+	const FnFrame frame (fnum::VR_Deflect_SwingWhy);
 	float v, need, why, t0;
 	// float v = vlen(b.mh_vfar);
 	v = qbi::vlen(E(b)->mh_vfar);
@@ -226,7 +226,7 @@ float VR_Deflect_SwingWhy (int b)
 int VR_Deflect_WhyName (int b)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Deflect_WhyName, 3);
+	const FnFrame frame (fnum::VR_Deflect_WhyName);
 	float w;
 	// float w = b.bat_why;
 	w = E(b)->bat_why;
@@ -268,7 +268,7 @@ int VR_Deflect_WhyName (int b)
 float VR_Deflect_Gravity (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Deflect_Gravity, 3);
+	const FnFrame frame (fnum::VR_Deflect_Gravity);
 	float g_;
 	// if(e.movetype != MOVETYPE_BOUNCE && e.movetype != MOVETYPE_TOSS)
 	if (E(e)->movetype != G->MOVETYPE_BOUNCE_ && E(e)->movetype != G->QVR_HS_RIGHT_HIP_HOLSTER_)
@@ -292,7 +292,7 @@ float VR_Deflect_Gravity (int e)
 glm::vec3 VR_Deflect_Assist (int e, glm::vec3 xDir, float xSpeed, int xThrower)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Deflect_Assist, 2);
+	const FnFrame frame (fnum::VR_Deflect_Assist);
 	float t2 = F(79345); // (read before written on a path: the VM's slot)
 	float share, g_, bestScore, dist, tof, cone, off, t0;
 	int best, m;
@@ -318,7 +318,7 @@ glm::vec3 VR_Deflect_Assist (int e, glm::vec3 xDir, float xSpeed, int xThrower)
 	m = QBUILTINI(qb::nextent, G->world);
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!m) break;
 		// if(!(m.flags & FL_MONSTER) || m.health <= 0 || !m.takedamage)
 		t0 = !(float)((int)E(m)->flags & (int)G->FL_MONSTER_);
@@ -426,7 +426,7 @@ glm::vec3 VR_Deflect_Assist (int e, glm::vec3 xDir, float xSpeed, int xThrower)
 void VR_Deflect_Send (int e, glm::vec3 xVel, float xHand, int xHow)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Deflect_Send, 4);
+	const FnFrame frame (fnum::VR_Deflect_Send);
 	float speed;
 	int oldOwner, what, t0;
 	glm::vec3 vin, dir;
@@ -499,7 +499,7 @@ void VR_Deflect_Send (int e, glm::vec3 xVel, float xHand, int xHow)
 float VR_Deflect_Pay (float xHand, int b)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Deflect_Pay, 3);
+	const FnFrame frame (fnum::VR_Deflect_Pay);
 	const Ent self = game::self ();
 	float t7 = F(79357); // (read before written on a path: the VM's slot)
 	float t4;
@@ -546,7 +546,7 @@ float VR_Deflect_Pay (float xHand, int b)
 void VR_Deflect_Bat ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Deflect_Bat, 16);
+	const FnFrame frame (fnum::VR_Deflect_Bat);
 	float xS = F(OFS_PARM7);
 	float t1 = F(79355); // (read before written on a path: the VM's slot)
 	float xT, xReach, xHand, into, speed, want, t0;
@@ -654,7 +654,7 @@ void VR_Deflect_Bat ()
 void VR_Deflect (float xHand, int b)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Deflect, 2);
+	const FnFrame frame (fnum::VR_Deflect);
 	const Ent self = game::self ();
 	float t2 = F(77536); // (read before written on a path: the VM's slot)
 	[[maybe_unused]] float t4;
@@ -700,7 +700,7 @@ void VR_Deflect (float xHand, int b)
 			c = 0.0f;
 			for (;;)
 			{
-				frame.loop (2);
+				frame.loop ();
 				if (!(c < G->FL_CLIENT_)) break;
 				// b.bat_t[c] = 0; // (nor its lines from before the push)
 				qc::ArrayGet_bat_t(c);
@@ -794,7 +794,7 @@ void VR_Deflect (float xHand, int b)
 	// while(e)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if(VR_Deflect_IsProjectile(e) && time >= e.vr_deflect_time + 0.3)
 		t1 = qc::VR_Deflect_IsProjectile(e);
@@ -835,7 +835,7 @@ void VR_Deflect (float xHand, int b)
 				j = 0.0f;
 				for (;;)
 				{
-					frame.loop (3);
+					frame.loop ();
 					if (!((j < G->FL_CLIENT_) && hadSwing)) break;
 					// if(b.bat_t[j] > 0 && time - b.bat_t[j] <= window)
 					t1 = QCPP_LOADF(b, (qc::ArrayGet_bat_t(j), I(OFS_RETURN)));
@@ -899,7 +899,7 @@ void VR_Deflect (float xHand, int b)
 			k = 0.0f;
 			for (;;)
 			{
-				frame.loop (2);
+				frame.loop ();
 				if (!(k < G->FL_CLIENT_)) break;
 				// if(b.bat_t[k] > 0 && time - b.bat_t[k] <= window)
 				t1 = QCPP_LOADF(b, (qc::ArrayGet_bat_t(k), I(OFS_RETURN)));
@@ -981,7 +981,7 @@ void VR_Deflect (float xHand, int b)
 void VR_Heartbeat ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Heartbeat, 2);
+	const FnFrame frame (fnum::VR_Heartbeat);
 	const Ent self = game::self ();
 	float t1 = F(79356); // (read before written on a path: the VM's slot)
 	float t0;

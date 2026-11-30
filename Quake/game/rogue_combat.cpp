@@ -34,7 +34,7 @@ namespace qc
 void T_EELZap (int inflictor, int attacker, float damage)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::T_EELZap, 4);
+	const FnFrame frame (fnum::T_EELZap);
 	float t1 = F(86279); // (read before written on a path: the VM's slot)
 	float points, t0;
 	int head;
@@ -44,7 +44,7 @@ void T_EELZap (int inflictor, int attacker, float damage)
 	// while (head)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!head) break;
 		// if(head.takedamage)
 		if (E(head)->takedamage != 0.0f)

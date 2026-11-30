@@ -53,7 +53,7 @@ namespace qc
 float MG3_DemoDog_Available ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_DemoDog_Available, 2);
+	const FnFrame frame (fnum::MG3_DemoDog_Available);
 	// float() MG3_DemoDog_Available = { return fileexists(MG3_DEMODOG_MDL); };
 	I(OFS_PARM0) = G->MG3_DEMODOG_MDL_;
 	QCPP_BUILTIN(401501, 1, 301); // fileexists
@@ -64,7 +64,7 @@ float MG3_DemoDog_Available ()
 void MG3_DemoDog_Precache ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_DemoDog_Precache, 2);
+	const FnFrame frame (fnum::MG3_DemoDog_Precache);
 	// precache_model(MG3_DEMODOG_MDL);
 	I(OFS_PARM0) = G->MG3_DEMODOG_MDL_;
 	QCPP_BUILTIN(401504, 1, 19); // precache_model
@@ -93,7 +93,7 @@ void MG3_DemoDog_Precache ()
 void MG3_DemoGrenadeExplode ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_DemoGrenadeExplode, 2);
+	const FnFrame frame (fnum::MG3_DemoGrenadeExplode);
 	// vr_mg3_demo_blasts = vr_mg3_demo_blasts + 1;
 	G->vr_mg3_demo_blasts = G->vr_mg3_demo_blasts + 1.0f;
 	// if(vr_mg3_demo_watch)
@@ -129,7 +129,7 @@ void MG3_DemoGrenadeExplode ()
 void MG3_DemoGrenadeTouch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_DemoGrenadeTouch, 3);
+	const FnFrame frame (fnum::MG3_DemoGrenadeTouch);
 	// if(other == self.owner)
 	if (G->other == E(G->self)->owner)
 	{
@@ -161,7 +161,7 @@ void MG3_DemoGrenadeTouch ()
 void MG3_DemoDog_Grenade (float xUp)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_DemoDog_Grenade, 1);
+	const FnFrame frame (fnum::MG3_DemoDog_Grenade);
 	const Ent self = game::self ();
 	float fuse, t3;
 	int g_;
@@ -234,7 +234,7 @@ void MG3_DemoDog_Grenade (float xUp)
 void MG3_DemoDog_Die ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_DemoDog_Die, 2);
+	const FnFrame frame (fnum::MG3_DemoDog_Die);
 	const Ent self = game::self ();
 	float t0;
 	// MG3_DemoDog_Grenade(FALSE);
@@ -278,7 +278,7 @@ void MG3_DemoDog_Die ()
 float MG3_DemoDog_LeapHit ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_DemoDog_LeapHit, 3);
+	const FnFrame frame (fnum::MG3_DemoDog_LeapHit);
 	float t1 = F(86367); // (read before written on a path: the VM's slot)
 	float t0;
 	// if(self.vr_mg3_mon != MG3_MON_DEMODOG || !(other.flags & FL_CLIENT) || self.health <= 0)
@@ -307,7 +307,7 @@ else it is not there.
 void monster_demodog ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::monster_demodog, 1);
+	const FnFrame frame (fnum::monster_demodog);
 	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(MG3_DemoDog_Available(), "Dawn of the Machine"))

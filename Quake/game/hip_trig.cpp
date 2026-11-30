@@ -54,7 +54,7 @@ namespace qc
 void keytrigger_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::keytrigger_use, 3);
+	const FnFrame frame (fnum::keytrigger_use);
 	const Ent self = game::self ();
 	int t0;
 	// if(activator.classname != "player")
@@ -151,7 +151,7 @@ void keytrigger_use ()
 void keytrigger_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::keytrigger_touch, 2);
+	const FnFrame frame (fnum::keytrigger_touch);
 	// activator = other;
 	G->activator = G->other;
 	// keytrigger_use();
@@ -168,7 +168,7 @@ Variable sized single use trigger that requires a key to trigger targets.  Must 
 void trigger_usekey ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_usekey, 5);
+	const FnFrame frame (fnum::trigger_usekey);
 	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/doors/basetry.wav", "sound/doors/baseuse.wav", "sound/doors/medtry.wav", "sound/doors/meduse.wav") && VR_Has4("sound/doo
@@ -248,7 +248,7 @@ void trigger_usekey ()
 void remove_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::remove_touch, 5);
+	const FnFrame frame (fnum::remove_touch);
 	const Ent self = game::self ();
 	// if(other.flags & self.cnt)
 	if ((float)((int)E(G->other)->flags & (int)self->cnt) != 0.0f)
@@ -274,7 +274,7 @@ players.
 void trigger_remove ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_remove, 6);
+	const FnFrame frame (fnum::trigger_remove);
 	const Ent self = game::self ();
 	// self.cnt = FL_CLIENT|FL_MONSTER;
 	self.set (&qfields::cnt, 40.0f);
@@ -301,7 +301,7 @@ void trigger_remove ()
 void trigger_gravity_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_gravity_touch, 3);
+	const FnFrame frame (fnum::trigger_gravity_touch);
 	const Ent self = game::self ();
 	// if(other.classname != "player")
 	if (QI(QCPP_SNE(E(G->other)->classname, QSTR(53483, "player"))))
@@ -338,7 +338,7 @@ set the gravity of a player
 void trigger_setgravity ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_setgravity, 1);
+	const FnFrame frame (fnum::trigger_setgravity);
 	const Ent self = game::self ();
 	// InitTrigger();
 	qc::InitTrigger();
@@ -361,7 +361,7 @@ void trigger_setgravity ()
 void trigger_command_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_command_use, 3);
+	const FnFrame frame (fnum::trigger_command_use);
 	const Ent self = game::self ();
 	// if(self.message != NULLSTR)
 	if (QI(QCPP_SNE(self->message, I(616))))
@@ -382,7 +382,7 @@ void trigger_command_use ()
 void trigger_command ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_command, 5);
+	const FnFrame frame (fnum::trigger_command);
 	const Ent self = game::self ();
 	// self.use = oncount_use;
 	self.set (&qfields::use, G->oncount_use);
@@ -395,7 +395,7 @@ void trigger_command ()
 void trigger_decoy_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_decoy_touch, 3);
+	const FnFrame frame (fnum::trigger_decoy_touch);
 	const Ent self = game::self ();
 	// if(other.classname != "monster_decoy")
 	if (QI(QCPP_SNE(E(G->other)->classname, QSTR(53626, "monster_decoy"))))
@@ -422,7 +422,7 @@ void trigger_decoy_touch ()
 void trigger_decoy_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_decoy_use, 2);
+	const FnFrame frame (fnum::trigger_decoy_use);
 	const Ent self = game::self ();
 	// if(deathmatch)
 	if (G->deathmatch != 0.0f)
@@ -443,7 +443,7 @@ void trigger_decoy_use ()
 void trigger_waterfall_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_waterfall_touch, 3);
+	const FnFrame frame (fnum::trigger_waterfall_touch);
 	const Ent self = game::self ();
 	float t0, t1, t2;
 	// if(!(other.flags & FL_CLIENT))
@@ -479,7 +479,7 @@ void trigger_waterfall_touch ()
 void trigger_waterfall ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_waterfall, 1);
+	const FnFrame frame (fnum::trigger_waterfall);
 	const Ent self = game::self ();
 	glm::vec3 v0;
 	// InitTrigger();

@@ -39,7 +39,7 @@ namespace qc
 float point_visible (glm::vec3 spot1, glm::vec3 spot2)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::point_visible, 5);
+	const FnFrame frame (fnum::point_visible);
 	// VR_Stealth_Line(spot1, spot2, TRUE, self); // QVR: and grates, fences, glass under the stealth rules (vr_stealth.qc)
 	qc::VR_Stealth_Line(spot1, spot2, G->TRUE_, G->self.ofs ());
 	// if(trace_inopen && trace_inwater)
@@ -63,7 +63,7 @@ float point_visible (glm::vec3 spot1, glm::vec3 spot2)
 // honey_ai.qc:39
 float bbox_visible (int client, glm::vec3 spot2)
 {
-	const FnFrame frame (fnum::bbox_visible, 14);
+	const FnFrame frame (fnum::bbox_visible);
 	float res, bbox_scale;
 	glm::vec3 spot1, bboxspot;
 	// float bbox_scale = 1.25;
@@ -130,7 +130,7 @@ float bbox_visible (int client, glm::vec3 spot2)
 float infront_v (glm::vec3 targ)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::infront_v, 2);
+	const FnFrame frame (fnum::infront_v);
 	const Ent self = game::self ();
 	float dot;
 	glm::vec3 vec;
@@ -154,7 +154,7 @@ float infront_v (glm::vec3 targ)
 float canSee (int src, int targ)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::canSee, 5);
+	const FnFrame frame (fnum::canSee);
 	float res;
 	int oself;
 	bool t0;

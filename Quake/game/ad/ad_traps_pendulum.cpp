@@ -87,7 +87,7 @@ namespace qc
 // ad/ad_traps_pendulum.qc:20
 void ArrayGet_ad_pend_short (float __indexg)
 {
-	QCPP_ENTERF(24988, 2);
+	QCPP_ENTERF(24988);
 	// vector ad_pend_X[26], ad_pend_Y[26], ad_pend_short[26];
 	if (!(__indexg < 0.0f))
 	{
@@ -224,7 +224,7 @@ void ArrayGet_ad_pend_short (float __indexg)
 // ad/ad_traps_pendulum.qc:20
 void ArraySet_ad_pend_short (float indexs___, glm::vec3 value___)
 {
-	QCPP_ENTERF(24989, 2);
+	QCPP_ENTERF(24989);
 	// vector ad_pend_X[26], ad_pend_Y[26], ad_pend_short[26];
 	if (!(indexs___ < 0.0f))
 	{
@@ -390,7 +390,7 @@ void ArraySet_ad_pend_short (float indexs___, glm::vec3 value___)
 // ad/ad_traps_pendulum.qc:20
 void ArrayGet_ad_pend_Y (float __indexg)
 {
-	QCPP_ENTERF(24990, 2);
+	QCPP_ENTERF(24990);
 	// vector ad_pend_X[26], ad_pend_Y[26], ad_pend_short[26];
 	if (!(__indexg < 0.0f))
 	{
@@ -527,7 +527,7 @@ void ArrayGet_ad_pend_Y (float __indexg)
 // ad/ad_traps_pendulum.qc:20
 void ArraySet_ad_pend_X (float indexs___, glm::vec3 value___)
 {
-	QCPP_ENTERF(24991, 2);
+	QCPP_ENTERF(24991);
 	// vector ad_pend_X[26], ad_pend_Y[26], ad_pend_short[26];
 	if (!(indexs___ < 0.0f))
 	{
@@ -693,7 +693,7 @@ void ArraySet_ad_pend_X (float indexs___, glm::vec3 value___)
 // ad/ad_traps_pendulum.qc:20
 void ArrayGet_ad_pend_X (float __indexg)
 {
-	QCPP_ENTERF(24992, 2);
+	QCPP_ENTERF(24992);
 	// vector ad_pend_X[26], ad_pend_Y[26], ad_pend_short[26];
 	if (!(__indexg < 0.0f))
 	{
@@ -832,7 +832,7 @@ void ArrayGet_ad_pend_X (float __indexg)
 void ad_pendulum_setuparray ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pendulum_setuparray, 41);
+	const FnFrame frame (fnum::ad_pendulum_setuparray);
 	float ad_loopc, ad_loopd, ad_tempx;
 	glm::vec3 ad_tbuffer;
 	// ad_pend_Y[0] = '-8 -176 48';   ad_pend_Y[1] = '8 -120 128';
@@ -900,7 +900,7 @@ void ad_pendulum_setuparray ()
 	// while (ad_loopc < ad_PEND_ANIMGROUP) {
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(ad_loopc < G->IID_HORN_OF_CONJURING_)) break;
 		// ad_tbuffer = ad_pend_short[ad_loopc];  // Read vector offset
 		ad_tbuffer = (qc::ArrayGet_ad_pend_short((ad_loopc * 3.0f) / 3.0f), QV(OFS_RETURN));
@@ -945,7 +945,7 @@ void ad_pendulum_setuparray ()
 void ad_trap_pendsize (float ad_frame_seq)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trap_pendsize, 7);
+	const FnFrame frame (fnum::ad_trap_pendsize);
 	const Ent self = game::self ();
 	float t0;
 	// self.cnt = ad_frame_seq * 2;
@@ -1004,7 +1004,7 @@ void ad_trap_pendsize (float ad_frame_seq)
 void ad_pend_idle1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pend_idle1, 2);
+	const FnFrame frame (fnum::ad_pend_idle1);
 	// void() ad_pend_idle1 =[ $pend_frame1, ad_pend_idle1 ] {};
 	QCPP_STATE(0.0f, G->ad_pend_idle1);
 }
@@ -1013,7 +1013,7 @@ void ad_pend_idle1 ()
 void ad_pend_idle21 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pend_idle21, 2);
+	const FnFrame frame (fnum::ad_pend_idle21);
 	// void() ad_pend_idle21 =[ $pend_frame13, ad_pend_idle21 ] {};
 	QCPP_STATE(12.0f, G->ad_pend_idle21);
 }
@@ -1022,7 +1022,7 @@ void ad_pend_idle21 ()
 void ad_pend_swing1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pend_swing1, 5);
+	const FnFrame frame (fnum::ad_pend_swing1);
 	const Ent self = game::self ();
 	float t0;
 	int t1;
@@ -1071,7 +1071,7 @@ void ad_pend_swing1 ()
 void ad_pend_swing2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pend_swing2, 3);
+	const FnFrame frame (fnum::ad_pend_swing2);
 	// void() ad_pend_swing2 =[ $pend_frame2, ad_pend_swing3 ] { ad_trap_pendsize(1);};
 	QCPP_STATE(1.0f, G->ad_pend_swing3);
 	F(OFS_PARM0) = 1.0f;
@@ -1082,7 +1082,7 @@ void ad_pend_swing2 ()
 void ad_pend_swing3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pend_swing3, 3);
+	const FnFrame frame (fnum::ad_pend_swing3);
 	// void() ad_pend_swing3 =[ $pend_frame3, ad_pend_swing4 ] { ad_trap_pendsize(2);};
 	QCPP_STATE(2.0f, G->ad_pend_swing4);
 	F(OFS_PARM0) = 2.0f;
@@ -1093,7 +1093,7 @@ void ad_pend_swing3 ()
 void ad_pend_swing4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pend_swing4, 3);
+	const FnFrame frame (fnum::ad_pend_swing4);
 	const Ent self = game::self ();
 	// void() ad_pend_swing4 =[ $pend_frame4, ad_pend_swing5 ] { ad_trap_pendsize(3);
 	QCPP_STATE(3.0f, G->ad_pend_swing5);
@@ -1112,7 +1112,7 @@ void ad_pend_swing4 ()
 void ad_pend_swing5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pend_swing5, 3);
+	const FnFrame frame (fnum::ad_pend_swing5);
 	// void() ad_pend_swing5 =[ $pend_frame5,  ad_pend_swing6 ] {ad_trap_pendsize(4);};
 	QCPP_STATE(4.0f, G->ad_pend_swing6);
 	F(OFS_PARM0) = 4.0f;
@@ -1123,7 +1123,7 @@ void ad_pend_swing5 ()
 void ad_pend_swing6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pend_swing6, 3);
+	const FnFrame frame (fnum::ad_pend_swing6);
 	// void() ad_pend_swing6 =[ $pend_frame6,  ad_pend_swing7 ] {ad_trap_pendsize(5);};
 	QCPP_STATE(5.0f, G->ad_pend_swing7);
 	F(OFS_PARM0) = 5.0f;
@@ -1134,7 +1134,7 @@ void ad_pend_swing6 ()
 void ad_pend_swing7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pend_swing7, 3);
+	const FnFrame frame (fnum::ad_pend_swing7);
 	// void() ad_pend_swing7 =[ $pend_frame7,  ad_pend_swing8 ] {ad_trap_pendsize(6);};
 	QCPP_STATE(6.0f, G->ad_pend_swing8);
 	F(OFS_PARM0) = 6.0f;
@@ -1145,7 +1145,7 @@ void ad_pend_swing7 ()
 void ad_pend_swing8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pend_swing8, 3);
+	const FnFrame frame (fnum::ad_pend_swing8);
 	// void() ad_pend_swing8 =[ $pend_frame8,  ad_pend_swing9 ] {ad_trap_pendsize(7);};
 	QCPP_STATE(7.0f, G->ad_pend_swing9);
 	F(OFS_PARM0) = 7.0f;
@@ -1156,7 +1156,7 @@ void ad_pend_swing8 ()
 void ad_pend_swing9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pend_swing9, 3);
+	const FnFrame frame (fnum::ad_pend_swing9);
 	// void() ad_pend_swing9 =[ $pend_frame9,  ad_pend_swing10 ] {ad_trap_pendsize(8);};
 	QCPP_STATE(8.0f, G->ad_pend_swing10);
 	F(OFS_PARM0) = 8.0f;
@@ -1167,7 +1167,7 @@ void ad_pend_swing9 ()
 void ad_pend_swing10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pend_swing10, 3);
+	const FnFrame frame (fnum::ad_pend_swing10);
 	// void() ad_pend_swing10 =[ $pend_frame10, ad_pend_swing11 ] {ad_trap_pendsize(9);};
 	QCPP_STATE(9.0f, G->ad_pend_swing11);
 	F(OFS_PARM0) = 9.0f;
@@ -1178,7 +1178,7 @@ void ad_pend_swing10 ()
 void ad_pend_swing11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pend_swing11, 3);
+	const FnFrame frame (fnum::ad_pend_swing11);
 	// void() ad_pend_swing11 =[ $pend_frame11, ad_pend_swing12 ] {ad_trap_pendsize(10);};
 	QCPP_STATE(10.0f, G->ad_pend_swing12);
 	F(OFS_PARM0) = 10.0f;
@@ -1189,7 +1189,7 @@ void ad_pend_swing11 ()
 void ad_pend_swing12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pend_swing12, 3);
+	const FnFrame frame (fnum::ad_pend_swing12);
 	// void() ad_pend_swing12 =[ $pend_frame12, ad_pend_swing13 ] {ad_trap_pendsize(11);};
 	QCPP_STATE(11.0f, G->ad_pend_swing13);
 	F(OFS_PARM0) = 11.0f;
@@ -1200,7 +1200,7 @@ void ad_pend_swing12 ()
 void ad_pend_swing13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pend_swing13, 3);
+	const FnFrame frame (fnum::ad_pend_swing13);
 	// void() ad_pend_swing13 =[ $pend_frame13, ad_pend_swing21 ] {ad_trap_pendsize(12);};
 	QCPP_STATE(12.0f, G->ad_pend_swing21);
 	F(OFS_PARM0) = 12.0f;
@@ -1211,7 +1211,7 @@ void ad_pend_swing13 ()
 void ad_pend_swing21 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pend_swing21, 5);
+	const FnFrame frame (fnum::ad_pend_swing21);
 	const Ent self = game::self ();
 	float t0;
 	int t1;
@@ -1260,7 +1260,7 @@ void ad_pend_swing21 ()
 void ad_pend_swing22 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pend_swing22, 3);
+	const FnFrame frame (fnum::ad_pend_swing22);
 	// void() ad_pend_swing22 =[ $pend_frame12, ad_pend_swing23 ] {ad_trap_pendsize(11);};
 	QCPP_STATE(11.0f, G->ad_pend_swing23);
 	F(OFS_PARM0) = 11.0f;
@@ -1271,7 +1271,7 @@ void ad_pend_swing22 ()
 void ad_pend_swing23 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pend_swing23, 3);
+	const FnFrame frame (fnum::ad_pend_swing23);
 	// void() ad_pend_swing23 =[ $pend_frame11, ad_pend_swing24 ] {ad_trap_pendsize(10);};
 	QCPP_STATE(10.0f, G->ad_pend_swing24);
 	F(OFS_PARM0) = 10.0f;
@@ -1282,7 +1282,7 @@ void ad_pend_swing23 ()
 void ad_pend_swing24 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pend_swing24, 3);
+	const FnFrame frame (fnum::ad_pend_swing24);
 	const Ent self = game::self ();
 	// void() ad_pend_swing24 =[ $pend_frame10, ad_pend_swing25 ] {ad_trap_pendsize(9);
 	QCPP_STATE(9.0f, G->ad_pend_swing25);
@@ -1301,7 +1301,7 @@ void ad_pend_swing24 ()
 void ad_pend_swing25 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pend_swing25, 3);
+	const FnFrame frame (fnum::ad_pend_swing25);
 	// void() ad_pend_swing25 =[ $pend_frame9, ad_pend_swing26 ] {ad_trap_pendsize(8);};
 	QCPP_STATE(8.0f, G->ad_pend_swing26);
 	F(OFS_PARM0) = 8.0f;
@@ -1312,7 +1312,7 @@ void ad_pend_swing25 ()
 void ad_pend_swing26 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pend_swing26, 3);
+	const FnFrame frame (fnum::ad_pend_swing26);
 	// void() ad_pend_swing26 =[ $pend_frame8, ad_pend_swing27 ] {ad_trap_pendsize(7);};
 	QCPP_STATE(7.0f, G->ad_pend_swing27);
 	F(OFS_PARM0) = 7.0f;
@@ -1323,7 +1323,7 @@ void ad_pend_swing26 ()
 void ad_pend_swing27 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pend_swing27, 3);
+	const FnFrame frame (fnum::ad_pend_swing27);
 	// void() ad_pend_swing27 =[ $pend_frame7, ad_pend_swing28 ] {ad_trap_pendsize(6);};
 	QCPP_STATE(6.0f, G->ad_pend_swing28);
 	F(OFS_PARM0) = 6.0f;
@@ -1334,7 +1334,7 @@ void ad_pend_swing27 ()
 void ad_pend_swing28 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pend_swing28, 3);
+	const FnFrame frame (fnum::ad_pend_swing28);
 	// void() ad_pend_swing28 =[ $pend_frame6, ad_pend_swing29 ] {ad_trap_pendsize(5);};
 	QCPP_STATE(5.0f, G->ad_pend_swing29);
 	F(OFS_PARM0) = 5.0f;
@@ -1345,7 +1345,7 @@ void ad_pend_swing28 ()
 void ad_pend_swing29 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pend_swing29, 3);
+	const FnFrame frame (fnum::ad_pend_swing29);
 	// void() ad_pend_swing29 =[ $pend_frame5, ad_pend_swing30 ] {ad_trap_pendsize(4);};
 	QCPP_STATE(4.0f, G->ad_pend_swing30);
 	F(OFS_PARM0) = 4.0f;
@@ -1356,7 +1356,7 @@ void ad_pend_swing29 ()
 void ad_pend_swing30 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pend_swing30, 3);
+	const FnFrame frame (fnum::ad_pend_swing30);
 	// void() ad_pend_swing30 =[ $pend_frame4, ad_pend_swing31 ] {ad_trap_pendsize(3);};
 	QCPP_STATE(3.0f, G->ad_pend_swing31);
 	F(OFS_PARM0) = 3.0f;
@@ -1367,7 +1367,7 @@ void ad_pend_swing30 ()
 void ad_pend_swing31 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pend_swing31, 3);
+	const FnFrame frame (fnum::ad_pend_swing31);
 	// void() ad_pend_swing31 =[ $pend_frame3, ad_pend_swing32 ] {ad_trap_pendsize(2);};
 	QCPP_STATE(2.0f, G->ad_pend_swing32);
 	F(OFS_PARM0) = 2.0f;
@@ -1378,7 +1378,7 @@ void ad_pend_swing31 ()
 void ad_pend_swing32 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pend_swing32, 3);
+	const FnFrame frame (fnum::ad_pend_swing32);
 	// void() ad_pend_swing32 =[ $pend_frame2, ad_pend_swing33 ] {ad_trap_pendsize(1);};
 	QCPP_STATE(1.0f, G->ad_pend_swing33);
 	F(OFS_PARM0) = 1.0f;
@@ -1389,7 +1389,7 @@ void ad_pend_swing32 ()
 void ad_pend_swing33 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pend_swing33, 3);
+	const FnFrame frame (fnum::ad_pend_swing33);
 	// void() ad_pend_swing33 =[ $pend_frame1, ad_pend_swing1 ] {ad_trap_pendsize(0);};
 	QCPP_STATE(0.0f, G->ad_pend_swing1);
 	F(OFS_PARM0) = 0.0f;
@@ -1400,7 +1400,7 @@ void ad_pend_swing33 ()
 void ad_trap_pendulum_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trap_pendulum_touch, 4);
+	const FnFrame frame (fnum::ad_trap_pendulum_touch);
 	float t0;
 	// if (self.ad_estate & ad_ESTATE_OFF) return;
 	if ((float)((int)E(G->self)->ad_estate & (int)G->VR_ATT_DAGGER_) != 0.0f)
@@ -1470,7 +1470,7 @@ void ad_trap_pendulum_touch ()
 void ad_trap_pendulum_fire ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trap_pendulum_fire, 5);
+	const FnFrame frame (fnum::ad_trap_pendulum_fire);
 	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	int t0;
@@ -1507,7 +1507,7 @@ void ad_trap_pendulum_fire ()
 void ad_trap_pendulum_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trap_pendulum_use, 4);
+	const FnFrame frame (fnum::ad_trap_pendulum_use);
 	// if (self.spawnflags & ad_ENT_STARTOFF) {
 	if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
 	{
@@ -1542,7 +1542,7 @@ void ad_trap_pendulum_use ()
 void ad_trap_pendulum_on ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trap_pendulum_on, 9);
+	const FnFrame frame (fnum::ad_trap_pendulum_on);
 	const Ent self = game::self ();
 	// self.ad_estate = ad_ESTATE_ON;
 	self.set (&qfields::ad_estate, G->TRUE_);
@@ -1563,7 +1563,7 @@ void ad_trap_pendulum_on ()
 void ad_trap_pendulum_off ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trap_pendulum_off, 9);
+	const FnFrame frame (fnum::ad_trap_pendulum_off);
 	const Ent self = game::self ();
 	// self.ad_estate = ad_ESTATE_OFF;
 	self.set (&qfields::ad_estate, G->VR_ATT_DAGGER_);
@@ -1586,7 +1586,7 @@ void ad_trap_pendulum_off ()
 void ad_trap_pendulum_disable ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trap_pendulum_disable, 3);
+	const FnFrame frame (fnum::ad_trap_pendulum_disable);
 	const Ent self = game::self ();
 	// self.state = ad_STATE_OFF;
 	self.set (&qfields::state, G->VR_ATT_DAGGER_);
@@ -1597,7 +1597,7 @@ void ad_trap_pendulum_disable ()
 void ad_trap_pendlong ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trap_pendlong, 4);
+	const FnFrame frame (fnum::ad_trap_pendlong);
 	// if (self.spawnflags & ad_PEND_SHORT) self.mdl = "progs/trap_pendshort.mdl";
 	if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
 	{
@@ -1705,7 +1705,7 @@ void ad_trap_pendlong ()
 void ad_trap_pendlongx ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trap_pendlongx, 5);
+	const FnFrame frame (fnum::ad_trap_pendlongx);
 	// self.spawnflags = self.spawnflags | ad_PEND_XSWING;
 	game::self ().set (&qfields::spawnflags, (float)((int)E(G->self)->spawnflags | (int)G->FL_MONSTER_));
 	// ad_trap_pendlong();
@@ -1717,7 +1717,7 @@ void ad_trap_pendlongx ()
 void ad_trap_pendshort ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trap_pendshort, 5);
+	const FnFrame frame (fnum::ad_trap_pendshort);
 	// self.spawnflags = self.spawnflags | ad_PEND_SHORT;
 	game::self ().set (&qfields::spawnflags, (float)((int)E(G->self)->spawnflags | (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_));
 	// ad_trap_pendlong();
@@ -1729,7 +1729,7 @@ void ad_trap_pendshort ()
 void ad_trap_pendshortx ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trap_pendshortx, 9);
+	const FnFrame frame (fnum::ad_trap_pendshortx);
 	// self.spawnflags = self.spawnflags | ad_PEND_SHORT;
 	game::self ().set (&qfields::spawnflags, (float)((int)E(G->self)->spawnflags | (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_));
 	// self.spawnflags = self.spawnflags | ad_PEND_XSWING;

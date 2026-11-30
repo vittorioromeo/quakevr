@@ -55,7 +55,7 @@ namespace qc
 int VR_Attr_Name (float bit)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Attr_Name, 2);
+	const FnFrame frame (fnum::VR_Attr_Name);
 	// if(bit == VR_ATTR_INFECTED) { return "infected"; }
 	if (bit == G->TRUE_)
 	{
@@ -74,7 +74,7 @@ int VR_Attr_Name (float bit)
 float VR_Attr_StatOf (float bit, float stat)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Attr_StatOf, 2);
+	const FnFrame frame (fnum::VR_Attr_StatOf);
 	// if(bit != VR_ATTR_ELITE)
 	if (bit != G->VR_ATT_DAGGER_)
 	{
@@ -172,7 +172,7 @@ float VR_Attr_StatOf (float bit, float stat)
 float VR_Attrs (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Attrs, 7);
+	const FnFrame frame (fnum::VR_Attrs);
 	float a, ternary;
 	// float a = e.vr_attrs - (e.vr_attrs & VR_ATTR_INFECTED);
 	a = E(e)->vr_attrs - (float)((int)E(e)->vr_attrs & (int)G->TRUE_);
@@ -192,7 +192,7 @@ float VR_Attrs (int e)
 float VR_Attr_Mult (int e, float stat)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Attr_Mult, 2);
+	const FnFrame frame (fnum::VR_Attr_Mult);
 	float a, m, bit;
 	// float a = VR_Attrs(e);
 	a = qc::VR_Attrs(e);
@@ -208,7 +208,7 @@ float VR_Attr_Mult (int e, float stat)
 	bit = 1.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(bit <= G->VR_ATT_DAGGER_)) break;
 		// if(a & bit)
 		if ((float)((int)a & (int)bit) != 0.0f)
@@ -227,7 +227,7 @@ float VR_Attr_Mult (int e, float stat)
 float VR_Attr_ShrugsPain (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Attr_ShrugsPain, 3);
+	const FnFrame frame (fnum::VR_Attr_ShrugsPain);
 	float t1 = F(86981); // (read before written on a path: the VM's slot)
 	float m, t0;
 	// float m = VR_Attr_Mult(e, VR_ATTR_ST_PAIN);
@@ -245,7 +245,7 @@ float VR_Attr_ShrugsPain (int e)
 void VR_Attr_Look (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Attr_Look, 10);
+	const FnFrame frame (fnum::VR_Attr_Look);
 	float look, ternary, t0, t1;
 	// float look = e.vr_hum_look - (e.vr_hum_look & VR_HUM_LOOK_ELITE);
 	look = E(e)->vr_hum_look - (float)((int)E(e)->vr_hum_look & (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_);
@@ -288,7 +288,7 @@ void VR_Attr_Look (int e)
 void VR_Attr_Gain (int e, float bit, float on)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Attr_Gain, 2);
+	const FnFrame frame (fnum::VR_Attr_Gain);
 	float h, t, ternary;
 	// if(bit != VR_ATTR_ELITE)
 	if (bit != G->VR_ATT_DAGGER_)
@@ -341,7 +341,7 @@ void VR_Attr_Gain (int e, float bit, float on)
 void VR_Attr_Set (int e, float bit, float on)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Attr_Set, 2);
+	const FnFrame frame (fnum::VR_Attr_Set);
 	float had, t0;
 	// if(bit == VR_ATTR_INFECTED)
 	if (bit == G->TRUE_)
@@ -397,7 +397,7 @@ void VR_Attr_Set (int e, float bit, float on)
 float VR_Elite_Rolls (int e, float chance)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Elite_Rolls, 2);
+	const FnFrame frame (fnum::VR_Elite_Rolls);
 	float t0, t1;
 	// if(!cvar_hget(cvarh_vr_elite_spawn) || skill < 2 || vr_agr_hold > 0 || vr_ar_hold_roll || !e.vr_ag || deathmatch ||
 	t0 = !qbi::cvar_hget(G->cvarh_vr_elite_spawn);
@@ -428,7 +428,7 @@ float VR_Elite_Rolls (int e, float chance)
 void VR_Attr_Spawned (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Attr_Spawned, 4);
+	const FnFrame frame (fnum::VR_Attr_Spawned);
 	float keyed, bit;
 	int t0;
 	// float keyed = e.vr_attrs; // (a map's "vr_attrs" key: taken up as given now, with its gains)
@@ -439,7 +439,7 @@ void VR_Attr_Spawned (int e)
 	bit = 1.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(bit <= G->VR_ATT_DAGGER_)) break;
 		// if(keyed & bit)
 		if ((float)((int)keyed & (int)bit) != 0.0f)
@@ -480,7 +480,7 @@ void VR_Attr_Spawned (int e)
 void VR_Attr_Toolgun (int e, float xElite)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Attr_Toolgun, 5);
+	const FnFrame frame (fnum::VR_Attr_Toolgun);
 	// VR_Attr_Set(e, VR_ATTR_ELITE, xElite != 0);
 	qc::VR_Attr_Set(e, G->VR_ATT_DAGGER_, float(xElite != 0.0f));
 	// };
@@ -489,7 +489,7 @@ void VR_Attr_Toolgun (int e, float xElite)
 // vr_attrs.qc:195
 float VR_Attr_UiCount ()
 {
-	const FnFrame frame (fnum::VR_Attr_UiCount, 1);
+	const FnFrame frame (fnum::VR_Attr_UiCount);
 	// float() VR_Attr_UiCount = { return 2; };
 	return 2.0f;
 }
@@ -498,7 +498,7 @@ float VR_Attr_UiCount ()
 int VR_Attr_UiName (float i)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Attr_UiName, 2);
+	const FnFrame frame (fnum::VR_Attr_UiName);
 	// string(float i) VR_Attr_UiName = { return VR_Attr_Name(pow(2, max(0, floor(i)))); };
 	F(OFS_RETURN) = qbi::floor(i);
 	F(OFS_RETURN) = qbi::max_(0.0f, F(OFS_RETURN));
@@ -509,7 +509,7 @@ int VR_Attr_UiName (float i)
 void VR_Attr_Cmd (float bit, float on, int m)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Attr_Cmd, 1);
+	const FnFrame frame (fnum::VR_Attr_Cmd);
 	float t1 = F(86981); // (read before written on a path: the VM's slot)
 	float best, t0;
 	int p, e, ternary;
@@ -524,7 +524,7 @@ void VR_Attr_Cmd (float bit, float on, int m)
 		e = QBUILTINI(qb::nextent, G->world);
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!e) break;
 			// if((e.flags & FL_MONSTER) && e.health > 0 && p && vlen(e.origin - p.origin) < best)
 			t0 = (float)((int)E(e)->flags & (int)G->FL_MONSTER_);

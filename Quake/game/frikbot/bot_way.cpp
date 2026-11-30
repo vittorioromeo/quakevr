@@ -66,7 +66,7 @@ namespace qc
 float CheckLinked (int e1, int e2)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::CheckLinked, 6);
+	const FnFrame frame (fnum::CheckLinked);
 	float t0;
 	// if((e1 == e2) || (e2 == world) || (e1 == world))
 	t0 = (e1 == e2) || (e2 == G->world.ofs ());
@@ -131,7 +131,7 @@ float CheckLinked (int e1, int e2)
 float LinkWays (int e1, int e2)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::LinkWays, 6);
+	const FnFrame frame (fnum::LinkWays);
 	float t0;
 	// if((e1 == e2) || (e2 == world) || (e1 == world))
 	t0 = (e1 == e2) || (e2 == G->world.ofs ());
@@ -187,7 +187,7 @@ float LinkWays (int e1, int e2)
 float TeleLinkWays (int e1, int e2)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::TeleLinkWays, 6);
+	const FnFrame frame (fnum::TeleLinkWays);
 	float t0;
 	// if((e1 == e2) || (e2 == world) || (e1 == world))
 	t0 = (e1 == e2) || (e2 == G->world.ofs ());
@@ -251,7 +251,7 @@ float TeleLinkWays (int e1, int e2)
 void UnlinkWays (int e1, int e2)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::UnlinkWays, 6);
+	const FnFrame frame (fnum::UnlinkWays);
 	float t0;
 	// if((e1 == e2) || (e2 == world) || (e1 == world))
 	t0 = (e1 == e2) || (e2 == G->world.ofs ());
@@ -310,7 +310,7 @@ void UnlinkWays (int e1, int e2)
 int FindWayPoint (int start)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::FindWayPoint, 2);
+	const FnFrame frame (fnum::FindWayPoint);
 	const Ent self = game::self ();
 	[[maybe_unused]] float iterations;
 	float dst, tdst, t0;
@@ -340,7 +340,7 @@ int FindWayPoint (int start)
 	t = G->way_head.ofs ();
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!t) break;
 		// if(dst < 20)
 		if (dst < 20.0f)
@@ -378,7 +378,7 @@ int FindWayPoint (int start)
 int make_waypoint (glm::vec3 org)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::make_waypoint, 1);
+	const FnFrame frame (fnum::make_waypoint);
 	int point;
 	// point = spawn();
 	point = QBUILTINI(qb::spawn);
@@ -430,7 +430,7 @@ int make_waypoint (glm::vec3 org)
 void DynamicWaypoint ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DynamicWaypoint, 8);
+	const FnFrame frame (fnum::DynamicWaypoint);
 	const Ent self = game::self ();
 	float dist, dynlink, dynpoint, editor, t0, t1;
 	int t;
@@ -810,14 +810,14 @@ void DynamicWaypoint ()
 void ClearAllWays ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ClearAllWays, 1);
+	const FnFrame frame (fnum::ClearAllWays);
 	int t, n;
 	// t = way_head;
 	t = G->way_head.ofs ();
 	// while(t)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!t) break;
 		// n = t._next;
 		n = E(t)->_next.ofs ();
@@ -840,7 +840,7 @@ void ClearAllWays ()
 int WaypointForNum (float num)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::WaypointForNum, 1);
+	const FnFrame frame (fnum::WaypointForNum);
 	int t;
 	// if(!num)
 	if (!QI(num))
@@ -853,7 +853,7 @@ int WaypointForNum (float num)
 	// while (t)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!t) break;
 		// if(t.count == num)
 		if (E(t)->count == num)
@@ -873,7 +873,7 @@ int WaypointForNum (float num)
 void FixThisWaypoint ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::FixThisWaypoint, 4);
+	const FnFrame frame (fnum::FixThisWaypoint);
 	const Ent self = game::self ();
 	int t0;
 	// self.enemy.target1 = WaypointForNum(self.enemy.b_pants);
@@ -911,7 +911,7 @@ void FixThisWaypoint ()
 void FixWaypoints ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::FixWaypoints, 1);
+	const FnFrame frame (fnum::FixWaypoints);
 	// if(!fixer)
 	if (!G->fixer)
 	{
@@ -931,7 +931,7 @@ void FixWaypoints ()
 void delete_waypoint (int what)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::delete_waypoint, 2);
+	const FnFrame frame (fnum::delete_waypoint);
 	const Ent self = game::self ();
 	float t0;
 	int t;
@@ -966,7 +966,7 @@ void delete_waypoint (int what)
 	// while(t)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!t) break;
 		// t.count = waypoints = waypoints + 1;
 		G->waypoints = G->waypoints + 1.0f;
@@ -997,7 +997,7 @@ void delete_waypoint (int what)
 int FindThing (int s)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::FindThing, 6);
+	const FnFrame frame (fnum::FindThing);
 	const Ent self = game::self ();
 	float tdst, dst;
 	int t, best;
@@ -1011,7 +1011,7 @@ int FindThing (int s)
 	// while (t != world)
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(t != G->world.ofs ())) break;
 		// tdst = vlen(((t.absmin + t.absmax) * 0.5) - self.origin);
 		v0 = (E(t)->absmin + E(t)->absmax) * 0.5f;
@@ -1036,7 +1036,7 @@ int FindThing (int s)
 int FindRoute (int lastone)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::FindRoute, 2);
+	const FnFrame frame (fnum::FindRoute);
 	const Ent self = game::self ();
 	float t1 = F(86398); // (read before written on a path: the VM's slot)
 	float dst, tdst, flag;
@@ -1080,7 +1080,7 @@ int FindRoute (int lastone)
 	// while(t)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!t) break;
 		// tdst = vlen(t.origin - self.origin);
 		tdst = qbi::vlen(E(t)->origin - self->origin);
@@ -1109,14 +1109,14 @@ int FindRoute (int lastone)
 void ClearRouteTable ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ClearRouteTable, 1);
+	const FnFrame frame (fnum::ClearRouteTable);
 	int t;
 	// t = way_head;
 	t = G->way_head.ofs ();
 	// while (t)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!t) break;
 		// t. keys = FALSE;
 		Ent (t).set (&qfields::keys, 0.0f);
@@ -1135,7 +1135,7 @@ void ClearRouteTable ()
 void ClearMyRoute ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ClearMyRoute, 2);
+	const FnFrame frame (fnum::ClearMyRoute);
 	const Ent self = game::self ();
 	float flag, t0;
 	int t;
@@ -1146,7 +1146,7 @@ void ClearMyRoute ()
 	// while (t)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!t) break;
 		// t.b_sound = t.b_sound - (t.b_sound & flag);
 		t0 = E(t)->b_sound - (float)((int)E(t)->b_sound & (int)flag);
@@ -1162,7 +1162,7 @@ void ClearMyRoute ()
 void mark_path (int this_)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::mark_path, 1);
+	const FnFrame frame (fnum::mark_path);
 	float flag;
 	int t, oself, t0;
 	// ClearMyRoute();
@@ -1213,7 +1213,7 @@ void mark_path (int this_)
 	// while(t)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!t) break;
 		// if(t.b_sound & flag)
 		if ((float)((int)E(t)->b_sound & (int)flag) != 0.0f)
@@ -1240,7 +1240,7 @@ void mark_path (int this_)
 void FollowLink (int e2, float b_bit)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::FollowLink, 4);
+	const FnFrame frame (fnum::FollowLink);
 	const Ent self = game::self ();
 	float dist, t0;
 	// if(self.b_aiflags & b_bit)
@@ -1299,7 +1299,7 @@ void FollowLink (int e2, float b_bit)
 void WaypointThink ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::WaypointThink, 3);
+	const FnFrame frame (fnum::WaypointThink);
 	int oself;
 	// if(self.items == -1)
 	if (E(G->self)->items == -1.0f)
@@ -1416,7 +1416,7 @@ void WaypointThink ()
 float begin_route ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::begin_route, 2);
+	const FnFrame frame (fnum::begin_route);
 	const Ent self = game::self ();
 	float t0;
 	// if(busy_waypoints > 0)
@@ -1476,7 +1476,7 @@ float begin_route ()
 void bot_get_path (int this_, float direct)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::bot_get_path, 2);
+	const FnFrame frame (fnum::bot_get_path);
 	bool t0;
 	// if(this == world)
 	if (this_ == G->world.ofs ())
@@ -1522,7 +1522,7 @@ void bot_get_path (int this_, float direct)
 void waypoint ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::waypoint, 7);
+	const FnFrame frame (fnum::waypoint);
 	const Ent self = game::self ();
 	// self.solid = SOLID_TRIGGER;
 	self.set (&qfields::solid, G->TRUE_);
@@ -1573,7 +1573,7 @@ void waypoint ()
 void make_way (glm::vec3 org, glm::vec3 bit1, float bit4, float flargs)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::make_way, 3);
+	const FnFrame frame (fnum::make_way);
 	int y;
 	// waypoint_mode = WM_LOADED;
 	G->waypoint_mode = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
@@ -1606,7 +1606,7 @@ void make_way (glm::vec3 org, glm::vec3 bit1, float bit4, float flargs)
 void SpawnTempWaypoint (glm::vec3 org)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::SpawnTempWaypoint, 2);
+	const FnFrame frame (fnum::SpawnTempWaypoint);
 	int tep;
 	// if(!self.temp_way)
 	if (!QCPP_LOAD(G->self, I(23527)))

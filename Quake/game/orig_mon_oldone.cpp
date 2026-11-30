@@ -122,7 +122,7 @@ namespace qc
 void old_idle1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::old_idle1, 2);
+	const FnFrame frame (fnum::old_idle1);
 	// void() old_idle1        =[      $old1,  old_idle2       ] {};
 	QCPP_STATE(0.0f, G->old_idle2);
 }
@@ -131,7 +131,7 @@ void old_idle1 ()
 void old_idle2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::old_idle2, 2);
+	const FnFrame frame (fnum::old_idle2);
 	// void() old_idle2        =[      $old2,  old_idle3       ] {};
 	QCPP_STATE(1.0f, G->old_idle3);
 }
@@ -140,7 +140,7 @@ void old_idle2 ()
 void old_idle3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::old_idle3, 2);
+	const FnFrame frame (fnum::old_idle3);
 	// void() old_idle3        =[      $old3,  old_idle4       ] {};
 	QCPP_STATE(2.0f, G->old_idle4);
 }
@@ -149,7 +149,7 @@ void old_idle3 ()
 void old_idle4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::old_idle4, 2);
+	const FnFrame frame (fnum::old_idle4);
 	// void() old_idle4        =[      $old4,  old_idle5       ] {};
 	QCPP_STATE(3.0f, G->old_idle5);
 }
@@ -158,7 +158,7 @@ void old_idle4 ()
 void old_idle5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::old_idle5, 2);
+	const FnFrame frame (fnum::old_idle5);
 	// void() old_idle5        =[      $old5,  old_idle6       ] {};
 	QCPP_STATE(4.0f, G->old_idle6);
 }
@@ -167,7 +167,7 @@ void old_idle5 ()
 void old_idle6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::old_idle6, 2);
+	const FnFrame frame (fnum::old_idle6);
 	// void() old_idle6        =[      $old6,  old_idle7       ] {};
 	QCPP_STATE(5.0f, G->old_idle7);
 }
@@ -176,7 +176,7 @@ void old_idle6 ()
 void old_idle7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::old_idle7, 2);
+	const FnFrame frame (fnum::old_idle7);
 	// void() old_idle7        =[      $old7,  old_idle8       ] {};
 	QCPP_STATE(6.0f, G->old_idle8);
 }
@@ -185,7 +185,7 @@ void old_idle7 ()
 void old_idle8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::old_idle8, 2);
+	const FnFrame frame (fnum::old_idle8);
 	// void() old_idle8        =[      $old8,  old_idle9       ] {};
 	QCPP_STATE(7.0f, G->old_idle9);
 }
@@ -194,7 +194,7 @@ void old_idle8 ()
 void old_idle9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::old_idle9, 2);
+	const FnFrame frame (fnum::old_idle9);
 	// void() old_idle9        =[      $old9,  old_idle10      ] {};
 	QCPP_STATE(8.0f, G->old_idle10);
 }
@@ -203,7 +203,7 @@ void old_idle9 ()
 void old_idle10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::old_idle10, 2);
+	const FnFrame frame (fnum::old_idle10);
 	// void() old_idle10       =[      $old10, old_idle11      ] {};
 	QCPP_STATE(9.0f, G->old_idle11);
 }
@@ -212,7 +212,7 @@ void old_idle10 ()
 void old_idle11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::old_idle11, 2);
+	const FnFrame frame (fnum::old_idle11);
 	// void() old_idle11       =[      $old11, old_idle12      ] {};
 	QCPP_STATE(10.0f, G->old_idle12);
 }
@@ -221,7 +221,7 @@ void old_idle11 ()
 void old_idle12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::old_idle12, 2);
+	const FnFrame frame (fnum::old_idle12);
 	// void() old_idle12       =[      $old12, old_idle13      ] {};
 	QCPP_STATE(11.0f, G->old_idle13);
 }
@@ -230,7 +230,7 @@ void old_idle12 ()
 void old_idle13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::old_idle13, 2);
+	const FnFrame frame (fnum::old_idle13);
 	// void() old_idle13       =[      $old13, old_idle14      ] {};
 	QCPP_STATE(12.0f, G->old_idle14);
 }
@@ -239,7 +239,7 @@ void old_idle13 ()
 void old_idle14 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::old_idle14, 2);
+	const FnFrame frame (fnum::old_idle14);
 	// void() old_idle14       =[      $old14, old_idle15      ] {};
 	QCPP_STATE(13.0f, G->old_idle15);
 }
@@ -248,7 +248,7 @@ void old_idle14 ()
 void old_idle15 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::old_idle15, 2);
+	const FnFrame frame (fnum::old_idle15);
 	// void() old_idle15       =[      $old15, old_idle16      ] {};
 	QCPP_STATE(14.0f, G->old_idle16);
 }
@@ -257,7 +257,7 @@ void old_idle15 ()
 void old_idle16 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::old_idle16, 2);
+	const FnFrame frame (fnum::old_idle16);
 	// void() old_idle16       =[      $old16, old_idle17      ] {};
 	QCPP_STATE(15.0f, G->old_idle17);
 }
@@ -266,7 +266,7 @@ void old_idle16 ()
 void old_idle17 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::old_idle17, 2);
+	const FnFrame frame (fnum::old_idle17);
 	// void() old_idle17       =[      $old17, old_idle18      ] {};
 	QCPP_STATE(16.0f, G->old_idle18);
 }
@@ -275,7 +275,7 @@ void old_idle17 ()
 void old_idle18 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::old_idle18, 2);
+	const FnFrame frame (fnum::old_idle18);
 	// void() old_idle18       =[      $old18, old_idle19      ] {};
 	QCPP_STATE(17.0f, G->old_idle19);
 }
@@ -284,7 +284,7 @@ void old_idle18 ()
 void old_idle19 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::old_idle19, 2);
+	const FnFrame frame (fnum::old_idle19);
 	// void() old_idle19       =[      $old19, old_idle20      ] {};
 	QCPP_STATE(18.0f, G->old_idle20);
 }
@@ -293,7 +293,7 @@ void old_idle19 ()
 void old_idle20 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::old_idle20, 2);
+	const FnFrame frame (fnum::old_idle20);
 	// void() old_idle20       =[      $old20, old_idle21      ] {};
 	QCPP_STATE(19.0f, G->old_idle21);
 }
@@ -302,7 +302,7 @@ void old_idle20 ()
 void old_idle21 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::old_idle21, 2);
+	const FnFrame frame (fnum::old_idle21);
 	// void() old_idle21       =[      $old21, old_idle22      ] {};
 	QCPP_STATE(20.0f, G->old_idle22);
 }
@@ -311,7 +311,7 @@ void old_idle21 ()
 void old_idle22 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::old_idle22, 2);
+	const FnFrame frame (fnum::old_idle22);
 	// void() old_idle22       =[      $old22, old_idle23      ] {};
 	QCPP_STATE(21.0f, G->old_idle23);
 }
@@ -320,7 +320,7 @@ void old_idle22 ()
 void old_idle23 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::old_idle23, 2);
+	const FnFrame frame (fnum::old_idle23);
 	// void() old_idle23       =[      $old23, old_idle24      ] {};
 	QCPP_STATE(22.0f, G->old_idle24);
 }
@@ -329,7 +329,7 @@ void old_idle23 ()
 void old_idle24 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::old_idle24, 2);
+	const FnFrame frame (fnum::old_idle24);
 	// void() old_idle24       =[      $old24, old_idle25      ] {};
 	QCPP_STATE(23.0f, G->old_idle25);
 }
@@ -338,7 +338,7 @@ void old_idle24 ()
 void old_idle25 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::old_idle25, 2);
+	const FnFrame frame (fnum::old_idle25);
 	// void() old_idle25       =[      $old25, old_idle26      ] {};
 	QCPP_STATE(24.0f, G->old_idle26);
 }
@@ -347,7 +347,7 @@ void old_idle25 ()
 void old_idle26 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::old_idle26, 2);
+	const FnFrame frame (fnum::old_idle26);
 	// void() old_idle26       =[      $old26, old_idle27      ] {};
 	QCPP_STATE(25.0f, G->old_idle27);
 }
@@ -356,7 +356,7 @@ void old_idle26 ()
 void old_idle27 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::old_idle27, 2);
+	const FnFrame frame (fnum::old_idle27);
 	// void() old_idle27       =[      $old27, old_idle28      ] {};
 	QCPP_STATE(26.0f, G->old_idle28);
 }
@@ -365,7 +365,7 @@ void old_idle27 ()
 void old_idle28 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::old_idle28, 2);
+	const FnFrame frame (fnum::old_idle28);
 	// void() old_idle28       =[      $old28, old_idle29      ] {};
 	QCPP_STATE(27.0f, G->old_idle29);
 }
@@ -374,7 +374,7 @@ void old_idle28 ()
 void old_idle29 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::old_idle29, 2);
+	const FnFrame frame (fnum::old_idle29);
 	// void() old_idle29       =[      $old29, old_idle30      ] {};
 	QCPP_STATE(28.0f, G->old_idle30);
 }
@@ -383,7 +383,7 @@ void old_idle29 ()
 void old_idle30 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::old_idle30, 2);
+	const FnFrame frame (fnum::old_idle30);
 	// void() old_idle30       =[      $old30, old_idle31      ] {};
 	QCPP_STATE(29.0f, G->old_idle31);
 }
@@ -392,7 +392,7 @@ void old_idle30 ()
 void old_idle31 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::old_idle31, 2);
+	const FnFrame frame (fnum::old_idle31);
 	// void() old_idle31       =[      $old31, old_idle32      ] {};
 	QCPP_STATE(30.0f, G->old_idle32);
 }
@@ -401,7 +401,7 @@ void old_idle31 ()
 void old_idle32 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::old_idle32, 2);
+	const FnFrame frame (fnum::old_idle32);
 	// void() old_idle32       =[      $old32, old_idle33      ] {};
 	QCPP_STATE(31.0f, G->old_idle33);
 }
@@ -410,7 +410,7 @@ void old_idle32 ()
 void old_idle33 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::old_idle33, 2);
+	const FnFrame frame (fnum::old_idle33);
 	// void() old_idle33       =[      $old33, old_idle34      ] {};
 	QCPP_STATE(32.0f, G->old_idle34);
 }
@@ -419,7 +419,7 @@ void old_idle33 ()
 void old_idle34 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::old_idle34, 2);
+	const FnFrame frame (fnum::old_idle34);
 	// void() old_idle34       =[      $old34, old_idle35      ] {};
 	QCPP_STATE(33.0f, G->old_idle35);
 }
@@ -428,7 +428,7 @@ void old_idle34 ()
 void old_idle35 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::old_idle35, 2);
+	const FnFrame frame (fnum::old_idle35);
 	// void() old_idle35       =[      $old35, old_idle36      ] {};
 	QCPP_STATE(34.0f, G->old_idle36);
 }
@@ -437,7 +437,7 @@ void old_idle35 ()
 void old_idle36 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::old_idle36, 2);
+	const FnFrame frame (fnum::old_idle36);
 	// void() old_idle36       =[      $old36, old_idle37      ] {};
 	QCPP_STATE(35.0f, G->old_idle37);
 }
@@ -446,7 +446,7 @@ void old_idle36 ()
 void old_idle37 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::old_idle37, 2);
+	const FnFrame frame (fnum::old_idle37);
 	// void() old_idle37       =[      $old37, old_idle38      ] {};
 	QCPP_STATE(36.0f, G->old_idle38);
 }
@@ -455,7 +455,7 @@ void old_idle37 ()
 void old_idle38 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::old_idle38, 2);
+	const FnFrame frame (fnum::old_idle38);
 	// void() old_idle38       =[      $old38, old_idle39      ] {};
 	QCPP_STATE(37.0f, G->old_idle39);
 }
@@ -464,7 +464,7 @@ void old_idle38 ()
 void old_idle39 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::old_idle39, 2);
+	const FnFrame frame (fnum::old_idle39);
 	// void() old_idle39       =[      $old39, old_idle40      ] {};
 	QCPP_STATE(38.0f, G->old_idle40);
 }
@@ -473,7 +473,7 @@ void old_idle39 ()
 void old_idle40 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::old_idle40, 2);
+	const FnFrame frame (fnum::old_idle40);
 	// void() old_idle40       =[      $old40, old_idle41      ] {};
 	QCPP_STATE(39.0f, G->old_idle41);
 }
@@ -482,7 +482,7 @@ void old_idle40 ()
 void old_idle41 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::old_idle41, 2);
+	const FnFrame frame (fnum::old_idle41);
 	// void() old_idle41       =[      $old41, old_idle42      ] {};
 	QCPP_STATE(40.0f, G->old_idle42);
 }
@@ -491,7 +491,7 @@ void old_idle41 ()
 void old_idle42 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::old_idle42, 2);
+	const FnFrame frame (fnum::old_idle42);
 	// void() old_idle42       =[      $old42, old_idle43      ] {};
 	QCPP_STATE(41.0f, G->old_idle43);
 }
@@ -500,7 +500,7 @@ void old_idle42 ()
 void old_idle43 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::old_idle43, 2);
+	const FnFrame frame (fnum::old_idle43);
 	// void() old_idle43       =[      $old43, old_idle44      ] {};
 	QCPP_STATE(42.0f, G->old_idle44);
 }
@@ -509,7 +509,7 @@ void old_idle43 ()
 void old_idle44 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::old_idle44, 2);
+	const FnFrame frame (fnum::old_idle44);
 	// void() old_idle44       =[      $old44, old_idle45      ] {};
 	QCPP_STATE(43.0f, G->old_idle45);
 }
@@ -518,7 +518,7 @@ void old_idle44 ()
 void old_idle45 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::old_idle45, 2);
+	const FnFrame frame (fnum::old_idle45);
 	// void() old_idle45       =[      $old45, old_idle46      ] {};
 	QCPP_STATE(44.0f, G->old_idle46);
 }
@@ -527,7 +527,7 @@ void old_idle45 ()
 void old_idle46 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::old_idle46, 2);
+	const FnFrame frame (fnum::old_idle46);
 	// void() old_idle46       =[      $old46, old_idle1       ] {};
 	QCPP_STATE(45.0f, G->old_idle1);
 }
@@ -536,7 +536,7 @@ void old_idle46 ()
 void old_thrash1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::old_thrash1, 4);
+	const FnFrame frame (fnum::old_thrash1);
 	// void() old_thrash1        =[ $shake1,  old_thrash2       ] {lightstyle(0, "m");};
 	QCPP_STATE(46.0f, G->old_thrash2);
 	F(OFS_PARM0) = 0.0f;
@@ -548,7 +548,7 @@ void old_thrash1 ()
 void old_thrash2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::old_thrash2, 4);
+	const FnFrame frame (fnum::old_thrash2);
 	// void() old_thrash2        =[      $shake2,  old_thrash3       ] {lightstyle(0, "k");};
 	QCPP_STATE(47.0f, G->old_thrash3);
 	F(OFS_PARM0) = 0.0f;
@@ -560,7 +560,7 @@ void old_thrash2 ()
 void old_thrash3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::old_thrash3, 4);
+	const FnFrame frame (fnum::old_thrash3);
 	// void() old_thrash3        =[      $shake3,  old_thrash4       ] {lightstyle(0, "k");};
 	QCPP_STATE(48.0f, G->old_thrash4);
 	F(OFS_PARM0) = 0.0f;
@@ -572,7 +572,7 @@ void old_thrash3 ()
 void old_thrash4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::old_thrash4, 4);
+	const FnFrame frame (fnum::old_thrash4);
 	// void() old_thrash4        =[      $shake4,  old_thrash5       ] {lightstyle(0, "i");};
 	QCPP_STATE(49.0f, G->old_thrash5);
 	F(OFS_PARM0) = 0.0f;
@@ -584,7 +584,7 @@ void old_thrash4 ()
 void old_thrash5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::old_thrash5, 4);
+	const FnFrame frame (fnum::old_thrash5);
 	// void() old_thrash5        =[      $shake5,  old_thrash6       ] {lightstyle(0, "g");};
 	QCPP_STATE(50.0f, G->old_thrash6);
 	F(OFS_PARM0) = 0.0f;
@@ -596,7 +596,7 @@ void old_thrash5 ()
 void old_thrash6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::old_thrash6, 4);
+	const FnFrame frame (fnum::old_thrash6);
 	// void() old_thrash6        =[      $shake6,  old_thrash7       ] {lightstyle(0, "e");};
 	QCPP_STATE(51.0f, G->old_thrash7);
 	F(OFS_PARM0) = 0.0f;
@@ -608,7 +608,7 @@ void old_thrash6 ()
 void old_thrash7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::old_thrash7, 4);
+	const FnFrame frame (fnum::old_thrash7);
 	// void() old_thrash7        =[      $shake7,  old_thrash8       ] {lightstyle(0, "c");};
 	QCPP_STATE(52.0f, G->old_thrash8);
 	F(OFS_PARM0) = 0.0f;
@@ -620,7 +620,7 @@ void old_thrash7 ()
 void old_thrash8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::old_thrash8, 4);
+	const FnFrame frame (fnum::old_thrash8);
 	// void() old_thrash8        =[      $shake8,  old_thrash9       ] {lightstyle(0, "a");};
 	QCPP_STATE(53.0f, G->old_thrash9);
 	F(OFS_PARM0) = 0.0f;
@@ -632,7 +632,7 @@ void old_thrash8 ()
 void old_thrash9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::old_thrash9, 4);
+	const FnFrame frame (fnum::old_thrash9);
 	// void() old_thrash9        =[      $shake9,  old_thrash10      ] {lightstyle(0, "c");};
 	QCPP_STATE(54.0f, G->old_thrash10);
 	F(OFS_PARM0) = 0.0f;
@@ -644,7 +644,7 @@ void old_thrash9 ()
 void old_thrash10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::old_thrash10, 4);
+	const FnFrame frame (fnum::old_thrash10);
 	// void() old_thrash10       =[      $shake10, old_thrash11      ] {lightstyle(0, "e");};
 	QCPP_STATE(55.0f, G->old_thrash11);
 	F(OFS_PARM0) = 0.0f;
@@ -656,7 +656,7 @@ void old_thrash10 ()
 void old_thrash11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::old_thrash11, 4);
+	const FnFrame frame (fnum::old_thrash11);
 	// void() old_thrash11       =[      $shake11, old_thrash12      ] {lightstyle(0, "g");};
 	QCPP_STATE(56.0f, G->old_thrash12);
 	F(OFS_PARM0) = 0.0f;
@@ -668,7 +668,7 @@ void old_thrash11 ()
 void old_thrash12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::old_thrash12, 4);
+	const FnFrame frame (fnum::old_thrash12);
 	// void() old_thrash12       =[      $shake12, old_thrash13      ] {lightstyle(0, "i");};
 	QCPP_STATE(57.0f, G->old_thrash13);
 	F(OFS_PARM0) = 0.0f;
@@ -680,7 +680,7 @@ void old_thrash12 ()
 void old_thrash13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::old_thrash13, 4);
+	const FnFrame frame (fnum::old_thrash13);
 	// void() old_thrash13       =[      $shake13, old_thrash14      ] {lightstyle(0, "k");};
 	QCPP_STATE(58.0f, G->old_thrash14);
 	F(OFS_PARM0) = 0.0f;
@@ -692,7 +692,7 @@ void old_thrash13 ()
 void old_thrash14 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::old_thrash14, 4);
+	const FnFrame frame (fnum::old_thrash14);
 	// void() old_thrash14       =[      $shake14, old_thrash15      ] {lightstyle(0, "m");};
 	QCPP_STATE(59.0f, G->old_thrash15);
 	F(OFS_PARM0) = 0.0f;
@@ -704,7 +704,7 @@ void old_thrash14 ()
 void old_thrash15 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::old_thrash15, 4);
+	const FnFrame frame (fnum::old_thrash15);
 	const Ent self = game::self ();
 	// void() old_thrash15       =[      $shake15, old_thrash16      ] {lightstyle(0, "m");
 	QCPP_STATE(60.0f, G->old_thrash16);
@@ -724,7 +724,7 @@ void old_thrash15 ()
 void old_thrash16 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::old_thrash16, 4);
+	const FnFrame frame (fnum::old_thrash16);
 	// void() old_thrash16       =[      $shake16, old_thrash17      ] {lightstyle(0, "g");};
 	QCPP_STATE(61.0f, G->old_thrash17);
 	F(OFS_PARM0) = 0.0f;
@@ -736,7 +736,7 @@ void old_thrash16 ()
 void old_thrash17 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::old_thrash17, 4);
+	const FnFrame frame (fnum::old_thrash17);
 	// void() old_thrash17       =[      $shake17, old_thrash18      ] {lightstyle(0, "c");};
 	QCPP_STATE(62.0f, G->old_thrash18);
 	F(OFS_PARM0) = 0.0f;
@@ -748,7 +748,7 @@ void old_thrash17 ()
 void old_thrash18 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::old_thrash18, 4);
+	const FnFrame frame (fnum::old_thrash18);
 	// void() old_thrash18       =[      $shake18, old_thrash19      ] {lightstyle(0, "b");};
 	QCPP_STATE(63.0f, G->old_thrash19);
 	F(OFS_PARM0) = 0.0f;
@@ -760,7 +760,7 @@ void old_thrash18 ()
 void old_thrash19 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::old_thrash19, 4);
+	const FnFrame frame (fnum::old_thrash19);
 	// void() old_thrash19       =[      $shake19, old_thrash20      ] {lightstyle(0, "a");};
 	QCPP_STATE(64.0f, G->old_thrash20);
 	F(OFS_PARM0) = 0.0f;
@@ -772,7 +772,7 @@ void old_thrash19 ()
 void old_thrash20 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::old_thrash20, 2);
+	const FnFrame frame (fnum::old_thrash20);
 	// void() old_thrash20       =[      $shake20, old_thrash20      ] {finale_4();};
 	QCPP_STATE(65.0f, G->old_thrash20);
 	QCPP_CALL(360506, 0, qct::finale_4);
@@ -782,7 +782,7 @@ void old_thrash20 ()
 void finale_1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::finale_1, 4);
+	const FnFrame frame (fnum::finale_1);
 	const Ent self = game::self ();
 	int pos, pl, timer;
 	glm::vec3 v0;
@@ -821,7 +821,7 @@ void finale_1 ()
 	// while(pl != world)
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(pl != G->world.ofs ())) break;
 		// pl.view_ofs = '0 0 0';
 		Ent (pl).set (&qfields::view_ofs, glm::vec3(0.0f, 0.0f, 0.0f));
@@ -862,7 +862,7 @@ void finale_1 ()
 void finale_2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::finale_2, 5);
+	const FnFrame frame (fnum::finale_2);
 	const Ent self = game::self ();
 	glm::vec3 o;
 	// o = shub.origin - '0 100 0';
@@ -886,7 +886,7 @@ void finale_2 ()
 void finale_3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::finale_3, 8);
+	const FnFrame frame (fnum::finale_3);
 	// shub.think = old_thrash1;
 	Ent (G->shub).set (&qfields::think, G->old_thrash1);
 	// sound(shub, CHAN_VOICE, "boss2/death.wav", 1, ATTN_NORM);
@@ -900,7 +900,7 @@ void finale_3 ()
 void finale_4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::finale_4, 6);
+	const FnFrame frame (fnum::finale_4);
 	const Ent self = game::self ();
 	float x, y, z, r;
 	int n;
@@ -914,21 +914,21 @@ void finale_4 ()
 	// while(z <= 144)
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(z <= 144.0f)) break;
 		// x = -64;
 		x = -64.0f;
 		// while(x <= 64)
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(x <= 64.0f)) break;
 			// y = -64;
 			y = -64.0f;
 			// while(y <= 64)
 			for (;;)
 			{
-				frame.loop (2);
+				frame.loop ();
 				if (!(y <= 64.0f)) break;
 				// self.origin_x = oldo_x + x;
 				QSETF(G->self, fld::origin_x, 360637, oldo.x + x);
@@ -1000,7 +1000,7 @@ void finale_4 ()
 // orig_mon_oldone.qc:238
 void nopain (int, float)
 {
-	const FnFrame frame (fnum::nopain, 3);
+	const FnFrame frame (fnum::nopain);
 	const Ent self = game::self ();
 	// self.health = 40000;
 	self.set (&qfields::health, 40000.0f);
@@ -1013,7 +1013,7 @@ void nopain (int, float)
 void monster_oldone ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::monster_oldone, 1);
+	const FnFrame frame (fnum::monster_oldone);
 	const Ent self = game::self ();
 	float t0;
 	// if(VR_SF_SpawnInhibited()) return;

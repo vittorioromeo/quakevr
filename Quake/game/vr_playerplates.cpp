@@ -47,7 +47,7 @@ namespace qc
 // vr_playerplates.qc:18
 float VR_PP_Tier (int p)
 {
-	const FnFrame frame (fnum::VR_PP_Tier, 3);
+	const FnFrame frame (fnum::VR_PP_Tier);
 	float ternary, ternary_77501;
 	// if(p.armorvalue <= 0)
 	if (E(p)->armorvalue <= 0.0f)
@@ -76,7 +76,7 @@ float VR_PP_Tier (int p)
 // vr_playerplates.qc:28
 float VR_PP_Count (float tier, float value)
 {
-	const FnFrame frame (fnum::VR_PP_Count, 4);
+	const FnFrame frame (fnum::VR_PP_Count);
 	float t0;
 	// if(tier <= 0 || value <= 0)
 	if ((tier <= 0.0f) || (value <= 0.0f))
@@ -92,7 +92,7 @@ float VR_PP_Count (float tier, float value)
 // vr_playerplates.qc:38
 float VR_PP_Order (float k)
 {
-	const FnFrame frame (fnum::VR_PP_Order, 2);
+	const FnFrame frame (fnum::VR_PP_Order);
 	// if(k == 0) return 0; // the cuirass
 	if (k == 0.0f)
 	{
@@ -146,7 +146,7 @@ float VR_PP_Order (float k)
 float VR_PP_CountOf (float mask)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PP_CountOf, 2);
+	const FnFrame frame (fnum::VR_PP_CountOf);
 	float n, i, ternary, t0;
 	// float n = 0;
 	n = 0.0f;
@@ -154,7 +154,7 @@ float VR_PP_CountOf (float mask)
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < G->MOVETYPE_BOUNCE_)) break;
 		// n = n + ((mask & VR_AgArmor_Bit(i)) ? 1 : 0);
 		t0 = (float)((int)mask & (int)qc::VR_AgArmor_Bit(i));
@@ -178,7 +178,7 @@ float VR_PP_CountOf (float mask)
 glm::vec3 VR_PP_Where (int p, float i)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PP_Where, 4);
+	const FnFrame frame (fnum::VR_PP_Where);
 	glm::vec3 at, o, ternary, ternary_77510, ternary_77513, ternary_77516, ternary_77519, ternary_77522, ternary_77525, ternary_77528, ternary_77531, v0;
 	// vector at = limbpiece(p, i, 10);
 	at = QBUILTINV(qb::limbpiece, p, i, 10.0f);
@@ -275,7 +275,7 @@ glm::vec3 VR_PP_Where (int p, float i)
 float VR_PP_NextOff (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PP_NextOff, 6);
+	const FnFrame frame (fnum::VR_PP_NextOff);
 	float t1 = F(82832); // (read before written on a path: the VM's slot)
 	float best, bestDist, hit, k, i, d, ternary, t0;
 	// float best = -1;
@@ -293,7 +293,7 @@ float VR_PP_NextOff (int p)
 	k = 9.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(k >= 1.0f)) break;
 		// float i = VR_PP_Order(k);
 		i = qc::VR_PP_Order(k);
@@ -337,7 +337,7 @@ float VR_PP_NextOff (int p)
 void VR_PP_Pulse (float hand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PP_Pulse, 6);
+	const FnFrame frame (fnum::VR_PP_Pulse);
 	// haptic(hand, 0, 0.12, 110, 0.6);
 	QBUILTIN(qb::haptic, hand, 0.0f, 0.119999997f, 110.0f, 0.600000024f);
 	// vr_pp_pulses = vr_pp_pulses + 1;
@@ -349,7 +349,7 @@ void VR_PP_Pulse (float hand)
 void VR_PP_Shed (int p, float i, float tier, float crack)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PP_Shed, 4);
+	const FnFrame frame (fnum::VR_PP_Shed);
 	float t0, t1;
 	glm::vec3 at, out, v0, v1, v2;
 	// p.vr_pp_mask = p.vr_pp_mask - (p.vr_pp_mask & VR_AgArmor_Bit(i));
@@ -412,7 +412,7 @@ void VR_PP_Shed (int p, float i, float tier, float crack)
 void VR_PP_Frame (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PP_Frame, 2);
+	const FnFrame frame (fnum::VR_PP_Frame);
 	float tier, want, have, shedTier, ternary, crack, k, b, last, t0, t1;
 	// if(!cvar_hget(cvarh_vr_player_plates))
 	t0 = qbi::cvar_hget(G->cvarh_vr_player_plates);
@@ -446,7 +446,7 @@ void VR_PP_Frame (int p)
 	// while(have > want)
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(have > want)) break;
 		// VR_PP_Shed(p, VR_PP_NextOff(p), shedTier, crack);
 		F(OFS_RETURN) = qc::VR_PP_NextOff(p);
@@ -461,7 +461,7 @@ void VR_PP_Frame (int p)
 	k = 0.0f;
 	for (;;)
 	{
-		frame.loop (4);
+		frame.loop ();
 		t1 = have < want;
 		if (!((k < G->MOVETYPE_BOUNCE_) && t1)) break;
 		// float b = VR_AgArmor_Bit(VR_PP_Order(k));
@@ -503,7 +503,7 @@ void VR_PP_Frame (int p)
 void VR_PP_Precache ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PP_Precache, 2);
+	const FnFrame frame (fnum::VR_PP_Precache);
 	bool t0;
 	// if(cvar_hget(cvarh_vr_player_plates))
 	t0 = qbi::cvar_hget(G->cvarh_vr_player_plates) != 0.0f;

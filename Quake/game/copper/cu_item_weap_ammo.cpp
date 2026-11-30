@@ -55,7 +55,7 @@ namespace qc
 void cu_bound_ammo (int cu_e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_bound_ammo, 3);
+	const FnFrame frame (fnum::cu_bound_ammo);
 	// cu_e.ammo_shells = cu_min(cu_e.ammo_shells, cu_MAX_AMMO_SHELLS);
 	F(OFS_RETURN) = qc::cu_min(E(cu_e)->ammo_shells, G->VR_SHOVE_MINSPEED_);
 	Ent (cu_e).set (&qfields::ammo_shells, F(OFS_RETURN));
@@ -75,7 +75,7 @@ void cu_bound_ammo (int cu_e)
 void cu_weapon_touch_coop ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_weapon_touch_coop, 1);
+	const FnFrame frame (fnum::cu_weapon_touch_coop);
 	const Ent self = game::self ();
 	// if (!coop) return;
 	if (!QI(G->coop))
@@ -103,7 +103,7 @@ void cu_weapon_touch_coop ()
 void cu_weapon_give (int cu_to)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_weapon_give, 27);
+	const FnFrame frame (fnum::cu_weapon_give);
 	const Ent self = game::self ();
 	float t0;
 	// cu_to.items |= self.items;
@@ -140,7 +140,7 @@ void cu_weapon_give (int cu_to)
 void cu_weapon_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_weapon_touch, 1);
+	const FnFrame frame (fnum::cu_weapon_touch);
 	const Ent self = game::self ();
 	float cu_nsw = F(77341); // (read before written on a path: the VM's slot)
 	float cu_leave, t0;
@@ -204,7 +204,7 @@ void cu_weapon_touch ()
 		// while (cu_pl != other)
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(cu_pl != G->other.ofs ())) break;
 			// cu_weapon_give(cu_pl);
 			qc::cu_weapon_give(cu_pl);
@@ -230,7 +230,7 @@ void cu_weapon_touch ()
 void cu_StartWeapon ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_StartWeapon, 8);
+	const FnFrame frame (fnum::cu_StartWeapon);
 	const Ent self = game::self ();
 	// self.cu_type = "weapon";
 	self.set (&qfields::cu_type, game::Str (QSTR(54574, "weapon")));
@@ -262,7 +262,7 @@ Keys:
 void cu_weapon_shotgun ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_weapon_shotgun, 1);
+	const FnFrame frame (fnum::cu_weapon_shotgun);
 	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
@@ -299,7 +299,7 @@ Keys:
 void cu_weapon_supershotgun ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_weapon_supershotgun, 1);
+	const FnFrame frame (fnum::cu_weapon_supershotgun);
 	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
@@ -336,7 +336,7 @@ Keys:
 void cu_weapon_nailgun ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_weapon_nailgun, 1);
+	const FnFrame frame (fnum::cu_weapon_nailgun);
 	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
@@ -373,7 +373,7 @@ Keys:
 void cu_weapon_supernailgun ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_weapon_supernailgun, 1);
+	const FnFrame frame (fnum::cu_weapon_supernailgun);
 	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
@@ -410,7 +410,7 @@ Keys:
 void cu_weapon_grenadelauncher ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_weapon_grenadelauncher, 1);
+	const FnFrame frame (fnum::cu_weapon_grenadelauncher);
 	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
@@ -447,7 +447,7 @@ Keys:
 void cu_weapon_rocketlauncher ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_weapon_rocketlauncher, 1);
+	const FnFrame frame (fnum::cu_weapon_rocketlauncher);
 	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
@@ -484,7 +484,7 @@ Keys:
 void cu_weapon_lightning ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_weapon_lightning, 1);
+	const FnFrame frame (fnum::cu_weapon_lightning);
 	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
@@ -521,7 +521,7 @@ Keys:
 void cu_weapon_axe ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_weapon_axe, 1);
+	const FnFrame frame (fnum::cu_weapon_axe);
 	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
@@ -547,7 +547,7 @@ void cu_weapon_axe ()
 void cu_ammo_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_ammo_touch, 1);
+	const FnFrame frame (fnum::cu_ammo_touch);
 	const Ent self = game::self ();
 	float t0;
 	// if (!cu_CheckValidTouch()) return;
@@ -648,7 +648,7 @@ s790107:
 void cu_StartAmmo ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_StartAmmo, 6);
+	const FnFrame frame (fnum::cu_StartAmmo);
 	const Ent self = game::self ();
 	// self.cu_type = "ammo";
 	self.set (&qfields::cu_type, game::Str (QSTR(53584, "ammo")));
@@ -689,7 +689,7 @@ Keys:
 void cu_item_shells ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_item_shells, 1);
+	const FnFrame frame (fnum::cu_item_shells);
 	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
@@ -743,7 +743,7 @@ Keys:
 void cu_item_spikes ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_item_spikes, 1);
+	const FnFrame frame (fnum::cu_item_spikes);
 	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
@@ -797,7 +797,7 @@ Keys:
 void cu_item_rockets ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_item_rockets, 1);
+	const FnFrame frame (fnum::cu_item_rockets);
 	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
@@ -851,7 +851,7 @@ Keys:
 void cu_item_cells ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_item_cells, 1);
+	const FnFrame frame (fnum::cu_item_cells);
 	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
@@ -893,7 +893,7 @@ void cu_item_cells ()
 void cu_item_weapon ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_item_weapon, 9);
+	const FnFrame frame (fnum::cu_item_weapon);
 	const Ent self = game::self ();
 	float cu_WEAPON_SHOTGUN, cu_WEAPON_ROCKET, cu_WEAPON_SPIKES, cu_WEAPON_BIG, cu_oldflags;
 	// float cu_WEAPON_SHOTGUN = 1;

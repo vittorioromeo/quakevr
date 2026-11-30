@@ -50,7 +50,7 @@ namespace qc
 void bot_jump ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::bot_jump, 3);
+	const FnFrame frame (fnum::bot_jump);
 	const Ent self = game::self ();
 	// self.button2 = TRUE;
 	self.set (&qfields::button2, G->TRUE_);
@@ -61,7 +61,7 @@ void bot_jump ()
 float bot_can_rj (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::bot_can_rj, 3);
+	const FnFrame frame (fnum::bot_can_rj);
 	float t0, t1;
 	// if(e.b_skill == 0)
 	if (E(e)->b_skill == 0.0f)
@@ -107,7 +107,7 @@ float bot_can_rj (int e)
 float frik_recognize_plat (float flag)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::frik_recognize_plat, 3);
+	const FnFrame frame (fnum::frik_recognize_plat);
 	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	int t0;
@@ -163,7 +163,7 @@ s436077:
 float frik_KeysForDir (glm::vec3 sdir)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::frik_KeysForDir, 4);
+	const FnFrame frame (fnum::frik_KeysForDir);
 	const Ent self = game::self ();
 	float outkeys, tang;
 	glm::vec3 keydir;
@@ -229,7 +229,7 @@ float frik_KeysForDir (glm::vec3 sdir)
 void frik_obstructed (glm::vec3 whichway, float danger)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::frik_obstructed, 5);
+	const FnFrame frame (fnum::frik_obstructed);
 	const Ent self = game::self ();
 	float dist, t2;
 	glm::vec3 disway, org;
@@ -323,7 +323,7 @@ void frik_obstructed (glm::vec3 whichway, float danger)
 void frik_obstacles ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::frik_obstacles, 3);
+	const FnFrame frame (fnum::frik_obstacles);
 	const Ent self = game::self ();
 	float test, conts, dist, hgt, t0;
 	glm::vec3 start, stop, ang;
@@ -553,7 +553,7 @@ void frik_obstacles ()
 void frik_dodge_obstruction ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::frik_dodge_obstruction, 3);
+	const FnFrame frame (fnum::frik_dodge_obstruction);
 	const Ent self = game::self ();
 	float oflags, yaw, t0, t3;
 	glm::vec3 way = QV(77499); // (read before written on a path: the VM's slot)
@@ -632,7 +632,7 @@ void frik_dodge_obstruction ()
 void frik_movetogoal ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::frik_movetogoal, 3);
+	const FnFrame frame (fnum::frik_movetogoal);
 	const Ent self = game::self ();
 	float g_;
 	int t0;
@@ -698,7 +698,7 @@ void frik_movetogoal ()
 float frik_walkmove (glm::vec3 weird)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::frik_walkmove, 4);
+	const FnFrame frame (fnum::frik_walkmove);
 	const Ent self = game::self ();
 	float t0;
 	// self.keys = (self.keys & 960) + frik_KeysForDir(weird);
@@ -723,7 +723,7 @@ float frik_walkmove (glm::vec3 weird)
 void frik_bot_roam ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::frik_bot_roam, 2);
+	const FnFrame frame (fnum::frik_bot_roam);
 	const Ent self = game::self ();
 	float loopcount, flag, dist, t0, t4;
 	glm::vec3 org, ang, org1;
@@ -734,7 +734,7 @@ void frik_bot_roam ()
 	// while((loopcount > 0) && !flag)
 	for (;;)
 	{
-		frame.loop (4);
+		frame.loop ();
 		if (!((loopcount > 0.0f) && (!flag))) break;
 		// loopcount = loopcount - 1;
 		loopcount = loopcount - 1.0f;

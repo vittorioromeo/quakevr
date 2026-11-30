@@ -77,7 +77,7 @@ namespace qc
 float VR_Blade_Jumped (glm::vec3 xWas, glm::vec3 xNow)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Blade_Jumped, 2);
+	const FnFrame frame (fnum::VR_Blade_Jumped);
 	// return vlen(xNow - xWas) > VR_BLADE_JUMP;
 	F(OFS_RETURN) = qbi::vlen(xNow - xWas);
 	return F(OFS_RETURN) > G->QVR_VRBITS0_OFFHAND_RELOADING_;
@@ -86,7 +86,7 @@ float VR_Blade_Jumped (glm::vec3 xWas, glm::vec3 xNow)
 // vr_axestick.qc:56
 float VR_AxeStick_IsStuck (int e)
 {
-	const FnFrame frame (fnum::VR_AxeStick_IsStuck, 3);
+	const FnFrame frame (fnum::VR_AxeStick_IsStuck);
 	// return e.vr_stick_kind > 0;
 	return E(e)->vr_stick_kind > 0.0f;
 }
@@ -95,7 +95,7 @@ float VR_AxeStick_IsStuck (int e)
 float VR_AxeStick_Tugging (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AxeStick_Tugging, 3);
+	const FnFrame frame (fnum::VR_AxeStick_Tugging);
 	float t1 = F(83301); // (read before written on a path: the VM's slot)
 	float t0;
 	// return e.vr_stick_kind > 0 && e.vr_stick_tug > 0;
@@ -111,7 +111,7 @@ float VR_AxeStick_Tugging (int e)
 float VR_AxeStick_TuggedBy (int e, int xPlayer, float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AxeStick_TuggedBy, 2);
+	const FnFrame frame (fnum::VR_AxeStick_TuggedBy);
 	float t0, t1;
 	// return VR_AxeStick_Tugging(e) && e.vr_stick_tugger == xPlayer && e.vr_stick_tughand == xHand;
 	t0 = qc::VR_AxeStick_Tugging(e);
@@ -132,7 +132,7 @@ float VR_AxeStick_TuggedBy (int e, int xPlayer, float xHand)
 void VR_AxeStick_EndTug (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AxeStick_EndTug, 3);
+	const FnFrame frame (fnum::VR_AxeStick_EndTug);
 	float t0;
 	int t1 = I(83301); // (read before written on a path: the VM's slot)
 	// if(e.vr_stick_tug > 0 && e.vr_stick_tugger != world)
@@ -155,7 +155,7 @@ void VR_AxeStick_EndTug (int e)
 float VR_AxeStick_InMonster (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AxeStick_InMonster, 3);
+	const FnFrame frame (fnum::VR_AxeStick_InMonster);
 	float t1 = F(83301); // (read before written on a path: the VM's slot)
 	float t0;
 	// return e.vr_stick_kind == AXESTICK_MODEL || e.vr_stick_kind == AXESTICK_MONSTERBOX;
@@ -171,7 +171,7 @@ float VR_AxeStick_InMonster (int e)
 float VR_AxeStick_Kept (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AxeStick_Kept, 2);
+	const FnFrame frame (fnum::VR_AxeStick_Kept);
 	float t0;
 	// return VR_AxeStick_IsStuck(e) && cvar_hget(cvarh_vr_embed);
 	t0 = qc::VR_AxeStick_IsStuck(e);
@@ -186,7 +186,7 @@ float VR_AxeStick_Kept (int e)
 float VR_AxeStick_On (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AxeStick_On, 3);
+	const FnFrame frame (fnum::VR_AxeStick_On);
 	float t0, t1;
 	// if(e.vr_stick_embed == AXESTICK_POINT)
 	if (E(e)->vr_stick_embed == G->TRUE_)
@@ -208,7 +208,7 @@ float VR_AxeStick_On (int e)
 float VR_AxeStick_LooseIn (int m, float xBone)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AxeStick_LooseIn, 2);
+	const FnFrame frame (fnum::VR_AxeStick_LooseIn);
 	float t0;
 	// if(!cvar_hget(cvarh_vr_embed) || xBone < 0)
 	t0 = !qbi::cvar_hget(G->cvarh_vr_embed);
@@ -228,7 +228,7 @@ float VR_AxeStick_LooseIn (int m, float xBone)
 float VR_Throw_PointFirst (int w, int xHost)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Throw_PointFirst, 3);
+	const FnFrame frame (fnum::VR_Throw_PointFirst);
 	float t1 = F(83301); // (read before written on a path: the VM's slot)
 	int t0;
 	glm::vec3 rel, line, v0;
@@ -272,7 +272,7 @@ float VR_Throw_PointFirst (int w, int xHost)
 void VR_AxeStick_Stuck (float xKind, float xSpeed)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AxeStick_Stuck, 9);
+	const FnFrame frame (fnum::VR_AxeStick_Stuck);
 	float ternary, deep, fell, t0;
 	int decapped, blade, host, ternary_77507, ternary_77508, t1;
 	// self.vr_stick_model = other.modelindex;
@@ -483,7 +483,7 @@ void VR_AxeStick_Stuck (float xKind, float xSpeed)
 void VR_AxeStick_WoundRun (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AxeStick_WoundRun, 3);
+	const FnFrame frame (fnum::VR_AxeStick_WoundRun);
 	float t1 = F(77503); // (read before written on a path: the VM's slot)
 	float strength, t0;
 	int h;
@@ -531,7 +531,7 @@ s249916:
 void VR_AxeStick_Free (int e, glm::vec3 xVel)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AxeStick_Free, 3);
+	const FnFrame frame (fnum::VR_AxeStick_Free);
 	float t0;
 	// if(e.vr_stick_runs)
 	if (E(e)->vr_stick_runs != 0.0f)
@@ -591,7 +591,7 @@ void VR_AxeStick_Free (int e, glm::vec3 xVel)
 void VR_AxeStick_PulledOut (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AxeStick_PulledOut, 2);
+	const FnFrame frame (fnum::VR_AxeStick_PulledOut);
 	float t0;
 	int ternary;
 	// if(VR_AxeStick_InMonster(e))
@@ -632,7 +632,7 @@ void VR_AxeStick_PulledOut (int e)
 void VR_AxeStick_Fall (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AxeStick_Fall, 2);
+	const FnFrame frame (fnum::VR_AxeStick_Fall);
 	int h, ternary;
 	glm::vec3 v;
 	bool t0;
@@ -682,7 +682,7 @@ void VR_AxeStick_Fall (int e)
 void VR_AxeStick_Tug (int e, int xPlayer, float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AxeStick_Tug, 4);
+	const FnFrame frame (fnum::VR_AxeStick_Tug);
 	int t0;
 	// e.vr_stick_tugstart = time;
 	Ent (e).set (&qfields::vr_stick_tugstart, G->time);
@@ -713,7 +713,7 @@ void VR_AxeStick_Tug (int e, int xPlayer, float xHand)
 float VR_AxeStick_BoneCut (int m, float xBone)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AxeStick_BoneCut, 4);
+	const FnFrame frame (fnum::VR_AxeStick_BoneCut);
 	float t0, t1;
 	// if(m == world || xBone < 0)
 	if ((m == G->world.ofs ()) || (xBone < 0.0f))
@@ -746,7 +746,7 @@ float VR_AxeStick_BoneCut (int m, float xBone)
 void VR_AxeStick_Think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AxeStick_Think, 3);
+	const FnFrame frame (fnum::VR_AxeStick_Think);
 	float t1 = F(77510); // (read before written on a path: the VM's slot)
 	float t2 = F(83302); // (read before written on a path: the VM's slot)
 	float t3 = F(83303); // (read before written on a path: the VM's slot)
@@ -945,7 +945,7 @@ void VR_AxeStick_Think ()
 float VR_AxeStick_Plate (glm::vec3 xAt, glm::vec3 xDir)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AxeStick_Plate, 3);
+	const FnFrame frame (fnum::VR_AxeStick_Plate);
 	const Ent self = game::self ();
 	float t1 = F(83301); // (read before written on a path: the VM's slot)
 	float piece, t0;
@@ -990,7 +990,7 @@ float VR_AxeStick_Plate (glm::vec3 xAt, glm::vec3 xDir)
 void VR_AxeStick_CutPrepare (int e, float xTakes)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AxeStick_CutPrepare, 2);
+	const FnFrame frame (fnum::VR_AxeStick_CutPrepare);
 	float t0;
 	int w;
 	// if(!cvar_hget(cvarh_vr_embed))
@@ -1004,7 +1004,7 @@ void VR_AxeStick_CutPrepare (int e, float xTakes)
 	w = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53762, "thrown_weapon"));
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!w) break;
 		// if(w.vr_stick_ent == e && VR_AxeStick_InMonster(w))
 		t0 = E(w)->vr_stick_ent.ofs () == e;
@@ -1038,7 +1038,7 @@ void VR_AxeStick_CutPrepare (int e, float xTakes)
 void VR_AxeStick_CutDone (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AxeStick_CutDone, 4);
+	const FnFrame frame (fnum::VR_AxeStick_CutDone);
 	float t1 = F(83301); // (read before written on a path: the VM's slot)
 	int w, t0;
 	// e.vr_stick_cutat = time; // (a hand's blow that cut it went through: VR_Embed_Try)
@@ -1054,7 +1054,7 @@ void VR_AxeStick_CutDone (int e)
 	w = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53762, "thrown_weapon"));
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!w) break;
 		// if(w.vr_stick_ent == e && VR_AxeStick_InMonster(w) && w.vr_stick_cutmark == time)
 		t0 = QI(E(w)->vr_stick_ent.ofs () == e);
@@ -1081,7 +1081,7 @@ void VR_AxeStick_CutDone (int e)
 // vr_axestick.qc:507
 glm::vec3 VR_AxeStick_Turn (glm::vec3 v, glm::vec3 k, float deg)
 {
-	const FnFrame frame (fnum::VR_AxeStick_Turn, 2);
+	const FnFrame frame (fnum::VR_AxeStick_Turn);
 	float c, s;
 	glm::vec3 kv, v0;
 	// float c = cos(deg * (3.14159265 / 180));
@@ -1103,7 +1103,7 @@ glm::vec3 VR_AxeStick_Turn (glm::vec3 v, glm::vec3 k, float deg)
 glm::vec3 VR_AxeStick_Angles (glm::vec3 fw, glm::vec3 up)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AxeStick_Angles, 2);
+	const FnFrame frame (fnum::VR_AxeStick_Angles);
 	float roll;
 	glm::vec3 a, c;
 	// vector a = vectoangles(fw);
@@ -1140,7 +1140,7 @@ glm::vec3 VR_AxeStick_Angles (glm::vec3 fw, glm::vec3 up)
 int VR_AxeStick_Nearest (glm::vec3 xAt)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AxeStick_Nearest, 6);
+	const FnFrame frame (fnum::VR_AxeStick_Nearest);
 	float bestDist, t0;
 	int best, e;
 	bool t1;
@@ -1152,7 +1152,7 @@ int VR_AxeStick_Nearest (glm::vec3 xAt)
 	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53762, "thrown_weapon"));
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if(VR_AxeStick_IsStuck(e) && vlen(e.origin - xAt) < bestDist)
 		t0 = qc::VR_AxeStick_IsStuck(e);

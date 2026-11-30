@@ -108,7 +108,7 @@ namespace qc
 void shal_stand ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::shal_stand, 2);
+	const FnFrame frame (fnum::shal_stand);
 	// void() shal_stand     =[      $walk1,       shal_stand    ] {ai_stand();};
 	QCPP_STATE(23.0f, G->shal_stand);
 	QCPP_CALL(360752, 0, qct::ai_stand);
@@ -118,7 +118,7 @@ void shal_stand ()
 void shal_walk1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::shal_walk1, 2);
+	const FnFrame frame (fnum::shal_walk1);
 	bool t0;
 	// void() shal_walk1     =[      $walk2,       shal_walk2    ] {
 	QCPP_STATE(24.0f, G->shal_walk2);
@@ -137,7 +137,7 @@ void shal_walk1 ()
 void shal_walk2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::shal_walk2, 3);
+	const FnFrame frame (fnum::shal_walk2);
 	// void() shal_walk2     =[      $walk3,       shal_walk3    ] {ai_walk(4);};
 	QCPP_STATE(25.0f, G->shal_walk3);
 	F(OFS_PARM0) = 4.0f;
@@ -148,7 +148,7 @@ void shal_walk2 ()
 void shal_walk3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::shal_walk3, 3);
+	const FnFrame frame (fnum::shal_walk3);
 	// void() shal_walk3     =[      $walk4,       shal_walk4    ] {ai_walk(0);};
 	QCPP_STATE(26.0f, G->shal_walk4);
 	F(OFS_PARM0) = 0.0f;
@@ -159,7 +159,7 @@ void shal_walk3 ()
 void shal_walk4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::shal_walk4, 3);
+	const FnFrame frame (fnum::shal_walk4);
 	// void() shal_walk4     =[      $walk5,       shal_walk5    ] {ai_walk(0);};
 	QCPP_STATE(27.0f, G->shal_walk5);
 	F(OFS_PARM0) = 0.0f;
@@ -170,7 +170,7 @@ void shal_walk4 ()
 void shal_walk5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::shal_walk5, 3);
+	const FnFrame frame (fnum::shal_walk5);
 	// void() shal_walk5     =[      $walk6,       shal_walk6    ] {ai_walk(0);};
 	QCPP_STATE(28.0f, G->shal_walk6);
 	F(OFS_PARM0) = 0.0f;
@@ -181,7 +181,7 @@ void shal_walk5 ()
 void shal_walk6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::shal_walk6, 3);
+	const FnFrame frame (fnum::shal_walk6);
 	// void() shal_walk6     =[      $walk7,       shal_walk7    ] {ai_walk(0);};
 	QCPP_STATE(29.0f, G->shal_walk7);
 	F(OFS_PARM0) = 0.0f;
@@ -192,7 +192,7 @@ void shal_walk6 ()
 void shal_walk7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::shal_walk7, 3);
+	const FnFrame frame (fnum::shal_walk7);
 	// void() shal_walk7     =[      $walk8,       shal_walk8    ] {ai_walk(5);};
 	QCPP_STATE(30.0f, G->shal_walk8);
 	F(OFS_PARM0) = 5.0f;
@@ -203,7 +203,7 @@ void shal_walk7 ()
 void shal_walk8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::shal_walk8, 3);
+	const FnFrame frame (fnum::shal_walk8);
 	// void() shal_walk8     =[      $walk9,       shal_walk9    ] {ai_walk(6);};
 	QCPP_STATE(31.0f, G->shal_walk9);
 	F(OFS_PARM0) = 6.0f;
@@ -214,7 +214,7 @@ void shal_walk8 ()
 void shal_walk9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::shal_walk9, 3);
+	const FnFrame frame (fnum::shal_walk9);
 	// void() shal_walk9     =[      $walk10,       shal_walk10    ] {ai_walk(5);};
 	QCPP_STATE(32.0f, G->shal_walk10);
 	F(OFS_PARM0) = 5.0f;
@@ -225,7 +225,7 @@ void shal_walk9 ()
 void shal_walk10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::shal_walk10, 3);
+	const FnFrame frame (fnum::shal_walk10);
 	// void() shal_walk10    =[      $walk11,       shal_walk11    ] {ai_walk(0);};
 	QCPP_STATE(33.0f, G->shal_walk11);
 	F(OFS_PARM0) = 0.0f;
@@ -236,7 +236,7 @@ void shal_walk10 ()
 void shal_walk11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::shal_walk11, 3);
+	const FnFrame frame (fnum::shal_walk11);
 	// void() shal_walk11    =[      $walk12,       shal_walk12    ] {ai_walk(4);};
 	QCPP_STATE(34.0f, G->shal_walk12);
 	F(OFS_PARM0) = 4.0f;
@@ -247,7 +247,7 @@ void shal_walk11 ()
 void shal_walk12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::shal_walk12, 3);
+	const FnFrame frame (fnum::shal_walk12);
 	// void() shal_walk12    =[      $walk1,       shal_walk1    ] {ai_walk(5);};
 	QCPP_STATE(23.0f, G->shal_walk1);
 	F(OFS_PARM0) = 5.0f;
@@ -258,7 +258,7 @@ void shal_walk12 ()
 void shal_run1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::shal_run1, 2);
+	const FnFrame frame (fnum::shal_run1);
 	bool t0;
 	// void() shal_run1     =[      $walk2,       shal_run2    ] {
 	QCPP_STATE(24.0f, G->shal_run2);
@@ -277,7 +277,7 @@ void shal_run1 ()
 void shal_run2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::shal_run2, 3);
+	const FnFrame frame (fnum::shal_run2);
 	// void() shal_run2     =[      $walk3,       shal_run3    ] {ai_run(4);};
 	QCPP_STATE(25.0f, G->shal_run3);
 	F(OFS_PARM0) = 4.0f;
@@ -288,7 +288,7 @@ void shal_run2 ()
 void shal_run3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::shal_run3, 3);
+	const FnFrame frame (fnum::shal_run3);
 	// void() shal_run3     =[      $walk4,       shal_run4    ] {ai_run(0);};
 	QCPP_STATE(26.0f, G->shal_run4);
 	F(OFS_PARM0) = 0.0f;
@@ -299,7 +299,7 @@ void shal_run3 ()
 void shal_run4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::shal_run4, 3);
+	const FnFrame frame (fnum::shal_run4);
 	// void() shal_run4     =[      $walk5,       shal_run5    ] {ai_run(0);};
 	QCPP_STATE(27.0f, G->shal_run5);
 	F(OFS_PARM0) = 0.0f;
@@ -310,7 +310,7 @@ void shal_run4 ()
 void shal_run5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::shal_run5, 3);
+	const FnFrame frame (fnum::shal_run5);
 	// void() shal_run5     =[      $walk6,       shal_run6    ] {ai_run(0);};
 	QCPP_STATE(28.0f, G->shal_run6);
 	F(OFS_PARM0) = 0.0f;
@@ -321,7 +321,7 @@ void shal_run5 ()
 void shal_run6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::shal_run6, 3);
+	const FnFrame frame (fnum::shal_run6);
 	// void() shal_run6     =[      $walk7,       shal_run7    ] {ai_run(0);};
 	QCPP_STATE(29.0f, G->shal_run7);
 	F(OFS_PARM0) = 0.0f;
@@ -332,7 +332,7 @@ void shal_run6 ()
 void shal_run7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::shal_run7, 3);
+	const FnFrame frame (fnum::shal_run7);
 	// void() shal_run7     =[      $walk8,       shal_run8    ] {ai_run(5);};
 	QCPP_STATE(30.0f, G->shal_run8);
 	F(OFS_PARM0) = 5.0f;
@@ -343,7 +343,7 @@ void shal_run7 ()
 void shal_run8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::shal_run8, 3);
+	const FnFrame frame (fnum::shal_run8);
 	// void() shal_run8     =[      $walk9,       shal_run9    ] {ai_run(6);};
 	QCPP_STATE(31.0f, G->shal_run9);
 	F(OFS_PARM0) = 6.0f;
@@ -354,7 +354,7 @@ void shal_run8 ()
 void shal_run9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::shal_run9, 3);
+	const FnFrame frame (fnum::shal_run9);
 	// void() shal_run9     =[      $walk10,       shal_run10    ] {ai_run(5);};
 	QCPP_STATE(32.0f, G->shal_run10);
 	F(OFS_PARM0) = 5.0f;
@@ -365,7 +365,7 @@ void shal_run9 ()
 void shal_run10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::shal_run10, 3);
+	const FnFrame frame (fnum::shal_run10);
 	// void() shal_run10    =[      $walk11,       shal_run11    ] {ai_run(0);};
 	QCPP_STATE(33.0f, G->shal_run11);
 	F(OFS_PARM0) = 0.0f;
@@ -376,7 +376,7 @@ void shal_run10 ()
 void shal_run11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::shal_run11, 3);
+	const FnFrame frame (fnum::shal_run11);
 	// void() shal_run11    =[      $walk12,       shal_run12    ] {ai_run(4);};
 	QCPP_STATE(34.0f, G->shal_run12);
 	F(OFS_PARM0) = 4.0f;
@@ -387,7 +387,7 @@ void shal_run11 ()
 void shal_run12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::shal_run12, 3);
+	const FnFrame frame (fnum::shal_run12);
 	// void() shal_run12    =[      $walk1,       shal_run1    ] {ai_run(5);};
 	QCPP_STATE(23.0f, G->shal_run1);
 	F(OFS_PARM0) = 5.0f;
@@ -398,7 +398,7 @@ void shal_run12 ()
 void shal_attack1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::shal_attack1, 7);
+	const FnFrame frame (fnum::shal_attack1);
 	// void() shal_attack1     =[      $attack1,       shal_attack2    ] {
 	QCPP_STATE(0.0f, G->shal_attack2);
 	// sound(self, CHAN_VOICE, "shalrath/attack.wav", 1, ATTN_NORM);
@@ -417,7 +417,7 @@ void shal_attack1 ()
 void shal_attack2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::shal_attack2, 2);
+	const FnFrame frame (fnum::shal_attack2);
 	// void() shal_attack2     =[      $attack2,       shal_attack3    ] {ai_face();};
 	QCPP_STATE(1.0f, G->shal_attack3);
 	QCPP_CALL(360878, 0, qct::ai_face);
@@ -427,7 +427,7 @@ void shal_attack2 ()
 void shal_attack3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::shal_attack3, 2);
+	const FnFrame frame (fnum::shal_attack3);
 	// void() shal_attack3     =[      $attack3,       shal_attack4    ] {ai_face();};
 	QCPP_STATE(2.0f, G->shal_attack4);
 	QCPP_CALL(360881, 0, qct::ai_face);
@@ -437,7 +437,7 @@ void shal_attack3 ()
 void shal_attack4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::shal_attack4, 2);
+	const FnFrame frame (fnum::shal_attack4);
 	// void() shal_attack4     =[      $attack4,       shal_attack5    ] {ai_face();};
 	QCPP_STATE(3.0f, G->shal_attack5);
 	QCPP_CALL(360884, 0, qct::ai_face);
@@ -447,7 +447,7 @@ void shal_attack4 ()
 void shal_attack5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::shal_attack5, 2);
+	const FnFrame frame (fnum::shal_attack5);
 	// void() shal_attack5     =[      $attack5,       shal_attack6    ] {ai_face();};
 	QCPP_STATE(4.0f, G->shal_attack6);
 	QCPP_CALL(360887, 0, qct::ai_face);
@@ -457,7 +457,7 @@ void shal_attack5 ()
 void shal_attack6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::shal_attack6, 2);
+	const FnFrame frame (fnum::shal_attack6);
 	// void() shal_attack6     =[      $attack6,       shal_attack7    ] {ai_face();};
 	QCPP_STATE(5.0f, G->shal_attack7);
 	QCPP_CALL(360890, 0, qct::ai_face);
@@ -467,7 +467,7 @@ void shal_attack6 ()
 void shal_attack7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::shal_attack7, 2);
+	const FnFrame frame (fnum::shal_attack7);
 	// void() shal_attack7     =[      $attack7,       shal_attack8    ] {ai_face();};
 	QCPP_STATE(6.0f, G->shal_attack8);
 	QCPP_CALL(360893, 0, qct::ai_face);
@@ -477,7 +477,7 @@ void shal_attack7 ()
 void shal_attack8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::shal_attack8, 2);
+	const FnFrame frame (fnum::shal_attack8);
 	// void() shal_attack8     =[      $attack8,       shal_attack9    ] {ai_face();};
 	QCPP_STATE(7.0f, G->shal_attack9);
 	QCPP_CALL(360896, 0, qct::ai_face);
@@ -487,7 +487,7 @@ void shal_attack8 ()
 void shal_attack9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::shal_attack9, 2);
+	const FnFrame frame (fnum::shal_attack9);
 	// void() shal_attack9     =[      $attack9,       shal_attack10   ] {ShalMissile();};
 	QCPP_STATE(8.0f, G->shal_attack10);
 	QCPP_CALL(360899, 0, qct::ShalMissile);
@@ -497,7 +497,7 @@ void shal_attack9 ()
 void shal_attack10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::shal_attack10, 2);
+	const FnFrame frame (fnum::shal_attack10);
 	// void() shal_attack10    =[      $attack10,      shal_attack11   ] {ai_face();};
 	QCPP_STATE(9.0f, G->shal_attack11);
 	QCPP_CALL(360902, 0, qct::ai_face);
@@ -507,7 +507,7 @@ void shal_attack10 ()
 void shal_attack11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::shal_attack11, 2);
+	const FnFrame frame (fnum::shal_attack11);
 	// void() shal_attack11    =[      $attack11,      shal_run1   ] {};
 	QCPP_STATE(10.0f, G->shal_run1);
 }
@@ -516,7 +516,7 @@ void shal_attack11 ()
 void shal_shove1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::shal_shove1, 7);
+	const FnFrame frame (fnum::shal_shove1);
 	// void() shal_shove1      =[      $shove1,        shal_shove2     ] {
 	QCPP_STATE(36.0f, G->shal_shove2);
 	// sound(self, CHAN_VOICE, "shalrath/attack.wav", 1, ATTN_NORM);
@@ -535,7 +535,7 @@ void shal_shove1 ()
 void shal_shove2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::shal_shove2, 2);
+	const FnFrame frame (fnum::shal_shove2);
 	// void() shal_shove2      =[      $shove2,        shal_shove3     ] {ai_face();};
 	QCPP_STATE(37.0f, G->shal_shove3);
 	QCPP_CALL(360916, 0, qct::ai_face);
@@ -545,7 +545,7 @@ void shal_shove2 ()
 void shal_shove3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::shal_shove3, 2);
+	const FnFrame frame (fnum::shal_shove3);
 	// void() shal_shove3      =[      $shove3,        shal_shove4     ] {ai_face();};
 	QCPP_STATE(38.0f, G->shal_shove4);
 	QCPP_CALL(360919, 0, qct::ai_face);
@@ -555,7 +555,7 @@ void shal_shove3 ()
 void shal_shove4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::shal_shove4, 2);
+	const FnFrame frame (fnum::shal_shove4);
 	// void() shal_shove4      =[      $shove4,        shal_shove5     ] {ai_face();};
 	QCPP_STATE(39.0f, G->shal_shove5);
 	QCPP_CALL(360922, 0, qct::ai_face);
@@ -565,7 +565,7 @@ void shal_shove4 ()
 void shal_shove5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::shal_shove5, 2);
+	const FnFrame frame (fnum::shal_shove5);
 	// void() shal_shove5      =[      $shove5,        shal_shove6     ] {VR_EnemyShove_Hit();};
 	QCPP_STATE(40.0f, G->shal_shove6);
 	QCPP_CALL(360925, 0, qct::VR_EnemyShove_Hit);
@@ -575,7 +575,7 @@ void shal_shove5 ()
 void shal_shove6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::shal_shove6, 2);
+	const FnFrame frame (fnum::shal_shove6);
 	// void() shal_shove6      =[      $shove6,        shal_shove7     ] {};
 	QCPP_STATE(41.0f, G->shal_shove7);
 }
@@ -584,7 +584,7 @@ void shal_shove6 ()
 void shal_shove7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::shal_shove7, 2);
+	const FnFrame frame (fnum::shal_shove7);
 	// void() shal_shove7      =[      $shove7,        shal_run1       ] {};
 	QCPP_STATE(42.0f, G->shal_run1);
 }
@@ -593,7 +593,7 @@ void shal_shove7 ()
 void shal_pain1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::shal_pain1, 2);
+	const FnFrame frame (fnum::shal_pain1);
 	// void() shal_pain1       =[      $pain1, shal_pain2      ] {};
 	QCPP_STATE(11.0f, G->shal_pain2);
 }
@@ -602,7 +602,7 @@ void shal_pain1 ()
 void shal_pain2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::shal_pain2, 2);
+	const FnFrame frame (fnum::shal_pain2);
 	// void() shal_pain2       =[      $pain2, shal_pain3      ] {};
 	QCPP_STATE(12.0f, G->shal_pain3);
 }
@@ -611,7 +611,7 @@ void shal_pain2 ()
 void shal_pain3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::shal_pain3, 2);
+	const FnFrame frame (fnum::shal_pain3);
 	// void() shal_pain3       =[      $pain3, shal_pain4      ] {};
 	QCPP_STATE(13.0f, G->shal_pain4);
 }
@@ -620,7 +620,7 @@ void shal_pain3 ()
 void shal_pain4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::shal_pain4, 2);
+	const FnFrame frame (fnum::shal_pain4);
 	// void() shal_pain4       =[      $pain4, shal_pain5      ] {};
 	QCPP_STATE(14.0f, G->shal_pain5);
 }
@@ -629,7 +629,7 @@ void shal_pain4 ()
 void shal_pain5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::shal_pain5, 2);
+	const FnFrame frame (fnum::shal_pain5);
 	// void() shal_pain5       =[      $pain5, shal_run1      ] {};
 	QCPP_STATE(15.0f, G->shal_run1);
 }
@@ -638,7 +638,7 @@ void shal_pain5 ()
 void shal_death1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::shal_death1, 2);
+	const FnFrame frame (fnum::shal_death1);
 	// void() shal_death1      =[      $death1,        shal_death2     ] {};
 	QCPP_STATE(16.0f, G->shal_death2);
 }
@@ -647,7 +647,7 @@ void shal_death1 ()
 void shal_death2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::shal_death2, 2);
+	const FnFrame frame (fnum::shal_death2);
 	// void() shal_death2      =[      $death2,        shal_death3     ] {};
 	QCPP_STATE(17.0f, G->shal_death3);
 }
@@ -656,7 +656,7 @@ void shal_death2 ()
 void shal_death3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::shal_death3, 2);
+	const FnFrame frame (fnum::shal_death3);
 	// void() shal_death3      =[      $death3,        shal_death4     ] {};
 	QCPP_STATE(18.0f, G->shal_death4);
 }
@@ -665,7 +665,7 @@ void shal_death3 ()
 void shal_death4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::shal_death4, 2);
+	const FnFrame frame (fnum::shal_death4);
 	// void() shal_death4      =[      $death4,        shal_death5     ] {};
 	QCPP_STATE(19.0f, G->shal_death5);
 }
@@ -674,7 +674,7 @@ void shal_death4 ()
 void shal_death5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::shal_death5, 2);
+	const FnFrame frame (fnum::shal_death5);
 	// void() shal_death5      =[      $death5,        shal_death6     ] {};
 	QCPP_STATE(20.0f, G->shal_death6);
 }
@@ -683,7 +683,7 @@ void shal_death5 ()
 void shal_death6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::shal_death6, 2);
+	const FnFrame frame (fnum::shal_death6);
 	// void() shal_death6      =[      $death6,        shal_death7     ] {};
 	QCPP_STATE(21.0f, G->shal_death7);
 }
@@ -692,7 +692,7 @@ void shal_death6 ()
 void shal_death7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::shal_death7, 2);
+	const FnFrame frame (fnum::shal_death7);
 	// void() shal_death7      =[      $death7,        shal_death7    ] {monster_check_remove_corpse();};
 	QCPP_STATE(22.0f, G->shal_death7);
 	QCPP_CALL(360954, 0, qct::monster_check_remove_corpse);
@@ -702,7 +702,7 @@ void shal_death7 ()
 void shalrath_pain (int, float)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::shalrath_pain, 3);
+	const FnFrame frame (fnum::shalrath_pain);
 	const Ent self = game::self ();
 	// if(self.pain_finished > time)
 	if (self->pain_finished > G->time)
@@ -723,7 +723,7 @@ void shalrath_pain (int, float)
 void shalrath_die ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::shalrath_die, 3);
+	const FnFrame frame (fnum::shalrath_die);
 	const Ent self = game::self ();
 	// if(self.health < -90)
 	if (self->health < -90.0f)
@@ -754,7 +754,7 @@ void shalrath_die ()
 void ShalMissile ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ShalMissile, 3);
+	const FnFrame frame (fnum::ShalMissile);
 	const Ent self = game::self ();
 	float dist, flytime, t0;
 	int missile;
@@ -825,7 +825,7 @@ void ShalMissile ()
 void ShalHome ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ShalHome, 4);
+	const FnFrame frame (fnum::ShalHome);
 	const Ent self = game::self ();
 	int t0;
 	glm::vec3 dir, vtemp;
@@ -871,7 +871,7 @@ void ShalHome ()
 void ShalMissileTouch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ShalMissileTouch, 3);
+	const FnFrame frame (fnum::ShalMissileTouch);
 	// if(other == self.owner)
 	if (G->other == E(G->self)->owner)
 	{
@@ -915,7 +915,7 @@ void ShalMissileTouch ()
 void monster_shalrath ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::monster_shalrath, 1);
+	const FnFrame frame (fnum::monster_shalrath);
 	const Ent self = game::self ();
 	float t1 = F(86274); // (read before written on a path: the VM's slot)
 	float t0;

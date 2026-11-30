@@ -50,14 +50,14 @@ namespace qc
 float VR_FGT_Spot (float xType)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FGT_Spot, 1);
+	const FnFrame frame (fnum::VR_FGT_Spot);
 	float i;
 	bool t0;
 	// for(float i = 0; i < 4; i++)
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < 4.0f)) break;
 		// if(weaponhotspotinfo(self, cVR_MainHand, i, 0) == xType)
 		t0 = QBUILTINF(qb::weaponhotspotinfo, G->self, G->TRUE_, i, 0.0f) == xType;
@@ -77,7 +77,7 @@ float VR_FGT_Spot (float xType)
 void VR_FGT_Begin ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FGT_Begin, 3);
+	const FnFrame frame (fnum::VR_FGT_Begin);
 	// VR_Test_BeginFlags("flipgate", VR_TEST_LOUD);
 	I(OFS_PARM0) = QSTR(60270, "flipgate");
 	F(OFS_PARM1) = G->TRUE_;
@@ -118,7 +118,7 @@ void VR_FGT_Begin ()
 void VR_FGT_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FGT_Frame, 7);
+	const FnFrame frame (fnum::VR_FGT_Frame);
 	const Ent self = game::self ();
 	float t17 = F(85782); // (read before written on a path: the VM's slot)
 	float t, h, off, c, sword, k, ternary, ternary_77507, refuse, held, ternary_77522, spot, ternary_77527, ternary_77529, ternary_77533, flipped, t0, t3, t5, t7, t8, t10;

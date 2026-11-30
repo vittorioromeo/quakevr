@@ -37,7 +37,7 @@ namespace qc
 float VR_RunMeleeOnly_IsGun (float wid)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RunMeleeOnly_IsGun, 4);
+	const FnFrame frame (fnum::VR_RunMeleeOnly_IsGun);
 	float t0;
 	// if(wid == WID_MJOLNIR || wid == WID_CHAINSAW) return FALSE;
 	if ((wid == 3.0f) || (wid == 14.0f))
@@ -58,7 +58,7 @@ float VR_RunMeleeOnly_IsGun (float wid)
 float VR_RunMeleeOnly_Refuses (float wid)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RunMeleeOnly_Refuses, 2);
+	const FnFrame frame (fnum::VR_RunMeleeOnly_Refuses);
 	float t0;
 	// return cvar_hget(cvarh_vr_run_meleeonly) && VR_RunMeleeOnly_IsGun(wid);
 	t0 = qbi::cvar_hget(G->cvarh_vr_run_meleeonly);
@@ -73,7 +73,7 @@ float VR_RunMeleeOnly_Refuses (float wid)
 float VR_RunMeleeOnly_RefusesEnt (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RunMeleeOnly_RefusesEnt, 2);
+	const FnFrame frame (fnum::VR_RunMeleeOnly_RefusesEnt);
 	float t0, t1;
 	// if(!cvar_hget(cvarh_vr_run_meleeonly) || e == world)
 	t0 = !qbi::cvar_hget(G->cvarh_vr_run_meleeonly);

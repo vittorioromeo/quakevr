@@ -64,7 +64,7 @@ namespace qc
 int VR_AGDT_MName (float m)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGDT_MName, 2);
+	const FnFrame frame (fnum::VR_AGDT_MName);
 	int ternary, ternary_77501, ternary_77502;
 	// string(float m) VR_AGDT_MName = { return m == 0 ? "shove" : m == 1 ? "charge" : m == 2 ? "lift" : "judo"; };
 	if (m == 0.0f)
@@ -95,7 +95,7 @@ int VR_AGDT_MName (float m)
 // vr_armedgrunt_downtug_test.qc:45
 float VR_AGDT_Point (float t)
 {
-	const FnFrame frame (fnum::VR_AGDT_Point, 2);
+	const FnFrame frame (fnum::VR_AGDT_Point);
 	float ternary, ternary_77501;
 	// float(float t) VR_AGDT_Point = { return t == 0 ? 0.05 : t == 1 ? 0.25 : 0.85; };
 	if (t == 0.0f)
@@ -119,7 +119,7 @@ float VR_AGDT_Point (float t)
 int VR_AGDT_PullName (float t)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGDT_PullName, 2);
+	const FnFrame frame (fnum::VR_AGDT_PullName);
 	int ternary, ternary_77501;
 	// string(float t) VR_AGDT_PullName = { return t == 0 ? "slow 0.6 m/s" : t == 1 ? "fast 3 m/s" : "step back 0.5 m/s"; };
 	if (t == 0.0f)
@@ -143,13 +143,13 @@ int VR_AGDT_PullName (float t)
 float VR_AGDT_Next ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGDT_Next, 3);
+	const FnFrame frame (fnum::VR_AGDT_Next);
 	float t1 = F(87717); // (read before written on a path: the VM's slot)
 	float a, b;
 	bool t0;
 	// vr_agdt_try = vr_agdt_try + 1;
 s737734:
-	frame.loop (3);
+	frame.loop ();
 	G->vr_agdt_try = G->vr_agdt_try + 1.0f;
 	// if(vr_agdt_try > 2)
 	if (G->vr_agdt_try > 2.0f)
@@ -196,7 +196,7 @@ s737734:
 void VR_AGDT_TryEnd (int p, int g_)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGDT_TryEnd, 2);
+	const FnFrame frame (fnum::VR_AGDT_TryEnd);
 	float ternary;
 	int t0;
 	// if(g.vr_ag_tug_pl)
@@ -231,7 +231,7 @@ void VR_AGDT_TryEnd (int p, int g_)
 void VR_AGDT_Down ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGDT_Down, 3);
+	const FnFrame frame (fnum::VR_AGDT_Down);
 	[[maybe_unused]] float r;
 	float u, a, b, avg, ternary, t, there, ternary_77520, near_, tp, tug, hold, yours, speed, ternary_77538, ternary_77539, t0, t1, t5;
 	int p, g_, s1, s2, name, ternary_77509, ternary_77510, ternary_77511, oldself, ternary_77518, ternary_77535, ternary_77536, outcome, ternary_77544, s1_77545, s2_77546, ternary_77547, ternary_77548;
@@ -919,7 +919,7 @@ void VR_AGDT_Down ()
 // vr_armedgrunt_downtug_test.qc:392
 float VR_AGWS_Wid (float c)
 {
-	const FnFrame frame (fnum::VR_AGWS_Wid, 2);
+	const FnFrame frame (fnum::VR_AGWS_Wid);
 	float ternary, ternary_77501, ternary_77502, ternary_77503, ternary_77504;
 	// return c == 0 ? WID_SHOTGUN : c == 1 ? WID_NAILGUN : c == 2 ? WID_AXE : c == 3 ? WID_SWORD : c == 4 ? WID_CHAINSAW :
 	if (c == 0.0f)
@@ -970,7 +970,7 @@ float VR_AGWS_Wid (float c)
 int VR_AGWS_SName (float s)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGWS_SName, 2);
+	const FnFrame frame (fnum::VR_AGWS_SName);
 	int ternary, ternary_77501, ternary_77502, ternary_77503, ternary_77504;
 	// return s == 0 ? "pellet" : s == 1 ? "revolver slug" : s == 2 ? "nail" : s == 3 ? "super shotgun (14 pellets)" :
 	if (s == 0.0f)
@@ -1021,7 +1021,7 @@ int VR_AGWS_SName (float s)
 void VR_AGWS_Fire (glm::vec3 from, glm::vec3 dir)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGWS_Fire, 5);
+	const FnFrame frame (fnum::VR_AGWS_Fire);
 	float n, ternary, ternary_77515;
 	int pl, oldself;
 	glm::vec3 spread, ternary_77512;
@@ -1110,7 +1110,7 @@ void VR_AGWS_Fire (glm::vec3 from, glm::vec3 dir)
 void VR_AGWS_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGWS_Frame, 4);
+	const FnFrame frame (fnum::VR_AGWS_Frame);
 	float t1 = F(77533); // (read before written on a path: the VM's slot)
 	float t2 = F(77534); // (read before written on a path: the VM's slot)
 	float bt, ternary, ternary_77519, dmg, stopped, first, ternary_77524, ternary_77525, ok, judged, t0;
@@ -1468,7 +1468,7 @@ void VR_AGWS_Frame ()
 // vr_armedgrunt_downtug_test.qc:596
 void VR_AGDT_Frame (float t)
 {
-	const FnFrame frame (fnum::VR_AGDT_Frame, 2);
+	const FnFrame frame (fnum::VR_AGDT_Frame);
 	// if(t == 74) { VR_AGDT_Down(); }
 	if (t == 74.0f)
 	{

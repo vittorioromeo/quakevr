@@ -59,7 +59,7 @@ namespace qc
 // vr_revthrow_test.qc:27
 void ArrayGet_vr_rt_ang (float __indexg)
 {
-	QCPP_ENTERF(24920, 2);
+	QCPP_ENTERF(24920);
 	// float vr_rt_ang[30];     // [pass * 10 + throw]: its angle at VR_RT_SOON
 	if (!(__indexg < 0.0f))
 	{
@@ -212,7 +212,7 @@ void ArrayGet_vr_rt_ang (float __indexg)
 // vr_revthrow_test.qc:28
 void ArrayGet_vr_rt_max (float __indexg)
 {
-	QCPP_ENTERF(24921, 2);
+	QCPP_ENTERF(24921);
 	// float vr_rt_max[30];     // ... its most from then on
 	if (!(__indexg < 0.0f))
 	{
@@ -365,7 +365,7 @@ void ArrayGet_vr_rt_max (float __indexg)
 // vr_revthrow_test.qc:29
 void ArrayGet_vr_rt_stuck (float __indexg)
 {
-	QCPP_ENTERF(24922, 2);
+	QCPP_ENTERF(24922);
 	// float vr_rt_stuck[30];   // ... stuck by its point (1), else 0
 	if (!(__indexg < 0.0f))
 	{
@@ -518,7 +518,7 @@ void ArrayGet_vr_rt_stuck (float __indexg)
 // vr_revthrow_test.qc:27
 void ArraySet_vr_rt_ang (float indexs___, float value___)
 {
-	QCPP_ENTERF(24923, 2);
+	QCPP_ENTERF(24923);
 	// float vr_rt_ang[30];     // [pass * 10 + throw]: its angle at VR_RT_SOON
 	if (!(indexs___ < 0.0f))
 	{
@@ -704,7 +704,7 @@ void ArraySet_vr_rt_ang (float indexs___, float value___)
 // vr_revthrow_test.qc:28
 void ArraySet_vr_rt_max (float indexs___, float value___)
 {
-	QCPP_ENTERF(24924, 2);
+	QCPP_ENTERF(24924);
 	// float vr_rt_max[30];     // ... its most from then on
 	if (!(indexs___ < 0.0f))
 	{
@@ -890,7 +890,7 @@ void ArraySet_vr_rt_max (float indexs___, float value___)
 // vr_revthrow_test.qc:29
 void ArraySet_vr_rt_stuck (float indexs___, float value___)
 {
-	QCPP_ENTERF(24925, 2);
+	QCPP_ENTERF(24925);
 	// float vr_rt_stuck[30];   // ... stuck by its point (1), else 0
 	if (!(indexs___ < 0.0f))
 	{
@@ -1078,7 +1078,7 @@ void ArraySet_vr_rt_stuck (float indexs___, float value___)
 float VR_RT_PoleFor (float xPass)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RT_PoleFor, 2);
+	const FnFrame frame (fnum::VR_RT_PoleFor);
 	float ternary;
 	// return (xPass == 1) ? 0 : vr_rt_keepp;
 	if (xPass == 1.0f)
@@ -1094,7 +1094,7 @@ float VR_RT_PoleFor (float xPass)
 void VR_RT_Tune (float xPass)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RT_Tune, 2);
+	const FnFrame frame (fnum::VR_RT_Tune);
 	float ternary, t1;
 	// localcmd(sprintf("tune vr_throw_point_rev_pole %g\ntune vr_throw_point_rev_blade %g\n", VR_RT_PoleFor(xPass),
 	F(OFS_RETURN) = qc::VR_RT_PoleFor(xPass);
@@ -1116,7 +1116,7 @@ void VR_RT_Tune (float xPass)
 void VR_RT_Begin ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RT_Begin, 3);
+	const FnFrame frame (fnum::VR_RT_Begin);
 	// VR_Test_BeginFlags("revthrow", VR_TEST_LOUD);
 	I(OFS_PARM0) = QSTR(60354, "revthrow");
 	F(OFS_PARM1) = G->TRUE_;
@@ -1156,7 +1156,7 @@ void VR_RT_Begin ()
 float VR_RT_Angle (glm::vec3 a, glm::vec3 b)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RT_Angle, 11);
+	const FnFrame frame (fnum::VR_RT_Angle);
 	float t3;
 	glm::vec3 c;
 	// c_x = a_y * b_z - a_z * b_y;
@@ -1175,7 +1175,7 @@ float VR_RT_Angle (glm::vec3 a, glm::vec3 b)
 glm::vec3 VR_RT_Line (int w)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RT_Line, 2);
+	const FnFrame frame (fnum::VR_RT_Line);
 	// return normalize(weaponmuzzle(w) - w.origin);
 	QSETV(OFS_RETURN, qc::weaponmuzzle(w));
 	return qbi::normalize(QV(OFS_RETURN) - E(w)->origin);
@@ -1185,7 +1185,7 @@ glm::vec3 VR_RT_Line (int w)
 float VR_RT_Kind (float i)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RT_Kind, 2);
+	const FnFrame frame (fnum::VR_RT_Kind);
 	float ternary;
 	// if(i < VR_RT_SPEARS)
 	if (i < G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
@@ -1207,7 +1207,7 @@ float VR_RT_Kind (float i)
 void VR_RT_Throw ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RT_Throw, 4);
+	const FnFrame frame (fnum::VR_RT_Throw);
 	float i, kind, rate, speed, j, ternary, flags, ternary_77516, ternary_77517, ternary_77518;
 	int p, t0;
 	glm::vec3 go, side, line, v0;
@@ -1313,7 +1313,7 @@ void VR_RT_Throw ()
 void VR_RT_Sum (float xPass, float xKind)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RT_Sum, 5);
+	const FnFrame frame (fnum::VR_RT_Sum);
 	float t1 = F(85777); // (read before written on a path: the VM's slot)
 	float most, i, k, slot, ternary, t0;
 	// vr_rt_sumok = vr_rt_sumang = vr_rt_sumstuck = 0;
@@ -1326,7 +1326,7 @@ void VR_RT_Sum (float xPass, float xKind)
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < G->MOVETYPE_BOUNCE_)) break;
 		// float k = VR_RT_Kind(i);
 		k = qc::VR_RT_Kind(i);
@@ -1373,7 +1373,7 @@ void VR_RT_Sum (float xPass, float xKind)
 void VR_RT_Report ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RT_Report, 3);
+	const FnFrame frame (fnum::VR_RT_Report);
 	float spOk, spAng, spStuck, spOk1, spAng1, b, ok, ang, same, worst, i, d, t0;
 	int what, ternary;
 	// VR_RT_Sum(0, 0);
@@ -1407,7 +1407,7 @@ void VR_RT_Report ()
 	b = 1.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(b <= 2.0f)) break;
 		// VR_RT_Sum(0, b);
 		qc::VR_RT_Sum(0.0f, b);
@@ -1442,7 +1442,7 @@ void VR_RT_Report ()
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < G->MOVETYPE_BOUNCE_)) break;
 		// float d = fabs(vr_rt_ang[20 + i] - vr_rt_ang[10 + i]);
 		qc::ArrayGet_vr_rt_ang(20.0f + i);
@@ -1467,7 +1467,7 @@ void VR_RT_Report ()
 void VR_RT_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RT_Frame, 3);
+	const FnFrame frame (fnum::VR_RT_Frame);
 	float t1 = F(77511); // (read before written on a path: the VM's slot)
 	float t, stuck, touched, ang, slot, ternary, t0, t2;
 	int w, how, ternary_77507, ternary_77508, ternary_77509;

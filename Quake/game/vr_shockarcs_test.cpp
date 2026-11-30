@@ -51,7 +51,7 @@ namespace qc
 float VR_SA_FindYaw (glm::vec3 xEye)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SA_FindYaw, 3);
+	const FnFrame frame (fnum::VR_SA_FindYaw);
 	float best, bestYaw, yaw;
 	glm::vec3 dir;
 	// float best = -1;
@@ -62,7 +62,7 @@ float VR_SA_FindYaw (glm::vec3 xEye)
 	yaw = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(yaw < 360.0f)) break;
 		// vector dir = VR_WZ_Dir(yaw);
 		dir = qc::VR_WZ_Dir(yaw);
@@ -97,7 +97,7 @@ float VR_SA_FindYaw (glm::vec3 xEye)
 void VR_ShockArcs_TestFrame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ShockArcs_TestFrame, 2);
+	const FnFrame frame (fnum::VR_ShockArcs_TestFrame);
 	float ask, ternary, since, ternary_77507, lastShot, t0;
 	int who, p, oself, t1;
 	glm::vec3 look, v0;

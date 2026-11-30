@@ -64,7 +64,7 @@ namespace qc
 float MG3_NoBackpack (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_NoBackpack, 1);
+	const FnFrame frame (fnum::MG3_NoBackpack);
 	float t0, t1;
 	// float(entity e) MG3_NoBackpack = { return MG3_Campaign() && (e.flags & FL_MONSTER); };
 	t0 = qc::MG3_Campaign();
@@ -80,7 +80,7 @@ float MG3_NoBackpack (int e)
 float MG3_ShrugsOff (float xRange, float damage)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_ShrugsOff, 1);
+	const FnFrame frame (fnum::MG3_ShrugsOff);
 	float t0, t1;
 	// float(float xRange, float damage) MG3_ShrugsOff = { return MG3_Campaign() && skill > 2 && random() * xRange > damage; };
 	t0 = qc::MG3_Campaign();
@@ -98,7 +98,7 @@ float MG3_ShrugsOff (float xRange, float damage)
 float MG3_NightmarePainRest (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_NightmarePainRest, 3);
+	const FnFrame frame (fnum::MG3_NightmarePainRest);
 	float t0;
 	int t1 = I(86387); // (read before written on a path: the VM's slot)
 	int t2 = I(86388); // (read before written on a path: the VM's slot)
@@ -125,7 +125,7 @@ float MG3_NightmarePainRest (int e)
 float MG3_ShamblerCasts ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_ShamblerCasts, 1);
+	const FnFrame frame (fnum::MG3_ShamblerCasts);
 	const Ent self = game::self ();
 	float cap, t0;
 	// if(!MG3_Campaign() || skill <= 2)
@@ -155,7 +155,7 @@ float MG3_ShamblerCasts ()
 float MG3_ShalSteer (glm::vec3 dir)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_ShalSteer, 1);
+	const FnFrame frame (fnum::MG3_ShalSteer);
 	const Ent self = game::self ();
 	float speed, ternary, maxd, dist, d, t0;
 	int nearest, cur;
@@ -188,7 +188,7 @@ float MG3_ShalSteer (glm::vec3 dir)
 	// while(cur)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!cur) break;
 		// if(cur != self)
 		if (cur != G->self.ofs ())
@@ -230,7 +230,7 @@ float MG3_ShalSteer (glm::vec3 dir)
 void MG3_LaserAltTouch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_LaserAltTouch, 3);
+	const FnFrame frame (fnum::MG3_LaserAltTouch);
 	glm::vec3 org, v0, v1;
 	// if(other == self.owner)
 	if (G->other == E(G->self)->owner)
@@ -282,7 +282,7 @@ void MG3_LaserAltTouch ()
 void MG3_EnforcerAltLaser (glm::vec3 org)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_EnforcerAltLaser, 1);
+	const FnFrame frame (fnum::MG3_EnforcerAltLaser);
 	const Ent self = game::self ();
 	float ternary, t0;
 	int m;
@@ -350,7 +350,7 @@ void MG3_EnforcerAltLaser (glm::vec3 org)
 // vr_mg3_bn.qc:151
 float MG3_HknightSpikeSpeed ()
 {
-	const FnFrame frame (fnum::MG3_HknightSpikeSpeed, 1);
+	const FnFrame frame (fnum::MG3_HknightSpikeSpeed);
 	float ternary;
 	bool t0;
 	// float() MG3_HknightSpikeSpeed = { return MG3_BloodyNightmare() ? 500 : 300; };
@@ -368,7 +368,7 @@ float MG3_HknightSpikeSpeed ()
 void MG3_WizardExtraSpikes (glm::vec3 vec)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_WizardExtraSpikes, 1);
+	const FnFrame frame (fnum::MG3_WizardExtraSpikes);
 	const Ent self = game::self ();
 	float t, offs, offs2, t0, t1;
 	int m, ternary;
@@ -386,7 +386,7 @@ void MG3_WizardExtraSpikes (glm::vec3 vec)
 	// while(t > 0)
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(t > 0.0f)) break;
 		// float offs = 0.05 + random() * 0.05;
 		t0 = qbi::random() * 0.0500000007f;
@@ -446,7 +446,7 @@ void MG3_WizardExtraSpikes (glm::vec3 vec)
 void MG3_WizardPrecache ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_WizardPrecache, 1);
+	const FnFrame frame (fnum::MG3_WizardPrecache);
 	float t0;
 	// if(MG3_Campaign() && fileexists("owned/mg3/progs/w_spike2.mdl"))
 	t0 = qc::MG3_Campaign();
@@ -466,7 +466,7 @@ void MG3_WizardPrecache ()
 void MG3_OgreBurstThink ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_OgreBurstThink, 4);
+	const FnFrame frame (fnum::MG3_OgreBurstThink);
 	float t0;
 	int t1 = I(86387); // (read before written on a path: the VM's slot)
 	int ogre, oldself;
@@ -525,7 +525,7 @@ void MG3_OgreBurstThink ()
 void MG3_OgreBurst ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_OgreBurst, 1);
+	const FnFrame frame (fnum::MG3_OgreBurst);
 	const Ent self = game::self ();
 	float t0, t1;
 	int h;
@@ -557,7 +557,7 @@ void MG3_OgreBurst ()
 glm::vec3 MG3_OgreBurstVelocity (glm::vec3 vel)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_OgreBurstVelocity, 2);
+	const FnFrame frame (fnum::MG3_OgreBurstVelocity);
 	const Ent self = game::self ();
 	float t3 = F(86387); // (read before written on a path: the VM's slot)
 	float zBoost, t0;

@@ -53,7 +53,7 @@ namespace qc
 void VR_AMT_Save ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AMT_Save, 2);
+	const FnFrame frame (fnum::VR_AMT_Save);
 	const Ent self = game::self ();
 	// vr_amt_mode = cvar_hget(cvarh_vr_reload_mode);
 	F(OFS_PARM0) = G->cvarh_vr_reload_mode;
@@ -104,7 +104,7 @@ void VR_AMT_Save ()
 void VR_AMT_Restore ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AMT_Restore, 2);
+	const FnFrame frame (fnum::VR_AMT_Restore);
 	const Ent self = game::self ();
 	// cvar_set("vr_reload_mode", ftos(vr_amt_mode));
 	QBUILTIN(qb::ftos, G->vr_amt_mode);
@@ -124,7 +124,7 @@ void VR_AMT_Restore ()
 void VR_AMT_Give (float xHand, float xWid, float xFlags, float xClip)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AMT_Give, 3);
+	const FnFrame frame (fnum::VR_AMT_Give);
 	// VR_WeaponUtil_EntAddWeapon(self, xWid);
 	qc::VR_WeaponUtil_EntAddWeapon(G->self.ofs (), xWid);
 	// VRGiveEntWeapon(self, xHand, xWid, xFlags, xClip);
@@ -138,7 +138,7 @@ void VR_AMT_Give (float xHand, float xWid, float xFlags, float xClip)
 void VR_AMT_Drop (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AMT_Drop, 3);
+	const FnFrame frame (fnum::VR_AMT_Drop);
 	int r;
 	// entity r = VR_Carry_Held(self, xHand);
 	r = qc::VR_Carry_Held(G->self.ofs (), xHand);
@@ -157,7 +157,7 @@ void VR_AMT_Drop (float xHand)
 int VR_AMT_Take (float xHand, float xLeft)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AMT_Take, 2);
+	const FnFrame frame (fnum::VR_AMT_Take);
 	const Ent self = game::self ();
 	float ternary;
 	glm::vec3 at, v0, v1;
@@ -197,7 +197,7 @@ int VR_AMT_Take (float xHand, float xLeft)
 float VR_AMT_Count (int xClass)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AMT_Count, 5);
+	const FnFrame frame (fnum::VR_AMT_Count);
 	float n;
 	int e;
 	// float n = 0;
@@ -207,7 +207,7 @@ float VR_AMT_Count (int xClass)
 	// while(e)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// n++;
 		n = n + 1.0f;
@@ -223,7 +223,7 @@ float VR_AMT_Count (int xClass)
 void VR_AMT_Launcher (float xWid)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AMT_Launcher, 2);
+	const FnFrame frame (fnum::VR_AMT_Launcher);
 	const Ent self = game::self ();
 	float t1 = F(77506); // (read before written on a path: the VM's slot)
 	float t5 = F(82255); // (read before written on a path: the VM's slot)
@@ -347,7 +347,7 @@ void VR_AMT_Launcher (float xWid)
 void VR_AmmoMags_Test ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AmmoMags_Test, 3);
+	const FnFrame frame (fnum::VR_AmmoMags_Test);
 	const Ent self = game::self ();
 	float t4 = F(77519); // (read before written on a path: the VM's slot)
 	float step, f, flew, used, f0, size, f1, t1, t2, t5, t7, t8, t9, t10, t11, t12, t13, t15, t16, t17;

@@ -55,7 +55,7 @@ namespace qc
 // vr_run.qc:17
 void VR_Run_NewParms ()
 {
-	const FnFrame frame (fnum::VR_Run_NewParms, 1);
+	const FnFrame frame (fnum::VR_Run_NewParms);
 	bool t0;
 	// if(VR_GameUtil_InTutorialMap()) return; // (the tutorial's own loadout)
 	t0 = qc::VR_GameUtil_InTutorialMap() != 0.0f;
@@ -71,7 +71,7 @@ void VR_Run_NewParms ()
 // vr_run.qc:23
 float VR_Run_Damage (int targ, int, float damage)
 {
-	const FnFrame frame (fnum::VR_Run_Damage, 3);
+	const FnFrame frame (fnum::VR_Run_Damage);
 	// return VR_RunGlassCannon_Damage(targ, damage);
 	return qc::VR_RunGlassCannon_Damage(targ, damage);
 }
@@ -79,7 +79,7 @@ float VR_Run_Damage (int targ, int, float damage)
 // vr_run.qc:28
 float VR_Run_RefusesPickup (float wid)
 {
-	const FnFrame frame (fnum::VR_Run_RefusesPickup, 2);
+	const FnFrame frame (fnum::VR_Run_RefusesPickup);
 	// return VR_RunMeleeOnly_Refuses(wid);
 	return qc::VR_RunMeleeOnly_Refuses(wid);
 }
@@ -87,7 +87,7 @@ float VR_Run_RefusesPickup (float wid)
 // vr_run.qc:33
 float VR_Run_RefusesFire (float wid)
 {
-	const FnFrame frame (fnum::VR_Run_RefusesFire, 2);
+	const FnFrame frame (fnum::VR_Run_RefusesFire);
 	// return VR_RunMeleeOnly_Refuses(wid);
 	return qc::VR_RunMeleeOnly_Refuses(wid);
 }
@@ -95,7 +95,7 @@ float VR_Run_RefusesFire (float wid)
 // vr_run.qc:40
 float VR_Run_RefusesEnt (int e)
 {
-	const FnFrame frame (fnum::VR_Run_RefusesEnt, 2);
+	const FnFrame frame (fnum::VR_Run_RefusesEnt);
 	// return VR_RunMeleeOnly_RefusesEnt(e);
 	return qc::VR_RunMeleeOnly_RefusesEnt(e);
 }
@@ -104,7 +104,7 @@ float VR_Run_RefusesEnt (int e)
 void VR_Run_ItemSpawned ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Run_ItemSpawned, 1);
+	const FnFrame frame (fnum::VR_Run_ItemSpawned);
 	// VR_RunPickups_ItemSpawned();
 	QCPP_CALL(202982, 0, qct::VR_RunPickups_ItemSpawned);
 	// };
@@ -113,7 +113,7 @@ void VR_Run_ItemSpawned ()
 // vr_run.qc:52
 void VR_Run_MapSpawned (float held)
 {
-	const FnFrame frame (fnum::VR_Run_MapSpawned, 2);
+	const FnFrame frame (fnum::VR_Run_MapSpawned);
 	// VR_RunPickups_MapSpawned(held);
 	qc::VR_RunPickups_MapSpawned(held);
 	// };
@@ -122,7 +122,7 @@ void VR_Run_MapSpawned (float held)
 // vr_run.qc:59
 float VR_Run_ForcesElite (int e)
 {
-	const FnFrame frame (fnum::VR_Run_ForcesElite, 2);
+	const FnFrame frame (fnum::VR_Run_ForcesElite);
 	// return VR_RunAllElites_Forces(e);
 	return qc::VR_RunAllElites_Forces(e);
 }
@@ -131,7 +131,7 @@ float VR_Run_ForcesElite (int e)
 float VR_Run_Respawn ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Run_Respawn, 1);
+	const FnFrame frame (fnum::VR_Run_Respawn);
 	// return VR_RunIronman_Respawn();
 	QCPP_CALL(202990, 0, qct::VR_RunIronman_Respawn);
 	return F(OFS_RETURN);
@@ -141,7 +141,7 @@ float VR_Run_Respawn ()
 float VR_Run_MonsterSpawning ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Run_MonsterSpawning, 1);
+	const FnFrame frame (fnum::VR_Run_MonsterSpawning);
 	const Ent self = game::self ();
 	float t0;
 	// if(VR_GameUtil_InTutorialMap()) return 0;
@@ -166,7 +166,7 @@ float VR_Run_MonsterSpawning ()
 float VR_Run_MonsterCopy (float k)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Run_MonsterCopy, 4);
+	const FnFrame frame (fnum::VR_Run_MonsterCopy);
 	const Ent self = game::self ();
 	int orig;
 	// entity orig = other;
@@ -193,7 +193,7 @@ float VR_Run_MonsterCopy (float k)
 // vr_run.qc:99
 float VR_Run_EnemiesCheck (float count, float random)
 {
-	const FnFrame frame (fnum::VR_Run_EnemiesCheck, 2);
+	const FnFrame frame (fnum::VR_Run_EnemiesCheck);
 	float ok, t0;
 	// float ok = VR_RunEnemyRandom_Check(random);
 	ok = qc::VR_RunEnemyRandom_Check(random);
@@ -206,7 +206,7 @@ float VR_Run_EnemiesCheck (float count, float random)
 float VR_Run_EnemiesChains ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Run_EnemiesChains, 1);
+	const FnFrame frame (fnum::VR_Run_EnemiesChains);
 	// float() VR_Run_EnemiesChains = { return VR_RunEnemyCount_Chains(); };
 	QCPP_CALL(203039, 0, qct::VR_RunEnemyCount_Chains);
 	return F(OFS_RETURN);
@@ -216,7 +216,7 @@ float VR_Run_EnemiesChains ()
 float VR_Run_HubAsks (int trig)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Run_HubAsks, 2);
+	const FnFrame frame (fnum::VR_Run_HubAsks);
 	float inside, t0;
 	int t1 = I(81444); // (read before written on a path: the VM's slot)
 	// if(mapname != "vrstart" || trig.map != "start" || deathmatch || coop) return FALSE;
@@ -261,7 +261,7 @@ float VR_Run_HubAsks (int trig)
 float VR_Run_TestCheck (float w, float g_, float m)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Run_TestCheck, 4);
+	const FnFrame frame (fnum::VR_Run_TestCheck);
 	float t1 = F(81444); // (read before written on a path: the VM's slot)
 	float ok, sg, sm, load, noShotgun, noAxe, gunHolster, meleeHolster, ternary, t0;
 	int p;

@@ -191,7 +191,7 @@ namespace qc
 void ad_army_stand1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_stand1, 2);
+	const FnFrame frame (fnum::ad_army_stand1);
 	// void() ad_army_stand1 =[ $stand1, ad_army_stand2 ] {ad_monster_idle_sound(); ad_ai_stand();};
 	QCPP_STATE(0.0f, G->ad_army_stand2);
 	QCPP_CALL(546423, 0, qct::ad_monster_idle_sound);
@@ -202,7 +202,7 @@ void ad_army_stand1 ()
 void ad_army_stand2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_stand2, 2);
+	const FnFrame frame (fnum::ad_army_stand2);
 	// void() ad_army_stand2 =[ $stand2, ad_army_stand3 ] {ad_ai_stand();};
 	QCPP_STATE(1.0f, G->ad_army_stand3);
 	QCPP_CALL(546427, 0, qct::ad_ai_stand);
@@ -212,7 +212,7 @@ void ad_army_stand2 ()
 void ad_army_stand3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_stand3, 2);
+	const FnFrame frame (fnum::ad_army_stand3);
 	// void() ad_army_stand3 =[ $stand3, ad_army_stand4 ] {ad_ai_stand();};
 	QCPP_STATE(2.0f, G->ad_army_stand4);
 	QCPP_CALL(546430, 0, qct::ad_ai_stand);
@@ -222,7 +222,7 @@ void ad_army_stand3 ()
 void ad_army_stand4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_stand4, 2);
+	const FnFrame frame (fnum::ad_army_stand4);
 	// void() ad_army_stand4 =[ $stand4, ad_army_stand5 ] {ad_ai_stand();};
 	QCPP_STATE(3.0f, G->ad_army_stand5);
 	QCPP_CALL(546433, 0, qct::ad_ai_stand);
@@ -232,7 +232,7 @@ void ad_army_stand4 ()
 void ad_army_stand5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_stand5, 2);
+	const FnFrame frame (fnum::ad_army_stand5);
 	// void() ad_army_stand5 =[ $stand5, ad_army_stand6 ] {ad_ai_stand();};
 	QCPP_STATE(4.0f, G->ad_army_stand6);
 	QCPP_CALL(546436, 0, qct::ad_ai_stand);
@@ -242,7 +242,7 @@ void ad_army_stand5 ()
 void ad_army_stand6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_stand6, 2);
+	const FnFrame frame (fnum::ad_army_stand6);
 	// void() ad_army_stand6 =[ $stand6, ad_army_stand7 ] {ad_ai_stand();};
 	QCPP_STATE(5.0f, G->ad_army_stand7);
 	QCPP_CALL(546439, 0, qct::ad_ai_stand);
@@ -252,7 +252,7 @@ void ad_army_stand6 ()
 void ad_army_stand7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_stand7, 2);
+	const FnFrame frame (fnum::ad_army_stand7);
 	// void() ad_army_stand7 =[ $stand7, ad_army_stand8 ] {ad_ai_stand();};
 	QCPP_STATE(6.0f, G->ad_army_stand8);
 	QCPP_CALL(546442, 0, qct::ad_ai_stand);
@@ -262,7 +262,7 @@ void ad_army_stand7 ()
 void ad_army_stand8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_stand8, 2);
+	const FnFrame frame (fnum::ad_army_stand8);
 	// void() ad_army_stand8 =[ $stand8, ad_army_stand1 ] {ad_ai_stand();};
 	QCPP_STATE(7.0f, G->ad_army_stand1);
 	QCPP_CALL(546445, 0, qct::ad_ai_stand);
@@ -272,7 +272,7 @@ void ad_army_stand8 ()
 void ad_army_walk1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_walk1, 3);
+	const FnFrame frame (fnum::ad_army_walk1);
 	// void() ad_army_walk1 =[ $walk_1, ad_army_walk2 ] {ad_monster_footstep(ad_FALSE);ad_ai_walk(1);};
 	QCPP_STATE(90.0f, G->ad_army_walk2);
 	F(OFS_PARM0) = G->cVR_OffHand;
@@ -285,7 +285,7 @@ void ad_army_walk1 ()
 void ad_army_walk2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_walk2, 2);
+	const FnFrame frame (fnum::ad_army_walk2);
 	// void() ad_army_walk2 =[ $walk_2, ad_army_walk3 ] {ad_monster_idle_sound();ad_ai_walk(1);};
 	QCPP_STATE(91.0f, G->ad_army_walk3);
 	QCPP_CALL(546454, 0, qct::ad_monster_idle_sound);
@@ -297,7 +297,7 @@ void ad_army_walk2 ()
 void ad_army_walk3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_walk3, 3);
+	const FnFrame frame (fnum::ad_army_walk3);
 	// void() ad_army_walk3 =[ $walk_3, ad_army_walk4 ] {ad_ai_walk(1);};
 	QCPP_STATE(92.0f, G->ad_army_walk4);
 	F(OFS_PARM0) = 1.0f;
@@ -308,7 +308,7 @@ void ad_army_walk3 ()
 void ad_army_walk4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_walk4, 3);
+	const FnFrame frame (fnum::ad_army_walk4);
 	// void() ad_army_walk4 =[ $walk_4, ad_army_walk5 ] {ad_ai_walk(1);};
 	QCPP_STATE(93.0f, G->ad_army_walk5);
 	F(OFS_PARM0) = 1.0f;
@@ -319,7 +319,7 @@ void ad_army_walk4 ()
 void ad_army_walk5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_walk5, 3);
+	const FnFrame frame (fnum::ad_army_walk5);
 	// void() ad_army_walk5 =[ $walk_5, ad_army_walk6 ] {ad_ai_walk(2);};
 	QCPP_STATE(94.0f, G->ad_army_walk6);
 	F(OFS_PARM0) = 2.0f;
@@ -330,7 +330,7 @@ void ad_army_walk5 ()
 void ad_army_walk6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_walk6, 3);
+	const FnFrame frame (fnum::ad_army_walk6);
 	// void() ad_army_walk6 =[ $walk_6, ad_army_walk7 ] {ad_ai_walk(3);};
 	QCPP_STATE(95.0f, G->ad_army_walk7);
 	F(OFS_PARM0) = 3.0f;
@@ -341,7 +341,7 @@ void ad_army_walk6 ()
 void ad_army_walk7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_walk7, 3);
+	const FnFrame frame (fnum::ad_army_walk7);
 	// void() ad_army_walk7 =[ $walk_7, ad_army_walk8 ] {ad_ai_walk(4);};
 	QCPP_STATE(96.0f, G->ad_army_walk8);
 	F(OFS_PARM0) = 4.0f;
@@ -352,7 +352,7 @@ void ad_army_walk7 ()
 void ad_army_walk8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_walk8, 3);
+	const FnFrame frame (fnum::ad_army_walk8);
 	// void() ad_army_walk8 =[ $walk_8, ad_army_walk9 ] {ad_ai_walk(4);};
 	QCPP_STATE(97.0f, G->ad_army_walk9);
 	F(OFS_PARM0) = 4.0f;
@@ -363,7 +363,7 @@ void ad_army_walk8 ()
 void ad_army_walk9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_walk9, 3);
+	const FnFrame frame (fnum::ad_army_walk9);
 	// void() ad_army_walk9 =[ $walk_9, ad_army_walk10 ] {ad_ai_walk(2);};
 	QCPP_STATE(98.0f, G->ad_army_walk10);
 	F(OFS_PARM0) = 2.0f;
@@ -374,7 +374,7 @@ void ad_army_walk9 ()
 void ad_army_walk10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_walk10, 3);
+	const FnFrame frame (fnum::ad_army_walk10);
 	// void() ad_army_walk10 =[ $walk_10, ad_army_walk11 ] {ad_ai_walk(2);};
 	QCPP_STATE(99.0f, G->ad_army_walk11);
 	F(OFS_PARM0) = 2.0f;
@@ -385,7 +385,7 @@ void ad_army_walk10 ()
 void ad_army_walk11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_walk11, 3);
+	const FnFrame frame (fnum::ad_army_walk11);
 	// void() ad_army_walk11 =[ $walk_11, ad_army_walk12 ] {ad_ai_walk(2);};
 	QCPP_STATE(100.0f, G->ad_army_walk12);
 	F(OFS_PARM0) = 2.0f;
@@ -396,7 +396,7 @@ void ad_army_walk11 ()
 void ad_army_walk12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_walk12, 3);
+	const FnFrame frame (fnum::ad_army_walk12);
 	// void() ad_army_walk12 =[ $walk_12, ad_army_walk13 ] {ad_monster_footstep(ad_FALSE);ad_ai_walk(1);};
 	QCPP_STATE(101.0f, G->ad_army_walk13);
 	F(OFS_PARM0) = G->cVR_OffHand;
@@ -409,7 +409,7 @@ void ad_army_walk12 ()
 void ad_army_walk13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_walk13, 3);
+	const FnFrame frame (fnum::ad_army_walk13);
 	// void() ad_army_walk13 =[ $walk_13, ad_army_walk14 ] {ad_ai_walk(0);};
 	QCPP_STATE(102.0f, G->ad_army_walk14);
 	F(OFS_PARM0) = 0.0f;
@@ -420,7 +420,7 @@ void ad_army_walk13 ()
 void ad_army_walk14 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_walk14, 3);
+	const FnFrame frame (fnum::ad_army_walk14);
 	// void() ad_army_walk14 =[ $walk_14, ad_army_walk15 ] {ad_ai_walk(1);};
 	QCPP_STATE(103.0f, G->ad_army_walk15);
 	F(OFS_PARM0) = 1.0f;
@@ -431,7 +431,7 @@ void ad_army_walk14 ()
 void ad_army_walk15 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_walk15, 3);
+	const FnFrame frame (fnum::ad_army_walk15);
 	// void() ad_army_walk15 =[ $walk_15, ad_army_walk16 ] {ad_ai_walk(1);};
 	QCPP_STATE(104.0f, G->ad_army_walk16);
 	F(OFS_PARM0) = 1.0f;
@@ -442,7 +442,7 @@ void ad_army_walk15 ()
 void ad_army_walk16 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_walk16, 3);
+	const FnFrame frame (fnum::ad_army_walk16);
 	// void() ad_army_walk16 =[ $walk_16, ad_army_walk17 ] {ad_ai_walk(1);};
 	QCPP_STATE(105.0f, G->ad_army_walk17);
 	F(OFS_PARM0) = 1.0f;
@@ -453,7 +453,7 @@ void ad_army_walk16 ()
 void ad_army_walk17 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_walk17, 3);
+	const FnFrame frame (fnum::ad_army_walk17);
 	// void() ad_army_walk17 =[ $walk_17, ad_army_walk18 ] {ad_ai_walk(3);};
 	QCPP_STATE(106.0f, G->ad_army_walk18);
 	F(OFS_PARM0) = 3.0f;
@@ -464,7 +464,7 @@ void ad_army_walk17 ()
 void ad_army_walk18 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_walk18, 3);
+	const FnFrame frame (fnum::ad_army_walk18);
 	// void() ad_army_walk18 =[ $walk_18, ad_army_walk19 ] {ad_ai_walk(3);};
 	QCPP_STATE(107.0f, G->ad_army_walk19);
 	F(OFS_PARM0) = 3.0f;
@@ -475,7 +475,7 @@ void ad_army_walk18 ()
 void ad_army_walk19 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_walk19, 3);
+	const FnFrame frame (fnum::ad_army_walk19);
 	// void() ad_army_walk19 =[ $walk_19, ad_army_walk20 ] {ad_ai_walk(3);};
 	QCPP_STATE(108.0f, G->ad_army_walk20);
 	F(OFS_PARM0) = 3.0f;
@@ -486,7 +486,7 @@ void ad_army_walk19 ()
 void ad_army_walk20 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_walk20, 3);
+	const FnFrame frame (fnum::ad_army_walk20);
 	// void() ad_army_walk20 =[ $walk_20, ad_army_walk21 ] {ad_ai_walk(3);};
 	QCPP_STATE(109.0f, G->ad_army_walk21);
 	F(OFS_PARM0) = 3.0f;
@@ -497,7 +497,7 @@ void ad_army_walk20 ()
 void ad_army_walk21 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_walk21, 3);
+	const FnFrame frame (fnum::ad_army_walk21);
 	// void() ad_army_walk21 =[ $walk_21, ad_army_walk22 ] {ad_ai_walk(2);};
 	QCPP_STATE(110.0f, G->ad_army_walk22);
 	F(OFS_PARM0) = 2.0f;
@@ -508,7 +508,7 @@ void ad_army_walk21 ()
 void ad_army_walk22 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_walk22, 3);
+	const FnFrame frame (fnum::ad_army_walk22);
 	// void() ad_army_walk22 =[ $walk_22, ad_army_walk23 ] {ad_ai_walk(1);};
 	QCPP_STATE(111.0f, G->ad_army_walk23);
 	F(OFS_PARM0) = 1.0f;
@@ -519,7 +519,7 @@ void ad_army_walk22 ()
 void ad_army_walk23 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_walk23, 3);
+	const FnFrame frame (fnum::ad_army_walk23);
 	// void() ad_army_walk23 =[ $walk_23, ad_army_walk24 ] {ad_ai_walk(1);};
 	QCPP_STATE(112.0f, G->ad_army_walk24);
 	F(OFS_PARM0) = 1.0f;
@@ -530,7 +530,7 @@ void ad_army_walk23 ()
 void ad_army_walk24 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_walk24, 3);
+	const FnFrame frame (fnum::ad_army_walk24);
 	// void() ad_army_walk24 =[ $walk_24, ad_army_walk1 ] {ad_ai_walk(1);};
 	QCPP_STATE(113.0f, G->ad_army_walk1);
 	F(OFS_PARM0) = 1.0f;
@@ -541,7 +541,7 @@ void ad_army_walk24 ()
 void ad_army_run1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_run1, 2);
+	const FnFrame frame (fnum::ad_army_run1);
 	// void() ad_army_run1 =[ $run1,  ad_army_run2 ] {ad_monster_idle_sound();ad_ai_run(11);};
 	QCPP_STATE(73.0f, G->ad_army_run2);
 	QCPP_CALL(546549, 0, qct::ad_monster_idle_sound);
@@ -553,7 +553,7 @@ void ad_army_run1 ()
 void ad_army_run2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_run2, 3);
+	const FnFrame frame (fnum::ad_army_run2);
 	// void() ad_army_run2 =[ $run2,  ad_army_run3 ] {ad_monster_footstep(ad_FALSE);ad_ai_run(15);};
 	QCPP_STATE(74.0f, G->ad_army_run3);
 	F(OFS_PARM0) = G->cVR_OffHand;
@@ -566,7 +566,7 @@ void ad_army_run2 ()
 void ad_army_run3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_run3, 3);
+	const FnFrame frame (fnum::ad_army_run3);
 	// void() ad_army_run3 =[ $run3,  ad_army_run4 ] {ad_ai_run(10);};
 	QCPP_STATE(75.0f, G->ad_army_run4);
 	F(OFS_PARM0) = 10.0f;
@@ -577,7 +577,7 @@ void ad_army_run3 ()
 void ad_army_run4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_run4, 3);
+	const FnFrame frame (fnum::ad_army_run4);
 	// void() ad_army_run4 =[ $run4,  ad_army_run5 ] {ad_ai_run(10);};
 	QCPP_STATE(76.0f, G->ad_army_run5);
 	F(OFS_PARM0) = 10.0f;
@@ -588,7 +588,7 @@ void ad_army_run4 ()
 void ad_army_run5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_run5, 3);
+	const FnFrame frame (fnum::ad_army_run5);
 	// void() ad_army_run5 =[ $run5,  ad_army_run6 ] {ad_ai_run(8);};
 	QCPP_STATE(77.0f, G->ad_army_run6);
 	F(OFS_PARM0) = 8.0f;
@@ -599,7 +599,7 @@ void ad_army_run5 ()
 void ad_army_run6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_run6, 3);
+	const FnFrame frame (fnum::ad_army_run6);
 	// void() ad_army_run6 =[ $run6,  ad_army_run7 ] {ad_monster_footstep(ad_FALSE);ad_ai_run(15);};
 	QCPP_STATE(78.0f, G->ad_army_run7);
 	F(OFS_PARM0) = G->cVR_OffHand;
@@ -612,7 +612,7 @@ void ad_army_run6 ()
 void ad_army_run7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_run7, 3);
+	const FnFrame frame (fnum::ad_army_run7);
 	// void() ad_army_run7 =[ $run7,  ad_army_run8 ] {ad_ai_run(10);};
 	QCPP_STATE(79.0f, G->ad_army_run8);
 	F(OFS_PARM0) = 10.0f;
@@ -623,7 +623,7 @@ void ad_army_run7 ()
 void ad_army_run8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_run8, 3);
+	const FnFrame frame (fnum::ad_army_run8);
 	// void() ad_army_run8 =[ $run8,  ad_army_run1 ] {ad_ai_run(8);};
 	QCPP_STATE(80.0f, G->ad_army_run1);
 	F(OFS_PARM0) = 8.0f;
@@ -634,7 +634,7 @@ void ad_army_run8 ()
 void ad_army_runback1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_runback1, 3);
+	const FnFrame frame (fnum::ad_army_runback1);
 	// void() ad_army_runback1 =[ $run8, ad_army_runback2 ] {ad_ai_backface(8);};
 	QCPP_STATE(80.0f, G->ad_army_runback2);
 	F(OFS_PARM0) = 8.0f;
@@ -645,7 +645,7 @@ void ad_army_runback1 ()
 void ad_army_runback2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_runback2, 3);
+	const FnFrame frame (fnum::ad_army_runback2);
 	// void() ad_army_runback2 =[ $run7, ad_army_runback3 ] {ad_ai_backface(10);};
 	QCPP_STATE(79.0f, G->ad_army_runback3);
 	F(OFS_PARM0) = 10.0f;
@@ -656,7 +656,7 @@ void ad_army_runback2 ()
 void ad_army_runback3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_runback3, 3);
+	const FnFrame frame (fnum::ad_army_runback3);
 	// void() ad_army_runback3 =[ $run6, ad_army_runback4 ] {ad_monster_footstep(ad_FALSE);ad_ai_backface(15);};
 	QCPP_STATE(78.0f, G->ad_army_runback4);
 	F(OFS_PARM0) = G->cVR_OffHand;
@@ -669,7 +669,7 @@ void ad_army_runback3 ()
 void ad_army_runback4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_runback4, 3);
+	const FnFrame frame (fnum::ad_army_runback4);
 	// void() ad_army_runback4 =[ $run5, ad_army_runback5 ] {ad_ai_backface(8);};
 	QCPP_STATE(77.0f, G->ad_army_runback5);
 	F(OFS_PARM0) = 8.0f;
@@ -680,7 +680,7 @@ void ad_army_runback4 ()
 void ad_army_runback5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_runback5, 3);
+	const FnFrame frame (fnum::ad_army_runback5);
 	// void() ad_army_runback5 =[ $run4, ad_army_runback6 ] {ad_ai_backface(10);};
 	QCPP_STATE(76.0f, G->ad_army_runback6);
 	F(OFS_PARM0) = 10.0f;
@@ -691,7 +691,7 @@ void ad_army_runback5 ()
 void ad_army_runback6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_runback6, 3);
+	const FnFrame frame (fnum::ad_army_runback6);
 	// void() ad_army_runback6 =[ $run3, ad_army_runback7 ] {ad_ai_backface(10);};
 	QCPP_STATE(75.0f, G->ad_army_runback7);
 	F(OFS_PARM0) = 10.0f;
@@ -702,7 +702,7 @@ void ad_army_runback6 ()
 void ad_army_runback7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_runback7, 3);
+	const FnFrame frame (fnum::ad_army_runback7);
 	// void() ad_army_runback7 =[ $run2, ad_army_runback8 ] {ad_monster_footstep(ad_FALSE);ad_ai_backface(15);};
 	QCPP_STATE(74.0f, G->ad_army_runback8);
 	F(OFS_PARM0) = G->cVR_OffHand;
@@ -715,7 +715,7 @@ void ad_army_runback7 ()
 void ad_army_runback8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_runback8, 3);
+	const FnFrame frame (fnum::ad_army_runback8);
 	// void() ad_army_runback8 =[ $run1, ad_army_run1 ] {ad_ai_backface(11);};
 	QCPP_STATE(73.0f, G->ad_army_run1);
 	F(OFS_PARM0) = 11.0f;
@@ -726,7 +726,7 @@ void ad_army_runback8 ()
 void ad_army_fire ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_fire, 3);
+	const FnFrame frame (fnum::ad_army_fire);
 	float t0;
 	// if (VR_AimCone_Wait(ad_army_fire, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
 	t0 = qc::VR_AimCone_Wait(G->ad_army_fire.num (), G->TRUE_) != 0.0f;
@@ -770,7 +770,7 @@ void ad_army_fire ()
 void ad_army_atk1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_atk1, 2);
+	const FnFrame frame (fnum::ad_army_atk1);
 	// void() ad_army_atk1 =[ $shoot1, ad_army_atk2 ] {ad_ai_face();};
 	QCPP_STATE(81.0f, G->ad_army_atk2);
 	QCPP_CALL(546661, 0, qct::ad_ai_face);
@@ -780,7 +780,7 @@ void ad_army_atk1 ()
 void ad_army_atk2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_atk2, 2);
+	const FnFrame frame (fnum::ad_army_atk2);
 	// void() ad_army_atk2 =[ $shoot2, ad_army_atk3 ] {ad_ai_face();};
 	QCPP_STATE(82.0f, G->ad_army_atk3);
 	QCPP_CALL(546664, 0, qct::ad_ai_face);
@@ -790,7 +790,7 @@ void ad_army_atk2 ()
 void ad_army_atk3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_atk3, 2);
+	const FnFrame frame (fnum::ad_army_atk3);
 	// void() ad_army_atk3 =[ $shoot3, ad_army_atk4 ] {ad_ai_face();};
 	QCPP_STATE(83.0f, G->ad_army_atk4);
 	QCPP_CALL(546667, 0, qct::ad_ai_face);
@@ -800,7 +800,7 @@ void ad_army_atk3 ()
 void ad_army_atk4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_atk4, 2);
+	const FnFrame frame (fnum::ad_army_atk4);
 	// void() ad_army_atk4 =[ $shoot4, ad_army_atk5 ] {ad_ai_face();};
 	QCPP_STATE(84.0f, G->ad_army_atk5);
 	QCPP_CALL(546670, 0, qct::ad_ai_face);
@@ -810,7 +810,7 @@ void ad_army_atk4 ()
 void ad_army_atk5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_atk5, 2);
+	const FnFrame frame (fnum::ad_army_atk5);
 	// void() ad_army_atk5 =[ $shoot5, ad_army_atk6 ] {ad_ai_face();ad_army_fire();};
 	QCPP_STATE(85.0f, G->ad_army_atk6);
 	QCPP_CALL(546673, 0, qct::ad_ai_face);
@@ -821,7 +821,7 @@ void ad_army_atk5 ()
 void ad_army_atk6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_atk6, 2);
+	const FnFrame frame (fnum::ad_army_atk6);
 	// void() ad_army_atk6 =[ $shoot6, ad_army_atk7 ] {};
 	QCPP_STATE(86.0f, G->ad_army_atk7);
 }
@@ -830,7 +830,7 @@ void ad_army_atk6 ()
 void ad_army_atk7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_atk7, 2);
+	const FnFrame frame (fnum::ad_army_atk7);
 	// void() ad_army_atk7 =[ $shoot7, ad_army_atk8 ] {ad_ai_face();ad_SUB_CheckRefire (ad_army_atk1);};
 	QCPP_STATE(87.0f, G->ad_army_atk8);
 	QCPP_CALL(546679, 0, qct::ad_ai_face);
@@ -842,7 +842,7 @@ void ad_army_atk7 ()
 void ad_army_atk8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_atk8, 2);
+	const FnFrame frame (fnum::ad_army_atk8);
 	// void() ad_army_atk8 =[ $shoot8, ad_army_atk9 ] {};
 	QCPP_STATE(88.0f, G->ad_army_atk9);
 }
@@ -851,7 +851,7 @@ void ad_army_atk8 ()
 void ad_army_atk9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_atk9, 2);
+	const FnFrame frame (fnum::ad_army_atk9);
 	// void() ad_army_atk9 =[ $shoot9, ad_army_run1 ] {ad_ai_face();};
 	QCPP_STATE(89.0f, G->ad_army_run1);
 	QCPP_CALL(546686, 0, qct::ad_ai_face);
@@ -861,7 +861,7 @@ void ad_army_atk9 ()
 void ad_army_fire_rocket ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_fire_rocket, 3);
+	const FnFrame frame (fnum::ad_army_fire_rocket);
 	const Ent self = game::self ();
 	float t0;
 	glm::vec3 ad_org, ad_dir, v0;
@@ -907,7 +907,7 @@ void ad_army_fire_rocket ()
 void ad_army_rocket_atk1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_rocket_atk1, 2);
+	const FnFrame frame (fnum::ad_army_rocket_atk1);
 	const Ent self = game::self ();
 	glm::vec3 v0;
 	// void() ad_army_rocket_atk1 =[ $load2, ad_army_rocket_atk2 ] {ad_ai_face();
@@ -927,7 +927,7 @@ void ad_army_rocket_atk1 ()
 void ad_army_rocket_atk2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_rocket_atk2, 2);
+	const FnFrame frame (fnum::ad_army_rocket_atk2);
 	// void() ad_army_rocket_atk2 =[ $load3, ad_army_rocket_atk3 ] {ad_ai_trackenemy();};
 	QCPP_STATE(31.0f, G->ad_army_rocket_atk3);
 	QCPP_CALL(546753, 0, qct::ad_ai_trackenemy);
@@ -937,7 +937,7 @@ void ad_army_rocket_atk2 ()
 void ad_army_rocket_atk3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_rocket_atk3, 2);
+	const FnFrame frame (fnum::ad_army_rocket_atk3);
 	// void() ad_army_rocket_atk3 =[ $load4, ad_army_rocket_atk4 ] {ad_ai_trackenemy();};
 	QCPP_STATE(32.0f, G->ad_army_rocket_atk4);
 	QCPP_CALL(546756, 0, qct::ad_ai_trackenemy);
@@ -947,7 +947,7 @@ void ad_army_rocket_atk3 ()
 void ad_army_rocket_atk4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_rocket_atk4, 2);
+	const FnFrame frame (fnum::ad_army_rocket_atk4);
 	// void() ad_army_rocket_atk4 =[ $load5, ad_army_rocket_atk5 ] {ad_ai_trackenemy();};
 	QCPP_STATE(33.0f, G->ad_army_rocket_atk5);
 	QCPP_CALL(546759, 0, qct::ad_ai_trackenemy);
@@ -957,7 +957,7 @@ void ad_army_rocket_atk4 ()
 void ad_army_rocket_atk5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_rocket_atk5, 2);
+	const FnFrame frame (fnum::ad_army_rocket_atk5);
 	// void() ad_army_rocket_atk5 =[ $load6, ad_army_rocket_atk6 ] {ad_ai_trackenemy();};
 	QCPP_STATE(34.0f, G->ad_army_rocket_atk6);
 	QCPP_CALL(546762, 0, qct::ad_ai_trackenemy);
@@ -967,7 +967,7 @@ void ad_army_rocket_atk5 ()
 void ad_army_rocket_atk6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_rocket_atk6, 2);
+	const FnFrame frame (fnum::ad_army_rocket_atk6);
 	// void() ad_army_rocket_atk6 =[ $load7, ad_army_rocket_atk7 ] {ad_ai_trackenemy();};
 	QCPP_STATE(35.0f, G->ad_army_rocket_atk7);
 	QCPP_CALL(546765, 0, qct::ad_ai_trackenemy);
@@ -977,7 +977,7 @@ void ad_army_rocket_atk6 ()
 void ad_army_rocket_atk7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_rocket_atk7, 2);
+	const FnFrame frame (fnum::ad_army_rocket_atk7);
 	// void() ad_army_rocket_atk7 =[ $load8, ad_army_rocket_atk8 ] {ad_ai_trackenemy();};
 	QCPP_STATE(36.0f, G->ad_army_rocket_atk8);
 	QCPP_CALL(546768, 0, qct::ad_ai_trackenemy);
@@ -987,7 +987,7 @@ void ad_army_rocket_atk7 ()
 void ad_army_rocket_atk8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_rocket_atk8, 2);
+	const FnFrame frame (fnum::ad_army_rocket_atk8);
 	// void() ad_army_rocket_atk8 =[ $load9, ad_army_rocket_atk9 ] {ad_ai_trackenemy();};
 	QCPP_STATE(37.0f, G->ad_army_rocket_atk9);
 	QCPP_CALL(546771, 0, qct::ad_ai_trackenemy);
@@ -997,7 +997,7 @@ void ad_army_rocket_atk8 ()
 void ad_army_rocket_atk9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_rocket_atk9, 2);
+	const FnFrame frame (fnum::ad_army_rocket_atk9);
 	// void() ad_army_rocket_atk9 =[ $shoot6, ad_army_rocket_atk10 ] {ad_army_fire_rocket();};
 	QCPP_STATE(86.0f, G->ad_army_rocket_atk10);
 	QCPP_CALL(546774, 0, qct::ad_army_fire_rocket);
@@ -1007,7 +1007,7 @@ void ad_army_rocket_atk9 ()
 void ad_army_rocket_atk10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_rocket_atk10, 2);
+	const FnFrame frame (fnum::ad_army_rocket_atk10);
 	// void() ad_army_rocket_atk10 =[ $shoot7, ad_army_rocket_atk11 ] {};
 	QCPP_STATE(87.0f, G->ad_army_rocket_atk11);
 }
@@ -1016,7 +1016,7 @@ void ad_army_rocket_atk10 ()
 void ad_army_rocket_atk11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_rocket_atk11, 3);
+	const FnFrame frame (fnum::ad_army_rocket_atk11);
 	// void() ad_army_rocket_atk11 =[ $shoot8, ad_army_rocket_atk12 ] {ad_SUB_CheckRefire (ad_army_rocket_atk1);};
 	QCPP_STATE(88.0f, G->ad_army_rocket_atk12);
 	I(OFS_PARM0) = G->ad_army_rocket_atk1.num ();
@@ -1027,7 +1027,7 @@ void ad_army_rocket_atk11 ()
 void ad_army_rocket_atk12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_rocket_atk12, 2);
+	const FnFrame frame (fnum::ad_army_rocket_atk12);
 	// void() ad_army_rocket_atk12 =[ $shoot9, ad_army_run1 ] {ad_ai_face();};
 	QCPP_STATE(89.0f, G->ad_army_run1);
 	QCPP_CALL(546783, 0, qct::ad_ai_face);
@@ -1037,7 +1037,7 @@ void ad_army_rocket_atk12 ()
 void ad_army_grenade_atk1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_grenade_atk1, 2);
+	const FnFrame frame (fnum::ad_army_grenade_atk1);
 	const Ent self = game::self ();
 	// void() ad_army_grenade_atk1 =[ $shoot1, ad_army_grenade_atk2 ] {ad_ai_face();
 	QCPP_STATE(81.0f, G->ad_army_grenade_atk2);
@@ -1056,7 +1056,7 @@ void ad_army_grenade_atk1 ()
 void ad_army_grenade_atk2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_grenade_atk2, 2);
+	const FnFrame frame (fnum::ad_army_grenade_atk2);
 	const Ent self = game::self ();
 	// void() ad_army_grenade_atk2 =[ $shoot2, ad_army_grenade_atk3 ] {ad_ai_face();
 	QCPP_STATE(82.0f, G->ad_army_grenade_atk3);
@@ -1074,7 +1074,7 @@ void ad_army_grenade_atk2 ()
 void ad_army_grenade_atk3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_grenade_atk3, 2);
+	const FnFrame frame (fnum::ad_army_grenade_atk3);
 	const Ent self = game::self ();
 	// void() ad_army_grenade_atk3 =[ $shoot3, ad_army_grenade_atk4 ] {ad_ai_face();
 	QCPP_STATE(83.0f, G->ad_army_grenade_atk4);
@@ -1088,7 +1088,7 @@ void ad_army_grenade_atk3 ()
 void ad_army_grenade_atk4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_grenade_atk4, 2);
+	const FnFrame frame (fnum::ad_army_grenade_atk4);
 	const Ent self = game::self ();
 	// void() ad_army_grenade_atk4 =[ $shoot4, ad_army_grenade_atk5 ] {ad_ai_face();
 	QCPP_STATE(84.0f, G->ad_army_grenade_atk5);
@@ -1102,7 +1102,7 @@ void ad_army_grenade_atk4 ()
 void ad_army_grenade_atk5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_grenade_atk5, 4);
+	const FnFrame frame (fnum::ad_army_grenade_atk5);
 	const Ent self = game::self ();
 	float t0;
 	glm::vec3 v0;
@@ -1131,7 +1131,7 @@ void ad_army_grenade_atk5 ()
 void ad_army_grenade_atk6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_grenade_atk6, 2);
+	const FnFrame frame (fnum::ad_army_grenade_atk6);
 	// void() ad_army_grenade_atk6 =[ $shoot6, ad_army_grenade_atk7 ] {};
 	QCPP_STATE(86.0f, G->ad_army_grenade_atk7);
 }
@@ -1140,7 +1140,7 @@ void ad_army_grenade_atk6 ()
 void ad_army_grenade_atk7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_grenade_atk7, 2);
+	const FnFrame frame (fnum::ad_army_grenade_atk7);
 	// void() ad_army_grenade_atk7 =[ $shoot7, ad_army_grenade_atk8 ] {ad_ai_face();};
 	QCPP_STATE(87.0f, G->ad_army_grenade_atk8);
 	QCPP_CALL(546857, 0, qct::ad_ai_face);
@@ -1150,7 +1150,7 @@ void ad_army_grenade_atk7 ()
 void ad_army_grenade_atk8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_grenade_atk8, 3);
+	const FnFrame frame (fnum::ad_army_grenade_atk8);
 	// void() ad_army_grenade_atk8 =[ $shoot8, ad_army_grenade_atk9 ] {ad_SUB_CheckRefire (ad_army_grenade_atk1);};
 	QCPP_STATE(88.0f, G->ad_army_grenade_atk9);
 	I(OFS_PARM0) = G->ad_army_grenade_atk1.num ();
@@ -1161,7 +1161,7 @@ void ad_army_grenade_atk8 ()
 void ad_army_grenade_atk9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_grenade_atk9, 2);
+	const FnFrame frame (fnum::ad_army_grenade_atk9);
 	// void() ad_army_grenade_atk9 =[ $shoot9, ad_army_run1 ] {ad_ai_face();};
 	QCPP_STATE(89.0f, G->ad_army_run1);
 	QCPP_CALL(546864, 0, qct::ad_ai_face);
@@ -1171,7 +1171,7 @@ void ad_army_grenade_atk9 ()
 void ad_army_plasma_fire ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_plasma_fire, 3);
+	const FnFrame frame (fnum::ad_army_plasma_fire);
 	const Ent self = game::self ();
 	float t0;
 	glm::vec3 ad_org, ad_vec, v0;
@@ -1211,7 +1211,7 @@ void ad_army_plasma_fire ()
 void ad_army_plasma_atk1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_plasma_atk1, 2);
+	const FnFrame frame (fnum::ad_army_plasma_atk1);
 	const Ent self = game::self ();
 	// void() ad_army_plasma_atk1 =[ $shoot1, ad_army_plasma_atk2 ] {ad_ai_face();
 	QCPP_STATE(81.0f, G->ad_army_plasma_atk2);
@@ -1227,7 +1227,7 @@ void ad_army_plasma_atk1 ()
 void ad_army_plasma_atk2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_plasma_atk2, 2);
+	const FnFrame frame (fnum::ad_army_plasma_atk2);
 	// void() ad_army_plasma_atk2 =[ $shoot2, ad_army_plasma_atk3 ] {ad_ai_face();};
 	QCPP_STATE(82.0f, G->ad_army_plasma_atk3);
 	QCPP_CALL(546920, 0, qct::ad_ai_face);
@@ -1237,7 +1237,7 @@ void ad_army_plasma_atk2 ()
 void ad_army_plasma_atk3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_plasma_atk3, 2);
+	const FnFrame frame (fnum::ad_army_plasma_atk3);
 	// void() ad_army_plasma_atk3 =[ $shoot3, ad_army_plasma_atk4 ] {ad_ai_face();};
 	QCPP_STATE(83.0f, G->ad_army_plasma_atk4);
 	QCPP_CALL(546923, 0, qct::ad_ai_face);
@@ -1247,7 +1247,7 @@ void ad_army_plasma_atk3 ()
 void ad_army_plasma_atk4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_plasma_atk4, 2);
+	const FnFrame frame (fnum::ad_army_plasma_atk4);
 	// void() ad_army_plasma_atk4 =[ $shoot4, ad_army_plasma_atk5 ] {ad_ai_face();};
 	QCPP_STATE(84.0f, G->ad_army_plasma_atk5);
 	QCPP_CALL(546926, 0, qct::ad_ai_face);
@@ -1257,7 +1257,7 @@ void ad_army_plasma_atk4 ()
 void ad_army_plasma_atk5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_plasma_atk5, 2);
+	const FnFrame frame (fnum::ad_army_plasma_atk5);
 	// void() ad_army_plasma_atk5 =[ $shoot5, ad_army_plasma_atk6 ] {ad_ai_face();ad_army_plasma_fire();};
 	QCPP_STATE(85.0f, G->ad_army_plasma_atk6);
 	QCPP_CALL(546929, 0, qct::ad_ai_face);
@@ -1268,7 +1268,7 @@ void ad_army_plasma_atk5 ()
 void ad_army_plasma_atk6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_plasma_atk6, 2);
+	const FnFrame frame (fnum::ad_army_plasma_atk6);
 	// void() ad_army_plasma_atk6 =[ $shoot6, ad_army_plasma_atk7 ] {};
 	QCPP_STATE(86.0f, G->ad_army_plasma_atk7);
 }
@@ -1277,7 +1277,7 @@ void ad_army_plasma_atk6 ()
 void ad_army_plasma_atk7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_plasma_atk7, 2);
+	const FnFrame frame (fnum::ad_army_plasma_atk7);
 	// void() ad_army_plasma_atk7 =[ $shoot7, ad_army_plasma_atk8 ] {ad_ai_face();};
 	QCPP_STATE(87.0f, G->ad_army_plasma_atk8);
 	QCPP_CALL(546935, 0, qct::ad_ai_face);
@@ -1287,7 +1287,7 @@ void ad_army_plasma_atk7 ()
 void ad_army_plasma_atk8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_plasma_atk8, 3);
+	const FnFrame frame (fnum::ad_army_plasma_atk8);
 	// void() ad_army_plasma_atk8 =[ $shoot8, ad_army_plasma_atk9 ] {ad_SUB_CheckRefire (ad_army_plasma_atk1);};
 	QCPP_STATE(88.0f, G->ad_army_plasma_atk9);
 	I(OFS_PARM0) = G->ad_army_plasma_atk1.num ();
@@ -1298,7 +1298,7 @@ void ad_army_plasma_atk8 ()
 void ad_army_plasma_atk9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_plasma_atk9, 2);
+	const FnFrame frame (fnum::ad_army_plasma_atk9);
 	// void() ad_army_plasma_atk9 =[ $shoot9, ad_army_run1 ] {ad_ai_face();};
 	QCPP_STATE(89.0f, G->ad_army_run1);
 	QCPP_CALL(546942, 0, qct::ad_ai_face);
@@ -1308,7 +1308,7 @@ void ad_army_plasma_atk9 ()
 void ad_army_pain1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_pain1, 2);
+	const FnFrame frame (fnum::ad_army_pain1);
 	// void() ad_army_pain1 =[ $pain1,  ad_army_pain2 ] {};
 	QCPP_STATE(40.0f, G->ad_army_pain2);
 }
@@ -1317,7 +1317,7 @@ void ad_army_pain1 ()
 void ad_army_pain2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_pain2, 2);
+	const FnFrame frame (fnum::ad_army_pain2);
 	// void() ad_army_pain2 =[ $pain2,  ad_army_pain3 ] {};
 	QCPP_STATE(41.0f, G->ad_army_pain3);
 }
@@ -1326,7 +1326,7 @@ void ad_army_pain2 ()
 void ad_army_pain3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_pain3, 2);
+	const FnFrame frame (fnum::ad_army_pain3);
 	// void() ad_army_pain3 =[ $pain3,  ad_army_pain4 ] {};
 	QCPP_STATE(42.0f, G->ad_army_pain4);
 }
@@ -1335,7 +1335,7 @@ void ad_army_pain3 ()
 void ad_army_pain4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_pain4, 2);
+	const FnFrame frame (fnum::ad_army_pain4);
 	// void() ad_army_pain4 =[ $pain4,  ad_army_pain5 ] {};
 	QCPP_STATE(43.0f, G->ad_army_pain5);
 }
@@ -1344,7 +1344,7 @@ void ad_army_pain4 ()
 void ad_army_pain5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_pain5, 2);
+	const FnFrame frame (fnum::ad_army_pain5);
 	// void() ad_army_pain5 =[ $pain5,  ad_army_pain6 ] {};
 	QCPP_STATE(44.0f, G->ad_army_pain6);
 }
@@ -1353,7 +1353,7 @@ void ad_army_pain5 ()
 void ad_army_pain6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_pain6, 3);
+	const FnFrame frame (fnum::ad_army_pain6);
 	// void() ad_army_pain6 =[ $pain6,  ad_army_run1 ] {ad_ai_pain(1);};
 	QCPP_STATE(45.0f, G->ad_army_run1);
 	F(OFS_PARM0) = 1.0f;
@@ -1364,7 +1364,7 @@ void ad_army_pain6 ()
 void ad_army_painb1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_painb1, 2);
+	const FnFrame frame (fnum::ad_army_painb1);
 	// void() ad_army_painb1 =[ $painb1, ad_army_painb2 ] {};
 	QCPP_STATE(46.0f, G->ad_army_painb2);
 }
@@ -1373,7 +1373,7 @@ void ad_army_painb1 ()
 void ad_army_painb2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_painb2, 3);
+	const FnFrame frame (fnum::ad_army_painb2);
 	// void() ad_army_painb2 =[ $painb2, ad_army_painb3 ] {ad_ai_painforward(13);};
 	QCPP_STATE(47.0f, G->ad_army_painb3);
 	F(OFS_PARM0) = 13.0f;
@@ -1384,7 +1384,7 @@ void ad_army_painb2 ()
 void ad_army_painb3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_painb3, 3);
+	const FnFrame frame (fnum::ad_army_painb3);
 	// void() ad_army_painb3 =[ $painb3, ad_army_painb4 ] {ad_ai_painforward(9);};
 	QCPP_STATE(48.0f, G->ad_army_painb4);
 	F(OFS_PARM0) = 9.0f;
@@ -1395,7 +1395,7 @@ void ad_army_painb3 ()
 void ad_army_painb4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_painb4, 2);
+	const FnFrame frame (fnum::ad_army_painb4);
 	// void() ad_army_painb4 =[ $painb4, ad_army_painb5 ] {};
 	QCPP_STATE(49.0f, G->ad_army_painb5);
 }
@@ -1404,7 +1404,7 @@ void ad_army_painb4 ()
 void ad_army_painb5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_painb5, 2);
+	const FnFrame frame (fnum::ad_army_painb5);
 	// void() ad_army_painb5 =[ $painb5, ad_army_painb6 ] {};
 	QCPP_STATE(50.0f, G->ad_army_painb6);
 }
@@ -1413,7 +1413,7 @@ void ad_army_painb5 ()
 void ad_army_painb6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_painb6, 2);
+	const FnFrame frame (fnum::ad_army_painb6);
 	// void() ad_army_painb6 =[ $painb6, ad_army_painb7 ] {};
 	QCPP_STATE(51.0f, G->ad_army_painb7);
 }
@@ -1422,7 +1422,7 @@ void ad_army_painb6 ()
 void ad_army_painb7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_painb7, 2);
+	const FnFrame frame (fnum::ad_army_painb7);
 	// void() ad_army_painb7 =[ $painb7, ad_army_painb8 ] {};
 	QCPP_STATE(52.0f, G->ad_army_painb8);
 }
@@ -1431,7 +1431,7 @@ void ad_army_painb7 ()
 void ad_army_painb8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_painb8, 2);
+	const FnFrame frame (fnum::ad_army_painb8);
 	// void() ad_army_painb8 =[ $painb8, ad_army_painb9 ] {};
 	QCPP_STATE(53.0f, G->ad_army_painb9);
 }
@@ -1440,7 +1440,7 @@ void ad_army_painb8 ()
 void ad_army_painb9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_painb9, 2);
+	const FnFrame frame (fnum::ad_army_painb9);
 	// void() ad_army_painb9 =[ $painb9, ad_army_painb10] {};
 	QCPP_STATE(54.0f, G->ad_army_painb10);
 }
@@ -1449,7 +1449,7 @@ void ad_army_painb9 ()
 void ad_army_painb10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_painb10, 2);
+	const FnFrame frame (fnum::ad_army_painb10);
 	// void() ad_army_painb10=[ $painb10, ad_army_painb11] {};
 	QCPP_STATE(55.0f, G->ad_army_painb11);
 }
@@ -1458,7 +1458,7 @@ void ad_army_painb10 ()
 void ad_army_painb11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_painb11, 3);
+	const FnFrame frame (fnum::ad_army_painb11);
 	// void() ad_army_painb11=[ $painb11, ad_army_painb12] {ad_monster_footstep(ad_FALSE);};
 	QCPP_STATE(56.0f, G->ad_army_painb12);
 	F(OFS_PARM0) = G->cVR_OffHand;
@@ -1469,7 +1469,7 @@ void ad_army_painb11 ()
 void ad_army_painb12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_painb12, 3);
+	const FnFrame frame (fnum::ad_army_painb12);
 	// void() ad_army_painb12=[ $painb12, ad_army_painb13] {ad_ai_pain(2);};
 	QCPP_STATE(57.0f, G->ad_army_painb13);
 	F(OFS_PARM0) = 2.0f;
@@ -1480,7 +1480,7 @@ void ad_army_painb12 ()
 void ad_army_painb13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_painb13, 2);
+	const FnFrame frame (fnum::ad_army_painb13);
 	// void() ad_army_painb13=[ $painb13, ad_army_painb14] {};
 	QCPP_STATE(58.0f, G->ad_army_painb14);
 }
@@ -1489,7 +1489,7 @@ void ad_army_painb13 ()
 void ad_army_painb14 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_painb14, 2);
+	const FnFrame frame (fnum::ad_army_painb14);
 	// void() ad_army_painb14=[ $painb14, ad_army_run1 ] {};
 	QCPP_STATE(59.0f, G->ad_army_run1);
 }
@@ -1498,7 +1498,7 @@ void ad_army_painb14 ()
 void ad_army_painc1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_painc1, 2);
+	const FnFrame frame (fnum::ad_army_painc1);
 	// void() ad_army_painc1 =[ $painc1, ad_army_painc2 ] {};
 	QCPP_STATE(60.0f, G->ad_army_painc2);
 }
@@ -1507,7 +1507,7 @@ void ad_army_painc1 ()
 void ad_army_painc2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_painc2, 3);
+	const FnFrame frame (fnum::ad_army_painc2);
 	// void() ad_army_painc2 =[ $painc2, ad_army_painc3 ] {ad_ai_pain(1);};
 	QCPP_STATE(61.0f, G->ad_army_painc3);
 	F(OFS_PARM0) = 1.0f;
@@ -1518,7 +1518,7 @@ void ad_army_painc2 ()
 void ad_army_painc3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_painc3, 2);
+	const FnFrame frame (fnum::ad_army_painc3);
 	// void() ad_army_painc3 =[ $painc3, ad_army_painc4 ] {};
 	QCPP_STATE(62.0f, G->ad_army_painc4);
 }
@@ -1527,7 +1527,7 @@ void ad_army_painc3 ()
 void ad_army_painc4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_painc4, 2);
+	const FnFrame frame (fnum::ad_army_painc4);
 	// void() ad_army_painc4 =[ $painc4, ad_army_painc5 ] {};
 	QCPP_STATE(63.0f, G->ad_army_painc5);
 }
@@ -1536,7 +1536,7 @@ void ad_army_painc4 ()
 void ad_army_painc5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_painc5, 3);
+	const FnFrame frame (fnum::ad_army_painc5);
 	// void() ad_army_painc5 =[ $painc5, ad_army_painc6 ] {ad_ai_painforward(1);};
 	QCPP_STATE(64.0f, G->ad_army_painc6);
 	F(OFS_PARM0) = 1.0f;
@@ -1547,7 +1547,7 @@ void ad_army_painc5 ()
 void ad_army_painc6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_painc6, 3);
+	const FnFrame frame (fnum::ad_army_painc6);
 	// void() ad_army_painc6 =[ $painc6, ad_army_painc7 ] {ad_ai_painforward(1);};
 	QCPP_STATE(65.0f, G->ad_army_painc7);
 	F(OFS_PARM0) = 1.0f;
@@ -1558,7 +1558,7 @@ void ad_army_painc6 ()
 void ad_army_painc7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_painc7, 2);
+	const FnFrame frame (fnum::ad_army_painc7);
 	// void() ad_army_painc7 =[ $painc7, ad_army_painc8 ] {};
 	QCPP_STATE(66.0f, G->ad_army_painc8);
 }
@@ -1567,7 +1567,7 @@ void ad_army_painc7 ()
 void ad_army_painc8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_painc8, 3);
+	const FnFrame frame (fnum::ad_army_painc8);
 	// void() ad_army_painc8 =[ $painc8, ad_army_painc9 ] {ad_ai_pain(1);};
 	QCPP_STATE(67.0f, G->ad_army_painc9);
 	F(OFS_PARM0) = 1.0f;
@@ -1578,7 +1578,7 @@ void ad_army_painc8 ()
 void ad_army_painc9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_painc9, 3);
+	const FnFrame frame (fnum::ad_army_painc9);
 	// void() ad_army_painc9 =[ $painc9, ad_army_painc10] {ad_monster_footstep(ad_FALSE); ad_ai_painforward(4);};
 	QCPP_STATE(68.0f, G->ad_army_painc10);
 	F(OFS_PARM0) = G->cVR_OffHand;
@@ -1591,7 +1591,7 @@ void ad_army_painc9 ()
 void ad_army_painc10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_painc10, 3);
+	const FnFrame frame (fnum::ad_army_painc10);
 	// void() ad_army_painc10=[ $painc10, ad_army_painc11] {ad_ai_painforward(3);};
 	QCPP_STATE(69.0f, G->ad_army_painc11);
 	F(OFS_PARM0) = 3.0f;
@@ -1602,7 +1602,7 @@ void ad_army_painc10 ()
 void ad_army_painc11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_painc11, 3);
+	const FnFrame frame (fnum::ad_army_painc11);
 	// void() ad_army_painc11=[ $painc11, ad_army_painc12] {ad_ai_painforward(6);};
 	QCPP_STATE(70.0f, G->ad_army_painc12);
 	F(OFS_PARM0) = 6.0f;
@@ -1613,7 +1613,7 @@ void ad_army_painc11 ()
 void ad_army_painc12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_painc12, 3);
+	const FnFrame frame (fnum::ad_army_painc12);
 	// void() ad_army_painc12=[ $painc12, ad_army_painc13] {ad_ai_painforward(8);};
 	QCPP_STATE(71.0f, G->ad_army_painc13);
 	F(OFS_PARM0) = 8.0f;
@@ -1624,7 +1624,7 @@ void ad_army_painc12 ()
 void ad_army_painc13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_painc13, 2);
+	const FnFrame frame (fnum::ad_army_painc13);
 	// void() ad_army_painc13=[ $painc13, ad_army_run1] {};
 	QCPP_STATE(72.0f, G->ad_army_run1);
 }
@@ -1633,7 +1633,7 @@ void ad_army_painc13 ()
 void ad_army_pain (int, int ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_pain, 3);
+	const FnFrame frame (fnum::ad_army_pain);
 	const Ent self = game::self ();
 	float t0;
 	// ad_monster_pain_check(ad_attacker, ad_damage);
@@ -1717,7 +1717,7 @@ s547119:
 void ad_army_die1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_die1, 2);
+	const FnFrame frame (fnum::ad_army_die1);
 	// void() ad_army_die1 =[ $death1, ad_army_die2 ] {};
 	QCPP_STATE(8.0f, G->ad_army_die2);
 }
@@ -1726,7 +1726,7 @@ void ad_army_die1 ()
 void ad_army_die2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_die2, 2);
+	const FnFrame frame (fnum::ad_army_die2);
 	// void() ad_army_die2 =[ $death2, ad_army_die3 ] {ad_monster_check_gib();};
 	QCPP_STATE(9.0f, G->ad_army_die3);
 	QCPP_CALL(547123, 0, qct::ad_monster_check_gib);
@@ -1736,7 +1736,7 @@ void ad_army_die2 ()
 void ad_army_die3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_die3, 2);
+	const FnFrame frame (fnum::ad_army_die3);
 	// void() ad_army_die3 =[ $death3, ad_army_die4 ] {ad_monster_check_gib();
 	QCPP_STATE(10.0f, G->ad_army_die4);
 	qc::ad_monster_check_gib();
@@ -1752,7 +1752,7 @@ void ad_army_die3 ()
 void ad_army_die4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_die4, 2);
+	const FnFrame frame (fnum::ad_army_die4);
 	// void() ad_army_die4 =[ $death4, ad_army_die5 ] {};
 	QCPP_STATE(11.0f, G->ad_army_die5);
 }
@@ -1761,7 +1761,7 @@ void ad_army_die4 ()
 void ad_army_die5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_die5, 2);
+	const FnFrame frame (fnum::ad_army_die5);
 	// void() ad_army_die5 =[ $death5, ad_army_die6 ] {};
 	QCPP_STATE(12.0f, G->ad_army_die6);
 }
@@ -1770,7 +1770,7 @@ void ad_army_die5 ()
 void ad_army_die6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_die6, 2);
+	const FnFrame frame (fnum::ad_army_die6);
 	// void() ad_army_die6 =[ $death6, ad_army_die7 ] {};
 	QCPP_STATE(13.0f, G->ad_army_die7);
 }
@@ -1779,7 +1779,7 @@ void ad_army_die6 ()
 void ad_army_die7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_die7, 2);
+	const FnFrame frame (fnum::ad_army_die7);
 	// void() ad_army_die7 =[ $death7, ad_army_die8 ] {};
 	QCPP_STATE(14.0f, G->ad_army_die8);
 }
@@ -1788,7 +1788,7 @@ void ad_army_die7 ()
 void ad_army_die8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_die8, 2);
+	const FnFrame frame (fnum::ad_army_die8);
 	// void() ad_army_die8 =[ $death8, ad_army_die9 ] {};
 	QCPP_STATE(15.0f, G->ad_army_die9);
 }
@@ -1797,7 +1797,7 @@ void ad_army_die8 ()
 void ad_army_die9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_die9, 2);
+	const FnFrame frame (fnum::ad_army_die9);
 	// void() ad_army_die9 =[ $death9, ad_army_die10 ] {ad_monster_death_postcheck();};
 	QCPP_STATE(16.0f, G->ad_army_die10);
 	QCPP_CALL(547144, 0, qct::ad_monster_death_postcheck);
@@ -1807,7 +1807,7 @@ void ad_army_die9 ()
 void ad_army_die10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_die10, 2);
+	const FnFrame frame (fnum::ad_army_die10);
 	// void() ad_army_die10 =[ $death10, ad_army_die10 ] {ad_monster_deadbody_check();};
 	QCPP_STATE(17.0f, G->ad_army_die10);
 	QCPP_CALL(547147, 0, qct::ad_monster_deadbody_check);
@@ -1817,7 +1817,7 @@ void ad_army_die10 ()
 void ad_army_cdie1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_cdie1, 2);
+	const FnFrame frame (fnum::ad_army_cdie1);
 	// void() ad_army_cdie1 =[ $deathc1, ad_army_cdie2 ] {};
 	QCPP_STATE(18.0f, G->ad_army_cdie2);
 }
@@ -1826,7 +1826,7 @@ void ad_army_cdie1 ()
 void ad_army_cdie2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_cdie2, 2);
+	const FnFrame frame (fnum::ad_army_cdie2);
 	// void() ad_army_cdie2 =[ $deathc2, ad_army_cdie3 ] {ad_monster_check_gib();ad_ai_back(5);};
 	QCPP_STATE(19.0f, G->ad_army_cdie3);
 	QCPP_CALL(547152, 0, qct::ad_monster_check_gib);
@@ -1838,7 +1838,7 @@ void ad_army_cdie2 ()
 void ad_army_cdie3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_cdie3, 2);
+	const FnFrame frame (fnum::ad_army_cdie3);
 	// void() ad_army_cdie3 =[ $deathc3, ad_army_cdie4 ] {ad_monster_check_gib();
 	QCPP_STATE(20.0f, G->ad_army_cdie4);
 	qc::ad_monster_check_gib();
@@ -1855,7 +1855,7 @@ void ad_army_cdie3 ()
 void ad_army_cdie4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_cdie4, 3);
+	const FnFrame frame (fnum::ad_army_cdie4);
 	// void() ad_army_cdie4 =[ $deathc4, ad_army_cdie5 ] {ad_ai_back(13);};
 	QCPP_STATE(21.0f, G->ad_army_cdie5);
 	F(OFS_PARM0) = 13.0f;
@@ -1866,7 +1866,7 @@ void ad_army_cdie4 ()
 void ad_army_cdie5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_cdie5, 3);
+	const FnFrame frame (fnum::ad_army_cdie5);
 	// void() ad_army_cdie5 =[ $deathc5, ad_army_cdie6 ] {ad_ai_back(3);};
 	QCPP_STATE(22.0f, G->ad_army_cdie6);
 	F(OFS_PARM0) = 3.0f;
@@ -1877,7 +1877,7 @@ void ad_army_cdie5 ()
 void ad_army_cdie6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_cdie6, 3);
+	const FnFrame frame (fnum::ad_army_cdie6);
 	// void() ad_army_cdie6 =[ $deathc6, ad_army_cdie7 ] {ad_ai_back(4);};
 	QCPP_STATE(23.0f, G->ad_army_cdie7);
 	F(OFS_PARM0) = 4.0f;
@@ -1888,7 +1888,7 @@ void ad_army_cdie6 ()
 void ad_army_cdie7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_cdie7, 2);
+	const FnFrame frame (fnum::ad_army_cdie7);
 	// void() ad_army_cdie7 =[ $deathc7, ad_army_cdie8 ] {};
 	QCPP_STATE(24.0f, G->ad_army_cdie8);
 }
@@ -1897,7 +1897,7 @@ void ad_army_cdie7 ()
 void ad_army_cdie8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_cdie8, 2);
+	const FnFrame frame (fnum::ad_army_cdie8);
 	// void() ad_army_cdie8 =[ $deathc8, ad_army_cdie9 ] {};
 	QCPP_STATE(25.0f, G->ad_army_cdie9);
 }
@@ -1906,7 +1906,7 @@ void ad_army_cdie8 ()
 void ad_army_cdie9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_cdie9, 2);
+	const FnFrame frame (fnum::ad_army_cdie9);
 	// void() ad_army_cdie9 =[ $deathc9, ad_army_cdie10 ] {};
 	QCPP_STATE(26.0f, G->ad_army_cdie10);
 }
@@ -1915,7 +1915,7 @@ void ad_army_cdie9 ()
 void ad_army_cdie10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_cdie10, 2);
+	const FnFrame frame (fnum::ad_army_cdie10);
 	// void() ad_army_cdie10 =[ $deathc10, ad_army_cdie11 ] {ad_monster_death_postcheck();};
 	QCPP_STATE(27.0f, G->ad_army_cdie11);
 	QCPP_CALL(547185, 0, qct::ad_monster_death_postcheck);
@@ -1925,7 +1925,7 @@ void ad_army_cdie10 ()
 void ad_army_cdie11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_cdie11, 2);
+	const FnFrame frame (fnum::ad_army_cdie11);
 	// void() ad_army_cdie11 =[ $deathc11, ad_army_cdie11 ] {ad_monster_deadbody_check();};
 	QCPP_STATE(28.0f, G->ad_army_cdie11);
 	QCPP_CALL(547188, 0, qct::ad_monster_deadbody_check);
@@ -1935,7 +1935,7 @@ void ad_army_cdie11 ()
 void ad_army_die ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_die, 1);
+	const FnFrame frame (fnum::ad_army_die);
 	float t0;
 	// ad_monster_death_precheck();
 	qc::ad_monster_death_precheck();
@@ -1962,7 +1962,7 @@ void ad_army_die ()
 void ad_monster_army ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_army, 1);
+	const FnFrame frame (fnum::ad_monster_army);
 	float t0;
 	// if (ad_monster_checkrandomizer() == ad_TRUE) return;
 	F(OFS_RETURN) = qc::ad_monster_checkrandomizer();
@@ -2135,7 +2135,7 @@ void ad_monster_army ()
 void ad_monster_army_rocket ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_army_rocket, 1);
+	const FnFrame frame (fnum::ad_monster_army_rocket);
 	float t0;
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
 	F(OFS_RETURN) = qc::ad_monster_checkspawn();
@@ -2207,7 +2207,7 @@ void ad_monster_army_rocket ()
 void ad_monster_army_grenade ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_army_grenade, 1);
+	const FnFrame frame (fnum::ad_monster_army_grenade);
 	float t0;
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
 	F(OFS_RETURN) = qc::ad_monster_checkspawn();
@@ -2275,7 +2275,7 @@ void ad_monster_army_grenade ()
 void ad_monster_army_plasma ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_army_plasma, 1);
+	const FnFrame frame (fnum::ad_monster_army_plasma);
 	float t0;
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
 	F(OFS_RETURN) = qc::ad_monster_checkspawn();

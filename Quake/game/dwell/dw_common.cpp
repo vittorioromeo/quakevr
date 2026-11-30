@@ -64,7 +64,7 @@ namespace qc
 float DW_Data ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_Data, 2);
+	const FnFrame frame (fnum::DW_Data);
 	float t0;
 	// return cvar_hget(cvarh_vr_dwell_status) == 1;
 	t0 = qbi::cvar_hget(G->cvarh_vr_dwell_status) == 1.0f;
@@ -75,7 +75,7 @@ float DW_Data ()
 float DW_SpawnOk ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_SpawnOk, 1);
+	const FnFrame frame (fnum::DW_SpawnOk);
 	// if(!DW_Data() || VR_SF_SpawnInhibited())
 	if (!qc::DW_Data() || qc::VR_SF_SpawnInhibited())
 	{
@@ -92,7 +92,7 @@ float DW_SpawnOk ()
 void DW_Tick ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_Tick, 5);
+	const FnFrame frame (fnum::DW_Tick);
 	float f, id;
 	// float f = self.frame + 1;
 	f = E(G->self)->frame + 1.0f;
@@ -161,7 +161,7 @@ void DW_Tick ()
 void DW_Seq (float f0, float f1, float kind, float dist, int ev, int after)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_Seq, 20);
+	const FnFrame frame (fnum::DW_Seq);
 	// self.dw_seqid = self.dw_seqid + 1;
 	game::self ().set (&qfields::dw_seqid, E(G->self)->dw_seqid + 1.0f);
 	// self.dw_f0 = f0;
@@ -186,7 +186,7 @@ void DW_Seq (float f0, float f1, float kind, float dist, int ev, int after)
 // dwell/dw_common.qc:87
 void DW_Lie ()
 {
-	const FnFrame frame (fnum::DW_Lie, 3);
+	const FnFrame frame (fnum::DW_Lie);
 	const Ent self = game::self ();
 	// self.nextthink = -1;
 	self.set (&qfields::nextthink, -1.0f);
@@ -197,7 +197,7 @@ void DW_Lie ()
 void DW_Run ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_Run, 2);
+	const FnFrame frame (fnum::DW_Run);
 	// self.th_run();
 	QCALLD(E(G->self)->th_run);
 	// };
@@ -207,7 +207,7 @@ void DW_Run ()
 void DW_UseNamed (int t)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_UseNamed, 2);
+	const FnFrame frame (fnum::DW_UseNamed);
 	const Ent self = game::self ();
 	float keepDelay;
 	int keep, kill, ternary;
@@ -253,7 +253,7 @@ void DW_UseNamed (int t)
 void DW_Boom (glm::vec3 org)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_Boom, 3);
+	const FnFrame frame (fnum::DW_Boom);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
@@ -273,7 +273,7 @@ void DW_Boom (glm::vec3 org)
 void DW_MissileTouch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_MissileTouch, 3);
+	const FnFrame frame (fnum::DW_MissileTouch);
 	int t1 = I(87872); // (read before written on a path: the VM's slot)
 	int t0, t2;
 	// if(other == self.owner || (other.owner == self.owner && other.classname == self.classname)) { return; }
@@ -330,7 +330,7 @@ void DW_MissileTouch ()
 void DW_MissileBurst ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_MissileBurst, 2);
+	const FnFrame frame (fnum::DW_MissileBurst);
 	// other = world;
 	G->other = G->world;
 	// DW_MissileTouch();
@@ -342,7 +342,7 @@ void DW_MissileBurst ()
 int DW_Missile (glm::vec3 org, glm::vec3 vel, int mdl, float direct, float splash, float life)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_Missile, 1);
+	const FnFrame frame (fnum::DW_Missile);
 	const Ent self = game::self ();
 	int m;
 	// entity m = spawn();
@@ -390,7 +390,7 @@ int DW_Missile (glm::vec3 org, glm::vec3 vel, int mdl, float direct, float splas
 void DW_MissileHome ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_MissileHome, 3);
+	const FnFrame frame (fnum::DW_MissileHome);
 	float turn, t0;
 	int t1;
 	glm::vec3 want, have, v0;
@@ -443,7 +443,7 @@ void DW_MissileHome ()
 void DW_Blast (int inflictor, int attacker, float dmg, float radius)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_Blast, 3);
+	const FnFrame frame (fnum::DW_Blast);
 	float d, f, take, t0;
 	int e;
 	// entity e = findradius(inflictor.origin, radius);
@@ -451,7 +451,7 @@ void DW_Blast (int inflictor, int attacker, float dmg, float radius)
 	// while(e)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if(e.takedamage && e != inflictor && CanDamage(e, inflictor))
 		t0 = E(e)->takedamage;
@@ -491,7 +491,7 @@ void DW_Blast (int inflictor, int attacker, float dmg, float radius)
 float DW_BruteCheckAttack ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_BruteCheckAttack, 2);
+	const FnFrame frame (fnum::DW_BruteCheckAttack);
 	const Ent self = game::self ();
 	float t0;
 	// if(enemy_range == RANGE_MELEE && CanDamage(self.enemy, self))
@@ -528,7 +528,7 @@ float DW_BruteCheckAttack ()
 float DW_ConstructCheckAttack ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_ConstructCheckAttack, 5);
+	const FnFrame frame (fnum::DW_ConstructCheckAttack);
 	const Ent self = game::self ();
 	float t0;
 	// if(time < self.attack_finished || !enemy_vis) { return FALSE; }
@@ -560,7 +560,7 @@ float DW_ConstructCheckAttack ()
 float DW_DamageScale (int targ, int attacker, float damage, float isVRMelee)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_DamageScale, 2);
+	const FnFrame frame (fnum::DW_DamageScale);
 	float t0;
 	// if(isVRMelee && attacker.dw_berserk_finished > time) { damage = damage * 11; }
 	t0 = isVRMelee != 0.0f;
@@ -585,7 +585,7 @@ float DW_DamageScale (int targ, int attacker, float damage, float isVRMelee)
 void DW_MonsterRow ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_MonsterRow, 3);
+	const FnFrame frame (fnum::DW_MonsterRow);
 	const Ent self = game::self ();
 	float m;
 	// float m = self.dw_mon;

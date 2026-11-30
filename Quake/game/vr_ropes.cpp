@@ -38,7 +38,7 @@ namespace qc
 void VR_Rope_Setup (float chain)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Rope_Setup, 2);
+	const FnFrame frame (fnum::VR_Rope_Setup);
 	const Ent self = game::self ();
 	// if(chain)
 	if (chain != 0.0f)
@@ -80,7 +80,7 @@ it is traversed hanging under it, hand over hand (a monkey traverse).
 void vr_rope ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::vr_rope, 2);
+	const FnFrame frame (fnum::vr_rope);
 	// VR_Rope_Setup(0);
 	F(OFS_PARM0) = 0.0f;
 	QCPP_CALL(242857, 1, qct::VR_Rope_Setup);
@@ -95,7 +95,7 @@ with the same keys and the same behaviour.
 void vr_chain ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::vr_chain, 2);
+	const FnFrame frame (fnum::vr_chain);
 	// VR_Rope_Setup(1);
 	F(OFS_PARM0) = 1.0f;
 	QCPP_CALL(242860, 1, qct::VR_Rope_Setup);
@@ -112,7 +112,7 @@ round it. "rope_thickness": units across (3); "rope_style": 1 metal (else wood: 
 void vr_pole ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::vr_pole, 2);
+	const FnFrame frame (fnum::vr_pole);
 	// VR_Rope_Setup(0);
 	F(OFS_PARM0) = 0.0f;
 	QCPP_CALL(242863, 1, qct::VR_Rope_Setup);
@@ -123,7 +123,7 @@ void vr_pole ()
 void vr_pole_solid ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::vr_pole_solid, 11);
+	const FnFrame frame (fnum::vr_pole_solid);
 	const Ent self = game::self ();
 	// self.solid = SOLID_BBOX;
 	self.set (&qfields::solid, G->VR_ATT_DAGGER_);

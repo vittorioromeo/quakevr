@@ -58,7 +58,7 @@ namespace qc
 void VR_FuelTank_WornAlert (int m, int xBy)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FuelTank_WornAlert, 4);
+	const FnFrame frame (fnum::VR_FuelTank_WornAlert);
 	float t1 = F(87669); // (read before written on a path: the VM's slot)
 	float t0;
 	// if(!(m.flags & FL_MONSTER) || m.health <= 0 || !xBy || xBy == m || xBy == m.enemy || m.charmer == xBy)
@@ -91,7 +91,7 @@ void VR_FuelTank_WornAlert (int m, int xBy)
 void VR_FuelTank_WornPain (int attacker, float damage)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FuelTank_WornPain, 3);
+	const FnFrame frame (fnum::VR_FuelTank_WornPain);
 	const Ent self = game::self ();
 	// VR_FuelTank_Pain(attacker, damage);
 	qc::VR_FuelTank_Pain(attacker, damage);
@@ -104,7 +104,7 @@ void VR_FuelTank_WornPain (int attacker, float damage)
 void VR_FuelTank_WornThink ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FuelTank_WornThink, 3);
+	const FnFrame frame (fnum::VR_FuelTank_WornThink);
 	float t1 = F(87669); // (read before written on a path: the VM's slot)
 	float t0;
 	int m;
@@ -162,7 +162,7 @@ void VR_FuelTank_WornThink ()
 void VR_FuelTank_WornPlace (int t, int m)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FuelTank_WornPlace, 3);
+	const FnFrame frame (fnum::VR_FuelTank_WornPlace);
 	float ok, side, out, t6, t7;
 	glm::vec3 fw, lo, hi, up, f, rt, v0;
 	// makevectors('0 1 0' * m.angles_y);
@@ -227,7 +227,7 @@ void VR_FuelTank_WornPlace (int t, int m)
 int VR_FuelTank_WornMake (int p, int m)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FuelTank_WornMake, 1);
+	const FnFrame frame (fnum::VR_FuelTank_WornMake);
 	float hp;
 	int t, ternary, t0;
 	glm::vec3 v0;
@@ -307,7 +307,7 @@ int VR_FuelTank_WornMake (int p, int m)
 void VR_FuelTank_Wear (int xProp)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FuelTank_Wear, 3);
+	const FnFrame frame (fnum::VR_FuelTank_Wear);
 	float t1 = F(87669); // (read before written on a path: the VM's slot)
 	int m, t;
 	bool t0;
@@ -367,7 +367,7 @@ void VR_FuelTank_Wear (int xProp)
 int VR_FuelTank_TestWearer (int p, float xWid, float xDist)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FuelTank_TestWearer, 3);
+	const FnFrame frame (fnum::VR_FuelTank_TestWearer);
 	int oldself, g_;
 	glm::vec3 fw;
 	// makevectors('0 1 0' * p.angles_y);
@@ -400,7 +400,7 @@ int VR_FuelTank_TestWearer (int p, float xWid, float xDist)
 int VR_FuelTank_TestWorn (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FuelTank_TestWorn, 5);
+	const FnFrame frame (fnum::VR_FuelTank_TestWorn);
 	float t1 = F(77503); // (read before written on a path: the VM's slot)
 	int best, t;
 	bool t0;
@@ -410,7 +410,7 @@ int VR_FuelTank_TestWorn (int p)
 	t = QBUILTINI(qb::find, G->world, fld::classname, QSTR(55117, "vr_fueltank_worn"));
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!t) break;
 		// if(!best || vlen(t.origin - p.origin) < vlen(best.origin - p.origin))
 		t0 = QCPP_ENOT(best);

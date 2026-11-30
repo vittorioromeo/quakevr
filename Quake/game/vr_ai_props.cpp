@@ -62,7 +62,7 @@ namespace qc
 float VR_AI_IsSolidProp (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AI_IsSolidProp, 2);
+	const FnFrame frame (fnum::VR_AI_IsSolidProp);
 	float t1 = F(80712); // (read before written on a path: the VM's slot)
 	float t0;
 	// return e != world && e.solid == SOLID_BBOX && (e.vr_rigid >= 2 || e.carry_rigid == 2) && !(e.flags & FL_MONSTER);
@@ -88,7 +88,7 @@ float VR_AI_IsSolidProp (int e)
 float VR_AI_Detour (float dist)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AI_Detour, 6);
+	const FnFrame frame (fnum::VR_AI_Detour);
 	const Ent self = game::self ();
 	float t1;
 	glm::vec3 d;
@@ -128,7 +128,7 @@ float VR_AI_Detour (float dist)
 glm::vec3 VR_AI_Beside (int p, glm::vec3 dir, float s)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AI_Beside, 11);
+	const FnFrame frame (fnum::VR_AI_Beside);
 	const Ent self = game::self ();
 	float r, t0, t1, t4;
 	glm::vec3 c, half, side, at;
@@ -171,7 +171,7 @@ glm::vec3 VR_AI_Beside (int p, glm::vec3 dir, float s)
 float VR_AI_PropBlocked (float dist)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AI_PropBlocked, 7);
+	const FnFrame frame (fnum::VR_AI_PropBlocked);
 	const Ent self = game::self ();
 	float t1 = F(77523); // (read before written on a path: the VM's slot)
 	float t2 = F(77524); // (read before written on a path: the VM's slot)
@@ -283,7 +283,7 @@ float VR_AI_PropBlocked (float dist)
 void VR_AI_MoveRound (float dist)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AI_MoveRound, 2);
+	const FnFrame frame (fnum::VR_AI_MoveRound);
 	const Ent self = game::self ();
 	float t1 = F(80712); // (read before written on a path: the VM's slot)
 	float t0;
@@ -337,7 +337,7 @@ void VR_AI_MoveRound (float dist)
 float VR_NAV_Melee ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NAV_Melee, 3);
+	const FnFrame frame (fnum::VR_NAV_Melee);
 	const Ent self = game::self ();
 	float t0;
 	int t1 = I(80712); // (read before written on a path: the VM's slot)
@@ -360,7 +360,7 @@ float VR_NAV_Melee ()
 float VR_NAV_MeleeOff ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NAV_MeleeOff, 2);
+	const FnFrame frame (fnum::VR_NAV_MeleeOff);
 	const Ent self = game::self ();
 	float t1 = F(80712); // (read before written on a path: the VM's slot)
 	float lev, t0;
@@ -408,7 +408,7 @@ float VR_NAV_MeleeOff ()
 float VR_NAV_Step (float dist)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NAV_Step, 3);
+	const FnFrame frame (fnum::VR_NAV_Step);
 	const Ent self = game::self ();
 	float toGate, via, trail, ternary, yaw, act, side, t0;
 	int t1 = I(80712); // (read before written on a path: the VM's slot)
@@ -582,7 +582,7 @@ float VR_NAV_Step (float dist)
 float VR_Shaft_Leave (float dist)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Shaft_Leave, 2);
+	const FnFrame frame (fnum::VR_Shaft_Leave);
 	const Ent self = game::self ();
 	float t1 = F(80712); // (read before written on a path: the VM's slot)
 	float yaw, t0;
@@ -643,7 +643,7 @@ float VR_Shaft_Leave (float dist)
 float VR_Shaft_Stand ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Shaft_Stand, 4);
+	const FnFrame frame (fnum::VR_Shaft_Stand);
 	float t1 = F(80712); // (read before written on a path: the VM's slot)
 	float t0;
 	// if(!(self.flags & FL_MONSTER) || !(self.flags & FL_ONGROUND) || !self.th_walk)
@@ -676,7 +676,7 @@ float VR_Shaft_Stand ()
 void VR_Shaft_Blocked (int xBlocker)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Shaft_Blocked, 4);
+	const FnFrame frame (fnum::VR_Shaft_Blocked);
 	float t0, t1, t2;
 	// if((xBlocker.flags & FL_MONSTER || (xBlocker.flags & FL_CLIENT && !xBlocker.ishuman)) && xBlocker.health > 0 &&
 	t0 = (float)((int)E(xBlocker)->flags & (int)G->FL_MONSTER_);
@@ -709,7 +709,7 @@ void VR_Shaft_Blocked (int xBlocker)
 void VR_AI_MoveToGoal (float dist)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AI_MoveToGoal, 2);
+	const FnFrame frame (fnum::VR_AI_MoveToGoal);
 	const Ent self = game::self ();
 	float t0;
 	int t1 = I(80712); // (read before written on a path: the VM's slot)

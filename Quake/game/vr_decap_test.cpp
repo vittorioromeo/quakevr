@@ -123,7 +123,7 @@ namespace qc
 // vr_decap_test.qc:165
 void ArrayGet_lengths (float __indexg)
 {
-	QCPP_ENTERF(24867, 2);
+	QCPP_ENTERF(24867);
 	constexpr int l_lengths = 77500;
 	// float lengths[12] = {1, 2, 3, 3.5, 5, 7, 9, 11, 13, 14.5, 15, 25};
 	if (!(__indexg < 0.0f))
@@ -195,7 +195,7 @@ void ArrayGet_lengths (float __indexg)
 int VR_Decap_TestTarget (float xLive)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Decap_TestTarget, 3);
+	const FnFrame frame (fnum::VR_Decap_TestTarget);
 	const Ent self = game::self ();
 	float bestDist, ternary, d, t0, t1;
 	int ternary_77504 = I(77504); // (read before written on a path: the VM's slot)
@@ -216,7 +216,7 @@ int VR_Decap_TestTarget (float xLive)
 	e = QBUILTINI(qb::nextent, G->world);
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if(!(e.flags & FL_MONSTER) || e.vr_gib || e.vr_headless || (xLive ? e.health <= 0 : e.health > 0) ||
 		t0 = (!(float)((int)E(e)->flags & (int)G->FL_MONSTER_)) || E(e)->vr_gib;
@@ -269,7 +269,7 @@ int VR_Decap_TestTarget (float xLive)
 void VR_Decap_TestBlow (glm::vec3 xAt, float xThing, float xKind, float xF, float xAlong, float xSpeed)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Decap_TestBlow, 2);
+	const FnFrame frame (fnum::VR_Decap_TestBlow);
 	const Ent self = game::self ();
 	float len;
 	int b, t6;
@@ -363,7 +363,7 @@ void VR_Decap_TestBlow (glm::vec3 xAt, float xThing, float xKind, float xF, floa
 float VR_Decap_TestSweep (int m, glm::vec3)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Decap_TestSweep, 2);
+	const FnFrame frame (fnum::VR_Decap_TestSweep);
 	float t1 = F(82770); // (read before written on a path: the VM's slot)
 	float best, k, t, ternary, t0;
 	int b;
@@ -391,7 +391,7 @@ float VR_Decap_TestSweep (int m, glm::vec3)
 	k = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(k < G->vr_mpt_n)) break;
 		// vector p = b.mh_grip + (b.mh_far - b.mh_grip) * vr_mpt_f[k];
 		v0 = E(b)->mh_grip;
@@ -435,7 +435,7 @@ float VR_Decap_TestSweep (int m, glm::vec3)
 void VR_Decap_TestShot (float xWeapon, glm::vec3 xAt)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Decap_TestShot, 5);
+	const FnFrame frame (fnum::VR_Decap_TestShot);
 	float ternary, ternary_77516;
 	glm::vec3 src, dir, spread, ternary_77513, v0;
 	// vector src = self.origin + self.view_ofs;
@@ -522,7 +522,7 @@ void VR_Decap_TestShot (float xWeapon, glm::vec3 xAt)
 float VR_Decap_TestBlastDamage (float xWeapon)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Decap_TestBlastDamage, 2);
+	const FnFrame frame (fnum::VR_Decap_TestBlastDamage);
 	float head, ternary, t0;
 	// float head = cvar_hget(cvarh_vr_positional_damage) ? PositionalDamageFactor(1) : 1;
 	t0 = qbi::cvar_hget(G->cvarh_vr_positional_damage) != 0.0f;
@@ -552,7 +552,7 @@ float VR_Decap_TestBlastDamage (float xWeapon)
 float VR_Decap_TestHeads ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Decap_TestHeads, 3);
+	const FnFrame frame (fnum::VR_Decap_TestHeads);
 	float n, t0;
 	int e;
 	// float n = 0;
@@ -561,7 +561,7 @@ float VR_Decap_TestHeads ()
 	e = QBUILTINI(qb::nextent, G->world);
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if(e.vr_gib && e.gorging) // (a head: ThrowHead's, VR_Decap_ThrowHead's)
 		t0 = E(e)->vr_gib;
@@ -649,12 +649,10 @@ void VR_Decap_PopTest (float p0)
 	constexpr int l_byp = 77585;
 	constexpr int l_q = 77586;
 	// if(xTest == 40)
-	QCPP_COUNT(2, 230849);
 	F(l_locked_4905) = F(l_xTest) == 40.0f;
 	if (I(l_locked_4905))
 	{
 		// float lengths[12] = {1, 2, 3, 3.5, 5, 7, 9, 11, 13, 14.5, 15, 25};
-		QCPP_COUNT(13, 230851);
 		F(l_lengths) = 1.0f;
 		F(l_lengths + 1) = 2.0f;
 		F(l_lengths + 2) = 3.0f;
@@ -671,175 +669,136 @@ void VR_Decap_PopTest (float p0)
 		F(l_w) = 0.0f;
 		for (;;)
 		{
-			QCPP_COUNT(2, 230864);
 			F(l_locked_4905) = F(l_w) < 3.0f;
 			if (!I(l_locked_4905)) break;
 			// float how = (w == 0) ? QVR_DECAP_SHOTGUN : (w == 1) ? QVR_DECAP_SSG : QVR_DECAP_LIGHTNING;
-			QCPP_COUNT(2, 230866);
 			F(l_locked_4905) = F(l_w) == 0.0f;
 			if (I(l_locked_4905))
 			{
-				QCPP_COUNT(2, 230868);
 				I(l_ternary) = I(g::QVR_DECAP_SHOTGUN_);
 			}
 			else
 			{
-				QCPP_COUNT(2, 230870);
 				F(l_locked_4905) = F(l_w) == 1.0f;
 				if (I(l_locked_4905))
 				{
-					QCPP_COUNT(2, 230872);
 					I(l_ternary_77515) = I(g::QVR_DECAP_SSG_);
 				}
 				else
 				{
-					QCPP_COUNT(1, 230874);
 					I(l_ternary_77515) = I(g::QVR_DECAP_LIGHTNING_);
 				}
-				QCPP_COUNT(1, 230875);
 				I(l_ternary) = I(l_ternary_77515);
 			}
-			QCPP_COUNT(2, 230876);
 			I(l_how) = I(l_ternary);
 			// for(float sh = 0; sh < 3; ++sh)
 			F(l_sh) = 0.0f;
 			for (;;)
 			{
-				QCPP_COUNT(2, 230878);
 				F(l_locked_4905) = F(l_sh) < 3.0f;
 				if (!I(l_locked_4905)) break;
 				// float share = (sh == 0) ? 1 : (sh == 1) ? 0.5 : 0.2;
-				QCPP_COUNT(2, 230880);
 				F(l_locked_4905) = F(l_sh) == 0.0f;
 				if (I(l_locked_4905))
 				{
-					QCPP_COUNT(2, 230882);
 					F(l_ternary_77518) = 1.0f;
 				}
 				else
 				{
-					QCPP_COUNT(2, 230884);
 					F(l_locked_4905) = F(l_sh) == 1.0f;
 					if (I(l_locked_4905))
 					{
-						QCPP_COUNT(2, 230886);
 						F(l_ternary_77519) = 0.5f;
 					}
 					else
 					{
-						QCPP_COUNT(1, 230888);
 						F(l_ternary_77519) = 0.200000003f;
 					}
-					QCPP_COUNT(1, 230889);
 					I(l_ternary_77518) = I(l_ternary_77519);
 				}
-				QCPP_COUNT(3, 230890);
 				I(l_share) = I(l_ternary_77518);
 				// string line = sprintf("poptest: table %s share %.1f:", VR_Decap_HowName(how), share);
 				I(g::parm0) = I(l_how);
 				QCPP_CALL(230892, 1, qct::VR_Decap_HowName);
-				QCPP_COUNT(4, 230893);
 				I(g::parm0) = PR_SetEngineString ("poptest: table %s share %.1f:");
 				I(g::parm1) = I(l_return);
 				I(g::parm2) = I(l_share);
 				QCPP_BUILTIN(230896, 3, 65); // sprintf
-				QCPP_COUNT(2, 230897);
 				I(l_line) = I(l_return);
 				// for(float i = 0; i < 12; ++i)
 				F(l_i) = 0.0f;
 				for (;;)
 				{
-					QCPP_COUNT(2, 230899);
 					F(l_locked_4905) = F(l_i) < 12.0f;
 					if (!I(l_locked_4905)) break;
 					// line = strcat(line, sprintf(" %g=%.2f", lengths[i],
-					QCPP_COUNT(2, 230901);
 					I(g::parm0) = I(l_i);
 					QCPP_CALL(230902, 1, qct::ArrayGet_lengths);
 					// VR_Decap_PopChance(how, lengths[i] * VR_DECAP_PLAYER_LENGTH, share)));
-					QCPP_COUNT(3, 230903);
 					I(g::parm0) = I(l_i);
 					I(l_locked_4905) = I(g::return_);
 					QCPP_CALL(230905, 1, qct::ArrayGet_lengths);
-					QCPP_COUNT(5, 230906);
 					F(l_locked_4906) = F(l_return) * F(g::VR_DECAP_PLAYER_LENGTH_);
 					I(g::parm0) = I(l_how);
 					I(g::parm1) = I(l_locked_4906);
 					I(g::parm2) = I(l_share);
 					QCPP_CALL(230910, 3, qct::VR_Decap_PopChance);
-					QCPP_COUNT(4, 230911);
 					I(g::parm0) = PR_SetEngineString (" %g=%.2f");
 					I(g::parm1) = I(l_locked_4905);
 					I(g::parm2) = I(l_return);
 					QCPP_BUILTIN(230914, 3, 65); // sprintf
-					QCPP_COUNT(3, 230915);
 					I(g::parm0) = I(l_line);
 					I(g::parm1) = I(l_return);
 					QCPP_BUILTIN(230917, 2, 9630); // strcat
-					QCPP_COUNT(3, 230918);
 					I(l_line) = I(l_return);
 					// }
 					F(l_i) = F(l_i) + 1.0f;
 				}
 				// bprint(strcat(line, "\n"));
-				QCPP_COUNT(3, 230921);
 				I(g::parm0) = I(l_line);
 				I(g::parm1) = QSTR(11808, "\n");
 				QCPP_BUILTIN(230923, 2, 9630); // strcat
-				QCPP_COUNT(2, 230924);
 				I(g::parm0) = I(l_return);
 				QCPP_BUILTIN(230925, 1, 21); // bprint
 				// }
-				QCPP_COUNT(2, 230926);
 				F(l_sh) = F(l_sh) + 1.0f;
 			}
 			// }
-			QCPP_COUNT(2, 230928);
 			F(l_w) = F(l_w) + 1.0f;
 		}
 		// return;
-		QCPP_COUNT(1, 230930);
 		QCPP_RETURN(0, 230930); return;
 	}
 	// entity m = VR_Decap_TestTarget(TRUE);
-	QCPP_COUNT(2, 230931);
 	I(g::parm0) = I(g::TRUE_);
 	QCPP_CALL(230932, 1, qct::VR_Decap_TestTarget);
-	QCPP_COUNT(3, 230933);
 	I(l_m) = I(l_return);
 	// if(m == world)
 	F(l_locked_4905) = I(l_m) == I(g::world);
 	if (I(l_locked_4905))
 	{
 		// bprint(sprintf("poptest: %g: no live monster near\n", xTest));
-		QCPP_COUNT(3, 230936);
 		I(g::parm0) = QSTR(57785, "poptest: %g: no live monster near\n");
 		I(g::parm1) = I(l_xTest);
 		QCPP_BUILTIN(230938, 2, 65); // sprintf
-		QCPP_COUNT(2, 230939);
 		I(g::parm0) = I(l_return);
 		QCPP_BUILTIN(230940, 1, 21); // bprint
 		// return;
-		QCPP_COUNT(1, 230941);
 		QCPP_RETURN(0, 230941); return;
 	}
 	// VR_Decap_HeadZone(m);
-	QCPP_COUNT(2, 230942);
 	I(g::parm0) = I(l_m);
 	QCPP_CALL(230943, 1, qct::VR_Decap_HeadZone);
 	// makevectors('0 1 0' * m.angles_y);
-	QCPP_COUNT(3, 230944);
 	I(l_locked_4905) = QCPP_LOAD(I(l_m), fld::angles_y);
 	QCPP_MULVF(g::parm0, 53614, l_locked_4905);
 	QCPP_BUILTIN(230946, 1, 2); // makevectors
 	// vector at = m.origin + v_forward * xHeadForward + VR_HeadSide(v_forward) + '0 0 1' * xHeadUp;
-	QCPP_COUNT(5, 230947);
 	QCPP_LOADV(l_locked_4919, I(l_m), fld::origin);
 	QCPP_MULVF(l_locked_4928, g::v_forward, g::xHeadForward);
 	QCPP_VADD(l_locked_4919, l_locked_4919, l_locked_4928);
 	QCPP_VSTORE(g::parm0, g::v_forward);
 	QCPP_CALL(230951, 1, qct::VR_HeadSide);
-	QCPP_COUNT(6, 230952);
 	QCPP_VADD(l_locked_4919, l_locked_4919, l_return);
 	QCPP_MULVF(l_locked_4928, 47852, g::xHeadUp);
 	QCPP_VADD(l_at, l_locked_4919, l_locked_4928);
@@ -850,15 +809,12 @@ void VR_Decap_PopTest (float p0)
 	if (I(l_locked_4905))
 	{
 		// aim = m.origin + '0 0 4';
-		QCPP_COUNT(2, 230958);
 		QCPP_LOADV(l_locked_4919, I(l_m), fld::origin);
 		QCPP_VADD(l_aim, l_locked_4919, 53756);
 	}
 	// float dist = cvar_hget(cvarh_vr_decap_poptest_dist) * VR_DECAP_PLAYER_LENGTH;
-	QCPP_COUNT(2, 230960);
 	I(g::parm0) = I(g::cvarh_vr_decap_poptest_dist);
 	QCPP_BUILTIN(230961, 1, 241); // cvar_hget
-	QCPP_COUNT(6, 230962);
 	F(l_dist) = F(l_return) * F(g::VR_DECAP_PLAYER_LENGTH_);
 	// vector away = self.origin - at;
 	QCPP_LOADV(l_locked_4919, I(g::self), fld::origin);
@@ -868,7 +824,6 @@ void VR_Decap_PopTest (float p0)
 	// float yaw0 = vectoyaw(away);
 	QCPP_VSTORE(g::parm0, l_away);
 	QCPP_BUILTIN(230967, 1, 12); // vectoyaw
-	QCPP_COUNT(4, 230968);
 	I(l_yaw0) = I(l_return);
 	// vector eye = '0 0 0';
 	QCPP_VSTORE(l_eye, 654); // '0 0 0'
@@ -878,17 +833,14 @@ void VR_Decap_PopTest (float p0)
 	F(l_k) = 0.0f;
 	for (;;)
 	{
-		QCPP_COUNT(2, 230972);
 		F(l_locked_4905) = F(l_k) < 16.0f;
 		if (!I(l_locked_4905)) break;
 		// makevectors('0 1 0' * (yaw0 + k * 22.5));
-		QCPP_COUNT(4, 230974);
 		F(l_locked_4905) = F(l_k) * 22.5f;
 		F(l_locked_4905) = F(l_yaw0) + F(l_locked_4905);
 		QCPP_MULVF(g::parm0, 53614, l_locked_4905);
 		QCPP_BUILTIN(230977, 1, 2); // makevectors
 		// eye = aim + v_forward * dist;
-		QCPP_COUNT(7, 230978);
 		QCPP_MULVF(l_locked_4919, g::v_forward, l_dist);
 		QCPP_VADD(l_eye, l_aim, l_locked_4919);
 		// traceline(eye, aim, FALSE, self); // (nothing in the way: no wall, no other monster, no training dummy)
@@ -898,48 +850,38 @@ void VR_Decap_PopTest (float p0)
 		I(g::parm3) = I(g::self);
 		QCPP_BUILTIN(230984, 4, 15); // traceline
 		// if(!trace_startsolid && (trace_ent == m || trace_fraction == 1))
-		QCPP_COUNT(2, 230985);
 		F(l_locked_4905) = !F(g::trace_startsolid);
 		if (I(l_locked_4905))
 		{
-			QCPP_COUNT(3, 230987);
 			F(l_locked_4906) = I(g::trace_ent) == I(l_m);
 			F(l_locked_4937) = F(g::trace_fraction) == 1.0f;
 			F(l_locked_4906) = F(l_locked_4906) || F(l_locked_4937);
 		}
-		QCPP_COUNT(2, 230990);
 		F(l_locked_4905) = F(l_locked_4905) && F(l_locked_4906);
 		if (I(l_locked_4905))
 		{
 			// clear = TRUE;
-			QCPP_COUNT(2, 230992);
 			I(l_clear) = I(g::TRUE_);
 			// break;
 			break;
 		}
 		// }
-		QCPP_COUNT(2, 230994);
 		F(l_k) = F(l_k) + 1.0f;
 	}
 	// if(!clear)
-	QCPP_COUNT(1, 230996);
 	if (!I(l_clear))
 	{
 		// bprint(sprintf("poptest: %g: no clear line %.0f units from it\n", xTest, dist));
-		QCPP_COUNT(4, 230997);
 		I(g::parm0) = PR_SetEngineString ("poptest: %g: no clear line %.0f units from it\n");
 		I(g::parm1) = I(l_xTest);
 		I(g::parm2) = I(l_dist);
 		QCPP_BUILTIN(231000, 3, 65); // sprintf
-		QCPP_COUNT(2, 231001);
 		I(g::parm0) = I(l_return);
 		QCPP_BUILTIN(231002, 1, 21); // bprint
 		// return;
-		QCPP_COUNT(1, 231003);
 		QCPP_RETURN(0, 231003); return;
 	}
 	// vector old = self.origin;
-	QCPP_COUNT(6, 231004);
 	QCPP_LOADV(l_old, I(g::self), fld::origin);
 	// setorigin(self, eye - self.view_ofs);
 	QCPP_LOADV(l_locked_4919, I(g::self), fld::view_ofs);
@@ -948,10 +890,8 @@ void VR_Decap_PopTest (float p0)
 	QCPP_VSTORE(g::parm1, l_locked_4919);
 	QCPP_BUILTIN(231009, 2, 3); // setorigin
 	// float range = vlen(at - eye);
-	QCPP_COUNT(2, 231010);
 	QCPP_VSUB(g::parm0, l_at, l_eye);
 	QCPP_BUILTIN(231011, 1, 11); // vlen
-	QCPP_COUNT(5, 231012);
 	I(l_range) = I(l_return);
 	// if(xTest == 47 || xTest == 48)
 	F(l_locked_4905) = F(l_xTest) == 47.0f;
@@ -960,30 +900,24 @@ void VR_Decap_PopTest (float p0)
 	if (I(l_locked_4905))
 	{
 		// vector to = at;
-		QCPP_COUNT(3, 231017);
 		QCPP_VSTORE(l_to, l_at);
 		// if(cvar_hget(cvarh_vr_decap_poptest_body))
 		I(g::parm0) = I(g::cvarh_vr_decap_poptest_body);
 		QCPP_BUILTIN(231019, 1, 241); // cvar_hget
-		QCPP_COUNT(2, 231020);
 		F(l_locked_4905) = F(l_return) != 0.0f;
 		if (I(l_locked_4905))
 		{
 			// to = m.origin + '0 0 4';
-			QCPP_COUNT(2, 231022);
 			QCPP_LOADV(l_locked_4919, I(l_m), fld::origin);
 			QCPP_VADD(l_to, l_locked_4919, 53756);
 		}
 		// vector dir = normalize(to - eye);
-		QCPP_COUNT(2, 231024);
 		QCPP_VSUB(g::parm0, l_to, l_eye);
 		QCPP_BUILTIN(231025, 1, 8); // normalize
-		QCPP_COUNT(3, 231026);
 		QCPP_VSTORE(l_dir, l_return);
 		// vector vel = dir * 16 * VRMetersToUnits();
 		QCPP_MULVF(l_locked_4919, l_dir, 621);
 		QCPP_CALL(231028, 0, qct::VRMetersToUnits);
-		QCPP_COUNT(6, 231029);
 		QCPP_MULVF(l_vel, l_locked_4919, l_return);
 		// entity thing = world;
 		I(l_thing) = I(g::world);
@@ -995,26 +929,21 @@ void VR_Decap_PopTest (float p0)
 		if (I(l_locked_4905))
 		{
 			// float wid = cvar_hget(cvarh_vr_decap_poptest_wid);
-			QCPP_COUNT(2, 231035);
 			I(g::parm0) = I(g::cvarh_vr_decap_poptest_wid);
 			QCPP_BUILTIN(231036, 1, 241); // cvar_hget
-			QCPP_COUNT(3, 231037);
 			I(l_wid) = I(l_return);
 			// thing = CreateThrownWeapon(self, wid, 0, WeaponInst_New(0), to - dir * 2, vectoangles(dir), vel, '0 0 0',
 			F(g::parm0) = 0.0f;
 			QCPP_CALL(231039, 1, qct::WeaponInst_New);
-			QCPP_COUNT(5, 231040);
 			QCPP_MULVF(l_locked_4919, l_dir, 618);
 			QCPP_VSUB(l_locked_4919, l_to, l_locked_4919);
 			QCPP_VSTORE(g::parm0, l_dir);
 			I(l_locked_4905) = I(g::return_);
 			QCPP_BUILTIN(231044, 1, 44); // vectoangles
 			// FALSE, TRUE, WeaponIdToThrowDamage(wid));
-			QCPP_COUNT(3, 231045);
 			I(g::parm0) = I(l_wid);
 			QCPP_VSTORE(l_locked_4928, g::return_);
 			QCPP_CALL(231047, 1, qct::WeaponIdToThrowDamage);
-			QCPP_COUNT(12, 231048);
 			I(g::parm0) = I(g::self);
 			I(g::parm1) = I(l_wid);
 			F(g::parm2) = 0.0f;
@@ -1027,18 +956,15 @@ void VR_Decap_PopTest (float p0)
 			I(54562) = I(g::TRUE_);
 			I(54605) = I(l_return);
 			QCPP_CALL(231059, 8, qc::CreateThrownWeapon);
-			QCPP_COUNT(2, 231060);
 			I(l_thing) = I(l_return);
 			// else
 			// entity oldSelf = self;
 		}
 		else
 		{
-			QCPP_COUNT(2, 231062);
 			I(l_oldSelf) = I(g::self);
 			// self = spawn();
 			QCPP_BUILTIN(231063, 0, 13); // spawn
-			QCPP_COUNT(6, 231064);
 			I(g::self) = I(l_return);
 			// setorigin(self, to - dir * 2);
 			QCPP_MULVF(l_locked_4919, l_dir, 618);
@@ -1047,10 +973,8 @@ void VR_Decap_PopTest (float p0)
 			QCPP_VSTORE(g::parm1, l_locked_4919);
 			QCPP_BUILTIN(231069, 2, 3); // setorigin
 			// misc_explobox();
-			QCPP_COUNT(1, 231070);
 			QCPP_CALL(231070, 0, qct::misc_explobox);
 			// thing = self;
-			QCPP_COUNT(9, 231071);
 			I(l_thing) = I(g::self);
 			// self = oldSelf;
 			I(g::self) = I(l_oldSelf);
@@ -1064,7 +988,6 @@ void VR_Decap_PopTest (float p0)
 			QCPP_VSTORE(g::parm1, l_locked_4919);
 			QCPP_BUILTIN(231079, 2, 3); // setorigin
 			// thing.velocity = vel;
-			QCPP_COUNT(9, 231080);
 			I(l_locked_4905) = QCPP_ADDRESS(I(l_thing), fld::velocity, 231080);
 			QCPP_STOREPV(I(l_locked_4905), l_vel);
 			// thing.owner = self;
@@ -1078,7 +1001,6 @@ void VR_Decap_PopTest (float p0)
 			QCPP_STOREP(I(l_locked_4905), I(g::time));
 			// thing.throwdmgspeed = 700 * VRMetersToUnits() / 120; // (as VR_Carry_Release throws it)
 			QCPP_CALL(231088, 0, qct::VRMetersToUnits);
-			QCPP_COUNT(6, 231089);
 			F(l_locked_4905) = 700.0f * F(l_return);
 			F(l_locked_4905) = F(l_locked_4905) / 120.0f;
 			I(l_locked_4906) = QCPP_ADDRESS(I(l_thing), fld::throwdmgspeed, 231091);
@@ -1086,13 +1008,11 @@ void VR_Decap_PopTest (float p0)
 			// SetThrownWeaponBaseDamage(thing, cvar_hget(cvarh_vr_carry_throw_damage));
 			I(g::parm0) = I(g::cvarh_vr_carry_throw_damage);
 			QCPP_BUILTIN(231094, 1, 241); // cvar_hget
-			QCPP_COUNT(3, 231095);
 			I(g::parm0) = I(l_thing);
 			I(g::parm1) = I(l_return);
 			QCPP_CALL(231097, 2, qct::SetThrownWeaponBaseDamage);
 			// float pops0 = vr_decap_pops;
 		}
-		QCPP_COUNT(6, 231098);
 		I(l_pops0) = I(g::vr_decap_pops);
 		// entity me = self;
 		I(l_me) = I(g::self);
@@ -1105,41 +1025,32 @@ void VR_Decap_PopTest (float p0)
 		if (I(l_locked_4905))
 		{
 			// forcegrabbable_touch();
-			QCPP_COUNT(1, 231104);
 			QCPP_CALL(231104, 0, qct::forcegrabbable_touch);
 			// else
-			QCPP_COUNT(1, 231105);
 			// VR_SolidProp_Impact(16);
 		}
 		else
 		{
-			QCPP_COUNT(2, 231106);
 			F(g::parm0) = 16.0f;
 			QCPP_CALL(231107, 1, qct::VR_SolidProp_Impact);
 			// self = me;
 		}
-		QCPP_COUNT(3, 231108);
 		I(g::self) = I(l_me);
 		// VR_Thrown_Mass(thing), cvar_hget(cvarh_vr_decap_poptest_body) ? "body" : "head", m.classname));
 		I(g::parm0) = I(l_thing);
 		QCPP_CALL(231110, 1, qct::VR_Thrown_Mass);
-		QCPP_COUNT(3, 231111);
 		I(g::parm0) = I(g::cvarh_vr_decap_poptest_body);
 		I(l_locked_4905) = I(g::return_);
 		QCPP_BUILTIN(231113, 1, 241); // cvar_hget
-		QCPP_COUNT(2, 231114);
 		F(l_locked_4906) = F(l_return) != 0.0f;
 		if (I(l_locked_4906))
 		{
-			QCPP_COUNT(2, 231116);
 			I(l_ternary_77557) = QSTR(57788, "body");
 		}
 		else
 		{
-			QCPP_COUNT(1, 231118);
 			I(l_ternary_77557) = I(57789); // "head"
 		}
-		QCPP_COUNT(8, 231119);
 		I(g::parm2) = QCPP_LOAD(I(l_thing), fld::classname);
 		I(g::parm3) = QCPP_LOAD(I(l_thing), fld::netname);
 		I(g::parm6) = QCPP_LOAD(I(l_m), fld::classname);
@@ -1148,74 +1059,58 @@ void VR_Decap_PopTest (float p0)
 		I(g::parm4) = I(l_locked_4905);
 		I(g::parm5) = I(l_ternary_77557);
 		QCPP_BUILTIN(231126, 7, 65); // sprintf
-		QCPP_COUNT(2, 231127);
 		I(g::parm0) = I(l_return);
 		QCPP_BUILTIN(231128, 1, 21); // bprint
 		// bprint(sprintf("%s, headless %g, gibbed %g, health %g\n", (vr_decap_pops > pops0) ? "popped" : "not popped",
-		QCPP_COUNT(2, 231129);
 		F(l_locked_4905) = F(g::vr_decap_pops) > F(l_pops0);
 		if (I(l_locked_4905))
 		{
-			QCPP_COUNT(2, 231131);
 			I(l_ternary_77558) = QSTR(57770, "popped");
 		}
 		else
 		{
-			QCPP_COUNT(1, 231133);
 			I(l_ternary_77558) = I(57791); // "not popped"
 			// m.vr_headless, m.vr_gib, m.health));
 		}
-		QCPP_COUNT(6, 231134);
 		I(g::parm2) = QCPP_LOAD(I(l_m), fld::vr_headless);
 		I(g::parm3) = QCPP_LOAD(I(l_m), fld::vr_gib);
 		I(g::parm4) = QCPP_LOAD(I(l_m), fld::health);
 		I(g::parm0) = PR_SetEngineString ("%s, headless %g, gibbed %g, health %g\n");
 		I(g::parm1) = I(l_ternary_77558);
 		QCPP_BUILTIN(231139, 5, 65); // sprintf
-		QCPP_COUNT(2, 231140);
 		I(g::parm0) = I(l_return);
 		QCPP_BUILTIN(231141, 1, 21); // bprint
 		// remove(thing);
-		QCPP_COUNT(2, 231142);
 		I(g::parm0) = I(l_thing);
 		QCPP_BUILTIN(231143, 1, 14); // remove
 		// else if(xTest >= 41 && xTest <= 44)
-		QCPP_COUNT(1, 231144);
 	}
 	else
 	{
-		QCPP_COUNT(4, 231145);
 		F(l_locked_4905) = F(l_xTest) >= 41.0f;
 		F(l_locked_4906) = F(l_xTest) <= 44.0f;
 		F(l_locked_4905) = F(l_locked_4905) && F(l_locked_4906);
 		if (I(l_locked_4905))
 		{
 			// float weapon = (xTest == 41) ? QVR_DECAP_SHOTGUN : (xTest == 43) ? QVR_DECAP_LIGHTNING : QVR_DECAP_SSG;
-			QCPP_COUNT(2, 231149);
 			F(l_locked_4905) = F(l_xTest) == 41.0f;
 			if (I(l_locked_4905))
 			{
-				QCPP_COUNT(2, 231151);
 				I(l_ternary_77560) = I(g::QVR_DECAP_SHOTGUN_);
 			}
 			else
 			{
-				QCPP_COUNT(2, 231153);
 				F(l_locked_4905) = F(l_xTest) == 43.0f;
 				if (I(l_locked_4905))
 				{
-					QCPP_COUNT(2, 231155);
 					I(l_ternary_77561) = I(g::QVR_DECAP_LIGHTNING_);
 				}
 				else
 				{
-					QCPP_COUNT(1, 231157);
 					I(l_ternary_77561) = I(g::QVR_DECAP_SSG_);
 				}
-				QCPP_COUNT(1, 231158);
 				I(l_ternary_77560) = I(l_ternary_77561);
 			}
-			QCPP_COUNT(8, 231159);
 			I(l_weapon) = I(l_ternary_77560);
 			// m.health = 1;
 			I(l_locked_4905) = QCPP_ADDRESS(I(l_m), fld::health, 231160);
@@ -1229,24 +1124,19 @@ void VR_Decap_PopTest (float p0)
 			QCPP_VSTORE(g::parm1, l_aim);
 			QCPP_CALL(231166, 2, qct::VR_Decap_TestShot);
 			// bprint(sprintf("poptest: %g %s at the %s of %s from %.0f units (%.1f lengths): ", xTest, VR_Decap_HowName(weapon),
-			QCPP_COUNT(2, 231167);
 			I(g::parm0) = I(l_weapon);
 			QCPP_CALL(231168, 1, qct::VR_Decap_HowName);
 			// (xTest == 44) ? "body" : "head", m.classname, range, range / VR_DECAP_PLAYER_LENGTH));
-			QCPP_COUNT(3, 231169);
 			F(l_locked_4905) = F(l_xTest) == 44.0f;
 			I(l_locked_4906) = I(g::return_);
 			if (I(l_locked_4905))
 			{
-				QCPP_COUNT(2, 231172);
 				I(l_ternary_77564) = QSTR(57788, "body");
 			}
 			else
 			{
-				QCPP_COUNT(1, 231174);
 				I(l_ternary_77564) = I(57789); // "head"
 			}
-			QCPP_COUNT(9, 231175);
 			F(l_locked_4905) = F(l_range) / F(g::VR_DECAP_PLAYER_LENGTH_);
 			I(g::parm4) = QCPP_LOAD(I(l_m), fld::classname);
 			I(g::parm0) = PR_SetEngineString ("poptest: %g %s at the %s of %s from %.0f units (%.1f lengths): ");
@@ -1256,24 +1146,19 @@ void VR_Decap_PopTest (float p0)
 			I(g::parm5) = I(l_range);
 			I(g::parm6) = I(l_locked_4905);
 			QCPP_BUILTIN(231183, 7, 65); // sprintf
-			QCPP_COUNT(2, 231184);
 			I(g::parm0) = I(l_return);
 			QCPP_BUILTIN(231185, 1, 21); // bprint
 			// bprint(sprintf("%s, rolled %g, headless %g, gibbed %g, health %g\n", (vr_decap_pops > pops) ? "popped" : "not popped",
-			QCPP_COUNT(2, 231186);
 			F(l_locked_4905) = F(g::vr_decap_pops) > F(l_pops);
 			if (I(l_locked_4905))
 			{
-				QCPP_COUNT(2, 231188);
 				I(l_ternary_77565) = QSTR(57770, "popped");
 			}
 			else
 			{
-				QCPP_COUNT(1, 231190);
 				I(l_ternary_77565) = I(57791); // "not popped"
 				// vr_decap_rolls - rolls, m.vr_headless, m.vr_gib, m.health));
 			}
-			QCPP_COUNT(8, 231191);
 			F(l_locked_4905) = F(g::vr_decap_rolls) - F(l_rolls);
 			I(g::parm3) = QCPP_LOAD(I(l_m), fld::vr_headless);
 			I(g::parm4) = QCPP_LOAD(I(l_m), fld::vr_gib);
@@ -1282,72 +1167,57 @@ void VR_Decap_PopTest (float p0)
 			I(g::parm1) = I(l_ternary_77565);
 			I(g::parm2) = I(l_locked_4905);
 			QCPP_BUILTIN(231198, 6, 65); // sprintf
-			QCPP_COUNT(2, 231199);
 			I(g::parm0) = I(l_return);
 			QCPP_BUILTIN(231200, 1, 21); // bprint
 			// else if(xTest == 45 || xTest == 46)
-			QCPP_COUNT(1, 231201);
 		}
 		else
 		{
-			QCPP_COUNT(4, 231202);
 			F(l_locked_4905) = F(l_xTest) == 45.0f;
 			F(l_locked_4906) = F(l_xTest) == 46.0f;
 			F(l_locked_4905) = F(l_locked_4905) || F(l_locked_4906);
 			if (I(l_locked_4905))
 			{
 				// float wpn = (xTest == 46) ? QVR_DECAP_SSG : QVR_DECAP_SHOTGUN;
-				QCPP_COUNT(2, 231206);
 				F(l_locked_4905) = F(l_xTest) == 46.0f;
 				if (I(l_locked_4905))
 				{
-					QCPP_COUNT(2, 231208);
 					I(l_ternary_77567) = I(g::QVR_DECAP_SSG_);
 				}
 				else
 				{
-					QCPP_COUNT(1, 231210);
 					I(l_ternary_77567) = I(g::QVR_DECAP_SHOTGUN_);
 				}
-				QCPP_COUNT(3, 231211);
 				I(l_wpn) = I(l_ternary_77567);
 				// float n = max(1, cvar_hget(cvarh_vr_decap_poptest_n));
 				I(g::parm0) = I(g::cvarh_vr_decap_poptest_n);
 				QCPP_BUILTIN(231213, 1, 241); // cvar_hget
-				QCPP_COUNT(3, 231214);
 				F(g::parm0) = 1.0f;
 				I(g::parm1) = I(l_return);
 				QCPP_BUILTIN(231216, 2, 58); // max
-				QCPP_COUNT(2, 231217);
 				I(l_n) = I(l_return);
 				// for(float b = 0; b < 15; ++b)
 				F(l_b) = 0.0f;
 				for (;;)
 				{
-					QCPP_COUNT(2, 231219);
 					F(l_locked_4905) = F(l_b) < 15.0f;
 					if (!I(l_locked_4905)) break;
 					// vr_poptest_bn[b] = 0;
-					QCPP_COUNT(3, 231221);
 					I(g::parm0) = I(l_b);
 					F(g::parm1) = 0.0f;
 					QCPP_CALL(231223, 2, qct::ArraySet_vr_poptest_bn);
 					// vr_poptest_bpop[b] = 0;
-					QCPP_COUNT(3, 231224);
 					I(g::parm0) = I(l_b);
 					F(g::parm1) = 0.0f;
 					QCPP_CALL(231226, 2, qct::ArraySet_vr_poptest_bpop);
 					// vr_poptest_bsum[b] = 0;
-					QCPP_COUNT(3, 231227);
 					I(g::parm0) = I(l_b);
 					F(g::parm1) = 0.0f;
 					QCPP_CALL(231229, 2, qct::ArraySet_vr_poptest_bsum);
 					// }
-					QCPP_COUNT(2, 231230);
 					F(l_b) = F(l_b) + 1.0f;
 				}
 				// float armed = 0, popped = 0, sum = 0;
-				QCPP_COUNT(8, 231232);
 				F(l_armed) = 0.0f;
 				F(l_popped) = 0.0f;
 				F(l_sum) = 0.0f;
@@ -1362,16 +1232,13 @@ void VR_Decap_PopTest (float p0)
 				F(l_t) = 0.0f;
 				for (;;)
 				{
-					QCPP_COUNT(2, 231240);
 					F(l_locked_4905) = F(l_t) < F(l_n);
 					if (!I(l_locked_4905)) break;
 					// setorigin(m, morg);
-					QCPP_COUNT(3, 231242);
 					I(g::parm0) = I(l_m);
 					QCPP_VSTORE(g::parm1, l_morg);
 					QCPP_BUILTIN(231244, 2, 3); // setorigin
 					// m.angles = mang;
-					QCPP_COUNT(13, 231245);
 					I(l_locked_4905) = QCPP_ADDRESS(I(l_m), fld::angles, 231245);
 					QCPP_STOREPV(I(l_locked_4905), l_mang);
 					// m.frame = mframe;
@@ -1392,39 +1259,32 @@ void VR_Decap_PopTest (float p0)
 					QCPP_VSTORE(g::parm1, l_at);
 					QCPP_CALL(231257, 2, qct::VR_Decap_TestShot);
 					// float hp = (m.vr_decap_bserial == vr_sgib_blastserial) ? m.vr_decap_bn : 0;
-					QCPP_COUNT(3, 231258);
 					I(l_locked_4905) = QCPP_LOAD(I(l_m), fld::vr_decap_bserial);
 					F(l_locked_4905) = F(l_locked_4905) == F(g::vr_sgib_blastserial);
 					if (I(l_locked_4905))
 					{
-						QCPP_COUNT(2, 231261);
 						I(l_ternary_77582) = QCPP_LOAD(I(l_m), fld::vr_decap_bn);
 					}
 					else
 					{
-						QCPP_COUNT(1, 231263);
 						F(l_ternary_77582) = 0.0f;
 					}
-					QCPP_COUNT(3, 231264);
 					I(l_hp) = I(l_ternary_77582);
 					// if(vr_decap_time != time)
 					F(l_locked_4905) = F(g::vr_decap_time) != F(g::time);
 					if (I(l_locked_4905))
 					{
 						// continue; // (not armed: no headshot, under the Head Share)
-						QCPP_COUNT(1, 231267);
 						// vr_decap_ent = world; // (not killed: VR_Decap_After let it go; the chance it would have rolled kept)
 					}
 					else
 					{
-						QCPP_COUNT(4, 231268);
 						I(g::vr_decap_ent) = I(g::world);
 						// float c = vr_decap_chance;
 						I(l_c) = I(g::vr_decap_chance);
 						// float won = VR_Decap_Roll(m); // (its roll: random, vr_decap_pop_roll; Quad Damage pops all)
 						I(g::parm0) = I(l_m);
 						QCPP_CALL(231271, 1, qct::VR_Decap_Roll);
-						QCPP_COUNT(7, 231272);
 						I(l_won) = I(l_return);
 						// armed++;
 						F(l_armed) = F(l_armed) + 1.0f;
@@ -1436,41 +1296,33 @@ void VR_Decap_PopTest (float p0)
 						F(g::parm0) = 14.0f;
 						I(g::parm1) = I(l_hp);
 						QCPP_BUILTIN(231278, 2, 57); // min
-						QCPP_COUNT(3, 231279);
 						I(l_hp) = I(l_return);
 						// vr_poptest_bn[hp] += 1;
 						I(g::parm0) = I(l_hp);
 						QCPP_CALL(231281, 1, qct::ArrayGet_vr_poptest_bn);
-						QCPP_COUNT(4, 231282);
 						F(l_locked_4905) = F(l_return) + 1.0f;
 						I(g::parm0) = I(l_hp);
 						I(g::parm1) = I(l_locked_4905);
 						QCPP_CALL(231285, 2, qct::ArraySet_vr_poptest_bn);
 						// vr_poptest_bpop[hp] += won;
-						QCPP_COUNT(2, 231286);
 						I(g::parm0) = I(l_hp);
 						QCPP_CALL(231287, 1, qct::ArrayGet_vr_poptest_bpop);
-						QCPP_COUNT(4, 231288);
 						F(l_locked_4905) = F(l_return) + F(l_won);
 						I(g::parm0) = I(l_hp);
 						I(g::parm1) = I(l_locked_4905);
 						QCPP_CALL(231291, 2, qct::ArraySet_vr_poptest_bpop);
 						// vr_poptest_bsum[hp] += c;
-						QCPP_COUNT(2, 231292);
 						I(g::parm0) = I(l_hp);
 						QCPP_CALL(231293, 1, qct::ArrayGet_vr_poptest_bsum);
-						QCPP_COUNT(4, 231294);
 						F(l_locked_4905) = F(l_return) + F(l_c);
 						I(g::parm0) = I(l_hp);
 						I(g::parm1) = I(l_locked_4905);
 						QCPP_CALL(231297, 2, qct::ArraySet_vr_poptest_bsum);
 						// }
 					}
-					QCPP_COUNT(2, 231298);
 					F(l_t) = F(l_t) + 1.0f;
 				}
 				// vr_poptest_spread = FALSE;
-				QCPP_COUNT(5, 231300);
 				I(g::vr_poptest_spread) = I(g::FALSE_);
 				// m.health = 100;
 				I(l_locked_4905) = QCPP_ADDRESS(I(l_m), fld::health, 231301);
@@ -1479,7 +1331,6 @@ void VR_Decap_PopTest (float p0)
 				I(g::parm0) = I(l_wpn);
 				QCPP_CALL(231304, 1, qct::VR_Decap_HowName);
 				// m.classname, range, range / VR_DECAP_PLAYER_LENGTH));
-				QCPP_COUNT(8, 231305);
 				F(l_locked_4905) = F(l_range) / F(g::VR_DECAP_PLAYER_LENGTH_);
 				I(g::parm3) = QCPP_LOAD(I(l_m), fld::classname);
 				I(g::parm0) = PR_SetEngineString ("poptest: %g %s at %s's head from %.0f units (%.1f lengths): ");
@@ -1488,21 +1339,17 @@ void VR_Decap_PopTest (float p0)
 				I(g::parm4) = I(l_range);
 				I(g::parm5) = I(l_locked_4905);
 				QCPP_BUILTIN(231312, 6, 65); // sprintf
-				QCPP_COUNT(2, 231313);
 				I(g::parm0) = I(l_return);
 				QCPP_BUILTIN(231314, 1, 21); // bprint
 				// bprint(sprintf("%g blasts, %g headshots, mean chance %.3f, popped %g (rate %.3f)\n", n, armed, sum / max(1, armed),
-				QCPP_COUNT(3, 231315);
 				F(g::parm0) = 1.0f;
 				I(g::parm1) = I(l_armed);
 				QCPP_BUILTIN(231317, 2, 58); // max
-				QCPP_COUNT(4, 231318);
 				F(l_locked_4905) = F(l_sum) / F(l_return);
 				// popped, popped / max(1, armed)));
 				F(g::parm0) = 1.0f;
 				I(g::parm1) = I(l_armed);
 				QCPP_BUILTIN(231321, 2, 58); // max
-				QCPP_COUNT(8, 231322);
 				F(l_locked_4906) = F(l_popped) / F(l_return);
 				I(g::parm0) = PR_SetEngineString ("%g blasts, %g headshots, mean chance %.3f, popped %g (rate %.3f)\n");
 				I(g::parm1) = I(l_n);
@@ -1511,49 +1358,38 @@ void VR_Decap_PopTest (float p0)
 				I(g::parm4) = I(l_popped);
 				I(g::parm5) = I(l_locked_4906);
 				QCPP_BUILTIN(231329, 6, 65); // sprintf
-				QCPP_COUNT(2, 231330);
 				I(g::parm0) = I(l_return);
 				QCPP_BUILTIN(231331, 1, 21); // bprint
 				// string byp = "poptest: by pellets at the head (n chance rate):";
-				QCPP_COUNT(2, 231332);
 				I(l_byp) = I(57802); // "poptest: by pellets at the head (n chance rate):"
 				// for(float q = 0; q < 15; ++q)
 				F(l_q) = 0.0f;
 				for (;;)
 				{
-					QCPP_COUNT(2, 231334);
 					F(l_locked_4905) = F(l_q) < 15.0f;
 					if (!I(l_locked_4905)) break;
 					// if(vr_poptest_bn[q] > 0)
-					QCPP_COUNT(2, 231336);
 					I(g::parm0) = I(l_q);
 					QCPP_CALL(231337, 1, qct::ArrayGet_vr_poptest_bn);
-					QCPP_COUNT(2, 231338);
 					F(l_locked_4905) = F(l_return) > 0.0f;
 					if (I(l_locked_4905))
 					{
 						// byp = strcat(byp, sprintf(" %g:%g %.2f %.2f", q, vr_poptest_bn[q], vr_poptest_bsum[q] / vr_poptest_bn[q],
-						QCPP_COUNT(2, 231340);
 						I(g::parm0) = I(l_q);
 						QCPP_CALL(231341, 1, qct::ArrayGet_vr_poptest_bn);
-						QCPP_COUNT(3, 231342);
 						I(g::parm0) = I(l_q);
 						I(l_locked_4905) = I(g::return_);
 						QCPP_CALL(231344, 1, qct::ArrayGet_vr_poptest_bsum);
-						QCPP_COUNT(3, 231345);
 						I(g::parm0) = I(l_q);
 						I(l_locked_4906) = I(g::return_);
 						QCPP_CALL(231347, 1, qct::ArrayGet_vr_poptest_bn);
-						QCPP_COUNT(3, 231348);
 						F(l_locked_4906) = F(l_locked_4906) / F(l_return);
 						// vr_poptest_bpop[q] / vr_poptest_bn[q]));
 						I(g::parm0) = I(l_q);
 						QCPP_CALL(231350, 1, qct::ArrayGet_vr_poptest_bpop);
-						QCPP_COUNT(3, 231351);
 						I(g::parm0) = I(l_q);
 						I(l_locked_4937) = I(g::return_);
 						QCPP_CALL(231353, 1, qct::ArrayGet_vr_poptest_bn);
-						QCPP_COUNT(7, 231354);
 						F(l_locked_4937) = F(l_locked_4937) / F(l_return);
 						I(g::parm0) = PR_SetEngineString (" %g:%g %.2f %.2f");
 						I(g::parm1) = I(l_q);
@@ -1561,35 +1397,28 @@ void VR_Decap_PopTest (float p0)
 						I(g::parm3) = I(l_locked_4906);
 						I(g::parm4) = I(l_locked_4937);
 						QCPP_BUILTIN(231360, 5, 65); // sprintf
-						QCPP_COUNT(3, 231361);
 						I(g::parm0) = I(l_byp);
 						I(g::parm1) = I(l_return);
 						QCPP_BUILTIN(231363, 2, 9630); // strcat
-						QCPP_COUNT(1, 231364);
 						I(l_byp) = I(l_return);
 					}
 					// }
-					QCPP_COUNT(2, 231365);
 					F(l_q) = F(l_q) + 1.0f;
 				}
 				// bprint(strcat(byp, "\n"));
-				QCPP_COUNT(3, 231367);
 				I(g::parm0) = I(l_byp);
 				I(g::parm1) = QSTR(11808, "\n");
 				QCPP_BUILTIN(231369, 2, 9630); // strcat
-				QCPP_COUNT(2, 231370);
 				I(g::parm0) = I(l_return);
 				QCPP_BUILTIN(231371, 1, 21); // bprint
 			}
 			// setorigin(self, old);
 		}
 	}
-	QCPP_COUNT(3, 231372);
 	I(g::parm0) = I(g::self);
 	QCPP_VSTORE(g::parm1, l_old);
 	QCPP_BUILTIN(231374, 2, 3); // setorigin
 	// };
-	QCPP_COUNT(1, 231375);
 	QCPP_RETURN(0, 231375); return;
 }
 
@@ -1597,7 +1426,7 @@ void VR_Decap_PopTest (float p0)
 float VR_Decap_TestBluntBlow (glm::vec3 xAt, float xClass, float xLevel)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Decap_TestBluntBlow, 5);
+	const FnFrame frame (fnum::VR_Decap_TestBluntBlow);
 	float thing, kind, f, base, t0;
 	// float thing = VR_MTHING_FIST, kind = VR_MKIND_PUNCH, f = 0.7, base = cvar_hget(cvarh_vr_dmg_fist);
 	thing = 0.0f;
@@ -1659,7 +1488,7 @@ float VR_Decap_TestBluntBlow (glm::vec3 xAt, float xClass, float xLevel)
 void VR_Decap_BluntTest (float xTest)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Decap_BluntTest, 2);
+	const FnFrame frame (fnum::VR_Decap_BluntTest);
 	float quad, n, oldHealth, hm, cls_, lvl, armed, popped, c, dmg, yes, t, player, pops, rolls, ternary_77526, k, d, ternary_77530, t0, t1;
 	int m, line, ternary, ternary_77521, what, p, old, ternary_77532;
 	glm::vec3 at, dir, v0;
@@ -1700,7 +1529,7 @@ void VR_Decap_BluntTest (float xTest)
 		cls_ = 0.0f;
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(cls_ < 6.0f)) break;
 			// string line = sprintf("poptest: 49 %s on %s (quad %g):", VR_Decap_BluntName(cls), m.classname, quad);
 			I(OFS_RETURN) = qc::VR_Decap_BluntName(cls_);
@@ -1709,7 +1538,7 @@ void VR_Decap_BluntTest (float xTest)
 			lvl = 0.0f;
 			for (;;)
 			{
-				frame.loop (2);
+				frame.loop ();
 				if (!(lvl < 3.0f)) break;
 				// float armed = 0, popped = 0, c = 0;
 				armed = 0.0f;
@@ -1737,7 +1566,7 @@ void VR_Decap_BluntTest (float xTest)
 				t = 0.0f;
 				for (;;)
 				{
-					frame.loop (4);
+					frame.loop ();
 					if (!(yes && (t < n))) break;
 					// vr_decap_chance = c;
 					G->vr_decap_chance = c;
@@ -1905,7 +1734,7 @@ void VR_Decap_BluntTest (float xTest)
 void VR_Decap_Test (float xTest)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Decap_Test, 4);
+	const FnFrame frame (fnum::VR_Decap_Test);
 	float rejected, heads, before, pops, ternary_77513, dmg, saw, ternary_77524, ternary_77525, weapon, thing, ternary_77532, kind, f, along, speed, ternary_77538, struck, headsNow, rag, t0, t2;
 	int small_, g_, player, m, hl, ternary, what, ternary_77516, b, ternary_77537, cb, ternary_77544, ternary_77545, ternary_77548, h;
 	glm::vec3 at, playerOrigin, away, aim, down, neck, v0;
@@ -2012,7 +1841,7 @@ void VR_Decap_Test (float xTest)
 		hl = QBUILTINI(qb::nextent, G->world);
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!hl) break;
 			// if(hl.vr_headless && !hl.vr_gib && hl.health <= 0 && vlen(hl.origin - self.origin) < 400)
 			t0 = E(hl)->vr_headless;
@@ -2535,7 +2364,7 @@ void VR_Decap_Test (float xTest)
 void VR_Decap_TestFrame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Decap_TestFrame, 2);
+	const FnFrame frame (fnum::VR_Decap_TestFrame);
 	float ask;
 	int p, oself;
 	bool t0;
