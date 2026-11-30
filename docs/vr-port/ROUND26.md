@@ -12723,3 +12723,29 @@ shotgun, a nailgun, two normal bayonets, two daggers, and explain how to attach 
   progs/vr_crate1.mdl, health 52.5, max 52.5.
 - Review screenshots (flat): qvr-kit/scratch/fb1127n/tutmap_review_flat.png (the hall twice, a door frame from room 2a
   and in its doorway, room 4b, the keycard door and signs, the bare south wall, the bayonet table).
+
+## questopt5-19: findradiusmoving through the listed movers; Box3D sync's kind check; the Quest's tick cap 2 (branch agent/questopt5-19, 2026-11-30)
+
+- findradiusmoving (agstruck's looks, VR_AGS_Projectiles) reads only the listed possible movers (vr_findradius.cpp
+  MayMove, ~28 edicts on ad_sepulcher all woken) instead of the area grid's candidates. Exact by construction: .velocity
+  is a new field watch of the edict index (QuakeC's stores list the edict; .flags and think-field stores list it if it
+  is a mover); the engine's velocity stores that can make one not 0 call VR_FindRadius_MayMove (sv_phys.c gravity and
+  slide, Box3D props/collisions, throws, ropes, portals, climbing, the tools; 38 sites); taken/cleared/linked edicts are
+  listed too. New command `vr_findradius_movercheck 1`: every search compared with the walk (0 differences). PC:
+  findradius 0.069 -> 0.014 ms a frame. `sv_perf_off 16384`: the grid's way.
+- Box3D sync's kind check reads .vr_rigid only where it decides and prefetches the next visit's fields
+  (`sv_perf_off 32768`: as before). PC: no change measurable; Quest: in the A/B below with the findradius change.
+- agpose: not changed (once a prop a frame: nothing to cache; an exact unchanged-inputs skip needs the whole port's read
+  and write sets and the props' relinks). Left in QUEST_OPTIMISATIONS.md.
+- His decision 2026-12-01: `host_fixedtick_max` defaults to 2 on the Quest (host.c, __ANDROID__), 8 on the PC.
+  Headset, ad_sepulcher all woken: busy -2.5 ms, p90 -5 to -9 ms, but the game at x0.77 real speed (worst block x0.62)
+  against x0.92 at 8: a visible slow motion in this worst case. Ledger: QUEST_OPTIMISATIONS.md (questopt5-19).
+- Save restore fixed (scratch/q5/q5_saves.py): `restore` read the last verify's diff.txt; run before a verify (the post
+  scripts did) it put back a stale list, so the launches' AD start autosaves needed a second pass. Now `restore` stops
+  the app (waits for its process to go), works out the differences itself, puts them back and verifies: this session's
+  one pass put back ad~start.sav and ad~start@2.sav and ended 461/461 md5-equal.
+- Tests: state hash ad_sepulcher all woken equal with sv_perf_off 0 / 16384 / 32768 / 49152 (c5d28f66441816cc before
+  the merge, 09c1585f65ce98f0 after); agrunt targeted 27/28 (agrunt_39 "tughand index curled" fails on origin/next
+  607f9a323 too: not this branch's); toolgun_physgun_ragdoll PASS.
+- Headset: beta6 reinstalled (install -r), his 461 saves/configs md5-equal, the launches' new files in
+  /data/local/tmp/q5_parked19/, lock released. No proximity/power settings touched.
