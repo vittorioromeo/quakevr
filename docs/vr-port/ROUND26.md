@@ -10383,3 +10383,22 @@ His item 5 (words_1130p.md): on Options, "recoil" left out Display and Graphics 
 - Options > Display and Graphics: the Foveation centre status line is VR-only now (flat play does not show it).
 - `vr_flat_model_fov` is a saved cvar (CVAR_ARCHIVE, default 0, was a tuning constant), a slider "Model FOV" under Advanced Settings > Graphics, flat-only. Its near/far stay tunables (Debug > Tunables > Model FOV). An old tunables.cfg line for it still sets the cvar (vr_tunables.cpp, tunablesLoad: a name that is a cvar now is set, not dropped). His config carried no value: default kept.
 - Tests: menu_mode_check vr 4/0 flat 4/0, tunables_test 13/0, menu_paths.txt regenerated (current).
+
+## Mixed VR + flat seats, phase 4: the desk player's sound, the full coop test (branch agent/mixedseats-4, 2026-11-30)
+
+- **What**: the flat-screen player beside the headset has a listener of his own. Default: shared: what only he is near is
+  mixed into the headset's output (the system default device) at `vr_coop_flatseat_audio_level` (0.5), less what the
+  headset's listener already hears (nothing doubled; the headset's own mix and spatial voices untouched). Another output
+  device in Options > Sound "Desk Player Audio Output" (`vr_coop_flatseat_audio`, saved, the player's own): his own mix
+  from his view (plain stereo, the music) on that device via SDL_QueueAudio, the headset's from the head alone.
+  `vr_coop_flatseat_audio_devices` lists the outputs. Design and numbers: SPLITSCREEN.md section 44, "Phase 4".
+- **Cost**: 32 looping sounds: the mix 32.6 ms CPU per second of sound, his mix 1.2 ms of it (4%).
+- **Files**: snd_dma.c (S_SpatializeDesk, snd_deskmode; a sound only he hears now starts), snd_mix.c (S_DeskPaint, the
+  outputs' stats S_OutputStats), q_sound.h, vr_deskaudio.cpp/.hpp (new), vr_seat.cpp (CL_DeskListener), vr_seatplay.cpp,
+  vr_menu.cpp + vr_menu_settings.inc (the two rows; wrapper vr_menu_desk_audio), vr_cvars.inc.
+- **Tests**: seat_mixed_test.sh (now with sound, the dummy driver) 77/0: seat 1 fires in the headset and is hurt, the
+  audio step (shared; his own output via the test's sink: each output's level), the cost, and vr_coop_flatseat 1/0 as
+  a second way out. seat_local_test 2 seats 29/0, seat_play 63/0, mp_rules, menu_mode_check 4/0 4/0, vr_snd_wrap_test 5/0.
+- **Open**: a real second device was not opened in a test (the dummy driver has one output): the queue's drift handling
+  is untested on hardware. His mix has the headset's ambience (not his leaf's) and no HRTF; shared mode does not add his
+  ambience.
