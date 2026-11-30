@@ -159,8 +159,8 @@ void begin (float which)
 	const Ent crate = game::bi::spawn ();
 	crate.set (&qfields::classname, Str::engine ("vr_crate"));
 	QBUILTIN (qb::setorigin, crate.ofs (), z->origin + fwd * 72.0f + glm::vec3 (0.0f, 0.0f, 8.0f));
-	const int self0 = g.self;
-	g.self = crate.ofs ();
+	const Ent self0 = g.self;
+	g.self = crate;
 	qc::vr_crate ();
 	g.self = self0;
 	ct.crate = crate.ofs ();

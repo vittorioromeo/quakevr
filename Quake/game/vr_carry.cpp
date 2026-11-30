@@ -2811,7 +2811,7 @@ float VR_Prop_Flung (float xSpeed, float xOwnSpeed, float xTouch)
 	int holder, attacker, ternary_77525, struck;
 	glm::vec3 relative, flat, flight;
 	// QVR: a crucified zombie on its wall hit hard enough comes off it (vr_crucified.cpp); then struck as any monster
-	if (qc::VR_Cruc_OnWall(G->other))
+	if (qc::VR_Cruc_OnWall(G->other.ofs ()))
 	{
 		qc::VR_Cruc_PropHit(xSpeed, xOwnSpeed, xTouch);
 	}

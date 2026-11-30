@@ -904,8 +904,8 @@ void ad_setup_light_sound ()
 	// as id's flames do (tgspawn)
 	if (G->vr_spawn_live == 1.0f && QCPP_SEQ(self->noise, QSTR(53425, "")))
 	{
-		self.set (&qfields::noise, QSTR(55271, "ambience/fire1.wav"));
-		QBUILTIN(qb::precache_sound, QF(self->noise));
+		self.set (&qfields::noise, game::Str (QSTR(55271, "ambience/fire1.wav")));
+		QBUILTIN(qb::precache_sound, self->noise.bits ());
 	}
 	// if ( !(self.spawnflags & ad_LIGHT_NOSOUND) && self.noise != "" ) {
 	t0 = !(float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_);

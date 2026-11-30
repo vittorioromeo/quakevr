@@ -201,13 +201,27 @@ def plan(t, errs):
             r = ranges[-1] if ranges else None
             inmacro = msg.startswith('no viable conversion from') and r and (r[0], r[1]) != (line, col)
             if r and not inmacro:
-                ed = acc_edit(t, r, typs[0])
+                a, b = span(t, r)
+                pre = t.s[t.s.rfind('\n', 0, a) + 1:a]
+                d = re.search(r'\bint\s+$', pre)
+                if d and re.match(r'\w+$', t.s[a:b]):
+                    # a declaration `const int x = <typed>`: x takes the type (the range is its name)
+                    p = a - len(pre) + d.start()
+                    ed = (p, p + 3, typs[0])
+                else:
+                    ed = acc_edit(t, r, typs[0])
             if not ed and msg.startswith('no viable conversion from'):
                 # inside a macro's arguments (QSETV (o, qc::f (G->self))): the range is the expansion's, the location
                 # the argument's own; the expression is the postfix chain starting there
                 p = t.pos(line, col)
+                pre = t.s[t.s.rfind('\n', 0, p) + 1:p]
+                d = re.search(r'\bint\s+$', pre)
                 m = re.match(r'[A-Za-z_]\w*(?:\s*\((?:[^()]|\([^()]*\))*\)|->\w+|\.\w+)*', t.s[p:p + 200])
-                if m and simple(m.group(0)) and not m.group(0).startswith(('QSET', 'QCPP_', 'QCALL', 'QBUILTIN')):
+                if d and re.match(r'\w+\s*=', t.s[p:p + 80]):
+                    # a declaration `const int x = <typed>` (the location is x): x takes the type
+                    q = p - len(pre) + d.start()
+                    ed = (q, q + 3, typs[0])
+                elif m and simple(m.group(0)) and not m.group(0).startswith(('QSET', 'QCPP_', 'QCALL', 'QBUILTIN')):
                     ed = (p, p + m.end(), m.group(0) + ACC[typs[0]])
         elif msg.startswith('invalid operands to binary expression') and len(ranges) >= 2:
             m = re.match(r"invalid operands to binary expression \('([^']*)'(?: \(aka '[^']*'\))? and '([^']*)'", msg)
