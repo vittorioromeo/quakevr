@@ -12,7 +12,6 @@
 // in that folder only (the search path's, the owned installs'), whatever the active campaign; one byte as every track
 // is, so svc_cdtrack, the serverinfo and a saved game carry it unchanged.
 
-#include <string.h>
 #include "q_defs.h"
 #include "q_limits.h"
 #include "sys.h"
@@ -24,6 +23,7 @@
 #include "vr_api_fs.h"
 #include "vr_api_content.h"
 #include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Base/Strrchr.hpp"
 
 #include <cstdio>
 
@@ -52,8 +52,8 @@ bool isCampaignFolder(const char* name)
 
 const char* lastSeparator(const char* s)
 {
-    const char* slash = strrchr(s, '/');
-    const char* backslash = strrchr(s, '\\');
+    const char* slash = ZA_STRRCHR(s, '/');
+    const char* backslash = ZA_STRRCHR(s, '\\');
     return slash > backslash ? slash : backslash;
 }
 

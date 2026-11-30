@@ -3,7 +3,6 @@
 
 #include "vr_netsnap.hpp"
 #include "q_types.h"
-#include <math.h>
 #include "vr_seat.hpp"
 #include "vr_clientprefs.hpp"
 #include "vr_netmove.hpp"
@@ -34,6 +33,7 @@
 #include "Zancle/Algorithm/Sort.hpp"
 #include "Zancle/Algorithm/StableSort.hpp"
 #include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Base/Limits.hpp"
 #include "Zancle/Base/Memcmp.hpp"
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/Memset.hpp"
@@ -43,6 +43,7 @@
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
+#include "Zancle/Math/Sqrt.hpp"
 
 
 extern "C" void CL_ParseUpdate(int bits);  // cl_parse.c: an entity's update (its first byte read)
@@ -774,7 +775,7 @@ int encode(const Snapshot* base, const Snapshot& cur, sizebuf_t* body, int budge
                 fieldsKept.insert(fieldsKept.end(), fieldsBuf, fieldsBuf + fieldsSize);
             }
         }
-        e.prio = e.ci < 0 ? INFINITY : prio ? prio[e.ci] : 0.f;
+        e.prio = e.ci < 0 ? ZA_FLOAT_INFINITY : prio ? prio[e.ci] : 0.f;
         e.cosmetic = cosmetic && e.ci >= 0 && cosmetic[e.ci] != 0;
         need += headMost + e.size;
         cosmeticNeed += e.cosmetic ? headMost + e.size : 0;
@@ -815,7 +816,7 @@ int encode(const Snapshot* base, const Snapshot& cur, sizebuf_t* body, int budge
             // whatever its priority, and never past his bucket: the first-finite rule below is theirs): the ragdolls
             // under vr_net_ragdoll_bytes take from the ragdolls only (mp_ragsync: a dropped shotgun and backpacks 1.75-2.3
             // units p95 behind with the ragdolls ahead of them in a 1400-byte datagram, 0.04 without).
-            const auto last = [](const Entry& e) { return e.prio != INFINITY && keyClass(e.key) == 5; };
+            const auto last = [](const Entry& e) { return e.prio != ZA_FLOAT_INFINITY && keyClass(e.key) == 5; };
             za::stableSort(byPrio.begin(), byPrio.end(), [&last](za::I32 a, za::I32 b) {
                 const Entry& ea = entries[static_cast<za::SizeT>(a)];
                 const Entry& eb = entries[static_cast<za::SizeT>(b)];
@@ -828,7 +829,7 @@ int encode(const Snapshot* base, const Snapshot& cur, sizebuf_t* body, int budge
                 Entry& e = entries[static_cast<za::SizeT>(i)];
                 const int cost = headMost + e.size;
                 const bool cosmeticRoom = !e.cosmetic || !cosmeticOver || cosmeticUsed + cost <= cosmeticBudget;
-                e.chosen = e.prio == INFINITY ? used + cost <= budget : used + cost <= (last(e) ? ragSoft : soft) && cosmeticRoom;
+                e.chosen = e.prio == ZA_FLOAT_INFINITY ? used + cost <= budget : used + cost <= (last(e) ? ragSoft : soft) && cosmeticRoom;
                 firstFinite = firstFinite && !last(e);
                 // (B12c) Under a rate (soft under the datagram's room), the highest priority goes even past what his
                 // bucket holds now when it fits the datagram and the bucket is not in debt: the bucket goes below
@@ -836,7 +837,7 @@ int encode(const Snapshot* base, const Snapshot& cur, sizebuf_t* body, int budge
                 // average). Else a record larger than a frame's share of his rate never went while smaller, lower
                 // ones took the room every frame (mp_armed: the two nearest armed humanoids' poses, 1 entry each in
                 // 5 s, the farthest two's 150).
-                if(e.prio != INFINITY && firstFinite)
+                if(e.prio != ZA_FLOAT_INFINITY && firstFinite)
                 {
                     firstFinite = false;
                     e.chosen = e.chosen || (cosmeticRoom && soft > 0 && soft < budget && used + cost <= budget);
@@ -979,7 +980,7 @@ bool decode(const Snapshot* base, int bodyLen, Snapshot& out, unsigned pflags, c
                     const float* o = cl_entities[e].origin;
                     const float* me = cl_entities[cl.viewentity].origin;
                     const float d[3]{o[0] - me[0], o[1] - me[1], o[2] - me[2]};
-                    const float dist = sqrtf(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]);
+                    const float dist = ZA_MATH_SQRTF(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]);
                     seatSnapPoses().poseDists[static_cast<za::SizeT>(e)] += dist;
                     vec3_t fwd, right, up;
                     AngleVectors(cl.viewangles, fwd, right, up);
@@ -1147,7 +1148,7 @@ constexpr int waitKinds = 4; // (waitIndex's: entities, avatars, poses, ragdolls
         len2 += d[k] * d[k];
         dot += d[k] * fwd[k];
     }
-    const float dist = sqrtf(len2);
+    const float dist = ZA_MATH_SQRTF(len2);
     float w = nearUnits / (nearUnits + dist);
     w *= dot > 0.5f * dist ? aheadWeight : 1.f;
     w *= klass == 2 ? aheadWeight : 1.f;
@@ -1496,7 +1497,7 @@ void serverEnd(sizebuf_t* msg)
         const int key = bl.cur.records[i].key;
         bl.cosmetic[i] = cosmeticBudget > 0 && keyClass(key) == 1 && isCosmetic(key) ? 1 : 0;
         const int wi = waitIndex(key);
-        bl.prio[i] = keyClass(key) == 0 || keyClass(key) == 3 ? INFINITY
+        bl.prio[i] = keyClass(key) == 0 || keyClass(key) == 3 ? ZA_FLOAT_INFINITY
                                                               : weightOf(key, eye, fwd) * (1.f + (wi >= 0 ? s->waits[static_cast<za::SizeT>(wi)] : 0));
     }
     s->counts.ragHeld += holdRagdolls(base);
@@ -2446,7 +2447,7 @@ void selftest_f()
         for(za::SizeT i = 0; i < n && i < 64; i++)
         {
             t.cur.bytes[t.cur.records[i].at] ^= 0x01;
-            prio[i] = t.cur.records[i].key == clientdataKey ? INFINITY : i == 30 ? 10.f : 1.f;
+            prio[i] = t.cur.records[i].key == clientdataKey ? ZA_FLOAT_INFINITY : i == 30 ? 10.f : 1.f;
         }
         sizebuf_t buf{};
         buf.data = t.data;
@@ -2481,7 +2482,7 @@ void selftest_f()
         {
             t.cur.bytes[t.cur.records[i].at] ^= 0x01;
             const bool self = t.cur.records[i].key == clientdataKey;
-            prio[i] = self ? INFINITY : 1.f + static_cast<float>(i);
+            prio[i] = self ? ZA_FLOAT_INFINITY : 1.f + static_cast<float>(i);
             cosm[i] = !self && i % 2 == 1 ? 1 : 0;
             last = cosm[i] ? static_cast<int>(i) : last;
         }
@@ -2533,7 +2534,7 @@ void selftest_f()
         for(za::SizeT i = 0; i < n && i < 64; i++)
         {
             t.cur.bytes[t.cur.records[i].at] ^= 0x01;
-            prio[i] = t.cur.records[i].key == clientdataKey ? INFINITY : 1.f;
+            prio[i] = t.cur.records[i].key == clientdataKey ? ZA_FLOAT_INFINITY : 1.f;
         }
         sizebuf_t buf{};
         buf.data = t.data;

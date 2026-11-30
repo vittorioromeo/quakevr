@@ -27,6 +27,7 @@
 #include "glquake.h"
 #include "host.h"
 #include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Base/Strcmp.hpp"
 #include "vr_hands.hpp"
 
 #include "vr_backend.hpp"
@@ -55,7 +56,6 @@
 #include "vr_api_host.h"
 #include "vr_api_client.h"
 
-#include <string.h>
 
 #include "SDL_mouse.h"
 
@@ -1738,7 +1738,7 @@ void open_f()
 {
     const char* what = Cmd_Argc() >= 2 ? Cmd_Argv(1) : "search";
     const char* text = Cmd_Argc() >= 3 ? Cmd_Argv(2) : "";
-    test.screen = !strcmp(what, "console") ? 1 : !strcmp(what, "maps") ? 2 : !strcmp(what, "dropdown") ? 3 : 0;
+    test.screen = !ZA_STRCMP(what, "console") ? 1 : !ZA_STRCMP(what, "maps") ? 2 : !ZA_STRCMP(what, "dropdown") ? 3 : 0;
     openScreen();
     menu::setFieldText(kindField(screenKind()), text);
 }

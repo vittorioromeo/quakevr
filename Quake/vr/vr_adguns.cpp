@@ -20,6 +20,7 @@
 
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Base/Strchr.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strlen.hpp"
 #include "Zancle/Base/Strncmp.hpp"
@@ -30,7 +31,6 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "vr_api_fs.h"
 
-#include <string.h>
 
 namespace qvr::adguns
 {
@@ -738,7 +738,7 @@ bool slotNames(const char* id, const char* name)
         }
         const char digit = name[n];
         const char* listed = id + n;
-        return digit >= '0' && digit <= '9' && name[n + 1] == 0 && (!listed[0] || strchr(listed, digit) != nullptr);
+        return digit >= '0' && digit <= '9' && name[n + 1] == 0 && (!listed[0] || ZA_STRCHR(listed, digit) != nullptr);
     }
     const char* gun = ZA_STRSTR(name, suffix);
     if(!gun)

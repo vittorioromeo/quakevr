@@ -35,6 +35,7 @@
 #include "vr_weapon_ids.h"
 
 #include "Zancle/Base/Strcmp.hpp"
+#include "Zancle/Base/Strstr.hpp"
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Acos.hpp"
 #include "Zancle/Math/Atan2.hpp"
@@ -45,7 +46,6 @@
 #include "Zancle/String/String.hpp"
 
 
-#include <string.h>
 
 namespace qvr::dazzletest
 {
@@ -736,7 +736,7 @@ void testFrame()
                             dazzledata::shieldClass(0, false, agpose::Fists) == agpose::Fists,
                     testName, "a class its set can't be held with falls back to the set's own key");
                 const char* text = vr_agrunt_poses.string ? vr_agrunt_poses.string : "";
-                t.check(strstr(text, va("%d ", dazzleCode(3, agpose::TwoGuns))) != nullptr, testName,
+                t.check(ZA_STRSTR(text, va("%d ", dazzleCode(3, agpose::TwoGuns))) != nullptr, testName,
                     "the keys kept in the pose keys' setting (vr_agrunt_poses)");
                 zeroKeys(0);
                 zeroKeys(3);

@@ -10,7 +10,6 @@
 // archive/old-solver-stacking; docs/vr-port/archive/ROUND21.md, "Simplification: Box3D only".)
 
 #include "q_types.h"
-#include <float.h>
 #include "vr_box3d.hpp"
 #include "vr_carry2h.hpp"
 #include "cvars/vr_cvars_misc_g.hpp"
@@ -46,6 +45,7 @@
 #include "vr_props.hpp"
 #include "vr_geom.hpp"
 
+#include "Zancle/Base/Limits.hpp"
 #include "Zancle/Base/Memcmp.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strcmp.hpp"
@@ -366,7 +366,7 @@ void place_f()
     {
         // The nearest to the first player of a classname: what a test just let go of, whatever its edict number.
         const glm::vec3 from = geom::vec(progs::playerEdict()->v.origin);
-        float best = FLT_MAX;
+        float best = ZA_FLOAT_MAX;
         for(int i = 1; i < qcvm->num_edicts; i++)
         {
             edict_t* e = EDICT_NUM(i);

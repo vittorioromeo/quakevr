@@ -2,7 +2,6 @@
 
 #include "vr_bench.hpp"
 #include "cvar_type.h"
-#include <stdint.h>
 #include "vr_tracy.h"
 #include "cvars/vr_cvars_misc_b.hpp"
 #include "vr_alloccount.hpp"
@@ -663,7 +662,7 @@ void stateHash_f()
         return;
     }
     progs::ServerVm serverVm;
-    uint64_t h = 1469598103934665603ull;
+    za::U64 h = 1469598103934665603ull;
     const auto mix = [&h](const void* data, za::SizeT size) {
         const auto* bytes = static_cast<const unsigned char*>(data);
         for(za::SizeT i = 0; i < size; i++)
@@ -692,7 +691,7 @@ void stateHash_f()
         for(int f = 1; f < qcvm->progs->numfielddefs; f++)
         {
             const ddef_t& def = qcvm->fielddefs[f];
-            uint64_t fh = 1469598103934665603ull;
+            za::U64 fh = 1469598103934665603ull;
             progs::forEachEdict(0, [&](edict_t* ent) {
                 const auto* bytes = reinterpret_cast<const unsigned char*>(&ent->v) + def.ofs * 4;
                 for(int k = 0; k < 4; k++)
@@ -772,8 +771,8 @@ void stateTraceTick()
     {
         return;
     }
-    constexpr uint64_t basis = 1469598103934665603ull;
-    const auto mix = [](uint64_t h, const unsigned char* bytes, za::SizeT size) {
+    constexpr za::U64 basis = 1469598103934665603ull;
+    const auto mix = [](za::U64 h, const unsigned char* bytes, za::SizeT size) {
         for(za::SizeT i = 0; i < size; i++)
         {
             h = (h ^ bytes[i]) * 1099511628211ull;
@@ -781,7 +780,7 @@ void stateTraceTick()
         return h;
     };
     const za::SizeT fieldBytes = static_cast<za::SizeT>(qcvm->progs->entityfields) * 4u;
-    uint64_t whole = basis;
+    za::U64 whole = basis;
     for(int i = 0; i < qcvm->num_edicts; i++)
     {
         edict_t* ent = EDICT_NUM(i);
@@ -806,7 +805,7 @@ void stateTraceTick()
     for(int f = 1; f < qcvm->progs->numfielddefs; f++)
     {
         const ddef_t& def = qcvm->fielddefs[f];
-        uint64_t fh = basis;
+        za::U64 fh = basis;
         for(int i = 0; i < qcvm->num_edicts; i++)
         {
             edict_t* ent = EDICT_NUM(i);
@@ -821,7 +820,7 @@ void stateTraceTick()
     for(int i = 0; i < qcvm->num_edicts; i++)
     {
         edict_t* ent = EDICT_NUM(i);
-        const uint64_t eh = ent->free ? 0 : mix(basis, reinterpret_cast<const unsigned char*>(&ent->v), fieldBytes);
+        const za::U64 eh = ent->free ? 0 : mix(basis, reinterpret_cast<const unsigned char*>(&ent->v), fieldBytes);
         fprintf(t.file, " %llx", static_cast<unsigned long long>(eh));
     }
     fputc('\n', t.file);

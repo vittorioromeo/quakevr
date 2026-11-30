@@ -14,10 +14,10 @@
 #include "vid_rect.h"
 #include "client_seat.h"
 #include "vr_hand.hpp"
-#include <math.h>
-#include <string.h>
 #include "vr_seat.hpp"
+#include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Math/Cos.hpp"
+#include "Zancle/Math/Lround.hpp"
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/Math/Sqrt.hpp"
 
@@ -1401,7 +1401,7 @@ void testFrame()
             }
             for(int s = 0; s < t.seats; s++)
             {
-                memcpy(t.base[s], V_SeatViewOf(s)->probegrid, sizeof(t.base[s]));
+                ZA_MEMCPY(t.base[s], V_SeatViewOf(s)->probegrid, sizeof(t.base[s]));
                 const Scope in(at(s));
                 flashesOn();
                 blood::onDamage(10, 30, nullptr); // (the pain's blood: a neutral hit)
@@ -1523,7 +1523,7 @@ void poseProbe(const entity_t* e, const int pose1, const int pose2, const float 
         {
             RenderTest::GunProbe& g = t.gunProbe[CLAMP(0, CL_SeatIndex(), maxSeats - 1)][hand];
             za::U32 h = 2166136261u; // (FNV-1a over the frame lerp, quantized)
-            const int parts[3] = {pose1, pose2, static_cast<int>(lroundf(blend * 1000.f))};
+            const int parts[3] = {pose1, pose2, static_cast<int>(ZA_MATH_LROUNDF(blend * 1000.f))};
             for(const int v : parts)
             {
                 h = (h ^ static_cast<za::U32>(v)) * 16777619u;
@@ -1545,7 +1545,7 @@ void poseProbe(const entity_t* e, const int pose1, const int pose2, const float 
     }
     za::U32 h = 2166136261u; // (FNV-1a over the pose, quantized)
     const auto mix = [&h](const float v, const float scale) {
-        h = (h ^ static_cast<za::U32>(static_cast<int>(lroundf(v * scale)))) * 16777619u;
+        h = (h ^ static_cast<za::U32>(static_cast<int>(ZA_MATH_LROUNDF(v * scale)))) * 16777619u;
     };
     mix(static_cast<float>(pose1), 1.f);
     mix(static_cast<float>(pose2), 1.f);

@@ -20,7 +20,6 @@
 // diagnostics folder since, and summary.txt (the build, Windows, the GPU, the runtime, the API layers and overlays, the
 // files); the folder opened in Explorer.
 
-#include <stdint.h>
 #include "q_version.h"
 #include "q_stdinc.h"
 #include "sys.h"
@@ -32,11 +31,14 @@
 #include "vr_runlogs.hpp"
 #include "vr_xr_runtime.hpp"
 
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Memmove.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strcmp.hpp"
+#include "Zancle/Base/Strcspn.hpp"
 #include "Zancle/Base/Strlen.hpp"
 #include "Zancle/Base/Strncmp.hpp"
+#include "Zancle/Base/Strrchr.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/String/String.hpp"
 #include "vr_api_runtime.h"
@@ -78,7 +80,7 @@ constexpr int reportRuns = 2;         // the bug report's runs: the newest (this
 constexpr int idSlots = 512;
 constexpr unsigned firstShown = 10;   // each message id's first ones logged, then every 100th
 constexpr unsigned xrLineCap = 20000; // openxr_debug.log's lines at most (then counted only)
-constexpr uint64_t fileCap = 64ull << 20; // a file copied or zipped: its last 64 MB at most
+constexpr za::U64 fileCap = 64ull << 20; // a file copied or zipped: its last 64 MB at most
 constexpr int maxNames = 128;
 constexpr int nameSize = 64;
 
@@ -174,15 +176,15 @@ bool runTime(const char* name, time_t* t)
 // The CRC-32 of the zip files (miniz's is static to miniz.c).
 struct CrcTable
 {
-    uint32_t v[256];
+    za::U32 v[256];
 };
 
 constexpr CrcTable makeCrcTable()
 {
     CrcTable t{};
-    for(uint32_t i = 0; i < 256; i++)
+    for(za::U32 i = 0; i < 256; i++)
     {
-        uint32_t c = i;
+        za::U32 c = i;
         for(int k = 0; k < 8; k++)
         {
             c = (c & 1u) ? 0xEDB88320u ^ (c >> 1) : c >> 1;
@@ -194,9 +196,9 @@ constexpr CrcTable makeCrcTable()
 
 constexpr CrcTable crcTable = makeCrcTable();
 
-uint32_t crc32Of(const char* data, za::SizeT size)
+za::U32 crc32Of(const char* data, za::SizeT size)
 {
-    uint32_t c = 0xFFFFFFFFu;
+    za::U32 c = 0xFFFFFFFFu;
     for(za::SizeT i = 0; i < size; i++)
     {
         c = crcTable.v[(c ^ static_cast<unsigned char>(data[i])) & 0xFFu] ^ (c >> 8);
@@ -236,8 +238,8 @@ char* readShared(const char* path, za::SizeT* size, time_t* written)
     {
         *written = timeOf(ft);
     }
-    const uint64_t total = static_cast<uint64_t>(length.QuadPart);
-    const uint64_t take = total > fileCap ? fileCap : total;
+    const za::U64 total = static_cast<za::U64>(length.QuadPart);
+    const za::U64 take = total > fileCap ? fileCap : total;
     if(total > take)
     {
         LARGE_INTEGER at;
@@ -309,8 +311,8 @@ char* readShared(const char* path, za::SizeT* size, time_t* written)
     {
         *written = st.st_mtime;
     }
-    const uint64_t total = static_cast<uint64_t>(st.st_size);
-    const uint64_t take = total > fileCap ? fileCap : total;
+    const za::U64 total = static_cast<za::U64>(st.st_size);
+    const za::U64 take = total > fileCap ? fileCap : total;
     if(total > take)
     {
         fseeko(f, static_cast<off_t>(total - take), SEEK_SET);
@@ -570,7 +572,7 @@ void openFolder(const char* path, bool select)
     }
     if(select)
     {
-        if(char* slash = strrchr(full, '/'))
+        if(char* slash = ZA_STRRCHR(full, '/'))
         {
             *slash = 0;
         }
@@ -617,7 +619,7 @@ const char* osVersion()
             {
                 const char* v = line + 12 + (line[12] == '"');
                 q_strlcpy(pretty, v, sizeof(pretty));
-                pretty[strcspn(pretty, "\"\r\n")] = 0;
+                pretty[ZA_STRCSPN(pretty, "\"\r\n")] = 0;
             }
         }
         fclose(f);
@@ -651,18 +653,18 @@ const char* osVersion()
 struct ZipEntry
 {
     char name[256];
-    uint32_t crc;
-    uint32_t size;
-    uint32_t offset;
-    uint16_t time;
-    uint16_t date;
+    za::U32 crc;
+    za::U32 size;
+    za::U32 offset;
+    za::U16 time;
+    za::U16 date;
 };
 
 struct Zip
 {
     FILE* f = nullptr;
     za::Vector<ZipEntry> entries;
-    uint64_t offset = 0;
+    za::U64 offset = 0;
     bool failed = false;
     za::String listing; // summary.txt's file list
 };
@@ -673,13 +675,13 @@ void put16(unsigned char*& p, unsigned v)
     *p++ = static_cast<unsigned char>((v >> 8) & 0xFFu);
 }
 
-void put32(unsigned char*& p, uint32_t v)
+void put32(unsigned char*& p, za::U32 v)
 {
     put16(p, v & 0xFFFFu);
     put16(p, v >> 16);
 }
 
-void dosTime(time_t t, uint16_t& time, uint16_t& date)
+void dosTime(time_t t, za::U16& time, za::U16& date)
 {
     const tm* l = localtime(&t);
     if(!l || l->tm_year < 80)
@@ -688,8 +690,8 @@ void dosTime(time_t t, uint16_t& time, uint16_t& date)
         date = (1u << 5) | 1u;
         return;
     }
-    time = static_cast<uint16_t>((l->tm_hour << 11) | (l->tm_min << 5) | (l->tm_sec / 2));
-    date = static_cast<uint16_t>(((l->tm_year - 80) << 9) | ((l->tm_mon + 1) << 5) | l->tm_mday);
+    time = static_cast<za::U16>((l->tm_hour << 11) | (l->tm_min << 5) | (l->tm_sec / 2));
+    date = static_cast<za::U16>(((l->tm_year - 80) << 9) | ((l->tm_mon + 1) << 5) | l->tm_mday);
 }
 
 void zipAdd(Zip& z, const char* name, const char* data, za::SizeT size, time_t when)
@@ -702,8 +704,8 @@ void zipAdd(Zip& z, const char* name, const char* data, za::SizeT size, time_t w
     ZipEntry e{};
     q_strlcpy(e.name, name, sizeof(e.name));
     e.crc = crc32Of(data, size);
-    e.size = static_cast<uint32_t>(size);
-    e.offset = static_cast<uint32_t>(z.offset);
+    e.size = static_cast<za::U32>(size);
+    e.offset = static_cast<za::U32>(z.offset);
     dosTime(when, e.time, e.date);
     unsigned char header[30];
     unsigned char* p = header;
@@ -731,7 +733,7 @@ bool zipFinish(Zip& z)
     {
         return false;
     }
-    const uint64_t start = z.offset;
+    const za::U64 start = z.offset;
     for(const ZipEntry& e : z.entries)
     {
         const za::SizeT nameLength = ZA_STRLEN(e.name);
@@ -765,8 +767,8 @@ bool zipFinish(Zip& z)
     put16(p, 0);
     put16(p, static_cast<unsigned>(z.entries.size()));
     put16(p, static_cast<unsigned>(z.entries.size()));
-    put32(p, static_cast<uint32_t>(z.offset - start));
-    put32(p, static_cast<uint32_t>(start));
+    put32(p, static_cast<za::U32>(z.offset - start));
+    put32(p, static_cast<za::U32>(start));
     put16(p, 0);
     z.failed = z.failed || fwrite(end, 1, sizeof(end), z.f) != sizeof(end);
     const bool closed = fclose(z.f) == 0;

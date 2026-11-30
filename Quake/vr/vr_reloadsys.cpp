@@ -19,6 +19,7 @@
 
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strlen.hpp"
+#include "Zancle/Base/Strrchr.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/String/String.hpp"
@@ -26,7 +27,6 @@
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 
 namespace qvr::reloadsys
 {
@@ -882,7 +882,7 @@ bool save()
     const char* path = filePath();
     char dir[MAX_OSPATH];
     q_strlcpy(dir, path, sizeof(dir));
-    if(char* slash = strrchr(dir, '/'))
+    if(char* slash = ZA_STRRCHR(dir, '/'))
     {
         *slash = 0;
         (void)files::createDirectories(dir);

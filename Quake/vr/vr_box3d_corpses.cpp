@@ -1,4 +1,3 @@
-#include <stdint.h>
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 #include <glm/common.hpp>
@@ -14,6 +13,7 @@
 #include "world.h"
 #include "Zancle/Algorithm/AnyOf.hpp"
 #include "Zancle/Algorithm/Erase.hpp"
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Math/Atan2.hpp"
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/Sin.hpp"
@@ -265,9 +265,9 @@ void corpseBox(edict_t* ent, glm::vec3& lo, glm::vec3& hi)
 // The categories a corpse's body meets: the level and the doors (a pushable one rests and slides on them), the loose
 // props (and thrown ones: shouldCollide sorts them, vr_corpse_collide_props and _thrown), what the hands hold and the
 // hands' bodies (vr_corpse_collide_held: they push a pushable one; both kinematic, a fixed one and they pass).
-[[nodiscard]] uint64_t corpseMask()
+[[nodiscard]] za::U64 corpseMask()
 {
-    uint64_t mask = catWorld | catMover;
+    za::U64 mask = catWorld | catMover;
     if(vr_corpse_collide_props.value || vr_corpse_collide_thrown.value)
     {
         mask |= catProp;

@@ -40,7 +40,6 @@
 #include "Zancle/Math/Sqrt.hpp"
 
 
-#include <string.h>
 #include "vr_geom.hpp"
 #include "vr_api_host.h"
 

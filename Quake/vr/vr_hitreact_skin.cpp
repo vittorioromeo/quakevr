@@ -1,7 +1,6 @@
 // vr_hitreact_skin.cpp -- relinkSkinned: an armed monster's arms posed by its weapons (vr_agarms) and those weapons
 // drawn on its hands. Moved out of vr_hitreact.cpp (see vr_hitreact.hpp); what they share is vr_hitreact_internal.hpp.
 
-#include <stdint.h>
 #include <glm/vec3.hpp>
 #include <glm/common.hpp>
 #include <glm/geometric.hpp>
@@ -13,6 +12,7 @@
 #include "client.h"
 #include "gl_model.h"
 #include "host.h"
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Container/AnkerlUnorderedDense.hpp"
 #include "Zancle/Container/Vector.hpp"
@@ -131,7 +131,7 @@ mem::Cache<ClearCache> clearCache{"dazzle head clearance samples", mem::GameDirC
 struct ClearScratch
 {
     za::Vector<glm::vec3> tris;                   // (samplesOf: the model's triangles)
-    ankerl::unordered_dense::set<uint64_t> cells; // (samplesOf: the samples' cells, one sample a cell)
+    ankerl::unordered_dense::set<za::U64> cells; // (samplesOf: the samples' cells, one sample a cell)
     za::Vector<glm::vec3> at;                     // (clearWant: the weapon's samples past its hand, model space, less the correction)
     auto members() { return mem::list(tris, cells, at); }
 };
@@ -160,7 +160,7 @@ mem::Scratch<ClearScratch> clearScratch{"dazzle head clearance"}; // seat-shared
     const auto add = [&](const glm::vec3& p) {
         // (one sample a cell of half the spacing: the triangles' shared edges and slivers sampled once)
         const float h = clearSpacing * 0.5f;
-        const auto c = [h](float v) { return static_cast<uint64_t>(static_cast<int64_t>(za::floor(v / h)) + 0x100000) & 0x1fffff; };
+        const auto c = [h](float v) { return static_cast<za::U64>(static_cast<za::I64>(za::floor(v / h)) + 0x100000) & 0x1fffff; };
         if(cells.insert(c(p.x) | (c(p.y) << 21) | (c(p.z) << 42)).second)
         {
             s.pts.pushBack(p);

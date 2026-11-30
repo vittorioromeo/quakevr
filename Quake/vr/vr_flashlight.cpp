@@ -12,7 +12,6 @@
 #include <glm/trigonometric.hpp>
 #include <glm/ext/matrix_transform.hpp>
 #include <glm/gtc/quaternion.hpp>
-#include <math.h>
 #include "q_items.h"
 #include "sys.h"
 #include "common.h"
@@ -32,6 +31,7 @@
 #include "keys.h"
 #include "host.h"
 #include "Zancle/Math/Fabs.hpp"
+#include "Zancle/Math/Round.hpp"
 #include "vr_backend.hpp"
 #include "vr_move.hpp"
 #include "vr_alloccount.h"
@@ -3546,7 +3546,7 @@ void setBeltTurn(const hands::State& s, const glm::quat& rot)
     const float c = za::atan2(m[1][2], m[2][2]);
     const float side = vr_flashlight_side.value != 0.f ? -1.f : 1.f;
     const auto set = [](cvar_t& var, float degrees) {
-        const float v = roundf(degrees * 2.f) * 0.5f;
+        const float v = ZA_MATH_ROUNDF(degrees * 2.f) * 0.5f;
         if(za::fabs(var.value - v) > 1e-4f)
         {
             Cvar_SetValueQuick(&var, v);

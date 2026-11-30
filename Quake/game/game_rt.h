@@ -17,11 +17,9 @@
 #endif
 
 #include <glm/vec3.hpp>
-#include <math.h>
 
 // (not quakedef.h: the game code needs the VM, its edicts and builtins, and sv.state; includes-4)
-#include "q_defs.h" /* QVR (includes-9): of the C library only string.h (QCPP_SEQ); a game file that calls more includes it */
-#include <string.h>
+#include "q_defs.h" /* QVR (includes-9; zanclelib: none of the C library now, QCPP_SEQ is ZA_STRCMP): a game file that calls more includes it */
 #include "progs.h"
 #include "server.h"
 
@@ -96,6 +94,14 @@ struct QCppDefs // game_defs.cpp
 	int numstrings;
 };
 #include "game_frames.h"
+
+#include "Zancle/Base/Strcmp.hpp"
+#include "Zancle/Math/Ceil.hpp"
+#include "Zancle/Math/Cos.hpp"
+#include "Zancle/Math/Fabs.hpp"
+#include "Zancle/Math/Floor.hpp"
+#include "Zancle/Math/Sin.hpp"
+#include "Zancle/Math/Sqrt.hpp"
 struct QCppProgs // game_table.cpp
 {
 	int numfunctions;
@@ -195,8 +201,8 @@ static inline constexpr int qcpp_i (int v)
 #define QCPP_VNOT(a) (!qg[(a)] && !qg[(a) + 1] && !qg[(a) + 2])
 
 // strings (OP_NE_S keeps strcmp's value, as the VM does)
-#define QCPP_SEQ(a, b) (!strcmp (PR_GetString (qcpp_i (a)), PR_GetString (qcpp_i (b))))
-#define QCPP_SNE(a, b) ((float)strcmp (PR_GetString (qcpp_i (a)), PR_GetString (qcpp_i (b))))
+#define QCPP_SEQ(a, b) (!ZA_STRCMP (PR_GetString (qcpp_i (a)), PR_GetString (qcpp_i (b))))
+#define QCPP_SNE(a, b) ((float)ZA_STRCMP (PR_GetString (qcpp_i (a)), PR_GetString (qcpp_i (b))))
 #define QCPP_SNOT(a) (!qcpp_i (a) || !*PR_GetString (qcpp_i (a)))
 #define QCPP_ENOT(a) (PROG_TO_EDICT (qcpp_i (a)) == vm->edicts)
 
@@ -439,7 +445,7 @@ static inline float random ()
 static inline glm::vec3 normalize (const glm::vec3 &v)
 {
 	double t = (double)v.x * v.x + (double)v.y * v.y + (double)v.z * v.z;
-	t = ::sqrt (t);
+	t = ZA_MATH_SQRT (t);
 	if (t == 0)
 		return glm::vec3 (0.0f);
 	t = 1 / t;
@@ -447,7 +453,7 @@ static inline glm::vec3 normalize (const glm::vec3 &v)
 }
 static inline float vlen (const glm::vec3 &v)
 {
-	return (float)::sqrt ((double)v.x * v.x + (double)v.y * v.y + (double)v.z * v.z);
+	return (float)ZA_MATH_SQRT ((double)v.x * v.x + (double)v.y * v.y + (double)v.z * v.z);
 }
 static inline float rint (float f)
 {
@@ -455,27 +461,27 @@ static inline float rint (float f)
 }
 static inline float floor (float f)
 {
-	return (float)::floor ((double)f);
+	return (float)ZA_MATH_FLOOR ((double)f);
 }
 static inline float ceil (float f)
 {
-	return (float)::ceil ((double)f);
+	return (float)ZA_MATH_CEIL ((double)f);
 }
 static inline float fabs (float f)
 {
-	return (float)::fabs ((double)f);
+	return (float)ZA_MATH_FABS ((double)f);
 }
 static inline float sin (float f)
 {
-	return (float)::sin ((double)f);
+	return (float)ZA_MATH_SIN ((double)f);
 }
 static inline float cos (float f)
 {
-	return (float)::cos ((double)f);
+	return (float)ZA_MATH_COS ((double)f);
 }
 static inline float sqrt (float f)
 {
-	return (float)::sqrt ((double)f);
+	return (float)ZA_MATH_SQRT ((double)f);
 }
 template <typename... A> static inline float min_ (float r, A... a)
 {

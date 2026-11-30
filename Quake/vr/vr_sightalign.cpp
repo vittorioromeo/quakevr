@@ -54,6 +54,7 @@
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strcmp.hpp"
+#include "Zancle/Base/Strrchr.hpp"
 #include "Zancle/Base/Swap.hpp"
 #include "Zancle/Container/AnkerlUnorderedDense.hpp"
 #include "Zancle/Container/Vector.hpp"
@@ -71,7 +72,6 @@
 #include "vr_zancle.hpp"
 
 
-#include <string.h>
 
 namespace qvr::sightalign
 {
@@ -483,7 +483,7 @@ constexpr float learnShortest = 4.f;
     {
         return "?";
     }
-    const char* s = strrchr(m->name, '/');
+    const char* s = ZA_STRRCHR(m->name, '/');
     return s ? s + 1 : m->name;
 }
 
@@ -1292,7 +1292,7 @@ void apply()
     const int owner = weapons::ownerSlot(r.slot, Key::WholePitch);
     {
         const char* id = weapons::cvar(owner, Key::ID)->string;
-        const char* base = strrchr(id, '/');
+        const char* base = ZA_STRRCHR(id, '/');
         savedTo = za::String(base ? base + 1 : id) + (owner == r.slot ? "" : " (inherited)");
     }
     applied = true;
@@ -1385,7 +1385,7 @@ const char* statusLine(int i)
                 // Inherit From: the page edits the settings inherited, so Apply does too (the other ammo's model shares
                 // them); a weapon that should keep its own is made to Stop Inheriting first.
                 const char* id = weapons::cvar(owner, Key::ID)->string;
-                const char* base = strrchr(id, '/');
+                const char* base = ZA_STRRCHR(id, '/');
                 add(va("Changes %s's (inherited)", base ? base + 1 : id));
             }
         }

@@ -6,12 +6,12 @@
 #ifdef QVR_HAVE_OPENXR
 
 #include "vr_bodytrack_xr.hpp"
-#include <stdint.h>
 #include "vr_bodytrack.hpp"
 #include "cvars/vr_cvars_bodytrack.hpp"
 #include "q_stdinc.h"
 #include "common.h"
 #include "vr_xr_runtime.hpp"
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 
 
@@ -35,7 +35,7 @@ struct Tracker
     PFN_xrRequestBodyTrackingFidelityMETA requestFidelity{nullptr};
     PFN_xrResetBodyTrackingCalibrationMETA resetCalibration{nullptr};
     XrBodyJointLocationFB joints[XR_FULL_BODY_JOINT_COUNT_META]{};
-    uint32_t jointCount{0};
+    za::U32 jointCount{0};
     Raw raw{};
 };
 Tracker tracker;
@@ -181,7 +181,7 @@ void create(XrInstance instance, XrSystemId system, XrSession session)
     }
     st.trackerCreated = true;
     st.fullBodySet = info.bodyJointSet == XR_BODY_JOINT_SET_FULL_BODY_META;
-    tracker.jointCount = st.fullBodySet ? uint32_t{XR_FULL_BODY_JOINT_COUNT_META} : uint32_t{XR_BODY_JOINT_COUNT_FB};
+    tracker.jointCount = st.fullBodySet ? za::U32{XR_FULL_BODY_JOINT_COUNT_META} : za::U32{XR_BODY_JOINT_COUNT_FB};
 
     if(tracker.requestFidelity)
     {
@@ -280,7 +280,7 @@ void locate(XrSpace base, XrTime time)
     raw.confidence = out.confidence;
     raw.fidelity = st.fidelityExtension ? static_cast<int>(fidelity.fidelity) : 0;
     raw.calibration = st.calibrationExtension ? static_cast<int>(calibration.status) : 0;
-    for(uint32_t j = 0; j < JointCount; j++)
+    for(za::U32 j = 0; j < JointCount; j++)
     {
         if(j >= tracker.jointCount || !raw.active)
         {

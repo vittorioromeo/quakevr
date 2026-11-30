@@ -4,7 +4,6 @@
 // the view direction, as the old geometry shader built them.
 
 #include "q_types.h"
-#include <math.h>
 #include "vr_ambient.hpp"
 #include "vr_random.hpp"
 #include "vr_geom.hpp"
@@ -34,6 +33,7 @@
 #include "host.h"
 #include "Zancle/Concurrency/Atomic.hpp"
 #include "Zancle/Math/Fabs.hpp"
+#include "Zancle/Math/Fmod.hpp"
 #include "vr_engine_render.hpp"
 #include "cvars/vr_cvars_adgun.hpp"
 #include "cvars/vr_cvars_debug.hpp"
@@ -88,7 +88,6 @@
 #include "vr_api_client.h"
 #include "vr_api_render.h"
 
-#include <string.h>
 
 namespace qvr::retrolight
 {
@@ -123,7 +122,7 @@ namespace
 // about 55 units from one swirl to the next. Gunfire smoke (GunParticle::turb) rides it: turbulent, not random jitter.
 [[nodiscard]] glm::vec3 swirl(const glm::vec3& o, float phase)
 {
-    const float t = static_cast<float>(fmod(cl.time, 2000.0)) * 4.f + phase;
+    const float t = static_cast<float>(ZA_MATH_FMOD(cl.time, 2000.0)) * 4.f + phase;
     const glm::vec3 q = o * 0.115f;
     return {za::sin(q.y * 1.3f + q.z + t), za::sin(q.z * 1.1f + q.x * 0.9f + t * 1.17f), za::sin(q.x * 1.2f + q.y * 0.8f + t * 0.83f)};
 }
@@ -382,7 +381,7 @@ void simulate(float dt)
                     p.scale += p.grow * dt;
                     if(p.turb > 0)
                     {
-                        const float phase = static_cast<float>(fmod(p.die * 7.31, 6.2831853));
+                        const float phase = static_cast<float>(ZA_MATH_FMOD(p.die * 7.31, 6.2831853));
                         p.vel += swirl(p.org, phase) * (2.f * static_cast<float>(p.turb) * dt);
                     }
                     p.vel *= za::max(0.f, 1.f - p.drag * dt);

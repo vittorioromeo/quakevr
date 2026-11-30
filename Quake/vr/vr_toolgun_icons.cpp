@@ -9,7 +9,6 @@
 #include "vr_toolgun_icons.hpp"
 #include "q_types.h"
 #include <limits.h>
-#include <stdint.h>
 
 #include "vr_alloccount.h"
 #include "vr_attach.hpp"
@@ -29,6 +28,7 @@
 #include "vr_profile.hpp"
 #include "vr_weapons.hpp"
 
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strcmp.hpp"
@@ -42,7 +42,6 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "vr_api_proto.h"
 
-#include <string.h>
 
 using namespace qvr;
 
@@ -106,9 +105,9 @@ struct IconScratch
 {
     za::Vector<Triangle> triangles;
     za::Vector<Texture> textures;
-    za::Vector<uint32_t> color; // the supersampled picture, RGBA
+    za::Vector<za::U32> color; // the supersampled picture, RGBA
     za::Vector<float> depth;
-    za::Vector<uint32_t> out; // the picture
+    za::Vector<za::U32> out; // the picture
     auto members() { return mem::list(triangles, textures, color, depth, out); }
 };
 // seat-shared: scratch, used within one call
@@ -370,20 +369,20 @@ struct Reader
     return !tris.empty();
 }
 
-[[nodiscard]] uint32_t texel(const Texture& t, const glm::vec2& st, float shade)
+[[nodiscard]] za::U32 texel(const Texture& t, const glm::vec2& st, float shade)
 {
     const int s = static_cast<int>(za::floor(st.x)) % t.width, u = static_cast<int>(za::floor(st.y)) % t.height;
     const byte index = t.pixels[(u < 0 ? u + t.height : u) * t.width + (s < 0 ? s + t.width : s)];
-    const uint32_t c = d_8to24table[index];
+    const za::U32 c = d_8to24table[index];
     const float k = index >= 224 ? 1.f : shade; // (the fullbright colours)
-    const auto channel = [&](int shift) { return static_cast<uint32_t>(za::min(255.f, static_cast<float>((c >> shift) & 0xff) * k)); };
+    const auto channel = [&](int shift) { return static_cast<za::U32>(za::min(255.f, static_cast<float>((c >> shift) & 0xff) * k)); };
     return channel(0) | (channel(8) << 8) | (channel(16) << 16) | 0xff000000u;
 }
 
 // The triangles drawn into `out` (width x height, RGBA, rows top first), framed to fit, seen from along `toViewer`; the
 // framing (the picture's axes, middle and scale) into `framing` when asked.
 void rasterize(const za::Vector<Triangle>& tris, const za::Vector<Texture>& textures, const glm::vec3& toViewer,
-    za::Vector<uint32_t>& out, int width = iconSize, int height = iconSize, toolgun::icons::Framing* framing = nullptr)
+    za::Vector<za::U32>& out, int width = iconSize, int height = iconSize, toolgun::icons::Framing* framing = nullptr)
 {
     const int rw = width * superSample, rh = height * superSample;
     const glm::vec3 f = -glm::normalize(toViewer); // the view's way
@@ -409,7 +408,7 @@ void rasterize(const za::Vector<Triangle>& tris, const za::Vector<Texture>& text
         *framing = {right, up, mid, scale / static_cast<float>(superSample), glm::vec2{static_cast<float>(width), static_cast<float>(height)}};
     }
 
-    za::Vector<uint32_t>& color = scratch.color;
+    za::Vector<za::U32>& color = scratch.color;
     za::Vector<float>& depth = scratch.depth;
     color.clear();
     depth.clear();
@@ -480,7 +479,7 @@ void rasterize(const za::Vector<Triangle>& tris, const za::Vector<Texture>& text
                 const glm::vec2 st = t.c[0].st * w0 + t.c[1].st * w1 + t.c[2].st * w2;
                 if(tex.plain)
                 {
-                    const uint32_t g = static_cast<uint32_t>(za::clamp(shade * 0.55f, 0.f, 1.f) * 255.f);
+                    const za::U32 g = static_cast<za::U32>(za::clamp(shade * 0.55f, 0.f, 1.f) * 255.f);
                     color[y * rw + x] = g | (g << 8) | (g << 16) | 0xff000000u;
                     continue;
                 }
@@ -496,12 +495,12 @@ void rasterize(const za::Vector<Triangle>& tris, const za::Vector<Texture>& text
     {
         for(int x = 0; x < width; x++)
         {
-            uint32_t sum[3]{}, covered = 0;
+            za::U32 sum[3]{}, covered = 0;
             for(int j = 0; j < superSample; j++)
             {
                 for(int i = 0; i < superSample; i++)
                 {
-                    const uint32_t c = color[(y * superSample + j) * rw + x * superSample + i];
+                    const za::U32 c = color[(y * superSample + j) * rw + x * superSample + i];
                     if(c >> 24)
                     {
                         covered++;

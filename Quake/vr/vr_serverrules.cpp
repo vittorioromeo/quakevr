@@ -12,6 +12,7 @@
 #include "server.h"
 #include "console.h"
 #include "client.h"
+#include "Zancle/Base/Limits.hpp"
 #include "Zancle/Vocabulary/Span.hpp"
 #include "vr_gameplaypresets.hpp"
 #include "vr_menu.hpp"
@@ -27,7 +28,6 @@
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/String/String.hpp"
 
-#include <float.h>
 #include <stdlib.h>
 
 namespace qvr::serverrules
@@ -297,8 +297,8 @@ void gatherRanges()
     state.hi.resize(n);
     for(za::SizeT i = 0; i < n; i++)
     {
-        state.lo[i] = FLT_MAX;
-        state.hi[i] = -FLT_MAX;
+        state.lo[i] = ZA_FLOAT_MAX;
+        state.hi[i] = -ZA_FLOAT_MAX;
     }
     menu::forEachSettingRange([](const cvar_t& var, float lo, float hi) {
         const int i = indexOf(&var);
@@ -326,8 +326,8 @@ void gatherRanges()
         double d = 0.0;
         if(state.lo[i] > state.hi[i]) // (no menu row)
         {
-            state.lo[i] = -FLT_MAX;
-            state.hi[i] = FLT_MAX;
+            state.lo[i] = -ZA_FLOAT_MAX;
+            state.hi[i] = ZA_FLOAT_MAX;
         }
         else if(isNumber(state.list[i]->default_string, &d))
         {
@@ -345,7 +345,7 @@ void gatherRanges()
     {
         return isNumber(state.list[i]->default_string) ? nullptr : value; // (a text rule takes text)
     }
-    if(!(d >= -FLT_MAX && d <= FLT_MAX)) // (NaN too)
+    if(!(d >= -ZA_FLOAT_MAX && d <= ZA_FLOAT_MAX)) // (NaN too)
     {
         return nullptr;
     }
@@ -369,7 +369,7 @@ void selftest_f()
     int ranged = 0;
     for(za::SizeT i = 0; i < state.list.size(); i++)
     {
-        if(state.hi[i] < FLT_MAX && isNumber(state.list[i]->default_string))
+        if(state.hi[i] < ZA_FLOAT_MAX && isNumber(state.list[i]->default_string))
         {
             ranged++;
             pick = pick < state.list.size() ? pick : i;

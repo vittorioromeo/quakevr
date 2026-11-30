@@ -17,6 +17,7 @@
 #include "cmd.h"
 #include "console.h"
 #include "SDL_atomic.h"
+#include "Zancle/Base/Strrchr.hpp"
 #include "Zancle/String/String.hpp"
 #include "vr_files.hpp"
 #include "vr_testkit.hpp"
@@ -403,7 +404,7 @@ void export_f()
         }
         return;
     }
-    const char* slash = strrchr(from, '/');
+    const char* slash = ZA_STRRCHR(from, '/');
     copyOne(from, slash ? slash + 1 : from);
 }
 

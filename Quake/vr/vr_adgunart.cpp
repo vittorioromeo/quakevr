@@ -31,20 +31,26 @@
 #include "vr_geom.hpp"
 
 #include "Zancle/Algorithm/Sort.hpp"
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strlen.hpp"
+#include "Zancle/Base/Strncpy.hpp"
 #include "Zancle/Base/Strstr.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Abs.hpp"
+#include "Zancle/Math/Ceil.hpp"
 #include "Zancle/Math/Clamp.hpp"
+#include "Zancle/Math/Cos.hpp"
+#include "Zancle/Math/Floor.hpp"
+#include "Zancle/Math/Fmod.hpp"
+#include "Zancle/Math/Lround.hpp"
 #include "Zancle/Math/MinMax.hpp"
+#include "Zancle/Math/Sin.hpp"
+#include "Zancle/Math/Sqrt.hpp"
 #include "vr_api_fs.h"
 
-#include <math.h>
-#include <stdint.h>
 #include <stdlib.h>
-#include <string.h>
 
 namespace qvr::adguns
 {
@@ -432,7 +438,7 @@ void tube(Build& b, const glm::vec3& a, const glm::vec3& c, float ra, float rc, 
         for(int k = 0; k <= sides; k++)
         {
             const float ang = 2.f * pi * static_cast<float>(k) / static_cast<float>(sides);
-            const glm::vec3 radial = e1 * cosf(ang) + e2 * sinf(ang);
+            const glm::vec3 radial = e1 * ZA_MATH_COSF(ang) + e2 * ZA_MATH_SINF(ang);
             b.vertex(o + radial * rr, (radial + d * slope) * flip, static_cast<float>(r.x) + static_cast<float>(r.w - 1) * static_cast<float>(k) / static_cast<float>(sides),
                 static_cast<float>(r.y) + (end ? static_cast<float>(r.h - 1) : 0.f));
         }
@@ -442,7 +448,7 @@ void tube(Build& b, const glm::vec3& a, const glm::vec3& c, float ra, float rc, 
     {
         const int a0 = first + k, a1 = first + k + 1, c0 = first + sides + 1 + k, c1 = first + sides + 2 + k;
         const float ang = 2.f * pi * (static_cast<float>(k) + 0.5f) / static_cast<float>(sides);
-        const glm::vec3 out = (e1 * cosf(ang) + e2 * sinf(ang)) * flip;
+        const glm::vec3 out = (e1 * ZA_MATH_COSF(ang) + e2 * ZA_MATH_SINF(ang)) * flip;
         b.tri(a0, a1, c1, out);
         b.tri(a0, c1, c0, out);
     }
@@ -462,7 +468,7 @@ void tube(Build& b, const glm::vec3& a, const glm::vec3& c, float ra, float rc, 
         for(int k = 0; k <= sides; k++)
         {
             const float ang = 2.f * pi * static_cast<float>(k) / static_cast<float>(sides);
-            b.vertex(o + (e1 * cosf(ang) + e2 * sinf(ang)) * rr, out,
+            b.vertex(o + (e1 * ZA_MATH_COSF(ang) + e2 * ZA_MATH_SINF(ang)) * rr, out,
                 static_cast<float>(r.x) + static_cast<float>(r.w - 1) * static_cast<float>(k) / static_cast<float>(sides), t);
         }
         for(int k = 0; k < sides; k++)
@@ -490,7 +496,7 @@ void lathe(Build& b, const glm::vec3& a, const glm::vec3& d, const Turn* profile
     {
         const Turn& p0 = profile[i];
         const Turn& p1 = profile[i + 1];
-        const float ds = p1.s - p0.s, dr = p1.r - p0.r, len = sqrtf(ds * ds + dr * dr);
+        const float ds = p1.s - p0.s, dr = p1.r - p0.r, len = ZA_MATH_SQRTF(ds * ds + dr * dr);
         if(len < 1e-4f || !p0.rect)
         {
             continue;
@@ -504,7 +510,7 @@ void lathe(Build& b, const glm::vec3& a, const glm::vec3& d, const Turn* profile
             for(int k = 0; k <= sides; k++)
             {
                 const float ang = 2.f * pi * static_cast<float>(k) / static_cast<float>(sides);
-                const glm::vec3 radial = e1 * cosf(ang) + e2 * sinf(ang);
+                const glm::vec3 radial = e1 * ZA_MATH_COSF(ang) + e2 * ZA_MATH_SINF(ang);
                 b.vertex(a + d * p.s + radial * p.r, d * ns + radial * nr,
                     static_cast<float>(r.x) + static_cast<float>(r.w - 1) * static_cast<float>(k) / static_cast<float>(sides),
                     static_cast<float>(r.y) + (end ? static_cast<float>(r.h - 1) : 0.f));
@@ -515,7 +521,7 @@ void lathe(Build& b, const glm::vec3& a, const glm::vec3& d, const Turn* profile
         {
             const int a0 = first + k, a1 = first + k + 1, c0 = first + sides + 1 + k, c1 = first + sides + 2 + k;
             const float ang = 2.f * pi * (static_cast<float>(k) + 0.5f) / static_cast<float>(sides);
-            const glm::vec3 out = d * ns + (e1 * cosf(ang) + e2 * sinf(ang)) * nr;
+            const glm::vec3 out = d * ns + (e1 * ZA_MATH_COSF(ang) + e2 * ZA_MATH_SINF(ang)) * nr;
             if(p0.r > 1e-4f)
             {
                 b.tri(a0, a1, c1, out);
@@ -609,7 +615,7 @@ const glm::vec3 poisonDark{0.12f, 0.3f, 0.08f};
 
 [[nodiscard]] float fractf(float x)
 {
-    return x - floorf(x);
+    return x - ZA_MATH_FLOORF(x);
 }
 
 // Diagonal hazard stripes, `w` units wide.
@@ -627,7 +633,7 @@ const glm::vec3 poisonDark{0.12f, 0.3f, 0.08f};
         const float mid = h * (static_cast<float>(k) + 0.5f) / static_cast<float>(bolts);
         // A zigzag (a triangle wave with a jitter a segment).
         const float seg = 1.6f;
-        const float i = floorf(u / seg + seed + static_cast<float>(k) * 3.7f);
+        const float i = ZA_MATH_FLOORF(u / seg + seed + static_cast<float>(k) * 3.7f);
         const float f = fractf(u / seg + seed + static_cast<float>(k) * 3.7f);
         const float y0 = (hash2(static_cast<int>(i), k) - 0.5f) * h * 0.55f;
         const float y1 = (hash2(static_cast<int>(i) + 1, k) - 0.5f) * h * 0.55f;
@@ -648,7 +654,7 @@ const glm::vec3 poisonDark{0.12f, 0.3f, 0.08f};
 [[nodiscard]] Paint flames(float u, float v, float h, const glm::vec3& ground)
 {
     const float up = h - v; // from the bottom
-    const float tongue = h * (0.45f + 0.25f * sinf(u * 1.9f) + 0.2f * sinf(u * 3.3f + 1.3f) + 0.1f * sinf(u * 7.1f));
+    const float tongue = h * (0.45f + 0.25f * ZA_MATH_SINF(u * 1.9f) + 0.2f * ZA_MATH_SINF(u * 3.3f + 1.3f) + 0.1f * ZA_MATH_SINF(u * 7.1f));
     if(up > tongue)
     {
         return paint(ground);
@@ -669,7 +675,7 @@ const glm::vec3 poisonDark{0.12f, 0.3f, 0.08f};
 [[nodiscard]] Paint bubbles(float u, float v, const glm::vec3& ground)
 {
     const float cell = 4.4f;
-    const int cx = static_cast<int>(floorf(u / cell)), cy = static_cast<int>(floorf(v / cell));
+    const int cx = static_cast<int>(ZA_MATH_FLOORF(u / cell)), cy = static_cast<int>(ZA_MATH_FLOORF(v / cell));
     for(int dy = -1; dy <= 1; dy++)
     {
         for(int dx = -1; dx <= 1; dx++)
@@ -784,10 +790,10 @@ void decal(Build& b, const Mdl& m, const glm::vec3& lo, const glm::vec3& hi, con
         {
             continue;
         }
-        const int x0 = za::max(0, static_cast<int>(floorf(za::min(q[0].x, za::min(q[1].x, q[2].x)))));
-        const int x1 = za::min(b.skinW - 1, static_cast<int>(ceilf(za::max(q[0].x, za::max(q[1].x, q[2].x)))));
-        const int y0 = za::max(0, static_cast<int>(floorf(za::min(q[0].y, za::min(q[1].y, q[2].y)))));
-        const int y1 = za::min(b.baseH - 1, static_cast<int>(ceilf(za::max(q[0].y, za::max(q[1].y, q[2].y)))));
+        const int x0 = za::max(0, static_cast<int>(ZA_MATH_FLOORF(za::min(q[0].x, za::min(q[1].x, q[2].x)))));
+        const int x1 = za::min(b.skinW - 1, static_cast<int>(ZA_MATH_CEILF(za::max(q[0].x, za::max(q[1].x, q[2].x)))));
+        const int y0 = za::max(0, static_cast<int>(ZA_MATH_FLOORF(za::min(q[0].y, za::min(q[1].y, q[2].y)))));
+        const int y1 = za::min(b.baseH - 1, static_cast<int>(ZA_MATH_CEILF(za::max(q[0].y, za::max(q[1].y, q[2].y)))));
         for(int y = y0; y <= y1; y++)
         {
             for(int x = x0; x <= x1; x++)
@@ -1271,13 +1277,13 @@ void meshStats(const Build& b, MeshStats& s, bool verbose)
     s.verbose = verbose;
     struct Edge
     {
-        int64_t a{0}, c{0};
+        za::I64 a{0}, c{0};
     };
     za::Vector<Edge> edges;
     const auto key = [&](int v) {
         const glm::vec3 p = b.verts[static_cast<za::SizeT>(v)].p * 64.f;
-        const int64_t x = static_cast<int64_t>(lroundf(p.x)) + (1 << 20), y = static_cast<int64_t>(lroundf(p.y)) + (1 << 20),
-                      z = static_cast<int64_t>(lroundf(p.z)) + (1 << 20);
+        const za::I64 x = static_cast<za::I64>(ZA_MATH_LROUNDF(p.x)) + (1 << 20), y = static_cast<za::I64>(ZA_MATH_LROUNDF(p.y)) + (1 << 20),
+                      z = static_cast<za::I64>(ZA_MATH_LROUNDF(p.z)) + (1 << 20);
         return (x << 42) | (y << 21) | z;
     };
     for(za::SizeT i = static_cast<za::SizeT>(b.baseTris); i < b.tris.size(); i++)
@@ -1296,7 +1302,7 @@ void meshStats(const Build& b, MeshStats& s, bool verbose)
         s.inner += t.inner ? 1 : 0;
         for(int k = 0; k < 3; k++)
         {
-            const int64_t ka = key(t.v[k]), kc = key(t.v[(k + 1) % 3]);
+            const za::I64 ka = key(t.v[k]), kc = key(t.v[(k + 1) % 3]);
             if(ka != kc)
             {
                 edges.pushBack(Edge{ka, kc});
@@ -1305,7 +1311,7 @@ void meshStats(const Build& b, MeshStats& s, bool verbose)
     }
     // Each edge, its way: the same way twice is doubled; one with no partner either way is open.
     za::quickSort(edges.begin(), edges.end(), [](const Edge& x, const Edge& y) { return x.a != y.a ? x.a < y.a : x.c < y.c; });
-    const auto count = [&](int64_t a, int64_t c) {
+    const auto count = [&](za::I64 a, za::I64 c) {
         // (binary search: the first at or past (a, c))
         za::SizeT lo = 0, hi = edges.size();
         while(lo < hi)
@@ -1329,8 +1335,8 @@ void meshStats(const Build& b, MeshStats& s, bool verbose)
         }
         return n;
     };
-    const auto at = [](int64_t k) {
-        const auto axis = [](int64_t v) { return static_cast<float>(v - (1 << 20)) / 64.f; };
+    const auto at = [](za::I64 k) {
+        const auto axis = [](za::I64 v) { return static_cast<float>(v - (1 << 20)) / 64.f; };
         return glm::vec3{axis((k >> 42) & 0x1fffff), axis((k >> 21) & 0x1fffff), axis(k & 0x1fffff)};
     };
     for(za::SizeT i = 0; i < edges.size(); i++)
@@ -1420,7 +1426,7 @@ void writeMdl(const Build& b, const glm::vec3& from, int flags, float sizeField,
     f.emplaceBackRange(bmin, 4);
     f.emplaceBackRange(bmax, 4);
     char frameName[16] = {};
-    strncpy(frameName, frame, sizeof(frameName) - 1);
+    ZA_STRNCPY(frameName, frame, sizeof(frameName) - 1);
     f.emplaceBackRange(reinterpret_cast<const byte*>(frameName), 16);
     f.emplaceBackRange(packed.data(), packed.size());
     out.verts = static_cast<int>(b.verts.size());
@@ -1541,7 +1547,7 @@ void makeTank(int variant, Built& out)
     const glm::vec3 colour = variant == Pyro ? glm::vec3{0.62f, 0.13f, 0.07f} : glm::vec3{0.24f, 0.46f, 0.12f};
     paintRect(b, body, 1.f, 1.f, [&](float, float) { return paint(colour); });
     paintRect(b, band, 6.f, 2.f, [&](float u, float v) {
-        return paint(fmodf(u + v, 1.f) < 0.5f ? glm::vec3{0.86f, 0.66f, 0.1f} : glm::vec3{0.08f, 0.07f, 0.05f});
+        return paint(ZA_MATH_FMODF(u + v, 1.f) < 0.5f ? glm::vec3{0.86f, 0.66f, 0.1f} : glm::vec3{0.08f, 0.07f, 0.05f});
     });
     paintRect(b, metal, 1.f, 1.f, [&](float, float) { return paint(glm::vec3{0.3f, 0.3f, 0.32f}); });
     const float u = units::metresToUnits(), r = tankRadiusM * u, h = tankHeightM * u, neck = tankNeckM * u;

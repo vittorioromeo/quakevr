@@ -20,9 +20,10 @@
 #include "vr_api_core.h"
 #include "vr_api_progs.h"
 
-#include <math.h>
 #include <stddef.h>
-#include <string.h>
+
+#include "Zancle/Math/Fabs.hpp"
+#include "Zancle/Math/Fmod.hpp"
 
 namespace qvr::propthink
 {
@@ -166,9 +167,9 @@ void stabilize(edict_t* self, const progs::FieldOffsets& f)
         // (neither is written before the settling reads them)
         const float dim = progs::fieldFloat(self, f.throwstabilizedim);
         const int axis = dim == 0.f ? 0 : dim == 1.f ? 1 : dim == 2.f ? 2 : -1;
-        if(axis >= 0 && fabsf(v.angles[axis]) > farAngle)
+        if(axis >= 0 && ZA_MATH_FABSF(v.angles[axis]) > farAngle)
         {
-            v.angles[axis] = fmodf(v.angles[axis], 360.f);
+            v.angles[axis] = ZA_MATH_FMODF(v.angles[axis], 360.f);
         }
     }
 
@@ -201,7 +202,7 @@ void stabilize(edict_t* self, const progs::FieldOffsets& f)
         {
             for(int i = 0; i < 2; i++)
             {
-                if(fabsf(v.velocity[i]) > 10.f)
+                if(ZA_MATH_FABSF(v.velocity[i]) > 10.f)
                 {
                     v.velocity[i] = v.velocity[i] * 0.85f;
                 }

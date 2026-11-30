@@ -440,6 +440,7 @@
       ..\..\Quake\vr\vr_lowceil.cpp;
       ..\..\Quake\vr\vr_magholster.cpp;
       ..\..\Quake\vr\vr_main.cpp;
+      ..\..\Quake\vr\vr_mapcheck.cpp;
       ..\..\Quake\vr\vr_mapindex.cpp;
       ..\..\Quake\vr\vr_mapinstall.cpp;
       ..\..\Quake\vr\vr_mapstyle.cpp;
@@ -983,6 +984,7 @@
       ..\..\Quake\vr\vr_lowceil.hpp;
       ..\..\Quake\vr\vr_magholster.hpp;
       ..\..\Quake\vr\vr_main.hpp;
+      ..\..\Quake\vr\vr_mapcheck.hpp;
       ..\..\Quake\vr\vr_mapindex.hpp;
       ..\..\Quake\vr\vr_mapinstall.hpp;
       ..\..\Quake\vr\vr_mapstyle.hpp;

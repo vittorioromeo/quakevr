@@ -11694,6 +11694,89 @@ world-space panels"
   panel, drop-downs on panels, haptic ticks, two hands on two panels, the flat tip over the vrtutorial panel, panels in
   vrstart.
 
+## mapcheck: a joining client checks the server's map file and permanent entities (branch agent/mapcheck, 2026-12-01)
+
+His words (2026-12-01): "Is there any checksum that verifies players on multiplayer sessions have the exact same map
+file? If so, it should also take into account the companion files with the permanent entities. If not, it should be
+added in a cross-platform compatible way". There was none (vr_brushes.cpp mapHash() only tags brush saves).
+
+- **What happens**: a Quake VR client joining a remote server asks for its map files' hashes ("vr_mapcheck_ask", sent
+  right after "spawn": Host_Spawn_f clears the client's reliable message, so the answer comes after its signon 3, read
+  before "begin" puts him in the game). The server answers with `QVR_SVC_MAPCHECK` 61: the map's name, a 64-bit hash of
+  its `.bsp` file's bytes (COM_LoadMallocFile of maps/<map>.bsp: whichever pak or folder this game finds; not a relit
+  copy) and one of the map's permanent entities' companion file (quakevr/<vr_toolgun_permanent_dir>/<game>/<map>.ent).
+  The client hashes its own the same way. Same: `mapcheck: e1m1 is the server's (map ..., permanent ...)`.
+- **A different .bsp refuses the join** (Host_EndGame, a centre print, the console line naming both hashes;
+  `vr_mp_mapcheck 0` (archived, default 1): only the warning, joined).
+- **A different companion file is only a warning**: vr_permanent.cpp reads and spawns them on the server only
+  (sv.name, sv.worldmodel); clients get them as ordinary entities, so a joiner's own file is never read in that game.
+  It matters only when he hosts.
+- **Cross-platform**: the .bsp hash is four lanes of xxHash64's round over little-endian 8-byte words assembled from
+  bytes, then FNV-1a of the lanes, the tail and the length serialized little-endian (za::U64 throughout, no size_t or
+  long in the math): the same bytes, the same hash on Windows and the Quest. The companion file is hashed canonically:
+  each line without its line ending and trailing spaces/tabs/CR, joined by LF, the trailing empty lines dropped; a
+  missing or empty file is "none" (0; a real hash is never 0).
+- **Older peers**: no network version bump. An older server gets an unknown client command (its developer console
+  only) and never answers: at sign-on the client prints one line, "the server did not answer the map check (an older
+  Quake VR): its map files not compared", and joins. An older client never asks, so it is never sent the new message.
+  The listen host's own client, splitscreen seats 1-3 and demos skip it.
+- **`vr_mapcheck [map]`** (Debug > Network: Map Check Hashes): this game's two hashes and the companion path, to compare
+  two machines by hand. The server caches its .bsp hash per map (reset with the server's world); the companion file is
+  read again at each ask (the toolgun rewrites it in play).
+- **Test** `mp_test.py mapcheck` (in the suite: mp_mapcheck) 11/0: a CRLF companion with trailing whitespace hashes as
+  the server's LF one and joins; another companion file joins warned (both hashes); a modified .bsp
+  (`vr_mp_test_mapcheck_alter 1`: its last byte changed before hashing, a test cvar like vr_net_test_version: the
+  harness's games share one base folder) is refused, no Host_Error; with `vr_mp_mapcheck 0` it joins warned. Also
+  mp_coop 12/0 (both clients "is the server's" on e1m1 and after the changelevel to e1m2), mp_version 12/0,
+  changelevel_signon 10/0. The older-server path was seen once by accident (the ask sent before "spawn" had its answer
+  cleared): the one-line note, joined.
+- Code: vr_mapcheck.cpp/.hpp (new), cl_main.c CL_SignonReply (VR_MapCheckAsk, VR_MapCheckSignedOn), sv_user.c (the
+  client command allowed), vr_permanent.cpp companionPath() (locate() uses it), vr_protocol.hpp, vr_client.cpp,
+  vr_server.cpp init, vr_cvars.inc.
+## zanclelib: libc math/string calls and <stdint.h>/<float.h> types on Zancle (branch agent/zanclelib, 2026-11-30)
+
+His words (2026-12-01, with his cba_report.ps1 run):
+
+> 2. Replace uses of `<math.h>` and `<string.h>` with Zancle builtins wherever possible, preferring the use of the macro
+> version to the template versions. E.g. `sqrt(some_float)` becomes `ZA_MATH_SQRTF(some_float)`. E.g. `strcmp(a, b)`
+> becomes `ZA_STRCMP(a, b)`, etc.
+> 3. `<float.h>` and `<stdint.h>` could also be replaced by Zancle's `IntTypes.hpp` and `FloatTypes.hpp`. Update the
+> vendored version of Zancle to the one in C:\OHWorkspace/SFML if some files are msissing.
+
+- **Vendored Zancle**: his SFML checkout is at `e1737e7a`, the commit the vendored tree matches; only files were
+  missing, none changed (no `--update`: that would overwrite the local changes). Added: `Base/FloatTypes.hpp`,
+  `Base/Strncpy.hpp`, `Math/Cosh.hpp`, `Frexp.hpp`, `Ldexp.hpp`, `Nextafter.hpp`, `Rint.hpp` (zancle.vcxproj's lists
+  regenerated; Zancle's README).
+- **Quake/vr's C++ (every .cpp/.hpp; no other engine C++ exists outside Quake/vr and imgui)**, three commits:
+  - math: 287 suffixed calls (`sqrtf(x)` -> `ZA_MATH_SQRTF(x)`: the same builtin, exact) and 51 unsuffixed ones.
+    Unsuffixed calls were resolved by the compiler, not guessed: a probe build renamed them to `ZLP_<name>` overloads
+    tagged `[[deprecated("ZLP F/D/L")]]` (the overload `<cmath>` would pick: float, double/integer, long double), and
+    the warnings' file:line:col chose `ZA_MATH_X` / `ZA_MATH_XF`. All 51 were on doubles, so each became the double
+    macro: the same function the C call ran (exact on every build). Left alone: 7 `log(...)` calls that are local
+    lambdas (vr_goresound.cpp, vr_gadget.cpp), and calls with no Zancle macro (`tanhf`, `isfinite`: `ZA_ISFINITE` folds
+    to true under fast-math, not a drop-in), `M_PI` (a double; `za::pi` is a float).
+  - strings: 91 calls (`strcmp` 36, `strstr` 15, `strlen` 15, `strncmp` 9, `memcpy` 7, `memmove` 5, `strncpy` 3,
+    `memset` 1) -> `ZA_STRCMP` .. (`__builtin_strcmp` ..: the same functions). `strchr` (130 calls), `strrchr` (50),
+    `strcspn` (33), `strspn`, `strcpy` have no Zancle macro: they keep `<string.h>` in 88 VR files.
+  - `<stdint.h>`: in the files that include it themselves, `uint32_t` .. -> `za::U32` .. (968) and `uintptr_t` ->
+    `za::UIntPtrT` (53): the very same types (`__UINT32_TYPE__` ..). Kept in 5 files (`intptr_t`, `INT32_MIN`).
+  - `<float.h>`: `FLT_MAX` .. -> `ZA_FLOAT_MAX` .. (18) and `<math.h>`'s `INFINITY` -> `ZA_FLOAT_INFINITY` (9), from
+    `Base/Limits.hpp` (the compiler's `__FLT_MAX__` ..). Not `FloatTypes.hpp`: its `za::F32` is C++23's `_Float32`, a
+    type distinct from `float` (overloads, conversions): it replaces nothing in `<float.h>`.
+  - Includes in Quake/ (direct includers; Quake/vr's C++ in brackets), origin/next -> now: `<math.h>`/`<cmath>` 94 (62)
+    -> 43 (11), `<string.h>`/`<cstring>` 200 (129) -> 159 (88), `<stdint.h>`/`<cstdint>` 114 (110) -> 9 (5),
+    `<float.h>`/`<cfloat>` 6 (5) -> 1 (0). Each file gets the Zancle header of each macro it now calls.
+- **Not converted**: C files (the math macros' headers are C++: `Math/Priv/Impl.hpp`'s templates; the string ones would
+  drop nothing: every C file still calls `strchr`/`strcpy`/`q_strlcpy`'s neighbours through quakedef.h's
+  `<string.h>`); the GLSL in `vr_glsl_*.h` (shader text); imgui (third-party); Quake/game/ (waits for qcidiom7, which
+  changes every game file now: the same script, `Misc/quakevr/includes/zancle_builtins.py`, runs there next).
+- **Measured** (`Misc/quakevr/cba_report.ps1`, Release, this tree, before 2026-11-30_123333 / after 2026-11-30_125620;
+  the machine shared with other build workers, so wall and CPU totals are noise: wall 117.1 -> 163.9 s, compile CPU
+  1047 -> 702 s): `ucrt/string.h` 7.3 s in 591 TUs -> 5.5 s in 545 (-1.8 s CPU); `<math.h>`, `<stdint.h>`,
+  `<float.h>` are under ClangBuildAnalyzer's listing threshold both times (cheap headers: the gain is the explicit
+  Zancle includes, not time). The rest of `<string.h>`'s cost comes through quakedef.h / q_stdinc.h (the C engine).
+- Checks: Release builds (ccache, no PCH: the missing-include check) after each batch, the full PCH rebuild (the
+  report's), the Android build once. No tests (his rule for include/build work).
 ## questopt5-13: the alias batches' texture binds measured; texture arrays not built (branch agent/questopt5-13, 2026-11-30)
 
 - **Measure** (`r_perf_off 4194304`, r_alias.c `aliastexmeasureview`): no alias texture bound after a view's first
@@ -11873,6 +11956,32 @@ Brief worldui3 (phase 2 of "worldui"/"worldui2"; his words words_1201a item 10, 
   (exit=quit-on, VR 37/0, flat 38/0); unchanged.
 - **Not done**: panels in vrstart (brief item 6, left for a follow-up: budget); brush entities don't hide panels.
 
+### zanclelib, part 2: the leftovers into Zancle, and Quake/game/ (2026-12-01)
+
+His words (words_1201l.md), on the leftovers (strchr, strrchr, strcspn, strspn, strcpy; isfinite, M_PI, tanhf):
+
+> Can you add these to Zancle (both in the SFML folder and in the vendored folder) using the same pattern as the
+> existing utilities (prefer builtins, avoid dependencies and standard library, etc), and then update the remaining
+> files in our Quake VR project?
+
+- **New in Zancle** (written in his `C:/OHWorkspace/SFML` checkout, not committed there; copied byte for byte into
+  the vendored tree): `Base/Strchr.hpp`, `Strrchr.hpp`, `Strcspn.hpp`, `Strspn.hpp`, `Strcpy.hpp` (`ZA_STRCHR` ..,
+  `Strncpy.hpp`'s pattern: `__builtin_*`, `<cstring>` only in the no-builtin fallback), `Math/Tanh.hpp`
+  (`ZA_MATH_TANH`/`F`/`L`, `Cosh.hpp`'s pattern), `Base/IsFiniteBits.hpp` (`ZA_ISFINITE_BITS(x)`: float or double,
+  the exponent bits through `ZA_BIT_CAST`, so it stays right under `-ffinite-math-only`, where `ZA_ISFINITE` folds to
+  true) and `Math/Constants.hpp`'s `za::piDouble` (`static_assert(za::piDouble == M_PI)`).
+- Checked (`scratch/zl_newtest.cpp`, clang-cl -O2 and the NDK's clang -O2): `tanhf` and `ZA_MATH_TANHF` agree on every
+  4097th float bit pattern (the same libm function: on the Quest the compiler merges the two calls into one);
+  `ZA_ISFINITE_BITS` matches `isfinite` on those floats and on doubles; the string macros return what the C library's do.
+- **Quake/vr**: 227 more string calls (`strchr` 130, `strrchr` 49, `strcspn` 34, `strspn` 7, `strcpy` 7), 2 `tanhf`,
+  25 `isfinite`/`M_PI`. `<math.h>` is now in no VR C++ file (11 -> 0), `<string.h>` in 9 (86 -> 9: `wcsncmp`,
+  `strnlen`, `strtok`, `strpbrk`, `_stricmp`, `strdup` left).
+- **Quake/game/**: its unqualified `floor`/`rint`/`sin` .. are the QC builtins (`qbi::`, float in, float out: game_rt.h),
+  not the C library's, so they stay; the C library calls inside those wrappers (`::sqrt ((double)..)` ..: 8) became
+  `ZA_MATH_SQRT` .. (the same double functions), `strcmp` (6, with `QCPP_SEQ`/`QCPP_SNE`) `ZA_STRCMP`. game_rt.h
+  (99 TUs) no longer includes `<math.h>` or `<string.h>`. The 5 `game_idiom_hash.sh` scenes: see the result line below.
+- `Misc/quakevr/includes/zancle_builtins.py` knows the new macros (and `tanh` in the probe).
+- Result: the 5 game_idiom_hash scenes identical to the base run (e1m1_run daf4b5931e155447, hip1m1_fight 5647a37608b43698, beasts_bare 2ca190b29f2f1334, armed_mix16 74298de8ad17bac8, crowd_ad b09bbbcf531f8a7d), which also covers part 2's Quake/vr conversion (same build). Release and Android builds pass.
 ## Flat toolgun held offsets (flattgofs)
 
 His words (2026-12-01): "Is there a way to tweak position/rotation offsets of the spawn toolgun tool in flatscreen? I know there are in VR".

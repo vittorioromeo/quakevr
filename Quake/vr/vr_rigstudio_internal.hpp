@@ -4,7 +4,6 @@
 // edits and the commands; vr_rigstudio_view.cpp: the viewport, its drawing, picking and handles; vr_rigstudio_ui.cpp:
 // the windows; vr_rigstudio_rom.cpp, vr_rigstudio_typetest.cpp). Internal: included by those alone. All of it the main thread's.
 
-#include <stdint.h>
 #include "vr_rigstudio.hpp"
 #include "vr_aggrip.hpp"
 #include "vr_agpose.hpp"
@@ -17,6 +16,7 @@
 #include "vr_rigpose.hpp"
 #include "vr_rig2.hpp"
 
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/String/String.hpp"
 
@@ -125,7 +125,7 @@ struct Rom
     bool showLimits{true};
     int sweepJoint{-1};            // a sweep playing (its joint) and how far (seconds)
     float sweepT{0.f};
-    uint32_t seed{20261027u};
+    za::U32 seed{20261027u};
     bool dragging{false};          // a limb dragged by its end
     int dragBone{-1};
     // The state as the frame began (an edit's undo)
@@ -217,7 +217,7 @@ struct Studio
     rigdata::ModelData doc; // the working copy (published to the game on each edit)
     za::Vector<za::String> sharers; // the other models on its files (shared poses: rigdata::filesBase), by name
     bool dirtyRig{false};
-    za::Vector<uint8_t> dirtySeq;  // per sequence
+    za::Vector<za::U8> dirtySeq;  // per sequence
     za::Vector<Snapshot> undo, redo;
     Snapshot preEdit;              // the data as the frame began, no widget held: a widget's edit's undo (its first
                                    // frame's change already made when it reports itself activated)
@@ -225,11 +225,11 @@ struct Studio
     // The pose under edit: Rest: each bone's local; Anim, Seq: a delta after the keys (not keyed yet)
     rigdata::Local live[maxBones];
     // Selection
-    uint32_t selBones{0};
+    za::U32 selBones{0};
     int active{-1};
-    uint32_t hidden{0};
+    za::U32 hidden{0};
     int solo{-1};
-    za::Vector<uint8_t> selVerts;
+    za::Vector<za::U8> selVerts;
     za::Vector<KeyRef> selKeys;
     // Tools
     Tool tool{Tool::Rotate};
@@ -323,7 +323,7 @@ struct Studio
     za::Vector<rigdata::VertWeights> weights; // effective, per vertex
     za::Vector<glm::vec2> screen;      // per vertex (pixels)
     za::Vector<float> depth;           // per vertex (along the view; <= 0 behind)
-    za::Vector<uint8_t> facing;        // per vertex: faces the camera
+    za::Vector<za::U8> facing;        // per vertex: faces the camera
     bool geomFor{false};               // the geometry made for `model`
     int weightsGen{-1}, docGen{0};
     glm::vec3 pivots[maxBones]{}, ends[maxBones]{};
@@ -410,7 +410,7 @@ void selectBone(int b, bool add);
 [[nodiscard]] int mirrorBone(int b);
 // A world (model space) motion applied to bone `b` (about whatever it says), as an edit of the pose under edit.
 void moveBone(int b, const rigpose::Rigid& world);
-void applyPose(const rigdata::Pose& p, uint32_t bones);
+void applyPose(const rigdata::Pose& p, za::U32 bones);
 void mirrorPose();
 // The pose under edit evaluated at `frame` (the bones' F, the frame's P and drawn vertices' base).
 void evaluate(float frame, rigpose::Rigid* F, rigpose::Rigid* P, bool withLive);

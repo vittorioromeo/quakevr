@@ -18,7 +18,6 @@
 #include <glm/gtc/type_ptr.hpp>
 #include "q_defs.h"
 #include <stdio.h>
-#include <string.h>
 #include "q_limits.h"
 #include "common.h"
 #include "mathlib.h"
@@ -39,6 +38,7 @@
 #include "Zancle/Algorithm/Sort.hpp"
 #include "Zancle/Base/GetArraySize.hpp"
 #include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Base/Strrchr.hpp"
 #include "Zancle/Chrono/Clock.hpp"
 #include "Zancle/Math/Acos.hpp"
 #include "Zancle/Math/Asin.hpp"
@@ -216,7 +216,7 @@ qboolean reloadMatch(const char* name, void* ctx)
     bool yes = false;
     if(m.names.empty())
     {
-        const char* base = strrchr(name, '/');
+        const char* base = ZA_STRRCHR(name, '/');
         base = base ? base + 1 : name;
         // The models the Blender add-on edits (docs/vr-port/MODELS_IN_BLENDER.md).
         static constexpr const char* prefixes[] = {"v_", "vrbody", "vrgadget", "vrflashlight", "vrpauldron", "legholster",

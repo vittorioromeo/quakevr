@@ -8,7 +8,6 @@
 #include <glm/mat4x4.hpp>
 #include <glm/common.hpp>
 #include <glm/geometric.hpp>
-#include <math.h>
 #include "q_items.h"
 #include "sys.h"
 #include "common.h"
@@ -54,7 +53,10 @@
 #include "Zancle/Base/Strncmp.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Clamp.hpp"
+#include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/MinMax.hpp"
+#include "Zancle/Math/Sin.hpp"
+#include "Zancle/Math/Sqrt.hpp"
 #include "vr_api_host.h"
 #include "vr_api_proto.h"
 
@@ -301,7 +303,7 @@ void pushOutOfTorso(glm::vec3& p, const glm::vec3& axis, float bottom, float top
     {
         return;
     }
-    const float s = k > 1e-8f ? 1.f / sqrtf(k) : 0.f;
+    const float s = k > 1e-8f ? 1.f / ZA_MATH_SQRTF(k) : 0.f;
     const glm::vec3 out = k > 1e-8f ? (right * (x * s * side) + fwd * (y * s * depth)) : right * side;
     p.x = axis.x + out.x;
     p.y = axis.y + out.y;
@@ -793,7 +795,7 @@ void stepCarried(int i, int variant, const view::ViewEntity& ve, const glm::vec3
                 a = k <= clipNode ? h.outlet : h.clip;
                 b = k <= clipNode ? h.clip : h.inlet;
             }
-            const glm::vec3 q = glm::mix(a, b, t) - worldUp * (sinf(t * 3.14159265f) * 0.05f * m2u);
+            const glm::vec3 q = glm::mix(a, b, t) - worldUp * (ZA_MATH_SINF(t * 3.14159265f) * 0.05f * m2u);
             h.p.pushBack(q);
             h.prev.pushBack(q);
         }
@@ -1261,7 +1263,7 @@ bool flyNow(const glm::vec3& target, glm::vec3& at, glm::vec3& axis)
     const float m2u = units::metresToUnits();
     const float e = t * t * (3.f - 2.f * t);
     const glm::vec3 up{0.f, 0.f, 1.f};
-    at = glm::mix(flight.from, target, e) + up * (sinf(t * 3.14159265f) * 0.1f * m2u);
+    at = glm::mix(flight.from, target, e) + up * (ZA_MATH_SINF(t * 3.14159265f) * 0.1f * m2u);
     const glm::vec3 a = glm::mix(flight.fromAxis, up, e);
     axis = glm::dot(a, a) > 1e-6f ? glm::normalize(a) : up;
     if(flight.firstGap < 0.f)
@@ -1517,7 +1519,7 @@ void relinkWorn()
         if(ce.model && cm.model && ce.msgtime == cl.mtime[0] && cm.msgtime == cl.mtime[0])
         {
             const float turn = (cm.angles[1] - m->v.angles[1]) * (3.14159265f / 180.f);
-            const float c = cosf(turn), s = sinf(turn);
+            const float c = ZA_MATH_COSF(turn), s = ZA_MATH_SINF(turn);
             const float dx = e->v.origin[0] - m->v.origin[0], dy = e->v.origin[1] - m->v.origin[1];
             ce.origin[0] = cm.origin[0] + dx * c - dy * s;
             ce.origin[1] = cm.origin[1] + dx * s + dy * c;

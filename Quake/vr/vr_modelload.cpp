@@ -1,5 +1,4 @@
 #include "q_types.h"
-#include <math.h>
 #include "vr_alloccount.h"
 // vr_modelload.cpp -- what Quake VR adds to loading models (gl_model.c calls these): the light's directions beside a
 // relit map (.lux, deluxemaps; and their texture's texels, r_brush.c), the parts of their textures the item boxes' faces show (parallax mapping), full-colour
@@ -26,13 +25,17 @@
 #include "vr_api_fs.h"
 #include "vr_api_proto.h"
 #include "vr_api_render.h"
+#include "Zancle/Base/Limits.hpp"
 #include "Zancle/Base/Memcmp.hpp"
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/Memset.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strcmp.hpp"
+#include "Zancle/Math/Ceil.hpp"
+#include "Zancle/Math/Fabs.hpp"
+#include "Zancle/Math/Floor.hpp"
+#include "Zancle/Math/Sqrt.hpp"
 
-#include <float.h>
 #include <stdlib.h>
 
 /*
@@ -114,7 +117,7 @@ extern "C" void VR_FillSurfaceLux (msurface_t *surf, unsigned *lux_data, int lig
 	CrossProduct (n, r0, c1);
 	CrossProduct (r0, r1, c2);
 	det = DotProduct (r0, c0);
-	if (fabs (det) < 1e-4f)
+	if (ZA_MATH_FABSF(det) < 1e-4f)
 		return; // (a texture seen edge on: no frame)
 	// the frame out: t the texture's s axis on the face, b = n x t
 	VectorMA (r0, -DotProduct (r0, n), n, t);
@@ -176,7 +179,7 @@ extern "C" void VR_ItemTextureClamp (qmodel_t *loadmodel)
 			ZA_MEMSET(loadmodel->textures[i]->uvclamp, 0, sizeof (loadmodel->textures[i]->uvclamp));
 	for (i = 0, s = loadmodel->surfaces; i < loadmodel->numsurfaces; i++, s++)
 	{
-		float lo[2] = {FLT_MAX, FLT_MAX}, hi[2] = {-FLT_MAX, -FLT_MAX};
+		float lo[2] = {ZA_FLOAT_MAX, ZA_FLOAT_MAX}, hi[2] = {-ZA_FLOAT_MAX, -ZA_FLOAT_MAX};
 		t = s->texinfo && s->texinfo->texnum >= 0 && s->texinfo->texnum < loadmodel->numtextures ?
 			loadmodel->textures[s->texinfo->texnum] : NULL;
 		if (!t || (s->flags & (SURF_DRAWSKY | SURF_DRAWTURB)) || !t->width || !t->height)
@@ -205,7 +208,7 @@ extern "C" void VR_ItemTextureClamp (qmodel_t *loadmodel)
 				c[axis + 2] = -2.f;
 				continue;
 			}
-			k = floorf (lo[axis] + 1e-4f);
+			k = ZA_MATH_FLOORF (lo[axis] + 1e-4f);
 			lo[axis] -= k;
 			hi[axis] -= k;
 			if (c[axis + 2] > c[axis]) // another face's range: both
@@ -267,7 +270,7 @@ static void Mod_SkinIslandsInto (byte *mask, const float *corners, int numtris, 
 	for (i = 0; i < numtris; i++)
 	{
 		const float *p = corners + i * 6;
-		float	area, xmin = FLT_MAX, xmax = -FLT_MAX, ymin = FLT_MAX, ymax = -FLT_MAX;
+		float	area, xmin = ZA_FLOAT_MAX, xmax = -ZA_FLOAT_MAX, ymin = ZA_FLOAT_MAX, ymax = -ZA_FLOAT_MAX;
 		float	ex[3], ey[3], lim[3], sign;
 		qboolean degenerate[3];
 		for (j = 0; j < 3; j++)
@@ -284,12 +287,12 @@ static void Mod_SkinIslandsInto (byte *mask, const float *corners, int numtris, 
 			float len;
 			ex[j] = b[0] - a[0];
 			ey[j] = b[1] - a[1];
-			len = sqrtf (ex[j] * ex[j] + ey[j] * ey[j]);
+			len = ZA_MATH_SQRTF (ex[j] * ex[j] + ey[j] * ey[j]);
 			degenerate[j] = len <= 0.f;
 			lim[j] = -0.7f * len;
 		}
-		for (y = CLAMP (0, (int) floorf (ymin - 1.f), h - 1); y <= CLAMP (0, (int) ceilf (ymax + 1.f), h - 1); y++)
-			for (x = CLAMP (0, (int) floorf (xmin - 1.f), w - 1); x <= CLAMP (0, (int) ceilf (xmax + 1.f), w - 1); x++)
+		for (y = CLAMP (0, (int) ZA_MATH_FLOORF (ymin - 1.f), h - 1); y <= CLAMP (0, (int) ZA_MATH_CEILF (ymax + 1.f), h - 1); y++)
+			for (x = CLAMP (0, (int) ZA_MATH_FLOORF (xmin - 1.f), w - 1); x <= CLAMP (0, (int) ZA_MATH_CEILF (xmax + 1.f), w - 1); x++)
 			{
 				float c[2] = {x + 0.5f, y + 0.5f};
 				qboolean inside = true;

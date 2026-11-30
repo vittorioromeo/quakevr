@@ -4,7 +4,6 @@
 // turning towards the player in around 0.1s." Ideas (no code) from delirium-physics (GPL-3.0; RAGDOLL_GOALS.md section 1):
 // goals own body-part masks, a turn shared over a chain by the joints' ranges, no overshoot in a frame, gravity carried.
 
-#include <stdint.h>
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 #include <glm/common.hpp>
@@ -27,6 +26,7 @@
 #include "vr_ragpose.hpp"
 #include "vr_testkit.hpp"
 
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Container/Array.hpp"
 #include "Zancle/Math/Abs.hpp"
@@ -118,7 +118,7 @@ struct Chain
     za::Array<int, chainMost> b{};
     int n{0};
     int root{-1};
-    uint32_t mask{0u};
+    za::U32 mask{0u};
 };
 
 Chain chainOf(const State& s, const Parts& p, const Goal& g)
@@ -170,10 +170,10 @@ Chain chainOf(const State& s, const Parts& p, const Goal& g)
 
 // The bones each goal takes: in priority order (ties: the earlier slot), each those of its chain no earlier goal took.
 // (Pure: test 239's checks call it.)
-void assignBones(const za::Array<uint32_t, goalMost>& want, const za::Array<int, goalMost>& priority,
-    za::Array<uint32_t, goalMost>& got)
+void assignBones(const za::Array<za::U32, goalMost>& want, const za::Array<int, goalMost>& priority,
+    za::Array<za::U32, goalMost>& got)
 {
-    uint32_t taken = 0u;
+    za::U32 taken = 0u;
     za::Array<bool, goalMost> done{};
     for(int round = 0; round < goalMost; round++)
     {
@@ -533,7 +533,7 @@ void setGoal(State& s, const Goal& in, double now, float hold)
     g.until = until;
 }
 
-const Goal* goalOf(const State& s, Effector what, uint8_t key)
+const Goal* goalOf(const State& s, Effector what, za::U8 key)
 {
     for(const Goal& g : s.goals.g)
     {
@@ -655,9 +655,9 @@ void goalsSolve(State& s, const Parts& p, const Context& c, za::Array<glm::quat,
     za::Array<glm::vec3, ragdoll::maxBones>& spin)
 {
     Goals& G = s.goals;
-    const uint32_t wasOwned = G.owned;
+    const za::U32 wasOwned = G.owned;
     G.owned = 0u;
-    za::Array<uint32_t, goalMost> want{}, got{};
+    za::Array<za::U32, goalMost> want{}, got{};
     za::Array<int, goalMost> priority{};
     za::Array<Chain, goalMost> chains{};
     bool any = false;
@@ -917,7 +917,7 @@ void goalsCheck_f()
     check(za::abs(glm::degrees(angleOf(half, x)) - 45.f) < 0.1f && glm::length(slerpDir(x, y, 1.f) - y) < 1e-4f &&
               glm::length(slerpDir(x, -x, 0.5f)) > 0.99f,
         "a way's turn: halfway is 45 degrees of 90, all the way is there, opposite ways turn too");
-    za::Array<uint32_t, goalMost> want{}, got{};
+    za::Array<za::U32, goalMost> want{}, got{};
     za::Array<int, goalMost> prio{};
     for(int i = 0; i < goalMost; i++)
     {

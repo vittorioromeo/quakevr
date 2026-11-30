@@ -11,6 +11,7 @@
 #include "console.h"
 #include "vr_progs.hpp"
 
+#include "Zancle/Base/Strchr.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Abs.hpp"
@@ -23,7 +24,6 @@
 
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 
 extern "C" cvar_t sv_perf_off; // world.c (questopt5: the speed-ups off by bit, for A/B)
 
@@ -1100,7 +1100,7 @@ void parse()
         {
             state.over.pushBack(e);
         }
-        const char* semi = strchr(p, ';');
+        const char* semi = ZA_STRCHR(p, ';');
         if(!semi)
         {
             break;
@@ -1516,7 +1516,7 @@ void parseStretch()
         {
             stretchState.by[kind][klass] = za::clamp(by, 1.f, agpose::stretchMost);
         }
-        const char* semi = strchr(p, ';');
+        const char* semi = ZA_STRCHR(p, ';');
         if(!semi)
         {
             break;
@@ -2112,7 +2112,7 @@ int migrateCategories(int* widened)
         char* end = nullptr;
         const int c = static_cast<int>(strtol(p, &end, 10));
         old += end != p && codeFromOld(c) != c ? 1 : 0;
-        const char* semi = strchr(p, ';');
+        const char* semi = ZA_STRCHR(p, ';');
         if(!semi)
         {
             break;

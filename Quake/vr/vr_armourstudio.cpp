@@ -3,8 +3,6 @@
 #include "vr_armourstudio.hpp"
 #include "cvar_type.h"
 #include "keys_seat.h"
-#include <stdint.h>
-#include <string.h>
 #include "vr_agarmor.hpp"
 #include "vr_agarmor_internal.hpp"
 #include "vr_armourdata.hpp"
@@ -37,14 +35,17 @@
 #include "vr_testkit.hpp"
 #include "vr_view.hpp"
 
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strlen.hpp"
 #include "Zancle/Base/Strncmp.hpp"
+#include "Zancle/Base/Strstr.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Atan2.hpp"
 #include "Zancle/Math/Clamp.hpp"
+#include "Zancle/Math/Floor.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sqrt.hpp"
 #include "vr_api_host.h"
@@ -52,7 +53,6 @@
 #include <glm/fwd.hpp>
 #include <glm/geometric.hpp>
 
-#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -131,7 +131,7 @@ struct Test
     int step{0};
     double since{0.0}; // (realtime the step began)
     testkit::Tally tally;
-    uint32_t hashEmpty{0}, hashTweaked{0}, hashHand{0}, hashShipped{0};
+    za::U32 hashEmpty{0}, hashTweaked{0}, hashHand{0}, hashShipped{0};
     int genBefore{0}; // (the table's generation before the hand-edited file: the watcher's read bumps it)
     char fileWas[64]{};
     char mapWas[64]{};
@@ -204,7 +204,7 @@ void notePlayerShown()
 // The value shown for a field of the kind's part and side: its own, else (a side) the both-sides value (mirrored on the right).
 [[nodiscard]] float shownValue(int part, int side, int field)
 {
-    const uint64_t bit = fieldBit(field);
+    const za::U64 bit = fieldBit(field);
     const Override* own = entry(kindName(), part, side, false);
     const Override* both = side != SideBoth ? entry(kindName(), part, SideBoth, false) : nullptr;
     if(own && (own->has & bit))
@@ -303,23 +303,23 @@ void syncFields()
             st.shown[g] = fieldCvars[g]->value;
         }
         // (rows 0: the generator's)
-        o->has &= f == Rows && o->v[Rows] < 0.5f ? ~(fieldBit(Rows)) : ~uint64_t{0};
+        o->has &= f == Rows && o->v[Rows] < 0.5f ? ~(fieldBit(Rows)) : ~za::U64{0};
         // (a taper of 1, the plates' or a sleeve's: as made, not written to the file)
         const bool taper = f == TaperStart || f == TaperEnd;
-        o->has &= taper && za::abs(o->v[f] - 1.f) < 1e-4f ? ~(fieldBit(f)) : ~uint64_t{0};
+        o->has &= taper && za::abs(o->v[f] - 1.f) < 1e-4f ? ~(fieldBit(f)) : ~za::U64{0};
         // (leather 1, or on a part with no sleeve: as made; 0 hides a sleeve's)
         o->v[Leather] = f == Leather ? (o->v[Leather] < 0.5f ? 0.f : 1.f) : o->v[Leather];
-        o->has &= f == Leather && (o->v[Leather] > 0.5f || !sleevePart(part)) ? ~(fieldBit(Leather)) : ~uint64_t{0};
+        o->has &= f == Leather && (o->v[Leather] > 0.5f || !sleevePart(part)) ? ~(fieldBit(Leather)) : ~za::U64{0};
         // (hero plates 1, or on a part with none (the helmet, the thighs, the sleeves): as made; 0 every plate its own)
         o->v[Hero] = f == Hero ? (o->v[Hero] < 0.5f ? 0.f : 1.f) : o->v[Hero];
         const bool heroPart = !beast && (part == PartCuirass || part == PartPauldron || part == PartBracer || part == PartShin);
-        o->has &= f == Hero && (o->v[Hero] > 0.5f || !heroPart) ? ~(fieldBit(Hero)) : ~uint64_t{0};
+        o->has &= f == Hero && (o->v[Hero] > 0.5f || !heroPart) ? ~(fieldBit(Hero)) : ~za::U64{0};
         // (the folds: whole, 0-4; as the global settings, or on a part with no leather: not written)
         o->v[Folds] = f == Folds ? za::clamp(static_cast<float>(static_cast<int>(o->v[Folds] + 0.5f)), 0.f, 4.f) : o->v[Folds];
         const float global = f == Folds ? vr_agarmor_folds.value : vr_agarmor_fold_depth.value;
-        o->has &= (f == Folds || f == FoldDepth) && (za::abs(o->v[f] - global) < 1e-4f || !sleevePart(part)) ? ~(fieldBit(f)) : ~uint64_t{0};
+        o->has &= (f == Folds || f == FoldDepth) && (za::abs(o->v[f] - global) < 1e-4f || !sleevePart(part)) ? ~(fieldBit(f)) : ~za::U64{0};
         // (a beast junction's sag 0, or on a part with no junction: not written)
-        o->has &= f == Sag && (za::abs(o->v[Sag]) < 1e-4f || !sleevePart(part) || !beast) ? ~(fieldBit(Sag)) : ~uint64_t{0};
+        o->has &= f == Sag && (za::abs(o->v[Sag]) < 1e-4f || !sleevePart(part) || !beast) ? ~(fieldBit(Sag)) : ~za::U64{0};
         // (a sleeve's ends and shape (ROUND26.md, "ogresleeves") as made, or on a part with no leather: not written; a move or a
         // bulge all three 0; the edges and fill 0 or 1, the segments whole)
         if(f >= StartOffsetX)
@@ -330,7 +330,7 @@ void syncFields()
                                                       za::abs(o->v[f] - fieldDefault(f)) < 1e-4f;
             for(int g = first; g <= last; g++)
             {
-                o->has &= asMade || !sleevePart(part) ? ~fieldBit(g) : ~uint64_t{0};
+                o->has &= asMade || !sleevePart(part) ? ~fieldBit(g) : ~za::U64{0};
             }
         }
     }
@@ -495,7 +495,7 @@ void playAnim(edict_t* e)
     if(vr_armourstudio_anim_play.value)
     {
         anims.pos += host_frametime * 10.0 * static_cast<double>(vr_armourstudio_anim_speed.value);
-        anims.pos -= static_cast<double>(a.frames) * floor(anims.pos / static_cast<double>(a.frames));
+        anims.pos -= static_cast<double>(a.frames) * ZA_MATH_FLOOR(anims.pos / static_cast<double>(a.frames));
         const int shown = za::clamp(static_cast<int>(anims.pos), 0, a.frames - 1);
         if(static_cast<int>(vr_armourstudio_anim_frame.value) != shown)
         {
@@ -1027,7 +1027,7 @@ struct BeastTest
     int animFrame{0};
     // (the ogre's knees, ROUND26.md "ogresleeves": the left's junction as made, the right's, the leather's hash; the key tried)
     beastarmour::JunctionCheck knee, kneeR;
-    uint32_t kneeHash{0};
+    za::U32 kneeHash{0};
     int kneeStep{0};
 };
 BeastTest bt; // seat-shared: the Armour Studio's (seat 1's editor tool)
@@ -1212,7 +1212,7 @@ void beastTestFrame()
         t.check(za::abs(grew - 1.25f) < 0.01f, beastTestName, "the left shoulder not 1.25x");
         const float grewR = (hi3[0] - lo3[0]) / za::max(bt.hiR[0] - bt.loR[0], 1e-3f);
         t.check(za::abs(grewR - 1.25f) < 0.01f, beastTestName, "the right shoulder not scaled as the left");
-        t.check(strstr(beastarmour::drawnModel(dog, agarmor::PauldronR), "#tweak") != nullptr, beastTestName, "the shoulder not drawn shaped");
+        t.check(ZA_STRSTR(beastarmour::drawnModel(dog, agarmor::PauldronR), "#tweak") != nullptr, beastTestName, "the shoulder not drawn shaped");
         // (drawn as detailed as its .mdl: the same skins and normal map, texture places, and shader values; his "much more
         // blocky" scaled plate: retro textures took the #tweak's skin for an IQM's, ROUND26.md "armourlook")
         const beastarmour::LookCheck look = beastarmour::lookCheck(dog, agarmor::PauldronR, st.subject);
@@ -1269,7 +1269,7 @@ void beastTestFrame()
             ((r.has >> TaperEnd) & 1u && r.v[TaperEnd] != 1.f);
         float axes[3];
         t.check(za::abs(size - 1.f) < 0.005f && !scaleAxes(r, axes) &&
-                (strstr(beastarmour::drawnModel(dog, agarmor::PauldronR), "#tweak") == nullptr) == !otherShape,
+                (ZA_STRSTR(beastarmour::drawnModel(dog, agarmor::PauldronR), "#tweak") == nullptr) == !otherShape,
             beastTestName, "scale back to 1 not the piece as made (its own model unless another shape tweak)");
         Cvar_SetValueQuick(&vr_armourstudio_scale, 1.25f); // (the read-back below wants it)
         bt.step = 52;
@@ -1582,7 +1582,7 @@ void beastTestFrame()
             return;
         }
         const int ogre = beastarmour::kindIndex(beastTestOgre);
-        const uint32_t hash = beastarmour::leatherHash(ogre);
+        const za::U32 hash = beastarmour::leatherHash(ogre);
         Con_Printf("%s: the ogre's leather back as made: hash %08x (was %08x)\n", beastTestName, hash, bt.kneeHash);
         t.check(hash == bt.kneeHash, beastTestName, "the keys back to as made: the ogre's leather not as before");
         Override* both = entry(beastTestOgre, PartShinSleeve, SideBoth, true);

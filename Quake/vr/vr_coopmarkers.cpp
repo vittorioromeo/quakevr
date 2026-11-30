@@ -3,7 +3,6 @@
 #include "vr_coopmarkers.hpp"
 #include "q_types.h"
 #include "client_seat.h"
-#include <string.h>
 
 #include "q_stdinc.h" /* (the C library its included pieces call) */
 #include "cvar.h" // (its .inc files)
@@ -46,6 +45,7 @@
 
 #include "Zancle/Base/Memset.hpp"
 #include "Zancle/Base/Strcmp.hpp"
+#include "Zancle/Base/Strlen.hpp"
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Asin.hpp"
 #include "Zancle/Math/Atan2.hpp"
@@ -283,7 +283,7 @@ void flatLabel(const glm::vec2& centre, const char* name, const char* dist, floa
     const FlatBox& box)
 {
     const float ds = cs * 0.75f;
-    const float wn = static_cast<float>(strlen(name)) * cs, wd = static_cast<float>(strlen(dist)) * ds;
+    const float wn = static_cast<float>(ZA_STRLEN(name)) * cs, wd = static_cast<float>(ZA_STRLEN(dist)) * ds;
     const float w = za::max(wn, wd), h = labelHeight(cs), pad = cs * 0.25f;
     const float x0 = za::clamp(centre.x - w * 0.5f, box.x0 + pad, za::max(box.x0 + pad, box.x1 - w - pad));
     const float y0 = za::clamp(centre.y - h * 0.5f, box.y0 + pad, za::max(box.y0 + pad, box.y1 - h - pad));

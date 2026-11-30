@@ -1509,6 +1509,9 @@ za::Vector<Item> pageDebugReports()
         command("Network: Players Seen", "vr_mp_status")
             .help("vr_mp_status: the players this client sees (entity, name, where, whether the last message carried them) "
                   "and, hosting, the server's clients. The multiplayer harness (Misc/quakevr/mp) reads the same lines."),
+        command("Network: Map Check Hashes", "vr_mapcheck")
+            .help("vr_mapcheck [map]: this game's hashes of the map's .bsp and of its permanent entities' file (the ones a "
+                  "joining client compares with the server's): run it on two machines to compare them by hand."),
         command("Splitscreen: Join Screen", "menu_splitscreen")
             .help("menu_splitscreen: the join screen (Multiplayer > Splitscreen, flatscreen): controllers join with A or "
                   "Start, leave with B; a joined controller's Start starts the game (or goes back to it). "

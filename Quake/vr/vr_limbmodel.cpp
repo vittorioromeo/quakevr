@@ -1,6 +1,5 @@
 // vr_limbmodel.cpp -- see vr_limbmodel.hpp.
 
-#include <stdint.h>
 #include "q_types.h"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
@@ -17,7 +16,9 @@
 #include "modelgen.h"
 #include "gl_model.h"
 #include "gl_texmgr.h"
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Macros.hpp"
+#include "Zancle/Base/Strchr.hpp"
 #include "vr_alloccount.h"
 #include "vr_modelmetadata.hpp"
 #include "vr_mdlbuild.hpp"
@@ -49,7 +50,6 @@
 #include "Zancle/Vocabulary/UniquePtr.hpp"
 
 #include <stdlib.h>
-#include <string.h>
 
 namespace qvr::limbmodel
 {
@@ -73,9 +73,9 @@ constexpr float capTexelsPerUnit = 2.5f; // the cap's flesh as fine as the body 
 // and heads' necks: mostly dark reds of the palette's blood ramp (64..79), blotches of brown meat and pale sinew, dark
 // pits, a few wet glints; the bone in its middle. `c` a texel (cell) in the flesh's 3D noise, `r` how far out of the
 // middle (0) to the rim (1). Palette colours (0..255): the skin takes the nearest (nearestPalette).
-[[nodiscard]] uint32_t fleshHash(int x, int y, int z)
+[[nodiscard]] za::U32 fleshHash(int x, int y, int z)
 {
-    uint32_t h = static_cast<uint32_t>(x) * 73856093u ^ static_cast<uint32_t>(y) * 19349663u ^ static_cast<uint32_t>(z) * 83492791u;
+    za::U32 h = static_cast<za::U32>(x) * 73856093u ^ static_cast<za::U32>(y) * 19349663u ^ static_cast<za::U32>(z) * 83492791u;
     h = (h ^ (h >> 13u)) * 0x5bd1e995u;
     return h ^ (h >> 15u);
 }
@@ -206,7 +206,7 @@ void putf(za::Vector<byte>& out, float v)
 }
 
 // A limb model's name taken apart: its base model and bone; false if it isn't one.
-[[nodiscard]] bool parse(const char* name, char* base, za::SizeT baseSize, int& bone, uint32_t& bones)
+[[nodiscard]] bool parse(const char* name, char* base, za::SizeT baseSize, int& bone, za::U32& bones)
 {
     const char* at = ZA_STRSTR(name, suffix);
     if(!at || at == name)
@@ -219,8 +219,8 @@ void putf(za::Vector<byte>& out, float v)
         return false;
     }
     bone = atoi(digits);
-    const char* m = strchr(digits, 'm');
-    bones = m ? static_cast<uint32_t>(strtoul(m + 1, nullptr, 10)) : 0u;
+    const char* m = ZA_STRCHR(digits, 'm');
+    bones = m ? static_cast<za::U32>(strtoul(m + 1, nullptr, 10)) : 0u;
     const za::SizeT len = static_cast<za::SizeT>(at - name);
     if(len + 1 > baseSize)
     {
@@ -249,7 +249,7 @@ struct Built
 };
 
 // The limb model of `bone` of `rig`'s .mdl (its file `src`, `srcSize` bytes) into `out`. False: it can't be.
-[[nodiscard]] bool build(const ragdoll::Rig& rig, int bone, uint32_t only, const byte* src, za::SizeT srcSize, bool zombie, Built& out, const char*& why)
+[[nodiscard]] bool build(const ragdoll::Rig& rig, int bone, za::U32 only, const byte* src, za::SizeT srcSize, bool zombie, Built& out, const char*& why)
 {
     if(srcSize < headerSize || qvr::bytes::le32(src, 0) != IDPOLYHEADER)
     {
@@ -314,7 +314,7 @@ struct Built
         return false;
     }
 
-    const uint32_t bones = ragdoll::limbBones(rig, bone) & (only ? only : ~0u);
+    const za::U32 bones = ragdoll::limbBones(rig, bone) & (only ? only : ~0u);
     const auto onLimb = [&](int v) {
         return v >= 0 && v < numVerts && (bones & (1u << rig.vertBone[static_cast<za::SizeT>(v)])) != 0 && !isLeftOff(rig, v);
     };
@@ -487,7 +487,7 @@ struct Built
     za::Vector<byte> flesh;
     if(strip)
     {
-        za::Vector<uint32_t> seen;
+        za::Vector<za::U32> seen;
         za::Vector<byte> seenIndex;
         flesh.reserve(static_cast<za::SizeT>(rows * skinW));
         const float half = static_cast<float>(rows) * 0.5f;
@@ -497,7 +497,7 @@ struct Built
             {
                 const float r = x < rows ? glm::length(glm::vec2{x + 0.5f - half, y + 0.5f - half}) / capTexels : 2.f;
                 const glm::vec3 c = fleshColour(glm::vec3{static_cast<float>(x), static_cast<float>(y), static_cast<float>(bone * 7 + 3)}, r);
-                const uint32_t key = static_cast<uint32_t>(c.x) | static_cast<uint32_t>(c.y) << 8 | static_cast<uint32_t>(c.z) << 16;
+                const za::U32 key = static_cast<za::U32>(c.x) | static_cast<za::U32>(c.y) << 8 | static_cast<za::U32>(c.z) << 16;
                 za::SizeT i = 0;
                 while(i < seen.size() && seen[i] != key)
                 {
@@ -599,7 +599,7 @@ struct Built
 {
     char base[MAX_QPATH];
     int bone = -1;
-    uint32_t only = 0;
+    za::U32 only = 0;
     if(!parse(name, base, sizeof(base), bone, only))
     {
         why = "not a limb model";
@@ -663,13 +663,13 @@ void newMap()
     late.seen.resize(MAX_MODELS, 0);
 }
 
-bool name(const char* base, int bone, uint32_t bones, char* out, za::SizeT size)
+bool name(const char* base, int bone, za::U32 bones, char* out, za::SizeT size)
 {
     const int n = bones ? q_snprintf(out, size, "%s%s%dm%u", base, suffix, bone, bones) : q_snprintf(out, size, "%s%s%d", base, suffix, bone);
     return n > 0 && static_cast<za::SizeT>(n) < size;
 }
 
-const char* keptName(const char* base, int bone, uint32_t bones)
+const char* keptName(const char* base, int bone, za::U32 bones)
 {
     char text[MAX_QPATH];
     if(!name(base, bone, bones, text, sizeof(text)))
@@ -688,7 +688,7 @@ const char* keptName(const char* base, int bone, uint32_t bones)
     return keptNames.back()->text;
 }
 
-bool available(const char* base, int bone, uint32_t only)
+bool available(const char* base, int bone, za::U32 only)
 {
     const ragdoll::Rig* rig = rigOf(base);
     if(!rig || !ragdoll::limbJoint(*rig, bone))
@@ -697,9 +697,9 @@ bool available(const char* base, int bone, uint32_t only)
     }
     // (A triangle wholly on the bones: build's own ones; vertices alone are not enough, the centroid's tail's first
     // bone, its tip cut off, has none: its model would not load, a Host_Error at its precache.)
-    const uint32_t bones = ragdoll::limbBones(*rig, bone) & (only ? only : ~0u);
+    const za::U32 bones = ragdoll::limbBones(*rig, bone) & (only ? only : ~0u);
     bool any = false;
-    for(const uint32_t t : rig->triBones)
+    for(const za::U32 t : rig->triBones)
     {
         any = any || (t && !(t & ~bones));
     }
@@ -902,7 +902,7 @@ void prebuild()
         const float oldIndex = ent->v.modelindex;
         waiting += static_cast<int>(oldIndex) != index;
         ent->v.modelindex = static_cast<float>(index);
-        const uint32_t joints = box3d::limbInfo(ent, 0, -1);
+        const za::U32 joints = box3d::limbInfo(ent, 0, -1);
         for(int bone = 0; bone < 32; bone++)
         {
             const char* name = (joints & (1u << bone)) ? box3d::limbModel(ent, bone) : "";
@@ -978,7 +978,7 @@ namespace
 void startKind(edict_t* ent, int index)
 {
     LateKind kind;
-    const uint32_t joints = box3d::limbInfo(ent, 0, -1);
+    const za::U32 joints = box3d::limbInfo(ent, 0, -1);
     for(int bone = 0; bone < 32; bone++)
     {
         const char* name = (joints & (1u << bone)) ? box3d::limbModel(ent, bone) : "";
@@ -1011,7 +1011,7 @@ void startKind(edict_t* ent, int index)
     struct Part
     {
         int bone{-1};
-        uint32_t only{0};
+        za::U32 only{0};
     };
     za::Vector<Part> parts;
     for(const char* name : kind.names)

@@ -4,7 +4,6 @@
 
 #pragma once
 
-#include <stdint.h>
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
 #include <glm/mat3x3.hpp>
@@ -14,6 +13,7 @@
 #include "progs.h"
 #include "gl_model.h"
 
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/String/String.hpp"
@@ -589,7 +589,7 @@ bool ragdollCutLimb(edict_t* ent, int bone, const glm::vec3& blade, float settle
 [[nodiscard]] int boneNamed(edict_t* ent, const char* name);
 // `ent`'s limbs: 0 its limb joints not cut (bits; not the head's), 1 its head's bones, 2 its bones cut off, 3 its head
 // bone (~0 none), 4 the bones a cut at `bone` would take now, 5 `bone`'s parent.
-[[nodiscard]] uint32_t limbInfo(edict_t* ent, int what, int bone);
+[[nodiscard]] za::U32 limbInfo(edict_t* ent, int what, int bone);
 // The model of the limb at joint `bone` of `ent` (vr_limbmodel.cpp: just cut, the piece cut; else the limb as it is),
 // "" if none.
 [[nodiscard]] const char* limbModel(edict_t* ent, int bone);

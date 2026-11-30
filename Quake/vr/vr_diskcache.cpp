@@ -4,9 +4,7 @@
 
 #include "vr_diskcache.hpp"
 #include "cvar_type.h"
-#include <stdint.h>
 #include <stdio.h>
-#include <string.h>
 #include "q_stdinc.h"
 #include "sys.h"
 #include "cvar.h"
@@ -14,6 +12,8 @@
 #include "host.h"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Macros.hpp"
+#include "Zancle/Base/Strstr.hpp"
+#include "Zancle/Base/UIntPtrT.hpp"
 #include "cvars/vr_cvars_hull.hpp"
 #include "cvars/vr_cvars_misc_a.hpp"
 #include "cvars/vr_cvars_misc_c.hpp"
@@ -258,7 +258,7 @@ void shippedLoad()
     while(fgets(text, sizeof(text), in))
     {
         char name[256], path[256];
-        if(text[0] != '#' && sscanf(text, "%255s %255s", name, path) == 2 && !strstr(path, ".."))
+        if(text[0] != '#' && sscanf(text, "%255s %255s", name, path) == 2 && !ZA_STRSTR(path, ".."))
         {
             shipped.names.pushBack(za::String{name});
             shipped.paths.pushBack(dir + "/" + path);
@@ -344,7 +344,7 @@ bool writeAtomic(const za::String& path, const Part* parts, int count)
 {
     char suffix[48];
     snprintf(suffix, sizeof(suffix), ".%llx.%x.tmp", static_cast<unsigned long long>(Sys_DoubleTime() * 1e6),
-        static_cast<unsigned>(reinterpret_cast<uintptr_t>(&suffix) >> 4));
+        static_cast<unsigned>(reinterpret_cast<za::UIntPtrT>(&suffix) >> 4));
     const za::String tmp = path + suffix;
     FILE* out = Sys_fopen(tmp.cStr(), "wb");
     if(!out)

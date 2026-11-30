@@ -1,4 +1,3 @@
-#include <stdint.h>
 #include "q_types.h"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
@@ -16,6 +15,7 @@
 #include "gl_model.h"
 #include "world.h"
 #include "host.h"
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Acos.hpp"
@@ -521,7 +521,7 @@ void beginLiving(RagdollBodies& r, edict_t* ent)
 
 // `ent` going down (its ragdoll made: a stagger gone over, a shove's knockdown, a throw) towards level `dir`: its arms
 // brace (ragactive::beginFall), parts `slack` slack for `slackTime` s (a throw's held ones), `curl` a throw's.
-void startFall(edict_t* ent, RagdollBodies& r, const glm::vec3& dir, uint32_t slack, float slackTime, bool curl,
+void startFall(edict_t* ent, RagdollBodies& r, const glm::vec3& dir, za::U32 slack, float slackTime, bool curl,
     float legsHold = 0.f)
 {
     if(vr_ragdoll_active_stagger.value == 0.f || !activeLiving(ent))
@@ -756,7 +756,7 @@ bool loosenNeck(RagdollBodies& r, edict_t* ent)
     {
         return false;
     }
-    const uint32_t neck = neckBones(r);
+    const za::U32 neck = neckBones(r);
     if(neck == 0u)
     {
         return false;
@@ -1171,7 +1171,7 @@ bool ragdollThrown(edict_t* ent, const glm::vec3& dir, const glm::vec3* palms, i
     {
         return false;
     }
-    uint32_t slack = 0u;
+    za::U32 slack = 0u;
     for(int i = 0; i < count; i++)
     {
         float distance = 0.f;

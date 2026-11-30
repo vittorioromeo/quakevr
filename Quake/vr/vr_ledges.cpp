@@ -31,8 +31,6 @@
 // Kept until the map changes (a different world model); a saved game of the same map keeps them. Not affected by
 // vr_world_scale: a ledge is geometry, in map units.
 
-#include <math.h>
-#include <stdint.h>
 #include "q_types.h"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
@@ -83,6 +81,7 @@
 #include "Zancle/Math/Atan2.hpp"
 #include "Zancle/Math/Ceil.hpp"
 #include "Zancle/Math/Clamp.hpp"
+#include "Zancle/Math/Fabs.hpp"
 #include "Zancle/Math/Llround.hpp"
 #include "Zancle/Math/Lround.hpp"
 #include "Zancle/Math/MinMax.hpp"
@@ -531,7 +530,7 @@ void joinPieces(const za::Vector<Piece>& pieces, za::Vector<Line>& lines)
 {
     struct Keyed
     {
-        za::Array<int64_t, 4> key;
+        za::Array<za::I64, 4> key;
         Line line;
     };
     za::Vector<Keyed> keyed;
@@ -554,7 +553,7 @@ void joinPieces(const za::Vector<Piece>& pieces, za::Vector<Line>& lines)
         l.z0 = za - l.slope * a;
         l.s0 = a;
         l.s1 = b;
-        const auto q = [](float v, float scale) { return static_cast<int64_t>(za::llround(v * scale)); };
+        const auto q = [](float v, float scale) { return static_cast<za::I64>(za::llround(v * scale)); };
         keyed.pushBack(Keyed{{q(za::atan2(p.out.y, p.out.x), 2000.f), q(l.offset, 8.f), q(l.z0, 8.f), q(l.slope, 1000.f)}, l});
     }
     za::quickSort(keyed.begin(), keyed.end(), [](const Keyed& x, const Keyed& y) {
@@ -1021,7 +1020,7 @@ void propLedges(int num, const box3d::ClimbShape& shape, const box3d::ClimbBody&
             static constexpr float maxBevelLift = 6.f;
             const float az = topPoint.z - (topNormal.x * (a.x - topPoint.x) + topNormal.y * (a.y - topPoint.y)) / topNormal.z;
             const float bz = topPoint.z - (topNormal.x * (b.x - topPoint.x) + topNormal.y * (b.y - topPoint.y)) / topNormal.z;
-            if(za::max(fabsf(az - a.z), fabsf(bz - b.z)) <= maxBevelLift)
+            if(za::max(ZA_MATH_FABSF(az - a.z), ZA_MATH_FABSF(bz - b.z)) <= maxBevelLift)
             {
                 a.z = az;
                 b.z = bz;
@@ -1090,9 +1089,9 @@ namespace
     return glm::ivec3{glm::floor(p / size)};
 }
 
-[[nodiscard]] uint64_t keyOf(const glm::ivec3& c)
+[[nodiscard]] za::U64 keyOf(const glm::ivec3& c)
 {
-    const auto part = [](int v) { return static_cast<uint64_t>(static_cast<uint32_t>(v) & 0x1fffffu); };
+    const auto part = [](int v) { return static_cast<za::U64>(static_cast<za::U32>(v) & 0x1fffffu); };
     return (part(c.x) << 42) | (part(c.y) << 21) | part(c.z);
 }
 
@@ -1148,7 +1147,7 @@ void Map::nearby(const glm::vec3& mins, const glm::vec3& maxs, za::Vector<int>& 
         {
             for(int z = lo.z; z <= hi.z; z++)
             {
-                const uint64_t key = keyOf(glm::ivec3{x, y, z});
+                const za::U64 key = keyOf(glm::ivec3{x, y, z});
                 auto it = za::lowerBound(cells.begin(), cells.end(), za::makePair(key, 0));
                 for(; it != cells.end() && it->first == key; ++it)
                 {
@@ -1169,7 +1168,7 @@ void Map::nearby(const glm::vec3& mins, const glm::vec3& maxs, za::Vector<int>& 
 za::SizeT Map::bytes() const
 {
     return sizeof(Map) + edges.capacity() * sizeof(Edge) + samples.capacity() * sizeof(Sample) +
-           cells.capacity() * sizeof(cells[0]) + seen.capacity() * sizeof(uint32_t);
+           cells.capacity() * sizeof(cells[0]) + seen.capacity() * sizeof(za::U32);
 }
 
 int generation()

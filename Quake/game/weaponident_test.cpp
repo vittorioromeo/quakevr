@@ -27,6 +27,8 @@
 #include "game_fields.h"
 #include "cmd.h"
 #include "console.h"
+
+#include "Zancle/Base/Strcmp.hpp"
 #ifdef QVR_TESTS
 #include <cstdarg>
 #include <cstdio>
@@ -299,7 +301,7 @@ void checkPending (int p)
 	{
 		const char *m0 = E(p)->weaponmodel.c_str ();
 		const char *m1 = E(p)->weaponmodel2.c_str ();
-		check (strcmp (m0, m1) != 0, "%s: drawn as two (%s, %s)", st.pendingWhat, m0, m1);
+		check (ZA_STRCMP (m0, m1) != 0, "%s: drawn as two (%s, %s)", st.pendingWhat, m0, m1);
 	}
 	check (qc::WeaponInst_IdentChanges () == st.changes0, "%s: guard count 0 (%d)", st.pendingWhat,
 		   qc::WeaponInst_IdentChanges () - st.changes0);

@@ -23,11 +23,12 @@
 #include "Zancle/Math/Acos.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Cos.hpp"
+#include "Zancle/Math/Fabs.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sin.hpp"
+#include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/Math/Tan.hpp"
 
-#include <math.h>
 
 namespace qvr::pmove
 {
@@ -52,7 +53,7 @@ trace_t push(Body& b, const float* move)
 void friction(Body& b, const Rules& r, double dt)
 {
     float* vel = b.velocity;
-    const float speed = sqrtf(vel[0] * vel[0] + vel[1] * vel[1]);
+    const float speed = ZA_MATH_SQRTF(vel[0] * vel[0] + vel[1] * vel[1]);
     if(!speed)
     {
         return;
@@ -371,7 +372,7 @@ int tryUnstick(Body& b, const float* oldvel, MoveNotes* notes)
         b.velocity[1] = oldvel[1];
         b.velocity[2] = 0.f;
         const int clip = flyMove(b, 0.1f, &steptrace, notes);
-        if(fabsf(oldorg[1] - b.origin[1]) > 4.f || fabsf(oldorg[0] - b.origin[0]) > 4.f)
+        if(ZA_MATH_FABSF(oldorg[1] - b.origin[1]) > 4.f || ZA_MATH_FABSF(oldorg[0] - b.origin[0]) > 4.f)
         {
             return clip;
         }
@@ -597,7 +598,7 @@ void walkMove(Body& b, const Input& in, const Rules& r, double dt, MoveNotes* no
         return;
     }
 
-    if(clip && fabsf(oldorg[1] - b.origin[1]) < 0.03125f && fabsf(oldorg[0] - b.origin[0]) < 0.03125f)
+    if(clip && ZA_MATH_FABSF(oldorg[1] - b.origin[1]) < 0.03125f && ZA_MATH_FABSF(oldorg[0] - b.origin[0]) < 0.03125f)
     {
         clip = tryUnstick(b, oldvel, notes);
         if(b.removed)
@@ -697,7 +698,7 @@ bool waterJumpAlong(Body& b, const float* dir, const Rules& r, float* movedir)
 void waterJumpTry(Body& b, const Input& in, const Rules& r)
 {
     const float pitch = DEG2RAD(-in.view[PITCH] / 3.f), yaw = DEG2RAD(in.view[YAW]);
-    const float fwd[2] = {cosf(pitch) * cosf(yaw), cosf(pitch) * sinf(yaw)};
+    const float fwd[2] = {ZA_MATH_COSF(pitch) * ZA_MATH_COSF(yaw), ZA_MATH_COSF(pitch) * ZA_MATH_SINF(yaw)};
     vec3_t movedir;
     if(waterJumpAlong(b, fwd, r, movedir))
     {
@@ -713,7 +714,7 @@ bool waterClimbHand(Body& b, const Input& in, const Rules& r, int h)
         return false;
     }
     float d[2] = {in.hands[h][0], in.hands[h][1]};
-    const float len = sqrtf(d[0] * d[0] + d[1] * d[1]);
+    const float len = ZA_MATH_SQRTF(d[0] * d[0] + d[1] * d[1]);
     if(!(len >= 8.f))
     {
         return false; // a hand by the body
@@ -738,7 +739,7 @@ bool waterClimbHand(Body& b, const Input& in, const Rules& r, int h)
     const float rise = top - (b.origin[2] + r.minsZ) + 6.f;
     if(rise > 0.f && r.gravity > 0.f)
     {
-        b.velocity[2] = za::max(225.f, sqrtf(2.f * r.gravity * rise));
+        b.velocity[2] = za::max(225.f, ZA_MATH_SQRTF(2.f * r.gravity * rise));
     }
     VectorScale(movedir, 1.6f, movedir); // (Quake's: away from the edge's face, 50 units/s)
     b.jumpDir[0] = movedir[0];
@@ -759,7 +760,7 @@ float grappleReel(float& len, float full, float age, float dist, float shortest,
     float wound = za::min(len, dist) - speed * dt;
     wound = za::max(wound, dist - grappleStall);
     len = za::max(za::min(len, za::max(shortest, wound)), 0.f);
-    return za::min(speed, sqrtf(2.f * grappleBrake * za::max(0.f, dist - shortest)));
+    return za::min(speed, ZA_MATH_SQRTF(2.f * grappleBrake * za::max(0.f, dist - shortest)));
 }
 
 void grappleStep(Body& b, Grapple& g, bool reeling, float dt)
@@ -845,7 +846,7 @@ bool crawlStickWant(float yaw, float forwardmove, float sidemove, float top, boo
     const float look[2] = {za::cos(rad), za::sin(rad)};
     const float right[2] = {za::sin(rad), -za::cos(rad)};
     const float wish[2] = {look[0] * forwardmove + right[0] * sidemove, look[1] * forwardmove + right[1] * sidemove};
-    const float wishLen = sqrtf(wish[0] * wish[0] + wish[1] * wish[1]);
+    const float wishLen = ZA_MATH_SQRTF(wish[0] * wish[0] + wish[1] * wish[1]);
     if(!onGround || !(wishLen > 1.f) || !(top > 0.f))
     {
         return false;
@@ -859,7 +860,7 @@ bool crawlStickWant(float yaw, float forwardmove, float sidemove, float top, boo
 bool crawlStep(float* crawl, const float* want, bool pulling, float friction, float most, float dt, bool onGround,
     float* velocity)
 {
-    const float wantLen = sqrtf(want[0] * want[0] + want[1] * want[1]);
+    const float wantLen = ZA_MATH_SQRTF(want[0] * want[0] + want[1] * want[1]);
     if(!pulling)
     {
         const float keep = za::max(0.f, 1.f - za::max(0.f, friction) * dt);
@@ -877,7 +878,7 @@ bool crawlStep(float* crawl, const float* want, bool pulling, float friction, fl
             crawl[1] += way[1] * k;
         }
     }
-    const float len = sqrtf(crawl[0] * crawl[0] + crawl[1] * crawl[1]);
+    const float len = ZA_MATH_SQRTF(crawl[0] * crawl[0] + crawl[1] * crawl[1]);
     if(!ZA_ISFINITE(len))
     {
         crawl[0] = crawl[1] = 0.f;
@@ -889,7 +890,7 @@ bool crawlStep(float* crawl, const float* want, bool pulling, float friction, fl
         crawl[1] *= most / len;
     }
     // On the ground: the player's speed along the crawl kept up to it (the floor's friction took some since).
-    const float speed = sqrtf(crawl[0] * crawl[0] + crawl[1] * crawl[1]);
+    const float speed = ZA_MATH_SQRTF(crawl[0] * crawl[0] + crawl[1] * crawl[1]);
     if(!onGround || speed < 0.01f)
     {
         return true;

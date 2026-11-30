@@ -4,9 +4,9 @@
 #include <glm/vec3.hpp>
 #include <glm/geometric.hpp>
 #include <glm/gtc/quaternion.hpp>
-#include <stdint.h>
 #include "vr_ragdoll.hpp"
 
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Atan2.hpp"
 #include "Zancle/Math/Cos.hpp"
@@ -99,7 +99,7 @@ namespace
 {
 // along()'s work, with `keyOf(i, b)` bone b's key in the i-th of the four poses.
 template <typename KeyOf>
-void alongBy(const ragdoll::Rig& rig, const KeyOf& keyOf, const Spline& s, uint32_t alone, Rigid* out, uint32_t want)
+void alongBy(const ragdoll::Rig& rig, const KeyOf& keyOf, const Spline& s, za::U32 alone, Rigid* out, za::U32 want)
 {
     for(int b = 0; b < rig.numBones; b++)
     {
@@ -131,25 +131,25 @@ void alongBy(const ragdoll::Rig& rig, const KeyOf& keyOf, const Spline& s, uint3
 }
 } // namespace
 
-void along(const ragdoll::Rig& rig, const int poses[4], const Spline& s, uint32_t alone, Rigid* out)
+void along(const ragdoll::Rig& rig, const int poses[4], const Spline& s, za::U32 alone, Rigid* out)
 {
     along(rig, nullptr, poses, s, alone, out);
 }
 
-void along(const ragdoll::Rig& rig, const Rigid* keys, const int poses[4], const Spline& s, uint32_t alone, Rigid* out,
-    uint32_t want)
+void along(const ragdoll::Rig& rig, const Rigid* keys, const int poses[4], const Spline& s, za::U32 alone, Rigid* out,
+    za::U32 want)
 {
     alongBy(rig, [&](int i, int b) { return keys ? keys[poses[i] * rig.numBones + b] : key(rig, poses[i], b); }, s, alone, out,
         want);
 }
 
-void alongSlots(const ragdoll::Rig& rig, const Rigid (*keys)[ragdoll::maxBones], const Spline& s, uint32_t alone, Rigid* out,
-    uint32_t want)
+void alongSlots(const ragdoll::Rig& rig, const Rigid (*keys)[ragdoll::maxBones], const Spline& s, za::U32 alone, Rigid* out,
+    za::U32 want)
 {
     alongBy(rig, [&](int i, int b) { return keys[i][b]; }, s, alone, out, want);
 }
 
-uint32_t wantWithParents(const ragdoll::Rig& rig, uint32_t want)
+za::U32 wantWithParents(const ragdoll::Rig& rig, za::U32 want)
 {
     // (parents come before their children: alongBy's rooted test; from the last bone down, each wanted one's parent added)
     for(int b = rig.numBones - 1; b >= 0; b--)

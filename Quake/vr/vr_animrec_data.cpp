@@ -6,6 +6,10 @@
 #include <glm/gtc/quaternion.hpp>
 #include "Zancle/Base/Macros.hpp"
 #include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Math/Acos.hpp"
+#include "Zancle/Math/Exp.hpp"
+#include "Zancle/Math/Fabs.hpp"
+#include "Zancle/Math/Sqrt.hpp"
 #include "vr_animrec_internal.hpp"
 
 #include "vr_files.hpp"
@@ -19,9 +23,7 @@
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/String/String.hpp"
 
-#include <math.h>
 #include <stdio.h>
-#include <string.h>
 
 
 namespace qvr::animrec
@@ -200,7 +202,7 @@ void normaliseQuats(Chans& c)
         {
             len += c[g.at + k] * c[g.at + k];
         }
-        len = sqrtf(len);
+        len = ZA_MATH_SQRTF(len);
         if(len > 1e-6f)
         {
             for(int k = 0; k < 4; k++)
@@ -250,14 +252,14 @@ void normaliseQuats(Chans& c)
     {
         dot += a[at + k] * b[at + k];
     }
-    dot = za::min(fabsf(dot), 1.f);
-    return 2.f * acosf(dot) * 57.29578f;
+    dot = za::min(ZA_MATH_FABSF(dot), 1.f);
+    return 2.f * ZA_MATH_ACOSF(dot) * 57.29578f;
 }
 
 [[nodiscard]] float distanceBetween(const Chans& a, const Chans& b, int at)
 {
     const float dx = a[at] - b[at], dy = a[at + 1] - b[at + 1], dz = a[at + 2] - b[at + 2];
-    return sqrtf(dx * dx + dy * dy + dz * dz);
+    return ZA_MATH_SQRTF(dx * dx + dy * dy + dz * dz);
 }
 
 // The errors of `got` against `want`, per group kind: the largest position (m), angle (degrees) and scalar.
@@ -280,7 +282,7 @@ struct Errors
             case Group::Scalar:
                 for(int k = 0; k < g.size; k++)
                 {
-                    e.scalar = za::max(e.scalar, fabsf(got[g.at + k] - want[g.at + k]));
+                    e.scalar = za::max(e.scalar, ZA_MATH_FABSF(got[g.at + k] - want[g.at + k]));
                 }
                 break;
         }
@@ -659,7 +661,7 @@ SmoothResult smooth(const Anim& in, const SmoothParams& p, Anim& out)
     {
         for(za::SizeT i = 1; i < n; i++)
         {
-            const float k = 1.f - expf(-static_cast<float>(t[i] - t[i - 1]) / p.tau);
+            const float k = 1.f - ZA_MATH_EXPF(-static_cast<float>(t[i] - t[i - 1]) / p.tau);
             for(int c = 0; c < chanCount; c++)
             {
                 x[i][c] = x[i - 1][c] + k * (x[i][c] - x[i - 1][c]);
@@ -667,7 +669,7 @@ SmoothResult smooth(const Anim& in, const SmoothParams& p, Anim& out)
         }
         for(za::SizeT i = n - 1; i-- > 0;)
         {
-            const float k = 1.f - expf(-static_cast<float>(t[i + 1] - t[i]) / p.tau);
+            const float k = 1.f - ZA_MATH_EXPF(-static_cast<float>(t[i + 1] - t[i]) / p.tau);
             for(int c = 0; c < chanCount; c++)
             {
                 x[i][c] = x[i + 1][c] + k * (x[i][c] - x[i + 1][c]);
@@ -691,7 +693,7 @@ SmoothResult smooth(const Anim& in, const SmoothParams& p, Anim& out)
         za::SizeT best = 0;
         for(za::SizeT i = 1; i < n; i++)
         {
-            if(fabs(t[i] - e.t) < fabs(t[best] - e.t))
+            if(ZA_MATH_FABS(t[i] - e.t) < ZA_MATH_FABS(t[best] - e.t))
             {
                 best = i;
             }

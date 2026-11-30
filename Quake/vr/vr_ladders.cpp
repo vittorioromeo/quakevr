@@ -5,7 +5,6 @@
 #include "vr_ladders.hpp"
 #include "q_types.h"
 #include <stdio.h>
-#include <string.h>
 
 #include "q_stdinc.h"
 #include "q_limits.h"

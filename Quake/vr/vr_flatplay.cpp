@@ -62,7 +62,9 @@
 #include "host.h"
 #include "SDL_stdinc.h"
 #include "Zancle/Math/Atan2.hpp"
+#include "Zancle/Math/Constants.hpp"
 #include "Zancle/Math/Round.hpp"
+#include "Zancle/Math/Tan.hpp"
 #include "vr_posing.hpp"
 #include "vr_seat.hpp"
 #include "vr_api_host.h"
@@ -147,7 +149,6 @@
 #include "vr_geom.hpp"
 #include "vr_api_render.h"
 
-#include <math.h>
 extern "C" int Key_StringToKeynum(const char* str); // keys.c: a key's number from its bind name (vr_flat_key_swap, ...)
 extern "C" cvar_t scr_fov, scr_fov_adapt; // gl_screen.c (viewSizeReport)
 
@@ -6040,12 +6041,12 @@ void modelFovStatus()
 // scaled. vr_flat_body_height, vr_world_scale and vr_gunmodelscale size only his own body, hands and held weapons.
 void viewSizeReport()
 {
-    constexpr float halfDegree = static_cast<float>(M_PI) / 360.f;
+    constexpr float halfDegree = static_cast<float>(za::piDouble) / 360.f;
     const float w = static_cast<float>(za::max(vid.width, 1)), h = static_cast<float>(za::max(vid.height, 1));
     const float fov = za::clamp(scr_fov.value, 10.f, 170.f);
-    const float halfX = scr_fov_adapt.value != 0.f ? za::atan(w / h * 0.75f * tanf(fov * halfDegree)) : fov * halfDegree;
+    const float halfX = scr_fov_adapt.value != 0.f ? za::atan(w / h * 0.75f * ZA_MATH_TANF(fov * halfDegree)) : fov * halfDegree;
     const float fovX = glm::degrees(2.f * halfX);
-    const float fovY = glm::degrees(2.f * za::atan(h / w * tanf(halfX)));
+    const float fovY = glm::degrees(2.f * za::atan(h / w * ZA_MATH_TANF(halfX)));
     Con_Printf("flatscreen view: fov %g%s (fov_adapt %g): %.0f x %.0f degrees in the %dx%d window, vr_flat_render_scale %g; your body "
                "%g m (vr_flat_body_height), vr_world_scale %g, vr_gunmodelscale %g\n",
         scr_fov.value, atDefault(scr_fov) ? ", the default" : "", scr_fov_adapt.value, fovX, fovY, vid.width, vid.height,
@@ -6404,9 +6405,9 @@ ModelFov modelFov()
     {
         return f;
     }
-    constexpr float halfDegree = static_cast<float>(M_PI) / 360.f;
+    constexpr float halfDegree = static_cast<float>(za::piDouble) / 360.f;
     const float nearest = za::max(0.f, vr_flat_model_fov_near.value);
-    f.numbers.x = tanf(r_refdef.basefov * halfDegree) / tanf(za::clamp(vr_flat_model_fov.value, 10.f, 170.f) * halfDegree);
+    f.numbers.x = ZA_MATH_TANF(r_refdef.basefov * halfDegree) / ZA_MATH_TANF(za::clamp(vr_flat_model_fov.value, 10.f, 170.f) * halfDegree);
     f.numbers.y = nearest;
     f.numbers.z = za::max(nearest + 1.f, vr_flat_model_fov_far.value);
     glm::vec3 right, up;

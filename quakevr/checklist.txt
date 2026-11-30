@@ -48,6 +48,7 @@ VR: Sweep a hand's laser down a world menu panel: a small haptic tick at each ro
 Flat-screen: press the middle mouse button near a grunt: the kick is two chained motions, the knee up almost to your chest (the body leans back a little, the hands pull back a little), then the leg extends fully into the kick with the foot almost at the middle of the screen (the body leans back further, the hands pull down, the view snaps); it should flow like a combo, with no bone bending wrong or popping. {tags:flatscreen,enemies} {test:flatkick}
 Flat-screen or VR: hang a permanent rope with the toolgun, quicksave, then quickload: the rope (and your permanent crates and ladders) is there the moment the view comes back, not a split second later {tags:vr,flatscreen,weapons} {test:toolgun_permanent}
 Flat-screen: F7 puts the spawn toolgun in your hand: Debug > Tunables > Flatscreen > Toolgun (Flat) moves and turns the drawn gun live (Forward/Right/Up/Pitch/Yaw/Roll); the beam and panel stay on the crosshair {tags:flatscreen,weapons} {test:flat_toolgun}
+Flat-screen or VR: host a coop game on one machine and join it from another (a PC or the Quest): the joiner's console says "mapcheck: <map> is the server's"; Debug > Network: Map Check Hashes (vr_mapcheck) prints the same two hashes on both machines. {tags:vr,flatscreen,multiplayer,quest} {test:mp_coop_passive}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install

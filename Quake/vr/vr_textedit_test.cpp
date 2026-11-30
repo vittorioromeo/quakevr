@@ -13,6 +13,7 @@
 #include "cmd.h"
 #include "console.h"
 #include "keys.h"
+#include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/String/String.hpp"
 #include "Zancle/String/StringView.hpp"
 #include "vr_textedit.h"
@@ -20,7 +21,6 @@
 #include "vr_testkit.hpp"
 #include "vr_vkeyboard.hpp"
 
-#include <string.h>
 
 namespace
 {
@@ -40,7 +40,7 @@ void expect(const textedit_t& te, const char* text, int caret, int selA, int sel
 {
     int a = -1, b = -1;
     TextEdit_Selection(&te, &a, &b);
-    const bool ok = !strcmp(te.text, text) && te.caret == caret && a == selA && b == selB;
+    const bool ok = !ZA_STRCMP(te.text, text) && te.caret == caret && a == selA && b == selB;
     check(ok, va("%s: \"%s\" caret %d sel %d-%d (want \"%s\" %d %d-%d)", what, te.text, te.caret, a, b, text, caret,
                   selA, selB));
 }
@@ -126,7 +126,7 @@ void coreRules()
     TextEdit_Set(&te, "abc");
     TextEdit_Key(&te, 'a', 0, 1);
     TextEdit_Key(&te, 'c', 0, 1);
-    check(!strcmp(TextEdit_TestClipboardText(), "abc"), "Ctrl+C copies the selection");
+    check(!ZA_STRCMP(TextEdit_TestClipboardText(), "abc"), "Ctrl+C copies the selection");
     TextEdit_Key(&te, K_END, 0, 0);
     TextEdit_Key(&te, 'v', 0, 1);
     expect(te, "abcabc", 6, -1, -1, "Ctrl+V pastes at the caret");
@@ -134,7 +134,7 @@ void coreRules()
     TextEdit_Key(&te, K_LEFTARROW, 1, 0);
     TextEdit_Key(&te, 'x', 0, 1);
     expect(te, "abca", 4, -1, -1, "Ctrl+X cuts");
-    check(!strcmp(TextEdit_TestClipboardText(), "bc"), "Ctrl+X: the cut text on the clipboard");
+    check(!ZA_STRCMP(TextEdit_TestClipboardText(), "bc"), "Ctrl+X: the cut text on the clipboard");
     TextEdit_Key(&te, K_HOME, 1, 0);
     TextEdit_Key(&te, K_INS, 1, 0);
     expect(te, "bc", 2, -1, -1, "Shift+Insert pastes over the selection");
@@ -322,7 +322,7 @@ void searchField()
     check(key_dest == key_console, "the console key opens the console from Search");
     expectField(TextField::Search, "ab", 2, -1, "the console key: nothing typed into Search's box");
     Char_Event('z');
-    check(!strcmp(key_lines[edit_line], "]z"), va("the next letter goes to the console (\"%s\")", key_lines[edit_line]));
+    check(!ZA_STRCMP(key_lines[edit_line], "]z"), va("the next letter goes to the console (\"%s\")", key_lines[edit_line]));
     Con_ToggleConsole_f();
     qvr::menu::setFieldText(TextField::Search, "");
 }

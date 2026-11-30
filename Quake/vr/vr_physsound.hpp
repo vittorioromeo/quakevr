@@ -3,18 +3,19 @@
 // with friction, and a climbing hand taking a hold. Server side: sent to every client as Quake's sounds are. See
 // vr_physsound.cpp.
 #pragma once
-#include <stdint.h>
 #include <glm/vec3.hpp>
 #include "q_defs.h"
 #include "progs.h"
 #include "gl_model.h"
+
+#include "Zancle/Base/IntTypes.hpp"
 
 
 namespace qvr::physsound
 {
 
 // What a prop sounds like: its impacts' and scrapes' recordings (quakevr/sound/vr/phys, make_physics_sounds.py).
-enum class Material : uint8_t
+enum class Material : za::U8
 {
     None,  // silent here (a grenade: its own bounce, QC vr_grenade.qc)
     Wood,  // crates and their pieces, wall torches

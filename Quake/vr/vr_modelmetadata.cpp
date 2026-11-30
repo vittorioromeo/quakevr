@@ -1,6 +1,5 @@
 // vr_modelmetadata.cpp -- shared main-thread cache; string-only identification is pure.
 #include "q_types.h"
-#include <string.h>
 #include "vr_strings.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_retro.hpp"
@@ -15,6 +14,8 @@
 #include "gl_model.h"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Macros.hpp"
+#include "Zancle/Base/Strchr.hpp"
+#include "Zancle/Base/Strcpy.hpp"
 #include "Zancle/Vocabulary/UniquePtr.hpp"
 #include "vr_modelmetadata.h"
 #include "cvars/vr_cvars_prop.hpp"
@@ -61,7 +62,7 @@ using retro::Category;
     {
         return name;
     }
-    const char* slash = strchr(name + 6, '/');
+    const char* slash = ZA_STRCHR(name + 6, '/');
     return slash ? slash + 1 : name;
 }
 
@@ -424,7 +425,7 @@ retro::Category category(const qmodel_t* model)
 
 bool sourceName(const char* name, char* out, za::SizeT size)
 {
-    const char* tag = name ? strchr(name, '#') : nullptr;
+    const char* tag = name ? ZA_STRCHR(name, '#') : nullptr;
     if(!tag || tag == name || size == 0)
     {
         return false;
@@ -617,7 +618,7 @@ void test_f()
     auto* bones = reinterpret_cast<boneinfo_t*>(reinterpret_cast<byte*>(hdr) + hdr->boneinfo);
     for(int i = 0; i < boneCount; i++)
     {
-        strcpy(bones[i].name, i % 4 == 0 ? "hand_l" : i % 4 == 1 ? "upperarm_r" : i % 4 == 2 ? "chest" : "thigh_r");
+        ZA_STRCPY(bones[i].name, i % 4 == 0 ? "hand_l" : i % 4 == 1 ? "upperarm_r" : i % 4 == 2 ? "chest" : "thigh_r");
     }
     float parts[4], expected[4];
     require(bodyParts(&fixture, parts) && makeBodyParts(&fixture, expected) &&
@@ -627,7 +628,7 @@ void test_f()
     float right[2], rightExpected[2];
     rightBones(&fixture, right); makeRightBones(&fixture, rightExpected);
     require(!ZA_MEMCMP(right, rightExpected, sizeof(right)), "right-side masks");
-    strcpy(bones[0].name, "thigh_r"); changed(&fixture);
+    ZA_STRCPY(bones[0].name, "thigh_r"); changed(&fixture);
     rightBones(&fixture, right); makeRightBones(&fixture, rightExpected);
     require(!ZA_MEMCMP(right, rightExpected, sizeof(right)), "reload invalidates right mask");
     require(boneIndex(&fixture, "hand_l") == 4 && bodyParts(&fixture, parts) &&

@@ -94,7 +94,6 @@
 #include "vr_api_runtime.h"
 #include "vr_api_fs.h"
 
-#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 

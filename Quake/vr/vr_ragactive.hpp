@@ -38,11 +38,11 @@
 
 #pragma once
 
-#include <stdint.h>
 #include "q_defs.h"
 #include "gl_model.h"
 #include "vr_ragdoll.hpp"
 
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Container/Array.hpp"
 
 #include <box3d/box3d.h>
@@ -60,7 +60,7 @@ namespace qvr::ragactive
 {
 
 // The body channels a strength is set for (by the bone's name: thigh/shin/foot, pelvis/chest/tail, arm/hand, head/jaw).
-enum class Channel : uint8_t
+enum class Channel : za::U8
 {
     Legs,
     Torso,
@@ -71,7 +71,7 @@ inline constexpr int channelCount = 4;
 [[nodiscard]] Channel channelOf(const ragdoll::Bone& bone);
 
 // The limbs a Reach moves (each found by its bones' names: upperarm/forearm, arm/hand, thigh/shin; _l and _r).
-enum class Limb : uint8_t
+enum class Limb : za::U8
 {
     ArmL,
     ArmR,
@@ -86,8 +86,8 @@ struct Parts
     const ragdoll::Rig* rig{nullptr};
     const b3BodyId* body{nullptr}; // [count]: each bone's part (a cut one's: the part it was cut from)
     int count{0};
-    uint32_t cut{0};                     // the bones cut off (bits)
-    uint32_t loose{0};                   // the bones whose joint is set loose (a snapped neck's): never driven (bits)
+    za::U32 cut{0};                     // the bones cut off (bits)
+    za::U32 loose{0};                   // the bones whose joint is set loose (a snapped neck's): never driven (bits)
     float k{1.f};                        // rest units -> metres (its scale over the world's units a metre)
     float m2u{1.f};                      // the world's units a metre
     glm::quat turn{1.f, 0.f, 0.f, 0.f}; // its model space -> the world (its yaw when it was made)
@@ -134,9 +134,9 @@ struct Reach
 struct Dismember
 {
     bool on{false};
-    uint32_t lost{0};   // the limbs lost (bits of Limb)
+    za::U32 lost{0};   // the limbs lost (bits of Limb)
     int liveFrame{-1};  // the frame he stood in, killed by the cut (his ragdoll made then): the balance beat's pose
-    uint32_t seed{0};
+    za::U32 seed{0};
     // The stump a hand holds: the part it is on, its end there (rest units) and outward; the hand (Limb) and when.
     int stumpPart{-1};
     glm::vec3 stumpAt{0.f}, stumpOut{0.f};
@@ -200,7 +200,7 @@ struct Pin
 //   drops on its timer, its load or a hit.
 // - Curl: tumbling with nothing to catch: the arms in to the chest, the knees up.
 // A loose prop (a crate) is braced against, never held.
-enum class Grip : uint8_t
+enum class Grip : za::U8
 {
     None,
     Catch, // reaching for a surface he falls onto, then pushing off it (giving)
@@ -247,8 +247,8 @@ struct Env
 {
     bool started{false}; // looked at once (its first drive)
     bool on{false};     // this death senses (vr_ragdoll_active_env, not a collapse)
-    uint32_t seed{0};
-    uint8_t reached{0}; // the limbs whose reach it set the last frame (bits: Limb)
+    za::U32 seed{0};
+    za::U8 reached{0}; // the limbs whose reach it set the last frame (bits: Limb)
     int frame{0};       // frames since it began (the probes run every few)
     za::Array<EnvHand, 2> hand{};
     float baseAt{1.f};  // the State's base when it began: a blast since (weaken) lets go
@@ -276,7 +276,7 @@ struct Env
 // chance) pulls itself up: its pelvis pinned and carried up under the lip, over it and in onto the top (its muscles
 // holding its weight, its arms giving), its hands holding until it goes in, its legs reaching up; else it drops after its
 // hang as a death's. Lying on the top it is a knockdown again (its get-up later, as any).
-enum class ClimbPhase : uint8_t
+enum class ClimbPhase : za::U8
 {
     Hang, // holding on (pulled up from pullFrom, if it pulls)
     Pull, // its pelvis carried up under the lip (its chest over the top)
@@ -362,7 +362,7 @@ struct Death
 // Liquids (vr_ragdoll_active_liquids; vr_ragactive.cpp, "Liquids"; archive/ROUND22.md, "Active ragdolls: liquids"): a dying
 // body in water (dying in it, drowned, or falling in within liquidWindow of its death) paddles and kicks, its head kept
 // up, weakening as it drowns; in lava or slime it flails, short and violent; then limp. Once per death.
-enum class Liquid : uint8_t
+enum class Liquid : za::U8
 {
     None,
     Water,
@@ -376,7 +376,7 @@ struct Swim
     double from{-1.0};           // when it began (-1: not yet; it never begins twice)
     float length{0.f};           // s: its strokes last
     double outSince{-1.0};       // out of every liquid since (it stops after half a second)
-    uint32_t seed{0};
+    za::U32 seed{0};
     float phase{0.f};            // rad: the strokes' (advanced slower as it weakens)
     float headLift{0.f};         // N: the last frame's lift on the head (the traces)
     // A living knockdown's (beginLivingSwim): it keeps its strength and its head up, and paddles towards `goal` (world,
@@ -392,7 +392,7 @@ struct Swim
 };
 
 // A living monster's stagger from a shove (beginStagger; vr_ragactive.cpp, "Staggers"), how it ends.
-enum class Outcome : uint8_t
+enum class Outcome : za::U8
 {
     Going,     // still staggering
     Recovered, // back on its feet: ready to be the animated monster again (vr_box3d.cpp hands it back)
@@ -529,7 +529,7 @@ struct Aim
     glm::vec3 look{0.f};
     float bodyWeight{0.f};
     float torsoWeight{0.f}; // (its torso's: less on its front, none face down)
-    uint32_t bodyBones{0u}, neckBones{0u};
+    za::U32 bodyBones{0u}, neckBones{0u};
     bool viaGoals{false}; // (raggoals: this frame the aim is carried out as goals, vr_raggoals 1; its own drives idle)
 };
 
@@ -539,7 +539,7 @@ struct Aim
 // minimum-jerk path from where the effector was when the goal took its bones to the (moving) target by its deadline,
 // solved into joint targets (the torso shared over the spine, the arm's reach and wrist, the neck and head), driven by
 // the joints' springs and motors at the goal's strength, with the weight below each joint carried (gravity share).
-enum class Effector : uint8_t
+enum class Effector : za::U8
 {
     Torso, // its chest's bend and twist from its pelvis towards `look` (at most `angle`)
     Gun,   // a hand at `pos` (world) and the gun's line in it (`local`, the hand's axes) at `look`
@@ -552,8 +552,8 @@ struct Goal
 {
     bool on{false};
     Effector what{Effector::Gun};
-    uint8_t key{0};         // two goals on one effector with different keys coexist (priority decides who drives)
-    uint8_t priority{0};    // lower first: it takes its bones before the others
+    za::U8 key{0};         // two goals on one effector with different keys coexist (priority decides who drives)
+    za::U8 priority{0};    // lower first: it takes its bones before the others
     bool continuous{true};  // its target follows each refresh; false: frozen when it starts
     int arm{-1};            // Gun, Hand: the limb (0 left arm, 1 right arm)
     glm::vec3 pos{0.f};     // world, metres (Gun, Hand)
@@ -575,7 +575,7 @@ struct Goal
     glm::vec2 startBT{0.f};
     float weight{0.f}; // its ease this frame (in, then out once past `until`)
     float path{0.f};   // its path's progress this frame (0..1, min-jerk)
-    uint32_t bones{0u}; // the bones it drives this frame
+    za::U32 bones{0u}; // the bones it drives this frame
     // Its report (goalReport): its error now to its target (m: Hand; rad: the rest; -1 not yet), to its path's point,
     // the best, when it got within tolerance (-1 not), blocked (past its time, outside tolerance, no better lately).
     float err{-1.f}, pathErr{-1.f}, best{1e30f};
@@ -585,19 +585,19 @@ struct Goal
 struct Goals
 {
     za::Array<Goal, goalMost> g{};
-    uint32_t owned{0u}; // the bones the goals drive this frame
+    za::U32 owned{0u}; // the bones the goals drive this frame
     za::Array<float, ragdoll::maxBones> k{}, drive{};       // their strength and drive this frame (driveJoints)
     za::Array<glm::quat, ragdoll::maxBones> last{};        // each owned joint's target last frame (the motor's feed-forward)
     za::Array<glm::vec3, ragdoll::maxBones> ff{};          // ... its speed, smoothed (rad/s, the parent's axes)
-    uint32_t lastValid{0u};
+    za::U32 lastValid{0u};
     // (aimMeasure's: each joint's turning speed last frame (world, rad/s), and which have one.)
     za::Array<glm::vec3, ragdoll::maxBones> lastSpin{};
-    uint32_t measured{0u};
+    za::U32 measured{0u};
 };
 struct State;
 // Set or refresh a goal (by effector and key): its target and parameters; it lasts `hold` s past now.
 void setGoal(State& s, const Goal& g, double now, float hold);
-[[nodiscard]] const Goal* goalOf(const State& s, Effector what, uint8_t key = 0);
+[[nodiscard]] const Goal* goalOf(const State& s, Effector what, za::U8 key = 0);
 void goalsStats_f(); // vr_raggoals_stats [reset]
 void goalsCheck_f(); // vr_raggoals_check (test 239)
 
@@ -606,7 +606,7 @@ void goalsCheck_f(); // vr_raggoals_check (test 239)
 // layer of behaviours, each giving its limbs' reaches, its torso's and head's bends and their strengths, blended by
 // weights from what holds it and where it is (sensed each frame), smoothed, with each enemy's own rhythm, effort,
 // bursts and fatigue.
-enum class Behaviour : uint8_t
+enum class Behaviour : za::U8
 {
     Swat,   // held by the torso or a shoulder: an arm swings at the player's head or the holding hand, the other reaches
     Pry,    // a hold its free hands can reach (its head, an arm, its collar): they go to the holding hand and tug at it
@@ -644,7 +644,7 @@ struct Struggle
 {
     bool on{false};
     double from{0.0};   // when it began
-    uint32_t seed{0};
+    za::U32 seed{0};
     // Its own rhythm (seeded: vr_struggle_variation): its rate's factor, each limb's phase (rad), its favourite arm.
     float rate{1.f};
     za::Array<float, limbCount> phase{};
@@ -654,7 +654,7 @@ struct Struggle
     // Effort (0..1.4): its ramp in, its bursts, its fatigue (0..1, building while it struggles), a flinch from a hit.
     float effort{0.f}, fatigue{0.f};
     double burstFrom{-1.0}, burstUntil{-1.0}, nextBurst{0.0};
-    uint32_t bursts{0};
+    za::U32 bursts{0};
     bool struck{false};
     double hitAt{-1e9};
     double endedAt{-1.0}; // its last struggle's end (a new one carries its fatigue on, recovering meanwhile)
@@ -690,7 +690,7 @@ struct Struggle
     za::Array<glm::vec3, 2> handWasSlow{};
     za::Array<bool, 2> handWasSlowSet{};
     float handPathSlow{0.f};
-    uint32_t measured{0};
+    za::U32 measured{0};
     // Its class's arm drive (StruggleInput::arms; the drive's arm springs times this, their cap too).
     float arms{1.f};
     // Looking at the holder (vr_struggle_look; vr_ragstruggle.cpp, lookAtHolder): the look's weight now (0..1, eased),
@@ -700,7 +700,7 @@ struct Struggle
     float lookWeight{0.f}, lookYaw{0.f}, lookPitch{0.f}, lookSide{1.f};
     glm::vec2 saccade{0.f};
     float nextSaccade{0.f};
-    uint32_t saccades{0};
+    za::U32 saccades{0};
     // Its voice (vr_struggle_voice; vr_box3d_struggle.cpp): the next cry, how many so far, the last sample's index.
     double nextVoice{0.0}, voicedAt{-1e9};
     int voices{0};
@@ -712,7 +712,7 @@ struct Struggle
 // the env's hands in a death; a struggle standing in for a lifted one's flail); the mode says which of them may run.
 // Set where a machine begins or ends (setMode). Limp: not driven, or driven with nothing leading (lying after its fall).
 // Swimming: in a liquid, or lifted off its feet (Liquid::Air: its flail, or its struggle in place of the flail).
-enum class Mode : uint8_t
+enum class Mode : za::U8
 {
     Limp,
     Struggle,
@@ -740,12 +740,12 @@ struct State
     za::Array<float, ragdoll::maxBones> cap{};             // N m: its motor's most at strength 1
     float friction{0.f}, limpHertz{0.f};                   // the limp joint's (Joint Friction, Joint Stiffness)
     float totalMass{0.f};
-    za::Array<za::Array<int8_t, 2>, limbCount> chain{};   // each limb's upper and lower bone (-1: none)
+    za::Array<za::Array<za::I8, 2>, limbCount> chain{};   // each limb's upper and lower bone (-1: none)
     Clip clip;
     float base{1.f};
     za::Array<Fade, channelCount> fade{};
     za::Array<float, ragdoll::maxBones> partScale{};
-    uint32_t yield{0u}; // bones the concussed stirring moves (vr_box3d_ragdoll.cpp stirFrame): limp to the drive meanwhile
+    za::U32 yield{0u}; // bones the concussed stirring moves (vr_box3d_ragdoll.cpp stirFrame): limp to the drive meanwhile
     za::Array<Reach, limbCount> reach{};
     Dismember dismember;
     Pin pin;
@@ -753,7 +753,7 @@ struct State
     // weight), over time.
     Fade support{0.f, 0.f, 0.f, 0.f};
     // Parts slack until then (with their limbs, as held: a throw's hands just let go).
-    uint32_t slack{0};
+    za::U32 slack{0};
     double slackUntil{0.0};
     Death death;
     Swim swim;
@@ -790,7 +790,7 @@ struct Context
     double now{0.0};
     float dt{0.f};
     float gravity{9.8f};
-    uint32_t held{0}; // the parts a hand holds or a throw pins: no strength (with their limb)
+    za::U32 held{0}; // the parts a hand holds or a throw pins: no strength (with their limb)
     // The floor's height (world, metres) below `at` (within `depth` metres), or -1e30 none.
     float (*floorBelow)(const glm::vec3& at, float depth){nullptr};
     // Whether a part lies on the floor (a contact pushing it up); null: by its height over floorBelow alone.
@@ -808,12 +808,12 @@ struct Context
     bool trace{false}; // a `ragtrace` line (driven or not: vr_ragdoll_active_trace)
     // What is round him (vr_ragdoll_active_env): the shapes his probes see (their category bits: the world, movers,
     // props; 0 none) and the world's ledge map (null: no ledges).
-    uint64_t envMask{0};
+    za::U64 envMask{0};
     const ledges::Map* ledges{nullptr};
     bool carried{false}; // its body still carried by a shove's drive (vr_box3d.cpp ShoveDrive): no ledge grabbed yet
     // Others to grab falling (vr_ragdoll_active_grab): the shapes of monsters and ragdolls (category bits; 0 none), and
     // whether entity `num` is one to grab (a monster, standing or a ragdoll; not itself).
-    uint64_t othersMask{0};
+    za::U64 othersMask{0};
     bool (*graspable)(int num){nullptr};
     bool grabSure{false}; // its chance made sure (a test's: vr_ragdoll_act grab)
     // Its struggle in a player's hands (vr_struggle; null: none wanted, a struggle going ends).
@@ -834,7 +834,7 @@ struct DeathInfo
     glm::vec3 walk{0.f};    // m/s: his own motion as he died
     bool wound{false};
     glm::vec3 woundAt{0.f}; // world, metres: where the blow that killed him struck
-    uint32_t seed{0};
+    za::U32 seed{0};
     bool crawler{false};    // his kind crawls (a humanoid)
     // A test's (vr_ragdoll_act, vr_ragtest.cpp), for this death alone: the wound's and the crawl's chances sure
     // (vr_ragdoll_active_wound, _crawl as 1), no pin (vr_ragdoll_active_pin as 0).
@@ -873,7 +873,7 @@ void beginStagger(State& s, const Parts& p, const StaggerInfo& info, double now)
 // legs giving; parts `slack` (with their limbs) for `slackTime` s (a throw's held ones); `curl`: a throw (more tone in
 // the torso: it curls as it goes over). `legsHold` s: its legs keep their tone (straight, as it stood) that long before
 // they give (a leg sweep's: falling backward its knees don't fold under it, its feet stay where they were swept).
-void beginFall(State& s, const Parts& p, const glm::vec3& dir, uint32_t slack, float slackTime, bool curl, double now,
+void beginFall(State& s, const Parts& p, const glm::vec3& dir, za::U32 slack, float slackTime, bool curl, double now,
     float legsHold = 0.f);
 
 // A get-up (the drive begun on a knocked-down monster's ragdoll): its frames `first` to `last` (backwards if first >
@@ -993,7 +993,7 @@ void beginStruggle(State& s, const Parts& p, const Context& c);
 bool struggleFrame(State& s, const Parts& p, const Context& c, float t);
 // The parts its holds leave slack while it struggles: the held part and what hangs from it (a torso part alone), and
 // the joints above it in its limb at vr_struggle_held_share (`partly`).
-[[nodiscard]] uint32_t struggleSlack(const ragdoll::Rig& rig, int count, uint32_t held, uint32_t& partly);
+[[nodiscard]] za::U32 struggleSlack(const ragdoll::Rig& rig, int count, za::U32 held, za::U32& partly);
 // The struggle's cost: milliseconds over the frames since the last call, and how many struggles.
 void struggleCostSince(double& ms, int& frames, int& count);
 // Each drive frame (before its joints are set): its shoulders' cones widened while it struggles (vr_struggle_arm_reach),

@@ -84,7 +84,6 @@
 #include <glm/matrix.hpp>
 #include <glm/trigonometric.hpp>
 #include <glm/gtc/quaternion.hpp>
-#include <math.h>
 #include "q_limits.h"
 #include "common.h"
 #include "cmd.h"
@@ -1200,7 +1199,7 @@ void tiltNeedFor(const hands::State& s, int h, const glm::mat3& view, const glm:
     }
     // The muzzle's height over its distance is to be `k`: (m.z + u * up) = k * (m.x + u * fwd), the world's up being `fwd`
     // along the view's forward and `up` along its up.
-    const float k = (2.f * share - 1.f) * tanf(glm::radians(r_refdef.fov_y) * 0.5f);
+    const float k = (2.f * share - 1.f) * ZA_MATH_TANF(glm::radians(r_refdef.fov_y) * 0.5f);
     const float fwd = view[0].z, up = view[2].z;
     const float per = up - k * fwd;
     if(per <= 0.1f)

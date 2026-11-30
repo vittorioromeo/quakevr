@@ -32,6 +32,8 @@ Tests:
     campfollow (mpcampaign) a joining client plays the server's campaign (QVR_SVC_CAMPAIGN): rogue's client on a Quake
              start, Quake's on a Scourge of Armagon start (in place), Quoth's (left, switched, joined again), its own
              campaign back after each leave; a client lacking the campaign's data refused with what is missing.
+    mapcheck (mapcheck) a joining client compares the server's map files (QVR_SVC_MAPCHECK): a CRLF companion file the
+             same hash, joined; another companion file warned, joined; a modified .bsp refused (vr_mp_mapcheck 0: joined).
     avatar  B has A's avatar (QVR_SVC_AVATAR): head and drawn hands within 2 units of the server's, the main hand's
              angles within 3 degrees, his weapon; none of himself; A closes his off hand: its finger curls at B within a
              step of the server's, closed; B draws A's jointed hands (and his weapon's model) where A drew them; the
@@ -183,7 +185,7 @@ Tests:
     overflow_coop  (mpoverflow, not in the suite) coop e1m1 -> e1m3 with B's link up silent 8 s from the
              changelevel (a Quest's slow load): the host's backlog for him and his reliable bytes by kind.
     suite    coop, coop with B at 150 ms each way and 2% loss, bandwidth, armed, retransmit, version, avatar, avatarcal, body, prefs, grab, guard,
-             teleport, held, ground, campaign, campaign_listen, campfollow, flow, rejoin, rejoin_keep, download, pickup, forcegrab, melee, moves, climb,
+             teleport, held, ground, campaign, campaign_listen, campfollow, mapcheck, flow, rejoin, rejoin_keep, download, pickup, forcegrab, melee, moves, climb,
              rules, cosmetics, flatbody, loss, predict, predictclimb, lagcomp, cmdguard, disarm, voice, voice with B 50 ms (30 ms
              jitter, 5% loss) away, dm, lockstep, lockstep_throw, nat (B23: room codes through simulated routers).
              The network layer's review checks (2026-11-18): emptyflood, spoof, backoff, lookup, roomnonce.
@@ -899,6 +901,85 @@ def campfollow(s):
     s.check("4. C, lacking Quoth, is refused with what is missing", True, why.strip())
     s.check("4. C never joined the map and hit no Host_Error",
             c.find(r"mp_event: .*joined map=", since) is None and c.find(r"Host_Error", since) is None, "")
+
+
+def mapcheck(s):
+    """(mapcheck) A joining client compares the server's map files with its own (QVR_SVC_MAPCHECK, vr_mapcheck.cpp): a
+    dedicated coop server on e1m1 with a permanent entities file (its own vr_toolgun_permanent_dir):
+    1. A, the same file with CRLF line endings and trailing spaces: the same hashes (vr_mapcheck), joins, told so;
+    2. B, another companion file: joins, warned (both hashes; the server's entities are the ones played);
+    3. C, a modified copy of the .bsp (vr_mp_test_mapcheck_alter 1): refused with both hashes, no Host_Error;
+    4. C again with vr_mp_mapcheck 0: joins, warned."""
+    root = os.path.join(s.base, "quakevr")
+    lf = '// next 2\n{\n"_permanent" "1"\n"classname" "info_notnull"\n"origin" "480 -352 88"\n}\n'
+
+    def put(folder, text, newline):
+        d = os.path.join(root, folder, "id1")
+        os.makedirs(d, exist_ok=True)
+        with open(os.path.join(d, "e1m1.ent"), "w", encoding="ascii", newline=newline) as f:
+            f.write(text)
+
+    put("mapcheck_test/srv", lf, "\n")
+    put("mapcheck_test/crlf", lf.replace("\n", " \t\n"), "\r\n")
+    put("mapcheck_test/other", lf.replace("480", "500"), "\n")
+
+    def hashes(g):
+        since = g.mark()
+        g.cmd("vr_mapcheck e1m1")
+        _, line = g.wait(r"vr_mapcheck: e1m1 map \w+ permanent \w+", 30, since, "%s's vr_mapcheck" % g.name)
+        m = re.search(r"map (\w+) permanent (\w+)", line)
+        return m.group(1), m.group(2), line.strip()
+
+    srv = s.server(dedicated=True, extra=["+vr_toolgun_permanent_dir", "mapcheck_test/srv"])
+    srv.start()
+    srv.cmd("coop 1; deathmatch 0; skill 1; map e1m1; vr_mp_status")
+    srv.wait(r"mp_server: map=e1m1", 120, what="the server on e1m1")
+    smap, sent, sline = hashes(srv)
+
+    # 1. the same files, the companion's line endings and trailing whitespace another checkout's
+    a = s.client("A", extra=["+vr_toolgun_permanent_dir", "mapcheck_test/crlf"]).start()
+    amap, aent, aline = hashes(a)
+    s.check("1. a CRLF companion file with trailing whitespace hashes as the server's LF one (and the same .bsp)",
+            smap == amap and sent == aent and sent != "none" and smap != "none", "server: %s; A: %s" % (sline, aline))
+    since = a.mark()
+    a.cmd(s.connect_cmd(a))
+    _, said = a.wait(r"mapcheck: e1m1 is the server's", 120, since, "A's map check")
+    a.wait(r"mp_event: .*joined map=e1m1", 120, since, "A joined e1m1")
+    s.check("1. A joins, told his map files are the server's", a.find(r"mapcheck: .*differs", since) is None,
+            said.strip())
+
+    # 2. another companion file: a warning only (the server spawns its own and sends them as entities)
+    b = s.client("B", extra=["+vr_toolgun_permanent_dir", "mapcheck_test/other"]).start()
+    since = b.mark()
+    b.cmd(s.connect_cmd(b))
+    _, warned = b.wait(r"mapcheck: e1m1's permanent entities file differs from the server's \(yours \w+, the server's \w+\)",
+                       120, since, "B's companion warning")
+    b.wait(r"mp_event: .*joined map=e1m1", 120, since, "B joined e1m1")
+    m = re.search(r"yours (\w+), the server's (\w+)", warned)
+    s.check("2. B, another permanent entities file, joins warned, both hashes named",
+            m is not None and m.group(2) == sent and m.group(1) != sent, warned.strip())
+
+    # 3. a modified .bsp: refused, told why
+    c = s.client("C", extra=["+vr_toolgun_permanent_dir", "mapcheck_test/srv", "+vr_mp_test_mapcheck_alter", "1"]).start()
+    since = c.mark()
+    c.cmd(s.connect_cmd(c))
+    _, why = c.wait(r"mapcheck: maps/e1m1\.bsp differs from the server's \(yours \w+, the server's \w+\): not joining", 120,
+                    since, "C's refusal")
+    c.cmd("echo mp_mapcheck_refused_done")  # (a definite end of what the refusal printed)
+    c.wait(r"mp_mapcheck_refused_done", 30, since, "C's console after the refusal")
+    m = re.search(r"yours (\w+), the server's (\w+)", why)
+    s.check("3. C, a modified copy of the map, is refused with both hashes",
+            m is not None and m.group(2) == smap and m.group(1) != smap, why.strip())
+    s.check("3. C never joined and hit no Host_Error",
+            c.find(r"mp_event: .*joined map=", since) is None and c.find(r"Host_Error", since) is None, "")
+
+    # 4. the same with vr_mp_mapcheck 0: a warning, joined
+    since = c.mark()
+    c.cmd("vr_mp_mapcheck 0; " + s.connect_cmd(c))
+    _, anyway = c.wait(r"mapcheck: maps/e1m1\.bsp differs from the server's .*: joining anyway", 120, since,
+                       "C's warning")
+    c.wait(r"mp_event: .*joined map=e1m1", 120, since, "C joined e1m1")
+    s.check("4. C with vr_mp_mapcheck 0 joins, warned", True, anyway.strip())
 
 
 RENDEZVOUS = os.path.join(REPO, "Misc", "rendezvous")
@@ -11412,6 +11493,8 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
             grab(s)
         elif test == "mp_campfollow":
             campfollow(s)
+        elif test == "mp_mapcheck":
+            mapcheck(s)
         elif test == "mp_navfollow":
             navfollow(s)
         elif test == "mp_navfollow_listen":
@@ -11614,6 +11697,7 @@ SUITE = [
     ("mp_campaign", ()),
     ("mp_campaign_listen", ()),
     ("mp_campfollow", ()),
+    ("mp_mapcheck", ()),
     ("mp_flow", ()),
     ("mp_rejoin", ()),
     ("mp_rejoin_keep", ()),
@@ -11684,7 +11768,7 @@ def in_profile(name, profile):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("test", choices=["coop", "bandwidth", "armed", "retransmit", "version", "avatar", "avatarcal", "body", "prefs", "grab", "guard", "teleport", "held", "ground", "campaign", "campaign_listen", "campfollow", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "lagcomp", "cmdguard", "disarm", "voice", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "suite", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "beastmp", "beastmp_dedicated", "wristscore", "wpnsync", "wpnsync_flat", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "ropes", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "overflow", "overflow_coop"])
+    ap.add_argument("test", choices=["coop", "bandwidth", "armed", "retransmit", "version", "avatar", "avatarcal", "body", "prefs", "grab", "guard", "teleport", "held", "ground", "campaign", "campaign_listen", "campfollow", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "lagcomp", "cmdguard", "disarm", "voice", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "suite", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "beastmp", "beastmp_dedicated", "wristscore", "wpnsync", "wpnsync_flat", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "ropes", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "overflow", "overflow_coop"])
     tree_base = default_base(REPO)
     ap.add_argument("--base", required=tree_base is None, default=tree_base,
                     help="the game folder (id1, quakevr...; default: this checkout's own, the kit's bases/<checkout>/qbase)")
@@ -11753,7 +11837,7 @@ def main_run(args):
     if args.test == "coop":
         ok = run(args, "mp_coop", args.lag, args.jitter, args.loss)
     elif args.test in ("bandwidth", "wpnsync", "wpnsync_flat", "armed", "retransmit", "version", "avatar", "avatarcal", "body", "prefs", "grab", "guard", "teleport", "held", "ground",
-                       "campaign", "campaign_listen", "campfollow", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "lagcomp", "cmdguard", "disarm", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "beastmp", "beastmp_dedicated", "wristscore", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "ropes", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "overflow", "overflow_coop"):
+                       "campaign", "campaign_listen", "campfollow", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "lagcomp", "cmdguard", "disarm", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "beastmp", "beastmp_dedicated", "wristscore", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "ropes", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "overflow", "overflow_coop"):
         ok = run(args, "mp_" + args.test)
     elif args.test == "voice":
         ok = run(args, "mp_voice", args.lag, args.jitter, args.loss)

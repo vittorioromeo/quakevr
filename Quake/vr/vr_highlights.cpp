@@ -19,6 +19,7 @@
 #include "host.h"
 #include "Zancle/Base/Macros.hpp"
 #include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Base/Strchr.hpp"
 #include "vr_files.hpp"
 
 #include "Zancle/Algorithm/StableSort.hpp"
@@ -294,7 +295,7 @@ void timecode(char* out, za::SizeT size, double seconds, int fps)
     for(const char* c = text; *c; ++c)
     {
         const bool keep = (*c >= 'a' && *c <= 'z') || (*c >= 'A' && *c <= 'Z') || (*c >= '0' && *c <= '9') ||
-                          strchr(" _-.+:()x", *c) != nullptr;
+                          ZA_STRCHR(" _-.+:()x", *c) != nullptr;
         out += keep ? *c : ' ';
     }
     return out;

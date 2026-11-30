@@ -1,5 +1,3 @@
-#include <stdint.h>
-#include <string.h>
 #include "q_types.h"
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
@@ -21,6 +19,7 @@
 #include "Zancle/Algorithm/Erase.hpp"
 #include "Zancle/Algorithm/Rotate.hpp"
 #include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Base/Strcpy.hpp"
 #include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/Vocabulary/FunctionRef.hpp"
 #include "vr_engine_server.hpp"
@@ -208,7 +207,7 @@ edict_t* spawnClass(const char* classname, const glm::vec3& origin, const glm::v
     const auto engineString = [](const char* text) {
         char* copy = nullptr;
         const int str = PR_AllocString(static_cast<int>(ZA_STRLEN(text)) + 1, &copy);
-        strcpy(copy, text);
+        ZA_STRCPY(copy, text);
         return str;
     };
     edict_t* e = ED_Alloc();
@@ -572,7 +571,7 @@ int shot(const glm::vec3& start, const glm::vec3& end, const glm::vec3& velocity
     b3QueryFilter filter = b3DefaultQueryFilter();
     filter.maskBits = catProp;
     b3World_CastRay(world->id, world->toM(start), world->toM(delta), filter,
-        [](b3ShapeId shape, b3Pos point, b3Vec3, float fraction, uint64_t, int, int, void* context) -> float {
+        [](b3ShapeId shape, b3Pos point, b3Vec3, float fraction, za::U64, int, int, void* context) -> float {
             const int num = numOf(shape);
             if(num <= 0 || num >= static_cast<int>(world->slots.size()) || world->slots[num].kind != Kind::Prop)
             {
@@ -608,7 +607,7 @@ int sightRay(const glm::vec3& start, const glm::vec3& end, int ignoreA, int igno
     b3QueryFilter filter = b3DefaultQueryFilter();
     filter.maskBits = catSolid;
     b3World_CastRay(world->id, world->toM(start), world->toM(delta), filter,
-        [](b3ShapeId shape, b3Pos, b3Vec3, float fraction, uint64_t, int, int, void* context) -> float {
+        [](b3ShapeId shape, b3Pos, b3Vec3, float fraction, za::U64, int, int, void* context) -> float {
             auto& c = *static_cast<Context*>(context);
             const int num = numOf(shape);
             if(num <= 0 || num >= static_cast<int>(world->slots.size()) || world->slots[num].kind != Kind::Prop ||
@@ -869,7 +868,7 @@ bool castProps(const glm::vec3& from, const glm::vec3& to, int skip, PropHit& hi
     b3QueryFilter filter = b3DefaultQueryFilter();
     filter.maskBits = catProp;
     b3World_CastRay(world->id, world->toM(from), world->toM(delta), filter,
-        [](b3ShapeId shape, b3Pos point, b3Vec3 normal, float fraction, uint64_t, int, int, void* context) -> float {
+        [](b3ShapeId shape, b3Pos point, b3Vec3 normal, float fraction, za::U64, int, int, void* context) -> float {
             auto& cq = *static_cast<Query*>(context);
             const int num = numOf(shape);
             if(num <= 0 || num == cq.skip || num >= static_cast<int>(world->slots.size()) ||
@@ -1023,7 +1022,7 @@ bool ropeCast(const glm::vec3& from, const glm::vec3& to, float radius, int skip
     const b3ShapeProxy proxy{&zero, 1, radius / world->m2u};
     RopeQuery q{skipA, skipB, &hit, false};
     b3World_CastShape(world->id, world->toM(from), &proxy, world->toM(to - from), ropeFilter(),
-        [](b3ShapeId shape, b3Pos, b3Vec3 normal, float fraction, uint64_t, int, int, void* context) -> float {
+        [](b3ShapeId shape, b3Pos, b3Vec3 normal, float fraction, za::U64, int, int, void* context) -> float {
             RopeQuery& rq = *static_cast<RopeQuery*>(context);
             const int num = numOf(shape);
             if(num != 0 && (num == rq.skipA || num == rq.skipB))
@@ -1067,7 +1066,7 @@ bool castAt(int num, const glm::vec3& from, const glm::vec3& to, float radius, f
     const b3Vec3 zero = b3Vec3_zero;
     const b3ShapeProxy proxy{&zero, 1, za::max(radius, 0.01f) / world->m2u};
     b3World_CastShape(world->id, world->toM(from), &proxy, world->toM(to - from), ropeFilter(),
-        [](b3ShapeId shape, b3Pos, b3Vec3, float f, uint64_t, int, int, void* context) -> float {
+        [](b3ShapeId shape, b3Pos, b3Vec3, float f, za::U64, int, int, void* context) -> float {
             Query& cq = *static_cast<Query*>(context);
             if(numOf(shape) != cq.num)
             {

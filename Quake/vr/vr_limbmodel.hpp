@@ -10,8 +10,8 @@
 #pragma once
 
 #include "q_types.h"
-#include <stdint.h>
 #include "q_defs.h"
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
 
 namespace qvr::limbmodel
@@ -21,14 +21,14 @@ inline constexpr const char* suffix = "#limb";
 
 // "<base>#limb<bone>" into `out` ("<base>#limb<bone>m<bones>" when `bones`, bits, is not all a cut at <bone> takes: a
 // limb whose own end was cut off before, the hand gone from the forearm); false if it doesn't fit.
-bool name(const char* base, int bone, uint32_t bones, char* out, za::SizeT size);
+bool name(const char* base, int bone, za::U32 bones, char* out, za::SizeT size);
 
 // The same name kept for good (a QC string, a precache's): the same pointer for the same name.
-[[nodiscard]] const char* keptName(const char* base, int bone, uint32_t bones);
+[[nodiscard]] const char* keptName(const char* base, int bone, za::U32 bones);
 
 // Whether "<base>#limb<bone>" (of `bones`, 0 all) can be made: `base` has a ragdoll rig (loaded now if need be) and
 // `bone` is a limb joint of it (ragdoll::limbJoint) with vertices of its own. Cheap after the first call (the rig is kept).
-[[nodiscard]] bool available(const char* base, int bone, uint32_t bones = 0);
+[[nodiscard]] bool available(const char* base, int bone, za::U32 bones = 0);
 
 // Mod_LoadModel (VR_DerivedModelFile): the .mdl file of a limb model named so (allocated with VR_HeapMalloc), or null
 // if `name` isn't one or it can't be made.

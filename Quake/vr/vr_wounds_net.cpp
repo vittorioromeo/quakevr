@@ -29,7 +29,6 @@
 #include "Zancle/Base/PtrDiffT.hpp"
 
 
-#include <string.h>
 
 extern "C" qboolean Image_WritePNG(const char* name, byte* data, int width, int height, int bpp, qboolean upsidedown); // image.c
 namespace qvr::wounds

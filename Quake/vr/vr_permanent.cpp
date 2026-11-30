@@ -2,7 +2,6 @@
 // toolgun's spawns kept in a companion file for the map, spawned with it at every load; a save's own copies kept.
 
 #include "vr_permanent.hpp"
-#include <string.h>
 #include <stdio.h>
 
 #include "q_stdinc.h"
@@ -43,6 +42,10 @@
 
 #include "Zancle/Algorithm/Erase.hpp"
 #include "Zancle/Base/Strcmp.hpp"
+#include "Zancle/Base/Strcpy.hpp"
+#include "Zancle/Base/Strlen.hpp"
+#include "Zancle/Base/Strrchr.hpp"
+#include "Zancle/Base/Strstr.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Asin.hpp"
 #include "Zancle/Math/Atan2.hpp"
@@ -165,7 +168,16 @@ mem::Reset serverWorldReset{"permanent", mem::ResetEvent::ServerWorld, mem::Rese
 [[nodiscard]] const char* folder()
 {
     const char* dir = vr_toolgun_permanent_dir.string;
-    return dir && dir[0] && !strstr(dir, "..") ? dir : "permanent";
+    return dir && dir[0] && !ZA_STRSTR(dir, "..") ? dir : "permanent";
+}
+
+// The game folder a map's .bsp comes from (id1 when none is told).
+void gameOf(const char* map, char* out, za::SizeT size)
+{
+    if(!VR_MapGameFolder(va("maps/%s.bsp", map), out, size) || !out[0])
+    {
+        q_strlcpy(out, "id1", size);
+    }
 }
 
 // The map's game folder and the file's path (false: no map).
@@ -176,13 +188,8 @@ bool locate(MapState& m)
         return false;
     }
     q_strlcpy(m.map, sv.name, sizeof(m.map));
-    if(!VR_MapGameFolder(va("maps/%s.bsp", sv.name), m.game, sizeof(m.game)) || !m.game[0])
-    {
-        q_strlcpy(m.game, "id1", sizeof(m.game));
-    }
-    char root[MAX_OSPATH];
-    VR_QuakeVRGameDir(root, sizeof(root));
-    q_snprintf(m.path, sizeof(m.path), "%s/%s/%s/%s.ent", root, folder(), m.game, m.map);
+    gameOf(m.map, m.game, sizeof(m.game));
+    companionPath(m.map, m.path, sizeof(m.path));
     return true;
 }
 
@@ -205,7 +212,7 @@ void readFile()
         return;
     }
     const char* data = text.cStr();
-    if(const char* n = strstr(data, "// next "))
+    if(const char* n = ZA_STRSTR(data, "// next "))
     {
         state.next = za::max(1, atoi(n + 8));
     }
@@ -272,7 +279,7 @@ void readFile()
     }
     char dir[MAX_OSPATH];
     q_strlcpy(dir, state.path, sizeof(dir));
-    if(char* slash = strrchr(dir, '/'))
+    if(char* slash = ZA_STRRCHR(dir, '/'))
     {
         *slash = '\0';
         files::createDirectories(dir);
@@ -379,8 +386,8 @@ int spawnEntry(const Entry& en)
     if(classname != given) // (an explicit ad_/cu_ variant: its plain name)
     {
         char* copy = nullptr;
-        e->v.classname = PR_AllocString(static_cast<int>(strlen(classname)) + 1, &copy);
-        strcpy(copy, classname);
+        e->v.classname = PR_AllocString(static_cast<int>(ZA_STRLEN(classname)) + 1, &copy);
+        ZA_STRCPY(copy, classname);
     }
     if(!box3d::runLiveSpawn(e, fn))
     {
@@ -1309,11 +1316,11 @@ void readSaveLines(const char* text)
 {
     staged = Staged{};
     staged.valid = true;
-    if(const char* l = text ? strstr(text, "\n// qvrperm ") : nullptr)
+    if(const char* l = text ? ZA_STRSTR(text, "\n// qvrperm ") : nullptr)
     {
         staged.known = za::max(0, atoi(l + 12));
     }
-    for(const char* l = text ? strstr(text, "\n// qvrperme ") : nullptr; l; l = strstr(l + 1, "\n// qvrperme "))
+    for(const char* l = text ? ZA_STRSTR(text, "\n// qvrperme ") : nullptr; l; l = ZA_STRSTR(l + 1, "\n// qvrperme "))
     {
         Live v;
         if(sscanf(l + 1, "// qvrperme %d %d", &v.num, &v.id) == 2 && v.num > 0 && v.id > 0)
@@ -1417,7 +1424,7 @@ void drawFlat()
             canvas = true;
         }
         const char* text = va("permanent %d", id);
-        const float w = static_cast<float>(strlen(text)) * cs;
+        const float w = static_cast<float>(ZA_STRLEN(text)) * cs;
         const float x = x0 + hw + n.x * hw - w * 0.5f, y = y0 + hh - n.y * hh - cs;
         const float black[3]{0.f, 0.f, 0.f};
         Draw_FillEx(x - 2.f, y - 2.f, w + 4.f, cs + 4.f, black, 0.4f);
@@ -1432,6 +1439,15 @@ void registerCommands()
     Cmd_AddCommand("vr_toolgun_permanent_list", list_f);
     Cmd_AddCommand(testName, test_f);
     Cmd_AddCommand(loadTestName, loadTest_f);
+}
+
+void companionPath(const char* map, char* out, int size)
+{
+    char game[MAX_QPATH];
+    gameOf(map, game, sizeof(game));
+    char root[MAX_OSPATH];
+    VR_QuakeVRGameDir(root, sizeof(root));
+    q_snprintf(out, static_cast<za::SizeT>(size), "%s/%s/%s/%s.ent", root, folder(), game, map);
 }
 
 } // namespace qvr::permanent

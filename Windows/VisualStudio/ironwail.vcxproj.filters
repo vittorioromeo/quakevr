@@ -5139,6 +5139,12 @@
     <ClInclude Include="..\..\Quake\vr\vr_main.hpp">
       <Filter>VR</Filter>
     </ClInclude>
+    <ClCompile Include="..\..\Quake\vr\vr_mapcheck.cpp">
+      <Filter>VR</Filter>
+    </ClCompile>
+    <ClInclude Include="..\..\Quake\vr\vr_mapcheck.hpp">
+      <Filter>VR</Filter>
+    </ClInclude>
     <ClCompile Include="..\..\Quake\vr\vr_mapindex.cpp">
       <Filter>VR</Filter>
     </ClCompile>

@@ -10,7 +10,6 @@
 #include <glm/vec3.hpp>
 #include <glm/geometric.hpp>
 #include <glm/trigonometric.hpp>
-#include <math.h>
 #include "q_defs.h"
 #include "q_limits.h"
 #include "q_items.h"
@@ -137,7 +136,7 @@ constexpr OldRecoilName oldRecoilNames[] = {{"fx_recoil", &OldRecoil::on}, {"fx_
 // A step before 74 on an old recoil value: where the config still holds `before`, the slot's old shipped value.
 void takeOldRecoil(int slot, float OldRecoil::*field, float before)
 {
-    if(fabsf(oldRecoil[slot].*field - before) < 1e-4f)
+    if(ZA_MATH_FABSF(oldRecoil[slot].*field - before) < 1e-4f)
     {
         oldRecoil[slot].*field = oldRecoilDefault(slot).*field;
     }
@@ -495,7 +494,7 @@ void takeUninherited()
     for(const OldValue& o : changedIn48)
     {
         cvar_t& var = cvarAt(o.slot, o.key);
-        if(fabsf(var.value - o.value) < 1e-5f)
+        if(ZA_MATH_FABSF(var.value - o.value) < 1e-5f)
         {
             Cvar_SetQuick(&var, var.default_string);
         }
@@ -529,7 +528,7 @@ void takeWidowmakerGrips()
     bool old1 = true;
     for(const OldValue& o : widowmakerGrip1Before50)
     {
-        old1 = old1 && fabsf(cvarAt(o.slot, o.key).value - o.value) < 1e-4f;
+        old1 = old1 && ZA_MATH_FABSF(cvarAt(o.slot, o.key).value - o.value) < 1e-4f;
     }
     if(old1)
     {
@@ -569,7 +568,7 @@ void takeAdMeleeTuning()
     for(const OldValue& o : adMeleeBefore52)
     {
         cvar_t& var = cvarAt(o.slot, o.key);
-        if(fabsf(var.value - o.value) < 1e-4f)
+        if(ZA_MATH_FABSF(var.value - o.value) < 1e-4f)
         {
             Cvar_SetQuick(&var, var.default_string);
             taken++;
@@ -593,7 +592,7 @@ void takeWidowmakerMuzzle()
     bool old = true;
     for(const OldValue& o : widowmakerMuzzleOffsetsBefore51)
     {
-        old = old && fabsf(cvarAt(o.slot, o.key).value - o.value) < 1e-4f;
+        old = old && ZA_MATH_FABSF(cvarAt(o.slot, o.key).value - o.value) < 1e-4f;
     }
     for(const OldValue& o : widowmakerMuzzleOffsetsBefore51)
     {
@@ -629,7 +628,7 @@ void takeAdTuning53()
     for(const OldValue& o : adTuningBefore53)
     {
         cvar_t& var = cvarAt(o.slot, o.key);
-        if(fabsf(var.value - o.value) < 1e-4f)
+        if(ZA_MATH_FABSF(var.value - o.value) < 1e-4f)
         {
             Cvar_SetQuick(&var, var.default_string);
             taken++;
@@ -649,7 +648,7 @@ float migratedFrom = 0.f;
 void takeTracerOwnColour54()
 {
     cvar_t& var = cvarAt(34, Key::TracerOwnColour);
-    if(fabsf(var.value) < 1e-4f)
+    if(ZA_MATH_FABSF(var.value) < 1e-4f)
     {
         Cvar_SetQuick(&var, var.default_string);
     }
@@ -662,7 +661,7 @@ void takeWidowmakerTuning55()
     for(const OldValue& o : old)
     {
         cvar_t& var = cvarAt(o.slot, o.key);
-        if(fabsf(var.value - o.value) < 1e-4f)
+        if(ZA_MATH_FABSF(var.value - o.value) < 1e-4f)
         {
             Cvar_SetQuick(&var, var.default_string);
         }
@@ -675,7 +674,7 @@ void takeShotgunHotspot56()
     for(const OldValue& o : old)
     {
         cvar_t& var = cvarAt(o.slot, o.key);
-        if(fabsf(var.value - o.value) < 1e-4f)
+        if(ZA_MATH_FABSF(var.value - o.value) < 1e-4f)
         {
             Cvar_SetQuick(&var, var.default_string);
         }
@@ -696,7 +695,7 @@ void takeMonsterSwords57()
     for(const OldValue& o : old)
     {
         cvar_t& var = cvarAt(o.slot, o.key);
-        if(fabsf(var.value - o.value) < 1e-4f)
+        if(ZA_MATH_FABSF(var.value - o.value) < 1e-4f)
         {
             Cvar_SetQuick(&var, var.default_string);
             taken++;
@@ -715,7 +714,7 @@ void takeFlailHandle58()
     for(const OldValue& o : old)
     {
         cvar_t& var = cvarAt(o.slot, o.key);
-        if(fabsf(var.value - o.value) < 1e-4f)
+        if(ZA_MATH_FABSF(var.value - o.value) < 1e-4f)
         {
             Cvar_SetQuick(&var, var.default_string);
         }
@@ -740,7 +739,7 @@ void takeBladeShapes59()
     for(const OldValue& o : old)
     {
         cvar_t& var = cvarAt(o.slot, o.key);
-        if(fabsf(var.value - o.value) < 1e-4f)
+        if(ZA_MATH_FABSF(var.value - o.value) < 1e-4f)
         {
             Cvar_SetQuick(&var, var.default_string);
             taken++;
@@ -751,7 +750,7 @@ void takeBladeShapes59()
     bool zero = true;
     for(const Key key : axeBox)
     {
-        zero = zero && fabsf(cvarAt(0, key).value) < 1e-4f;
+        zero = zero && ZA_MATH_FABSF(cvarAt(0, key).value) < 1e-4f;
     }
     if(zero)
     {
@@ -774,7 +773,7 @@ void takeShotgunTip60()
     bool all = true;
     for(const OldValue& o : his)
     {
-        all = all && fabsf(cvarAt(o.slot, o.key).value - o.value) < 1e-4f;
+        all = all && ZA_MATH_FABSF(cvarAt(o.slot, o.key).value - o.value) < 1e-4f;
     }
     if(all)
     {
@@ -805,7 +804,7 @@ void takeNailPistolGrip62()
     for(const OldValue& o : old)
     {
         cvar_t& var = cvarAt(o.slot, o.key);
-        if(fabsf(var.value - o.value) < 1e-4f)
+        if(ZA_MATH_FABSF(var.value - o.value) < 1e-4f)
         {
             Cvar_SetQuick(&var, var.default_string);
             taken++;
@@ -823,7 +822,7 @@ void takeNailPistolHis64()
     for(const OldValue& o : old)
     {
         cvar_t& var = cvarAt(o.slot, o.key);
-        if(fabsf(var.value - o.value) < 1e-4f)
+        if(ZA_MATH_FABSF(var.value - o.value) < 1e-4f)
         {
             Cvar_SetQuick(&var, var.default_string);
             taken++;
@@ -857,14 +856,14 @@ void takeWidowmaker65()
     for(const Key key : {Key::TracerOwnColour, Key::StockPitch})
     {
         cvar_t& var = cvarAt(34, key);
-        if(fabsf(var.value) < 1e-4f)
+        if(ZA_MATH_FABSF(var.value) < 1e-4f)
         {
             Cvar_SetQuick(&var, var.default_string);
             taken++;
         }
     }
     cvar_t& plasma = cvarAt(35, Key::TracerOwnColour);
-    const bool undone = migratedFrom >= 54.f && fabsf(plasma.value - 1.f) < 1e-4f;
+    const bool undone = migratedFrom >= 54.f && ZA_MATH_FABSF(plasma.value - 1.f) < 1e-4f;
     if(undone)
     {
         Cvar_SetQuick(&plasma, plasma.default_string);
@@ -935,13 +934,13 @@ void takeHis69()
     for(const OldValue& o : old)
     {
         cvar_t& var = cvarAt(o.slot, o.key);
-        if(fabsf(var.value - o.value) < 1e-4f)
+        if(ZA_MATH_FABSF(var.value - o.value) < 1e-4f)
         {
             Cvar_SetQuick(&var, var.default_string);
             taken++;
         }
     }
-    const bool cup = fabsf(cvarAt(36, Key::Hotspot1Type).value) < 1e-4f;
+    const bool cup = ZA_MATH_FABSF(cvarAt(36, Key::Hotspot1Type).value) < 1e-4f;
     if(cup)
     {
         for(const Key key : {Key::Hotspot1Type, Key::Hotspot1X, Key::Hotspot1Y, Key::Hotspot1Z, Key::Hotspot1Pitch,
@@ -979,7 +978,7 @@ void takeRevolverBarrel71()
     for(const OldValue& o : old)
     {
         cvar_t& var = cvarAt(o.slot, o.key);
-        if(fabsf(var.value - o.value) < 1e-4f)
+        if(ZA_MATH_FABSF(var.value - o.value) < 1e-4f)
         {
             Cvar_SetQuick(&var, var.default_string);
         }
@@ -1000,7 +999,7 @@ void takeHis72()
     for(const OldValue& o : old)
     {
         cvar_t& var = cvarAt(o.slot, o.key);
-        if(fabsf(var.value - o.value) < 1e-4f)
+        if(ZA_MATH_FABSF(var.value - o.value) < 1e-4f)
         {
             Cvar_SetQuick(&var, var.default_string);
             taken++;
@@ -1009,7 +1008,7 @@ void takeHis72()
     int cups = 0;
     for(const int slot : {37, 38})
     {
-        if(fabsf(cvarAt(slot, Key::Hotspot1Type).value) >= 1e-4f)
+        if(ZA_MATH_FABSF(cvarAt(slot, Key::Hotspot1Type).value) >= 1e-4f)
         {
             continue; // (a hotspot a player set up stays his)
         }
@@ -1036,7 +1035,7 @@ void takeRecoil73()
     int taken = 0;
     for(const int slot : slotsTaken)
     {
-        if(fabsf(oldRecoil[slot].on) >= 1e-4f)
+        if(ZA_MATH_FABSF(oldRecoil[slot].on) >= 1e-4f)
         {
             continue; // (turned on already: the player's)
         }
@@ -1055,7 +1054,7 @@ int setConverted(int slot, Key key, float value)
 {
     cvar_t& var = cvarAt(slot, key);
     const float def = Q_atof(var.default_string);
-    if(fabsf(value - def) <= 1e-5f * za::max(1.f, fabsf(def)))
+    if(ZA_MATH_FABSF(value - def) <= 1e-5f * za::max(1.f, ZA_MATH_FABSF(def)))
     {
         Cvar_SetQuick(&var, var.default_string);
         return 0;
@@ -1080,7 +1079,7 @@ void takeRecoilUnits74()
         // A slot whose recoil was the shipped one of then takes today's defaults (his of 2026-10-30 since then), as a
         // setting left alone does: its keys and Haptic Punch stay as they are.
         const NewRecoil then = convertRecoil(oldRecoilDefault(slot), OldRecoilGlobals{});
-        const auto near = [](float a, float b) { return fabsf(a - b) <= 1e-5f * za::max(1.f, fabsf(b)); };
+        const auto near = [](float a, float b) { return ZA_MATH_FABSF(a - b) <= 1e-5f * za::max(1.f, ZA_MATH_FABSF(b)); };
         if(near(n.kickCm, then.kickCm) && near(n.riseDeg, then.riseDeg) && near(n.returnTime, then.returnTime))
         {
             continue;
@@ -1091,7 +1090,7 @@ void takeRecoilUnits74()
         const float now = recoilFeel(n.kickCm, n.riseDeg);
         cvar_t& punch = cvarAt(slot, Key::HapticPunch);
         const float full = 0.85f * za::max(punch.value, 0.f);
-        if(before > 0.f && now > 0.f && fabsf(now - before) > 1e-4f * before && full * za::sqrt(za::min(before, now)) < 1.f)
+        if(before > 0.f && now > 0.f && ZA_MATH_FABSF(now - before) > 1e-4f * before && full * za::sqrt(za::min(before, now)) < 1.f)
         {
             punched += setConverted(slot, Key::HapticPunch, punch.value * za::sqrt(before / now));
         }
@@ -1124,7 +1123,7 @@ void takeGlHousing76()
     for(const OldValue& o : old)
     {
         cvar_t& var = cvarAt(o.slot, o.key);
-        if(fabsf(var.value - o.value) < 1e-3f)
+        if(ZA_MATH_FABSF(var.value - o.value) < 1e-3f)
         {
             Cvar_SetQuick(&var, var.default_string);
         }
@@ -1136,7 +1135,7 @@ void takeGlHousing76()
 void takeMultiRocketHousing77()
 {
     cvar_t& var = cvarAt(14, Key::WpnTextPitch);
-    if(fabsf(var.value - 28.f) < 1e-3f)
+    if(ZA_MATH_FABSF(var.value - 28.f) < 1e-3f)
     {
         Cvar_SetQuick(&var, var.default_string);
     }
@@ -1152,7 +1151,7 @@ void takeLavaSngHousing78()
     for(const OldValue& o : old)
     {
         cvar_t& var = cvarAt(o.slot, o.key);
-        if(fabsf(var.value - o.value) < 1e-3f)
+        if(ZA_MATH_FABSF(var.value - o.value) < 1e-3f)
         {
             Cvar_SetQuick(&var, var.default_string);
         }
@@ -1172,7 +1171,7 @@ void takeLavaSngHousing78()
         {
             return ea == a && eb == b && !ZA_STRCMP(a, b);
         }
-        if(fabsf(fa - fb) >= 1e-3f)
+        if(ZA_MATH_FABSF(fa - fb) >= 1e-3f)
         {
             return false;
         }
@@ -1367,7 +1366,7 @@ void takeNailPistolLava82()
     for(const Key key : {Key::WpnButtonMode, Key::WpnButtonRoll})
     {
         cvar_t& var = cvarAt(36, key);
-        if(fabsf(var.value) < 1e-4f)
+        if(ZA_MATH_FABSF(var.value) < 1e-4f)
         {
             Cvar_SetQuick(&var, var.default_string);
             taken++;

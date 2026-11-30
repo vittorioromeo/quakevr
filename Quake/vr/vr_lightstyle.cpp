@@ -14,7 +14,9 @@
 #include "vr_main.hpp"
 #include "vr_api_render.h"
 
-#include <math.h>
+#include "Zancle/Math/Fabs.hpp"
+#include "Zancle/Math/Floor.hpp"
+
 
 namespace qvr::lightstyle
 {
@@ -79,7 +81,7 @@ void rate_f()
     probe.on = probe.seconds > 0.0;
     probe.t0 = probe.tLast = cl.time;
     probe.r0 = realtime;
-    probe.lastStep = static_cast<int>(floor(cl.time * 10.0));
+    probe.lastStep = static_cast<int>(ZA_MATH_FLOOR(cl.time * 10.0));
     Con_Printf("vr_lightstyle_rate: %.1f s of client time, vr_lightstyle_comfort %g (%s)\n", probe.seconds,
         vr_lightstyle_comfort.value, vrActive() ? "in VR: applied" : "not in VR: as authored");
 }
@@ -124,7 +126,7 @@ extern "C" void VR_LightstyleFrame(void)
     }
     probe.frames++;
     probe.tLast = cl.time;
-    const int step = static_cast<int>(floor(cl.time * 10.0));
+    const int step = static_cast<int>(ZA_MATH_FLOOR(cl.time * 10.0));
     probe.steps += step != probe.lastStep ? 1 : 0;
     probe.lastStep = step;
     for(int j = 0; j < MAX_LIGHTSTYLES; j++)
@@ -137,7 +139,7 @@ extern "C" void VR_LightstyleFrame(void)
         const float v = r_lightbuffer.lightstyles[j] * (256.f / 22.f);
         if(t.last >= 0.f)
         {
-            const float d = fabsf(v - t.last);
+            const float d = ZA_MATH_FABSF(v - t.last);
             t.changes += d > 1e-4f ? 1 : 0;
             t.travel += d;
             t.maxJump = d > t.maxJump ? d : t.maxJump;

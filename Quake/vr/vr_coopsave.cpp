@@ -19,6 +19,7 @@
 #include "vr_api_client.h"
 #include "cvars/vr_cvars_mp.hpp"
 #include "Zancle/Base/InitializerList.hpp"
+#include "Zancle/Base/Strcspn.hpp"
 #include "q_limits.h"
 #include "strl_fn.h"
 #include "common.h"
@@ -37,7 +38,6 @@
 
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 
 namespace
 {
@@ -241,7 +241,7 @@ extern "C" int VR_ReadCoopLines(const char* text, const char* relname)
         {
             end++;
         }
-        const za::SizeT n = strcspn(end, "\r\n");
+        const za::SizeT n = ZA_STRCSPN(end, "\r\n");
         q_strlcpy(s.name, end, za::min(n + 1, sizeof(s.name)));
         s.in = true;
     }

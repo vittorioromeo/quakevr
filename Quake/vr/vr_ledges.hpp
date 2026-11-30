@@ -3,7 +3,6 @@
 
 #pragma once
 
-#include <stdint.h>
 #include <glm/vec3.hpp>
 #include "q_defs.h"
 #include "gl_model.h"
@@ -87,9 +86,9 @@ public:
 
 private:
     static constexpr float cellSize = 64.f;
-    za::Vector<za::Pair<uint64_t, int>> cells; // (cell, edge), sorted
-    mutable za::Vector<uint32_t> seen;         // nearby(): an edge already listed this query
-    mutable uint32_t stamp{0};
+    za::Vector<za::Pair<za::U64, int>> cells; // (cell, edge), sorted
+    mutable za::Vector<za::U32> seen;         // nearby(): an edge already listed this query
+    mutable za::U32 stamp{0};
 };
 
 // A solid prop's ledges as it lies now (vr_climb_props; vr_climb.cpp, "Holds on props"), in world space: each edge of

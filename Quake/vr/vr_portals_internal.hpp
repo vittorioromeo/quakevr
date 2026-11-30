@@ -36,7 +36,6 @@
 #include "Zancle/Math/Fabs.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Tan.hpp"
-#include <string.h>
 
 namespace qvr::portals::detail
 {
