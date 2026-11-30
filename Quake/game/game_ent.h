@@ -152,8 +152,9 @@ inline void remove (Ent e)
 
 // A game function's VM frame for its duration (QCPP_ENTERF ... QCPP_LEAVE on every return): the call stack
 // PR_RunError traces, the statements thinkcost () and instr_total count (n: the entry block's), a profiler's hooks.
-// num is the function's number (its game_table.cpp index; a rewritten file's `fnum::` constants). Leaving restores the depth it found, so a Host_Error
-// unwinding through it (MSVC's longjmp runs destructors) leaves the stack as the engine had it.
+// num is the function's number (its game_table.cpp index; a rewritten file's `fnum::` constants). Leaving restores
+// the depth it found (not depth - 1), so an unwind through it would leave the stack as the engine had it: a Host_Error's
+// longjmp runs no destructors in our build (exceptions off), as it ran no QCPP_LEAVE before.
 class FnFrame
 {
 public:
