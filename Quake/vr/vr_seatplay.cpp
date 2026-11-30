@@ -123,7 +123,14 @@ bool join(const int s, const int pad, const bool needGame = true)
     lookDefaultHue(s); // (splitmenu2: every seat's markers and effects in a hue of its own until its player picks one)
     IN_PadSetUnseated(pad, false);
     joins.toldFull[s] = false;
-    Con_Printf("seat %d joins (pad %d)\n", s + 1, pad);
+    if(pad >= 0)
+    {
+        Con_Printf("seat %d joins (pad %d)\n", s + 1, pad);
+    }
+    else
+    {
+        Con_Printf("seat %d joins (the desktop's keyboard, mouse and spare pads)\n", s + 1); // (mixedseats: the desk seat)
+    }
     return true;
 }
 
@@ -210,7 +217,7 @@ void status_f()
         char name[64];
         CL_SeatName(s, name, sizeof(name));
         Con_Printf("seat %d: %s%s pad %d, %s, signon %d, slot %d (%s)\n", s + 1, plays(s) ? "plays" : "out",
-            s == 0 ? " (keyboard and mouse)" : "", padOf(s), n && n->cstatic.state == ca_connected ? "connected" : "not connected",
+            s == deskSeat() ? " (keyboard and mouse)" : s == 0 ? " (the headset)" : "", padOf(s), n && n->cstatic.state == ca_connected ? "connected" : "not connected",
             n ? n->cstatic.signon : 0, slotOf(s), name);
     }
 }
