@@ -290,7 +290,18 @@ void addHoles(Brushes& b, const qmodel_t* world);
 void latchHoleSettings(); // the holes' settings read as addHoles does (the brushes read from the disk instead)
 za::U64 holesKey(const qmodel_t* world);
 void registerHoleCommands(); // vr_hull_holes_census, _test, _near
-// A model's brushes as its trees are compiled from them: its own, then its hole blockers.
+// A brush model's blockers between it and another solid (a door's shut box with its frame, a lift built from a
+// func_door with the walls at its stop): the last crossHoles of its holes. They hold only while it stands where they
+// were found (its origin 0): never in its trees (which go wherever it goes: Dwell start's elevator, a func_door going
+// down 824 units, carried a wall of them from its top to the bottom, in front of the way out; his VR note
+// start_2026-11-30_17-30-24), met as boxes by clipBSP while it is there (vr_hull.cpp gatedClip).
+[[nodiscard]] inline za::U32 treeHoles(const SubModel& sm, za::SizeT sub)
+{
+    return sub == 0 ? sm.numHoles : sm.numHoles - sm.crossHoles;
+}
+
+// A model's brushes as its trees are compiled from them: its own, then its hole blockers (a brush model's gated ones
+// left out: treeHoles).
 template <class F>
 void eachTreeBrush(const Brushes& b, za::SizeT sub, F&& f)
 {
@@ -299,7 +310,7 @@ void eachTreeBrush(const Brushes& b, za::SizeT sub, F&& f)
     {
         f(b.brushes[sm.firstBrush + i]);
     }
-    for(za::U32 i = 0; i < sm.numHoles; ++i)
+    for(za::U32 i = 0, n = treeHoles(sm, sub); i < n; ++i)
     {
         f(b.brushes[sm.firstHole + i]);
     }

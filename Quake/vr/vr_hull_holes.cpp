@@ -45,6 +45,7 @@
 #include "vr_monstervalues.hpp"
 #include "vr_progs.hpp"
 #include "vr_hull_internal.hpp"
+#include "vr_geom.hpp"
 #include "cvars/vr_cvars_hull.hpp"
 #include "vr_strings.hpp"
 #include "vr_testkit.hpp"
@@ -1860,6 +1861,88 @@ void holeTestDm1(edict_t* player, bool on)
     t.verdict(name);
 }
 
+// On Dwell's maps/start.bsp (his VR note start_2026-11-30_17-30-24): the opening elevator is a func_door
+// ("startelevator", angle -2, 824 units down) whose blockers with the walls at its top went down with it and stood in
+// front of the way out at the bottom. Put at its bottom (its pos2) with its doors ("elevator_door") open, the player
+// walks straight off it forward through the doorway; put back at its top, its blockers with the walls there hold again
+// (a narrow box at the top stops where it did before). Verdict "brushholes_dwell: ...".
+void holeTestDwellStart(edict_t* player)
+{
+    const char* name = "brushholes_dwell";
+    testkit::Tally t;
+    const progs::ServerVm vm;
+    const int pos2 = progs::fields().pos2;
+    edict_t* lift = nullptr;
+    za::Vector<edict_t*> doors;
+    for(int i = 1; i < sv.qcvm.num_edicts; ++i)
+    {
+        edict_t* e = EDICT_NUM(i);
+        const char* tn = !e->free && e->v.targetname ? PR_GetString(e->v.targetname) : "";
+        if(static_cast<int>(e->v.solid) == SOLID_BSP && !ZA_STRCMP(tn, "startelevator"))
+        {
+            lift = e;
+        }
+        else if(static_cast<int>(e->v.solid) == SOLID_BSP && !ZA_STRCMP(tn, "elevator_door"))
+        {
+            doors.pushBack(e);
+        }
+    }
+    vec3_t was;
+    VectorCopy(player->v.origin, was);
+    char what[256];
+    if(t.check(lift && pos2 >= 0 && !doors.empty(), name, "the elevator (startelevator) and its doors (elevator_door)"))
+    {
+        vec3_t liftWas;
+        VectorCopy(lift->v.origin, liftWas);
+        za::Vector<glm::vec3> doorsWas;
+        for(edict_t* d : doors)
+        {
+            doorsWas.pushBack(geom::vec(d->v.origin));
+        }
+        const auto place = [](edict_t* e, const glm::vec3& at)
+        {
+            e->v.origin[0] = at.x;
+            e->v.origin[1] = at.y;
+            e->v.origin[2] = at.z;
+            SV_LinkEdict(e, false);
+        };
+        const auto walk = [&](const glm::vec3& from, float dy, const char* scene, bool pass)
+        {
+            vec3_t a = {from.x, from.y, from.z}, e = {from.x, from.y + dy, from.z};
+            VectorCopy(a, player->v.origin);
+            const trace_t tr = SV_Move(a, player->v.mins, player->v.maxs, e, MOVE_NOMONSTERS, player);
+            const bool ok = pass ? tr.endpos[1] > from.y + dy - 1.f : tr.fraction < 1.f;
+            snprintf(what, sizeof(what), "%s: from %.0f %.0f %.0f ended at %.2f %.2f %.2f (fraction %.3f, %s)", scene,
+                from.x, from.y, from.z, tr.endpos[0], tr.endpos[1], tr.endpos[2], tr.fraction,
+                tr.ent && tr.ent->v.classname ? PR_GetString(tr.ent->v.classname) : "nothing");
+            if(t.check(ok, name, what))
+            {
+                Con_Printf("%s: PASS %s\n", name, what);
+            }
+        };
+        // At the bottom, the doors open: off it forward, through the doorway (y -2312..-2296) past the autosave trigger.
+        place(lift, progs::fieldVec(lift, pos2));
+        for(edict_t* d : doors)
+        {
+            place(d, progs::fieldVec(d, pos2));
+        }
+        walk({0.f, -2440.f, 96.f}, 200.f, "bottom, doors open: walked off forward", true);
+        walk({-24.f, -2440.f, 96.f}, 200.f, "bottom, doors open, left of the middle: walked off forward", true);
+        walk({24.f, -2440.f, 96.f}, 200.f, "bottom, doors open, right of the middle: walked off forward", true);
+        // Back at its top: a narrow box stepping forward off it meets what it met before (the wall's blockers there).
+        place(lift, glm::vec3{0.f});
+        walk({0.f, -2440.f, 920.f}, 200.f, "top: stopped ahead", false);
+        place(lift, geom::vec(liftWas));
+        for(za::SizeT k = 0; k < doors.size(); ++k)
+        {
+            place(doors[k], doorsWas[k]);
+        }
+    }
+    VectorCopy(was, player->v.origin);
+    SV_LinkEdict(player, false);
+    t.verdict(name);
+}
+
 void holeTest_f()
 {
     const bool on = vr_hull_holes.value != 0.f;
@@ -1869,6 +1952,11 @@ void holeTest_f()
     if(player && sv.worldmodel && !ZA_STRCMP(sv.worldmodel->name, "maps/dm1.bsp"))
     {
         holeTestDm1(player, on);
+        return;
+    }
+    if(player && sv.worldmodel && !ZA_STRCMP(sv.worldmodel->name, "maps/start.bsp") && on)
+    {
+        holeTestDwellStart(player);
         return;
     }
     if(!player || !sv.worldmodel || ZA_STRCMP(sv.worldmodel->name, "maps/vrbrushholes.bsp"))

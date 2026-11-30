@@ -3088,6 +3088,7 @@ QVR_TUNABLE(vr_stealth_scout_time, "8") // s an Alert monster that heard a noise
 QVR_TUNABLE(vr_stealth_hunt_clue, "256") // units: a noise this near you heard by a monster hunting you out of sight (on your trail) puts its trail at the noise (a heard clue, never you); 0: hunters don't listen
 QVR_TUNABLE(vr_nav_link_retry, "5") // a walker that gave up a drop or lift link plans without links this long (seconds)
 QVR_TUNABLE(vr_nav_plat_monsters, "1") // 1: a monster stepping on a lift's (func_plat's) trigger calls it as a player does (vr_nav 1; players unchanged); 0: Quake's, players only
+QVR_TUNABLE(vr_nav_lift_rest, "2") // seconds a lift (func_plat) that came down rests at its bottom before a monster on it can send it up again, so one that rode it down steps off (his VR note e1m1_2026-11-30_17-11-03); players unchanged; 0: at once (as before)
 QVR_TUNABLE(vr_nav_separation, "1") // walkers on the navmesh steer away from other walkers close by (their boxes within vr_nav_separation_range): this much of a turn per unit of closeness, so a pack spreads rather than files through doors and up stairs (0: none; never turned back on its path)
 QVR_TUNABLE(vr_nav_separation_range, "24") // ... how far apart (units, between their boxes) another walker still pushes
 QVR_TUNABLE(vr_nav_smooth, "1") // a walker this close to a path corner (units) already turns toward the corner after it, rounding the turn (0: corner to corner)
