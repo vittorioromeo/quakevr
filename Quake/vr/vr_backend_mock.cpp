@@ -1143,6 +1143,12 @@ void handToNearest(int hand)
         {
             continue;
         }
+        // (Not one already taken: a pickup put in the pack stays, undrawn and not solid, until it is removed or comes
+        // back: room 8's second box of shells found the first, collected, by the hand at the holster.)
+        if(!*PR_GetString(e->v.model) && static_cast<int>(e->v.solid) == SOLID_NOT)
+        {
+            continue;
+        }
         const glm::vec3 at{e->v.origin[0], e->v.origin[1], e->v.origin[2]};
         if(glm::distance(at, from) < best)
         {
@@ -1539,7 +1545,10 @@ bool nearestMonster(glm::vec3& out)
     };
     float best = 1e30f;
     const edict_t* nearest = progs::nearestBy(svs.maxclients + 1, 1e30f, [&](const edict_t* e) {
-        const bool live = (static_cast<int>(e->v.flags) & FL_MONSTER) && e->v.health > 0.f && e->v.takedamage != 0.f;
+        // (Not a training dummy, vr_dummy: it never dies; vrtutorial's in room 12b, nearer through the wall than the
+        // arena's next wave, drew the playtest's walk out of the arena between waves.)
+        const bool live = (static_cast<int>(e->v.flags) & FL_MONSTER) && e->v.health > 0.f && e->v.takedamage != 0.f &&
+                          ZA_STRCMP(PR_GetString(e->v.classname), "vr_dummy") != 0;
         return live ? glm::distance(middle(e), from) : 1e30f;
     }, &best);
     if(nearest)

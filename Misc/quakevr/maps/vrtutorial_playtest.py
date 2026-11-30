@@ -2,7 +2,7 @@
 # it teaches, and checks each gate's outcome. The walks use the mock autopilot (vr_mock_walk_to: the head faces the next
 # point, the stick pushes forward); hands press, grip, punch, throw, load and aim with the vr_mock_* commands.
 #
-#   python Misc/quakevr/maps/vrtutorial_playtest.py script [--god] [--from GATE] [--ledge]   # writes quakevr/vrtut2play.cfg
+#   python Misc/quakevr/maps/vrtutorial_playtest.py script [--god] [--from GATE] [--to GATE] [--ledge]   # writes quakevr/vrtut2play.cfg
 #   bash <kit>/run.sh <agent> -Timeout 900 -Script "exec vrtut2play.cfg" -Filter "^PT|vr_mock_walk_to|Player pos|^health|ENGINE|TIMEOUT" > out.txt
 #   python Misc/quakevr/maps/vrtutorial_playtest.py check < out.txt                 # the gate table
 #
@@ -294,15 +294,17 @@ def g3_jump_climb():
 
 def g4_swim():
     mark("swim", "start")
-    # the SWIMMING button on room 4a's north wall (x 3760, z UP + 48): Vanilla (the stick moves you where you look)
-    walk(3760, 936, 4, 200)
+    # the Swimming Style panel on room 4a's north wall (tutpanels: a world menu panel, the map's third; it was a
+    # SWIMMING button): its Swimming row clicked on its left half (the row at 0.4 down): Vanilla (the stick moves you
+    # where you look). (vr_worldui_point: the mock's pointer, as vr_worldui_panels_test's.)
+    walk(3680, 936, 4, 200)
     c("vr_mock_turn_to 90")
     w(40)
-    c("vr_debug_wallbuttons 1")
-    press_hand("off", 3760, 951, UP + 48, 30)
-    # (the button's command (vr_setup_option swim) is a localcmd: queued after the rest of this cfg, which is all in
-    # the command buffer already; the press is checked by its line, and the setting it makes is set here)
-    c("vr_debug_wallbuttons 0", "vr_swim 0", "vr_mock_turn_to 0")
+    c("vr_worldui_point 2 0.3 0.4")
+    w(20)
+    c("+attack", "wait", "wait", "wait", "-attack")
+    w(20)
+    c("vr_worldui_point off", "vr_swim", "vr_mock_turn_to 0")
     w(40)
     # into pool A from its west side, down, north through the passage, east, up into pool B
     walk(3800, 800, 8, 150)
@@ -505,22 +507,38 @@ def g9_weapons():
     c("vr_mock_turn_to 90")
     w(100)
     grab_item("main", "weapon_shotgun")
-    # (OPEN, archive/ROUND25.md "testfix": the main hand's grip misses the gun on the bench: the hand stops 25 units short and
-    # the gun only comes by the 9 s force grab, so the shells below are taken for a hand with no gun)
+    # the gun lifted off the bench and brought in to the body: left where the grip took it (reaching over the bench) it
+    # is dragged along the bench top by the walk to the shells and flings them off it
+    for _ in range(3):
+        c("vr_mock_hand_to main by 0 0 8")
+        w(4)
+    c("vr_mock_hand main 0.2 1.0 -0.3 0 0 0")
+    w(10)
     walk(4980, 337, 3, 150)          # by the shells
-    take_to_holster("off", "item_shells", 2, lift=30)
-    load_shells(8)
+    # both boxes (40 shells): the far targets (600 units off) take two shots, a shot's pellets spread
+    for _ in range(2):
+        take_to_holster("off", "item_shells", 2, lift=30)
+    load_shells(4)                   # (pairs: 8, the gun full; a pair more falls to the floor)
+    c("vr_reload_debug 1", "vr_reload_test 0", "impulse 125")
+    w(3)
     walk(5216, 180, 8, 300)          # at the counter
     c("vr_mock_turn_to 270")
+    # the gun up at the shoulder (aimed over the counter: from the hip, 1 m up, the shots hit the counter's top)
+    c("vr_mock_hand main 0.15 1.45 -0.4 0 0 0")
     w(150)
-    for i, (x, y, z) in enumerate(R8_TARGETS):
-        if i == 8:
-            load_shells(4)
-        shoot_at(x, y - 2, LOW + z)
-    # a second pass for any missed (the box's last 8 shells)
-    load_shells(8)
-    for (x, y, z) in R8_TARGETS:
-        shoot_at(x, y - 2, LOW + z)
+    # each target shot twice (a near one breaks at the first, the far ones' pellets spread: seed 1 left two at 2 of 10
+    # health after one shot each), then once more each; reloaded when the 8 are fired
+    loaded = 8
+    for rnd, shots in (("shot", 2), ("again", 1)):
+        for i, (x, y, z) in enumerate(R8_TARGETS):
+            mark("weapons", "%s%d" % (rnd, i))
+            for k in range(shots):
+                if loaded == 0:
+                    load_shells(4)
+                    loaded = 8
+                shoot_at(x, y - 2, LOW + z, 40 if k == 0 else 10)
+                loaded -= 1
+    c("vr_reload_test 0", "impulse 125", "vr_reload_debug 0")
     c("vr_mock_hand_aim main off")
     w(60)
     # the shotgun put away in a holster (the right hip): the hands free to climb
@@ -538,9 +556,13 @@ def g9_weapons():
 def g10_dark():
     mark("dark", "start")
     walk(4700, 288, 8, 300)
-    # the flashlight from the belt (TESTING.md's mock reach), switched on by its trigger, held in the off hand
-    c("vr_mock_fingers off 0 0", "vr_mock_hand off -0.066 1.38 -0.072 -80 0 0")
-    w(40)
+    # the flashlight from the belt (at its slot as its settings put it: vr_mock_hand_to torch; the old fixed reach,
+    # -0.066 1.38 -0.072, was e1m1's start's and missed it here), switched on by its trigger, held in the off hand
+    c("vr_mock_fingers off 0 0", "vr_mock_hand off -0.2 1.3 -0.35 -80 0 0")
+    w(10)
+    for _ in range(2):
+        c("vr_mock_hand_to off torch")
+        w(15)
     c("vr_mock_button off grip 1")
     w(20)
     c("vr_mock_button off trigger 1")
@@ -653,8 +675,9 @@ def g13_blades():
     # (the blades lie as thrown_weapons, weapon_axe's spawner drawing nothing: the nearest, the axe; from above, the
     # grip closed before the hand comes down, or the table's edge is taken as a hold)
     grab_item("main", "thrown_weapon")
-    walk(1876, -690, 3, 300)            # before the target (1920 -814, LOW + 176), the throw steep (it lands 44 to
-    #                                     the left of the hand: the off side of the mock's main hand)
+    walk(1876, -725, 3, 300)            # before the target (1920 -814, LOW + 176), the throw steep (it lands 44 to
+    #                                     the left of the hand: the off side of the mock's main hand); 90 from the wall
+    #                                     (at 125 the axe, let go at 370 u/s 58 degrees up, went over the target's top)
     c("vr_mock_turn_to 270")
     w(100)
     c('vr_mock_play "%s"' % THROW_UP)
@@ -670,14 +693,16 @@ def g14_bash():
     """Lesson 13: the armed grunt (an axe) comes over the bridge 4 s after he is in: beaten with fists here (lesson
     7's), or knocked into the pit; then the batting buttons (a spike, a grenade) and out by the south door."""
     mark("bash", "start")
-    walk(2380, -624, 8, 200)            # the bridge's west end
+    walk(2410, -624, 8, 200)            # the bridge's west end (the pit from x 2448)
     w(200)
-    c("vr_mock_turn_to monster", "vr_mock_walk_to monster 36")
+    # he comes over the bridge to his axe's reach: met there, turned to, not chased (a chase followed him over the
+    # bridge's edge as the blows pushed him: both in the pit, the player stuck in it with god mode on, seed 1)
+    c("vr_mock_turn_to monster")
     fist(True)
     for _ in range(14):
         c('vr_mock_play "%s"' % PUNCH)
         w(110)
-        c("vr_mock_walk_to monster 36", "viewpos")
+        c("vr_mock_walk_to 2410 -624 8", "viewpos")
     c("vr_mock_turn_to off", "vr_mock_walk_to off")
     fist(False)
     w(30)
@@ -685,12 +710,12 @@ def g14_bash():
     # (the chase may have taken him over the bridge: back by it, not straight over the pit)
     walk(2700, -624, 8, 200)
     walk(2380, -624, 8, 200)
-    walk(2272, -420, 8, 250)            # the SPIKE and GRENADE buttons (north wall)
+    walk(2272, -396, 8, 250)            # the SPIKE and GRENADE buttons (north wall, y -368: in reach from 28 off)
     c("vr_mock_turn_to 90")
     w(60)
     press_hand("main", 2272, -372, LOW + 52)
     w(30)
-    walk(2368, -420, 8, 150)
+    walk(2368, -396, 8, 150)
     c("vr_mock_turn_to 90")
     w(30)
     press_hand("main", 2368, -372, LOW + 52)
@@ -725,10 +750,10 @@ def g15_ropes():
     # (in the pit, short: put across so that the rest goes on; the gate reads the position above)
     c("setpos 1700 -1104 %d 0 180 0" % (LOW + 24))
     w(20)
-    walk(1640, -1320, 3, 300)           # the armour's table (1600 -1372)
+    walk(1600, -1334, 3, 300)           # at the armour's table (1600 -1372; its front at y -1352)
     c("vr_mock_turn_to 270")
     w(60)
-    grab_item("main", "item_armor1")
+    grab_item("main", "item_armor1", 30, 10)   # (its box 3 to 17 over its origin: the hand at its middle)
     c("vr_mock_hand main 0.0 1.25 -0.12 0 0 0")   # held to the chest
     w(30)
     let_go("main")
@@ -756,7 +781,9 @@ def g16_arena():
     c("vr_weapon_grab_anywhere 0")  # (a gun knocked away is taken again by its handle: the mock can't find one lying)
     walk(1100, -640, 8, 300)        # in: the door shuts, the countdown, the waves
     w(72 * 7)
-    for k in range(30):
+    # (50 rounds of about 4.6 s: from the start, seed 1, 30 ended in wave 2: the nearest weapon lying is often an axe or
+    # an empty gun, that fires nothing for a round; alone, --from arena, it cleared in about 20)
+    for k in range(50):
         c("vr_mock_turn_to monster", "vr_mock_hand_aim main monster", "vr_mock_walk_to monster 70")
         for _ in range(6):
             w(30)
@@ -1011,7 +1038,8 @@ def script(args):
         w(20)
     if GOD and start > names.index("fight"):
         c("god")    # (started past the fist fight, where --god turns it on)
-    for name, fn in GATES[start:]:
+    stop = names.index(args.to) + 1 if args.to else len(GATES)
+    for name, fn in GATES[start:stop]:
         fn()
     if "ENDS" in OUT:
         del OUT[OUT.index("ENDS"):]
@@ -1067,7 +1095,7 @@ LINE_CHECKS = [
     ("grunt_dead", r"spawner r7_spawn: all dead", "the grunt beaten with fists"),
     ("rifle", r"weapon: main hand takes weapon (15|4) ", "the grunt's gun taken by hand"),
     ("rifle_held", r"(?m)(Grunt's )?Shotgun taken into the main hand, [\d.]+ units from its handle$", "held by its handle (ready to fire)"),
-    ("swim_button", r"button: \S+ \(target \"\"\) pressed by player: hand", "the SWIMMING button pressed by hand"),
+    ("swim_button", r'"vr_swim" is "0"', "the Swimming Style panel set to Vanilla (a click on its Swimming row)"),
 ]
 
 CHECKS = [
@@ -1150,6 +1178,7 @@ def main():
     ap.add_argument("--seed", type=int, default=0, help="sv_random_seed (the monsters' AI the same every run; 0: the "
                     "clock's)")
     ap.add_argument("--from", dest="start", help="start at this gate (setpos there first)")
+    ap.add_argument("--to", help="end after this gate (one gate: --from G --to G)")
     ap.add_argument("--ledge", action="store_true", help="also room 3's high ledge's negatives (a jump alone, a reach "
                     "without a jump: neither gets up; run with --from jump, as they shift the later gates' timing)")
     args = ap.parse_args()
