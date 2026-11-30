@@ -118,6 +118,12 @@ float VR_AGCT_Speed (float i)
 	return QRET(ternary);
 }
 
+// The axe's run-up beyond VR_AGCT_REACH (testfix2): a blow seen coming, as a real swing is.
+float VR_AGCT_RunUp (bool fist)
+{
+	return fist ? 24.0f : 0.0f; // (vr_agct_case == VR_AGCT_FIST)
+}
+
 // vr_armedgrunt_close_test.qc:23
 int VR_AGCT_Name (float i)
 {
@@ -305,8 +311,11 @@ void VR_AGCT_Grab ()
 		pt = qc::VR_AGCT_Point(g_, G->vr_agct_case);
 		// VR_AGT_HandToHeight(p, pt_z);
 		qc::VR_AGT_HandToHeight(p, pt.z);
-		// vector off = p.handpos + fw * VR_AGCT_REACH - pt;
-		off = (E(p)->handpos + (fw * G->AID_PLASMA_)) - pt;
+		// vector off = p.handpos + fw * (VR_AGCT_REACH + VR_AGCT_RunUp(vr_agct_case)) - pt;
+		// (the axe: a run-up of 24 units more, a full swing: from 7 units its blow was seen one frame before it struck the
+		// gun (the tracked speed 0, then 1.1 m/s), parry 0.12, disarmed instead: flaky 1/5, then 0/3; +16: 0.38 and
+		// still disarmed; +24: raised 1.00; testfix2)
+		off = (E(p)->handpos + (fw * (G->AID_PLASMA_ + qc::VR_AGCT_RunUp(G->vr_agct_case == G->AID_LAVA_NAILS_)))) - pt;
 		// off_z = 0;
 		off.z = 0.0f;
 		// setorigin(g, g.origin + off);
@@ -361,8 +370,8 @@ void VR_AGCT_Grab ()
 			t5 = QI(qbi::cvar_hget(G->cvarh_vr_agrunt_grab_gap) < -0.25f);
 		}
 		on = t0 && QF(t5);
-		// if(!on && vr_agct_d < VR_AGCT_REACH + 6)
-		t5 = QI(G->vr_agct_d < 13.0f);
+		// if(!on && vr_agct_d < VR_AGCT_REACH + VR_AGCT_RunUp(vr_agct_case) + 6)
+		t5 = QI(G->vr_agct_d < 13.0f + qc::VR_AGCT_RunUp(G->vr_agct_case == G->AID_LAVA_NAILS_));
 		if ((!on) && QF(t5))
 		{
 			// if(vr_agct_case == VR_AGCT_FIST && cvar_hget(cvarh_vr_agrunt_debug) >= 1)

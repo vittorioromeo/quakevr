@@ -1786,8 +1786,8 @@ void qvr::menu::filter_f()
 // section, Expand All (the laser in the headset, else the mouse) opens them. On Options' root: Hide (the mouse) leaves
 // out every row of the other mode, Grey shows them again. "recoil" typed there keeps Display and Graphics (its matches
 // below it: marked), every row shown matching or holding matches, no header alone; nothing matched: nothing shown (no
-// stray header: menufilter2); cleared: every row back. "fold anim" typed there: the best suggestion is in a submenu
-// (Fold Animation Time); the mouse on it opens its page on its row; back on the root, Enter (nothing matched there) does
+// stray header: menufilter2); cleared: every row back. "teleport rang" typed there: the best suggestion is in a submenu
+// (Teleport Range, which Menu Look no longer holds: menunav4 moved Advanced Settings out of Options); the mouse on it opens its page on its row; back on the root, Enter (nothing matched there) does
 // the same. Phases (each queues the next itself, a frame apart): start, type, typed, back, cleared, collapsed, expanded,
 // root, hidden, greyed, recoil, nomatch, unfiltered, sub, jumped, again, entered. vr_menu_other_mode and vr_menu_folded
 // are put back. Ends with its verdict line.
@@ -2106,18 +2106,23 @@ void qvr::menu::filterTest_f()
         const za::Vector<Item>& list = items(PageMain);
         check(!za::anyOf(list.begin(), list.end(), [](const Item& i) { return i.hidden || i.filterMatches != 0; }),
             "cleared: every row back, no submenu marked");
-        Cbuf_AddText("vr_mock_key text \"fold anim\"\nwait\nvr_menu_filter_test sub\n");
+        Cbuf_AddText("vr_mock_key text \"teleport rang\"\nwait\nvr_menu_filter_test sub\n");
         return;
     }
     if(!strcmp(phase, "sub"))
     {
         filterRefresh();
         const FilterLayout f = filterLayout();
-        check(filterPanel.below > 0, va("\"fold anim\" on the root: found in submenus (%d here, %d below)", filterPanel.here,
+        check(filterPanel.below > 0, va("\"teleport rang\" on the root: found in submenus (%d here, %d below)", filterPanel.here,
                                           filterPanel.below));
         const bool best = !filterPanel.suggestions.empty() && filterPanel.suggestions[0].entry >= 0 &&
-                          search.index[filterPanel.suggestions[0].entry].label == za::String{"Fold Animation Time"};
-        check(best && f.rows > 0, "the best suggestion: Fold Animation Time, in a submenu");
+                          search.index[filterPanel.suggestions[0].entry].label == za::String{"Teleport Range"};
+        check(best && f.rows > 0,
+            va("the best suggestion: Teleport Range, in a submenu (\"%s\", %d rows)",
+                !filterPanel.suggestions.empty() && filterPanel.suggestions[0].entry >= 0
+                    ? search.index[filterPanel.suggestions[0].entry].label.cStr()
+                    : "",
+                f.rows));
         if(!best || f.rows <= 0)
         {
             finish();
@@ -2145,7 +2150,7 @@ void qvr::menu::filterTest_f()
     if(!strcmp(phase, "again"))
     {
         filterRefresh();
-        check(ui().page == PageMain && filterPanel.query[PageMain] == za::String{"fold anim"}, "back on the root: its text kept");
+        check(ui().page == PageMain && filterPanel.query[PageMain] == za::String{"teleport rang"}, "back on the root: its text kept");
         if(filterPanel.matched != 0)
         {
             Con_Printf("menu_filter: %d rows match here: Enter not tried\n", filterPanel.matched);
@@ -2485,6 +2490,13 @@ void qvr::menu::searchFilterTest_f()
     {
         openSearchPage();
         check(key_dest == key_menu && m_state == m_vr && ui().page == pageIndex(pageSearch), "the Search page shown");
+        if(float cx0, cx1, cy0, cy1; menuui::contentColumn(cx0, cx1, cy0, cy1))
+        {
+            // (menulayout4, his item 16: the content column's full width, no empty room left of the recent list.)
+            const SearchLayout s = searchPageLayout();
+            check(za::fabs(s.left - (cx0 + 4.f)) < 0.5f && za::fabs(s.right - (cx1 - 4.f)) < 0.5f && pageRight(pageSearch) <= cx1,
+                va("the page the column's full width (x %.1f..%.1f, the column %.1f..%.1f)", s.left, s.right, cx0, cx1));
+        }
         search.query = searchFilterTestText;
         if constexpr(!searchFilterShown)
         {
@@ -2818,7 +2830,7 @@ float pageContentRightBelow(float y)
     float right = -1e9f;
     if(y < static_cast<float>(help ? l.helpTop - 4 : l.bottom - 8))
     {
-        right = static_cast<float>(midPos + 200);
+        right = static_cast<float>(scrollbarSpot() + 12);
     }
     // The filter panel right of the scrollbar (vr_menu_filter.inc).
     if(const FilterLayout f = filterLayout(); f.shown && y >= f.top && y <= f.bottom)
@@ -3094,14 +3106,17 @@ bool qvr::menu::scroll(int rows)
 // vr_menu_quick_test (Debug > Tools; ROUND26.md, "menuquick"; his words 2026-11-30): the main menu's rows (Play Tutorial,
 // Go to Hub, Advanced Settings; VR Calibration only with VR on), the corner's buttons (each label its page's title; Console
 // only with VR on), and a long page's scrollbar (8 wide, inside its track, clear below the status box, lit hovered and
-// dragged). Run it flat (-flatscreenmode) and in the headset. Phases (each queues the next): start, main, page, bar,
-// hover, drag. vr_menu_status is put back. Ends with its verdict line.
+// dragged), a refused page's note under the breadcrumbs and smooth scrolling (menulayout4). Run it flat (-flatscreenmode)
+// and in the headset. Phases (each queues the next): start, main, page, bar, hover, drag, smooth, slide, settled,
+// instant. vr_menu_status and vr_menu_smooth_scroll are put back. Ends with its verdict line.
 namespace
 {
 struct QuickMenuTest
 {
     testkit::Tally tally;
     float status{1.f}; // vr_menu_status before it
+    float smooth{1.f}; // vr_menu_smooth_scroll before it (menulayout4)
+    int scroll{0};     // the page's scroll before a wheel notch
 };
 QuickMenuTest quickMenuTest; // seat-shared: a console test's tally, run from one console
 } // namespace
@@ -3113,6 +3128,16 @@ void qvr::menu::quickMenuTest_f()
     auto check = [&](bool ok, const char* what) { t.tally.check(ok, name, what); };
     const char* phase = Cmd_Argc() > 1 ? Cmd_Argv(1) : "start";
     const bool vr = vrActive();
+    // `next` queued after that many frames (a wait each).
+    const auto afterFrames = [](int frames, const char* next) {
+        char buf[512] = "";
+        for(int i = 0; i < frames; i++)
+        {
+            q_strlcat(buf, "wait\n", sizeof(buf));
+        }
+        q_strlcat(buf, next, sizeof(buf));
+        Cbuf_AddText(buf);
+    };
     const auto finish = [&] {
         Key_Event(K_MOUSE1, false);
         Cvar_SetValueQuick(&vr_menu_status, t.status);
@@ -3197,6 +3222,12 @@ void qvr::menu::quickMenuTest_f()
         check(thumb.drawn && za::fabs(thumb.x1 - thumb.x0 - 8.f) < 0.01f, "the thumb drawn 8 wide");
         check(thumb.top >= trackTop - 0.01f && thumb.bottom <= trackBottom + 0.01f, "the thumb inside its track");
         check(thumb.top > status, "the thumb below the status box");
+        if(float cx0, cx1, cy0, cy1; menuui::contentColumn(cx0, cx1, cy0, cy1))
+        {
+            // (menulayout4, his item 3: at the column's right edge, clear of the rows' values.)
+            check(thumb.x1 <= cx1 - 2.f && thumb.x1 >= cx1 - 8.f && thumb.x0 > static_cast<float>(midPos + 188),
+                va("the thumb at the content column's right edge (x %.1f-%.1f, the column to %.1f)", thumb.x0, thumb.x1, cx1));
+        }
         check(thumb.state == 0, "the thumb as it is with the mouse away");
         Cbuf_AddText(va("vr_mock_mouse %d %d\nwait\nwait\nvr_menu_quick_test hover\n", ui().scrollbarX + 4,
             static_cast<int>(trackTop) + barY + 4));
@@ -3212,6 +3243,69 @@ void qvr::menu::quickMenuTest_f()
     if(!strcmp(phase, "drag"))
     {
         check(ui().scrollGrab && thumb.state == 2, "the thumb lit brightest while the bar is dragged");
+        // menulayout4: a page refused here (another panel shows it) said under the breadcrumb trail, the rows under it.
+        const int rowsBefore = layout().listTop;
+        const int keptPage = ui().refusedPage, keptBy = ui().refusedBy;
+        const double keptTime = ui().refusedTime;
+        ui().refusedPage = pageIndex(pageSearch);
+        ui().refusedBy = 1;
+        ui().refusedTime = realtime;
+        const Layout noted = layout();
+        const int noteTop = pageTitleTop(noted.top);
+        ui().refusedPage = keptPage;
+        ui().refusedBy = keptBy;
+        ui().refusedTime = keptTime;
+        const float crumbs = menuui::breadcrumbBottom();
+        check((crumbs <= -1e8f || static_cast<float>(noteTop) >= crumbs) && noted.listTop >= noteTop + 8 &&
+                  noted.listTop >= rowsBefore,
+            va("the refused page's note under the trail (y %d, trail to %.1f), the rows under it (from %d, %d before)", noteTop,
+                crumbs, noted.listTop, rowsBefore));
+        // menulayout4 (his item 12): smooth scrolling, from the page's top.
+        Key_Event(K_MOUSE1, false);
+        t.smooth = vr_menu_smooth_scroll.value;
+        Cvar_SetValueQuick(&vr_menu_smooth_scroll, 1.f);
+        ui().scrolls[ui().page] = 0;
+        ui().cursors[ui().page] = firstSelectable(list);
+        Cbuf_AddText("vr_mock_mouse 0 0\n");
+        afterFrames(40, "vr_menu_quick_test smooth\n");
+        return;
+    }
+    // Smooth scrolling (scrollLag): at rest at the top; the wheel's notch: the rows drawn behind the scroll, sliding to
+    // it within 40 frames (vr_menu_smooth_scroll_speed 24: about 0.25 s); off: at once.
+    if(!strcmp(phase, "smooth"))
+    {
+        check(ui().scrolls[ui().page] == 0 && ui().scrollLag == 0.f, "smooth scrolling: at rest at the page's top");
+        t.scroll = ui().scrolls[ui().page];
+        const int cursorBefore = ui().cursors[ui().page];
+        (void)wheelScroll(list, 1);
+        Con_Printf("%s: a wheel notch: scroll %d -> %d, the cursor %d -> %d\n", name, t.scroll, ui().scrolls[ui().page],
+            cursorBefore, ui().cursors[ui().page]);
+        Cbuf_AddText("wait\nwait\nvr_menu_quick_test slide\n");
+        return;
+    }
+    if(!strcmp(phase, "slide"))
+    {
+        Con_Printf("%s: scrolled %d -> %d (of %d, the cursor on %d), the rows %.1f behind\n", name, t.scroll,
+            ui().scrolls[ui().page], maxScroll(list), ui().cursors[ui().page], ui().scrollLag);
+        check(ui().scrolls[ui().page] > t.scroll && ui().scrollLag > 0.5f,
+            "smooth scrolling: a wheel notch scrolls at once, the rows drawn sliding up behind it");
+        afterFrames(40, "vr_menu_quick_test settled\n");
+        return;
+    }
+    if(!strcmp(phase, "settled"))
+    {
+        Con_Printf("%s: settled at %d, the rows %.1f behind\n", name, ui().scrolls[ui().page], ui().scrollLag);
+        check(ui().scrollLag == 0.f, "smooth scrolling: the rows where the scroll puts them within 40 frames");
+        Cvar_SetValueQuick(&vr_menu_smooth_scroll, 0.f);
+        t.scroll = ui().scrolls[ui().page];
+        (void)wheelScroll(list, -1);
+        Cbuf_AddText("wait\nwait\nvr_menu_quick_test instant\n");
+        return;
+    }
+    if(!strcmp(phase, "instant"))
+    {
+        check(ui().scrolls[ui().page] < t.scroll && ui().scrollLag == 0.f, "smooth scrolling off: the rows jump at once");
+        Cvar_SetValueQuick(&vr_menu_smooth_scroll, t.smooth);
         finish();
     }
 }

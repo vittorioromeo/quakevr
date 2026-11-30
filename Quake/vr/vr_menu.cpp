@@ -113,6 +113,7 @@
 #include "vr_tunables.hpp"
 #include "vr_weaponvalues.hpp"
 #include "vr_voicechat.hpp"
+#include "vr_deskaudio.hpp"
 #include "Zancle/Algorithm/Count.hpp"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Chrono/Clock.hpp"
@@ -1469,6 +1470,18 @@ constexpr int pageListOfs = 12;
     return pageTitleDrawn() ? pageTitleTop(top) + 8 : pageTitleTop(top);
 }
 
+// The settings pages' scrollbar's left (menu x; its thumb 8 across from there, its box 12): at the VR menu style's content
+// column's right edge, just inside its border (menulayout4, his item 3: it was over long values), else right of the
+// values (Ironwail's midPos + 188), on the canvas.
+[[nodiscard]] int scrollbarSpot()
+{
+    if(float x0, x1, y0, y1; menuui::contentColumn(x0, x1, y0, y1))
+    {
+        return static_cast<int>(za::floor(x1)) - 12;
+    }
+    return q_min(midPos + 188, static_cast<int>(glcanvas.right) - 16);
+}
+
 constexpr int helpMinLines = 4;     // the help's box: four lines at least (Search's and the Map Library's)
 constexpr int helpMaxLines = 7;     // and at most; a longer help turns pages in it (drawHelp)
 
@@ -1588,6 +1601,11 @@ struct MenuInstance
     HelpPaging helpPaging;
     RowsLeft rowsLeft;
     int scrollbarX{midPos + 188}; // where the scrollbar was drawn
+    // Smooth scrolling (vr_menu_smooth_scroll; scrollLag): the rows drawn this far (menu pixels) from where the scroll
+    // puts them, closing on 0; the page, its build and its scroll when last drawn, and when.
+    float scrollLag{0.f};
+    int lagPage{-1}, lagBuild{-1}, lagScroll{0};
+    double lagStepped{0.0};
 
     int resetArmedPage{-1};       // Reset This Page pressed once (the footer), on that page, then
     double resetArmedTime{0.0};
@@ -1618,6 +1636,12 @@ int drawnInstance = -1;    // drawing a panel's own canvas (menu::drawInstance):
 [[nodiscard]] MenuInstance& ui()
 {
     return menuInstances[currentMenu];
+}
+
+// Whether a page refused here (another panel shows it: showPage) is being said, a moment, under the breadcrumb trail.
+[[nodiscard]] bool refusedNoteShown()
+{
+    return ui().refusedPage >= 0 && realtime - ui().refusedTime < 2.5;
 }
 
 // Whether Reset All to Defaults was pressed once (the row reads Press Again to Reset All).
@@ -1689,7 +1713,7 @@ const HolsterWrapper holsterWrappers[] = {
 [[nodiscard]] bool wrapperCvar(const cvar_t& var)
 {
     if(&var == &vr_menu_turning || &var == &vr_menu_move_towards || &var == &vr_menu_pickup_mode ||
-        &var == &vr_menu_flat_crosshair || &var == &vr_menu_mic_device)
+        &var == &vr_menu_flat_crosshair || &var == &vr_menu_mic_device || &var == &vr_menu_desk_audio)
     {
         return true;
     }
@@ -1850,6 +1874,10 @@ void onWrapperSet(cvar_t* var)
         {
             Cvar_SetValueQuick(&vr_bullettime_tap, 1.f);
         }
+    }
+    if(var == &vr_menu_desk_audio && static_cast<int>(var->value) != deskaudio::deviceChosen())
+    {
+        deskaudio::chooseDevice(static_cast<int>(var->value)); // (kept by its name: vr_coop_flatseat_audio; one not plugged in kept)
     }
     if(var == &vr_menu_mic_device)
     {
@@ -2313,7 +2341,9 @@ bool changedSetting(const cvar_t& var)
     {
         return 0;
     }
-    out[0] = item.cvar == &vr_menu_mic_device ? &vr_note_device : item.cvar; // (Microphone: the name it keeps, voicemic)
+    out[0] = item.cvar == &vr_menu_mic_device    ? &vr_note_device // (Microphone: the name it keeps, voicemic)
+             : item.cvar == &vr_menu_desk_audio ? &vr_coop_flatseat_audio // (Desk Player Audio Output: likewise)
+                                                 : item.cvar;
     return 1;
 }
 
@@ -2911,12 +2941,23 @@ void consoleEdges(float& left, float& right);
 // its paging bar right of it); Search's, the Map Library's and the console's keyboards and buttons.
 // The Map Library's left and right edges (menu x): within the VR menu style's content column (menunav4, his item 7: it
 // went past the column's right), else from x 12 (right of the corner's buttons) 490 across at most, in the canvas.
-void mapsEdges(float& left, float& right)
+// The keyboard pages' left and right edges (menu x) in the VR menu style's content column: 4 inside its lines, its full
+// width (the Map Library's, Search's). False without the column.
+[[nodiscard]] bool columnEdges(float& left, float& right)
 {
     if(float x0, x1, y0, y1; menuui::contentColumn(x0, x1, y0, y1))
     {
         left = x0 + 4.f;
         right = za::fmax(left + 160.f, x1 - 4.f);
+        return true;
+    }
+    return false;
+}
+
+void mapsEdges(float& left, float& right)
+{
+    if(columnEdges(left, right))
+    {
         return;
     }
     drawtransform_t t;
@@ -2941,11 +2982,12 @@ void mapsEdges(float& left, float& right)
         consoleEdges(left, right);
         return right;
     }
-    if(build == pageMaps || build == pageSearch)
+    if(build == pageSearch)
     {
-        return 12.f + 440.f; // (Search's)
+        float left, right;
+        return columnEdges(left, right) ? right : 12.f + 440.f; // (Search's: the column's width, menulayout4)
     }
-    return za::fmax(static_cast<float>(midPos + 200), static_cast<float>((320 + 8 * helpColumns()) / 2 + 5));
+    return za::fmax(static_cast<float>(scrollbarSpot() + 12), static_cast<float>((320 + 8 * helpColumns()) / 2 + 5));
 }
 
 [[nodiscard]] Layout layout()
@@ -2965,9 +3007,11 @@ void mapsEdges(float& left, float& right)
     // (Under the page's name, at the top: menulayout3, his item 22, no vanilla "OPTIONS" plaque over it.)
     int listTop = menuui::toolbarBeside() ? top + pageListOfs : q_max(top + pageListOfs, static_cast<int>(za::ceil(menuui::toolbarBottom())) + 2);
     const auto build = PageRef::at(ui().page);
-    const float right = build == pageMaps ? pageRight(build) : build == pageSearch ? 12.f + 440.f : midPos + 200.f;
+    const float right = build == pageMaps || build == pageSearch ? pageRight(build) : static_cast<float>(scrollbarSpot() + 12);
     listTop = q_max(listTop, static_cast<int>(za::ceil(menuui::statusBottom(right))) + 2);
-    listTop = q_max(listTop, pageTitleBottom(top));
+    // (A refused page's note in the name's place under the trail: the rows under it, not under it over the first,
+    // menulayout4.)
+    listTop = q_max(listTop, pageTitleBottom(top) + (refusedNoteShown() && !pageTitleDrawn() ? 8 : 0));
     return {top, listTop, bottom - 4 - 8 * helpBoxLines(), bottom};
 }
 
@@ -3214,6 +3258,58 @@ void stepFolds(int page, const za::Vector<Item>& list)
 [[nodiscard]] int visibleRows(const za::Vector<Item>& list)
 {
     return rowsFrom(list, ui().scrolls[ui().page]);
+}
+
+// Row i's top (pixels below listTop) with the list scrolled to `first`, a row above it too (negative: above the list).
+[[nodiscard]] int rowTopFrom(const za::Vector<Item>& list, int first, int i)
+{
+    if(i >= first)
+    {
+        return rowTop(list, first, i);
+    }
+    int y = rowGap(list, i);
+    for(int k = i; k < first; k++)
+    {
+        y -= rowGap(list, k) + rowHeight(list, k);
+    }
+    return y;
+}
+
+// Smooth scrolling (vr_menu_smooth_scroll; menulayout4, his item 12: "smooth (but fast) scrolling in the menus", on by
+// default): how far (menu pixels) the page's rows are drawn from where `scroll` puts them. A change of the scroll (the
+// wheel, the stick, the keys, the bar dragged, a row selected off the page) adds its distance (a page's height at most),
+// which closes on 0 at vr_menu_smooth_scroll_speed a second; another page, the page rebuilt or the setting off: 0.
+// Only the drawing lags: the scroll, the cursor and what a click takes are where the scroll puts them.
+[[nodiscard]] int scrollLag(const za::Vector<Item>& list, int scroll)
+{
+    MenuInstance& u = ui();
+    const float dt = CLAMP(0.f, static_cast<float>(realtime - u.lagStepped), 0.1f);
+    u.lagStepped = realtime;
+    const int n = static_cast<int>(list.size());
+    if(vr_menu_smooth_scroll.value == 0.f || u.page != u.lagPage || builds[u.page] != u.lagBuild || u.lagScroll > n ||
+        scroll > n)
+    {
+        u.scrollLag = 0.f;
+    }
+    else if(scroll != u.lagScroll)
+    {
+        int d = 0;
+        for(int k = q_min(scroll, u.lagScroll); k < q_max(scroll, u.lagScroll) && k < n; k++)
+        {
+            d += rowGap(list, k) + rowHeight(list, k);
+        }
+        const float most = static_cast<float>(q_max(listSpace(list), 8));
+        u.scrollLag = CLAMP(-most, u.scrollLag + static_cast<float>(scroll > u.lagScroll ? d : -d), most);
+    }
+    u.lagPage = u.page;
+    u.lagBuild = builds[u.page];
+    u.lagScroll = scroll;
+    u.scrollLag *= za::exp(-CLAMP(1.f, vr_menu_smooth_scroll_speed.value, 200.f) * dt);
+    if(za::fabs(u.scrollLag) < 0.5f)
+    {
+        u.scrollLag = 0.f;
+    }
+    return static_cast<int>(za::round(u.scrollLag));
 }
 
 // The rows the list's height holds (the scrollbar's track).
@@ -6900,6 +6996,7 @@ void qvr::menu::init()
     Cvar_SetCallback(&vr_menu_bullettime, onWrapperSet);
     Cvar_SetCallback(&vr_menu_pickup_mode, onWrapperSet);
     Cvar_SetCallback(&vr_menu_mic_device, onWrapperSet);
+    Cvar_SetCallback(&vr_menu_desk_audio, onWrapperSet);
 }
 
 void qvr::menu::iconsGameDirChanged()
@@ -7395,9 +7492,10 @@ extern "C" void VR_Menu_Draw()
 #endif
     char refused[48];
     bool drawName = pageTitleDrawn(); // (under the breadcrumb trail: its last crumb names the page, menunav4)
-    if(ui().refusedPage >= 0 && realtime - ui().refusedTime < 2.5)
+    if(refusedNoteShown())
     {
-        // A page for one panel at a time refused here (showPage): said a moment in its title's place.
+        // A page for one panel at a time refused here (showPage): said a moment in its title's place, under the
+        // breadcrumb trail, the rows moved down under it (layout; menulayout4: it was over the first row).
         q_snprintf(refused, sizeof(refused), "%.22s: in panel %d", pageShownTitle(ui().refusedPage), ui().refusedBy + 1);
         name = refused;
         drawName = true;
@@ -7448,22 +7546,44 @@ extern "C" void VR_Menu_Draw()
 
     // While the sticks' selection is on the corner's buttons, no row is selected (nor its help shown).
     const bool rowSelected = !menuui::toolbarFocused();
-    for(int i = scroll; i < n && i < scroll + rows; i++)
+    // Smooth scrolling (scrollLag): while the rows slide, those coming in drawn too, the list's part clipped.
+    const int lag = scrollLag(list, scroll);
+    int first = scroll, end = q_min(n, scroll + rows);
+    for(int y = 0; lag > 0 && first > 0 && y < lag;)
+    {
+        first--;
+        y += rowGap(list, first) + rowHeight(list, first);
+    }
+    for(int y = 0; lag < 0 && end < n && y < -lag; end++)
+    {
+        y += rowGap(list, end) + rowHeight(list, end);
+    }
+    if(lag != 0)
+    {
+        Draw_SetClipRect(glcanvas.left, static_cast<float>(l.listTop - 1), glcanvas.right - glcanvas.left,
+            static_cast<float>(listSpace(list) + 2));
+    }
+    for(int i = first; i < end; i++)
     {
         if(list[i].hidden || (list[i].kind != Item::Header && rowHeight(list, i) <= 0))
         {
             continue; // (folded, or left out by the filter panel)
         }
+        const int y = l.listTop + rowTopFrom(list, scroll, i) + lag;
         if(i == ui().flashRow && ui().flashPage == ui().page)
         {
-            drawFlash(list, i, l.listTop + rowTop(list, scroll, i));
+            drawFlash(list, i, y);
         }
-        drawItem(list[i], l.listTop + rowTop(list, scroll, i), rowOpen(list, i), rowSelected && i - list[i].partOf == cursor);
+        drawItem(list[i], y, rowOpen(list, i), rowSelected && i - list[i].partOf == cursor);
+    }
+    if(lag != 0)
+    {
+        Draw_ResetClipping();
     }
 
     if(int y, height; scrollbar(list, y, height))
     {
-        ui().scrollbarX = q_min(midPos + 188, static_cast<int>(glcanvas.right) - 16);
+        ui().scrollbarX = scrollbarSpot(); // (the column's right edge: menulayout4)
         // Hovered (the laser or the mouse in its column, as a click takes it) or dragged: it looks so (VR_MenuDrawTextBox).
         const int trackBottom = l.listTop + 8 * trackRows(list);
         const bool hovered = onScrollColumn(m_mousex) && m_mousey >= l.listTop && m_mousey < trackBottom;

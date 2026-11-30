@@ -313,6 +313,7 @@
       ..\..\Quake\vr\vr_debris.cpp;
       ..\..\Quake\vr\vr_decals.cpp;
       ..\..\Quake\vr\vr_dents.cpp;
+      ..\..\Quake\vr\vr_deskaudio.cpp;
       ..\..\Quake\vr\vr_detail.cpp;
       ..\..\Quake\vr\vr_diagnostics.cpp;
       ..\..\Quake\vr\vr_dirparryviz.cpp;
@@ -830,6 +831,7 @@
       ..\..\Quake\vr\vr_debris.hpp;
       ..\..\Quake\vr\vr_decals.hpp;
       ..\..\Quake\vr\vr_dents.hpp;
+      ..\..\Quake\vr\vr_deskaudio.hpp;
       ..\..\Quake\vr\vr_detail.hpp;
       ..\..\Quake\vr\vr_dirparryviz.hpp;
       ..\..\Quake\vr\vr_disarmhull.hpp;

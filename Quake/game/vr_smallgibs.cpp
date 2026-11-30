@@ -10,6 +10,7 @@
 #include "decls/weapons.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "vr_cvars.hpp"
 
 namespace
 {
@@ -7476,15 +7477,21 @@ float VR_SmallGib_Times (float n, float mult)
 		// return 0;
 		return QRET(0.0f);
 	}
-	// if(mult == 1)
-	if (mult == 1.0f)
+	// if(mult != 1) n = max(1, floor(n * mult + 0.5));
+	if (mult != 1.0f)
 	{
-		// return n;
-		return QRET(n);
+		F(OFS_RETURN) = qbi::floor((n * mult) + 0.5f);
+		n = qbi::max_(1.0f, F(OFS_RETURN));
 	}
-	// return max(1, floor(n * mult + 0.5));
-	F(OFS_RETURN) = qbi::floor((n * mult) + 0.5f);
-	return QRET(qbi::max_(1.0f, F(OFS_RETURN)));
+	// (qcidiom1) then the platform's share, vr_smallgibs_count_mult (the Standalone preset's 0.6: his call, questspikes2):
+	// n times it, its fraction a chance (0.6 of one: one 60% of the hits, none the rest), so the gibs made average 0.6x of
+	// the usual (a hit's one or two rounded to at least one would leave them nearly all); 1: as before, no random drawn.
+	const float platform = qvr::vr_smallgibs_count_mult.value;
+	if (platform != 1.0f)
+	{
+		n = qbi::floor((n * qbi::max_(0.0f, platform)) + qbi::random());
+	}
+	return QRET(n);
 }
 
 // vr_smallgibs.qc:592

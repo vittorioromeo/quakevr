@@ -834,7 +834,7 @@ bool filterKeepCursor(const za::Vector<Item>& list, int cursor)
 [[nodiscard]] bool onScrollColumn(float x)
 {
     const bool panel = filterActive();
-    return x >= static_cast<float>(ui().scrollbarX - 8) && (!panel || x < static_cast<float>(midPos + 200) + 6.f);
+    return x >= static_cast<float>(ui().scrollbarX - 8) && (!panel || x < static_cast<float>(ui().scrollbarX + 18));
 }
 
 // menu_vr filter [text] (tests): the page's text set (none: cleared), then FILTER|<shown rows>|<here>|<below>|<best>.

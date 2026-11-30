@@ -98,6 +98,50 @@ int S_SeatListeners (void)
 	return snd_seatlisteners;
 }
 
+// QVR: mixedseats phase 4: the desk player's listener (CL_DeskListener) and how his sound is heard (q_sound.h snd_deskmode)
+// seat-shared: the mix's (S_Update sets it; the pool's mix reads it between S_MixKick and S_MixJoin)
+int		snd_deskmode;
+// seat-shared: the desk listener (S_Update)
+static struct
+{
+	vec3_t	org, right;
+	int		ent;
+	float	level; // shared: his listener's share
+} snd_desk;
+
+// QVR: a channel's volumes from the desk player's listener (channel_t's deskleft, deskright), as Quake spatializes from
+// the one listener: his own player's sounds full. Shared (snd_deskmode 1): at vr_coop_flatseat_audio_level, less what
+// the headset's listener already hears (leftvol, rightvol, just set): a sound both hear is not doubled, one only he is
+// near is added (the splitscreen rule's nearest listener, kept off the headset's own mix and its spatial voices).
+static void S_SpatializeDesk (channel_t *ch)
+{
+	vec3_t	v;
+	float	l, r;
+	if (!snd_deskmode)
+	{
+		ch->deskleft = ch->deskright = 0;
+		return;
+	}
+	if (ch->entnum > 0 && ch->entnum == snd_desk.ent)
+		l = r = (float) ch->master_vol;
+	else
+	{
+		float dist, dot;
+		VectorSubtract (ch->origin, snd_desk.org, v);
+		dist = VectorNormalize (v) * ch->dist_mult;
+		dot = shm && shm->channels == 1 ? 0.f : DotProduct (snd_desk.right, v);
+		l = (float) ch->master_vol * (1.f - dist) * (1.f - dot);
+		r = (float) ch->master_vol * (1.f - dist) * (1.f + dot);
+	}
+	if (snd_deskmode == 1)
+	{
+		l = l * snd_desk.level - (float) ch->leftvol;
+		r = r * snd_desk.level - (float) ch->rightvol;
+	}
+	ch->deskleft = l > 0.f ? (int) l : 0;
+	ch->deskright = r > 0.f ? (int) r : 0;
+}
+
 #define	sound_nominal_clip_dist	1000.0
 
 int		soundtime;	// sample PAIRS
@@ -933,8 +977,9 @@ static void S_StartChannel (int entnum, int entchannel, sfx_t *sfx, vec3_t origi
 	target_chan->entnum = entnum;
 	target_chan->entchannel = entchannel;
 	SND_Spatialize(target_chan);
+	S_SpatializeDesk (target_chan); // QVR: mixedseats
 
-	if (!target_chan->leftvol && !target_chan->rightvol)
+	if (!target_chan->leftvol && !target_chan->rightvol && !target_chan->deskleft && !target_chan->deskright) // QVR: (or the desk player's)
 		return;		// not audible at all
 
 // new channel
@@ -1104,6 +1149,7 @@ void S_StaticSound (sfx_t *sfx, vec3_t origin, float vol, float attenuation)
 	ss->end = paintedtime + sc->length;
 
 	SND_Spatialize (ss);
+	S_SpatializeDesk (ss); // QVR: mixedseats
 }
 
 
@@ -1385,9 +1431,19 @@ void S_Update (vec3_t origin, vec3_t forward, vec3_t right, vec3_t up)
 	VectorCopy(up, listener_up);
 	snd_seatlisteners = CL_SeatListeners (snd_seatorg, snd_seatright, snd_seatent, snd_seatidx); // QVR: splitscreen (0: one listener)
 	VR_SndListener (listener_origin, listener_forward, listener_right, listener_up); // QVR: the head (vr/vr_audio.cpp)
+	// QVR: mixedseats: the desk player's listener (none while seats share tiles: the splitscreen rule above has them)
+	snd_deskmode = snd_seatlisteners > 1 ? 0 : VR_DeskAudioMode ();
+	if (snd_deskmode && !CL_DeskListener (snd_desk.org, snd_desk.right, &snd_desk.ent))
+		snd_deskmode = 0;
+	snd_desk.level = VR_DeskAudioLevel ();
 
 // update general area ambient sound sources
 	S_UpdateAmbientSounds ();
+	for (i = 0; i < NUM_AMBIENTS; i++) // QVR: (his own output: the ambience as the headset's; shared: heard once)
+	{
+		snd_channels[i].deskleft = snd_deskmode == 2 ? snd_channels[i].leftvol : 0;
+		snd_channels[i].deskright = snd_deskmode == 2 ? snd_channels[i].rightvol : 0;
+	}
 
 	combine = NULL;
 
@@ -1398,6 +1454,7 @@ void S_Update (vec3_t origin, vec3_t forward, vec3_t right, vec3_t up)
 		if (!ch->sfx)
 			continue;
 		SND_Spatialize(ch);	// respatialize channel
+		S_SpatializeDesk (ch); // QVR: mixedseats (before the static sounds are combined below: the headset's own volumes)
 		if (!ch->leftvol && !ch->rightvol)
 			continue;
 

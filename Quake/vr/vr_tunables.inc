@@ -1834,6 +1834,8 @@ QVR_TUNABLE(vr_menu_column_width, "640") // menulayout3: the VR menu style's con
 QVR_TUNABLE(vr_menu_column_fill, "0.22") // its background's opacity (very subtle; 0: no fill)
 QVR_TUNABLE(vr_menu_column_border, "0.35") // its border's opacity (0: no border)
 QVR_TUNABLE(vr_menu_column_gap, "8") // the corner's widgets at least this clear of it (menu pixels)
+QVR_TUNABLE(vr_menu_smooth_scroll_speed, "24") // menulayout4: smooth scrolling (vr_menu_smooth_scroll): how fast the rows catch up with the scroll (per second; 24: most of the way in about 0.1 s)
+QVR_TUNABLE(vr_menu_continue_scale, "0.8") // menulayout4: the main menu's Continue card (its save) at this size (1: as menulayout3 drew it, touching Load Autosave below)
 QVR_TUNABLE(vr_menu_bindpanel_max_width, "220") // the bindings reminder's box at most this wide (menu pixels; both columns)
 QVR_TUNABLE(vr_menu_bindpanel_max_height, "300") // and this tall (true pixels)
 QVR_TUNABLE(vr_menu_kofi_glow, "0.55") // the Support on Ko-fi button's pulsing glow at its strongest (0: none)

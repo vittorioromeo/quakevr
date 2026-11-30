@@ -5,6 +5,7 @@
 #include "decls/vr_armedgrunt.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "vr_agpose_shared.h"
 
 namespace
 {
@@ -641,21 +642,22 @@ float VR_AM_Resolve (float k)
 	return QRET(ternary);
 }
 
-// vr_armedmon.qc:411
+// vr_armedmon.qc:411. The kind whose pose keys, grips and holds row `k` takes (vr_agpose_shared.h), as the engine's
+// agPoseKind (vr_builtins_agpose.inc): the poses left to this code (the studios' holds, the toolgun's ghost, a pole
+// weapon, a bayonet's thrust) take the crossbow knight's own keys too (qcidiom1: before, 4 for both AD knights here).
 float VR_AM_PoseKind (float k)
 {
 	QCPP_ENTERF(19853, 2);
-	float ternary;
-	// k = VR_AM_Resolve(k);
-	k = qc::VR_AM_Resolve(k);
-	// return k >= VR_AM_DGUARD ? VR_AM_POSE_ADKNIGHT : k;
-	if (k >= G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+	k = qc::VR_AM_Resolve(k); // (without AD's data: the knight's)
+	if (k >= VR_AGK_KIND_ADCROSSBOW)
 	{
-		ternary = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
-		return QRET(ternary);
+		return QRET(static_cast<float>(VR_AGK_KIND_ADCROSSBOW));
 	}
-	ternary = k;
-	return QRET(ternary);
+	if (k >= VR_AGK_KIND_ADKNIGHT)
+	{
+		return QRET(static_cast<float>(VR_AGK_KIND_ADKNIGHT));
+	}
+	return QRET(k);
 }
 
 // vr_armedmon.qc:418

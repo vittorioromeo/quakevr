@@ -1561,14 +1561,6 @@ namespace
 // serverPoints's work past its tests: the rows of the bones in `want` (rebuildRows, swings), then the vertices.
 bool serverPointsMade(qmodel_t* model, const aliashdr_t* hdr, SmoothModel& m, const animsmooth::ServerLerp& l, bool rebuild,
     bool splined, glm::vec3* out, int n, const int* verts, uint32_t want);
-// vr_qc_builtin_fast 2's check (the bones' rows made alone against the whole rig's, for the same vertices)
-struct PointBonesCheck
-{
-    int compared{0};
-    int differed{0};
-};
-PointBonesCheck pointBonesCheck; // seat-shared: the server's points' debug tally (vr_qc_builtin_fast 2)
-constexpr int maxCheckedPoints = 16;
 } // namespace
 
 bool animsmooth::serverPoints(qmodel_t* model, const ServerLerp& l, glm::vec3* out, int n, const int* verts)
@@ -1603,24 +1595,9 @@ bool animsmooth::serverPoints(qmodel_t* model, const ServerLerp& l, glm::vec3* o
     {
         return false;
     }
-    // (vr_qc_builtin_fast: a few vertices asked for (a worn pack's anchors a frame for each wearer out of view, limbpiece):
-    // only their bones' rows made, with their parents', not the whole rig's; 2: the whole rig's too, compared bit for bit)
-    const float fast = vr_qc_builtin_fast.value;
-    const uint32_t want = verts && fast != 0.f ? pointBones(m, hdr, verts, n, rebuild) : ~0u;
-    if(want != ~0u && fast == 2.f && n <= maxCheckedPoints)
-    {
-        glm::vec3 whole[maxCheckedPoints];
-        const bool a = serverPointsMade(model, hdr, m, l, rebuild, splined, whole, n, verts, ~0u);
-        const bool b = serverPointsMade(model, hdr, m, l, rebuild, splined, out, n, verts, want);
-        pointBonesCheck.compared++;
-        pointBonesCheck.differed += a == b && !ZA_MEMCMP(whole, out, sizeof(glm::vec3) * static_cast<za::SizeT>(n)) ? 0 : 1;
-        if(pointBonesCheck.compared % 2000 == 0)
-        {
-            Con_Printf("vr_qc_builtin_fast point bones check: %d compared, %d differed\n", pointBonesCheck.compared,
-                pointBonesCheck.differed);
-        }
-        return b;
-    }
+    // (qcbuiltins: a few vertices asked for (a worn pack's anchors a frame for each wearer out of view, limbpiece): only
+    // their bones' rows made, with their parents', not the whole rig's; the same points bit for bit)
+    const uint32_t want = verts ? pointBones(m, hdr, verts, n, rebuild) : ~0u;
     return serverPointsMade(model, hdr, m, l, rebuild, splined, out, n, verts, want);
 }
 

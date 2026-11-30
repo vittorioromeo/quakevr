@@ -1916,6 +1916,7 @@ vr_smallgibs_brains|2|Small Gibs|Brain Chunks|Advanced Settings > Gore > Small G
 vr_smallgibs_grace|2|Small Gibs|Pass Through the Body|Advanced Settings > Gore > Small Gibs > Pass Through the Body
 vr_smallgibs_pass_inside|2|Small Gibs|Not Pushed Out of Bodies|Advanced Settings > Gore > Small Gibs > Not Pushed Out of Bodies
 vr_smallgibs_blow_burst|2|Small Gibs|Burst by Blows Meanwhile|Advanced Settings > Gore > Small Gibs > Burst by Blows Meanwhile
+vr_smallgibs_count_mult|2|Small Gibs|How Many Torn Out|Advanced Settings > Gore > Small Gibs > How Many Torn Out
 vr_smallgibs_max|2|Small Gibs|Most Lying About|Advanced Settings > Gore > Small Gibs > Most Lying About
 vr_smallgibs_time|2|Small Gibs|Last|Advanced Settings > Gore > Small Gibs > Last
 vr_smallgibs_destroy|2|Small Gibs|Can Be Destroyed|Advanced Settings > Gore > Small Gibs > Can Be Destroyed
@@ -2475,6 +2476,7 @@ vr_menu_fold_time|1|Menu Look|Fold Animation Time|Advanced Settings > HUD and Me
 vr_menu_minor_scale|1|Menu Look|Page Footer Size|Advanced Settings > HUD and Menus > Menu Look > Page Footer Size
 vr_menu_minor_alpha|1|Menu Look|Page Footer Opacity|Advanced Settings > HUD and Menus > Menu Look > Page Footer Opacity
 vr_menu_wheel_scroll|1|Menu Look|Mouse Wheel Scroll|Advanced Settings > HUD and Menus > Menu Look > Mouse Wheel Scroll
+vr_menu_smooth_scroll|1|Menu Look|Smooth Scrolling|Advanced Settings > HUD and Menus > Menu Look > Smooth Scrolling
 vr_menu_flash_time|1|Menu Look|Search Result Flash|Advanced Settings > HUD and Menus > Menu Look > Search Result Flash
 vr_menu_flash_strength|1|Menu Look|Search Flash Strength|Advanced Settings > HUD and Menus > Menu Look > Search Flash Strength
 vr_menu_main_gap|1|Menu Look|Main Menu Group Gap|Advanced Settings > HUD and Menus > Menu Look > Main Menu Group Gap
@@ -4358,6 +4360,8 @@ vr_menu_column_width|2|Tunables|Menu Column Width|Advanced Settings > Debug > Tu
 vr_menu_column_fill|2|Tunables|Menu Column Fill|Advanced Settings > Debug > Tunables > Menu Column Fill
 vr_menu_column_border|2|Tunables|Menu Column Border|Advanced Settings > Debug > Tunables > Menu Column Border
 vr_menu_column_gap|2|Tunables|Menu Column Gap|Advanced Settings > Debug > Tunables > Menu Column Gap
+vr_menu_smooth_scroll_speed|2|Tunables|Smooth Scroll Speed|Advanced Settings > Debug > Tunables > Smooth Scroll Speed
+vr_menu_continue_scale|2|Tunables|Continue Card Size|Advanced Settings > Debug > Tunables > Continue Card Size
 vr_menu_bindpanel_max_width|2|Tunables|Bindings Panel Max Width|Advanced Settings > Debug > Tunables > Bindings Panel Max Width
 vr_menu_bindpanel_max_height|2|Tunables|Bindings Panel Max Height|Advanced Settings > Debug > Tunables > Bindings Panel Max Height
 vr_menu_kofi_glow|2|Tunables|Ko-fi Glow|Advanced Settings > Debug > Tunables > Ko-fi Glow
@@ -5902,9 +5906,6 @@ vr_box3d_mesh_ghosts|2|Debug - Profiling and Memory|Physics Mesh Ghost Handling|
 vr_agarms_warm|2|Debug - Profiling and Memory|Armed Humanoids: Arms' Warm Start|Advanced Settings > Debug > Profiling and Memory > Armed Humanoids: Arms' Warm Start
 vr_agarms_fast|2|Debug - Profiling and Memory|Armed Humanoids: Arms' Grip Slide Bisected|Advanced Settings > Debug > Profiling and Memory > Armed Humanoids: Arms' Grip Slide Bisected
 vr_agarms_retarget|2|Debug - Profiling and Memory|Armed Humanoids: AD Crossbow Knight Arms Retargeted|Advanced Settings > Debug > Profiling and Memory > Armed Humanoids: AD Crossbow Knight Arms Retargeted
-vr_agpose_native|2|Debug - Profiling and Memory|Armed Humanoids: Pose in the Engine|Advanced Settings > Debug > Profiling and Memory > Armed Humanoids: Pose in the Engine
-vr_qc_native_think|2|Debug - Profiling and Memory|Armed Humanoids: Quiet Weapon Checks in the Engine|Advanced Settings > Debug > Profiling and Memory > Armed Humanoids: Quiet Weapon Checks in the Engine
-vr_qc_builtin_fast|2|Debug - Profiling and Memory|QuakeC's Busiest Builtins, Faster|Advanced Settings > Debug > Profiling and Memory > QuakeC's Busiest Builtins, Faster
 vr_think_spread|2|Debug - Profiling and Memory|Monsters' Thinks Spread over Frames|Advanced Settings > Debug > Profiling and Memory > Monsters' Thinks Spread over Frames
 |2|Debug - Profiling and Memory|Monsters' Thinks a Frame|Advanced Settings > Debug > Profiling and Memory > Monsters' Thinks a Frame
 vr_agrunt_think_lod|2|Debug - Profiling and Memory|Armed Humanoids: Far Unseen Weapon Thinks Less Often|Advanced Settings > Debug > Profiling and Memory > Armed Humanoids: Far Unseen Weapon Thinks Less Often
