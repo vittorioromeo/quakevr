@@ -2765,3 +2765,23 @@ grid read anew and the posed box made in each eye) and 2048 (the dynamic lightma
 - The cull's cost is the posed models' bone boxes (first eye 0.33 of 0.53 ms), not the frustum test (0.04): a combined
   frustum for both eyes would save under 0.1 ms. The merge threshold 4096 is worse: kept at 1024.
 - Next: the posed box kept across frames while the bones hold still; modellight::direction's traces (0.33 ms).
+
+## Pose serials, armour matrices kept, light direction kept (questopt5-10, 2026-11-30)
+
+PC only (no headset block this round: the budget went on finding where "cull box" goes). `-glescompat`, ad_sepulcher,
+every monster woken, `vr_profile_detail 4`, in-run ABBA x 2 of `r_perf_off`, 288 frames a block, first eye, ms a frame.
+
+| change | r_perf_off off -> on | inst light dir | cull box | of it: box bones |
+|---|---|---|---|---|
+| light direction kept where sampled | 65536 -> 0 | 0.105 -> 0.073 (4 of 4 pairs) | 0.228 -> 0.228 | 0.188 -> 0.190 |
+| posed box + armour matrices kept by pose serial | 352256 -> 0 | (mixed in) | 0.21 -> 0.21 | 0.17 -> 0.17 |
+
+- "cull box" in this scene is the joints' leather (`#bridge`, 252 one-vertex bones) made for the cull (bridgeBones, once
+  a frame: the draw then uses it): `box bones` is nearly all of it, the box loop itself 0.02 ms. Only 3 armoured
+  bodies (on the authored rig, `#rig2`) here, and they animate every frame: their pose serial is new each frame (the
+  kept boxes counted, ~50%, are the other passes of the same frame), so nothing is kept across frames in this scene.
+- Still bodies do keep it: e1m1 with 8 grunt ragdolls coming to rest, 21,097 boxes kept to 3,439 made over 600 frames
+  (r_perf_off 32768 compares every kept one: 0 differ; ad_sepulcher 5,628 compared, 0 differ).
+- The light direction (vr_modellight.cpp): 3,984 kept to 2,140 traced over 600 frames (r_perf_off 131072: 0 differ).
+- Next: the Quest A/B of these (expected: light direction ~0.33 -> ~0.23 ms first eye); the leather's cost
+  (bridgeBones/evalBridge: the skin-under pushes, two passes) or culling it by its body's box plus a measured margin.
