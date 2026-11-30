@@ -1040,3 +1040,56 @@ the end. No tests (his words: build only).
   calls behind sys wrappers changes code (not obj-provable), left for a decision.
 - Next: (1) vr_tunables.hpp by area (as gen_cvar_areas.py: x204, 44 ms), (2) q_stdinc.h's last 176 users (game_rt.h x97:
   the game groups), (3) vr_hands.hpp (x283: its glm::mat3 members), (4) windows.h wrappers if he wants code moved.
+
+**includes-9** (vr_tunables.hpp by area, game_rt.h without q_stdinc.h, the game files compile alone, a few fat leaves).
+Each step: syntax_check.py, obj_compare against the step's parent (`--old-tree --align-lines`, an explicit sha), commit.
+No tests (his words: build only).
+- vr_tunables.hpp by area: `Misc/quakevr/includes/gen_tunable_areas.py` writes `Quake/vr/tunables/vr_tunables_<area>.hpp`
+  (52 areas + `vr_tunables_all.hpp`; areas as the cvars': the word after `vr_`, under 20 merged by first letter) from
+  vr_tunables.inc. Each defines its constants as vr_tunables.hpp did: `tunables[<number>]` references (a development
+  build), constexpr Tunables with the default (QVR_RELEASE). vr_tunables.hpp keeps the TunableId enum and includes them
+  all; vr_tunable_type.hpp holds Tunable/tunableValue with no includes. qvr_checks `tunable_areas` (--check) and
+  vr_tunables.cpp's static_asserts (each name's number in a development build, its default and name in a release)
+  catch a stale header; tune_promote.py reruns the generator after writing defaults. `replace_vr_tunables.py`: 191
+  files include the areas they read (128 one area), +vr_tunables_api.hpp where they call its functions; one keeps
+  vr_tunables.hpp (vr_menu_pages_debug.cpp: the numbers). An edit of a default now recompiles one area's users.
+  Objects 33/33 identical (both flavours syntax-checked: `syntax_check.py --define QVR_RELEASE`, new).
+- game_rt.h: q_defs.h + `<string.h>` (QCPP_SEQ's strcmp) instead of q_stdinc.h; all 714 game files compile alone
+  without it (the few that call stdio include it). header_cost 64 -> 48 ms (game_rt.h alone, like a game file).
+  13 game files that never touch `G` lose game_globals.h. Objects: 25/25 identical but for the UCRT's
+  `/FAILIFMISMATCH:_CRT_STDIO_ISO_WIDE_SPECIFIERS` directive (no stdio.h).
+- game_globals.h (42 ms a parse: 35,291 members, one struct): not split. game_defs.cpp names every member
+  (offsetof for the globals table), and the code reads 25,679 of them by name (73%): a slim struct for the code with
+  the rest as padding would save ~10 ms a group and need a second type and a generator; a split by area cannot keep
+  `G->name` on one type. Only 13 of 713 game files never touch G (above). The lever left is the unity groups'
+  count (97 groups x ~100 ms of game_rt.h + game_globals.h each): game_unity.py's group size, not an include change.
+- The 10 game files that failed syntax_check alone (ad_client, cu_client, honey_subs, orig_mon_wizard...) lose 38
+  unused `constexpr int` offsets (fld/qb constants no code names; -Wunused-const-variable): syntax_check 1380/1380.
+- vr_units.hpp without `<cstdlib>` (stdlib.h x123 through it): the bot eye height (atof of vr_world_scale's default)
+  moves to `vr_units_bot.hpp` for its 3 users. Objects 161/161 identical.
+- imgui_internal.h under clang: `<xmmintrin.h>` (ImRsqrt) instead of `<immintrin.h>` (7 TUs, 7/7 identical). Box3D's
+  verstable.h under clang-cl: no `<intrin.h>` (_BitScanForward64/Reverse64 are clang builtins; 64/65 identical,
+  physics_world.c's old side does not build in the export). Both marked QVR.
+
+| full rebuild (profile_build.sh, QVR_NO_POOL=1) | wall | load | compile CPU-s | frontend |
+|---|---|---|---|---|
+| his path (PCH), before (includes-8 after) | 79.1 s | 83% | 930 | 274 |
+| his path (PCH), midway (tunables, game_rt.h) | 87.2 s | 74% | 887 | 250 |
+| his path (PCH), after | 61.3 s | 55% | 698 | 188 |
+| no PCH, before (includes-8 after) | 56.4 s | 76% | 947 | 342 |
+| no PCH, after | 78.4 s | 45% | 703 | 229 |
+
+- The load fell from ~80% to ~50% between the runs, so part of the CPU-s drop is the machine (the same headers'
+  avg ms fell ~25% too). Per header, his path: game_rt.h 14.6 s (x97) -> 8.1 s (83 ms); vr_tunables.hpp 9.0 s, q_stdinc.h
+  11.6 s, immintrin.h 9.8 s (x31) and intrin.h off the top-10; stdlib.h 11.6 s x602 -> 4.9 s x379. No PCH:
+  q_stdinc.h 13.3 s x176 and vr_hands.hpp off the list; game_rt.h 13.8 -> 8.8 s.
+- His path top-10 after: windows.h 11.1 s (x50), q_windows.h 9.2 (x36), game_rt.h 8.1, game_globals.h 7.1, stdio.h 6.6
+  (x400), string.h 5.8 (x588), vr_box3d_internal.hpp 5.4 (x27), vr_api.h 4.9 (x360), stdlib.h 4.9 (x379),
+  vr_menu_internal.hpp 3.7 (x8, 465 ms). No PCH: q_defs.h 11.1 (x683), glm/vec3.hpp 9.8, game_rt.h 8.8,
+  gtc/quaternion.hpp 8.0, windows.h 8.0, game_globals.h 7.7, mat3x3.hpp 7.4, q_gl.h 7.2, vr_box3d_internal.hpp 6.6,
+  geometric.hpp 6.6.
+- Next: (1) windows.h / q_windows.h (x50 / x36: the Win32 callers; wrappers change code: his call), (2) the game's
+  unity group count (game_unity.py: fewer, larger groups parse game_rt.h + game_globals.h fewer times), (3) vr_api.h
+  (x360, 13 ms: split by hook area like the cvars), (4) vr_menu_internal.hpp (x8, 465 ms), (5) q_stdinc.h's last 80
+  direct users (30 engine C files with other-OS branches, 50 VR files with C-library .inc pieces: replace_stdinc.py's
+  skips), (6) glm's vec3 core (type_vec3.hpp is the cost; `ext/vector_float3.hpp` alone is no cheaper).
