@@ -14,6 +14,8 @@ extern cvar_t vr_mp_avatar_draw;
 extern cvar_t vr_mp_holsters_on_body;
 extern cvar_t vr_mp_body;
 extern cvar_t vr_mp_test_campaign_missing;
+extern cvar_t vr_mp_mapcheck;
+extern cvar_t vr_mp_test_mapcheck_alter;
 extern cvar_t vr_mp_download;
 extern cvar_t vr_mp_rejoin_keep;
 extern cvar_t vr_mp_guest_admin;

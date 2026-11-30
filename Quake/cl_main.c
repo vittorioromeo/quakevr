@@ -351,6 +351,7 @@ void CL_SignonReply (void)
 		break;
 
 	case 2:
+		VR_MapCheckAsk (); // QVR: a Quake VR server's map files asked for, answered before the spawn (vr/vr_mapcheck.cpp)
 		MSG_WriteByte (&cls.message, clc_stringcmd);
 		CL_SeatName (CL_SeatIndex (), str, sizeof (str)); // QVR: (splitscreen: seat n's own)
 		MSG_WriteString (&cls.message, va("name \"%s\"\n", str));
@@ -374,6 +375,7 @@ void CL_SignonReply (void)
 
 	case 4:
 		cl.spawntime = cl.mtime[0];
+		VR_MapCheckSignedOn (); // QVR: an older server's unanswered map check said (vr/vr_mapcheck.cpp)
 		Con_DPrintf ("Client signed on: %s\n", cl.mapname); // QVR: (changelevel_signon_test.sh waits on it)
 		if (!CL_SeatHeadless ()) // QVR: (seat 0's screen: phase 7 gives the others theirs)
 			SCR_EndLoadingPlaque ();		// allow normal screen updates
