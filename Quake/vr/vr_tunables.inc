@@ -2111,9 +2111,9 @@ QVR_TUNABLE(vr_flat_wuipoint_click_roll, "-25") // degrees the poked hand rolls 
 QVR_TUNABLE(vr_flat_wuitext_glow, "0.4") // world menu panels: share of the screen text glow and panel glow kept (1: as the other CRT boards)
 QVR_TUNABLE(vr_flat_wuitext_sharp, "3") // world menu panels: texture levels sharper than the other boards read (0: as them; the text's edges)
 QVR_TUNABLE(vr_flat_wuitext_title, "1.25") // world menu panels: a section header row's size (a section inside a page), times the row text's
-QVR_TUNABLE(vr_flat_wuitext_head, "1.25") // world menu panels: the page's name over the rows ("Turning and Looking"): its size, times the row text's; drawn centred on the rows
+QVR_TUNABLE(vr_flat_wuitext_head, "1.75") // world menu panels: the page's name over the rows ("Turning and Looking"): its size, times the row text's; drawn centred on the rows
 QVR_TUNABLE(vr_flat_wuitext_head_above, "4") // world menu panels: the page name's space above it, menu pixels
-QVR_TUNABLE(vr_flat_wuitext_head_below, "2") // world menu panels: the page name's space between it and the first row, menu pixels
+QVR_TUNABLE(vr_flat_wuitext_head_below, "8") // world menu panels: the page name's space between it and the first row, menu pixels
 QVR_TUNABLE(vr_flat_wuipoint_rest_fwd, "0.05") // the resting hand: in front of its shoulder, a share of the arm's reach
 QVR_TUNABLE(vr_flat_wuipoint_rest_out, "0.25") // ... out at its own side, a share of the arm's reach
 QVR_TUNABLE(vr_flat_wuipoint_rest_down, "0.85") // ... below its shoulder, a share of the arm's reach

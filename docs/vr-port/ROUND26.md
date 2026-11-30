@@ -12217,3 +12217,14 @@ His words (2026-12-01): "The type-safety seems worth it. Can we keep the type-sa
   each of the 6 kinds x 13 class entries equips and QC poses the subject in that class, or the kind holds no weapon of it
   (said). 78/0: Pole Weapon (Spear) gives the spear for all 6 kinds. vr_rigstudio_test_qol 27/0,
   vr_toolgun_armed_pair_test 7/0. Scene rigstudio_spear.
+## xhairstatic: static visor crosshair, hidden under a panel cursor (agent/xhairstatic)
+
+His words 2026-12-01 (flatscreen session feedback, item 3): "Can you add an option for the visor crosshair to always stay static? It would
+still grow with recoil and look the same, but it would always be at the center (i.e. it doesn't try to predict throws, react to weapons being
+occluded, etc.)." And: "One more small thing: crosshair should be hidden when the cursor is visible in a world ui panel".
+
+- `vr_flat_xhair_static` (saved, default 0; Options row "Static Visor Crosshair" beside Visor Crosshair Centring): each hand's point is the
+  view's centre, snapped, never dimmed as blocked or reloading, no throw landing; recoil/melee spread still applies (vr_flatxhair.cpp, update).
+- A world panel's arrow cursor up (worldui::pointing(), static on or off): the visor crosshair is not drawn and Quake's own is hidden too
+  (VR_FlatXhairOn); back when the cursor goes.
+- Test: flatxhair_test.sh scenarios staticflush/staticwall/staticthrow and panel/panelstatic/panelaway (37 passed, 0 failed).

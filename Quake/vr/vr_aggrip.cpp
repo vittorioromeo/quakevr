@@ -50,10 +50,10 @@ constexpr GlobalRow globalDefaults[] = {
     // (Vittorio's, set in the Pose Studio: proposed_defaults/agrunt_grips_2026-10-24_13-33-26.txt; the grunt's Main and
     // the enforcer's Off from his vr_agrunt_grips of 14:24, Misc/quakevr/pose_defaults.py; the grunt's Main and Second
     // and the enforcer's Second from his vr_agrunt_grips of 2026-10-25 17:50, approved 2026-10-25)
-    {0, aggrip::Main, 1.17f, 0.71f, 3.06f, 3.7f, -3.3f, -5.2f},
+    {0, aggrip::Main, -1.13f, 0.16f, 2.71f, -19.0f, -87.8f, -5.2f},
     {0, aggrip::Off, 3.56f, -0.32f, -0.81f, 10.0f, -78.5f, -81.2f}, // (the left hand's rest hold is under a barrel: a pistol grip turned into it)
     {0, aggrip::Second, -3.21f, -0.55f, -0.56f, -35.4f, 27.2f, -24.5f},
-    {1, aggrip::Main, 1.71f, 0.55f, 3.13f, 15.0f, -4.2f, -2.7f},
+    {1, aggrip::Main, 1.96f, -0.45f, 3.23f, 15.0f, -56.8f, -2.7f},
     {1, aggrip::Off, 0.89f, -0.53f, -2.72f, -11.5f, -87.1f, -153.0f},
     {1, aggrip::Second, 12.09f, 9.17f, -0.14f, -39.5f, 9.1f, 33.2f},
     // (the armed knight (agent/knightpose): his hands' grip frames are turned as his rest pose's sword, so with no Second
