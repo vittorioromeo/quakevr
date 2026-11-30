@@ -27,6 +27,7 @@
 #include "vr_startlog.hpp"
 
 #include "vr_api.h"
+#include "q_gltypes.h"
 
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/SizeT.hpp"

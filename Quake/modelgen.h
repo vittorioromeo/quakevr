@@ -87,7 +87,7 @@ typedef struct {
 
 // TODO: could be shorts
 
-typedef struct {
+typedef struct stvert_t { // QVR (includes12): tagged for forward typedefs (vr_api.h)
 	int		onseam;
 	int		s;
 	int		t;
@@ -103,7 +103,7 @@ typedef struct dtriangle_s {
 // This mirrors trivert_t in trilib.h, is present so Quake knows how to
 // load this data
 
-typedef struct {
+typedef struct trivertx_t { // QVR (includes12): tagged for forward typedefs (vr_api.h)
 	byte	v[3];
 	byte	lightnormalindex;
 } trivertx_t;

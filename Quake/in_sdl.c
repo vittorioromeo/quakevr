@@ -49,6 +49,7 @@ https://github.com/yquake2/yquake2/blob/master/src/client/input/sdl.c
 #include "host.h"
 #include "filelist.h"
 #include "vr/vr_api.h"
+#include "cvar_type.h"
 #if defined(SDL_FRAMEWORK) || defined(NO_SDL_CONFIG)
 #include <SDL2/SDL.h>
 #else

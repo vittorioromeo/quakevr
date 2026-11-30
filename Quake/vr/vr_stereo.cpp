@@ -90,6 +90,7 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Tan.hpp"
 #include "vr_api.h"
+#include "q_gltypes.h"
 #include "vr_api_render.h"
 
 

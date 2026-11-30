@@ -57,6 +57,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "q_ctype.h"
 #include "json.h"
 #include "vr/vr_api.h"
+#include "cvar_type.h"
 #include <time.h>
 #ifndef WITHOUT_CURL
 #include "q_winsock.h" // (before curl.h, whose <winsock2.h> is all of <windows.h>; inet_pton, sockaddr_in6: Download_LocalHost)

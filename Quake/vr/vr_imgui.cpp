@@ -16,6 +16,7 @@
 #include "thirdparty/imgui/imgui_impl_opengl3.h"
 #include "thirdparty/imgui/imgui_impl_sdl2.h"
 #include "vr_api.h"
+#include "q_gltypes.h"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strlen.hpp"
 #include "Zancle/Base/Strncmp.hpp"

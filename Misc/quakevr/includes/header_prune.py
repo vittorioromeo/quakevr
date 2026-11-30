@@ -2,6 +2,8 @@
 each file that relied on them through it the headers it actually uses (includes11, 2026-11-30).
 
 1. clang-include-cleaner on the header (as its own main file) lists the includes no name in the header's text needs.
+   --drop REGEX also drops the matching includes the header still uses: the ones it will forward-declare instead
+   (run before adding the declarations, so the users' plans still see the names as the dropped headers'; includes12).
    Kept anyway: <system> includes (the tool maps their names to detail headers: glm/detail/..., ucrt internals) and any
    include matching --keep (a regex on the spelled name).
 2. The header's users: every compile_commands.json file that includes it, directly or through another project header.
@@ -26,6 +28,7 @@ INC_RE = re.compile(r'^\s*#\s*include\s*([<"])([^>"]+)[>"]')
 args = sys.argv[1:]
 apply = False
 keep = None
+force = None
 jobs = os.cpu_count() or 8
 header = None
 i = 0
@@ -33,6 +36,9 @@ while i < len(args):
     a = args[i]
     if a == "--apply":
         apply = True
+    elif a == "--drop":
+        force = re.compile(args[i + 1])
+        i += 1
     elif a == "--keep":
         keep = re.compile(args[i + 1])
         i += 1
@@ -78,6 +84,12 @@ def cleaner(path):
 # 1. The header's own unused includes.
 rem, _ = cleaner(header)
 drop = [(q, n, ln) for q, n, ln in rem if q == '"' and not (keep and keep.search(n))]
+if force:  # --drop: includes the header will forward-declare instead (run it before adding the declarations)
+    have = {ln for _, _, ln in drop}
+    for n, txt in enumerate(read(header).splitlines(), 1):
+        m = INC_RE.match(txt)
+        if m and m.group(1) == '"' and force.search(m.group(2)) and n not in have:
+            drop.append(('"', m.group(2), n))
 # The tool does not count a using-directive as a use: keep a header that opens a namespace the header's
 # `using namespace a::b;` names (vr_box3d_internal.hpp's qvr::progs, from vr_progs.hpp).
 used_ns = set(re.findall(r"^\s*using\s+namespace\s+([\w:]+)\s*;", read(header), re.M))
@@ -136,36 +148,46 @@ while todo:
             todo.append((os.path.basename(p), direct))
 users = sorted(via)
 
-# 3. What the pruned header still brings: its kept includes' closure.
+# 3. What the pruned header still brings (its kept includes' closure) and what it brought whole (the whole header's):
+# a user gets only the headers the dropped includes used to bring it (not the ones it reaches by its other includes).
 e0 = by_file[users[0]]
-with tempfile.NamedTemporaryFile("w", suffix=".cpp", delete=False, dir=os.path.dirname(header)) as tf:
-    tf.write("".join(k + "\n" for k in kept_incs))
-    probe = tf.name
-argv = [a for a in e0["arguments"][:-1] if not a.startswith("/Fo") and a != "/c"] + ["/Zs", "/showIncludes", probe]
-r = subprocess.run(argv, cwd=e0["directory"], capture_output=True, text=True, check=False)
-with open(probe, "w") as fh:  # emptied, left for the caller's scratch cleanup (no deletes in this workflow)
-    fh.write("")
-os.replace(probe, os.path.join(TREE, "scratch", "header_prune_probe.cpp"))
-if r.returncode != 0:
-    errs = [ln for ln in (r.stdout + r.stderr).splitlines() if "error" in ln][:8]
-    sys.exit("header_prune: the kept includes do not compile alone:\n" + "\n".join(errs))
-reach = set()
-for ln in r.stdout.splitlines():
-    m = re.match(r"^Note: including file:\s*(.*)$", ln)
-    if m:
-        reach.add(norm(m.group(1).strip()))
 
 
-def reached(spelled):
+def closure(lines):
+    with tempfile.NamedTemporaryFile("w", suffix=".cpp", delete=False, dir=os.path.dirname(header)) as tf:
+        tf.write("".join(k + "\n" for k in lines))
+        probe = tf.name
+    argv = [a for a in e0["arguments"][:-1] if not a.startswith("/Fo") and a != "/c"] + ["/Zs", "/showIncludes", probe]
+    r = subprocess.run(argv, cwd=e0["directory"], capture_output=True, text=True, check=False)
+    with open(probe, "w") as fh:  # emptied, left for the caller's scratch cleanup (no deletes in this workflow)
+        fh.write("")
+    os.replace(probe, os.path.join(TREE, "scratch", "header_prune_probe.cpp"))
+    if r.returncode != 0:
+        errs = [ln for ln in (r.stdout + r.stderr).splitlines() if "error" in ln][:8]
+        sys.exit("header_prune: the kept includes do not compile alone:\n" + "\n".join(errs))
+    out = set()
+    for ln in r.stdout.splitlines():
+        m = re.match(r"^Note: including file:\s*(.*)$", ln)
+        if m:
+            out.add(norm(m.group(1).strip()))
+    return out
+
+
+reach = closure(kept_incs)
+reach_old = closure(['#include "%s"' % header.replace("\\", "/")]) | {norm(header)}
+
+
+def reached(spelled, where=None):
     s = "/" + spelled.replace("\\", "/").lower()
-    return any(p.endswith(s) for p in reach)
+    return any(p.endswith(s) for p in (reach if where is None else where))
 
 
 def user_plan(p):
     _, ins = cleaner(p)
     txt = read(p)
     have = {m.group(2) for m in map(INC_RE.match, txt.splitlines()) if m}
-    add = [(q, n) for q, n in ins if q == '"' and n not in have and not reached(n)]
+    add = [(q, n) for q, n in ins
+           if q == '"' and n not in have and not reached(n) and reached(n, reach_old)]
     return p, add
 
 

@@ -29,6 +29,7 @@
 #include "vr_mem.hpp"
 #include "vr_testkit.hpp"
 #include "vr_api.h"
+#include "q_gltypes.h"
 #include "vr_api_render.h"
 
 #include "Zancle/Algorithm/Sort.hpp"

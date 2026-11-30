@@ -19,6 +19,7 @@
 #include "vr_tracy.h"
 #include "tunables/vr_tunables_misc_m.hpp"
 #include "vr_api.h"
+#include "q_gltypes.h"
 
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Math/Abs.hpp"

@@ -29,17 +29,9 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 // The engine headers it uses (C and C++ alike: each has its own extern "C"; includes-3)
 #include "q_defs.h"
 #include "q_filefwd.h" // QVR (includes-8): FILE without <stdio.h>
-#include "progs.h"
-#include "wad.h"
 #include "render.h"
-#include "q_sound.h"
-#include "modelgen.h"
-#include "world.h"
+#include "cvar_type.h"
 typedef struct gltexture_s gltexture_t; // (pointers only: the texture manager is gl_texmgr.h)
-#include "sys.h"
-#include "zone.h"
-#include "cvar.h"
-#include "pr_comp.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -49,6 +41,22 @@ struct client_s;
 struct edict_s;
 struct qmodel_s;
 struct sizebuf_s;
+
+// QVR (includes12): the engine types it names, forward (pointers and the like only): not progs.h, world.h, q_sound.h,
+// modelgen.h, wad.h, zone.h, sys.h, pr_comp.h (a user that needs one includes it). The anonymous ones are tagged with
+// their typedef's name (C++ names unchanged).
+typedef struct edict_s edict_t;
+typedef struct trace_t trace_t;
+typedef struct qpic_t qpic_t;
+typedef struct sfx_s sfx_t;
+typedef struct channel_t channel_t;
+typedef struct portable_samplepair_t portable_samplepair_t;
+typedef struct stvert_t stvert_t;
+typedef struct dtriangle_s dtriangle_t;
+typedef struct trivertx_t trivertx_t;
+typedef struct cache_user_s cache_user_t;
+typedef int func_t;			// pr_comp.h
+typedef int64_t qfileofs_t; // sys.h
 
 // Teleporter brushes use water contents in BSP, but their interactions have no liquid effects.
 int VR_LiquidContents(struct qmodel_s* model, const float* point, int contents);

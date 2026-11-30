@@ -19,6 +19,7 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/String/ToString.hpp"
 #include "vr_api.h"
+#include "q_gltypes.h"
 
 #if defined(SDL_FRAMEWORK) || defined(NO_SDL_CONFIG)
 #include <SDL2/SDL.h>

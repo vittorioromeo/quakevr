@@ -43,6 +43,7 @@
 #include "vr_progs.hpp"
 #include "vr_testkit.hpp"
 #include "vr_trace.hpp"
+#include "vr_api.h"
 #include "tunables/vr_tunables_misc_s.hpp"
 #include "tunables/vr_tunables_nav.hpp"
 

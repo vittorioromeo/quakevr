@@ -30,6 +30,7 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sin.hpp"
 #include "vr_api.h"
+#include "gl_model.h"
 
 #include <stdlib.h>
 

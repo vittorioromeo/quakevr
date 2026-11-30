@@ -44,6 +44,7 @@
 #include "vr_engine_draw.hpp"
 #include "vr_backend.hpp"
 #include "vr_api.h"
+#include "q_gltypes.h"
 #include "vr_gadget.hpp"
 #include "vr_flatholster.hpp"
 #include "vr_gfx.hpp"

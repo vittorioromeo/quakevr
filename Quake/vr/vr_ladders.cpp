@@ -22,6 +22,7 @@
 #include "glquake.h"
 #include "host.h"
 #include "vr_api.h"
+#include "progs.h"
 #include "strl_fn.h"
 #include "cvars/vr_cvars_misc_l.hpp"
 #include "vr_brushes.hpp"

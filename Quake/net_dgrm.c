@@ -43,6 +43,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "net_defs.h"
 #include "net_dgrm.h"
 #include "vr/vr_api.h" // QVR: PRFL_QUAKEVR, QVR_NET_VERSION
+#include "cvar_type.h"
 #include "q_ctype.h" // QVR: (B23) room codes
 
 #if defined(_WIN32)

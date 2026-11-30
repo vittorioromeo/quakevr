@@ -66,6 +66,8 @@
 #include "Zancle/String/String.hpp"
 #include "Zancle/Vocabulary/UniquePtr.hpp"
 #include "vr_api.h"
+#include "progdefs.h"
+#include "q_gltypes.h"
 #include "vr_api_render.h"
 
 #include <stdio.h>

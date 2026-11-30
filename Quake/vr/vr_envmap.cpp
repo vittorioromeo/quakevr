@@ -44,6 +44,7 @@
 #include "vr_weapons.hpp"
 #include "vr_api_render.h"
 #include "vr_api.h"
+#include "q_gltypes.h"
 #include "vr_glutil.hpp"
 
 #if defined(SDL_FRAMEWORK) || defined(NO_SDL_CONFIG)

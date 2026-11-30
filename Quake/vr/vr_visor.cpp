@@ -62,6 +62,7 @@
 #include "Zancle/Math/Sqrt.hpp"
 #include "vr_zancle.hpp"
 #include "vr_api.h"
+#include "q_gltypes.h"
 #include "vr_api_render.h"
 
 

@@ -46,6 +46,7 @@
 #include "Zancle/String/String.hpp"
 #include "vr_startlog.hpp"
 #include "vr_api.h"
+#include "q_gltypes.h"
 #include "vr_envmap.hpp"
 #include "vr_lighting.hpp"
 #include "vr_strings.hpp"

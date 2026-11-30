@@ -5,6 +5,7 @@
 
 #include "vr_flatkick.hpp"
 #include "vr_api.h"
+#include "q_limits.h"
 #include "cvar_type.h"
 #include "cvars/vr_cvars_flat.hpp"
 #include "cvars/vr_cvars_misc_f.hpp"

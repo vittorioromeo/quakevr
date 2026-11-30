@@ -109,6 +109,7 @@
 #include "Zancle/Vocabulary/Pair.hpp"
 #include "vr_zancle.hpp"
 #include "vr_api.h"
+#include "q_gltypes.h"
 
 
 extern "C" qboolean Image_WritePNG(const char* name, byte* data, int width, int height, int bpp, qboolean upsidedown); // image.c

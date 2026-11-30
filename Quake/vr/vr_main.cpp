@@ -268,6 +268,7 @@
 #include "vr_permanent.hpp"
 #include "vr_upscale.hpp"
 #include "vr_api.h"
+#include "q_gltypes.h"
 #include "vr_api_render.h"
 
 #if defined(SDL_FRAMEWORK) || defined(NO_SDL_CONFIG)

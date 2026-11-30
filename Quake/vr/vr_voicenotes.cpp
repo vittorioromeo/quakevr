@@ -10,6 +10,7 @@
 #include <glm/vec3.hpp>
 #include <glm/geometric.hpp>
 #include "q_stdinc.h"
+#include "gl_model.h"
 #include "q_limits.h"
 #include "q_items.h"
 #include "sys.h"
