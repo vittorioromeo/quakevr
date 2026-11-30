@@ -128,7 +128,7 @@ inline float agdrawnframe (Ent a0)
 	qcpp_builtin (qcvm, 103, a0);
 	return detail::retF ();
 }
-inline float agkeytime (float a0, const glm::vec3 & a1, float a2)
+inline float agkeytime (float a0, const glm::vec3 &a1, float a2)
 {
 	qcpp_builtin (qcvm, 102, a0, a1, a2);
 	return detail::retF ();
@@ -148,12 +148,12 @@ inline glm::vec3 agposekey (float a0)
 	qcpp_builtin (qcvm, 100, a0);
 	return detail::retV ();
 }
-inline float agposesend (Ent a0, Ent a1, Ent a2, float a3, float a4, const glm::vec3 & a5, const glm::vec3 & a6, const glm::vec3 & a7)
+inline float agposesend (Ent a0, Ent a1, Ent a2, float a3, float a4, const glm::vec3 &a5, const glm::vec3 &a6, const glm::vec3 &a7)
 {
 	qcpp_builtin (qcvm, 105, a0, a1, a2, a3, a4, a5, a6, a7);
 	return detail::retF ();
 }
-inline glm::vec3 agstrikeblend (float a0, float a1, const glm::vec3 & a2, float a3)
+inline glm::vec3 agstrikeblend (float a0, float a1, const glm::vec3 &a2, float a3)
 {
 	qcpp_builtin (qcvm, 101, a0, a1, a2, a3);
 	return detail::retV ();
@@ -168,7 +168,7 @@ inline glm::vec3 agweaponextent (Ent a0)
 	qcpp_builtin (qcvm, 104, a0);
 	return detail::retV ();
 }
-inline void ambientsound (const glm::vec3 & a0, Str a1, float a2, float a3)
+inline void ambientsound (const glm::vec3 &a0, Str a1, float a2, float a3)
 {
 	qcpp_builtin (qcvm, 50, a0, a1, a2, a3);
 }
@@ -240,12 +240,12 @@ inline float bitshift (float number, float quantity)
 	qcpp_builtin (qcvm, 9663, number, quantity);
 	return detail::retF ();
 }
-inline glm::vec3 bladespinto (Ent a0, const glm::vec3 & a1, float a2, float a3)
+inline glm::vec3 bladespinto (Ent a0, const glm::vec3 &a1, float a2, float a3)
 {
 	qcpp_builtin (qcvm, 297, a0, a1, a2, a3);
 	return detail::retV ();
 }
-inline void bladewound (Ent a0, Ent a1, const glm::vec3 & a2, const glm::vec3 & a3, float a4)
+inline void bladewound (Ent a0, Ent a1, const glm::vec3 &a2, const glm::vec3 &a3, float a4)
 {
 	qcpp_builtin (qcvm, 295, a0, a1, a2, a3, a4);
 }
@@ -286,12 +286,12 @@ inline float botcarryparms (Ent a0)
 	qcpp_builtin (qcvm, 315, a0);
 	return detail::retF ();
 }
-inline float botflatpose (Ent a0, const glm::vec3 & a1, float a2, float a3, float a4)
+inline float botflatpose (Ent a0, const glm::vec3 &a1, float a2, float a3, float a4)
 {
 	qcpp_builtin (qcvm, 316, a0, a1, a2, a3, a4);
 	return detail::retF ();
 }
-inline float botmovethink (const glm::vec3 & a0)
+inline float botmovethink (const glm::vec3 &a0)
 {
 	qcpp_builtin (qcvm, 313, a0);
 	return detail::retF ();
@@ -334,47 +334,47 @@ inline float carry2hoff (Ent a0, Ent a1)
 	qcpp_builtin (qcvm, 197, a0, a1);
 	return detail::retF ();
 }
-inline glm::vec3 carryangles (Ent a0, const glm::vec3 & a1, float a2)
+inline glm::vec3 carryangles (Ent a0, const glm::vec3 &a1, float a2)
 {
 	qcpp_builtin (qcvm, 81, a0, a1, a2);
 	return detail::retV ();
 }
-inline glm::vec3 carrybody (Ent a0, Ent a1, const glm::vec3 & a2)
+inline glm::vec3 carrybody (Ent a0, Ent a1, const glm::vec3 &a2)
 {
 	qcpp_builtin (qcvm, 122, a0, a1, a2);
 	return detail::retV ();
 }
-inline glm::vec3 carryfit (Ent a0, const glm::vec3 & a1, const glm::vec3 & a2)
+inline glm::vec3 carryfit (Ent a0, const glm::vec3 &a1, const glm::vec3 &a2)
 {
 	qcpp_builtin (qcvm, 113, a0, a1, a2);
 	return detail::retV ();
 }
-inline glm::vec3 carryfrontpouch (Ent a0, const glm::vec3 & a1, const glm::vec3 & a2)
+inline glm::vec3 carryfrontpouch (Ent a0, const glm::vec3 &a1, const glm::vec3 &a2)
 {
 	qcpp_builtin (qcvm, 124, a0, a1, a2);
 	return detail::retV ();
 }
-inline glm::vec3 carrygrip (Ent a0, Ent a1, float a2, float a3, const glm::vec3 & a4, const glm::vec3 & a5, float a6)
+inline glm::vec3 carrygrip (Ent a0, Ent a1, float a2, float a3, const glm::vec3 &a4, const glm::vec3 &a5, float a6)
 {
 	qcpp_builtin (qcvm, 120, a0, a1, a2, a3, a4, a5, a6);
 	return detail::retV ();
 }
-inline glm::vec3 carryplace (Ent a0, const glm::vec3 & a1, const glm::vec3 & a2)
+inline glm::vec3 carryplace (Ent a0, const glm::vec3 &a1, const glm::vec3 &a2)
 {
 	qcpp_builtin (qcvm, 121, a0, a1, a2);
 	return detail::retV ();
 }
-inline glm::vec3 carrypouch (Ent a0, const glm::vec3 & a1, const glm::vec3 & a2)
+inline glm::vec3 carrypouch (Ent a0, const glm::vec3 &a1, const glm::vec3 &a2)
 {
 	qcpp_builtin (qcvm, 123, a0, a1, a2);
 	return detail::retV ();
 }
-inline float carryreach (Ent a0, const glm::vec3 & a1, float a2)
+inline float carryreach (Ent a0, const glm::vec3 &a1, float a2)
 {
 	qcpp_builtin (qcvm, 199, a0, a1, a2);
 	return detail::retF ();
 }
-inline void catchblend (float a0, Ent a1, const glm::vec3 & a2, const glm::vec3 & a3)
+inline void catchblend (float a0, Ent a1, const glm::vec3 &a2, const glm::vec3 &a3)
 {
 	qcpp_builtin (qcvm, 73, a0, a1, a2, a3);
 }
@@ -393,8 +393,9 @@ inline float checkbottom (Ent a0)
 }
 inline Ent checkclient ()
 {
-	qcpp_builtin (qcvm, 16);
-	return Ent (detail::retI ());
+	const Ent r = core::checkclient ();
+	detail::setRet (r.ofs ());
+	return r;
 }
 inline float clientlight (Ent a0)
 {
@@ -410,7 +411,7 @@ inline void close (float a0)
 {
 	qcpp_builtin (qcvm, 9634, a0);
 }
-inline void collectfx (float a0, Ent a1, float a2, float a3, const glm::vec3 & a4, const glm::vec3 & a5)
+inline void collectfx (float a0, Ent a1, float a2, float a3, const glm::vec3 &a4, const glm::vec3 &a5)
 {
 	qcpp_builtin (qcvm, 319, a0, a1, a2, a3, a4, a5);
 }
@@ -496,33 +497,33 @@ inline float debrisput (Ent a0, float a1)
 	qcpp_builtin (qcvm, 136, a0, a1);
 	return detail::retF ();
 }
-inline void debugdirparry (float a0, const glm::vec3 & a1, const glm::vec3 & a2)
+inline void debugdirparry (float a0, const glm::vec3 &a1, const glm::vec3 &a2)
 {
 	qcpp_builtin (qcvm, 228, a0, a1, a2);
 }
-inline float debugdirparryline (Ent a0, const glm::vec3 & a1, const glm::vec3 & a2, const glm::vec3 & a3, const glm::vec3 & a4)
+inline float debugdirparryline (Ent a0, const glm::vec3 &a1, const glm::vec3 &a2, const glm::vec3 &a3, const glm::vec3 &a4)
 {
 	qcpp_builtin (qcvm, 233, a0, a1, a2, a3, a4);
 	return detail::retF ();
 }
-inline float debugdirparrynote (float a0, const glm::vec3 & a1, const glm::vec3 & a2, const glm::vec3 & a3, const glm::vec3 & a4, const glm::vec3 & a5, const glm::vec3 & a6)
+inline float debugdirparrynote (float a0, const glm::vec3 &a1, const glm::vec3 &a2, const glm::vec3 &a3, const glm::vec3 &a4, const glm::vec3 &a5, const glm::vec3 &a6)
 {
 	qcpp_builtin (qcvm, 234, a0, a1, a2, a3, a4, a5, a6);
 	return detail::retF ();
 }
-inline void debugdisarm (Ent a0, float a1, const glm::vec3 & a2, const glm::vec3 & a3, float a4)
+inline void debugdisarm (Ent a0, float a1, const glm::vec3 &a2, const glm::vec3 &a3, float a4)
 {
 	qcpp_builtin (qcvm, 227, a0, a1, a2, a3, a4);
 }
-inline void debugdisarmnote (Ent a0, float a1, const glm::vec3 & a2, Str a3)
+inline void debugdisarmnote (Ent a0, float a1, const glm::vec3 &a2, Str a3)
 {
 	qcpp_builtin (qcvm, 236, a0, a1, a2, a3);
 }
-inline void debughitzone (Ent a0, float a1, const glm::vec3 & a2, const glm::vec3 & a3, float a4)
+inline void debughitzone (Ent a0, float a1, const glm::vec3 &a2, const glm::vec3 &a3, float a4)
 {
 	qcpp_builtin (qcvm, 224, a0, a1, a2, a3, a4);
 }
-inline glm::vec3 disarmhull (Ent a0, float a1, const glm::vec3 & a2, const glm::vec3 & a3, float a4)
+inline glm::vec3 disarmhull (Ent a0, float a1, const glm::vec3 &a2, const glm::vec3 &a3, float a4)
 {
 	qcpp_builtin (qcvm, 235, a0, a1, a2, a3, a4);
 	return detail::retV ();
@@ -545,12 +546,12 @@ inline void ejectcasings (float a0, float a1, float a2, float a3, float a4)
 {
 	qcpp_builtin (qcvm, 75, a0, a1, a2, a3, a4);
 }
-inline float embedprophold (Ent a0, Ent a1, float a2, const glm::vec3 & a3, const glm::vec3 & a4, const glm::vec3 & a5, float a6, float a7)
+inline float embedprophold (Ent a0, Ent a1, float a2, const glm::vec3 &a3, const glm::vec3 &a4, const glm::vec3 &a5, float a6, float a7)
 {
 	qcpp_builtin (qcvm, 98, a0, a1, a2, a3, a4, a5, a6, a7);
 	return detail::retF ();
 }
-inline float embedproppull (Ent a0, const glm::vec3 & a1, const glm::vec3 & a2, const glm::vec3 & a3, float a4, float a5, float a6)
+inline float embedproppull (Ent a0, const glm::vec3 &a1, const glm::vec3 &a2, const glm::vec3 &a3, float a4, float a5, float a6)
 {
 	qcpp_builtin (qcvm, 97, a0, a1, a2, a3, a4, a5, a6);
 	return detail::retF ();
@@ -559,7 +560,7 @@ inline void embedsay (Str a0)
 {
 	qcpp_builtin (qcvm, 294, a0);
 }
-inline float embedstick (Ent a0, Ent a1, const glm::vec3 & a2, const glm::vec3 & a3, float a4)
+inline float embedstick (Ent a0, Ent a1, const glm::vec3 &a2, const glm::vec3 &a3, float a4)
 {
 	qcpp_builtin (qcvm, 96, a0, a1, a2, a3, a4);
 	return detail::retF ();
@@ -579,8 +580,9 @@ inline float fileexists (Str a0)
 }
 inline Ent find (Ent start, int fld, Str match)
 {
-	qcpp_builtin (qcvm, 17, start, fld, match);
-	return Ent (detail::retI ());
+	const Ent r = core::find (start, fld, match);
+	detail::setRet (r.ofs ());
+	return r;
 }
 inline Ent findflags (Ent a0, int a1, float a2)
 {
@@ -592,22 +594,23 @@ inline Ent findflagsdue (Ent a0, int a1, float a2, int a3, float a4, int a5)
 	qcpp_builtin (qcvm, 305, a0, a1, a2, a3, a4, a5);
 	return Ent (detail::retI ());
 }
-inline Ent findflagsinview (Ent a0, int a1, float a2, const glm::vec3 & a3, float a4, float a5)
+inline Ent findflagsinview (Ent a0, int a1, float a2, const glm::vec3 &a3, float a4, float a5)
 {
 	qcpp_builtin (qcvm, 306, a0, a1, a2, a3, a4, a5);
 	return Ent (detail::retI ());
 }
-inline Ent findportalcone (const glm::vec3 & a0, float a1, const glm::vec3 & a2, float a3)
+inline Ent findportalcone (const glm::vec3 &a0, float a1, const glm::vec3 &a2, float a3)
 {
 	qcpp_builtin (qcvm, 256, a0, a1, a2, a3);
 	return Ent (detail::retI ());
 }
-inline Ent findradius (const glm::vec3 & org, float rad)
+inline Ent findradius (const glm::vec3 &org, float rad)
 {
-	qcpp_builtin (qcvm, 20, org, rad);
-	return Ent (detail::retI ());
+	const Ent r = core::findradius (org, rad);
+	detail::setRet (r.ofs ());
+	return r;
 }
-inline Ent findradiusmoving (const glm::vec3 & a0, float a1, float a2)
+inline Ent findradiusmoving (const glm::vec3 &a0, float a1, float a2)
 {
 	qcpp_builtin (qcvm, 152, a0, a1, a2);
 	return Ent (detail::retI ());
@@ -617,7 +620,7 @@ inline glm::vec3 flashlightbeam (Ent a0, float a1)
 	qcpp_builtin (qcvm, 277, a0, a1);
 	return detail::retV ();
 }
-inline void flatthrowaim (Ent a0, float a1, const glm::vec3 & a2)
+inline void flatthrowaim (Ent a0, float a1, const glm::vec3 &a2)
 {
 	qcpp_builtin (qcvm, 290, a0, a1, a2);
 }
@@ -626,7 +629,7 @@ inline glm::vec3 flatthrowfrom (Ent a0, float a1)
 	qcpp_builtin (qcvm, 291, a0, a1);
 	return detail::retV ();
 }
-inline void floattext (const glm::vec3 & a0, Str a1, const glm::vec3 & a2, float a3)
+inline void floattext (const glm::vec3 &a0, Str a1, const glm::vec3 &a2, float a3)
 {
 	qcpp_builtin (qcvm, 270, a0, a1, a2, a3);
 }
@@ -710,7 +713,7 @@ inline Str functionname (float a0)
 	qcpp_builtin (qcvm, 127, a0);
 	return Str (detail::retI ());
 }
-inline float getsurfacenearpoint (Ent e, const glm::vec3 & p)
+inline float getsurfacenearpoint (Ent e, const glm::vec3 &p)
 {
 	qcpp_builtin (qcvm, 9673, e, p);
 	return detail::retF ();
@@ -720,12 +723,12 @@ inline Str getsurfacetexture (Ent e, float s)
 	qcpp_builtin (qcvm, 9674, e, s);
 	return Str (detail::retI ());
 }
-inline float goresound (float a0, Ent a1, const glm::vec3 & a2, float a3)
+inline float goresound (float a0, Ent a1, const glm::vec3 &a2, float a3)
 {
 	qcpp_builtin (qcvm, 70, a0, a1, a2, a3);
 	return detail::retF ();
 }
-inline void grapplehold (Ent a0, float a1, const glm::vec3 & a2, float a3, float a4, float a5)
+inline void grapplehold (Ent a0, float a1, const glm::vec3 &a2, float a3, float a4, float a5)
 {
 	qcpp_builtin (qcvm, 311, a0, a1, a2, a3, a4, a5);
 }
@@ -734,11 +737,11 @@ inline float grapplereel (Ent a0, float a1, float a2)
 	qcpp_builtin (qcvm, 312, a0, a1, a2);
 	return detail::retF ();
 }
-inline void handimpact (float a0, float a1, const glm::vec3 & a2)
+inline void handimpact (float a0, float a1, const glm::vec3 &a2)
 {
 	qcpp_builtin (qcvm, 72, a0, a1, a2);
 }
-inline void handlineadd (Ent a0, float a1, const glm::vec3 & a2, const glm::vec3 & a3)
+inline void handlineadd (Ent a0, float a1, const glm::vec3 &a2, const glm::vec3 &a3)
 {
 	qcpp_builtin (qcvm, 231, a0, a1, a2, a3);
 }
@@ -751,12 +754,12 @@ inline void haptic (float a0, float a1, float a2, float a3, float a4)
 {
 	qcpp_builtin (qcvm, 71, a0, a1, a2, a3, a4);
 }
-inline float heldbox (Ent a0, const glm::vec3 & a1, const glm::vec3 & a2, float a3)
+inline float heldbox (Ent a0, const glm::vec3 &a1, const glm::vec3 &a2, float a3)
 {
 	qcpp_builtin (qcvm, 146, a0, a1, a2, a3);
 	return detail::retF ();
 }
-inline float heldshape (Ent a0, const glm::vec3 & a1, const glm::vec3 & a2)
+inline float heldshape (Ent a0, const glm::vec3 &a1, const glm::vec3 &a2)
 {
 	qcpp_builtin (qcvm, 145, a0, a1, a2);
 	return detail::retF ();
@@ -770,27 +773,27 @@ inline float highlighting ()
 	qcpp_builtin (qcvm, 274);
 	return detail::retF ();
 }
-inline float hitmodel_any (Ent a0, const glm::vec3 & a1, const glm::vec3 & a2, float a3)
+inline float hitmodel_any (Ent a0, const glm::vec3 &a1, const glm::vec3 &a2, float a3)
 {
 	qcpp_builtin (qcvm, 214, a0, a1, a2, a3);
 	return detail::retF ();
 }
-inline float hitmodel_part (Ent a0, const glm::vec3 & a1)
+inline float hitmodel_part (Ent a0, const glm::vec3 &a1)
 {
 	qcpp_builtin (qcvm, 219, a0, a1);
 	return detail::retF ();
 }
-inline glm::vec3 hitmodel_rest (Ent a0, const glm::vec3 & a1)
+inline glm::vec3 hitmodel_rest (Ent a0, const glm::vec3 &a1)
 {
 	qcpp_builtin (qcvm, 218, a0, a1);
 	return detail::retV ();
 }
-inline float hitmodel_segment (Ent a0, const glm::vec3 & a1, const glm::vec3 & a2, float a3, float a4)
+inline float hitmodel_segment (Ent a0, const glm::vec3 &a1, const glm::vec3 &a2, float a3, float a4)
 {
 	qcpp_builtin (qcvm, 210, a0, a1, a2, a3, a4);
 	return detail::retF ();
 }
-inline float hitmodel_skin (Ent a0, const glm::vec3 & a1, const glm::vec3 & a2)
+inline float hitmodel_skin (Ent a0, const glm::vec3 &a1, const glm::vec3 &a2)
 {
 	qcpp_builtin (qcvm, 220, a0, a1, a2);
 	return detail::retF ();
@@ -800,7 +803,7 @@ inline float hitmodel_target (Ent a0)
 	qcpp_builtin (qcvm, 209, a0);
 	return detail::retF ();
 }
-inline void hitreact (Ent a0, const glm::vec3 & a1, const glm::vec3 & a2, float a3, float a4, float a5)
+inline void hitreact (Ent a0, const glm::vec3 &a1, const glm::vec3 &a2, float a3, float a4, float a5)
 {
 	qcpp_builtin (qcvm, 69, a0, a1, a2, a3, a4, a5);
 }
@@ -809,7 +812,7 @@ inline glm::vec3 holsterpos (Ent a0, float a1)
 	qcpp_builtin (qcvm, 112, a0, a1);
 	return detail::retV ();
 }
-inline float impact (float a0, float a1, const glm::vec3 & a2, const glm::vec3 & a3, float a4)
+inline float impact (float a0, float a1, const glm::vec3 &a2, const glm::vec3 &a3, float a4)
 {
 	qcpp_builtin (qcvm, 299, a0, a1, a2, a3, a4);
 	return detail::retF ();
@@ -862,7 +865,7 @@ inline glm::vec3 limbplace (Ent a0, float a1, float a2)
 	qcpp_builtin (qcvm, 186, a0, a1, a2);
 	return detail::retV ();
 }
-inline glm::vec3 liquidentry (const glm::vec3 & a0, const glm::vec3 & a1)
+inline glm::vec3 liquidentry (const glm::vec3 &a0, const glm::vec3 &a1)
 {
 	qcpp_builtin (qcvm, 308, a0, a1);
 	return detail::retV ();
@@ -885,7 +888,7 @@ inline float magholsterpoll (Ent a0)
 	qcpp_builtin (qcvm, 111, a0);
 	return detail::retF ();
 }
-inline void makeforward (const glm::vec3 & a0)
+inline void makeforward (const glm::vec3 &a0)
 {
 	qcpp_builtin (qcvm, 200, a0);
 }
@@ -893,11 +896,11 @@ inline void makestatic (Ent a0)
 {
 	qcpp_builtin (qcvm, 47, a0);
 }
-inline void makevectors (const glm::vec3 & a0)
+inline Vectors makevectors (const glm::vec3 &angles)
 {
-	qcpp_builtin (qcvm, 2, a0);
+	return core::makevectors (angles);
 }
-inline float mapflametouch (Ent a0, const glm::vec3 & a1, const glm::vec3 & a2, float a3, float a4)
+inline float mapflametouch (Ent a0, const glm::vec3 &a1, const glm::vec3 &a2, float a3, float a4)
 {
 	qcpp_builtin (qcvm, 238, a0, a1, a2, a3, a4);
 	return detail::retF ();
@@ -917,11 +920,11 @@ inline float meleerun (Ent a0, float a1)
 	qcpp_builtin (qcvm, 284, a0, a1);
 	return detail::retF ();
 }
-inline void meleeshow (float a0, float a1, const glm::vec3 & a2, const glm::vec3 & a3, float a4)
+inline void meleeshow (float a0, float a1, const glm::vec3 &a2, const glm::vec3 &a3, float a4)
 {
 	qcpp_builtin (qcvm, 289, a0, a1, a2, a3, a4);
 }
-inline float meleeshowfoe (Ent a0, float a1, const glm::vec3 & a2, const glm::vec3 & a3, float a4)
+inline float meleeshowfoe (Ent a0, float a1, const glm::vec3 &a2, const glm::vec3 &a3, float a4)
 {
 	qcpp_builtin (qcvm, 293, a0, a1, a2, a3, a4);
 	return detail::retF ();
@@ -944,12 +947,12 @@ inline void MG3_sprint_args (Ent a0, int a1, float a2, float a3)
 {
 	qcpp_builtin (qcvm, 1922, a0, a1, a2, a3);
 }
-inline glm::vec3 modelanchor (Ent a0, const glm::vec3 & a1)
+inline glm::vec3 modelanchor (Ent a0, const glm::vec3 &a1)
 {
 	qcpp_builtin (qcvm, 216, a0, a1);
 	return detail::retV ();
 }
-inline glm::vec3 modelanchorpoint (Ent a0, const glm::vec3 & a1)
+inline glm::vec3 modelanchorpoint (Ent a0, const glm::vec3 &a1)
 {
 	qcpp_builtin (qcvm, 217, a0, a1);
 	return detail::retV ();
@@ -964,12 +967,12 @@ inline glm::vec3 modelcentre (Ent a0)
 	qcpp_builtin (qcvm, 206, a0);
 	return detail::retV ();
 }
-inline glm::vec3 modeloffsetto (Ent a0, const glm::vec3 & a1)
+inline glm::vec3 modeloffsetto (Ent a0, const glm::vec3 &a1)
 {
 	qcpp_builtin (qcvm, 203, a0, a1);
 	return detail::retV ();
 }
-inline glm::vec3 modelpoint (Ent a0, const glm::vec3 & a1, const glm::vec3 & a2)
+inline glm::vec3 modelpoint (Ent a0, const glm::vec3 &a1, const glm::vec3 &a2)
 {
 	qcpp_builtin (qcvm, 147, a0, a1, a2);
 	return detail::retV ();
@@ -984,19 +987,19 @@ inline float monstergroupget (Ent a0, float a1)
 	qcpp_builtin (qcvm, 165, a0, a1);
 	return detail::retF ();
 }
-inline void motionevent (Str a0, Str a1, float a2, float a3, const glm::vec3 & a4, Ent a5, Str a6)
+inline void motionevent (Str a0, Str a1, float a2, float a3, const glm::vec3 &a4, Ent a5, Str a6)
 {
 	qcpp_builtin (qcvm, 4691, a0, a1, a2, a3, a4, a5, a6);
 }
-inline void motionpoint (float a0, const glm::vec3 & a1, Str a2)
+inline void motionpoint (float a0, const glm::vec3 &a1, Str a2)
 {
 	qcpp_builtin (qcvm, 4692, a0, a1, a2);
 }
-inline void motionvalue (Str a0, const glm::vec3 & a1)
+inline void motionvalue (Str a0, const glm::vec3 &a1)
 {
 	qcpp_builtin (qcvm, 4693, a0, a1);
 }
-inline float movernear (const glm::vec3 & a0, float a1)
+inline float movernear (const glm::vec3 &a0, float a1)
 {
 	qcpp_builtin (qcvm, 153, a0, a1);
 	return detail::retF ();
@@ -1026,17 +1029,17 @@ inline glm::vec3 navplace (float a0)
 	qcpp_builtin (qcvm, 272, a0);
 	return detail::retV ();
 }
-inline glm::vec3 navplace (float a0, const glm::vec3 & a1)
+inline glm::vec3 navplace (float a0, const glm::vec3 &a1)
 {
 	qcpp_builtin (qcvm, 272, a0, a1);
 	return detail::retV ();
 }
-inline glm::vec3 navplace (float a0, const glm::vec3 & a1, float a2)
+inline glm::vec3 navplace (float a0, const glm::vec3 &a1, float a2)
 {
 	qcpp_builtin (qcvm, 272, a0, a1, a2);
 	return detail::retV ();
 }
-inline glm::vec3 navplace (float a0, const glm::vec3 & a1, float a2, float a3)
+inline glm::vec3 navplace (float a0, const glm::vec3 &a1, float a2, float a3)
 {
 	qcpp_builtin (qcvm, 272, a0, a1, a2, a3);
 	return detail::retV ();
@@ -1051,12 +1054,12 @@ inline float navshaft (Ent a0, float a1)
 	qcpp_builtin (qcvm, 327, a0, a1);
 	return detail::retF ();
 }
-inline float navshaftbot (Ent a0, Ent a1, const glm::vec3 & a2, float a3)
+inline float navshaftbot (Ent a0, Ent a1, const glm::vec3 &a2, float a3)
 {
 	qcpp_builtin (qcvm, 329, a0, a1, a2, a3);
 	return detail::retF ();
 }
-inline glm::vec3 navshaftclear (Ent a0, const glm::vec3 & a1)
+inline glm::vec3 navshaftclear (Ent a0, const glm::vec3 &a1)
 {
 	qcpp_builtin (qcvm, 328, a0, a1);
 	return detail::retV ();
@@ -1066,10 +1069,11 @@ inline float navsteer (Ent a0, Ent a1)
 	qcpp_builtin (qcvm, 326, a0, a1);
 	return detail::retF ();
 }
-inline Ent nextent (Ent a0)
+inline Ent nextent (Ent start)
 {
-	qcpp_builtin (qcvm, 41, a0);
-	return Ent (detail::retI ());
+	const Ent r = core::nextent (start);
+	detail::setRet (r.ofs ());
+	return r;
 }
 inline void objerror (Str e)
 {
@@ -1085,11 +1089,11 @@ inline float panelboard_read (Str a0, float a1, float a2, float a3, float a4, fl
 	qcpp_builtin (qcvm, 247, a0, a1, a2, a3, a4, a5);
 	return detail::retF ();
 }
-inline void particle (const glm::vec3 & a0, const glm::vec3 & a1, float a2, float a3)
+inline void particle (const glm::vec3 &a0, const glm::vec3 &a1, float a2, float a3)
 {
 	qcpp_builtin (qcvm, 42, a0, a1, a2, a3);
 }
-inline void particle2 (const glm::vec3 & a0, const glm::vec3 & a1, float a2, float a3)
+inline void particle2 (const glm::vec3 &a0, const glm::vec3 &a1, float a2, float a3)
 {
 	qcpp_builtin (qcvm, 67, a0, a1, a2, a3);
 }
@@ -1098,36 +1102,36 @@ inline float particleeffectnum (Str effectname)
 	qcpp_builtin (qcvm, 9676, effectname);
 	return detail::retF ();
 }
-inline void physicsblast (const glm::vec3 & a0, float a1)
+inline void physicsblast (const glm::vec3 &a0, float a1)
 {
 	qcpp_builtin (qcvm, 117, a0, a1);
 }
-inline float physicsdamp (Ent a0, const glm::vec3 & a1, float a2, float a3, float a4, const glm::vec3 & a5)
+inline float physicsdamp (Ent a0, const glm::vec3 &a1, float a2, float a3, float a4, const glm::vec3 &a5)
 {
 	qcpp_builtin (qcvm, 191, a0, a1, a2, a3, a4, a5);
 	return detail::retF ();
 }
-inline float physicspush (Ent a0, const glm::vec3 & a1, const glm::vec3 & a2)
+inline float physicspush (Ent a0, const glm::vec3 &a1, const glm::vec3 &a2)
 {
 	qcpp_builtin (qcvm, 148, a0, a1, a2);
 	return detail::retF ();
 }
-inline float physicspush (Ent a0, const glm::vec3 & a1, const glm::vec3 & a2, float a3)
+inline float physicspush (Ent a0, const glm::vec3 &a1, const glm::vec3 &a2, float a3)
 {
 	qcpp_builtin (qcvm, 148, a0, a1, a2, a3);
 	return detail::retF ();
 }
-inline float physicspush (Ent a0, const glm::vec3 & a1, const glm::vec3 & a2, float a3, float a4)
+inline float physicspush (Ent a0, const glm::vec3 &a1, const glm::vec3 &a2, float a3, float a4)
 {
 	qcpp_builtin (qcvm, 148, a0, a1, a2, a3, a4);
 	return detail::retF ();
 }
-inline float physicspush (Ent a0, const glm::vec3 & a1, const glm::vec3 & a2, float a3, float a4, float a5)
+inline float physicspush (Ent a0, const glm::vec3 &a1, const glm::vec3 &a2, float a3, float a4, float a5)
 {
 	qcpp_builtin (qcvm, 148, a0, a1, a2, a3, a4, a5);
 	return detail::retF ();
 }
-inline Ent physicsshot (const glm::vec3 & a0, const glm::vec3 & a1, const glm::vec3 & a2, float a3)
+inline Ent physicsshot (const glm::vec3 &a0, const glm::vec3 &a1, const glm::vec3 &a2, float a3)
 {
 	qcpp_builtin (qcvm, 190, a0, a1, a2, a3);
 	return Ent (detail::retI ());
@@ -1142,12 +1146,12 @@ inline glm::vec3 playerbodypoint (Ent a0, float a1)
 	qcpp_builtin (qcvm, 226, a0, a1);
 	return detail::retV ();
 }
-inline float playerhitzone (Ent a0, const glm::vec3 & a1, const glm::vec3 & a2)
+inline float playerhitzone (Ent a0, const glm::vec3 &a1, const glm::vec3 &a2)
 {
 	qcpp_builtin (qcvm, 225, a0, a1, a2);
 	return detail::retF ();
 }
-inline void playershock (Ent a0, float a1, const glm::vec3 & a2)
+inline void playershock (Ent a0, float a1, const glm::vec3 &a2)
 {
 	qcpp_builtin (qcvm, 80, a0, a1, a2);
 }
@@ -1156,20 +1160,21 @@ inline float playerstepsilent (Ent a0)
 	qcpp_builtin (qcvm, 239, a0);
 	return detail::retF ();
 }
-inline float pointcontents (const glm::vec3 & a0)
+inline float pointcontents (const glm::vec3 &p)
 {
-	qcpp_builtin (qcvm, 36, a0);
-	return detail::retF ();
+	const float r = core::pointcontents (p);
+	detail::setRet (r);
+	return r;
 }
-inline void pointparticles (float effectnum, const glm::vec3 & origin)
+inline void pointparticles (float effectnum, const glm::vec3 &origin)
 {
 	qcpp_builtin (qcvm, 9677, effectnum, origin);
 }
-inline void pointparticles (float effectnum, const glm::vec3 & origin, const glm::vec3 & dir)
+inline void pointparticles (float effectnum, const glm::vec3 &origin, const glm::vec3 &dir)
 {
 	qcpp_builtin (qcvm, 9677, effectnum, origin, dir);
 }
-inline void pointparticles (float effectnum, const glm::vec3 & origin, const glm::vec3 & dir, float count)
+inline void pointparticles (float effectnum, const glm::vec3 &origin, const glm::vec3 &dir, float count)
 {
 	qcpp_builtin (qcvm, 9677, effectnum, origin, dir, count);
 }
@@ -1178,7 +1183,7 @@ inline Ent portal_ai_client (Ent a0)
 	qcpp_builtin (qcvm, 324, a0);
 	return Ent (detail::retI ());
 }
-inline glm::vec3 portal_ai_gate (float a0, float a1, const glm::vec3 & a2)
+inline glm::vec3 portal_ai_gate (float a0, float a1, const glm::vec3 &a2)
 {
 	qcpp_builtin (qcvm, 334, a0, a1, a2);
 	return detail::retV ();
@@ -1188,12 +1193,12 @@ inline float portal_ai_gateinfo (float a0, float a1)
 	qcpp_builtin (qcvm, 325, a0, a1);
 	return detail::retF ();
 }
-inline glm::vec3 portal_ai_map (float a0, const glm::vec3 & a1, float a2)
+inline glm::vec3 portal_ai_map (float a0, const glm::vec3 &a1, float a2)
 {
 	qcpp_builtin (qcvm, 323, a0, a1, a2);
 	return detail::retV ();
 }
-inline float portal_ai_sight (Ent a0, Ent a1, const glm::vec3 & a2, const glm::vec3 & a3, float a4)
+inline float portal_ai_sight (Ent a0, Ent a1, const glm::vec3 &a2, const glm::vec3 &a3, float a4)
 {
 	qcpp_builtin (qcvm, 322, a0, a1, a2, a3, a4);
 	return detail::retF ();
@@ -1227,17 +1232,17 @@ inline float portal_handles (Ent a0, Ent a1)
 	qcpp_builtin (qcvm, 250, a0, a1);
 	return detail::retF ();
 }
-inline glm::vec3 portal_pullimage (const glm::vec3 & a0, const glm::vec3 & a1)
+inline glm::vec3 portal_pullimage (const glm::vec3 &a0, const glm::vec3 &a1)
 {
 	qcpp_builtin (qcvm, 257, a0, a1);
 	return detail::retV ();
 }
-inline glm::vec3 portal_pulltarget (Ent a0, const glm::vec3 & a1, float a2)
+inline glm::vec3 portal_pulltarget (Ent a0, const glm::vec3 &a1, float a2)
 {
 	qcpp_builtin (qcvm, 258, a0, a1, a2);
 	return detail::retV ();
 }
-inline glm::vec3 portal_turn (const glm::vec3 & a0)
+inline glm::vec3 portal_turn (const glm::vec3 &a0)
 {
 	qcpp_builtin (qcvm, 254, a0);
 	return detail::retV ();
@@ -1267,7 +1272,7 @@ inline Str precache_sound2 (Str a0)
 	qcpp_builtin (qcvm, 52, a0);
 	return Str (detail::retI ());
 }
-inline float propdrag (Ent a0, Ent a1, float a2, const glm::vec3 & a3, float a4, float a5, float a6, float a7)
+inline float propdrag (Ent a0, Ent a1, float a2, const glm::vec3 &a3, float a4, float a5, float a6, float a7)
 {
 	qcpp_builtin (qcvm, 99, a0, a1, a2, a3, a4, a5, a6, a7);
 	return detail::retF ();
@@ -1282,27 +1287,27 @@ inline float propvalue (Ent a0, Str a1)
 	qcpp_builtin (qcvm, 118, a0, a1);
 	return detail::retF ();
 }
-inline float pvsvisible (const glm::vec3 & a0, const glm::vec3 & a1)
+inline float pvsvisible (const glm::vec3 &a0, const glm::vec3 &a1)
 {
 	qcpp_builtin (qcvm, 281, a0, a1);
 	return detail::retF ();
 }
-inline float ragdollbone (Ent a0, const glm::vec3 & a1)
+inline float ragdollbone (Ent a0, const glm::vec3 &a1)
 {
 	qcpp_builtin (qcvm, 176, a0, a1);
 	return detail::retF ();
 }
-inline float ragdollbone (Ent a0, const glm::vec3 & a1, float a2)
+inline float ragdollbone (Ent a0, const glm::vec3 &a1, float a2)
 {
 	qcpp_builtin (qcvm, 176, a0, a1, a2);
 	return detail::retF ();
 }
-inline float ragdollbone (Ent a0, const glm::vec3 & a1, float a2, const glm::vec3 & a3)
+inline float ragdollbone (Ent a0, const glm::vec3 &a1, float a2, const glm::vec3 &a3)
 {
 	qcpp_builtin (qcvm, 176, a0, a1, a2, a3);
 	return detail::retF ();
 }
-inline float ragdollboxpart (Ent a0, const glm::vec3 & a1, const glm::vec3 & a2, float a3)
+inline float ragdollboxpart (Ent a0, const glm::vec3 &a1, const glm::vec3 &a2, float a3)
 {
 	qcpp_builtin (qcvm, 178, a0, a1, a2, a3);
 	return detail::retF ();
@@ -1322,12 +1327,12 @@ inline glm::vec3 ragdollcut (Ent a0, float a1, float a2)
 	qcpp_builtin (qcvm, 181, a0, a1, a2);
 	return detail::retV ();
 }
-inline float ragdollcutlimb (Ent a0, float a1, const glm::vec3 & a2, float a3)
+inline float ragdollcutlimb (Ent a0, float a1, const glm::vec3 &a2, float a3)
 {
 	qcpp_builtin (qcvm, 182, a0, a1, a2, a3);
 	return detail::retF ();
 }
-inline float ragdolldecap (Ent a0, const glm::vec3 & a1, float a2)
+inline float ragdolldecap (Ent a0, const glm::vec3 &a1, float a2)
 {
 	qcpp_builtin (qcvm, 180, a0, a1, a2);
 	return detail::retF ();
@@ -1337,17 +1342,17 @@ inline float ragdolldrown (Ent a0, float a1)
 	qcpp_builtin (qcvm, 166, a0, a1);
 	return detail::retF ();
 }
-inline float ragdollfling (Ent a0, const glm::vec3 & a1)
+inline float ragdollfling (Ent a0, const glm::vec3 &a1)
 {
 	qcpp_builtin (qcvm, 173, a0, a1);
 	return detail::retF ();
 }
-inline float ragdollgetup (Ent a0, float a1, float a2, const glm::vec3 & a3, const glm::vec3 & a4, float a5)
+inline float ragdollgetup (Ent a0, float a1, float a2, const glm::vec3 &a3, const glm::vec3 &a4, float a5)
 {
 	qcpp_builtin (qcvm, 162, a0, a1, a2, a3, a4, a5);
 	return detail::retF ();
 }
-inline float ragdollgetup (Ent a0, float a1, float a2, const glm::vec3 & a3, const glm::vec3 & a4, float a5, float a6)
+inline float ragdollgetup (Ent a0, float a1, float a2, const glm::vec3 &a3, const glm::vec3 &a4, float a5, float a6)
 {
 	qcpp_builtin (qcvm, 162, a0, a1, a2, a3, a4, a5, a6);
 	return detail::retF ();
@@ -1362,52 +1367,52 @@ inline float ragdollgrab (Ent a0, Ent a1, float a2, float a3)
 	qcpp_builtin (qcvm, 155, a0, a1, a2, a3);
 	return detail::retF ();
 }
-inline float ragdollgrab (Ent a0, Ent a1, float a2, float a3, const glm::vec3 & a4)
+inline float ragdollgrab (Ent a0, Ent a1, float a2, float a3, const glm::vec3 &a4)
 {
 	qcpp_builtin (qcvm, 155, a0, a1, a2, a3, a4);
 	return detail::retF ();
 }
-inline float ragdollgrab (Ent a0, Ent a1, float a2, float a3, const glm::vec3 & a4, float a5)
+inline float ragdollgrab (Ent a0, Ent a1, float a2, float a3, const glm::vec3 &a4, float a5)
 {
 	qcpp_builtin (qcvm, 155, a0, a1, a2, a3, a4, a5);
 	return detail::retF ();
 }
-inline float ragdollgrab (Ent a0, Ent a1, float a2, float a3, const glm::vec3 & a4, float a5, float a6)
+inline float ragdollgrab (Ent a0, Ent a1, float a2, float a3, const glm::vec3 &a4, float a5, float a6)
 {
 	qcpp_builtin (qcvm, 155, a0, a1, a2, a3, a4, a5, a6);
 	return detail::retF ();
 }
-inline float ragdollgrab (Ent a0, Ent a1, float a2, float a3, const glm::vec3 & a4, float a5, float a6, const glm::vec3 & a7)
+inline float ragdollgrab (Ent a0, Ent a1, float a2, float a3, const glm::vec3 &a4, float a5, float a6, const glm::vec3 &a7)
 {
 	qcpp_builtin (qcvm, 155, a0, a1, a2, a3, a4, a5, a6, a7);
 	return detail::retF ();
 }
-inline float ragdollguard (Ent a0, const glm::vec3 & a1, float a2)
+inline float ragdollguard (Ent a0, const glm::vec3 &a1, float a2)
 {
 	qcpp_builtin (qcvm, 167, a0, a1, a2);
 	return detail::retF ();
 }
-inline float ragdollguard (Ent a0, const glm::vec3 & a1, float a2, const glm::vec3 & a3)
+inline float ragdollguard (Ent a0, const glm::vec3 &a1, float a2, const glm::vec3 &a3)
 {
 	qcpp_builtin (qcvm, 167, a0, a1, a2, a3);
 	return detail::retF ();
 }
-inline float ragdollguard (Ent a0, const glm::vec3 & a1, float a2, const glm::vec3 & a3, float a4)
+inline float ragdollguard (Ent a0, const glm::vec3 &a1, float a2, const glm::vec3 &a3, float a4)
 {
 	qcpp_builtin (qcvm, 167, a0, a1, a2, a3, a4);
 	return detail::retF ();
 }
-inline float ragdollguard (Ent a0, const glm::vec3 & a1, float a2, const glm::vec3 & a3, float a4, const glm::vec3 & a5)
+inline float ragdollguard (Ent a0, const glm::vec3 &a1, float a2, const glm::vec3 &a3, float a4, const glm::vec3 &a5)
 {
 	qcpp_builtin (qcvm, 167, a0, a1, a2, a3, a4, a5);
 	return detail::retF ();
 }
-inline float ragdollguard (Ent a0, const glm::vec3 & a1, float a2, const glm::vec3 & a3, float a4, const glm::vec3 & a5, const glm::vec3 & a6)
+inline float ragdollguard (Ent a0, const glm::vec3 &a1, float a2, const glm::vec3 &a3, float a4, const glm::vec3 &a5, const glm::vec3 &a6)
 {
 	qcpp_builtin (qcvm, 167, a0, a1, a2, a3, a4, a5, a6);
 	return detail::retF ();
 }
-inline float ragdollhead (Ent a0, const glm::vec3 & a1, float a2)
+inline float ragdollhead (Ent a0, const glm::vec3 &a1, float a2)
 {
 	qcpp_builtin (qcvm, 188, a0, a1, a2);
 	return detail::retF ();
@@ -1417,7 +1422,7 @@ inline float ragdollheld (Ent a0, float a1)
 	qcpp_builtin (qcvm, 174, a0, a1);
 	return detail::retF ();
 }
-inline Ent ragdollinbox (const glm::vec3 & a0, const glm::vec3 & a1, Ent a2)
+inline Ent ragdollinbox (const glm::vec3 &a0, const glm::vec3 &a1, Ent a2)
 {
 	qcpp_builtin (qcvm, 177, a0, a1, a2);
 	return Ent (detail::retI ());
@@ -1427,7 +1432,7 @@ inline float ragdollknockdown (Ent a0)
 	qcpp_builtin (qcvm, 160, a0);
 	return detail::retF ();
 }
-inline float ragdolllimb (Ent a0, const glm::vec3 & a1)
+inline float ragdolllimb (Ent a0, const glm::vec3 &a1)
 {
 	qcpp_builtin (qcvm, 183, a0, a1);
 	return detail::retF ();
@@ -1442,7 +1447,7 @@ inline float ragdolllimbs (Ent a0, float a1, float a2)
 	qcpp_builtin (qcvm, 184, a0, a1, a2);
 	return detail::retF ();
 }
-inline glm::vec3 ragdollpoint (Ent a0, float a1, const glm::vec3 & a2, float a3)
+inline glm::vec3 ragdollpoint (Ent a0, float a1, const glm::vec3 &a2, float a3)
 {
 	qcpp_builtin (qcvm, 179, a0, a1, a2, a3);
 	return detail::retV ();
@@ -1452,43 +1457,43 @@ inline float ragdollreach (Ent a0, float a1)
 	qcpp_builtin (qcvm, 175, a0, a1);
 	return detail::retF ();
 }
-inline void ragdollrelease (Ent a0, float a1, const glm::vec3 & a2)
+inline void ragdollrelease (Ent a0, float a1, const glm::vec3 &a2)
 {
 	qcpp_builtin (qcvm, 172, a0, a1, a2);
 }
-inline float ragdollshovetopple (Ent a0, const glm::vec3 & a1, float a2, float a3, float a4)
+inline float ragdollshovetopple (Ent a0, const glm::vec3 &a1, float a2, float a3, float a4)
 {
 	qcpp_builtin (qcvm, 161, a0, a1, a2, a3, a4);
 	return detail::retF ();
 }
-inline float ragdollstagger (Ent a0, const glm::vec3 & a1, float a2, float a3, float a4)
+inline float ragdollstagger (Ent a0, const glm::vec3 &a1, float a2, float a3, float a4)
 {
 	qcpp_builtin (qcvm, 169, a0, a1, a2, a3, a4);
 	return detail::retF ();
 }
-inline float ragdollstagger (Ent a0, const glm::vec3 & a1, float a2, float a3, float a4, float a5)
+inline float ragdollstagger (Ent a0, const glm::vec3 &a1, float a2, float a3, float a4, float a5)
 {
 	qcpp_builtin (qcvm, 169, a0, a1, a2, a3, a4, a5);
 	return detail::retF ();
 }
-inline float ragdollstagger (Ent a0, const glm::vec3 & a1, float a2, float a3, float a4, float a5, float a6)
+inline float ragdollstagger (Ent a0, const glm::vec3 &a1, float a2, float a3, float a4, float a5, float a6)
 {
 	qcpp_builtin (qcvm, 169, a0, a1, a2, a3, a4, a5, a6);
 	return detail::retF ();
 }
-inline float ragdollstagger (Ent a0, const glm::vec3 & a1, float a2, float a3, float a4, float a5, float a6, float a7)
+inline float ragdollstagger (Ent a0, const glm::vec3 &a1, float a2, float a3, float a4, float a5, float a6, float a7)
 {
 	qcpp_builtin (qcvm, 169, a0, a1, a2, a3, a4, a5, a6, a7);
 	return detail::retF ();
 }
-inline float ragdollstaggered (Ent a0, const glm::vec3 & a1, const glm::vec3 & a2)
+inline float ragdollstaggered (Ent a0, const glm::vec3 &a1, const glm::vec3 &a2)
 {
 	qcpp_builtin (qcvm, 170, a0, a1, a2);
 	return detail::retF ();
 }
 inline void remove (Ent e)
 {
-	qcpp_builtin (qcvm, 14, e);
+	core::remove (e);
 }
 inline void ropeend (Ent a0, float a1)
 {
@@ -1499,7 +1504,7 @@ inline glm::vec3 ropepivot (Ent a0, float a1)
 	qcpp_builtin (qcvm, 193, a0, a1);
 	return detail::retV ();
 }
-inline glm::vec3 roperetract (Ent a0, const glm::vec3 & a1, const glm::vec3 & a2, float a3)
+inline glm::vec3 roperetract (Ent a0, const glm::vec3 &a1, const glm::vec3 &a2, float a3)
 {
 	qcpp_builtin (qcvm, 195, a0, a1, a2, a3);
 	return detail::retV ();
@@ -1508,7 +1513,7 @@ inline void ropesend (Ent a0, Ent a1, float a2)
 {
 	qcpp_builtin (qcvm, 194, a0, a1, a2);
 }
-inline float ropestep (Ent a0, const glm::vec3 & a1, const glm::vec3 & a2, const glm::vec3 & a3, float a4, Ent a5, Ent a6)
+inline float ropestep (Ent a0, const glm::vec3 &a1, const glm::vec3 &a2, const glm::vec3 &a3, float a4, Ent a5, Ent a6)
 {
 	qcpp_builtin (qcvm, 192, a0, a1, a2, a3, a4, a5, a6);
 	return detail::retF ();
@@ -1523,7 +1528,7 @@ inline glm::vec3 selfhit_point (float a0, float a1)
 	qcpp_builtin (qcvm, 223, a0, a1);
 	return detail::retV ();
 }
-inline float selfhit_segment (Ent a0, const glm::vec3 & a1, const glm::vec3 & a2, float a3, float a4)
+inline float selfhit_segment (Ent a0, const glm::vec3 &a1, const glm::vec3 &a2, float a3, float a4)
 {
 	qcpp_builtin (qcvm, 221, a0, a1, a2, a3, a4);
 	return detail::retF ();
@@ -1532,45 +1537,46 @@ inline void setmodel (Ent e, Str m)
 {
 	qcpp_builtin (qcvm, 4, e, m);
 }
-inline void setorigin (Ent e, const glm::vec3 & o)
+inline void setorigin (Ent e, const glm::vec3 &o)
 {
-	qcpp_builtin (qcvm, 3, e, o);
+	core::setorigin (e, o);
 }
-inline void setsize (Ent e, const glm::vec3 & min, const glm::vec3 & max)
+inline void setsize (Ent e, const glm::vec3 &min, const glm::vec3 &max)
 {
-	qcpp_builtin (qcvm, 5, e, min, max);
+	core::setsize (e, min, max);
 }
-inline glm::vec3 shapenearest (Ent a0, const glm::vec3 & a1, const glm::vec3 & a2)
+inline glm::vec3 shapenearest (Ent a0, const glm::vec3 &a1, const glm::vec3 &a2)
 {
 	qcpp_builtin (qcvm, 204, a0, a1, a2);
 	return detail::retV ();
 }
-inline Ent sightblocked (const glm::vec3 & a0, const glm::vec3 & a1, Ent a2, Ent a3)
+inline Ent sightblocked (const glm::vec3 &a0, const glm::vec3 &a1, Ent a2, Ent a3)
 {
 	qcpp_builtin (qcvm, 144, a0, a1, a2, a3);
 	return Ent (detail::retI ());
 }
-inline glm::vec3 skewerhold (Ent a0, const glm::vec3 & a1, const glm::vec3 & a2, float a3)
+inline glm::vec3 skewerhold (Ent a0, const glm::vec3 &a1, const glm::vec3 &a2, float a3)
 {
 	qcpp_builtin (qcvm, 114, a0, a1, a2, a3);
 	return detail::retV ();
 }
-inline glm::vec3 skewerplace (Ent a0, const glm::vec3 & a1, const glm::vec3 & a2, const glm::vec3 & a3, const glm::vec3 & a4)
+inline glm::vec3 skewerplace (Ent a0, const glm::vec3 &a1, const glm::vec3 &a2, const glm::vec3 &a3, const glm::vec3 &a4)
 {
 	qcpp_builtin (qcvm, 115, a0, a1, a2, a3, a4);
 	return detail::retV ();
 }
 inline Ent spawn ()
 {
-	qcpp_builtin (qcvm, 13);
-	return Ent (detail::retI ());
+	const Ent r = core::spawn ();
+	detail::setRet (r.ofs ());
+	return r;
 }
 template <typename... A> inline Str sprintf (Str fmt, const A &...rest)
 {
 	qcpp_builtin (qcvm, 65, fmt, rest...);
 	return Str (detail::retI ());
 }
-inline float stealthlight (const glm::vec3 & a0)
+inline float stealthlight (const glm::vec3 &a0)
 {
 	qcpp_builtin (qcvm, 276, a0);
 	return detail::retF ();
@@ -1659,15 +1665,15 @@ inline Str substring (Str s, float start, float length)
 	qcpp_builtin (qcvm, 62, s, start, length);
 	return Str (detail::retI ());
 }
-inline void te_explosion2 (const glm::vec3 & org, float color, float colorlength)
+inline void te_explosion2 (const glm::vec3 &org, float color, float colorlength)
 {
 	qcpp_builtin (qcvm, 9681, org, color, colorlength);
 }
-inline void te_particlerain (const glm::vec3 & mins, const glm::vec3 & maxs, const glm::vec3 & vel, float count, float color)
+inline void te_particlerain (const glm::vec3 &mins, const glm::vec3 &maxs, const glm::vec3 &vel, float count, float color)
 {
 	qcpp_builtin (qcvm, 9682, mins, maxs, vel, count, color);
 }
-inline void te_particlesnow (const glm::vec3 & mins, const glm::vec3 & maxs, const glm::vec3 & vel, float count, float color)
+inline void te_particlesnow (const glm::vec3 &mins, const glm::vec3 &maxs, const glm::vec3 &vel, float count, float color)
 {
 	qcpp_builtin (qcvm, 9683, mins, maxs, vel, count, color);
 }
@@ -1676,7 +1682,7 @@ inline float thinkruns (Ent a0, float a1)
 	qcpp_builtin (qcvm, 151, a0, a1);
 	return detail::retF ();
 }
-inline glm::vec3 throwvelocity (const glm::vec3 & a0, const glm::vec3 & a1, float a2, float a3)
+inline glm::vec3 throwvelocity (const glm::vec3 &a0, const glm::vec3 &a1, float a2, float a3)
 {
 	qcpp_builtin (qcvm, 131, a0, a1, a2, a3);
 	return detail::retV ();
@@ -1711,24 +1717,24 @@ inline float torchflametouch (Ent a0)
 	qcpp_builtin (qcvm, 237, a0);
 	return detail::retF ();
 }
-inline void tracebox (const glm::vec3 & a0, const glm::vec3 & a1, const glm::vec3 & a2, const glm::vec3 & a3, float a4, Ent a5)
+inline void tracebox (const glm::vec3 &a0, const glm::vec3 &a1, const glm::vec3 &a2, const glm::vec3 &a3, float a4, Ent a5)
 {
 	qcpp_builtin (qcvm, 208, a0, a1, a2, a3, a4, a5);
 }
-inline void traceline (const glm::vec3 & v1, const glm::vec3 & v2, float tryents, Ent a3)
+inline void traceline (const glm::vec3 &v1, const glm::vec3 &v2, float nomonsters, Ent ignore)
 {
-	qcpp_builtin (qcvm, 15, v1, v2, tryents, a3);
+	core::traceline (v1, v2, nomonsters, ignore);
 }
-inline void tracer (Ent a0, float a1, const glm::vec3 & a2, const glm::vec3 & a3)
+inline void tracer (Ent a0, float a1, const glm::vec3 &a2, const glm::vec3 &a3)
 {
 	qcpp_builtin (qcvm, 77, a0, a1, a2, a3);
 }
-inline float traceseethrough (const glm::vec3 & a0, const glm::vec3 & a1, float a2, Ent a3)
+inline float traceseethrough (const glm::vec3 &a0, const glm::vec3 &a1, float a2, Ent a3)
 {
 	qcpp_builtin (qcvm, 282, a0, a1, a2, a3);
 	return detail::retF ();
 }
-inline glm::vec3 turnrpy (const glm::vec3 & a0, const glm::vec3 & a1, const glm::vec3 & a2)
+inline glm::vec3 turnrpy (const glm::vec3 &a0, const glm::vec3 &a1, const glm::vec3 &a2)
 {
 	qcpp_builtin (qcvm, 154, a0, a1, a2);
 	return detail::retV ();
@@ -1747,15 +1753,17 @@ inline void unzone (int a0)
 {
 	qcpp_builtin (qcvm, 9633, a0);
 }
-inline glm::vec3 vectoangles (const glm::vec3 & a0)
+inline glm::vec3 vectoangles (const glm::vec3 &v)
 {
-	qcpp_builtin (qcvm, 44, a0);
-	return detail::retV ();
+	const glm::vec3 r = core::vectoangles (v);
+	detail::setRet (r);
+	return r;
 }
-inline float vectoyaw (const glm::vec3 & v)
+inline float vectoyaw (const glm::vec3 &v)
 {
-	qcpp_builtin (qcvm, 12, v);
-	return detail::retF ();
+	const float r = core::vectoyaw (v);
+	detail::setRet (r);
+	return r;
 }
 inline void viewmessage (Ent a0, Str a1, float a2)
 {
@@ -1790,7 +1798,7 @@ inline void vr_tip_setname (float a0, Str a1)
 {
 	qcpp_builtin (qcvm, 262, a0, a1);
 }
-inline void vr_tip_setpos (float a0, const glm::vec3 & a1)
+inline void vr_tip_setpos (float a0, const glm::vec3 &a1)
 {
 	qcpp_builtin (qcvm, 264, a0, a1);
 }
@@ -1802,7 +1810,7 @@ inline void vr_tip_settext (float a0, Str a1)
 {
 	qcpp_builtin (qcvm, 263, a0, a1);
 }
-inline Str vtos (const glm::vec3 & a0)
+inline Str vtos (const glm::vec3 &a0)
 {
 	qcpp_builtin (qcvm, 24, a0);
 	return Str (detail::retI ());
@@ -1817,7 +1825,7 @@ inline float waterclimb (float a0)
 	qcpp_builtin (qcvm, 310, a0);
 	return detail::retF ();
 }
-inline void watershock (float a0, const glm::vec3 & a1, float a2, float a3)
+inline void watershock (float a0, const glm::vec3 &a1, float a2, float a3)
 {
 	qcpp_builtin (qcvm, 78, a0, a1, a2, a3);
 }
@@ -1826,7 +1834,7 @@ inline float watershockdrawn ()
 	qcpp_builtin (qcvm, 79);
 	return detail::retF ();
 }
-inline void watersplash (const glm::vec3 & a0, const glm::vec3 & a1, float a2, float a3)
+inline void watersplash (const glm::vec3 &a0, const glm::vec3 &a1, float a2, float a3)
 {
 	qcpp_builtin (qcvm, 309, a0, a1, a2, a3);
 }
@@ -1904,7 +1912,7 @@ inline float worldtext_hmake ()
 	qcpp_builtin (qcvm, 244);
 	return detail::retF ();
 }
-inline void worldtext_hsetangles (float a0, const glm::vec3 & a1)
+inline void worldtext_hsetangles (float a0, const glm::vec3 &a1)
 {
 	qcpp_builtin (qcvm, 249, a0, a1);
 }
@@ -1912,7 +1920,7 @@ inline void worldtext_hsethalign (float a0, float a1)
 {
 	qcpp_builtin (qcvm, 259, a0, a1);
 }
-inline void worldtext_hsetpos (float a0, const glm::vec3 & a1)
+inline void worldtext_hsetpos (float a0, const glm::vec3 &a1)
 {
 	qcpp_builtin (qcvm, 248, a0, a1);
 }
@@ -1924,7 +1932,7 @@ inline void worldtext_hsettext (float a0, Str a1)
 {
 	qcpp_builtin (qcvm, 245, a0, a1);
 }
-inline void woundevent (Ent a0, const glm::vec3 & a1, const glm::vec3 & a2, float a3, float a4, float a5)
+inline void woundevent (Ent a0, const glm::vec3 &a1, const glm::vec3 &a2, float a3, float a4, float a5)
 {
 	qcpp_builtin (qcvm, 68, a0, a1, a2, a3, a4, a5);
 }
@@ -1932,7 +1940,7 @@ inline void write (float a0, int a1)
 {
 	qcpp_builtin (qcvm, 9635, a0, a1);
 }
-inline void WriteVec3 (float a0, const glm::vec3 & a1)
+inline void WriteVec3 (float a0, const glm::vec3 &a1)
 {
 	qcpp_builtin (qcvm, 273, a0, a1);
 }

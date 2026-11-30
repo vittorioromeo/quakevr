@@ -95,7 +95,7 @@ def gen_header(sigs):
         s = sigs[num]
         for n in s.counts():
             ps = s.params[:n]
-            decl = ', '.join('%s %s' % (CPP[t], pn) for t, pn, _ in ps)
+            decl = ', '.join(('%s%s' if CPP[t].endswith('&') else '%s %s') % (CPP[t], pn) for t, pn, _ in ps)
             args = ''.join(', ' + pn for _, pn, _ in ps)
             tmpl = ''
             if s.varargs:
