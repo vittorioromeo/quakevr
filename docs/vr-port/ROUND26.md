@@ -10533,3 +10533,7 @@ Each case run with run_baseline (`--slow --only`, QVR_NO_POOL=1) before and afte
   (stalepose forearm shots), agrunt_231 (AD adpose reach short on rows 5), agrunt_232 (enforcer's dazzle hand 14.6 from
   its eyes, limit 14; the dual case's left hand 7.6 but another condition fails: its message is cut in the log),
   ragdoll_ragtest (ledge: ragact not begun in 4 s on monster_army 73).
+
+## filtersugg
+
+vr_menu_filter_test "best suggestion" failure was a stale expectation, not a ranking bug: Fold Animation Time lives under Advanced Settings (menunav4 moved it out of the Options tree), and the root phase types on Options, whose suggestions cover only its own tree (the only hits for "fold anim" were weak ones, Teleport first). The phase now types "teleport rang" and expects Teleport Range (Options > Comfort, Teleport and Turning). vr_menu_filter_test 32/0 VR and flat, vr_menu_search_filter_test 12/0.

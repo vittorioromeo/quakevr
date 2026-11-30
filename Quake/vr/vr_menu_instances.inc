@@ -1786,8 +1786,8 @@ void qvr::menu::filter_f()
 // section, Expand All (the laser in the headset, else the mouse) opens them. On Options' root: Hide (the mouse) leaves
 // out every row of the other mode, Grey shows them again. "recoil" typed there keeps Display and Graphics (its matches
 // below it: marked), every row shown matching or holding matches, no header alone; nothing matched: nothing shown (no
-// stray header: menufilter2); cleared: every row back. "fold anim" typed there: the best suggestion is in a submenu
-// (Fold Animation Time); the mouse on it opens its page on its row; back on the root, Enter (nothing matched there) does
+// stray header: menufilter2); cleared: every row back. "teleport rang" typed there: the best suggestion is in a submenu
+// (Teleport Range, which Menu Look no longer holds: menunav4 moved Advanced Settings out of Options); the mouse on it opens its page on its row; back on the root, Enter (nothing matched there) does
 // the same. Phases (each queues the next itself, a frame apart): start, type, typed, back, cleared, collapsed, expanded,
 // root, hidden, greyed, recoil, nomatch, unfiltered, sub, jumped, again, entered. vr_menu_other_mode and vr_menu_folded
 // are put back. Ends with its verdict line.
@@ -2106,19 +2106,19 @@ void qvr::menu::filterTest_f()
         const za::Vector<Item>& list = items(PageMain);
         check(!za::anyOf(list.begin(), list.end(), [](const Item& i) { return i.hidden || i.filterMatches != 0; }),
             "cleared: every row back, no submenu marked");
-        Cbuf_AddText("vr_mock_key text \"fold anim\"\nwait\nvr_menu_filter_test sub\n");
+        Cbuf_AddText("vr_mock_key text \"teleport rang\"\nwait\nvr_menu_filter_test sub\n");
         return;
     }
     if(!strcmp(phase, "sub"))
     {
         filterRefresh();
         const FilterLayout f = filterLayout();
-        check(filterPanel.below > 0, va("\"fold anim\" on the root: found in submenus (%d here, %d below)", filterPanel.here,
+        check(filterPanel.below > 0, va("\"teleport rang\" on the root: found in submenus (%d here, %d below)", filterPanel.here,
                                           filterPanel.below));
         const bool best = !filterPanel.suggestions.empty() && filterPanel.suggestions[0].entry >= 0 &&
-                          search.index[filterPanel.suggestions[0].entry].label == za::String{"Fold Animation Time"};
+                          search.index[filterPanel.suggestions[0].entry].label == za::String{"Teleport Range"};
         check(best && f.rows > 0,
-            va("the best suggestion: Fold Animation Time, in a submenu (\"%s\", %d rows)",
+            va("the best suggestion: Teleport Range, in a submenu (\"%s\", %d rows)",
                 !filterPanel.suggestions.empty() && filterPanel.suggestions[0].entry >= 0
                     ? search.index[filterPanel.suggestions[0].entry].label.cStr()
                     : "",
@@ -2150,7 +2150,7 @@ void qvr::menu::filterTest_f()
     if(!strcmp(phase, "again"))
     {
         filterRefresh();
-        check(ui().page == PageMain && filterPanel.query[PageMain] == za::String{"fold anim"}, "back on the root: its text kept");
+        check(ui().page == PageMain && filterPanel.query[PageMain] == za::String{"teleport rang"}, "back on the root: its text kept");
         if(filterPanel.matched != 0)
         {
             Con_Printf("menu_filter: %d rows match here: Enter not tried\n", filterPanel.matched);
