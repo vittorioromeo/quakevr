@@ -117,7 +117,7 @@ void VR_BN_Reset ()
 	const FnFrame frame (fnum::VR_BN_Reset, 4);
 	int b, os;
 	// entity b = vr_dmt_bot;
-	b = G->vr_dmt_bot;
+	b = G->vr_dmt_bot.ofs ();
 	// setorigin(b, vr_bn_start);
 	QBUILTIN(qb::setorigin, b, G->vr_bn_start);
 	// b.velocity = '0 0 0';
@@ -129,15 +129,15 @@ void VR_BN_Reset ()
 	// b.health = 100;
 	Ent (b).set (&qfields::health, 100.0f);
 	// entity os = self;
-	os = G->self;
+	os = G->self.ofs ();
 	// self = b;
-	G->self = b;
+	G->self = Ent (b);
 	// ClearMyRoute();
 	qc::ClearMyRoute();
 	// navbot(b, world, 2);
 	QBUILTIN(qb::navbot, b, G->world, 2.0f);
 	// self = os;
-	G->self = os;
+	G->self = Ent (os);
 	// b.target1 = b.target2 = b.target3 = b.target4 = b.enemy = world;
 	Ent (b).set (&qfields::enemy, G->world);
 	Ent (b).set (&qfields::target4, G->world);
@@ -167,7 +167,7 @@ void VR_BN_Hold (glm::vec3 at)
 	const FnFrame frame (fnum::VR_BN_Hold, 4);
 	int h;
 	// entity h = vr_dmt_human;
-	h = G->vr_dmt_human;
+	h = G->vr_dmt_human.ofs ();
 	// setorigin(h, at);
 	QBUILTIN(qb::setorigin, h, at);
 	// h.velocity = '0 0 0';
@@ -185,23 +185,23 @@ float VR_BN_Noticed ()
 	int t1 = I(87638); // (read before written on a path: the VM's slot)
 	int b, h, t0;
 	// entity b = vr_dmt_bot, h = vr_dmt_human;
-	b = G->vr_dmt_bot;
-	h = G->vr_dmt_human;
+	b = G->vr_dmt_bot.ofs ();
+	h = G->vr_dmt_human.ofs ();
 	// return (b.enemy == h || b.vr_botnav_foe == h || b.target1 == h || b.target2 == h);
-	t0 = QI(E(b)->enemy == h);
+	t0 = QI(E(b)->enemy.ofs () == h);
 	if (!t0)
 	{
-		t1 = QI(E(b)->vr_botnav_foe == h);
+		t1 = QI(E(b)->vr_botnav_foe.ofs () == h);
 	}
 	t0 = QI(QF(t0) || QF(t1));
 	if (!t0)
 	{
-		t1 = QI(E(b)->target1 == h);
+		t1 = QI(E(b)->target1.ofs () == h);
 	}
 	t0 = QI(QF(t0) || QF(t1));
 	if (!t0)
 	{
-		t1 = QI(E(b)->target2 == h);
+		t1 = QI(E(b)->target2.ofs () == h);
 	}
 	return QF(t0) || QF(t1);
 }
@@ -215,8 +215,8 @@ void VR_BN_Door ()
 	int b, ternary_77507;
 	glm::vec3 d;
 	// entity b = vr_dmt_bot, h = vr_dmt_human;
-	b = G->vr_dmt_bot;
-	h = G->vr_dmt_human;
+	b = G->vr_dmt_bot.ofs ();
+	h = G->vr_dmt_human.ofs ();
 	// if(vr_bn_s == 1) // a case: the bot at the start, the human in its sight
 	if (G->vr_bn_s == 1.0f)
 	{
@@ -257,8 +257,8 @@ void VR_BN_Door ()
 		// VR_Test_Check(VR_BN_Noticed(), sprintf("navmesh %g: the bot notices the human 160 units ahead (enemy %s, target1 %s) in %g frames",
 		F(OFS_RETURN) = qc::VR_BN_Noticed();
 		// vr_bn_case, b.enemy.netname, b.target1.classname, vr_bn_n));
-		F(OFS_PARM2) = QF(E(E(b)->enemy)->netname);
-		F(OFS_PARM3) = QF(E(E(b)->target1)->classname);
+		F(OFS_PARM2) = E(E(b)->enemy)->netname.bits ();
+		F(OFS_PARM3) = E(E(b)->target1)->classname.bits ();
 		I(OFS_PARM0) = QSTR(72158, "navmesh %g: the bot notices the human 160 units ahead (enemy...");
 		F(OFS_PARM1) = G->vr_bn_case;
 		F(OFS_PARM4) = G->vr_bn_n;
@@ -312,13 +312,13 @@ void VR_BN_Door ()
 		{
 			// vtos(b.origin), b.enemy.netname, cvar_hget(cvarh_vr_bot_navmesh), route_table == b));
 			QBUILTIN(qb::vtos, E(b)->origin);
-			t0 = QF(E(b)->enemy);
+			t0 = E(b)->enemy.bits ();
 			t1 = F(OFS_RETURN);
 			F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_bot_navmesh);
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(72160, "botnav: case %g frame %g: at %s, enemy %s, navmesh %g, routi..."), G->vr_bn_case, G->vr_bn_n, t1, QF(E(QI(t0))->netname), F(OFS_RETURN), float(G->route_table == b)));
+			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(72160, "botnav: case %g frame %g: at %s, enemy %s, navmesh %g, routi..."), G->vr_bn_case, G->vr_bn_n, t1, E(QI(t0))->netname.bits (), F(OFS_RETURN), float(G->route_table.ofs () == b)));
 			// dprint(sprintf("foe %s seen %.2f s ago, why %g, target1 %s, keys %g\n", b.vr_botnav_foe.netname,
 			// time - b.vr_botnav_seen, b.vr_botnav_why, b.target1.classname, b.keys));
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(72161, "foe %s seen %.2f s ago, why %g, target1 %s, keys %g\n"), QF(E(E(b)->vr_botnav_foe)->netname), G->time - E(b)->vr_botnav_seen, E(b)->vr_botnav_why, QF(E(E(b)->target1)->classname), E(b)->keys));
+			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(72161, "foe %s seen %.2f s ago, why %g, target1 %s, keys %g\n"), E(E(b)->vr_botnav_foe)->netname.bits (), G->time - E(b)->vr_botnav_seen, E(b)->vr_botnav_why, E(E(b)->target1)->classname.bits (), E(b)->keys));
 		}
 		// float near = (vlen(d) <= 96 && dz < 64);
 		t0 = qbi::vlen(d) <= 96.0f;
@@ -382,7 +382,7 @@ void VR_BN_Items ()
 	float d, got, t0;
 	int b, w0, w1, w2, w3, os;
 	// entity b = vr_dmt_bot;
-	b = G->vr_dmt_bot;
+	b = G->vr_dmt_bot.ofs ();
 	// if(vr_bn_s == 1) // the waypoint chain ahead of the start and the rocket launcher at its end
 	if (G->vr_bn_s == 1.0f)
 	{
@@ -423,21 +423,21 @@ void VR_BN_Items ()
 		// LinkWays(w2, w3);
 		qc::LinkWays(w2, w3);
 		// entity os = self;
-		os = G->self;
+		os = G->self.ofs ();
 		// vr_bn_item = spawn();
-		G->vr_bn_item = QBUILTINI(qb::spawn);
+		G->vr_bn_item = Ent (QBUILTINI(qb::spawn));
 		// setorigin(vr_bn_item, w3.origin);
 		QBUILTIN(qb::setorigin, G->vr_bn_item, E(w3)->origin);
 		// self = vr_bn_item;
 		G->self = G->vr_bn_item;
 		// vr_bn_item.classname = "weapon_rocketlauncher";
-		Ent (G->vr_bn_item).set (&qfields::classname, QSTR(54113, "weapon_rocketlauncher"));
+		Ent (G->vr_bn_item).set (&qfields::classname, game::Str (QSTR(54113, "weapon_rocketlauncher")));
 		// weapon_rocketlauncher();
 		qc::weapon_rocketlauncher();
 		// self = os;
-		G->self = os;
+		G->self = Ent (os);
 		// vr_bn_item.current_way = w3; // (its waypoint: FrikBot's priority adds the route's nearness)
-		Ent (G->vr_bn_item).set (&qfields::current_way, w3);
+		Ent (G->vr_bn_item).set (&qfields::current_way, Ent (w3));
 		// vr_bn_used = 0;
 		G->vr_bn_used = 0.0f;
 		// vr_bn_way = 0;
@@ -528,18 +528,18 @@ void VR_BN_Run (float ask)
 		// float ok = VR_BT_Find(FALSE);
 		ok = qc::VR_BT_Find(G->cVR_OffHand);
 		// if(!ok && vr_dmt_human && !vr_dmt_bot && vr_bn_n == 36)
-		t0 = ((!ok) && QF(G->vr_dmt_human)) && QCPP_ENOT(G->vr_dmt_bot);
+		t0 = ((!ok) && G->vr_dmt_human.bits ()) && QCPP_ENOT(G->vr_dmt_bot);
 		if (t0 && (G->vr_bn_n == 36.0f))
 		{
 			// entity os = self;
-			os = G->self;
+			os = G->self.ofs ();
 			// self = vr_dmt_human;
 			G->self = G->vr_dmt_human;
 			// BotConnect(0, 0, cvar_hget(cvarh_skill)); // (no bot yet: one added, as his impulse 100 does)
 			F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_skill);
 			qc::BotConnect(0.0f, 0.0f, F(OFS_RETURN));
 			// self = os;
-			G->self = os;
+			G->self = Ent (os);
 		}
 		// if(!ok && (vr_bn_n < VR_BN_GIVEUP))
 		if ((!ok) && (G->vr_bn_n < G->ad_ART_JUMPHEIGHT))
@@ -550,9 +550,9 @@ void VR_BN_Run (float ask)
 		// entity st = find(world, classname, "info_player_start");
 		st = QBUILTINI(qb::find, G->world, fld::classname, QSTR(56503, "info_player_start"));
 		// ok = (ok && st != world && mapname == "e1m1");
-		ok = (ok && (st != G->world)) && QCPP_SEQ(G->mapname, QSTR(56156, "e1m1"));
+		ok = (ok && (st != G->world.ofs ())) && QCPP_SEQ(G->mapname, QSTR(56156, "e1m1"));
 		// vr_dmt_human.netname, vr_dmt_bot.netname));
-		QBUILTIN(qb::sprintf, QSTR(72169, "e1m1 (%s), a human (%s), a living bot (%s), the map's start"), G->mapname, QF(E(G->vr_dmt_human)->netname), QF(E(G->vr_dmt_bot)->netname));
+		QBUILTIN(qb::sprintf, QSTR(72169, "e1m1 (%s), a human (%s), a living bot (%s), the map's start"), G->mapname, E(G->vr_dmt_human)->netname.bits (), E(G->vr_dmt_bot)->netname.bits ());
 		qc::VR_Test_Check(ok, QI(F(OFS_RETURN)));
 		// if(!ok)
 		if (!QI(ok))

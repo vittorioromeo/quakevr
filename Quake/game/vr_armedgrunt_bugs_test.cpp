@@ -254,7 +254,7 @@ void VR_AGBT_PickupBegin (float c)
 	int p, g_, dropper;
 	glm::vec3 fw, v0, v1;
 	// entity p = vr_agt_player;
-	p = G->vr_agt_player;
+	p = G->vr_agt_player.ofs ();
 	// VR_AGBT_Decode(c);
 	qc::VR_AGBT_Decode(c);
 	// float wid = vr_agbt_wid;
@@ -313,7 +313,7 @@ void VR_AGBT_PickupBegin (float c)
 			// p.angles_y = p.angles_y - 25;
 			QSETF(p, fld::angles_y, 728820, E(p)->angles.y - 25.0f);
 			// vr_agbt_src = VR_AG_DropHeld(dropper, '0 0 0');
-			G->vr_agbt_src = qc::VR_AG_DropHeld(dropper, glm::vec3(0.0f, 0.0f, 0.0f));
+			G->vr_agbt_src = Ent (qc::VR_AG_DropHeld(dropper, glm::vec3(0.0f, 0.0f, 0.0f)));
 			// VR_AGT_Remove(dropper);
 			qc::VR_AGT_Remove(dropper);
 			// else
@@ -333,11 +333,11 @@ void VR_AGBT_PickupBegin (float c)
 			F(54559) = G->cVR_OffHand;
 			F(54562) = G->cVR_OffHand;
 			F(54605) = F(OFS_RETURN);
-			G->vr_agbt_src = QCALLI(qc::CreateThrownWeapon, p, G->vr_ag_dec_wid, G->vr_ag_dec_flags, t0, v0, E(p)->angles, v1, glm::vec3(0.0f, 0.0f, 0.0f));
+			G->vr_agbt_src = Ent (QCALLI(qc::CreateThrownWeapon, p, G->vr_ag_dec_wid, G->vr_ag_dec_flags, t0, v0, E(p)->angles, v1, glm::vec3(0.0f, 0.0f, 0.0f)));
 			// vr_agt_grunt = g;
 		}
 	}
-	G->vr_agt_grunt = g_;
+	G->vr_agt_grunt = Ent (g_);
 	// vr_agbt_val = g.vr_ag_pickups;
 	G->vr_agbt_val = E(g_)->vr_ag_pickups;
 	// };
@@ -353,9 +353,9 @@ void VR_AGBT_Pickup ()
 	float ternary, kept, kind, wid, spawned, d, ternary_77510, ternary_77517, t0;
 	int g_, p, pr, fresh, want, s, why, ternary_77513, what, ternary_77515, ternary_77516;
 	// entity g = vr_agt_grunt;
-	g_ = G->vr_agt_grunt;
+	g_ = G->vr_agt_grunt.ofs ();
 	// entity p = vr_agt_player;
-	p = G->vr_agt_player;
+	p = G->vr_agt_player.ofs ();
 	// if(vr_agt_step == 0)
 	if (G->vr_agt_step == 0.0f)
 	{
@@ -430,7 +430,7 @@ void VR_AGBT_Pickup ()
 		}
 		// float kept = vr_agbt_kd_at < 0 && time > 6 - vr_agbt_kd_at && g.vr_ag_prop && !g.vr_knockdown &&
 		t0 = G->vr_agbt_kd_at < 0.0f && G->time > (6.0f - G->vr_agbt_kd_at);
-		t1 = QF(E(g_)->vr_ag_prop);
+		t1 = E(g_)->vr_ag_prop.bits ();
 		t0 = t0 && t1;
 		if (QI(t0))
 		{
@@ -465,13 +465,13 @@ void VR_AGBT_Pickup ()
 		// float wid = vr_agbt_wid;
 		wid = G->vr_agbt_wid;
 		// entity pr = g.vr_ag_prop;
-		pr = E(g_)->vr_ag_prop;
+		pr = E(g_)->vr_ag_prop.ofs ();
 		// entity fresh = VR_AGT_Spawn(wid, 320); // (the spawn path's prop, the same weapon: its model's index)
 		fresh = qc::VR_AGT_Spawn(wid, 320.0f);
 		// float spawned = fresh.vr_ag_prop.modelindex;
 		spawned = E(E(fresh)->vr_ag_prop)->modelindex;
 		// string want = fresh.vr_ag_prop.model;
-		want = E(E(fresh)->vr_ag_prop)->model;
+		want = E(E(fresh)->vr_ag_prop)->model.id ();
 		// VR_AGT_Remove(fresh);
 		qc::VR_AGT_Remove(fresh);
 		// float d = pr ? vlen(pr.origin - g.origin) : -1;
@@ -489,11 +489,11 @@ void VR_AGBT_Pickup ()
 		if ((E(g_)->vr_ag_pickups <= G->vr_agbt_val) && (!kept))
 		{
 			// entity s = vr_agbt_src;
-			s = G->vr_agbt_src;
+			s = G->vr_agbt_src.ofs ();
 			// vr_agbt_case, s ? s.classname : "gone", s.vr_drop_fade, VR_EnemyWeapons_Spared(s), VR_AG_Shunned(g, s),
 			if (s)
 			{
-				ternary_77513 = E(s)->classname;
+				ternary_77513 = E(s)->classname.id ();
 			}
 			else
 			{
@@ -508,7 +508,7 @@ void VR_AGBT_Pickup ()
 			why = QBUILTINI(qb::sprintf, QSTR(73388, "pickup case %g: not taken: its source %s, fading %g, spared ..."), G->vr_agbt_case, ternary_77513, E(s)->vr_drop_fade, t0, t1, F(OFS_RETURN));
 			// why = strcat(why, sprintf("sought %g, enemy %s, knockdown %g, the weapon it seeks %s", g.vr_ag_seek == s,
 			// g.enemy.classname, g.vr_knockdown, g.vr_ag_seek.classname));
-			QBUILTIN(qb::sprintf, QSTR(73389, "sought %g, enemy %s, knockdown %g, the weapon it seeks %s"), float(E(g_)->vr_ag_seek == s), QF(E(E(g_)->enemy)->classname), E(g_)->vr_knockdown, QF(E(E(g_)->vr_ag_seek)->classname));
+			QBUILTIN(qb::sprintf, QSTR(73389, "sought %g, enemy %s, knockdown %g, the weapon it seeks %s"), float(E(g_)->vr_ag_seek.ofs () == s), E(E(g_)->enemy)->classname.bits (), E(g_)->vr_knockdown, E(E(g_)->vr_ag_seek)->classname.bits ());
 			why = QBUILTINI(qb::strcat, why, F(OFS_RETURN));
 			// VR_AGT_Print(strcat(why, sprintf(" (it at %v, the weapon at %v)", g.origin, s.origin)));
 			QBUILTIN(qb::sprintf, QSTR(73390, " (it at %v, the weapon at %v)"), E(g_)->origin, E(s)->origin);
@@ -535,7 +535,7 @@ void VR_AGBT_Pickup ()
 		t2 = F(OFS_RETURN);
 		if (pr)
 		{
-			ternary_77516 = E(pr)->model;
+			ternary_77516 = E(pr)->model.id ();
 		}
 		else
 		{
@@ -632,9 +632,9 @@ void VR_AGBT_WalkIn ()
 	int g_, p;
 	glm::vec3 to;
 	// entity g = vr_agt_grunt;
-	g_ = G->vr_agt_grunt;
+	g_ = G->vr_agt_grunt.ofs ();
 	// entity p = vr_agt_player;
-	p = G->vr_agt_player;
+	p = G->vr_agt_player.ofs ();
 	// if(vr_agt_step == 0)
 	if (G->vr_agt_step == 0.0f)
 	{
@@ -664,7 +664,7 @@ void VR_AGBT_WalkIn ()
 		// VR_AGT_ClearWeapons();
 		qc::VR_AGT_ClearWeapons();
 		// vr_agt_grunt = VR_AGT_Spawn(VR_AGBT_WalkWid(vr_agbt_case), 90);
-		G->vr_agt_grunt = qc::VR_AGT_Spawn(qc::VR_AGBT_WalkWid(G->vr_agbt_case), 90.0f);
+		G->vr_agt_grunt = Ent (qc::VR_AGT_Spawn(qc::VR_AGBT_WalkWid(G->vr_agbt_case), 90.0f));
 		// vr_agbt_val = vr_ag_player_dmg;
 		G->vr_agbt_val = G->vr_ag_player_dmg;
 		// vr_agt_step = 2;
@@ -780,7 +780,7 @@ void VR_AGBT_RowRemove ()
 			qc::VR_AGT_Remove(QI((qc::ArrayGet_vr_agbt_row(k), F(OFS_RETURN))));
 		}
 		// vr_agbt_row[k] = world;
-		qc::ArraySet_vr_agbt_row(k, G->world);
+		qc::ArraySet_vr_agbt_row(k, G->world.ofs ());
 		// }
 		k = k + 1.0f;
 	}
@@ -796,7 +796,7 @@ void VR_AGBT_Friendly ()
 	int p, f;
 	glm::vec3 side, keep;
 	// entity p = vr_agt_player;
-	p = G->vr_agt_player;
+	p = G->vr_agt_player.ofs ();
 	// if(vr_agt_step == 0)
 	if (G->vr_agt_step == 0.0f)
 	{
@@ -970,7 +970,7 @@ void VR_AGBT_Crowd ()
 	int p;
 	glm::vec3 side, keep;
 	// entity p = vr_agt_player;
-	p = G->vr_agt_player;
+	p = G->vr_agt_player.ofs ();
 	// makevectors(p.angles);
 	QBUILTIN(qb::makevectors, E(p)->angles);
 	// vector side = v_right;

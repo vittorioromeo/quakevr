@@ -167,18 +167,17 @@ local, arithmetic), `x.bits ()` for a float bit cast (`QF (self->enemy)` -> `sel
 lean on the implicit forms (the list below). Most `.ofs ()` are arguments to qc:: functions whose parameters are still
 `int` (the tables don't type parameters): step 6's typed signatures remove them.
 
-Done in 6 batches (each proven by the 5 hashes identical): 679 of 711 files compile with `QVR_GAME_TYPES_STRICT`,
-~29,500 conversions named. **Still leaning on the implicit forms** (32 tests; errors under the strict build: mostly
-`Ent == Fn`-style compares and declarations the script can't place, by hand): hip_clock_test 6, vr_ad_shots_test 38,
-vr_ad_world_test 42, vr_armedgrunt_aware_test 58, vr_armedgrunt_bayonet_test 58, vr_armedgrunt_bugs_test 21,
-vr_armedgrunt_close_test 13, vr_armedgrunt_grab_test 35, vr_armedgrunt_muzzle_test 20, vr_armedgrunt_play_test 159,
-vr_armedgrunt_ragrate_test 6, vr_armedgrunt_spear_test 14, vr_armedgrunt_tugpunch_test 12, vr_armedgrunt_twohand_test 34,
-vr_attach_test 170, vr_botnav_test 32, vr_deadleap_test 38 (one is its unused `fnum::VR_DeadLeap_Frame`, an error only
-alone), vr_deathdrop_test 17, vr_embed_1108_test 39, vr_embed_1108b_test 34, vr_embed_edge_test 97, vr_embed_prop_test 31,
-vr_embed_test 490, vr_embeddual_test 18, vr_gibprops_test 31, vr_knockdown_test 38, vr_meleerules_test 41,
-vr_mg3_monsters_test 90, vr_mg3_shub_test 75, vr_poleembed_test 27, vr_portal_ai_test 14, weaponident_test 32. When the
-list is empty, `QVR_GAME_TYPES_STRICT` becomes the default (game_types.h's transitional block goes) and a new file can't
-lean on them. Until then a new or changed game file should pass `game_types_strict.py <file>`.
+Done in 7 batches (each proven by the 5 hashes identical): 679 files in qcidiom6 (~29,500 conversions named), the last
+32 (the tests: hip_clock_test, vr_ad_*, vr_armedgrunt_*, vr_attach, vr_botnav, vr_deadleap, vr_deathdrop, vr_embed*,
+vr_gibprops, vr_knockdown, vr_meleerules, vr_mg3_*, vr_poleembed, vr_portal_ai, weaponident) in qcidiom7: 1,850
+conversions, all by the script but 7 by hand (hip_clock_test's `g.self = clock` through game_ent.h's globals reference,
+ragrate's chained `G->vr_agt_grunt = g_ = Ent (...)`); the script now also places a compare inside a macro's arguments
+(`float (w != G->world)` in a QBUILTIN: clang's range is the expansion's, the operand is read from the operator).
+**Strict is the default since qcidiom7**: game_types.h's constructors from int are `explicit`, there is no conversion
+operator to int and no compare with an int (the transitional `QVR_GAME_TYPES_STRICT` switch is gone), so the compiler
+keeps every game file on the named forms; `qvr_checks game_types` (game_types.py --check) fails if game_types.h loses
+that. A new or merged file that still leans on the old forms fails the build: run `game_types_explicit.py <file>` on it
+(`game_types_strict.py` still lists the files that don't compile, syntax only, faster than a build).
 
 Order: 2 (biggest readability win, all mechanical) then 3 and 4 (types), 5 and 6 (calls), 7-9 (structure), 10 last.
 Hot paths first inside each step: the armed grunts' think/pose code, the player, ai.cpp, fight.cpp, combat.cpp
