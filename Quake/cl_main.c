@@ -22,7 +22,8 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 // cl_main.c  -- client main loop
 
 #include "quakedef.h"
-#include "q_sdl.h"
+#include "SDL_clipboard.h"
+#include "SDL_error.h"
 #include "bgmusic.h"
 #include "vr/vr_api.h"
 

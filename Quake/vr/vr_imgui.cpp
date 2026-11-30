@@ -13,7 +13,9 @@
 #include "Zancle/Base/Strlen.hpp"
 #include "Zancle/Base/Strncmp.hpp"
 
-#include <SDL.h>
+#include "SDL_events.h"
+#include "SDL_scancode.h"
+#include "SDL_video.h"
 
 #include <stdio.h>
 

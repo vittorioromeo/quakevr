@@ -9,7 +9,6 @@
 #pragma clang diagnostic ignored "-Wunused-private-field"
 #include "external/tracy/tracy/Tracy.hpp"
 #pragma clang diagnostic pop
-#include "SDL.h"
 #include "Zancle/Algorithm/AnyOf.hpp"
 #include "Zancle/Base/GetArraySize.hpp"
 #include "Zancle/Base/Memset.hpp"

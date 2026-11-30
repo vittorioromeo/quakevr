@@ -21,7 +21,12 @@
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Abs.hpp"
 
-#include <SDL.h>
+#include "SDL_events.h"
+#include "SDL_keyboard.h"
+#include "SDL_keycode.h"
+#include "SDL_mouse.h"
+#include "SDL_scancode.h"
+#include "SDL_video.h"
 
 
 using namespace qvr;

@@ -48,7 +48,8 @@
 #include "vr_api.h"
 
 #if defined(SDL_FRAMEWORK) || defined(NO_SDL_CONFIG)
-#include <SDL2/SDL.h>
+#include "SDL_error.h"
+#include "SDL_misc.h"
 #else
 #include "SDL.h"
 #endif

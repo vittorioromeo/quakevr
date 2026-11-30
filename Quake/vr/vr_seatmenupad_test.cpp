@@ -27,7 +27,7 @@
 
 #include "vr_api.h"
 
-#include <SDL.h>
+#include "SDL_gamecontroller.h"
 
 extern "C" float m_mousex, m_mousey; // menu.c: the menus' mouse, in menu coordinates
 

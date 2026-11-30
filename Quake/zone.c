@@ -22,7 +22,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 // zone.c
 
 #include "quakedef.h"
-#include "q_sdl.h"
+#include "SDL_thread.h"
 #include "vr/vr_tracy.h"
 
 #define	ZONEID		0x1d4a11

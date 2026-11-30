@@ -46,7 +46,7 @@
 #include "vr_tonemap.hpp"
 
 #if defined(SDL_FRAMEWORK) || defined(NO_SDL_CONFIG)
-#include <SDL2/SDL.h>
+#include "SDL_video.h"
 #else
 #include "SDL.h"
 #endif

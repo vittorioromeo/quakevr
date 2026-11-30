@@ -23,7 +23,8 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 // common.c -- misc functions used in client and server
 
 #include "quakedef.h"
-#include "q_sdl.h"
+#include "SDL_locale.h"
+#include "SDL_rwops.h"
 #include "vr/vr_tracy.h"
 #include "q_ctype.h"
 #include "bgmusic.h"

@@ -24,7 +24,7 @@
 #include "vr_api.h"
 #include "vr_testkit.hpp"
 
-#include <SDL.h>
+#include "SDL_gamecontroller.h"
 
 namespace qvr::seat
 {
