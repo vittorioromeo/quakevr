@@ -23,7 +23,7 @@
 
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Swap.hpp"
-#include "Zancle/Container/AnkerlUnorderedDense.hpp"
+#include "Zancle/Container/AnkerlUnorderedDenseFwd.hpp" // (includes13: a file that holds a map includes the full header)
 #include "Zancle/Container/Array.hpp"
 #include "Zancle/Container/InPlaceVector.hpp"
 #include "Zancle/Container/SmallVector.hpp"
@@ -68,10 +68,12 @@ template <class T, za::SizeT N>
 [[nodiscard]] za::SizeT heldBytes(const za::Array<T, N>& a);
 template <class T, za::SizeT N>
 [[nodiscard]] za::SizeT heldBytes(const T (&a)[N]);
-template <class K, class V, class H, class E>
-[[nodiscard]] za::SizeT heldBytes(const ankerl::unordered_dense::map<K, V, H, E>& m);
-template <class K, class H, class E>
-[[nodiscard]] za::SizeT heldBytes(const ankerl::unordered_dense::set<K, H, E>& s);
+// (ankerl's map and set: its table, forward-declared, so that this header does not need the 2.5k-line
+// AnkerlUnorderedDense.hpp; V void is a set)
+template <class K, class V, class H, class E, class B, class C>
+[[nodiscard]] za::SizeT heldBytes(const ankerl::unordered_dense::detail::table<K, V, H, E, B, C, false>& m);
+template <class K, class H, class E, class B, class C>
+[[nodiscard]] za::SizeT heldBytes(const ankerl::unordered_dense::detail::table<K, void, H, E, B, C, false>& s);
 template <class T>
 [[nodiscard]] za::SizeT heldBytes(const za::UniquePtr<T>& p);
 
@@ -140,19 +142,17 @@ za::SizeT heldBytes(const za::UniquePtr<T>& p)
 }
 
 // A dense map: its values' vector and its buckets.
-template <class K, class V, class H, class E>
-za::SizeT heldBytes(const ankerl::unordered_dense::map<K, V, H, E>& m)
+template <class K, class V, class H, class E, class B, class C>
+za::SizeT heldBytes(const ankerl::unordered_dense::detail::table<K, V, H, E, B, C, false>& m)
 {
-    using Map = ankerl::unordered_dense::map<K, V, H, E>;
-    return m.values().capacity() * sizeof(typename Map::value_type) +
-           m.bucket_count() * sizeof(ankerl::unordered_dense::bucket_type::standard) + heldBytesOfElements(m);
+    using Map = ankerl::unordered_dense::detail::table<K, V, H, E, B, C, false>;
+    return m.values().capacity() * sizeof(typename Map::value_type) + m.bucket_count() * sizeof(B) + heldBytesOfElements(m);
 }
 
-template <class K, class H, class E>
-za::SizeT heldBytes(const ankerl::unordered_dense::set<K, H, E>& s)
+template <class K, class H, class E, class B, class C>
+za::SizeT heldBytes(const ankerl::unordered_dense::detail::table<K, void, H, E, B, C, false>& s)
 {
-    return s.values().capacity() * sizeof(K) + s.bucket_count() * sizeof(ankerl::unordered_dense::bucket_type::standard) +
-           heldBytesOfElements(s);
+    return s.values().capacity() * sizeof(K) + s.bucket_count() * sizeof(B) + heldBytesOfElements(s);
 }
 
 // Emptied, its memory given back.

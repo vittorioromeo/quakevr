@@ -1653,3 +1653,22 @@ header from a TU saves little unless it drops the last one; the two that would m
 `<time.h>` (its `time_t` is already defined by q_defs.h's `<sys/types.h>` on both platforms) and mathlib.h's
 `<math.h>` (its macros could use `__builtin_sqrtf` ...). Proposed, not done: each needs a pass over the files that
 call `time()` / `sqrt()` through them.
+
+## includes13: the audit's proposals done (branch agent/includes13, 2026-12-01)
+
+q_gl.h on a generated `q_glapi.h` (gen_q_glapi.py; qvr_checks `gl_api`), vr_mem.hpp on Zancle's
+`AnkerlUnorderedDenseFwd.hpp`, sys.h without `<time.h>`, mathlib.h without `<math.h>`. No-PCH A/B, medians of 11:
+
+| header | TUs | base ms | new ms | change | how |
+|---|---|---|---|---|---|
+| q_gl.h (C, like gl_texmgr.c) | 256 | 33.6 | 7.0 | -26.6 | generated `q_glapi.h` instead of SDL_opengl.h |
+| q_gl.h (C++, like vr_menu.cpp) | 256 | 31.1 | 6.4 | -24.6 | (same) |
+| gl_texmgr.h (C) | 245 | 44.6 | 23.5 | -21.1 | through q_gl.h; what is left is q_defs.h (19 of it) |
+| vr_mem.hpp (C++) | 195 | 43.4 | 34.1 | -9.3 | ankerl forward-declared (Zancle `AnkerlUnorderedDenseFwd.hpp`) |
+| sys.h (C++, like game world.cpp) | 1302 | 32.8 | 27.5 | -5.4 | no `<time.h>` (time_t from q_defs.h's `<sys/types.h>`) |
+| mathlib.h (C++, like world.cpp) | 1232 | 31.3 | 30.6 | -0.6 | no `<math.h>` (noise: it shares the CRT base with q_defs.h) |
+| sys.h + mathlib.h (C, like cl_main.c) | ~1300 | 33.7 | 27.5 | -6.3 | both |
+| game/game_rt.h (a game TU's base) | 95 | 58.7 | 49.0 | -9.7 | sys.h, mathlib.h, q_gl-free already |
+
+Left: gl_texmgr_fwd.h (no longer worth it), the glm-bound splits (vr_hands / vr_backend / vr_ragdoll / box3d: glm
+worker), q_defs.h's CRT base. ROUND26.md "includes13" has the checks.

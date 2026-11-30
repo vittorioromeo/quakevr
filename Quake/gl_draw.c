@@ -25,6 +25,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 #include "q_stdinc.h" /* (the C library its included pieces call) */
 #include <string.h>
+#include <math.h> /* (sqrt, floor; was mathlib.h's until includes13) */
 #include "q_limits.h"
 #include "sys.h"
 #include "common.h"
