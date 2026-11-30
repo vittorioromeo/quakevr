@@ -169,7 +169,7 @@ window shows a mirror of the left eye. If no headset is found, the game plays on
 
 - **Update notice:** at start-up the game checks GitHub for a newer release (at most once an hour), and the menus say
   so in their bottom right corner, with a link to the release. It never installs anything by itself.
-  *Advanced Options > HUD and Menus > Menu > Check for Updates* (`vr_update_check 0`) turns the check off.
+  *Advanced Settings > HUD and Menus > Menu > Check for Updates* (`vr_update_check 0`) turns the check off.
 - **Updating:** download the new `QuakeVR-Setup.exe` and run it (or run the copy in the install's `setup` folder). It
   finds your install and opens on its **Update** screen: only the program files that changed are replaced. Your
   settings, saves, screenshots, notes, relit maps and Map Library maps are never touched; a program file you changed
@@ -221,7 +221,7 @@ The package contains:
 
 ## OpenXR runtimes: SteamVR or Virtual Desktop
 
-QVR:U uses whichever OpenXR runtime you pick in **Advanced Options > Headset > OpenXR Runtime**. Switching restarts VR
+QVR:U uses whichever OpenXR runtime you pick in **Advanced Settings > Headset > OpenXR Runtime**. Switching restarts VR
 without restarting the game. The line under it says which runtime is in use and why.
 
 - **Auto** (the default): the runtime whose app is running. Virtual Desktop's Streamer means Virtual Desktop's own
@@ -267,7 +267,7 @@ QuakeC contains Quake, Scourge of Armagon and Dissolution of Eternity; selecting
 
 ## Official campaigns
 
-Open the main menu's **Select Campaign**, **Advanced Options > Play > Official Campaigns**, or the hub's campaign board link.
+Open the main menu's **Select Campaign**, **Advanced Settings > Play > Official Campaigns**, or the hub's campaign board link.
 The selector shows Quake, the two mission packs, Dimension of the Past (`dopa`), Dimension of the Machine (`mg1`)
 and Dawn of the Machine (`mg3`). Each entry reports missing data, incomplete/corrupt data, or installed data with
 its native gameplay readiness. **Dimension of the Past is ready for native single-player VR**, including authored
@@ -399,7 +399,7 @@ redistributed, so they are made on your PC, once, into `quakevr\relit\` (about 2
 and at the end of the install the game (started hidden) relights every map; skipped or interrupted, the game relights
 them in the background the first time it starts.
 
-**In the game:** *Advanced Options > Graphics > Relighting* (Menu Detail: Advanced) relights the map you are in, an
+**In the game:** *Advanced Settings > Graphics > Relighting* (Menu Detail: Advanced) relights the map you are in, an
 episode, a game or every map, in the background while you play, with brightness sliders. With the VisPatch files in
 `quakevr\tools\vispatch` it makes the water see-through too (*See-Through Liquids*, on by default; dimmed without
 the files). See [RELIGHTING.md](RELIGHTING.md#relighting-in-the-game).
@@ -416,8 +416,8 @@ python quakevr\tools\relight_maps.py --quake "C:\Program Files (x86)\Steam\steam
 
 It takes about a minute on a fast PC.
 
-**Playing with them:** the relit maps are used from the next map you load. *Advanced Options > Graphics > Relit Maps*
-switches between the relit and the original lighting. Water on the relit maps is see-through (*Advanced Options >
+**Playing with them:** the relit maps are used from the next map you load. *Advanced Settings > Graphics > Relit Maps*
+switches between the relit and the original lighting. Water on the relit maps is see-through (*Advanced Settings >
 Graphics > Transparency > Water Alpha*, 0.3 by default; other maps keep opaque water whatever it says). Lava is
 not water-vised by VisPatch, so it looks opaque.
 
@@ -449,17 +449,17 @@ The Whisper model (`large-v3-turbo` by default) downloads once, the first time. 
 
 In VR, a missed frame is felt. What helps most:
 
-1. **Graphics preset:** *Advanced Options > Graphics > Preset* (Menu Detail: Advanced). The presets are *Off (Quake)*,
+1. **Graphics preset:** *Advanced Settings > Graphics > Preset* (Menu Detail: Advanced). The presets are *Off (Quake)*,
    *Low*, *Medium*, *High* and *Ultra*. It sets the shadows, lights and model lighting. You can adjust single
    settings afterwards.
-2. **Render Scale** (VR Settings, or Advanced Options > Headset): below 1 renders fewer pixels and upscales them smoothly.
+2. **Render Scale** (VR Settings, or Advanced Settings > Headset): below 1 renders fewer pixels and upscales them smoothly.
    Above 1 gives smoother edges if the GPU has headroom.
 3. **The runtime's resolution:** QVR:U renders at the size the runtime asks for. SteamVR's per-application
    resolution should be 100%. With Virtual Desktop, its quality preset multiplies SteamVR's, so a high preset plus
    SteamVR supersampling can mean over twice the headset's pixels. A lower refresh rate (90 instead of 120 Hz) also
    helps.
 4. **Try Virtual Desktop's VDXR runtime** on a Quest: it skips SteamVR's compositor.
-5. **Hide Lens Corners** (Advanced Options > Headset) skips pixels you can't see. **Anti-aliasing** (Graphics; 4x by
+5. **Hide Lens Corners** (Advanced Settings > Headset) skips pixels you can't see. **Anti-aliasing** (Graphics; 4x by
    default) costs GPU time: 2x or off is cheaper.
 
 **Finding out what's slow:** *Graphics > Performance Profile* (`vr_profile 1`) times each part of the frame, on the
@@ -493,13 +493,13 @@ in (the QVR:U folder), which is the most useful thing to attach to a report. If 
 error, it writes a crash report, `quakevr\crash\<date>_<time>.txt`, and a `.dmp` beside it, and its message names
 them: attach both.
 
-Paths under *Advanced Options* need *Menu Detail: Advanced* (the last row of every page) for most pages, and *Debug* pages
+Paths under *Advanced Settings* need *Menu Detail: Advanced* (the last row of every page) for most pages, and *Debug* pages
 need *Developer*.
 
 | Problem | What to try |
 |---|---|
 | The game doesn't start at all | The Visual C++ runtime is missing or too old: see [Requirements](#requirements). Running the installer again (*Repair*) also checks it. |
-| Nothing in the headset | Look for the `VR:` lines in the console: they name the OpenXR call that failed. Check that the runtime is running, then `vr_restart`. Try another runtime in Advanced Options > Headset. |
+| Nothing in the headset | Look for the `VR:` lines in the console: they name the OpenXR call that failed. Check that the runtime is running, then `vr_restart`. Try another runtime in Advanced Settings > Headset. |
 | Guns point the wrong way, hands misplaced | Adjust *Hand Pitch* and the other *Hand Calibration* rows in VR Settings. *Weapon Offsets (Held Weapon)* moves a single weapon in the hand. |
 | Double vision, wrong scale | Send the output of `vr_status`, and a screenshot of the desktop mirror with `vr_window_view 3` (both eyes; Graphics > Recording > Window View > Both Eyes (raw)). |
 | Too tall, too short, floor in the wrong place | *Set Height Now* while standing straight, *World Scale*, *Floor Offset*. |

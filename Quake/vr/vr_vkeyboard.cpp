@@ -454,6 +454,22 @@ void sendKey(int key)
     Key_Event(key, false);
 }
 
+// An arrow (or Backspace) with Shift latched: sent with the desk keyboard's Shift held, so the field's editor
+// (textedit) extends its selection; the latch stays for the next arrow, a letter typed lets it go.
+void sendEditKey(int key)
+{
+    const bool shift = kb.shift && !Key_Seat()->down[K_SHIFT];
+    if(shift)
+    {
+        Key_Event(K_SHIFT, true);
+    }
+    sendKey(key);
+    if(shift)
+    {
+        Key_Event(K_SHIFT, false);
+    }
+}
+
 // A letter typed: to the console or a menu that takes text, else (a VR page without a field, Quake's menus) Search.
 void typeChar(char ch)
 {
@@ -488,8 +504,8 @@ void press(int k)
         }
         case Act::Backspace: sendKey(K_BACKSPACE); break;
         case Act::Tab: sendKey(K_TAB); break;
-        case Act::Left: sendKey(K_LEFTARROW); break;
-        case Act::Right: sendKey(K_RIGHTARROW); break;
+        case Act::Left: sendEditKey(K_LEFTARROW); break;
+        case Act::Right: sendEditKey(K_RIGHTARROW); break;
         case Act::Up: sendKey(K_UPARROW); break;
         case Act::Down: sendKey(K_DOWNARROW); break;
         case Act::Caps: kb.caps = !kb.caps; break;
@@ -873,22 +889,39 @@ void drawImage()
     char title[80];
     if(field)
     {
-        const za::String text = menu::fieldText(kindField(kind));
-        const int fit = 32; // (clear of the grip mark and the minimize toggle)
+        // The field's text scrolled to its caret, the selection highlighted, the caret a bar (textedit).
+        const menu::TextField which = kindField(kind);
+        const za::String text = menu::fieldText(which);
+        int caret, anchor;
+        menu::fieldCaret(which, caret, anchor);
+        constexpr int fit = 32; // (clear of the grip mark and the minimize toggle)
         const int n = static_cast<int>(text.size());
+        const int first = za::clamp(caret - fit + 1, 0, za::max(n - fit, 0));
         const bool filter = !consoleDown() && menu::textField() == menu::TextField::Filter;
-        q_snprintf(title, sizeof(title), "%s: %s%s",
-            kind == KindConsole ? "Console" : kind == KindMaps ? "Maps" : filter ? "Filter" : "Search",
-            n > fit ? ".." : "", text.cStr() + (n > fit ? n - fit : 0));
+        q_snprintf(title, sizeof(title), "%s: ",
+            kind == KindConsole ? "Console" : kind == KindMaps ? "Maps" : filter ? "Filter" : "Search");
+        const float x0 = margin + 2.f + 7.f * static_cast<float>(ZA_STRLEN(title));
+        if(anchor >= 0 && anchor != caret)
+        {
+            const int a = za::clamp(za::min(anchor, caret), first, first + fit);
+            const int b = za::clamp(za::max(anchor, caret), first, first + fit);
+            toolpanel::fill({x0 + 7.f * static_cast<float>(a - first), 3.f, x0 + 7.f * static_cast<float>(b - first), 12.f},
+                glm::vec4{0.25f, 0.5f, 1.f, 0.6f});
+        }
+        toolpanel::text(margin + 2.f, 4.f, 7.f, title, false);
+        char shown[fit + 1];
+        q_strlcpy(shown, text.cStr() + first, sizeof(shown));
+        toolpanel::text(x0, 4.f, 7.f, shown, false);
+        if(static_cast<int>(realtime * 2.0) % 2 == 0)
+        {
+            const float cx = x0 + 7.f * static_cast<float>(caret - first);
+            toolpanel::fill({cx - 0.5f, 3.f, cx + 0.5f, 12.f}, glm::vec4{1.f, 1.f, 1.f, 0.9f});
+        }
     }
     else
     {
         q_snprintf(title, sizeof(title), "Type to search");
-    }
-    toolpanel::text(margin + 2.f, 4.f, 7.f, title, false);
-    if(field && static_cast<int>(realtime * 2.0) % 2 == 0)
-    {
-        toolpanel::text(margin + 2.f + 7.f * static_cast<float>(ZA_STRLEN(title)), 4.f, 7.f, "_", false);
+        toolpanel::text(margin + 2.f, 4.f, 7.f, title, false);
     }
     toolpanel::text(keyW - 1.f - minW - 6.f * 4.f, 4.f, 6.f, ":::", true);
 
@@ -1656,6 +1689,28 @@ void frame()
 {
     trackField();
     testFrame();
+}
+
+bool pressNamed(const char* name)
+{
+    layoutKeys();
+    for(int k = 0; k < kb.count; k++)
+    {
+        const Key& key = kb.keys[k];
+        const bool hit = name[0] && !name[1] ? key.act == Act::Char && key.lower == name[0]
+                                             : key.label && !q_strcasecmp(key.label, name);
+        if(hit)
+        {
+            press(k);
+            return true;
+        }
+    }
+    return false;
+}
+
+bool shiftLatched()
+{
+    return kb.shift;
 }
 
 namespace

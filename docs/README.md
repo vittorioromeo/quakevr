@@ -68,7 +68,7 @@ happens; the durable parts belong in a guide or topic note.
 | [OFFICIAL_QC_SOURCE.md](vr-port/OFFICIAL_QC_SOURCE.md) | Where the official expansions' QuakeC comes from |
 | [QC_TO_CPP.md](vr-port/QC_TO_CPP.md) | QuakeC to C++ (qc2cpp): the plan and its progress |
 | [QUAKEC_MIGRATION.md](vr-port/QUAKEC_MIGRATION.md) | The guide: bringing another QuakeC mod in, and QuakeC -> C++ idioms |
-| [QC_VM.md](vr-port/QC_VM.md) | The QuakeC VM's loop (`vr_qcexec`) |
+| [QC_VM.md](vr-port/QC_VM.md) | The QuakeC VM's loop (`vr_qcexec`): history, removed by vmremove |
 | [TRAILER.md](vr-port/TRAILER.md) | Tools for trailer footage: highlight markers, a rough cut, slow motion's sound |
 | [RELEASING.md](vr-port/RELEASING.md) | Making and publishing a release: `Misc/release/make_release.ps1`, step by step, and the `latest.json` upload |
 | [ANDROID_RELEASE.md](vr-port/ANDROID_RELEASE.md) | The Quest's release APK and its signing key |

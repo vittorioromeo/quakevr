@@ -18,7 +18,7 @@
 struct SearchEntry
 {
     za::String label;     // the row's label, or the page's title
-    za::String path;      // the pages above it, from its root (menuRoots): "Advanced Options > Combat"
+    za::String path;      // the pages above it, from its root (menuRoots): "Advanced Settings > Combat"
     za::String lowLabel;  // lower case, for matching
     za::String lowHelp;
     za::String lowPath;
@@ -91,6 +91,7 @@ constexpr int searchMaxQuery = 48; // (the longest cvars' names)
 struct SearchState
 {
     za::String query;
+    textedit::StringField edit; // the box's caret and selection (vr_textedit.hpp)
     za::Vector<SearchEntry> index;
     za::Vector<SearchResult> results;
     int resultScroll{0};     // the first result shown
@@ -150,15 +151,16 @@ void searchLoadRecent()
         }
         if(!line.empty() && static_cast<int>(search.recent.size()) < searchRecentMax)
         {
-            // Saved under the page's old name, "Advanced VR Options" (renamed Advanced Options, his words 2026-11-30),
+            // Saved under the page's old names, "Advanced VR Options" (renamed Advanced Options, his words 2026-11-30) or
+            // "Advanced Options" (renamed Advanced Settings, menurows: his words 2026-11-30 item 23),
             // maybe from when it was under the VR Settings (a link there before): its own tree now.
-            const za::StringView oldNames[]{"Options > Advanced VR Options", "Advanced VR Options"};
+            const za::StringView oldNames[]{"Options > Advanced VR Options", "Advanced VR Options", "Advanced Options"};
             const za::SizeT bar = line.find('|');
             for(const za::StringView old : oldNames)
             {
                 if(bar != za::StringView::nPos && line.substrByPosLen(bar + 1).startsWith(old))
                 {
-                    search.recent.emplaceBack(za::String{line.substrByPosLen(0, bar + 1)} + za::String{"Advanced Options"} +
+                    search.recent.emplaceBack(za::String{line.substrByPosLen(0, bar + 1)} + za::String{"Advanced Settings"} +
                                               za::String{line.substrByPosLen(bar + 1 + old.size())});
                     return;
                 }
@@ -441,7 +443,7 @@ void searchNoteRecent(int entry)
     return total;
 }
 
-// Every page reached from the VR Settings or the Advanced Options (menuRoots) and every row on it, at Developer (the
+// Every page reached from the VR Settings or the Advanced Settings (menuRoots) and every row on it, at Developer (the
 // pages built for it again as they are next shown), with the way there: the links' labels, breadth first (as menu paths,
 // resolvePath).
 void buildSearchIndex()
@@ -496,7 +498,7 @@ void buildSearchIndex()
         return false;
 #endif
     };
-    za::String paths[pageCount]; // to each page, itself included: "Advanced Options > Combat"
+    za::String paths[pageCount]; // to each page, itself included: "Advanced Settings > Combat"
     for(int q = 0; q < queued; q++)
     {
         const int p = queue[q];
@@ -513,7 +515,7 @@ void buildSearchIndex()
         {
             SearchEntry e;
             e.label = link[p];
-            e.path = isMenuRoot(p) ? za::String{} : paths[from[p]]; // (Advanced Options: its own root)
+            e.path = isMenuRoot(p) ? za::String{} : paths[from[p]]; // (Advanced Settings: its own root)
             e.page = p;
             e.level = needs[p];
             e.isPage = true;
@@ -893,24 +895,36 @@ void searchText(float x, float y, float size, float width, const char* text, boo
     }
 }
 
+// A letter typed into the box (textedit: at the caret, in place of the selection), a Backspace, the box cleared.
 void typeInSearch(char ch)
 {
     if(ch == keyBackspace)
     {
-        if(!search.query.empty())
-        {
-            search.query = za::String{za::StringView{search.query}.substrByPosLen(0, search.query.size() - 1)};
-        }
+        textedit::key(search.query, search.edit, searchMaxQuery, K_BACKSPACE, true);
     }
     else if(ch == keyClear)
     {
         search.query = za::String{};
+        search.edit = textedit::StringField{};
     }
-    else if(ch >= 32 && ch < 127 && static_cast<int>(search.query.size()) < searchMaxQuery)
+    else
     {
-        search.query += ch;
+        textedit::typeChar(search.query, search.edit, searchMaxQuery, ch);
     }
     runSearch();
+}
+
+// A key for the box (textedit, vr_textedit.h): true when it took it. Left and Right move the caret while nothing on
+// the page is picked (else they move between the rows); Home, End, Backspace, Delete and Ctrl's keys always.
+bool searchEditKey(int key)
+{
+    const bool rowPicked = search.focusResult >= 0 || search.focusRecent >= 0 || search.focusFilter >= 0;
+    const int r = textedit::key(search.query, search.edit, searchMaxQuery, key, !rowPicked && !search.query.empty());
+    if(r == TEXTEDIT_CHANGED)
+    {
+        runSearch();
+    }
+    return r != TEXTEDIT_IGNORED;
 }
 
 void drawSearch()
@@ -961,14 +975,7 @@ void drawSearch()
     }
     else
     {
-        const int fit = static_cast<int>(textWidth / 8.f) - 1;
-        const int n = static_cast<int>(search.query.size());
-        const char* shown = search.query.cStr() + q_max(n - fit, 0); // its end, if it is long
-        searchText(s.left + 5.f, s.boxY - 4.f, 8.f, textWidth, shown, true);
-        if(static_cast<int>(realtime * 2.0) % 2 == 0)
-        {
-            Draw_CharacterEx(s.left + 5.f + 8.f * static_cast<float>(strlen(shown)), s.boxY - 4.f, 8.f, 8.f, 11); // the cursor
-        }
+        textedit::drawString(search.query, search.edit, s.left + 5.f, s.boxY - 4.f, 8.f, textWidth); // (textedit)
     }
 
     // The recent list: what was opened last, the latest first; each label, and the page it is on in small letters.
@@ -1200,8 +1207,14 @@ void searchKey(int key)
         case K_BBUTTON:
         case K_MOUSE2:
         case K_MOUSE4: goBack(); return;
-        case K_BACKSPACE: typeInSearch(keyBackspace); return;
-        case K_DEL: typeInSearch(keyClear); return;
+        default: break;
+    }
+    if(searchEditKey(key))
+    {
+        return;
+    }
+    switch(key)
+    {
         case K_UPARROW: searchMove(0, -1); S_LocalSound("misc/menu1.wav"); return;
         case K_DOWNARROW: searchMove(0, 1); S_LocalSound("misc/menu1.wav"); return;
         case K_LEFTARROW: searchMove(-1, 0); S_LocalSound("misc/menu1.wav"); return;
@@ -1243,6 +1256,11 @@ void searchKey(int key)
             }
             return;
         case K_MOUSE1:
+            if(textedit::mouseDown(search.query, search.edit, searchMaxQuery, m_mousex, m_mousey))
+            {
+                search.focusResult = search.focusRecent = search.focusFilter = -1; // (the box's: Left and Right its caret's)
+                return;
+            }
             if(const int filter = searchFilterAt(s, m_mousex, m_mousey); filter >= 0)
             {
                 searchSetFilter(filter);
@@ -1262,6 +1280,7 @@ void searchKey(int key)
 
 void searchMouse(float x, float y)
 {
+    textedit::mouseMove(search.query, search.edit, searchMaxQuery, x); // (a drag in the box: its selection)
     const SearchLayout s = searchPageLayout();
     const int filter = searchFilterAt(s, x, y);
     const int result = filter >= 0 ? -1 : searchResultAt(s, x, y);

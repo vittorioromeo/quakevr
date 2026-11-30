@@ -1,0 +1,8 @@
+# vrkeyboard: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". The floating keyboard (VR) / on-screen
+# keyboard (flat, gamepad): vr_keyboard_test types into each field with its keys; open Search, Console and Download Maps by hand.
+title The floating keyboard: typing, minimize, drag
+map vrtesthall
+god
+notarget
+cmd vr_keyboard_test
+hint Open Search, Console and Download Maps from the menu: one keyboard sits under the panel and types into each (Shift, Caps, Backspace, the Recent row). Drag its title bar (minimized or not), grip it anywhere, resize its corner; the minimize toggle at the bar's right end shows only the bar and never drags. Flat play: with a gamepad as the last input the pad cursor's A types.

@@ -9,7 +9,6 @@ extern const char qcpp_image_flavour[] = "qvr-qc-flavour:release";
 extern const char qcpp_image_flavour[] = "qvr-qc-flavour:tests";
 #endif
 extern const unsigned qcpp_image_crc = 56720u; // progs.dat's CRC (16597306 bytes)
-extern const int qcpp_image_stripped = 1;
 extern const unsigned qcpp_image_size = 3619962u;
 extern const unsigned qcpp_image_words[904991] = {
 0x7,0x1727,0x142af4,0x72c4,0x29317c,0xa737,0x310810,0x11be,0x1b5734,0x6282,0xc4,0x142a30,

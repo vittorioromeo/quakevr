@@ -607,6 +607,8 @@
       ..\..\Quake\vr\vr_temporal.cpp;
       ..\..\Quake\vr\vr_testbatch.cpp;
       ..\..\Quake\vr\vr_text3d.cpp;
+      ..\..\Quake\vr\vr_textedit.cpp;
+      ..\..\Quake\vr\vr_textedit_test.cpp;
       ..\..\Quake\vr\vr_throw.cpp;
       ..\..\Quake\vr\vr_timescale.cpp;
       ..\..\Quake\vr\vr_tips.cpp;
@@ -1090,6 +1092,8 @@
       ..\..\Quake\vr\vr_testbatch.hpp;
       ..\..\Quake\vr\vr_testkit.hpp;
       ..\..\Quake\vr\vr_text3d.hpp;
+      ..\..\Quake\vr\vr_textedit.h;
+      ..\..\Quake\vr\vr_textedit.hpp;
       ..\..\Quake\vr\vr_throw.hpp;
       ..\..\Quake\vr\vr_timescale.hpp;
       ..\..\Quake\vr\vr_tips.hpp;

@@ -1,6 +1,6 @@
-// vr_menu.cpp -- the VR menu pages: Options (the merged Options, his words 2026-11-30: VR Settings and Ironwail's Options in one; docs/vr-port/MENUS.md) and Advanced Options, drawn like Ironwail's options
+// vr_menu.cpp -- the VR menu pages: Options (the merged Options, his words 2026-11-30: VR Settings and Ironwail's Options in one; docs/vr-port/MENUS.md) and Advanced Settings, drawn like Ironwail's options
 // pages: scrolling lists of labelled settings, changed with left/right (the sticks in VR), with
-// actions on enter (A). "Advanced Options" (the main menu's Advanced Options, the corner's) lists further pages: the old
+// actions on enter (A). "Advanced Settings" (the main menu's Advanced Settings, the corner's) lists further pages: the old
 // Quake VR settings pages (vr_menu_pages.inc) and the new body, throwing and force grab tweaks,
 // grouped by topic, the long ones split into pages of a screenful or so. In a headset the pages are
 // taller (vr_menu_height, vr_menuui.cpp): more rows at once. Escape (B) goes back a page. With the mouse (and the VR laser pointer, vr_menuui.cpp): the row under
@@ -14,6 +14,7 @@
 
 #include "vr_alloccount.hpp"
 #include "vr_menuui.hpp"
+#include "vr_textedit.hpp" // (textedit: the text fields' one editor)
 #include "vr_bindpanel.hpp" // (menu_vr backlooptest: Setup Bindings)
 #include "vr_bindsetup.hpp"
 #include "vr_testkit.hpp"
@@ -1193,8 +1194,8 @@ const PageRef vrSettingsParts[] = {pageVrsHeightHands, pageVrsBodyEquipment, pag
 }
 
 // The roots of the pages' tree as Search and the boards' menu paths walk it (breadth first, in this order): the VR
-// Settings and the Advanced Options, each opened on its own (the VR Settings: Options' and the main menu's rows; the
-// Advanced Options: the main menu's Advanced Options row and the corner's button), neither linking the other.
+// Settings and the Advanced Settings, each opened on its own (the VR Settings: Options' and the main menu's rows; the
+// Advanced Settings: the main menu's Advanced Settings row and the corner's button), neither linking the other.
 constexpr int menuRoots[] = {PageMain, PageAdvanced};
 [[nodiscard]] constexpr bool isMenuRoot(int p)
 {
@@ -1371,7 +1372,7 @@ constexpr int helpMaxLines = 7;     // and at most; a longer help turns pages in
 
 // Back (archive/ROUND21.md, "Back where you came from"): the way the player came to the page shown, as a stack of places, the page
 // shown on top: VR pages (their numbers) and, below them, the menus outside the VR pages that they were entered from
-// (outsidePlace: the main menu's VR Settings, Advanced Options or Select Campaign rows, Options > VR
+// (outsidePlace: the main menu's VR Settings, Advanced Settings or Select Campaign rows, Options > VR
 // Settings, a corner button over any menu), and Ironwail's Levels entered from a VR page (the corner's Levels). Back pops
 // the page shown and goes to the place under it, the cursor where it was left (each page's and menu's own). A place
 // already on the stack is gone back to rather than added again (no loops). Nothing under the page: up the menus' tree
@@ -1473,6 +1474,11 @@ struct MenuInstance
 
     bool sliderGrab{false};     // a slider follows the mouse while its button is held
     float sliderGrabHold{-1.f}; // grabbed on a thumb pinned at an end (a value past it): where, kept until the mouse moves off
+    // The row grabbed (grabbedSlider: the drag lets go when the cursor, the page or the row is no longer that slider).
+    int sliderGrabPage{-1};
+    int sliderGrabRow{-1};
+    const cvar_t* sliderGrabCvar{nullptr};
+    int sliderGrabArg{-1};
     bool scrollGrab{false};     // the scrollbar likewise
     SliderHold sliderHold;      // (stepSlider: the menu's keys)
     DropDown dropDown;
@@ -1941,7 +1947,7 @@ void resetHolsters()
 void resetAll(); // (below: after the pages' building)
 [[nodiscard]] int menuLevel();
 
-// The Advanced Options page's last line: this build (VR_BuildVersion), to name in a bug report.
+// The Advanced Settings page's last line: this build (VR_BuildVersion), to name in a bug report.
 [[nodiscard]] const char* buildVersionLine()
 {
     char(&text)[64] = readouts.buildVersion;
@@ -2245,7 +2251,7 @@ int levelOverride = -1;
 // Whether `item` shows at `level`: its own level, and a link's page's.
 [[nodiscard]] bool shownAt(const Item& item, int level)
 {
-    if(item.level > level)
+    if(item.level > level || (item.standalone && !VR_Android())) // (a Quest standalone row: the Quest only, menurows)
     {
         return false;
     }
@@ -4221,11 +4227,44 @@ void scrollTo(float cy)
     return M_Options_Value(item.arg, buf, sizeof(buf), &frac) == 1;
 }
 
+// The mouse grabs row `row` of the page shown (a slider or Ironwail's bar): it follows the mouse while the button is held.
+void grabSlider(const Item& item, int row)
+{
+    ui().sliderGrab = true;
+    ui().sliderGrabHold = -1.f;
+    ui().sliderGrabPage = ui().page;
+    ui().sliderGrabRow = row;
+    ui().sliderGrabCvar = item.cvar;
+    ui().sliderGrabArg = item.arg;
+}
+
+// The slider the mouse holds: the row it grabbed, while it is still that slider, shown and selected; else null and the
+// grab let go (menufilter, his item 11: the filter box's typing moved the cursor to a command row, and the drag then set
+// the "slider" there: a row without a setting, a crash).
+[[nodiscard]] const Item* grabbedSlider(const za::Vector<Item>& list, int cursor)
+{
+    const int row = ui().sliderGrabRow;
+    const bool same = ui().sliderGrab && ui().page == ui().sliderGrabPage && cursor == row && row >= 0 &&
+                      row < static_cast<int>(list.size()) && !list[row].hidden && list[row].cvar == ui().sliderGrabCvar &&
+                      list[row].arg == ui().sliderGrabArg &&
+                      ((list[row].kind == Item::Slider && list[row].cvar) || classicBar(list[row]));
+    if(!same)
+    {
+        ui().sliderGrab = false;
+        return nullptr;
+    }
+    return &list[row];
+}
+
 void setSliderAt(const Item& item, float cx)
 {
     if(lockedItem(item))
     {
         return; // the server's rule
+    }
+    if(item.kind != Item::Classic && (item.kind != Item::Slider || !item.cvar))
+    {
+        return; // (not a slider: nothing to set)
     }
     if(item.kind == Item::Classic)
     {
@@ -5264,7 +5303,7 @@ extern "C" void VR_Menu_Open()
     openFromAnywhere(PageMain);
 }
 
-// The main menu's VR Settings and Advanced Options rows (menu.c).
+// The main menu's VR Settings and Advanced Settings rows (menu.c).
 extern "C" void VR_Menu_OpenFromMain(int advanced)
 {
     if(advanced)
@@ -5352,7 +5391,7 @@ extern "C" void VR_StartHub()
     playHub();
 }
 
-// menu_vr [page [row]]: the VR Settings, or one of its pages (1: Advanced Options), opened through the pages
+// menu_vr [page [row]]: the VR Settings, or one of its pages (1: Advanced Settings), opened through the pages
 // above it in the tree; menu_vr list: the pages' numbers and places; menu_vr dump: every page's rows.
 void qvr::menu::handCalMatch_f()
 {
@@ -7245,8 +7284,7 @@ extern "C" void VR_Menu_Key(int key, int repeat)
                     const Item& item = list[cursor];
                     const int past = item.negativeLabel && item.cvar->value < 0.f ? 0 : pastEnd(item, item.cvar->value);
                     const float thumb = midPos + 4.f + (past > 0 ? 72.f : 0.f);
-                    ui().sliderGrab = true;
-                    ui().sliderGrabHold = -1.f;
+                    grabSlider(item, cursor);
                     if(past && za::fabs(m_mousex - thumb) <= 6.f)
                     {
                         ui().sliderGrabHold = m_mousex;
@@ -7262,8 +7300,7 @@ extern "C" void VR_Menu_Key(int key, int repeat)
             if(classicBar(list[cursor]) && m_mousex >= midPos - 12 && m_mousex <= midPos + 84)
             {
                 // Ironwail's bar (Mouse Speed, Field Of View, Menu and HUD Scale...): set where clicked, then dragged
-                ui().sliderGrab = true;
-                ui().sliderGrabHold = -1.f;
+                grabSlider(list[cursor], cursor);
                 setSliderAt(list[cursor], m_mousex);
                 qvr::menuui::uiSound(qvr::menuui::UiSound::Adjust);
                 break;
@@ -7347,7 +7384,8 @@ extern "C" void VR_Menu_Mousemove(float cx, float cy)
     }
     if(ui().page == pageIndex(pageConsole))
     {
-        return; // (no buttons: typed with the floating keyboard)
+        consoleMouse(cx); // (no buttons: typed with the floating keyboard; a drag on the line selects)
+        return;
     }
     if(ui().page == pageIndex(pageMaps))
     {
@@ -7373,10 +7411,14 @@ extern "C" void VR_Menu_Mousemove(float cx, float cy)
         {
             scrollTo(cy);
         }
+        else if(const Item* grabbed = grabbedSlider(list, cursor); !grabbed)
+        {
+            return; // (the row grabbed gone or changed: the grab let go, the mouse moves on as usual from the next move)
+        }
         else if(ui().sliderGrabHold < 0.f || za::fabs(cx - ui().sliderGrabHold) >= 4.f)
         {
             ui().sliderGrabHold = -1.f;
-            setSliderAt(list[cursor], cx);
+            setSliderAt(*grabbed, cx);
         }
         return;
     }

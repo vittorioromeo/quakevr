@@ -23,6 +23,8 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifndef _QUAKE_KEYS_H
 #define _QUAKE_KEYS_H
 
+#include "vr/vr_textedit.h" // QVR (textedit): the one text-field editor
+
 //
 // gamepad button definitions
 //
@@ -234,6 +236,7 @@ extern	char	key_lines[CMDLINES][MAXCMDLINE];
 extern	char	key_tabhint[MAXCMDLINE];
 extern	int		edit_line;
 extern	int		key_linepos;
+extern	int		key_lineanchor;	// QVR (textedit): the line's selection's other end (-1: none)
 extern	int		key_insert;
 extern	double		key_blinktime;
 
@@ -265,6 +268,12 @@ void Key_WriteBindings (FILE *f);
 void Key_EndChat (void);
 const char *Key_GetChatBuffer (void);
 int Key_GetChatMsgLen (void);
+// QVR (textedit): the console's line and chat's as the one text-field editor's fields (vr/vr_textedit.h); a change
+// made through Key_LineEdit's field is kept with Key_LineEditDone (the caret, the selection, the completion's hint).
+textedit_t Key_LineEdit (void);
+void Key_LineEditDone (const textedit_t *te, int result);
+textedit_t Key_GetChatEdit (void);
+qboolean Key_IsConsoleToggle (int key);	// QVR (textedit): the key runs toggleconsole (opens the console from any menu)
 
 void History_Init (void);
 void History_Shutdown (void);
