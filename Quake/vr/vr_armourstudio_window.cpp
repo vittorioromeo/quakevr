@@ -35,7 +35,8 @@
 #include "Zancle/String/String.hpp"
 #include "vr_api.h"
 
-#include <SDL.h>
+#include "SDL_events.h"
+#include "SDL_mouse.h"
 
 #include <float.h>
 #include <stdio.h>

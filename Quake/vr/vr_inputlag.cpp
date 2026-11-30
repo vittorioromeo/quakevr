@@ -33,11 +33,11 @@
 
 #include <math.h>
 
-#if defined(SDL_FRAMEWORK) || defined(NO_SDL_CONFIG)
-#include <SDL2/SDL.h>
-#else
-#include "SDL.h"
-#endif
+#include "SDL_events.h"
+#include "SDL_keycode.h"
+#include "SDL_scancode.h"
+#include "SDL_timer.h"
+#include "SDL_video.h"
 
 #include "vr_seat.hpp"
 

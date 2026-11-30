@@ -63,7 +63,7 @@
 #include <string.h>
 #include <float.h>
 #include <ctype.h> /* QVR: once from windows.h (SDL_opengl.h), which quakedef.h no longer pulls in on Windows */
-#include <SDL_endian.h>
+#include "q_endian.h" /* QVR (includes-1): byte order from compiler builtins; SDL_endian.h brought <intrin.h> */
 
 
 /*==========================================================================*/

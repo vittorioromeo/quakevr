@@ -21,7 +21,7 @@
 #include "Zancle/Math/Fabs.hpp"
 #include "Zancle/Math/MinMax.hpp"
 
-#include <SDL.h>
+#include "SDL_gamecontroller.h"
 
 namespace qvr::seat
 {

@@ -10,9 +10,13 @@ code goes: [ARCHITECTURE.md](ARCHITECTURE.md).
   headers, `vr_engine.hpp`) into each `Quake/vr` .cpp, so a missing include still compiles there:
   `Misc/quakevr/check_nopch.sh` builds without it (incrementally after its first run) and fails on one. Only headers
   that rarely change go into `vr_pch.hpp`: a change to it rebuilds every VR file.
-- `vr_engine.hpp` has only SDL's core headers (quakedef.h with `QVR_ENGINE_SDL_CORE`), and quakedef.h no longer pulls
-  in windows.h: a file that calls SDL includes `SDL.h`, one that uses the Windows API includes `<windows.h>` (or
-  declares the few functions it calls, as `vr_ao.cpp` does).
+- Include what you use, no umbrella headers (includes-1). quakedef.h has only SDL's core headers (stdinc, assert,
+  atomic, version, opengl) and no windows.h. A file that calls SDL includes the SDL headers it uses (`SDL_timer.h`,
+  `SDL_video.h`, ...; `q_sdl.h`, all of SDL, only in the platform layers), never `SDL.h` for one function (it brings
+  `<intrin.h>` on Windows: ~0.3 s a file). A file that uses the Windows API includes `q_windows.h` (lean, NOMINMAX),
+  not `<windows.h>`, or declares the few functions it calls (as `vr_ao.cpp` does). New code includes the focused
+  header (`q_limits.h`, `host.h`, `filelist.h`, `download.h`, ...) instead of quakedef.h where that is enough;
+  `Misc/quakevr/includes/include_check.py <files>` (clang-include-cleaner) lists what a file includes and doesn't use.
 - Include the narrowest header (the tables' headers are the hot ones: an edit of a table recompiles every file that
   includes its header): a cvar by name `vr_cvars.hpp` (vr_cvars.inc), a tuning constant by name `vr_tunables.hpp`
   (vr_tunables.inc), their type and functions only `vr_tunables_api.hpp`, the data tables' named values

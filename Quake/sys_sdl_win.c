@@ -35,7 +35,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #undef _WIN32_WINNT
 #endif
 #define _WIN32_WINNT 0x0600
-#include <windows.h>
+#include "q_windows.h"
 #include <mmsystem.h>
 #include <winreg.h>
 #include <versionhelpers.h>

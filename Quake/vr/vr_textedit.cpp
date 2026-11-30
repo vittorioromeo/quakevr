@@ -10,11 +10,7 @@
 
 #include <string.h>
 
-#if defined(SDL_FRAMEWORK) || defined(NO_SDL_CONFIG)
-#include <SDL2/SDL.h>
-#else
-#include "SDL.h"
-#endif
+#include "SDL_clipboard.h"
 
 namespace
 {

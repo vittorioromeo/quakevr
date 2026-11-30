@@ -23,7 +23,7 @@
 #include "vr_testkit.hpp"
 #include "vr_weapon_ids.h"
 
-#include <SDL.h>
+#include "SDL_gamecontroller.h"
 
 namespace qvr::seat
 {

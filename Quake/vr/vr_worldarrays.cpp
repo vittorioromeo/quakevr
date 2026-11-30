@@ -29,11 +29,7 @@
 #include "Zancle/Container/AnkerlUnorderedDense.hpp"
 #include "Zancle/Container/Vector.hpp"
 
-#if defined(SDL_FRAMEWORK) || defined(NO_SDL_CONFIG)
-#include <SDL2/SDL.h>
-#else
-#include "SDL.h"
-#endif
+#include "SDL_video.h"
 
 extern "C" int texmgr_filter_serial; // gl_texmgr.c: TexMgr_SetFilterModes' calls
 extern "C" GLuint gl_bmodel_vertcmd_buffer; // r_brush.c: each vertex's command (0: not made, bindless)

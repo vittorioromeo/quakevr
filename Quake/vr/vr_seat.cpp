@@ -25,7 +25,7 @@
 #include "vr_visor.hpp"
 
 
-#include <SDL.h>
+#include "SDL_gamecontroller.h"
 
 namespace qvr::seat
 {
