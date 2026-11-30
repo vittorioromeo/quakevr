@@ -12478,3 +12478,47 @@ flat texts now read "It runs down: damaging enemies recharges it." (vrtutorial_g
 - Headset: beta6 reinstalled (install -r), his 461 saves/configs restored and md5-equal (two AD start autosaves needed
   the second restore pass, as in questopt5-17), the launches' new files moved to /data/local/tmp/q5_parked18/, the
   lock released. No proximity/power settings touched.
+
+## tutpanels: climbing always on; vrtutorial's pool, firing range and darkness buttons become world panels (branch agent/tutpanels, 2026-12-01)
+
+His VR notes (words_1201vr.md): vrtutorial_2026-11-30_16-45-05: "Get rid of the ability of turning off the climbing
+feature all together. ... remove any cvars that disable climbing and ... the code paths that check those. And ... the
+button that says climbing from the tutorial." 16-46-47: "replace the swimming button with a world UI panel, a bespoke
+one with the swimming option. If there is any other option here that would make sense to add other than the simple
+choice between immersive and vanilla, please add it, but do not overwhelm the player." 16-51-11: "In the firing range
+room, please substitute the wall with the buttons with some UI world panels that contain the same options and maybe
+more of them". 16-51-39: "Same for the flashlight side button. ... options to control whether the flashlight is needed
+or not. So basically either enabling it or disabling it and controlling also the light contrast and ambient light".
+
+- **Climbing always on**: `vr_climb` is gone (vr_cvars.inc; in retiredCvars, so an old config's line is dropped
+  quietly), with its menu row (Climbing page), its vr_setup_option `climb`, and its checks: vr_climb.cpp takeRules and
+  the hands' prethink, the debug line's "climbing off", vr_ledges.cpp (ledges always made at load), the game's
+  VR_WaterJumpByHand (client.cpp), VR_AD_LadderManual (vr_ad_player.cpp), VR_Stamina_Climbing (vr_melee_bash.cpp) and
+  the AD ladder probe (vr_ad_world_test.cpp: its cfg 1, once climbing off, is ladders off now). The game global
+  `cvarh_vr_climb` stays (unused, never made: vr_cvars_gen.cpp's row gone) so the globals' layout and old saves are
+  unchanged. Kept: the sub-feature switches (vr_climb_ladders, _props, _stamina, vr_flat_mantle/_ladder/_rope).
+  Buttons: vrtutorial's CLIMBING and its "Climbing may be off" tip gone; vrstart's north settings board's CLIMBING gone
+  (its row of four centred, as the south board's); vrtesthall's CLIMBING became SWIMMING. Jump Out of Water's help no
+  longer mentions Climbing. Test scripts' `vr_climb 1` lines dropped.
+- **Panels** (vr_menu_pages.inc, bespoke pages linked from no page, worldPanelPage: other mode's rows always hidden, no
+  footer), func_vr_worldui `clip "fit"`, 112 wide (vrtutorial_gen.py WORLDUI_SWIM / _WEAPONS / _TORCH):
+  - "Swimming Style" (pool, north wall west of the lesson banner, UP+64): headset Swimming (Immersive/Vanilla), Stick
+    Swimming, Jump Out of Water; both Air Supply, Underwater FX (classic OPT_WATERWARP). The t2_swim tip says
+    "Vanilla (on the panel)".
+  - "Weapon Settings" (range, north wall where the five buttons were): headset Weapon Mode, Reloading (vr_reload_mode),
+    Two-Handed Aim, Weapon Grip, Magnetic Holsters, Crosshair (vr_crosshair); flat Reloading (vr_flat_reload), Auto
+    Reload, Right Click Ironsight, Crosshair (vr_menu_flat_crosshair).
+  - "Flashlight and Darkness" (lesson 9's lit hall, north wall: the banner and tip are on the south one): Flashlight
+    (Off/Immersive/Always on Head; flat reads it as on/off), headset Flashlight Side, flat Flashlight Key, both Light
+    Contrast and Ambient Light (their help: lower contrast and more ambient light to play without the flashlight).
+- **Test** `vr_worldui_panels_test` extended (steps 18-22): the three panels found, each drawn fitted, the mock down its
+  face (this mode's own row seen, none of the other mode's), a screenshot of each. Flat 26/1, VR mock 26/1: the one
+  failure is the old "held slider dragged (cl_forwardspeed 200 -> 200): 0 ticks" on the Locomotion panel, also with
+  origin/next's vrtutorial.bsp (the Locomotion page changed on next since worldui3: its scroll range is -16..132 now);
+  not this branch's. Also climb slopes_test (all PASS), ad_world_test (exit 0; ladder cfg 1 = cfg 2), a smoke run with
+  `vr_climb 0` in the script (no "Unknown command"), menu_paths.txt regenerated (current), vrcalibration 0 missing.
+  Run: `run.sh <tree> [-ExtraArgs -flatscreenmode] -Script "map vrtutorial;wait10;vr_worldui_panels_test" -Filter
+  worldui_panels_test -QuitOn "worldui_panels_test: [0-9]+ passed"`. Review images:
+  qvr-kit/scratch/fb1127n/tutpanels_flat.png (the drop-down, the settings wall, then the three panels) and
+  tutpanels_vr.png. Scenes: tutorial_swimpanel, tutorial_rangepanel, tutorial_torchpanel.
+- Maps recompiled (final): vrtutorial, vrtesthall, vrstart.
