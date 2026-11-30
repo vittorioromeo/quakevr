@@ -34,7 +34,7 @@ extern "C" {
 #endif
 
 /* !!! if this is changed, it must be changed in asm_i386.h too !!! */
-typedef struct
+typedef struct portable_samplepair_t // QVR (includes12): tagged for forward typedefs (vr_api.h)
 {
 	int left;
 	int right;
@@ -77,7 +77,7 @@ typedef struct
 } dma_t;
 
 /* !!! if this is changed, it must be changed in asm_i386.h too !!! */
-typedef struct
+typedef struct channel_t // QVR (includes12): tagged for forward typedefs (vr_api.h)
 {
 	sfx_t	*sfx;			/* sfx number					*/
 	int	leftvol;		/* 0-255 volume					*/

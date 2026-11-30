@@ -35,7 +35,7 @@
 #include "cmd.h"
 #include "console.h"
 #include "vr_jobs.hpp"
-#include "vr_api.h"
+#include "vr_api_host.h"
 
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"

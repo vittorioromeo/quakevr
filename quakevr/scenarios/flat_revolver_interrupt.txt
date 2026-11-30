@@ -1,0 +1,10 @@
+# flat_revolver_interrupt: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". The heavy revolver's
+# flat-screen procedural reload cut short by a shot (rvreload, ROUND26.md; C++ VR_Revolver_LineUp, vr_revolver.cpp).
+# Self-test: Misc/quakevr/reload/rvinterrupt_test.sh.
+title Flat-screen: the heavy revolver's reload cut short by a shot, its counter and the shots that fire
+hint Play with -flatscreenmode. Fire the revolver empty, press R and fire at different moments of the reload (while the cylinder is out, after one pair, after two). Wait for the cylinder to swing home, read the HUD's counter, then fire: exactly that many shots fire before the first click. Repeat starting from 2 shots fired.
+map vrtesthall
+god
+notarget
+give "Heavy Revolver" main
+spawn "Grunt" 360 0

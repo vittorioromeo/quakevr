@@ -4,7 +4,8 @@
 #include "q_types.h"
 
 #include "vr_agarmor.hpp"
-#include "vr_api.h"
+#include "vr_api_host.h"
+#include "q_gltypes.h"
 #include "vr_api_render.h"
 #include "cvars/vr_cvars_misc_h.hpp"
 #include "cvars/vr_cvars_test.hpp"

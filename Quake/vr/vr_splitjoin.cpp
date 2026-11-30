@@ -40,7 +40,7 @@
 #include "input.h"
 #include "menu.h"
 #include "host.h"
-#include "vr_api.h"
+#include "vr_api_host.h"
 #include "vr_testkit.hpp"
 
 #include "SDL_gamecontroller.h"

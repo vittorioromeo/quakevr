@@ -44,7 +44,9 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "q_gl.h"
 #include "vr/vr_retro.h"
 #include "vr/vr_tracy.h" // QVR: profiling scopes (compiled out of normal builds)
-#include "vr/vr_api.h"
+#include "vr/vr_api_fs.h"
+#include "vr/vr_api_proto.h"
+#include "cvar_type.h"
 #include "vr/vr_api_render.h"
 
 extern cvar_t gl_overbright_models, gl_fullbrights, r_lerpmodels, r_lerpmove; //johnfitz

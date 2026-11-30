@@ -28,7 +28,8 @@
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/MinMax.hpp"
-#include "vr_api.h"
+#include "vr_api_core.h"
+#include "vr_api_progs.h"
 
 namespace box3d::detail
 {

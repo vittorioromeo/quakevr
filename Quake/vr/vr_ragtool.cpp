@@ -54,7 +54,7 @@
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sin.hpp"
-#include "vr_api.h"
+#include "vr_api_client.h"
 
 #include <stdio.h>
 

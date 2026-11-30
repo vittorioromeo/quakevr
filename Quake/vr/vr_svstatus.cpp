@@ -6,7 +6,7 @@
 // VR_ClientPingMs). The pings are the server's own measure of each player's moves (sv_user.c's ping_times), as the
 // scoreboard's `ping`.
 
-#include "vr_api.h"
+#include "vr_api_host.h"
 #include "cvars/vr_cvars_misc_s.hpp"
 #include "common.h"
 #include "cmd.h"

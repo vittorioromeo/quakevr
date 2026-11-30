@@ -226,4 +226,10 @@ QVR_PACK("Monsters", "Armed Grunts", "Armed Grunt: Spear", "monster_vr_grunt", "
 // entries' numbers stay.
 QVR_PACK("Props", nullptr, "Bayonet", "vr_bayonet", "progs/bayonet.mdl", 4.f, nullptr, 0.f, 0, 0, nullptr, 0)
 
+// (tworope, his ask 2026-12-01) The Ropes group's two-point tiles: a rope or a pole strung between two points shot in turn
+// (any angle: level, slanted; vr_toolgun_tworope.inc), with the Rope Settings page's thickness, slack, pole look.
+// Appended so the entries' numbers stay.
+    {"Props", "Two-Point Rope", "vr_rope", "progs/beam.mdl", 0.f, nullptr, 0.f, 0, false, false, false, -1, false, 0, nullptr, "Ropes", 0, 0.f, wallStandoff, true},
+    {"Props", "Two-Point Pole", "vr_pole", "progs/beam.mdl", 0.f, nullptr, 0.f, 0, false, false, false, -1, false, 0, nullptr, "Ropes", 0, 0.f, wallStandoff, true},
+
 #undef QVR_PACK

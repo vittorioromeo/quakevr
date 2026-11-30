@@ -46,7 +46,7 @@
 #include "Zancle/Math/Remainder.hpp"
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/Random/FastNonCryptoRng.hpp"
-#include "vr_api.h"
+#include "vr_api_core.h"
 
 
 

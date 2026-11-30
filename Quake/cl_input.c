@@ -36,7 +36,11 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "client.h"
 #include "keys.h"
 #include "host.h"
-#include "vr/vr_api.h"
+#include "vr/vr_api_runtime.h"
+#include "vr/vr_api_proto.h"
+#include "vr/vr_api_phys.h"
+#include "vr/vr_api_client.h"
+#include "cvar_type.h"
 
 extern cvar_t cl_maxpitch; //johnfitz -- variable pitch clamping
 extern cvar_t cl_minpitch; //johnfitz -- variable pitch clamping

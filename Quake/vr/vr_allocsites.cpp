@@ -14,6 +14,7 @@
 #include "console.h"
 #include "host.h"
 #include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Base/Strdup.hpp"
 #include "Zancle/Base/UIntPtrT.hpp"
 #include "vr_alloccount.hpp"
 #include "vr_alloccount.h"
@@ -24,7 +25,6 @@
 #include "Zancle/Base/FwdStdNew.hpp" // za::AlignValT (std::align_val_t; not <new>)
 
 #include <stdlib.h>
-#include <string.h>
 #ifdef _WIN32
 #include <malloc.h>
 #endif
@@ -180,7 +180,7 @@ void heapTest()
     expect(m, "realloc");
     ok = ok && m && ZA_MEMCMP(m, "mimalloc", 9) == 0;
     ok = ok && realloc(c, 0) == nullptr; // frees it (the C runtime's semantics)
-    char* d = strdup("quake");
+    char* d = ZA_STRDUP("quake");
     expect(d, "strdup");
     ok = ok && d && ZA_STRCMP(d, "quake") == 0;
     void* hm = VR_HeapMalloc(100);

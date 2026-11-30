@@ -30,7 +30,7 @@
 #include "vr_flatswap.hpp"
 #include "vr_hand.hpp"
 
-#include "vr_api.h"
+#include "vr_api_host.h"
 #include "cvars/vr_cvars_flat.hpp"
 #include "tunables/vr_tunables_flat.hpp"
 #include <glm/vec3.hpp>

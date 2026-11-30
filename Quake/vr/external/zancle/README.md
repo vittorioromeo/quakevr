@@ -20,7 +20,9 @@ and the author's own (`license.md`); moodycamel's queue is under the simplified 
   `Base/Strchr.hpp`, `Strrchr.hpp`, `Strcspn.hpp`, `Strspn.hpp`, `Strcpy.hpp` (`ZA_STRCHR` ..: `Strncpy.hpp`'s
   pattern), `Math/Tanh.hpp` (`ZA_MATH_TANH`/`F`/`L`: `Cosh.hpp`'s), `Base/IsFiniteBits.hpp` (`ZA_ISFINITE_BITS(x)`, a
   float or a double: the exponent bits, so right under `-ffast-math` too, unlike `ZA_ISFINITE`), and
-  `Math/Constants.hpp`'s `za::piDouble` (`M_PI`'s value).
+  `Math/Constants.hpp`'s `za::piDouble` (`M_PI`'s value). Then (zanclelib2): `Base/Wcsncmp.hpp`, `Strpbrk.hpp`,
+  `Strdup.hpp` (`ZA_WCSNCMP` ..: builtins), `Strnlen.hpp` (`ZA_STRNLEN`: a loop where there is no builtin) and
+  `Stricmp.hpp` (`ZA_STRICMP` / `ZA_STRNICMP`: ASCII case-insensitive, no locale).
 
 The Quake VR code is written on Zancle instead of the C++ standard library (`docs/vr-port/archive/ROUND21.md`, "Zancle
 migration"; `docs/vr-port/CODE_STYLE.md`, "Zancle, not the standard library"). Vendored: the headers the VR code

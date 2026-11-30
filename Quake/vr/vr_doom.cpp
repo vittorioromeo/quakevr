@@ -62,7 +62,8 @@
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/String/String.hpp"
 #include "Zancle/String/StringView.hpp"
-#include "vr_api.h"
+#include "vr_api_proto.h"
+#include "vr_api_content.h"
 
 #include <stdio.h>
 

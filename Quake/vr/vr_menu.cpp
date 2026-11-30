@@ -150,7 +150,11 @@
 #include "Zancle/Base/Strncmp.hpp"
 #include "Zancle/Base/Strstr.hpp"
 #include "vr_toolgun_icons.hpp"
-#include "vr_api.h"
+#include "vr_api_host.h"
+#include "vr_api_runtime.h"
+#include "vr_api_fs.h"
+#include "vr_api_client.h"
+#include "vr_api_content.h"
 
 extern "C" cvar_t scr_fov; // gl_screen.c (Aim Sensitivity's help)
 extern "C" int Key_StringToKeynum(const char* str);   // keys.c: a key's number from its bind name
@@ -1470,10 +1474,20 @@ constexpr int pageListOfs = 12;
 
 // A page's name's top (menu y): pageTitleY under the menu's top, and under the breadcrumb trail along it
 // (menulayout3, his item 18); its rows 8 under that at least.
+// On a world panel (his words 2026-12-01: "Turning and Looking" bigger, centred): the page's name at its own size
+// (vr_flat_wuitext_head) with its own space above and below (_above, _below), centred on the panel's rows.
+[[nodiscard]] bool worldPanelShown(); // (below: the menu instance shown is a world panel's)
+
+[[nodiscard]] int pageNameDim()
+{
+    return worldPanelShown() ? static_cast<int>(za::round(8.f * CLAMP(1.f, vr_flat_wuitext_head.value, 3.f))) : 8;
+}
+
 [[nodiscard]] int pageTitleTop(int top)
 {
     const float crumbs = menuui::breadcrumbBottom();
-    return crumbs > -1e8f ? q_max(top + pageTitleY, static_cast<int>(za::ceil(crumbs)) + 3) : top + pageTitleY;
+    const int y = worldPanelShown() ? static_cast<int>(za::round(CLAMP(0.f, vr_flat_wuitext_head_above.value, 32.f))) : pageTitleY;
+    return crumbs > -1e8f ? q_max(top + y, static_cast<int>(za::ceil(crumbs)) + 3) : top + y;
 }
 
 // Whether a page's name is drawn over its rows: not under the breadcrumb trail, whose last crumb names it already
@@ -1486,6 +1500,11 @@ constexpr int pageListOfs = 12;
 // The rows' top at least (menu y): 8 under the page's name, or 3 under the trail where there is no name.
 [[nodiscard]] int pageTitleBottom(int top)
 {
+    if(worldPanelShown())
+    {
+        const int below = static_cast<int>(za::round(CLAMP(0.f, vr_flat_wuitext_head_below.value, 32.f)));
+        return pageTitleDrawn() ? pageTitleTop(top) + pageNameDim() + below : pageTitleTop(top);
+    }
     return pageTitleDrawn() ? pageTitleTop(top) + 8 : pageTitleTop(top);
 }
 
@@ -1662,6 +1681,7 @@ struct WorldRows
     float box[most][4]{}; // x0 y0 x1 y1
 };
 float worldCentreX = 160.f; // seat-shared: the world panel drawn within one render. The middle of the world panel's rows as last drawn (a section title centres on it)
+float worldCentres[menu::worldInstances]{160.f, 160.f, 160.f, 160.f, 160.f, 160.f, 160.f, 160.f}; // seat-shared: each world panel's rows' middle as last drawn
 WorldRows worldRows; // seat-shared: the world menu instance's drawing, done and read within one panel's render
 
 // Each world panel's part shown (menu::worldView; menu coordinates x0 y0 x1 y1): a drop-down opened there is kept inside it.
@@ -1671,6 +1691,11 @@ struct WorldView
     float box[4]{};
 };
 WorldView worldViews[menu::worldInstances]; // seat-shared: the map's panels (vr_worldui.cpp)
+
+[[nodiscard]] bool worldPanelShown()
+{
+    return menu::isWorldInstance(currentMenu);
+}
 
 void noteWorldRow(float x0, float x1, float y0, float y1)
 {
@@ -3134,7 +3159,7 @@ void mapsEdges(float& left, float& right)
         case Item::Big:
         case Item::Button: return CLAMP(1.f, vr_runsetup_big.value, 2.f);
         default:
-            return item.kind == Item::Header ? (menu::isWorldInstance(drawnInstance) ? CLAMP(1.f, vr_flat_wuitext_title.value, 3.f) : CLAMP(1.f, vr_menu_header_scale.value, 2.f)) : 1.f;
+            return item.kind == Item::Header ? (worldPanelShown() ? CLAMP(1.f, vr_flat_wuitext_title.value, 3.f) : CLAMP(1.f, vr_menu_header_scale.value, 2.f)) : 1.f;
     }
 }
 
@@ -7644,7 +7669,20 @@ extern "C" void VR_Menu_Draw()
     }
     if(drawName)
     {
-        M_PrintWhite((320 - 8 * static_cast<int>(ZA_STRLEN(name))) / 2, pageTitleTop(l.top), name);
+        if(worldPanelShown())
+        {
+            // Centred on the panel's rows (worldCentreX), at its own size; part of the panel's fit (noteWorldRow).
+            const int dim = pageNameDim();
+            const int len = static_cast<int>(ZA_STRLEN(name));
+            const int x = static_cast<int>(za::round(worldCentreX - static_cast<float>(dim * len) * 0.5f));
+            const int y = pageTitleTop(l.top);
+            M_PrintWhiteEx(x, y, dim, name);
+            noteWorldRow(static_cast<float>(x - 4), static_cast<float>(x + dim * len + 4), static_cast<float>(y), static_cast<float>(y + dim));
+        }
+        else
+        {
+            M_PrintWhite((320 - 8 * static_cast<int>(ZA_STRLEN(name))) / 2, pageTitleTop(l.top), name);
+        }
     }
 
     const int n = static_cast<int>(list.size());

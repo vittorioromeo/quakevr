@@ -77,6 +77,7 @@
 #include "cvars/vr_cvars_misc_a.hpp"
 #include "cvars/vr_cvars_misc_c.hpp"
 #include "cvars/vr_cvars_toolgun.hpp"
+#include "cvars/vr_cvars_rope.hpp"
 #include "vr_input.hpp"
 #include "vr_held.hpp"
 #include "vr_lines.hpp"
@@ -105,11 +106,12 @@
 #include "Zancle/Math/Remainder.hpp"
 #include "Zancle/Math/Round.hpp"
 #include "Zancle/Math/Sin.hpp"
+#include "Zancle/Math/Sqrt.hpp"
 
 
 #include <stdio.h>
 #include "vr_geom.hpp"
-#include "vr_api.h"
+#include "vr_api_progs.h"
 
 using namespace qvr;
 using namespace qvr::progs;
@@ -150,6 +152,7 @@ struct Spawnable
     int frame{0};               // the ghost's frame (a placed corpse's)
     float weaponFlags{0.f};     // func_weapon_grabbable's "weaponflags" (AD support: an AD melee weapon's kind)
     float wallOff{wallStandoff}; // `wall`: its origin this far out from the wall (a crucified zombie's on it: 0)
+    bool twoPoint{false}; // (tworope) a rope or a pole strung between two points shot in turn (vr_toolgun_tworope.inc)
 };
 
 // AD's backpacks: the toolgun makes them in any map (his decision; vr_ad.cpp VR_AD_ToolgunSpawnsOutside), a map's own
@@ -328,6 +331,7 @@ struct Selection
     int kind{0};
     char key2[16]{};
     float value2{0.f};
+    bool twoPoint{false}; // (tworope) Spawnable::twoPoint
 };
 
 // Where the gun points this frame.
@@ -439,6 +443,9 @@ struct ToolgunState
     bool ghost{false};
     glm::vec3 ghostOrigin{0.f}, ghostAngles{0.f};
     bool ghostWall{false}; // (a ladder's ghost: against the wall aimed at, vr_ladders.cpp)
+    // (tworope) A two-point tile's first point, once shot: the surface point and its way out (vr_toolgun_tworope.inc).
+    bool twoSet{false};
+    glm::vec3 twoAt{0.f}, twoNormal{0.f};
     Drag drag;
     Gizmo gizmo;
     int jointFirst{0};
@@ -548,7 +555,9 @@ void select(int i)
     sel.wall = s.wall;
     sel.wallOff = s.wallOff;
     sel.weaponFlags = s.weaponFlags;
+    sel.twoPoint = s.twoPoint;
     tg().picking = false;
+    tg().twoSet = false; // (tworope: another tile cancels a first point)
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -980,6 +989,8 @@ using geom::yawOf;
 }
 
 // The aim this frame: from the gun's muzzle along the drawn hand's aim (the barrel's way).
+void twoPointTestAim(Aim& a); // (vr_toolgun_tworope.inc)
+
 void updateAim(const hands::State& s)
 {
     Aim& a = tg().aim;
@@ -993,6 +1004,7 @@ void updateAim(const hands::State& s)
     a.valid = true;
     a.from = s.muzzleValid[tg().hand] ? s.muzzle[tg().hand] : s.pos[tg().hand];
     a.dir = fwd;
+    twoPointTestAim(a); // (vr_toolgun_tworope_test's aim)
     const float range = za::max(vr_toolgun_range.value, 64.f);
     vec3_t start, end;
     for(int k = 0; k < 3; k++)
@@ -1013,6 +1025,7 @@ void updateAim(const hands::State& s)
 
 #include "vr_toolgun_pick.inc"
 #include "vr_toolgun_physgun.inc"
+#include "vr_toolgun_tworope.inc"
 // ---------------------------------------------------------------------------------------------------------------------
 // The look: the beam, the target's glow, the gun's screen.
 
@@ -1022,7 +1035,10 @@ void updateAim(const hands::State& s)
     char(&text)[96] = readouts.screen;
     switch(currentTool())
     {
-    case Tool::Spawn: q_snprintf(text, sizeof(text), "%s", tg().picking ? "PICK" : tg().sel.valid ? tg().sel.label : "SPAWN"); break;
+    case Tool::Spawn:
+        q_snprintf(text, sizeof(text), "%s%s", tg().picking ? "PICK" : tg().sel.valid ? tg().sel.label : "SPAWN",
+            !tg().picking && tg().sel.valid && tg().sel.twoPoint ? (tg().twoSet ? ": END" : ": START") : "");
+        break;
     case Tool::Remove: q_snprintf(text, sizeof(text), "REMOVE"); break;
     case Tool::Physgun: q_snprintf(text, sizeof(text), "PHYSGUN"); break;
     case Tool::Scale: q_snprintf(text, sizeof(text), "SCALE"); break;
@@ -1093,6 +1109,8 @@ void reset()
     gh().ghostHold = {};
     gh().ghostLook = {};
     spawnTrace = {};
+    tg().twoSet = false;
+    twoPointWorld();
     toolgun::brushtool::reset();
 }
 
@@ -1286,6 +1304,11 @@ bool flatNudge(float push, float turn)
 void frame(const hands::State& s)
 {
     traceFrame();
+    if(sv.active)
+    {
+        const progs::ServerVm testVm;
+        twoPointTestFrame(); // (vr_toolgun_tworope_test's step)
+    }
     tg().hand = heldHand();
     panel::frame(s);
     if(tg().hand >= 0)
@@ -1328,6 +1351,7 @@ void frame(const hands::State& s)
         tg().adjust = tg().trigger = tg().firePressed = tg().freezePressed = false;
         tg().aim = {};
         gh().ghostHold = {};
+        tg().twoSet = false;
         toolgun::brushtool::reset();
         return;
     }
@@ -1357,6 +1381,7 @@ void frame(const hands::State& s)
     {
         tg().jointFirst = 0;
     }
+    twoPointCancels(tool);
     if(tool != Tool::Brush && tg().lastTool == Tool::Brush)
     {
         toolgun::brushtool::reset();
@@ -1374,6 +1399,11 @@ void frame(const hands::State& s)
                 pick(a.target);
                 tg().picking = false;
             }
+            break;
+        }
+        if(tg().sel.valid && tg().sel.twoPoint)
+        {
+            twoPointFrame(fire); // (tworope: no ghost; its two points and the line between, vr_toolgun_tworope.inc)
             break;
         }
         updateGhost();
@@ -2798,6 +2828,11 @@ void status_f()
     }
     Con_Printf("toolgun: selection %s, ghost %s at %.0f %.0f %.0f yaw %.0f\n", tg().sel.valid ? tg().sel.label : "none",
         tg().ghost ? "shown" : "none", tg().ghostOrigin.x, tg().ghostOrigin.y, tg().ghostOrigin.z, tg().ghostAngles.y);
+    if(tg().sel.valid && tg().sel.twoPoint)
+    {
+        Con_Printf("toolgun: two-point %s, first point %s at %.1f %.1f %.1f\n", tg().sel.label, tg().twoSet ? "set" : "none",
+            tg().twoAt.x, tg().twoAt.y, tg().twoAt.z);
+    }
     if(currentTool() == Tool::Spawn)
     {
         Con_Printf("toolgun: ghost offsets %.1f %.1f %.1f, turn %.1f %.1f %.1f, held %s %s, %s\n", tg().offset.x, tg().offset.y,
@@ -2872,6 +2907,7 @@ void qvr::toolgun::registerCommands()
     Cmd_AddCommand("vr_toolgun_spawnlist", spawnlist_f); // AD support
     Cmd_AddCommand("vr_toolgun_spawn_test", spawnTest_f);
     Cmd_AddCommand("vr_toolgun_spawn_trace", spawnTrace_f);
+    Cmd_AddCommand("vr_toolgun_tworope_test", twoPointTest_f);
     Cmd_AddCommand("vr_toolgun_select", select_f);
     Cmd_AddCommand("vr_toolgun_select_armed", selectArmed_f);
     Cmd_AddCommand("vr_toolgun_armed_list", armedList_f);

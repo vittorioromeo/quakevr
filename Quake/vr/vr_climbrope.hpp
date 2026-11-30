@@ -95,6 +95,15 @@ void grabbed(edict_t* player, int ent, const glm::vec3& at);
 // (`yaw`: the ghost's, degrees; it faces the player, so the rope is strung away from him.)
 void toolgunPlaced(edict_t* e, const glm::vec3& at, float yaw);
 
+// (tworope, his ask 2026-12-01) The toolgun's two-point tiles (Spawn > Props > Ropes: Two-Point Rope, Two-Point Pole).
+// An end of a rope or a pole strung from the surface point `at` (its way out `normal`, unit): out of it by half the
+// spawn panel's thickness and a unit, so its end is not in the wall.
+[[nodiscard]] glm::vec3 strungEnd(const glm::vec3& at, const glm::vec3& normal, bool pole);
+// Server: the toolgun just made rope entity `e` (a rope or a pole): its settings from the spawn panel's (as
+// toolgunPlaced), strung from `a` to `b` (the higher its top), a rope vr_rope_spawn_slack longer than the line (0: taut),
+// a pole rigid between them.
+void toolgunStrung(edict_t* e, const glm::vec3& a, const glm::vec3& b);
+
 // Server: the rope the ray `from` + t `dir` (unit) meets first within `range` (its pieces, grown a little): its entity
 // and `distance` along the ray; 0: none (the toolgun's aim: Remove, the physgun).
 [[nodiscard]] int pick(const glm::vec3& from, const glm::vec3& dir, float range, float& distance);

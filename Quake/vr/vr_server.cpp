@@ -28,6 +28,7 @@
 #include "vr_explosiondebris.hpp"
 #include "vr_ledges.hpp"
 #include "vr_meleeshow.hpp"
+#include "vr_mapcheck.hpp"
 #include "vr_coopmarkers.hpp"
 #include "vr_move.hpp"
 #include "vr_moveguard.hpp"
@@ -85,7 +86,12 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Round.hpp"
 #include "Zancle/Vocabulary/Optional.hpp"
-#include "vr_api.h"
+#include "vr_api_core.h"
+#include "vr_api_host.h"
+#include "vr_api_runtime.h"
+#include "vr_api_proto.h"
+#include "vr_api_phys.h"
+#include "vr_api_content.h"
 #include "vr_netmove.hpp"
 #include "vr_predict.hpp"
 #include "vr_netsnap.hpp"
@@ -3498,6 +3504,7 @@ void init()
     legsweep::init();
     bodycontact::init();
     meleeshow::init();
+    mapcheck::init();
     coopmarkers::init();
     ledges::init();
 }

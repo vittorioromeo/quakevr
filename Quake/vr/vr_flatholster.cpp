@@ -4,7 +4,7 @@
 #include "keys_seat.h"
 #include "vr_hand.hpp"
 
-#include "vr_api.h"
+#include "vr_api_proto.h"
 #include "vr_attach.hpp"
 #include "vr_avatar.hpp"
 #include "vr_bindpanel.hpp"

@@ -12,11 +12,13 @@
 #include "cmd.h"
 #include "console.h"
 #include "Zancle/Base/Strcspn.hpp"
+#include "Zancle/Base/Stricmp.hpp"
 #include "Zancle/Base/Strrchr.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/String/String.hpp"
 #include "Zancle/String/StringView.hpp"
-#include "vr_api.h"
+#include "vr_api_runtime.h"
+#include "vr_api_fs.h"
 
 #ifdef _WIN32
 #include "q_windows.h"
@@ -38,7 +40,6 @@
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 #include <time.h>
 
 namespace qvr::xrruntime
@@ -1262,7 +1263,7 @@ constexpr const char* proxyNames[] = {"opengl32.dll", "dxgi.dll", "d3d11.dll", "
 
 [[nodiscard]] bool startsWithNoCase(const char* text, const char* prefix)
 {
-    return prefix[0] && _strnicmp(text, prefix, ZA_STRLEN(prefix)) == 0;
+    return prefix[0] && ZA_STRNICMP(text, prefix, ZA_STRLEN(prefix)) == 0;
 }
 
 // Each DLL of another program: "name (what) at path" lines for the log; the summary's "name (what)".

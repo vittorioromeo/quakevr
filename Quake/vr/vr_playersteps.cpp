@@ -44,7 +44,7 @@
 #include "Zancle/Math/Exp.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Pow.hpp"
-#include "vr_api.h"
+#include "vr_api_host.h"
 
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>

@@ -3,7 +3,7 @@
 #include "vr_flatleanpose.hpp"
 #include "vr_hand.hpp"
 
-#include "vr_api.h"
+#include "vr_api_host.h"
 #include "tunables/vr_tunables_flat.hpp"
 #include <glm/vec3.hpp>
 #include <glm/geometric.hpp>

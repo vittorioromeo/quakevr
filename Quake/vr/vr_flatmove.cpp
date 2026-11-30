@@ -7,7 +7,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#include "vr_api.h"
+#include "vr_api_host.h"
+#include "vr_api_phys.h"
 #include "vr_avatar.hpp"
 #include "vr_climb.hpp"
 #include "vr_protocol.hpp"

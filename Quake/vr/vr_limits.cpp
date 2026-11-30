@@ -39,7 +39,8 @@
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strlen.hpp"
 #include "Zancle/Container/Array.hpp"
-#include "vr_api.h"
+#include "vr_api_host.h"
+#include "vr_api_content.h"
 
 
 namespace qvr::limits

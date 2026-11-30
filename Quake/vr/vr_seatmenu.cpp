@@ -68,7 +68,7 @@
 #include "vr_mpavatar.hpp"
 #include "vr_testkit.hpp"
 #include "vr_visor.hpp"
-#include "vr_api.h"
+#include "vr_api_client.h"
 
 #include "SDL_gamecontroller.h"
 

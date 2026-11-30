@@ -18,7 +18,7 @@
 #include "host.h"
 #include "SDL_video.h"
 #include "Zancle/Base/IntTypes.hpp"
-#include "vr_api.h"
+#include "vr_api_fs.h"
 #include "vr_backend.hpp"
 #include "vr_main.hpp"
 #include "vr_profile.hpp"

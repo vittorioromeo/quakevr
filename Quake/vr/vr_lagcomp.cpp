@@ -21,7 +21,7 @@
 #include "vr_mem.hpp"
 #include "vr_moveguard.hpp"
 
-#include "vr_api.h"
+#include "vr_api_proto.h"
 #include "vr_client.hpp"
 #include "cvars/vr_cvars_mp.hpp"
 #include "cvars/vr_cvars_net.hpp"

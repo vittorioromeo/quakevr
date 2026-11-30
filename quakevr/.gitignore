@@ -17,6 +17,8 @@
 /notes/
 # vr_toolgun_permanent_test's companion files (the shipped ones are permanent/: committed)
 /permanent_test/
+# mp_test.py mapcheck's companion files (one folder each for the server and its clients)
+/mapcheck_test/
 /anims/
 /proposed_defaults/
 /ragtool/

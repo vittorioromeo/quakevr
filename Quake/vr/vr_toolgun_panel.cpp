@@ -73,7 +73,7 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Round.hpp"
 #include "Zancle/Math/Sin.hpp"
-#include "vr_api.h"
+#include "vr_api_phys.h"
 
 #include <stdio.h>
 
@@ -1372,9 +1372,12 @@ void spawnPage(Ui& ui)
         ropeCells += climbrope::isRopeClass(toolgun::spawnableClass(entries[n])) ? 1 : 0;
         pageCells++;
     }
-    // The Ropes group's page (its own, a row of tiles): the Rope Settings page's button under them.
-    if(ropeCells > 0 && pageCells <= gridColumns &&
-        button(ui, Rect{pad + 30.f, 125.f, panelWidth - pad - 30.f, 141.f}, "Rope, Pole and Ladder Settings (length, span, ...)", false, 6.f))
+    // The Ropes group's page (its own, a row or two of tiles: tworope's two-point ones on the second): the Rope Settings
+    // page's button under them.
+    const int ropeRows = (pageCells + gridColumns - 1) / gridColumns;
+    const float ropeButton = 63.f + static_cast<float>(ropeRows) * (ch + gap) + 6.f; // (one row: 125, as it was)
+    if(ropeCells > 0 && ropeRows < gridRows &&
+        button(ui, Rect{pad + 30.f, ropeButton, panelWidth - pad - 30.f, ropeButton + 16.f}, "Rope, Pole and Ladder Settings (length, span, ...)", false, 6.f))
     {
         ps().rope = true;
     }

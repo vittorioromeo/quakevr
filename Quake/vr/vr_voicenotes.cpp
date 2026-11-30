@@ -10,6 +10,7 @@
 #include <glm/vec3.hpp>
 #include <glm/geometric.hpp>
 #include "q_stdinc.h"
+#include "gl_model.h"
 #include "q_limits.h"
 #include "q_items.h"
 #include "sys.h"
@@ -39,7 +40,7 @@
 #include "vr_protocol.hpp"
 #include "vr_text3d.hpp"
 #include "vr_units.hpp"
-#include "vr_api.h"
+#include "vr_api_runtime.h"
 
 #include "q_sdl.h" // (SDL_InitSubSystem is in SDL.h itself)
 

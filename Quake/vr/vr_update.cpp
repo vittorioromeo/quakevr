@@ -23,9 +23,10 @@
 #include "download.h"
 #include "SDL_atomic.h"
 #include "Zancle/Base/Strchr.hpp"
+#include "Zancle/Base/Strpbrk.hpp"
 #include "Zancle/String/StringView.hpp"
 #include "vr_files.hpp"
-#include "vr_api.h"
+#include "vr_api_runtime.h"
 
 #include "SDL_timer.h"
 
@@ -48,7 +49,6 @@ extern "C"
 
 #include <ctype.h>
 #include <stdlib.h>
-#include <string.h>
 #include <time.h>
 
 namespace qvr::update
@@ -460,7 +460,7 @@ char httpError[32]; // fetchFeed's "HTTP <code>" (the thread's own; one pass run
         const char* page = JSON_FindString(root, "page");
         r.version = za::String{version};
         // Only a web page (never a file or a program to run), on one line.
-        r.page = page && (!ZA_STRNCMP(page, "https://", 8) || !ZA_STRNCMP(page, "http://", 7)) && !strpbrk(page, "\r\n ")
+        r.page = page && (!ZA_STRNCMP(page, "https://", 8) || !ZA_STRNCMP(page, "http://", 7)) && !ZA_STRPBRK(page, "\r\n ")
                      ? za::String{page}
                      : za::String{};
         r.source = url;

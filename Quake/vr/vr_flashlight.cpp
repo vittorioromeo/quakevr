@@ -97,7 +97,8 @@
 #include "Zancle/String/String.hpp"
 #include "Zancle/Vocabulary/Optional.hpp"
 #include "vr_geom.hpp"
-#include "vr_api.h"
+#include "vr_api_host.h"
+#include "vr_api_progs.h"
 
 
 

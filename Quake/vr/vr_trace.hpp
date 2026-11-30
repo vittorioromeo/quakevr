@@ -21,7 +21,7 @@
 
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Vocabulary/Optional.hpp"
-#include "vr_api.h"
+#include "vr_api_core.h"
 
 
 namespace qvr::worldtrace

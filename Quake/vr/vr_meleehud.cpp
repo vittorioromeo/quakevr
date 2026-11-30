@@ -21,7 +21,7 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/Random/FastNonCryptoRng.hpp"
-#include "vr_api.h"
+#include "vr_api_core.h"
 
 
 namespace qvr::meleehud

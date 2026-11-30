@@ -2103,14 +2103,17 @@ QVR_TUNABLE(vr_flat_wuipoint_click_time, "0.2") // seconds of the click's poke (
 QVR_TUNABLE(vr_flat_wuipoint_click_reach, "6") // units the poke reaches towards the cursor (the screen's middle)
 QVR_TUNABLE(vr_flat_wuipoint_click_hold, "0.12") // seconds the poke stays at full reach after the attack button is released (the hand stays out while it is held)
 QVR_TUNABLE(vr_flat_wuipoint_click_fwd, "0") // units the poked hand moves forward (along the view) at full poke, on top of its reach
-QVR_TUNABLE(vr_flat_wuipoint_click_right, "0") // units the poked hand moves right at full poke
+QVR_TUNABLE(vr_flat_wuipoint_click_right, "-1") // units the poked hand moves right at full poke
 QVR_TUNABLE(vr_flat_wuipoint_click_up, "0") // units the poked hand moves up at full poke
 QVR_TUNABLE(vr_flat_wuipoint_click_pitch, "0") // degrees the poked hand pitches at full poke
 QVR_TUNABLE(vr_flat_wuipoint_click_yaw, "0") // degrees the poked hand yaws at full poke
-QVR_TUNABLE(vr_flat_wuipoint_click_roll, "0") // degrees the poked hand rolls at full poke
+QVR_TUNABLE(vr_flat_wuipoint_click_roll, "-25") // degrees the poked hand rolls at full poke
 QVR_TUNABLE(vr_flat_wuitext_glow, "0.4") // world menu panels: share of the screen text glow and panel glow kept (1: as the other CRT boards)
-QVR_TUNABLE(vr_flat_wuitext_sharp, "1") // world menu panels: texture levels sharper than the other boards read (0: as them; the text's edges)
-QVR_TUNABLE(vr_flat_wuitext_title, "1.25") // world menu panels: a section title's size, times the row text's
+QVR_TUNABLE(vr_flat_wuitext_sharp, "3") // world menu panels: texture levels sharper than the other boards read (0: as them; the text's edges)
+QVR_TUNABLE(vr_flat_wuitext_title, "1.25") // world menu panels: a section header row's size (a section inside a page), times the row text's
+QVR_TUNABLE(vr_flat_wuitext_head, "1.25") // world menu panels: the page's name over the rows ("Turning and Looking"): its size, times the row text's; drawn centred on the rows
+QVR_TUNABLE(vr_flat_wuitext_head_above, "4") // world menu panels: the page name's space above it, menu pixels
+QVR_TUNABLE(vr_flat_wuitext_head_below, "2") // world menu panels: the page name's space between it and the first row, menu pixels
 QVR_TUNABLE(vr_flat_wuipoint_rest_fwd, "0.05") // the resting hand: in front of its shoulder, a share of the arm's reach
 QVR_TUNABLE(vr_flat_wuipoint_rest_out, "0.25") // ... out at its own side, a share of the arm's reach
 QVR_TUNABLE(vr_flat_wuipoint_rest_down, "0.85") // ... below its shoulder, a share of the arm's reach
@@ -2124,7 +2127,7 @@ QVR_TUNABLE(vr_flat_wuipoint_rest_roll, "0") // degrees it rolls its palm in tow
 // flatkick2 (his words 2026-12-01, words_1201h: "two separate motions that are chained one after the other ... knee gets
 // raised up to the torso, and then I extend the leg and kick"): the chamber and the extension each have their own time,
 // curve and body share (the trunk, the hands, the view), handed over by vr_flat_kick_handoff; the leg may stretch.
-QVR_TUNABLE(vr_flat_kick_chamber_time, "0.12") // Seconds the kicking knee takes up into the chamber (the knee to the chest, the foot under it).
+QVR_TUNABLE(vr_flat_kick_chamber_time, "0.2") // Seconds the kicking knee takes up into the chamber (the knee to the chest, the foot under it).
 QVR_TUNABLE(vr_flat_kick_extend_time, "0.08") // Seconds the leg takes out to the target; the game's kick lands at its end.
 QVR_TUNABLE(vr_flat_kick_handoff, "0.2") // The hand-off: the extension starts this share of the chamber's time before the chamber ends (0: one after the other).
 QVR_TUNABLE(vr_flat_kick_hold_time, "0.1") // Seconds the leg stays out.
@@ -2141,10 +2144,10 @@ QVR_TUNABLE(vr_flat_kick_body_chamber_ease, "2") // The trunk's, the hands' and 
 QVR_TUNABLE(vr_flat_kick_body_extend_ease, "3") // The trunk's, the hands' and the view's ease into the extension (1 linear; higher: snappier).
 QVR_TUNABLE(vr_flat_kick_chamber_knee, "60") // Degrees the thigh rises over level at the chamber's peak (the knee up to the chest).
 QVR_TUNABLE(vr_flat_kick_chamber_fold, "145") // Degrees the knee folds the shin back off the thigh's line in the chamber (the foot under the knee).
-QVR_TUNABLE(vr_flat_kick_reach, "1.1") // The leg out: this share of its length from the hip to the foot (over 1: the leg stretches, up to Max Stretch).
-QVR_TUNABLE(vr_flat_kick_stretch, "1.15") // The kicking leg's thigh and shin lengthen up to this many times their length to reach the target (1: none).
+QVR_TUNABLE(vr_flat_kick_reach, "1.5") // The leg out: this share of its length from the hip to the foot (over 1: the leg stretches, up to Max Stretch).
+QVR_TUNABLE(vr_flat_kick_stretch, "1.5") // The kicking leg's thigh and shin lengthen up to this many times their length to reach the target (1: none).
 QVR_TUNABLE(vr_flat_kick_height, "0.8") // With nothing to aim at (a client of another server): the foot this share of the leg's length over the hip.
-QVR_TUNABLE(vr_flat_kick_aim_up, "12") // Units the drawn foot goes over the torso height it aims at (his words: "almost hit the middle of the screen").
+QVR_TUNABLE(vr_flat_kick_aim_up, "6") // Units the drawn foot goes over the torso height it aims at (his words: "almost hit the middle of the screen").
 QVR_TUNABLE(vr_flat_kick_foot_out, "1") // Units the kicking foot is out to its side (negative: across).
 QVR_TUNABLE(vr_flat_kick_toes_up, "0.85") // The kicking foot's toes up off the shin (0 pointed along it, 1 straight up: the sole to the target).
 QVR_TUNABLE(vr_flat_kick_lean_chamber, "6") // Degrees the trunk leans back at the chamber's peak (his words: "slightly tilt my torso back").

@@ -13,7 +13,7 @@
 #include <stdlib.h>
 #include "vr_humlook.hpp"
 
-#include "vr_api.h"
+#include "vr_api_client.h"
 #include "cvars/vr_cvars_humstudio.hpp"
 #include "common.h"
 #include "mathlib.h"
