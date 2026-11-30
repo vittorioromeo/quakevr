@@ -12268,3 +12268,53 @@ occluded, etc.)." And: "One more small thing: crosshair should be hidden when th
 - A world panel's arrow cursor up (worldui::pointing(), static on or off): the visor crosshair is not drawn and Quake's own is hidden too
   (VR_FlatXhairOn); back when the cursor goes.
 - Test: flatxhair_test.sh scenarios staticflush/staticwall/staticthrow and panel/panelstatic/panelaway (37 passed, 0 failed).
+
+## kickhit: the kick's and the shove's contact: props pushed, the foot stops at walls and props as a melee hit; misses cost stamina; tired blows slower; the kick's ragdoll speed; exhausted kicks stagger (branch agent/kickhit, 2026-11-30)
+- His words 2026-12-01 (words_1201n.md 1-3): "Kicking and shoving large props should apply a force to them, at the moment
+  they seem to do barely anything." "Kicking against geometry makes the foot go through, it should correctly stop at the
+  geometry and also hit it like a melee attack (impact sound, decals, etc)." "Kicking a large prop should also count as a
+  melee attack and not go through its mesh." (brief): "Missed shoves and kicks should also deplete stamina with a
+  multiplier, let's start with 0.2x. When shoving/kicking on low stamina, the animation should be slowed, starting from 0.8x
+  speed all the way to 0.5x speed when stamina is completely depleted." "Kicking should impart more velocity on active
+  ragdolls, please add a multiplier, starting at 1.25x the current amount. Kicking while out of stamina also pushes enemies
+  very far back because the active ragdoll path isn't taken, the pushing distance when that path isn't taken should be
+  consistent."
+- vr_flat_kick_test was 12/2 (kick2h): neither from code. The foot on screen -0.42: his promoted reach 1.5 / stretch 1.5 /
+  aim up 6 put it lower; the check now follows the tunables: the foot at the torso aim + vr_flat_kick_aim_up (within 1.5
+  units) and on screen. The knockdown chance ratio: the kick's harder blow (damage x1.25) took more health, and
+  vr_knockdown_damage raised its chance besides vr_flat_kick_knockdown; the rolls run with `tune vr_knockdown_damage 0`
+  (put back after). 14/0.
+- Props (vr_flatkick.cpp pushProps, vr_melee_bash.cpp VR_FlatShove): every flat blow casts its line against the loose props
+  (box3d::castProps: their meshes): the kick's foot path (footPath: hip to full extension as his seat draws it), the
+  shove's hands' line (and as far either side for two hands) plus one at his hips (a crate or barrel under the hands).
+  Each prop met gets box3d::push at the point met, `vr_flat_blow_prop_speed` (160) x the blow's push (kick 1.68, 2h shove
+  1.12) with `vr_flat_blow_prop_mass` (40 kg) behind it: a heavier prop takes less (two masses meeting). Monsters' ragdolls
+  are left to VR_Bash_Hit. Crate (40 kg) kicked 84 / shoved 68 u/s; barrel (30 kg) 96 / 71.
+- Contact (flatkick::contact): the line traced against the world and brush entities (SV_Move, MOVE_NOMONSTERS) and the props'
+  meshes, the nearest. The drawn leg (flatkick::leg) stops its full extension `vr_flat_kick_foot_radius` (4) short of it
+  (the IK follows the target); the game's kick, when no monster took it, is a melee hit there (VR_FlatKick_Strike): a
+  damageable thing (crate, explosive box, breakable brush) takes the kick's damage with a fist's hit sound on its material
+  and blood/chips (VR_HitBloodSplash); the world/a brush gets the blunt dent (QVR_DECAL_MELEEMARK mark 0), the surface's
+  hit sound and layer (VR_Melee_HitSoundOn, VR_Blunt_HitLayer: stone) and the gunshot puff, as W_FistMelee/W_GunMelee.
+  The camera's impact jolt is the kick's own (every kick, unchanged).
+- Stamina: a blow with no monster, prop or wall met costs `vr_flat_blow_miss_stamina` (0.2) of its cost (kick 30 -> 6, 2h
+  shove 20 -> 4; VR_FlatBlow_PayShare). A wall or a prop met (no monster) costs the whole (it landed; before: nothing).
+- Tired: flatplay::tiredSpeed: below `vr_flat_blow_tired_at` (0.3 of the bar: "low" defaults to 30%) the kick and the flat
+  shove play at `vr_flat_blow_tired_fast` (0.8) down to `vr_flat_blow_tired_slow` (0.5) at none, set at the press (the kick's
+  Kick::speed, the shove's shoveSpeed); the blow lands as the slowed animation reaches out (the impulse at its impact time):
+  37 frames from the press at 0.5 (35 by the times).
+- Kick ragdoll speed: `vr_flat_kick_ragdoll_speed` (1.25): StaggerInfo::speed, the stagger's first speed and carry x1.25
+  over the same time while the kick lands (box3d staggerSpeed reads flatkick::gameKicking()).
+- Exhausted kick: out of stamina VR_Knockdown_Try's chance was 0 (vr_knockdown_stamina), so no stagger: the monster took
+  VR_Push's whole Quake slide. Now a flat blow whose chance only the stamina cut still staggers, steady (balance 1, no
+  knockdown): the same stagger scaling (its share of the slide, the 4 m limit, the kick's speed) for both. Tried first: the
+  Quake launch scaled to the stagger's planned travel: 150 against 103 measured (the stagger's carry is planned 198 but the
+  grunt topples after ~67 units); dropped.
+- Test `vr_flat_kick_hit_test [shots]` (Debug > Tests > Front Kick Hit Test; -flatscreenmode, vrtesthall, god, notarget):
+  16/0: grunt kicked rested 103.1 vs out of stamina 109.8 units (max travel, steady stagger, seeded; within 35%); crate and
+  barrel kicked and shoved over 40 u/s (`vr_flat_blow_prop_least`); the crate's kick stops the foot 3.8 units off its mesh,
+  struck, 6.2 damage; misses 6.00/4.00; tired speeds 0.50 / 0.65 at half the threshold / 1; the wall: foot 3.7 off, struck,
+  sound, a dent. `shots`: the crate's and the wall's kicks. vr_flat_kick_test 14/0.
+- Open: the kick's stagger topples a grunt even steady (leaning 32-35 deg past its 30 at 0.4 s): the carry's 250 u/s first
+  speed; with 1.25x more so. Ragdoll tuning, not changed. Remote (MP) clients' kicks use an estimated foot path (footPath).
+- Scene `flatkick_hit`.
