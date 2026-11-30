@@ -38,7 +38,7 @@
 #include "vr_protocol.hpp"
 #include "vr_testkit.hpp"
 #include "vr_text3d.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_misc_c.hpp"
 #include "vr_units.hpp"
 
 #include "Zancle/Base/Memset.hpp"

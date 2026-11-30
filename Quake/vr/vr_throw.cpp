@@ -21,7 +21,7 @@
 #include "vr_seat.hpp"
 #include "cvars/vr_cvars_misc_t.hpp"
 #include "vr_mem.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_throw.hpp"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 #include <glm/common.hpp>

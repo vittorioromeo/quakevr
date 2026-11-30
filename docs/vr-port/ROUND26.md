@@ -10975,3 +10975,23 @@ automation and effort, tool updates, pitfalls).
   build_native.sh (OpenXR on).
 - Not done: vr_box3d_internal.hpp, vr_hands.hpp / vr_tunables.hpp, imgui_internal.h, q_defs.h; windows.h's 42 Win32
   files (moving their calls behind wrappers changes code). Next steps ranked in BUILD_SPEED.md.
+
+## Include untangling, phase 9: vr_tunables.hpp by area, game_rt.h without q_stdinc.h, the game files compile alone (branch agent/includes-9, 2026-11-30)
+
+- No behaviour change (include lines, header splits, a generated header set, unused constants removed; obj_compare).
+- vr_tunables.hpp by area: `Quake/vr/tunables/vr_tunables_<area>.hpp` (52 + vr_tunables_all.hpp) generated from
+  vr_tunables.inc by `Misc/quakevr/includes/gen_tunable_areas.py`. **After adding or renaming a tuning constant, run
+  it** (qvr_checks `tunable_areas` and vr_tunables.cpp's static_asserts fail until you do; tune_promote.py runs it
+  after promoting defaults). A file includes the areas it reads; vr_tunables.hpp (the TunableId enum + every area)
+  stays for vr_tunables.cpp and the Debug page. `vr_tunable_type.hpp`: Tunable + tunableValue alone.
+  `replace_vr_tunables.py` did the 191 files.
+- game_rt.h: q_defs.h + string.h instead of q_stdinc.h (64 -> 48 ms a parse); 13 game files without G lose
+  game_globals.h. game_globals.h itself not split (BUILD_SPEED.md "includes-9": the code names 73% of its members).
+- The 10 game files that failed `syntax_check.py` alone lose their unused constexpr offsets: 1380/1380 compile alone.
+- vr_units.hpp without <cstdlib> (bot eye height in `vr_units_bot.hpp`); imgui_internal.h and Box3D's verstable.h
+  without the intrinsic umbrellas under clang (marked QVR). `syntax_check.py --define NAME` (new): a QVR_RELEASE check.
+- Numbers (BUILD_SPEED.md "includes-9"): his path 930 -> 698 CPU-s (load 83 -> 55%), no PCH 947 -> 703 (76 -> 45%);
+  game_rt.h 14.6 -> 8.1 s; vr_tunables.hpp, q_stdinc.h, immintrin.h, intrin.h off his path's top-10.
+- Tests: none (his words: build only). syntax_check all 1380 files, kit build (ccache, no PCH), his path profiled with
+  and without PCH, Android build_native.sh built (libquakevr.so).
+- Not done: windows.h's Win32 callers (code moves: his call), the game's unity group count, vr_api.h by area.

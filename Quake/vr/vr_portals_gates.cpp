@@ -41,7 +41,7 @@
 #include "cvars/vr_cvars_misc_c.hpp"
 #include "cvars/vr_cvars_misc_p.hpp"
 #include "cvars/vr_cvars_prop.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_misc_f.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/MinMax.hpp"

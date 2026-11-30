@@ -24,7 +24,7 @@
 #include "cvars/vr_cvars_body.hpp"
 #include "cvars/vr_cvars_bodytrack.hpp"
 #include "cvars/vr_cvars_prone.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_flat.hpp"
 
 #include "Zancle/Base/Swap.hpp"
 #include "Zancle/Container/Array.hpp"

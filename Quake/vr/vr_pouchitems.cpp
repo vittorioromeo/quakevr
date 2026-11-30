@@ -15,7 +15,7 @@
 #include "gl_model.h"
 
 #include "cvars/vr_cvars_ammo.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_misc_a.hpp"
 #include "vr_props.hpp"
 #include "vr_view.hpp"
 #include "vr_geom.hpp"

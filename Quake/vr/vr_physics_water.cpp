@@ -8,7 +8,7 @@
 #include "cvars/vr_cvars_prone.hpp"
 #include "cvars/vr_cvars_swim.hpp"
 #include "cvars/vr_cvars_water.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_misc_w.hpp"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>

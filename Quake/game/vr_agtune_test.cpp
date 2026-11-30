@@ -46,7 +46,6 @@ namespace qb
 {
 constexpr int sprintf = 65;
 constexpr int error = 9;
-constexpr int bprint = 21;
 constexpr int makevectors = 2;
 constexpr int traceline = 15;
 constexpr int spawn = 13;

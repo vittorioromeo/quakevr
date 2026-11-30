@@ -7,7 +7,7 @@
 #include "vr_bttrails.hpp"
 #include "vr_bullettime.hpp"
 #include "cvars/vr_cvars_bullettime.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_bullettime.hpp"
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
 #include <glm/mat4x4.hpp>

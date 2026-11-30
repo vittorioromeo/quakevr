@@ -37,7 +37,7 @@
 #include "cvars/vr_cvars_misc_d.hpp"
 #include "cvars/vr_cvars_misc_p.hpp"
 #include "cvars/vr_cvars_misc_w.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_misc_d.hpp"
 #include "vr_held.hpp"
 #include "vr_mem.hpp"
 #include "vr_progs.hpp"

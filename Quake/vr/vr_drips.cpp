@@ -7,7 +7,7 @@
 #include "cvars/vr_cvars_gore.hpp"
 #include "cvars/vr_cvars_misc_d.hpp"
 #include "cvars/vr_cvars_misc_w.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_drips.hpp"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>

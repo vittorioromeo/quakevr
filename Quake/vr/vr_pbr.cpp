@@ -21,7 +21,7 @@
 #include "vr_engine_render.hpp"
 #include "vr_alloccount.h"
 #include "cvars/vr_cvars_misc_p.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_misc_e.hpp"
 #include "vr_extmaps.hpp"
 #include "vr_files.hpp"
 #include "vr_sha256.hpp"

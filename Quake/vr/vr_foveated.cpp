@@ -16,7 +16,7 @@
 #include "cvars/vr_cvars_misc_f.hpp"
 #include "cvars/vr_cvars_misc_m.hpp"
 #include "cvars/vr_cvars_misc_u.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_misc_f.hpp"
 #include "vr_gfx.hpp"
 #include "vr_glutil.hpp"
 #include "vr_profile.hpp"

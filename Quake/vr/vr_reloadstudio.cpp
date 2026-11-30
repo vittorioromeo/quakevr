@@ -49,7 +49,7 @@
 #include "vr_reloadsys.hpp"
 #include "vr_rigstudio.hpp"
 #include "vr_testkit.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_reload.hpp"
 #include "vr_twohand.hpp"
 #include "vr_view.hpp"
 #include "vr_waveeditor.hpp"

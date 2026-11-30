@@ -33,6 +33,7 @@
 #include "vr_bodycal.hpp"
 #include "vr_pouchitems.hpp"
 #include "vr_units.hpp"
+#include "vr_units_bot.hpp"
 
 #include "vr_client.hpp"
 

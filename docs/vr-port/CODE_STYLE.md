@@ -18,8 +18,9 @@ code goes: [ARCHITECTURE.md](ARCHITECTURE.md).
   header (`q_limits.h`, `host.h`, `filelist.h`, `download.h`, ...) instead of quakedef.h where that is enough;
   `Misc/quakevr/includes/include_check.py <files>` (clang-include-cleaner) lists what a file includes and doesn't use.
 - Include the narrowest header (the tables' headers are the hot ones: an edit of a table recompiles every file that
-  includes its header): a cvar by name `vr_cvars.hpp` (vr_cvars.inc), a tuning constant by name `vr_tunables.hpp`
-  (vr_tunables.inc), their type and functions only `vr_tunables_api.hpp`, the data tables' named values
+  includes its header): a cvar by name its area's `cvars/vr_cvars_<area>.hpp` (vr_cvars.hpp: all), a tuning constant
+  by name its area's `tunables/vr_tunables_<area>.hpp` (vr_tunables.hpp: all, with the numbers), their type and
+  functions only `vr_tunables_api.hpp`, the data tables' named values
   `vr_monstervalues.hpp` / `vr_weaponvalues.hpp`, `cvars::Override/Snapshot/forEach` `vr_cvars_util.hpp`, the
   settings' registration and config writer `vr_config.hpp`. The engine hooks: `vr_api.h` / `vr_api_render.h`, included
   by the files that call or define a hook (no longer by quakedef.h or vr_engine.hpp, so not by every file).
@@ -393,7 +394,8 @@ promote <config>`, `props_data.py promote <config>`, `monsters_data.py promote <
   switch, anything a test or cfg sets) is a `QVR_CVAR` in `vr_cvars.inc` with a menu row. A **tuning constant** (a
   number tuned once that no player sets) is a `QVR_TUNABLE(name, "default")` in `vr_tunables.inc` plus its row in
   `vr_tunables_rows.inc` (label, range, step, format, help: the build checks one a constant, in order), with no menu
-  row of its own. Read as `name.value` / `name.string` in every build (the QC by name: `cvar()` and `cvar_hmake` find
+  row of its own; then run `python Misc/quakevr/includes/gen_tunable_areas.py` (the area headers carry each name's
+  number and default: the build's tunable_areas check fails until you do; tune_promote.py runs it itself). Read as `name.value` / `name.string` in every build (the QC by name: `cvar()` and `cvar_hmake` find
   its stand-in, so progs.dat is the same). A **development build** (every build but a release) tunes it live: `tune
   <name> [value]`, `tune_reset [name]`, Debug > Tunables (Search finds the rows), kept in `tunables.cfg` (only changed
   values, written at quit, read after the config; git-ignored); `Misc/quakevr/tune_promote.py <tunables.cfg>` writes

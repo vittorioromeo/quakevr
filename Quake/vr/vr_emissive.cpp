@@ -34,7 +34,7 @@
 #include "cvars/vr_cvars_misc_t.hpp"
 #include "cvars/vr_cvars_misc_w.hpp"
 #include "cvars/vr_cvars_weapon.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_misc_f.hpp"
 #include "vr_hue.hpp"
 #include "vr_lighting.hpp"
 #include "vr_mem.hpp"

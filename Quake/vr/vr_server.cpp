@@ -66,6 +66,7 @@
 #include "vr_seated.hpp"
 #include "vr_shock.hpp"
 #include "vr_units.hpp"
+#include "vr_units_bot.hpp"
 #include "vr_view.hpp"
 #include "vr_portals.hpp"
 #include "vr_testkit.hpp"

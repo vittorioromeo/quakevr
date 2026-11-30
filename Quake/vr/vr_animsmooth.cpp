@@ -55,7 +55,7 @@
 #include "vr_animsmooth.hpp"
 #include "cvars/vr_cvars_agrunt.hpp"
 #include "cvars/vr_cvars_misc_a.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_misc_a.hpp"
 #include "vr_mdldequant.hpp"
 #include "vr_mem.hpp"
 #include "vr_ragdoll.hpp"

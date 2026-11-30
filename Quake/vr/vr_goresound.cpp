@@ -6,7 +6,8 @@
 #include "cvars/vr_cvars_gore.hpp"
 #include "cvars/vr_cvars_snd.hpp"
 #include "vr_mem.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_drips.hpp"
+#include "tunables/vr_tunables_gore.hpp"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 #include <glm/geometric.hpp>

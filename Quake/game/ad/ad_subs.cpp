@@ -36,7 +36,6 @@ constexpr int ad_think1 = 3067;
 constexpr int ad_finaldest = 3068;
 constexpr int ad_faceangle = 3317;
 constexpr int velocity = 16;
-constexpr int ad_classmove = 3228;
 constexpr int avelocity = 22;
 constexpr int finalangle = 524;
 constexpr int classname = 28;

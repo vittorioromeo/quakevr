@@ -49,7 +49,7 @@
 #include "cvars/vr_cvars_debug.hpp"
 #include "cvars/vr_cvars_ragdoll.hpp"
 #include "vr_monstervalues.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_ragdoll.hpp"
 #include "vr_grip.hpp"
 #include "vr_held.hpp"
 #include "vr_attach.hpp"

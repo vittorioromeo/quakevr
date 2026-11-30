@@ -17,7 +17,7 @@
 #include "vr_avatar.hpp"
 #include "vr_hands.hpp"
 #include "cvars/vr_cvars_body.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_misc_p.hpp"
 #include "vr_goresound.hpp"
 #include "vr_decals.hpp"
 #include "vr_lines.hpp"

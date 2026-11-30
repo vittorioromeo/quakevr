@@ -19,16 +19,10 @@ constexpr int finaldest = 521;
 constexpr int think = 44;
 constexpr int velocity = 16;
 constexpr int nextthink = 46;
-constexpr int target = 90;
-constexpr int delay = 512;
-constexpr int killtarget = 459;
-constexpr int message = 99;
-constexpr int enemy = 75;
 } // namespace fld
 namespace qb
 {
 constexpr int objerror = 10;
-constexpr int spawn = 13;
 } // namespace qb
 } // namespace
 

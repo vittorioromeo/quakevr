@@ -1,4 +1,4 @@
-"""syntax_check.py <path-regex> [--grep TEXT] [-j N]: syntax-only compile (clang-cl /Zs) of every compile_commands.json
+"""syntax_check.py <path-regex> [--grep TEXT] [--define NAME[=V]]... [-j N]: syntax-only compile (clang-cl /Zs) of every compile_commands.json
 entry whose path matches the regex (and whose source contains TEXT, if given). Prints each failing file with its first
 error lines, then 'syntax: N ok, F failed'. The fastest "does every file still compile" loop for an include change
 (includes-7): all 1380 files in ~4 min, no objects, no link. In Git Bash give the regex without a leading '/'
@@ -14,12 +14,16 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 TREE = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 args = sys.argv[1:]
 grep = None
+defines = []
 jobs = 12
 pat = None
 i = 0
 while i < len(args):
     if args[i] == "--grep":
         grep = args[i + 1]
+        i += 2
+    elif args[i] == "--define":
+        defines.append("/D" + args[i + 1])
         i += 2
     elif args[i] == "-j":
         jobs = int(args[i + 1])
@@ -47,6 +51,8 @@ for e in entries:
 def run(e):
     argv = [a for a in e["arguments"] if not a.startswith("/Fo") and a != "/c"]
     argv.insert(-1, "/Zs")
+    for d in defines:
+        argv.insert(-1, d)
     r = subprocess.run(argv, cwd=e["directory"], capture_output=True, text=True, check=False)
     return e["file"], r.returncode, r.stdout + r.stderr
 

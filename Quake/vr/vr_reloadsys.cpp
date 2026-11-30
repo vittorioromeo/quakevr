@@ -14,7 +14,7 @@
 #include "console.h"
 #include "vr_files.hpp"
 #include "vr_strings.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_reload.hpp"
 #include "vr_weapon_ids.h"
 
 #include "Zancle/Base/Strcmp.hpp"

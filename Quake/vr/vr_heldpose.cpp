@@ -40,7 +40,7 @@
 #include "vr_magholster.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_progs.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_misc_r.hpp"
 #include "vr_twohand.hpp"
 #include "vr_view.hpp"
 #include "vr_weapons.hpp"

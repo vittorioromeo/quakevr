@@ -18,7 +18,7 @@
 #include "cmd.h"
 #include "console.h"
 #include "vr_hands.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_misc_t.hpp"
 #include "vr_units.hpp"
 #include "vr_geom.hpp"
 

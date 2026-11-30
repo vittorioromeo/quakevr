@@ -18,7 +18,7 @@
 
 #include "vr_coil.hpp"
 #include "cvars/vr_cvars_misc_c.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_misc_c.hpp"
 #include "vr_gfx.hpp"
 #include "vr_mem.hpp"
 #include "vr_modelmetadata.hpp"

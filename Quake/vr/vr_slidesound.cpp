@@ -3,7 +3,7 @@
 #include "vr_slidesound.hpp"
 #include "q_types.h"
 
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_flat.hpp"
 #include "q_limits.h"
 #include "bspfile.h"
 #include "q_sound.h"

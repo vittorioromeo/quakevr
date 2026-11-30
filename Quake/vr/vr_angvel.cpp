@@ -22,7 +22,7 @@
 #include "vr_backend.hpp"
 #include "cvars/vr_cvars_debug.hpp"
 #include "cvars/vr_cvars_misc_a.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_misc_a.hpp"
 
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strstr.hpp"

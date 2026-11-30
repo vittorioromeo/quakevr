@@ -7,7 +7,7 @@
 #include "vr_color.hpp"
 #include "cvars/vr_cvars_enemy.hpp"
 #include "cvars/vr_cvars_misc_l.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_lootbeam.hpp"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>

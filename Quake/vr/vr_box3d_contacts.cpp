@@ -31,7 +31,7 @@
 #include "cvars/vr_cvars_melee.hpp"
 #include "cvars/vr_cvars_misc_c.hpp"
 #include "cvars/vr_cvars_ragdoll.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_misc_b.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strncmp.hpp"
 #include "Zancle/Container/Array.hpp"

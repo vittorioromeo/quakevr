@@ -45,7 +45,7 @@
 #include "cvars/vr_cvars_misc_m.hpp"
 #include "cvars/vr_cvars_prone.hpp"
 #include "cvars/vr_cvars_stealth.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_misc_h.hpp"
 #include "vr_files.hpp"
 #include "vr_slide.hpp"
 #include "vr_jobs.hpp"
