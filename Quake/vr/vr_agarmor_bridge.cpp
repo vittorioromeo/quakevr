@@ -386,8 +386,25 @@ bool evalBridge(const Shell& s, int j, const float* bones, int have, bool upperW
         offOf[i] = br.standoff * env;
     }
     float push[bridgeMostRings][bridgeCols]{}, pushedBefore[bridgeMostRings][bridgeCols]{};
+    // questopt5-11: each corner's direction and its reach before its push found once (the passes change only the pushes);
+    // r_perf_off 524288: found again in each lay, as before
+    const bool everyPass = (static_cast<int>(r_perf_off.value) & 524288) != 0; // (questopt5-11: as before)
+    glm::vec2 dirOf[bridgeMostRings][bridgeCols];
+    float baseOf[bridgeMostRings][bridgeCols];
+    bool laid = false;
     const auto lay = [&]
     {
+        if(laid && !everyPass)
+        {
+            for(int i = 0; i < rg.n; i++)
+            {
+                for(int c = 0; c < bridgeCols; c++)
+                {
+                    rg.corner[i][c] = dirOf[i][c] * (baseOf[i][c] + push[i][c]);
+                }
+            }
+            return;
+        }
         for(int i = 0; i < rg.n; i++)
         {
             const float t = tOf[i];
@@ -401,10 +418,14 @@ bool evalBridge(const Shell& s, int j, const float* bones, int have, bool upperW
                 const glm::vec3 radial = rg.turn[i] * glm::vec3{dir.x, dir.y, 0.f};
                 const float cosIn = glm::dot(radial, rg.inside[i]);
                 const float fold = foldOf[i] * ((1.f - bend) + bend * bridgeInsideDeep * smooth01((cosIn + 0.3f) / 1.1f));
-                rg.corner[i][c] = dir * (r + offOf[i] + fold + push[i][c]);
+                const float base = r + offOf[i] + fold;
+                dirOf[i][c] = dir;
+                baseOf[i][c] = base;
+                rg.corner[i][c] = dir * (base + push[i][c]);
                 rg.z[i][c] = L.z;
             }
         }
+        laid = true;
     };
     lay();
 
@@ -423,7 +444,6 @@ bool evalBridge(const Shell& s, int j, const float* bones, int have, bool upperW
         glm::vec2 xy{0.f};
     };
     Sample sampleOf[bridgeMostUnder];
-    const bool everyPass = (static_cast<int>(r_perf_off.value) & 524288) != 0;
     const auto sampleAt = [&](int k, Sample& o)
     {
         o.seg = -1;
