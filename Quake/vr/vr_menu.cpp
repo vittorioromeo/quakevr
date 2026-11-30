@@ -5305,6 +5305,12 @@ void drawItemLooked(const Item& item, int y, float open, bool selected)
         case Item::Action:
             M_PrintEx(midPos - 4, y, dim, "...");
             right = midPos - 4 + 3 * dim;
+            if(item.filterMatches > 0) // (a submenu with the filter's matches in it: menufilter2)
+            {
+                const char* note = va("%d match%s", item.filterMatches, item.filterMatches == 1 ? "" : "es");
+                M_PrintWhiteEx(right + dim, y, dim, note);
+                right += dim * (1 + static_cast<int>(ZA_STRLEN(note)));
+            }
             break;
         case Item::Key:
             drawKeyRow(item, y8, selected);
