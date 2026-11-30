@@ -1,7 +1,9 @@
+#include "q_types.h"
+#include "keys_seat.h"
+#include "vr_hand.hpp"
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>
 #include <math.h>
-#include "q_stdinc.h"
 #include "q_items.h"
 #include "sys.h"
 #include "common.h"
@@ -80,7 +82,6 @@
 #include "Zancle/Math/Tan.hpp"
 #include "Zancle/String/String.hpp"
 #include "Zancle/Vocabulary/Optional.hpp"
-#include "vr_zancle.hpp"
 #include "vr_geom.hpp"
 #include "vr_api.h"
 

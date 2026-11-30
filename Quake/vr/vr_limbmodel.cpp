@@ -1,7 +1,8 @@
 // vr_limbmodel.cpp -- see vr_limbmodel.hpp.
 
+#include <stdint.h>
+#include "q_types.h"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "sys.h"
 #include "strl_fn.h"

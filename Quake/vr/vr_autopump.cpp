@@ -5,11 +5,11 @@
 // slamming home). The clacks: the first (the action unlocking, the slide starting back) as the stroke starts, the
 // second (the slide slamming home) ahead of its end by its lead, so its loudest moment is the stroke's end.
 
+#include "vr_hand.hpp"
 #include "vr_animrec.hpp"
 #include "vr_seat.hpp"
 #include "vr_autopump.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "common.h"
 #include "console.h"

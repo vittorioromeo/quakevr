@@ -13,12 +13,13 @@
 // be shown (a game with no headset shows nothing: the QC withdraws such an offer); VR_ARK_CardPick(i) is the choice.
 
 #include "vr_arenacards.hpp"
+#include "keys_seat.h"
+#include "vr_hand.hpp"
 
 #include "vr_api.h"
 #include "vr_backend.hpp"
 #include "vr_tunables.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "strl_fn.h"
 #include "common.h"
 #include "cmd.h"

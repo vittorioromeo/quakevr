@@ -11,12 +11,12 @@
 // Flat screen only, as the window is. In a headset the menu page's sliders are the way (no hand grab of the part: not
 // built).
 
+#include "cvar_type.h"
 #include "vr_armourstudio.hpp"
 #include "vr_agarmor.hpp"
 #include "vr_agarmor_internal.hpp"
 #include "vr_armourdata.hpp"
 #include "vr_cvars.hpp"
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "strl_fn.h"
 #include "common.h"

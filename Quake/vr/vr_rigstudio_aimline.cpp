@@ -18,12 +18,11 @@
 // aligned (its drawn error under 0.2 degrees), undone (the key exactly as misaligned), put back. Ends on
 // `rigstudio align: N passed, M failed`.
 
+#include "q_types.h"
 #include "vr_testkit.hpp"
 #include "vr_rigstudio_internal.hpp"
-#include "vr_progs.hpp"
 #include "vr_aggrip.hpp"
 #include "vr_agpose.hpp"
-#include "q_stdinc.h"
 #include "strl_fn.h"
 #include "common.h"
 #include "mathlib.h"

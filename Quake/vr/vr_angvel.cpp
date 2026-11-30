@@ -10,9 +10,9 @@
 // turns) switch it, so a runtime that follows OpenXR (or a later VirtualDesktopXR that does) is used as it comes.
 
 #include "vr_angvel.hpp"
+#include "vr_hand.hpp"
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>
-#include "q_stdinc.h"
 #include "strl_fn.h"
 #include "console.h"
 #include "host.h"

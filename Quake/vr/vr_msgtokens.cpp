@@ -1,7 +1,8 @@
 // vr_msgtokens.cpp -- see vr_msgtokens.hpp.
 
 #include "vr_msgtokens.hpp"
-#include "q_stdinc.h"
+#include "cvar_type.h"
+#include "keys_seat.h"
 #include "strl_fn.h"
 #include "common.h"
 #include "cvar.h"

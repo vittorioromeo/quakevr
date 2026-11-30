@@ -1,6 +1,8 @@
 // vr_gunsfx.cpp -- see vr_gunsfx.hpp.
 
 #include "vr_gunsfx.hpp"
+#include "q_types.h"
+#include "vr_hand.hpp"
 #include "vr_seat.hpp"
 #include "vr_backend.hpp"
 #include "vr_cvars.hpp"

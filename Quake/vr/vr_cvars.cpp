@@ -1,5 +1,8 @@
 // vr_cvars.cpp -- Quake VR cvar definitions and registration.
 
+#include "q_types.h"
+#include "cvar_type.h"
+#include "keys_seat.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include "vr_config.hpp"

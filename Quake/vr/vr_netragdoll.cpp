@@ -1,9 +1,11 @@
 // vr_netragdoll.cpp -- the server's ragdolls drawn by a remote client as the server has them (see the header; ragsync).
 
 #include "vr_netragdoll.hpp"
+#include <stdint.h>
+#include <string.h>
+#include "q_types.h"
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "strl_fn.h"
 #include "common.h"

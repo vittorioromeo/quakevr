@@ -2,8 +2,9 @@
 // the entity lump written back), the entity text's keys and blocks, the map's own lights and their settings scaled or
 // taken out, and the texture rules (relight_rules.txt) read and matched.
 
+#include <stdlib.h>
+#include "q_types.h"
 #include <math.h>
-#include "q_stdinc.h"
 #include "strl_fn.h"
 #include "common.h"
 #include "console.h"
@@ -20,7 +21,6 @@
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/String/String.hpp"
-#include "vr_api.h"
 
 extern "C" {
 void VR_HeapFree(void* pointer);                                       // vr_alloccount.cpp

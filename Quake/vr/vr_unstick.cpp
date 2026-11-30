@@ -1,8 +1,8 @@
 // vr_unstick.cpp -- see vr_unstick.hpp.
 
 #include "vr_unstick.hpp"
+#include "q_types.h"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "strl_fn.h"
 #include "common.h"

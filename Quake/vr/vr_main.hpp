@@ -2,13 +2,17 @@
 
 #pragma once
 
-#include "vr_backend.hpp"
-
 #include "Zancle/String/String.hpp"
 #include "Zancle/Container/Vector.hpp"
 
 namespace qvr
 {
+
+// vr_backend.hpp's (includes-5: declared only, so that a file asking vrActive() needs neither glm nor the backend; a
+// file that reads tracking() or frameState() includes vr_backend.hpp)
+struct TrackingState;
+struct FrameState;
+class Backend;
 
 // Tracking from the running backend, or a fixed standing pose (the mock backend's) when VR is
 // off: the Quake VR progs always need hands, even when played on a flat screen.

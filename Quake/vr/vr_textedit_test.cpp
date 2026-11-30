@@ -7,9 +7,8 @@
 //                           "vr_textedit_test: N passed, M failed".
 //   vr_textedit_show <console|search>   that field with "hello world" typed and "world" selected (review screenshots).
 
-#include "vr_textedit.hpp"
+#include "keys_seat.h"
 
-#include "q_stdinc.h"
 #include "common.h"
 #include "cmd.h"
 #include "console.h"

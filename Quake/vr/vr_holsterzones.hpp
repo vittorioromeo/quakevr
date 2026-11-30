@@ -15,6 +15,7 @@
 
 #pragma once
 
+#include "cvar_type.h"
 #include "vr_body.hpp"
 #include <glm/glm.hpp>
 #include "q_stdinc.h"

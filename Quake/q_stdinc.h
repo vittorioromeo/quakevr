@@ -134,11 +134,7 @@ COMPILE_TIME_ASSERT(enum, sizeof(THE_DUMMY_ENUM) == sizeof(int));
 
 /*==========================================================================*/
 
-typedef unsigned char		byte;
-
-/* some structures have qboolean members and the x86 asm code expect
- * those members to be 4 bytes long.  i.e.: qboolean must be 32 bits.  */
-typedef int	qboolean;
+#include "q_types.h" /* QVR (includes-5): byte, qboolean, vec3_t... without the C library */
 #undef true
 #undef false
 #if !defined(__cplusplus)
@@ -158,18 +154,6 @@ COMPILE_TIME_ASSERT(qboolean, sizeof(qboolean) == 4);
 /*==========================================================================*/
 
 /* math */
-typedef float	vec_t;
-typedef vec_t	vec3_t[3];
-typedef vec_t	vec4_t[4];
-typedef vec_t	vec5_t[5];
-typedef int	fixed4_t;
-typedef int	fixed8_t;
-typedef int	fixed16_t;
-
-/* natvis helpers */
-typedef struct { float data[2]; } float2_t;
-typedef struct { float data[3]; } float3_t;
-typedef struct { float data[4]; } float4_t;
 
 /*==========================================================================*/
 

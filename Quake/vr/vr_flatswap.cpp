@@ -28,13 +28,12 @@
 // the swap at once, as before. vr_flat_swap_debug 1 prints the steps (flatswap: ...); vr_flatswap_report the state.
 
 #include "vr_flatswap.hpp"
+#include "vr_hand.hpp"
 
 #include "vr_api.h"
-#include "vr_backend.hpp" // HAND_OFF / HAND_MAIN
 #include "vr_cvars.hpp"
 #include "vr_tunables.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "cvar.h"
 #include "cmd.h"
 #include "console.h"
@@ -59,7 +58,6 @@
 #include "Zancle/Math/Tan.hpp"
 
 #include <cstdio>
-#include "vr_zancle.hpp"
 
 namespace qvr::flatswap
 {

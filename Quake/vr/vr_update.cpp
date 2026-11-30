@@ -15,7 +15,6 @@
 
 #include "vr_update.hpp"
 #include "vr_cvars.hpp"
-#include "q_stdinc.h"
 #include "sys.h"
 #include "common.h"
 #include "net.h"
@@ -25,7 +24,6 @@
 #include "SDL_atomic.h"
 #include "Zancle/String/StringView.hpp"
 #include "vr_files.hpp"
-#include "vr_zancle.hpp"
 #include "vr_api.h"
 
 #include "SDL_timer.h"

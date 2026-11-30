@@ -26,9 +26,10 @@
 // a monster's yaw; the world's; or the monster model's triangle it went into, as drawn now: vr_hitmodel.cpp's
 // anchorFrame), in QC fields, so that a saved game keeps it. Each server frame puts it back there.
 
+#include "q_types.h"
+#include "vr_hand.hpp"
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "strl_fn.h"
 #include "common.h"
@@ -45,7 +46,6 @@
 #include "host.h"
 #include "Zancle/Math/Exp.hpp"
 #include "vr_engine_server.hpp"
-#include "vr_backend.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_axestick.hpp"
 #include "vr_attach.hpp"
@@ -82,7 +82,6 @@
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/Math/MinMax.hpp"
-#include "vr_zancle.hpp"
 #include "vr_geom.hpp"
 #include "vr_api.h"
 

@@ -1,6 +1,7 @@
+#include <stdint.h>
+#include "q_types.h"
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "sys.h"
 #include "strl_fn.h"
@@ -68,7 +69,6 @@
 #include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/String/String.hpp"
 #include "Zancle/Vocabulary/Pair.hpp"
-#include "vr_zancle.hpp"
 #include "vr_api.h"
 
 #include <glm/gtc/constants.hpp>

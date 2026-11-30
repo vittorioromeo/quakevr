@@ -10,7 +10,6 @@
 #include "vr_propthink.hpp"
 
 #include "vr_edictindex.hpp"
-#include "q_stdinc.h"
 #include "pr_comp.h"
 #include "progdefs.h"
 #include "progs.h"

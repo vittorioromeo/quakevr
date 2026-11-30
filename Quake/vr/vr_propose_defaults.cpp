@@ -2,8 +2,8 @@
 // for review (vr_propose_defaults.hpp).
 
 #include "vr_propose_defaults.hpp"
+#include "cvar_type.h"
 #include "q_version.h"
-#include "q_stdinc.h"
 #include "strl_fn.h"
 #include "common.h"
 #include "cvar.h"

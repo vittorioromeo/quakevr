@@ -16,15 +16,15 @@
 //  - item 12: side by side and stacked with 2 seats, one wide on top with 3, the grid with 4: the line's middle pixel
 //    read back after it was drawn in the line's colour; a screenshot of each layout.
 // Verdict "seat_view_test: N passed, M failed".
+#include "q_types.h"
+#include "vid_rect.h"
+#include "client_seat.h"
 #include "vr_seat.hpp"
 
-#include "vr_api.h"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "common.h"
 #include "cvar.h"
 #include "cmd.h"
-#include "q_gl.h"
 #include "progs.h"
 #include "server.h"
 #include "console.h"

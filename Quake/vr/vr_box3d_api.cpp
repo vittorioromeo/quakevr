@@ -1,3 +1,6 @@
+#include <stdint.h>
+#include <string.h>
+#include "q_types.h"
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>
 #include "q_stdinc.h"

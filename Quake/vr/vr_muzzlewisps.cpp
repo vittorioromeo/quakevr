@@ -5,7 +5,6 @@
 #include "vr_cvars.hpp"
 #include "vr_tunables.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "cvar.h"
 #include "cmd.h"
 #include "console.h"

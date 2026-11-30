@@ -13,8 +13,8 @@
 // holsters' chain of links for a chain), through a Catmull-Rom curve over the points.
 
 #include "vr_climbrope.hpp"
+#include "q_types.h"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "strl_fn.h"
 #include "common.h"

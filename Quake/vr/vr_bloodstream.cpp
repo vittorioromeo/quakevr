@@ -1,5 +1,6 @@
 // vr_bloodstream.cpp -- see vr_bloodstream.hpp.
 
+#include "q_types.h"
 #include <stdlib.h>
 #include "vr_ambient.hpp"
 #include "vr_random.hpp"
@@ -12,7 +13,6 @@
 #include "vr_decals.hpp"
 #include "vr_dents.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "sys.h"
 #include "mathlib.h"
 #include "protocol.h"
@@ -56,7 +56,6 @@
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/Random/FastNonCryptoRng.hpp"
-#include "vr_zancle.hpp"
 
 #include <glm/gtc/quaternion.hpp>
 

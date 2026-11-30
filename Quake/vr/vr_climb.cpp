@@ -145,6 +145,7 @@
 // holds, both while it mantles (QVR_VRBITS0_*HAND_CLIMBING: no melee blows, no force grab). The client gets the holds as stats (STAT_QVR_CLIMB*).
 
 #include "vr_climb.hpp"
+#include "q_types.h"
 #include "vr_avatar.hpp"
 #include "vr_bodycal.hpp"
 #include "vr_box3d.hpp"
@@ -154,7 +155,6 @@
 #include "vr_tunables.hpp"
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "sys.h"
 #include "common.h"
@@ -209,7 +209,6 @@
 #include "Zancle/Math/Tan.hpp"
 #include "Zancle/String/String.hpp"
 #include "Zancle/Vocabulary/Optional.hpp"
-#include "vr_zancle.hpp"
 #include "vr_geom.hpp"
 #include "vr_seat.hpp"
 #include "vr_api.h"

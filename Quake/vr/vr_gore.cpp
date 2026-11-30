@@ -1,5 +1,6 @@
 // vr_gore.cpp -- see vr_gore.hpp.
 
+#include "q_types.h"
 #include <stdlib.h>
 #include "vr_ambient.hpp"
 #include "vr_random.hpp"
@@ -12,7 +13,6 @@
 #include "vr_decals.hpp"
 #include "vr_drips.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "q_items.h"
 #include "mathlib.h"
 #include "cmd.h"
@@ -43,7 +43,6 @@
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/Random/FastNonCryptoRng.hpp"
-#include "vr_zancle.hpp"
 
 
 namespace qvr::gore

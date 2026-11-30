@@ -1,6 +1,8 @@
 // vr_mgroups.cpp -- monster groups (vr_mgroups.hpp; the groups: vr_mgroups.inc; their values: quakevr/data/groups.txt).
 
 #include "vr_mgroups.hpp"
+#include <string.h>
+#include "cvar_type.h"
 #include "q_stdinc.h"
 #include "strl_fn.h"
 #include "common.h"

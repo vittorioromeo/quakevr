@@ -1,13 +1,12 @@
 // vr_flatleanpose.cpp -- vr_flatleanpose_test [main:off ...] (vr_flatleanpose.hpp): the guns' poses leaning, flat-screen.
 
 #include "vr_flatleanpose.hpp"
+#include "vr_hand.hpp"
 #include <string.h>
 
 #include "vr_api.h"
-#include "vr_backend.hpp"
 #include "vr_tunables.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "common.h"
 #include "cmd.h"

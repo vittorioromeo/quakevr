@@ -1,14 +1,13 @@
 // vr_adcrossbow.cpp -- see vr_adcrossbow.hpp.
 
 #include "vr_adcrossbow.hpp"
+#include "vr_hand.hpp"
 #include "vr_seat.hpp"
 
-#include "vr_backend.hpp"
 #include "vr_cvars.hpp"
 #include "vr_mem.hpp"
 #include "vr_tunables.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "protocol.h"
 #include "cmd.h"
 #include "console.h"

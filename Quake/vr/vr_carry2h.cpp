@@ -1,9 +1,9 @@
 // vr_carry2h.cpp -- see vr_carry2h.hpp.
 
 #include "vr_carry2h.hpp"
+#include <math.h>
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "common.h"
 #include "mathlib.h"
@@ -26,14 +26,12 @@
 #include "vr_gripfit.hpp"
 #include "vr_held.hpp"
 #include "vr_heldpose.hpp"
-#include "vr_physics.hpp"
 #include "vr_profile.hpp"
 #include "vr_progs.hpp"
 #include "vr_units.hpp"
 #include "vr_portals.hpp"
 #include "vr_server.hpp"
 #include "vr_move.hpp"
-#include "vr_view.hpp"
 #include "vr_geom.hpp"
 
 #include "Zancle/Base/Strcmp.hpp"

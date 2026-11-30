@@ -1,15 +1,15 @@
 // Blood-red peripheral feedback, shared by eye and flat-screen view passes.
 #include "vr_blood.hpp"
+#include "q_types.h"
+#include "cvar_type.h"
 #include "vr_geom.hpp"
 #include "vr_cvars.hpp"
 #include "vr_mem.hpp"
 #include "vr_tunables.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "q_items.h"
 #include "common.h"
 #include "mathlib.h"
-#include "cvar.h"
 #include "protocol.h"
 #include "net.h"
 #include "cmd.h"

@@ -2,17 +2,16 @@
 // (VR_Get*HolsterPos, VR_In*HolsterDistance and VR_Move's computeHotSpot).
 
 #include "vr_body.hpp"
+#include "cvar_type.h"
+#include "vr_hand.hpp"
 #include "vr_bodyclone.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "q_items.h"
 #include "common.h"
-#include "cvar.h"
 #include "console.h"
 #include "client.h"
 #include "vr_hands.hpp"
 #include "vr_avatar.hpp"
-#include "vr_backend.hpp"
 #include "vr_cvars.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_flatprocreload.hpp"
@@ -33,7 +32,6 @@
 #include "Zancle/Math/Round.hpp"
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/Math/Sqrt.hpp"
-#include "vr_zancle.hpp"
 #include "vr_api.h"
 
 #include <glm/gtc/quaternion.hpp>

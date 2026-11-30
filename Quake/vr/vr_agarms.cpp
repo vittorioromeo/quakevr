@@ -1,9 +1,11 @@
 // vr_agarms.cpp -- armed humanoids' arms posed and skinned (vr_agarms.hpp; archive/ROUND22.md, "Armed humanoids' arms: posed
 // and skinned").
 
+#include <stdint.h>
+#include <stdio.h>
+#include "q_types.h"
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>
-#include "q_stdinc.h"
 #include "sys.h"
 #include "common.h"
 #include "mathlib.h"

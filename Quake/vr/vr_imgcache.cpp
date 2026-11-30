@@ -14,7 +14,6 @@
 
 #include "vr_imgcache.hpp"
 #include "vr_tunables.hpp"
-#include "q_stdinc.h"
 #include "sys.h"
 #include "cmd.h"
 #include "console.h"

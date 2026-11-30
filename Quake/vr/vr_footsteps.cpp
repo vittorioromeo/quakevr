@@ -24,7 +24,6 @@
 // Everything goes through the server's datagram (physsound::emitSound), by precache index.
 
 #include "vr_footsteps.hpp"
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "sys.h"
 #include "common.h"
@@ -42,7 +41,6 @@
 #include "vr_cvars.hpp"
 #include "vr_tunables.hpp"
 #include "vr_edictindex.hpp"
-#include "vr_geom.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_physsound.hpp"
 #include "vr_progs.hpp"

@@ -1,25 +1,26 @@
 // vr_water.cpp -- see vr_water.hpp.
 
 #include "vr_water.hpp"
+#include <stddef.h>
+#include <stdlib.h>
+#include "q_types.h"
+#include "cvar_type.h"
+#include "client_seat.h"
 #include "vr_geom.hpp"
 #include "vr_main.hpp"
 #include "vr_profile.hpp"
-#include "vr_haze.hpp"
 #include "vr_envmap.hpp"
 #include "vr_portals.hpp"
 #include "vr_cvars.hpp"
 #include "vr_tunables.hpp"
 #include "vr_lowceil.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "sys.h"
 #include "strl_fn.h"
 #include "bspfile.h"
 #include "mathlib.h"
-#include "cvar.h"
 #include "cmd.h"
-#include "q_gl.h"
 #include "console.h"
 #include "vid.h"
 #include "render.h"
@@ -68,7 +69,6 @@
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/String/String.hpp"
-#include "vr_zancle.hpp"
 #include "vr_api.h"
 #include "vr_api_render.h"
 

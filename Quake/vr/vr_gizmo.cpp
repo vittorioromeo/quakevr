@@ -2,8 +2,8 @@
 // (vr_rigstudio_view.cpp) as it was, so its handles look and pick as before.
 
 #include "vr_gizmo.hpp"
+#include "q_types.h"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "mathlib.h"
 #include "glquake.h"
 #include "vr_geom.hpp"

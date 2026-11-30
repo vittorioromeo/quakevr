@@ -20,9 +20,9 @@
 // Limit) is gone (round 21, "Spring only").
 
 #include "vr_handpose.hpp"
+#include "vr_hand.hpp"
 #include "vr_axestick.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "server.h"
 #include "console.h"
 #include "client.h"
@@ -31,7 +31,6 @@
 #include "vr_flatplay.hpp"
 #include "vr_mem.hpp"
 #include "vr_avatar.hpp"
-#include "vr_backend.hpp"
 #include "vr_cvars.hpp"
 #include "vr_tunables.hpp"
 #include "vr_modelcollide.hpp"
@@ -50,7 +49,6 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/Vocabulary/Optional.hpp"
-#include "vr_zancle.hpp"
 #include "vr_api.h"
 #include "vr_seat.hpp"
 

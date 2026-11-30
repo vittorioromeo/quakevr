@@ -1,10 +1,9 @@
 // vr_blade.cpp -- see vr_blade.hpp.
 
 #include "vr_blade.hpp"
+#include "cvar_type.h"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "common.h"
-#include "cvar.h"
 #include "protocol.h"
 #include "cmd.h"
 #include "console.h"

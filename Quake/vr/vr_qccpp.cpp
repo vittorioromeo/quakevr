@@ -10,6 +10,7 @@
 // (id1, the mission packs, Arcane Dimensions, Dwell...) run through the game code, their own progs.dat hidden
 // (vr_gamedir.cpp). CSQC (csprogs.dat) is not supported.
 
+#include "q_types.h"
 #include "crc.h"
 #include "progdefs.h"
 #include "q_stdinc.h"

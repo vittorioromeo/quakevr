@@ -1,6 +1,8 @@
 // vr_client.cpp -- client side of the Quake VR protocol extensions (see vr_protocol.hpp):
 // VR input commands, building the VR move from tracking, and parsing VR server data.
 
+#include "q_types.h"
+#include "vr_hand.hpp"
 #include <stdint.h>
 #include "vr_agarmor.hpp"
 #include "vr_mpavatar.hpp"
@@ -33,7 +35,6 @@
 #include "vr_decals.hpp"
 #include "vr_drawblend.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "common.h"
 #include "bspfile.h"
@@ -52,7 +53,6 @@
 #include "Zancle/Math/Clamp.hpp"
 #include "vr_engine_render.hpp"
 #include "vr_agarms.hpp"
-#include "vr_backend.hpp"
 #include "vr_flashlight.hpp"
 #include "vr_gunfx.hpp"
 #include "vr_weapon_ids.h"
@@ -82,7 +82,6 @@
 #include "vr_selfcollide.hpp"
 #include "vr_move.hpp"
 #include "vr_posing.hpp"
-#include "vr_units.hpp"
 #include "vr_rope.hpp"
 #include "vr_protocol.hpp"
 #include "vr_serverrules.hpp"

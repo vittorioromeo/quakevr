@@ -1,5 +1,7 @@
 // vr_audiotest_room.cpp -- vr_snd_test's occlusion, reverb, doppler, nearfield, distance and hands (see vr_audiotest.cpp).
 
+#include "q_types.h"
+#include "vr_hand.hpp"
 #include <glm/glm.hpp>
 #include "q_stdinc.h"
 #include "common.h"

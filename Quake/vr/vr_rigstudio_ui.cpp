@@ -3,12 +3,12 @@
 // chain and its pose now), the Timeline (playback, the dope sheet, the keys), Sequence (a new sequence's settings and
 // events), Pose Studio Data (the armed humanoids' pose keys and grips), Help and Preferences.
 
+#include "cvar_type.h"
 #include <stdint.h>
 #include "vr_rigstudio_internal.hpp"
 #include "vr_aggrip.hpp"
 #include "vr_agpose.hpp"
 #include "vr_cvars.hpp"
-#include "q_stdinc.h"
 #include "strl_fn.h"
 #include "common.h"
 #include "cvar.h"

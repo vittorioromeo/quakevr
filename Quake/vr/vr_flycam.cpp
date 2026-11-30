@@ -1,9 +1,10 @@
 // vr_flycam.cpp -- flatscreen play's fly camera (vr_flat_flycam). See vr_flycam.hpp.
 
 #include "vr_flycam.hpp"
+#include "client_seat.h"
+#include "keys_seat.h"
 
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "common.h"
 #include "cvar.h"
@@ -30,7 +31,6 @@
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Remainder.hpp"
-#include "vr_zancle.hpp"
 
 #include <glm/geometric.hpp>
 #include "vr_seat.hpp"

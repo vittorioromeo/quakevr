@@ -1,3 +1,5 @@
+#include "q_types.h"
+#include "cvar_type.h"
 #include "vr_testkit.hpp"
 #include "vr_alloccount.h"
 // vr_voice.cpp -- the player's voice, masculine or feminine (vr_voice; see vr_voice.hpp).
@@ -18,7 +20,6 @@
 
 #include "vr_voice.hpp"
 #include "vr_cvars.hpp"
-#include "q_stdinc.h"
 #include "sys.h"
 #include "strl_fn.h"
 #include "common.h"

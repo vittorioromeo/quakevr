@@ -1,6 +1,9 @@
 // vr_rigstudio.cpp -- the Rig Studio: see vr_rigstudio.hpp (its mode, its scene, its camera's hook, the edits, undo and
 // redo, saving, the commands). The viewport is vr_rigstudio_view.cpp's, the windows vr_rigstudio_ui.cpp's.
 
+#include "q_types.h"
+#include "cvar_type.h"
+#include "keys_seat.h"
 #include <stdint.h>
 #include "vr_testkit.hpp"
 #include "vr_rigstudio_internal.hpp"
@@ -44,12 +47,9 @@
 #include "vr_rigseq.hpp"
 #include "vr_weaponstudio.hpp"
 #include "vr_weapons.hpp"
-#include "vr_toolgun.hpp"
-#include "vr_view.hpp"
 #include "vr_worldtext.hpp"
 #include "vr_geom.hpp"
 
-#include "thirdparty/imgui/imgui.h"
 
 #include "Zancle/Algorithm/AnyOf.hpp"
 #include "Zancle/Algorithm/Fill.hpp"

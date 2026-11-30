@@ -23,6 +23,9 @@
 // (X/A held: the one before). B/Y opens and closes its panel over the gun (vr_toolgun_panel.cpp). Single player: the
 // listen server's edicts, changed between its frames (as a console command does).
 
+#include "q_types.h"
+#include "keys_seat.h"
+#include "vr_hand.hpp"
 #include <glm/glm.hpp>
 #include "q_stdinc.h"
 #include "q_limits.h"

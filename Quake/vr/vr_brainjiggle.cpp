@@ -2,7 +2,6 @@
 
 #include "vr_brainjiggle.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "cmd.h"
 #include "console.h"
 #include "render.h"

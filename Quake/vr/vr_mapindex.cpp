@@ -21,7 +21,6 @@
 #include "vr_slipseer.hpp"
 #include "vr_cvars.hpp"
 #include "vr_tunables.hpp"
-#include "q_stdinc.h"
 #include "sys.h"
 #include "strl_fn.h"
 #include "common.h"

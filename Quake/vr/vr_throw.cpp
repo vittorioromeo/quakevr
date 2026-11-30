@@ -17,12 +17,12 @@
 // than the runtime's grip button.
 
 #include "vr_throw.hpp"
+#include "vr_hand.hpp"
 #include "vr_seat.hpp"
 #include "vr_cvars.hpp"
 #include "vr_mem.hpp"
 #include "vr_tunables.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "common.h"
 #include "host.h"
 #include "vr_backend.hpp"
@@ -39,7 +39,6 @@
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sin.hpp"
-#include "vr_zancle.hpp"
 
 
 namespace qvr::throwing

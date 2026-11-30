@@ -3,7 +3,6 @@
 
 #include "vr_mem.hpp"
 
-#include "q_stdinc.h"
 #include "console.h"
 
 #include "Zancle/Algorithm/Sort.hpp"

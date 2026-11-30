@@ -22,6 +22,8 @@
 //     added, the HD 630's "world depth" link).
 // A start ends well at the first map's 30th drawn frame, or at a quit or an error (Sys_Error: not a crash).
 
+#include <stdint.h>
+#include <string.h>
 #include "vr_cvars.hpp"
 #include "q_stdinc.h"
 #include "sys.h"

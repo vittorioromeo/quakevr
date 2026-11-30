@@ -31,14 +31,13 @@
 // next report): the tests (Misc/quakevr/flatswim_test.sh).
 
 #include "vr_flatswim.hpp"
+#include "vr_hand.hpp"
 
 #include "vr_api.h"
 #include "vr_audio.hpp"
 #include "vr_avatar.hpp"
-#include "vr_backend.hpp" // HAND_OFF / HAND_MAIN
 #include "vr_client.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "cmd.h"
 #include "progs.h"
 #include "server.h"
@@ -71,7 +70,6 @@
 #include "Zancle/Math/Floor.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sin.hpp"
-#include "vr_zancle.hpp"
 
 namespace qvr::flatswim
 {

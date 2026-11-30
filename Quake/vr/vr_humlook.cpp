@@ -1,6 +1,7 @@
 // vr_humlook.cpp -- see vr_humlook.hpp.
 
 #include "vr_humlook.hpp"
+#include "q_types.h"
 
 #include "vr_agarmor.hpp"
 #include "vr_api.h"
@@ -13,7 +14,6 @@
 #include "mathlib.h"
 #include "cvar.h"
 #include "cmd.h"
-#include "q_gl.h"
 #include "pr_comp.h"
 #include "progs.h"
 #include "server.h"

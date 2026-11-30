@@ -1,19 +1,19 @@
 // vr_flatholster.cpp -- see vr_flatholster.hpp.
 
 #include "vr_flatholster.hpp"
+#include "keys_seat.h"
+#include "vr_hand.hpp"
 #include <string.h>
 
 #include "vr_api.h"
 #include "vr_attach.hpp"
 #include "vr_avatar.hpp"
-#include "vr_backend.hpp" // HAND_OFF / HAND_MAIN
 #include "vr_bindpanel.hpp"
 #include "vr_cvars.hpp"
 #include "vr_holsterzones.hpp"
 #include "vr_mem.hpp"
 #include "vr_toolgun_icons.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "q_items.h"
 #include "strl_fn.h"
@@ -57,7 +57,6 @@
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Round.hpp"
-#include "vr_zancle.hpp"
 
 #include <stdio.h>
 #include "vr_seat.hpp"

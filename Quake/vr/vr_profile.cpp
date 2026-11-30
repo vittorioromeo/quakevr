@@ -7,17 +7,17 @@
 // is available (a few frames later), so the CPU never waits for the GPU; only when the ring comes
 // round to a slot still pending is it read waiting (counted as a stall in the report).
 
+#include "q_types.h"
+#include "cvar_type.h"
 #include "vr_strings.hpp"
 #include "vr_profile.hpp"
 #include "vr_tracy.h"
 #include "vr_profile_systems.hpp"
 #include "vr_bench.hpp"
-#include "q_stdinc.h"
 #include "sys.h"
 #include "common.h"
 #include "cvar.h"
 #include "cmd.h"
-#include "q_gl.h"
 #include "server.h"
 #include "console.h"
 #include "vid.h"
@@ -44,7 +44,6 @@
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/String/String.hpp"
-#include "vr_zancle.hpp"
 #include "vr_api.h"
 
 #include <stdarg.h>

@@ -19,7 +19,8 @@
 // the longest the main thread left it unserviced since the last report: every key press on the desktop, in any
 // program, waits for it (archive/ROUND21.md, "Flat-screen input lag").
 
-#include "q_stdinc.h"
+#include "q_types.h"
+#include "keys_seat.h"
 #include "q_limits.h"
 #include "sys.h"
 #include "strl_fn.h"
@@ -39,7 +40,6 @@
 #include "SDL_stdinc.h"
 #include "vr_progs.hpp"
 #include "vr_input.hpp"
-#include "vr_main.hpp"
 #include "vr_geom.hpp"
 
 #include "Zancle/Base/Memset.hpp"

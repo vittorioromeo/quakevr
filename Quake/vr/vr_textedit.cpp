@@ -2,6 +2,7 @@
 // history and mouse clicks, the selection's highlight.
 
 #include "vr_textedit.hpp"
+#include "q_types.h"
 
 #include "q_stdinc.h"
 #include "arch_def.h" // PLATFORM_OSX / PLATFORM_MAC (the paste key)

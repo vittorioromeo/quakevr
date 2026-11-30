@@ -1,11 +1,11 @@
 // vr_selfcollide.cpp -- see vr_selfcollide.hpp.
 
+#include "vr_hand.hpp"
 #include <stdio.h>
 #include "vr_stats.hpp"
 #include "vr_selfcollide.hpp"
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>
-#include "q_stdinc.h"
 #include "q_items.h"
 #include "common.h"
 #include "cmd.h"
@@ -14,7 +14,6 @@
 #include "client.h"
 #include "gl_model.h"
 #include "host.h"
-#include "vr_backend.hpp"
 #include "vr_avatar.hpp"
 #include "vr_body.hpp"
 #include "vr_cvars.hpp"

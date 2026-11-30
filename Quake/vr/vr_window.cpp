@@ -18,7 +18,6 @@
 
 #include "client.h"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "host.h"
 #include "vr_backend.hpp"
 #include "vr_hands.hpp"
@@ -35,7 +34,6 @@
 #include "Zancle/Math/Exp.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Tan.hpp"
-#include "vr_zancle.hpp"
 #include "vr_geom.hpp"
 
 #include <glm/gtc/quaternion.hpp>

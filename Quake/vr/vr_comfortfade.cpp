@@ -4,7 +4,7 @@
 // (fully black at first, gone at the end), in real time; the engine's own decay of it in between is overridden the next frame.
 
 #include "vr_comfortfade.hpp"
-#include "q_stdinc.h"
+#include "client_seat.h"
 #include "common.h"
 #include "cmd.h"
 #include "console.h"

@@ -12,6 +12,7 @@
 
 #pragma once
 
+#include "cvar_type.h"
 #include <stdio.h>
 #include "vr_tunables_api.hpp"
 #include <glm/glm.hpp>

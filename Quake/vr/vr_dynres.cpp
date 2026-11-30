@@ -1,12 +1,11 @@
 // vr_dynres.cpp -- see vr_dynres.hpp.
 
 #include "vr_dynres.hpp"
+#include "keys_seat.h"
 #include "vr_backend.hpp"
 #include "vr_cvars.hpp"
-#include "q_stdinc.h"
 #include "common.h"
 #include "cvar.h"
-#include "q_gl.h"
 #include "console.h"
 #include "keys.h"
 #include "glquake.h"

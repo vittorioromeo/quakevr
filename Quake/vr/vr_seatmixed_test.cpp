@@ -23,16 +23,20 @@
 //     seat 1's again; (phase 4) vr_coop_flatseat 1 brings it back, 0 takes it out again (the opt-in's leave), its sound
 //     with it, the desktop's key seat 1's.
 // Verdict "seat_mixed_test: N passed, M failed".
+#include "q_types.h"
+#include "vid_rect.h"
+#include "q_sound.h"
+#include "client_seat.h"
+#include "keys_seat.h"
+#include "vr_hand.hpp"
 #include "q_items.h"
 #include "menu.h"
 #include "SDL_mouse.h"
-#include "vid.h"
 #include "vr_seat.hpp"
 
 #include "vr_cvars.hpp"
 #include "vr_api.h"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "common.h"
 #include "mathlib.h"
@@ -50,7 +54,6 @@
 #include "SDL_events.h"
 #include "SDL_keycode.h"
 #include "SDL_scancode.h"
-#include "vr_backend.hpp"
 #include "vr_api_render.h"
 #include "vr_box3d.hpp"
 #include "vr_deskaudio.hpp"

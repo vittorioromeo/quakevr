@@ -1,3 +1,6 @@
+#include "q_types.h"
+#include "keys_seat.h"
+#include "vr_hand.hpp"
 #include "vr_alloccount.h"
 // vr_voicenotes.cpp -- see vr_voicenotes.hpp.
 

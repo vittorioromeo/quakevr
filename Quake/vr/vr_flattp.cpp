@@ -15,12 +15,11 @@
 // takes a screenshot in the open, against the wall and in each aim.
 
 #include "vr_flattp.hpp"
+#include "vr_hand.hpp"
 
 #include "vr_api.h"
-#include "vr_backend.hpp" // HAND_MAIN
 #include "vr_cvars.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "q_items.h"
 #include "common.h"
@@ -43,7 +42,6 @@
 #include "vr_hands.hpp"
 #include "vr_testkit.hpp"
 #include "vr_trace.hpp"
-#include "vr_zancle.hpp"
 
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Clamp.hpp"

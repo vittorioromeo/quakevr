@@ -27,6 +27,8 @@
 // so the flag is what asks for no backend at all, and noteBackendImplied says so once.
 
 #include "vr_flatplay.hpp"
+#include "keys_seat.h"
+#include "vr_hand.hpp"
 #include <stdlib.h>
 #include "vr_bindpanel.hpp"
 #include "vr_flatholster.hpp"
@@ -34,7 +36,6 @@
 
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "q_items.h"
 #include "strl_fn.h"
@@ -53,7 +54,6 @@
 #include "SDL_stdinc.h"
 #include "Zancle/Math/Atan2.hpp"
 #include "Zancle/Math/Round.hpp"
-#include "vr_backend.hpp"
 #include "vr_posing.hpp"
 #include "vr_tunables_api.hpp"
 #include "vr_seat.hpp"
@@ -121,7 +121,6 @@
 #include "Zancle/Math/Remainder.hpp"
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/Math/Sqrt.hpp"
-#include "vr_zancle.hpp"
 #include "vr_geom.hpp"
 #include "vr_api_render.h"
 

@@ -1,5 +1,6 @@
 // vr_rope.cpp -- see vr_rope.hpp.
 
+#include "q_types.h"
 #include "vr_ambient.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_geom.hpp"
@@ -7,7 +8,6 @@
 #include "vr_cvars.hpp"
 #include "vr_tunables.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "sys.h"
 #include "common.h"
 #include "bspfile.h"

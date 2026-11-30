@@ -1,6 +1,7 @@
 // vr_ragactive_cut.cpp -- active ragdolls dismembered (vr_ragdoll_active_dismember): the stump held, the writhe, the
 // balance beat on one leg, the crawl. Moved out of vr_ragactive.cpp; what they share is vr_ragactive_internal.hpp.
 
+#include <stdint.h>
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>
 #include "q_stdinc.h"

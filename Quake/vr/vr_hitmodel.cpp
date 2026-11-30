@@ -1,12 +1,12 @@
 // vr_hitmodel.cpp -- see vr_hitmodel.hpp.
 
+#include "q_types.h"
 #include "vr_geom.hpp"
 #include "vr_tracy.h"
 #include "vr_hitmodel_internal.hpp"
 #include "vr_ad.hpp" // AD support: small pellets retain precise model/corpse impacts.
 #include "vr_animsmooth.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "sys.h"
 #include "common.h"
@@ -40,7 +40,6 @@
 #include "vr_mpavatar.hpp"
 #include "vr_playerhit.hpp"
 #include "Zancle/Math/Abs.hpp"
-#include "vr_profile.hpp"
 #include "vr_progs.hpp"
 #include "vr_props.hpp"
 #include "vr_mem.hpp"

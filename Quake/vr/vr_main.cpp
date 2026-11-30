@@ -1,5 +1,7 @@
 // vr_main.cpp -- Quake VR module lifetime, core cvars and per-frame update.
 
+#include <stdio.h>
+#include "vr_hand.hpp"
 #include "vr_drips.hpp"
 #include "vr_playergore.hpp"
 #include "vr_playerhit.hpp"

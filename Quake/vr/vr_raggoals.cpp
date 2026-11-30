@@ -4,6 +4,7 @@
 // turning towards the player in around 0.1s." Ideas (no code) from delirium-physics (GPL-3.0; RAGDOLL_GOALS.md section 1):
 // goals own body-part masks, a turn shared over a chain by the joints' ranges, no overshoot in a frame, gravity carried.
 
+#include <stdint.h>
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>
 #include "q_stdinc.h"

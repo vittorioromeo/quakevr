@@ -5,6 +5,7 @@
 // second (the panel shows the last two), and, for a frame over budget, the hitch log's line. A sum keeps each system's
 // total and its worst frame.
 
+#include "cvar_type.h"
 #include <stdlib.h>
 #include "vr_strings.hpp"
 #include "vr_profile_systems.hpp"
@@ -12,7 +13,6 @@
 #include "vr_box3d.hpp"
 #include "vr_cvars.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "common.h"
 #include "cvar.h"
 #include "cmd.h"
@@ -50,7 +50,6 @@
 #include "Zancle/Math/Remainder.hpp"
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/String/String.hpp"
-#include "vr_zancle.hpp"
 
 #include <stdarg.h>
 #include <stdio.h>

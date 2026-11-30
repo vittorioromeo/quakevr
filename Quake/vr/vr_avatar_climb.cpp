@@ -2,15 +2,11 @@
 //    by traces, the steps between them, the hanging legs, the logs. Moved out of vr_avatar.cpp; what they share
 //    is vr_avatar_internal.hpp.
 
-#include "vr_modelmetadata.hpp"
 #include "vr_trace.hpp"
 #include "vr_progs.hpp"
 #include "vr_avatar.hpp"
 #include "vr_avatar_internal.hpp"
-#include "vr_agarmor.hpp"
-#include "vr_selfcollide.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "sys.h"
 #include "common.h"
 #include "progs.h"
@@ -18,20 +14,13 @@
 #include "client.h"
 #include "world.h"
 #include "Zancle/Math/Clamp.hpp"
-#include "vr_units.hpp"
-#include "vr_backend.hpp"
-#include "vr_bodycal.hpp"
-#include "vr_bodytrack.hpp"
 #include "vr_box3d.hpp"
 #include "vr_climb.hpp"
 #include "vr_climbrope.hpp"
 #include "vr_cvars.hpp"
 #include "vr_tunables.hpp"
 #include "vr_lines.hpp"
-#include "vr_motion.hpp"
 #include "vr_profile.hpp"
-#include "vr_ragdoll.hpp"
-#include "vr_seated.hpp"
 #include "vr_view.hpp"
 
 #include "Zancle/Base/SizeT.hpp"
@@ -52,14 +41,11 @@
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/String/String.hpp"
-#include "vr_zancle.hpp"
-#include "vr_rig2.hpp"
 
 #include <glm/gtc/constants.hpp>
 #include <glm/gtc/quaternion.hpp>
 
 #include <string.h>
-#include "vr_geom.hpp"
 
 namespace qvr::avatar
 {

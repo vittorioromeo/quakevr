@@ -2,9 +2,9 @@
 // Misc/quakevr/arena_director_sim.py simulates; keep the two in step.
 
 #include "vr_arenadirector.hpp"
+#include "q_types.h"
 
 #include "vr_cvars.hpp"
-#include "q_stdinc.h"
 #include "strl_fn.h"
 #include "common.h"
 #include "cmd.h"
