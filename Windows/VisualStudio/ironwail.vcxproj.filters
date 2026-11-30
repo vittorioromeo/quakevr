@@ -3702,7 +3702,37 @@
     <ClInclude Include="..\..\Quake\vr\vr_api.h">
       <Filter>VR</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\Quake\vr\vr_api_client.h">
+      <Filter>VR</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\Quake\vr\vr_api_content.h">
+      <Filter>VR</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\Quake\vr\vr_api_core.h">
+      <Filter>VR</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\Quake\vr\vr_api_fs.h">
+      <Filter>VR</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\Quake\vr\vr_api_host.h">
+      <Filter>VR</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\Quake\vr\vr_api_phys.h">
+      <Filter>VR</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\Quake\vr\vr_api_progs.h">
+      <Filter>VR</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\Quake\vr\vr_api_proto.h">
+      <Filter>VR</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\Quake\vr\vr_api_render.h">
+      <Filter>VR</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\Quake\vr\vr_api_runtime.h">
+      <Filter>VR</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\Quake\vr\vr_api_types.h">
       <Filter>VR</Filter>
     </ClInclude>
     <ClCompile Include="..\..\Quake\vr\vr_arenacards.cpp">

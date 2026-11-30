@@ -754,7 +754,17 @@
       ..\..\Quake\vr\vr_ao.hpp;
       ..\..\Quake\vr\vr_ao_internal.hpp;
       ..\..\Quake\vr\vr_api.h;
+      ..\..\Quake\vr\vr_api_client.h;
+      ..\..\Quake\vr\vr_api_content.h;
+      ..\..\Quake\vr\vr_api_core.h;
+      ..\..\Quake\vr\vr_api_fs.h;
+      ..\..\Quake\vr\vr_api_host.h;
+      ..\..\Quake\vr\vr_api_phys.h;
+      ..\..\Quake\vr\vr_api_progs.h;
+      ..\..\Quake\vr\vr_api_proto.h;
       ..\..\Quake\vr\vr_api_render.h;
+      ..\..\Quake\vr\vr_api_runtime.h;
+      ..\..\Quake\vr\vr_api_types.h;
       ..\..\Quake\vr\vr_arenacards.hpp;
       ..\..\Quake\vr\vr_arenadirector.hpp;
       ..\..\Quake\vr\vr_arenawaves.hpp;
