@@ -147,6 +147,7 @@
 // release), so the press picks nothing up; instead .vrbits0 bits 15 (off hand) and 16 (main hand) tell it the hand
 // holds, both while it mantles (QVR_VRBITS0_*HAND_CLIMBING: no melee blows, no force grab). The client gets the holds as stats (STAT_QVR_CLIMB*).
 
+#include "vr_api_progs.h"
 #include "vr_climb.hpp"
 #include "q_types.h"
 #include "vr_avatar.hpp"
@@ -1741,6 +1742,7 @@ struct ClimbBody final : pmove::Body
     {
         VectorCopy(origin, ent->v.origin);
         VectorCopy(velocity, ent->v.velocity);
+        VR_FindRadius_MayMove(ent); // (findradiusmoving's movers)
         ent->v.flags = static_cast<float>(flags);
     }
     int contents(const float* p) override { return SV_PointContents(const_cast<float*>(p)); }
@@ -2062,7 +2064,6 @@ void debugHands(edict_t* ent, Climber& c, const VrMove* move, double time)
                             : atHolster                            ? "a holster wins"
                             : time < c.noGrabUntil                 ? "too soon"
                             : !c.hanging() && tooTired(ent) ? "too tired"
-                            : vr_climb.value == 0.f                ? "climbing off"
                                                                    : "free";
         char line[512];
         q_snprintf(line, sizeof(line),
@@ -2604,7 +2605,7 @@ struct TakeTry
 [[nodiscard]] climb::TakeRules takeRules(edict_t* ent, const Climber& c, double time)
 {
     climb::TakeRules r;
-    r.enabled = vr_climb.value != 0.f && static_cast<int>(ent->v.movetype) == MOVETYPE_WALK && ent->v.health > 0.f;
+    r.enabled = static_cast<int>(ent->v.movetype) == MOVETYPE_WALK && ent->v.health > 0.f; // (climbing always on)
     r.tired = tooTired(ent);
     for(int h = 0; h < 2; h++)
     {
@@ -2848,6 +2849,7 @@ void fallFlung(edict_t* ent, Climber& c, const VrMove* move, const bool* held, d
         }
     }
     setVec(ent->v.velocity, fling);
+    VR_FindRadius_MayMove(ent); // (findradiusmoving's movers)
     if(debug())
     {
         Con_Printf("climb: falls, flung at (%.0f %.0f %.0f)\n", fling.x, fling.y, fling.z);
@@ -3063,8 +3065,7 @@ static void climbPreThink(edict_t* ent)
     server::rebaseHands(ent);
     const VrMove* move = server::clientMove(ent);
     const bool tracked = move && (move->buttons & protocol::QVR_BUTTON_HANDSTRACKED);
-    const bool enabled = vr_climb.value != 0.f && tracked && static_cast<int>(ent->v.movetype) == MOVETYPE_WALK &&
-                         ent->v.health > 0.f;
+    const bool enabled = tracked && static_cast<int>(ent->v.movetype) == MOVETYPE_WALK && ent->v.health > 0.f;
 
     letGoIfForced(ent, c, enabled, knockedOff);
 
@@ -3707,7 +3708,7 @@ void triggeredMantle(edict_t* ent, Climber& c, const VrMove* move, bool enabled)
 // on top; startMantle, mantleStep: the same way up and over, its time and grunt). The ledge: its lip at most
 // vr_flat_mantle_reach units ahead of the box's front, its top at most vr_flat_mantle_height over the eyes and at least
 // vr_climb_min_height over the feet, facing him; the highest such (a stair of ledges: its top step in reach). Free
-// only (not holding on), vr_climb on, standing in no water.
+// only (not holding on), standing in no water.
 void flatMantle(edict_t* ent, Climber& c, const VrMove* move, double time)
 {
     const bool ground = (static_cast<int>(ent->v.flags) & FL_ONGROUND) != 0;
@@ -4214,6 +4215,7 @@ int flatLadderFrame(edict_t* ent, Climber& c, const VrMove& move, double time)
         transition(ent, c, Phase::Free, Why::Forced);
         const float push = za::clamp(vr_flat_ladder_push.value, 0.f, 600.f);
         setVec(ent->v.velocity, out * push + glm::vec3{0.f, 0.f, 0.5f * push});
+        VR_FindRadius_MayMove(ent); // (findradiusmoving's movers)
         if(debug())
         {
             Con_Printf("climb: flat ladder: pushes off at (%.1f %.1f %.1f)\n", ent->v.origin[0], ent->v.origin[1], ent->v.origin[2]);

@@ -5,6 +5,7 @@
 // most maxGunPieces each, and the one with the most put astride a gate has a copy with every one of them (finding 18).
 // Split from vr_box3d_diag.cpp's tests; the shared declarations are in vr_box3d_internal.hpp.
 
+#include "vr_api_progs.h"
 #include <glm/vec3.hpp>
 #include "q_defs.h"
 #include "common.h"
@@ -208,6 +209,7 @@ void portalSleepTestFrame()
             portalCheck(t.copiedAway == 0, va("and had no copy (%d steps with one)", t.copiedAway));
             // B slid into the large gate: QC's velocity (feedProp wakes it).
             store(glm::vec3{0.f, 300.f, 0.f}, EDICT_NUM(t.away)->v.velocity);
+            VR_FindRadius_MayMove(EDICT_NUM(t.away)); // (findradiusmoving's movers)
             t.phase = 2;
             t.frames = 0;
             return;

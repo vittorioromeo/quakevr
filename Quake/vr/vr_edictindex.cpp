@@ -115,6 +115,13 @@ constexpr int geometryFields[] = {
     static_cast<int>(offsetof(entvars_t, mins) / 4) + 1, static_cast<int>(offsetof(entvars_t, mins) / 4) + 2,
     static_cast<int>(offsetof(entvars_t, maxs) / 4), static_cast<int>(offsetof(entvars_t, maxs) / 4) + 1,
     static_cast<int>(offsetof(entvars_t, maxs) / 4) + 2, static_cast<int>(offsetof(entvars_t, solid) / 4)};
+// fieldwatch's value for .velocity (each component; questopt5-19): not indexed here, but a store lists the edict as a
+// possible mover for findradiusmoving (vr_findradius.cpp MayMove), as a store of .flags or a think field (watchPhys) does
+// if it is one. Its Recorded mask is 0.
+constexpr unsigned char watchVelocity = 0xC0;
+constexpr int velocityFields[] = {static_cast<int>(offsetof(entvars_t, velocity) / 4),
+    static_cast<int>(offsetof(entvars_t, velocity) / 4) + 1, static_cast<int>(offsetof(entvars_t, velocity) / 4) + 2};
+constexpr int flagsField = static_cast<int>(offsetof(entvars_t, flags) / 4);
 constexpr Mask allFields = 0xffffffffu; // an edict's pending mask: every watched field
 
 // A classname's text looked up without making a za::String of it (a transparent hash).
@@ -174,6 +181,7 @@ struct Recorded
 {
     int ofs;            // OP_ADDRESS's result: the field's byte offset from the edicts' start
     Mask mask;          // the watched field's bit in a pending mask
+    unsigned char watched; // its fieldwatch value
 };
 struct Watch
 {
@@ -186,6 +194,7 @@ struct Watch
     bool floatNonzero[maxFloats]{};       // [numFloats] indexed as "not 0" (bit 0; WatchedFloat::nonzero)
     bool floatText[maxFloats]{};          // [numFloats] a string field: its string_t not 0 (WatchedFloat::text)
     int nextthink2{-1};                   // .nextthink2's offset (-1: the progs have none)
+    unsigned char flagsWatch{0};          // .flags' fieldwatch value (0: not watched)
     za::I64 queries{0}, rebuilds{0}, touches{0};
     za::I64 physFrames{0}, physVisits{0}, physWalked{0}; // SV_Physics's loops through physActive, edicts visited, walks
     za::I64 timedSleeps{0}, timedWakes{0};                // ... its timed sleeps begun and ended by their time
@@ -195,7 +204,7 @@ Watch watch;
 // The pending mask VR_EdictIndex_Address records for a field's fieldwatch value (0: findradius's geometry).
 [[nodiscard]] Mask maskOfWatched(int watched)
 {
-    if(watched == watchGeometry)
+    if(watched == watchGeometry || watched == watchVelocity)
     {
         return 0;
     }
@@ -440,9 +449,19 @@ void markPending(int e, Mask mask)
 }
 
 // A recorded store done (or its call over): the index reads the edict again, or (mask 0, watchGeometry) findradius
-// tests it by itself until it is linked again.
-void markStored(int e, Mask mask)
+// tests it by itself until it is linked again; a store of .velocity, .flags or a think field lists it for
+// findradiusmoving (watchVelocity: always; the others if it is a mover).
+void markStored(int e, Mask mask, unsigned char watched)
 {
+    if(watched == watchVelocity)
+    {
+        findradius::moverStored(e, true);
+        return;
+    }
+    if(watched == watchPhys || (watched == watch.flagsWatch && watched != 0))
+    {
+        findradius::moverStored(e, false);
+    }
     if(mask == 0)
     {
         findradius::markDirty(e);
@@ -462,6 +481,10 @@ void VR_EdictIndex_ProgsLoaded()
     for(const int f : geometryFields)
     {
         watch.fieldwatch[f] = watchGeometry;
+    }
+    for(const int f : velocityFields)
+    {
+        watch.fieldwatch[f] = watchVelocity;
     }
     watch.fieldwatch[offsetof(entvars_t, movetype) / 4] = watchPhys;
     watch.fieldwatch[offsetof(entvars_t, nextthink) / 4] = watchPhys;
@@ -504,6 +527,7 @@ void VR_EdictIndex_ProgsLoaded()
         n++;
     }
     watch.numFloats = n;
+    watch.flagsWatch = watch.fieldwatch[flagsField] >= 2 && watch.fieldwatch[flagsField] < 2 + n ? watch.fieldwatch[flagsField] : 0;
     qcvm->fieldwatch = watch.fieldwatch.data();
     qcvm->fieldwatch_n = static_cast<int>(watch.fieldwatch.size());
     qcvm->watchpending = 0;
@@ -554,7 +578,7 @@ extern "C" void VR_EdictIndex_StringSlot(int slot, int stable)
 
 extern "C" void VR_EdictIndex_Address(int ofs, int watched)
 {
-    watch.recorded.pushBack(Recorded{ofs, maskOfWatched(watched)});
+    watch.recorded.pushBack(Recorded{ofs, maskOfWatched(watched), static_cast<unsigned char>(watched)});
     sv.qcvm.watchpending = static_cast<int>(watch.recorded.size());
 }
 
@@ -564,7 +588,7 @@ extern "C" void VR_EdictIndex_Stored(int ofs)
     {
         if(watch.recorded[i].ofs == ofs)
         {
-            markStored(edictOfOffset(ofs), watch.recorded[i].mask);
+            markStored(edictOfOffset(ofs), watch.recorded[i].mask, watch.recorded[i].watched);
             watch.recorded.erase(watch.recorded.begin() + static_cast<za::PtrDiffT>(i));
             break;
         }
@@ -576,7 +600,7 @@ extern "C" void VR_EdictIndex_TopLevelDone()
 {
     for(const Recorded& r : watch.recorded)
     {
-        markStored(edictOfOffset(r.ofs), r.mask);
+        markStored(edictOfOffset(r.ofs), r.mask, r.watched);
     }
     watch.recorded.clear();
     sv.qcvm.watchpending = 0;
@@ -1155,7 +1179,8 @@ void fieldStored(edict_t* ed, int field)
         return;
     }
     const unsigned char watched = watch.fieldwatch[field];
-    if(!edictIndex.valid && watched != watchGeometry)
+    if(!edictIndex.valid && watched != watchGeometry && watched != watchVelocity && watched != watchPhys &&
+       watched != watch.flagsWatch)
     {
         return; // (not built: it will be read whole)
     }
@@ -1166,7 +1191,7 @@ void fieldStored(edict_t* ed, int field)
         return;
     }
     // (the mask VR_EdictIndex_Address records for that field's STOREP)
-    markStored(static_cast<int>((p - base) / sv.qcvm.edict_size), maskOfWatched(watched));
+    markStored(static_cast<int>((p - base) / sv.qcvm.edict_size), maskOfWatched(watched), watched);
 }
 
 } // namespace qvr::edictindex

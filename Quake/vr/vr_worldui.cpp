@@ -1599,7 +1599,9 @@ void testFrame()
 // vr_worldui_panels_test (vrtutorial; brief worldui3, phase 2): a wall hides a panel (no pointing, no drawing through
 // it), a panel is drawn again only on a change (none while nothing changes; a setting; the pointer moving on it), the
 // clipped Locomotion panel scrolls (the wheel), a click on a choice row opens its drop-down on the panel and a second
-// click picks, the pointer's ticks (rows crossed, a held slider's steps), two hands on two panels at once (the mocks).
+// click picks, the pointer's ticks (rows crossed, a held slider's steps), two hands on two panels at once (the mocks);
+// then (tutpanels) the pool's, the firing range's and the darkness lesson's panels: each found, drawn fitted, its rows
+// this mode's alone (the mock down its face), a screenshot of each for review.
 // Ends "worldui_panels_test: N passed, M failed" (a step waits at most 300 frames: FAIL "timed out").
 struct PanelsTest
 {
@@ -1620,9 +1622,49 @@ struct PanelsTest
     za::String was2;
     int turning{-1}, moving{-1};
     glm::vec3 target{0.f};
+    // (tutpanels) the pool's, the firing range's and the darkness lesson's panels: which is being read, its panel, what
+    // its rows showed
+    int tutAt{0};
+    int tutPanel{-1};
+    bool tutSawWant{false};
+    int tutRows{0};
+    int tutWrong{0};
+    za::String tutWrongName;
     testkit::Tally tally;
 };
 PanelsTest pt; // seat-shared, as st
+
+// vrtutorial's bespoke panels besides the settings room's (tutpanels, his VR notes 2026-11-30): each page's title, a row a
+// headset must show on it and one a flat screen must.
+struct TutPanelCheck
+{
+    const char* title;
+    const char* vrWant;
+    const char* flatWant;
+};
+constexpr TutPanelCheck tutPanelChecks[]{
+    {"Swimming Style", "vr_swim", "vr_air_supply"},
+    {"Weapon Settings", "vr_holster_mode", "vr_flat_reload"},
+    {"Flashlight and Darkness", "vr_flashlight_side", "vr_flat_key_flashlight"},
+};
+constexpr int tutPanelCount = static_cast<int>(sizeof(tutPanelChecks) / sizeof(tutPanelChecks[0]));
+// Their one mode's rows (vrOnly / flatOnly, byMode's halves): never shown in the other mode.
+constexpr const char* tutVrRows[]{"vr_swim", "vr_swim_stick_speed", "vr_water_jump", "vr_holster_mode", "vr_reload_mode",
+    "vr_2h_mode", "vr_weapon_grip_mode", "vr_magholster", "vr_crosshair", "vr_flashlight_side"};
+constexpr const char* tutFlatRows[]{"vr_flat_reload", "vr_flat_autoreload", "vr_flat_aim_mode", "vr_menu_flat_crosshair",
+    "vr_flat_key_flashlight"};
+
+[[nodiscard]] bool namedIn(const char* name, const char* const* names, int count)
+{
+    for(int i = 0; i < count; i++)
+    {
+        if(!ZA_STRCMP(name, names[i]))
+        {
+            return true;
+        }
+    }
+    return false;
+}
 
 int totalRedraws()
 {
@@ -2067,7 +2109,8 @@ void panelsTestFrame()
             st.mock[HAND_MAIN].on = st.mock[HAND_OFF].on = false;
             if(vrActive())
             {
-                panelsTestEnd();
+                t.step = 18; // (the other panels)
+                t.frames = 0;
                 return;
             }
             {
@@ -2089,9 +2132,139 @@ void panelsTestFrame()
                 return; // (a second there: a tip's fade in)
             }
             Cbuf_AddText("screenshot\n");
-            panelsTestEnd();
+            next();
             return;
         }
+        case 18:
+        {
+            // vrtutorial's other panels (tutpanels: the pool's, the firing range's, the darkness lesson's): each found.
+            int found = 0;
+            for(const TutPanelCheck& c : tutPanelChecks)
+            {
+                for(const Panel& p : st.panels)
+                {
+                    found += p.page >= 0 && !ZA_STRCMP(menu::pageTitle(p.page), c.title) ? 1 : 0;
+                }
+            }
+            t.tally.check(found == tutPanelCount, name, va("the pool's, the range's and the darkness lesson's panels read (%d of %d)",
+                                                         found, tutPanelCount));
+            t.tutAt = 0;
+            next();
+            return;
+        }
+        case 19:
+        {
+            // In front of the next one (64 units), as the settings wall's.
+            if(t.tutAt >= tutPanelCount)
+            {
+                panelsTestEnd();
+                return;
+            }
+            t.tutPanel = -1;
+            for(int i = 0; i < static_cast<int>(st.panels.size()); i++)
+            {
+                const Panel& p = st.panels[i];
+                t.tutPanel = p.page >= 0 && !ZA_STRCMP(menu::pageTitle(p.page), tutPanelChecks[t.tutAt].title) ? i : t.tutPanel;
+            }
+            if(t.tutPanel < 0)
+            {
+                t.tally.check(false, name, va("the %s panel", tutPanelChecks[t.tutAt].title));
+                t.tutAt++;
+                t.frames = 0;
+                return;
+            }
+            const Panel& p = st.panels[t.tutPanel];
+            t.target = p.origin + p.normal * 64.f;
+            Cbuf_AddText(va("setpos %g %g %g 0 %g 0\n", t.target.x, t.target.y, t.target.z - 22.f,
+                glm::degrees(za::atan2(-p.normal.y, -p.normal.x))));
+            t.tutSawWant = false;
+            t.tutRows = 0;
+            t.tutWrong = 0;
+            t.tutWrongName = za::String{};
+            next();
+            return;
+        }
+        case 20:
+        {
+            const glm::vec3 eye{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
+            if(!vrActive())
+            {
+                aimViewAt(t.tutPanel, 0.5f, 0.5f);
+            }
+            if(t.frames < 6 || glm::distance(eye, t.target) > 30.f)
+            {
+                return;
+            }
+            const Panel& p = st.panels[t.tutPanel];
+            t.tally.check(p.drawn && p.fit, name, va("the %s panel drawn, fitted to its rows (%.0f x %.0f units)",
+                                                    tutPanelChecks[t.tutAt].title, p.halfW * 2.f, p.halfH * 2.f));
+            t.v = 0.02f;
+            mock = {true, t.tutPanel, {0.5f, t.v}};
+            next();
+            return;
+        }
+        case 21:
+        {
+            // The mock down its face: each row's setting, this mode's alone.
+            if(!vrActive())
+            {
+                aimViewAt(t.tutPanel, 0.5f, 0.5f);
+            }
+            if(t.frames < 2)
+            {
+                return;
+            }
+            const TutPanelCheck& c = tutPanelChecks[t.tutAt];
+            cvar_t* setting = nullptr;
+            if(pm().hit.valid && pm().hit.panel == t.tutPanel)
+            {
+                (void)menu::worldRow(t.tutPanel, setting);
+            }
+            if(setting)
+            {
+                t.tutRows++;
+                t.tutSawWant = t.tutSawWant || !ZA_STRCMP(setting->name, vrActive() ? c.vrWant : c.flatWant);
+                const bool wrong = vrActive() ? namedIn(setting->name, tutFlatRows, static_cast<int>(sizeof(tutFlatRows) / sizeof(tutFlatRows[0])))
+                                              : namedIn(setting->name, tutVrRows, static_cast<int>(sizeof(tutVrRows) / sizeof(tutVrRows[0])));
+                if(wrong)
+                {
+                    t.tutWrong++;
+                    t.tutWrongName = za::String{setting->name};
+                }
+            }
+            t.v += 0.04f;
+            mock.face.y = t.v;
+            t.frames = 0;
+            if(t.v < 0.99f)
+            {
+                return;
+            }
+            t.tally.check(t.tutSawWant && t.tutWrong == 0, name,
+                va("the %s panel's rows: %s's %s shown, %d of the other mode's (%s) over %d samples", c.title,
+                    vrActive() ? "a headset" : "a flat screen", vrActive() ? c.vrWant : c.flatWant, t.tutWrong,
+                    t.tutWrong ? t.tutWrongName.cStr() : "none", t.tutRows));
+            mock.on = false;
+            next();
+            return;
+        }
+        case 22:
+            // (His review: the panel from in front, flat and in the mock headset.)
+            if(!vrActive())
+            {
+                aimViewAt(t.tutPanel, 0.5f, 0.5f);
+            }
+            if(t.frames == 3)
+            {
+                Cbuf_AddText("screenshot\n");
+            }
+            if(t.frames < 6)
+            {
+                return;
+            }
+            t.tutAt++;
+            t.step = 19;
+            t.frames = 0;
+            return;
         default: panelsTestEnd(); return;
     }
 }

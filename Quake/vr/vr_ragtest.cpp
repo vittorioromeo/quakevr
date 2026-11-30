@@ -6,6 +6,7 @@
 // `force`) and its Began (what of ragactive::State says it is under way). The menu row, the console name and the headless
 // test (Misc/quakevr/ragdoll/ragtest_test.sh, which reads this table) follow.
 
+#include "vr_api_progs.h"
 #include "vr_ragtest.hpp"
 #include "q_types.h"
 #include "cvar_type.h"
@@ -589,6 +590,7 @@ bool toppleOver(edict_t* t, Run&)
     t->v.velocity[0] = -za::cos(yaw) * 70.f;
     t->v.velocity[1] = -za::sin(yaw) * 70.f;
     t->v.velocity[2] = 30.f;
+    VR_FindRadius_MayMove(t); // (findradiusmoving's movers)
     const cvars::Override push{vr_knockdown_push, 1.f};
     return callQc("VR_Knockdown_Start", Parm::Entity, t);
 }

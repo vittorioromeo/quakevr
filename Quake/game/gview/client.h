@@ -163,9 +163,7 @@ struct qgv_client
 	float cvarh_teamplay; // 1452
 	int _1453[1];
 	float cvarh_timelimit; // 1454
-	int _1455[612];
-	float cvarh_vr_climb; // 2067
-	int _2068[690];
+	int _1455[1303];
 	float cvarh_vr_headbutt; // 2758
 	float cvarh_vr_headbutt_damage; // 2759
 	float cvarh_vr_headbutt_speed; // 2760
