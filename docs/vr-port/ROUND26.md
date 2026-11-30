@@ -12201,6 +12201,22 @@ His words (2026-12-01): "The type-safety seems worth it. Can we keep the type-sa
   rebuild 63.7 -> 45.7 CPU-s.
 - Tests: 5 game_idiom_hash scenes identical to origin/next 95eb071a4; saveload 30/0; syntax_check 716/716 game files.
 
+## Rig Studio: the Pole Weapon (Spear) class gives the spear (branch agent/rigspear, 2026-12-01)
+
+- His words (words_1201m item 1): "Selecting "Pole Weapon (Spear)" in the rig studio dropdown for any humanoid says "holds no
+  Pole Weapon (Spear) weapon", but that's incorrect -- I can manually select the spear myself from the subject menu."
+- Cause: the Class picker's weapon table (vr_rigstudio_qol.cpp classWeapons, used by weaponsFor: the Class picker, the
+  console's `vr_rigstudio_qol class`, the [ ] steps, Jump to, the Compare grid and the scan) had no row for the Pole
+  class (added by agspearpose after the table), so every kind said it held none.
+- Fix: weaponsFor classes each weapon as QC's VR_AGK_Class does (classOfCode: a melee weapon is Pole when its model's slot
+  is a pole weapon, twohand::poleWeapon; Saw the chainsaw; Melee2/Melee by the Weapon Holds' hands; a gun its Pose
+  Category): each class's preferred list first (Pole: the spear, code 106), then any catalogue weapon the kind holds in
+  that class, so no class entry misses a weapon the kind holds. The model comes from toolgun::armed::weaponModel (new:
+  QC VR_AM_UiGhost's prop for the code, asked lazily once per catalogue).
+- Test: `vr_rigstudio_test_classes [kind]` (Debug > Tests > Rig Studio: Class Picker Test; studio open, flat screen):
+  each of the 6 kinds x 13 class entries equips and QC poses the subject in that class, or the kind holds no weapon of it
+  (said). 78/0: Pole Weapon (Spear) gives the spear for all 6 kinds. vr_rigstudio_test_qol 27/0,
+  vr_toolgun_armed_pair_test 7/0. Scene rigstudio_spear.
 ## xhairstatic: static visor crosshair, hidden under a panel cursor (agent/xhairstatic)
 
 His words 2026-12-01 (flatscreen session feedback, item 3): "Can you add an option for the visor crosshair to always stay static? It would
