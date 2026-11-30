@@ -2293,11 +2293,14 @@
       <QvrListed>true</QvrListed>
     </ClInclude>
   </ItemGroup>
-  <!-- Unity groups for the game code (opt-in: /p:QvrGameUnity=N; docs/vr-port/BUILD_SPEED.md, "Unity groups for the game
-       code"): Misc/quakevr/game_unity.py joins the Quake/game files N at a time, in path order, into
+  <!-- Unity groups for the game code (on, 8 files a group; /p:QvrGameUnity=N another size, 0: one file a compile as before;
+       docs/vr-port/BUILD_SPEED.md, "buildprof2"; not for the IDE's single-file compile): Misc/quakevr/game_unity.py joins the Quake/game files N at a time, in path order, into
        $(IntDir)gameunity\gu_<a member>.cpp (each member with its file-local namespaces renamed), and here the members
        leave ClCompile and the group files take their place, with a member's metadata (the Game items' options above).
        Fewer, larger compiles for a full build; an edit compiles the edited file's whole group. -->
+  <PropertyGroup>
+    <QvrGameUnity Condition="'$(QvrGameUnity)'==''">8</QvrGameUnity>
+  </PropertyGroup>
   <Target Name="QvrGameUnity" BeforeTargets="ComputeCLOutputs;ClCompile" DependsOnTargets="QvrItemsCheck"
           Condition="'$(QvrGameUnity)'!='' and '$(QvrGameUnity)'!='0' and '@(SelectedFiles)'==''">
     <PropertyGroup>
@@ -2323,13 +2326,13 @@
       <ClCompile Include="@(_QvrGURep->'$(_QvrGUDir)gu_%(Filename).cpp')" />
     </ItemGroup>
   </Target>
-  <!-- One compile batch (opt-in: /p:QvrOneBatch=1; BUILD_SPEED.md, "Interleave"): the ClangCL toolset runs one
+  <!-- One compile batch (on; /p:QvrOneBatch=0: two batches as before; BUILD_SPEED.md, "buildprof2"): the ClangCL toolset runs one
        MultiToolTask per PrecompiledHeader value, so the files without the precompiled header (the game code) started
        only after the last engine file had ended. Here a PCH user's /Yu and /Fp go into its options instead, so all files
        share one batch, the game files first (the longest compiles start while the engine's short ones fill the other
        slots). The .pch itself is still made first (the toolset compiles the Create item before the batch). -->
   <Target Name="QvrOneBatch" AfterTargets="FixupCLCompileOptions" BeforeTargets="ClCompile" DependsOnTargets="QvrGameUnity"
-          Condition="'$(QvrOneBatch)'=='1'">
+          Condition="'$(QvrOneBatch)'!='0'">
     <ItemGroup>
       <ClCompile Condition="'%(ClCompile.PrecompiledHeader)'=='Use'">
         <AdditionalOptions>%(ClCompile.AdditionalOptions) /Yu"%(ClCompile.PrecompiledHeaderFile)" /Fp"%(ClCompile.PrecompiledHeaderOutputFile)"</AdditionalOptions>
