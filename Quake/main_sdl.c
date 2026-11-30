@@ -202,12 +202,12 @@ int main(int argc, char *argv[])
 		const qboolean testbg = getenv ("QVR_TEST_BACKGROUND") != NULL;
 		const qboolean unfocused = VR_DebugWindowUnfocused () || (!testbg && !VID_HasMouseOrInputFocus ());
 		// QVR: profiling builds: the loop's waits outside the host frame as zones (perf 2026-11-09: hitches between frames)
-		if ((unfocused || (cl.paused && !testbg)) && !VR_IsActive ())
+		if ((unfocused || (cl.paused && !testbg)) && !VR_HeadsetUp ())
 		{
 			VR_TRACY_DETAIL (1, "frame: unfocused sleep", SDL_Delay(16));
 		}
 		/* If we're minimised, sleep a bit more */
-		if (VID_IsMinimized() && !VR_IsActive () && !getenv ("QVR_TEST_BACKGROUND")) // QVR: a test run's hidden window draws too
+		if (VID_IsMinimized() && !VR_HeadsetUp () && !getenv ("QVR_TEST_BACKGROUND")) // QVR: a test run's hidden window draws too
 		{
 			scr_skipupdate = 1;
 			VR_TRACY_DETAIL (1, "frame: minimized sleep", SDL_Delay(32));
