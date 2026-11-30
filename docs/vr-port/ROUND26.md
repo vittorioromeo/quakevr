@@ -12403,6 +12403,39 @@ the heel a bit inwards. Also add damage/push/stamina multipliers for jumping kic
   stamina 7.20/6.00 (1.2x). `shots`: side and first-person frames (Misc/quakevr/flat_kick_strip.py makes the strip).
   vr_flat_kick_test 14/0, vr_flat_kick_hit_test 17/0. Scene `flatkick_jump`.
 
+## Lifts: monsters step off at the bottom; Dwell start's elevator has no invisible wall (branch agent/lifts, 2026-12-01)
+
+His VR notes. e1m1_2026-11-30_17-11-03: "they will get on the lift, they will try to go down, the lift will go down,
+but they will not abandon the lift, and the lift will go immediately back up". start_2026-11-30_17-30-24: "an
+invisible wall that prevents me from exiting the lift in the dwell start map once it reaches the bottom by just going
+forward. Could be possibly related to the whole plugging system".
+
+- **Lifts (all func_plats, plats.cpp + vr_nav.cpp).** Cause: a monster on a plat's trigger at its bottom sent it up at
+  once (vr_nav_plat_monsters), the frame it arrived, with the rider still on it. Now a monster's touch sends a resting
+  plat up only when its path means to ride it from there (`qvr::nav::wantsRide`: its lift link under way or waited for,
+  the lift at its boarding stop, not stepping off), and only once the plat has rested `vr_nav_lift_rest` (2 s; Tunables
+  "Navmesh: Lift Rest Below"; 0: at once) since it came down (`plat_hit_bottom` stamps the plat's unused
+  attack_finished); VR_NAV_CallLift (a monster at the top calling it) waits for the rest too. Players unchanged. A
+  monster that rode down and stays on the lift fighting no longer goes back up with it. Boarding (`followLink` phase 0)
+  now needs the monster standing on the lift and within 16 units of its middle: on e1m3's lift a knight stopped on the
+  floor's lip over the lift's edge, stayed up as it went down and gave the ride up.
+- **Dwell start (vr_hull.cpp, vr_hull_internal.hpp, vr_hull_holes.cpp).** Not a plug or clip: the hole blockers
+  (vr_hull_holes). Dwell's opening elevator is a func_door (angle -2, distance 824); its blockers with the walls at its
+  top (the gap between its front and the wall, y -2336..-2312) were compiled into its own trees, as a door's are, so
+  they rode 824 units down with it and stood across the way out at the bottom (the narrow box stopped at y -2344).
+  Now a brush model's blockers with another solid (the last crossHoles of its holes) stay out of its trees
+  (`treeHoles`) and are met as boxes by `clipBSP` (`gatedClip`) only while the model stands where they were found
+  (origin within half a unit of 0); a box overlapping one is let out. Doors that open sideways or sink (DM1's bars)
+  behave as before when shut; opened, their blockers are gone instead of travelling with them. Hull build version 8.
+- **Tests.** Scenes `nav_lift_off` (e1m1: the knight from the top to where he stood for the note, 30 s; fails with
+  `vr_nav_lift_rest 0`), `nav_lift_off_e1m2`, `nav_lift_off_e1m3` (map monsters off: `cvar nomonsters 1`), all 1/0;
+  `nav_lift` 1/0, `nav_lift_down` 1/0 (player moved 137 units from the lift: beside it, the knight fought from the
+  lift and its ride counted only when the lift took it back up). `vr_hull_holes_test` on Dwell's start:
+  `brushholes_dwell` 5/0 (elevator at its bottom, doors open: walked off at x -24, 0, 24; back at its top the blockers
+  hold); `brushholes_dm1` 3/0; `brushholes` (vrbrushholes) 29/0; tunables_test 13/0. Scene `dwell_lift_exit` (the map;
+  ride down and walk off: in a run, +forward after the ride reached y -1656).
+- Open: the knight in nav_lift/nav_lift_down still steps onto the lift and off it again at the top before it rises
+  (1.5 s, "on the lift" then "boarding"): pre-existing, not looked into.
 ## mantle: a flush body mantles on a straight pull; a hand near a prop's top edge climbs it (branch agent/mantle, 2026-11-30)
 
 His words (VR session 2026-11-30): e1m1_2026-11-30_17-07-52 "If I am standing flush against them in VR, I think there
@@ -12609,3 +12642,68 @@ His note vrtesthall_2026-11-30_17-28-10: "The console positioning in the VR cons
 - Height: new archived cvar con_height_vr (default 1: the whole zone); Con_HeightFraction and the bottom-edge drag use it in the headset, con_height on the flat screen; Reset in the console's bar resets both.
 - Test: vr_console_zone_test (Debug > Tests, scene vrconsole) opens the console, waits for it to settle, checks its rectangle lies inside the zone, spans its width and (full height) its height, text at least 45% of the menus' size: 7/0. On the mock (960x540 canvas) the zone is 270 x 540 at (345,0) and the console 345.2,-0.2 .. 615.2,539.8: 40 columns. con_view test 31/0 (its height checks use the headset's cvar now), vr_keyboard_test 54/0 (its Time-button step waits for the console to slide to the zone's full height).
 - Screenshots: scratch/vrcon_before.png (console over the top half, full width), scratch/vrcon_after.png (in the central column, full height). Decision: the zone is narrow (40 columns at the menu's text size); the Font buttons still shrink the text (conwidth minimum 320).
+## vrsmall: four small VR tweaks (agent/vrsmall)
+His words (2026-11-30 VR session): keyboard "by default let's make it like half the size, otherwise it's way too big" (vrstart 16:38/16:39);
+toolgun "I just had to close the toolgun menu to make it work. So maybe leave it as it is or make it more obvious that the menu has to
+be closed" (vrstart 17:00); nail pistol ammo switch "horizontal position is good but vertically needs to go a little bit up so it
+stands clear of the trigger and the trigger guard" (vrtesthall 17:41); headbutt "should always make a swish sound whether it hits a
+target or not" (vrtutorial 16:45).
+- Keyboard: `vr_keyboard_size` default 0.8 -> 0.4 (still resizable by the drag; the clamps allow it).
+- Toolgun: the hint, not placement with the menu open (key_dest is the menu's then; the trigger path is gated on it everywhere): the
+  gun's screen reads "CLOSE MENU TO PLACE" while the panel is open with the Spawn tool and a tile chosen. Checked in
+  vr_toolgun_tworope_test (17/0).
+- Nail pistol button: weapons.txt slot 36 `wpnbtn_av` z 2.3 -> 2.9 (x, y same); the press zone follows the anchor. Chosen by
+  arithmetic, not by eye (0.6 unit ~ 1.1 cm; the bore is at z 3.76): he may want to nudge it.
+- Headbutt: knight/sword1.wav (the flat shove's swish) plays when the lunge begins (PlayerVRMeleeHeadbutt), hit or miss. Test aid:
+  `vr_debug_headvel` (Debug > Headbutt Lunge) forces the head's velocity forward; `Misc/quakevr/vrsmall_test.sh` checks all four.
+## tutmap: vrtutorial polish: the curved hall's walls, door frames, the pool room, the keycard crate and signs, the settings room's right wall, a bayonet table (branch agent/tutmap, 2026-11-30)
+
+His words (VR session 2026-11-30, notes vrtutorial_16-42-31, 16-48-02, 16-47-36, 16-49-00, 16-49-33, 16-44-22, 16-53-40):
+"misaligned textures and visible texture seams in the first hallway in the tutorial map, the curved one ... some textures
+repeat a bit too early or are out of place ... one of the first impressions"; "Pretty much every ... door frame or entryway
+frame in the tutorial has misaligned rivets or rivets that are repeated multiple times ... consistently placed in a single
+row with the right width"; "The room ... when you get out of the water on the other side is very, very big for no reason
+... the same margin that is on the sides of the pool, even on the back side"; "remove the other crates and only keep the
+one that contains the keycard ... a normal crate and not a big one ... maybe 70% of the normal HP"; "one of those keycard
+icons textures next to the door ... either side"; "get rid of the temporary panel ... on the right side of the tutorial
+room ... keep the right side of the room empty"; "another table on the left hand side that explains bayonets ... a
+shotgun, a nailgun, two normal bayonets, two daggers, and explain how to attach them and detach them".
+
+- **The bending hall** (`vrtutorial_gen.py` build_bend): each side's wall is one texture run from the hall's start
+  through the straights and both curves (left: the first curve's inner wall, the second's outer; right: the reverse):
+  `Air.runs` (a straight wall's piece of a run) and `arc_hall(run=...)`, both through `run_spec`; the run (794 units) is
+  stretched 3% to six whole panels, so no half panel at a join. Before, each straight (64 long) and each curve started
+  its own panel (a cut panel and a jump at every join). The curves have 16 segments (`ARC_SEGS`, was 8: the panels bend
+  smoothly), the curves' floor and ceiling take the straights' texture origin (they were 16 off), and the hall's empty
+  upper band (a hall as high as its rail) makes no zero-height brushes now.
+- **Door frames** (`door_frame`, `frame_tex`, every framed doorway): jambs 16 wide from the floor up to the header's top,
+  the header between them (as wide as the opening: its riveted strip exactly once across a 128 doorway; another width
+  stretched to whole rivet spacings). Fronts: one row of rivets (tech04_3 down a jamb, tech04_1 along the header). Every
+  other face (the reveal round the opening, the ends, the top) is the plain strip (tech04_2) laid along the face: the
+  opening shows one row, the doorway's own. Before: the frame's 8-deep sides showed half strips (half rivets) beside the
+  doorway's full one (three rows), the header's 160 ran a 128 strip (a seam) and its underside had the strip crosswise.
+- **Room 4b** (pool B's room): x0 3568 -> 3952 (384 square: its back wall 112 behind the pool, as its north side; the
+  sides are 80; 3984 for 80 would cut the 128 panels), lamps 2 x 2.
+- **Room 6**: only the keycard crate, now the small one (`vr_crate` without LARGE), with `vr_hpscale` 0.7
+  (`R6_CRATE_HP`): `VR_Crate_FullHealth` multiplies a crate's health by a mapper's `vr_hpscale` (>0; the monsters' Monster
+  Health field, free on crates; quakevr.fgd regenerated): 52.5 with the default 75. The keycard door has id's blue keycard
+  sign (key01_1, 32 square in a metal frame: `key_panel`) either side, 40 beyond its frame, at eye height.
+- **Settings room**: the south wall's clipped Locomotion panel is gone (the two on the north wall stay). The world UI
+  tests used it as panel 0: `vr_worldui.cpp testPanel()` puts the same panel back there for the test (vrtutorial only,
+  unless panel 0 is a Locomotion panel already, as in an older bsp); vr_worldui_test, _panels_test and _head_test call it.
+  Scenario tutorial_worldui faces the north wall now.
+- **Lesson 12** (room12b): a second table on the east wall (the left coming in), south of the exit door: a shotgun, a
+  nailgun, two bayonets (`vr_bayonet`), two daggers, and a BAYONETS board (VR: hold it to the gun's front, pointing its
+  way; daggers on the shotguns; stab, it sticks, the gun still fires; off: grip with the free hand and B/Y. Flat: the
+  Attach key `vr_flat_key_attach`, the punch key to stab). All in `late()` (the playthrough's edict numbers kept). No
+  restock (vr_bayonet isn't a func_vr_restock content; nothing here is used up).
+- Map recompiled (final preset, hole check 0). Scenarios: tutorial_bendhall, tutorial_doorframe, tutorial_poolroom,
+  tutorial_keycrate, tutorial_bayonets (new), tutorial_worldui (updated). MAPPING.md's lesson table updated.
+- **Tests**: vr_worldui_test flat 21/0, VR 10/0; vr_worldui_head_test 4/0 both; vr_worldui_panels_test 19/1 both
+  ("a held slider dragged (cl_forwardspeed 200 -> 200): 0 ticks"): the same 19/1 with the old bsp (its own panel), so not
+  this change. vrtutorial_playtest (--god) from swim: swim_passage, swim, fall, fall_h, heal_h, heal PASS; key FAIL ("no
+  item_key1": the mock's punches don't break it) and the same on the old bsp; from the start, ledge (room 3, untouched)
+  FAILs: both on origin/next. vr_pickup_test 13 (the keycard tip) 6/2 on both bsps. The keycard crate checked by edict:
+  progs/vr_crate1.mdl, health 52.5, max 52.5.
+- Review screenshots (flat): qvr-kit/scratch/fb1127n/tutmap_review_flat.png (the hall twice, a door frame from room 2a
+  and in its doorway, room 4b, the keycard door and signs, the bare south wall, the bayonet table).
