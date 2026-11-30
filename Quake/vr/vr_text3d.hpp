@@ -101,6 +101,13 @@ void queueOverlayShape(const glm::vec3& a, const glm::vec3& b, const glm::vec3& 
 void queueOverlayScreen(za::StringView text, const glm::vec3& pos, const glm::vec3& right, const glm::vec3& up,
     float charSize, float alpha, const glm::vec3& eye, const glm::vec3* lineTo = nullptr, float widthPerUnit = 0.f);
 
+// A menu panel in the world (vr_worldui.cpp) for this frame: `image` (a texture, `pixels` across and down) as a map
+// board's face (vr_worldtext_crt: through the CRT shader, its brightness in vr_worldtext_hue's phosphor), centred on
+// `pos` in the plane of `right` and `up` (unit axes; it faces along right x up), `halfSize` units each side, its bezel
+// and glow sized as a board's whose characters are `frame` units. Depth tested in the scene, as the boards are.
+void queueImageBoard(unsigned image, const glm::ivec2& pixels, const glm::vec3& pos, const glm::vec3& right,
+    const glm::vec3& up, const glm::vec2& halfSize, float frame);
+
 // Once per frame, after the eyes (and the flat view) are drawn.
 void clear();
 

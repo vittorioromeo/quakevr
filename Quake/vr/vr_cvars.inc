@@ -4536,6 +4536,9 @@ QVR_CVAR(vr_weapon_world_attach_max, "48", CVAR_ARCHIVE)
 QVR_CVAR(vr_weapon_morph_time, "0.4", CVAR_ARCHIVE)    // switching a gun's ammo (the button) morphs it into its other model over this many seconds (0 at once)
 QVR_CVAR(vr_worldtext_crt, "1", CVAR_ARCHIVE)          // map text boards (world texts) are CRT screens with glowing text, as the wrist gadget's: strength (0 plain text, up to 2)
 QVR_CVAR(vr_worldtext_hue, "110", CVAR_ARCHIVE)         // their phosphor's hue (degrees; 40 amber, 128 green, 200 blue)
+QVR_CVAR(vr_worldui, "1", CVAR_ARCHIVE)                 // the maps' menu panels (func_vr_worldui: a VR page on a wall, used in the game by the laser or the screen's middle): 0 hidden
+QVR_CVAR(vr_worldui_reach, "128", CVAR_ARCHIVE)         // ... how near (units) the pointer must be to use one (the laser's, or the view's middle on a flat screen)
+QVR_CVAR(vr_worldui_draw_distance, "1024", CVAR_ARCHIVE) // ... drawn afresh within this distance (units); further, its last image
 QVR_CVAR(vr_disablehaptics, "0", CVAR_ARCHIVE)
 QVR_CVAR(vr_haptics_strength, "1", CVAR_ARCHIVE)        // every vibration's strength, times this (0: none; VR Settings' Vibration Strength; vr_backend_openxr.cpp haptic)
 // All fingers and base
