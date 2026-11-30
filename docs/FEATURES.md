@@ -387,7 +387,7 @@ Most of these have switches on the *Graphics* pages, and the *Preset* there sets
 
 ## Sound
 
-- **Spatial sound** with Valve's Steam Audio (the *Sound* page; *Spatial Sound* on VR Settings): sounds around your head (HRTF), muffled behind
+- **Spatial sound** with Valve's Steam Audio (the *Sound* page; *Spatial Audio* on VR Settings): sounds around your head (HRTF), muffled behind
   walls (occlusion), the room's reverb, air absorption over distance, your weapons heard from your hands, and a
   muffle under water. Voices keep their full band (Quake's own mix cut the highs).
 - **Physics sounds:** props, thrown weapons and gibs knock and scrape; a climbing hand grips with a sound, and a hand

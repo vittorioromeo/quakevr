@@ -1553,7 +1553,7 @@ QVR_SLIDER(vr_gruntgun_damage, "Burst Rifle", 1.f, 30.f, 1.f, "%.0f a round", ex
 // vr_menu_gameplay.inc: pageSound
 QVR_CYCLE(vr_snd_spatial, "Spatial Audio",
     "Steam Audio over Quake's mixer: the features below. Off: Quake's left/right panning as it always was. "
-    "Always: on the desktop too (for headphones).",
+    "Always (the default): on the desktop too (for headphones).",
     {0.f, "Off"}, {1.f, "In VR"}, {2.f, "Always (headphones)"})
 QVR_TOGGLE(vr_snd_hrtf, "Sounds Around Your Head (HRTF)",
     "Binaural: each sound shaped as your ears would hear it from where it is, by your head's position and "

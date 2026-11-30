@@ -2473,8 +2473,10 @@ void M_MultiPlayer_Draw (void)
 	M_DrawRowsPic (72, 32, "gfx/mp_menu.lmp");
 	if (M_Splitscreen_Shown ()) // QVR: splitscreen phase 10: the fourth row, in the rows' letters when they have them
 	{
-		if (VR_BigFont_CanDraw ("SPLITSCREEN"))
-			VR_BigFont_Draw (72, 32 + 3 * 20, "SPLITSCREEN");
+		// (menufont: written as the font's words are, a capital and small capitals: "SPLITSCREEN" asked for I, E and
+		// N capitals the pictures do not have, and fell back to the small print, his item 27, 2026-11-30)
+		if (VR_BigFont_CanDraw ("Splitscreen"))
+			VR_BigFont_Draw (72, 32 + 3 * 20, "Splitscreen");
 		else
 			M_PrintEx (74, 32 + 3 * 20 + 1, 16, "SPLITSCREEN");
 	}

@@ -69,6 +69,9 @@ Flat-screen or VR: Arena In Any Map, Ranger Head, Voice Chat's testing rows, Men
 Flat-screen or VR: Player Appearance: Hand Shape offers Masculine and Feminine; Randomize sits under its own "Random Look" header after Nails. {tags:vr,flatscreen} {test:hub_start}
 On the PC (headset and flat screen) Options > Display and Graphics shows no Quest Foveation or SpaceWarp rows; on the Quest they are there and work. {tags:quest,vr} {test:hub_start}
 Flat-screen: Key Setup lists "Quake VR (flat screen)" and its keys first, then "Quake bindings"; the level list's heading reads "Play Custom Map"; Single Player has no Levels row. {tags:flatscreen} {test:hub_start}
+Flat-screen: open Multiplayer from the main menu: the Splitscreen row is in the same big lettering as Join a Game, New Game and Setup (not the small print), lined up under them. {tags:flatscreen,splitscreen} {test:hub_start}
+Flat-screen or VR: on the main menu, the w of Download Maps now matches the other letters (it is the w of New Game). {tags:vr,flatscreen} {test:hub_start}
+Flat-screen: with headphones, sounds are placed around your head by default (Options > HUD, Haptics and Sound > Spatial Audio: Always, the default: HRTF, muffled by walls, room echo); switch it to Off and they fall back to Quake's plain left/right panning. {tags:flatscreen,audio} {test:e1m1}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
