@@ -11,6 +11,7 @@ namespace qvr
 extern cvar_t vr_rope_iterations;
 extern cvar_t vr_rope_hands;
 extern cvar_t vr_rope_debug;
+extern cvar_t vr_rope_sleep;
 extern cvar_t vr_rope_climb;
 extern cvar_t vr_rope_swing_drag;
 extern cvar_t vr_rope_pump;

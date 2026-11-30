@@ -4976,6 +4976,12 @@ void VR_AGTest_Frame ()
 		qc::VR_AGRR_Frame();
 		return;
 	}
+	// else if(t == 247) { VR_BulletOrigin_Frame(); } // (a vanilla grunt's src 10 along its own facing; armed humanoids' shots from their drawn muzzles: vr_bulletorigin_test.cpp)
+	if (t == 247.0f)
+	{
+		qc::VR_BulletOrigin_Frame();
+		return;
+	}
 	// else if(t == 245) { VR_AGBY_LoopStop(); } // (... its loop stopped)
 	if (t == 245.0f)
 	{

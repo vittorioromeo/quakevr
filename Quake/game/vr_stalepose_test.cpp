@@ -173,12 +173,29 @@ float VR_SPT_Arm (int g_, int what)
 	t1 = F(OFS_RETURN);
 	t7 = qvne(m, glm::vec3(0.0f, 0.0f, 0.0f));
 	qc::VR_AGT_Check(QI(t1), float(qvne(f, glm::vec3(0.0f, 0.0f, 0.0f)) && t7));
-	// vector a = f + fw * 40;
-	a = f + (fw * 40.0f);
-	// vector b = f - fw * 8;
-	b = f - (fw * 8.0f);
-	// float t = hitmodel_segment(g, a, b, 0, 0);
-	t = QBUILTINF(qb::hitmodel_segment, g_, a, b, 0.0f, 0.0f);
+	// (testbisect, 2026-11-30: the shot goes square across the drawn forearm (its hand 41 to its elbow 58), from in front
+	// and, if that misses, from above. Straight along fw through the middle of its vertices it could slip past a forearm
+	// pointing half at you: the knight's swing on his promoted sword grip (retarget2) and arm tunables (armseams2's
+	// "tunables: promote his values") missed from in front, 7 behind its middle, but hit 3 from it from above and from
+	// either side: the hit model has that forearm, the shot's line missed it.)
+	{
+		const glm::vec3 hand = QBUILTINV(qb::weapondrawnpose, g_, 0.0f, 41.0f);
+		const glm::vec3 elbow = QBUILTINV(qb::weapondrawnpose, g_, 0.0f, 58.0f);
+		const glm::vec3 axis = qvne(elbow, glm::vec3(0.0f, 0.0f, 0.0f)) ? qbi::normalize(hand - elbow) : glm::vec3(0.0f, 0.0f, 0.0f);
+		const glm::vec3 ups(0.0f, 0.0f, 1.0f);
+		const glm::vec3 from[2] = {fw - axis * qdot(axis, fw), ups - axis * qdot(axis, ups)};
+		for (const glm::vec3 &d0 : from)
+		{
+			const glm::vec3 d = qbi::vlen(d0) > 0.1f ? qbi::normalize(d0) : fw;
+			a = f + (d * 40.0f);
+			b = f - (d * 8.0f);
+			t = QBUILTINF(qb::hitmodel_segment, g_, a, b, 0.0f, 0.0f);
+			if (t >= 0.0f)
+			{
+				break;
+			}
+		}
+	}
 	// vector at = a + (b - a) * max(0, t);
 	v0 = b - a;
 	v0 = v0 * qbi::max_(0.0f, t);
@@ -261,15 +278,25 @@ float VR_SPT_Arm (int g_, int what)
 		// return FALSE;
 		return QRET(0.0f);
 	}
-	// a = m + fw * 6;
-	a = m + (fw * 6.0f);
-	// b = m;
-	b = m;
-	// t = hitmodel_segment(g, a, b, 0, 0);
-	t = QBUILTINF(qb::hitmodel_segment, g_, a, b, 0.0f, 0.0f);
-	// VR_AGT_Check(sprintf("%s: a shot from in front up to its frame's forearm alone misses (t %.2f)", wn, t), t == -1);
-	QBUILTIN(qb::sprintf, QSTR(73907, "%s: a shot from in front up to its frame's forearm alone mis..."), wn, t);
-	qc::VR_AGT_Check(QI(F(OFS_RETURN)), float(t == -1.0f));
+	// (testbisect, 2026-11-30: 6 units up to the frame's forearm's middle from in front, from above and from either side:
+	// one of them misses. A hit model that had the frame's forearm would meet it from every side. From in front alone
+	// the drawn body can stand in the way: the enforcer's guard on his promoted arm tunables (armseams2's "tunables:
+	// promote his values": vr_agarms_relax 1.15, vr_agarms_stretch_base 0.15, vr_agarms_soft 0.15) draws a surface 7 in
+	// front of it, its back met first from 6 (t 0, a start inside), while the shot from its right misses.)
+	{
+		const glm::vec3 lf2(0.0f - fw.y, fw.x, 0.0f);
+		const glm::vec3 sides[4] = {fw, glm::vec3(0.0f, 0.0f, 1.0f), lf2, glm::vec3(0.0f, 0.0f, 0.0f) - lf2};
+		float ts[4];
+		bool missed = false;
+		for (int k = 0; k < 4; k++)
+		{
+			ts[k] = QBUILTINF(qb::hitmodel_segment, g_, m + (sides[k] * 6.0f), m, 0.0f, 0.0f);
+			missed = missed || ts[k] == -1.0f;
+		}
+		QBUILTIN(qb::sprintf, PR_SetEngineString("%s: a shot up to its frame's forearm alone misses from a side (t in front %.2f, above %.2f, left %.2f, right %.2f)"),
+			wn, ts[0], ts[1], ts[2], ts[3]);
+		qc::VR_AGT_Check(QI(F(OFS_RETURN)), float(missed));
+	}
 	// return TRUE;
 	return QRET(G->TRUE_);
 }

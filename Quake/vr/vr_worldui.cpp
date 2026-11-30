@@ -56,6 +56,7 @@
 #include "Zancle/Base/Strstr.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Acos.hpp"
+#include "Zancle/Math/Asin.hpp"
 #include "Zancle/Math/Atan2.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Cos.hpp"
@@ -108,6 +109,10 @@ struct Panel
     unsigned look{0};
     double drawnAt{-1e9};
     int redraws{0};
+    // (idlecost) Found hidden behind a wall (seenFrom) with this look from this eye: not traced again until either
+    // changes (the eye by more than hiddenMoved).
+    unsigned hiddenLook{0};
+    glm::vec3 hiddenEye{1e9f};
     // A clipped panel's scroll (menu units down its page) and its range: its page's rows above and below the clip.
     float scroll{0.f}, scrollLeast{0.f}, scrollMost{0.f};
 };
@@ -399,6 +404,16 @@ void readMap()
     return true;
 }
 
+// (idlecost, his words 2026-12-01: far, undisturbed world-space screens cost nothing) This frame's panel work, for
+// vr_worldui_idle_test: panels redrawn, wall traces (seenFrom's lines), panels queued for the scene, panels culled.
+struct IdleStats
+{
+    int redrawn{0}, traces{0}, queued{0}, culled{0};
+    int redrawn0{0}, traces0{0}, queued0{0}; // panel 0's (the test's)
+};
+IdleStats idleStats; // seat-shared: the client's, this frame
+IdleStats idleLast;  // seat-shared: the last whole frame's (frame's queue, render's redraws and traces: vr_worldui_idle_test)
+
 // Whether the world is clear from `a` to `b` (hull 0: the walls; brief worldui3: "walls hide a panel (no pointing or
 // drawing through walls)").
 [[nodiscard]] bool clearLine(const glm::vec3& a, const glm::vec3& b)
@@ -427,12 +442,35 @@ void readMap()
     const glm::vec2 spots[5]{{0.f, 0.f}, {-0.9f, -0.9f}, {0.9f, -0.9f}, {0.9f, 0.9f}, {-0.9f, 0.9f}};
     for(const glm::vec2& s : spots)
     {
+        idleStats.traces++;
         if(clearLine(eye, front + p.right * (s.x * p.halfW) + p.up * (s.y * p.halfH)))
         {
             return true;
         }
     }
     return false;
+}
+
+constexpr float viewCone = 75.f;   // degrees off the view's way a panel may be and count as in view (a headset's half field
+                                   // of view is 45-55: the rest the head's turn by the next frame)
+constexpr float hiddenMoved = 2.f; // units the eye moves before a panel hidden by a wall is traced again
+
+// Whether panel `p` is in the view's cone from `eye` (looking along `fwd`), its size allowed for (vr_worldui_cull 0: always).
+[[nodiscard]] bool inView(const Panel& p, const glm::vec3& eye, const glm::vec3& fwd)
+{
+    if(vr_worldui_cull.value == 0.f)
+    {
+        return true;
+    }
+    const glm::vec3 to = p.origin - eye;
+    const float distance = glm::length(to);
+    const float radius = glm::length(glm::vec2{p.halfW, p.halfH}) + p.frame;
+    if(distance <= radius)
+    {
+        return true;
+    }
+    const float off = glm::degrees(za::acos(za::clamp(glm::dot(to / distance, fwd), -1.f, 1.f)));
+    return off <= viewCone + glm::degrees(za::asin(za::clamp(radius / distance, 0.f, 1.f)));
 }
 
 // The nearest panel the ray meets, with nothing in the way.
@@ -444,7 +482,7 @@ void readMap()
     for(int i = 0; i < static_cast<int>(st.panels.size()); i++)
     {
         Hit h;
-        if(intersect(i, o, d, reach, h) && clearLine(o, h.point + st.panels[i].normal))
+        if(intersect(i, o, d, reach, h) && (idleStats.traces++, idleStats.traces0 += i == 0, clearLine(o, h.point + st.panels[i].normal)))
         {
             const float distance = glm::distance(o, h.point);
             if(!best.valid || distance < bestDistance)
@@ -704,6 +742,7 @@ void measureIndex(int h)
 void testFrame();
 void panelsTestFrame();
 void headTestFrame();
+void idleTestFrame();
 void mapTestFrame();
 
 } // namespace
@@ -718,6 +757,8 @@ bool pointing()
 
 void frame(const hands::State& s)
 {
+    idleLast = idleStats; // (vr_worldui_idle_test: the last whole frame's)
+    idleStats = IdleStats{};
     if(!usable())
     {
         for(Pointer& ptr : st.ptrs)
@@ -759,11 +800,19 @@ void frame(const hands::State& s)
         ticks(ptr, hand);
     }
 
-    const glm::vec3 eye{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
+    glm::vec3 eye, fwd;
+    viewRay(eye, fwd);
     for(const Panel& p : st.panels)
     {
         if(p.drawn && p.face.tex && glm::distance(eye, p.origin) < za::max(vr_worldui_draw_distance.value, 64.f) * 2.f)
         {
+            if(!inView(p, eye, fwd))
+            {
+                idleStats.culled++; // (idlecost: behind him, not queued)
+                continue;
+            }
+            idleStats.queued++;
+            idleStats.queued0 += &p == st.panels.data() ? 1 : 0;
             // (A hair off the wall: its bezel's box goes behind the face.)
             text3d::queueImageBoard(p.face.tex, p.facePixels, p.origin + p.normal * (p.frame * 0.6f + 0.5f), p.right,
                 p.up, {p.halfW, p.halfH}, p.frame);
@@ -772,6 +821,7 @@ void frame(const hands::State& s)
     testFrame();
     panelsTestFrame();
     headTestFrame();
+    idleTestFrame();
     mapTestFrame();
 }
 
@@ -782,7 +832,8 @@ void render()
         return;
     }
     QVR_GPU_PROFILE("world menu panels");
-    const glm::vec3 eye{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
+    glm::vec3 eye, fwd;
+    viewRay(eye, fwd);
     const int canvasWide = canvasWidth();
     for(int i = 0; i < static_cast<int>(st.panels.size()); i++)
     {
@@ -790,6 +841,10 @@ void render()
         if(p.page < 0 || (p.drawn && glm::distance(eye, p.origin) > za::max(vr_worldui_draw_distance.value, 64.f)))
         {
             continue;
+        }
+        if(p.drawn && !inView(p, eye, fwd))
+        {
+            continue; // (idlecost: out of view: drawn afresh when it comes into it, a head's turn ahead: viewCone)
         }
         // Drawn again only when what it shows changed (brief worldui3: "redraw a panel only when something changed (its
         // page's values, hover, press)"), or now and then (vr_worldui_refresh: anything else its page shows), and not
@@ -808,13 +863,31 @@ void render()
         }
         const float refresh = vr_worldui_refresh.value;
         const bool stale = refresh > 0.f && realtime - p.drawnAt >= static_cast<double>(refresh);
-        if(p.drawn && ((look == p.look && !stale) || !seenFrom(p, eye)))
+        if(p.drawn && look == p.look && !stale)
         {
             continue;
         }
+        // (idlecost) A panel found hidden by a wall is not traced again every frame while nothing changed: only once
+        // its look or the eye (hiddenMoved) has.
+        const bool hiddenStill = vr_worldui_cull.value != 0.f && look == p.hiddenLook && glm::distance(eye, p.hiddenEye) < hiddenMoved;
+        const int tracesWere = idleStats.traces;
+        const bool hidden = p.drawn && (hiddenStill || !seenFrom(p, eye));
+        idleStats.traces0 += i == 0 ? idleStats.traces - tracesWere : 0;
+        if(hidden)
+        {
+            if(!hiddenStill)
+            {
+                p.hiddenLook = look;
+                p.hiddenEye = eye;
+            }
+            continue;
+        }
+        p.hiddenEye = glm::vec3{1e9f};
         p.look = look;
         p.drawnAt = realtime;
         p.redraws++;
+        idleStats.redrawn++;
+        idleStats.redrawn0 += i == 0 ? 1 : 0;
         float t[4]{}; // the menu's canvas transform as drawn: scale x, y, offset x, y (to the canvas's -1..1)
         panel::drawIntoCanvas(st.canvas, canvasWide, canvasHeight, false, [&] { menu::worldDraw(i, p.page, t, held); });
         if(!st.canvas.tex || t[0] == 0.f || t[1] == 0.f)
@@ -2294,6 +2367,167 @@ struct HeadTest
 };
 HeadTest ht; // seat-shared
 
+// ---------------------------------------------------------------------------------------------------------------------
+// vr_worldui_idle_test (idlecost, his words 2026-12-01: "world-space UI screens that are far away from any player and
+// undisturbed do not cause any load on the CPU/GPU"; vrtutorial, a headset's or flat play): panel 0 (testPanel) drawn
+// afresh every frame (vr_worldui_refresh 0.01: as busy as a panel gets), then moved, the view kept: in front of the eye
+// (counted: redrawn and queued every frame), behind it (counted: no redraw, no trace, not queued), behind it with
+// vr_worldui_cull 0 (the cost before: redrawn and traced every frame), past twice the draw distance ahead (nothing), and
+// in front again (drawn afresh the first frame). idleFrames frames a phase; the "worldui_idle: cost" lines are the
+// report's table. Ends "vr_worldui_idle_test: N passed, M failed" (a safety give-up after 60 s of frames).
+struct IdleTest
+{
+    int stage{0}; // 0 off
+    int frames{0};
+    int total{0};
+    testkit::Tally tally;
+    float wasRefresh{1.f}, wasCull{1.f};
+    int redrawn{0}, traces{0}, queued{0}, culled{0};
+    int redrawn0{0}, traces0{0}, queued0{0};
+};
+IdleTest idleTest; // seat-shared: a test's state
+constexpr const char* idleTestName = "vr_worldui_idle_test";
+constexpr int idleFrames = 72;
+constexpr int idleGiveUp = 72 * 60;
+
+// Panel 0 put `distance` along the view's way from the eye (negative: behind it), facing the eye.
+void idlePut(float distance)
+{
+    glm::vec3 eye, fwd;
+    viewRay(eye, fwd);
+    fwd.z = 0.f;
+    fwd = glm::length(fwd) > 1e-3f ? glm::normalize(fwd) : glm::vec3{1.f, 0.f, 0.f};
+    Panel& p = st.panels[0];
+    p.origin = eye + fwd * distance;
+    const glm::vec3 facing = glm::normalize(eye - p.origin);
+    place(p, glm::degrees(za::atan2(facing.y, facing.x)));
+}
+
+void idleTestFrame()
+{
+    IdleTest& t = idleTest;
+    if(!t.stage)
+    {
+        return;
+    }
+    t.frames++;
+    t.total++;
+    const auto next = [&](int stage) {
+        t.stage = stage;
+        t.frames = 0;
+        t.redrawn = t.traces = t.queued = t.culled = 0;
+        t.redrawn0 = t.traces0 = t.queued0 = 0;
+    };
+    const auto count = [&](const char* phase) {
+        if(t.frames > 1) // (the first frame's work was the phase before's)
+        {
+            t.redrawn += idleLast.redrawn;
+            t.traces += idleLast.traces;
+            t.queued += idleLast.queued;
+            t.culled += idleLast.culled;
+            t.redrawn0 += idleLast.redrawn0;
+            t.traces0 += idleLast.traces0;
+            t.queued0 += idleLast.queued0;
+        }
+        if(t.frames <= idleFrames)
+        {
+            return false;
+        }
+        const float n = static_cast<float>(idleFrames);
+        Con_Printf("worldui_idle: cost %s: a frame, panel 0: %.2f redrawn, %.2f traces, %.2f queued (every panel: %.2f, %.2f, %.2f; "
+                   "%.2f culled)\n",
+            phase, t.redrawn0 / n, t.traces0 / n, t.queued0 / n, t.redrawn / n, t.traces / n, t.queued / n, t.culled / n);
+        return true;
+    };
+    if(st.panels.empty() || (t.total > idleGiveUp && t.stage < 99))
+    {
+        t.tally.check(false, idleTestName, st.panels.empty() ? "no panel" : "timed out");
+        next(99);
+    }
+    switch(t.stage)
+    {
+    case 1: // drawn once
+        if(st.panels[0].drawn)
+        {
+            Cvar_SetValueQuick(&vr_worldui_refresh, 0.01f);
+            Cvar_SetValueQuick(&vr_worldui_cull, 1.f);
+            idlePut(64.f);
+            next(2);
+        }
+        break;
+    case 2:
+        if(count("in front of him"))
+        {
+            t.tally.check(t.redrawn0 >= idleFrames / 2 && t.queued0 == idleFrames, idleTestName, "in front: redrawn and queued");
+            idlePut(-64.f);
+            next(3);
+        }
+        break;
+    case 3:
+        if(count("behind him (vr_worldui_cull 1)"))
+        {
+            t.tally.check(t.redrawn0 == 0 && t.traces0 == 0 && t.queued0 == 0, idleTestName, "behind him: no redraw, no trace, not queued");
+            Cvar_SetValueQuick(&vr_worldui_cull, 0.f);
+            next(4);
+        }
+        break;
+    case 4:
+        if(count("behind him (vr_worldui_cull 0: before)"))
+        {
+            t.tally.check(t.redrawn0 >= idleFrames / 2, idleTestName, "cull off: redrawn behind him (as before)");
+            Cvar_SetValueQuick(&vr_worldui_cull, 1.f);
+            idlePut(za::max(vr_worldui_draw_distance.value, 64.f) * 3.f);
+            next(5);
+        }
+        break;
+    case 5:
+        if(count("far ahead (3x the draw distance)"))
+        {
+            t.tally.check(t.redrawn0 == 0 && t.traces0 == 0 && t.queued0 == 0, idleTestName, "far: no redraw, no trace, not queued");
+            idlePut(-64.f);
+            next(6);
+        }
+        break;
+    case 6: // unseen a while, then in front again: drawn afresh the first frame
+        if(t.frames == 4)
+        {
+            idlePut(64.f);
+        }
+        else if(t.frames == 5) // (the frame it was put there: its render)
+        {
+            t.tally.check(idleLast.redrawn0 >= 1, idleTestName, "back in front: drawn afresh the first frame");
+            Con_Printf("worldui_idle: back in front: %s\n", idleLast.redrawn0 >= 1 ? "drawn afresh" : "NOT drawn");
+        }
+        else if(t.frames == 6) // (and queued for the scene from the next)
+        {
+            t.tally.check(idleLast.queued0 == 1, idleTestName, "back in front: queued");
+            next(99);
+        }
+        break;
+    default:
+        Cvar_SetValueQuick(&vr_worldui_refresh, t.wasRefresh);
+        Cvar_SetValueQuick(&vr_worldui_cull, t.wasCull);
+        t.tally.verdict(idleTestName);
+        t.stage = 0;
+        break;
+    }
+}
+
+void idleTest_f()
+{
+    testPanel();
+    if(st.panels.empty())
+    {
+        Con_Printf("%s: FAIL usage: vr_worldui_idle_test in vrtutorial\n", idleTestName);
+        testkit::verdict(idleTestName, 0, 1);
+        return;
+    }
+    idleTest = IdleTest{};
+    idleTest.wasRefresh = vr_worldui_refresh.value;
+    idleTest.wasCull = vr_worldui_cull.value;
+    idleTest.stage = 1;
+}
+
 void headTest_f()
 {
     testPanel();
@@ -2692,6 +2926,7 @@ void registerCommands()
     Cmd_AddCommand("vr_worldui_test", test_f);
     Cmd_AddCommand("vr_worldui_panels_test", panelsTest_f);
     Cmd_AddCommand("vr_worldui_head_test", headTest_f);
+    Cmd_AddCommand("vr_worldui_idle_test", idleTest_f);
     Cmd_AddCommand("vr_worldui_map_test", mapTest_f);
 }
 

@@ -280,6 +280,7 @@ float VR_AG_ThinkLodKeep (int);
 float VR_AG_RagFireGun (int);
 float VR_AG_RagFireInterval (int, int, float);
 void VR_AGRR_Frame (); // (vr_armedgrunt_ragrate_test.cpp: hand-written)
+void VR_BulletOrigin_Frame (); // (vr_bulletorigin_test.cpp: hand-written)
 void VR_AG_RagFire (int, int);
 float VR_AGT_Kind ();
 int VR_AGT_Classname ();
