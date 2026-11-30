@@ -25,9 +25,11 @@
 #include "glquake.h"
 #include "vr_glutil.hpp"
 #include "vr_flatplay.hpp"
+#include "vr_temporal.hpp"
 #include "vr_testkit.hpp"
 #include "vr_api_render.h"
 #include "vr_api_fs.h"
+#include "vr_engine_render.hpp" // (vid_fsaa: vr_dlss_test's MSAA checks)
 #include "cvars/vr_cvars_flat.hpp"
 #include "cvars/vr_cvars_misc_n.hpp"
 
@@ -70,6 +72,7 @@ struct Test
     int left = 0;
     int total = 0;
     unsigned evalsAtStart = 0;
+    unsigned taaAtStart = 0; // temporal::flatTaaResolves then (none while DLSS resolves in TAA's place)
 };
 
 struct Dlss
@@ -321,6 +324,11 @@ bool active()
            !VR_RenderingEye() && !reason();
 }
 
+bool chosen(bool full)
+{
+    return static_cast<int>(vr_flat_upscale.value) == kUpscaleDlss && !reason(full);
+}
+
 float scale()
 {
     return kScales[mode()];
@@ -502,6 +510,11 @@ void finishTest()
             t.check(!active() && r && strstr(r, expected[k]), "dlss_test", "a forced reason not reported");
         }
         Cvar_SetValueQuick(&vr_nvidia_force_unavailable, was);
+        // (dlssopts) DLSS that can't run leaves Antialiasing (MSAA) as set: Upscaling acts as FSR, nothing else smooths
+        Con_Printf("dlss_test: window samples %d (vid_fsaa %g, vr_flat_taa %g)\n", framebufs.scene.samples, vid_fsaa.value,
+            vr_flat_taa.value);
+        t.check(vid_fsaa.value < 2.f || vr_flat_taa.value != 0.f || framebufs.scene.samples > 1, "dlss_test",
+            "MSAA dropped though DLSS can't run");
     }
     else
     {
@@ -517,6 +530,12 @@ void finishTest()
         const float s = scale();
         t.check(za::abs(d.lastRenderW - static_cast<int>(r_refdef.vrect.width * s + 0.5f)) <= 2, "dlss_test",
             "the render size isn't the mode's");
+        // (dlssopts) DLSS does the antialiasing: no MSAA under it and no TAA resolve on top, whatever those rows say
+        const unsigned taa = temporal::flatTaaResolves() - d.test.taaAtStart;
+        Con_Printf("dlss_test: window samples %d (vid_fsaa %g), %u TAA resolves (vr_flat_taa %g)\n", framebufs.scene.samples,
+            vid_fsaa.value, taa, vr_flat_taa.value);
+        t.check(framebufs.scene.samples == 1, "dlss_test", "MSAA under DLSS");
+        t.check(taa == 0, "dlss_test", "TAA resolved as well as DLSS");
     }
     t.verdict("dlss_test");
 }
@@ -549,6 +568,7 @@ void registerCommands()
         d.test.total = Cmd_Argc() > 1 ? q_max(8, atoi(Cmd_Argv(1))) : 60;
         d.test.left = d.test.total;
         d.test.evalsAtStart = d.evals;
+        d.test.taaAtStart = temporal::flatTaaResolves();
         Con_Printf("dlss_test: %d frames, vr_flat_upscale %g, mode %d, forced %d\n", d.test.total, vr_flat_upscale.value,
             mode(), force());
     });

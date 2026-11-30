@@ -386,6 +386,7 @@ struct State
     bool resolvedEye{false};
     int eye{0};
     long frameIndex{0};
+    unsigned flatResolves{0}; // the flat window's TAA resolves (flatTaaResolves)
     int width{0}, height{0};
     float jitter[2]{};         // this frame's, in pixels
     float stamp{0.f};
@@ -757,7 +758,32 @@ int windowSamples(int samples)
     {
         state.attachedScene = state.attachedComposite = state.attachedTex = 0;
     }
-    return (vr_flat_taa.value != 0.f || static_cast<int>(vr_flat_upscale.value) == 4) && flatplay::flagGiven() ? 1 : samples; // (4: DLSS)
+    return msaaOffReason(false) ? 1 : samples;
+}
+
+const char* msaaOffReason(bool vr)
+{
+    constexpr const char* taa = "Off while Temporal Antialiasing (TAA) is on: TAA smooths the edges in its place.";
+    if(vr)
+    {
+        return vr_taa.value != 0.f && vr_stereo_single.value == 0.f ? taa : nullptr; // (wanted(): single-pass keeps MSAA)
+    }
+    if(!flatplay::flagGiven())
+    {
+        return nullptr;
+    }
+    // (DLSS only when it can run (the cheap checks: the targets are made before NGX starts): else Upscaling DLSS acts
+    // as FSR and MSAA stays)
+    if(dlss::chosen(false))
+    {
+        return "Off while Upscaling is DLSS: DLSS smooths the edges in its place.";
+    }
+    return vr_flat_taa.value != 0.f ? taa : nullptr;
+}
+
+unsigned flatTaaResolves()
+{
+    return state.flatResolves;
 }
 
 namespace
@@ -1267,6 +1293,7 @@ extern "C" void VR_TemporalResolve(unsigned fbo, unsigned color, unsigned depth)
 
     {
         QVR_GPU_PROFILE("taa resolve");
+        state.flatResolves += state.flat ? 1u : 0u;
         GL_UseProgram(state.resolveProgram);
         GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, color);
         GL_BindNative(GL_TEXTURE1, GL_TEXTURE_2D, depth);

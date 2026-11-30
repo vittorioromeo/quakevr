@@ -1490,8 +1490,8 @@ void resetHandMoves()
         open("Presets", pageIndex(pageGraphicsPresets))
             .help("Off (Quake), Low, Medium, High (as shipped) and Ultra set the settings on the Graphics pages at once; My Settings sets yours back. Also on VR Settings."),
         header("Image"),
-        row(opt::vid_fsaa),
-        row(opt::vid_fsaamode),
+        row(opt::vid_fsaa).unavailableBecause(msaaRowsOff()), // (dlssopts: TAA or DLSS in its place)
+        row(opt::vid_fsaamode).unavailableBecause(msaaRowsOff()),
         row(opt::vr_texture_smooth),
         row(opt::gl_texture_anisotropy),
         row(opt::vr_alpha_coverage),
@@ -2059,7 +2059,8 @@ void addFoamRows(za::Vector<Item>& items, const FoamRows& r)
         row(opt::vr_flat_grade_saturation),
         row(opt::vr_flat_vignette),
         row(opt::vr_flat_vignette_size),
-        row(opt::vr_flat_taa),
+        row(opt::vr_flat_taa).unavailableBecause(
+            flatDlssOn() ? "Off while Upscaling is DLSS: DLSS does the antialiasing in TAA's place." : nullptr),
     };
 }
 
@@ -2119,7 +2120,8 @@ void addFoamRows(za::Vector<Item>& items, const FoamRows& r)
         classic("OPT_SOFTEMU_MDL").bothModes()
             .help("8-bit Mode only: models' vertices snapped and wobbling like the software renderer's."),
         classic("OPT_FSAA_MODE").bothModes()
-            .help("How Antialiasing smooths edges: plain multisampling, or also the edges of see-through textures."),
+            .help("How Antialiasing smooths edges: plain multisampling, or also the edges of see-through textures.")
+            .unavailableBecause(msaaRowsOff()),
     };
 }
 
