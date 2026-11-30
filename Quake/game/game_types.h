@@ -43,7 +43,7 @@ public:
 	friend bool operator== (Str a, Str b) { return !ZA_STRCMP (a.c_str (), b.c_str ()); }
 
 private:
-	int id_ = 0;
+	int id_; // (no initialiser: a trivial default constructor; `T x{}` is 0)
 };
 
 // A function reference (a think, touch, use or th_* field; a function global): its progs function number, the index
@@ -59,7 +59,7 @@ public:
 	friend constexpr bool operator== (Fn a, Fn b) { return a.num_ == b.num_; }
 
 private:
-	int num_ = 0;
+	int num_; // (no initialiser: a trivial default constructor; `T x{}` is 0)
 };
 
 // An entity: its edict as the VM refers to it (the byte offset entity fields, globals and saves hold; 0 is world).
@@ -103,7 +103,7 @@ private:
 	// a member's field offset in ints (what QSETF's fld:: constants were)
 	template <typename T> int index (T qfields::*m) const;
 
-	int ofs_ = 0;
+	int ofs_; // (no initialiser: a trivial default constructor; `T x{}` is 0)
 };
 
 // The translation's macros (E, QSETx, QCPP_SEQ, QCALLD, QCPP_STATE: game_rt.h's qcpp_i) and a call's parameters
@@ -139,5 +139,11 @@ static_assert (sizeof (Fn) == sizeof (int) && alignof (Fn) == alignof (int), "an
 static_assert (__is_standard_layout (Str) && __is_trivially_copyable (Str), "Str: the VM's bits");
 static_assert (__is_standard_layout (Ent) && __is_trivially_copyable (Ent), "Ent: the VM's bits");
 static_assert (__is_standard_layout (Fn) && __is_trivially_copyable (Fn), "Fn: the VM's bits");
+// Trivially default-constructible (trivtypes, his words 2026-12-01): game_globals.h's ~30,000 and game_fields.h's typed
+// members cost the compiler what plain ints do. An unset local holds garbage like an int's: write `Ent e{};` (world),
+// `Str s{}`, `Fn f{}` (qvr_checks game_types fails a declaration without an initialiser outside those two headers).
+static_assert (__is_trivially_constructible (Str) && __is_trivial (Str), "Str: trivially default-constructible");
+static_assert (__is_trivially_constructible (Ent) && __is_trivial (Ent), "Ent: trivially default-constructible");
+static_assert (__is_trivially_constructible (Fn) && __is_trivial (Fn), "Fn: trivially default-constructible");
 
 } // namespace game
