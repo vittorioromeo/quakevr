@@ -2,6 +2,8 @@
 #if !defined(_SND_UMX_H_)
 #define _SND_UMX_H_
 
+#include "snd_codec.h"
+
 #if defined(USE_CODEC_UMX)
 
 extern snd_codec_t umx_codec;

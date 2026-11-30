@@ -22,7 +22,23 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 // world.c -- world query functions
 
-#include "quakedef.h"
+#include "q_stdinc.h"
+#include "cmd.h" // (vr/iw/*.c, included below)
+#include "q_limits.h"
+#include "sys.h"
+#include "common.h"
+#include "bspfile.h"
+#include "zone.h"
+#include "mathlib.h"
+#include "cvar.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
+#include "gl_model.h"
+#include "world.h"
+#include "vr/vr_profile.h"
+#include "host.h"
+#include "vr/vr_alloccount.h"
 #include "vr/vr_api.h"
 
 /*

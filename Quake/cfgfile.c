@@ -19,7 +19,12 @@
  * 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301  USA
  */
 
-#include "quakedef.h"
+#include "q_stdinc.h"
+#include "cfgfile.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "zone.h"
+#include "cvar.h"
 
 
 static fshandle_t		*cfg_file;

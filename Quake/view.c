@@ -21,7 +21,26 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 // view.c -- player eye positioning
 
-#include "quakedef.h"
+#include "q_stdinc.h"
+#include "view.h"
+#include <math.h>
+#include "q_limits.h"
+#include "q_items.h"
+#include "common.h"
+#include "bspfile.h"
+#include "mathlib.h"
+#include "cvar.h"
+#include "protocol.h"
+#include "cmd.h"
+#include "console.h"
+#include "vid.h"
+#include "screen.h"
+#include "render.h"
+#include "client.h"
+#include "gl_texmgr.h"
+#include "glquake.h"
+#include "host.h"
+#include "q_gl.h"
 #include "vr/vr_tracy.h" // QVR: profiling scopes (compiled out of normal builds)
 #include "vr/vr_api.h"
 #include "vr/vr_api_render.h"

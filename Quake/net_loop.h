@@ -22,6 +22,9 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifndef __NET_LOOP_H
 #define __NET_LOOP_H
 
+#include "q_stdinc.h"
+#include "net_defs.h"
+
 // net_loop.h
 int		Loop_Init (void);
 void		Loop_Listen (qboolean state);

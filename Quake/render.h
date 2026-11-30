@@ -23,6 +23,10 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifndef _QUAKE_RENDER_H
 #define _QUAKE_RENDER_H
 
+#include "q_stdinc.h"
+#include "protocol.h"
+#include "vid.h"
+
 // refresh.h -- public interface to refresh functions
 
 #define	MAXCLIPPLANES	11

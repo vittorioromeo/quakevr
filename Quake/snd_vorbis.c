@@ -21,7 +21,10 @@
  *
  */
 
-#include "quakedef.h"
+#include "q_stdinc.h"
+#include "common.h"
+#include "zone.h"
+#include "console.h"
 
 #if defined(USE_CODEC_VORBIS)
 #include "snd_codec.h"

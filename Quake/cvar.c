@@ -21,7 +21,17 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 // cvar.c -- dynamic variable tracking
 
-#include "quakedef.h"
+#include "q_stdinc.h"
+#include "sys.h"
+#include "common.h"
+#include "zone.h"
+#include "cvar.h"
+#include "cmd.h"
+#include "progs.h"
+#include "console.h"
+#include "client.h"
+#include "host.h"
+#include "vr/vr_alloccount.h"
 #include "vr/vr_api.h"
 
 // QVR: no fixed cvar count (was MAX_CVARS: 4096, then 8192 and 16384 as the weapons' and props' per-slot settings grew,

@@ -18,7 +18,7 @@
  * 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301  USA
  */
 
-#include "quakedef.h"
+#include "q_stdinc.h"
 
 #if defined(USE_CODEC_MIKMOD)
 #include "snd_codec.h"

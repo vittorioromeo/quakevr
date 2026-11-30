@@ -23,6 +23,11 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifndef GL_MODEL_H
 #define GL_MODEL_H
 
+#include "q_limits.h"
+#include "bspfile.h"
+#include "zone.h"
+#include "q_gl.h"
+
 #include "modelgen.h"
 #include "spritegn.h"
 

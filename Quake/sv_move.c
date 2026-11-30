@@ -21,7 +21,15 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 // sv_move.c -- monster movement
 
-#include "quakedef.h"
+#include "q_stdinc.h"
+#include <math.h>
+#include "q_limits.h"
+#include "bspfile.h"
+#include "mathlib.h"
+#include "pr_comp.h"
+#include "progs.h"
+#include "server.h"
+#include "world.h"
 #include "vr/vr_api.h"
 
 #define	STEPSIZE	18

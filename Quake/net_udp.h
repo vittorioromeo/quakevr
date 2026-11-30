@@ -22,6 +22,11 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifndef __net_udp_h
 #define __net_udp_h
 
+#include "q_stdinc.h"
+#include "net_defs.h"
+
+#include "net_sys.h"
+
 sys_socket_t  UDP_Init (void);
 void UDP_Shutdown (void);
 void UDP_Listen (qboolean state);

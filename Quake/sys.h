@@ -22,6 +22,10 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifndef _QUAKE_SYS_H
 #define _QUAKE_SYS_H
 
+#include "SDL_assert.h"
+
+#include "q_stdinc.h"
+
 // sys.h -- non-portable functions
 
 typedef struct steamgame_s steamgame_t;

@@ -18,6 +18,8 @@ See the GNU General Public License for more details.
 #ifndef HOST_H
 #define HOST_H
 
+#include "SDL_assert.h"
+
 // host.c / host_cmd.c: the host's parameters, state and functions (quakedef.h's, includes-1).
 
 #include "q_stdinc.h"

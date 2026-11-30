@@ -3,6 +3,8 @@
 #if !defined(_SND_FLAC_H_)
 #define _SND_FLAC_H_ 1
 
+#include "snd_codec.h"
+
 #if defined(USE_CODEC_FLAC)
 
 extern snd_codec_t flac_codec;

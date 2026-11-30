@@ -19,7 +19,23 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 */
 
-#include "quakedef.h"
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "q_items.h"
+#include "sys.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "mathlib.h"
+#include "protocol.h"
+#include "net.h"
+#include "cmd.h"
+#include "console.h"
+#include "q_sound.h"
+#include "client.h"
+#include "keys.h"
+#include "host.h"
+#include "filelist.h"
+#include "SDL_assert.h"
 #include "vr/vr_api.h"
 
 static void CL_FinishTimeDemo (void);

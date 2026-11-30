@@ -21,7 +21,21 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 // sv_phys.c
 
-#include "quakedef.h"
+#include "q_stdinc.h"
+#include "cmd.h" // (vr/iw/*.c, included below)
+#include <math.h>
+#include "q_limits.h"
+#include "sys.h"
+#include "common.h"
+#include "bspfile.h"
+#include "zone.h"
+#include "mathlib.h"
+#include "cvar.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
+#include "world.h"
+#include "host.h"
 #include "vr/vr_tracy.h"
 #include "vr/vr_api.h"
 

@@ -21,7 +21,19 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 // cl_tent.c -- client side temporary entities
 
-#include "quakedef.h"
+#include "q_stdinc.h"
+#include <math.h>
+#include "common.h"
+#include "mathlib.h"
+#include "protocol.h"
+#include "console.h"
+#include "vid.h"
+#include "render.h"
+#include "q_sound.h"
+#include "client.h"
+#include "gl_model.h"
+#include "glquake.h"
+#include "host.h"
 #include "vr/vr_api.h"
 
 // QVR: num_temp_entities, cl_temp_entities, cl_beams: the current seat's (client.h, splitscreen phase 5)
