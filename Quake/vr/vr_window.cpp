@@ -183,7 +183,19 @@ void update(const FrameState& frame, const hands::State& s)
 {
     // (VR_NoWindow: the Quest's immersive app has no window to show it; its mirror cost the Quest 3 ~2.6 ms of GPU a
     // frame, its UI over the mirrored eye more: QUEST_OPTIMISATIONS.md 6o)
-    if(vr_mirror.value <= 0.f || VR_NoWindow())
+    if(VR_NoWindow())
+    {
+        currentView = View::Off;
+    }
+    else if(CL_SeatDesk() > 0)
+    {
+        // mixedseats: the window is the desk seat's: its own flat view, drawn after the eyes (SCR_DrawDeskSeat), in
+        // place of the mirror or the spectator camera (vr_mirror and vr_window_view are the headset player's recording
+        // choices: they come back when the desk seat leaves)
+        currentView = View::Desk;
+        currentEye = 0;
+    }
+    else if(vr_mirror.value <= 0.f)
     {
         currentView = View::Off;
     }
