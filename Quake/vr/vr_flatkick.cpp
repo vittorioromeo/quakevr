@@ -11,6 +11,9 @@
 #include "cvars/vr_cvars_misc_f.hpp"
 #include "cvars/vr_cvars_knockdown.hpp"
 #include "tunables/vr_tunables_flat.hpp"
+#include "tunables/vr_tunables_knockdown.hpp"
+#include "tunables/vr_tunables_misc_s.hpp"
+#include "cvars/vr_cvars_misc_c.hpp"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 #include <glm/geometric.hpp>
@@ -25,6 +28,7 @@
 #include "render.h"
 #include "Zancle/Base/IntTypes.hpp"
 #include "vr_box3d.hpp"
+#include "vr_decals.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_flatsight.hpp"
 #include "vr_hand.hpp"
@@ -327,6 +331,8 @@ struct KickTest
     float knockdownWas{1.f};     // vr_knockdown and vr_knockdown_chance before the test (put back at its end)
     float chanceWas{0.6f};
     float surpriseWas{1.f};      // vr_knockdown_surprise (off for the rolls: an unaware grunt, notarget's, always falls)
+    float damageWas{0.f};        // vr_knockdown_damage (off for the rolls: the kick's harder blow's health lost raised its
+                                 // chance besides vr_flat_kick_knockdown, kickhit)
     testkit::Tally tally;
 };
 
@@ -420,10 +426,14 @@ void testEnd()
     testCheck(d.stretchMax > 0.f && d.bendMin < 1e8f && d.bendMin > 0.f,
         "the knee bends the right way (above the hip-to-foot line) through the chamber and the extension");
     testCheck(d.stretchMax > 0.f && d.stretchMax <= limit + 0.005f, "no leg bone longer than the stretch limit");
-    testCheck(d.footSeen && za::abs(d.footY) < 0.3f && za::abs(d.footX) < 0.6f,
-        "at full extension the foot is near the middle of the screen (within 0.3 of the half-height)");
-    Cbuf_AddText(va("vr_knockdown %g; vr_knockdown_chance %g; vr_knockdown_surprise %g; vr_flat_orbit\n", t.knockdownWas,
-        t.chanceWas, t.surpriseWas));
+    // (kickhit: the foot's height follows the tunables, not a fixed share of the screen: his promoted reach 1.5, stretch
+    // 1.5 and aim up 6 put it at -0.42 of the half-height, under the old 0.3. It goes to the torso aim plus
+    // vr_flat_kick_aim_up; on the screen.)
+    const float footWant = t.aimZ + za::clamp(vr_flat_kick_aim_up.value, -24.f, 32.f);
+    testCheck(d.footSeen && za::abs(d.footZ - footWant) < 1.5f && za::abs(d.footY) < 0.9f && za::abs(d.footX) < 0.6f,
+        "at full extension the foot is on the screen at the torso aim plus vr_flat_kick_aim_up");
+    Cbuf_AddText(va("vr_knockdown %g; vr_knockdown_chance %g; vr_knockdown_surprise %g; tune vr_knockdown_damage %g; vr_flat_orbit\n",
+        t.knockdownWas, t.chanceWas, t.surpriseWas, t.damageWas));
     t.tally.verdict("flat_kick_test");
     t.on = false;
 }
@@ -697,7 +707,7 @@ void gateStep(KickTest& t)
                     }
                     if(t.series == 2 || t.series == 3)
                     {
-                        Cbuf_AddText(va("vr_knockdown 1; vr_knockdown_chance %g; vr_knockdown_surprise 0\n", rollChance));
+                        Cbuf_AddText(va("vr_knockdown 1; vr_knockdown_chance %g; vr_knockdown_surprise 0; tune vr_knockdown_damage 0\n", rollChance));
                         srvrandom::seedNow(rollSeed); // (the same draws for both series)
                     }
                     if(t.series == 4)
@@ -746,6 +756,7 @@ void kickTest_f()
     kt.knockdownWas = vr_knockdown.value;
     kt.chanceWas = vr_knockdown_chance.value;
     kt.surpriseWas = vr_knockdown_surprise.value;
+    kt.damageWas = vr_knockdown_damage.value;
     Con_Printf("flat_kick_test: started\n");
 }
 
@@ -932,6 +943,446 @@ void aimTest_f()
     Con_Printf("flat_kick_aim_test: started\n");
 }
 
+// ---- vr_flat_kick_hit_test (kickhit) --------------------------------------------------------------------------------
+// The blows' contact (his words 2026-12-01; ROUND26.md "kickhit"), flat-screen, vrtesthall, god, notarget:
+// 1) a grunt 44 ahead kicked rested, then out of stamina (vr_stamina_set 0, held): its travel over 2 s alike within
+//    hitTravelTol (the exhausted slide matched to the stagger's, VR_Knockdown_Try);
+// 2) a crate and a barrel (vr_physics_spawn 36 ahead, vr_crate_health 9999: not broken) each kicked and shoved: each faster
+//    than vr_flat_blow_prop_least after it; the kick on the crate stops the drawn foot at its mesh (within a few units)
+//    and is a melee hit on it (its sound, its damage);
+// 3) a kick and a shove at nothing: vr_flat_blow_miss_stamina of their stamina;
+// 4) low stamina: the speed at none vr_flat_blow_tired_slow, between at half the threshold, 1 rested; the slowed kick's
+//    blow lands as the slowed leg reaches out (its frames from the press);
+// 5) a wall 30 units ahead (him moved there): the foot stops at it, a melee hit there (its sound, a dent).
+// `shots`: a screenshot at the crate's and the wall's kicks (his review). Each wait a condition; FAIL "timed out" at
+// hitGiveUp frames. Ends "flat_kick_hit_test: N passed, M failed".
+
+constexpr int hitGiveUp = 600;
+constexpr int hitTravelFrames = 144; // the grunt's travel read 2 s after the kick
+constexpr int hitPropFrames = 36;    // a prop's speed watched over half a second
+constexpr float hitTravelTol = 0.35f; // the exhausted slide within this share of the rested stagger's travel
+constexpr float hitWallAhead = 30.f; // units from his origin to the wall
+const char* const hitProps[2] = {"vr_crate", "vr_barrel"};
+
+enum class HitStage
+{
+    Wait,
+    Spawn,     // the grunt or the prop asked for (by `series`)
+    Settle,    // there and still
+    Blow,      // the blow asked until the game counts it
+    Watch,     // what it did
+    Done
+};
+
+struct HitTest
+{
+    bool on{false};
+    bool shots{false};
+    HitStage stage{HitStage::Wait};
+    int series{0};       // 0 grunt rested, 1 grunt out of stamina, 2-5 props (crate kick, crate shove, barrel kick, barrel
+                         // shove), 6 miss kick, 7 miss shove, 8 low stamina, 9 the wall
+    int frames{0};
+    int total{0};
+    int ent{0};
+    bool spawned{false};
+    glm::vec3 from{0.f}, last{0.f};
+    double lastAt{0.0};
+    int still{0};
+    float speedMax{0.f};
+    int countWas{0};
+    int decalsWas{0};
+    int missedWas{0};
+    float healthWas{0.f};
+    int blowFrames{0};
+    float travel[2]{0.f, 0.f};
+    float propSpeed[4]{0.f, 0.f, 0.f, 0.f};
+    float crateHealthWas{0.f}, surpriseWas{1.f};
+    testkit::Tally tally;
+};
+
+HitTest ht; // seat-shared: a test's own (one at a time)
+
+[[nodiscard]] bool hitKicks(int series)
+{
+    return series != 3 && series != 5 && series != 7;
+}
+
+void hitCheck(bool ok, const char* what)
+{
+    if(ht.tally.check(ok, "flat_kick_hit_test", what))
+    {
+        Con_Printf("flat_kick_hit_test: PASS %s\n", what);
+    }
+}
+
+[[nodiscard]] glm::vec2 level2(const glm::vec3& v)
+{
+    return {v.x, v.y};
+}
+
+// The loose prop (a Box3D body's mass) nearest 36 units ahead of him, within 24 (vr_physics_spawn's; on the server's VM).
+[[nodiscard]] int propAhead(const edict_t* p)
+{
+    const glm::vec3 at = geom::vec(p->v.origin) + levelFwdOf(cl.viewangles[YAW]) * 36.f;
+    int best = 0;
+    float bestD = 24.f;
+    for(int i = 1; i < qcvm->num_edicts; i++)
+    {
+        edict_t* e = EDICT_NUM(i);
+        if(e->free || e == p || (static_cast<int>(e->v.flags) & FL_MONSTER) || box3d::propMass(e) <= 0.f)
+        {
+            continue;
+        }
+        const float d = glm::length(level2(geom::vec(e->v.origin) - at));
+        if(d < bestD)
+        {
+            bestD = d;
+            best = i;
+        }
+    }
+    return best;
+}
+
+// Him `ahead` units short of the wall along his look (his origin moved; the client follows).
+void hitToWall(edict_t* p)
+{
+    const glm::vec3 org = geom::vec(p->v.origin);
+    const glm::vec3 fwd = levelFwdOf(cl.viewangles[YAW]);
+    vec3_t a, b;
+    geom::store(org, a);
+    geom::store(org + fwd * 2000.f, b);
+    const trace_t tr = SV_Move(a, p->v.mins, p->v.maxs, b, MOVE_NOMONSTERS, p);
+    const float free = tr.fraction * 2000.f + p->v.maxs[0]; // (the box's front at the wall: his origin its half-width short)
+    geom::store(org + fwd * za::max(0.f, free - hitWallAhead), p->v.origin);
+    SV_LinkEdict(p, false);
+    Con_Printf("flat_kick_hit_test: the wall %.0f units ahead, moved %.0f to %.0f from it\n", free, free - hitWallAhead, hitWallAhead);
+}
+
+void hitEnd()
+{
+    HitTest& t = ht;
+    Con_Printf("flat_kick_hit_test: grunt travel rested %.1f, out of stamina %.1f; props kicked/shoved: crate %.1f/%.1f, barrel "
+               "%.1f/%.1f u/s (least %.0f)\n",
+        t.travel[0], t.travel[1], t.propSpeed[0], t.propSpeed[1], t.propSpeed[2], t.propSpeed[3], vr_flat_blow_prop_least.value);
+    Cbuf_AddText(va("vr_crate_health %g; vr_knockdown_surprise %g; vr_debug_stamina_hold 0; vr_stamina_set 1\n", t.crateHealthWas,
+        t.surpriseWas));
+    t.tally.verdict("flat_kick_hit_test");
+    t.on = false;
+}
+
+// What the blow did, checked once watched (or at once).
+void hitChecks(HitTest& t)
+{
+    const GameReport& r = report;
+    const Kick& k = st();
+    const float radius = za::clamp(vr_flat_kick_foot_radius.value, 0.f, 16.f);
+    switch(t.series)
+    {
+        case 0:
+        case 1:
+        {
+            const edict_t* g = liveMonster(t.ent);
+            t.travel[t.series] = g ? glm::length(level2(geom::vec(g->v.origin) - t.from)) : 0.f;
+            Con_Printf("flat_kick_hit_test: grunt %s: travel %.1f (slide %.1f matched to %.1f)\n", t.series ? "out of stamina" : "rested",
+                t.travel[t.series], r.slideFrom, r.slideTo);
+            if(t.series == 1)
+            {
+                hitCheck(r.slideTo > 0.f, "out of stamina the kick's slide was matched to the stagger's travel");
+                hitCheck(t.travel[0] > 1.f && za::abs(t.travel[1] - t.travel[0]) <= hitTravelTol * t.travel[0],
+                    "the grunt kicked out of stamina goes about as far as one kicked rested");
+            }
+            return;
+        }
+        case 2:
+        case 3:
+        case 4:
+        case 5:
+        {
+            const int i = t.series - 2;
+            t.propSpeed[i] = t.speedMax;
+            const edict_t* e = t.ent > 0 && t.ent < qcvm->num_edicts ? EDICT_NUM(t.ent) : nullptr;
+            const float mass = e && !e->free ? box3d::propMass(const_cast<edict_t*>(e)) : 0.f;
+            Con_Printf("flat_kick_hit_test: %s %s: %.1f u/s (%.1f kg), props pushed %d (first %d)\n", hitProps[i / 2],
+                hitKicks(t.series) ? "kicked" : "shoved", t.speedMax, mass, r.props, r.propNum);
+            hitCheck(r.props >= 1 && r.propNum == t.ent && t.speedMax > vr_flat_blow_prop_least.value,
+                va("the %s %s moves faster than vr_flat_blow_prop_least", hitProps[i / 2], hitKicks(t.series) ? "kicked" : "shoved"));
+            if(t.series == 2)
+            {
+                const float health = e && !e->free ? e->v.health : 0.f;
+                Con_Printf("flat_kick_hit_test: the crate's kick: struck %d (ent %d), hits played %d, damage %.1f, health %.0f -> %.0f; "
+                           "the foot stopped %d at %d, %.1f units off its surface\n",
+                    r.struck, r.struckEnt, r.struckSound, r.struckDamage, t.healthWas, health, k.stopped ? 1 : 0, k.stopEnt, k.stopGap);
+                hitCheck(k.stopped && k.stopEnt == t.ent && k.stopGap > -1.f && k.stopGap < radius + 3.f,
+                    "the kicking foot stops at the crate's mesh");
+                hitCheck(r.struck == 2 && r.struckEnt == t.ent && r.struckSound > 0 && r.struckDamage > 0.f && health < t.healthWas,
+                    "the kick on the crate is a melee hit (its sound, its damage)");
+            }
+            return;
+        }
+        case 6:
+        case 7:
+        {
+            const float cost = vr_shove_stamina_cost_2h.value * (t.series == 6 ? za::max(0.f, vr_flat_kick_stamina.value) : 1.f);
+            const float want = cost * za::max(0.f, vr_flat_blow_miss_stamina.value);
+            Con_Printf("flat_kick_hit_test: %s at nothing: missed %d, stamina asked %.2f (want %.2f)\n", t.series == 6 ? "kick" : "shove",
+                r.missed - t.missedWas, r.missPaid, want);
+            hitCheck(r.missed == t.missedWas + 1 && want > 0.f && za::abs(r.missPaid - want) < 0.01f,
+                t.series == 6 ? "a missed kick costs vr_flat_blow_miss_stamina of its stamina" :
+                                "a missed shove costs vr_flat_blow_miss_stamina of its stamina");
+            return;
+        }
+        case 8:
+        {
+            const float want = times(k.speed).impact() * 72.f;
+            Con_Printf("flat_kick_hit_test: out of stamina: speed %.2f, the blow %d frames from the press (want %.0f)\n", k.speed,
+                t.blowFrames, want);
+            hitCheck(za::abs(k.speed - za::clamp(vr_flat_blow_tired_slow.value, 0.1f, 1.f)) < 0.02f && za::abs(t.blowFrames - want) <= 4.f,
+                "out of stamina the kick plays at vr_flat_blow_tired_slow, its blow landing as the slowed leg reaches out");
+            return;
+        }
+        case 9:
+        {
+            const int decals = decals::liveCount();
+            Con_Printf("flat_kick_hit_test: the wall: struck %d (ent %d) at %.1f, hits played %d, decals %d -> %d; the foot stopped %d "
+                       "at %d, %.1f units off it\n",
+                r.struck, r.struckEnt, r.struckDist, r.struckSound, t.decalsWas, decals, k.stopped ? 1 : 0, k.stopEnt, k.stopGap);
+            hitCheck(k.stopped && k.stopEnt == 0 && k.stopGap > -1.f && k.stopGap < radius + 3.f, "the kicking foot stops at the wall");
+            hitCheck(r.struck == 1 && r.struckSound > 0 && decals > t.decalsWas, "the kick on the wall is a melee hit (its sound, a dent)");
+            return;
+        }
+        default:
+            return;
+    }
+}
+
+[[nodiscard]] bool hitStep(HitTest& t)
+{
+    const progs::ServerVm vm;
+    edict_t* p = progs::localPlayer();
+    t.frames++;
+    const bool prop = t.series >= 2 && t.series <= 5;
+    const bool grunt = t.series <= 1;
+    const auto next = [&t] {
+        t.series++;
+        t.stage = t.series > 9 ? HitStage::Done : HitStage::Spawn;
+        t.frames = 0;
+    };
+    switch(t.stage)
+    {
+        case HitStage::Wait:
+            if(p)
+            {
+                Cbuf_AddText("vr_knockdown 1; vr_knockdown_surprise 0; vr_crate_health 9999\n");
+                t.stage = HitStage::Spawn;
+                t.frames = 0;
+            }
+            break;
+        case HitStage::Spawn:
+            if(t.frames == 1)
+            {
+                t.spawned = false;
+                if(t.ent > 0)
+                {
+                    Cbuf_AddText(va("vr_test_remove %d\n", t.ent));
+                    t.ent = 0;
+                }
+                // (Stamina: rested and held for all but the exhausted grunt and the low-stamina kick.)
+                Cbuf_AddText(t.series == 1 || t.series == 8 ? "vr_stamina_set 0; vr_debug_stamina_hold 1\n" :
+                                                               "vr_debug_stamina_hold 0; vr_stamina_set 1; vr_debug_stamina_hold 1\n");
+                return false;
+            }
+            if(grunt)
+            {
+                if(!t.spawned && t.frames % 30 == 15 && findGrunt(p) != 0)
+                {
+                    Cbuf_AddText("vr_test_kill 1\n");
+                }
+                else if(!t.spawned && t.frames > 2 && findGrunt(p) == 0)
+                {
+                    t.spawned = true;
+                    Cbuf_AddText("vr_test_spawn 0; vr_test_spawn_dist 44; impulse 241\n");
+                }
+                else if(t.spawned && (t.ent = findGrunt(p)) > 0)
+                {
+                    t.stage = HitStage::Settle;
+                    t.frames = 0;
+                }
+            }
+            else if(prop)
+            {
+                if(!t.spawned && t.frames > 2)
+                {
+                    t.spawned = true;
+                    Cbuf_AddText(va("vr_physics_spawn %s 36\n", hitProps[(t.series - 2) / 2]));
+                }
+                else if(t.spawned && (t.ent = propAhead(p)) > 0)
+                {
+                    t.stage = HitStage::Settle;
+                    t.frames = 0;
+                    t.still = 0;
+                    t.last = geom::vec(EDICT_NUM(t.ent)->v.origin);
+                }
+            }
+            else if(t.frames > 2)
+            {
+                if(t.series == 9)
+                {
+                    hitToWall(p);
+                }
+                t.stage = HitStage::Settle;
+                t.frames = 0;
+            }
+            if(t.frames > hitGiveUp)
+            {
+                hitCheck(false, va("timed out (series %d: nothing to hit)", t.series));
+                t.stage = HitStage::Done;
+            }
+            break;
+        case HitStage::Settle:
+        {
+            if(t.series == 8 && t.frames <= 30)
+            {
+                // (The speed's own steps, 10 frames each for his hud's stats: none, half the threshold, rested; then none
+                // again for the kick.)
+                const float at = za::clamp(vr_flat_blow_tired_at.value, 0.f, 1.f);
+                const float slow = za::clamp(vr_flat_blow_tired_slow.value, 0.1f, 1.f);
+                const float fast = za::clamp(vr_flat_blow_tired_fast.value, 0.1f, 1.f);
+                const float now = flatplay::tiredSpeed();
+                if(t.frames == 10)
+                {
+                    Con_Printf("flat_kick_hit_test: speed with no stamina %.2f\n", now);
+                    hitCheck(za::abs(now - slow) < 0.02f, "with no stamina the blows' speed is vr_flat_blow_tired_slow");
+                    Cbuf_AddText(va("vr_stamina_set %g\n", at * 0.5f));
+                }
+                else if(t.frames == 20)
+                {
+                    const float want = slow + (fast - slow) * 0.5f;
+                    Con_Printf("flat_kick_hit_test: speed at half the threshold %.2f (want %.2f)\n", now, want);
+                    hitCheck(za::abs(now - want) < 0.03f, "at half vr_flat_blow_tired_at the speed is halfway from the tired to the exhausted");
+                    Cbuf_AddText("vr_stamina_set 1\n");
+                }
+                else if(t.frames == 30)
+                {
+                    hitCheck(now == 1.f, "rested the blows play at full speed");
+                    Cbuf_AddText("vr_stamina_set 0\n");
+                }
+                break;
+            }
+            if(prop && t.ent > 0)
+            {
+                const glm::vec3 now = geom::vec(EDICT_NUM(t.ent)->v.origin);
+                t.still = glm::length(now - t.last) < 0.05f ? t.still + 1 : 0;
+                t.last = now;
+            }
+            // (10 frames: the stamina set reaches his hud's stats; a prop still for 12.)
+            if(t.frames >= 10 && !busy() && !flatplay::shoving(0) && !flatplay::shoving(1) && (!prop || t.still >= 12 || t.frames > 300))
+            {
+                if(t.ent > 0)
+                {
+                    const edict_t* e = EDICT_NUM(t.ent);
+                    t.from = t.last = geom::vec(e->v.origin);
+                    t.healthWas = e->v.health;
+                    t.lastAt = qcvm->time;
+                }
+                t.countWas = hitKicks(t.series) ? report.kicks : report.shoves;
+                t.missedWas = report.missed;
+                t.decalsWas = decals::liveCount();
+                t.blowFrames = 0;
+                t.stage = HitStage::Blow;
+                t.frames = 0;
+            }
+            break;
+        }
+        case HitStage::Blow:
+        {
+            t.blowFrames++;
+            const int now = hitKicks(t.series) ? report.kicks : report.shoves;
+            if(now != t.countWas)
+            {
+                t.stage = HitStage::Watch;
+                t.frames = 0;
+                t.speedMax = 0.f;
+                if(t.shots && (t.series == 2 || t.series == 9))
+                {
+                    Cbuf_AddText("screenshot\n");
+                }
+                if(t.series >= 6)
+                {
+                    t.frames = 1000; // (nothing to watch but the dent, a few frames on)
+                }
+            }
+            else if(t.frames > hitGiveUp)
+            {
+                hitCheck(false, va("timed out (series %d: the blow never landed)", t.series));
+                t.stage = HitStage::Done;
+            }
+            else if(t.blowFrames == 1 || !(hitKicks(t.series) ? busy() : flatplay::shoving(0) || flatplay::shoving(1)))
+            {
+                // (Asked once, again only if it did not take: the low-stamina kick's frames are counted from its press.)
+                Cbuf_AddText(hitKicks(t.series) ? "vr_flat_kick_now\n" : "vr_flat_shove_now\n");
+                if(t.blowFrames > 1)
+                {
+                    t.blowFrames = 1;
+                }
+            }
+            break;
+        }
+        case HitStage::Watch:
+        {
+            if(prop && t.ent > 0 && !EDICT_NUM(t.ent)->free)
+            {
+                const glm::vec3 now = geom::vec(EDICT_NUM(t.ent)->v.origin);
+                const double dt = qcvm->time - t.lastAt;
+                if(dt > 1e-4)
+                {
+                    t.speedMax = za::max(t.speedMax, glm::length(level2(now - t.last)) / static_cast<float>(dt));
+                }
+                t.last = now;
+                t.lastAt = qcvm->time;
+            }
+            const int frames = grunt ? hitTravelFrames : prop ? hitPropFrames : t.series == 9 ? 1006 : 1000;
+            if(t.frames >= frames)
+            {
+                hitChecks(t);
+                next();
+            }
+            break;
+        }
+        case HitStage::Done:
+            break;
+    }
+    return t.stage == HitStage::Done;
+}
+
+void hitTestFrame()
+{
+    HitTest& t = ht;
+    if(!t.on)
+    {
+        return;
+    }
+    if(++t.total > hitGiveUp * 20)
+    {
+        hitCheck(false, "timed out (the whole test)");
+        hitEnd();
+        return;
+    }
+    if(sv.active && cls.signon == SIGNONS && hitStep(t))
+    {
+        hitEnd();
+    }
+}
+
+void hitTest_f()
+{
+    ht = HitTest{};
+    ht.on = true;
+    ht.shots = Cmd_Argc() >= 2 && !q_strcasecmp(Cmd_Argv(1), "shots");
+    ht.crateHealthWas = vr_crate_health.value;
+    ht.surpriseWas = vr_knockdown_surprise.value;
+    Con_Printf("flat_kick_hit_test: started\n");
+}
+
 } // namespace
 
 void init()
@@ -940,6 +1391,7 @@ void init()
     Cmd_AddCommand("vr_flat_kick_report", report_f);   // Debug > Reports
     Cmd_AddCommand("vr_flat_kick_test", kickTest_f);   // Debug > Tests
     Cmd_AddCommand("vr_flat_kick_aim_test", aimTest_f); // Debug > Tests (kick2h)
+    Cmd_AddCommand("vr_flat_kick_hit_test", hitTest_f); // Debug > Tests (kickhit)
 }
 
 void press(const char* from)
@@ -992,6 +1444,7 @@ void frame(bool on)
 {
     testFrame();
     aimTestFrame();
+    hitTestFrame();
     Kick& k = st();
     if(!on)
     {

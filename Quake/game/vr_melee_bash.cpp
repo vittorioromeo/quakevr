@@ -3460,8 +3460,18 @@ void VR_FlatShove (float xHand, float xBoth)
 	// blow's line pushed by its push (vr_flat_blow_prop_speed times it, vr_flat_blow_prop_mass behind it: a heavy one moves less).
 	{
 		int first = 0;
-		kickReport.props = qvr::flatkick::pushProps (lineFrom, lineTo, lineAcross,
-			qbi::max_(0.0f, qvr::vr_flat_blow_prop_speed.value) * t4, qbi::max_(0.0f, qvr::vr_flat_blow_prop_mass.value), first);
+		const float propSpeed = qbi::max_(0.0f, qvr::vr_flat_blow_prop_speed.value) * t4;
+		const float propMass = qbi::max_(0.0f, qvr::vr_flat_blow_prop_mass.value);
+		kickReport.props = qvr::flatkick::pushProps (lineFrom, lineTo, lineAcross, propSpeed, propMass, first);
+		if (!kick)
+		{
+			// (A shove's body behind its hands: a prop lower than them (a crate, a barrel on the floor) met at his hips, the
+			// kick's height, as far out.)
+			int low = 0;
+			const glm::vec3 drop (0.0f, 0.0f, lineFrom.z - (self->origin.z - 4.0f));
+			kickReport.props += qvr::flatkick::pushProps (lineFrom - drop, lineTo - drop, glm::vec3 (0.0f), propSpeed, propMass, low);
+			first = first ? first : low;
+		}
 		kickReport.propNum = first;
 	}
 	// The kick's contact (a wall, a brush, a prop's mesh) when no monster took it: a melee hit there (VR_FlatKick_Strike).
