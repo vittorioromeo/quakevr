@@ -275,6 +275,15 @@ static inline void qcpp_leave (qcvm_t *vm)
 	(void)G;                                     \
 	qcpp_enter (vm, fn, n)
 #define QCPP_LEAVE() qcpp_leave (vm)
+// the translation's locals (vm, qg, G) without the frame: a function rewritten on game_ent.h (its frame a
+// game::FnFrame, GAME_CPP_IDIOMS.md step 2) whose body still uses the macros that read them
+#define QCPP_VM()                       \
+	qcvm_t *const vm = qcvm;            \
+	float *const qg = vm->globals;      \
+	qglobals *const G = (qglobals *)qg; \
+	(void)vm;                           \
+	(void)qg;                           \
+	(void)G
 // a loop iteration's count (its header block's n statements) and the runaway check (the VM's limit, never reached
 // sooner than in the VM: these statements surely run)
 #define QCPP_LOOP(n)                                   \

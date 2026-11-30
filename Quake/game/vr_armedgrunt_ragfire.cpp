@@ -9,6 +9,7 @@
 #include "decls/weapons.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -17,10 +18,6 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int vr_ag_rf_since = 979;
-constexpr int vr_ag_rf_next = 978;
-constexpr int vr_ag_rf_corr = 4197;
-constexpr int vr_ag_rf_shots = 980;
 } // namespace fld
 namespace qb
 {
@@ -30,6 +27,15 @@ constexpr int sprintf = 65;
 constexpr int traceline = 15;
 constexpr int makevectors = 2;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_AG_RagFireGun = 20312;
+constexpr int VR_AG_RagFireInterval = 20313;
+constexpr int VR_AG_RagFire = 20314;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -38,7 +44,8 @@ namespace qc
 // vr_armedgrunt_ragfire.qc:36
 float VR_AG_RagFireGun (int p)
 {
-	QCPP_ENTERF(20312, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AG_RagFireGun, 1);
 	float t1 = F(87330); // (read before written on a path: the VM's slot)
 	float wid, t0;
 	int inst;
@@ -46,7 +53,7 @@ float VR_AG_RagFireGun (int p)
 	if (!p)
 	{
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// float wid = p.weapon;
 	wid = E(p)->weapon;
@@ -62,7 +69,7 @@ float VR_AG_RagFireGun (int p)
 	if (t0 && t1)
 	{
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// return wid == WID_SHOTGUN || wid == WID_NAILGUN || wid == WID_NAILPISTOL || wid == WID_REVOLVER ||
 	t0 = (wid == 4.0f) || (wid == 6.0f);
@@ -70,7 +77,7 @@ float VR_AG_RagFireGun (int p)
 	t0 = t0 || (wid == 31.0f);
 	// wid == WID_GRUNTGUN || wid == WID_ENFRIFLE;
 	t0 = t0 || (wid == 15.0f);
-	return QRET(t0 || (wid == 16.0f));
+	return t0 || (wid == 16.0f);
 }
 
 // vr_armedgrunt_ragfire.qc:53 (ragrate: the held weapon's own standing rate, times vr_agrunt_ragfire_rate)
@@ -81,7 +88,8 @@ float VR_AG_RagFireGun (int p)
 // shot after it became a ragdoll, one pause on.
 float VR_AG_RagFireInterval (int g_, int p, float first)
 {
-	QCPP_ENTERF(20313, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AG_RagFireInterval, 3);
 	float rate, iv, fr;
 	int oldself;
 	rate = qbi::max_(0.0500000007f, qbi::cvar_hget(G->cvarh_vr_agrunt_ragfire_rate));
@@ -92,19 +100,20 @@ float VR_AG_RagFireInterval (int g_, int p, float first)
 		{
 			iv = 0.100000001f;
 		}
-		return QRET(iv / rate);
+		return iv / rate;
 	}
 	oldself = G->self;
 	G->self = g_;
 	fr = qc::VR_AGAI_FireRate();
 	G->self = oldself;
-	return QRET((1.0f + qbi::random()) / fr / rate);
+	return (1.0f + qbi::random()) / fr / rate;
 }
 
 // vr_armedgrunt_ragfire.qc:60
 void VR_AG_RagFire (int g_, int p)
 {
-	QCPP_ENTERF(20314, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AG_RagFire, 3);
 	float t12 = F(87330); // (read before written on a path: the VM's slot)
 	float reach, aimed, c, ang, blocked, steer, err, before;
 	int t, oldself, ternary_77531, ternary_77548, ternary_77549, t0;
@@ -131,7 +140,7 @@ void VR_AG_RagFire (int g_, int p)
 	if (QF(t0) || t12)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(!p.vr_ag_native && p.weaponinst.wi_clip < 1)
 	t0 = QI(!E(p)->vr_ag_native);
@@ -142,7 +151,7 @@ void VR_AG_RagFire (int g_, int p)
 	if (QF(t0) && t12)
 	{
 		// return; // (empty: it reloads once it is up)
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// entity t = g.enemy;
 	t = E(g_)->enemy;
@@ -160,7 +169,7 @@ void VR_AG_RagFire (int g_, int p)
 	if (QF(t0) || t12)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(!cvar_hget(cvarh_vr_agrunt_ragfire_held) && VR_Knockdown_Held(g))
 	t0 = QI(!qbi::cvar_hget(G->cvarh_vr_agrunt_ragfire_held));
@@ -171,7 +180,7 @@ void VR_AG_RagFire (int g_, int p)
 	if (QF(t0) && F(OFS_RETURN))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(g.vr_ag_rf_since != g.vr_kd_since || !g.vr_ag_rf_next)
 	t12 = E(g_)->vr_kd_since;
@@ -183,12 +192,12 @@ void VR_AG_RagFire (int g_, int p)
 	if (QF(t0) || t12)
 	{
 		// g.vr_ag_rf_since = g.vr_kd_since; // (a new ragdoll: its first shot an interval on)
-		QSETF(g_, fld::vr_ag_rf_since, 675544, E(g_)->vr_kd_since);
+		Ent (g_).set (&qfields::vr_ag_rf_since, E(g_)->vr_kd_since);
 		// g.vr_ag_rf_next = time + VR_AG_RagFireInterval(p);
 		F(OFS_RETURN) = qc::VR_AG_RagFireInterval(g_, p, 1.0f);
-		QSETF(g_, fld::vr_ag_rf_next, 675549, G->time + F(OFS_RETURN));
+		Ent (g_).set (&qfields::vr_ag_rf_next, G->time + F(OFS_RETURN));
 		// g.vr_ag_rf_corr = '0 0 0';
-		QSETV3(g_, fld::vr_ag_rf_corr, 675551, glm::vec3(0.0f, 0.0f, 0.0f));
+		Ent (g_).set (&qfields::vr_ag_rf_corr, glm::vec3(0.0f, 0.0f, 0.0f));
 	}
 	// entity oldself = self;
 	oldself = G->self;
@@ -233,7 +242,7 @@ void VR_AG_RagFire (int g_, int p)
 			corr = QV(OFS_RETURN) * G->VR_MELEE_POMMEL_SWORD_;
 		}
 		// g.vr_ag_rf_corr = corr;
-		QSETV3(g_, fld::vr_ag_rf_corr, 675596, corr);
+		Ent (g_).set (&qfields::vr_ag_rf_corr, corr);
 		// vector want = normalize(to + corr);
 		want = qbi::normalize(to + corr);
 		// vector barrel = cvar_hget(cvarh_vr_agrunt_ragfire_wrist) ? fw : '0 0 0';
@@ -265,7 +274,7 @@ void VR_AG_RagFire (int g_, int p)
 	if (G->time < E(g_)->vr_ag_rf_next)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(ang > cvar_hget(cvarh_vr_agrunt_ragfire_cone))
 	t0 = QI(ang > qbi::cvar_hget(G->cvarh_vr_agrunt_ragfire_cone));
@@ -287,9 +296,9 @@ void VR_AG_RagFire (int g_, int p)
 			qc::VR_AG_Log(QI(QBUILTINF(qb::sprintf, QSTR(71963, "ragfire: %s pointing %.0f deg off its target (arm reach %s),..."), QF(E(p)->netname), ang, ternary_77531, E(p)->origin, m, fw)));
 		}
 		// g.vr_ag_rf_next = time + 0.25; // (looked at again soon: its arm swinging round)
-		QSETF(g_, fld::vr_ag_rf_next, 675666, G->time + 0.25f);
+		Ent (g_).set (&qfields::vr_ag_rf_next, G->time + 0.25f);
 		// return; // (pointing away: its arm still swinging round, or it can't)
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// vr_ag_rf_asked = vr_ag_rf_asked + 1;
 	G->vr_ag_rf_asked = G->vr_ag_rf_asked + 1.0f;
@@ -340,9 +349,9 @@ void VR_AG_RagFire (int g_, int p)
 		// vr_ag_rf_blocked = vr_ag_rf_blocked + 1;
 		G->vr_ag_rf_blocked = G->vr_ag_rf_blocked + 1.0f;
 		// g.vr_ag_rf_next = time + 0.2; // (looked at again soon: its arm moves)
-		QSETF(g_, fld::vr_ag_rf_next, 675729, G->time + 0.200000003f);
+		Ent (g_).set (&qfields::vr_ag_rf_next, G->time + 0.200000003f);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// float err = max(0, cvar_hget(cvarh_vr_agrunt_ragfire_error));
 	err = qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_agrunt_ragfire_error));
@@ -377,12 +386,12 @@ void VR_AG_RagFire (int g_, int p)
 	G->vr_ag_rf_dir = glm::vec3(0.0f, 0.0f, 0.0f);
 	// g.vr_ag_rf_next = time + VR_AG_RagFireInterval(p);
 	F(OFS_RETURN) = qc::VR_AG_RagFireInterval(g_, p, 0.0f);
-	QSETF(g_, fld::vr_ag_rf_next, 675763, G->time + F(OFS_RETURN));
+	Ent (g_).set (&qfields::vr_ag_rf_next, G->time + F(OFS_RETURN));
 	// if(vr_ag_shots_fired > before)
 	if (G->vr_ag_shots_fired > before)
 	{
 		// g.vr_ag_rf_shots = g.vr_ag_rf_shots + 1;
-		QSETF(g_, fld::vr_ag_rf_shots, 675769, E(g_)->vr_ag_rf_shots + 1.0f);
+		Ent (g_).set (&qfields::vr_ag_rf_shots, E(g_)->vr_ag_rf_shots + 1.0f);
 		// vr_ag_rf_fired = vr_ag_rf_fired + 1;
 		G->vr_ag_rf_fired = G->vr_ag_rf_fired + 1.0f;
 		// vr_ag_rf_shot_ang = ang;
@@ -409,7 +418,6 @@ void VR_AG_RagFire (int g_, int p)
 		qc::VR_AG_Log(QI(QBUILTINF(qb::sprintf, QSTR(71965, "ragfire: %s fired as a ragdoll (%s), its gun %.1f deg off %s..."), QF(E(p)->netname), ternary_77548, ang, QF(E(t)->classname), F(OFS_RETURN))));
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

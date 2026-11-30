@@ -10872,6 +10872,45 @@ automation and effort, tool updates, pitfalls).
   `self` may be hoisted only while callees restore it; the merged immediates (`I(616)` is "" and 0, named cVR_OffHand).
 - **Next:** step 2 of the plan (a script: frames, stores, self hoist) over the hot files first (the armed grunts, the
   player, ai/fight/combat), proven by state hashes per batch.
+## qcidiom4: GAME_CPP_IDIOMS.md step 2, the conversion script (frames, stores, self hoist) on the hot files (branch agent/qcidiom4, 2026-11-30)
+
+- **Prerequisites:** `game_frames.py` reads a rewritten function's frame (`FnFrame frame (fnum::x, n)` with the file's
+  `namespace fnum`) and skips `QCPP_VM ();` / the frame / the self line before QCPP_STATE; `qvr_checks game_fnum` (new,
+  fatal in `all`): every `namespace fnum` constant is its game_table.cpp line by name and index. game_rt.h's `QCPP_VM ()`:
+  the translation's vm/qg/G locals without the frame, for a rewritten body that still uses the macros.
+- **The script** (`Misc/quakevr/game_idiom.py <files>`, `--dry`, `--analysis`): per translated function,
+  `QCPP_ENTERF(N, n)` -> `QCPP_VM (); const FnFrame frame (fnum::name, n);` (name: game_table.cpp's line N; the
+  `ArraySet*x` accessors, not identifiers, are left), `QCPP_LEAVE(); return;` -> `return;`, `return QRET(x);` ->
+  `return x;`, the last `return;` dropped, `QCPP_LOOP(n)` -> `frame.loop (n)`; `QSETF/I/V3(e, fld::f, s, v)` ->
+  `Ent (e).set (&qfields::f, v)` / `game::self ().set` / `self.set` when f is a qfields member of that type and offset
+  (components such as angles_x stay); the fld offsets no store uses any more are dropped (a file compiled alone, outside
+  its unity group, warned). Deterministic and idempotent; each batch is one commit (its revert is the undo).
+- **Evaluation order:** the translation's qcpp_setf (vm, e, f, s, v) evaluated v before e (clang-cl's MS ABI, right to
+  left); `Ent (e).set (m, v)` evaluates e first. So a store is rewritten only when e makes no call and v makes no game or
+  engine call (macros and qbi:: are fine), unless e is a local or the hoisted self.
+- **The self analysis** (whole tree, 24,755 functions): a function preserves self when every `G->self = x` lies in a
+  save/restore region (`L = G->self` earlier, its block enclosing; the region ends at `G->self = L` on the assignment's
+  block path; returns allowed right after a restore (Killed's early exits), break/continue only when the restore is after
+  the loop they leave, no goto or label; L assigned nowhere else) and every call outside the regions preserves it:
+  game functions by greatest fixed point, builtins always (the engine restores self around touches/walkmove), dynamic
+  calls `QCALLD(E(x)->f)` by the functions field f can hold (stores of a function constant, field-to-field copies,
+  QCPP_STATE's think; any other value makes f unknown), other dynamic calls only if every function taken by value
+  preserves. Result: 17,956 preserve. Real clobbers keep the rest out: VR_Embed_Free (`self = was == e ? p : was`),
+  wpnthrow_handtouch_impl ("it leaves self the player"), t_movetarget (swaps self and other), the dwell ticks' unknown
+  dw_after/dw_ev; T_Damage reaches VR_Embed_Free, so ai_run, ai_stand and most monster thinks do not hoist (correctly).
+- **Batches** (the state hashes of 4 seeded scenes, fixed frames, `Misc/quakevr/game_idiom_hash.sh <agent> <label>`: e1m1 walked forward, hip1m1
+  fight 432 frames, bench_beasts_bare 600, bench_armed_mix16 600; base twice equal, then identical after each batch):
+  1. ai.cpp, fight.cpp, combat.cpp: 153 frames, 263 stores, 47 functions with self hoisted (238 reads).
+  2. the armed grunts (vr_armedgrunt, _pose, _play, _ai, _shot, _parry, _guard, _dazzle, _ragfire, _defs) and
+     orig_mon_soldier.cpp: 539 frames, 729 stores, 32 hoisted (150 reads).
+- **Compile time** (each file alone, clang-cl with the game's flags, min of 2-3 runs, busy machine): batch 1 1.71 ->
+  1.64 s, batch 2 5.33 -> 5.17 s (noise level: game_globals.h dominates).
+- **ad_sepulcher is not repeatable** (vr_bench_statehash differs run to run with the same seed: 4312/4335/4333/4316
+  edicts at the same frame, reseeded after the load too): replaced by bench_beasts_bare for the proof. Not chased.
+- **Not done:** pcperf's hip1m1 fight A/B (needs two ThinLTO builds and exclusive runs; step 2's runtime change is only
+  `self` kept in a register where hoisted and one frame exit); the monster files of hip1m1 (knights, ogres, zombies,
+  scrags, fiends), the player, the rest of the tree (the script runs on any file: `python Misc/quakevr/game_idiom.py
+  Quake/game/<f>.cpp`, build, `bash Misc/quakevr/game_idiom_hash.sh <agent> <label> <label>` against the base, the targeted tests).
 
 ## questopt5-5: MOVETYPE_NONE thinkers sleep until their think can fall due (branch agent/questopt5-5, 2026-11-30)
 

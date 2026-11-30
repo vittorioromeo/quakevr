@@ -118,6 +118,11 @@ def derive():
         if k >= 0:  # the file's offsets of globals (namespace g: arrays, a global without a qglobals member)
             for g in re.finditer(r'constexpr int (\w+) = (\d+);', text[k:text.find('} // namespace g', k)]):
                 gconst[where][g.group(1)] = int(g.group(2))
+        fnum = {}
+        k = text.find('namespace fnum\n{')
+        if k >= 0:  # a rewritten file's function numbers (game_ent.h's FnFrame (fnum::x, n): GAME_CPP_IDIOMS.md)
+            for g in re.finditer(r'constexpr int (\w+) = (\d+);', text[k:text.find('} // namespace fnum', k)]):
+                fnum[g.group(1)] = int(g.group(2))
         i = 0
         while i < len(lines):
             if lines[i] != '{' or i == 0 or not re.match(r'^[A-Za-z].*\w \(.*\)$', lines[i - 1]):
@@ -133,6 +138,10 @@ def derive():
                 if g:
                     num = int(g.group(1) or g.group(2))
                     break
+                g = re.search(r'FnFrame frame \(fnum::(\w+), \d+\);', l)
+                if g and g.group(1) in fnum:
+                    num = fnum[g.group(1)]
+                    break
             if num is not None:
                 bodies.append((num, code, where))
             i = j + 1
@@ -140,7 +149,8 @@ def derive():
     for num, code, where in bodies:
         for l in code:
             s = l.strip()
-            if not s or s.startswith('QCPP_ENTERF(') or s.startswith('QCCpp_EnterFn') or re.match(
+            if not s or s.startswith('QCPP_ENTERF(') or s.startswith('QCCpp_EnterFn') or s == 'QCPP_VM ();' or re.match(
+                    r'^const (?:game::)?(?:FnFrame frame \(fnum::\w+, \d+\)|Ent self = game::self \(\));$', s) or re.match(
                     r'^(?:\[\[maybe_unused\]\] )?[\w:]+ \w+(?: = [FIV]\(\d+\))?(?:, \w+(?: = [FIV]\(\d+\))?)*;(?: //.*)?$', s):
                 continue
             g = re.match(r'QCPP_STATE\(([-\d.e]+)f?, G->(\w+)\);$', s)
