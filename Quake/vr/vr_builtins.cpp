@@ -111,6 +111,7 @@
 #include "vr_selfcollide.hpp"
 #include "vr_twohand.hpp"
 #include "vr_units.hpp"
+#include "vr_units_bot.hpp" /* (vr_builtins_melee.inc) */
 #include "cvars/vr_cvars_agrunt.hpp"
 #include "cvars/vr_cvars_debug.hpp"
 #include "cvars/vr_cvars_knockdown.hpp"
