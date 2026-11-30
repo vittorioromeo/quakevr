@@ -130,6 +130,8 @@ struct ibuf_s {
 #define R_ALIAS_STEP(name, call) do { if (vr_profile_render) { VR_ProfileBegin (name); VR_TRACY_DETAIL (vr_tracy_render_zones, name, call); VR_ProfileEnd (); } else VR_TRACY_DETAIL (vr_tracy_render_zones, name, call); } while (0)
 // QVR (questopt5-8, vr_profile_detail 4): R_FlushAliasInstances' next step timed apart (set-up, uploads and binds, draws)
 #define R_FLUSH_STEP(name) do { if (vr_profile_render == 2) { VR_ProfileEnd (); VR_ProfileBegin (name); } } while (0)
+// QVR (questopt5-9, vr_profile_detail 4): a part of a step (the cull's, the light point's) timed apart
+#define R_ALIAS_SUB(name, call) do { if (vr_profile_render == 2) { VR_ProfileBegin (name); call; VR_ProfileEnd (); } else { call; } } while (0)
 #include "vr/iw/r_alias_caches.c" // QVR: the alias models' depth, eye and frame caches, frame lerp finish and pose history (moved out as it was)
 /*
 =================
@@ -360,7 +362,9 @@ static void R_AliasLightPoint (entity_t *e)
 	// this helps with models whose origin is slightly below ground level
 	// (e.g. some of the candles in the DOTM start map)
 	vec3_t		lightorg;
-	if (VR_ModelLightGrid (e, lightcolor)) // QVR: the baked light from every side (vr_model_light_grid), not the floor's
+	int			grid;
+	R_ALIAS_SUB ("light grid", grid = VR_ModelLightGrid (e, lightcolor)); // QVR: the baked light from every side (vr_model_light_grid), not the floor's
+	if (grid)
 		return;
 	VR_AliasLightOrigin (e, lightorg); // QVR: the origin, or a climbing hand's as if not moved for looks
 	if (!R_LightPoint (lightorg, 0.f, &e->lightcache))
@@ -1398,12 +1402,16 @@ static void R_AliasBoxThrough4 (const float m[16], const vec3_t lo, const vec3_t
 
 // e's world box as posed (model_matrix: its vertices' to the world); false: none (not posed, or not known)
 // (cached: the shadow pass's entry for e, set up by an earlier light: its box taken while of the same bone matrices)
+// (questopt5-9: eyestate 1 the first eye's, kept in `eye` for the second, or taken from the frame's shadow pass when it
+// was of the same bones and transform; 2 the second eye's, taken from the first's when of the same bones; r_perf_off
+// 512: made anew in each eye)
 static qboolean R_AliasPosedBox (entity_t *e, aliashdr_t *hdr, const float model_matrix[16], vec3_t mins, vec3_t maxs,
-	aliasdepthentry_t *cached, qboolean cachehit)
+	aliasdepthentry_t *cached, qboolean cachehit, aliaseyeentry_t *eye, int eyestate)
 {
 	const float *bones = NULL, *box;
 	vec3_t lo = {1e30f, 1e30f, 1e30f}, hi = {-1e30f, -1e30f, -1e30f};
 	int numbones, b, i;
+	const aliasdepthentry_t *shadow;
 	if (cached)
 		cached->boxbones = cachehit ? cached->boxbones : NULL;
 	if (hdr->poseverttype != PV_IQM)
@@ -1413,6 +1421,24 @@ static qboolean R_AliasPosedBox (entity_t *e, aliashdr_t *hdr, const float model
 	{
 		VectorCopy (cached->boxmins, mins);
 		VectorCopy (cached->boxmaxs, maxs);
+		return true;
+	}
+	if ((int) r_perf_off.value & 512)
+		eyestate = 0;
+	if (eyestate == 2 && bones && eye->boxbones == bones)
+	{
+		VectorCopy (eye->boxmins, mins);
+		VectorCopy (eye->boxmaxs, maxs);
+		return true;
+	}
+	if (eyestate == 1 && bones && (shadow = R_AliasDepthFind (e)) && shadow->boxbones == bones
+		&& !memcmp (shadow->model_matrix, model_matrix, sizeof (shadow->model_matrix)))
+	{
+		VectorCopy (shadow->boxmins, mins);
+		VectorCopy (shadow->boxmaxs, maxs);
+		eye->boxbones = bones;
+		VectorCopy (mins, eye->boxmins);
+		VectorCopy (maxs, eye->boxmaxs);
 		return true;
 	}
 	if (!bones || numbones < hdr->numbones || !(box = R_AliasBoneBoxes (hdr)))
@@ -1451,7 +1477,22 @@ static qboolean R_AliasPosedBox (entity_t *e, aliashdr_t *hdr, const float model
 		VectorCopy (mins, cached->boxmins);
 		VectorCopy (maxs, cached->boxmaxs);
 	}
+	if (eyestate == 1)
+	{
+		eye->boxbones = bones;
+		VectorCopy (mins, eye->boxmins);
+		VectorCopy (maxs, eye->boxmaxs);
+	}
 	return true;
+}
+
+// R_AliasPosedBox under vr_profile_detail 4's "cull box" scope (questopt5-9)
+static qboolean R_AliasPosedBoxTimed (entity_t *e, aliashdr_t *hdr, const float model_matrix[16], vec3_t mins, vec3_t maxs,
+	aliasdepthentry_t *cached, qboolean cachehit, aliaseyeentry_t *eye, int eyestate)
+{
+	qboolean ok;
+	R_ALIAS_SUB ("cull box", ok = R_AliasPosedBox (e, hdr, model_matrix, mins, maxs, cached, cachehit, eye, eyestate));
+	return ok;
 }
 
 // which of `faces` (the layered shadow faces, aliasfacebuf.viewproj) the box reaches: outside none of a face's four sides
@@ -1697,6 +1738,7 @@ static void R_DrawAliasModel_Real (entity_t *e, aliasmode_t mode)
 		eye->frame = e->frame;
 		eye->skinnum = e->skinnum;
 		eye->lit = 0;
+		eye->boxbones = NULL; // (its box: at the cull)
 		eye->lerpdata = lerpdata;
 		memcpy (eye->model_matrix, model_matrix, sizeof (model_matrix));
 		memcpy (eye->bounds_matrix, bounds_matrix, sizeof (bounds_matrix));
@@ -1716,7 +1758,7 @@ transformed:
 cull:
 	if (vr_profile_render) // QVR: (vr_profile_detail 3: the cull; ends at the lighting below)
 		VR_ProfileBegin ("alias cull");
-	posed = VR_AliasBonePoses (e, NULL) != 0; // QVR
+	R_ALIAS_SUB ("cull poses", posed = VR_AliasBonePoses (e, NULL) != 0); // QVR
 	facemask = aliasfaces ? *aliasfaces : 0;
 	if (cached && !cachehit)
 		cached->boxbones = NULL; // (a new entry: no box yet)
@@ -1728,8 +1770,8 @@ cull:
 		if (portal_split)
 			;
 		else if (!posed)
-			culled = !aliasfaces && !VR_FlatModelFovUncull (e) && R_CullModelForEntity (e); // (layered: the caller culled it by face)
-		else if ((cullmode = VR_AliasCullPosedOn (e, mode == ALIAS_DEPTH)) && R_AliasPosedBox (e, paliashdr, model_matrix, pmins, pmaxs, cached, cachehit))
+			R_ALIAS_SUB ("cull test", culled = !aliasfaces && !VR_FlatModelFovUncull (e) && R_CullModelForEntity (e)); // (layered: the caller culled it by face)
+		else if ((cullmode = VR_AliasCullPosedOn (e, mode == ALIAS_DEPTH)) && R_AliasPosedBoxTimed (e, paliashdr, model_matrix, pmins, pmaxs, cached, cachehit, eye, eyekeep ? 1 : eyeuse ? 2 : 0))
 		{
 			unsigned char before = facemask;
 			if (aliasfaces)
@@ -1742,7 +1784,7 @@ cull:
 			if (cullmode == 2 && culled)
 				wrong = R_AliasPosedWrong (e, paliashdr, model_matrix, (unsigned char) (before & ~facemask));
 		}
-		R_AliasCullCount (e, paliashdr, mode == ALIAS_DEPTH, tested, culled, posed, wrong);
+		R_ALIAS_SUB ("cull count", R_AliasCullCount (e, paliashdr, mode == ALIAS_DEPTH, tested, culled, posed, wrong));
 		if (culled == tested)
 		{
 			if (vr_profile_render)
