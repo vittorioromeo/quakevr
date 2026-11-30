@@ -144,6 +144,7 @@ void refresh();
 [[nodiscard]] int weaponCode(int i);
 [[nodiscard]] const char* codeName(int code); // "Random from Pool", "Unarmed", a weapon's name
 [[nodiscard]] int fits(int kind, int code);    // 0: not held by that kind; else 1, + 2 it pairs, + 4 * its class
+[[nodiscard]] const char* weaponModel(int code); // the model it is drawn with in a hand ("": none; QC asked once)
 [[nodiscard]] bool oneHanded(int kind, int code);          // it pairs (a one-handed melee weapon, a gun not too big)
 [[nodiscard]] bool pairs(int kind, int code, int code2);   // the two held one in each hand (both melee or both guns)
 [[nodiscard]] int infectCount();                // what it may be infected with (QC VR_INFECT_ROWS' rows: 0 none)
