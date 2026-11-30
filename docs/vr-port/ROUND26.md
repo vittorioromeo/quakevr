@@ -13459,3 +13459,26 @@ pipeline."
   gl_rmain.c (`R_SceneDrawnSize`). Details and measurements: TEMPORAL.md 9a.7.
 - Tests: `Misc/quakevr/dlss_test.sh` 4/4 on the 4090 (forced reasons + fallback; DLAA, Quality, Ultra Performance);
   flatscale 18/0, taaparticles 2/0 (flat TAA unchanged with DLSS off). Review shots: qvr-agents/qtune/scratch/dlss_review/.
+- **Follow-up (coordinator): the scenario_check hang after mp_coop_flatseat, found and fixed.** Cause: vrtesthall has one
+  info_player_start and no info_player_coop; the desk seat (vr_coop_flatseat 1) spawned onto the headset player there and
+  both were telefragged every run ("player was telefragged by player 2" / "player 2 was telefragged by player"), 72 units
+  from the hall's live wall buttons (START CALIBRATION = `vr_setup here`, POSITION, NEW GAME = `campaign 1; map start`).
+  Sometimes the deaths pressed one ("Position: Seated", "VR Calibration: starting", then vrstart or start loading): another
+  map mid-scene. A placed scene ended that way (runsetup's endBeforeRun, or worldReset) never got a verdict, so runall
+  waited for the 900 s timeout (run 4); during the load it was "abandoned: start loaded instead" (run 1). Reproduced with
+  the six neighbouring mp_coop scenes in 3 lanes at once: 2 of 6 lane runs hung.
+  - Fix (8ac55e6ad): mp_coop_flatseat on E1M1 (coop starts: no telefrag); vr_scenario runall fails a scene ended under it
+    (`SCNRUN|<id>|FAIL|ended by ...`) and goes on (the `interrupted` record, handled in frame()), never a timeout.
+  - Checks: the neighbours in 3 lanes, 2 rounds: 6/6 pass, no telefrag; scenario_check 5 runs in a row: 5/5 PASS (303
+    run, 0 failed, the 3 Map Library scenes skipped).
+  - Open: the coop spawn's "beside" logic (VR_CoopSpawnPoint, VR_DMPlaceBlocked) did not keep the desk seat off the start
+    on vrtesthall (no "coop spawn: every start taken" print with developer 1; not findradius's grid or mover list either):
+    a coop map with a single start may telefrag a joining local player. Not investigated further.
+  - Also fixed on the way (adf2e9b60): vmremove dropped VR_QCCpp_Init's call, so the linker stripped the game code's
+    flavour string and package-quakevr.ps1 refused the exe ("ironwail.exe has no game code built in"); vr_qc_cpp_info is
+    registered again from vr_main.cpp.
+  - **Full make_release without -Publish** on adf2e9b60 (-Apk build): beta profile 12/0 (the run before had
+    scenario_check's known flake mp_dm_hostile, ROUND26 "qcconv3v"; rerun clean), ThinLTO exe 0 warnings, installer
+    self-tests, shipped cache 29 files, release APK (1.2.0-beta7, check_apk 31/0, cert 504ff939...9119c0 =
+    release-cert.sha256), zip allowlist, latest.json, Setup's offline install, smoke launch: "built, nothing published".
+    Assets: QuakeVR.zip 446 MB, QuakeVR-Setup.exe 68 MB, QuakeVR.apk 36 MB, latest.json, SHA256SUMS.txt.
