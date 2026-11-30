@@ -27589,13 +27589,22 @@
 }
 // entity 93
 {
+"classname" "func_vr_worldui"
+"origin" "1776 385 60"
+"angle" "90"
+"page" "Locomotion"
+"clip" "-40 -44 350 46"
+"width" "96"
+}
+// entity 94
+{
 "classname" "info_vr_checkpoint"
 "origin" "2320 704 24"
 "angle" "0"
 "distance" "96"
 "targetname" "cp3"
 }
-// entity 94
+// entity 95
 {
 "classname" "light"
 "origin" "2448 464 120"
@@ -27603,7 +27612,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.8"
 }
-// entity 95
+// entity 96
 {
 "classname" "light"
 "origin" "2448 944 120"
@@ -27611,7 +27620,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.8"
 }
-// entity 96
+// entity 97
 {
 "classname" "light"
 "origin" "2688 464 120"
@@ -27619,7 +27628,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.8"
 }
-// entity 97
+// entity 98
 {
 "classname" "light"
 "origin" "2688 944 120"
@@ -27627,7 +27636,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.8"
 }
-// entity 98
+// entity 99
 {
 "classname" "light"
 "origin" "2880 464 120"
@@ -27635,7 +27644,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.8"
 }
-// entity 99
+// entity 100
 {
 "classname" "light"
 "origin" "2880 944 120"
@@ -27643,7 +27652,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.8"
 }
-// entity 100
+// entity 101
 {
 "classname" "light"
 "origin" "3352 464 356"
@@ -27651,7 +27660,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.8"
 }
-// entity 101
+// entity 102
 {
 "classname" "light"
 "origin" "3352 944 356"
@@ -27659,7 +27668,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.8"
 }
-// entity 102
+// entity 103
 {
 "classname" "func_worldtext_banner"
 "origin" "2380 956 120"
@@ -27668,7 +27677,7 @@
 "worldtext_scale" "0.32"
 "angle" "270"
 }
-// entity 103
+// entity 104
 {
 "classname" "func_worldtext_banner"
 "origin" "2956 840 112"
@@ -27677,7 +27686,7 @@
 "worldtext_scale" "0.28"
 "angle" "180"
 }
-// entity 104
+// entity 105
 {
 "classname" "func_worldtext_banner"
 "origin" "3164 600 276"
@@ -27686,7 +27695,7 @@
 "worldtext_scale" "0.3"
 "angle" "180"
 }
-// entity 105
+// entity 106
 {
 "classname" "func_vr_tip"
 "origin" "2500 704 56"
@@ -27694,7 +27703,7 @@
 "message" "Press A, or jump for real, to jump.\nJump over the yellow barriers.{flat}Press {key:+jump} to jump.\nJump over the yellow barriers."
 "distance" "253"
 }
-// entity 106
+// entity 107
 {
 "classname" "func_vr_tip"
 "origin" "2944 704 70"
@@ -27702,7 +27711,7 @@
 "message" "Grip a rung with an empty hand, pull\ndown; grip the next one with the other.{flat}Walk into the rungs to climb them;\nback (or look down) climbs down."
 "distance" "173"
 }
-// entity 107
+// entity 108
 {
 "classname" "func_vr_tip"
 "origin" "2944 600 64"
@@ -27710,7 +27719,7 @@
 "message" "Can't take hold? Climbing may be off:\npress CLIMBING to turn it on."
 "distance" "184"
 }
-// entity 108
+// entity 109
 {
 "classname" "func_button"
 "angle" "0"
@@ -27733,7 +27742,7 @@
 ( 2960 591 39 ) ( 2960 591 57 ) ( 2960 609 39 ) +0basebtn [ 0 -1 0 26.666667 ] [ 0 0 -1 5.333333 ] 0 0.5625 0.5625
 }
 }
-// entity 109
+// entity 110
 {
 "classname" "func_vr_tip"
 "origin" "3144 704 216"
@@ -27741,7 +27750,7 @@
 "message" "Jump, reach up and grip the edge\nas you rise: then pull yourself up.{flat}Jump, hold {key:+jump} and look up at the\nedge: you pull yourself up onto it."
 "distance" "184"
 }
-// entity 110
+// entity 111
 {
 "classname" "info_vr_checkpoint"
 "origin" "3632 704 280"
@@ -27749,7 +27758,7 @@
 "distance" "96"
 "targetname" "cp4"
 }
-// entity 111
+// entity 112
 {
 "classname" "light"
 "origin" "3696 576 488"
@@ -27757,7 +27766,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 112
+// entity 113
 {
 "classname" "light"
 "origin" "3696 832 488"
@@ -27765,7 +27774,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 113
+// entity 114
 {
 "classname" "light"
 "origin" "3952 576 488"
@@ -27773,7 +27782,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 114
+// entity 115
 {
 "classname" "light"
 "origin" "3952 832 488"
@@ -27781,7 +27790,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 115
+// entity 116
 {
 "classname" "light"
 "origin" "3920 800 104"
@@ -27789,21 +27798,21 @@
 "_color" "0.7 0.85 1"
 "wait" "0.6"
 }
-// entity 116
+// entity 117
 {
 "classname" "light"
 "origin" "3920 1040 112"
 "light" "220"
 "_color" "0.7 0.85 1"
 }
-// entity 117
+// entity 118
 {
 "classname" "light"
 "origin" "4016 1136 112"
 "light" "220"
 "_color" "0.7 0.85 1"
 }
-// entity 118
+// entity 119
 {
 "classname" "func_button"
 "angle" "90"
@@ -27826,7 +27835,7 @@
 ( 3769 952 295 ) ( 3769 952 313 ) ( 3769 960 295 ) +0basebtn [ 0 1 0 4 ] [ 0 0 -1 12.444444 ] 0 2 0.5625
 }
 }
-// entity 119
+// entity 120
 {
 "classname" "func_worldtext_banner"
 "origin" "3760 956 406"
@@ -27835,7 +27844,7 @@
 "worldtext_scale" "0.28"
 "angle" "270"
 }
-// entity 120
+// entity 121
 {
 "classname" "func_vr_tip"
 "origin" "3760 930 320"
@@ -27843,7 +27852,7 @@
 "message" "Immersive swimming: pull your arms\nthrough the water like a breast stroke.\nPress SWIMMING for the stick instead.{flat}Swim where you look with the move\nkeys; hold {key:+jump} to rise."
 "distance" "230"
 }
-// entity 121
+// entity 122
 {
 "classname" "func_vr_tip"
 "origin" "3920 800 296"
@@ -27851,7 +27860,7 @@
 "message" "Dive in here: the way on is\nunder the water, to the north."
 "distance" "230"
 }
-// entity 122
+// entity 123
 {
 "classname" "light"
 "origin" "3696 1104 456"
@@ -27859,7 +27868,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 123
+// entity 124
 {
 "classname" "light"
 "origin" "3696 1296 456"
@@ -27867,7 +27876,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 124
+// entity 125
 {
 "classname" "light"
 "origin" "3952 1104 456"
@@ -27875,7 +27884,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 125
+// entity 126
 {
 "classname" "light"
 "origin" "3952 1296 456"
@@ -27883,7 +27892,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 126
+// entity 127
 {
 "classname" "light"
 "origin" "4208 1104 456"
@@ -27891,7 +27900,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 127
+// entity 128
 {
 "classname" "light"
 "origin" "4208 1296 456"
@@ -27899,7 +27908,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 128
+// entity 129
 {
 "classname" "light"
 "origin" "4160 1184 104"
@@ -27907,7 +27916,7 @@
 "_color" "0.7 0.85 1"
 "wait" "0.6"
 }
-// entity 129
+// entity 130
 {
 "classname" "func_vr_tip"
 "origin" "4160 1184 286"
@@ -27915,7 +27924,7 @@
 "message" "Climb out: grip the edge and pull,\nor swim to the steps.{flat}Climb out: swim at the edge\nand jump, or swim to the steps."
 "distance" "230"
 }
-// entity 130
+// entity 131
 {
 "classname" "light"
 "origin" "4592 1104 456"
@@ -27923,7 +27932,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 131
+// entity 132
 {
 "classname" "light"
 "origin" "4592 1296 456"
@@ -27931,7 +27940,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 132
+// entity 133
 {
 "classname" "light"
 "origin" "4784 1104 456"
@@ -27939,7 +27948,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 133
+// entity 134
 {
 "classname" "light"
 "origin" "4784 1296 456"
@@ -27947,7 +27956,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 134
+// entity 135
 {
 "classname" "func_worldtext_banner"
 "origin" "4876 1200 376"
@@ -27956,7 +27965,7 @@
 "worldtext_scale" "0.3"
 "angle" "180"
 }
-// entity 135
+// entity 136
 {
 "classname" "func_vr_tip"
 "origin" "4600 1200 306"
@@ -27964,7 +27973,7 @@
 "message" "Step into the hole. Falling this far\ncosts you a little health."
 "distance" "207"
 }
-// entity 136
+// entity 137
 {
 "classname" "info_vr_checkpoint"
 "origin" "4688 1200 -120"
@@ -27972,7 +27981,7 @@
 "distance" "128"
 "targetname" "cp5"
 }
-// entity 137
+// entity 138
 {
 "classname" "light"
 "origin" "4560 1088 40"
@@ -27980,7 +27989,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 138
+// entity 139
 {
 "classname" "light"
 "origin" "4560 1344 40"
@@ -27988,7 +27997,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 139
+// entity 140
 {
 "classname" "light"
 "origin" "4816 1088 40"
@@ -27996,7 +28005,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 140
+// entity 141
 {
 "classname" "light"
 "origin" "4816 1344 40"
@@ -28004,31 +28013,31 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 141
+// entity 142
 {
 "classname" "item_health"
 "origin" "4496 1376 -110"
 "spawnflags" "1"
 }
-// entity 142
+// entity 143
 {
 "classname" "item_health"
 "origin" "4560 1376 -110"
 "spawnflags" "1"
 }
-// entity 143
+// entity 144
 {
 "classname" "item_health"
 "origin" "4544 1024 -142"
 "spawnflags" "1"
 }
-// entity 144
+// entity 145
 {
 "classname" "item_health"
 "origin" "4880 1424 -78"
 "spawnflags" "1"
 }
-// entity 145
+// entity 146
 {
 "classname" "func_vr_restock"
 "origin" "4544 1392 -110"
@@ -28038,7 +28047,7 @@
 "distance" "128"
 "contentsflags" "1"
 }
-// entity 146
+// entity 147
 {
 "classname" "func_worldtext_banner"
 "origin" "4544 1468 -24"
@@ -28047,7 +28056,7 @@
 "worldtext_scale" "0.28"
 "angle" "270"
 }
-// entity 147
+// entity 148
 {
 "classname" "func_worldtext_banner"
 "origin" "4940 1064 -64"
@@ -28056,7 +28065,7 @@
 "worldtext_scale" "0.28"
 "angle" "180"
 }
-// entity 148
+// entity 149
 {
 "classname" "func_vr_tip"
 "origin" "4544 1380 -74"
@@ -28064,7 +28073,7 @@
 "message" "You are hurt. Take a health kit:\ngrip it, then hold it to your belly\nor a holster.{flat}You are hurt. Walk over a health\nkit to use it."
 "distance" "230"
 }
-// entity 149
+// entity 150
 {
 "classname" "func_vr_tip"
 "origin" "4880 1400 -68"
@@ -28072,7 +28081,7 @@
 "message" "Point at the kit on the shelf, hold\nthe trigger and flick your hand back:\nit flies to you. Grip as it arrives.{flat}Point at the kit on the shelf and\npress {key:vr_flat_key_grab}: it flies to you."
 "distance" "253"
 }
-// entity 150
+// entity 151
 {
 "classname" "func_door"
 "angle" "270"
@@ -28091,7 +28100,7 @@
 ( 4956 1152 -144 ) ( 4956 1152 -16 ) ( 4956 1216 -144 ) tech06_2 [ 0 1 0 0 ] [ 0 0 -1 112 ] 0 1 1
 }
 }
-// entity 151
+// entity 152
 {
 "classname" "func_door"
 "angle" "90"
@@ -28110,7 +28119,7 @@
 ( 4956 1216 -144 ) ( 4956 1216 -16 ) ( 4956 1280 -144 ) tech06_2 [ 0 1 0 0 ] [ 0 0 -1 112 ] 0 1 1
 }
 }
-// entity 152
+// entity 153
 {
 "classname" "trigger_vr_health_gate"
 "target" "r5_door"
@@ -28125,7 +28134,7 @@
 ( 4944 1152 -144 ) ( 4944 1152 -48 ) ( 4944 1280 -144 ) trigger [ 0 1 0 0 ] [ 0 0 -1 0 ] 0 1 1
 }
 }
-// entity 153
+// entity 154
 {
 "classname" "func_worldtext_banner"
 "origin" "4940 1216 12"
@@ -28134,7 +28143,7 @@
 "worldtext_scale" "0.3"
 "angle" "180"
 }
-// entity 154
+// entity 155
 {
 "classname" "info_vr_checkpoint"
 "origin" "5024 1216 -120"
@@ -28142,7 +28151,7 @@
 "distance" "96"
 "targetname" "cp6"
 }
-// entity 155
+// entity 156
 {
 "classname" "light"
 "origin" "5088 1184 40"
@@ -28150,7 +28159,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 156
+// entity 157
 {
 "classname" "light"
 "origin" "5088 1376 40"
@@ -28158,7 +28167,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 157
+// entity 158
 {
 "classname" "light"
 "origin" "5344 1184 40"
@@ -28166,7 +28175,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 158
+// entity 159
 {
 "classname" "light"
 "origin" "5344 1376 40"
@@ -28174,7 +28183,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 159
+// entity 160
 {
 "classname" "vr_crate"
 "origin" "5216 1344 -142"
@@ -28185,21 +28194,21 @@
 "contents_name" "r6_key"
 "target" "r6_crate"
 }
-// entity 160
+// entity 161
 {
 "classname" "vr_crate"
 "origin" "5408 1408 -142"
 "angle" "5"
 "skin" "2"
 }
-// entity 161
+// entity 162
 {
 "classname" "vr_crate"
 "origin" "5400 1160 -142"
 "angle" "40"
 "skin" "2"
 }
-// entity 162
+// entity 163
 {
 "classname" "func_worldtext_banner"
 "origin" "5216 1468 -24"
@@ -28208,7 +28217,7 @@
 "worldtext_scale" "0.3"
 "angle" "270"
 }
-// entity 163
+// entity 164
 {
 "classname" "func_vr_tip"
 "origin" "5216 1300 -84"
@@ -28216,7 +28225,7 @@
 "message" "Make a fist (grip and trigger)\nand punch the crate until it breaks.{flat}Press {key:vr_flat_key_punch} (or {key:+attack}) to punch;\nbreak the crate."
 "distance" "230"
 }
-// entity 164
+// entity 165
 {
 "classname" "func_vr_tip"
 "origin" "5216 1320 -104"
@@ -28227,7 +28236,7 @@
 "spawnflags" "8"
 "tip_delay" "0"
 }
-// entity 165
+// entity 166
 {
 "classname" "func_vr_tip"
 "origin" "5216 1344 -104"
@@ -28238,7 +28247,7 @@
 "spawnflags" "20"
 "tip_delay" "0"
 }
-// entity 166
+// entity 167
 {
 "classname" "func_door"
 "angle" "180"
@@ -28257,7 +28266,7 @@
 ( 5216 1076 -144 ) ( 5216 1076 -16 ) ( 5216 1084 -144 ) metal1_1 [ 0 1 0 12 ] [ 0 0 -1 48 ] 0 1 1
 }
 }
-// entity 167
+// entity 168
 {
 "classname" "func_door"
 "angle" "0"
@@ -28276,7 +28285,7 @@
 ( 5280 1076 -144 ) ( 5280 1076 -16 ) ( 5280 1084 -144 ) metal1_1 [ 0 1 0 12 ] [ 0 0 -1 48 ] 0 1 1
 }
 }
-// entity 168
+// entity 169
 {
 "classname" "func_worldtext_banner"
 "origin" "5216 1092 12"
@@ -28285,7 +28294,7 @@
 "worldtext_scale" "0.3"
 "angle" "90"
 }
-// entity 169
+// entity 170
 {
 "classname" "info_vr_checkpoint"
 "origin" "5216 880 -120"
@@ -28293,7 +28302,7 @@
 "distance" "96"
 "targetname" "cp7"
 }
-// entity 170
+// entity 171
 {
 "classname" "light"
 "origin" "5002.67 544 120"
@@ -28301,7 +28310,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 171
+// entity 172
 {
 "classname" "light"
 "origin" "5002.67 800 120"
@@ -28309,7 +28318,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 172
+// entity 173
 {
 "classname" "light"
 "origin" "5216 544 120"
@@ -28317,7 +28326,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 173
+// entity 174
 {
 "classname" "light"
 "origin" "5216 800 120"
@@ -28325,7 +28334,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 174
+// entity 175
 {
 "classname" "light"
 "origin" "5429.33 544 120"
@@ -28333,7 +28342,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 175
+// entity 176
 {
 "classname" "light"
 "origin" "5429.33 800 120"
@@ -28341,7 +28350,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 176
+// entity 177
 {
 "classname" "func_worldtext_banner"
 "origin" "5216 772 -40"
@@ -28350,7 +28359,7 @@
 "worldtext_scale" "0.3"
 "angle" "90"
 }
-// entity 177
+// entity 178
 {
 "classname" "light"
 "origin" "5584 672 -44"
@@ -28358,7 +28367,7 @@
 "_color" "1 0.5 0.4"
 "wait" "0.8"
 }
-// entity 178
+// entity 179
 {
 "classname" "light"
 "origin" "5568 672 -40"
@@ -28366,7 +28375,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 179
+// entity 180
 {
 "classname" "func_vr_spawner"
 "origin" "5568 672 -112"
@@ -28377,7 +28386,7 @@
 "target" "r7_dead"
 "message" "Finish this one first."
 }
-// entity 180
+// entity 181
 {
 "classname" "trigger_once"
 "target" "r7_spawn"
@@ -28392,7 +28401,7 @@
 ( 5280 800 -144 ) ( 5280 800 -48 ) ( 5280 928 -144 ) trigger [ 0 1 0 0 ] [ 0 0 -1 0 ] 0 1 1
 }
 }
-// entity 181
+// entity 182
 {
 "classname" "func_button"
 "angle" "90"
@@ -28414,7 +28423,7 @@
 ( 5418 922 -102 ) ( 5418 922 -82 ) ( 5418 928 -102 ) +0basebtn [ 0 1 0 25.333333 ] [ 0 0 -1 28.8 ] 0 1.5 0.625
 }
 }
-// entity 182
+// entity 183
 {
 "classname" "func_vr_tip"
 "origin" "5408 908 -68"
@@ -28422,7 +28431,7 @@
 "message" "Out of bullets, or want practice?\nPress for another enemy."
 "distance" "173"
 }
-// entity 183
+// entity 184
 {
 "classname" "func_vr_tip"
 "origin" "5216 780 -74"
@@ -28430,7 +28439,7 @@
 "message" "PARRY: hold your fist or weapon across\nan enemy's blow to block it: it staggers,\nopen to your strike.{flat}PARRY: a melee weapon in one hand,\nhold {key:+offhandattack} to guard: a blocked\nblow staggers the enemy."
 "distance" "253"
 }
-// entity 184
+// entity 185
 {
 "classname" "func_vr_tip"
 "origin" "5216 640 -104"
@@ -28441,7 +28450,7 @@
 "spawnflags" "8"
 "tip_delay" "0"
 }
-// entity 185
+// entity 186
 {
 "classname" "func_button"
 "angle" "180"
@@ -28461,7 +28470,7 @@
 ( 4902 530 -38 ) ( 4902 530 -10 ) ( 4902 558 -38 ) +0shoot [ 0 1 0 3.428571 ] [ 0 0 -1 30.857143 ] 0 0.583333 0.583333
 }
 }
-// entity 186
+// entity 187
 {
 "classname" "func_button"
 "angle" "180"
@@ -28481,7 +28490,7 @@
 ( 4902 658 -38 ) ( 4902 658 -10 ) ( 4902 686 -38 ) +0shoot [ 0 1 0 24 ] [ 0 0 -1 30.857143 ] 0 0.583333 0.583333
 }
 }
-// entity 187
+// entity 188
 {
 "classname" "func_button"
 "angle" "180"
@@ -28501,7 +28510,7 @@
 ( 4902 786 -38 ) ( 4902 786 -10 ) ( 4902 814 -38 ) +0shoot [ 0 1 0 44.571429 ] [ 0 0 -1 30.857143 ] 0 0.583333 0.583333
 }
 }
-// entity 188
+// entity 189
 {
 "classname" "trigger_counter"
 "origin" "5216 672 -80"
@@ -28509,7 +28518,7 @@
 "targetname" "r7_count"
 "target" "r7_open"
 }
-// entity 189
+// entity 190
 {
 "classname" "func_worldtext_banner"
 "origin" "4900 672 56"
@@ -28518,7 +28527,7 @@
 "worldtext_scale" "0.3"
 "angle" "0"
 }
-// entity 190
+// entity 191
 {
 "classname" "func_door"
 "angle" "180"
@@ -28537,7 +28546,7 @@
 ( 5216 404 -144 ) ( 5216 404 -16 ) ( 5216 412 -144 ) metal1_1 [ 0 1 0 44 ] [ 0 0 -1 48 ] 0 1 1
 }
 }
-// entity 191
+// entity 192
 {
 "classname" "func_door"
 "angle" "0"
@@ -28556,7 +28565,7 @@
 ( 5280 404 -144 ) ( 5280 404 -16 ) ( 5280 412 -144 ) metal1_1 [ 0 1 0 44 ] [ 0 0 -1 48 ] 0 1 1
 }
 }
-// entity 192
+// entity 193
 {
 "classname" "info_vr_checkpoint"
 "origin" "5216 352 -120"
@@ -28564,7 +28573,7 @@
 "distance" "96"
 "targetname" "cp8"
 }
-// entity 193
+// entity 194
 {
 "classname" "light"
 "origin" "4880 272 88"
@@ -28572,7 +28581,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 194
+// entity 195
 {
 "classname" "light"
 "origin" "5104 272 88"
@@ -28580,7 +28589,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 195
+// entity 196
 {
 "classname" "light"
 "origin" "5328 272 88"
@@ -28588,7 +28597,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 196
+// entity 197
 {
 "classname" "light"
 "origin" "5552 272 88"
@@ -28596,7 +28605,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 197
+// entity 198
 {
 "classname" "light"
 "origin" "4917.33 -429.333 88"
@@ -28604,7 +28613,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 198
+// entity 199
 {
 "classname" "light"
 "origin" "4917.33 -200 88"
@@ -28612,7 +28621,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 199
+// entity 200
 {
 "classname" "light"
 "origin" "4917.33 29.3333 88"
@@ -28620,7 +28629,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 200
+// entity 201
 {
 "classname" "light"
 "origin" "5216 -429.333 88"
@@ -28628,7 +28637,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 201
+// entity 202
 {
 "classname" "light"
 "origin" "5216 -200 88"
@@ -28636,7 +28645,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 202
+// entity 203
 {
 "classname" "light"
 "origin" "5216 29.3333 88"
@@ -28644,7 +28653,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 203
+// entity 204
 {
 "classname" "light"
 "origin" "5514.67 -429.333 88"
@@ -28652,7 +28661,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 204
+// entity 205
 {
 "classname" "light"
 "origin" "5514.67 -200 88"
@@ -28660,7 +28669,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 205
+// entity 206
 {
 "classname" "light"
 "origin" "5514.67 29.3333 88"
@@ -28668,22 +28677,22 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 206
+// entity 207
 {
 "classname" "weapon_shotgun"
 "origin" "4880 368 -104"
 }
-// entity 207
+// entity 208
 {
 "classname" "item_shells"
 "origin" "4960 352 -104"
 }
-// entity 208
+// entity 209
 {
 "classname" "item_shells"
 "origin" "5024 352 -104"
 }
-// entity 209
+// entity 210
 {
 "classname" "func_vr_restock"
 "origin" "4880 368 -104"
@@ -28692,7 +28701,7 @@
 "wait" "8"
 "distance" "128"
 }
-// entity 210
+// entity 211
 {
 "classname" "func_vr_restock"
 "origin" "5008 368 -104"
@@ -28701,7 +28710,7 @@
 "wait" "6"
 "distance" "96"
 }
-// entity 211
+// entity 212
 {
 "classname" "func_vr_target"
 "health" "10"
@@ -28716,7 +28725,7 @@
 ( 4896 -66 -112 ) ( 4896 -66 -80 ) ( 4896 -62 -112 ) wood1_1 [ 0 1 0 2 ] [ 0 0 -1 48 ] 0 1 1
 }
 }
-// entity 212
+// entity 213
 {
 "classname" "func_vr_target"
 "health" "10"
@@ -28731,7 +28740,7 @@
 ( 5056 -226 -96 ) ( 5056 -226 -64 ) ( 5056 -222 -96 ) wood1_1 [ 0 1 0 34 ] [ 0 0 -1 0 ] 0 1 1
 }
 }
-// entity 213
+// entity 214
 {
 "classname" "func_vr_target"
 "health" "10"
@@ -28746,7 +28755,7 @@
 ( 5216 -98 -120 ) ( 5216 -98 -88 ) ( 5216 -94 -120 ) wood1_1 [ 0 1 0 34 ] [ 0 0 -1 40 ] 0 1 1
 }
 }
-// entity 214
+// entity 215
 {
 "classname" "func_vr_target"
 "health" "10"
@@ -28761,7 +28770,7 @@
 ( 5376 -322 -88 ) ( 5376 -322 -56 ) ( 5376 -318 -88 ) wood1_1 [ 0 1 0 2 ] [ 0 0 -1 8 ] 0 1 1
 }
 }
-// entity 215
+// entity 216
 {
 "classname" "func_vr_target"
 "health" "10"
@@ -28776,7 +28785,7 @@
 ( 5536 -162 -104 ) ( 5536 -162 -72 ) ( 5536 -158 -104 ) wood1_1 [ 0 1 0 34 ] [ 0 0 -1 56 ] 0 1 1
 }
 }
-// entity 216
+// entity 217
 {
 "classname" "func_vr_target"
 "health" "10"
@@ -28791,7 +28800,7 @@
 ( 4976 -402 -80 ) ( 4976 -402 -48 ) ( 4976 -398 -80 ) wood1_1 [ 0 1 0 18 ] [ 0 0 -1 16 ] 0 1 1
 }
 }
-// entity 217
+// entity 218
 {
 "classname" "func_vr_target"
 "health" "10"
@@ -28806,7 +28815,7 @@
 ( 5296 -466 -112 ) ( 5296 -466 -80 ) ( 5296 -462 -112 ) wood1_1 [ 0 1 0 18 ] [ 0 0 -1 48 ] 0 1 1
 }
 }
-// entity 218
+// entity 219
 {
 "classname" "func_vr_target"
 "health" "10"
@@ -28821,7 +28830,7 @@
 ( 5616 -418 -64 ) ( 5616 -418 -32 ) ( 5616 -414 -64 ) wood1_1 [ 0 1 0 34 ] [ 0 0 -1 32 ] 0 1 1
 }
 }
-// entity 219
+// entity 220
 {
 "classname" "func_vr_target"
 "health" "10"
@@ -28836,7 +28845,7 @@
 ( 5136 -34 -72 ) ( 5136 -34 -40 ) ( 5136 -30 -72 ) wood1_1 [ 0 1 0 34 ] [ 0 0 -1 24 ] 0 1 1
 }
 }
-// entity 220
+// entity 221
 {
 "classname" "func_vr_target"
 "health" "10"
@@ -28851,7 +28860,7 @@
 ( 5456 14 -100 ) ( 5456 14 -68 ) ( 5456 18 -100 ) wood1_1 [ 0 1 0 50 ] [ 0 0 -1 60 ] 0 1 1
 }
 }
-// entity 221
+// entity 222
 {
 "classname" "trigger_counter"
 "origin" "5216 0 -80"
@@ -28859,7 +28868,7 @@
 "targetname" "r8_count"
 "target" "r8_open"
 }
-// entity 222
+// entity 223
 {
 "classname" "func_button"
 "angle" "90"
@@ -28882,7 +28891,7 @@
 ( 5385 392 -89 ) ( 5385 392 -71 ) ( 5385 400 -89 ) +0basebtn [ 0 1 0 28 ] [ 0 0 -1 1.777778 ] 0 2 0.5625
 }
 }
-// entity 223
+// entity 224
 {
 "classname" "func_button"
 "angle" "90"
@@ -28905,7 +28914,7 @@
 ( 5449 392 -89 ) ( 5449 392 -71 ) ( 5449 400 -89 ) +0basebtn [ 0 1 0 28 ] [ 0 0 -1 1.777778 ] 0 2 0.5625
 }
 }
-// entity 224
+// entity 225
 {
 "classname" "func_button"
 "angle" "90"
@@ -28928,7 +28937,7 @@
 ( 5513 392 -89 ) ( 5513 392 -71 ) ( 5513 400 -89 ) +0basebtn [ 0 1 0 28 ] [ 0 0 -1 1.777778 ] 0 2 0.5625
 }
 }
-// entity 225
+// entity 226
 {
 "classname" "func_button"
 "angle" "90"
@@ -28951,7 +28960,7 @@
 ( 5577 392 -89 ) ( 5577 392 -71 ) ( 5577 400 -89 ) +0basebtn [ 0 1 0 28 ] [ 0 0 -1 1.777778 ] 0 2 0.5625
 }
 }
-// entity 226
+// entity 227
 {
 "classname" "func_button"
 "angle" "90"
@@ -28974,7 +28983,7 @@
 ( 5641 392 -89 ) ( 5641 392 -71 ) ( 5641 400 -89 ) +0basebtn [ 0 1 0 28 ] [ 0 0 -1 1.777778 ] 0 2 0.5625
 }
 }
-// entity 227
+// entity 228
 {
 "classname" "func_worldtext_banner"
 "origin" "5216 -540 36"
@@ -28983,7 +28992,7 @@
 "worldtext_scale" "1"
 "angle" "90"
 }
-// entity 228
+// entity 229
 {
 "classname" "func_worldtext_banner"
 "origin" "4928 396 6"
@@ -28992,7 +29001,7 @@
 "worldtext_scale" "0.25"
 "angle" "270"
 }
-// entity 229
+// entity 230
 {
 "classname" "func_worldtext_banner"
 "origin" "5504 396 6"
@@ -29001,7 +29010,7 @@
 "worldtext_scale" "0.25"
 "angle" "270"
 }
-// entity 230
+// entity 231
 {
 "classname" "func_vr_tip"
 "origin" "4880 350 -74"
@@ -29009,7 +29018,7 @@
 "message" "Grip the shotgun to take it.{flat}Press {key:vr_flat_key_grab} at the shotgun\nto take it."
 "distance" "184"
 }
-// entity 231
+// entity 232
 {
 "classname" "func_vr_tip"
 "origin" "5008 350 -74"
@@ -29017,7 +29026,7 @@
 "message" "Shells: grip the box and hold it to\na holster (or your belly): they go\nto your ammo pouch.{flat}Shells: walk over the box (or press\n{key:vr_flat_key_grab} at it): they go to your ammo."
 "distance" "184"
 }
-// entity 232
+// entity 233
 {
 "classname" "func_vr_tip"
 "origin" "5216 260 -84"
@@ -29025,7 +29034,7 @@
 "message" "To load: with your other hand grip at\nyour belly pouch for a shell, then push it\ninto the port under the gun.{flat}To load: press {key:vr_flat_key_reload}."
 "distance" "230"
 }
-// entity 233
+// entity 234
 {
 "classname" "func_vr_tip"
 "origin" "5216 190 -80"
@@ -29033,7 +29042,7 @@
 "message" "Each target needs a good hit. The gun\nholds 8 shells: reload when it clicks.{flat}Each target needs a good hit. The gun\nholds 8 shells: {key:vr_flat_key_reload} reloads."
 "distance" "253"
 }
-// entity 234
+// entity 235
 {
 "classname" "func_door"
 "angle" "270"
@@ -29052,7 +29061,7 @@
 ( 4764 224 -144 ) ( 4764 224 -16 ) ( 4764 288 -144 ) tech06_2 [ 0 1 0 32 ] [ 0 0 -1 112 ] 0 1 1
 }
 }
-// entity 235
+// entity 236
 {
 "classname" "func_door"
 "angle" "90"
@@ -29071,7 +29080,7 @@
 ( 4764 288 -144 ) ( 4764 288 -16 ) ( 4764 352 -144 ) tech06_2 [ 0 1 0 32 ] [ 0 0 -1 112 ] 0 1 1
 }
 }
-// entity 236
+// entity 237
 {
 "classname" "light"
 "origin" "4640 256 24"
@@ -29079,7 +29088,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 237
+// entity 238
 {
 "classname" "info_vr_checkpoint"
 "origin" "4704 288 -120"
@@ -29087,7 +29096,7 @@
 "distance" "96"
 "targetname" "cp9"
 }
-// entity 238
+// entity 239
 {
 "classname" "func_worldtext_banner"
 "origin" "4640 164 -24"
@@ -29096,7 +29105,7 @@
 "worldtext_scale" "0.28"
 "angle" "90"
 }
-// entity 239
+// entity 240
 {
 "classname" "func_vr_tip"
 "origin" "4640 200 -84"
@@ -29106,7 +29115,7 @@
 "targetname" "r9v_in"
 "spawnflags" "8"
 }
-// entity 240
+// entity 241
 {
 "classname" "func_button"
 "angle" "270"
@@ -29129,7 +29138,7 @@
 ( 4601 160 -101 ) ( 4601 160 -83 ) ( 4601 168 -101 ) +0basebtn [ 0 -1 0 20 ] [ 0 0 -1 12.444444 ] 0 2 0.5625
 }
 }
-// entity 241
+// entity 242
 {
 "classname" "func_door"
 "angle" "270"
@@ -29147,7 +29156,7 @@
 ( 4524 192 -144 ) ( 4524 192 -16 ) ( 4524 256 -144 ) tech06_2 [ 0 1 0 64 ] [ 0 0 -1 112 ] 0 1 1
 }
 }
-// entity 242
+// entity 243
 {
 "classname" "func_door"
 "angle" "90"
@@ -29165,7 +29174,7 @@
 ( 4524 256 -144 ) ( 4524 256 -16 ) ( 4524 320 -144 ) tech06_2 [ 0 1 0 64 ] [ 0 0 -1 112 ] 0 1 1
 }
 }
-// entity 243
+// entity 244
 {
 "classname" "func_vr_tip"
 "origin" "4400 200 -84"
@@ -29175,7 +29184,7 @@
 "targetname" "r9_in"
 "spawnflags" "8"
 }
-// entity 244
+// entity 245
 {
 "classname" "func_vr_tip"
 "origin" "4136 -260 -84"
@@ -29183,7 +29192,7 @@
 "message" "Hold the flashlight to a gun in your other\nhand and press B or Y: it clips on.{flat}Your flashlight lights where you\nlook: aim where you shoot."
 "distance" "184"
 }
-// entity 245
+// entity 246
 {
 "classname" "func_vr_tip"
 "origin" "3880 260 -84"
@@ -29191,7 +29200,7 @@
 "message" "Hold it to your temple and press B or Y:\na head torch, both hands free.{flat}Your flashlight is at your temple:\nboth hands stay free."
 "distance" "184"
 }
-// entity 246
+// entity 247
 {
 "classname" "func_vr_tip"
 "origin" "3600 -200 -84"
@@ -29199,7 +29208,7 @@
 "message" "Climb in the dark: light the edge first."
 "distance" "184"
 }
-// entity 247
+// entity 248
 {
 "classname" "func_door"
 "angle" "270"
@@ -29217,7 +29226,7 @@
 ( 3452 192 -144 ) ( 3452 192 -16 ) ( 3452 256 -144 ) tech06_2 [ 0 1 0 64 ] [ 0 0 -1 112 ] 0 1 1
 }
 }
-// entity 248
+// entity 249
 {
 "classname" "func_door"
 "angle" "90"
@@ -29235,7 +29244,7 @@
 ( 3452 256 -144 ) ( 3452 256 -16 ) ( 3452 320 -144 ) tech06_2 [ 0 1 0 64 ] [ 0 0 -1 112 ] 0 1 1
 }
 }
-// entity 249
+// entity 250
 {
 "classname" "info_vr_checkpoint"
 "origin" "3380 256 -120"
@@ -29243,7 +29252,7 @@
 "distance" "96"
 "targetname" "cp10"
 }
-// entity 250
+// entity 251
 {
 "classname" "light"
 "origin" "3000 -336 -24"
@@ -29251,7 +29260,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.8"
 }
-// entity 251
+// entity 252
 {
 "classname" "light"
 "origin" "3000 336 -24"
@@ -29259,7 +29268,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.8"
 }
-// entity 252
+// entity 253
 {
 "classname" "func_button"
 "angle" "270"
@@ -29281,7 +29290,7 @@
 ( 2948 -414 -100 ) ( 2948 -414 -60 ) ( 2948 -406 -100 ) +0basebtn [ 0 -1 0 21 ] [ 0 0 -1 16 ] 0 2 1.25
 }
 }
-// entity 253
+// entity 254
 {
 "classname" "light"
 "origin" "2928 -400 -32"
@@ -29289,42 +29298,42 @@
 "_color" "0.96 0.97 1"
 "wait" "0.8"
 }
-// entity 254
+// entity 255
 {
 "classname" "vr_debris_piece"
 "origin" "2768 -296 -104"
 "model" "progs/vr_rock1.mdl"
 "angle" "60"
 }
-// entity 255
+// entity 256
 {
 "classname" "vr_debris_piece"
 "origin" "2784 -296 -104"
 "model" "progs/vr_brick1.mdl"
 "angle" "163"
 }
-// entity 256
+// entity 257
 {
 "classname" "vr_debris_piece"
 "origin" "2800 -296 -104"
 "model" "progs/vr_rock3.mdl"
 "angle" "257"
 }
-// entity 257
+// entity 258
 {
 "classname" "vr_debris_piece"
 "origin" "2816 -296 -104"
 "model" "progs/vr_brick2.mdl"
 "angle" "262"
 }
-// entity 258
+// entity 259
 {
 "classname" "vr_debris_piece"
 "origin" "2832 -296 -104"
 "model" "progs/vr_rock5.mdl"
 "angle" "331"
 }
-// entity 259
+// entity 260
 {
 "classname" "func_vr_restock"
 "origin" "2784 -296 -104"
@@ -29334,7 +29343,7 @@
 "distance" "64"
 "model" "progs/vr_rock3.mdl"
 }
-// entity 260
+// entity 261
 {
 "classname" "func_vr_restock"
 "origin" "2816 -296 -104"
@@ -29344,7 +29353,7 @@
 "distance" "64"
 "model" "progs/vr_brick1.mdl"
 }
-// entity 261
+// entity 262
 {
 "classname" "func_worldtext_banner"
 "origin" "2928 -348 16"
@@ -29353,7 +29362,7 @@
 "worldtext_scale" "0.3"
 "angle" "90"
 }
-// entity 262
+// entity 263
 {
 "classname" "func_vr_tip"
 "origin" "2800 -260 -74"
@@ -29361,17 +29370,17 @@
 "message" "Grip a rock, swing your arm and let go\nas it comes forward. Hit the button.{flat}Take a rock ({key:vr_flat_key_grab} at it). Hold {key:vr_flat_key_throw}\nand let go to throw: hit the button."
 "distance" "230"
 }
-// entity 263
+// entity 264
 {
 "classname" "item_rockets"
 "origin" "3216 -312 -108"
 }
-// entity 264
+// entity 265
 {
 "classname" "item_rockets"
 "origin" "3280 -312 -108"
 }
-// entity 265
+// entity 266
 {
 "classname" "func_vr_restock"
 "origin" "3264 -296 -108"
@@ -29380,7 +29389,7 @@
 "wait" "8"
 "distance" "96"
 }
-// entity 266
+// entity 267
 {
 "classname" "func_worldtext_banner"
 "origin" "3264 -348 -24"
@@ -29389,7 +29398,7 @@
 "worldtext_scale" "0.26"
 "angle" "90"
 }
-// entity 267
+// entity 268
 {
 "classname" "func_vr_tip"
 "origin" "3264 -296 -80"
@@ -29397,7 +29406,7 @@
 "message" "Take the rockets (hold the box to a holster).\nThen reach for the pouch on your lower\nback: a grenade.{flat}Take the rockets (walk over the box).\nThen press {key:vr_flat_key_grenade}: a grenade in a free\nhand. {key:+attack} arms it; let go to throw."
 "distance" "207"
 }
-// entity 268
+// entity 269
 {
 "classname" "func_door"
 "angle" "270"
@@ -29416,7 +29425,7 @@
 ( 2556 -256 -144 ) ( 2556 -256 -16 ) ( 2556 -192 -144 ) tech06_2 [ 0 1 0 0 ] [ 0 0 -1 112 ] 0 1 1
 }
 }
-// entity 269
+// entity 270
 {
 "classname" "func_door"
 "angle" "90"
@@ -29435,7 +29444,7 @@
 ( 2556 -192 -144 ) ( 2556 -192 -16 ) ( 2556 -128 -144 ) tech06_2 [ 0 1 0 0 ] [ 0 0 -1 112 ] 0 1 1
 }
 }
-// entity 270
+// entity 271
 {
 "classname" "info_vr_checkpoint"
 "origin" "2480 -256 -120"
@@ -29443,7 +29452,7 @@
 "distance" "96"
 "targetname" "cp11"
 }
-// entity 271
+// entity 272
 {
 "classname" "light"
 "origin" "2256 -144 88"
@@ -29451,7 +29460,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 272
+// entity 273
 {
 "classname" "light"
 "origin" "2256 144 88"
@@ -29459,7 +29468,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 273
+// entity 274
 {
 "classname" "light"
 "origin" "2448 -144 88"
@@ -29467,7 +29476,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 274
+// entity 275
 {
 "classname" "light"
 "origin" "2448 144 88"
@@ -29475,7 +29484,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 275
+// entity 276
 {
 "classname" "light_torch_small_walltorch"
 "origin" "2272 -281 -80"
@@ -29484,7 +29493,7 @@
 "_color" "1 0.6 0.28"
 "wait" "1.1"
 }
-// entity 276
+// entity 277
 {
 "classname" "light_torch_small_walltorch"
 "origin" "2432 -281 -80"
@@ -29493,7 +29502,7 @@
 "_color" "1 0.6 0.28"
 "wait" "1.1"
 }
-// entity 277
+// entity 278
 {
 "classname" "light_torch_small_walltorch"
 "origin" "2272 281 -80"
@@ -29502,7 +29511,7 @@
 "_color" "1 0.6 0.28"
 "wait" "1.1"
 }
-// entity 278
+// entity 279
 {
 "classname" "light_torch_small_walltorch"
 "origin" "2432 281 -80"
@@ -29511,7 +29520,7 @@
 "_color" "1 0.6 0.28"
 "wait" "1.1"
 }
-// entity 279
+// entity 280
 {
 "classname" "vr_crate"
 "origin" "2072 -42 -142"
@@ -29519,7 +29528,7 @@
 "angle" "0"
 "skin" "0"
 }
-// entity 280
+// entity 281
 {
 "classname" "vr_crate"
 "origin" "2072 0 -142"
@@ -29527,7 +29536,7 @@
 "angle" "7"
 "skin" "1"
 }
-// entity 281
+// entity 282
 {
 "classname" "vr_crate"
 "origin" "2072 42 -142"
@@ -29535,7 +29544,7 @@
 "angle" "14"
 "skin" "2"
 }
-// entity 282
+// entity 283
 {
 "classname" "vr_crate"
 "origin" "2120 -42 -142"
@@ -29543,7 +29552,7 @@
 "angle" "1"
 "skin" "0"
 }
-// entity 283
+// entity 284
 {
 "classname" "vr_crate"
 "origin" "2120 0 -142"
@@ -29551,7 +29560,7 @@
 "angle" "8"
 "skin" "1"
 }
-// entity 284
+// entity 285
 {
 "classname" "vr_crate"
 "origin" "2120 42 -142"
@@ -29559,7 +29568,7 @@
 "angle" "15"
 "skin" "2"
 }
-// entity 285
+// entity 286
 {
 "classname" "vr_crate"
 "origin" "2072 -42 -94"
@@ -29567,7 +29576,7 @@
 "angle" "2"
 "skin" "0"
 }
-// entity 286
+// entity 287
 {
 "classname" "vr_crate"
 "origin" "2072 0 -94"
@@ -29575,7 +29584,7 @@
 "angle" "9"
 "skin" "1"
 }
-// entity 287
+// entity 288
 {
 "classname" "vr_crate"
 "origin" "2072 42 -94"
@@ -29583,7 +29592,7 @@
 "angle" "16"
 "skin" "2"
 }
-// entity 288
+// entity 289
 {
 "classname" "vr_crate"
 "origin" "2120 -42 -94"
@@ -29591,7 +29600,7 @@
 "angle" "3"
 "skin" "0"
 }
-// entity 289
+// entity 290
 {
 "classname" "vr_crate"
 "origin" "2120 0 -94"
@@ -29599,7 +29608,7 @@
 "angle" "10"
 "skin" "1"
 }
-// entity 290
+// entity 291
 {
 "classname" "vr_crate"
 "origin" "2120 42 -94"
@@ -29607,25 +29616,25 @@
 "angle" "17"
 "skin" "2"
 }
-// entity 291
+// entity 292
 {
 "classname" "vr_barrel"
 "origin" "2190 -100 -126"
 "skin" "0"
 }
-// entity 292
+// entity 293
 {
 "classname" "vr_barrel"
 "origin" "2190 100 -126"
 "skin" "1"
 }
-// entity 293
+// entity 294
 {
 "classname" "vr_barrel"
 "origin" "2220 -128 -126"
 "skin" "2"
 }
-// entity 294
+// entity 295
 {
 "classname" "func_worldtext_banner"
 "origin" "2164 -192 -26"
@@ -29634,7 +29643,7 @@
 "worldtext_scale" "0.3"
 "angle" "0"
 }
-// entity 295
+// entity 296
 {
 "classname" "func_vr_tip"
 "origin" "2272 -264 -80"
@@ -29642,7 +29651,7 @@
 "message" "Grip a torch and pull it off the wall.{flat}Press {key:vr_flat_key_grab} at a torch\nto take it off the wall."
 "distance" "184"
 }
-// entity 296
+// entity 297
 {
 "classname" "func_vr_tip"
 "origin" "2200 0 -80"
@@ -29650,7 +29659,7 @@
 "message" "Touch the crates with the flame\nor hit them with the torch.{flat}Touch the crates with the flame\nor hit them with the torch ({key:+attack})."
 "distance" "184"
 }
-// entity 297
+// entity 298
 {
 "classname" "light"
 "origin" "1756 -144 88"
@@ -29658,7 +29667,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 298
+// entity 299
 {
 "classname" "light"
 "origin" "1756 144 88"
@@ -29666,7 +29675,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 299
+// entity 300
 {
 "classname" "light"
 "origin" "1940 -144 88"
@@ -29674,7 +29683,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 300
+// entity 301
 {
 "classname" "light"
 "origin" "1940 144 88"
@@ -29682,7 +29691,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 301
+// entity 302
 {
 "classname" "light_torch_small_walltorch"
 "origin" "1671 -128 -80"
@@ -29691,7 +29700,7 @@
 "_color" "1 0.6 0.28"
 "wait" "1.1"
 }
-// entity 302
+// entity 303
 {
 "classname" "light_torch_small_walltorch"
 "origin" "1671 128 -80"
@@ -29700,22 +29709,22 @@
 "_color" "1 0.6 0.28"
 "wait" "1.1"
 }
-// entity 303
+// entity 304
 {
 "classname" "weapon_nailgun"
 "origin" "1792 208 -104"
 }
-// entity 304
+// entity 305
 {
 "classname" "item_spikes"
 "origin" "1840 192 -104"
 }
-// entity 305
+// entity 306
 {
 "classname" "item_spikes"
 "origin" "1872 192 -104"
 }
-// entity 306
+// entity 307
 {
 "classname" "func_vr_restock"
 "origin" "1872 208 -104"
@@ -29724,7 +29733,7 @@
 "wait" "6"
 "distance" "128"
 }
-// entity 307
+// entity 308
 {
 "classname" "func_vr_restock"
 "origin" "1792 208 -104"
@@ -29733,7 +29742,7 @@
 "wait" "8"
 "distance" "128"
 }
-// entity 308
+// entity 309
 {
 "classname" "func_worldtext_banner"
 "origin" "1840 284 -24"
@@ -29742,7 +29751,7 @@
 "worldtext_scale" "0.28"
 "angle" "270"
 }
-// entity 309
+// entity 310
 {
 "classname" "func_vr_tip"
 "origin" "1840 200 -74"
@@ -29750,7 +29759,7 @@
 "message" "Hold a torch in front of the nailgun\nand fire through the flame."
 "distance" "207"
 }
-// entity 310
+// entity 311
 {
 "classname" "func_door"
 "angle" "180"
@@ -29768,7 +29777,7 @@
 ( 1856 -300 -144 ) ( 1856 -300 -16 ) ( 1856 -292 -144 ) metal1_1 [ 0 1 0 44 ] [ 0 0 -1 48 ] 0 1 1
 }
 }
-// entity 311
+// entity 312
 {
 "classname" "func_door"
 "angle" "0"
@@ -29786,7 +29795,7 @@
 ( 1920 -300 -144 ) ( 1920 -300 -16 ) ( 1920 -292 -144 ) metal1_1 [ 0 1 0 44 ] [ 0 0 -1 48 ] 0 1 1
 }
 }
-// entity 312
+// entity 313
 {
 "classname" "func_door"
 "angle" "270"
@@ -29806,7 +29815,7 @@
 ( 1420 -656 -144 ) ( 1420 -656 -16 ) ( 1420 -592 -144 ) tech06_2 [ 0 1 0 16 ] [ 0 0 -1 112 ] 0 1 1
 }
 }
-// entity 313
+// entity 314
 {
 "classname" "func_door"
 "angle" "90"
@@ -29826,7 +29835,7 @@
 ( 1420 -592 -144 ) ( 1420 -592 -16 ) ( 1420 -528 -144 ) tech06_2 [ 0 1 0 16 ] [ 0 0 -1 112 ] 0 1 1
 }
 }
-// entity 314
+// entity 315
 {
 "classname" "info_vr_checkpoint"
 "origin" "1488 -624 -120"
@@ -29836,84 +29845,84 @@
 "spawnflags" "1"
 "message" "Saved. If you die in the arena,\nyou come back here."
 }
-// entity 315
+// entity 316
 {
 "classname" "vr_crate"
 "origin" "1100 -760 -142"
 "angle" "27"
 "skin" "0"
 }
-// entity 316
+// entity 317
 {
 "classname" "vr_crate"
 "origin" "1140 -760 -142"
 "angle" "3"
 "skin" "1"
 }
-// entity 317
+// entity 318
 {
 "classname" "vr_crate"
 "origin" "1120 -720 -142"
 "angle" "28"
 "skin" "2"
 }
-// entity 318
+// entity 319
 {
 "classname" "vr_crate"
 "origin" "600 -1460 -142"
 "angle" "7"
 "skin" "0"
 }
-// entity 319
+// entity 320
 {
 "classname" "vr_crate"
 "origin" "420 -1200 -142"
 "angle" "28"
 "skin" "1"
 }
-// entity 320
+// entity 321
 {
 "classname" "vr_barrel"
 "origin" "1300 -1450 -126"
 }
-// entity 321
+// entity 322
 {
 "classname" "vr_barrel"
 "origin" "1330 -1430 -126"
 }
-// entity 322
+// entity 323
 {
 "classname" "vr_barrel"
 "origin" "300 -650 -126"
 }
-// entity 323
+// entity 324
 {
 "classname" "weapon_shotgun"
 "origin" "1368 -700 -104"
 "angle" "90"
 }
-// entity 324
+// entity 325
 {
 "classname" "weapon_nailgun"
 "origin" "1368 -768 -104"
 "angle" "90"
 }
-// entity 325
+// entity 326
 {
 "classname" "item_shells"
 "origin" "1352 -872 -104"
 }
-// entity 326
+// entity 327
 {
 "classname" "item_spikes"
 "origin" "1352 -912 -104"
 }
-// entity 327
+// entity 328
 {
 "classname" "item_rockets"
 "origin" "1352 -952 -104"
 }
-// entity 328
+// entity 329
 {
 "classname" "func_vr_restock"
 "origin" "1368 -856 -104"
@@ -29922,7 +29931,7 @@
 "wait" "10"
 "distance" "32"
 }
-// entity 329
+// entity 330
 {
 "classname" "func_vr_restock"
 "origin" "1368 -896 -104"
@@ -29931,7 +29940,7 @@
 "wait" "10"
 "distance" "32"
 }
-// entity 330
+// entity 331
 {
 "classname" "func_vr_restock"
 "origin" "1368 -700 -104"
@@ -29940,27 +29949,27 @@
 "wait" "10"
 "distance" "128"
 }
-// entity 331
+// entity 332
 {
 "classname" "item_health"
 "origin" "284 -1516 -142"
 }
-// entity 332
+// entity 333
 {
 "classname" "item_health"
 "origin" "1354 -1516 -142"
 }
-// entity 333
+// entity 334
 {
 "classname" "item_health"
 "origin" "432 -576 -142"
 }
-// entity 334
+// entity 335
 {
 "classname" "item_health"
 "origin" "814 -1126 -142"
 }
-// entity 335
+// entity 336
 {
 "classname" "func_vr_restock"
 "origin" "1370 -1500 -142"
@@ -29969,13 +29978,13 @@
 "wait" "15"
 "distance" "96"
 }
-// entity 336
+// entity 337
 {
 "classname" "item_health"
 "origin" "314 -476 34"
 "spawnflags" "2"
 }
-// entity 337
+// entity 338
 {
 "classname" "light"
 "origin" "512 -1520 -4"
@@ -29983,7 +29992,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.8"
 }
-// entity 338
+// entity 339
 {
 "classname" "light"
 "origin" "832 -1520 -4"
@@ -29991,7 +30000,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.8"
 }
-// entity 339
+// entity 340
 {
 "classname" "light"
 "origin" "1152 -1520 -4"
@@ -29999,7 +30008,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.8"
 }
-// entity 340
+// entity 341
 {
 "classname" "trigger_once"
 "target" "r12_go"
@@ -30013,14 +30022,14 @@
 ( 1152 -768 -144 ) ( 1152 -768 -48 ) ( 1152 -512 -144 ) trigger [ 0 1 0 0 ] [ 0 0 -1 0 ] 0 1 1
 }
 }
-// entity 341
+// entity 342
 {
 "classname" "trigger_relay"
 "origin" "1300 -600 -104"
 "targetname" "r12_go"
 "target" "r12_shut"
 }
-// entity 342
+// entity 343
 {
 "classname" "trigger_relay"
 "origin" "1300 -600 -96"
@@ -30028,7 +30037,7 @@
 "delay" "1"
 "message" "Get ready..."
 }
-// entity 343
+// entity 344
 {
 "classname" "trigger_relay"
 "origin" "1300 -600 -88"
@@ -30036,7 +30045,7 @@
 "delay" "3"
 "message" "3"
 }
-// entity 344
+// entity 345
 {
 "classname" "trigger_relay"
 "origin" "1300 -600 -80"
@@ -30044,7 +30053,7 @@
 "delay" "4"
 "message" "2"
 }
-// entity 345
+// entity 346
 {
 "classname" "trigger_relay"
 "origin" "1300 -600 -72"
@@ -30052,7 +30061,7 @@
 "delay" "5"
 "message" "1"
 }
-// entity 346
+// entity 347
 {
 "classname" "trigger_relay"
 "origin" "1300 -600 -64"
@@ -30061,7 +30070,7 @@
 "message" "FIGHT!"
 "target" "r12_w1"
 }
-// entity 347
+// entity 348
 {
 "classname" "func_vr_spawner"
 "origin" "1200 -1300 -112"
@@ -30071,7 +30080,7 @@
 "targetname" "r12_w1"
 "target" "r12_w1_done"
 }
-// entity 348
+// entity 349
 {
 "classname" "func_vr_spawner"
 "origin" "450 -1200 -112"
@@ -30081,7 +30090,7 @@
 "targetname" "r12_w1"
 "target" "r12_w1_done"
 }
-// entity 349
+// entity 350
 {
 "classname" "func_vr_spawner"
 "origin" "830 -620 -112"
@@ -30091,7 +30100,7 @@
 "targetname" "r12_w1"
 "target" "r12_w1_done"
 }
-// entity 350
+// entity 351
 {
 "classname" "trigger_counter"
 "origin" "830 -900 -80"
@@ -30100,7 +30109,7 @@
 "spawnflags" "1"
 "target" "r12_w1_next"
 }
-// entity 351
+// entity 352
 {
 "classname" "trigger_relay"
 "origin" "830 -900 -72"
@@ -30109,7 +30118,7 @@
 "target" "r12_w2"
 "message" "Wave 2!"
 }
-// entity 352
+// entity 353
 {
 "classname" "func_vr_spawner"
 "origin" "440 -640 -112"
@@ -30119,7 +30128,7 @@
 "targetname" "r12_w2"
 "target" "r12_w2_done"
 }
-// entity 353
+// entity 354
 {
 "classname" "func_vr_spawner"
 "origin" "1300 -1000 -112"
@@ -30129,7 +30138,7 @@
 "targetname" "r12_w2"
 "target" "r12_w2_done"
 }
-// entity 354
+// entity 355
 {
 "classname" "func_vr_spawner"
 "origin" "1100 -620 -112"
@@ -30139,7 +30148,7 @@
 "targetname" "r12_w2"
 "target" "r12_w2_done"
 }
-// entity 355
+// entity 356
 {
 "classname" "trigger_counter"
 "origin" "830 -900 -80"
@@ -30148,7 +30157,7 @@
 "spawnflags" "1"
 "target" "r12_w2_next"
 }
-// entity 356
+// entity 357
 {
 "classname" "trigger_relay"
 "origin" "830 -900 -72"
@@ -30157,7 +30166,7 @@
 "target" "r12_w3"
 "message" "Wave 3!"
 }
-// entity 357
+// entity 358
 {
 "classname" "func_vr_spawner"
 "origin" "440 -900 -112"
@@ -30167,7 +30176,7 @@
 "targetname" "r12_w3"
 "target" "r12_w3_done"
 }
-// entity 358
+// entity 359
 {
 "classname" "func_vr_spawner"
 "origin" "1220 -1100 -112"
@@ -30177,7 +30186,7 @@
 "targetname" "r12_w3"
 "target" "r12_w3_done"
 }
-// entity 359
+// entity 360
 {
 "classname" "func_vr_spawner"
 "origin" "830 -1450 -112"
@@ -30187,7 +30196,7 @@
 "targetname" "r12_w3"
 "target" "r12_w3_done"
 }
-// entity 360
+// entity 361
 {
 "classname" "trigger_counter"
 "origin" "830 -900 -80"
@@ -30196,7 +30205,7 @@
 "spawnflags" "1"
 "target" "r12_w3_next"
 }
-// entity 361
+// entity 362
 {
 "classname" "trigger_relay"
 "origin" "830 -900 -72"
@@ -30204,7 +30213,7 @@
 "delay" "3"
 "target" "r12_won"
 }
-// entity 362
+// entity 363
 {
 "classname" "trigger_relay"
 "origin" "830 -900 -64"
@@ -30212,7 +30221,7 @@
 "target" "r12_exit"
 "message" "Arena cleared! The way out is open."
 }
-// entity 363
+// entity 364
 {
 "classname" "func_worldtext_banner"
 "origin" "1400 -800 -14"
@@ -30221,7 +30230,7 @@
 "worldtext_scale" "0.3"
 "angle" "180"
 }
-// entity 364
+// entity 365
 {
 "classname" "func_vr_tip"
 "origin" "1340 -760 -74"
@@ -30229,7 +30238,7 @@
 "message" "Take a gun and ammunition here\nbefore you step further in."
 "distance" "230"
 }
-// entity 365
+// entity 366
 {
 "classname" "func_door"
 "angle" "180"
@@ -30248,7 +30257,7 @@
 ( 832 -1548 -144 ) ( 832 -1548 -16 ) ( 832 -1540 -144 ) metal1_1 [ 0 1 0 12 ] [ 0 0 -1 48 ] 0 1 1
 }
 }
-// entity 366
+// entity 367
 {
 "classname" "func_door"
 "angle" "0"
@@ -30267,7 +30276,7 @@
 ( 896 -1548 -144 ) ( 896 -1548 -16 ) ( 896 -1540 -144 ) metal1_1 [ 0 1 0 12 ] [ 0 0 -1 48 ] 0 1 1
 }
 }
-// entity 367
+// entity 368
 {
 "classname" "light"
 "origin" "736 -1704 56"
@@ -30275,7 +30284,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 368
+// entity 369
 {
 "classname" "light"
 "origin" "928 -1704 56"
@@ -30283,7 +30292,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 369
+// entity 370
 {
 "classname" "func_illusionary"
 // brush 0
@@ -30296,7 +30305,7 @@
 ( 896 -1852 -144 ) ( 896 -1852 -16 ) ( 896 -1844 -144 ) *teleport [ 0 1 0 0 ] [ 0 0 -1 0 ] 0 1 1
 }
 }
-// entity 370
+// entity 371
 {
 "classname" "trigger_changelevel"
 "map" "vrstart"
@@ -30311,14 +30320,14 @@
 ( 896 -1856 -144 ) ( 896 -1856 -16 ) ( 896 -1832 -144 ) trigger [ 0 1 0 0 ] [ 0 0 -1 0 ] 0 1 1
 }
 }
-// entity 371
+// entity 372
 {
 "classname" "light"
 "origin" "832 -1830 -80"
 "light" "250"
 "_color" "0.8 0.6 1"
 }
-// entity 372
+// entity 373
 {
 "classname" "func_worldtext_banner"
 "origin" "832 -1836 32"
@@ -30327,7 +30336,7 @@
 "worldtext_scale" "0.3"
 "angle" "90"
 }
-// entity 373
+// entity 374
 {
 "classname" "light"
 "origin" "2448 640 384"
@@ -30337,7 +30346,7 @@
 "_dirt" "-1"
 "_shadow" "0"
 }
-// entity 374
+// entity 375
 {
 "classname" "light"
 "origin" "2832 640 384"
@@ -30347,7 +30356,7 @@
 "_dirt" "-1"
 "_shadow" "0"
 }
-// entity 375
+// entity 376
 {
 "classname" "light"
 "origin" "3216 640 384"
@@ -30357,7 +30366,7 @@
 "_dirt" "-1"
 "_shadow" "0"
 }
-// entity 376
+// entity 377
 {
 "classname" "light"
 "origin" "2752 -160 256"
@@ -30367,7 +30376,7 @@
 "_dirt" "-1"
 "_shadow" "0"
 }
-// entity 377
+// entity 378
 {
 "classname" "light"
 "origin" "2752 224 256"
@@ -30377,7 +30386,7 @@
 "_dirt" "-1"
 "_shadow" "0"
 }
-// entity 378
+// entity 379
 {
 "classname" "light"
 "origin" "3136 -160 256"
@@ -30387,7 +30396,7 @@
 "_dirt" "-1"
 "_shadow" "0"
 }
-// entity 379
+// entity 380
 {
 "classname" "light"
 "origin" "3136 224 256"
@@ -30397,7 +30406,7 @@
 "_dirt" "-1"
 "_shadow" "0"
 }
-// entity 380
+// entity 381
 {
 "classname" "light"
 "origin" "448 -1344 304"
@@ -30407,7 +30416,7 @@
 "_dirt" "-1"
 "_shadow" "0"
 }
-// entity 381
+// entity 382
 {
 "classname" "light"
 "origin" "448 -960 304"
@@ -30417,7 +30426,7 @@
 "_dirt" "-1"
 "_shadow" "0"
 }
-// entity 382
+// entity 383
 {
 "classname" "light"
 "origin" "448 -576 304"
@@ -30427,7 +30436,7 @@
 "_dirt" "-1"
 "_shadow" "0"
 }
-// entity 383
+// entity 384
 {
 "classname" "light"
 "origin" "832 -1344 304"
@@ -30437,7 +30446,7 @@
 "_dirt" "-1"
 "_shadow" "0"
 }
-// entity 384
+// entity 385
 {
 "classname" "light"
 "origin" "832 -960 304"
@@ -30447,7 +30456,7 @@
 "_dirt" "-1"
 "_shadow" "0"
 }
-// entity 385
+// entity 386
 {
 "classname" "light"
 "origin" "832 -576 304"
@@ -30457,7 +30466,7 @@
 "_dirt" "-1"
 "_shadow" "0"
 }
-// entity 386
+// entity 387
 {
 "classname" "light"
 "origin" "1216 -1344 304"
@@ -30467,7 +30476,7 @@
 "_dirt" "-1"
 "_shadow" "0"
 }
-// entity 387
+// entity 388
 {
 "classname" "light"
 "origin" "1216 -960 304"
@@ -30477,7 +30486,7 @@
 "_dirt" "-1"
 "_shadow" "0"
 }
-// entity 388
+// entity 389
 {
 "classname" "light"
 "origin" "1216 -576 304"
@@ -30487,7 +30496,7 @@
 "_dirt" "-1"
 "_shadow" "0"
 }
-// entity 389
+// entity 390
 {
 "classname" "light"
 "origin" "4896 1456 -36"
@@ -30495,14 +30504,14 @@
 "_color" "0.96 0.97 1"
 "wait" "0.8"
 }
-// entity 390
+// entity 391
 {
 "classname" "light"
 "origin" "4872 1400 -104"
 "light" "160"
 "_color" "0.96 0.97 1"
 }
-// entity 391
+// entity 392
 {
 "classname" "func_vr_tip"
 "origin" "4688 1112 -84"
@@ -30510,7 +30519,7 @@
 "message" "The fall hurt. Look at your wrist:\nraise your forearm as if reading a watch.\nThe gadget there shows your health.{flat}The fall hurt. Your health is\nat the top left of the screen."
 "distance" "138"
 }
-// entity 392
+// entity 393
 {
 "classname" "trigger_once"
 "target" "r9v_in"
@@ -30524,7 +30533,7 @@
 ( 4736 176 -144 ) ( 4736 176 -48 ) ( 4736 336 -144 ) trigger [ 0 1 0 0 ] [ 0 0 -1 0 ] 0 1 1
 }
 }
-// entity 393
+// entity 394
 {
 "classname" "trigger_once"
 "target" "r9_in"
@@ -30538,7 +30547,7 @@
 ( 4480 176 -144 ) ( 4480 176 -48 ) ( 4480 336 -144 ) trigger [ 0 1 0 0 ] [ 0 0 -1 0 ] 0 1 1
 }
 }
-// entity 394
+// entity 395
 {
 "classname" "target_vr_music"
 "origin" "1300 -600 -48"
@@ -30546,14 +30555,14 @@
 "sounds" "4"
 "music_folder" "hipnotic"
 }
-// entity 395
+// entity 396
 {
 "classname" "target_vr_music"
 "origin" "830 -900 -48"
 "targetname" "r12_won"
 "sounds" "0"
 }
-// entity 396
+// entity 397
 {
 "classname" "target_vr_message"
 "origin" "96 256 64"
@@ -30561,7 +30570,7 @@
 "wait" "8"
 "delay" "0.1"
 }
-// entity 397
+// entity 398
 {
 "classname" "func_worldtext_banner"
 "origin" "1500 -532 -48"
@@ -30570,7 +30579,7 @@
 "worldtext_scale" "0.28"
 "angle" "270"
 }
-// entity 398
+// entity 399
 {
 "classname" "light"
 "origin" "1488 -800 -8"
@@ -30578,7 +30587,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 399
+// entity 400
 {
 "classname" "light"
 "origin" "1488 -608 -8"
@@ -30586,7 +30595,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 400
+// entity 401
 {
 "classname" "func_vr_tip"
 "origin" "520 256 60"
@@ -30594,7 +30603,7 @@
 "message" "The menu: the menu button,\nor click both sticks together.{flat}The menu: press {key:togglemenu}."
 "distance" "184"
 }
-// entity 401
+// entity 402
 {
 "classname" "info_vr_checkpoint"
 "origin" "1856 -376 -120"
@@ -30602,7 +30611,7 @@
 "distance" "96"
 "targetname" "cp12"
 }
-// entity 402
+// entity 403
 {
 "classname" "light"
 "origin" "1792 -688 88"
@@ -30610,7 +30619,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 403
+// entity 404
 {
 "classname" "light"
 "origin" "1792 -432 88"
@@ -30618,7 +30627,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 404
+// entity 405
 {
 "classname" "light"
 "origin" "2048 -688 88"
@@ -30626,7 +30635,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 405
+// entity 406
 {
 "classname" "light"
 "origin" "2048 -432 88"
@@ -30634,13 +30643,13 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 406
+// entity 407
 {
 "classname" "weapon_knight_sword"
 "origin" "1710 -448 -104"
 "angle" "90"
 }
-// entity 407
+// entity 408
 {
 "classname" "func_vr_restock"
 "origin" "1710 -448 -104"
@@ -30649,14 +30658,14 @@
 "wait" "6"
 "distance" "48"
 }
-// entity 408
+// entity 409
 {
 "classname" "weapon_dagger"
 "origin" "1710 -512 -104"
 "angle" "90"
 "targetname" "r12_dagger"
 }
-// entity 409
+// entity 410
 {
 "classname" "func_vr_restock"
 "origin" "1710 -512 -104"
@@ -30665,13 +30674,13 @@
 "wait" "6"
 "distance" "48"
 }
-// entity 410
+// entity 411
 {
 "classname" "weapon_axe"
 "origin" "1710 -576 -104"
 "angle" "90"
 }
-// entity 411
+// entity 412
 {
 "classname" "func_vr_restock"
 "origin" "1710 -576 -104"
@@ -30680,13 +30689,13 @@
 "wait" "6"
 "distance" "48"
 }
-// entity 412
+// entity 413
 {
 "classname" "vr_dummy"
 "origin" "1920 -560 -120"
 "angle" "90"
 }
-// entity 413
+// entity 414
 {
 "classname" "func_button"
 "angle" "270"
@@ -30708,7 +30717,7 @@
 ( 1952 -814 0 ) ( 1952 -814 64 ) ( 1952 -806 0 ) +0basebtn [ 0 -1 0 13 ] [ 0 0 -1 0 ] 0 2 2
 }
 }
-// entity 414
+// entity 415
 {
 "classname" "func_worldtext_banner"
 "origin" "1760 -812 -32"
@@ -30717,7 +30726,7 @@
 "worldtext_scale" "0.3"
 "angle" "90"
 }
-// entity 415
+// entity 416
 {
 "classname" "func_vr_tip"
 "origin" "1750 -512 -84"
@@ -30725,7 +30734,7 @@
 "message" "Take a blade by its handle and swing\nthe edge through the dummy.{flat}Take a blade ({key:vr_flat_key_grab} at it), then\n{key:+attack} swings it through the dummy."
 "distance" "184"
 }
-// entity 416
+// entity 417
 {
 "classname" "func_vr_tip"
 "origin" "1920 -520 -84"
@@ -30733,7 +30742,7 @@
 "message" "Thrust the point in: it sticks.\nGrip the handle again to pull it out.{flat}A point that sticks in stays there:\nforce-grab it ({key:vr_flat_key_grab}) to pull it out."
 "distance" "126"
 }
-// entity 417
+// entity 418
 {
 "classname" "func_vr_tip"
 "origin" "1710 -512 -104"
@@ -30744,7 +30753,7 @@
 "spawnflags" "20"
 "tip_delay" "0"
 }
-// entity 418
+// entity 419
 {
 "classname" "func_vr_tip"
 "origin" "1920 -690 -84"
@@ -30752,7 +30761,7 @@
 "message" "Throw the axe at the target: swing and\nlet go. Grip it to pull it back out.{flat}Throw the axe at the target: hold {key:vr_flat_key_throw}\nand let go. {key:vr_flat_key_grab} pulls it back out."
 "distance" "184"
 }
-// entity 419
+// entity 420
 {
 "classname" "func_door"
 "angle" "270"
@@ -30771,7 +30780,7 @@
 ( 2188 -512 -144 ) ( 2188 -512 -16 ) ( 2188 -448 -144 ) tech06_2 [ 0 1 0 0 ] [ 0 0 -1 112 ] 0 1 1
 }
 }
-// entity 420
+// entity 421
 {
 "classname" "func_door"
 "angle" "90"
@@ -30790,7 +30799,7 @@
 ( 2188 -448 -144 ) ( 2188 -448 -16 ) ( 2188 -384 -144 ) tech06_2 [ 0 1 0 0 ] [ 0 0 -1 112 ] 0 1 1
 }
 }
-// entity 421
+// entity 422
 {
 "classname" "info_vr_checkpoint"
 "origin" "2256 -448 -120"
@@ -30798,7 +30807,7 @@
 "distance" "96"
 "targetname" "cp13"
 }
-// entity 422
+// entity 423
 {
 "classname" "light"
 "origin" "2298.67 -752 88"
@@ -30806,7 +30815,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 423
+// entity 424
 {
 "classname" "light"
 "origin" "2298.67 -496 88"
@@ -30814,7 +30823,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 424
+// entity 425
 {
 "classname" "light"
 "origin" "2512 -752 88"
@@ -30822,7 +30831,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 425
+// entity 426
 {
 "classname" "light"
 "origin" "2512 -496 88"
@@ -30830,7 +30839,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 426
+// entity 427
 {
 "classname" "light"
 "origin" "2725.33 -752 88"
@@ -30838,7 +30847,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 427
+// entity 428
 {
 "classname" "light"
 "origin" "2725.33 -496 88"
@@ -30846,7 +30855,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 428
+// entity 429
 {
 "classname" "trigger_hurt"
 "dmg" "1000"
@@ -30860,7 +30869,7 @@
 ( 2640 -880 -272 ) ( 2640 -880 -240 ) ( 2640 -672 -272 ) trigger [ 0 1 0 0 ] [ 0 0 -1 0 ] 0 1 1
 }
 }
-// entity 429
+// entity 430
 {
 "classname" "trigger_hurt"
 "dmg" "1000"
@@ -30874,7 +30883,7 @@
 ( 2640 -576 -272 ) ( 2640 -576 -240 ) ( 2640 -368 -272 ) trigger [ 0 1 0 0 ] [ 0 0 -1 0 ] 0 1 1
 }
 }
-// entity 430
+// entity 431
 {
 "classname" "func_vr_spawner"
 "origin" "2768 -624 -112"
@@ -30886,7 +30895,7 @@
 "target" "r13_open"
 "message" "Finish this one first."
 }
-// entity 431
+// entity 432
 {
 "classname" "trigger_once"
 "target" "r13_spawn"
@@ -30901,7 +30910,7 @@
 ( 2384 -880 -144 ) ( 2384 -880 -48 ) ( 2384 -368 -144 ) trigger [ 0 1 0 0 ] [ 0 0 -1 0 ] 0 1 1
 }
 }
-// entity 432
+// entity 433
 {
 "classname" "func_button"
 "angle" "180"
@@ -30923,21 +30932,21 @@
 ( 2198 -810 -102 ) ( 2198 -810 -82 ) ( 2198 -790 -102 ) +0basebtn [ 0 1 0 16 ] [ 0 0 -1 28.8 ] 0 0.625 0.625
 }
 }
-// entity 433
+// entity 434
 {
 "classname" "trap_vr_shooter"
 "origin" "2816 -448 -88"
 "targetname" "r13_spike"
 "style" "0"
 }
-// entity 434
+// entity 435
 {
 "classname" "trap_vr_shooter"
 "origin" "2816 -416 -64"
 "targetname" "r13_grenade"
 "style" "1"
 }
-// entity 435
+// entity 436
 {
 "classname" "func_button"
 "angle" "90"
@@ -30960,7 +30969,7 @@
 ( 2282 -374 -102 ) ( 2282 -374 -82 ) ( 2282 -368 -102 ) +0basebtn [ 0 1 0 25.333333 ] [ 0 0 -1 28.8 ] 0 1.5 0.625
 }
 }
-// entity 436
+// entity 437
 {
 "classname" "func_button"
 "angle" "90"
@@ -30983,12 +30992,12 @@
 ( 2378 -374 -102 ) ( 2378 -374 -82 ) ( 2378 -368 -102 ) +0basebtn [ 0 1 0 25.333333 ] [ 0 0 -1 28.8 ] 0 1.5 0.625
 }
 }
-// entity 437
+// entity 438
 {
 "classname" "item_health"
 "origin" "2216 -856 -142"
 }
-// entity 438
+// entity 439
 {
 "classname" "func_vr_restock"
 "origin" "2232 -840 -142"
@@ -30997,7 +31006,7 @@
 "wait" "10"
 "distance" "64"
 }
-// entity 439
+// entity 440
 {
 "classname" "func_worldtext_banner"
 "origin" "2320 -372 6"
@@ -31006,7 +31015,7 @@
 "worldtext_scale" "0.28"
 "angle" "270"
 }
-// entity 440
+// entity 441
 {
 "classname" "func_vr_tip"
 "origin" "2400 -624 -84"
@@ -31014,7 +31023,7 @@
 "message" "From a guard (a weapon level across),\npush hard: a bash. Shove it off!{flat}Press {key:vr_flat_key_shove} to shove:\npush it off the bridge!"
 "distance" "253"
 }
-// entity 441
+// entity 442
 {
 "classname" "func_vr_tip"
 "origin" "2400 -624 -104"
@@ -31025,7 +31034,7 @@
 "spawnflags" "8"
 "tip_delay" "3"
 }
-// entity 442
+// entity 443
 {
 "classname" "func_vr_tip"
 "origin" "2272 -420 -84"
@@ -31036,7 +31045,7 @@
 "spawnflags" "8"
 "tip_delay" "0"
 }
-// entity 443
+// entity 444
 {
 "classname" "func_vr_tip"
 "origin" "2368 -420 -104"
@@ -31047,7 +31056,7 @@
 "spawnflags" "8"
 "tip_delay" "0"
 }
-// entity 444
+// entity 445
 {
 "classname" "func_door"
 "angle" "180"
@@ -31066,7 +31075,7 @@
 ( 2272 -892 -144 ) ( 2272 -892 -16 ) ( 2272 -884 -144 ) metal1_1 [ 0 1 0 60 ] [ 0 0 -1 48 ] 0 1 1
 }
 }
-// entity 445
+// entity 446
 {
 "classname" "func_door"
 "angle" "0"
@@ -31085,7 +31094,7 @@
 ( 2336 -892 -144 ) ( 2336 -892 -16 ) ( 2336 -884 -144 ) metal1_1 [ 0 1 0 60 ] [ 0 0 -1 48 ] 0 1 1
 }
 }
-// entity 446
+// entity 447
 {
 "classname" "info_vr_checkpoint"
 "origin" "2272 -960 -120"
@@ -31093,7 +31102,7 @@
 "distance" "96"
 "targetname" "cp14"
 }
-// entity 447
+// entity 448
 {
 "classname" "light"
 "origin" "1552 -1280 280"
@@ -31101,7 +31110,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 448
+// entity 449
 {
 "classname" "light"
 "origin" "1552 -1024 280"
@@ -31109,7 +31118,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 449
+// entity 450
 {
 "classname" "light"
 "origin" "1808 -1280 280"
@@ -31117,7 +31126,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 450
+// entity 451
 {
 "classname" "light"
 "origin" "1808 -1024 280"
@@ -31125,7 +31134,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 451
+// entity 452
 {
 "classname" "light"
 "origin" "2064 -1280 280"
@@ -31133,7 +31142,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 452
+// entity 453
 {
 "classname" "light"
 "origin" "2064 -1024 280"
@@ -31141,7 +31150,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 453
+// entity 454
 {
 "classname" "light"
 "origin" "2320 -1280 280"
@@ -31149,7 +31158,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 454
+// entity 455
 {
 "classname" "light"
 "origin" "2320 -1024 280"
@@ -31157,7 +31166,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 455
+// entity 456
 {
 "classname" "light"
 "origin" "1808 -1312 -240"
@@ -31165,7 +31174,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.8"
 }
-// entity 456
+// entity 457
 {
 "classname" "light"
 "origin" "1808 -1152 -240"
@@ -31173,7 +31182,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.8"
 }
-// entity 457
+// entity 458
 {
 "classname" "light"
 "origin" "2032 -1152 -240"
@@ -31181,7 +31190,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.8"
 }
-// entity 458
+// entity 459
 {
 "classname" "light"
 "origin" "1808 -992 -240"
@@ -31189,7 +31198,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.8"
 }
-// entity 459
+// entity 460
 {
 "classname" "light"
 "origin" "2032 -992 -240"
@@ -31197,7 +31206,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.8"
 }
-// entity 460
+// entity 461
 {
 "classname" "light"
 "origin" "1920 -1392 16"
@@ -31205,7 +31214,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.8"
 }
-// entity 461
+// entity 462
 {
 "classname" "light"
 "origin" "1920 -912 16"
@@ -31213,20 +31222,20 @@
 "_color" "0.96 0.97 1"
 "wait" "0.8"
 }
-// entity 462
+// entity 463
 {
 "classname" "vr_rope"
 "origin" "2040 -1104 294"
 "rope_length" "430"
 "rope_thickness" "2"
 }
-// entity 463
+// entity 464
 {
 "classname" "vr_chain"
 "origin" "2040 -1200 294"
 "rope_length" "430"
 }
-// entity 464
+// entity 465
 {
 "classname" "func_worldtext_banner"
 "origin" "2272 -1404 -4"
@@ -31235,7 +31244,7 @@
 "worldtext_scale" "0.3"
 "angle" "90"
 }
-// entity 465
+// entity 466
 {
 "classname" "func_vr_tip"
 "origin" "2080 -1104 -84"
@@ -31243,12 +31252,12 @@
 "message" "Grip the rope, step off the edge, push\nthe stick to swing, then jump.{flat}Jump into the rope, swing it with\n{key:+moveleft} {key:+moveright}, then {key:+jump} to let go."
 "distance" "173"
 }
-// entity 466
+// entity 467
 {
 "classname" "item_armor1"
 "origin" "1600 -1372 -104"
 }
-// entity 467
+// entity 468
 {
 "classname" "func_vr_restock"
 "origin" "1600 -1372 -104"
@@ -31257,7 +31266,7 @@
 "wait" "10"
 "distance" "64"
 }
-// entity 468
+// entity 469
 {
 "classname" "func_worldtext_banner"
 "origin" "1600 -1404 -24"
@@ -31266,7 +31275,7 @@
 "worldtext_scale" "0.3"
 "angle" "90"
 }
-// entity 469
+// entity 470
 {
 "classname" "func_vr_tip"
 "origin" "1600 -1340 -84"
@@ -31274,7 +31283,7 @@
 "message" "Hold the armour to your chest\nand let go to put it on.{flat}Walk over the armour\nto put it on."
 "distance" "173"
 }
-// entity 470
+// entity 471
 {
 "classname" "func_vr_tip"
 "origin" "5216 720 -94"
@@ -31285,7 +31294,7 @@
 "spawnflags" "8"
 "tip_delay" "4"
 }
-// entity 471
+// entity 472
 {
 "classname" "func_vr_tip"
 "origin" "1100 -640 -84"

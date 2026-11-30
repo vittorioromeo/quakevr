@@ -1816,6 +1816,12 @@ void ED_LoadFromFile (const char *data)
 			func = ED_SpawnFunction (classname);
 		}
 
+		if (!func && VR_ClientOnlyClass (classname)) // QVR: read by the client from the map (vr_worldui.cpp)
+		{
+			ED_Free (ent);
+			continue;
+		}
+
 		if (!func)
 		{
 			Con_SafePrintf ("No spawn function for:\n"); //johnfitz -- was Con_Printf

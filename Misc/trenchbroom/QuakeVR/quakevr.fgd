@@ -5872,3 +5872,24 @@ origin, and makes them an entity of class _external_map_classname (func_detail b
 	_external_map_angles(string) : "Angles (pitch yaw roll)" : "0 0 0"
 	_external_map_scale(string) : "Scale" : "1"
 ]
+
+//
+// Brush entities
+//
+
+@PointClass color(80 220 120) size(-4 -16 -12, 4 16 12) =
+	func_vr_worldui : "Menu panel in the world (Quake VR)
+
+A part of one of the VR Settings pages on a screen in the map, as Doom 3's world-space UIs: the menu's own page and
+widgets, in the map boards' CRT look and colour. Pointed at from near enough while facing it (on a flat screen the
+middle of the view, an arrow cursor where it meets the panel; in a headset either hand's laser), the attack button
+(flat) or that hand's trigger is the menu's click there instead: rows pick, sliders drag. The game does not pause.
+The settings are the menu's. Its origin is the panel's middle; it faces its angle. Read by the game client from the
+map (no game code): try one in any map with vr_worldui_add."
+[
+	angle(integer) : "Facing (yaw)" : 0 : "The direction the panel's face looks, in degrees."
+	page(string) : "Menu page" : "Locomotion" : "The VR menu page's title, as the menu shows it (as {menu:...} on a text board names it)."
+	clip(string) : "Part shown" : "0 0 320 200" : "x0 y0 x1 y1 of the page in menu coordinates: 320 across the page's column, its rows 8 apart, from its top."
+	width(float) : "Width" : 64 : "The panel's width in units (its height follows the part's shape)."
+	frame(float) : "Bezel size" : 2 : "The bezel and glow round it, as a text board's with characters this many units."
+]

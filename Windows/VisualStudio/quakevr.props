@@ -673,6 +673,7 @@
       ..\..\Quake\vr\vr_window.cpp;
       ..\..\Quake\vr\vr_worldarrays.cpp;
       ..\..\Quake\vr\vr_worldtext.cpp;
+      ..\..\Quake\vr\vr_worldui.cpp;
       ..\..\Quake\vr\vr_wounds.cpp;
       ..\..\Quake\vr\vr_wounds_diag.cpp;
       ..\..\Quake\vr\vr_wounds_net.cpp;
@@ -1170,6 +1171,7 @@
       ..\..\Quake\vr\vr_window.hpp;
       ..\..\Quake\vr\vr_worldarrays.hpp;
       ..\..\Quake\vr\vr_worldtext.hpp;
+      ..\..\Quake\vr\vr_worldui.hpp;
       ..\..\Quake\vr\vr_wounds.hpp;
       ..\..\Quake\vr\vr_wounds_internal.hpp;
       ..\..\Quake\vr\vr_xr_linuxgl.hpp;
