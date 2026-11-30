@@ -178,6 +178,8 @@ typedef struct {
 	int			smoothrows;
 	int			smoothat;
 	vraliasinstance_t	vr;
+	const float	*boxbones;	// questopt5-9: a posed one's box in the first eye (R_AliasPosedBox) and the bone matrices it is of (NULL: none)
+	vec3_t		boxmins, boxmaxs;
 } aliaseyeentry_t;
 static aliaseyeentry_t	aliaseyecache[ALIASEYE_CACHE_SIZE];
 static int				aliaseyegen;	// the frame's (0: none)

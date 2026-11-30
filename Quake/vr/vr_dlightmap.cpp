@@ -274,6 +274,7 @@ void beginUploads()
 // (a call's cost, about), else the rectangle is sent. ad_sepulcher: the bands' 58 calls sent 217,410 texels for the
 // 3,117 written (a lit surface's block is a few texels; a band's rectangle spanned its blocks, 16 rows high).
 constexpr int mergeTexels = 1024;
+constexpr int mergeTexelsWide = 4096; // questopt5-9: r_perf_off 2048 (the A/B)
 void uploadMerged()
 {
     za::Vector<Block>& dirty = scratch.dirty;
@@ -299,7 +300,7 @@ void uploadMerged()
         const Block& b = dirty[i];
         const int x0 = za::min(cur.x, b.x), y0 = za::min(cur.y, b.y);
         const int x1 = za::max(cur.x + cur.w, b.x + b.w), y1 = za::max(cur.y + cur.h, b.y + b.h);
-        if((x1 - x0) * (y1 - y0) - cur.w * cur.h - b.w * b.h <= mergeTexels)
+        if((x1 - x0) * (y1 - y0) - cur.w * cur.h - b.w * b.h <= ((static_cast<int>(r_perf_off.value) & 2048) ? mergeTexelsWide : mergeTexels))
         {
             cur = {0, x0, y0, x1 - x0, y1 - y0};
             continue;

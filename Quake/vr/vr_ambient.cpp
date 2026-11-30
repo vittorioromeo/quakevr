@@ -1291,8 +1291,12 @@ struct GridSpot
 
 // The light at a spot from the corners seen, weighted up to make up for the rest; false when there are none. (`withFaces`
 // false: its level only, what's drawn beside the models needs no more.)
-[[nodiscard]] bool gridRead(const GridSpot& s, unsigned seen, GridRead& out, bool withFaces = true)
+[[nodiscard]] bool gridRead(const GridSpot& s, unsigned seen, GridRead& out, bool withFaces = true, bool* styled = nullptr)
 {
+    if(styled) // (questopt5-9: whether a light style other than 0 is read: those move, lerped, every frame)
+    {
+        *styled = false;
+    }
     out = GridRead{};
     float total = 0.f;
     for(int c = 0; c < 8; c++)
@@ -1308,6 +1312,10 @@ struct GridSpot
         const int count = static_cast<int>((cell >> GRID_COUNT_SHIFT) & GRID_COUNT_MASK) + 1;
         for(int k = 0; k < count; k++, entry++)
         {
+            if(styled && !(entry->style & GRID_GLOW) && entry->style != 0)
+            {
+                *styled = true;
+            }
             const float scale = w * ((entry->style & GRID_GLOW) ? glowScale(entry->style) : static_cast<float>(d_lightstylevalue[entry->style]) / 256.f) / GRID_FIXED;
             out.level += glm::vec3{entry->level[0], entry->level[1], entry->level[2]} * scale;
             for(int f = 0; withFaces && f < 6; f++)
@@ -1380,9 +1388,45 @@ struct GridCached
     Cube fadeCube{};
     glm::vec3 drawnLevel{0.f};
     Cube drawnCube{};
+    // questopt5-9: its open point as last found (openPoint of rawAt towards rawAnchor), and the frame `read` was last
+    // read at `point` with `readKey` (gridReadKey): read again only when one of them changed
+    bool openOk{false};
+    glm::vec3 rawAt{0.f}, rawAnchor{0.f}, openAt{0.f};
+    int readFrame{-1};
+    unsigned readKey{0u};
 };
 
 ankerl::unordered_dense::map<const entity_t*, GridCached> gridCache;
+
+// questopt5-9: what an unstyled grid read depends on besides its spot and the corners seen (gridRead): light style 0's
+// value, the lit liquids' knobs and the intensity, as one key, taken once a frame (as gridLight reads once a frame). (A
+// read of other styles is made each frame: Ironwail lerps the styles, so they move every frame.)
+unsigned gridReadKeyValue = 0u; // seat-shared: the frame's light styles, one world
+int gridReadKeyFrame = -1;      // seat-shared: the host frame it was taken in
+int gridAgainChecked = 0;       // seat-shared: r_perf_off 4096's reads compared (vr_model_light_grid_check prints them)
+int gridAgainBad = 0;           // seat-shared: and those that differed
+
+[[nodiscard]] unsigned gridReadKey()
+{
+    if(gridReadKeyFrame != host_framecount)
+    {
+        unsigned h = (2166136261u ^ static_cast<unsigned>(d_lightstylevalue[0])) * 16777619u;
+        for(const GlowKnob& k : GLOW_KNOBS)
+        {
+            for(const float v : {k.strength->value, k.range->value})
+            {
+                unsigned bits;
+                ZA_MEMCPY(&bits, &v, sizeof(bits));
+                h = (h ^ bits) * 16777619u;
+            }
+        }
+        unsigned bits;
+        ZA_MEMCPY(&bits, &vr_model_light_grid_intensity.value, sizeof(bits));
+        gridReadKeyValue = (h ^ bits) * 16777619u;
+        gridReadKeyFrame = host_framecount;
+    }
+    return gridReadKeyValue;
+}
 Eviction gridEviction;
 const qmodel_t* gridCacheWorld = nullptr;
 int gridCacheGeneration = -1;
@@ -1390,7 +1434,7 @@ float gridCacheCell = 0.f; // (another spacing: the entries' cells are other cel
 
 // Where a model reads the light: its origin (VR_AliasLightOrigin: a climbing hand's as if not moved for looks) at the
 // middle of its height; held weapons and hands at their origin, what's round them being a hand's width away.
-[[nodiscard]] glm::vec3 gridPoint(const entity_t* e, bool view)
+[[nodiscard]] glm::vec3 gridPoint(const entity_t* e, bool view, GridCached* keep = nullptr)
 {
     float origin[3];
     VR_AliasLightOrigin(e, origin);
@@ -1401,7 +1445,18 @@ float gridCacheCell = 0.f; // (another spacing: the entries' cells are other cel
         anchor = at + glm::vec3{0.f, 0.f, 8.f};
         at.z += (e->model->mins[2] + e->model->maxs[2]) * 0.5f;
     }
-    return openPoint(at, anchor);
+    if(!keep) // (questopt5-9: an entity's kept, the world's leaves the same while its cache is: r_perf_off 1024 anew)
+    {
+        return openPoint(at, anchor);
+    }
+    if(!keep->openOk || at != keep->rawAt || anchor != keep->rawAnchor || (static_cast<int>(r_perf_off.value) & 1024))
+    {
+        keep->rawAt = at;
+        keep->rawAnchor = anchor;
+        keep->openAt = openPoint(at, anchor);
+        keep->openOk = true;
+    }
+    return keep->openAt;
 }
 
 // The entity's light from the grid this frame; null when the grid is off or has nothing for it (the old way, then).
@@ -1428,62 +1483,96 @@ float gridCacheCell = 0.f; // (another spacing: the entries' cells are other cel
     }
     {
         GridCached& c = *entry;
-        c.frame = host_framecount;
         const bool view = e == &cl.viewent || VR_IsViewEntity(e);
-        const glm::vec3 p = gridPoint(e, view);
-        const GridSpot spot = gridSpot(p);
-        const za::SizeT cell = spot.corner(0);
-        const bool clear = (grid.cells[cell] & GRID_CLEAR) != 0u;
-        const bool sameCell = c.valid && cell == c.cell;
-        unsigned seen = c.seen;
-        if(!sameCell || (!clear && glm::distance(p, c.seenAt) > GRID_MASK_MOVE))
+        const glm::vec3 p = gridPoint(e, view, &c);
+        // questopt5-9: read at the same point the frame before, its light styles and knobs as they were: the same
+        // spot, corners seen (that frame's test of them stands) and read, so no step and nothing to keep; only the fades
+        // below go on (r_perf_off 1024: read anew)
+        const int lastFrame = c.frame;
+        const unsigned readKey = gridReadKey();
+        const bool again = c.valid && c.readFrame == lastFrame && lastFrame == host_framecount - 1 && p == c.point &&
+                           readKey == c.readKey && !(static_cast<int>(r_perf_off.value) & 1024) &&
+                           c.settings == lighting::ambientFloor() * 4096.f + vr_model_ambient_contrast.value * 16.f +
+                                             lighting::lightContrast() + lighting::capKey() * 65536.f;
+        c.frame = host_framecount;
+        const bool check = again && (static_cast<int>(r_perf_off.value) & 4096); // (r_perf_off 4096: read anew, compared)
+        const GridCached before = check ? c : GridCached{};
+        if(again && !check)
         {
-            seen = gridSeen(spot, p);
-            c.seenAt = p;
+            c.readFrame = host_framecount;
         }
-
-        GridRead read;
-        const bool teleported = c.valid && glm::distance(p, c.point) > GRID_TELEPORT;
-        const bool readable = gridRead(spot, seen, read);
-        if(readable)
+        else
         {
-            // A step in what is read: from one set of corners to another. A step into another clear cell is none: the
-            // two cells share the corners that count there.
-            const bool stepped = c.valid && !teleported && (sameCell ? seen != c.seen : !(clear && (grid.cells[c.cell] & GRID_CLEAR)));
-            const float settings = lighting::ambientFloor() * 4096.f + vr_model_ambient_contrast.value * 16.f + lighting::lightContrast() +
-                                   lighting::capKey() * 65536.f;
-            if(!c.valid || settings != c.settings || ZA_MEMCMP(&read, &c.read, sizeof(GridRead)) != 0)
+            const GridSpot spot = gridSpot(p);
+            const za::SizeT cell = spot.corner(0);
+            const bool clear = (grid.cells[cell] & GRID_CLEAR) != 0u;
+            const bool sameCell = c.valid && cell == c.cell;
+            unsigned seen = c.seen;
+            if(!sameCell || (!clear && glm::distance(p, c.seenAt) > GRID_MASK_MOVE))
             {
-                Cube faces{};
-                for(int f = 0; f < 6; f++)
-                {
-                    faces[f] = read.faces[f];
-                    lighting::lightCurve(&faces[f].x);
-                }
-                ratiosFromFaces(faces, c.cube);
-                c.settings = settings;
+                seen = gridSeen(spot, p);
+                c.seenAt = p;
             }
-            if(stepped)
+
+            GridRead read;
+            const bool teleported = c.valid && glm::distance(p, c.point) > GRID_TELEPORT;
+            bool styled = true;
+            const bool readable = gridRead(spot, seen, read, true, &styled);
+            if(readable)
             {
-                c.fadeLevel = c.drawnLevel - read.level;
-                for(int f = 0; f < 6; f++)
+                // A step in what is read: from one set of corners to another. A step into another clear cell is none: the
+                // two cells share the corners that count there.
+                const bool stepped = c.valid && !teleported && (sameCell ? seen != c.seen : !(clear && (grid.cells[c.cell] & GRID_CLEAR)));
+                const float settings = lighting::ambientFloor() * 4096.f + vr_model_ambient_contrast.value * 16.f + lighting::lightContrast() +
+                                       lighting::capKey() * 65536.f;
+                if(!c.valid || settings != c.settings || ZA_MEMCMP(&read, &c.read, sizeof(GridRead)) != 0)
                 {
-                    c.fadeCube[f] = c.drawnCube[f] - c.cube[f];
+                    Cube faces{};
+                    for(int f = 0; f < 6; f++)
+                    {
+                        faces[f] = read.faces[f];
+                        lighting::lightCurve(&faces[f].x);
+                    }
+                    ratiosFromFaces(faces, c.cube);
+                    c.settings = settings;
                 }
+                if(stepped)
+                {
+                    c.fadeLevel = c.drawnLevel - read.level;
+                    for(int f = 0; f < 6; f++)
+                    {
+                        c.fadeCube[f] = c.drawnCube[f] - c.cube[f];
+                    }
+                }
+                else if(!c.valid || teleported)
+                {
+                    c.fadeLevel = glm::vec3{0.f};
+                    for(glm::vec3& f : c.fadeCube)
+                    {
+                        f = glm::vec3{0.f};
+                    }
+                }
+                c.read = read;
+                c.seen = seen;
+                c.cell = cell;
+                c.point = p;
+                c.valid = true;
+                c.readFrame = styled ? -1 : host_framecount; // (a styled read: read again each frame)
+                c.readKey = readKey;
             }
-            else if(!c.valid || teleported)
+        } // (read anew)
+        if(check)
+        {
+            gridAgainChecked++;
+            const bool same = c.point == before.point && c.seenAt == before.seenAt && c.cell == before.cell &&
+                              c.seen == before.seen && c.settings == before.settings &&
+                              ZA_MEMCMP(&c.read, &before.read, sizeof(GridRead)) == 0 &&
+                              ZA_MEMCMP(&c.cube, &before.cube, sizeof(Cube)) == 0 && c.fadeLevel == before.fadeLevel &&
+                              ZA_MEMCMP(&c.fadeCube, &before.fadeCube, sizeof(Cube)) == 0;
+            if(!same && gridAgainBad++ < 8)
             {
-                c.fadeLevel = glm::vec3{0.f};
-                for(glm::vec3& f : c.fadeCube)
-                {
-                    f = glm::vec3{0.f};
-                }
+                Con_Printf("light grid check: %s read again differs\n", e->model->name);
             }
-            c.read = read;
-            c.seen = seen;
-            c.cell = cell;
-            c.point = p;
-            c.valid = true;
         }
         // (None in sight, the point in a wall's corner: the light it last had, or the old way if it has none.)
         if(c.valid)
@@ -1630,6 +1719,9 @@ void gridShowModelProbes(const entity_t* e)
 // vr_model_light_grid_info: what the map's grid holds; the light read at the view.
 void gridInfo_f()
 {
+    // questopt5-9 (r_perf_off 4096): the models' reads at the same point as the frame before, read anew and compared
+    Con_Printf("model light grid check: %d reads again compared, %d differ\n", gridAgainChecked, gridAgainBad);
+    gridAgainChecked = gridAgainBad = 0;
     if(!cl.worldmodel || !gridReady())
     {
         Con_Printf("model light grid: none (no lit world)\n");
