@@ -13366,3 +13366,20 @@ pipeline."
   main zip is section 3.3's high-risk case, so packaging is his call (TEMPORAL section 12, question 9).
 - Blocked: neither SDK is on the machine and workers may not download without his go-ahead (question 10). Dev machine:
   RTX 4090, driver 621.01.
+
+## NVIDIA Reflex + Boost in flat-screen play (branch agent/dlssreflex2, 2026-12-01)
+
+- What: Options > Display and Graphics > Desktop Screen > **NVIDIA Reflex** (`vr_flat_reflex`: Off (default), On,
+  On + Boost; flat-screen play only). On: the window presents through a D3D11 flip swapchain beside GL
+  (`WGL_NV_DX_interop2`; GL's back buffer blitted into a shared texture each present), NVAPI's sleep mode paces the
+  frames (host_maxfps's cap becomes its minimum interval) and the frame loop sets the latency markers. Debug >
+  Profiling's first line and `vr_reflex_stats`: the measured latency. Unavailable: the row dimmed with the reason
+  (`vr_nvidia_force_unavailable 1..4` forces them).
+- Files: `Quake/vr/vr_d3dbridge.cpp`, `vr_reflex.cpp`, `external/nvapi/nvapi_reflex.h` (no SDK: the IDs and structs
+  declared, MIT), hooks in host.c (`VR_ReflexFrameBegin`, `VR_ReflexMark`, `VR_ReflexPaces`) and gl_vidsdl.c
+  (`VR_ReflexPresent`). Details: TEMPORAL.md 9a.6.
+- Tests: `Misc/quakevr/reflex_test.sh <tree>` (3 runs: the forced reasons; On with a window resize; On + Boost; real
+  clock): 3/3 on the 4090 (64 latency reports, 0 marker failures, the presented image GL's to the pixel). The VR game
+  with vr_flat_reflex 1: the bridge never starts (checked).
+- Not done: DLSS (the DLSS SDK isn't on the machine; the relayed download OK wasn't usable by the worker: TEMPORAL.md
+  9a.5, section 12 questions 9-10).
