@@ -1,0 +1,9 @@
+# tutorial_lesson1: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". bannercolon (ROUND26.md):
+# vrtutorial's first room, facing the "LESSON 1: MOVING" board (634 416 100) whose flat-screen page names the keys in
+# quotes ('W' 'A' 'S' 'D', 'SHIFT').
+title Tutorial lesson 1 board: the quoted keys
+map vrtutorial
+start 560 416 24 0
+god
+notarget
+hint Read the LESSON 1 board ahead: in flat-screen play its keys read 'W' 'A' 'S' 'D' and 'SHIFT' with nothing before the quotes (no dark ':' mark left of each apostrophe).

@@ -51,6 +51,7 @@
 
 
 extern "C" byte char_texture_data[256 * 10 * 10]; // gl_draw.c: conchars, 16 x 16 cells of 10 x 10 (8 x 8 and a border)
+extern "C" qboolean custom_conchars;               // gl_draw.c: not id's conchars (a mod's)
 
 namespace
 {
@@ -951,6 +952,8 @@ void onStyleChanged(cvar_t* var)
 
 // ---- vr_fontstyle_test: each mode's texture made at its size, the tiling pieces joined without a notch ----
 
+[[nodiscard]] int straysLoaded(); // (the engine's side)
+
 void testCommand()
 {
     testkit::Tally tally;
@@ -962,6 +965,30 @@ void testCommand()
         return;
     }
     za::Vector<za::U32> atlas;
+    // conchars loaded without its stray texels (VR_FontStyle_CleanGlyph); id's: the apostrophe's and closing bracket's
+    // left font pixel column empty in the World font's atlas (Classic, its default 0.75 outline), white and gold, so no
+    // ':' is drawn before an apostrophe on the boards.
+    {
+        const int strays = straysLoaded();
+        check(strays == 0, va("conchars without stray texels (%d left)", strays));
+        Style st;
+        st.outline = 0.75f;
+        const Layout L = layoutOf(st);
+        buildAtlas(st, L, false, atlas);
+        constexpr int idStrays[] = {39, 93, 39 + 128, 93 + 128};
+        for(const int c : idStrays)
+        {
+            int lit = 0;
+            for(int y = 0; y < L.cell; y++)
+            {
+                for(int x = 0; x < L.margin * 4 + 4; x++)
+                {
+                    lit += (atlas[static_cast<za::SizeT>((c >> 4) * L.cell + y) * L.size + (c & 15) * L.cell + x] >> 24) > 0;
+                }
+            }
+            check(custom_conchars || lit == 0, va("glyph %d: nothing left of it (%d texels)", c, lit));
+        }
+    }
     for(int mode = 0; mode < 4; mode++)
     {
         for(int fx = 0; fx < 2; fx++)
@@ -1211,6 +1238,79 @@ void restyleStrip(const za::U8* data, int width, int height, const int* x, const
 } // namespace qvr::fontstyle
 
 // ---- the engine's side (vr_api.h) ----
+
+namespace
+{
+// A letter's stray texels (VR_FontStyle_CleanGlyph): dark ones touching no other texel of their cell, a shadow that
+// shades nothing. id's conchars has six: two at the apostrophe's (39) left edge, one at the closing bracket's (93),
+// and their gold copies' (167, 221), all near black (greys 2 and 96: 31 and 35 at their brightest). Unseen on
+// Quake's dark backgrounds, they drew a ':' before each apostrophe on the world text boards' lit faces, outlined by
+// the restyled fonts (his words, 2026-12-01: "stray ':' characters seem to be rendered in world text banners").
+constexpr int strayDarkest = 64; // a texel whose brightest channel is under this is dark (0..255)
+
+[[nodiscard]] bool strayTexel(int num, const byte* cell, int x, int y)
+{
+    const byte v = cell[y * 8 + x];
+    if(!v || cellKind(num) != CellKind::Letter)
+    {
+        return false;
+    }
+    const byte* const rgb = reinterpret_cast<const byte*>(&d_8to24table_conchars[v]);
+    if(glm::max(rgb[0], glm::max(rgb[1], rgb[2])) >= strayDarkest)
+    {
+        return false;
+    }
+    for(int dy = -1; dy <= 1; dy++)
+    {
+        for(int dx = -1; dx <= 1; dx++)
+        {
+            const int nx = x + dx, ny = y + dy;
+            if((dx || dy) && nx >= 0 && nx < 8 && ny >= 0 && ny < 8 && cell[ny * 8 + nx])
+            {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
+// Stray texels in conchars as loaded (char_texture_data's cells), for vr_fontstyle_test.
+int straysLoaded()
+{
+    int n = 0;
+    for(int c = 0; c < 256; c++)
+    {
+        byte cell[64];
+        for(int y = 0; y < 8; y++)
+        {
+            for(int x = 0; x < 8; x++)
+            {
+                cell[y * 8 + x] = char_texture_data[((c >> 4) * 10 + 1 + y) * 160 + (c & 15) * 10 + 1 + x];
+            }
+        }
+        for(int i = 0; i < 64; i++)
+        {
+            n += strayTexel(c, cell, i & 7, i >> 3);
+        }
+    }
+    return n;
+}
+} // namespace
+
+extern "C" int VR_FontStyle_CleanGlyph(int num, byte* cell)
+{
+    // (Order does not matter: a stray touches no texel, so clearing it leaves every other texel's neighbours alone.)
+    int cleared = 0;
+    for(int i = 0; i < 64; i++)
+    {
+        if(strayTexel(num & 255, cell, i & 7, i >> 3))
+        {
+            cell[i] = 0;
+            cleared++;
+        }
+    }
+    return cleared;
+}
 
 extern "C" void VR_FontStyle_Rebuild(void)
 {
