@@ -60,6 +60,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 using namespace qvr;
 
@@ -87,7 +88,9 @@ struct Panel
     glm::vec3 right{0.f}, up{0.f}, normal{0.f}; // the face's axes (unit; right as seen from the front) and its front
     za::String pageName;
     int page{-1};
-    glm::vec4 clip{0.f, 0.f, 320.f, 200.f}; // menu coordinates: x0 y0 x1 y1 (y down)
+    glm::vec4 clip{0.f, 0.f, 320.f, 200.f}; // menu coordinates: x0 y0 x1 y1 (y down); the map's (unless `fit`)
+    bool fit{true};                          // clip "fit" (the default): the page's rows as drawn, all of them
+    glm::vec4 view{0.f, 0.f, 320.f, 200.f};  // the part shown: the clip, its rows centred across it (or the fit)
     float width{64.f};
     float frame{2.f}; // its bezel's measure (a board's character size)
     float halfW{0.f}, halfH{0.f};
@@ -141,6 +144,8 @@ struct Test
     float dragU{0.6f};   // the slider's drag: where across the face the view is turned to
     float lastValue{0.f};
     int valueSteps{0};   // the slider's changes while dragged
+    int modePanel{-1};   // vrtutorial's Turning panel
+    bool seenTurning{false}, seenMouse{false};
     testkit::Tally tally;
 };
 
@@ -182,7 +187,7 @@ void place(Panel& p, float yaw)
 // the clip's units.
 void size(Panel& p)
 {
-    const float cw = za::max(p.clip.z - p.clip.x, 1.f), ch = za::max(p.clip.w - p.clip.y, 1.f);
+    const float cw = za::max(p.view.z - p.view.x, 1.f), ch = za::max(p.view.w - p.view.y, 1.f);
     const float aspect = p.facePixels.x > 0 ? static_cast<float>(p.facePixels.y) / static_cast<float>(p.facePixels.x) : ch / cw;
     p.halfW = p.width * 0.5f;
     p.halfH = p.width * aspect * 0.5f;
@@ -196,6 +201,30 @@ void resolve(Panel& p)
         Con_Warning("%s: no menu page \"%s\"\n", className, p.pageName.cStr());
     }
     size(p);
+}
+
+// The part of its page panel `p` shows, from what the page drew (menu::worldContent; his words 2026-12-01: "ensure the
+// contents of the menus are properly centered in the world-space panels"): a fit panel's every row and a margin round
+// them; a clipped one's clip moved across so the rows in it sit in its middle (its size and rows as the map has them).
+void viewOf(Panel& p)
+{
+    constexpr float margin = 8.f;
+    float box[4]{};
+    if(p.fit)
+    {
+        if(menu::worldContent(0.f, 0.f, box))
+        {
+            p.view = {box[0] - margin, box[1] - margin, box[2] + margin, box[3] + margin};
+        }
+        return;
+    }
+    p.view = p.clip;
+    if(menu::worldContent(p.clip.y, p.clip.w, box))
+    {
+        const float shift = (box[0] + box[2]) * 0.5f - (p.clip.x + p.clip.z) * 0.5f;
+        p.view.x += shift;
+        p.view.z += shift;
+    }
 }
 
 // The map's panels, from its entities (each client's own: the server frees them).
@@ -259,7 +288,8 @@ void readMap()
                 glm::vec4 c;
                 if(sscanf(com_token, "%f %f %f %f", &c.x, &c.y, &c.z, &c.w) == 4 && c.z > c.x && c.w > c.y)
                 {
-                    p.clip = c;
+                    p.clip = p.view = c;
+                    p.fit = false;
                 }
             }
             else if(!q_strcasecmp(key, "width"))
@@ -323,7 +353,7 @@ void readMap()
     out.panel = i;
     out.point = p.origin + p.right * a + p.up * b;
     out.face = {a / (2.f * p.halfW) + 0.5f, 0.5f - b / (2.f * p.halfH)};
-    out.menu = {p.clip.x + out.face.x * (p.clip.z - p.clip.x), p.clip.y + out.face.y * (p.clip.w - p.clip.y)};
+    out.menu = {p.view.x + out.face.x * (p.view.z - p.view.x), p.view.y + out.face.y * (p.view.w - p.view.y)};
     return true;
 }
 
@@ -425,12 +455,12 @@ void press(bool down)
         st.heldSource = st.hit.source;
         st.heldHand = st.hit.hand;
         st.clicks++;
-        menu::worldClick(st.panels[st.heldPanel].page, true);
+        menu::worldClick(st.heldPanel, st.panels[st.heldPanel].page, true);
         return;
     }
     if(st.held && st.heldPanel < static_cast<int>(st.panels.size()))
     {
-        menu::worldClick(st.panels[st.heldPanel].page, false);
+        menu::worldClick(st.heldPanel, st.panels[st.heldPanel].page, false);
     }
     st.held = false;
     st.heldPanel = -1;
@@ -545,7 +575,7 @@ void frame(const hands::State& s)
     }
     if(st.hit.valid)
     {
-        menu::worldMouse(st.panels[st.hit.panel].page, st.hit.menu.x, st.hit.menu.y, st.held);
+        menu::worldMouse(st.hit.panel, st.panels[st.hit.panel].page, st.hit.menu.x, st.hit.menu.y, st.held);
     }
 
     const glm::vec3 eye{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
@@ -578,14 +608,15 @@ void render()
         }
         float t[4]{}; // the menu's canvas transform as drawn: scale x, y, offset x, y (to the canvas's -1..1)
         const int canvasWide = canvasWidth();
-        panel::drawIntoCanvas(st.canvas, canvasWide, canvasHeight, false, [&] { menu::worldDraw(p.page, t, st.held && st.heldPanel == i); });
+        panel::drawIntoCanvas(st.canvas, canvasWide, canvasHeight, false, [&] { menu::worldDraw(i, p.page, t, st.held && st.heldPanel == i); });
         if(!st.canvas.tex || t[0] == 0.f || t[1] == 0.f)
         {
             continue;
         }
+        viewOf(p);
         // The clip in the canvas (0..1, v up: menu y grows down).
-        const float u0 = (p.clip.x * t[0] + t[2] + 1.f) * 0.5f, u1 = (p.clip.z * t[0] + t[2] + 1.f) * 0.5f;
-        const float vTop = (p.clip.y * t[1] + t[3] + 1.f) * 0.5f, vBottom = (p.clip.w * t[1] + t[3] + 1.f) * 0.5f;
+        const float u0 = (p.view.x * t[0] + t[2] + 1.f) * 0.5f, u1 = (p.view.z * t[0] + t[2] + 1.f) * 0.5f;
+        const float vTop = (p.view.y * t[1] + t[3] + 1.f) * 0.5f, vBottom = (p.view.w * t[1] + t[3] + 1.f) * 0.5f;
         const glm::ivec2 pixels{za::clamp(static_cast<int>((u1 - u0) * canvasWide + 0.5f), 8, canvasWide),
             za::clamp(static_cast<int>(za::fabs(vTop - vBottom) * canvasHeight + 0.5f), 8, canvasHeight)};
         if(!p.face.ensure(pixels.x, pixels.y, gfx::RenderTargetFormat{.mipmaps = true, .fboName = "vr canvas"}, "world menu panel"))
@@ -605,7 +636,7 @@ void render()
         {
             // The arrow where the pointer is (his mockup: the flat screen's cursor; in a headset under the laser's spot).
             const float W = static_cast<float>(pixels.x), H = static_cast<float>(pixels.y);
-            flatholster::drawCursorArrow({st.hit.face.x * W, st.hit.face.y * H}, za::max(W / za::max(p.clip.z - p.clip.x, 1.f) * 12.f, 8.f),
+            flatholster::drawCursorArrow({st.hit.face.x * W, st.hit.face.y * H}, za::max(W / za::max(p.view.z - p.view.x, 1.f) * 12.f, 8.f),
                 [W, H](float x, float y) { return glm::vec3{x / W * 2.f - 1.f, 1.f - y / H * 2.f, 0.f}; }, 1.f);
         }
         gfx::end2D();
@@ -794,13 +825,13 @@ void dump_f()
     {
         const Panel& p = st.panels[i];
         Con_Printf("WORLDUI %d page \"%s\" (%d) at %.0f %.0f %.0f facing %.2f %.2f clip %g %g %g %g size %.1f x %.1f image %d x %d drawn %d\n",
-            i, p.pageName.cStr(), p.page, p.origin.x, p.origin.y, p.origin.z, p.normal.x, p.normal.y, p.clip.x, p.clip.y,
-            p.clip.z, p.clip.w, p.halfW * 2.f, p.halfH * 2.f, p.facePixels.x, p.facePixels.y, p.drawn ? 1 : 0);
+            i, p.pageName.cStr(), p.page, p.origin.x, p.origin.y, p.origin.z, p.normal.x, p.normal.y, p.view.x, p.view.y,
+            p.view.z, p.view.w, p.halfW * 2.f, p.halfH * 2.f, p.facePixels.x, p.facePixels.y, p.drawn ? 1 : 0);
     }
     if(st.hit.valid)
     {
         cvar_t* setting = nullptr;
-        const char* row = menu::worldRow(setting);
+        const char* row = menu::worldRow(st.hit.panel, setting);
         Con_Printf("WORLDUI cursor menu %.1f %.1f face %.2f %.2f row \"%s\" %s %s\n", st.hit.menu.x, st.hit.menu.y,
             st.hit.face.x, st.hit.face.y, row, setting ? setting->name : "-", setting ? setting->string : "");
     }
@@ -839,7 +870,11 @@ void add_f()
     if(Cmd_Argc() >= 7)
     {
         const glm::vec4 c{atof(Cmd_Argv(3)), atof(Cmd_Argv(4)), atof(Cmd_Argv(5)), atof(Cmd_Argv(6))};
-        p.clip = c.z > c.x && c.w > c.y ? c : p.clip;
+        if(c.z > c.x && c.w > c.y)
+        {
+            p.clip = p.view = c;
+            p.fit = false;
+        }
     }
     p.added = true;
     glm::vec3 o, d;
@@ -869,6 +904,12 @@ void test_f()
 constexpr int testGiveUp = 200;
 
 // The view turned (as the mouse turns it: cl.viewangles) so its middle is on panel 0 at `across`, `down` of its face.
+float acrossAt(int panel, float menuX)
+{
+    const Panel& p = st.panels[panel];
+    return (menuX - p.view.x) / za::max(p.view.z - p.view.x, 1.f);
+}
+
 void aimView(float across, float down)
 {
     if(st.panels.empty())
@@ -950,7 +991,7 @@ void testFrame()
         {
             // Down the face a step a frame (the mouse moved there this frame) to a row with a setting.
             cvar_t* setting = nullptr;
-            const char* row = st.hit.valid ? menu::worldRow(setting) : "";
+            const char* row = st.hit.valid ? menu::worldRow(st.hit.panel, setting) : "";
             if(st.hit.valid && setting && row[0] && setting != t.tried)
             {
                 t.setting = setting;
@@ -1010,7 +1051,8 @@ void testFrame()
             st.mock.on = false;
             if(vrActive())
             {
-                testEnd();
+                t.step = 11; // (the flat screen's view and pointing hand skipped)
+                t.frames = 0;
                 return;
             }
             {
@@ -1055,16 +1097,16 @@ void testFrame()
         {
             // A slider row under the view's middle (the face scanned down from its middle, a step every other frame: the
             // view turned there, the mouse moved there).
-            aimView(0.6f, t.scanV);
+            aimView(acrossAt(0, 212.f), t.scanV); // (a slider's track: the menu's midPos 204 to 288)
             if((t.frames & 1) == 0)
             {
                 return;
             }
             cvar_t* setting = nullptr;
-            (void)menu::worldRow(setting);
+            (void)menu::worldRow(0, setting);
             // (The view's middle there already: on the slider's track, where a press grabs it, as in the menu.)
-            if(st.hit.valid && st.hit.source == Source::View && za::fabs(st.hit.face.x - 0.6f) < 0.02f && setting &&
-                menu::worldRowSlider())
+            if(st.hit.valid && st.hit.source == Source::View && za::fabs(st.hit.face.x - acrossAt(0, 212.f)) < 0.02f && setting &&
+                menu::worldRowSlider(0))
             {
                 t.setting = setting;
                 t.was = za::String{setting->string};
@@ -1074,7 +1116,7 @@ void testFrame()
                 Con_Printf("worldui_test: slider %s %s at %.2f down: the attack key held (K_MOUSE1 down)\n", setting->name,
                     setting->string, t.scanV);
                 Key_Event(K_MOUSE1, true); // (the real key: its binding's +attack)
-                t.dragU = 0.74f; // (the sliders' track: about 0.58 to 0.76 across this clip)
+                t.dragU = acrossAt(0, 284.f); // (along the track, to its start)
                 next();
                 return;
             }
@@ -1108,7 +1150,7 @@ void testFrame()
                     st.hit.menu.y, t.setting->name, t.setting->string);
             }
             t.dragU -= 0.005f;
-            if(t.dragU <= 0.5f)
+            if(t.dragU <= acrossAt(0, 196.f))
             {
                 Key_Event(K_MOUSE1, false);
                 next();
@@ -1136,9 +1178,62 @@ void testFrame()
             {
                 t.tally.check(true, name, "vr_flat_wuipoint 0: the hands back to their own pose");
                 Cbuf_AddText(va("screenshot\ntune vr_flat_wuipoint %g\n", t.wasPoint));
-                testEnd();
+                next();
             }
             return;
+        case 11:
+        {
+            // vrtutorial's two settings panels (his words 2026-12-01, words_1201e): their pages found and drawn, their rows
+            // fitted and centred, and the Turning one's rows this mode's alone (a headset's Turning, a flat screen's Mouse
+            // Speed), the mock pointer down its face.
+            t.modePanel = -1;
+            int pair = 0;
+            for(int i = 0; i < static_cast<int>(st.panels.size()); i++)
+            {
+                const Panel& p = st.panels[i];
+                const char* title = menu::pageTitle(p.page);
+                if(p.page >= 0 && p.drawn && p.fit && (!ZA_STRCMP(title, "Turning and Looking") || !ZA_STRCMP(title, "Moving")))
+                {
+                    pair++;
+                    Con_Printf("worldui_test: panel %d \"%s\": shows %g %g %g %g (%.0f x %.0f units)\n", i, menu::pageTitle(p.page),
+                        p.view.x, p.view.y, p.view.z, p.view.w, p.halfW * 2.f, p.halfH * 2.f);
+                    if(!ZA_STRCMP(title, "Turning and Looking"))
+                    {
+                        t.modePanel = i;
+                    }
+                }
+            }
+            t.tally.check(pair == 2 && t.modePanel >= 0, name, va("the settings room's two panels read and drawn (%d)", pair));
+            if(t.modePanel < 0)
+            {
+                testEnd();
+                return;
+            }
+            t.scanV = 0.02f;
+            t.seenTurning = t.seenMouse = false;
+            st.mock = {true, t.modePanel, {0.5f, t.scanV}};
+            next();
+            return;
+        }
+        case 12:
+        {
+            cvar_t* setting = nullptr;
+            const char* row = st.hit.valid && st.hit.panel == t.modePanel ? menu::worldRow(t.modePanel, setting) : "";
+            t.seenTurning = t.seenTurning || (setting && !ZA_STRCMP(setting->name, "vr_snap_turn"));
+            t.seenMouse = t.seenMouse || strstr(row, "Mouse") != nullptr;
+            t.scanV += 0.04f;
+            if(t.scanV < 0.99f)
+            {
+                st.mock.face.y = t.scanV;
+                return;
+            }
+            const bool vr = vrActive();
+            t.tally.check(vr ? t.seenTurning && !t.seenMouse : t.seenMouse && !t.seenTurning, name,
+                va("the Turning panel shows this mode's rows alone (%s): Turning %s, Mouse Speed %s", vr ? "headset" : "flat screen",
+                    t.seenTurning ? "shown" : "not shown", t.seenMouse ? "shown" : "not shown"));
+            testEnd();
+            return;
+        }
         default: testEnd(); return;
     }
 }
