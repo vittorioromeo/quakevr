@@ -175,13 +175,13 @@ void ad_eel_plasma ()
 	float t0;
 	glm::vec3 ad_org, ad_dir, v0;
 	// if (VR_AimCone_Wait(ad_eel_plasma, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait(G->ad_eel_plasma, G->TRUE_) != 0.0f;
+	t0 = qc::VR_AimCone_Wait(G->ad_eel_plasma.num (), G->TRUE_) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_visblocked_wide(self.enemy, self.ad_attack_offset, '0 0 0')) return;
-	t0 = qc::ad_visblocked_wide(QI(QF(self->enemy)), self->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f)) != 0.0f;
+	t0 = qc::ad_visblocked_wide(QI(self->enemy.bits ()), self->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f)) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -213,7 +213,7 @@ void ad_eel_attack1 ()
 	self.set (&qfields::skin, 1.0f);
 	qc::ad_ai_face();
 	// sound (self, ad_CHAN_VOICE, "eel/attack1.wav", 1, ad_ATTN_NORM);};
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(69015, "eel/attack1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(69015, "eel/attack1.wav"), 1.0f, G->TRUE_);
 }
 
 // ad/ad_mon_eel.qc:69
@@ -429,7 +429,7 @@ void ad_eel_pain (int, int ad_attacker, float ad_damage)
 	if (self->ad_pain_check > 0.0f)
 	{
 		// sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(self->ad_pain_sound)), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->ad_pain_sound.bits ()), 1.0f, G->TRUE_);
 		// if (self.ad_pain_check == 1 || self.ad_pain_check == 2) ad_eel_pain1();
 		t0 = QI(self->ad_pain_check == 1.0f);
 		if (!t0)
@@ -614,7 +614,7 @@ void ad_eel_die ()
 			game::self ().set (&qfields::gravity, 0.25f);
 		}
 		// sound (self, ad_CHAN_BODY, "eel/death1.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(69016, "eel/death1.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(69016, "eel/death1.wav"), 1.0f, G->TRUE_);
 		// self.ad_bbmins = '-12 -12 -1';
 		game::self ().set (&qfields::ad_bbmins, glm::vec3(-12.0f, -12.0f, -1.0f));
 		// self.ad_bbmaxs = '12 12 12';
@@ -644,31 +644,31 @@ void ad_monster_eel ()
 		return;
 	}
 	// self.mdl = "progs/mon_eel.mdl";
-	self.set (&qfields::mdl, QSTR(69020, "progs/mon_eel.mdl"));
+	self.set (&qfields::mdl, game::Str (QSTR(69020, "progs/mon_eel.mdl")));
 	// self.ad_headmdl = "progs/h_eel.mdl";
-	self.set (&qfields::ad_headmdl, QSTR(69021, "progs/h_eel.mdl"));
+	self.set (&qfields::ad_headmdl, game::Str (QSTR(69021, "progs/h_eel.mdl")));
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, QF(self->mdl));
+	QBUILTIN(qb::precache_model, self->mdl.bits ());
 	// precache_model (self.ad_headmdl);
-	QBUILTIN(qb::precache_model, QF(self->ad_headmdl));
+	QBUILTIN(qb::precache_model, self->ad_headmdl.bits ());
 	// precache_model (ad_MODEL_PROJ_PLASMA);  // Plasma spike/bolt
 	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_PLASMA);
 	// self.ad_idle_sound = "eel/idle1.wav";
-	self.set (&qfields::ad_idle_sound, QSTR(69022, "eel/idle1.wav"));
+	self.set (&qfields::ad_idle_sound, game::Str (QSTR(69022, "eel/idle1.wav")));
 	// precache_sound (self.ad_idle_sound);
-	QBUILTIN(qb::precache_sound, QF(self->ad_idle_sound));
+	QBUILTIN(qb::precache_sound, self->ad_idle_sound.bits ());
 	// precache_sound ("eel/attack1.wav");
 	QBUILTIN(qb::precache_sound, QSTR(69015, "eel/attack1.wav"));
 	// precache_sound ("eel/death1.wav");
 	QBUILTIN(qb::precache_sound, QSTR(69016, "eel/death1.wav"));
 	// self.ad_pain_sound = "eel/pain1.wav";
-	self.set (&qfields::ad_pain_sound, QSTR(69023, "eel/pain1.wav"));
+	self.set (&qfields::ad_pain_sound, game::Str (QSTR(69023, "eel/pain1.wav")));
 	// precache_sound (self.ad_pain_sound);
-	QBUILTIN(qb::precache_sound, QF(self->ad_pain_sound));
+	QBUILTIN(qb::precache_sound, self->ad_pain_sound.bits ());
 	// self.ad_sight_sound = "eel/sight1.wav";
-	self.set (&qfields::ad_sight_sound, QSTR(69024, "eel/sight1.wav"));
+	self.set (&qfields::ad_sight_sound, game::Str (QSTR(69024, "eel/sight1.wav")));
 	// precache_sound (self.ad_sight_sound);
-	QBUILTIN(qb::precache_sound, QF(self->ad_sight_sound));
+	QBUILTIN(qb::precache_sound, self->ad_sight_sound.bits ());
 	// if (self.ad_poisonous) {
 	if (self->ad_poisonous != 0.0f)
 	{
@@ -706,7 +706,7 @@ void ad_monster_eel ()
 	// self.ad_attack_offset = '20 0 -2'; // Plasma start location
 	self.set (&qfields::ad_attack_offset, glm::vec3(20.0f, 0.0f, -2.0f));
 	// self.ad_deathstring = " was electrified by an Eel\n";
-	self.set (&qfields::ad_deathstring, QSTR(56603, " was electrified by an Eel\n"));
+	self.set (&qfields::ad_deathstring, game::Str (QSTR(56603, " was electrified by an Eel\n")));
 	// if (self.spawnflags & ad_MON_LIQUIDBLOCK) self.ad_liquidblock = ad_TRUE;
 	if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 	{

@@ -240,7 +240,7 @@ void ad_trigger_strs (int ad_target_strs, int ad_activator_ent)
 		QBUILTIN(qb::dprint, ad_target_strs);
 		// dprint(") Activator ("); dprint(ad_activator_ent.classname);
 		QBUILTIN(qb::dprint, QSTR(66935, ") Activator ("));
-		QBUILTIN(qb::dprint, QF(E(ad_activator_ent)->classname));
+		QBUILTIN(qb::dprint, E(ad_activator_ent)->classname.bits ());
 		// if (ad_target_strs == "") dprint(") - ERROR!!\n");
 		if (QCPP_SEQ(ad_target_strs, QSTR(53425, "")))
 		{
@@ -256,15 +256,15 @@ void ad_trigger_strs (int ad_target_strs, int ad_activator_ent)
 	if (QI(QCPP_SNE(ad_target_strs, QSTR(53425, ""))))
 	{
 		// ad_tself = self;
-		ad_tself = G->self;
+		ad_tself = G->self.ofs ();
 		// ad_tother = other;
-		ad_tother = G->other;
+		ad_tother = G->other.ofs ();
 		// ad_tactivator = ad_activator;
-		ad_tactivator = G->ad_activator;
+		ad_tactivator = G->ad_activator.ofs ();
 		// if (ad_activator_ent.flags & ad_FL_CLIENT) ad_activator = ad_activator_ent;
 		if ((float)((int)E(ad_activator_ent)->flags & (int)G->FL_CLIENT_) != 0.0f)
 		{
-			G->ad_activator = ad_activator_ent;
+			G->ad_activator = Ent (ad_activator_ent);
 		}
 		// ad_ent_list = find(world, targetname, ad_target_strs);
 		ad_ent_list = QBUILTINI(qb::find, G->world, fld::targetname, ad_target_strs);
@@ -274,14 +274,14 @@ void ad_trigger_strs (int ad_target_strs, int ad_activator_ent)
 			frame.loop (1);
 			if (!ad_ent_list) break;
 			// self = ad_ent_list;
-			G->self = ad_ent_list;
+			G->self = Ent (ad_ent_list);
 			// other = ad_tself;
-			G->other = ad_tself;
+			G->other = Ent (ad_tself);
 			// if (self.use) {
 			if (E(G->self)->use)
 			{
 				// self.ad_activate = ad_activator_ent;  // Link activator
-				game::self ().set (&qfields::ad_activate, ad_activator_ent);
+				game::self ().set (&qfields::ad_activate, Ent (ad_activator_ent));
 				// self.use();       // Fire use function
 				QCALLD(E(G->self)->use);
 			}
@@ -290,13 +290,13 @@ void ad_trigger_strs (int ad_target_strs, int ad_activator_ent)
 		}
 		// }
 		// self = ad_tself;
-		G->self = ad_tself;
+		G->self = Ent (ad_tself);
 		// other = ad_tother;
-		G->other = ad_tother;
+		G->other = Ent (ad_tother);
 		// if (ad_activator_ent.flags & ad_FL_CLIENT) ad_activator = ad_tactivator;
 		if ((float)((int)E(ad_activator_ent)->flags & (int)G->FL_CLIENT_) != 0.0f)
 		{
-			G->ad_activator = ad_tactivator;
+			G->ad_activator = Ent (ad_tactivator);
 		}
 		// };
 	}
@@ -316,7 +316,7 @@ void ad_trigger_ent (int ad_target_ent, int ad_activator_ent)
 		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, E(ad_target_ent)->ad_classtype));
 		// dprint(") Activator ("); dprint(ad_activator_ent.classname);
 		QBUILTIN(qb::dprint, QSTR(66935, ") Activator ("));
-		QBUILTIN(qb::dprint, QF(E(ad_activator_ent)->classname));
+		QBUILTIN(qb::dprint, E(ad_activator_ent)->classname.bits ());
 		// if (!ad_target_ent) dprint(") - ERROR!!\n");
 		if (!ad_target_ent)
 		{
@@ -329,39 +329,39 @@ void ad_trigger_ent (int ad_target_ent, int ad_activator_ent)
 			// if (ad_target_ent && ad_target_ent.use) {
 		}
 	}
-	if (QF(ad_target_ent) && QF(E(ad_target_ent)->use))
+	if (QF(ad_target_ent) && E(ad_target_ent)->use.bits ())
 	{
 		// ad_tself = self;
-		ad_tself = G->self;
+		ad_tself = G->self.ofs ();
 		// ad_tother = other;
-		ad_tother = G->other;
+		ad_tother = G->other.ofs ();
 		// ad_tactivator = ad_activator;
-		ad_tactivator = G->ad_activator;
+		ad_tactivator = G->ad_activator.ofs ();
 		// if (ad_activator_ent.flags & ad_FL_CLIENT) ad_activator = ad_activator_ent;
 		if ((float)((int)E(ad_activator_ent)->flags & (int)G->FL_CLIENT_) != 0.0f)
 		{
-			G->ad_activator = ad_activator_ent;
+			G->ad_activator = Ent (ad_activator_ent);
 		}
 		// self = ad_target_ent;
-		G->self = ad_target_ent;
+		G->self = Ent (ad_target_ent);
 		// other = ad_tself;
-		G->other = ad_tself;
+		G->other = Ent (ad_tself);
 		// if (self.use) {
 		if (E(G->self)->use)
 		{
 			// self.ad_activate = ad_activator_ent;  // Link activator
-			game::self ().set (&qfields::ad_activate, ad_activator_ent);
+			game::self ().set (&qfields::ad_activate, Ent (ad_activator_ent));
 			// self.use();       // Fire use function
 			QCALLD(E(G->self)->use);
 		}
 		// self = ad_tself;
-		G->self = ad_tself;
+		G->self = Ent (ad_tself);
 		// other = ad_tother;
-		G->other = ad_tother;
+		G->other = Ent (ad_tother);
 		// if (ad_activator_ent.flags & ad_FL_CLIENT) ad_activator = ad_tactivator;
 		if ((float)((int)E(ad_activator_ent)->flags & (int)G->FL_CLIENT_) != 0.0f)
 		{
-			G->ad_activator = ad_tactivator;
+			G->ad_activator = Ent (ad_tactivator);
 		}
 		// };
 	}
@@ -407,7 +407,7 @@ void ad_ent_floorcheck (int ad_source, float ad_floor_dist)
 			t1 = 10.0f * qbi::random();
 			QSETF(ad_source, fld::velocity_z, 445479, 10.0f + t1);
 			// if (ad_source.ad_classgroup == ad_CG_AMMOITEM && ad_source.ad_attachment) {
-			if ((E(ad_source)->ad_classgroup == G->MAX_CHARMER_DISTANCE_) && QF(E(ad_source)->ad_attachment))
+			if ((E(ad_source)->ad_classgroup == G->MAX_CHARMER_DISTANCE_) && E(ad_source)->ad_attachment.bits ())
 			{
 				// ad_source.ad_attachment.flags = ad_source.ad_attachment.flags - (ad_source.ad_attachment.flags & ad_FL_ONGROUND);
 				t2 = E(E(ad_source)->ad_attachment)->flags - (float)((int)E(E(ad_source)->ad_attachment)->flags & (int)G->FL_ONGROUND_);
@@ -517,7 +517,7 @@ void ad_update_hud_totals (float ad_hud_item)
 	{
 		t0 = (float)((int)E(G->ad_client_ent)->flags & (int)G->FL_CLIENT_);
 	}
-	if (QF(G->ad_client_ent) && t0)
+	if (G->ad_client_ent.bits () && t0)
 	{
 		// if (ad_hud_item & ad_HUD_SECRETS) {
 		if ((float)((int)ad_hud_item & (int)G->VR_ATT_DAGGER_) != 0.0f)
@@ -553,7 +553,7 @@ void ad_entity_stop (int ad_targ)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_entity_stop, 2);
 	// if (ad_targ == world) return;   // Targ is wrong
-	if (ad_targ == G->world)
+	if (ad_targ == G->world.ofs ())
 	{
 		return;
 	}
@@ -595,7 +595,7 @@ void ad_entity_hide (int ad_targ)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_entity_hide, 2);
 	// if (ad_targ == world) return;   // Targ is wrong
-	if (ad_targ == G->world)
+	if (ad_targ == G->world.ofs ())
 	{
 		return;
 	}
@@ -614,7 +614,7 @@ void ad_entity_remove (int ad_targ, float ad_removetime)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_entity_remove, 2);
 	// if (ad_targ == world) return;   // Targ is wrong
-	if (ad_targ == G->world)
+	if (ad_targ == G->world.ofs ())
 	{
 		return;
 	}
@@ -810,7 +810,7 @@ float ad_check_nightmare ()
 		// if (self.ad_bsporigin) ad_spawn_marker(ad_bmodel_origin(self), ad_SPNMARK_RED);
 		if (self->ad_bsporigin != 0.0f)
 		{
-			QSETV(OFS_PARM0, qc::ad_bmodel_origin(G->self));
+			QSETV(OFS_PARM0, qc::ad_bmodel_origin(G->self.ofs ()));
 			F(OFS_PARM1) = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 			QCPP_CALL(445800, 2, qct::ad_spawn_marker);
 			// else ad_spawn_marker(self.origin, ad_SPNMARK_RED);
@@ -820,7 +820,7 @@ float ad_check_nightmare ()
 			qc::ad_spawn_marker(self->origin, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 			// ad_entity_hide(self);
 		}
-		qc::ad_entity_hide(G->self);
+		qc::ad_entity_hide(G->self.ofs ());
 		// return ad_TRUE;
 		return G->TRUE_;
 	}
@@ -856,7 +856,7 @@ float ad_check_coop ()
 		// if (self.ad_bsporigin) ad_spawn_marker(ad_bmodel_origin(self), ad_SPNMARK_PURPLE);
 		if (self->ad_bsporigin != 0.0f)
 		{
-			QSETV(OFS_PARM0, qc::ad_bmodel_origin(G->self));
+			QSETV(OFS_PARM0, qc::ad_bmodel_origin(G->self.ofs ()));
 			F(OFS_PARM1) = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
 			QCPP_CALL(445841, 2, qct::ad_spawn_marker);
 			// else ad_spawn_marker(self.origin, ad_SPNMARK_PURPLE);
@@ -866,7 +866,7 @@ float ad_check_coop ()
 			qc::ad_spawn_marker(self->origin, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 			// ad_entity_hide(self);
 		}
-		qc::ad_entity_hide(G->self);
+		qc::ad_entity_hide(G->self.ofs ());
 		// return ad_TRUE;
 		return G->TRUE_;
 	}
@@ -918,7 +918,7 @@ void ad_model_fade ()
 		// self.modelindex = 0; // Make sure no model
 		self.set (&qfields::modelindex, 0.0f);
 		// self.model = "";
-		self.set (&qfields::model, QSTR(53425, ""));
+		self.set (&qfields::model, game::Str (QSTR(53425, "")));
 		// if (self.height == 0) {
 		if (self->height == 0.0f)
 		{

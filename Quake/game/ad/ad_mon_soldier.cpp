@@ -729,7 +729,7 @@ void ad_army_fire ()
 	const FnFrame frame (fnum::ad_army_fire, 3);
 	float t0;
 	// if (VR_AimCone_Wait(ad_army_fire, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait(G->ad_army_fire, G->TRUE_) != 0.0f;
+	t0 = qc::VR_AimCone_Wait(G->ad_army_fire.num (), G->TRUE_) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -749,7 +749,7 @@ void ad_army_fire ()
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
 	game::self ().set (&qfields::effects, (float)((int)E(G->self)->effects | (int)G->VR_ATT_DAGGER_));
 	// sound (self, ad_CHAN_WEAPON, "soldier/sattck1.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTR(55586, "soldier/sattck1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->TRUE_, QSTR(55586, "soldier/sattck1.wav"), 1.0f, G->TRUE_);
 	// if (ad_query_configflag(ad_SVR_SHOTGPROJ))
 	t0 = qc::ad_query_configflag(G->SPAWNFLAG_SF_AI_BBOX_CHECK_) != 0.0f;
 	if (QI(t0))
@@ -834,7 +834,7 @@ void ad_army_atk7 ()
 	// void() ad_army_atk7 =[ $shoot7, ad_army_atk8 ] {ad_ai_face();ad_SUB_CheckRefire (ad_army_atk1);};
 	QCPP_STATE(87.0f, G->ad_army_atk8);
 	QCPP_CALL(546679, 0, qct::ad_ai_face);
-	I(OFS_PARM0) = G->ad_army_atk1;
+	I(OFS_PARM0) = G->ad_army_atk1.num ();
 	QCPP_CALL(546681, 1, qct::ad_SUB_CheckRefire);
 }
 
@@ -866,7 +866,7 @@ void ad_army_fire_rocket ()
 	float t0;
 	glm::vec3 ad_org, ad_dir, v0;
 	// if (VR_AimCone_Wait(ad_army_fire_rocket, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait(G->ad_army_fire_rocket, G->TRUE_) != 0.0f;
+	t0 = qc::VR_AimCone_Wait(G->ad_army_fire_rocket.num (), G->TRUE_) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -884,7 +884,7 @@ void ad_army_fire_rocket ()
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
 	// sound (self, ad_CHAN_WEAPON, "soldier/rocket_fire.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTR(68842, "soldier/rocket_fire.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->TRUE_, QSTR(68842, "soldier/rocket_fire.wav"), 1.0f, G->TRUE_);
 	// weaponfired(self, QVR_FIRED_ROCKET); // AD support: its tube's flash, smoke and backblast (vr_weaponfx.cpp, vr_gunfx.cpp)
 	QBUILTIN(qb::weaponfired, G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// self.ad_attack_speed = ad_SPEED_ARMYROCKPROJ + (ad_skill * ad_SPEED_ARMYROCKPROJSKILL);
@@ -919,7 +919,7 @@ void ad_army_rocket_atk1 ()
 	v0 = E(self->enemy)->origin;
 	self.set (&qfields::ad_attack_track, v0);
 	// sound (self, ad_CHAN_WEAPON, "soldier/rocket_load.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTR(68843, "soldier/rocket_load.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->TRUE_, QSTR(68843, "soldier/rocket_load.wav"), 1.0f, G->TRUE_);
 	// };
 }
 
@@ -1019,7 +1019,7 @@ void ad_army_rocket_atk11 ()
 	const FnFrame frame (fnum::ad_army_rocket_atk11, 3);
 	// void() ad_army_rocket_atk11 =[ $shoot8, ad_army_rocket_atk12 ] {ad_SUB_CheckRefire (ad_army_rocket_atk1);};
 	QCPP_STATE(88.0f, G->ad_army_rocket_atk12);
-	I(OFS_PARM0) = G->ad_army_rocket_atk1;
+	I(OFS_PARM0) = G->ad_army_rocket_atk1.num ();
 	QCPP_CALL(546780, 1, qct::ad_SUB_CheckRefire);
 }
 
@@ -1109,7 +1109,7 @@ void ad_army_grenade_atk5 ()
 	// void() ad_army_grenade_atk5 =[ $shoot5, ad_army_grenade_atk6 ] {
 	QCPP_STATE(85.0f, G->ad_army_grenade_atk6);
 	// if (VR_AimCone_Wait(ad_army_grenade_atk5, VR_AIM_WIDE)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait(G->ad_army_grenade_atk5, G->VR_ATT_DAGGER_) != 0.0f;
+	t0 = qc::VR_AimCone_Wait(G->ad_army_grenade_atk5.num (), G->VR_ATT_DAGGER_) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -1153,7 +1153,7 @@ void ad_army_grenade_atk8 ()
 	const FnFrame frame (fnum::ad_army_grenade_atk8, 3);
 	// void() ad_army_grenade_atk8 =[ $shoot8, ad_army_grenade_atk9 ] {ad_SUB_CheckRefire (ad_army_grenade_atk1);};
 	QCPP_STATE(88.0f, G->ad_army_grenade_atk9);
-	I(OFS_PARM0) = G->ad_army_grenade_atk1;
+	I(OFS_PARM0) = G->ad_army_grenade_atk1.num ();
 	QCPP_CALL(546861, 1, qct::ad_SUB_CheckRefire);
 }
 
@@ -1176,7 +1176,7 @@ void ad_army_plasma_fire ()
 	float t0;
 	glm::vec3 ad_org, ad_vec, v0;
 	// if (VR_AimCone_Wait(ad_army_plasma_fire, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait(G->ad_army_plasma_fire, G->TRUE_) != 0.0f;
+	t0 = qc::VR_AimCone_Wait(G->ad_army_plasma_fire.num (), G->TRUE_) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -1194,7 +1194,7 @@ void ad_army_plasma_fire ()
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
 	// sound (self, ad_CHAN_WEAPON, "weapons/plasma_fire.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTR(66913, "weapons/plasma_fire.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->TRUE_, QSTR(66913, "weapons/plasma_fire.wav"), 1.0f, G->TRUE_);
 	// makevectors (self.angles);
 	QBUILTIN(qb::makevectors, self->angles);
 	// ad_org = self.origin + ad_attack_vector(self.ad_attack_offset);
@@ -1219,7 +1219,7 @@ void ad_army_plasma_atk1 ()
 	// self.ad_pain_finished = time + 1;
 	self.set (&qfields::ad_pain_finished, G->time + 1.0f);
 	// sound (self, ad_CHAN_WEAPON, "enforcer/elim_pg_load.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTR(68759, "enforcer/elim_pg_load.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->TRUE_, QSTR(68759, "enforcer/elim_pg_load.wav"), 1.0f, G->TRUE_);
 	// };
 }
 
@@ -1290,7 +1290,7 @@ void ad_army_plasma_atk8 ()
 	const FnFrame frame (fnum::ad_army_plasma_atk8, 3);
 	// void() ad_army_plasma_atk8 =[ $shoot8, ad_army_plasma_atk9 ] {ad_SUB_CheckRefire (ad_army_plasma_atk1);};
 	QCPP_STATE(88.0f, G->ad_army_plasma_atk9);
-	I(OFS_PARM0) = G->ad_army_plasma_atk1;
+	I(OFS_PARM0) = G->ad_army_plasma_atk1.num ();
 	QCPP_CALL(546939, 1, qct::ad_SUB_CheckRefire);
 }
 
@@ -1653,7 +1653,7 @@ void ad_army_pain (int, int ad_attacker, float ad_damage)
 				// self.ad_pain_finished = time + 0.6;
 				self.set (&qfields::ad_pain_finished, G->time + 0.600000024f);
 				// sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
-				qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(self->ad_pain_sound)), 1.0f, G->TRUE_);
+				qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->ad_pain_sound.bits ()), 1.0f, G->TRUE_);
 				// ad_army_pain1();
 				qc::ad_army_pain1();
 				// else if (self.lip < 0.6) {
@@ -1664,7 +1664,7 @@ void ad_army_pain (int, int ad_attacker, float ad_damage)
 				// self.ad_pain_finished = time + 1.1;
 				self.set (&qfields::ad_pain_finished, G->time + 1.10000002f);
 				// sound (self, ad_CHAN_VOICE, self.ad_pain_sound2, 1, ad_ATTN_NORM);
-				qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(self->ad_pain_sound2)), 1.0f, G->TRUE_);
+				qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->ad_pain_sound2.bits ()), 1.0f, G->TRUE_);
 				// ad_army_painb1();
 				qc::ad_army_painb1();
 				// else {
@@ -1673,7 +1673,7 @@ void ad_army_pain (int, int ad_attacker, float ad_damage)
 			// self.ad_pain_finished = time + 1.1;
 			self.set (&qfields::ad_pain_finished, G->time + 1.10000002f);
 			// sound (self, ad_CHAN_VOICE, self.ad_pain_sound2, 1, ad_ATTN_NORM);
-			qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(self->ad_pain_sound2)), 1.0f, G->TRUE_);
+			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->ad_pain_sound2.bits ()), 1.0f, G->TRUE_);
 			// ad_army_painc1();
 			qc::ad_army_painc1();
 			// };
@@ -1690,12 +1690,12 @@ void ad_army_pain (int, int ad_attacker, float ad_damage)
 			t0 = qbi::random() < 0.5f;
 			if (QI(t0))
 			{
-				qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(self->ad_pain_sound)), 1.0f, G->TRUE_);
+				qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->ad_pain_sound.bits ()), 1.0f, G->TRUE_);
 				// else sound (self, ad_CHAN_VOICE, self.ad_pain_sound2, 1, ad_ATTN_NORM);
 			}
 			else
 			{
-				qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(self->ad_pain_sound2)), 1.0f, G->TRUE_);
+				qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->ad_pain_sound2.bits ()), 1.0f, G->TRUE_);
 				// if (random() < 0.5) ad_army_painb1();
 			}
 			t0 = qbi::random() < 0.5f;
@@ -1943,7 +1943,7 @@ void ad_army_die ()
 	if (!QI(E(G->self)->ad_gibbed))
 	{
 		// sound (self, ad_CHAN_VOICE, "soldier/death1.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55582, "soldier/death1.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55582, "soldier/death1.wav"), 1.0f, G->TRUE_);
 		// if (random() < 0.5) ad_army_die1 ();  // Forward
 		t0 = qbi::random() < 0.5f;
 		if (QI(t0))
@@ -1977,25 +1977,25 @@ void ad_monster_army ()
 		return;
 	}
 	// self.mdl = "progs/mon_soldier.mdl";
-	game::self ().set (&qfields::mdl, QSTR(68844, "progs/mon_soldier.mdl"));
+	game::self ().set (&qfields::mdl, game::Str (QSTR(68844, "progs/mon_soldier.mdl")));
 	// self.ad_headmdl = "progs/h_soldier.mdl";
-	game::self ().set (&qfields::ad_headmdl, QSTR(58023, "progs/h_soldier.mdl"));
+	game::self ().set (&qfields::ad_headmdl, game::Str (QSTR(58023, "progs/h_soldier.mdl")));
 	// self.ad_gib1mdl = "progs/w_soldiergun.mdl"; // Unique weapon
-	game::self ().set (&qfields::ad_gib1mdl, QSTR(68446, "progs/w_soldiergun.mdl"));
+	game::self ().set (&qfields::ad_gib1mdl, game::Str (QSTR(68446, "progs/w_soldiergun.mdl")));
 	// self.ad_gib2mdl = "progs/gib_soldfoot1.mdl"; // Upright foot
-	game::self ().set (&qfields::ad_gib2mdl, QSTR(68443, "progs/gib_soldfoot1.mdl"));
+	game::self ().set (&qfields::ad_gib2mdl, game::Str (QSTR(68443, "progs/gib_soldfoot1.mdl")));
 	// self.ad_gib3mdl = "progs/gib_soldfoot2.mdl"; // Fallen down foot
-	game::self ().set (&qfields::ad_gib3mdl, QSTR(68444, "progs/gib_soldfoot2.mdl"));
+	game::self ().set (&qfields::ad_gib3mdl, game::Str (QSTR(68444, "progs/gib_soldfoot2.mdl")));
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, QF(E(G->self)->mdl));
+	QBUILTIN(qb::precache_model, E(G->self)->mdl.bits ());
 	// precache_model (self.ad_headmdl);
-	QBUILTIN(qb::precache_model, QF(E(G->self)->ad_headmdl));
+	QBUILTIN(qb::precache_model, E(G->self)->ad_headmdl.bits ());
 	// precache_model (self.ad_gib1mdl);
-	QBUILTIN(qb::precache_model, QF(E(G->self)->ad_gib1mdl));
+	QBUILTIN(qb::precache_model, E(G->self)->ad_gib1mdl.bits ());
 	// precache_model (self.ad_gib2mdl);
-	QBUILTIN(qb::precache_model, QF(E(G->self)->ad_gib2mdl));
+	QBUILTIN(qb::precache_model, E(G->self)->ad_gib2mdl.bits ());
 	// precache_model (self.ad_gib3mdl);
-	QBUILTIN(qb::precache_model, QF(E(G->self)->ad_gib3mdl));
+	QBUILTIN(qb::precache_model, E(G->self)->ad_gib3mdl.bits ());
 	// self.ad_gib1sound = ad_GIB_IMPACT_WOOD;
 	game::self ().set (&qfields::ad_gib1sound, G->VR_MELEE_JUMP_);
 	// if (random() < 0.5) self.ad_gib1skin = 1;  // Bloody weapon
@@ -2017,27 +2017,27 @@ void ad_monster_army ()
 		game::self ().set (&qfields::ad_gib3mdl, G->ad_string_null);
 	}
 	// self.ad_idle_sound = "soldier/idle.wav";
-	game::self ().set (&qfields::ad_idle_sound, QSTR(55583, "soldier/idle.wav"));
+	game::self ().set (&qfields::ad_idle_sound, game::Str (QSTR(55583, "soldier/idle.wav")));
 	// precache_sound (self.ad_idle_sound);
-	QBUILTIN(qb::precache_sound, QF(E(G->self)->ad_idle_sound));
+	QBUILTIN(qb::precache_sound, E(G->self)->ad_idle_sound.bits ());
 	// precache_sound ("soldier/death1.wav");
 	QBUILTIN(qb::precache_sound, QSTR(55582, "soldier/death1.wav"));
 	// self.ad_pain_sound = "soldier/pain1.wav";
-	game::self ().set (&qfields::ad_pain_sound, QSTR(55584, "soldier/pain1.wav"));
+	game::self ().set (&qfields::ad_pain_sound, game::Str (QSTR(55584, "soldier/pain1.wav")));
 	// self.ad_pain_sound2 = "soldier/pain2.wav";
-	game::self ().set (&qfields::ad_pain_sound2, QSTR(55585, "soldier/pain2.wav"));
+	game::self ().set (&qfields::ad_pain_sound2, game::Str (QSTR(55585, "soldier/pain2.wav")));
 	// precache_sound (self.ad_pain_sound);
-	QBUILTIN(qb::precache_sound, QF(E(G->self)->ad_pain_sound));
+	QBUILTIN(qb::precache_sound, E(G->self)->ad_pain_sound.bits ());
 	// precache_sound (self.ad_pain_sound2);
-	QBUILTIN(qb::precache_sound, QF(E(G->self)->ad_pain_sound2));
+	QBUILTIN(qb::precache_sound, E(G->self)->ad_pain_sound2.bits ());
 	// precache_sound ("player/udeath.wav"); // gib death
 	QBUILTIN(qb::precache_sound, QSTR(53745, "player/udeath.wav"));
 	// precache_sound ("soldier/sattck1.wav"); // Shotgun sound
 	QBUILTIN(qb::precache_sound, QSTR(55586, "soldier/sattck1.wav"));
 	// self.ad_sight_sound = "soldier/sight1.wav";
-	game::self ().set (&qfields::ad_sight_sound, QSTR(53652, "soldier/sight1.wav"));
+	game::self ().set (&qfields::ad_sight_sound, game::Str (QSTR(53652, "soldier/sight1.wav")));
 	// precache_sound (self.ad_sight_sound);
-	QBUILTIN(qb::precache_sound, QF(E(G->self)->ad_sight_sound));
+	QBUILTIN(qb::precache_sound, E(G->self)->ad_sight_sound.bits ());
 	// if (self.ad_poisonous) {
 	if (E(G->self)->ad_poisonous != 0.0f)
 	{
@@ -2076,7 +2076,7 @@ void ad_monster_army ()
 	if (QCPP_SEQ(E(G->self)->ad_deathstring, QSTR(53425, "")))
 	{
 		// self.ad_deathstring = " was shot by a Grunt\n";
-		game::self ().set (&qfields::ad_deathstring, QSTR(56595, " was shot by a Grunt\n"));
+		game::self ().set (&qfields::ad_deathstring, game::Str (QSTR(56595, " was shot by a Grunt\n")));
 	}
 	// self.ad_resist_shells = self.ad_resist_nails = 0;
 	game::self ().set (&qfields::ad_resist_nails, 0.0f);
@@ -2197,7 +2197,7 @@ void ad_monster_army_rocket ()
 	// self.ad_th_melee = ad_army_runback1;
 	game::self ().set (&qfields::ad_th_melee, G->ad_army_runback1);
 	// self.ad_deathstring = " was blown up by a Rocketeer\n";
-	game::self ().set (&qfields::ad_deathstring, QSTR(68848, " was blown up by a Rocketeer\n"));
+	game::self ().set (&qfields::ad_deathstring, game::Str (QSTR(68848, " was blown up by a Rocketeer\n")));
 	// ad_monster_army();
 	qc::ad_monster_army();
 	// };
@@ -2265,7 +2265,7 @@ void ad_monster_army_grenade ()
 	// self.ad_bouncegrenade = ad_TRUE;
 	game::self ().set (&qfields::ad_bouncegrenade, G->TRUE_);
 	// self.ad_deathstring = " was pineappled by a Grenader\n";
-	game::self ().set (&qfields::ad_deathstring, QSTR(68849, " was pineappled by a Grenader\n"));
+	game::self ().set (&qfields::ad_deathstring, game::Str (QSTR(68849, " was pineappled by a Grenader\n")));
 	// ad_monster_army();
 	qc::ad_monster_army();
 	// };
@@ -2333,7 +2333,7 @@ void ad_monster_army_plasma ()
 	// self.ad_th_missile = ad_army_plasma_atk1;
 	game::self ().set (&qfields::ad_th_missile, G->ad_army_plasma_atk1);
 	// self.ad_deathstring = " was fried by an Electrocutioner\n";
-	game::self ().set (&qfields::ad_deathstring, QSTR(68850, " was fried by an Electrocutioner\n"));
+	game::self ().set (&qfields::ad_deathstring, game::Str (QSTR(68850, " was fried by an Electrocutioner\n")));
 	// ad_monster_army();
 	qc::ad_monster_army();
 	// };

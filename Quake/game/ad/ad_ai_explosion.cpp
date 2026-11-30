@@ -394,7 +394,7 @@ void ad_SpawnExplosion (float ad_sprite_type, glm::vec3 ad_org, int ad_expl_soun
 			// ad_newmis = spawn();
 		}
 	}
-	G->ad_newmis = QBUILTINI(qb::spawn);
+	G->ad_newmis = Ent (QBUILTINI(qb::spawn));
 	// ad_newmis.ad_classgroup = ad_CG_TEMPENT;
 	Ent (G->ad_newmis).set (&qfields::ad_classgroup, G->ad_CG_TEMPENT);
 	// ad_newmis.movetype = ad_MOVETYPE_NONE;
@@ -437,7 +437,7 @@ void ad_SpawnExplosion (float ad_sprite_type, glm::vec3 ad_org, int ad_expl_soun
 	if (QI(QCPP_SNE(ad_expl_sound, QSTR(53425, ""))))
 	{
 		// sound(ad_newmis, ad_CHAN_WEAPON, ad_expl_sound, 1, ad_ATTN_NORM);
-		qc::sound(G->ad_newmis, G->TRUE_, ad_expl_sound, 1.0f, G->TRUE_);
+		qc::sound(G->ad_newmis.ofs (), G->TRUE_, ad_expl_sound, 1.0f, G->TRUE_);
 	}
 	// };
 }
@@ -449,7 +449,7 @@ void ad_SpawnProjectileSmoke (glm::vec3 ad_org, float ad_velrnd, float ad_upbase
 	const FnFrame frame (fnum::ad_SpawnProjectileSmoke, 1);
 	int t0, t1;
 	// ad_newmis = spawn();
-	G->ad_newmis = QBUILTINI(qb::spawn);
+	G->ad_newmis = Ent (QBUILTINI(qb::spawn));
 	// ad_newmis.ad_classgroup = ad_CG_TEMPENT;
 	Ent (G->ad_newmis).set (&qfields::ad_classgroup, G->ad_CG_TEMPENT);
 	// ad_newmis.movetype = ad_MOVETYPE_TOSS;
@@ -495,7 +495,7 @@ void ad_SpawnVelocitySmoke (glm::vec3 ad_org, glm::vec3 ad_veldir, float ad_velb
 	int t0;
 	glm::vec3 v0;
 	// ad_newmis = spawn();
-	G->ad_newmis = QBUILTINI(qb::spawn);
+	G->ad_newmis = Ent (QBUILTINI(qb::spawn));
 	// ad_newmis.ad_classgroup = ad_CG_TEMPENT;
 	Ent (G->ad_newmis).set (&qfields::ad_classgroup, G->ad_CG_TEMPENT);
 	// ad_newmis.movetype = ad_MOVETYPE_TOSS;
@@ -570,7 +570,7 @@ void ad_SpawnProjectileMeat (int ad_source, glm::vec3 ad_org, float ad_velrnd, f
 	float t1;
 	int t0;
 	// ad_newmis = spawn ();
-	G->ad_newmis = QBUILTINI(qb::spawn);
+	G->ad_newmis = Ent (QBUILTINI(qb::spawn));
 	// ad_newmis.ad_classtype = ad_CT_TEMPGIB;
 	Ent (G->ad_newmis).set (&qfields::ad_classtype, G->VR_SHOVE_FRICTION_);
 	// ad_newmis.ad_classgroup = ad_CG_TEMPENT;
@@ -580,7 +580,7 @@ void ad_SpawnProjectileMeat (int ad_source, glm::vec3 ad_org, float ad_velrnd, f
 	// ad_newmis.solid = ad_SOLID_NOT;
 	Ent (G->ad_newmis).set (&qfields::solid, 0.0f);
 	// ad_ProjectileType(ad_source, ad_newmis);
-	qc::ad_ProjectileType(ad_source, G->ad_newmis);
+	qc::ad_ProjectileType(ad_source, G->ad_newmis.ofs ());
 	// setorigin (ad_newmis, ad_org);
 	QBUILTIN(qb::setorigin, G->ad_newmis, ad_org);
 	// setsize (ad_newmis, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
@@ -682,7 +682,7 @@ void ad_spawn_touchblood (int ad_source, int ad_targ, float ad_damage)
 	// vr_ad_blood_sent++;
 	G->vr_ad_blood_sent = G->vr_ad_blood_sent + 1.0f;
 	// if (ad_targ == vr_ad_blood_watch) vr_ad_blood_watched++;
-	if (ad_targ == G->vr_ad_blood_watch)
+	if (ad_targ == G->vr_ad_blood_watch.ofs ())
 	{
 		G->vr_ad_blood_watched = G->vr_ad_blood_watched + 1.0f;
 	}
@@ -690,7 +690,7 @@ void ad_spawn_touchblood (int ad_source, int ad_targ, float ad_damage)
 	t0 = qbi::cvar_hget(G->cvarh_vr_debug_shots) != 0.0f;
 	if (QI(t0))
 	{
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(67595, "adshots: blood on %s (%s)\n"), QF(E(ad_targ)->classname), QF(E(ad_source)->classname)));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(67595, "adshots: blood on %s (%s)\n"), E(ad_targ)->classname.bits (), E(ad_source)->classname.bits ()));
 	}
 	// makevectors(ad_source.angles);
 	QBUILTIN(qb::makevectors, E(ad_source)->angles);
@@ -751,19 +751,19 @@ void ad_SpawnMeatSpray (int ad_source, int ad_targ, float ad_side)
 		return;
 	}
 	// ad_newmis = spawn ();
-	G->ad_newmis = QBUILTINI(qb::spawn);
+	G->ad_newmis = Ent (QBUILTINI(qb::spawn));
 	// ad_newmis.ad_classtype = ad_CT_TEMPGIB;
 	Ent (G->ad_newmis).set (&qfields::ad_classtype, G->VR_SHOVE_FRICTION_);
 	// ad_newmis.ad_classgroup = ad_CG_TEMPENT;
 	Ent (G->ad_newmis).set (&qfields::ad_classgroup, G->ad_CG_TEMPENT);
 	// ad_newmis.owner = ad_source;
-	Ent (G->ad_newmis).set (&qfields::owner, ad_source);
+	Ent (G->ad_newmis).set (&qfields::owner, Ent (ad_source));
 	// ad_newmis.movetype = ad_MOVETYPE_BOUNCE;
 	Ent (G->ad_newmis).set (&qfields::movetype, G->MOVETYPE_BOUNCE_);
 	// ad_newmis.solid = ad_SOLID_NOT;
 	Ent (G->ad_newmis).set (&qfields::solid, 0.0f);
 	// ad_ProjectileType(ad_targ, ad_newmis);
-	qc::ad_ProjectileType(ad_targ, G->ad_newmis);
+	qc::ad_ProjectileType(ad_targ, G->ad_newmis.ofs ());
 	// setsize (ad_newmis, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 	QBUILTIN(qb::setsize, G->ad_newmis, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// setorigin (ad_newmis, ad_org);

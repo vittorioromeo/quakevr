@@ -178,7 +178,7 @@ void ad_idchthon_tracking ()
 	{
 		// self.enemy = find(world, classname, "player");
 		QBUILTIN(qb::find, G->world, fld::classname, QSTR(53483, "player"));
-		game::self ().set (&qfields::enemy, I(OFS_RETURN));
+		game::self ().set (&qfields::enemy, Ent (I(OFS_RETURN)));
 		// if (!self.enemy) self.enemy = world;
 		if (!E(G->self)->enemy)
 		{
@@ -527,7 +527,7 @@ void ad_idchthon_missile (glm::vec3 ad_orgofs)
 		return;
 	}
 	// sound (self, ad_CHAN_WEAPON, "chthon/attack1.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTR(69985, "chthon/attack1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->TRUE_, QSTR(69985, "chthon/attack1.wav"), 1.0f, G->TRUE_);
 	// ad_offang = vectoangles (self.enemy.origin - self.origin);
 	ad_offang = QBUILTINV(qb::vectoangles, E(E(G->self)->enemy)->origin - E(G->self)->origin);
 	// makevectors (ad_offang);
@@ -575,7 +575,7 @@ void ad_idchthon_face ()
 	{
 		// self.enemy = find(world, classname, "player");
 		QBUILTIN(qb::find, G->world, fld::classname, QSTR(53483, "player"));
-		self.set (&qfields::enemy, I(OFS_RETURN));
+		self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
 		// if (!self.enemy) self.enemy = world;
 		if (!self->enemy)
 		{
@@ -865,8 +865,8 @@ void ad_idchthon_rise2 ()
 	// void() ad_idchthon_rise2 =[ $rise2, ad_idchthon_rise3 ] {
 	QCPP_STATE(1.0f, G->ad_idchthon_rise3);
 	// sound (self, ad_CHAN_VOICE, self.ad_sight_sound, 1, ad_ATTN_NORM);};
-	F(OFS_PARM2) = QF(self->ad_sight_sound);
-	I(OFS_PARM0) = G->self;
+	F(OFS_PARM2) = self->ad_sight_sound.bits ();
+	I(OFS_PARM0) = G->self.ofs ();
 	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
 	F(OFS_PARM3) = 1.0f;
 	F(OFS_PARM4) = G->TRUE_;
@@ -1030,7 +1030,7 @@ void ad_idchthon_awake ()
 	// self.velocity = '0 0 0';
 	self.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// setmodel(self, self.mdl);     // Setup model
-	QBUILTIN(qb::setmodel, G->self, QF(self->mdl));
+	QBUILTIN(qb::setmodel, G->self, self->mdl.bits ());
 	// setsize (self, self.ad_bbmins, self.ad_bbmaxs); // Restore BB size
 	QBUILTIN(qb::setsize, G->self, self->ad_bbmins, self->ad_bbmaxs);
 	// if (ad_skill == ad_SKILL_EASY) self.health = 1;
@@ -1048,7 +1048,7 @@ void ad_idchthon_awake ()
 	// if (ad_ext_dppart) self.ad_traileffectnum = particleeffectnum(self.ad_dpp_name);
 	if (G->ad_ext_dppart != 0.0f)
 	{
-		QBUILTIN(qb::particleeffectnum, QF(self->ad_dpp_name));
+		QBUILTIN(qb::particleeffectnum, self->ad_dpp_name.bits ());
 		self.set (&qfields::ad_traileffectnum, F(OFS_RETURN));
 	}
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
@@ -1062,7 +1062,7 @@ void ad_idchthon_awake ()
 	// WriteCoord (ad_MSG_BROADCAST, self.origin_z);
 	qc::WriteCoord(G->cVR_OffHand, self->origin.z);
 	// sound (self, ad_CHAN_WEAPON, "chthon/lavasplash.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTR(69986, "chthon/lavasplash.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->TRUE_, QSTR(69986, "chthon/lavasplash.wav"), 1.0f, G->TRUE_);
 	// ad_idchthon_rise1 ();
 	qc::ad_idchthon_rise1();
 	// };
@@ -1378,7 +1378,7 @@ void ad_lightning_fire ()
 	// WriteByte (ad_MSG_ALL, ad_TE_LIGHTNING3);
 	qc::WriteByte(G->VR_ATT_DAGGER_, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
 	// WriteEntity (ad_MSG_ALL, world); WriteByte (ad_MSG_ALL, 0);
-	qc::WriteEntity(G->VR_ATT_DAGGER_, G->world);
+	qc::WriteEntity(G->VR_ATT_DAGGER_, G->world.ofs ());
 	qc::WriteByte(G->VR_ATT_DAGGER_, 0.0f);
 	// WriteCoord (ad_MSG_ALL, ad_p1_x);
 	qc::WriteCoord(G->VR_ATT_DAGGER_, ad_p1.x);
@@ -1407,9 +1407,9 @@ void ad_lightning_use ()
 		return;
 	}
 	// ad_le1 = find( world, target, "lightning");
-	G->ad_le1 = QBUILTINI(qb::find, G->world, fld::target, QSTR(55236, "lightning"));
+	G->ad_le1 = Ent (QBUILTINI(qb::find, G->world, fld::target, QSTR(55236, "lightning")));
 	// ad_le2 = find( ad_le1, target, "lightning");
-	G->ad_le2 = QBUILTINI(qb::find, G->ad_le1, fld::target, QSTR(55236, "lightning"));
+	G->ad_le2 = Ent (QBUILTINI(qb::find, G->ad_le1, fld::target, QSTR(55236, "lightning")));
 	// if (!ad_le1 || !ad_le2) {
 	t1 = QCPP_ENOT(G->ad_le2);
 	if (QCPP_ENOT(G->ad_le1) || t1)
@@ -1449,11 +1449,11 @@ void ad_lightning_use ()
 	// ad_lightning_end = time + 1;
 	G->ad_lightning_end = G->time + 1.0f;
 	// sound (self, ad_CHAN_VOICE, "misc/power.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55499, "misc/power.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55499, "misc/power.wav"), 1.0f, G->TRUE_);
 	// ad_lightning_fire ();
 	qc::ad_lightning_fire();
 	// self = find (world, classname, "monster_boss");
-	G->self = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53517, "monster_boss"));
+	G->self = Ent (QBUILTINI(qb::find, G->world, fld::classname, QSTR(53517, "monster_boss")));
 	// if (!self) return;
 	if (!G->self)
 	{
@@ -1465,7 +1465,7 @@ void ad_lightning_use ()
 	if (E(G->ad_le1)->state == G->cVR_OffHand && E(G->self)->health > 0.0f)
 	{
 		// sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(E(G->self)->ad_pain_sound)), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(E(G->self)->ad_pain_sound.bits ()), 1.0f, G->TRUE_);
 		// self.health = self.health - 1;
 		game::self ().set (&qfields::health, E(G->self)->health - 1.0f);
 		// if (self.health >= 2) ad_idchthon_shocka1();
@@ -1500,8 +1500,8 @@ void ad_idchthon_death1 ()
 	// void() ad_idchthon_death1 = [$death1, ad_idchthon_death2] {
 	QCPP_STATE(48.0f, G->ad_idchthon_death2);
 	// sound (self, ad_CHAN_VOICE, self.ad_death_sound, 1, ad_ATTN_NORM);};
-	F(OFS_PARM2) = QF(self->ad_death_sound);
-	I(OFS_PARM0) = G->self;
+	F(OFS_PARM2) = self->ad_death_sound.bits ();
+	I(OFS_PARM0) = G->self.ofs ();
 	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
 	F(OFS_PARM3) = 1.0f;
 	F(OFS_PARM4) = G->TRUE_;
@@ -1580,7 +1580,7 @@ void ad_idchthon_death9 ()
 	// void() ad_idchthon_death9 = [$death9, ad_idchthon_death10] {
 	QCPP_STATE(56.0f, G->ad_idchthon_death10);
 	// sound (self, ad_CHAN_BODY, "chthon/lavasplash.wav", 1, ad_ATTN_NORM);
-	I(OFS_PARM0) = G->self;
+	I(OFS_PARM0) = G->self.ofs ();
 	F(OFS_PARM1) = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
 	I(OFS_PARM2) = QSTR(69986, "chthon/lavasplash.wav");
 	F(OFS_PARM3) = 1.0f;
@@ -1625,7 +1625,7 @@ void ad_idchthon_death10 ()
 	// ad_SUB_UseTargets ();
 	QCPP_CALL(601092, 0, qct::ad_SUB_UseTargets);
 	// ad_entity_hide(self);
-	I(OFS_PARM0) = G->self;
+	I(OFS_PARM0) = G->self.ofs ();
 	QCPP_CALL(601094, 1, qct::ad_entity_hide);
 	// };
 }
@@ -1643,9 +1643,9 @@ void ad_monster_boss ()
 		return;
 	}
 	// self.mdl = "progs/mon_bosschthon.mdl";
-	self.set (&qfields::mdl, QSTR(69988, "progs/mon_bosschthon.mdl"));
+	self.set (&qfields::mdl, game::Str (QSTR(69988, "progs/mon_bosschthon.mdl")));
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, QF(self->mdl));
+	QBUILTIN(qb::precache_model, self->mdl.bits ());
 	// precache_model (ad_MODEL_PROJ_LAVA);
 	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_LAVA);
 	// precache_sound ("chthon/attack1.wav");
@@ -1655,17 +1655,17 @@ void ad_monster_boss ()
 	// precache_sound ("misc/power.wav");
 	QBUILTIN(qb::precache_sound, QSTR(55499, "misc/power.wav"));
 	// self.ad_pain_sound = "chthon/pain1.wav";
-	self.set (&qfields::ad_pain_sound, QSTR(69989, "chthon/pain1.wav"));
+	self.set (&qfields::ad_pain_sound, game::Str (QSTR(69989, "chthon/pain1.wav")));
 	// precache_sound (self.ad_pain_sound);
-	QBUILTIN(qb::precache_sound, QF(self->ad_pain_sound));
+	QBUILTIN(qb::precache_sound, self->ad_pain_sound.bits ());
 	// self.ad_death_sound = "chthon/death1.wav";
-	self.set (&qfields::ad_death_sound, QSTR(69990, "chthon/death1.wav"));
+	self.set (&qfields::ad_death_sound, game::Str (QSTR(69990, "chthon/death1.wav")));
 	// precache_sound (self.ad_death_sound);
-	QBUILTIN(qb::precache_sound, QF(self->ad_death_sound));
+	QBUILTIN(qb::precache_sound, self->ad_death_sound.bits ());
 	// self.ad_sight_sound = "chthon/sight1.wav";
-	self.set (&qfields::ad_sight_sound, QSTR(69991, "chthon/sight1.wav"));
+	self.set (&qfields::ad_sight_sound, game::Str (QSTR(69991, "chthon/sight1.wav")));
 	// precache_sound (self.ad_sight_sound);
-	QBUILTIN(qb::precache_sound, QF(self->ad_sight_sound));
+	QBUILTIN(qb::precache_sound, self->ad_sight_sound.bits ());
 	// precache_sound ("chthon/lavasplash.wav");
 	QBUILTIN(qb::precache_sound, QSTR(69986, "chthon/lavasplash.wav"));
 	// self.solid = ad_SOLID_NOT;   // No interaction with world
@@ -1691,15 +1691,15 @@ void ad_monster_boss ()
 	// self.ad_bouncegrenade = ad_TRUE;  // Grenades bounce off!
 	self.set (&qfields::ad_bouncegrenade, G->TRUE_);
 	// self.ad_dpp_name = "TR_BOSSCHTHON";// Lava smoke and sparks
-	self.set (&qfields::ad_dpp_name, QSTR(69998, "TR_BOSSCHTHON"));
+	self.set (&qfields::ad_dpp_name, game::Str (QSTR(69998, "TR_BOSSCHTHON")));
 	// self.yaw_speed = 20;   // Fast turner
 	self.set (&qfields::yaw_speed, 20.0f);
 	// self.ad_deathstring = " was blown apart by Chthon\n";
-	self.set (&qfields::ad_deathstring, QSTR(69999, " was blown apart by Chthon\n"));
+	self.set (&qfields::ad_deathstring, game::Str (QSTR(69999, " was blown apart by Chthon\n")));
 	// self.ad_lastorigin = self.origin; // Origin for camera interpolation
 	self.set (&qfields::ad_lastorigin, self->origin);
 	// ad_setup_passivestate_boss(self);
-	qc::ad_setup_passivestate_boss(G->self);
+	qc::ad_setup_passivestate_boss(G->self.ofs ());
 	// self.ad_resist_shells = self.ad_resist_nails = 1;
 	self.set (&qfields::ad_resist_nails, 1.0f);
 	self.set (&qfields::ad_resist_shells, 1.0f);
@@ -1747,8 +1747,8 @@ void ad_teleporttrain_target ()
 	if (QI(QCPP_SNE(self->target, QSTR(53425, ""))))
 	{
 		// self.enemy = find (world, targetname, self.target);
-		QBUILTIN(qb::find, G->world, fld::targetname, QF(self->target));
-		self.set (&qfields::enemy, I(OFS_RETURN));
+		QBUILTIN(qb::find, G->world, fld::targetname, self->target.bits ());
+		self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
 		// if (self.enemy) {
 		if (self->enemy)
 		{
@@ -1812,9 +1812,9 @@ void ad_misc_teleporttrain ()
 	const FnFrame frame (fnum::ad_misc_teleporttrain, 4);
 	const Ent self = game::self ();
 	// self.mdl = "progs/teleport.mdl";
-	self.set (&qfields::mdl, QSTR(56773, "progs/teleport.mdl"));
+	self.set (&qfields::mdl, game::Str (QSTR(56773, "progs/teleport.mdl")));
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, QF(self->mdl));
+	QBUILTIN(qb::precache_model, self->mdl.bits ());
 	// self.solid = ad_SOLID_TRIGGER;
 	self.set (&qfields::solid, G->TRUE_);
 	// self.movetype = ad_MOVETYPE_FLY;
@@ -1825,7 +1825,7 @@ void ad_misc_teleporttrain ()
 	QSETV(OFS_RETURN, qc::ad_vecrand(50.0f, 250.0f, G->cVR_OffHand));
 	self.set (&qfields::avelocity, QV(OFS_RETURN));
 	// setmodel (self, self.mdl);
-	QBUILTIN(qb::setmodel, G->self, QF(self->mdl));
+	QBUILTIN(qb::setmodel, G->self, self->mdl.bits ());
 	// setsize (self, ad_VEC_ORIGIN , ad_VEC_ORIGIN);
 	QBUILTIN(qb::setsize, G->self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// if (!self.speed) self.speed = 100;
