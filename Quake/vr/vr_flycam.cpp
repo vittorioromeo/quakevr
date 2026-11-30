@@ -19,7 +19,7 @@
 #include "keys.h"
 #include "glquake.h"
 #include "host.h"
-#include "vr_api.h"
+#include "vr_api_runtime.h"
 #include "cvars/vr_cvars_flat.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_geom.hpp"

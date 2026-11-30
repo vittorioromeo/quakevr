@@ -123,7 +123,9 @@ extern "C" qboolean M_Main_ContinueRows(float* top, float* nextTop); // menu_mai
 #include "Zancle/Math/Pow.hpp"
 #include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/String/String.hpp"
-#include "vr_api.h"
+#include "vr_api_phys.h"
+#include "vr_api_client.h"
+#include "vr_api_content.h"
 #include "vr_api_render.h"
 
 

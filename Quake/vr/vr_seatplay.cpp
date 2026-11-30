@@ -37,7 +37,7 @@
 #include "keys.h"
 #include "input.h"
 #include "menu.h"
-#include "vr_api.h"
+#include "vr_api_host.h"
 #include "vr_flatfeet.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_main.hpp"

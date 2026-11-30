@@ -35,7 +35,7 @@
 #include "vr_seat.hpp"
 
 #include "cvars/vr_cvars_misc_c.hpp"
-#include "vr_api.h"
+#include "vr_api_host.h"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 #include <glm/geometric.hpp>

@@ -132,7 +132,9 @@
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Fmod.hpp"
 #include "Zancle/Math/MinMax.hpp"
-#include "vr_api.h"
+#include "vr_api_core.h"
+#include "vr_api_runtime.h"
+#include "vr_api_proto.h"
 
 #include "vr_seat.hpp"
 

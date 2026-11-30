@@ -66,7 +66,8 @@
 #include "Zancle/Math/Remainder.hpp"
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/Sin.hpp"
-#include "vr_api.h"
+#include "vr_api_host.h"
+#include "vr_api_runtime.h"
 
 
 #include "SDL_events.h"

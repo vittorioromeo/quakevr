@@ -42,7 +42,7 @@
 #include "cvars/vr_cvars_player.hpp"
 #include "cvars/vr_cvars_weapon.hpp"
 #include "tunables/vr_tunables_grapple.hpp"
-#include "vr_api.h"
+#include "vr_api_host.h"
 #include "vr_api_render.h"
 #include "vr_seat.hpp"
 #include "Zancle/Base/Strcmp.hpp"

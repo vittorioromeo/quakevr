@@ -3,7 +3,8 @@
 #include "vr_bindpanel.hpp"
 #include "keys_seat.h"
 
-#include "vr_api.h"
+#include "vr_api_phys.h"
+#include "vr_api_client.h"
 #include "vr_bindsetup.hpp"
 #include "cvars/vr_cvars_flat.hpp"
 #include "cvars/vr_cvars_misc_w.hpp"

@@ -22,7 +22,7 @@
 #include "gl_model.h"
 #include "world.h"
 #include "host.h"
-#include "vr_api.h"
+#include "vr_api_phys.h"
 #include "vr_testkit.hpp"
 #include "vr_box3d.hpp"
 #include "cvars/vr_cvars_box3d.hpp"

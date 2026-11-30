@@ -16,7 +16,7 @@
 #include "keys_seat.h"
 #include "vr_hand.hpp"
 
-#include "vr_api.h"
+#include "vr_api_client.h"
 #include "vr_backend.hpp"
 #include "tunables/vr_tunables_misc_a.hpp"
 #include <glm/vec2.hpp>

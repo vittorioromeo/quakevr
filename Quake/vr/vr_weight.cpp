@@ -69,7 +69,8 @@
 #include "Zancle/Math/Pow.hpp"
 #include "Zancle/Math/Remainder.hpp"
 #include "Zancle/Math/Sqrt.hpp"
-#include "vr_api.h"
+#include "vr_api_core.h"
+#include "vr_api_host.h"
 
 
 #include <stdio.h>

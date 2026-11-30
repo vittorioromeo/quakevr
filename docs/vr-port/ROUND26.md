@@ -11900,6 +11900,14 @@ vr_menu_internal.hpp 688 -> 375 ms (a loaded machine both runs). vr_api.h forwar
 engine types it names are anonymous structs. Numbers and next steps: BUILD_SPEED.md, includes11.
 ## wuitweak (flat world-panel tweaks, build only, untested by request)
 Poke eased (smootherstep) and held while attack is down plus vr_flat_wuipoint_click_hold; click pose offsets vr_flat_wuipoint_click_fwd/right/up/pitch/yaw/roll. Panel text: vr_flat_wuitext_glow (x text/panel glow, 0.4), vr_flat_wuitext_sharp (mip levels sharper via new gfx State::lodBias, 1), vr_flat_wuitext_title (section title size, 1.25) and titles centred on the panel rows (menu worldCentreX). Tunable headers renumbered by gen_tunable_areas.py.
+
+## includes12: vr_api.h forward-declares the engine types and is split by hook area (branch agent/includes12, 2026-11-30)
+Build only (his rule for include work). vr_api.h no longer includes progs/world/q_sound/modelgen/wad/zone/sys/pr_comp/
+cvar/render.h: forward typedefs (six anonymous engine structs tagged with their typedef's name). Split into
+vr_api_types.h + nine areas (core, host, runtime, fs, progs, proto, phys, client, content; vr_api.h the umbrella);
+332 users include the areas they call (Misc/quakevr/includes/split_vr_api.py, fix_vr_api_areas.py; header_prune.py
+--drop). Objects 323 identical. A user now pays ~0-2 ms over q_defs.h for vr_api, was ~25. game_globals.h's cost is
+its ~30k class-typed members (plain int: 40-140 ms less a parse), left for his call. Numbers: BUILD_SPEED.md, includes12.
 ## permload (permanent entities on the first frame after a load)
 His words (2026-12-01): "Permanent entities seem to work. I've noticed that they take a split second to appear after a quickload, could they be fully created during the loading process?"
 Found with a new test that looks at the first frame drawn after each sign-on: the crate, the armour and the ladder (brushes too) were already drawn on frame 1; only the rope came late (frame 2-3 here; on a real run it can be half a second: a loaded game is paused until the player's spawn, so its ropes were made at the first unpaused frame and their first datagram could go out before the player was in, leaving the 0.5 s refresh). No frame of the world is drawn before sign-on (0 counted). Fix: climbrope::serverWriteAll makes any rope not made yet (makeNew, split out of serverFrame) before writing them into the spawn's message, so the rope arrives with the sign-on. Test: vr_toolgun_permanent_loadtest (Debug > Tools > Toolgun, "Test Permanent Entities at Load"; TOOLGUN.md "At load"): load, map and changelevel, each entry drawn at its spot on frame 1, a screenshot after the load (the mock's view faces away from them in e1m1).

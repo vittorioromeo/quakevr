@@ -21,7 +21,7 @@
 #include "client.h"
 #include "gl_model.h"
 #include "host.h"
-#include "vr_api.h"
+#include "vr_api_proto.h"
 #include "cvars/vr_cvars_net.hpp"
 #include "vr_protocol.hpp"
 #include "vr_progs.hpp"

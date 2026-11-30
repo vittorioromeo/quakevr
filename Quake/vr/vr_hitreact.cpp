@@ -78,7 +78,7 @@
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strstr.hpp"
-#include "vr_api.h"
+#include "vr_api_proto.h"
 
 
 

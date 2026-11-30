@@ -157,7 +157,8 @@
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Base/Memcpy.hpp"
-#include "vr_api.h"
+#include "vr_api_proto.h"
+#include "vr_api_content.h"
 
 extern "C" cvar_t v_iyaw_level, v_iroll_level, v_ipitch_level; // (view.c)
 
@@ -973,6 +974,8 @@ void PF_WriteVec3()
 // ----------------------------------------------------------------------------
 // Effects and the player's hands
 
+#include "vr_api_client.h"
+#include "vr_api_progs.h"
 #include "vr_builtins_melee.inc"
 #include "vr_builtins_ragdoll.inc"
 #include "vr_builtins_nav.inc"

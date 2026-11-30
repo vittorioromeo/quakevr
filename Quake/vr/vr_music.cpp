@@ -20,7 +20,8 @@
 #include "cmd.h"
 #include "console.h"
 #include "client.h"
-#include "vr_api.h"
+#include "vr_api_fs.h"
+#include "vr_api_content.h"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strrchr.hpp"
 

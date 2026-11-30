@@ -69,7 +69,7 @@
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/Random/FastNonCryptoRng.hpp"
-#include "vr_api.h"
+#include "vr_api_proto.h"
 
 namespace qvr::explosiondebris
 {

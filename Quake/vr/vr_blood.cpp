@@ -30,7 +30,7 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Pow.hpp"
 #include "Zancle/Base/Strcmp.hpp"
-#include "vr_api.h"
+#include "vr_api_client.h"
 
 namespace qvr::blood
 {

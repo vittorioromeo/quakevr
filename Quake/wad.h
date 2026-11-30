@@ -48,7 +48,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 extern "C" {
 #endif
 
-typedef struct
+typedef struct qpic_t // QVR (includes12): tagged for forward typedefs (vr_api.h)
 {
 	int			width, height;
 	byte		data[4];			// variably sized

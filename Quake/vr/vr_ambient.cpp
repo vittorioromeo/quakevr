@@ -51,7 +51,7 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Concurrency/Atomic.hpp"
 #include "Zancle/String/String.hpp"
-#include "vr_api.h"
+#include "vr_api_runtime.h"
 #include "vr_api_render.h"
 
 

@@ -25,7 +25,8 @@
 #include "vr_profile.hpp"
 #include "vr_testkit.hpp"
 #include "vr_units.hpp"
-#include "vr_api.h"
+#include "vr_api_fs.h"
+#include "q_gltypes.h"
 
 
 #include "Zancle/Base/Strcmp.hpp"

@@ -71,7 +71,8 @@ extern "C" byte* VR_AdArmedModelFile(const char* name, unsigned int* path_id); /
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strcmp.hpp"
-#include "vr_api.h"
+#include "vr_api_fs.h"
+#include "vr_api_proto.h"
 
 
 using namespace qvr;

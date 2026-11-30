@@ -60,7 +60,8 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/Math/Sqrt.hpp"
-#include "vr_api.h"
+#include "vr_api_host.h"
+#include "vr_api_client.h"
 
 #include "SDL_events.h"
 #include "SDL_mouse.h"

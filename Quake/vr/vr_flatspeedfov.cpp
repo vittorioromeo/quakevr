@@ -14,7 +14,8 @@
 
 #include "vr_flatspeedfov.hpp"
 
-#include "vr_api.h"
+#include "vr_api_host.h"
+#include "vr_api_runtime.h"
 #include "vr_climb.hpp"
 #include "cvars/vr_cvars_flat.hpp"
 #include "q_limits.h"

@@ -61,7 +61,7 @@
 #include "Zancle/Math/Exp.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "tunables/vr_tunables_reload.hpp"
-#include "vr_api.h"
+#include "vr_api_host.h"
 
 
 using namespace qvr;

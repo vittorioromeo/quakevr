@@ -48,7 +48,7 @@
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Lround.hpp"
 #include "Zancle/Math/MinMax.hpp"
-#include "vr_api.h"
+#include "vr_api_proto.h"
 
 
 using namespace qvr;
