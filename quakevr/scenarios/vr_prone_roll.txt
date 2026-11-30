@@ -1,0 +1,8 @@
+# vr_prone_roll: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". Headset: lying down on the belly,
+# a side and the back (proneroll: vr_proneroll.cpp; vr_prone_roll_test). A gun in hand (immersive reloading's pouch),
+# open floor in vrtesthall.
+title VR: lying on the belly, a side or the back; the body rolls, the pouch follows
+map vrtesthall
+notarget
+cmd impulse 2
+hint In the headset, lie down on your front: the body lies belly down and the ammo pouch is under it (reloading from it does nothing). Roll onto your right side, then onto your back, then onto your left side: the drawn body rolls with you (Debug > Reports > Lying Roll: Watch prints the estimate), the legs stack on a side, and the pouch comes round with the belt: reload from it on a side and on your back. If the body rolls the wrong way or flickers between sides: Debug > Tunables > Body > Lying Down Roll.

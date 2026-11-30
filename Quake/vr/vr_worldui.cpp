@@ -52,9 +52,11 @@
 
 #include "Zancle/Base/Memset.hpp"
 #include "Zancle/Base/Strcmp.hpp"
+#include "Zancle/Base/Strncmp.hpp"
 #include "Zancle/Base/Strstr.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Acos.hpp"
+#include "Zancle/Math/Asin.hpp"
 #include "Zancle/Math/Atan2.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Cos.hpp"
@@ -107,6 +109,10 @@ struct Panel
     unsigned look{0};
     double drawnAt{-1e9};
     int redraws{0};
+    // (idlecost) Found hidden behind a wall (seenFrom) with this look from this eye: not traced again until either
+    // changes (the eye by more than hiddenMoved).
+    unsigned hiddenLook{0};
+    glm::vec3 hiddenEye{1e9f};
     // A clipped panel's scroll (menu units down its page) and its range: its page's rows above and below the clip.
     float scroll{0.f}, scrollLeast{0.f}, scrollMost{0.f};
 };
@@ -398,6 +404,16 @@ void readMap()
     return true;
 }
 
+// (idlecost, his words 2026-12-01: far, undisturbed world-space screens cost nothing) This frame's panel work, for
+// vr_worldui_idle_test: panels redrawn, wall traces (seenFrom's lines), panels queued for the scene, panels culled.
+struct IdleStats
+{
+    int redrawn{0}, traces{0}, queued{0}, culled{0};
+    int redrawn0{0}, traces0{0}, queued0{0}; // panel 0's (the test's)
+};
+IdleStats idleStats; // seat-shared: the client's, this frame
+IdleStats idleLast;  // seat-shared: the last whole frame's (frame's queue, render's redraws and traces: vr_worldui_idle_test)
+
 // Whether the world is clear from `a` to `b` (hull 0: the walls; brief worldui3: "walls hide a panel (no pointing or
 // drawing through walls)").
 [[nodiscard]] bool clearLine(const glm::vec3& a, const glm::vec3& b)
@@ -426,12 +442,35 @@ void readMap()
     const glm::vec2 spots[5]{{0.f, 0.f}, {-0.9f, -0.9f}, {0.9f, -0.9f}, {0.9f, 0.9f}, {-0.9f, 0.9f}};
     for(const glm::vec2& s : spots)
     {
+        idleStats.traces++;
         if(clearLine(eye, front + p.right * (s.x * p.halfW) + p.up * (s.y * p.halfH)))
         {
             return true;
         }
     }
     return false;
+}
+
+constexpr float viewCone = 75.f;   // degrees off the view's way a panel may be and count as in view (a headset's half field
+                                   // of view is 45-55: the rest the head's turn by the next frame)
+constexpr float hiddenMoved = 2.f; // units the eye moves before a panel hidden by a wall is traced again
+
+// Whether panel `p` is in the view's cone from `eye` (looking along `fwd`), its size allowed for (vr_worldui_cull 0: always).
+[[nodiscard]] bool inView(const Panel& p, const glm::vec3& eye, const glm::vec3& fwd)
+{
+    if(vr_worldui_cull.value == 0.f)
+    {
+        return true;
+    }
+    const glm::vec3 to = p.origin - eye;
+    const float distance = glm::length(to);
+    const float radius = glm::length(glm::vec2{p.halfW, p.halfH}) + p.frame;
+    if(distance <= radius)
+    {
+        return true;
+    }
+    const float off = glm::degrees(za::acos(za::clamp(glm::dot(to / distance, fwd), -1.f, 1.f)));
+    return off <= viewCone + glm::degrees(za::asin(za::clamp(radius / distance, 0.f, 1.f)));
 }
 
 // The nearest panel the ray meets, with nothing in the way.
@@ -443,7 +482,7 @@ void readMap()
     for(int i = 0; i < static_cast<int>(st.panels.size()); i++)
     {
         Hit h;
-        if(intersect(i, o, d, reach, h) && clearLine(o, h.point + st.panels[i].normal))
+        if(intersect(i, o, d, reach, h) && (idleStats.traces++, idleStats.traces0 += i == 0, clearLine(o, h.point + st.panels[i].normal)))
         {
             const float distance = glm::distance(o, h.point);
             if(!best.valid || distance < bestDistance)
@@ -703,6 +742,8 @@ void measureIndex(int h)
 void testFrame();
 void panelsTestFrame();
 void headTestFrame();
+void idleTestFrame();
+void mapTestFrame();
 
 } // namespace
 
@@ -716,6 +757,8 @@ bool pointing()
 
 void frame(const hands::State& s)
 {
+    idleLast = idleStats; // (vr_worldui_idle_test: the last whole frame's)
+    idleStats = IdleStats{};
     if(!usable())
     {
         for(Pointer& ptr : st.ptrs)
@@ -757,11 +800,19 @@ void frame(const hands::State& s)
         ticks(ptr, hand);
     }
 
-    const glm::vec3 eye{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
+    glm::vec3 eye, fwd;
+    viewRay(eye, fwd);
     for(const Panel& p : st.panels)
     {
         if(p.drawn && p.face.tex && glm::distance(eye, p.origin) < za::max(vr_worldui_draw_distance.value, 64.f) * 2.f)
         {
+            if(!inView(p, eye, fwd))
+            {
+                idleStats.culled++; // (idlecost: behind him, not queued)
+                continue;
+            }
+            idleStats.queued++;
+            idleStats.queued0 += &p == st.panels.data() ? 1 : 0;
             // (A hair off the wall: its bezel's box goes behind the face.)
             text3d::queueImageBoard(p.face.tex, p.facePixels, p.origin + p.normal * (p.frame * 0.6f + 0.5f), p.right,
                 p.up, {p.halfW, p.halfH}, p.frame);
@@ -770,6 +821,8 @@ void frame(const hands::State& s)
     testFrame();
     panelsTestFrame();
     headTestFrame();
+    idleTestFrame();
+    mapTestFrame();
 }
 
 void render()
@@ -779,7 +832,8 @@ void render()
         return;
     }
     QVR_GPU_PROFILE("world menu panels");
-    const glm::vec3 eye{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
+    glm::vec3 eye, fwd;
+    viewRay(eye, fwd);
     const int canvasWide = canvasWidth();
     for(int i = 0; i < static_cast<int>(st.panels.size()); i++)
     {
@@ -787,6 +841,10 @@ void render()
         if(p.page < 0 || (p.drawn && glm::distance(eye, p.origin) > za::max(vr_worldui_draw_distance.value, 64.f)))
         {
             continue;
+        }
+        if(p.drawn && !inView(p, eye, fwd))
+        {
+            continue; // (idlecost: out of view: drawn afresh when it comes into it, a head's turn ahead: viewCone)
         }
         // Drawn again only when what it shows changed (brief worldui3: "redraw a panel only when something changed (its
         // page's values, hover, press)"), or now and then (vr_worldui_refresh: anything else its page shows), and not
@@ -805,13 +863,31 @@ void render()
         }
         const float refresh = vr_worldui_refresh.value;
         const bool stale = refresh > 0.f && realtime - p.drawnAt >= static_cast<double>(refresh);
-        if(p.drawn && ((look == p.look && !stale) || !seenFrom(p, eye)))
+        if(p.drawn && look == p.look && !stale)
         {
             continue;
         }
+        // (idlecost) A panel found hidden by a wall is not traced again every frame while nothing changed: only once
+        // its look or the eye (hiddenMoved) has.
+        const bool hiddenStill = vr_worldui_cull.value != 0.f && look == p.hiddenLook && glm::distance(eye, p.hiddenEye) < hiddenMoved;
+        const int tracesWere = idleStats.traces;
+        const bool hidden = p.drawn && (hiddenStill || !seenFrom(p, eye));
+        idleStats.traces0 += i == 0 ? idleStats.traces - tracesWere : 0;
+        if(hidden)
+        {
+            if(!hiddenStill)
+            {
+                p.hiddenLook = look;
+                p.hiddenEye = eye;
+            }
+            continue;
+        }
+        p.hiddenEye = glm::vec3{1e9f};
         p.look = look;
         p.drawnAt = realtime;
         p.redraws++;
+        idleStats.redrawn++;
+        idleStats.redrawn0 += i == 0 ? 1 : 0;
         float t[4]{}; // the menu's canvas transform as drawn: scale x, y, offset x, y (to the canvas's -1..1)
         panel::drawIntoCanvas(st.canvas, canvasWide, canvasHeight, false, [&] { menu::worldDraw(i, p.page, t, held); });
         if(!st.canvas.tex || t[0] == 0.f || t[1] == 0.f)
@@ -1377,7 +1453,7 @@ void testFrame()
                 const glm::vec3 at = p.origin + p.normal * 64.f;
                 const float yaw = glm::degrees(za::atan2(-p.normal.y, -p.normal.x));
                 t.viewTarget = at;
-                Cbuf_AddText(va("setpos %g %g %g 0 %g 0\n", at.x, at.y, at.z - 22.f, yaw));
+                Cbuf_InsertText(va("setpos %g %g %g 0 %g 0\n", at.x, at.y, at.z - 22.f, yaw));
             }
             next();
             return;
@@ -1761,7 +1837,7 @@ void panelsTestFrame()
             Cvar_SetValueQuick(&vr_worldui_refresh, 0.f); // (drawn again on a change alone)
             const Panel& p = st.panels[0];
             t.target = p.origin + p.normal * 64.f;
-            Cbuf_AddText(va("setpos %g %g %g 0 %g 0\n", t.target.x, t.target.y, t.target.z - 22.f,
+            Cbuf_InsertText(va("setpos %g %g %g 0 %g 0\n", t.target.x, t.target.y, t.target.z - 22.f,
                 glm::degrees(za::atan2(-p.normal.y, -p.normal.x))));
             next();
             return;
@@ -2042,7 +2118,13 @@ void panelsTestFrame()
             }
             cvar_t* setting = nullptr;
             (void)menu::worldRow(0, setting);
-            if(setting && menu::worldRowSlider(0))
+            // (the pointer on a row: the selection is the row under it. Off the rows, over the page's name at the top
+            // (bigger since wuihead), the selection is still the last row crossed (step 13's), and a press there grabs
+            // nothing: the drag then set nothing, "0 ticks")
+            float rowBox[4]{};
+            const bool onRow = pm().hit.valid && pm().hit.panel == 0 &&
+                               menu::worldContent(pm().hit.menu.y - 0.5f, pm().hit.menu.y + 0.5f, rowBox);
+            if(setting && onRow && menu::worldRowSlider(0))
             {
                 t.setting = setting;
                 t.was = za::String{setting->string};
@@ -2117,7 +2199,7 @@ void panelsTestFrame()
                 // (His review, flat: the settings wall from in front, no tip over its panels.)
                 const Panel& p = st.panels[t.turning];
                 t.target = (p.origin + st.panels[t.moving].origin) * 0.5f + p.normal * 96.f;
-                Cbuf_AddText(va("setpos %g %g %g 0 %g 0\n", t.target.x, t.target.y, t.target.z - 22.f,
+                Cbuf_InsertText(va("setpos %g %g %g 0 %g 0\n", t.target.x, t.target.y, t.target.z - 22.f,
                     glm::degrees(za::atan2(-p.normal.y, -p.normal.x))));
             }
             next();
@@ -2175,7 +2257,7 @@ void panelsTestFrame()
             }
             const Panel& p = st.panels[t.tutPanel];
             t.target = p.origin + p.normal * 64.f;
-            Cbuf_AddText(va("setpos %g %g %g 0 %g 0\n", t.target.x, t.target.y, t.target.z - 22.f,
+            Cbuf_InsertText(va("setpos %g %g %g 0 %g 0\n", t.target.x, t.target.y, t.target.z - 22.f,
                 glm::degrees(za::atan2(-p.normal.y, -p.normal.x))));
             t.tutSawWant = false;
             t.tutRows = 0;
@@ -2285,6 +2367,167 @@ struct HeadTest
 };
 HeadTest ht; // seat-shared
 
+// ---------------------------------------------------------------------------------------------------------------------
+// vr_worldui_idle_test (idlecost, his words 2026-12-01: "world-space UI screens that are far away from any player and
+// undisturbed do not cause any load on the CPU/GPU"; vrtutorial, a headset's or flat play): panel 0 (testPanel) drawn
+// afresh every frame (vr_worldui_refresh 0.01: as busy as a panel gets), then moved, the view kept: in front of the eye
+// (counted: redrawn and queued every frame), behind it (counted: no redraw, no trace, not queued), behind it with
+// vr_worldui_cull 0 (the cost before: redrawn and traced every frame), past twice the draw distance ahead (nothing), and
+// in front again (drawn afresh the first frame). idleFrames frames a phase; the "worldui_idle: cost" lines are the
+// report's table. Ends "vr_worldui_idle_test: N passed, M failed" (a safety give-up after 60 s of frames).
+struct IdleTest
+{
+    int stage{0}; // 0 off
+    int frames{0};
+    int total{0};
+    testkit::Tally tally;
+    float wasRefresh{1.f}, wasCull{1.f};
+    int redrawn{0}, traces{0}, queued{0}, culled{0};
+    int redrawn0{0}, traces0{0}, queued0{0};
+};
+IdleTest idleTest; // seat-shared: a test's state
+constexpr const char* idleTestName = "vr_worldui_idle_test";
+constexpr int idleFrames = 72;
+constexpr int idleGiveUp = 72 * 60;
+
+// Panel 0 put `distance` along the view's way from the eye (negative: behind it), facing the eye.
+void idlePut(float distance)
+{
+    glm::vec3 eye, fwd;
+    viewRay(eye, fwd);
+    fwd.z = 0.f;
+    fwd = glm::length(fwd) > 1e-3f ? glm::normalize(fwd) : glm::vec3{1.f, 0.f, 0.f};
+    Panel& p = st.panels[0];
+    p.origin = eye + fwd * distance;
+    const glm::vec3 facing = glm::normalize(eye - p.origin);
+    place(p, glm::degrees(za::atan2(facing.y, facing.x)));
+}
+
+void idleTestFrame()
+{
+    IdleTest& t = idleTest;
+    if(!t.stage)
+    {
+        return;
+    }
+    t.frames++;
+    t.total++;
+    const auto next = [&](int stage) {
+        t.stage = stage;
+        t.frames = 0;
+        t.redrawn = t.traces = t.queued = t.culled = 0;
+        t.redrawn0 = t.traces0 = t.queued0 = 0;
+    };
+    const auto count = [&](const char* phase) {
+        if(t.frames > 1) // (the first frame's work was the phase before's)
+        {
+            t.redrawn += idleLast.redrawn;
+            t.traces += idleLast.traces;
+            t.queued += idleLast.queued;
+            t.culled += idleLast.culled;
+            t.redrawn0 += idleLast.redrawn0;
+            t.traces0 += idleLast.traces0;
+            t.queued0 += idleLast.queued0;
+        }
+        if(t.frames <= idleFrames)
+        {
+            return false;
+        }
+        const float n = static_cast<float>(idleFrames);
+        Con_Printf("worldui_idle: cost %s: a frame, panel 0: %.2f redrawn, %.2f traces, %.2f queued (every panel: %.2f, %.2f, %.2f; "
+                   "%.2f culled)\n",
+            phase, t.redrawn0 / n, t.traces0 / n, t.queued0 / n, t.redrawn / n, t.traces / n, t.queued / n, t.culled / n);
+        return true;
+    };
+    if(st.panels.empty() || (t.total > idleGiveUp && t.stage < 99))
+    {
+        t.tally.check(false, idleTestName, st.panels.empty() ? "no panel" : "timed out");
+        next(99);
+    }
+    switch(t.stage)
+    {
+    case 1: // drawn once
+        if(st.panels[0].drawn)
+        {
+            Cvar_SetValueQuick(&vr_worldui_refresh, 0.01f);
+            Cvar_SetValueQuick(&vr_worldui_cull, 1.f);
+            idlePut(64.f);
+            next(2);
+        }
+        break;
+    case 2:
+        if(count("in front of him"))
+        {
+            t.tally.check(t.redrawn0 >= idleFrames / 2 && t.queued0 == idleFrames, idleTestName, "in front: redrawn and queued");
+            idlePut(-64.f);
+            next(3);
+        }
+        break;
+    case 3:
+        if(count("behind him (vr_worldui_cull 1)"))
+        {
+            t.tally.check(t.redrawn0 == 0 && t.traces0 == 0 && t.queued0 == 0, idleTestName, "behind him: no redraw, no trace, not queued");
+            Cvar_SetValueQuick(&vr_worldui_cull, 0.f);
+            next(4);
+        }
+        break;
+    case 4:
+        if(count("behind him (vr_worldui_cull 0: before)"))
+        {
+            t.tally.check(t.redrawn0 >= idleFrames / 2, idleTestName, "cull off: redrawn behind him (as before)");
+            Cvar_SetValueQuick(&vr_worldui_cull, 1.f);
+            idlePut(za::max(vr_worldui_draw_distance.value, 64.f) * 3.f);
+            next(5);
+        }
+        break;
+    case 5:
+        if(count("far ahead (3x the draw distance)"))
+        {
+            t.tally.check(t.redrawn0 == 0 && t.traces0 == 0 && t.queued0 == 0, idleTestName, "far: no redraw, no trace, not queued");
+            idlePut(-64.f);
+            next(6);
+        }
+        break;
+    case 6: // unseen a while, then in front again: drawn afresh the first frame
+        if(t.frames == 4)
+        {
+            idlePut(64.f);
+        }
+        else if(t.frames == 5) // (the frame it was put there: its render)
+        {
+            t.tally.check(idleLast.redrawn0 >= 1, idleTestName, "back in front: drawn afresh the first frame");
+            Con_Printf("worldui_idle: back in front: %s\n", idleLast.redrawn0 >= 1 ? "drawn afresh" : "NOT drawn");
+        }
+        else if(t.frames == 6) // (and queued for the scene from the next)
+        {
+            t.tally.check(idleLast.queued0 == 1, idleTestName, "back in front: queued");
+            next(99);
+        }
+        break;
+    default:
+        Cvar_SetValueQuick(&vr_worldui_refresh, t.wasRefresh);
+        Cvar_SetValueQuick(&vr_worldui_cull, t.wasCull);
+        t.tally.verdict(idleTestName);
+        t.stage = 0;
+        break;
+    }
+}
+
+void idleTest_f()
+{
+    testPanel();
+    if(st.panels.empty())
+    {
+        Con_Printf("%s: FAIL usage: vr_worldui_idle_test in vrtutorial\n", idleTestName);
+        testkit::verdict(idleTestName, 0, 1);
+        return;
+    }
+    idleTest = IdleTest{};
+    idleTest.wasRefresh = vr_worldui_refresh.value;
+    idleTest.wasCull = vr_worldui_cull.value;
+    idleTest.stage = 1;
+}
+
 void headTest_f()
 {
     testPanel();
@@ -2344,7 +2587,7 @@ void headTestFrame()
         Cvar_SetValueQuick(&vr_worldui_refresh, 0.f); // (drawn again on a change alone)
         const Panel& p = st.panels[t.panel];
         t.target = p.origin + p.normal * 64.f;
-        Cbuf_AddText(va("setpos %g %g %g 0 %g 0\n", t.target.x, t.target.y, t.target.z - 22.f, glm::degrees(za::atan2(-p.normal.y, -p.normal.x))));
+        Cbuf_InsertText(va("setpos %g %g %g 0 %g 0\n", t.target.x, t.target.y, t.target.z - 22.f, glm::degrees(za::atan2(-p.normal.y, -p.normal.x))));
         t.step = 1;
         t.frames = 0;
         return;
@@ -2400,6 +2643,276 @@ void headTestFrame()
     t.before = -1;
 }
 
+// vr_worldui_map_test [nobuttons] [page title ...] (any map; written for vrstart's settings pavilion, his note
+// vrstart_2026-11-30_17-01-41): the named pages each on a panel of the map; with "nobuttons", no setting buttons
+// (vr_setup_option) left in it. Then each panel in turn, stood in front of it: drawn, the mock pointer down its face
+// finds rows and only this mode's (no headset-only setting on a flat screen, no desktop one in a headset), and a click
+// on its last row with a setting changes it (put back at once). Ends "worldui_map_test: N passed, M failed".
+struct MapTest
+{
+    int step{-1};
+    int frames{0};
+    int panel{0};
+    float scanV{0.f};
+    int rows{0};
+    int wrong{0};
+    za::String lastRow;
+    za::String wrongNames;
+    float clickV{-1.f};
+    float rowStart{0.f};
+    cvar_t* setting{nullptr};
+    za::String was;
+    glm::vec3 target{0.f};
+    float wasDropdown{0.f};
+    za::Vector<za::String> want;
+    bool noButtons{false};
+    testkit::Tally tally;
+};
+MapTest mt; // seat-shared
+
+void mapTest_f()
+{
+    readMap();
+    mt = MapTest{};
+    for(int i = 1; i < Cmd_Argc(); i++)
+    {
+        if(!ZA_STRCMP(Cmd_Argv(i), "nobuttons"))
+        {
+            mt.noButtons = true;
+        }
+        else
+        {
+            mt.want.pushBack(za::String{Cmd_Argv(i)});
+        }
+    }
+    mt.wasDropdown = vr_menu_dropdown.value;
+    Cvar_SetValueQuick(&vr_menu_dropdown, 0.f); // (a click steps a choice)
+    mt.step = 0;
+    Con_Printf("worldui_map_test: started\n");
+}
+
+void mapTestEnd()
+{
+    st.mock[HAND_MAIN].on = false;
+    Cvar_SetValueQuick(&vr_menu_dropdown, mt.wasDropdown);
+    mt.step = -1;
+    mt.tally.verdict("worldui_map_test");
+}
+
+// A setting the other mode's rows hold (the pavilion's and vrtutorial's pages): hidden on a world panel in this mode.
+[[nodiscard]] bool otherModeSetting(const cvar_t& c, bool vr)
+{
+    static constexpr const char* headsetOnly[]{"vr_snap_turn", "vr_turn_speed", "vr_stick_swap", "vr_bodycal_seated", "vr_world_scale",
+        "vr_comfort_preset", "vr_movement_mode", "vr_teleport_enabled", "vr_hud_mode", "vr_crosshair", "vr_weapon_grip_mode",
+        "vr_gadget_arm", "vr_flashlight_side", "vr_reload_mode", "vr_2h_mode"};
+    static constexpr const char* desktopOnly[]{"vr_menu_flat_crosshair", "sensitivity", "fov", "m_pitch"};
+    if(vr)
+    {
+        if(!ZA_STRNCMP(c.name, "vr_flat_", 8))
+        {
+            return true;
+        }
+        for(const char* n : desktopOnly)
+        {
+            if(!ZA_STRCMP(c.name, n))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+    for(const char* n : headsetOnly)
+    {
+        if(!ZA_STRCMP(c.name, n))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+void mapTestFrame()
+{
+    MapTest& t = mt;
+    if(t.step < 0)
+    {
+        return;
+    }
+    constexpr const char* name = "worldui_map_test";
+    if(++t.frames > 300)
+    {
+        t.tally.check(false, name, va("panel %d, step %d: timed out", t.panel, t.step));
+        if(t.setting)
+        {
+            Cvar_Set(t.setting->name, t.was.cStr());
+        }
+        mapTestEnd();
+        return;
+    }
+    const auto next = [](int step) {
+        mt.step = step;
+        mt.frames = 0;
+    };
+    const int count = static_cast<int>(st.panels.size());
+    const bool vr = vrActive();
+    switch(t.step)
+    {
+        case 0:
+        {
+            t.tally.check(count > 0, name, va("the map's panels read: %d", count));
+            for(int i = 0; i < count; i++)
+            {
+                t.tally.check(st.panels[i].page >= 0, name, va("panel %d: its page \"%s\" found", i, st.panels[i].pageName.cStr()));
+            }
+            for(const za::String& w : t.want)
+            {
+                bool found = false;
+                for(int i = 0; i < count; i++)
+                {
+                    found = found || (st.panels[i].page >= 0 && !ZA_STRCMP(menu::pageTitle(st.panels[i].page), w.cStr()));
+                }
+                t.tally.check(found, name, va("a panel shows \"%s\"", w.cStr()));
+            }
+            if(t.noButtons)
+            {
+                const char* ents = cl.worldmodel ? cl.worldmodel->entities : nullptr;
+                t.tally.check(ents && !ZA_STRSTR(ents, "vr_setup_option"), name, "no setting buttons (vr_setup_option) left in the map");
+            }
+            if(count == 0)
+            {
+                mapTestEnd();
+                return;
+            }
+            t.panel = 0;
+            next(1);
+            return;
+        }
+        case 1:
+        {
+            // In front of it, 64 units off, facing it (the eye 22 over the origin).
+            const Panel& p = st.panels[t.panel];
+            t.target = p.origin + p.normal * 64.f;
+            Cbuf_InsertText(va("setpos %g %g %g 0 %g 0\n", t.target.x, t.target.y, t.target.z - 22.f, glm::degrees(za::atan2(-p.normal.y, -p.normal.x))));
+            st.mock[HAND_MAIN].on = false;
+            next(2);
+            return;
+        }
+        case 2:
+        {
+            const Panel& p = st.panels[t.panel];
+            const glm::vec2 eye{r_refdef.vieworg[0], r_refdef.vieworg[1]};
+            if(t.frames < 6 || glm::distance(eye, glm::vec2{t.target.x, t.target.y}) > 30.f || !p.drawn || !p.face.tex)
+            {
+                return;
+            }
+            t.tally.check(true, name, va("panel %d \"%s\": drawn from in front (%.0f x %.0f units)", t.panel, menu::pageTitle(p.page),
+                                          p.halfW * 2.f, p.halfH * 2.f));
+            t.scanV = 0.02f;
+            t.rows = t.wrong = 0;
+            t.lastRow = za::String{};
+            t.wrongNames = za::String{};
+            t.clickV = -1.f;
+            t.setting = nullptr;
+            st.mock[HAND_MAIN] = {true, t.panel, {0.67f, t.scanV}};
+            next(3);
+            return;
+        }
+        case 3:
+        {
+            // Down the face, a step a frame: the rows under the pointer (the mouse moved there last frame).
+            cvar_t* setting = nullptr;
+            const char* row = pm().hit.valid && pm().hit.panel == t.panel ? menu::worldRow(t.panel, setting) : "";
+            // (The click goes a step inside its row's top: below the last row, the margin keeps it selected but a
+            // click there hits nothing.)
+            const bool newRow = row[0] && ZA_STRCMP(row, t.lastRow.cStr());
+            if(newRow)
+            {
+                t.rowStart = t.scanV;
+            }
+            if(setting && !otherModeSetting(*setting, vr) && t.scanV - t.rowStart < 0.035f)
+            {
+                t.setting = setting;
+                t.clickV = t.scanV;
+            }
+            if(newRow)
+            {
+                t.rows++;
+                t.lastRow = za::String{row};
+                if(setting && otherModeSetting(*setting, vr))
+                {
+                    t.wrong++;
+                    t.wrongNames += za::String{setting->name};
+                    t.wrongNames += za::String{" "};
+                }
+            }
+            t.scanV += 0.03f;
+            if(t.scanV < 0.99f)
+            {
+                st.mock[HAND_MAIN].face.y = t.scanV;
+                return;
+            }
+            const Panel& p = st.panels[t.panel];
+            t.tally.check(t.rows >= 2 && t.wrong == 0, name,
+                va("panel %d \"%s\": %d rows down its face, this mode's (%s) alone%s%s", t.panel, menu::pageTitle(p.page), t.rows,
+                    vr ? "headset" : "flat screen", t.wrong ? ": the other mode's " : "", t.wrongNames.cStr()));
+            if(!t.setting)
+            {
+                t.tally.check(false, name, va("panel %d: a row with a setting", t.panel));
+                next(6);
+                return;
+            }
+            t.was = za::String{t.setting->string};
+            st.mock[HAND_MAIN].face.y = t.clickV;
+            st.mock[HAND_MAIN].face.x = 0.67f;
+            next(4);
+            return;
+        }
+        case 4:
+            if(t.frames < 2)
+            {
+                return; // (the mouse there)
+            }
+            Cmd_ExecuteString("+attack", src_command);
+            next(5);
+            return;
+        case 5:
+        {
+            const bool changed = ZA_STRCMP(t.setting->string, t.was.cStr()) != 0;
+            if(!changed && t.frames < 10)
+            {
+                return;
+            }
+            Cmd_ExecuteString("-attack", src_command);
+            if(!changed && st.mock[HAND_MAIN].face.x < 0.8f)
+            {
+                // (A bar set where it is clicked may already be there: once more, further along it.)
+                st.mock[HAND_MAIN].face.x = 0.88f;
+                next(4);
+                return;
+            }
+            t.tally.check(changed, name, va("panel %d: a click changed %s (%s -> %s)", t.panel, t.setting->name, t.was.cStr(), t.setting->string));
+            Cvar_Set(t.setting->name, t.was.cStr());
+            t.setting = nullptr;
+            next(6);
+            return;
+        }
+        case 6:
+            if(t.frames < 2)
+            {
+                return; // (the click let go)
+            }
+            t.panel++;
+            if(t.panel >= count)
+            {
+                mapTestEnd();
+                return;
+            }
+            next(1);
+            return;
+        default: mapTestEnd(); return;
+    }
+}
+
 } // namespace
 
 namespace qvr::worldui
@@ -2413,6 +2926,8 @@ void registerCommands()
     Cmd_AddCommand("vr_worldui_test", test_f);
     Cmd_AddCommand("vr_worldui_panels_test", panelsTest_f);
     Cmd_AddCommand("vr_worldui_head_test", headTest_f);
+    Cmd_AddCommand("vr_worldui_idle_test", idleTest_f);
+    Cmd_AddCommand("vr_worldui_map_test", mapTest_f);
 }
 
 } // namespace qvr::worldui

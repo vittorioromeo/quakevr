@@ -77,6 +77,7 @@ QVR_CVAR(vr_prone_hip_floor, "3.5", CVAR_ARCHIVE)      // ... units the hips (th
 QVR_CVAR(vr_prone_leg_reach, "0.997", CVAR_ARCHIVE)    // ... lying down, the legs reach this share of their length from the hip to the feet on the floor behind (0.85 .. 1; 1: dead straight)
 QVR_CVAR(vr_prone_foot_lift, "2.5", CVAR_ARCHIVE)      // ... lying down, the ankles this many units over the floor, the shins and feet resting on it rather than sunk into it (0 .. 6; 0 until 2026-11-08, his note: the feet and lower legs overlapped the floor)
 QVR_CVAR(vr_prone_elbow_out, "1", CVAR_ARCHIVE)        // ... lying down, the elbows flare out to the sides and down to the floor instead of where the turned chest's own pole takes them (up past the head aiming down the sights: his note 2026-11-08), this share (0 .. 1)
+QVR_CVAR(vr_prone_roll, "1", CVAR_ARCHIVE)             // ... lying down in a headset, the body's roll read from the head and hands (belly, a side, the back: vr_proneroll.cpp): the drawn body rolls, the ammo pouch is out of reach belly down only (0: belly down always, the pouch never blocked)
 QVR_CVAR(vr_lowceil, "1", CVAR_ARCHIVE | QVR_RULE)                // VR, lying down or crouched: getting up for real where the ceiling over your box leaves no room (a vent, a low tunnel) keeps your box as it is and holds you where you are (no stick, crawl, room-scale step or teleport; your hands touch nothing over your box), the view dark and blurred while your eyes are past the ceiling, a message says to get back down; back down, it clears (his notes 2026-11-10). 0: off (the box still kept)
 QVR_CVAR(vr_lowceil_margin, "2", CVAR_ARCHIVE | QVR_RULE)         // ... units under the ceiling your eyes may come before it holds you (0-16)
 QVR_CVAR(vr_lowceil_hysteresis, "3", CVAR_ARCHIVE | QVR_RULE)     // ... units further under that your eyes go back before it lets you go (0-16; in the 20-high vent: held from 18, free under 15)
@@ -259,6 +260,12 @@ QVR_CVAR(vr_foreign_configs, "0", CVAR_ARCHIVE)
 QVR_CVAR(vr_mock_swing, "0", CVAR_NONE)
 // Mock backend: 1 moves the off hand with the swing too, rigidly (as it was from the main hand): both hands on one weapon.
 QVR_CVAR(vr_mock_swing_both, "0", CVAR_NONE)
+// Mock backend: both hands pump forward and back as in running with this period, in seconds (0: still; vr_armrun_test),
+// vr_mock_armpump_amp metres either side of their rest, in turn (vr_mock_armpump_sync 1: together, as two hands on a gun
+// bobbing), with exact velocities.
+QVR_CVAR(vr_mock_armpump, "0", CVAR_NONE)
+QVR_CVAR(vr_mock_armpump_amp, "0.2", CVAR_NONE)
+QVR_CVAR(vr_mock_armpump_sync, "0", CVAR_NONE)
 // Mock backend: 1 reports the grip's (the palm's) velocity too, as the OpenXR backend does for a Touch controller with
 // vr_controller_legacy_pose (throws then go with the palm, as in the headset); 0 (the default): the raw pose's only.
 QVR_CVAR(vr_mock_grip_velocity, "0", CVAR_NONE)
@@ -988,6 +995,13 @@ QVR_CVAR(vr_move_hold, "0.4", CVAR_ARCHIVE)
 // rescaled length, before the curve) and pushed past it eases into running in a moment; back under it, into walking.
 QVR_CVAR(vr_move_autorun, "0", CVAR_ARCHIVE)
 QVR_CVAR(vr_move_autorun_threshold, "0.9", CVAR_ARCHIVE)
+// Arm-swing sprint (vr_armrun.cpp; his ask, 2026-11-30): 1, in a headset, the moving stick's top speed is a middle one
+// between the walk and the run (vr_armrun_base), and swinging the arms as in running (alternating pumps, forward and
+// back) eases it up to a sprint (vr_armrun_sprint) while the swinging goes on, back down after. It replaces the Default
+// Speed, the speed button and Walk Into Run while on. 0 (the default): off.
+QVR_CVAR(vr_armrun, "0", CVAR_ARCHIVE)
+// 1: the arm-swing sprint's detector state floating ahead of the eyes (Debug > Reports; vr_armrun_report prints it).
+QVR_CVAR(vr_debug_armrun, "0", CVAR_NONE)
 // 1: the speed button (+speed: the off hand's stick click as shipped, LTHUMB; Shift) toggles instead of being held: a
 // press switches to the other speed (cl_alwaysrun's other), the next press back (vr_input.cpp sprintToggle). The
 // switch ends by itself, back to the Default Speed, when you stop after moving with it: nothing asks to move across the
@@ -4073,6 +4087,7 @@ QVR_CVAR(vr_grapple_drop_grace, "0.12", CVAR_ARCHIVE | QVR_RULE)    // seconds t
 QVR_CVAR(vr_rope_iterations, "16", CVAR_ARCHIVE | QVR_RULE)       // climbable ropes (vr_climbrope.cpp, docs/vr-port/ROPES.md): passes a step pulling each piece back to its length (more: a stiffer, less stretchy rope; 1-64)
 QVR_CVAR(vr_rope_hands, "1", CVAR_ARCHIVE | QVR_RULE)            // the players' hands push the climbable ropes (a sphere round each); 0: they pass through
 QVR_CVAR(vr_rope_debug, "0", CVAR_NONE)                         // climbable ropes: print each rope as it is made
+QVR_CVAR(vr_rope_sleep, "1", CVAR_NONE)                         // climbable ropes, chains, poles at rest with no player near and nothing on them sleep (not stepped or sent until something reaches them), and the client builds and draws only those in view; 0: every one stepped, built and drawn every frame (to compare: vr_rope_idle_test)
 QVR_CVAR(vr_rope_climb, "1", CVAR_ARCHIVE | QVR_RULE)            // the climbable ropes can be held and climbed (a grip at the rope, either hand; ROPES.md "Climbing"); 0: only pushed
 QVR_CVAR(vr_rope_swing_drag, "0.15", CVAR_ARCHIVE | QVR_RULE)    // per second, of a climber's swing on a rope lost to the air (the rope's own damping is its rope_damping)
 QVR_CVAR(vr_rope_pump, "300", CVAR_ARCHIVE | QVR_RULE)           // units/s/s the stick (or WASD) pushes a climber's swing on a rope its way (pumping it, rope to rope); 0: none
@@ -4553,6 +4568,7 @@ QVR_CVAR(vr_worldui, "1", CVAR_ARCHIVE)                 // the maps' menu panels
 QVR_CVAR(vr_worldui_reach, "128", CVAR_ARCHIVE)         // ... how near (units) the pointer must be to use one (the laser's, or the view's middle on a flat screen)
 QVR_CVAR(vr_worldui_draw_distance, "1024", CVAR_ARCHIVE) // ... drawn afresh within this distance (units); further, its last image
 QVR_CVAR(vr_worldui_refresh, "1", CVAR_ARCHIVE)          // ... a panel unchanged is drawn again this often anyway (seconds; 0 only on a change: its settings, selection, pointer)
+QVR_CVAR(vr_worldui_cull, "1", CVAR_NONE)                // ... a panel out of view (behind the eyes, past the field of view) is neither drawn afresh nor its walls traced, nor queued; 0: as before (to compare)
 QVR_CVAR(vr_disablehaptics, "0", CVAR_ARCHIVE)
 QVR_CVAR(vr_haptics_strength, "1", CVAR_ARCHIVE)        // every vibration's strength, times this (0: none; VR Settings' Vibration Strength; vr_backend_openxr.cpp haptic)
 // All fingers and base

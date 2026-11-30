@@ -100,6 +100,9 @@ struct Body
     // crouchads: the turn that takes the crouched trunk's forward lean (solveTorso's `axis` off straight up) back out of the
     // chest's axes: solveArm's elbow pole is in the chest's axes without it (identity standing straight).
     glm::mat3 unlean{1.f};
+    // proneroll: lying down in a headset, the laid trunk's roll about its length (solveTorso; identity otherwise): solveLeg
+    // rolls the lying legs with it (the feet stacked on a side, the knees towards the belly's side).
+    glm::mat3 lieRoll{1.f};
     // adspose: a flat-screen player on his sights seen from outside (solveTorso's seenAds): how far on them (0: not), the
     // sight line's way, its up and right (world), the hand holding the gun; solveArm takes the elbows under the gun.
     float seenAds{0.f};
@@ -329,6 +332,9 @@ void updateBodyPitch(const hands::State& s, float dt);
 // vr_body_lie_test asks); initLie registers those commands.
 void captureLieProbe(const Body& b, const hands::State& s);
 void initLie();
+// proneroll (vr_avatar_roll.cpp): vr_prone_roll_test, run from each posed local body (captureLieProbe).
+void rollTestFrame(const Body& b, const hands::State& s);
+void initRoll();
 
 // The legs', climbing's and the pitch's state of one body, carried from frame to frame (the globals above are the body
 // being posed): swapMotion (vr_avatar_legs.cpp) exchanges them with another body's (poseOther).

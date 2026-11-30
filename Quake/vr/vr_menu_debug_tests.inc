@@ -361,6 +361,11 @@ za::Vector<Item> pageDebugTests()
                   "needed): the stick fully forward, a thumb slipping 0.82..1.0, his thumb as recorded 0.61..0.91; each "
                   "must keep its full speed within 2%, and the steps drawn be even; then pushes at 16 angles, the heading "
                   "within 0.5 degrees. Results on the console."),
+        command("Stick: Arm-Swing Sprint", "vr_armrun_test")
+            .help("vr_armrun_test: the mock's hands (no headset) with the stick forward and Arm-Swing Sprint on: still "
+                  "hands give the base speed, pumping in turn ramps up to the sprint and back after; a one-handed chop, "
+                  "two hands on one weapon, a two-handed bob, slow aiming sweeps and pumping while reloading never lift "
+                  "it. Results on the console."),
         command("Noclip: Flies Where You Look", "vr_noclip_fly_test")
             .help("vr_noclip_fly_test: from where you stand (64 up), noclip and the move pushed at 45 up, 45 down and "
                   "level: the flight climbs as the look does; a strafe stays level, the up key goes straight up; with a "
@@ -937,6 +942,11 @@ za::Vector<Item> pageDebugTests()
         command("Lying Body Report", "vr_body_lie_report")
             .help("vr_body_lie_report (run it twice: the first arms it): the body's joints over the real floor, the knees' "
                   "bend, each holster and pouch from its bone and from the eye (body_lie: lines)."),
+        command("Lying Roll Test", "vr_prone_roll_test")
+            .help("vr_prone_roll_test (a headset game, the mock; open floor): the roll's reading checked at once, then the mock's "
+                  "head lowered to the floor on the belly, the right side, the back, the left side: the estimate, the drawn "
+                  "body's roll, the legs, the ammo pouch's reach; a roll over and a jittering head (prone_roll_test: lines, a "
+                  "verdict). Your mock head and hands are reset at the end."),
         command("Flat Lean Test", "vr_flatlean_test")
             .help("vr_flatlean_test (-flatscreenmode only, room ahead and a wall at a side): leans right (the eye, the roll, "
                   "a shot across the leant head), walks leant and upright, then leans into the nearer wall, away from it, "
@@ -1737,6 +1747,14 @@ za::Vector<Item> pageDebugTests()
         command("Test the Climbable Ropes", "vr_rope_test")
             .help("vr_rope_test: a rope and a chain made 128 units ahead, settled, thrown by an explosion, shot, pushed by a crate and a dog; "
                   "the client's copy compared (best in vrropes: its own ropes counted too). Prints PASS/FAIL lines."),
+        command("Test Idle Ropes Cost Nothing", "vr_rope_idle_test")
+            .help("vr_rope_idle_test (map vrropes): more ropes and chains hung, you put in a far corner facing away; once every rope "
+                  "sleeps, its cost counted asleep and then awake (vr_rope_sleep 0): steps, sends, builds, draws, times (rope_idle: cost "
+                  "lines); then an explosion, a shot, a body, a carried top, a player near, a pole's top moved each wake a sleeping one "
+                  "that very frame. Prints PASS/FAIL lines."),
+        toggle("Idle Ropes Sleep", vr_rope_sleep)
+            .help("vr_rope_sleep: ropes, chains and poles at rest with no player near and nothing on them sleep (not stepped or sent), "
+                  "and only the ones in view are built and drawn. Off: every one stepped, built and drawn every frame (to compare)."),
         command("Test the Flat-Screen Rope Climb", "vr_climb_stamina 0; vr_rope_flat_test")
             .help("vr_rope_flat_test (flat-screen play, map vrropes; climbing stamina turned off): a rope walked into, climbed up and down, "
                   "then rope to rope on the swinging row (pumped, let go at the peak, the next caught). Prints PASS/FAIL lines."),

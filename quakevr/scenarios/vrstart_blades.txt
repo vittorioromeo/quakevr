@@ -1,0 +1,9 @@
+# vrstart_blades: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". vrstartpanels (ROUND26.md):
+# the firing range's benches now carry three bayonets and a dagger (vrstart_gen.py build_entities, his note
+# vrstart_2026-11-30_17-02-22). You stand at the benches, facing the targets.
+title VR hub: bayonets and a dagger on the firing range's benches
+map vrstart
+start 410 -60 80 0
+god
+notarget
+hint Three bayonets lie on the benches between the guns and the boxes, a dagger at the second bench's near end. Hold a bayonet to a shotgun's or a nailgun's muzzle to fix it; stab the training dummy down lane 2; throw the dagger at a target board.
