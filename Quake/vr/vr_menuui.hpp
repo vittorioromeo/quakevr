@@ -193,6 +193,12 @@ void backToGame(int hand);
 // The status box's bottom (menu y) where it is over a menu reaching right to `contentRight` (menu x); far above the
 // menu where it is not (or is off).
 [[nodiscard]] float statusBottom(float contentRight);
+// The VR menu style's content column (menulayout3, his item 20: "a very subtle panel background and border around the
+// area of menu contents"): a vertical slice of the whole panel, vr_menu_column_width wide (menu pixels) round x 160, the
+// same on every page; every page's contents within it, the corner's widgets (sidebar, bindings, status box, banner,
+// version box, zoom buttons, filter panel) beside it, vr_menu_column_gap clear (menu::contentLeft, contentLeftBelow and
+// contentRightBelow report its edges). Its edges (menu x and y); false where it is not shown (not the VR menu style).
+[[nodiscard]] bool contentColumn(float& x0, float& x1, float& y0, float& y1);
 void focusToolbar(int dir);
 // The corner's button of that test name (vr_mock_laser's: "console", "advanced"...): its label, nullptr when it is not
 // shown (Console and New Panel on a flat screen: vr_menu_quick_test).

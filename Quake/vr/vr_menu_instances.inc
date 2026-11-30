@@ -2654,7 +2654,11 @@ void qvr::menu::search_f()
     }
 }
 
-float qvr::menu::contentLeft()
+namespace
+{
+
+// What the page itself draws (contentLeft, contentRightBelow, contentLeftBelow without the content column).
+[[nodiscard]] float pageContentLeft()
 {
     if(m_state != m_vr)
     {
@@ -2668,7 +2672,38 @@ float qvr::menu::contentLeft()
     return static_cast<float>(q_min(pageRowsLeft(), (320 - 8 * helpColumns()) / 2));
 }
 
+[[nodiscard]] float pageContentRightBelow(float y);
+[[nodiscard]] float pageContentLeftBelow(float y);
+
+} // namespace
+
+// The VR menu style's content column (menulayout3, his item 20): the corner's widgets keep clear of all of it, top to
+// bottom, as of what the page draws in it (vr_menuui.cpp, menuui::contentColumn).
+float qvr::menu::contentLeft()
+{
+    float x0, x1, y0, y1;
+    const float page = pageContentLeft();
+    return menuui::contentColumn(x0, x1, y0, y1) ? za::fmin(x0, page) : page;
+}
+
 float qvr::menu::contentRightBelow(float y)
+{
+    float x0, x1, y0, y1;
+    const float page = pageContentRightBelow(y);
+    return menuui::contentColumn(x0, x1, y0, y1) && y < y1 ? za::fmax(x1, page) : page;
+}
+
+float qvr::menu::contentLeftBelow(float y)
+{
+    float x0, x1, y0, y1;
+    const float page = pageContentLeftBelow(y);
+    return menuui::contentColumn(x0, x1, y0, y1) && y < y1 ? za::fmin(x0, page) : page;
+}
+
+namespace
+{
+
+float pageContentRightBelow(float y)
 {
     if(m_state != m_vr)
     {
@@ -2701,7 +2736,7 @@ float qvr::menu::contentRightBelow(float y)
     return right;
 }
 
-float qvr::menu::contentLeftBelow(float y)
+float pageContentLeftBelow(float y)
 {
     if(m_state != m_vr)
     {
@@ -2711,7 +2746,7 @@ float qvr::menu::contentLeftBelow(float y)
     const Layout l = layout();
     if(build == pageConsole || build == pageSearch || build == pageMaps)
     {
-        return y < static_cast<float>(l.bottom) ? contentLeft() : 1e9f; // (down to the bottom)
+        return y < static_cast<float>(l.bottom) ? pageContentLeft() : 1e9f; // (down to the bottom)
     }
     // As contentRightBelow: the rows down to the help's box (or the bottom), the help under them.
     const za::Vector<Item>& list = menuPages.built[ui().page];
@@ -2727,6 +2762,8 @@ float qvr::menu::contentLeftBelow(float y)
     }
     return left;
 }
+
+} // namespace
 
 bool qvr::menu::developerLevel()
 {

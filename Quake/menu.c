@@ -7655,6 +7655,7 @@ void M_DrawPanel (void)
 
 	GL_SetCanvas (CANVAS_MENU); //johnfitz
 	VR_MenuDrawFlatPanel (); // QVR: the flat screen's VR menu panel's background (vr_menu_flat_vr_style)
+	VR_MenuDrawColumn (); // QVR: the VR menu style's content column (menulayout3)
 	VR_MenuDrawBannerColumn (); // QVR: the VR menu style's banner, under the corner's buttons
 	VR_MenuDrawVersion (); // QVR: the version label in the bottom right corner (under the page: what opens over it hides it)
 
