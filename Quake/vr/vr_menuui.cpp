@@ -2227,9 +2227,9 @@ void layoutChecks(const char* stage)
     float cx0, cx1, cy0, cy1;
     const bool column = menuui::contentColumn(cx0, cx1, cy0, cy1);
     const float want = za::fmin(CLAMP(160.f, vr_menu_column_width.value, 2000.f), right - left - 2.f * ToolbarLayout::corner);
-    layoutCheck(column && za::fabs((cx1 - cx0) - want) < eps && za::fabs(cy0 - (top + ToolbarLayout::corner / k)) < eps &&
-                    za::fabs(cy1 - (bottom - ToolbarLayout::corner / k)) < eps,
-        va("%s: the content column %.0f wide, top to bottom (x %.1f..%.1f, y %.1f..%.1f)", stage, want, cx0, cx1, cy0, cy1));
+    // (menulayout4, his item 13: the panel's whole height, a vertical slice.)
+    layoutCheck(column && za::fabs((cx1 - cx0) - want) < eps && za::fabs(cy0 - top) < eps && za::fabs(cy1 - bottom) < eps,
+        va("%s: the content column %.0f wide, the panel's whole height (x %.1f..%.1f, y %.1f..%.1f)", stage, want, cx0, cx1, cy0, cy1));
     if(m_state == m_main)
     {
         float rowsLeft = 0.f, rowsRight = 0.f;
@@ -3129,13 +3129,14 @@ bool contentColumn(float& x0, float& x1, float& y0, float& y1)
     Draw_GetCanvasTransform(CANVAS_MENU, &t);
     float left, top, right, bottom;
     Draw_GetTransformBounds(&t, &left, &top, &right, &bottom);
-    const float k = za::fmax(1.f, -t.scale[1] * vid.guiheight / (t.scale[0] * vid.guiwidth)); // (as toolbarLayout's)
     // Round the menus' middle (x 160: Quake's 320 columns, Ironwail's lists centred on it), never wider than the canvas.
     const float half = CLAMP(160.f, vr_menu_column_width.value, 2000.f) * 0.5f;
     x0 = za::fmax(160.f - half, left + ToolbarLayout::corner);
     x1 = za::fmin(160.f + half, right - ToolbarLayout::corner);
-    y0 = top + ToolbarLayout::corner / k;
-    y1 = bottom - ToolbarLayout::corner / k;
+    // The panel's whole height: a vertical slice, only its left and right edges drawn (menulayout4, his item 13: no lines
+    // along the top and bottom, their room the page's).
+    y0 = top;
+    y1 = bottom;
     return true;
 }
 
@@ -4151,8 +4152,8 @@ extern "C" void VR_MenuBounds(int* left, int* top, int* width, int* height)
     *height = q_max(end - below, 0) & ~7;
 }
 
-// The content column (menuui::contentColumn): a very subtle fill and a thin border (vr_menu_column_fill, _border),
-// under the page.
+// The content column (menuui::contentColumn): a very subtle fill and a thin line down each side (vr_menu_column_fill,
+// _border), under the page, the panel's whole height (menulayout4, his item 13: a vertical slice, no top or bottom line).
 extern "C" void VR_MenuDrawColumn()
 {
     float x0, x1, y0, y1;
@@ -4166,15 +4167,13 @@ extern "C" void VR_MenuDrawColumn()
     const float border = CLAMP(0.f, vr_menu_column_border.value, 1.f);
     if(fill > 0.f)
     {
-        p.rounded(x0, x1, yc, half, 3.f, glm::vec4{glm::vec3{colors::boxFill}, colors::boxFill.a * fill});
+        p.rect(x0, x1, yc, half, glm::vec4{glm::vec3{colors::boxFill}, colors::boxFill.a * fill});
     }
     if(border > 0.f)
     {
         const glm::vec4 c{glm::vec3{colors::boxBorder}, border};
-        p.rect(x0 + 3.f, x1 - 3.f, y0 + 0.5f / p.k, 0.5f, c);
-        p.rect(x0 + 3.f, x1 - 3.f, y1 - 0.5f / p.k, 0.5f, c);
-        p.rect(x0, x0 + 1.f, yc, half - 3.f, c);
-        p.rect(x1 - 1.f, x1, yc, half - 3.f, c);
+        p.rect(x0, x0 + 1.f, yc, half, c);
+        p.rect(x1 - 1.f, x1, yc, half, c);
     }
 }
 
