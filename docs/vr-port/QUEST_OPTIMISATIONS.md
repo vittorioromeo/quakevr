@@ -2988,3 +2988,56 @@ all woken, 3 launches of 300 / 64 / 128 (ABC CBA; awake bodies fall 160 -> 120 o
   150-190 bodies (ROUND22), handing a ~150-body step to the pool costs what it saves.
 - Deterministic: PC ad_sepulcher all woken, 155 awake, 432 frames: the same state hash at 300 (one thread) and 64 (the
   pool) (c5d28f66441816cc).
+
+## The server frame end's loops through the edict index; the catch-up measured (questopt5-17, 2026-11-30)
+
+Where a server tick goes (PC, ad_sepulcher every monster woken, 432 frames, `vr_profile_detail 4` with temporary scopes
+round each of VR_ServerFrameEnd's steps, SV_Physics's movetypes, agpose's parts, nav::steer's and the Box3D sync's;
+ms a tick): server 6.3 = SV_Physics 5.0 (QuakeC 2.6 in MOVETYPE_NONE thinks 1.1 and MOVETYPE_STEP 1.0; Box3D 0.78,
+its sync 0.53 = kind and stale checks 0.17, feeds 0.14, prebuild 0.08), **VR_ServerFrameEnd 0.85-0.92** (humlook 0.16,
+axe stick 0.12-0.18, body contact 0.12-0.14, arena x-ray 0.10 in a map with no arena, weapon records 0.10, rig
+sequences 0.08-0.10, attach 0.06-0.08), send 0.40. agpose's 7 us a call: its tail (the shield's and bob's calls and
+the placing) 3, the keys 1.5, the class branch 1, the vertices under 1; navsteer's 20 us a call: the path search 5,
+the rest under the profiler's 0.02 ms floor each.
+
+**The frame end's per-edict loops through the edict index** (each read a far field of every edict a tick: a cache
+miss each in AD's 17 KB edicts). `.wi_uid`, `.vr_xray`, `.vr_hum_look`, `.vr_wp_state` and `.vr_stick_kind` are the
+index's "not 0" fields (its pending mask now 32 bits); humlook, arena x-ray and attach visit those and the edicts they
+last told a state (edictindex::nonzeroOrKept), the weapon records' check and the stuck blades step through them, body
+contact through FL_MONSTER. The same edicts in the same order: the same messages and state. `sv_perf_off 4096`: the
+walks (A/B). PC: the frame end 0.85-0.92 -> 0.24-0.33 ms a tick.
+
+Measurement APK of agent/questopt5-17 (origin/next 1ed15a9b3 + this), his config, unworn, 72 Hz, seeds 7, god,
+`vr_test_monsters 4` then `2`, scale pinned 0.55 (dynres), 432-frame blocks, `sv_perf_off` 0 / 4096 ABBA x 2 a launch.
+ms a host frame, medians of each value's 4 blocks:
+
+| launch | busy 0 / 4096 | p90 0 / 4096 | period 0 / 4096 | server 0 / 4096 | late 0 / 4096 |
+|---|---|---|---|---|---|
+| 1 | **29.89** / 35.92 | 39.43 / 54.12 | 30.74 / 36.73 | 18.06 / 23.93 | 96.9% / 98.8% |
+| 2 | **33.35** / 36.26 | 43.70 / 48.48 | 34.24 / 37.15 | 20.47 / 23.51 | 98.8% / 98.7% |
+| 3 | **31.13** / 35.56 | 40.41 / 48.16 | 31.96 / 36.35 | 18.88 / 23.68 | 98.5% / 98.5% |
+
+- **Busy -4.8 ms a frame (median of the launches, 2.9-6.0; 35.9 -> 31.1, 13%), p90 -5 to -15, the server 23.7 ->
+  18.9.** A tick (server over period / 13.89 ms) ~8.9 -> ~8.2 ms; the frame gains three to six times that (the fewer
+  ticks a shorter frame needs). Still CPU-bound and ~97% late (28-34 fps).
+- Exact: PC ad_sepulcher all woken, 432 frames, physcheck on: state hash c5d28f66441816cc (questopt5-16's, origin/next).
+
+**The catch-up** (`host_fixedtick_max`, one block each at the end of each launch, `sv_perf_off 0`; default 8, with
+host_fixedtick_spread's floor(1.5 x recent ticks) + 1):
+
+| host_fixedtick_max | busy (launch 1 / 2 / 3) | period | server | late | game speed (2 x 13.89 / period) |
+|---|---|---|---|---|---|
+| 8 (shipped) | 29.89 / 33.35 / 31.13 | 30.7 / 34.2 / 32.0 | 18.1 / 20.5 / 18.9 | 97-99% | real time (~2.2-2.5 ticks a frame) |
+| 2 | 24.89 / 26.62 / 27.62 | 25.7 / 27.5 / 28.5 | 12.6 / 14.3 / 15.6 | 81-96% | ~98-100%: about real time |
+| 1 | 18.58 / 19.64 / 19.91 | 19.4 / 21.4 / 20.7 | 7.6 / 8.1 / 8.5 | 32-62% | **65-72%: slow motion** |
+
+- It is a catch-up amplification, not a runaway: a tick ~8-9 ms against a 13.9 ms tick, so a frame of R ms of other work
+  settles at about R / (1 - 8.5/13.9), 2.5x R; it converges while a tick is under 13.9 ms. The spread already keeps a
+  frame to floor(1.5 x mean) + 1 ticks, which still lets 3-4-tick frames through: capped at 2 the frames were 4-6 ms
+  shorter while the game still kept about real time here (two ticks = 27.8 ms against 26-28 ms frames). A cap of 1 is
+  a third slower game.
+- Not changed (gameplay timing: a cap below what the frames need slows the game). A Quest default of
+  `host_fixedtick_max 2` or 3 (the game slowing only past 28 / 42 ms frames, rather than running 3-4 ticks into longer
+  frames) is his call; measured here only in this stress scene.
+- Next: the QuakeC tail (MOVETYPE_NONE thinks 1.1 ms a tick on the PC: VR_AG_PropThink's 82 props, agpose's tail), the
+  Box3D sync's kind and stale checks (0.17), rig sequences' walk (a string field: the index reads floats).

@@ -12269,6 +12269,61 @@ occluded, etc.)." And: "One more small thing: crosshair should be hidden when th
   (VR_FlatXhairOn); back when the cursor goes.
 - Test: flatxhair_test.sh scenarios staticflush/staticwall/staticthrow and panel/panelstatic/panelaway (37 passed, 0 failed).
 
+## questopt5-17: the server frame end's loops through the edict index; the catch-up measured (branch agent/questopt5-17, 2026-11-30)
+
+- Profiled a tick (PC, temporary scopes, not committed): VR_ServerFrameEnd was 0.85-0.92 ms of a ~6.3 ms tick, seven
+  loops reading a far field of all ~4,500 edicts (AD's edicts are 17 KB: a cache miss each). Now humlook, arena x-ray,
+  attach, the weapon records' check (vr_server.cpp weaponInstsKept), the stuck blades (axestick) and body contact step
+  through the edict index: five more "not 0" fields (.wi_uid, .vr_xray, .vr_hum_look, .vr_wp_state, .vr_stick_kind; the
+  index's pending mask widened to 32 bits; axestick's C stores of .vr_stick_kind tell it, setStickKind), FL_MONSTER
+  for body contact; edictindex::nonzeroOrKept for the loops that clear what they last sent. Same edicts, same order.
+  `sv_perf_off 4096` puts the walks back. PC: 0.85-0.92 -> 0.24-0.33 ms a tick.
+- Quest (3 launches, ABBA x 2 each, ad_sepulcher all woken): busy 35.9 -> 31.1 ms a frame (median; -2.9 to -6.0), the
+  server 23.7 -> 18.9. Ledger: QUEST_OPTIMISATIONS.md "The server frame end's loops through the edict index".
+- The 2.5-4 ticks a frame: an amplification that converges (a tick ~8.5 ms < 13.9), not a runaway. host_fixedtick_max
+  2 measured: frames 4-6 ms shorter, the game about real time here; 1: 65-72% speed. Not changed (gameplay timing);
+  a Quest default of 2-3 is a decision for him.
+- Tests: state hash on ad_sepulcher all woken equal (c5d28f66441816cc, physcheck on); elitefade_test 17/0;
+  attach_test 52/3 (the 3 known: BACKLOG section 1, vr_embed_test 79/84); vr_embed_test 28 20/4 with and without the
+  index walks (sv_perf_off 0 and 4096: the same 4, not this change's).
+- Headset: beta6 reinstalled (install -r), his 461 saves/configs restored and md5-equal (two AD autosaves needed a
+  second restore pass: q5_saves.py restore reads verify's diff), the launches' 5 new files moved to
+  /data/local/tmp/q5_parked17/, the lock released. No proximity/power settings touched.
+## sweepkick: the crouched leg sweep on the kick key (branch agent/sweepkick, 2026-12-01)
+
+His words (2026-12-01, verbatim): "Kicking while crouched should perform a new move, a leg sweep kick. One of the legs
+should quickly go out in front of the player near floor height, and horizontally sweep. Enemies caught in the sweep will
+be affected with the same effect as a VR leg sweep with a weapon, taking account of the direction the kick comes from.
+Like the front kick, make every aspect of this feature fully customizable. The leg sweep should do minimal damage, and
+cost more stamina than a normal kick. It should be effective against normal humanoids, less effective against bigger
+enemies such as death knights and ogres, useless against enemies like the shambler."
+
+- What it does: FLATPLAY.md, "The leg sweep". New file Quake/vr/vr_flatlegsweep.cpp (client: the drawn sweep; server:
+  `gameStart` on impulse 113, `serverFrame` from VR_ServerFrameEnd after the headset leg sweep's). Hooks: flatkick::press
+  (crouched: the sweep, the front kick counted refused as before), vr_avatar_legs.cpp (the legs), vr_avatar.cpp (the
+  trunk's lean and turn), vr_flatmove.cpp (the view, now with a yaw), vr_flatplay.cpp (init, frame, the hands),
+  weapons.cpp (impulse 113: 60-79, 81-89 and 24-38 are the flat holsters'), seat::Part::FlatLegSweep,
+  srvrandom::Stream::FlatLegsweep. 43 tunables (Flatscreen > Leg Sweep).
+- Tiers (by the ragdoll triggers' group setting and the grapple's mass table): normal (<= 120 kg): grunt 80, zombie 70,
+  knight 90, enforcer 100; big (<= 400 kg): mummy 140, death knight 150, sword/ranged knights 150, ogre 250 (the ogre
+  group's headset Leg Sweep is off; this sweep takes it, big); none: shambler 600 and everything without humanoid legs
+  (dogs, fiends, spawns, ...). Damage on every contact (also when it keeps its feet; a shambler lost 3 for 2: the
+  game's own scaling).
+- The test's occasional unmet ogre was out of reach: the spawn put it 4 units farther than asked (60 for 56), its box's
+  near face 39 from him, past Hit Radius 30 + Hit Width 8 (the server's log: "flatlegsweep: met nothing in 16 frames
+  ... box -21 39 1 .. 21 81 65"). The test now respawns one put more than 2 units farther than asked. The server sweep
+  logs what was near when a sweep meets nothing (the test, or vr_flatplay_debug).
+- Drawn reach: the crouched hip sits back, so the foot reaches ~24 units from his middle at full stretch (1.5); the
+  game's Hit Radius is 30 (plus Hit Width 8 round the leg). His to tune if the foot looks short of the legs it sweeps.
+- Test `vr_flat_legsweep_test [shots]` (flat-screen, vrtesthall, god, notarget): 18/0. Grunts 3/3 met and down, the
+  sweep through their legs to his left (0.87), each falling against it; the left leg once (to his right); death knights
+  12 met, 3 down; ogres 12 met, 5 down (seeded); shamblers 3 met, 0 down; stamina 45 vs the front kick's 30; standing,
+  the key kicks. Drawn: foot 5.4 over his feet, -45..75 degrees, reach 23.6, foot on the view at y -0.94 halfway.
+  Run: `run.sh <tree> -ExtraArgs "-flatscreenmode" -Script "map vrtesthall; god; notarget; vr_flat_legsweep_test shots"
+  -QuitOn "flat_legsweep_test: [0-9]+ passed"`; `flat_kick_strip.py <shots> <out.png>` makes the strip (its labels are
+  the kick's). Checklist scene `flat_legsweep`.
+- `vr_flat_kick_test`: 14/0 on this branch (origin/next 9a481bcba, with kickhit's retuned test, 14/0 too); the 12/2
+  seen earlier was before kickhit's merge.
 ## kickhit: the kick's and the shove's contact: props pushed, the foot stops at walls and props as a melee hit; misses cost stamina; tired blows slower; the kick's ragdoll speed; exhausted kicks stagger (branch agent/kickhit, 2026-11-30)
 - His words 2026-12-01 (words_1201n.md 1-3): "Kicking and shoving large props should apply a force to them, at the moment
   they seem to do barely anything." "Kicking against geometry makes the foot go through, it should correctly stop at the

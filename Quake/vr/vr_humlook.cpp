@@ -30,6 +30,7 @@
 #include "vr_engine_render.hpp"
 #include "vr_files.hpp"
 #include "vr_glutil.hpp"
+#include "vr_edictindex.hpp"
 #include "vr_progs.hpp"
 #include "vr_protocol.hpp"
 #include "vr_server.hpp"
@@ -140,6 +141,7 @@ char pathText[MAX_OSPATH];
 
 // seat-shared: the server's, per entity
 za::Vector<unsigned short> sent;  // the server's: per entity, what the clients were last told
+za::Vector<int> sentKept, sentVisit; // seat-shared: the server's (serverFrame: the entities last told other than 0; those it visits)
 // seat-shared: the looks drawn, by entity: the client world's effects (phase 7)
 za::Vector<unsigned short> looks; // the client's: per entity, its look from the server
 // seat-shared: with looks (phase 7)
@@ -1253,8 +1255,7 @@ void serverFrame()
     {
         sent.resize(static_cast<za::SizeT>(n), 0);
     }
-    for(int i = svs.maxclients + 1; i < static_cast<int>(sent.size()); i++)
-    {
+    const auto check = [n](int i) {
         const unsigned short now = i < n ? stateOf(EDICT_NUM(i)) : 0;
         unsigned short& was = sent[static_cast<za::SizeT>(i)];
         if(now != was && sv.reliable_datagram.cursize + 8 < sv.reliable_datagram.maxsize)
@@ -1262,6 +1263,32 @@ void serverFrame()
             writeState(&sv.reliable_datagram, i, now);
             was = now;
         }
+    };
+    if(static_cast<int>(sv_perf_off.value) & 4096)
+    {
+        for(int i = svs.maxclients + 1; i < static_cast<int>(sent.size()); i++)
+        {
+            check(i);
+        }
+        return;
+    }
+    // (questopt5-17: only the edicts whose state can be other than 0 or was last sent other than 0, in the same order:
+    // stateOf is 0 unless its .vr_hum_look is not 0 or it is a pack (.vr_wp_state not 0: the edict index's); the walk of
+    // every edict was 0.16 ms a server tick on the PC in ad_sepulcher)
+    sentKept.clear();
+    for(za::SizeT i = static_cast<za::SizeT>(svs.maxclients) + 1; i < sent.size(); i++)
+    {
+        if(sent[i])
+        {
+            sentKept.pushBack(static_cast<int>(i));
+        }
+    }
+    const progs::FieldOffsets& f = progs::fields();
+    const int fieldsOf[] = {f.vr_hum_look, f.vr_wp_state};
+    edictindex::nonzeroOrKept(svs.maxclients, fieldsOf, 2, sentKept, sentVisit);
+    for(const int i : sentVisit)
+    {
+        check(i);
     }
 }
 

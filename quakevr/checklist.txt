@@ -61,6 +61,7 @@ Flat-screen: Kick and shove a crate and a barrel: they should visibly slide or t
 Flat-screen: Kick a wall and kick a crate: the foot stops at the surface instead of passing through, with a hit sound, a dust puff and (on the wall) a dent; the crate takes damage. {tags:flatscreen,weapons} {test:flatkick_hit}
 Flat-screen: Kick and shove at nothing: the stamina bar drops a little (a fifth of a blow that lands). With the stamina low the kick and the shove play slower, slowest when it is empty. {tags:flatscreen,weapons} {test:flatkick_hit}
 Flat-screen: Kick a grunt with full stamina and again with none: it staggers back about as far either way (no longer flung far back when you are out of stamina). {tags:flatscreen,enemies} {test:flatkick_hit}
+Flat-screen: crouch and press the kick key (middle mouse button): a low leg sweep from the right across to the left; grunts go down (feet along the sweep, body the other way), death knights and ogres only sometimes, the shambler never; little damage, more stamina than the front kick; tunable in Tunables > Flatscreen > Leg Sweep {tags:flatscreen,enemies} {test:flat_legsweep}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install

@@ -19,6 +19,7 @@
 
 #include "cvars/vr_cvars_attach.hpp"
 #include "vr_hands.hpp"
+#include "vr_edictindex.hpp"
 #include "vr_mdldequant.hpp"
 #include "vr_progs.hpp"
 #include "vr_protocol.hpp"
@@ -166,6 +167,7 @@ struct Sent
     int kind{0};
 };
 za::Vector<Sent> sent; // seat-shared: the server's (one server for every seat)
+za::Vector<int> sentKept, sentVisit; // seat-shared: the server's (serverFrame: the edicts with a record told; those it visits)
 
 void writeKind(sizebuf_t* msg, int uid, int kind)
 {
@@ -440,8 +442,7 @@ void serverFrame()
     {
         sent.resize(static_cast<za::SizeT>(n), Sent{});
     }
-    for(int i = 1; i < n; i++)
-    {
+    const auto check = [&f](int i) {
         edict_t* e = EDICT_NUM(i);
         const int uid = e->free ? 0 : static_cast<int>(progs::fieldFloat(e, f.wi_uid));
         const int kind = uid > 0 ? kindOfRecord(e) : None;
@@ -456,6 +457,31 @@ void serverFrame()
         {
             s = Sent{};
         }
+    };
+    if(static_cast<int>(sv_perf_off.value) & 4096)
+    {
+        for(int i = 1; i < n; i++)
+        {
+            check(i);
+        }
+        return;
+    }
+    // (questopt5-17: only the edicts with a record (.wi_uid not 0: the edict index's) or one told, in the same order;
+    // every other edict's visit leaves its Sent{} as it is. The walk of every edict was 0.06 ms a server tick on the PC
+    // in ad_sepulcher)
+    sentKept.clear();
+    for(int i = 1; i < n; i++)
+    {
+        const Sent& s = sent[static_cast<za::SizeT>(i)];
+        if(s.uid != 0 || s.kind != 0)
+        {
+            sentKept.pushBack(i);
+        }
+    }
+    edictindex::nonzeroOrKept(0, &f.wi_uid, 1, sentKept, sentVisit);
+    for(const int i : sentVisit)
+    {
+        check(i);
     }
 }
 

@@ -2215,6 +2215,55 @@ QVR_TUNABLE(vr_flat_swap_2h_attach_time, "0.1") // then the seconds the hands ta
 QVR_TUNABLE(vr_flat_swap_look, "1") // 1: a long gun's free hand drawn on its hotspot (the shotguns, the nailguns, AD's guns: no real grip ahead of the trigger hand) lets go and takes it again at the pace the rocket launcher's real grip does (flatsight's gripEase) through the hand swap; 0: it stayed on through the release and came back at the slow look pace after (before 2026-11-12)
 QVR_TUNABLE(vr_flat_swap_2h_all, "1") // 1: every weapon held alone with the other hand empty (on its grip or beside it) takes the release, pass and attach; 0: only a gun whose two-hand grip the free hand holds (before 2026-11-11: the rocket launcher's kind)
 QVR_TUNABLE(vr_flat_swap_things, "1") // 1: what a hand carries (a prop, a gib, a torch, a ragdoll's limb) changes hands with the rest; 0: a carried thing swaps nothing, as before
+// Flatscreen > Leg Sweep (vr_flatlegsweep.cpp; sweepkick, his words 2026-12-01: "Kicking while crouched should perform a
+// new move, a leg sweep kick ... Like the front kick, make every aspect of this feature fully customizable"). Crouched,
+// the kick key sweeps: the leg out in front near the floor (out), swept level across (sweep), held, brought back (back);
+// the other leg, the trunk, the hands and the view move with it. The game's side (the server's) sweeps the same arc on
+// the same clock: what its foot meets is knocked down as the headset's leg sweep does, by its size's tier.
+QVR_TUNABLE(vr_flat_legsweep_enable, "1") // 1: crouched, the kick key sweeps; 0: it does nothing while crouched (before sweepkick).
+QVR_TUNABLE(vr_flat_legsweep_out_time, "0.1") // Seconds the leg takes out to the arc's start near the floor.
+QVR_TUNABLE(vr_flat_legsweep_sweep_time, "0.22") // Seconds the foot takes across the arc (what it meets on the way is swept).
+QVR_TUNABLE(vr_flat_legsweep_hold_time, "0.05") // Seconds the leg stays out at the arc's end.
+QVR_TUNABLE(vr_flat_legsweep_back_time, "0.2") // Seconds the leg takes back under the body.
+QVR_TUNABLE(vr_flat_legsweep_anim_speed, "1") // Every part of the sweep played this many times faster (the game's sweep too).
+QVR_TUNABLE(vr_flat_legsweep_out_ease, "3") // The leg's ease out to the arc (1 linear; higher: snappier).
+QVR_TUNABLE(vr_flat_legsweep_sweep_ease, "1.6") // The sweep's ease in and out across the arc (1 linear; higher: slower at its ends, faster through the middle).
+QVR_TUNABLE(vr_flat_legsweep_back_ease, "2") // The leg's ease in and out back under the body (1 linear).
+QVR_TUNABLE(vr_flat_legsweep_body_ease, "2") // The trunk's, the hands', the other leg's and the view's ease into the sweep (1 linear).
+QVR_TUNABLE(vr_flat_legsweep_cooldown, "0.9") // Seconds from one sweep's start before the key sweeps again (at least the whole sweep).
+QVR_TUNABLE(vr_flat_legsweep_leg, "1") // Which leg sweeps: 1 the right (from the right across to the left), 0 the left.
+QVR_TUNABLE(vr_flat_legsweep_arc_start, "30") // Degrees out to the sweeping leg's own side the arc starts at (0 straight ahead).
+QVR_TUNABLE(vr_flat_legsweep_arc_end, "60") // Degrees across to the other side the arc ends at.
+QVR_TUNABLE(vr_flat_legsweep_reach, "1.5") // The leg out: this share of its length from the hip to the foot (over 1: the leg stretches, up to Max Stretch).
+QVR_TUNABLE(vr_flat_legsweep_stretch, "1.5") // The sweeping leg's thigh and shin lengthen up to this many times their length to reach (1: none).
+QVR_TUNABLE(vr_flat_legsweep_height, "3") // Units the sweeping foot is over the floor.
+QVR_TUNABLE(vr_flat_legsweep_knee_up, "0.7") // The sweeping knee faces up this much (1 straight up, 0 out along the leg's way).
+QVR_TUNABLE(vr_flat_legsweep_toes_up, "0.5") // The sweeping foot's toes up off the leg's line (0 pointed along it, 1 straight up).
+QVR_TUNABLE(vr_flat_legsweep_support_back, "4") // Units the other foot slides back under the body (it takes the weight).
+QVR_TUNABLE(vr_flat_legsweep_support_out, "3") // Units the other foot goes out to its own side.
+QVR_TUNABLE(vr_flat_legsweep_lean, "12") // Degrees the trunk leans forward over the sweep (negative: back).
+QVR_TUNABLE(vr_flat_legsweep_twist, "0.3") // The trunk turns with the foot: this share of its angle (negative: against it).
+QVR_TUNABLE(vr_flat_legsweep_hands_down, "6") // Units both hands go down (towards the floor, for balance).
+QVR_TUNABLE(vr_flat_legsweep_hands_fwd, "3") // Units both hands go forward.
+QVR_TUNABLE(vr_flat_legsweep_hands_swing, "5") // Units both hands swing to the side away from the foot (the counter-move), at the arc's ends.
+QVR_TUNABLE(vr_flat_legsweep_cam_follow, "1") // How much of the body's motion the view follows (0 none).
+QVR_TUNABLE(vr_flat_legsweep_cam_pitch, "10") // Degrees the view tips down with the lean (negative: up).
+QVR_TUNABLE(vr_flat_legsweep_cam_down, "3") // Units the eye goes down with the lean.
+QVR_TUNABLE(vr_flat_legsweep_cam_yaw, "0.1") // The view turns with the foot: this share of its angle (negative: against it).
+QVR_TUNABLE(vr_flat_legsweep_cam_roll, "3") // Degrees the view rolls towards the way the foot sweeps, through the middle of the sweep.
+QVR_TUNABLE(vr_flat_legsweep_damage, "2") // The damage the sweep deals what its foot meets (his words: "minimal damage").
+QVR_TUNABLE(vr_flat_legsweep_stamina, "1.5") // The sweep's stamina, times the front kick's (his words: "cost more stamina than a normal kick").
+QVR_TUNABLE(vr_flat_legsweep_chance, "1") // A normal humanoid's chance to be swept down (the headset's leg sweep: always).
+QVR_TUNABLE(vr_flat_legsweep_big_mass, "120") // Kg: a humanoid heavier than this is a big one (death knights 150, ogres 250; grunts 80, enforcers 100).
+QVR_TUNABLE(vr_flat_legsweep_big_chance, "0.35") // A big one's chance to be swept down, times the normal chance.
+QVR_TUNABLE(vr_flat_legsweep_big_strength, "0.6") // A big one swept down: its topple and its feet's slide times this.
+QVR_TUNABLE(vr_flat_legsweep_max_mass, "400") // Kg: nothing heavier is swept at all (the shambler 600); nor what has no humanoid legs.
+QVR_TUNABLE(vr_flat_legsweep_hit_radius, "30") // The game's sweep: units from his middle to the foot (what the drawn foot reaches).
+QVR_TUNABLE(vr_flat_legsweep_hit_width, "8") // The game's sweep: units round the leg that meet a leg (the foot's and the shin's thickness).
+QVR_TUNABLE(vr_flat_legsweep_hit_height, "6") // The game's sweep: units over his feet the leg sweeps at.
+QVR_TUNABLE(vr_flat_legsweep_topple, "1") // How fast a swept one turns over, times the headset leg sweep's (Leg Sweep: Topple).
+QVR_TUNABLE(vr_flat_legsweep_feet, "1") // How fast a swept one's feet slide along the sweep, times the headset leg sweep's.
+
 // Flatscreen > Visor Boot (vr_visor.cpp; vr_flat_visor_boot_seq; visorboot 2026-11-28). Then the sweep: vr_flat_visor_boot.
 QVR_TUNABLE(vr_flat_visor_boot_dark, "0.3") // seconds with no panels at all as the boot starts (its sound starting)
 QVR_TUNABLE(vr_flat_visor_boot_fade, "0.5") // then the seconds the panels take to fade in, glitching

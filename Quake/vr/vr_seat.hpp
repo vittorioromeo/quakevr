@@ -148,6 +148,8 @@ enum class Part
     Haptics,       // vr_input.cpp: the buzzes due on the seat's own controllers (QVR_SVC_HAPTIC, the hands' touches)
     // splitfix3:
     SelfCollide,   // vr_selfcollide.cpp: the hands' collision with the seat's own body (contacts, eased pushes), parked
+    // sweepkick:
+    FlatLegSweep,  // vr_flatlegsweep.cpp: the crouched leg sweep (the kick key, crouched)
     Count
 };
 

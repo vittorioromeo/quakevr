@@ -34,4 +34,10 @@ void fieldStored(struct edict_s* ed, int field);
 // ones it left state on last time), below num_edicts. Every other edict's state is cleared already.
 void flaggedOrKept(int from, int bits, const za::Vector<int>& kept, za::Vector<int>& out);
 
+// The same for a loop that tells the clients a per-edict state (questopt5-17: the server frame end's): into `out`,
+// ascending without repeats, the edicts after `from` with any of `fields` not 0 (nextNonzero's: the index's "not 0"
+// fields; a field < 0 is left out) and those in `kept` (any order: the ones last told a state other than 0, which may
+// be at or past num_edicts).
+void nonzeroOrKept(int from, const int* fields, int numFields, const za::Vector<int>& kept, za::Vector<int>& out);
+
 } // namespace qvr::edictindex

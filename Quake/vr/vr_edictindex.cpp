@@ -29,6 +29,7 @@
 #include "server.h"
 #include "console.h"
 #include "host.h"
+#include "Zancle/Algorithm/Sort.hpp"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/PtrDiffT.hpp"
 #include "Zancle/Math/MinMax.hpp"
@@ -82,14 +83,23 @@ constexpr WatchedFloat watchedFloats[] = {
     {"vr_ar_type", 1, true},              // the armour sent to the clients (vr_agarmor.cpp serverFrame; questopt5-3)
     {"vr_pp_type", 1, true},              // ... the player's plates' too
     {"modelindex", 1, true},              // the edicts with a model: the entity send, Box3D's sync (questopt5-4)
+    // The server frame end's loops that tell the clients what changed (questopt5-17: each walked every edict a tick,
+    // a far field of each, a cache miss in AD's 17 KB edicts): the weapon records (vr_server.cpp, vr_attach.cpp),
+    // the arena's marked foes (vr_arenaxray.cpp), the armed humanoids' looks and their packs (vr_humlook.cpp).
+    {"wi_uid", 1, true},
+    {"vr_xray", 1, true},
+    {"vr_hum_look", 1, true},
+    {"vr_wp_state", 1, true},
+    {"vr_stick_kind", 1, true},           // the thrown blades stuck in things (vr_axestick.cpp serverFrame; setStickKind)
 };
 constexpr int maxFloats = static_cast<int>(sizeof(watchedFloats) / sizeof(watchedFloats[0]));
-using Mask = za::U16; // a pending mask: bit 0 for .classname, 2 << i for watchedFloats[i], physMask
-static_assert(maxFloats <= 14, "a pending mask has bit 0 for .classname, 2 << i for watchedFloats[i], bit 15 physMask");
+using Mask = za::U32; // a pending mask: bit 0 for .classname, 2 << i for watchedFloats[i], physMask
+static_assert(maxFloats <= 30, "a pending mask has bit 0 for .classname, 2 << i for watchedFloats[i], bit 31 physMask");
+static_assert(2 + maxFloats < 0x40, "fieldwatch's values: 2 + i for watchedFloats[i], below watchPhys");
 // fieldwatch's value for .movetype, .nextthink and .nextthink2 (questopt5-4): a store wakes the edict for SV_Physics's
 // loop (physActive), which visits only the awake ones and puts back to sleep those its visit left with nothing to do.
 constexpr unsigned char watchPhys = 0x40;
-constexpr za::U16 physMask = 0x8000;
+constexpr Mask physMask = 0x80000000u;
 constexpr int classField = static_cast<int>(offsetof(entvars_t, classname) / 4);
 constexpr unsigned char watchClassname = 1; // fieldwatch's value for .classname; 2 + i for watchedFloats[i]
 // fieldwatch's value for .origin, .mins, .maxs (each component) and .solid: not indexed here, but a store marks the
@@ -101,7 +111,7 @@ constexpr int geometryFields[] = {
     static_cast<int>(offsetof(entvars_t, mins) / 4) + 1, static_cast<int>(offsetof(entvars_t, mins) / 4) + 2,
     static_cast<int>(offsetof(entvars_t, maxs) / 4), static_cast<int>(offsetof(entvars_t, maxs) / 4) + 1,
     static_cast<int>(offsetof(entvars_t, maxs) / 4) + 2, static_cast<int>(offsetof(entvars_t, solid) / 4)};
-constexpr Mask allFields = 0xffff;   // an edict's pending mask: every watched field
+constexpr Mask allFields = 0xffffffffu; // an edict's pending mask: every watched field
 
 // A classname's text looked up without making a za::String of it (a transparent hash).
 struct TextHash
@@ -178,7 +188,7 @@ struct Watch
 Watch watch;
 
 // The pending mask VR_EdictIndex_Address records for a field's fieldwatch value (0: findradius's geometry).
-[[nodiscard]] za::U16 maskOfWatched(int watched)
+[[nodiscard]] Mask maskOfWatched(int watched)
 {
     if(watched == watchGeometry)
     {
@@ -188,7 +198,7 @@ Watch watch;
     {
         return physMask;
     }
-    return static_cast<za::U16>(watched == watchClassname ? watchClassname : 2u << (watched - 2));
+    return static_cast<Mask>(watched == watchClassname ? watchClassname : 2u << (watched - 2));
 }
 
 [[nodiscard]] edict_t* edictAt(int e)
@@ -1073,6 +1083,35 @@ void flaggedOrKept(int from, int bits, const za::Vector<int>& kept, za::Vector<i
             k++;
         }
     }
+}
+
+void nonzeroOrKept(int from, const int* fields, int numFields, const za::Vector<int>& kept, za::Vector<int>& out)
+{
+    out.clear();
+    for(int k = 0; k < numFields; k++)
+    {
+        for(int e = fields[k] >= 0 ? nextNonzero(from, fields[k]) : 0; e > 0; e = nextNonzero(e, fields[k]))
+        {
+            out.pushBack(e);
+        }
+    }
+    for(const int e : kept)
+    {
+        if(e > from)
+        {
+            out.pushBack(e);
+        }
+    }
+    za::quickSort(out.data(), out.data() + out.size());
+    za::SizeT n = 0;
+    for(za::SizeT i = 0; i < out.size(); i++)
+    {
+        if(n == 0 || out[n - 1] != out[i])
+        {
+            out[n++] = out[i];
+        }
+    }
+    out.resize(n);
 }
 
 int nextClassname(int from, const char* name)
