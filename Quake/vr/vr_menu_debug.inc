@@ -799,6 +799,11 @@ za::Vector<Item> pageDebugProfiling()
         command("Model Light Grid Info", "vr_model_light_grid_info")
             .help("vr_model_light_grid_info: the map's model light grid: its cells, probes, memory and build time, and how "
                   "much light its probes out of sight would add through thin walls, in the console."),
+        command("Posed Box And Light Direction Info", "r_alias_posed_box_info; vr_model_light_dir_info")
+            .help("r_alias_posed_box_info, vr_model_light_dir_info: since the last time, the ragdolls' and armour's boxes "
+                  "kept while their bones held still against those made, and the models' light directions kept while "
+                  "they and the doors held still against those traced (r_perf_off 32768 / 65536: the kept ones made "
+                  "again and compared: those that differ should be 0), in the console."),
         command("Model Light Grid Test", "vr_model_light_grid_test")
             .help("vr_model_light_grid_test: on this map, whether effects read what a model reads, and what each of the Light "
                   "Grid tuning constants and lit liquids does; a verdict in the console."),

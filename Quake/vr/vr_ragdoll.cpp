@@ -2477,14 +2477,35 @@ template <typename Rots, typename Poss>
         return nullptr; // not a client entity (the view entities, the static and temporary ones): none of them (the
                         // shadow casters and the alias batches ask for every model, several times a light)
     }
-    for(const Swapped& s : swappedHere())
+    // questopt5-10: found by halves (swapModels lists them in order of their number; this is asked several times a model
+    // in each pass: a walk of the list was every ragdoll's for each); r_perf_off 16384: walked
+    const za::Vector<Swapped>& list = swappedHere();
+    const int num = static_cast<int>(e - cl_entities);
+    if(static_cast<int>(r_perf_off.value) & 16384)
     {
-        if(&cl_entities[s.num] == e)
+        for(const Swapped& s : list)
         {
-            return &s;
+            if(s.num == num)
+            {
+                return &s;
+            }
+        }
+        return nullptr;
+    }
+    za::SizeT lo = 0, hi = list.size();
+    while(lo < hi)
+    {
+        const za::SizeT mid = lo + (hi - lo) / 2;
+        if(list[mid].num < num)
+        {
+            lo = mid + 1;
+        }
+        else
+        {
+            hi = mid;
         }
     }
-    return nullptr;
+    return lo < list.size() && list[lo].num == num ? &list[lo] : nullptr;
 }
 
 } // namespace
@@ -3929,6 +3950,16 @@ void swapModels()
                 }
             }
         }
+        // questopt5-10: its pose's serial, a new one whenever the matrices differ from the last drawn (a still body keeps
+        // its own: the renderer keeps its posed box, R_AliasPosedBox)
+        const za::SizeT skinBytes = static_cast<za::SizeT>(s.bones) * 12 * sizeof(float);
+        if(s.bones != p.lastBones || ZA_MEMCMP(s.skin.data(), p.lastSkin.data(), skinBytes) != 0)
+        {
+            p.poseSerial = VR_NewPoseSerial();
+            p.lastBones = s.bones;
+            ZA_MEMCPY(p.lastSkin.data(), s.skin.data(), skinBytes);
+        }
+        s.serial = p.poseSerial;
         if(s.look >= 2)
         {
             // The .mdl itself in pose 0 (frame 0, no lerp), or nothing drawn (3): the look to compare with.
@@ -3996,7 +4027,7 @@ const qmodel_t* sourceModel(const entity_t* e)
     return s && e->model == s->skinned ? s->original : nullptr;
 }
 
-int bonePoses(const entity_t* e, const float** matrices)
+int bonePoses(const entity_t* e, const float** matrices, uint32_t* serial)
 {
     const Swapped* s = swappedOf(e);
     if(!s || e->model != s->skinned)
@@ -4006,6 +4037,10 @@ int bonePoses(const entity_t* e, const float** matrices)
     if(matrices)
     {
         *matrices = s->skin.data();
+    }
+    if(serial)
+    {
+        *serial = s->serial;
     }
     return s->bones;
 }

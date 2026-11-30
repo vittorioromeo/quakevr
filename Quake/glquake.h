@@ -114,6 +114,7 @@ extern	cvar_t	r_slimealpha;
 extern	cvar_t	r_litwater;
 extern	cvar_t	r_dynamic;
 extern	cvar_t	r_perf_off; // QVR (questopt5-7: the renderer's speed-ups off by bit, for A/B; gl_rmain.c)
+void R_AliasPosedBoxInfo_f (void); // QVR (questopt5-10: r_alias_posed_box_info; r_alias.c)
 extern	cvar_t	r_novis;
 
 extern	cvar_t	r_oit;

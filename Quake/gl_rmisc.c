@@ -379,6 +379,8 @@ void R_Init (void)
 	Cvar_RegisterVariable (&r_litwater);
 	Cvar_RegisterVariable (&r_dynamic);
 	Cvar_RegisterVariable (&r_perf_off); // QVR (questopt5-7)
+	Cmd_AddCommand ("r_alias_posed_box_info", R_AliasPosedBoxInfo_f); // QVR (questopt5-10)
+	Cmd_AddCommand ("vr_model_light_dir_info", VR_ModelLightDirInfo_f); // QVR (questopt5-10: vr/vr_modellight.cpp)
 	Cvar_RegisterVariable (&r_novis);
 	Cvar_SetCallback (&r_novis, R_SetNovis_f); // QVR: the liquids' alphas follow it
 #if defined(USE_SIMD)

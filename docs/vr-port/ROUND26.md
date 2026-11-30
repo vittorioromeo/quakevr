@@ -11163,3 +11163,28 @@ file but hip_clock (by hand) and the tables: 24,176 functions now open on `FnFra
 ## cbareport: Misc/quakevr/cba_report.ps1 (2026-12-01)
 
 powershell Misc/quakevr/cba_report.ps1 [-NoPch] [-Open] rebuilds the checkout with -ftime-trace and writes build/cba/<time>/report.md (wall, CPU-s, top files/headers/templates/functions, delta vs the previous run). Parsing shared with profile_build.sh (includes/cba_report.py, cpu_sum.py, top_headers.py). Dagger: 61 s PCH, 72 s -NoPch (compile CPU 827 / 825 s). Reference: build_reports/cba_2026-12-01.md.
+
+## questopt5-10: pose serials, the posed box and armour matrices kept while bones hold still, the light direction kept where sampled (branch agent/questopt5-10, 2026-11-30)
+
+- **Pose serials** (VR_AliasBonePosesSerial / VR_AliasShadowBonePosesSerial, vr_api_render.h; VR_NewPoseSerial, one
+  count for all): a ragdoll's (vr_ragdoll.cpp swapModels: its skin compared with the last drawn, Published::lastSkin),
+  a body's on the authored rig (vr_rig2.cpp publishDrawn: compared with the skin before), and an armour piece's or its
+  joints' leather's (vr_agarmor.cpp: keyed by the source's serial, the pieces, the shell and `shellsMade`). 0: none
+  (the player's body, hands, plates, other players: they may change unseen).
+- **Kept**: a posed model's box in its own space by (model, bone boxes' generation, serial) in a 1024-slot table
+  (r_alias.c R_AliasPosedKeptSlot); an armour piece's copied matrices and the leather's made matrices (bridgeBones) in
+  their slot while its serial holds. A ragdoll is found in the drawn list by halves (swappedOf; the list is in number
+  order). The light direction (vr_modellight.cpp) not traced again on its timer while the model stands where it was
+  sampled: compute's lines are the world's alone and its lights the map's start ones, so it reads the same.
+- **A/B and checks** (`r_perf_off`): 8192 box made anew, 16384 the ragdoll list walked, 32768 kept boxes made again and
+  compared, 65536 the light direction traced again as before, 131072 kept directions traced again and compared, 262144
+  the armour's matrices made each time. `r_alias_posed_box_info` (by model: kept, made, with no serial) and
+  `vr_model_light_dir_info`; Debug menu "Posed Box And Light Direction Info". `vr_profile_detail 4` adds "box serial",
+  "box bones", "box boxes", "box loop" under "cull box".
+- **Numbers** (PC, QUEST_OPTIMISATIONS.md): light direction 0.105 -> 0.073 ms first eye; the cull box unchanged in
+  ad_sepulcher (its cost is making the leather's matrices, which the draw uses; its 3 armoured bodies animate every
+  frame); e1m1 ragdolls at rest: 86% of boxes kept. Every kept box and direction compared: 0 differ. No headset block.
+- **Fix**: game::FnFrame's profiled leave (qcpp_slow) left a second time after a QCPP_DONE / QCPP_RETURN* had left:
+  ad_sepulcher all woken under `vr_profile 1` stopped with "prog stack underflow" in ad_boil_hobb1 (qcidiom5's frames);
+  it leaves now only if not left (game_ent.h).
+- Tests: ragdoll_test.sh's 17 cases ran clean; the checks above.
