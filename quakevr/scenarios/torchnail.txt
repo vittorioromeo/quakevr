@@ -1,0 +1,10 @@
+# torchnail: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". Flat-screen: a lit torch beside a nail
+# weapon is held at its muzzle, so its nails come out lava nails (ROUND26.md "torchnail"; vr_flat_torchnail_test).
+title Flat-screen: a torch held at the nail weapon's muzzle makes lava nails
+map vrtesthall
+god
+notarget
+give "Nailgun" main
+spawn "Wall Torch" 96 0 40
+cmd give n 200
+hint Take the torch with E (your left hand) and fire the nailgun: the left hand holds the torch with its flame at the muzzle and the nails come out glowing lava nails. Try the super nailgun and the nail pistol too.

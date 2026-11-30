@@ -11189,6 +11189,34 @@ powershell Misc/quakevr/cba_report.ps1 [-NoPch] [-Open] rebuilds the checkout wi
   it leaves now only if not left (game_ent.h).
 - Tests: ragdoll_test.sh's 17 cases ran clean; the checks above.
 
+## Flat: a torch held at a nail weapon's muzzle makes lava nails (branch agent/torchnail, 2026-12-01)
+
+His words (2026-12-01, flatscreen testing session, item 1): "when the player is dual-wielding a lit torch with a nail-shooting
+weapon (i.e. nailgun, super nailgun, or nail pistol), the hand holding the torch tilts it towards the weapon and puts the
+fire near the muzzle to allow nails to be converted into lava nails as the player fires? Provide customizable tunable
+position/rotation offsets."
+
+- **What**: flat-screen, a lit torch in one hand and a nailgun, super nailgun or nail pistol in the other (STAT_QVR_WEAPON /
+  _WEAPON2: WID_NAILGUN, WID_SUPER_NAILGUN, WID_NAILPISTOL): the torch's hand turns the short way round until the stick
+  leans in over the gun, and moves so the point the game burns nails at (the torch's head and 8 units up, QC
+  VR_Burn_NailCheck) sits at the muzzle (flatsight::muzzleInHand, along weapons::shotAngles' shot). Eased in and out over
+  vr_flat_torchnail_time; not while either hand strikes, shoves, force grabs, reloads (hip trip or procedural), throws a
+  grenade, or the hands swap. The upright pose (vr_flat_torch_upright) stays under it.
+- **Shared, not copied**: the lava conversion is VR's own (VR_Burn_NailLaunched / VR_Burn_NailFrame: any lit torch, held or
+  not); the flat side only poses the hand the game places the torch from. The stick's head (walltorch::stickHeadX) moved
+  to vr_walltorch.hpp so the pose and the flame drawing use one value.
+- **Tunables** (Debug > Tunables, "Torch at Nail Muzzle", "Torch at Muzzle: ..."; vr_flatfgrab.cpp torchNailPose):
+  vr_flat_torchnail 1 (0 off), _time 0.25 s, _fwd 4 (units ahead of the muzzle along the shot), _out 0 (to the torch's
+  side), _up 0, _tilt 35 (degrees the stick leans from the gun's up in towards it), _lean 20 (degrees forward along the
+  shot). Past about 10 units off the shot's line (vr_burn_nail_reach) the nails miss the flame.
+- **Report**: vr_flat_fg_report prints each hand's share and the flame's point off the shot's line.
+- **Test**: "vr_scenario torchnail; vr_flat_torchnail_test [wid]" (-flatscreenmode; Debug > Reports > Torch at Nail Muzzle
+  Test): E takes the torch into the left hand, the pose eases in (the flame's point 0.2 units off the line), a second of
+  fire: 100% lava nails, the held flame never touches you (vr_burn_self on); then vr_flat_torchnail 0: 0% lava. 6/0 with
+  the nailgun, the super nailgun (7) and the nail pistol (29). Two screenshots (on, then off) for his review:
+  qvr-kit/scratch/fb1127n/torchnail_pair.png. Checklist scene: torchnail.
+- **Open**: only the left-hand torch with a right-hand gun is tested (the pose's code is the same for either side); VR is
+  unchanged (the player holds the torch where he likes).
 ## tgpages: toolgun Monsters order and a 5x3 panel (agent/tgpages)
 
 His words (words_1201a items 3, 4): "Can you move the vanilla (non-armed humanoid) versions of the grunt, enforcer, knight, and death knight, from the toolgun's first page to a new final page? Same for the MG3 infected versions too ... Make 'armed humanoid' the first toolgun option in the monsters tab." and "Make the toolgun panel canvas bigger, so that we have a 5x3 layout of tiles instead of 2x4."
