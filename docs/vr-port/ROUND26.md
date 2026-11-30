@@ -10976,6 +10976,39 @@ automation and effort, tool updates, pitfalls).
 - Not done: vr_box3d_internal.hpp, vr_hands.hpp / vr_tunables.hpp, imgui_internal.h, q_defs.h; windows.h's 42 Win32
   files (moving their calls behind wrappers changes code). Next steps ranked in BUILD_SPEED.md.
 
+## questopt5-6: navigation's mover refresh and agpose's key lookups made cheaper; the AD pickups' thinks explained (branch agent/questopt5-6, 2026-11-30)
+
+- **Mover refresh** (vr_nav.cpp `refreshMovers`, every vr_nav_movers s, inside a steer): 1.24 ms a run on the PC in
+  ad_sepulcher all woken (one every ~18 frames: a spike), of which the 303 movers' polygon queries x 3 classes 0.70, the
+  boarding polygons 0.13. Now each mover's blocked polygons are kept (NavClass `moverHits`/`moverRefs`) while its box,
+  the class's polygons (`tilesGen`, bumped with every new mesh and rebuilt tile) and vr_nav_climb stay the same; the
+  boarding polygons are found again only with `tilesGen`. 0.61 ms a run (981 queried, 21,744 kept in 432 frames).
+  `vr_nav_sharestats` now prints the refreshes, their time and the movers' polygons found/kept. `sv_perf_off 512`: none kept.
+- **agpose's keys** (vr_agpose.cpp `shippedRow`): every key lookup walked the 466-row shipped table (~41 KB; a code with
+  no row walked it all, then its rifle row's walk). Now a sorted index of each code's first row (made at the first
+  lookup), a binary search. agpose 0.181 -> 0.153 ms a frame (PC, 23.6 calls). `sv_perf_off 1024`: the walk.
+  Inside agpose (PC, us a call, ~7.7): entry checks 0.49 (the pole weapon's slot by model name), agkQuery 0.39, hand
+  vertex 0.39, gun frame 0.30, agkKeys 1.77, the class's arms 1.06, the shield 0.15, the tail (stretch, IK, posesend) 2.92.
+  Not done: `parse()`/`parseStretch()` strcmp the whole vr_agrunt_poses / stretch string at every lookup (cheap when
+  empty, as in the tests; long if a player's config has many keys: a change counter would do).
+- **navsteer** (PC, ms a frame, 6.5 steers): tickWorld 0.08-0.10 (the mover refresh above, averaged), slideYaw's hull
+  trace 0.07-0.09 (~10 us a steer), the repath 0.055 (searches 0.045: navshare already shares 352 of 583, the backoff
+  holds the rest; 214 of 231 full ones partial, 54 us each), the start polygon 0.015. A failure cache per monster and
+  foe bucket would save at most the ~0.03 ms of full partial searches left: not done. navsteer 0.233 -> 0.192 ms.
+- **The AD pickups' 0.02 s thinks** (items.cpp `forcegrabbable_item_think`, every force-grabbable pickup: 216 calls a
+  frame in ad_sepulcher): the spin (`angles_y = anglemod(100 * time)` while floating, not rigid), the weapon sparkle
+  (particle2 every 0.25 s), the return to its spot (vr_forcegrabbable_return), the carry grace, and propthink (water,
+  the drop particles' random() draw on the ground, settling). A 0.02 s think runs at every 72 Hz frame (due within the
+  next frame), so its sendinterval is sent each time. All of it upper bound (thinks stopped, PC): QuakeC -0.12 ms,
+  send -0.02, client read -0.05. Not event-driven: the spin's angle is a function of each think's time and is sent;
+  any change shows in the angles sent and the state hash. Not changed.
+- **Same results**: vr_nav_hash (mesh flags and every agent's path) and vr_bench_statehash identical at three points
+  with sv_perf_off 0 / 512 / 1536 (ad_sepulcher all woken, hip1m1 fight). Tests: arenapath (vr_arena_test 36) 16/0,
+  teleporters pass, posepromote, agrunt 1/12/83 pass, mp beastmp 19/0, ropes 9/0, rules 16/0, lagcomp 17/0, coopbots 13/0.
+- **Headset** (QUEST_OPTIMISATIONS.md "Mover refresh and pose keys"): within noise. Busy -0.61, +1.56, +0.90 ms
+  (on minus off) in the three ad_sepulcher launches, server +0.47, +1.05, +0.07; hip1m1 -0.08. Kept: exact, less PC work,
+  a 1.2 -> 0.6 ms PC refresh spike. Beta6 put back (`install -r`), his 461 saves/configs md5-equal (8 autosaves
+  restored); the 5 new files moved to /data/local/tmp/q5_parked6/. No prox_close, no setting changed.
 ## Include untangling, phase 9: vr_tunables.hpp by area, game_rt.h without q_stdinc.h, the game files compile alone (branch agent/includes-9, 2026-11-30)
 
 - No behaviour change (include lines, header splits, a generated header set, unused constants removed; obj_compare).
