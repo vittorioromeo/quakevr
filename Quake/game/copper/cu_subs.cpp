@@ -56,7 +56,7 @@ void cu_SUB_Remove ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_SUB_Remove, 2);
 	// void() cu_SUB_Remove = { remove(self); }
-	I(OFS_PARM0) = G->self;
+	I(OFS_PARM0) = G->self.ofs ();
 	QCPP_BUILTIN(783697, 1, 14); // remove
 }
 
@@ -113,7 +113,7 @@ void cu_RemoveTarget (int cu_victim)
 	else if (E(cu_victim)->cu_trigger_field != G->world)
 	{
 		// remove(cu_victim.cu_trigger_field);
-		QBUILTIN(qb::remove, QF(E(cu_victim)->cu_trigger_field));
+		QBUILTIN(qb::remove, E(cu_victim)->cu_trigger_field.bits ());
 	}
 	// sound(cu_victim, cu_CHAN_VOICE, "misc/null.wav", 1, 1);
 	qc::sound(cu_victim, G->VR_ATT_DAGGER_, QSTR(54326, "misc/null.wav"), 1.0f, 1.0f);
@@ -129,13 +129,13 @@ void cu_SUB_CallAsSelf (int cu_fun, int cu_newself)
 	const FnFrame frame (fnum::cu_SUB_CallAsSelf, 3);
 	int cu_oself;
 	// cu_oself = self;
-	cu_oself = G->self;
+	cu_oself = G->self.ofs ();
 	// self = cu_newself;
-	G->self = cu_newself;
+	G->self = Ent (cu_newself);
 	// cu_fun();
 	QCALLD(cu_fun);
 	// self = cu_oself;
-	G->self = cu_oself;
+	G->self = Ent (cu_oself);
 	// }
 }
 
@@ -229,7 +229,7 @@ float cu_SUB_ShouldSpawn ()
 			// cu_t.impulse = self.impulse;
 			Ent (cu_t).set (&qfields::impulse, self->impulse);
 			// cu_t.classname = "tg_imp";
-			Ent (cu_t).set (&qfields::classname, QSTR(75658, "tg_imp"));
+			Ent (cu_t).set (&qfields::classname, game::Str (QSTR(75658, "tg_imp")));
 			// self.impulse = 0;
 			self.set (&qfields::impulse, 0.0f);
 			// return cu_TRUE;
@@ -237,7 +237,7 @@ float cu_SUB_ShouldSpawn ()
 		}
 		// else cu_dprint5("\bwarning:\b ", self.classname," with impulse ", ftos(self.impulse), "not in the triggerable range (20-39)\n");
 		QBUILTIN(qb::ftos, self->impulse);
-		qc::cu_dprint5(QSTR(75659, "........ "), QI(QF(self->classname)), QSTR(75660, " with impulse "), QI(F(OFS_RETURN)), QSTR(75661, "not in the triggerable range (20-39)\n"));
+		qc::cu_dprint5(QSTR(75659, "........ "), QI(self->classname.bits ()), QSTR(75660, " with impulse "), QI(F(OFS_RETURN)), QSTR(75661, "not in the triggerable range (20-39)\n"));
 	}
 	// return cu_TRUE;
 	return G->TRUE_;

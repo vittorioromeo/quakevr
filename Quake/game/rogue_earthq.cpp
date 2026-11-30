@@ -64,7 +64,7 @@ void earthquake_rumble ()
 	}
 	// sound(self, CHAN_VOICE, VR_SoundOr("equake/rumble.wav", "misc/quake.wav", "sound/equake/rumble.wav"), 1, ATTN_NONE);
 	I(OFS_RETURN) = qc::VR_SoundOr(QSTR(62363, "equake/rumble.wav"), QSTR(55496, "misc/quake.wav"), QSTR(62364, "sound/equake/rumble.wav"));
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QI(F(OFS_RETURN)), 1.0f, G->cVR_OffHand);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(F(OFS_RETURN)), 1.0f, G->cVR_OffHand);
 	// self.think = earthquake_rumble;
 	self.set (&qfields::think, G->earthquake_rumble);
 	// self.nextthink = time + 1;
@@ -189,7 +189,7 @@ void earthquake_touch ()
 		{
 			// sound(self, CHAN_VOICE, VR_SoundOr("equake/rumble.wav", "misc/quake.wav", "sound/equake/rumble.wav"), 1, ATTN_NORM);
 			I(OFS_RETURN) = qc::VR_SoundOr(QSTR(62363, "equake/rumble.wav"), QSTR(55496, "misc/quake.wav"), QSTR(62364, "sound/equake/rumble.wav"));
-			qc::sound(G->self, G->VR_ATT_DAGGER_, QI(F(OFS_RETURN)), 1.0f, G->TRUE_);
+			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(F(OFS_RETURN)), 1.0f, G->TRUE_);
 			// self.attack_finished = time + 1;
 			self.set (&qfields::attack_finished, G->time + 1.0f);
 		}
@@ -297,7 +297,7 @@ void kill_earthquake ()
 	// eq = find(world, classname, "earthquake");
 	eq = QBUILTINI(qb::find, G->world, fld::classname, QSTR(62265, "earthquake"));
 	// if(eq != world)
-	if (eq != G->world)
+	if (eq != G->world.ofs ())
 	{
 		// earthquake_active = 0;
 		G->earthquake_active = 0.0f;

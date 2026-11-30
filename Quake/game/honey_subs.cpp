@@ -48,7 +48,7 @@ void SUB_CalcMove_time (glm::vec3 tdest, float traveltime, int func)
 		QBUILTIN(qb::objerror, QSTR(62968, "No time is defined!"));
 	}
 	// self.think1 = func;
-	self.set (&qfields::think1, func);
+	self.set (&qfields::think1, game::Fn (func));
 	// self.finaldest = tdest;
 	self.set (&qfields::finaldest, tdest);
 	// self.think = SUB_CalcMoveDone;
@@ -80,13 +80,13 @@ void SUB_Activate (int e)
 	const FnFrame frame (fnum::SUB_Activate, 3);
 	int t0;
 	// tmp = self;
-	t0 = G->self;
+	t0 = G->self.ofs ();
 	// self = e;
-	G->self = e;
+	G->self = Ent (e);
 	// SUB_UseTargets();
 	qc::SUB_UseTargets();
 	// self = tmp;
-	G->self = t0;
+	G->self = Ent (t0);
 	// }
 }
 
@@ -97,11 +97,11 @@ void DelayCenterprint_think ()
 	const FnFrame frame (fnum::DelayCenterprint_think, 3);
 	const Ent self = game::self ();
 	// centerprint(self.enemy, self.message);
-	F(OFS_PARM0) = QF(self->enemy);
-	F(OFS_PARM1) = QF(self->message);
+	F(OFS_PARM0) = self->enemy.bits ();
+	F(OFS_PARM1) = self->message.bits ();
 	QCPP_CALL(399197, 2, qct::centerprint);
 	// sound(self.enemy, CHAN_VOICE, "misc/talk.wav", 1, ATTN_NORM);
-	F(OFS_PARM0) = QF(self->enemy);
+	F(OFS_PARM0) = self->enemy.bits ();
 	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
 	I(OFS_PARM2) = QSTR(54050, "misc/talk.wav");
 	F(OFS_PARM3) = 1.0f;

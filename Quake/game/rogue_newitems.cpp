@@ -61,7 +61,7 @@ void newitems_touch ()
 	if (QCPP_SEQ(self->classname, QSTR(62437, "item_sphere")))
 	{
 		// if(VR_ItemUtil_EntHasItem(other, IID_V_SPHERE))
-		t0 = QI(qc::VR_ItemUtil_EntHasItem(G->other, G->IID_V_SPHERE_) != 0.0f);
+		t0 = QI(qc::VR_ItemUtil_EntHasItem(G->other.ofs (), G->IID_V_SPHERE_) != 0.0f);
 		if (t0)
 		{
 			// return;
@@ -71,11 +71,11 @@ void newitems_touch ()
 	}
 	G->item_taken = G->TRUE_;
 	// sprint(other, "You got the ");
-	qc::sprint(G->other, QSTR(53930, "You got the "));
+	qc::sprint(G->other.ofs (), QSTR(53930, "You got the "));
 	// sprint(other, self.netname);
-	qc::sprint(G->other, QI(QF(self->netname)));
+	qc::sprint(G->other.ofs (), QI(self->netname.bits ()));
 	// sprint(other,"\n");
-	qc::sprint(G->other, QSTR(53510, "\n"));
+	qc::sprint(G->other.ofs (), QSTR(53510, "\n"));
 	// if(deathmatch)
 	if (G->deathmatch != 0.0f)
 	{
@@ -109,16 +109,16 @@ void newitems_touch ()
 			// sound(other, CHAN_VOICE, self.noise, 1, ATTN_NORM);
 		}
 	}
-	qc::sound(G->other, G->VR_ATT_DAGGER_, QI(QF(self->noise)), 1.0f, G->TRUE_);
+	qc::sound(G->other.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), 1.0f, G->TRUE_);
 	// stuffcmd(other, "bf\n");
-	qc::stuffcmd(G->other, QSTR(53897, "bf\n"));
+	qc::stuffcmd(G->other.ofs (), QSTR(53897, "bf\n"));
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// if(self.classname != "item_sphere")
 	if (QI(QCPP_SNE(self->classname, QSTR(62437, "item_sphere"))))
 	{
 		// VR_ItemUtil_EntAddItem(other, self.vr_itemId);
-		qc::VR_ItemUtil_EntAddItem(G->other, self->vr_itemId);
+		qc::VR_ItemUtil_EntAddItem(G->other.ofs (), self->vr_itemId);
 	}
 	// self.model = string_null;
 	self.set (&qfields::model, G->string_null);
@@ -148,7 +148,7 @@ void newitems_touch ()
 	if (QCPP_SEQ(self->classname, QSTR(62437, "item_sphere")))
 	{
 		// VR_ItemUtil_EntAddItem(other, IID_V_SPHERE);
-		qc::VR_ItemUtil_EntAddItem(G->other, G->IID_V_SPHERE_);
+		qc::VR_ItemUtil_EntAddItem(G->other.ofs (), G->IID_V_SPHERE_);
 		// sphere_spawn();
 		qc::sphere_spawn();
 	}
@@ -189,11 +189,11 @@ void item_powerup_shield ()
 	// precache_sound("shield/fadeout.wav");
 	QBUILTIN(qb::precache_sound, QSTR(56585, "shield/fadeout.wav"));
 	// self.noise = "shield/pickup.wav";
-	self.set (&qfields::noise, QSTR(62440, "shield/pickup.wav"));
+	self.set (&qfields::noise, game::Str (QSTR(62440, "shield/pickup.wav")));
 	// setmodel(self, "progs/shield.mdl");
 	QBUILTIN(qb::setmodel, G->self, QSTR(53439, "progs/shield.mdl"));
 	// self.netname = "Power Shield";
-	self.set (&qfields::netname, QSTR(62438, "Power Shield"));
+	self.set (&qfields::netname, game::Str (QSTR(62438, "Power Shield")));
 	// self.vr_itemId = IID_SHIELD;
 	self.set (&qfields::vr_itemId, G->IID_SHIELD_);
 	// setsize(self, '-16 -16 -24', '16 16 32');
@@ -230,11 +230,11 @@ void item_powerup_belt ()
 	// precache_sound("belt/fadeout.wav");
 	QBUILTIN(qb::precache_sound, QSTR(56588, "belt/fadeout.wav"));
 	// self.noise = "belt/pickup.wav";
-	self.set (&qfields::noise, QSTR(62441, "belt/pickup.wav"));
+	self.set (&qfields::noise, game::Str (QSTR(62441, "belt/pickup.wav")));
 	// setmodel(self, "progs/beltup.mdl");
 	QBUILTIN(qb::setmodel, G->self, QSTR(53444, "progs/beltup.mdl"));
 	// self.netname = "Anti-Grav Belt";
-	self.set (&qfields::netname, QSTR(62439, "Anti-Grav Belt"));
+	self.set (&qfields::netname, game::Str (QSTR(62439, "Anti-Grav Belt")));
 	// self.vr_itemId = IID_ANTIGRAV;
 	self.set (&qfields::vr_itemId, G->IID_ANTIGRAV_);
 	// setsize(self, '-16 -16 -24', '16 16 32');

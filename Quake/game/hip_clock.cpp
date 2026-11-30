@@ -35,7 +35,7 @@ void clockSetPos (Ent self)
 	const float ang = 360.0f * pos;
 	if (!self.str (&qfields::event).empty () && self->ltime > ang)
 	{
-		const int target = self->target; // (SUB_UseTargets fires self.target: the event for a moment)
+		const game::Str target = self->target; // (SUB_UseTargets fires self.target: the event for a moment)
 		self.set (&qfields::target, self->event);
 		qc::SUB_UseTargets ();
 		self.set (&qfields::target, target);

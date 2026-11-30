@@ -114,7 +114,7 @@ void cu_worldspawn ()
 	// cu_fog_fixKeys(); // -1 -> 0 switch, if world has fog values
 	qc::cu_fog_fixKeys();
 	// cu_keyType = "Key"; // default if there are no keys placed in the map
-	G->cu_keyType = QSTR(75757, "Key");
+	G->cu_keyType = game::Str (QSTR(75757, "Key"));
 	// if (cvar("pr_checkextension"))
 	t0 = QBUILTINF(qb::cvar, QSTR(67897, "pr_checkextension")) != 0.0f;
 	if (QI(t0))
@@ -299,11 +299,11 @@ void cu_InitBodyQueue ()
 	// cu_bq = spawn();
 	cu_bq = QBUILTINI(qb::spawn);
 	// cu_bq.classname = "bodyqueue";
-	Ent (cu_bq).set (&qfields::classname, QSTR(75871, "bodyqueue"));
+	Ent (cu_bq).set (&qfields::classname, game::Str (QSTR(75871, "bodyqueue")));
 	// cu_bq.owner = cu_bq;
-	Ent (cu_bq).set (&qfields::owner, cu_bq);
+	Ent (cu_bq).set (&qfields::owner, Ent (cu_bq));
 	// cu_bodyqueue_head = cu_bq;
-	G->cu_bodyqueue_head = cu_bq;
+	G->cu_bodyqueue_head = Ent (cu_bq);
 	// float cu_i = 0;
 	cu_i = 0.0f;
 	// while (cu_i < 5)
@@ -314,11 +314,11 @@ void cu_InitBodyQueue ()
 		// cu_bq = spawn();
 		cu_bq = QBUILTINI(qb::spawn);
 		// cu_bq.classname = "bodyqueue";
-		Ent (cu_bq).set (&qfields::classname, QSTR(75871, "bodyqueue"));
+		Ent (cu_bq).set (&qfields::classname, game::Str (QSTR(75871, "bodyqueue")));
 		// cu_bq.owner = cu_bodyqueue_head.owner;
 		Ent (cu_bq).set (&qfields::owner, E(G->cu_bodyqueue_head)->owner);
 		// cu_bodyqueue_head.owner = cu_bq;
-		Ent (G->cu_bodyqueue_head).set (&qfields::owner, cu_bq);
+		Ent (G->cu_bodyqueue_head).set (&qfields::owner, Ent (cu_bq));
 		// cu_i++;
 		cu_i = cu_i + 1.0f;
 	}

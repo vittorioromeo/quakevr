@@ -60,7 +60,7 @@ void knight_start ()
 		// n.angles = self.angles;
 		Ent (n).set (&qfields::angles, E(G->self)->angles);
 		// n.classname = "monster_knight";
-		Ent (n).set (&qfields::classname, QSTR(53524, "monster_knight"));
+		Ent (n).set (&qfields::classname, game::Str (QSTR(53524, "monster_knight")));
 		// n.spawnflags = self.spawnflags;
 		Ent (n).set (&qfields::spawnflags, E(G->self)->spawnflags);
 		// n.target = self.target;
@@ -98,7 +98,7 @@ void knight_start ()
 	}
 	else
 	{
-		n = G->self;
+		n = G->self.ofs ();
 		// n.solid = SOLID_SLIDEBOX;
 	}
 	Ent (n).set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
@@ -109,7 +109,7 @@ void knight_start ()
 	// setsize(n, '-16 -16 -24', '16 16 40');
 	QBUILTIN(qb::setsize, n, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 40.0f));
 	// self = n;
-	G->self = n;
+	G->self = Ent (n);
 	// teleport_glitter();
 	qc::teleport_glitter();
 	// walkmonster_start();

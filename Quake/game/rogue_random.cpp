@@ -55,34 +55,34 @@ void random_pick_type ()
 	// void() pickup = randItem < 0.4 ? newitems_touch : powerup_touch;
 	if (randItem < 0.400000006f)
 	{
-		ternary = G->newitems_touch;
+		ternary = G->newitems_touch.num ();
 	}
 	else
 	{
-		ternary = G->powerup_touch;
+		ternary = G->powerup_touch.num ();
 	}
 	pickup = ternary;
 	// if(self.handtouch == itemTouch)
 	if (self->handtouch == G->itemTouch)
 	{
 		// self.th_die = pickup;
-		self.set (&qfields::th_die, pickup);
+		self.set (&qfields::th_die, game::Fn (pickup));
 		// else
 		// self.handtouch = pickup;
 	}
 	else
 	{
-		self.set (&qfields::handtouch, pickup);
+		self.set (&qfields::handtouch, game::Fn (pickup));
 		// if(randItem < 0.2)
 	}
 	if (randItem < 0.200000003f)
 	{
 		// self.noise = "shield/pickup.wav";
-		self.set (&qfields::noise, QSTR(62440, "shield/pickup.wav"));
+		self.set (&qfields::noise, game::Str (QSTR(62440, "shield/pickup.wav")));
 		// setmodel(self, "progs/shield.mdl");
 		QBUILTIN(qb::setmodel, G->self, QSTR(53439, "progs/shield.mdl"));
 		// self.netname = "Power Shield";
-		self.set (&qfields::netname, QSTR(62438, "Power Shield"));
+		self.set (&qfields::netname, game::Str (QSTR(62438, "Power Shield")));
 		// self.vr_itemId = IID_SHIELD;
 		self.set (&qfields::vr_itemId, G->IID_SHIELD_);
 		// };
@@ -92,11 +92,11 @@ void random_pick_type ()
 	if (randItem < 0.400000006f)
 	{
 		// self.noise = "belt/pickup.wav";
-		self.set (&qfields::noise, QSTR(62441, "belt/pickup.wav"));
+		self.set (&qfields::noise, game::Str (QSTR(62441, "belt/pickup.wav")));
 		// setmodel(self, "progs/beltup.mdl");
 		QBUILTIN(qb::setmodel, G->self, QSTR(53444, "progs/beltup.mdl"));
 		// self.netname = "Anti-Grav Belt";
-		self.set (&qfields::netname, QSTR(62439, "Anti-Grav Belt"));
+		self.set (&qfields::netname, game::Str (QSTR(62439, "Anti-Grav Belt")));
 		// self.vr_itemId = IID_ANTIGRAV;
 		self.set (&qfields::vr_itemId, G->IID_ANTIGRAV_);
 		// };
@@ -106,13 +106,13 @@ void random_pick_type ()
 	if (randItem < 0.600000024f)
 	{
 		// self.noise = "items/protect.wav";
-		self.set (&qfields::noise, QSTR(54003, "items/protect.wav"));
+		self.set (&qfields::noise, game::Str (QSTR(54003, "items/protect.wav")));
 		// setmodel(self, "progs/invulner.mdl");
 		QBUILTIN(qb::setmodel, G->self, QSTR(54002, "progs/invulner.mdl"));
 		// self.classname = "item_artifact_invulnerability";
-		self.set (&qfields::classname, QSTR(53997, "item_artifact_invulnerability"));
+		self.set (&qfields::classname, game::Str (QSTR(53997, "item_artifact_invulnerability")));
 		// self.netname = "Pentagram of Protection";
-		self.set (&qfields::netname, QSTR(54005, "Pentagram of Protection"));
+		self.set (&qfields::netname, game::Str (QSTR(54005, "Pentagram of Protection")));
 		// self.vr_itemId = IID_INVULNERABILITY;
 		self.set (&qfields::vr_itemId, G->FL_CLIENT_);
 		// };
@@ -122,26 +122,26 @@ void random_pick_type ()
 	if (randItem < 0.800000012f)
 	{
 		// self.noise = "items/inv1.wav";
-		self.set (&qfields::noise, QSTR(54011, "items/inv1.wav"));
+		self.set (&qfields::noise, game::Str (QSTR(54011, "items/inv1.wav")));
 		// setmodel(self, "progs/invisibl.mdl");
 		QBUILTIN(qb::setmodel, G->self, QSTR(54010, "progs/invisibl.mdl"));
 		// self.classname = "item_artifact_invisibility";
-		self.set (&qfields::classname, QSTR(53998, "item_artifact_invisibility"));
+		self.set (&qfields::classname, game::Str (QSTR(53998, "item_artifact_invisibility")));
 		// self.netname = "Ring of Shadows";
-		self.set (&qfields::netname, QSTR(54014, "Ring of Shadows"));
+		self.set (&qfields::netname, game::Str (QSTR(54014, "Ring of Shadows")));
 		// self.vr_itemId = IID_INVISIBILITY;
 		self.set (&qfields::vr_itemId, G->AID_PLASMA_);
 		// };
 		return;
 	}
 	// self.noise = "items/damage.wav";
-	self.set (&qfields::noise, QSTR(54016, "items/damage.wav"));
+	self.set (&qfields::noise, game::Str (QSTR(54016, "items/damage.wav")));
 	// setmodel(self, "progs/quaddama.mdl");
 	QBUILTIN(qb::setmodel, G->self, QSTR(54015, "progs/quaddama.mdl"));
 	// self.classname = "item_artifact_super_damage";
-	self.set (&qfields::classname, QSTR(54001, "item_artifact_super_damage"));
+	self.set (&qfields::classname, game::Str (QSTR(54001, "item_artifact_super_damage")));
 	// self.netname = "Quad Damage";
-	self.set (&qfields::netname, QSTR(54018, "Quad Damage"));
+	self.set (&qfields::netname, game::Str (QSTR(54018, "Quad Damage")));
 	// self.vr_itemId = IID_QUAD;
 	self.set (&qfields::vr_itemId, G->MOVETYPE_BOUNCE_);
 	// };

@@ -216,7 +216,7 @@ void cu_light_use ()
 		if (QI(QCPP_SNE(self->message, G->cu_string_null)))
 		{
 			// lightstyle(self.style, self.message);
-			QBUILTIN(qb::lightstyle, self->style, QF(self->message));
+			QBUILTIN(qb::lightstyle, self->style, self->message.bits ());
 			// else
 			// lightstyle(self.style, cu_GetLightStyle(self.cu_oldstyle));
 		}
@@ -415,7 +415,7 @@ void cu_light_message ()
 		if (self->cu_oldstyle > 11.0f)
 		{
 			// lightstyle(self.cu_oldstyle, self.message);
-			QBUILTIN(qb::lightstyle, self->cu_oldstyle, QF(self->message));
+			QBUILTIN(qb::lightstyle, self->cu_oldstyle, self->message.bits ());
 			// }
 			return;
 		}
@@ -423,13 +423,13 @@ void cu_light_message ()
 		if (self->style > 11.0f)
 		{
 			// lightstyle(self.style, self.message);
-			QBUILTIN(qb::lightstyle, self->style, QF(self->message));
+			QBUILTIN(qb::lightstyle, self->style, self->message.bits ());
 			// }
 			return;
 		}
 		// cu_dprint5("\bwarning:\b light at ", vtos(self.origin), " with message ", self.message, " but no style # set\n");
 		QBUILTIN(qb::vtos, self->origin);
-		qc::cu_dprint5(QSTR(75990, "........ light at "), QI(F(OFS_RETURN)), QSTR(75991, " with message "), QI(QF(self->message)), QSTR(75992, " but no style # set\n"));
+		qc::cu_dprint5(QSTR(75990, "........ light at "), QI(F(OFS_RETURN)), QSTR(75991, " with message "), QI(self->message.bits ()), QSTR(75992, " but no style # set\n"));
 	}
 	// }
 }
@@ -709,11 +709,11 @@ void cu_light_globe ()
 	I(OFS_PARM0) = QSTR(56718, "progs/s_light.spr");
 	QCPP_BUILTIN(807851, 1, 19); // precache_model
 	// setmodel (self, "progs/s_light.spr");
-	I(OFS_PARM0) = G->self;
+	I(OFS_PARM0) = G->self.ofs ();
 	I(OFS_PARM1) = QSTR(56718, "progs/s_light.spr");
 	QCPP_BUILTIN(807854, 2, 4); // setmodel
 	// makestatic (self);
-	I(OFS_PARM0) = G->self;
+	I(OFS_PARM0) = G->self.ofs ();
 	QCPP_BUILTIN(807856, 1, 47); // makestatic
 	// }
 }
@@ -786,13 +786,13 @@ void cu_light_torch_small_walltorch ()
 	I(OFS_PARM0) = QSTR(56719, "progs/flame.mdl");
 	QCPP_BUILTIN(807872, 1, 19); // precache_model
 	// setmodel (self, "progs/flame.mdl");
-	I(OFS_PARM0) = G->self;
+	I(OFS_PARM0) = G->self.ofs ();
 	I(OFS_PARM1) = QSTR(56719, "progs/flame.mdl");
 	QCPP_BUILTIN(807875, 2, 4); // setmodel
 	// cu_FireAmbient ();
 	QCPP_CALL(807876, 0, qct::cu_FireAmbient);
 	// makestatic (self);
-	I(OFS_PARM0) = G->self;
+	I(OFS_PARM0) = G->self.ofs ();
 	QCPP_BUILTIN(807878, 1, 47); // makestatic
 	// }
 }
@@ -907,13 +907,13 @@ void cu_light_flame_small_yellow ()
 	I(OFS_PARM0) = QSTR(55323, "progs/flame2.mdl");
 	QCPP_BUILTIN(807892, 1, 19); // precache_model
 	// setmodel (self, "progs/flame2.mdl");
-	I(OFS_PARM0) = G->self;
+	I(OFS_PARM0) = G->self.ofs ();
 	I(OFS_PARM1) = QSTR(55323, "progs/flame2.mdl");
 	QCPP_BUILTIN(807895, 2, 4); // setmodel
 	// cu_FireAmbient ();
 	QCPP_CALL(807896, 0, qct::cu_FireAmbient);
 	// makestatic (self);
-	I(OFS_PARM0) = G->self;
+	I(OFS_PARM0) = G->self.ofs ();
 	QCPP_BUILTIN(807898, 1, 47); // makestatic
 	// }
 }
@@ -966,9 +966,9 @@ float cu_light_candle_check_bob ()
 	F(OFS_RETURN) = qbi::random();
 	self.set (&qfields::delay, F(OFS_RETURN));
 	// self.noise = ("misc/null.wav");
-	self.set (&qfields::noise, QSTR(54326, "misc/null.wav"));
+	self.set (&qfields::noise, game::Str (QSTR(54326, "misc/null.wav")));
 	// self.noise1 = ("misc/null.wav");
-	self.set (&qfields::noise1, QSTR(54326, "misc/null.wav"));
+	self.set (&qfields::noise1, game::Str (QSTR(54326, "misc/null.wav")));
 	// if (!self.distance)
 	if (!QI(self->distance))
 	{
@@ -1030,16 +1030,16 @@ void cu_light_candle_group_off ()
 	const FnFrame frame (fnum::cu_light_candle_group_off, 1);
 	int cu_c;
 	// cu_c = self;
-	cu_c = G->self;
+	cu_c = G->self.ofs ();
 	// cu_c.frame = cu_not(cu_c.frame, 1);
 s808010:
 	frame.loop (3);
 	F(OFS_RETURN) = qc::cu_not(E(cu_c)->frame, 1.0f);
 	Ent (cu_c).set (&qfields::frame, F(OFS_RETURN));
 	// cu_c = cu_c.cu_buddy;
-	cu_c = E(cu_c)->cu_buddy;
+	cu_c = E(cu_c)->cu_buddy.ofs ();
 	// } while (cu_c != self && cu_c != world);
-	if ((cu_c != G->self) && (cu_c != G->world)) goto s808010;
+	if ((cu_c != G->self.ofs ()) && (cu_c != G->world.ofs ())) goto s808010;
 	// }
 }
 
@@ -1050,15 +1050,15 @@ void cu_light_candle_group_on ()
 	const FnFrame frame (fnum::cu_light_candle_group_on, 1);
 	int cu_c;
 	// cu_c = self;
-	cu_c = G->self;
+	cu_c = G->self.ofs ();
 	// cu_c.frame |= 1;
 s808022:
 	frame.loop (9);
 	Ent (cu_c).set (&qfields::frame, (float)((int)E(cu_c)->frame | (int)1.0f));
 	// cu_c = cu_c.cu_buddy;
-	cu_c = E(cu_c)->cu_buddy;
+	cu_c = E(cu_c)->cu_buddy.ofs ();
 	// } while (cu_c != self && cu_c != world);
-	if ((cu_c != G->self) && (cu_c != G->world)) goto s808022;
+	if ((cu_c != G->self.ofs ()) && (cu_c != G->world.ofs ())) goto s808022;
 	// }
 }
 
@@ -1094,10 +1094,10 @@ void cu_light_candle_group ()
 	if (!self->cu_buddy)
 	{
 		// string cu_oh = self.targetname;
-		cu_oh = self->targetname;
+		cu_oh = self->targetname.id ();
 		// cu_clast = cu_c = self;
-		cu_c = G->self;
-		cu_clast = G->self;
+		cu_c = G->self.ofs ();
+		cu_clast = G->self.ofs ();
 		// cu_c = find(cu_c, targetname, cu_oh);
 s808046:
 		frame.loop (4);
@@ -1106,16 +1106,16 @@ s808046:
 		if (QCPP_SEQ(E(cu_c)->classname, QSTR(75993, "light_candle")))
 		{
 			// cu_clast.cu_buddy = cu_c;
-			Ent (cu_clast).set (&qfields::cu_buddy, cu_c);
+			Ent (cu_clast).set (&qfields::cu_buddy, Ent (cu_c));
 			// cu_c.targetname = cu_string_null;
 			Ent (cu_c).set (&qfields::targetname, G->cu_string_null);
 			// cu_clast = cu_c;
 			cu_clast = cu_c;
 		}
 		// } while (cu_c != world);
-		if (cu_c != G->world) goto s808046;
+		if (cu_c != G->world.ofs ()) goto s808046;
 		// self.targetname = cu_oh;
-		self.set (&qfields::targetname, cu_oh);
+		self.set (&qfields::targetname, game::Str (cu_oh));
 		// self.use = cu_light_candle_use;
 		self.set (&qfields::use, G->cu_light_candle_use);
 	}
@@ -1182,23 +1182,23 @@ void cu_light_candle ()
 	{
 	case 1:
 		// self.model = "progs/candle1.mdl";
-		self.set (&qfields::model, QSTR(75994, "progs/candle1.mdl"));
+		self.set (&qfields::model, game::Str (QSTR(75994, "progs/candle1.mdl")));
 		// else if (self.height == 2)
 		break;
 	case 2:
 		// self.model = "progs/candle2.mdl";
-		self.set (&qfields::model, QSTR(75995, "progs/candle2.mdl"));
+		self.set (&qfields::model, game::Str (QSTR(75995, "progs/candle2.mdl")));
 		// else if (self.height == 3)
 		break;
 	case 3:
 		// self.model = "progs/candle3.mdl";
-		self.set (&qfields::model, QSTR(75996, "progs/candle3.mdl"));
+		self.set (&qfields::model, game::Str (QSTR(75996, "progs/candle3.mdl")));
 		break;
 	}
 	// precache_model2(self.model);
-	QBUILTIN(qb::precache_model2, QF(self->model));
+	QBUILTIN(qb::precache_model2, self->model.bits ());
 	// setmodel(self,self.model);
-	QBUILTIN(qb::setmodel, G->self, QF(self->model));
+	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
 	// if (self.cu_width == 1)
 	switch (qcpp_case(self->cu_width))
 	{
@@ -1263,12 +1263,12 @@ int cu_target_lightstyle_next ()
 	// if (self.owner) cu_tls = self.owner;
 	if (self->owner)
 	{
-		cu_tls = self->owner;
+		cu_tls = self->owner.ofs ();
 		// else cu_tls = self;
 	}
 	else
 	{
-		cu_tls = G->self;
+		cu_tls = G->self.ofs ();
 		// if (cu_tls.state == 0)
 	}
 	if (E(cu_tls)->state == 0.0f)
@@ -1286,7 +1286,7 @@ int cu_target_lightstyle_next ()
 			Ent (cu_tls).set (&qfields::state, E(cu_tls)->state + 1.0f);
 			// return cu_tls.message;
 		}
-		return E(cu_tls)->message;
+		return E(cu_tls)->message.id ();
 	}
 	// else if (cu_tls.state == 1)
 	if (E(cu_tls)->state == 1.0f)
@@ -1304,7 +1304,7 @@ int cu_target_lightstyle_next ()
 			Ent (cu_tls).set (&qfields::state, E(cu_tls)->state + 1.0f);
 			// return cu_tls.noise;
 		}
-		return E(cu_tls)->noise;
+		return E(cu_tls)->noise.id ();
 	}
 	// else if (cu_tls.state == 2)
 	if (E(cu_tls)->state == 2.0f)
@@ -1322,7 +1322,7 @@ int cu_target_lightstyle_next ()
 			Ent (cu_tls).set (&qfields::state, E(cu_tls)->state + 1.0f);
 			// return cu_tls.noise1;
 		}
-		return E(cu_tls)->noise1;
+		return E(cu_tls)->noise1.id ();
 	}
 	// else if (cu_tls.state == 3)
 	if (E(cu_tls)->state == 3.0f)
@@ -1340,7 +1340,7 @@ int cu_target_lightstyle_next ()
 			Ent (cu_tls).set (&qfields::state, E(cu_tls)->state + 1.0f);
 			// return cu_tls.noise2;
 		}
-		return E(cu_tls)->noise2;
+		return E(cu_tls)->noise2.id ();
 	}
 	// else if (cu_tls.state == 4)
 	if (E(cu_tls)->state == 4.0f)
@@ -1358,7 +1358,7 @@ int cu_target_lightstyle_next ()
 			Ent (cu_tls).set (&qfields::state, E(cu_tls)->state + 1.0f);
 			// return cu_tls.noise3;
 		}
-		return E(cu_tls)->noise3;
+		return E(cu_tls)->noise3.id ();
 	}
 	// else if (cu_tls.state == 5)
 	if (E(cu_tls)->state == 5.0f)
@@ -1366,10 +1366,10 @@ int cu_target_lightstyle_next ()
 		// cu_tls.state = 0;
 		Ent (cu_tls).set (&qfields::state, 0.0f);
 		// return cu_tls.noise4;
-		return E(cu_tls)->noise4;
+		return E(cu_tls)->noise4.id ();
 	}
 	// return cu_tls.message;
-	return E(cu_tls)->message;
+	return E(cu_tls)->message.id ();
 }
 
 // copper/cu_lights.qc:898
@@ -1418,7 +1418,7 @@ void cu_target_lightstyle_go ()
 	if (QI(QCPP_SNE(self->target, G->cu_string_null)))
 	{
 		// cu_l = world;
-		cu_l = G->world;
+		cu_l = G->world.ofs ();
 		// while (cu_l.style == 0 && cu_l.cu_switchshadstyle == 0)
 s808316:
 		frame.loop (3);
@@ -1430,11 +1430,11 @@ s808316:
 		if (t0 && t1)
 		{
 			// cu_l = find(cu_l, targetname, self.target);
-			cu_l = QBUILTINI(qb::find, cu_l, fld::targetname, QF(self->target));
+			cu_l = QBUILTINI(qb::find, cu_l, fld::targetname, self->target.bits ());
 			// if (cu_l == world)
-			if (!(cu_l == G->world)) goto s808316;
+			if (!(cu_l == G->world.ofs ())) goto s808316;
 			// cu_dprint3("target_lightstyle couldn't find target ", self.target, "\n");
-			qc::cu_dprint3(QSTR(75997, "target_lightstyle couldn't find target "), QI(QF(self->target)), QSTR(53510, "\n"));
+			qc::cu_dprint3(QSTR(75997, "target_lightstyle couldn't find target "), QI(self->target.bits ()), QSTR(53510, "\n"));
 		}
 		// break;
 		// if (cu_l) cu_lightstyle_switch(cu_l, cu_newstyle);
@@ -1447,7 +1447,7 @@ s808316:
 	if (QI(QCPP_SNE(self->cu_target2, G->cu_string_null)))
 	{
 		// cu_l = world;
-		cu_l = G->world;
+		cu_l = G->world.ofs ();
 		// while (cu_l.style == 0 && cu_l.cu_switchshadstyle == 0)
 s808344:
 		frame.loop (3);
@@ -1459,11 +1459,11 @@ s808344:
 		if (t0 && t1)
 		{
 			// cu_l = find(cu_l, targetname, self.cu_target2);
-			cu_l = QBUILTINI(qb::find, cu_l, fld::targetname, QF(self->cu_target2));
+			cu_l = QBUILTINI(qb::find, cu_l, fld::targetname, self->cu_target2.bits ());
 			// if (cu_l == world)
-			if (!(cu_l == G->world)) goto s808344;
+			if (!(cu_l == G->world.ofs ())) goto s808344;
 			// cu_dprint3("target_lightstyle couldn't find target2 ", self.target, "\n");
-			qc::cu_dprint3(QSTR(75998, "target_lightstyle couldn't find target2 "), QI(QF(self->target)), QSTR(53510, "\n"));
+			qc::cu_dprint3(QSTR(75998, "target_lightstyle couldn't find target2 "), QI(self->target.bits ()), QSTR(53510, "\n"));
 		}
 		// break;
 		// if (cu_l) cu_lightstyle_switch(cu_l, cu_newstyle);
@@ -1476,7 +1476,7 @@ s808344:
 	if (QI(QCPP_SNE(self->cu_target3, G->cu_string_null)))
 	{
 		// cu_l = world;
-		cu_l = G->world;
+		cu_l = G->world.ofs ();
 		// while (cu_l.style == 0 && cu_l.cu_switchshadstyle == 0)
 s808372:
 		frame.loop (3);
@@ -1488,11 +1488,11 @@ s808372:
 		if (t0 && t1)
 		{
 			// cu_l = find(cu_l, targetname, self.cu_target3);
-			cu_l = QBUILTINI(qb::find, cu_l, fld::targetname, QF(self->cu_target3));
+			cu_l = QBUILTINI(qb::find, cu_l, fld::targetname, self->cu_target3.bits ());
 			// if (cu_l == world)
-			if (!(cu_l == G->world)) goto s808372;
+			if (!(cu_l == G->world.ofs ())) goto s808372;
 			// cu_dprint3("target_lightstyle couldn't find target3 ", self.target, "\n");
-			qc::cu_dprint3(QSTR(75999, "target_lightstyle couldn't find target3 "), QI(QF(self->target)), QSTR(53510, "\n"));
+			qc::cu_dprint3(QSTR(75999, "target_lightstyle couldn't find target3 "), QI(self->target.bits ()), QSTR(53510, "\n"));
 		}
 		// break;
 		// if (cu_l) cu_lightstyle_switch(cu_l, cu_newstyle);
@@ -1505,7 +1505,7 @@ s808372:
 	if (QI(QCPP_SNE(self->cu_target4, G->cu_string_null)))
 	{
 		// cu_l = world;
-		cu_l = G->world;
+		cu_l = G->world.ofs ();
 		// while (cu_l.style == 0 && cu_l.cu_switchshadstyle == 0)
 s808400:
 		frame.loop (3);
@@ -1517,11 +1517,11 @@ s808400:
 		if (t0 && t1)
 		{
 			// cu_l = find(cu_l, targetname, self.cu_target4);
-			cu_l = QBUILTINI(qb::find, cu_l, fld::targetname, QF(self->cu_target4));
+			cu_l = QBUILTINI(qb::find, cu_l, fld::targetname, self->cu_target4.bits ());
 			// if (cu_l == world)
-			if (!(cu_l == G->world)) goto s808400;
+			if (!(cu_l == G->world.ofs ())) goto s808400;
 			// cu_dprint3("target_lightstyle couldn't find target4 ", self.target, "\n");
-			qc::cu_dprint3(QSTR(76000, "target_lightstyle couldn't find target4 "), QI(QF(self->target)), QSTR(53510, "\n"));
+			qc::cu_dprint3(QSTR(76000, "target_lightstyle couldn't find target4 "), QI(self->target.bits ()), QSTR(53510, "\n"));
 		}
 		// break;
 		// if (cu_l) cu_lightstyle_switch(cu_l, cu_newstyle);
@@ -1609,7 +1609,7 @@ void cu_target_lightstyle ()
 	if (QCPP_SEQ(self->message, G->cu_string_null))
 	{
 		// self.message = "azam"; // suitably garish accidental default
-		self.set (&qfields::message, QSTR(76001, "azam"));
+		self.set (&qfields::message, game::Str (QSTR(76001, "azam")));
 	}
 	// self.use = cu_target_lightstyle_use;
 	self.set (&qfields::use, G->cu_target_lightstyle_use);

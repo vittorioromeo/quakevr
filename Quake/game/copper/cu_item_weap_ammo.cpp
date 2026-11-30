@@ -126,7 +126,7 @@ void cu_weapon_give (int cu_to)
 	// sprint (cu_to, "You got the ");
 	qc::sprint(cu_to, QSTR(53930, "You got the "));
 	// sprint (cu_to, self.netname);
-	qc::sprint(cu_to, QI(QF(self->netname)));
+	qc::sprint(cu_to, QI(self->netname.bits ()));
 	// sprint (cu_to, "\n");
 	qc::sprint(cu_to, QSTR(53510, "\n"));
 	// sound (cu_to, cu_CHAN_ITEM, "weapons/pkup.wav", 1, cu_ATTN_NORM);
@@ -183,29 +183,29 @@ void cu_weapon_touch ()
 		cu_nsw = G->TRUE_;
 	}
 	// cu_weapon_give(other);
-	qc::cu_weapon_give(G->other);
+	qc::cu_weapon_give(G->other.ofs ());
 	// if (cu_nsw)
 	if (cu_nsw != 0.0f)
 	{
 		// cu_SUB_CallAsSelf(cu_W_ResetWeaponState, other);
-		qc::cu_SUB_CallAsSelf(G->cu_W_ResetWeaponState, G->other);
+		qc::cu_SUB_CallAsSelf(G->cu_W_ResetWeaponState.num (), G->other.ofs ());
 		// else
 		// cu_W_BetterWeapon(other, self.items);
 	}
 	else
 	{
-		qc::cu_W_BetterWeapon(G->other, self->items);
+		qc::cu_W_BetterWeapon(G->other.ofs (), self->items);
 		// if (coop == 1)
 	}
 	if (G->coop == 1.0f)
 	{
 		// entity cu_pl = cu_get_next_client(other);
-		cu_pl = qc::cu_get_next_client(G->other);
+		cu_pl = qc::cu_get_next_client(G->other.ofs ());
 		// while (cu_pl != other)
 		for (;;)
 		{
 			frame.loop (2);
-			if (!(cu_pl != G->other)) break;
+			if (!(cu_pl != G->other.ofs ())) break;
 			// cu_weapon_give(cu_pl);
 			qc::cu_weapon_give(cu_pl);
 			// cu_pl = cu_get_next_client(cu_pl);
@@ -233,7 +233,7 @@ void cu_StartWeapon ()
 	const FnFrame frame (fnum::cu_StartWeapon, 8);
 	const Ent self = game::self ();
 	// self.cu_type = "weapon";
-	self.set (&qfields::cu_type, QSTR(54574, "weapon"));
+	self.set (&qfields::cu_type, game::Str (QSTR(54574, "weapon")));
 	// self.touch = cu_weapon_touch;
 	self.set (&qfields::touch, G->cu_weapon_touch);
 	// setsize (self, '-16 -16 0', '16 16 56');
@@ -280,7 +280,7 @@ void cu_weapon_shotgun ()
 	// self.ammo_shells = 5;
 	self.set (&qfields::ammo_shells, 5.0f);
 	// self.netname = "Shotgun";
-	self.set (&qfields::netname, QSTR(54095, "Shotgun"));
+	self.set (&qfields::netname, game::Str (QSTR(54095, "Shotgun")));
 	// cu_StartWeapon();
 	qc::cu_StartWeapon();
 	// }
@@ -317,7 +317,7 @@ void cu_weapon_supershotgun ()
 	// self.ammo_shells = 10;
 	self.set (&qfields::ammo_shells, 10.0f);
 	// self.netname = "Double-barreled Shotgun";
-	self.set (&qfields::netname, QSTR(75734, "Double-barreled Shotgun"));
+	self.set (&qfields::netname, game::Str (QSTR(75734, "Double-barreled Shotgun")));
 	// cu_StartWeapon();
 	qc::cu_StartWeapon();
 	// }
@@ -354,7 +354,7 @@ void cu_weapon_nailgun ()
 	// self.ammo_nails = 30;
 	self.set (&qfields::ammo_nails, 30.0f);
 	// self.netname = "Nailgun";
-	self.set (&qfields::netname, QSTR(54102, "Nailgun"));
+	self.set (&qfields::netname, game::Str (QSTR(54102, "Nailgun")));
 	// cu_StartWeapon();
 	qc::cu_StartWeapon();
 	// }
@@ -391,7 +391,7 @@ void cu_weapon_supernailgun ()
 	// self.ammo_nails = 30;
 	self.set (&qfields::ammo_nails, 30.0f);
 	// self.netname = "Perforator";
-	self.set (&qfields::netname, QSTR(75735, "Perforator"));
+	self.set (&qfields::netname, game::Str (QSTR(75735, "Perforator")));
 	// cu_StartWeapon();
 	qc::cu_StartWeapon();
 	// }
@@ -428,7 +428,7 @@ void cu_weapon_grenadelauncher ()
 	// self.ammo_rockets = 5;
 	self.set (&qfields::ammo_rockets, 5.0f);
 	// self.netname = "Grenade Launcher";
-	self.set (&qfields::netname, QSTR(54110, "Grenade Launcher"));
+	self.set (&qfields::netname, game::Str (QSTR(54110, "Grenade Launcher")));
 	// cu_StartWeapon();
 	qc::cu_StartWeapon();
 	// }
@@ -465,7 +465,7 @@ void cu_weapon_rocketlauncher ()
 	// self.ammo_rockets = 5;
 	self.set (&qfields::ammo_rockets, 5.0f);
 	// self.netname = "Rocket Launcher";
-	self.set (&qfields::netname, QSTR(54116, "Rocket Launcher"));
+	self.set (&qfields::netname, game::Str (QSTR(54116, "Rocket Launcher")));
 	// cu_StartWeapon();
 	qc::cu_StartWeapon();
 	// }
@@ -502,7 +502,7 @@ void cu_weapon_lightning ()
 	// self.ammo_cells = 12;
 	self.set (&qfields::ammo_cells, 12.0f);
 	// self.netname = "Thunderbolt";
-	self.set (&qfields::netname, QSTR(54121, "Thunderbolt"));
+	self.set (&qfields::netname, game::Str (QSTR(54121, "Thunderbolt")));
 	// cu_StartWeapon();
 	qc::cu_StartWeapon();
 	// }
@@ -537,7 +537,7 @@ void cu_weapon_axe ()
 	// self.items = cu_IT_AXE;
 	self.set (&qfields::items, G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
 	// self.netname = "Axe";
-	self.set (&qfields::netname, QSTR(54088, "Axe"));
+	self.set (&qfields::netname, game::Str (QSTR(54088, "Axe")));
 	// cu_StartWeapon();
 	qc::cu_StartWeapon();
 	// }
@@ -616,28 +616,28 @@ void cu_ammo_touch ()
 		}
 	}
 s790107:
-	qc::cu_bound_ammo(G->other);
+	qc::cu_bound_ammo(G->other.ofs ());
 	// sprint (other, "You got the ");
-	qc::sprint(G->other, QSTR(53930, "You got the "));
+	qc::sprint(G->other.ofs (), QSTR(53930, "You got the "));
 	// sprint (other, self.netname);
-	qc::sprint(G->other, QI(QF(self->netname)));
+	qc::sprint(G->other.ofs (), QI(self->netname.bits ()));
 	// sprint (other, "\n");
-	qc::sprint(G->other, QSTR(53510, "\n"));
+	qc::sprint(G->other.ofs (), QSTR(53510, "\n"));
 	// sound (other, cu_CHAN_ITEM, "weapons/lock4.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QSTR(53947, "weapons/lock4.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->other.ofs (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QSTR(53947, "weapons/lock4.wav"), 1.0f, G->TRUE_);
 	// stuffcmd (other, "bf\n");
-	qc::stuffcmd(G->other, QSTR(53897, "bf\n"));
+	qc::stuffcmd(G->other.ofs (), QSTR(53897, "bf\n"));
 	// if (!self.weapon)
 	if (!QI(self->weapon))
 	{
 		// cu_SUB_CallAsSelf(cu_W_SelectBestWeapon, other);
-		qc::cu_SUB_CallAsSelf(G->cu_W_SelectBestWeapon, G->other);
+		qc::cu_SUB_CallAsSelf(G->cu_W_SelectBestWeapon.num (), G->other.ofs ());
 		// else
 		// cu_SUB_CallAsSelf(cu_W_SetCurrentAmmo, other);
 	}
 	else
 	{
-		qc::cu_SUB_CallAsSelf(G->cu_W_SetCurrentAmmo, G->other);
+		qc::cu_SUB_CallAsSelf(G->cu_W_SetCurrentAmmo.num (), G->other.ofs ());
 		// cu_ItemTouched();
 	}
 	qc::cu_ItemTouched();
@@ -651,7 +651,7 @@ void cu_StartAmmo ()
 	const FnFrame frame (fnum::cu_StartAmmo, 6);
 	const Ent self = game::self ();
 	// self.cu_type = "ammo";
-	self.set (&qfields::cu_type, QSTR(53584, "ammo"));
+	self.set (&qfields::cu_type, game::Str (QSTR(53584, "ammo")));
 	// setsize (self, '0 0 0', '32 32 56');
 	QBUILTIN(qb::setsize, G->self, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(32.0f, 32.0f, 56.0f));
 	// self.touch = cu_ammo_touch;
@@ -721,7 +721,7 @@ void cu_item_shells ()
 	}
 	self.set (&qfields::weapon, 1.0f);
 	// self.netname = "shells";
-	self.set (&qfields::netname, QSTR(54056, "shells"));
+	self.set (&qfields::netname, game::Str (QSTR(54056, "shells")));
 	// cu_StartAmmo();
 	qc::cu_StartAmmo();
 	// }
@@ -775,7 +775,7 @@ void cu_item_spikes ()
 	}
 	self.set (&qfields::weapon, 2.0f);
 	// self.netname = "nails";
-	self.set (&qfields::netname, QSTR(54057, "nails"));
+	self.set (&qfields::netname, game::Str (QSTR(54057, "nails")));
 	// cu_StartAmmo();
 	qc::cu_StartAmmo();
 	// }
@@ -829,7 +829,7 @@ void cu_item_rockets ()
 	}
 	self.set (&qfields::weapon, 3.0f);
 	// self.netname = "rockets";
-	self.set (&qfields::netname, QSTR(54058, "rockets"));
+	self.set (&qfields::netname, game::Str (QSTR(54058, "rockets")));
 	// cu_StartAmmo();
 	qc::cu_StartAmmo();
 	// }
@@ -883,7 +883,7 @@ void cu_item_cells ()
 	}
 	self.set (&qfields::weapon, 4.0f);
 	// self.netname = "cells";
-	self.set (&qfields::netname, QSTR(54059, "cells"));
+	self.set (&qfields::netname, game::Str (QSTR(54059, "cells")));
 	// cu_StartAmmo();
 	qc::cu_StartAmmo();
 	// }

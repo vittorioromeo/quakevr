@@ -149,7 +149,7 @@ void DW_Tick ()
 		qc::ai_face();
 	}
 	// if(self.dw_seqid == id && self.dw_ev) // (not when its AI started another sequence: an attack, a pain)
-	if ((E(G->self)->dw_seqid == id) && QF(E(G->self)->dw_ev))
+	if ((E(G->self)->dw_seqid == id) && E(G->self)->dw_ev.bits ())
 	{
 		// self.dw_ev();
 		QCALLD(E(G->self)->dw_ev);
@@ -173,9 +173,9 @@ void DW_Seq (float f0, float f1, float kind, float dist, int ev, int after)
 	// self.dw_dist = dist;
 	game::self ().set (&qfields::dw_dist, dist);
 	// self.dw_ev = ev;
-	game::self ().set (&qfields::dw_ev, ev);
+	game::self ().set (&qfields::dw_ev, game::Fn (ev));
 	// self.dw_after = after;
-	game::self ().set (&qfields::dw_after, after);
+	game::self ().set (&qfields::dw_after, game::Fn (after));
 	// self.frame = f0 - 1;
 	game::self ().set (&qfields::frame, f0 - 1.0f);
 	// DW_Tick();
@@ -217,13 +217,13 @@ void DW_UseNamed (int t)
 		return;
 	}
 	// string keep = self.target;
-	keep = self->target;
+	keep = self->target.id ();
 	// string kill = self.killtarget;
-	kill = self->killtarget;
+	kill = self->killtarget.id ();
 	// float keepDelay = self.delay;
 	keepDelay = self->delay;
 	// self.target = t;
-	self.set (&qfields::target, t);
+	self.set (&qfields::target, game::Str (t));
 	// self.killtarget = string_null;
 	self.set (&qfields::killtarget, G->string_null);
 	// self.delay = 0;
@@ -231,19 +231,19 @@ void DW_UseNamed (int t)
 	// activator = self.enemy.classname == "player" ? self.enemy : activator;
 	if (QCPP_SEQ(E(self->enemy)->classname, QSTR(53483, "player")))
 	{
-		ternary = self->enemy;
+		ternary = self->enemy.ofs ();
 	}
 	else
 	{
-		ternary = G->activator;
+		ternary = G->activator.ofs ();
 	}
-	G->activator = ternary;
+	G->activator = Ent (ternary);
 	// SUB_UseTargets();
 	qc::SUB_UseTargets();
 	// self.target = keep;
-	self.set (&qfields::target, keep);
+	self.set (&qfields::target, game::Str (keep));
 	// self.killtarget = kill;
-	self.set (&qfields::killtarget, kill);
+	self.set (&qfields::killtarget, game::Str (kill));
 	// self.delay = keepDelay;
 	self.set (&qfields::delay, keepDelay);
 	// };
@@ -280,8 +280,8 @@ void DW_MissileTouch ()
 	t0 = QI(G->other == E(G->self)->owner);
 	if (!t0)
 	{
-		t2 = E(G->self)->owner;
-		t1 = QI(E(G->other)->owner == t2);
+		t2 = E(G->self)->owner.ofs ();
+		t1 = QI(E(G->other)->owner.ofs () == t2);
 		if (t1)
 		{
 			t2 = QI(QCPP_SEQ(E(G->other)->classname, E(G->self)->classname));
@@ -310,15 +310,15 @@ void DW_MissileTouch ()
 	}
 	if (QF(t0) && QF(t1))
 	{
-		qc::T_Damage(G->other, G->self, QI(QF(E(G->self)->owner)), E(G->self)->dmg);
+		qc::T_Damage(G->other.ofs (), G->self.ofs (), QI(E(G->self)->owner.bits ()), E(G->self)->dmg);
 	}
 	// if(self.cnt > 0) { T_RadiusDamage(self, self.owner, self.cnt, other); }
 	if (E(G->self)->cnt > 0.0f)
 	{
-		qc::T_RadiusDamage(G->self, QI(QF(E(G->self)->owner)), E(G->self)->cnt, G->other);
+		qc::T_RadiusDamage(G->self.ofs (), QI(E(G->self)->owner.bits ()), E(G->self)->cnt, G->other.ofs ());
 	}
 	// sound(self, CHAN_WEAPON, "weapons/r_exp3.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTR(55486, "weapons/r_exp3.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->TRUE_, QSTR(55486, "weapons/r_exp3.wav"), 1.0f, G->TRUE_);
 	// DW_Boom(self.origin);
 	qc::DW_Boom(E(G->self)->origin);
 	// remove(self);
@@ -352,7 +352,7 @@ int DW_Missile (glm::vec3 org, glm::vec3 vel, int mdl, float direct, float splas
 	// m.enemy = self.enemy;
 	Ent (m).set (&qfields::enemy, self->enemy);
 	// m.classname = "dw_missile";
-	Ent (m).set (&qfields::classname, QSTR(76144, "dw_missile"));
+	Ent (m).set (&qfields::classname, game::Str (QSTR(76144, "dw_missile")));
 	// m.movetype = MOVETYPE_FLYMISSILE;
 	Ent (m).set (&qfields::movetype, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
 	// m.solid = SOLID_BBOX;
@@ -423,7 +423,7 @@ void DW_MissileHome ()
 		return;
 	}
 	// vector want = normalize(VR_AI_Origin(self.enemy) + '0 0 10' - self.origin);
-	v0 = qc::VR_AI_Origin(QI(QF(E(G->self)->enemy))) + glm::vec3(0.0f, 0.0f, 10.0f);
+	v0 = qc::VR_AI_Origin(QI(E(G->self)->enemy.bits ())) + glm::vec3(0.0f, 0.0f, 10.0f);
 	want = qbi::normalize(v0 - E(G->self)->origin);
 	// vector have = normalize(self.velocity);
 	have = qbi::normalize(E(G->self)->velocity);
@@ -481,7 +481,7 @@ void DW_Blast (int inflictor, int attacker, float dmg, float radius)
 			}
 			// e = e.chain;
 		}
-		e = E(e)->chain;
+		e = E(e)->chain.ofs ();
 	}
 	// }
 	// };
@@ -495,7 +495,7 @@ float DW_BruteCheckAttack ()
 	const Ent self = game::self ();
 	float t0;
 	// if(enemy_range == RANGE_MELEE && CanDamage(self.enemy, self))
-	if (G->enemy_range == G->cVR_OffHand && qc::CanDamage(QI(QF(self->enemy)), G->self))
+	if (G->enemy_range == G->cVR_OffHand && qc::CanDamage(QI(self->enemy.bits ()), G->self.ofs ()))
 	{
 		// self.attack_state = AS_MELEE;
 		self.set (&qfields::attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
@@ -606,7 +606,7 @@ void DW_MonsterRow ()
 		F(54562) = 221.0f;
 		QCALL(qc::VR_AD_MonKd, 34.0f, 5.0f, 61.0f, 10.0f, G->cvarh_vr_corpse_health_shambler, G->cvarh_vr_knockdown_chance_shambler, 211.0f, 199.0f);
 		// self.ad_headmdl = "progs/e2/h_brute.mdl";
-		self.set (&qfields::ad_headmdl, QSTR(76148, "progs/e2/h_brute.mdl"));
+		self.set (&qfields::ad_headmdl, game::Str (QSTR(76148, "progs/e2/h_brute.mdl")));
 		// };
 		return;
 	}
