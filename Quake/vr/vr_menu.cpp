@@ -22,6 +22,8 @@
 #include "Zancle/Base/Strspn.hpp"
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/Exp.hpp"
+#include "Zancle/Math/Floor.hpp" // (vr_menu_voicechat.inc)
+#include "Zancle/Math/Fmod.hpp" // (vr_menu_help.inc)
 #include "Zancle/Math/Fmod.hpp"
 #include "vr_hand.hpp"
 #include <glm/vec2.hpp>

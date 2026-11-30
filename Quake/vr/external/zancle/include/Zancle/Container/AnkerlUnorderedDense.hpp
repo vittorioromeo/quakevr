@@ -93,6 +93,7 @@
 #include "Zancle/Trait/UnderlyingType.hpp"
 #include "Zancle/Base/UIntPtrT.hpp"
 #include "Zancle/Container/Vector.hpp"
+#include "Zancle/Container/AnkerlUnorderedDenseFwd.hpp" // (the forward declarations must agree with the definitions)
 
 #    if defined(_MSC_VER) && defined(_M_X64) && !defined(__SIZEOF_INT128__)
 // Declared directly instead of including the heavy `<intrin.h>`.

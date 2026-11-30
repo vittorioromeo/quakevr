@@ -24,6 +24,7 @@
 #include "vr_takes.hpp"
 #include "vr_tunables.hpp"
 #include "Zancle/Container/Vector.hpp" // (its .inc pieces, included inside a namespace)
+#include "Zancle/Math/MinMax.hpp" // (vr_menu_debug_tests.inc: za::max)
 
 namespace menu_detail
 {
