@@ -1232,6 +1232,10 @@ za::Vector<Item> pageDebugReports()
             .help("vr_flatholster_test: the holster menu driven by the mouse (needs the shotgun in the right hand and the "
                   "nailgun in the left: Misc/quakevr/flatholster_test.sh sets it up): DROP, L, R, SWAP, the weapon keys, "
                   "a hand's DROP, the time scale; ends \"flatholster_test: N passed, M failed\"."),
+        command("Torch at Nail Muzzle Test", "vr_scenario torchnail; vr_flat_torchnail_test")
+            .help("vr_flat_torchnail_test [wid]: the torchnail scene, the torch taken by E into the left hand and held at the "
+                  "nailgun's muzzle (7 the super nailgun, 29 the nail pistol), fired: lava nails; then Torch at Nail Muzzle off, "
+                  "fired again: plain ones. Ends \"flat_torchnail_test: N passed, M failed\"."),
         command("Weapon Wheel Dump", "vr_weaponwheel_dump")
             .help("vr_weaponwheel_dump: the headset's weapon wheel (open, its hand, the lit slot, the cursor, the time scale, "
                   "its counts) and each slot's choice (its holster, its weapon, greyed or not)."),
@@ -1757,6 +1761,8 @@ za::Vector<Item> pageDebugReports()
         command("Menu Zoom: Where", "vr_menu_zoom").help("vr_menu_zoom: the menu's zoom in each layout (MENUZOOM: the headset's Menu Scale, the flat screen's VR layout panel's size and place in the window, the flat menus' scale) and which one the - and + buttons step now. vr_menu_zoom in | out | reset [vr | flat | classic]: a step, or back to the shipped size."),
         command("Menu Panel Back in Front", "vr_menu_panel reset").help("vr_menu_panel reset: the menu panel, moved by a grip, back in front of your head, as it opens."),
         command("Menu Panels", "vr_menu_panels").help("vr_menu_panels: the menu panels open (MENUPANELS: each one's menu, page, selected row and its value as last drawn). vr_menu_panels open, close <n> or focus <n>: another opened (as the corner's New Panel), one closed or given the keys."),
+        command("Menu Panel in the World Here", "vr_worldui_add").help("vr_worldui_add [page] [width] [x0 y0 x1 y1]: a menu panel in the map, 48 units in front of you (Locomotion's rows by default), as a map's func_vr_worldui: point at it (the laser, or the view's middle on a flat screen) and the attack button or the trigger is its click. For this map."),
+        command("World Menu Panels", "vr_worldui_dump").help("vr_worldui_dump: the map's menu panels (WORLDUI: page, place, clip, size, image) and what is pointed at (the row under the cursor and its setting). vr_worldui_test: their test (vrtutorial's panel)."),
         command("Open Another Menu Panel", "vr_menu_panels open").help("vr_menu_panels open: another menu panel beside this one, on this page (as the corner's New Panel; three at most, in the headset)."),
         command("Menu Rows by Mode", "menu_vr modes").help("menu_vr modes [page]: every VR page's one-mode rows (MMODE: page, label, vr or flat, dimmed now), the counts of VR-only, flat-only, both and untagged rows, and the mode check's verdict (no page given). The other mode's rows are dimmed, their help saying so (menumerge: MENUS.md, Mode tags)."),
         command("Menu Rows", "menu_vr rows").help("menu_vr rows: this page's rows as drawn (MROW: row, top, label), the scroll, the section gap, and whether the laser and mouse find each row where it is drawn."),

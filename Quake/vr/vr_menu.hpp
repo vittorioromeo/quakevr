@@ -21,6 +21,25 @@ namespace qvr::menu
 // feeding another), swapping Quake's menu state (m_state) and the menus' mouse with it: the current one is the focused
 // panel (the last pointed at), which the keys and the sticks drive.
 inline constexpr int instanceCount = 3;
+// One more instance after those, the world's menu panels' (vr_worldui.cpp: a VR page on a quad in the map, used in the
+// game): never a headset panel, never open (instanceOpen, openInstances and the panels' loops leave it out). The arrays
+// indexed by the current instance hold instanceSlots.
+inline constexpr int worldInstance = instanceCount;
+inline constexpr int instanceSlots = instanceCount + 1;
+// The world instance, current for a moment with the menu's keys (key_dest) and the left mouse button as `held` says
+// (a slider's drag), the game's put back after: shows `page` (a fresh view of it when it showed another; a link left
+// it for another page: back on `page`). Draws it into the canvas being drawn (as drawInstance), moves its mouse to
+// (x, y) (menu coordinates: VR_Menu_Mousemove), and presses (click) or lets go of the left button there.
+// worldDraw's `transform`: the menu canvas's as drawn (scale x, y, offset x, y: menu coordinates to the canvas's -1..1).
+void worldDraw(int page, float (&transform)[4]);
+void worldMouse(int page, float x, float y, bool held);
+void worldClick(int page, bool down);
+// The page whose title is `title` (any case; the {menu:...} specs' first part), -1 when none.
+[[nodiscard]] int pageByTitle(za::StringView title);
+// The title of page `page` ("" when none).
+[[nodiscard]] const char* pageTitle(int page);
+// The world instance's selected row on its page: its label ("" none) and its setting (nullptr: none), for tests.
+[[nodiscard]] const char* worldRow(cvar_t*& setting);
 [[nodiscard]] int currentInstance();
 void selectInstance(int instance);
 [[nodiscard]] bool instanceOpen(int instance); // (the first: while the menu is open)

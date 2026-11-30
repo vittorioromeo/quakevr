@@ -43,7 +43,7 @@ int qvr::menu::currentInstance()
 
 void qvr::menu::selectInstance(int instance)
 {
-    instance = CLAMP(0, instance, instanceCount - 1);
+    instance = CLAMP(0, instance, instanceSlots - 1); // (the world's too: worldDraw and the others below)
     if(instance == currentMenu)
     {
         return;
@@ -217,6 +217,127 @@ void qvr::menu::drawInstance(int instance)
     M_DrawPanel();
     selectInstance(was);
     drawnInstance = -1;
+}
+
+namespace
+{
+
+// The world instance current for a moment (menu::worldDraw, worldMouse, worldClick; vr_worldui.cpp): the menu's keys
+// (key_dest: the menu code acts only in the menu) and the left mouse button held as asked (a slider's drag lets go when
+// it is up: VR_Menu_Mousemove), on `page` (its own view of it: shown afresh when it showed another, or a click took it
+// to another page or menu). All put back at its end: the game keeps the keys, the menus their state.
+class WorldScope
+{
+public:
+    WorldScope(int page, bool held)
+        : was{currentMenu}, keys{key_dest}, mouse1{Key_Seat()->down[K_MOUSE1]}
+    {
+        key_dest = key_menu;
+        Key_Seat()->down[K_MOUSE1] = held ? true : false;
+        MenuInstance& w = menuInstances[menu::worldInstance];
+        const bool fresh = !w.open;
+        if(fresh)
+        {
+            w = MenuInstance{};
+            w.open = true; // (its rows re-anchored with the panels' when its page is built again: items())
+        }
+        w.quakeState = m_vr;
+        menu::selectInstance(menu::worldInstance);
+        m_state = m_vr;
+        if(fresh || ui().page != page)
+        {
+            navReset();
+            navPush(page);
+            showPage(page);
+        }
+    }
+    ~WorldScope()
+    {
+        m_state = m_vr; // (a click that opened a dialog or one of Quake's menus: this panel stays on its page)
+        menu::selectInstance(was);
+        key_dest = keys;
+        Key_Seat()->down[K_MOUSE1] = mouse1;
+    }
+    WorldScope(const WorldScope&) = delete;
+    WorldScope& operator=(const WorldScope&) = delete;
+
+private:
+    int was;
+    keydest_t keys;
+    qboolean mouse1;
+};
+
+} // namespace
+
+void qvr::menu::worldDraw(int page, float (&transform)[4])
+{
+    const WorldScope scope{page, false};
+    drawnInstance = worldInstance;
+    M_DrawPanel();
+    drawnInstance = -1;
+    drawtransform_t t{};
+    Draw_GetCanvasTransform(CANVAS_MENU, &t); // (in the scope: the menu's layout, the VR style's in a headset)
+    transform[0] = t.scale[0];
+    transform[1] = t.scale[1];
+    transform[2] = t.offset[0];
+    transform[3] = t.offset[1];
+}
+
+void qvr::menu::worldMouse(int page, float x, float y, bool held)
+{
+    const WorldScope scope{page, held};
+    m_mousex = x;
+    m_mousey = y;
+    VR_Menu_Mousemove(x, y);
+}
+
+void qvr::menu::worldClick(int page, bool down)
+{
+    const WorldScope scope{page, down};
+    if(down)
+    {
+        VR_Menu_Key(K_MOUSE1, 0);
+    }
+    else
+    {
+        ui().sliderGrab = ui().scrollGrab = false;
+    }
+}
+
+int qvr::menu::pageByTitle(za::StringView title)
+{
+    for(int p = 0; p < pageCount; p++)
+    {
+        if(za::StringView{pages[p].title}.size() == title.size() &&
+            !q_strncasecmp(pages[p].title, title.data(), static_cast<int>(title.size())))
+        {
+            return p;
+        }
+    }
+    return -1;
+}
+
+const char* qvr::menu::pageTitle(int page)
+{
+    return page >= 0 && page < pageCount ? pages[page].title : "";
+}
+
+const char* qvr::menu::worldRow(cvar_t*& setting)
+{
+    setting = nullptr;
+    const MenuInstance& w = menuInstances[worldInstance];
+    if(!w.open || w.page < 0 || w.page >= pageCount)
+    {
+        return "";
+    }
+    const auto& list = items(w.page);
+    const int cursor = w.cursors[w.page];
+    if(cursor < 0 || cursor >= static_cast<int>(list.size()))
+    {
+        return "";
+    }
+    setting = list[cursor].cvar;
+    return rowLabel(list[cursor]);
 }
 
 void qvr::menu::panels_f()
