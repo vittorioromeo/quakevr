@@ -4241,7 +4241,8 @@ QVR_TOGGLE(vr_weapon_grab_hotspots, "Weapons by Their Hotspots",
 QVR_TOGGLE(vr_weapon_grab_anywhere, "Weapons Anywhere",
     "Grip a weapon anywhere away from its handle and its other grips and you hold it there, as a box or a gib: "
     "off the floor as it lies, with your other hand on one you hold (Other Hand Anywhere), with both hands "
-    "on one you carry. Held off its handle it doesn't fire, but strikes and throws; grip its handle to use "
+    "on one you carry. Held off its handle it doesn't fire, but strikes, stabs and stays in with a bayonet or "
+    "dagger on it, and throws; grip its handle to use "
     "it. Holstered, it is drawn by its handle. Off: only by the handle and the other grips.")
 QVR_SLIDER(vr_weapon_grab_anywhere_min, "Anywhere: Away From Grips", 0.f, 30.f, 1.f, "%.0f cm", noExt,
     "How far from a weapon's handle and its other grips (a foregrip, a pump, a blade) you must grip it to hold "

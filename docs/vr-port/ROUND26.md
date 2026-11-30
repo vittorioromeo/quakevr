@@ -12677,6 +12677,86 @@ with those."
   vr_worldui_test (vrtutorial) flat 21/0, VR 10/0; settings_page_test 23/0. Scenes vrstart_panels, vrstart_blades.
   Review images: qvr-kit/scratch/fb1127n/vrstartpanels_flat.png, vrstartpanels_vr.png (north pair, south pair, Game
   Style, the range).
+## aihear: enemies react to his shots in their room, and join an ally seen fighting (2026-11-30, agent/aihear)
+
+His words (VR notes e1m1_2026-11-30_17-16-45 and 17-17-15, e1m1 near 1244 2042 -216, the hall under the bridge): "It
+feels like some enemies ... do not react to gunfire when there is gunfire in the same room they are in. I'm not sure if
+it's an issue with the sound propagation or I just need to increase the ranges or propagation strength, but please set
+up some test scenarios where the enemies should reasonably hear the gunfire and also some test scenarios where the
+enemies should reasonably see ..." / "... one of their allies getting hit or being alerted and ensure that the enemies
+also get alerted by those queues."
+
+**Measured (vr_systems_test 31, aihear_survey, e1m1 skill 2: 42 grounded monsters, 24 spots).** For each spot a
+monster's own place: the map restarted, that monster taken out, the player put there, dark (vr_stealth_light_force 0, so
+only the shot wakes anyone), a shotgun's shot (VR_Stealth_Shot + show_hostile, what W_Attack does); half a second on,
+every monster idle before it classed and counted (Hostile or Alert = reacted). Before:
+
+| monsters | in line (same room), near | round a corner, near | round a corner, far | solid walls |
+|---|---|---|---|---|
+| not in ambush | 65/65 (100%) | 36/36 (100%) | 36/42 (86%) | 49/334 (15%) |
+| placed in ambush (spawnflags 1) | **0/12 (0%)** | 0/1 | 0/10 | 0/63 |
+
+So the propagation and ranges were fine (shotgun 1100 x vr_stealth_noise_guns 1.5); every miss in a room was an
+ambusher: `vr_stealth_ambush_deaf 1` made them deaf to every noise, even a shotgun blast 84 units away in plain sight
+(Quake itself wakes that one: FindTarget's show_hostile rule within RANGE_NEAR 120). 7 of e1m1's 42 are ambushers, 4 of
+them (#127, #143, #148, #153) in that hall, which is where he stood. (STEALTH.md already noted hip1m1: 66 of 73.)
+
+**Fix 1: ambushers turn to look at his shot in their room** (`vr_stealth_ambush_hear`, tunable, 600 units; 0: deaf as
+before). In VR_Stealth_NoiseThinkNow an ambusher still skips every noise, but a shot of the player's (STL_N_GUN, his
+own) in clear line (VR_Stealth_NoisePath 1: no wall, prop or water between) within 600 and within its reach makes it
+Alert at him (an Alert ambusher turns, never leaves its post, no relay to others), and it wakes only on seeing him (the
+meter), which keeps Quake's ambush ("only wake up on really seeing the player"); within 120 and visible it wakes at once,
+Quake's own rule. Round a corner, other rooms, other monsters' alarms and cries: still deaf (the map's surprises kept).
+600: the e1m1 survey's same-room ambusher distances were 84-593 (one dog at 792 stays deaf).
+After: ambushers in line, near: **11/12 (92%)** (the 792-unit dog); everything else unchanged (in line 64/64, corner near
+37/37, corner far 36/42, solid 51/333; ambushers round corners / solid 0). Verdict `aihear_survey: 112 passed, 0 failed`
+(before, without the ambusher requirement: 101/0).
+
+**Allies (vr_systems_test 32, aihear_allies, vrtesthall: V 500 ahead looking away, B 350 to its side facing it, the
+player dark).** Before: V hit -> B Hostile; V seeing him -> B Hostile; V Alert -> B Alert; B in ambush stays Idle (all
+already there: VR_Provoke's FoundTarget + share, the cry); but **V already fighting him while B looked away, then B
+turned to V as V is hit again: B stayed Idle** (the share happens once, as V turns Hostile; a hit on a monster already
+after him shares nothing). 15/1 over seeds 1-4.
+**Fix 2: an ally seen fighting** (`vr_stealth_share_fight`, tunable, 1): in VR_Stealth_LookAbout (an idle or Alert
+monster's look about, every 0.2-0.3 s, the corpses' cone and findflagsinview) a monster sees an ally Hostile at a player
+(alive, not notarget/invisible) within vr_stealth_share_view, in line: it joins him (enemy, VR_Stealth_Found 0.1-0.3 s
+on, as the share does; logged "hostile (an ally seen fighting)"). Ambushers excepted (Quake's ambush). After: 16/0 on
+seeds 1-4. The test clears Quake's sight relay (sight_entity_time) between cases: it wakes a monster whose think falls
+within 0.1 s of another's waking, by chance of the think's phase (seeds 3-4 woke B looking away that way: Quake's own,
+left as is).
+
+Code: Quake/game/vr_stealth.cpp (ambushHears, seesFight: on game_ent.h, outside the function table; tunables via
+vr_tunables_stealth.hpp), Quake/game/vr_aihear_test.cpp (31-32; Debug > Systems Tests "Who Hears a Shot (e1m1 survey)",
+"Allies Seen Hit or Alerted"), test scenes quakevr/scenarios/aihear_room.txt (e1m1's hall, 976 1772 -408) and
+aihear_allies.txt (vrtesthall), STEALTH.md.
+## A bayonet gun held anywhere stabs in and stays in; it fires only from its grip (branch agent/propbayonet, 2026-11-30)
+
+His words (vrtutorial_2026-11-30_16-54-49): "bayonets and weapon embedding with attached bayonets or daggers and guns only
+works if I'm holding the gun via the main grip ... I would like the feature to work regardless of whether the weapon is being
+held by the main handle or not. And obviously I should only be able to shoot the weapon if I'm holding it by the main
+handle, but I should still be able to use it as a melee weapon with the attached bayonet that actually embeds into enemies."
+
+- Cause: a gun held anywhere but its grip is still the hand's weapon, flagged QVR_WPNFLAG_FOREGRIP_CARRIED (taken off the
+  floor by its barrel or stock: Weapons Anywhere / by a hotspot; or left carried by its foregrip). Its melee line is the
+  free one (VR_Melee_FreeLine) and its bayonet already cut and stabbed, but VR_Embed_Blow refused every carried gun, so
+  it never stayed in. Also the free line's striking end was whichever end lay further from the hand: held near the muzzle,
+  the butt led and a bayonet thrust read as a pommel blow.
+- Fix (shared paths, no copy): VR_Embed_Blow takes the carried gun like the gripped one (vr_embedhold.cpp). VR_Embed_Try
+  marks the hand that stabbed it in holding it off its grip on the stuck gun (new field `vr_hold_offgrip`, a hand bit
+  per VR_Embed_Bit; game_fields.h/game_table.cpp, saved) and keeps FOREGRIP_CARRIED off the stuck gun's own flags;
+  VR_PropFire_Held (vr_propfire.cpp) refuses a marked hand, so the trigger does nothing there (and the eject/open
+  actions that bracket through PropFire, as in the hand while carried). VR_Embed_TakeHand (a regrip of a stuck gun takes
+  its handle) and VR_Embed_DropHand clear the hand's bit. VR_Melee_FreeLine (vr_melee_params.cpp): a gun with a striking
+  attachment (VR_Attach_Strikes: bayonet, dagger) strikes with its blade's end wherever it is held; its butt is the near
+  end (pommel blows). Other free-held weapons unchanged. Settings help "Weapons Anywhere" says it stabs and stays in.
+- Test vr_systems_test 23 (vr_propbayonet_test.cpp, Debug > Systems Tests > Bayonet Guns Held Anywhere: Stab, No Fire;
+  any open floor, vrtesthall): the shotgun and the nailgun by the grip (sticks, hurts, the trigger fires it stuck), then
+  each dropped and taken off the floor by one end (weaponpalm 0.08 / 0.25 shotgun, 0.92 nailgun; carried): sticks,
+  hurts, marked off its grip, the trigger fires nothing; let go: unmarked. 36/0. embedghost (vr_systems_test 22) 93/0.
+- Open: a stuck gun pulled out comes back into the hand by its handle (VR_Embed_Free's vr_grab_by_handle), not where the
+  hand held it. A helping hand on a stuck gun (two-handed stab) still becomes its firing hand when the handle hand lets go
+  (unchanged). The test runs the by-grip cases first: VR_EH_Give's gun right after a carried case kept a carried-looking
+  blade line for its stab (the view's carried pose a few frames on; a test give, not a pickup).
 ## laddertex: toolgun ladders seen as world brushes, id1's dark wood and grimy metal (branch agent/laddertex, 2026-11-30)
 
 ## tutpanels: climbing always on; vrtutorial's pool, firing range and darkness buttons become world panels (branch agent/tutpanels, 2026-12-01)
@@ -12819,6 +12899,10 @@ shotgun, a nailgun, two normal bayonets, two daggers, and explain how to attach 
 - Review screenshots (flat): qvr-kit/scratch/fb1127n/tutmap_review_flat.png (the hall twice, a door frame from room 2a
   and in its doorway, room 4b, the keycard door and signs, the bare south wall, the bayonet table).
 
+## The laser leaves the index fingertip (branch agent/laserfinger, 2026-11-30)
+
+His note (vrtutorial_2026-11-30_16-41-50): "In VR, the laser pointer to control the UI panels and the menu comes from a floating point above the hand. It would be nice if it came out of the index finger in both cases."
+vr_menuui.cpp pointerFrame (so menus, world panels, keyboard, panel grabs): the ray origin is the drawn hand (controller plus hands::calibrationOffset) plus the drawn index fingertip (view::drawnIndexTip; before the hand is drawn, vr_gadget_button_reach ahead), same aim direction. Test: vr_laser_finger_test (each hand 0.00 cm from the fingertip, aim along the hand; 2/0); vr_worldui_test 10/0.
 ## questopt5-19: findradiusmoving through the listed movers; Box3D sync's kind check; the Quest's tick cap 2 (branch agent/questopt5-19, 2026-11-30)
 
 - findradiusmoving (agstruck's looks, VR_AGS_Projectiles) reads only the listed possible movers (vr_findradius.cpp
@@ -12844,3 +12928,27 @@ shotgun, a nailgun, two normal bayonets, two daggers, and explain how to attach 
   607f9a323 too: not this branch's); toolgun_physgun_ragdoll PASS.
 - Headset: beta6 reinstalled (install -r), his 461 saves/configs md5-equal, the launches' new files in
   /data/local/tmp/q5_parked19/, lock released. No proximity/power settings touched.
+## Flat revolver: the line-up turn drawn; the VR B/Y spent-first eject (branch agent/rveject, 2026-12-01)
+
+- **Line-up turn** (follows "Flat revolver: an interrupted reload's counter", its Open line): after a flat reload cut
+  short, `VR_Revolver_LineUp` (Quake/game/vr_revolver.cpp) still turns the chamber under the hammer at once (the logic,
+  the counter, the shots unchanged), but now returns the drawn turn still to go: Close/Home put it in `wi_rv_ofs` (the
+  short way round, at most 180 deg, the open cylinder's spin residual included), so `VR_Revolver_CylAngle` is unchanged
+  at the close, and `VR_Revolver_SpinStep` (closed) winds it to 0 at half a turn per `vr_revolver_lineup_turn_time`
+  (tunable, 0.25 s; 0: at once): 180 deg in 18 frames, 120 in 12. `VR_Revolver_Advance` (a pull cocking it) keeps a
+  closed turn's offset instead of zeroing it. VR never gets a turn (LineUp returns 0). Log (developer 1): `revolver: lined
+  up ... turning X deg`, then `revolver: line-up turn: Y deg to go` each frame.
+- **Test**: rvinterrupt_check.py also checks each cycle's turns: each ends at 0, no frame's step over 10.5 deg (a snap
+  fails the cycle). rvinterrupt_test.sh all 10/0 (turns 180/18, 120/12 x3 frames).
+- **B/Y spent-first eject (vr_rv_test 7)**: not reproduced: 12/0 on origin/next (3b1ed22dc and after the merge), e1m1 and
+  vrtesthall, small mock eyes too. The reported failure (0 dropped, chambers LSLS-L, 3 cases) is what B/Y gives when the
+  cylinder is already home at the press (the auto-home when the reload isn't manual, VR_Revolver_Frame), not the eject's
+  own logic. The test now prints `rvreload: B/Y pressed: cylinder out|home, a manual reload N, flat-screen play N` at the
+  press to tell the cause if it comes back. (Run flat, `-flatscreenmode`, the test fails 6 by design: VR input; with
+  `-RealTime` 1 by its frame-counted presses.) vr_rv_test 1 (rvtest) 49/0.
+- **Open**: a cylinder swung out again within the turn (0.25 s) snaps the rest (VR_Revolver_Open zeroes the offset);
+  stragglers swapped by the line-up still appear in their new chambers at once.
+
+## tickcap3: Quest server tick cap 2 -> 3
+host_fixedtick_max under __ANDROID__ is now 3 (Quake/host.c; the PC stays 8). Asked "Keep the Quest tick cap at 2, or
+switch to 3?" he answered "Switch to 3." QUEST_OPTIMISATIONS.md's note updated. No headset run.

@@ -3113,6 +3113,7 @@ frame, medians of each value's 2 blocks; the game's speed: server time / frame t
 - Cap 2 vs 8: busy -2.5 ms (-1.8 to -6.0), p90 -5 to -9 ms, late 1-3 points fewer; **the game runs slower**: x0.77
   real speed at cap 2 (median of 6 blocks, worst x0.62) against x0.92 at cap 8 (worst x0.87): in this worst case
   (every monster awake, ~30 fps) cap 2 is a visible slow motion, ~17% slower than cap 8. Shipped as the Quest's default
-  (his decision 2026-12-01: `host_fixedtick_max` "2" under __ANDROID__, the PC's 8; host.c).
+  (his decision 2026-12-01: `host_fixedtick_max` "2" under __ANDROID__, the PC's 8; host.c). Raised to 3 afterwards
+  (tickcap3, his answer "Switch to 3"): a middle ground between cap 2's slow motion and 8's longer frames.
 - Exact: PC ad_sepulcher all woken, 432 frames, physcheck on: state hash c5d28f66441816cc with sv_perf_off 0, 16384,
   32768 and with vr_findradius_movercheck 1 (0 differences).

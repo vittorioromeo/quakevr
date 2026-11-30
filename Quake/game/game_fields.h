@@ -3368,6 +3368,7 @@ struct qfields
 	float vr_humt_row; // 4385
 	float vr_humt_yaw; // 4386
 	float vr_humo_prop; // 4387
+	float vr_hold_offgrip; // 4388: a stuck gun's hands (VR_Embed_Bit) holding it off its grip: no firing (vr_embedhold.cpp)
 };
 // (new fields go at the struct's end, after its last member: the progs' entityfields is sizeof (qfields); each has its line in
 // game_table.cpp's qcpp_fields.)
