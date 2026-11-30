@@ -11214,8 +11214,8 @@ their position is smoothed to the target, but the rotation stays the same as whe
 - **Test**: `Misc/quakevr/reload/shellrot_test.sh <agent>` (4 runs, each ends on its turned-in line, -QuitOn; verdict
   `shellrot: N passed, M failed`): 4/0. Before/after (the shell's axis off the receiver's, first frame / last frame of 10):
   VR shotgun, the shell held crooked: before (turn 0) 19.7 / 19.7 deg, now 19.7 / 0.3; VR super shotgun's pair 23.1 / 0.4;
-  flat-screen procedural reload's pair 97.9 / 1.5 (the flat hand brings it up the port crosswise). Also run: vr_rv_test 2-7
-  (the revolver's chambers, the slide's end on the chamber's axis) and collectfx_test.sh.
+  flat-screen procedural reload's pair 97.9 / 1.5 (the flat hand brings it up the port crosswise). Also run: vr_rv_test 7
+  (rvreload: the pouch's pair into the revolver's chambers) 12/0, vr_rv_test 6 and collectfx_test.sh.
 ## tgpages: toolgun Monsters order and a 5x3 panel (agent/tgpages)
 
 His words (words_1201a items 3, 4): "Can you move the vanilla (non-armed humanoid) versions of the grunt, enforcer, knight, and death knight, from the toolgun's first page to a new final page? Same for the MG3 infected versions too ... Make 'armed humanoid' the first toolgun option in the monsters tab." and "Make the toolgun panel canvas bigger, so that we have a 5x3 layout of tiles instead of 2x4."
