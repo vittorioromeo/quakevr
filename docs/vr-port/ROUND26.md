@@ -13286,3 +13286,8 @@ His ask (build report 2026-11-30_203857): "see if we can optimize further". Deta
 - The game backend "regression" (203 -> 274 s) was machine load: the code of his 15:10 run costs 255 s here.
 - game_rt.h: no split (its own text ~9 ms of 81; the rest is glm, progs.h, the C headers).
 - Checked: build (Release), game_idiom_hash 5 scenes identical to origin/next.
+
+## Can Zancle replace GLM? gap report (branch agent/zanclevec, 2026-12-01)
+
+His words (2026-12-01, item 3): "Also can you check if Zancle's Vector2<T> and Vector3<T> classes could replace GLM's? If we wanted to get rid of GLM in favour of Zancle, what functionality is missing from Zancle that we could reimplement from GLM?"
+Research only, no code change: GLM_TO_ZANCLE.md. Zancle has Vec2/Vec3 only (no Vec4, matrices, quaternions, free functions); GLM use is 63k refs in 1,776 files. Zancle vectors parse ~10x faster than the GLM fork per file but GLM is now ~1% of build CPU (bound ~5-8 of 737 CPU-s). Feasible bit-exact (glm_check as oracle, -ffp-contract=off already global); ~3 weeks; recommendation: not for build speed.
