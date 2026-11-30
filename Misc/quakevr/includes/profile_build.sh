@@ -6,6 +6,7 @@
 # (e.g. -p:QvrNoPch=1: no precompiled headers, as under the kit's ccache).
 #   Output: <tree>/scratch/inc_prof/<label>.log, <label>_cpu.csv (machine load), <label>_cba.txt (the analysis),
 #   one line appended to <tree>/scratch/inc_prof/times.txt: label, rc, wall, mean machine load, compile CPU-s.
+# Also writes reports/<time>_<label>/report.md (cba_report.py; cba_report.ps1 is the same from a plain checkout).
 # Needs ClangBuildAnalyzer (QVR_CBA, default C:/OHWorkspace/tools/ClangBuildAnalyzer/build/Release/ClangBuildAnalyzer.exe).
 set -u
 T="C:/OHWorkspace/qvr-agents/$1"
@@ -34,5 +35,10 @@ echo "$LABEL rc=$RC wall=${wall}s load=${load}% $(date +%Y-%m-%d_%H:%M) $cpu arg
 grep -E " error |error :" "$OUT/${LABEL}.log" | head -3 | cut -c1-250
 if [ -x "$CBA" ]; then
 	(cd "$OUT" && "$CBA" --all "${LABEL}_traces" "${LABEL}.cba" > /dev/null 2>&1 && "$CBA" --analyze "${LABEL}.cba" > "${LABEL}_cba.txt" 2>&1)
-	python "$HERE/top_headers.py" "$OUT/${LABEL}_cba.txt" 10
+	# the same report cba_report.ps1 writes (report.md, compared with the previous one in reports/)
+	RUN="$OUT/reports/$(date +%Y-%m-%d_%H%M%S)_${LABEL}"
+	mkdir -p "$RUN"
+	cp "$OUT/${LABEL}_cba.txt" "$RUN/analyze.txt"
+	cp "$OUT/${LABEL}_cpu.txt" "$RUN/cpu.txt"
+	python "$HERE/cba_report.py" "$RUN" --wall "$wall" --args "Release $*"
 fi

@@ -11087,3 +11087,7 @@ automation and effort, tool updates, pitfalls).
   entity where it can be.
 - Headset: beta6 put back (`install -r`), his 461 saves/configs md5-equal (2 autosaves restored); the 5 new files moved
   to /data/local/tmp/q5_parked8/. No prox_close, no setting changed.
+
+## cbareport: Misc/quakevr/cba_report.ps1 (2026-12-01)
+
+powershell Misc/quakevr/cba_report.ps1 [-NoPch] [-Open] rebuilds the checkout with -ftime-trace and writes build/cba/<time>/report.md (wall, CPU-s, top files/headers/templates/functions, delta vs the previous run). Parsing shared with profile_build.sh (includes/cba_report.py, cpu_sum.py, top_headers.py). Dagger: 61 s PCH, 72 s -NoPch (compile CPU 827 / 825 s). Reference: build_reports/cba_2026-12-01.md.
