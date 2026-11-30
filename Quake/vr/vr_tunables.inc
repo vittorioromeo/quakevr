@@ -768,6 +768,7 @@ QVR_TUNABLE(vr_revolver_eject_cone, "60") // a frame further off that way than t
 QVR_TUNABLE(vr_revolver_eject_turn, "600") // and one with the hand turning faster than this (degrees a second: a flick of the wrist adds nothing; 0: any)
 QVR_TUNABLE(vr_revolver_spin_mult, "1") // how fast a swipe spins it, times
 QVR_TUNABLE(vr_revolver_spin_friction, "760") // degrees a second, each second, a spin slows by (it stops on a chamber)
+QVR_TUNABLE(vr_revolver_lineup_turn_time, "0.25") // flat-screen play: seconds the closed cylinder takes to turn half a turn as it lines its live rounds up behind the hammer (a shorter turn takes its share; 0: at once)
 QVR_TUNABLE(vr_revolver_spin_max, "900") // degrees a second at most
 QVR_TUNABLE(vr_revolver_hand_reach, "0.25") // units from the swung-out cylinder's middle (beyond its radius) the other hand spins it or pushes it home within
 

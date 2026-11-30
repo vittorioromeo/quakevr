@@ -764,6 +764,7 @@ QVR_TUNABLE_SLIDER(vr_revolver_eject_cone, "Eject Push Cone", 5.0f, 90.0f, 5.0f,
 QVR_TUNABLE_SLIDER(vr_revolver_eject_turn, "Eject Push Turn", 0.0f, 1500.0f, 25.0f, "%.0f deg/s", 0.0f, 10000.0f, "A frame with the hand turning faster adds nothing: a flick of the wrist doesn't count (0: any).")
 QVR_TUNABLE_SLIDER(vr_revolver_spin_mult, "Spin Strength", 0.0f, 3.0f, 0.05f, "%.2fx", 0.0f, 10.0f, "How fast a swipe spins it, times.")
 QVR_TUNABLE_SLIDER(vr_revolver_spin_friction, "Spin Friction", 0.0f, 3000.0f, 20.0f, "%.0f deg/s2", 0.0f, 20000.0f, "How fast a spin slows.")
+QVR_TUNABLE_SLIDER(vr_revolver_lineup_turn_time, "Line-Up Turn Time", 0.0f, 1.0f, 0.05f, "%.2f s", 0.0f, 5.0f, "Flat-screen play: after a reload cut short, the closed cylinder turns its live rounds round behind the hammer; seconds a half turn takes (a shorter turn its share; 0: at once).")
 QVR_TUNABLE_SLIDER(vr_revolver_spin_max, "Fastest Spin", 60.0f, 5000.0f, 20.0f, "%.0f deg/s", 60.0f, 20000.0f, "A spin's speed at most.")
 QVR_TUNABLE_SLIDER(vr_revolver_hand_reach, "Hand Reach", 0.0f, 8.0f, 0.25f, "%.2f units", 0.0f, 40.0f, "How near the swung-out cylinder (beyond its radius) the other hand spins it or pushes it home.")
 

@@ -74,6 +74,8 @@ Flat-screen or VR: The firing range's wall of five buttons is now one Weapon Set
 Flat-screen or VR: The darkness lesson's FLASHLIGHT SIDE button is now a Flashlight and Darkness panel: Flashlight, its side (headset) or key (flat), Light Contrast and Ambient Light. With contrast low and ambient light up, the dark course is playable without the flashlight. {tags:vr,flatscreen} {test:tutorial_torchpanel}
 VR: Open the menu (or look at a green panel on the tutorial's wall) and point at it: the laser now leaves the tip of your index finger (either hand), not a point floating above the hand, and still lands where you aim. {tags:vr} {test:tutorial_worldui}
 Put a bayonet on the shotgun, drop it, pick it up by the barrel or the stock (not the grip) and stab a grunt: the bayonet goes in and stays in, the grunt is hurt, and the trigger does not fire it; picked up by its grip, a stuck gun still fires. {tags:vr,weapons} {test:attach_bayonet}
+Flat-screen: Heavy Revolver: reload with R and cut it short by firing after one or two pairs are in: as the cylinder swings home it turns smoothly (about a quarter second) to bring the live rounds behind the hammer, no jump. {tags:flatscreen,weapons} {test:flat_revolver_interrupt}
+VR: Heavy Revolver: swing the cylinder out with a mix of spent and live rounds and press B/Y: only the spent shells drop, the live ones stay; press again: the live ones drop too. {tags:vr,weapons} {test:revolver_reload}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install

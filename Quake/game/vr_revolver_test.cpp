@@ -16,6 +16,7 @@
 #include "gview/vr_revolver_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "console.h"
 
 #ifdef QVR_TESTS
 
@@ -1553,6 +1554,11 @@ void VR_RVR_Frame ()
 		// if(vr_rvr_frames == 30) { localcmd("vr_mock_button main secondary 1\n"); }
 		if (G->vr_rvr_frames == 30.0f)
 		{
+			// rveject: what B/Y meets (a run that dropped nothing: the cylinder home before the press, the reload not
+			// manual, flat-screen play)
+			Con_Printf ("rvreload: B/Y pressed: cylinder %s, a manual reload %d, flat-screen play %d\n",
+				rec && E(rec)->wi_rv_open != 0.0f ? "out" : "home", static_cast<int> (qc::VR_Reload_ManualInHand (p, G->TRUE_)),
+				static_cast<int> (qc::VR_FlatPlay (p)));
 			QBUILTIN(qb::localcmd, QSTR(60096, "vr_mock_button main secondary 1\n"));
 		}
 		// if(vr_rvr_frames == 33) { localcmd("vr_mock_button main secondary 0\n"); }
