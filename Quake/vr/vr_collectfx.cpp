@@ -15,7 +15,9 @@
 // the hand has let go of a shell (or the super shotgun's pair) at the load point of the gun in its other hand, loaded at
 // once; the copy slides from where it was to the load point and on into the gun (view::loadPath: up the shotgun's port
 // into its tube, into the super shotgun's chambers) over vr_reload_insert_time, at its size, carried by the gun (its
-// place and turn kept in the gun's model space: it follows the gun as it moves), and is gone inside it. Into a gun lying
+// place and turn kept in the gun's model space: it follows the gun as it moves), and is gone inside it. It turns as it
+// goes, quickly (vr_reload_insert_turn_time, a time constant), from how it was let go of to how the receiver takes it
+// (seatedTurn: its axis along the way in, its side across the receiver's). Into a gun lying
 // about (intoPropHotspot, the message's entity the gun): sent to every client that can see the gun, from a hand or a
 // loose round by contact (dropped on it, thrown in) alike (server::sendCollectSeen).
 
@@ -26,6 +28,8 @@
 #include <glm/common.hpp>
 #include <glm/geometric.hpp>
 #include <glm/matrix.hpp>
+#include <glm/trigonometric.hpp>
+#include <glm/gtc/quaternion.hpp>
 #include "q_limits.h"
 #include "common.h"
 #include "cvar.h"
@@ -52,7 +56,11 @@
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Container/Array.hpp"
 #include "Zancle/Math/Abs.hpp"
+#include "Zancle/Math/Acos.hpp"
 #include "Zancle/Math/Clamp.hpp"
+#include "Zancle/Math/Exp.hpp"
+#include "Zancle/Math/MinMax.hpp"
+#include "tunables/vr_tunables_reload.hpp"
 #include "vr_api.h"
 
 
@@ -82,8 +90,14 @@ struct Item
     int gunHand{0};
     int gunEnt{0};                // or the gun lying about as this client entity (QVR_CFX_INTO_PROP; 0: in a hand)
     glm::vec3 startLocal{0.f};    // its middle when let go of, in the gun's model space
-    glm::mat3 axesLocal{1.f};     // its turn in the gun's (its axes')
+    glm::mat3 axesLocal{1.f};     // its turn in the gun's (its axes') when let go of
     int chamber{-1};              // into this chamber of a heavy revolver (intoChamberHotspot; -1: along the load path)
+    // Its turn going in (shellrot): from axesLocal to how the receiver takes it (seatedTurn), its axis here (0: its
+    // model's forward, a shell's; 2: its up, a magazine's or the multi-rocket's: QC VR_Reload_RoundAxis).
+    int roundAxis{0};
+    int turnFrames{0};            // frames drawn going in
+    float turnFirst{-1.f};        // its axis's degrees off the receiver's on its first frame (-1: not measured),
+    float turnLast{-1.f};         // and on its last
 };
 
 constexpr int maxItems = collectfx::maxCopies;
@@ -160,6 +174,79 @@ void chamberCheck(const Item& it, const glm::vec3& end)
                    "middle %.2f off it)\n",
             it.chamber, static_cast<double>(off), static_cast<double>(across(axisW)));
     }
+}
+
+// How the round lies in the receiver, in the gun's turn's frame (as axesLocal): its axis along the way in (view::loadTurn),
+// its side across as the receiver's, of the two ways the nearer to its side when let go of (a round turns at most a
+// quarter about its own axis; the super shotgun's pair lies across its two chambers).
+[[nodiscard]] bool seatedTurn(const Item& it, const GunNow& g, const glm::mat3& gun, glm::mat3& out)
+{
+    glm::mat3 lie;
+    const bool known = it.gunEnt <= 0 ? view::loadTurn(it.gunHand, lie) : view::modelLoadTurn(g.prop.ent.model, g.open, lie);
+    glm::vec3 o, a, s;
+    if(!known || !gunPoint(it, g, glm::vec3{0.f}, o) || !gunPoint(it, g, lie[0], a) || !gunPoint(it, g, lie[1], s))
+    {
+        return false;
+    }
+    // (Through the gun's drawing, its scale and mirror, into its turn's frame.)
+    const glm::mat3 back = glm::transpose(gun);
+    const glm::vec3 way = back * (a - o);
+    const glm::vec3 across = back * (s - o);
+    if(glm::length(way) < 1e-6f)
+    {
+        return false;
+    }
+    const glm::vec3 t = glm::normalize(way);
+    glm::vec3 side = across - t * glm::dot(across, t);
+    if(glm::length(side) < 1e-6f)
+    {
+        return false;
+    }
+    side = glm::normalize(side);
+    if(glm::dot(side, it.axesLocal[1]) < 0.f)
+    {
+        side = -side;
+    }
+    out[1] = side;
+    if(it.roundAxis == 2)
+    {
+        out[2] = t;
+        out[0] = glm::cross(side, t);
+    }
+    else
+    {
+        out[0] = t;
+        out[2] = glm::cross(t, side);
+    }
+    return true;
+}
+
+// Degrees between two unit vectors.
+[[nodiscard]] float degreesOff(const glm::vec3& a, const glm::vec3& b)
+{
+    return glm::degrees(za::acos(za::clamp(glm::dot(glm::normalize(a), glm::normalize(b)), -1.f, 1.f)));
+}
+
+// The round's turn going in, `since` seconds after it was let go of: from axesLocal towards seatedTurn's, eased
+// exponentially (vr_reload_insert_turn_time the time constant: quick, then gentle; the same at any frame rate). Its axis's
+// degrees off the receiver's into `off` (-1: not known).
+[[nodiscard]] glm::mat3 turnGoingIn(const Item& it, const GunNow& g, const glm::mat3& gun, float since, float& off)
+{
+    off = -1.f;
+    glm::mat3 seated;
+    if(!seatedTurn(it, g, gun, seated))
+    {
+        return it.axesLocal;
+    }
+    const float tau = vr_reload_insert_turn_time.value;
+    glm::mat3 turn = it.axesLocal;
+    if(tau > 0.f)
+    {
+        const float w = 1.f - za::exp(-za::max(since, 0.f) / tau);
+        turn = glm::mat3_cast(glm::normalize(glm::slerp(glm::quat_cast(it.axesLocal), glm::quat_cast(seated), w)));
+    }
+    off = degreesOff(turn[it.roundAxis], seated[it.roundAxis]);
+    return turn;
 }
 
 // A world point in the gun's model space.
@@ -356,6 +443,8 @@ void parse()
             return;
         }
         it.axesLocal = glm::transpose(gun) * it.axes;
+        // (QC VR_Reload_RoundAxis: a magazine's and the multi-rocket's axis their up, any other round's its forward.)
+        it.roundAxis = !q_strcasecmp(model->name, "progs/mervup.mdl") || !q_strncasecmp(model->name, "progs/vr_mag_", 13) ? 2 : 0;
     }
     if(vr_debug_collect_fx.value)
     {
@@ -408,6 +497,13 @@ void frame(const hands::State& s)
             if(vr_debug_collect_fx.value && it.ent.model)
             {
                 Con_Printf("collect fx: %s gone in\n", it.ent.model->name);
+                if(it.intoGun)
+                {
+                    // (tests: shellrot_test.sh; its axis's degrees off the receiver's, the first and the last frame drawn)
+                    Con_Printf("collect fx: turned in: %s %.1f deg off the receiver's way, %.1f after %d frames (turn time %.2f)\n",
+                        it.ent.model->name, static_cast<double>(it.turnFirst), static_cast<double>(it.turnLast), it.turnFrames,
+                        static_cast<double>(vr_reload_insert_turn_time.value));
+                }
             }
             it.live = false;
             continue;
@@ -433,7 +529,14 @@ void frame(const hands::State& s)
                 it.live = false;
                 continue;
             }
-            it.axes = gun * it.axesLocal;
+            // Turned too (his note words_1201a item 2, shellrot): quickly from how it was let go of to how the receiver takes it.
+            float off = -1.f;
+            it.axes = gun * turnGoingIn(it, g, gun, static_cast<float>(vr_gametime - it.start), off);
+            if(it.turnFrames++ == 0)
+            {
+                it.turnFirst = off;
+            }
+            it.turnLast = off;
             held::anglesFromAxes(it.axes, it.ent.angles, it.ent.model->type == mod_brush);
             it.shrink = 1.f;
             const glm::vec3 origin = centre - it.axes * it.centreLocal;

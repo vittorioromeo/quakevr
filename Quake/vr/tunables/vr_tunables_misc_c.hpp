@@ -79,7 +79,7 @@ inline constexpr Tunable vr_coop_markers_vr_cone{"vr_coop_markers_vr_cone", "28"
 inline constexpr Tunable vr_coop_markers_vr_dist{"vr_coop_markers_vr_dist", "2.5", tunableValue("2.5")};
 inline constexpr Tunable vr_coop_markers_sendhz{"vr_coop_markers_sendhz", "10", tunableValue("10")};
 #else
-extern Tunable tunables[2727]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[2728]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_compat_muzzle = tunables[0];
 inline constexpr Tunable& vr_crates_exclude = tunables[51];
 inline constexpr Tunable& vr_carry_two_hands_detach = tunables[85];
@@ -121,34 +121,34 @@ inline constexpr Tunable& vr_crate_crowbar = tunables[288];
 inline constexpr Tunable& vr_crate_crowbar_max = tunables[289];
 inline constexpr Tunable& vr_crate_flaregun = tunables[290];
 inline constexpr Tunable& vr_crate_flaregun_max = tunables[291];
-inline constexpr Tunable& vr_cellcord_laser_x = tunables[612];
-inline constexpr Tunable& vr_cellcord_laser_y = tunables[613];
-inline constexpr Tunable& vr_cellcord_laser_z = tunables[614];
-inline constexpr Tunable& vr_cellcord_hammer_x = tunables[615];
-inline constexpr Tunable& vr_cellcord_hammer_y = tunables[616];
-inline constexpr Tunable& vr_cellcord_hammer_z = tunables[617];
-inline constexpr Tunable& vr_cellcord_superaxe_x = tunables[618];
-inline constexpr Tunable& vr_cellcord_superaxe_y = tunables[619];
-inline constexpr Tunable& vr_cellcord_superaxe_z = tunables[620];
-inline constexpr Tunable& vr_cellcord_lance_x = tunables[621];
-inline constexpr Tunable& vr_cellcord_lance_y = tunables[622];
-inline constexpr Tunable& vr_cellcord_lance_z = tunables[623];
-inline constexpr Tunable& vr_counter_window = tunables[1253];
-inline constexpr Tunable& vr_counter_damage = tunables[1254];
-inline constexpr Tunable& vr_counter_haptic = tunables[1255];
-inline constexpr Tunable& vr_climb_stamina_rate = tunables[1328];
-inline constexpr Tunable& vr_climb_stamina_rate_2h = tunables[1329];
-inline constexpr Tunable& vr_climb_prop_pull = tunables[1589];
-inline constexpr Tunable& vr_climb_prop_tilt = tunables[1590];
-inline constexpr Tunable& vr_climb_prop_slip = tunables[1591];
-inline constexpr Tunable& vr_climb_prop_letgo_speed = tunables[1592];
-inline constexpr Tunable& vr_climb_rung_max = tunables[1593];
-inline constexpr Tunable& vr_climb_rung_round = tunables[1594];
-inline constexpr Tunable& vr_climb_rung_tilt = tunables[1595];
-inline constexpr Tunable& vr_coop_markers_size = tunables[2723];
-inline constexpr Tunable& vr_coop_markers_vr_cone = tunables[2724];
-inline constexpr Tunable& vr_coop_markers_vr_dist = tunables[2725];
-inline constexpr Tunable& vr_coop_markers_sendhz = tunables[2726];
+inline constexpr Tunable& vr_cellcord_laser_x = tunables[613];
+inline constexpr Tunable& vr_cellcord_laser_y = tunables[614];
+inline constexpr Tunable& vr_cellcord_laser_z = tunables[615];
+inline constexpr Tunable& vr_cellcord_hammer_x = tunables[616];
+inline constexpr Tunable& vr_cellcord_hammer_y = tunables[617];
+inline constexpr Tunable& vr_cellcord_hammer_z = tunables[618];
+inline constexpr Tunable& vr_cellcord_superaxe_x = tunables[619];
+inline constexpr Tunable& vr_cellcord_superaxe_y = tunables[620];
+inline constexpr Tunable& vr_cellcord_superaxe_z = tunables[621];
+inline constexpr Tunable& vr_cellcord_lance_x = tunables[622];
+inline constexpr Tunable& vr_cellcord_lance_y = tunables[623];
+inline constexpr Tunable& vr_cellcord_lance_z = tunables[624];
+inline constexpr Tunable& vr_counter_window = tunables[1254];
+inline constexpr Tunable& vr_counter_damage = tunables[1255];
+inline constexpr Tunable& vr_counter_haptic = tunables[1256];
+inline constexpr Tunable& vr_climb_stamina_rate = tunables[1329];
+inline constexpr Tunable& vr_climb_stamina_rate_2h = tunables[1330];
+inline constexpr Tunable& vr_climb_prop_pull = tunables[1590];
+inline constexpr Tunable& vr_climb_prop_tilt = tunables[1591];
+inline constexpr Tunable& vr_climb_prop_slip = tunables[1592];
+inline constexpr Tunable& vr_climb_prop_letgo_speed = tunables[1593];
+inline constexpr Tunable& vr_climb_rung_max = tunables[1594];
+inline constexpr Tunable& vr_climb_rung_round = tunables[1595];
+inline constexpr Tunable& vr_climb_rung_tilt = tunables[1596];
+inline constexpr Tunable& vr_coop_markers_size = tunables[2724];
+inline constexpr Tunable& vr_coop_markers_vr_cone = tunables[2725];
+inline constexpr Tunable& vr_coop_markers_vr_dist = tunables[2726];
+inline constexpr Tunable& vr_coop_markers_sendhz = tunables[2727];
 #endif
 
 } // namespace qvr
