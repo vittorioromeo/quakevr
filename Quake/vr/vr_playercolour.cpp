@@ -1,10 +1,11 @@
 // vr_playercolour.cpp -- a player's colour is his Player Effects Hue (vr_playercolour.hpp; splitmenu2).
 
 #include "vr_playercolour.hpp"
+#include "cvar_type.h"
+#include "client_seat.h"
 
 #include "vr_client.hpp"
 #include "vr_cvars.hpp"
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "common.h"
 #include "cvar.h"

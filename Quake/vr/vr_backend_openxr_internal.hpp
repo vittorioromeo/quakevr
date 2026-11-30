@@ -7,6 +7,7 @@
 // jni.h first: its JNIEnv methods name a parameter `cls`, which client.h's splitscreen macro (`cls` = the seat's client
 // static) would rewrite once any engine header is in (the Android build failed in jni.h after the split merge).
 #if defined(QVR_HAVE_OPENXR) && defined(__ANDROID__)
+#include <stdint.h>
 #include <jni.h>
 #endif
 

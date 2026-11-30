@@ -1,15 +1,16 @@
 // vr_bullettime.cpp -- see vr_bullettime.hpp.
 
 #include "vr_bullettime.hpp"
+#include "cvar_type.h"
+#include "keys_seat.h"
+#include "vr_hand.hpp"
 #include <stdlib.h>
 #include "vr_box3d.hpp"
 #include "vr_cvars.hpp"
 #include "vr_tunables.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "q_items.h"
 #include "common.h"
-#include "cvar.h"
 #include "cmd.h"
 #include "progs.h"
 #include "server.h"

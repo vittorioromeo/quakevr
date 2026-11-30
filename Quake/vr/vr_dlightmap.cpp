@@ -13,11 +13,9 @@
 #include "vr_dlightmap.hpp"
 
 #include "vr_cvars.hpp"
-#include "q_stdinc.h"
 #include "sys.h"
 #include "common.h"
 #include "cmd.h"
-#include "q_gl.h"
 #include "console.h"
 #include "render.h"
 #include "client.h"
@@ -28,9 +26,7 @@
 #include "vr_engine_render.hpp"
 #include "vr_profile.h"
 #include "vr_mem.hpp"
-#include "vr_profile.hpp"
 #include "vr_testkit.hpp"
-#include "vr_zancle.hpp"
 #include "vr_api.h"
 #include "vr_api_render.h"
 

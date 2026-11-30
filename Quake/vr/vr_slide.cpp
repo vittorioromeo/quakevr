@@ -2,13 +2,13 @@
 // archive/ROUND25.md, "Sliding in VR").
 
 #include "vr_slide.hpp"
+#include "q_types.h"
 
 #include "vr_api.h"
 #include "vr_avatar.hpp"
 #include "vr_cvars.hpp"
 #include "vr_hands.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "common.h"
 #include "mathlib.h"
 #include "cmd.h"

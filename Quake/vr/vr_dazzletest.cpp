@@ -15,7 +15,6 @@
 #include "vr_cvars.hpp"
 #include "vr_dazzledata.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "strl_fn.h"
 #include "common.h"
 #include "cvar.h"

@@ -1,5 +1,6 @@
 // vr_weapons.cpp -- see vr_weapons.hpp.
 
+#include "cvar_type.h"
 #include <stdlib.h>
 #include "vr_modelmetadata.hpp"
 #include "vr_weapons.hpp"

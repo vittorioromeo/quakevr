@@ -11,12 +11,11 @@
 // turns.
 
 #include "vr_torso.hpp"
+#include "vr_hand.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "cmd.h"
 #include "console.h"
 #include "vr_hands.hpp"
-#include "vr_backend.hpp"
 #include "vr_tunables.hpp"
 #include "vr_units.hpp"
 #include "vr_geom.hpp"

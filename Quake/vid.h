@@ -45,10 +45,7 @@ extern modestate_t	modestate;
 // a pixel can be one, two, or four bytes
 typedef byte pixel_t;
 
-typedef struct vrect_s
-{
-	int	x, y, width, height;
-} vrect_t;
+#include "vid_rect.h"
 
 typedef struct
 {

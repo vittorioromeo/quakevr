@@ -8,7 +8,6 @@
 #include "vr_tunables.hpp"
 #include "vr_decals.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "q_items.h"
 #include "strl_fn.h"
@@ -44,7 +43,6 @@
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/Random/FastNonCryptoRng.hpp"
 #include "Zancle/Container/Vector.hpp"
-#include "vr_zancle.hpp"
 
 namespace qvr::playergore
 {

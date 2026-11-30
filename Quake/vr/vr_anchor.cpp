@@ -1,9 +1,9 @@
+#include "q_types.h"
 #include "vr_alloccount.h"
 // vr_anchor.cpp -- see vr_anchor.hpp.
 
 #include "vr_anchor.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "common.h"
 #include "cmd.h"
 #include "console.h"
@@ -23,7 +23,6 @@
 #include "Zancle/Container/AnkerlUnorderedDense.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/String/String.hpp"
-#include "vr_zancle.hpp"
 #include "vr_api.h"
 
 #include <stdio.h>

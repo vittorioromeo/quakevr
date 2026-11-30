@@ -1,9 +1,11 @@
 // vr_mpavatar.cpp -- other players' VR state (QVR_SVC_AVATAR; vr_mpavatar.hpp): kept, drawn, reported.
 
 #include "vr_mpavatar.hpp"
+#include "q_types.h"
+#include "cvar_type.h"
+#include "vr_hand.hpp"
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "q_items.h"
 #include "strl_fn.h"
@@ -31,7 +33,6 @@
 
 #include "vr_agarmor.hpp"
 #include "vr_avatar.hpp"
-#include "vr_backend.hpp"
 #include "Zancle/Base/IsFinite.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strcmp.hpp"

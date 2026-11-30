@@ -1,5 +1,6 @@
 // vr_extmaps.cpp -- see vr_extmaps.hpp.
 
+#include "q_types.h"
 #include "vr_modelmetadata.hpp"
 #include "vr_extmaps.hpp"
 #include "vr_cvars.hpp"
@@ -35,7 +36,6 @@
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/String/String.hpp"
-#include "vr_zancle.hpp"
 #include "vr_api.h"
 #include "vr_api_render.h"
 

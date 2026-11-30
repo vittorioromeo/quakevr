@@ -20,14 +20,13 @@
 // vr_flat_attach_debug 1 prints the trip's steps (flatattach: ...); vr_flatattach_report its state and counts.
 
 #include "vr_flatattach.hpp"
+#include "vr_hand.hpp"
 
 #include "vr_api.h"
 #include "vr_attach.hpp"
-#include "vr_backend.hpp" // HAND_OFF / HAND_MAIN
 #include "vr_client.hpp"
 #include "vr_cvars.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "common.h"
 #include "cmd.h"
 #include "console.h"
@@ -42,7 +41,6 @@
 
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
-#include "vr_zancle.hpp"
 
 namespace qvr::flatattach
 {

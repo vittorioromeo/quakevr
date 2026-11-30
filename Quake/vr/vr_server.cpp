@@ -1,5 +1,7 @@
 // vr_server.cpp -- server side of the Quake VR protocol extensions (see vr_protocol.hpp).
 
+#include "q_types.h"
+#include "cvar_type.h"
 #include <math.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -36,7 +38,6 @@
 #include "vr_clientprefs.hpp"
 #include "vr_motion.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "q_items.h"
 #include "sys.h"
@@ -55,7 +56,6 @@
 #include "host.h"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/String/String.hpp"
-#include "vr_flatplay.hpp"
 #include "vr_progs.hpp"
 #include "vr_protocol.hpp"
 #include "vr_playerhit.hpp"

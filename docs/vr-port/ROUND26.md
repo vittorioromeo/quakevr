@@ -10622,6 +10622,21 @@ Each case run with run_baseline (`--slow --no-cache --only`, QVR_NO_POOL=1), 3 r
 
 vr_menu_filter_test "best suggestion" failure was a stale expectation, not a ranking bug: Fold Animation Time lives under Advanced Settings (menunav4 moved it out of the Options tree), and the root phase types on Options, whose suggestions cover only its own tree (the only hits for "fold anim" were weak ones, Teleport first). The phase now types "teleport rang" and expects Teleport Range (Options > Comfort, Teleport and Turning). vr_menu_filter_test 32/0 VR and flat, vr_menu_search_filter_test 12/0.
 
+## Include untangling, phase 5: the shared VR headers (vr_seat, vr_cvars, vr_main) slimmed (branch agent/includes-5, 2026-11-30)
+
+- What: small engine headers for what the shared VR headers embed: `q_types.h` (Quake's plain types, no C library),
+  `vid_rect.h`, `refdef.h`, `client_seat.h` (the seat's input/view/HUD structs), `keys_seat.h`, `cvar_type.h`; the big
+  headers include them. vr_seat.hpp, vr_cvars.hpp and vr_main.hpp now include only those (vr_main.hpp declares the
+  backend's types; `vr_hand.hpp` has the Hand enum). `replace_vr_engine.py --transitive --drop --force=...` (new options)
+  gave 502 VR files their own includes and dropped the unused project headers from .cpp files.
+- Proof: obj_compare (--old-tree --align-lines) 58 of 60 sampled files byte-identical (2 OpenXR files: no old side).
+- Numbers (BUILD_SPEED.md, "includes-5"): the headers alone 4-10x cheaper (vr_seat.hpp 220 -> 19 ms, vr_main.hpp
+  422 -> 61, vr_cvars.hpp 195 -> 59, loaded machine); full rebuilds unchanged within noise (his path 792 -> 889 CPU-s,
+  no PCH 948 -> 1004, load ~67%): glm, q_stdinc.h and progs.h still reach every VR file through its own includes. Gain:
+  edits of client.h / keys.h / render.h / cvar.h / vr_backend.hpp recompile only their users.
+- Not done: the vr_cvars.hpp split by area and glm in vr_backend.hpp's Pose (BUILD_SPEED "Next": a slim glm core first).
+- Tests: none (his words: build only). Kit build (ccache, no PCH), his path profiled with and without PCH, Android native
+  build (OpenXR on): see the report.
 ## threadpool1: the job system audited and documented; the armed humanoids' solve batch runs the longest first (branch agent/threadpool1, 2026-11-30)
 
 His words (2026-11-28/30): QuakeC to C++ "correct, idiomatic, then the thread pool, then benchmarks"; "let's have some

@@ -10,6 +10,7 @@
 // ramp in, bursts and lulls, fatigue, a flinch when hit, its health) and a guard that eases it off as the hold lags make
 // two grunts never move alike and the hold never break from its struggle alone.
 
+#include <stdint.h>
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>
 #include "q_stdinc.h"

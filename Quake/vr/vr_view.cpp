@@ -1,8 +1,11 @@
 // vr_view.cpp -- see vr_view.hpp. Ported from the old engine's view.cpp (V_RenderView_*).
 
+#include <stddef.h>
+#include "q_types.h"
+#include "client_seat.h"
+#include "vr_hand.hpp"
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "q_items.h"
 #include "common.h"
@@ -132,7 +135,6 @@
 #include "vr_seat.hpp"
 #include "vr_seated.hpp"
 #include "vr_ragtool.hpp"
-#include "vr_crosshair.hpp"
 #include "vr_flatattach.hpp"
 #include "vr_flatgrenade.hpp"
 #include "vr_flatplay.hpp"

@@ -14,11 +14,12 @@
 // Never with the other ImGui tools (the Rig Studio, the wave editor, the Weapon Studio): it does not open while one is,
 // and closes when one opens.
 
+#include "cvar_type.h"
+#include "keys_seat.h"
 #include <stdint.h>
 #include "vr_armourstudio.hpp"
 #include "vr_armourdata.hpp"
 #include "vr_cvars.hpp"
-#include "q_stdinc.h"
 #include "strl_fn.h"
 #include "common.h"
 #include "cvar.h"

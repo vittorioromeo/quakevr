@@ -3,8 +3,6 @@
 #include "vr_bloom.hpp"
 #include "vr_cvars.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
-#include "q_gl.h"
 #include "console.h"
 #include "gl_texmgr.h"
 #include "glquake.h"

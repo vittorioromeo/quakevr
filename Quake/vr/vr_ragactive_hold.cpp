@@ -2,6 +2,7 @@
 // another monster while falling, a living one's climb up a ledge. Moved out of vr_ragactive.cpp; what they share is
 // vr_ragactive_internal.hpp.
 
+#include <stdint.h>
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>
 #include "q_stdinc.h"

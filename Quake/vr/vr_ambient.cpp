@@ -1,8 +1,8 @@
 // vr_ambient.cpp -- see vr_ambient.hpp.
 
 #include "vr_ambient.hpp"
+#include "q_types.h"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "sys.h"
 #include "common.h"
 #include "bspfile.h"

@@ -12,6 +12,8 @@
 // only scrolls a page with a scrollbar or is DPAD UP/DOWN (never left/right: it doesn't change
 // settings); the menu button closes the menu from any page.
 
+#include "keys_seat.h"
+#include "vr_hand.hpp"
 #include <stdlib.h>
 #include "vr_animrec.hpp"
 #include "vr_testkit.hpp"
@@ -21,7 +23,6 @@
 #include "vr_magholster.hpp"
 #include <glm/glm.hpp>
 #include "q_version.h"
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "q_items.h"
 #include "sys.h"

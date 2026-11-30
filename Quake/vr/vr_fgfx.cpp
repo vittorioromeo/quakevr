@@ -1,9 +1,8 @@
 // vr_fgfx.cpp -- see vr_fgfx.hpp.
 
 #include "vr_fgfx.hpp"
+#include "cvar_type.h"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
-#include "cvar.h"
 #include "console.h"
 #include "render.h"
 #include "client.h"

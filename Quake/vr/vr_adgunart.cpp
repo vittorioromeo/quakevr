@@ -9,8 +9,8 @@
 // light kept), decals painted where its sides face (each texel's place on the model found through its triangle), the
 // add-ons' surfaces painted as they are laid out.
 
+#include "q_types.h"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "sys.h"
 #include "common.h"
 #include "cmd.h"

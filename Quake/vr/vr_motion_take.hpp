@@ -10,6 +10,7 @@
 
 #pragma once
 
+#include "vr_hand.hpp"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "vr_backend.hpp"

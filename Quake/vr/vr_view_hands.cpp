@@ -2,9 +2,11 @@
 // (setupRigHand), ground and free spots, limb holds, setupHand and drawHand.
 // Split from vr_view.cpp (a pure move); what they share is in vr_view_internal.hpp.
 
+#include <stdio.h>
+#include "q_types.h"
+#include "vr_hand.hpp"
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "q_items.h"
 #include "common.h"

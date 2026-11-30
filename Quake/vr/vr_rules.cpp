@@ -12,12 +12,10 @@
 
 #include "vr_rules.hpp"
 #include "vr_ad.hpp"
-#include "vr_cvars.hpp"
 #include "vr_dwell.hpp"
 #include "vr_quoth.hpp"
 #include "vr_mapinstall.hpp"
 #include "vr_mapindex.hpp"
-#include "q_stdinc.h"
 #include "strl_fn.h"
 #include "common.h"
 #include "cvar.h"

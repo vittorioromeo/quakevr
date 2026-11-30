@@ -1,14 +1,14 @@
 // vr_worldtext.cpp -- see vr_worldtext.hpp.
 
 #include "vr_worldtext.hpp"
+#include "cvar_type.h"
+#include "keys_seat.h"
 #include "vr_arenacards.hpp"
 #include "vr_mem.hpp"
 #include "vr_waveeditor.hpp"
 #include "vr_cvars.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "common.h"
-#include "cvar.h"
 #include "progs.h"
 #include "server.h"
 #include "console.h"

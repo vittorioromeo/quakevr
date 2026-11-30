@@ -5,7 +5,6 @@
 #include "vr_backend.hpp"
 #include "vr_cvars.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "common.h"
 #include "protocol.h"
 #include "cmd.h"

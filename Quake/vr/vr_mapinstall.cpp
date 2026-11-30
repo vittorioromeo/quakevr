@@ -15,7 +15,6 @@
 #include "vr_mapinstall.hpp"
 #include <stdio.h>
 #include "vr_cvars.hpp"
-#include "q_stdinc.h"
 #include "sys.h"
 #include "common.h"
 #include "cvar.h"
@@ -32,7 +31,6 @@
 #include "vr_mem.hpp"
 #include "vr_sha256.hpp"
 #include "vr_slipseer.hpp"
-#include "vr_zancle.hpp"
 
 #include "SDL_timer.h"
 

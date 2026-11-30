@@ -1,6 +1,9 @@
 // vr_text3d.cpp -- see vr_text3d.hpp. Layout from the old engine's R_DrawWorldText.
 
 #include "vr_text3d.hpp"
+#include "q_types.h"
+#include "cvar_type.h"
+#include "client_seat.h"
 #include <math.h>
 #include "vr_fontstyle.hpp"
 #include "vr_testkit.hpp"
@@ -9,7 +12,6 @@
 #include "vr_gfx.hpp"
 #include "vr_glutil.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "common.h"
 #include "mathlib.h"
 #include "cvar.h"

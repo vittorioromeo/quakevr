@@ -1,5 +1,8 @@
 // vr_retro.cpp -- see vr_retro.hpp (the settings, the overrides) and vr_retro.h (the shaders' side).
 
+#include "q_types.h"
+#include "cvar_type.h"
+#include "keys_seat.h"
 #include "vr_strings.hpp"
 #include "vr_geom.hpp"
 #include "vr_retro.hpp"
@@ -8,14 +11,12 @@
 #include "vr_retro.h"
 #include "vr_cvars.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "strl_fn.h"
 #include "common.h"
 #include "mathlib.h"
 #include "cvar.h"
 #include "cmd.h"
-#include "q_gl.h"
 #include "console.h"
 #include "render.h"
 #include "client.h"
@@ -32,7 +33,6 @@
 #include "vr_hands.hpp"
 #include "vr_lines.hpp"
 #include "vr_menu.hpp"
-#include "vr_mem.hpp"
 #include "vr_text3d.hpp"
 #include "vr_view.hpp"
 #include "vr_zancle.hpp"

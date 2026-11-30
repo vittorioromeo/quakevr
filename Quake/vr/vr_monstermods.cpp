@@ -19,9 +19,9 @@
 // AD's death guard and crossbow knight as armed knights: their models made from AD's without the weapon, their frames in
 // the knight's order (VR_AdArmedModelFile, at the end).
 
+#include "q_types.h"
 #include "vr_modelmetadata.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "sys.h"
 #include "common.h"
 #include "console.h"

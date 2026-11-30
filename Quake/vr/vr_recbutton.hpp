@@ -4,6 +4,7 @@
 
 #pragma once
 
+#include "vr_hand.hpp"
 #include "vr_backend.hpp"
 
 #include "Zancle/Base/GetArraySize.hpp"

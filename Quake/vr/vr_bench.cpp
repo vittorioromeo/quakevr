@@ -1,6 +1,7 @@
 // vr_bench.cpp -- see vr_bench.hpp.
 
 #include "vr_bench.hpp"
+#include "cvar_type.h"
 #include <stdint.h>
 #include "vr_tracy.h"
 #include "vr_cvars.hpp"

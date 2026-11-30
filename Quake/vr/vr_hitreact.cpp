@@ -1,5 +1,6 @@
 // vr_hitreact.cpp -- living hit reactions (vr_hitreact.hpp; archive/ROUND22.md, "Active ragdolls: living hit reactions").
 
+#include "q_types.h"
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -19,7 +20,6 @@
 #include "vr_tunables.hpp"
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>
-#include "q_stdinc.h"
 #include "strl_fn.h"
 #include "common.h"
 #include "mathlib.h"
@@ -40,7 +40,6 @@
 #include "vr_mem.hpp"
 #include "vr_poselive.hpp"
 #include "vr_posestudio.hpp"
-#include "vr_rigseq.hpp"
 #include "vr_rig2.hpp"
 #include "vr_rigstudio.hpp"
 #include "vr_view.hpp"

@@ -3,9 +3,9 @@
 // These change vanilla behaviour, so they default to off and are enabled by the Quake VR
 // game folder's quakevr.cfg.
 
+#include "q_types.h"
 #include "vr_cvars.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "mathlib.h"
 #include "pr_comp.h"
 #include "progs.h"

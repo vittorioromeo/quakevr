@@ -10,10 +10,10 @@
 //     hues: the scene's own colours subtracted); in each seat's scope the effects'
 //     hue (hue::of) is its own; a picture of the tiles.
 // Verdict "seat_opts_test: N passed, M failed" (Misc/quakevr/seat_opts_test.sh runs N = 2, 3, 4).
+#include "keys_seat.h"
 #include "vr_seat.hpp"
 
 #include "vr_cvars.hpp"
-#include "q_stdinc.h"
 #include "common.h"
 #include "cvar.h"
 #include "cmd.h"

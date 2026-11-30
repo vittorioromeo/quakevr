@@ -1,6 +1,10 @@
 // vr_seat.cpp -- splitscreen seats (vr_seat.hpp; docs/vr-port/SPLITSCREEN.md): the seats, the current one, the
 // `seat` command, and vr_seat_test (two seats' state kept apart).
 #include "vr_seat.hpp"
+#include "q_types.h"
+#include "vid_rect.h"
+#include "client_seat.h"
+#include "keys_seat.h"
 #include "menu.h"
 #include <stdio.h>
 #include "Zancle/Base/Strcmp.hpp"
@@ -10,7 +14,6 @@
 
 #include "vr_avatar.hpp"
 #include "vr_bindsetup.hpp"
-#include "q_stdinc.h"
 #include "strl_fn.h"
 #include "common.h"
 #include "mathlib.h"
@@ -18,7 +21,6 @@
 #include "net.h"
 #include "cmd.h"
 #include "console.h"
-#include "vid.h"
 #include "screen.h"
 #include "render.h"
 #include "view.h"

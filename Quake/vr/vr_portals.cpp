@@ -1,16 +1,16 @@
 // vr_portals.cpp -- see vr_portals.hpp.
 
 #include "vr_portals.hpp"
+#include <stdio.h>
+#include "q_types.h"
 #include "vr_cvars.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "sys.h"
 #include "common.h"
 #include "bspfile.h"
 #include "mathlib.h"
 #include "cmd.h"
-#include "q_gl.h"
 #include "pr_comp.h"
 #include "progs.h"
 #include "server.h"
@@ -33,7 +33,6 @@
 #include "vr_main.hpp"
 #include "vr_mem.hpp"
 #include "vr_move.hpp"
-#include "vr_physics.hpp"
 #include "vr_progs.hpp"
 #include "vr_trace.hpp"
 #include "vr_protocol.hpp"

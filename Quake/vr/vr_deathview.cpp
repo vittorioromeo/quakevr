@@ -13,6 +13,7 @@
 // It needs a body (vr_death_view 1 or 2); a menu still takes the view out to Third Person's place.
 
 #include "vr_deathview.hpp"
+#include "keys_seat.h"
 
 #include "vr_comfortfade.hpp"
 #include "vr_cvars.hpp"
@@ -20,7 +21,6 @@
 #include "vr_tunables.hpp"
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>
-#include "q_stdinc.h"
 #include "q_items.h"
 #include "cmd.h"
 #include "progs.h"

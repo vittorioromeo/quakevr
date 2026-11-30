@@ -1,8 +1,9 @@
+#include "q_types.h"
+#include "keys_seat.h"
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "vr_alloccount.h"
 // vr_menubrand.cpp -- the menus in Quake VR's colours:
 //
 // - The banner: Quake VR: UNLEASHED's vertical logo (quakevr/gfx/vr/menu_banner.png, made by
@@ -33,7 +34,6 @@
 #include "vr_color.hpp"
 #include "vr_cvars.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "strl_fn.h"
 #include "common.h"
 #include "console.h"

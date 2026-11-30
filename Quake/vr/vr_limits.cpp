@@ -6,10 +6,10 @@
 // more or a large one; the ones listed here still have one (most are the network protocol's or the renderer's).
 
 #include "vr_limits.hpp"
+#include "cvar_type.h"
 
 #include "vr_cvars.hpp"
 #include "vr_decals.hpp"
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "q_items.h"
 #include "sys.h"

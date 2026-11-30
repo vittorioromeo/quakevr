@@ -13,16 +13,17 @@
 //   - the stick steers onto the corner's Options shortcut button: lit under it; A opens Options.
 // Pictures (run.sh -Out composes them): the cursor on a row of seat 2's menu, then on the shortcut button.
 // Verdict "seat_menupad_test: N passed, M failed" (Misc/quakevr/seat_menupad_test.sh).
+#include "q_types.h"
+#include "vid_rect.h"
+#include "keys_seat.h"
 #include "vr_seat.hpp"
 
 #include "vr_cvars.hpp"
-#include "q_stdinc.h"
 #include "common.h"
 #include "cvar.h"
 #include "cmd.h"
 #include "server.h"
 #include "console.h"
-#include "vid.h"
 #include "screen.h"
 #include "client.h"
 #include "keys.h"
@@ -37,7 +38,6 @@
 #include "Zancle/Math/Fabs.hpp"
 #include "Zancle/Math/Sqrt.hpp"
 
-#include "vr_api.h"
 
 #include "SDL_gamecontroller.h"
 

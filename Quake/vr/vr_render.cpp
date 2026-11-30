@@ -8,13 +8,14 @@
 //     * T(hdr->scale_origin) * S(hdr->scale)                                   (Ironwail)
 //     * S(model scale) * T(network model_offset)                               (post)
 
+#include "q_types.h"
+#include "vr_hand.hpp"
 #include <math.h>
 #include "vr_modelmetadata.hpp"
 #include "vr_geom.hpp"
 #include "vr_render.hpp"
 #include "vr_mpavatar.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "sys.h"
 #include "common.h"
@@ -30,7 +31,6 @@
 #include "glquake.h"
 #include "Zancle/Math/Clamp.hpp"
 #include "vr_engine_render.hpp"
-#include "vr_backend.hpp"
 #include "vr_view.hpp"
 #include "vr_agarmor.hpp"
 #include "vr_anchor.hpp"

@@ -4,7 +4,7 @@
 // number, or a matrix that scales it unevenly. (Vittorio, 2026-10-09: a parried enemy's body "all distorted and
 // flattened".)
 
-#include "q_stdinc.h"
+#include "q_types.h"
 #include "protocol.h"
 #include "cmd.h"
 #include "console.h"

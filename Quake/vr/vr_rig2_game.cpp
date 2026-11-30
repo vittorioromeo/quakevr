@@ -14,6 +14,8 @@
 //   its grip frame's turn), its weapons carried with the hands as drawn; a take's legs (aglegs) on the leg bones
 //   (legsOnRig).
 
+#include "q_types.h"
+#include "cvar_type.h"
 #include <stdint.h>
 #include <stdlib.h>
 #include "vr_testkit.hpp"
@@ -23,7 +25,6 @@
 #include "vr_animsmooth.hpp"
 #include "vr_aglegs.hpp"
 #include "vr_cvars.hpp"
-#include "q_stdinc.h"
 #include "strl_fn.h"
 #include "common.h"
 #include "cvar.h"

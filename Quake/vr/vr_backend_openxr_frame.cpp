@@ -2,6 +2,9 @@
 // the views and the head, the eye images, xrEndFrame and its layers, the calls timed, the hidden area, the swapchains
 // made and their images.
 
+#include <stdint.h>
+#include "vr_bodytrack_xr.hpp"
+#include "vr_hand.hpp"
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>
 #include "q_stdinc.h"

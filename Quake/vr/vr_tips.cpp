@@ -1,10 +1,11 @@
 // vr_tips.cpp -- see vr_tips.hpp.
 
 #include "vr_tips.hpp"
+#include "q_types.h"
+#include "keys_seat.h"
 #include "vr_cvars.hpp"
 #include "vr_debris.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "common.h"
 #include "cmd.h"
 #include "progs.h"

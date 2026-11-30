@@ -1,12 +1,13 @@
 // vr_magholster.cpp -- see vr_magholster.hpp.
 
 #include "vr_magholster.hpp"
+#include "cvar_type.h"
+#include "keys_seat.h"
+#include "vr_hand.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "q_items.h"
 #include "sys.h"
 #include "common.h"
-#include "cvar.h"
 #include "cmd.h"
 #include "server.h"
 #include "console.h"

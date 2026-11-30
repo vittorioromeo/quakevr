@@ -1,4 +1,5 @@
-#include "vr_alloccount.h"
+#include "cvar_type.h"
+#include "vr_hand.hpp"
 // vr_notectx.cpp -- see vr_notectx.hpp.
 
 #include "vr_notectx.hpp"
@@ -8,16 +9,13 @@
 #include "vr_checklist.hpp"
 #include "vr_cvars.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "common.h"
-#include "cvar.h"
 #include "progs.h"
 #include "server.h"
 #include "gl_model.h"
 #include "host.h"
 #include "vr_engine_server.hpp"
-#include "vr_backend.hpp"
 #include "vr_foegrab.hpp"
 #include "vr_motion.hpp"
 #include "vr_progs.hpp"
@@ -32,7 +30,6 @@
 #include "Zancle/Vocabulary/Pair.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/String/String.hpp"
-#include "vr_zancle.hpp"
 #include "vr_api.h"
 
 #include <stdio.h>

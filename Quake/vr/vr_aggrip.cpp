@@ -1,6 +1,7 @@
 // vr_aggrip.cpp -- armed monsters' grip offsets (vr_aggrip.hpp).
 
 #include "vr_aggrip.hpp"
+#include "cvar_type.h"
 #include <glm/glm.hpp>
 #include "q_stdinc.h"
 #include "strl_fn.h"

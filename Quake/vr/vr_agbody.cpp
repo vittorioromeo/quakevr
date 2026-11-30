@@ -5,7 +5,6 @@
 #include "vr_cvars.hpp"
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>
-#include "q_stdinc.h"
 #include "common.h"
 #include "console.h"
 #include "client.h"

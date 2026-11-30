@@ -1,6 +1,7 @@
 // vr_lancecharge.cpp -- Dwell's Crystal Lance's charged shot as drawn and heard (vr_lancecharge.hpp).
 
 #include "vr_lancecharge.hpp"
+#include "q_types.h"
 #include <stdlib.h>
 
 #include "vr_anchor.hpp"
@@ -8,7 +9,6 @@
 #include "vr_backend.hpp"
 #include "vr_cvars.hpp"
 #include "vr_emissive.hpp"
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "common.h"
 #include "bspfile.h"

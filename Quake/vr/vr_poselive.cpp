@@ -3,7 +3,6 @@
 #include "vr_poselive.hpp"
 #include "vr_cvars.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "common.h"
 #include "cvar.h"
 #include "cmd.h"
@@ -19,7 +18,6 @@
 #include "Zancle/Math/Fabs.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/String/String.hpp"
-#include "vr_zancle.hpp"
 
 #include <math.h>
 #include <string.h>

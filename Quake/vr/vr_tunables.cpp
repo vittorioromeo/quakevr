@@ -18,6 +18,7 @@
 // A release build reads each constant's default, folded in at compile time; none of this is in it (the stand-ins stay,
 // constant: the QC reads them by name the same way in both builds).
 
+#include "cvar_type.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include "vr_cvars.hpp"

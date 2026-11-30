@@ -12,13 +12,13 @@
 // With the VR menu style (vr_menuui.cpp) the menu panel is sized by the menu's pixels, and a laser
 // from a hand points at it.
 
+#include "keys_seat.h"
+#include "vr_hand.hpp"
 #include "vr_cvars.hpp"
 #include "vr_deathview.hpp"
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>
-#include "q_stdinc.h"
 #include "common.h"
-#include "q_gl.h"
 #include "console.h"
 #include "vid.h"
 #include "screen.h"
@@ -60,7 +60,6 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Remainder.hpp"
 #include "Zancle/Math/Clamp.hpp"
-#include "vr_zancle.hpp"
 #include "vr_toolgun.hpp"
 #include "vr_visor.hpp"
 #include "vr_arenacards.hpp"

@@ -38,15 +38,14 @@
 // units short of its destination (the tests' blocked port).
 
 #include "vr_flatprocreload.hpp"
+#include "vr_hand.hpp"
 #include "vr_seat.hpp"
 
 #include "vr_api.h"
-#include "vr_backend.hpp" // HAND_OFF / HAND_MAIN
 #include "vr_body.hpp"
 #include "vr_client.hpp"
 #include "vr_cvars.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "common.h"
 #include "cvar.h"
@@ -81,7 +80,6 @@
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sin.hpp"
-#include "vr_zancle.hpp"
 
 namespace qvr::flatprocreload
 {

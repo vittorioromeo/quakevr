@@ -7,6 +7,7 @@
 
 // Only the cvar type: modules that need nothing else of the engine stay free of its headers.
 extern "C" {
+#include "cvar_type.h"
 #include "q_stdinc.h"
 #include "cvar.h"
 }

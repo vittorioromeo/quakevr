@@ -1,3 +1,4 @@
+#include "q_types.h"
 #include <math.h>
 #include "vr_alloccount.h"
 // vr_modelload.cpp -- what Quake VR adds to loading models (gl_model.c calls these): the light's directions beside a

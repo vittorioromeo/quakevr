@@ -21,6 +21,7 @@
 // letters, digits and _ . / - only. A request already there when the game starts is not run.
 
 #include "vr_blender.hpp"
+#include "vr_hand.hpp"
 #include "vr_backend.hpp"
 #include "vr_cvars.hpp"
 #include <glm/glm.hpp>

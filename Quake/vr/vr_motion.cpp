@@ -1,6 +1,9 @@
 // vr_motion.cpp -- the motion recorder: see vr_motion.hpp and docs/vr-port/MOTIONS.md. Recording, the
 // take file, the server's samples and the QC's events; playback is vr_motion_play.cpp.
 
+#include "cvar_type.h"
+#include "keys_seat.h"
+#include "vr_hand.hpp"
 #include "vr_menuui.hpp"
 #include "vr_motion.hpp"
 #include "vr_motion_take.hpp"
@@ -9,7 +12,6 @@
 #include "vr_cvars.hpp"
 #include "vr_tunables.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "q_items.h"
 #include "sys.h"

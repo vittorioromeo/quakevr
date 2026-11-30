@@ -1,11 +1,10 @@
 // vr_gadgetlock.cpp -- the wrist gadget locked while both hands hold one thing (vr_gadgetlock.hpp).
 
 #include "vr_gadgetlock.hpp"
+#include "vr_hand.hpp"
 #include "vr_axestick.hpp"
-#include "vr_backend.hpp"
 #include "vr_box3d.hpp"
 #include "vr_cvars.hpp"
-#include "q_stdinc.h"
 #include "progs.h"
 #include "server.h"
 #include "console.h"

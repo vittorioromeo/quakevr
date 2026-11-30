@@ -1,5 +1,6 @@
 // vr_props.cpp -- see vr_props.hpp.
 
+#include "cvar_type.h"
 #include <glm/glm.hpp>
 #include "q_stdinc.h"
 #include "strl_fn.h"

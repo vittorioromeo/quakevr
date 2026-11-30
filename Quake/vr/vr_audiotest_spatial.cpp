@@ -1,7 +1,7 @@
 // vr_audiotest_spatial.cpp -- vr_snd_test's circle, ild and clicks (see vr_audiotest.cpp).
 
+#include <stdio.h>
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "sys.h"
 #include "console.h"
 #include "q_sound.h"

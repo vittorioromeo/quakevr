@@ -3,7 +3,6 @@
 #include "vr_relight_vis.hpp"
 
 #include "vr_cvars.hpp"
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "strl_fn.h"
 #include "common.h"

@@ -2,9 +2,11 @@
 // weapon's text, hotspot frames, the drawn weapon's record, animation motion.
 // Split from vr_view.cpp (a pure move); what they share is in vr_view_internal.hpp.
 
+#include <stdio.h>
+#include "q_types.h"
+#include "vr_hand.hpp"
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>
-#include "q_stdinc.h"
 #include "q_items.h"
 #include "strl_fn.h"
 #include "common.h"
@@ -27,7 +29,6 @@
 #include "Zancle/String/ToString.hpp"
 #include "Zancle/Vocabulary/Pair.hpp"
 #include "vr_anchor.hpp"
-#include "vr_backend.hpp"
 #include "vr_color.hpp"
 #include "vr_drawblend.hpp"
 #include "vr_emissive.hpp"
@@ -52,7 +53,6 @@
 #include "vr_adguns.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_flatprocreload.hpp"
-#include "vr_flatsight.hpp"
 #include "vr_flycam.hpp"
 #include "vr_geom.hpp"
 #include "vr_nailslide.hpp"

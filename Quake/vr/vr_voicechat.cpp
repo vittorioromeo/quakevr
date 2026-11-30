@@ -1,3 +1,7 @@
+#include <string.h>
+#include "q_types.h"
+#include "keys_seat.h"
+#include "vr_hand.hpp"
 #include <glm/glm.hpp>
 #include "q_stdinc.h"
 #include "q_limits.h"

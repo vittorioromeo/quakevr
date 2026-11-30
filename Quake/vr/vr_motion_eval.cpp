@@ -4,18 +4,14 @@
 // vr_motion_eval plays many takes, each in the map loaded afresh (the same start every time: nothing
 // left from the one before), and checks each one's events against quakevr/motions/expect.cfg.
 
-#include "vr_strings.hpp"
-#include "vr_geom.hpp"
-#include "vr_anchor.hpp"
-#include "vr_angvel.hpp"
-#include "vr_avatar.hpp"
+#include "cvar_type.h"
+#include "vr_hand.hpp"
 #include "vr_motion.hpp"
 #include "vr_motion_take.hpp"
 #include "vr_motion_play_internal.hpp"
 #include "vr_motion_review.hpp"
 
 #include "vr_cvars.hpp"
-#include "q_stdinc.h"
 #include "sys.h"
 #include "common.h"
 #include "cvar.h"
@@ -27,9 +23,6 @@
 #include "vr_files.hpp"
 #include "vr_hands.hpp"
 #include "vr_main.hpp"
-#include "vr_progs.hpp"
-#include "vr_twohand.hpp"
-#include "vr_units.hpp"
 
 #include "Zancle/Algorithm/AnyOf.hpp"
 #include "Zancle/Algorithm/Copy.hpp"

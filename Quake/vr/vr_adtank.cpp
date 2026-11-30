@@ -1,8 +1,8 @@
 // vr_adtank.cpp -- see vr_adtank.hpp.
 
+#include "vr_hand.hpp"
 #include <glm/glm.hpp>
 #include <math.h>
-#include "q_stdinc.h"
 #include "q_items.h"
 #include "sys.h"
 #include "common.h"
@@ -22,7 +22,6 @@
 #include "vr_adguns.hpp"
 #include "vr_flamewobble.hpp"
 #include "vr_avatar.hpp"
-#include "vr_backend.hpp"
 #include "vr_body.hpp"
 #include "vr_box3d.hpp"
 #include "vr_bodyclone.hpp"

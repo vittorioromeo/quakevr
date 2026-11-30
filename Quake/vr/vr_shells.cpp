@@ -10,6 +10,8 @@
 // there (a lift gone down). Going into water, slime or lava it makes a tiny splash, a ripple and a quiet plip
 // (enterLiquid), and the liquid takes most of its speed: it then sinks slowly.
 
+#include "q_types.h"
+#include "vr_hand.hpp"
 #include "vr_random.hpp"
 #include "vr_mem.hpp"
 #include "vr_modelmetadata.hpp"
@@ -18,7 +20,6 @@
 #include "vr_autopump.hpp"
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "common.h"
 #include "protocol.h"
@@ -34,7 +35,6 @@
 #include "vr_engine_server.hpp"
 #include "vr_view.hpp"
 #include "vr_anchor.hpp"
-#include "vr_backend.hpp"
 #include "vr_cvars.hpp"
 #include "vr_tunables.hpp"
 #include "vr_flatplay.hpp"
@@ -65,7 +65,6 @@
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/Random/FastNonCryptoRng.hpp"
-#include "vr_zancle.hpp"
 #include "vr_audio.hpp"
 #include "vr_geom.hpp"
 

@@ -1,12 +1,13 @@
 // vr_holsterzones.cpp -- see vr_holsterzones.hpp.
 
 #include "vr_holsterzones.hpp"
+#include "cvar_type.h"
+#include "vr_hand.hpp"
 #include "vr_backend.hpp"
 #include "vr_bodyclone.hpp"
 #include "vr_cvars.hpp"
 #include "vr_tunables.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "q_items.h"
 #include "common.h"
 #include "cvar.h"
@@ -16,7 +17,6 @@
 #include "vr_body.hpp"
 #include "vr_hands.hpp"
 #include "vr_lines.hpp"
-#include "vr_main.hpp"
 #include "vr_menu.hpp"
 #include "vr_protocol.hpp"
 #include "vr_view.hpp"
@@ -28,7 +28,6 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Round.hpp"
 #include "Zancle/Math/Sin.hpp"
-#include "vr_zancle.hpp"
 
 namespace qvr::zones
 {

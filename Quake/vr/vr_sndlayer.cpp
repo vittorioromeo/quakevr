@@ -2,8 +2,7 @@
 // echo for the gunfire's layers: archive/ROUND23.md, "Punchier gunfire".)
 
 #include "vr_sndlayer.hpp"
-#include "vr_alloccount.hpp"
-#include "q_stdinc.h"
+#include "q_types.h"
 #include "common.h"
 #include "console.h"
 #include "vr_alloccount.h"

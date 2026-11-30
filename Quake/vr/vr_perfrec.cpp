@@ -1,6 +1,8 @@
 // vr_perfrec.cpp -- the perf recorder (vr_perfrec.hpp).
 
 #include "vr_perfrec.hpp"
+#include "q_types.h"
+#include "cvar_type.h"
 #include "q_stdinc.h"
 #include "sys.h"
 #include "strl_fn.h"

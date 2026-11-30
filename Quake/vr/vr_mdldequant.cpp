@@ -32,10 +32,10 @@
 //   half a step is far below their tolerances.
 
 #include "vr_mdldequant.hpp"
+#include "q_types.h"
 #include "vr_diskcache.hpp"
 #include "vr_jobs.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "sys.h"
 #include "strl_fn.h"

@@ -21,6 +21,8 @@
 //   the server has not acknowledged; their frames wait meanwhile (no time passes), so a command a waiting client runs
 //   lands on a known move. `vr_mp_lockstep_status`: "mp_lockstep:", "mp_lockstep_slot:", "mp_lockstep_cl:".
 
+#include "q_types.h"
+#include "keys_seat.h"
 #include "vr_cvars.hpp"
 #include <glm/glm.hpp>
 #include "q_stdinc.h"

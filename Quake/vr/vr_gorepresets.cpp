@@ -1,11 +1,11 @@
 // vr_gorepresets.cpp -- the Gore preset (vr_gorepresets.hpp).
 
 #include "vr_gorepresets.hpp"
+#include "cvar_type.h"
 #include "vr_cvars.hpp"
 #include "vr_bloodstream.hpp"
 #include "vr_decals.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "cvar.h"
 #include "cmd.h"
 #include "console.h"

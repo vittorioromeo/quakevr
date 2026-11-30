@@ -1,8 +1,9 @@
 // vr_foegrab.cpp -- holding enemies: see vr_foegrab.hpp.
 
+#include <stdint.h>
+#include "q_types.h"
 #include <glm/glm.hpp>
 #include <math.h>
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "strl_fn.h"
 #include "common.h"

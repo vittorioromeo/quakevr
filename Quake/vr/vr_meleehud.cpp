@@ -1,7 +1,6 @@
 // vr_meleehud.cpp -- see vr_meleehud.hpp.
 
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "render.h"
 #include "client.h"
 #include "gl_model.h"
@@ -9,7 +8,6 @@
 #include "vr_hands.hpp"
 #include "vr_random.hpp"
 #include "vr_meleehud.hpp"
-#include "vr_color.hpp"
 #include "vr_cvars.hpp"
 #include "vr_particles.hpp"
 #include "vr_protocol.hpp"

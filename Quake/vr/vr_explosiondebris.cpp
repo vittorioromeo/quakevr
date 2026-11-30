@@ -28,8 +28,8 @@
 // multiplayer; the price is a second broadphase and step on the client, and props that don't feel them (one-way).
 
 #include "vr_explosiondebris.hpp"
+#include "q_types.h"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "q_items.h"
 #include "common.h"

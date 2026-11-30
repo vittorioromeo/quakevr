@@ -2,7 +2,7 @@
 // sv_phys.c original line by line, with the move's dt for host_frametime and the Body's hooks for the edicts.
 
 #include "vr_pmove.hpp"
-#include "q_stdinc.h"
+#include "q_types.h"
 #include "q_limits.h"
 #include "common.h"
 #include "bspfile.h"

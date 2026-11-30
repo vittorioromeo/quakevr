@@ -2,8 +2,9 @@
 // _walktest, _probe, _leafdebug, _approach, _hittest and vr_mhull_walktest.
 // Split from vr_hull.cpp (a pure move); what they share is in vr_hull_internal.hpp.
 
+#include <math.h>
+#include "q_types.h"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "common.h"
 #include "bspfile.h"
 #include "mathlib.h"
@@ -19,13 +20,8 @@
 #include "vr_random.hpp"
 #include "vr_geom.hpp"
 #include "vr_hull_internal.hpp"
-#include "vr_alloccount.hpp"
-#include "vr_brushes.hpp"
-#include "vr_diskcache.hpp"
 #include "vr_api.h"
 #include "vr_cvars.hpp"
-#include "vr_files.hpp"
-#include "vr_jobs.hpp"
 #include "vr_mem.hpp"
 #include "vr_progs.hpp"
 
@@ -55,7 +51,6 @@
 #include "Zancle/String/String.hpp"
 #include "Zancle/Vocabulary/Pair.hpp"
 #include "Zancle/Vocabulary/UniquePtr.hpp"
-#include "vr_zancle.hpp"
 #include "vr_srvrandom.hpp"
 
 

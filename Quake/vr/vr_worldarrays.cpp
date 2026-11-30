@@ -1,4 +1,3 @@
-#include "vr_alloccount.h"
 // vr_worldarrays.cpp -- the world's textures in texture arrays for the bound path (QUEST_OPTIMISATIONS.md, C2f).
 //
 // Without bindless textures (the Quest's OpenGL ES; PCs without ARB_bindless_texture) the world draws a call a texture:
@@ -17,7 +16,6 @@
 // 2 on any bound path. vr_world_texarrays_report: the sets and the last frame's draws.
 
 #include "vr_worldarrays.hpp"
-#include "q_stdinc.h"
 #include "cmd.h"
 #include "q_gl.h"
 #include "console.h"
@@ -25,7 +23,6 @@
 #include "gl_model.h"
 #include "gl_texmgr.h"
 #include "glquake.h"
-#include "vr_cvars.hpp"
 #include "vr_tunables.hpp"
 #include "vr_api.h"
 #include "vr_api_render.h"

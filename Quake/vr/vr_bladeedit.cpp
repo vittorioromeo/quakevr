@@ -1,8 +1,11 @@
 // vr_bladeedit.cpp -- the blade shape editor: see vr_bladeedit.hpp.
 
 #include "vr_bladeedit.hpp"
+#include "q_types.h"
+#include "cvar_type.h"
+#include "keys_seat.h"
+#include "vr_hand.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "q_items.h"
 #include "common.h"
 #include "cvar.h"
@@ -40,7 +43,6 @@
 #include "Zancle/Math/Fabs.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/String/String.hpp"
-#include "vr_zancle.hpp"
 #include "vr_toolpanel.hpp"
 
 #include <math.h>
