@@ -88,7 +88,9 @@ Every row of every VR page has a mode: VR only, flat only, or both (`Item::Mode`
 2. its cvar's, by name (vr_menu.cpp `vrOnlyCvars`, `flatOnlyCvars`): the headset's (render scale, foveation, gamma,
    haptics, height, world scale, hand offsets, turning, teleport, vignette, `vr_xr_*`...) and flatscreen play's
    (`vr_flat_*`), wherever a row shows them;
-3. a link's page's (a link to a VR-only page is VR only);
+3. a link's page's (a link to a VR-only page is VR only); a link to a page of both takes what is in it
+   (`contentMode`, menuvis3): VR only when every row of that page is (its own links counted by theirs, so recursively;
+   the footer's Reset This Page and Menu Detail left out), flat only likewise (Options > Item Collection: VR only);
 4. its page's: `pageModeTags` (vr_menu_table.inc) lists the pages one mode alone uses (the calibration pages, comfort,
    the controllers, Headset, Hand/Gun Calibration, Recording: VR; Visor HUD Look, Third-Person Camera, Keyboard, Mouse
    and Controller: flat); every other page takes its home's mode up the tree, the roots both.
@@ -98,7 +100,10 @@ headset's own are VR only. `stampMode` writes the mode on each row as its page i
 (`static_assert`s check the page tags; `menu_vr modes` counts the rows). In the headset the flat-only rows are dimmed;
 on the flat screen (no headset session) the VR-only rows are; their help starts "VR only: no effect on the flat
 screen." / "Flat-screen only: no effect in the headset."; they can still be changed (a headset's settings set up from
-the desktop). Hiding instead of greying is the search panel's job (his item 5, a later worker).
+the desktop). The filter panel's Grey/Hide (`vr_menu_other_mode`) hides them instead, by default since menuvis3 (his
+item 3, 2026-11-30); a page all of the other mode opened anyway (a menu path, a board's button) shows its rows greyed
+rather than nothing, and a page opened with its cursor on a hidden row moves it to the first row shown.
+`menu_mode_check.sh` opens every page under Hide in each mode and fails on any row of the other mode shown.
 
 **Quest standalone rows** (menurows, his words 2026-11-30, item 2: *"Quest standalone specific settings should be tagged
 accordingly and hidden from PCVR and flatscreen modes."*): `.standaloneOnly()` tags a row VR only and Quest only: on a

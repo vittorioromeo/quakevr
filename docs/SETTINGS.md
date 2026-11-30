@@ -86,7 +86,7 @@ hip, chest and back holsters, the ammo pouch (Immersive reloading) and the grena
 | **Body** | Body Type (full, torso and arms, only hands), Wrist Gadget Arm, *Reset Position* |
 | **Haptics** | Vibration Strength (0: none) |
 | **HUD** | HUD (wrist gadget or status bar), Crosshair |
-| **Sound** | Volume, Music Volume, Spatial Sound |
+| **Sound** | Volume, Music Volume, Spatial Audio |
 | **Display** | Headset Gamma, Headset Contrast |
 | **Scaling** | Render Scale, Upscaling (bilinear, FSR, NIS), Sharpening, Foveated Rendering (off, conservative, balanced, aggressive) |
 | **Graphics** | Retro Textures, Retro Lighting, Antialiasing (off, 2x, 4x, 8x), Bloom, Tone Mapping, Bump Mapping, Parallax Mapping |
@@ -265,7 +265,7 @@ row reads **Custom**.
 | **Crosshair** | Crosshair type, depth, size, alpha, hue, height offset |
 | **Menu** | Menu scale and distance, VR menu style, laser hue, row spacing, menu height, live preview, reopen where left |
 
-**Sound** (Advanced Settings > Setup; Volume, Music Volume and Spatial Sound on VR Settings): Steam Audio's spatial sound (HRTF, occlusion, air absorption, room
+**Sound** (Advanced Settings > Setup; Volume, Music Volume and Spatial Audio on VR Settings): Steam Audio's spatial sound (HRTF, occlusion, air absorption, room
 reverb, sounds from your hands, Doppler, near field), the underwater muffle and the mix limiter.
 
 **Tips** (Advanced Settings > Setup): the first-time tips (distance, line of sight, delay, time shown, the panel), *Show Tips
