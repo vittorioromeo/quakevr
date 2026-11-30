@@ -1063,7 +1063,7 @@ No tests (his words: build only).
   the rest as padding would save ~10 ms a group and need a second type and a generator; a split by area cannot keep
   `G->name` on one type. Only 13 of 713 game files never touch G (above). The lever left is the unity groups'
   count (97 groups x ~100 ms of game_rt.h + game_globals.h each): game_unity.py's group size, not an include change.
-- The 10 game files that failed syntax_check alone (ad_client, cu_client, honey_subs, orig_mon_wizard...) lose 38
+- The 10 game files that failed syntax_check alone (ad_client, cu_client, honey_subs, orig_mon_wizard...) lose 35
   unused `constexpr int` offsets (fld/qb constants no code names; -Wunused-const-variable): syntax_check 1380/1380.
 - vr_units.hpp without `<cstdlib>` (stdlib.h x123 through it): the bot eye height (atof of vr_world_scale's default)
   moves to `vr_units_bot.hpp` for its 3 users. Objects 161/161 identical.
