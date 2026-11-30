@@ -705,7 +705,8 @@ void solveLeg(Body& b, const glm::vec3& stand, int side, bool shown, glm::mat3& 
         kickShare > 0.f)
     {
         // The kicking foot: the sole to the target, the toes up.
-        const glm::mat3 kicked = basis(kickToes, bend);
+        glm::mat3 kicked = basis(kickToes, bend);
+        flatkick::footTurn(side, kicked); // (jumpkick: a jumping kick's own foot turn, the heel in)
         f.rot = glm::mat3_cast(glm::slerp(glm::quat_cast(f.rot), glm::quat_cast(kicked), kickShare));
     }
 }

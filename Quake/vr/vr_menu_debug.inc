@@ -1254,6 +1254,11 @@ za::Vector<Item> pageDebugReports()
                   "a barrel kicked and shoved (they move), a kick and a shove at nothing (a fifth of their stamina), the low "
                   "stamina's slower kick, a kick into a wall and a crate (the foot stops there, a melee hit). \"shots\": the crate's "
                   "and the wall's kicks. Ends \"flat_kick_hit_test: N passed, M failed\"."),
+        command("Front Kick Jump Test", "map vrtesthall; god; notarget; vr_flat_kick_jump_test")
+            .help("vr_flat_kick_jump_test [shots]: flat-screen, a kick on the ground, then one in a jump: the kicking leg's pose "
+                  "(off its hip) the same through both, and the jumping kick's stamina, push and damage its Jumping multipliers "
+                  "(1.2) times the ground one's. \"shots\": the jumping kick from your side and in your eyes. Ends "
+                  "\"flat_kick_jump_test: N passed, M failed\"."),
         command("Front Kick Report", "vr_flat_kick_report")
             .help("vr_flat_kick_report: the front kick as drawn (its parts' shares, the leg, the aim) and the game's last kick "
                   "(its aim, target, hits, push, stamina, knockdown chance). vr_flat_kick_now kicks from the console."),
