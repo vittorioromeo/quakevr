@@ -2913,3 +2913,37 @@ ad_magna's GPU (scale pinned 0.55: `vr_dynres_min`/`_max 0.55`; each launch ABBA
   `vr_box3d_threads_bodies` 300, the step single-threaded), SV_Physics' own ~1.4. hip1m1 holds 72 Hz (0% late).
 - Measure bits (committed, off by default): `r_perf_off` 8388608 the baked layer not read, 16777216 the live marks not
   walked (vr_permdecals.cpp VR_PermDecalsFrame, vr_decals.cpp VR_DecalsFrame); both change the picture.
+
+## The live marks' walk only on the faces a mark reaches (questopt5-15, 2026-11-30)
+
+Measurement APKs of agent/questopt5-15 (origin/next d4af328d4 + this), his config, unworn, 72 Hz, seeds 7, god,
+`vr_test_monsters 4` then `2`, scale pinned 0.55, 432-frame blocks interleaved within each launch (ABCDDCBA / ABCCBA).
+GPU ms a host frame, medians of each set's blocks. A: the reach filter on (shipped); B: `r_perf_off 33554432`, every
+world face walks as before; C: `r_perf_off 16777216`, no walk at all (a measure, marks gone); D: `r_perf_off 67108864`,
+no face walks but the vertex shader's reach reads kept (a measure, marks gone).
+
+| scene, launch | A (filter) | B (as before) | C (no walk) | D (no face, reads kept) | A saves | faces reached |
+|---|---|---|---|---|---|---|
+| ad_magna 1 (APK 1) | 12.99 | 14.12 | - | - | 1.13 | 6 of 71473 |
+| ad_magna 2 (APK 1) | 15.00 | 16.47 | 12.68 | - | 1.47 | 11 |
+| ad_magna 3 (APK 2) | 14.31 | 15.81 | 13.00 | 13.01 | 1.50 | - |
+| ad_magna 4 (APK 2) | 17.41 | 19.18 | 13.03 | 13.04 | 1.77 | - |
+| ad_sepulcher 1 (APK 1) | 14.51 | 17.22 | 14.26 | - | 2.71 | 79-95 of 170975 |
+| ad_sepulcher 2 (APK 1) | 16.19 | 18.29 | 17.14 | - | 2.10 | - |
+| ad_sepulcher 3 (APK 2) | 19.41 | 17.64 | 14.94 | - | -1.77 | 45-143 |
+| ad_sepulcher 4 (APK 2) | 23.71 | 24.57 | 17.38 | - | 0.86 | - |
+
+- **ad_magna: 1.5 ms of GPU saved (median of 4 launches, 1.1-1.8), every launch; GPU-bound there (late 0.4-21% with
+  the filter vs 5-57% without in launches 3-4).** The walk cost 2.8-6.2 ms in all (B - C); what is left (A - C, 1.3-4.4
+  ms) is the reached faces' own pixels: D = C to 0.01 ms, so the vertex shader's bit read costs nothing; the faces
+  reached are few (6-11 of 71473) but the floor under the player, where the fights' craters are, fills the view.
+- ad_sepulcher is CPU-bound (busy 31-41 ms, 98% late); its GPU varies 14-24 ms between blocks with the fight, so its
+  A/B is noise-dominated (+2.7, +2.1, -1.8, +0.9 ms; median +1.5).
+- CPU: the reach is found once a mark (kept in it) and the bits copied per grid: "decal reach" 0.09 ms a frame on the
+  Quest in ad_sepulcher (APK 1, each mark's faces found at every grid: 0.61 ms; max 3.5).
+- Pictures exact: PC paused e1m1 with 17 live carved marks on screen (`-glescompat` and the desktop path), filter on vs
+  `r_perf_off 33554432`: 168-179 px differ (max 3-9) against a 0-vs-0 floor of 234-235 px (max 8-10); the walk off
+  (`16777216`, a control) 9194 px; a probe build with every bit 0: 9273 px (the vertex shader's bits are read). The
+  headset's paused eyeshots move too much to judge (4.9% px between two shots of one frame).
+- Next on this item: the reached faces' pixels away from their marks (a face's mark box as flat varyings, tested
+  before the walk), and the bucket's two dependent reads.

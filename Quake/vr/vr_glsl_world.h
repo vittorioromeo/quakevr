@@ -548,6 +548,25 @@ QVR_BAYER4_GLSL \
 "layout(location=21) out vec2 out_grime; // QVR\n" \
 "layout(location=22) flat out vec2 out_grimepages; // QVR\n"
 
+// questopt5-15: the live marks' walk (QVR_WORLD_FS_CARVE's CarveAt, QVR_WORLD_FS_DECALS' DecalsAt) only on the world's
+// faces a live mark can reach. DecalReach: a bit a vertex of the brush models' buffer (gl_VertexID: the cull's indices
+// and the array twins' are the buffer's own), 1 where a mark listed in the grid may show (vr_decals.cpp worldReach: the
+// shader's own tests, wider), or on anything not the world's own faces; 0: in_retro.w 0, the walk skipped there (it
+// would find nothing: the same picture). Past its end (a buffer made before the vertices grew): walked.
+#define QVR_WORLD_VS_DECALREACH_BUFFER \
+"#if MODE == " QS_STRINGIFY (WORLDSHADER_SOLID) "\n" \
+"layout(std430, binding=12) restrict readonly buffer DecalReachBuffer { uint DecalReach[]; };\n" \
+"#endif\n"
+#define QVR_WORLD_VS_DECALREACH \
+"#if MODE == " QS_STRINGIFY (WORLDSHADER_SOLID) "\n" \
+"	if (out_retro.w > 0.5 && DecalClock.z > 0.0)\n" \
+"	{\n" \
+"		uint reach_word = uint(gl_VertexID) >> 5u;\n" \
+"		if (reach_word < uint(DecalReach.length()) && ((DecalReach[reach_word] >> (uint(gl_VertexID) & 31u)) & 1u) == 0u)\n" \
+"			out_retro.w = 0.0;\n" \
+"	}\n" \
+"#endif\n"
+
 // the world fragment shader's
 #define QVR_WORLD_FS_PERMDECAL_INPUTS \
 "layout(location=21) in vec2 in_grime; // QVR: the permanent decals' layer (QVR_PERMDECAL_FUNCTIONS)\n" \

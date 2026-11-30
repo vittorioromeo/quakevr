@@ -655,6 +655,7 @@ QVR_ZFIX_FUNCTION // QVR: gl_zfix's push back (vr_glsl.h)
 "layout(location=5) in vec3 in_surfacecentre; // QVR: BSP teleporter visual scaling pivot\n"
 "layout(location=4) in float in_swellpin; // QVR: the geometric waves' mesh (vr/vr_water.cpp); 0 elsewhere (unset)\n"
 QVR_WORLD_VS_PERMDECALS // QVR: the permanent decals' layer (vr/vr_permdecals.cpp)
+QVR_WORLD_VS_DECALREACH_BUFFER // QVR: questopt5-15, the faces a live mark reaches (vr/vr_decals.cpp worldReach)
 QVR_TEMPORAL_BLOCK // QVR: temporal AA's motion vectors (vr/vr_temporal.cpp)
 QVR_TEMPORAL_VS_OUTPUT
 "\n"
@@ -750,6 +751,7 @@ QVR_WORLD_VS_OUTPUTS // QVR: the world vertex shader's Quake VR outputs
 "	out_wound = instance.wound; // QVR: a held prop's blood (BoxWounds)\n"
 "	out_boxpos = (in_pos - instance.woundbox.xyz) * instance.woundbox.w; // QVR\n"
 "	out_retro = vec4(call.retro.xy, call.retro.z > 0.0 ? call.retro.z - 1.0 : instance.retro.x, instance.retro.w); // QVR: retro textures (vr_retro.h); w 1: the world (its decals)\n"
+QVR_WORLD_VS_DECALREACH // QVR: questopt5-15, w 0 on the world's faces no live mark reaches (vr/vr_decals.cpp worldReach)
 "	out_styles.x = GetLightStyle(in_styles.x);\n"
 "	if (in_styles.y == 255)\n"
 "		out_styles.yzw = vec3(-1.);\n"
