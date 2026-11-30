@@ -1,6 +1,6 @@
 // vr_ladders.cpp -- climbable ladders the toolgun makes (vr_ladders.hpp; docs/vr-port/TOOLGUN.md, "Ladders"): an entity
-// that holds the ladder, runtime brushes that are its solid rails and rungs (climbed as any brush ladder), drawn as the
-// climbing poles are; and vr_ladder_test.
+// that holds the ladder, runtime brushes that are its solid rails, rungs and brackets (climbed as any brush ladder),
+// seen as the world with id1's wood or metal textures (as the climbing poles' tubes while it moves); and vr_ladder_test.
 
 #include "vr_ladders.hpp"
 #include "q_types.h"
