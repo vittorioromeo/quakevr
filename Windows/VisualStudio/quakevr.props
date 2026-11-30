@@ -3013,6 +3013,7 @@
       ..\..\Quake\game\gview\vr_liquids.h;
       ..\..\Quake\game\gview\vr_load_models_test.h;
       ..\..\Quake\game\gview\vr_magholster.h;
+      ..\..\Quake\game\gview\vr_magmom_test.h;
       ..\..\Quake\game\gview\vr_magslide_test.h;
       ..\..\Quake\game\gview\vr_melee.h;
       ..\..\Quake\game\gview\vr_melee_bash.h;

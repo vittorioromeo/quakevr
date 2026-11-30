@@ -3276,6 +3276,9 @@
     <ClInclude Include="..\..\Quake\game\gview\vr_magholster.h">
       <Filter>Game</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\Quake\game\gview\vr_magmom_test.h">
+      <Filter>Game</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\Quake\game\gview\vr_magslide_test.h">
       <Filter>Game</Filter>
     </ClInclude>
