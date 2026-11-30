@@ -20,7 +20,7 @@
 #include "Zancle/Base/Strstr.hpp"
 #include "Zancle/Math/Sqrt.hpp"
 
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_c.hpp"
 #include "vr_deskaudio.hpp"
 #include "strl_fn.h"
 #include "common.h"

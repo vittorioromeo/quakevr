@@ -19,7 +19,7 @@
 #include "vr_mapindex.hpp"
 #include <stdlib.h>
 #include "vr_slipseer.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_m.hpp"
 #include "vr_tunables.hpp"
 #include "sys.h"
 #include "strl_fn.h"

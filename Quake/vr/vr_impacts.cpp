@@ -5,7 +5,9 @@
 #include "vr_ambient.hpp"
 #include "vr_impacts.hpp"
 #include "vr_impact_shared.h"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_debug.hpp"
+#include "cvars/vr_cvars_gunfx.hpp"
+#include "cvars/vr_cvars_misc_g.hpp"
 #include "vr_tunables.hpp"
 #include "vr_debris.hpp"
 #include <glm/vec3.hpp>

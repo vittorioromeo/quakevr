@@ -6,7 +6,11 @@
 #include "vr_stealth.hpp"
 #include "vr_geom.hpp"
 
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_debug.hpp"
+#include "cvars/vr_cvars_misc_m.hpp"
+#include "cvars/vr_cvars_misc_v.hpp"
+#include "cvars/vr_cvars_mp.hpp"
+#include "cvars/vr_cvars_stealth.hpp"
 #include "q_limits.h"
 #include "common.h"
 #include "bspfile.h"

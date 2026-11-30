@@ -18,7 +18,7 @@
 #include "vr_hand.hpp"
 
 #include "vr_api.h"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_f.hpp"
 #include "vr_tunables.hpp"
 #include <glm/vec3.hpp>
 #include <glm/mat3x3.hpp>

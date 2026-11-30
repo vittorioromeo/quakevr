@@ -18,7 +18,9 @@
 #include "host.h"
 
 #include "vr_api.h"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_body.hpp"
+#include "cvars/vr_cvars_enemy.hpp"
+#include "cvars/vr_cvars_foegrab.hpp"
 #include "vr_foegrab.hpp"
 #include "vr_hull.hpp"
 #include "vr_lines.hpp"

@@ -11,7 +11,7 @@
 #include "vr_mpdownload.hpp"
 
 #include "vr_api.h"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_mp.hpp"
 #include "common.h"
 #include "cmd.h"
 #include "server.h"

@@ -4,7 +4,9 @@
 
 #include "vr_ambient.hpp"
 #include "vr_bloodstream.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_gore.hpp"
+#include "cvars/vr_cvars_misc_d.hpp"
+#include "cvars/vr_cvars_misc_w.hpp"
 #include "vr_tunables.hpp"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>

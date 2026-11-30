@@ -11,7 +11,7 @@
 #include "vr_stereo_single.hpp"
 #include "q_types.h"
 
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_s.hpp"
 #include "sys.h"
 #include "common.h"
 #include "bspfile.h"

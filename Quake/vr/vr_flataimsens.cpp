@@ -23,7 +23,7 @@
 #include "vr_flataimsens.hpp"
 
 #include "vr_api.h"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_flat.hpp"
 #include "q_limits.h"
 #include "common.h"
 #include "cvar.h"

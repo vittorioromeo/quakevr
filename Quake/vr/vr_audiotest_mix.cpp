@@ -20,7 +20,7 @@
 #include "vr_jobs.hpp"
 #include "vr_units.hpp"
 #include "vr_audiotest_internal.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_snd.hpp"
 #include "Zancle/Container/Array.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/String/String.hpp"

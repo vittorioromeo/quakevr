@@ -25,7 +25,7 @@
 #include "vr_hands.hpp"
 #include "vr_units.hpp"
 #include "vr_audiotest_internal.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_snd.hpp"
 #include "Zancle/String/String.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"

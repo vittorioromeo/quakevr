@@ -17,7 +17,7 @@
 #include "q_defs.h"
 #include "cvar.h"
 #include "vr_color.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_player.hpp"
 
 #include "Zancle/Math/Clamp.hpp"
 

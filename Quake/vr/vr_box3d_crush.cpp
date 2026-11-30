@@ -34,7 +34,8 @@
 // piece (the grunt's shotgun) is never one. The QC decides what each monster allows (QC VR_Crush_Ragdoll).
 
 #include "vr_box3d_internal.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_debug.hpp"
+#include "cvars/vr_cvars_ragdoll.hpp"
 #include "vr_region_shared.h"
 #include "Zancle/Base/Strncmp.hpp"
 #include "Zancle/Math/MinMax.hpp"

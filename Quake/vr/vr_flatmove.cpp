@@ -12,7 +12,9 @@
 #include "vr_avatar.hpp"
 #include "vr_climb.hpp"
 #include "vr_protocol.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_flat.hpp"
+#include "cvars/vr_cvars_knockdown.hpp"
+#include "cvars/vr_cvars_misc_f.hpp"
 #include "vr_tunables.hpp"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>

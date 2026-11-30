@@ -5,7 +5,8 @@
 #include "cvar_type.h"
 #include "vr_alloccount.h"
 #include "vr_color.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_s.hpp"
+#include "cvars/vr_cvars_player.hpp"
 #include "vr_hue.hpp"
 #include <glm/vec3.hpp>
 #include "q_limits.h"

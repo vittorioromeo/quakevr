@@ -16,7 +16,8 @@
 #include "keys_seat.h"
 
 #include "vr_comfortfade.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_flat.hpp"
+#include "cvars/vr_cvars_misc_d.hpp"
 #include "vr_mem.hpp"
 #include "vr_tunables.hpp"
 #include <glm/vec2.hpp>

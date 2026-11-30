@@ -11,7 +11,7 @@
 #include "vr_motion_play_internal.hpp"
 #include "vr_motion_review.hpp"
 
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_m.hpp"
 #include "sys.h"
 #include "common.h"
 #include "cvar.h"

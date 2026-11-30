@@ -32,7 +32,7 @@
 #include "console.h"
 #include "host.h"
 #include "vr_box3d.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_g.hpp"
 #include "vr_mem.hpp"
 #include "vr_tunables.hpp"
 #include "vr_profile.hpp"

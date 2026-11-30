@@ -28,7 +28,7 @@
 #include <sys/socket.h>
 #endif
 
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_net.hpp"
 #include "q_stdinc.h"
 #include "sys.h"
 #include "strl_fn.h"

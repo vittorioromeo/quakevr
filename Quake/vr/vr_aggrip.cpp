@@ -15,7 +15,7 @@
 #include "vr_rigpose.hpp"
 #include "vr_agarms.hpp"
 #include "vr_agpose.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_agrunt.hpp"
 #include "vr_weapons.hpp"
 
 #include "Zancle/Base/Strcmp.hpp"

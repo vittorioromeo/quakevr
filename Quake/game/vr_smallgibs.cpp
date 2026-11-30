@@ -10,7 +10,7 @@
 #include "decls/weapons.h"
 #include "game_globals.h"
 #include "game_fields.h"
-#include "vr_cvars.hpp"
+#include "../vr/cvars/vr_cvars_smallgibs.hpp"
 
 namespace
 {

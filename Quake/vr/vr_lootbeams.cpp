@@ -5,7 +5,8 @@
 #include "vr_box3d.hpp"
 #include "vr_client.hpp"
 #include "vr_color.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_enemy.hpp"
+#include "cvars/vr_cvars_misc_l.hpp"
 #include "vr_tunables.hpp"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>

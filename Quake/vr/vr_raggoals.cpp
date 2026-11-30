@@ -20,7 +20,7 @@
 #include "vr_ragactive.hpp"
 #include "vr_ragactive_internal.hpp"
 
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_debug.hpp"
 #include "vr_tunables.hpp"
 #include "vr_ragpose.hpp"
 #include "vr_testkit.hpp"

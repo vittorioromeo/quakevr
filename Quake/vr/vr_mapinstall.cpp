@@ -14,7 +14,7 @@
 
 #include "vr_mapinstall.hpp"
 #include <stdio.h>
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_m.hpp"
 #include "sys.h"
 #include "common.h"
 #include "cvar.h"

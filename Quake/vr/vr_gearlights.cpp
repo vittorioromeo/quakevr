@@ -4,7 +4,10 @@
 #include "keys_seat.h"
 #include "vr_hand.hpp"
 #include "vr_bullettime.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_debug.hpp"
+#include "cvars/vr_cvars_gadget.hpp"
+#include "cvars/vr_cvars_misc_d.hpp"
+#include "cvars/vr_cvars_misc_g.hpp"
 #include "vr_tunables.hpp"
 #include "vr_doom.hpp"
 #include <glm/vec2.hpp>

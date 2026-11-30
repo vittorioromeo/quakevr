@@ -10,7 +10,8 @@
 #include "q_types.h"
 #include "vr_hand.hpp"
 #include "vr_obs.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_o.hpp"
+#include "cvars/vr_cvars_misc_t.hpp"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>

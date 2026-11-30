@@ -39,7 +39,8 @@
 
 extern "C" byte* VR_AdArmedModelFile(const char* name, unsigned int* path_id); // (vr_monstermods.cpp)
 
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_burn.hpp"
+#include "cvars/vr_cvars_misc_w.hpp"
 #include "vr_tunables.hpp"
 #include "vr_held.hpp"
 #include "vr_hands.hpp"

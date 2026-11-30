@@ -23,7 +23,10 @@
 #include "vr_motion_take.hpp"
 #include "vr_motion_play_internal.hpp"
 
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_foegrab.hpp"
+#include "cvars/vr_cvars_misc_d.hpp"
+#include "cvars/vr_cvars_misc_f.hpp"
+#include "cvars/vr_cvars_misc_h.hpp"
 #include "vr_cvars_util.hpp"
 #include <glm/vec3.hpp>
 #include <glm/common.hpp>

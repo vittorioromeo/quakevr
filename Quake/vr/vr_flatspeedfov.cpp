@@ -16,7 +16,7 @@
 
 #include "vr_api.h"
 #include "vr_climb.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_flat.hpp"
 #include "q_limits.h"
 #include "strl_fn.h"
 #include "common.h"

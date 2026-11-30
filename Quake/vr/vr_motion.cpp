@@ -9,7 +9,19 @@
 #include "vr_motion_take.hpp"
 #include "vr_motion_review.hpp"
 
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_knockdown.hpp"
+#include "cvars/vr_cvars_misc_2.hpp"
+#include "cvars/vr_cvars_misc_c.hpp"
+#include "cvars/vr_cvars_misc_d.hpp"
+#include "cvars/vr_cvars_misc_f.hpp"
+#include "cvars/vr_cvars_misc_g.hpp"
+#include "cvars/vr_cvars_misc_h.hpp"
+#include "cvars/vr_cvars_misc_m.hpp"
+#include "cvars/vr_cvars_misc_n.hpp"
+#include "cvars/vr_cvars_misc_o.hpp"
+#include "cvars/vr_cvars_misc_s.hpp"
+#include "cvars/vr_cvars_misc_w.hpp"
+#include "cvars/vr_cvars_weapon.hpp"
 #include "vr_tunables.hpp"
 #include <glm/vec3.hpp>
 #include <glm/common.hpp>

@@ -21,7 +21,7 @@
 #include "gl_model.h"
 #include "gl_texmgr.h"
 #include "vr_engine_server.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_particle.hpp"
 #include "vr_gfx.hpp"
 #include "vr_hue.hpp"
 #include "vr_jobs.hpp"

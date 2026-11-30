@@ -11,7 +11,7 @@
 #include "console.h"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/String/String.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_xr.hpp"
 #include "vr_xr_runtime.hpp"
 #include "vr_backend_openxr_internal.hpp"
 #include "Zancle/Base/Strcmp.hpp"

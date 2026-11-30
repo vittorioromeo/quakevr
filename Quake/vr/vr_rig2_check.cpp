@@ -17,7 +17,7 @@
 #include <stdint.h>
 #include "vr_testkit.hpp"
 #include "vr_rig2.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_r.hpp"
 #include "strl_fn.h"
 #include "common.h"
 #include "cmd.h"

@@ -23,7 +23,7 @@
 
 #include "vr_box3d_diag_internal.hpp"
 #include "vr_box3d_internal.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_test.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Container/Vector.hpp"

@@ -31,7 +31,8 @@
 #include "vr_adweapons.hpp"
 
 #include "vr_client.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_debug.hpp"
+#include "cvars/vr_cvars_misc_a.hpp"
 #include "vr_gunvariants.hpp"
 #include "vr_mem.hpp"
 #include "vr_tunables.hpp"

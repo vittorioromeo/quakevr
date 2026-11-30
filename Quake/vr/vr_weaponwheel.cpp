@@ -17,7 +17,11 @@
 
 #include "vr_backend.hpp"
 #include "vr_bindpanel.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_flat.hpp"
+#include "cvars/vr_cvars_holster.hpp"
+#include "cvars/vr_cvars_menu.hpp"
+#include "cvars/vr_cvars_misc_h.hpp"
+#include "cvars/vr_cvars_misc_w.hpp"
 #include "vr_tunables.hpp"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>

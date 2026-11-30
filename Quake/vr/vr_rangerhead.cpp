@@ -3,7 +3,7 @@
 #include "vr_rangerhead.hpp"
 #include <stdint.h>
 #include "vr_geom.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_body.hpp"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 #include <glm/mat3x3.hpp>

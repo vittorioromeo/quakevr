@@ -1,7 +1,8 @@
 // vr_bloom.cpp -- see vr_bloom.hpp.
 
 #include "vr_bloom.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_b.hpp"
+#include "cvars/vr_cvars_misc_p.hpp"
 #include <glm/vec4.hpp>
 #include "console.h"
 #include "gl_texmgr.h"

@@ -20,7 +20,7 @@
 #include "vr_jobs.hpp"
 #include "vr_tracy.h"
 
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_l.hpp"
 
 #include "Zancle/Base/Memcmp.hpp"
 #include "Zancle/Base/Memcpy.hpp"

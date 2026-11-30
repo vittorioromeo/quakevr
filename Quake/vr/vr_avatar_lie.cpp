@@ -11,7 +11,7 @@
 #include "vr_avatar.hpp"
 #include "vr_avatar_internal.hpp"
 #include "vr_body.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_prone.hpp"
 #include "vr_tunables.hpp"
 #include "q_limits.h"
 #include "common.h"

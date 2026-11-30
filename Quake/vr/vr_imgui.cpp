@@ -2,7 +2,7 @@
 
 #include "vr_imgui.hpp"
 #include "keys_seat.h"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_i.hpp"
 #include "q_defs.h"
 #include "strl_fn.h"
 #include "common.h"

@@ -3,7 +3,7 @@
 // The styles run on the client's clock at 10 steps a second (R_AnimateLight: cl.time * 10), whatever the frame rate.
 
 #include "vr_lightstyle.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_l.hpp"
 #include "q_limits.h"
 #include "common.h"
 #include "cmd.h"

@@ -14,7 +14,7 @@
 // `developer`, and vr_update_status says what happened.
 
 #include "vr_update.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_u.hpp"
 #include "sys.h"
 #include "common.h"
 #include "net.h"

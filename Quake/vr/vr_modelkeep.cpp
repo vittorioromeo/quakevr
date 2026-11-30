@@ -18,7 +18,8 @@
 // settings may load them otherwise. vr_campaign_keep_models 0: none kept.
 
 #include "vr_modelkeep.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_c.hpp"
+#include "cvars/vr_cvars_misc_k.hpp"
 #include "sys.h"
 #include "common.h"
 #include "zone.h"

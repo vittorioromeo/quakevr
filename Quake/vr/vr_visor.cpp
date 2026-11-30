@@ -2,7 +2,8 @@
 
 #include "vr_visor.hpp"
 #include "vr_bullettime.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_flat.hpp"
+#include "cvars/vr_cvars_gadget.hpp"
 #include "vr_diskcache.hpp"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>

@@ -1,7 +1,7 @@
 // vr_screenstyle.cpp -- see vr_screenstyle.hpp.
 
 #include "vr_screenstyle.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_weapon.hpp"
 #include "vr_gunvariants.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strcmp.hpp"

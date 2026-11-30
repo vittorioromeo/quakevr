@@ -26,7 +26,9 @@
 #include "vr_weight_internal.hpp"
 #include "vr_box3d.hpp"
 #include "vr_progs.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_debug.hpp"
+#include "cvars/vr_cvars_misc_h.hpp"
+#include "cvars/vr_cvars_misc_w.hpp"
 #include "vr_tunables.hpp"
 #include <glm/vec3.hpp>
 #include <glm/mat3x3.hpp>

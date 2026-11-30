@@ -41,7 +41,11 @@
 
 #include "vr_box3d_internal.hpp"
 #include "vr_weapon_ids.h"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_box3d.hpp"
+#include "cvars/vr_cvars_debug.hpp"
+#include "cvars/vr_cvars_prop.hpp"
+#include "cvars/vr_cvars_reload.hpp"
+#include "cvars/vr_cvars_smallgibs.hpp"
 #include "vr_heldpose.hpp"
 #include "vr_hull.hpp"
 #include "vr_tunables.hpp"

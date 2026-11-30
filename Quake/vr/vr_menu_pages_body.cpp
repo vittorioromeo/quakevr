@@ -7,7 +7,29 @@
 #include "vr_bodytrack.hpp" // (its .inc files)
 #include "vr_menu.hpp" // (its .inc files)
 #include "vr_seated.hpp" // (its .inc files)
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_ammo.hpp"
+#include "cvars/vr_cvars_body.hpp"
+#include "cvars/vr_cvars_bodytrack.hpp"
+#include "cvars/vr_cvars_decap.hpp"
+#include "cvars/vr_cvars_flashlight.hpp"
+#include "cvars/vr_cvars_gore.hpp"
+#include "cvars/vr_cvars_misc_b.hpp"
+#include "cvars/vr_cvars_misc_c.hpp"
+#include "cvars/vr_cvars_misc_d.hpp"
+#include "cvars/vr_cvars_misc_f.hpp"
+#include "cvars/vr_cvars_misc_g.hpp"
+#include "cvars/vr_cvars_misc_h.hpp"
+#include "cvars/vr_cvars_misc_l.hpp"
+#include "cvars/vr_cvars_misc_q.hpp"
+#include "cvars/vr_cvars_misc_s.hpp"
+#include "cvars/vr_cvars_misc_t.hpp"
+#include "cvars/vr_cvars_misc_u.hpp"
+#include "cvars/vr_cvars_misc_w.hpp"
+#include "cvars/vr_cvars_player.hpp"
+#include "cvars/vr_cvars_prone.hpp"
+#include "cvars/vr_cvars_ragdoll.hpp"
+#include "cvars/vr_cvars_smallgibs.hpp"
+#include "cvars/vr_cvars_water.hpp"
 #include "vr_monstervalues.hpp"
 
 namespace menu_detail

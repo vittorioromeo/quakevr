@@ -17,7 +17,7 @@
 // (VR_BigFont_DrawPicture), and stay where they were drawn, whoever made them.
 
 #include "vr_bigfont.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_menu.hpp"
 #include "vr_fontstyle.hpp"
 #include "q_defs.h"
 #include "q_limits.h"

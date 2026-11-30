@@ -28,7 +28,10 @@
 
 #include "vr_box3d_internal.hpp"
 #include "vr_edictindex.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_debug.hpp"
+#include "cvars/vr_cvars_knockdown.hpp"
+#include "cvars/vr_cvars_misc_c.hpp"
+#include "cvars/vr_cvars_ragdoll.hpp"
 #include "vr_tunables.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Container/Array.hpp"

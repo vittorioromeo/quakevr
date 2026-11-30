@@ -4,7 +4,7 @@
 #include "vr_arenadirector.hpp"
 #include "q_types.h"
 
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_arena.hpp"
 #include "strl_fn.h"
 #include "common.h"
 #include "cmd.h"

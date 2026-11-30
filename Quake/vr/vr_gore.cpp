@@ -9,7 +9,10 @@
 #include "vr_trace.hpp"
 #include "vr_bloodstream.hpp"
 #include "vr_goresound.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_body.hpp"
+#include "cvars/vr_cvars_gore.hpp"
+#include "cvars/vr_cvars_knockdown.hpp"
+#include "cvars/vr_cvars_misc_d.hpp"
 #include "vr_decals.hpp"
 #include "vr_drips.hpp"
 #include <glm/vec3.hpp>

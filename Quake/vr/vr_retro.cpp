@@ -9,7 +9,7 @@
 #include "vr_physsound.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_retro.h"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_r.hpp"
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
 #include <glm/geometric.hpp>

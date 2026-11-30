@@ -21,7 +21,12 @@
 #include "vr_ragactive_internal.hpp"
 
 #include "vr_b3glm.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_agrunt.hpp"
+#include "cvars/vr_cvars_debug.hpp"
+#include "cvars/vr_cvars_knockdown.hpp"
+#include "cvars/vr_cvars_misc_r.hpp"
+#include "cvars/vr_cvars_misc_s.hpp"
+#include "cvars/vr_cvars_ragdoll.hpp"
 #include "vr_tunables.hpp"
 #include "vr_geom.hpp"
 #include "vr_lines.hpp"

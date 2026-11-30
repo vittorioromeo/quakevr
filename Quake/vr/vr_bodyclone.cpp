@@ -18,7 +18,7 @@
 #include <glm/trigonometric.hpp>
 #include "console.h"
 #include "host.h"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_menu.hpp"
 #include "vr_hands.hpp"
 #include "vr_holstersetup.hpp"
 #include "vr_menu.hpp"

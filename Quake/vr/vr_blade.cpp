@@ -16,7 +16,7 @@
 #include "gl_model.h"
 #include "Zancle/Math/Fabs.hpp"
 #include "vr_anchor.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_melee.hpp"
 #include "vr_render.hpp"
 #include "vr_view.hpp"
 #include "vr_weapons.hpp"

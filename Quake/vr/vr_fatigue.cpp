@@ -2,7 +2,9 @@
 
 #include "vr_fatigue.hpp"
 #include "cvar_type.h"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_debug.hpp"
+#include "cvars/vr_cvars_misc_f.hpp"
+#include "cvars/vr_cvars_misc_s.hpp"
 #include "vr_tunables.hpp"
 #include <glm/vec3.hpp>
 #include <glm/geometric.hpp>

@@ -45,7 +45,7 @@
 //   (progs/hand_rig_f.md5mesh, make_hand_feminine.py: the same joints and texture layout, slimmer), each read as its
 //   model loads into its own rig, both derived against the compiled tables; rig() is the drawn shape's.
 
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_h.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_handrig.hpp"
 #include "vr_mem.hpp"

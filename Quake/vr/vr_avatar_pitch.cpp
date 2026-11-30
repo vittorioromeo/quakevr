@@ -17,7 +17,8 @@
 #include "q_types.h"
 #include "vr_avatar.hpp"
 #include "vr_avatar_internal.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_body.hpp"
+#include "cvars/vr_cvars_prone.hpp"
 #include "vr_tunables.hpp"
 #include <glm/vec3.hpp>
 #include <glm/mat3x3.hpp>

@@ -16,7 +16,7 @@
 // vr_box3d_internal.hpp.
 
 #include "vr_box3d_internal.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_ragdoll.hpp"
 #include "Zancle/Container/Array.hpp"
 
 namespace qvr::box3d

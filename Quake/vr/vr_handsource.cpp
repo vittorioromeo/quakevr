@@ -3,7 +3,7 @@
 #include "vr_handsource.hpp"
 #include "vr_hand.hpp"
 #include "vr_seat.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_h.hpp"
 #include "console.h"
 #include "Zancle/Base/IntTypes.hpp"
 

@@ -22,7 +22,7 @@
 #include "vr_agarmor.hpp"
 #include "vr_held.hpp"
 #include "vr_foegrab.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_worn.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Swap.hpp"
 #include "Zancle/Math/MinMax.hpp"

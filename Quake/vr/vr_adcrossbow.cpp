@@ -4,7 +4,8 @@
 #include "vr_hand.hpp"
 #include "vr_seat.hpp"
 
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_adgun.hpp"
+#include "cvars/vr_cvars_debug.hpp"
 #include "vr_mem.hpp"
 #include "vr_tunables.hpp"
 #include <glm/vec3.hpp>

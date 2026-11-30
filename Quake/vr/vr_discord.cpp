@@ -30,7 +30,7 @@
 #include <stdio.h>
 #include "vr_api.h"
 #include "vr_arenawaves.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_d.hpp"
 #include "q_stdinc.h"
 #include "strl_fn.h"
 #include "protocol.h"

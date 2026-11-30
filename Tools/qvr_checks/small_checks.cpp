@@ -52,6 +52,15 @@ int checkGameFrames(const Ctx& ctx, const Args& args, Out& out)
     return runPython(ctx, "Misc/quakevr/game_frames.py", Args{"--check"}, out);
 }
 
+// cvar_areas: Quake/vr/cvars/vr_cvars_<area>.hpp (the cvars by area, includes-8) are what
+// Misc/quakevr/includes/gen_cvar_areas.py writes from vr_cvars.inc now (a cvar added without rerunning it). Skipped
+// without Python.
+int checkCvarAreas(const Ctx& ctx, const Args& args, Out& out)
+{
+    (void)args;
+    return runPython(ctx, "Misc/quakevr/includes/gen_cvar_areas.py", Args{"--check"}, out);
+}
+
 namespace
 {
 
