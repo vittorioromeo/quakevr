@@ -9,7 +9,8 @@
 #include "vr_body.hpp"
 #include "cvars/vr_cvars_debug.hpp"
 #include "cvars/vr_cvars_gunfx.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_misc_g.hpp"
+#include "tunables/vr_tunables_misc_n.hpp"
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
 #include <glm/mat3x3.hpp>

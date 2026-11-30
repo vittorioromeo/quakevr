@@ -70,7 +70,7 @@
 #include "cvars/vr_cvars_flat.hpp"
 #include "cvars/vr_cvars_misc_2.hpp"
 #include "cvars/vr_cvars_misc_f.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_flat.hpp"
 #include "vr_avatar.hpp"
 #include "vr_client.hpp"
 #include <glm/vec2.hpp>

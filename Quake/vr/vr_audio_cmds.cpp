@@ -32,7 +32,7 @@
 #include "vr_units.hpp"
 #include "vr_audio_internal.hpp"
 #include "cvars/vr_cvars_snd.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_misc_s.hpp"
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Container/Vector.hpp"

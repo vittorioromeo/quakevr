@@ -16,7 +16,7 @@
 #include "cvars/vr_cvars_misc_f.hpp"
 #include "cvars/vr_cvars_misc_p.hpp"
 #include "cvars/vr_cvars_player.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_misc_f.hpp"
 #include "vr_flashlight.hpp"
 #include "vr_grip.hpp"
 #include "vr_held.hpp"

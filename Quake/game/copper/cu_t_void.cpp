@@ -16,10 +16,7 @@ namespace fld
 {
 constexpr int cu_tint = 4313;
 constexpr int cu_tint_color = 4314;
-constexpr int cu_fog_density2 = 4320;
 constexpr int fog_color = 1965;
-constexpr int cu_fog_color2 = 4317;
-constexpr int cu_fog_sky2 = 4322;
 constexpr int cu_customflags = 4335;
 constexpr int takedamage = 59;
 constexpr int solid = 9;

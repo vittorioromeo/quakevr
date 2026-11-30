@@ -61,6 +61,15 @@ int checkCvarAreas(const Ctx& ctx, const Args& args, Out& out)
     return runPython(ctx, "Misc/quakevr/includes/gen_cvar_areas.py", Args{"--check"}, out);
 }
 
+// tunable_areas: Quake/vr/tunables/vr_tunables_<area>.hpp (the tuning constants by area, includes-9) are what
+// Misc/quakevr/includes/gen_tunable_areas.py writes from vr_tunables.inc now (a constant added or a default promoted
+// without rerunning it; vr_tunables.cpp's static_asserts catch the same at compile time). Skipped without Python.
+int checkTunableAreas(const Ctx& ctx, const Args& args, Out& out)
+{
+    (void)args;
+    return runPython(ctx, "Misc/quakevr/includes/gen_tunable_areas.py", Args{"--check"}, out);
+}
+
 namespace
 {
 
@@ -356,6 +365,71 @@ int checkSetposWalk(const Ctx& ctx, const Args&, Out& out)
         return 1;
     }
     out.line("check_setpos_walk: {} test scripts, none walks in setpos's noclip", files);
+    return 0;
+}
+
+// game_fnum: a rewritten game file's function numbers (its `namespace fnum` constants: FnFrame's frames, think
+// references; docs/vr-port/GAME_CPP_IDIOMS.md) are its functions' game_table.cpp lines, by name and index. The table is
+// append-only, but a constant typed or copied wrong would give a function another's VM frame (PR_RunError's trace, the
+// profiler's credit) or set another think.
+int checkGameFnum(const Ctx& ctx, const Args&, Out& out)
+{
+    const za::String table = readText(ctx.tree / "Quake/game/game_table.cpp");
+    const za::SizeT start = table.find("qcpp_functions[");
+    if(start == npos)
+    {
+        out.line("check_game_fnum: Quake/game/game_table.cpp has no qcpp_functions table");
+        return 1;
+    }
+    za::Vector<za::StringView> names;
+    {
+        const za::Vector<za::StringView> lines = splitLines(za::StringView(table).substrByPosLen(start, table.size() - start));
+        for(za::SizeT i = 1; i < lines.size() && lines[i] != "};"; ++i)
+        {
+            const za::StringView l = lines[i];
+            const za::SizeT q = l.find('"');
+            const za::SizeT e = q == npos ? npos : l.find('"', q + 1);
+            names.pushBack(e == npos ? za::StringView() : l.substrByPosLen(q + 1, e - q - 1));
+        }
+    }
+    const std::regex constRe(R"re(constexpr int (\w+) = (\d+);)re");
+    int files = 0, constants = 0, bad = 0;
+    for(const fs::path& p : listFiles(ctx.tree / "Quake/game", {".cpp"}, true))
+    {
+        const za::String text = readText(p);
+        const za::SizeT k = text.find("namespace fnum\n{");
+        if(k == npos)
+        {
+            continue;
+        }
+        const za::SizeT end = text.find("} // namespace fnum", k);
+        if(end == npos)
+        {
+            out.line("check_game_fnum: {}: namespace fnum without its `}} // namespace fnum` line", relPosix(p, ctx.tree));
+            ++bad;
+            continue;
+        }
+        ++files;
+        const char* const b = text.data() + k;
+        const char* const e = text.data() + end;
+        for(std::cregex_iterator it(b, e, constRe), last; it != last; ++it)
+        {
+            ++constants;
+            const long long n = toInt(group(*it, 2));
+            const za::StringView name = group(*it, 1);
+            if(n <= 0 || n >= (long long)names.size() || names[(za::SizeT)n] != name)
+            {
+                out.line("check_game_fnum: {}: fnum::{} = {} but game_table.cpp's line {} is \"{}\"", relPosix(p, ctx.tree),
+                    name, n, n, n > 0 && n < (long long)names.size() ? names[(za::SizeT)n] : za::StringView("(none)"));
+                ++bad;
+            }
+        }
+    }
+    if(bad)
+    {
+        return 1;
+    }
+    out.line("check_game_fnum: {} rewritten game files, {} function numbers, all their game_table.cpp lines", files, constants);
     return 0;
 }
 

@@ -29,7 +29,7 @@
 #include "cvars/vr_cvars_box3d.hpp"
 #include "cvars/vr_cvars_debug.hpp"
 #include "cvars/vr_cvars_misc_c.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_misc_c.hpp"
 #include "vr_foegrab.hpp"
 #include "vr_grip.hpp"
 #include "vr_gripfit.hpp"

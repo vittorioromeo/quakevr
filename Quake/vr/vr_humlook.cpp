@@ -33,7 +33,7 @@
 #include "vr_protocol.hpp"
 #include "vr_server.hpp"
 #include "vr_testkit.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_elite.hpp"
 
 #include "Zancle/Base/Memcmp.hpp"
 #include "Zancle/Base/Memcpy.hpp"

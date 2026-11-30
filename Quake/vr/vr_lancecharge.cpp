@@ -26,7 +26,7 @@
 #include "vr_particles.hpp"
 #include "vr_random.hpp"
 #include "vr_seat.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_misc_d.hpp"
 #include "vr_weapons.hpp"
 
 #include "Zancle/Base/Strstr.hpp"

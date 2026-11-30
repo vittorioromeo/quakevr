@@ -44,7 +44,8 @@
 #include "vr_hand.hpp"
 #include "vr_checklist.hpp"
 #include "vr_cvars.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_misc_m.hpp"
+#include "tunables/vr_tunables_misc_p.hpp"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>

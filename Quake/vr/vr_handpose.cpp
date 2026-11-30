@@ -40,7 +40,7 @@
 #include "cvars/vr_cvars_melee.hpp"
 #include "cvars/vr_cvars_misc_f.hpp"
 #include "cvars/vr_cvars_misc_g.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_misc_g.hpp"
 #include "vr_modelcollide.hpp"
 #include "vr_protocol.hpp"
 #include "vr_trace.hpp"

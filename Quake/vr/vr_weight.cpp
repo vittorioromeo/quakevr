@@ -29,7 +29,9 @@
 #include "cvars/vr_cvars_debug.hpp"
 #include "cvars/vr_cvars_misc_h.hpp"
 #include "cvars/vr_cvars_misc_w.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_misc_h.hpp"
+#include "tunables/vr_tunables_throw.hpp"
+#include "tunables/vr_tunables_weight.hpp"
 #include <glm/vec3.hpp>
 #include <glm/mat3x3.hpp>
 #include <glm/common.hpp>

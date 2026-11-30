@@ -3,7 +3,6 @@
 #include "game_rt.h"
 #include "decls/ad_client.h"
 #include "decls/vr_ad.h"
-#include "game_globals.h"
 #include "game_fields.h"
 
 namespace

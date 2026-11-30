@@ -4,6 +4,7 @@
 #include "decls/vr_armedgrunt.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -20,6 +21,14 @@ constexpr int sprintf = 65;
 constexpr int error = 9;
 constexpr int bprint = 21;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_ScanShare_Check = 603;
+constexpr int VR_AG_Still = 604;
+constexpr int VR_AG_Freed = 605;
+} // namespace fnum
+using game::FnFrame;
 } // namespace
 
 namespace qc
@@ -110,7 +119,8 @@ void ArrayGet_vr_ar_hp (float __indexg)
 // vr_armedgrunt_defs.qc:108
 void VR_ScanShare_Check (float differs)
 {
-	QCPP_ENTERF(603, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_ScanShare_Check, 3);
 	float ternary, t0;
 	// vr_scan_share_checks = vr_scan_share_checks + 1;
 	G->vr_scan_share_checks = G->vr_scan_share_checks + 1.0f;
@@ -132,13 +142,13 @@ void VR_ScanShare_Check (float differs)
 		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(53613, "scanshare: %g compared, %g differed\n"), G->vr_scan_share_checks, G->vr_scan_share_diffs));
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_armedgrunt_defs.qc:270
 float VR_AG_Still (int g_)
 {
-	QCPP_ENTERF(604, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AG_Still, 2);
 	float t0, t1;
 	// float(entity g) VR_AG_Still = { return cvar_hget(cvarh_vr_agrunt_freeze) && g.health > 0 && !g.vr_agk_live; };
 	t0 = qbi::cvar_hget(G->cvarh_vr_agrunt_freeze);
@@ -152,13 +162,14 @@ float VR_AG_Still (int g_)
 	{
 		t1 = !E(g_)->vr_agk_live;
 	}
-	return QRET(t0 && t1);
+	return t0 && t1;
 }
 
 // vr_armedgrunt_defs.qc:320
 float VR_AG_Freed (int e)
 {
-	QCPP_ENTERF(605, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AG_Freed, 2);
 	float t1 = F(77998); // (read before written on a path: the VM's slot)
 	float t0;
 	// return e != world && !e.modelindex && e.nextthink == -1 && e.solid == SOLID_NOT && e.takedamage == DAMAGE_NO;
@@ -182,7 +193,7 @@ float VR_AG_Freed (int e)
 	{
 		t1 = E(e)->takedamage == G->cVR_OffHand;
 	}
-	return QRET(t0 && t1);
+	return t0 && t1;
 }
 } // namespace qc
 

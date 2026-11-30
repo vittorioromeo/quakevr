@@ -53,6 +53,22 @@ const cvar_t tunableStandIns[] = {
     {nullptr, nullptr, CVAR_NONE, 0.f, nullptr},
 };
 
+// The generated area headers (tunables/, gen_tunable_areas.py) give each constant vr_tunables.inc's default.
+constexpr bool sameText(const char* a, const char* b)
+{
+    for(; *a == *b; ++a, ++b)
+    {
+        if(*a == '\0')
+        {
+            return true;
+        }
+    }
+    return false;
+}
+#define QVR_TUNABLE(id, def) static_assert(sameText(id.string, def) && sameText(id.name, #id));
+#include "vr_tunables.inc"
+#undef QVR_TUNABLE
+
 } // namespace
 
 const cvar_t* tunableFind(const char* name)
@@ -117,6 +133,11 @@ Tunable tunables[tunableCount] = {
 #include "vr_tunables.inc"
 #undef QVR_TUNABLE
 };
+
+// The generated area headers (tunables/, gen_tunable_areas.py) give each name its number in vr_tunables.inc.
+#define QVR_TUNABLE(name, def) static_assert(&name == &tunables[tunableId_##name]);
+#include "vr_tunables.inc"
+#undef QVR_TUNABLE
 
 namespace
 {

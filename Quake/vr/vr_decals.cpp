@@ -13,7 +13,9 @@
 #include "cvars/vr_cvars_misc_g.hpp"
 #include "cvars/vr_cvars_misc_n.hpp"
 #include "cvars/vr_cvars_misc_p.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_misc_d.hpp"
+#include "tunables/vr_tunables_misc_l.hpp"
+#include "tunables/vr_tunables_ragdoll.hpp"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>

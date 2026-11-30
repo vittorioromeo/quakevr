@@ -51,7 +51,7 @@
 #include "Zancle/Math/Remainder.hpp"
 #include "Zancle/Math/Sin.hpp"
 #include "cvars/vr_cvars_misc_f.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_misc_f.hpp"
 
 namespace box3d::detail
 {

@@ -51,7 +51,7 @@
 #include "vr_menu.hpp"
 #include "vr_menupaint.hpp"
 #include "vr_menuui.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_misc_m.hpp"
 #include "vr_update.hpp"
 
 #include "Zancle/Base/IntTypes.hpp"

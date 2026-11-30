@@ -15,7 +15,7 @@
 
 #include "vr_geom.hpp"
 #include "vr_progs.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_misc_s.hpp"
 
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Math/Abs.hpp"

@@ -41,7 +41,7 @@
 #include "vr_brushbake.hpp"
 #include "vr_brushlight.hpp"
 #include "cvars/vr_cvars_misc_b.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_misc_b.hpp"
 #include "vr_decals.hpp"
 #include "vr_files.hpp"
 #include "vr_ledges.hpp"

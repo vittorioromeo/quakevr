@@ -32,7 +32,7 @@
 #include "cvars/vr_cvars_ragdoll.hpp"
 #include "cvars/vr_cvars_test.hpp"
 #include "vr_cvars_util.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_ragdoll.hpp"
 #include "vr_hitreact.hpp"
 #include "vr_progs.hpp"
 #include "vr_geom.hpp"

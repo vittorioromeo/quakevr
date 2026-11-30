@@ -24,7 +24,7 @@
 #include "vr_climbrope.hpp"
 #include "cvars/vr_cvars_body.hpp"
 #include "cvars/vr_cvars_debug.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_rope.hpp"
 #include "vr_lines.hpp"
 #include "vr_profile.hpp"
 #include "vr_view.hpp"

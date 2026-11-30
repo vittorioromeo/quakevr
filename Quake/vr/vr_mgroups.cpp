@@ -14,7 +14,7 @@
 #include "console.h"
 #include "cvars/vr_cvars_misc_m.hpp"
 #include "vr_edictindex.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_misc_m.hpp"
 #include "vr_progs.hpp"
 #include "vr_slottable.hpp"
 

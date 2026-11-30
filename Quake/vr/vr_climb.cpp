@@ -158,7 +158,10 @@
 #include "cvars/vr_cvars_misc_p.hpp"
 #include "cvars/vr_cvars_rope.hpp"
 #include "vr_flatplay.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_flat.hpp"
+#include "tunables/vr_tunables_misc_c.hpp"
+#include "tunables/vr_tunables_parry.hpp"
+#include "tunables/vr_tunables_rope.hpp"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 #include <glm/mat3x3.hpp>

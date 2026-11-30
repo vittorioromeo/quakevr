@@ -12,7 +12,7 @@
 
 #include "vr_flathit.hpp"
 #include "vr_api.h"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_flat.hpp"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 #include <glm/common.hpp>

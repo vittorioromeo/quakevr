@@ -17,7 +17,6 @@ namespace g
 namespace fld
 {
 constexpr int enemy = 75;
-constexpr int oldorigin = 13;
 constexpr int goalentity = 88;
 constexpr int ideal_yaw = 85;
 constexpr int health = 48;
@@ -137,7 +136,6 @@ constexpr int spawnflags = 89;
 } // namespace fld
 namespace qb
 {
-constexpr int checkclient = 16;
 constexpr int vectoyaw = 12;
 constexpr int dprint = 22;
 constexpr int ftos = 23;

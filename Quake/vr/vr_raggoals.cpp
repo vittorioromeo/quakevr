@@ -21,7 +21,9 @@
 #include "vr_ragactive_internal.hpp"
 
 #include "cvars/vr_cvars_debug.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_agrunt.hpp"
+#include "tunables/vr_tunables_misc_r.hpp"
+#include "tunables/vr_tunables_ragdoll.hpp"
 #include "vr_ragpose.hpp"
 #include "vr_testkit.hpp"
 

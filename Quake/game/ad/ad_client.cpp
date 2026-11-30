@@ -108,7 +108,6 @@ constexpr int movedir = 96;
 constexpr int teleport_time = 80;
 constexpr int button1 = 66;
 constexpr int button0 = 65;
-constexpr int modelindex = 0;
 constexpr int frags = 49;
 } // namespace fld
 namespace qb

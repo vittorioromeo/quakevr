@@ -41,7 +41,7 @@
 #include "vr_held.hpp"
 #include "vr_protocol.hpp"
 #include "vr_seat.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_flat.hpp"
 #include "vr_view.hpp"
 
 #include "Zancle/Math/Clamp.hpp"

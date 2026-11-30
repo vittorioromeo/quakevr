@@ -17,7 +17,9 @@
 #include "cvars/vr_cvars_misc_s.hpp"
 #include "cvars/vr_cvars_misc_t.hpp"
 #include "cvars/vr_cvars_water.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_misc_l.hpp"
+#include "tunables/vr_tunables_misc_s.hpp"
+#include "tunables/vr_tunables_misc_w.hpp"
 #include "vr_lowceil.hpp"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>

@@ -10,7 +10,8 @@
 #include "cvars/vr_cvars_gore.hpp"
 #include "cvars/vr_cvars_misc_w.hpp"
 #include "vr_seat.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_gore.hpp"
+#include "tunables/vr_tunables_misc_p.hpp"
 #include "vr_decals.hpp"
 #include "vr_dents.hpp"
 #include <glm/vec3.hpp>

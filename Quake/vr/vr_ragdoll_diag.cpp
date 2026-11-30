@@ -17,7 +17,7 @@
 #include "vr_geom.hpp"
 #include "vr_ragdoll_internal.hpp"
 #include "cvars/vr_cvars_debug.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_ragdoll.hpp"
 #include "vr_box3d.hpp"
 #include "vr_hands.hpp"
 #include "vr_mem.hpp"

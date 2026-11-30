@@ -27,7 +27,7 @@
 #include "vr_progs.hpp"
 #include "vr_protocol.hpp"
 #include "vr_server.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_nav.hpp"
 
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Strcmp.hpp"

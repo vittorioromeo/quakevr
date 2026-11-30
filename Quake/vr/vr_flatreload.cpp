@@ -25,7 +25,8 @@
 #include "vr_flatprocreload.hpp"
 #include "vr_flatsight.hpp"
 #include "vr_twohand.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_flat.hpp"
+#include "tunables/vr_tunables_reload.hpp"
 #include <glm/vec3.hpp>
 #include <glm/geometric.hpp>
 #include <glm/trigonometric.hpp>

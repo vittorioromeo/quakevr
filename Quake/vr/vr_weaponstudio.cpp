@@ -33,7 +33,7 @@
 
 #include "vr_box3d.hpp"
 #include "cvars/vr_cvars_misc_r.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_misc_w.hpp"
 #include "vr_geom.hpp"
 #include "vr_gizmo.hpp"
 #include "vr_imgui.hpp"

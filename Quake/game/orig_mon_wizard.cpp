@@ -21,8 +21,6 @@ namespace g
 namespace fld
 {
 constexpr int velocity = 16;
-constexpr int angles = 19;
-constexpr int angles_y = 20;
 constexpr int nextthink = 46;
 constexpr int think = 44;
 constexpr int attack_state = 473;
@@ -54,7 +52,6 @@ namespace qb
 {
 constexpr int remove = 14;
 constexpr int makevectors = 2;
-constexpr int vectoyaw = 12;
 constexpr int traceline = 15;
 constexpr int setmodel = 4;
 constexpr int setsize = 5;

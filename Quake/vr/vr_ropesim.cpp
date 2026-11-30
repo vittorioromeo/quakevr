@@ -34,7 +34,7 @@
 #include "vr_box3d.hpp"
 #include "cvars/vr_cvars_misc_g.hpp"
 #include "vr_mem.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_grapple.hpp"
 #include "vr_profile.hpp"
 #include "vr_progs.hpp"
 #include "vr_protocol.hpp"

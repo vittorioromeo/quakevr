@@ -25,7 +25,7 @@
 #include "vr_random.hpp"
 #include "vr_obs.hpp"
 #include "vr_cvars.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_misc_o.hpp"
 #include "q_stdinc.h"
 #include "sys.h"
 #include "strl_fn.h"
