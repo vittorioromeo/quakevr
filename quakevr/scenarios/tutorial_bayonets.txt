@@ -1,0 +1,9 @@
+# tutorial_bayonets: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". tutmap (ROUND26.md):
+# vrtutorial's room 12b (lesson 12, blades), facing the second table on its east wall: a shotgun, a nailgun, two
+# bayonets, two daggers and the BAYONETS board (vrtutorial_gen.py build_room12b).
+title Tutorial blades room: the bayonet table
+map vrtutorial
+start 2060 -672 -120 0
+god
+notarget
+hint Read the BAYONETS board (flat-screen: its keys). Take the shotgun and a bayonet (or a dagger), put it on as the board says, stab the dummy, then take it off again. The nailgun takes a bayonet too.

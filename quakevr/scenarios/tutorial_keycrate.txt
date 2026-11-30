@@ -1,0 +1,8 @@
+# tutorial_keycrate: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". tutmap (ROUND26.md):
+# vrtutorial's room 6 (lesson 6, melee), west of the keycard crate (5216 1344), the keycard door to the right.
+title Tutorial melee room: the keycard crate and the key door
+map vrtutorial
+start 5100 1344 -120 0
+god
+notarget
+hint One small crate in the room (no others); punch it: it breaks sooner than a normal crate (70% health) and drops the blue keycard. The keycard door (south wall) has a blue keycard sign either side.
