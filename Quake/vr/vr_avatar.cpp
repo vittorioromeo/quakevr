@@ -40,6 +40,7 @@
 #include "host.h"
 #include "vr_hands.hpp"
 #include "vr_flatplay.hpp"
+#include "vr_flatkick.hpp"
 #include "vr_slide.hpp"
 #include "vr_flatmove.hpp"
 #include "vr_flatsight.hpp"
@@ -804,6 +805,20 @@ void solveTorso(const hands::State& s, Body& b, float scale = 0.f, bool crouchPo
         {
             bone->pos = top + pitch * (bone->pos - top);
             bone->rot = pitch * bone->rot;
+        }
+    }
+    // The front kick's lean back (flat-screen play, vr_flatkick.cpp; his own body only): the trunk about the neck's top
+    // as the pitch's, so the head stays at the eyes and the hips come forward under the kick.
+    if(crouchPose && !posingOther())
+    {
+        if(const float lean = flatkick::torsoLean(); lean != 0.f)
+        {
+            const glm::mat3 kickTurn = glm::mat3_cast(glm::angleAxis(glm::radians(lean), b.left));
+            for(Bone* bone : {&p, &sp, &c})
+            {
+                bone->pos = top + kickTurn * (bone->pos - top);
+                bone->rot = kickTurn * bone->rot;
+            }
         }
     }
 

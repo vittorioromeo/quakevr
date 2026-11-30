@@ -14,6 +14,9 @@
 #include "game_globals.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "../vr/vr_flatkick.hpp"
+#include "../vr/tunables/vr_tunables_flat.hpp"
+#include "../vr/cvars/vr_cvars_flat.hpp"
 
 namespace
 {
@@ -2048,6 +2051,12 @@ void VR_Bash_Pay (float xBoth, float xArmed)
 		F(OFS_RETURN) = qbi::cvar_hget(ternary);
 		// sprintf("a %s, %s", xArmed ? "bash" : "shove", xBoth ? "two hands" : "one hand"));
 		t0 = F(OFS_RETURN);
+		// (flatkick: the front kick costs vr_flat_kick_stamina times the two-handed shove's)
+		if (qvr::flatkick::gameKicking ())
+		{
+			t0 = t0 * qbi::max_(0.0f, qvr::vr_flat_kick_stamina.value);
+		}
+		qvr::flatkick::gameReport ().stamina = t0;
 		if (xArmed != 0.0f)
 		{
 			ternary_77503 = QSTR(54549, "bash");
@@ -3237,7 +3246,7 @@ void VR_FlatShove (float xHand, float xBoth)
 	t0 = !qc::VR_FlatPlay(G->self.ofs ());
 	if (!QI(t0))
 	{
-		t1 = !qbi::cvar_hget(G->cvarh_vr_flat_shove);
+		t1 = !qvr::flatkick::gameKicking () && !qbi::cvar_hget(G->cvarh_vr_flat_shove); // (the kick: its own switch, vr_flat_kick)
 	}
 	t0 = t0 || t1;
 	if (!QI(t0))
@@ -3268,6 +3277,17 @@ void VR_FlatShove (float xHand, float xBoth)
 		qc::VR_Melee_Event(QI(QBUILTINF(qb::sprintf, QSTR(54579, "flat shove, hand %g, cooling down"), xHand)));
 		// return;
 		return;
+	}
+	// (flatkick: the front kick is this blow with its own numbers, VR_FlatKick; the tests read the report)
+	const bool kick = qvr::flatkick::gameKicking ();
+	qvr::flatkick::GameReport &kickReport = qvr::flatkick::gameReport ();
+	if (kick)
+	{
+		kickReport.kicks++;
+	}
+	else if (xBoth != 0.0f)
+	{
+		kickReport.shoves++;
 	}
 	// float swv = clamp(cvar_hget(cvarh_vr_flat_shove_swish), 0, 1);
 	swv = qc::clamp(qbi::cvar_hget(G->cvarh_vr_flat_shove_swish), 0.0f, 1.0f);
@@ -3314,15 +3334,25 @@ void VR_FlatShove (float xHand, float xBoth)
 	QSETV(OFS_RETURN, qc::VRGetHeadPos(G->self.ofs ()));
 	v0 = QV(OFS_RETURN) - (glm::vec3(0.0f, 0.0f, 1.0f) * (G->VR_BLADE_FROM_CLUB_ * m2u));
 	v0 = v0 + (fwd * (G->VR_BLADE_FROM_CLUB_ * m2u));
+	if (kick)
+	{
+		// The kick goes for the torso height of what is in front (vr_flat_kick_aim_*: the drawn leg's aim too).
+		const qvr::flatkick::Aim aim = qvr::flatkick::torsoAim (PROG_TO_EDICT (G->self), self->v_viewangle.y);
+		v0.z = aim.z;
+		kickReport.aimZ = aim.z;
+		kickReport.torsoZ = aim.z;
+		kickReport.target = aim.target;
+	}
 	Ent (b).set (&qfields::mh_grip, v0);
 	// vector at = b.mh_grip;
 	at = E(b)->mh_grip;
 	// vr_bash_reach_mul = max(0.1, cvar_hget(cvarh_vr_flat_shove_reach));
-	G->vr_bash_reach_mul = qbi::max_(0.100000001f, qbi::cvar_hget(G->cvarh_vr_flat_shove_reach));
+	G->vr_bash_reach_mul = qbi::max_(0.100000001f, kick ? qvr::vr_flat_kick_sweep_reach.value : qbi::cvar_hget(G->cvarh_vr_flat_shove_reach));
 	// vr_bash_pad_mul = max(0.1, cvar_hget(cvarh_vr_flat_shove_width));
-	G->vr_bash_pad_mul = qbi::max_(0.100000001f, qbi::cvar_hget(G->cvarh_vr_flat_shove_width));
+	G->vr_bash_pad_mul = qbi::max_(0.100000001f, kick ? qvr::vr_flat_kick_sweep_width.value : qbi::cvar_hget(G->cvarh_vr_flat_shove_width));
 	// float hits = VR_Bash_Find(xHand, b, fwd);
 	hits = qc::VR_Bash_Find(xHand, b, fwd);
+	kickReport.hits = static_cast<int>(hits);
 	// vr_bash_reach_mul = 0;
 	G->vr_bash_reach_mul = 0.0f;
 	// vr_bash_pad_mul = 0;
@@ -3359,10 +3389,33 @@ void VR_FlatShove (float xHand, float xBoth)
 	F(OFS_RETURN) = qc::VR_Shove_HandsPush(xBoth);
 	t4 = F(OFS_RETURN);
 	t4 = t4 * qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_flat_shove_push));
+	if (kick)
+	{
+		t3 = t3 * qbi::max_(0.0f, qvr::vr_flat_kick_damage.value);
+		t4 = t4 * qbi::max_(0.0f, qvr::vr_flat_kick_push.value);
+	}
+	kickReport.push = t4;
 	F(54559) = 0.0f;
 	F(54562) = 0.0f;
 	QCALL(qc::VR_Bash_Land, xHand, xBoth, G->cVR_OffHand, hits, at, fwd, t3, t4);
 	// };
+}
+
+// flatkick (his words 2026-12-01: "a flatscreen-only front kick ... cost more stamina than a two-handed shove (50% more),
+// but be a bit stronger (stronger push force) and be more likely to cause the kicked enemy to fall down"): the
+// two-handed shove's blow (VR_FlatShove, both hands) with the kick's numbers, which VR_Bash_Pay (the stamina),
+// VR_FlatShove (the torso aim, the reach, the push, the damage) and VR_Knockdown_Try (the chance) read while it runs.
+// Impulse 19 (weapons.cpp), sent by the drawn kick as the leg reaches out (vr_flatkick.cpp).
+void VR_FlatKick ()
+{
+	QCPP_VM ();
+	if (qvr::vr_flat_kick.value == 0.0f || !qc::VR_FlatPlay (G->self))
+	{
+		return;
+	}
+	qvr::flatkick::setGameKicking (true);
+	qc::VR_FlatShove (G->cVR_OffHand, 1.0f);
+	qvr::flatkick::setGameKicking (false);
 }
 
 // vr_melee_bash.qc:1497
