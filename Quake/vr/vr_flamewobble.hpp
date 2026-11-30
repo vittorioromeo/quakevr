@@ -38,6 +38,9 @@ void frame();
 // VR_AliasPreTransform: a map flame model swinging, sheared over its base (world space). Nothing for the others.
 void leanModel(const entity_t* e, float matrix[16]);
 
+// `e` swinging (leanModel would shear it). Reads only: the AO gather's workers ask it (vr_ao.cpp).
+[[nodiscard]] bool wobbling(const entity_t* e);
+
 // A new map, a disconnect.
 void clear();
 
