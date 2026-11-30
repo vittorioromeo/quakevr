@@ -685,7 +685,7 @@ void VR_AGDZ_Frame ()
 		{
 			// VR_AM_Row(vr_agdz_kind);
 			qc::VR_AM_Row(G->vr_agdz_kind);
-			// g.vr_ag_shieldw, vlen(g.vr_ag_shield_at - VR_AG_DazzleEye(g))), g.vr_ag_shieldw > 0.95 && VR_AGDZ_HandUp(g, 14));
+			// g.vr_ag_shieldw, vlen(g.vr_ag_shield_at - VR_AG_DazzleEye(g))), g.vr_ag_shieldw > 0.95 && VR_AGDZ_HandUp(g, 16)); // (16: the enforcer's shipped Dazzle Shield key 14.6, testfix2)
 			v0 = E(g_)->vr_ag_shield_at;
 			F(OFS_RETURN) = qbi::vlen(v0 - qc::VR_AG_DazzleEye(g_));
 			QBUILTIN(qb::sprintf, QSTR(73176, "dazzle: %s lit: dazzle %.2f, hand %.2f, %.1f from its eyes"), G->vr_am_spawnname, E(g_)->vr_ag_dazzle, E(g_)->vr_ag_shieldw, F(OFS_RETURN));
@@ -693,7 +693,7 @@ void VR_AGDZ_Frame ()
 			t1 = QI(F(OFS_RETURN));
 			if (QI(t0))
 			{
-				F(OFS_RETURN) = qc::VR_AGDZ_HandUp(g_, 14.0f);
+				F(OFS_RETURN) = qc::VR_AGDZ_HandUp(g_, 16.0f);
 			}
 			qc::VR_AGT_Check(t1, float(t0 && F(OFS_RETURN)));
 			// if(vr_agdz_kind != VR_AM_GRUNT)
@@ -853,11 +853,11 @@ s723162:
 			t0 = t0 && F(OFS_RETURN);
 			if (QI(t0))
 			{
-				// g.vr_ag_prop2 != world && up_z > 0.5 && VR_AG_ShieldingLeft(g));
+				// g.vr_ag_prop2 != world && up_z > -0.3 && VR_AG_ShieldingLeft(g)); // (not hanging down: his shipped Two Guns Dazzle Shield key holds it level, up -0.06; was > 0.5, testfix2)
 				t3 = E(g_)->vr_ag_prop2 != G->world;
 			}
 			t0 = t0 && t3;
-			t0 = t0 && (up.z > 0.5f);
+			t0 = t0 && (up.z > -0.300000012f);
 			if (QI(t0))
 			{
 				F(OFS_RETURN) = qc::VR_AG_ShieldingLeft(g_);
