@@ -12402,3 +12402,21 @@ the heel a bit inwards. Also add damage/push/stamina multipliers for jumping kic
   2.72 (the last frames hand back to the jump's legs, ~5 units off the stance); push 2.02/1.68, damage 1.50/1.25, a miss's
   stamina 7.20/6.00 (1.2x). `shots`: side and first-person frames (Misc/quakevr/flat_kick_strip.py makes the strip).
   vr_flat_kick_test 14/0, vr_flat_kick_hit_test 17/0. Scene `flatkick_jump`.
+## questopt5-18: rig sequences' requests through the edict index; the MOVETYPE_NONE thinks profiled (branch agent/questopt5-18, 2026-11-30)
+
+- The edict index takes string fields as "not 0" fields (WatchedFloat::text: the string_t read as an int, not a
+  float: a small string_t is a denormal); `.vr_rigseq` is one. vr_rigseq.cpp serverFrame steps through the edicts
+  with a request (edictindex::nextNonzero) instead of reading every edict's field, and tells the index when it clears
+  one (fieldStored). `sv_perf_off 8192`: the walk (A/B). ~22 visits a tick instead of 4,815.
+- PC: no change in the frame end's rig sequences scope (0.09-0.10 ms either way: the walk was not its cost). Quest
+  (3 launches, ABBA x 2 each, ad_sepulcher all woken): busy -1.3 ms a frame median, within noise (+0.1 to -4.5).
+  Ledger: QUEST_OPTIMISATIONS.md "Rig sequences through the edict index".
+- Profiled the MOVETYPE_NONE thinks (vr_qcprofile): VR_AG_PropThink 0.65-0.72 ms a frame = agpose 0.31, agstruck 0.10
+  (its findradiusmoving 0.08), ThinkLod 0.08. agstruck from the movers' lists is not exact as it stands (a shot made
+  this frame, a velocity set before the move); Box3D sync's kind/stale checks not attempted. host_fixedtick_max not
+  touched.
+- Tests: state hash on ad_sepulcher all woken equal with sv_perf_off 0 and 8192 (c5d28f66441816cc, physcheck on), also
+  after merging origin/next a6bbbdfa5; vr_agrunt_test 80-82 (rig sequences) 9/0.
+- Headset: beta6 reinstalled (install -r), his 461 saves/configs restored and md5-equal (two AD start autosaves needed
+  the second restore pass, as in questopt5-17), the launches' new files moved to /data/local/tmp/q5_parked18/, the
+  lock released. No proximity/power settings touched.
