@@ -50,6 +50,7 @@ Flat-screen: jump and kick (middle mouse button) in the air: the kicking leg cha
 Flat-screen or VR: set All Elites on and Hard in the Run Setup, then press the Tutorial button: its enemies are normal (Easy, no elites); start any other game afterwards and your Hard and All Elites are back. {tags:vr,flatscreen,enemies} {test:tutorial_skill}
 Flat-screen or VR: in the tutorial's bullet time lesson, the panel says the meter recharges by damaging enemies (not by itself). {tags:vr,flatscreen} {test:tutorial_skill}
 VR: move the menu's panel behind you with a grip on its frame (or open a New Panel), go back to the game, then walk into e1m1's exit slipgate: the Completed stats panel shows in front of you, whichever way you face, not where the menu's panel was left {tags:vr} {test:intermission_stats}
+VR: climb a rope and then a chain in the ropes hall and swing hard on each (pump it or push off a wall): your drawn hands and arms stay on the rope, smooth, with no shaking and no moment where a hand or wrist comes off it; the arms never look overstretched. {tags:vr} {test:ropes}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
