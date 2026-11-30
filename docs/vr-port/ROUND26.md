@@ -12205,3 +12205,45 @@ His words (2026-12-01): "The type-safety seems worth it. Can we keep the type-sa
 - His words 2026-12-01: "And another small cosmetic tweak: if the left hand is busy but right hand is empty, the pointing hand animations and clicking should still happen when looking at a world ui screen".
 - vr_worldui.cpp: flatPointWanted needs only the main hand free (new handFree: empty, no torch, no grab); flatPose drops the off hand to his side only when it is free too, else it keeps what it holds and its normal pose. Main busy + off empty: still no pointing (unchanged; the off hand does not point).
 - vr_worldui_test (flat): new steps 13-15, a gib in the off hand (impulse 245), main empty: pointing, off hand not dropped, poke, gib still held. Flat 19/0.
+## questopt5-16: a mark box per reached face (no gain, reverted); Box3D threads below 300 (no gain) (branch agent/questopt5-16, 2026-11-30)
+
+- **Mark box**: each reached face's union of its marks' boxes (Decal::reachLo/Hi, the reach query's box) in a table
+  before the reach bits; the world's vertex shader found its face's row (binary search by first vertex) into
+  out_retro.w, the fragment shader tested in_pos against it before CarveAt/DecalsAt. Exact (PC diffs within the noise
+  floor; a probe proved the path live), but on the Quest in ad_magna nothing saved over 3 launches (-0.03, +0.02,
+  -0.14 ms); the empty-box measure equals the no-walk one, so the cost is the pixels near the marks (bucket lists of
+  11-48 marks). Kept in history (a7b68a287, 63f0bc5d4), reverted (ce9081f57); a comment at QVR_WORLD_VS_DECALREACH.
+- **Box3D threads**: vr_box3d_threads_bodies 64 / 128 vs 300 in ad_sepulcher all woken, 3 launches: the step a tick
+  1.62 / 1.40 / 1.48 ms, busy noise-dominated: 300 stays. Threading is deterministic (same PC state hash at 300 and 64).
+- Ledger: QUEST_OPTIMISATIONS.md "A mark box per reached face; Box3D's threads below 300 awake bodies".
+- Headset: beta6 reinstalled (install -r), his 461 saves/configs restored and md5-equal, the launches' 5 new files
+  moved to /data/local/tmp/q5_parked16/, then the lock released.
+- Tests: decal_stack_test fails the same on origin/next 6d46bf8c3 (949 lighter px, identical numbers): not this branch;
+  permdecal_test PASS (its first run misordered the shots by mtime).
+## Rig Studio: the Pole Weapon (Spear) class gives the spear (branch agent/rigspear, 2026-12-01)
+
+- His words (words_1201m item 1): "Selecting "Pole Weapon (Spear)" in the rig studio dropdown for any humanoid says "holds no
+  Pole Weapon (Spear) weapon", but that's incorrect -- I can manually select the spear myself from the subject menu."
+- Cause: the Class picker's weapon table (vr_rigstudio_qol.cpp classWeapons, used by weaponsFor: the Class picker, the
+  console's `vr_rigstudio_qol class`, the [ ] steps, Jump to, the Compare grid and the scan) had no row for the Pole
+  class (added by agspearpose after the table), so every kind said it held none.
+- Fix: weaponsFor classes each weapon as QC's VR_AGK_Class does (classOfCode: a melee weapon is Pole when its model's slot
+  is a pole weapon, twohand::poleWeapon; Saw the chainsaw; Melee2/Melee by the Weapon Holds' hands; a gun its Pose
+  Category): each class's preferred list first (Pole: the spear, code 106), then any catalogue weapon the kind holds in
+  that class, so no class entry misses a weapon the kind holds. The model comes from toolgun::armed::weaponModel (new:
+  QC VR_AM_UiGhost's prop for the code, asked lazily once per catalogue).
+- Test: `vr_rigstudio_test_classes [kind]` (Debug > Tests > Rig Studio: Class Picker Test; studio open, flat screen):
+  each of the 6 kinds x 13 class entries equips and QC poses the subject in that class, or the kind holds no weapon of it
+  (said). 78/0: Pole Weapon (Spear) gives the spear for all 6 kinds. vr_rigstudio_test_qol 27/0,
+  vr_toolgun_armed_pair_test 7/0. Scene rigstudio_spear.
+## xhairstatic: static visor crosshair, hidden under a panel cursor (agent/xhairstatic)
+
+His words 2026-12-01 (flatscreen session feedback, item 3): "Can you add an option for the visor crosshair to always stay static? It would
+still grow with recoil and look the same, but it would always be at the center (i.e. it doesn't try to predict throws, react to weapons being
+occluded, etc.)." And: "One more small thing: crosshair should be hidden when the cursor is visible in a world ui panel".
+
+- `vr_flat_xhair_static` (saved, default 0; Options row "Static Visor Crosshair" beside Visor Crosshair Centring): each hand's point is the
+  view's centre, snapped, never dimmed as blocked or reloading, no throw landing; recoil/melee spread still applies (vr_flatxhair.cpp, update).
+- A world panel's arrow cursor up (worldui::pointing(), static on or off): the visor crosshair is not drawn and Quake's own is hidden too
+  (VR_FlatXhairOn); back when the cursor goes.
+- Test: flatxhair_test.sh scenarios staticflush/staticwall/staticthrow and panel/panelstatic/panelaway (37 passed, 0 failed).

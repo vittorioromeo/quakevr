@@ -1,0 +1,10 @@
+# rigstudio_spear: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". The Rig Studio's Class picker
+# (Pose Studio Data): Pole Weapon (Spear) gives the subject the spear and poses it so (rigspear).
+title Rig Studio: Pole Weapon (Spear) from the Class picker on a shotgun grunt
+map vrtesthall
+god
+notarget
+cvar vr_agrunt_freeze 1
+cmd vr_rigstudio monster_vr_grunt 4
+cmd vr_rigstudio_panel posedata 1
+hint Play with -flatscreenmode. Pick Class > Pole Weapon (Spear): the grunt takes the spear, both hands on its shaft. Try it on other kinds (Subject menu), and step the classes with [ and ]: each class gives its weapon or says the kind holds none.

@@ -585,6 +585,8 @@ struct ArmedWeapon
     int code{0};
     int fits[armedMaxKinds]{}; // QC VR_AM_UiWeapon's for each kind: 0 not; 1 + 2 one-handed + 4 * its class
     char name[40]{};
+    char model[64]{};          // the model it is drawn with in a hand (armedWeaponModel: found when first asked)
+    bool modelAsked{false};
 };
 
 struct ArmedCatalogue
@@ -721,6 +723,42 @@ void armedRefresh()
         }
     }
     return nullptr;
+}
+
+// The model weapon `code` is drawn with in a hand (QC VR_AM_UiGhost's prop, made on the first kind that holds it and
+// removed): asked of QC once per catalogue ("": no such weapon, or no game running). The Rig Studio's class of a weapon
+// (a pole weapon is one by its model's slot, as QC's VR_AGK_Class finds it; rigspear).
+[[nodiscard]] const char* armedWeaponModel(int code)
+{
+    ArmedWeapon* w = nullptr;
+    for(ArmedWeapon& x : armedCat.weapons)
+    {
+        w = x.code == code ? &x : w;
+    }
+    if(!w || !sv.active)
+    {
+        return "";
+    }
+    if(!w->modelAsked)
+    {
+        w->modelAsked = true;
+        int kind = 0;
+        while(kind < armedCat.kindCount && !w->fits[kind])
+        {
+            kind++;
+        }
+        if(kind < armedCat.kindCount)
+        {
+            const progs::ServerVm vm;
+            const func_t ghost = findFunction("VR_AM_UiGhost");
+            const func_t model = findFunction("VR_AM_UiGhostModel");
+            if(ghost && model && progs::qcFloat(ghost, static_cast<float>(kind), static_cast<float>(code), 0.f) >= 1.f)
+            {
+                progs::qcText(w->model, sizeof(w->model), model, 0.f);
+            }
+        }
+    }
+    return w->model;
 }
 
 [[nodiscard]] int armedFits(int kind, int code)
@@ -1682,6 +1720,7 @@ int weaponCount() { return armedCat.valid ? static_cast<int>(armedCat.weapons.si
 int weaponCode(int i) { return i >= 0 && i < weaponCount() ? armedCat.weapons[i].code : 0; }
 const char* codeName(int code) { return armedCodeName(code); }
 int fits(int kind, int code) { return armedFits(kind, code); }
+const char* weaponModel(int code) { return armedWeaponModel(code); }
 bool oneHanded(int kind, int code) { return armedOneHanded(kind, code); }
 bool pairs(int kind, int code, int code2) { return armedPairs(kind, code, code2); }
 int infectCount() { return armedCat.valid ? armedCat.infectCount : 0; }

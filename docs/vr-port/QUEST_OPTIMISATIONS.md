@@ -2947,3 +2947,44 @@ no face walks but the vertex shader's reach reads kept (a measure, marks gone).
   headset's paused eyeshots move too much to judge (4.9% px between two shots of one frame).
 - Next on this item: the reached faces' pixels away from their marks (a face's mark box as flat varyings, tested
   before the walk), and the bucket's two dependent reads.
+
+## A mark box per reached face; Box3D's threads below 300 awake bodies (questopt5-16, 2026-11-30)
+
+Measurement APKs of agent/questopt5-16 (origin/next 6d46bf8c3 + the boxes), his config (carving off), unworn, 72 Hz,
+seeds 7, god, `vr_test_monsters 4` then `2`, scale pinned 0.55, 432-frame blocks interleaved within each launch (ABC CBA,
+ABCD DCBA). GPU ms a host frame, medians of each set's blocks.
+
+**Mark box** (each reached face's union of its marks' boxes, the shader's tests widened as the reach's; the vertex shader
+found its face's row, the fragment shader tested in_pos against it before the walk). A: boxes; B: `r_perf_off 134217728`,
+no boxes (shipped questopt5-15); C: `67108864`, no face walks (marks gone); D: `268435456`, every box empty, the reads kept.
+
+| ad_magna launch | A (boxes) | B (shipped) | C (no walk) | D (boxes empty) | boxes save | faces reached | marks |
+|---|---|---|---|---|---|---|---|
+| 1 | 13.70 | 13.67 | 13.57 | - | -0.03 | 8 of 71473 | 93 |
+| 2 | 19.00 | 19.02 | 13.68 | - | 0.02 | 12 | 83 |
+| 3 | 16.69 | 16.55 | 13.06 | 13.11 | -0.14 | 11 | 92 |
+
+- **Nothing saved (median -0.03 ms): not shipped** (branch: the commit, then its revert). D = C to 0.05 ms, so the boxes
+  were read and tested on the Quest (the table's rows found by the vertex shader); the reached faces' 0.1-5.3 ms (B - C)
+  is their pixels inside the boxes, near the marks: the fight's 83-93 marks (splatters, streaks, splotches) lie where the
+  view looks, 7.8 grid cells each, 63 buckets occupied, 11 marks a list on average, 48 the longest (the bucket cap).
+- Pictures were exact (PC paused e1m1, 17 live carved marks, boxes vs none: 127 px max 3 on `-glescompat` against a
+  208 px max 8 floor; 225 px max 5 on the desktop path against 335 max 6); a probe skipping the boxed faces: 9333 px.
+- Next on this item: the cost is the bucket lists' length (each pixel near the fight reads 2 vec4s of ~11-48 marks):
+  lists split by the way a mark faces (a floor pixel walks only floor marks), or 16-unit cells; not boxes.
+
+**Box3D threads** (`vr_box3d_threads_bodies`, 300 shipped: the step on one thread below 300 awake bodies) in ad_sepulcher
+all woken, 3 launches of 300 / 64 / 128 (ABC CBA; awake bodies fall 160 -> 120 over a launch). Busy ms a host frame
+(medians) and Box3D's step a server tick (vr_physics_frametime, ms mean of each block):
+
+| launch | busy 300 | busy 64 | busy 128 | step 300 | step 64 | step 128 |
+|---|---|---|---|---|---|---|
+| 1 | 40.59 | 34.95 | 36.02 | 1.85, 1.44 | 1.68, 1.55 | 1.66, 1.64 |
+| 2 | 38.05 | 42.57 | 39.36 | 1.33, 1.37 | 1.51, 1.77 | 1.35, 1.29 |
+| 3 | 36.28 | 39.20 | 34.03 | 1.51, 1.56 | 1.78, 1.45 | 1.44, 1.30 |
+
+- **No gain: 300 stays.** The step a tick: 300 median 1.48 ms, 64 1.62 (slower), 128 1.40 (-0.08, within the blocks'
+  spread); busy medians 38.1 / 39.2 / 36.0 swing with the fight's 2.5-4.0 server ticks a host frame. As on the PC at
+  150-190 bodies (ROUND22), handing a ~150-body step to the pool costs what it saves.
+- Deterministic: PC ad_sepulcher all woken, 155 awake, 432 frames: the same state hash at 300 (one thread) and 64 (the
+  pool) (c5d28f66441816cc).

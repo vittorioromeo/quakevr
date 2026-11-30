@@ -6756,6 +6756,9 @@ QVR_SLIDER(vr_flat_xhair_outline, "Visor Crosshair Outline", 0.f, 6.f, 0.5f, "%.
     "A dark outline round its lines, this wide; 0 none (vr_flat_xhair_outline).")
 QVR_SLIDER(vr_flat_xhair_glow, "Visor Crosshair Glow", 0.f, 2.f, 0.05f, "%.2f", noExt,
     "The visor's glow round it; 0 none (vr_flat_xhair_glow).")
+QVR_TOGGLE(vr_flat_xhair_static, "Static Visor Crosshair",
+    "The visor crosshair always stays at the screen's centre, looking the same and still widening with recoil: it does not "
+    "predict throws or react to the weapon being blocked by a wall (vr_flat_xhair_static).")
 QVR_SLIDER(vr_flat_xhair_snap, "Visor Crosshair Centring", 0.f, 200.f, 1.f, "%.0f px", noExt,
     "A shot's point this near the screen's centre is drawn exactly on it, so the crosshair stays still; and two guns' "
     "points this near each other share one crosshair (pixels at 1080 rows; vr_flat_xhair_snap).")
