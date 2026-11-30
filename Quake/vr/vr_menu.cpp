@@ -1371,6 +1371,14 @@ constexpr int midPos = 204; // as Ironwail's OPTIONS_MIDPOS
 constexpr int pageTitleY = 4;
 constexpr int pageListOfs = 12;
 
+// A page's name's top (menu y): pageTitleY under the menu's top, and under the breadcrumb trail along it
+// (menulayout3, his item 18); its rows 8 under that at least.
+[[nodiscard]] int pageTitleTop(int top)
+{
+    const float crumbs = menuui::breadcrumbBottom();
+    return crumbs > -1e8f ? q_max(top + pageTitleY, static_cast<int>(za::ceil(crumbs)) + 3) : top + pageTitleY;
+}
+
 constexpr int helpMinLines = 4;     // the help's box: four lines at least (Search's and the Map Library's)
 constexpr int helpMaxLines = 7;     // and at most; a longer help turns pages in it (drawHelp)
 
@@ -2815,6 +2823,7 @@ void consoleEdges(float& left, float& right);
     const auto build = PageRef::at(ui().page);
     const float right = build == pageMaps ? 12.f + 460.f : build == pageSearch ? 12.f + 440.f : midPos + 200.f;
     listTop = q_max(listTop, static_cast<int>(za::ceil(menuui::statusBottom(right))) + 2);
+    listTop = q_max(listTop, pageTitleTop(top) + 8);
     return {top, listTop, bottom - 4 - 8 * helpBoxLines(), bottom};
 }
 
@@ -7033,7 +7042,7 @@ extern "C" void VR_Menu_Draw()
         q_snprintf(refused, sizeof(refused), "%.22s: in panel %d", pages[ui().refusedPage].title, ui().refusedBy + 1);
         name = refused;
     }
-    M_PrintWhite((320 - 8 * static_cast<int>(ZA_STRLEN(name))) / 2, l.top + pageTitleY, name);
+    M_PrintWhite((320 - 8 * static_cast<int>(ZA_STRLEN(name))) / 2, pageTitleTop(l.top), name);
 
     const int n = static_cast<int>(list.size());
     if(ui().flashCentre && ui().flashPage == ui().page)

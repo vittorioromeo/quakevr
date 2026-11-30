@@ -199,6 +199,10 @@ void backToGame(int hand);
 // version box, zoom buttons, filter panel) beside it, vr_menu_column_gap clear (menu::contentLeft, contentLeftBelow and
 // contentRightBelow report its edges). Its edges (menu x and y); false where it is not shown (not the VR menu style).
 [[nodiscard]] bool contentColumn(float& x0, float& x1, float& y0, float& y1);
+// The breadcrumb trail along its top (menulayout3, his item 18): its bottom (menu y; -1e9 where there is none), the
+// pages' titles and Ironwail's lists under it; and a crumb's middle (vr_mock_mouse / vr_mock_laser crumb<N>).
+[[nodiscard]] float breadcrumbBottom();
+[[nodiscard]] bool crumbSpot(int i, float& x, float& y);
 void focusToolbar(int dir);
 // The corner's button of that test name (vr_mock_laser's: "console", "advanced"...): its label, nullptr when it is not
 // shown (Console and New Panel on a flat screen: vr_menu_quick_test).

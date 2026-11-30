@@ -1161,6 +1161,152 @@ constexpr int zoomButtons = 3;
     return -1;
 }
 
+// The breadcrumb trail (menulayout3, his item 18: "at the very top of the menu ... each breadcrumb individually clickable
+// ... a distinct look"): along the content column's top, from its left, each crumb a small chip (its page's name) with a
+// chevron to the next, the last (where the menu is) lit; where they do not all fit, the root, "..." and the last ones.
+struct CrumbLayout
+{
+    static constexpr int max = 16;
+    static constexpr float top = 3.f;  // the chips from the column's top (true pixels)
+    static constexpr float pad = 4.f;  // a chip's text from its ends
+    menu::Crumb crumbs[max]{};
+    float x0[max]{}, x1[max]{};        // each chip's ends (menu x; x1 < x0: left out)
+    int n{0};
+    float ellipsisX{-1e9f};            // where "..." is drawn (menu x; -1e9: nothing left out)
+    float yc{0.f}, half{0.f}, size{0.f}, k{1.f};
+    float bottom{-1e9f};               // the chips' bottom (menu y)
+};
+
+[[nodiscard]] CrumbLayout crumbLayout()
+{
+    CrumbLayout c;
+    float cx0, cx1, cy0, cy1;
+    if(!menuui::contentColumn(cx0, cx1, cy0, cy1) || M_WaitingForKeyBinding())
+    {
+        return c;
+    }
+    c.n = menu::breadcrumbs(c.crumbs, CrumbLayout::max);
+    if(c.n <= 0)
+    {
+        return c;
+    }
+    c.k = toolbarLayout().k;
+    c.size = menuui::inHeadset() ? 8.f : 6.f;
+    c.half = c.size * 0.5f + 3.f;
+    c.yc = cy0 + (CrumbLayout::top + c.half) / c.k;
+    c.bottom = cy0 + (CrumbLayout::top + 2.f * c.half) / c.k;
+    const float sep = c.size * 2.f; // a chevron's room between two chips
+    const auto width = [&](int i) { return 2.f * CrumbLayout::pad + c.size * static_cast<float>(ZA_STRLEN(c.crumbs[i].label)); };
+    // Left out from the second on while they do not fit (the root and the last always shown).
+    const float avail = cx1 - cx0 - 2.f * CrumbLayout::pad;
+    float total = 0.f;
+    for(int i = 0; i < c.n; i++)
+    {
+        total += width(i) + (i > 0 ? sep : 0.f);
+    }
+    int skipTo = 1; // the crumbs 1 .. skipTo - 1 left out
+    const float ellipsis = c.size * 3.f + sep;
+    while(total > avail && skipTo < c.n - 1)
+    {
+        total -= width(skipTo) + sep;
+        if(skipTo == 1)
+        {
+            total += ellipsis;
+        }
+        skipTo++;
+    }
+    float x = cx0 + CrumbLayout::pad;
+    for(int i = 0; i < c.n; i++)
+    {
+        if(i > 0 && i < skipTo)
+        {
+            c.x0[i] = 0.f;
+            c.x1[i] = -1.f;
+            if(i == 1)
+            {
+                c.ellipsisX = x + sep;
+                x += ellipsis;
+            }
+            continue;
+        }
+        x += i > 0 ? sep : 0.f;
+        c.x0[i] = x;
+        c.x1[i] = x + width(i);
+        x = c.x1[i];
+    }
+    return c;
+}
+
+// The crumb at a spot of the menu (-1: none; the last, where the menu is, too).
+[[nodiscard]] int crumbAt(const CrumbLayout& c, float x, float y)
+{
+    if(y < c.yc - c.half / c.k || y > c.yc + c.half / c.k)
+    {
+        return -1;
+    }
+    for(int i = 0; i < c.n; i++)
+    {
+        if(c.x1[i] >= c.x0[i] && x >= c.x0[i] - 1.f && x <= c.x1[i] + 1.f)
+        {
+            return i;
+        }
+    }
+    return -1;
+}
+
+int crumbHovered = -1; // seat-shared: the crumb under the laser or the mouse as last drawn
+
+void drawCrumbs(const Painter& p)
+{
+    const CrumbLayout c = crumbLayout();
+    crumbHovered = -1;
+    if(c.n <= 0)
+    {
+        return;
+    }
+    if(menuui::pointerOn(true))
+    {
+        crumbHovered = crumbAt(c, m_mousex, m_mousey);
+    }
+    const float sep = c.size * 2.f;
+    for(int i = 0; i < c.n; i++)
+    {
+        if(c.x1[i] < c.x0[i])
+        {
+            continue;
+        }
+        const bool here = i == c.n - 1;
+        const bool hot = i == crumbHovered && !here;
+        // The chip: a thin frame; lit under the pointer; the last filled (you are here).
+        p.rounded(c.x0[i], c.x1[i], c.yc, c.half, c.half, hot || here ? colors::highlightEdge : colors::boxBorder);
+        p.rounded(c.x0[i] + 1.f, c.x1[i] - 1.f, c.yc, c.half - 1.f, c.half - 1.f,
+            hot ? colors::buttonHover : here ? glm::vec4{0.30f, 0.17f, 0.05f, 0.95f} : colors::boxFill);
+        float x = c.x0[i] + CrumbLayout::pad;
+        for(const char* ch = c.crumbs[i].label; *ch; ch++, x += c.size)
+        {
+            Draw_CharacterEx(x, c.yc - c.size * 0.5f, c.size, c.size, hot || here ? *ch : (*ch | 128));
+        }
+        // The chevron to the next shown (or to "...").
+        if(i < c.n - 1)
+        {
+            const float mx = c.x1[i] + sep * 0.5f, arm = c.size * 0.3f;
+            for(int s = 0; s < 5; s++)
+            {
+                const float t = static_cast<float>(s) / 4.f;
+                const float px = mx - arm * 0.5f + arm * (1.f - za::fabs(t * 2.f - 1.f));
+                p.disc(px, c.yc + (t - 0.5f) * 2.f * arm / c.k, 0.9f, colors::fill);
+            }
+        }
+    }
+    if(c.ellipsisX > -1e8f)
+    {
+        for(int d = 0; d < 3; d++)
+        {
+            p.disc(c.ellipsisX + c.size * (0.5f + static_cast<float>(d)), c.yc, 1.f, colors::fill);
+        }
+    }
+}
+
 void focusTool(int tool)
 {
     tb().focused = tool;
@@ -2081,6 +2227,21 @@ void layoutChecks(const char* stage)
         layoutCheck(rowsLeft >= cx0 && rowsRight <= cx1, va("%s: the rows within the column (x %.1f..%.1f)", stage, rowsLeft, rowsRight));
     }
 
+    // menulayout3 (his item 18): the breadcrumb trail along the column's top, in it: "Main Menu" (> "Options").
+    {
+        const CrumbLayout trail = crumbLayout();
+        const bool onMain = m_state == m_main;
+        bool inside = trail.n > 0 && trail.yc - trail.half / k >= cy0 - eps && trail.bottom <= cy1;
+        for(int i = 0; i < trail.n; i++)
+        {
+            inside = inside && (trail.x1[i] < trail.x0[i] || (trail.x0[i] >= cx0 && trail.x1[i] <= cx1));
+        }
+        const char* last = trail.n > 0 ? trail.crumbs[trail.n - 1].label : "";
+        layoutCheck(trail.n == (onMain ? 1 : 2) && inside && !strcmp(last, onMain ? "Main Menu" : "Options"),
+            va("%s: the breadcrumb trail in the column's top, %d crumbs, the last \"%s\" (y %.1f..%.1f)", stage, trail.n, last,
+                trail.yc - trail.half / k, trail.bottom));
+    }
+
     // Nothing overlapping, all on the panel.
     LayoutRect rects[10];
     int n = 0;
@@ -2179,12 +2340,20 @@ void layoutTest_f()
     const bool main = !q_strcasecmp(stage, "main");
     // (Until the page is drawn with the sidebar over it: a flat screen's first menu frames come later; 120 frames at most.)
     // (Options with the OBS mock: until its button shows.)
-    if((tb().menu != m_state || (!main && toolHidden(ToolObs))) && ++layoutWaits < 120)
+    const bool crumbed = !q_strcasecmp(stage, "crumbed");
+    if((tb().menu != m_state || (!main && !crumbed && toolHidden(ToolObs))) && ++layoutWaits < 120)
     {
         Cbuf_AddText(va("wait\nvr_menu_layout_test %s\n", stage));
         return;
     }
     layoutWaits = 0;
+    if(crumbed)
+    {
+        // menulayout3 (his item 18): the trail's first crumb pressed on Options: the main menu.
+        layoutCheck(m_state == m_main, va("a press on the breadcrumb \"Main Menu\" opens the main menu (menu %d)", m_state));
+        t.verdict("menu_layout");
+        return;
+    }
     layoutChecks(main ? "main menu" : "Options");
     if(main)
     {
@@ -2194,7 +2363,11 @@ void layoutTest_f()
     layoutCheck(!toolHidden(ToolObs) && !strcmp(qvr::obs::banner().text, "OBS: Idle"),
         va("Options: OBS's button shown with the mock, \"OBS: Idle\" (\"%s\")", qvr::obs::banner().text));
     Cvar_SetValueQuick(&vr_obs_mock, 0.f);
-    t.verdict("menu_layout");
+    // The trail's first crumb pressed (the laser and the trigger in the headset, the desktop mouse on a flat screen).
+    // (Three frames for each to take: the laser's hit, the press, the release; "wait" one frame each.)
+    Cbuf_AddText(menuui::inHeadset() ? "vr_mock_laser crumb0\nwait\nwait\nwait\nvr_mock_button main trigger 1\nwait\nwait\nwait\n"
+                                       "vr_mock_button main trigger 0\nwait\nwait\nwait\nvr_mock_laser off\nvr_menu_layout_test crumbed\n"
+                                     : "vr_mock_mouse crumb0 click\nwait\nwait\nwait\nvr_menu_layout_test crumbed\n");
 }
 
 void zoom_f()
@@ -2457,6 +2630,17 @@ void mockLaser_f()
             pointingHand = hand;
             return;
         }
+        if(float x = 0.f, y = 0.f; argc == 2 && !q_strncasecmp(Cmd_Argv(1), "crumb", 5))
+        {
+            if(!crumbSpot(Q_atoi(Cmd_Argv(1) + 5), x, y))
+            {
+                Con_Printf("vr_mock_laser %s: no such breadcrumb shown\n", Cmd_Argv(1));
+            }
+            m = {true, {x, y}};
+            m.menu = target;
+            pointingHand = hand;
+            return;
+        }
         if(float x, y; argc == 2 && !q_strcasecmp(Cmd_Argv(1), "kofi"))
         {
             if(!versionLinkSpot(x, y))
@@ -2602,6 +2786,14 @@ void mockMouse_f()
         if(!versionLinkSpot(spot.x, spot.y))
         {
             Con_Printf("vr_mock_mouse kofi: the version box is not shown\n");
+        }
+        next = 2;
+    }
+    else if(Cmd_Argc() >= 2 && !q_strncasecmp(Cmd_Argv(1), "crumb", 5))
+    {
+        if(!crumbSpot(Q_atoi(Cmd_Argv(1) + 5), spot.x, spot.y))
+        {
+            Con_Printf("vr_mock_mouse %s: no such breadcrumb shown\n", Cmd_Argv(1));
         }
         next = 2;
     }
@@ -2868,6 +3060,23 @@ bool contentColumn(float& x0, float& x1, float& y0, float& y1)
     x1 = za::fmin(160.f + half, right - ToolbarLayout::corner);
     y0 = top + ToolbarLayout::corner / k;
     y1 = bottom - ToolbarLayout::corner / k;
+    return true;
+}
+
+float breadcrumbBottom()
+{
+    return crumbLayout().bottom;
+}
+
+bool crumbSpot(int i, float& x, float& y)
+{
+    const CrumbLayout c = crumbLayout();
+    if(i < 0 || i >= c.n || c.x1[i] < c.x0[i])
+    {
+        return false;
+    }
+    x = (c.x0[i] + c.x1[i]) * 0.5f;
+    y = c.yc;
     return true;
 }
 
@@ -3788,9 +3997,10 @@ extern "C" void VR_MenuBounds(int* left, int* top, int* width, int* height)
             *left = centre - *width / 2;
         }
     }
-    // (The lists centred: their right edge as far right of x 160 as their left is left of it.)
-    const float bottom = za::fmax(menuui::toolbarBeside() ? -1e9f : menuui::toolbarBottom(),
-        menuui::active() ? menuui::statusBottom(320.f - menu::contentLeft()) : -1e9f);
+    // (The lists centred: their right edge as far right of x 160 as their left is left of it.) Under the breadcrumb trail.
+    const float bottom = za::fmax(za::fmax(menuui::toolbarBeside() ? -1e9f : menuui::toolbarBottom(),
+                                      menuui::active() ? menuui::statusBottom(320.f - menu::contentLeft()) : -1e9f),
+        menuui::breadcrumbBottom());
     const int below = static_cast<int>(za::ceil(bottom)) + 4;
     if(bottom < -1e8f || below <= *top)
     {
@@ -4180,6 +4390,7 @@ extern "C" void VR_MenuDrawOverlay()
     }
 
     const Painter p;
+    drawCrumbs(p); // (the breadcrumb trail, over the content column's top: menulayout3)
     const ToolbarLayout l = toolbarLayout();
     if(!menuui::inHeadset())
     {
@@ -4447,6 +4658,20 @@ extern "C" int VR_MenuKey(int key, int repeat)
         return 0;
     }
 
+    // A breadcrumb: its page (menulayout3, his item 18).
+    if(key == K_MOUSE1 && !repeat && menuui::pointerOn(false))
+    {
+        const CrumbLayout c = crumbLayout();
+        if(const int i = crumbAt(c, m_mousex, m_mousey); i >= 0)
+        {
+            tb().focused = -1;
+            haptics::pulse(pointingHand, 0.02f, 0.3f, 200.f);
+            Con_Printf("menu crumb: %s\n", c.crumbs[i].label);
+            menu::openCrumb(c.crumbs[i]);
+            return 1;
+        }
+    }
+
     if(key == K_MOUSE1 && !repeat && bindPanelButtonAt(m_mousex, m_mousey))
     {
         tb().focused = -1;
@@ -4643,7 +4868,7 @@ void qvr::menuui::openMenu(int state)
 // player game). Once: the next time, the main menu again unless it closed that way again.
 extern "C" int VR_MenuMouseOnButtons(float x, float y)
 {
-    return (menuui::toolbarShown() && toolAt(x, y) >= 0) || menuui::versionLinkAt(x, y);
+    return (menuui::toolbarShown() && (toolAt(x, y) >= 0 || crumbAt(crumbLayout(), x, y) >= 0)) || menuui::versionLinkAt(x, y);
 }
 
 extern "C" int VR_MenuReopen()

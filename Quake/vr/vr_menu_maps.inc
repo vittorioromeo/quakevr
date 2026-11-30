@@ -1188,7 +1188,7 @@ void drawMapsPage()
     namespace colors = menupaint::colors;
     const Layout l = layout();
 
-    M_PrintWhite((320 - 8 * 11) / 2, l.top + pageTitleY, "Map Library");
+    M_PrintWhite((320 - 8 * 11) / 2, pageTitleTop(l.top), "Map Library");
 
 
     // The text box: what is typed, a cursor after it.

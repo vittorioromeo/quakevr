@@ -2765,6 +2765,81 @@ float pageContentLeftBelow(float y)
 
 } // namespace
 
+int qvr::menu::breadcrumbs(Crumb* out, int max)
+{
+    int n = 0;
+    const auto add = [&](const char* label, int page, int state)
+    {
+        if(n < max)
+        {
+            out[n++] = {label, page, state};
+        }
+    };
+    add("Main Menu", -1, m_main);
+    switch(m_state)
+    {
+    case m_main: break;
+    case m_singleplayer: add("Single Player", -1, m_singleplayer); break;
+    case m_load: add("Single Player", -1, m_singleplayer); add("Load", -1, m_load); break;
+    case m_save: add("Single Player", -1, m_singleplayer); add("Save", -1, m_save); break;
+    case m_autosaves: add("Single Player", -1, m_singleplayer); add("Autosaves", -1, m_autosaves); break;
+    case m_skill: add("Single Player", -1, m_singleplayer); add("Difficulty", -1, m_skill); break;
+    case m_maps: add("Play Custom Map", -1, m_maps); break;
+    case m_multiplayer: add("Multiplayer", -1, m_multiplayer); break;
+    case m_setup: add("Multiplayer", -1, m_multiplayer); add("Setup", -1, m_setup); break;
+    case m_lanconfig: add("Multiplayer", -1, m_multiplayer); add("Join or Host", -1, m_lanconfig); break;
+    case m_gameoptions: add("Multiplayer", -1, m_multiplayer); add("Game Options", -1, m_gameoptions); break;
+    case m_search:
+    case m_slist: add("Multiplayer", -1, m_multiplayer); add("Servers", -1, m_state); break;
+    case m_splitscreen: add("Multiplayer", -1, m_multiplayer); add("Splitscreen", -1, m_splitscreen); break;
+    case m_keys: add(pages[PageMain].title, PageMain, m_vr); add("Key Setup", -1, m_keys); break;
+    case m_bindsetup: add(pages[PageMain].title, PageMain, m_vr); add("Controller Bindings", -1, m_bindsetup); break;
+    case m_vr:
+    {
+        int chain[pageCount];
+        int c = 0;
+        for(int p = ui().page; c < pageCount; p = homeOf(p))
+        {
+            chain[c++] = p;
+            if(p == PageMain || p < 0 || p >= pageCount)
+            {
+                break;
+            }
+        }
+        for(int i = c - 1; i >= 0; i--)
+        {
+            add(pages[chain[i]].title, chain[i], m_vr);
+        }
+        break;
+    }
+    default: return 0; // (a dialog over a menu, the credits, Ironwail's own Options screens)
+    }
+    return n;
+}
+
+void qvr::menu::openCrumb(const Crumb& c)
+{
+    if(c.page >= 0 && c.page < pageCount)
+    {
+        if(m_state == m_vr && key_dest == key_menu)
+        {
+            if(c.page != ui().page)
+            {
+                openInTree(c.page);
+                qvr::menuui::uiSound(qvr::menuui::UiSound::Select);
+            }
+            return;
+        }
+        openFromAnywhere(c.page);
+        return;
+    }
+    if(c.state != m_state)
+    {
+        menuui::openMenu(c.state);
+        qvr::menuui::uiSound(qvr::menuui::UiSound::Select);
+    }
+}
+
 bool qvr::menu::developerLevel()
 {
     return menuLevel() >= LevelDeveloper;
