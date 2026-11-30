@@ -48,6 +48,10 @@ struct Style
     // apart (position-based: unconditionally stable, whatever the frame rate) instead of springs (`stiffness` unused).
     // Springs stiff enough to hold a short chain's length (weight / stiffness: 1.2 cm at 25) blew up at 90 Hz.
     bool rigid{false};
+    // (ropetex) A braided rope's surface drawn on it (gfx::drawTube's pattern 3, by the rings' length along it): its
+    // frame round the line carried from a steady start (never flipping as its first end swings, so the braid does not
+    // jump round it), and a rounder tube near (more sides).
+    bool braid{false};
 };
 
 // The coiled cord as an old telephone's (the flashlight's Coiled, vr_flashlight_cord 2; the cell cords'): 64 turns of

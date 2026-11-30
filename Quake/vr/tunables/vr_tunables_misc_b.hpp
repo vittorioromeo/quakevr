@@ -43,7 +43,7 @@ inline constexpr Tunable vr_bot_navmesh_range{"vr_bot_navmesh_range", "1200", tu
 inline constexpr Tunable vr_bot_navmesh_memory{"vr_bot_navmesh_memory", "5", tunableValue("5")};
 inline constexpr Tunable vr_bot_navmesh_detour{"vr_bot_navmesh_detour", "1.5", tunableValue("1.5")};
 #else
-extern Tunable tunables[2785]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[2791]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_box3d_substeps = tunables[17];
 inline constexpr Tunable& vr_box3d_player_push = tunables[18];
 inline constexpr Tunable& vr_box3d_hand_push_speed = tunables[19];
