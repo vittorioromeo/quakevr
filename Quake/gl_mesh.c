@@ -278,6 +278,28 @@ static qboolean GLMesh_PoolAlloc (int size, int *pool, int *ofs)
 	}
 }
 
+/*
+================
+GLMesh_PoolBindSize
+
+The model's pool's size when the whole pool may be bound as one shader storage range (its poses read from their
+first element: r_alias.c's BatchPoseBase), 0 when it is not in a pool or the pool is bigger than a block may be
+================
+*/
+static GLint meshpool_maxblock = -1; // seat-shared: the GL context's GL_MAX_SHADER_STORAGE_BLOCK_SIZE (-1: not asked yet)
+
+GLsizeiptr GLMesh_PoolBindSize (const qmodel_t *m)
+{
+	if (!m->meshpool)
+		return 0;
+	if (meshpool_maxblock < 0)
+	{
+		meshpool_maxblock = 0;
+		glGetIntegerv (GL_MAX_SHADER_STORAGE_BLOCK_SIZE, &meshpool_maxblock);
+	}
+	return meshpools[m->meshpool - 1].size <= meshpool_maxblock ? meshpools[m->meshpool - 1].size : 0;
+}
+
 // the model's buffers given back: its pool block freed, or its own buffers deleted
 static void GLMesh_ReleaseBuffers (qmodel_t *m)
 {

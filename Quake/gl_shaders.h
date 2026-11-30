@@ -1679,6 +1679,8 @@ QVR_STEREO_VIEWS /* QVR: single-pass stereo (multiview twins only) */ \
 "	float	FlatFovNear;\n"\
 "	float	FlatFovFar;\n"\
 "	int		BatchBaseVertex; // QVR (questopt5-12): the draws' base vertex (gl_mesh.c's pools): off gl_VertexID, the model's own vertex\n"\
+"	uint	BatchPoseBase; // QVR (questopt5-12): its poses' first element in PackedPosNor (the whole pool bound: gl_mesh.c; 0: its own range)\n"\
+"	uint	BatchFracBase; // QVR (questopt5-12): ... and in PoseFrac\n"\
 "	InstanceData instances[];\n"\
 "};\n"\
 
@@ -1756,14 +1758,14 @@ ALIAS_INSTANCE_BUFFER
 "	};\n"
 "	vec3 Dequantised (vec3 pos, uint index) // (none: the bytes exactly, the same instructions after as before)\n"
 "	{\n"
-"		uint frac = PoseFrac[index];\n"
+"		uint frac = PoseFrac[BatchFracBase + index];\n"
 "		return frac == 0u ? pos : pos + unpackSnorm4x8(frac).xyz * 0.5;\n"
 "	}\n"
 "#endif\n"
 "\n"
 "	PoseVertex GetPoseVertex (uint pose)\n"
 "	{\n"
-"		uvec2 data = PackedPosNor[pose + uint(ALIAS_VERTEX_ID)];\n"
+"		uvec2 data = PackedPosNor[BatchPoseBase + pose + uint(ALIAS_VERTEX_ID)];\n"
 "#if POSEVERTTYPE == 2 // PV_MD3\n"
 "		PoseVertex ret;\n"
 "		ret.pos = vec3((ivec3(data.xxy >> uvec3(0, 16, 0)) & 65535) - 32768);\n"

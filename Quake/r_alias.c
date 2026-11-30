@@ -123,7 +123,8 @@ struct ibuf_s {
 		float	dither;
 		float	flatfov[3]; // QVR: the shader's FlatFovScale, FlatFovNear, FlatFovFar (VR_FlatModelFovNumbers)
 		int		basevertex; // QVR (questopt5-12): the shader's BatchBaseVertex (the draws' base vertex: gl_mesh.c's pools)
-		int		_basepad[3];
+		unsigned	posebase, fracbase; // QVR (questopt5-12): BatchPoseBase, BatchFracBase (the whole pool bound)
+		int		_basepad;
 	} global;
 	aliasinstance_t inst[MAX_ALIAS_INSTANCES];
 } ibuf;
@@ -615,6 +616,7 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 	int			lrzflags;	// QVR: VR_LRZ_* states drawn with (vr_gl_passes; qlrz2)
 	int			dbglrz, probeafter; // QVR: vr_debug_alias_lrz's bits; the LRZ probe after this batch (questperf2)
 	intptr_t	meshbase;	// QVR (questopt5-12): its first vertex's offset in its pool when drawn by base vertex (0: not)
+	GLsizeiptr	poolbind;	// QVR (questopt5-12): its poses read through its whole pool bound, the pool's size (0: its own range)
 
 	if (!ibuf.count)
 		return;
@@ -806,6 +808,11 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 	ibuf.global.dlightsflat = dlightsflat ? 1.f : 0.f; // QVR (C5h)
 	meshbase = R_AliasMeshBase (model, mainhdr, poseverttype); // QVR (questopt5-12): drawn by base vertex in its pool
 	ibuf.global.basevertex = aliasbasevertex;
+	// QVR (questopt5-12): the poses read through the whole pool bound (the same binding for every batch in it), from
+	// their first element (r_perf_off 2097152: its own range bound, as before)
+	poolbind = poseverttype != PV_IQM && !((int) r_perf_off.value & 2097152) ? GLMesh_PoolBindSize (model) : 0;
+	ibuf.global.posebase = poolbind ? (unsigned) (mainhdr->vbovertofs / (intptr_t) sizeof (meshxyz_t)) : 0;
+	ibuf.global.fracbase = poolbind && poseverttype == PV_QUAKE1 ? (unsigned) (mainhdr->vbofracofs / (intptr_t) sizeof (unsigned)) : 0;
 
 	R_FLUSH_STEP ("flush upload bind"); // QVR
 	numvrbones = poseverttype == PV_IQM ? (aliasdepth ? VR_AliasShadowBonePoses (ibuf.ent, &vrbones) : VR_AliasBonePoses (ibuf.ent, &vrbones)) : 0; // QVR: the shadow maps' with your head
@@ -870,9 +877,19 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 
 	GL_BindBuffer (GL_ARRAY_BUFFER, model->meshvbo);
 	GL_BindBuffer (GL_ELEMENT_ARRAY_BUFFER, model->meshindexesvbo);
+	if (poolbind) // QVR (questopt5-12): the whole pool, each binding by itself (GL_BindBufferRange keeps one that holds it)
+	{
+		GL_BindBufferRange (GL_SHADER_STORAGE_BUFFER, 1, buffers[0], offsets[0], sizes[0]);
+		GL_BindBufferRange (GL_SHADER_STORAGE_BUFFER, 2, model->meshvbo, 0, poolbind);
+		if (poseverttype == PV_QUAKE1)
+			GL_BindBufferRange (GL_SHADER_STORAGE_BUFFER, 11, model->meshvbo, 0, poolbind);
+	}
+	else
+	{
 	GL_BindBuffersRange (GL_SHADER_STORAGE_BUFFER, 1, 2, buffers, offsets, sizes);
 	if (poseverttype == PV_QUAKE1) // QVR: the dequantised offsets (PoseFrac: vr/vr_mdldequant.cpp)
 		GL_BindBufferRange (GL_SHADER_STORAGE_BUFFER, 11, model->meshvbo, mainhdr->vbofracofs, sizeof (unsigned) * totalverts * mainhdr->numposes);
+	}
 	VR_AnimSmoothBind (ibuf.ent, 0); // QVR: r_lerpmodels 3's swings (the model's rig: its rest pose, the instances' bones)
 	if (!(dbglrz & 8)) // QVR (questperf2)
 	{
@@ -2233,7 +2250,8 @@ qboolean R_PaintAliasWounds (entity_t *e, int numsplats, const float *splats, in
 		float	dither;
 		float	_padding[3];
 		int		basevertex; // QVR (questopt5-12): BatchBaseVertex (0: drawn by its pool offsets, as before)
-		int		_basepad[3];
+		unsigned	posebase, fracbase; // QVR (questopt5-12): BatchPoseBase, BatchFracBase (the whole pool bound)
+		int		_basepad;
 		aliasinstance_t inst;
 	} data;
 
