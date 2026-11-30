@@ -2636,7 +2636,7 @@ QVR_CVAR(vr_smallgibs_player, "1", CVAR_ARCHIVE)           // and hits on you
 QVR_CVAR(vr_smallgibs_pass_inside, "1", CVAR_ARCHIVE)      // made inside a monster, a player or a hand's or weapon's body (the melee and chainsaw ones), they pass through it until clear (0: Box3D pushes them out, at 2 to 3 m/s)
 QVR_CVAR(vr_smallgibs_grace, "0.3", CVAR_ARCHIVE)         // s they pass through the body they came from
 QVR_CVAR(vr_smallgibs_blow_burst, "1", CVAR_ARCHIVE)    // in that time a blow (the blade that tore it out too) still bursts it, with vr_smallgibs_destroy; never batted or pushed (0: blows pass it)
-QVR_CVAR(vr_smallgibs_count_mult, "1", CVAR_ARCHIVE)      // how many a hit, a gibbing and a burst tear out, times this (each monster's own counts first, VR_SmallGib_Times: at least 1 of any); the Standalone preset's 0.6 (his call, questspikes2; qcidiom1)
+QVR_CVAR(vr_smallgibs_count_mult, "1", CVAR_ARCHIVE)      // how many a hit, a gibbing and a burst tear out, times this (after each monster's own counts, VR_SmallGib_Times; the fraction a chance: 0.6 of one gib is one 60% of the time); the Standalone preset's 0.6 (his call, questspikes2; qcidiom1)
 QVR_CVAR(vr_smallgibs_max, "64", CVAR_ARCHIVE)             // most lying about at once: the oldest go first (not one in a hand)
 QVR_CVAR(vr_smallgibs_time, "20", CVAR_ARCHIVE)            // s one lies about before it fades away (held, and until it lands again, it waits)
 QVR_CVAR(vr_smallgibs_destroy, "1", CVAR_ARCHIVE)          // they can be shot or struck to a mist (off: shots and blows pass them)
