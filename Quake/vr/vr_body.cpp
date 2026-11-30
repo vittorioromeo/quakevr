@@ -2,6 +2,7 @@
 // (VR_Get*HolsterPos, VR_In*HolsterDistance and VR_Move's computeHotSpot).
 
 #include "vr_body.hpp"
+#include "vr_proneroll.hpp"
 #include "cvar_type.h"
 #include "vr_hand.hpp"
 #include "vr_bodyclone.hpp"
@@ -979,7 +980,8 @@ void updateHotspots(hands::State& s)
     const HolsterPositions holsters = holsterPositions(s);
     const bool withPouch = pouchEnabled();
     const glm::vec3 pouch = withPouch ? pouchPosition(s) : glm::vec3{0.f};
-    const bool withAmmo = ammoPouchEnabled();
+    // (proneroll: lying belly down in a headset the pouch is under the belly: out of reach, no reloading from it.)
+    const bool withAmmo = ammoPouchEnabled() && !proneroll::pouchBlocked();
     const glm::vec3 ammo = withAmmo ? ammoPouchPosition(s) : glm::vec3{0.f};
     for(int hand = 0; hand < HAND_COUNT; hand++)
     {

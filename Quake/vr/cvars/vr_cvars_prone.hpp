@@ -29,5 +29,6 @@ extern cvar_t vr_prone_hip_floor;
 extern cvar_t vr_prone_leg_reach;
 extern cvar_t vr_prone_foot_lift;
 extern cvar_t vr_prone_elbow_out;
+extern cvar_t vr_prone_roll;
 
 } // namespace qvr

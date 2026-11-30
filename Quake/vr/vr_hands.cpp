@@ -53,6 +53,7 @@
 #include "vr_progs.hpp"
 #include "vr_seated.hpp"
 #include "vr_seat.hpp"
+#include "vr_proneroll.hpp"
 #include "vr_slide.hpp"
 #include "vr_trace.hpp"
 #include "vr_twohand.hpp"
@@ -991,6 +992,12 @@ void update()
                                                      t.hands[HAND_OFF].valid && t.hands[HAND_MAIN].valid))
                     : flatplay::active() ? rig().state.bodyYaw
                                          : yaw;
+    // Lying down in a headset (vr_proneroll.cpp): on a side or the back the face looks across the body, so the body's
+    // yaw turns to its length as the head gives it; the roll read with it.
+    if(vrActive())
+    {
+        rig().state.bodyYaw = proneroll::update(rig().state, rig().state.bodyYaw, static_cast<float>(CLAMP(0.0, host_frametime, 0.1)));
+    }
     // A headset's slide: the drawn hips and legs to the slide's way (vr_slide_legs; the avatar reads it).
     if(vrActive())
     {

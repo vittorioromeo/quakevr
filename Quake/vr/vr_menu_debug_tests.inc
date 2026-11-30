@@ -942,6 +942,11 @@ za::Vector<Item> pageDebugTests()
         command("Lying Body Report", "vr_body_lie_report")
             .help("vr_body_lie_report (run it twice: the first arms it): the body's joints over the real floor, the knees' "
                   "bend, each holster and pouch from its bone and from the eye (body_lie: lines)."),
+        command("Lying Roll Test", "vr_prone_roll_test")
+            .help("vr_prone_roll_test (a headset game, the mock; open floor): the roll's reading checked at once, then the mock's "
+                  "head lowered to the floor on the belly, the right side, the back, the left side: the estimate, the drawn "
+                  "body's roll, the legs, the ammo pouch's reach; a roll over and a jittering head (prone_roll_test: lines, a "
+                  "verdict). Your mock head and hands are reset at the end."),
         command("Flat Lean Test", "vr_flatlean_test")
             .help("vr_flatlean_test (-flatscreenmode only, room ahead and a wall at a side): leans right (the eye, the roll, "
                   "a shot across the leant head), walks leant and upright, then leans into the nearer wall, away from it, "
