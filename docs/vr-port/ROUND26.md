@@ -13514,7 +13514,9 @@ Misc/quakevr/includes/gen_q_glapi.py, Tools/qvr_checks (gl_api).
   the agrunt group once at the end.
 - **agrunt 16** (disarmhull, 272/2: "Enforcer rocket launcher: a blow 2.43 units off its hand and weapon keeps it", "Grunt
   dual nail pistols, the right one: held in its right hand") fails on origin/next 0c05d4e70 itself, before any qcidiom9
-  change: not the idiom steps.
+  change: not the idiom steps. The agrunt group at the end (QVR_NO_POOL=1, 234 cases): 226 pass; 92, 231, 16 the known
+  ones; 82, 202, 209 failed batched and pass alone; 237 (ragfire, 30/3) and 246 (ragfire rates, 0/2) fail the same on
+  origin/next 23853b527 without this branch: pre-existing.
 - **Not done:** the entity/string/function parameters typed (a compiler-driven pass, not started); the 1,523
   `QCPP_BUILTIN` statement calls; QUAKEC_MIGRATION.md 10.1's converter route not run end to end (a scratch worktree of
   bbc88b192 and an FTEQCC build: out of this task's budget).
