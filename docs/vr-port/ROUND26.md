@@ -12633,3 +12633,18 @@ flat texts now read "It runs down: damaging enemies recharges it." (vrtutorial_g
 - Headset: beta6 reinstalled (install -r), his 461 saves/configs restored and md5-equal (two AD start autosaves needed
   the second restore pass, as in questopt5-17), the launches' new files moved to /data/local/tmp/q5_parked18/, the
   lock released. No proximity/power settings touched.
+
+## vrsmall: four small VR tweaks (agent/vrsmall)
+His words (2026-11-30 VR session): keyboard "by default let's make it like half the size, otherwise it's way too big" (vrstart 16:38/16:39);
+toolgun "I just had to close the toolgun menu to make it work. So maybe leave it as it is or make it more obvious that the menu has to
+be closed" (vrstart 17:00); nail pistol ammo switch "horizontal position is good but vertically needs to go a little bit up so it
+stands clear of the trigger and the trigger guard" (vrtesthall 17:41); headbutt "should always make a swish sound whether it hits a
+target or not" (vrtutorial 16:45).
+- Keyboard: `vr_keyboard_size` default 0.8 -> 0.4 (still resizable by the drag; the clamps allow it).
+- Toolgun: the hint, not placement with the menu open (key_dest is the menu's then; the trigger path is gated on it everywhere): the
+  gun's screen reads "CLOSE MENU TO PLACE" while the panel is open with the Spawn tool and a tile chosen. Checked in
+  vr_toolgun_tworope_test (17/0).
+- Nail pistol button: weapons.txt slot 36 `wpnbtn_av` z 2.3 -> 2.9 (x, y same); the press zone follows the anchor. Chosen by
+  arithmetic, not by eye (0.6 unit ~ 1.1 cm; the bore is at z 3.76): he may want to nudge it.
+- Headbutt: knight/sword1.wav (the flat shove's swish) plays when the lunge begins (PlayerVRMeleeHeadbutt), hit or miss. Test aid:
+  `vr_debug_headvel` (Debug > Headbutt Lunge) forces the head's velocity forward; `Misc/quakevr/vrsmall_test.sh` checks all four.
