@@ -2485,6 +2485,13 @@ void qvr::menu::searchFilterTest_f()
     {
         openSearchPage();
         check(key_dest == key_menu && m_state == m_vr && ui().page == pageIndex(pageSearch), "the Search page shown");
+        if(float cx0, cx1, cy0, cy1; menuui::contentColumn(cx0, cx1, cy0, cy1))
+        {
+            // (menulayout4, his item 16: the content column's full width, no empty room left of the recent list.)
+            const SearchLayout s = searchPageLayout();
+            check(za::fabs(s.left - (cx0 + 4.f)) < 0.5f && za::fabs(s.right - (cx1 - 4.f)) < 0.5f && pageRight(pageSearch) <= cx1,
+                va("the page the column's full width (x %.1f..%.1f, the column %.1f..%.1f)", s.left, s.right, cx0, cx1));
+        }
         search.query = searchFilterTestText;
         if constexpr(!searchFilterShown)
         {

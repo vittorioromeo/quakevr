@@ -2848,12 +2848,23 @@ void consoleEdges(float& left, float& right);
 // its paging bar right of it); Search's, the Map Library's and the console's keyboards and buttons.
 // The Map Library's left and right edges (menu x): within the VR menu style's content column (menunav4, his item 7: it
 // went past the column's right), else from x 12 (right of the corner's buttons) 490 across at most, in the canvas.
-void mapsEdges(float& left, float& right)
+// The keyboard pages' left and right edges (menu x) in the VR menu style's content column: 4 inside its lines, its full
+// width (the Map Library's, Search's). False without the column.
+[[nodiscard]] bool columnEdges(float& left, float& right)
 {
     if(float x0, x1, y0, y1; menuui::contentColumn(x0, x1, y0, y1))
     {
         left = x0 + 4.f;
         right = za::fmax(left + 160.f, x1 - 4.f);
+        return true;
+    }
+    return false;
+}
+
+void mapsEdges(float& left, float& right)
+{
+    if(columnEdges(left, right))
+    {
         return;
     }
     drawtransform_t t;
@@ -2878,9 +2889,10 @@ void mapsEdges(float& left, float& right)
         consoleEdges(left, right);
         return right;
     }
-    if(build == pageMaps || build == pageSearch)
+    if(build == pageSearch)
     {
-        return 12.f + 440.f; // (Search's)
+        float left, right;
+        return columnEdges(left, right) ? right : 12.f + 440.f; // (Search's: the column's width, menulayout4)
     }
     return za::fmax(static_cast<float>(scrollbarSpot() + 12), static_cast<float>((320 + 8 * helpColumns()) / 2 + 5));
 }
@@ -2902,7 +2914,7 @@ void mapsEdges(float& left, float& right)
     // (Under the page's name, at the top: menulayout3, his item 22, no vanilla "OPTIONS" plaque over it.)
     int listTop = menuui::toolbarBeside() ? top + pageListOfs : q_max(top + pageListOfs, static_cast<int>(za::ceil(menuui::toolbarBottom())) + 2);
     const auto build = PageRef::at(ui().page);
-    const float right = build == pageMaps ? pageRight(build) : build == pageSearch ? 12.f + 440.f : static_cast<float>(scrollbarSpot() + 12);
+    const float right = build == pageMaps || build == pageSearch ? pageRight(build) : static_cast<float>(scrollbarSpot() + 12);
     listTop = q_max(listTop, static_cast<int>(za::ceil(menuui::statusBottom(right))) + 2);
     listTop = q_max(listTop, pageTitleBottom(top));
     return {top, listTop, bottom - 4 - 8 * helpBoxLines(), bottom};
