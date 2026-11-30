@@ -245,7 +245,9 @@ int itemCollectionPageMode = -1; // the mode the page was built for (Backpacks T
     itemCollectionPageMode = static_cast<int>(vr_menu_pickup_mode.value);
     // (2026-10-18: "Auto-collect works. It shouldn't be the default, but it should be an option in the basic VR
     // settings".)
+    // (Backpacks Too: the headset's too, as Auto-Collect is: flat play takes a backpack on E or walking over it.)
     Item backpacks = cycle("Backpacks Too", vr_carry_autocollect, {{1.f, "Off"}, {2.f, "On"}})
+                         .vrOnly()
                          .help("Auto-Collect: a backpack you grip or force-grab is taken at once too, as the boxes are. "
                                "Off: a backpack is carried and put away at a holster.");
     if(itemCollectionPageMode != 1)
