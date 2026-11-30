@@ -197,8 +197,8 @@ void ad_spider_idle1 ()
 	const FnFrame frame (fnum::ad_spider_idle1);
 	// void() ad_spider_idle1 =[ $idle1, ad_spider_idle2] {ad_monster_idle_sound();ad_ai_stand();};
 	QCPP_STATE(0.0f, G->ad_spider_idle2);
-	QCPP_CALL(583513, 0, qct::ad_monster_idle_sound);
-	QCPP_CALL(583514, 0, qct::ad_ai_stand);
+	qc::ad_monster_idle_sound ();
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_spider.qc:47
@@ -208,7 +208,7 @@ void ad_spider_idle2 ()
 	const FnFrame frame (fnum::ad_spider_idle2);
 	// void() ad_spider_idle2 =[ $idle2, ad_spider_idle3] {ad_ai_stand();};
 	QCPP_STATE(1.0f, G->ad_spider_idle3);
-	QCPP_CALL(583517, 0, qct::ad_ai_stand);
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_spider.qc:48
@@ -218,7 +218,7 @@ void ad_spider_idle3 ()
 	const FnFrame frame (fnum::ad_spider_idle3);
 	// void() ad_spider_idle3 =[ $idle3, ad_spider_idle4] {ad_ai_stand();};
 	QCPP_STATE(2.0f, G->ad_spider_idle4);
-	QCPP_CALL(583520, 0, qct::ad_ai_stand);
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_spider.qc:49
@@ -228,7 +228,7 @@ void ad_spider_idle4 ()
 	const FnFrame frame (fnum::ad_spider_idle4);
 	// void() ad_spider_idle4 =[ $idle4, ad_spider_idle5] {ad_ai_stand();};
 	QCPP_STATE(3.0f, G->ad_spider_idle5);
-	QCPP_CALL(583523, 0, qct::ad_ai_stand);
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_spider.qc:50
@@ -238,7 +238,7 @@ void ad_spider_idle5 ()
 	const FnFrame frame (fnum::ad_spider_idle5);
 	// void() ad_spider_idle5 =[ $idle5, ad_spider_idle6] {ad_ai_stand();};
 	QCPP_STATE(4.0f, G->ad_spider_idle6);
-	QCPP_CALL(583526, 0, qct::ad_ai_stand);
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_spider.qc:51
@@ -248,7 +248,7 @@ void ad_spider_idle6 ()
 	const FnFrame frame (fnum::ad_spider_idle6);
 	// void() ad_spider_idle6 =[ $idle6, ad_spider_idle7] {ad_ai_stand();};
 	QCPP_STATE(5.0f, G->ad_spider_idle7);
-	QCPP_CALL(583529, 0, qct::ad_ai_stand);
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_spider.qc:52
@@ -258,7 +258,7 @@ void ad_spider_idle7 ()
 	const FnFrame frame (fnum::ad_spider_idle7);
 	// void() ad_spider_idle7 =[ $idle7, ad_spider_idle8] {ad_ai_stand();};
 	QCPP_STATE(6.0f, G->ad_spider_idle8);
-	QCPP_CALL(583532, 0, qct::ad_ai_stand);
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_spider.qc:53
@@ -268,7 +268,7 @@ void ad_spider_idle8 ()
 	const FnFrame frame (fnum::ad_spider_idle8);
 	// void() ad_spider_idle8 =[ $idle8, ad_spider_idle9] {ad_ai_stand();};
 	QCPP_STATE(7.0f, G->ad_spider_idle9);
-	QCPP_CALL(583535, 0, qct::ad_ai_stand);
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_spider.qc:54
@@ -278,7 +278,7 @@ void ad_spider_idle9 ()
 	const FnFrame frame (fnum::ad_spider_idle9);
 	// void() ad_spider_idle9 =[ $idle9, ad_spider_idle10] {ad_ai_stand();};
 	QCPP_STATE(8.0f, G->ad_spider_idle10);
-	QCPP_CALL(583538, 0, qct::ad_ai_stand);
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_spider.qc:55
@@ -288,7 +288,7 @@ void ad_spider_idle10 ()
 	const FnFrame frame (fnum::ad_spider_idle10);
 	// void() ad_spider_idle10 =[ $idle10, ad_spider_idle11] {ad_ai_stand();};
 	QCPP_STATE(9.0f, G->ad_spider_idle11);
-	QCPP_CALL(583541, 0, qct::ad_ai_stand);
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_spider.qc:56
@@ -298,7 +298,7 @@ void ad_spider_idle11 ()
 	const FnFrame frame (fnum::ad_spider_idle11);
 	// void() ad_spider_idle11 =[ $idle11, ad_spider_idle12] {ad_ai_stand();};
 	QCPP_STATE(10.0f, G->ad_spider_idle12);
-	QCPP_CALL(583544, 0, qct::ad_ai_stand);
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_spider.qc:57
@@ -308,7 +308,7 @@ void ad_spider_idle12 ()
 	const FnFrame frame (fnum::ad_spider_idle12);
 	// void() ad_spider_idle12 =[ $idle12, ad_spider_idle13] {ad_ai_stand();};
 	QCPP_STATE(11.0f, G->ad_spider_idle13);
-	QCPP_CALL(583547, 0, qct::ad_ai_stand);
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_spider.qc:58
@@ -318,7 +318,7 @@ void ad_spider_idle13 ()
 	const FnFrame frame (fnum::ad_spider_idle13);
 	// void() ad_spider_idle13 =[ $idle13, ad_spider_idle1] {ad_ai_stand();};
 	QCPP_STATE(12.0f, G->ad_spider_idle1);
-	QCPP_CALL(583550, 0, qct::ad_ai_stand);
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_spider.qc:61
@@ -328,9 +328,8 @@ void ad_spider_walk1 ()
 	const FnFrame frame (fnum::ad_spider_walk1);
 	// void() ad_spider_walk1 =[ $walk1, ad_spider_walk2] {ad_monster_idle_sound();ad_ai_walk(4);};
 	QCPP_STATE(42.0f, G->ad_spider_walk2);
-	QCPP_CALL(583553, 0, qct::ad_monster_idle_sound);
-	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(583555, 1, qct::ad_ai_walk);
+	qc::ad_monster_idle_sound ();
+	qc::ad_ai_walk (4.0f);
 }
 
 // ad/ad_mon_spider.qc:62
@@ -340,10 +339,8 @@ void ad_spider_walk2 ()
 	const FnFrame frame (fnum::ad_spider_walk2);
 	// void() ad_spider_walk2 =[ $walk3, ad_spider_walk3] {ad_monster_footstep(ad_FALSE); ad_ai_walk(3);};
 	QCPP_STATE(44.0f, G->ad_spider_walk3);
-	F(OFS_PARM0) = G->cVR_OffHand;
-	QCPP_CALL(583559, 1, qct::ad_monster_footstep);
-	F(OFS_PARM0) = 3.0f;
-	QCPP_CALL(583561, 1, qct::ad_ai_walk);
+	qc::ad_monster_footstep (G->cVR_OffHand);
+	qc::ad_ai_walk (3.0f);
 }
 
 // ad/ad_mon_spider.qc:63
@@ -353,8 +350,7 @@ void ad_spider_walk3 ()
 	const FnFrame frame (fnum::ad_spider_walk3);
 	// void() ad_spider_walk3 =[ $walk5, ad_spider_walk4] {ad_ai_walk(4);};
 	QCPP_STATE(46.0f, G->ad_spider_walk4);
-	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(583565, 1, qct::ad_ai_walk);
+	qc::ad_ai_walk (4.0f);
 }
 
 // ad/ad_mon_spider.qc:64
@@ -364,8 +360,7 @@ void ad_spider_walk4 ()
 	const FnFrame frame (fnum::ad_spider_walk4);
 	// void() ad_spider_walk4 =[ $walk7, ad_spider_walk5] {ad_ai_walk(5);};
 	QCPP_STATE(48.0f, G->ad_spider_walk5);
-	F(OFS_PARM0) = 5.0f;
-	QCPP_CALL(583569, 1, qct::ad_ai_walk);
+	qc::ad_ai_walk (5.0f);
 }
 
 // ad/ad_mon_spider.qc:65
@@ -375,8 +370,7 @@ void ad_spider_walk5 ()
 	const FnFrame frame (fnum::ad_spider_walk5);
 	// void() ad_spider_walk5 =[ $walk9, ad_spider_walk6] {ad_ai_walk(4);};
 	QCPP_STATE(50.0f, G->ad_spider_walk6);
-	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(583573, 1, qct::ad_ai_walk);
+	qc::ad_ai_walk (4.0f);
 }
 
 // ad/ad_mon_spider.qc:66
@@ -386,10 +380,8 @@ void ad_spider_walk6 ()
 	const FnFrame frame (fnum::ad_spider_walk6);
 	// void() ad_spider_walk6 =[ $walk11, ad_spider_walk7] {ad_monster_footstep(ad_FALSE); ad_ai_walk(3);};
 	QCPP_STATE(52.0f, G->ad_spider_walk7);
-	F(OFS_PARM0) = G->cVR_OffHand;
-	QCPP_CALL(583577, 1, qct::ad_monster_footstep);
-	F(OFS_PARM0) = 3.0f;
-	QCPP_CALL(583579, 1, qct::ad_ai_walk);
+	qc::ad_monster_footstep (G->cVR_OffHand);
+	qc::ad_ai_walk (3.0f);
 }
 
 // ad/ad_mon_spider.qc:67
@@ -399,8 +391,7 @@ void ad_spider_walk7 ()
 	const FnFrame frame (fnum::ad_spider_walk7);
 	// void() ad_spider_walk7 =[ $walk13, ad_spider_walk8] {ad_ai_walk(4);};
 	QCPP_STATE(54.0f, G->ad_spider_walk8);
-	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(583583, 1, qct::ad_ai_walk);
+	qc::ad_ai_walk (4.0f);
 }
 
 // ad/ad_mon_spider.qc:68
@@ -410,8 +401,7 @@ void ad_spider_walk8 ()
 	const FnFrame frame (fnum::ad_spider_walk8);
 	// void() ad_spider_walk8 =[ $walk15, ad_spider_walk1] {ad_ai_walk(5);};
 	QCPP_STATE(56.0f, G->ad_spider_walk1);
-	F(OFS_PARM0) = 5.0f;
-	QCPP_CALL(583587, 1, qct::ad_ai_walk);
+	qc::ad_ai_walk (5.0f);
 }
 
 // ad/ad_mon_spider.qc:72
@@ -452,7 +442,7 @@ void ad_spider_runp1 ()
 	const FnFrame frame (fnum::ad_spider_runp1);
 	// void() ad_spider_runp1 =[ $idle1, ad_spider_runp2 ] {ad_spider_runpause();};
 	QCPP_STATE(0.0f, G->ad_spider_runp2);
-	QCPP_CALL(583613, 0, qct::ad_spider_runpause);
+	qc::ad_spider_runpause ();
 }
 
 // ad/ad_mon_spider.qc:85
@@ -462,7 +452,7 @@ void ad_spider_runp2 ()
 	const FnFrame frame (fnum::ad_spider_runp2);
 	// void() ad_spider_runp2 =[ $idle2, ad_spider_runp3 ] {ad_spider_runpause();};
 	QCPP_STATE(1.0f, G->ad_spider_runp3);
-	QCPP_CALL(583616, 0, qct::ad_spider_runpause);
+	qc::ad_spider_runpause ();
 }
 
 // ad/ad_mon_spider.qc:86
@@ -472,7 +462,7 @@ void ad_spider_runp3 ()
 	const FnFrame frame (fnum::ad_spider_runp3);
 	// void() ad_spider_runp3 =[ $idle3, ad_spider_runp4 ] {ad_spider_runpause();};
 	QCPP_STATE(2.0f, G->ad_spider_runp4);
-	QCPP_CALL(583619, 0, qct::ad_spider_runpause);
+	qc::ad_spider_runpause ();
 }
 
 // ad/ad_mon_spider.qc:87
@@ -482,7 +472,7 @@ void ad_spider_runp4 ()
 	const FnFrame frame (fnum::ad_spider_runp4);
 	// void() ad_spider_runp4 =[ $idle4, ad_spider_runp5 ] {ad_spider_runpause();};
 	QCPP_STATE(3.0f, G->ad_spider_runp5);
-	QCPP_CALL(583622, 0, qct::ad_spider_runpause);
+	qc::ad_spider_runpause ();
 }
 
 // ad/ad_mon_spider.qc:88
@@ -492,7 +482,7 @@ void ad_spider_runp5 ()
 	const FnFrame frame (fnum::ad_spider_runp5);
 	// void() ad_spider_runp5 =[ $idle5, ad_spider_runp6 ] {ad_spider_runpause();};
 	QCPP_STATE(4.0f, G->ad_spider_runp6);
-	QCPP_CALL(583625, 0, qct::ad_spider_runpause);
+	qc::ad_spider_runpause ();
 }
 
 // ad/ad_mon_spider.qc:89
@@ -502,7 +492,7 @@ void ad_spider_runp6 ()
 	const FnFrame frame (fnum::ad_spider_runp6);
 	// void() ad_spider_runp6 =[ $idle6, ad_spider_runp7 ] {ad_spider_runpause();};
 	QCPP_STATE(5.0f, G->ad_spider_runp7);
-	QCPP_CALL(583628, 0, qct::ad_spider_runpause);
+	qc::ad_spider_runpause ();
 }
 
 // ad/ad_mon_spider.qc:90
@@ -512,7 +502,7 @@ void ad_spider_runp7 ()
 	const FnFrame frame (fnum::ad_spider_runp7);
 	// void() ad_spider_runp7 =[ $idle7, ad_spider_runp8 ] {ad_spider_runpause();};
 	QCPP_STATE(6.0f, G->ad_spider_runp8);
-	QCPP_CALL(583631, 0, qct::ad_spider_runpause);
+	qc::ad_spider_runpause ();
 }
 
 // ad/ad_mon_spider.qc:91
@@ -522,7 +512,7 @@ void ad_spider_runp8 ()
 	const FnFrame frame (fnum::ad_spider_runp8);
 	// void() ad_spider_runp8 =[ $idle8, ad_spider_runp9 ] {ad_spider_runpause();};
 	QCPP_STATE(7.0f, G->ad_spider_runp9);
-	QCPP_CALL(583634, 0, qct::ad_spider_runpause);
+	qc::ad_spider_runpause ();
 }
 
 // ad/ad_mon_spider.qc:92
@@ -532,7 +522,7 @@ void ad_spider_runp9 ()
 	const FnFrame frame (fnum::ad_spider_runp9);
 	// void() ad_spider_runp9 =[ $idle9, ad_spider_runp10 ] {ad_spider_runpause();};
 	QCPP_STATE(8.0f, G->ad_spider_runp10);
-	QCPP_CALL(583637, 0, qct::ad_spider_runpause);
+	qc::ad_spider_runpause ();
 }
 
 // ad/ad_mon_spider.qc:93
@@ -542,7 +532,7 @@ void ad_spider_runp10 ()
 	const FnFrame frame (fnum::ad_spider_runp10);
 	// void() ad_spider_runp10 =[ $idle10,ad_spider_runp11 ] {ad_spider_runpause();};
 	QCPP_STATE(9.0f, G->ad_spider_runp11);
-	QCPP_CALL(583640, 0, qct::ad_spider_runpause);
+	qc::ad_spider_runpause ();
 }
 
 // ad/ad_mon_spider.qc:94
@@ -552,7 +542,7 @@ void ad_spider_runp11 ()
 	const FnFrame frame (fnum::ad_spider_runp11);
 	// void() ad_spider_runp11 =[ $idle11,ad_spider_runp12 ] {ad_spider_runpause();};
 	QCPP_STATE(10.0f, G->ad_spider_runp12);
-	QCPP_CALL(583643, 0, qct::ad_spider_runpause);
+	qc::ad_spider_runpause ();
 }
 
 // ad/ad_mon_spider.qc:95
@@ -562,7 +552,7 @@ void ad_spider_runp12 ()
 	const FnFrame frame (fnum::ad_spider_runp12);
 	// void() ad_spider_runp12 =[ $idle12,ad_spider_runp13 ] {ad_spider_runpause();};
 	QCPP_STATE(11.0f, G->ad_spider_runp13);
-	QCPP_CALL(583646, 0, qct::ad_spider_runpause);
+	qc::ad_spider_runpause ();
 }
 
 // ad/ad_mon_spider.qc:96
@@ -572,7 +562,7 @@ void ad_spider_runp13 ()
 	const FnFrame frame (fnum::ad_spider_runp13);
 	// void() ad_spider_runp13 =[ $idle13,ad_spider_runp1 ] {ad_spider_runpause();};
 	QCPP_STATE(12.0f, G->ad_spider_runp1);
-	QCPP_CALL(583649, 0, qct::ad_spider_runpause);
+	qc::ad_spider_runpause ();
 }
 
 // ad/ad_mon_spider.qc:100
@@ -637,10 +627,8 @@ void ad_spider_run2 ()
 	const FnFrame frame (fnum::ad_spider_run2);
 	// void() ad_spider_run2 =[ $walk3, ad_spider_run3 ] {ad_monster_footstep(ad_FALSE); ad_spider_checkpause(6);};
 	QCPP_STATE(44.0f, G->ad_spider_run3);
-	F(OFS_PARM0) = G->cVR_OffHand;
-	QCPP_CALL(583692, 1, qct::ad_monster_footstep);
-	F(OFS_PARM0) = 6.0f;
-	QCPP_CALL(583694, 1, qct::ad_spider_checkpause);
+	qc::ad_monster_footstep (G->cVR_OffHand);
+	qc::ad_spider_checkpause (6.0f);
 }
 
 // ad/ad_mon_spider.qc:122
@@ -650,8 +638,7 @@ void ad_spider_run3 ()
 	const FnFrame frame (fnum::ad_spider_run3);
 	// void() ad_spider_run3 =[ $walk5, ad_spider_run4 ] {ad_spider_checkpause(8);};
 	QCPP_STATE(46.0f, G->ad_spider_run4);
-	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(583698, 1, qct::ad_spider_checkpause);
+	qc::ad_spider_checkpause (8.0f);
 }
 
 // ad/ad_mon_spider.qc:123
@@ -661,8 +648,7 @@ void ad_spider_run4 ()
 	const FnFrame frame (fnum::ad_spider_run4);
 	// void() ad_spider_run4 =[ $walk7, ad_spider_run5 ] {ad_spider_checkpause(10);};
 	QCPP_STATE(48.0f, G->ad_spider_run5);
-	F(OFS_PARM0) = 10.0f;
-	QCPP_CALL(583702, 1, qct::ad_spider_checkpause);
+	qc::ad_spider_checkpause (10.0f);
 }
 
 // ad/ad_mon_spider.qc:124
@@ -672,8 +658,7 @@ void ad_spider_run5 ()
 	const FnFrame frame (fnum::ad_spider_run5);
 	// void() ad_spider_run5 =[ $walk9, ad_spider_run6 ] {ad_spider_checkpause(8);};
 	QCPP_STATE(50.0f, G->ad_spider_run6);
-	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(583706, 1, qct::ad_spider_checkpause);
+	qc::ad_spider_checkpause (8.0f);
 }
 
 // ad/ad_mon_spider.qc:125
@@ -683,10 +668,8 @@ void ad_spider_run6 ()
 	const FnFrame frame (fnum::ad_spider_run6);
 	// void() ad_spider_run6 =[ $walk11, ad_spider_run7 ] {ad_monster_footstep(ad_FALSE); ad_spider_checkpause(6);};
 	QCPP_STATE(52.0f, G->ad_spider_run7);
-	F(OFS_PARM0) = G->cVR_OffHand;
-	QCPP_CALL(583710, 1, qct::ad_monster_footstep);
-	F(OFS_PARM0) = 6.0f;
-	QCPP_CALL(583712, 1, qct::ad_spider_checkpause);
+	qc::ad_monster_footstep (G->cVR_OffHand);
+	qc::ad_spider_checkpause (6.0f);
 }
 
 // ad/ad_mon_spider.qc:126
@@ -696,8 +679,7 @@ void ad_spider_run7 ()
 	const FnFrame frame (fnum::ad_spider_run7);
 	// void() ad_spider_run7 =[ $walk13, ad_spider_run8 ] {ad_spider_checkpause(8);};
 	QCPP_STATE(54.0f, G->ad_spider_run8);
-	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(583716, 1, qct::ad_spider_checkpause);
+	qc::ad_spider_checkpause (8.0f);
 }
 
 // ad/ad_mon_spider.qc:127
@@ -707,8 +689,7 @@ void ad_spider_run8 ()
 	const FnFrame frame (fnum::ad_spider_run8);
 	// void() ad_spider_run8 =[ $walk15, ad_spider_run1 ] {ad_spider_checkpause(10);};
 	QCPP_STATE(56.0f, G->ad_spider_run1);
-	F(OFS_PARM0) = 10.0f;
-	QCPP_CALL(583720, 1, qct::ad_spider_checkpause);
+	qc::ad_spider_checkpause (10.0f);
 }
 
 // ad/ad_mon_spider.qc:130
@@ -718,9 +699,8 @@ void ad_spider_slide1 ()
 	const FnFrame frame (fnum::ad_spider_slide1);
 	// void() ad_spider_slide1 =[ $walk1, ad_spider_slide2 ] {ad_ai_run_slide(6); ad_monster_idle_sound();};
 	QCPP_STATE(42.0f, G->ad_spider_slide2);
-	F(OFS_PARM0) = 6.0f;
-	QCPP_CALL(583724, 1, qct::ad_ai_run_slide);
-	QCPP_CALL(583725, 0, qct::ad_monster_idle_sound);
+	qc::ad_ai_run_slide (6.0f);
+	qc::ad_monster_idle_sound ();
 }
 
 // ad/ad_mon_spider.qc:131
@@ -730,8 +710,7 @@ void ad_spider_slide2 ()
 	const FnFrame frame (fnum::ad_spider_slide2);
 	// void() ad_spider_slide2 =[ $walk3, ad_spider_slide3 ] {ad_ai_run_slide(4);};
 	QCPP_STATE(44.0f, G->ad_spider_slide3);
-	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(583729, 1, qct::ad_ai_run_slide);
+	qc::ad_ai_run_slide (4.0f);
 }
 
 // ad/ad_mon_spider.qc:132
@@ -741,8 +720,7 @@ void ad_spider_slide3 ()
 	const FnFrame frame (fnum::ad_spider_slide3);
 	// void() ad_spider_slide3 =[ $walk5, ad_spider_slide4 ] {ad_ai_run_slide(6);};
 	QCPP_STATE(46.0f, G->ad_spider_slide4);
-	F(OFS_PARM0) = 6.0f;
-	QCPP_CALL(583733, 1, qct::ad_ai_run_slide);
+	qc::ad_ai_run_slide (6.0f);
 }
 
 // ad/ad_mon_spider.qc:133
@@ -752,8 +730,7 @@ void ad_spider_slide4 ()
 	const FnFrame frame (fnum::ad_spider_slide4);
 	// void() ad_spider_slide4 =[ $walk7, ad_spider_slide5 ] {ad_ai_run_slide(4);};
 	QCPP_STATE(48.0f, G->ad_spider_slide5);
-	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(583737, 1, qct::ad_ai_run_slide);
+	qc::ad_ai_run_slide (4.0f);
 }
 
 // ad/ad_mon_spider.qc:134
@@ -763,8 +740,7 @@ void ad_spider_slide5 ()
 	const FnFrame frame (fnum::ad_spider_slide5);
 	// void() ad_spider_slide5 =[ $walk9, ad_spider_slide6 ] {ad_ai_run_slide(6);};
 	QCPP_STATE(50.0f, G->ad_spider_slide6);
-	F(OFS_PARM0) = 6.0f;
-	QCPP_CALL(583741, 1, qct::ad_ai_run_slide);
+	qc::ad_ai_run_slide (6.0f);
 }
 
 // ad/ad_mon_spider.qc:135
@@ -774,8 +750,7 @@ void ad_spider_slide6 ()
 	const FnFrame frame (fnum::ad_spider_slide6);
 	// void() ad_spider_slide6 =[ $walk11, ad_spider_slide7 ] {ad_ai_run_slide(4);};
 	QCPP_STATE(52.0f, G->ad_spider_slide7);
-	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(583745, 1, qct::ad_ai_run_slide);
+	qc::ad_ai_run_slide (4.0f);
 }
 
 // ad/ad_mon_spider.qc:136
@@ -785,8 +760,7 @@ void ad_spider_slide7 ()
 	const FnFrame frame (fnum::ad_spider_slide7);
 	// void() ad_spider_slide7 =[ $walk13, ad_spider_slide8 ] {ad_ai_run_slide(6);};
 	QCPP_STATE(54.0f, G->ad_spider_slide8);
-	F(OFS_PARM0) = 6.0f;
-	QCPP_CALL(583749, 1, qct::ad_ai_run_slide);
+	qc::ad_ai_run_slide (6.0f);
 }
 
 // ad/ad_mon_spider.qc:137
@@ -796,8 +770,7 @@ void ad_spider_slide8 ()
 	const FnFrame frame (fnum::ad_spider_slide8);
 	// void() ad_spider_slide8 =[ $walk15, ad_spider_run1 ] {ad_ai_run(4);};
 	QCPP_STATE(56.0f, G->ad_spider_run1);
-	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(583753, 1, qct::ad_ai_run);
+	qc::ad_ai_run (4.0f);
 }
 
 // ad/ad_mon_spider.qc:143
@@ -851,7 +824,7 @@ void ad_spider_spit1 ()
 	const FnFrame frame (fnum::ad_spider_spit1);
 	// void() ad_spider_spit1 =[ $atkup1,  ad_spider_spit2 ] {ad_ai_face();};
 	QCPP_STATE(58.0f, G->ad_spider_spit2);
-	QCPP_CALL(583804, 0, qct::ad_ai_face);
+	qc::ad_ai_face ();
 }
 
 // ad/ad_mon_spider.qc:169
@@ -861,7 +834,7 @@ void ad_spider_spit2 ()
 	const FnFrame frame (fnum::ad_spider_spit2);
 	// void() ad_spider_spit2 =[ $atkup5,  ad_spider_spit3 ] {ad_ai_face();};
 	QCPP_STATE(62.0f, G->ad_spider_spit3);
-	QCPP_CALL(583807, 0, qct::ad_ai_face);
+	qc::ad_ai_face ();
 }
 
 // ad/ad_mon_spider.qc:170
@@ -871,7 +844,7 @@ void ad_spider_spit3 ()
 	const FnFrame frame (fnum::ad_spider_spit3);
 	// void() ad_spider_spit3 =[ $atkup7,  ad_spider_spit4 ] {ad_ai_face();};
 	QCPP_STATE(64.0f, G->ad_spider_spit4);
-	QCPP_CALL(583810, 0, qct::ad_ai_face);
+	qc::ad_ai_face ();
 }
 
 // ad/ad_mon_spider.qc:171
@@ -881,7 +854,7 @@ void ad_spider_spit4 ()
 	const FnFrame frame (fnum::ad_spider_spit4);
 	// void() ad_spider_spit4 =[ $atkup9,  ad_spider_spit5 ] {ad_ai_face();};
 	QCPP_STATE(66.0f, G->ad_spider_spit5);
-	QCPP_CALL(583813, 0, qct::ad_ai_face);
+	qc::ad_ai_face ();
 }
 
 // ad/ad_mon_spider.qc:172
@@ -951,8 +924,7 @@ void ad_spider_spit9 ()
 	const FnFrame frame (fnum::ad_spider_spit9);
 	// void() ad_spider_spit9 = [ $atkloop7,  ad_spider_spit10 ] {ad_spider_spitacid(0);};
 	QCPP_STATE(76.0f, G->ad_spider_spit10);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(583860, 1, qct::ad_spider_spitacid);
+	qc::ad_spider_spitacid (0.0f);
 }
 
 // ad/ad_mon_spider.qc:182
@@ -962,8 +934,7 @@ void ad_spider_spit10 ()
 	const FnFrame frame (fnum::ad_spider_spit10);
 	// void() ad_spider_spit10 =[ $atkloop9,  ad_spider_spit11 ] {ad_spider_spitacid(0.1);};
 	QCPP_STATE(78.0f, G->ad_spider_spit11);
-	F(OFS_PARM0) = 0.100000001f;
-	QCPP_CALL(583864, 1, qct::ad_spider_spitacid);
+	qc::ad_spider_spitacid (0.100000001f);
 }
 
 // ad/ad_mon_spider.qc:183
@@ -1059,7 +1030,7 @@ void ad_spider_bite1 ()
 	const FnFrame frame (fnum::ad_spider_bite1);
 	// void() ad_spider_bite1 = [ $atkup1, ad_spider_bite2 ] {ad_ai_face();};
 	QCPP_STATE(58.0f, G->ad_spider_bite2);
-	QCPP_CALL(583939, 0, qct::ad_ai_face);
+	qc::ad_ai_face ();
 }
 
 // ad/ad_mon_spider.qc:220
@@ -1069,7 +1040,7 @@ void ad_spider_bite2 ()
 	const FnFrame frame (fnum::ad_spider_bite2);
 	// void() ad_spider_bite2 = [ $atkup5, ad_spider_bite3 ] {ad_ai_face();};
 	QCPP_STATE(62.0f, G->ad_spider_bite3);
-	QCPP_CALL(583942, 0, qct::ad_ai_face);
+	qc::ad_ai_face ();
 }
 
 // ad/ad_mon_spider.qc:221
@@ -1079,7 +1050,7 @@ void ad_spider_bite3 ()
 	const FnFrame frame (fnum::ad_spider_bite3);
 	// void() ad_spider_bite3 = [ $atkup7, ad_spider_bite4 ] {ad_ai_face();};
 	QCPP_STATE(64.0f, G->ad_spider_bite4);
-	QCPP_CALL(583945, 0, qct::ad_ai_face);
+	qc::ad_ai_face ();
 }
 
 // ad/ad_mon_spider.qc:222
@@ -1089,7 +1060,7 @@ void ad_spider_bite4 ()
 	const FnFrame frame (fnum::ad_spider_bite4);
 	// void() ad_spider_bite4 = [ $atkup9, ad_spider_bite5 ] {ad_ai_face();};
 	QCPP_STATE(66.0f, G->ad_spider_bite5);
-	QCPP_CALL(583948, 0, qct::ad_ai_face);
+	qc::ad_ai_face ();
 }
 
 // ad/ad_mon_spider.qc:223
@@ -1099,7 +1070,7 @@ void ad_spider_bite5 ()
 	const FnFrame frame (fnum::ad_spider_bite5);
 	// void() ad_spider_bite5 = [ $atkup11, ad_spider_bite6 ] {ad_ai_face();};
 	QCPP_STATE(68.0f, G->ad_spider_bite6);
-	QCPP_CALL(583951, 0, qct::ad_ai_face);
+	qc::ad_ai_face ();
 }
 
 // ad/ad_mon_spider.qc:225
@@ -1109,7 +1080,7 @@ void ad_spider_bite6 ()
 	const FnFrame frame (fnum::ad_spider_bite6);
 	// void() ad_spider_bite6 = [ $atkloop1, ad_spider_bite7 ] {ad_ai_face();};
 	QCPP_STATE(70.0f, G->ad_spider_bite7);
-	QCPP_CALL(583954, 0, qct::ad_ai_face);
+	qc::ad_ai_face ();
 }
 
 // ad/ad_mon_spider.qc:226
@@ -1119,7 +1090,7 @@ void ad_spider_bite7 ()
 	const FnFrame frame (fnum::ad_spider_bite7);
 	// void() ad_spider_bite7=[ $atkloop3, ad_spider_bite8 ] {ad_ai_face();};
 	QCPP_STATE(72.0f, G->ad_spider_bite8);
-	QCPP_CALL(583957, 0, qct::ad_ai_face);
+	qc::ad_ai_face ();
 }
 
 // ad/ad_mon_spider.qc:227
@@ -1129,7 +1100,7 @@ void ad_spider_bite8 ()
 	const FnFrame frame (fnum::ad_spider_bite8);
 	// void() ad_spider_bite8 = [ $atkloop5, ad_spider_bite9 ] {ad_spider_melee();};
 	QCPP_STATE(74.0f, G->ad_spider_bite9);
-	QCPP_CALL(583960, 0, qct::ad_spider_melee);
+	qc::ad_spider_melee ();
 }
 
 // ad/ad_mon_spider.qc:228
@@ -1267,7 +1238,7 @@ void ad_spider_leap2 ()
 	const FnFrame frame (fnum::ad_spider_leap2);
 	// void() ad_spider_leap2 =[ $jump3, ad_spider_leap3 ] {ad_ai_face();};
 	QCPP_STATE(82.0f, G->ad_spider_leap3);
-	QCPP_CALL(584058, 0, qct::ad_ai_face);
+	qc::ad_ai_face ();
 }
 
 // ad/ad_mon_spider.qc:281
@@ -1365,8 +1336,7 @@ void ad_spider_leap8 ()
 	const FnFrame frame (fnum::ad_spider_leap8);
 	// void() ad_spider_leap8 =[ $jump11, ad_spider_leap9] {ad_monster_footstep(ad_FALSE);};
 	QCPP_STATE(90.0f, G->ad_spider_leap9);
-	F(OFS_PARM0) = G->cVR_OffHand;
-	QCPP_CALL(584119, 1, qct::ad_monster_footstep);
+	qc::ad_monster_footstep (G->cVR_OffHand);
 }
 
 // ad/ad_mon_spider.qc:305
@@ -1376,8 +1346,7 @@ void ad_spider_leap9 ()
 	const FnFrame frame (fnum::ad_spider_leap9);
 	// void() ad_spider_leap9 =[ $jump13, ad_spider_leap10] {ad_monster_footstep(ad_FALSE);};
 	QCPP_STATE(92.0f, G->ad_spider_leap10);
-	F(OFS_PARM0) = G->cVR_OffHand;
-	QCPP_CALL(584123, 1, qct::ad_monster_footstep);
+	qc::ad_monster_footstep (G->cVR_OffHand);
 }
 
 // ad/ad_mon_spider.qc:306
@@ -1387,7 +1356,7 @@ void ad_spider_leap10 ()
 	const FnFrame frame (fnum::ad_spider_leap10);
 	// void() ad_spider_leap10 =[ $jump15, ad_spider_run1] {ad_ai_resetangles();};
 	QCPP_STATE(94.0f, G->ad_spider_run1);
-	QCPP_CALL(584126, 0, qct::ad_ai_resetangles);
+	qc::ad_ai_resetangles ();
 }
 
 // ad/ad_mon_spider.qc:311
@@ -1397,8 +1366,8 @@ void ad_spider_idleup1 ()
 	const FnFrame frame (fnum::ad_spider_idleup1);
 	// void() ad_spider_idleup1 =[ $idleup1, ad_spider_idleup2 ] {ad_monster_idle_sound();ad_ai_stand();};
 	QCPP_STATE(13.0f, G->ad_spider_idleup2);
-	QCPP_CALL(584129, 0, qct::ad_monster_idle_sound);
-	QCPP_CALL(584130, 0, qct::ad_ai_stand);
+	qc::ad_monster_idle_sound ();
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_spider.qc:312
@@ -1408,7 +1377,7 @@ void ad_spider_idleup2 ()
 	const FnFrame frame (fnum::ad_spider_idleup2);
 	// void() ad_spider_idleup2 =[ $idleup2, ad_spider_idleup3 ] {ad_ai_stand();};
 	QCPP_STATE(14.0f, G->ad_spider_idleup3);
-	QCPP_CALL(584133, 0, qct::ad_ai_stand);
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_spider.qc:313
@@ -1418,7 +1387,7 @@ void ad_spider_idleup3 ()
 	const FnFrame frame (fnum::ad_spider_idleup3);
 	// void() ad_spider_idleup3 =[ $idleup3, ad_spider_idleup4 ] {ad_ai_stand();};
 	QCPP_STATE(15.0f, G->ad_spider_idleup4);
-	QCPP_CALL(584136, 0, qct::ad_ai_stand);
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_spider.qc:314
@@ -1428,7 +1397,7 @@ void ad_spider_idleup4 ()
 	const FnFrame frame (fnum::ad_spider_idleup4);
 	// void() ad_spider_idleup4 =[ $idleup4, ad_spider_idleup5 ] {ad_ai_stand();};
 	QCPP_STATE(16.0f, G->ad_spider_idleup5);
-	QCPP_CALL(584139, 0, qct::ad_ai_stand);
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_spider.qc:315
@@ -1438,7 +1407,7 @@ void ad_spider_idleup5 ()
 	const FnFrame frame (fnum::ad_spider_idleup5);
 	// void() ad_spider_idleup5 =[ $idleup5, ad_spider_idleup6 ] {ad_ai_stand();};
 	QCPP_STATE(17.0f, G->ad_spider_idleup6);
-	QCPP_CALL(584142, 0, qct::ad_ai_stand);
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_spider.qc:316
@@ -1448,7 +1417,7 @@ void ad_spider_idleup6 ()
 	const FnFrame frame (fnum::ad_spider_idleup6);
 	// void() ad_spider_idleup6 =[ $idleup6, ad_spider_idleup7 ] {ad_ai_stand();};
 	QCPP_STATE(18.0f, G->ad_spider_idleup7);
-	QCPP_CALL(584145, 0, qct::ad_ai_stand);
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_spider.qc:317
@@ -1458,7 +1427,7 @@ void ad_spider_idleup7 ()
 	const FnFrame frame (fnum::ad_spider_idleup7);
 	// void() ad_spider_idleup7 =[ $idleup7, ad_spider_idleup8 ] {ad_ai_stand();};
 	QCPP_STATE(19.0f, G->ad_spider_idleup8);
-	QCPP_CALL(584148, 0, qct::ad_ai_stand);
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_spider.qc:318
@@ -1468,7 +1437,7 @@ void ad_spider_idleup8 ()
 	const FnFrame frame (fnum::ad_spider_idleup8);
 	// void() ad_spider_idleup8 =[ $idleup8, ad_spider_idleup9 ] {ad_ai_stand();};
 	QCPP_STATE(20.0f, G->ad_spider_idleup9);
-	QCPP_CALL(584151, 0, qct::ad_ai_stand);
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_spider.qc:319
@@ -1478,7 +1447,7 @@ void ad_spider_idleup9 ()
 	const FnFrame frame (fnum::ad_spider_idleup9);
 	// void() ad_spider_idleup9 =[ $idleup9, ad_spider_idleup10 ] {ad_ai_stand();};
 	QCPP_STATE(21.0f, G->ad_spider_idleup10);
-	QCPP_CALL(584154, 0, qct::ad_ai_stand);
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_spider.qc:320
@@ -1488,7 +1457,7 @@ void ad_spider_idleup10 ()
 	const FnFrame frame (fnum::ad_spider_idleup10);
 	// void() ad_spider_idleup10 =[ $idleup10, ad_spider_idleup11 ] {ad_ai_stand();};
 	QCPP_STATE(22.0f, G->ad_spider_idleup11);
-	QCPP_CALL(584157, 0, qct::ad_ai_stand);
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_spider.qc:321
@@ -1498,7 +1467,7 @@ void ad_spider_idleup11 ()
 	const FnFrame frame (fnum::ad_spider_idleup11);
 	// void() ad_spider_idleup11 =[ $idleup11, ad_spider_idleup12 ] {ad_ai_stand();};
 	QCPP_STATE(23.0f, G->ad_spider_idleup12);
-	QCPP_CALL(584160, 0, qct::ad_ai_stand);
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_spider.qc:322
@@ -1508,7 +1477,7 @@ void ad_spider_idleup12 ()
 	const FnFrame frame (fnum::ad_spider_idleup12);
 	// void() ad_spider_idleup12 =[ $idleup12, ad_spider_idleup13 ] {ad_ai_stand();};
 	QCPP_STATE(24.0f, G->ad_spider_idleup13);
-	QCPP_CALL(584163, 0, qct::ad_ai_stand);
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_spider.qc:323
@@ -1518,7 +1487,7 @@ void ad_spider_idleup13 ()
 	const FnFrame frame (fnum::ad_spider_idleup13);
 	// void() ad_spider_idleup13 =[ $idleup13, ad_spider_idleup1 ] {ad_ai_stand();};
 	QCPP_STATE(25.0f, G->ad_spider_idleup1);
-	QCPP_CALL(584166, 0, qct::ad_ai_stand);
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_spider.qc:327
@@ -1759,7 +1728,7 @@ void ad_spider_grow2 ()
 	const FnFrame frame (fnum::ad_spider_grow2);
 	// void() ad_spider_grow2 = [ $grow2, ad_spider_grow3 ] {ad_spider_growangle();};
 	QCPP_STATE(33.0f, G->ad_spider_grow3);
-	QCPP_CALL(584346, 0, qct::ad_spider_growangle);
+	qc::ad_spider_growangle ();
 }
 
 // ad/ad_mon_spider.qc:424
@@ -1769,7 +1738,7 @@ void ad_spider_grow3 ()
 	const FnFrame frame (fnum::ad_spider_grow3);
 	// void() ad_spider_grow3 = [ $grow3, ad_spider_grow4 ] {ad_spider_growangle();};
 	QCPP_STATE(34.0f, G->ad_spider_grow4);
-	QCPP_CALL(584349, 0, qct::ad_spider_growangle);
+	qc::ad_spider_growangle ();
 }
 
 // ad/ad_mon_spider.qc:425
@@ -1779,7 +1748,7 @@ void ad_spider_grow4 ()
 	const FnFrame frame (fnum::ad_spider_grow4);
 	// void() ad_spider_grow4 = [ $grow4, ad_spider_grow5 ] {ad_spider_growangle();};
 	QCPP_STATE(35.0f, G->ad_spider_grow5);
-	QCPP_CALL(584352, 0, qct::ad_spider_growangle);
+	qc::ad_spider_growangle ();
 }
 
 // ad/ad_mon_spider.qc:426
@@ -1789,7 +1758,7 @@ void ad_spider_grow5 ()
 	const FnFrame frame (fnum::ad_spider_grow5);
 	// void() ad_spider_grow5 = [ $grow5, ad_spider_grow6 ] {ad_spider_growangle();};
 	QCPP_STATE(36.0f, G->ad_spider_grow6);
-	QCPP_CALL(584355, 0, qct::ad_spider_growangle);
+	qc::ad_spider_growangle ();
 }
 
 // ad/ad_mon_spider.qc:427
@@ -1799,7 +1768,7 @@ void ad_spider_grow6 ()
 	const FnFrame frame (fnum::ad_spider_grow6);
 	// void() ad_spider_grow6 = [ $grow6, ad_spider_grow7 ] {ad_spider_growangle();};
 	QCPP_STATE(37.0f, G->ad_spider_grow7);
-	QCPP_CALL(584358, 0, qct::ad_spider_growangle);
+	qc::ad_spider_growangle ();
 }
 
 // ad/ad_mon_spider.qc:428
@@ -1809,7 +1778,7 @@ void ad_spider_grow7 ()
 	const FnFrame frame (fnum::ad_spider_grow7);
 	// void() ad_spider_grow7 = [ $grow7, ad_spider_grow8 ] {ad_spider_growangle();};
 	QCPP_STATE(38.0f, G->ad_spider_grow8);
-	QCPP_CALL(584361, 0, qct::ad_spider_growangle);
+	qc::ad_spider_growangle ();
 }
 
 // ad/ad_mon_spider.qc:429
@@ -1819,7 +1788,7 @@ void ad_spider_grow8 ()
 	const FnFrame frame (fnum::ad_spider_grow8);
 	// void() ad_spider_grow8 = [ $grow8, ad_spider_grow9 ] {ad_spider_growangle();};
 	QCPP_STATE(39.0f, G->ad_spider_grow9);
-	QCPP_CALL(584364, 0, qct::ad_spider_growangle);
+	qc::ad_spider_growangle ();
 }
 
 // ad/ad_mon_spider.qc:430
@@ -1829,7 +1798,7 @@ void ad_spider_grow9 ()
 	const FnFrame frame (fnum::ad_spider_grow9);
 	// void() ad_spider_grow9 = [ $grow9, ad_spider_grow10] {ad_spider_growangle();};
 	QCPP_STATE(40.0f, G->ad_spider_grow10);
-	QCPP_CALL(584367, 0, qct::ad_spider_growangle);
+	qc::ad_spider_growangle ();
 }
 
 // ad/ad_mon_spider.qc:431
@@ -1842,8 +1811,7 @@ void ad_spider_grow10 ()
 	// void() ad_spider_grow10= [ $grow10, ad_spider_run1 ] {
 	QCPP_STATE(41.0f, G->ad_spider_run1);
 	// if (pointcontents(self.origin) == ad_CONTENT_SOLID) {
-	bi::pointcontents (self->origin);
-	if (F(OFS_RETURN) == G->CONTENT_SOLID_)
+	if (bi::pointcontents (self->origin) == G->CONTENT_SOLID_)
 	{
 		// self.health = self.ad_gibhealth;
 		self.set (&qfields::health, self->ad_gibhealth);
@@ -2080,7 +2048,7 @@ void ad_spider_die2 ()
 	const FnFrame frame (fnum::ad_spider_die2);
 	// void() ad_spider_die2  =[ $death3, ad_spider_die3 ] {ad_monster_check_gib();};
 	QCPP_STATE(116.0f, G->ad_spider_die3);
-	QCPP_CALL(584508, 0, qct::ad_monster_check_gib);
+	qc::ad_monster_check_gib ();
 }
 
 // ad/ad_mon_spider.qc:519
@@ -2147,7 +2115,7 @@ void ad_spider_die9 ()
 	const FnFrame frame (fnum::ad_spider_die9);
 	// void() ad_spider_die9  =[ $death17, ad_spider_die10] {ad_monster_death_postcheck();};
 	QCPP_STATE(130.0f, G->ad_spider_die10);
-	QCPP_CALL(584526, 0, qct::ad_monster_death_postcheck);
+	qc::ad_monster_death_postcheck ();
 }
 
 // ad/ad_mon_spider.qc:527
@@ -2157,7 +2125,7 @@ void ad_spider_die10 ()
 	const FnFrame frame (fnum::ad_spider_die10);
 	// void() ad_spider_die10  =[ $death19, ad_spider_die10] {ad_monster_deadbody_check();};
 	QCPP_STATE(132.0f, G->ad_spider_die10);
-	QCPP_CALL(584529, 0, qct::ad_monster_deadbody_check);
+	qc::ad_monster_deadbody_check ();
 }
 
 // ad/ad_mon_spider.qc:531

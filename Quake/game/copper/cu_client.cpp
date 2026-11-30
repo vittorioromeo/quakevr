@@ -407,8 +407,7 @@ float cu_TransferKeys ()
 				if (cu_give > 1.0f)
 				{
 					// sprint(cu_recipient, ftos(cu_give));
-					bi::ftos (cu_give);
-					qc::sprint(cu_recipient, QI(F(OFS_RETURN)));
+					qc::sprint(cu_recipient, QI(bi::ftos (cu_give).bits ()));
 					// cu_key_sprint_name(cu_recipient, cu_FALSE);
 					qc::cu_key_sprint_name(cu_recipient, G->cVR_OffHand);
 					// sprint(cu_recipient, "s");
@@ -471,8 +470,7 @@ float cu_TransferKeys ()
 				if (cu_give > 1.0f)
 				{
 					// sprint(cu_recipient, ftos(cu_give));
-					bi::ftos (cu_give);
-					qc::sprint(cu_recipient, QI(F(OFS_RETURN)));
+					qc::sprint(cu_recipient, QI(bi::ftos (cu_give).bits ()));
 					// cu_key_sprint_name(cu_recipient, cu_TRUE);
 					qc::cu_key_sprint_name(cu_recipient, G->TRUE_);
 					// sprint(cu_recipient, "s");
@@ -559,10 +557,7 @@ void cu_clear_respawning_flag_do ()
 	I(OFS_PARM0) = QSTR(75875, "RESPAWNING flag cleared\n");
 	QCPP_BUILTIN(795777, 1, 22); // dprint
 	// serverflags = cu_not(serverflags, cu_SVFL_RESPAWNING);
-	F(OFS_PARM0) = G->serverflags;
-	F(OFS_PARM1) = G->QVR_VRBITS0_OFFHAND_PRIMARY_;
-	QCPP_CALL(795780, 2, qct::cu_not);
-	G->serverflags = F(OFS_RETURN);
+	G->serverflags = qc::cu_not (G->serverflags, G->QVR_VRBITS0_OFFHAND_PRIMARY_);
 	// remove(self);
 	I(OFS_PARM0) = G->self.ofs ();
 	QCPP_BUILTIN(795783, 1, 14); // remove
@@ -1082,8 +1077,7 @@ void cu_PutClientInServer ()
 	if (E(G->self)->cu_fog_sky == -1.0f)
 	{
 		// self.cu_fog_sky = cvar("r_skyfog");
-		bi::cvar (QSTRS(75895, "r_skyfog"));
-		game::self ().set (&qfields::cu_fog_sky, F(OFS_RETURN));
+		game::self ().set (&qfields::cu_fog_sky, bi::cvar (QSTRS(75895, "r_skyfog")));
 	}
 	// cu_initCleanup = 2;
 	G->cu_initCleanup = 2.0f;
@@ -2135,7 +2129,7 @@ void cu_testplayerstart ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_testplayerstart);
 	// void() cu_testplayerstart = {cu_info_player_start_test();} // back compat with old editors that use regioned compiles
-	QCPP_CALL(797792, 0, qct::cu_info_player_start_test);
+	qc::cu_info_player_start_test ();
 }
 
 /*cu:QUAKED info_player_deathmatch (1 0 1) (-16 -16 -24) (16 16 24)
@@ -2150,7 +2144,7 @@ void cu_info_player_deathmatch ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_info_player_deathmatch);
 	// cu_fog_fixKeys();
-	QCPP_CALL(797794, 0, qct::cu_fog_fixKeys);
+	qc::cu_fog_fixKeys ();
 	// }
 }
 

@@ -737,8 +737,7 @@ void ad_trigger_mapvar_base_use ()
 		if (!self->ad_oldenemy)
 		{
 			// self.ad_oldenemy = find(world, targetname, self.noise);
-			bi::find (G->world, fld::targetname, self->noise);
-			self.set (&qfields::ad_oldenemy, Ent (I(OFS_RETURN)));
+			self.set (&qfields::ad_oldenemy, bi::find (G->world, fld::targetname, self->noise));
 		}
 		// if (self.ad_oldenemy.ad_bsporigin) {
 		if (E(self->ad_oldenemy)->ad_bsporigin != 0.0f)

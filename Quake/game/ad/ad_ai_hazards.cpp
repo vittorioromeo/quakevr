@@ -722,12 +722,10 @@ void ad_Fire_Trail ()
 		v0 = E(G->self)->pos1 + (E(G->self)->movedir * E(E(G->self)->owner)->ad_proj_trdist);
 		game::self ().set (&qfields::pos2, v0);
 		// if (pointcontents(self.pos2) == ad_CONTENT_SOLID) {
-		bi::pointcontents (E(G->self)->pos2);
-		if (F(OFS_RETURN) == G->CONTENT_SOLID_)
+		if (bi::pointcontents (E(G->self)->pos2) == G->CONTENT_SOLID_)
 		{
 			// if (pointcontents(self.pos2 + self.ad_finaldest) == ad_CONTENT_EMPTY) {
-			bi::pointcontents (E(G->self)->pos2 + E(G->self)->ad_finaldest);
-			if (F(OFS_RETURN) == G->MGH_HORDE_SQUAD_CAT_ERROR_)
+			if (bi::pointcontents (E(G->self)->pos2 + E(G->self)->ad_finaldest) == G->MGH_HORDE_SQUAD_CAT_ERROR_)
 			{
 				// traceline(self.pos2 + self.ad_finaldest, self.pos2, ad_TRUE, self);
 				bi::traceline (E(G->self)->pos2 + E(G->self)->ad_finaldest, E(G->self)->pos2, G->TRUE_, G->self);
@@ -743,8 +741,7 @@ void ad_Fire_Trail ()
 				// if (pointcontents(self.pos2) != ad_CONTENT_EMPTY) ad_trblocked = ad_TRUE;
 			}
 		}
-		bi::pointcontents (E(G->self)->pos2);
-		if (F(OFS_RETURN) != G->MGH_HORDE_SQUAD_CAT_ERROR_)
+		if (bi::pointcontents (E(G->self)->pos2) != G->MGH_HORDE_SQUAD_CAT_ERROR_)
 		{
 			ad_trblocked = G->TRUE_;
 			// else {
@@ -772,8 +769,7 @@ void ad_Fire_Trail ()
 					ad_trblocked = G->TRUE_;
 				}
 				// if (pointcontents(trace_endpos) != ad_CONTENT_EMPTY) ad_trblocked = ad_TRUE;
-				bi::pointcontents (G->trace_endpos);
-				if (F(OFS_RETURN) != G->MGH_HORDE_SQUAD_CAT_ERROR_)
+				if (bi::pointcontents (G->trace_endpos) != G->MGH_HORDE_SQUAD_CAT_ERROR_)
 				{
 					ad_trblocked = G->TRUE_;
 				}
@@ -843,8 +839,7 @@ void ad_Launch_Trail (glm::vec3 ad_org, glm::vec3 ad_dir, float ad_proj_color, i
 	// if (!self.ad_proj_trcont) self.ad_proj_trcont = spawn ();
 	if (!self->ad_proj_trcont)
 	{
-		bi::spawn ();
-		self.set (&qfields::ad_proj_trcont, Ent (I(OFS_RETURN)));
+		self.set (&qfields::ad_proj_trcont, bi::spawn ());
 	}
 	// if (self.ad_proj_trcont.count > 0) return;
 	if (E(self->ad_proj_trcont)->count > 0.0f)

@@ -149,8 +149,7 @@ void cu_T_MissileTouch ()
 		return;
 	}
 	// if (pointcontents(self.origin) == cu_CONTENT_SKY)
-	bi::pointcontents (E(G->self)->origin);
-	if (F(OFS_RETURN) == G->CONTENT_SKY_)
+	if (bi::pointcontents (E(G->self)->origin) == G->CONTENT_SKY_)
 	{
 		// remove(self);
 		bi::remove (G->self);
@@ -209,7 +208,7 @@ void cu_GrenadeExplode ()
 	F(OFS_PARM4) = G->TRUE_;
 	QCPP_CALL(793781, 5, qct::cu_T_RadiusDamage);
 	// cu_BecomeExplosion ();
-	QCPP_CALL(793782, 0, qct::cu_BecomeExplosion);
+	qc::cu_BecomeExplosion ();
 	// }
 }
 

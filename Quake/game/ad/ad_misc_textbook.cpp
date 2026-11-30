@@ -1101,8 +1101,7 @@ void ad_info_book_fade ()
 		// stuffcmd(self.enemy, "v_cshift 0 0 0 ");
 		qc::stuffcmd(QI(self->enemy.bits ()), QSTR(68539, "v_cshift 0 0 0 "));
 		// stuffcmd(self.enemy, ftos(self.lip));
-		bi::ftos (self->lip);
-		qc::stuffcmd(QI(self->enemy.bits ()), QI(F(OFS_RETURN)));
+		qc::stuffcmd(QI(self->enemy.bits ()), QI(bi::ftos (self->lip).bits ()));
 		// stuffcmd(self.enemy, "\n");
 		qc::stuffcmd(QI(self->enemy.bits ()), QSTR(53510, "\n"));
 	}
@@ -1502,8 +1501,7 @@ void ad_info_book_setup ()
 	const FnFrame frame (fnum::ad_info_book_setup);
 	int t0, t1;
 	// self.ad_attachment = spawn();
-	bi::spawn ();
-	game::self ().set (&qfields::ad_attachment, Ent (I(OFS_RETURN)));
+	game::self ().set (&qfields::ad_attachment, bi::spawn ());
 	// self.ad_attachment.owner = self;
 	Ent (E(G->self)->ad_attachment).set (&qfields::owner, G->self);
 	// self.ad_attachment.ad_classtype = ad_CT_CONTROL;
@@ -1524,8 +1522,7 @@ void ad_info_book_setup ()
 	if (QF(t0) && QF(t1))
 	{
 		// self.ad_attachment2 = spawn();
-		bi::spawn ();
-		game::self ().set (&qfields::ad_attachment2, Ent (I(OFS_RETURN)));
+		game::self ().set (&qfields::ad_attachment2, bi::spawn ());
 		// self.ad_attachment2.owner = self;
 		Ent (E(G->self)->ad_attachment2).set (&qfields::owner, G->self);
 		// self.ad_attachment2.ad_classtype = ad_CT_MISCMODEL;
@@ -1599,8 +1596,7 @@ void ad_info_book_setup ()
 		// self.cnt = 0;
 		game::self ().set (&qfields::cnt, 0.0f);
 		// self.ad_attachment = find(world, targetname, self.ad_target2);
-		bi::find (G->world, fld::targetname, E(G->self)->ad_target2);
-		game::self ().set (&qfields::ad_attachment, Ent (I(OFS_RETURN)));
+		game::self ().set (&qfields::ad_attachment, bi::find (G->world, fld::targetname, E(G->self)->ad_target2));
 		// if (!self.ad_attachment || self.ad_attachment.ad_classtype != ad_CT_STORYCONTROL)
 		t0 = QI(QCPP_ENOT(E(G->self)->ad_attachment));
 		if (!t0)

@@ -86,8 +86,7 @@ float ad_eidolon_angcheck (glm::vec3 ad_targorg, float ad_angdiff)
 	const FnFrame frame (fnum::ad_eidolon_angcheck);
 	const Ent self = game::self ();
 	// self.ideal_yaw = vectoyaw(ad_targorg - self.origin);
-	bi::vectoyaw (ad_targorg - self->origin);
-	self.set (&qfields::ideal_yaw, F(OFS_RETURN));
+	self.set (&qfields::ideal_yaw, bi::vectoyaw (ad_targorg - self->origin));
 	// if ((self.ideal_yaw - ad_angdiff) > self.angles_y) return ad_TRUE;
 	if ((self->ideal_yaw - ad_angdiff) > self->angles.y)
 	{
@@ -167,8 +166,7 @@ float ad_eidolon_FindTarget ()
 	// self.goalentity = self.enemy;  // Focus on enemy
 	self.set (&qfields::goalentity, self->enemy);
 	// self.ideal_yaw = vectoyaw(self.enemy.origin - self.origin);
-	bi::vectoyaw (E(self->enemy)->origin - self->origin);
-	self.set (&qfields::ideal_yaw, F(OFS_RETURN));
+	self.set (&qfields::ideal_yaw, bi::vectoyaw (E(self->enemy)->origin - self->origin));
 	// if (self.style == ad_EIDOLON_PHASE1) return ad_FALSE;
 	if (self->style == G->TRUE_)
 	{
@@ -260,8 +258,7 @@ float ad_eidolon_WaveCheck ()
 		if (QI(QCPP_SNE(E(G->self)->noise, QSTR(53425, ""))))
 		{
 			// self.ad_attachment2 = find(world, targetname, self.noise);
-			bi::find (G->world, fld::targetname, E(G->self)->noise);
-			game::self ().set (&qfields::ad_attachment2, Ent (I(OFS_RETURN)));
+			game::self ().set (&qfields::ad_attachment2, bi::find (G->world, fld::targetname, E(G->self)->noise));
 			// if (self.ad_attachment2.ad_classtype == ad_CT_MONEIDOLONWAVE) {
 			if (E(E(G->self)->ad_attachment2)->ad_classtype == G->ad_CT_MONEIDOLONWAVE)
 			{
@@ -549,8 +546,7 @@ void ad_eidolon_walk1 ()
 	const FnFrame frame (fnum::ad_eidolon_walk1);
 	// void() ad_eidolon_walk1 = [ $walk1, ad_eidolon_walk1 ] {ad_eidolon_move(ad_EIDOLON_WALK);};
 	QCPP_STATE(15.0f, G->ad_eidolon_walk1);
-	F(OFS_PARM0) = G->VR_ATT_DAGGER_;
-	QCPP_CALL(605464, 1, qct::ad_eidolon_move);
+	qc::ad_eidolon_move (G->VR_ATT_DAGGER_);
 }
 
 // ad/ad_mon_bosseidolon.qc:331
@@ -560,8 +556,7 @@ void ad_eidolon_run1 ()
 	const FnFrame frame (fnum::ad_eidolon_run1);
 	// void() ad_eidolon_run1 = [ $walk1, ad_eidolon_run1 ] {ad_eidolon_move(ad_EIDOLON_RUN);};
 	QCPP_STATE(15.0f, G->ad_eidolon_run1);
-	F(OFS_PARM0) = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
-	QCPP_CALL(605468, 1, qct::ad_eidolon_move);
+	qc::ad_eidolon_move (G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 }
 
 // ad/ad_mon_bosseidolon.qc:337
@@ -574,8 +569,7 @@ void ad_eidolon_create_attachment ()
 	if (!self->ad_attachment)
 	{
 		// self.ad_attachment = spawn();
-		bi::spawn ();
-		self.set (&qfields::ad_attachment, Ent (I(OFS_RETURN)));
+		self.set (&qfields::ad_attachment, bi::spawn ());
 		// self.ad_attachment.owner = self;
 		Ent (self->ad_attachment).set (&qfields::owner, G->self);
 		// self.ad_attachment.ad_classtype = ad_CT_ATTACHMENT;
@@ -1781,8 +1775,7 @@ void ad_eidolon_start ()
 		bi::remove (G->self);
 	}
 	// self.ad_movelast = spawn();
-	bi::spawn ();
-	self.set (&qfields::ad_movelast, Ent (I(OFS_RETURN)));
+	self.set (&qfields::ad_movelast, bi::spawn ());
 	// self.ad_movelast.owner = self;
 	Ent (self->ad_movelast).set (&qfields::owner, G->self);
 	// self.ad_movelast.ad_classtype = ad_CT_TETHERENT;

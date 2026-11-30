@@ -905,8 +905,7 @@ void ad_setup_light_sound ()
 		if (self->targetname.bits () || G->vr_spawn_live)
 		{
 			// self.ad_attachment = spawn();
-			bi::spawn ();
-			self.set (&qfields::ad_attachment, Ent (I(OFS_RETURN)));
+			self.set (&qfields::ad_attachment, bi::spawn ());
 			// self.ad_attachment.owner = self;
 			Ent (self->ad_attachment).set (&qfields::owner, G->self);
 			// setorigin(self.ad_attachment, self.origin);
@@ -1654,7 +1653,7 @@ void ad_light_flame_small_white ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_light_flame_small_white);
 	// void() ad_light_flame_small_white = { ad_light_flame_small_yellow(); };
-	QCPP_CALL(509437, 0, qct::ad_light_flame_small_yellow);
+	qc::ad_light_flame_small_yellow ();
 }
 
 // ad/ad_lights.qc:773

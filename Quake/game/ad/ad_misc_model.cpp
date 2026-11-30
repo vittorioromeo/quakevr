@@ -138,8 +138,7 @@ void ad_misc_model_findtarget ()
 	if (QI(QCPP_SNE(self->target, QSTR(53425, ""))))
 	{
 		// self.goalentity = find(world, targetname, self.target);
-		bi::find (G->world, fld::targetname, self->target);
-		self.set (&qfields::goalentity, Ent (I(OFS_RETURN)));
+		self.set (&qfields::goalentity, bi::find (G->world, fld::targetname, self->target));
 		// if (self.goalentity.ad_classtype != ad_CT_PATHCORNER) self.target = "";
 		if (E(self->goalentity)->ad_classtype != G->ad_PARTICLE_STYLE_BLASTBELT)
 		{
@@ -1444,8 +1443,7 @@ void ad_misc_model ()
 	if (E(G->self)->ad_alphastart >= 1.0f)
 	{
 		// self.ad_attachment = spawn();
-		bi::spawn ();
-		game::self ().set (&qfields::ad_attachment, Ent (I(OFS_RETURN)));
+		game::self ().set (&qfields::ad_attachment, bi::spawn ());
 		// self.ad_attachment.owner = self;
 		Ent (E(G->self)->ad_attachment).set (&qfields::owner, G->self);
 		// self.ad_attachment.origin = self.origin;
@@ -1485,7 +1483,7 @@ void ad_misc_gtkmodel ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_gtkmodel);
 	// void() ad_misc_gtkmodel = { ad_misc_model(); };
-	QCPP_CALL(530920, 0, qct::ad_misc_model);
+	qc::ad_misc_model ();
 }
 
 // ad/ad_misc_model.qc:856

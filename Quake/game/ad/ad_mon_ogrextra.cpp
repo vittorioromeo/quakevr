@@ -293,8 +293,7 @@ void ad_ogre_fishsetup ()
 		if (!self->ad_attachment)
 		{
 			// self.ad_attachment = spawn();
-			bi::spawn ();
-			self.set (&qfields::ad_attachment, Ent (I(OFS_RETURN)));
+			self.set (&qfields::ad_attachment, bi::spawn ());
 			// setmodel(self.ad_attachment, ad_MODEL_EMPTY);
 			bi::setmodel (self->ad_attachment, Str (G->ad_MODEL_EMPTY));
 			// setorigin(self.ad_attachment, self.origin);

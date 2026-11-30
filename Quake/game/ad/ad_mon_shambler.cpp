@@ -152,7 +152,7 @@ void ad_sham_stand1 ()
 	const FnFrame frame (fnum::ad_sham_stand1);
 	// void() ad_sham_stand1 =[ $stand1, ad_sham_stand2 ] {ad_ai_stand();};
 	QCPP_STATE(0.0f, G->ad_sham_stand2);
-	QCPP_CALL(545351, 0, qct::ad_ai_stand);
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_shambler.qc:43
@@ -162,7 +162,7 @@ void ad_sham_stand2 ()
 	const FnFrame frame (fnum::ad_sham_stand2);
 	// void() ad_sham_stand2 =[ $stand2, ad_sham_stand3 ] {ad_ai_stand();};
 	QCPP_STATE(1.0f, G->ad_sham_stand3);
-	QCPP_CALL(545354, 0, qct::ad_ai_stand);
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_shambler.qc:44
@@ -172,7 +172,7 @@ void ad_sham_stand3 ()
 	const FnFrame frame (fnum::ad_sham_stand3);
 	// void() ad_sham_stand3 =[ $stand3, ad_sham_stand4 ] {ad_ai_stand();};
 	QCPP_STATE(2.0f, G->ad_sham_stand4);
-	QCPP_CALL(545357, 0, qct::ad_ai_stand);
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_shambler.qc:45
@@ -182,7 +182,7 @@ void ad_sham_stand4 ()
 	const FnFrame frame (fnum::ad_sham_stand4);
 	// void() ad_sham_stand4 =[ $stand4, ad_sham_stand5 ] {ad_ai_stand();};
 	QCPP_STATE(3.0f, G->ad_sham_stand5);
-	QCPP_CALL(545360, 0, qct::ad_ai_stand);
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_shambler.qc:46
@@ -192,7 +192,7 @@ void ad_sham_stand5 ()
 	const FnFrame frame (fnum::ad_sham_stand5);
 	// void() ad_sham_stand5 =[ $stand5, ad_sham_stand6 ] {ad_ai_stand();};
 	QCPP_STATE(4.0f, G->ad_sham_stand6);
-	QCPP_CALL(545363, 0, qct::ad_ai_stand);
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_shambler.qc:47
@@ -202,7 +202,7 @@ void ad_sham_stand6 ()
 	const FnFrame frame (fnum::ad_sham_stand6);
 	// void() ad_sham_stand6 =[ $stand6, ad_sham_stand7 ] {ad_ai_stand();};
 	QCPP_STATE(5.0f, G->ad_sham_stand7);
-	QCPP_CALL(545366, 0, qct::ad_ai_stand);
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_shambler.qc:48
@@ -212,7 +212,7 @@ void ad_sham_stand7 ()
 	const FnFrame frame (fnum::ad_sham_stand7);
 	// void() ad_sham_stand7 =[ $stand7, ad_sham_stand8 ] {ad_ai_stand();};
 	QCPP_STATE(6.0f, G->ad_sham_stand8);
-	QCPP_CALL(545369, 0, qct::ad_ai_stand);
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_shambler.qc:49
@@ -222,7 +222,7 @@ void ad_sham_stand8 ()
 	const FnFrame frame (fnum::ad_sham_stand8);
 	// void() ad_sham_stand8 =[ $stand8, ad_sham_stand9 ] {ad_ai_stand();};
 	QCPP_STATE(7.0f, G->ad_sham_stand9);
-	QCPP_CALL(545372, 0, qct::ad_ai_stand);
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_shambler.qc:50
@@ -232,7 +232,7 @@ void ad_sham_stand9 ()
 	const FnFrame frame (fnum::ad_sham_stand9);
 	// void() ad_sham_stand9 =[ $stand9, ad_sham_stand10] {ad_ai_stand();};
 	QCPP_STATE(8.0f, G->ad_sham_stand10);
-	QCPP_CALL(545375, 0, qct::ad_ai_stand);
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_shambler.qc:51
@@ -242,7 +242,7 @@ void ad_sham_stand10 ()
 	const FnFrame frame (fnum::ad_sham_stand10);
 	// void() ad_sham_stand10 =[ $stand10, ad_sham_stand11] {ad_ai_stand();};
 	QCPP_STATE(9.0f, G->ad_sham_stand11);
-	QCPP_CALL(545378, 0, qct::ad_ai_stand);
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_shambler.qc:52
@@ -252,7 +252,7 @@ void ad_sham_stand11 ()
 	const FnFrame frame (fnum::ad_sham_stand11);
 	// void() ad_sham_stand11 =[ $stand11, ad_sham_stand12] {ad_ai_stand();};
 	QCPP_STATE(10.0f, G->ad_sham_stand12);
-	QCPP_CALL(545381, 0, qct::ad_ai_stand);
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_shambler.qc:53
@@ -262,7 +262,7 @@ void ad_sham_stand12 ()
 	const FnFrame frame (fnum::ad_sham_stand12);
 	// void() ad_sham_stand12 =[ $stand12, ad_sham_stand13] {ad_ai_stand();};
 	QCPP_STATE(11.0f, G->ad_sham_stand13);
-	QCPP_CALL(545384, 0, qct::ad_ai_stand);
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_shambler.qc:54
@@ -272,7 +272,7 @@ void ad_sham_stand13 ()
 	const FnFrame frame (fnum::ad_sham_stand13);
 	// void() ad_sham_stand13 =[ $stand13, ad_sham_stand14] {ad_ai_stand();};
 	QCPP_STATE(12.0f, G->ad_sham_stand14);
-	QCPP_CALL(545387, 0, qct::ad_ai_stand);
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_shambler.qc:55
@@ -282,7 +282,7 @@ void ad_sham_stand14 ()
 	const FnFrame frame (fnum::ad_sham_stand14);
 	// void() ad_sham_stand14 =[ $stand14, ad_sham_stand15] {ad_ai_stand();};
 	QCPP_STATE(13.0f, G->ad_sham_stand15);
-	QCPP_CALL(545390, 0, qct::ad_ai_stand);
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_shambler.qc:56
@@ -292,7 +292,7 @@ void ad_sham_stand15 ()
 	const FnFrame frame (fnum::ad_sham_stand15);
 	// void() ad_sham_stand15 =[ $stand15, ad_sham_stand16] {ad_ai_stand();};
 	QCPP_STATE(14.0f, G->ad_sham_stand16);
-	QCPP_CALL(545393, 0, qct::ad_ai_stand);
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_shambler.qc:57
@@ -302,7 +302,7 @@ void ad_sham_stand16 ()
 	const FnFrame frame (fnum::ad_sham_stand16);
 	// void() ad_sham_stand16 =[ $stand16, ad_sham_stand17] {ad_ai_stand();};
 	QCPP_STATE(15.0f, G->ad_sham_stand17);
-	QCPP_CALL(545396, 0, qct::ad_ai_stand);
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_shambler.qc:58
@@ -312,7 +312,7 @@ void ad_sham_stand17 ()
 	const FnFrame frame (fnum::ad_sham_stand17);
 	// void() ad_sham_stand17 =[ $stand17, ad_sham_stand1 ] {ad_ai_stand();};
 	QCPP_STATE(16.0f, G->ad_sham_stand1);
-	QCPP_CALL(545399, 0, qct::ad_ai_stand);
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_shambler.qc:61
@@ -322,9 +322,8 @@ void ad_sham_walk1 ()
 	const FnFrame frame (fnum::ad_sham_walk1);
 	// void() ad_sham_walk1 =[ $walk1, ad_sham_walk2 ] {ad_monster_idle_sound(); ad_ai_walk(10);};
 	QCPP_STATE(17.0f, G->ad_sham_walk2);
-	QCPP_CALL(545402, 0, qct::ad_monster_idle_sound);
-	F(OFS_PARM0) = 10.0f;
-	QCPP_CALL(545404, 1, qct::ad_ai_walk);
+	qc::ad_monster_idle_sound ();
+	qc::ad_ai_walk (10.0f);
 }
 
 // ad/ad_mon_shambler.qc:62
@@ -334,10 +333,8 @@ void ad_sham_walk2 ()
 	const FnFrame frame (fnum::ad_sham_walk2);
 	// void() ad_sham_walk2 =[ $walk2, ad_sham_walk3 ] {ad_monster_footstep(ad_FALSE); ad_ai_walk(9);};
 	QCPP_STATE(18.0f, G->ad_sham_walk3);
-	F(OFS_PARM0) = G->cVR_OffHand;
-	QCPP_CALL(545408, 1, qct::ad_monster_footstep);
-	F(OFS_PARM0) = 9.0f;
-	QCPP_CALL(545410, 1, qct::ad_ai_walk);
+	qc::ad_monster_footstep (G->cVR_OffHand);
+	qc::ad_ai_walk (9.0f);
 }
 
 // ad/ad_mon_shambler.qc:63
@@ -347,8 +344,7 @@ void ad_sham_walk3 ()
 	const FnFrame frame (fnum::ad_sham_walk3);
 	// void() ad_sham_walk3 =[ $walk3, ad_sham_walk4 ] {ad_ai_walk(9);};
 	QCPP_STATE(19.0f, G->ad_sham_walk4);
-	F(OFS_PARM0) = 9.0f;
-	QCPP_CALL(545414, 1, qct::ad_ai_walk);
+	qc::ad_ai_walk (9.0f);
 }
 
 // ad/ad_mon_shambler.qc:64
@@ -358,8 +354,7 @@ void ad_sham_walk4 ()
 	const FnFrame frame (fnum::ad_sham_walk4);
 	// void() ad_sham_walk4 =[ $walk4, ad_sham_walk5 ] {ad_ai_walk(5);};
 	QCPP_STATE(20.0f, G->ad_sham_walk5);
-	F(OFS_PARM0) = 5.0f;
-	QCPP_CALL(545418, 1, qct::ad_ai_walk);
+	qc::ad_ai_walk (5.0f);
 }
 
 // ad/ad_mon_shambler.qc:65
@@ -369,8 +364,7 @@ void ad_sham_walk5 ()
 	const FnFrame frame (fnum::ad_sham_walk5);
 	// void() ad_sham_walk5 =[ $walk5, ad_sham_walk6 ] {ad_ai_walk(6);};
 	QCPP_STATE(21.0f, G->ad_sham_walk6);
-	F(OFS_PARM0) = 6.0f;
-	QCPP_CALL(545422, 1, qct::ad_ai_walk);
+	qc::ad_ai_walk (6.0f);
 }
 
 // ad/ad_mon_shambler.qc:66
@@ -380,8 +374,7 @@ void ad_sham_walk6 ()
 	const FnFrame frame (fnum::ad_sham_walk6);
 	// void() ad_sham_walk6 =[ $walk6, ad_sham_walk7 ] {ad_ai_walk(12);};
 	QCPP_STATE(22.0f, G->ad_sham_walk7);
-	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(545426, 1, qct::ad_ai_walk);
+	qc::ad_ai_walk (12.0f);
 }
 
 // ad/ad_mon_shambler.qc:67
@@ -391,10 +384,8 @@ void ad_sham_walk7 ()
 	const FnFrame frame (fnum::ad_sham_walk7);
 	// void() ad_sham_walk7 =[ $walk7, ad_sham_walk8 ] {ad_monster_footstep(ad_FALSE); ad_ai_walk(8);};
 	QCPP_STATE(23.0f, G->ad_sham_walk8);
-	F(OFS_PARM0) = G->cVR_OffHand;
-	QCPP_CALL(545430, 1, qct::ad_monster_footstep);
-	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(545432, 1, qct::ad_ai_walk);
+	qc::ad_monster_footstep (G->cVR_OffHand);
+	qc::ad_ai_walk (8.0f);
 }
 
 // ad/ad_mon_shambler.qc:68
@@ -404,8 +395,7 @@ void ad_sham_walk8 ()
 	const FnFrame frame (fnum::ad_sham_walk8);
 	// void() ad_sham_walk8 =[ $walk8, ad_sham_walk9 ] {ad_ai_walk(3);};
 	QCPP_STATE(24.0f, G->ad_sham_walk9);
-	F(OFS_PARM0) = 3.0f;
-	QCPP_CALL(545436, 1, qct::ad_ai_walk);
+	qc::ad_ai_walk (3.0f);
 }
 
 // ad/ad_mon_shambler.qc:69
@@ -415,8 +405,7 @@ void ad_sham_walk9 ()
 	const FnFrame frame (fnum::ad_sham_walk9);
 	// void() ad_sham_walk9 =[ $walk9, ad_sham_walk10] {ad_ai_walk(13);};
 	QCPP_STATE(25.0f, G->ad_sham_walk10);
-	F(OFS_PARM0) = 13.0f;
-	QCPP_CALL(545440, 1, qct::ad_ai_walk);
+	qc::ad_ai_walk (13.0f);
 }
 
 // ad/ad_mon_shambler.qc:70
@@ -426,8 +415,7 @@ void ad_sham_walk10 ()
 	const FnFrame frame (fnum::ad_sham_walk10);
 	// void() ad_sham_walk10 =[ $walk10, ad_sham_walk11] {ad_ai_walk(9);};
 	QCPP_STATE(26.0f, G->ad_sham_walk11);
-	F(OFS_PARM0) = 9.0f;
-	QCPP_CALL(545444, 1, qct::ad_ai_walk);
+	qc::ad_ai_walk (9.0f);
 }
 
 // ad/ad_mon_shambler.qc:71
@@ -437,8 +425,7 @@ void ad_sham_walk11 ()
 	const FnFrame frame (fnum::ad_sham_walk11);
 	// void() ad_sham_walk11 =[ $walk11, ad_sham_walk12] {ad_ai_walk(7);};
 	QCPP_STATE(27.0f, G->ad_sham_walk12);
-	F(OFS_PARM0) = 7.0f;
-	QCPP_CALL(545448, 1, qct::ad_ai_walk);
+	qc::ad_ai_walk (7.0f);
 }
 
 // ad/ad_mon_shambler.qc:72
@@ -448,8 +435,7 @@ void ad_sham_walk12 ()
 	const FnFrame frame (fnum::ad_sham_walk12);
 	// void() ad_sham_walk12 =[ $walk12, ad_sham_walk1 ] {ad_ai_walk(7);};
 	QCPP_STATE(28.0f, G->ad_sham_walk1);
-	F(OFS_PARM0) = 7.0f;
-	QCPP_CALL(545452, 1, qct::ad_ai_walk);
+	qc::ad_ai_walk (7.0f);
 }
 
 // ad/ad_mon_shambler.qc:75
@@ -460,12 +446,11 @@ void ad_sham_run1 ()
 	// void() ad_sham_run1 =[ $run1, ad_sham_run2 ] {
 	QCPP_STATE(29.0f, G->ad_sham_run2);
 	// ad_sham_reset_attachment();
-	QCPP_CALL(545455, 0, qct::ad_sham_reset_attachment);
+	qc::ad_sham_reset_attachment ();
 	// ad_monster_idle_sound();
-	QCPP_CALL(545456, 0, qct::ad_monster_idle_sound);
+	qc::ad_monster_idle_sound ();
 	// ad_ai_run(20);
-	F(OFS_PARM0) = 20.0f;
-	QCPP_CALL(545458, 1, qct::ad_ai_run);
+	qc::ad_ai_run (20.0f);
 	// };
 }
 
@@ -476,10 +461,8 @@ void ad_sham_run2 ()
 	const FnFrame frame (fnum::ad_sham_run2);
 	// void() ad_sham_run2 =[ $run2, ad_sham_run3 ] {ad_monster_footstep(ad_FALSE); ad_ai_run(24);};
 	QCPP_STATE(30.0f, G->ad_sham_run3);
-	F(OFS_PARM0) = G->cVR_OffHand;
-	QCPP_CALL(545462, 1, qct::ad_monster_footstep);
-	F(OFS_PARM0) = 24.0f;
-	QCPP_CALL(545464, 1, qct::ad_ai_run);
+	qc::ad_monster_footstep (G->cVR_OffHand);
+	qc::ad_ai_run (24.0f);
 }
 
 // ad/ad_mon_shambler.qc:84
@@ -489,8 +472,7 @@ void ad_sham_run3 ()
 	const FnFrame frame (fnum::ad_sham_run3);
 	// void() ad_sham_run3 =[ $run3, ad_sham_run4 ] {ad_ai_run(20);};
 	QCPP_STATE(31.0f, G->ad_sham_run4);
-	F(OFS_PARM0) = 20.0f;
-	QCPP_CALL(545468, 1, qct::ad_ai_run);
+	qc::ad_ai_run (20.0f);
 }
 
 // ad/ad_mon_shambler.qc:85
@@ -500,8 +482,7 @@ void ad_sham_run4 ()
 	const FnFrame frame (fnum::ad_sham_run4);
 	// void() ad_sham_run4 =[ $run4, ad_sham_run5 ] {ad_ai_run(20);};
 	QCPP_STATE(32.0f, G->ad_sham_run5);
-	F(OFS_PARM0) = 20.0f;
-	QCPP_CALL(545472, 1, qct::ad_ai_run);
+	qc::ad_ai_run (20.0f);
 }
 
 // ad/ad_mon_shambler.qc:86
@@ -511,10 +492,8 @@ void ad_sham_run5 ()
 	const FnFrame frame (fnum::ad_sham_run5);
 	// void() ad_sham_run5 =[ $run5, ad_sham_run6 ] {ad_monster_footstep(ad_FALSE); ad_ai_run(24);};
 	QCPP_STATE(33.0f, G->ad_sham_run6);
-	F(OFS_PARM0) = G->cVR_OffHand;
-	QCPP_CALL(545476, 1, qct::ad_monster_footstep);
-	F(OFS_PARM0) = 24.0f;
-	QCPP_CALL(545478, 1, qct::ad_ai_run);
+	qc::ad_monster_footstep (G->cVR_OffHand);
+	qc::ad_ai_run (24.0f);
 }
 
 // ad/ad_mon_shambler.qc:87
@@ -524,8 +503,7 @@ void ad_sham_run6 ()
 	const FnFrame frame (fnum::ad_sham_run6);
 	// void() ad_sham_run6 =[ $run6, ad_sham_run1 ] {ad_ai_run(20);};
 	QCPP_STATE(34.0f, G->ad_sham_run1);
-	F(OFS_PARM0) = 20.0f;
-	QCPP_CALL(545482, 1, qct::ad_ai_run);
+	qc::ad_ai_run (20.0f);
 }
 
 // ad/ad_mon_shambler.qc:99
@@ -644,14 +622,8 @@ void ad_sham_smash1 ()
 	// void() ad_sham_smash1     =[      $smash1,       ad_sham_smash2    ] {
 	QCPP_STATE(35.0f, G->ad_sham_smash2);
 	// sound (self, ad_CHAN_VOICE, "shambler/melee1.wav", 1, ad_ATTN_NORM); ad_ai_charge(2);};
-	I(OFS_PARM0) = G->self.ofs ();
-	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
-	I(OFS_PARM2) = QSTR(55601, "shambler/melee1.wav");
-	F(OFS_PARM3) = 1.0f;
-	F(OFS_PARM4) = G->TRUE_;
-	QCPP_CALL(545609, 5, qct::sound);
-	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(545611, 1, qct::ad_ai_charge);
+	qc::sound (G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55601, "shambler/melee1.wav"), 1.0f, G->TRUE_);
+	qc::ad_ai_charge (2.0f);
 }
 
 // ad/ad_mon_shambler.qc:150
@@ -661,10 +633,8 @@ void ad_sham_smash2 ()
 	const FnFrame frame (fnum::ad_sham_smash2);
 	// void() ad_sham_smash2     =[      $smash2,       ad_sham_smash3    ] {ad_monster_footstep(ad_FALSE); ad_ai_charge(6);};
 	QCPP_STATE(36.0f, G->ad_sham_smash3);
-	F(OFS_PARM0) = G->cVR_OffHand;
-	QCPP_CALL(545615, 1, qct::ad_monster_footstep);
-	F(OFS_PARM0) = 6.0f;
-	QCPP_CALL(545617, 1, qct::ad_ai_charge);
+	qc::ad_monster_footstep (G->cVR_OffHand);
+	qc::ad_ai_charge (6.0f);
 }
 
 // ad/ad_mon_shambler.qc:151
@@ -674,8 +644,7 @@ void ad_sham_smash3 ()
 	const FnFrame frame (fnum::ad_sham_smash3);
 	// void() ad_sham_smash3     =[      $smash3,       ad_sham_smash4    ] {ad_ai_charge(6);};
 	QCPP_STATE(37.0f, G->ad_sham_smash4);
-	F(OFS_PARM0) = 6.0f;
-	QCPP_CALL(545621, 1, qct::ad_ai_charge);
+	qc::ad_ai_charge (6.0f);
 }
 
 // ad/ad_mon_shambler.qc:152
@@ -685,8 +654,7 @@ void ad_sham_smash4 ()
 	const FnFrame frame (fnum::ad_sham_smash4);
 	// void() ad_sham_smash4     =[      $smash4,       ad_sham_smash5    ] {ad_ai_charge(5);};
 	QCPP_STATE(38.0f, G->ad_sham_smash5);
-	F(OFS_PARM0) = 5.0f;
-	QCPP_CALL(545625, 1, qct::ad_ai_charge);
+	qc::ad_ai_charge (5.0f);
 }
 
 // ad/ad_mon_shambler.qc:153
@@ -696,8 +664,7 @@ void ad_sham_smash5 ()
 	const FnFrame frame (fnum::ad_sham_smash5);
 	// void() ad_sham_smash5     =[      $smash5,       ad_sham_smash6    ] {ad_ai_charge(4);};
 	QCPP_STATE(39.0f, G->ad_sham_smash6);
-	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(545629, 1, qct::ad_ai_charge);
+	qc::ad_ai_charge (4.0f);
 }
 
 // ad/ad_mon_shambler.qc:154
@@ -707,8 +674,7 @@ void ad_sham_smash6 ()
 	const FnFrame frame (fnum::ad_sham_smash6);
 	// void() ad_sham_smash6     =[      $smash6,       ad_sham_smash7    ] {ad_ai_charge(1);};
 	QCPP_STATE(40.0f, G->ad_sham_smash7);
-	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(545633, 1, qct::ad_ai_charge);
+	qc::ad_ai_charge (1.0f);
 }
 
 // ad/ad_mon_shambler.qc:155
@@ -718,8 +684,7 @@ void ad_sham_smash7 ()
 	const FnFrame frame (fnum::ad_sham_smash7);
 	// void() ad_sham_smash7     =[      $smash7,       ad_sham_smash8    ] {ad_ai_charge(0);};
 	QCPP_STATE(41.0f, G->ad_sham_smash8);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(545637, 1, qct::ad_ai_charge);
+	qc::ad_ai_charge (0.0f);
 }
 
 // ad/ad_mon_shambler.qc:156
@@ -729,8 +694,7 @@ void ad_sham_smash8 ()
 	const FnFrame frame (fnum::ad_sham_smash8);
 	// void() ad_sham_smash8     =[      $smash8,       ad_sham_smash9    ] {ad_ai_charge(0);};
 	QCPP_STATE(42.0f, G->ad_sham_smash9);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(545641, 1, qct::ad_ai_charge);
+	qc::ad_ai_charge (0.0f);
 }
 
 // ad/ad_mon_shambler.qc:157
@@ -740,8 +704,7 @@ void ad_sham_smash9 ()
 	const FnFrame frame (fnum::ad_sham_smash9);
 	// void() ad_sham_smash9     =[      $smash9,       ad_sham_smash10   ] {ad_ai_charge(0);};
 	QCPP_STATE(43.0f, G->ad_sham_smash10);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(545645, 1, qct::ad_ai_charge);
+	qc::ad_ai_charge (0.0f);
 }
 
 // ad/ad_mon_shambler.qc:158
@@ -751,9 +714,7 @@ void ad_sham_smash10 ()
 	const FnFrame frame (fnum::ad_sham_smash10);
 	// void() ad_sham_smash10    =[      $smash10,      ad_sham_smash11   ] {ad_sham_meleeattack(ad_SHAM_MSMASH,0);};
 	QCPP_STATE(44.0f, G->ad_sham_smash11);
-	F(OFS_PARM0) = G->TRUE_;
-	F(OFS_PARM1) = 0.0f;
-	QCPP_CALL(545650, 2, qct::ad_sham_meleeattack);
+	qc::ad_sham_meleeattack (G->TRUE_, 0.0f);
 }
 
 // ad/ad_mon_shambler.qc:159
@@ -763,8 +724,7 @@ void ad_sham_smash11 ()
 	const FnFrame frame (fnum::ad_sham_smash11);
 	// void() ad_sham_smash11    =[      $smash11,      ad_sham_smash12   ] {ad_ai_charge(5);};
 	QCPP_STATE(45.0f, G->ad_sham_smash12);
-	F(OFS_PARM0) = 5.0f;
-	QCPP_CALL(545654, 1, qct::ad_ai_charge);
+	qc::ad_ai_charge (5.0f);
 }
 
 // ad/ad_mon_shambler.qc:160
@@ -774,8 +734,7 @@ void ad_sham_smash12 ()
 	const FnFrame frame (fnum::ad_sham_smash12);
 	// void() ad_sham_smash12    =[      $smash12,      ad_sham_run1    ] {ad_ai_charge(4);};
 	QCPP_STATE(46.0f, G->ad_sham_run1);
-	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(545658, 1, qct::ad_ai_charge);
+	qc::ad_ai_charge (4.0f);
 }
 
 // ad/ad_mon_shambler.qc:163
@@ -786,14 +745,8 @@ void ad_sham_swingl1 ()
 	// void() ad_sham_swingl1 =[      $swingl1,      ad_sham_swingl2   ] {
 	QCPP_STATE(56.0f, G->ad_sham_swingl2);
 	// sound (self, ad_CHAN_VOICE, "shambler/melee2.wav", 1, ad_ATTN_NORM); ad_ai_charge(5);};
-	I(OFS_PARM0) = G->self.ofs ();
-	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
-	I(OFS_PARM2) = QSTR(55602, "shambler/melee2.wav");
-	F(OFS_PARM3) = 1.0f;
-	F(OFS_PARM4) = G->TRUE_;
-	QCPP_CALL(545666, 5, qct::sound);
-	F(OFS_PARM0) = 5.0f;
-	QCPP_CALL(545668, 1, qct::ad_ai_charge);
+	qc::sound (G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55602, "shambler/melee2.wav"), 1.0f, G->TRUE_);
+	qc::ad_ai_charge (5.0f);
 }
 
 // ad/ad_mon_shambler.qc:165
@@ -803,10 +756,8 @@ void ad_sham_swingl2 ()
 	const FnFrame frame (fnum::ad_sham_swingl2);
 	// void() ad_sham_swingl2 =[      $swingl2,      ad_sham_swingl3   ] {ad_monster_footstep(ad_FALSE); ad_ai_charge(3);};
 	QCPP_STATE(57.0f, G->ad_sham_swingl3);
-	F(OFS_PARM0) = G->cVR_OffHand;
-	QCPP_CALL(545672, 1, qct::ad_monster_footstep);
-	F(OFS_PARM0) = 3.0f;
-	QCPP_CALL(545674, 1, qct::ad_ai_charge);
+	qc::ad_monster_footstep (G->cVR_OffHand);
+	qc::ad_ai_charge (3.0f);
 }
 
 // ad/ad_mon_shambler.qc:166
@@ -816,8 +767,7 @@ void ad_sham_swingl3 ()
 	const FnFrame frame (fnum::ad_sham_swingl3);
 	// void() ad_sham_swingl3 =[      $swingl3,      ad_sham_swingl4   ] {ad_ai_charge(7);};
 	QCPP_STATE(58.0f, G->ad_sham_swingl4);
-	F(OFS_PARM0) = 7.0f;
-	QCPP_CALL(545678, 1, qct::ad_ai_charge);
+	qc::ad_ai_charge (7.0f);
 }
 
 // ad/ad_mon_shambler.qc:167
@@ -827,8 +777,7 @@ void ad_sham_swingl4 ()
 	const FnFrame frame (fnum::ad_sham_swingl4);
 	// void() ad_sham_swingl4 =[      $swingl4,      ad_sham_swingl5   ] {ad_ai_charge(3);};
 	QCPP_STATE(59.0f, G->ad_sham_swingl5);
-	F(OFS_PARM0) = 3.0f;
-	QCPP_CALL(545682, 1, qct::ad_ai_charge);
+	qc::ad_ai_charge (3.0f);
 }
 
 // ad/ad_mon_shambler.qc:168
@@ -838,8 +787,7 @@ void ad_sham_swingl5 ()
 	const FnFrame frame (fnum::ad_sham_swingl5);
 	// void() ad_sham_swingl5 =[      $swingl5,      ad_sham_swingl6   ] {ad_ai_charge(7);};
 	QCPP_STATE(60.0f, G->ad_sham_swingl6);
-	F(OFS_PARM0) = 7.0f;
-	QCPP_CALL(545686, 1, qct::ad_ai_charge);
+	qc::ad_ai_charge (7.0f);
 }
 
 // ad/ad_mon_shambler.qc:169
@@ -849,8 +797,7 @@ void ad_sham_swingl6 ()
 	const FnFrame frame (fnum::ad_sham_swingl6);
 	// void() ad_sham_swingl6 =[      $swingl6,      ad_sham_swingl7   ] {ad_ai_charge(9);};
 	QCPP_STATE(61.0f, G->ad_sham_swingl7);
-	F(OFS_PARM0) = 9.0f;
-	QCPP_CALL(545690, 1, qct::ad_ai_charge);
+	qc::ad_ai_charge (9.0f);
 }
 
 // ad/ad_mon_shambler.qc:170
@@ -860,11 +807,8 @@ void ad_sham_swingl7 ()
 	const FnFrame frame (fnum::ad_sham_swingl7);
 	// void() ad_sham_swingl7 =[      $swingl7,      ad_sham_swingl8   ] {ad_ai_charge(5); ad_sham_meleeattack(ad_SHAM_MCLAW,250);};
 	QCPP_STATE(62.0f, G->ad_sham_swingl8);
-	F(OFS_PARM0) = 5.0f;
-	QCPP_CALL(545694, 1, qct::ad_ai_charge);
-	F(OFS_PARM0) = G->VR_ATT_DAGGER_;
-	F(OFS_PARM1) = 250.0f;
-	QCPP_CALL(545697, 2, qct::ad_sham_meleeattack);
+	qc::ad_ai_charge (5.0f);
+	qc::ad_sham_meleeattack (G->VR_ATT_DAGGER_, 250.0f);
 }
 
 // ad/ad_mon_shambler.qc:171
@@ -874,8 +818,7 @@ void ad_sham_swingl8 ()
 	const FnFrame frame (fnum::ad_sham_swingl8);
 	// void() ad_sham_swingl8 =[      $swingl8,      ad_sham_swingl9   ] {ad_ai_charge(4);};
 	QCPP_STATE(63.0f, G->ad_sham_swingl9);
-	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(545701, 1, qct::ad_ai_charge);
+	qc::ad_ai_charge (4.0f);
 }
 
 // ad/ad_mon_shambler.qc:172
@@ -923,14 +866,8 @@ void ad_sham_swingr1 ()
 	// void() ad_sham_swingr1 =[      $swingr1,      ad_sham_swingr2   ] {
 	QCPP_STATE(47.0f, G->ad_sham_swingr2);
 	// sound (self, ad_CHAN_VOICE, "shambler/melee1.wav", 1, ad_ATTN_NORM); ad_ai_charge(1);};
-	I(OFS_PARM0) = G->self.ofs ();
-	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
-	I(OFS_PARM2) = QSTR(55601, "shambler/melee1.wav");
-	F(OFS_PARM3) = 1.0f;
-	F(OFS_PARM4) = G->TRUE_;
-	QCPP_CALL(545734, 5, qct::sound);
-	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(545736, 1, qct::ad_ai_charge);
+	qc::sound (G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55601, "shambler/melee1.wav"), 1.0f, G->TRUE_);
+	qc::ad_ai_charge (1.0f);
 }
 
 // ad/ad_mon_shambler.qc:185
@@ -940,10 +877,8 @@ void ad_sham_swingr2 ()
 	const FnFrame frame (fnum::ad_sham_swingr2);
 	// void() ad_sham_swingr2 =[      $swingr2,      ad_sham_swingr3   ] {ad_monster_footstep(ad_FALSE); ad_ai_charge(8);};
 	QCPP_STATE(48.0f, G->ad_sham_swingr3);
-	F(OFS_PARM0) = G->cVR_OffHand;
-	QCPP_CALL(545740, 1, qct::ad_monster_footstep);
-	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(545742, 1, qct::ad_ai_charge);
+	qc::ad_monster_footstep (G->cVR_OffHand);
+	qc::ad_ai_charge (8.0f);
 }
 
 // ad/ad_mon_shambler.qc:186
@@ -953,8 +888,7 @@ void ad_sham_swingr3 ()
 	const FnFrame frame (fnum::ad_sham_swingr3);
 	// void() ad_sham_swingr3 =[      $swingr3,      ad_sham_swingr4   ] {ad_ai_charge(14);};
 	QCPP_STATE(49.0f, G->ad_sham_swingr4);
-	F(OFS_PARM0) = 14.0f;
-	QCPP_CALL(545746, 1, qct::ad_ai_charge);
+	qc::ad_ai_charge (14.0f);
 }
 
 // ad/ad_mon_shambler.qc:187
@@ -964,8 +898,7 @@ void ad_sham_swingr4 ()
 	const FnFrame frame (fnum::ad_sham_swingr4);
 	// void() ad_sham_swingr4 =[      $swingr4,      ad_sham_swingr5   ] {ad_ai_charge(7);};
 	QCPP_STATE(50.0f, G->ad_sham_swingr5);
-	F(OFS_PARM0) = 7.0f;
-	QCPP_CALL(545750, 1, qct::ad_ai_charge);
+	qc::ad_ai_charge (7.0f);
 }
 
 // ad/ad_mon_shambler.qc:188
@@ -975,8 +908,7 @@ void ad_sham_swingr5 ()
 	const FnFrame frame (fnum::ad_sham_swingr5);
 	// void() ad_sham_swingr5 =[      $swingr5,      ad_sham_swingr6   ] {ad_ai_charge(3);};
 	QCPP_STATE(51.0f, G->ad_sham_swingr6);
-	F(OFS_PARM0) = 3.0f;
-	QCPP_CALL(545754, 1, qct::ad_ai_charge);
+	qc::ad_ai_charge (3.0f);
 }
 
 // ad/ad_mon_shambler.qc:189
@@ -986,8 +918,7 @@ void ad_sham_swingr6 ()
 	const FnFrame frame (fnum::ad_sham_swingr6);
 	// void() ad_sham_swingr6 =[      $swingr6,      ad_sham_swingr7   ] {ad_ai_charge(6);};
 	QCPP_STATE(52.0f, G->ad_sham_swingr7);
-	F(OFS_PARM0) = 6.0f;
-	QCPP_CALL(545758, 1, qct::ad_ai_charge);
+	qc::ad_ai_charge (6.0f);
 }
 
 // ad/ad_mon_shambler.qc:190
@@ -997,11 +928,8 @@ void ad_sham_swingr7 ()
 	const FnFrame frame (fnum::ad_sham_swingr7);
 	// void() ad_sham_swingr7 =[      $swingr7,      ad_sham_swingr8   ] {ad_ai_charge(6); ad_sham_meleeattack(ad_SHAM_MCLAW,-250);};
 	QCPP_STATE(53.0f, G->ad_sham_swingr8);
-	F(OFS_PARM0) = 6.0f;
-	QCPP_CALL(545762, 1, qct::ad_ai_charge);
-	F(OFS_PARM0) = G->VR_ATT_DAGGER_;
-	F(OFS_PARM1) = -250.0f;
-	QCPP_CALL(545765, 2, qct::ad_sham_meleeattack);
+	qc::ad_ai_charge (6.0f);
+	qc::ad_sham_meleeattack (G->VR_ATT_DAGGER_, -250.0f);
 }
 
 // ad/ad_mon_shambler.qc:191
@@ -1011,8 +939,7 @@ void ad_sham_swingr8 ()
 	const FnFrame frame (fnum::ad_sham_swingr8);
 	// void() ad_sham_swingr8 =[      $swingr8,      ad_sham_swingr9   ] {ad_ai_charge(3);};
 	QCPP_STATE(54.0f, G->ad_sham_swingr9);
-	F(OFS_PARM0) = 3.0f;
-	QCPP_CALL(545769, 1, qct::ad_ai_charge);
+	qc::ad_ai_charge (3.0f);
 }
 
 // ad/ad_mon_shambler.qc:192
@@ -1112,8 +1039,7 @@ void ad_sham_create_attachment ()
 	if (!self->ad_attachment)
 	{
 		// self.ad_attachment = spawn();
-		bi::spawn ();
-		self.set (&qfields::ad_attachment, Ent (I(OFS_RETURN)));
+		self.set (&qfields::ad_attachment, bi::spawn ());
 		// self.ad_attachment.ad_classtype = ad_CT_ATTACHMENT;
 		Ent (self->ad_attachment).set (&qfields::ad_classtype, G->VR_WZ_REACH_);
 		// self.ad_attachment.alpha = 0.85;
@@ -1347,15 +1273,10 @@ void ad_sham_magic1 ()
 	const FnFrame frame (fnum::ad_sham_magic1);
 	// void() ad_sham_magic1 =[ $magic1, ad_sham_magic2 ] {ad_ai_face();ad_sham_reset_attachment();
 	QCPP_STATE(65.0f, G->ad_sham_magic2);
-	QCPP_CALL(546081, 0, qct::ad_ai_face);
-	QCPP_CALL(546082, 0, qct::ad_sham_reset_attachment);
+	qc::ad_ai_face ();
+	qc::ad_sham_reset_attachment ();
 	// sound (self, ad_CHAN_WEAPON, "shambler/sattck1.wav", 1, ad_ATTN_NORM);};
-	I(OFS_PARM0) = G->self.ofs ();
-	F(OFS_PARM1) = G->TRUE_;
-	I(OFS_PARM2) = QSTR(55596, "shambler/sattck1.wav");
-	F(OFS_PARM3) = 1.0f;
-	F(OFS_PARM4) = G->TRUE_;
-	QCPP_CALL(546088, 5, qct::sound);
+	qc::sound (G->self.ofs (), G->TRUE_, QSTR(55596, "shambler/sattck1.wav"), 1.0f, G->TRUE_);
 }
 
 // ad/ad_mon_shambler.qc:361
@@ -1366,10 +1287,7 @@ void ad_sham_magic2 ()
 	// void() ad_sham_magic2 =[ $magic2, ad_sham_magic3 ] {
 	QCPP_STATE(66.0f, G->ad_sham_magic3);
 	// ad_sham_casting('0 43 61','16 -4 75',0);};
-	QSETV(OFS_PARM0, glm::vec3(0.0f, 43.0f, 61.0f));
-	QSETV(OFS_PARM1, glm::vec3(16.0f, -4.0f, 75.0f));
-	F(OFS_PARM2) = 0.0f;
-	QCPP_CALL(546094, 3, qct::ad_sham_casting);
+	qc::ad_sham_casting (glm::vec3(0.0f, 43.0f, 61.0f), glm::vec3(16.0f, -4.0f, 75.0f), 0.0f);
 }
 
 // ad/ad_mon_shambler.qc:363
@@ -1379,12 +1297,9 @@ void ad_sham_magic3 ()
 	const FnFrame frame (fnum::ad_sham_magic3);
 	// void() ad_sham_magic3 =[ $magic3, ad_sham_magic3b ] {ad_ai_face();
 	QCPP_STATE(67.0f, G->ad_sham_magic3b);
-	QCPP_CALL(546097, 0, qct::ad_ai_face);
+	qc::ad_ai_face ();
 	// ad_sham_casting('-16 42 69','7 0 80',1);};
-	QSETV(OFS_PARM0, glm::vec3(-16.0f, 42.0f, 69.0f));
-	QSETV(OFS_PARM1, glm::vec3(7.0f, 0.0f, 80.0f));
-	F(OFS_PARM2) = 1.0f;
-	QCPP_CALL(546101, 3, qct::ad_sham_casting);
+	qc::ad_sham_casting (glm::vec3(-16.0f, 42.0f, 69.0f), glm::vec3(7.0f, 0.0f, 80.0f), 1.0f);
 }
 
 // ad/ad_mon_shambler.qc:365
@@ -1394,12 +1309,9 @@ void ad_sham_magic3b ()
 	const FnFrame frame (fnum::ad_sham_magic3b);
 	// void() ad_sham_magic3b =[ $magic3, ad_sham_magic4 ] {ad_ai_face();
 	QCPP_STATE(67.0f, G->ad_sham_magic4);
-	QCPP_CALL(546104, 0, qct::ad_ai_face);
+	qc::ad_ai_face ();
 	// ad_sham_casting('-14 38 68','8 6 78',2);};
-	QSETV(OFS_PARM0, glm::vec3(-14.0f, 38.0f, 68.0f));
-	QSETV(OFS_PARM1, glm::vec3(8.0f, 6.0f, 78.0f));
-	F(OFS_PARM2) = 2.0f;
-	QCPP_CALL(546108, 3, qct::ad_sham_casting);
+	qc::ad_sham_casting (glm::vec3(-14.0f, 38.0f, 68.0f), glm::vec3(8.0f, 6.0f, 78.0f), 2.0f);
 }
 
 // ad/ad_mon_shambler.qc:367
@@ -1409,13 +1321,9 @@ void ad_sham_magic4 ()
 	const FnFrame frame (fnum::ad_sham_magic4);
 	// void() ad_sham_magic4 =[ $magic4, ad_sham_magic5 ] {ad_monster_footstep(ad_FALSE);
 	QCPP_STATE(68.0f, G->ad_sham_magic5);
-	F(OFS_PARM0) = G->cVR_OffHand;
-	QCPP_CALL(546112, 1, qct::ad_monster_footstep);
+	qc::ad_monster_footstep (G->cVR_OffHand);
 	// ad_sham_casting('-22 35 75','6 3 80',3);};
-	QSETV(OFS_PARM0, glm::vec3(-22.0f, 35.0f, 75.0f));
-	QSETV(OFS_PARM1, glm::vec3(6.0f, 3.0f, 80.0f));
-	F(OFS_PARM2) = 3.0f;
-	QCPP_CALL(546116, 3, qct::ad_sham_casting);
+	qc::ad_sham_casting (glm::vec3(-22.0f, 35.0f, 75.0f), glm::vec3(6.0f, 3.0f, 80.0f), 3.0f);
 }
 
 // ad/ad_mon_shambler.qc:369
@@ -1426,10 +1334,7 @@ void ad_sham_magic5 ()
 	// void() ad_sham_magic5 =[ $magic5, ad_sham_magic6 ] {
 	QCPP_STATE(69.0f, G->ad_sham_magic6);
 	// ad_sham_casting('-3 26 88','19 -9 81',4);};
-	QSETV(OFS_PARM0, glm::vec3(-3.0f, 26.0f, 88.0f));
-	QSETV(OFS_PARM1, glm::vec3(19.0f, -9.0f, 81.0f));
-	F(OFS_PARM2) = 4.0f;
-	QCPP_CALL(546122, 3, qct::ad_sham_casting);
+	qc::ad_sham_casting (glm::vec3(-3.0f, 26.0f, 88.0f), glm::vec3(19.0f, -9.0f, 81.0f), 4.0f);
 }
 
 // ad/ad_mon_shambler.qc:371
@@ -1439,14 +1344,9 @@ void ad_sham_magic6 ()
 	const FnFrame frame (fnum::ad_sham_magic6);
 	// void() ad_sham_magic6 =[ $magic6, ad_sham_magic9 ] {ad_sham_lightning();
 	QCPP_STATE(70.0f, G->ad_sham_magic9);
-	QCPP_CALL(546125, 0, qct::ad_sham_lightning);
+	qc::ad_sham_lightning ();
 	// sound (self, ad_CHAN_WEAPON, "shambler/sboom.wav", 1, ad_ATTN_NORM);};
-	I(OFS_PARM0) = G->self.ofs ();
-	F(OFS_PARM1) = G->TRUE_;
-	I(OFS_PARM2) = QSTR(55597, "shambler/sboom.wav");
-	F(OFS_PARM3) = 1.0f;
-	F(OFS_PARM4) = G->TRUE_;
-	QCPP_CALL(546131, 5, qct::sound);
+	qc::sound (G->self.ofs (), G->TRUE_, QSTR(55597, "shambler/sboom.wav"), 1.0f, G->TRUE_);
 }
 
 // ad/ad_mon_shambler.qc:373
@@ -1456,7 +1356,7 @@ void ad_sham_magic9 ()
 	const FnFrame frame (fnum::ad_sham_magic9);
 	// void() ad_sham_magic9 =[ $magic9, ad_sham_magic10 ] {ad_sham_lightning();};
 	QCPP_STATE(73.0f, G->ad_sham_magic10);
-	QCPP_CALL(546134, 0, qct::ad_sham_lightning);
+	qc::ad_sham_lightning ();
 }
 
 // ad/ad_mon_shambler.qc:374
@@ -1466,9 +1366,8 @@ void ad_sham_magic10 ()
 	const FnFrame frame (fnum::ad_sham_magic10);
 	// void() ad_sham_magic10=[ $magic10,ad_sham_magic11 ] {ad_sham_lightning();ad_monster_footstep(ad_FALSE);};
 	QCPP_STATE(74.0f, G->ad_sham_magic11);
-	QCPP_CALL(546137, 0, qct::ad_sham_lightning);
-	F(OFS_PARM0) = G->cVR_OffHand;
-	QCPP_CALL(546139, 1, qct::ad_monster_footstep);
+	qc::ad_sham_lightning ();
+	qc::ad_monster_footstep (G->cVR_OffHand);
 }
 
 // ad/ad_mon_shambler.qc:375
@@ -1600,7 +1499,7 @@ void ad_sham_death2 ()
 	const FnFrame frame (fnum::ad_sham_death2);
 	// void() ad_sham_death2  =[ $death2,  ad_sham_death3  ] {ad_monster_check_gib();};
 	QCPP_STATE(84.0f, G->ad_sham_death3);
-	QCPP_CALL(546191, 0, qct::ad_monster_check_gib);
+	qc::ad_monster_check_gib ();
 }
 
 // ad/ad_mon_shambler.qc:412
@@ -1676,7 +1575,7 @@ void ad_sham_death10 ()
 	const FnFrame frame (fnum::ad_sham_death10);
 	// void() ad_sham_death10 =[ $death10, ad_sham_death11 ] {ad_monster_death_postcheck();};
 	QCPP_STATE(92.0f, G->ad_sham_death11);
-	QCPP_CALL(546211, 0, qct::ad_monster_death_postcheck);
+	qc::ad_monster_death_postcheck ();
 }
 
 // ad/ad_mon_shambler.qc:421
@@ -1686,7 +1585,7 @@ void ad_sham_death11 ()
 	const FnFrame frame (fnum::ad_sham_death11);
 	// void() ad_sham_death11 =[ $death11, ad_sham_death11 ] {ad_monster_deadbody_check();};
 	QCPP_STATE(93.0f, G->ad_sham_death11);
-	QCPP_CALL(546214, 0, qct::ad_monster_deadbody_check);
+	qc::ad_monster_deadbody_check ();
 }
 
 // ad/ad_mon_shambler.qc:425
@@ -1719,12 +1618,7 @@ void ad_sham_wakeup1 ()
 	// void() ad_sham_wakeup1 =[ $smash7,  ad_sham_wakeup2 ] {
 	QCPP_STATE(41.0f, G->ad_sham_wakeup2);
 	// sound (self, ad_CHAN_VOICE, "shambler/melee1.wav", 1, ad_ATTN_NORM);};
-	I(OFS_PARM0) = G->self.ofs ();
-	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
-	I(OFS_PARM2) = QSTR(55601, "shambler/melee1.wav");
-	F(OFS_PARM3) = 1.0f;
-	F(OFS_PARM4) = G->TRUE_;
-	QCPP_CALL(546235, 5, qct::sound);
+	qc::sound (G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55601, "shambler/melee1.wav"), 1.0f, G->TRUE_);
 }
 
 // ad/ad_mon_shambler.qc:463

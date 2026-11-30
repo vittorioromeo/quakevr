@@ -457,7 +457,7 @@ void ad_eel_die2 ()
 	const FnFrame frame (fnum::ad_eel_die2);
 	// void() ad_eel_die2 = [ $edeath2, ad_eel_die3 ] {ad_monster_check_gib();};
 	QCPP_STATE(7.0f, G->ad_eel_die3);
-	QCPP_CALL(564813, 0, qct::ad_monster_check_gib);
+	qc::ad_monster_check_gib ();
 }
 
 // ad/ad_mon_eel.qc:114
@@ -579,7 +579,7 @@ void ad_eel_die14 ()
 	const FnFrame frame (fnum::ad_eel_die14);
 	// void() ad_eel_die14 = [ $edeath14, ad_eel_die15 ] {ad_monster_death_postcheck();};
 	QCPP_STATE(19.0f, G->ad_eel_die15);
-	QCPP_CALL(564854, 0, qct::ad_monster_death_postcheck);
+	qc::ad_monster_death_postcheck ();
 }
 
 // ad/ad_mon_eel.qc:131
@@ -589,7 +589,7 @@ void ad_eel_die15 ()
 	const FnFrame frame (fnum::ad_eel_die15);
 	// void() ad_eel_die15 = [ $edeath15, ad_eel_die15 ] {ad_monster_deadbody_check();};
 	QCPP_STATE(20.0f, G->ad_eel_die15);
-	QCPP_CALL(564857, 0, qct::ad_monster_deadbody_check);
+	qc::ad_monster_deadbody_check ();
 }
 
 // ad/ad_mon_eel.qc:135
@@ -605,8 +605,7 @@ void ad_eel_die ()
 	if (!QI(E(G->self)->ad_gibbed))
 	{
 		// if (pointcontents(self.origin) == ad_CONTENT_WATER) self.gravity = 0.25;
-		bi::pointcontents (E(G->self)->origin);
-		if (F(OFS_RETURN) == G->CONTENT_WATER_)
+		if (bi::pointcontents (E(G->self)->origin) == G->CONTENT_WATER_)
 		{
 			game::self ().set (&qfields::gravity, 0.25f);
 		}

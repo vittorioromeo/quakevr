@@ -143,8 +143,7 @@ void ad_trigger_bmodel_inview ()
 	if (!E(G->self)->ad_attachment)
 	{
 		// self.ad_attachment = spawn();
-		bi::spawn ();
-		game::self ().set (&qfields::ad_attachment, Ent (I(OFS_RETURN)));
+		game::self ().set (&qfields::ad_attachment, bi::spawn ());
 		// self.ad_attachment.owner = self;
 		Ent (E(G->self)->ad_attachment).set (&qfields::owner, G->self);
 		// self.oldorigin = ad_bmodel_origin(self);
@@ -847,9 +846,9 @@ void ad_multi_trigger ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_multi_trigger);
 	// ad_trigger_bmodel_default();
-	QCPP_CALL(510341, 0, qct::ad_trigger_bmodel_default);
+	qc::ad_trigger_bmodel_default ();
 	// ad_trigger_bmodel_fire();
-	QCPP_CALL(510342, 0, qct::ad_trigger_bmodel_fire);
+	qc::ad_trigger_bmodel_fire ();
 	// };
 }
 
@@ -859,9 +858,9 @@ void ad_multi_killed ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_multi_killed);
 	// ad_trigger_bmodel_default();
-	QCPP_CALL(510344, 0, qct::ad_trigger_bmodel_default);
+	qc::ad_trigger_bmodel_default ();
 	// ad_trigger_bmodel_killed();
-	QCPP_CALL(510345, 0, qct::ad_trigger_bmodel_killed);
+	qc::ad_trigger_bmodel_killed ();
 	// };
 }
 
@@ -871,9 +870,9 @@ void ad_multi_use ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_multi_use);
 	// ad_trigger_bmodel_default();
-	QCPP_CALL(510347, 0, qct::ad_trigger_bmodel_default);
+	qc::ad_trigger_bmodel_default ();
 	// ad_trigger_bmodel_use();
-	QCPP_CALL(510348, 0, qct::ad_trigger_bmodel_use);
+	qc::ad_trigger_bmodel_use ();
 	// };
 }
 
@@ -883,9 +882,9 @@ void ad_multi_touch ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_multi_touch);
 	// ad_trigger_bmodel_default();
-	QCPP_CALL(510350, 0, qct::ad_trigger_bmodel_default);
+	qc::ad_trigger_bmodel_default ();
 	// ad_trigger_bmodel_touch();
-	QCPP_CALL(510351, 0, qct::ad_trigger_bmodel_touch);
+	qc::ad_trigger_bmodel_touch ();
 	// };
 }
 

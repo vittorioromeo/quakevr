@@ -2214,8 +2214,7 @@ void ad_misc_particle_switch_on ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_particle_switch_on);
 	// void() ad_misc_particle_switch_on = { ad_misc_particle_on(self); };
-	I(OFS_PARM0) = G->self.ofs ();
-	QCPP_CALL(464154, 1, qct::ad_misc_particle_on);
+	qc::ad_misc_particle_on (G->self.ofs ());
 }
 
 // ad/ad_part_emitter.qc:1121
@@ -2224,8 +2223,7 @@ void ad_misc_particle_switch_off ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_particle_switch_off);
 	// void() ad_misc_particle_switch_off = { ad_misc_particle_off(self); };
-	I(OFS_PARM0) = G->self.ofs ();
-	QCPP_CALL(464157, 1, qct::ad_misc_particle_off);
+	qc::ad_misc_particle_off (G->self.ofs ());
 }
 
 // ad/ad_part_emitter.qc:1122
@@ -2290,8 +2288,7 @@ void ad_misc_particle_delay ()
 	// if (self.target != "") self.ad_pemit_target = find(world, targetname, self.target);
 	if (QI(QCPP_SNE(self->target, QSTR(53425, ""))))
 	{
-		bi::find (G->world, fld::targetname, self->target);
-		self.set (&qfields::ad_pemit_target, Ent (I(OFS_RETURN)));
+		self.set (&qfields::ad_pemit_target, bi::find (G->world, fld::targetname, self->target));
 	}
 	// if (!self.ad_pemit_target) self.target = "";
 	if (!self->ad_pemit_target)
@@ -3476,8 +3473,7 @@ void ad_misc_particle_trail_on ()
 			return;
 		}
 		// self.ad_movetarget = find(world, targetname, self.target);
-		bi::find (G->world, fld::targetname, self->target);
-		self.set (&qfields::ad_movetarget, Ent (I(OFS_RETURN)));
+		self.set (&qfields::ad_movetarget, bi::find (G->world, fld::targetname, self->target));
 		// if (self.ad_movetarget) self.ad_part_qctarget = self.ad_movetarget;
 		if (self->ad_movetarget)
 		{

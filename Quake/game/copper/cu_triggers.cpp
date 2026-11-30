@@ -1049,8 +1049,7 @@ void cu_target_setskill_use ()
 	const FnFrame frame (fnum::cu_target_setskill_use);
 	const Ent self = game::self ();
 	// cu_skill_set(self.message);
-	F(OFS_PARM0) = self->message.bits ();
-	QCPP_CALL(802827, 1, qct::cu_skill_set);
+	qc::cu_skill_set (QI (self->message.bits ()));
 	// }
 }
 

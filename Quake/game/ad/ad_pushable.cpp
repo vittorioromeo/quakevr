@@ -374,8 +374,7 @@ void ad_func_pushable_death ()
 	if (QI(QCPP_SNE(E(G->self)->ad_target2, QSTR(53425, ""))))
 	{
 		// self.enemy = find (world, targetname, self.ad_target2);
-		bi::find (G->world, fld::targetname, E(G->self)->ad_target2);
-		game::self ().set (&qfields::enemy, Ent (I(OFS_RETURN)));
+		game::self ().set (&qfields::enemy, bi::find (G->world, fld::targetname, E(G->self)->ad_target2));
 		// if (self.enemy.ad_classtype == ad_CT_FUNCBREAKSPN) {
 		if (E(E(G->self)->enemy)->ad_classtype == G->ad_CT_FUNCBREAKSPN)
 		{
@@ -514,8 +513,7 @@ void ad_func_pushable_controller_setup ()
 	// if (!self.ad_attachment) self.ad_attachment = spawn();
 	if (!self->ad_attachment)
 	{
-		bi::spawn ();
-		self.set (&qfields::ad_attachment, Ent (I(OFS_RETURN)));
+		self.set (&qfields::ad_attachment, bi::spawn ());
 	}
 	// self.ad_attachment.owner = self;
 	Ent (self->ad_attachment).set (&qfields::owner, G->self);

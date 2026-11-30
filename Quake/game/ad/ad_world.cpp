@@ -856,8 +856,7 @@ void ad_worldspawn ()
 		G->ad_map_gravity = 100.0f;
 	}
 	// cvar_set ("sv_gravity", ftos(ad_map_gravity));
-	bi::ftos (G->ad_map_gravity);
-	bi::cvar_set (QSTRS(51111, "sv_gravity"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51111, "sv_gravity"), Str (QI (bi::ftos (G->ad_map_gravity).bits ())));
 	// ad_player_fallspeed_reset();
 	qc::ad_player_fallspeed_reset();
 	// ad_player_fallspeed_setup();

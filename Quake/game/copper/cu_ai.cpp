@@ -1425,8 +1425,7 @@ void cu_path_corner ()
 	if (QCPP_SEQ(self->targetname, G->cu_string_null))
 	{
 		// cu_dprint3("path_corner with no targetname at ", vtos(self.origin), "\n");
-		bi::vtos (self->origin);
-		qc::cu_dprint3(QSTR(75687, "path_corner with no targetname at "), QI(F(OFS_RETURN)), QSTR(53510, "\n"));
+		qc::cu_dprint3(QSTR(75687, "path_corner with no targetname at "), QI(bi::vtos (self->origin).bits ()), QSTR(53510, "\n"));
 		// remove(self);
 		bi::remove (G->self);
 		// return;
@@ -1836,8 +1835,7 @@ void cu_ai_floatmove_finish (float cu_dist)
 	// cu_move = self.origin - self.oldorigin;
 	cu_move = self->origin - self->oldorigin;
 	// if (pointcontents(self.origin) == cu_CONTENT_SOLID)
-	bi::pointcontents (self->origin);
-	if (F(OFS_RETURN) == G->CONTENT_SOLID_)
+	if (bi::pointcontents (self->origin) == G->CONTENT_SOLID_)
 	{
 		// setorigin(self, self.oldorigin);
 		bi::setorigin (G->self, self->oldorigin);

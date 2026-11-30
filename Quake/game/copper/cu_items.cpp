@@ -178,7 +178,7 @@ void cu_SUB_regen ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_SUB_regen);
 	// void() cu_SUB_regen = {cu_ItemSpawn();}
-	QCPP_CALL(788270, 0, qct::cu_ItemSpawn);
+	qc::cu_ItemSpawn ();
 }
 
 // copper/cu_items.qc:124
@@ -385,8 +385,7 @@ void cu_ItemDrop ()
 	if (!t0)
 	{
 		// cu_dprint4(self.classname," fell out of level at ",vtos(self.origin),"\n");
-		bi::vtos (self->origin);
-		qc::cu_dprint4(QI(self->classname.bits ()), QSTR(75720, " fell out of level at "), QI(F(OFS_RETURN)), QSTR(53510, "\n"));
+		qc::cu_dprint4(QI(self->classname.bits ()), QSTR(75720, " fell out of level at "), QI(bi::vtos (self->origin).bits ()), QSTR(53510, "\n"));
 		// if (self.classname == "item_sigil" || self.classname == "item_key1" || self.classname == "item_key2")
 		t0 = QI(QCPP_SEQ(self->classname, QSTR(53882, "item_sigil")));
 		if (!t0)
@@ -550,17 +549,13 @@ void cu_target_drop_use ()
 	const FnFrame frame (fnum::cu_target_drop_use);
 	const Ent self = game::self ();
 	// cu_target_drop_do(self.target);
-	F(OFS_PARM0) = self->target.bits ();
-	QCPP_CALL(788535, 1, qct::cu_target_drop_do);
+	qc::cu_target_drop_do (QI (self->target.bits ()));
 	// cu_target_drop_do(self.cu_target2);
-	F(OFS_PARM0) = self->cu_target2.bits ();
-	QCPP_CALL(788537, 1, qct::cu_target_drop_do);
+	qc::cu_target_drop_do (QI (self->cu_target2.bits ()));
 	// cu_target_drop_do(self.cu_target3);
-	F(OFS_PARM0) = self->cu_target3.bits ();
-	QCPP_CALL(788539, 1, qct::cu_target_drop_do);
+	qc::cu_target_drop_do (QI (self->cu_target3.bits ()));
 	// cu_target_drop_do(self.cu_target4);
-	F(OFS_PARM0) = self->cu_target4.bits ();
-	QCPP_CALL(788541, 1, qct::cu_target_drop_do);
+	qc::cu_target_drop_do (QI (self->cu_target4.bits ()));
 	// }
 }
 

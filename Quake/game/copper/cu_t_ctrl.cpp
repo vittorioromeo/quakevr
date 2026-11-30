@@ -285,8 +285,7 @@ void cu_trigger_relay ()
 	if (QCPP_SEQ(self->targetname, G->cu_string_null))
 	{
 		// cu_dprint3("\bwarning:\b  trigger_relay at ", vtos(self.origin), "not targeted by anything\n");
-		bi::vtos (self->origin);
-		qc::cu_dprint3(QSTR(75957, "........  trigger_relay at "), QI(F(OFS_RETURN)), QSTR(75958, "not targeted by anything\n"));
+		qc::cu_dprint3(QSTR(75957, "........  trigger_relay at "), QI(bi::vtos (self->origin).bits ()), QSTR(75958, "not targeted by anything\n"));
 	}
 	// self.use = cu_trigger_relay_use;
 	self.set (&qfields::use, G->cu_trigger_relay_use);
@@ -305,10 +304,8 @@ float cu_target_state_compare (int cu_inc)
 	// cu_dprint5("tstate '", self.targetname, "' comparing to '", self.cu_include,"': ");
 	qc::cu_dprint5(QSTR(75959, "tstate '"), QI(self->targetname.bits ()), QSTR(75960, "' comparing to '"), QI(self->wad.bits ()), QSTR(75961, "': "));
 	// cu_dprint4(ftos(self.state), " vs ", ftos(cu_inc.state), "\n");
-	bi::ftos (self->state);
-	t0 = F(OFS_RETURN);
-	bi::ftos (E(cu_inc)->state);
-	qc::cu_dprint4(QI(t0), QSTR(75962, " vs "), QI(F(OFS_RETURN)), QSTR(53510, "\n"));
+	t0 = bi::ftos (self->state).bits ();
+	qc::cu_dprint4(QI(t0), QSTR(75962, " vs "), QI(bi::ftos (E(cu_inc)->state).bits ()), QSTR(53510, "\n"));
 	// float cu_out = cu_FALSE;
 	cu_out = 0.0f;
 	// if (self.style & 1)
@@ -982,8 +979,7 @@ void cu_trigger_timer ()
 		// self.nextthink = time + self.wait;
 		self.set (&qfields::nextthink, G->time + self->wait);
 		// self.owner = nextent(world); // use first player as activator since we're never triggered by an activator
-		bi::nextent (G->world);
-		self.set (&qfields::owner, Ent (I(OFS_RETURN)));
+		self.set (&qfields::owner, bi::nextent (G->world));
 	}
 	// if (!self.count)
 	if (!QI(self->count))
@@ -1066,7 +1062,7 @@ void cu_target_playercount_go_delay ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_playercount_go_delay);
 	// cu_target_playercount_go();
-	QCPP_CALL(805645, 0, qct::cu_target_playercount_go);
+	qc::cu_target_playercount_go ();
 	// remove(self);
 	I(OFS_PARM0) = G->self.ofs ();
 	QCPP_BUILTIN(805647, 1, 14); // remove

@@ -498,8 +498,7 @@ void ad_misc_targetdummy ()
 	// setsize (self, self.ad_bbmins, self.ad_bbmaxs); // Update bbox
 	bi::setsize (G->self, self->ad_bbmins, self->ad_bbmaxs);
 	// self.ad_attachment = spawn();
-	bi::spawn ();
-	self.set (&qfields::ad_attachment, Ent (I(OFS_RETURN)));
+	self.set (&qfields::ad_attachment, bi::spawn ());
 	// self.ad_attachment.solid = ad_SOLID_NOT;
 	Ent (self->ad_attachment).set (&qfields::solid, 0.0f);
 	// self.ad_attachment.movetype = ad_MOVETYPE_NONE;
@@ -518,8 +517,7 @@ void ad_misc_targetdummy ()
 		// precache_model(self.noise);
 		bi::precache_model (self->noise);
 		// self.ad_attachment2 = spawn();
-		bi::spawn ();
-		self.set (&qfields::ad_attachment2, Ent (I(OFS_RETURN)));
+		self.set (&qfields::ad_attachment2, bi::spawn ());
 		// self.ad_attachment2.solid = ad_SOLID_NOT;
 		Ent (self->ad_attachment2).set (&qfields::solid, 0.0f);
 		// self.ad_attachment2.movetype = ad_MOVETYPE_NONE;

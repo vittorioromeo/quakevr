@@ -1804,8 +1804,7 @@ void dw_d1_strafe (float dist, float toLeft)
 	float ofs, ternary;
 	int t0;
 	// self.ideal_yaw = vectoyaw(self.enemy.origin - self.origin);
-	bi::vectoyaw (E(self->enemy)->origin - self->origin);
-	self.set (&qfields::ideal_yaw, F(OFS_RETURN));
+	self.set (&qfields::ideal_yaw, bi::vectoyaw (E(self->enemy)->origin - self->origin));
 	// ChangeYaw();
 	bi::ChangeYaw ();
 	// float ofs = toLeft ? 90 : -90;
@@ -2119,8 +2118,7 @@ void dw_d1_wake ()
 		// setorigin(self, dest.origin);
 		bi::setorigin (G->self, E(dest)->origin);
 		// self.ideal_yaw = vectoyaw(dest.origin - self.origin);
-		bi::vectoyaw (E(dest)->origin - E(G->self)->origin);
-		game::self ().set (&qfields::ideal_yaw, F(OFS_RETURN));
+		game::self ().set (&qfields::ideal_yaw, bi::vectoyaw (E(dest)->origin - E(G->self)->origin));
 	}
 	// self.dw_mon = DW_MON_D1BOSS;
 	game::self ().set (&qfields::dw_mon, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
@@ -2277,13 +2275,7 @@ void dw_d1_walk ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_d1_walk);
 	// void() dw_d1_walk = { DW_Seq(0, 22, DW_AI_WALK, 16, __NULL__, __NULL__); };
-	F(OFS_PARM0) = 0.0f;
-	F(OFS_PARM1) = 22.0f;
-	F(OFS_PARM2) = G->VR_ATT_DAGGER_;
-	F(OFS_PARM3) = 16.0f;
-	F(OFS_PARM4) = 0.0f;
-	F(OFS_PARM5) = 0.0f;
-	QCPP_CALL(831101, 6, qct::DW_Seq);
+	qc::DW_Seq (0.0f, 22.0f, G->VR_ATT_DAGGER_, 16.0f, QI (0.0f), QI (0.0f));
 }
 
 /*dw:QUAKED monster_d1boss (1 0 0) (-32 -32 -96) (32 32 96)
@@ -2856,8 +2848,7 @@ void dw_d2_think ()
 		}
 		if (t1 || QF(t2))
 		{
-			bi::checkclient ();
-			self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
+			self.set (&qfields::enemy, bi::checkclient ());
 		}
 		// vector look = vectoangles(self.enemy.origin - self.origin);
 		look = bi::vectoangles (E(self->enemy)->origin - self->origin);
@@ -2993,8 +2984,7 @@ void dw_d2_wake ()
 	// self.attack_finished = time + 3;
 	self.set (&qfields::attack_finished, G->time + 3.0f);
 	// self.enemy = checkclient();
-	bi::checkclient ();
-	self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
+	self.set (&qfields::enemy, bi::checkclient ());
 	// dw_d2_fly();
 	qc::dw_d2_fly();
 	// self.think = dw_d2_think;
@@ -3428,8 +3418,7 @@ void dw_hb_touch ()
 	int ternary = I(77500); // (read before written on a path: the VM's slot)
 	int ternary_77501;
 	// if(pointcontents(self.origin) == CONTENT_SKY)
-	bi::pointcontents (E(G->self)->origin);
-	if (F(OFS_RETURN) == G->CONTENT_SKY_)
+	if (bi::pointcontents (E(G->self)->origin) == G->CONTENT_SKY_)
 	{
 		// remove(self);
 		bi::remove (G->self);
@@ -3526,8 +3515,7 @@ int DW_HellShot (glm::vec3 org, glm::vec3 dir, float spd, float hurt, float life
 	// b.dw_vel = b.velocity;
 	Ent (b).set (&qfields::dw_vel, E(b)->velocity);
 	// b.angles = vectoangles(b.velocity);
-	bi::vectoangles (E(b)->velocity);
-	Ent (b).set (&qfields::angles, QV(OFS_RETURN));
+	Ent (b).set (&qfields::angles, bi::vectoangles (E(b)->velocity));
 	// b.dmg = hurt;
 	Ent (b).set (&qfields::dmg, hurt);
 	// b.touch = dw_hb_touch;
@@ -3707,8 +3695,7 @@ void dw_hell_wheelshot ()
 	// self.velocity = (want - self.origin) * 10;
 	self.set (&qfields::velocity, (want - self->origin) * 10.0f);
 	// self.angles = vectoangles(self.velocity);
-	bi::vectoangles (self->velocity);
-	self.set (&qfields::angles, QV(OFS_RETURN));
+	self.set (&qfields::angles, bi::vectoangles (self->velocity));
 	// self.think = dw_hell_wheelshot;
 	self.set (&qfields::think, G->dw_hell_wheelshot);
 	// self.nextthink = time + 0.1;

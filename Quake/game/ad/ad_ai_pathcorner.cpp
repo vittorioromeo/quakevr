@@ -948,8 +948,7 @@ void ad_path_corner ()
 	// self.oldorigin = self.origin;
 	self.set (&qfields::oldorigin, self->origin);
 	// if (pointcontents(self.oldorigin) == ad_CONTENT_SOLID) {
-	bi::pointcontents (self->oldorigin);
-	if (F(OFS_RETURN) == G->CONTENT_SOLID_)
+	if (bi::pointcontents (self->oldorigin) == G->CONTENT_SOLID_)
 	{
 		// self.lip = 8;
 		self.set (&qfields::lip, 8.0f);

@@ -126,10 +126,7 @@ void cu_W_Precache ()
 	I(OFS_PARM0) = QSTR(55623, "zombie/z_hit.wav");
 	QCPP_BUILTIN(792239, 1, 18); // precache_sound
 	// precache_model (VR_ModelOr("progs/v_axe2.mdl", "progs/v_axe.mdl"));
-	I(OFS_PARM0) = QSTR(75795, "progs/v_axe2.mdl");
-	I(OFS_PARM1) = QSTR(54087, "progs/v_axe.mdl");
-	QCPP_CALL(792242, 2, qct::VR_ModelOr);
-	F(OFS_PARM0) = F(OFS_RETURN);
+	F(OFS_PARM0) = QF (qc::VR_ModelOr (QSTR(75795, "progs/v_axe2.mdl"), QSTR(54087, "progs/v_axe.mdl")));
 	QCPP_BUILTIN(792244, 1, 19); // precache_model
 	// precache_model ("progs/v_shot.mdl");
 	I(OFS_PARM0) = QSTR(54094, "progs/v_shot.mdl");
@@ -441,9 +438,7 @@ void cu_W_SelectBestWeapon ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_W_SelectBestWeapon);
 	// cu_W_Select(cu_W_BestWeapon());
-	QCPP_CALL(792453, 0, qct::cu_W_BestWeapon);
-	F(OFS_PARM0) = F(OFS_RETURN);
-	QCPP_CALL(792455, 1, qct::cu_W_Select);
+	qc::cu_W_Select (qc::cu_W_BestWeapon ());
 	// }
 }
 

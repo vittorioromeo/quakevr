@@ -73,8 +73,7 @@ void ad_sweeper_create_attachment ()
 	if (!self->ad_attachment)
 	{
 		// self.ad_attachment = spawn();
-		bi::spawn ();
-		self.set (&qfields::ad_attachment, Ent (I(OFS_RETURN)));
+		self.set (&qfields::ad_attachment, bi::spawn ());
 		// self.ad_attachment.owner = self;
 		Ent (self->ad_attachment).set (&qfields::owner, G->self);
 		// self.ad_attachment.ad_classtype = ad_CT_ATTACHMENT;
@@ -1025,8 +1024,7 @@ void ad_sweeper_pain (int, int ad_attacker, float ad_damage)
 	// self.pos2 = self.origin - ad_attacker.origin;
 	self.set (&qfields::pos2, self->origin - E(ad_attacker)->origin);
 	// self.pos1 = vectoangles(self.pos2);
-	bi::vectoangles (self->pos2);
-	self.set (&qfields::pos1, QV(OFS_RETURN));
+	self.set (&qfields::pos1, bi::vectoangles (self->pos2));
 	// self.pos1_y = 0;
 	QSETF(G->self, fld::pos1_y, 594872, 0.0f);
 	// self.state = ad_SW_PAIN;

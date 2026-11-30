@@ -240,7 +240,7 @@ void cu_DelayThink ()
 	// cu_activator = self.enemy;
 	G->cu_activator = self->enemy;
 	// cu_SUB_PrintMessage();
-	QCPP_CALL(784281, 0, qct::cu_SUB_PrintMessage);
+	qc::cu_SUB_PrintMessage ();
 	// cu_SUB_UseTargetsGo();
 	QCPP_CALL(784282, 0, qct::cu_SUB_UseTargetsGo);
 	// remove(self);
@@ -274,7 +274,7 @@ void cu_DelayThinkRandom ()
 	// cu_activator = self.enemy;
 	G->cu_activator = self->enemy;
 	// cu_SUB_UseRandomTarget ();
-	QCPP_CALL(784292, 0, qct::cu_SUB_UseRandomTarget);
+	qc::cu_SUB_UseRandomTarget ();
 	// remove(self);
 	I(OFS_PARM0) = G->self.ofs ();
 	QCPP_BUILTIN(784294, 1, 14); // remove

@@ -452,8 +452,7 @@ void ad_emit_weather ()
 	// if (!self.enemy) self.enemy = find(world, classname, "player");
 	if (!self->enemy)
 	{
-		bi::find (G->world, fld::classname, QSTRS(53483, "player"));
-		self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
+		self.set (&qfields::enemy, bi::find (G->world, fld::classname, QSTRS(53483, "player")));
 	}
 	// if ( !(self.enemy.flags & ad_FL_CLIENT) ) {
 	if (!QI((float)((int)E(self->enemy)->flags & (int)G->FL_CLIENT_)))
@@ -602,8 +601,7 @@ void ad_emit_particle ()
 	// if (!self.enemy) self.enemy = find(world, classname, "player");
 	if (!self->enemy)
 	{
-		bi::find (G->world, fld::classname, QSTRS(53483, "player"));
-		self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
+		self.set (&qfields::enemy, bi::find (G->world, fld::classname, QSTRS(53483, "player")));
 	}
 	// if ( !(self.enemy.flags & ad_FL_CLIENT) ) {
 	if (!QI((float)((int)E(self->enemy)->flags & (int)G->FL_CLIENT_)))
@@ -1841,8 +1839,7 @@ void ad_particle_stream (glm::vec3 ad_e_org, glm::vec3 ad_e_dest, float ad_e_qty
 		// ad_e_vel = normalize(ad_e_dest - ad_e_org) * ad_e_speed;
 		ad_e_vel = qbi::normalize(ad_e_dest - ad_e_org) * ad_e_speed;
 		// pointparticles(particleeffectnum(ad_dpp_string), ad_e_org, ad_e_vel*64, ad_e_qty);
-		bi::particleeffectnum (Str (ad_dpp_string));
-		bi::pointparticles (F(OFS_RETURN), ad_e_org, ad_e_vel * 64.0f, ad_e_qty);
+		bi::pointparticles (bi::particleeffectnum (Str (ad_dpp_string)), ad_e_org, ad_e_vel * 64.0f, ad_e_qty);
 		// };
 		return;
 	}

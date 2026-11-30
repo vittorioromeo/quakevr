@@ -127,7 +127,7 @@ void cu_teleport_flasher ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_teleport_flasher);
 	// cu_teleport_flash();
-	QCPP_CALL(803440, 0, qct::cu_teleport_flash);
+	qc::cu_teleport_flash ();
 	// remove(self);
 	I(OFS_PARM0) = G->self.ofs ();
 	QCPP_BUILTIN(803442, 1, 14); // remove

@@ -492,9 +492,7 @@ void cu_item_armor1 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_item_armor1);
 	// void() cu_item_armor1 = { cu_StartArmor(0,100); }
-	F(OFS_PARM0) = 0.0f;
-	F(OFS_PARM1) = 100.0f;
-	QCPP_CALL(789749, 2, qct::cu_StartArmor);
+	qc::cu_StartArmor (0.0f, 100.0f);
 }
 
 /*cu:QUAKED item_armor2 (0 .5 .5) (-16 -16 0) (16 16 32) ? ? SUSPENDED
@@ -512,9 +510,7 @@ void cu_item_armor2 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_item_armor2);
 	// void() cu_item_armor2 = { cu_StartArmor(1,150); }
-	F(OFS_PARM0) = 1.0f;
-	F(OFS_PARM1) = 150.0f;
-	QCPP_CALL(789753, 2, qct::cu_StartArmor);
+	qc::cu_StartArmor (1.0f, 150.0f);
 }
 
 /*cu:QUAKED item_armorInv (0 .5 .5) (-16 -16 0) (16 16 32) ? ? SUSPENDED

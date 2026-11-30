@@ -1264,8 +1264,7 @@ void ad_trigger_teleport_setup ()
 	const FnFrame frame (fnum::ad_trigger_teleport_setup);
 	const Ent self = game::self ();
 	// self.goalentity = find (world, targetname, self.target);
-	bi::find (G->world, fld::targetname, self->target);
-	self.set (&qfields::goalentity, Ent (I(OFS_RETURN)));
+	self.set (&qfields::goalentity, bi::find (G->world, fld::targetname, self->target));
 	// if (!self.goalentity) {
 	if (!self->goalentity)
 	{
@@ -1419,8 +1418,7 @@ void ad_trigger_teleport ()
 	if (!QI((float)((int)E(G->self)->spawnflags & (int)G->VR_ATT_DAGGER_)))
 	{
 		// self.ad_attachment = spawn();
-		bi::spawn ();
-		game::self ().set (&qfields::ad_attachment, Ent (I(OFS_RETURN)));
+		game::self ().set (&qfields::ad_attachment, bi::spawn ());
 		// self.ad_attachment.owner = self;
 		Ent (E(G->self)->ad_attachment).set (&qfields::owner, G->self);
 		// self.ad_attachment.ad_estate = -1;
@@ -1625,7 +1623,7 @@ void ad_changelevel_touch ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_changelevel_touch);
 	// void() ad_changelevel_touch = { ad_trigger_changelevel_fire();};
-	QCPP_CALL(511826, 0, qct::ad_trigger_changelevel_fire);
+	qc::ad_trigger_changelevel_fire ();
 }
 
 // ad/ad_triggers.qc:1046
@@ -2926,8 +2924,7 @@ void ad_trigger_gravity_fire ()
 	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// self.height = cvar("sv_gravity");
-		bi::cvar (QSTRS(51111, "sv_gravity"));
-		self.set (&qfields::height, F(OFS_RETURN));
+		self.set (&qfields::height, bi::cvar (QSTRS(51111, "sv_gravity")));
 		// if (self.height != self.count) {
 		t1 = self->count;
 		if (self->height != t1)
@@ -2937,8 +2934,7 @@ void ad_trigger_gravity_fire ()
 			if (QI(t0))
 			{
 				// cvar_set("sv_gravity", ftos(self.count));
-				bi::ftos (self->count);
-				bi::cvar_set (QSTRS(51111, "sv_gravity"), Str (QI (F(OFS_RETURN))));
+				bi::cvar_set (QSTRS(51111, "sv_gravity"), Str (QI (bi::ftos (self->count).bits ())));
 				// if (other.flags & ad_FL_CLIENT)
 				if ((float)((int)E(G->other)->flags & (int)G->FL_CLIENT_) != 0.0f)
 				{
@@ -3298,15 +3294,13 @@ void ad_trigger_velocity_fire ()
 	if (F(OFS_RETURN) == G->cVR_OffHand)
 	{
 		// self.ad_pos4 = vectoangles(self.ad_bmodel_act.velocity);
-		bi::vectoangles (E(self->ad_bmodel_act)->velocity);
-		self.set (&qfields::ad_pos4, QV(OFS_RETURN));
+		self.set (&qfields::ad_pos4, bi::vectoangles (E(self->ad_bmodel_act)->velocity));
 		// makevectors (self.ad_pos4);
 		bi::makevectors (self->ad_pos4);
 		// self.ad_pos5 = v_forward;
 		self.set (&qfields::ad_pos5, G->v_forward);
 		// self.ad_pos6 = vectoangles(self.movedir);
-		bi::vectoangles (self->movedir);
-		self.set (&qfields::ad_pos6, QV(OFS_RETURN));
+		self.set (&qfields::ad_pos6, bi::vectoangles (self->movedir));
 		// makevectors (self.ad_pos6);
 		bi::makevectors (self->ad_pos6);
 		// if (self.ad_attack_timer < time) {
@@ -3745,8 +3739,7 @@ void ad_trigger_giveitem_fire ()
 		qc::ad_centerprint(G->ad_activator.ofs (), QI(E(G->self)->message.bits ()));
 	}
 	// self.enemy = find (world, targetname, self.target);
-	bi::find (G->world, fld::targetname, E(G->self)->target);
-	game::self ().set (&qfields::enemy, Ent (I(OFS_RETURN)));
+	game::self ().set (&qfields::enemy, bi::find (G->world, fld::targetname, E(G->self)->target));
 	// while(self.enemy) {
 	for (;;)
 	{
@@ -3789,8 +3782,7 @@ void ad_trigger_giveitem_fire ()
 				// self.enemy = find (self.enemy, targetname, self.target);
 			}
 		}
-		bi::find (E(G->self)->enemy, fld::targetname, E(G->self)->target);
-		game::self ().set (&qfields::enemy, Ent (I(OFS_RETURN)));
+		game::self ().set (&qfields::enemy, bi::find (E(G->self)->enemy, fld::targetname, E(G->self)->target));
 	}
 	// }
 	// if (self.ad_target2 != "")
@@ -4349,7 +4341,7 @@ void ad_trigger_nomonjump ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_nomonjump);
 	// void() ad_trigger_nomonjump = { ad_trigger_monsternojump(); };
-	QCPP_CALL(514324, 0, qct::ad_trigger_monsternojump);
+	qc::ad_trigger_monsternojump ();
 }
 
 // ad/ad_triggers.qc:2779
@@ -4374,8 +4366,7 @@ void ad_trigger_monsterdrop_use ()
 		return;
 	}
 	// self.ad_oldenemy = find(world, targetname, self.target);
-	bi::find (G->world, fld::targetname, self->target);
-	self.set (&qfields::ad_oldenemy, Ent (I(OFS_RETURN)));
+	self.set (&qfields::ad_oldenemy, bi::find (G->world, fld::targetname, self->target));
 	// while (self.ad_oldenemy) {
 	for (;;)
 	{
@@ -4398,8 +4389,7 @@ void ad_trigger_monsterdrop_use ()
 				// self.ad_oldenemy = find(self.ad_oldenemy, targetname, self.target);
 			}
 		}
-		bi::find (self->ad_oldenemy, fld::targetname, self->target);
-		self.set (&qfields::ad_oldenemy, Ent (I(OFS_RETURN)));
+		self.set (&qfields::ad_oldenemy, bi::find (self->ad_oldenemy, fld::targetname, self->target));
 	}
 	// }
 	// if (self.wait < 0) {
@@ -5557,8 +5547,7 @@ void ad_trigger_touchsound ()
 		// precache_sound(self.noise2);
 		bi::precache_sound (self->noise2);
 		// self.ad_sound_emitter = spawn();
-		bi::spawn ();
-		self.set (&qfields::ad_sound_emitter, Ent (I(OFS_RETURN)));
+		self.set (&qfields::ad_sound_emitter, bi::spawn ());
 		// self.ad_sound_emitter.owner = self;
 		Ent (self->ad_sound_emitter).set (&qfields::owner, G->self);
 		// self.ad_sound_emitter.origin = ad_bmodel_origin(self) + '0 0 32';

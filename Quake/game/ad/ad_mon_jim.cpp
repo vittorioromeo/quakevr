@@ -694,10 +694,8 @@ void ad_jim_fire5 ()
 	const FnFrame frame (fnum::ad_jim_fire5);
 	// void() ad_jim_fire5 =[ $idle1, ad_jim_fire6 ] {ad_jim_update(ad_JS_IDLE);ad_jim_vel(1.0);};
 	QCPP_STATE(0.0f, G->ad_jim_fire6);
-	F(OFS_PARM0) = G->cVR_OffHand;
-	QCPP_CALL(574752, 1, qct::ad_jim_update);
-	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(574754, 1, qct::ad_jim_vel);
+	qc::ad_jim_update (G->cVR_OffHand);
+	qc::ad_jim_vel (1.0f);
 }
 
 // ad/ad_mon_jim.qc:308
@@ -799,10 +797,8 @@ void ad_jim_fire10 ()
 	const FnFrame frame (fnum::ad_jim_fire10);
 	// void() ad_jim_fire10 =[ $idle1, ad_jim_fire11]{ad_jim_update(ad_JS_IDLE);ad_jim_vel(0.5);};
 	QCPP_STATE(0.0f, G->ad_jim_fire11);
-	F(OFS_PARM0) = G->cVR_OffHand;
-	QCPP_CALL(574812, 1, qct::ad_jim_update);
-	F(OFS_PARM0) = 0.5f;
-	QCPP_CALL(574814, 1, qct::ad_jim_vel);
+	qc::ad_jim_update (G->cVR_OffHand);
+	qc::ad_jim_vel (0.5f);
 }
 
 // ad/ad_mon_jim.qc:326
@@ -1310,7 +1306,7 @@ void ad_monster_bob ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_bob);
 	// void() ad_monster_bob = { ad_monster_jim(); }
-	QCPP_CALL(575341, 0, qct::ad_monster_jim);
+	qc::ad_monster_jim ();
 }
 } // namespace qc
 

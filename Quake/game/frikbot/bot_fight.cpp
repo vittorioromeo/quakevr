@@ -1725,8 +1725,7 @@ void bot_setvrfields ()
 		aimAt = qc::bot_aim_point(QI(self->enemy.bits ()));
 	}
 	// self.vr_botswing_ph = botflatpose(self, aimAt, self.vr_botswing, self.vr_botparry, self.vr_botwindup);
-	bi::botflatpose (G->self, aimAt, self->vr_botswing, self->vr_botparry, self->vr_botwindup);
-	self.set (&qfields::vr_botswing_ph, F(OFS_RETURN));
+	self.set (&qfields::vr_botswing_ph, bi::botflatpose (G->self, aimAt, self->vr_botswing, self->vr_botparry, self->vr_botwindup));
 	// float synth = 0;
 	synth = 0.0f;
 	// if(self.vr_botswing_ph == 1)
@@ -1756,8 +1755,7 @@ void bot_setvrfields ()
 	// self.handsynth = synth;
 	self.set (&qfields::handsynth, synth);
 	// self.muzzlepos = weapondrawnpose(self, cVR_MainHand, 53);
-	bi::weapondrawnpose (G->self, G->TRUE_, 53.0f);
-	self.set (&qfields::muzzlepos, QV(OFS_RETURN));
+	self.set (&qfields::muzzlepos, bi::weapondrawnpose (G->self, G->TRUE_, 53.0f));
 	// if(self.muzzlepos == '0 0 0')
 	if (qveq(self->muzzlepos, glm::vec3(0.0f, 0.0f, 0.0f)))
 	{
@@ -1767,8 +1765,7 @@ void bot_setvrfields ()
 		self.set (&qfields::muzzlepos, self->handpos + (G->v_forward * 24.0f));
 	}
 	// self.offmuzzlepos = weapondrawnpose(self, cVR_OffHand, 53);
-	bi::weapondrawnpose (G->self, G->cVR_OffHand, 53.0f);
-	self.set (&qfields::offmuzzlepos, QV(OFS_RETURN));
+	self.set (&qfields::offmuzzlepos, bi::weapondrawnpose (G->self, G->cVR_OffHand, 53.0f));
 	// if(self.offmuzzlepos == '0 0 0')
 	if (qveq(self->offmuzzlepos, glm::vec3(0.0f, 0.0f, 0.0f)))
 	{
@@ -1810,8 +1807,7 @@ void bot_setvrfields ()
 		// self.offhandpos = self.vr_botreach_at;
 		self.set (&qfields::offhandpos, self->vr_botreach_at);
 		// self.offhandrot = vectoangles(rd);
-		bi::vectoangles (rd);
-		self.set (&qfields::offhandrot, QV(OFS_RETURN));
+		self.set (&qfields::offhandrot, bi::vectoangles (rd));
 		// self.offmuzzlepos = self.offhandpos + normalize(rd) * 24;
 		v0 = self->offhandpos;
 		v1 = qbi::normalize(rd) * 24.0f;
@@ -1826,8 +1822,7 @@ void bot_setvrfields ()
 			// self.offhandpos = vr_botfist;
 			self.set (&qfields::offhandpos, G->vr_botfist);
 			// self.offhandrot = vectoangles(vr_botfistdir);
-			bi::vectoangles (G->vr_botfistdir);
-			self.set (&qfields::offhandrot, QV(OFS_RETURN));
+			self.set (&qfields::offhandrot, bi::vectoangles (G->vr_botfistdir));
 			// self.offmuzzlepos = self.offhandpos + vr_botfistdir * 24;
 			self.set (&qfields::offmuzzlepos, self->offhandpos + (G->vr_botfistdir * 24.0f));
 		}

@@ -1039,8 +1039,7 @@ void cu_flytrain_setup ()
 	int t0;
 	glm::vec3 v0;
 	// self.cu_buddy = spawn();
-	bi::spawn ();
-	self.set (&qfields::cu_buddy, Ent (I(OFS_RETURN)));
+	self.set (&qfields::cu_buddy, bi::spawn ());
 	// self.cu_buddy.spawnflags = self.spawnflags | cu_TRAIN_INHERIT | cu_TRAIN_SMOOTHSPEED; // flytrains always inherit speed
 	Ent (self->cu_buddy).set (&qfields::spawnflags, (float)((int)(float)((int)self->spawnflags | (int)G->TRUE_) | (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
 	// self.cu_buddy.speed = self.speed;
@@ -1066,12 +1065,10 @@ void cu_flytrain_setup ()
 	if (QCPP_SNOT(self->target))
 	{
 		// cu_dprint3("flytrain without a target at ", vtos(self.origin + self.movedir), " will hover in place\n");
-		bi::vtos (self->origin + self->movedir);
-		qc::cu_dprint3(QSTR(75983, "flytrain without a target at "), QI(F(OFS_RETURN)), QSTR(75984, " will hover in place\n"));
+		qc::cu_dprint3(QSTR(75983, "flytrain without a target at "), QI(bi::vtos (self->origin + self->movedir).bits ()), QSTR(75984, " will hover in place\n"));
 		// self.cu_buddy.enemy = spawn();
 		t0 = self->cu_buddy.ofs ();
-		bi::spawn ();
-		Ent (t0).set (&qfields::enemy, Ent (I(OFS_RETURN)));
+		Ent (t0).set (&qfields::enemy, bi::spawn ());
 		// setorigin(self.cu_buddy.enemy, self.origin + self.movedir);
 		bi::setorigin (E(self->cu_buddy)->enemy, self->origin + self->movedir);
 		// self.cu_buddy.enemy.classname = "path_corner";
@@ -2242,7 +2239,7 @@ void cu_func_bobbing_point ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_func_bobbing_point);
 	// void() cu_func_bobbing_point = {cu_func_bobbing();}
-	QCPP_CALL(807422, 0, qct::cu_func_bobbing);
+	qc::cu_func_bobbing ();
 }
 
 // copper/cu_plats.qc:1370
@@ -2308,8 +2305,7 @@ void cu_misc_teleporttrain ()
 	// cu_path.classname = "path_corner";
 	Ent (cu_path).set (&qfields::classname, game::Str (QSTR(55363, "path_corner")));
 	// cu_path.targetname = vtos(self.origin); // dumb, but unique!
-	bi::vtos (self->origin);
-	Ent (cu_path).set (&qfields::targetname, game::Str (I(OFS_RETURN)));
+	Ent (cu_path).set (&qfields::targetname, bi::vtos (self->origin));
 	// cu_path.target = self.target;
 	Ent (cu_path).set (&qfields::target, self->target);
 	// self.target = cu_path.targetname;

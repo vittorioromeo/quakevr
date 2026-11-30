@@ -1605,8 +1605,7 @@ void SpawnTempWaypoint (glm::vec3 org)
 	if (!QCPP_LOAD(G->self, I(23527)))
 	{
 		// self.temp_way = tep = spawn();
-		bi::spawn ();
-		tep = I(OFS_RETURN);
+		tep = bi::spawn ().ofs ();
 		QSETI(G->self, I(23527), 430327, I(OFS_RETURN));
 		// else
 		// tep = self.temp_way;

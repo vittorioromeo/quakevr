@@ -54,9 +54,7 @@ void cu_killed_monster ()
 	// killed_monsters = killed_monsters + 1;
 	G->killed_monsters = G->killed_monsters + 1.0f;
 	// WriteByte (cu_MSG_ALL, cu_SVC_KILLEDMONSTER);
-	F(OFS_PARM0) = G->VR_ATT_DAGGER_;
-	F(OFS_PARM1) = G->SVC_KILLEDMONSTER_;
-	QCPP_CALL(787271, 2, qct::WriteByte);
+	qc::WriteByte (G->VR_ATT_DAGGER_, G->SVC_KILLEDMONSTER_);
 	// }
 }
 
@@ -624,8 +622,7 @@ void cu_T_ReactToDamage (int cu_attacker)
 			t1 = t0 != 0.0f;
 			if (QI(t1))
 			{
-				bi::pointcontents (E(cu_attacker)->origin);
-				t1 = F(OFS_RETURN) > G->CONTENT_WATER_;
+				t1 = bi::pointcontents (E(cu_attacker)->origin) > G->CONTENT_WATER_;
 			}
 			if (t0 && t1)
 			{
@@ -1142,8 +1139,7 @@ float cu_T_Heal (int cu_e, float cu_healamt, float cu_overheal)
 		// sprint(cu_e, "You are healed by ");
 		qc::sprint(cu_e, QSTR(75711, "You are healed by "));
 		// sprint(cu_e, ftos(cu_healamt));
-		bi::ftos (cu_healamt);
-		qc::sprint(cu_e, QI(F(OFS_RETURN)));
+		qc::sprint(cu_e, QI(bi::ftos (cu_healamt).bits ()));
 		// sprint(cu_e, "\n");
 		qc::sprint(cu_e, QSTR(53510, "\n"));
 		// stuffcmd (cu_e, "bf\n");

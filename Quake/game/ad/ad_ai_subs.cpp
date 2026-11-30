@@ -645,8 +645,7 @@ void ad_HuntTarget ()
 	// self.goalentity = self.enemy; // Focus on enemy
 	self.set (&qfields::goalentity, self->enemy);
 	// self.ideal_yaw = vectoyaw(self.enemy.origin - self.origin);
-	bi::vectoyaw (E(self->enemy)->origin - self->origin);
-	self.set (&qfields::ideal_yaw, F(OFS_RETURN));
+	self.set (&qfields::ideal_yaw, bi::vectoyaw (E(self->enemy)->origin - self->origin));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.think = self.ad_th_run;
@@ -721,8 +720,7 @@ s470535:
 		if (QCPP_SEQ(E(self->enemy)->targetname, self->ad_sighttarget))
 		{
 			// self.ad_oldenemy = find(world, targetname, self.ad_sighttarget);
-			bi::find (G->world, fld::targetname, self->ad_sighttarget);
-			self.set (&qfields::ad_oldenemy, Ent (I(OFS_RETURN)));
+			self.set (&qfields::ad_oldenemy, bi::find (G->world, fld::targetname, self->ad_sighttarget));
 			// if (self.ad_oldenemy.health > 0) {
 			if (E(self->ad_oldenemy)->health > 0.0f)
 			{
@@ -813,8 +811,7 @@ void ad_FoundHuntTarget (float ad_wakeupothers)
 	// self.goalentity = self.enemy;  // Focus on enemy
 	self.set (&qfields::goalentity, self->enemy);
 	// self.ideal_yaw = vectoyaw(self.enemy.origin - self.origin);
-	bi::vectoyaw (E(self->enemy)->origin - self->origin);
-	self.set (&qfields::ideal_yaw, F(OFS_RETURN));
+	self.set (&qfields::ideal_yaw, bi::vectoyaw (E(self->enemy)->origin - self->origin));
 	// ad_SUB_AttackFinished (1);    // wait a while before first attack
 	qc::ad_SUB_AttackFinished(1.0f);
 	// };
@@ -1060,8 +1057,7 @@ void ad_ai_face ()
 		return;
 	}
 	// self.ideal_yaw = vectoyaw(self.enemy.origin - self.origin);
-	bi::vectoyaw (E(self->enemy)->origin - self->origin);
-	self.set (&qfields::ideal_yaw, F(OFS_RETURN));
+	self.set (&qfields::ideal_yaw, bi::vectoyaw (E(self->enemy)->origin - self->origin));
 	// ChangeYaw ();     // Done in code
 	bi::ChangeYaw ();
 	// };
@@ -1265,8 +1261,7 @@ void ad_ai_charge_side ()
 	// self.vr_melee_time = time; // QVR: kept out of the player's head meanwhile (vr_enemy_melee_space)
 	self.set (&qfields::vr_melee_time, G->time);
 	// self.ideal_yaw = vectoyaw(self.enemy.origin - self.origin);
-	bi::vectoyaw (E(self->enemy)->origin - self->origin);
-	self.set (&qfields::ideal_yaw, F(OFS_RETURN));
+	self.set (&qfields::ideal_yaw, bi::vectoyaw (E(self->enemy)->origin - self->origin));
 	// VR_MeleeArc_TurnBegin(); ChangeYaw (); VR_MeleeArc_TurnEnd(); // AD support: melee arc: the swing's turn held (fight.qc)
 	qc::VR_MeleeArc_TurnBegin();
 	bi::ChangeYaw ();
@@ -1388,8 +1383,7 @@ void ad_ai_run_slide (float ad_dist)
 	float ad_ofs;
 	int t0;
 	// self.ideal_yaw = vectoyaw(self.enemy.origin - self.origin);
-	bi::vectoyaw (E(self->enemy)->origin - self->origin);
-	self.set (&qfields::ideal_yaw, F(OFS_RETURN));
+	self.set (&qfields::ideal_yaw, bi::vectoyaw (E(self->enemy)->origin - self->origin));
 	// ChangeYaw ();      // Code function
 	bi::ChangeYaw ();
 	// if (self.lefty > 0) ad_ofs = 90;

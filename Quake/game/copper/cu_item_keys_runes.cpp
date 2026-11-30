@@ -127,8 +127,7 @@ float cu_key_give_silver (int cu_cl)
 	// sprint (cu_cl, "You have ");
 	qc::sprint(cu_cl, QSTR(75753, "You have "));
 	// sprint (cu_cl, ftos(cu_key_count_silver(cu_cl)));
-	bi::ftos (qc::cu_key_count_silver(cu_cl));
-	qc::sprint(cu_cl, QI(F(OFS_RETURN)));
+	qc::sprint(cu_cl, QI(bi::ftos (qc::cu_key_count_silver(cu_cl)).bits ()));
 	// cu_key_sprint_name(cu_cl, cu_FALSE);
 	qc::cu_key_sprint_name(cu_cl, G->cVR_OffHand);
 	// sprint (cu_cl, "s\n");
@@ -165,8 +164,7 @@ float cu_key_take_silver (int cu_cl)
 	// sprint (cu_cl, "You have ");
 	qc::sprint(cu_cl, QSTR(75753, "You have "));
 	// sprint (cu_cl, ftos(cu_keys));
-	bi::ftos (cu_keys);
-	qc::sprint(cu_cl, QI(F(OFS_RETURN)));
+	qc::sprint(cu_cl, QI(bi::ftos (cu_keys).bits ()));
 	// cu_key_sprint_name(cu_cl, cu_FALSE);
 	qc::cu_key_sprint_name(cu_cl, G->cVR_OffHand);
 	// if (cu_keys > 1)
@@ -216,8 +214,7 @@ float cu_key_take_silvers (int cu_cl, float cu_num)
 	// sprint (cu_cl, "You have ");
 	qc::sprint(cu_cl, QSTR(75753, "You have "));
 	// sprint (cu_cl, ftos(cu_keys));
-	bi::ftos (cu_keys);
-	qc::sprint(cu_cl, QI(F(OFS_RETURN)));
+	qc::sprint(cu_cl, QI(bi::ftos (cu_keys).bits ()));
 	// cu_key_sprint_name(cu_cl, cu_FALSE);
 	qc::cu_key_sprint_name(cu_cl, G->cVR_OffHand);
 	// if (cu_keys > 1)
@@ -264,8 +261,7 @@ float cu_key_give_gold (int cu_cl)
 	// sprint (cu_cl, "You have ");
 	qc::sprint(cu_cl, QSTR(75753, "You have "));
 	// sprint (cu_cl, ftos(cu_key_count_gold(cu_cl)));
-	bi::ftos (qc::cu_key_count_gold(cu_cl));
-	qc::sprint(cu_cl, QI(F(OFS_RETURN)));
+	qc::sprint(cu_cl, QI(bi::ftos (qc::cu_key_count_gold(cu_cl)).bits ()));
 	// cu_key_sprint_name(cu_cl, cu_TRUE);
 	qc::cu_key_sprint_name(cu_cl, G->TRUE_);
 	// sprint (cu_cl, "s\n");
@@ -302,8 +298,7 @@ float cu_key_take_gold (int cu_cl)
 	// sprint (cu_cl, "You have ");
 	qc::sprint(cu_cl, QSTR(75753, "You have "));
 	// sprint (cu_cl, ftos(cu_keys));
-	bi::ftos (cu_keys);
-	qc::sprint(cu_cl, QI(F(OFS_RETURN)));
+	qc::sprint(cu_cl, QI(bi::ftos (cu_keys).bits ()));
 	// cu_key_sprint_name(cu_cl, cu_TRUE);
 	qc::cu_key_sprint_name(cu_cl, G->TRUE_);
 	// if (cu_keys > 1)
@@ -354,8 +349,7 @@ float cu_key_take_golds (int cu_cl, float cu_num)
 	// sprint (cu_cl, "You have ");
 	qc::sprint(cu_cl, QSTR(75753, "You have "));
 	// sprint (cu_cl, ftos(cu_keys));
-	bi::ftos (cu_keys);
-	qc::sprint(cu_cl, QI(F(OFS_RETURN)));
+	qc::sprint(cu_cl, QI(bi::ftos (cu_keys).bits ()));
 	// cu_key_sprint_name(cu_cl, cu_TRUE);
 	qc::cu_key_sprint_name(cu_cl, G->TRUE_);
 	// if (cu_keys > 1)

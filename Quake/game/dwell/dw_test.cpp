@@ -1878,8 +1878,7 @@ int DW_GateTest_Find (int xField, int xValue, int xClass)
 	// while((e = find(e, classname, xClass)))
 s834624:
 	frame.loop ();
-	bi::find (Ent (e), fld::classname, Str (xClass));
-	e = I(OFS_RETURN);
+	e = bi::find (Ent (e), fld::classname, Str (xClass)).ofs ();
 	if (QI(F(OFS_RETURN)))
 	{
 		// if((xField == "target" ? e.target : e.targetname) == xValue) { return e; }
@@ -2430,8 +2429,7 @@ void DW_LanceTest_Think ()
 		// self = os;
 		G->self = Ent (os);
 		// cvar_set("vr_dw_lance_pole", ftos(dw_lt_was));
-		bi::ftos (G->dw_lt_was);
-		bi::cvar_set (QSTRS(51967, "vr_dw_lance_pole"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(51967, "vr_dw_lance_pole"), Str (QI (bi::ftos (G->dw_lt_was).bits ())));
 		// VR_Test_Verdict();
 		qc::VR_Test_Verdict();
 		// remove(self);
@@ -2504,8 +2502,7 @@ void DW_ChargeTest_End (int)
 	// localcmd(sprintf("tune vr_dw_lance_charge %g\n", dw_ct_was)); // (a tunable: set by `tune`)
 	bi::localcmd (bi::sprintf (QSTRS(76372, "tune vr_dw_lance_charge %g\n"), G->dw_ct_was));
 	// cvar_set("vr_dw_lance_pole", ftos(dw_lt_was));
-	bi::ftos (G->dw_lt_was);
-	bi::cvar_set (QSTRS(51967, "vr_dw_lance_pole"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51967, "vr_dw_lance_pole"), Str (QI (bi::ftos (G->dw_lt_was).bits ())));
 	// VR_Test_Verdict();
 	qc::VR_Test_Verdict();
 	// remove(dw_ct_a);
@@ -3079,8 +3076,7 @@ void DW_PushTest_Think ()
 		if (G->dw_pt_trial == 4.0f)
 		{
 			// VR_Test_Check(isragdoll(dw_pt_body), sprintf("the grunt killed is a ragdoll (%g)", isragdoll(dw_pt_body)));
-			bi::isragdoll (G->dw_pt_body);
-			t0 = QI(F(OFS_RETURN));
+			t0 = QI(bi::isragdoll (G->dw_pt_body));
 			bi::isragdoll (G->dw_pt_body);
 			bi::sprintf (QSTRS(76391, "the grunt killed is a ragdoll (%g)"), F(OFS_RETURN));
 			qc::VR_Test_Check(QF(t0), QI(F(OFS_RETURN)));
@@ -3125,11 +3121,9 @@ void DW_PushTest_Think ()
 		if (G->dw_pt_restore != 0.0f)
 		{
 			// cvar_set("vr_corpse_gib_overkill", ftos(dw_pt_overkill));
-			bi::ftos (G->dw_pt_overkill);
-			bi::cvar_set (QSTRS(51750, "vr_corpse_gib_overkill"), Str (QI (F(OFS_RETURN))));
+			bi::cvar_set (QSTRS(51750, "vr_corpse_gib_overkill"), Str (QI (bi::ftos (G->dw_pt_overkill).bits ())));
 			// cvar_set("vr_corpse_gib_hit_min", ftos(dw_pt_hitmin));
-			bi::ftos (G->dw_pt_hitmin);
-			bi::cvar_set (QSTRS(51749, "vr_corpse_gib_hit_min"), Str (QI (F(OFS_RETURN))));
+			bi::cvar_set (QSTRS(51749, "vr_corpse_gib_hit_min"), Str (QI (bi::ftos (G->dw_pt_hitmin).bits ())));
 			// dw_pt_restore = 0;
 			G->dw_pt_restore = 0.0f;
 		}
@@ -3421,8 +3415,7 @@ void DW_RotaryTest_Think ()
 	bi::sprintf (QSTRS(76410, "vr_dw_rotary_gauntlet 0: the super shotgun's grip (%s)"), E(p)->weaponmodel2.bits ());
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// cvar_set("vr_dw_rotary_gauntlet", ftos(-1 - dw_rt_was));
-	bi::ftos (-1.0f - G->dw_rt_was);
-	bi::cvar_set (QSTRS(51970, "vr_dw_rotary_gauntlet"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51970, "vr_dw_rotary_gauntlet"), Str (QI (bi::ftos (-1.0f - G->dw_rt_was).bits ())));
 	// VR_Test_Verdict();
 	qc::VR_Test_Verdict();
 	// remove(self);
@@ -3922,8 +3915,7 @@ void DW_OwnedTest (int p)
 	// float mode = cvar_hget(cvarh_vr_holster_mode);
 	mode = qbi::cvar_hget(G->cvarh_vr_holster_mode);
 	// cvar_set("vr_holster_mode", ftos(QVR_WEAPONMODE_IMMERSIVE));
-	bi::ftos (G->cVR_OffHand);
-	bi::cvar_set (QSTRS(52449, "vr_holster_mode"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(52449, "vr_holster_mode"), Str (QI (bi::ftos (G->cVR_OffHand).bits ())));
 	// p.vr_owned_vars = 0;
 	Ent (p).set (&qfields::vr_owned_vars, 0.0f);
 	// VR_WeaponUtil_EntAddWeapon(p, WID_SHOTGUN);
@@ -4048,8 +4040,7 @@ void DW_OwnedTest (int p)
 	// VRGiveEntWeapon(p, cVR_MainHand, WID_FIST, 0, 0);
 	qc::VRGiveEntWeapon(p, G->TRUE_, 0.0f, 0.0f, 0.0f);
 	// cvar_set("vr_holster_mode", ftos(QVR_WEAPONMODE_CYCLEQUICKSLOT));
-	bi::ftos (G->TRUE_);
-	bi::cvar_set (QSTRS(52449, "vr_holster_mode"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(52449, "vr_holster_mode"), Str (QI (bi::ftos (G->TRUE_).bits ())));
 	// DW_OwnedHolster(p, hs, WID_LIGHTNING);
 	qc::DW_OwnedHolster(p, hs, 11.0f);
 	// VRDrawHolsterWeapon(p, cVR_MainHand, hs);
@@ -4057,8 +4048,7 @@ void DW_OwnedTest (int p)
 	// DW_OwnedCheck(p, cVR_MainHand, WID_LIGHTNING, DW_VAR_LANCE, "a holster's draw (quick slot: its copy)");
 	qc::DW_OwnedCheck(p, G->TRUE_, 11.0f, G->VR_ATT_DAGGER_, QSTR(76440, "a holster's draw (quick slot: its copy)"));
 	// cvar_set("vr_holster_mode", ftos(QVR_WEAPONMODE_IMMERSIVE));
-	bi::ftos (G->cVR_OffHand);
-	bi::cvar_set (QSTRS(52449, "vr_holster_mode"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(52449, "vr_holster_mode"), Str (QI (bi::ftos (G->cVR_OffHand).bits ())));
 	// VRGiveEntWeapon(p, cVR_MainHand, WID_FIST, 0, 0);
 	qc::VRGiveEntWeapon(p, G->TRUE_, 0.0f, 0.0f, 0.0f);
 	// DW_OwnedHolster(p, hs, WID_LIGHTNING);
@@ -4130,8 +4120,7 @@ void DW_OwnedTest (int p)
 	I(OFS_RETURN) = qc::WeaponInst_New(qc::WeaponIdToBaseClipSize(11.0f));
 	Ent (p).set (&qfields::weaponinst2, Ent (I(OFS_RETURN)));
 	// cvar_set("vr_holster_mode", ftos(mode));
-	bi::ftos (mode);
-	bi::cvar_set (QSTRS(52449, "vr_holster_mode"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(52449, "vr_holster_mode"), Str (QI (bi::ftos (mode).bits ())));
 	// self = os;
 	G->self = Ent (os);
 	// dw_ot_frames = 0;
@@ -4718,8 +4707,7 @@ void DW_CoexistTest_Think ()
 	// self = os;
 	G->self = Ent (os);
 	// cvar_set("vr_holster_mode", ftos(self.cnt));
-	bi::ftos (E(G->self)->cnt);
-	bi::cvar_set (QSTRS(52449, "vr_holster_mode"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(52449, "vr_holster_mode"), Str (QI (bi::ftos (E(G->self)->cnt).bits ())));
 	// remove(self);
 	bi::remove (G->self);
 	// VR_Test_Verdict();
@@ -4767,8 +4755,7 @@ void DW_CoexistTest (int p)
 	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_holster_mode);
 	Ent (t).set (&qfields::cnt, F(OFS_RETURN));
 	// cvar_set("vr_holster_mode", ftos(QVR_WEAPONMODE_IMMERSIVE));
-	bi::ftos (G->cVR_OffHand);
-	bi::cvar_set (QSTRS(52449, "vr_holster_mode"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(52449, "vr_holster_mode"), Str (QI (bi::ftos (G->cVR_OffHand).bits ())));
 	// dw_cx_phase = 0;
 	G->dw_cx_phase = 0.0f;
 	// dw_cx_frames = 0;

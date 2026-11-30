@@ -290,8 +290,7 @@ float cu_CheckValidSpikeTouch ()
 		return 0.0f;
 	}
 	// if (pointcontents(self.origin) == cu_CONTENT_SKY)
-	bi::pointcontents (self->origin);
-	if (F(OFS_RETURN) == G->CONTENT_SKY_)
+	if (bi::pointcontents (self->origin) == G->CONTENT_SKY_)
 	{
 		// remove(self);
 		bi::remove (G->self);

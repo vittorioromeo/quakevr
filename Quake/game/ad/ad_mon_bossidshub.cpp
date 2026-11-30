@@ -765,7 +765,7 @@ void ad_idshub_pain20 ()
 	const FnFrame frame (fnum::ad_idshub_pain20);
 	// void() ad_idshub_pain20 =[ $shake20, ad_idshub_pain20 ] {ad_finale_4();};
 	QCPP_STATE(65.0f, G->ad_idshub_pain20);
-	QCPP_CALL(601483, 0, qct::ad_finale_4);
+	qc::ad_finale_4 ();
 }
 
 // ad/ad_mon_bossidshub.qc:101
@@ -781,16 +781,14 @@ void ad_finale_1 ()
 	// ad_intermission_exittime = time + 100000;   // never allow exit
 	G->ad_intermission_exittime = G->time + 100000.0f;
 	// self.owner = find (world, classname, "info_intermission");
-	bi::find (G->world, fld::classname, QSTRS(56502, "info_intermission"));
-	self.set (&qfields::owner, Ent (I(OFS_RETURN)));
+	self.set (&qfields::owner, bi::find (G->world, fld::classname, QSTRS(56502, "info_intermission")));
 	// if (!self.owner) dprint("Cannot find info_intermission");
 	if (!self->owner)
 	{
 		bi::dprint (QSTRS(70000, "Cannot find info_intermission"));
 	}
 	// self.enemy = find (world, classname, "misc_teleporttrain");
-	bi::find (G->world, fld::classname, QSTRS(62003, "misc_teleporttrain"));
-	self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
+	self.set (&qfields::enemy, bi::find (G->world, fld::classname, QSTRS(62003, "misc_teleporttrain")));
 	// if (!self.enemy) dprint("Cannot find teleporttrain");
 	if (!self->enemy)
 	{
@@ -806,8 +804,7 @@ void ad_finale_1 ()
 	// WriteString (ad_MSG_ALL, "");
 	qc::WriteString(G->VR_ATT_DAGGER_, QSTR(53425, ""));
 	// self.enemy = find (world, classname, "player");
-	bi::find (G->world, fld::classname, QSTRS(53483, "player"));
-	self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
+	self.set (&qfields::enemy, bi::find (G->world, fld::classname, QSTRS(53483, "player")));
 	// while (self.enemy != world) {
 	for (;;)
 	{
@@ -837,8 +834,7 @@ void ad_finale_1 ()
 		// setorigin (self.enemy, self.owner.origin);
 		bi::setorigin (self->enemy, E(self->owner)->origin);
 		// self.enemy = find (self.enemy, classname, "player");
-		bi::find (self->enemy, fld::classname, QSTRS(53483, "player"));
-		self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
+		self.set (&qfields::enemy, bi::find (self->enemy, fld::classname, QSTRS(53483, "player")));
 	}
 	// }
 	// self.nextthink = time + 0.3;
@@ -914,7 +910,7 @@ void ad_finale_3 ()
 	I(OFS_PARM1) = QSTR(62009, "abcdefghijklmlkjihgfedcb");
 	QCPP_BUILTIN(601639, 2, 31); // lightstyle
 	// ad_idshub_pain1();
-	QCPP_CALL(601640, 0, qct::ad_idshub_pain1);
+	qc::ad_idshub_pain1 ();
 	// };
 }
 
@@ -965,8 +961,7 @@ void ad_finale_4 ()
 	}
 	// }
 	// self.ad_movelast = spawn();
-	bi::spawn ();
-	game::self ().set (&qfields::ad_movelast, Ent (I(OFS_RETURN)));
+	game::self ().set (&qfields::ad_movelast, bi::spawn ());
 	// self.ad_movelast.oldorigin = self.origin - '0 0 -300';
 	Ent (E(G->self)->ad_movelast).set (&qfields::oldorigin, E(G->self)->origin - glm::vec3(0.0f, 0.0f, -300.0f));
 	// setorigin (self.ad_movelast, self.ad_movelast.oldorigin);

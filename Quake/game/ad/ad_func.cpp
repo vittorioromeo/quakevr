@@ -1478,8 +1478,7 @@ void ad_func_laser ()
 		// precache_sound(self.noise2);
 		bi::precache_sound (E(G->self)->noise2);
 		// self.ad_sound_emitter = spawn();
-		bi::spawn ();
-		game::self ().set (&qfields::ad_sound_emitter, Ent (I(OFS_RETURN)));
+		game::self ().set (&qfields::ad_sound_emitter, bi::spawn ());
 		// self.ad_sound_emitter.origin = ad_bmodel_origin(self);
 		t0 = E(G->self)->ad_sound_emitter.bits ();
 		QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self.ofs ()));
@@ -1543,8 +1542,7 @@ void ad_func_pillar_particles ()
 	if (QI(QCPP_SNE(self->target, QSTR(53425, ""))))
 	{
 		// self.enemy = find(world,targetname,self.target);
-		bi::find (G->world, fld::targetname, self->target);
-		self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
+		self.set (&qfields::enemy, bi::find (G->world, fld::targetname, self->target));
 		// while (self.enemy) {
 		for (;;)
 		{
@@ -1565,8 +1563,7 @@ void ad_func_pillar_particles ()
 					// self.enemy = find(self.enemy,targetname,self.target);
 				}
 			}
-			bi::find (self->enemy, fld::targetname, self->target);
-			self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
+			self.set (&qfields::enemy, bi::find (self->enemy, fld::targetname, self->target));
 		}
 		// }
 	}
@@ -2064,8 +2061,7 @@ void ad_func_skill ()
 			self.set (&qfields::style, 0.0f);
 		}
 		// self.lefty = cvar("skill");   // Read current setting
-		bi::cvar (QSTRS(51107, "skill"));
-		self.set (&qfields::lefty, F(OFS_RETURN));
+		self.set (&qfields::lefty, bi::cvar (QSTRS(51107, "skill")));
 		// if (self.style != self.lefty) self.frame = 1; // +A (off)
 		if (self->style != self->lefty)
 		{

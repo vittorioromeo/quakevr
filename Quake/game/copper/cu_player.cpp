@@ -371,7 +371,7 @@ void cu_player_axe1 ()
 	const FnFrame frame (fnum::cu_player_axe1);
 	// void() cu_player_axe1 = [$axatt1, cu_player_axe2 ] {cu_W_AxeWhiffSound();}
 	QCPP_STATE(119.0f, G->cu_player_axe2);
-	QCPP_CALL(797952, 0, qct::cu_W_AxeWhiffSound);
+	qc::cu_W_AxeWhiffSound ();
 }
 
 // copper/cu_player.qc:142
@@ -436,7 +436,7 @@ void cu_player_axeb1 ()
 	const FnFrame frame (fnum::cu_player_axeb1);
 	// void() cu_player_axeb1 = [$axattb1, cu_player_axeb2 ] {cu_W_AxeWhiffSound();}
 	QCPP_STATE(125.0f, G->cu_player_axeb2);
-	QCPP_CALL(797986, 0, qct::cu_W_AxeWhiffSound);
+	qc::cu_W_AxeWhiffSound ();
 }
 
 // copper/cu_player.qc:149
@@ -501,7 +501,7 @@ void cu_player_axec1 ()
 	const FnFrame frame (fnum::cu_player_axec1);
 	// void() cu_player_axec1 = [$axattc1, cu_player_axec2 ] {cu_W_AxeWhiffSound();}
 	QCPP_STATE(131.0f, G->cu_player_axec2);
-	QCPP_CALL(798020, 0, qct::cu_W_AxeWhiffSound);
+	qc::cu_W_AxeWhiffSound ();
 }
 
 // copper/cu_player.qc:156
@@ -566,7 +566,7 @@ void cu_player_axed1 ()
 	const FnFrame frame (fnum::cu_player_axed1);
 	// void() cu_player_axed1 = [$axattd1, cu_player_axed2 ] {cu_W_AxeWhiffSound();}
 	QCPP_STATE(137.0f, G->cu_player_axed2);
-	QCPP_CALL(798054, 0, qct::cu_W_AxeWhiffSound);
+	qc::cu_W_AxeWhiffSound ();
 }
 
 // copper/cu_player.qc:163
@@ -1644,7 +1644,7 @@ void cu_player_diea11 ()
 	const FnFrame frame (fnum::cu_player_diea11);
 	// void() cu_player_diea11 = [ $deatha11, cu_player_diea11 ] {cu_PlayerDead();}
 	QCPP_STATE(60.0f, G->cu_player_diea11);
-	QCPP_CALL(798757, 0, qct::cu_PlayerDead);
+	qc::cu_PlayerDead ();
 }
 
 // copper/cu_player.qc:562
@@ -1726,7 +1726,7 @@ void cu_player_dieb9 ()
 	const FnFrame frame (fnum::cu_player_dieb9);
 	// void() cu_player_dieb9 = [ $deathb9, cu_player_dieb9 ] {cu_PlayerDead();}
 	QCPP_STATE(69.0f, G->cu_player_dieb9);
-	QCPP_CALL(798776, 0, qct::cu_PlayerDead);
+	qc::cu_PlayerDead ();
 }
 
 // copper/cu_player.qc:572
@@ -1862,7 +1862,7 @@ void cu_player_diec15 ()
 	const FnFrame frame (fnum::cu_player_diec15);
 	// void() cu_player_diec15 = [ $deathc15, cu_player_diec15 ] {cu_PlayerDead();}
 	QCPP_STATE(84.0f, G->cu_player_diec15);
-	QCPP_CALL(798807, 0, qct::cu_PlayerDead);
+	qc::cu_PlayerDead ();
 }
 
 // copper/cu_player.qc:588
@@ -1944,7 +1944,7 @@ void cu_player_died9 ()
 	const FnFrame frame (fnum::cu_player_died9);
 	// void() cu_player_died9 = [ $deathd9, cu_player_died9 ] {cu_PlayerDead();}
 	QCPP_STATE(93.0f, G->cu_player_died9);
-	QCPP_CALL(798826, 0, qct::cu_PlayerDead);
+	qc::cu_PlayerDead ();
 }
 
 // copper/cu_player.qc:598
@@ -2026,7 +2026,7 @@ void cu_player_diee9 ()
 	const FnFrame frame (fnum::cu_player_diee9);
 	// void() cu_player_diee9 = [ $deathe9, cu_player_diee9 ] {cu_PlayerDead();}
 	QCPP_STATE(102.0f, G->cu_player_diee9);
-	QCPP_CALL(798845, 0, qct::cu_PlayerDead);
+	qc::cu_PlayerDead ();
 }
 
 // copper/cu_player.qc:608
@@ -2108,7 +2108,7 @@ void cu_player_die_ax9 ()
 	const FnFrame frame (fnum::cu_player_die_ax9);
 	// void() cu_player_die_ax9 = [ $axdeth9, cu_player_die_ax9 ] {cu_PlayerDead();}
 	QCPP_STATE(49.0f, G->cu_player_die_ax9);
-	QCPP_CALL(798864, 0, qct::cu_PlayerDead);
+	qc::cu_PlayerDead ();
 }
 } // namespace qc
 

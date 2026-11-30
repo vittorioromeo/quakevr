@@ -162,8 +162,7 @@ float ad_mammoth_FindTarget ()
 	// self.goalentity = self.enemy;  // Focus on enemy
 	self.set (&qfields::goalentity, self->enemy);
 	// self.ideal_yaw = vectoyaw(self.enemy.origin - self.origin);
-	bi::vectoyaw (E(self->enemy)->origin - self->origin);
-	self.set (&qfields::ideal_yaw, F(OFS_RETURN));
+	self.set (&qfields::ideal_yaw, bi::vectoyaw (E(self->enemy)->origin - self->origin));
 	// if (self.state == ad_MM_LOCKED) return ad_FALSE;
 	if (self->state == G->cVR_OffHand)
 	{
@@ -487,8 +486,7 @@ void ad_mammothshield_setup ()
 		return;
 	}
 	// self.ad_attachment = spawn();
-	bi::spawn ();
-	self.set (&qfields::ad_attachment, Ent (I(OFS_RETURN)));
+	self.set (&qfields::ad_attachment, bi::spawn ());
 	// self.ad_attachment.owner = self;
 	Ent (self->ad_attachment).set (&qfields::owner, G->self);
 	// self.ad_attachment.ad_classtype = ad_CT_ATTACHMENT;
@@ -3529,8 +3527,7 @@ void ad_mammoth_start ()
 	if (QI(QCPP_SNE(self->ad_tethertarget, QSTR(53425, ""))))
 	{
 		// self.ad_movelast = find( world, targetname, self.ad_tethertarget);
-		bi::find (G->world, fld::targetname, self->ad_tethertarget);
-		self.set (&qfields::ad_movelast, Ent (I(OFS_RETURN)));
+		self.set (&qfields::ad_movelast, bi::find (G->world, fld::targetname, self->ad_tethertarget));
 		// if (!self.ad_movelast) self.ad_tethertarget = "";
 		if (!self->ad_movelast)
 		{
@@ -3541,8 +3538,7 @@ void ad_mammoth_start ()
 	if (QCPP_SEQ(self->ad_tethertarget, QSTR(53425, "")))
 	{
 		// self.ad_movelast = spawn();
-		bi::spawn ();
-		self.set (&qfields::ad_movelast, Ent (I(OFS_RETURN)));
+		self.set (&qfields::ad_movelast, bi::spawn ());
 		// self.ad_movelast.owner = self;
 		Ent (self->ad_movelast).set (&qfields::owner, G->self);
 		// self.ad_movelast.targetname = "mammoth_pole1";

@@ -131,8 +131,7 @@ void cu_BackpackTouch ()
 		// cu_acount = 1;
 		cu_acount = 1.0f;
 		// sprint(other, ftos(self.armorvalue));
-		bi::ftos (self->armorvalue);
-		qc::sprint(G->other.ofs (), QI(F(OFS_RETURN)));
+		qc::sprint(G->other.ofs (), QI(bi::ftos (self->armorvalue).bits ()));
 		// sprint(other, " armor");
 		qc::sprint(G->other.ofs (), QSTR(75768, " armor"));
 	}

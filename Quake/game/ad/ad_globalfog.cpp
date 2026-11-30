@@ -137,14 +137,12 @@ void ad_lftos (int ad_str_player, float ad_str_num, float ad_topbit, float ad_bo
 			// if (ad_buffer & ad_BUFFER_STUFFCMD) stuffcmd(ad_str_player, ftos(ad_str_result));
 			if ((float)((int)ad_buffer & (int)G->TRUE_) != 0.0f)
 			{
-				bi::ftos (ad_str_result);
-				qc::stuffcmd(ad_str_player, QI(F(OFS_RETURN)));
+				qc::stuffcmd(ad_str_player, QI(bi::ftos (ad_str_result).bits ()));
 				// else if (ad_buffer & ad_BUFFER_SPRINT) sprint(ad_str_player, ftos(ad_str_result));
 			}
 			else if ((float)((int)ad_buffer & (int)G->VR_ATT_DAGGER_) != 0.0f)
 			{
-				bi::ftos (ad_str_result);
-				qc::sprint(ad_str_player, QI(F(OFS_RETURN)));
+				qc::sprint(ad_str_player, QI(bi::ftos (ad_str_result).bits ()));
 				// else if (ad_buffer & ad_BUFFER_DPRINT) dprint(ftos(ad_str_result));
 			}
 			else if ((float)((int)ad_buffer & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
@@ -275,14 +273,12 @@ void ad_lftos (int ad_str_player, float ad_str_num, float ad_topbit, float ad_bo
 			// if (ad_buffer & ad_BUFFER_STUFFCMD) stuffcmd(ad_str_player, ftos(ad_str_result));
 			if ((float)((int)ad_buffer & (int)G->TRUE_) != 0.0f)
 			{
-				bi::ftos (ad_str_result);
-				qc::stuffcmd(ad_str_player, QI(F(OFS_RETURN)));
+				qc::stuffcmd(ad_str_player, QI(bi::ftos (ad_str_result).bits ()));
 				// else if (ad_buffer & ad_BUFFER_SPRINT) sprint(ad_str_player, ftos(ad_str_result));
 			}
 			else if ((float)((int)ad_buffer & (int)G->VR_ATT_DAGGER_) != 0.0f)
 			{
-				bi::ftos (ad_str_result);
-				qc::sprint(ad_str_player, QI(F(OFS_RETURN)));
+				qc::sprint(ad_str_player, QI(bi::ftos (ad_str_result).bits ()));
 				// else if (ad_buffer & ad_BUFFER_DPRINT) dprint(ftos(ad_str_result));
 			}
 			else if ((float)((int)ad_buffer & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)

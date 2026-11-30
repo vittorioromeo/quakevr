@@ -191,8 +191,7 @@ void ad_DPP_blood_trail (int ad_gibent)
 	if (E(ad_gibent)->ad_gibtype == G->TRUE_)
 	{
 		// ad_gibent.ad_traileffectnum = particleeffectnum(ad_DPP_TRSBLOOD);
-		bi::particleeffectnum (Str (G->ad_DPP_TRSBLOOD));
-		Ent (ad_gibent).set (&qfields::ad_traileffectnum, F(OFS_RETURN));
+		Ent (ad_gibent).set (&qfields::ad_traileffectnum, bi::particleeffectnum (Str (G->ad_DPP_TRSBLOOD)));
 		// };
 		return;
 	}
@@ -218,14 +217,12 @@ void ad_DPP_blood_trail (int ad_gibent)
 	if (E(ad_gibent)->ad_gibtype == G->MOVETYPE_BOUNCE_)
 	{
 		// ad_gibent.ad_traileffectnum = particleeffectnum(ad_DPP_TRPBLOOD);
-		bi::particleeffectnum (Str (G->ad_DPP_TRPBLOOD));
-		Ent (ad_gibent).set (&qfields::ad_traileffectnum, F(OFS_RETURN));
+		Ent (ad_gibent).set (&qfields::ad_traileffectnum, bi::particleeffectnum (Str (G->ad_DPP_TRPBLOOD)));
 		// };
 		return;
 	}
 	// ad_gibent.ad_traileffectnum = particleeffectnum(ad_DPP_TRBLOOD);
-	bi::particleeffectnum (Str (G->ad_DPP_TRBLOOD));
-	Ent (ad_gibent).set (&qfields::ad_traileffectnum, F(OFS_RETURN));
+	Ent (ad_gibent).set (&qfields::ad_traileffectnum, bi::particleeffectnum (Str (G->ad_DPP_TRBLOOD)));
 	// };
 }
 
@@ -1083,8 +1080,7 @@ void ad_ThrowGib (float ad_gib_no, float ad_gib_qty)
 				// if (pointcontents(ad_gibitem.oldorigin) == ad_CONTENT_WATER) {
 			}
 		}
-		bi::pointcontents (E(G->ad_gibitem)->oldorigin);
-		if (F(OFS_RETURN) == G->CONTENT_WATER_)
+		if (bi::pointcontents (E(G->ad_gibitem)->oldorigin) == G->CONTENT_WATER_)
 		{
 			// ad_gibitem.gravity = 0.35;
 			Ent (G->ad_gibitem).set (&qfields::gravity, 0.349999994f);

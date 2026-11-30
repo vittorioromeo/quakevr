@@ -1500,10 +1500,7 @@ void cu_noclass ()
 	// cu_dprint3("noclass spawned at",vtos(self.origin),"\n");
 	QSETV(OFS_PARM0, self->origin);
 	QCPP_BUILTIN(809883, 1, 24); // vtos
-	I(OFS_PARM0) = QSTR(53878, "noclass spawned at");
-	F(OFS_PARM1) = F(OFS_RETURN);
-	I(OFS_PARM2) = QSTR(53510, "\n");
-	QCPP_CALL(809887, 3, qct::cu_dprint3);
+	qc::cu_dprint3 (QSTR(53878, "noclass spawned at"), QI (F(OFS_RETURN)), QSTR(53510, "\n"));
 	// remove (self);
 	I(OFS_PARM0) = G->self.ofs ();
 	QCPP_BUILTIN(809889, 1, 14); // remove

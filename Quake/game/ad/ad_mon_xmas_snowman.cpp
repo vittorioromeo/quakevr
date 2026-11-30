@@ -85,8 +85,8 @@ void ad_snowm_stand1 ()
 	const FnFrame frame (fnum::ad_snowm_stand1);
 	// void() ad_snowm_stand1 = [ $stand1, ad_snowm_stand2 ] {ad_monster_idle_sound();ad_ai_stand();}
 	QCPP_STATE(0.0f, G->ad_snowm_stand2);
-	QCPP_CALL(592743, 0, qct::ad_monster_idle_sound);
-	QCPP_CALL(592744, 0, qct::ad_ai_stand);
+	qc::ad_monster_idle_sound ();
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_xmas_snowman.qc:23
@@ -96,7 +96,7 @@ void ad_snowm_stand2 ()
 	const FnFrame frame (fnum::ad_snowm_stand2);
 	// void() ad_snowm_stand2 = [ $stand1, ad_snowm_stand3 ] {ad_ai_stand();};
 	QCPP_STATE(0.0f, G->ad_snowm_stand3);
-	QCPP_CALL(592747, 0, qct::ad_ai_stand);
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_xmas_snowman.qc:24
@@ -106,7 +106,7 @@ void ad_snowm_stand3 ()
 	const FnFrame frame (fnum::ad_snowm_stand3);
 	// void() ad_snowm_stand3 = [ $stand1, ad_snowm_stand4 ] {ad_ai_stand();};
 	QCPP_STATE(0.0f, G->ad_snowm_stand4);
-	QCPP_CALL(592750, 0, qct::ad_ai_stand);
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_xmas_snowman.qc:25
@@ -116,7 +116,7 @@ void ad_snowm_stand4 ()
 	const FnFrame frame (fnum::ad_snowm_stand4);
 	// void() ad_snowm_stand4 = [ $stand1, ad_snowm_stand5 ] {ad_ai_stand();};
 	QCPP_STATE(0.0f, G->ad_snowm_stand5);
-	QCPP_CALL(592753, 0, qct::ad_ai_stand);
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_xmas_snowman.qc:26
@@ -126,7 +126,7 @@ void ad_snowm_stand5 ()
 	const FnFrame frame (fnum::ad_snowm_stand5);
 	// void() ad_snowm_stand5 = [ $stand1, ad_snowm_stand6 ] {ad_ai_stand();};
 	QCPP_STATE(0.0f, G->ad_snowm_stand6);
-	QCPP_CALL(592756, 0, qct::ad_ai_stand);
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_xmas_snowman.qc:27
@@ -136,7 +136,7 @@ void ad_snowm_stand6 ()
 	const FnFrame frame (fnum::ad_snowm_stand6);
 	// void() ad_snowm_stand6 = [ $stand1, ad_snowm_stand7 ] {ad_ai_stand();};
 	QCPP_STATE(0.0f, G->ad_snowm_stand7);
-	QCPP_CALL(592759, 0, qct::ad_ai_stand);
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_xmas_snowman.qc:28
@@ -146,7 +146,7 @@ void ad_snowm_stand7 ()
 	const FnFrame frame (fnum::ad_snowm_stand7);
 	// void() ad_snowm_stand7 = [ $stand1, ad_snowm_stand8 ] {ad_ai_stand();};
 	QCPP_STATE(0.0f, G->ad_snowm_stand8);
-	QCPP_CALL(592762, 0, qct::ad_ai_stand);
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_xmas_snowman.qc:29
@@ -156,7 +156,7 @@ void ad_snowm_stand8 ()
 	const FnFrame frame (fnum::ad_snowm_stand8);
 	// void() ad_snowm_stand8 = [ $stand1, ad_snowm_stand1 ] {ad_ai_stand();};
 	QCPP_STATE(0.0f, G->ad_snowm_stand1);
-	QCPP_CALL(592765, 0, qct::ad_ai_stand);
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_xmas_snowman.qc:32
@@ -166,9 +166,8 @@ void ad_snowm_walk1 ()
 	const FnFrame frame (fnum::ad_snowm_walk1);
 	// void() ad_snowm_walk1 = [ $stand1, ad_snowm_walk2 ] {ad_monster_idle_sound();ad_ai_walk(0);}
 	QCPP_STATE(0.0f, G->ad_snowm_walk2);
-	QCPP_CALL(592768, 0, qct::ad_monster_idle_sound);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(592770, 1, qct::ad_ai_walk);
+	qc::ad_monster_idle_sound ();
+	qc::ad_ai_walk (0.0f);
 }
 
 // ad/ad_mon_xmas_snowman.qc:33
@@ -178,8 +177,7 @@ void ad_snowm_walk2 ()
 	const FnFrame frame (fnum::ad_snowm_walk2);
 	// void() ad_snowm_walk2 = [ $stand1, ad_snowm_walk3 ] {ad_ai_walk(0);};
 	QCPP_STATE(0.0f, G->ad_snowm_walk3);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(592774, 1, qct::ad_ai_walk);
+	qc::ad_ai_walk (0.0f);
 }
 
 // ad/ad_mon_xmas_snowman.qc:34
@@ -189,8 +187,7 @@ void ad_snowm_walk3 ()
 	const FnFrame frame (fnum::ad_snowm_walk3);
 	// void() ad_snowm_walk3 = [ $stand1, ad_snowm_walk4 ] {ad_ai_walk(0);};
 	QCPP_STATE(0.0f, G->ad_snowm_walk4);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(592778, 1, qct::ad_ai_walk);
+	qc::ad_ai_walk (0.0f);
 }
 
 // ad/ad_mon_xmas_snowman.qc:35
@@ -200,8 +197,7 @@ void ad_snowm_walk4 ()
 	const FnFrame frame (fnum::ad_snowm_walk4);
 	// void() ad_snowm_walk4 = [ $stand1, ad_snowm_walk5 ] {ad_ai_walk(0);};
 	QCPP_STATE(0.0f, G->ad_snowm_walk5);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(592782, 1, qct::ad_ai_walk);
+	qc::ad_ai_walk (0.0f);
 }
 
 // ad/ad_mon_xmas_snowman.qc:36
@@ -211,8 +207,7 @@ void ad_snowm_walk5 ()
 	const FnFrame frame (fnum::ad_snowm_walk5);
 	// void() ad_snowm_walk5 = [ $stand1, ad_snowm_walk6 ] {ad_ai_walk(0);};
 	QCPP_STATE(0.0f, G->ad_snowm_walk6);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(592786, 1, qct::ad_ai_walk);
+	qc::ad_ai_walk (0.0f);
 }
 
 // ad/ad_mon_xmas_snowman.qc:37
@@ -222,8 +217,7 @@ void ad_snowm_walk6 ()
 	const FnFrame frame (fnum::ad_snowm_walk6);
 	// void() ad_snowm_walk6 = [ $stand1, ad_snowm_walk7 ] {ad_ai_walk(0);};
 	QCPP_STATE(0.0f, G->ad_snowm_walk7);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(592790, 1, qct::ad_ai_walk);
+	qc::ad_ai_walk (0.0f);
 }
 
 // ad/ad_mon_xmas_snowman.qc:38
@@ -233,8 +227,7 @@ void ad_snowm_walk7 ()
 	const FnFrame frame (fnum::ad_snowm_walk7);
 	// void() ad_snowm_walk7 = [ $stand1, ad_snowm_walk8 ] {ad_ai_walk(0);};
 	QCPP_STATE(0.0f, G->ad_snowm_walk8);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(592794, 1, qct::ad_ai_walk);
+	qc::ad_ai_walk (0.0f);
 }
 
 // ad/ad_mon_xmas_snowman.qc:39
@@ -244,8 +237,7 @@ void ad_snowm_walk8 ()
 	const FnFrame frame (fnum::ad_snowm_walk8);
 	// void() ad_snowm_walk8 = [ $stand1, ad_snowm_walk1 ] {ad_ai_walk(0);};
 	QCPP_STATE(0.0f, G->ad_snowm_walk1);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(592798, 1, qct::ad_ai_walk);
+	qc::ad_ai_walk (0.0f);
 }
 
 // ad/ad_mon_xmas_snowman.qc:42
@@ -255,9 +247,8 @@ void ad_snowm_run1 ()
 	const FnFrame frame (fnum::ad_snowm_run1);
 	// void() ad_snowm_run1 = [ $stand1, ad_snowm_run2 ] {ad_monster_idle_sound();ad_ai_run(0);}
 	QCPP_STATE(0.0f, G->ad_snowm_run2);
-	QCPP_CALL(592801, 0, qct::ad_monster_idle_sound);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(592803, 1, qct::ad_ai_run);
+	qc::ad_monster_idle_sound ();
+	qc::ad_ai_run (0.0f);
 }
 
 // ad/ad_mon_xmas_snowman.qc:43
@@ -267,8 +258,7 @@ void ad_snowm_run2 ()
 	const FnFrame frame (fnum::ad_snowm_run2);
 	// void() ad_snowm_run2 = [ $stand1, ad_snowm_run3 ] {ad_ai_run(0);};
 	QCPP_STATE(0.0f, G->ad_snowm_run3);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(592807, 1, qct::ad_ai_run);
+	qc::ad_ai_run (0.0f);
 }
 
 // ad/ad_mon_xmas_snowman.qc:44
@@ -278,8 +268,7 @@ void ad_snowm_run3 ()
 	const FnFrame frame (fnum::ad_snowm_run3);
 	// void() ad_snowm_run3 = [ $stand1, ad_snowm_run4 ] {ad_ai_run(0);};
 	QCPP_STATE(0.0f, G->ad_snowm_run4);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(592811, 1, qct::ad_ai_run);
+	qc::ad_ai_run (0.0f);
 }
 
 // ad/ad_mon_xmas_snowman.qc:45
@@ -289,8 +278,7 @@ void ad_snowm_run4 ()
 	const FnFrame frame (fnum::ad_snowm_run4);
 	// void() ad_snowm_run4 = [ $stand1, ad_snowm_run5 ] {ad_ai_run(0);};
 	QCPP_STATE(0.0f, G->ad_snowm_run5);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(592815, 1, qct::ad_ai_run);
+	qc::ad_ai_run (0.0f);
 }
 
 // ad/ad_mon_xmas_snowman.qc:46
@@ -300,8 +288,7 @@ void ad_snowm_run5 ()
 	const FnFrame frame (fnum::ad_snowm_run5);
 	// void() ad_snowm_run5 = [ $stand1, ad_snowm_run6 ] {ad_ai_run(0);};
 	QCPP_STATE(0.0f, G->ad_snowm_run6);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(592819, 1, qct::ad_ai_run);
+	qc::ad_ai_run (0.0f);
 }
 
 // ad/ad_mon_xmas_snowman.qc:47
@@ -311,8 +298,7 @@ void ad_snowm_run6 ()
 	const FnFrame frame (fnum::ad_snowm_run6);
 	// void() ad_snowm_run6 = [ $stand1, ad_snowm_run7 ] {ad_ai_run(0);};
 	QCPP_STATE(0.0f, G->ad_snowm_run7);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(592823, 1, qct::ad_ai_run);
+	qc::ad_ai_run (0.0f);
 }
 
 // ad/ad_mon_xmas_snowman.qc:48
@@ -322,8 +308,7 @@ void ad_snowm_run7 ()
 	const FnFrame frame (fnum::ad_snowm_run7);
 	// void() ad_snowm_run7 = [ $stand1, ad_snowm_run8 ] {ad_ai_run(0);};
 	QCPP_STATE(0.0f, G->ad_snowm_run8);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(592827, 1, qct::ad_ai_run);
+	qc::ad_ai_run (0.0f);
 }
 
 // ad/ad_mon_xmas_snowman.qc:49
@@ -333,8 +318,7 @@ void ad_snowm_run8 ()
 	const FnFrame frame (fnum::ad_snowm_run8);
 	// void() ad_snowm_run8 = [ $stand1, ad_snowm_run1 ] {ad_ai_run(0);};
 	QCPP_STATE(0.0f, G->ad_snowm_run1);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(592831, 1, qct::ad_ai_run);
+	qc::ad_ai_run (0.0f);
 }
 
 // ad/ad_mon_xmas_snowman.qc:55
@@ -396,7 +380,7 @@ void ad_snowm_claw1 ()
 	const FnFrame frame (fnum::ad_snowm_claw1);
 	// void() ad_snowm_claw1 = [ $claw1, ad_snowm_claw2 ] {ad_ai_face();};
 	QCPP_STATE(1.0f, G->ad_snowm_claw2);
-	QCPP_CALL(592885, 0, qct::ad_ai_face);
+	qc::ad_ai_face ();
 }
 
 // ad/ad_mon_xmas_snowman.qc:80
@@ -406,7 +390,7 @@ void ad_snowm_claw2 ()
 	const FnFrame frame (fnum::ad_snowm_claw2);
 	// void() ad_snowm_claw2 = [ $claw2, ad_snowm_claw3 ] {ad_ai_face();};
 	QCPP_STATE(2.0f, G->ad_snowm_claw3);
-	QCPP_CALL(592888, 0, qct::ad_ai_face);
+	qc::ad_ai_face ();
 }
 
 // ad/ad_mon_xmas_snowman.qc:81
@@ -416,8 +400,8 @@ void ad_snowm_claw3 ()
 	const FnFrame frame (fnum::ad_snowm_claw3);
 	// void() ad_snowm_claw3 = [ $claw3, ad_snowm_claw4 ] {ad_ai_face();ad_SnowmMelee();};
 	QCPP_STATE(3.0f, G->ad_snowm_claw4);
-	QCPP_CALL(592891, 0, qct::ad_ai_face);
-	QCPP_CALL(592892, 0, qct::ad_SnowmMelee);
+	qc::ad_ai_face ();
+	qc::ad_SnowmMelee ();
 }
 
 // ad/ad_mon_xmas_snowman.qc:82
@@ -510,7 +494,7 @@ void ad_snowm_nail1 ()
 	const FnFrame frame (fnum::ad_snowm_nail1);
 	// void() ad_snowm_nail1 = [ $attack1, ad_snowm_nail2 ] {ad_ai_face();};
 	QCPP_STATE(6.0f, G->ad_snowm_nail2);
-	QCPP_CALL(592964, 0, qct::ad_ai_face);
+	qc::ad_ai_face ();
 }
 
 // ad/ad_mon_xmas_snowman.qc:124
@@ -520,7 +504,7 @@ void ad_snowm_nail2 ()
 	const FnFrame frame (fnum::ad_snowm_nail2);
 	// void() ad_snowm_nail2 = [ $attack2, ad_snowm_nail3 ] {ad_ai_face();};
 	QCPP_STATE(7.0f, G->ad_snowm_nail3);
-	QCPP_CALL(592967, 0, qct::ad_ai_face);
+	qc::ad_ai_face ();
 }
 
 // ad/ad_mon_xmas_snowman.qc:125
@@ -530,8 +514,8 @@ void ad_snowm_nail3 ()
 	const FnFrame frame (fnum::ad_snowm_nail3);
 	// void() ad_snowm_nail3 = [ $attack3, ad_snowm_nail4 ] {ad_ai_face();ad_SnowmFireNails();};
 	QCPP_STATE(8.0f, G->ad_snowm_nail4);
-	QCPP_CALL(592970, 0, qct::ad_ai_face);
-	QCPP_CALL(592971, 0, qct::ad_SnowmFireNails);
+	qc::ad_ai_face ();
+	qc::ad_SnowmFireNails ();
 }
 
 // ad/ad_mon_xmas_snowman.qc:126
@@ -550,7 +534,7 @@ void ad_snowm_nail5 ()
 	const FnFrame frame (fnum::ad_snowm_nail5);
 	// void() ad_snowm_nail5 = [ $attack1, ad_snowm_run1 ] {ad_ai_face();};
 	QCPP_STATE(6.0f, G->ad_snowm_run1);
-	QCPP_CALL(592976, 0, qct::ad_ai_face);
+	qc::ad_ai_face ();
 }
 
 // ad/ad_mon_xmas_snowman.qc:132

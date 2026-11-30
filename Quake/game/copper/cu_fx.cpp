@@ -269,8 +269,7 @@ void cu_BecomeExplosion ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_BecomeExplosion);
 	// void() cu_BecomeExplosion = { cu_BecomeBlast(0); }
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(812981, 1, qct::cu_BecomeBlast);
+	qc::cu_BecomeBlast (0.0f);
 }
 
 // copper/cu_fx.qc:70
@@ -279,8 +278,7 @@ void cu_BecomeTarExplosion ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_BecomeTarExplosion);
 	// void() cu_BecomeTarExplosion = { cu_BecomeBlast(1); }
-	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(812984, 1, qct::cu_BecomeBlast);
+	qc::cu_BecomeBlast (1.0f);
 }
 
 // copper/cu_fx.qc:71
@@ -289,8 +287,7 @@ void cu_BecomeWeakExplosion ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_BecomeWeakExplosion);
 	// void() cu_BecomeWeakExplosion = { cu_BecomeBlast(2); }
-	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(812987, 1, qct::cu_BecomeBlast);
+	qc::cu_BecomeBlast (2.0f);
 }
 
 // copper/cu_fx.qc:74
@@ -299,11 +296,7 @@ void cu_fx_explode ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_fx_explode);
 	// cu_kaboom(self.origin, 0, self, 0);
-	QSETV(OFS_PARM0, E(G->self)->origin);
-	F(OFS_PARM1) = 0.0f;
-	I(OFS_PARM2) = G->self.ofs ();
-	F(OFS_PARM3) = 0.0f;
-	QCPP_CALL(812993, 4, qct::cu_kaboom);
+	qc::cu_kaboom (E(G->self)->origin, 0.0f, G->self.ofs (), 0.0f);
 	// }
 }
 
@@ -640,8 +633,7 @@ void cu_particlefield_get_spot ()
 		return;
 	}
 	// self.cu_buddy = find(world, targetname, self.target);
-	bi::find (G->world, fld::targetname, self->target);
-	self.set (&qfields::cu_buddy, Ent (I(OFS_RETURN)));
+	self.set (&qfields::cu_buddy, bi::find (G->world, fld::targetname, self->target));
 	// if (!self.cu_buddy) self.cu_buddy = self;
 	if (!self->cu_buddy)
 	{
@@ -1542,8 +1534,7 @@ void cu_bubble_split ()
 	float t0;
 	int cu_bubble;
 	// if (pointcontents(self.origin + '0 0 8') != self.watertype)
-	bi::pointcontents (self->origin + glm::vec3(0.0f, 0.0f, 8.0f));
-	if (F(OFS_RETURN) != self->watertype)
+	if (bi::pointcontents (self->origin + glm::vec3(0.0f, 0.0f, 8.0f)) != self->watertype)
 	{
 		// return;
 		return;
@@ -1585,8 +1576,7 @@ void cu_bubble_bob ()
 	float cu_rnd1, cu_rnd2, cu_rnd3, t0;
 	int t1;
 	// if (pointcontents(self.origin + '0 0 8') != self.watertype)
-	bi::pointcontents (self->origin + glm::vec3(0.0f, 0.0f, 8.0f));
-	if (F(OFS_RETURN) != self->watertype)
+	if (bi::pointcontents (self->origin + glm::vec3(0.0f, 0.0f, 8.0f)) != self->watertype)
 	{
 		// cu_SUB_Remove();
 		qc::cu_SUB_Remove();
@@ -1682,8 +1672,7 @@ int cu_bubble_spawn (glm::vec3 cu_org)
 	// cu_bubble = spawn();
 	cu_bubble = bi::spawn ().ofs ();
 	// cu_bubble.watertype = pointcontents(cu_org);
-	bi::pointcontents (cu_org);
-	Ent (cu_bubble).set (&qfields::watertype, F(OFS_RETURN));
+	Ent (cu_bubble).set (&qfields::watertype, bi::pointcontents (cu_org));
 	// setmodel (cu_bubble, "progs/s_bubble.spr");
 	bi::setmodel (Ent (cu_bubble), QSTRS(56742, "progs/s_bubble.spr"));
 	// setorigin (cu_bubble, cu_org);
@@ -1901,8 +1890,7 @@ void cu_air_bubbles ()
 	if (t0 && t1)
 	{
 		// cu_dprint3("\bwarning:\b air_bubbles at ", vtos(self.origin), " with start_off and no targetname\n");
-		bi::vtos (self->origin);
-		qc::cu_dprint3(QSTR(76036, "........ air_bubbles at "), QI(F(OFS_RETURN)), QSTR(76037, " with start_off and no targetname\n"));
+		qc::cu_dprint3(QSTR(76036, "........ air_bubbles at "), QI(bi::vtos (self->origin).bits ()), QSTR(76037, " with start_off and no targetname\n"));
 	}
 	// if (self.targetname != cu_string_null)
 	if (QI(QCPP_SNE(self->targetname, G->cu_string_null)))
@@ -1971,8 +1959,7 @@ s814331:
 			t0 = QI(QF(t0) * self->size.z);
 			cu_org.z = QF(t0) + self->origin.z;
 			// if (pointcontents(cu_org) == cu_CONTENT_SOLID)
-			bi::pointcontents (cu_org);
-			if (F(OFS_RETURN) == G->CONTENT_SOLID_)
+			if (bi::pointcontents (cu_org) == G->CONTENT_SOLID_)
 			{
 				// cu_tries += 1;
 				cu_tries = cu_tries + 1.0f;

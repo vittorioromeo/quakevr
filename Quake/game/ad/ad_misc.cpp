@@ -447,8 +447,7 @@ void ad_misc_explobox_setup ()
 			// droptofloor();
 			bi::droptofloor ();
 			// if (pointcontents(self.origin) == ad_CONTENT_SOLID) {
-			bi::pointcontents (E(G->self)->origin);
-			if (F(OFS_RETURN) == G->CONTENT_SOLID_)
+			if (bi::pointcontents (E(G->self)->origin) == G->CONTENT_SOLID_)
 			{
 				// dprint ("\n\b[ExplBox]\b "); dprint (self.classname);
 				bi::dprint (QSTRS(68429, "\n......... "));
@@ -561,8 +560,7 @@ void ad_barrel_explode ()
 	const Ent self = game::self ();
 	int t0, t1;
 	// self.enemy = spawn();
-	bi::spawn ();
-	self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
+	self.set (&qfields::enemy, bi::spawn ());
 	// setorigin(self.enemy, self.origin+'0 0 32');
 	bi::setorigin (self->enemy, self->origin + glm::vec3(0.0f, 0.0f, 32.0f));
 	// self.enemy.noise = ad_SOUND_REXP3;
@@ -945,8 +943,7 @@ void ad_misc_gibfountain_on ()
 			qc::ad_TargetMovedir(G->self.ofs (), G->cVR_OffHand);
 		}
 		// ad_spawn_arrow(self.origin, vectoangles(self.movedir), 0);
-		bi::vectoangles (self->movedir);
-		qc::ad_spawn_arrow(self->origin, QV(OFS_RETURN), 0.0f);
+		qc::ad_spawn_arrow(self->origin, bi::vectoangles (self->movedir), 0.0f);
 	}
 	// ad_misc_gibfountain_fly();
 	qc::ad_misc_gibfountain_fly();
@@ -1651,8 +1648,7 @@ void ad_misc_drip_spawn ()
 	// if (!self.enemy) self.enemy = find(world, classname, "player");
 	if (!self->enemy)
 	{
-		bi::find (G->world, fld::classname, QSTRS(53483, "player"));
-		self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
+		self.set (&qfields::enemy, bi::find (G->world, fld::classname, QSTRS(53483, "player")));
 	}
 	// if ( !(self.enemy.flags & ad_FL_CLIENT) ) {
 	if (!QI((float)((int)E(self->enemy)->flags & (int)G->FL_CLIENT_)))
@@ -1807,8 +1803,7 @@ void ad_misc_drip ()
 	// setsize(self, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 	bi::setsize (G->self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// self.height = pointcontents(self.origin);
-	bi::pointcontents (E(G->self)->origin);
-	game::self ().set (&qfields::height, F(OFS_RETURN));
+	game::self ().set (&qfields::height, bi::pointcontents (E(G->self)->origin));
 	// if (self.height < ad_CONTENT_SOLID) {
 	if (E(G->self)->height < G->CONTENT_SOLID_)
 	{
@@ -1906,7 +1901,7 @@ void ad_fx_drip ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_fx_drip);
 	// void() ad_fx_drip = { ad_misc_drip(); };
-	QCPP_CALL(527071, 0, qct::ad_misc_drip);
+	qc::ad_misc_drip ();
 }
 
 // ad/ad_misc.qc:1028
@@ -1994,8 +1989,7 @@ void ad_misc_smoke_setup ()
 		if (!E(G->self)->ad_movetarget)
 		{
 			// self.ad_movetarget = find(world, targetname, self.target);
-			bi::find (G->world, fld::targetname, E(G->self)->target);
-			game::self ().set (&qfields::ad_movetarget, Ent (I(OFS_RETURN)));
+			game::self ().set (&qfields::ad_movetarget, bi::find (G->world, fld::targetname, E(G->self)->target));
 		}
 		// if (self.ad_movetarget) {
 		if (E(G->self)->ad_movetarget)
@@ -2825,8 +2819,7 @@ void ad_misc_marshlight_spawn ()
 		return;
 	}
 	// self.ad_movetarget = spawn();
-	bi::spawn ();
-	self.set (&qfields::ad_movetarget, Ent (I(OFS_RETURN)));
+	self.set (&qfields::ad_movetarget, bi::spawn ());
 	// self.ad_movetarget.classname = self.classname;
 	Ent (self->ad_movetarget).set (&qfields::classname, self->classname);
 	// self.ad_movetarget.ad_classtype = ad_CT_BUBBLE;
@@ -3174,7 +3167,7 @@ void ad_light_marsh ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_light_marsh);
 	// void() ad_light_marsh = { ad_misc_marshlight(); };
-	QCPP_CALL(528299, 0, qct::ad_misc_marshlight);
+	qc::ad_misc_marshlight ();
 }
 
 // ad/ad_misc.qc:1737
@@ -3816,8 +3809,7 @@ void ad_misc_builtineffects_setup ()
 	// if (self.target != "") self.ad_movetarget = find(world, targetname, self.target);
 	if (QI(QCPP_SNE(self->target, QSTR(53425, ""))))
 	{
-		bi::find (G->world, fld::targetname, self->target);
-		self.set (&qfields::ad_movetarget, Ent (I(OFS_RETURN)));
+		self.set (&qfields::ad_movetarget, bi::find (G->world, fld::targetname, self->target));
 		// else self.ad_movetarget = self;
 	}
 	else

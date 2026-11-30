@@ -284,12 +284,7 @@ void ad_funcbreakable_delayexplode ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_funcbreakable_delayexplode);
 	// ad_T_RadiusDamage (self.ad_attachment, self.ad_attachment, self.dmg, self.ad_attachment, ad_DAMAGEALL);
-	F(OFS_PARM0) = E(G->self)->ad_attachment.bits ();
-	F(OFS_PARM1) = E(G->self)->ad_attachment.bits ();
-	F(OFS_PARM2) = E(G->self)->dmg;
-	F(OFS_PARM3) = E(G->self)->ad_attachment.bits ();
-	F(OFS_PARM4) = G->FL_CLIENT_;
-	QCPP_CALL(455270, 5, qct::ad_T_RadiusDamage);
+	qc::ad_T_RadiusDamage (QI (E(G->self)->ad_attachment.bits ()), QI (E(G->self)->ad_attachment.bits ()), E(G->self)->dmg, QI (E(G->self)->ad_attachment.bits ()), G->FL_CLIENT_);
 	// };
 }
 
@@ -356,8 +351,7 @@ void ad_funcbreakable_use ()
 			}
 			// self.ad_movetarget = find(world, targetname, self.target);
 		}
-		bi::find (G->world, fld::targetname, self->target);
-		self.set (&qfields::ad_movetarget, Ent (I(OFS_RETURN)));
+		self.set (&qfields::ad_movetarget, bi::find (G->world, fld::targetname, self->target));
 		// if (self.ad_movetarget.flags & ad_FL_MONSTER) {
 		if ((float)((int)E(self->ad_movetarget)->flags & (int)G->FL_MONSTER_) != 0.0f)
 		{
@@ -2459,8 +2453,7 @@ void ad_breakable_trigger_field (int ad_targ)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_breakable_trigger_field);
 	// ad_targ.ad_trigger_field = spawn();
-	bi::spawn ();
-	Ent (ad_targ).set (&qfields::ad_trigger_field, Ent (I(OFS_RETURN)));
+	Ent (ad_targ).set (&qfields::ad_trigger_field, bi::spawn ());
 	// ad_targ.ad_trigger_field.ad_classtype = ad_CT_TEMPTRIG;
 	Ent (E(ad_targ)->ad_trigger_field).set (&qfields::ad_classtype, G->ad_CT_TEMPTRIG);
 	// ad_targ.ad_trigger_field.movetype = ad_MOVETYPE_NONE;
@@ -2501,8 +2494,7 @@ void ad_breakable_on ()
 		// setsize (self, self.mins , self.maxs);
 		bi::setsize (G->self, self->mins, self->maxs);
 		// self.ad_attachment = spawn();
-		bi::spawn ();
-		self.set (&qfields::ad_attachment, Ent (I(OFS_RETURN)));
+		self.set (&qfields::ad_attachment, bi::spawn ());
 		// self.ad_attachment.origin = ad_bmodel_origin(self);
 		t0 = self->ad_attachment.ofs ();
 		QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self.ofs ()));
@@ -2926,8 +2918,7 @@ void ad_trig_monbreak_delay ()
 	if (QI(QCPP_SNE(E(G->self)->target, QSTR(53425, ""))))
 	{
 		// self.owner = find(world,targetname,self.target);
-		bi::find (G->world, fld::targetname, E(G->self)->target);
-		game::self ().set (&qfields::owner, Ent (I(OFS_RETURN)));
+		game::self ().set (&qfields::owner, bi::find (G->world, fld::targetname, E(G->self)->target));
 		// if (self.owner.ad_classtype == ad_CT_FUNCBREAK) {
 		if (E(E(G->self)->owner)->ad_classtype == G->ad_CT_FUNCBREAK)
 		{
@@ -2963,8 +2954,7 @@ void ad_trig_monbreak_use ()
 	if (QI(QCPP_SNE(E(G->self)->ad_target2, QSTR(53425, ""))))
 	{
 		// self.enemy = find(world,targetname,self.ad_target2);
-		bi::find (G->world, fld::targetname, E(G->self)->ad_target2);
-		game::self ().set (&qfields::enemy, Ent (I(OFS_RETURN)));
+		game::self ().set (&qfields::enemy, bi::find (G->world, fld::targetname, E(G->self)->ad_target2));
 		// if (self.enemy.flags & ad_FL_MONSTER) {
 		if ((float)((int)E(E(G->self)->enemy)->flags & (int)G->FL_MONSTER_) != 0.0f)
 		{
@@ -3170,7 +3160,7 @@ void ad_func_breakable_vase ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_breakable_vase);
 	// void() ad_func_breakable_vase = { ad_misc_breakable_vase1(); };
-	QCPP_CALL(458058, 0, qct::ad_misc_breakable_vase1);
+	qc::ad_misc_breakable_vase1 ();
 }
 
 // ad/ad_breakable.qc:1680

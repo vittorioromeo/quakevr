@@ -2474,12 +2474,10 @@ void SaveWaypoint ()
 		// j = ftos(filecount);
 		j = bi::ftos (G->filecount).id ();
 		// k = h = zone(strcat("maps/", mapname));
-		bi::zone (bi::strcat (QSTRS(64248, "maps/"), G->mapname).bits ());
-		h = I(OFS_RETURN);
+		h = bi::zone (bi::strcat (QSTRS(64248, "maps/"), G->mapname).bits ()).id ();
 		k = I(OFS_RETURN);
 		// l = h = zone(strcat(h, ".wa"));
-		bi::zone (bi::strcat (Str (h), QSTRS(64213, ".wa")).bits ());
-		h = I(OFS_RETURN);
+		h = bi::zone (bi::strcat (Str (h), QSTRS(64213, ".wa")).bits ()).id ();
 		l = I(OFS_RETURN);
 		// unzone(k);
 		bi::unzone (k);

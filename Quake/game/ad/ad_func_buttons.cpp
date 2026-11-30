@@ -226,8 +226,7 @@ void ad_func_button_fire ()
 	if (QI(QCPP_SNE(self->ad_angletarget, QSTR(53425, ""))))
 	{
 		// self.ad_movetarget = find(world, targetname, self.ad_angletarget);
-		bi::find (G->world, fld::targetname, self->ad_angletarget);
-		self.set (&qfields::ad_movetarget, Ent (I(OFS_RETURN)));
+		self.set (&qfields::ad_movetarget, bi::find (G->world, fld::targetname, self->ad_angletarget));
 		// self.dest1 = ad_bmodel_origin(self);
 		QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self.ofs ()));
 		self.set (&qfields::dest1, QV(OFS_RETURN));

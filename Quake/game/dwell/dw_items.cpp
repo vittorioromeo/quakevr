@@ -274,11 +274,7 @@ void dw_item_artifact_haste ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_item_artifact_haste);
 	// void() dw_item_artifact_haste = { dw_powerup("progs/e2/item_haste.mdl", "Haste", "items/haste1.wav", DW_PW_HASTE); };
-	I(OFS_PARM0) = QSTR(76156, "progs/e2/item_haste.mdl");
-	I(OFS_PARM1) = QSTR(76157, "Haste");
-	I(OFS_PARM2) = QSTR(76158, "items/haste1.wav");
-	F(OFS_PARM3) = G->TRUE_;
-	QCPP_CALL(828069, 4, qct::dw_powerup);
+	qc::dw_powerup (QSTR(76156, "progs/e2/item_haste.mdl"), QSTR(76157, "Haste"), QSTR(76158, "items/haste1.wav"), G->TRUE_);
 }
 
 /*dw:QUAKED item_artifact_berserk (0 .5 .8) (-16 -16 -24) (16 16 32)
@@ -290,11 +286,7 @@ void dw_item_artifact_berserk ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_item_artifact_berserk);
 	// void() dw_item_artifact_berserk = { dw_powerup("progs/item_berserk.mdl", "Berserk", "items/axe_powerup.wav", DW_PW_BERSERK); };
-	I(OFS_PARM0) = QSTR(76159, "progs/item_berserk.mdl");
-	I(OFS_PARM1) = QSTR(76160, "Berserk");
-	I(OFS_PARM2) = QSTR(76161, "items/axe_powerup.wav");
-	F(OFS_PARM3) = G->VR_ATT_DAGGER_;
-	QCPP_CALL(828075, 4, qct::dw_powerup);
+	qc::dw_powerup (QSTR(76159, "progs/item_berserk.mdl"), QSTR(76160, "Berserk"), QSTR(76161, "items/axe_powerup.wav"), G->VR_ATT_DAGGER_);
 }
 
 // dwell/dw_items.qc:75
@@ -303,11 +295,7 @@ void dw_item_artifact_wetsuit ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_item_artifact_wetsuit);
 	// void() dw_item_artifact_wetsuit = { dw_powerup("progs/item_diving.mdl", "Wetsuit", "items/wetsuit.wav", DW_PW_WETSUIT); };
-	I(OFS_PARM0) = QSTR(76162, "progs/item_diving.mdl");
-	I(OFS_PARM1) = QSTR(62110, "Wetsuit");
-	I(OFS_PARM2) = QSTR(76163, "items/wetsuit.wav");
-	F(OFS_PARM3) = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
-	QCPP_CALL(828081, 4, qct::dw_powerup);
+	qc::dw_powerup (QSTR(76162, "progs/item_diving.mdl"), QSTR(62110, "Wetsuit"), QSTR(76163, "items/wetsuit.wav"), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 }
 
 // dwell/dw_items.qc:79
@@ -574,11 +562,7 @@ void dw_weapon_quad_shotgun ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_weapon_quad_shotgun);
 	// void() dw_weapon_quad_shotgun = { dw_weapon("progs/g_shot3.mdl", WID_SUPER_SHOTGUN, DW_VAR_ROTARY, "Rotary Shotgun"); };
-	I(OFS_PARM0) = QSTR(66922, "progs/g_shot3.mdl");
-	F(OFS_PARM1) = 5.0f;
-	F(OFS_PARM2) = G->TRUE_;
-	I(OFS_PARM3) = QSTR(76175, "Rotary Shotgun");
-	QCPP_CALL(828341, 4, qct::dw_weapon);
+	qc::dw_weapon (QSTR(66922, "progs/g_shot3.mdl"), 5.0f, G->TRUE_, QSTR(76175, "Rotary Shotgun"));
 }
 
 /*dw:QUAKED weapon_railgun (0 .5 .8) (-16 -16 0) (16 16 32)
@@ -590,11 +574,7 @@ void dw_weapon_railgun ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_weapon_railgun);
 	// void() dw_weapon_railgun = { dw_weapon("progs/g_rail.mdl", WID_LIGHTNING, DW_VAR_LANCE, "Crystal Lance"); };
-	I(OFS_PARM0) = QSTR(76176, "progs/g_rail.mdl");
-	F(OFS_PARM1) = 11.0f;
-	F(OFS_PARM2) = G->VR_ATT_DAGGER_;
-	I(OFS_PARM3) = QSTR(59970, "Crystal Lance");
-	QCPP_CALL(828347, 4, qct::dw_weapon);
+	qc::dw_weapon (QSTR(76176, "progs/g_rail.mdl"), 11.0f, G->VR_ATT_DAGGER_, QSTR(59970, "Crystal Lance"));
 }
 
 // dwell/dw_items.qc:167
@@ -628,9 +608,7 @@ void toolgun_dw_rotary ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::toolgun_dw_rotary);
 	// void() toolgun_dw_rotary = { DW_WeaponProp(WID_SUPER_SHOTGUN, DW_VAR_ROTARY); };
-	F(OFS_PARM0) = 5.0f;
-	F(OFS_PARM1) = G->TRUE_;
-	QCPP_CALL(828370, 2, qct::DW_WeaponProp);
+	qc::DW_WeaponProp (5.0f, G->TRUE_);
 }
 
 // dwell/dw_items.qc:178
@@ -639,9 +617,7 @@ void toolgun_dw_lance ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::toolgun_dw_lance);
 	// void() toolgun_dw_lance = { DW_WeaponProp(WID_LIGHTNING, DW_VAR_LANCE); };
-	F(OFS_PARM0) = 11.0f;
-	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
-	QCPP_CALL(828374, 2, qct::DW_WeaponProp);
+	qc::DW_WeaponProp (11.0f, G->VR_ATT_DAGGER_);
 }
 
 // dwell/dw_items.qc:183

@@ -537,7 +537,7 @@ void cu_misc_meat_fireworks ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_misc_meat_fireworks);
 	// void() cu_misc_meat_fireworks = {cu_target_meat_fireworks();}
-	QCPP_CALL(787266, 0, qct::cu_target_meat_fireworks);
+	qc::cu_target_meat_fireworks ();
 }
 } // namespace qc
 

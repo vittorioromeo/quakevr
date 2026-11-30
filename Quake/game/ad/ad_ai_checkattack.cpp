@@ -1652,8 +1652,7 @@ void ad_LostCheckAttack ()
 		// ad_SUB_switchEnemyTarget();
 		qc::ad_SUB_switchEnemyTarget();
 		// self.ideal_yaw = vectoyaw(self.enemy.origin - self.origin);
-		bi::vectoyaw (E(E(G->self)->enemy)->origin - E(G->self)->origin);
-		game::self ().set (&qfields::ideal_yaw, F(OFS_RETURN));
+		game::self ().set (&qfields::ideal_yaw, bi::vectoyaw (E(E(G->self)->enemy)->origin - E(G->self)->origin));
 		// self.ad_lostsearch = ad_TRUE;
 		game::self ().set (&qfields::ad_lostsearch, G->TRUE_);
 		// self.ad_lostenemy = self.enemy;
@@ -3827,8 +3826,7 @@ void ad_DemonCheckAttack ()
 		// self.pos1 = self.origin;
 		self.set (&qfields::pos1, self->origin);
 		// self.ideal_yaw = vectoyaw(self.enemy.origin - self.pos1);
-		bi::vectoyaw (E(self->enemy)->origin - self->pos1);
-		self.set (&qfields::ideal_yaw, F(OFS_RETURN));
+		self.set (&qfields::ideal_yaw, bi::vectoyaw (E(self->enemy)->origin - self->pos1));
 		// if (!ad_walkmove(self.ideal_yaw, 16)) {
 		t0 = qc::ad_walkmove(self->ideal_yaw, 16.0f);
 		if (!QI(t0))

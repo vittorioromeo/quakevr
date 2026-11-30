@@ -216,8 +216,7 @@ void ad_func_shadow_setup_controller ()
 	const FnFrame frame (fnum::ad_func_shadow_setup_controller);
 	const Ent self = game::self ();
 	// self.ad_switchfader = spawn();
-	bi::spawn ();
-	self.set (&qfields::ad_switchfader, Ent (I(OFS_RETURN)));
+	self.set (&qfields::ad_switchfader, bi::spawn ());
 	// self.ad_switchfader.ad_classtype = ad_CT_CONTROL;
 	Ent (self->ad_switchfader).set (&qfields::ad_classtype, G->MIN_CHARMER_DISTANCE_);
 	// self.ad_switchfader.owner = self;

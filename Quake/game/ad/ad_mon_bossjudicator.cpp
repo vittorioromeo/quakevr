@@ -412,8 +412,7 @@ void ad_justice_create_attachment ()
 	if (!self->ad_attachment)
 	{
 		// self.ad_attachment = spawn();
-		bi::spawn ();
-		self.set (&qfields::ad_attachment, Ent (I(OFS_RETURN)));
+		self.set (&qfields::ad_attachment, bi::spawn ());
 		// self.ad_attachment.owner = self;
 		Ent (self->ad_attachment).set (&qfields::owner, G->self);
 		// self.ad_attachment.ad_classtype = ad_CT_ATTACHMENT;
@@ -2110,7 +2109,7 @@ void ad_judge_jump1 ()
 	const FnFrame frame (fnum::ad_judge_jump1);
 	// void() ad_judge_jump1 = [ $jump1, ad_judge_jump2 ] {ad_ai_face();};
 	QCPP_STATE(96.0f, G->ad_judge_jump2);
-	QCPP_CALL(611637, 0, qct::ad_ai_face);
+	qc::ad_ai_face ();
 }
 
 // ad/ad_mon_bossjudicator.qc:1205
@@ -2211,8 +2210,7 @@ void ad_judge_jump6 ()
 	const FnFrame frame (fnum::ad_judge_jump6);
 	// void() ad_judge_jump6 = [ $jump6, ad_judge_jump7 ] {ad_monster_footstep(ad_FALSE);};
 	QCPP_STATE(101.0f, G->ad_judge_jump7);
-	F(OFS_PARM0) = G->cVR_OffHand;
-	QCPP_CALL(611712, 1, qct::ad_monster_footstep);
+	qc::ad_monster_footstep (G->cVR_OffHand);
 }
 
 // ad/ad_mon_bossjudicator.qc:1238
@@ -3399,7 +3397,7 @@ void ad_judge_dieA2 ()
 	const FnFrame frame (fnum::ad_judge_dieA2);
 	// void() ad_judge_dieA2 =[ $deathA2, ad_judge_dieA3 ] {ad_monster_check_gib();};
 	QCPP_STATE(113.0f, G->ad_judge_dieA3);
-	QCPP_CALL(612742, 0, qct::ad_monster_check_gib);
+	qc::ad_monster_check_gib ();
 }
 
 // ad/ad_mon_bossjudicator.qc:1809
@@ -3439,12 +3437,7 @@ void ad_judge_dieA6 ()
 	// void() ad_judge_dieA6 =[ $deathA6, ad_judge_dieA7 ] {
 	QCPP_STATE(117.0f, G->ad_judge_dieA7);
 	// sound (self, ad_CHAN_WEAPON, ad_GIB_SOUND_METALA, 1, ad_ATTN_NORM);};
-	I(OFS_PARM0) = G->self.ofs ();
-	F(OFS_PARM1) = G->TRUE_;
-	I(OFS_PARM2) = G->ad_GIB_SOUND_METALA;
-	F(OFS_PARM3) = 1.0f;
-	F(OFS_PARM4) = G->TRUE_;
-	QCPP_CALL(612759, 5, qct::sound);
+	qc::sound (G->self.ofs (), G->TRUE_, G->ad_GIB_SOUND_METALA, 1.0f, G->TRUE_);
 }
 
 // ad/ad_mon_bossjudicator.qc:1814
@@ -3472,7 +3465,7 @@ void ad_judge_dieA9 ()
 	const FnFrame frame (fnum::ad_judge_dieA9);
 	// void() ad_judge_dieA9 =[ $deathA9, ad_judge_dieA10 ] {ad_monster_death_postcheck();};
 	QCPP_STATE(120.0f, G->ad_judge_dieA10);
-	QCPP_CALL(612766, 0, qct::ad_monster_death_postcheck);
+	qc::ad_monster_death_postcheck ();
 }
 
 // ad/ad_mon_bossjudicator.qc:1817
@@ -3482,7 +3475,7 @@ void ad_judge_dieA10 ()
 	const FnFrame frame (fnum::ad_judge_dieA10);
 	// void() ad_judge_dieA10 =[ $deathA10, ad_judge_dieA10 ] {ad_monster_deadbody_check();};
 	QCPP_STATE(121.0f, G->ad_judge_dieA10);
-	QCPP_CALL(612769, 0, qct::ad_monster_deadbody_check);
+	qc::ad_monster_deadbody_check ();
 }
 
 // ad/ad_mon_bossjudicator.qc:1820
@@ -3501,7 +3494,7 @@ void ad_judge_dieB2 ()
 	const FnFrame frame (fnum::ad_judge_dieB2);
 	// void() ad_judge_dieB2 =[ $deathB2, ad_judge_dieB3 ] {ad_monster_check_gib();};
 	QCPP_STATE(104.0f, G->ad_judge_dieB3);
-	QCPP_CALL(612774, 0, qct::ad_monster_check_gib);
+	qc::ad_monster_check_gib ();
 }
 
 // ad/ad_mon_bossjudicator.qc:1822
@@ -3550,12 +3543,7 @@ void ad_judge_dieB7 ()
 	// void() ad_judge_dieB7 =[ $deathB7, ad_judge_dieB8 ] {
 	QCPP_STATE(109.0f, G->ad_judge_dieB8);
 	// sound (self, ad_CHAN_WEAPON, ad_GIB_SOUND_METALA, 1, ad_ATTN_NORM);};
-	I(OFS_PARM0) = G->self.ofs ();
-	F(OFS_PARM1) = G->TRUE_;
-	I(OFS_PARM2) = G->ad_GIB_SOUND_METALA;
-	F(OFS_PARM3) = 1.0f;
-	F(OFS_PARM4) = G->TRUE_;
-	QCPP_CALL(612793, 5, qct::sound);
+	qc::sound (G->self.ofs (), G->TRUE_, G->ad_GIB_SOUND_METALA, 1.0f, G->TRUE_);
 }
 
 // ad/ad_mon_bossjudicator.qc:1828
@@ -3565,7 +3553,7 @@ void ad_judge_dieB8 ()
 	const FnFrame frame (fnum::ad_judge_dieB8);
 	// void() ad_judge_dieB8 =[ $deathB8, ad_judge_dieB9 ] {ad_monster_death_postcheck();};
 	QCPP_STATE(110.0f, G->ad_judge_dieB9);
-	QCPP_CALL(612796, 0, qct::ad_monster_death_postcheck);
+	qc::ad_monster_death_postcheck ();
 }
 
 // ad/ad_mon_bossjudicator.qc:1829
@@ -3575,7 +3563,7 @@ void ad_judge_dieB9 ()
 	const FnFrame frame (fnum::ad_judge_dieB9);
 	// void() ad_judge_dieB9 =[ $deathB9, ad_judge_dieB9 ] {ad_monster_deadbody_check();};
 	QCPP_STATE(111.0f, G->ad_judge_dieB9);
-	QCPP_CALL(612799, 0, qct::ad_monster_deadbody_check);
+	qc::ad_monster_deadbody_check ();
 }
 
 // ad/ad_mon_bossjudicator.qc:1833
@@ -3692,8 +3680,7 @@ void ad_judge_spawntether ()
 	const FnFrame frame (fnum::ad_judge_spawntether);
 	const Ent self = game::self ();
 	// self.ad_movelast = spawn();
-	bi::spawn ();
-	self.set (&qfields::ad_movelast, Ent (I(OFS_RETURN)));
+	self.set (&qfields::ad_movelast, bi::spawn ());
 	// self.ad_movelast.owner = self;
 	Ent (self->ad_movelast).set (&qfields::owner, G->self);
 	// self.ad_movelast.ad_classtype = ad_CT_TETHERENT;
@@ -3803,8 +3790,7 @@ void ad_judge_awake ()
 	}
 	else
 	{
-		bi::find (G->world, fld::targetname, self->ad_tethertarget);
-		self.set (&qfields::ad_movelast, Ent (I(OFS_RETURN)));
+		self.set (&qfields::ad_movelast, bi::find (G->world, fld::targetname, self->ad_tethertarget));
 		// if (!self.ad_movelast) {
 	}
 	if (!self->ad_movelast)
@@ -4434,7 +4420,7 @@ void ad_monster_baron ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_baron);
 	// void() ad_monster_baron = { ad_monster_justice(); };
-	QCPP_CALL(613594, 0, qct::ad_monster_justice);
+	qc::ad_monster_justice ();
 }
 } // namespace qc
 

@@ -782,8 +782,7 @@ float BotPreFrame ()
 		if (self->b_frags > self->frags)
 		{
 			// if(pointcontents(self.origin) == CONTENT_LAVA)
-			bi::pointcontents (self->origin);
-			if (F(OFS_RETURN) == G->CONTENT_LAVA_)
+			if (bi::pointcontents (self->origin) == G->CONTENT_LAVA_)
 			{
 				// bot_start_topic(10);
 				qc::bot_start_topic(10.0f);
@@ -875,13 +874,9 @@ void BotSayInit ()
 	const FnFrame frame (fnum::BotSayInit);
 	const Ent self = game::self ();
 	// WriteByte(MSG_ALL, 8);
-	F(OFS_PARM0) = G->VR_ATT_DAGGER_;
-	F(OFS_PARM1) = 8.0f;
-	QCPP_CALL(428363, 2, qct::WriteByte);
+	qc::WriteByte (G->VR_ATT_DAGGER_, 8.0f);
 	// WriteByte(MSG_ALL, 1);
-	F(OFS_PARM0) = G->VR_ATT_DAGGER_;
-	F(OFS_PARM1) = 1.0f;
-	QCPP_CALL(428366, 2, qct::WriteByte);
+	qc::WriteByte (G->VR_ATT_DAGGER_, 1.0f);
 	// WriteString(MSG_ALL, self.netname);
 	F(OFS_PARM1) = self->netname.bits ();
 	F(OFS_PARM0) = G->VR_ATT_DAGGER_;

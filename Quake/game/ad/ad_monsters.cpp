@@ -215,8 +215,7 @@ void ad_monster_liquid_check ()
 	// ad_monster_feet_z = ad_monster_feet_z + self.mins_z;
 	ad_monster_feet.z = ad_monster_feet.z + E(G->self)->mins.z;
 	// self.ad_liquidbase = pointcontents(ad_monster_feet);
-	bi::pointcontents (ad_monster_feet);
-	game::self ().set (&qfields::ad_liquidbase, F(OFS_RETURN));
+	game::self ().set (&qfields::ad_liquidbase, bi::pointcontents (ad_monster_feet));
 	// if (ad_framecount < 50) {
 	if (G->ad_framecount < 50.0f)
 	{
@@ -1034,8 +1033,7 @@ void ad_monster_death_use ()
 	if (QI(QCPP_SNE(self->ad_deathtarget, QSTR(53425, ""))))
 	{
 		// self.ad_movelast = find(world, targetname, self.ad_deathtarget);
-		bi::find (G->world, fld::targetname, self->ad_deathtarget);
-		self.set (&qfields::ad_movelast, Ent (I(OFS_RETURN)));
+		self.set (&qfields::ad_movelast, bi::find (G->world, fld::targetname, self->ad_deathtarget));
 		// if (self.ad_movelast) self.target = self.ad_deathtarget;
 		if (self->ad_movelast)
 		{
@@ -1265,8 +1263,7 @@ void ad_monster_targets ()
 		}
 		else
 		{
-			bi::checkclient ();
-			self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
+			self.set (&qfields::enemy, bi::checkclient ());
 			// if (self.enemy.flags & ad_FL_CLIENT) {
 		}
 		if ((float)((int)E(self->enemy)->flags & (int)G->FL_CLIENT_) != 0.0f)
@@ -1291,8 +1288,7 @@ void ad_monster_targets ()
 		if (self->ad_angrytarget.id ())
 		{
 			// self.ad_oldenemy = find(world, targetname, self.ad_angrytarget);
-			bi::find (G->world, fld::targetname, self->ad_angrytarget);
-			self.set (&qfields::ad_oldenemy, Ent (I(OFS_RETURN)));
+			self.set (&qfields::ad_oldenemy, bi::find (G->world, fld::targetname, self->ad_angrytarget));
 			// if (self.ad_oldenemy.flags & ad_FL_MONSTER && self.ad_oldenemy.takedamage != ad_DAMAGE_NO)
 			t0 = QI((float)((int)E(self->ad_oldenemy)->flags & (int)G->FL_MONSTER_));
 			t1 = QF(t0) != 0.0f;
@@ -1327,8 +1323,7 @@ void ad_monster_targets ()
 	if (QI(QCPP_SNE(self->target, QSTR(53425, ""))))
 	{
 		// self.ad_movetarget = find(world, targetname, self.target);
-		bi::find (G->world, fld::targetname, self->target);
-		self.set (&qfields::ad_movetarget, Ent (I(OFS_RETURN)));
+		self.set (&qfields::ad_movetarget, bi::find (G->world, fld::targetname, self->target));
 		// if (self.ad_movetarget && self.ad_movespeed != -1) {
 		t0 = self->ad_movetarget.ofs ();
 		if (t0)
@@ -1343,8 +1338,7 @@ void ad_monster_targets ()
 				// self.goalentity = self.ad_movetarget;
 				self.set (&qfields::goalentity, self->ad_movetarget);
 				// self.ideal_yaw = vectoyaw(self.goalentity.origin - self.origin);
-				bi::vectoyaw (E(self->goalentity)->origin - self->origin);
-				self.set (&qfields::ideal_yaw, F(OFS_RETURN));
+				self.set (&qfields::ideal_yaw, bi::vectoyaw (E(self->goalentity)->origin - self->origin));
 				// self.nextthink = time + 0.1 + random()*0.5;
 				t0 = QI(G->time + 0.100000001f);
 				t1 = qbi::random() * 0.5f;
@@ -1457,8 +1451,7 @@ void ad_monster_spawn ()
 		// self.lefty = ad_FALSE;
 		game::self ().set (&qfields::lefty, 0.0f);
 		// self.ad_oldenemy = checkclient();
-		bi::checkclient ();
-		game::self ().set (&qfields::ad_oldenemy, Ent (I(OFS_RETURN)));
+		game::self ().set (&qfields::ad_oldenemy, bi::checkclient ());
 		// if (self.ad_oldenemy) {
 		if (E(G->self)->ad_oldenemy)
 		{
@@ -1789,8 +1782,7 @@ void ad_monster_spawn ()
 		// traceline (self.origin, self.origin+'0 0 4096', ad_TRUE, self);
 		bi::traceline (E(G->self)->origin, E(G->self)->origin + glm::vec3(0.0f, 0.0f, 4096.0f), G->TRUE_, G->self);
 		// if (pointcontents(trace_endpos) == ad_CONTENT_EMPTY) {
-		bi::pointcontents (G->trace_endpos);
-		if (F(OFS_RETURN) == G->MGH_HORDE_SQUAD_CAT_ERROR_)
+		if (bi::pointcontents (G->trace_endpos) == G->MGH_HORDE_SQUAD_CAT_ERROR_)
 		{
 			// self.flags = self.flags | ad_FL_FLY; // Stop any ground checks
 			t1 = QCPP_ADDRESS(G->self, fld::flags, 497112);
@@ -1857,8 +1849,7 @@ void ad_monster_spawn ()
 				}
 				// if (pointcontents(self.origin) == ad_CONTENT_EMPTY) self.lip = ad_FALSE;
 			}
-			bi::pointcontents (E(G->self)->origin);
-			if (F(OFS_RETURN) == G->MGH_HORDE_SQUAD_CAT_ERROR_)
+			if (bi::pointcontents (E(G->self)->origin) == G->MGH_HORDE_SQUAD_CAT_ERROR_)
 			{
 				game::self ().set (&qfields::lip, 0.0f);
 			}

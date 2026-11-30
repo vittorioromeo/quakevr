@@ -1099,8 +1099,7 @@ void ad_Think_Projectile ()
 	v0 = self->finalangle * self->ad_attack_speed;
 	self.set (&qfields::velocity, v0);
 	// self.angles = vectoangles(self.finalangle);
-	bi::vectoangles (self->finalangle);
-	self.set (&qfields::angles, QV(OFS_RETURN));
+	self.set (&qfields::angles, bi::vectoangles (self->finalangle));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.think = ad_Think_Projectile;
@@ -1461,8 +1460,7 @@ void ad_Touch_Projectile ()
 			}
 			// }
 			// if (pointcontents(self.oldorigin) == ad_CONTENT_EMPTY) {
-			bi::pointcontents (E(G->self)->oldorigin);
-			if (F(OFS_RETURN) == G->MGH_HORDE_SQUAD_CAT_ERROR_)
+			if (bi::pointcontents (E(G->self)->oldorigin) == G->MGH_HORDE_SQUAD_CAT_ERROR_)
 			{
 				// ad_tself = self;
 				ad_tself = G->self.ofs ();
@@ -2238,7 +2236,7 @@ void ad_ShalMissileTouch ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ShalMissileTouch);
 	// void() ad_ShalMissileTouch = { ad_Touch_HomingMissile(); };
-	QCPP_CALL(476898, 0, qct::ad_Touch_HomingMissile);
+	qc::ad_Touch_HomingMissile ();
 }
 
 // ad/ad_ai_projectiles.qc:1124
@@ -2299,8 +2297,7 @@ void ad_Steer_HomingMissile ()
 	v0 = self->ad_attack_track * self->ad_attack_speed;
 	self.set (&qfields::velocity, v0);
 	// self.angles = vectoangles(self.velocity);
-	bi::vectoangles (self->velocity);
-	self.set (&qfields::angles, QV(OFS_RETURN));
+	self.set (&qfields::angles, bi::vectoangles (self->velocity));
 	// self.nextthink = time + 0.2;
 	self.set (&qfields::nextthink, G->time + 0.200000003f);
 	// self.think = ad_Steer_HomingMissile;
@@ -2849,9 +2846,7 @@ void ad_Puff_Missile ()
 	I(OFS_PARM2) = QSTR(53425, "");
 	QCPP_CALL(477541, 3, qct::ad_SpawnExplosion);
 	// ad_entity_remove(self, 0.1);
-	I(OFS_PARM0) = G->self.ofs ();
-	F(OFS_PARM1) = 0.100000001f;
-	QCPP_CALL(477544, 2, qct::ad_entity_remove);
+	qc::ad_entity_remove (G->self.ofs (), 0.100000001f);
 	// };
 }
 
@@ -2861,7 +2856,7 @@ void ad_T_MissileTouch ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_T_MissileTouch);
 	// void() ad_T_MissileTouch = { ad_Touch_Missile(); };
-	QCPP_CALL(477546, 0, qct::ad_Touch_Missile);
+	qc::ad_Touch_Missile ();
 }
 
 // ad/ad_ai_projectiles.qc:1418
@@ -2993,8 +2988,7 @@ void ad_Steer_LimitedMissile ()
 	// if (self.ad_attack_angle) self.angles = vectoangles(self.velocity);
 	if (self->ad_attack_angle != 0.0f)
 	{
-		bi::vectoangles (self->velocity);
-		self.set (&qfields::angles, QV(OFS_RETURN));
+		self.set (&qfields::angles, bi::vectoangles (self->velocity));
 	}
 	// };
 }
@@ -3731,7 +3725,7 @@ void ad_GrenadeTouch ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_GrenadeTouch);
 	// void() ad_GrenadeTouch = { ad_maphack_grenade(); };
-	QCPP_CALL(478414, 0, qct::ad_maphack_grenade);
+	qc::ad_maphack_grenade ();
 }
 
 // ad/ad_ai_projectiles.qc:1905
