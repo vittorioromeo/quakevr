@@ -1,7 +1,7 @@
 // game_ent.h -- the idiomatic layer over the game's VM state, for game code rewritten from the mechanical translation
 // (docs/vr-port/GAME_CPP_IDIOMS.md): an entity as a typed value (Ent: reads through `e->field`, stores through
 // `e.set (&qfields::field, v)`), a VM string (Str), a function reference (Fn), a game function's VM frame as a scope
-// (FnFrame) and the globals as a reference (glob ()). Every operation is the memory access, check and hook of the
+// (FnFrame) and the globals as a reference (glob<QG_VIEW> ()). Every operation is the memory access, check and hook of the
 // game_rt.h macro it replaces (QSETF/QSETI/QSETV3's world check and edict-index hooks, QCPP_ENTERF/QCPP_LEAVE's frame,
 // QCPP_SNOT, QCPP_ENOT, QI truth tests), so a file rewritten on it behaves bit for bit as before: the saves (fields by
 // name), the function table (numbers by name) and the engine's view of the VM are unchanged. Header-only, no state.
@@ -10,7 +10,7 @@
 #include "game_rt.h"
 #include "game_types.h"
 #include "game_fields.h"
-#include "game_globals.h"
+// (not game_globals.h: glob<View> () reads a file's view of the globals, self () / other () SelfOther below)
 
 
 namespace game
