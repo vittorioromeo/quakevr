@@ -401,6 +401,7 @@ QVR_CVAR(vr_voicechat_attenuation, "0.5", CVAR_ARCHIVE) // voice chat: how fast 
 QVR_CVAR(vr_voicechat_radio, "0", CVAR_ARCHIVE)   // voice chat: 1 every voice at full volume wherever its player is (a radio); 0 at his head, fading with distance
 QVR_CVAR(vr_voicechat_indicator, "1", CVAR_ARCHIVE) // voice chat: ((o)) over a talking player's head, TALKING low in your view while you send
 QVR_CVAR(vr_coop_markers, "1", CVAR_ARCHIVE | QVR_OWN) // the other players' markers (vr_coopmarkers.cpp): in co-op (never in deathmatch) a marker in his colour over each other player in view, his name and distance; an arrow at the view's edge toward one out of view
+QVR_CVAR(vr_coop_flatseat, "0", CVAR_NONE) // Local Co-op: Flat-Screen Player (mixedseats; SPLITSCREEN.md, "Mixed VR + flat seats"): 1 in a headset hosting a local coop or deathmatch game (maxplayers 2 or more): a second player joins on the desktop window, playing flat with the keyboard, the mouse and the controllers, while you play in the headset with its controllers; 0 he leaves. Not saved (opt-in, phase 1)
 QVR_CVAR(vr_coop_markers_hidden, "1", CVAR_ARCHIVE | QVR_OWN) // ... a player in the view's field but behind a wall: 1 his marker dimmed where he is; 0 an arrow at the edge, as one out of view
 QVR_CVAR(vr_voicechat_test_tone, "0", CVAR_NONE)  // test: a tone of this many Hz in place of the microphone (0: the microphone; the multiplayer harness's mp_voice)
 QVR_CVAR(vr_voicechat_test_level, "0.25", CVAR_NONE) // test: vr_voicechat_test_tone's amplitude (0..1; 0 silence)

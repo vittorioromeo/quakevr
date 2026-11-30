@@ -198,6 +198,20 @@ void setInPlay(int n); // the first n seats in play, seat i driven by pad i-1 (v
                                  // first pad no seat has (in_sdl.c's IN_PadSeat)
 void setPlays(int i, bool on, int pad); // seat i (1-3) in or out of play, joined by that pad (vr_seatplay.cpp)
 
+// mixedseats (SPLITSCREEN.md, "Mixed VR + flat seats"): with a headset up, one seat 1-3 can join as the desk seat: the
+// desktop window's flat-screen player, driven by the keyboard, the mouse and the pads no other seat has, playing as
+// flatscreen play does (vrActive() is false and flatplay::active() true while it is current), while seat 0 plays in the
+// headset with the VR controllers alone. vr_coop_flatseat joins and leaves it (vr_seatplay.cpp).
+void setDesk(int i);              // seat i (in play) is the desk seat (setPlays taking it out ends that)
+[[nodiscard]] int deskJoined();   // the desk seat (-1: none), the headset up or not
+[[nodiscard]] int deskSeat();     // the seat the desktop's devices drive: the desk seat with a headset up, else 0 (C:
+                                  // CL_SeatDesk; in_sdl.c's keyboard, mouse and spare pads)
+[[nodiscard]] bool currentIsDesk(); // the current seat is the desk seat (vrActive: it plays flat)
+void deskFrame();                 // (vr_seatplay.cpp) once a host frame: the desk seat joins or leaves by vr_coop_flatseat
+[[nodiscard]] int serverSlot(int s); // (vr_seatplay.cpp) the server slot seat s's loopback has (-1: none)
+void registerMixedCommands();     // (vr_seatmixed_test.cpp) vr_seat_mixed_test
+void mixedTestFrame();            // its per-frame step (CL_SeatFrame's)
+
 // split11: a controller seat's binds for flat play on the buttons no flat key has (the triggers, A): each button's
 // command, given where seat 1's copied bindings leave the button unbound or as default.cfg has it (`stock`); the
 // Controller Bindings screen names the commands by their labels.
