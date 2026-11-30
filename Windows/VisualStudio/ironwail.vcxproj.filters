@@ -4548,6 +4548,12 @@
     <ClInclude Include="..\..\Quake\vr\vr_flathud.hpp">
       <Filter>VR</Filter>
     </ClInclude>
+    <ClCompile Include="..\..\Quake\vr\vr_flatkick.cpp">
+      <Filter>VR</Filter>
+    </ClCompile>
+    <ClInclude Include="..\..\Quake\vr\vr_flatkick.hpp">
+      <Filter>VR</Filter>
+    </ClInclude>
     <ClCompile Include="..\..\Quake\vr\vr_flatleanpose.cpp">
       <Filter>VR</Filter>
     </ClCompile>
