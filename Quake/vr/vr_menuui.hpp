@@ -62,6 +62,9 @@ bool versionBoxRect(float& x0, float& y0, float& x1, float& y1);
 // Recording after Relighting, the zoom buttons over the version box, the bindings in their box in the bottom left
 // corner, the banner at the right edge, nothing overlapping. Prints "menu_layout: N passed, M failed".
 void layoutTest_f();
+// vr_console_zone_test (vrconsole): the drop-down console, down in the headset, lies inside the menus' central zone and (con_height_vr
+// 1) fills it; its text is of a readable size. Prints "console_zone: N passed, M failed".
+void consoleZoneTest_f();
 constexpr float zoomButtonsHeight = 20.f; // their height and width (true pixels: vr_menuui.cpp's ToolbarLayout)
 constexpr float zoomButtonsWidth = 94.f;
 // The zoom buttons' top edge (menu y; the canvas's bottom without the VR menu style): the right edge's banner keeps above
@@ -224,6 +227,7 @@ struct ThumbDrawn
 // buttons, the spectator camera's switch (bottom left) or the version box's Ko-fi link (bottom right), whatever the
 // hand's pose.
 void mockLaser_f();
+void laserFingerTest_f();
 
 // vr_mock_mouse <x> <y> | <button> [click] (tests, flat screen): the desktop mouse moved to a spot of the menu (menu
 // coordinates) or onto one of the corner's buttons (as vr_mock_laser names them), as the window's mouse motion moves

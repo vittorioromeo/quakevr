@@ -345,6 +345,7 @@
 #include "gview/vr_agarmor_test.h"
 #include "gview/vr_agtune_test.h"
 #include "gview/vr_ai_props.h"
+#include "gview/vr_aihear_test.h"
 #include "gview/vr_aimcone.h"
 #include "gview/vr_aimcone_test.h"
 #include "gview/vr_airskewer_test.h"
@@ -625,6 +626,7 @@
 #include "gview/vr_probe.h"
 #include "gview/vr_projhit_test.h"
 #include "gview/vr_projinherit_test.h"
+#include "gview/vr_propbayonet_test.h"
 #include "gview/vr_propfire.h"
 #include "gview/vr_propimpact_test.h"
 #include "gview/vr_quoth.h"
@@ -14685,7 +14687,6 @@ QGV_CHECK (qgv_client, cvarh_registered);
 QGV_CHECK (qgv_client, cvarh_samelevel);
 QGV_CHECK (qgv_client, cvarh_teamplay);
 QGV_CHECK (qgv_client, cvarh_timelimit);
-QGV_CHECK (qgv_client, cvarh_vr_climb);
 QGV_CHECK (qgv_client, cvarh_vr_headbutt);
 QGV_CHECK (qgv_client, cvarh_vr_headbutt_damage);
 QGV_CHECK (qgv_client, cvarh_vr_headbutt_speed);
@@ -24684,7 +24685,6 @@ QGV_CHECK (qgv_vr_ad_player, skill);
 QGV_CHECK (qgv_vr_ad_player, cvarh_developer);
 QGV_CHECK (qgv_vr_ad_player, cvarh_vr_ad_evil);
 QGV_CHECK (qgv_vr_ad_player, cvarh_vr_ad_resistance);
-QGV_CHECK (qgv_vr_ad_player, cvarh_vr_climb);
 QGV_CHECK (qgv_vr_ad_player, cvarh_vr_climb_ladders);
 QGV_CHECK (qgv_vr_ad_player, cvarh_vr_flat_ladder);
 QGV_CHECK (qgv_vr_ad_player, vr_ad_data);
@@ -24921,7 +24921,6 @@ QGV_CHECK (qgv_vr_ad_world_test, VR_HANDGUARD_MAIN_);
 QGV_CHECK (qgv_vr_ad_world_test, QVR_VRBITS0_HANDSTRACKED_);
 QGV_CHECK (qgv_vr_ad_world_test, QVR_HS_LEFT_SHOULDER_HOLSTER_);
 QGV_CHECK (qgv_vr_ad_world_test, QVR_HS_RIGHT_HIP_HOLSTER_);
-QGV_CHECK (qgv_vr_ad_world_test, cvarh_vr_climb);
 QGV_CHECK (qgv_vr_ad_world_test, cvarh_vr_climb_ladders);
 QGV_CHECK (qgv_vr_ad_world_test, VR_Carry_Handtouch);
 QGV_CHECK (qgv_vr_ad_world_test, button_handtouch);
@@ -25320,6 +25319,11 @@ QGV_CHECK (qgv_vr_ai_props, cvarh_vr_shaft);
 QGV_CHECK (qgv_vr_ai_props, cvarh_vr_stealth_debug);
 QGV_CHECK (qgv_vr_ai_props, dog_leap1);
 QGV_CHECK (qgv_vr_ai_props, vr_nav_trail_steps);
+QGV_CHECK (qgv_vr_aihear_test, self);
+QGV_CHECK (qgv_vr_aihear_test, world);
+QGV_CHECK (qgv_vr_aihear_test, time);
+QGV_CHECK (qgv_vr_aihear_test, trace_fraction);
+QGV_CHECK (qgv_vr_aihear_test, sight_entity_time);
 QGV_CHECK (qgv_vr_aimcone, self);
 QGV_CHECK (qgv_vr_aimcone, world);
 QGV_CHECK (qgv_vr_aimcone, time);
@@ -30899,7 +30903,6 @@ QGV_CHECK (qgv_vr_cvars_gen, cvarh_vr_clash_sparks);
 QGV_CHECK (qgv_vr_cvars_gen, cvarh_vr_clash_speed);
 QGV_CHECK (qgv_vr_cvars_gen, cvarh_vr_clash_test);
 QGV_CHECK (qgv_vr_cvars_gen, cvarh_vr_clash_volume);
-QGV_CHECK (qgv_vr_cvars_gen, cvarh_vr_climb);
 QGV_CHECK (qgv_vr_cvars_gen, cvarh_vr_climb_blast_letgo);
 QGV_CHECK (qgv_vr_cvars_gen, cvarh_vr_climb_ladders);
 QGV_CHECK (qgv_vr_cvars_gen, cvarh_vr_climb_stamina);
@@ -36486,7 +36489,6 @@ QGV_CHECK (qgv_vr_melee_bash, cvarh_vr_bash_deflect_window);
 QGV_CHECK (qgv_vr_melee_bash, cvarh_vr_bash_push);
 QGV_CHECK (qgv_vr_melee_bash, cvarh_vr_bash_sound);
 QGV_CHECK (qgv_vr_melee_bash, cvarh_vr_bash_speed);
-QGV_CHECK (qgv_vr_melee_bash, cvarh_vr_climb);
 QGV_CHECK (qgv_vr_melee_bash, cvarh_vr_climb_stamina);
 QGV_CHECK (qgv_vr_melee_bash, cvarh_vr_climb_stamina_rate);
 QGV_CHECK (qgv_vr_melee_bash, cvarh_vr_counter);
@@ -39638,6 +39640,23 @@ QGV_CHECK (qgv_vr_projinherit_test, vr_pit_rocket);
 QGV_CHECK (qgv_vr_projinherit_test, vr_pit_n);
 QGV_CHECK (qgv_vr_projinherit_test, vr_pit_rel);
 QGV_CHECK (qgv_vr_projinherit_test, vr_pit_relt);
+QGV_CHECK (qgv_vr_propbayonet_test, self);
+QGV_CHECK (qgv_vr_propbayonet_test, world);
+QGV_CHECK (qgv_vr_propbayonet_test, time);
+QGV_CHECK (qgv_vr_propbayonet_test, vr_pfire_shots);
+QGV_CHECK (qgv_vr_propbayonet_test, vr_et_s);
+QGV_CHECK (qgv_vr_propbayonet_test, vr_et_t0);
+QGV_CHECK (qgv_vr_propbayonet_test, vr_et_m);
+QGV_CHECK (qgv_vr_propbayonet_test, vr_eh_flags);
+QGV_CHECK (qgv_vr_propbayonet_test, vr_eh_fw);
+QGV_CHECK (qgv_vr_propbayonet_test, vr_eh_end);
+QGV_CHECK (qgv_vr_propbayonet_test, vr_eh_start);
+QGV_CHECK (qgv_vr_propbayonet_test, vr_eh_home);
+QGV_CHECK (qgv_vr_propbayonet_test, vr_eh_ahead);
+QGV_CHECK (qgv_vr_propbayonet_test, vr_eh_down);
+QGV_CHECK (qgv_vr_propbayonet_test, vr_eh_along);
+QGV_CHECK (qgv_vr_propbayonet_test, vr_ee_target);
+QGV_CHECK (qgv_vr_propbayonet_test, vr_eh_givecmd);
 QGV_CHECK (qgv_vr_propfire, self);
 QGV_CHECK (qgv_vr_propfire, world);
 QGV_CHECK (qgv_vr_propfire, time);

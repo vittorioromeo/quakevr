@@ -18,6 +18,7 @@
 // only the corners, when they change (and a refresh now and then: the datagram may be lost), the first as a coordinate
 // and the others as 2-byte offsets from the one before, in eighths of a unit. The ends travel with the rope's beam.
 
+#include "vr_api_progs.h"
 #include "vr_ropesim.hpp"
 #include "q_types.h"
 #include <glm/vec3.hpp>
@@ -373,6 +374,7 @@ void testAim_f()
         hook->v.velocity[0] = nv.x;
         hook->v.velocity[1] = nv.y;
         hook->v.velocity[2] = nv.z;
+        VR_FindRadius_MayMove(hook); // (findradiusmoving's movers)
         vec3_t fwd{dir.x, dir.y, dir.z};
         VectorAngles(fwd, hook->v.angles);
         Con_Printf("grapple test aim: hook %d from %.2f %.2f %.2f dir %.5f %.5f %.5f\n", NUM_FOR_EDICT(hook),

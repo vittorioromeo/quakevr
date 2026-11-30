@@ -1,0 +1,8 @@
+# vrconsole: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". The drop-down console in the headset sits inside the
+# menus' central zone and fills it (vr_console_zone_test checks its rectangle).
+title The VR console inside the menus' central zone
+map vrtesthall
+god
+notarget
+cmd vr_console_zone_test
+hint Open the console (the Console button in the menu's corner, or ~): it comes down inside the middle column the menus use, filling its height and width, its text as large as the menus', with the floating keyboard under it. Drag its bottom edge with the laser to shorten it (con_height_vr); Reset in its bar fills the zone again.

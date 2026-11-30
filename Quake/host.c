@@ -114,7 +114,14 @@ cvar_t	host_fixedtick = {"host_fixedtick", "1", CVAR_NONE};
 // QVR: frames within this many seconds of a whole number of ticks run them with the frame's time spread over them (no
 // beat between a 72.1 Hz headset and the 72 Hz tick: a tick every frame, none skipped).
 cvar_t	host_fixedtick_tolerance = {"host_fixedtick_tolerance", "0.001", CVAR_NONE};
-cvar_t	host_fixedtick_max = {"host_fixedtick_max", "8", CVAR_NONE}; // QVR: the most ticks a frame catches up on
+// QVR: the most ticks a frame catches up on. The Quest's 3 (his decision 2026-12-01, tickcap3; questopt5-19 had 2): a frame
+// there that falls behind (a big AD fight's 30-60 ms frames) runs at most three ticks and the game slows a little, rather than
+// running more ticks that make the next frame slower still; the PC's 8.
+#ifdef __ANDROID__
+cvar_t	host_fixedtick_max = {"host_fixedtick_max", "3", CVAR_NONE};
+#else
+cvar_t	host_fixedtick_max = {"host_fixedtick_max", "8", CVAR_NONE};
+#endif
 // QVR: a frame behind runs no more ticks than its recent frames' length holds (floor(1.5 x their mean length in ticks) +
 // 1: 1 a frame at 125 fps, 2 at 90 or 72 Hz), the rest carried to the frames after (none dropped short of
 // host_fixedtick_max): a slow frame's catch-up spread over the next frames rather than three ticks in one (perf

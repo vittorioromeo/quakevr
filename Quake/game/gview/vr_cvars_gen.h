@@ -646,7 +646,7 @@ struct qgv_vr_cvars_gen
 	float cvarh_vr_clash_speed; // 2064
 	float cvarh_vr_clash_test; // 2065
 	float cvarh_vr_clash_volume; // 2066
-	float cvarh_vr_climb; // 2067
+	int _2067[1];
 	float cvarh_vr_climb_blast_letgo; // 2068
 	float cvarh_vr_climb_ladders; // 2069
 	float cvarh_vr_climb_stamina; // 2070

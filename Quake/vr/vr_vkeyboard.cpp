@@ -20,6 +20,7 @@
 #include "cvar.h"
 #include "cmd.h"
 #include "console.h"
+#include "screen.h"
 #include "vid.h"
 #include "q_sound.h"
 #include "keys.h"
@@ -1245,6 +1246,7 @@ struct Test
     int screen{0};
     int wait{0};
     int tries{0};
+    int consoleWaits{0}; // frames waited for the console to slide down (the Time button's place is at its foot)
     bool timestampsWere{false};
     float saved[6]{}; // kbmin: vr_keyboard_x, _y, _z, _flat_x, _flat_y, _min as they were
     float before{0.f}, beforeY{0.f}, fullH{0.f};
@@ -1473,6 +1475,12 @@ void testFrame()
                 // The drop-down console's Time button pressed with the laser's pointer (the laser's way: vr_menuui.cpp).
                 int x, y;
                 const float was = Cvar_VariableValue("con_timestamps");
+                // (The console slides down to its height first: its bar, and so the button, is at its foot.)
+                if(scr_con_current < glheight * Con_HeightFraction() - 0.5f && ++test.consoleWaits < 600)
+                {
+                    test.wait = 1;
+                    return;
+                }
                 if(Con_ButtonWindowCentre("timestamps", &x, &y))
                 {
                     Con_VRPointer(true, x, y);

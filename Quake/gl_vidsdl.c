@@ -857,10 +857,14 @@ void VID_Changed_f (cvar_t *var)
 
 void VID_RecalcConsoleSize (void)
 {
-	vid.conwidth = (scr_conwidth.value > 0) ? (int)scr_conwidth.value : (scr_conscale.value > 0) ? (int)(vid.guiwidth/scr_conscale.value) : vid.guiwidth;
-	vid.conwidth = CLAMP (320, vid.conwidth, vid.guiwidth);
+	float zx, zy, zw, zh;
+	// QVR: in the headset the console fills the menus' central zone: its width counts, the font size (scr_conscale) as in the zone
+	qboolean inzone = VR_ConsoleZone (&zx, &zy, &zw, &zh);
+	float basew = inzone ? zw : vid.guiwidth;
+	vid.conwidth = (scr_conwidth.value > 0) ? (int)scr_conwidth.value : (scr_conscale.value > 0) ? (int)(basew/scr_conscale.value) : (int)basew;
+	vid.conwidth = CLAMP (320, vid.conwidth, (int)q_max (basew, 320.f));
 	vid.conwidth &= 0xFFFFFFF8;
-	vid.conheight = vid.conwidth * vid.guiheight / vid.guiwidth;
+	vid.conheight = inzone ? (int)(vid.conwidth * zh / zw) : vid.conwidth * vid.guiheight / vid.guiwidth;
 }
 
 void VID_RecalcInterfaceSize (void)

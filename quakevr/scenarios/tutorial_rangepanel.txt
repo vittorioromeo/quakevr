@@ -1,0 +1,9 @@
+# tutorial_rangepanel: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". tutpanels (ROUND26.md):
+# vrtutorial's firing range (lesson 8), facing the Weapon Settings panel on its north wall (func_vr_worldui;
+# vrtutorial_gen.py build_room8; vr_menu_pages.inc pageTutorialWeapons).
+title Tutorial firing range: the weapon settings panel
+map vrtutorial
+start 5504 320 -120 90
+god
+notarget
+hint Point at the Weapon Settings panel. In a headset: Weapon Mode, Reloading, Two-Handed Aim, Weapon Grip, Magnetic Holsters, Crosshair. On a flat screen: Reloading, Auto Reload, Right Click Ironsight, Crosshair. Change one, turn round and try it on the range.

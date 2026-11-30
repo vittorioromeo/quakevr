@@ -212,6 +212,7 @@ void stabilize(edict_t* self, const progs::FieldOffsets& f)
                 }
             }
             v.velocity[2] = 45.f;
+            VR_FindRadius_MayMove(self); // (findradiusmoving's movers)
             v.flags = withFlag(v.flags, FL_INWATER);
             throwhit = throwhitHit;
             v.solid = static_cast<float>(SOLID_NOT_BUT_TOUCHABLE);

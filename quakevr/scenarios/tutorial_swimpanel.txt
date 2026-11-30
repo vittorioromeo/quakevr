@@ -1,0 +1,9 @@
+# tutorial_swimpanel: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". tutpanels (ROUND26.md):
+# vrtutorial's pool (lesson 4), facing the Swimming Style panel on its north wall (func_vr_worldui; vrtutorial_gen.py
+# build_room4; vr_menu_pages.inc pageTutorialSwimming).
+title Tutorial pool: the swimming panel
+map vrtutorial
+start 3656 880 280 90
+god
+notarget
+hint Point at the Swimming Style panel. In a headset: Swimming (Immersive or Vanilla), Stick Swimming, Jump Out of Water, Air Supply, Underwater FX. On a flat screen only Air Supply and Underwater FX. Change Swimming to Vanilla and dive into the pool: the stick swims you where you look.

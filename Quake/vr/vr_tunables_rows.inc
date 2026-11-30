@@ -764,6 +764,7 @@ QVR_TUNABLE_SLIDER(vr_revolver_eject_cone, "Eject Push Cone", 5.0f, 90.0f, 5.0f,
 QVR_TUNABLE_SLIDER(vr_revolver_eject_turn, "Eject Push Turn", 0.0f, 1500.0f, 25.0f, "%.0f deg/s", 0.0f, 10000.0f, "A frame with the hand turning faster adds nothing: a flick of the wrist doesn't count (0: any).")
 QVR_TUNABLE_SLIDER(vr_revolver_spin_mult, "Spin Strength", 0.0f, 3.0f, 0.05f, "%.2fx", 0.0f, 10.0f, "How fast a swipe spins it, times.")
 QVR_TUNABLE_SLIDER(vr_revolver_spin_friction, "Spin Friction", 0.0f, 3000.0f, 20.0f, "%.0f deg/s2", 0.0f, 20000.0f, "How fast a spin slows.")
+QVR_TUNABLE_SLIDER(vr_revolver_lineup_turn_time, "Line-Up Turn Time", 0.0f, 1.0f, 0.05f, "%.2f s", 0.0f, 5.0f, "Flat-screen play: after a reload cut short, the closed cylinder turns its live rounds round behind the hammer; seconds a half turn takes (a shorter turn its share; 0: at once).")
 QVR_TUNABLE_SLIDER(vr_revolver_spin_max, "Fastest Spin", 60.0f, 5000.0f, 20.0f, "%.0f deg/s", 60.0f, 20000.0f, "A spin's speed at most.")
 QVR_TUNABLE_SLIDER(vr_revolver_hand_reach, "Hand Reach", 0.0f, 8.0f, 0.25f, "%.2f units", 0.0f, 40.0f, "How near the swung-out cylinder (beyond its radius) the other hand spins it or pushes it home.")
 
@@ -3228,3 +3229,6 @@ QVR_TUNABLE_SLIDER(vr_armrun_alt, "Alternation", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f
 QVR_TUNABLE_SLIDER(vr_armrun_axis, "Forward-Back Share", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 1.0f, "The least share of a pump's motion that is forward or back, not up, down or across (a slash) (vr_armrun_axis).")
 QVR_TUNABLE_SLIDER(vr_armrun_swings, "Pumps to Start", 1.0f, 8.0f, 1.0f, "%.0f", 1.0f, 20.0f, "Good pumps in a row (half swings, either hand) before it counts as running (vr_armrun_swings).")
 QVR_TUNABLE_SLIDER(vr_armrun_grace, "Grace Time", 0.1f, 2.0f, 0.05f, "%.2f s", 0.0f, 5.0f, "Seconds after the last good pump that the swinging still counts; then the speed eases back (vr_armrun_grace).")
+QVR_TUNABLE_GROUP("Combat > Stealth AI")
+QVR_TUNABLE_SLIDER(vr_stealth_ambush_hear, "Ambushers Hear Your Shots Within", 0.0f, 1500.0f, 50.0f, "%.0f u", 0.0f, 4000.0f, "A shot of yours in line with a monster placed in ambush (the same room, clear air) and this near turns it to look at you; it wakes only on seeing you (Quake's ambush), at once within 120 units in sight. Round a corner or farther it stays deaf. 0: ambushers deaf to every noise (vr_stealth_ambush_hear).")
+QVR_TUNABLE_CYCLE(vr_stealth_share_fight, "Join an Ally Seen Fighting", "An Idle or Alert monster that sees an ally fighting you (hit, shooting, chasing you) in front of it, in line and within Monsters in Sight Join, joins the fight; ambushers excepted. Off: only at the moment the ally turned Hostile (vr_stealth_share_fight).", {0.0f, "Off"}, {1.0f, "On"})
