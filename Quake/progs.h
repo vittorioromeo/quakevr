@@ -368,25 +368,6 @@ int SAVE_NUM_FOR_EDICT (savedata_t *save, edict_t *e);
 
 #define	NEXT_EDICT(e)		((edict_t *)( (byte *)e + qcvm->edict_size))
 
-// QVR (questopt5-3): a walk of every edict (4,500 in AD's big maps, each several KB apart) waits on memory for the few
-// cache lines it reads of each; ED_Prefetch asks for those of an edict a few on early: its header (.free, the leaves),
-// .modelindex to .solid, .frame and .nextthink. A hint (it never faults), so an address past num_edicts is harmless.
-#define ED_PREFETCH_AHEAD 8
-static inline void ED_Prefetch (const edict_t *e)
-{
-#if defined(__clang__) || defined(__GNUC__)
-	__builtin_prefetch (e);
-	__builtin_prefetch (&e->oldframe);
-	__builtin_prefetch (&e->v.modelindex);
-	__builtin_prefetch (&e->v.frame);
-	__builtin_prefetch (&e->v.nextthink);
-#else
-	(void)e;
-#endif
-}
-// The edict `ahead` past e, unchecked (for ED_Prefetch only).
-#define ED_AHEAD(e, ahead) ((const edict_t *)((const byte *)(e) + (ahead) * qcvm->edict_size))
-
 
 #define	EDICT_TO_PROG(e)	(int)((byte *)e - (byte *)qcvm->edicts)
 #define PROG_TO_EDICT(e)	((edict_t *)((byte *)qcvm->edicts + e))

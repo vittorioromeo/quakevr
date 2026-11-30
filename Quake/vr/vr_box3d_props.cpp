@@ -866,14 +866,9 @@ void prebuildPropHulls(const za::Vector<uint8_t>& carried)
     {
         return;
     }
-    const bool prefetch = !(static_cast<int>(sv_perf_off.value) & 32); // (questopt5-3: ED_Prefetch)
     for(int num = svs.maxclients + 1; num < qcvm->num_edicts; num++)
     {
         edict_t* ent = EDICT_NUM(num);
-        if(prefetch)
-        {
-            ED_Prefetch(ED_AHEAD(ent, ED_PREFETCH_AHEAD));
-        }
         if(ent->free || (num < static_cast<int>(world->slots.size()) && world->slots[num].kind != Kind::None) ||
            (num < static_cast<int>(carried.size()) && carried[num]))
         {
@@ -1127,14 +1122,9 @@ void syncEntities(float dt)
     double newSpentMs = 0.0;
     int newProps = 0;
     world->syncingEntities = true;
-    const bool prefetch = !(static_cast<int>(sv_perf_off.value) & 32); // (questopt5-3: ED_Prefetch)
     for(int num = 1; num < qcvm->num_edicts; num++)
     {
         edict_t* ent = EDICT_NUM(num);
-        if(prefetch)
-        {
-            ED_Prefetch(ED_AHEAD(ent, ED_PREFETCH_AHEAD));
-        }
         Slot& s = slotOf(num);
         const Kind want = ent->free ? Kind::None : kindOf(ent, num, carried);
         if(want != s.kind || (want != Kind::None && stale(ent, s)))

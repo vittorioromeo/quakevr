@@ -78,9 +78,8 @@ typedef struct
 // 1 a move meets entities only short of where the world stops it (SV_MoveRun), 2 a sight line walks past every
 // non-BSP entity at once (SV_ClipToLinks), 4 the weapon records' sweep checks the last referrers first (vr_server.cpp);
 // questopt5-3: 8 the climbable ropes' look for new ropes steps the edict index (vr_climbrope.cpp), 16 Monster Health's
-// look for new monsters steps the index's FL_MONSTER (vr_mgroups.cpp), 32 the walks of every edict prefetch ahead
-// (ED_Prefetch: SV_Physics, SV_WriteEntitiesToClient, Box3D's sync), 64 the armour sent checks only the entities that
-// can have some (vr_agarmor.cpp serverFrame).
+// look for new monsters steps the index's FL_MONSTER (vr_mgroups.cpp), 64 the armour sent checks only the entities
+// that can have some (vr_agarmor.cpp serverFrame). (32 unused: ED_Prefetch was worse on the Quest, taken out.)
 cvar_t sv_perf_off = {"sv_perf_off", "0", CVAR_NONE};
 
 
