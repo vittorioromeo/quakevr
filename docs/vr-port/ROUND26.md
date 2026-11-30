@@ -11580,3 +11580,15 @@ world-space panels"
 - **Not done (phase 2 and the brief's 3-4)**: a trace so walls hide a panel, redraw only on change, scrolling a tall
   panel, drop-downs on panels, haptic ticks, two hands on two panels, the flat tip over the vrtutorial panel, panels in
   vrstart.
+
+## Unused includes by tool; the internal headers pruned (branch agent/includes11, 2026-11-30)
+
+His words (2026-12-01, items 1 and 5): untangle headers (forward declarations, function bodies out of headers) and
+"Use a tool like IWYU or clang-tidy and iteratively clean up unused includes." Build only, no tests (his include-work rule).
+Tools in Misc/quakevr/includes/ (clang-include-cleaner): header_prune.py (a header's own unused includes out, its users
+given what they used through them, a syntax-check put-back loop), drop_unused.py (removal only, kept only if the file
+compiles in both flavours), hoist_inc_includes.py (menu .inc pieces' includes at file scope). Nine internal headers
+pruned (box3d 95 -> 44 includes, vr_zancle.hpp among them; menu 92 -> 28; view 127 -> 41; six more ~30 each), 148 files
+lost 324 unused includes; objects identical or same symbols. CBA: vr_box3d_internal.hpp 238 -> 122 ms a user,
+vr_menu_internal.hpp 688 -> 375 ms (a loaded machine both runs). vr_api.h forward declarations not done: six of the
+engine types it names are anonymous structs. Numbers and next steps: BUILD_SPEED.md, includes11.
