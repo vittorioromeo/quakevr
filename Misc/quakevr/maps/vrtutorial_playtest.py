@@ -2,7 +2,7 @@
 # it teaches, and checks each gate's outcome. The walks use the mock autopilot (vr_mock_walk_to: the head faces the next
 # point, the stick pushes forward); hands press, grip, punch, throw, load and aim with the vr_mock_* commands.
 #
-#   python Misc/quakevr/maps/vrtutorial_playtest.py script [--god] [--from GATE] [--ledge]   # writes quakevr/vrtut2play.cfg
+#   python Misc/quakevr/maps/vrtutorial_playtest.py script [--god] [--from GATE] [--to GATE] [--ledge]   # writes quakevr/vrtut2play.cfg
 #   bash <kit>/run.sh <agent> -Timeout 900 -Script "exec vrtut2play.cfg" -Filter "^PT|vr_mock_walk_to|Player pos|^health|ENGINE|TIMEOUT" > out.txt
 #   python Misc/quakevr/maps/vrtutorial_playtest.py check < out.txt                 # the gate table
 #
@@ -294,15 +294,17 @@ def g3_jump_climb():
 
 def g4_swim():
     mark("swim", "start")
-    # the SWIMMING button on room 4a's north wall (x 3760, z UP + 48): Vanilla (the stick moves you where you look)
-    walk(3760, 936, 4, 200)
+    # the Swimming Style panel on room 4a's north wall (tutpanels: a world menu panel, the map's third; it was a
+    # SWIMMING button): its Swimming row clicked on its left half (the row at 0.4 down): Vanilla (the stick moves you
+    # where you look). (vr_worldui_point: the mock's pointer, as vr_worldui_panels_test's.)
+    walk(3680, 936, 4, 200)
     c("vr_mock_turn_to 90")
     w(40)
-    c("vr_debug_wallbuttons 1")
-    press_hand("off", 3760, 951, UP + 48, 30)
-    # (the button's command (vr_setup_option swim) is a localcmd: queued after the rest of this cfg, which is all in
-    # the command buffer already; the press is checked by its line, and the setting it makes is set here)
-    c("vr_debug_wallbuttons 0", "vr_swim 0", "vr_mock_turn_to 0")
+    c("vr_worldui_point 2 0.3 0.4")
+    w(20)
+    c("+attack", "wait", "wait", "wait", "-attack")
+    w(20)
+    c("vr_worldui_point off", "vr_swim", "vr_mock_turn_to 0")
     w(40)
     # into pool A from its west side, down, north through the passage, east, up into pool B
     walk(3800, 800, 8, 150)
@@ -691,14 +693,16 @@ def g14_bash():
     """Lesson 13: the armed grunt (an axe) comes over the bridge 4 s after he is in: beaten with fists here (lesson
     7's), or knocked into the pit; then the batting buttons (a spike, a grenade) and out by the south door."""
     mark("bash", "start")
-    walk(2380, -624, 8, 200)            # the bridge's west end
+    walk(2410, -624, 8, 200)            # the bridge's west end (the pit from x 2448)
     w(200)
-    c("vr_mock_turn_to monster", "vr_mock_walk_to monster 36")
+    # he comes over the bridge to his axe's reach: met there, turned to, not chased (a chase followed him over the
+    # bridge's edge as the blows pushed him: both in the pit, the player stuck in it with god mode on, seed 1)
+    c("vr_mock_turn_to monster")
     fist(True)
     for _ in range(14):
         c('vr_mock_play "%s"' % PUNCH)
         w(110)
-        c("vr_mock_walk_to monster 36", "viewpos")
+        c("vr_mock_walk_to 2410 -624 8", "viewpos")
     c("vr_mock_turn_to off", "vr_mock_walk_to off")
     fist(False)
     w(30)
@@ -777,7 +781,9 @@ def g16_arena():
     c("vr_weapon_grab_anywhere 0")  # (a gun knocked away is taken again by its handle: the mock can't find one lying)
     walk(1100, -640, 8, 300)        # in: the door shuts, the countdown, the waves
     w(72 * 7)
-    for k in range(30):
+    # (50 rounds of about 4.6 s: from the start, seed 1, 30 ended in wave 2: the nearest weapon lying is often an axe or
+    # an empty gun, that fires nothing for a round; alone, --from arena, it cleared in about 20)
+    for k in range(50):
         c("vr_mock_turn_to monster", "vr_mock_hand_aim main monster", "vr_mock_walk_to monster 70")
         for _ in range(6):
             w(30)
@@ -1089,7 +1095,7 @@ LINE_CHECKS = [
     ("grunt_dead", r"spawner r7_spawn: all dead", "the grunt beaten with fists"),
     ("rifle", r"weapon: main hand takes weapon (15|4) ", "the grunt's gun taken by hand"),
     ("rifle_held", r"(?m)(Grunt's )?Shotgun taken into the main hand, [\d.]+ units from its handle$", "held by its handle (ready to fire)"),
-    ("swim_button", r"button: \S+ \(target \"\"\) pressed by player: hand", "the SWIMMING button pressed by hand"),
+    ("swim_button", r'"vr_swim" is "0"', "the Swimming Style panel set to Vanilla (a click on its Swimming row)"),
 ]
 
 CHECKS = [
