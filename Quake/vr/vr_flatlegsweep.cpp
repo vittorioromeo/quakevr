@@ -27,7 +27,6 @@
 #include "Zancle/Base/IntTypes.hpp"
 #include "vr_box3d.hpp"
 #include "vr_climb.hpp"
-#include "vr_edictindex.hpp"
 #include "vr_flatkick.hpp"
 #include "vr_flatmove.hpp"
 #include "vr_flatplay.hpp"
@@ -321,7 +320,7 @@ void sweepLeg(edict_t* player, ServerSweep& s, float u0, float u1)
     const float yaw = player->v.v_angle[1];
     const glm::vec3 org = geom::vec(player->v.origin);
     const float z = player->v.absmin[2] + za::clamp(vr_flat_legsweep_hit_height.value, -8.f, 32.f);
-    for(int e = edictindex::nextFlagged(0, FL_MONSTER); e > 0; e = edictindex::nextFlagged(e, FL_MONSTER))
+    for(int e = 1; e < qcvm->num_edicts; e++) // (every edict: a sweep is short; the index missed a slot just reused)
     {
         edict_t* m = EDICT_NUM(e);
         const int solid = static_cast<int>(m->v.solid);
@@ -373,6 +372,7 @@ void sweepLeg(edict_t* player, ServerSweep& s, float u0, float u1)
 constexpr int testGiveUp = 900;
 constexpr int watchFrames = 90;   // the monster watched after its sweep ends (down and fallen within it)
 constexpr int bigTries = 12;
+constexpr int settleFrames = 30; // the fresh monster left to come in (its spawn, its drop to the floor) before the sweep
 constexpr za::U64 rollSeed = 1201u;
 
 struct Series
@@ -687,7 +687,17 @@ void judge(SweepTest& t, const edict_t* p)
             break;
         }
         case Stage::Settle:
-            if(t.frames >= 3 && flatplay::crouchRatio() > 0.5f && !busy() && !flatkick::busy())
+            if(const edict_t* m = liveMonster(t.monster); t.frames == settleFrames && m &&
+                                                          glm::length(geom::vec(m->v.origin) - geom::vec(p->v.origin)) > series[t.series].dist + 6.f)
+            {
+                // (Put farther than asked: the spawn found its place taken. Another one, where it was asked for.)
+                Con_Printf("flat_legsweep_test: %s %d put %.0f away (asked %.0f): another\n", series[t.series].name, t.trial,
+                    glm::length(geom::vec(m->v.origin) - geom::vec(p->v.origin)), series[t.series].dist);
+                t.stage = Stage::Spawn;
+                t.frames = 0;
+                break;
+            }
+            if(t.frames >= settleFrames && flatplay::crouchRatio() > 0.5f && !busy() && !flatkick::busy())
             {
                 if(const edict_t* m = liveMonster(t.monster))
                 {
@@ -721,6 +731,11 @@ void judge(SweepTest& t, const edict_t* p)
                 if(t.series == 0 && t.trial == 0)
                 {
                     t.stamina = report.stamina;
+                }
+                if(const edict_t* m = liveMonster(t.monster); m && vr_flatplay_debug.value)
+                {
+                    Con_Printf("flat_legsweep_test: the sweep starts: the %s %.1f away, his yaw %.0f, its origin %.0f %.0f\n", series[t.series].name,
+                        glm::length(geom::vec(m->v.origin) - geom::vec(p->v.origin)), p->v.v_angle[1], m->v.origin[0], m->v.origin[1]);
                 }
                 t.stage = Stage::Watch;
                 t.frames = 0;

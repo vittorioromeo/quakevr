@@ -12243,3 +12243,38 @@ occluded, etc.)." And: "One more small thing: crosshair should be hidden when th
 - A world panel's arrow cursor up (worldui::pointing(), static on or off): the visor crosshair is not drawn and Quake's own is hidden too
   (VR_FlatXhairOn); back when the cursor goes.
 - Test: flatxhair_test.sh scenarios staticflush/staticwall/staticthrow and panel/panelstatic/panelaway (37 passed, 0 failed).
+
+## sweepkick: the crouched leg sweep on the kick key (branch agent/sweepkick, 2026-12-01)
+
+His words (2026-12-01, verbatim): "Kicking while crouched should perform a new move, a leg sweep kick. One of the legs
+should quickly go out in front of the player near floor height, and horizontally sweep. Enemies caught in the sweep will
+be affected with the same effect as a VR leg sweep with a weapon, taking account of the direction the kick comes from.
+Like the front kick, make every aspect of this feature fully customizable. The leg sweep should do minimal damage, and
+cost more stamina than a normal kick. It should be effective against normal humanoids, less effective against bigger
+enemies such as death knights and ogres, useless against enemies like the shambler."
+
+- What it does: FLATPLAY.md, "The leg sweep". New file Quake/vr/vr_flatlegsweep.cpp (client: the drawn sweep; server:
+  `gameStart` on impulse 113, `serverFrame` from VR_ServerFrameEnd after the headset leg sweep's). Hooks: flatkick::press
+  (crouched: the sweep, the front kick counted refused as before), vr_avatar_legs.cpp (the legs), vr_avatar.cpp (the
+  trunk's lean and turn), vr_flatmove.cpp (the view, now with a yaw), vr_flatplay.cpp (init, frame, the hands),
+  weapons.cpp (impulse 113: 60-79, 81-89 and 24-38 are the flat holsters'), seat::Part::FlatLegSweep,
+  srvrandom::Stream::FlatLegsweep. 43 tunables (Flatscreen > Leg Sweep).
+- Tiers (by the ragdoll triggers' group setting and the grapple's mass table): normal (<= 120 kg): grunt 80, zombie 70,
+  knight 90, enforcer 100; big (<= 400 kg): mummy 140, death knight 150, sword/ranged knights 150, ogre 250 (the ogre
+  group's headset Leg Sweep is off; this sweep takes it, big); none: shambler 600 and everything without humanoid legs
+  (dogs, fiends, spawns, ...). Damage on every contact (also when it keeps its feet; a shambler lost 3 for 2: the
+  game's own scaling).
+- The game's sweep walks every edict, not edictindex::nextFlagged(FL_MONSTER): with the index, one fresh ogre (a
+  just-reused edict slot) in 12 was never met in two runs; walking the edicts it is met every time. The headset leg
+  sweep (vr_legsweep.cpp) uses the index the same way: maybe the same miss there (not changed here).
+- Drawn reach: the crouched hip sits back, so the foot reaches ~24 units from his middle at full stretch (1.5); the
+  game's Hit Radius is 30 (plus Hit Width 8 round the leg). His to tune if the foot looks short of the legs it sweeps.
+- Test `vr_flat_legsweep_test [shots]` (flat-screen, vrtesthall, god, notarget): 18/0. Grunts 3/3 met and down, the
+  sweep through their legs to his left (0.87), each falling against it; the left leg once (to his right); death knights
+  12 met, 3 down; ogres 12 met, 5 down (seeded); shamblers 3 met, 0 down; stamina 45 vs the front kick's 30; standing,
+  the key kicks. Drawn: foot 5.4 over his feet, -45..75 degrees, reach 23.6, foot on the view at y -0.94 halfway.
+  Run: `run.sh <tree> -ExtraArgs "-flatscreenmode" -Script "map vrtesthall; god; notarget; vr_flat_legsweep_test shots"
+  -QuitOn "flat_legsweep_test: [0-9]+ passed"`; `flat_kick_strip.py <shots> <out.png>` makes the strip (its labels are
+  the kick's). Checklist scene `flat_legsweep`.
+- `vr_flat_kick_test`: 12/2 on this branch with the sweep off too (`vr_flat_legsweep_enable 0`): "foot near the middle
+  of the screen" (y -0.42) and "knockdown chance 1.75 times": checks before its crouched step, not the sweep's path.
