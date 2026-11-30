@@ -12092,3 +12092,18 @@ His words (2026-12-01), after part 2's leftovers: "Can any of these also be adde
   left in the C files (doom/qvr_doom_dll.c, doom/qvr_doom_force.h, vr_crtheap_info.c). zancle_builtins.py knows the new
   macros; zancle.vcxproj lists the headers.
 - Build only (his rule): Release 0 warnings, Android build_native.sh. No game file touched (no idiom hash needed).
+
+## wuihead: world-panel page names bigger and centred
+
+His words (2026-12-01): "The "World Panel Text: Title Size" doesn't seem to affect the size of the subsection names. ... I would like to
+affect the "Turning and Looking" text size to be bigger and centered. I think that's not a "title". Please add more cvars/tunables for that
+specifically, and ensure that these subsection headers are horizonally centered in world UIs".
+
+- "Turning and Looking" is the page's name (drawn over the rows), not a section header row; vr_flat_wuitext_title only scaled the header
+  rows (so it never touched it), and the name was centred on the canvas, not on the panel's rows. Now on world panels the name is
+  drawn at vr_flat_wuitext_head (1.25 x) centred on the rows' middle, with vr_flat_wuitext_head_above (4) / _below (2) menu pixels of space;
+  the layout grows with it and the name counts in the panel's fit (noteWorldRow). Debug > Tunables: "Page Name Size/Space Above/Space Below".
+  The old row is relabelled "Section Header Size" (header rows inside a page). The header style has no colour boost, so none added.
+- Each world panel now keeps its own rows' middle (worldCentres) and is redrawn once when it moved, so the first frame is centred too (the
+  one shared value was the previously drawn panel's). lookScale/title layout test the shown instance, not only the drawn one.
+- Tests: vr_worldui_panels_test 20/0. Normal menus unchanged.
