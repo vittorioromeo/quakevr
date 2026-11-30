@@ -387,3 +387,5 @@ renumbered sections go back to their defaults.
   arena, physics (Ropes, Ragdolls, Bodies). Counts: installer 13, quest 22, vr 150, flatscreen 63, menus 31, graphics 13,
   weapons 39, enemies 48, physics 13, body 2, mods 26, ad 15, dwell 7, quoth 10, arena 11, multiplayer 49,
   splitscreen 3, recording 3, tools 31, audio 3.
+
+- 2026-11-30 cltidy4: [New] emptied (30 stale twins dropped, 39 sorted/merged), each sub-heading ordered Flat-screen, Flat-screen or VR, VR.

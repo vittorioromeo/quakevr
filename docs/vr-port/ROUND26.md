@@ -10194,3 +10194,8 @@ Full numbers, tables and the ClangBuildAnalyzer summary: BUILD_SPEED.md, "buildp
 - Tests: builds of every variant (rc 0), the kit build (ccache + unity), smoke runs (e1m1, e2m2) on the ccache and the
   unity exes. Files: quakevr.cache.props, quakevr.props (targets QvrGameUnity, QvrOneBatch, QvrBuildLibsBeforeLink),
   Misc/quakevr/game_unity.py, the kit's build.sh ccache block.
+
+## cltidy4: checklist tidy, pre-flat-test pass (branch agent/cltidy4, 2026-11-30)
+
+- Retire pass: nothing ticked and unretired. [New] held 69 lines: 30 were stale twins (same text, older tags) of lines already sorted, dropped; the other 39 went into sections 1, 2, 3, 4, 6, 10, 11 (new sub-headings in section 2: Filter panel and search, Keyboards and text editing, Sound and voice chat).
+- Merged: main-menu lettering (VR Calibration, Go to Hub, Download Maps w, Splitscreen row), Advanced Settings moves, filter panel (Grey/Hide, size), typing in the filter box, Ironwail rows, Back loop, keyboard minimize/drag/on-screen, text editing, mic, hit zones, dazzle, weapon identity, QuakeC to C++, flat render scale rows. Within every sub-heading: Flat-screen first, then Flat-screen or VR, then the rest. A bad {test:e1m1} became hub_start. checklist_tests_check: 129 passed, 0 failed.
