@@ -3,7 +3,10 @@
 // fire, electricity, embers and shells.
 
 #include "q_types.h"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
+#include <glm/common.hpp>
+#include <glm/geometric.hpp>
 #include "bspfile.h"
 #include "render.h"
 #include "client.h"

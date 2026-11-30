@@ -1,7 +1,11 @@
 #include <stdint.h>
 #include <string.h>
 #include "q_types.h"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
+#include <glm/common.hpp>
+#include <glm/geometric.hpp>
+#include <glm/trigonometric.hpp>
 #include <glm/gtc/quaternion.hpp>
 #include "q_stdinc.h"
 #include "sys.h"

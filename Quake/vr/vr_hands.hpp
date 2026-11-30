@@ -4,8 +4,10 @@
 
 #pragma once
 
+#include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
+#include <glm/mat3x3.hpp>
 #include <glm/gtc/quaternion.hpp>
-#include <glm/glm.hpp>
 
 namespace qvr::hands
 {

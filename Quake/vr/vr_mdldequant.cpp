@@ -35,7 +35,9 @@
 #include "q_types.h"
 #include "vr_diskcache.hpp"
 #include "vr_jobs.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/geometric.hpp>
+#include <glm/trigonometric.hpp>
 #include "q_limits.h"
 #include "sys.h"
 #include "strl_fn.h"

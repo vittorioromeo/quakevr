@@ -3,7 +3,10 @@
 // test. Moved out of vr_box3d_diag.cpp; what they share with it is vr_box3d_diag_internal.hpp.
 
 #include "q_types.h"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/geometric.hpp>
+#include <glm/trigonometric.hpp>
+#include <glm/ext/scalar_constants.hpp>
 #include <glm/gtc/quaternion.hpp>
 #include "q_stdinc.h"
 #include "sys.h"

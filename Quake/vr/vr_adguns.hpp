@@ -15,7 +15,7 @@
 #pragma once
 
 #include "q_types.h"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
 #include "q_stdinc.h"
 
 #include "Zancle/Base/SizeT.hpp"

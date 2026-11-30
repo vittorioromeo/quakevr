@@ -7,7 +7,10 @@
 #include "vr_adguns.hpp"
 #include "vr_gunvariants.hpp"
 #include "vr_anchor.hpp"
+#include <glm/vec3.hpp>
+#include <glm/geometric.hpp>
 #include <glm/glm.hpp>
+#include <glm/trigonometric.hpp>
 #include <math.h>
 #include "q_stdinc.h"
 #include "q_limits.h"

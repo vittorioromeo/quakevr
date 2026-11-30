@@ -12,7 +12,10 @@
 #include "vr_cvars.hpp"
 #include "vr_decals.hpp"
 #include "vr_drips.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
+#include <glm/common.hpp>
+#include <glm/geometric.hpp>
 #include "q_items.h"
 #include "mathlib.h"
 #include "cmd.h"

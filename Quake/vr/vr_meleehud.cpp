@@ -1,6 +1,7 @@
 // vr_meleehud.cpp -- see vr_meleehud.hpp.
 
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/geometric.hpp>
 #include "render.h"
 #include "client.h"
 #include "gl_model.h"

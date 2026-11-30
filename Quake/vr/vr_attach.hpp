@@ -12,7 +12,8 @@
 #include "progs.h"
 #include "gl_model.h"
 
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/mat3x3.hpp>
 
 namespace qvr::attach
 {

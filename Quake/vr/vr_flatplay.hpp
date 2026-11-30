@@ -15,7 +15,8 @@
 #include "cvar_type.h"
 #include <stdio.h>
 #include "vr_tunables_api.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/mat3x3.hpp>
 #include "q_stdinc.h"
 #include "cvar.h"
 #include "vr_hands.hpp"

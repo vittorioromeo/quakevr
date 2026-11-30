@@ -6,7 +6,8 @@
 #include "vr_rig2.hpp"
 #include "vr_backend.hpp"
 #include "vr_cvars.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/geometric.hpp>
 #include "common.h"
 #include "cvar.h"
 #include "cmd.h"

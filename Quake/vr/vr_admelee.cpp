@@ -1,7 +1,10 @@
 // vr_admelee.cpp -- see vr_admelee.hpp.
 
 #include "q_types.h"
-#include <glm/glm.hpp>
+#include <glm/vec2.hpp>
+#include <glm/vec3.hpp>
+#include <glm/common.hpp>
+#include <glm/geometric.hpp>
 #include "q_stdinc.h"
 #include "q_limits.h"
 #include "strl_fn.h"

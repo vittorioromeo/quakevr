@@ -44,7 +44,9 @@
 #include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/Math/Tan.hpp"
 
-#include <glm/glm.hpp>
+#include <glm/fwd.hpp>
+#include <glm/geometric.hpp>
+#include <glm/matrix.hpp>
 #include <glm/gtc/quaternion.hpp>
 
 

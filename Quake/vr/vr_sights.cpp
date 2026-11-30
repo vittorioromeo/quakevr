@@ -7,7 +7,7 @@
 #include "vr_color.hpp"
 #include "vr_cvars.hpp"
 #include "vr_hue.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
 #include "q_limits.h"
 #include "common.h"
 #include "cvar.h"

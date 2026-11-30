@@ -25,7 +25,7 @@
 #include "gl_model.h"
 #include "vr_testkit.hpp"
 
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
 
 namespace qvr::kickcancel
 {

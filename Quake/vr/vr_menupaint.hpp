@@ -13,7 +13,7 @@
 #include "Zancle/Math/Fmin.hpp"
 #include "Zancle/Math/Sqrt.hpp"
 
-#include <glm/glm.hpp>
+#include <glm/vec4.hpp>
 
 namespace qvr::menupaint
 {

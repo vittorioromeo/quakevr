@@ -7,7 +7,8 @@
 #include "vr_mem.hpp"
 #include "vr_waveeditor.hpp"
 #include "vr_cvars.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec2.hpp>
+#include <glm/vec3.hpp>
 #include "common.h"
 #include "progs.h"
 #include "server.h"

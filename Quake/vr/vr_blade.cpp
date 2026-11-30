@@ -2,7 +2,13 @@
 
 #include "vr_blade.hpp"
 #include "cvar_type.h"
-#include <glm/glm.hpp>
+#include <glm/vec2.hpp>
+#include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
+#include <glm/mat4x4.hpp>
+#include <glm/geometric.hpp>
+#include <glm/trigonometric.hpp>
+#include <glm/gtc/type_ptr.hpp>
 #include "common.h"
 #include "protocol.h"
 #include "cmd.h"
@@ -24,7 +30,6 @@
 #include "Zancle/Math/Floor.hpp"
 #include "Zancle/Math/MinMax.hpp"
 
-#include <glm/gtc/type_ptr.hpp>
 
 namespace qvr::blade
 {

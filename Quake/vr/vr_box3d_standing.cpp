@@ -1,6 +1,13 @@
 #include "q_types.h"
 #include "cvar_type.h"
-#include <glm/glm.hpp>
+#include <glm/vec2.hpp>
+#include <glm/vec3.hpp>
+#include <glm/mat3x3.hpp>
+#include <glm/common.hpp>
+#include <glm/geometric.hpp>
+#include <glm/trigonometric.hpp>
+#include <glm/vector_relational.hpp>
+#include <glm/ext/scalar_constants.hpp>
 #include <glm/gtc/quaternion.hpp>
 #include "q_stdinc.h"
 #include "common.h"

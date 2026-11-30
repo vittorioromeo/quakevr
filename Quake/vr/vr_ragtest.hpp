@@ -9,7 +9,7 @@
 
 #pragma once
 
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
 #include "vr_ragactive.hpp"
 
 namespace qvr::ragtest

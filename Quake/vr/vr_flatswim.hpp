@@ -2,7 +2,7 @@
 // docs/vr-port/FLATPLAY.md, "Swimming").
 #pragma once
 
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
 #include "vr_hands.hpp"
 
 namespace qvr::flatswim

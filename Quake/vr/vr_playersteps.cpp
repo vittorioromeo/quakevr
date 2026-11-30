@@ -46,7 +46,9 @@
 #include "Zancle/Math/Pow.hpp"
 #include "vr_api.h"
 
-#include <glm/glm.hpp>
+#include <glm/vec2.hpp>
+#include <glm/vec3.hpp>
+#include <glm/geometric.hpp>
 
 using namespace qvr;
 

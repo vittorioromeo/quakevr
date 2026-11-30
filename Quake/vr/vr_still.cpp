@@ -2,7 +2,9 @@
 
 #include "vr_menuui.hpp"
 #include "vr_still.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/geometric.hpp>
+#include <glm/trigonometric.hpp>
 
 #include "Zancle/Algorithm/Fill.hpp"
 #include "Zancle/Base/Macros.hpp"

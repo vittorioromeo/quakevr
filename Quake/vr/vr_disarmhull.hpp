@@ -16,17 +16,16 @@
 
 #pragma once
 
-#include <glm/glm.hpp>
+#include <glm/vec2.hpp>
+#include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
+#include <glm/mat3x3.hpp>
 #include "q_stdinc.h"
 #include "progs.h"
 
 #include "Zancle/Container/Vector.hpp"
 
 #include <box3d/math_functions.h>
-#include <glm/mat3x3.hpp>
-#include <glm/vec2.hpp>
-#include <glm/vec3.hpp>
-#include <glm/vec4.hpp>
 
 namespace qvr::disarmhull
 {

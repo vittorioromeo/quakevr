@@ -10,7 +10,9 @@
 #include "vr_bullettime.hpp"
 #include "vr_bttrails.hpp"
 #include "vr_cvars.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/geometric.hpp>
+#include <glm/gtc/quaternion.hpp>
 #include "q_items.h"
 #include "common.h"
 #include "cvar.h"
@@ -36,7 +38,6 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "vr_api.h"
 
-#include <glm/gtc/quaternion.hpp>
 
 extern "C"
 {

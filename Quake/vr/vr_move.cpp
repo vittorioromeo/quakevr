@@ -2,7 +2,10 @@
 // velocities and offsets need more precision than protocol coordinates give.
 
 #include "vr_move.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/common.hpp>
+#include <glm/geometric.hpp>
+#include <glm/trigonometric.hpp>
 #include <glm/gtc/quaternion.hpp>
 #include "common.h"
 

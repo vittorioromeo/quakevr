@@ -2,7 +2,11 @@
 // balance beat on one leg, the crawl. Moved out of vr_ragactive.cpp; what they share is vr_ragactive_internal.hpp.
 
 #include <stdint.h>
-#include <glm/glm.hpp>
+#include <glm/vec2.hpp>
+#include <glm/vec3.hpp>
+#include <glm/common.hpp>
+#include <glm/geometric.hpp>
+#include <glm/trigonometric.hpp>
 #include <glm/gtc/quaternion.hpp>
 #include "q_stdinc.h"
 #include "console.h"

@@ -25,7 +25,9 @@
 #include "vr_blood.hpp"
 #include "vr_cvars.hpp"
 #include "vr_emissive.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/geometric.hpp>
+#include <glm/trigonometric.hpp>
 #include "q_limits.h"
 #include "strl_fn.h"
 #include "common.h"

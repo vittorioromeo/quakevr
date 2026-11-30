@@ -21,7 +21,12 @@
 #include "keys_seat.h"
 #include "Zancle/Math/Exp.hpp"
 #include "vr_hand.hpp"
+#include <glm/vec2.hpp>
+#include <glm/vec3.hpp>
+#include <glm/mat3x3.hpp>
+#include <glm/geometric.hpp>
 #include <glm/glm.hpp>
+#include <glm/trigonometric.hpp>
 #include <math.h>
 #include "q_stdinc.h"
 #include "gl_texmgr.h" // (its .inc files)

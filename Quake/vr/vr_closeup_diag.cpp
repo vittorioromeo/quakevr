@@ -11,7 +11,13 @@
 // same count on the PC and on the Quest, whatever the GL (GLES has no sample-counting query).
 
 #include "vr_closeup.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec2.hpp>
+#include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
+#include <glm/mat4x4.hpp>
+#include <glm/geometric.hpp>
+#include <glm/trigonometric.hpp>
+#include <glm/gtc/type_ptr.hpp>
 #include "common.h"
 #include "cmd.h"
 #include "progs.h"
@@ -34,7 +40,6 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sin.hpp"
 
-#include <glm/gtc/type_ptr.hpp>
 
 namespace qvr::closeup
 {

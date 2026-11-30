@@ -3,7 +3,7 @@
 // vr_ao_internal.hpp -- what vr_ao.cpp (see vr_ao.hpp) shares with vr_ao_cache.cpp (the bakes kept on disk). Internal:
 // included by those two alone. What was the file's anonymous namespace and both use is namespace qvr::ao::detail.
 
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
 #include "q_stdinc.h"
 #include "modelgen.h"
 #include "gl_model.h"
@@ -14,7 +14,6 @@
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/String/String.hpp"
 
-#include <glm/vec3.hpp>
 
 namespace qvr::ao::detail
 {

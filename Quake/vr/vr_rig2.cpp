@@ -45,7 +45,11 @@
 #include "Zancle/String/ToString.hpp"
 #include "Zancle/Vocabulary/UniquePtr.hpp"
 
-#include <glm/glm.hpp>
+#include <glm/vec2.hpp>
+#include <glm/vec3.hpp>
+#include <glm/mat3x3.hpp>
+#include <glm/geometric.hpp>
+#include <glm/matrix.hpp>
 #include <glm/gtc/quaternion.hpp>
 
 #include <stdio.h>

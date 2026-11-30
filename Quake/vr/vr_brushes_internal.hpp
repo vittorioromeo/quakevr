@@ -5,7 +5,8 @@
 // Internal: included by those alone. What was the file's anonymous namespace and both use is namespace
 // brushes::detail: its types here, its functions declared here and defined in the file that owns them.
 
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
 #include "q_stdinc.h"
 #include "gl_model.h"
 #include "vr_brushes.hpp"

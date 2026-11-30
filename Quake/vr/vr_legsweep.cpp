@@ -27,7 +27,15 @@
 
 #include "vr_legsweep.hpp"
 #include "vr_hand.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec2.hpp>
+#include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
+#include <glm/mat3x3.hpp>
+#include <glm/mat4x4.hpp>
+#include <glm/common.hpp>
+#include <glm/geometric.hpp>
+#include <glm/trigonometric.hpp>
+#include <glm/gtc/type_ptr.hpp>
 #include "q_limits.h"
 #include "strl_fn.h"
 #include "common.h"
@@ -75,7 +83,6 @@
 #include "Zancle/Math/Pow.hpp"
 #include "Zancle/Math/Sin.hpp"
 
-#include <glm/gtc/type_ptr.hpp>
 
 using namespace qvr;
 

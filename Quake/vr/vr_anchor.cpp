@@ -3,7 +3,9 @@
 // vr_anchor.cpp -- see vr_anchor.hpp.
 
 #include "vr_anchor.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/common.hpp>
+#include <glm/geometric.hpp>
 #include "common.h"
 #include "cmd.h"
 #include "console.h"

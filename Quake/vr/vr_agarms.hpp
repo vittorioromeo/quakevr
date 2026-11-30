@@ -24,7 +24,8 @@
 #include "vr_rigpose.hpp"
 #include "Zancle/Container/Vector.hpp"
 
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
 #include <glm/gtc/quaternion.hpp>
 
 namespace qvr::agarms

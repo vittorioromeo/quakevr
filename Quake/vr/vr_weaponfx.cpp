@@ -17,7 +17,10 @@
 #include "vr_adguns.hpp"
 #include "vr_autopump.hpp"
 #include "vr_bttrails.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec2.hpp>
+#include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
+#include <glm/geometric.hpp>
 #include <math.h>
 #include "common.h"
 #include "cvar.h"

@@ -14,7 +14,7 @@
 #include "q_gl.h"
 #include "vr_stereo.hpp"
 
-#include <glm/glm.hpp>
+#include <glm/vec4.hpp>
 
 namespace qvr::bloom
 {

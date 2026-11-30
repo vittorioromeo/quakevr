@@ -12,7 +12,11 @@
 #include "vr_ragdoll.hpp"
 #include "vr_render.hpp"
 #include "vr_view.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
+#include <glm/mat3x3.hpp>
+#include <glm/common.hpp>
+#include <glm/geometric.hpp>
 #include "q_stdinc.h"
 #include "q_limits.h"
 #include "sys.h"

@@ -10,7 +10,7 @@
 #include "vr_ragdoll.hpp"
 #include "vr_rigpose.hpp"
 
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
 #include <glm/gtc/quaternion.hpp>
 
 namespace qvr::agbody

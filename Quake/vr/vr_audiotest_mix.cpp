@@ -1,7 +1,7 @@
 // vr_audiotest_mix.cpp -- vr_snd_test's bench, full band and golden (see vr_audiotest.cpp).
 
 #include <stdio.h>
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
 #include "q_stdinc.h"
 #include "sys.h"
 #include "common.h"

@@ -3,6 +3,7 @@
 #pragma once
 
 #include "cvar_type.h"
+#include <glm/vec3.hpp>
 #include <glm/glm.hpp>
 #include "q_stdinc.h"
 #include "cvar.h"

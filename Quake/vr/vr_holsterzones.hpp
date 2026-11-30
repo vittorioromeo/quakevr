@@ -17,7 +17,7 @@
 
 #include "cvar_type.h"
 #include "vr_body.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
 #include "q_stdinc.h"
 #include "cvar.h"
 #include "vr_hands.hpp"

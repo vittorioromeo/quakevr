@@ -21,7 +21,8 @@
 // a couple of seconds after a hit (vr_drips_blood_hit); out of sight it waits (10 s, then forgotten); its corpse drips on
 // for vr_drips_blood_ragdoll s, tapering. Everything shares one budget: vr_drips_max drops a frame, round robin.
 
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
 
 struct entity_s;
 

@@ -6,10 +6,14 @@ changed since <base-rev>. Prints the differing files, then "obj_compare: N ident
 --old-tree: the old side compiles against <base-rev>'s headers too (Quake/ and the Windows include folders exported to
 scratch/obj_compare/tree_<rev>/ once), for a change that also moved what headers include (includes-3: a file that got
 the engine through a header). --align-lines: the new side gets a `#line` before the part both versions share (the
-file's body after its include lines), so __LINE__ in asserts and messages compares equal (includes-3)."""
+file's body after its include lines), so __LINE__ in asserts and messages compares equal (includes-3).
+--od: both sides without optimisation (/Od): when an optimised pair differs only because the inliner saw the functions
+in another order (the include order changed the order of declarations), the /Od pair still shows a different overload
+or a lost #ifdef, without that noise (includes-6)."""
 import concurrent.futures
 import json
 import os
+import re
 import subprocess
 import sys
 
@@ -80,6 +84,8 @@ def build(rel):
         # the file's own folder first (its quoted includes), then the usual include paths
         root = old_tree if (side == "old" and old_tree) else TREE
         argv = [a for a in e["arguments"][:-1] if a not in ("/Zi", "/Z7", "/ZI") and not a.startswith("/Fd")]
+        if "--od" in opts:
+            argv = [a for a in argv if not re.fullmatch(r"/O[12xs]", a)] + ["/Od"]
         if root != TREE:
             argv = [a.replace(TREE, root).replace(TREE.replace("\\", "/"), root.replace("\\", "/")) for a in argv]
         argv += ["/I" + os.path.dirname(os.path.join(root, rel)), "/Brepro", "/clang:-ffile-prefix-map=%s=SRC" % d.replace("\\", "/"),

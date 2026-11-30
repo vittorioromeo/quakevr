@@ -1,4 +1,7 @@
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
+#include <glm/ext/scalar_constants.hpp>
+#include <glm/gtc/constants.hpp>
 #include "q_stdinc.h"
 #include "server.h"
 #include "client.h"

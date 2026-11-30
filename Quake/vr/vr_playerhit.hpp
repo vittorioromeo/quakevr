@@ -24,12 +24,11 @@
 
 #pragma once
 
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
 #include "q_stdinc.h"
 #include "progs.h"
 #include "world.h"
 
-#include <glm/vec3.hpp>
 
 namespace qvr::avatar
 {

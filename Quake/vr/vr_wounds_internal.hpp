@@ -9,7 +9,8 @@
 #include "vr_wounds.hpp"
 #include "vr_dents.hpp"
 #include "vr_bloodstream.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
 #include "q_stdinc.h"
 #include "q_gl.h"
 #include "render.h"

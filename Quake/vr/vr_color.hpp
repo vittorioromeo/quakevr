@@ -5,7 +5,7 @@
 #include "Zancle/Math/Fabs.hpp"
 #include "Zancle/Math/Fmod.hpp"
 
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
 
 
 namespace qvr

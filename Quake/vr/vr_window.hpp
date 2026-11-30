@@ -8,7 +8,8 @@
 #include "vr_backend.hpp"
 #include "vr_hands.hpp"
 
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/mat3x3.hpp>
 
 namespace qvr::window
 {

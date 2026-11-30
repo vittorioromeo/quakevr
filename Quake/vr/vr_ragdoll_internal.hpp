@@ -8,7 +8,7 @@
 #include <stdint.h>
 #include "q_types.h"
 #include "client_seat.h"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
 #include <glm/gtc/quaternion.hpp>
 #include "q_stdinc.h"
 #include "client.h"

@@ -4,7 +4,7 @@
 #pragma once
 
 #include <stdint.h>
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
 #include "q_stdinc.h"
 #include "gl_model.h"
 #include "Zancle/Base/IntTypes.hpp"

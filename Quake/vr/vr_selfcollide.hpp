@@ -26,7 +26,8 @@
 
 #pragma once
 
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
 #include "vr_hands.hpp"
 
 #include "Zancle/Container/Vector.hpp"

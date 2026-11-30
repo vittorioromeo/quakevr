@@ -3,7 +3,11 @@
 #include "vr_ambient.hpp"
 #include "vr_random.hpp"
 #include "vr_bodyblood.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec2.hpp>
+#include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
+#include <glm/common.hpp>
+#include <glm/geometric.hpp>
 #include "q_items.h"
 #include "render.h"
 #include "client.h"

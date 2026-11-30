@@ -13,6 +13,7 @@
 #include "vr_permdecals.hpp"
 #include "vr_progs.hpp"
 #include "vr_edictindex.hpp"
+#include <glm/vec3.hpp>
 #include <glm/glm.hpp>
 #include "q_stdinc.h"
 #include "q_limits.h"

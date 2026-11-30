@@ -4,7 +4,10 @@
 #include "vr_muzzlewisps.hpp"
 #include "vr_cvars.hpp"
 #include "vr_tunables.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
+#include <glm/common.hpp>
+#include <glm/geometric.hpp>
 #include "cvar.h"
 #include "cmd.h"
 #include "console.h"

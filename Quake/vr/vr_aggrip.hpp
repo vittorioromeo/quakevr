@@ -12,7 +12,7 @@
 
 #include "Zancle/String/String.hpp"
 
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
 
 namespace qvr::aggrip
 {

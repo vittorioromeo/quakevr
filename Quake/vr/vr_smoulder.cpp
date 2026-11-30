@@ -10,7 +10,8 @@
 #include "vr_smoulder.hpp"
 #include "vr_modelcollide.hpp"
 #include "vr_shock.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/geometric.hpp>
 #include "cmd.h"
 #include "console.h"
 #include "render.h"

@@ -8,7 +8,7 @@
 //   map's totals and every cell that has surfaces)
 #pragma once
 
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
 
 namespace qvr::mapstyle
 {

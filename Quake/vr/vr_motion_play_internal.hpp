@@ -18,7 +18,7 @@
 #include "Zancle/Vocabulary/Pair.hpp"
 #include "Zancle/Container/AnkerlUnorderedDense.hpp"
 
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
 
 namespace qvr::motion::detail
 {

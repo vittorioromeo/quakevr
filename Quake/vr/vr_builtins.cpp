@@ -56,7 +56,12 @@
 #include "vr_motion.hpp"
 #include "vr_animrec.hpp"
 #include "vr_mem.hpp"
+#include <glm/vec3.hpp>
+#include <glm/mat3x3.hpp>
+#include <glm/common.hpp>
+#include <glm/geometric.hpp>
 #include <glm/glm.hpp>
+#include <glm/vector_relational.hpp>
 #include "q_stdinc.h"
 #include "progdefs.h" // (its .inc files)
 #include "protocol.h" // (its .inc files)

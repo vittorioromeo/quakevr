@@ -17,7 +17,7 @@
 
 #include "Zancle/Vocabulary/Span.hpp"
 
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
 
 struct entity_s;
 

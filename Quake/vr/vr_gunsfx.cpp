@@ -7,6 +7,8 @@
 #include "vr_backend.hpp"
 #include "vr_cvars.hpp"
 #include "vr_debris.hpp"
+#include <glm/vec3.hpp>
+#include <glm/geometric.hpp>
 #include <glm/glm.hpp>
 #include "q_stdinc.h"
 #include "bspfile.h" // (its .inc files)

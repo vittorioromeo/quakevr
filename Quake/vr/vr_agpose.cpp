@@ -2,7 +2,9 @@
 
 #include "vr_agpose.hpp"
 #include "vr_cvars.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/geometric.hpp>
+#include <glm/gtc/quaternion.hpp>
 #include "common.h"
 #include "cvar.h"
 #include "cmd.h"
@@ -18,7 +20,6 @@
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/String/String.hpp"
 
-#include <glm/gtc/quaternion.hpp>
 
 #include <stdio.h>
 #include <stdlib.h>

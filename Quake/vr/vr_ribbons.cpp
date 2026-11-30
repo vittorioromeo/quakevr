@@ -1,7 +1,11 @@
 // vr_ribbons.cpp -- see vr_ribbons.hpp.
 
 #include "vr_ribbons.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec2.hpp>
+#include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
+#include <glm/common.hpp>
+#include <glm/geometric.hpp>
 #include "glquake.h"
 #include "Zancle/Base/SizeT.hpp"
 #include "vr_engine_render.hpp"

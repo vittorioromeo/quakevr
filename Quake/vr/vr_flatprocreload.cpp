@@ -45,7 +45,11 @@
 #include "vr_body.hpp"
 #include "vr_client.hpp"
 #include "vr_cvars.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/mat3x3.hpp>
+#include <glm/geometric.hpp>
+#include <glm/matrix.hpp>
+#include <glm/trigonometric.hpp>
 #include "q_limits.h"
 #include "common.h"
 #include "cvar.h"

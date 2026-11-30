@@ -3,7 +3,11 @@
 
 #include "vr_brushbake.hpp"
 #include "q_types.h"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
+#include <glm/mat3x3.hpp>
+#include <glm/geometric.hpp>
+#include <glm/matrix.hpp>
 #include "common.h"
 #include "bspfile.h"
 #include "client.h"

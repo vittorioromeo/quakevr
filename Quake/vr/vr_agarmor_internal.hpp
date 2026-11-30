@@ -13,7 +13,7 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/String/String.hpp"
 
-#include <glm/glm.hpp>
+#include <glm/fwd.hpp>
 
 #include <stdint.h>
 

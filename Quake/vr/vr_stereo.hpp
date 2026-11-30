@@ -2,7 +2,7 @@
 
 #pragma once
 
-#include <glm/glm.hpp>
+#include <glm/vec4.hpp>
 
 struct glframebufs_s; // (the engine's: glquake.h; at global scope, also where this header is included before it)
 

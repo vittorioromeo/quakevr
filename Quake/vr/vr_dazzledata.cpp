@@ -5,7 +5,8 @@
 #include "vr_dazzledata.hpp"
 
 #include "vr_agpose.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/geometric.hpp>
 #include <glm/gtc/quaternion.hpp>
 #include "pr_comp.h"
 #include "progs.h"

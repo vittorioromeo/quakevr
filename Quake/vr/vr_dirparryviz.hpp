@@ -14,11 +14,10 @@
 // - Debug only: nothing here changes the game; nothing is kept or drawn while off.
 #pragma once
 
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
 #include "q_stdinc.h"
 #include "render.h"
 
-#include <glm/vec3.hpp>
 
 namespace qvr::dirparryviz
 {

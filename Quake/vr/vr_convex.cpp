@@ -2,7 +2,9 @@
 
 #include "vr_convex.hpp"
 #include <stdio.h>
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/common.hpp>
+#include <glm/geometric.hpp>
 #include "q_stdinc.h"
 #include "sys.h"
 #include "common.h"

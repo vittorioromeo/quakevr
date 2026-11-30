@@ -5,7 +5,7 @@
 // part uses of the file's anonymous namespaces is audio::detail: its types here, its variables declared here and
 // defined where they stood.
 
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
 #include "q_stdinc.h"
 #include "bspfile.h"
 #include "q_sound.h"

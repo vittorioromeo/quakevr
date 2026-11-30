@@ -18,7 +18,11 @@
 #include "vr_shells.hpp"
 #include "vr_mpavatar.hpp"
 #include "vr_autopump.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/mat3x3.hpp>
+#include <glm/common.hpp>
+#include <glm/geometric.hpp>
+#include <glm/trigonometric.hpp>
 #include <glm/gtc/quaternion.hpp>
 #include "q_limits.h"
 #include "common.h"

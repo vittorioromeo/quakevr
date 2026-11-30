@@ -2,7 +2,9 @@
 
 #include "vr_selfshot.hpp"
 #include "q_types.h"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/geometric.hpp>
+#include <glm/trigonometric.hpp>
 #include "q_limits.h"
 #include "mathlib.h"
 #include "pr_comp.h"

@@ -34,7 +34,9 @@
 #include "vr_held.hpp"
 #include "vr_decals.hpp"
 #include "vr_drawblend.hpp"
-#include <glm/glm.hpp>
+#include <glm/fwd.hpp>
+#include <glm/geometric.hpp>
+#include <glm/matrix.hpp>
 #include "q_limits.h"
 #include "common.h"
 #include "bspfile.h"
