@@ -76,7 +76,7 @@ typedef struct
 
 // QVR (questopt5): the server's speed-ups switched off by bit, for the headset's A/B (a test knob, never saved):
 // 1 a move meets entities only short of where the world stops it (SV_MoveRun), 2 a sight line walks past every
-// non-BSP entity at once (SV_ClipToLinks).
+// non-BSP entity at once (SV_ClipToLinks), 4 the weapon records' sweep checks the last referrers first (vr_server.cpp).
 cvar_t sv_perf_off = {"sv_perf_off", "0", CVAR_NONE};
 
 

@@ -69,6 +69,8 @@
 #include "vr_netragdoll.hpp"
 
 
+extern "C" cvar_t sv_perf_off; // world.c (questopt5: the speed-ups off by bit, for A/B)
+
 using namespace qvr;
 using namespace qvr::progs;
 using namespace qvr::protocol;
@@ -304,6 +306,43 @@ za::Vector<unsigned char> instReferenced; // per edict, this frame's sweep: some
     return G_FLOAT(OFS_RETURN) != 0.f;
 }
 
+// questopt5: per record edict, the edict that referred to it at the last whole sweep (0: none known)
+za::Vector<int> instReferrer; // seat-shared: the server's (one world)
+
+// Whether every record still has the referrer the last whole sweep found for it, referring to it now: then the whole
+// sweep would free nothing, and is skipped. It reads each edict's head and its record id (one line of its fields) and
+// each record's referrer, where the whole sweep reads ten fields of every edict, four lines far apart (AD's big maps:
+// thousands of 17 KB edicts, a cache and TLB miss each). Any record without that is left to the whole sweep (a record
+// new since, a referrer freed or changed): the same records freed, the same frame.
+[[nodiscard]] bool weaponInstsKept(const int* refs, int nrefs, int count)
+{
+    const FieldOffsets& f = fields();
+    for(int i = 1; i < count; i++)
+    {
+        edict_t* e = EDICT_NUM(i);
+        if(e->free || fieldFloat(e, f.wi_uid) <= 0.f)
+        {
+            continue;
+        }
+        const int ref = i < static_cast<int>(instReferrer.size()) ? instReferrer[static_cast<za::SizeT>(i)] : 0;
+        if(ref <= 0 || ref >= count || EDICT_NUM(ref)->free)
+        {
+            return false;
+        }
+        bool refers = false;
+        for(int k = 0; k < nrefs && !refers; k++)
+        {
+            edict_t* r = weaponInst(EDICT_NUM(ref), refs[k]);
+            refers = r && NUM_FOR_EDICT(r) == i;
+        }
+        if(!refers)
+        {
+            return false;
+        }
+    }
+    return true;
+}
+
 void sweepWeaponInsts()
 {
     const FieldOffsets& f = fields();
@@ -318,6 +357,12 @@ void sweepWeaponInsts()
     const int refs[] = {f.weaponinst, f.weaponinst2, f.holsterweaponinst0, f.holsterweaponinst1, f.holsterweaponinst2,
         f.holsterweaponinst3, f.holsterweaponinst4, f.holsterweaponinst5, f.wi_attach_inst, f.vr_ag_main_inst};
     const int count = qcvm->num_edicts;
+    if(!(static_cast<int>(sv_perf_off.value) & 4) && weaponInstsKept(refs, static_cast<int>(za::getArraySize(refs)), count))
+    {
+        return;
+    }
+    instReferrer.clear();
+    instReferrer.resize(static_cast<za::SizeT>(count), 0);
     instReferenced.clear();
     instReferenced.resize(static_cast<za::SizeT>(count), 0);
     for(int i = 1; i < count; i++)
@@ -335,6 +380,7 @@ void sweepWeaponInsts()
                 if(n > 0 && n < count)
                 {
                     instReferenced[static_cast<za::SizeT>(n)] = 1;
+                    instReferrer[static_cast<za::SizeT>(n)] = i;
                 }
             }
         }
@@ -2865,6 +2911,7 @@ void writeAvatars()
 }
 
 } // namespace
+
 
 extern "C" void VR_ServerFrameBegin()
 {
