@@ -19,6 +19,10 @@
 namespace qvr::walltorch
 {
 
+// The stick (make_walltorch.py): along its +x, its pit (where the fire sits) at x 0.9..1.8; its head this far along it (the
+// flame's foot, the client's; the flat torch-to-muzzle pose places it: vr_flatfgrab.cpp).
+inline constexpr float stickHeadX = 1.2f;
+
 // Client: where client entity `ent`'s fire is this frame (the wall torch's light's place: its flame's middle) and how
 // much of it is left (0..1), if it is a lit taken torch. For VR_TorchLights, after VR_WallTorchFlames.
 [[nodiscard]] bool fire(int ent, glm::vec3& at, float& level);
