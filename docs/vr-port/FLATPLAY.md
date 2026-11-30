@@ -1556,3 +1556,13 @@ an item, a carried body, a stuck blade; vr_flatplay.cpp `fistsOnly`):
   the left hand's punch. The pose is also the headset's crossed arms (`VR_Parry_ArmsCrossed`: wrists 5 apart, crossed).
 - Tunables > Flatscreen > Fists: Jabs and Guard. `vr_flatplay_status` prints `fists:` (jabs, the guard's share) and
   `fist guard:` (the main fist off the off fist). Test: `Misc/quakevr/flatfists_test.sh` (17 checks).
+
+## The front kick
+
+The kick key (`vr_flat_key_kick`, the middle mouse button; flatkick 2026-12-01) kicks with the right leg (`vr_flat_kick_leg`):
+the knee comes up (chamber), the foot snaps out at the torso height of what is in front (`flatkick::torsoAim`, shared with the
+game's blow), holds, comes back and down; the trunk leans back about the neck, both hands go down and back, the view tips,
+rolls and goes back with the body and jolts on the impact. The game's kick (impulse 19, `VR_FlatKick`) is the two-handed
+shove's blow with the kick's numbers: 1.5 times its stamina, 1.25 times its push, 1.75 times its knockdown chance. Every
+time, curve and offset: Tunables > Flatscreen > Front Kick. The quick punch keeps V. `vr_flat_kick_test`, `vr_flat_kick_report`
+(vr_flatkick.cpp; ROUND26.md, "Flat-screen front kick on MMB").

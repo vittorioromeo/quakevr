@@ -8,6 +8,7 @@
 #include "cvar_type.h"
 #include "cvars/vr_cvars_flat.hpp"
 #include "cvars/vr_cvars_misc_f.hpp"
+#include "cvars/vr_cvars_knockdown.hpp"
 #include "tunables/vr_tunables_flat.hpp"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
@@ -195,8 +196,8 @@ void report_f()
 // stamina the game asks of each (the kick's vr_flat_kick_stamina times the shove's) and the kick's aim (the grunt's
 // torso height, at it); 3) the knockdowns: vr_knockdown 1, the server's random numbers seeded alike, KT_ROLLS of each
 // (the kick's more); 4) a kick with nothing in front (its aim at his own torso height). `vr_flat_kick_test shots`: a
-// screenshot at each part of the first kick, seen from his side (vr_flat_orbit), and one in his eyes at the impact (his
-// review). Each wait is a condition (the monster there, the game's blow counted, its frames watched); a blow that never
+// screenshot at each part of the second kick (the console is still going up through the first), seen from his side
+// (vr_flat_orbit; his review). Each wait is a condition (the monster there, the game's blow counted, its frames watched); a blow that never
 // lands in testGiveUp frames is a FAIL "timed out". Ends "flat_kick_test: N passed, M failed".
 
 constexpr int pushTrials = 3;
@@ -229,7 +230,8 @@ struct KickTest
     bool spawned{false}; // the next grunt asked for
     int countWas{0};
     float speed{0.f};
-    bool down{false};
+    bool down{false};    // fell (its vr_knockdown 1) while watched
+    int downsWas{0};     // the game's knockdown rolls before the blow
     float speedSum[2]{0.f, 0.f};
     int downs[2]{0, 0};
     float stamina[2]{0.f, 0.f};
@@ -237,8 +239,15 @@ struct KickTest
     float aimZ{0.f}, torsoZ{0.f}, wantZ{0.f};
     int aimTarget{0};
     int shot{0};
+    float knockdownWas{1.f};     // vr_knockdown and vr_knockdown_chance before the test (put back at its end)
+    float chanceWas{0.6f};
+    float surpriseWas{1.f};      // vr_knockdown_surprise (off for the rolls: an unaware grunt, notarget's, always falls)
     testkit::Tally tally;
 };
+
+// The knockdowns' odds for the rolls: every monster's chance this much (the default 0.6 knocks a grunt down at almost
+// every shove: both would always fall, the kick's extra chance unseen).
+constexpr float rollChance = 0.3f;
 
 KickTest kt; // seat-shared: a test's own (one at a time)
 
@@ -304,11 +313,12 @@ void testEnd()
     testCheck(t.push[0] > t.push[1], "the kick's push asked is over the shove's");
     const float want = t.stamina[1] * za::clamp(vr_flat_kick_stamina.value, 0.f, 10.f);
     testCheck(t.stamina[1] > 0.f && za::abs(t.stamina[0] - want) < 0.01f, "the kick costs vr_flat_kick_stamina (1.5) times the two-handed shove's stamina");
-    testCheck(t.downs[0] > t.downs[1], "the kick knocks the grunt down more often than the shove (same seed)");
+    testCheck(t.downs[0] > t.downs[1], "the kick's knockdown roll knocks the grunt down more often than the shove's (same seed)");
     Con_Printf("flat_kick_test: aim z %.1f, the grunt's torso %.1f (want %.1f), target %d\n", t.aimZ, t.torsoZ, t.wantZ, t.aimTarget);
     testCheck(t.aimTarget > 0 && za::abs(t.aimZ - t.wantZ) < 0.5f && za::abs(t.torsoZ - t.wantZ) < 0.5f,
         "the kick aims at the grunt's torso height");
-    Cbuf_AddText("vr_knockdown 1; vr_flat_orbit\n");
+    Cbuf_AddText(va("vr_knockdown %g; vr_knockdown_chance %g; vr_knockdown_surprise %g; vr_flat_orbit\n", t.knockdownWas,
+        t.chanceWas, t.surpriseWas));
     t.tally.verdict("flat_kick_test");
     t.on = false;
 }
@@ -327,7 +337,8 @@ void checkEmpty(const edict_t* p)
 void testShots()
 {
     KickTest& t = kt;
-    if(!t.shots || t.series != 0 || t.trial != 0 || !st().running)
+    // (The second kick's: the console is still going up through the first.)
+    if(!t.shots || t.series != 0 || t.trial != 1 || !st().running)
     {
         return;
     }
@@ -337,7 +348,7 @@ void testShots()
     const float since = static_cast<float>(vr_gametime - st().at);
     while(t.shot < static_cast<int>(sizeof(at) / sizeof(at[0])) && since >= at[t.shot])
     {
-        Cbuf_AddText(t.shot == 1 ? "vr_flat_orbit; screenshot; vr_flat_orbit 90 80 6; screenshot\n" : "screenshot\n");
+        Cbuf_AddText("screenshot\n");
         t.shot++;
     }
 }
@@ -365,13 +376,19 @@ void testShots()
         case Stage::Spawn:
             // (The last grunt killed first, then the next asked for once none is near: a kill asked with the spawn
             // could take the new one, the nearest.)
+            // (Removed, not killed: its body left there tripped the next one, a knockdown of its own.)
             if(t.frames == 1)
             {
                 t.spawned = false;
+                if(t.grunt > 0)
+                {
+                    Cbuf_AddText(va("vr_test_remove %d\n", t.grunt));
+                    t.grunt = 0;
+                }
             }
-            if(!t.spawned && t.frames % 30 == 1)
+            if(!t.spawned && t.frames % 30 == 15)
             {
-                Cbuf_AddText("vr_test_kill 1\n"); // (again every 30 frames while one is still near)
+                Cbuf_AddText("vr_test_kill 1\n"); // (another still near: killed, every 30 frames while one is)
             }
             else if(!t.spawned && t.frames > 2 && findGrunt(p) == 0 && t.series != 4)
             {
@@ -393,7 +410,13 @@ void testShots()
         case Stage::Settle:
             if(t.frames >= 3 && !busy() && !flatplay::shoving(0) && !flatplay::shoving(1))
             {
+                // (The grunt's torso as it stands, before the blow moves it: what the kick should go for.)
+                if(const edict_t* g = liveMonster(t.grunt); g && t.series == 0 && t.trial == 0)
+                {
+                    t.wantZ = g->v.absmin[2] + (g->v.absmax[2] - g->v.absmin[2]) * za::clamp(vr_flat_kick_aim_torso.value, 0.f, 1.f);
+                }
                 t.countWas = kickSeries(t.series) ? report.kicks : report.shoves;
+                t.downsWas = report.downs;
                 t.stage = Stage::Blow;
                 t.frames = 0;
             }
@@ -408,17 +431,15 @@ void testShots()
                 t.speed = 0.f;
                 t.down = false;
                 const int i = kickSeries(t.series) ? 0 : 1;
-                t.stamina[i] = report.stamina;
-                t.push[i] = report.push;
+                if(t.series < 4) // (the empty kick lands on nothing: no stamina paid, no push)
+                {
+                    t.stamina[i] = report.stamina;
+                    t.push[i] = report.push;
+                }
                 if(t.series == 0 && t.trial == 0)
                 {
                     t.aimZ = report.aimZ;
                     t.torsoZ = report.torsoZ;
-                    t.aimTarget = report.target;
-                    if(const edict_t* g = liveMonster(t.grunt))
-                    {
-                        t.wantZ = g->v.absmin[2] + (g->v.absmax[2] - g->v.absmin[2]) * za::clamp(vr_flat_kick_aim_torso.value, 0.f, 1.f);
-                    }
                     t.aimTarget = report.target == t.grunt ? report.target : 0;
                 }
                 if(t.series == 4)
@@ -448,7 +469,7 @@ void testShots()
                 {
                     t.speed = za::max(t.speed, glm::length(glm::vec2{g->v.velocity[0], g->v.velocity[1]}));
                 }
-                if(const eval_t* kd = GetEdictFieldValueByName(const_cast<edict_t*>(g), "vr_knockdown"); kd && kd->_float != 0.f)
+                if(const eval_t* kd = GetEdictFieldValueByName(const_cast<edict_t*>(g), "vr_knockdown"); kd && kd->_float == 1.f) // (1 down; 2 getting up)
                 {
                     t.down = true;
                 }
@@ -460,12 +481,14 @@ void testShots()
                 {
                     t.speedSum[i] += t.speed;
                 }
-                else if(t.down)
+                // (The roll's own verdict: a grunt thrown into the hall's wall or a body falls whatever the roll said.)
+                const bool rolled = report.downs != t.downsWas;
+                if(t.series > 1 && rolled)
                 {
                     t.downs[i]++;
                 }
-                Con_Printf("flat_kick_test: %s %d: speed %.1f, %s\n", kickSeries(t.series) ? "kick" : "shove", t.trial, t.speed,
-                    t.down ? "knocked down" : "standing");
+                Con_Printf("flat_kick_test: %s %d: speed %.1f, chance %.3f, roll %s, %s\n", kickSeries(t.series) ? "kick" : "shove",
+                    t.trial, t.speed, report.chance, rolled ? "down" : "stagger", t.down ? "knocked down" : "standing");
                 if(++t.trial >= trialsOf(t.series))
                 {
                     t.trial = 0;
@@ -476,7 +499,7 @@ void testShots()
                     }
                     if(t.series == 2 || t.series == 3)
                     {
-                        Cbuf_AddText("vr_knockdown 1\n");
+                        Cbuf_AddText(va("vr_knockdown 1; vr_knockdown_chance %g; vr_knockdown_surprise 0\n", rollChance));
                         srvrandom::seedNow(rollSeed); // (the same draws for both series)
                     }
                     if(t.series == 4)
@@ -519,6 +542,9 @@ void kickTest_f()
     kt = KickTest{};
     kt.on = true;
     kt.shots = Cmd_Argc() >= 2 && !q_strcasecmp(Cmd_Argv(1), "shots");
+    kt.knockdownWas = vr_knockdown.value;
+    kt.chanceWas = vr_knockdown_chance.value;
+    kt.surpriseWas = vr_knockdown_surprise.value;
     Con_Printf("flat_kick_test: started\n");
 }
 

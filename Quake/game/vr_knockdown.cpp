@@ -1916,6 +1916,10 @@ float VR_Knockdown_Try (int e, glm::vec3 xForward, float xKind, float xHand, flo
 	surprise = ternary_77526;
 	// float roll = random();
 	roll = qbi::random();
+	if (roll < chance)
+	{
+		qvr::flatkick::gameReport ().downs++; // (flatkick: the rolls that say down, a stagger's balance under half; vr_flat_kick_test)
+	}
 	// if(backpedal)
 	if (backpedal != 0.0f)
 	{

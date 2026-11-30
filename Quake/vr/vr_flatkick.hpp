@@ -76,6 +76,7 @@ struct GameReport
     float push{0.f};        // the push handed to the blow (the shove's times vr_flat_kick_push)
     float stamina{0.f};     // the stamina cost asked (VR_Bash_Pay)
     float chance{0.f};      // the last knockdown roll's chance (VR_Knockdown_Try)
+    int downs{0};           // VR_Knockdown_Try's rolls under the chance (down; a stagger's balance under half)
 };
 [[nodiscard]] GameReport& gameReport();
 

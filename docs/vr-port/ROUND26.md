@@ -11224,3 +11224,46 @@ His words (words_1201a items 3, 4): "Can you move the vanilla (non-armed humanoi
 - vr_toolgun_panel.cpp: canvas 256x192 -> 320x250 virtual pixels (tile size unchanged, so labels are as readable as before); a virtual pixel keeps its world size (quadOf scales the width by 320/256); flat scales with the window height. gridColumns 5, gridRows 3, so 15 tiles a page. The tile/page layout lives in gridColumns/gridRows/spawnGrid() and the bottom bar in barTop (tgspawn/permanent: use those, no literal y of 175).
 - Monsters: Armed Humanoid is the first tile; legacyHumanoid() (grunt, enforcer, knight, death knight and the four MG3 infected) takes them off the packs' flow onto a fresh last page (a ">>" group stop too). Spawnable indices unchanged.
 - Checked: flat and VR screenshots of page 1 and the last page (11/11); toolgun_fire_test PASS.
+
+## Flat-screen front kick on MMB (branch agent/flatkick, 2026-12-01)
+
+His words (words_1201c, verbatim): "Please also implement a flatscreen-only front kick mechanic bound to MMB by default
+(replace the existing melee binding). The kick should cost more stamina than a two-handed shove (50% more), but be a bit
+stronger (stronger push force) and be more likely to cause the kicked enemy to fall down. The animation needs to involve
+the entire body of the player, consider how every limb needs to move and synchronize to provide a realistic kick animation
+/e.g. both hands could move down and back a little bit). The flatscreen camera also needs some smooth but fast movement to
+sell the effect even more. The kick should always aim for a torso-height target, it should be snappy and violent. Make
+every aspect of the feature customizable/tunable, including timing for the various parts of the animation and the effect
+on the camera and other limbs."
+
+- Keys: `vr_flat_key_kick` "mouse3" (new; Controls "Front kick", the bindings panel's row); `vr_flat_key_punch` default
+  "v mouse3 RTHUMB" -> "v RTHUMB" (the quick punch keeps V). A saved config whose punch still lists mouse3 is not
+  rewritten: a key both list kicks (`flatplay::keyHeldExcept`). `vr_flat_kick` 1 (the switch). With the toolgun in hand
+  MMB stays its panel's key (no kick).
+- Game (shared, no copy): impulse 19 -> `VR_FlatKick` (vr_melee_bash.cpp) runs the two-handed shove's own blow
+  (`VR_FlatShove(off hand, both)`) with `flatkick::gameKicking()` set; the shared helpers read it: `VR_Bash_Pay` (stamina
+  x `vr_flat_kick_stamina` 1.5: 30 against 20), `VR_FlatShove` (push x `vr_flat_kick_push` 1.25, damage x
+  `vr_flat_kick_damage` 1, its own sweep reach/width `vr_flat_kick_sweep_*`, the grip at the torso height),
+  `VR_Knockdown_Try` (the chance x `vr_flat_kick_knockdown` 1.75, through the same roll, stagger and fall). Props are hit
+  as the shove hits them (VR_Bash_Find). The kick has its own switch: `vr_flat_shove 0` doesn't turn it off.
+- Torso aim: `flatkick::torsoAim` (vr_flatkick.cpp; the game's blow and the drawn leg both use it): the nearest monster
+  or damageable solid within `vr_flat_kick_aim_cone` 40 deg of the level look and `vr_flat_kick_aim_range` 96 units, at
+  `vr_flat_kick_aim_torso` 0.55 of its box's height; nothing there: his own torso height; clamped to 10..50 over his feet.
+- Animation (vr_flatkick.cpp, own clock, `seat::Part::FlatKick`): chamber 0.09 s (the knee up, the foot under it), extend
+  0.07 (snap, ease-out power 3), hold 0.06, retract 0.1, recover 0.14; the game is told at the extension's end. The leg is
+  the drawn body's own (vr_avatar_legs.cpp `solveLeg`: `flatkick::leg` moves the ankle target and the knee, `footToes`
+  turns the sole to the target); the trunk leans back 14 deg about the neck (vr_avatar.cpp, as the body pitch does); both
+  hands go 5 down, 4 back, 1.5 apart (poseHands' last step); the view tips -3 deg, rolls 2 to the kicking side, goes 3 back
+  and 1 down with the body, and jolts on the impact (-2.5 deg, 2 back, settled over 0.22 s; VR_FlatViewLean).
+- Every number: Debug > Tunables > Flatscreen > Front Kick (41 rows, "Front Kick: ..."). Debug > Reports: Front Kick
+  Test, Front Kick Report (`vr_flat_kick_report`); `vr_flat_kick_now` kicks from the console.
+- Test: `vr_flat_kick_test [shots]` (flat-screen, vrtesthall, god, notarget; a fresh grunt 44 ahead for every blow, the
+  last one removed): 6/0. Kick vs two-handed shove: speed after 462 vs 370 u/s; stamina 30 vs 20; knockdown rolls (seeded,
+  `vr_knockdown_chance` 0.3, surprise off) 10/16 vs 5/16; aim at the grunt's torso (29.2); nothing ahead: his own (28.6).
+  `shots`: five pictures of the second kick from his side (chamber, out, hold, retract, recover). Run:
+  `run.sh <tree> -ExtraArgs "-flatscreenmode" -Script "map vrtesthall; god; notarget; vr_flat_kick_test shots" -QuitOn
+  "flat_kick_test: [0-9]+ passed"`.
+- Seen in the test: with knockdowns on, every grunt kicked or shoved fell (`.vr_knockdown` 1) whatever its roll said (a
+  stagger at 370+ u/s ends on the floor in vrtesthall), so the test counts the rolls' verdicts (`GameReport::downs`); a
+  question for him whether the stagger should keep more of them standing (not changed here).
+- Scenario: flatkick (three grunts ahead in vrtesthall).
