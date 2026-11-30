@@ -805,7 +805,8 @@ not apply there; the eyes' DLSS stays sections 8-9). Status (2026-12-01): **Refl
   C:\OHWorkspace\tools\DLSS\), into the exe's folder. The engine (`vr_dlss.cpp`) links no NVIDIA code: it loads the
   module, checks `nvngx_dlss.dll` beside the exe, starts the D3D11 bridge's device alone (no swapchain: the window
   keeps GL's present unless Reflex is on), and NGX (`NVSDK_NGX_D3D11_Init_with_ProjectID`, custom engine) the first
-  time DLSS is chosen. `Windows/package-quakevr.ps1` leaves out `qvr_dlss.*` and `nvngx_dlss*.dll`.
+  time DLSS is chosen. `Windows/package-quakevr.ps1` ships `qvr_dlss.dll` (since question 9's answer) and never
+  `nvngx_dlss*.dll`, which Setup's optional component downloads from NVIDIA.
 - Each frame (`VR_TemporalResolve`, flat view, in the TAA's place, after its reactive-mask pass): the scene colour,
   the motion target (RGBA32F to RG16F) and the mask are blitted, and the depth copied by a compute pass (R32F), into
   textures shared over `WGL_NV_DX_interop2` at the render size; `NGX_D3D11_EVALUATE_DLSS_EXT` (flags MVLowRes,
@@ -903,6 +904,11 @@ Why this order:
    Still his call, for both files: (a) an optional `QuakeVR-DLSS.zip` beside the release that
    the player unpacks next to the exe (or the installer's optional component installing it), or (b) the installer
    fetching `nvngx_dlss.dll` from NVIDIA's own GitHub release at install time. Both keep the main zip GPL-clean.
+   **Answered 2026-12-01: "Fetched by the installer, optionally"** (done in agent/dlssfetch): `qvr_dlss.dll` ships
+   beside the exe with `licenses/nvidia-dlss.txt`; Setup's optional, unticked "NVIDIA DLSS" component downloads
+   `nvngx_dlss.dll` 310.9.16 from NVIDIA's GitHub (size, SHA-256 and NVIDIA's signature checked; Installer/README.md).
+   Caveat for him: section 3.3 lists "the helper in the GPL release zip" as high risk, and the module links
+   `nvsdk_ngx_d.lib` (not the header-only loader 3.3 assumed); `package-quakevr.ps1 -NoDlssModule` leaves it out.
 10. **SDK fetch (9a.5)**: may a worker fetch the DLSS SDK and NVAPI from NVIDIA's GitHub into C:/OHWorkspace/tools?
    (2026-12-01) His relayed "Download both" wasn't usable by the worker (approvals for downloads must reach it from him
    directly); NVAPI is no longer needed (Reflex is done without it). DLSS needs only the DLSS SDK: clone it yourself
