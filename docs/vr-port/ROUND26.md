@@ -11694,6 +11694,34 @@ world-space panels"
   panel, drop-downs on panels, haptic ticks, two hands on two panels, the flat tip over the vrtutorial panel, panels in
   vrstart.
 
+## Braided ropes (branch agent/ropetex, 2026-11-30)
+
+His words (words_1201j item 1): "Physical ropes look very flat, they could use some rope-like braided texture. Would be
+nice if it also had reliefs (bump, parallax, etc)."
+
+- **What**: the climbing ropes (map vr_rope and the toolgun's Spawn > Props > Ropes) are drawn as a laid rope: strands
+  wound round it as helices, the grooves between them in shadow, each strand a little its own shade, fine fibres
+  twisted the other way, dirt along it. Lit per pixel by the same light as before (the world's light at three points,
+  the dynamic lights, the key light, a dull sheen), so the tube reads round however few its sides. Chains, poles, the
+  grappling hook's rope (beam.mdl links) and the cords (flashlight, chainsaw, cells) are unchanged.
+- **How**: gfx::drawTube's pattern 3 with a `gfx::TubeBraid` (vr_gfx.hpp); the fragment's `braidShade`
+  (vr_gfx_gl.cpp, TUBE_PATTERN): a procedural height from the angle round the tube and the length along it
+  (TubeRing::along.w, filled by coil::Cord::build from the rope's top: the braid moves with the rope, never slides),
+  its slope bending the normal (bump), the grooves darkened (AO), one parallax step on desktop GL only (`#ifndef GL_ES`:
+  the Quest draws the bump alone). The detail fades as a pixel covers a strand (fwidth of the length: no shimmer far
+  off). coil::Style::braid: the frame round the line starts from the world's x across the top (steadyPerpendicular)
+  instead of anyPerpendicular, which flips a quarter turn when the top tilts past 26 degrees (the braid would jump);
+  and more sides (10 / 8 / 6 by distance instead of 6 / 5 / 4).
+- **Tunables** (vr_tunables.inc, Movement > Other): `vr_rope_braid` 1 (0: the plain cable as before),
+  `vr_rope_braid_strands` 3, `vr_rope_braid_lay` 3.2 (a full turn every 3.2 thicknesses), `vr_rope_braid_relief` 0.8,
+  `vr_rope_braid_parallax` 1, `vr_rope_braid_colour` 0.5.
+- **Cost**: the profiler's "climbable ropes draw" GPU time 0.001 ms an eye with the braid and without (a 6-thick rope
+  filling a third of the mock eye, desktop); the Quest not measured on the headset. `-glescompat` compiles and draws it
+  (no ES shader errors).
+- **Tests**: vr_rope_test 16/0. Review images: qvr-kit/scratch/fb1127n/ropetex_braid_flat.png (flat: close with
+  parallax, close without, mid distance, close as GLES) and ropetex_braid_vr.png (VR mock: mid, close).
+- **Open**: the grappling hook's rope is still Rogue's chain links (a model, not the tube): a braided tube for it would
+  be a separate change. The braid's frame still turns a little on a rope bent out of one plane (parallel transport).
 ## buildtu: the costliest functions to compile cut (branch agent/buildtu, 2026-11-30)
 
 - **Why**: his cba report (words_1201g.md): "Backend: vr_menu 10.0 s (menu_detail::row 3.5 s), gu_ad_mon_dfury 7.8, golem

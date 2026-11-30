@@ -36,7 +36,7 @@ inline constexpr Tunable vr_eye_subimage{"vr_eye_subimage", "1", tunableValue("1
 inline constexpr Tunable vr_eye_rect_place{"vr_eye_rect_place", "0", tunableValue("0")};
 inline constexpr Tunable vr_eye_targets_split{"vr_eye_targets_split", "0", tunableValue("0")};
 #else
-extern Tunable tunables[2795]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[2801]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_extmaps_green = tunables[32];
 inline constexpr Tunable& vr_enemy_drops_chance_mult = tunables[219];
 inline constexpr Tunable& vr_enemy_melee_ag_reach = tunables[854];

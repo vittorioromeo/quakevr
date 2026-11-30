@@ -43,7 +43,7 @@ inline constexpr Tunable vr_pad_cursor_deadzone{"vr_pad_cursor_deadzone", "0.2",
 inline constexpr Tunable vr_pad_holster_cursor_speed{"vr_pad_holster_cursor_speed", "1.1", tunableValue("1.1")};
 inline constexpr Tunable vr_pad_wheel_deadzone{"vr_pad_wheel_deadzone", "0.5", tunableValue("0.5")};
 #else
-extern Tunable tunables[2795]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[2801]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_parallax_depth_distance = tunables[61];
 inline constexpr Tunable& vr_posestudio_reach = tunables[83];
 inline constexpr Tunable& vr_player_stepsize = tunables[107];
@@ -69,14 +69,14 @@ inline constexpr Tunable& vr_player_gore_stream_max = tunables[2576];
 inline constexpr Tunable& vr_player_gore_drip_rate = tunables[2577];
 inline constexpr Tunable& vr_player_gore_splash_amount = tunables[2578];
 inline constexpr Tunable& vr_player_gore_eye_clear = tunables[2579];
-inline constexpr Tunable& vr_pad_cursor = tunables[2727];
-inline constexpr Tunable& vr_pad_cursor_speed = tunables[2728];
-inline constexpr Tunable& vr_pad_cursor_accel = tunables[2729];
-inline constexpr Tunable& vr_pad_cursor_accel_time = tunables[2730];
-inline constexpr Tunable& vr_pad_cursor_curve = tunables[2731];
-inline constexpr Tunable& vr_pad_cursor_deadzone = tunables[2732];
-inline constexpr Tunable& vr_pad_holster_cursor_speed = tunables[2733];
-inline constexpr Tunable& vr_pad_wheel_deadzone = tunables[2734];
+inline constexpr Tunable& vr_pad_cursor = tunables[2733];
+inline constexpr Tunable& vr_pad_cursor_speed = tunables[2734];
+inline constexpr Tunable& vr_pad_cursor_accel = tunables[2735];
+inline constexpr Tunable& vr_pad_cursor_accel_time = tunables[2736];
+inline constexpr Tunable& vr_pad_cursor_curve = tunables[2737];
+inline constexpr Tunable& vr_pad_cursor_deadzone = tunables[2738];
+inline constexpr Tunable& vr_pad_holster_cursor_speed = tunables[2739];
+inline constexpr Tunable& vr_pad_wheel_deadzone = tunables[2740];
 #endif
 
 } // namespace qvr
