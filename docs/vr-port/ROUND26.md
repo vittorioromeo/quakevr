@@ -12403,6 +12403,70 @@ the heel a bit inwards. Also add damage/push/stamina multipliers for jumping kic
   stamina 7.20/6.00 (1.2x). `shots`: side and first-person frames (Misc/quakevr/flat_kick_strip.py makes the strip).
   vr_flat_kick_test 14/0, vr_flat_kick_hit_test 17/0. Scene `flatkick_jump`.
 
+## Lifts: monsters step off at the bottom; Dwell start's elevator has no invisible wall (branch agent/lifts, 2026-12-01)
+
+His VR notes. e1m1_2026-11-30_17-11-03: "they will get on the lift, they will try to go down, the lift will go down,
+but they will not abandon the lift, and the lift will go immediately back up". start_2026-11-30_17-30-24: "an
+invisible wall that prevents me from exiting the lift in the dwell start map once it reaches the bottom by just going
+forward. Could be possibly related to the whole plugging system".
+
+- **Lifts (all func_plats, plats.cpp + vr_nav.cpp).** Cause: a monster on a plat's trigger at its bottom sent it up at
+  once (vr_nav_plat_monsters), the frame it arrived, with the rider still on it. Now a monster's touch sends a resting
+  plat up only when its path means to ride it from there (`qvr::nav::wantsRide`: its lift link under way or waited for,
+  the lift at its boarding stop, not stepping off), and only once the plat has rested `vr_nav_lift_rest` (2 s; Tunables
+  "Navmesh: Lift Rest Below"; 0: at once) since it came down (`plat_hit_bottom` stamps the plat's unused
+  attack_finished); VR_NAV_CallLift (a monster at the top calling it) waits for the rest too. Players unchanged. A
+  monster that rode down and stays on the lift fighting no longer goes back up with it. Boarding (`followLink` phase 0)
+  now needs the monster standing on the lift and within 16 units of its middle: on e1m3's lift a knight stopped on the
+  floor's lip over the lift's edge, stayed up as it went down and gave the ride up.
+- **Dwell start (vr_hull.cpp, vr_hull_internal.hpp, vr_hull_holes.cpp).** Not a plug or clip: the hole blockers
+  (vr_hull_holes). Dwell's opening elevator is a func_door (angle -2, distance 824); its blockers with the walls at its
+  top (the gap between its front and the wall, y -2336..-2312) were compiled into its own trees, as a door's are, so
+  they rode 824 units down with it and stood across the way out at the bottom (the narrow box stopped at y -2344).
+  Now a brush model's blockers with another solid (the last crossHoles of its holes) stay out of its trees
+  (`treeHoles`) and are met as boxes by `clipBSP` (`gatedClip`) only while the model stands where they were found
+  (origin within half a unit of 0); a box overlapping one is let out. Doors that open sideways or sink (DM1's bars)
+  behave as before when shut; opened, their blockers are gone instead of travelling with them. Hull build version 8.
+- **Tests.** Scenes `nav_lift_off` (e1m1: the knight from the top to where he stood for the note, 30 s; fails with
+  `vr_nav_lift_rest 0`), `nav_lift_off_e1m2`, `nav_lift_off_e1m3` (map monsters off: `cvar nomonsters 1`), all 1/0;
+  `nav_lift` 1/0, `nav_lift_down` 1/0 (player moved 137 units from the lift: beside it, the knight fought from the
+  lift and its ride counted only when the lift took it back up). `vr_hull_holes_test` on Dwell's start:
+  `brushholes_dwell` 5/0 (elevator at its bottom, doors open: walked off at x -24, 0, 24; back at its top the blockers
+  hold); `brushholes_dm1` 3/0; `brushholes` (vrbrushholes) 29/0; tunables_test 13/0. Scene `dwell_lift_exit` (the map;
+  ride down and walk off: in a run, +forward after the ride reached y -1656).
+- Open: the knight in nav_lift/nav_lift_down still steps onto the lift and off it again at the top before it rises
+  (1.5 s, "on the lift" then "boarding"): pre-existing, not looked into.
+## mantle: a flush body mantles on a straight pull; a hand near a prop's top edge climbs it (branch agent/mantle, 2026-11-30)
+
+His words (VR session 2026-11-30): e1m1_2026-11-30_17-07-52 "If I am standing flush against them in VR, I think there
+should be a little bit more leniency ... I can make it work if I push myself back with the hands a little bit, but I don't
+want that to be necessary." vrtesthall_2026-11-30_17-37-50 "It's become really hard to mantle onto crates and other props
+like explosive boxes. Before it was really easy, like if my hands were near the top of the crate and I grabbed it there,
+then it would count as a ledge." vrtesthall_2026-11-30_17-38-11 (garbled; his clarification 2026-12-01: his theory was the
+toolgun ladders' realistic rung grab, "but it was just a theory"): "make sure that mantling onto crates, it's still quite
+easy as long as the player puts their hand close to the upper part of the crate. Otherwise ... it should still be a grab".
+
+- **Flush.** His note's instant replay (notes/e1m1_..._replay.csv, t 16.9-18.1): both hands on e1m1's ledge (lip y 704,
+  top 64; the face under it at y 712), the body pressed to the face rose to z 57.5 (head 21 over the top) and the holds
+  let go before the mantle started; his next try (t 19.2) moved the body 6 units back first and mantled. The mock (his
+  take's raw tracking as a vr_mock_play, his 3253 settings) mantles in both, so the exact let-go was not reproduced.
+  Leniency added in pmove::hangMantle (VR, flat and MP prediction alike): a body against the face under the hold (a box
+  trace mantleFlushProbe 2 units towards it blocked) needs its head only Mantle Height less mantleFlushEase (8 units)
+  over the top; and the mantle's way up (findMantleLevel/Sloped) is tried from up to 12 units out (mantleBacks 0, 2, 4,
+  8, 12; was 0, 2, 4): as if he had pushed himself back. A body not touching the face still needs the full height.
+- **Props.** No regression found in the hold search: the round rung grip (80a34d711, vr_climb_rung_grip) only turns the
+  drawn hand (Pin/turnOn), and the toolgun ladders (e5efc0958) don't touch vr_climb.cpp/vr_ledges.cpp; a vr_climb_try grid
+  round a heavy crate's lip is the same with vr_climb_rung_grip 0 or 1, and the same as a level ledge's: a hold only within
+  about 2 units of the lip (Grab Leniency 2.5 cm). New `vr_climb_prop_leniency` (cm, default 15, a QVR_RULE; Advanced
+  Settings > Movement > Climbing > Prop Ledge Leniency): a prop's ledge (gather/findHold's prop candidates) is taken that
+  much further than Grab Leniency: the hand up to ~4 units over a crate's top or in front of its face under the edge
+  climbs it; lower on the face the grip stays the QC's (it picks the crate up or drags it).
+- Files: Quake/vr/vr_pmove.cpp/.hpp, vr_climb.cpp (gather, findHold, the notes at the top), vr_cvars.inc, the menu rows.
+- Tests: `Misc/quakevr/climb/flush_mantle_test.sh <agent>` (new; e1m1: flush mantles on a 0.8 m straight pull, 10 units
+  back the same pull doesn't) 2/0; `prop_climb_test.sh` new cases near, face, grab, boxnear, all 16 cases pass;
+  slopes_test 8/8; flatmove_test 10/0; mp_test mp_predict 31/0. Scenes `e1m1_flush_mantle`, `climb_prop_mantle`.
+- Open: his flush let-go itself (the holds lost near the top with the grips held) wasn't reproduced headless; if it still
+  happens, a note with vr_climb_debug 1 on would show which rule let go.
 ## VR deep crouch no longer lies you down: the ammo pouch and the feet (branch agent/crouchpose, 2026-12-01)
 
 His note e1m1_2026-11-30_17-15-22: "The VR crouching and laying down poses seem to have suffered a regression. If I crouch,

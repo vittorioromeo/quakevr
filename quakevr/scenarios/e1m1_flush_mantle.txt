@@ -1,0 +1,10 @@
+# e1m1_flush_mantle: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". e1m1's ledge north of the
+# courtyard (lip along y 704, top z 64, the face under it at y 712; his note e1m1_2026-11-30_17-07-52): flush against its
+# wall, a pull straight up mantles (pmove::mantleFlushEase, mantleBacks; flush_mantle_test.sh).
+title e1m1: mantle from flush against a ledge's wall
+map e1m1
+start 433 690 24 90
+god
+notarget
+cmd vr_climb 1
+hint Headset: step forward until your body touches the wall under the ledge ahead, grip its top edge with both hands and pull yourself straight up (no pushing back off the wall first): you mantle onto it.

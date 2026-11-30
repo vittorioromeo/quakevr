@@ -25,10 +25,16 @@
 #   lip    the small crates' lips by vr_climb_try (two games, no climb): a small one on a large one (spawn 123; its lip
 #          80 over the feet, 4 behind the large one's) is a hold; a small one alone (spawn 124; 32 over the feet) is none
 #          from the ground (under vr_climb_prop_min_height 36: the grip carries it), a hold at 30
+#   near   the large crate's top edge taken with the hands about 4 units over its top (vr_climb_prop_leniency: a hand near
+#          a prop's top edge is a ledge; ROUND26 "mantle"), mantled onto (z 72)
+#   face   the same with the hands in front of its face, a little under the top edge and off it: mantled onto
+#   grab   the hands low on its face: no hold (the grip is the QC's: it picks the crate up or drags it)
+#   boxnear  an explosive box (vr_physics_spawn misc_explobox, its face 16 ahead), the hands about 4 units over its top:
+#          mantled onto it (z over 80)
 # light, close: the let-go is the slip ("pulled away"), not any let-go.
 # The plays (climb_plays.py pullup) are written to the agent's scratch/climb. Prints each case's lines and the verdicts.
 AGENT=${1:?agent}; shift
-CASES=${*:-heavy stack side light close knock hang off lift movelight liftlight lip}
+CASES=${*:-heavy stack side light close knock hang off lift movelight liftlight lip near face grab boxnear}
 KIT=${KIT:-C:/OHWorkspace/qvr-kit}
 export TB_NODRAW=${TB_NODRAW-1} # (batched frames not drawn: no check here reads the drawing; testbatch.sh)
 # (The body: tb_main plays its runs as batches, testbatch.sh; TB_SLOW=1: each alone by run.sh, as before.)
@@ -41,7 +47,9 @@ OFFX=${OFFX:--0.83}; MAINX=${MAINX:-0.35}; MAINY=${MAINY:-2.0}; MAINZ=${MAINZ:--
 python -c "
 import sys; sys.path.insert(0, sys.argv[1]); import climb_plays as c
 for name, args in (('pc_mantle', (1.52, 0.72, -0.69, -0.49)), ('pc_stack', (3.04, 0.72)), ('pc_side', (1.27, 0.47, -0.69, -0.49)),
-                   ('pc_hang', (1.52, 1.37, -0.69, -0.69)), ('pc_hangfar', (1.52, 1.37, -1.0, -1.0))):
+                   ('pc_hang', (1.52, 1.37, -0.69, -0.69)), ('pc_hangfar', (1.52, 1.37, -1.0, -1.0)),
+                   ('pc_near', (1.64, 0.72, -0.69, -0.49)), ('pc_face', (1.38, 0.6, -0.58, -0.40)), ('pc_low', (1.0, 0.95, -0.66, -0.66)),
+                   ('pc_boxnear', (2.12, 0.9, -0.55, -0.35))):
     L, t = c.pullup(*args); c.write(sys.argv[2] + '/' + name + '.txt', L)
 L, t = c.mover('liftride'); c.write(sys.argv[2] + '/pc_liftride.txt', L)
 # liftlight, movelight: the off hand far left onto a light crate's lip; the main hand onto the lift's lip as it rises
@@ -57,8 +65,10 @@ for name, offx, main in (('pc_liftlight', -0.7, (0.12, 1.638, -0.69)), ('pc_move
 # as they grip), holding its lip
 LIFT="wait500;viewpos;-graboff;-grabmain;wait10;setpos -318 88 24 0 0 0;noclip;wait50;vr_mock_play $D/pc_liftride.txt"
 fail=0
-run() { # name kind play extra-before after-play frames dist
-  tb_run_sh -Script "map vrclimb;wait30;god;notarget;developer 1;vr_climb 1;vr_climb_debug 1;setpos -300 -100 24 0 90 0;noclip;wait20;vr_test_spawn_dist $7;vr_test_spawn $2;impulse 241;wait90;$4;vr_mock_play $D/$3.txt;$5;wait$6;viewpos;vr_climb_debug 0;developer 0;toggleconsole;quit" \
+run() { # name kind play extra-before after-play frames dist (kind "box": an explosive box, its face 16 ahead)
+  local sp="vr_test_spawn_dist $7;vr_test_spawn $2"
+  [ "$2" = box ] && sp="vr_physics_spawn misc_explobox 16 0"
+  tb_run_sh -Script "map vrclimb;wait30;god;notarget;developer 1;vr_climb 1;vr_climb_debug 1;setpos -300 -100 24 0 90 0;noclip;wait20;$sp;impulse 241;wait90;$4;vr_mock_play $D/$3.txt;$5;wait$6;viewpos;vr_climb_debug 0;developer 0;toggleconsole;quit" \
     -Timeout 200 -Filter "climb:|ENGINE|Player pos" 2>&1 | grep "climb:\|ENGINE\|Player pos" | grep -v "hold search\|eases onto" | tr -d '\r'
 }
 climb2() { # setup play after: a light crate (vr_climb_prop_mass 70) in the off hand; vr_climb_debug 2's climbreach lines
@@ -85,6 +95,11 @@ for c in $CASES; do
   echo "== $c"
   case $c in
     heavy) log=$(run heavy 120 pc_mantle echo echo 300 40);;
+    near)  log=$(run near 120 pc_near echo echo 300 40);;
+    face)  log=$(run face 120 pc_face echo echo 300 40);;
+    grab)  log=$(run grab 120 pc_low echo echo 250 40);;
+    # (the box spawned from -300 -100 lies right of it, its middle about x -289: the player put in front of its middle)
+    boxnear) log=$(run boxnear box pc_boxnear "setpos -289 -106 24 0 90 0;noclip;wait20" echo 300 40);;
     stack) log=$(run stack 121 pc_stack echo echo 360 40);;
     side)  log=$(run side 122 pc_side echo echo 300 40);;
     light) log=$(run light 120 pc_hangfar "vr_climb_prop_mass 70" echo 500 50);;
@@ -110,7 +125,9 @@ for c in $CASES; do
   [ "$c" = liftlight ] || [ "$c" = movelight ] && echo "both hands held $nboth frames, the main hand's sync at most $msync"
   ok=0
   case $c in
-    heavy) echo "$log" | grep -q "mantled onto" && awk -v z="$z" 'BEGIN{exit !(z > 70 && z < 75)}' && ok=1;;
+    heavy|near|face) echo "$log" | grep -q "mantled onto" && awk -v z="$z" 'BEGIN{exit !(z > 70 && z < 75)}' && ok=1;;
+    grab)  ! echo "$log" | grep -q "hand holds" && ok=1;;
+    boxnear) echo "$log" | grep -q "mantled onto" && awk -v z="$z" 'BEGIN{exit !(z > 80)}' && ok=1;;
     stack) echo "$log" | grep -q "mantled onto" && awk -v z="$z" 'BEGIN{exit !(z > 118 && z < 123)}' && ok=1;;
     side)  echo "$log" | grep -q "mantled onto" && awk -v z="$z" 'BEGIN{exit !(z > 60 && z < 68)}' && ok=1;;
     light|close) echo "$log" | grep -q "lets go of prop.*pulled away" && awk -v x="$x" -v y="$y" 'BEGIN{exit !((x+300)^2 + (y+100)^2 < 4)}' && ok=1;;
