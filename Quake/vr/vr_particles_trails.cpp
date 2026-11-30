@@ -2,6 +2,26 @@
 // impacts and splashes (rockets, sparkles, blobs, lava, teleports), liquids (mist, splash), fire, AD's streams, tank
 // fire, electricity, embers and shells.
 
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "bspfile.h"
+#include "render.h"
+#include "client.h"
+#include "gl_model.h"
+#include "glquake.h"
+#include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Math/Ceil.hpp"
+#include "Zancle/Math/Cos.hpp"
+#include "Zancle/Math/Floor.hpp"
+#include "Zancle/Math/Sin.hpp"
+#include "Zancle/Math/Sqrt.hpp"
+#include "vr_engine_render.hpp"
+#include "vr_particles.hpp"
+#include "vr_random.hpp"
+#include "vr_trace.hpp"
+#include "vr_units.hpp"
+#include "vr_water.hpp"
 #include "vr_ambient.hpp"
 #include "vr_particles_internal.hpp"
 #include "vr_cvars.hpp"

@@ -48,6 +48,10 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #undef	min
 #undef	max
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #if (defined(__STDC_VERSION__) && (__STDC_VERSION__ >= 201112L))
 #define GENERIC_TYPES(x, separator) \
 	x(int, i) separator \
@@ -499,4 +503,7 @@ extern qboolean		standard_quake, rogue, hipnotic, mg3;
 
 void COM_ReloadVRGame (const char *paths); // Native VR campaign switch, preserves controls/autoexec.
 
+#ifdef __cplusplus
+}
+#endif
 #endif	/* _Q_COMMON_H */

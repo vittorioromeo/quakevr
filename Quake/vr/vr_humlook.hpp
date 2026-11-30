@@ -14,7 +14,9 @@
 // in the row's colour, or a tint of its own colour). Faces and flesh are on rows no mask counts. The Texture Studio
 // (vr_humstudio.cpp; Debug > Tools) edits the table and the masks live. Off (vr_humlook 0) nothing is recoloured.
 
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "common.h"
+#include "gl_model.h"
 
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/String/String.hpp"

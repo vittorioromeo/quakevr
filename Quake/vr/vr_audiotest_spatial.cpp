@@ -1,5 +1,20 @@
 // vr_audiotest_spatial.cpp -- vr_snd_test's circle, ild and clicks (see vr_audiotest.cpp).
 
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "sys.h"
+#include "console.h"
+#include "q_sound.h"
+#include "Zancle/Algorithm/Fill.hpp"
+#include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Math/Abs.hpp"
+#include "Zancle/Math/Ceil.hpp"
+#include "Zancle/Math/Cos.hpp"
+#include "Zancle/Math/Log10.hpp"
+#include "Zancle/Math/Sin.hpp"
+#include "vr_audio.hpp"
+#include "vr_jobs.hpp"
+#include "vr_units.hpp"
 #include "vr_audiotest_internal.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/MinMax.hpp"

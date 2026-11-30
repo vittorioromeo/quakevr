@@ -1,5 +1,6 @@
 // vr_gore.cpp -- see vr_gore.hpp.
 
+#include <stdlib.h>
 #include "vr_ambient.hpp"
 #include "vr_random.hpp"
 #include "vr_geom.hpp"
@@ -10,7 +11,17 @@
 #include "vr_cvars.hpp"
 #include "vr_decals.hpp"
 #include "vr_drips.hpp"
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "q_items.h"
+#include "mathlib.h"
+#include "cmd.h"
+#include "console.h"
+#include "render.h"
+#include "client.h"
+#include "gl_model.h"
+#include "host.h"
+#include "vr_engine_server.hpp"
 #include "vr_particles.hpp"
 #include "vr_profile.hpp"
 #include "vr_ring.hpp"

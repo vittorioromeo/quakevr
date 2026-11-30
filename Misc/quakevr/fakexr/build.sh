@@ -14,7 +14,12 @@ mkdir -p "$OUT/obj" "$OUT/vd" "$OUT/steam" "$OUT/meta" "$OUT/other"
 case "$(uname -s)" in
     MINGW* | MSYS* | CYGWIN*)
         WOUT=$(cygpath -w "$OUT")
-        "/c/Program Files/Microsoft Visual Studio/2022/Community/MSBuild/Current/Bin/MSBuild.exe" \
+        # Visual Studio 2026's MSBuild when installed (the kit's build.sh does the same), else 2022's; MSBUILD overrides.
+        MSB="${MSBUILD:-/f/VS2026/MSBuild/Current/Bin/MSBuild.exe}"
+        TOOLSET=""   # VS 2026 has no v143 (the project's, for 2022): clang-cl, as the game's own projects
+        [ -x "$MSB" ] && [[ "$MSB" == *VS2026* ]] && TOOLSET="-p:PlatformToolset=ClangCL"
+        [ -x "$MSB" ] || MSB="/c/Program Files/Microsoft Visual Studio/2022/Community/MSBuild/Current/Bin/MSBuild.exe"
+        "$MSB" $TOOLSET \
             "$(cygpath -w "$TREE/Misc/quakevr/fakexr/fakexr.vcxproj")" -p:Configuration=Release -p:Platform=x64 \
             "-p:OutDir=$WOUT\\" "-p:IntDir=$WOUT\\obj\\" -v:q -nologo > "$OUT/build.log" 2>&1 || { tail -20 "$OUT/build.log"; echo "FAKEXR BUILD FAILED"; exit 1; }
         grep -E "warning|error" "$OUT/build.log" | head -10

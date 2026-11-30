@@ -20,7 +20,15 @@
 // diagnostics folder since, and summary.txt (the build, Windows, the GPU, the runtime, the API layers and overlays, the
 // files); the folder opened in Explorer.
 
-#include "vr_engine.hpp"
+#include <stdint.h>
+#include "q_version.h"
+#include "q_stdinc.h"
+#include "sys.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "cmd.h"
+#include "console.h"
+#include "screen.h"
 #include "vr_runlogs.hpp"
 #include "vr_xr_runtime.hpp"
 

@@ -848,6 +848,12 @@
       ..\..\Quake\vr\vr_edictindex.hpp;
       ..\..\Quake\vr\vr_emissive.hpp;
       ..\..\Quake\vr\vr_engine.hpp;
+      ..\..\Quake\vr\vr_engine_console.hpp;
+      ..\..\Quake\vr\vr_engine_draw.hpp;
+      ..\..\Quake\vr\vr_engine_render.hpp;
+      ..\..\Quake\vr\vr_engine_server.hpp;
+      ..\..\Quake\vr\vr_engine_sound.hpp;
+      ..\..\Quake\vr\vr_engine_zone.hpp;
       ..\..\Quake\vr\vr_envmap.hpp;
       ..\..\Quake\vr\vr_evict.hpp;
       ..\..\Quake\vr\vr_explosiondebris.hpp;

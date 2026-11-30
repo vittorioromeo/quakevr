@@ -2,7 +2,18 @@
 
 #include "vr_poselive.hpp"
 #include "vr_cvars.hpp"
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "common.h"
+#include "cvar.h"
+#include "cmd.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
+#include "client.h"
+#include "host.h"
+#include "vr_agglitch.hpp"
+#include "vr_agpose.hpp"
 
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Fabs.hpp"

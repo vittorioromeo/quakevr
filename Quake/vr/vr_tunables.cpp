@@ -18,9 +18,19 @@
 // A release build reads each constant's default, folded in at compile time; none of this is in it (the stand-ins stay,
 // constant: the QC reads them by name the same way in both builds).
 
+#include <stdio.h>
+#include <stdlib.h>
 #include "vr_cvars.hpp"
 #include "vr_tunables.hpp"
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "sys.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "zone.h"
+#include "cvar.h"
+#include "cmd.h"
+#include "console.h"
+#include "vr_tunables_api.hpp"
 #include "vr_testkit.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strstr.hpp"

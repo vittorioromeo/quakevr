@@ -21,7 +21,13 @@
 
 #include "vr_handpose.hpp"
 #include "vr_axestick.hpp"
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "server.h"
+#include "console.h"
+#include "client.h"
+#include "world.h"
+#include "vr_hands.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_mem.hpp"
 #include "vr_avatar.hpp"

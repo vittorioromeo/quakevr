@@ -3,7 +3,6 @@
 #include "vr_tracy.h"
 #include "vr_api.h"
 #ifdef QVR_TRACY
-#include "vr_engine.hpp"
 #include "external/tracy/tracy/TracyC.h"
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wunused-private-field"

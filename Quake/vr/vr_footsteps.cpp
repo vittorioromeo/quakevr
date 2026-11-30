@@ -24,6 +24,20 @@
 // Everything goes through the server's datagram (physsound::emitSound), by precache index.
 
 #include "vr_footsteps.hpp"
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "sys.h"
+#include "common.h"
+#include "bspfile.h"
+#include "cmd.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
+#include "render.h"
+#include "client.h"
+#include "gl_model.h"
+#include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Base/SizeT.hpp"
 
 #include "vr_cvars.hpp"
 #include "vr_tunables.hpp"

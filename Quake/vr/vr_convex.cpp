@@ -1,6 +1,11 @@
 // vr_convex.cpp -- a drawn model's solid in convex pieces; see vr_convex.hpp.
 
 #include "vr_convex.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "sys.h"
+#include "common.h"
+#include "console.h"
 #include "vr_diskcache.hpp"
 
 #include "Zancle/Algorithm/Sort.hpp"

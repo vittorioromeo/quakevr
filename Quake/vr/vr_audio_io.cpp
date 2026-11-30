@@ -1,6 +1,18 @@
 // vr_audio_io.cpp -- part of vr_audio.cpp (see vr_audio.hpp, vr_audio_internal.hpp): the sounds made from others
 // (derived sounds; the layered ones: vr_sndlayer.cpp), the band-limit tables and the full-band resampler.
 
+#include "q_stdinc.h"
+#include "sys.h"
+#include "q_sound.h"
+#include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Math/Abs.hpp"
+#include "Zancle/Math/Ceil.hpp"
+#include "Zancle/Math/Cos.hpp"
+#include "Zancle/Math/Floor.hpp"
+#include "Zancle/Math/Sin.hpp"
+#include "vr_jobs.hpp"
+#include "vr_mem.hpp"
+#include "vr_simd.hpp"
 #include "vr_audio_internal.hpp"
 #include "vr_cvars.hpp"
 #include "Zancle/Base/Strcmp.hpp"

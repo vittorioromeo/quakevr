@@ -17,6 +17,20 @@
 // over the gun (not depth tested, as the menus). Tests: vr_toolgun_mock_laser (the laser on a spot or on a widget by its
 // name), vr_toolgun_panel_dump (the widgets, where the laser is).
 
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "cvar.h"
+#include "cmd.h"
+#include "console.h"
+#include "vid.h"
+#include "draw.h"
+#include "client.h"
+#include "gl_model.h"
+#include "keys.h"
+#include "vr_gfx.hpp"
+#include "vr_hands.hpp"
 #include "vr_toolgun.hpp"
 #include "vr_seat.hpp"
 #include "vr_climbrope.hpp"

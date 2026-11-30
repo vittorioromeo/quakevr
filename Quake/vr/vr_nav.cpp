@@ -1,6 +1,23 @@
 // vr_nav.cpp -- navmesh pathfinding for walking monsters (vr_nav.hpp; docs/vr-port/NAVMESH.md).
 
 #include "vr_nav.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "sys.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "bspfile.h"
+#include "mathlib.h"
+#include "cmd.h"
+#include "pr_comp.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
+#include "gl_model.h"
+#include "world.h"
+#include "host.h"
+#include "Zancle/Base/Macros.hpp"
+#include "vr_profile.h"
 
 #include "vr_box3d.hpp"
 #include "vr_brushes.hpp"
@@ -4489,17 +4506,6 @@ void planToDraw(const NavClass& c, Agent& a, const float* startPt, int from)
     }
 }
 
-// A chaser's path search (steer's repath). vr_qc_builtin_fast (qcbuiltins2): Detour's search done by findPathQvr (QVR,
-// DetourNavMeshQuery.cpp), the same results bit for bit, faster: an unreachable foe (a shut door, a ledge) makes each
-// search go through every polygon it can reach (~1,000 nodes in hip1m1's fight), and Detour's open list searched itself
-// linearly for each node it updated. 0: Detour's findPath (the A/B); 2: both, compared (path, count, status).
-struct PathCheck
-{
-    int compared = 0, differed = 0;
-};
-// seat-shared: the server's navigation (one path search A/B for every monster)
-PathCheck pathCheck;
-
 // vr_nav_pathbench: the last searches' inputs, replayed by both ways (a ring).
 struct PathAsk
 {
@@ -4517,6 +4523,10 @@ struct PathBench
 // seat-shared: the server's navigation (vr_nav_pathbench's recorded searches)
 PathBench pathBench;
 
+// A chaser's path search (steer's repath; qcbuiltins2): Detour's search done by findPathQvr (QVR, DetourNavMeshQuery.cpp),
+// the same results bit for bit, faster: an unreachable foe (a shut door, a ledge) makes each search go through every
+// polygon it can reach (~1,000 nodes in hip1m1's fight), and Detour's open list searched itself linearly for each node it
+// updated. vr_nav_pathbench times both ways and checks they match.
 dtStatus searchPath(const NavClass& c, int klass, dtPolyRef startRef, dtPolyRef endRef, const float* startPt,
     const float* endPt, const dtQueryFilter& filt, dtPolyRef* out, int* n)
 {
@@ -4529,28 +4539,7 @@ dtStatus searchPath(const NavClass& c, int klass, dtPolyRef startRef, dtPolyRef 
     ZA_MEMCPY(ask.endPt, endPt, sizeof(ask.endPt));
     pathBench.next = (pathBench.next + 1) % pathAsks;
     pathBench.count = za::min(pathBench.count + 1, pathAsks);
-    const float fast = vr_qc_builtin_fast.value;
-    if(fast == 0.f)
-    {
-        return c.query->findPath(startRef, endRef, startPt, endPt, &filt, out, n, maxPath);
-    }
-    const dtStatus status = c.query->findPathQvr(startRef, endRef, startPt, endPt, &filt, out, n, maxPath);
-    if(fast >= 2.f)
-    {
-        dtPolyRef ref[maxPath];
-        int rn = 0;
-        const dtStatus refStatus = c.query->findPath(startRef, endRef, startPt, endPt, &filt, ref, &rn, maxPath);
-        ++pathCheck.compared;
-        if(refStatus != status || rn != *n || ZA_MEMCMP(ref, out, sizeof(dtPolyRef) * static_cast<za::SizeT>(rn)) != 0)
-        {
-            ++pathCheck.differed;
-        }
-        if(pathCheck.compared % 500 == 0)
-        {
-            Con_Printf("vr_qc_builtin_fast paths check: %d compared, %d differed\n", pathCheck.compared, pathCheck.differed);
-        }
-    }
-    return status;
+    return c.query->findPathQvr(startRef, endRef, startPt, endPt, &filt, out, n, maxPath);
 }
 
 // navshare (vr_nav_sharestats): the chasers' searches, counted and timed; the repaths' causes.
@@ -4697,7 +4686,7 @@ void sharestats_f()
 
 // vr_nav_pathbench [times]: the last 64 chasers' path searches (as the mesh is now) run `times` times each (default 20)
 // by Detour's findPath and by findPathQvr: the time a search each way and whether every result matched (a timing aid
-// with no game noise; vr_qc_builtin_fast's A/B).
+// with no game noise).
 void pathbench_f()
 {
     if(!state.ready || pathBench.count == 0)

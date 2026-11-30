@@ -7,7 +7,9 @@
 
 #pragma once
 
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "cvar.h"
+#include "progs.h"
 
 namespace qvr::clientprefs
 {

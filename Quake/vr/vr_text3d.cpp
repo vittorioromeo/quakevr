@@ -1,13 +1,23 @@
 // vr_text3d.cpp -- see vr_text3d.hpp. Layout from the old engine's R_DrawWorldText.
 
 #include "vr_text3d.hpp"
+#include <math.h>
 #include "vr_fontstyle.hpp"
 #include "vr_testkit.hpp"
 #include "vr_tracy.h"
 #include "vr_color.hpp"
 #include "vr_gfx.hpp"
 #include "vr_glutil.hpp"
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "common.h"
+#include "mathlib.h"
+#include "cvar.h"
+#include "cmd.h"
+#include "console.h"
+#include "client.h"
+#include "host.h"
+#include "Zancle/Base/IntTypes.hpp"
 #include "vr_shadows.hpp"
 #include "vr_decals.hpp"
 #include "vr_cvars.hpp"

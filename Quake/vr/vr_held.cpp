@@ -1,5 +1,24 @@
 // vr_held.cpp -- see vr_held.hpp.
 
+#include <glm/glm.hpp>
+#include <glm/gtc/quaternion.hpp>
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "sys.h"
+#include "common.h"
+#include "mathlib.h"
+#include "cvar.h"
+#include "protocol.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
+#include "render.h"
+#include "client.h"
+#include "gl_model.h"
+#include "world.h"
+#include "glquake.h"
+#include "host.h"
+#include "vr_backend.hpp"
 #include "vr_geom.hpp"
 #include "vr_held.hpp"
 #include "vr_disarmhull.hpp"

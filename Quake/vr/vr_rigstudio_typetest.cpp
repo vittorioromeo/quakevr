@@ -11,7 +11,15 @@
 
 #include "vr_testkit.hpp"
 #include "vr_rigstudio_internal.hpp"
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "console.h"
+#include "vid.h"
+#include "keys.h"
+#include "SDL_stdinc.h"
+#include "Zancle/Base/SizeT.hpp"
+#include "vr_rigdata.hpp"
 
 #include "thirdparty/imgui/imgui.h"
 #include "thirdparty/imgui/imgui_internal.h"

@@ -7252,6 +7252,17 @@ void VR_AT5_BossWave ()
 }
 
 // vr_arena_test.qc:1275
+// A boss's health with an elite's health factor taken out (VR_Attr_Gain's ceil(health * h) undone: h >= 1).
+static float VR_AT5_PlanBulk (int b)
+{
+	qglobals *const G = (qglobals *)qcvm->globals;
+	const float health = E(b)->health;
+	if (!(int(E(b)->vr_attrs) & int(G->VR_ATT_DAGGER_))) // (VR_ATTR_ELITE)
+		return health;
+	const float h = qc::VR_Attr_StatOf(G->VR_ATT_DAGGER_, G->QVR_HS_RIGHT_UPPER_HOLSTER_); // (VR_ATTR_ST_HEALTH)
+	return h > 1.0f ? qbi::floor(health / h + 0.001f) : health;
+}
+
 void VR_AT5_Frame ()
 {
 	QCPP_ENTERF(21400, 5);
@@ -7331,10 +7342,13 @@ void VR_AT5_Frame ()
 	qc::VR_AT_Check(float(t0 && t1), QSTR(74440, "both worth a boss's tier"));
 	// VR_AT_Check(boss1.classname == boss2.classname, "the same kind of big one");
 	qc::VR_AT_Check(float(QCPP_SEQ(E(boss1)->classname, E(boss2)->classname)), QSTR(74441, "the same kind of big one"));
-	// hi = max(boss1.health, boss2.health);
-	hi = qbi::max_(E(boss1)->health, E(boss2)->health);
-	// lo = min(boss1.health, boss2.health);
-	lo = qbi::min_(E(boss1)->health, E(boss2)->health);
+	// (An elite's bulk is its plan's times the elite's health factor, ceil'd: taken out again here. The arena makes its
+	// armed humanoids elites from vr_elite_arena_wave 4 by a hash of wave and index (ROUND26 "Enemy attributes; the
+	// elite"): wave 5's second big one is one, 76 * 1.5 = 114; testfix1.)
+	// hi = max(VR_AT5_PlanBulk(boss1), VR_AT5_PlanBulk(boss2));
+	hi = qbi::max_(VR_AT5_PlanBulk(boss1), VR_AT5_PlanBulk(boss2));
+	// lo = min(VR_AT5_PlanBulk(boss1), VR_AT5_PlanBulk(boss2));
+	lo = qbi::min_(VR_AT5_PlanBulk(boss1), VR_AT5_PlanBulk(boss2));
 	// VR_AT_Check(hi == 151 && lo == 76, sprintf("their bulk %g and %g (want 151 and 76)", hi, lo));
 	t0 = (hi == 151.0f) && (lo == 76.0f);
 	QBUILTIN(qb::sprintf, QSTR(74442, "their bulk %g and %g (want 151 and 76)"), hi, lo);

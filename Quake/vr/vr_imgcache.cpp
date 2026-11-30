@@ -1,3 +1,4 @@
+#include <stdio.h>
 #include "vr_alloccount.h"
 // vr_imgcache.cpp -- decoded images kept across map loads (vr_image_cache_mb). A map's png, tga and jpg files (a texture
 // pack's world textures and their material maps, skies, skins) are decoded again at every load otherwise: Ironwail frees
@@ -13,7 +14,11 @@
 
 #include "vr_imgcache.hpp"
 #include "vr_tunables.hpp"
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "sys.h"
+#include "cmd.h"
+#include "console.h"
+#include "Zancle/Base/SizeT.hpp"
 #include "vr_files.hpp"
 #include "vr_mem.hpp"
 

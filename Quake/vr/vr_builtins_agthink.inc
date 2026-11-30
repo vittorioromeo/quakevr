@@ -1,8 +1,7 @@
 // The armed humanoids' weapon-prop think (QC vr_armedgrunt.qc VR_AG_PropThink) in the engine where it settles nothing:
 // its quiet frames. QuakeC asks first (agstruck); the engine answers only when it can show QuakeC's own steps would end
 // there, with the same writes, and hands every other case back before writing anything (-1: QuakeC's to do). So the
-// results are QuakeC's by construction; vr_qc_native_think 2 runs QuakeC after each answer and compares (agent qcnative;
-// vr_agthink_compare). Included by vr_builtins.cpp after vr_builtins_agpose.inc (its QuakeC arithmetic and cvar reads).
+// results are QuakeC's by construction (agent qcnative). Included by vr_builtins.cpp after vr_builtins_agpose.inc (its QuakeC arithmetic and cvar reads).
 //
 // agstruck: VR_AG_WeaponStruck (vr_armedgrunt_play.qc) with nothing coming at the weapon: nothing moving within the shot
 // scan's first look (VR_AGS_Projectiles' findradiusmoving), no roll pending, no tug, no player within VR_AG_StrikeFrame's
@@ -19,7 +18,6 @@ constexpr float agtc_VR_AG_LINE_REACH = 192.f;
     X(vr_agg_state) X(vr_agg_until) X(vr_agg_next) X(vr_agg_wup0) X(vr_agg_wread0) X(vr_agg_wup1) X(vr_agg_wread1)
 #define AGT_GLOBALS(X) \
     X(vr_ags_quiet) X(vr_ags_quiet_at) X(vr_ags_proj_won) X(vr_agg_reach) X(vr_agg_reach_at) X(vr_melee_begun_last)
-#define AGT_FUNCS(X) X(VR_AG_WeaponStruckQC) X(VR_AGPar_FrameQC)
 #define AGT_CVARS(X) \
     X(vr_agrunt_shotdisarm) X(vr_agrunt_shotdisarm_block) X(vr_agrunt_shotdisarm_debug) X(vr_agrunt_disarm) X(vr_qc_scan_share) \
     X(vr_agrunt_parry) X(vr_agrunt_preparry) X(vr_agrunt_windup_parry)
@@ -30,26 +28,15 @@ struct AgtBind
     bool ok{false};
 #define AGT_DECL_FIELD(n) int fo_##n{-1};
 #define AGT_DECL_GLOBAL(n) float* g_##n{nullptr};
-#define AGT_DECL_FUNC(n) func_t fn_##n{0};
 #define AGT_DECL_CVAR(n) AgpCvar cv_##n;
     AGT_FIELDS(AGT_DECL_FIELD)
     AGT_GLOBALS(AGT_DECL_GLOBAL)
-    AGT_FUNCS(AGT_DECL_FUNC)
     AGT_CVARS(AGT_DECL_CVAR)
 #undef AGT_DECL_FIELD
 #undef AGT_DECL_GLOBAL
-#undef AGT_DECL_FUNC
 #undef AGT_DECL_CVAR
 };
 AgtBind agt; // seat-shared: the server VM's bindings ((the server's VM: the main thread))
-
-// Since the last vr_agthink_compare (the main thread).
-struct AgtStats
-{
-    long long struckAsked{0}, struckNative{0}, struckCompared{0}, struckDiffered{0};
-    long long parryAsked{0}, parryNative{0}, parryCompared{0}, parryDiffered{0};
-};
-AgtStats agtStats; // seat-shared: the server's native think counts
 
 [[nodiscard]] bool agtBound()
 {
@@ -67,7 +54,6 @@ AgtStats agtStats; // seat-shared: the server's native think counts
 #define AGT_BIND_FIELD(n) if((agt.fo_##n = ED_FindFieldOffset(#n)) < 0) { missing("field", #n); }
 #define AGT_BIND_GLOBAL(n) \
     if(ddef_t* d = agpGlobalDef(#n)){ agt.g_##n = &qcvm->globals[d->ofs]; } else { missing("global", #n); }
-#define AGT_BIND_FUNC(n) if(!(agt.fn_##n = findFunction(#n))) { missing("function", #n); }
 #define AGT_BIND_CVAR(n) \
     { \
         const cvar_t* v = Cvar_FindVar(#n); \
@@ -78,11 +64,9 @@ AgtStats agtStats; // seat-shared: the server's native think counts
     }
     AGT_FIELDS(AGT_BIND_FIELD)
     AGT_GLOBALS(AGT_BIND_GLOBAL)
-    AGT_FUNCS(AGT_BIND_FUNC)
     AGT_CVARS(AGT_BIND_CVAR)
 #undef AGT_BIND_FIELD
 #undef AGT_BIND_GLOBAL
-#undef AGT_BIND_FUNC
 #undef AGT_BIND_CVAR
     agt.ok = ok;
     return ok;
@@ -200,37 +184,6 @@ void agtStruckWrite(edict_t* p, const AgtStruckQuiet& q)
     {
         TF(p, vr_ags_pend) = 0.f;
     }
-}
-
-// vr_qc_native_think 2: QuakeC's own run after the engine's answer, its writes against the answer's.
-[[nodiscard]] float agtStruckCompare(edict_t* g, edict_t* p, const AgtStruckQuiet& q)
-{
-    // The answer's writes, worked out on copies.
-    const AgV atWas = agLoad(agt.g_vr_ags_quiet_at);
-    const float wonWas = TG(vr_ags_proj_won);
-    const float pendWas = TF(p, vr_ags_pend);
-    const int quietWant = EDICT_TO_PROG((q.looked ? p : agWorld()));
-    const AgV atWant = q.looked ? agOrigin(p) : atWas;
-    const float wonWant = q.looked ? 0.f : wonWas;
-    const float pendWant = q.pendOff ? 0.f : pendWas;
-    agArgE(0, g);
-    agArgE(1, p);
-    agRun(agt.fn_VR_AG_WeaponStruckQC, 2);
-    const float r = G_FLOAT(OFS_RETURN);
-    const bool same = r == 0.f && *reinterpret_cast<int*>(agt.g_vr_ags_quiet) == quietWant &&
-                      agEq(agLoad(agt.g_vr_ags_quiet_at), atWant) && TG(vr_ags_proj_won) == wonWant &&
-                      TF(p, vr_ags_pend) == pendWant;
-    agtStats.struckCompared++;
-    if(!same)
-    {
-        if(agtStats.struckDiffered++ < 8)
-        {
-            Con_Printf("agthink: agstruck differs (edict %d): QuakeC %g, quiet %d/%d, pend %g/%g, won %g/%g\n",
-                NUM_FOR_EDICT(p), r, *reinterpret_cast<int*>(agt.g_vr_ags_quiet), quietWant, TF(p, vr_ags_pend), pendWant,
-                TG(vr_ags_proj_won), wonWant);
-        }
-    }
-    return r;
 }
 
 // The parry's fields VR_AGPar_Frame's quiet run writes (agparry), in AgtParry's order.
@@ -357,94 +310,33 @@ constexpr float agtc_VR_AGG_RECOVERING = 3.f;
     return true;
 }
 
-// vr_qc_native_think 2: QuakeC's run after the engine's answer, the fields against the answer's.
-void agtParryCompare(edict_t* g, const AgtParry& want)
-{
-    agArgE(0, g);
-    agRun(agt.fn_VR_AGPar_FrameQC, 1);
-    const AgtParry got = agtParryRead(g);
-    agtStats.parryCompared++;
-    for(int i = 0; i < agtParryFields; i++)
-    {
-        if(!(got.v[i] == want.v[i]))
-        {
-            if(agtStats.parryDiffered++ < 8)
-            {
-                Con_Printf("agthink: agparry differs (edict %d): field %d QuakeC %g, engine %g\n", NUM_FOR_EDICT(g), i,
-                    got.v[i], want.v[i]);
-            }
-            return;
-        }
-    }
-}
-
 // float(entity g) agparry: VR_AGPar_Frame answered by the engine while nothing comes (TRUE: its writes made), else FALSE:
-// VR_AGPar_FrameQC's to do (vr_qc_native_think 0, a blow or a raise to read).
+// VR_AGPar_FrameQC's to do (a blow or a raise to read).
 void PF_agparry()
 {
     edict_t* g = G_EDICT(OFS_PARM0);
-    const int mode = static_cast<int>(vr_qc_native_think.value);
     bool done = false;
-    if(mode > 0 && agtBound())
+    AgtParry s;
+    if(agtBound() && agtParryQuiet(g, s))
     {
-        agtStats.parryAsked++;
-        AgtParry s;
-        if(agtParryQuiet(g, s))
-        {
-            agtStats.parryNative++;
-            if(mode >= 2)
-            {
-                agtParryCompare(g, s);
-            }
-            else
-            {
-                agtParryWrite(g, s);
-            }
-            done = true;
-        }
+        agtParryWrite(g, s);
+        done = true;
     }
     G_FLOAT(OFS_RETURN) = done ? 1.f : 0.f;
 }
 
-// vr_agthink_compare: what vr_qc_native_think did since the last (then zeroed); its last line the verdict.
-void agthinkCompareReport()
-{
-    const AgtStats& s = agtStats;
-    Con_Printf("agthink: agstruck %lld asked, %lld answered by the engine; agparry %lld asked, %lld answered\n",
-        s.struckAsked, s.struckNative, s.parryAsked, s.parryNative);
-    const long long compared = s.struckCompared + s.parryCompared;
-    const long long differed = s.struckDiffered + s.parryDiffered;
-    Con_Printf("agthink: %lld compared, %lld differed (agstruck %lld/%lld, agparry %lld/%lld): %s\n", compared, differed,
-        s.struckCompared, s.struckDiffered, s.parryCompared, s.parryDiffered,
-        compared == 0 ? "nothing compared (vr_qc_native_think 2)" : differed == 0 ? "PASS" : "FAIL");
-    agtStats = AgtStats{};
-}
-
 // float(entity g, entity p) agstruck: VR_AG_WeaponStruck answered by the engine on a quiet frame (0: not struck, its
-// writes made), else -1: VR_AG_WeaponStruckQC's to do (vr_qc_native_think 0, something coming).
+// writes made), else -1: VR_AG_WeaponStruckQC's to do (something coming).
 void PF_agstruck()
 {
     edict_t* g = G_EDICT(OFS_PARM0);
     edict_t* p = G_EDICT(OFS_PARM1);
-    const int mode = static_cast<int>(vr_qc_native_think.value);
     float r = -1.f;
-    if(mode > 0 && agtBound())
+    AgtStruckQuiet q;
+    if(agtBound() && agtStruckQuiet(g, p, q))
     {
-        agtStats.struckAsked++;
-        AgtStruckQuiet q;
-        if(agtStruckQuiet(g, p, q))
-        {
-            agtStats.struckNative++;
-            if(mode >= 2)
-            {
-                r = agtStruckCompare(g, p, q);
-            }
-            else
-            {
-                agtStruckWrite(p, q);
-                r = 0.f;
-            }
-        }
+        agtStruckWrite(p, q);
+        r = 0.f;
     }
     G_FLOAT(OFS_RETURN) = r;
 }

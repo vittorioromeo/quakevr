@@ -9,6 +9,10 @@
 // It never closes itself from inside its own window: the Close button only asks, and vr_weaponstudio.cpp closes after
 // ImGui::End (docs/vr-port/archive/ROUND23.md: the wave editor's Play and Close crashed when closed mid-window).
 
+#include "q_stdinc.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "cvar.h"
 #include "vr_weaponstudio_internal.hpp"
 
 #include "vr_toolgun.hpp"

@@ -1,11 +1,24 @@
 // vr_weapons.cpp -- see vr_weapons.hpp.
 
+#include <stdlib.h>
 #include "vr_modelmetadata.hpp"
 #include "vr_weapons.hpp"
 #include "vr_adguns.hpp"
 #include "vr_gunvariants.hpp"
 #include "vr_anchor.hpp"
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include <math.h>
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "q_items.h"
+#include "common.h"
+#include "cvar.h"
+#include "cmd.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
+#include "client.h"
+#include "gl_model.h"
 #include "vr_cvars.hpp"
 #include "vr_weaponvalues.hpp"
 #include "vr_slottable.hpp"

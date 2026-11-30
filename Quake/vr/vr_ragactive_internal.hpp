@@ -6,6 +6,11 @@
 // those four alone. What was the file's anonymous namespace and more than one of them uses is namespace
 // qvr::ragactive::detail: its constants here, its functions and state declared here and defined where they stood.
 
+#include <glm/glm.hpp>
+#include <glm/gtc/quaternion.hpp>
+#include <stdint.h>
+#include "Zancle/Container/Array.hpp"
+#include "vr_ragdoll.hpp"
 #include "vr_ragactive.hpp"
 
 #include "vr_b3glm.hpp"

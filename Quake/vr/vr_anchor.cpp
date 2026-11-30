@@ -2,7 +2,18 @@
 // vr_anchor.cpp -- see vr_anchor.hpp.
 
 #include "vr_anchor.hpp"
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "common.h"
+#include "cmd.h"
+#include "console.h"
+#include "render.h"
+#include "client.h"
+#include "modelgen.h"
+#include "gl_model.h"
+#include "glquake.h"
+#include "Zancle/Base/SizeT.hpp"
+#include "vr_engine_render.hpp"
 #include "vr_mdldequant.hpp"
 #include "vr_mem.hpp"
 

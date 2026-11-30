@@ -2,6 +2,19 @@
 // paddle, the kick, drowning), a living one's swim and lava or slime's flail. Moved out of vr_ragactive.cpp; what
 // they share is vr_ragactive_internal.hpp.
 
+#include <glm/glm.hpp>
+#include <glm/gtc/quaternion.hpp>
+#include "q_stdinc.h"
+#include "console.h"
+#include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Math/Atan2.hpp"
+#include "Zancle/Math/Cos.hpp"
+#include "Zancle/Math/Exp.hpp"
+#include "Zancle/Math/Sin.hpp"
+#include "vr_modelmetadata.hpp"
+#include "vr_ragactive.hpp"
+#include "vr_ragdoll.hpp"
+#include "vr_ragpose.hpp"
 #include "vr_ragactive_internal.hpp"
 #include "vr_cvars.hpp"
 #include "vr_tunables.hpp"

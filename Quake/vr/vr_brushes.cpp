@@ -3,6 +3,30 @@
 // brush (planes, hulls 0/1/2 as chains, faces), its slot in the brush buffers (vertices, indices, draw commands, its
 // flat light) and the vr_brush_* commands.
 
+#include <glm/glm.hpp>
+#include <glm/gtc/quaternion.hpp>
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "zone.h"
+#include "mathlib.h"
+#include "cmd.h"
+#include "q_gl.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
+#include "render.h"
+#include "client.h"
+#include "gl_model.h"
+#include "world.h"
+#include "glquake.h"
+#include "host.h"
+#include "Zancle/Base/Macros.hpp"
+#include "Zancle/String/StringView.hpp"
+#include "Zancle/Vocabulary/FunctionRef.hpp"
+#include "vr_alloccount.h"
+#include "vr_brushes.hpp"
 #include "vr_brushes_internal.hpp"
 #include "vr_geom.hpp"
 #include "vr_progs.hpp"

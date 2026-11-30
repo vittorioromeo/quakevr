@@ -1,9 +1,20 @@
 // Application SpaceWarp (vr_spacewarp.hpp): each eye's motion vectors and depth for the runtime (XR_FB_space_warp).
 
 #include "vr_spacewarp.hpp"
+#include <math.h>
 #include "vr_glutil.hpp"
 #include "vr_cvars.hpp"
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "mathlib.h"
+#include "cmd.h"
+#include "q_gl.h"
+#include "console.h"
+#include "gl_texmgr.h"
+#include "keys.h"
+#include "glquake.h"
+#include "Zancle/Base/SizeT.hpp"
+#include "vr_backend.hpp"
 #include "vr_main.hpp"
 #include "vr_profile.hpp"
 #include "vr_stereo.hpp"

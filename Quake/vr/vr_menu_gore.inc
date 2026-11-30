@@ -15,6 +15,7 @@
         row(opt::vr_smallgibs_pass_inside),
         row(opt::vr_smallgibs_blow_burst),
         header("How Many and How Long"),
+        row(opt::vr_smallgibs_count_mult),
         row(opt::vr_smallgibs_max),
         row(opt::vr_smallgibs_time),
         row(opt::vr_smallgibs_destroy),

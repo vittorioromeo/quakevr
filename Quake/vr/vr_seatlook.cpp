@@ -25,6 +25,13 @@
 // the voice's, left out: its sounds are the window's). The config is written as seat 1 (host.c), the seats' own values
 // after their bindings as `seat_look <2-4> <cvar> "<value>"` lines.
 
+#include "q_stdinc.h"
+#include "common.h"
+#include "zone.h"
+#include "cvar.h"
+#include "cmd.h"
+#include "console.h"
+#include "client.h"
 #include "vr_seat.hpp"
 
 #include "vr_cvars.hpp"

@@ -4,7 +4,16 @@
 #include "vr_relight.hpp"
 
 #include "vr_cvars.hpp"
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "sys.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "cmd.h"
+#include "console.h"
+#include "download.h"
+#include "SDL_atomic.h"
+#include "SDL_timer.h"
+#include "Zancle/Base/Macros.hpp"
 #include "vr_files.hpp"
 #include "vr_sha256.hpp"
 

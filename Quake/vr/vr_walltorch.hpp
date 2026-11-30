@@ -12,7 +12,9 @@
 
 #pragma once
 
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "render.h"
 
 namespace qvr::walltorch
 {

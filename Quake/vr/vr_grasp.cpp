@@ -1,5 +1,14 @@
 // vr_grasp.cpp -- see vr_grasp.hpp.
 
+#include <glm/glm.hpp>
+#include <glm/gtc/quaternion.hpp>
+#include "q_stdinc.h"
+#include "mathlib.h"
+#include "console.h"
+#include "render.h"
+#include "gl_model.h"
+#include "glquake.h"
+#include "vr_handrig.hpp"
 #include "vr_geom.hpp"
 #include "vr_grasp.hpp"
 #include "vr_jobs.hpp"

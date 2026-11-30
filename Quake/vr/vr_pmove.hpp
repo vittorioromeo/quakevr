@@ -11,7 +11,9 @@
 
 #pragma once
 
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "bspfile.h"
+#include "world.h"
 #include "vr_slide.hpp"
 
 namespace qvr::pmove

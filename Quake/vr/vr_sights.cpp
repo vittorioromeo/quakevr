@@ -5,7 +5,17 @@
 #include "vr_color.hpp"
 #include "vr_cvars.hpp"
 #include "vr_hue.hpp"
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "common.h"
+#include "cvar.h"
+#include "cmd.h"
+#include "console.h"
+#include "client.h"
+#include "gl_texmgr.h"
+#include "Zancle/Container/Vector.hpp"
+#include "vr_engine_render.hpp"
 #include "vr_testkit.hpp"
 
 #include "Zancle/Base/IntTypes.hpp"

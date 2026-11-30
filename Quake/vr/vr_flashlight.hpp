@@ -29,7 +29,9 @@
 
 #pragma once
 
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include <glm/gtc/quaternion.hpp>
+#include "vr_move.hpp"
 #include "vr_hands.hpp"
 #include "vr_view.hpp"
 

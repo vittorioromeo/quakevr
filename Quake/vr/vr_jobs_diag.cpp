@@ -2,7 +2,11 @@
 // vr_jobs_bench (a small parallelFor split against the caller alone) and vr_jobs_test (its self-test).
 // Split from vr_jobs_engine.cpp (a pure move).
 
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "common.h"
+#include "cmd.h"
+#include "console.h"
+#include "Zancle/Trait/Decay.hpp"
 #include "vr_jobs.hpp"
 
 #include "Zancle/Algorithm/Count.hpp"

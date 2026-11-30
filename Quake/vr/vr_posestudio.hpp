@@ -15,7 +15,7 @@
 #pragma once
 
 #include "vr_agarms.hpp"
-#include "vr_engine.hpp"
+#include "vr_rigpose.hpp"
 #include "vr_posing.hpp"
 
 #include <glm/glm.hpp>

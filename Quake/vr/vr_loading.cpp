@@ -4,7 +4,13 @@
 
 #include "vr_backend.hpp"
 #include "vr_cvars.hpp"
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "common.h"
+#include "cmd.h"
+#include "console.h"
+#include "client.h"
+#include "host.h"
 #include "vr_hands.hpp"
 #include "vr_main.hpp"
 #include "vr_text3d.hpp"

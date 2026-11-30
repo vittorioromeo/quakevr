@@ -2,7 +2,12 @@
 
 #include "vr_agpose.hpp"
 #include "vr_cvars.hpp"
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "common.h"
+#include "cvar.h"
+#include "cmd.h"
+#include "console.h"
 #include "vr_progs.hpp"
 
 #include "Zancle/Base/Strcmp.hpp"

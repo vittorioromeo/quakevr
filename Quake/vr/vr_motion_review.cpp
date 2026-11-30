@@ -1,6 +1,7 @@
 // vr_motion_review.cpp -- reviewing the motion takes: see vr_motion_review.hpp and docs/vr-port/MOTIONS.md
 // ("Reviewing failing takes").
 
+#include <stdlib.h>
 #include "vr_menuui.hpp"
 #include "vr_strings.hpp"
 #include "vr_motion_review.hpp"
@@ -10,7 +11,18 @@
 #include "vr_api.h"
 #include "vr_backend.hpp"
 #include "vr_cvars.hpp"
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "common.h"
+#include "cvar.h"
+#include "cmd.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
+#include "q_sound.h"
+#include "client.h"
+#include "gl_model.h"
+#include "host.h"
 #include "vr_files.hpp"
 #include "vr_hands.hpp"
 #include "vr_lines.hpp"

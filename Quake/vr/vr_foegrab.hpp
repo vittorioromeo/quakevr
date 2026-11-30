@@ -31,7 +31,9 @@
 
 #pragma once
 
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "progs.h"
 
 #include "Zancle/String/String.hpp"
 #include "vr_api.h"

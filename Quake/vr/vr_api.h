@@ -26,9 +26,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifndef QVR_VR_API_H
 #define QVR_VR_API_H
 
-#ifdef __cplusplus
-#include "vr_engine.hpp" // the engine's types (quakedef.h) for a VR file that includes this before it
-#else // (C: the engine headers it uses; includes-2)
+// The engine headers it uses (C and C++ alike: each has its own extern "C"; includes-3)
 #include "q_stdinc.h"
 #include "progs.h"
 #include "wad.h"
@@ -37,7 +35,10 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "modelgen.h"
 #include "world.h"
 #include "gl_texmgr.h"
-#endif
+#include "sys.h"
+#include "zone.h"
+#include "cvar.h"
+#include "pr_comp.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -1055,6 +1056,7 @@ int VR_SndKeepStatics (void);						// S_Update: nonzero: the static sounds of on
 int VR_SndMixEnd (int painted, int endtime);		// S_Update_ (its paintedtime): the mix-ahead's end, rounded down to whole frames of the voices
 void VR_SndPaint (portable_samplepair_t *buffer, int start, int end);	// S_PaintChannels, each chunk: the voices' mix added
 int VR_SndOwns (const channel_t *ch);				// S_PaintChannels: nonzero for a channel a voice renders (Quake skips it)
+int VR_VoicechatChannel (const channel_t *ch);		// S_PaintChannels: 1 a voice chat speaker's sound (painted apart, round Quake's 11 kHz lowpass: voicemic2)
 void VR_SndBus (portable_samplepair_t *buffer, int count);		// S_PaintChannels, the effects' sum: clipped (wider with vr_snd_limiter), then halved
 void VR_SndLimit (portable_samplepair_t *buffer, int count);		// S_PaintChannels, the whole mix before the transfer: vr_snd_limiter
 void VR_SndCapture (const portable_samplepair_t *buffer, int count);	// S_PaintChannels, before the transfer: vr_snd_capture's recording
@@ -1069,6 +1071,7 @@ short *VR_SndVoice (const char *name, const byte *pcm, int width, int samples, i
 const char *VR_SndDerived (const char *name, float *rate);	// S_LoadSound, no file of `name`: the Quake sound it is made from, played at `rate` (slower: lower), or NULL
 int VR_SndFullBand (void);							// vr_snd_fullband: 0 Quake's 11 kHz lowpass on every sound, 1 not on the voices, 2 on none (Quake's channels painted from the band-limited copy)
 void VR_SndBypass (portable_samplepair_t *buffer, int count);	// S_PaintChannels, after Quake's lowpass: the voices held out of it (vr_snd_fullband) added, halved as VR_SndBus
+void VR_SndAddVoices (portable_samplepair_t *buffer, const portable_samplepair_t *voices, int count); // S_PaintChannels, after Quake's lowpass: voice chat's channels painted apart added, halved as VR_SndBus (voicemic2)
 float VR_SndFullBandAt (const short *data, int length, int loopstart, double pos);	// SND_PaintChannelRate, vr_snd_fullband 2: a band-limited copy between its samples (windowed sinc)
 void VR_SndBandLimit (const unsigned char *data, int width, int samples, int loopstart, int fracstep, short *out, int outcount);	// S_LoadSound: the sound resampled band-limited (ResampleSfx's timing: `fracstep`/256 of its samples an output sample)
 double VR_SndBenchNow (void);						// vr_snd_bench (vr_audiobench.cpp): the time, 0 when no bench is recording

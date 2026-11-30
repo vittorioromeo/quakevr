@@ -11,6 +11,7 @@
 // ragdoll): a remote player sees the body's death animation, and his own Immersive view is Third Person's.
 #pragma once
 
+#include <glm/glm.hpp>
 #include "vr_hands.hpp"
 
 namespace qvr::deathview

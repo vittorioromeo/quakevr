@@ -34,6 +34,10 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #define	TOP_RANGE		16			// soldier uniform colors
 #define	BOTTOM_RANGE	96
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 //=============================================================================
 
 typedef struct lightcache_s {
@@ -146,4 +150,7 @@ void R_TeleportSplash (vec3_t org);
 
 void R_PushDlights (void);
 
+#ifdef __cplusplus
+}
+#endif
 #endif	/* _QUAKE_RENDER_H */

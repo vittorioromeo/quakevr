@@ -7,7 +7,14 @@
 
 #include "vr_modelmetadata.hpp"
 #include "vr_gfx.hpp"
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "protocol.h"
+#include "render.h"
+#include "client.h"
+#include "gl_model.h"
+#include "world.h"
+#include "host.h"
 #include "vr_cvars.hpp"
 #include "vr_hands.hpp"
 #include "vr_main.hpp"

@@ -2,12 +2,22 @@
 // what it makes of the damage and the speeds) and vr_throw_table (throws by weight).
 // Split from vr_weight.cpp (a pure move); what they share is in vr_weight_internal.hpp.
 
+#include <stdlib.h>
 #include "vr_modelmetadata.hpp"
 #include "vr_weight_internal.hpp"
 #include "vr_box3d.hpp"
 #include "vr_cvars.hpp"
 #include "vr_tunables.hpp"
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "common.h"
+#include "cmd.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
+#include "gl_model.h"
+#include "vr_weight.hpp"
 #include "vr_fatigue.hpp"
 #include "vr_flashlight.hpp"
 #include "vr_held.hpp"

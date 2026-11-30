@@ -20,7 +20,15 @@
 // the knight's order (VR_AdArmedModelFile, at the end).
 
 #include "vr_modelmetadata.hpp"
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "sys.h"
+#include "common.h"
+#include "console.h"
+#include "modelgen.h"
+#include "gl_model.h"
+#include "glquake.h"
+#include "vr_alloccount.h"
 #include "vr_bytes.hpp"
 #include "vr_mdlbuild.hpp"
 

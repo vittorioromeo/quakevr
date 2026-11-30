@@ -5,7 +5,11 @@
 // independent of the thread count, a pool destroyed with work queued, the game's pool: one line per check, then the
 // totals).
 
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "common.h"
+#include "cvar.h"
+#include "console.h"
+#include "Zancle/Base/SizeT.hpp"
 #include "vr_cvars.hpp"
 #include "vr_jobs.hpp"
 

@@ -2,7 +2,19 @@
 
 #include "vr_flycam.hpp"
 
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "common.h"
+#include "cvar.h"
+#include "cmd.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
+#include "client.h"
+#include "keys.h"
+#include "glquake.h"
+#include "host.h"
 #include "vr_api.h"
 #include "vr_cvars.hpp"
 #include "vr_flatplay.hpp"

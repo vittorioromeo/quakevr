@@ -1,6 +1,8 @@
 // vr_jobs.cpp -- see vr_jobs.hpp. No engine headers here.
 
 #include "vr_jobs.hpp"
+#include "Zancle/Base/Assert.hpp"
+#include "Zancle/Base/SourceLocation.hpp"
 #include "vr_crtheap.h"
 #include "vr_tracy.h"
 #ifdef QVR_TRACY

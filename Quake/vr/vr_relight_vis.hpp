@@ -12,6 +12,7 @@
 // is patched only if the patch's leaves are the map's own (contents, bounds and faces): a patch for another version of
 // a map is refused.
 
+#include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/String/String.hpp"
 
