@@ -10814,3 +10814,31 @@ automation and effort, tool updates, pitfalls).
   `self` may be hoisted only while callees restore it; the merged immediates (`I(616)` is "" and 0, named cVR_OffHand).
 - **Next:** step 2 of the plan (a script: frames, stores, self hoist) over the hot files first (the armed grunts, the
   player, ai/fight/combat), proven by state hashes per batch.
+
+## questopt5-5: MOVETYPE_NONE thinkers sleep until their think can fall due (branch agent/questopt5-5, 2026-11-30)
+
+- **What**: SV_Physics's awake edicts (questopt5-4) also leave out a MOVETYPE_NONE edict whose think is set but not due:
+  its visit puts it to sleep until the earlier of .nextthink and .nextthink2 (vr_edictindex.cpp `physTimedSleep`), in a
+  min-heap by time; `VR_EdictIndex_PhysicsWake` (SV_Physics's start) wakes those that can fall due this frame (SV_RunThink's
+  test: not past time + the frame; half a frame early). Only when what the visits leave in sendinterval can't change
+  while it sleeps: clear, and no interval to send (`intervalSent`: 0.1 s thinks never send one) or .nextthink not set,
+  so a later store to .frame (the engine writes it in C in ~20 places) can't matter. Monsters sleep too unless Freeze
+  Monsters is on (it delays a frozen one's think at each visit; turning it on wakes every sleeper). Woken early as
+  before by any store to .movetype, .nextthink, .nextthink2, QCPP_STATE, the engine's touches. A store that wakes it
+  leaves its heap entry stale (skipped: `wakeAt` no longer matches); the heap is rebuilt from `wakeAt` at 2x max_edicts.
+- **Numbers**: ad_sepulcher all woken, edicts visited a frame 2,299 -> 1,556 (the awake MOVETYPE_NONE 1,073 -> ~480:
+  149 AD weapons thinking every 0.02 s with an interval to send, ~330 monsters...); hip1m1 480 -> 408.
+- **`sv_perf_off 256`**: the timed sleep off. `vr_edictindex_stats` now also prints the timed sleeps and wakes, the
+  heap, and why the awake MOVETYPE_NONE thinkers are awake (3 examples each).
+- **physcheck** now checks what a visit would do to each sleeper this frame (a think due, sendinterval recomputed
+  differently, a monster's think while Freeze Monsters is on), after the wake.
+- **Same results**: vr_bench_statehash identical with sv_perf_off 0 and 256 (ad_sepulcher all woken, hip1m1 fight;
+  Freeze Monsters on 150 frames then off in ad_sepulcher); physcheck 0 wrong. Tests: mp beastmp 19/0, ropes 9/0,
+  rules 16/0, lagcomp 17/0, coopbots 13/0.
+- **Headset** (QUEST_OPTIMISATIONS.md "Thinkers asleep until due"): server -0.2 to -1.4 ms in all three ad_sepulcher
+  launches; busy within noise (-0.97, -0.35, +0.72).
+- **Tried and dropped**: tosses resting on the world asleep until moved (SV_LinkEdict, .flags/.origin stores woke
+  them): same results, but nothing to gain: ad_sepulcher's 176 resting tosses are Box3D crates (.vr_rigid, Box3D's
+  own), hip1m1 has 15. Committed and reverted (8fee3c35e, fa6303c0d) for the record.
+- **Not done** (budget): navsteer's partial searches at an unreachable foe, agpose, the GPU (draws ~250, GPU ~17 ms at
+  dynres 0.55: CPU is still the limit at ~35 ms busy).
