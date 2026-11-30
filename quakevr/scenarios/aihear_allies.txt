@@ -1,0 +1,10 @@
+title An ally seen hit or alerted (two grunts, you unseen)
+# aihear (his VR note e1m1_2026-11-30_17-17-15). V ahead, looking away; B to its left, facing it. You are kept unseen
+# (vr_stealth_light_force 0: dark to them), so what wakes B is what it sees V do. vr_systems_test 32 checks every case.
+map vrtesthall
+god
+give "Shotgun" main
+cvar vr_stealth_light_force 0
+spawn "Grunt" 500 0 0 0
+spawn "Grunt" 500 350 0 -90
+hint You are unseen. Shoot the grunt ahead (it looks away): the one beside it, watching it, turns on you too. Reset Test and throw something near the far one instead: both turn to look.

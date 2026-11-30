@@ -18,6 +18,7 @@
 #include "vr_gearlights.hpp"
 #include "cvars/vr_cvars_misc_c.hpp"
 #include "cvars/vr_cvars_misc_m.hpp"
+#include "cvars/vr_cvars_mock.hpp"
 #include "vr_disarmhull.hpp"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
@@ -1605,11 +1606,13 @@ void aimFrame()
 // head turns to face the point (vr_movement_mode 1: the stick moves you where the head looks) and the moving stick is
 // pushed forward, until the player's origin is within `radius` (16) of it ("vr_mock_walk_to: arrived at x y z") or has
 // come no nearer for 2 seconds ("vr_mock_walk_to: stuck at x y z"); then the stick lets go. The head keeps its pitch.
+// "nearest <classname> <radius> [<within>]": towards the nearest entity of that class (only one within `within`).
 struct MockWalk
 {
     bool on{false};
     bool monster{false}; // "monster": towards the nearest live monster
     char klass[64]{};      // "nearest <classname>": towards the nearest entity of that classname
+    float within{1e30f};   // (and only one within this: "nearest <classname> <radius> <within>"; none: "no <classname>")
     glm::vec2 target{0.f};
     float radius{16.f};
     float best{1e30f};
@@ -1625,19 +1628,22 @@ void mockWalkTo_f()
         mockInput.hands[HAND_OFF].stick = {0.f, 0.f};
         return;
     }
-    if(Cmd_Argc() != 3 && Cmd_Argc() != 4)
+    const bool nearest = (Cmd_Argc() == 4 || Cmd_Argc() == 5) && !q_strcasecmp(Cmd_Argv(1), "nearest");
+    if(Cmd_Argc() != 3 && Cmd_Argc() != 4 && !nearest)
     {
-        Con_Printf("vr_mock_walk_to <x> <y> [<radius>] | monster <radius> | nearest <classname> <radius> | off\n");
+        Con_Printf("vr_mock_walk_to <x> <y> [<radius>] | monster <radius> | nearest <classname> <radius> [<within>] | "
+                   "off\n");
         return;
     }
     mockWalk.on = true;
     mockWalk.monster = !q_strcasecmp(Cmd_Argv(1), "monster");
     mockWalk.klass[0] = 0;
-    if(Cmd_Argc() == 4 && !q_strcasecmp(Cmd_Argv(1), "nearest"))
+    if(nearest)
     {
         q_strlcpy(mockWalk.klass, Cmd_Argv(2), sizeof(mockWalk.klass));
         mockWalk.target = {0.f, 0.f};
         mockWalk.radius = static_cast<float>(Q_atof(Cmd_Argv(3)));
+        mockWalk.within = Cmd_Argc() == 5 ? static_cast<float>(Q_atof(Cmd_Argv(4))) : 1e30f;
         mockWalk.best = 1e30f;
         mockWalk.bestTime = realtime;
         return;
@@ -1753,7 +1759,7 @@ void walkFrame()
     if(mockWalk.klass[0])
     {
         // the nearest entity of that classname (its box's middle)
-        float best = 1e30f;
+        float best = mockWalk.within;
         PR_PushQCVM(&sv.qcvm, &oldVm);
         progs::forEachEdict(svs.maxclients + 1, [&](const edict_t* e) {
             if(ZA_STRCMP(PR_GetString(e->v.classname), mockWalk.klass) != 0)
@@ -1768,7 +1774,7 @@ void walkFrame()
             }
         });
         PR_PopQCVM(oldVm);
-        if(best > 1e29f)
+        if(best >= mockWalk.within)
         {
             mockWalk.on = false;
             mockInput.hands[HAND_OFF].stick = {0.f, 0.f};
@@ -1878,6 +1884,26 @@ void swing(Pose& hand, double time, float period)
     hand.linearVelocity = radius * thetaRate * glm::vec3{0.f, -za::sin(theta), -za::cos(theta)};
     hand.angularVelocity = glm::vec3{-thetaRate, 0.f, 0.f};
     hand.velocityValid = true;
+}
+
+// vr_mock_armpump: both hands pump forward and back from where they are (-z forward) as in running, `period` seconds a
+// swing, `amp` metres either side, in turn (sync: together), rising a little at each end of the swing (as a forearm
+// swung from the elbow), with exact velocities.
+void armPump(Pose* hands, double time, float period, float amp, bool sync)
+{
+    const float w = 2.f * 3.14159265f / period;
+    const float base = static_cast<float>(za::fmod(time, static_cast<double>(period))) * w;
+    for(int h = 0; h < HAND_COUNT; h++)
+    {
+        const float phase = base + (h == HAND_OFF && !sync ? 3.14159265f : 0.f);
+        const float s = za::sin(phase);
+        const float c = za::cos(phase);
+        Pose& hand = hands[h];
+        hand.position += glm::vec3{0.f, 0.25f * amp * s * s, -amp * s};
+        hand.linearVelocity = glm::vec3{0.f, 0.5f * amp * w * s * c, -amp * w * c};
+        hand.angularVelocity = glm::vec3{0.f};
+        hand.velocityValid = true;
+    }
 }
 
 // The velocity of a pose moved from the console: a scripted move is a jump in one frame, so the
@@ -2081,11 +2107,17 @@ public:
             }
         }
 
+        const bool pumping = vr_mock_armpump.value > 0.f;
+        if(pumping)
+        {
+            armPump(tracking.hands, realtime, vr_mock_armpump.value, vr_mock_armpump_amp.value, vr_mock_armpump_sync.value != 0.f);
+        }
+
         // Hands moved by vr_mock_hand report the velocity of the motion, as a runtime would.
         for(int h = 0; h < HAND_COUNT; h++)
         {
             Pose& hand = tracking.hands[h];
-            if((h == HAND_MAIN && vr_mock_swing.value > 0.f) || (h == HAND_OFF && swingBoth))
+            if((h == HAND_MAIN && vr_mock_swing.value > 0.f) || (h == HAND_OFF && swingBoth) || pumping)
             {
                 continue; // exact velocities
             }

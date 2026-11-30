@@ -128,6 +128,10 @@ QVR_SLIDER(vr_prone_foot_lift, "Lying Down Feet Over Floor", 0.f, 6.f, 0.5f, "%.
 QVR_SLIDER(vr_prone_elbow_out, "Lying Down Elbows Out", 0.f, 1.f, 0.05f, "%.2f", ext(),
     "Lying down, how much the elbows flare out to the sides and down to the floor, as when aiming lying down, instead of "
     "rising up beside the head (0: as standing).")
+QVR_TOGGLE(vr_prone_roll, "Lying Down: Roll on a Side or Back",
+    "In a headset, lying down: your head and hands tell whether you lie on your belly, on a side or on your back, and "
+    "the body rolls to match. The ammo pouch rides the belt with it: out of reach belly down, within reach on a side "
+    "or on your back.")
 QVR_TOGGLE(vr_body_climb_feet, "Climbing Footholds",
     "Climbing, the feet find footholds below you (ledges, rungs, the wall) and step from one to the next as "
     "you climb; with none, they hang. Off: they hang as in the air.")
@@ -2559,6 +2563,11 @@ QVR_SLIDER(vr_move_curve, "Stick Response Curve", 1.f, 3.f, 0.1f, "%.1f", noExt,
 QVR_TOGGLE(vr_move_autorun, "Walk Into Run",
     "Walking (Default Speed: Walk), pushing the moving stick all the way eases you into a run; less than "
     "Run From Push walks. The speed button still runs (vr_move_autorun).")
+QVR_TOGGLE(vr_armrun, "Arm-Swing Sprint",
+    "Experimental. The moving stick moves you at a speed between the walk and the run; swing your arms as in running "
+    "(in turn, forward and back) and you speed up to a sprint while you keep swinging, easing back when you stop. "
+    "Replaces Default Speed, the speed button and Walk Into Run while on. Its speeds, ramps and thresholds: Debug > "
+    "Tunables, Locomotion > Arm-Swing Sprint (vr_armrun).")
 QVR_SLIDER(vr_move_autorun_threshold, "Run From Push", 0.5f, 1.f, 0.05f, "%.2f", noExt,
     "Walk Into Run: how far the moving stick must be pushed (past its deadzones; 1 a full push) before "
     "you ease into running; under it you walk, at full walking speed there (vr_move_autorun_threshold).")

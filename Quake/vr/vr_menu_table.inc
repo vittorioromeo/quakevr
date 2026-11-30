@@ -127,6 +127,9 @@ void openRunSetupArena();  // Arena Mode's row after its experimental notice: th
 
 [[nodiscard]] za::Vector<Item> pageMain();
 [[nodiscard]] za::Vector<Item> pageGameplayPresets();
+[[nodiscard]] za::Vector<Item> pageStartBody();
+[[nodiscard]] za::Vector<Item> pageStartWeapons();
+[[nodiscard]] za::Vector<Item> pageStartStyle();
 [[nodiscard]] za::Vector<Item> pageSaves();
 [[nodiscard]] za::Vector<Item> pageVrsHeight();
 [[nodiscard]] za::Vector<Item> pageVrsHands();
@@ -489,6 +492,10 @@ inline constexpr Page pages[] = {
     {"Swimming Style", pageTutorialSwimming, pageSwimSettings, LevelStandard},
     {"Weapon Settings", pageTutorialWeapons, pageImmersionSettings, LevelStandard},
     {"Flashlight and Darkness", pageTutorialFlashlight, pageFlashlight, LevelStandard},
+    // vrstart's settings pavilion's panels (vr_menu_settings.inc), with the two above: shown in the world only.
+    {"Body and Hands", pageStartBody, pageBodyDisplay, LevelStandard},
+    {"Weapons and Play", pageStartWeapons, pageBodyDisplay, LevelStandard},
+    {"Game Style", pageStartStyle, pageGameplayPresets, LevelStandard},
 #ifndef QVR_RELEASE
     {"Tunables", pageTunables, pageDebug, LevelDeveloper}, // a development build's (vr_menu_tunables.inc; vr_tunables.cpp)
     // Its submenus, a page a depth (titled with the submenu shown: tunablesTitle).
@@ -657,11 +664,19 @@ consteval PageRef::PageRef(PageFn build) : index(pageNumberOf(build))
     }
 }
 
-// A world panel's own page (vrtutorial's settings room, vr_menu_pages.inc; shown in the world only): no footer under it
-// (addMenuDetail), and the other mode's rows always hidden on it (applyFilter), whatever Hide or Grey says.
+// A world panel's own page (vrtutorial's settings room, vr_menu_pages.inc; vrstart's pavilion, vr_menu_settings.inc;
+// shown in the world only): no footer under it (addMenuDetail), and the other mode's rows always hidden on it
+// (applyFilter), whatever Hide or Grey says.
 [[nodiscard]] inline bool worldPanelPage(int page)
 {
-    return page == pageIndex(pageTutorialTurning) || page == pageIndex(pageTutorialMoving) ||
-           page == pageIndex(pageTutorialSwimming) || page == pageIndex(pageTutorialWeapons) ||
-           page == pageIndex(pageTutorialFlashlight);
+    constexpr PageRef worldPages[] = {pageTutorialTurning, pageTutorialMoving, pageTutorialSwimming,
+        pageTutorialWeapons, pageTutorialFlashlight, pageStartBody, pageStartWeapons, pageStartStyle};
+    for(const PageRef p : worldPages)
+    {
+        if(page == pageIndex(p))
+        {
+            return true;
+        }
+    }
+    return false;
 }

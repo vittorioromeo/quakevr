@@ -167,6 +167,9 @@ using game::Ent;
 
 namespace qc
 {
+// An item's spawnflag (quakevr.fgd, Item): it rests on what it was placed on (a table, a shelf), not Item Float Height
+// (vr_item_float_height) over it.
+static constexpr int VR_ITEM_RESTS = 8192;
 
 // items.qc:5
 void VRItemPickupHaptic (int entPlayer)
@@ -551,6 +554,10 @@ void VRFloatPickup ()
 	float h, t0;
 	// float h = cvar_hget(cvarh_vr_item_float_height);
 	h = qbi::cvar_hget(G->cvarh_vr_item_float_height);
+	if ((int)self->spawnflags & VR_ITEM_RESTS)
+	{
+		h = 0.0f; // (spawnflag "Rests where placed": VR_PickupObj_Place)
+	}
 	// if(h <= 0 || self.movetype == MOVETYPE_NONE || (self.flags & FL_FORCEGRABBABLE) ||
 	t0 = h <= 0.0f;
 	if (!QI(t0))
@@ -1867,6 +1874,11 @@ void VR_PickupObj_Place ()
 	QBUILTIN(qb::setsize, G->self, lo, hi);
 	// float h = cvar_hget(cvarh_vr_item_float_height);
 	h = qbi::cvar_hget(G->cvarh_vr_item_float_height);
+	// (spawnflag "Rests where placed": on a table or a shelf, not Item Float Height over it: vrtutorial's benches)
+	if ((int)self->spawnflags & VR_ITEM_RESTS)
+	{
+		h = 0.0f;
+	}
 	// self.vr_wear_floats = FALSE;
 	self.set (&qfields::vr_wear_floats, 0.0f);
 	// if(self.movetype == MOVETYPE_NONE || h > 0)

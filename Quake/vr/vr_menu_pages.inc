@@ -387,6 +387,7 @@
         row(opt::vr_move_curve),
         row(opt::vr_move_autorun),
         row(opt::vr_move_autorun_threshold),
+        row(opt::vr_armrun),
         row(opt::cl_forwardspeed),
         row(opt::cl_alwaysrun),
         row(opt::vr_sprint_toggle),

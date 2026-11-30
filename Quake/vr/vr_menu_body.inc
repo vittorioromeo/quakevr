@@ -40,6 +40,7 @@ const char* bodytrackAvailability(int)
         row(opt::vr_prone_leg_reach),
         row(opt::vr_prone_foot_lift),
         row(opt::vr_prone_elbow_out),
+        row(opt::vr_prone_roll),
         row(opt::vr_body_climb_feet),
         row(opt::vr_body_climb_feet_reach),
         row(opt::vr_body_climb_feet_speed),

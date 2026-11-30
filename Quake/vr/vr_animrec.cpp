@@ -10,6 +10,7 @@
 
 #include "vr_body.hpp"
 #include "cvars/vr_cvars_ar.hpp"
+#include "cvars/vr_cvars_mock.hpp"
 #include "cvars/vr_cvars_misc_h.hpp"
 #include "cvars/vr_cvars_misc_w.hpp"
 #include <glm/vec3.hpp>

@@ -182,6 +182,16 @@ void VR_STT5_Reset ()
 	const FnFrame frame (fnum::VR_STT5_Reset);
 	float i;
 	int m;
+	// (aihear: every grunt's foe cleared first: a Calm runs its stand, whose look about would see a grunt not yet
+	// calmed still fighting him and join it: vr_stealth_share_fight)
+	for (float j = 0.0f; j < 6.0f; j++)
+	{
+		const int g = qc::VR_STT5_Get(j);
+		if (g)
+		{
+			Ent (g).set (&qfields::enemy, G->world);
+		}
+	}
 	// for(float i = 0; i < 6; i++)
 	i = 0.0f;
 	for (;;)
