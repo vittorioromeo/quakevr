@@ -53,7 +53,7 @@
 #include "vr_handrig.hpp"
 #include "vr_progs.hpp"
 #include "vr_water.hpp"
-#include "vr_geom.hpp"
+#include "vr_geom_closest.hpp"
 #include "vr_mem.hpp"
 #include "vr_selfshot.hpp"
 #include "vr_mpavatar.hpp"

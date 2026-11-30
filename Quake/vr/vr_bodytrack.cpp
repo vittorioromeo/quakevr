@@ -38,7 +38,7 @@
 #include "vr_seated.hpp"
 #include "vr_testkit.hpp"
 #include "vr_units.hpp"
-#include "vr_geom.hpp"
+#include "vr_geom_closest.hpp"
 
 #include "Zancle/Base/InitializerList.hpp"
 #include "Zancle/Base/SizeT.hpp"

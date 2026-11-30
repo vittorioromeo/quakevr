@@ -89,7 +89,7 @@
 #include "vr_slide.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_flatsight.hpp"
-#include "vr_geom.hpp"
+#include "vr_geom_closest.hpp"
 #include "vr_ragdoll.hpp"
 #include "vr_emissive.hpp"
 #include "vr_body.hpp"

@@ -22,7 +22,7 @@
 #include "client.h"
 #include "world.h"
 #include "glquake.h"
-#include "vr_geom.hpp"
+#include "vr_geom_closest.hpp"
 #include "vr_hands.hpp"
 #include "vr_flatmove.hpp"
 #include "vr_flatplay.hpp"

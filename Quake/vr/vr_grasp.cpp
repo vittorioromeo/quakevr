@@ -18,7 +18,7 @@
 #include "gl_model.h"
 #include "glquake.h"
 #include "vr_handrig.hpp"
-#include "vr_geom.hpp"
+#include "vr_geom_closest.hpp"
 #include "vr_grasp.hpp"
 #include "vr_jobs.hpp"
 #include "vr_render.hpp"

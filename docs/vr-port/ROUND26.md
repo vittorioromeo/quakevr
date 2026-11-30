@@ -13299,6 +13299,22 @@ be the latest version. Do not reintroduce expensive standard library includes." 
 - exponential/common/geometric/matrix.hpp no longer include the vector types: no-PCH builds -2..-3 s per header
   (geometric, matrix, mat3x3); the PCH build is unchanged (glm.hpp whole in vr_pch.hpp).
 - GLM_FORCE_XYZW_ONLY / INLINE / no constexpr: measured, no gain.
+## depaudit: dependency audit (headers to split, windows.h/SDL, the C/C++ library left) (branch agent/depaudit, 2026-12-01)
+
+His words (words_1201p.md): "5. Any other header that could be split in smaller ones to untangle the include tree
+further? 6. Could `windows.h`  or expensive dependencies such as SDL be isolated/optimized further? Are we using the same
+tricks that Zancle's `WindowHeader.hpp` uses to mimize the overhead of including `windows.h`? 7. Is there any remaining C
+or C++ Standard Library dependency?" The audit with its tables: BUILD_SPEED.md, "Dependency audit".
+- Done: host.h without SDL_assert.h (Host_Error breaks with sys.h's Q_TriggerBreakpoint; gl_rmain.c includes
+  SDL_assert.h for VEC_POP); vr_geom.hpp split, the closest-point helpers and safeNormalize in vr_geom_closest.hpp
+  (30 files), vr_geom.hpp on `<glm/vec3.hpp>` alone.
+- Answers: windows.h already has Zancle's speed tricks (lean, NOMINMAX; the rest of its macros pick APIs); the further
+  NO* macros measured within noise. No C++ library header in our code (only `<initializer_list>`, through Zancle, on
+  purpose); the C headers left are the printf/FILE family, atoi/strtof/getenv, time, ctype: no Zancle equivalents.
+- Proposed (not done): q_gl.h without SDL_opengl.h, gl_texmgr_fwd.h, vr_mem.hpp's ankerl forward declarations,
+  vr_hands.hpp / vr_backend.hpp data-only parts, box3d forward types, sys.h without `<time.h>`, mathlib.h without
+  `<math.h>`.
+- Checked: Release build (ccache, no PCH), Android build; no tests (his rule for include work).
 ## Can Zancle replace GLM? gap report (branch agent/zanclevec, 2026-12-01)
 
 His words (2026-12-01, item 3): "Also can you check if Zancle's Vector2<T> and Vector3<T> classes could replace GLM's? If we wanted to get rid of GLM in favour of Zancle, what functionality is missing from Zancle that we could reimplement from GLM?"

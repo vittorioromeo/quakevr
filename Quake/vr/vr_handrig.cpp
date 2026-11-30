@@ -15,7 +15,7 @@
 #include "gl_model.h"
 #include "gl_texmgr.h"
 #include "vr_engine_render.hpp"
-#include "vr_geom.hpp"
+#include "vr_geom_closest.hpp"
 #include "vr_alloccount.h"
 // vr_handrig.cpp -- see vr_handrig.hpp.
 //
