@@ -15,7 +15,7 @@ MUST = 26  # presses 0 .. 0.50 s: the hand reaches the lip on the way up, or com
 
 def script(d, extra):
     d = d.replace("\\", "/").rstrip("/")
-    cmds = ["vr_fixed_frames 1", "map vrclimb", "wait30", "vr_climb 1", "vr_climb_debug 1"] + ([extra] if extra else [])
+    cmds = ["vr_fixed_frames 1", "map vrclimb", "wait30", "vr_climb_debug 1"] + ([extra] if extra else [])
     for k in range(N):
         tp = STEP * k
         play = ["0.000 head 0 1.7 0", "0.000 off -0.20 1.00 -0.20 0 0 0", "0.000 main 0.20 1.00 -0.20 0 0 0",

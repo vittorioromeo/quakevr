@@ -485,6 +485,10 @@ inline constexpr Page pages[] = {
     // vrtutorial's settings room panels (func_vr_worldui; vr_menu_pages.inc): shown in the world only, linked from no page.
     {"Turning and Looking", pageTutorialTurning, pageLocomotionSettings, LevelStandard},
     {"Moving", pageTutorialMoving, pageLocomotionSettings, LevelStandard},
+    // vrtutorial's pool, firing range and darkness lesson (tutpanels): their buttons' settings and a few more.
+    {"Swimming Style", pageTutorialSwimming, pageSwimSettings, LevelStandard},
+    {"Weapon Settings", pageTutorialWeapons, pageImmersionSettings, LevelStandard},
+    {"Flashlight and Darkness", pageTutorialFlashlight, pageFlashlight, LevelStandard},
 #ifndef QVR_RELEASE
     {"Tunables", pageTunables, pageDebug, LevelDeveloper}, // a development build's (vr_menu_tunables.inc; vr_tunables.cpp)
     // Its submenus, a page a depth (titled with the submenu shown: tunablesTitle).
@@ -657,5 +661,7 @@ consteval PageRef::PageRef(PageFn build) : index(pageNumberOf(build))
 // (addMenuDetail), and the other mode's rows always hidden on it (applyFilter), whatever Hide or Grey says.
 [[nodiscard]] inline bool worldPanelPage(int page)
 {
-    return page == pageIndex(pageTutorialTurning) || page == pageIndex(pageTutorialMoving);
+    return page == pageIndex(pageTutorialTurning) || page == pageIndex(pageTutorialMoving) ||
+           page == pageIndex(pageTutorialSwimming) || page == pageIndex(pageTutorialWeapons) ||
+           page == pageIndex(pageTutorialFlashlight);
 }

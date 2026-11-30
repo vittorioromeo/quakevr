@@ -36,9 +36,7 @@ struct qgv_vr_ad_player
 	float cvarh_vr_ad_evil; // 1464
 	int _1465[10];
 	float cvarh_vr_ad_resistance; // 1475
-	int _1476[591];
-	float cvarh_vr_climb; // 2067
-	int _2068[1];
+	int _1476[593];
 	float cvarh_vr_climb_ladders; // 2069
 	int _2070[497];
 	float cvarh_vr_flat_ladder; // 2567

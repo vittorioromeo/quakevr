@@ -144,7 +144,7 @@ def west_buttons(entries, y_first, step=56):
 
 # (No main hand: each side is its own setting, archive/ROUND21.md "Handedness: separate options".)
 west_buttons([("TURNING", "turning"), ("TURN SPEED", "turnspeed"), ("MOVE TOWARDS", "movedir"),
-              ("SWAP STICKS", "sticks"), ("RUN OR WALK", "run"), ("TELEPORT", "teleport"), ("CLIMBING", "climb")], -392)
+              ("SWAP STICKS", "sticks"), ("RUN OR WALK", "run"), ("TELEPORT", "teleport"), ("SWIMMING", "swim")], -392)
 west_buttons([("GADGET ARM", "gadget"), ("TORCH SIDE", "torch"), ("WORLD SCALE", "scale"), ("BODY", "body"),
               ("HUD", "hud"), ("CROSSHAIR", "crosshair"), ("WEAPON GRIP", "grip")], 56)
 # the stand (west face at x 80, pushed east: angle 0)

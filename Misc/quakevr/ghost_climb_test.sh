@@ -9,7 +9,7 @@ W=C:/OHWorkspace/qvr-agents/$AGENT
 D=$W/scratch/climb
 mkdir -p "$D"
 python $W/Misc/quakevr/climb/ghost_climb_play.py "$D/pc_hang.txt"
-S="map vrclimb;wait30;god;notarget;vr_climb 1;setpos -300 -100 24 0 90 0;noclip;wait20;vr_test_spawn_dist 40;vr_test_spawn 120;impulse 241;wait90"
+S="map vrclimb;wait30;god;notarget;setpos -300 -100 24 0 90 0;noclip;wait20;vr_test_spawn_dist 40;vr_test_spawn 120;impulse 241;wait90"
 S="$S;vr_ghost_hands 1;vr_ghost_hands_fade_from 0;vr_ghost_hands_fade_range 0.1;vr_ghost_hands_ignore_climb 1;vr_mock_play $D/pc_hang.txt;wait150"
 S="$S;vr_ghost_climb_test start;wait60;vr_ghost_climb_test hidden;vr_ghost_hands_ignore_climb 0;wait60;vr_ghost_climb_test end;toggleconsole;quit"
 bash $KIT/run.sh $AGENT -Script "$S" -Filter "vr_ghost_climb_test" -QuitOn "vr_ghost_climb_test: \d+ passed" -Timeout 120

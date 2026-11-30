@@ -68,16 +68,16 @@ fail=0
 run() { # name kind play extra-before after-play frames dist (kind "box": an explosive box, its face 16 ahead)
   local sp="vr_test_spawn_dist $7;vr_test_spawn $2"
   [ "$2" = box ] && sp="vr_physics_spawn misc_explobox 16 0"
-  tb_run_sh -Script "map vrclimb;wait30;god;notarget;developer 1;vr_climb 1;vr_climb_debug 1;setpos -300 -100 24 0 90 0;noclip;wait20;$sp;impulse 241;wait90;$4;vr_mock_play $D/$3.txt;$5;wait$6;viewpos;vr_climb_debug 0;developer 0;toggleconsole;quit" \
+  tb_run_sh -Script "map vrclimb;wait30;god;notarget;developer 1;vr_climb_debug 1;setpos -300 -100 24 0 90 0;noclip;wait20;$sp;impulse 241;wait90;$4;vr_mock_play $D/$3.txt;$5;wait$6;viewpos;vr_climb_debug 0;developer 0;toggleconsole;quit" \
     -Timeout 200 -Filter "climb:|ENGINE|Player pos" 2>&1 | grep "climb:\|ENGINE\|Player pos" | grep -v "hold search\|eases onto" | tr -d '\r'
 }
 climb2() { # setup play after: a light crate (vr_climb_prop_mass 70) in the off hand; vr_climb_debug 2's climbreach lines
   # (each hold's sync: how far its tracked hand drifted from the hold), the arms with room to bend (shoulder reach 0.5)
-  tb_run_sh -Script "map vrclimb;wait30;god;notarget;developer 1;vr_climb 1;vr_climb_debug 2;vr_climb_prop_mass 70;vr_body_shoulder_reach 0.5;$1;vr_mock_play $D/$2.txt;$3;viewpos;vr_climb_debug 0;developer 0;vr_body_shoulder_reach 0.08;vr_climb_prop_mass 60;toggleconsole;quit" \
+  tb_run_sh -Script "map vrclimb;wait30;god;notarget;developer 1;vr_climb_debug 2;vr_climb_prop_mass 70;vr_body_shoulder_reach 0.5;$1;vr_mock_play $D/$2.txt;$3;viewpos;vr_climb_debug 0;developer 0;vr_body_shoulder_reach 0.08;vr_climb_prop_mass 60;toggleconsole;quit" \
     -Timeout 200 -Filter "climb:|climbreach |ENGINE|Player pos| kg[)]" 2>&1 | grep -E "climb:|climbreach |ENGINE|Player pos| kg[)]" | grep -v "hold search\|eases onto" | tr -d '\r'
 }
 tries() { # spawn, then vr_climb_try commands: the test crate ahead, the tries from the ground
-  tb_run_sh -Script "map vrclimb;wait30;god;notarget;developer 1;vr_climb 1;setpos -300 -100 24 0 90 0;noclip;wait20;vr_test_spawn_dist 40;vr_test_spawn $1;impulse 241;wait90;$2;vr_climb_prop_min_height 36;developer 0;toggleconsole;quit" \
+  tb_run_sh -Script "map vrclimb;wait30;god;notarget;developer 1;setpos -300 -100 24 0 90 0;noclip;wait20;vr_test_spawn_dist 40;vr_test_spawn $1;impulse 241;wait90;$2;vr_climb_prop_min_height 36;developer 0;toggleconsole;quit" \
     -Timeout 200 -Filter "climbtry|ENGINE" 2>&1 | grep "climbtry\|ENGINE" | tr -d '\r'
 }
 both() { # frames both hands held, and the main hand's largest sync meanwhile
