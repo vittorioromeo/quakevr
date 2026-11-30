@@ -13329,3 +13329,32 @@ then cba_report.ps1 before/after on the whole tree (2026-11-30_204907 -> 2026-11
 - Files: Windows/VisualStudio/ironwail.vcxproj, Windows/VisualStudio/quakevr.props, Quake/vr/vr.cmake,
   Quake/thirdparty/imgui/imconfig.h, Quake/vr/external/nis/NIS_Config.h, Quake/vr/vr_testkit.hpp,
   Quake/vr/vr_agarmor_check.cpp, Quake/vr/vr_agarmor_bridge.cpp, Quake/vr/vr_progs.cpp.
+
+## Game C++ idioms step 5: builtins as typed calls, 13 on engine value cores; bringing in new QuakeC (branch agent/qcidiom8, 2026-12-01)
+
+His words (2026-12-01): "Yes, please start the next idiom steps. Ensure that the QuakeC migration document also covers
+how future QuakeC code can be integrated after those steps are completed."
+
+- What: every builtin the game calls is a typed C++ call, `bi::find (G->world, fld::targetname, self->target)` returning
+  `Ent` (`game::bi`, Quake/game/game_bi.h), generated from one signature table, Misc/quakevr/game_bi.txt (358 rows:
+  `<ret> <name> = <fnum> (<type> <param>, ...) [core]`; Ent / Str / Fn / float / vec3 / int, `?` optional, `...`
+  variadic). `Misc/quakevr/game_bi.py --gen` writes the header; `qvr_checks game_bi` fails a stale one. All 31,127
+  `QBUILTIN*` calls in Quake/game converted by `game_bi.py <files>` (compiler-driven: each file compiled with
+  `QVR_BI_PROBE`, under which game_rt.h's QBUILTIN names its argument types; each argument then gets its parameter's
+  type by a bit-preserving named form). The wrappers keep the QBUILTIN path's bits exactly (same slots, value left in
+  OFS_RETURN for the bare calls' later `F(OFS_RETURN)` readers, which step 6 removes).
+- Cores: makevectors (also returns `bi::Vectors`), setorigin, setsize, vectoyaw, vectoangles, spawn, remove, traceline,
+  checkclient, find, findradius, pointcontents, nextent call pr_cmds.c's `PFC_*` value functions (Quake/pr_bicore.h;
+  Quake/game/game_bicore.h) with no OFS_PARM stores or dispatch; each PF_* now reads OFS_PARM into its core. Cores copy
+  their vector arguments first (game references may alias the entity's fields). Next by the profiles: walkmove,
+  movetogoal, droptofloor, ChangeYaw, tracebox, setmodel, checkbottom, ftos/vtos, cvar_set, the VR builtins.
+- Docs: GAME_CPP_IDIOMS.md "Step 5's state"; QUAKEC_MIGRATION.md section 10 "Bringing in new QuakeC code after the
+  migration" (the historical converter at bbc88b192, by hand in the target style with an example, the passes in order
+  game_idiom -> game_types_explicit -> game_consts -> game_bi -> step 6's script, the checks), table row and 3.5 updated.
+- Also: game_frames.py reads `QSTRS (o, "x.mdl")` (the typed string immediate) as it read QSTR; game_ent.h's two
+  hand-written bi:: functions replaced by the generated header.
+- Proof, per batch (Quake/game top level 377 files; mod folders and hand-written tests; the cores): the 5
+  game_idiom_hash.sh scenes identical to the base each time; saveload flat 15/0; the agrunt batch (QVR_NO_POOL=1) at
+  the end.
+- Files: Misc/quakevr/game_bi.py, game_bi.txt, game_frames.py; Quake/game/game_bi.h, game_bicore.h, game_rt.h (the
+  probe), game_ent.h, every game file with a builtin call; Quake/pr_cmds.c, Quake/pr_bicore.h; Tools/qvr_checks.
