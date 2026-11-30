@@ -4,7 +4,8 @@
 #include "vr_slide.hpp"
 #include "q_types.h"
 
-#include "vr_api.h"
+#include "vr_api_host.h"
+#include "vr_api_phys.h"
 #include "vr_avatar.hpp"
 #include "cvars/vr_cvars_flat.hpp"
 #include "cvars/vr_cvars_misc_f.hpp"

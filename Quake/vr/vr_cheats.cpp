@@ -31,7 +31,9 @@
 #include "vr_server.hpp"
 #include "vr_move.hpp"
 #include "vr_protocol.hpp"
-#include "vr_api.h"
+#include "vr_api_progs.h"
+#include "vr_api_proto.h"
+#include "vr_api_phys.h"
 #include "Zancle/Base/Memset.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 

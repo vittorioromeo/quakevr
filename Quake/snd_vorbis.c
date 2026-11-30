@@ -31,7 +31,7 @@
 #include "snd_codec.h"
 #include "snd_codeci.h"
 #include "snd_vorbis.h"
-#include "vr/vr_api.h"
+#include "vr/vr_api_fs.h"
 
 /* QVR: the decoders. VORBIS_USE_STB: stb_vorbis alone (a build without
  * libvorbisfile: the Quest's Android build). libvorbisfile (or Tremor) with

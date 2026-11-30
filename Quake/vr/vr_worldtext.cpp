@@ -35,7 +35,7 @@
 #include "Zancle/Base/Strstr.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/String/String.hpp"
-#include "vr_api.h"
+#include "vr_api_proto.h"
 
 
 extern "C" cvar_t con_notifyfade, con_notifyfadetime; // (console.c: the centre print's fade at the end of its time)

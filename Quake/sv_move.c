@@ -31,7 +31,8 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "progs.h"
 #include "server.h"
 #include "world.h"
-#include "vr/vr_api.h"
+#include "vr/vr_api_progs.h"
+#include "vr/vr_api_phys.h"
 
 #define	STEPSIZE	18
 

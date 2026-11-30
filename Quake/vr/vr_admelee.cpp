@@ -37,7 +37,8 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Pow.hpp"
 #include "Zancle/Math/Sin.hpp"
-#include "vr_api.h"
+#include "vr_api_fs.h"
+#include "mathlib.h"
 
 
 namespace qvr::admelee

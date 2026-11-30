@@ -78,7 +78,7 @@
 #include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/String/String.hpp"
 #include "Zancle/Vocabulary/UniquePtr.hpp"
-#include "vr_api.h"
+#include "vr_api_proto.h"
 
 
 using namespace qvr;

@@ -27,7 +27,7 @@
 #include "Zancle/Container/AnkerlUnorderedDense.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/String/String.hpp"
-#include "vr_api.h"
+#include "vr_api_proto.h"
 
 #include <stdio.h>
 #include <stdlib.h>

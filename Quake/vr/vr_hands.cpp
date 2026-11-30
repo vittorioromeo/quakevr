@@ -68,7 +68,9 @@
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/Math/Sqrt.hpp"
 #include "vr_geom.hpp"
-#include "vr_api.h"
+#include "vr_api_core.h"
+#include "vr_api_host.h"
+#include "vr_api_fs.h"
 
 
 using namespace qvr;

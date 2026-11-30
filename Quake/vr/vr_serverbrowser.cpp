@@ -15,7 +15,7 @@
 #include "vr_serverbrowser.hpp"
 #include "cvar_type.h"
 
-#include "vr_api.h"
+#include "vr_api_host.h"
 #include "cvars/vr_cvars_mp.hpp"
 #include "strl_fn.h"
 #include "common.h"

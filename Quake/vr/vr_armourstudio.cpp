@@ -48,7 +48,7 @@
 #include "Zancle/Math/Floor.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sqrt.hpp"
-#include "vr_api.h"
+#include "vr_api_host.h"
 
 #include <glm/fwd.hpp>
 #include <glm/geometric.hpp>

@@ -98,7 +98,7 @@
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/Chrono/Clock.hpp"
 #include "Zancle/Random/FastNonCryptoRng.hpp"
-#include "vr_api.h"
+#include "vr_api_host.h"
 
 
 namespace qvr::twohand

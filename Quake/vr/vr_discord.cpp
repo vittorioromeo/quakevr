@@ -28,7 +28,7 @@
 
 #include "vr_discord.hpp"
 #include <stdio.h>
-#include "vr_api.h"
+#include "vr_api_content.h"
 #include "vr_arenawaves.hpp"
 #include "cvars/vr_cvars_misc_d.hpp"
 #include "q_stdinc.h"

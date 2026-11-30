@@ -9,7 +9,7 @@
 #include "vr_sha256.hpp"
 #include "vr_strings.hpp"
 
-#include "vr_api.h"
+#include "vr_api_content.h"
 
 #include <cstdio>
 
