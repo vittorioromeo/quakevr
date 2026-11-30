@@ -10326,3 +10326,34 @@ His item 5 (words_1130p.md): on Options, "recoil" left out Display and Graphics 
 - Options > Display and Graphics: the Foveation centre status line is VR-only now (flat play does not show it).
 - `vr_flat_model_fov` is a saved cvar (CVAR_ARCHIVE, default 0, was a tuning constant), a slider "Model FOV" under Advanced Settings > Graphics, flat-only. Its near/far stay tunables (Debug > Tunables > Model FOV). An old tunables.cfg line for it still sets the cvar (vr_tunables.cpp, tunablesLoad: a name that is a cvar now is set, not dropped). His config carried no value: default kept.
 - Tests: menu_mode_check vr 4/0 flat 4/0, tunables_test 13/0, menu_paths.txt regenerated (current).
+
+## menulayout4: scrollbar in the column, a vertical-slice column, smaller Continue card, wider Search, smooth scrolling (branch agent/menulayout4, 2026-11-30)
+
+His flat menu pass 2026-11-30 (words_1130p.md items 3, 4, 12, 13, 16), on top of menulayout3 and menunav4.
+
+- Item 3: the settings pages' scrollbar sits at the VR menu style's content column's right edge, just inside its line
+  (`scrollbarSpot()` in vr_menu.cpp: column right - 12, the thumb 8 wide from there; without the column, Ironwail's
+  midPos + 188 as before). Its click column (`onScrollColumn`), pageRight, the status-box clearance and
+  pageContentRightBelow follow it. Ironwail's own lists (levels, servers) keep their scrollbar at their own right edge,
+  already inside the column (VR_MenuBounds, 8 in).
+- Item 13: `menuui::contentColumn` is the panel's whole height (y top..bottom, no corner inset); VR_MenuDrawColumn draws a
+  plain fill and only the two side lines. The breadcrumbs and the rows under them move up the 4 recovered pixels.
+- Item 4: the main menu's Continue card at `vr_menu_continue_scale` (tunable, 0.8): letters, padding, accent and corners
+  scaled; it is now no taller than the row's selection bar (row + 10, 11 each way), so off Load Autosave's row as much as
+  the bar is.
+- Item 16: Search uses the column's full width (`columnEdges()`, shared with the Map Library's `mapsEdges`): the recent
+  list from the column's left (+4), the results to its right (-4).
+- Item 12: smooth scrolling, `vr_menu_smooth_scroll` (cvar, on, Advanced Settings > Menu Look "Smooth Scrolling") with
+  `vr_menu_smooth_scroll_speed` (tunable, 24 per second). Only the drawing lags: a change of the page's scroll (wheel,
+  stick, keys, the bar dragged, a row selected off the page, a Search result centred) adds its distance in pixels
+  (a page's height at most) to `MenuInstance::scrollLag`, which decays exponentially; the rows coming in are drawn too
+  and the list's part is clipped (Draw_SetClipRect) while it slides. Scroll, cursor and clicks stay where the scroll puts
+  them. Another page, a rebuild or the setting off: no lag. Settings pages only (not Ironwail's lists, Search's results
+  or the Map Library's list).
+- Also: a page refused here (another panel shows it) is said under the breadcrumb trail with the rows moved down under it
+  for its 2.5 s (it was drawn over the first row since menunav4 removed the title). The checklist's Voice Chat path was
+  already "Options > Voice Chat" on origin/next (nothing to change).
+- Tests: vr_menu_quick_test (menu_quick_test.sh) checks the thumb at the column's right edge, the refused note under the
+  trail, and smooth scrolling (at rest, a wheel notch sliding, settled within 40 frames, off: at once); vr_menu_layout_test
+  (menu_layout_test.sh) checks the column's whole height and the Continue card within its row's bar (when a save shows
+  Continue); vr_menu_search_filter_test checks Search at the column's width.
