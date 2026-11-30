@@ -1,6 +1,6 @@
 // vr_ladders.cpp -- climbable ladders the toolgun makes (vr_ladders.hpp; docs/vr-port/TOOLGUN.md, "Ladders"): an entity
-// that holds the ladder, runtime brushes that are its solid rails and rungs (climbed as any brush ladder), drawn as the
-// climbing poles are; and vr_ladder_test.
+// that holds the ladder, runtime brushes that are its solid rails, rungs and brackets (climbed as any brush ladder),
+// seen as the world with id1's wood or metal textures (as the climbing poles' tubes while it moves); and vr_ladder_test.
 
 #include "vr_ladders.hpp"
 #include "q_types.h"
@@ -19,6 +19,9 @@
 #include "world.h"
 #include "client.h"
 #include "glquake.h"
+#include "gl_texmgr.h"
+#include "vr_alloccount.h"
+#include "vr_api_render.h"
 #include "host.h"
 #include "vr_api_progs.h"
 #include "progs.h"
@@ -37,6 +40,7 @@
 #include "vr_units.hpp"
 
 #include "Zancle/Algorithm/Erase.hpp"
+#include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Abs.hpp"
@@ -75,6 +79,123 @@ constexpr glm::vec3 metalAlbedo{0.52f, 0.53f, 0.56f};
 constexpr int woodPattern = 1; // gfx::drawTube's `pattern`: grain along it
 constexpr int metalPattern = 2; // brushed
 
+// The look seen (laddertex; his words 2026-11-30: "it used one of the existing wooden textures ... darker and it has a
+// very deeply ingrained wood relief", "a more grimy and realistic texture, which also had some reliefs and bump maps"):
+// its brushes drawn as the world, with id1's own textures from start.bsp (pak0: every install has it), loaded whatever
+// the map: wizwood1_3 (dark, deep grain running down it) and metal5_1 (rusted, grimy). Their normal maps carry the
+// heights parallax mapping walks (as the ammo boxes': thin pieces), so the grain stands out as the walls' relief does.
+constexpr const char* lookSource = "maps/start.bsp";
+constexpr int brackets = 4;          // brushes: a wall ladder's brackets (two each rail)
+constexpr double lookScale = 0.5;    // units a texel: a 3-unit rung shows its grain (the world's 1 would be 3 texels)
+struct Look
+{
+    const char* name;   // its brushes' faces' texture (one of no map's: worldTexture finds the map's first)
+    const char* source; // ... loaded from lookSource's texture so named
+    const char* glName; // the texture manager's
+    za::Vector<za::U8> storage; // texture_t, then its texels (as Mod_LoadTextures lays them out)
+    bool failed{false};         // not found in lookSource (tried again at the next map)
+};
+struct Looks
+{
+    Look of[2]{{"qvrladder_wood", "wizwood1_3", "qvrladder:wizwood1_3", {}, false},
+        {"qvrladder_metal", "metal5_1", "qvrladder:metal5_1", {}, false}};
+};
+Looks looks; // seat-shared: the textures (the renderer's, one for every seat)
+
+[[nodiscard]] Look& lookOf(bool metal)
+{
+    return looks.of[metal ? 1 : 0];
+}
+
+// Its texels read from lookSource (once a game: they stay), false if not there.
+[[nodiscard]] bool readLook(Look& look)
+{
+    unsigned int pathId = 0;
+    byte* file = COM_LoadMallocFile(lookSource, &pathId);
+    if(!file)
+    {
+        return false;
+    }
+    const za::SizeT size = static_cast<za::SizeT>(com_filesize);
+    const auto i32At = [&](za::SizeT at) {
+        return at + 4 <= size ? LittleLong(*reinterpret_cast<const int*>(file + at)) : -1;
+    };
+    // (dheader_t: version, then lumps of offset and length; LUMP_TEXTURES a dmiptexlump_t of miptex_t offsets.)
+    const int lumpAt = i32At(4 + 8 * LUMP_TEXTURES), lumpSize = i32At(8 + 8 * LUMP_TEXTURES);
+    const int count = lumpAt >= 0 && lumpSize > 4 ? i32At(static_cast<za::SizeT>(lumpAt)) : 0;
+    bool found = false;
+    for(int i = 0; i < count && !found; i++)
+    {
+        const int ofs = i32At(static_cast<za::SizeT>(lumpAt + 4 + 4 * i));
+        if(ofs < 0)
+        {
+            continue;
+        }
+        const za::SizeT at = static_cast<za::SizeT>(lumpAt + ofs);
+        if(at + sizeof(miptex_t) > size)
+        {
+            continue;
+        }
+        const miptex_t* mt = reinterpret_cast<const miptex_t*>(file + at);
+        char name[17]{};
+        ZA_MEMCPY(name, mt->name, 16);
+        const za::SizeT w = static_cast<za::SizeT>(LittleLong(static_cast<int>(mt->width)));
+        const za::SizeT h = static_cast<za::SizeT>(LittleLong(static_cast<int>(mt->height)));
+        const za::SizeT pixelsAt = at + static_cast<za::SizeT>(LittleLong(static_cast<int>(mt->offsets[0])));
+        if(q_strcasecmp(name, look.source) || w == 0 || h == 0 || w > 1024 || h > 1024 || pixelsAt + w * h > size)
+        {
+            continue;
+        }
+        look.storage.resize(sizeof(texture_t) + w * h);
+        texture_t* tx = reinterpret_cast<texture_t*>(look.storage.data());
+        *tx = texture_t{};
+        q_strlcpy(tx->name, look.name, sizeof(tx->name));
+        tx->width = static_cast<unsigned>(w);
+        tx->height = static_cast<unsigned>(h);
+        tx->type = TEXTYPE_DEFAULT;
+        ZA_MEMCPY(tx + 1, file + pixelsAt, w * h);
+        found = true;
+    }
+    VR_HeapFree(file);
+    return found;
+}
+
+// Its texture, uploaded (with its normal map and heights) if the texture manager has it no more (a new game frees it).
+texture_t* lookTexture(Look& look)
+{
+    if(look.storage.empty())
+    {
+        if(look.failed || !readLook(look))
+        {
+            if(!look.failed)
+            {
+                Con_DPrintf("ladders: %s not found in %s (the ladders drawn as tubes)\n", look.source, lookSource);
+            }
+            look.failed = true;
+            return nullptr;
+        }
+    }
+    texture_t* tx = reinterpret_cast<texture_t*>(look.storage.data());
+    gltexture_t* glt = TexMgr_FindTexture(nullptr, look.glName);
+    if(!glt)
+    {
+        byte* texels = reinterpret_cast<byte*>(tx + 1);
+        glt = TexMgr_LoadImage(nullptr, look.glName, static_cast<int>(tx->width), static_cast<int>(tx->height), SRC_INDEXED,
+            texels, "", reinterpret_cast<src_offset_t>(texels), TEXPREF_MIPMAP | TEXPREF_BINDLESS);
+        VR_LoadNormalMap(glt, nullptr, nullptr, texels, SRC_INDEXED, static_cast<int>(tx->width), NORMALMAP_HEIGHTS);
+    }
+    tx->gltexture = glt;
+    return glt ? tx : nullptr;
+}
+
+void forgetLookFailures()
+{
+    for(Look& look : looks.of)
+    {
+        look.failed = false;
+    }
+}
+
 // A ladder as drawn and as its brushes are made: where its foot is, the way it faces (out of its wall), its settings.
 struct Pose
 {
@@ -96,6 +217,7 @@ struct Built
 {
     int num{0};
     bool made{false};
+    bool hidden{false}; // its brushes hidden while it moves (drawn as tubes)
     Pose builtAt;
     Pose seen;
     int still{0};
@@ -104,7 +226,8 @@ struct Built
 struct LadderState
 {
     za::Vector<Built> built;
-    za::Vector<Pose> drawn; // this frame's ladders (the server's), for the draw
+    za::Vector<Pose> drawn; // this frame's ladders (the server's)
+    za::Vector<Pose> tubes; // ... those drawn as tubes (their brushes hidden: moving, or no texture)
     bool ghost{false};      // the toolgun's ghost, this frame
     int ghostFrame{-1};
     Pose ghostPose;
@@ -115,7 +238,9 @@ void forgetAll()
 {
     state.built.clear();
     state.drawn.clear();
+    state.tubes.clear();
     state.ghost = false;
+    forgetLookFailures();
 }
 // seat-shared: the server's reset hook
 mem::Reset serverWorldReset{"ladders", mem::ResetEvent::ServerWorld, mem::ResetPhase::World, &forgetAll};
@@ -260,35 +385,113 @@ void removeBrushes(int num)
     }
 }
 
-// Its rails and rungs made as brushes where it stands (its old ones gone), each not drawn (alpha -1: not sent).
+// Ladder `num`'s brushes seen (alpha 1) or not (hiddenAlpha).
+void showBrushes(int num, bool shown)
+{
+    if(progs::fields().alpha < 0)
+    {
+        return;
+    }
+    brushIds(num);
+    for(const int id : scratch.ids)
+    {
+        const int en = brushes::entityOf(id);
+        if(en > 0)
+        {
+            progs::fieldFloat(EDICT_NUM(en), progs::fields().alpha) = shown ? 1.f : hiddenAlpha;
+        }
+    }
+}
+
+// Whether ladder `num`'s brushes have the texture its look wants (a save's from before laddertex: the map's texture).
+[[nodiscard]] bool brushesLook(int num, bool metal)
+{
+    const char* want = lookOf(metal).name;
+    bool same = true;
+    brushes::forEach([&](const brushes::Brush& b) {
+        if(b.group == groupBase + num && (b.faces.empty() || q_strcasecmp(b.faces[0].texture, want)))
+        {
+            same = false;
+        }
+    });
+    return same;
+}
+
+// Every face of `b` (made and turned: world space) `texture`, laid along `along` (the texture's t: wizwood1_3's grain
+// runs down it), its s round the piece, lookScale units a texel; shifted `shift` texels (no two pieces alike).
+void lay(brushes::Brush& b, const char* texture, const glm::dvec3& along, double shift)
+{
+    for(brushes::Face& f : b.faces)
+    {
+        glm::dvec3 t = along;
+        if(za::fabs(glm::dot(f.normal, along)) > 0.9) // (an end: two axes on it)
+        {
+            t = za::fabs(f.normal.z) < 0.9 ? glm::dvec3{0.0, 0.0, 1.0} : glm::dvec3{1.0, 0.0, 0.0};
+        }
+        t = glm::normalize(t - f.normal * glm::dot(t, f.normal));
+        q_strlcpy(f.texture, texture, sizeof(f.texture));
+        f.uAxis = glm::cross(f.normal, t);
+        f.vAxis = -t;
+        f.uOffset = shift;
+        f.vOffset = 1.7 * shift;
+        f.rotation = 0.0;
+        f.scaleU = lookScale;
+        f.scaleV = lookScale;
+    }
+}
+
+// Its rails, rungs and brackets made as brushes where it stands (its old ones gone), with its look's texture laid along
+// each; seen if that texture is there (else hidden: drawn as tubes).
 void makeBrushes(int num, const Pose& s)
 {
     removeBrushes(num);
     const Params& p = s.p;
     const glm::dvec3 foot{s.foot};
     const glm::dmat3 turn = brushes::turnFromAngles(glm::dvec3{0.0, static_cast<double>(s.yaw), 0.0});
-    const char* texture = brushes::currentTexture();
+    const bool seen = lookTexture(lookOf(p.metal)) != nullptr;
+    const char* texture = seen ? lookOf(p.metal).name : brushes::currentTexture();
     const double half = railHalf(p), rail = 0.5 * p.rail, rung = 0.5 * p.rung, x = standoff;
-    const auto made = [&](brushes::Brush b) {
+    double shift = 0.0;
+    const auto made = [&](brushes::Brush b, const glm::dvec3& along) {
         brushes::rotate(b, turn, foot, false);
+        if(seen)
+        {
+            lay(b, texture, turn * along, shift);
+            shift += 23.0;
+        }
         b.group = groupBase + num;
         const int id = brushes::create(b);
         const int en = id ? brushes::entityOf(id) : 0;
         if(en > 0 && progs::fields().alpha >= 0)
         {
-            progs::fieldFloat(EDICT_NUM(en), progs::fields().alpha) = hiddenAlpha;
+            progs::fieldFloat(EDICT_NUM(en), progs::fields().alpha) = seen ? 1.f : hiddenAlpha;
         }
     };
-    // (Laid out facing +x, the wall at x 0, then turned about the foot.)
+    // (Laid out facing +x, the wall at x 0, then turned about the foot.) Metal rails round, wooden ones square bars.
+    const glm::dvec3 up{0.0, 0.0, 1.0}, across{0.0, 1.0, 0.0}, out{1.0, 0.0, 0.0};
     for(const double y : {-half, half})
     {
-        made(brushes::box(foot + glm::dvec3{x - rail, y - rail, 0.0}, foot + glm::dvec3{x + rail, y + rail, p.length}, texture));
+        const glm::dvec3 lo = foot + glm::dvec3{x - rail, y - rail, 0.0}, hi = foot + glm::dvec3{x + rail, y + rail, p.length};
+        made(p.metal ? brushes::shape(brushes::Shape::Cylinder, lo, hi, 2, 1.0, 0, 1.0, 8, texture) : brushes::box(lo, hi, texture), up);
     }
     for(int k = 1; k <= rungCount(p); k++)
     {
         const double z = rungHeight(p, k);
         made(brushes::shape(brushes::Shape::Cylinder, foot + glm::dvec3{x - rung, -half, z - rung},
-            foot + glm::dvec3{x + rung, half, z + rung}, 1, 1.0, 0, 1.0, 8, texture));
+                 foot + glm::dvec3{x + rung, half, z + rung}, 1, 1.0, 0, 1.0, 8, texture),
+            across);
+    }
+    if(p.wall)
+    {
+        // Brackets to the wall, near its foot and its top, from the wall to the rail's back.
+        const double inset = za::min(12.0, 0.25 * p.length), b = 0.5 * p.rail * bracketScale;
+        for(const double y : {-half, half})
+        {
+            for(const double z : {inset, p.length - inset})
+            {
+                made(brushes::box(foot + glm::dvec3{0.0, y - b, z - b}, foot + glm::dvec3{x - rail, y + b, z + b}, texture), out);
+            }
+        }
     }
 }
 
@@ -311,18 +514,32 @@ void keep(int num, edict_t* e, const Pose& s)
     Built* b = builtOf(num);
     if(!b)
     {
-        state.built.pushBack(Built{num, false, s, s, 0});
+        state.built.pushBack(Built{num, false, false, s, s, 0});
         b = &state.built.back();
-        if(brushCount(num) == 2 + rungCount(s.p)) // (a saved game's, made again from its lines: they are where it is)
+        // (A saved game's, made again from its lines: they are where it is. One from before laddertex -- no brackets, the
+        // map's texture -- is made again.)
+        const bool textured = lookTexture(lookOf(s.p.metal)) != nullptr;
+        if(brushCount(num) == brushesWanted(s.p) && (!textured || brushesLook(num, s.p.metal)))
         {
             b->made = true;
+            showBrushes(num, textured);
             setBox(e, s);
             return;
         }
     }
     if(b->made && samePose(b->builtAt, s))
     {
+        if(b->hidden) // (moved and back where its brushes are)
+        {
+            b->hidden = false;
+            showBrushes(num, lookTexture(lookOf(s.p.metal)) != nullptr);
+        }
         return;
+    }
+    if(b->made && !b->hidden)
+    {
+        b->hidden = true;
+        showBrushes(num, false); // (moved: drawn as tubes where it is until it stands still)
     }
     if(samePose(b->seen, s))
     {
@@ -339,8 +556,16 @@ void keep(int num, edict_t* e, const Pose& s)
         makeBrushes(num, s);
         setBox(e, s);
         b->made = true;
+        b->hidden = false;
         b->builtAt = s;
     }
+}
+
+// Whether ladder `num` is drawn as tubes this frame: its brushes not seen (moving, not yet made, or no texture).
+[[nodiscard]] bool drawnAsTubes(int num, const Pose& s)
+{
+    const Built* b = builtOf(num);
+    return !b || !b->made || b->hidden || !samePose(b->builtAt, s) || !lookTexture(lookOf(s.p.metal));
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -416,7 +641,7 @@ void pieces(const Pose& s, float alpha, const glm::vec3& eye)
 // The test: vr_ladder_test <flat|vr> <wood|metal> [play] (docs/vr-port/TOOLGUN.md, "Ladders"): a ladder made against a
 // wall the player faces (or turns to) in the map running, then climbed: flat screen walking into it with forward held
 // (the flat ladder), in a headset by the mock's hands (a climb_plays.py play: hand over hand up its rungs). Its brushes
-// there once each and not drawn; the feet at least testRise over the floor with a hand on it (VR) or on the flat ladder.
+// there once each and drawn with its look's texture (no tubes); the feet at least testRise over the floor with a hand on it (VR) or on the flat ladder.
 
 struct Test
 {
@@ -510,6 +735,7 @@ void testStart(edict_t* pl)
     bool wall = false;
     placeAt(point, normal, 0.f, foot, yaw, wall);
     test.tally.check(wall, testName, "placed against the wall");
+    p.wall = wall; // (as the toolgun's: its brackets to the wall)
     test.floorZ = foot.z;
     if(test.vr)
     {
@@ -583,17 +809,23 @@ void testFrame()
         {
             return;
         }
-        const int want = 2 + rungCount(p);
+        const int want = brushesWanted(p);
         test.tally.check(brushCount(test.ladder) == want, testName,
-            va("its brushes made once: %d (want %d: 2 rails, %d rungs)", brushCount(test.ladder), want, rungCount(p)));
-        int hidden = 0;
+            va("its brushes made once: %d (want %d: 2 rails, %d rungs, %d brackets)", brushCount(test.ladder), want,
+                rungCount(p), p.wall ? brackets : 0));
+        // (laddertex) Seen as the world, with its look's texture (id1's, loaded whatever the map), and no tubes.
+        int seen = 0;
         brushIds(test.ladder);
         for(const int id : scratch.ids)
         {
             const int en = brushes::entityOf(id);
-            hidden += en > 0 && progs::fieldFloatOr(EDICT_NUM(en), progs::fields().alpha, 0.f) == hiddenAlpha ? 1 : 0;
+            seen += en > 0 && progs::fieldFloatOr(EDICT_NUM(en), progs::fields().alpha, 0.f) == 1.f ? 1 : 0;
         }
-        test.tally.check(hidden == want, testName, va("its brushes not drawn (%d of %d)", hidden, want));
+        const bool textured = lookTexture(lookOf(p.metal)) != nullptr;
+        test.tally.check(textured && seen == want && brushesLook(test.ladder, p.metal), testName,
+            va("its brushes drawn with %s (%s: %s; %d of %d seen)", lookOf(p.metal).name, lookOf(p.metal).source,
+                textured ? "loaded" : "NOT loaded", seen, want));
+        test.tally.check(state.tubes.empty(), testName, va("no tubes drawn (%d)", static_cast<int>(state.tubes.size())));
         bool climbing = false;
         test.flatBefore = climb::flatLadders(pl, climbing);
         test.maxFeet = pl->v.origin[2] + pl->v.mins[2];
@@ -733,6 +965,23 @@ int rungCount(const Params& p)
         n++;
     }
     return n;
+}
+
+int brushesWanted(const Params& p)
+{
+    return 2 + rungCount(p) + (p.wall ? brackets : 0);
+}
+
+texture_t* texture(const char* name)
+{
+    for(Look& look : looks.of)
+    {
+        if(!q_strcasecmp(name, look.name))
+        {
+            return lookTexture(look);
+        }
+    }
+    return nullptr;
 }
 
 void placeAt(const glm::vec3& point, const glm::vec3& normal, float facingYaw, glm::vec3& foot, float& yaw, bool& wall)
@@ -892,6 +1141,7 @@ void edictFreed(int num)
 void frame()
 {
     state.drawn.clear();
+    state.tubes.clear();
     if(!sv.active || !sv.worldmodel || !fieldsThere())
     {
         state.built.clear();
@@ -908,6 +1158,10 @@ void frame()
         const Pose s = poseOf(e);
         state.drawn.pushBack(s);
         keep(i, e, s);
+        if(drawnAsTubes(i, s))
+        {
+            state.tubes.pushBack(s);
+        }
     }
     za::vectorEraseIf(state.built, [](const Built& b) {
         return b.num >= qcvm->num_edicts || EDICT_NUM(b.num)->free || !isClass(PR_GetString(EDICT_NUM(b.num)->v.classname));
@@ -935,7 +1189,7 @@ void setGhost(const glm::vec3& foot, float yaw, const Params& p)
 void drawOpaque()
 {
     const bool ghost = state.ghost && host_framecount - state.ghostFrame <= 1;
-    if(state.drawn.empty() && !ghost)
+    if(state.tubes.empty() && !ghost)
     {
         return;
     }
@@ -945,7 +1199,7 @@ void drawOpaque()
         builtFrame = host_framecount;
         scratch.pieces.clear();
         const glm::vec3 eye = vecOf(r_refdef.vieworg);
-        for(const Pose& s : state.drawn)
+        for(const Pose& s : state.tubes)
         {
             pieces(s, 1.f, eye);
         }

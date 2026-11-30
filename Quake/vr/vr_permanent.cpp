@@ -627,7 +627,7 @@ void testCount(const char* stage, int expected)
             {
                 num = l.id == en.id ? l.num : num;
             }
-            const int want = num > 0 && !EDICT_NUM(num)->free ? 2 + ladders::rungCount(ladders::paramsOf(EDICT_NUM(num))) : -1;
+            const int want = num > 0 && !EDICT_NUM(num)->free ? ladders::brushesWanted(ladders::paramsOf(EDICT_NUM(num))) : -1;
             testCheck(num > 0 && ladders::brushCount(num) == want,
                 va("%s: entry %d ladder %d: %d brushes (want %d)", stage, en.id, num, ladders::brushCount(num), want));
         }
@@ -957,7 +957,7 @@ void loadDrawCheck()
         if(ladders::isClass(classname))
         {
             drawn = ladders::drawnNear(at, 1.f) > 0 &&
-                    ladders::brushCount(s.num) == 2 + ladders::rungCount(ladders::paramsOf(const_cast<edict_t*>(e)));
+                    ladders::brushCount(s.num) == ladders::brushesWanted(ladders::paramsOf(const_cast<edict_t*>(e)));
         }
         else if(climbrope::isRopeClass(classname))
         {
