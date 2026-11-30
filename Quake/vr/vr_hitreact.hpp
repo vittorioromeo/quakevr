@@ -63,6 +63,10 @@ bool armSkinRow(const qmodel_t* model, const void* aliashdr, const ragdoll::Rig&
 // feet. VR_AliasPreTransform's.
 void tiltModel(const entity_t* e, float matrix[16]);
 
+// tiltModel's cost (vr_hit_react_info) not counted while set: the AO gather's workers call it through
+// VR_AliasPreTransform for the models not reacting (a lookup; vr_ao.cpp). Set and cleared on the main thread around them.
+void pauseCost(bool paused);
+
 // ... where it was drawn (world: its origin, its forward and up), alive (its posed arms' hands) or on a ragdoll (its drawn
 // hand: ragdollProps). The one "where is this monster's weapon now" (QC weapondrawnpose(p, 0, 30 / 31 / 32): the disarm
 // volumes, VR_AG_WeaponLine; a ragdoll's weapon placed there, VR_AG_RagProp). False: not drawn lately.

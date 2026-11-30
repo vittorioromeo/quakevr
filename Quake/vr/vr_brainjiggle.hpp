@@ -20,6 +20,9 @@ namespace qvr::brainjiggle
 // untouched); its spring stepped to cl.time first (once a time, whichever pass draws it first).
 void squashModel(const entity_t* e, float matrix[16]);
 
+// A brain chunk (squashModel's: its spring stepped as it is drawn). Reads only: the AO gather's workers ask it (vr_ao.cpp).
+[[nodiscard]] bool brainChunk(const entity_t* e);
+
 // vr_brain_jiggle_info: the chunks followed, those wobbling, the kicks and the most squash since the last.
 void registerCommands();
 

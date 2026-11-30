@@ -64,7 +64,7 @@ your body; the hands stay with the head), `vr_mock_camera` alone puts them back.
 
 Every test, in any language, prints one line per check, `<name>: PASS <what>` or `<name>: FAIL <what>`, and ends on
 its verdict line `<name>: N passed, M failed` (the run ends there: `-QuitOn "<name>: [0-9]+ passed"`). The writers:
-QC `VR_Test_Begin/BeginFlags/Check/Verdict` (QC/vr_testutil.qc), C++ `testkit::Tally` (vr_testkit.hpp), Python
+game code `VR_Test_Begin/BeginFlags/Check/Verdict` (Quake/game/vr_testutil.cpp), C++ `testkit::Tally` (vr_testkit.hpp), Python
 `qvrtest.Tally` (Misc/quakevr/qvrtest.py), shell `check` / `verdict` (`source Misc/quakevr/qvrtest.sh`).
 `qvrtest.py` is the scripts' one library: `KIT`, `tree(agent)`, `run`, `run_sh`, `lane()` / `lane_env` / `game_dir`,
 the mock-file builders (`hand`, `button`, `grip`, `waits`, `motion`) and the parser the runners use
@@ -95,7 +95,7 @@ dispatcher (another cvar, or a sub-dispatcher a range is handed to) gets a `disp
 numbered tests. Every `vr_agrunt_test` ends
 on `agtest: test N over: P passed, F failed` (`-QuitOn "test N over"`).
 
-`.gitattributes` merges the append-only lists (`QC/test_numbers.txt`, `Quake/vr/vr_tunables.inc`,
+`.gitattributes` merges the append-only lists (`Quake/game/test_numbers.txt`, `Quake/vr/vr_tunables.inc`,
 `Quake/vr/vr_tunables_rows.inc`, `Misc/quakevr/std_uses_allowlist.txt`) and the `ROUND*.md` notes as `union`: two
 branches that each add lines merge without a conflict, keeping both. The build still fails on a number or a tunable both
 sides claimed. Not union: `quakevr/checklist.txt` (numbered sections), `menu_paths.txt` (generated), sources.

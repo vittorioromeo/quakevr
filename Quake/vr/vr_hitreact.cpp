@@ -166,9 +166,14 @@ struct Cost
     double lastTime{-1.0};
 };
 Cost cost;
+bool costPaused = false; // seat-shared: pauseCost, the AO gather's workers under way (once a frame)
 
 void countCost(long long ns)
 {
+    if(costPaused)
+    {
+        return;
+    }
     cost.ns += ns;
     cost.calls++;
     if(cl.time != cost.lastTime)
@@ -1898,6 +1903,11 @@ bool armSkinRow(const qmodel_t* model, const void* aliashdr, const ragdoll::Rig&
     return a && specOf(*a, rig, static_cast<const aliashdr_t*>(aliashdr), spec) &&
            agarms::restRow(model, static_cast<const aliashdr_t*>(aliashdr), rig, spec, v, out);
 }
+void pauseCost(bool paused)
+{
+    costPaused = paused;
+}
+
 void tiltModel(const entity_t* e, float matrix[16])
 {
     const long long t0 = za::Clock::nowNanoseconds();

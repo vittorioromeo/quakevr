@@ -426,6 +426,11 @@ glm::vec2 source(za::U32 key, const glm::vec3& foot, float height, int carrier)
     return it != springs.wobbles.end() ? it->second.lean : glm::vec2{0.f};
 }
 
+bool wobbling(const entity_t* e)
+{
+    return e && !springs.wobbles.empty() && springs.wobbles.find(reinterpret_cast<za::UIntPtrT>(e)) != springs.wobbles.end();
+}
+
 void leanModel(const entity_t* e, float matrix[16])
 {
     if(springs.wobbles.empty() || !e)

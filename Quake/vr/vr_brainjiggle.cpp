@@ -172,6 +172,11 @@ void info_f()
 
 } // namespace
 
+bool brainChunk(const entity_t* e)
+{
+    return isBrain(e);
+}
+
 void squashModel(const entity_t* e, float matrix[16])
 {
     const float strength = za::clamp(vr_smallgibs_brains_jiggle.value, 0.f, 4.f);
