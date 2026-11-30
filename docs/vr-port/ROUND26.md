@@ -11738,6 +11738,17 @@ His words (2026-12-01, with his cba_report.ps1 run):
   Zancle includes, not time). The rest of `<string.h>`'s cost comes through quakedef.h / q_stdinc.h (the C engine).
 - Checks: Release builds (ccache, no PCH: the missing-include check) after each batch, the full PCH rebuild (the
   report's), the Android build once. No tests (his rule for include/build work).
+## buildtu: the costliest functions to compile cut (branch agent/buildtu, 2026-11-30)
+
+- **Why**: his cba report (words_1201g.md): "Backend: vr_menu 10.0 s (menu_detail::row 3.5 s), gu_ad_mon_dfury 7.8, golem
+  5.8, vr_arena_perks 5.4."
+- **Done, no behaviour change**: the menu rows (vr_menu_rows.inc) are one constant table read by `row()` instead of a
+  ~2800-case switch; ViewEntity and mpavatar's Copies/Drawn/AvatarHistory are built by out-of-line constructors; buildShell's
+  big steps are not inlined. Backend: vr_menu 13.5 -> 3.3 s, vr_mpavatar 4.6 -> 0.9 s, vr_agarmor 5.5 -> 3.6 s,
+  vr_flatsight 6.1 -> 3.2 s. BUILD_SPEED.md, "The heaviest TUs' backend", has the table and the method.
+- **Planned (game side, after qcidiom7)**: group the game unity files by function count (game_unity.py: the largest group
+  720 functions instead of 3114, the longest game TU ~2-3 s instead of ~9 s); VR_CVars_InitGenerated as a table and a loop.
+- Tests: none (his rule for build work: build only); Windows Release and the Android build.
 ## Unused includes by tool; the internal headers pruned (branch agent/includes11, 2026-11-30)
 
 His words (2026-12-01, items 1 and 5): untangle headers (forward declarations, function bodies out of headers) and
