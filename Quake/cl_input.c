@@ -29,7 +29,6 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include <math.h>
 #include "q_limits.h"
 #include "common.h"
-#include "cvar.h"
 #include "protocol.h"
 #include "net.h"
 #include "cmd.h"

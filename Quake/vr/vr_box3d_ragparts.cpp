@@ -32,7 +32,6 @@
 #include "vr_ragactive.hpp"
 #include "vr_ragdoll.hpp"
 #include "vr_units.hpp"
-#include "vr_alloccount.h"
 #include "vr_progs.hpp"
 // vr_box3d_ragparts.cpp -- a ragdoll's parts: blasts, cuts, the players' grabs and holds, points, parts in a box, limbs
 // and heads.

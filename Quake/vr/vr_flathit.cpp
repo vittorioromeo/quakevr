@@ -29,7 +29,6 @@
 #include "draw.h"
 #include "client.h"
 #include "glquake.h"
-#include "vr_tunables_api.hpp"
 #include "vr_seat.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_flatsight.hpp"

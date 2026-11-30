@@ -41,7 +41,6 @@
 #include "Zancle/Math/Exp.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sin.hpp"
-#include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/Container/Array.hpp"
 
 namespace qvr::ragactive
