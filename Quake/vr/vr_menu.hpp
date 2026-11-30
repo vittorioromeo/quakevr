@@ -51,6 +51,8 @@ void worldMouse(int panel, int page, float x, float y, bool held);
 void worldClick(int panel, int page, bool down);
 // The part of its page panel `panel` shows (menu coordinates x0 y0 x1 y1): a drop-down opened on it stays inside.
 void worldView(int panel, const float (&box)[4]);
+// Where its page's name was drawn last (menu coordinates): x, y, its letters' size, and the rows' top under it; false: none.
+[[nodiscard]] bool worldNameBox(int panel, float (&box)[4]);
 // Scrolls its page's list by `rows` (the menu's own scroll: a page taller than the menu); 0: whether it can.
 bool worldScroll(int panel, int page, int rows);
 // Its selection: the selected row (or, a drop-down open, 1000 + its highlighted choice), -1 none: a pointer's tick

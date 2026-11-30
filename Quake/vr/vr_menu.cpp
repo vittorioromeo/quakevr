@@ -1682,6 +1682,12 @@ struct WorldRows
 };
 float worldCentreX = 160.f; // seat-shared: the world panel drawn within one render. The middle of the world panel's rows as last drawn (a section title centres on it)
 float worldCentres[menu::worldInstances]{160.f, 160.f, 160.f, 160.f, 160.f, 160.f, 160.f, 160.f}; // seat-shared: each world panel's rows' middle as last drawn
+struct WorldName
+{
+    bool set{false};
+    float box[4]{}; // x, y, letters' size, the rows' top (menu::worldNameBox)
+};
+WorldName worldNames[menu::worldInstances]; // seat-shared: each world panel's page name as last drawn
 WorldRows worldRows; // seat-shared: the world menu instance's drawing, done and read within one panel's render
 
 // Each world panel's part shown (menu::worldView; menu coordinates x0 y0 x1 y1): a drop-down opened there is kept inside it.
@@ -7677,6 +7683,12 @@ extern "C" void VR_Menu_Draw()
             const int x = static_cast<int>(za::round(worldCentreX - static_cast<float>(dim * len) * 0.5f));
             const int y = pageTitleTop(l.top);
             M_PrintWhiteEx(x, y, dim, name);
+            WorldName& wn = worldNames[currentMenu - menu::worldInstance];
+            wn.set = true;
+            wn.box[0] = static_cast<float>(x);
+            wn.box[1] = static_cast<float>(y);
+            wn.box[2] = static_cast<float>(dim);
+            wn.box[3] = static_cast<float>(pageTitleBottom(l.top));
             noteWorldRow(static_cast<float>(x - 4), static_cast<float>(x + dim * len + 4), static_cast<float>(y), static_cast<float>(y + dim));
         }
         else

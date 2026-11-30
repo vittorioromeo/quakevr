@@ -601,6 +601,7 @@ void tunableSet(int id, const char* value)
     tunableStandIns[id].string = tunables[id].string;
     tunableStandIns[id].value = tunables[id].value;
     fileDirty = true;
+    cvar_changes++; // (a map's menu panels draw again, vr_worldui.cpp: a tunable is no cvar, but a panel's text reads some)
 }
 
 void tunableReset(int id)
