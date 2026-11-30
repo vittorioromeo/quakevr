@@ -1,0 +1,11 @@
+# tutorial_skill: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". tutskill (ROUND26.md): the
+# tutorial always plays on Easy with the basic run setup; this scene picks Hard and All Elites first, then loads the
+# tutorial (as its button does: runsetup::newGame), at hall 15's BULLET TIME board (1500 -532), facing it.
+title Tutorial: Easy and no elites whatever the Run Setup; the bullet time board
+cvar vr_runpick_allelites 1
+cvar vr_run_allelites 1
+cvar skill 3
+map vrtutorial
+start 1500 -620 -120 90
+god
+hint Hard and All Elites were set before the tutorial loaded: in it the skill is Easy (console: skill shows 0) and its enemies are normal, not elites. The board ahead (BULLET TIME) ends "It runs down: damaging enemies recharges it." Then type map e1m1 in the console: skill is 3 again and All Elites on.

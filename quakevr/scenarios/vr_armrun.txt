@@ -1,0 +1,10 @@
+# vr_armrun: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". The arm-swing sprint (vr_armrun,
+# vr_armrun.cpp) on the test hall's long stretch, its live readout on (vr_debug_armrun: Debug > Reports).
+title Arm-swing sprint: run down the hall's long stretch swinging your arms
+map vrtesthall
+start 0 -288 25 90
+god
+notarget
+cvar vr_armrun 1
+cvar vr_debug_armrun 1
+hint Push the moving stick forward: you move at a middle speed between the walk and the run. Swing your arms as in running (in turn, forward and back) and you speed up to a sprint while you keep swinging; stop and you ease back. Aiming, a one-handed swing, reloading or climbing never speed you up. The readout below your eyes shows what the detector sees; tune it in Debug > Tunables, Locomotion > Arm-Swing Sprint.

@@ -5910,6 +5910,12 @@
     <ClCompile Include="..\..\Quake\vr\vr_armourstudio_window.cpp">
       <Filter>VR</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\Quake\vr\vr_armrun.cpp">
+      <Filter>VR</Filter>
+    </ClCompile>
+    <ClInclude Include="..\..\Quake\vr\vr_armrun.hpp">
+      <Filter>VR</Filter>
+    </ClInclude>
     <ClCompile Include="..\..\Quake\vr\vr_attach.cpp">
       <Filter>VR</Filter>
     </ClCompile>
@@ -5989,6 +5995,9 @@
       <Filter>VR</Filter>
     </ClCompile>
     <ClCompile Include="..\..\Quake\vr\vr_avatar_pitch.cpp">
+      <Filter>VR</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\Quake\vr\vr_avatar_roll.cpp">
       <Filter>VR</Filter>
     </ClCompile>
     <ClCompile Include="..\..\Quake\vr\vr_axestick.cpp">
@@ -7765,6 +7774,12 @@
       <Filter>VR</Filter>
     </ClCompile>
     <ClInclude Include="..\..\Quake\vr\vr_progs.hpp">
+      <Filter>VR</Filter>
+    </ClInclude>
+    <ClCompile Include="..\..\Quake\vr\vr_proneroll.cpp">
+      <Filter>VR</Filter>
+    </ClCompile>
+    <ClInclude Include="..\..\Quake\vr\vr_proneroll.hpp">
       <Filter>VR</Filter>
     </ClInclude>
     <ClCompile Include="..\..\Quake\vr\vr_propose_defaults.cpp">

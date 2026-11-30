@@ -1130,6 +1130,15 @@ za::Vector<Item> pageDebugProfiling()
 za::Vector<Item> pageDebugReports()
 {
     return {
+        header("Arm-Swing Sprint"),
+        command("Arm-Swing Sprint: Live Readout On / Off", "toggle vr_debug_armrun")
+            .help("toggle vr_debug_armrun: the arm-swing sprint's detector floating below your eyes while you play (Options > "
+                  "Locomotion, Arm-Swing Sprint): sprinting, watching or paused (and why: reloading, climbing...), the "
+                  "speed between the walk and the run, the good pumps in a row, the hands' correlation (in turn: near -1), "
+                  "and the last pump's time, travel, top speed and forward share, good or why not."),
+        command("Arm-Swing Sprint Report", "vr_armrun_report")
+            .help("vr_armrun_report: the same on the console, with the good and rejected pumps and the top intensity since "
+                  "the last report (then counted afresh)."),
         header("Flatscreen Play"),
         command("Splitscreen: Gamepads and Seats", "in_pads")
             .help("in_pads: the game controllers open (up to four) and the seat each drives, to the console. Seat 1 is the "
@@ -1491,6 +1500,12 @@ za::Vector<Item> pageDebugReports()
         command("AO Bakes on Disk", "vr_ao_cache_info").help("vr_ao_cache_info: the models' occlusion bakes read from the disk cache (cache/ao) this session, baked, rejected and written, and the folder's files."),
         row(opt::vr_ao_cache),
         header("Hands and Weapons"),
+        command("Lying Roll", "vr_prone_roll_report")
+            .help("vr_prone_roll_report: lying down in a headset, which way the body lies (belly, a side, the back): the roll "
+                  "read from the head and hands and eased, its confidence, the side, whether the ammo pouch can be reached, "
+                  "the body's line and the cues (proneroll: a line)."),
+        command("Lying Roll: Watch", "vr_prone_roll_report watch")
+            .help("vr_prone_roll_report watch: on or off, the Lying Roll line every quarter second while lying down."),
         command("Hand Rig", "vr_hand_rig_info").help("vr_hand_rig_info: the hand's rig against the compiled one."),
         command("Wrists (Bare Forearms)", "vr_body_wrist_info")
             .help("vr_body_wrist_info: per hand, the body drawn (bare or with bracers), the hand's size against the body, how "
@@ -1812,6 +1827,7 @@ za::Vector<Item> pageDebugReports()
             .help("vr_worldui_cull: a world menu panel behind you or past your field of view is neither drawn afresh, traced nor drawn. "
                   "Off: as before (to compare)."),
         command("World Menu Panels", "vr_worldui_dump").help("vr_worldui_dump: the map's menu panels (WORLDUI: page, place, clip, size, image) and what is pointed at (the row under the cursor and its setting). vr_worldui_test: their test (vrtutorial's panel)."),
+        command("Test This Map's Menu Panels", "vr_worldui_map_test").help("vr_worldui_map_test [nobuttons] [page ...]: each of this map's menu panels in turn (you are moved in front of each): drawn, its rows this mode's alone, a click on a setting changes it (put back at once); the named pages on panels, and with nobuttons no setting buttons left (vrstart's pavilion). Ends \"worldui_map_test: N passed, M failed\"."),
         command("Open Another Menu Panel", "vr_menu_panels open").help("vr_menu_panels open: another menu panel beside this one, on this page (as the corner's New Panel; three at most, in the headset)."),
         command("Menu Rows by Mode", "menu_vr modes").help("menu_vr modes [page]: every VR page's one-mode rows (MMODE: page, label, vr or flat, dimmed now), the counts of VR-only, flat-only, both and untagged rows, and the mode check's verdict (no page given). The other mode's rows are dimmed, their help saying so (menumerge: MENUS.md, Mode tags)."),
         command("Menu Rows", "menu_vr rows").help("menu_vr rows: this page's rows as drawn (MROW: row, top, label), the scroll, the section gap, and whether the laser and mouse find each row where it is drawn."),

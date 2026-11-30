@@ -40,6 +40,7 @@
 #include "vr_brainjiggle.hpp"
 #include "cvars/vr_cvars_misc_a.hpp"
 #include "cvars/vr_cvars_misc_m.hpp"
+#include "cvars/vr_cvars_mock.hpp"
 #include "vr_flamewobble.hpp"
 #include "vr_hitreact.hpp"
 #include "vr_props.hpp"

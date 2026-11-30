@@ -3275,6 +3275,26 @@ QVR_TUNABLE(vr_coop_markers_size, "1") // the player markers' size (vr_coop_mark
 QVR_TUNABLE(vr_coop_markers_vr_cone, "28") // in a headset: degrees off the head's forward a player counts as in view; the edge arrows stand this far out
 QVR_TUNABLE(vr_coop_markers_vr_dist, "2.5") // in a headset: a marker drawn at most this many metres away (over the scene, never in a wall: farther players' nearer, as large on screen)
 QVR_TUNABLE(vr_coop_markers_sendhz, "10") // the server: the other players' places sent each client this many times a second (QVR_SVC_PLAYERPOS; never in deathmatch)
+// Body > Lying Down Roll (vr_prone_roll, vr_proneroll.cpp; ROUND26.md, "proneroll")
+QVR_TUNABLE(vr_prone_roll_time, "0.35") // lying down in a headset: seconds the body's roll takes to follow the head and hands at full confidence (63%; slower as it is less sure)
+QVR_TUNABLE(vr_prone_roll_hyst, "12") // degrees: the side (belly, a side, the back: 45 off each) and the pouch switch this far past their line, so neither flickers
+QVR_TUNABLE(vr_prone_roll_pouch, "55") // degrees off belly down from which the ammo pouch can be reached lying down (belly down it is under the belly)
+QVR_TUNABLE(vr_prone_roll_hands, "0.5") // how much the hands count in reading the roll (the arms reach out of the belly's side), against the head's 2
+QVR_TUNABLE(vr_prone_roll_min_sure, "0.2") // under this confidence (0 .. 1) the roll holds where it is
+QVR_TUNABLE(vr_prone_roll_yaw, "1") // share of the body's length read from the head that turns the drawn body lying down (on a side or the back the face looks across it)
+// The arm-swing sprint (vr_armrun, vr_armrun.cpp): its speeds, ramps and what counts as swinging the arms as in running.
+QVR_TUNABLE(vr_armrun_base, "0.5") // the moving stick's top speed without swinging: 0 the walk, 1 the run, between them in between
+QVR_TUNABLE(vr_armrun_sprint, "1") // the top speed swinging (the sprint): 0 the walk, 1 the run (cl_forwardspeed times cl_movespeedkey, at most sv_maxspeed)
+QVR_TUNABLE(vr_armrun_rampup, "0.6") // seconds from the base speed to the sprint once the swinging is seen
+QVR_TUNABLE(vr_armrun_rampdown, "0.8") // seconds from the sprint back to the base speed once it stops
+QVR_TUNABLE(vr_armrun_minspeed, "0.6") // a pump's least top speed (m/s, the hand forward or back against the head) to count
+QVR_TUNABLE(vr_armrun_minamp, "0.1") // a pump's least travel forward or back (m) to count
+QVR_TUNABLE(vr_armrun_minhz, "0.8") // the slowest swinging that counts (whole swings, forward and back, a second)
+QVR_TUNABLE(vr_armrun_maxhz, "4") // the fastest
+QVR_TUNABLE(vr_armrun_alt, "0.4") // how opposite the hands must move (0..1: 1 exactly in turn; the hands' velocities' correlation at most minus this)
+QVR_TUNABLE(vr_armrun_axis, "0.6") // the least share of a pump's motion that is forward or back (not up, down or across: a slash)
+QVR_TUNABLE(vr_armrun_swings, "3") // the pumps (half swings, either hand) in a row before it counts as running
+QVR_TUNABLE(vr_armrun_grace, "0.5") // seconds after the last good pump that the swinging still counts (then it eases back)
 // aihear (his VR notes 2026-11-30: enemies not reacting to gunfire in their room, nor to allies seen hit or alerted; STEALTH.md).
 QVR_TUNABLE(vr_stealth_ambush_hear, "600") // units: a shot of yours in line with a monster placed in ambush (the same room, clear air) and within this turns it to look (Alert at you: it turns, never leaves its post, and wakes only on seeing you, Quake's ambush); within 120 (Quake's near range) and in sight it wakes at once, as in Quake. Round a corner or farther: deaf. 0: ambushers deaf to every noise
 QVR_TUNABLE(vr_stealth_share_fight, "1") // an Idle or Alert monster that sees an ally fighting you (Hostile at a player: hit, shooting, chasing) within vr_stealth_share_view, in front of it and in line, joins it (Hostile at you), not only at the moment the ally turned; ambushers excepted (0: only that moment)

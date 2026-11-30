@@ -42,6 +42,7 @@
 #include "vr_progs.hpp"
 #include <stdio.h>
 #include "vr_testkit.hpp"
+#include "vr_proneroll.hpp"
 #include "vr_slide.hpp"
 #include "vr_trace.hpp"
 #include "vr_units.hpp"
@@ -363,6 +364,8 @@ void init()
     Cmd_AddCommand("vr_body_pitch", bodyPitch_f);
     Cmd_AddCommand("vr_body_pitch_test", bodyPitchTest_f);
     initLie();
+    initRoll();
+    proneroll::init();
 }
 
 namespace detail
