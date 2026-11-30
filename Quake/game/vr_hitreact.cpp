@@ -66,7 +66,7 @@ void VR_HitReact_Pellet (int e, glm::vec3 at, glm::vec3 dir)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HitReact_Pellet, 2);
 	// if(e == multi_ent) // (AddMultiDamage made it the blast's target)
-	if (e == G->multi_ent)
+	if (e == G->multi_ent.ofs ())
 	{
 		// hit_pelhits = hit_pelhits + 1;
 		G->hit_pelhits = G->hit_pelhits + 1.0f;
@@ -85,7 +85,7 @@ glm::vec3 VR_Hit_PelletAt (int xTarg)
 	const FnFrame frame (fnum::VR_Hit_PelletAt, 6);
 	glm::vec3 ternary;
 	// return (hit_blast && hit_pelhits > 0 && multi_ent == xTarg) ? hit_pelsum * (1 / hit_pelhits) : '0 0 0';
-	if ((G->hit_blast && (G->hit_pelhits > 0.0f)) && (G->multi_ent == xTarg))
+	if ((G->hit_blast && (G->hit_pelhits > 0.0f)) && (G->multi_ent.ofs () == xTarg))
 	{
 		ternary = G->hit_pelsum * (1.0f / G->hit_pelhits);
 		return ternary;
@@ -155,17 +155,17 @@ float VR_HitReact_Dist (float dist)
 			{
 				ternary = QSTR(58493, "blocked");
 			}
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58492, "hitslow: %s hitch %.1f units %s\n"), QF(self->classname), t1, ternary));
+			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58492, "hitslow: %s hitch %.1f units %s\n"), self->classname.bits (), t1, ternary));
 		}
 		// float scale = VR_HitReact_Scale(self);
 	}
-	scale = qc::VR_HitReact_Scale(G->self);
+	scale = qc::VR_HitReact_Scale(G->self.ofs ());
 	// if(cvar_hget(cvarh_vr_hit_react_debug))
 	t0 = qbi::cvar_hget(G->cvarh_vr_hit_react_debug) != 0.0f;
 	if (QI(t0))
 	{
 		// dprint(sprintf("hitslow: %s step %.2f x %.2f\n", self.classname, dist, scale));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58494, "hitslow: %s step %.2f x %.2f\n"), QF(self->classname), dist, scale));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58494, "hitslow: %s step %.2f x %.2f\n"), self->classname.bits (), dist, scale));
 	}
 	// return dist * scale;
 	return dist * scale;
@@ -195,7 +195,7 @@ void VR_HitReact_Hit (int targ, int inflictor, int attacker, float take)
 	}
 	// if(hit_kind == QVR_HITKIND_BLEED || inflictor.classname == "vr_burn" || inflictor == world)
 	t0 = G->hit_kind == G->AID_PLASMA_ || QCPP_SEQ(E(inflictor)->classname, QSTR(55234, "vr_burn"));
-	if (t0 || (inflictor == G->world))
+	if (t0 || (inflictor == G->world.ofs ()))
 	{
 		// return;
 		return;
@@ -300,7 +300,7 @@ void VR_HitReact_Slow (int targ, glm::vec3 at, glm::vec3 dir, float part, float 
 	if (t0)
 	{
 		// targ.vr_hr_slow, dur));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58495, "hitslow: %s part %g share %.2f: steps x %.2f for %.2f s\n"), QF(E(targ)->classname), part, share, E(targ)->vr_hr_slow, dur));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58495, "hitslow: %s part %g share %.2f: steps x %.2f for %.2f s\n"), E(targ)->classname.bits (), part, share, E(targ)->vr_hr_slow, dur));
 	}
 	// };
 }
@@ -431,7 +431,7 @@ s262206:
 			ternary = QSTR(58499, "standing");
 			// at));
 		}
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58497, "guard: %s %s guards its head (a hand at %v)\n"), QF(E(m)->classname), ternary, at));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58497, "guard: %s %s guards its head (a hand at %v)\n"), E(m)->classname.bits (), ternary, at));
 	}
 	// };
 }
@@ -444,7 +444,7 @@ float VR_Guard_Aware (int m, int pl)
 	int t2;
 	glm::vec3 d, f;
 	// if(m.enemy != pl)
-	if (E(m)->enemy != pl)
+	if (E(m)->enemy.ofs () != pl)
 	{
 		// return FALSE;
 		return 0.0f;
@@ -584,7 +584,7 @@ void VR_Guard_Hand (int pl, float xHand)
 				// m = m.chain;
 			}
 		}
-		m = E(m)->chain;
+		m = E(m)->chain.ofs ();
 	}
 	// }
 	// };
@@ -612,7 +612,7 @@ void VR_Guard_Frame ()
 		// entity pl1 = VR_Player();
 		pl1 = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 		// entity best = world;
-		best = G->world;
+		best = G->world.ofs ();
 		// float bestD = 100000;
 		bestD = 100000.0f;
 		// entity e = nextent(world);
@@ -656,7 +656,7 @@ void VR_Guard_Frame ()
 		}
 		// }
 		// if(best != world)
-		if (best != G->world)
+		if (best != G->world.ofs ())
 		{
 			// VR_Guard_Raise(best, pl1.origin + pl1.view_ofs, normalize(VR_Guard_Head(best) - pl1.origin - pl1.view_ofs));
 			v0 = E(pl1)->origin + E(pl1)->view_ofs;
@@ -674,7 +674,7 @@ void VR_Guard_Frame ()
 		return;
 	}
 	// entity oldSelf = self;
-	oldSelf = G->self;
+	oldSelf = G->self.ofs ();
 	// entity pl = VR_Player();
 	pl = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// while(pl)
@@ -691,7 +691,7 @@ void VR_Guard_Frame ()
 		if (t0 && t4)
 		{
 			// self = pl;
-			G->self = pl;
+			G->self = Ent (pl);
 			// VR_Guard_Hand(pl, cVR_MainHand);
 			qc::VR_Guard_Hand(pl, G->TRUE_);
 			// VR_Guard_Hand(pl, cVR_OffHand);
@@ -702,7 +702,7 @@ void VR_Guard_Frame ()
 	}
 	// }
 	// self = oldSelf;
-	G->self = oldSelf;
+	G->self = Ent (oldSelf);
 	// };
 }
 } // namespace qc

@@ -130,7 +130,7 @@ void cu_ExitIntermission ()
 			// WriteByte (cu_MSG_ALL, cu_SVC_FINALE);
 			qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
 			// WriteString (cu_MSG_ALL, cu_inter_text);
-			qc::WriteString(G->VR_ATT_DAGGER_, G->cu_inter_text);
+			qc::WriteString(G->VR_ATT_DAGGER_, G->cu_inter_text.id ());
 			// return;
 			return;
 		}
@@ -321,7 +321,7 @@ int cu_LoopIntermissions ()
 	// if (!cu_spot) return world;
 	if (!cu_spot)
 	{
-		return G->world;
+		return G->world.ofs ();
 	}
 	// if (cu_spot.enemy) return cu_spot;
 	if (E(cu_spot)->enemy)
@@ -336,19 +336,19 @@ int cu_LoopIntermissions ()
 		frame.loop (1);
 		if (!cu_spot) break;
 		// cu_spot.cu_oldenemy = cu_last;
-		Ent (cu_spot).set (&qfields::cu_oldenemy, cu_last);
+		Ent (cu_spot).set (&qfields::cu_oldenemy, Ent (cu_last));
 		// cu_last = cu_spot;
 		cu_last = cu_spot;
 		// cu_spot = find (cu_last, classname, "info_intermission");
 		cu_spot = QBUILTINI(qb::find, cu_last, fld::classname, QSTR(56502, "info_intermission"));
 		// cu_last.enemy = cu_spot;
-		Ent (cu_last).set (&qfields::enemy, cu_spot);
+		Ent (cu_last).set (&qfields::enemy, Ent (cu_spot));
 	}
 	// }
 	// cu_last.enemy = cu_first;
-	Ent (cu_last).set (&qfields::enemy, cu_first);
+	Ent (cu_last).set (&qfields::enemy, Ent (cu_first));
 	// cu_first.cu_oldenemy = cu_last;
-	Ent (cu_first).set (&qfields::cu_oldenemy, cu_last);
+	Ent (cu_first).set (&qfields::cu_oldenemy, Ent (cu_last));
 	// return cu_first;
 	return cu_first;
 }
@@ -381,7 +381,7 @@ s804609:
 			// cu_cyc += 1;
 			cu_cyc = cu_cyc + 1.0f;
 			// cu_spot2 = cu_spot2.enemy;
-			cu_spot2 = E(cu_spot2)->enemy;
+			cu_spot2 = E(cu_spot2)->enemy.ofs ();
 			// if (cu_spot2 == cu_spot) break;
 			if (!(cu_spot2 == cu_spot)) goto s804609;
 		}
@@ -395,7 +395,7 @@ s804609:
 			frame.loop (2);
 			if (!(cu_cyc != 0.0f)) break;
 			// cu_spot2 = cu_spot2.enemy;
-			cu_spot2 = E(cu_spot2)->enemy;
+			cu_spot2 = E(cu_spot2)->enemy.ofs ();
 			// cu_cyc -= 1;
 			cu_cyc = cu_cyc - 1.0f;
 		}
@@ -426,7 +426,7 @@ s804609:
 	// objerror ("FindIntermission: no spot");
 	QBUILTIN(qb::objerror, QSTR(56505, "FindIntermission: no spot"));
 	// return world;
-	return G->world;
+	return G->world.ofs ();
 }
 
 // copper/cu_t_level.qc:256
@@ -437,7 +437,7 @@ int cu_FindNextIntermission (int cu_start)
 	// if (!cu_start) return world;
 	if (!cu_start)
 	{
-		return G->world;
+		return G->world.ofs ();
 	}
 	// if (cu_start.classname != "info_intermission") return cu_start;
 	if (QI(QCPP_SNE(E(cu_start)->classname, QSTR(56502, "info_intermission"))))
@@ -445,7 +445,7 @@ int cu_FindNextIntermission (int cu_start)
 		return cu_start;
 	}
 	// return cu_start.enemy;
-	return E(cu_start)->enemy;
+	return E(cu_start)->enemy.ofs ();
 }
 
 // copper/cu_t_level.qc:264
@@ -456,7 +456,7 @@ int cu_FindPreviousIntermission (int cu_start)
 	// if (!cu_start) return world;
 	if (!cu_start)
 	{
-		return G->world;
+		return G->world.ofs ();
 	}
 	// if (cu_start.classname != "info_intermission") return cu_start;
 	if (QI(QCPP_SNE(E(cu_start)->classname, QSTR(56502, "info_intermission"))))
@@ -464,7 +464,7 @@ int cu_FindPreviousIntermission (int cu_start)
 		return cu_start;
 	}
 	// return cu_start.cu_oldenemy;
-	return E(cu_start)->cu_oldenemy;
+	return E(cu_start)->cu_oldenemy.ofs ();
 }
 
 // copper/cu_t_level.qc:274
@@ -500,7 +500,7 @@ void cu_move_player_to_intermission (int cu_client, int cu_spot)
 	// cu_client.movetype = cu_MOVETYPE_NONE;
 	Ent (cu_client).set (&qfields::movetype, 0.0f);
 	// cu_client.goalentity = cu_spot;
-	Ent (cu_client).set (&qfields::goalentity, cu_spot);
+	Ent (cu_client).set (&qfields::goalentity, Ent (cu_spot));
 	// setorigin (cu_client, cu_spot.origin);
 	QBUILTIN(qb::setorigin, cu_client, E(cu_spot)->origin);
 	// cu_client.model = cu_string_null;
@@ -520,9 +520,9 @@ void cu_move_player_to_next_intermission ()
 	const Ent self = game::self ();
 	int cu_spot;
 	// cu_spot = cu_FindNextIntermission(self.goalentity);
-	cu_spot = qc::cu_FindNextIntermission(QI(QF(self->goalentity)));
+	cu_spot = qc::cu_FindNextIntermission(QI(self->goalentity.bits ()));
 	// cu_move_player_to_intermission(self,cu_spot);
-	qc::cu_move_player_to_intermission(G->self, cu_spot);
+	qc::cu_move_player_to_intermission(G->self.ofs (), cu_spot);
 	// }
 }
 
@@ -534,9 +534,9 @@ void cu_move_player_to_previous_intermission ()
 	const Ent self = game::self ();
 	int cu_spot;
 	// cu_spot = cu_FindPreviousIntermission(self.goalentity);
-	cu_spot = qc::cu_FindPreviousIntermission(QI(QF(self->goalentity)));
+	cu_spot = qc::cu_FindPreviousIntermission(QI(self->goalentity.bits ()));
 	// cu_move_player_to_intermission(self,cu_spot);
-	qc::cu_move_player_to_intermission(G->self, cu_spot);
+	qc::cu_move_player_to_intermission(G->self.ofs (), cu_spot);
 	// }
 }
 
@@ -549,7 +549,7 @@ void cu_move_players_to_intermission ()
 	// cu_spot = cu_FindIntermission();
 	cu_spot = qc::cu_FindIntermission();
 	// other = find (world, classname, "player");
-	G->other = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	G->other = Ent (QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player")));
 	// while (other != world)
 	for (;;)
 	{
@@ -560,11 +560,11 @@ void cu_move_players_to_intermission ()
 		// other.nextthink = time;
 		Ent (G->other).set (&qfields::nextthink, G->time);
 		// cu_move_player_to_intermission(other,cu_spot);
-		qc::cu_move_player_to_intermission(G->other, cu_spot);
+		qc::cu_move_player_to_intermission(G->other.ofs (), cu_spot);
 		// other.cu_lifetime_finished = time + 6;
 		Ent (G->other).set (&qfields::cu_lifetime_finished, G->time + 6.0f);
 		// other = find (other, classname, "player");
-		G->other = QBUILTINI(qb::find, G->other, fld::classname, QSTR(53483, "player"));
+		G->other = Ent (QBUILTINI(qb::find, G->other, fld::classname, QSTR(53483, "player")));
 	}
 	// }
 	// }
@@ -645,7 +645,7 @@ float cu_changelevel_check_coop ()
 		frame.loop (4);
 		if (!((float)((int)E(cu_pl)->flags & (int)G->FL_CLIENT_) != 0.0f)) break;
 		// if (cu_pl == cu_activator || cu_pl.deadflag)
-		if ((cu_pl == G->cu_activator) || E(cu_pl)->deadflag)
+		if ((cu_pl == G->cu_activator.ofs ()) || E(cu_pl)->deadflag)
 		{
 			// cu_exited++;
 			cu_exited = cu_exited + 1.0f;
@@ -664,7 +664,7 @@ float cu_changelevel_check_coop ()
 	Ent (G->cu_activator).set (&qfields::deadflag, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// cu_move_player_to_intermission(cu_activator, cu_FindIntermission());
 	I(OFS_RETURN) = qc::cu_FindIntermission();
-	qc::cu_move_player_to_intermission(G->cu_activator, QI(F(OFS_RETURN)));
+	qc::cu_move_player_to_intermission(G->cu_activator.ofs (), QI(F(OFS_RETURN)));
 	// return cu_FALSE;
 	return 0.0f;
 }
@@ -680,7 +680,7 @@ void cu_changelevel_do ()
 	if (G->coop || G->deathmatch)
 	{
 		// bprint (other.netname);
-		QBUILTIN(qb::bprint, QF(E(G->other)->netname));
+		QBUILTIN(qb::bprint, E(G->other)->netname.bits ());
 		// bprint (" exited the level\n");
 		QBUILTIN(qb::bprint, QSTR(56531, " exited the level\n"));
 	}
@@ -746,7 +746,7 @@ void cu_changelevel_touch ()
 		if (t0 || t1)
 		{
 			// cu_T_Damage (other, self, self, 50000);
-			qc::cu_T_Damage(G->other, G->self, G->self, 50000.0f, 0.0f);
+			qc::cu_T_Damage(G->other.ofs (), G->self.ofs (), G->self.ofs (), 50000.0f, 0.0f);
 			// return;
 			return;
 		}

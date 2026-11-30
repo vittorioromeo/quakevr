@@ -99,7 +99,7 @@ void elvtr_button_return ()
 	// self.state = STATE_DOWN;
 	self.set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// SUB_CalcMove (self.pos1, self.speed, elvtr_button_done);
-	qc::SUB_CalcMove(self->pos1, self->speed, G->elvtr_button_done);
+	qc::SUB_CalcMove(self->pos1, self->speed, G->elvtr_button_done.num ());
 	// self.frame = 0;            // use normal textures
 	self.set (&qfields::frame, 0.0f);
 	// if(self.health)
@@ -131,11 +131,11 @@ void elvtr_button_fire ()
 		return;
 	}
 	// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(self->noise)), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), 1.0f, G->TRUE_);
 	// self.state = STATE_UP;
 	self.set (&qfields::state, G->VR_ATT_DAGGER_);
 	// SUB_CalcMove (self.pos2, self.speed, elvtr_button_wait);
-	qc::SUB_CalcMove(self->pos2, self->speed, G->elvtr_button_wait);
+	qc::SUB_CalcMove(self->pos2, self->speed, G->elvtr_button_wait.num ());
 	// };
 }
 
@@ -228,7 +228,7 @@ void func_elvtr_button ()
 		// precache_sound("buttons/airbut1.wav");
 		QBUILTIN(qb::precache_sound, QSTR(56434, "buttons/airbut1.wav"));
 		// self.noise = "buttons/airbut1.wav";
-		self.set (&qfields::noise, QSTR(56434, "buttons/airbut1.wav"));
+		self.set (&qfields::noise, game::Str (QSTR(56434, "buttons/airbut1.wav")));
 	}
 	// if(self.sounds == 1)
 	if (self->sounds == 1.0f)
@@ -236,7 +236,7 @@ void func_elvtr_button ()
 		// precache_sound("buttons/switch21.wav");
 		QBUILTIN(qb::precache_sound, QSTR(56435, "buttons/switch21.wav"));
 		// self.noise = "buttons/switch21.wav";
-		self.set (&qfields::noise, QSTR(56435, "buttons/switch21.wav"));
+		self.set (&qfields::noise, game::Str (QSTR(56435, "buttons/switch21.wav")));
 	}
 	// if(self.sounds == 2)
 	if (self->sounds == 2.0f)
@@ -244,7 +244,7 @@ void func_elvtr_button ()
 		// precache_sound("buttons/switch02.wav");
 		QBUILTIN(qb::precache_sound, QSTR(56436, "buttons/switch02.wav"));
 		// self.noise = "buttons/switch02.wav";
-		self.set (&qfields::noise, QSTR(56436, "buttons/switch02.wav"));
+		self.set (&qfields::noise, game::Str (QSTR(56436, "buttons/switch02.wav")));
 	}
 	// if(self.sounds == 3)
 	if (self->sounds == 3.0f)
@@ -252,7 +252,7 @@ void func_elvtr_button ()
 		// precache_sound("buttons/switch04.wav");
 		QBUILTIN(qb::precache_sound, QSTR(56437, "buttons/switch04.wav"));
 		// self.noise = "buttons/switch04.wav";
-		self.set (&qfields::noise, QSTR(56437, "buttons/switch04.wav"));
+		self.set (&qfields::noise, game::Str (QSTR(56437, "buttons/switch04.wav")));
 	}
 	// SetMovedir ();
 	qc::SetMovedir();
@@ -261,7 +261,7 @@ void func_elvtr_button ()
 	// self.solid = SOLID_BSP;
 	self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, self.model);
-	QBUILTIN(qb::setmodel, G->self, QF(self->model));
+	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
 	// self.blocked = elvtr_button_blocked;
 	self.set (&qfields::blocked, G->elvtr_button_blocked);
 	// self.use = elvtr_button_use;

@@ -501,7 +501,7 @@ void VR_RN_PlayerFrame ()
 	// self.vr_rn_rot = 0;
 	self.set (&qfields::vr_rn_rot, 0.0f);
 	// VR_ItemUtil_EntDelItem(self, IID_SUPERHEALTH);
-	qc::VR_ItemUtil_EntDelItem(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	qc::VR_ItemUtil_EntDelItem(G->self.ofs (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// };
 }
 

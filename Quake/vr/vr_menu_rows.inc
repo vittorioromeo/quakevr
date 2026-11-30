@@ -797,6 +797,16 @@ QVR_CYCLE(vr_knockdown_debug, "Print Rolls",
     "jitter; the switch from its ragdoll to its animation). And Each Frame's: a line a frame as well. Knock "
     "one down with vr_knockdown_test 0 and get it up with vr_knockdown_test 1.",
     {0.f, "Off"}, {1.f, "On"}, {2.f, "And Get-Ups' Motion"}, {3.f, "And Each Frame's"})
+QVR_TOGGLE(vr_crucified_tear, "Crucified Zombies Come Off",
+    "id's crucified zombies (the start map's by the Hard hall, e2m6's, e4m3's) take damage: shoot one enough, or "
+    "throw something at it hard, and it tears off its wall, falls and gets up to come for you. A hit of a zombie's "
+    "whole health gibs it on the wall. Off: they ignore everything, as in id's Quake. Next map.")
+QVR_SLIDER(vr_crucified_tear_damage, "Damage to Tear Off", 1.f, 59.f, 1.f, "%.0f", noExt,
+    "The damage that tears a crucified zombie off its wall, its hits summed: a shotgun blast is 24, a nail 9, an axe "
+    "blow 20.")
+QVR_SLIDER(vr_crucified_tear_impulse, "Prop Momentum to Tear Off", 0.f, 200.f, 5.f, "%.0f kg m/s", ext(0.f, 1000.f),
+    "How hard a thing must hit a crucified zombie to tear it off its wall: its mass times its speed (a 20 kg crate "
+    "at 1.5 m/s is 30, a 3 kg gun at 10 m/s 30). 0: props never do.")
 
 // vr_menu_gameplay.inc: pageChainsawEngine
 QVR_TOGGLE(vr_chainsaw_model_handle, "Model Handle in the Hand",

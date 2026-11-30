@@ -67,6 +67,7 @@ enum class Part
     FlatGrab,    // vr_flatfgrab.cpp: what the hands carry (E's grab)
     FlatGrenade, // vr_flatgrenade.cpp: the grenade's throw
     FlatSwap,    // vr_flatswap.cpp: the hands' swap
+    FlatKick,    // vr_flatkick.cpp: the front kick
     // Phase 4b: the hands (flat play's and the headset's).
     Hands,        // vr_hands.cpp: the rig (hands::current()'s state), the play space's turn, the body's walk and lean
     Held,         // vr_held.cpp: what each hand holds, the eases, the hold in both hands, the meets, the skewered gibs

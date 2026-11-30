@@ -144,7 +144,7 @@ void VR_Shock_Crackle (int t)
 	qc::sound(t, G->cVR_OffHand, QSTR(55499, "misc/power.wav"), F(OFS_RETURN), G->TRUE_);
 	// dprint("shock: "); dprint(t.classname); dprint(" crackles, volume "); dprint(ftos(min(1, vol))); dprint("\n");
 	QBUILTIN(qb::dprint, QSTR(58686, "shock: "));
-	QBUILTIN(qb::dprint, QF(E(t)->classname));
+	QBUILTIN(qb::dprint, E(t)->classname.bits ());
 	QBUILTIN(qb::dprint, QSTR(58687, " crackles, volume "));
 	QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, qbi::min_(1.0f, vol)));
 	QBUILTIN(qb::dprint, QSTR(53510, "\n"));

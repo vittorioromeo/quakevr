@@ -372,7 +372,7 @@ void ad_SnowmMelee ()
 		return;
 	}
 	// sound(self, ad_CHAN_WEAPON, "xmas/snowman/claw.wav", ad_TRUE, ad_TRUE);
-	qc::sound(G->self, G->TRUE_, QSTR(69738, "xmas/snowman/claw.wav"), G->TRUE_, G->TRUE_);
+	qc::sound(G->self.ofs (), G->TRUE_, QSTR(69738, "xmas/snowman/claw.wav"), G->TRUE_, G->TRUE_);
 	// ad_ldmg = (random() + random() + random()) * 5;
 	t0 = QI(qbi::random());
 	t0 = QI(QF(t0) + qbi::random());
@@ -384,9 +384,9 @@ void ad_SnowmMelee ()
 		ad_ldmg = 1.0f;
 	}
 	// ad_T_Damage (self.enemy, self, self, ad_ldmg, ad_DAMARMOR);
-	qc::ad_T_Damage(QI(QF(E(G->self)->enemy)), G->self, G->self, ad_ldmg, G->TRUE_);
+	qc::ad_T_Damage(QI(E(G->self)->enemy.bits ()), G->self.ofs (), G->self.ofs (), ad_ldmg, G->TRUE_);
 	// ad_spawn_touchblood (self, self.enemy, ad_ldmg*3);
-	qc::ad_spawn_touchblood(G->self, QI(QF(E(G->self)->enemy)), ad_ldmg * 3.0f);
+	qc::ad_spawn_touchblood(G->self.ofs (), QI(E(G->self)->enemy.bits ()), ad_ldmg * 3.0f);
 	// };
 }
 
@@ -477,7 +477,7 @@ void ad_SnowmFireNails ()
 	// self.ad_attack_speed = ad_SPEED_NAILSNOWMPROJ + (ad_skill * ad_SPEED_NAILSNOWMSKILL);
 	self.set (&qfields::ad_attack_speed, G->VR_SHOVE_FRICTION_ + (G->ad_skill * G->MIN_CHARMER_DISTANCE_));
 	// sound(self, ad_CHAN_WEAPON, "xmas/snowman/nail_fire.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTR(69739, "xmas/snowman/nail_fire.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->TRUE_, QSTR(69739, "xmas/snowman/nail_fire.wav"), 1.0f, G->TRUE_);
 	// makevectors (self.angles);
 	QBUILTIN(qb::makevectors, self->angles);
 	// ad_org = self.origin + ad_attack_vector(self.ad_attack_offset);
@@ -606,12 +606,12 @@ void ad_snowm_pain (int, int ad_attacker, float ad_damage)
 		t0 = qbi::random() < 0.5f;
 		if (QI(t0))
 		{
-			qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(self->ad_pain_sound)), 1.0f, G->TRUE_);
+			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->ad_pain_sound.bits ()), 1.0f, G->TRUE_);
 			// else sound (self, ad_CHAN_VOICE, self.ad_pain_sound2, 1, ad_ATTN_NORM);
 		}
 		else
 		{
-			qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(self->ad_pain_sound2)), 1.0f, G->TRUE_);
+			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->ad_pain_sound2.bits ()), 1.0f, G->TRUE_);
 			// if (self.ad_pain_check == 1) ad_snowm_pain1 ();
 		}
 		if (self->ad_pain_check == 1.0f)
@@ -641,7 +641,7 @@ void ad_snowm_explode ()
 	const FnFrame frame (fnum::ad_snowm_explode, 2);
 	int t0;
 	// ad_entity_hide (self);
-	qc::ad_entity_hide(G->self);
+	qc::ad_entity_hide(G->self.ofs ());
 	// self.max_health = ad_MON_GIBFOUNTAIN;
 	game::self ().set (&qfields::max_health, G->CONTENT_WATER_);
 	// self.health = -100;
@@ -660,10 +660,10 @@ void ad_snowm_explode ()
 	if (E(G->self)->ad_death_dmg > 0.0f)
 	{
 		// ad_T_RadiusDamage (self, self, self.ad_death_dmg, world, ad_DAMAGEALL);
-		qc::ad_T_RadiusDamage(G->self, G->self, E(G->self)->ad_death_dmg, G->world, G->FL_CLIENT_);
+		qc::ad_T_RadiusDamage(G->self.ofs (), G->self.ofs (), E(G->self)->ad_death_dmg, G->world.ofs (), G->FL_CLIENT_);
 	}
 	// ad_SpawnExplosion(ad_EXPLODE_BIG, self.origin, self.ad_death_sound);
-	qc::ad_SpawnExplosion(G->QVR_HS_LEFT_SHOULDER_HOLSTER_, E(G->self)->origin, QI(QF(E(G->self)->ad_death_sound)));
+	qc::ad_SpawnExplosion(G->QVR_HS_LEFT_SHOULDER_HOLSTER_, E(G->self)->origin, QI(E(G->self)->ad_death_sound.bits ()));
 	// ad_SpawnProjectileSmoke(self.origin, 200, 250, 100);
 	qc::ad_SpawnProjectileSmoke(E(G->self)->origin, 200.0f, 250.0f, 100.0f);
 	// ad_SpawnProjectileSmoke(self.origin, 200, 250, 100);
@@ -693,12 +693,12 @@ void ad_snowm_die ()
 	if (t0)
 	{
 		// sound (self, ad_CHAN_BODY, self.ad_death_sound, 1, ad_ATTN_NORM);
-		qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QI(QF(E(G->self)->ad_death_sound)), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QI(E(G->self)->ad_death_sound.bits ()), 1.0f, G->TRUE_);
 		// else sound (self, ad_CHAN_BODY, self.ad_death_sound2, 1, ad_ATTN_NORM);
 	}
 	else
 	{
-		qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QI(QF(E(G->self)->ad_death_sound2)), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QI(E(G->self)->ad_death_sound2.bits ()), 1.0f, G->TRUE_);
 		// ad_snowm_explode();
 	}
 	qc::ad_snowm_explode();
@@ -718,43 +718,43 @@ void ad_monster_xmas_snowman ()
 		return;
 	}
 	// self.mdl = "progs/xmas/mon_snowman.mdl";  // Top Hat Snow
-	self.set (&qfields::mdl, QSTR(69740, "progs/xmas/mon_snowman.mdl"));
+	self.set (&qfields::mdl, game::Str (QSTR(69740, "progs/xmas/mon_snowman.mdl")));
 	// self.ad_headmdl = "progs/xmas/h_snowman.mdl";  // Top Hat
-	self.set (&qfields::ad_headmdl, QSTR(69741, "progs/xmas/h_snowman.mdl"));
+	self.set (&qfields::ad_headmdl, game::Str (QSTR(69741, "progs/xmas/h_snowman.mdl")));
 	// self.ad_gib1mdl = "progs/xmas/gib_snowclaw.mdl"; // Claw
-	self.set (&qfields::ad_gib1mdl, QSTR(69742, "progs/xmas/gib_snowclaw.mdl"));
+	self.set (&qfields::ad_gib1mdl, game::Str (QSTR(69742, "progs/xmas/gib_snowclaw.mdl")));
 	// self.ad_gib2mdl = "progs/xmas/gib_snowgun.mdl"; // Nail Gun
-	self.set (&qfields::ad_gib2mdl, QSTR(69743, "progs/xmas/gib_snowgun.mdl"));
+	self.set (&qfields::ad_gib2mdl, game::Str (QSTR(69743, "progs/xmas/gib_snowgun.mdl")));
 	// self.ad_gib3mdl = "progs/xmas/gib_snowball.mdl"; // Snowballs
-	self.set (&qfields::ad_gib3mdl, QSTR(69744, "progs/xmas/gib_snowball.mdl"));
+	self.set (&qfields::ad_gib3mdl, game::Str (QSTR(69744, "progs/xmas/gib_snowball.mdl")));
 	// self.ad_gib1sound = ad_GIB_IMPACT_WOOD;
 	self.set (&qfields::ad_gib1sound, G->VR_MELEE_JUMP_);
 	// self.ad_gib2sound = ad_GIB_IMPACT_METALA;
 	self.set (&qfields::ad_gib2sound, G->IID_ANTIGRAV_);
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, QF(self->mdl));
+	QBUILTIN(qb::precache_model, self->mdl.bits ());
 	// precache_model (self.ad_headmdl);    // Top Hat
-	QBUILTIN(qb::precache_model, QF(self->ad_headmdl));
+	QBUILTIN(qb::precache_model, self->ad_headmdl.bits ());
 	// precache_model (self.ad_gib1mdl);    // Claw
-	QBUILTIN(qb::precache_model, QF(self->ad_gib1mdl));
+	QBUILTIN(qb::precache_model, self->ad_gib1mdl.bits ());
 	// precache_model (self.ad_gib2mdl);    // Gun
-	QBUILTIN(qb::precache_model, QF(self->ad_gib2mdl));
+	QBUILTIN(qb::precache_model, self->ad_gib2mdl.bits ());
 	// precache_model (self.ad_gib3mdl);    // Snow-BALLS!
-	QBUILTIN(qb::precache_model, QF(self->ad_gib3mdl));
+	QBUILTIN(qb::precache_model, self->ad_gib3mdl.bits ());
 	// precache_model (ad_MODEL_PROJ_NGRED);   // Red Nails (easier to see)
 	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_NGRED);
 	// self.ad_idle_sound = "xmas/snowman/idle.wav"; // Rustling sound
-	self.set (&qfields::ad_idle_sound, QSTR(69745, "xmas/snowman/idle.wav"));
+	self.set (&qfields::ad_idle_sound, game::Str (QSTR(69745, "xmas/snowman/idle.wav")));
 	// precache_sound (self.ad_idle_sound);
-	QBUILTIN(qb::precache_sound, QF(self->ad_idle_sound));
+	QBUILTIN(qb::precache_sound, self->ad_idle_sound.bits ());
 	// self.ad_sight_sound = "xmas/snowman/sight1.wav"; // Deep voice
-	self.set (&qfields::ad_sight_sound, QSTR(69746, "xmas/snowman/sight1.wav"));
+	self.set (&qfields::ad_sight_sound, game::Str (QSTR(69746, "xmas/snowman/sight1.wav")));
 	// self.ad_sight_sound2 = "xmas/snowman/sight2.wav"; // Growling
-	self.set (&qfields::ad_sight_sound2, QSTR(69747, "xmas/snowman/sight2.wav"));
+	self.set (&qfields::ad_sight_sound2, game::Str (QSTR(69747, "xmas/snowman/sight2.wav")));
 	// precache_sound (self.ad_sight_sound);
-	QBUILTIN(qb::precache_sound, QF(self->ad_sight_sound));
+	QBUILTIN(qb::precache_sound, self->ad_sight_sound.bits ());
 	// precache_sound (self.ad_sight_sound2);
-	QBUILTIN(qb::precache_sound, QF(self->ad_sight_sound2));
+	QBUILTIN(qb::precache_sound, self->ad_sight_sound2.bits ());
 	// self.ad_sight_count = 2;
 	self.set (&qfields::ad_sight_count, 2.0f);
 	// precache_sound ("xmas/snowman/claw.wav");
@@ -762,21 +762,21 @@ void ad_monster_xmas_snowman ()
 	// precache_sound ("xmas/snowman/nail_fire.wav");
 	QBUILTIN(qb::precache_sound, QSTR(69739, "xmas/snowman/nail_fire.wav"));
 	// self.ad_pain_sound = "xmas/snowman/pain1.wav";
-	self.set (&qfields::ad_pain_sound, QSTR(69748, "xmas/snowman/pain1.wav"));
+	self.set (&qfields::ad_pain_sound, game::Str (QSTR(69748, "xmas/snowman/pain1.wav")));
 	// self.ad_pain_sound2 = "xmas/snowman/pain2.wav";
-	self.set (&qfields::ad_pain_sound2, QSTR(69749, "xmas/snowman/pain2.wav"));
+	self.set (&qfields::ad_pain_sound2, game::Str (QSTR(69749, "xmas/snowman/pain2.wav")));
 	// self.ad_death_sound = "xmas/snowman/death1.wav";
-	self.set (&qfields::ad_death_sound, QSTR(69750, "xmas/snowman/death1.wav"));
+	self.set (&qfields::ad_death_sound, game::Str (QSTR(69750, "xmas/snowman/death1.wav")));
 	// self.ad_death_sound2 = "xmas/snowman/death2.wav";
-	self.set (&qfields::ad_death_sound2, QSTR(69751, "xmas/snowman/death2.wav"));
+	self.set (&qfields::ad_death_sound2, game::Str (QSTR(69751, "xmas/snowman/death2.wav")));
 	// precache_sound (self.ad_pain_sound);
-	QBUILTIN(qb::precache_sound, QF(self->ad_pain_sound));
+	QBUILTIN(qb::precache_sound, self->ad_pain_sound.bits ());
 	// precache_sound (self.ad_pain_sound2);
-	QBUILTIN(qb::precache_sound, QF(self->ad_pain_sound2));
+	QBUILTIN(qb::precache_sound, self->ad_pain_sound2.bits ());
 	// precache_sound (self.ad_death_sound);
-	QBUILTIN(qb::precache_sound, QF(self->ad_death_sound));
+	QBUILTIN(qb::precache_sound, self->ad_death_sound.bits ());
 	// precache_sound (self.ad_death_sound2);
-	QBUILTIN(qb::precache_sound, QF(self->ad_death_sound2));
+	QBUILTIN(qb::precache_sound, self->ad_death_sound2.bits ());
 	// self.solid = ad_SOLID_NOT;    // No interaction with world
 	self.set (&qfields::solid, 0.0f);
 	// self.movetype = ad_MOVETYPE_NONE;  // Static item, no movement
@@ -817,7 +817,7 @@ void ad_monster_xmas_snowman ()
 	// self.ad_bleedcolour = ad_MON_BCOLOR_SILVER;// Red is odd for snow
 	self.set (&qfields::ad_bleedcolour, G->IID_LAVA_NAILS_);
 	// self.ad_deathstring = " was smashed on a Snowman\n";
-	self.set (&qfields::ad_deathstring, QSTR(69752, " was smashed on a Snowman\n"));
+	self.set (&qfields::ad_deathstring, game::Str (QSTR(69752, " was smashed on a Snowman\n")));
 	// if (self.ad_attack_count < 1) self.ad_attack_count = 5;
 	if (self->ad_attack_count < 1.0f)
 	{

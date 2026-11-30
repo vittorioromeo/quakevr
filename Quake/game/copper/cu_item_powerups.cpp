@@ -124,9 +124,9 @@ void cu_powerup_touch ()
 		return;
 	}
 	// sound (other, cu_CHAN_POWERUP, self.noise, 1, cu_ATTN_NORM);
-	qc::sound(G->other, G->AID_LAVA_NAILS_, QI(QF(self->noise)), 1.0f, G->TRUE_);
+	qc::sound(G->other.ofs (), G->AID_LAVA_NAILS_, QI(self->noise.bits ()), 1.0f, G->TRUE_);
 	// stuffcmd (other, "bf\n");
-	qc::stuffcmd(G->other, QSTR(53897, "bf\n"));
+	qc::stuffcmd(G->other.ofs (), QSTR(53897, "bf\n"));
 	// other.items = other.items | self.items;
 	t0 = (float)((int)E(G->other)->items | (int)self->items);
 	Ent (G->other).set (&qfields::items, t0);
@@ -134,25 +134,25 @@ void cu_powerup_touch ()
 	if (QCPP_SEQ(self->classname, QSTR(53999, "item_artifact_envirosuit")))
 	{
 		// cu_powerup_envirosuit(other, 30);
-		qc::cu_powerup_envirosuit(G->other, 30.0f);
+		qc::cu_powerup_envirosuit(G->other.ofs (), 30.0f);
 	}
 	// if (self.classname == "item_artifact_invulnerability")
 	if (QCPP_SEQ(self->classname, QSTR(53997, "item_artifact_invulnerability")))
 	{
 		// cu_powerup_invulnerability(other, 30);
-		qc::cu_powerup_invulnerability(G->other, 30.0f);
+		qc::cu_powerup_invulnerability(G->other.ofs (), 30.0f);
 	}
 	// if (self.classname == "item_artifact_invisibility")
 	if (QCPP_SEQ(self->classname, QSTR(53998, "item_artifact_invisibility")))
 	{
 		// cu_powerup_invisibility(other, 30);
-		qc::cu_powerup_invisibility(G->other, 30.0f);
+		qc::cu_powerup_invisibility(G->other.ofs (), 30.0f);
 	}
 	// if (self.classname == "item_artifact_super_damage")
 	if (QCPP_SEQ(self->classname, QSTR(54001, "item_artifact_super_damage")))
 	{
 		// cu_powerup_super_damage(other, 30);
-		qc::cu_powerup_super_damage(G->other, 30.0f);
+		qc::cu_powerup_super_damage(G->other.ofs (), 30.0f);
 	}
 	// cu_ItemTouched();
 	qc::cu_ItemTouched();
@@ -206,11 +206,11 @@ void cu_item_artifact_invulnerability ()
 	// cu_precache_invulnerability();
 	qc::cu_precache_invulnerability();
 	// self.noise = "items/protect.wav";
-	self.set (&qfields::noise, QSTR(54003, "items/protect.wav"));
+	self.set (&qfields::noise, game::Str (QSTR(54003, "items/protect.wav")));
 	// setmodel (self, "progs/invul.mdl");
 	QBUILTIN(qb::setmodel, G->self, QSTR(75748, "progs/invul.mdl"));
 	// self.netname = "Pentagram of Protection";
-	self.set (&qfields::netname, QSTR(54005, "Pentagram of Protection"));
+	self.set (&qfields::netname, game::Str (QSTR(54005, "Pentagram of Protection")));
 	// self.items = cu_IT_INVULNERABILITY;
 	self.set (&qfields::items, G->QVR_VRBITS0_MAINHAND_SECONDARY_);
 	// setsize (self, '-16 -16 -24', '16 16 32');
@@ -270,11 +270,11 @@ void cu_item_artifact_envirosuit ()
 	// cu_precache_envirosuit();
 	qc::cu_precache_envirosuit();
 	// self.noise = "items/suit.wav";
-	self.set (&qfields::noise, QSTR(54007, "items/suit.wav"));
+	self.set (&qfields::noise, game::Str (QSTR(54007, "items/suit.wav")));
 	// setmodel (self, "progs/suit.mdl");
 	QBUILTIN(qb::setmodel, G->self, QSTR(54006, "progs/suit.mdl"));
 	// self.netname = "Biosuit";
-	self.set (&qfields::netname, QSTR(54009, "Biosuit"));
+	self.set (&qfields::netname, game::Str (QSTR(54009, "Biosuit")));
 	// self.items = cu_IT_SUIT;
 	self.set (&qfields::items, G->QVR_VRBITS0_OFFHAND_PRIMARY_);
 	// setsize (self, '-16 -16 -8', '16 16 48');
@@ -338,11 +338,11 @@ void cu_item_artifact_invisibility ()
 	// cu_precache_invisibility();
 	qc::cu_precache_invisibility();
 	// self.noise = "items/inv1.wav";
-	self.set (&qfields::noise, QSTR(54011, "items/inv1.wav"));
+	self.set (&qfields::noise, game::Str (QSTR(54011, "items/inv1.wav")));
 	// setmodel (self, "progs/invis.mdl");
 	QBUILTIN(qb::setmodel, G->self, QSTR(75749, "progs/invis.mdl"));
 	// self.netname = "Ring of Shadows";
-	self.set (&qfields::netname, QSTR(54014, "Ring of Shadows"));
+	self.set (&qfields::netname, game::Str (QSTR(54014, "Ring of Shadows")));
 	// self.items = cu_IT_INVISIBILITY;
 	self.set (&qfields::items, G->QVR_VRBITS0_OFFHAND_SECONDARY_);
 	// setsize (self, '-16 -16 -24', '16 16 32');
@@ -407,9 +407,9 @@ void cu_item_artifact_super_damage ()
 	// setmodel (self, "progs/quaddama.mdl");
 	QBUILTIN(qb::setmodel, G->self, QSTR(54015, "progs/quaddama.mdl"));
 	// self.netname = "Quad Damage";
-	self.set (&qfields::netname, QSTR(54018, "Quad Damage"));
+	self.set (&qfields::netname, game::Str (QSTR(54018, "Quad Damage")));
 	// self.noise = "items/damage.wav";
-	self.set (&qfields::noise, QSTR(54016, "items/damage.wav"));
+	self.set (&qfields::noise, game::Str (QSTR(54016, "items/damage.wav")));
 	// self.items = cu_IT_QUAD;
 	self.set (&qfields::items, G->QVR_VRBITS0_MAINHAND_PRIMARY_);
 	// setsize (self, '-16 -16 -24', '16 16 32');

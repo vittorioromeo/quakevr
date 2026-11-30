@@ -555,9 +555,9 @@ void VR_AGRG_Frame ()
 	int p, g_, s, ternary_77524, ternary_77525, ternary_77526;
 	glm::vec3 to, v, ternary_77517, v0, v1;
 	// entity p = vr_agt_player;
-	p = G->vr_agt_player;
+	p = G->vr_agt_player.ofs ();
 	// entity g = vr_agt_grunt;
-	g_ = G->vr_agt_grunt;
+	g_ = G->vr_agt_grunt.ofs ();
 	// float one = rint(cvar_hget(cvarh_scratch1));
 	one = qbi::rint(qbi::cvar_hget(G->cvarh_scratch1));
 	// float last = rint(cvar_hget(cvarh_scratch2)); // (scratch1 N, scratch2 M: weapons N..M)
@@ -630,9 +630,9 @@ void VR_AGRG_Frame ()
 		// p.fixangle = TRUE;
 		Ent (p).set (&qfields::fixangle, G->TRUE_);
 		// vr_agt_grunt = VR_AGT_Spawn(VR_AGRG_Wid(vr_agrg_w), 260);
-		G->vr_agt_grunt = qc::VR_AGT_Spawn(qc::VR_AGRG_Wid(G->vr_agrg_w), 260.0f);
+		G->vr_agt_grunt = Ent (qc::VR_AGT_Spawn(qc::VR_AGRG_Wid(G->vr_agrg_w), 260.0f));
 		// g = vr_agt_grunt;
-		g_ = G->vr_agt_grunt;
+		g_ = G->vr_agt_grunt.ofs ();
 		// VR_AGT_Hunt(g);
 		qc::VR_AGT_Hunt(g_);
 		// vr_agrg_t0 = time;
@@ -851,9 +851,9 @@ void VR_AGRG_Frame ()
 		ternary_77524 = QSTR(73855, ", killed, holding ");
 	}
 	t0 = QBUILTINF(qb::strcat, s, ternary_77524);
-	if (QF(g_) && QF(E(g_)->vr_ag_prop))
+	if (QF(g_) && E(g_)->vr_ag_prop.bits ())
 	{
-		ternary_77525 = E(E(g_)->vr_ag_prop)->netname;
+		ternary_77525 = E(E(g_)->vr_ag_prop)->netname.id ();
 	}
 	else
 	{
@@ -1016,9 +1016,9 @@ void VR_AGAIM_Frame ()
 	float i, b, d, ternary, ok, any, n, t0, t2, t3;
 	int p, g_, s, t1;
 	// entity p = vr_agt_player;
-	p = G->vr_agt_player;
+	p = G->vr_agt_player.ofs ();
 	// entity g = vr_agt_grunt;
-	g_ = G->vr_agt_grunt;
+	g_ = G->vr_agt_grunt.ofs ();
 	// if(vr_agt_step == 0)
 	if (G->vr_agt_step == 0.0f)
 	{
@@ -1052,9 +1052,9 @@ void VR_AGAIM_Frame ()
 		// p.velocity = '0 0 0';
 		Ent (p).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		// vr_agt_grunt = VR_AGT_Spawn(VR_AGAIM_Wid(vr_agaim_w), 620);
-		G->vr_agt_grunt = qc::VR_AGT_Spawn(qc::VR_AGAIM_Wid(G->vr_agaim_w), 620.0f);
+		G->vr_agt_grunt = Ent (qc::VR_AGT_Spawn(qc::VR_AGAIM_Wid(G->vr_agaim_w), 620.0f));
 		// VR_AGT_Hunt(vr_agt_grunt);
-		qc::VR_AGT_Hunt(G->vr_agt_grunt);
+		qc::VR_AGT_Hunt(G->vr_agt_grunt.ofs ());
 		// for(i = 0; i < 10; i++)
 		i = 0.0f;
 		for (;;)
@@ -1117,7 +1117,7 @@ void VR_AGAIM_Frame ()
 	{
 		t0 = E(g_)->health > 0.0f;
 	}
-	t0 = (QF(g_) && t0) && QF(E(g_)->vr_ag_prop);
+	t0 = (QF(g_) && t0) && E(g_)->vr_ag_prop.bits ();
 	t1 = QI(d > 90.0f);
 	t0 = t0 && QF(t1);
 	if (QI(t0))

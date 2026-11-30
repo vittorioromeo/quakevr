@@ -562,7 +562,7 @@ void ad_ClientPowerups ()
 		if (self->ad_invisible_sound < G->time)
 		{
 			// sound (self, ad_CHAN_AUTO, ad_SOUND_ARTINV3, 0.5, ad_ATTN_IDLE);
-			qc::sound(G->self, G->cVR_OffHand, G->ad_SOUND_ARTINV3, 0.5f, G->VR_ATT_DAGGER_);
+			qc::sound(G->self.ofs (), G->cVR_OffHand, G->ad_SOUND_ARTINV3, 0.5f, G->VR_ATT_DAGGER_);
 			// self.ad_invisible_sound = time + ((random() * 3) + 1);
 			t0 = qbi::random() * 3.0f;
 			self.set (&qfields::ad_invisible_sound, G->time + (t0 + 1.0f));
@@ -575,11 +575,11 @@ void ad_ClientPowerups ()
 			if (self->ad_invisible_time == 1.0f)
 			{
 				// sprint (self, "Ring of Shadows magic is fading\n");
-				qc::sprint(G->self, QSTR(56577, "Ring of Shadows magic is fading\n"));
+				qc::sprint(G->self.ofs (), QSTR(56577, "Ring of Shadows magic is fading\n"));
 				// stuffcmd (self, "bf\n");
-				qc::stuffcmd(G->self, QSTR(53897, "bf\n"));
+				qc::stuffcmd(G->self.ofs (), QSTR(53897, "bf\n"));
 				// sound (self, ad_CHAN_AUTO, ad_SOUND_ARTINV2, 1, ad_ATTN_NORM);
-				qc::sound(G->self, G->cVR_OffHand, G->ad_SOUND_ARTINV2, 1.0f, G->TRUE_);
+				qc::sound(G->self.ofs (), G->cVR_OffHand, G->ad_SOUND_ARTINV2, 1.0f, G->TRUE_);
 				// self.ad_invisible_time = time + 1;
 				t1 = QCPP_ADDRESS(G->self, fld::ad_invisible_time, 485404);
 				QCPP_STOREP(t1, QI(G->time + 1.0f));
@@ -591,13 +591,13 @@ void ad_ClientPowerups ()
 				t1 = QCPP_ADDRESS(G->self, fld::ad_invisible_time, 485410);
 				QCPP_STOREP(t1, QI(G->time + 1.0f));
 				// stuffcmd (self, "bf\n");
-				qc::stuffcmd(G->self, QSTR(53897, "bf\n"));
+				qc::stuffcmd(G->self.ofs (), QSTR(53897, "bf\n"));
 			}
 			// if (self.ad_invisible_finished < time) ad_ResetPowerInvRing(self,0);
 		}
 		if (self->ad_invisible_finished < G->time)
 		{
-			qc::ad_ResetPowerInvRing(G->self, 0.0f);
+			qc::ad_ResetPowerInvRing(G->self.ofs (), 0.0f);
 			// else {
 			// self.modelindex = ad_modelindex_eyes;
 		}
@@ -621,11 +621,11 @@ void ad_ClientPowerups ()
 			if (self->ad_rad_time == 1.0f)
 			{
 				// sprint (self, "Air supply in Biosuit expiring!\n");
-				qc::sprint(G->self, QSTR(67777, "Air supply in Biosuit expiring!\n"));
+				qc::sprint(G->self.ofs (), QSTR(67777, "Air supply in Biosuit expiring!\n"));
 				// stuffcmd (self, "bf\n");
-				qc::stuffcmd(G->self, QSTR(53897, "bf\n"));
+				qc::stuffcmd(G->self.ofs (), QSTR(53897, "bf\n"));
 				// sound (self, ad_CHAN_AUTO, ad_SOUND_ARTSUIT2, 1, ad_ATTN_NORM);
-				qc::sound(G->self, G->cVR_OffHand, G->ad_SOUND_ARTSUIT2, 1.0f, G->TRUE_);
+				qc::sound(G->self.ofs (), G->cVR_OffHand, G->ad_SOUND_ARTSUIT2, 1.0f, G->TRUE_);
 				// self.ad_rad_time = time + 1;
 				t1 = QCPP_ADDRESS(G->self, fld::ad_rad_time, 485452);
 				QCPP_STOREP(t1, QI(G->time + 1.0f));
@@ -637,13 +637,13 @@ void ad_ClientPowerups ()
 				t1 = QCPP_ADDRESS(G->self, fld::ad_rad_time, 485458);
 				QCPP_STOREP(t1, QI(G->time + 1.0f));
 				// stuffcmd (self, "bf\n");
-				qc::stuffcmd(G->self, QSTR(53897, "bf\n"));
+				qc::stuffcmd(G->self.ofs (), QSTR(53897, "bf\n"));
 			}
 			// if (self.ad_radsuit_finished < time) ad_ResetPowerEnvSuit(self,0);
 		}
 		if (self->ad_radsuit_finished < G->time)
 		{
-			qc::ad_ResetPowerEnvSuit(G->self, 0.0f);
+			qc::ad_ResetPowerEnvSuit(G->self.ofs (), 0.0f);
 		}
 		// if (self.ad_invincible_finished > 0) {
 	}
@@ -657,11 +657,11 @@ void ad_ClientPowerups ()
 			if (self->ad_invincible_time == 1.0f)
 			{
 				// sprint (self, "Protection is almost burned out!\n");
-				qc::sprint(G->self, QSTR(67778, "Protection is almost burned out!\n"));
+				qc::sprint(G->self.ofs (), QSTR(67778, "Protection is almost burned out!\n"));
 				// stuffcmd (self, "bf\n");
-				qc::stuffcmd(G->self, QSTR(53897, "bf\n"));
+				qc::stuffcmd(G->self.ofs (), QSTR(53897, "bf\n"));
 				// sound (self, ad_CHAN_AUTO, ad_SOUND_ARTPENT2, 1, ad_ATTN_NORM);
-				qc::sound(G->self, G->cVR_OffHand, G->ad_SOUND_ARTPENT2, 1.0f, G->TRUE_);
+				qc::sound(G->self.ofs (), G->cVR_OffHand, G->ad_SOUND_ARTPENT2, 1.0f, G->TRUE_);
 				// self.ad_invincible_time = time + 1;
 				t1 = QCPP_ADDRESS(G->self, fld::ad_invincible_time, 485492);
 				QCPP_STOREP(t1, QI(G->time + 1.0f));
@@ -673,13 +673,13 @@ void ad_ClientPowerups ()
 				t1 = QCPP_ADDRESS(G->self, fld::ad_invincible_time, 485498);
 				QCPP_STOREP(t1, QI(G->time + 1.0f));
 				// stuffcmd (self, "bf\n");
-				qc::stuffcmd(G->self, QSTR(53897, "bf\n"));
+				qc::stuffcmd(G->self.ofs (), QSTR(53897, "bf\n"));
 			}
 			// if (self.ad_invincible_finished < time) ad_ResetPowerPent(self,0);
 		}
 		if (self->ad_invincible_finished < G->time)
 		{
-			qc::ad_ResetPowerPent(G->self, 0.0f);
+			qc::ad_ResetPowerPent(G->self.ofs (), 0.0f);
 		}
 		// if (self.super_damage_finished > 0) {
 	}
@@ -693,11 +693,11 @@ void ad_ClientPowerups ()
 			if (self->super_time == 1.0f)
 			{
 				// sprint (self, "Quad Damage is wearing off!\n");
-				qc::sprint(G->self, QSTR(67779, "Quad Damage is wearing off!\n"));
+				qc::sprint(G->self.ofs (), QSTR(67779, "Quad Damage is wearing off!\n"));
 				// stuffcmd (self, "bf\n");
-				qc::stuffcmd(G->self, QSTR(53897, "bf\n"));
+				qc::stuffcmd(G->self.ofs (), QSTR(53897, "bf\n"));
 				// sound (self, ad_CHAN_AUTO, ad_SOUND_ARTQUAD2, 1, ad_ATTN_NORM);
-				qc::sound(G->self, G->cVR_OffHand, G->ad_SOUND_ARTQUAD2, 1.0f, G->TRUE_);
+				qc::sound(G->self.ofs (), G->cVR_OffHand, G->ad_SOUND_ARTQUAD2, 1.0f, G->TRUE_);
 				// self.super_time = time + 1;
 				t1 = QCPP_ADDRESS(G->self, fld::super_time, 485532);
 				QCPP_STOREP(t1, QI(G->time + 1.0f));
@@ -709,13 +709,13 @@ void ad_ClientPowerups ()
 				t1 = QCPP_ADDRESS(G->self, fld::super_time, 485538);
 				QCPP_STOREP(t1, QI(G->time + 1.0f));
 				// stuffcmd (self, "bf\n");
-				qc::stuffcmd(G->self, QSTR(53897, "bf\n"));
+				qc::stuffcmd(G->self.ofs (), QSTR(53897, "bf\n"));
 			}
 			// if (self.super_damage_finished < time) ad_ResetPowerQuad(self,0);
 		}
 		if (self->super_damage_finished < G->time)
 		{
-			qc::ad_ResetPowerQuad(G->self, 0.0f);
+			qc::ad_ResetPowerQuad(G->self.ofs (), 0.0f);
 		}
 		// if (self.ad_lavashield_finished > 0) {
 	}
@@ -729,11 +729,11 @@ void ad_ClientPowerups ()
 			if (self->ad_lavashield_time == 1.0f)
 			{
 				// sprint (self, "Aegis is falling apart!\n");
-				qc::sprint(G->self, QSTR(67780, "Aegis is falling apart!\n"));
+				qc::sprint(G->self.ofs (), QSTR(67780, "Aegis is falling apart!\n"));
 				// stuffcmd (self, "bf\n");
-				qc::stuffcmd(G->self, QSTR(53897, "bf\n"));
+				qc::stuffcmd(G->self.ofs (), QSTR(53897, "bf\n"));
 				// sound (self, ad_CHAN_AUTO, ad_SOUND_ARTLSHIELD2, 1, ad_ATTN_NORM);
-				qc::sound(G->self, G->cVR_OffHand, G->ad_SOUND_ARTLSHIELD2, 1.0f, G->TRUE_);
+				qc::sound(G->self.ofs (), G->cVR_OffHand, G->ad_SOUND_ARTLSHIELD2, 1.0f, G->TRUE_);
 				// self.ad_lavashield_time = time + 1;
 				t1 = QCPP_ADDRESS(G->self, fld::ad_lavashield_time, 485572);
 				QCPP_STOREP(t1, QI(G->time + 1.0f));
@@ -745,13 +745,13 @@ void ad_ClientPowerups ()
 				t1 = QCPP_ADDRESS(G->self, fld::ad_lavashield_time, 485578);
 				QCPP_STOREP(t1, QI(G->time + 1.0f));
 				// stuffcmd (self, "bf\n");
-				qc::stuffcmd(G->self, QSTR(53897, "bf\n"));
+				qc::stuffcmd(G->self.ofs (), QSTR(53897, "bf\n"));
 			}
 			// if (self.ad_lavashield_finished < time) ad_ResetPowerLavaShield(self,0);
 		}
 		if (self->ad_lavashield_finished < G->time)
 		{
-			qc::ad_ResetPowerLavaShield(G->self, 0.0f);
+			qc::ad_ResetPowerLavaShield(G->self.ofs (), 0.0f);
 		}
 		// if (self.ad_airtank_finished > 0 || self.ad_airtank_finished == -1) {
 	}
@@ -837,7 +837,7 @@ void ad_ClientPowerups ()
 						self.set (&qfields::volume, 1.0f);
 					}
 					// sound (self, ad_CHAN_ITEM, ad_SOUND_ARTAIRTANK3, self.volume, ad_ATTN_IDLE);
-					qc::sound(G->self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, G->ad_SOUND_ARTAIRTANK3, self->volume, G->VR_ATT_DAGGER_);
+					qc::sound(G->self.ofs (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, G->ad_SOUND_ARTAIRTANK3, self->volume, G->VR_ATT_DAGGER_);
 				}
 				// self.ad_airtank_sound = time + 4;
 				t1 = QCPP_ADDRESS(G->self, fld::ad_airtank_sound, 485677);
@@ -860,7 +860,7 @@ void ad_ClientPowerups ()
 						self.set (&qfields::volume, 1.0f);
 					}
 					// sound (self, ad_CHAN_ITEM, ad_SOUND_ARTAIRTANK3B, self.volume, ad_ATTN_IDLE);
-					qc::sound(G->self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, G->ad_SOUND_ARTAIRTANK3B, self->volume, G->VR_ATT_DAGGER_);
+					qc::sound(G->self.ofs (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, G->ad_SOUND_ARTAIRTANK3B, self->volume, G->VR_ATT_DAGGER_);
 				}
 				// self.ad_airtank_sound = time + 3 + random();
 				t0 = G->time + 3.0f;
@@ -885,11 +885,11 @@ void ad_ClientPowerups ()
 				if (self->ad_airtank_time == 1.0f)
 				{
 					// sprint (self, "Air supply in Tanks is expiring\n");
-					qc::sprint(G->self, QSTR(67781, "Air supply in Tanks is expiring\n"));
+					qc::sprint(G->self.ofs (), QSTR(67781, "Air supply in Tanks is expiring\n"));
 					// stuffcmd (self, "bf\n");
-					qc::stuffcmd(G->self, QSTR(53897, "bf\n"));
+					qc::stuffcmd(G->self.ofs (), QSTR(53897, "bf\n"));
 					// sound (self, ad_CHAN_AUTO, ad_SOUND_ARTAIRTANK2, 1, ad_ATTN_NORM);
-					qc::sound(G->self, G->cVR_OffHand, G->ad_SOUND_ARTAIRTANK2, 1.0f, G->TRUE_);
+					qc::sound(G->self.ofs (), G->cVR_OffHand, G->ad_SOUND_ARTAIRTANK2, 1.0f, G->TRUE_);
 					// self.ad_airtank_time = time + 1;
 					t1 = QCPP_ADDRESS(G->self, fld::ad_airtank_time, 485736);
 					QCPP_STOREP(t1, QI(G->time + 1.0f));
@@ -901,13 +901,13 @@ void ad_ClientPowerups ()
 					t1 = QCPP_ADDRESS(G->self, fld::ad_airtank_time, 485742);
 					QCPP_STOREP(t1, QI(G->time + 1.0f));
 					// stuffcmd (self, "bf\n");
-					qc::stuffcmd(G->self, QSTR(53897, "bf\n"));
+					qc::stuffcmd(G->self.ofs (), QSTR(53897, "bf\n"));
 				}
 				// if (self.ad_airtank_finished < time) ad_ResetPowerAirTank(self,0);
 			}
 			if (self->ad_airtank_finished < G->time)
 			{
-				qc::ad_ResetPowerAirTank(G->self, 0.0f);
+				qc::ad_ResetPowerAirTank(G->self.ofs (), 0.0f);
 			}
 			// if (self.ad_blastbelt_finished > 0) {
 		}
@@ -922,11 +922,11 @@ void ad_ClientPowerups ()
 			if (self->ad_blastbelt_time == 1.0f)
 			{
 				// sprint (self, "Blast belt is failing\n");
-				qc::sprint(G->self, QSTR(67782, "Blast belt is failing\n"));
+				qc::sprint(G->self.ofs (), QSTR(67782, "Blast belt is failing\n"));
 				// stuffcmd (self, "bf\n");
-				qc::stuffcmd(G->self, QSTR(53897, "bf\n"));
+				qc::stuffcmd(G->self.ofs (), QSTR(53897, "bf\n"));
 				// sound (self, ad_CHAN_AUTO, ad_SOUND_ARTBLASTBELT2, 1, ad_ATTN_NORM);
-				qc::sound(G->self, G->cVR_OffHand, G->ad_SOUND_ARTBLASTBELT2, 1.0f, G->TRUE_);
+				qc::sound(G->self.ofs (), G->cVR_OffHand, G->ad_SOUND_ARTBLASTBELT2, 1.0f, G->TRUE_);
 				// self.ad_blastbelt_time = time + 1;
 				t1 = QCPP_ADDRESS(G->self, fld::ad_blastbelt_time, 485776);
 				QCPP_STOREP(t1, QI(G->time + 1.0f));
@@ -938,13 +938,13 @@ void ad_ClientPowerups ()
 				t1 = QCPP_ADDRESS(G->self, fld::ad_blastbelt_time, 485782);
 				QCPP_STOREP(t1, QI(G->time + 1.0f));
 				// stuffcmd (self, "bf\n");
-				qc::stuffcmd(G->self, QSTR(53897, "bf\n"));
+				qc::stuffcmd(G->self.ofs (), QSTR(53897, "bf\n"));
 			}
 			// if (self.ad_blastbelt_finished < time) ad_ResetPowerBlastbelt(self,0);
 		}
 		if (self->ad_blastbelt_finished < G->time)
 		{
-			qc::ad_ResetPowerBlastbelt(G->self, 0.0f);
+			qc::ad_ResetPowerBlastbelt(G->self.ofs (), 0.0f);
 		}
 		// if (self.ad_jumpboots_finished > 0) {
 	}
@@ -958,11 +958,11 @@ void ad_ClientPowerups ()
 			if (self->ad_jumpboots_time == 1.0f)
 			{
 				// sprint (self, "Jump Boots are wearing off\n");
-				qc::sprint(G->self, QSTR(67783, "Jump Boots are wearing off\n"));
+				qc::sprint(G->self.ofs (), QSTR(67783, "Jump Boots are wearing off\n"));
 				// stuffcmd (self, "bf\n");
-				qc::stuffcmd(G->self, QSTR(53897, "bf\n"));
+				qc::stuffcmd(G->self.ofs (), QSTR(53897, "bf\n"));
 				// sound (self, ad_CHAN_AUTO, ad_SOUND_ARTJUMPBOOTS2, 1, ad_ATTN_NORM);
-				qc::sound(G->self, G->cVR_OffHand, G->ad_SOUND_ARTJUMPBOOTS2, 1.0f, G->TRUE_);
+				qc::sound(G->self.ofs (), G->cVR_OffHand, G->ad_SOUND_ARTJUMPBOOTS2, 1.0f, G->TRUE_);
 				// self.ad_jumpboots_time = time + 1;
 				t1 = QCPP_ADDRESS(G->self, fld::ad_jumpboots_time, 485816);
 				QCPP_STOREP(t1, QI(G->time + 1.0f));
@@ -974,13 +974,13 @@ void ad_ClientPowerups ()
 				t1 = QCPP_ADDRESS(G->self, fld::ad_jumpboots_time, 485822);
 				QCPP_STOREP(t1, QI(G->time + 1.0f));
 				// stuffcmd (self, "bf\n");
-				qc::stuffcmd(G->self, QSTR(53897, "bf\n"));
+				qc::stuffcmd(G->self.ofs (), QSTR(53897, "bf\n"));
 			}
 			// if (self.ad_jumpboots_finished < time) ad_ResetPowerJumpBoots(self,0);
 		}
 		if (self->ad_jumpboots_finished < G->time)
 		{
-			qc::ad_ResetPowerJumpBoots(G->self, 0.0f);
+			qc::ad_ResetPowerJumpBoots(G->self.ofs (), 0.0f);
 		}
 		// if (self.ad_sharpshoot_finished > 0) {
 	}
@@ -994,11 +994,11 @@ void ad_ClientPowerups ()
 			if (self->ad_sharpshoot_time == 1.0f)
 			{
 				// sprint (self, "Sharpshooter has almost gone\n");
-				qc::sprint(G->self, QSTR(67784, "Sharpshooter has almost gone\n"));
+				qc::sprint(G->self.ofs (), QSTR(67784, "Sharpshooter has almost gone\n"));
 				// stuffcmd (self, "bf\n");
-				qc::stuffcmd(G->self, QSTR(53897, "bf\n"));
+				qc::stuffcmd(G->self.ofs (), QSTR(53897, "bf\n"));
 				// sound (self, ad_CHAN_AUTO, ad_SOUND_ARTSHARP2, 1, ad_ATTN_NORM);
-				qc::sound(G->self, G->cVR_OffHand, G->ad_SOUND_ARTSHARP2, 1.0f, G->TRUE_);
+				qc::sound(G->self.ofs (), G->cVR_OffHand, G->ad_SOUND_ARTSHARP2, 1.0f, G->TRUE_);
 				// self.ad_sharpshoot_time = time + 1;
 				t1 = QCPP_ADDRESS(G->self, fld::ad_sharpshoot_time, 485856);
 				QCPP_STOREP(t1, QI(G->time + 1.0f));
@@ -1010,13 +1010,13 @@ void ad_ClientPowerups ()
 				t1 = QCPP_ADDRESS(G->self, fld::ad_sharpshoot_time, 485862);
 				QCPP_STOREP(t1, QI(G->time + 1.0f));
 				// stuffcmd (self, "bf\n");
-				qc::stuffcmd(G->self, QSTR(53897, "bf\n"));
+				qc::stuffcmd(G->self.ofs (), QSTR(53897, "bf\n"));
 			}
 			// if (self.ad_sharpshoot_finished < time) ad_ResetPowerSharp(self,0);
 		}
 		if (self->ad_sharpshoot_finished < G->time)
 		{
-			qc::ad_ResetPowerSharp(G->self, 0.0f);
+			qc::ad_ResetPowerSharp(G->self.ofs (), 0.0f);
 		}
 		// if (self.ad_nailpiercer_finished > 0) {
 	}
@@ -1030,11 +1030,11 @@ void ad_ClientPowerups ()
 			if (self->ad_nailpiercer_time == 1.0f)
 			{
 				// sprint (self, "Nail Piercer is wearing off\n");
-				qc::sprint(G->self, QSTR(67785, "Nail Piercer is wearing off\n"));
+				qc::sprint(G->self.ofs (), QSTR(67785, "Nail Piercer is wearing off\n"));
 				// stuffcmd (self, "bf\n");
-				qc::stuffcmd(G->self, QSTR(53897, "bf\n"));
+				qc::stuffcmd(G->self.ofs (), QSTR(53897, "bf\n"));
 				// sound (self, ad_CHAN_AUTO, ad_SOUND_ARTNAILP2, 1, ad_ATTN_NORM);
-				qc::sound(G->self, G->cVR_OffHand, G->ad_SOUND_ARTNAILP2, 1.0f, G->TRUE_);
+				qc::sound(G->self.ofs (), G->cVR_OffHand, G->ad_SOUND_ARTNAILP2, 1.0f, G->TRUE_);
 				// self.ad_nailpiercer_time = time + 1;
 				t1 = QCPP_ADDRESS(G->self, fld::ad_nailpiercer_time, 485896);
 				QCPP_STOREP(t1, QI(G->time + 1.0f));
@@ -1046,13 +1046,13 @@ void ad_ClientPowerups ()
 				t1 = QCPP_ADDRESS(G->self, fld::ad_nailpiercer_time, 485902);
 				QCPP_STOREP(t1, QI(G->time + 1.0f));
 				// stuffcmd (self, "bf\n");
-				qc::stuffcmd(G->self, QSTR(53897, "bf\n"));
+				qc::stuffcmd(G->self.ofs (), QSTR(53897, "bf\n"));
 			}
 			// if (self.ad_nailpiercer_finished < time) ad_ResetPowerPiercer(self,0);
 		}
 		if (self->ad_nailpiercer_finished < G->time)
 		{
-			qc::ad_ResetPowerPiercer(G->self, 0.0f);
+			qc::ad_ResetPowerPiercer(G->self.ofs (), 0.0f);
 		}
 		// if (self.super_damage_finished == 0 && self.ad_sharpshoot_finished == 0
 	}
@@ -1070,7 +1070,7 @@ void ad_ClientPowerups ()
 	if (t0 && QF(t1))
 	{
 		// ad_ResetPowerQuadItem(self);
-		qc::ad_ResetPowerQuadItem(G->self);
+		qc::ad_ResetPowerQuadItem(G->self.ofs ());
 	}
 	// if (self.super_damage_finished > 0 || self.ad_invincible_finished > 0 ||
 	t0 = self->super_damage_finished > 0.0f;

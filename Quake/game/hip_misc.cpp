@@ -76,19 +76,19 @@ void play_sound_use ()
 			// self.state = 1;
 			self.set (&qfields::state, 1.0f);
 			// sound(self, self.impulse, self.noise, self.volume, self.speed);
-			qc::sound(G->self, self->impulse, QI(QF(self->noise)), self->volume, self->speed);
+			qc::sound(G->self.ofs (), self->impulse, QI(self->noise.bits ()), self->volume, self->speed);
 			// else
 			goto s368480;
 		}
 		// self.state = 0;
 		self.set (&qfields::state, 0.0f);
 		// sound(self, self.impulse, "misc/null.wav", self.volume, self.speed);
-		qc::sound(G->self, self->impulse, QSTR(54326, "misc/null.wav"), self->volume, self->speed);
+		qc::sound(G->self.ofs (), self->impulse, QSTR(54326, "misc/null.wav"), self->volume, self->speed);
 		// };
 		return;
 	}
 	// sound(self, self.impulse, self.noise, self.volume, self.speed);
-	qc::sound(G->self, self->impulse, QI(QF(self->noise)), self->volume, self->speed);
+	qc::sound(G->self.ofs (), self->impulse, QI(self->noise.bits ()), self->volume, self->speed);
 	// };
 s368480:
 }
@@ -142,7 +142,7 @@ void play_sound_triggered ()
 		return;
 	}
 	// precache_sound(self.noise);
-	QBUILTIN(qb::precache_sound, QF(self->noise));
+	QBUILTIN(qb::precache_sound, self->noise.bits ());
 	// precache_sound("misc/null.wav");
 	QBUILTIN(qb::precache_sound, QSTR(54326, "misc/null.wav"));
 	// if(self.volume == 0)
@@ -258,7 +258,7 @@ void random_thunder ()
 		return;
 	}
 	// self.noise = "ambience/thunder1.wav";
-	self.set (&qfields::noise, QSTR(56748, "ambience/thunder1.wav"));
+	self.set (&qfields::noise, game::Str (QSTR(56748, "ambience/thunder1.wav")));
 	// play_sound();
 	qc::play_sound();
 	// self.impulse = 6;
@@ -289,7 +289,7 @@ void random_thunder_triggered ()
 		return;
 	}
 	// self.noise = "ambience/thunder1.wav";
-	self.set (&qfields::noise, QSTR(56748, "ambience/thunder1.wav"));
+	self.set (&qfields::noise, game::Str (QSTR(56748, "ambience/thunder1.wav")));
 	// play_sound_triggered();
 	qc::play_sound_triggered();
 	// self.impulse = 6;
@@ -487,7 +487,7 @@ void info_command ()
 	if (QI(QCPP_SNE(self->message, I(616))))
 	{
 		// localcmd(self.message);
-		QBUILTIN(qb::localcmd, QF(self->message));
+		QBUILTIN(qb::localcmd, self->message.bits ());
 	}
 	// };
 }
@@ -511,7 +511,7 @@ void effect_teleport_use ()
 	F(OFS_PARM0) = G->cVR_OffHand;
 	QCPP_BUILTIN(368762, 2, 273); // WriteVec3
 	// sound(self, CHAN_VOICE, "misc/r_tele1.wav", 1, ATTN_NORM);
-	I(OFS_PARM0) = G->self;
+	I(OFS_PARM0) = G->self.ofs ();
 	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
 	I(OFS_PARM2) = QSTR(56854, "misc/r_tele1.wav");
 	F(OFS_PARM3) = 1.0f;
@@ -549,7 +549,7 @@ void UpdateCamera (int me, int camera)
 	QCPP_VM ();
 	const FnFrame frame (fnum::UpdateCamera, 4);
 	// msg_entity = me;                         // target of message
-	G->msg_entity = me;
+	G->msg_entity = Ent (me);
 	// WriteByte(MSG_ONE, SVC_UPDATEENTITY|15); // 0x80|1|2|4|8
 	qc::WriteByte(G->TRUE_, 143.0f);
 	// WriteByte(MSG_ONE, 64); // 0x40
@@ -578,7 +578,7 @@ void effect_finale_use ()
 	// self.state = 1;
 	self.set (&qfields::state, 1.0f);
 	// pos = find(world, targetname, self.target);
-	pos = QBUILTINI(qb::find, G->world, fld::targetname, QF(self->target));
+	pos = QBUILTINI(qb::find, G->world, fld::targetname, self->target.bits ());
 	// if(!pos)
 	if (!pos)
 	{
@@ -598,17 +598,17 @@ void effect_finale_use ()
 			// pl = VR_Player();
 			pl = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 			// targ = find(world, targetname, self.mdl);
-			targ = QBUILTINI(qb::find, G->world, fld::targetname, QF(self->mdl));
+			targ = QBUILTINI(qb::find, G->world, fld::targetname, self->mdl.bits ());
 			// become_decoy(targ.target, pl.origin);
-			qc::become_decoy(QI(QF(E(targ)->target)), E(pl)->origin);
+			qc::become_decoy(QI(E(targ)->target.bits ()), E(pl)->origin);
 			// else
 			// targ = find(world, targetname, self.mdl);
 		}
 		else
 		{
-			targ = QBUILTINI(qb::find, G->world, fld::targetname, QF(self->mdl));
+			targ = QBUILTINI(qb::find, G->world, fld::targetname, self->mdl.bits ());
 			// become_decoy(targ.target, targ.origin);
-			qc::become_decoy(QI(QF(E(targ)->target)), E(targ)->origin);
+			qc::become_decoy(QI(E(targ)->target.bits ()), E(targ)->origin);
 			// pl = VR_Player();
 		}
 	}
@@ -617,7 +617,7 @@ void effect_finale_use ()
 	for (;;)
 	{
 		frame.loop (2);
-		if (!(pl != G->world)) break;
+		if (!(pl != G->world.ofs ())) break;
 		// pl.view_ofs = '0 0 0';
 		Ent (pl).set (&qfields::view_ofs, glm::vec3(0.0f, 0.0f, 0.0f));
 		// pl.angles = other.v_angle = pos.mangle;
@@ -649,7 +649,7 @@ void effect_finale_use ()
 		// UpdateCamera(pl,pl);
 		qc::UpdateCamera(pl, pl);
 		// UpdateCamera(pl,pl.trigger_field);
-		qc::UpdateCamera(pl, QI(QF(E(pl)->trigger_field)));
+		qc::UpdateCamera(pl, QI(E(pl)->trigger_field.bits ()));
 		// pl = VR_NextPlayer(pl);
 		pl = QBUILTINI(qb::find, pl, fld::classname, QSTR(53483, "player"));
 	}

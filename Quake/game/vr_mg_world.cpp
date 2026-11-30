@@ -73,7 +73,7 @@ void MG_func_explode_detonate ()
 	// self.solid = SOLID_NOT;
 	game::self ().set (&qfields::solid, 0.0f);
 	// T_RadiusDamage(self, self, 160, world);
-	qc::T_RadiusDamage(G->self, G->self, 160.0f, G->world);
+	qc::T_RadiusDamage(G->self.ofs (), G->self.ofs (), 160.0f, G->world.ofs ());
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
@@ -127,7 +127,7 @@ void func_explode ()
 	// self.solid = SOLID_BSP;
 	self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel (self, self.model);
-	QBUILTIN(qb::setmodel, G->self, QF(self->model));
+	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
 	// precache_sound ("weapons/r_exp3.wav");
 	QBUILTIN(qb::precache_sound, QSTR(55486, "weapons/r_exp3.wav"));
 	// self.health = 20;
@@ -135,7 +135,7 @@ void func_explode ()
 	// self.th_die = MG_func_explode_die;
 	self.set (&qfields::th_die, G->MG_func_explode_die);
 	// self.classname = "func_explode";
-	self.set (&qfields::classname, QSTR(53698, "func_explode"));
+	self.set (&qfields::classname, game::Str (QSTR(53698, "func_explode")));
 	// self.takedamage = DAMAGE_AIM;
 	self.set (&qfields::takedamage, G->VR_ATT_DAGGER_);
 	// };
@@ -172,7 +172,7 @@ void MG_func_hurt_touch ()
 		return;
 	}
 	// T_Damage(other, self, world, self.dmg);
-	qc::T_Damage(G->other, G->self, G->world, E(G->self)->dmg);
+	qc::T_Damage(G->other.ofs (), G->self.ofs (), G->world.ofs (), E(G->self)->dmg);
 	// self.attack_finished = time + self.wait;
 	game::self ().set (&qfields::attack_finished, G->time + E(G->self)->wait);
 	// }
@@ -210,7 +210,7 @@ void MG_func_hurt_tick (float)
 		return;
 	}
 	// entity oother = other;
-	oother = G->other;
+	oother = G->other.ofs ();
 	// entity p = VR_Player();
 	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// while(p) {
@@ -257,7 +257,7 @@ void MG_func_hurt_tick (float)
 			// if(got) { other = p; MG_func_hurt_touch(); }
 			if (got != 0.0f)
 			{
-				G->other = p;
+				G->other = Ent (p);
 				qc::MG_func_hurt_touch();
 			}
 			// p = VR_NextPlayer(p);
@@ -266,7 +266,7 @@ void MG_func_hurt_tick (float)
 	}
 	// }
 	// other = oother;
-	G->other = oother;
+	G->other = Ent (oother);
 	// };
 }
 
@@ -291,7 +291,7 @@ void func_hurt ()
 	// self.movetype = MOVETYPE_PUSH;
 	self.set (&qfields::movetype, G->AID_PLASMA_);
 	// setmodel(self, self.model);
-	QBUILTIN(qb::setmodel, G->self, QF(self->model));
+	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
 	// setorigin(self, self.origin);
 	QBUILTIN(qb::setorigin, G->self, self->origin);
 	// self.touch = MG_func_hurt_touch;
@@ -301,7 +301,7 @@ void func_hurt ()
 	// self.MG_tick = MG_func_hurt_tick;
 	self.set (&qfields::MG_tick, G->MG_func_hurt_tick);
 	// MG_RegisterFrameTickEntity(self);
-	qc::MG_RegisterFrameTickEntity(G->self);
+	qc::MG_RegisterFrameTickEntity(G->self.ofs ());
 	// if(!self.dmg) self.dmg = 10;
 	if (!QI(self->dmg))
 	{
@@ -350,9 +350,9 @@ void ambient_generic ()
 		self.set (&qfields::delay, 3.0f);
 	}
 	// precache_sound (self.noise);
-	QBUILTIN(qb::precache_sound, QF(self->noise));
+	QBUILTIN(qb::precache_sound, self->noise.bits ());
 	// ambientsound (self.origin, self.noise, self.volume, self.delay);
-	QBUILTIN(qb::ambientsound, self->origin, QF(self->noise), self->volume, self->delay);
+	QBUILTIN(qb::ambientsound, self->origin, self->noise.bits (), self->volume, self->delay);
 	// makestatic(self);
 	QBUILTIN(qb::makestatic, G->self);
 	// };

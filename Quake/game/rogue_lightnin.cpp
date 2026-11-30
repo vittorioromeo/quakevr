@@ -65,15 +65,15 @@ void ltrail_fire ()
 	if (QI(QCPP_SNE(E(G->self)->classname, QSTR(62407, "ltrail_end"))))
 	{
 		// sound(self, CHAN_VOICE, "weapons/lhit.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(57012, "weapons/lhit.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(57012, "weapons/lhit.wav"), 1.0f, G->TRUE_);
 		// myTarget = find(world, targetname, self.target);
-		myTarget = QBUILTINI(qb::find, G->world, fld::targetname, QF(E(G->self)->target));
+		myTarget = QBUILTINI(qb::find, G->world, fld::targetname, E(G->self)->target.bits ());
 		// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 		qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
 		// WriteByte(MSG_BROADCAST, TE_LIGHTNING2);
 		qc::WriteByte(G->cVR_OffHand, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 		// WriteEntity (MSG_BROADCAST, self);
-		qc::WriteEntity(G->cVR_OffHand, G->self);
+		qc::WriteEntity(G->cVR_OffHand, G->self.ofs ());
 		// WriteByte(MSG_BROADCAST, 0); /* disambiguator ./
 		qc::WriteByte(G->cVR_OffHand, 0.0f);
 		// WriteVec3(MSG_BROADCAST, self.origin);
@@ -81,7 +81,7 @@ void ltrail_fire ()
 		// WriteVec3(MSG_BROADCAST, myTarget.origin);
 		QBUILTIN(qb::WriteVec3, G->cVR_OffHand, E(myTarget)->origin);
 		// LightningDamage(self.origin, myTarget.origin, self, self.currentammo);
-		qc::LightningDamage(E(G->self)->origin, E(myTarget)->origin, G->self, E(G->self)->currentammo);
+		qc::LightningDamage(E(G->self)->origin, E(myTarget)->origin, G->self.ofs (), E(G->self)->currentammo);
 	}
 	// if(self.items < time)
 	if (E(G->self)->items < G->time)

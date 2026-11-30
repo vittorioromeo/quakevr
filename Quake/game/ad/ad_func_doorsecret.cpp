@@ -78,12 +78,12 @@ void ad_func_door_secret_touch ()
 	// self.ad_attack_finished = time + 2;
 	self.set (&qfields::ad_attack_finished, G->time + 2.0f);
 	// if (self.message) {
-	if (self->message)
+	if (self->message.id ())
 	{
 		// ad_centerprint (other, self.message);
-		qc::ad_centerprint(G->other, QI(QF(self->message)));
+		qc::ad_centerprint(G->other.ofs (), QI(self->message.bits ()));
 		// sound (other, ad_CHAN_BODY, self.noise, self.volume, ad_ATTN_NORM);
-		qc::sound(G->other, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QI(QF(self->noise)), self->volume, G->TRUE_);
+		qc::sound(G->other.ofs (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QI(self->noise.bits ()), self->volume, G->TRUE_);
 	}
 	// };
 }
@@ -107,7 +107,7 @@ void ad_func_door_secret_done ()
 		self.set (&qfields::takedamage, G->TRUE_);
 	}
 	// sound(self, ad_CHAN_VOICE, self.noise3, self.volume, ad_ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(self->noise3)), self->volume, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise3.bits ()), self->volume, G->TRUE_);
 	// };
 }
 
@@ -123,9 +123,9 @@ void ad_func_door_secret_move6 ()
 		return;
 	}
 	// sound(self, ad_CHAN_VOICE, self.noise2, self.volume, ad_ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(self->noise2)), self->volume, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise2.bits ()), self->volume, G->TRUE_);
 	// ad_SUB_CalcMove(self.ad_dest0, self.speed, ad_func_door_secret_done);
-	qc::ad_SUB_CalcMove(self->ad_dest0, self->speed, G->ad_func_door_secret_done);
+	qc::ad_SUB_CalcMove(self->ad_dest0, self->speed, G->ad_func_door_secret_done.num ());
 	// };
 }
 
@@ -145,7 +145,7 @@ void ad_func_door_secret_move5 ()
 	// self.think = ad_func_door_secret_move6;
 	self.set (&qfields::think, G->ad_func_door_secret_move6);
 	// sound(self, ad_CHAN_VOICE, self.noise3, self.volume, ad_ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(self->noise3)), self->volume, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise3.bits ()), self->volume, G->TRUE_);
 	// };
 }
 
@@ -161,9 +161,9 @@ void ad_func_door_secret_move4 ()
 		return;
 	}
 	// sound(self, ad_CHAN_VOICE, self.noise2, self.volume, ad_ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(self->noise2)), self->volume, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise2.bits ()), self->volume, G->TRUE_);
 	// ad_SUB_CalcMove(self.dest1, self.yaw_speed, ad_func_door_secret_move5);
-	qc::ad_SUB_CalcMove(self->dest1, self->yaw_speed, G->ad_func_door_secret_move5);
+	qc::ad_SUB_CalcMove(self->dest1, self->yaw_speed, G->ad_func_door_secret_move5.num ());
 	// };
 }
 
@@ -180,7 +180,7 @@ void ad_func_door_secret_move3 ()
 		return;
 	}
 	// sound(self, ad_CHAN_VOICE, self.noise3, self.volume, ad_ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(self->noise3)), self->volume, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise3.bits ()), self->volume, G->TRUE_);
 	// if (!(self.spawnflags & ad_SECRET_OPEN_ONCE)) {
 	if (!QI((float)((int)self->spawnflags & (int)G->TRUE_)))
 	{
@@ -205,9 +205,9 @@ void ad_func_door_secret_move2 ()
 		return;
 	}
 	// sound(self, ad_CHAN_VOICE, self.noise2, self.volume, ad_ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(self->noise2)), self->volume, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise2.bits ()), self->volume, G->TRUE_);
 	// ad_SUB_CalcMove(self.dest2, self.yaw_speed, ad_func_door_secret_move3);
-	qc::ad_SUB_CalcMove(self->dest2, self->yaw_speed, G->ad_func_door_secret_move3);
+	qc::ad_SUB_CalcMove(self->dest2, self->yaw_speed, G->ad_func_door_secret_move3.num ());
 	// };
 }
 
@@ -227,7 +227,7 @@ void ad_func_door_secret_move1 ()
 	// self.think = ad_func_door_secret_move2;
 	self.set (&qfields::think, G->ad_func_door_secret_move2);
 	// sound(self, ad_CHAN_VOICE, self.noise3, self.volume, ad_ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(self->noise3)), self->volume, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise3.bits ()), self->volume, G->TRUE_);
 	// };
 }
 
@@ -264,13 +264,13 @@ void ad_func_door_secret_use ()
 	// ad_SUB_UseTargets();
 	qc::ad_SUB_UseTargets();
 	// sound(self, ad_CHAN_VOICE, self.noise1, self.volume, ad_ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(E(G->self)->noise1)), E(G->self)->volume, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(E(G->self)->noise1.bits ()), E(G->self)->volume, G->TRUE_);
 	// self.nextthink = self.ltime + 0.1;
 	game::self ().set (&qfields::nextthink, E(G->self)->ltime + 0.100000001f);
 	// ad_SUB_CalcMove(self.dest1, self.speed, ad_func_door_secret_move1);
-	qc::ad_SUB_CalcMove(E(G->self)->dest1, E(G->self)->speed, G->ad_func_door_secret_move1);
+	qc::ad_SUB_CalcMove(E(G->self)->dest1, E(G->self)->speed, G->ad_func_door_secret_move1.num ());
 	// sound(self, ad_CHAN_VOICE, self.noise2, self.volume, ad_ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(E(G->self)->noise2)), E(G->self)->volume, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(E(G->self)->noise2.bits ()), E(G->self)->volume, G->TRUE_);
 	// };
 }
 
@@ -308,7 +308,7 @@ void ad_func_door_secret_on ()
 	// self.solid = ad_SOLID_BSP;
 	self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel (self, self.mdl);
-	QBUILTIN(qb::setmodel, G->self, QF(self->mdl));
+	QBUILTIN(qb::setmodel, G->self, self->mdl.bits ());
 	// self.velocity = '0 0 0';
 	self.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// if ( self.spawnflags & ad_SECRET_OPEN_ONCE ) {
@@ -363,7 +363,7 @@ void ad_func_door_secret_off ()
 	// self.velocity = '0 0 0';
 	self.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// sound (self, ad_CHAN_VOICE, ad_SOUND_EMPTY, self.volume, ad_ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, G->ad_SOUND_EMPTY, self->volume, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, G->ad_SOUND_EMPTY, self->volume, G->TRUE_);
 	// self.takedamage = ad_DAMAGE_NO;
 	self.set (&qfields::takedamage, 0.0f);
 	// self.think = ad_SUB_Null;
@@ -438,7 +438,7 @@ void ad_func_door_secret_blocked ()
 	// self.ad_attack_finished = time + 0.5;
 	game::self ().set (&qfields::ad_attack_finished, G->time + 0.5f);
 	// ad_T_Damage (other, self, self, self.dmg, ad_DAMARMOR);
-	qc::ad_T_Damage(G->other, G->self, G->self, E(G->self)->dmg, G->TRUE_);
+	qc::ad_T_Damage(G->other.ofs (), G->self.ofs (), G->self.ofs (), E(G->self)->dmg, G->TRUE_);
 	// };
 }
 
@@ -459,109 +459,109 @@ void ad_func_door_secret ()
 	// if (self.noise == "") self.noise = ad_SOUND_EMPTY;
 	if (QCPP_SEQ(E(G->self)->noise, QSTR(53425, "")))
 	{
-		game::self ().set (&qfields::noise, G->ad_SOUND_EMPTY);
+		game::self ().set (&qfields::noise, game::Str (G->ad_SOUND_EMPTY));
 	}
 	// if (self.noise1 == "") self.noise1 = ad_SOUND_EMPTY;
 	if (QCPP_SEQ(E(G->self)->noise1, QSTR(53425, "")))
 	{
-		game::self ().set (&qfields::noise1, G->ad_SOUND_EMPTY);
+		game::self ().set (&qfields::noise1, game::Str (G->ad_SOUND_EMPTY));
 	}
 	// if (self.noise2 == "") self.noise2 = ad_SOUND_EMPTY;
 	if (QCPP_SEQ(E(G->self)->noise2, QSTR(53425, "")))
 	{
-		game::self ().set (&qfields::noise2, G->ad_SOUND_EMPTY);
+		game::self ().set (&qfields::noise2, game::Str (G->ad_SOUND_EMPTY));
 	}
 	// if (self.noise3 == "") self.noise3 = ad_SOUND_EMPTY;
 	if (QCPP_SEQ(E(G->self)->noise3, QSTR(53425, "")))
 	{
-		game::self ().set (&qfields::noise3, G->ad_SOUND_EMPTY);
+		game::self ().set (&qfields::noise3, game::Str (G->ad_SOUND_EMPTY));
 	}
 	// if (self.sounds == 0 || self.sounds == 3) {
 	if (E(G->self)->sounds == 0.0f || E(G->self)->sounds == 3.0f)
 	{
 		// self.noise1 = "doors/basesec2.wav";
-		game::self ().set (&qfields::noise1, QSTR(56713, "doors/basesec2.wav"));
+		game::self ().set (&qfields::noise1, game::Str (QSTR(56713, "doors/basesec2.wav")));
 		// self.noise2 = "doors/basesec1.wav";
-		game::self ().set (&qfields::noise2, QSTR(56712, "doors/basesec1.wav"));
+		game::self ().set (&qfields::noise2, game::Str (QSTR(56712, "doors/basesec1.wav")));
 		// self.noise3 = "doors/basesec2.wav";
-		game::self ().set (&qfields::noise3, QSTR(56713, "doors/basesec2.wav"));
+		game::self ().set (&qfields::noise3, game::Str (QSTR(56713, "doors/basesec2.wav")));
 		// else if (self.sounds == 1) {
 	}
 	else if (E(G->self)->sounds == 1.0f)
 	{
 		// self.noise1 = "doors/latch2.wav";
-		game::self ().set (&qfields::noise1, QSTR(56708, "doors/latch2.wav"));
+		game::self ().set (&qfields::noise1, game::Str (QSTR(56708, "doors/latch2.wav")));
 		// self.noise2 = "doors/winch2.wav";
-		game::self ().set (&qfields::noise2, QSTR(56709, "doors/winch2.wav"));
+		game::self ().set (&qfields::noise2, game::Str (QSTR(56709, "doors/winch2.wav")));
 		// self.noise3 = "doors/drclos4.wav";
-		game::self ().set (&qfields::noise3, QSTR(55537, "doors/drclos4.wav"));
+		game::self ().set (&qfields::noise3, game::Str (QSTR(55537, "doors/drclos4.wav")));
 		// else if (self.sounds == 2) {
 	}
 	else if (E(G->self)->sounds == 2.0f)
 	{
 		// self.noise1 = "doors/airdoor2.wav";
-		game::self ().set (&qfields::noise1, QSTR(56711, "doors/airdoor2.wav"));
+		game::self ().set (&qfields::noise1, game::Str (QSTR(56711, "doors/airdoor2.wav")));
 		// self.noise2 = "doors/airdoor1.wav";
-		game::self ().set (&qfields::noise2, QSTR(56710, "doors/airdoor1.wav"));
+		game::self ().set (&qfields::noise2, game::Str (QSTR(56710, "doors/airdoor1.wav")));
 		// self.noise3 = "doors/airdoor2.wav";
-		game::self ().set (&qfields::noise3, QSTR(56711, "doors/airdoor2.wav"));
+		game::self ().set (&qfields::noise3, game::Str (QSTR(56711, "doors/airdoor2.wav")));
 	}
 	// if (self.noise == "") self.noise = ad_SOUND_TALK;
 	if (QCPP_SEQ(E(G->self)->noise, QSTR(53425, "")))
 	{
-		game::self ().set (&qfields::noise, G->ad_SOUND_TALK);
+		game::self ().set (&qfields::noise, game::Str (G->ad_SOUND_TALK));
 	}
 	// if (self.ad_locksounds == 1) self.noise = "doors/rattle1.wav";
 	switch (qcpp_case(E(G->self)->ad_locksounds))
 	{
 	case 1:
-		game::self ().set (&qfields::noise, QSTR(68396, "doors/rattle1.wav"));
+		game::self ().set (&qfields::noise, game::Str (QSTR(68396, "doors/rattle1.wav")));
 		// else if (self.ad_locksounds == 2) self.noise = "doors/rattle2.wav";
 		break;
 	case 2:
-		game::self ().set (&qfields::noise, QSTR(68397, "doors/rattle2.wav"));
+		game::self ().set (&qfields::noise, game::Str (QSTR(68397, "doors/rattle2.wav")));
 		// else if (self.ad_locksounds == 3) self.noise = "doors/rattle6.wav";
 		break;
 	case 3:
-		game::self ().set (&qfields::noise, QSTR(68398, "doors/rattle6.wav"));
+		game::self ().set (&qfields::noise, game::Str (QSTR(68398, "doors/rattle6.wav")));
 		// else if (self.ad_locksounds == 13) self.noise = "misc/trigger1.wav";
 		break;
 	case 13:
-		game::self ().set (&qfields::noise, QSTR(56846, "misc/trigger1.wav"));
+		game::self ().set (&qfields::noise, game::Str (QSTR(56846, "misc/trigger1.wav")));
 		// else if (self.ad_locksounds == 14) self.noise = ad_SOUND_EMPTY;
 		break;
 	case 14:
-		game::self ().set (&qfields::noise, G->ad_SOUND_EMPTY);
+		game::self ().set (&qfields::noise, game::Str (G->ad_SOUND_EMPTY));
 		// else if (self.ad_locksounds == 16) self.noise = "misc/secret3.wav";
 		break;
 	case 16:
-		game::self ().set (&qfields::noise, QSTR(66953, "misc/secret3.wav"));
+		game::self ().set (&qfields::noise, game::Str (QSTR(66953, "misc/secret3.wav")));
 		// else if (self.ad_locksounds == 21) self.noise = "doors/rattle_tech1.wav";
 		break;
 	case 21:
-		game::self ().set (&qfields::noise, QSTR(68399, "doors/rattle_tech1.wav"));
+		game::self ().set (&qfields::noise, game::Str (QSTR(68399, "doors/rattle_tech1.wav")));
 		// else if (self.ad_locksounds == 22) self.noise = "doors/rattle_tech2.wav";
 		break;
 	case 22:
-		game::self ().set (&qfields::noise, QSTR(68400, "doors/rattle_tech2.wav"));
+		game::self ().set (&qfields::noise, game::Str (QSTR(68400, "doors/rattle_tech2.wav")));
 		// else if (self.ad_locksounds == 23) self.noise = "doors/rattle_tech3.wav";
 		break;
 	case 23:
-		game::self ().set (&qfields::noise, QSTR(68401, "doors/rattle_tech3.wav"));
+		game::self ().set (&qfields::noise, game::Str (QSTR(68401, "doors/rattle_tech3.wav")));
 		// else if (self.ad_locksounds == 24) self.noise = "doors/rattle_tech4.wav";
 		break;
 	case 24:
-		game::self ().set (&qfields::noise, QSTR(68402, "doors/rattle_tech4.wav"));
+		game::self ().set (&qfields::noise, game::Str (QSTR(68402, "doors/rattle_tech4.wav")));
 		break;
 	}
 	// precache_sound (self.noise);
-	QBUILTIN(qb::precache_sound, QF(E(G->self)->noise));
+	QBUILTIN(qb::precache_sound, E(G->self)->noise.bits ());
 	// precache_sound (self.noise1);
-	QBUILTIN(qb::precache_sound, QF(E(G->self)->noise1));
+	QBUILTIN(qb::precache_sound, E(G->self)->noise1.bits ());
 	// precache_sound (self.noise2);
-	QBUILTIN(qb::precache_sound, QF(E(G->self)->noise2));
+	QBUILTIN(qb::precache_sound, E(G->self)->noise2.bits ());
 	// precache_sound (self.noise3);
-	QBUILTIN(qb::precache_sound, QF(E(G->self)->noise3));
+	QBUILTIN(qb::precache_sound, E(G->self)->noise3.bits ());
 	// ad_trigger_bmodel_volume(1);
 	qc::ad_trigger_bmodel_volume(1.0f);
 	// self.ad_classtype = ad_CT_FUNCSECDOOR;
@@ -616,7 +616,7 @@ void ad_func_door_secret ()
 	// self.solid = ad_SOLID_BSP;
 	game::self ().set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel (self, self.mdl);
-	QBUILTIN(qb::setmodel, G->self, QF(E(G->self)->mdl));
+	QBUILTIN(qb::setmodel, G->self, E(G->self)->mdl.bits ());
 	// self.ad_dest0 = self.origin;
 	game::self ().set (&qfields::ad_dest0, E(G->self)->origin);
 	// setorigin (self, self.origin);

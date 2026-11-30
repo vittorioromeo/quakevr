@@ -74,7 +74,7 @@ void HIP_train_wait ()
 	if (self->wait != 0.0f)
 	{
 		// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(self->noise)), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), 1.0f, G->TRUE_);
 		// if(self.wait != -1)
 		if (self->wait != -1.0f)
 		{
@@ -107,7 +107,7 @@ void HIP_train_next ()
 	// current = self.cnt;
 	current = self->cnt;
 	// targ = find(world, targetname, self.target);
-	targ = QBUILTINI(qb::find, G->world, fld::targetname, QF(self->target));
+	targ = QBUILTINI(qb::find, G->world, fld::targetname, self->target.bits ());
 	// self.cnt = targ.speed;
 	self.set (&qfields::cnt, E(targ)->speed);
 	// self.target = targ.target;
@@ -119,7 +119,7 @@ void HIP_train_next ()
 		QBUILTIN(qb::objerror, QSTR(62288, "HIP_train_next: no next target"));
 	}
 	// sound(self, CHAN_VOICE, self.noise1, 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(self->noise1)), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise1.bits ()), 1.0f, G->TRUE_);
 	// self.wait = targ.wait;
 	self.set (&qfields::wait, E(targ)->wait);
 	// if(targ.wait)
@@ -138,7 +138,7 @@ void HIP_train_next ()
 	if (QI(QCPP_SNE(E(self->goalentity)->event, I(616))))
 	{
 		// temp = self.target;
-		t0 = self->target;
+		t0 = self->target.id ();
 		// self.target = self.goalentity.event;
 		self.set (&qfields::target, E(self->goalentity)->event);
 		// self.message = self.goalentity.message;
@@ -146,12 +146,12 @@ void HIP_train_next ()
 		// SUB_UseTargets();
 		qc::SUB_UseTargets();
 		// self.target = temp;
-		self.set (&qfields::target, t0);
+		self.set (&qfields::target, game::Str (t0));
 		// self.message = string_null;
 		self.set (&qfields::message, G->string_null);
 	}
 	// self.goalentity = targ;
-	self.set (&qfields::goalentity, targ);
+	self.set (&qfields::goalentity, Ent (targ));
 	// if(current == -1)
 	if (current == -1.0f)
 	{
@@ -169,7 +169,7 @@ void HIP_train_next ()
 		self.set (&qfields::speed, current);
 	}
 	// SUB_CalcMove (targ.origin - self.mins, self.speed, self.think);
-	qc::SUB_CalcMove(E(targ)->origin - self->mins, self->speed, QI(QF(self->think)));
+	qc::SUB_CalcMove(E(targ)->origin - self->mins, self->speed, QI(self->think.bits ()));
 	// };
 }
 
@@ -181,9 +181,9 @@ void HIP_func_train_find ()
 	const Ent self = game::self ();
 	int targ;
 	// targ = find(world, targetname, self.target);
-	targ = QBUILTINI(qb::find, G->world, fld::targetname, QF(self->target));
+	targ = QBUILTINI(qb::find, G->world, fld::targetname, self->target.bits ());
 	// self.goalentity = targ;
-	self.set (&qfields::goalentity, targ);
+	self.set (&qfields::goalentity, Ent (targ));
 	// self.cnt = targ.speed;
 	self.set (&qfields::cnt, E(targ)->speed);
 	// self.target = targ.target;
@@ -261,13 +261,13 @@ void func_train2 ()
 		if (self->sounds == 0.0f)
 		{
 			// self.noise = ("misc/null.wav");
-			self.set (&qfields::noise, QSTR(54326, "misc/null.wav"));
+			self.set (&qfields::noise, game::Str (QSTR(54326, "misc/null.wav")));
 		}
 		// if(self.sounds == 1)
 		if (self->sounds == 1.0f)
 		{
 			// self.noise = ("plats/train2.wav");
-			self.set (&qfields::noise, QSTR(56767, "plats/train2.wav"));
+			self.set (&qfields::noise, game::Str (QSTR(56767, "plats/train2.wav")));
 		}
 		// if(!self.noise1)
 	}
@@ -277,19 +277,19 @@ void func_train2 ()
 		if (self->sounds == 0.0f)
 		{
 			// self.noise1 = ("misc/null.wav");
-			self.set (&qfields::noise1, QSTR(54326, "misc/null.wav"));
+			self.set (&qfields::noise1, game::Str (QSTR(54326, "misc/null.wav")));
 		}
 		// if(self.sounds == 1)
 		if (self->sounds == 1.0f)
 		{
 			// self.noise1 = ("plats/train1.wav");
-			self.set (&qfields::noise1, QSTR(56768, "plats/train1.wav"));
+			self.set (&qfields::noise1, game::Str (QSTR(56768, "plats/train1.wav")));
 		}
 		// precache_sound(self.noise);
 	}
-	QBUILTIN(qb::precache_sound, QF(self->noise));
+	QBUILTIN(qb::precache_sound, self->noise.bits ());
 	// precache_sound(self.noise1);
-	QBUILTIN(qb::precache_sound, QF(self->noise1));
+	QBUILTIN(qb::precache_sound, self->noise1.bits ());
 	// self.cnt = 1;
 	self.set (&qfields::cnt, 1.0f);
 	// self.solid = SOLID_BSP;
@@ -301,9 +301,9 @@ void func_train2 ()
 	// self.use = HIP_train_use;
 	self.set (&qfields::use, G->HIP_train_use);
 	// self.classname = "train2";
-	self.set (&qfields::classname, QSTR(62289, "train2"));
+	self.set (&qfields::classname, game::Str (QSTR(62289, "train2")));
 	// setmodel(self, self.model);
-	QBUILTIN(qb::setmodel, G->self, QF(self->model));
+	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
 	// setsize(self, self.mins , self.maxs);
 	QBUILTIN(qb::setsize, G->self, self->mins, self->maxs);
 	// setorigin(self, self.origin);

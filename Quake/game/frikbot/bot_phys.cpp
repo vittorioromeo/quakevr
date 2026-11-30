@@ -150,7 +150,7 @@ void CL_KeyMove ()
 	{
 		// anglespeed = 1.5 * real_frametime * bot_turn(self); // QVR: slower at skills 0 and 1 (bot_fight.qc bot_turn)
 		t0 = 1.5f * G->real_frametime;
-		anglespeed = t0 * qc::bot_turn(G->self);
+		anglespeed = t0 * qc::bot_turn(G->self.ofs ());
 		// self.v_angle_y = self.v_angle_y + anglespeed * CL_KeyState(KEY_LOOKLEFT) * 140;
 		t0 = self->v_angle.y;
 		t3 = anglespeed * qc::CL_KeyState(G->QVR_VRBITS0_MAINHAND_RELOADING_);
@@ -818,11 +818,11 @@ void RemoveThud ()
 		return;
 	}
 	// oself = other;
-	oself = G->other;
+	oself = G->other.ofs ();
 	// other = self.owner;
 	G->other = E(G->self)->owner;
 	// self = oself;
-	G->self = oself;
+	G->self = Ent (oself);
 	// if(self.solid == SOLID_BSP)
 	if (E(G->self)->solid == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
@@ -1176,15 +1176,15 @@ void SV_FlyMove ()
 	{
 		// self.phys_obj = find(world,classname,"phys_obj");
 		QBUILTIN(qb::find, G->world, fld::classname, QSTR(64000, "phys_obj"));
-		self.set (&qfields::phys_obj, I(OFS_RETURN));
+		self.set (&qfields::phys_obj, Ent (I(OFS_RETURN)));
 		// while (self.phys_obj.owner != self)
 		for (;;)
 		{
 			frame.loop (4);
 			if (!(E(self->phys_obj)->owner != G->self)) break;
 			// self.phys_obj = find(self.phys_obj,classname,"phys_obj");
-			QBUILTIN(qb::find, QF(self->phys_obj), fld::classname, QSTR(64000, "phys_obj"));
-			self.set (&qfields::phys_obj, I(OFS_RETURN));
+			QBUILTIN(qb::find, self->phys_obj.bits (), fld::classname, QSTR(64000, "phys_obj"));
+			self.set (&qfields::phys_obj, Ent (I(OFS_RETURN)));
 			// if(self.phys_obj == world)
 			if (!(self->phys_obj == G->world)) continue;
 			// error("No physics entity spawned!\nMake sure BotInit was called\n");
@@ -1193,7 +1193,7 @@ void SV_FlyMove ()
 		// }
 	}
 	// setmodel(self.phys_obj, string_null);
-	QBUILTIN(qb::setmodel, QF(self->phys_obj), G->string_null);
+	QBUILTIN(qb::setmodel, self->phys_obj.bits (), G->string_null);
 	// self.phys_obj.movetype = MOVETYPE_STEP;
 	Ent (self->phys_obj).set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// self.phys_obj.solid = SOLID_TRIGGER;
@@ -1201,9 +1201,9 @@ void SV_FlyMove ()
 	// self.phys_obj.touch = RemoveThud;
 	Ent (self->phys_obj).set (&qfields::touch, G->RemoveThud);
 	// setsize(self.phys_obj, self.mins, self.maxs);
-	QBUILTIN(qb::setsize, QF(self->phys_obj), self->mins, self->maxs);
+	QBUILTIN(qb::setsize, self->phys_obj.bits (), self->mins, self->maxs);
 	// self.phys_obj.dest2 = self.phys_obj.origin = self.origin;
-	t0 = self->phys_obj;
+	t0 = self->phys_obj.ofs ();
 	v0 = self->origin;
 	Ent (self->phys_obj).set (&qfields::origin, v0);
 	Ent (t0).set (&qfields::dest2, v0);
@@ -1212,7 +1212,7 @@ void SV_FlyMove ()
 	// self.phys_obj.movedir = self.origin + real_frametime * self.velocity;
 	Ent (self->phys_obj).set (&qfields::movedir, self->origin + (G->real_frametime * self->velocity));
 	// self.phys_obj.dest1 = self.phys_obj.velocity = self.velocity;
-	t0 = self->phys_obj;
+	t0 = self->phys_obj.ofs ();
 	v0 = self->velocity;
 	QSETV3(self->phys_obj, fld::velocity_x, 435804, v0);
 	Ent (t0).set (&qfields::dest1, v0);
@@ -1239,15 +1239,15 @@ void bot_find_physobj ()
 	{
 		// self.phys_obj = find(world,classname,"phys_obj");
 		QBUILTIN(qb::find, G->world, fld::classname, QSTR(64000, "phys_obj"));
-		self.set (&qfields::phys_obj, I(OFS_RETURN));
+		self.set (&qfields::phys_obj, Ent (I(OFS_RETURN)));
 		// while (self.phys_obj.owner != self)
 		for (;;)
 		{
 			frame.loop (4);
 			if (!(E(self->phys_obj)->owner != G->self)) break;
 			// self.phys_obj = find(self.phys_obj,classname,"phys_obj");
-			QBUILTIN(qb::find, QF(self->phys_obj), fld::classname, QSTR(64000, "phys_obj"));
-			self.set (&qfields::phys_obj, I(OFS_RETURN));
+			QBUILTIN(qb::find, self->phys_obj.bits (), fld::classname, QSTR(64000, "phys_obj"));
+			self.set (&qfields::phys_obj, Ent (I(OFS_RETURN)));
 			// if(self.phys_obj == world)
 			if (!(self->phys_obj == G->world)) continue;
 			// error("No physics entity spawned!\nMake sure BotInit was called\n");
@@ -1295,7 +1295,7 @@ void SV_PmoveWalk ()
 	// bot_find_physobj();
 	qc::bot_find_physobj();
 	// setmodel(self.phys_obj, string_null);
-	QBUILTIN(qb::setmodel, QF(self->phys_obj), G->string_null);
+	QBUILTIN(qb::setmodel, self->phys_obj.bits (), G->string_null);
 	// self.phys_obj.movetype = MOVETYPE_NONE;
 	Ent (self->phys_obj).set (&qfields::movetype, 0.0f);
 	// self.phys_obj.solid = SOLID_NOT;
@@ -1305,7 +1305,7 @@ void SV_PmoveWalk ()
 	// self.phys_obj.velocity = '0 0 0';
 	QSETV3(self->phys_obj, fld::velocity_x, 435884, glm::vec3(0.0f, 0.0f, 0.0f));
 	// setorigin(self.phys_obj, self.origin);
-	QBUILTIN(qb::setorigin, QF(self->phys_obj), self->origin);
+	QBUILTIN(qb::setorigin, self->phys_obj.bits (), self->origin);
 	// self.phys_obj.dest1 = obstr;
 	Ent (self->phys_obj).set (&qfields::dest1, obstr);
 	// self.phys_obj.think = PostPmoveWalk;

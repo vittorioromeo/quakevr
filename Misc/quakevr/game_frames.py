@@ -52,7 +52,7 @@ def members():
     body = text[text.index('struct qglobals'):]
     body = body[:body.index('\n};')]
     at = 0
-    for g in re.finditer(r'^\t(float|int|glm::vec3) (\w+)((?:\[\d+\])*);(?: // (\d+))?', body, re.M):
+    for g in re.finditer(r'^\t(float|int|glm::vec3|game::Str|game::Ent|game::Fn) (\w+)((?:\[\d+\])*);(?: // (\d+))?', body, re.M):
         if g.group(4) is not None and int(g.group(4)) != at:
             raise SystemExit('game_globals.h: %s at %d, its comment says %s' % (g.group(2), at, g.group(4)))
         m[g.group(2)] = at

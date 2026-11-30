@@ -63,9 +63,9 @@ void VR_MonstersTest_Run (float xRequest)
 	waiting = 0.0f;
 	acted = 0.0f;
 	// entity oself = self, oother = other, oact = activator;
-	oself = G->self;
-	oother = G->other;
-	oact = G->activator;
+	oself = G->self.ofs ();
+	oother = G->other.ofs ();
+	oact = G->activator.ofs ();
 	// for(entity e = nextent(world); e; e = nextent(e))
 	e = QBUILTINI(qb::nextent, G->world);
 	for (;;)
@@ -85,9 +85,9 @@ void VR_MonstersTest_Run (float xRequest)
 			if (xRequest == 4.0f)
 			{
 				// self = e;
-				G->self = e;
+				G->self = game::Ent (e);
 				// activator = p;
-				G->activator = p;
+				G->activator = game::Ent (p);
 				// self.use(); // MG_MonsterActivate (AD support: AD_MonsterActivate, AD's monster_spawn)
 				QCALLD(E(G->self)->use);
 				// acted++;
@@ -126,7 +126,7 @@ void VR_MonstersTest_Run (float xRequest)
 				t0 = QF(p) && (xRequest == 2.0f);
 				if (QI(t0))
 				{
-					t1 = E(e)->enemy != p;
+					t1 = E(e)->enemy.ofs () != p;
 				}
 				t0 = t0 && t1;
 				if (QI(t0))
@@ -136,7 +136,7 @@ void VR_MonstersTest_Run (float xRequest)
 				if (t0 && F(OFS_RETURN))
 				{
 					// self = e;
-					G->self = e;
+					G->self = game::Ent (e);
 					// if(AD_TestWake(p)) acted++; // AD support: AD's monsters by AD's AI
 					t0 = qc::AD_TestWake(p) != 0.0f;
 					if (QI(t0))
@@ -150,15 +150,15 @@ void VR_MonstersTest_Run (float xRequest)
 					t0 = QF(p) && (xRequest == 2.0f);
 					if (QI(t0))
 					{
-						t1 = E(e)->enemy != p;
+						t1 = E(e)->enemy.ofs () != p;
 					}
 					t0 = t0 && t1;
-					if (t0 && QF(E(e)->th_run))
+					if (t0 && E(e)->th_run.bits ())
 					{
 						// self = e;
-						G->self = e;
+						G->self = game::Ent (e);
 						// self.enemy = p;
-						game::self ().set (&qfields::enemy, p);
+						game::self ().set (&qfields::enemy, game::Ent (p));
 						// FoundTarget();
 						qc::FoundTarget();
 						// acted++;
@@ -168,7 +168,7 @@ void VR_MonstersTest_Run (float xRequest)
 					else if ((QF(p) && (xRequest == 3.0f)) && E(e)->takedamage)
 					{
 						// self = oself;
-						G->self = oself;
+						G->self = game::Ent (oself);
 						// T_Damage(e, p, p, e.health + 1);
 						qc::T_Damage(e, p, p, E(e)->health + 1.0f);
 						// acted++;
@@ -192,7 +192,7 @@ void VR_MonstersTest_Run (float xRequest)
 						sees = G->trace_fraction == 1.0f;
 					}
 					// e.enemy.classname, sees));
-					QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61822, "monsterstest: %s at %v enemy %s sees the player %g\n"), QF(E(e)->classname), E(e)->origin, QF(E(E(e)->enemy)->classname), sees));
+					QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61822, "monsterstest: %s at %v enemy %s sees the player %g\n"), E(e)->classname.bits (), E(e)->origin, E(E(e)->enemy)->classname.bits (), sees));
 				}
 				// if(e.enemy)
 				if (E(e)->enemy)
@@ -206,11 +206,11 @@ void VR_MonstersTest_Run (float xRequest)
 		e = QBUILTINI(qb::nextent, e);
 	}
 	// self = oself;
-	G->self = oself;
+	G->self = game::Ent (oself);
 	// other = oother;
-	G->other = oother;
+	G->other = game::Ent (oother);
 	// activator = oact;
-	G->activator = oact;
+	G->activator = game::Ent (oact);
 	// awake, dead, waiting, acted));
 	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61823, "monsterstest: request %g map %s live %g awake %g dead %g wai..."), xRequest, G->mapname, live, awake, dead, waiting, acted));
 	// };
@@ -228,7 +228,7 @@ void VR_MonstersTest_HitProbe ()
 	// entity p = VR_Player();
 	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// entity m = world;
-	m = G->world;
+	m = G->world.ofs ();
 	// float best = 3000;
 	best = 3000.0f;
 	// for(entity e = findflags(world, flags, FL_MONSTER); e; e = findflags(e, flags, FL_MONSTER))
@@ -254,7 +254,7 @@ void VR_MonstersTest_HitProbe ()
 		e = QBUILTINI(qb::findflags, e, fld::flags, G->FL_MONSTER_);
 	}
 	// if(m == world)
-	if (m == G->world)
+	if (m == G->world.ofs ())
 	{
 		// bprint("hitprobe: no monster near\n");
 		QBUILTIN(qb::bprint, QSTR(61824, "hitprobe: no monster near\n"));
@@ -290,7 +290,7 @@ void VR_MonstersTest_HitProbe ()
 		for (;;)
 		{
 			frame.loop (8);
-			t0 = (k < 4.0f) && (G->trace_ent != m);
+			t0 = (k < 4.0f) && (G->trace_ent.ofs () != m);
 			t0 = t0 && (G->trace_ent != G->world);
 			if (!(t0 && (G->trace_fraction < 1.0f))) break;
 			// traceline(trace_endpos + dir, b, MOVE_HITMODEL, trace_ent);
@@ -299,7 +299,7 @@ void VR_MonstersTest_HitProbe ()
 			k = k + 1.0f;
 		}
 		// if(trace_ent == m)
-		if (G->trace_ent == m)
+		if (G->trace_ent.ofs () == m)
 		{
 			// hits = hits + 1;
 			hits = hits + 1.0f;
@@ -332,7 +332,7 @@ void VR_MonstersTest_HitProbe ()
 		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61825, "hitprobe:   hit from %g to %g\n"), from, last));
 	}
 	// m.origin, m.solid, best, m.mins_z, m.maxs_z, hits));
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61826, "hitprobe: %s at %v (solid %g, %.0f away) box z %g..%g: %g hi..."), QF(E(m)->classname), E(m)->origin, E(m)->solid, best, E(m)->mins.z, E(m)->maxs.z, hits));
+	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61826, "hitprobe: %s at %v (solid %g, %.0f away) box z %g..%g: %g hi..."), E(m)->classname.bits (), E(m)->origin, E(m)->solid, best, E(m)->mins.z, E(m)->maxs.z, hits));
 	// };
 }
 

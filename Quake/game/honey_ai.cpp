@@ -41,7 +41,7 @@ float point_visible (glm::vec3 spot1, glm::vec3 spot2)
 	QCPP_VM ();
 	const FnFrame frame (fnum::point_visible, 5);
 	// VR_Stealth_Line(spot1, spot2, TRUE, self); // QVR: and grates, fences, glass under the stealth rules (vr_stealth.qc)
-	qc::VR_Stealth_Line(spot1, spot2, G->TRUE_, G->self);
+	qc::VR_Stealth_Line(spot1, spot2, G->TRUE_, G->self.ofs ());
 	// if(trace_inopen && trace_inwater)
 	if (G->trace_inopen && G->trace_inwater)
 	{
@@ -159,11 +159,11 @@ float canSee (int src, int targ)
 	int oself;
 	bool t0;
 	// oself = self;
-	oself = G->self;
+	oself = G->self.ofs ();
 	// res = FALSE;
 	res = G->cVR_OffHand;
 	// self = src;
-	G->self = src;
+	G->self = Ent (src);
 	// if(infront(targ))
 	t0 = qc::infront(targ) != 0.0f;
 	if (t0)
@@ -177,7 +177,7 @@ float canSee (int src, int targ)
 		}
 		// self = oself;
 	}
-	G->self = oself;
+	G->self = Ent (oself);
 	// return res;
 	return res;
 }

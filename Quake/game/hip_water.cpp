@@ -90,7 +90,7 @@ void func_bobbingwater ()
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// setmodel(self,self.model);
-	QBUILTIN(qb::setmodel, G->self, QF(self->model));
+	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
 	// self.think = bobbingwater_think;
 	self.set (&qfields::think, G->bobbingwater_think);
 	// self.count = 0;

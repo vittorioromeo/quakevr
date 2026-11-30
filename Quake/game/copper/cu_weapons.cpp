@@ -163,7 +163,7 @@ void cu_SuperDamageSound ()
 	const Ent self = game::self ();
 	float t0;
 	// if (!cu_has_quad(self)) return;
-	t0 = qc::cu_has_quad(G->self);
+	t0 = qc::cu_has_quad(G->self.ofs ());
 	if (!QI(t0))
 	{
 		return;
@@ -179,7 +179,7 @@ void cu_SuperDamageSound ()
 		// self.cu_super_sound = time + 0.9;
 		self.set (&qfields::cu_super_sound, G->time + 0.899999976f);
 		// sound (self, cu_CHAN_POWERUP, "items/damage3.wav", 1, cu_ATTN_NORM);
-		qc::sound(G->self, G->AID_LAVA_NAILS_, QSTR(53834, "items/damage3.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->AID_LAVA_NAILS_, QSTR(53834, "items/damage3.wav"), 1.0f, G->TRUE_);
 	}
 	// }
 }
@@ -244,7 +244,7 @@ void cu_W_BetterWeapon (int cu_e, float cu_new)
 	float t0;
 	int cu_oself;
 	// entity cu_oself = self;
-	cu_oself = G->self;
+	cu_oself = G->self.ofs ();
 	// if (!deathmatch)
 	if (!QI(G->deathmatch))
 	{
@@ -275,7 +275,7 @@ void cu_W_BetterWeapon (int cu_e, float cu_new)
 		}
 		// self = cu_e;
 	}
-	G->self = cu_e;
+	G->self = Ent (cu_e);
 	// if (!deathmatch || cu_W_RankForWeapon (cu_new) < cu_W_RankForWeapon (self.weapon) )
 	t0 = !G->deathmatch;
 	if (!QI(t0))
@@ -290,7 +290,7 @@ void cu_W_BetterWeapon (int cu_e, float cu_new)
 		qc::cu_W_Select(cu_new);
 	}
 	// self = cu_oself;
-	G->self = cu_oself;
+	G->self = Ent (cu_oself);
 	// }
 }
 
@@ -466,12 +466,12 @@ void cu_W_SelectBestShotgun ()
 		}
 		if (!(t0 && t1)) goto s792477;
 		// sprint (self, "not enough ammo.\n");
-		qc::sprint(G->self, QSTR(57024, "not enough ammo.\n"));
+		qc::sprint(G->self.ofs (), QSTR(57024, "not enough ammo.\n"));
 		// }
 		return;
 	}
 	// sprint(self, "no weapon.\n");
-	qc::sprint(G->self, QSTR(57023, "no weapon.\n"));
+	qc::sprint(G->self.ofs (), QSTR(57023, "no weapon.\n"));
 	// }
 s792477:
 }
@@ -495,12 +495,12 @@ void cu_W_SelectBestNailgun ()
 		}
 		if (!(t0 && t1)) goto s792498;
 		// sprint (self, "not enough ammo.\n");
-		qc::sprint(G->self, QSTR(57024, "not enough ammo.\n"));
+		qc::sprint(G->self.ofs (), QSTR(57024, "not enough ammo.\n"));
 		// }
 		return;
 	}
 	// sprint(self, "no weapon.\n");
-	qc::sprint(G->self, QSTR(57023, "no weapon.\n"));
+	qc::sprint(G->self.ofs (), QSTR(57023, "no weapon.\n"));
 	// }
 s792498:
 }
@@ -615,7 +615,7 @@ void cu_W_ChangeWeapon ()
 	if (!QI((float)((int)self->items & (int)cu_fl)))
 	{
 		// sprint (self, "no weapon.\n");
-		qc::sprint(G->self, QSTR(57023, "no weapon.\n"));
+		qc::sprint(G->self.ofs (), QSTR(57023, "no weapon.\n"));
 		// return;
 		return;
 	}
@@ -623,7 +623,7 @@ void cu_W_ChangeWeapon ()
 	if (cu_am != 0.0f)
 	{
 		// sprint (self, "not enough ammo.\n");
-		qc::sprint(G->self, QSTR(57024, "not enough ammo.\n"));
+		qc::sprint(G->self.ofs (), QSTR(57024, "not enough ammo.\n"));
 		// return;
 		return;
 	}
@@ -843,49 +843,49 @@ void cu_W_ResetWeaponState ()
 	{
 		// self.weaponmodel = VR_ModelOr("progs/v_axe2.mdl", "progs/v_axe.mdl");
 		I(OFS_RETURN) = qc::VR_ModelOr(QSTR(75795, "progs/v_axe2.mdl"), QSTR(54087, "progs/v_axe.mdl"));
-		self.set (&qfields::weaponmodel, I(OFS_RETURN));
+		self.set (&qfields::weaponmodel, game::Str (I(OFS_RETURN)));
 		// else if (self.weapon == cu_IT_SHOTGUN)
 	}
 	else if (self->weapon == G->TRUE_)
 	{
 		// self.weaponmodel = "progs/v_shot.mdl";
-		self.set (&qfields::weaponmodel, QSTR(54094, "progs/v_shot.mdl"));
+		self.set (&qfields::weaponmodel, game::Str (QSTR(54094, "progs/v_shot.mdl")));
 		// else if (self.weapon == cu_IT_SUPER_SHOTGUN)
 	}
 	else if (self->weapon == G->VR_ATT_DAGGER_)
 	{
 		// self.weaponmodel = "progs/v_shot2.mdl";
-		self.set (&qfields::weaponmodel, QSTR(54097, "progs/v_shot2.mdl"));
+		self.set (&qfields::weaponmodel, game::Str (QSTR(54097, "progs/v_shot2.mdl")));
 		// else if (self.weapon == cu_IT_NAILGUN)
 	}
 	else if (self->weapon == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
 		// self.weaponmodel = "progs/v_nail.mdl";
-		self.set (&qfields::weaponmodel, QSTR(54100, "progs/v_nail.mdl"));
+		self.set (&qfields::weaponmodel, game::Str (QSTR(54100, "progs/v_nail.mdl")));
 		// else if (self.weapon == cu_IT_SUPER_NAILGUN)
 	}
 	else if (self->weapon == G->FL_CLIENT_)
 	{
 		// self.weaponmodel = "progs/v_nail2.mdl";
-		self.set (&qfields::weaponmodel, QSTR(54104, "progs/v_nail2.mdl"));
+		self.set (&qfields::weaponmodel, game::Str (QSTR(54104, "progs/v_nail2.mdl")));
 		// else if (self.weapon == cu_IT_GRENADE_LAUNCHER)
 	}
 	else if (self->weapon == G->QVR_VRBITS0_MAINHAND_PREVGRABBING_)
 	{
 		// self.weaponmodel = "progs/v_rock.mdl";
-		self.set (&qfields::weaponmodel, QSTR(54108, "progs/v_rock.mdl"));
+		self.set (&qfields::weaponmodel, game::Str (QSTR(54108, "progs/v_rock.mdl")));
 		// else if (self.weapon == cu_IT_ROCKET_LAUNCHER)
 	}
 	else if (self->weapon == G->FL_MONSTER_)
 	{
 		// self.weaponmodel = "progs/v_rock2.mdl";
-		self.set (&qfields::weaponmodel, QSTR(54114, "progs/v_rock2.mdl"));
+		self.set (&qfields::weaponmodel, game::Str (QSTR(54114, "progs/v_rock2.mdl")));
 		// else if (self.weapon == cu_IT_LIGHTNING)
 	}
 	else if (self->weapon == G->QVR_VRBITS0_OFFHAND_RELOADING_)
 	{
 		// self.weaponmodel = "progs/v_light.mdl";
-		self.set (&qfields::weaponmodel, QSTR(54119, "progs/v_light.mdl"));
+		self.set (&qfields::weaponmodel, game::Str (QSTR(54119, "progs/v_light.mdl")));
 		// else
 		// self.weaponmodel = cu_string_null;
 	}
@@ -970,7 +970,7 @@ void cu_W_Attack ()
 		if (!E(G->self)->weapon || E(G->self)->weapon == G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_)
 		{
 			// sprint (self, "not enough ammo.\n");
-			qc::sprint(G->self, QSTR(57024, "not enough ammo.\n"));
+			qc::sprint(G->self.ofs (), QSTR(57024, "not enough ammo.\n"));
 			// return;
 			return;
 		}
@@ -1054,7 +1054,7 @@ void cu_W_Attack ()
 		// self.cu_attack_finished = time + 0.1;
 		game::self ().set (&qfields::cu_attack_finished, G->time + 0.100000001f);
 		// sound (self, cu_CHAN_AUTO, "weapons/lstart.wav", 1, cu_ATTN_NORM);
-		qc::sound(G->self, G->cVR_OffHand, QSTR(57019, "weapons/lstart.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->cVR_OffHand, QSTR(57019, "weapons/lstart.wav"), 1.0f, G->TRUE_);
 	}
 	// }
 }

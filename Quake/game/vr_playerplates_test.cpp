@@ -193,13 +193,13 @@ void VR_PPT_Hit (int p, glm::vec3 at, float dmg)
 	// entity inf = spawn();
 	inf = QBUILTINI(qb::spawn);
 	// inf.classname = "vr_ppt_inflictor";
-	Ent (inf).set (&qfields::classname, QSTR(59524, "vr_ppt_inflictor"));
+	Ent (inf).set (&qfields::classname, game::Str (QSTR(59524, "vr_ppt_inflictor")));
 	// setorigin(inf, at);
 	QBUILTIN(qb::setorigin, inf, at);
 	// p.health = 10000;
 	Ent (p).set (&qfields::health, 10000.0f);
 	// T_Damage(p, inf, world, dmg);
-	qc::T_Damage(p, inf, G->world, dmg);
+	qc::T_Damage(p, inf, G->world.ofs (), dmg);
 	// p.velocity = '0 0 0';
 	Ent (p).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// remove(inf);
@@ -401,8 +401,8 @@ void VR_PPT_Hits (int p)
 	// entity d = find(world, classname, "vr_ar_debris");
 	d = QBUILTINI(qb::find, G->world, fld::classname, QSTR(57979, "vr_ar_debris"));
 	// VR_Test_Check(d != world && vlen(d.origin - p.origin) < 80, sprintf("... where it was (%g from you)", d != world ? vlen(d.origin - p.origin) : -1));
-	t0 = d != G->world && qbi::vlen(E(d)->origin - E(p)->origin) < 80.0f;
-	t1 = d != G->world;
+	t0 = d != G->world.ofs () && qbi::vlen(E(d)->origin - E(p)->origin) < 80.0f;
+	t1 = d != G->world.ofs ();
 	if (QI(t1))
 	{
 		t1 = qbi::vlen(E(d)->origin - E(p)->origin);
@@ -442,7 +442,7 @@ void VR_PPT_Hits (int p)
 			// VR_PP_Shed(p, sp, 2, FALSE);
 			qc::VR_PP_Shed(p, sp, 2.0f, G->cVR_OffHand);
 			// VR_ART_SplitCheckBy(VR_Test_Check, "your plates", "progs/vrbody.mdl", sp);
-			qc::VR_ART_SplitCheckBy(G->VR_Test_Check, QSTR(59538, "your plates"), QSTR(57956, "progs/vrbody.mdl"), sp);
+			qc::VR_ART_SplitCheckBy(G->VR_Test_Check.num (), QSTR(59538, "your plates"), QSTR(57956, "progs/vrbody.mdl"), sp);
 		}
 		// }
 		sp = sp + 1.0f;
@@ -456,7 +456,7 @@ void VR_PPT_Hits (int p)
 	// VR_PP_Shed(p, 0, 2, FALSE);
 	qc::VR_PP_Shed(p, 0.0f, 2.0f, G->cVR_OffHand);
 	// VR_ART_SplitCheckBy(VR_Test_Check, "your plates, vr_agarmor_split 0", "progs/vrbody.mdl", 0);
-	qc::VR_ART_SplitCheckBy(G->VR_Test_Check, QSTR(59539, "your plates, vr_agarmor_split 0"), QSTR(57956, "progs/vrbody.mdl"), 0.0f);
+	qc::VR_ART_SplitCheckBy(G->VR_Test_Check.num (), QSTR(59539, "your plates, vr_agarmor_split 0"), QSTR(57956, "progs/vrbody.mdl"), 0.0f);
 	// cvar_set("vr_agarmor_split", ftos(split0));
 	QBUILTIN(qb::ftos, split0);
 	QBUILTIN(qb::cvar_set, QSTR(51209, "vr_agarmor_split"), F(OFS_RETURN));
@@ -731,17 +731,17 @@ void VR_PPT_Pick (int p, float which)
 		}
 		ternary = ternary_77503;
 	}
-	Ent (it).set (&qfields::classname, ternary);
+	Ent (it).set (&qfields::classname, game::Str (ternary));
 	// it.model = "pp";
-	Ent (it).set (&qfields::model, QSTR(59547, "pp"));
+	Ent (it).set (&qfields::model, game::Str (QSTR(59547, "pp")));
 	// entity oldself = self;
-	oldself = G->self;
+	oldself = G->self.ofs ();
 	// entity oldother = other;
-	oldother = G->other;
+	oldother = G->other.ofs ();
 	// self = it;
-	G->self = it;
+	G->self = Ent (it);
 	// other = p;
-	G->other = p;
+	G->other = Ent (p);
 	// if(which == 2)
 	if (which == 2.0f)
 	{
@@ -755,9 +755,9 @@ void VR_PPT_Pick (int p, float which)
 		qc::armor_touch();
 		// self = oldself;
 	}
-	G->self = oldself;
+	G->self = Ent (oldself);
 	// other = oldother;
-	G->other = oldother;
+	G->other = Ent (oldother);
 	// remove(it);
 	QBUILTIN(qb::remove, it);
 	// };
@@ -1342,7 +1342,7 @@ float VR_PPT_Halves (int p, int base, float back)
 	// entity t = spawn();
 	t = QBUILTINI(qb::spawn);
 	// t.model = base;
-	Ent (t).set (&qfields::model, base);
+	Ent (t).set (&qfields::model, game::Str (base));
 	// makevectors([0, p.angles_y, 0]);
 	QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->angles.y);
 	// float made = 0;
@@ -1390,7 +1390,7 @@ float VR_PPT_Halves (int p, int base, float back)
 					// entity h = spawn();
 					h = QBUILTINI(qb::spawn);
 					// h.classname = "vr_ppt_half";
-					Ent (h).set (&qfields::classname, QSTR(59572, "vr_ppt_half"));
+					Ent (h).set (&qfields::classname, game::Str (QSTR(59572, "vr_ppt_half")));
 					// setmodel(h, m);
 					QBUILTIN(qb::setmodel, h, m);
 					// h.skin = 1;
@@ -1584,17 +1584,17 @@ void VR_PPT_Look (int p)
 			if ((k >= 3.0f) && (k < 6.0f))
 			{
 				// vr_ppt_g0 = VR_PPT_LookWearer(p, 0, k - 2, 0, 100);
-				G->vr_ppt_g0 = qc::VR_PPT_LookWearer(p, 0.0f, k - 2.0f, 0.0f, 100.0f);
+				G->vr_ppt_g0 = Ent (qc::VR_PPT_LookWearer(p, 0.0f, k - 2.0f, 0.0f, 100.0f));
 			}
 			// if(k == 6)
 			if (k == 6.0f)
 			{
 				// vr_ppt_g0 = VR_PPT_LookWearer(p, 0, 1, -60, 262);
-				G->vr_ppt_g0 = qc::VR_PPT_LookWearer(p, 0.0f, 1.0f, -60.0f, 262.0f);
+				G->vr_ppt_g0 = Ent (qc::VR_PPT_LookWearer(p, 0.0f, 1.0f, -60.0f, 262.0f));
 				// vr_ppt_g1 = VR_PPT_LookWearer(p, 0, 2, 0, 262);
-				G->vr_ppt_g1 = qc::VR_PPT_LookWearer(p, 0.0f, 2.0f, 0.0f, 262.0f);
+				G->vr_ppt_g1 = Ent (qc::VR_PPT_LookWearer(p, 0.0f, 2.0f, 0.0f, 262.0f));
 				// vr_ppt_g2 = VR_PPT_LookWearer(p, 0, 3, 60, 262);
-				G->vr_ppt_g2 = qc::VR_PPT_LookWearer(p, 0.0f, 3.0f, 60.0f, 262.0f);
+				G->vr_ppt_g2 = Ent (qc::VR_PPT_LookWearer(p, 0.0f, 3.0f, 60.0f, 262.0f));
 			}
 			// else if(vr_ppt_on == 12)
 			break;
@@ -1649,7 +1649,7 @@ void VR_PPT_Look (int p)
 			if (k >= 2.0f)
 			{
 				// vr_ppt_g0 = VR_PPT_LookWearer(p, 0, 2, 0, 100);
-				G->vr_ppt_g0 = qc::VR_PPT_LookWearer(p, 0.0f, 2.0f, 0.0f, 100.0f);
+				G->vr_ppt_g0 = Ent (qc::VR_PPT_LookWearer(p, 0.0f, 2.0f, 0.0f, 100.0f));
 			}
 			// else if(vr_ppt_on == 13)
 			break;
@@ -1729,9 +1729,9 @@ void VR_PPT_Look (int p)
 					mask = 768.0f;
 				}
 				// vr_ppt_g0 = VR_ART_SpawnKind(p, 0, 0, 100);
-				G->vr_ppt_g0 = qc::VR_ART_SpawnKind(p, 0.0f, 0.0f, 100.0f);
+				G->vr_ppt_g0 = Ent (qc::VR_ART_SpawnKind(p, 0.0f, 0.0f, 100.0f));
 				// VR_AgArmor_Give(vr_ppt_g0, 1, mask);
-				qc::VR_AgArmor_Give(G->vr_ppt_g0, 1.0f, mask);
+				qc::VR_AgArmor_Give(G->vr_ppt_g0.ofs (), 1.0f, mask);
 				// if(k == 1)
 				if (k == 1.0f)
 				{
@@ -1786,7 +1786,7 @@ void VR_PPT_Look (int p)
 				if (k > 0.0f)
 				{
 					// vr_ppt_g0 = VR_PPT_LookWearer(p, 0, 2, 0, 100);
-					G->vr_ppt_g0 = qc::VR_PPT_LookWearer(p, 0.0f, 2.0f, 0.0f, 100.0f);
+					G->vr_ppt_g0 = Ent (qc::VR_PPT_LookWearer(p, 0.0f, 2.0f, 0.0f, 100.0f));
 				}
 				// vr_ppt_at0 = vr_ppt_g0.origin;
 				G->vr_ppt_at0 = E(G->vr_ppt_g0)->origin;
@@ -1852,9 +1852,9 @@ void VR_PPT_Look (int p)
 				}
 				QBUILTIN(qb::localcmd, ternary_77527);
 				// vr_ppt_g0 = VR_PPT_LookWearer(p, 0, 2, -40, 80);
-				G->vr_ppt_g0 = qc::VR_PPT_LookWearer(p, 0.0f, 2.0f, -40.0f, 80.0f);
+				G->vr_ppt_g0 = Ent (qc::VR_PPT_LookWearer(p, 0.0f, 2.0f, -40.0f, 80.0f));
 				// vr_ppt_g1 = VR_PPT_LookWearer(p, 1, 2, 40, 80);
-				G->vr_ppt_g1 = qc::VR_PPT_LookWearer(p, 1.0f, 2.0f, 40.0f, 80.0f);
+				G->vr_ppt_g1 = Ent (qc::VR_PPT_LookWearer(p, 1.0f, 2.0f, 40.0f, 80.0f));
 				// vr_ppt_at0 = vr_ppt_g0.origin;
 				G->vr_ppt_at0 = E(G->vr_ppt_g0)->origin;
 				// vr_ppt_at1 = vr_ppt_g1.origin;
@@ -1921,7 +1921,7 @@ void VR_PPT_Look (int p)
 					QBUILTIN(qb::localcmd, ternary_77532);
 					// vr_ppt_g0 = VR_PPT_LookWearer(p, kind, 2, 0, 100);
 				}
-				G->vr_ppt_g0 = qc::VR_PPT_LookWearer(p, kind, 2.0f, 0.0f, 100.0f);
+				G->vr_ppt_g0 = Ent (qc::VR_PPT_LookWearer(p, kind, 2.0f, 0.0f, 100.0f));
 				// if(k % 2 && k < 8)
 				t0 = qc::mod(k, 2.0f);
 				if (t0 && (k < 8.0f))
@@ -1951,7 +1951,7 @@ void VR_PPT_Look (int p)
 				QBUILTIN(qb::localcmd, QSTR(59574, "vr_mock_camera 0 0.95 -0.9 0 0\n"));
 				// vr_ppt_g0 = VR_PPT_LookWearer(p, floor(k / 2), 3, 0, 100);
 				F(OFS_RETURN) = qbi::floor(k / 2.0f);
-				G->vr_ppt_g0 = qc::VR_PPT_LookWearer(p, F(OFS_RETURN), 3.0f, 0.0f, 100.0f);
+				G->vr_ppt_g0 = Ent (qc::VR_PPT_LookWearer(p, F(OFS_RETURN), 3.0f, 0.0f, 100.0f));
 				// if(k % 2)
 				t0 = qc::mod(k, 2.0f) != 0.0f;
 				if (QI(t0))
@@ -1998,7 +1998,7 @@ s298694:
 				if ((G->time - G->vr_ppt_t0) > 5.0f)
 				{
 					// vr_ppt_g0.classname, vr_ppt_g0.nextthink - time, vr_ppt_g0.health));
-					QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(59596, "ppshot: FAIL timed out: the corpse's monster never took dama..."), QF(E(G->vr_ppt_g0)->classname), E(G->vr_ppt_g0)->nextthink - G->time, E(G->vr_ppt_g0)->health));
+					QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(59596, "ppshot: FAIL timed out: the corpse's monster never took dama..."), E(G->vr_ppt_g0)->classname.bits (), E(G->vr_ppt_g0)->nextthink - G->time, E(G->vr_ppt_g0)->health));
 					// VR_PPT_To(2, 0);
 					qc::VR_PPT_To(2.0f, 0.0f);
 				}
@@ -2008,7 +2008,7 @@ s298694:
 			// vr_ppt_g0.health = 1;
 			Ent (G->vr_ppt_g0).set (&qfields::health, 1.0f);
 			// T_Damage(vr_ppt_g0, p, p, 20);
-			qc::T_Damage(G->vr_ppt_g0, p, p, 20.0f);
+			qc::T_Damage(G->vr_ppt_g0.ofs (), p, p, 20.0f);
 			// vr_ppt_prog = vr_ppt_g0.frame;
 			G->vr_ppt_prog = E(G->vr_ppt_g0)->frame;
 			// return;
@@ -2078,15 +2078,15 @@ s298694:
 		if (G->vr_ppt_g0)
 		{
 			// VR_AgArmor_Break(vr_ppt_g0, 0);
-			qc::VR_AgArmor_Break(G->vr_ppt_g0, 0.0f);
+			qc::VR_AgArmor_Break(G->vr_ppt_g0.ofs (), 0.0f);
 			// VR_AgArmor_Break(vr_ppt_g0, 3);
-			qc::VR_AgArmor_Break(G->vr_ppt_g0, 3.0f);
+			qc::VR_AgArmor_Break(G->vr_ppt_g0.ofs (), 3.0f);
 			// VR_AgArmor_Break(vr_ppt_g0, 4);
-			qc::VR_AgArmor_Break(G->vr_ppt_g0, 4.0f);
+			qc::VR_AgArmor_Break(G->vr_ppt_g0.ofs (), 4.0f);
 			// VR_AgArmor_Break(vr_ppt_g0, 7);
-			qc::VR_AgArmor_Break(G->vr_ppt_g0, 7.0f);
+			qc::VR_AgArmor_Break(G->vr_ppt_g0.ofs (), 7.0f);
 			// VR_AgArmor_Break(vr_ppt_g0, 8);
-			qc::VR_AgArmor_Break(G->vr_ppt_g0, 8.0f);
+			qc::VR_AgArmor_Break(G->vr_ppt_g0.ofs (), 8.0f);
 		}
 		// dprint(sprintf("ppshot: split %g: %g plates split so far, %g debris made\n", k, vr_ar_split_made, vr_ar_debris_made));
 s298806:
@@ -2229,11 +2229,11 @@ void VR_PPT_Live (int p)
 	if (G->vr_ppt_s == 0.0f)
 	{
 		// vr_ppt_g0 = VR_PPT_LookWearer(p, 0, 1, -80, 200);
-		G->vr_ppt_g0 = qc::VR_PPT_LookWearer(p, 0.0f, 1.0f, -80.0f, 200.0f);
+		G->vr_ppt_g0 = Ent (qc::VR_PPT_LookWearer(p, 0.0f, 1.0f, -80.0f, 200.0f));
 		// vr_ppt_g1 = VR_PPT_LookWearer(p, 1, 1, 0, 200);
-		G->vr_ppt_g1 = qc::VR_PPT_LookWearer(p, 1.0f, 1.0f, 0.0f, 200.0f);
+		G->vr_ppt_g1 = Ent (qc::VR_PPT_LookWearer(p, 1.0f, 1.0f, 0.0f, 200.0f));
 		// vr_ppt_g2 = VR_PPT_LookWearer(p, 3, 1, 80, 200);
-		G->vr_ppt_g2 = qc::VR_PPT_LookWearer(p, 3.0f, 1.0f, 80.0f, 200.0f);
+		G->vr_ppt_g2 = Ent (qc::VR_PPT_LookWearer(p, 3.0f, 1.0f, 80.0f, 200.0f));
 		// vr_ppt_at0 = vr_ppt_g0.origin;
 		G->vr_ppt_at0 = E(G->vr_ppt_g0)->origin;
 		// vr_ppt_at1 = vr_ppt_g1.origin;

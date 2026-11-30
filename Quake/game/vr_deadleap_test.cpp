@@ -47,7 +47,7 @@ constexpr int VR_DL_Kill = 19752;
 constexpr int VR_DL_Next = 19753;
 constexpr int VR_DL_DoKill = 19754;
 constexpr int VR_DL_Poke = 19755;
-constexpr int VR_DeadLeap_Frame = 19756;
+[[maybe_unused]] constexpr int VR_DeadLeap_Frame = 19756; // (its function keeps QCPP_ENTERF: unused unless a release build)
 constexpr int VR_DeadLeap_Start = 19757;
 } // namespace fnum
 using game::FnFrame;

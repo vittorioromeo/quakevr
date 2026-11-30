@@ -289,14 +289,14 @@ float VR_Clash_Fx (int xSrc, float xA, float xB, glm::vec3 xAt, glm::vec3 xDir, 
 		i = i + 1.0f;
 	}
 	// vr_clash_snd = impactsound(vr_clash_rmat, vr_clash_rkind, vr_clash_rslot);
-	G->vr_clash_snd = QBUILTINI(qb::impactsound, G->vr_clash_rmat, G->vr_clash_rkind, G->vr_clash_rslot);
+	G->vr_clash_snd = game::Str (QBUILTINI(qb::impactsound, G->vr_clash_rmat, G->vr_clash_rkind, G->vr_clash_rslot));
 	// float vol = min(1, xVol * vr_clash_rvol);
 	vol = qbi::min_(1.0f, xVol * G->vr_clash_rvol);
 	// if(vr_clash_snd != "" && vol > 0)
 	if (QCPP_SNE(G->vr_clash_snd, QSTR(53425, "")) && (vol > 0.0f))
 	{
 		// sound(xSrc, CHAN_AUTO, vr_clash_snd, vol, ATTN_NORM);
-		qc::sound(xSrc, G->cVR_OffHand, G->vr_clash_snd, vol, G->TRUE_);
+		qc::sound(xSrc, G->cVR_OffHand, G->vr_clash_snd.id (), vol, G->TRUE_);
 	}
 	// if(vr_clash_rtink && vol > 0)
 	if (G->vr_clash_rtink && (vol > 0.0f))
@@ -502,7 +502,7 @@ void VR_Clash_Lines ()
 			t0 = 20.0f * qbi::min_(2.0f, speed / 3.0f);
 			amount = t0 * qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_clash_sparks));
 			// float sent = VR_Clash_Fx(self, xMa, xMb, x, dir, amount, vol, 4);
-			sent = qc::VR_Clash_Fx(G->self, xMa, xMb, x, dir, amount, vol, 4.0f);
+			sent = qc::VR_Clash_Fx(G->self.ofs (), xMa, xMb, x, dir, amount, vol, 4.0f);
 			// vr_clash_n = vr_clash_n + 1;
 			G->vr_clash_n = G->vr_clash_n + 1.0f;
 			// if(sent > 0)
@@ -564,7 +564,7 @@ void VR_Clash_Lines ()
 				}
 				else
 				{
-					ternary_77593 = G->vr_clash_snd;
+					ternary_77593 = G->vr_clash_snd.id ();
 					// vr_clash_rtink ? " and a tink" : ""));
 				}
 				if (G->vr_clash_rtink != 0.0f)

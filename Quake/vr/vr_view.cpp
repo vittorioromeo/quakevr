@@ -4708,6 +4708,31 @@ bool modelLoadPath(const qmodel_t* model, float ssgOpen, glm::vec3& port, glm::v
     return false;
 }
 
+bool modelLoadTurn(const qmodel_t* model, float ssgOpen, glm::mat3& out)
+{
+    glm::vec3 port, deep, end;
+    if(!modelLoadPath(model, ssgOpen, port, deep, end))
+    {
+        return false;
+    }
+    // (modelLoadPort's way: forward along the tube, the barrels or the bore; the open super shotgun's turned down with
+    // its barrels, about its hinge's y.)
+    out = modelmeta::is(model, modelmeta::Id::VShot2)
+              ? glm::mat3{ssgTurn({1.f, 0.f, 0.f}, ssgOpen, false), glm::vec3{0.f, 1.f, 0.f}, ssgTurn({0.f, 0.f, 1.f}, ssgOpen, false)}
+              : glm::mat3{1.f};
+    return true;
+}
+
+bool loadTurn(int hand, glm::mat3& out)
+{
+    if(hand < 0 || hand > 1 || !entities().weapon[hand].visible || !entities().weapon[hand].ent.model)
+    {
+        return false;
+    }
+    const qmodel_t* m = entities().weapon[hand].ent.model;
+    return modelLoadTurn(m, modelmeta::is(m, modelmeta::Id::VRevolver) ? revolverSwing(hand) : ssgOpenAngle(hand), out);
+}
+
 float revolverSwing(int hand)
 {
     return hand >= 0 && hand < 2 && entities().weapon[hand].visible && rvHands()[hand].gun == entities().weapon[hand].ent.model

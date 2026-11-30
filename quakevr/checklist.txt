@@ -29,6 +29,13 @@ Flat-screen or VR: the toolgun's Spawn page has a Permanent button right of the 
 Flat-screen or VR: remove one of your permanent entities with the toolgun's Remove tool, then restart the map: it stays gone (vr_toolgun_permanent_list shows it left the file) {tags:vr,flatscreen,weapons} {test:toolgun_permanent}
 Flat-screen or VR: with Arcane Dimensions installed, in id1's e1m1 (or any non-AD game) the toolgun's Spawn > Fire tab offers AD Short Brazier, AD Tall Brazier, AD Flame Pyre and AD Long Wall Torch (not greyed); each placed is drawn, lights the floor around it, crackles and shows flame particles. {tags:vr,flatscreen,mods} {test:toolgun_adfires}
 Flat-screen or VR: the toolgun's Spawn > Props > Honey Tree places a tree where aimed (before: nothing appeared, no error); the Remove tool takes it away. {tags:vr,flatscreen,mods} {test:toolgun_honeytree}
+Flat-screen or VR: In start's hall by the Hard teleporter, shoot a crucified zombie (a shotgun blast): it tears off its wall, falls as a ragdoll and gets up to come for you; a few weak hits first only make it moan. {tags:vr,flatscreen,enemies} {test:crucified_start}
+Flat-screen or VR: Throw the crate hard at another crucified zombie there: it comes off its wall and gets up the same; a gentle toss leaves it hanging. {tags:vr,flatscreen,enemies} {test:crucified_start}
+Flat-screen or VR: Toolgun, Monsters > Crucified Zombie: aim at a wall and spawn it; it hangs nailed there facing out, writhing, and comes off when shot. {tags:vr,flatscreen,enemies} {test:crucified_start}
+Flat-screen or VR: In the VR hub choose Dissolution of Eternity (or Scourge of Armagon) at its stone, go through the teleporter and take episode 1; once the level's autosave is written, die and pick Respawn: you are back in that level where the autosave was made, not on Quake's start map. {tags:vr,flatscreen} {test:deathload}
+Flat-screen: press the middle mouse button near a grunt: a front kick (the knee up, the foot snaps out at its torso, back and down), your hands drop back a little, the body leans back, the view tips and jolts on the impact; it should feel snappy and violent. {tags:flatscreen,enemies} {test:flatkick}
+Flat-screen: kick and two-handed shove the grunts in turn: the kick costs more stamina (half as much again), throws them further and knocks them down more often; V still punches. {tags:flatscreen,enemies} {test:flatkick}
+Flat-screen: Debug > Tunables > Flatscreen > Front Kick: change a part's time, the leg, the lean, the hands or the camera rows and kick again: each one changes what it says. {tags:flatscreen} {test:flatkick}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
@@ -118,6 +125,8 @@ Heavy revolver: fire a few shots, swing the cylinder out and press B/Y (or push 
 Heavy revolver: the pouch gives a taped pair of blue slugs that loads two chambers at once with the two-shell sound; with only one chamber empty one goes in and the other stays in your hand (Slug Pairs, on by default). {tags:vr,weapons} {test:revolver_reload}
 ## The grappling hook
 Hook an explosive box, a zombie and a far wall with the grappling hook and hold B/Y each time: the load (or you) comes in fast, slows as it arrives and stops short of the gun. {tags:vr,weapons} {test:grapple_reel}
+Flat-screen or VR: Reload the shotgun and the super shotgun (VR: let a shell go at the port held crooked; flat-screen: R): the shell turns quickly as it slides in, to lie along the tube or into the chambers, instead of keeping the angle it was let go at. {tags:vr,flatscreen,weapons} {test:flat_proc_reload}
+VR: Load the heavy revolver's chambers with the round held at an angle: each one turns smoothly to the bore's way as it slides into its chamber. {tags:vr,weapons} {test:revolver_reload}
 
 [5. Ropes and chains]
 ## Climbing

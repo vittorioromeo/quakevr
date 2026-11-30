@@ -60,7 +60,7 @@ void dog_start ()
 		// n.angles = self.angles;
 		Ent (n).set (&qfields::angles, E(G->self)->angles);
 		// n.classname = "monster_dog";
-		Ent (n).set (&qfields::classname, QSTR(53519, "monster_dog"));
+		Ent (n).set (&qfields::classname, game::Str (QSTR(53519, "monster_dog")));
 		// n.spawnflags = self.spawnflags;
 		Ent (n).set (&qfields::spawnflags, E(G->self)->spawnflags);
 		// n.target = self.target;
@@ -100,7 +100,7 @@ void dog_start ()
 	}
 	else
 	{
-		n = G->self;
+		n = G->self.ofs ();
 		// n.solid = SOLID_SLIDEBOX;
 	}
 	Ent (n).set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
@@ -111,7 +111,7 @@ void dog_start ()
 	// setsize(n, '-32 -32 -24', '32 32 40');
 	QBUILTIN(qb::setsize, n, glm::vec3(-32.0f, -32.0f, -24.0f), glm::vec3(32.0f, 32.0f, 40.0f));
 	// self = n;
-	G->self = n;
+	G->self = Ent (n);
 	// teleport_glitter();
 	qc::teleport_glitter();
 	// walkmonster_start();

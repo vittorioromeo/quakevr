@@ -58,7 +58,7 @@ void ad_SetupIntermissionCamera ()
 	// ad_intercam = find (world, classname, "info_intermission");
 	ad_intercam = QBUILTINI(qb::find, G->world, fld::classname, QSTR(56502, "info_intermission"));
 	// ad_prevcam = world;
-	ad_prevcam = G->world;
+	ad_prevcam = G->world.ofs ();
 	// if (ad_intercam) {
 	if (ad_intercam)
 	{
@@ -70,13 +70,13 @@ void ad_SetupIntermissionCamera ()
 			// if (!ad_prevcam) { ad_camera_ent = ad_intercam; ad_camera_ent.count = 0;}
 			if (!ad_prevcam)
 			{
-				G->ad_camera_ent = ad_intercam;
+				G->ad_camera_ent = Ent (ad_intercam);
 				Ent (G->ad_camera_ent).set (&qfields::count, 0.0f);
 				// else ad_prevcam.owner = ad_intercam;
 			}
 			else
 			{
-				Ent (ad_prevcam).set (&qfields::owner, ad_intercam);
+				Ent (ad_prevcam).set (&qfields::owner, Ent (ad_intercam));
 				// ad_prevcam = ad_intercam;
 			}
 			ad_prevcam = ad_intercam;
@@ -111,10 +111,10 @@ void ad_SetupIntermissionCamera ()
 	}
 	if (!ad_intercam)
 	{
-		ad_intercam = G->ad_client_ent;
+		ad_intercam = G->ad_client_ent.ofs ();
 	}
 	// ad_camera_ent = spawn();
-	G->ad_camera_ent = QBUILTINI(qb::spawn);
+	G->ad_camera_ent = Ent (QBUILTINI(qb::spawn));
 	// ad_camera_ent.ad_classtype = ad_CT_CAMERA;
 	Ent (G->ad_camera_ent).set (&qfields::ad_classtype, G->ad_SPEED_ROCSTEERDIS);
 	// setsize (ad_camera_ent, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
@@ -315,9 +315,9 @@ void ad_NextIntermissionCamera ()
 	if (QI(QCPP_SNE(E(self->goalentity)->target, QSTR(53425, ""))))
 	{
 		// ad_trigger_strs(self.goalentity.target, self);
-		qc::ad_trigger_strs(QI(QF(E(self->goalentity)->target)), G->self);
+		qc::ad_trigger_strs(QI(E(self->goalentity)->target.bits ()), G->self.ofs ());
 		// self.goalentity.target = "";
-		Ent (self->goalentity).set (&qfields::target, QSTR(53425, ""));
+		Ent (self->goalentity).set (&qfields::target, game::Str (QSTR(53425, "")));
 	}
 	// if (ad_fog_active && self.goalentity.fog_density > 0) {
 	t0 = G->ad_fog_active != 0.0f;
@@ -347,7 +347,7 @@ void ad_NextIntermissionCamera ()
 		// ad_trig_skybox = self.goalentity.ad_skybox;
 		G->ad_trig_skybox = E(self->goalentity)->ad_skybox;
 		// ad_trigger_skybox_change(self);
-		qc::ad_trigger_skybox_change(G->self);
+		qc::ad_trigger_skybox_change(G->self.ofs ());
 	}
 	// };
 }
@@ -457,7 +457,7 @@ void ad_StartIntermissionCamera ()
 		// self.think = ad_SUB_Null;    // Stop player.qc
 		game::self ().set (&qfields::think, G->ad_SUB_Null);
 		// ad_ResetPowerSystem(self,0,ad_FALSE);
-		qc::ad_ResetPowerSystem(G->self, 0.0f, G->cVR_OffHand);
+		qc::ad_ResetPowerSystem(G->self.ofs (), 0.0f, G->cVR_OffHand);
 		// self.goalentity = ad_camera_ent;
 		game::self ().set (&qfields::goalentity, G->ad_camera_ent);
 		// if (ad_camera_ent.count > 1 && ad_intermission_running > 0) {

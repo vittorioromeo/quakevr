@@ -63,7 +63,7 @@ void ad_info_null ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_info_null, 2);
 	// void() ad_info_null = { remove(self); };
-	I(OFS_PARM0) = G->self;
+	I(OFS_PARM0) = G->self.ofs ();
 	QCPP_BUILTIN(491852, 1, 14); // remove
 }
 
@@ -80,7 +80,7 @@ void ad_info_skyroom ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_info_skyroom, 2);
 	// void() ad_info_skyroom = { remove(self); };
-	I(OFS_PARM0) = G->self;
+	I(OFS_PARM0) = G->self.ofs ();
 	QCPP_BUILTIN(491856, 1, 14); // remove
 }
 
@@ -190,15 +190,15 @@ void ad_info_teleport_angle ()
 	const Ent self = game::self ();
 	glm::vec3 v0;
 	// self.ad_movetarget = find(world, targetname, self.ad_angletarget);
-	QBUILTIN(qb::find, G->world, fld::targetname, QF(self->ad_angletarget));
-	self.set (&qfields::ad_movetarget, I(OFS_RETURN));
+	QBUILTIN(qb::find, G->world, fld::targetname, self->ad_angletarget.bits ());
+	self.set (&qfields::ad_movetarget, Ent (I(OFS_RETURN)));
 	// if (self.ad_movetarget) {
 	if (self->ad_movetarget)
 	{
 		// if (self.ad_bsporigin) self.dest1 = ad_bmodel_origin(self);
 		if (self->ad_bsporigin != 0.0f)
 		{
-			QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self));
+			QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self.ofs ()));
 			self.set (&qfields::dest1, QV(OFS_RETURN));
 			// else self.dest1 = self.origin;
 		}
@@ -209,7 +209,7 @@ void ad_info_teleport_angle ()
 		}
 		if (E(self->ad_movetarget)->ad_bsporigin != 0.0f)
 		{
-			QSETV(OFS_RETURN, qc::ad_bmodel_origin(QI(QF(self->ad_movetarget))));
+			QSETV(OFS_RETURN, qc::ad_bmodel_origin(QI(self->ad_movetarget.bits ())));
 			self.set (&qfields::dest2, QV(OFS_RETURN));
 			// else self.dest2 = self.ad_movetarget.origin;
 		}
@@ -244,7 +244,7 @@ void ad_info_teleport_angle ()
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// self.ad_angletarget = "";
 	}
-	self.set (&qfields::ad_angletarget, QSTR(53425, ""));
+	self.set (&qfields::ad_angletarget, game::Str (QSTR(53425, "")));
 	// };
 }
 
@@ -301,7 +301,7 @@ void ad_info_teleport_destination ()
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// ad_entity_hide(self);
-		qc::ad_entity_hide(G->self);
+		qc::ad_entity_hide(G->self.ofs ());
 		// else if (self.ad_teledest < 0) {
 	}
 	else if (self->ad_teledest < 0.0f)
@@ -358,7 +358,7 @@ void ad_info_teleportinstant_dest ()
 	// self.mdl = self.model;  // Save model for later
 	self.set (&qfields::mdl, self->model);
 	// setmodel (self, self.mdl); // set size and link into world
-	QBUILTIN(qb::setmodel, G->self, QF(self->mdl));
+	QBUILTIN(qb::setmodel, G->self, self->mdl.bits ());
 	// self.ad_bbmins = self.mins; // Save bmodel bounds for later
 	self.set (&qfields::ad_bbmins, self->mins);
 	// self.ad_bbmaxs = self.maxs;
@@ -366,7 +366,7 @@ void ad_info_teleportinstant_dest ()
 	// self.ad_bsporigin = ad_TRUE;
 	self.set (&qfields::ad_bsporigin, G->TRUE_);
 	// self.oldorigin = ad_bmodel_origin(self);
-	QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self));
+	QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self.ofs ()));
 	self.set (&qfields::oldorigin, QV(OFS_RETURN));
 	// setmodel(self, "");
 	QBUILTIN(qb::setmodel, G->self, QSTR(53425, ""));
@@ -380,7 +380,7 @@ void ad_info_teleportinstant_dest ()
 		// ad_spawn_marker(self.oldorigin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->oldorigin, G->cVR_OffHand);
 		// ad_entity_hide(self);
-		qc::ad_entity_hide(G->self);
+		qc::ad_entity_hide(G->self.ofs ());
 		// else if (self.ad_teledest < 0) {
 	}
 	else if (self->ad_teledest < 0.0f)
@@ -491,7 +491,7 @@ void ad_info_command_use ()
 	}
 	self.set (&qfields::ad_attack_finished, G->time + G->ad_LARGE_TIMER);
 	// stuffcmd(self.enemy, self.message);
-	qc::stuffcmd(QI(QF(self->enemy)), QI(QF(self->message)));
+	qc::stuffcmd(QI(self->enemy.bits ()), QI(self->message.bits ()));
 	// };
 }
 
@@ -509,7 +509,7 @@ void ad_info_command ()
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// ad_entity_hide(self);
-		qc::ad_entity_hide(G->self);
+		qc::ad_entity_hide(G->self.ofs ());
 		// return;
 		return;
 	}
@@ -526,7 +526,7 @@ void ad_info_multispawn ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_info_multispawn, 2);
 	// void() ad_info_multispawn = { remove(self); }
-	I(OFS_PARM0) = G->self;
+	I(OFS_PARM0) = G->self.ofs ();
 	QCPP_BUILTIN(492200, 1, 14); // remove
 }
 

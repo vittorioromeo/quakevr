@@ -235,7 +235,7 @@ void hknight_shot (float offset)
 	int newmis;
 	glm::vec3 offang, org, vec, ternary, ternary_77513, v0;
 	// offang = vectoangles (VR_AI_Origin(self.enemy) - (vr_hk_shot_from ? vr_hk_shot_org : self.origin));
-	QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(QF(self->enemy))));
+	QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(self->enemy.bits ())));
 	v0 = QV(OFS_RETURN);
 	if (G->vr_hk_shot_from != 0.0f)
 	{
@@ -279,7 +279,7 @@ void hknight_shot (float offset)
 	// newmis = launch_spike (org, vec);
 	newmis = qc::launch_spike(org, vec);
 	// newmis.classname = "knightspike";
-	Ent (newmis).set (&qfields::classname, QSTR(55222, "knightspike"));
+	Ent (newmis).set (&qfields::classname, game::Str (QSTR(55222, "knightspike")));
 	// setmodel(newmis, "progs/k_spike.mdl");
 	QBUILTIN(qb::setmodel, newmis, QSTR(55560, "progs/k_spike.mdl"));
 	// setsize(newmis, VEC_ORIGIN, VEC_ORIGIN);
@@ -290,7 +290,7 @@ void hknight_shot (float offset)
 	QCPP_CALL(357228, 2, qct::AD_MonsterSpeed);
 	Ent (newmis).set (&qfields::velocity, vec * F(OFS_RETURN));
 	// sound(self, CHAN_WEAPON, "hknight/attack1.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTR(55561, "hknight/attack1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->TRUE_, QSTR(55561, "hknight/attack1.wav"), 1.0f, G->TRUE_);
 	// };
 }
 
@@ -367,12 +367,12 @@ void CheckContinueCharge ()
 	if (QI(t0))
 	{
 		// VR_SoundVaried(self, CHAN_WEAPON, "knight/sword2.wav", 1, ATTN_NORM);
-		qc::VR_SoundVaried(G->self, G->TRUE_, QSTR(54237, "knight/sword2.wav"), 1.0f, G->TRUE_);
+		qc::VR_SoundVaried(G->self.ofs (), G->TRUE_, QSTR(54237, "knight/sword2.wav"), 1.0f, G->TRUE_);
 		// };
 		return;
 	}
 	// VR_SoundVaried(self, CHAN_WEAPON, "knight/sword1.wav", 1, ATTN_NORM);
-	qc::VR_SoundVaried(G->self, G->TRUE_, QSTR(54513, "knight/sword1.wav"), 1.0f, G->TRUE_);
+	qc::VR_SoundVaried(G->self.ofs (), G->TRUE_, QSTR(54513, "knight/sword1.wav"), 1.0f, G->TRUE_);
 	// };
 }
 
@@ -799,12 +799,12 @@ void hknight_pain1 ()
 	{
 		// sound(self, CHAN_VOICE, VR_StatueFile("statue/pain.wav", "hknight/pain1.wav"), 1, ATTN_NORM);
 		I(OFS_RETURN) = qc::VR_StatueFile(QSTR(61968, "statue/pain.wav"), QSTR(55563, "hknight/pain1.wav"));
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QI(F(OFS_RETURN)), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(F(OFS_RETURN)), 1.0f, G->TRUE_);
 		// };
 		return;
 	}
 	// sound(self, CHAN_VOICE, "hknight/pain1.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55563, "hknight/pain1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55563, "hknight/pain1.wav"), 1.0f, G->TRUE_);
 	// };
 }
 
@@ -1079,7 +1079,7 @@ void hknight_die ()
 	if (self->health < -40.0f)
 	{
 		// sound(self, CHAN_VOICE, "player/udeath.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53745, "player/udeath.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(53745, "player/udeath.wav"), 1.0f, G->TRUE_);
 		// ThrowHead("progs/h_hellkn.mdl", self.health);
 		qc::ThrowHead(QSTR(53710, "progs/h_hellkn.mdl"), self->health);
 		// if(!VR_OtherFlags() && (self.spawnflags & 2)) // statue
@@ -1111,13 +1111,13 @@ void hknight_die ()
 	{
 		// sound(self, CHAN_VOICE, VR_StatueFile("statue/death.wav", "hknight/death1.wav"), 1, ATTN_NORM);
 		I(OFS_RETURN) = qc::VR_StatueFile(QSTR(61969, "statue/death.wav"), QSTR(55562, "hknight/death1.wav"));
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QI(F(OFS_RETURN)), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(F(OFS_RETURN)), 1.0f, G->TRUE_);
 		// else
 		// sound(self, CHAN_VOICE, "hknight/death1.wav", 1, ATTN_NORM);
 	}
 	else
 	{
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55562, "hknight/death1.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55562, "hknight/death1.wav"), 1.0f, G->TRUE_);
 		// if(random() > 0.5)
 	}
 	t0 = qbi::random() > 0.5f;
@@ -1474,7 +1474,7 @@ void hknight_magicc6 ()
 	// void()    hknight_magicc6 =[    $magicc6,    hknight_magicc7    ] {
 	QCPP_STATE(160.0f, G->hknight_magicc7);
 	// if(VR_AimCone_Wait(hknight_magicc6, VR_AIM_WIDE)) return; // QVR: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait(G->hknight_magicc6, G->VR_ATT_DAGGER_) != 0.0f;
+	t0 = qc::VR_AimCone_Wait(G->hknight_magicc6.num (), G->VR_ATT_DAGGER_) != 0.0f;
 	if (t0)
 	{
 		return;
@@ -2294,12 +2294,12 @@ void hk_idle_sound ()
 		{
 			// sound(self, CHAN_VOICE, VR_StatueFile("statue/idle.wav", "hknight/idle.wav"), 1, ATTN_IDLE);
 			I(OFS_RETURN) = qc::VR_StatueFile(QSTR(61984, "statue/idle.wav"), QSTR(55566, "hknight/idle.wav"));
-			qc::sound(G->self, G->VR_ATT_DAGGER_, QI(F(OFS_RETURN)), 1.0f, G->VR_ATT_DAGGER_);
+			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(F(OFS_RETURN)), 1.0f, G->VR_ATT_DAGGER_);
 			// };
 			return;
 		}
 		// sound(self, CHAN_VOICE, "hknight/idle.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55566, "hknight/idle.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55566, "hknight/idle.wav"), 1.0f, G->TRUE_);
 	}
 	// };
 }
@@ -2322,13 +2322,13 @@ void hknight_pain (int, float damage)
 	{
 		// sound(self, CHAN_VOICE, VR_StatueFile("statue/pain.wav", "hknight/pain1.wav"), 1, ATTN_NORM);
 		I(OFS_RETURN) = qc::VR_StatueFile(QSTR(61968, "statue/pain.wav"), QSTR(55563, "hknight/pain1.wav"));
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QI(F(OFS_RETURN)), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(F(OFS_RETURN)), 1.0f, G->TRUE_);
 		// else
 		// sound(self, CHAN_VOICE, "hknight/pain1.wav", 1, ATTN_NORM);
 	}
 	else
 	{
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55563, "hknight/pain1.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55563, "hknight/pain1.wav"), 1.0f, G->TRUE_);
 		// if(time - self.pain_finished > 5)
 	}
 	if ((G->time - self->pain_finished) > 5.0f)
@@ -2362,7 +2362,7 @@ void hknight_melee ()
 	// hknight_type = hknight_type + 1;
 	G->hknight_type = G->hknight_type + 1.0f;
 	// sound(self, CHAN_WEAPON, "hknight/slash1.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTR(55565, "hknight/slash1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->TRUE_, QSTR(55565, "hknight/slash1.wav"), 1.0f, G->TRUE_);
 	// if(hknight_type == 1)
 	if (G->hknight_type == 1.0f)
 	{
@@ -2398,7 +2398,7 @@ void hknight_pause ()
 	const Ent self = game::self ();
 	// sound(self, CHAN_VOICE, VR_StatueFile("statue/see.wav", "hknight/sight1.wav"), 1, ATTN_NORM);
 	I(OFS_RETURN) = qc::VR_StatueFile(QSTR(61985, "statue/see.wav"), QSTR(53639, "hknight/sight1.wav"));
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QI(F(OFS_RETURN)), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(F(OFS_RETURN)), 1.0f, G->TRUE_);
 	// self.takedamage = DAMAGE_AIM;
 	self.set (&qfields::takedamage, G->VR_ATT_DAGGER_);
 	// self.th_stand = hknight_stand1;
@@ -2582,7 +2582,7 @@ void monster_hell_knight ()
 			// dprint("statue not targeted\n");
 			QBUILTIN(qb::dprint, QSTR(61989, "statue not targeted\n"));
 			// dprint(self.classname);
-			QBUILTIN(qb::dprint, QF(E(G->self)->classname));
+			QBUILTIN(qb::dprint, E(G->self)->classname.bits ());
 			// dprint(" at ");
 			QBUILTIN(qb::dprint, QSTR(53810, " at "));
 			// dprint(vtos(self.origin));

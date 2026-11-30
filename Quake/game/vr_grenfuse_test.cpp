@@ -84,7 +84,7 @@ void VR_GFT_End ()
 	// entity p = VR_Player();
 	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// if(p != world)
-	if (p != G->world)
+	if (p != G->world.ofs ())
 	{
 		// p.takedamage = vr_gft_dmg;
 		Ent (p).set (&qfields::takedamage, G->vr_gft_dmg);
@@ -172,7 +172,7 @@ int VR_GFT_Launch (int p)
 	int g_, oldSelf, e;
 	glm::vec3 far_, near_;
 	// entity g = world;
-	g_ = G->world;
+	g_ = G->world.ofs ();
 	// if(vr_gft_case == 0)
 	if (G->vr_gft_case == 0.0f)
 	{
@@ -200,17 +200,17 @@ int VR_GFT_Launch (int p)
 	// near_z = far_z;
 	near_.z = far_.z;
 	// vr_gft_target = spawn();
-	G->vr_gft_target = QBUILTINI(qb::spawn);
+	G->vr_gft_target = Ent (QBUILTINI(qb::spawn));
 	// vr_gft_target.classname = "info_test_target";
-	Ent (G->vr_gft_target).set (&qfields::classname, QSTR(60740, "info_test_target"));
+	Ent (G->vr_gft_target).set (&qfields::classname, game::Str (QSTR(60740, "info_test_target")));
 	// vr_gft_target.health = 100;
 	Ent (G->vr_gft_target).set (&qfields::health, 100.0f);
 	// setorigin(vr_gft_target, far);
 	QBUILTIN(qb::setorigin, G->vr_gft_target, far_);
 	// vr_gft_shooter = spawn();
-	G->vr_gft_shooter = QBUILTINI(qb::spawn);
+	G->vr_gft_shooter = Ent (QBUILTINI(qb::spawn));
 	// vr_gft_shooter.classname = "monster_test_shooter";
-	Ent (G->vr_gft_shooter).set (&qfields::classname, QSTR(57606, "monster_test_shooter"));
+	Ent (G->vr_gft_shooter).set (&qfields::classname, game::Str (QSTR(57606, "monster_test_shooter")));
 	// vr_gft_shooter.flags = FL_MONSTER;
 	Ent (G->vr_gft_shooter).set (&qfields::flags, G->FL_MONSTER_);
 	// vr_gft_shooter.enemy = vr_gft_target;
@@ -221,13 +221,13 @@ int VR_GFT_Launch (int p)
 	QBUILTIN(qb::vectoangles, far_ - near_);
 	QSETV3(G->vr_gft_shooter, fld::angles, 329923, QV(OFS_RETURN));
 	// entity oldSelf = self;
-	oldSelf = G->self;
+	oldSelf = G->self.ofs ();
 	// self = vr_gft_shooter;
 	G->self = G->vr_gft_shooter;
 	// OgreFireGrenade();
 	qc::OgreFireGrenade();
 	// self = oldSelf;
-	G->self = oldSelf;
+	G->self = Ent (oldSelf);
 	// for(entity e = nextent(world); e; e = nextent(e))
 	e = QBUILTINI(qb::nextent, G->world);
 	for (;;)
@@ -304,7 +304,7 @@ void VR_GFT_Run (int p)
 		// vr_gft_grab = FALSE;
 		G->vr_gft_grab = G->cVR_OffHand;
 		// vr_gft_g = VR_GFT_Launch(p);
-		G->vr_gft_g = qc::VR_GFT_Launch(p);
+		G->vr_gft_g = Ent (qc::VR_GFT_Launch(p));
 		// if(vr_gft_g == world)
 		if (G->vr_gft_g == G->world)
 		{
@@ -362,7 +362,7 @@ void VR_GFT_Run (int p)
 		t0 = t0 && t1;
 		if (QI(t0))
 		{
-			t1 = !qc::VR_GFT_Gone(G->vr_gft_g);
+			t1 = !qc::VR_GFT_Gone(G->vr_gft_g.ofs ());
 		}
 		if (t0 && t1)
 		{
@@ -396,7 +396,7 @@ void VR_GFT_Run (int p)
 			QSETI(G->vr_gft_g, fld::carry_player, 330065, G->world);
 		}
 		// if(!VR_GFT_Gone(vr_gft_g))
-		t0 = qc::VR_GFT_Gone(G->vr_gft_g);
+		t0 = qc::VR_GFT_Gone(G->vr_gft_g.ofs ());
 		if (!QI(t0))
 		{
 			// return;
@@ -527,7 +527,7 @@ void VR_GrenFuseTest_Frame ()
 	// entity p = VR_Player();
 	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// if(p == world)
-	if (p == G->world)
+	if (p == G->world.ofs ())
 	{
 		// return;
 		return;
@@ -574,9 +574,9 @@ void VR_GrenFuseTest_Frame ()
 		return;
 	}
 	// entity oldSelf = self;
-	oldSelf = G->self;
+	oldSelf = G->self.ofs ();
 	// self = p; // (the hands' getters and the guns read self)
-	G->self = p;
+	G->self = Ent (p);
 	// if(ask == 1) { VR_GFT_Run(p); }
 	if (ask == 1.0f)
 	{
@@ -588,7 +588,7 @@ void VR_GrenFuseTest_Frame ()
 		qc::VR_GFT_End();
 		// self = oldSelf;
 	}
-	G->self = oldSelf;
+	G->self = Ent (oldSelf);
 	// };
 }
 } // namespace qc

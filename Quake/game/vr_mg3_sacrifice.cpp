@@ -97,13 +97,13 @@ void MG3_Sacrifice_Gib (float xTargets)
 	if (t0)
 	{
 		// sound(self, CHAN_VOICE, "player/gib.wav", 1, ATTN_NONE);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(56829, "player/gib.wav"), 1.0f, G->cVR_OffHand);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(56829, "player/gib.wav"), 1.0f, G->cVR_OffHand);
 		// else
 		// sound(self, CHAN_VOICE, "player/udeath.wav", 1, ATTN_NONE);
 	}
 	else
 	{
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53745, "player/udeath.wav"), 1.0f, G->cVR_OffHand);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(53745, "player/udeath.wav"), 1.0f, G->cVR_OffHand);
 		// mg3_sacrifices = mg3_sacrifices + 1;
 	}
 	G->mg3_sacrifices = G->mg3_sacrifices + 1.0f;
@@ -369,7 +369,7 @@ void sacrifice_counter_use ()
 		if (t0 && QF(t1))
 		{
 			// get_sacrifice_count(self);
-			qc::get_sacrifice_count(G->self);
+			qc::get_sacrifice_count(G->self.ofs ());
 		}
 		// return;
 		return;
@@ -453,7 +453,7 @@ void check_sacrifices_touch ()
 		// self.wait = 1; // (not again until 0.2 s after the last touch)
 		self.set (&qfields::wait, 1.0f);
 		// entity f = find(world, targetname, self.target);
-		f = QBUILTINI(qb::find, G->world, fld::targetname, QF(self->target));
+		f = QBUILTINI(qb::find, G->world, fld::targetname, self->target.bits ());
 		// if(f)
 		if (f)
 		{

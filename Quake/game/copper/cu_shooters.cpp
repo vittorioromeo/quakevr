@@ -87,7 +87,7 @@ void cu_spikeshooter_fire ()
 		if (QI(QCPP_SNE(self->target, G->cu_string_null)))
 		{
 			// cu_e = find(world, targetname, self.target);
-			cu_e = QBUILTINI(qb::find, G->world, fld::targetname, QF(self->target));
+			cu_e = QBUILTINI(qb::find, G->world, fld::targetname, self->target.bits ());
 		}
 		// if (cu_e)
 		if (cu_e)
@@ -107,7 +107,7 @@ void cu_spikeshooter_fire ()
 	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// sound (self, cu_CHAN_VOICE, "enforcer/enfire.wav", self.volume, cu_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55589, "enforcer/enfire.wav"), self->volume, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55589, "enforcer/enfire.wav"), self->volume, G->TRUE_);
 		// cu_dprint5("shot from ", vtos(self.origin), " at ",vtos(cu_dir), "\n");
 		QBUILTIN(qb::vtos, self->origin);
 		t0 = F(OFS_RETURN);
@@ -122,7 +122,7 @@ void cu_spikeshooter_fire ()
 	if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 	{
 		// sound (self, cu_CHAN_VOICE, "weapons/grenade.wav", self.volume, cu_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(56878, "weapons/grenade.wav"), self->volume, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(56878, "weapons/grenade.wav"), self->volume, G->TRUE_);
 		// cu_e = cu_launch_grenade(self.origin, cu_dir * self.speed);
 		cu_e = qc::cu_launch_grenade(self->origin, cu_dir * self->speed);
 		// cu_e.touch = cu_OgreGrenadeTouch;
@@ -136,21 +136,21 @@ void cu_spikeshooter_fire ()
 	if ((float)((int)self->spawnflags & (int)G->FL_CLIENT_) != 0.0f)
 	{
 		// sound (self, cu_CHAN_VOICE, "weapons/sgun1.wav", self.volume, cu_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(56737, "weapons/sgun1.wav"), self->volume, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(56737, "weapons/sgun1.wav"), self->volume, G->TRUE_);
 		// cu_e = cu_launch_rocket(self.origin, cu_dir * 1000);
 		cu_e = qc::cu_launch_rocket(self->origin, cu_dir * 1000.0f);
 		// }
 		return;
 	}
 	// sound (self, cu_CHAN_VOICE, "weapons/spike2.wav", self.volume, cu_ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(56731, "weapons/spike2.wav"), self->volume, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(56731, "weapons/spike2.wav"), self->volume, G->TRUE_);
 	// cu_e = cu_launch_nail (self.origin, cu_dir * 500);
 	cu_e = qc::cu_launch_nail(self->origin, cu_dir * 500.0f);
 	// if (self.spawnflags & cu_SF_SHOOT_SUPERSPIKE)
 	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// cu_e.classname = "superspike";
-		Ent (cu_e).set (&qfields::classname, QSTR(76010, "superspike"));
+		Ent (cu_e).set (&qfields::classname, game::Str (QSTR(76010, "superspike")));
 		// cu_e.skin = 1;
 		Ent (cu_e).set (&qfields::skin, 1.0f);
 		// cu_e.dmg = 18;
@@ -168,7 +168,7 @@ void cu_shooter_proxy_think ()
 	// self.cu_buddy.enemy = self.enemy;
 	Ent (self->cu_buddy).set (&qfields::enemy, self->enemy);
 	// cu_SUB_CallAsSelf(cu_spikeshooter_fire,self.cu_buddy);
-	qc::cu_SUB_CallAsSelf(G->cu_spikeshooter_fire, QI(QF(self->cu_buddy)));
+	qc::cu_SUB_CallAsSelf(G->cu_spikeshooter_fire.num (), QI(self->cu_buddy.bits ()));
 	// remove(self);
 	QBUILTIN(qb::remove, G->self);
 	// }
@@ -289,7 +289,7 @@ void cu_trap_spikeshooter ()
 		if (QCPP_SEQ(self->deathtype, G->cu_string_null))
 		{
 			// self.deathtype = "blew up";
-			self.set (&qfields::deathtype, QSTR(76011, "blew up"));
+			self.set (&qfields::deathtype, game::Str (QSTR(76011, "blew up")));
 		}
 		// self.speed = cu_zeroconvertdefault(self.speed, 400);
 		F(OFS_RETURN) = qc::cu_zeroconvertdefault(self->speed, 400.0f);
@@ -302,7 +302,7 @@ void cu_trap_spikeshooter ()
 		if (QCPP_SEQ(self->deathtype, G->cu_string_null))
 		{
 			// self.deathtype = "was blasted by a laser";
-			self.set (&qfields::deathtype, QSTR(76012, "was blasted by a laser"));
+			self.set (&qfields::deathtype, game::Str (QSTR(76012, "was blasted by a laser")));
 		}
 		// precache_model2 ("progs/laser.mdl");
 		QBUILTIN(qb::precache_model2, QSTR(55587, "progs/laser.mdl"));
@@ -317,7 +317,7 @@ void cu_trap_spikeshooter ()
 	if (QCPP_SEQ(self->deathtype, G->cu_string_null))
 	{
 		// self.deathtype = "was spiked";
-		self.set (&qfields::deathtype, QSTR(76013, "was spiked"));
+		self.set (&qfields::deathtype, game::Str (QSTR(76013, "was spiked")));
 	}
 	// cu_precache_sound_safe ("weapons/spike2.wav");
 	qc::cu_precache_sound_safe(QSTR(56731, "weapons/spike2.wav"));
@@ -398,7 +398,7 @@ void cu_trap_lightning_effect (glm::vec3 cu_tgt)
 		qc::WriteByte(G->VR_ATT_DAGGER_, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 		// WriteEntity (cu_MSG_ALL, self); WriteByte (cu_MSG_ALL, 0);
 	}
-	qc::WriteEntity(G->VR_ATT_DAGGER_, G->self);
+	qc::WriteEntity(G->VR_ATT_DAGGER_, G->self.ofs ());
 	qc::WriteByte(G->VR_ATT_DAGGER_, 0.0f);
 	// WriteCoord (cu_MSG_ALL, self.origin_x);
 	qc::WriteCoord(G->VR_ATT_DAGGER_, self->origin.x);
@@ -431,8 +431,8 @@ void cu_trap_lightning_fire ()
 	if (!E(G->self)->enemy)
 	{
 		// self.enemy = cu_findunlockedtarget(self, world);
-		I(OFS_RETURN) = qc::cu_findunlockedtarget(G->self, G->world);
-		game::self ().set (&qfields::enemy, I(OFS_RETURN));
+		I(OFS_RETURN) = qc::cu_findunlockedtarget(G->self.ofs (), G->world.ofs ());
+		game::self ().set (&qfields::enemy, Ent (I(OFS_RETURN)));
 	}
 	// if (!self.enemy)
 	if (!E(G->self)->enemy)
@@ -466,7 +466,7 @@ void cu_trap_lightning_fire ()
 	}
 	else
 	{
-		cu_tgt = qc::cu_BoundsCenter(QI(QF(E(G->self)->enemy)));
+		cu_tgt = qc::cu_BoundsCenter(QI(E(G->self)->enemy.bits ()));
 		// cu_nudge = normalize(cu_tgt - self.origin) * 8;
 	}
 	cu_nudge = qbi::normalize(cu_tgt - E(G->self)->origin) * 8.0f;
@@ -482,7 +482,7 @@ void cu_trap_lightning_fire ()
 		if (G->time >= E(G->self)->cu_nextmovesound)
 		{
 			// sound (self, cu_CHAN_VOICE, "misc/power.wav", self.volume, cu_ATTN_NORM);
-			qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55499, "misc/power.wav"), E(G->self)->volume, G->TRUE_);
+			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55499, "misc/power.wav"), E(G->self)->volume, G->TRUE_);
 			// self.cu_nextmovesound = time + 1.2;
 			t1 = QCPP_ADDRESS(G->self, fld::cu_nextmovesound, 810253);
 			QCPP_STOREP(t1, QI(G->time + 1.20000005f));
@@ -492,25 +492,25 @@ void cu_trap_lightning_fire ()
 	if (E(G->self)->cu_strength == 1.0f)
 	{
 		// cu_traceline2(self.origin, cu_tgt, self, 0); // hit one target and stop
-		qc::cu_traceline2(E(G->self)->origin, cu_tgt, G->self, 0.0f);
+		qc::cu_traceline2(E(G->self)->origin, cu_tgt, G->self.ofs (), 0.0f);
 		// cu_tgt = trace_endpos;
 		cu_tgt = G->trace_endpos;
 		// if (trace_ent.takedamage)
 		if (E(G->trace_ent)->takedamage != 0.0f)
 		{
 			// cu_T_Damage(trace_ent, self, self, 10, cu_DMGTYPE_LIGHTNING);
-			qc::cu_T_Damage(G->trace_ent, G->self, G->self, 10.0f, G->FL_MONSTER_);
+			qc::cu_T_Damage(G->trace_ent.ofs (), G->self.ofs (), G->self.ofs (), 10.0f, G->FL_MONSTER_);
 			// particle (trace_endpos + cu_nudge, cu_nudge * -8, 225, 40);
 			QBUILTIN(qb::particle, G->trace_endpos + cu_nudge, cu_nudge * -8.0f, 225.0f, 40.0f);
 			// sound (trace_ent, cu_CHAN_BODY, "weapons/lhit.wav", 1, cu_ATTN_NORM);
-			qc::sound(G->trace_ent, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(57012, "weapons/lhit.wav"), 1.0f, G->TRUE_);
+			qc::sound(G->trace_ent.ofs (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(57012, "weapons/lhit.wav"), 1.0f, G->TRUE_);
 		}
 		// else
 		// cu_traceline2(self.origin, cu_tgt, self, cu_TRACE_NOMONSTERS);
 	}
 	else
 	{
-		qc::cu_traceline2(E(G->self)->origin, cu_tgt, G->self, G->TRUE_);
+		qc::cu_traceline2(E(G->self)->origin, cu_tgt, G->self.ofs (), G->TRUE_);
 		// cu_tgt = trace_endpos;
 		cu_tgt = G->trace_endpos;
 		// if (!(self.spawnflags & cu_SF_LSHOOT_ONESHOT) ||  // always dmg on think in continuous mode
@@ -536,7 +536,7 @@ void cu_trap_lightning_fire ()
 			// cu_org = self.origin;
 			cu_org = E(G->self)->origin;
 			// cu_last = self;
-			cu_last = G->self;
+			cu_last = G->self.ofs ();
 			// cu_i++;
 s810311:
 			frame.loop (6);
@@ -573,12 +573,12 @@ s810311:
 			if (E(G->trace_ent)->takedamage != 0.0f)
 			{
 				// cu_last = trace_ent;
-				cu_last = G->trace_ent;
+				cu_last = G->trace_ent.ofs ();
 				// if (self.cu_strength == 2)
 				if (E(G->self)->cu_strength == 2.0f)
 				{
 					// cu_T_Damage(trace_ent, self, self, 30, cu_DMGTYPE_LIGHTNING);
-					qc::cu_T_Damage(G->trace_ent, G->self, G->self, 30.0f, G->FL_MONSTER_);
+					qc::cu_T_Damage(G->trace_ent.ofs (), G->self.ofs (), G->self.ofs (), 30.0f, G->FL_MONSTER_);
 					// particle (cu_org, cu_nudge * -8, 225, 120);
 					QBUILTIN(qb::particle, cu_org, cu_nudge * -8.0f, 225.0f, 120.0f);
 					// else
@@ -600,7 +600,7 @@ s810311:
 							if (QCPP_SEQ(E(G->trace_ent)->classname, QSTR(53517, "monster_boss")))
 							{
 								// cu_T_Damage (trace_ent, self, self, 1000, cu_DMGTYPE_LIGHTNING);
-								qc::cu_T_Damage(G->trace_ent, G->self, G->self, 1000.0f, G->FL_MONSTER_);
+								qc::cu_T_Damage(G->trace_ent.ofs (), G->self.ofs (), G->self.ofs (), 1000.0f, G->FL_MONSTER_);
 								// else if (trace_ent.classname == "monster_oldone")
 							}
 							else if (QCPP_SEQ(E(G->trace_ent)->classname, QSTR(53858, "monster_oldone")))
@@ -611,7 +611,7 @@ s810311:
 								QBUILTIN(qb::ftos, E(G->self)->cu_strength);
 								qc::cu_dprint4(t0, QSTR(53739, " "), QI(F(OFS_RETURN)), QSTR(76014, " zapping shub with a thing\n"));
 								// cu_T_Damage (trace_ent, self, self, 10001, cu_DMGTYPE_LIGHTNING); // auto-trigger one pain warble
-								qc::cu_T_Damage(G->trace_ent, G->self, G->self, 10001.0f, G->FL_MONSTER_);
+								qc::cu_T_Damage(G->trace_ent.ofs (), G->self.ofs (), G->self.ofs (), 10001.0f, G->FL_MONSTER_);
 							}
 							// else
 							// cu_T_Damage (trace_ent, self, self, trace_ent.health + cu_min(trace_ent.armorvalue, trace_ent.health / trace_ent.armortype) + 50, cu_DMGTYPE_LIGHTNING);
@@ -622,11 +622,11 @@ s810311:
 						t0 = QI(E(G->trace_ent)->health);
 						t2 = E(G->trace_ent)->armortype;
 						t0 = QI(QF(t0) + qc::cu_min(E(G->trace_ent)->armorvalue, E(G->trace_ent)->health / t2));
-						qc::cu_T_Damage(G->trace_ent, G->self, G->self, QF(t0) + 50.0f, G->FL_MONSTER_);
+						qc::cu_T_Damage(G->trace_ent.ofs (), G->self.ofs (), G->self.ofs (), QF(t0) + 50.0f, G->FL_MONSTER_);
 						// sound (trace_ent, cu_CHAN_BODY, "weapons/lhit.wav", 1, cu_ATTN_NORM);
 					}
 				}
-				qc::sound(G->trace_ent, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(57012, "weapons/lhit.wav"), 1.0f, G->TRUE_);
+				qc::sound(G->trace_ent.ofs (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(57012, "weapons/lhit.wav"), 1.0f, G->TRUE_);
 				// else if (trace_ent.classname == "monster_boss" && self.cu_strength == 3 && self.count == 10)
 			}
 			else
@@ -644,22 +644,22 @@ s810311:
 				if (QF(t0) && QF(t1))
 				{
 					// cu_last = trace_ent;
-					cu_last = G->trace_ent;
+					cu_last = G->trace_ent.ofs ();
 					// cu_dprint4(ftos(self.count)," ", ftos(self.cu_strength), " zapping cthon with a thing\n");
 					QBUILTIN(qb::ftos, E(G->self)->count);
 					t0 = QI(F(OFS_RETURN));
 					QBUILTIN(qb::ftos, E(G->self)->cu_strength);
 					qc::cu_dprint4(t0, QSTR(53739, " "), QI(F(OFS_RETURN)), QSTR(76016, " zapping cthon with a thing\n"));
 					// cu_oself = self;
-					cu_oself = G->self;
+					cu_oself = G->self.ofs ();
 					// self = trace_ent;
 					G->self = G->trace_ent;
 					// self.health = self.health - 1;
 					game::self ().set (&qfields::health, E(G->self)->health - 1.0f);
 					// cu_boss_pain(cu_activator, 1);
-					qc::cu_boss_pain(G->cu_activator, 1.0f);
+					qc::cu_boss_pain(G->cu_activator.ofs (), 1.0f);
 					// self = cu_oself;
-					G->self = cu_oself;
+					G->self = Ent (cu_oself);
 				}
 				// } while (cu_i < 8 && trace_ent != world);
 			}
@@ -707,9 +707,9 @@ void cu_trap_lightning_proxy ()
 		Ent (self->cu_buddy).set (&qfields::enemy, self->enemy);
 	}
 	// sound(self.cu_buddy, cu_CHAN_WEAPON, "weapons/lstart.wav", self.cu_buddy.volume, cu_ATTN_NORM);
-	qc::sound(QI(QF(self->cu_buddy)), G->TRUE_, QSTR(57019, "weapons/lstart.wav"), E(self->cu_buddy)->volume, G->TRUE_);
+	qc::sound(QI(self->cu_buddy.bits ()), G->TRUE_, QSTR(57019, "weapons/lstart.wav"), E(self->cu_buddy)->volume, G->TRUE_);
 	// cu_SUB_CallAsSelf(cu_trap_lightning_fire, self.cu_buddy);
-	qc::cu_SUB_CallAsSelf(G->cu_trap_lightning_fire, QI(QF(self->cu_buddy)));
+	qc::cu_SUB_CallAsSelf(G->cu_trap_lightning_fire.num (), QI(self->cu_buddy.bits ()));
 	// remove(self);
 	QBUILTIN(qb::remove, G->self);
 	// }
@@ -769,7 +769,7 @@ void cu_trap_lightning_use ()
 			return;
 		}
 		// sound(self, cu_CHAN_WEAPON, "weapons/lstart.wav", self.volume, cu_ATTN_NORM);
-		qc::sound(G->self, G->TRUE_, QSTR(57019, "weapons/lstart.wav"), E(G->self)->volume, G->TRUE_);
+		qc::sound(G->self.ofs (), G->TRUE_, QSTR(57019, "weapons/lstart.wav"), E(G->self)->volume, G->TRUE_);
 		// cu_trap_lightning_fire();
 		qc::cu_trap_lightning_fire();
 		// return;
@@ -783,14 +783,14 @@ void cu_trap_lightning_use ()
 	if (E(G->self)->state != 0.0f)
 	{
 		// sound(self, cu_CHAN_WEAPON, "weapons/lstart.wav", self.volume, cu_ATTN_NORM);
-		qc::sound(G->self, G->TRUE_, QSTR(57019, "weapons/lstart.wav"), E(G->self)->volume, G->TRUE_);
+		qc::sound(G->self.ofs (), G->TRUE_, QSTR(57019, "weapons/lstart.wav"), E(G->self)->volume, G->TRUE_);
 		// cu_trap_lightning_fire();
 		qc::cu_trap_lightning_fire();
 		// }
 		return;
 	}
 	// sound (self, cu_CHAN_VOICE, "misc/null.wav", 1, cu_ATTN_NORM); // stop zap noise
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(54326, "misc/null.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(54326, "misc/null.wav"), 1.0f, G->TRUE_);
 	// self.nextthink = 0;
 	game::self ().set (&qfields::nextthink, 0.0f);
 	// }
@@ -858,7 +858,7 @@ void cu_trap_lightning ()
 	if (QCPP_SEQ(self->deathtype, G->cu_string_null))
 	{
 		// self.deathtype = "was fried by a bolt of lightning";
-		self.set (&qfields::deathtype, QSTR(76017, "was fried by a bolt of lightning"));
+		self.set (&qfields::deathtype, game::Str (QSTR(76017, "was fried by a bolt of lightning")));
 	}
 	// }
 }

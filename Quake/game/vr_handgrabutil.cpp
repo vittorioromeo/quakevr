@@ -97,7 +97,7 @@ void VR_HandGrabUtil_UpdateState (int xEntPlayer)
 		{
 			ternary = QSTR(53514, "let go");
 		}
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(53512, "grip: %s's main hand %s at %.3f\n"), QF(E(xEntPlayer)->netname), ternary, G->time));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(53512, "grip: %s's main hand %s at %.3f\n"), E(xEntPlayer)->netname.bits (), ternary, G->time));
 	}
 	// if(cvar_hget(cvarh_vr_debug_carry) >= 2 && VRGetOffHandGrabbingBit(xEntPlayer) != VRGetOffHandPrevGrabbingBit(xEntPlayer))
 	if (qbi::cvar_hget(G->cvarh_vr_debug_carry) >= 2.0f && (!(!(float)((int)E(xEntPlayer)->vrbits0 & (int)G->VR_ATT_DAGGER_))) != (!(!(float)((int)E(xEntPlayer)->vrbits0 & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_))))
@@ -111,7 +111,7 @@ void VR_HandGrabUtil_UpdateState (int xEntPlayer)
 		{
 			ternary_77501 = QSTR(53514, "let go");
 		}
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(53515, "grip: %s's off hand %s at %.3f\n"), QF(E(xEntPlayer)->netname), ternary_77501, G->time));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(53515, "grip: %s's off hand %s at %.3f\n"), E(xEntPlayer)->netname.bits (), ternary_77501, G->time));
 	}
 	// }
 }

@@ -126,7 +126,7 @@ void MG_func_toss_toss ()
 	if (QI(QCPP_SNE(self->noise, QSTR(53425, ""))))
 	{
 		// sound (self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(self->noise)), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), 1.0f, G->TRUE_);
 	}
 	// self.think = MG_func_toss_think;
 	self.set (&qfields::think, G->MG_func_toss_think);
@@ -224,7 +224,7 @@ void func_toss ()
 	// self.movetype = MOVETYPE_PUSH;
 	self.set (&qfields::movetype, G->AID_PLASMA_);
 	// setmodel (self, self.model);
-	QBUILTIN(qb::setmodel, G->self, QF(self->model));
+	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
 	// setorigin (self, self.origin);
 	QBUILTIN(qb::setorigin, G->self, self->origin);
 	// self.oldorigin = self.origin;
@@ -257,7 +257,7 @@ void func_toss ()
 	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// self.netname = TOSS_WAVE_NETNAME;
-		self.set (&qfields::netname, G->TOSS_WAVE_NETNAME_);
+		self.set (&qfields::netname, game::Str (G->TOSS_WAVE_NETNAME_));
 		// if(!self.speed) self.speed = 200;
 		if (!QI(self->speed))
 		{
@@ -276,7 +276,7 @@ void func_toss ()
 	if (QI(QCPP_SNE(self->noise, QSTR(53425, ""))))
 	{
 		// precache_sound (self.noise);
-		QBUILTIN(qb::precache_sound, QF(self->noise));
+		QBUILTIN(qb::precache_sound, self->noise.bits ());
 	}
 	// }
 }
@@ -317,7 +317,7 @@ void func_shatter ()
 	// self.movetype = MOVETYPE_PUSH;
 	self.set (&qfields::movetype, G->AID_PLASMA_);
 	// setmodel (self, self.model);
-	QBUILTIN(qb::setmodel, G->self, QF(self->model));
+	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
 	// setorigin (self, self.origin);
 	QBUILTIN(qb::setorigin, G->self, self->origin);
 	// self.pos1 = (self.absmax - (self.size/2));

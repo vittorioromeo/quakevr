@@ -1662,6 +1662,9 @@
     <ClCompile Include="..\..\Quake\game\game_table.cpp">
       <Filter>Game</Filter>
     </ClCompile>
+    <ClInclude Include="..\..\Quake\game\game_types.h">
+      <Filter>Game</Filter>
+    </ClInclude>
     <ClCompile Include="..\..\Quake\game\hip_brk.cpp">
       <Filter>Game</Filter>
     </ClCompile>
@@ -2326,6 +2329,12 @@
       <Filter>Game</Filter>
     </ClCompile>
     <ClCompile Include="..\..\Quake\game\vr_crowbar.cpp">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\Quake\game\vr_crucified.cpp">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\Quake\game\vr_crucified_test.cpp">
       <Filter>Game</Filter>
     </ClCompile>
     <ClCompile Include="..\..\Quake\game\vr_crush.cpp">
@@ -4546,6 +4555,12 @@
       <Filter>VR</Filter>
     </ClCompile>
     <ClInclude Include="..\..\Quake\vr\vr_flathud.hpp">
+      <Filter>VR</Filter>
+    </ClInclude>
+    <ClCompile Include="..\..\Quake\vr\vr_flatkick.cpp">
+      <Filter>VR</Filter>
+    </ClCompile>
+    <ClInclude Include="..\..\Quake\vr\vr_flatkick.hpp">
       <Filter>VR</Filter>
     </ClInclude>
     <ClCompile Include="..\..\Quake\vr\vr_flatleanpose.cpp">

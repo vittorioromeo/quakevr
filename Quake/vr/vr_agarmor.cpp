@@ -3682,6 +3682,55 @@ void set_f()
     }
 }
 
+// questopt5-11: vr_agarmor_bridge_bench [n]: each joints' leather drawn now made n times each way (r_perf_off 524288 off:
+// the skin samples found once a joint; on: in each pass, as before): the time a body each way, and how many bodies' two
+// sets of matrices differ in any byte (should be 0).
+// (armed by the command, run on the leathers made in the next drawn frame: a source's bones are there only while drawn)
+struct BridgeBench
+{
+    int n{0};      // runs each way (0: not armed)
+    int frame{-1}; // the frame benched (-1: none yet)
+    int bodies{0}, differ{0};
+    double took[2]{};
+};
+BridgeBench bridgeBench; // seat-shared: a debug bench of the leathers drawn in one frame (any seat's)
+
+// One body's leather benched as bonePoses makes it; the report on the first one made after that frame.
+void bridgeBenchBody(const Shell& s, int pieces, const float* src, int have)
+{
+    BridgeBench& b = bridgeBench;
+    if(b.frame >= 0 && b.frame != host_framecount)
+    {
+        const double per = 1e6 / static_cast<double>(za::max(b.bodies, 1) * b.n);
+        Con_Printf("agarmor bridge bench: %d bodies x %d: %.2f us a body (samples found once), %.2f us (each pass); %d differ\n",
+            b.bodies, b.n, b.took[0] * per, b.took[1] * per, b.differ);
+        b = BridgeBench{};
+        return;
+    }
+    b.frame = host_framecount;
+    const float was = r_perf_off.value;
+    float made[2][bridgeMostVerts * 12]{};
+    for(int way = 0; way < 2; way++)
+    {
+        Cvar_SetValueQuick(&r_perf_off, static_cast<float>((static_cast<int>(was) & ~524288) | (way ? 524288 : 0)));
+        const double t0 = Sys_DoubleTime();
+        for(int i = 0; i < b.n; i++)
+        {
+            (void)bridgeBones(s, pieces, src, have, made[way]);
+        }
+        b.took[way] += Sys_DoubleTime() - t0;
+    }
+    Cvar_SetValueQuick(&r_perf_off, was);
+    b.bodies++;
+    b.differ += ZA_MEMCMP(made[0], made[1], sizeof(float) * 12u * static_cast<za::SizeT>(s.bridgeVerts)) != 0 ? 1 : 0;
+}
+
+void bridgeBench_f()
+{
+    bridgeBench = BridgeBench{};
+    bridgeBench.n = za::clamp(Cmd_Argc() > 1 ? Q_atoi(Cmd_Argv(1)) : 200, 1, 100000);
+}
+
 } // namespace
 
 void overridesChanged()
@@ -4160,6 +4209,10 @@ int bonePoses(const entity_t* e, const float** matrices, uint32_t* serial)
                 const float* src = nullptr;
                 const int have = VR_AliasBonePoses(&cl_entities[as->bridgeSource[k]], &src);
                 (void)bridgeBones(*s, as->bridgePieces[k], src, src ? have : 0, as->bridgeBonesOf[k]);
+                if(bridgeBench.n > 0 && src)
+                {
+                    bridgeBenchBody(*s, as->bridgePieces[k], src, have);
+                }
                 key.made = pose;
                 if(vr_agarmor_bridge_trace.value > 0.f && src)
                 {
@@ -6387,6 +6440,7 @@ void init()
     Cmd_AddCommand("vr_agarmor_check", check_f);
     Cmd_AddCommand("vr_agarmor_bridge_check", bridgeCheck_f);
     Cmd_AddCommand("vr_agarmor_bridge_stats", bridgeStats_f);
+    Cmd_AddCommand("vr_agarmor_bridge_bench", bridgeBench_f);
     Cmd_AddCommand("vr_agarmor_look_check", lookCheck_f);
     Cmd_AddCommand("vr_agarmor_pop_check", popCheck_f);
     Cmd_AddCommand("vr_agarmor_pop_sample", popSample_f);

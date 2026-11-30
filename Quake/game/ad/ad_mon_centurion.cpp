@@ -160,7 +160,7 @@ void ad_centurionhover ()
 		t0 = t0 + t1;
 		self.set (&qfields::waitmin, t0);
 		// sound(self, ad_CHAN_ITEM, "enforcer/cent_hover.wav", 1, ad_ATTN_IDLE);
-		qc::sound(G->self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QSTR(68882, "enforcer/cent_hover.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self.ofs (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QSTR(68882, "enforcer/cent_hover.wav"), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// };
 }
@@ -452,7 +452,7 @@ void ad_cent_fire ()
 	float t0;
 	glm::vec3 ad_org, ad_vec, v0;
 	// if (VR_AimCone_Wait(ad_cent_fire, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait(G->ad_cent_fire, G->TRUE_) != 0.0f;
+	t0 = qc::VR_AimCone_Wait(G->ad_cent_fire.num (), G->TRUE_) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -460,7 +460,7 @@ void ad_cent_fire ()
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
 	// sound (self, ad_CHAN_WEAPON, ad_SOUND_PLASMA_FIRE, 1, ad_ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, G->ad_SOUND_PLASMA_FIRE, 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->TRUE_, G->ad_SOUND_PLASMA_FIRE, 1.0f, G->TRUE_);
 	// makevectors (self.angles);
 	QBUILTIN(qb::makevectors, self->angles);
 	// ad_org = self.origin + ad_attack_vector(self.ad_attack_offset);
@@ -483,7 +483,7 @@ void ad_cent_atk1 ()
 	// void() ad_cent_atk1 =[ $attack1, ad_cent_atk2 ] {
 	QCPP_STATE(8.0f, G->ad_cent_atk2);
 	// sound (self, ad_CHAN_WEAPON, "enforcer/elim_pg_load.wav", 1, ad_ATTN_NORM);};
-	I(OFS_PARM0) = G->self;
+	I(OFS_PARM0) = G->self.ofs ();
 	F(OFS_PARM1) = G->TRUE_;
 	I(OFS_PARM2) = QSTR(68759, "enforcer/elim_pg_load.wav");
 	F(OFS_PARM3) = 1.0f;
@@ -627,7 +627,7 @@ void ad_cent_atk14 ()
 	// void() ad_cent_atk14 =[ $attack10, ad_cent_run1 ] {ad_ai_face();ad_SUB_CheckRefire (ad_cent_atk1);};
 	QCPP_STATE(17.0f, G->ad_cent_run1);
 	QCPP_CALL(551290, 0, qct::ad_ai_face);
-	I(OFS_PARM0) = G->ad_cent_atk1;
+	I(OFS_PARM0) = G->ad_cent_atk1.num ();
 	QCPP_CALL(551292, 1, qct::ad_SUB_CheckRefire);
 }
 
@@ -986,12 +986,12 @@ void ad_cent_pain (int, int ad_attacker, float ad_damage)
 		// if (self.lip < 0.5) sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
 		if (self->lip < 0.5f)
 		{
-			qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(self->ad_pain_sound)), 1.0f, G->TRUE_);
+			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->ad_pain_sound.bits ()), 1.0f, G->TRUE_);
 			// else sound (self, ad_CHAN_VOICE, self.ad_pain_sound2, 1, ad_ATTN_NORM);
 		}
 		else
 		{
-			qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(self->ad_pain_sound2)), 1.0f, G->TRUE_);
+			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->ad_pain_sound2.bits ()), 1.0f, G->TRUE_);
 			// if (self.ad_pain_check == 1 || self.ad_pain_check == 2) {
 		}
 		if (self->ad_pain_check == 1.0f || self->ad_pain_check == 2.0f)
@@ -1048,7 +1048,7 @@ void ad_cent_crash ()
 		if ((float)((int)self->flags & (int)G->FL_ONGROUND_) != 0.0f)
 		{
 			// sound (self, ad_CHAN_WEAPON, ad_GIB_SOUND_WOOD, 1, ad_ATTN_NORM);
-			qc::sound(G->self, G->TRUE_, G->ad_GIB_SOUND_WOOD, 1.0f, G->TRUE_);
+			qc::sound(G->self.ofs (), G->TRUE_, G->ad_GIB_SOUND_WOOD, 1.0f, G->TRUE_);
 			// self.state = ad_FALSE;
 			self.set (&qfields::state, 0.0f);
 		}
@@ -1333,14 +1333,14 @@ void ad_cent_die ()
 	// ad_monster_death_precheck();
 	qc::ad_monster_death_precheck();
 	// sound(self, ad_CHAN_ITEM, ad_SOUND_EMPTY, 1, ad_ATTN_IDLE);
-	qc::sound(G->self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, G->ad_SOUND_EMPTY, 1.0f, G->VR_ATT_DAGGER_);
+	qc::sound(G->self.ofs (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, G->ad_SOUND_EMPTY, 1.0f, G->VR_ATT_DAGGER_);
 	// if (!self.ad_gibbed) {
 	if (!QI(E(G->self)->ad_gibbed))
 	{
 		// self.state = ad_TRUE;
 		game::self ().set (&qfields::state, G->TRUE_);
 		// sound (self, ad_CHAN_VOICE, "enforcer/death1.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55588, "enforcer/death1.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55588, "enforcer/death1.wav"), 1.0f, G->TRUE_);
 		// self.velocity_x = -200 + 400*random();
 		t0 = 400.0f * qbi::random();
 		QSETF(G->self, fld::velocity_x, 551572, -200.0f + t0);
@@ -1382,33 +1382,33 @@ void ad_monster_centurion ()
 		return;
 	}
 	// self.mdl = "progs/mon_centurion.mdl";
-	self.set (&qfields::mdl, QSTR(68883, "progs/mon_centurion.mdl"));
+	self.set (&qfields::mdl, game::Str (QSTR(68883, "progs/mon_centurion.mdl")));
 	// self.ad_headmdl = "progs/h_centurion.mdl";
-	self.set (&qfields::ad_headmdl, QSTR(68884, "progs/h_centurion.mdl"));
+	self.set (&qfields::ad_headmdl, game::Str (QSTR(68884, "progs/h_centurion.mdl")));
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, QF(self->mdl));
+	QBUILTIN(qb::precache_model, self->mdl.bits ());
 	// precache_model (self.ad_headmdl);
-	QBUILTIN(qb::precache_model, QF(self->ad_headmdl));
+	QBUILTIN(qb::precache_model, self->ad_headmdl.bits ());
 	// precache_model (ad_MODEL_PROJ_PLASMA);
 	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_PLASMA);
 	// precache_sound ("enforcer/death1.wav");
 	QBUILTIN(qb::precache_sound, QSTR(55588, "enforcer/death1.wav"));
 	// self.ad_pain_sound = "enforcer/pain1.wav";
-	self.set (&qfields::ad_pain_sound, QSTR(55592, "enforcer/pain1.wav"));
+	self.set (&qfields::ad_pain_sound, game::Str (QSTR(55592, "enforcer/pain1.wav")));
 	// self.ad_pain_sound2 = "enforcer/pain2.wav";
-	self.set (&qfields::ad_pain_sound2, QSTR(55593, "enforcer/pain2.wav"));
+	self.set (&qfields::ad_pain_sound2, game::Str (QSTR(55593, "enforcer/pain2.wav")));
 	// precache_sound (self.ad_pain_sound);
-	QBUILTIN(qb::precache_sound, QF(self->ad_pain_sound));
+	QBUILTIN(qb::precache_sound, self->ad_pain_sound.bits ());
 	// precache_sound (self.ad_pain_sound2);
-	QBUILTIN(qb::precache_sound, QF(self->ad_pain_sound2));
+	QBUILTIN(qb::precache_sound, self->ad_pain_sound2.bits ());
 	// self.ad_idle_sound = "enforcer/idle1.wav";
-	self.set (&qfields::ad_idle_sound, QSTR(55591, "enforcer/idle1.wav"));
+	self.set (&qfields::ad_idle_sound, game::Str (QSTR(55591, "enforcer/idle1.wav")));
 	// precache_sound (self.ad_idle_sound);
-	QBUILTIN(qb::precache_sound, QF(self->ad_idle_sound));
+	QBUILTIN(qb::precache_sound, self->ad_idle_sound.bits ());
 	// self.ad_sight_sound = "enforcer/sight1.wav";
-	self.set (&qfields::ad_sight_sound, QSTR(53647, "enforcer/sight1.wav"));
+	self.set (&qfields::ad_sight_sound, game::Str (QSTR(53647, "enforcer/sight1.wav")));
 	// precache_sound (self.ad_sight_sound);
-	QBUILTIN(qb::precache_sound, QF(self->ad_sight_sound));
+	QBUILTIN(qb::precache_sound, self->ad_sight_sound.bits ());
 	// precache_sound ("enforcer/sight2.wav");
 	QBUILTIN(qb::precache_sound, QSTR(53648, "enforcer/sight2.wav"));
 	// precache_sound ("enforcer/sight3.wav");
@@ -1484,7 +1484,7 @@ void ad_monster_centurion ()
 	// self.ad_attack_offset = '28 8.5 24';
 	self.set (&qfields::ad_attack_offset, glm::vec3(28.0f, 8.5f, 24.0f));
 	// self.ad_deathstring = " was vaporized by a Centurion\n";
-	self.set (&qfields::ad_deathstring, QSTR(68888, " was vaporized by a Centurion\n"));
+	self.set (&qfields::ad_deathstring, game::Str (QSTR(68888, " was vaporized by a Centurion\n")));
 	// self.ad_resist_shells = self.ad_resist_nails = 0;
 	self.set (&qfields::ad_resist_nails, 0.0f);
 	self.set (&qfields::ad_resist_shells, 0.0f);

@@ -279,6 +279,10 @@ za::Vector<Item> pageDebugViews()
                   "leather's end rings on the plates' rows (and with one part worn alone), the skin between kept under it "
                   "(the console; ends on 'agarmor bridge check: N passed, M failed'). vr_agarmor_bridge_stats prints "
                   "its cost per frame since last asked."),
+        command("Time the Elbow and Knee Leather", "vr_agarmor_bridge_bench")
+            .help("vr_agarmor_bridge_bench [n]: the leather of each armoured body drawn now made n times (200) the fast "
+                  "way and the old way (r_perf_off 524288): the time a body each way, and how many bodies' matrices "
+                  "differ between the two (should be 0), in the console."),
         command("Check the Armour's Fit", "vr_agarmor_check")
             .help("vr_agarmor_check [model] [random poses]: the armour shells made twice (alike), closed, then measured on "
                   "the authored rig's rest pose, every joint near them swept and 200 random poses: body vertices inside "
@@ -1232,6 +1236,14 @@ za::Vector<Item> pageDebugReports()
             .help("vr_flatholster_test: the holster menu driven by the mouse (needs the shotgun in the right hand and the "
                   "nailgun in the left: Misc/quakevr/flatholster_test.sh sets it up): DROP, L, R, SWAP, the weapon keys, "
                   "a hand's DROP, the time scale; ends \"flatholster_test: N passed, M failed\"."),
+        command("Front Kick Test", "map vrtesthall; god; notarget; vr_flat_kick_test")
+            .help("vr_flat_kick_test [shots]: flat-screen, a fresh grunt ahead for each blow: the front kick against the two-handed "
+                  "shove: its push faster, its stamina 1.5 times, more knockdowns (same seed), its aim at the grunt's torso, and "
+                  "with nothing ahead at your own. \"shots\": screenshots of the first kick from your side. Ends "
+                  "\"flat_kick_test: N passed, M failed\"."),
+        command("Front Kick Report", "vr_flat_kick_report")
+            .help("vr_flat_kick_report: the front kick as drawn (its parts' shares, the leg, the aim) and the game's last kick "
+                  "(its aim, target, hits, push, stamina, knockdown chance). vr_flat_kick_now kicks from the console."),
         command("Torch at Nail Muzzle Test", "vr_scenario torchnail; vr_flat_torchnail_test")
             .help("vr_flat_torchnail_test [wid]: the torchnail scene, the torch taken by E into the left hand and held at the "
                   "nailgun's muzzle (7 the super nailgun, 29 the nail pistol), fired: lava nails; then Torch at Nail Muzzle off, "

@@ -173,7 +173,7 @@ float VR_AG_Freed (int e)
 	float t1 = F(77998); // (read before written on a path: the VM's slot)
 	float t0;
 	// return e != world && !e.modelindex && e.nextthink == -1 && e.solid == SOLID_NOT && e.takedamage == DAMAGE_NO;
-	t0 = e != G->world;
+	t0 = e != G->world.ofs ();
 	if (QI(t0))
 	{
 		t1 = !E(e)->modelindex;

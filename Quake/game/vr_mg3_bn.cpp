@@ -182,7 +182,7 @@ float MG3_ShalSteer (glm::vec3 dir)
 	// float dist = maxd;
 	dist = maxd;
 	// entity nearest = world;
-	nearest = G->world;
+	nearest = G->world.ofs ();
 	// entity cur = find(world, classname, "shal_missile");
 	cur = QBUILTINI(qb::find, G->world, fld::classname, QSTR(62028, "shal_missile"));
 	// while(cur)
@@ -191,7 +191,7 @@ float MG3_ShalSteer (glm::vec3 dir)
 		frame.loop (1);
 		if (!cur) break;
 		// if(cur != self)
-		if (cur != G->self)
+		if (cur != G->self.ofs ())
 		{
 			// float d = vlen(cur.origin - self.origin);
 			d = qbi::vlen(E(cur)->origin - self->origin);
@@ -211,7 +211,7 @@ float MG3_ShalSteer (glm::vec3 dir)
 	// dist = 0.25 - dist * dist * 0.25;
 	dist = 0.25f - ((dist * dist) * 0.25f);
 	// if(nearest != world)
-	if (nearest != G->world)
+	if (nearest != G->world.ofs ())
 	{
 		// dir = dir * (1 - dist) + normalize(self.origin - nearest.origin) * dist;
 		v0 = dir * (1.0f - dist);
@@ -259,7 +259,7 @@ void MG3_LaserAltTouch ()
 		// VR_Proj_Begin(QVR_PROJ_LASER, 0); // VR: every projectile's hit (weapons.qc VR_Proj_Begin)
 		qc::VR_Proj_Begin(G->VR_ATT_DAGGER_, 0.0f);
 		// T_Damage(other, self, self.owner, 15);
-		qc::T_Damage(G->other, G->self, QI(QF(E(G->self)->owner)), 15.0f);
+		qc::T_Damage(G->other.ofs (), G->self.ofs (), QI(E(G->self)->owner.bits ()), 15.0f);
 		// else
 		// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	}
@@ -297,7 +297,7 @@ void MG3_EnforcerAltLaser (glm::vec3 org)
 	// makevectors(self.angles);
 	QBUILTIN(qb::makevectors, self->angles);
 	// vector vec = normalize(VR_AI_Origin(self.enemy) - self.origin);
-	QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(QF(self->enemy))));
+	QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(self->enemy.bits ())));
 	vec = qbi::normalize(QV(OFS_RETURN) - self->origin);
 	// vec = normalize(vec + v_right * (self.mg3_altside ? 0.05 : -0.05));
 	if (self->mg3_altside != 0.0f)
@@ -318,7 +318,7 @@ void MG3_EnforcerAltLaser (glm::vec3 org)
 	// VR_AI_Tag(m);
 	qc::VR_AI_Tag(m);
 	// m.classname = "laser";
-	Ent (m).set (&qfields::classname, QSTR(55220, "laser"));
+	Ent (m).set (&qfields::classname, game::Str (QSTR(55220, "laser")));
 	// m.movetype = MOVETYPE_FLY;
 	Ent (m).set (&qfields::movetype, G->AID_LAVA_NAILS_);
 	// VR_Proj_Mark(m); // (a projectile: it meets corpses, gibs, knocked-down bodies: weapons.qc)
@@ -419,7 +419,7 @@ void MG3_WizardExtraSpikes (glm::vec3 vec)
 		// m.owner = self.owner;
 		Ent (m).set (&qfields::owner, self->owner);
 		// m.classname = "wizspike";
-		Ent (m).set (&qfields::classname, QSTR(55223, "wizspike"));
+		Ent (m).set (&qfields::classname, game::Str (QSTR(55223, "wizspike")));
 		// setmodel(m, fileexists("owned/mg3/progs/w_spike2.mdl") ? "owned/mg3/progs/w_spike2.mdl" : "progs/w_spike.mdl");
 		t0 = QBUILTINF(qb::fileexists, QSTR(63130, "owned/mg3/progs/w_spike2.mdl")) != 0.0f;
 		if (QI(t0))
@@ -471,7 +471,7 @@ void MG3_OgreBurstThink ()
 	int t1 = I(86387); // (read before written on a path: the VM's slot)
 	int ogre, oldself;
 	// entity ogre = self.owner;
-	ogre = E(G->self)->owner;
+	ogre = E(G->self)->owner.ofs ();
 	// if(ogre.health <= 0 || !ogre.enemy || ogre.mg3_burst <= 0)
 	t0 = E(ogre)->health <= 0.0f;
 	if (!QI(t0))
@@ -491,9 +491,9 @@ void MG3_OgreBurstThink ()
 		return;
 	}
 	// entity oldself = self;
-	oldself = G->self;
+	oldself = G->self.ofs ();
 	// self = ogre;
-	G->self = ogre;
+	G->self = Ent (ogre);
 	// self.mg3_burst = self.mg3_burst - 1;
 	t1 = QCPP_ADDRESS(G->self, fld::mg3_burst, 408768);
 	QCPP_STOREP(t1, QI(E(G->self)->mg3_burst - 1.0f));
@@ -513,7 +513,7 @@ void MG3_OgreBurstThink ()
 	// self.mg3_bursting = FALSE;
 	game::self ().set (&qfields::mg3_bursting, 0.0f);
 	// self = oldself;
-	G->self = oldself;
+	G->self = Ent (oldself);
 	// mg3_bn_extra = mg3_bn_extra + 1;
 	G->mg3_bn_extra = G->mg3_bn_extra + 1.0f;
 	// self.nextthink = time + 0.3;
@@ -545,7 +545,7 @@ void MG3_OgreBurst ()
 	// h.owner = self;
 	Ent (h).set (&qfields::owner, G->self);
 	// h.classname = "ogre_burst";
-	Ent (h).set (&qfields::classname, QSTR(63131, "ogre_burst"));
+	Ent (h).set (&qfields::classname, game::Str (QSTR(63131, "ogre_burst")));
 	// h.think = MG3_OgreBurstThink;
 	Ent (h).set (&qfields::think, G->MG3_OgreBurstThink);
 	// h.nextthink = time + 0.3;
@@ -569,7 +569,7 @@ glm::vec3 MG3_OgreBurstVelocity (glm::vec3 vel)
 		return vel;
 	}
 	// vector at = VR_AI_Origin(self.enemy);
-	at = qc::VR_AI_Origin(QI(QF(self->enemy)));
+	at = qc::VR_AI_Origin(QI(self->enemy.bits ()));
 	// float zBoost = at_z - self.origin_z;
 	zBoost = at.z - self->origin.z;
 	// vector flat = at - self.origin;

@@ -268,7 +268,7 @@ void ambient_use ()
 	const FnFrame frame (fnum::ambient_use, 6);
 	const Ent self = game::self ();
 	// sound(self, CHAN_VOICE, self.noise, self.volume, self.delay);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(self->noise)), self->volume, self->delay);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), self->volume, self->delay);
 	// self.use = SUB_Null;
 	self.set (&qfields::use, G->SUB_Null);
 	// }
@@ -281,7 +281,7 @@ void ambient_machine ()
 	const FnFrame frame (fnum::ambient_machine, 4);
 	const Ent self = game::self ();
 	// self.noise = "honey/machine.wav";
-	self.set (&qfields::noise, QSTR(62823, "honey/machine.wav"));
+	self.set (&qfields::noise, game::Str (QSTR(62823, "honey/machine.wav")));
 	// if(!self.volume) self.volume = 0.7;
 	if (!QI(self->volume))
 	{
@@ -293,7 +293,7 @@ void ambient_machine ()
 		self.set (&qfields::delay, G->TRUE_);
 	}
 	// precache_sound(self.noise);
-	QBUILTIN(qb::precache_sound, QF(self->noise));
+	QBUILTIN(qb::precache_sound, self->noise.bits ());
 	// self.use = ambient_use;
 	self.set (&qfields::use, G->ambient_use);
 	// }
@@ -339,25 +339,25 @@ void ambient_secret_think ()
 		if (rnd < 0.25f)
 		{
 			// sound(self, CHAN_AUTO, "honey/ting1.wav",rnd2 , 1.2);
-			qc::sound(G->self, G->cVR_OffHand, QSTR(61169, "honey/ting1.wav"), rnd2, 1.20000005f);
+			qc::sound(G->self.ofs (), G->cVR_OffHand, QSTR(61169, "honey/ting1.wav"), rnd2, 1.20000005f);
 			// else if(rnd < 0.5)
 		}
 		else if (rnd < 0.5f)
 		{
 			// sound(self, CHAN_AUTO, "honey/ting2.wav",rnd2 , 1.2);
-			qc::sound(G->self, G->cVR_OffHand, QSTR(61170, "honey/ting2.wav"), rnd2, 1.20000005f);
+			qc::sound(G->self.ofs (), G->cVR_OffHand, QSTR(61170, "honey/ting2.wav"), rnd2, 1.20000005f);
 			// else if(rnd < 0.75)
 		}
 		else if (rnd < 0.75f)
 		{
 			// sound(self, CHAN_AUTO, "honey/ting3.wav",rnd2 , 1.2);
-			qc::sound(G->self, G->cVR_OffHand, QSTR(61171, "honey/ting3.wav"), rnd2, 1.20000005f);
+			qc::sound(G->self.ofs (), G->cVR_OffHand, QSTR(61171, "honey/ting3.wav"), rnd2, 1.20000005f);
 			// else
 			// sound(self, CHAN_AUTO, "honey/ting4.wav",rnd2 , 1.2);
 		}
 		else
 		{
-			qc::sound(G->self, G->cVR_OffHand, QSTR(61172, "honey/ting4.wav"), rnd2, 1.20000005f);
+			qc::sound(G->self.ofs (), G->cVR_OffHand, QSTR(61172, "honey/ting4.wav"), rnd2, 1.20000005f);
 			// rnd = 0.2 + 3 * random();
 		}
 	}
@@ -381,13 +381,13 @@ int ambient_secret_spawn (glm::vec3 org)
 	// setorigin(ambi, org);
 	QBUILTIN(qb::setorigin, ambi, org);
 	// oself= self;
-	oself = G->self;
+	oself = G->self.ofs ();
 	// self = ambi;
-	G->self = ambi;
+	G->self = Ent (ambi);
 	// ambient_secret_think();
 	qc::ambient_secret_think();
 	// self = oself;
-	G->self = oself;
+	G->self = Ent (oself);
 	// return ambi;
 	return ambi;
 }

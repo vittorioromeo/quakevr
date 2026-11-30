@@ -99,10 +99,10 @@ int VR_Forcegrab_GetTarget (float xHand)
 	// if(xHand == cVR_OffHand) return self.offhand_fgtarget;
 	if (xHand == G->cVR_OffHand)
 	{
-		return self->offhand_fgtarget;
+		return self->offhand_fgtarget.ofs ();
 	}
 	// return self.mainhand_fgtarget;
-	return self->mainhand_fgtarget;
+	return self->mainhand_fgtarget.ofs ();
 }
 
 // vr_wpnforcegrab.qc:48
@@ -115,14 +115,14 @@ void VR_Forcegrab_Set (float xHand, int xTarget, float xLocked)
 	if (xHand == G->cVR_OffHand)
 	{
 		// self.offhand_fgtarget = xTarget;
-		self.set (&qfields::offhand_fgtarget, xTarget);
+		self.set (&qfields::offhand_fgtarget, Ent (xTarget));
 		// self.offhand_fglocked = xLocked;
 		self.set (&qfields::offhand_fglocked, xLocked);
 		// }
 		return;
 	}
 	// self.mainhand_fgtarget = xTarget;
-	self.set (&qfields::mainhand_fgtarget, xTarget);
+	self.set (&qfields::mainhand_fgtarget, Ent (xTarget));
 	// self.mainhand_fglocked = xLocked;
 	self.set (&qfields::mainhand_fglocked, xLocked);
 	// }
@@ -216,14 +216,14 @@ float VR_Forcegrab_IsPulling (float xHand)
 	float t0;
 	int pulled;
 	// entity pulled = self.mainhand_fgpulled;
-	pulled = self->mainhand_fgpulled;
+	pulled = self->mainhand_fgpulled.ofs ();
 	// if(xHand == cVR_OffHand) pulled = self.offhand_fgpulled;
 	if (xHand == G->cVR_OffHand)
 	{
-		pulled = self->offhand_fgpulled;
+		pulled = self->offhand_fgpulled.ofs ();
 	}
 	// return pulled != world && pulled.fg_state == 1 && pulled.fg_player == self && pulled.fg_hand == xHand;
-	t0 = pulled != G->world;
+	t0 = pulled != G->world.ofs ();
 	if (QI(t0))
 	{
 		t1 = E(pulled)->fg_state == 1.0f;
@@ -284,14 +284,14 @@ void VR_Forcegrab_SetPulled (float xHand, int xPulled)
 	if (xHand == G->cVR_OffHand)
 	{
 		// self.offhand_fgpulled = xPulled;
-		self.set (&qfields::offhand_fgpulled, xPulled);
+		self.set (&qfields::offhand_fgpulled, Ent (xPulled));
 		// self.offhand_fgrearm = TRUE;
 		self.set (&qfields::offhand_fgrearm, G->TRUE_);
 		// }
 		return;
 	}
 	// self.mainhand_fgpulled = xPulled;
-	self.set (&qfields::mainhand_fgpulled, xPulled);
+	self.set (&qfields::mainhand_fgpulled, Ent (xPulled));
 	// self.mainhand_fgrearm = TRUE;
 	self.set (&qfields::mainhand_fgrearm, G->TRUE_);
 	// }
@@ -347,7 +347,7 @@ float VR_Weapon_Spent (float xWid, int xInst)
 	float t1 = F(78243); // (read before written on a path: the VM's slot)
 	float t0;
 	// if(xInst == world || !(VR_IsEnemyGun(xWid) || xWid == WID_CHAINSAW || xWid == WID_FLAREGUN)) // (the flare gun: both flares out)
-	t0 = xInst == G->world;
+	t0 = xInst == G->world.ofs ();
 	if (!QI(t0))
 	{
 		t1 = qc::VR_IsEnemyGun(xWid);
@@ -401,7 +401,7 @@ float VR_Forcegrab_IsEligible (int e)
 		t1 = E(e)->fg_state != 0.0f;
 	}
 	t0 = QI(QF(t0) || t1);
-	t0 = QI(QF(t0) || (e == G->world));
+	t0 = QI(QF(t0) || (e == G->world.ofs ()));
 	if (!t0)
 	{
 		F(OFS_RETURN) = qc::VR_AxeStick_Tugging(e);
@@ -531,7 +531,7 @@ int VR_Forcegrab_FindTargetAlong (glm::vec3 handPos, glm::vec3 aim)
 	// float minCos = cos(cvar_hget(cvarh_vr_forcegrab_cone) * 0.0174533);
 	minCos = qbi::cos(qbi::cvar_hget(G->cvarh_vr_forcegrab_cone) * 0.0174532998f);
 	// entity best = world;
-	best = G->world;
+	best = G->world.ofs ();
 	// float bestScore = 0;
 	bestScore = 0.0f;
 	// for(entity e = findportalcone(handPos, range, aim, minCos); e; e = e.chain)
@@ -591,7 +591,7 @@ int VR_Forcegrab_FindTargetAlong (glm::vec3 handPos, glm::vec3 aim)
 							// traceline(handPos, c, MOVE_PORTALS, self);
 							QBUILTIN(qb::traceline, handPos, c, G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_, G->self);
 							// if(trace_ent != world && trace_ent != e && ((trace_ent.flags & FL_MONSTER) || isragdoll(trace_ent)) &&
-							t1 = G->trace_ent != e;
+							t1 = G->trace_ent.ofs () != e;
 							t0 = QI((G->trace_ent != G->world) && t1);
 							if (t0)
 							{
@@ -620,7 +620,7 @@ int VR_Forcegrab_FindTargetAlong (glm::vec3 handPos, glm::vec3 aim)
 								t0 = QI(qbi::cvar_hget(G->cvarh_developer) >= 2.0f);
 								if (!t0) goto s103002;
 								// dprint(sprintf("forcegrab: %s behind %s, skipped\n", e.classname, trace_ent.classname));
-								QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(54166, "forcegrab: %s behind %s, skipped\n"), QF(E(e)->classname), QF(E(G->trace_ent)->classname)));
+								QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(54166, "forcegrab: %s behind %s, skipped\n"), E(e)->classname.bits (), E(G->trace_ent)->classname.bits ()));
 								// continue;
 								goto s103002;
 							}
@@ -629,7 +629,7 @@ int VR_Forcegrab_FindTargetAlong (glm::vec3 handPos, glm::vec3 aim)
 						score = cosAngle - (dist * 0.000199999995f);
 						// if(best == world || score > bestScore)
 						t1 = score > bestScore;
-						if ((best == G->world) || t1)
+						if ((best == G->world.ofs ()) || t1)
 						{
 							// best = e;
 							best = e;
@@ -642,7 +642,7 @@ int VR_Forcegrab_FindTargetAlong (glm::vec3 handPos, glm::vec3 aim)
 			}
 		}
 s103002:
-		e = E(e)->chain;
+		e = E(e)->chain.ofs ();
 	}
 	// return best;
 	return best;
@@ -730,7 +730,7 @@ float VR_Forcegrab_FlatFree (float xHand)
 	float t0;
 	bool t1;
 	// return VR_Hand_Free(self, xHand, VR_HANDFREE_LOCKED) && !VR_Forcegrab_IsPulling(xHand);
-	t0 = qc::VR_Hand_Free(G->self, xHand, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	t0 = qc::VR_Hand_Free(G->self.ofs (), xHand, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	t1 = t0 != 0.0f;
 	if (t1)
 	{
@@ -794,12 +794,12 @@ void VR_Forcegrab_FlatGrab (float xWant)
 	}
 	QBUILTIN(qb::makeforward, self->v_angle);
 	// entity g = VR_Forcegrab_FindTargetAlong(VRGetHeadPos(self), v_forward);
-	QSETV(OFS_PARM0, qc::VRGetHeadPos(G->self));
+	QSETV(OFS_PARM0, qc::VRGetHeadPos(G->self.ofs ()));
 	QSETV(OFS_PARM1, G->v_forward);
 	QCPP_CALL(103151, 2, qct::VR_Forcegrab_FindTargetAlong);
 	g_ = I(OFS_RETURN);
 	// if(g == world || !VR_Forcegrab_IsEligible(g))
-	if (g_ == G->world || !qc::VR_Forcegrab_IsEligible(g_))
+	if (g_ == G->world.ofs () || !qc::VR_Forcegrab_IsEligible(g_))
 	{
 		// dprint("flat grab: nothing to take where you look\n");
 		QBUILTIN(qb::dprint, QSTR(54169, "flat grab: nothing to take where you look\n"));
@@ -811,7 +811,7 @@ void VR_Forcegrab_FlatGrab (float xWant)
 	if (QI(t0))
 	{
 		// VR_AxeStick_Tug(g, self, xHand);
-		qc::VR_AxeStick_Tug(g_, G->self, xHand);
+		qc::VR_AxeStick_Tug(g_, G->self.ofs (), xHand);
 		// return;
 		return;
 	}
@@ -838,7 +838,7 @@ void VR_Forcegrab_FlatPreview (float xHand)
 	int best;
 	bool t1;
 	// entity best = world;
-	best = G->world;
+	best = G->world.ofs ();
 	// if(cvar_hget(cvarh_vr_flat_grab_preview) && !VR_Forcegrab_IsPulling(xHand) &&
 	t0 = qbi::cvar_hget(G->cvarh_vr_flat_grab_preview);
 	t1 = t0 != 0.0f;
@@ -857,7 +857,7 @@ void VR_Forcegrab_FlatPreview (float xHand)
 		// makeforward(self.v_angle);
 		QBUILTIN(qb::makeforward, self->v_angle);
 		// best = VR_Forcegrab_FindTargetAlong(VRGetHeadPos(self), v_forward);
-		QSETV(OFS_PARM0, qc::VRGetHeadPos(G->self));
+		QSETV(OFS_PARM0, qc::VRGetHeadPos(G->self.ofs ()));
 		QSETV(OFS_PARM1, G->v_forward);
 		QCPP_CALL(103211, 2, qct::VR_Forcegrab_FindTargetAlong);
 		best = I(OFS_RETURN);
@@ -885,9 +885,9 @@ float VR_Forcegrab_FlatDropHand (float xHand)
 		// float flags = VRGetEntWeaponFlags(self, xHand);
 		flags = (self->weaponflags * (xHand != G->cVR_OffHand)) + (self->weaponflags2 * (xHand == G->cVR_OffHand));
 		// DropWeaponInHand(self, xHand, wid, flags);
-		qc::DropWeaponInHand(G->self, xHand, wid, flags);
+		qc::DropWeaponInHand(G->self.ofs (), xHand, wid, flags);
 		// VRHandStopFiring(self, xHand);
-		qc::VRHandStopFiring(G->self, xHand);
+		qc::VRHandStopFiring(G->self.ofs (), xHand);
 		// dprint(sprintf("flat drop: weapon %g out of hand %g\n", wid, xHand));
 		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(54170, "flat drop: weapon %g out of hand %g\n"), wid, xHand));
 		// return TRUE;
@@ -907,11 +907,11 @@ float VR_Forcegrab_FlatDropHand (float xHand)
 		// entity blade = VR_Hand_BusyEnt(self, xHand);
 		if (xHand == G->cVR_OffHand)
 		{
-			ternary_77504 = self->vr_hold_ent_off;
+			ternary_77504 = self->vr_hold_ent_off.ofs ();
 		}
 		else
 		{
-			ternary_77504 = self->vr_hold_ent_main;
+			ternary_77504 = self->vr_hold_ent_main.ofs ();
 		}
 		blade = ternary_77504;
 		// float otherEmbed = VRGetOtherHand(xHand);
@@ -930,11 +930,11 @@ float VR_Forcegrab_FlatDropHand (float xHand)
 		{
 			if (otherEmbed == G->cVR_OffHand)
 			{
-				ternary_77507 = self->vr_hold_ent_off;
+				ternary_77507 = self->vr_hold_ent_off.ofs ();
 			}
 			else
 			{
-				ternary_77507 = self->vr_hold_ent_main;
+				ternary_77507 = self->vr_hold_ent_main.ofs ();
 			}
 			t16 = ternary_77507 == blade;
 		}
@@ -951,9 +951,9 @@ float VR_Forcegrab_FlatDropHand (float xHand)
 		return G->TRUE_;
 	}
 	// entity box = VR_Carry_Held(self, xHand);
-	box = qc::VR_Carry_Held(G->self, xHand);
+	box = qc::VR_Carry_Held(G->self.ofs (), xHand);
 	// if(box == world)
-	if (box == G->world)
+	if (box == G->world.ofs ())
 	{
 		// return FALSE;
 		return 0.0f;
@@ -965,15 +965,15 @@ float VR_Forcegrab_FlatDropHand (float xHand)
 	t18 = t17 != 0.0f;
 	if (t18)
 	{
-		t18 = box == qc::VR_Carry_Held(G->self, other);
+		t18 = box == qc::VR_Carry_Held(G->self.ofs (), other);
 	}
 	if (t17 && t18)
 	{
 		// VR_Hand_Release(self, other, "drop");
-		qc::VR_Hand_Release(G->self, other, QSTR(54173, "drop"));
+		qc::VR_Hand_Release(G->self.ofs (), other, QSTR(54173, "drop"));
 	}
 	// VR_Hand_Release(self, xHand, "drop");
-	qc::VR_Hand_Release(G->self, xHand, QSTR(54173, "drop"));
+	qc::VR_Hand_Release(G->self.ofs (), xHand, QSTR(54173, "drop"));
 	// VR_Carry_Loose(box);
 	qc::VR_Carry_Loose(box);
 	// dprint(sprintf("flat drop: %s let go by hand %g%s\n", box.classname, xHand, box.carry_2h ? " (it was held in both)" : ""));
@@ -985,7 +985,7 @@ float VR_Forcegrab_FlatDropHand (float xHand)
 	{
 		ternary_77510 = QSTR(53425, "");
 	}
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(54174, "flat drop: %s let go by hand %g%s\n"), QF(E(box)->classname), xHand, ternary_77510));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(54174, "flat drop: %s let go by hand %g%s\n"), E(box)->classname.bits (), xHand, ternary_77510));
 	// return TRUE;
 	return G->TRUE_;
 }
@@ -1067,7 +1067,7 @@ void VR_Forcegrab_Catch (int e, int xPlayer, float xHand)
 	// dprint("force grab: caught ");
 	QBUILTIN(qb::dprint, QSTR(54181, "force grab: caught "));
 	// dprint(e.classname);
-	QBUILTIN(qb::dprint, QF(E(e)->classname));
+	QBUILTIN(qb::dprint, E(e)->classname.bits ());
 	// dprint(" at ");
 	QBUILTIN(qb::dprint, QSTR(53810, " at "));
 	// dprint(ftos(time - e.fg_arrive));
@@ -1100,19 +1100,19 @@ void VR_Forcegrab_Catch (int e, int xPlayer, float xHand)
 	// setorigin(e, handPos - (grabPoint - e.origin));
 	QBUILTIN(qb::setorigin, e, handPos - (grabPoint - E(e)->origin));
 	// entity oldSelf = self;
-	oldSelf = G->self;
+	oldSelf = G->self.ofs ();
 	// entity oldOther = other;
-	oldOther = G->other;
+	oldOther = G->other.ofs ();
 	// xPlayer.touchinghand = xHand;
 	Ent (xPlayer).set (&qfields::touchinghand, xHand);
 	// e.handtouch_hand = xHand;
 	Ent (e).set (&qfields::handtouch_hand, xHand);
 	// e.handtouch_ent = xPlayer;
-	Ent (e).set (&qfields::handtouch_ent, xPlayer);
+	Ent (e).set (&qfields::handtouch_ent, Ent (xPlayer));
 	// self = e;
-	G->self = e;
+	G->self = Ent (e);
 	// other = xPlayer;
-	G->other = xPlayer;
+	G->other = Ent (xPlayer);
 	// forcegrabCatching = TRUE;
 	G->forcegrabCatching = G->TRUE_;
 	// self.handtouch();
@@ -1123,7 +1123,7 @@ void VR_Forcegrab_Catch (int e, int xPlayer, float xHand)
 	if (E(xPlayer)->ishuman != 0.0f)
 	{
 		// self = xPlayer;
-		G->self = xPlayer;
+		G->self = Ent (xPlayer);
 		// if(!VRIsHandEmpty(xPlayer, xHand))
 		t1 = qc::VRIsHandEmpty(xPlayer, xHand);
 		if (!QI(t1))
@@ -1139,9 +1139,9 @@ void VR_Forcegrab_Catch (int e, int xPlayer, float xHand)
 		QBUILTIN(qb::dprint, QSTR(53510, "\n"));
 	}
 	// self = oldSelf;
-	G->self = oldSelf;
+	G->self = Ent (oldSelf);
 	// other = oldOther;
-	G->other = oldOther;
+	G->other = Ent (oldOther);
 	// }
 }
 
@@ -1156,11 +1156,11 @@ void VR_Forcegrab_Miss (int e)
 	// dprint("force grab: missed ");
 	QBUILTIN(qb::dprint, QSTR(54184, "force grab: missed "));
 	// dprint(e.classname);
-	QBUILTIN(qb::dprint, QF(E(e)->classname));
+	QBUILTIN(qb::dprint, E(e)->classname.bits ());
 	// dprint("\n");
 	QBUILTIN(qb::dprint, QSTR(53510, "\n"));
 	// entity p = e.fg_player;
-	p = E(e)->fg_player;
+	p = E(e)->fg_player.ofs ();
 	// float placed = FALSE;
 	placed = 0.0f;
 	// if(p.classname == "player")
@@ -1259,7 +1259,7 @@ void VR_Forcegrab_FlightThink ()
 	// self.nextthink = time; // every frame
 	self.set (&qfields::nextthink, G->time);
 	// entity p = self.fg_player;
-	p = self->fg_player;
+	p = self->fg_player.ofs ();
 	// float hand = self.fg_hand;
 	hand = self->fg_hand;
 	// if(p.classname != "player" || p.health <= 0)
@@ -1274,10 +1274,10 @@ void VR_Forcegrab_FlightThink ()
 		if (self->fg_state == 1.0f)
 		{
 			// VR_Forcegrab_Miss(self);
-			qc::VR_Forcegrab_Miss(G->self);
+			qc::VR_Forcegrab_Miss(G->self.ofs ());
 		}
 		// VR_Forcegrab_Restore(self);
-		qc::VR_Forcegrab_Restore(G->self);
+		qc::VR_Forcegrab_Restore(G->self.ofs ());
 		// return;
 		return;
 	}
@@ -1287,7 +1287,7 @@ void VR_Forcegrab_FlightThink ()
 	if (self->fg_portal < 0.0f)
 	{
 		// VR_Forcegrab_Restore(self);
-		qc::VR_Forcegrab_Restore(G->self);
+		qc::VR_Forcegrab_Restore(G->self.ofs ());
 		// self.velocity = '0 0 0';
 		self.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		// dprint("force grab: portal pull cancelled, object dropped in its room\n");
@@ -1296,7 +1296,7 @@ void VR_Forcegrab_FlightThink ()
 		return;
 	}
 	// vector grabOffset = VR_Forcegrab_GrabPoint(self) - self.origin;
-	QSETV(OFS_RETURN, qc::VR_Forcegrab_GrabPoint(G->self));
+	QSETV(OFS_RETURN, qc::VR_Forcegrab_GrabPoint(G->self.ofs ()));
 	grabOffset = QV(OFS_RETURN) - self->origin;
 	// float reach = vlen(handPos - (self.origin + grabOffset));
 	reach = qbi::vlen(handPos - (self->origin + grabOffset));
@@ -1314,7 +1314,7 @@ void VR_Forcegrab_FlightThink ()
 		if (t1 && F(OFS_RETURN))
 		{
 			// VR_Forcegrab_Catch(self, p, hand);
-			qc::VR_Forcegrab_Catch(G->self, p, hand);
+			qc::VR_Forcegrab_Catch(G->self.ofs (), p, hand);
 			// return;
 			return;
 		}
@@ -1326,14 +1326,14 @@ void VR_Forcegrab_FlightThink ()
 			// dprint("force grab: arrived, ");
 			QBUILTIN(qb::dprint, QSTR(54187, "force grab: arrived, "));
 			// VR_Forcegrab_Distances(self, handPos);
-			qc::VR_Forcegrab_Distances(G->self, handPos);
+			qc::VR_Forcegrab_Distances(G->self.ofs (), handPos);
 			// VR_Hand_Free(p, hand, VR_HANDFREE_LOCKED), VR_HandGrabUtil_IsHandGrabbing(p, hand),
 			t1 = qc::VR_Hand_Free(p, hand, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 			t17 = ((!(!(float)((int)E(p)->vrbits0 & (int)G->FL_CLIENT_))) * (hand != G->cVR_OffHand)) + ((!(!(float)((int)E(p)->vrbits0 & (int)G->VR_ATT_DAGGER_))) * (hand == G->cVR_OffHand));
 			// self.fg_arrive - VR_HandGrabUtil_Impl_GetLastGrabTime(p, hand)));
 			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(54188, "force grab: hand %g free %g, gripping %g, grip pressed %.3f ..."), hand, t1, t17, self->fg_arrive - ((E(p)->mainhand_lastgrabtime * (hand != G->cVR_OffHand)) + (E(p)->offhand_lastgrabtime * (hand == G->cVR_OffHand)))));
 			// VR_Forcegrab_Miss(self);
-			qc::VR_Forcegrab_Miss(G->self);
+			qc::VR_Forcegrab_Miss(G->self.ofs ());
 			// return;
 			return;
 		}
@@ -1385,7 +1385,7 @@ void VR_Forcegrab_FlightThink ()
 	if (t1 && F(OFS_RETURN))
 	{
 		// VR_Forcegrab_Catch(self, p, hand);
-		qc::VR_Forcegrab_Catch(G->self, p, hand);
+		qc::VR_Forcegrab_Catch(G->self.ofs (), p, hand);
 		// return;
 		return;
 	}
@@ -1393,7 +1393,7 @@ void VR_Forcegrab_FlightThink ()
 	if (G->time >= (self->fg_arrive + 0.400000006f))
 	{
 		// VR_Forcegrab_Restore(self);
-		qc::VR_Forcegrab_Restore(G->self);
+		qc::VR_Forcegrab_Restore(G->self.ofs ());
 	}
 	// }
 }
@@ -1495,7 +1495,7 @@ void VR_Forcegrab_Launch (int e, float xHand)
 	// dprint("force grab: ");
 	QBUILTIN(qb::dprint, QSTR(54191, "force grab: "));
 	// dprint(e.classname);
-	QBUILTIN(qb::dprint, QF(E(e)->classname));
+	QBUILTIN(qb::dprint, E(e)->classname.bits ());
 	// dprint(" flies ");
 	QBUILTIN(qb::dprint, QSTR(54192, " flies "));
 	// dprint(ftos(dist));
@@ -1584,7 +1584,7 @@ void VR_Forcegrab_HandFrame (float xHand)
 	int target, best;
 	glm::vec3 v3, v6;
 	// if(VR_FoeGrab_HandHolds(self, xHand))
-	t0 = qc::VR_FoeGrab_HandHolds(G->self, xHand) != 0.0f;
+	t0 = qc::VR_FoeGrab_HandHolds(G->self.ofs (), xHand) != 0.0f;
 	if (QI(t0))
 	{
 		// if(xHand == cVR_OffHand) { self.offhand_fgheldfoe = time; self.offhand_fgrearm = TRUE; }
@@ -1612,7 +1612,7 @@ void VR_Forcegrab_HandFrame (float xHand)
 	if (G->time < (ternary + G->cVR_Forcegrab_AfterFoe))
 	{
 		// VR_Forcegrab_Set(xHand, world, FALSE);
-		qc::VR_Forcegrab_Set(xHand, G->world, G->cVR_OffHand);
+		qc::VR_Forcegrab_Set(xHand, G->world.ofs (), G->cVR_OffHand);
 		// VR_Forcegrab_WaitsForRelease(xHand, VRGetFireButtonPressed(xHand)); // (the trigger let go meanwhile counts)
 		qc::VR_Forcegrab_WaitsForRelease(xHand, (self->button0 * (xHand != G->cVR_OffHand)) + (self->button3 * (xHand == G->cVR_OffHand)));
 		// return;
@@ -1639,7 +1639,7 @@ void VR_Forcegrab_HandFrame (float xHand)
 			QBUILTIN(qb::dprint, QSTR(54198, "forcegrab: off while climbing\n"));
 		}
 		// VR_Forcegrab_Set(xHand, world, FALSE);
-		qc::VR_Forcegrab_Set(xHand, G->world, G->cVR_OffHand);
+		qc::VR_Forcegrab_Set(xHand, G->world.ofs (), G->cVR_OffHand);
 		// return;
 		return;
 	}
@@ -1658,17 +1658,17 @@ void VR_Forcegrab_HandFrame (float xHand)
 	if (!QI(t12))
 	{
 		// !VR_Hand_Free(self, xHand, VR_HANDFREE_LOCKED))
-		t13 = !qc::VR_Hand_Free(G->self, xHand, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		t13 = !qc::VR_Hand_Free(G->self.ofs (), xHand, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	}
 	if (t12 || t13)
 	{
 		// VR_Forcegrab_Set(xHand, world, FALSE);
-		qc::VR_Forcegrab_Set(xHand, G->world, G->cVR_OffHand);
+		qc::VR_Forcegrab_Set(xHand, G->world.ofs (), G->cVR_OffHand);
 		// return;
 		return;
 	}
 	// if(VR_FlatPlay(self))
-	t12 = qc::VR_FlatPlay(G->self) != 0.0f;
+	t12 = qc::VR_FlatPlay(G->self.ofs ()) != 0.0f;
 	if (QI(t12))
 	{
 		// VR_Forcegrab_FlatPreview(xHand);
@@ -1690,12 +1690,12 @@ void VR_Forcegrab_HandFrame (float xHand)
 	if (t16 || F(OFS_RETURN))
 	{
 		// VR_Forcegrab_Set(xHand, world, FALSE);
-		qc::VR_Forcegrab_Set(xHand, G->world, G->cVR_OffHand);
+		qc::VR_Forcegrab_Set(xHand, G->world.ofs (), G->cVR_OffHand);
 		// return;
 		return;
 	}
 	// if(VR_Forcegrab_IsHandBusy(self, xHand))
-	t16 = qc::VR_Forcegrab_IsHandBusy(G->self, xHand) != 0.0f;
+	t16 = qc::VR_Forcegrab_IsHandBusy(G->self.ofs (), xHand) != 0.0f;
 	if (QI(t16))
 	{
 		// if(!trigger || !VR_Forcegrab_IsEligible(target) ||
@@ -1715,7 +1715,7 @@ void VR_Forcegrab_HandFrame (float xHand)
 		if (t16 || t19)
 		{
 			// VR_Forcegrab_Set(xHand, world, FALSE);
-			qc::VR_Forcegrab_Set(xHand, G->world, G->cVR_OffHand);
+			qc::VR_Forcegrab_Set(xHand, G->world.ofs (), G->cVR_OffHand);
 			// return;
 			return;
 		}
@@ -1728,16 +1728,16 @@ void VR_Forcegrab_HandFrame (float xHand)
 			if (QI(t16))
 			{
 				// VR_AxeStick_Tug(target, self, xHand);
-				qc::VR_AxeStick_Tug(target, G->self, xHand);
+				qc::VR_AxeStick_Tug(target, G->self.ofs (), xHand);
 				// VR_Forcegrab_Set(xHand, world, FALSE);
-				qc::VR_Forcegrab_Set(xHand, G->world, G->cVR_OffHand);
+				qc::VR_Forcegrab_Set(xHand, G->world.ofs (), G->cVR_OffHand);
 				// return;
 				return;
 			}
 			// VR_Forcegrab_Launch(target, xHand);
 			qc::VR_Forcegrab_Launch(target, xHand);
 			// VR_Forcegrab_Set(xHand, world, FALSE);
-			qc::VR_Forcegrab_Set(xHand, G->world, G->cVR_OffHand);
+			qc::VR_Forcegrab_Set(xHand, G->world.ofs (), G->cVR_OffHand);
 			// VR_Forcegrab_SetPulled(xHand, target);
 			qc::VR_Forcegrab_SetPulled(xHand, target);
 			// return;
@@ -1756,23 +1756,23 @@ void VR_Forcegrab_HandFrame (float xHand)
 	if ((((!(!(float)((int)self->vrbits0 & (int)G->FL_CLIENT_))) * (xHand != G->cVR_OffHand)) + ((!(!(float)((int)self->vrbits0 & (int)G->VR_ATT_DAGGER_))) * (xHand == G->cVR_OffHand))) != 0.0f)
 	{
 		// VR_Forcegrab_Set(xHand, world, FALSE);
-		qc::VR_Forcegrab_Set(xHand, G->world, G->cVR_OffHand);
+		qc::VR_Forcegrab_Set(xHand, G->world.ofs (), G->cVR_OffHand);
 		// return;
 		return;
 	}
 	// entity best = VR_Forcegrab_FindTarget(xHand);
 	best = qc::VR_Forcegrab_FindTarget(xHand);
 	// if(best != target && best != world && cvar_hget(cvarh_vr_forcegrab_eligible_haptics))
-	if (((best != target) && (best != G->world)) && qbi::cvar_hget(G->cvarh_vr_forcegrab_eligible_haptics))
+	if (((best != target) && (best != G->world.ofs ())) && qbi::cvar_hget(G->cvarh_vr_forcegrab_eligible_haptics))
 	{
 		// VR_Haptic_ForceEligible(xHand);
 		qc::VR_Haptic_ForceEligible(xHand);
 	}
 	// if(best == world)
-	if (best == G->world)
+	if (best == G->world.ofs ())
 	{
 		// VR_Forcegrab_Set(xHand, world, FALSE);
-		qc::VR_Forcegrab_Set(xHand, G->world, G->cVR_OffHand);
+		qc::VR_Forcegrab_Set(xHand, G->world.ofs (), G->cVR_OffHand);
 		// return;
 		return;
 	}

@@ -5900,7 +5900,7 @@ void VR_RPK_Load (float r)
 		qc::VR_RPK_Build();
 	}
 	// vr_rpk_cls = vr_rpk_rcls[r];
-	G->vr_rpk_cls = (qc::ArrayGet_vr_rpk_rcls(r), I(OFS_RETURN));
+	G->vr_rpk_cls = game::Str ((qc::ArrayGet_vr_rpk_rcls(r), I(OFS_RETURN)));
 	// vr_rpk_sf = vr_rpk_rsf[r];
 	G->vr_rpk_sf = (qc::ArrayGet_vr_rpk_rsf(r), F(OFS_RETURN));
 	// vr_rpk_cat = vr_rpk_rcat[r];
@@ -5942,7 +5942,7 @@ float VR_RPK_RowOf (int e)
 		qc::VR_RPK_Build();
 	}
 	// string c = e.classname;
-	c = E(e)->classname;
+	c = E(e)->classname.id ();
 	// if(c == "item_armorinv") c = "item_armorInv"; // (both spellings spawn it)
 	if (QCPP_SEQ(c, QSTR(57180, "item_armorinv")))
 	{
@@ -6170,7 +6170,7 @@ void VR_RunPickups_ItemSpawned ()
 		return;
 	}
 	// float r = VR_RPK_RowOf(self);
-	r = qc::VR_RPK_RowOf(G->self);
+	r = qc::VR_RPK_RowOf(G->self.ofs ());
 	// if(r < 0) return;
 	if (r < 0.0f)
 	{
@@ -6191,7 +6191,7 @@ void VR_RunPickups_ItemSpawned ()
 		return;
 	}
 	// self.vr_rpk_row = VR_RPK_Protected(self) ? -(r + 1) : r + 1;
-	t0 = qc::VR_RPK_Protected(G->self) != 0.0f;
+	t0 = qc::VR_RPK_Protected(G->self.ofs ()) != 0.0f;
 	if (QI(t0))
 	{
 		ternary = 0.0f - (r + 1.0f);
@@ -6404,9 +6404,9 @@ int VR_RPK_Make (int e, float r0, float r)
 	// setorigin(n, at);
 	QBUILTIN(qb::setorigin, n, at);
 	// entity oldself = self;
-	oldself = G->self;
+	oldself = G->self.ofs ();
 	// self = n;
-	G->self = n;
+	G->self = Ent (n);
 	// vr_rpk_busy = TRUE;
 	G->vr_rpk_busy = G->TRUE_;
 	// vr_rpk_misfit = FALSE;
@@ -6419,19 +6419,19 @@ int VR_RPK_Make (int e, float r0, float r)
 	if (E(n)->nextthink == -1.0f)
 	{
 		// self = oldself;
-		G->self = oldself;
+		G->self = Ent (oldself);
 		// return world; // (removed: its game's data missing, or not in this campaign)
-		return G->world;
+		return G->world.ofs ();
 	}
 	// if(n.think != PlaceItem)
 	if (E(n)->think != G->PlaceItem)
 	{
 		// self = oldself;
-		G->self = oldself;
+		G->self = Ent (oldself);
 		// remove(n);
 		QBUILTIN(qb::remove, n);
 		// return world;
-		return G->world;
+		return G->world.ofs ();
 	}
 	// vector o = n.origin;
 	o = E(n)->origin;
@@ -6442,7 +6442,7 @@ int VR_RPK_Make (int e, float r0, float r)
 	// setorigin(n, o);
 	QBUILTIN(qb::setorigin, n, o);
 	// self = oldself;
-	G->self = oldself;
+	G->self = Ent (oldself);
 	// if(!fits)
 	if (!QI(fits))
 	{
@@ -6451,7 +6451,7 @@ int VR_RPK_Make (int e, float r0, float r)
 		// remove(n);
 		QBUILTIN(qb::remove, n);
 		// return world;
-		return G->world;
+		return G->world.ofs ();
 	}
 	// return n;
 	return n;
@@ -6467,7 +6467,7 @@ float VR_RPK_NearMask (int e)
 	// float m = 0;
 	m = 0.0f;
 	// for(entity w = vr_rpk_weapons; w; w = w.vr_rpk_wnext)
-	w = G->vr_rpk_weapons;
+	w = G->vr_rpk_weapons.ofs ();
 	for (;;)
 	{
 		frame.loop (1);
@@ -6478,7 +6478,7 @@ float VR_RPK_NearMask (int e)
 			m = (float)((int)m | (int)E(w)->vr_rpk_wa);
 		}
 		// }
-		w = E(w)->vr_rpk_wnext;
+		w = E(w)->vr_rpk_wnext.ofs ();
 	}
 	// return m;
 	return m;
@@ -6607,7 +6607,7 @@ void VR_RunPickups_MapSpawned (float held)
 			// e.vr_rpk_wnext = vr_rpk_weapons;
 			Ent (e).set (&qfields::vr_rpk_wnext, G->vr_rpk_weapons);
 			// vr_rpk_weapons = e;
-			G->vr_rpk_weapons = e;
+			G->vr_rpk_weapons = Ent (e);
 		}
 		// if(e.vr_rpk_row < 0) vr_rpk_kept++;
 		if (E(e)->vr_rpk_row < 0.0f)

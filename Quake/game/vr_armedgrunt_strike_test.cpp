@@ -158,13 +158,13 @@ void VR_AGST_Hold (int g_, float state)
 	// g.enemy = state > 0 ? vr_agt_player : world;
 	if (state > 0.0f)
 	{
-		ternary = G->vr_agt_player;
+		ternary = G->vr_agt_player.ofs ();
 	}
 	else
 	{
-		ternary = G->world;
+		ternary = G->world.ofs ();
 	}
-	Ent (g_).set (&qfields::enemy, ternary);
+	Ent (g_).set (&qfields::enemy, Ent (ternary));
 	// g.vr_agpar_ready = state == 2 ? time - 0.2 : -1;
 	if (state == 2.0f)
 	{
@@ -213,15 +213,15 @@ void VR_AGST_Blow ()
 	// void(vector a0, vector a1, vector b0, vector b1, float n, vector dir, float sp, float closed, float thing) VR_AGST_Blow =
 	thing = F(54559);
 	// entity pl = vr_agt_player;
-	pl = G->vr_agt_player;
+	pl = G->vr_agt_player.ofs ();
 	// entity was = self;
-	was = G->self;
+	was = G->self.ofs ();
 	// self = pl;
-	G->self = pl;
+	G->self = Ent (pl);
 	// entity b = VR_Blow(cVR_MainHand);
 	b = qc::VR_Blow(G->TRUE_);
 	// self = was;
-	G->self = was;
+	G->self = Ent (was);
 	// b.mh_thing = thing;
 	Ent (b).set (&qfields::mh_thing, thing);
 	// b.mh_time = time;
@@ -287,7 +287,7 @@ float VR_AGST_Melee (int g_, glm::vec3 at, glm::vec3 dir)
 	float mult, h0;
 	int p, was;
 	// entity p = vr_agt_player;
-	p = G->vr_agt_player;
+	p = G->vr_agt_player.ofs ();
 	// float mult = VR_Melee_Positional(g, at, dir);
 	mult = qc::VR_Melee_Positional(g_, at, dir);
 	// vr_agpt2_expect = VR_Melee_CapDamage(20 * mult, mult);
@@ -295,9 +295,9 @@ float VR_AGST_Melee (int g_, glm::vec3 at, glm::vec3 dir)
 	// float h0 = g.health;
 	h0 = E(g_)->health;
 	// entity was = self;
-	was = G->self;
+	was = G->self.ofs ();
 	// self = p;
-	G->self = p;
+	G->self = Ent (p);
 	// VR_Hit_Begin(QVR_HITKIND_MELEE, cVR_MainHand, at, dir);
 	qc::VR_Hit_Begin(G->TRUE_, G->TRUE_, at, dir);
 	// T_Damage_VRMelee(g, p, p, 20);
@@ -305,7 +305,7 @@ float VR_AGST_Melee (int g_, glm::vec3 at, glm::vec3 dir)
 	// VR_Hit_End();
 	qc::VR_Hit_End();
 	// self = was;
-	G->self = was;
+	G->self = Ent (was);
 	// return h0 - g.health;
 	return h0 - E(g_)->health;
 }
@@ -318,7 +318,7 @@ void VR_AGST_End ()
 	float t0;
 	int p;
 	// entity p = vr_agt_player;
-	p = G->vr_agt_player;
+	p = G->vr_agt_player.ofs ();
 	// localcmd(sprintf("tune vr_agrunt_strike_beat %g\n", vr_agst_keep_beat)); // (a tunable: set by `tune`)
 	QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(73049, "tune vr_agrunt_strike_beat %g\n"), G->vr_agst_keep_beat));
 	// cvar_set("vr_agrunt_parry", ftos(vr_agst_keep_parry));
@@ -354,9 +354,9 @@ void VR_AGST_Strike (int g_, float c)
 	int p, w, extra, ternary, t, t2, was, want, ternary_77577, got, ternary_77579;
 	glm::vec3 wa, wb, along, side, up, bar, at, g0, g1, f, toBody, c11, hq, a, b, bodyAt, v0, v1;
 	// entity p = vr_agt_player;
-	p = G->vr_agt_player;
+	p = G->vr_agt_player.ofs ();
 	// entity w = g.vr_ag_prop;
-	w = E(g_)->vr_ag_prop;
+	w = E(g_)->vr_ag_prop.ofs ();
 	// VR_AG_WeaponLine(w);
 	qc::VR_AG_WeaponLine(w);
 	// vector wa = vr_ag_wa;
@@ -476,9 +476,9 @@ void VR_AGST_Strike (int g_, float c)
 		// float alone = VR_AG_StrikeMeets(g, w, p, cVR_MainHand);
 		alone = qc::VR_AG_StrikeMeets(g_, w, p, G->TRUE_);
 		// vr_agst_crate = spawn();
-		G->vr_agst_crate = QBUILTINI(qb::spawn);
+		G->vr_agst_crate = Ent (QBUILTINI(qb::spawn));
 		// vr_agst_crate.classname = "vr_agst_crate";
-		Ent (G->vr_agst_crate).set (&qfields::classname, QSTR(73051, "vr_agst_crate"));
+		Ent (G->vr_agst_crate).set (&qfields::classname, game::Str (QSTR(73051, "vr_agst_crate")));
 		// vr_agst_crate.flags = FL_FORCEGRABBABLE;
 		Ent (G->vr_agst_crate).set (&qfields::flags, G->FL_FORCEGRABBABLE_);
 		// setsize(vr_agst_crate, '-12 -12 -12', '12 12 12');
@@ -486,7 +486,7 @@ void VR_AGST_Strike (int g_, float c)
 		// setorigin(vr_agst_crate, bar - side * step * 0.5 + up * 1);
 		QBUILTIN(qb::setorigin, G->vr_agst_crate, (bar - ((side * step) * 0.5f)) + (up * 1.0f));
 		// VR_Hand_Take(p, cVR_MainHand, vr_agst_crate);
-		qc::VR_Hand_Take(p, G->TRUE_, G->vr_agst_crate);
+		qc::VR_Hand_Take(p, G->TRUE_, G->vr_agst_crate.ofs ());
 		// extra = sprintf(", the fist alone met it: %s", alone >= 0 ? "yes" : "no");
 		if (alone >= 0.0f)
 		{
@@ -570,20 +570,20 @@ void VR_AGST_Strike (int g_, float c)
 		// t2.movetype = MOVETYPE_FLY;
 		Ent (t2).set (&qfields::movetype, G->AID_LAVA_NAILS_);
 		// t2.owner = p;
-		Ent (t2).set (&qfields::owner, p);
+		Ent (t2).set (&qfields::owner, Ent (p));
 		// float h0 = g.health;
 		h0 = E(g_)->health;
 		// entity was = self;
-		was = G->self;
+		was = G->self.ofs ();
 		// self = t2;
-		G->self = t2;
+		G->self = Ent (t2);
 		// PositionalDamage(g, t2.origin, normalize(toBody));
 		QSETV(OFS_RETURN, qbi::normalize(toBody));
 		qc::PositionalDamage(g_, E(t2)->origin, QV(OFS_RETURN));
 		// T_Damage(g, t2, p, 5);
 		qc::T_Damage(g_, t2, p, 5.0f);
 		// self = was;
-		G->self = was;
+		G->self = Ent (was);
 		// extra = sprintf(", %g damage, %.1f kg, aimed %.2f off its hand, struck %.2f off (hand hull %g)", h0 - g.health,
 		t0 = h0 - E(g_)->health;
 		// VR_Thrown_Mass(t2), VR_AG_BlowGap(g, w, c11), VR_AG_BlowGap(g, w, vr_hr_at), hq_z);
@@ -714,9 +714,9 @@ void VR_AGST_Frame ()
 	float beat, scaled, t0;
 	int p, g_, ternary, ternary_77504, t1;
 	// entity p = vr_agt_player;
-	p = G->vr_agt_player;
+	p = G->vr_agt_player.ofs ();
 	// entity g = vr_agt_grunt;
-	g_ = G->vr_agt_grunt;
+	g_ = G->vr_agt_grunt.ofs ();
 	// if(vr_agt_step == 0)
 	if (G->vr_agt_step == 0.0f)
 	{
@@ -777,7 +777,7 @@ void VR_AGST_Frame ()
 		// localcmd(sprintf("tune vr_agrunt_strike_beat %g\n", beat));
 		QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(73049, "tune vr_agrunt_strike_beat %g\n"), beat));
 		// vr_agt_grunt = VR_AGT_Spawn(WID_SHOTGUN, 60);
-		G->vr_agt_grunt = qc::VR_AGT_Spawn(4.0f, 60.0f);
+		G->vr_agt_grunt = Ent (qc::VR_AGT_Spawn(4.0f, 60.0f));
 		// vr_agst_until = time + 5;
 		G->vr_agst_until = G->time + 5.0f;
 		// vr_agt_step = 1;
@@ -800,7 +800,7 @@ void VR_AGST_Frame ()
 		scaled = QF(ternary_77504);
 		// if(!(g.takedamage && g.vr_ag_prop && g.vr_ag_prop.vr_ag_was_n >= 1 && scaled))
 		t0 = E(g_)->takedamage;
-		t1 = E(g_)->vr_ag_prop;
+		t1 = E(g_)->vr_ag_prop.ofs ();
 		t0 = t0 && QF(t1);
 		if (QI(t0))
 		{

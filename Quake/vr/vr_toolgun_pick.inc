@@ -41,6 +41,13 @@ void pick(int num)
         sel.setModel = !strcmp(klass, "vr_debris_piece");
         // A wall torch (on its wall or taken): hung on a wall again.
         sel.wall = !strcmp(klass, "light_torch_small_walltorch") || !strcmp(klass, "light_torch_long_walltorch");
+        // A crucified zombie (still on its wall): nailed to a wall again (vr_crucified.cpp).
+        if(!strcmp(klass, "monster_zombie") && (static_cast<int>(e->v.spawnflags) & 1) &&
+            static_cast<int>(e->v.movetype) == MOVETYPE_NONE)
+        {
+            sel.wall = true;
+            sel.wallOff = crucifiedWallOff;
+        }
         if(e->v.spawnflags != 0.f)
         {
             copyText(sel.key, sizeof(sel.key), "spawnflags");
@@ -68,9 +75,6 @@ void pick(int num)
     return tg().hand >= 0 && tg().aim.valid && tg().sel.valid && !tg().picking && currentTool() == Tool::Spawn;
 }
 
-// A wall torch's origin (its cup) off its wall: id's maps hang theirs 6-12 units off it (e1m2's), most about 10.
-constexpr float wallStandoff = 10.f;
-
 // The aim meets a wall (the world's or a brush entity's, such as a func_wall: not a thing before it; not a floor or a
 // ceiling) and the choice hangs on one (a wall torch).
 [[nodiscard]] bool wallAim(const Aim& a)
@@ -85,7 +89,7 @@ constexpr float wallStandoff = 10.f;
 {
     if(wallAim(a))
     {
-        return a.end + glm::normalize(glm::vec3{a.normal.x, a.normal.y, 0.f}) * wallStandoff;
+        return a.end + glm::normalize(glm::vec3{a.normal.x, a.normal.y, 0.f}) * tg().sel.wallOff;
     }
     const float distance = a.target ? za::min(a.targetDistance, a.worldDistance) : a.worldDistance;
     glm::vec3 point = a.from + a.dir * distance;

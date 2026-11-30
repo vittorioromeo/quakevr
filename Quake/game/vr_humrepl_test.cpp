@@ -155,16 +155,16 @@ int VR_HUMT_Spawn (float v, glm::vec3 at)
 	const FnFrame frame (fnum::VR_HUMT_Spawn, 2);
 	int os, e;
 	// entity os = self;
-	os = G->self;
+	os = G->self.ofs ();
 	// entity e = spawn();
 	e = QBUILTINI(qb::spawn);
 	// e.classname = VR_HUM_ClassName(v);
 	I(OFS_RETURN) = qc::VR_HUM_ClassName(v);
-	Ent (e).set (&qfields::classname, I(OFS_RETURN));
+	Ent (e).set (&qfields::classname, game::Str (I(OFS_RETURN)));
 	// setorigin(e, at);
 	QBUILTIN(qb::setorigin, e, at);
 	// self = e;
-	G->self = e;
+	G->self = Ent (e);
 	// if(v == VR_HUM_V_ROCKET)          { ad_monster_army_rocket(); }
 	if (v == G->TRUE_)
 	{
@@ -211,7 +211,7 @@ int VR_HUMT_Spawn (float v, glm::vec3 at)
 		qc::ad_monster_dcrossbow();
 		// self = os;
 	}
-	G->self = os;
+	G->self = Ent (os);
 	// return e;
 	return e;
 }
@@ -295,7 +295,7 @@ void VR_HUMT_ClientThink ()
 	// float timedOut = time > self.ltime;
 	timedOut = G->time > E(G->self)->ltime;
 	// entity r = self.enemy;
-	r = E(G->self)->enemy;
+	r = E(G->self)->enemy.ofs ();
 	// if(r)
 	if (r)
 	{
@@ -313,7 +313,7 @@ void VR_HUMT_ClientThink ()
 		// float killed = killed_monsters;
 		killed = G->killed_monsters;
 		// T_Damage(r, self.owner, self.owner, 5000);
-		qc::T_Damage(r, QI(QF(E(G->self)->owner)), QI(QF(E(G->self)->owner)), 5000.0f);
+		qc::T_Damage(r, QI(E(G->self)->owner.bits ()), QI(E(G->self)->owner.bits ()), 5000.0f);
 		// VR_Test_Check(vr_humt_used == 1 && killed_monsters == killed + 1, sprintf("a rocket soldier's death fired its target (%g) and counted (%g -> %g)%s",
 		t0 = G->vr_humt_used == 1.0f && G->killed_monsters == (killed + 1.0f);
 		// vr_humt_used, killed, killed_monsters, timedOut ? ": timed out waiting for it to be up" : ""));
@@ -474,7 +474,7 @@ void VR_HUM_Test (int p)
 		// VR_Test_Check(e.model == vr_am_model, sprintf("%s: model %s (want %s)", VR_HUM_ClassName(v), e.model, vr_am_model));
 		t0 = QCPP_SEQ(E(e)->model, G->vr_am_model);
 		I(OFS_RETURN) = qc::VR_HUM_ClassName(v);
-		QBUILTIN(qb::sprintf, QSTR(76541, "%s: model %s (want %s)"), F(OFS_RETURN), QF(E(e)->model), G->vr_am_model);
+		QBUILTIN(qb::sprintf, QSTR(76541, "%s: model %s (want %s)"), F(OFS_RETURN), E(e)->model.bits (), G->vr_am_model);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// if(v == VR_HUM_V_DGUARD)
 		if (v == G->QVR_HS_RIGHT_UPPER_HOLSTER_)
@@ -498,13 +498,13 @@ void VR_HUM_Test (int p)
 	// entity relay = spawn();
 	relay = QBUILTINI(qb::spawn);
 	// relay.targetname = "vr_humt_relay";
-	Ent (relay).set (&qfields::targetname, QSTR(76544, "vr_humt_relay"));
+	Ent (relay).set (&qfields::targetname, game::Str (QSTR(76544, "vr_humt_relay")));
 	// relay.use = VR_HUMT_Used;
 	Ent (relay).set (&qfields::use, G->VR_HUMT_Used);
 	// entity r = VR_HUMT_Spawn(VR_HUM_V_ROCKET, at + hf * 96);
 	r = qc::VR_HUMT_Spawn(G->TRUE_, at + (hf * 96.0f));
 	// r.target = "vr_humt_relay";
-	Ent (r).set (&qfields::target, QSTR(76544, "vr_humt_relay"));
+	Ent (r).set (&qfields::target, game::Str (QSTR(76544, "vr_humt_relay")));
 	// cvar_set("vr_agrunt_repl_variants", "0");
 	QBUILTIN(qb::cvar_set, QSTR(51389, "vr_agrunt_repl_variants"), QSTR(53525, "0"));
 	// entity off = VR_HUMT_Spawn(VR_HUM_V_PLASMA, at + hf * 160);
@@ -519,7 +519,7 @@ void VR_HUM_Test (int p)
 	}
 	t0 = t0 && t1;
 	// off.classname, off.vr_ag));
-	QBUILTIN(qb::sprintf, QSTR(76545, "off: the plasma soldier AD's (%s, armed %g)"), QF(E(off)->classname), E(off)->vr_ag);
+	QBUILTIN(qb::sprintf, QSTR(76545, "off: the plasma soldier AD's (%s, armed %g)"), E(off)->classname.bits (), E(off)->vr_ag);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// cvar_set("vr_agrunt_repl_dguard", "0");
 	QBUILTIN(qb::cvar_set, QSTR(51376, "vr_agrunt_repl_dguard"), QSTR(53525, "0"));
@@ -535,7 +535,7 @@ void VR_HUM_Test (int p)
 	}
 	t0 = t0 && t1;
 	// dg.classname, dg.vr_ag));
-	QBUILTIN(qb::sprintf, QSTR(76546, "dguard off: the death guard AD's (%s, armed %g)"), QF(E(dg)->classname), E(dg)->vr_ag);
+	QBUILTIN(qb::sprintf, QSTR(76546, "dguard off: the death guard AD's (%s, armed %g)"), E(dg)->classname.bits (), E(dg)->vr_ag);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// cvar_set("vr_agrunt_repl_crossbow", "0");
 	QBUILTIN(qb::cvar_set, QSTR(51375, "vr_agrunt_repl_crossbow"), QSTR(53525, "0"));
@@ -551,10 +551,10 @@ void VR_HUM_Test (int p)
 	}
 	t0 = t0 && t1;
 	// xb.classname, xb.vr_ag));
-	QBUILTIN(qb::sprintf, QSTR(76547, "crossbow off: the crossbow knight AD's (%s, armed %g)"), QF(E(xb)->classname), E(xb)->vr_ag);
+	QBUILTIN(qb::sprintf, QSTR(76547, "crossbow off: the crossbow knight AD's (%s, armed %g)"), E(xb)->classname.bits (), E(xb)->vr_ag);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// entity os = self;
-	os = G->self;
+	os = G->self.ofs ();
 	// entity g1 = spawn();
 	g1 = QBUILTINI(qb::spawn);
 	// setorigin(g1, at - hf * 60);
@@ -562,7 +562,7 @@ void VR_HUM_Test (int p)
 	// g1.weapon = WID_ROCKET_LAUNCHER;
 	Ent (g1).set (&qfields::weapon, 10.0f);
 	// self = g1;
-	G->self = g1;
+	G->self = Ent (g1);
 	// monster_vr_grunt();
 	qc::monster_vr_grunt();
 	// entity g2 = spawn();
@@ -572,11 +572,11 @@ void VR_HUM_Test (int p)
 	// g2.weapon = WID_NAILGUN;
 	Ent (g2).set (&qfields::weapon, 6.0f);
 	// self = g2;
-	G->self = g2;
+	G->self = Ent (g2);
 	// monster_vr_enforcer();
 	qc::monster_vr_enforcer();
 	// self = os;
-	G->self = os;
+	G->self = Ent (os);
 	// VR_Test_Check(g1.vr_hum_look == VR_AM_GRUNT * 16 + VR_HUM_CAT_EXPLOSIVE, sprintf("a grunt with a rocket launcher: look %g", g1.vr_hum_look));
 	t0 = E(g1)->vr_hum_look == 1.0f;
 	QBUILTIN(qb::sprintf, QSTR(76548, "a grunt with a rocket launcher: look %g"), E(g1)->vr_hum_look);
@@ -594,11 +594,11 @@ void VR_HUM_Test (int p)
 	// g4.weapon = WID_ENFRIFLE;
 	Ent (g4).set (&qfields::weapon, 16.0f);
 	// self = g4;
-	G->self = g4;
+	G->self = Ent (g4);
 	// monster_vr_enforcer();
 	qc::monster_vr_enforcer();
 	// self = os;
-	G->self = os;
+	G->self = Ent (os);
 	// VR_Test_Check(g4.vr_hum_look == VR_AM_ENFORCER * 16 + VR_HUM_CAT_ENERGY, sprintf("an enforcer with its laser rifle: look %g (want %g)",
 	t0 = E(g4)->vr_hum_look == 18.0f;
 	// g4.vr_hum_look, VR_AM_ENFORCER * 16 + VR_HUM_CAT_ENERGY));
@@ -611,7 +611,7 @@ void VR_HUM_Test (int p)
 	// g3.weapon = WID_LIGHTNING;
 	Ent (g3).set (&qfields::weapon, 11.0f);
 	// self = g3;
-	G->self = g3;
+	G->self = Ent (g3);
 	// monster_vr_enforcer();
 	qc::monster_vr_enforcer();
 	// self.ammo_cells = 10;
@@ -619,9 +619,9 @@ void VR_HUM_Test (int p)
 	// DropBackpack();
 	qc::DropBackpack();
 	// self = os;
-	G->self = os;
+	G->self = Ent (os);
 	// entity pk = world;
-	pk = G->world;
+	pk = G->world.ofs ();
 	// entity it = nextent(world);
 	it = QBUILTINI(qb::nextent, G->world);
 	// while(it)
@@ -652,7 +652,7 @@ void VR_HUM_Test (int p)
 	// float wantPack = VR_AM_ENFORCER * 16 + VR_HUM_CAT_ENERGY + 4096;
 	wantPack = 4114.0f;
 	// VR_Test_Check(g3.vr_hum_look == VR_AM_ENFORCER * 16 + VR_HUM_CAT_ENERGY && pk != world && pk.vr_hum_look == wantPack,
-	t1 = pk != G->world;
+	t1 = pk != G->world.ofs ();
 	t0 = ((E(g3)->vr_hum_look == 18.0f) && t1) && E(pk)->vr_hum_look == wantPack;
 	// sprintf("a thunderbolt enforcer's dropped pack: look %g (want %g; its body %g)", pk.vr_hum_look, wantPack, g3.vr_hum_look));
 	QBUILTIN(qb::sprintf, QSTR(76553, "a thunderbolt enforcer's dropped pack: look %g (want %g; its..."), E(pk)->vr_hum_look, wantPack, E(g3)->vr_hum_look);
@@ -662,14 +662,14 @@ void VR_HUM_Test (int p)
 	// entity w = spawn();
 	w = QBUILTINI(qb::spawn);
 	// w.classname = "vr_humt_wait";
-	Ent (w).set (&qfields::classname, QSTR(76554, "vr_humt_wait"));
+	Ent (w).set (&qfields::classname, game::Str (QSTR(76554, "vr_humt_wait")));
 	// w.cnt = VR_HUMT_Looks() - 1; // (less the rocket soldier killed first: its corpse keeps its look, but it may be gibbed)
 	t0 = qc::VR_HUMT_Looks() - 1.0f;
 	Ent (w).set (&qfields::cnt, t0);
 	// w.enemy = r;
-	Ent (w).set (&qfields::enemy, r);
+	Ent (w).set (&qfields::enemy, Ent (r));
 	// w.owner = p;
-	Ent (w).set (&qfields::owner, p);
+	Ent (w).set (&qfields::owner, Ent (p));
 	// w.ltime = time + 3;
 	Ent (w).set (&qfields::ltime, G->time + 3.0f);
 	// w.think = VR_HUMT_ClientThink;
@@ -1131,7 +1131,7 @@ void VR_HUM_CensusNow ()
 			frame.loop (2);
 			if (!(v < G->MOVETYPE_BOUNCE_)) break;
 			// left = left + (e.classname == VR_HUM_ClassName(v) ? 1 : 0);
-			t0 = QF(E(e)->classname);
+			t0 = E(e)->classname.bits ();
 			t0 = QCPP_SEQ(QI(t0), qc::VR_HUM_ClassName(v));
 			if (QI(t0))
 			{
@@ -1196,7 +1196,7 @@ void VR_HUM_Census ()
 	// entity w = spawn();
 	w = QBUILTINI(qb::spawn);
 	// w.classname = "vr_humt_census";
-	Ent (w).set (&qfields::classname, QSTR(76562, "vr_humt_census"));
+	Ent (w).set (&qfields::classname, game::Str (QSTR(76562, "vr_humt_census")));
 	// w.ltime = time + 10;
 	Ent (w).set (&qfields::ltime, G->time + 10.0f);
 	// w.think = VR_HUM_CensusThink;
@@ -1303,7 +1303,7 @@ int VR_HUMO_Prop (int m, glm::vec3 at, float yaw, float a)
 	// entity e = spawn();
 	e = QBUILTINI(qb::spawn);
 	// e.classname = "vr_humo_prop";
-	Ent (e).set (&qfields::classname, QSTR(76563, "vr_humo_prop"));
+	Ent (e).set (&qfields::classname, game::Str (QSTR(76563, "vr_humo_prop")));
 	// e.vr_humo_prop = 1;
 	Ent (e).set (&qfields::vr_humo_prop, 1.0f);
 	// precache_model(m);

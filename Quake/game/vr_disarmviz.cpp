@@ -162,17 +162,17 @@ void VR_DV_Weapon (int g_, int p, int pl)
 		QBUILTIN(qb::debugdisarm, g_, G->FL_CLIENT_, E(p)->origin, E(p)->origin, E(p)->vr_ag_rb - 1.0f);
 	}
 	// if(g.vr_ag_tug_pl && g.vr_ag_prop == p)
-	t0 = QF(E(g_)->vr_ag_tug_pl);
+	t0 = E(g_)->vr_ag_tug_pl.bits ();
 	if (QI(t0))
 	{
-		t2 = E(g_)->vr_ag_prop == p;
+		t2 = E(g_)->vr_ag_prop.ofs () == p;
 	}
 	if (t0 && t2)
 	{
 		// float share = g.vr_ag_tug_prog;
 		share = E(g_)->vr_ag_tug_prog;
 		// debugdisarm(p, VR_DV_TUG, VRGetEntHandPos(g.vr_ag_tug_pl, g.vr_ag_tug_hand), p.origin, share);
-		t0 = QF(E(g_)->vr_ag_tug_pl);
+		t0 = E(g_)->vr_ag_tug_pl.bits ();
 		t2 = E(g_)->vr_ag_tug_hand;
 		QBUILTIN(qb::debugdisarm, p, G->IID_WETSUIT_, (E(QI(t0))->handpos * float(t2 != G->cVR_OffHand)) + (E(QI(t0))->offhandpos * float(t2 == G->cVR_OffHand)), E(p)->origin, share);
 		// s = VR_AG_TugReadout(g); // (every number its rules read; its verdict kept a few seconds as it ends: VR_AG_TugEnd)
@@ -280,13 +280,13 @@ void VR_DV_Hand (int pl, float h)
 	// debugdisarm(pl, VR_DV_P_STRIKE, hp, mz, 0);
 	QBUILTIN(qb::debugdisarm, pl, G->QVR_HS_RIGHT_UPPER_HOLSTER_, hp, mz, 0.0f);
 	// entity was = self;
-	was = G->self;
+	was = G->self.ofs ();
 	// self = pl;
-	G->self = pl;
+	G->self = game::Ent (pl);
 	// entity b = VR_Blow(h);
 	b = qc::VR_Blow(h);
 	// self = was;
-	G->self = was;
+	G->self = game::Ent (was);
 	// float n = b.mh_n;
 	n = E(b)->mh_n;
 	// if(n >= 1 && fabs(time - b.mh_time) <= 0.2)
@@ -340,13 +340,13 @@ void VR_DV_Player (int v)
 		frame.loop (2);
 		if (!(vh < 2.0f)) break;
 		// entity was = self;
-		was = G->self;
+		was = G->self.ofs ();
 		// self = v; // (VR_Parry_WeaponLine's helpers read self, as VR_PDG_Gap)
-		G->self = v;
+		G->self = game::Ent (v);
 		// float ok = VR_Parry_WeaponLine(v, vh);
 		ok = qc::VR_Parry_WeaponLine(v, vh);
 		// self = was;
-		G->self = was;
+		G->self = game::Ent (was);
 		// if(ok)
 		if (ok != 0.0f)
 		{
@@ -428,7 +428,7 @@ void VR_DV_Frame ()
 		frame.loop (1);
 		if (!p) break;
 		// entity g = p.owner;
-		g_ = E(p)->owner;
+		g_ = E(p)->owner.ofs ();
 		// if(g.vr_ag && g.health > 0 && (g.vr_ag_prop == p || g.vr_ag_prop2 == p) && p.model != "")
 		t0 = E(g_)->vr_ag;
 		t1 = t0 != 0.0f;
@@ -439,10 +439,10 @@ void VR_DV_Frame ()
 		t0 = t0 && t1;
 		if (QI(t0))
 		{
-			t1 = E(g_)->vr_ag_prop == p;
+			t1 = E(g_)->vr_ag_prop.ofs () == p;
 			if (!QI(t1))
 			{
-				t2 = QI(E(g_)->vr_ag_prop2 == p);
+				t2 = QI(E(g_)->vr_ag_prop2.ofs () == p);
 			}
 			t1 = t1 || QF(t2);
 		}

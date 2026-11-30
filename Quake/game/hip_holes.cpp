@@ -59,12 +59,12 @@ void wallsprite ()
 	if (QCPP_SNOT(self->model))
 	{
 		// self.model = "progs/s_blood1.spr";
-		self.set (&qfields::model, QSTR(62099, "progs/s_blood1.spr"));
+		self.set (&qfields::model, game::Str (QSTR(62099, "progs/s_blood1.spr")));
 	}
 	// precache_model(self.model);
-	QBUILTIN(qb::precache_model, QF(self->model));
+	QBUILTIN(qb::precache_model, self->model.bits ());
 	// setmodel(self, self.model);
-	QBUILTIN(qb::setmodel, G->self, QF(self->model));
+	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
 	// if(self.angles == '0 -1 0')
 	if (qveq(self->angles, glm::vec3(0.0f, -1.0f, 0.0f)))
 	{
@@ -118,7 +118,7 @@ void remove_bullethole ()
 		QBUILTIN(qb::objerror, QSTR(62104, "remove_bullethole: bulletholes == nullentity! "));
 	}
 	// ent = bulletholes;
-	ent = G->bulletholes;
+	ent = G->bulletholes.ofs ();
 	// if(ent.classname != "bullethole")
 	if (QI(QCPP_SNE(E(ent)->classname, QSTR(62105, "bullethole"))))
 	{
@@ -130,7 +130,7 @@ void remove_bullethole ()
 	// remove(ent);
 	QBUILTIN(qb::remove, ent);
 	// if(lastbullet == ent)
-	if (G->lastbullet == ent)
+	if (G->lastbullet.ofs () == ent)
 	{
 		// lastbullet = nullentity;
 		G->lastbullet = G->nullentity;
@@ -152,13 +152,13 @@ void placebullethole (glm::vec3 pos)
 	// new = spawn();
 	new_ = QBUILTINI(qb::spawn);
 	// new.owner = new;
-	Ent (new_).set (&qfields::owner, new_);
+	Ent (new_).set (&qfields::owner, Ent (new_));
 	// new.movetype = MOVETYPE_NONE;
 	Ent (new_).set (&qfields::movetype, 0.0f);
 	// new.solid = SOLID_NOT;
 	Ent (new_).set (&qfields::solid, 0.0f);
 	// new.classname = "bullethole";
-	Ent (new_).set (&qfields::classname, QSTR(62105, "bullethole"));
+	Ent (new_).set (&qfields::classname, game::Str (QSTR(62105, "bullethole")));
 	// setmodel(new, "progs/s_bullet.spr");
 	QBUILTIN(qb::setmodel, new_, QSTR(62103, "progs/s_bullet.spr"));
 	// setsize(new, '0 0 0', '0 0 0');
@@ -207,18 +207,18 @@ void placebullethole (glm::vec3 pos)
 	if (G->lastbullet != G->nullentity)
 	{
 		// lastbullet.lastvictim = new;
-		Ent (G->lastbullet).set (&qfields::lastvictim, new_);
+		Ent (G->lastbullet).set (&qfields::lastvictim, Ent (new_));
 		// else
 		// bulletholes = new;
 	}
 	else
 	{
-		G->bulletholes = new_;
+		G->bulletholes = Ent (new_);
 		// new.lastvictim = nullentity;
 	}
 	Ent (new_).set (&qfields::lastvictim, G->nullentity);
 	// lastbullet = new;
-	G->lastbullet = new_;
+	G->lastbullet = Ent (new_);
 	// };
 }
 } // namespace qc

@@ -694,7 +694,7 @@ void Tar_JumpTouch ()
 			// VR_MeleeBlow_Leap(); // QVR: (printed: vr_enemy_melee_arc_debug)
 			qc::VR_MeleeBlow_Leap();
 			// T_Damage(other, self, self, ldmg);
-			qc::T_Damage(G->other, G->self, G->self, ldmg);
+			qc::T_Damage(G->other.ofs (), G->self.ofs (), G->self.ofs (), ldmg);
 			// if(VR_Leap_BlowEnded())
 			t0 = qc::VR_Leap_BlowEnded() != 0.0f;
 			if (QI(t0))
@@ -703,14 +703,14 @@ void Tar_JumpTouch ()
 				return;
 			}
 			// sound(self, CHAN_WEAPON, "blob/hit1.wav", 1, ATTN_NORM);
-			qc::sound(G->self, G->TRUE_, QSTR(62045, "blob/hit1.wav"), 1.0f, G->TRUE_);
+			qc::sound(G->self.ofs (), G->TRUE_, QSTR(62045, "blob/hit1.wav"), 1.0f, G->TRUE_);
 		}
 		// else
 		// sound(self, CHAN_WEAPON, "blob/land1.wav", 1, ATTN_NORM);
 	}
 	else
 	{
-		qc::sound(G->self, G->TRUE_, QSTR(62046, "blob/land1.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->TRUE_, QSTR(62046, "blob/land1.wav"), 1.0f, G->TRUE_);
 		// if(!checkbottom(self))
 	}
 	t0 = QBUILTINF(qb::checkbottom, G->self);
@@ -931,9 +931,9 @@ void tbaby_die2 ()
 	// void()    tbaby_die2    =[    $exp,        tbaby_run1    ]
 	QCPP_STATE(60.0f, G->tbaby_run1);
 	// T_RadiusDamage(self, self, 120, world);
-	qc::T_RadiusDamage(G->self, G->self, 120.0f, G->world);
+	qc::T_RadiusDamage(G->self.ofs (), G->self.ofs (), 120.0f, G->world.ofs ());
 	// sound(self, CHAN_VOICE, "blob/death1.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(62050, "blob/death1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(62050, "blob/death1.wav"), 1.0f, G->TRUE_);
 	// self.origin = self.origin - 8*normalize(self.velocity);
 	v0 = E(G->self)->origin;
 	v1 = 8.0f * qbi::normalize(E(G->self)->velocity);

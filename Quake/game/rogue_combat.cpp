@@ -90,7 +90,7 @@ void T_EELZap (int inflictor, int attacker, float damage)
 				}
 			}
 		}
-		head = E(head)->chain;
+		head = E(head)->chain.ofs ();
 	}
 	// }
 	// };

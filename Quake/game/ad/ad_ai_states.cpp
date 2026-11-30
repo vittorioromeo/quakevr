@@ -69,7 +69,7 @@ void ad_ai_stand ()
 		return;
 	}
 	// if (self.goalentity && time > self.ad_pausetime && self.ad_movespeed >= 0) {
-	t0 = E(G->self)->goalentity;
+	t0 = E(G->self)->goalentity.ofs ();
 	if (t0)
 	{
 		t1 = G->time > E(G->self)->ad_pausetime;
@@ -100,7 +100,7 @@ void ad_ai_stand ()
 	if (QF(t0) && t1)
 	{
 		// ad_ent_floorcheck(self, ad_FLOOR_TRACE_MONSTER);
-		qc::ad_ent_floorcheck(G->self, G->IID_ANTIGRAV_);
+		qc::ad_ent_floorcheck(G->self.ofs (), G->IID_ANTIGRAV_);
 	}
 	// };
 }
@@ -242,7 +242,7 @@ void ad_ai_run (float ad_dist)
 				// self.ad_passive_state = ad_MON_PASSIVESTATE_RESET;
 				game::self ().set (&qfields::ad_passive_state, G->AID_LAVA_NAILS_);
 				// ad_check_passivestate_system(self);
-				qc::ad_check_passivestate_system(G->self);
+				qc::ad_check_passivestate_system(G->self.ofs ());
 				// return;
 				return;
 			}
@@ -250,8 +250,8 @@ void ad_ai_run (float ad_dist)
 			if (QI(QCPP_SNE(E(G->self)->target, QSTR(53425, ""))))
 			{
 				// self.ad_movetarget = find(world, targetname, self.target);
-				QBUILTIN(qb::find, G->world, fld::targetname, QF(E(G->self)->target));
-				game::self ().set (&qfields::ad_movetarget, I(OFS_RETURN));
+				QBUILTIN(qb::find, G->world, fld::targetname, E(G->self)->target.bits ());
+				game::self ().set (&qfields::ad_movetarget, game::Ent (I(OFS_RETURN)));
 			}
 			// if (self.ad_movetarget.ad_classtype == ad_CT_PATHCORNER) {
 			if (E(E(G->self)->ad_movetarget)->ad_classtype == G->ad_PARTICLE_STYLE_BLASTBELT)
@@ -315,7 +315,7 @@ void ad_ai_run (float ad_dist)
 	QCPP_CALL(472002, 2, qct::ad_range_distance);
 	game::self ().set (&qfields::ad_enemydist, F(OFS_RETURN));
 	// if (self.ad_turretactive.ad_classtype == ad_CT_TRIGMONTURRET && ad_enemy_vis && self.ad_th_missile) {
-	if (((E(E(G->self)->ad_turretactive)->ad_classtype == G->ad_CT_TRIGMONTURRET) && G->ad_enemy_vis) && QF(E(G->self)->ad_th_missile))
+	if (((E(E(G->self)->ad_turretactive)->ad_classtype == G->ad_CT_TRIGMONTURRET) && G->ad_enemy_vis) && E(G->self)->ad_th_missile.bits ())
 	{
 		// if (self.ad_turrettimer < time) {
 		if (E(G->self)->ad_turrettimer < G->time)
@@ -358,7 +358,7 @@ void ad_ai_run (float ad_dist)
 		return;
 	}
 	// if (ad_check_passivestate_system(self)) return;
-	t0 = qc::ad_check_passivestate_system(G->self) != 0.0f;
+	t0 = qc::ad_check_passivestate_system(G->self.ofs ()) != 0.0f;
 	if (QI(t0))
 	{
 		return;

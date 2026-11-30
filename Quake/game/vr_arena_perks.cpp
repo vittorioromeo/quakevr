@@ -1121,7 +1121,7 @@ float VR_ARK_CardPick (float i)
 	}
 	// }
 	// if(p != world) { stuffcmd(p, "bf\n"); } // (the same little haptic the shipped pickups give)
-	if (p != G->world)
+	if (p != G->world.ofs ())
 	{
 		qc::stuffcmd(p, QSTR(53897, "bf\n"));
 	}
@@ -1263,7 +1263,7 @@ void VR_ARK_SecondWind ()
 					Ent (p).set (&qfields::health, top);
 				}
 				// dprint(sprintf("arena_perks: Second Wind: %s's health tops at %g\n", p.classname, top));
-				QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(72377, "arena_perks: Second Wind: %s's health tops at %g\n"), QF(E(p)->classname), top));
+				QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(72377, "arena_perks: Second Wind: %s's health tops at %g\n"), E(p)->classname.bits (), top));
 			}
 			// }
 		}
@@ -1437,7 +1437,7 @@ void VR_ARK_Kill (int e, int by)
 		// VR_ARK_GiveQuad(by, ARK_QUAD_SECS);
 		qc::VR_ARK_GiveQuad(by, G->VR_ATT_DAGGER_);
 		// dprint(sprintf("arena_perks: Quad Strike: %g s of quad for a hand kill of %s\n", ARK_QUAD_SECS, e.classname));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(72380, "arena_perks: Quad Strike: %g s of quad for a hand kill of %s..."), G->VR_ATT_DAGGER_, QF(E(e)->classname)));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(72380, "arena_perks: Quad Strike: %g s of quad for a hand kill of %s..."), G->VR_ATT_DAGGER_, E(e)->classname.bits ()));
 	}
 	// if(((bits & ARK_FEED) != 0) && (time >= ar_mgr.ark_feed_at))
 	if ((float)((int)bits & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f && G->time >= E(G->ar_mgr)->ark_feed_at)
@@ -1449,7 +1449,7 @@ void VR_ARK_Kill (int e, int by)
 		// VR_ARK_Heal(by, ARK_FEED_HP);
 		qc::VR_ARK_Heal(by, G->AID_LAVA_NAILS_);
 		// dprint(sprintf("arena_perks: Feeder: %g back for %s (%g health)\n", by.health - before, e.classname, by.health));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(72381, "arena_perks: Feeder: %g back for %s (%g health)\n"), E(by)->health - before, QF(E(e)->classname), E(by)->health));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(72381, "arena_perks: Feeder: %g back for %s (%g health)\n"), E(by)->health - before, E(e)->classname.bits (), E(by)->health));
 	}
 	// }
 }
@@ -1481,7 +1481,7 @@ void VR_ARK_Decap (int e, int by, float)
 	// VR_ARK_Heal(by, ARK_SNAP_HP);
 	qc::VR_ARK_Heal(by, G->VR_MELEE_JUMP_);
 	// dprint(sprintf("arena_perks: Neck Snapper: %g back for %s (%g health)\n", by.health - before, e.classname, by.health));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(72382, "arena_perks: Neck Snapper: %g back for %s (%g health)\n"), E(by)->health - before, QF(E(e)->classname), E(by)->health));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(72382, "arena_perks: Neck Snapper: %g back for %s (%g health)\n"), E(by)->health - before, E(e)->classname.bits (), E(by)->health));
 	// }
 }
 

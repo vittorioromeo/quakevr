@@ -183,9 +183,9 @@ float VR_ATT_Knob (int g_, float which)
 	float v;
 	int oldself;
 	// entity oldself = self;
-	oldself = G->self;
+	oldself = G->self.ofs ();
 	// self = g;
-	G->self = g_;
+	G->self = Ent (g_);
 	// float v = 0;
 	v = 0.0f;
 	// if(which == 0) { v = VR_AGAI_FireRate(); }
@@ -214,7 +214,7 @@ float VR_ATT_Knob (int g_, float which)
 		v = qc::VR_AG_Speed();
 	}
 	// self = oldself;
-	G->self = oldself;
+	G->self = Ent (oldself);
 	// return v;
 	return v;
 }
@@ -322,7 +322,7 @@ int VR_ATT_Spawn (float kind, float wid, float side, float keyed)
 	int p, oldself, g_;
 	glm::vec3 at, v0;
 	// entity p = vr_agt_player;
-	p = G->vr_agt_player;
+	p = G->vr_agt_player.ofs ();
 	// makevectors('0 1 0' * p.angles_y);
 	QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->angles.y);
 	// vector at = p.origin + v_forward * (vr_att_dist ? vr_att_dist : 160) + v_right * side;
@@ -338,9 +338,9 @@ int VR_ATT_Spawn (float kind, float wid, float side, float keyed)
 	v0 = v0 + (G->v_forward * ternary);
 	at = v0 + (G->v_right * side);
 	// entity oldself = self;
-	oldself = G->self;
+	oldself = G->self.ofs ();
 	// self = spawn();
-	G->self = QBUILTINI(qb::spawn);
+	G->self = Ent (QBUILTINI(qb::spawn));
 	// setorigin(self, at);
 	QBUILTIN(qb::setorigin, G->self, at);
 	// self.angles_y = vectoyaw(p.origin - at);
@@ -353,9 +353,9 @@ int VR_ATT_Spawn (float kind, float wid, float side, float keyed)
 	// VR_AM_Spawn(kind);
 	qc::VR_AM_Spawn(kind);
 	// entity g = self;
-	g_ = G->self;
+	g_ = G->self.ofs ();
 	// self = oldself;
-	G->self = oldself;
+	G->self = Ent (oldself);
 	// return g;
 	return g_;
 }
@@ -868,7 +868,7 @@ void VR_ATL_Frame ()
 			if (!(i < G->FL_CLIENT_)) break;
 			// made = made + (vr_atl_ents[i] != world && ((vr_atl_ents[i].vr_hum_look & VR_HUM_LOOK_ELITE) != 0) == (i & 1));
 			qc::ArrayGet_vr_atl_ents(i);
-			t0 = I(OFS_RETURN) != G->world;
+			t0 = I(OFS_RETURN) != G->world.ofs ();
 			if (QI(t0))
 			{
 				t1 = E((qc::ArrayGet_vr_atl_ents(i), I(OFS_RETURN)))->vr_hum_look;
@@ -877,7 +877,7 @@ void VR_ATL_Frame ()
 			made = made + (t0 && t1);
 			// bare = bare + (vr_atl_ents[i] != world && vr_atl_ents[i].vr_ar_mask == 0);
 			qc::ArrayGet_vr_atl_ents(i);
-			t0 = I(OFS_RETURN) != G->world;
+			t0 = I(OFS_RETURN) != G->world.ofs ();
 			if (QI(t0))
 			{
 				t1 = E((qc::ArrayGet_vr_atl_ents(i), I(OFS_RETURN)))->vr_ar_mask;
@@ -1003,7 +1003,7 @@ void VR_ATL_Frame ()
 			// VR_AGT_Remove(vr_atl_ents[i]);
 			qc::VR_AGT_Remove(QI((qc::ArrayGet_vr_atl_ents(i), F(OFS_RETURN))));
 			// vr_atl_ents[i] = world;
-			qc::ArraySet_vr_atl_ents(i, G->world);
+			qc::ArraySet_vr_atl_ents(i, G->world.ofs ());
 			// }
 			i = i + 1.0f;
 		}
@@ -1066,7 +1066,7 @@ float VR_Attr_TestOne (int e, float xElite, float xRow)
 		// dprint(sprintf("elite test: %s: attributes %g, row %g, look %g, speed x%g\n", e.classname, VR_Attrs(e), e.vr_mg3_infected,
 		F(OFS_RETURN) = qc::VR_Attrs(e);
 		// e.vr_hum_look, speed));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(73212, "elite test: %s: attributes %g, row %g, look %g, speed x%g\n"), QF(E(e)->classname), F(OFS_RETURN), E(e)->vr_mg3_infected, E(e)->vr_hum_look, speed));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(73212, "elite test: %s: attributes %g, row %g, look %g, speed x%g\n"), E(e)->classname.bits (), F(OFS_RETURN), E(e)->vr_mg3_infected, E(e)->vr_hum_look, speed));
 	}
 	// VR_AGT_Remove(e);
 	qc::VR_AGT_Remove(e);

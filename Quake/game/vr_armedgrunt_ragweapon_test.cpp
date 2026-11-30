@@ -107,9 +107,9 @@ void VR_AGRW_Frame ()
 	int p, g_, name, why, ternary_77508;
 	glm::vec3 back;
 	// entity p = vr_agt_player;
-	p = G->vr_agt_player;
+	p = G->vr_agt_player.ofs ();
 	// entity g = vr_agt_grunt;
-	g_ = G->vr_agt_grunt;
+	g_ = G->vr_agt_grunt.ofs ();
 	// if(vr_agt_step == 0)
 	if (G->vr_agt_step == 0.0f)
 	{
@@ -178,7 +178,7 @@ void VR_AGRW_Frame ()
 		}
 		I(OFS_RETURN) = qc::VR_AGT_Spawn(ternary, 80.0f);
 		g_ = I(OFS_RETURN);
-		G->vr_agt_grunt = I(OFS_RETURN);
+		G->vr_agt_grunt = Ent (I(OFS_RETURN));
 		// g.health = 400; // (a landing's impact damage never kills it)
 		Ent (g_).set (&qfields::health, 400.0f);
 		// vr_agrw_t0 = time;

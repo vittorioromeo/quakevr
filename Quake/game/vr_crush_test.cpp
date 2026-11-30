@@ -105,13 +105,13 @@ void VR_CST_Move (int m, glm::vec3 xTo)
 	// c_z = m.mins_z;
 	c.z = E(m)->mins.z;
 	// entity oldSelf = self;
-	oldSelf = G->self;
+	oldSelf = G->self.ofs ();
 	// self = m;
-	G->self = m;
+	G->self = Ent (m);
 	// SUB_CalcMove(xTo - c, 100, SUB_Null);
-	qc::SUB_CalcMove(xTo - c, 100.0f, G->SUB_Null);
+	qc::SUB_CalcMove(xTo - c, 100.0f, G->SUB_Null.num ());
 	// self = oldSelf;
-	G->self = oldSelf;
+	G->self = Ent (oldSelf);
 	// };
 }
 
@@ -399,7 +399,7 @@ void VR_CST_Spawn (float xAgain)
 	int p;
 	glm::vec3 spot;
 	// if(xAgain && vr_cst_g)
-	if (xAgain && QF(G->vr_cst_g))
+	if (xAgain && G->vr_cst_g.bits ())
 	{
 		// remove(vr_cst_g);
 		QBUILTIN(qb::remove, G->vr_cst_g);
@@ -421,7 +421,7 @@ void VR_CST_Spawn (float xAgain)
 		spot.z = 16.0f;
 	}
 	// vr_cst_g = VR_Test_Spawn(p, 0, spot + '0 0 24', 90);
-	G->vr_cst_g = qc::VR_Test_Spawn(p, 0.0f, spot + glm::vec3(0.0f, 0.0f, 24.0f), 90.0f);
+	G->vr_cst_g = Ent (qc::VR_Test_Spawn(p, 0.0f, spot + glm::vec3(0.0f, 0.0f, 24.0f), 90.0f));
 	// vr_cst_state = 1;
 	G->vr_cst_state = 1.0f;
 	// vr_cst_frames = 0;
@@ -502,7 +502,7 @@ void VR_CST_Doors ()
 	int g_, s, a, b, h, w;
 	glm::vec3 at, side, base, out, lo, v0;
 	// entity g = vr_cst_g;
-	g_ = G->vr_cst_g;
+	g_ = G->vr_cst_g.ofs ();
 	// vr_cst_cut0 = ragdolllimbs(g, 2);
 	G->vr_cst_cut0 = QBUILTINF(qb::ragdolllimbs, g_, 2.0f);
 	// vr_cst_calls0 = vr_crush_calls;
@@ -647,7 +647,7 @@ void VR_CST_Judge ()
 	float cut, gibbed, calls, arm, t0, t1;
 	int g_, n;
 	// entity g = vr_cst_g;
-	g_ = G->vr_cst_g;
+	g_ = G->vr_cst_g.ofs ();
 	// string n = VR_CST_Name(vr_cst_case);
 	n = qc::VR_CST_Name(G->vr_cst_case);
 	// float cut = ragdolllimbs(g, 2) - (ragdolllimbs(g, 2) & vr_cst_cut0);
@@ -802,7 +802,7 @@ void VR_CrushTest_Frame ()
 		// setorigin(vr_cst_g, spot);
 		QBUILTIN(qb::setorigin, G->vr_cst_g, spot);
 		// T_Damage(vr_cst_g, vr_cst_g, p, vr_cst_g.health + 1); // (no knock: it dies where it is put)
-		qc::T_Damage(G->vr_cst_g, G->vr_cst_g, p, E(G->vr_cst_g)->health + 1.0f);
+		qc::T_Damage(G->vr_cst_g.ofs (), G->vr_cst_g.ofs (), p, E(G->vr_cst_g)->health + 1.0f);
 		// vr_cst_state = 2;
 		G->vr_cst_state = 2.0f;
 		// vr_cst_frames = 0;

@@ -62,13 +62,13 @@ float VR_PDG_Gap (int v, float vh, glm::vec3 at)
 	int was;
 	glm::vec3 hs;
 	// entity was = self;
-	was = G->self;
+	was = G->self.ofs ();
 	// self = v; // (VR_Melee_Line's helpers read self)
-	G->self = v;
+	G->self = Ent (v);
 	// float ok = VR_Parry_WeaponLine(v, vh);
 	ok = qc::VR_Parry_WeaponLine(v, vh);
 	// self = was;
-	G->self = was;
+	G->self = Ent (was);
 	// if(!ok)
 	if (!QI(ok))
 	{
@@ -108,9 +108,9 @@ void VR_PDG_End (int pl, int why)
 	if (QI(QCPP_SNE(why, QSTR(53425, ""))))
 	{
 		// pl.vr_pdg_of.netname, why, pl.vr_pdg_peak, cvar_hget(cvarh_vr_player_disarm_pull)));
-		t0 = QF(E(pl)->vr_pdg_of);
+		t0 = E(pl)->vr_pdg_of.bits ();
 		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_player_disarm_pull);
-		qc::VR_PDG_Log(QI(QBUILTINF(qb::sprintf, QSTR(72006, "%s lets go of %s's weapon (%s; fastest pull %.2f m/s, %g nee..."), QF(E(pl)->netname), QF(E(QI(t0))->netname), why, E(pl)->vr_pdg_peak, F(OFS_RETURN))));
+		qc::VR_PDG_Log(QI(QBUILTINF(qb::sprintf, QSTR(72006, "%s lets go of %s's weapon (%s; fastest pull %.2f m/s, %g nee..."), E(pl)->netname.bits (), E(QI(t0))->netname.bits (), why, E(pl)->vr_pdg_peak, F(OFS_RETURN))));
 		// vr_pdg_slips = vr_pdg_slips + 1;
 		G->vr_pdg_slips = G->vr_pdg_slips + 1.0f;
 	}
@@ -138,7 +138,7 @@ float VR_PDG_Try (int pl, float h)
 	// vector at = VRGetEntHandPos(pl, h);
 	at = (E(pl)->handpos * float(h != G->cVR_OffHand)) + (E(pl)->offhandpos * float(h == G->cVR_OffHand));
 	// entity best = world;
-	best = G->world;
+	best = G->world.ofs ();
 	// float bestHand = 0;
 	bestHand = 0.0f;
 	// float bestGap = reach;
@@ -240,12 +240,12 @@ float VR_PDG_Try (int pl, float h)
 	if ((most > 0.0f) && (sp > most))
 	{
 		// best.netname, sp));
-		qc::VR_PDG_Log(QI(QBUILTINF(qb::sprintf, QSTR(72007, "%s's hand %g through %s's weapon at %.2f m/s: too fast to ta..."), QF(E(pl)->netname), h, QF(E(best)->netname), sp)));
+		qc::VR_PDG_Log(QI(QBUILTINF(qb::sprintf, QSTR(72007, "%s's hand %g through %s's weapon at %.2f m/s: too fast to ta..."), E(pl)->netname.bits (), h, E(best)->netname.bits (), sp)));
 		// return FALSE;
 		return 0.0f;
 	}
 	// pl.vr_pdg_of = best;
-	Ent (pl).set (&qfields::vr_pdg_of, best);
+	Ent (pl).set (&qfields::vr_pdg_of, Ent (best));
 	// pl.vr_pdg_hand = h;
 	Ent (pl).set (&qfields::vr_pdg_hand, h);
 	// pl.vr_pdg_vhand = bestHand;
@@ -255,7 +255,7 @@ float VR_PDG_Try (int pl, float h)
 	// pl.vr_pdg_peak = 0;
 	Ent (pl).set (&qfields::vr_pdg_peak, 0.0f);
 	// best.netname, bestHand, bestGap, sp));
-	qc::VR_PDG_Log(QI(QBUILTINF(qb::sprintf, QSTR(72008, "%s's hand %g takes hold of %s's weapon (hand %g), %.1f units..."), QF(E(pl)->netname), h, QF(E(best)->netname), bestHand, bestGap, sp)));
+	qc::VR_PDG_Log(QI(QBUILTINF(qb::sprintf, QSTR(72008, "%s's hand %g takes hold of %s's weapon (hand %g), %.1f units..."), E(pl)->netname.bits (), h, E(best)->netname.bits (), bestHand, bestGap, sp)));
 	// return TRUE;
 	return G->TRUE_;
 }
@@ -270,7 +270,7 @@ void VR_PDG_Hold (int pl)
 	int v, name, why, ternary_77519;
 	glm::vec3 at, rel, chest, v3;
 	// entity v = pl.vr_pdg_of;
-	v = E(pl)->vr_pdg_of;
+	v = E(pl)->vr_pdg_of.ofs ();
 	// float h = pl.vr_pdg_hand;
 	h = E(pl)->vr_pdg_hand;
 	// float vh = pl.vr_pdg_vhand;
@@ -361,7 +361,7 @@ void VR_PDG_Hold (int pl)
 		{
 			ternary_77519 = QSTR(72012, "in his hand");
 		}
-		qc::VR_PDG_Log(QI(QBUILTINF(qb::sprintf, QSTR(72010, "%s's %s (hand %g) taken by %s (hand %g): %s; %s"), QF(E(v)->netname), name, vh, QF(E(pl)->netname), h, why, ternary_77519)));
+		qc::VR_PDG_Log(QI(QBUILTINF(qb::sprintf, QSTR(72010, "%s's %s (hand %g) taken by %s (hand %g): %s; %s"), E(v)->netname.bits (), name, vh, E(pl)->netname.bits (), h, why, ternary_77519)));
 		// return;
 		return;
 	}

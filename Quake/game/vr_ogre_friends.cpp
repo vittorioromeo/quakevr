@@ -87,17 +87,17 @@ int VR_Ogre_FriendOnLob (float deg)
 		}
 		qc::VR_AG_ArcBurst(self->origin, ternary_77506, G->cVR_OffHand);
 		// if(VR_AI_IsFriend(vr_ag_arc_hit))
-		t0 = qc::VR_AI_IsFriend(G->vr_ag_arc_hit) != 0.0f;
+		t0 = qc::VR_AI_IsFriend(G->vr_ag_arc_hit.ofs ()) != 0.0f;
 		if (t0)
 		{
 			// return vr_ag_arc_hit;
-			return G->vr_ag_arc_hit;
+			return G->vr_ag_arc_hit.ofs ();
 		}
 		// }
 		i = i + 1.0f;
 	}
 	// return world;
-	return G->world;
+	return G->world.ofs ();
 }
 
 // vr_ogre_friends.qc:36
@@ -119,7 +119,7 @@ int VR_Ogre_FriendInWay ()
 	if (QF(t0) || t1)
 	{
 		// return world;
-		return G->world;
+		return G->world.ofs ();
 	}
 	// float deg = cvar_hget(cvarh_vr_ogre_friendly_spread);
 	deg = qbi::cvar_hget(G->cvarh_vr_ogre_friendly_spread);

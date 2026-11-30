@@ -382,7 +382,7 @@ void VR_PP_Shed (int p, float i, float tier, float crack)
 		if (E(p)->ishuman != 0.0f)
 		{
 			// VR_Haptic_Both(VR_PP_Pulse);
-			qc::VR_Haptic_Both(G->VR_PP_Pulse);
+			qc::VR_Haptic_Both(G->VR_PP_Pulse.num ());
 		}
 		// if(i != 1 && !deathmatch)
 	}

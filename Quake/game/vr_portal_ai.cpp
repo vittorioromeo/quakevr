@@ -60,10 +60,10 @@ float VR_AI_PortalEligible ()
 	// if(self.vr_ag) { return VR_WP_CarriesRanged(self) || VR_AM_HasSpell(self); }
 	if (self->vr_ag != 0.0f)
 	{
-		t0 = qc::VR_WP_CarriesRanged(G->self);
+		t0 = qc::VR_WP_CarriesRanged(G->self.ofs ());
 		if (!(t0 != 0.0f))
 		{
-			F(OFS_RETURN) = qc::VR_AM_HasSpell(G->self);
+			F(OFS_RETURN) = qc::VR_AM_HasSpell(G->self.ofs ());
 		}
 		return t0 || F(OFS_RETURN);
 	}
@@ -151,7 +151,7 @@ glm::vec3 VR_AI_Origin (int targ)
 	float t1 = F(77998); // (read before written on a path: the VM's slot)
 	int t0;
 	// if(targ == self.vr_ai_target && self.vr_ai_gate > 0)
-	t0 = QI(targ == self->vr_ai_target);
+	t0 = QI(targ == self->vr_ai_target.ofs ());
 	if (t0)
 	{
 		t1 = self->vr_ai_gate > 0.0f;
@@ -201,8 +201,8 @@ float VR_AI_ShotReady (glm::vec3 from)
 		return G->TRUE_;
 	}
 	// if(self.enemy != self.vr_ai_target || self.enemy.health <= 0) { return FALSE; }
-	t1 = self->vr_ai_target;
-	t0 = self->enemy != t1;
+	t1 = self->vr_ai_target.ofs ();
+	t0 = self->enemy.ofs () != t1;
 	if (!QI(t0))
 	{
 		t1 = QI(E(self->enemy)->health <= 0.0f);
@@ -213,7 +213,7 @@ float VR_AI_ShotReady (glm::vec3 from)
 	}
 	// return portal_ai_sight(self, self.enemy, from, self.enemy.origin + self.enemy.view_ofs, self.vr_ai_gate) > 0;
 	v0 = E(self->enemy)->origin;
-	t0 = QBUILTINF(qb::portal_ai_sight, G->self, QF(self->enemy), from, v0 + E(self->enemy)->view_ofs, self->vr_ai_gate) > 0.0f;
+	t0 = QBUILTINF(qb::portal_ai_sight, G->self, self->enemy.bits (), from, v0 + E(self->enemy)->view_ofs, self->vr_ai_gate) > 0.0f;
 	return t0;
 }
 
@@ -227,7 +227,7 @@ void VR_AI_Beam (float type, glm::vec3 from, glm::vec3 to, float part)
 	// WriteByte(MSG_BROADCAST, type);
 	qc::WriteByte(G->cVR_OffHand, type);
 	// WriteEntity(MSG_BROADCAST, self);
-	qc::WriteEntity(G->cVR_OffHand, G->self);
+	qc::WriteEntity(G->cVR_OffHand, G->self.ofs ());
 	// WriteByte(MSG_BROADCAST, part);
 	qc::WriteByte(G->cVR_OffHand, part);
 	// WriteVec3(MSG_BROADCAST, from);
@@ -290,9 +290,9 @@ void VR_AI_Lightning (glm::vec3 from, glm::vec3 dir, float reach, float type, fl
 		// VR_AI_Beam(type, exit, finish, 1);
 		qc::VR_AI_Beam(type, exit, finish, 1.0f);
 		// LightningDamage(from, entry, self, damage);
-		qc::LightningDamage(from, entry, G->self, damage);
+		qc::LightningDamage(from, entry, G->self.ofs (), damage);
 		// LightningDamage(exit, finish + turned * 4, self, damage);
-		qc::LightningDamage(exit, finish + (turned * 4.0f), G->self, damage);
+		qc::LightningDamage(exit, finish + (turned * 4.0f), G->self.ofs (), damage);
 		// };
 		return;
 	}
@@ -307,7 +307,7 @@ void VR_AI_Lightning (glm::vec3 from, glm::vec3 dir, float reach, float type, fl
 	{
 		ternary_77527 = G->VEC_ORIGIN_;
 	}
-	qc::LightningDamage(from, finish + ternary_77527, G->self, damage);
+	qc::LightningDamage(from, finish + ternary_77527, G->self.ofs (), damage);
 	// VR_LGWater_Beam(from, finish); // (into a liquid it conducts as the player's beam does: one conduction for all)
 	qc::VR_LGWater_Beam(from, finish);
 	// };
@@ -327,7 +327,7 @@ glm::vec3 VR_AI_HomePoint (glm::vec3 point)
 	if (!t0)
 	{
 		// self.vr_ai_gate = portal_ai_sight(self, self.enemy, self.origin, point, 0);
-		QBUILTIN(qb::portal_ai_sight, G->self, QF(self->enemy), self->origin, point, 0.0f);
+		QBUILTIN(qb::portal_ai_sight, G->self, self->enemy.bits (), self->origin, point, 0.0f);
 		self.set (&qfields::vr_ai_gate, F(OFS_RETURN));
 	}
 	// return portal_ai_map(self.vr_ai_gate, point, FALSE);

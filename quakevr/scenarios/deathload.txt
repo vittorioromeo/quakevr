@@ -1,0 +1,7 @@
+# deathload: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". The VR hub (vrstart) to check that
+# dying after an autosave loads it, for a campaign chosen at the lecterns (his note 2026-12-01: Dissolution of
+# Eternity's r1m1, back on Quake's start map instead; Misc/quakevr/deathload_test.py drives the same flow headless for
+# Quake, Scourge of Armagon and Dissolution of Eternity, flat and VR).
+title Dying after an autosave: the hub's campaigns load it
+map vrstart
+hint Press Dissolution of Eternity's (or Scourge of Armagon's) stone, step into the teleporter and Start, take episode 1's gate; once "Saving game to autosave/rogue~r1m1" shows (a moment into the level), die and press Respawn: r1m1 again, where the autosave was made.

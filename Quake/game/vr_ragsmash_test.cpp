@@ -890,7 +890,7 @@ void VR_RST_Fling (float xSpeed, float xUp)
 	Ent (G->vr_rst_g).set (&qfields::velocity, ((G->vr_rst_way * xSpeed) * u) + ((glm::vec3(0.0f, 0.0f, 1.0f) * xUp) * u));
 	// vr_rst_g.vr_rag_letgo = VR_Player();
 	QBUILTIN(qb::find, G->world, fld::classname, QSTR(53483, "player"));
-	Ent (G->vr_rst_g).set (&qfields::vr_rag_letgo, I(OFS_RETURN));
+	Ent (G->vr_rst_g).set (&qfields::vr_rag_letgo, Ent (I(OFS_RETURN)));
 	// vr_rst_g.vr_rag_letgo_hand = 0;
 	Ent (G->vr_rst_g).set (&qfields::vr_rag_letgo_hand, 0.0f);
 	// vr_rst_g.vr_rag_letgo_time = time;
@@ -960,7 +960,7 @@ void VR_RST_Begin (int p)
 	// vr_rst_g = VR_Test_Spawn(p, 0, p.origin + fw * 128, vectoyaw(fw * -1));
 	v0 = E(p)->origin + (fw * 128.0f);
 	QBUILTIN(qb::vectoyaw, fw * -1.0f);
-	G->vr_rst_g = qc::VR_Test_Spawn(p, 0.0f, v0, F(OFS_RETURN));
+	G->vr_rst_g = Ent (qc::VR_Test_Spawn(p, 0.0f, v0, F(OFS_RETURN)));
 	// if(vr_rst_g == world)
 	if (G->vr_rst_g == G->world)
 	{
@@ -1108,7 +1108,7 @@ void VR_RWG_Spawn (int p)
 	qc::VR_RWG_SetVariant(qc::VR_RWG_Var());
 	// vr_rwg_g = VR_Test_Spawn(p, kind, vr_rwg_spot, vectoyaw(p.origin - vr_rwg_spot));
 	QBUILTIN(qb::vectoyaw, E(p)->origin - G->vr_rwg_spot);
-	G->vr_rwg_g = qc::VR_Test_Spawn(p, kind, G->vr_rwg_spot, F(OFS_RETURN));
+	G->vr_rwg_g = Ent (qc::VR_Test_Spawn(p, kind, G->vr_rwg_spot, F(OFS_RETURN)));
 	// vr_rwg_state = 1;
 	G->vr_rwg_state = 1.0f;
 	// vr_rwg_frames = 0;
@@ -1243,7 +1243,7 @@ void VR_RWG_Frame (int p)
 	int g_, oldSelf, how, ternary_77525, ternary_77526, ternary_77527, cell, ternary_77529;
 	glm::vec3 mid, v0, v1;
 	// entity g = vr_rwg_g;
-	g_ = G->vr_rwg_g;
+	g_ = G->vr_rwg_g.ofs ();
 	// vr_rwg_frames = vr_rwg_frames + 1;
 	G->vr_rwg_frames = G->vr_rwg_frames + 1.0f;
 	// if(!g || g.health <= 0 || (vr_rwg_state < 3 && vr_rwg_frames > 360))
@@ -1277,7 +1277,7 @@ void VR_RWG_Frame (int p)
 			return;
 		}
 		// vr_rst_g = g;
-		G->vr_rst_g = g_;
+		G->vr_rst_g = Ent (g_);
 		// float w = VR_RST_FindWall();
 		w = qc::VR_RST_FindWall();
 		// if(w >= 1000)
@@ -1341,7 +1341,7 @@ void VR_RWG_Frame (int p)
 		// p.velocity = '0 0 0';
 		Ent (p).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		// g.enemy = p;
-		Ent (g_).set (&qfields::enemy, p);
+		Ent (g_).set (&qfields::enemy, Ent (p));
 		// vr_rwg_state = 2;
 		G->vr_rwg_state = 2.0f;
 		// vr_rwg_frames = 0;
@@ -1368,11 +1368,11 @@ void VR_RWG_Frame (int p)
 		G->vr_rwg_wallf = 0.0f;
 		G->vr_rwg_rag = 0.0f;
 		// g.enemy = p;
-		Ent (g_).set (&qfields::enemy, p);
+		Ent (g_).set (&qfields::enemy, Ent (p));
 		// entity oldSelf = self;
-		oldSelf = G->self;
+		oldSelf = G->self.ofs ();
 		// self = p;
-		G->self = p;
+		G->self = Ent (p);
 		// vr_bash_exhaust_dmg = 0;
 		G->vr_bash_exhaust_dmg = 0.0f;
 		// vr_bash_exhaust_push = 0;
@@ -1393,7 +1393,7 @@ void VR_RWG_Frame (int p)
 		F(OFS_RETURN) = qc::VR_Shove_HandsPush(G->TRUE_);
 		qc::VR_Bash_Hit(g_, v0, v1, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, -1.0f, 0.0f, F(OFS_RETURN));
 		// self = oldSelf;
-		G->self = oldSelf;
+		G->self = Ent (oldSelf);
 		// vr_rwg_hsum = 0;
 		G->vr_rwg_hsum = 0.0f;
 		// vr_rwg_state = 3;
@@ -1671,7 +1671,7 @@ void VR_RagSmash_TestFrame ()
 	{
 		// vr_rst_state, vr_rst_g.classname, isragdoll(vr_rst_g), vr_rst_g.health, vr_rst_still));
 		QBUILTIN(qb::isragdoll, G->vr_rst_g);
-		QBUILTIN(qb::sprintf, QSTR(72654, "timed out (or the corpse gone) in state %g (%s ragdoll %g he..."), G->vr_rst_state, QF(E(G->vr_rst_g)->classname), F(OFS_RETURN), E(G->vr_rst_g)->health, G->vr_rst_still);
+		QBUILTIN(qb::sprintf, QSTR(72654, "timed out (or the corpse gone) in state %g (%s ragdoll %g he..."), G->vr_rst_state, E(G->vr_rst_g)->classname.bits (), F(OFS_RETURN), E(G->vr_rst_g)->health, G->vr_rst_still);
 		qc::VR_Test_Check(G->cVR_OffHand, QI(F(OFS_RETURN)));
 		// VR_RST_Finish();
 		qc::VR_RST_Finish();
@@ -1696,7 +1696,7 @@ void VR_RagSmash_TestFrame ()
 			QBUILTIN(qb::setorigin, G->vr_rst_g, E(G->vr_rst_g)->origin + (G->vr_rst_way * ((w - 48.0f) - E(G->vr_rst_g)->maxs.x)));
 		}
 		// T_Damage(vr_rst_g, world, p, vr_rst_g.health + 1);
-		qc::T_Damage(G->vr_rst_g, G->world, p, E(G->vr_rst_g)->health + 1.0f);
+		qc::T_Damage(G->vr_rst_g.ofs (), G->world.ofs (), p, E(G->vr_rst_g)->health + 1.0f);
 		// vr_rst_state = 2;
 		G->vr_rst_state = 2.0f;
 		// vr_rst_frames = 0;
@@ -1798,12 +1798,12 @@ void VR_RagSmash_TestFrame ()
 		// float b1 = vr_rsmash_bloods;
 		b1 = G->vr_rsmash_bloods;
 		// VR_RagImpact_Hit(vr_rst_g, vr_rst_wall, 2, 15, 2, 0, vr_rst_wn);
-		qc::VR_RagImpact_Hit(G->vr_rst_g, G->vr_rst_wall, 2.0f, 15.0f, 2.0f, 0.0f, G->vr_rst_wn);
+		qc::VR_RagImpact_Hit(G->vr_rst_g.ofs (), G->vr_rst_wall, 2.0f, 15.0f, 2.0f, 0.0f, G->vr_rst_wn);
 		// VR_Test_Check(vr_rsmash_sounds == s1 && vr_rsmash_bloods == b1, "a slow touch (2 m/s): no sound, no blood");
 		t1 = G->vr_rsmash_bloods == b1;
 		qc::VR_Test_Check(float(float(G->vr_rsmash_sounds == s1) && t1), QSTR(72664, "a slow touch (2 m/s): no sound, no blood"));
 		// VR_RagImpact_Hit(vr_rst_g, vr_rst_wall, 5, 30, 5, 1, vr_rst_wn);
-		qc::VR_RagImpact_Hit(G->vr_rst_g, G->vr_rst_wall, 5.0f, 30.0f, 5.0f, 1.0f, G->vr_rst_wn);
+		qc::VR_RagImpact_Hit(G->vr_rst_g.ofs (), G->vr_rst_wall, 5.0f, 30.0f, 5.0f, 1.0f, G->vr_rst_wn);
 		// VR_Test_Check(vr_rsmash_sounds == s1 + 1 && vr_rsmash_bloods == b1 + 1, "a held slam (5 m/s): a sound and blood");
 		t0 = G->vr_rsmash_sounds == (s1 + 1.0f);
 		if (QI(t0))
@@ -1812,7 +1812,7 @@ void VR_RagSmash_TestFrame ()
 		}
 		qc::VR_Test_Check(float(t0 && t1), QSTR(72665, "a held slam (5 m/s): a sound and blood"));
 		// VR_RagImpact_Hit(vr_rst_g, vr_rst_wall, 5, 30, 5, 1, vr_rst_wn);
-		qc::VR_RagImpact_Hit(G->vr_rst_g, G->vr_rst_wall, 5.0f, 30.0f, 5.0f, 1.0f, G->vr_rst_wn);
+		qc::VR_RagImpact_Hit(G->vr_rst_g.ofs (), G->vr_rst_wall, 5.0f, 30.0f, 5.0f, 1.0f, G->vr_rst_wn);
 		// VR_Test_Check(vr_rsmash_sounds == s1 + 1 && vr_rsmash_bloods == b1 + 1, "the same again at once: none (cooldown)");
 		t0 = G->vr_rsmash_sounds == (s1 + 1.0f);
 		if (QI(t0))
@@ -1836,10 +1836,10 @@ void VR_RagSmash_TestFrame ()
 		F(OFS_RETURN) = qc::VR_RagImpact_Amount(30.0f, t0);
 		// VR_RagImpact_Piece(vr_rst_g, vr_rst_wall));
 		t0 = F(OFS_RETURN);
-		F(OFS_RETURN) = qc::VR_RagImpact_Piece(G->vr_rst_g, G->vr_rst_wall);
+		F(OFS_RETURN) = qc::VR_RagImpact_Piece(G->vr_rst_g.ofs (), G->vr_rst_wall);
 		d1 = qc::VR_RagImpact_Scale(t0, F(OFS_RETURN));
 		// VR_RagImpact_Hit(vr_rst_g, vr_rst_wall, 5, 30, 5, 1, vr_rst_wn);
-		qc::VR_RagImpact_Hit(G->vr_rst_g, G->vr_rst_wall, 5.0f, 30.0f, 5.0f, 1.0f, G->vr_rst_wn);
+		qc::VR_RagImpact_Hit(G->vr_rst_g.ofs (), G->vr_rst_wall, 5.0f, 30.0f, 5.0f, 1.0f, G->vr_rst_wn);
 		// VR_Test_Check(mult > 1 && d1 > 0.5 && fabs(vr_rimp_last - d1 * mult) < 0.01, // (the shipped default: 1.25 since fc3f51a52)
 		t1 = d1 > 0.5f;
 		t0 = ((mult > 1.0f) && t1) && qbi::fabs(G->vr_rimp_last - (d1 * mult)) < 0.00999999978f;

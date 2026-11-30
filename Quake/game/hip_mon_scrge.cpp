@@ -143,7 +143,7 @@ float ScourgeCheckAttack ()
 	int targ;
 	glm::vec3 spot1, spot2;
 	// entity targ = self.enemy;
-	targ = self->enemy;
+	targ = self->enemy.ofs ();
 	// vector spot1 = self.origin + self.view_ofs;
 	spot1 = self->origin + self->view_ofs;
 	// vector spot2 = VR_AI_Origin(targ) + targ.view_ofs;
@@ -158,7 +158,7 @@ float ScourgeCheckAttack ()
 	if (t0 && t3)
 	{
 		// if(CanDamage(self.enemy, self))
-		t0 = qc::CanDamage(QI(QF(self->enemy)), G->self) != 0.0f;
+		t0 = qc::CanDamage(QI(self->enemy.bits ()), G->self.ofs ()) != 0.0f;
 		if (QI(t0))
 		{
 			// self.attack_state = AS_MELEE;
@@ -224,7 +224,7 @@ float ScourgeCheckAttack ()
 		return 0.0f;
 	}
 	// if(trace_ent != targ && !VR_Lean_Clear(targ)) // (QVR: or seen leaning from cover: vr_leanaim.qc)
-	if (G->trace_ent != targ && !qc::VR_Lean_Clear(targ))
+	if (G->trace_ent.ofs () != targ && !qc::VR_Lean_Clear(targ))
 	{
 		// return FALSE;    // don't have a clear shot
 		return 0.0f;
@@ -260,7 +260,7 @@ void SCOURGE_FireSpikes (float ox)
 		return;
 	}
 	// vector vec = (VR_AI_Origin(self.enemy) + (200*v_forward)) - src;
-	QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(QF(self->enemy))));
+	QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(self->enemy.bits ())));
 	vec = (QV(OFS_RETURN) + (200.0f * G->v_forward)) - src;
 	// vec = VR_AimCone_Bend(normalize(vec), VR_AIM_NARROW); // QVR: bent to its facing's aim cone (vr_aimcone.qc)
 	QSETV(OFS_PARM0, qbi::normalize(vec));
@@ -268,7 +268,7 @@ void SCOURGE_FireSpikes (float ox)
 	QCPP_CALL(374005, 2, qct::VR_AimCone_Bend);
 	vec = QV(OFS_RETURN);
 	// sound(self, CHAN_WEAPON, "weapons/rocket1i.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTR(56741, "weapons/rocket1i.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->TRUE_, QSTR(56741, "weapons/rocket1i.wav"), 1.0f, G->TRUE_);
 	// launch_spike(src, vec);
 	qc::launch_spike(src, vec);
 	// self.attack_finished = time + 0.2;
@@ -302,9 +302,9 @@ void Attack_With_Tail ()
 	t0 = QI(QF(t0) + qbi::random());
 	ldmg = QF(t0) * 40.0f;
 	// T_Damage(self.enemy, self, self, ldmg);
-	qc::T_Damage(QI(QF(E(G->self)->enemy)), G->self, G->self, ldmg);
+	qc::T_Damage(QI(E(G->self)->enemy.bits ()), G->self.ofs (), G->self.ofs (), ldmg);
 	// sound(self, CHAN_WEAPON, "shambler/smack.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTR(55603, "shambler/smack.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->TRUE_, QSTR(55603, "shambler/smack.wav"), 1.0f, G->TRUE_);
 	// SpawnMeatSpray(self.origin + v_forward*16, crandom() * 50 * v_right);
 	v0 = E(G->self)->origin + (G->v_forward * 16.0f);
 	t0 = QI(qc::crandom() * 50.0f);
@@ -339,7 +339,7 @@ void scourge_think ()
 		// trig.modelindex = 0;
 		Ent (trig).set (&qfields::modelindex, 0.0f);
 		// trig.model = "";
-		Ent (trig).set (&qfields::model, QSTR(53425, ""));
+		Ent (trig).set (&qfields::model, game::Str (QSTR(53425, "")));
 		// trig.lastvictim = self;
 		Ent (trig).set (&qfields::lastvictim, G->self);
 		// trig.think = ScourgeTriggerThink;
@@ -354,7 +354,7 @@ void scourge_think ()
 		// setorigin(trig, self.origin);
 		QBUILTIN(qb::setorigin, trig, self->origin);
 		// self.lastvictim = trig;
-		self.set (&qfields::lastvictim, trig);
+		self.set (&qfields::lastvictim, Ent (trig));
 		// self.state = 1;
 		self.set (&qfields::state, 1.0f);
 	}
@@ -367,7 +367,7 @@ void scourge_think ()
 	if (t0 && QF(t1))
 	{
 		// sound(self, CHAN_BODY, "misc/null.wav", 1, ATTN_IDLE);
-		qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(54326, "misc/null.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self.ofs (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(54326, "misc/null.wav"), 1.0f, G->VR_ATT_DAGGER_);
 		// else if((self.spawnsilent == 1) && (self.spawnmulti == 0))
 	}
 	else
@@ -380,7 +380,7 @@ void scourge_think ()
 		if (t0 && QF(t1))
 		{
 			// sound(self, CHAN_BODY, "scourge/walk.wav", 1, ATTN_IDLE);
-			qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(62230, "scourge/walk.wav"), 1.0f, G->VR_ATT_DAGGER_);
+			qc::sound(G->self.ofs (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(62230, "scourge/walk.wav"), 1.0f, G->VR_ATT_DAGGER_);
 		}
 		// self.spawnmulti = self.spawnsilent;
 	}
@@ -567,7 +567,7 @@ void scourge_walk1 ()
 	if (QI(t0))
 	{
 		// sound(self, CHAN_VOICE, "scourge/idle.wav", 1, ATTN_IDLE);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55945, "scourge/idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55945, "scourge/idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// self.spawnsilent = 1;
 	game::self ().set (&qfields::spawnsilent, 1.0f);
@@ -645,7 +645,7 @@ void scourge_run1 ()
 	if (QI(t0))
 	{
 		// sound(self, CHAN_VOICE, "scourge/idle.wav", 1, ATTN_IDLE);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55945, "scourge/idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55945, "scourge/idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// self.spawnsilent = 1;
 	game::self ().set (&qfields::spawnsilent, 1.0f);
@@ -1090,7 +1090,7 @@ void scourge_melee5 ()
 	// void()   scourge_melee5 =[ $sting5.asc,   scourge_melee6 ]
 	QCPP_STATE(24.0f, G->scourge_melee6);
 	// sound(self, CHAN_WEAPON, "scourge/tailswng.wav", 1, ATTN_NORM);
-	I(OFS_PARM0) = G->self;
+	I(OFS_PARM0) = G->self.ofs ();
 	F(OFS_PARM1) = G->TRUE_;
 	I(OFS_PARM2) = QSTR(62232, "scourge/tailswng.wav");
 	F(OFS_PARM3) = 1.0f;
@@ -1164,7 +1164,7 @@ void scourge_melee11 ()
 	QCPP_STATE(30.0f, G->scourge_run1);
 	QCPP_CALL(374475, 0, qct::ai_face);
 	// SUB_CheckRefire (scourge_melee1);
-	I(OFS_PARM0) = G->scourge_melee1;
+	I(OFS_PARM0) = G->scourge_melee1.num ();
 	QCPP_CALL(374477, 1, qct::SUB_CheckRefire);
 	// };
 }
@@ -1241,7 +1241,7 @@ void scourge_pain (int, float damage)
 	// float r = random();
 	r = qbi::random();
 	// sound(self, CHAN_VOICE, "scourge/pain.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(62233, "scourge/pain.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(62233, "scourge/pain.wav"), 1.0f, G->TRUE_);
 	// self.pain_finished = time + 2.0;
 	self.set (&qfields::pain_finished, G->time + 2.0f);
 	// scourge_pain1();
@@ -1261,7 +1261,7 @@ void ScourgeDrop ()
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// if(entPlayer != world && ShouldDropEnemyWpn(0.45))
-	t0 = QI(entPlayer != G->world);
+	t0 = QI(entPlayer != G->world.ofs ());
 	if (t0)
 	{
 		F(OFS_RETURN) = qc::ShouldDropEnemyWpn(0.449999988f);
@@ -1269,11 +1269,11 @@ void ScourgeDrop ()
 	if (QF(t0) && F(OFS_RETURN))
 	{
 		// if(!TryEnemyDrop(self, entPlayer, WID_SUPER_NAILGUN, 0.4))
-		t0 = QI(qc::TryEnemyDrop(G->self, entPlayer, 7.0f, 0.400000006f));
+		t0 = QI(qc::TryEnemyDrop(G->self.ofs (), entPlayer, 7.0f, 0.400000006f));
 		if (!t0)
 		{
 			// if(!TryEnemyDrop(self, entPlayer, WID_NAILGUN, 0.5))
-			t0 = QI(qc::TryEnemyDrop(G->self, entPlayer, 6.0f, 0.5f));
+			t0 = QI(qc::TryEnemyDrop(G->self.ofs (), entPlayer, 6.0f, 0.5f));
 			if (!t0)
 			{
 			}
@@ -1341,7 +1341,7 @@ void scourge_die ()
 	if (self->lastvictim != G->world)
 	{
 		// remove(self.lastvictim);
-		QBUILTIN(qb::remove, QF(self->lastvictim));
+		QBUILTIN(qb::remove, self->lastvictim.bits ());
 	}
 	// self.spawnsilent = 0;
 	self.set (&qfields::spawnsilent, 0.0f);
@@ -1351,7 +1351,7 @@ void scourge_die ()
 	if (self->health < -35.0f)
 	{
 		// sound(self, CHAN_VOICE, "player/udeath.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53745, "player/udeath.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(53745, "player/udeath.wav"), 1.0f, G->TRUE_);
 		// ThrowHead ("progs/h_scourg.mdl", self.health);
 		qc::ThrowHead(QSTR(53719, "progs/h_scourg.mdl"), self->health);
 		// ThrowGib("progs/gib1.mdl", self.health);
@@ -1366,7 +1366,7 @@ void scourge_die ()
 		return;
 	}
 	// sound(self, CHAN_VOICE, "scourge/pain2.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(62234, "scourge/pain2.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(62234, "scourge/pain2.wav"), 1.0f, G->TRUE_);
 	// scourge_die1();
 	qc::scourge_die1();
 	// };
@@ -1402,7 +1402,7 @@ void ScourgeTriggerThink ()
 		return;
 	}
 	// entity targ = self.lastvictim;
-	targ = self->lastvictim;
+	targ = self->lastvictim.ofs ();
 	// makevectors(targ.angles);
 	QBUILTIN(qb::makevectors, E(targ)->angles);
 	// setorigin(self, targ.origin + (v_forward*300));
@@ -1433,7 +1433,7 @@ void ScourgeTriggerTouch ()
 		return;
 	}
 	// entity targ = self.lastvictim;
-	targ = E(G->self)->lastvictim;
+	targ = E(G->self)->lastvictim.ofs ();
 	// if(targ.health <= 0)
 	if (E(targ)->health <= 0.0f)
 	{
@@ -1457,9 +1457,9 @@ void ScourgeTriggerTouch ()
 	if (G->time > E(E(G->self)->lastvictim)->duration)
 	{
 		// tempent = self;
-		t0 = G->self;
+		t0 = G->self.ofs ();
 		// self = targ;
-		G->self = targ;
+		G->self = Ent (targ);
 		// if(random()<0.5)
 		t1 = qbi::random() < 0.5f;
 		if (QI(t1))
@@ -1474,7 +1474,7 @@ void ScourgeTriggerTouch ()
 			qc::scourge_straferight1();
 			// self = tempent;
 		}
-		G->self = t0;
+		G->self = Ent (t0);
 		// self.lastvictim.duration = time + 1.25;
 		Ent (E(G->self)->lastvictim).set (&qfields::duration, G->time + 1.25f);
 	}
