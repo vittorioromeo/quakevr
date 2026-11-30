@@ -324,8 +324,7 @@ void ad_Explode_Egg ()
 	self.set (&qfields::max_health, G->CONTENT_WATER_);
 	// ad_ThrowGib(11,rint(2+random()*4));
 	t0 = qbi::random() * 4.0f;
-	F(OFS_RETURN) = qbi::rint(2.0f + t0);
-	qc::ad_ThrowGib(11.0f, F(OFS_RETURN));
+	qc::ad_ThrowGib(11.0f, qbi::rint(2.0f + t0));
 	// self.think = ad_SUB_Remove;
 	self.set (&qfields::think, G->ad_SUB_Remove);
 	// self.nextthink = time + 0.1;

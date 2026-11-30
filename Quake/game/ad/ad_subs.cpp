@@ -117,8 +117,7 @@ void ad_TargetMovedir (int ad_targ, float ad_return_target)
 			ad_angle_dest_origin = E(ad_angle_dest)->origin;
 			// self.movedir = normalize(ad_angle_dest_origin - ad_targ_origin);
 		}
-		QSETV(OFS_RETURN, qbi::normalize(ad_angle_dest_origin - ad_targ_origin));
-		self.set (&qfields::movedir, QV(OFS_RETURN));
+		self.set (&qfields::movedir, qbi::normalize(ad_angle_dest_origin - ad_targ_origin));
 		// if (ad_return_target) {
 		if (ad_return_target != 0.0f)
 		{

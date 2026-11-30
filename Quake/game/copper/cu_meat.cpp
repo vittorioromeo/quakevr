@@ -66,8 +66,7 @@ glm::vec3 cu_GibVelocityForHealth (float cu_dm)
 	t3 = 150.0f * qbi::random();
 	cu_v.z = 150.0f + t3;
 	// cu_voom = cu_max(1, cu_min(10, cu_dm * cu_dm / 5000));
-	F(OFS_RETURN) = qc::cu_min(10.0f, (cu_dm * cu_dm) / 5000.0f);
-	cu_voom = qc::cu_max(1.0f, F(OFS_RETURN));
+	cu_voom = qc::cu_max(1.0f, qc::cu_min(10.0f, (cu_dm * cu_dm) / 5000.0f));
 	// return cu_v * cu_voom;
 	return cu_v * cu_voom;
 }
@@ -175,14 +174,11 @@ void cu_GibSpray (int cu_headmdl, float cu_dm)
 	int t1 = I(87872); // (read before written on a path: the VM's slot)
 	int t0;
 	// cu_ThrowGib ("progs/gib1.mdl", cu_GibVelocityForHealth(cu_dm));
-	QSETV(OFS_RETURN, qc::cu_GibVelocityForHealth(cu_dm));
-	qc::cu_ThrowGib(QSTR(53702, "progs/gib1.mdl"), QV(OFS_RETURN));
+	qc::cu_ThrowGib(QSTR(53702, "progs/gib1.mdl"), qc::cu_GibVelocityForHealth(cu_dm));
 	// cu_ThrowGib ("progs/gib2.mdl", cu_GibVelocityForHealth(cu_dm));
-	QSETV(OFS_RETURN, qc::cu_GibVelocityForHealth(cu_dm));
-	qc::cu_ThrowGib(QSTR(53703, "progs/gib2.mdl"), QV(OFS_RETURN));
+	qc::cu_ThrowGib(QSTR(53703, "progs/gib2.mdl"), qc::cu_GibVelocityForHealth(cu_dm));
 	// cu_ThrowGib ("progs/gib3.mdl", cu_GibVelocityForHealth(cu_dm));
-	QSETV(OFS_RETURN, qc::cu_GibVelocityForHealth(cu_dm));
-	qc::cu_ThrowGib(QSTR(53704, "progs/gib3.mdl"), QV(OFS_RETURN));
+	qc::cu_ThrowGib(QSTR(53704, "progs/gib3.mdl"), qc::cu_GibVelocityForHealth(cu_dm));
 	// if (self.classname != "player" && cu_damage_attacker.classname == "func_void" )
 	t0 = QI(QCPP_SNE(self->classname, QSTR(53483, "player")));
 	if (t0)
@@ -471,11 +467,9 @@ void cu_target_meat_fireworks ()
 	// self.owner = self; // delayed emitters have owner as this also
 	self.set (&qfields::owner, G->self);
 	// self.speed = cu_zeroconvertdefault(self.speed, 128);
-	F(OFS_RETURN) = qc::cu_zeroconvertdefault(self->speed, 128.0f);
-	self.set (&qfields::speed, F(OFS_RETURN));
+	self.set (&qfields::speed, qc::cu_zeroconvertdefault(self->speed, 128.0f));
 	// self.count = cu_zeroconvertdefault(self.count, 1);
-	F(OFS_RETURN) = qc::cu_zeroconvertdefault(self->count, 1.0f);
-	self.set (&qfields::count, F(OFS_RETURN));
+	self.set (&qfields::count, qc::cu_zeroconvertdefault(self->count, 1.0f));
 	// self.use = cu_target_meat_fireworks_use;
 	self.set (&qfields::use, G->cu_target_meat_fireworks_use);
 	// if (!self.wait)
@@ -494,8 +488,7 @@ void cu_target_meat_fireworks ()
 	}
 	else
 	{
-		QSETV(OFS_RETURN, qbi::normalize(self->mangle));
-		self.set (&qfields::mangle, QV(OFS_RETURN));
+		self.set (&qfields::mangle, qbi::normalize(self->mangle));
 		// if (self.model != cu_string_null)
 	}
 	if (QI(QCPP_SNE(self->model, G->cu_string_null)))

@@ -314,8 +314,7 @@ float MG3_FlatDot (glm::vec3 a, glm::vec3 b)
 	// b_z = 0;
 	b.z = 0.0f;
 	// return normalize(a) * normalize(b);
-	QSETV(OFS_RETURN, qbi::normalize(a));
-	v0 = QV(OFS_RETURN);
+	v0 = qbi::normalize(a);
 	t0 = qdot(v0, qbi::normalize(b));
 	return t0;
 }
@@ -3059,8 +3058,7 @@ void eye_chase ()
 	int t0;
 	glm::vec3 v, v0, v1;
 	// self.speed = vlen(self.velocity);
-	F(OFS_RETURN) = qbi::vlen(self->velocity);
-	self.set (&qfields::speed, F(OFS_RETURN));
+	self.set (&qfields::speed, qbi::vlen(self->velocity));
 	// if(self.speed < 300)
 	if (self->speed < 300.0f)
 	{
@@ -3079,8 +3077,7 @@ void eye_chase ()
 		// self.velocity_z = 0;
 		QSETF(G->self, fld::velocity_z, 410581, 0.0f);
 		// self.velocity = normalize(self.velocity);
-		QSETV(OFS_RETURN, qbi::normalize(self->velocity));
-		self.set (&qfields::velocity, QV(OFS_RETURN));
+		self.set (&qfields::velocity, qbi::normalize(self->velocity));
 	}
 	// self.angles = vectoangles(self.velocity);
 	self.set (&qfields::angles, bi::vectoangles (self->velocity));

@@ -1779,8 +1779,7 @@ void bot_way_edit ()
 		// f = self.b_menu;
 		f = E(G->self)->b_menu;
 		// self.b_menu = floor(saved2/16);
-		F(OFS_RETURN) = qbi::floor(G->saved2 / 16.0f);
-		game::self ().set (&qfields::b_menu, F(OFS_RETURN));
+		game::self ().set (&qfields::b_menu, qbi::floor(G->saved2 / 16.0f));
 		// self.impulse = saved2 & 15;
 		game::self ().set (&qfields::impulse, (float)((int)G->saved2 & (int)15.0f));
 		// bot_menu_display();

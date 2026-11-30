@@ -740,8 +740,7 @@ void ad_swampling_spit1 ()
 	QCPP_STATE(56.0f, G->ad_swampling_spit2);
 	qc::ad_ai_face();
 	// self.ad_attack_elev = ad_SUB_Elevation(ad_ELEV_DEFAULT, self.origin, self.enemy.origin, ad_SPEED_SWAMPLING); };
-	F(OFS_RETURN) = qc::ad_SUB_Elevation(G->IID_LAVA_NAILGUN_, self->origin, E(self->enemy)->origin, G->VR_TRAILER_CLEAN_RADIUS_);
-	self.set (&qfields::ad_attack_elev, F(OFS_RETURN));
+	self.set (&qfields::ad_attack_elev, qc::ad_SUB_Elevation(G->IID_LAVA_NAILGUN_, self->origin, E(self->enemy)->origin, G->VR_TRAILER_CLEAN_RADIUS_));
 }
 
 // ad/ad_mon_swampling.qc:163
@@ -754,8 +753,7 @@ void ad_swampling_spit2 ()
 	QCPP_STATE(57.0f, G->ad_swampling_spit3);
 	qc::ad_ai_face();
 	// self.ad_attack_elev = ad_SUB_Elevation(self.ad_attack_elev, self.origin, self.enemy.origin, ad_SPEED_SWAMPLING); };
-	F(OFS_RETURN) = qc::ad_SUB_Elevation(self->ad_attack_elev, self->origin, E(self->enemy)->origin, G->VR_TRAILER_CLEAN_RADIUS_);
-	self.set (&qfields::ad_attack_elev, F(OFS_RETURN));
+	self.set (&qfields::ad_attack_elev, qc::ad_SUB_Elevation(self->ad_attack_elev, self->origin, E(self->enemy)->origin, G->VR_TRAILER_CLEAN_RADIUS_));
 }
 
 // ad/ad_mon_swampling.qc:165
@@ -768,8 +766,7 @@ void ad_swampling_spit3 ()
 	QCPP_STATE(49.0f, G->ad_swampling_spit4);
 	qc::ad_ai_face();
 	// self.ad_attack_elev = ad_SUB_Elevation(self.ad_attack_elev, self.origin, self.enemy.origin, ad_SPEED_SWAMPLING); };
-	F(OFS_RETURN) = qc::ad_SUB_Elevation(self->ad_attack_elev, self->origin, E(self->enemy)->origin, G->VR_TRAILER_CLEAN_RADIUS_);
-	self.set (&qfields::ad_attack_elev, F(OFS_RETURN));
+	self.set (&qfields::ad_attack_elev, qc::ad_SUB_Elevation(self->ad_attack_elev, self->origin, E(self->enemy)->origin, G->VR_TRAILER_CLEAN_RADIUS_));
 }
 
 // ad/ad_mon_swampling.qc:167

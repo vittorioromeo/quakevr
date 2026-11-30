@@ -214,11 +214,9 @@ void ad_path_corner_setuparrow ()
 	if ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
 	{
 		// self.ad_attachment3 = ad_path_corner_spawnarrow( self.mdl, self.oldorigin+'0 0 -8');
-		I(OFS_RETURN) = qc::ad_path_corner_spawnarrow(QI(self->mdl.bits ()), self->oldorigin + glm::vec3(0.0f, 0.0f, -8.0f));
-		self.set (&qfields::ad_attachment3, Ent (I(OFS_RETURN)));
+		self.set (&qfields::ad_attachment3, game::Ent (qc::ad_path_corner_spawnarrow(QI(self->mdl.bits ()), self->oldorigin + glm::vec3(0.0f, 0.0f, -8.0f))));
 		// self.movedir = normalize(self.ad_movetarget3.oldorigin - self.oldorigin);
-		QSETV(OFS_RETURN, qbi::normalize(E(self->ad_movetarget3)->oldorigin - self->oldorigin));
-		self.set (&qfields::movedir, QV(OFS_RETURN));
+		self.set (&qfields::movedir, qbi::normalize(E(self->ad_movetarget3)->oldorigin - self->oldorigin));
 		// self.ad_attachment3.angles = vectoangles(self.movedir);
 		t0 = self->ad_attachment3.bits ();
 		bi::vectoangles (self->movedir);
@@ -238,11 +236,9 @@ void ad_path_corner_setuparrow ()
 			self.set (&qfields::ad_oldenemy, G->self);
 			// self.ad_attachment3 = ad_path_corner_spawnarrow( self.mdl, self.oldorigin+'0 0 -8');
 		}
-		I(OFS_RETURN) = qc::ad_path_corner_spawnarrow(QI(self->mdl.bits ()), self->oldorigin + glm::vec3(0.0f, 0.0f, -8.0f));
-		self.set (&qfields::ad_attachment3, Ent (I(OFS_RETURN)));
+		self.set (&qfields::ad_attachment3, game::Ent (qc::ad_path_corner_spawnarrow(QI(self->mdl.bits ()), self->oldorigin + glm::vec3(0.0f, 0.0f, -8.0f))));
 		// self.movedir = normalize(self.ad_oldenemy.oldorigin - self.oldorigin);
-		QSETV(OFS_RETURN, qbi::normalize(E(self->ad_oldenemy)->oldorigin - self->oldorigin));
-		self.set (&qfields::movedir, QV(OFS_RETURN));
+		self.set (&qfields::movedir, qbi::normalize(E(self->ad_oldenemy)->oldorigin - self->oldorigin));
 		// self.ad_attachment3.angles = vectoangles(self.movedir);
 		t0 = self->ad_attachment3.bits ();
 		bi::vectoangles (self->movedir);
@@ -259,11 +255,9 @@ void ad_path_corner_setuparrow ()
 	if ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
 	{
 		// self.ad_attachment = ad_path_corner_spawnarrow( self.ad_headmdl, self.oldorigin);
-		I(OFS_RETURN) = qc::ad_path_corner_spawnarrow(QI(self->ad_headmdl.bits ()), self->oldorigin);
-		self.set (&qfields::ad_attachment, Ent (I(OFS_RETURN)));
+		self.set (&qfields::ad_attachment, game::Ent (qc::ad_path_corner_spawnarrow(QI(self->ad_headmdl.bits ()), self->oldorigin)));
 		// self.movedir = normalize(self.ad_movetarget.oldorigin - self.oldorigin);
-		QSETV(OFS_RETURN, qbi::normalize(E(self->ad_movetarget)->oldorigin - self->oldorigin));
-		self.set (&qfields::movedir, QV(OFS_RETURN));
+		self.set (&qfields::movedir, qbi::normalize(E(self->ad_movetarget)->oldorigin - self->oldorigin));
 		// self.ad_attachment.angles = vectoangles(self.movedir);
 		t0 = self->ad_attachment.bits ();
 		bi::vectoangles (self->movedir);
@@ -283,11 +277,9 @@ void ad_path_corner_setuparrow ()
 			self.set (&qfields::ad_oldenemy, G->self);
 			// self.ad_attachment = ad_path_corner_spawnarrow( self.ad_headmdl, self.oldorigin);
 		}
-		I(OFS_RETURN) = qc::ad_path_corner_spawnarrow(QI(self->ad_headmdl.bits ()), self->oldorigin);
-		self.set (&qfields::ad_attachment, Ent (I(OFS_RETURN)));
+		self.set (&qfields::ad_attachment, game::Ent (qc::ad_path_corner_spawnarrow(QI(self->ad_headmdl.bits ()), self->oldorigin)));
 		// self.movedir = normalize(self.ad_oldenemy.oldorigin - self.oldorigin);
-		QSETV(OFS_RETURN, qbi::normalize(E(self->ad_oldenemy)->oldorigin - self->oldorigin));
-		self.set (&qfields::movedir, QV(OFS_RETURN));
+		self.set (&qfields::movedir, qbi::normalize(E(self->ad_oldenemy)->oldorigin - self->oldorigin));
 		// self.ad_attachment.angles = vectoangles(self.movedir);
 		t0 = self->ad_attachment.bits ();
 		bi::vectoangles (self->movedir);
@@ -304,11 +296,9 @@ void ad_path_corner_setuparrow ()
 	if ((float)((int)self->spawnflags & (int)G->FL_MONSTER_) != 0.0f)
 	{
 		// self.ad_attachment2 = ad_path_corner_spawnarrow( self.ad_headmdl, self.oldorigin);
-		I(OFS_RETURN) = qc::ad_path_corner_spawnarrow(QI(self->ad_headmdl.bits ()), self->oldorigin);
-		self.set (&qfields::ad_attachment2, Ent (I(OFS_RETURN)));
+		self.set (&qfields::ad_attachment2, game::Ent (qc::ad_path_corner_spawnarrow(QI(self->ad_headmdl.bits ()), self->oldorigin)));
 		// self.movedir = normalize(self.ad_movetarget2.oldorigin - self.oldorigin);
-		QSETV(OFS_RETURN, qbi::normalize(E(self->ad_movetarget2)->oldorigin - self->oldorigin));
-		self.set (&qfields::movedir, QV(OFS_RETURN));
+		self.set (&qfields::movedir, qbi::normalize(E(self->ad_movetarget2)->oldorigin - self->oldorigin));
 		// self.ad_attachment2.angles = vectoangles(self.movedir);
 		t0 = self->ad_attachment2.bits ();
 		bi::vectoangles (self->movedir);

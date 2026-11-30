@@ -501,8 +501,7 @@ void ad_eidolon_move (float ad_fstate)
 			return;
 		}
 		// self.ad_enemydist = vlen(self.ad_movelast.origin - self.origin);
-		F(OFS_RETURN) = qbi::vlen(E(E(G->self)->ad_movelast)->origin - E(G->self)->origin);
-		game::self ().set (&qfields::ad_enemydist, F(OFS_RETURN));
+		game::self ().set (&qfields::ad_enemydist, qbi::vlen(E(E(G->self)->ad_movelast)->origin - E(G->self)->origin));
 		// if (self.ad_enemydist < ad_MONAI_SPAWNEIDO) {
 		if (E(G->self)->ad_enemydist < G->VR_TD_FROM_)
 		{
@@ -1222,8 +1221,7 @@ void ad_eidolon_attackE_turning ()
 		qc::ad_monster_footstep(G->cVR_OffHand);
 	}
 	// self.ad_enemydist = ad_range_distance(self.ad_attachment2, ad_FALSE);
-	F(OFS_RETURN) = qc::ad_range_distance(QI(self->ad_attachment2.bits ()), G->cVR_OffHand);
-	self.set (&qfields::ad_enemydist, F(OFS_RETURN));
+	self.set (&qfields::ad_enemydist, qc::ad_range_distance(QI(self->ad_attachment2.bits ()), G->cVR_OffHand));
 	// if (self.ad_enemydist > ad_MONAI_CLOSEEIDO) ad_movetogoal(6);
 	if (self->ad_enemydist > G->QVR_WPNFLAG_SSG_SPENT_)
 	{
@@ -1491,14 +1489,12 @@ void ad_eidolon_die2 ()
 		// self.pos1 = self.origin - '0 0 16';
 		self.set (&qfields::pos1, self->origin - glm::vec3(0.0f, 0.0f, 16.0f));
 		// self.pos2 = ad_vecrand(0,50,ad_TRUE);
-		QSETV(OFS_RETURN, qc::ad_vecrand(0.0f, 50.0f, G->TRUE_));
-		self.set (&qfields::pos2, QV(OFS_RETURN));
+		self.set (&qfields::pos2, qc::ad_vecrand(0.0f, 50.0f, G->TRUE_));
 		// self.pos2_z = 25 + random()*25; // Always up!
 		t0 = qbi::random() * 25.0f;
 		QSETF(G->self, fld::pos2_z, 606371, 25.0f + t0);
 		// self.ad_pos3 = normalize(self.pos2);
-		QSETV(OFS_RETURN, qbi::normalize(self->pos2));
-		self.set (&qfields::ad_pos3, QV(OFS_RETURN));
+		self.set (&qfields::ad_pos3, qbi::normalize(self->pos2));
 		// traceline(self.pos1, self.pos1 + self.ad_pos3 * 600, ad_FALSE, self);
 		bi::traceline (self->pos1, self->pos1 + (self->ad_pos3 * 600.0f), G->cVR_OffHand, G->self);
 		// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);

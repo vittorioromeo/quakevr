@@ -881,8 +881,7 @@ float AD_Damage (int targ, int inflictor, int attacker, float damage, float isVR
 		if (take > 0.0f)
 		{
 			// T_Heal(attacker, ceil(take / 12), 1);
-			F(OFS_RETURN) = qbi::ceil(take / 12.0f);
-			qc::T_Heal(attacker, F(OFS_RETURN), 1.0f);
+			qc::T_Heal(attacker, qbi::ceil(take / 12.0f), 1.0f);
 		}
 		// return TRUE;
 	}
@@ -1370,8 +1369,7 @@ float AD_PlayerLanded ()
 		if (E(G->self)->watertype != G->CONTENT_WATER_ && (G->time - E(G->self)->stl_climb_time) > 0.5f)
 		{
 			// VR_Stealth_Noise(self.origin, min(500, -self.jump_flag * 0.6), self, STL_N_STEP);
-			F(OFS_RETURN) = qbi::min_(500.0f, (0.0f - E(G->self)->jump_flag) * 0.600000024f);
-			qc::VR_Stealth_Noise(E(G->self)->origin, F(OFS_RETURN), G->self.ofs (), G->TRUE_);
+			qc::VR_Stealth_Noise(E(G->self)->origin, qbi::min_(500.0f, (0.0f - E(G->self)->jump_flag) * 0.600000024f), G->self.ofs (), G->TRUE_);
 		}
 		// self.jump_flag = 0;
 		game::self ().set (&qfields::jump_flag, 0.0f);
@@ -2931,29 +2929,21 @@ void AD_SyncWeaponModels (int p)
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_SyncWeaponModels);
 	// p.weaponmodel = AD_SyncModel(p.weapon, p.weaponflags, p.weaponinst, p.weaponmodel);
-	I(OFS_RETURN) = qc::AD_SyncModel(E(p)->weapon, E(p)->weaponflags, QI(E(p)->weaponinst.bits ()), QI(E(p)->weaponmodel.bits ()));
-	Ent (p).set (&qfields::weaponmodel, game::Str (I(OFS_RETURN)));
+	Ent (p).set (&qfields::weaponmodel, game::Str (qc::AD_SyncModel(E(p)->weapon, E(p)->weaponflags, QI(E(p)->weaponinst.bits ()), QI(E(p)->weaponmodel.bits ()))));
 	// p.weaponmodel2 = AD_SyncModel(p.weapon2, p.weaponflags2, p.weaponinst2, p.weaponmodel2);
-	I(OFS_RETURN) = qc::AD_SyncModel(E(p)->weapon2, E(p)->weaponflags2, QI(E(p)->weaponinst2.bits ()), QI(E(p)->weaponmodel2.bits ()));
-	Ent (p).set (&qfields::weaponmodel2, game::Str (I(OFS_RETURN)));
+	Ent (p).set (&qfields::weaponmodel2, game::Str (qc::AD_SyncModel(E(p)->weapon2, E(p)->weaponflags2, QI(E(p)->weaponinst2.bits ()), QI(E(p)->weaponmodel2.bits ()))));
 	// p.holsterweaponmodel0 = AD_SyncModel(p.holsterweapon0, p.holsterweaponflags0, p.holsterweaponinst0, p.holsterweaponmodel0);
-	I(OFS_RETURN) = qc::AD_SyncModel(E(p)->holsterweapon0, E(p)->holsterweaponflags0, QI(E(p)->holsterweaponinst0.bits ()), QI(E(p)->holsterweaponmodel0.bits ()));
-	Ent (p).set (&qfields::holsterweaponmodel0, game::Str (I(OFS_RETURN)));
+	Ent (p).set (&qfields::holsterweaponmodel0, game::Str (qc::AD_SyncModel(E(p)->holsterweapon0, E(p)->holsterweaponflags0, QI(E(p)->holsterweaponinst0.bits ()), QI(E(p)->holsterweaponmodel0.bits ()))));
 	// p.holsterweaponmodel1 = AD_SyncModel(p.holsterweapon1, p.holsterweaponflags1, p.holsterweaponinst1, p.holsterweaponmodel1);
-	I(OFS_RETURN) = qc::AD_SyncModel(E(p)->holsterweapon1, E(p)->holsterweaponflags1, QI(E(p)->holsterweaponinst1.bits ()), QI(E(p)->holsterweaponmodel1.bits ()));
-	Ent (p).set (&qfields::holsterweaponmodel1, game::Str (I(OFS_RETURN)));
+	Ent (p).set (&qfields::holsterweaponmodel1, game::Str (qc::AD_SyncModel(E(p)->holsterweapon1, E(p)->holsterweaponflags1, QI(E(p)->holsterweaponinst1.bits ()), QI(E(p)->holsterweaponmodel1.bits ()))));
 	// p.holsterweaponmodel2 = AD_SyncModel(p.holsterweapon2, p.holsterweaponflags2, p.holsterweaponinst2, p.holsterweaponmodel2);
-	I(OFS_RETURN) = qc::AD_SyncModel(E(p)->holsterweapon2, E(p)->holsterweaponflags2, QI(E(p)->holsterweaponinst2.bits ()), QI(E(p)->holsterweaponmodel2.bits ()));
-	Ent (p).set (&qfields::holsterweaponmodel2, game::Str (I(OFS_RETURN)));
+	Ent (p).set (&qfields::holsterweaponmodel2, game::Str (qc::AD_SyncModel(E(p)->holsterweapon2, E(p)->holsterweaponflags2, QI(E(p)->holsterweaponinst2.bits ()), QI(E(p)->holsterweaponmodel2.bits ()))));
 	// p.holsterweaponmodel3 = AD_SyncModel(p.holsterweapon3, p.holsterweaponflags3, p.holsterweaponinst3, p.holsterweaponmodel3);
-	I(OFS_RETURN) = qc::AD_SyncModel(E(p)->holsterweapon3, E(p)->holsterweaponflags3, QI(E(p)->holsterweaponinst3.bits ()), QI(E(p)->holsterweaponmodel3.bits ()));
-	Ent (p).set (&qfields::holsterweaponmodel3, game::Str (I(OFS_RETURN)));
+	Ent (p).set (&qfields::holsterweaponmodel3, game::Str (qc::AD_SyncModel(E(p)->holsterweapon3, E(p)->holsterweaponflags3, QI(E(p)->holsterweaponinst3.bits ()), QI(E(p)->holsterweaponmodel3.bits ()))));
 	// p.holsterweaponmodel4 = AD_SyncModel(p.holsterweapon4, p.holsterweaponflags4, p.holsterweaponinst4, p.holsterweaponmodel4);
-	I(OFS_RETURN) = qc::AD_SyncModel(E(p)->holsterweapon4, E(p)->holsterweaponflags4, QI(E(p)->holsterweaponinst4.bits ()), QI(E(p)->holsterweaponmodel4.bits ()));
-	Ent (p).set (&qfields::holsterweaponmodel4, game::Str (I(OFS_RETURN)));
+	Ent (p).set (&qfields::holsterweaponmodel4, game::Str (qc::AD_SyncModel(E(p)->holsterweapon4, E(p)->holsterweaponflags4, QI(E(p)->holsterweaponinst4.bits ()), QI(E(p)->holsterweaponmodel4.bits ()))));
 	// p.holsterweaponmodel5 = AD_SyncModel(p.holsterweapon5, p.holsterweaponflags5, p.holsterweaponinst5, p.holsterweaponmodel5);
-	I(OFS_RETURN) = qc::AD_SyncModel(E(p)->holsterweapon5, E(p)->holsterweaponflags5, QI(E(p)->holsterweaponinst5.bits ()), QI(E(p)->holsterweaponmodel5.bits ()));
-	Ent (p).set (&qfields::holsterweaponmodel5, game::Str (I(OFS_RETURN)));
+	Ent (p).set (&qfields::holsterweaponmodel5, game::Str (qc::AD_SyncModel(E(p)->holsterweapon5, E(p)->holsterweaponflags5, QI(E(p)->holsterweaponinst5.bits ()), QI(E(p)->holsterweaponmodel5.bits ()))));
 	// };
 }
 
@@ -2996,12 +2986,10 @@ void AD_UpgradeGiven (int xPickup, int p, float xHand)
 	if (t8 && F(OFS_RETURN))
 	{
 		// VRSetEntWeaponClip(p, xHand, VR_ClipSizeOf(WID_SUPER_SHOTGUN, inst));
-		F(OFS_RETURN) = qc::VR_ClipSizeOf(5.0f, inst);
-		qc::VRSetEntWeaponClip(p, xHand, F(OFS_RETURN));
+		qc::VRSetEntWeaponClip(p, xHand, qc::VR_ClipSizeOf(5.0f, inst));
 	}
 	// float over = VRGetEntWeaponClip(p, xHand) - VR_ClipSizeIn(p, xHand);
-	F(OFS_RETURN) = qc::VRGetEntWeaponClip(p, xHand);
-	t8 = F(OFS_RETURN);
+	t8 = qc::VRGetEntWeaponClip(p, xHand);
 	over = t8 - qc::VR_ClipSizeIn(p, xHand);
 	// if(VRGetEntWeapon(p, xHand) == WID_LIGHTNING && over > 0)
 	t12 = ((E(p)->weapon * (xHand != G->cVR_OffHand)) + (E(p)->weapon2 * (xHand == G->cVR_OffHand))) == 11.0f;
@@ -3357,8 +3345,7 @@ float AD_AxeScale (float xHand)
 	t0 = qc::AD_ShadowAxeIn(xHand) != 0.0f;
 	if (QI(t0))
 	{
-		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_dmg_ad_shadowaxe);
-		t0 = qbi::max_(0.0f, F(OFS_RETURN));
+		t0 = qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_dmg_ad_shadowaxe));
 		ternary = t0 / qbi::max_(1.0f, qbi::cvar_hget(G->cvarh_vr_dmg_axe));
 		return ternary;
 	}
@@ -3546,9 +3533,8 @@ void AD_FireWidowmaker (float xHand)
 	F(OFS_RETURN) = qbi::rint(qbi::cvar_hget(G->cvarh_vr_ad_widowmaker_shot_pellets));
 	F(OFS_RETURN) = qbi::max_(1.0f, F(OFS_RETURN));
 	t2 = F(OFS_RETURN);
-	QSETV(OFS_RETURN, qc::VRGetWeaponFireRotFwd(xHand));
 	// '0.045 0.03 0');
-	qc::FireBullets(xHand, t2, QV(OFS_RETURN), glm::vec3(0.0450000018f, 0.0299999993f, 0.0f));
+	qc::FireBullets(xHand, t2, qc::VRGetWeaponFireRotFwd(xHand), glm::vec3(0.0450000018f, 0.0299999993f, 0.0f));
 	// vr_decap_weapon = 0;
 	G->vr_decap_weapon = 0.0f;
 	// vr_pellet_damage = 0;
@@ -3568,8 +3554,7 @@ void AD_FireWidowmaker (float xHand)
 		// dprint(sprintf("widowmaker: hand %g fired from %s, %g in its tube\n", xHand, vtos(VRGetMuzzlePos(xHand)),
 		// VRGetEntWeaponClip(self, xHand)));
 		t4 = bi::vtos ((E(G->self)->muzzlepos * float(xHand != G->cVR_OffHand)) + (E(G->self)->offmuzzlepos * float(xHand == G->cVR_OffHand))).bits ();
-		F(OFS_RETURN) = qc::VRGetEntWeaponClip(G->self.ofs (), xHand);
-		bi::dprint (bi::sprintf (QSTRS(70387, "widowmaker: hand %g fired from %s, %g in its tube\n"), xHand, t4, F(OFS_RETURN)));
+		bi::dprint (bi::sprintf (QSTRS(70387, "widowmaker: hand %g fired from %s, %g in its tube\n"), xHand, t4, qc::VRGetEntWeaponClip(G->self.ofs (), xHand)));
 	}
 	// };
 }
@@ -3796,13 +3781,11 @@ void AD_FirePlasma (float xHand)
 		// ad_map_plasmagundmg_y = 0;
 		G->ad_map_plasmagundmg.y = 0.0f;
 		// ad_map_plasmagundmg_z = max(0, cvar_hget(cvarh_vr_dmg_ad_plasmagun_splash));
-		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_dmg_ad_plasmagun_splash);
-		G->ad_map_plasmagundmg.z = qbi::max_(0.0f, F(OFS_RETURN));
+		G->ad_map_plasmagundmg.z = qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_dmg_ad_plasmagun_splash));
 	}
 	// ad_launch_plasma(VRGetMuzzlePos(xHand), VRGetWeaponFireRotFwd(xHand), ad_CT_PLAYER, max(100, cvar_hget(cvarh_vr_ad_plasmagun_speed)));
 	v4 = (self->muzzlepos * float(xHand != G->cVR_OffHand)) + (self->offmuzzlepos * float(xHand == G->cVR_OffHand));
-	QSETV(OFS_RETURN, qc::VRGetWeaponFireRotFwd(xHand));
-	v3 = QV(OFS_RETURN);
+	v3 = qc::VRGetWeaponFireRotFwd(xHand);
 	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_ad_plasmagun_speed);
 	F(OFS_RETURN) = qbi::max_(100.0f, F(OFS_RETURN));
 	qc::ad_launch_plasma(v4, v3, G->AID_PLASMA_, F(OFS_RETURN));
@@ -4055,8 +4038,7 @@ void VR_AD_PelletPrepare (int pellet)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_PelletPrepare);
 	// pellet.vr_ad_impactdir = normalize(pellet.velocity);
-	QSETV(OFS_RETURN, qbi::normalize(E(pellet)->velocity));
-	Ent (pellet).set (&qfields::vr_ad_impactdir, QV(OFS_RETURN));
+	Ent (pellet).set (&qfields::vr_ad_impactdir, qbi::normalize(E(pellet)->velocity));
 	// };
 }
 
@@ -4322,8 +4304,7 @@ void VR_AD_PelletHit (int victim, int pellet, float damage)
 		{
 			ternary_77530 = 0.0f;
 		}
-		F(OFS_RETURN) = qbi::max_(popnow, ternary_77530);
-		Ent (victim).set (&qfields::vr_ad_popchance, F(OFS_RETURN));
+		Ent (victim).set (&qfields::vr_ad_popchance, qbi::max_(popnow, ternary_77530));
 		// victim.vr_ad_popped = ((same && victim.vr_ad_popped) || (VR_AD_Cuts(victim) != cuts));
 		t0 = (same && E(victim)->vr_ad_popped) || qc::VR_AD_Cuts(victim) != cuts;
 		Ent (victim).set (&qfields::vr_ad_popped, t0);
@@ -4402,9 +4383,8 @@ void VR_AD_Ordnance (int missile)
 		// setsize(missile, boxlo, boxhi);
 		bi::setsize (Ent (missile), boxlo, boxhi);
 		// VR_Grenade_Make(missile, ad_Explode_Grenade, max(0, missile.nextthink - time),
-		F(OFS_RETURN) = qbi::max_(0.0f, E(missile)->nextthink - G->time);
 		// (missile.owner.flags & FL_CLIENT) != 0);
-		qc::VR_Grenade_Make(missile, G->ad_Explode_Grenade.num (), F(OFS_RETURN), float((float)((int)E(E(missile)->owner)->flags & (int)G->FL_CLIENT_) != 0.0f));
+		qc::VR_Grenade_Make(missile, G->ad_Explode_Grenade.num (), qbi::max_(0.0f, E(missile)->nextthink - G->time), float((float)((int)E(E(missile)->owner)->flags & (int)G->FL_CLIENT_) != 0.0f));
 		// };
 		return;
 	}
@@ -4555,8 +4535,7 @@ void AD_AmmoBoxFit (glm::vec3 xSize)
 	if (self->ad_frame_box == -1.0f)
 	{
 		t0 = QI(qbi::random() * 6.0f);
-		F(OFS_RETURN) = qbi::rint(1.0f + QF(t0));
-		self.set (&qfields::frame, F(OFS_RETURN));
+		self.set (&qfields::frame, qbi::rint(1.0f + QF(t0)));
 		// };
 		return;
 	}
@@ -4568,8 +4547,7 @@ void AD_AmmoBoxFit (glm::vec3 xSize)
 		return;
 	}
 	// else self.frame = max(0, self.ad_frame_box);
-	F(OFS_RETURN) = qbi::max_(0.0f, self->ad_frame_box);
-	self.set (&qfields::frame, F(OFS_RETURN));
+	self.set (&qfields::frame, qbi::max_(0.0f, self->ad_frame_box));
 	// };
 }
 

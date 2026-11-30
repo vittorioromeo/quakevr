@@ -182,8 +182,7 @@ float VR_ACT_Give (float xHand, float g_, float xFill)
 	Ent (p).set (&qfields::ammo_nails, 100.0f);
 	Ent (p).set (&qfields::ammo_shells, 100.0f);
 	// VRGiveEntWeapon(p, xHand, VR_ACT_Wid(g), 0, 0);
-	F(OFS_RETURN) = qc::VR_ACT_Wid(g_);
-	qc::VRGiveEntWeapon(p, xHand, F(OFS_RETURN), 0.0f, 0.0f);
+	qc::VRGiveEntWeapon(p, xHand, qc::VR_ACT_Wid(g_), 0.0f, 0.0f);
 	// if(g == 4)
 	if (g_ == 4.0f)
 	{
@@ -575,9 +574,8 @@ void VR_AmmoColor_TestFrame ()
 	// float ok = state == vr_act_expect;
 	ok = state == G->vr_act_expect;
 	// string what = sprintf("case %g: %s, %s, %g of %g loaded", vr_act_case, VR_ACT_Name(VR_ACT_Gun(vr_act_case)),
-	I(OFS_RETURN) = qc::VR_ACT_Name(qc::VR_ACT_Gun(G->vr_act_case));
 	// vr_act_mode == 1 ? "holstered" : vr_act_mode == 2 ? "lying" : vr_act_hand == cVR_OffHand ? "off hand" : "main hand", vr_act_loaded, vr_act_size);
-	t1 = F(OFS_RETURN);
+	t1 = QF (qc::VR_ACT_Name(qc::VR_ACT_Gun(G->vr_act_case)));
 	if (G->vr_act_mode == 1.0f)
 	{
 		ternary_77511 = QSTR(75647, "holstered");

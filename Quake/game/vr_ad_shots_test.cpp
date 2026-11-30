@@ -232,8 +232,7 @@ void AD_ShotsFire ()
 							// vector toHead = headAt - trial;
 							toHead = headAt - trial;
 							// float along = max(0, min(vlen(at - trial), toHead * flight));
-							F(OFS_RETURN) = qbi::vlen(at - trial);
-							along = qbi::max_(0.0f, qbi::min_(F(OFS_RETURN), qdot(toHead, flight)));
+							along = qbi::max_(0.0f, qbi::min_(qbi::vlen(at - trial), qdot(toHead, flight)));
 							// if(vlen(toHead - flight * along) < headClear) continue; // (the head too near its way)
 							t0 = qbi::vlen(toHead - (flight * along)) < headClear;
 							if (QI(t0))
@@ -502,8 +501,7 @@ void AD_ShotsTest (float request, int p)
 		// r.weapon = request;
 		Ent (r).set (&qfields::weapon, request);
 		// r.count = cvar_hget(cvarh_scratch1);
-		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_scratch1);
-		Ent (r).set (&qfields::count, F(OFS_RETURN));
+		Ent (r).set (&qfields::count, qbi::cvar_hget(G->cvarh_scratch1));
 		// r.dmg = g.health;
 		Ent (r).set (&qfields::dmg, E(g_)->health);
 		// r.think = AD_ShotsFire;
@@ -541,11 +539,9 @@ void AD_ShotsTest (float request, int p)
 		// bprint(sprintf("adshots-test: speeds player %.0f enemy %.0f\n", playerSpeed, enemySpeed));
 		bi::bprint (bi::sprintf (QSTRS(70960, "adshots-test: speeds player %.0f enemy %.0f\n"), playerSpeed, enemySpeed));
 		// float pmul = VR_AD_SHELL_FASTER * max(0.1, cvar_hget(cvarh_vr_ad_pellet_speed));
-		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_ad_pellet_speed);
-		pmul = G->VR_MELEE_GUN_BUTT_ * qbi::max_(0.100000001f, F(OFS_RETURN));
+		pmul = G->VR_MELEE_GUN_BUTT_ * qbi::max_(0.100000001f, qbi::cvar_hget(G->cvarh_vr_ad_pellet_speed));
 		// float emul = VR_AD_SHELL_FASTER * max(0.1, cvar_hget(cvarh_vr_ad_enemy_pellet_speed));
-		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_ad_enemy_pellet_speed);
-		emul = G->VR_MELEE_GUN_BUTT_ * qbi::max_(0.100000001f, F(OFS_RETURN));
+		emul = G->VR_MELEE_GUN_BUTT_ * qbi::max_(0.100000001f, qbi::cvar_hget(G->cvarh_vr_ad_enemy_pellet_speed));
 		// float pok = fabs(playerSpeed - ad_SPEED_PLAYERSG * pmul) <= 10 * pmul + 1;
 		pok = qbi::fabs(playerSpeed - (G->VR_LEAN_RANGE_ * pmul)) <= ((10.0f * pmul) + 1.0f);
 		// float eok = fabs(enemySpeed - (ad_SPEED_MONSG + skill * ad_SPEED_MONSGMULT) * emul) <= 10 * emul + 1;
@@ -597,8 +593,7 @@ void AD_ShotsTest (float request, int p)
 			// float bat = VR_GrenShot_Damage(g, p, p, 10, TRUE);
 			bat = qc::VR_GrenShot_Damage(g__77524, p, p, 10.0f, G->TRUE_);
 			// bprint(sprintf("adshots-test: grenade bat %g speed %.1f spent %g\n", bat, vlen(g.velocity), g.vr_shot_off));
-			F(OFS_RETURN) = qbi::vlen(E(g__77524)->velocity);
-			bi::bprint (bi::sprintf (QSTRS(70967, "adshots-test: grenade bat %g speed %.1f spent %g\n"), bat, F(OFS_RETURN), E(g__77524)->vr_shot_off));
+			bi::bprint (bi::sprintf (QSTRS(70967, "adshots-test: grenade bat %g speed %.1f spent %g\n"), bat, qbi::vlen(E(g__77524)->velocity), E(g__77524)->vr_shot_off));
 			// VR_Carry_Start(p, cVR_MainHand, g);
 			qc::VR_Carry_Start(p, G->TRUE_, g__77524);
 			// bprint(sprintf("adshots-test: grenade grabbed %g\n", g.carry_player == p));

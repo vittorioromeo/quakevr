@@ -1560,8 +1560,7 @@ void rknight_magicb6 ()
 	QCPP_STATE(98.0f, G->rknight_magicb7);
 	qc::ai_face();
 	t0 = qbi::random() * 8.0f;
-	F(OFS_RETURN) = qbi::floor(t0 + 0.5f);
-	self.set (&qfields::ammo_nails, F(OFS_RETURN));
+	self.set (&qfields::ammo_nails, qbi::floor(t0 + 0.5f));
 }
 
 // vr_mg3_rknight.qc:357

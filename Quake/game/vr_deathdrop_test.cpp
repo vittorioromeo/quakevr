@@ -265,8 +265,7 @@ void VR_DDT_Arm (int p)
 		// setHolsterWeapon(hs, wid);
 		qc::setHolsterWeapon(hs, wid);
 		// setHolsterWeaponFlags(hs, VR_DDT_Flags(s));
-		F(OFS_RETURN) = qc::VR_DDT_Flags(s);
-		qc::setHolsterWeaponFlags(hs, F(OFS_RETURN));
+		qc::setHolsterWeaponFlags(hs, qc::VR_DDT_Flags(s));
 		// setHolsterWeaponModel(hs, WeaponIdToModel(wid, VR_DDT_Flags(s)));
 		F(OFS_RETURN) = qc::VR_DDT_Flags(s);
 		I(OFS_RETURN) = qc::WeaponIdToModel(wid, F(OFS_RETURN));

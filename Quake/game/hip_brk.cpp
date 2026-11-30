@@ -177,8 +177,7 @@ void breakablewallwithrubble_killed ()
 	// SUB_UseTargets();
 	qc::SUB_UseTargets();
 	// self.origin = realorigin(self);
-	QSETV(OFS_RETURN, qc::realorigin(G->self.ofs ()));
-	self.set (&qfields::origin, QV(OFS_RETURN));
+	self.set (&qfields::origin, qc::realorigin(G->self.ofs ()));
 	// hip_rubble_use();
 	qc::hip_rubble_use();
 	// remove(self);

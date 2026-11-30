@@ -467,8 +467,7 @@ void VR_AGRB_Frame ()
 		return;
 	}
 	// string name = sprintf("raggrab %s %s", VR_AGRB_Trig(c), VR_AGRB_Point(c));
-	I(OFS_RETURN) = qc::VR_AGRB_Trig(c);
-	t0 = F(OFS_RETURN);
+	t0 = QF (qc::VR_AGRB_Trig(c));
 	I(OFS_RETURN) = qc::VR_AGRB_Point(c);
 	name = bi::sprintf (QSTRS(72995, "raggrab %s %s"), t0, F(OFS_RETURN)).id ();
 	// float lying = (VR_AGRB_Trig(c) == "lying");
@@ -596,9 +595,8 @@ void VR_AGRB_Frame ()
 		// float rb = g.vr_ag_prop.vr_ag_rb - 1;
 		rb = E(E(g_)->vr_ag_prop)->vr_ag_rb - 1.0f;
 		// VR_AGT_Print(sprintf("%s: its weapon rides part %g; its hand %g, forearm %g", name, rb, VR_AGRB_Bone(g, 2),
-		F(OFS_RETURN) = qc::VR_AGRB_Bone(g_, 2.0f);
 		// VR_AGRB_Bone(g, 3)));
-		t0 = F(OFS_RETURN);
+		t0 = qc::VR_AGRB_Bone(g_, 2.0f);
 		F(OFS_RETURN) = qc::VR_AGRB_Bone(g_, 3.0f);
 		qc::VR_AGT_Print(QI(bi::sprintf (QSTRS(72999, "%s: its weapon rides part %g; its hand %g, forearm %g"), name, rb, t0, F(OFS_RETURN)).bits ()));
 		// VR_AG_WeaponLine(g.vr_ag_prop);
@@ -843,8 +841,7 @@ void VR_AGRB_Frame ()
 	if (t0 && t1)
 	{
 		// localcmd(sprintf("vr_mock_hand_to off ragdoll %g\n", VR_AGRB_Bone(g, c)));
-		F(OFS_RETURN) = qc::VR_AGRB_Bone(g_, c);
-		bi::localcmd (bi::sprintf (QSTRS(73006, "vr_mock_hand_to off ragdoll %g\n"), F(OFS_RETURN)));
+		bi::localcmd (bi::sprintf (QSTRS(73006, "vr_mock_hand_to off ragdoll %g\n"), qc::VR_AGRB_Bone(g_, c)));
 		// if(tp >= 0.3)
 		if (tp >= 0.300000012f)
 		{

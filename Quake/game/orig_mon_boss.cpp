@@ -1339,8 +1339,7 @@ void boss_missile (float r, glm::vec3 p)
 			// vec_z = 0;
 			vec.z = 0.0f;
 			// d = VR_AI_Origin(self.enemy) + t * vec;
-			QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(self->enemy.bits ())));
-			d = QV(OFS_RETURN) + (t * vec);
+			d = qc::VR_AI_Origin(QI(self->enemy.bits ())) + (t * vec);
 			// else
 			// d = VR_AI_Origin(self.enemy);
 		}

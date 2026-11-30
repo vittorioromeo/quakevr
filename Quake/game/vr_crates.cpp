@@ -1256,8 +1256,7 @@ void VR_Crate_Pain (int attacker, float damage)
 	s = ternary;
 	// float v = VR_Crate_Volume(min(1, 0.55 + damage * 0.03), cvar_hget(cvarh_vr_crate_hit_volume));
 	t0 = qbi::min_(1.0f, 0.550000012f + (damage * 0.0299999993f));
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_crate_hit_volume);
-	v = qc::VR_Crate_Volume(t0, F(OFS_RETURN));
+	v = qc::VR_Crate_Volume(t0, qbi::cvar_hget(G->cvarh_vr_crate_hit_volume));
 	// VR_SoundVaried(self, CHAN_AUTO, s, v, ATTN_NORM);
 	qc::VR_SoundVaried(G->self.ofs (), G->cVR_OffHand, s, v, G->TRUE_);
 	// dprint(sprintf("crate: knock %s volume %.2f\n", s, v));
@@ -1430,8 +1429,7 @@ glm::vec3 VR_Crate_ShotAim (glm::vec3 xSrc, glm::vec3 xDir, int xEnemy)
 	{
 		// most = min(most, xEnemy.absmin_z + 0.6 * min(32, max(12, cvar_hget(cvarh_vr_prone_height))));
 		t0 = E(xEnemy)->absmin.z;
-		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_prone_height);
-		t5 = 0.600000024f * qbi::min_(32.0f, qbi::max_(12.0f, F(OFS_RETURN)));
+		t5 = 0.600000024f * qbi::min_(32.0f, qbi::max_(12.0f, qbi::cvar_hget(G->cvarh_vr_prone_height)));
 		most = qbi::min_(most, t0 + t5);
 	}
 	// if(crouched)
@@ -1947,8 +1945,7 @@ void VR_Crate_Pieces (int crate, glm::vec3 mid, glm::vec3 dir)
 	int p, ternary_77514, ternary_77515, ternary_77516;
 	glm::vec3 half, at, away, v0, v1;
 	// float n = floor(max(0, cvar_hget(cvarh_vr_crate_pieces)) * (crate.vr_cratekind == 2 ? 1.5 : 1) + 0.5);
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_crate_pieces);
-	t7 = qbi::max_(0.0f, F(OFS_RETURN));
+	t7 = qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_crate_pieces));
 	if (E(crate)->vr_cratekind == 2.0f)
 	{
 		ternary = 1.5f;
@@ -1959,8 +1956,7 @@ void VR_Crate_Pieces (int crate, glm::vec3 mid, glm::vec3 dir)
 	}
 	n = qbi::floor((t7 * ternary) + 0.5f);
 	// n = min(n, max(0, cvar_hget(cvarh_vr_crate_piece_max)));
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_crate_piece_max);
-	n = qbi::min_(n, qbi::max_(0.0f, F(OFS_RETURN)));
+	n = qbi::min_(n, qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_crate_piece_max)));
 	// if(n <= 0)
 	if (n <= 0.0f)
 	{
@@ -2124,8 +2120,7 @@ void VR_Crate_Item (glm::vec3 at, float kind, glm::vec3 mid, glm::vec3 dir)
 			// away_z = 0;
 			away.z = 0.0f;
 			// away = normalize(away) + dir * 0.5 + ('1 0 0' * crandom() + '0 1 0' * crandom()) * 0.3;
-			QSETV(OFS_RETURN, qbi::normalize(away));
-			v0 = QV(OFS_RETURN) + (dir * 0.5f);
+			v0 = qbi::normalize(away) + (dir * 0.5f);
 			v1 = glm::vec3(1.0f, 0.0f, 0.0f) * qc::crandom();
 			v2 = glm::vec3(0.0f, 1.0f, 0.0f) * qc::crandom();
 			away = v0 + ((v1 + v2) * 0.300000012f);
@@ -2229,8 +2224,7 @@ void VR_Crate_Contents (int crate, glm::vec3 mid, glm::vec3 dir)
 		// float cells = VR_WeaponUtil_EntIsEligibleForWeapon(player, WID_LIGHTNING);
 		cells = qc::VR_WeaponUtil_EntIsEligibleForWeapon(player, 11.0f);
 		// float pick = floor(random() * (1 + nails + rockets + cells) * 0.999);
-		F(OFS_RETURN) = qbi::random();
-		pick = qbi::floor((F(OFS_RETURN) * (((1.0f + nails) + rockets) + cells)) * 0.999000013f);
+		pick = qbi::floor((qbi::random() * (((1.0f + nails) + rockets) + cells)) * 0.999000013f);
 		// float kind = 0;
 		kind = 0.0f;
 		// if(pick > 0 && nails)
@@ -2259,8 +2253,7 @@ void VR_Crate_Contents (int crate, glm::vec3 mid, glm::vec3 dir)
 		qc::VR_Crate_Item(at - glm::vec3(6.0f, 0.0f, 0.0f), kind, mid, dir);
 	}
 	// if(random() < cvar_hget(cvarh_vr_crate_health_box))
-	F(OFS_RETURN) = qbi::random();
-	t0 = F(OFS_RETURN);
+	t0 = qbi::random();
 	t0 = t0 < qbi::cvar_hget(G->cvarh_vr_crate_health_box);
 	if (QI(t0))
 	{
@@ -2393,8 +2386,7 @@ float VR_Crate_FullHealth (int e)
 		size = 1.0f;
 	}
 	// return max(0, cvar_hget(cvarh_vr_crate_health)) * (e.vr_cratekind == 2 ? 1.6 : 1) * size * size;
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_crate_health);
-	t1 = qbi::max_(0.0f, F(OFS_RETURN));
+	t1 = qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_crate_health));
 	if (E(e)->vr_cratekind == 2.0f)
 	{
 		ternary = 1.60000002f;
@@ -2445,8 +2437,7 @@ void VR_Crate_Setup (int e, float kind)
 	// float h = VR_Crate_FullHealth(e);
 	h = qc::VR_Crate_FullHealth(e);
 	// e.health = max(1, h);
-	F(OFS_RETURN) = qbi::max_(1.0f, h);
-	Ent (e).set (&qfields::health, F(OFS_RETURN));
+	Ent (e).set (&qfields::health, qbi::max_(1.0f, h));
 	// e.max_health = e.health;
 	Ent (e).set (&qfields::max_health, E(e)->health);
 	// e.takedamage = h > 0 ? DAMAGE_AIM : DAMAGE_NO;

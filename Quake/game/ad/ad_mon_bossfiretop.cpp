@@ -146,8 +146,7 @@ void ad_ftop_track ()
 	// ad_particle_debuff(self.origin+v_forward*32, 96, rint(10+random()*40), ad_PARTICLE_BURST_FIRE);
 	v0 = self->origin + (G->v_forward * 32.0f);
 	t0 = QI(qbi::random() * 40.0f);
-	F(OFS_RETURN) = qbi::rint(10.0f + QF(t0));
-	qc::ad_particle_debuff(v0, 96.0f, F(OFS_RETURN), G->FL_MONSTER_);
+	qc::ad_particle_debuff(v0, 96.0f, qbi::rint(10.0f + QF(t0)), G->FL_MONSTER_);
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// if (self.enemy == world) {
@@ -864,8 +863,7 @@ void ad_ftop_deathsequence ()
 	// self.ad_attack_finished = time + 1.5;
 	self.set (&qfields::ad_attack_finished, G->time + 1.5f);
 	// self.lip = random();
-	F(OFS_RETURN) = qbi::random();
-	self.set (&qfields::lip, F(OFS_RETURN));
+	self.set (&qfields::lip, qbi::random());
 	// if (self.lip < 0.3) ad_ftop_shocka1();
 	if (self->lip < 0.300000012f)
 	{

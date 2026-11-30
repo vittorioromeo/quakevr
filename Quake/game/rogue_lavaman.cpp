@@ -198,8 +198,7 @@ float LavaManCheckAttack ()
 	// visible(targ);
 	qc::visible(targ);
 	// traceline(spot1, VR_AI_Origin(targ), self.vr_ai_gate > 0 ? MOVE_PORTALS : FALSE, self);
-	QSETV(OFS_RETURN, qc::VR_AI_Origin(targ));
-	v0 = QV(OFS_RETURN);
+	v0 = qc::VR_AI_Origin(targ);
 	if (E(G->self)->vr_ai_gate > 0.0f)
 	{
 		ternary = G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_;

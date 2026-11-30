@@ -332,8 +332,7 @@ void VR_MeleeArcTest_Frame ()
 	if ((G->time - G->vr_mat_start) >= 4.0f || E(m)->health <= 0.0f)
 	{
 		// cvar_hget(cvarh_vr_enemy_melee_arc), vr_mat_hits, vr_mat_dmg, vr_mat_first, vr_mat_first_off));
-		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_enemy_melee_arc);
-		bi::bprint (bi::sprintf (QSTRS(61830, "meleearc: result %s mode %g arc %g: hits %g dmg %.0f first %..."), E(m)->classname.bits (), G->vr_mat_mode, F(OFS_RETURN), G->vr_mat_hits, G->vr_mat_dmg, G->vr_mat_first, G->vr_mat_first_off));
+		bi::bprint (bi::sprintf (QSTRS(61830, "meleearc: result %s mode %g arc %g: hits %g dmg %.0f first %..."), E(m)->classname.bits (), G->vr_mat_mode, qbi::cvar_hget(G->cvarh_vr_enemy_melee_arc), G->vr_mat_hits, G->vr_mat_dmg, G->vr_mat_first, G->vr_mat_first_off));
 		// bprint(sprintf(" blows %g landed %g after-step %g\n", vr_mat_blows, vr_mat_landed, vr_mat_after));
 		bi::bprint (bi::sprintf (QSTRS(61831, " blows %g landed %g after-step %g\n"), G->vr_mat_blows, G->vr_mat_landed, G->vr_mat_after));
 		// vr_mat_mode = 0;

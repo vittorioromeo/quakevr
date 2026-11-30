@@ -599,9 +599,8 @@ void VR_AGRG_Frame ()
 		// vr_agrg_case = 0;
 		G->vr_agrg_case = 0.0f;
 		// VR_AGT_Print(sprintf("range: vr_agrunt_range %g, scale %g, walkfire %g, kind %g", cvar_hget(cvarh_vr_agrunt_range),
-		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_agrunt_range);
 		// cvar_hget(cvarh_vr_agrunt_range_scale), cvar_hget(cvarh_vr_agrunt_range_walkfire), VR_AGT_Kind()));
-		t0 = F(OFS_RETURN);
+		t0 = qbi::cvar_hget(G->cvarh_vr_agrunt_range);
 		t1 = qbi::cvar_hget(G->cvarh_vr_agrunt_range_scale);
 		t2 = qbi::cvar_hget(G->cvarh_vr_agrunt_range_walkfire);
 		F(OFS_RETURN) = qc::VR_AGT_Kind();

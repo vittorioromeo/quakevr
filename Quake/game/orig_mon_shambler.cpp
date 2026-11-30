@@ -992,8 +992,7 @@ void CastLightning ()
 	// org = self.origin + '0 0 40';
 	org = E(G->self)->origin + glm::vec3(0.0f, 0.0f, 40.0f);
 	// dir = VR_AI_Origin(self.enemy) + (self.enemy.vr_prone ? '0 0 0' : '0 0 16') - org; // QVR: lying down, his box's middle
-	QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(E(G->self)->enemy.bits ())));
-	v0 = QV(OFS_RETURN);
+	v0 = qc::VR_AI_Origin(QI(E(G->self)->enemy.bits ()));
 	if (E(E(G->self)->enemy)->vr_prone != 0.0f)
 	{
 		ternary = glm::vec3(0.0f, 0.0f, 0.0f);

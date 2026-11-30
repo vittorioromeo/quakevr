@@ -187,8 +187,7 @@ void VR_Dragon_ParryInterrupt ()
 	// dragon_stop_attack();
 	qc::dragon_stop_attack();
 	// self.attack_finished = max(self.attack_finished, self.vr_parry_stagger_until);
-	F(OFS_RETURN) = qbi::max_(self->attack_finished, self->vr_parry_stagger_until);
-	self.set (&qfields::attack_finished, F(OFS_RETURN));
+	self.set (&qfields::attack_finished, qbi::max_(self->attack_finished, self->vr_parry_stagger_until));
 	// self.frame = $drgpan1a;
 	self.set (&qfields::frame, 62.0f);
 	// };
@@ -257,8 +256,7 @@ void dragon_check_attack ()
 	if (dot > 0.300000012f)
 	{
 		// traceline(self.origin, VR_AI_Origin(self.enemy), TRUE | (self.vr_ai_gate > 0 ? MOVE_PORTALS : 0), self);
-		QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(self->enemy.bits ())));
-		v0 = QV(OFS_RETURN);
+		v0 = qc::VR_AI_Origin(QI(self->enemy.bits ()));
 		if (self->vr_ai_gate > 0.0f)
 		{
 			ternary = G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_;

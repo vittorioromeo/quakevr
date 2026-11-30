@@ -129,8 +129,7 @@ void VR_PoleMelee (float xHand)
 	{
 		ternary = G->cvarh_vr_dmg_axe;
 	}
-	F(OFS_RETURN) = qbi::cvar_hget(ternary);
-	xdmg = qc::VRMeleeDmg(xHand, F(OFS_RETURN));
+	xdmg = qc::VRMeleeDmg(xHand, qbi::cvar_hget(ternary));
 	// if(shaft)
 	if (shaft != 0.0f)
 	{

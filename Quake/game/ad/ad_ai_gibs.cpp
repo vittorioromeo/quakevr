@@ -1254,11 +1254,9 @@ void ad_monster_ThrowGib ()
 	else if (E(G->self)->ad_classgroup == G->ad_CG_SPIDER)
 	{
 		// ad_ThrowGib(4, rint(random()*3));
-		F(OFS_RETURN) = qbi::rint(qbi::random() * 3.0f);
-		qc::ad_ThrowGib(4.0f, F(OFS_RETURN));
+		qc::ad_ThrowGib(4.0f, qbi::rint(qbi::random() * 3.0f));
 		// ad_ThrowGib(11, rint(random()*2));
-		F(OFS_RETURN) = qbi::rint(qbi::random() * 2.0f);
-		qc::ad_ThrowGib(11.0f, F(OFS_RETURN));
+		qc::ad_ThrowGib(11.0f, qbi::rint(qbi::random() * 2.0f));
 		// else if (self.ad_classtype ==  ad_CT_MONELF) {
 	}
 	else if (E(G->self)->ad_classtype == G->ad_CT_MONELF)
@@ -1404,8 +1402,7 @@ void ad_monster_ThrowGib ()
 		if (E(G->self)->ad_blockudeath != 0.0f)
 		{
 			// ad_ThrowGib(3, rint(random()*2));
-			F(OFS_RETURN) = qbi::rint(qbi::random() * 2.0f);
-			qc::ad_ThrowGib(3.0f, F(OFS_RETURN));
+			qc::ad_ThrowGib(3.0f, qbi::rint(qbi::random() * 2.0f));
 			// else if (random()<0.5) ad_ThrowGib(2, 1);
 		}
 		else
@@ -1430,8 +1427,7 @@ void ad_monster_ThrowGib ()
 		if (E(G->self)->max_health == G->MGH_HORDE_SQUAD_CAT_ERROR_)
 		{
 			// ad_ThrowGib(4, rint(random()*4));
-			F(OFS_RETURN) = qbi::rint(qbi::random() * 4.0f);
-			qc::ad_ThrowGib(4.0f, F(OFS_RETURN));
+			qc::ad_ThrowGib(4.0f, qbi::rint(qbi::random() * 4.0f));
 			// else ad_ThrowGib(25, 1);
 		}
 		else

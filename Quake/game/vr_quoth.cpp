@@ -168,8 +168,7 @@ void VR_Quoth_MoreTargets (int e)
 		last = qc::VR_Quoth_Relay(QI(E(e)->ad_target3.bits ()), QI(E(e)->ad_target4.bits ()));
 	}
 	// e.ad_target2 = VR_Quoth_Relay(e.ad_target2, last);
-	I(OFS_RETURN) = qc::VR_Quoth_Relay(QI(E(e)->ad_target2.bits ()), last);
-	Ent (e).set (&qfields::ad_target2, game::Str (I(OFS_RETURN)));
+	Ent (e).set (&qfields::ad_target2, game::Str (qc::VR_Quoth_Relay(QI(E(e)->ad_target2.bits ()), last)));
 	// find(world, targetname, e.ad_target2).killtarget = e.ad_killtarget2;
 	bi::find (G->world, fld::targetname, E(e)->ad_target2);
 	Ent (I(OFS_RETURN)).set (&qfields::killtarget, E(e)->ad_killtarget2);

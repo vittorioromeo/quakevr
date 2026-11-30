@@ -445,8 +445,7 @@ void VR_Decap_TestShot (float xWeapon, glm::vec3 xAt)
 		game::self ().set (&qfields::damage_weapon, G->QVR_VRBITS0_OFFHAND_RELOADING_);
 		// LightningDamage(src, xAt + dir * 40, self, cvar_hget(cvarh_vr_dmg_lightning));
 		v0 = xAt + (dir * 40.0f);
-		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_dmg_lightning);
-		qc::LightningDamage(src, v0, G->self.ofs (), F(OFS_RETURN));
+		qc::LightningDamage(src, v0, G->self.ofs (), qbi::cvar_hget(G->cvarh_vr_dmg_lightning));
 		// else
 		// self.damage_weapon = IT_SHOTGUN;
 	}
@@ -1939,8 +1938,7 @@ void VR_Decap_Test (float xTest)
 		if (!QI(t0))
 		{
 			// VR_Hit_Begin(QVR_HITKIND_MELEE, cVR_MainHand, at, normalize(at - self.origin));
-			QSETV(OFS_RETURN, qbi::normalize(at - E(G->self)->origin));
-			qc::VR_Hit_Begin(G->TRUE_, G->TRUE_, at, QV(OFS_RETURN));
+			qc::VR_Hit_Begin(G->TRUE_, G->TRUE_, at, qbi::normalize(at - E(G->self)->origin));
 			// T_Damage(m, self, self, dmg);
 			qc::T_Damage(m, G->self.ofs (), G->self.ofs (), dmg);
 			// VR_Hit_End();
@@ -1971,8 +1969,7 @@ void VR_Decap_Test (float xTest)
 		// float saw = VR_Decap_Saw(m, cVR_MainHand, at);
 		saw = qc::VR_Decap_Saw(m, G->TRUE_, at);
 		// VR_Hit_Begin(QVR_HITKIND_MELEE, cVR_MainHand, at, normalize(at - self.origin));
-		QSETV(OFS_RETURN, qbi::normalize(at - E(G->self)->origin));
-		qc::VR_Hit_Begin(G->TRUE_, G->TRUE_, at, QV(OFS_RETURN));
+		qc::VR_Hit_Begin(G->TRUE_, G->TRUE_, at, qbi::normalize(at - E(G->self)->origin));
 		// VR_DamageCredit_SetWeapon(self, WID_CHAINSAW);
 		qc::VR_DamageCredit_SetWeapon(G->self.ofs (), 14.0f);
 		// if(saw != 2)
@@ -2079,8 +2076,7 @@ void VR_Decap_Test (float xTest)
 		}
 		else
 		{
-			QSETV(OFS_RETURN, qbi::normalize(at - E(G->self)->origin));
-			qc::VR_Hit_Begin(G->TRUE_, G->TRUE_, at, QV(OFS_RETURN));
+			qc::VR_Hit_Begin(G->TRUE_, G->TRUE_, at, qbi::normalize(at - E(G->self)->origin));
 			// T_Damage_VRMelee(m, self, self, dmg);
 			qc::T_Damage_VRMelee(m, G->self.ofs (), G->self.ofs (), dmg);
 			// VR_Hit_End();
@@ -2130,8 +2126,7 @@ void VR_Decap_Test (float xTest)
 			break;
 		case 17:
 			what = QSTR(57830, "a shotgun headshot not killing");
-			F(OFS_RETURN) = qbi::max_(E(m)->health, 500.0f);
-			Ent (m).set (&qfields::health, F(OFS_RETURN));
+			Ent (m).set (&qfields::health, qbi::max_(E(m)->health, 500.0f));
 			// else { weapon = QVR_DECAP_LIGHTNING; what = "a lightning bolt at the body"; m.health = 1; aim = m.origin + '0 0 4'; }
 			break;
 		default:
@@ -2301,8 +2296,7 @@ void VR_Decap_Test (float xTest)
 		if (m != G->world.ofs ())
 		{
 			// VR_Hit_Begin(QVR_HITKIND_MELEE, cVR_MainHand, at, normalize(at - self.origin));
-			QSETV(OFS_RETURN, qbi::normalize(at - E(G->self)->origin));
-			qc::VR_Hit_Begin(G->TRUE_, G->TRUE_, at, QV(OFS_RETURN));
+			qc::VR_Hit_Begin(G->TRUE_, G->TRUE_, at, qbi::normalize(at - E(G->self)->origin));
 			// T_Damage_VRMelee(m, self, self, dmg);
 			qc::T_Damage_VRMelee(m, G->self.ofs (), G->self.ofs (), dmg);
 			// VR_Hit_End();

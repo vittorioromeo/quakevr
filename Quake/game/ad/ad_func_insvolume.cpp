@@ -540,8 +540,7 @@ void ad_func_insvolume_controller_setup ()
 	// self.ad_attachment.solid = ad_SOLID_NOT;
 	Ent (self->ad_attachment).set (&qfields::solid, 0.0f);
 	// self.oldorigin = ad_bmodel_origin(self);
-	QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self.ofs ()));
-	self.set (&qfields::oldorigin, QV(OFS_RETURN));
+	self.set (&qfields::oldorigin, qc::ad_bmodel_origin(G->self.ofs ()));
 	// setorigin(self.ad_attachment, self.oldorigin + '0 0 32');
 	bi::setorigin (self->ad_attachment, self->oldorigin + glm::vec3(0.0f, 0.0f, 32.0f));
 	// setsize (self.ad_attachment, ad_VEC_ORIGIN, ad_VEC_ORIGIN);

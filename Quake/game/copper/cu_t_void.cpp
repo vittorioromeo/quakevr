@@ -289,12 +289,10 @@ void cu_void_fall_hitbottom ()
 	}
 	// self.enemy.cu_customflags = cu_not(self.enemy.cu_customflags, cu_CFL_UNDYING);
 	t0 = E(G->self)->enemy.ofs ();
-	F(OFS_RETURN) = qc::cu_not(E(E(G->self)->enemy)->cu_customflags, G->QVR_VRBITS0_MAINHAND_RELOADING_);
-	Ent (t0).set (&qfields::cu_customflags, F(OFS_RETURN));
+	Ent (t0).set (&qfields::cu_customflags, qc::cu_not(E(E(G->self)->enemy)->cu_customflags, G->QVR_VRBITS0_MAINHAND_RELOADING_));
 	// self.enemy.flags = cu_not(self.enemy.flags, cu_FL_GODMODE);
 	t0 = E(G->self)->enemy.ofs ();
-	F(OFS_RETURN) = qc::cu_not(E(E(G->self)->enemy)->flags, G->QVR_VRBITS0_OFFHAND_RELOADING_);
-	Ent (t0).set (&qfields::flags, F(OFS_RETURN));
+	Ent (t0).set (&qfields::flags, qc::cu_not(E(E(G->self)->enemy)->flags, G->QVR_VRBITS0_OFFHAND_RELOADING_));
 	// if (cu_has_invuln(self.enemy))
 	t0 = QI(qc::cu_has_invuln(QI(E(G->self)->enemy.bits ())) != 0.0f);
 	if (t0)
@@ -682,8 +680,7 @@ void cu_void_lock (float cu_unlock)
 		// self.cu_buddy.modelindex = self.modelindex;
 		Ent (self->cu_buddy).set (&qfields::modelindex, self->modelindex);
 		// self.flags = cu_not(self.flags, cu_CFL_LOCKED);
-		F(OFS_RETURN) = qc::cu_not(self->flags, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
-		self.set (&qfields::flags, F(OFS_RETURN));
+		self.set (&qfields::flags, qc::cu_not(self->flags, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_));
 		// self.enemy.flags = cu_not(self.enemy.flags, cu_CFL_LOCKED);
 		t0 = self->enemy.bits ();
 		F(OFS_RETURN) = qc::cu_not(E(self->enemy)->flags, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
@@ -766,8 +763,7 @@ void cu_func_void ()
 	// self.touch = cu_void_func_touch;
 	self.set (&qfields::touch, G->cu_void_func_touch);
 	// self.lip = cu_zeroconvertdefault(self.lip, 32);
-	F(OFS_RETURN) = qc::cu_zeroconvertdefault(self->lip, 32.0f);
-	self.set (&qfields::lip, F(OFS_RETURN));
+	self.set (&qfields::lip, qc::cu_zeroconvertdefault(self->lip, 32.0f));
 	// cu_offset = cu_VEC_UP * self.lip;
 	cu_offset = G->cu_VEC_UP * self->lip;
 	// self.cu_buddy = spawn();
@@ -794,11 +790,9 @@ void cu_func_void ()
 		self.set (&qfields::height, 128.0f);
 	}
 	// self.delay = cu_zeroconvertdefault(self.delay,3); // time to spend "falling" after touching plunge trigger
-	F(OFS_RETURN) = qc::cu_zeroconvertdefault(self->delay, 3.0f);
-	self.set (&qfields::delay, F(OFS_RETURN));
+	self.set (&qfields::delay, qc::cu_zeroconvertdefault(self->delay, 3.0f));
 	// self.dmg = cu_zeroconvertdefault(self.dmg, 60);
-	F(OFS_RETURN) = qc::cu_zeroconvertdefault(self->dmg, 60.0f);
-	self.set (&qfields::dmg, F(OFS_RETURN));
+	self.set (&qfields::dmg, qc::cu_zeroconvertdefault(self->dmg, 60.0f));
 	// self.enemy = spawn();
 	self.set (&qfields::enemy, bi::spawn ());
 	// self.enemy.classname = "void_plunge_trigger";

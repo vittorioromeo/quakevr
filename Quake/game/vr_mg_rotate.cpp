@@ -111,8 +111,7 @@ void MG_rotate_object_continuously_tick (float DeltaTime)
 	const FnFrame frame (fnum::MG_rotate_object_continuously_tick);
 	const Ent self = game::self ();
 	// self.angles = MG_ModAngles(self.angles + self.avelocity * DeltaTime);
-	QSETV(OFS_RETURN, qc::MG_ModAngles(self->angles + (self->avelocity * DeltaTime)));
-	self.set (&qfields::angles, QV(OFS_RETURN));
+	self.set (&qfields::angles, qc::MG_ModAngles(self->angles + (self->avelocity * DeltaTime)));
 	// }
 }
 
@@ -193,8 +192,7 @@ s149203:
 	// self.MG_tick = MG_rotate_object_tween_tick;
 	self.set (&qfields::MG_tick, G->MG_rotate_object_tween_tick);
 	// self.distance = fabs(self.distance);
-	F(OFS_RETURN) = qbi::fabs(self->distance);
-	self.set (&qfields::distance, F(OFS_RETURN));
+	self.set (&qfields::distance, qbi::fabs(self->distance));
 	// MG_RegisterFrameTickEntity(self);
 	qc::MG_RegisterFrameTickEntity(G->self.ofs ());
 	// return;
@@ -228,8 +226,7 @@ s149234:
 	// self.MG_tick = MG_rotate_object_tween_tick;
 	self.set (&qfields::MG_tick, G->MG_rotate_object_tween_tick);
 	// self.distance = fabs(self.distance);
-	F(OFS_RETURN) = qbi::fabs(self->distance);
-	self.set (&qfields::distance, F(OFS_RETURN));
+	self.set (&qfields::distance, qbi::fabs(self->distance));
 	// return;
 	return;
 	// switch(self.state)

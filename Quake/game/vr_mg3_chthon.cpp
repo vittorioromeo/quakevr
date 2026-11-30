@@ -2592,8 +2592,7 @@ void MG3_Chthon_Gib (glm::vec3 org, glm::vec3 dir)
 	bi::setsize (Ent (g_), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// g.velocity = VR_Gore_Fling(dir * (800 + crandom() * 200));
 	t0 = QI(qc::crandom() * 200.0f);
-	QSETV(OFS_RETURN, qc::VR_Gore_Fling(dir * (800.0f + QF(t0))));
-	Ent (g_).set (&qfields::velocity, QV(OFS_RETURN));
+	Ent (g_).set (&qfields::velocity, qc::VR_Gore_Fling(dir * (800.0f + QF(t0))));
 	// g.movetype = MOVETYPE_BOUNCE;
 	Ent (g_).set (&qfields::movetype, G->MOVETYPE_BOUNCE_);
 	// g.solid = SOLID_NOT;

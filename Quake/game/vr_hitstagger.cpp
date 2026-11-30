@@ -93,8 +93,7 @@ float VR_HitStagger_Chance (int e, float xImpact, float xDamage)
 	t0 = qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_hit_stagger_damage)) * share;
 	score = xImpact + t0;
 	// float lo = min(0.99, max(0, cvar_hget(cvarh_vr_hit_stagger_min)));
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_hit_stagger_min);
-	lo = qbi::min_(0.99000001f, qbi::max_(0.0f, F(OFS_RETURN)));
+	lo = qbi::min_(0.99000001f, qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_hit_stagger_min)));
 	// float p = min(1, max(0, (score - lo) / (1 - lo)));
 	p = qbi::min_(1.0f, qbi::max_(0.0f, (score - lo) / (1.0f - lo)));
 	// float resist = max(0, cvar_hget(cvarh_vr_hit_stagger_resist));
@@ -239,8 +238,7 @@ float VR_HitStagger_Try (int e, int xBy, glm::vec3 xDir, float xImpact, float xD
 	// VR_Manhandle_Shaken(e); // (a hand's hold may knock it down a moment: vr_foegrab_manhandle_stagger)
 	qc::VR_Manhandle_Shaken(e);
 	// float push = min(1.25, max(0.5, xImpact)) * max(0, cvar_hget(cvarh_vr_hit_stagger_push));
-	F(OFS_RETURN) = qbi::max_(0.5f, xImpact);
-	t0 = qbi::min_(1.25f, F(OFS_RETURN));
+	t0 = qbi::min_(1.25f, qbi::max_(0.5f, xImpact));
 	push = t0 * qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_hit_stagger_push));
 	// float bashPush = cvar_hget(cvarh_vr_bash_push) * push * max(0, monstergroupget(e, MGP_PUSH)); // (its group's push)
 	t0 = qbi::cvar_hget(G->cvarh_vr_bash_push) * push;
@@ -314,8 +312,7 @@ float VR_HitStagger_Try (int e, int xBy, glm::vec3 xDir, float xImpact, float xD
 		// e.attack_finished = max(e.attack_finished, time + VR_HST_PAIN_TIME * push / VR_Attr_Mult(e, VR_ATTR_ST_RECOVER)); // (an elite sooner: vr_elite_recover)
 		t0 = G->VR_BLADE_FROM_AXE_ * push;
 		t0 = t0 / qc::VR_Attr_Mult(e, G->MOVETYPE_BOUNCE_);
-		F(OFS_RETURN) = qbi::max_(E(e)->attack_finished, G->time + t0);
-		Ent (e).set (&qfields::attack_finished, F(OFS_RETURN));
+		Ent (e).set (&qfields::attack_finished, qbi::max_(E(e)->attack_finished, G->time + t0));
 		// self = oldSelf;
 		G->self = Ent (oldSelf);
 		// else if(VR_AD_Code(e) && !e.vr_knockdown)

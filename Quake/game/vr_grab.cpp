@@ -118,9 +118,8 @@ float VR_Grab_Answers (float xHand, float xKind)
 		{
 			ternary = QSTR(53501, "off");
 		}
-		I(OFS_RETURN) = qc::VR_Grab_Name(kind);
 		// vr_grab_ent == world ? "made" : vr_grab_ent.classname, vr_grab_dist,
-		t1 = F(OFS_RETURN);
+		t1 = QF (qc::VR_Grab_Name(kind));
 		if (G->vr_grab_ent == G->world)
 		{
 			ternary_77503 = QSTR(53502, "made");

@@ -530,8 +530,7 @@ int VR_Forcegrab_FindTargetAlong (glm::vec3 handPos, glm::vec3 aim)
 		}
 		else
 		{
-			QSETV(OFS_RETURN, qc::VR_Forcegrab_Centre(e));
-			c = bi::portal_pullimage (handPos, QV(OFS_RETURN));
+			c = bi::portal_pullimage (handPos, qc::VR_Forcegrab_Centre(e));
 			// float dist = vlen(c - handPos);
 			dist = qbi::vlen(c - handPos);
 			// if(dist < 1)
@@ -1524,15 +1523,13 @@ void VR_Forcegrab_PortalTest (glm::vec3 at)
 	bi::makeforward ((self->handrot * 1.0f) + (self->offhandrot * 0.0f));
 	// vector image = portal_pullimage(VRGetHandPos(cVR_MainHand), VR_Forcegrab_Centre(g));
 	v7 = (self->handpos * 1.0f) + (self->offhandpos * 0.0f);
-	QSETV(OFS_RETURN, qc::VR_Forcegrab_Centre(g_));
-	image = bi::portal_pullimage (v7, QV(OFS_RETURN));
+	image = bi::portal_pullimage (v7, qc::VR_Forcegrab_Centre(g_));
 	// vector delta = image - VRGetHandPos(cVR_MainHand);
 	delta = image - ((self->handpos * 1.0f) + (self->offhandpos * 0.0f));
 	// float eligible = VR_Forcegrab_IsEligible(g);
 	eligible = qc::VR_Forcegrab_IsEligible(g_);
 	// normalize(delta) * v_forward, cvar_hget(cvarh_vr_forcegrab_cone), VRGetHandPos(cVR_MainHand), v_forward));
-	QSETV(OFS_RETURN, qbi::normalize(delta));
-	t0 = QI(qdot(QV(OFS_RETURN), G->v_forward));
+	t0 = QI(qdot(qbi::normalize(delta), G->v_forward));
 	t1 = QI(qbi::cvar_hget(G->cvarh_vr_forcegrab_cone));
 	bi::bprint (bi::sprintf (QSTRS(54195, "portalpulltest: eligible=%g cos=%g cone=%g hand=%v aim=%v\n"), eligible, t0, t1, (self->handpos * 1.0f) + (self->offhandpos * 0.0f), G->v_forward));
 	// entity selected = VR_Forcegrab_FindTarget(cVR_MainHand);
@@ -1541,10 +1538,8 @@ void VR_Forcegrab_PortalTest (glm::vec3 at)
 	t0 = QI(selected == g_);
 	// portal_pullimage(VRGetHandPos(cVR_MainHand), VR_Forcegrab_Centre(g)), VR_Forcegrab_Centre(g)));
 	v16 = (self->handpos * 1.0f) + (self->offhandpos * 0.0f);
-	QSETV(OFS_RETURN, qc::VR_Forcegrab_Centre(g_));
-	v15 = bi::portal_pullimage (v16, QV(OFS_RETURN));
-	QSETV(OFS_RETURN, qc::VR_Forcegrab_Centre(g_));
-	bi::bprint (bi::sprintf (QSTRS(54196, "portalpulltest: selected=%g image=%v point=%v\n"), t0, v15, QV(OFS_RETURN)));
+	v15 = bi::portal_pullimage (v16, qc::VR_Forcegrab_Centre(g_));
+	bi::bprint (bi::sprintf (QSTRS(54196, "portalpulltest: selected=%g image=%v point=%v\n"), t0, v15, qc::VR_Forcegrab_Centre(g_)));
 	// VR_Forcegrab_Launch(g, cVR_MainHand);
 	qc::VR_Forcegrab_Launch(g_, G->TRUE_);
 	// bprint(sprintf("portalpulltest: gate=%g flight=%g\n", g.fg_portal, g.fg_arrive - time));
@@ -1685,11 +1680,9 @@ void VR_Forcegrab_HandFrame (float xHand)
 		{
 			// vlen(portal_pullimage(VRGetHandPos(xHand), VR_Forcegrab_Centre(target)) - VRGetHandPos(xHand)) >
 			v3 = (self->handpos * float(xHand != G->cVR_OffHand)) + (self->offhandpos * float(xHand == G->cVR_OffHand));
-			QSETV(OFS_RETURN, qc::VR_Forcegrab_Centre(target));
-			v6 = bi::portal_pullimage (v3, QV(OFS_RETURN));
-			F(OFS_RETURN) = qbi::vlen(v6 - ((self->handpos * float(xHand != G->cVR_OffHand)) + (self->offhandpos * float(xHand == G->cVR_OffHand))));
+			v6 = bi::portal_pullimage (v3, qc::VR_Forcegrab_Centre(target));
 			// cvar_hget(cvarh_vr_forcegrab_distance) * 1.25)
-			t19 = F(OFS_RETURN);
+			t19 = qbi::vlen(v6 - ((self->handpos * float(xHand != G->cVR_OffHand)) + (self->offhandpos * float(xHand == G->cVR_OffHand))));
 			t20 = qbi::cvar_hget(G->cvarh_vr_forcegrab_distance) * 1.25f;
 			t19 = t19 > t20;
 		}

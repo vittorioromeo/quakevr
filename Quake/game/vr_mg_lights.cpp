@@ -341,14 +341,12 @@ void MG_target_lightramp_setlight (float style, float frac)
 	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// lightstyle(style, MG_LightFractionToStyle(frac));
-		I(OFS_RETURN) = qc::MG_LightFractionToStyle(frac);
-		bi::lightstyle (style, Str (QI (F(OFS_RETURN))));
+		bi::lightstyle (style, Str (QI (QF (qc::MG_LightFractionToStyle(frac)))));
 		// }
 		return;
 	}
 	// lightstyle(style, MG_LightFractionToStyleHalf(frac));
-	I(OFS_RETURN) = qc::MG_LightFractionToStyleHalf(frac);
-	bi::lightstyle (style, Str (QI (F(OFS_RETURN))));
+	bi::lightstyle (style, Str (QI (QF (qc::MG_LightFractionToStyleHalf(frac)))));
 	// }
 }
 

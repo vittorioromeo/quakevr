@@ -366,8 +366,7 @@ glm::vec3 VR_AimCone_Bend (glm::vec3 dir, float kind)
 	if (QI(t0))
 	{
 		// m.origin, vr_aimcone_last_off, cone, VR_AimCone_Fire(kind), VR_AimCone_Off(m), vr_aimcone_last_bent));
-		F(OFS_RETURN) = qc::VR_AimCone_Fire(kind);
-		t0 = F(OFS_RETURN);
+		t0 = qc::VR_AimCone_Fire(kind);
 		F(OFS_RETURN) = qc::VR_AimCone_Off(m);
 		bi::bprint (bi::sprintf (QSTRS(53871, "aimcone: %s at %v shot %.0f deg off (aim %.0f, fire %.0f; hi..."), E(m)->classname.bits (), E(m)->origin, G->vr_aimcone_last_off, cone, t0, F(OFS_RETURN), G->vr_aimcone_last_bent));
 	}
@@ -424,8 +423,7 @@ float VR_AimCone_Wait (int fn, float kind)
 	t0 = kind == G->cVR_OffHand;
 	if (!QI(t0))
 	{
-		F(OFS_RETURN) = qc::VR_AimCone_Off(m);
-		t1 = F(OFS_RETURN);
+		t1 = qc::VR_AimCone_Off(m);
 		t1 = t1 <= qc::VR_AimCone_Fire(kind);
 	}
 	if (t0 || t1)
@@ -462,9 +460,8 @@ float VR_AimCone_Wait (int fn, float kind)
 	if (QI(t0))
 	{
 		// bprint(sprintf("aimcone: %s waits: him %.0f deg off (fire %.0f)\n", m.classname, VR_AimCone_Off(m),
-		F(OFS_RETURN) = qc::VR_AimCone_Off(m);
 		// VR_AimCone_Fire(kind)));
-		t0 = F(OFS_RETURN);
+		t0 = qc::VR_AimCone_Off(m);
 		F(OFS_RETURN) = qc::VR_AimCone_Fire(kind);
 		bi::bprint (bi::sprintf (QSTRS(53872, "aimcone: %s waits: him %.0f deg off (fire %.0f)\n"), E(m)->classname.bits (), t0, F(OFS_RETURN)));
 	}
@@ -504,8 +501,7 @@ void VR_AimCone_HoldThink ()
 			bi::ChangeYaw ();
 		}
 		// go = VR_AimCone_Off(m) <= VR_AimCone_Fire(self.vr_aim_kind);
-		F(OFS_RETURN) = qc::VR_AimCone_Off(m);
-		t0 = F(OFS_RETURN);
+		t0 = qc::VR_AimCone_Off(m);
 		go = t0 <= qc::VR_AimCone_Fire(E(G->self)->vr_aim_kind);
 	}
 	// if(!go)

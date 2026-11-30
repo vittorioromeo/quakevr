@@ -601,8 +601,7 @@ void ad_trigger_bmodel_off ()
 	const FnFrame frame (fnum::ad_trigger_bmodel_off);
 	const Ent self = game::self ();
 	// self.oldorigin = ad_bmodel_origin(self);
-	QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self.ofs ()));
-	self.set (&qfields::oldorigin, QV(OFS_RETURN));
+	self.set (&qfields::oldorigin, qc::ad_bmodel_origin(G->self.ofs ()));
 	// self.ad_estate = ad_ESTATE_OFF;
 	self.set (&qfields::ad_estate, G->VR_ATT_DAGGER_);
 	// self.movetype = ad_MOVETYPE_NONE;
@@ -771,8 +770,7 @@ float ad_check_bmodel_notouch ()
 		// setmodel (self, self.model);
 		bi::setmodel (G->self, self->model);
 		// self.oldorigin = ad_bmodel_origin(self);
-		QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self.ofs ()));
-		self.set (&qfields::oldorigin, QV(OFS_RETURN));
+		self.set (&qfields::oldorigin, qc::ad_bmodel_origin(G->self.ofs ()));
 		// ad_spawn_marker(self.oldorigin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->oldorigin, G->cVR_OffHand);
 		// ad_entity_hide(self);

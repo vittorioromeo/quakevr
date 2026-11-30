@@ -227,8 +227,7 @@ void ad_misc_explod_fire ()
 	// if (self.ad_bsporigin) self.oldorigin = ad_bmodel_origin(self);
 	if (self->ad_bsporigin != 0.0f)
 	{
-		QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self.ofs ()));
-		self.set (&qfields::oldorigin, QV(OFS_RETURN));
+		self.set (&qfields::oldorigin, qc::ad_bmodel_origin(G->self.ofs ()));
 		// else self.oldorigin = self.origin;
 	}
 	else
@@ -825,8 +824,7 @@ void ad_misc_gibfountain_fly ()
 	t0 = self->count;
 	F(OFS_RETURN) = qbi::random();
 	t1 = F(OFS_RETURN) * self->cnt;
-	F(OFS_RETURN) = qbi::rint(t0 + t1);
-	self.set (&qfields::lefty, F(OFS_RETURN));
+	self.set (&qfields::lefty, qbi::rint(t0 + t1));
 	// while (self.lefty > 0) {
 	for (;;)
 	{
@@ -836,8 +834,7 @@ void ad_misc_gibfountain_fly ()
 		if (self->pos1.z != 0.0f)
 		{
 			// self.lip = random();
-			F(OFS_RETURN) = qbi::random();
-			self.set (&qfields::lip, F(OFS_RETURN));
+			self.set (&qfields::lip, qbi::random());
 			// if (self.lip < 0.3) self.aflag = 13;
 			if (self->lip < 0.300000012f)
 			{
@@ -879,8 +876,7 @@ void ad_misc_gibfountain_fly ()
 		else if (self->style == 0.0f)
 		{
 			t0 = qbi::random() * 4.0f;
-			F(OFS_RETURN) = qbi::rint(1.0f + t0);
-			self.set (&qfields::aflag, F(OFS_RETURN));
+			self.set (&qfields::aflag, qbi::rint(1.0f + t0));
 			// else self.aflag = self.style;
 		}
 		else
@@ -1949,8 +1945,7 @@ void ad_misc_smoke_on ()
 		// self.skin = self.ad_exactskin;
 		self.set (&qfields::skin, self->ad_exactskin);
 		// self.count = rint(random()*59);
-		F(OFS_RETURN) = qbi::rint(qbi::random() * 59.0f);
-		self.set (&qfields::count, F(OFS_RETURN));
+		self.set (&qfields::count, qbi::rint(qbi::random() * 59.0f));
 		// ad_misc_smoke_model();
 		qc::ad_misc_smoke_model();
 	}
@@ -2130,14 +2125,12 @@ void ad_misc_smoke ()
 			if ((float)((int)self->spawnflags & (int)65.0f) != 0.0f)
 			{
 				// self.ad_part_emitter = ad_spawn_pemitter(self, self, self.ad_part_active, ad_PARTICLE_START_OFF);
-				I(OFS_RETURN) = qc::ad_spawn_pemitter(G->self.ofs (), G->self.ofs (), self->ad_part_active, G->TRUE_);
-				self.set (&qfields::ad_part_emitter, Ent (I(OFS_RETURN)));
+				self.set (&qfields::ad_part_emitter, game::Ent (qc::ad_spawn_pemitter(G->self.ofs (), G->self.ofs (), self->ad_part_active, G->TRUE_)));
 				// else self.ad_part_emitter = ad_spawn_pemitter(self, self, self.ad_part_active, ad_PARTICLE_START_ON);
 			}
 			else
 			{
-				I(OFS_RETURN) = qc::ad_spawn_pemitter(G->self.ofs (), G->self.ofs (), self->ad_part_active, G->VR_ATT_DAGGER_);
-				self.set (&qfields::ad_part_emitter, Ent (I(OFS_RETURN)));
+				self.set (&qfields::ad_part_emitter, game::Ent (qc::ad_spawn_pemitter(G->self.ofs (), G->self.ofs (), self->ad_part_active, G->VR_ATT_DAGGER_)));
 				// else {
 				// if (self.spawnflags & ad_MISC_SMOKENOQSMDL) self.mdl = "";
 			}
@@ -2289,8 +2282,7 @@ void ad_misc_spark_spawn ()
 		// ad_spark.gravity = 0.3;
 		Ent (ad_spark).set (&qfields::gravity, 0.300000012f);
 		// ad_spark.velocity = ad_vecrand(0,self.height,ad_TRUE);
-		QSETV(OFS_RETURN, qc::ad_vecrand(0.0f, self->height, G->TRUE_));
-		Ent (ad_spark).set (&qfields::velocity, QV(OFS_RETURN));
+		Ent (ad_spark).set (&qfields::velocity, qc::ad_vecrand(0.0f, self->height, G->TRUE_));
 		// ad_spark.velocity = ad_spark.velocity + (self.movedir * self.speed);
 		v0 = E(ad_spark)->velocity + (self->movedir * self->speed);
 		Ent (ad_spark).set (&qfields::velocity, v0);
@@ -2751,8 +2743,7 @@ void ad_misc_marshlight_move ()
 		self.set (&qfields::lefty, E(self->owner)->ad_waitmin2);
 	}
 	// self.velocity = normalize(self.velocity);
-	QSETV(OFS_RETURN, qbi::normalize(self->velocity));
-	self.set (&qfields::velocity, QV(OFS_RETURN));
+	self.set (&qfields::velocity, qbi::normalize(self->velocity));
 	// self.velocity = self.velocity * (20 + (random()*8) * self.lefty);
 	v0 = self->velocity;
 	t0 = qbi::random() * 8.0f;
@@ -3392,8 +3383,7 @@ void ad_misc_player ()
 	if (E(G->self)->ad_exactskin < 0.0f)
 	{
 		t0 = QI(qbi::random() * 7.0f);
-		F(OFS_RETURN) = qbi::rint(0.5f + QF(t0));
-		game::self ().set (&qfields::ad_exactskin, F(OFS_RETURN));
+		game::self ().set (&qfields::ad_exactskin, qbi::rint(0.5f + QF(t0)));
 	}
 	// if (self.ad_exactskin > 7) self.ad_exactskin = 7;
 	if (E(G->self)->ad_exactskin > 7.0f)
@@ -3614,8 +3604,7 @@ void ad_misc_builtineffects_fire ()
 		// if (self.ad_movetarget.ad_bsporigin) self.pos1 = ad_bmodel_origin(self.ad_movetarget);
 		if (E(self->ad_movetarget)->ad_bsporigin != 0.0f)
 		{
-			QSETV(OFS_RETURN, qc::ad_bmodel_origin(QI(self->ad_movetarget.bits ())));
-			self.set (&qfields::pos1, QV(OFS_RETURN));
+			self.set (&qfields::pos1, qc::ad_bmodel_origin(QI(self->ad_movetarget.bits ())));
 			// else self.pos1 = self.ad_movetarget.origin;
 		}
 		else
@@ -3626,8 +3615,7 @@ void ad_misc_builtineffects_fire ()
 		}
 		self.set (&qfields::pos2, self->pos1 - self->origin);
 		// self.t_width = vlen(self.pos2);
-		F(OFS_RETURN) = qbi::vlen(self->pos2);
-		self.set (&qfields::t_width, F(OFS_RETURN));
+		self.set (&qfields::t_width, qbi::vlen(self->pos2));
 		// if (self.t_width > 30) self.t_length = floor(self.t_width / 30) * 30;
 		if (self->t_width > 30.0f)
 		{
@@ -3642,8 +3630,7 @@ void ad_misc_builtineffects_fire ()
 			QCPP_STOREP(QI(t1), QI(self->t_width));
 			// self.pos2 = normalize(self.pos2);
 		}
-		QSETV(OFS_RETURN, qbi::normalize(self->pos2));
-		self.set (&qfields::pos2, QV(OFS_RETURN));
+		self.set (&qfields::pos2, qbi::normalize(self->pos2));
 		// self.pos2 = self.origin + (self.pos2 * self.t_length);
 		v0 = self->origin + (self->pos2 * self->t_length);
 		self.set (&qfields::pos2, v0);
@@ -3670,8 +3657,7 @@ void ad_misc_builtineffects_fire ()
 		if (self->count == G->IID_WETSUIT_)
 		{
 			// self.lip = rint(random()*5);
-			F(OFS_RETURN) = qbi::rint(qbi::random() * 5.0f);
-			self.set (&qfields::lip, F(OFS_RETURN));
+			self.set (&qfields::lip, qbi::rint(qbi::random() * 5.0f));
 			// if (self.lip == 0) sound (self.ad_movetarget, ad_CHAN_VOICE, "misc/r_tele1.wav", 1, ad_ATTN_NORM);
 			switch (qcpp_case(self->lip))
 			{

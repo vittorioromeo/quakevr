@@ -735,8 +735,7 @@ void cu_dog_leap2 ()
 		// makevectors (self.angles);
 		bi::makevectors (self->angles);
 		// self.flags = cu_not(self.flags, cu_FL_ONGROUND);
-		F(OFS_RETURN) = qc::cu_not(self->flags, G->FL_ONGROUND_);
-		self.set (&qfields::flags, F(OFS_RETURN));
+		self.set (&qfields::flags, qc::cu_not(self->flags, G->FL_ONGROUND_));
 		// self.velocity = v_forward * 300 + '0 0 200';
 		self.set (&qfields::velocity, (G->v_forward * 300.0f) + glm::vec3(0.0f, 0.0f, 200.0f));
 		// self.touch = cu_Dog_JumpTouch;

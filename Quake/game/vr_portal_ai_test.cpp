@@ -168,8 +168,7 @@ void VR_AI_TestFrame ()
 		found = qc::FindTarget();
 		// found, self.enemy == player, physical, pvs, self.vr_ai_gate, range(player), VR_AI_Origin(player)));
 		t0 = E(G->self)->enemy.ofs () == player;
-		F(OFS_RETURN) = qc::range(player);
-		t1 = F(OFS_RETURN);
+		t1 = qc::range(player);
 		QSETV(OFS_RETURN, qc::VR_AI_Origin(player));
 		bi::bprint (bi::sprintf (QSTRS(53534, "portalaitest: found=%g enemy_player=%g physical=%g pvs=%g ga..."), found, t0, physical, pvs, E(G->self)->vr_ai_gate, t1, QV(OFS_RETURN)));
 		// self.think = SUB_Null; self.nextthink = -1;
@@ -235,8 +234,7 @@ void VR_AI_TestFrame ()
 			e = bi::nextent (Ent (e)).ofs ();
 		}
 		// player.health, projectiles, pending, vlen(self.origin - vr_ai_test_origin), self.enemy == player, self.vr_ai_gate));
-		F(OFS_RETURN) = qbi::vlen(E(G->self)->origin - G->vr_ai_test_origin);
-		bi::bprint (bi::sprintf (QSTRS(53535, "portalaitest: health=%g projectiles=%g pending=%g moved=%.2f..."), E(player)->health, projectiles, pending, F(OFS_RETURN), float(E(G->self)->enemy.ofs () == player), E(G->self)->vr_ai_gate));
+		bi::bprint (bi::sprintf (QSTRS(53535, "portalaitest: health=%g projectiles=%g pending=%g moved=%.2f..."), E(player)->health, projectiles, pending, qbi::vlen(E(G->self)->origin - G->vr_ai_test_origin), float(E(G->self)->enemy.ofs () == player), E(G->self)->vr_ai_gate));
 		// else if(ask == 8 || ask == 9)
 	}
 	else
@@ -295,11 +293,9 @@ void VR_AI_TestFrame ()
 			if (ask == 11.0f)
 			{
 				// bprint(sprintf("portalaitest: muzzle_clear=%g edge_clear=%g\n", VR_AI_ShotReady(self.origin + '0 0 16'),
-				F(OFS_RETURN) = qc::VR_AI_ShotReady(E(G->self)->origin + glm::vec3(0.0f, 0.0f, 16.0f));
 				// VR_AI_ShotReady(self.origin + '128 0 16')));
-				t0 = F(OFS_RETURN);
-				F(OFS_RETURN) = qc::VR_AI_ShotReady(E(G->self)->origin + glm::vec3(128.0f, 0.0f, 16.0f));
-				bi::bprint (bi::sprintf (QSTRS(53544, "portalaitest: muzzle_clear=%g edge_clear=%g\n"), t0, F(OFS_RETURN)));
+				t0 = qc::VR_AI_ShotReady(E(G->self)->origin + glm::vec3(0.0f, 0.0f, 16.0f));
+				bi::bprint (bi::sprintf (QSTRS(53544, "portalaitest: muzzle_clear=%g edge_clear=%g\n"), t0, qc::VR_AI_ShotReady(E(G->self)->origin + glm::vec3(128.0f, 0.0f, 16.0f))));
 				// else if(ask == 12)
 			}
 			else if (ask == 12.0f)

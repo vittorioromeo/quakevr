@@ -1945,8 +1945,7 @@ void ad_trigger_cdtrack ()
 		return;
 	}
 	// self.count = fabs(rint(self.count));
-	F(OFS_RETURN) = qbi::fabs(qbi::rint(self->count));
-	self.set (&qfields::count, F(OFS_RETURN));
+	self.set (&qfields::count, qbi::fabs(qbi::rint(self->count)));
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI(QCPP_SNE(self->targetname, QSTR(53425, ""))))
 	{
@@ -2707,14 +2706,12 @@ void ad_trig_explode_fire ()
 	if (E(G->self)->height == -1.0f)
 	{
 		t0 = qbi::random() * 2.5f;
-		F(OFS_RETURN) = qbi::rint(0.5f + t0);
-		game::self ().set (&qfields::lip, F(OFS_RETURN));
+		game::self ().set (&qfields::lip, qbi::rint(0.5f + t0));
 		// else self.lip = rint(self.height);
 	}
 	else
 	{
-		F(OFS_RETURN) = qbi::rint(E(G->self)->height);
-		game::self ().set (&qfields::lip, F(OFS_RETURN));
+		game::self ().set (&qfields::lip, qbi::rint(E(G->self)->height));
 		// self.lip = self.lip + rint(self.style) * 10;
 	}
 	t0 = E(G->self)->lip;

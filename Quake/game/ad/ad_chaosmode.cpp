@@ -1306,14 +1306,11 @@ void ad_rnd_generateseeds (float ad_seedno)
 	// self.ad_randomclass = self.classname;
 	self.set (&qfields::ad_randomclass, self->classname);
 	// self.ad_randomized = ad_fetch_randomnumber(ad_seedno);
-	F(OFS_RETURN) = qc::ad_fetch_randomnumber(ad_seedno);
-	self.set (&qfields::ad_randomized, F(OFS_RETURN));
+	self.set (&qfields::ad_randomized, qc::ad_fetch_randomnumber(ad_seedno));
 	// self.ad_randomupg = ad_fetch_randomnumber(ad_seedno);
-	F(OFS_RETURN) = qc::ad_fetch_randomnumber(ad_seedno);
-	self.set (&qfields::ad_randomupg, F(OFS_RETURN));
+	self.set (&qfields::ad_randomupg, qc::ad_fetch_randomnumber(ad_seedno));
 	// self.ad_randompoison = ad_fetch_randomnumber(ad_seedno);
-	F(OFS_RETURN) = qc::ad_fetch_randomnumber(ad_seedno);
-	self.set (&qfields::ad_randompoison, F(OFS_RETURN));
+	self.set (&qfields::ad_randompoison, qc::ad_fetch_randomnumber(ad_seedno));
 	// };
 }
 
@@ -1454,8 +1451,7 @@ float ad_health_checkrandomizer ()
 				if (E(G->self)->ad_poisonous != 0.0f)
 				{
 					t0 = qbi::random() * 4.0f;
-					F(OFS_RETURN) = qbi::floor(2.0f + t0);
-					game::self ().set (&qfields::ad_exactskin, F(OFS_RETURN));
+					game::self ().set (&qfields::ad_exactskin, qbi::floor(2.0f + t0));
 				}
 				// else {
 				// self.classname = "monster_boil";
@@ -2072,8 +2068,7 @@ void ad_rnd_zombiefamily ()
 		self.set (&qfields::ad_poisonous, G->TRUE_);
 		// self.ad_exactskin = floor(2+(random()*4));
 		t3 = QI(qbi::random() * 4.0f);
-		F(OFS_RETURN) = qbi::floor(2.0f + QF(t3));
-		self.set (&qfields::ad_exactskin, F(OFS_RETURN));
+		self.set (&qfields::ad_exactskin, qbi::floor(2.0f + QF(t3)));
 		// };
 		return;
 	}
@@ -2396,8 +2391,7 @@ void ad_rnd_tarbabyfamily ()
 	if (self->ad_poisonous != 0.0f)
 	{
 		t3 = QI(qbi::random() * 4.0f);
-		F(OFS_RETURN) = qbi::floor(2.0f + QF(t3));
-		self.set (&qfields::ad_exactskin, F(OFS_RETURN));
+		self.set (&qfields::ad_exactskin, qbi::floor(2.0f + QF(t3)));
 	}
 	// };
 }
@@ -2696,8 +2690,7 @@ void ad_rnd_shamblerfamily ()
 		// self.ad_th_randfunc = ad_monster_justice;
 		self.set (&qfields::ad_th_randfunc, G->ad_monster_justice);
 		// self.ad_exactskin = floor(random()*2);
-		F(OFS_RETURN) = qbi::floor(qbi::random() * 2.0f);
-		self.set (&qfields::ad_exactskin, F(OFS_RETURN));
+		self.set (&qfields::ad_exactskin, qbi::floor(qbi::random() * 2.0f));
 		// };
 		return;
 	}
@@ -3336,8 +3329,7 @@ void ad_health_touchrandomizer ()
 	if (self->ad_classtype == G->ad_CT_HEALMEGA)
 	{
 		// self.ad_randomized = random();
-		F(OFS_RETURN) = qbi::random();
-		self.set (&qfields::ad_randomized, F(OFS_RETURN));
+		self.set (&qfields::ad_randomized, qbi::random());
 		// if (self.ad_randomized < ad_RND_NEGATIVE) {
 		if (self->ad_randomized < G->ad_RND_NEGATIVE)
 		{
@@ -3394,8 +3386,7 @@ void ad_armour_touchrandomizer ()
 	if (self->ad_classtype == G->ad_CT_ARMORINV)
 	{
 		// self.ad_randomized = random();
-		F(OFS_RETURN) = qbi::random();
-		self.set (&qfields::ad_randomized, F(OFS_RETURN));
+		self.set (&qfields::ad_randomized, qbi::random());
 		// if (self.ad_randomized < ad_RND_NEGATIVE) {
 		if (self->ad_randomized < G->ad_RND_NEGATIVE)
 		{
@@ -3454,8 +3445,7 @@ void ad_artifact_touchrandomizer ()
 	if (self->ad_classtype == G->ad_CT_ARTPENT)
 	{
 		// self.ad_randomized = random();
-		F(OFS_RETURN) = qbi::random();
-		self.set (&qfields::ad_randomized, F(OFS_RETURN));
+		self.set (&qfields::ad_randomized, qbi::random());
 		// if (self.ad_randomized > ad_RND_POSITIVE) {
 		if (!(self->ad_randomized > G->ad_RND_POSITIVE)) goto s451304;
 		// other.ad_lavashield_time = 1;
@@ -3481,8 +3471,7 @@ void ad_artifact_touchrandomizer ()
 	if (self->ad_classtype == G->ad_CT_ARTQUAD)
 	{
 		// self.ad_randomized = random();
-		F(OFS_RETURN) = qbi::random();
-		self.set (&qfields::ad_randomized, F(OFS_RETURN));
+		self.set (&qfields::ad_randomized, qbi::random());
 		// if (self.ad_randomized > ad_RND_POSITIVE) {
 		if (!(self->ad_randomized > G->ad_RND_POSITIVE)) goto s451304;
 		// other.ad_blastbelt_time = 1;
@@ -3508,8 +3497,7 @@ void ad_artifact_touchrandomizer ()
 	if (self->ad_classtype == G->ad_CT_ARTSUIT)
 	{
 		// self.ad_randomized = random();
-		F(OFS_RETURN) = qbi::random();
-		self.set (&qfields::ad_randomized, F(OFS_RETURN));
+		self.set (&qfields::ad_randomized, qbi::random());
 		// if (self.ad_randomized > ad_RND_POSITIVE) {
 		if (self->ad_randomized > G->ad_RND_POSITIVE)
 		{
@@ -3781,8 +3769,7 @@ void ad_rnd_prevnumber (glm::vec3 ad_rndvec, float ad_prevind)
 		// self.ad_randomized = self.ad_randomized + ad_RND_MIDDLE;
 		self.set (&qfields::ad_randomized, self->ad_randomized + G->MG3_BASE_HEALTH_);
 		// self.ad_randomized = ad_rnd_validaterange(self.ad_randomized);
-		F(OFS_RETURN) = qc::ad_rnd_validaterange(self->ad_randomized);
-		self.set (&qfields::ad_randomized, F(OFS_RETURN));
+		self.set (&qfields::ad_randomized, qc::ad_rnd_validaterange(self->ad_randomized));
 		// ad_rndgroup = ad_RND_DUPOFFSET + ad_rnd_fetchrange(ad_rndvec, self.ad_randomized);
 		F(OFS_RETURN) = qc::ad_rnd_fetchrange(ad_rndvec, self->ad_randomized);
 		ad_rndgroup = G->VR_GREN_BOUNCE_ + F(OFS_RETURN);

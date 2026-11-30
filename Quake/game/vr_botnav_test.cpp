@@ -298,8 +298,7 @@ void VR_BN_Door ()
 			bi::vtos (E(b)->origin);
 			t0 = E(b)->enemy.bits ();
 			t1 = F(OFS_RETURN);
-			F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_bot_navmesh);
-			bi::dprint (bi::sprintf (QSTRS(72160, "botnav: case %g frame %g: at %s, enemy %s, navmesh %g, routi..."), G->vr_bn_case, G->vr_bn_n, t1, E(QI(t0))->netname.bits (), F(OFS_RETURN), float(G->route_table.ofs () == b)));
+			bi::dprint (bi::sprintf (QSTRS(72160, "botnav: case %g frame %g: at %s, enemy %s, navmesh %g, routi..."), G->vr_bn_case, G->vr_bn_n, t1, E(QI(t0))->netname.bits (), qbi::cvar_hget(G->cvarh_vr_bot_navmesh), float(G->route_table.ofs () == b)));
 			// dprint(sprintf("foe %s seen %.2f s ago, why %g, target1 %s, keys %g\n", b.vr_botnav_foe.netname,
 			// time - b.vr_botnav_seen, b.vr_botnav_why, b.target1.classname, b.keys));
 			bi::dprint (bi::sprintf (QSTRS(72161, "foe %s seen %.2f s ago, why %g, target1 %s, keys %g\n"), E(E(b)->vr_botnav_foe)->netname.bits (), G->time - E(b)->vr_botnav_seen, E(b)->vr_botnav_why, E(E(b)->target1)->classname.bits (), E(b)->keys));
@@ -520,8 +519,7 @@ void VR_BN_Run (float ask)
 			// self = vr_dmt_human;
 			G->self = G->vr_dmt_human;
 			// BotConnect(0, 0, cvar_hget(cvarh_skill)); // (no bot yet: one added, as his impulse 100 does)
-			F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_skill);
-			qc::BotConnect(0.0f, 0.0f, F(OFS_RETURN));
+			qc::BotConnect(0.0f, 0.0f, qbi::cvar_hget(G->cvarh_skill));
 			// self = os;
 			G->self = Ent (os);
 		}

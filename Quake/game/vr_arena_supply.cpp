@@ -332,8 +332,7 @@ void VR_ARNAV_Frame ()
 	if (G->trace_startsolid || (G->trace_fraction >= 1.0f))
 	{
 		// dprint(sprintf("arena: supply places: no floor under the start %s\n", vtos(from)));
-		bi::vtos (from);
-		bi::dprint (bi::sprintf (QSTRS(72384, "arena: supply places: no floor under the start %s\n"), F(OFS_RETURN)));
+		bi::dprint (bi::sprintf (QSTRS(72384, "arena: supply places: no floor under the start %s\n"), bi::vtos (from).bits ()));
 		// return;
 		return;
 	}

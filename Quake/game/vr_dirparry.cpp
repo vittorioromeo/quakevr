@@ -288,18 +288,15 @@ float VR_DRP_Marks (glm::vec3 px, glm::vec3 sq, float gap)
 	// float contact = max(0.5, cvar_hget(cvarh_vr_dirparry_contact));
 	contact = qbi::max_(0.5f, qbi::cvar_hget(G->cvarh_vr_dirparry_contact));
 	// float lenient = min(89, max(0, cvar_hget(cvarh_vr_dirparry_angle)));
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_dirparry_angle);
-	lenient = qbi::min_(89.0f, qbi::max_(0.0f, F(OFS_RETURN)));
+	lenient = qbi::min_(89.0f, qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_dirparry_angle)));
 	// float zero = min(90, max(lenient + 1, cvar_hget(cvarh_vr_dirparry_angle_zero))); // (the angle's marks none)
 	t0 = lenient + 1.0f;
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_dirparry_angle_zero);
-	zero = qbi::min_(90.0f, qbi::max_(t0, F(OFS_RETURN)));
+	zero = qbi::min_(90.0f, qbi::max_(t0, qbi::cvar_hget(G->cvarh_vr_dirparry_angle_zero)));
 	// float fall = contact * (max(1, cvar_hget(cvarh_vr_dirparry_falloff)) - 1); // (the meeting's marks none this past it)
 	t0 = qbi::max_(1.0f, qbi::cvar_hget(G->cvarh_vr_dirparry_falloff)) - 1.0f;
 	fall = contact * t0;
 	// vr_drp_m_off = atan2(vlen(VR_Cross(px, sq)), fabs(px * sq)) * 57.29578;
-	F(OFS_RETURN) = qbi::vlen(qc::VR_Cross(px, sq));
-	t0 = F(OFS_RETURN);
+	t0 = qbi::vlen(qc::VR_Cross(px, sq));
 	F(OFS_RETURN) = qbi::fabs(qdot(px, sq));
 	G->vr_drp_m_off = bi::atan2 (t0, F(OFS_RETURN)) * 57.2957802f;
 	// vr_drp_m_angle = vr_drp_m_off <= lenient ? 1 : max(0, (zero - vr_drp_m_off) / max(1, zero - lenient));
@@ -624,12 +621,10 @@ float VR_DRP_Eval (int g_, int w, int pl, float ahead)
 	// float contact = max(0.5, cvar_hget(cvarh_vr_dirparry_contact));
 	contact = qbi::max_(0.5f, qbi::cvar_hget(G->cvarh_vr_dirparry_contact));
 	// float lenient = min(89, max(0, cvar_hget(cvarh_vr_dirparry_angle)));
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_dirparry_angle);
-	lenient = qbi::min_(89.0f, qbi::max_(0.0f, F(OFS_RETURN)));
+	lenient = qbi::min_(89.0f, qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_dirparry_angle)));
 	// float zero = min(90, max(lenient + 1, cvar_hget(cvarh_vr_dirparry_angle_zero))); // (the angle's marks none)
 	t0 = lenient + 1.0f;
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_dirparry_angle_zero);
-	zero = qbi::min_(90.0f, qbi::max_(t0, F(OFS_RETURN)));
+	zero = qbi::min_(90.0f, qbi::max_(t0, qbi::cvar_hget(G->cvarh_vr_dirparry_angle_zero)));
 	// float fall = contact * (max(1, cvar_hget(cvarh_vr_dirparry_falloff)) - 1); // (the meeting's marks none this past it)
 	t0 = qbi::max_(1.0f, qbi::cvar_hget(G->cvarh_vr_dirparry_falloff)) - 1.0f;
 	fall = contact * t0;
@@ -797,8 +792,7 @@ float VR_DRP_Eval (int g_, int w, int pl, float ahead)
 					// blowline(g, bt + 0.02, st);
 					bi::blowline (Ent (g_), bt + 0.0199999996f, st);
 					// turn = normalize(vr_blow_b - vr_blow_a) - normalize(bb0 - ba0);
-					QSETV(OFS_RETURN, qbi::normalize(G->vr_blow_b - G->vr_blow_a));
-					v0 = QV(OFS_RETURN);
+					v0 = qbi::normalize(G->vr_blow_b - G->vr_blow_a);
 					turn = v0 - qbi::normalize(bb0 - ba0);
 					// v = (vr_blow_a + (vr_blow_b - vr_blow_a) * bs - ba0 - (bb0 - ba0) * bs) * 25;
 					v = (((G->vr_blow_a + ((G->vr_blow_b - G->vr_blow_a) * bs)) - ba0) - ((bb0 - ba0) * bs)) * 25.0f;
@@ -807,8 +801,7 @@ float VR_DRP_Eval (int g_, int w, int pl, float ahead)
 				else if (dt > 0.0f)
 				{
 					// turn = normalize(b1 - a1) - normalize(b0 - a0);
-					QSETV(OFS_RETURN, qbi::normalize(b1 - a1));
-					v0 = QV(OFS_RETURN);
+					v0 = qbi::normalize(b1 - a1);
 					turn = v0 - qbi::normalize(b0 - a0);
 				}
 				// sw = turn - axis * (turn * axis);
@@ -1238,8 +1231,7 @@ void VR_DRP_Frame (int g_, int w)
 		t0 = G->vr_drp_hand >= 0.0f;
 		if (QI(t0))
 		{
-			F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_dirparry_contact);
-			t4 = G->vr_drp_gap <= qbi::max_(0.5f, F(OFS_RETURN));
+			t4 = G->vr_drp_gap <= qbi::max_(0.5f, qbi::cvar_hget(G->cvarh_vr_dirparry_contact));
 		}
 		t0 = t0 && t4;
 		if (QI(t0))
@@ -1424,19 +1416,16 @@ float VR_DRP_TimingShare (float lead, float late)
 	const FnFrame frame (fnum::VR_DRP_TimingShare);
 	float least, early, tardy, x, t0;
 	// float least = min(1, max(0, cvar_hget(cvarh_vr_dirparry_offtime)));
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_dirparry_offtime);
-	least = qbi::min_(1.0f, qbi::max_(0.0f, F(OFS_RETURN)));
+	least = qbi::min_(1.0f, qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_dirparry_offtime)));
 	// float early = max(0, lead - max(0, cvar_hget(cvarh_vr_dirparry_timed_window))) /
 	t0 = lead - qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_dirparry_timed_window));
-	F(OFS_RETURN) = qbi::max_(0.0f, t0);
 	// max(0.001, cvar_hget(cvarh_vr_dirparry_offtime_fade));
-	t0 = F(OFS_RETURN);
+	t0 = qbi::max_(0.0f, t0);
 	early = t0 / qbi::max_(0.00100000005f, qbi::cvar_hget(G->cvarh_vr_dirparry_offtime_fade));
 	// float tardy = max(0, late - max(0, cvar_hget(cvarh_vr_dirparry_late_grace))) /
 	t0 = late - qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_dirparry_late_grace));
-	F(OFS_RETURN) = qbi::max_(0.0f, t0);
 	// max(0.001, cvar_hget(cvarh_vr_dirparry_late_fade));
-	t0 = F(OFS_RETURN);
+	t0 = qbi::max_(0.0f, t0);
 	tardy = t0 / qbi::max_(0.00100000005f, qbi::cvar_hget(G->cvarh_vr_dirparry_late_fade));
 	// float x = min(1, max(early, tardy));
 	x = qbi::min_(1.0f, qbi::max_(early, tardy));
@@ -1511,8 +1500,7 @@ float VR_DRP_BecameValid (int g_, int pl, float h)
 			eb = G->vr_drp_lb;
 		}
 		// if(VR_DRP_Marks(normalize(b - a), sq, VR_AG_SegDist(ea, eb, a, b)) < threshold)
-		QSETV(OFS_RETURN, qbi::normalize(b - a));
-		v0 = QV(OFS_RETURN);
+		v0 = qbi::normalize(b - a);
 		F(OFS_RETURN) = qc::VR_AG_SegDist(ea, eb, a, b);
 		t0 = qc::VR_DRP_Marks(v0, sq, F(OFS_RETURN)) < threshold;
 		if (QI(t0))
@@ -1615,8 +1603,7 @@ void VR_DRP_HeldThink ()
 		t0 = G->vr_drp_hand >= 0.0f;
 		if (QI(t0))
 		{
-			F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_dirparry_contact);
-			t4 = G->vr_drp_gap <= qbi::max_(0.5f, F(OFS_RETURN));
+			t4 = G->vr_drp_gap <= qbi::max_(0.5f, qbi::cvar_hget(G->cvarh_vr_dirparry_contact));
 		}
 		t0 = t0 && t4;
 		parried = t0 && (G->vr_drp_score >= thr);
@@ -1736,8 +1723,7 @@ float VR_DRP_Blow (int pl, int g_, float damage)
 			}
 			else
 			{
-				F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_dirparry_window);
-				t0 = qbi::max_(0.0f, F(OFS_RETURN));
+				t0 = qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_dirparry_window));
 				ternary_77508 = t0 / qc::VR_AGP_Speed(g_);
 			}
 			ternary_77507 = ternary_77508;
@@ -1800,8 +1786,7 @@ float VR_DRP_Blow (int pl, int g_, float damage)
 		// VR_DRP_Show(g, w, vr_drp_score >= threshold);
 		qc::VR_DRP_Show(g_, w, float(G->vr_drp_score >= threshold));
 		// float met = ((vr_drp_gap <= max(0.5, cvar_hget(cvarh_vr_dirparry_contact))) && (vr_drp_score >= threshold));
-		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_dirparry_contact);
-		met = (G->vr_drp_gap <= qbi::max_(0.5f, F(OFS_RETURN))) && (G->vr_drp_score >= threshold);
+		met = (G->vr_drp_gap <= qbi::max_(0.5f, qbi::cvar_hget(G->cvarh_vr_dirparry_contact))) && (G->vr_drp_score >= threshold);
 		// if(!vr_drp_release && window > 0 && vr_drp_hand >= 0 && vr_drp_gap < VR_DRP_NEAR &&
 		t0 = (!G->vr_drp_release) && (window > 0.0f);
 		t0 = t0 && (G->vr_drp_hand >= 0.0f);
@@ -1830,8 +1815,7 @@ float VR_DRP_Blow (int pl, int g_, float damage)
 				G->vr_drp_held_n = G->vr_drp_held_n + 1.0f;
 			}
 			// g.vr_drp_pend = max(g.vr_drp_pend, damage);
-			F(OFS_RETURN) = qbi::max_(E(g_)->vr_drp_pend, damage);
-			Ent (g_).set (&qfields::vr_drp_pend, F(OFS_RETURN));
+			Ent (g_).set (&qfields::vr_drp_pend, qbi::max_(E(g_)->vr_drp_pend, damage));
 			// g.vr_drp_pend_until = time + window;
 			Ent (g_).set (&qfields::vr_drp_pend_until, G->time + window);
 			// vr_drp_deferred = TRUE;
@@ -2034,8 +2018,7 @@ void VR_DRP_Effects (int pl, int g_, float h)
 		mat = qc::VR_Clash_MatOf(qc::VR_Melee_Thing(g_, G->vr_drp_pvp - 1.0f));
 	}
 	// VR_Clash_Fx(g, VR_Clash_MatOf(VR_Melee_Thing(pl, h)), mat, x, way * -1 + '0 0 0.5', 60, 0.9, 1);
-	F(OFS_RETURN) = qc::VR_Clash_MatOf(qc::VR_Melee_Thing(pl, h));
-	qc::VR_Clash_Fx(g_, F(OFS_RETURN), mat, x, (way * -1.0f) + glm::vec3(0.0f, 0.0f, 0.5f), 60.0f, 0.899999976f, 1.0f);
+	qc::VR_Clash_Fx(g_, qc::VR_Clash_MatOf(qc::VR_Melee_Thing(pl, h)), mat, x, (way * -1.0f) + glm::vec3(0.0f, 0.0f, 0.5f), 60.0f, 0.899999976f, 1.0f);
 	// vr_drp_fx_n = vr_drp_fx_n + 1;
 	G->vr_drp_fx_n = G->vr_drp_fx_n + 1.0f;
 	// vr_drp_fx_at = x;

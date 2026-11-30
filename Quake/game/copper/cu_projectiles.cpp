@@ -260,8 +260,7 @@ void cu_projectile_passthru_think ()
 	const Ent self = game::self ();
 	glm::vec3 v0, v1;
 	// self.flags = cu_not(self.flags, cu_FL_ONGROUND);
-	F(OFS_RETURN) = qc::cu_not(self->flags, G->FL_ONGROUND_);
-	self.set (&qfields::flags, F(OFS_RETURN));
+	self.set (&qfields::flags, qc::cu_not(self->flags, G->FL_ONGROUND_));
 	// self.velocity = self.cu_oldvelocity;
 	self.set (&qfields::velocity, self->cu_oldvelocity);
 	// self.think = self.cu_think1;
@@ -450,8 +449,7 @@ float cu_invis_miss_check (int cu_tgt, glm::vec3 cu_start, glm::vec3 cu_dir)
 		return 0.0f;
 	}
 	// vector cu_p = cu_CrossProduct('0 0 1', normalize(cu_dir));
-	QSETV(OFS_RETURN, qbi::normalize(cu_dir));
-	cu_p = qc::cu_CrossProduct(glm::vec3(0.0f, 0.0f, 1.0f), QV(OFS_RETURN));
+	cu_p = qc::cu_CrossProduct(glm::vec3(0.0f, 0.0f, 1.0f), qbi::normalize(cu_dir));
 	// float cu_d = (cu_start - cu_tgt.origin) * cu_p;
 	cu_d = qdot(cu_start - E(cu_tgt)->origin, cu_p);
 	// return (fabs(cu_d) >= 10);
@@ -721,8 +719,7 @@ void cu_GrenadeForceBounce (glm::vec3 cu_normal)
 	const FnFrame frame (fnum::cu_GrenadeForceBounce);
 	const Ent self = game::self ();
 	// self.velocity = cu_reflect(-self.velocity, cu_normal, 2-cu_GRENADE_BACKOFF);
-	QSETV(OFS_RETURN, qc::cu_reflect(glm::vec3(0.0f, 0.0f, 0.0f) - self->velocity, cu_normal, 0.5f));
-	self.set (&qfields::velocity, QV(OFS_RETURN));
+	self.set (&qfields::velocity, qc::cu_reflect(glm::vec3(0.0f, 0.0f, 0.0f) - self->velocity, cu_normal, 0.5f));
 	// self.pos1 = self.velocity;
 	self.set (&qfields::pos1, self->velocity);
 	// self.cu_think1 = self.think;

@@ -111,11 +111,9 @@ void MG3_WT_Report ()
 	// entity p = VR_Player();
 	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// dprint(sprintf("mg3wtest: report map %s campaign %g superaxe data %g model %s\n", mapname, cvar_hget(cvarh_vr_campaign),
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_campaign);
 	// VR_Pack_WeaponAvailable(WID_SUPERAXE), WeaponIdToModel(WID_SUPERAXE, 0)));
-	t0 = F(OFS_RETURN);
-	F(OFS_RETURN) = qc::VR_Pack_WeaponAvailable(18.0f);
-	t1 = F(OFS_RETURN);
+	t0 = qbi::cvar_hget(G->cvarh_vr_campaign);
+	t1 = qc::VR_Pack_WeaponAvailable(18.0f);
 	I(OFS_RETURN) = qc::WeaponIdToModel(18.0f, 0.0f);
 	bi::dprint (bi::sprintf (QSTRS(61840, "mg3wtest: report map %s campaign %g superaxe data %g model %..."), G->mapname, t0, t1, F(OFS_RETURN)));
 	// if(!p) return;
@@ -609,8 +607,7 @@ void MG3_WT_Holster ()
 	// p.holsterweapon0 = WID_SUPERAXE;
 	Ent (p).set (&qfields::holsterweapon0, 18.0f);
 	// p.holsterweaponmodel0 = WeaponIdToModel(WID_SUPERAXE, 0);
-	I(OFS_RETURN) = qc::WeaponIdToModel(18.0f, 0.0f);
-	Ent (p).set (&qfields::holsterweaponmodel0, game::Str (I(OFS_RETURN)));
+	Ent (p).set (&qfields::holsterweaponmodel0, game::Str (qc::WeaponIdToModel(18.0f, 0.0f)));
 	// p.ammo_cells = 40;
 	Ent (p).set (&qfields::ammo_cells, 40.0f);
 	// dprint("mg3wtest: a Super Axe in the main hand and holster 0, 40 cells\n");
@@ -1092,8 +1089,7 @@ void MG3_WT_LaserPickup ()
 	// dprint(sprintf("mg3wtest: laser pickup %s (Hipnotic %g), its model %s; v_laserg %g lasrspik %g\n", vtos(best.origin),
 	// VR_Pack_Hipnotic(), best.model, fileexists("progs/v_laserg.mdl"), fileexists("progs/lasrspik.mdl")));
 	t0 = QI(bi::vtos (E(best)->origin).bits ());
-	F(OFS_RETURN) = qc::VR_Pack_Hipnotic();
-	t1 = F(OFS_RETURN);
+	t1 = qc::VR_Pack_Hipnotic();
 	t2 = bi::fileexists (QSTRS(54123, "progs/v_laserg.mdl"));
 	bi::fileexists (QSTRS(56963, "progs/lasrspik.mdl"));
 	bi::dprint (bi::sprintf (QSTRS(61903, "mg3wtest: laser pickup %s (Hipnotic %g), its model %s; v_las..."), t0, t1, E(best)->model.bits (), t2, F(OFS_RETURN)));
@@ -1156,8 +1152,7 @@ void MG3_WT_BloodyReport ()
 	// entity p = VR_Player();
 	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// MG3_BloodyBits(), parm56, serverflags, MG3_BloodyShotgunRefire(0.5), p.ammo_shells, p.weapon, p.weapon2));
-	F(OFS_RETURN) = qc::MG3_BloodyBits();
-	t0 = F(OFS_RETURN);
+	t0 = qc::MG3_BloodyBits();
 	F(OFS_RETURN) = qc::MG3_BloodyShotgunRefire(0.5f);
 	bi::dprint (bi::sprintf (QSTRS(61907, "mg3wtest: bloody bits %g (parm56 %g) serverflags %g; shotgun..."), t0, G->parm56, G->serverflags, F(OFS_RETURN), E(p)->ammo_shells, E(p)->weapon, E(p)->weapon2));
 	// };
@@ -1393,8 +1388,7 @@ void MG3_WT_LaserBlood ()
 		frame.loop ();
 		if (!(i < 12.0f)) break;
 		// MG3_WT_TestBolt(from, normalize(v_forward + v_right * (i - 5.5) * 0.05));
-		QSETV(OFS_RETURN, qbi::normalize(G->v_forward + ((G->v_right * (i - 5.5f)) * 0.0500000007f)));
-		qc::MG3_WT_TestBolt(from, QV(OFS_RETURN));
+		qc::MG3_WT_TestBolt(from, qbi::normalize(G->v_forward + ((G->v_right * (i - 5.5f)) * 0.0500000007f)));
 		// }
 		i = i + 1.0f;
 	}

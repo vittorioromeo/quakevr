@@ -134,8 +134,7 @@ void ad_judge_sword_sound ()
 	const FnFrame frame (fnum::ad_judge_sword_sound);
 	const Ent self = game::self ();
 	// self.lip = random();
-	F(OFS_RETURN) = qbi::random();
-	self.set (&qfields::lip, F(OFS_RETURN));
+	self.set (&qfields::lip, qbi::random());
 	// if (self.lip < 0.25) sound (self, ad_CHAN_WEAPON, "weapons/sword1a.wav", 1, ad_ATTN_NORM);
 	if (self->lip < 0.25f)
 	{
@@ -1670,8 +1669,7 @@ void ad_judge_flamewall ()
 	else if (self->ad_walkframe == 6.0f)
 	{
 		// self.ad_attack_count = ad_SpriteCount_Flame(self.ad_proj_attqty);
-		F(OFS_RETURN) = qc::ad_SpriteCount_Flame(self->ad_proj_attqty);
-		self.set (&qfields::ad_attack_count, F(OFS_RETURN));
+		self.set (&qfields::ad_attack_count, qc::ad_SpriteCount_Flame(self->ad_proj_attqty));
 		// ad_judge_fireflamewall(ad_TRUE);
 		qc::ad_judge_fireflamewall(G->TRUE_);
 		// else if (self.ad_walkframe >= 12) {
@@ -1739,8 +1737,7 @@ void ad_judge_flamewall ()
 					if (self->ad_attack_rage <= (3.0f - G->ad_skill))
 					{
 						// self.ad_attack_count = ad_SpriteCount_Flame(self.ad_proj_attqty);
-						F(OFS_RETURN) = qc::ad_SpriteCount_Flame(self->ad_proj_attqty);
-						self.set (&qfields::ad_attack_count, F(OFS_RETURN));
+						self.set (&qfields::ad_attack_count, qc::ad_SpriteCount_Flame(self->ad_proj_attqty));
 						// if (ad_HazardProjectile_CheckLimit(self, self.ad_attack_count)) {
 						t0 = qc::ad_HazardProjectile_CheckLimit(G->self.ofs (), self->ad_attack_count) != 0.0f;
 						if (QI(t0))
@@ -3012,8 +3009,7 @@ void ad_Spawn_judgeMin ()
 		v0 = E(self->ad_bossminchain)->origin;
 		self.set (&qfields::pos1, v0);
 		// self.aflag = ad_find_minionspace(self.pos1);
-		F(OFS_RETURN) = qc::ad_find_minionspace(self->pos1);
-		self.set (&qfields::aflag, F(OFS_RETURN));
+		self.set (&qfields::aflag, qc::ad_find_minionspace(self->pos1));
 		// if (self.aflag == ad_TRUE)
 		if (self->aflag == G->TRUE_)
 		{
@@ -3062,11 +3058,9 @@ void ad_Setup_judgeMin ()
 		v0 = E(self->ad_bossminchain)->origin - ad_org;
 		self.set (&qfields::pos1, v0);
 		// self.pos2 = ad_vecrand(0,50,ad_TRUE);
-		QSETV(OFS_RETURN, qc::ad_vecrand(0.0f, 50.0f, G->TRUE_));
-		self.set (&qfields::pos2, QV(OFS_RETURN));
+		self.set (&qfields::pos2, qc::ad_vecrand(0.0f, 50.0f, G->TRUE_));
 		// self.ad_pos3 = normalize(self.pos1 + self.pos2);
-		QSETV(OFS_RETURN, qbi::normalize(self->pos1 + self->pos2));
-		self.set (&qfields::ad_pos3, QV(OFS_RETURN));
+		self.set (&qfields::ad_pos3, qbi::normalize(self->pos1 + self->pos2));
 		// traceline(ad_org, ad_org + self.ad_pos3 * 600, ad_FALSE, self);
 		bi::traceline (ad_org, ad_org + (self->ad_pos3 * 600.0f), G->cVR_OffHand, G->self);
 		// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);

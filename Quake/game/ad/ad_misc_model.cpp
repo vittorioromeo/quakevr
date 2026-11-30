@@ -151,17 +151,14 @@ void ad_misc_model_findtarget ()
 			v0 = E(self->goalentity)->origin - self->origin;
 			self.set (&qfields::dest1, v0);
 			// self.finalangle = ad_vectormod(vectoangles(self.dest1));
-			QSETV(OFS_RETURN, qc::ad_vectormod(bi::vectoangles (self->dest1)));
-			self.set (&qfields::finalangle, QV(OFS_RETURN));
+			self.set (&qfields::finalangle, qc::ad_vectormod(bi::vectoangles (self->dest1)));
 			// self.t_length = vlen(self.dest1);
-			F(OFS_RETURN) = qbi::vlen(self->dest1);
-			self.set (&qfields::t_length, F(OFS_RETURN));
+			self.set (&qfields::t_length, qbi::vlen(self->dest1));
 			// self.t_width = self.ad_movespeed * self.speed;
 			t0 = QI(self->ad_movespeed * self->speed);
 			self.set (&qfields::t_width, QF(t0));
 			// self.dest2 = (normalize(self.dest1) * self.t_length);
-			QSETV(OFS_RETURN, qbi::normalize(self->dest1));
-			v0 = QV(OFS_RETURN) * self->t_length;
+			v0 = qbi::normalize(self->dest1) * self->t_length;
 			self.set (&qfields::dest2, v0);
 			// self.ad_dest3 = self.dest2 / (self.t_length / self.t_width);
 			v0 = self->dest2 * (1.0f / (self->t_length / self->t_width));
@@ -1310,8 +1307,7 @@ void ad_misc_model ()
 		}
 		else
 		{
-			F(OFS_RETURN) = qbi::rint(E(G->self)->ad_frameloop);
-			game::self ().set (&qfields::ad_frameloop, F(OFS_RETURN));
+			game::self ().set (&qfields::ad_frameloop, qbi::rint(E(G->self)->ad_frameloop));
 			// if (self.ad_skinloop < -2) self.ad_skinloop = ad_MMLOOP_CONSTANT;
 		}
 		if (E(G->self)->ad_skinloop < -2.0f)
@@ -1321,8 +1317,7 @@ void ad_misc_model ()
 		}
 		else
 		{
-			F(OFS_RETURN) = qbi::rint(E(G->self)->ad_skinloop);
-			game::self ().set (&qfields::ad_skinloop, F(OFS_RETURN));
+			game::self ().set (&qfields::ad_skinloop, qbi::rint(E(G->self)->ad_skinloop));
 			// if (self.ad_rotateloop < -2) self.ad_rotateloop = ad_MMLOOP_CONSTANT;
 		}
 		if (E(G->self)->ad_rotateloop < -2.0f)
@@ -1332,8 +1327,7 @@ void ad_misc_model ()
 		}
 		else
 		{
-			F(OFS_RETURN) = qbi::rint(E(G->self)->ad_rotateloop);
-			game::self ().set (&qfields::ad_rotateloop, F(OFS_RETURN));
+			game::self ().set (&qfields::ad_rotateloop, qbi::rint(E(G->self)->ad_rotateloop));
 			// self.frame = self.ad_framestart;
 		}
 		game::self ().set (&qfields::frame, E(G->self)->ad_framestart);

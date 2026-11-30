@@ -261,8 +261,7 @@ void VR_AGBL_Strike (int g_, float c)
 	if ((c == 8.0f) || (c == 9.0f))
 	{
 		// vector bodyAt = VR_AGPT2_At(g, VR_AGPar_Chest(g));
-		QSETV(OFS_RETURN, qc::VR_AGPar_Chest(g_));
-		bodyAt = qc::VR_AGPT2_At(g_, QV(OFS_RETURN));
+		bodyAt = qc::VR_AGPT2_At(g_, qc::VR_AGPar_Chest(g_));
 		// if(c == 9)
 		if (c == 9.0f)
 		{

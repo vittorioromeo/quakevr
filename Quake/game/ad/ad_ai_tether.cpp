@@ -62,13 +62,11 @@ void ad_display_tethersystem (int ad_targ)
 		ad_org = E(ad_targ)->origin;
 		// self.ad_tetherdist = vlen(ad_targ.origin - ad_org);
 	}
-	F(OFS_RETURN) = qbi::vlen(E(ad_targ)->origin - ad_org);
-	self.set (&qfields::ad_tetherdist, F(OFS_RETURN));
+	self.set (&qfields::ad_tetherdist, qbi::vlen(E(ad_targ)->origin - ad_org));
 	// if (ad_targ.enemy) ad_targ.ad_tetherenemy = vlen(ad_targ.enemy.origin - ad_org);
 	if (E(ad_targ)->enemy)
 	{
-		F(OFS_RETURN) = qbi::vlen(E(E(ad_targ)->enemy)->origin - ad_org);
-		Ent (ad_targ).set (&qfields::ad_tetherenemy, F(OFS_RETURN));
+		Ent (ad_targ).set (&qfields::ad_tetherenemy, qbi::vlen(E(E(ad_targ)->enemy)->origin - ad_org));
 		// else ad_targ.ad_tetherenemy = 0;
 	}
 	else

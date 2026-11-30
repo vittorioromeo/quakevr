@@ -143,8 +143,7 @@ float MG3_ApplyUpgrade (float kind, int client)
 	if (kind == G->cVR_OffHand)
 	{
 		// client.max_health = VR_MaxHealth(client);
-		F(OFS_RETURN) = qc::VR_MaxHealth(client);
-		Ent (client).set (&qfields::max_health, F(OFS_RETURN));
+		Ent (client).set (&qfields::max_health, qc::VR_MaxHealth(client));
 		// entity oo = other; other = client; T_Heal(client, client.max_health, FALSE); other = oo;
 		oo = G->other.ofs ();
 		G->other = Ent (client);
@@ -324,8 +323,7 @@ void MG3_UpgradeSpawn (float kind, int mdl, int owned, int snd, int name)
 	// if(!self.upgrade_flag) self.upgrade_flag = MG3_UpgradeFlag();
 	if (!QI(self->upgrade_flag))
 	{
-		F(OFS_RETURN) = qc::MG3_UpgradeFlag();
-		self.set (&qfields::upgrade_flag, F(OFS_RETURN));
+		self.set (&qfields::upgrade_flag, qc::MG3_UpgradeFlag());
 		// else dprint(sprintf("%s using overridden upgrade flag %g at %v\n", self.classname, self.upgrade_flag, self.origin));
 	}
 	else

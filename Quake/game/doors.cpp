@@ -739,8 +739,7 @@ void LinkDoors ()
 			}
 			// self.owner.trigger_field = spawn_field(cmins, cmaxs);
 			t0 = E(G->self)->owner.ofs ();
-			I(OFS_RETURN) = qc::spawn_field(cmins, cmaxs);
-			Ent (t0).set (&qfields::trigger_field, Ent (I(OFS_RETURN)));
+			Ent (t0).set (&qfields::trigger_field, game::Ent (qc::spawn_field(cmins, cmaxs)));
 			// return;
 			return;
 		}
@@ -1122,23 +1121,20 @@ void fd_secret_use ()
 		if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 		{
 			// self. t_width = fabs(v_up * self.size);
-			F(OFS_RETURN) = qbi::fabs(qdot(G->v_up, self->size));
-			self.set (&qfields::t_width, F(OFS_RETURN));
+			self.set (&qfields::t_width, qbi::fabs(qdot(G->v_up, self->size)));
 			// else
 			// self. t_width = fabs(v_right * self.size);
 		}
 		else
 		{
-			F(OFS_RETURN) = qbi::fabs(qdot(G->v_right, self->size));
-			self.set (&qfields::t_width, F(OFS_RETURN));
+			self.set (&qfields::t_width, qbi::fabs(qdot(G->v_right, self->size)));
 			// if(!self.t_length)
 		}
 	}
 	if (!QI(self->t_length))
 	{
 		// self. t_length = fabs(v_forward * self.size);
-		F(OFS_RETURN) = qbi::fabs(qdot(G->v_forward, self->size));
-		self.set (&qfields::t_length, F(OFS_RETURN));
+		self.set (&qfields::t_length, qbi::fabs(qdot(G->v_forward, self->size)));
 	}
 	// if(!(self.dest1_x|self.dest1_y|self.dest1_z)) // HONEY
 	t1 = QI((float)((int)self->dest1.x | (int)self->dest1.y));

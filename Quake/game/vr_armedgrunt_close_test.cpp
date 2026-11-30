@@ -387,8 +387,7 @@ void VR_AGCT_Grab ()
 			if (t0 && QF(t5))
 			{
 				// VR_AG_SwingSpeed(p, cVR_MainHand), VR_AG_HandStrikes(p, cVR_MainHand), g.vr_agpar_w, p.vrbits0));
-				F(OFS_RETURN) = qc::VR_AG_SwingSpeed(p, G->TRUE_);
-				t0 = F(OFS_RETURN);
+				t0 = qc::VR_AG_SwingSpeed(p, G->TRUE_);
 				F(OFS_RETURN) = qc::VR_AG_HandStrikes(p, G->TRUE_);
 				qc::VR_AGT_Print(QI(bi::sprintf (QSTRS(73406, "grab anywhere: the hand at %.1f m/s (tracked), a strike %g, ..."), t0, F(OFS_RETURN), E(g_)->vr_agpar_w, E(p)->vrbits0).bits ()));
 			}

@@ -236,8 +236,7 @@ void VR_AGSH_Hold (int g_, float yaw)
 	// g.vr_ag_act_tick = time;
 	Ent (g_).set (&qfields::vr_ag_act_tick, G->time);
 	// g.frame = VR_AM_StandFrame(g, 0);
-	F(OFS_RETURN) = qc::VR_AM_StandFrame(g_, 0.0f);
-	Ent (g_).set (&qfields::frame, F(OFS_RETURN));
+	Ent (g_).set (&qfields::frame, qc::VR_AM_StandFrame(g_, 0.0f));
 	// g.angles_y = vectoyaw(pl.origin - g.origin) + yaw + 0.01;
 	t0 = bi::vectoyaw (E(pl)->origin - E(g_)->origin) + yaw;
 	QSETF(g_, fld::angles_y, 767478, t0 + 0.00999999978f);
@@ -416,8 +415,7 @@ void VR_AGSH_Frame ()
 		{
 			// setorigin(pl, pl.origin + normalize(to) * min(3, vlen(to) - 36));
 			v0 = E(pl)->origin;
-			QSETV(OFS_RETURN, qbi::normalize(to));
-			v1 = QV(OFS_RETURN);
+			v1 = qbi::normalize(to);
 			t0 = qbi::vlen(to) - 36.0f;
 			v1 = v1 * qbi::min_(3.0f, t0);
 			bi::setorigin (Ent (pl), v0 + v1);
@@ -425,8 +423,7 @@ void VR_AGSH_Frame ()
 			QCPP_LEAVE(); return;
 		}
 		// VR_AGT_Print(sprintf("shove %s: you stand %.0f units from it at %.2f s", VR_AGSH_Name(c), vlen(to), time - vr_agsh_at));
-		I(OFS_RETURN) = qc::VR_AGSH_Name(c);
-		t0 = F(OFS_RETURN);
+		t0 = QF (qc::VR_AGSH_Name(c));
 		F(OFS_RETURN) = qbi::vlen(to);
 		qc::VR_AGT_Print(QI(bi::sprintf (QSTRS(75212, "shove %s: you stand %.0f units from it at %.2f s"), t0, F(OFS_RETURN), G->time - G->vr_agsh_at).bits ()));
 		// vr_agsh_step = 2;
@@ -449,8 +446,7 @@ void VR_AGSH_Frame ()
 		{
 			// setorigin(pl, pl.origin + normalize(to) * min(3, vlen(to) - 36)); // (it backs off to its fighting distance: you follow)
 			v0 = E(pl)->origin;
-			QSETV(OFS_RETURN, qbi::normalize(to));
-			v1 = QV(OFS_RETURN);
+			v1 = qbi::normalize(to);
 			t0 = qbi::vlen(to) - 36.0f;
 			v1 = v1 * qbi::min_(3.0f, t0);
 			bi::setorigin (Ent (pl), v0 + v1);
@@ -637,9 +633,8 @@ void VR_AGSH_Frame ()
 			// cvar_set("vr_eyeshot", "1");
 			bi::cvar_set (QSTRS(72741, "vr_eyeshot"), QSTRS(54853, "1"));
 			// dprint(sprintf("agtest: shove %s: eyeshot, held at its push key, %s\n", VR_AGSH_Name(c),
-			I(OFS_RETURN) = qc::VR_AGSH_Name(c);
 			// vr_agsh_step == 5 ? "side" : "front"));
-			t1 = F(OFS_RETURN);
+			t1 = QF (qc::VR_AGSH_Name(c));
 			if (G->vr_agsh_step == 5.0f)
 			{
 				ternary_77514 = QSTR(72482, "side");

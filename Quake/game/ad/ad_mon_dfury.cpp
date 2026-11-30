@@ -2235,8 +2235,7 @@ void ad_dfury_melee ()
 	{
 		frame.loop ();
 		if (!(self->lip == self->ad_meleeattack)) break;
-		F(OFS_RETURN) = qbi::rint(qbi::random() * 2.0f);
-		self.set (&qfields::lip, F(OFS_RETURN));
+		self.set (&qfields::lip, qbi::rint(qbi::random() * 2.0f));
 	}
 	// self.ad_meleeattack = self.lip;
 	self.set (&qfields::ad_meleeattack, self->lip);
@@ -2802,8 +2801,7 @@ void ad_dfury_magic ()
 	// ad_SUB_AttackFinished (2 + random());
 	qc::ad_SUB_AttackFinished(2.0f + qbi::random());
 	// self.ad_enemydist = ad_range_distance(self.enemy, ad_FALSE);
-	F(OFS_RETURN) = qc::ad_range_distance(QI(self->enemy.bits ()), G->cVR_OffHand);
-	self.set (&qfields::ad_enemydist, F(OFS_RETURN));
+	self.set (&qfields::ad_enemydist, qc::ad_range_distance(QI(self->enemy.bits ()), G->cVR_OffHand));
 	// if (self.ad_enemydist < ad_MONAI_JUMPFURYNEAR) ad_dfury_magica1();
 	if (self->ad_enemydist < G->MIN_CHARMER_DISTANCE_)
 	{
@@ -3344,8 +3342,7 @@ void ad_dfury_sword_sound ()
 	const FnFrame frame (fnum::ad_dfury_sword_sound);
 	const Ent self = game::self ();
 	// self.ad_weaponstate = random();
-	F(OFS_RETURN) = qbi::random();
-	self.set (&qfields::ad_weaponstate, F(OFS_RETURN));
+	self.set (&qfields::ad_weaponstate, qbi::random());
 	// if (self.ad_weaponstate < 0.25) sound (self, ad_CHAN_WEAPON, "weapons/sword1a.wav", 1, ad_ATTN_NORM);
 	if (self->ad_weaponstate < 0.25f)
 	{
@@ -3409,8 +3406,7 @@ void ad_dfury_grunt_sound (float ad_soundtype)
 		return;
 	}
 	// self.ad_weaponstate = random();
-	F(OFS_RETURN) = qbi::random();
-	self.set (&qfields::ad_weaponstate, F(OFS_RETURN));
+	self.set (&qfields::ad_weaponstate, qbi::random());
 	// self.ad_weaponswitch = 0.6 + random()*0.4;
 	t0 = qbi::random() * 0.400000006f;
 	self.set (&qfields::ad_weaponswitch, 0.600000024f + t0);
@@ -3624,8 +3620,7 @@ void ad_monster_dfury ()
 	// self.ad_th_slide = ad_dfury_slice1;
 	self.set (&qfields::ad_th_slide, G->ad_dfury_slice1);
 	// self.ad_meleeattack = rint(random()*5);
-	F(OFS_RETURN) = qbi::rint(qbi::random() * 5.0f);
-	self.set (&qfields::ad_meleeattack, F(OFS_RETURN));
+	self.set (&qfields::ad_meleeattack, qbi::rint(qbi::random() * 5.0f));
 	// self.ad_weaponswitch = time + 5;
 	self.set (&qfields::ad_weaponswitch, G->time + 5.0f);
 	// self.ad_classtype = ad_CT_MONDFURY;

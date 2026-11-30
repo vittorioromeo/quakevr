@@ -398,8 +398,7 @@ glm::vec3 VR_Burn_FlameAt (int v, int fl)
 		// fl.burn_bone = 0; // (no longer one: from its origin again, where it is)
 		Ent (fl).set (&qfields::burn_bone, 0.0f);
 		// fl.burn_off = VR_Burn_ToLocal(v, fl.origin);
-		QSETV(OFS_RETURN, qc::VR_Burn_ToLocal(v, E(fl)->origin));
-		Ent (fl).set (&qfields::burn_off, QV(OFS_RETURN));
+		Ent (fl).set (&qfields::burn_off, qc::VR_Burn_ToLocal(v, E(fl)->origin));
 	}
 	// return VR_Burn_ToWorld(v, fl.burn_off);
 	return qc::VR_Burn_ToWorld(v, E(fl)->burn_off);
@@ -450,8 +449,7 @@ void VR_Burn_Anchor (int v, int fl, glm::vec3 p)
 	// fl.burn_bone = 0;
 	Ent (fl).set (&qfields::burn_bone, 0.0f);
 	// fl.burn_off = VR_Burn_ToLocal(v, p);
-	QSETV(OFS_RETURN, qc::VR_Burn_ToLocal(v, p));
-	Ent (fl).set (&qfields::burn_off, QV(OFS_RETURN));
+	Ent (fl).set (&qfields::burn_off, qc::VR_Burn_ToLocal(v, p));
 	// };
 }
 
@@ -1025,8 +1023,7 @@ void VR_Burn_AddFlame (int xFire, glm::vec3 at, float xMain)
 		// fl.burn_bone = 0;
 		Ent (fl).set (&qfields::burn_bone, 0.0f);
 		// fl.burn_off = VR_Burn_ToHand(v, fl.burn_part, p);
-		QSETV(OFS_RETURN, qc::VR_Burn_ToHand(v, E(fl)->burn_part, p));
-		Ent (fl).set (&qfields::burn_off, QV(OFS_RETURN));
+		Ent (fl).set (&qfields::burn_off, qc::VR_Burn_ToHand(v, E(fl)->burn_part, p));
 		// else
 		// VR_Burn_Anchor(v, fl, p);
 	}
@@ -1428,8 +1425,7 @@ void VR_Burn_Crackle (int xFire)
 	}
 	else
 	{
-		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_burn_sound);
-		ternary = qbi::min_(1.0f, qbi::max_(0.0f, F(OFS_RETURN)));
+		ternary = qbi::min_(1.0f, qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_burn_sound)));
 	}
 	want = ternary;
 	// float left = xFire.burn_end + VR_BURN_FADE - time;
@@ -1566,8 +1562,7 @@ void VR_Burn_Blast (int e, int xInflictor, int xAttacker, float xDamage)
 	t1 = QI(t0 != 0.0f);
 	if (t1)
 	{
-		F(OFS_RETURN) = qbi::random();
-		t1 = QI(F(OFS_RETURN));
+		t1 = QI(qbi::random());
 		t1 = QI(QF(t1) >= qbi::cvar_hget(G->cvarh_vr_burn_blast_flesh));
 	}
 	if (t0 && QF(t1))
@@ -1584,8 +1579,7 @@ void VR_Burn_Blast (int e, int xInflictor, int xAttacker, float xDamage)
 		return;
 	}
 	// dprint(sprintf("burning: %s set on fire by a blast %.0f units off\n", e.classname, vlen(mid - xInflictor.origin)));
-	F(OFS_RETURN) = qbi::vlen(mid - E(xInflictor)->origin);
-	bi::dprint (bi::sprintf (QSTRS(58513, "burning: %s set on fire by a blast %.0f units off\n"), E(e)->classname.bits (), F(OFS_RETURN)));
+	bi::dprint (bi::sprintf (QSTRS(58513, "burning: %s set on fire by a blast %.0f units off\n"), E(e)->classname.bits (), qbi::vlen(mid - E(xInflictor)->origin)));
 	// vr_burn_blasted = vr_burn_blasted + 1;
 	G->vr_burn_blasted = G->vr_burn_blasted + 1.0f;
 	// vr_burn_blast_last = e;
@@ -1609,8 +1603,7 @@ float VR_Burn_CatchRoll (int e)
 		return G->TRUE_;
 	}
 	// return random() < cvar_hget(cvarh_vr_burn_flesh_catch);
-	F(OFS_RETURN) = qbi::random();
-	t0 = F(OFS_RETURN);
+	t0 = qbi::random();
 	t0 = t0 < qbi::cvar_hget(G->cvarh_vr_burn_flesh_catch);
 	return t0;
 }
@@ -2230,8 +2223,7 @@ void VR_Burn_Ignite (int xVictim, int xAttacker, glm::vec3 xAt, glm::vec3 xDir, 
 	if ((xHow == G->cVR_OffHand) && t1)
 	{
 		// woundevent(xVictim, xAt, normalize(xDir), QVR_WOUND_BURN, 14, wood); // scorched where the head struck (wood: no wound)
-		QSETV(OFS_RETURN, qbi::normalize(xDir));
-		bi::woundevent (Ent (xVictim), xAt, QV(OFS_RETURN), G->AID_LAVA_NAILS_, 14.0f, wood);
+		bi::woundevent (Ent (xVictim), xAt, qbi::normalize(xDir), G->AID_LAVA_NAILS_, 14.0f, wood);
 	}
 	// entity f = xVictim.burn_fire;
 	f = E(xVictim)->burn_fire.ofs ();
@@ -2335,8 +2327,7 @@ void VR_Burn_Ignite (int xVictim, int xAttacker, glm::vec3 xAt, glm::vec3 xDir, 
 	if ((!wood) || fresh)
 	{
 		// f.burn_end = max(f.burn_end, time + len); // (never longer than one lighting's time from the last; wood's: its first)
-		F(OFS_RETURN) = qbi::max_(E(f)->burn_end, G->time + len);
-		Ent (f).set (&qfields::burn_end, F(OFS_RETURN));
+		Ent (f).set (&qfields::burn_end, qbi::max_(E(f)->burn_end, G->time + len));
 	}
 	// string how = "a missile";
 	how = QSTR(58524, "a missile");
@@ -2878,8 +2869,7 @@ void VR_Burn_OnYou (int t, float dt)
 			bi::dprint (bi::sprintf (QSTRS(58532, "burning: the torch held upside down on its hand: warning %.2..."), kd));
 			// haptic(hand, 0, 0.1, 90 + 160 * kd, min(1, (0.2 + 0.6 * kd) * buzz));
 			t2 = 90.0f + (160.0f * kd);
-			F(OFS_RETURN) = qbi::min_(1.0f, (0.200000003f + (0.600000024f * kd)) * buzz);
-			bi::haptic (hand, 0.0f, 0.100000001f, t2, F(OFS_RETURN));
+			bi::haptic (hand, 0.0f, 0.100000001f, t2, qbi::min_(1.0f, (0.200000003f + (0.600000024f * kd)) * buzz));
 		}
 		// self = oldSelf;
 	}
@@ -3354,8 +3344,7 @@ void VR_Burn_NailToLava (int n, glm::vec3 xFlame, int xTorch)
 		{
 			ternary = QSTR(55325, "vr/nail_sizzle2.wav");
 		}
-		F(OFS_RETURN) = qbi::min_(1.0f, vol);
-		qc::sound(xTorch, G->cVR_OffHand, ternary, F(OFS_RETURN), G->VR_ATT_DAGGER_);
+		qc::sound(xTorch, G->cVR_OffHand, ternary, qbi::min_(1.0f, vol), G->VR_ATT_DAGGER_);
 	}
 	// n.classname = "lava_spike";
 	Ent (n).set (&qfields::classname, game::Str (QSTR(55219, "lava_spike")));
@@ -3808,8 +3797,7 @@ void VR_Burn_Doused (glm::vec3 at, float n, int xFrom)
 		{
 			ternary = QSTR(55325, "vr/nail_sizzle2.wav");
 		}
-		F(OFS_RETURN) = qbi::min_(1.0f, vol * 0.699999988f);
-		qc::sound(xFrom, G->cVR_OffHand, ternary, F(OFS_RETURN), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::sound(xFrom, G->cVR_OffHand, ternary, qbi::min_(1.0f, vol * 0.699999988f), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	}
 	// };
 }

@@ -641,8 +641,7 @@ float VR_MeleeArc_Off ()
 		return 0.0f;
 	}
 	// float a = anglemod(vectoyaw(d) - self.angles_y);
-	bi::vectoyaw (d);
-	a = bi::anglemod (F(OFS_RETURN) - self->angles.y);
+	a = bi::anglemod (bi::vectoyaw (d) - self->angles.y);
 	// return a > 180 ? 360 - a : a;
 	if (a > 180.0f)
 	{
@@ -912,8 +911,7 @@ float VR_MeleeArc_Launch ()
 	t0 = !qc::VR_MeleeArc_On();
 	if (!QI(t0))
 	{
-		F(OFS_RETURN) = qc::VR_MeleeArc_Off();
-		t1 = F(OFS_RETURN);
+		t1 = qc::VR_MeleeArc_Off();
 		t1 = t1 <= qc::VR_MeleeArc_Angle(G->cVR_OffHand);
 	}
 	return t0 || t1;

@@ -448,8 +448,7 @@ void button_fire ()
 			}
 			hp = ternary_77504;
 			// h, hp, vlen(hp - realorigin(self)), realorigin(self), vlen(hp - self.enemy.origin), self.enemy.origin,
-			F(OFS_RETURN) = qbi::vlen(hp - qc::realorigin(G->self.ofs ()));
-			t0 = F(OFS_RETURN);
+			t0 = qbi::vlen(hp - qc::realorigin(G->self.ofs ()));
 			QSETV(OFS_RETURN, qc::realorigin(G->self.ofs ()));
 			QSETV(OFS_PARM0, hp - E(self->enemy)->origin);
 			v0 = QV(OFS_RETURN);
@@ -1123,8 +1122,7 @@ float VR_Button_PressedBy (int xThing)
 		t1 = !qc::VR_Button_Thrown(xThing);
 		if (!QI(t1))
 		{
-			F(OFS_RETURN) = qc::VR_Thrown_Mass(xThing);
-			t2 = F(OFS_RETURN);
+			t2 = qc::VR_Thrown_Mass(xThing);
 			t2 = t2 < qbi::cvar_hget(G->cvarh_vr_monsters_press_buttons_mass);
 		}
 		t1 = t1 || t2;
@@ -1498,8 +1496,7 @@ void func_button ()
 		// worldtext_hsettext(wth, self.worldtext);
 		bi::worldtext_hsettext (wth, self->worldtext);
 		// worldtext_hsetpos(wth, realorigin(self) + '0 0 1' * up - dir * 6.0);
-		QSETV(OFS_RETURN, qc::realorigin(G->self.ofs ()));
-		bi::worldtext_hsetpos (wth, (QV(OFS_RETURN) + (glm::vec3(0.0f, 0.0f, 1.0f) * up)) - (dir * 6.0f));
+		bi::worldtext_hsetpos (wth, (qc::realorigin(G->self.ofs ()) + (glm::vec3(0.0f, 0.0f, 1.0f) * up)) - (dir * 6.0f));
 		// worldtext_hsetangles(wth, ang);
 		bi::worldtext_hsetangles (wth, ang);
 		// worldtext_hsethalign(wth, self.worldtext_halign);
@@ -1732,15 +1729,13 @@ void func_worldtext_banner ()
 	// self.state = 0; // Current page
 	self.set (&qfields::state, 0.0f);
 	// self.lip = VR_WorldTextUtil_InitializePages(self); // Number of pages
-	F(OFS_RETURN) = qc::VR_WorldTextUtil_InitializePages(G->self.ofs ());
-	self.set (&qfields::lip, F(OFS_RETURN));
+	self.set (&qfields::lip, qc::VR_WorldTextUtil_InitializePages(G->self.ofs ()));
 	// float wth = worldtext_hmake();
 	wth = bi::worldtext_hmake ();
 	// self.weapon = wth;
 	self.set (&qfields::weapon, wth);
 	// worldtext_hsetpos(wth, realorigin(self));
-	QSETV(OFS_RETURN, qc::realorigin(G->self.ofs ()));
-	bi::worldtext_hsetpos (wth, QV(OFS_RETURN));
+	bi::worldtext_hsetpos (wth, qc::realorigin(G->self.ofs ()));
 	// worldtext_hsetangles(wth, self.angles + '0 180 0');
 	bi::worldtext_hsetangles (wth, self->angles + glm::vec3(0.0f, 180.0f, 0.0f));
 	// worldtext_hsethalign(wth, self.worldtext_halign);
@@ -1775,12 +1770,10 @@ void func_weapon_dispenser_use ()
 	float t0;
 	glm::vec3 v0, v1;
 	// WeaponInst_New(WeaponIdToBaseClipSize(self.weapon)) /* a new one, loaded ./,
-	I(OFS_RETURN) = qc::WeaponInst_New(qc::WeaponIdToBaseClipSize(self->weapon));
 	// self.origin, randomVec(180),
-	t0 = F(OFS_RETURN);
-	QSETV(OFS_RETURN, qc::randomVec(180.0f));
+	t0 = QF (qc::WeaponInst_New(qc::WeaponIdToBaseClipSize(self->weapon)));
 	// '0 0 0', LegacyThrowSpin('0 0 0', randomVec(20)),
-	v0 = QV(OFS_RETURN);
+	v0 = qc::randomVec(180.0f);
 	QSETV(OFS_RETURN, qc::randomVec(20.0f));
 	QSETV(OFS_RETURN, qc::LegacyThrowSpin(glm::vec3(0.0f, 0.0f, 0.0f), QV(OFS_RETURN)));
 	// WeaponIdToThrowDamage(self.weapon)
@@ -1933,8 +1926,7 @@ int VR_WeaponGrabbable_Make (int xSpawner)
 		Ent (inst).set (&qfields::wi_adup, 0.0f);
 	}
 	// inst.wi_clip = VR_ClipSizeOf(xSpawner.weapon, inst); // (the Widowmaker's: its whole tube, not the super shotgun's 2)
-	F(OFS_RETURN) = qc::VR_ClipSizeOf(E(xSpawner)->weapon, inst);
-	Ent (inst).set (&qfields::wi_clip, F(OFS_RETURN));
+	Ent (inst).set (&qfields::wi_clip, qc::VR_ClipSizeOf(E(xSpawner)->weapon, inst));
 	// WeaponIdToThrowDamage(xSpawner.weapon)
 	F(OFS_RETURN) = qc::WeaponIdToThrowDamage(E(xSpawner)->weapon);
 	// );
@@ -2768,8 +2760,7 @@ void func_enemy_dispenser_use ()
 	// self = spawn();
 	G->self = Ent (bi::spawn ().ofs ());
 	// self.spawnflags = cvar_hget(cvarh_vr_test_spawn_flags); // (0; the tests' variants: 2 a statue knight, a multi-grenade ogre)
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_test_spawn_flags);
-	game::self ().set (&qfields::spawnflags, F(OFS_RETURN));
+	game::self ().set (&qfields::spawnflags, qbi::cvar_hget(G->cvarh_vr_test_spawn_flags));
 	// if((self.spawnflags & 2) && (choice == 5 || choice == 6))
 	t0 = (float)((int)E(G->self)->spawnflags & (int)2.0f);
 	t1 = t0 != 0.0f;

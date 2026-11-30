@@ -164,8 +164,7 @@ float VR_Buzzsaw_Hit (int e, glm::vec3 xAt)
 	// float alive = e.health > 0;
 	alive = E(e)->health > 0.0f;
 	// vector vel = normalize(xAt - self.origin) * VR_BUZZ_FLING;
-	QSETV(OFS_RETURN, qbi::normalize(xAt - E(G->self)->origin));
-	vel = QV(OFS_RETURN) * G->VR_BUZZ_FLING_;
+	vel = qbi::normalize(xAt - E(G->self)->origin) * G->VR_BUZZ_FLING_;
 	// vel_z = vel_z + VR_BUZZ_FLING_UP;
 	vel.z = vel.z + G->MIN_CHARMER_DISTANCE_;
 	// float damage = self.currentammo * VR_BUZZ_RAGDOLL_SCALE;

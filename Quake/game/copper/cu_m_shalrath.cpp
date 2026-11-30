@@ -438,8 +438,7 @@ void cu_shal_attack7 ()
 	if (G->cu_skill == 3.0f)
 	{
 		// self.dest = cu_enemy_vispos();
-		QSETV(OFS_RETURN, qc::cu_enemy_vispos());
-		self.set (&qfields::dest, QV(OFS_RETURN));
+		self.set (&qfields::dest, qc::cu_enemy_vispos());
 	}
 	// }
 }
@@ -464,8 +463,7 @@ void cu_shal_attack8 ()
 	if (t0 && F(OFS_RETURN))
 	{
 		// self.dest = cu_enemy_vispos();
-		QSETV(OFS_RETURN, qc::cu_enemy_vispos());
-		self.set (&qfields::dest, QV(OFS_RETURN));
+		self.set (&qfields::dest, qc::cu_enemy_vispos());
 	}
 	// }
 }

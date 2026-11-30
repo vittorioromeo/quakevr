@@ -644,15 +644,13 @@ void VR_PD_Warn (int pl, float h, glm::vec3 dir)
 	// self = pl; // (the hand's knock and buzz read self)
 	G->self = Ent (pl);
 	// handimpact(h, 4, normalize(dir));
-	QSETV(OFS_RETURN, qbi::normalize(dir));
-	bi::handimpact (h, 4.0f, QV(OFS_RETURN));
+	bi::handimpact (h, 4.0f, qbi::normalize(dir));
 	// haptic(h, 0.0, 0.2, 90, 0.8);
 	bi::haptic (h, 0.0f, 0.200000003f, 90.0f, 0.800000012f);
 	// self = oldSelf;
 	G->self = Ent (oldSelf);
 	// float vol = min(1, max(0, cvar_hget(cvarh_vr_player_disarm_sound)));
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_player_disarm_sound);
-	vol = qbi::min_(1.0f, qbi::max_(0.0f, F(OFS_RETURN)));
+	vol = qbi::min_(1.0f, qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_player_disarm_sound)));
 	// if(vol > 0)
 	if (vol > 0.0f)
 	{
@@ -800,8 +798,7 @@ void VR_PD_Shot (int xFrom, glm::vec3 xA, glm::vec3 xB, glm::vec3 xDir, float xD
 				}
 				amt = t0 * ternary_77539;
 				// string what = sprintf("%s on your %s (hand %g)", VR_AGS_KindName(xKind), vr_pd_part == 1 ? "weapon" : "hand",
-				I(OFS_RETURN) = qc::VR_AGS_KindName(xKind);
-				t1 = F(OFS_RETURN);
+				t1 = QF (qc::VR_AGS_KindName(xKind));
 				if (G->vr_pd_part == 1.0f)
 				{
 					ternary_77541 = QSTR(54574, "weapon");
@@ -1208,8 +1205,7 @@ void VR_PD_Frame (int pl)
 				else if (E(st)->vr_pd_jolts >= need)
 				{
 					// float jc = min(1, max(0, cvar_hget(cvarh_vr_player_disarm_chance)));
-					F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_player_disarm_chance);
-					jc = qbi::min_(1.0f, qbi::max_(0.0f, F(OFS_RETURN)));
+					jc = qbi::min_(1.0f, qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_player_disarm_chance)));
 					// float jr = random();
 					jr = qbi::random();
 					// vr_pd_rolls = vr_pd_rolls + 1;

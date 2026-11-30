@@ -1183,9 +1183,8 @@ void VR_AGLT_Frame ()
 		t0 = E(p)->flags - (float)((int)E(p)->flags & (int)G->VR_HANDGUARD_MAIN_);
 		Ent (p).set (&qfields::flags, t0);
 		// "aglean lines; the turn's verdict: aglean twist):", vr_aglt_phase, cvar_hget(cvarh_vr_agrunt_strafe_lean),
-		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_agrunt_strafe_lean);
 		// cvar_hget(cvarh_vr_agrunt_strafe_turn)), g != world);
-		t0 = F(OFS_RETURN);
+		t0 = qbi::cvar_hget(G->cvarh_vr_agrunt_strafe_lean);
 		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_agrunt_strafe_turn);
 		bi::sprintf (QSTRS(74007, "lean: %g phases moved, vr_agrunt_strafe_lean %g, vr_agrunt_s..."), G->vr_aglt_phase, t0, F(OFS_RETURN));
 		qc::VR_AGT_Check(QI(F(OFS_RETURN)), float(g_ != G->world.ofs ()));

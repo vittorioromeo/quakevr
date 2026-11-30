@@ -148,8 +148,7 @@ void VR_ADMelee_Ensure (float xKind)
 	// entity e = spawn();
 	e = bi::spawn ().ofs ();
 	// setmodel(e, VR_ADMelee_Model(xKind));
-	I(OFS_RETURN) = qc::VR_ADMelee_Model(xKind);
-	bi::setmodel (Ent (e), Str (QI (F(OFS_RETURN))));
+	bi::setmodel (Ent (e), Str (QI (QF (qc::VR_ADMelee_Model(xKind)))));
 	// remove(e);
 	bi::remove (Ent (e));
 	// if(xKind == VR_ADMELEE_FLAIL && cvar_hget(cvarh_vr_ad_mounted))
@@ -245,14 +244,11 @@ void VR_ADMelee_DropOne (float xKind, float xSide)
 	t1 = qc::crandom() * 20.0f;
 	vel = (v0 + (G->v_right * (t0 + t1))) + glm::vec3(0.0f, 0.0f, 120.0f);
 	// entity w = CreateThrownWeapon(self, WID_SWORD, VR_ADMelee_Flags(xKind), WeaponInst_New(0),
-	F(OFS_RETURN) = qc::VR_ADMelee_Flags(xKind);
-	t0 = F(OFS_RETURN);
-	I(OFS_RETURN) = qc::WeaponInst_New(0.0f);
+	t0 = qc::VR_ADMelee_Flags(xKind);
 	// at, self.angles, vel, randomVec(60),
-	t1 = F(OFS_RETURN);
-	QSETV(OFS_RETURN, qc::randomVec(60.0f));
+	t1 = QF (qc::WeaponInst_New(0.0f));
 	// WeaponIdToThrowDamage(WID_SWORD));
-	v0 = QV(OFS_RETURN);
+	v0 = qc::randomVec(60.0f);
 	F(OFS_RETURN) = qc::WeaponIdToThrowDamage(13.0f);
 	F(54559) = G->cVR_OffHand;
 	F(54562) = G->cVR_OffHand;
@@ -405,8 +401,7 @@ void VR_ADMelee_Drop ()
 		self.set (&qfields::ad_gib2mdl, G->ad_string_null);
 	}
 	// dprint(sprintf("admelee: %s drops its %s%s\n", self.classname, VR_ADMelee_Name(kind), kind == VR_ADMELEE_FURY ? " (two)" : ""));
-	I(OFS_RETURN) = qc::VR_ADMelee_Name(kind);
-	t1 = F(OFS_RETURN);
+	t1 = QF (qc::VR_ADMelee_Name(kind));
 	if (kind == G->TRUE_)
 	{
 		ternary_77502 = QSTR(70815, " (two)");
@@ -502,8 +497,7 @@ void VR_Flail_Hit (int p, float xHand, int t, glm::vec3 xAt, glm::vec3 xDir, flo
 	// float most = max(0, cvar_hget(cvarh_vr_flail_max_damage));
 	most = qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_flail_max_damage));
 	// dmg = min(max(dmg, max(0, cvar_hget(cvarh_vr_flail_min_damage))), most);
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_flail_min_damage);
-	dmg = qbi::min_(qbi::max_(dmg, qbi::max_(0.0f, F(OFS_RETURN))), most);
+	dmg = qbi::min_(qbi::max_(dmg, qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_flail_min_damage))), most);
 	// if(dmg <= 0)
 	if (dmg <= 0.0f)
 	{
@@ -537,8 +531,7 @@ void VR_Flail_Hit (int p, float xHand, int t, glm::vec3 xAt, glm::vec3 xDir, flo
 	// b.mh_c_pos = xAt;
 	Ent (b).set (&qfields::mh_c_pos, xAt);
 	// b.mh_c_dir = normalize(xDir);
-	QSETV(OFS_RETURN, qbi::normalize(xDir));
-	Ent (b).set (&qfields::mh_c_dir, QV(OFS_RETURN));
+	Ent (b).set (&qfields::mh_c_dir, qbi::normalize(xDir));
 	// b.mh_c_normal = -b.mh_c_dir;
 	Ent (b).set (&qfields::mh_c_normal, glm::vec3(0.0f, 0.0f, 0.0f) - E(b)->mh_c_dir);
 	// b.mh_strength = 1;
@@ -959,8 +952,7 @@ void VR_FlailHead_Attach (int xGun, int xFrom)
 		v0 = E(xGun)->origin;
 		t0 = qbi::cvar_hget(G->cvarh_vr_flail_chain);
 		t0 = t0 * qc::VRMetersToUnits();
-		F(OFS_RETURN) = qbi::max_(2.0f, t0 * 0.899999976f);
-		at = (v0 + (G->v_right * qbi::min_(24.0f, F(OFS_RETURN)))) + glm::vec3(0.0f, 0.0f, 4.0f);
+		at = (v0 + (G->v_right * qbi::min_(24.0f, qbi::max_(2.0f, t0 * 0.899999976f)))) + glm::vec3(0.0f, 0.0f, 4.0f);
 		// traceline(xGun.origin, at, TRUE, xGun);
 		bi::traceline (E(xGun)->origin, at, G->TRUE_, Ent (xGun));
 		// if(trace_fraction < 1)
@@ -1031,9 +1023,8 @@ void VR_FlailHead_Attach (int xGun, int xFrom)
 	if (QI(t0))
 	{
 		// dprint(sprintf("admelee: a flail's head made at %v, %.1f from its handle (%s)\n", at, vlen(at - xGun.origin),
-		F(OFS_RETURN) = qbi::vlen(at - E(xGun)->origin);
 		// h.vr_flailhead_grace ? "the hand's" : "beside it"));
-		t1 = F(OFS_RETURN);
+		t1 = qbi::vlen(at - E(xGun)->origin);
 		if (E(h)->vr_flailhead_grace != 0.0f)
 		{
 			ternary_77512 = QSTR(70822, "the hand's");
@@ -1418,8 +1409,7 @@ void VR_ADMelee_Finish ()
 	// cvar_set("vr_weapon_grip_mode", ftos(vr_admelee_grip));
 	bi::cvar_set (QSTRS(53387, "vr_weapon_grip_mode"), Str (QI (bi::ftos (G->vr_admelee_grip).bits ())));
 	// bprint(sprintf("admelee: %s test %s\n", WeaponNameOf(WID_SWORD, vr_admelee_flags), vr_admelee_ok ? "PASS" : "FAIL"));
-	I(OFS_RETURN) = qc::WeaponNameOf(13.0f, G->vr_admelee_flags);
-	t1 = F(OFS_RETURN);
+	t1 = QF (qc::WeaponNameOf(13.0f, G->vr_admelee_flags));
 	if (G->vr_admelee_ok != 0.0f)
 	{
 		ternary = QSTR(53506, "PASS");
@@ -1743,8 +1733,7 @@ void VR_ADMelee_Think ()
 	}
 	qc::VR_ADMelee_Report(t3, float(thing == ternary_77518));
 	// VR_ADMelee_Report(sprintf("holsterable %g, very heavy %g", VR_ADMelee_Holsterable(k), VR_ADMelee_VeryHeavy(p, cVR_MainHand)),
-	F(OFS_RETURN) = qc::VR_ADMelee_Holsterable(k);
-	t3 = QI(F(OFS_RETURN));
+	t3 = QI(qc::VR_ADMelee_Holsterable(k));
 	F(OFS_RETURN) = qc::VR_ADMelee_VeryHeavy(p, G->TRUE_);
 	bi::sprintf (QSTRS(70838, "holsterable %g, very heavy %g"), t3, F(OFS_RETURN));
 	// VR_ADMelee_VeryHeavy(p, cVR_MainHand) == VR_ADMelee_Heavy(k));
@@ -1967,8 +1956,7 @@ void VR_ADMelee_TakeNearest (int p, float xKeep)
 	// setHolsterWeapon(hs, WID_FIST);
 	qc::setHolsterWeapon(hs, 0.0f);
 	// setHolsterWeaponModel(hs, WeaponIdToModel(WID_FIST, 0));
-	I(OFS_RETURN) = qc::WeaponIdToModel(0.0f, 0.0f);
-	qc::setHolsterWeaponModel(hs, QI(F(OFS_RETURN)));
+	qc::setHolsterWeaponModel(hs, QI(QF (qc::WeaponIdToModel(0.0f, 0.0f))));
 	// setHolsterWeaponFlags(hs, 0);
 	qc::setHolsterWeaponFlags(hs, 0.0f);
 	// VRSetEntHolsterWeaponInst(p, hs, world);
@@ -1983,9 +1971,8 @@ void VR_ADMelee_TakeNearest (int p, float xKeep)
 	if (xKeep != 0.0f)
 	{
 		// bprint(sprintf("admelee: %s taken, holstered at the right hip (kind %g): %s\n", WeaponNameOf(WID_SWORD, flags),
-		I(OFS_RETURN) = qc::WeaponNameOf(13.0f, flags);
 		// VR_ADMelee_Kind(kept), (ok && kept == flags) ? "PASS" : "FAIL"));
-		t3 = F(OFS_RETURN);
+		t3 = QF (qc::WeaponNameOf(13.0f, flags));
 		t5 = qc::VR_ADMelee_Kind(kept);
 		if (ok && (kept == flags))
 		{
@@ -2022,8 +2009,7 @@ void VR_ADMelee_TakeNearest (int p, float xKeep)
 	}
 	ok = (QF(t13) && QF(t14)) && ok;
 	// bprint(sprintf("admelee: %s taken, holstered, drawn: %s\n", WeaponNameOf(WID_SWORD, flags), ok ? "PASS" : "FAIL"));
-	I(OFS_RETURN) = qc::WeaponNameOf(13.0f, flags);
-	t14 = QI(F(OFS_RETURN));
+	t14 = QI(QF (qc::WeaponNameOf(13.0f, flags)));
 	if (ok != 0.0f)
 	{
 		ternary_77511 = QSTR(53506, "PASS");
@@ -2310,8 +2296,7 @@ void VR_ADMelee_HolsterTest (int p, float xNew)
 		// setHolsterWeapon(hs, WID_FIST);
 		qc::setHolsterWeapon(hs, 0.0f);
 		// setHolsterWeaponModel(hs, WeaponIdToModel(WID_FIST, 0));
-		I(OFS_RETURN) = qc::WeaponIdToModel(0.0f, 0.0f);
-		qc::setHolsterWeaponModel(hs, QI(F(OFS_RETURN)));
+		qc::setHolsterWeaponModel(hs, QI(QF (qc::WeaponIdToModel(0.0f, 0.0f))));
 		// setHolsterWeaponFlags(hs, 0);
 		qc::setHolsterWeaponFlags(hs, 0.0f);
 		// VRSetEntHolsterWeaponInst(p, hs, world);
@@ -2494,8 +2479,7 @@ void VR_FlailHead_Test (float request, int p)
 					paired = paired + 1.0f;
 					// e.origin, vlen(e.origin - g.origin), vlen(e.velocity)));
 					t0 = qbi::vlen(E(e)->origin - E(g_)->origin);
-					F(OFS_RETURN) = qbi::vlen(E(e)->velocity);
-					bi::bprint (bi::sprintf (QSTRS(70865, "flailhead: handle at %v, head at %v, %.1f units apart, head ..."), E(g_)->origin, E(e)->origin, t0, F(OFS_RETURN)));
+					bi::bprint (bi::sprintf (QSTRS(70865, "flailhead: handle at %v, head at %v, %.1f units apart, head ..."), E(g_)->origin, E(e)->origin, t0, qbi::vlen(E(e)->velocity)));
 					// else
 					// orphans++;
 				}

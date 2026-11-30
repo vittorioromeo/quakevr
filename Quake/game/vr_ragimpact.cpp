@@ -297,8 +297,7 @@ float VR_FoeGrab_Manhandle (int m, float xHand, float xHold)
 	}
 	// m.vr_kd_until = max(m.vr_kd_until, time + xHold * VR_KD_DownScale(m));
 	t0 = xHold * qc::VR_KD_DownScale(m);
-	F(OFS_RETURN) = qbi::max_(E(m)->vr_kd_until, G->time + t0);
-	Ent (m).set (&qfields::vr_kd_until, F(OFS_RETURN));
+	Ent (m).set (&qfields::vr_kd_until, qbi::max_(E(m)->vr_kd_until, G->time + t0));
 	// haptic(xHand, 0, 0.12, 50, 0.7);
 	bi::haptic (xHand, 0.0f, 0.119999997f, 50.0f, 0.699999988f);
 	// if(cvar_hget(cvarh_vr_knockdown_debug))
@@ -404,10 +403,8 @@ float VR_RagImpact_Piece (int m, glm::vec3 xAt)
 		return p;
 	}
 	// return VR_Limb_PieceAt(m, xAt, VR_Decap_Allowed(m), VR_Limb_Allowed(m));
-	F(OFS_RETURN) = qc::VR_Decap_Allowed(m);
-	t0 = F(OFS_RETURN);
-	F(OFS_RETURN) = qc::VR_Limb_Allowed(m);
-	return qc::VR_Limb_PieceAt(m, xAt, t0, F(OFS_RETURN));
+	t0 = qc::VR_Decap_Allowed(m);
+	return qc::VR_Limb_PieceAt(m, xAt, t0, qc::VR_Limb_Allowed(m));
 }
 
 // vr_ragimpact.qc:131
@@ -423,8 +420,7 @@ float VR_RagImpact_Amount (float xMass, float xExcess)
 		return 0.0f;
 	}
 	// float dmg = max(0, cvar_hget(cvarh_vr_ragimpact_damage)) * max(0, xMass) * xExcess;
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_ragimpact_damage);
-	t0 = qbi::max_(0.0f, F(OFS_RETURN));
+	t0 = qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_ragimpact_damage));
 	t0 = t0 * qbi::max_(0.0f, xMass);
 	dmg = t0 * xExcess;
 	// float curve = max(0.1, cvar_hget(cvarh_vr_ragimpact_curve));
@@ -796,8 +792,7 @@ void VR_RagImpact_Hit (int m, glm::vec3 xAt, float xSpeed, float xMass, float xR
 	}
 	least = ternary;
 	// float dmg = VR_RagImpact_Scale(VR_RagImpact_Amount(xMass, xSpeed - least) * max(0, cvar_hget(cvarh_vr_ragimpact_mult)),
-	F(OFS_RETURN) = qc::VR_RagImpact_Amount(xMass, xSpeed - least);
-	t0 = F(OFS_RETURN);
+	t0 = qc::VR_RagImpact_Amount(xMass, xSpeed - least);
 	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_ragimpact_mult);
 	// piece);
 	dmg = qc::VR_RagImpact_Scale(t0 * qbi::max_(0.0f, F(OFS_RETURN)), piece);
@@ -1561,8 +1556,7 @@ float VR_RagImpact_Crush (int p, float xSpeed, float xOnGround)
 		return 0.0f;
 	}
 	// float m2u = max(1, VRMetersToUnits());
-	F(OFS_RETURN) = qc::VRMetersToUnits();
-	m2u = qbi::max_(1.0f, F(OFS_RETURN));
+	m2u = qbi::max_(1.0f, qc::VRMetersToUnits());
 	// float speed = xSpeed / m2u;
 	speed = xSpeed / m2u;
 	// float upright = !isragdoll(best);

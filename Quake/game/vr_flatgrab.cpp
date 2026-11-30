@@ -885,8 +885,7 @@ float VR_FlatGrab_DragHold (int e, float xHand, glm::vec3 xTarget)
 	const FnFrame frame (fnum::VR_FlatGrab_DragHold);
 	float t0, t1, t2, t3;
 	// return propdrag(e, self, xHand, xTarget, max(0, cvar_hget(cvarh_vr_flat_grab_drag_force)), max(0, cvar_hget(cvarh_vr_flat_grab_drag_lift)),
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_flat_grab_drag_force);
-	t0 = qbi::max_(0.0f, F(OFS_RETURN));
+	t0 = qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_flat_grab_drag_force));
 	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_flat_grab_drag_lift);
 	F(OFS_RETURN) = qbi::max_(0.0f, F(OFS_RETURN));
 	// cvar_hget(cvarh_vr_flat_grab_drag_hertz), max(0.1, cvar_hget(cvarh_vr_flat_grab_drag_letgo)) * VRMetersToUnits()) >= 0;
@@ -1069,8 +1068,7 @@ float VR_FlatGrab_TakeCarry (int e, glm::vec3 eye, glm::vec3 aim, float canMain,
 		v4 = (self->handpos * 1.0f) + (self->offhandpos * 0.0f);
 		handMid = (v4 + ((self->handpos * 0.0f) + (self->offhandpos * 1.0f))) * 0.5f;
 		// float wantDist = max(clamp(cvar_hget(cvarh_vr_flat_grab_carry_dist), 8, 96), halfExt + 14);
-		F(OFS_RETURN) = qc::clamp(qbi::cvar_hget(G->cvarh_vr_flat_grab_carry_dist), 8.0f, 96.0f);
-		wantDist = qbi::max_(F(OFS_RETURN), halfExt + 14.0f);
+		wantDist = qbi::max_(qc::clamp(qbi::cvar_hget(G->cvarh_vr_flat_grab_carry_dist), 8.0f, 96.0f), halfExt + 14.0f);
 		// float curDist = vlen(e.origin - handMid);
 		curDist = qbi::vlen(E(e)->origin - handMid);
 		// float useDist = clamp(curDist, halfExt + 14, wantDist);
@@ -1958,8 +1956,7 @@ void VR_FlatGrab_Frame ()
 				if (t0 || t1)
 				{
 					// dprint(sprintf("flat grab: the %s hand loses its hold on the dragged %s\n", VR_FlatGrenade_HandName(h), e == world ? "prop" : e.classname));
-					I(OFS_RETURN) = qc::VR_FlatGrenade_HandName(h);
-					t1 = F(OFS_RETURN);
+					t1 = QF (qc::VR_FlatGrenade_HandName(h));
 					if (e == G->world.ofs ())
 					{
 						ternary_77506 = QSTR(57572, "prop");

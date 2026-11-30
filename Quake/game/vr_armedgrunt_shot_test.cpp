@@ -360,8 +360,7 @@ void VR_AGST_Fire (int g_, int p)
 		qc::VR_Hit_Begin(G->AID_LAVA_NAILS_, G->TRUE_, glm::vec3(0.0f, 0.0f, 0.0f), dir);
 		// LightningDamage(from, at + dir * 64, pl, cvar_hget(cvarh_vr_dmg_lightning));
 		v0 = at + (dir * 64.0f);
-		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_dmg_lightning);
-		qc::LightningDamage(from, v0, pl, F(OFS_RETURN));
+		qc::LightningDamage(from, v0, pl, qbi::cvar_hget(G->cvarh_vr_dmg_lightning));
 		// VR_Hit_End();
 		qc::VR_Hit_End();
 		// else
@@ -1099,9 +1098,8 @@ void VR_AGPJ_Report ()
 	// float rate = vr_agpj_dis / n;
 	rate = G->vr_agpj_dis / n;
 	// string what = sprintf("%s %s: %g/%g disarmed (%.2f), rolls %g, chance %.3f", VR_AGPJ_KindName(k),
-	I(OFS_RETURN) = qc::VR_AGPJ_KindName(k);
 	// VR_AGPJ_WhereName(w), vr_agpj_dis, n, rate, vr_agpj_rolled, mean);
-	t0 = F(OFS_RETURN);
+	t0 = QF (qc::VR_AGPJ_KindName(k));
 	I(OFS_RETURN) = qc::VR_AGPJ_WhereName(w);
 	what = bi::sprintf (QSTRS(72948, "%s %s: %g/%g disarmed (%.2f), rolls %g, chance %.3f"), t0, F(OFS_RETURN), G->vr_agpj_dis, n, rate, G->vr_agpj_rolled, mean).id ();
 	// float sd = sqrt(want * (1 - want) / n);

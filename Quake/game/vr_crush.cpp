@@ -67,8 +67,7 @@ void VR_Crush_Ragdoll (int m, int mover, float xJoint, glm::vec3 xAt, glm::vec3 
 			// vr_crush_gibs++;
 			G->vr_crush_gibs = G->vr_crush_gibs + 1.0f;
 			// T_Damage(m, mover, mover, max(0, m.health) + VR_CRUSH_GIB_DAMAGE);
-			F(OFS_RETURN) = qbi::max_(0.0f, E(m)->health);
-			qc::T_Damage(m, mover, mover, F(OFS_RETURN) + G->VR_SHOVE_FRICTION_);
+			qc::T_Damage(m, mover, mover, qbi::max_(0.0f, E(m)->health) + G->VR_SHOVE_FRICTION_);
 			// return;
 			return;
 		}

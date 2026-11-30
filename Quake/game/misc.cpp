@@ -886,8 +886,7 @@ void spikeshooter_use ()
 		// lavaball.touch = T_MissileTouch;
 		Ent (lavaball).set (&qfields::touch, G->T_MissileTouch);
 		// setmodel(lavaball, VR_ModelOr("progs/lavarock.mdl", "progs/lavaball.mdl"));
-		I(OFS_RETURN) = qc::VR_ModelOr(QSTR(53451, "progs/lavarock.mdl"), QSTR(56721, "progs/lavaball.mdl"));
-		bi::setmodel (Ent (lavaball), Str (QI (F(OFS_RETURN))));
+		bi::setmodel (Ent (lavaball), Str (QI (QF (qc::VR_ModelOr(QSTR(53451, "progs/lavarock.mdl"), QSTR(56721, "progs/lavaball.mdl"))))));
 		// setsize(lavaball, '-4 -4 -4', '4 4 4');
 		bi::setsize (Ent (lavaball), glm::vec3(-4.0f, -4.0f, -4.0f), glm::vec3(4.0f, 4.0f, 4.0f));
 		// setorigin(lavaball, self.origin);
@@ -1215,8 +1214,7 @@ void air_bubbles ()
 		self.set (&qfields::count, 20.0f);
 	}
 	// self.count = ceil(self.count);
-	F(OFS_RETURN) = qbi::ceil(self->count);
-	self.set (&qfields::count, F(OFS_RETURN));
+	self.set (&qfields::count, qbi::ceil(self->count));
 	// if(!self.waitmin) self.waitmin = 1;
 	if (!QI(self->waitmin))
 	{

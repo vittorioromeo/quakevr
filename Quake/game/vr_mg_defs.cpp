@@ -47,8 +47,7 @@ float Dopa_Campaign ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::Dopa_Campaign);
 	// float() Dopa_Campaign = { return cvar_hget(cvarh_vr_campaign) == VR_CAMPAIGN_DOPA; };
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_campaign);
-	return F(OFS_RETURN) == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+	return qbi::cvar_hget(G->cvarh_vr_campaign) == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 }
 
 // vr_mg_defs.qc:31

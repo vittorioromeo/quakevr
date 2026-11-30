@@ -245,8 +245,7 @@ void armagon_launch_missile (float ofs, float turn)
 		// dist = vlen(targ-src);
 		dist = qbi::vlen(targ - src);
 		// targ = targ + (VR_AI_Vector(self.enemy.velocity) * (dist/1000));
-		QSETV(OFS_RETURN, qc::VR_AI_Vector(E(self->enemy)->velocity));
-		targ = targ + (QV(OFS_RETURN) * (dist / 1000.0f));
+		targ = targ + (qc::VR_AI_Vector(E(self->enemy)->velocity) * (dist / 1000.0f));
 	}
 	// vec = (targ - src);
 	vec = targ - src;
@@ -329,8 +328,7 @@ void armagon_launch_laser (float ofs)
 		// dist = vlen(targ-src);
 		dist = qbi::vlen(targ - src);
 		// targ = targ + (VR_AI_Vector(self.enemy.velocity) * (dist/1000));
-		QSETV(OFS_RETURN, qc::VR_AI_Vector(E(self->enemy)->velocity));
-		targ = targ + (QV(OFS_RETURN) * (dist / 1000.0f));
+		targ = targ + (qc::VR_AI_Vector(E(self->enemy)->velocity) * (dist / 1000.0f));
 	}
 	// vec = (targ - src);
 	vec = targ - src;

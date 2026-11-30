@@ -802,8 +802,7 @@ void ad_raind_explode ()
 	// self.ad_gibtype = ad_GIBTYPE_METAL;
 	game::self ().set (&qfields::ad_gibtype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// ad_ThrowGib(12, rint(random()*2));
-	F(OFS_RETURN) = qbi::rint(qbi::random() * 2.0f);
-	qc::ad_ThrowGib(12.0f, F(OFS_RETURN));
+	qc::ad_ThrowGib(12.0f, qbi::rint(qbi::random() * 2.0f));
 	// };
 }
 

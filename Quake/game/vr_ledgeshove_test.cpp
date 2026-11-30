@@ -482,11 +482,9 @@ float LST_ShinZ (int g_)
 	// float lo = 0;
 	lo = 0.0f;
 	// vector a = ragdollpoint(g, ragdolllimbs(g, 6, 6), '0 0 0', 2);
-	bi::ragdolllimbs (Ent (g_), 6.0f, 6.0f);
-	a = bi::ragdollpoint (Ent (g_), F(OFS_RETURN), glm::vec3(0.0f, 0.0f, 0.0f), 2.0f);
+	a = bi::ragdollpoint (Ent (g_), bi::ragdolllimbs (Ent (g_), 6.0f, 6.0f), glm::vec3(0.0f, 0.0f, 0.0f), 2.0f);
 	// vector b = ragdollpoint(g, ragdolllimbs(g, 6, 7), '0 0 0', 2);
-	bi::ragdolllimbs (Ent (g_), 6.0f, 7.0f);
-	b = bi::ragdollpoint (Ent (g_), F(OFS_RETURN), glm::vec3(0.0f, 0.0f, 0.0f), 2.0f);
+	b = bi::ragdollpoint (Ent (g_), bi::ragdolllimbs (Ent (g_), 6.0f, 7.0f), glm::vec3(0.0f, 0.0f, 0.0f), 2.0f);
 	// if(a != '0 0 0') { lo = a_z; }
 	if (qvne(a, glm::vec3(0.0f, 0.0f, 0.0f)))
 	{
@@ -1105,9 +1103,8 @@ void VR_LST_Frame ()
 			}
 			// VR_AGT_Print(sprintf("%s, %g from the lip, %g: %s in %.2f s, on its feet %.0f units, lip speed %.0f u/s", LST_Name(strength), d, lst_rep,
 		}
-		I(OFS_RETURN) = qc::LST_Name(strength);
 		// fell ? "over" : back ? "STAYED (up again)" : lying ? "STAYED (lying on top)" : "STAYED (timed out)", time - lst_t0, lst_grounded, lst_lipv));
-		t1 = F(OFS_RETURN);
+		t1 = QF (qc::LST_Name(strength));
 		if (fell != 0.0f)
 		{
 			ternary_77549 = QSTR(73567, "over");

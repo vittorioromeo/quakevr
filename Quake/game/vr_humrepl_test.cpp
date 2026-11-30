@@ -144,8 +144,7 @@ int VR_HUMT_Spawn (float v, glm::vec3 at)
 	// entity e = spawn();
 	e = bi::spawn ().ofs ();
 	// e.classname = VR_HUM_ClassName(v);
-	I(OFS_RETURN) = qc::VR_HUM_ClassName(v);
-	Ent (e).set (&qfields::classname, game::Str (I(OFS_RETURN)));
+	Ent (e).set (&qfields::classname, game::Str (qc::VR_HUM_ClassName(v)));
 	// setorigin(e, at);
 	bi::setorigin (Ent (e), at);
 	// self = e;
@@ -371,9 +370,8 @@ void VR_HUM_Test (int p)
 	// cvar_hget(cvarh_vr_agrunt_repl), cvar_hget(cvarh_vr_agrunt_repl_ad), cvar_hget(cvarh_vr_agrunt_repl_variants),
 	t0 = qbi::cvar_hget(G->cvarh_vr_agrunt_repl);
 	t1 = qbi::cvar_hget(G->cvarh_vr_agrunt_repl_ad);
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_agrunt_repl_variants);
 	// cvar_hget(cvarh_vr_agknight), cvar_hget(cvarh_vr_agrunt_repl_crossbow)));
-	t2 = F(OFS_RETURN);
+	t2 = qbi::cvar_hget(G->cvarh_vr_agrunt_repl_variants);
 	t3 = qbi::cvar_hget(G->cvarh_vr_agknight);
 	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_agrunt_repl_crossbow);
 	keep = bi::strzone (bi::sprintf (QSTRS(76536, "vr_agrunt_repl %g;vr_agrunt_repl_ad %g;vr_agrunt_repl_varian..."), t0, t1, t2, t3, F(OFS_RETURN))).id ();
@@ -433,8 +431,7 @@ void VR_HUM_Test (int p)
 		// VR_Test_Check(e.health == VR_HUM_Health(v), sprintf("%s: health %g (want %g)", VR_HUM_ClassName(v), e.health, VR_HUM_Health(v)));
 		t0 = E(e)->health;
 		t0 = t0 == qc::VR_HUM_Health(v);
-		I(OFS_RETURN) = qc::VR_HUM_ClassName(v);
-		t1 = F(OFS_RETURN);
+		t1 = QF (qc::VR_HUM_ClassName(v));
 		F(OFS_RETURN) = qc::VR_HUM_Health(v);
 		bi::sprintf (QSTRS(76539, "%s: health %g (want %g)"), t1, E(e)->health, F(OFS_RETURN));
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
@@ -1014,8 +1011,7 @@ void VR_HUM_Lineup (int p)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HUM_Lineup);
 	// VR_HUM_LineupKind(p, rint(cvar_hget(cvarh_scratch1)), 0, 0);
-	F(OFS_RETURN) = qbi::rint(qbi::cvar_hget(G->cvarh_scratch1));
-	qc::VR_HUM_LineupKind(p, F(OFS_RETURN), 0.0f, 0.0f);
+	qc::VR_HUM_LineupKind(p, qbi::rint(qbi::cvar_hget(G->cvarh_scratch1)), 0.0f, 0.0f);
 	// };
 }
 

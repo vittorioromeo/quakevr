@@ -401,29 +401,21 @@ void AD_BuiltinsTest (int p)
 	G->vr_adb_fail = 0.0f;
 	G->vr_adb_pass = 0.0f;
 	// AD_BuiltinsCheckF("bitshift 1 << 4", AD_BuiltinsShift(1, 4), 16);
-	F(OFS_RETURN) = qc::AD_BuiltinsShift(1.0f, 4.0f);
-	qc::AD_BuiltinsCheckF(QSTR(70467, "bitshift 1 << 4"), F(OFS_RETURN), 16.0f);
+	qc::AD_BuiltinsCheckF(QSTR(70467, "bitshift 1 << 4"), qc::AD_BuiltinsShift(1.0f, 4.0f), 16.0f);
 	// AD_BuiltinsCheckF("bitshift 256 >> 4", AD_BuiltinsShift(256, -4), 16);
-	F(OFS_RETURN) = qc::AD_BuiltinsShift(256.0f, -4.0f);
-	qc::AD_BuiltinsCheckF(QSTR(70468, "bitshift 256 >> 4"), F(OFS_RETURN), 16.0f);
+	qc::AD_BuiltinsCheckF(QSTR(70468, "bitshift 256 >> 4"), qc::AD_BuiltinsShift(256.0f, -4.0f), 16.0f);
 	// AD_BuiltinsCheckF("bitshift -16 >> 2", AD_BuiltinsShift(-16, -2), -4);
-	F(OFS_RETURN) = qc::AD_BuiltinsShift(-16.0f, -2.0f);
-	qc::AD_BuiltinsCheckF(QSTR(70469, "bitshift -16 >> 2"), F(OFS_RETURN), -4.0f);
+	qc::AD_BuiltinsCheckF(QSTR(70469, "bitshift -16 >> 2"), qc::AD_BuiltinsShift(-16.0f, -2.0f), -4.0f);
 	// AD_BuiltinsCheckF("bitshift by 0", AD_BuiltinsShift(3, 0), 3);
-	F(OFS_RETURN) = qc::AD_BuiltinsShift(3.0f, 0.0f);
-	qc::AD_BuiltinsCheckF(QSTR(70470, "bitshift by 0"), F(OFS_RETURN), 3.0f);
+	qc::AD_BuiltinsCheckF(QSTR(70470, "bitshift by 0"), qc::AD_BuiltinsShift(3.0f, 0.0f), 3.0f);
 	// AD_BuiltinsCheckF("bitshift 1 << 23", AD_BuiltinsShift(1, 23), 8388608);
-	F(OFS_RETURN) = qc::AD_BuiltinsShift(1.0f, 23.0f);
-	qc::AD_BuiltinsCheckF(QSTR(70471, "bitshift 1 << 23"), F(OFS_RETURN), 8388608.0f);
+	qc::AD_BuiltinsCheckF(QSTR(70471, "bitshift 1 << 23"), qc::AD_BuiltinsShift(1.0f, 23.0f), 8388608.0f);
 	// AD_BuiltinsCheckF("bitshift truncates", AD_BuiltinsShift(5.9, 1), 10);
-	F(OFS_RETURN) = qc::AD_BuiltinsShift(5.9000001f, 1.0f);
-	qc::AD_BuiltinsCheckF(QSTR(70472, "bitshift truncates"), F(OFS_RETURN), 10.0f);
+	qc::AD_BuiltinsCheckF(QSTR(70472, "bitshift truncates"), qc::AD_BuiltinsShift(5.9000001f, 1.0f), 10.0f);
 	// AD_BuiltinsCheckF("bitshift by 40", AD_BuiltinsShift(1, 40), 0);
-	F(OFS_RETURN) = qc::AD_BuiltinsShift(1.0f, 40.0f);
-	qc::AD_BuiltinsCheckF(QSTR(70474, "bitshift by 40"), F(OFS_RETURN), 0.0f);
+	qc::AD_BuiltinsCheckF(QSTR(70474, "bitshift by 40"), qc::AD_BuiltinsShift(1.0f, 40.0f), 0.0f);
 	// AD_BuiltinsCheckF("bitshift -1 >> 40", AD_BuiltinsShift(-1, -40), -1);
-	F(OFS_RETURN) = qc::AD_BuiltinsShift(-1.0f, -40.0f);
-	qc::AD_BuiltinsCheckF(QSTR(70475, "bitshift -1 >> 40"), F(OFS_RETURN), -1.0f);
+	qc::AD_BuiltinsCheckF(QSTR(70475, "bitshift -1 >> 40"), qc::AD_BuiltinsShift(-1.0f, -40.0f), -1.0f);
 	// AD_BuiltinsCheckF("strncasecmp sky1 / SKY 3", strncasecmp("sky1", "SKY", 3), 0);
 	qc::AD_BuiltinsCheckF(QSTR(70476, "strncasecmp sky1 / SKY 3"), bi::strncasecmp (QSTRS(70477, "sky1"), QSTRS(66938, "SKY"), 3.0f), 0.0f);
 	// AD_BuiltinsCheckF("strncasecmp skz / sky 3", strncasecmp("skz", "sky", 3), 1);
@@ -797,28 +789,21 @@ void AD_RulesTest (float request, int p)
 		// upInst.wi_adup = ad_IT_UPGRADE_AXE;
 		Ent (upInst).set (&qfields::wi_adup, G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
 		// AD_Rules(), cvar_hget(cvarh_vr_ad_mounted), VR_AD_FeatureScope(cvar_hget(cvarh_vr_ad_ammo_models)),
-		F(OFS_RETURN) = qc::AD_Rules();
-		t0 = F(OFS_RETURN);
+		t0 = qc::AD_Rules();
 		t1 = qbi::cvar_hget(G->cvarh_vr_ad_mounted);
-		F(OFS_RETURN) = qc::VR_AD_FeatureScope(qbi::cvar_hget(G->cvarh_vr_ad_ammo_models));
 		// VR_AD_FeatureScope(cvar_hget(cvarh_vr_ad_resistance)), VR_AD_FeatureScope(AD_UpgradeScope()), AD_ProjectileRules()));
-		t2 = F(OFS_RETURN);
+		t2 = qc::VR_AD_FeatureScope(qbi::cvar_hget(G->cvarh_vr_ad_ammo_models));
 		t3 = qc::VR_AD_FeatureScope(qbi::cvar_hget(G->cvarh_vr_ad_resistance));
 		t4 = qc::VR_AD_FeatureScope(qc::AD_UpgradeScope());
-		F(OFS_RETURN) = qc::AD_ProjectileRules();
-		bi::bprint (bi::sprintf (QSTRS(70519, "admenu: map %g mounted %g ammo %g resistance %g upgrades %g ..."), t0, t1, t2, t3, t4, F(OFS_RETURN)));
+		bi::bprint (bi::sprintf (QSTRS(70519, "admenu: map %g mounted %g ammo %g resistance %g upgrades %g ..."), t0, t1, t2, t3, t4, qc::AD_ProjectileRules()));
 		// bprint(sprintf("admenu-speed: player %g enemy %g\n", cvar_hget(cvarh_vr_ad_pellet_speed), VR_AD_PelletSpeed(standIn, 1000)));
 		t0 = qbi::cvar_hget(G->cvarh_vr_ad_pellet_speed);
-		F(OFS_RETURN) = qc::VR_AD_PelletSpeed(standIn, 1000.0f);
-		bi::bprint (bi::sprintf (QSTRS(70520, "admenu-speed: player %g enemy %g\n"), t0, F(OFS_RETURN)));
+		bi::bprint (bi::sprintf (QSTRS(70520, "admenu-speed: player %g enemy %g\n"), t0, qc::VR_AD_PelletSpeed(standIn, 1000.0f)));
 		// bprint(sprintf("admenu-rules: resist %g importedDamage %g upgrade %g\n", AD_Resists(standIn),
-		F(OFS_RETURN) = qc::AD_Resists(standIn);
 		// ad_Resist_Damage(standIn, ad_IT_NAILS, 10), AD_WeaponUpgraded(standIn, upInst, ad_IT_UPGRADE_AXE)));
-		t0 = F(OFS_RETURN);
-		F(OFS_RETURN) = qc::ad_Resist_Damage(standIn, G->FL_ONGROUND_, 10.0f);
-		t1 = F(OFS_RETURN);
-		F(OFS_RETURN) = qc::AD_WeaponUpgraded(standIn, upInst, G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
-		bi::bprint (bi::sprintf (QSTRS(70521, "admenu-rules: resist %g importedDamage %g upgrade %g\n"), t0, t1, F(OFS_RETURN)));
+		t0 = qc::AD_Resists(standIn);
+		t1 = qc::ad_Resist_Damage(standIn, G->FL_ONGROUND_, 10.0f);
+		bi::bprint (bi::sprintf (QSTRS(70521, "admenu-rules: resist %g importedDamage %g upgrade %g\n"), t0, t1, qc::AD_WeaponUpgraded(standIn, upInst, G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_)));
 		// remove(standIn);
 		bi::remove (Ent (standIn));
 		// remove(upInst);
@@ -1055,8 +1040,7 @@ void AD_RulesTest (float request, int p)
 		// VR_Test_Check(scope && vr_agr_made > 0, sprintf("the map's own grunts replaced (AD rules %g, campaign %g, in scope %g, %g made)",
 		t0 = scope && (G->vr_agr_made > 0.0f);
 		// AD_Rules(), cvar_hget(cvarh_vr_campaign), scope, vr_agr_made));
-		F(OFS_RETURN) = qc::AD_Rules();
-		t1 = F(OFS_RETURN);
+		t1 = qc::AD_Rules();
 		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_campaign);
 		bi::sprintf (QSTRS(70525, "the map's own grunts replaced (AD rules %g, campaign %g, in ..."), t1, F(OFS_RETURN), scope, G->vr_agr_made);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
@@ -1226,8 +1210,7 @@ void AD_RulesTest (float request, int p)
 		// beltArmor, beltPush, bareHealth));
 		bi::bprint (bi::sprintf (QSTRS(70538, "adrules: effects sharp %v %v belt health %g armour %g push %..."), sg, ssg, beltHealth, beltArmor, beltPush, bareHealth));
 		// bprint(sprintf(" lava %g air %.0f jumps %g %g\n", AD_LavaShieldOn(p), air, jump1, jump2));
-		F(OFS_RETURN) = qc::AD_LavaShieldOn(p);
-		bi::bprint (bi::sprintf (QSTRS(70539, " lava %g air %.0f jumps %g %g\n"), F(OFS_RETURN), air, jump1, jump2));
+		bi::bprint (bi::sprintf (QSTRS(70539, " lava %g air %.0f jumps %g %g\n"), qc::AD_LavaShieldOn(p), air, jump1, jump2));
 		// return;
 		return;
 	}
@@ -1481,9 +1464,8 @@ void AD_RulesTest (float request, int p)
 		// float ourOne = AD_Resist(standIn, nail, p, 10, FALSE);
 		ourOne = qc::AD_Resist(standIn_77577, nail, p, 10.0f, G->cVR_OffHand);
 		// bprint(sprintf("adrules: resist rules %g shot %g nail %g blow %g rocket %g bolt %g;", AD_Rules(),
-		F(OFS_RETURN) = qc::AD_Rules();
 		// dShot, dNail, dBlow, dRocket, dBolt));
-		bi::bprint (bi::sprintf (QSTRS(70553, "adrules: resist rules %g shot %g nail %g blow %g rocket %g b..."), F(OFS_RETURN), dShot, dNail, dBlow, dRocket, dBolt));
+		bi::bprint (bi::sprintf (QSTRS(70553, "adrules: resist rules %g shot %g nail %g blow %g rocket %g b..."), qc::AD_Rules(), dShot, dNail, dBlow, dRocket, dBolt));
 		// bprint(sprintf(" AD's %g ours %g\n", adOne, ourOne));
 		bi::bprint (bi::sprintf (QSTRS(70554, " AD's %g ours %g\n"), adOne, ourOne));
 		// remove(nail);
@@ -1509,11 +1491,9 @@ void AD_RulesTest (float request, int p)
 		// self = os;
 		G->self = Ent (os);
 		// bprint(sprintf("adrules: evil %g on %g cvar %g skill %g adskill %g", AD_Evil(), vr_ad_evil_on, cvar_hget(cvarh_vr_ad_evil),
-		F(OFS_RETURN) = qc::AD_Evil();
-		t0 = F(OFS_RETURN);
-		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_ad_evil);
+		t0 = qc::AD_Evil();
 		// skill, ad_skill));
-		bi::bprint (bi::sprintf (QSTRS(70555, "adrules: evil %g on %g cvar %g skill %g adskill %g"), t0, G->vr_ad_evil_on, F(OFS_RETURN), G->skill, G->ad_skill));
+		bi::bprint (bi::sprintf (QSTRS(70555, "adrules: evil %g on %g cvar %g skill %g adskill %g"), t0, G->vr_ad_evil_on, qbi::cvar_hget(G->cvarh_vr_ad_evil), G->skill, G->ad_skill));
 		// bprint(sprintf(" health %g/%g mega %g axe %g\n", p.health, p.max_health, VR_MegaHealthCap(p), axe));
 		F(OFS_RETURN) = qc::VR_MegaHealthCap(p);
 		bi::bprint (bi::sprintf (QSTRS(70556, " health %g/%g mega %g axe %g\n"), E(p)->health, E(p)->max_health, F(OFS_RETURN), axe));
@@ -1531,11 +1511,9 @@ void AD_RulesTest (float request, int p)
 		// VR_AD_SetSkill(1);
 		qc::VR_AD_SetSkill(1.0f);
 		// bprint(sprintf("adrules: setskill 4 -> skill %g evil %g; 1 -> skill %g evil %g\n", s4, e4, cvar_hget(cvarh_skill),
-		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_skill);
 		// cvar_hget(cvarh_vr_ad_evil)));
-		t0 = F(OFS_RETURN);
-		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_ad_evil);
-		bi::bprint (bi::sprintf (QSTRS(70557, "adrules: setskill 4 -> skill %g evil %g; 1 -> skill %g evil ..."), s4, e4, t0, F(OFS_RETURN)));
+		t0 = qbi::cvar_hget(G->cvarh_skill);
+		bi::bprint (bi::sprintf (QSTRS(70557, "adrules: setskill 4 -> skill %g evil %g; 1 -> skill %g evil ..."), s4, e4, t0, qbi::cvar_hget(G->cvarh_vr_ad_evil)));
 		// return;
 		return;
 	}
@@ -1586,8 +1564,7 @@ void AD_RulesTest (float request, int p)
 	{
 		// VRHasBit(p.vrbits0, QVR_VRBITS0_CROUCHED), p.view_ofs, VR_SightOfs(p), VR_AD_ViewOfs(p), p.headpos - p.origin));
 		t3 = !(!(float)((int)E(p)->vrbits0 & (int)8388608.0f));
-		QSETV(OFS_RETURN, qc::VR_SightOfs(p));
-		v0_77595 = QV(OFS_RETURN);
+		v0_77595 = qc::VR_SightOfs(p);
 		QSETV(OFS_RETURN, qc::VR_AD_ViewOfs(p));
 		bi::bprint (bi::sprintf (QSTRS(70561, "adrules: sight crouched %g view_ofs %v ours %v AD's %v head ..."), t3, E(p)->view_ofs, v0_77595, QV(OFS_RETURN), E(p)->headpos - E(p)->origin));
 		// return;
@@ -1612,24 +1589,16 @@ void AD_RulesTest (float request, int p)
 		Ent (art).set (&qfields::ad_classtype, G->ad_CT_ARTJUMPBOOTS);
 		// VR_Ruleset(), VR_OtherFlags(), VR_SF_Has(mon, VR_SF_MON_DELAYED), VR_SF_Has(mon, VR_SF_MON_ANGRY),
 		t0 = qc::VR_Ruleset();
-		F(OFS_RETURN) = qc::VR_OtherFlags();
-		t3 = F(OFS_RETURN);
-		F(OFS_RETURN) = qc::VR_SF_Has(mon, G->TRUE_);
-		t4 = F(OFS_RETURN);
-		F(OFS_RETURN) = qc::VR_SF_Has(mon, G->VR_ATT_DAGGER_);
+		t3 = qc::VR_OtherFlags();
+		t4 = qc::VR_SF_Has(mon, G->TRUE_);
 		// VR_SF_Has(mon, VR_SF_MON_NOSPAWNFX), VR_SF_Has(item, VR_SF_ITEM_RESPAWN), VR_SF_Has(item, VR_SF_STARTOFF)));
-		t5 = F(OFS_RETURN);
-		F(OFS_RETURN) = qc::VR_SF_Has(mon, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
-		t6 = F(OFS_RETURN);
-		F(OFS_RETURN) = qc::VR_SF_Has(item, G->AID_LAVA_NAILS_);
-		t7 = F(OFS_RETURN);
-		F(OFS_RETURN) = qc::VR_SF_Has(item, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-		bi::bprint (bi::sprintf (QSTRS(70562, "adrules: spawnflags map %g other %g; ours delayed %g angry %..."), t0, t3, t4, t5, t6, t7, F(OFS_RETURN)));
+		t5 = qc::VR_SF_Has(mon, G->VR_ATT_DAGGER_);
+		t6 = qc::VR_SF_Has(mon, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		t7 = qc::VR_SF_Has(item, G->AID_LAVA_NAILS_);
+		bi::bprint (bi::sprintf (QSTRS(70562, "adrules: spawnflags map %g other %g; ours delayed %g angry %..."), t0, t3, t4, t5, t6, t7, qc::VR_SF_Has(item, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)));
 		// bprint(sprintf(" AD's artifact %g respawn %g\n", VR_SF_Ruleset(art), VR_SF_Has(art, VR_SF_ITEM_RESPAWN)));
-		F(OFS_RETURN) = qc::VR_SF_Ruleset(art);
-		t0 = F(OFS_RETURN);
-		F(OFS_RETURN) = qc::VR_SF_Has(art, G->AID_LAVA_NAILS_);
-		bi::bprint (bi::sprintf (QSTRS(70563, " AD's artifact %g respawn %g\n"), t0, F(OFS_RETURN)));
+		t0 = qc::VR_SF_Ruleset(art);
+		bi::bprint (bi::sprintf (QSTRS(70563, " AD's artifact %g respawn %g\n"), t0, qc::VR_SF_Has(art, G->AID_LAVA_NAILS_)));
 		// remove(mon);
 		bi::remove (Ent (mon));
 		// remove(item);

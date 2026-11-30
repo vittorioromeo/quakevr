@@ -174,8 +174,7 @@ float VR_Mount_Touch (int m, int xThing)
 		bi::dprint (bi::sprintf (QSTRS(55266, "mount: %s struck off by %s at %g u/s (%.1f kg)%s\n"), E(m)->classname.bits (), E(xThing)->classname.bits (), near_, mass, ternary_77505));
 	}
 	// VR_Mount_Detach(m, xThing, normalize(xThing.velocity));
-	QSETV(OFS_RETURN, qbi::normalize(E(xThing)->velocity));
-	qc::VR_Mount_Detach(m, xThing, QV(OFS_RETURN));
+	qc::VR_Mount_Detach(m, xThing, qbi::normalize(E(xThing)->velocity));
 	// return TRUE;
 	return G->TRUE_;
 }
@@ -218,8 +217,7 @@ float VR_Mount_BodyHit (int m, int xBody, float xMass, glm::vec3 xVel)
 		bi::dprint (bi::sprintf (QSTRS(55269, "mount: %s struck off by %s's body at %g u/s (%.1f kg)\n"), E(m)->classname.bits (), E(xBody)->classname.bits (), near_, xMass));
 	}
 	// VR_Mount_Detach(m, xBody, normalize(xVel));
-	QSETV(OFS_RETURN, qbi::normalize(xVel));
-	qc::VR_Mount_Detach(m, xBody, QV(OFS_RETURN));
+	qc::VR_Mount_Detach(m, xBody, qbi::normalize(xVel));
 	// return TRUE;
 	return G->TRUE_;
 }

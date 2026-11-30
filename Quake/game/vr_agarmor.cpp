@@ -910,8 +910,7 @@ float VR_AgArmor_Full (float type, float i)
 	// float(float type, float i) VR_AgArmor_Full = { return max(1, rint((50 + 50 * type) * VR_AgArmor_Share(i) / 96)); };
 	t0 = 50.0f + (50.0f * type);
 	t0 = t0 * qc::VR_AgArmor_Share(i);
-	F(OFS_RETURN) = qbi::rint(t0 / 96.0f);
-	return qbi::max_(1.0f, F(OFS_RETURN));
+	return qbi::max_(1.0f, qbi::rint(t0 / 96.0f));
 }
 
 // vr_agarmor.qc:68
@@ -1028,8 +1027,7 @@ float VR_AgArmor_FullOf (int e, float i)
 	// return max(1, rint((50 + 50 * e.vr_ar_type) * VR_AgArmor_ShareOf(e, i) / 96 * scale));
 	t0 = 50.0f + (50.0f * E(e)->vr_ar_type);
 	t0 = t0 * qc::VR_AgArmor_ShareOf(e, i);
-	F(OFS_RETURN) = qbi::rint((t0 / 96.0f) * scale);
-	return qbi::max_(1.0f, F(OFS_RETURN));
+	return qbi::max_(1.0f, qbi::rint((t0 / 96.0f) * scale));
 }
 
 // vr_agarmor.qc:98
@@ -1370,8 +1368,7 @@ void VR_AgArmor_Roll (float sk, glm::vec3 at)
 	// vr_ar_roll_mask = 0;
 	G->vr_ar_roll_mask = 0.0f;
 	// sk = max(0, min(3, floor(sk)));
-	F(OFS_RETURN) = qbi::floor(sk);
-	sk = qbi::max_(0.0f, qbi::min_(3.0f, F(OFS_RETURN)));
+	sk = qbi::max_(0.0f, qbi::min_(3.0f, qbi::floor(sk)));
 	// float chance = VR_AgArmor_SkillValue(sk, 0);
 	chance = qc::VR_AgArmor_SkillValue(sk, 0.0f);
 	// if(cvar_hget(cvarh_vr_run_armoredfoes)) // (Armored Foes: one the skill left bare armoured after all, at this chance)
@@ -1379,8 +1376,7 @@ void VR_AgArmor_Roll (float sk, glm::vec3 at)
 	if (QI(t0))
 	{
 		// float boost = min(1, max(0, cvar_hget(cvarh_vr_armoredfoes_chance)));
-		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_armoredfoes_chance);
-		boost = qbi::min_(1.0f, qbi::max_(0.0f, F(OFS_RETURN)));
+		boost = qbi::min_(1.0f, qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_armoredfoes_chance)));
 		// chance = 1 - (1 - min(1, max(0, chance))) * (1 - boost);
 		t0 = 1.0f - qbi::min_(1.0f, qbi::max_(0.0f, chance));
 		t1 = 1.0f - boost;
@@ -1398,12 +1394,10 @@ void VR_AgArmor_Roll (float sk, glm::vec3 at)
 		return;
 	}
 	// float best = max(1, min(3, floor(VR_AgArmor_SkillValue(sk, 1))));
-	F(OFS_RETURN) = qbi::floor(qc::VR_AgArmor_SkillValue(sk, 1.0f));
-	best = qbi::max_(1.0f, qbi::min_(3.0f, F(OFS_RETURN)));
+	best = qbi::max_(1.0f, qbi::min_(3.0f, qbi::floor(qc::VR_AgArmor_SkillValue(sk, 1.0f))));
 	// vr_ar_roll_type = 1 + min(best - 1, floor(VR_AgArmor_Rand(1, at) * best));
 	t0 = best - 1.0f;
-	F(OFS_RETURN) = qbi::floor(qc::VR_AgArmor_Rand(1.0f, at) * best);
-	G->vr_ar_roll_type = 1.0f + qbi::min_(t0, F(OFS_RETURN));
+	G->vr_ar_roll_type = 1.0f + qbi::min_(t0, qbi::floor(qc::VR_AgArmor_Rand(1.0f, at) * best));
 	// float n = max(1, min(VR_AR_PIECES, floor(VR_AgArmor_SkillValue(sk, 2))));
 	F(OFS_RETURN) = qbi::floor(qc::VR_AgArmor_SkillValue(sk, 2.0f));
 	n = qbi::max_(1.0f, qbi::min_(G->MOVETYPE_BOUNCE_, F(OFS_RETURN)));
@@ -1475,8 +1469,7 @@ void VR_AgArmor_Spawn (int e)
 		return;
 	}
 	// VR_AgArmor_Roll(cvar_hget(cvarh_skill), e.origin);
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_skill);
-	qc::VR_AgArmor_Roll(F(OFS_RETURN), E(e)->origin);
+	qc::VR_AgArmor_Roll(qbi::cvar_hget(G->cvarh_skill), E(e)->origin);
 	// if(vr_ar_roll_type > 0)
 	if (G->vr_ar_roll_type > 0.0f)
 	{
@@ -1500,8 +1493,7 @@ void VR_AgArmor_Toolgun (int e, float armour, float pieces)
 	}
 	else
 	{
-		F(OFS_RETURN) = qbi::floor(armour);
-		ternary = qbi::max_(0.0f, qbi::min_(3.0f, F(OFS_RETURN)));
+		ternary = qbi::max_(0.0f, qbi::min_(3.0f, qbi::floor(armour)));
 	}
 	type = ternary;
 	// float mask = 3;
@@ -2133,8 +2125,7 @@ void VR_BeastArmour_Spawn (int e)
 		return;
 	}
 	// VR_AgArmor_Roll(cvar_hget(cvarh_skill), e.origin);
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_skill);
-	qc::VR_AgArmor_Roll(F(OFS_RETURN), E(e)->origin);
+	qc::VR_AgArmor_Roll(qbi::cvar_hget(G->cvarh_skill), E(e)->origin);
 	// vr_ar_beast_rolls = vr_ar_beast_rolls + 1;
 	G->vr_ar_beast_rolls = G->vr_ar_beast_rolls + 1.0f;
 	// if(vr_ar_roll_type > 0)
@@ -2374,8 +2365,7 @@ float VR_AgArmor_DebrisBroken (int e, int whole, float type, float i, glm::vec3 
 		if (t0 && qvne(a1, glm::vec3(0.0f, 0.0f, 0.0f)))
 		{
 			// vector apart = normalize(a1 - a0) * max(0, cvar_hget(cvarh_vr_agarmor_split_impulse));
-			QSETV(OFS_RETURN, qbi::normalize(a1 - a0));
-			v0 = QV(OFS_RETURN);
+			v0 = qbi::normalize(a1 - a0);
 			apart = v0 * qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_agarmor_split_impulse));
 			// entity h0 = VR_AgArmor_DebrisOf(m0, type, i, a0, ang, vel - apart);
 			h0 = qc::VR_AgArmor_DebrisOf(m0, type, i, a0, ang, vel - apart);
@@ -2476,8 +2466,7 @@ float VR_AgArmor_Debris (int e, float i)
 	// out_z = 0;
 	out.z = 0.0f;
 	// return VR_AgArmor_DebrisBroken(e, VR_AgArmor_Model(e, i), e.vr_ar_type, i, at, limbpiece(e, i, 11),
-	I(OFS_RETURN) = qc::VR_AgArmor_Model(e, i);
-	t0 = F(OFS_RETURN);
+	t0 = QF (qc::VR_AgArmor_Model(e, i));
 	bi::limbpiece (Ent (e), i, 11.0f);
 	// e.velocity + normalize(out) * (60 + 40 * random()) + '0 0 120');
 	v0 = E(e)->velocity;
@@ -2951,8 +2940,7 @@ float VR_AgArmor_PushScale (int targ, glm::vec3 at, glm::vec3 dir)
 		return 1.0f;
 	}
 	// float p = ragdollbone(targ, at, QVR_ARMOR_SHOT, normalize(dir));
-	QSETV(OFS_RETURN, qbi::normalize(dir));
-	p = bi::ragdollbone (Ent (targ), at, G->QVR_ARMOR_SHOT_, QV(OFS_RETURN));
+	p = bi::ragdollbone (Ent (targ), at, G->QVR_ARMOR_SHOT_, qbi::normalize(dir));
 	// if(p < 0 || p >= VR_AR_SLOTS || !VR_AgArmor_On(targ, p))
 	t1 = p >= G->VR_GRAB_AMMO_POUCH_;
 	if (((p < 0.0f) || t1) || !qc::VR_AgArmor_On(targ, p))
@@ -2961,8 +2949,7 @@ float VR_AgArmor_PushScale (int targ, glm::vec3 at, glm::vec3 dir)
 		return 1.0f;
 	}
 	// return max(0, cvar_hget(cvarh_vr_agarmor_impulse));
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_agarmor_impulse);
-	return qbi::max_(0.0f, F(OFS_RETURN));
+	return qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_agarmor_impulse));
 }
 
 // vr_agarmor.qc:890

@@ -1492,8 +1492,7 @@ void cu_zombie_paina10 ()
 	// void() cu_zombie_paina10 =[ $paina10, cu_zombie_paina11 ] {
 	QCPP_STATE(100.0f, G->cu_zombie_paina11);
 	// self.cu_customflags = cu_not(self.cu_customflags, cu_CFL_INPAIN | cu_CFL_KNOCKEDDOWN);
-	F(OFS_RETURN) = qc::cu_not(self->cu_customflags, 48.0f);
-	self.set (&qfields::cu_customflags, F(OFS_RETURN));
+	self.set (&qfields::cu_customflags, qc::cu_not(self->cu_customflags, 48.0f));
 	// }
 }
 
@@ -1756,8 +1755,7 @@ void cu_zombie_painb26 ()
 	// void() cu_zombie_painb26 =[ $painb26, cu_zombie_painb27 ] {
 	QCPP_STATE(128.0f, G->cu_zombie_painb27);
 	// self.cu_customflags = cu_not(self.cu_customflags, cu_CFL_INPAIN | cu_CFL_KNOCKEDDOWN);
-	F(OFS_RETURN) = qc::cu_not(self->cu_customflags, 48.0f);
-	self.set (&qfields::cu_customflags, F(OFS_RETURN));
+	self.set (&qfields::cu_customflags, qc::cu_not(self->cu_customflags, 48.0f));
 	// }
 }
 
@@ -1928,8 +1926,7 @@ void cu_zombie_painc16 ()
 	// void() cu_zombie_painc16 =[ $painc16, cu_zombie_painc17 ] {
 	QCPP_STATE(146.0f, G->cu_zombie_painc17);
 	// self.cu_customflags = cu_not(self.cu_customflags, cu_CFL_INPAIN | cu_CFL_KNOCKEDDOWN);
-	F(OFS_RETURN) = qc::cu_not(self->cu_customflags, 48.0f);
-	self.set (&qfields::cu_customflags, F(OFS_RETURN));
+	self.set (&qfields::cu_customflags, qc::cu_not(self->cu_customflags, 48.0f));
 	// }
 }
 
@@ -2052,8 +2049,7 @@ void cu_zombie_paind11 ()
 	// void() cu_zombie_paind11 =[ $paind11, cu_zombie_paind12 ] {
 	QCPP_STATE(159.0f, G->cu_zombie_paind12);
 	// self.cu_customflags = cu_not(self.cu_customflags, cu_CFL_INPAIN | cu_CFL_KNOCKEDDOWN);
-	F(OFS_RETURN) = qc::cu_not(self->cu_customflags, 48.0f);
-	self.set (&qfields::cu_customflags, F(OFS_RETURN));
+	self.set (&qfields::cu_customflags, qc::cu_not(self->cu_customflags, 48.0f));
 	// }
 }
 
@@ -2413,11 +2409,9 @@ void cu_zombie_paine27 ()
 	QCPP_STATE(188.0f, G->cu_zombie_paine28);
 	qc::cu_ai_painforward(1.0f);
 	// self.spawnflags = cu_not(self.spawnflags, cu_SPAWN_LYING); // clear lying spawnflag
-	F(OFS_RETURN) = qc::cu_not(self->spawnflags, G->VR_ATT_DAGGER_);
-	self.set (&qfields::spawnflags, F(OFS_RETURN));
+	self.set (&qfields::spawnflags, qc::cu_not(self->spawnflags, G->VR_ATT_DAGGER_));
 	// self.cu_customflags = cu_not(self.cu_customflags, cu_CFL_INPAIN | cu_CFL_KNOCKEDDOWN);
-	F(OFS_RETURN) = qc::cu_not(self->cu_customflags, 48.0f);
-	self.set (&qfields::cu_customflags, F(OFS_RETURN));
+	self.set (&qfields::cu_customflags, qc::cu_not(self->cu_customflags, 48.0f));
 	// }
 }
 
@@ -2674,8 +2668,7 @@ void cu_zombie_die ()
 	if ((float)((int)self->cu_customflags & (int)G->TRUE_) != 0.0f)
 	{
 		// self.flags = cu_not(self.flags, cu_FL_MONSTER);
-		F(OFS_RETURN) = qc::cu_not(self->flags, G->FL_MONSTER_);
-		self.set (&qfields::flags, F(OFS_RETURN));
+		self.set (&qfields::flags, qc::cu_not(self->flags, G->FL_MONSTER_));
 		// else
 		// self.cu_customflags |= cu_CFL_RETURNED; // remember not to count this as a kill again
 	}

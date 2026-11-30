@@ -1983,17 +1983,12 @@ void VR_FSW_NumKeys (int p)
 			return;
 		}
 		// string hols = sprintf("%g %g %g %g %g %g", VR_FNK_Hol(p, 0), VR_FNK_Hol(p, 1), VR_FNK_Hol(p, 2), VR_FNK_Hol(p, 3),
-		F(OFS_RETURN) = qc::VR_FNK_Hol(p, 0.0f);
-		t0 = F(OFS_RETURN);
-		F(OFS_RETURN) = qc::VR_FNK_Hol(p, 1.0f);
-		t1 = F(OFS_RETURN);
-		F(OFS_RETURN) = qc::VR_FNK_Hol(p, 2.0f);
-		t2 = F(OFS_RETURN);
-		F(OFS_RETURN) = qc::VR_FNK_Hol(p, 3.0f);
+		t0 = qc::VR_FNK_Hol(p, 0.0f);
+		t1 = qc::VR_FNK_Hol(p, 1.0f);
+		t2 = qc::VR_FNK_Hol(p, 2.0f);
 		// VR_FNK_Hol(p, 4), VR_FNK_Hol(p, 5));
-		t3 = F(OFS_RETURN);
-		F(OFS_RETURN) = qc::VR_FNK_Hol(p, 4.0f);
-		t4 = F(OFS_RETURN);
+		t3 = qc::VR_FNK_Hol(p, 3.0f);
+		t4 = qc::VR_FNK_Hol(p, 4.0f);
 		F(OFS_RETURN) = qc::VR_FNK_Hol(p, 5.0f);
 		hols = bi::sprintf (QSTRS(60855, "%g %g %g %g %g %g"), t0, t1, t2, t3, t4, F(OFS_RETURN)).id ();
 		// VR_Test_Check(VR_FNK_Matches(p), sprintf("step %g, %s (left %g, right %g; holsters %s)", vr_fsw_case, vr_fnk_what,

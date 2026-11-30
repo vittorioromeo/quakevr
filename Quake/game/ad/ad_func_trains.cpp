@@ -714,8 +714,7 @@ void ad_func_train_startcorner ()
 	if (self->ad_movestart)
 	{
 		// self.ad_finaldest = ad_func_train_origin(self.ad_movestart);
-		QSETV(OFS_RETURN, qc::ad_func_train_origin(QI(self->ad_movestart.bits ())));
-		self.set (&qfields::ad_finaldest, QV(OFS_RETURN));
+		self.set (&qfields::ad_finaldest, qc::ad_func_train_origin(QI(self->ad_movestart.bits ())));
 		// setorigin (self, self.ad_finaldest);
 		bi::setorigin (G->self, self->ad_finaldest);
 		// self.ad_movetarget = self.ad_movestart;

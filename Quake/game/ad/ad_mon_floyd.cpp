@@ -803,8 +803,7 @@ void ad_floyd_pain (int, int ad_attacker, float ad_damage)
 		{
 			// self.lip = ad_anglemod(self.angles_y - self.ideal_yaw);
 			t1 = QI(self->ideal_yaw);
-			F(OFS_RETURN) = qc::ad_anglemod(self->angles.y - QF(t1));
-			self.set (&qfields::lip, F(OFS_RETURN));
+			self.set (&qfields::lip, qc::ad_anglemod(self->angles.y - QF(t1)));
 			// if (self.lip > 90 && self.lip < 270) {
 			t0 = self->lip > 90.0f;
 			if (QI(t0))
@@ -1414,8 +1413,7 @@ void ad_monster_floyd ()
 			QSETF(G->self, fld::angles_y, 565835, F(OFS_RETURN));
 		}
 		// setsize(self, ad_get_floyd_mins(self), ad_get_floyd_maxs(self));
-		QSETV(OFS_RETURN, qc::ad_get_floyd_mins(G->self.ofs ()));
-		v0 = QV(OFS_RETURN);
+		v0 = qc::ad_get_floyd_mins(G->self.ofs ());
 		QSETV(OFS_RETURN, qc::ad_get_floyd_maxs(G->self.ofs ()));
 		bi::setsize (G->self, v0, QV(OFS_RETURN));
 		// self.ad_bbmins = self.mins; self.ad_bbmaxs = self.maxs;

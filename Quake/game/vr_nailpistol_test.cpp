@@ -202,11 +202,9 @@ void VR_NPT_EmptyShow (int p)
 	// p.holsterweaponflags3 = 0;
 	Ent (p).set (&qfields::holsterweaponflags3, 0.0f);
 	// p.holsterweaponinst3 = WeaponInst_Carried(WID_NAILPISTOL, 0, 0);
-	I(OFS_RETURN) = qc::WeaponInst_Carried(29.0f, 0.0f, 0.0f);
-	Ent (p).set (&qfields::holsterweaponinst3, Ent (I(OFS_RETURN)));
+	Ent (p).set (&qfields::holsterweaponinst3, game::Ent (qc::WeaponInst_Carried(29.0f, 0.0f, 0.0f)));
 	// p.holsterweaponmodel3 = WeaponIdToModel(WID_NAILPISTOL, 0);
-	I(OFS_RETURN) = qc::WeaponIdToModel(29.0f, 0.0f);
-	Ent (p).set (&qfields::holsterweaponmodel3, game::Str (I(OFS_RETURN)));
+	Ent (p).set (&qfields::holsterweaponmodel3, game::Str (qc::WeaponIdToModel(29.0f, 0.0f)));
 	// p.holsterweapon5 = WID_NAILPISTOL;
 	Ent (p).set (&qfields::holsterweapon5, 29.0f);
 	// p.holsterweaponflags5 = 0;
@@ -216,8 +214,7 @@ void VR_NPT_EmptyShow (int p)
 	I(OFS_RETURN) = qc::WeaponInst_Carried(29.0f, F(OFS_RETURN), 0.0f);
 	Ent (p).set (&qfields::holsterweaponinst5, Ent (I(OFS_RETURN)));
 	// p.holsterweaponmodel5 = WeaponIdToModel(WID_NAILPISTOL, 0);
-	I(OFS_RETURN) = qc::WeaponIdToModel(29.0f, 0.0f);
-	Ent (p).set (&qfields::holsterweaponmodel5, game::Str (I(OFS_RETURN)));
+	Ent (p).set (&qfields::holsterweaponmodel5, game::Str (qc::WeaponIdToModel(29.0f, 0.0f)));
 	// makevectors([0, p.v_angle_y, 0]);
 	bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->v_angle.y);
 	// for(float k = 0; k < 2; k++)

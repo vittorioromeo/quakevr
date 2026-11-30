@@ -377,8 +377,7 @@ void rotate_entity_think ()
 	// self.angles = self.angles + (self.rotate * t);
 	self.set (&qfields::angles, self->angles + (self->rotate * t));
 	// self.angles = SUB_NormalizeAngles(self.angles);
-	QSETV(OFS_RETURN, qc::SUB_NormalizeAngles(self->angles));
-	self.set (&qfields::angles, QV(OFS_RETURN));
+	self.set (&qfields::angles, qc::SUB_NormalizeAngles(self->angles));
 	// RotateTargets();
 	qc::RotateTargets();
 	// self.nextthink = time + 0.02;
@@ -945,8 +944,7 @@ void rotate_train_next ()
 	if ((float)((int)E(targ)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// self.finalangle = SUB_NormalizeAngles(targ.angles);
-		QSETV(OFS_RETURN, qc::SUB_NormalizeAngles(E(targ)->angles));
-		self.set (&qfields::finalangle, QV(OFS_RETURN));
+		self.set (&qfields::finalangle, qc::SUB_NormalizeAngles(E(targ)->angles));
 		// self.rotate = (targ.angles - self.angles) * div;
 		self.set (&qfields::rotate, (E(targ)->angles - self->angles) * div);
 	}
@@ -992,8 +990,7 @@ void rotate_train_find ()
 		// self.angles = targ.angles;
 		self.set (&qfields::angles, E(targ)->angles);
 		// self.finalangle = SUB_NormalizeAngles(targ.angles);
-		QSETV(OFS_RETURN, qc::SUB_NormalizeAngles(E(targ)->angles));
-		self.set (&qfields::finalangle, QV(OFS_RETURN));
+		self.set (&qfields::finalangle, qc::SUB_NormalizeAngles(E(targ)->angles));
 	}
 	// self.path = targ.target;
 	self.set (&qfields::path, E(targ)->target);

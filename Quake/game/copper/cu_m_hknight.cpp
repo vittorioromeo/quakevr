@@ -991,8 +991,7 @@ void cu_hknight_bolt (glm::vec3 cu_dir, glm::vec3 cu_org)
 		v0 = (self->origin + cu_org) + (cu_dir * 20.0f);
 		cu_spike = qc::cu_launch_projectile(v0, cu_dir * 600.0f, QSTR(55222, "knightspike"));
 		// cu_SUB_ChangeModel (cu_spike, VR_ModelOr("progs/k_spike2.mdl", "progs/k_spike.mdl"));
-		I(OFS_RETURN) = qc::VR_ModelOr(QSTR(76083, "progs/k_spike2.mdl"), QSTR(55560, "progs/k_spike.mdl"));
-		qc::cu_SUB_ChangeModel(cu_spike, QI(F(OFS_RETURN)));
+		qc::cu_SUB_ChangeModel(cu_spike, QI(QF (qc::VR_ModelOr(QSTR(76083, "progs/k_spike2.mdl"), QSTR(55560, "progs/k_spike.mdl")))));
 		// cu_spike.dmg = 16 + 8 * random();
 		t0 = 8.0f * qbi::random();
 		Ent (cu_spike).set (&qfields::dmg, 16.0f + t0);
@@ -1045,8 +1044,7 @@ void cu_hknight_shot (float cu_h_offset, float cu_v_offset)
 	// makevectors(cu_vec);
 	bi::makevectors (cu_vec);
 	// cu_vec = normalize(v_forward) + '0 0 0.05' * cu_v_offset;
-	QSETV(OFS_RETURN, qbi::normalize(G->v_forward));
-	cu_vec = QV(OFS_RETURN) + (glm::vec3(0.0f, 0.0f, 0.0500000007f) * cu_v_offset);
+	cu_vec = qbi::normalize(G->v_forward) + (glm::vec3(0.0f, 0.0f, 0.0500000007f) * cu_v_offset);
 	// cu_hknight_bolt(cu_vec, '0 0 8');
 	qc::cu_hknight_bolt(cu_vec, glm::vec3(0.0f, 0.0f, 8.0f));
 	// }
@@ -1065,8 +1063,7 @@ void cu_hknight_shot2 (float cu_v_offset)
 	// cu_vec += cu_enemy_aim_vertical();
 	cu_vec = cu_vec + qc::cu_enemy_aim_vertical();
 	// cu_vec = normalize(cu_vec) + '0 0 0.02' * cu_v_offset;
-	QSETV(OFS_RETURN, qbi::normalize(cu_vec));
-	cu_vec = QV(OFS_RETURN) + (glm::vec3(0.0f, 0.0f, 0.0199999996f) * cu_v_offset);
+	cu_vec = qbi::normalize(cu_vec) + (glm::vec3(0.0f, 0.0f, 0.0199999996f) * cu_v_offset);
 	// cu_hknight_bolt(cu_vec, '0 0 22');
 	qc::cu_hknight_bolt(cu_vec, glm::vec3(0.0f, 0.0f, 22.0f));
 	// }

@@ -105,8 +105,7 @@ void ad_Particle_Bullet ()
 		t0 = qbi::random() < 0.800000012f;
 		if (QI(t0))
 		{
-			F(OFS_RETURN) = qbi::rint(qbi::random() * 4.0f);
-			self.set (&qfields::lip, F(OFS_RETURN));
+			self.set (&qfields::lip, qbi::rint(qbi::random() * 4.0f));
 			// else self.lip = 112 + rint(random()*4);
 		}
 		else
@@ -2291,8 +2290,7 @@ void ad_Steer_HomingMissile ()
 	v0 = E(self->enemy)->origin + self->v_angle;
 	self.set (&qfields::ad_finaldest, v0);
 	// self.ad_attack_track = normalize(self.ad_finaldest - self.origin);
-	QSETV(OFS_RETURN, qbi::normalize(self->ad_finaldest - self->origin));
-	self.set (&qfields::ad_attack_track, QV(OFS_RETURN));
+	self.set (&qfields::ad_attack_track, qbi::normalize(self->ad_finaldest - self->origin));
 	// self.velocity = self.ad_attack_track * self.ad_attack_speed;
 	v0 = self->ad_attack_track * self->ad_attack_speed;
 	self.set (&qfields::velocity, v0);
@@ -2598,8 +2596,7 @@ void ad_Touch_Missile ()
 				game::self ().set (&qfields::ad_gib1frame, 9.0f);
 				// ad_ThrowGib(11, rint(0.5 + random()*3) );
 				t0 = qbi::random() * 3.0f;
-				F(OFS_RETURN) = qbi::rint(0.5f + t0);
-				qc::ad_ThrowGib(11.0f, F(OFS_RETURN));
+				qc::ad_ThrowGib(11.0f, qbi::rint(0.5f + t0));
 				// self.origin = self.oldorigin;
 				game::self ().set (&qfields::origin, E(G->self)->oldorigin);
 				// else if (self.ad_classtype == ad_CT_PROJ_ARMY) self.pos1 = ad_DAMAGE_RLARMY;
@@ -2715,8 +2712,7 @@ void ad_Touch_Missile ()
 				// ad_PlayLavaShieldSound(other);
 				qc::ad_PlayLavaShieldSound(G->other.ofs ());
 				// self.dmg = floor(self.dmg * 0.5);
-				F(OFS_RETURN) = qbi::floor(E(G->self)->dmg * 0.5f);
-				game::self ().set (&qfields::dmg, F(OFS_RETURN));
+				game::self ().set (&qfields::dmg, qbi::floor(E(G->self)->dmg * 0.5f));
 				// if (self.dmg <= 0) self.dmg = 0;
 				if (E(G->self)->dmg <= 0.0f)
 				{
@@ -2960,8 +2956,7 @@ void ad_Steer_LimitedMissile ()
 					self.set (&qfields::ad_attack_steering, self->ad_attack_steering + G->VR_MELEE_RELOAD_FROM_);
 				}
 				// self.ad_attack_track = normalize(self.ad_attack_track);
-				QSETV(OFS_RETURN, qbi::normalize(self->ad_attack_track));
-				self.set (&qfields::ad_attack_track, QV(OFS_RETURN));
+				self.set (&qfields::ad_attack_track, qbi::normalize(self->ad_attack_track));
 				// else self.ad_attack_disabled = ad_TRUE;
 			}
 			else
@@ -4017,11 +4012,9 @@ void ad_MonsterFireGrenade (glm::vec3 ad_grenade_org, glm::vec3 ad_grenade_enemy
 	}
 	else
 	{
-		F(OFS_RETURN) = qc::ad_MonsterGrenadeSpeed();
-		self.set (&qfields::ad_attack_speed, F(OFS_RETURN));
+		self.set (&qfields::ad_attack_speed, qc::ad_MonsterGrenadeSpeed());
 		// self.ad_attack_elev = ad_SUB_Elevation(self.ad_attack_elev, ad_grenade_org, ad_grenade_enemyorg, self.ad_attack_speed);
-		F(OFS_RETURN) = qc::ad_SUB_Elevation(self->ad_attack_elev, ad_grenade_org, ad_grenade_enemyorg, self->ad_attack_speed);
-		self.set (&qfields::ad_attack_elev, F(OFS_RETURN));
+		self.set (&qfields::ad_attack_elev, qc::ad_SUB_Elevation(self->ad_attack_elev, ad_grenade_org, ad_grenade_enemyorg, self->ad_attack_speed));
 		// ad_ang = vectoangles(ad_grenade_enemyorg - ad_grenade_org);
 		ad_ang = bi::vectoangles (ad_grenade_enemyorg - ad_grenade_org);
 		// ad_ang_x = -self.ad_attack_elev;

@@ -664,14 +664,12 @@ void ad_func_door_secret ()
 		// if (self.spawnflags & ad_SECRET_1ST_DOWN) self. t_width = fabs(v_up * self.size);
 		if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 		{
-			F(OFS_RETURN) = qbi::fabs(qdot(G->v_up, E(G->self)->size));
-			game::self ().set (&qfields::t_width, F(OFS_RETURN));
+			game::self ().set (&qfields::t_width, qbi::fabs(qdot(G->v_up, E(G->self)->size)));
 			// else self. t_width = fabs(v_right * self.size);
 		}
 		else
 		{
-			F(OFS_RETURN) = qbi::fabs(qdot(G->v_right, E(G->self)->size));
-			game::self ().set (&qfields::t_width, F(OFS_RETURN));
+			game::self ().set (&qfields::t_width, qbi::fabs(qdot(G->v_right, E(G->self)->size)));
 			// if (self.spawnflags & ad_SECRET_1ST_DOWN) self.dest1 = self.origin - v_up * self.t_width;
 		}
 	}
@@ -689,8 +687,7 @@ void ad_func_door_secret ()
 	}
 	if (!QI(E(G->self)->t_length))
 	{
-		F(OFS_RETURN) = qbi::fabs(qdot(E(G->self)->movedir, E(G->self)->size));
-		game::self ().set (&qfields::t_length, F(OFS_RETURN));
+		game::self ().set (&qfields::t_length, qbi::fabs(qdot(E(G->self)->movedir, E(G->self)->size)));
 	}
 	// self.dest2 = self.dest1 + self.movedir * self.t_length;
 	v0 = E(G->self)->dest1 + (E(G->self)->movedir * E(G->self)->t_length);

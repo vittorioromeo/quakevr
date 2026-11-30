@@ -382,8 +382,7 @@ float VR_Run_TestCheck (float w, float g_, float m)
 		bi::bprint (bi::sprintf (QSTRS(57074, "vr_run_check: loadout not start gun/melee %g (items %g, hols..."), w, E(p)->items, E(p)->holsterweapon2, E(p)->holsterweapon3));
 	}
 	// if((VR_Run_Damage(p, world, 10) != (g ? 20 : 10)) || (VR_Run_Damage(world, p, 10) != 10))
-	F(OFS_RETURN) = qc::VR_Run_Damage(p, G->world.ofs (), 10.0f);
-	t1 = F(OFS_RETURN);
+	t1 = qc::VR_Run_Damage(p, G->world.ofs (), 10.0f);
 	if (g_ != 0.0f)
 	{
 		ternary = 20.0f;
@@ -396,16 +395,14 @@ float VR_Run_TestCheck (float w, float g_, float m)
 	{
 		// { ok = FALSE; bprint(sprintf("vr_run_check: a 10 hit does %g, glass cannon %g\n", VR_Run_Damage(p, world, 10), g)); }
 		ok = G->cVR_OffHand;
-		F(OFS_RETURN) = qc::VR_Run_Damage(p, G->world.ofs (), 10.0f);
-		bi::bprint (bi::sprintf (QSTRS(57075, "vr_run_check: a 10 hit does %g, glass cannon %g\n"), F(OFS_RETURN), g_));
+		bi::bprint (bi::sprintf (QSTRS(57075, "vr_run_check: a 10 hit does %g, glass cannon %g\n"), qc::VR_Run_Damage(p, G->world.ofs (), 10.0f), g_));
 	}
 	// if((VR_Run_RefusesFire(WID_SHOTGUN) != m) || (VR_Run_RefusesPickup(WID_REVOLVER) != m) || VR_Run_RefusesFire(WID_AXE))
 	if ((qc::VR_Run_RefusesFire(4.0f) != m || qc::VR_Run_RefusesPickup(31.0f) != m) || qc::VR_Run_RefusesFire(2.0f))
 	{
 		// { ok = FALSE; bprint(sprintf("vr_run_check: guns refused %g, melee only %g\n", VR_Run_RefusesFire(WID_SHOTGUN), m)); }
 		ok = G->cVR_OffHand;
-		F(OFS_RETURN) = qc::VR_Run_RefusesFire(4.0f);
-		bi::bprint (bi::sprintf (QSTRS(57076, "vr_run_check: guns refused %g, melee only %g\n"), F(OFS_RETURN), m));
+		bi::bprint (bi::sprintf (QSTRS(57076, "vr_run_check: guns refused %g, melee only %g\n"), qc::VR_Run_RefusesFire(4.0f), m));
 	}
 	// return ok;
 	return ok;

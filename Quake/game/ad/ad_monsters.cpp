@@ -548,8 +548,7 @@ void ad_monster_footstep (float ad_altfoot)
 		if (self->ad_altsteplast < 1.0f)
 		{
 			t0 = qbi::random() * 4.0f;
-			F(OFS_RETURN) = qbi::rint(1.0f + t0);
-			self.set (&qfields::ad_altsteplast, F(OFS_RETURN));
+			self.set (&qfields::ad_altsteplast, qbi::rint(1.0f + t0));
 		}
 		// ad_footstepnext = rint(self.ad_altsteplast + 1);
 		ad_footstepnext = qbi::rint(self->ad_altsteplast + 1.0f);
@@ -571,8 +570,7 @@ void ad_monster_footstep (float ad_altfoot)
 		if (self->ad_steplast < 1.0f)
 		{
 			t0 = qbi::random() * 4.0f;
-			F(OFS_RETURN) = qbi::rint(1.0f + t0);
-			self.set (&qfields::ad_steplast, F(OFS_RETURN));
+			self.set (&qfields::ad_steplast, qbi::rint(1.0f + t0));
 		}
 		// if (self.flags & ad_FL_CLIENT) {
 		if ((float)((int)self->flags & (int)G->FL_CLIENT_) != 0.0f)
@@ -1625,8 +1623,7 @@ void ad_monster_spawn ()
 	// if (self.ad_exactskin > 0) self.skin = rint(self.ad_exactskin);
 	if (E(G->self)->ad_exactskin > 0.0f)
 	{
-		F(OFS_RETURN) = qbi::rint(E(G->self)->ad_exactskin);
-		game::self ().set (&qfields::skin, F(OFS_RETURN));
+		game::self ().set (&qfields::skin, qbi::rint(E(G->self)->ad_exactskin));
 		// else if (self.ad_randomskin > 1) self.skin = rint(random()*(self.ad_randomskin-1));
 	}
 	else if (E(G->self)->ad_randomskin > 1.0f)

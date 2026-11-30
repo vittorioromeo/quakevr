@@ -182,8 +182,7 @@ void cu_teleport_enter_limbo (int cu_client, int cu_dst, float cu_tfog, float cu
 	// cu_client.goalentity = cu_dst;
 	Ent (cu_client).set (&qfields::goalentity, Ent (cu_dst));
 	// cu_client.dest = cu_Vector(cu_tfog, cu_nofwd, 0); // z is for the 'force' flag
-	QSETV(OFS_RETURN, qc::cu_Vector(cu_tfog, cu_nofwd, 0.0f));
-	Ent (cu_client).set (&qfields::dest, QV(OFS_RETURN));
+	Ent (cu_client).set (&qfields::dest, qc::cu_Vector(cu_tfog, cu_nofwd, 0.0f));
 	// cu_client.velocity = cu_VEC_ORIGIN;
 	Ent (cu_client).set (&qfields::velocity, G->VEC_ORIGIN_);
 	// cu_client.model = cu_string_null;
@@ -209,11 +208,9 @@ void cu_teleport_exit_limbo (int cu_client)
 	// cu_RestoreItemEffects(cu_client);
 	qc::cu_RestoreItemEffects(cu_client);
 	// cu_client.flags = cu_not(cu_client.flags, cu_FL_NOTARGET);
-	F(OFS_RETURN) = qc::cu_not(E(cu_client)->flags, G->VR_HANDGUARD_MAIN_);
-	Ent (cu_client).set (&qfields::flags, F(OFS_RETURN));
+	Ent (cu_client).set (&qfields::flags, qc::cu_not(E(cu_client)->flags, G->VR_HANDGUARD_MAIN_));
 	// cu_client.cu_customflags = cu_not(cu_client.cu_customflags, cu_CFL_LIMBO);
-	F(OFS_RETURN) = qc::cu_not(E(cu_client)->cu_customflags, G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_);
-	Ent (cu_client).set (&qfields::cu_customflags, F(OFS_RETURN));
+	Ent (cu_client).set (&qfields::cu_customflags, qc::cu_not(E(cu_client)->cu_customflags, G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_));
 	// cu_client.takedamage = cu_DAMAGE_AIM;
 	Ent (cu_client).set (&qfields::takedamage, G->VR_ATT_DAGGER_);
 	// cu_client.solid = cu_SOLID_SLIDEBOX;
@@ -567,8 +564,7 @@ s803660:
 		Ent (cu_traveler).set (&qfields::velocity, G->VEC_ORIGIN_);
 		// cu_traveler.flags = cu_not(cu_traveler.flags, cu_FL_ONGROUND);
 	}
-	F(OFS_RETURN) = qc::cu_not(E(cu_traveler)->flags, G->FL_ONGROUND_);
-	Ent (cu_traveler).set (&qfields::flags, F(OFS_RETURN));
+	Ent (cu_traveler).set (&qfields::flags, qc::cu_not(E(cu_traveler)->flags, G->FL_ONGROUND_));
 	// }
 }
 
@@ -1156,8 +1152,7 @@ void cu_info_teleport_target ()
 	// setsize(self,cu_VEC_HULL_MIN,cu_VEC_HULL_MAX);
 	bi::setsize (G->self, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
 	// self.count = cu_zeroconvertdefault(self.count, -1);
-	F(OFS_RETURN) = qc::cu_zeroconvertdefault(self->count, -1.0f);
-	self.set (&qfields::count, F(OFS_RETURN));
+	self.set (&qfields::count, qc::cu_zeroconvertdefault(self->count, -1.0f));
 	// self.use = cu_teleport_target_use;
 	self.set (&qfields::use, G->cu_teleport_target_use);
 	// cu_fog_fixKeys();
@@ -1247,8 +1242,7 @@ void cu_trigger_teleport_setup ()
 	// self.use = cu_teleport_use;
 	self.set (&qfields::use, G->cu_teleport_use);
 	// self.count = cu_zeroconvertdefault(self.count, -1);
-	F(OFS_RETURN) = qc::cu_zeroconvertdefault(self->count, -1.0f);
-	self.set (&qfields::count, F(OFS_RETURN));
+	self.set (&qfields::count, qc::cu_zeroconvertdefault(self->count, -1.0f));
 	// if (!(self.spawnflags & cu_TELEPORT_SILENT))
 	if (!QI((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_)))
 	{

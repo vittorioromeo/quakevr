@@ -737,8 +737,7 @@ void ad_item_restore ()
 			if (self->ad_frame_box == -1.0f)
 			{
 				t0 = qbi::random() * 6.0f;
-				F(OFS_RETURN) = qbi::rint(1.0f + t0);
-				self.set (&qfields::frame, F(OFS_RETURN));
+				self.set (&qfields::frame, qbi::rint(1.0f + t0));
 				// else if (self.ad_frame_box > 7) self.ad_frame_box = 1;
 			}
 			else if (self->ad_frame_box > 7.0f)
@@ -1454,8 +1453,7 @@ void ad_item_healthvial ()
 	if (self->healamount < 1.0f)
 	{
 		t0 = QI(qbi::random() * 3.0f);
-		F(OFS_RETURN) = qbi::rint(2.0f + QF(t0));
-		self.set (&qfields::healamount, F(OFS_RETURN));
+		self.set (&qfields::healamount, qbi::rint(2.0f + QF(t0)));
 	}
 	// self.noise = ad_SOUND_HEAL05;
 	self.set (&qfields::noise, game::Str (G->ad_SOUND_HEAL05));
@@ -3145,8 +3143,7 @@ void ad_item_ammo_setup ()
 		bi::setorigin (G->self, self->oldorigin);
 	}
 	// self.skin = ad_item_skintype(self);
-	F(OFS_RETURN) = qc::ad_item_skintype(G->self.ofs ());
-	self.set (&qfields::skin, F(OFS_RETURN));
+	self.set (&qfields::skin, qc::ad_item_skintype(G->self.ofs ()));
 	// if (world.ad_no_item_rotate && self.angles_y == 0) self.angles_y = 360;
 	t0 = QI(E(G->world)->ad_no_item_rotate);
 	t1 = QF(t0) != 0.0f;

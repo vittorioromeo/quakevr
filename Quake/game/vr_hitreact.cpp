@@ -125,8 +125,7 @@ float VR_HitReact_Dist (float dist)
 		self.set (&qfields::vr_hr_hitch, glm::vec3(0.0f, 0.0f, 0.0f));
 		// float moved = walkmove(vectoyaw(hitch), vlen(hitch));
 		t0 = bi::vectoyaw (hitch);
-		F(OFS_RETURN) = qbi::vlen(hitch);
-		moved = bi::walkmove (t0, F(OFS_RETURN));
+		moved = bi::walkmove (t0, qbi::vlen(hitch));
 		// if(cvar_hget(cvarh_vr_hit_react_debug))
 		t0 = qbi::cvar_hget(G->cvarh_vr_hit_react_debug) != 0.0f;
 		if (QI(t0))
@@ -199,8 +198,7 @@ void VR_HitReact_Hit (int targ, int inflictor, int attacker, float take)
 	// share = min(max(share, 0), 1);
 	share = qbi::min_(qbi::max_(share, 0.0f), 1.0f);
 	// hitreact(targ, at, dir, part, min(255, take), share);
-	F(OFS_RETURN) = qbi::min_(255.0f, take);
-	bi::hitreact (Ent (targ), at, dir, part, F(OFS_RETURN), share);
+	bi::hitreact (Ent (targ), at, dir, part, qbi::min_(255.0f, take), share);
 	// VR_HitReact_Slow(targ, at, dir, part, share);
 	qc::VR_HitReact_Slow(targ, at, dir, part, share);
 	// };
@@ -218,8 +216,7 @@ void VR_HitReact_Slow (int targ, glm::vec3 at, glm::vec3 dir, float part, float 
 	Ent (targ).set (&qfields::vr_hr_hitch, glm::vec3(0.0f, 0.0f, 0.0f));
 	// float s = min(1, 1.4 * sqrt(share)) * cvar_hget(cvarh_vr_hit_react_slow);
 	t0 = QI(1.39999998f * qbi::sqrt(share));
-	F(OFS_RETURN) = qbi::min_(1.0f, QF(t0));
-	t0 = QI(F(OFS_RETURN));
+	t0 = QI(qbi::min_(1.0f, QF(t0)));
 	s = QF(t0) * qbi::cvar_hget(G->cvarh_vr_hit_react_slow);
 	// if(s <= 0)
 	if (s <= 0.0f)
@@ -258,8 +255,7 @@ void VR_HitReact_Slow (int targ, glm::vec3 at, glm::vec3 dir, float part, float 
 		if (qvne(side, glm::vec3(0.0f, 0.0f, 0.0f)))
 		{
 			// targ.vr_hr_hitch = normalize(side) * (4 * s) + flat * (2 * s);
-			QSETV(OFS_RETURN, qbi::normalize(side));
-			v0 = QV(OFS_RETURN) * (4.0f * s);
+			v0 = qbi::normalize(side) * (4.0f * s);
 			v0 = v0 + (flat * (2.0f * s));
 			Ent (targ).set (&qfields::vr_hr_hitch, v0);
 		}
@@ -275,8 +271,7 @@ void VR_HitReact_Slow (int targ, glm::vec3 at, glm::vec3 dir, float part, float 
 	// float now = VR_HitReact_Scale(targ);
 	now = qc::VR_HitReact_Scale(targ);
 	// targ.vr_hr_slow = min(now, slow);
-	F(OFS_RETURN) = qbi::min_(now, slow);
-	Ent (targ).set (&qfields::vr_hr_slow, F(OFS_RETURN));
+	Ent (targ).set (&qfields::vr_hr_slow, qbi::min_(now, slow));
 	// targ.vr_hr_start = time;
 	Ent (targ).set (&qfields::vr_hr_start, G->time);
 	// targ.vr_hr_until = time + dur;
@@ -453,8 +448,7 @@ float VR_Guard_Aware (int m, int pl)
 	// makevectors(f);
 	bi::makevectors (f);
 	// return normalize(d) * v_forward >= cos(VR_GUARD_FOV * 0.017453292);
-	QSETV(OFS_RETURN, qbi::normalize(d));
-	return qdot(QV(OFS_RETURN), G->v_forward) >= -0.258819044f;
+	return qdot(qbi::normalize(d), G->v_forward) >= -0.258819044f;
 }
 
 // vr_hitreact.qc:268

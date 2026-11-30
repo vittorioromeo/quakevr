@@ -298,8 +298,7 @@ void VR_DPT_Frame ()
 			t0 = !qc::VR_DPT_Pellet(g_, 1.0f + t0);
 			qc::VR_AGT_Check(QSTR(73894, "drawnpose nail pistol: a pellet 3 units past its front end n..."), t0);
 			// VR_AGT_Check("drawnpose nail pistol: a pellet across its middle counted", VR_DPT_Pellet(g, 0.5));
-			F(OFS_RETURN) = qc::VR_DPT_Pellet(g_, 0.5f);
-			qc::VR_AGT_Check(QSTR(73895, "drawnpose nail pistol: a pellet across its middle counted"), F(OFS_RETURN));
+			qc::VR_AGT_Check(QSTR(73895, "drawnpose nail pistol: a pellet across its middle counted"), qc::VR_DPT_Pellet(g_, 0.5f));
 		}
 		// makevectors('0 1 0' * g.angles_y);
 		bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(g_)->angles.y);

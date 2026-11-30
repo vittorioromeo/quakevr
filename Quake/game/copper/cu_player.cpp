@@ -999,8 +999,7 @@ void cu_PainSound ()
 	if (self->cu_pain_finished > G->time)
 	{
 		// self.cu_customflags = cu_not(self.cu_customflags, cu_CFL_AXEHITME );
-		F(OFS_RETURN) = qc::cu_not(self->cu_customflags, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-		self.set (&qfields::cu_customflags, F(OFS_RETURN));
+		self.set (&qfields::cu_customflags, qc::cu_not(self->cu_customflags, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
 		// return;
 		return;
 	}
@@ -1010,8 +1009,7 @@ void cu_PainSound ()
 	if ((float)((int)self->cu_customflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 	{
 		// self.cu_customflags = cu_not(self.cu_customflags, cu_CFL_AXEHITME );
-		F(OFS_RETURN) = qc::cu_not(self->cu_customflags, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-		self.set (&qfields::cu_customflags, F(OFS_RETURN));
+		self.set (&qfields::cu_customflags, qc::cu_not(self->cu_customflags, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
 		// sound (self, cu_CHAN_VOICE, "player/axhit1.wav", 1, cu_ATTN_NORM);
 		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(61173, "player/axhit1.wav"), 1.0f, G->TRUE_);
 		// return;
@@ -1419,8 +1417,7 @@ void cu_PlayerDie ()
 	// self.modelindex = cu_modelindex_player; // don't use eyes
 	self.set (&qfields::modelindex, G->cu_modelindex_player);
 	// self.items = cu_not(self.items, cu_IT_INVISIBILITY | cu_IT_INVULNERABILITY | cu_IT_SUIT | cu_IT_QUAD);
-	F(OFS_RETURN) = qc::cu_not(self->items, 7864320.0f);
-	self.set (&qfields::items, F(OFS_RETURN));
+	self.set (&qfields::items, qc::cu_not(self->items, 7864320.0f));
 	// self.effects = 0;
 	self.set (&qfields::effects, 0.0f);
 	// cu_clientsAlive -= 1;

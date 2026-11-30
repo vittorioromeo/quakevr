@@ -984,24 +984,21 @@ void cu_shub_finale_4 ()
 				{
 					// cu_ThrowGib ("progs/gib1.mdl", cu_GibVelocityForHealth(-150 - random() * 180));
 					t3 = qbi::random() * 180.0f;
-					QSETV(OFS_RETURN, qc::cu_GibVelocityForHealth(-150.0f - t3));
-					qc::cu_ThrowGib(QSTR(53702, "progs/gib1.mdl"), QV(OFS_RETURN));
+					qc::cu_ThrowGib(QSTR(53702, "progs/gib1.mdl"), qc::cu_GibVelocityForHealth(-150.0f - t3));
 					// else if (cu_r < 0.6)
 				}
 				else if (cu_r < 0.600000024f)
 				{
 					// cu_ThrowGib ("progs/gib2.mdl", cu_GibVelocityForHealth(-150 - random() * 180));
 					t3 = qbi::random() * 180.0f;
-					QSETV(OFS_RETURN, qc::cu_GibVelocityForHealth(-150.0f - t3));
-					qc::cu_ThrowGib(QSTR(53703, "progs/gib2.mdl"), QV(OFS_RETURN));
+					qc::cu_ThrowGib(QSTR(53703, "progs/gib2.mdl"), qc::cu_GibVelocityForHealth(-150.0f - t3));
 					// else
 					// cu_ThrowGib ("progs/gib3.mdl", cu_GibVelocityForHealth(-150 - random() * 180));
 				}
 				else
 				{
 					t3 = qbi::random() * 180.0f;
-					QSETV(OFS_RETURN, qc::cu_GibVelocityForHealth(-150.0f - t3));
-					qc::cu_ThrowGib(QSTR(53704, "progs/gib3.mdl"), QV(OFS_RETURN));
+					qc::cu_ThrowGib(QSTR(53704, "progs/gib3.mdl"), qc::cu_GibVelocityForHealth(-150.0f - t3));
 					// }
 				}
 				y = y + 32.0f;

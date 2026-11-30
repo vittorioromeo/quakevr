@@ -8376,8 +8376,7 @@ int VR_FLT_FlareAt (glm::vec3 xAt)
 	dir = qbi::normalize(dir);
 	// entity f = VR_Flare_Launch(xAt - dir * 40, dir, cvar_hget(cvarh_vr_flaregun_speed), '0 0 0');
 	v0 = xAt - (dir * 40.0f);
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_flaregun_speed);
-	f = qc::VR_Flare_Launch(v0, dir, F(OFS_RETURN), glm::vec3(0.0f, 0.0f, 0.0f));
+	f = qc::VR_Flare_Launch(v0, dir, qbi::cvar_hget(G->cvarh_vr_flaregun_speed), glm::vec3(0.0f, 0.0f, 0.0f));
 	// self = os;
 	G->self = Ent (os);
 	// return f;
@@ -8438,18 +8437,15 @@ void VR_FLT_Give (float req)
 		I(OFS_RETURN) = qc::WeaponInst_Carried(30.0f, F(OFS_RETURN), 0.0f);
 		Ent (p).set (&qfields::holsterweaponinst3, Ent (I(OFS_RETURN)));
 		// p.holsterweaponmodel3 = WeaponIdToModel(WID_FLAREGUN, 0);
-		I(OFS_RETURN) = qc::WeaponIdToModel(30.0f, 0.0f);
-		Ent (p).set (&qfields::holsterweaponmodel3, game::Str (I(OFS_RETURN)));
+		Ent (p).set (&qfields::holsterweaponmodel3, game::Str (qc::WeaponIdToModel(30.0f, 0.0f)));
 		// p.holsterweapon5 = WID_FLAREGUN;
 		Ent (p).set (&qfields::holsterweapon5, 30.0f);
 		// p.holsterweaponflags5 = 0;
 		Ent (p).set (&qfields::holsterweaponflags5, 0.0f);
 		// p.holsterweaponinst5 = WeaponInst_Carried(WID_FLAREGUN, 1, 0); // (one fired: skin 1)
-		I(OFS_RETURN) = qc::WeaponInst_Carried(30.0f, 1.0f, 0.0f);
-		Ent (p).set (&qfields::holsterweaponinst5, Ent (I(OFS_RETURN)));
+		Ent (p).set (&qfields::holsterweaponinst5, game::Ent (qc::WeaponInst_Carried(30.0f, 1.0f, 0.0f)));
 		// p.holsterweaponmodel5 = WeaponIdToModel(WID_FLAREGUN, 0);
-		I(OFS_RETURN) = qc::WeaponIdToModel(30.0f, 0.0f);
-		Ent (p).set (&qfields::holsterweaponmodel5, game::Str (I(OFS_RETURN)));
+		Ent (p).set (&qfields::holsterweaponmodel5, game::Str (qc::WeaponIdToModel(30.0f, 0.0f)));
 		// dprint("flaretest: a flare gun in the right hip (loaded) and the right upper holster (one fired)\n");
 		bi::dprint (QSTRS(75450, "flaretest: a flare gun in the right hip (loaded) and the rig..."));
 		// self = os;

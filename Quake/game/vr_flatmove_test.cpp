@@ -342,8 +342,7 @@ void VR_FlatMoveTest_Frame ()
 		v0.x = E(p)->velocity.x;
 		v0.y = E(p)->velocity.y;
 		v0.z = 0.0f;
-		F(OFS_RETURN) = qbi::vlen(v0);
-		bi::bprint (bi::sprintf (QSTRS(60765, "flatmove: timed out: mode %g, speed %.1f, waterlevel %g, z %..."), ask, F(OFS_RETURN), E(p)->waterlevel, E(p)->origin.z, G->vr_fmt_jumped));
+		bi::bprint (bi::sprintf (QSTRS(60765, "flatmove: timed out: mode %g, speed %.1f, waterlevel %g, z %..."), ask, qbi::vlen(v0), E(p)->waterlevel, E(p)->origin.z, G->vr_fmt_jumped));
 		// VR_FMT_End();
 		qc::VR_FMT_End();
 		// return;
@@ -406,8 +405,7 @@ void VR_FlatMoveTest_Frame ()
 			v0.x = d.x;
 			v0.y = d.y;
 			v0.z = 0.0f;
-			F(OFS_RETURN) = qbi::vlen(v0);
-			bi::bprint (bi::sprintf (QSTRS(60767, "flatmove: swim dz %.1f dxy %.1f waterlevel %g\n"), d.z, F(OFS_RETURN), E(p)->waterlevel));
+			bi::bprint (bi::sprintf (QSTRS(60767, "flatmove: swim dz %.1f dxy %.1f waterlevel %g\n"), d.z, qbi::vlen(v0), E(p)->waterlevel));
 			// VR_FMT_End();
 			qc::VR_FMT_End();
 		}

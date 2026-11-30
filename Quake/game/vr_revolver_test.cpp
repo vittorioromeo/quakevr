@@ -320,8 +320,7 @@ void VR_RVT_SlugAt (int g_, float xUp)
 	// from_z = to_z;
 	from.z = to.z;
 	// VR_Revolver_SlugFrom(from, normalize(to - from), 128);
-	QSETV(OFS_RETURN, qbi::normalize(to - from));
-	qc::VR_Revolver_SlugFrom(from, QV(OFS_RETURN), 128.0f);
+	qc::VR_Revolver_SlugFrom(from, qbi::normalize(to - from), 128.0f);
 	// self = os;
 	G->self = Ent (os);
 	// };
@@ -778,11 +777,9 @@ void VR_RVT_Flicks ()
 	}
 	t0 = (t0 && t1) && qc::VR_Revolver_FlickForce(-250.0f, 1.0f) == -250.0f;
 	// sprintf("the flick's force: hand alone %g, 250 deg/s with 1 m/s %g, against it %g", VR_Revolver_FlickForce(0, 3),
-	F(OFS_RETURN) = qc::VR_Revolver_FlickForce(0.0f, 3.0f);
 	// VR_Revolver_FlickForce(250, 1), VR_Revolver_FlickForce(400, -1)));
-	t1 = F(OFS_RETURN);
-	F(OFS_RETURN) = qc::VR_Revolver_FlickForce(250.0f, 1.0f);
-	t2 = F(OFS_RETURN);
+	t1 = qc::VR_Revolver_FlickForce(0.0f, 3.0f);
+	t2 = qc::VR_Revolver_FlickForce(250.0f, 1.0f);
 	F(OFS_RETURN) = qc::VR_Revolver_FlickForce(400.0f, -1.0f);
 	bi::sprintf (QSTRS(75536, "the flick's force: hand alone %g, 250 deg/s with 1 m/s %g, a..."), t1, t2, F(OFS_RETURN));
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));

@@ -184,8 +184,7 @@ float ad_misc_particle_style (int ad_pe_ent)
 			Ent (ad_pe_ent).set (&qfields::ad_spawn_rand, 0.100000001f);
 		}
 		// ad_pe_ent.ad_dpp_vel = normalize(ad_pe_ent.ad_part_vel);  // Particle direction
-		QSETV(OFS_RETURN, qbi::normalize(E(ad_pe_ent)->ad_part_vel));
-		Ent (ad_pe_ent).set (&qfields::ad_dpp_vel, QV(OFS_RETURN));
+		Ent (ad_pe_ent).set (&qfields::ad_dpp_vel, qbi::normalize(E(ad_pe_ent)->ad_part_vel));
 		// else if (ad_pe_ent.ad_part_style == ad_PARTICLE_STYLE_JUMPPAD) {
 	}
 	else if (E(ad_pe_ent)->ad_part_style == G->VR_GRAB_AMMO_POUCH_)
@@ -869,8 +868,7 @@ float ad_misc_particle_style (int ad_pe_ent)
 		// ad_pe_ent.ad_dpp_rnd = 0;     // NO Random time multiplier
 		Ent (ad_pe_ent).set (&qfields::ad_dpp_rnd, 0.0f);
 		// ad_pe_ent.ad_dpp_vel = normalize(v_forward); // Particle direction
-		QSETV(OFS_RETURN, qbi::normalize(G->v_forward));
-		Ent (ad_pe_ent).set (&qfields::ad_dpp_vel, QV(OFS_RETURN));
+		Ent (ad_pe_ent).set (&qfields::ad_dpp_vel, qbi::normalize(G->v_forward));
 		// else if (ad_pe_ent.ad_part_style == ad_PARTICLE_STYLE_BSKILL) {
 	}
 	else if (E(ad_pe_ent)->ad_part_style == G->ad_PARTICLE_STYLE_BSKILL)
@@ -910,8 +908,7 @@ float ad_misc_particle_style (int ad_pe_ent)
 		// ad_pe_ent.ad_dpp_rnd = 0;     // NO Random time multiplier
 		Ent (ad_pe_ent).set (&qfields::ad_dpp_rnd, 0.0f);
 		// ad_pe_ent.ad_dpp_vel = normalize(v_forward); // Particle direction
-		QSETV(OFS_RETURN, qbi::normalize(G->v_forward));
-		Ent (ad_pe_ent).set (&qfields::ad_dpp_vel, QV(OFS_RETURN));
+		Ent (ad_pe_ent).set (&qfields::ad_dpp_vel, qbi::normalize(G->v_forward));
 		// else if (ad_pe_ent.ad_part_style == ad_PARTICLE_STYLE_GSKILL) {
 	}
 	else if (E(ad_pe_ent)->ad_part_style == G->ad_PARTICLE_STYLE_GSKILL)
@@ -951,8 +948,7 @@ float ad_misc_particle_style (int ad_pe_ent)
 		// ad_pe_ent.ad_dpp_rnd = 0;     // NO Random time multiplier
 		Ent (ad_pe_ent).set (&qfields::ad_dpp_rnd, 0.0f);
 		// ad_pe_ent.ad_dpp_vel = normalize(v_forward); // Particle direction
-		QSETV(OFS_RETURN, qbi::normalize(G->v_forward));
-		Ent (ad_pe_ent).set (&qfields::ad_dpp_vel, QV(OFS_RETURN));
+		Ent (ad_pe_ent).set (&qfields::ad_dpp_vel, qbi::normalize(G->v_forward));
 		// else if (ad_pe_ent.ad_part_style == ad_PARTICLE_STYLE_PSKILL) {
 	}
 	else if (E(ad_pe_ent)->ad_part_style == G->ad_PARTICLE_STYLE_PSKILL)
@@ -992,8 +988,7 @@ float ad_misc_particle_style (int ad_pe_ent)
 		// ad_pe_ent.ad_dpp_rnd = 0;     // NO Random time multiplier
 		Ent (ad_pe_ent).set (&qfields::ad_dpp_rnd, 0.0f);
 		// ad_pe_ent.ad_dpp_vel = normalize(v_forward); // Particle direction
-		QSETV(OFS_RETURN, qbi::normalize(G->v_forward));
-		Ent (ad_pe_ent).set (&qfields::ad_dpp_vel, QV(OFS_RETURN));
+		Ent (ad_pe_ent).set (&qfields::ad_dpp_vel, qbi::normalize(G->v_forward));
 		// else if (ad_pe_ent.ad_part_style == ad_PARTICLE_STYLE_ALTAR) {
 	}
 	else if (E(ad_pe_ent)->ad_part_style == G->ad_PARTICLE_STYLE_ALTAR)
@@ -2626,8 +2621,7 @@ int ad_spawn_pemitter (int ad_pe_source, int ad_pe_target, float ad_pe_style, fl
 	// if (ad_pe_source.ad_bsporigin) ad_new_pe.origin = ad_bmodel_origin(ad_pe_source);
 	if (E(ad_pe_source)->ad_bsporigin != 0.0f)
 	{
-		QSETV(OFS_RETURN, qc::ad_bmodel_origin(ad_pe_source));
-		Ent (ad_new_pe).set (&qfields::origin, QV(OFS_RETURN));
+		Ent (ad_new_pe).set (&qfields::origin, qc::ad_bmodel_origin(ad_pe_source));
 		// else ad_new_pe.origin = ad_pe_source.origin;
 	}
 	else
@@ -3047,8 +3041,7 @@ void ad_misc_weather ()
 	// self.ad_bbmaxs = self.maxs;
 	self.set (&qfields::ad_bbmaxs, self->maxs);
 	// self.oldorigin = ad_bmodel_origin(self);
-	QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self.ofs ()));
-	self.set (&qfields::oldorigin, QV(OFS_RETURN));
+	self.set (&qfields::oldorigin, qc::ad_bmodel_origin(G->self.ofs ()));
 	// ad_spawn_marker(self.oldorigin,0);
 	qc::ad_spawn_marker(self->oldorigin, 0.0f);
 	// self.solid = ad_SOLID_NOT;
@@ -3057,8 +3050,7 @@ void ad_misc_weather ()
 	if (!QI(self->count))
 	{
 		// self.count = rint((vlen(self.ad_bbmaxs - self.ad_bbmins)*0.1));
-		F(OFS_RETURN) = qbi::rint(qbi::vlen(self->ad_bbmaxs - self->ad_bbmins) * 0.100000001f);
-		self.set (&qfields::count, F(OFS_RETURN));
+		self.set (&qfields::count, qbi::rint(qbi::vlen(self->ad_bbmaxs - self->ad_bbmins) * 0.100000001f));
 	}
 	// if (!self.speed) self.speed = 30;
 	if (!QI(self->speed))

@@ -353,9 +353,8 @@ void VR_FBT_Begin (int p)
 	// vr_fbt_fw = v_forward;
 	G->vr_fbt_fw = G->v_forward;
 	// VR_Test_Print(sprintf("flatblood: flat play %g, near fade %g cull %g, mist near %g\n", VR_FlatPlay(p),
-	F(OFS_RETURN) = qc::VR_FlatPlay(p);
 	// cvar_hget(cvarh_vr_particle_near_fade), cvar_hget(cvarh_vr_particle_near_cull), cvar_hget(cvarh_vr_gore_mist_near)));
-	t0 = F(OFS_RETURN);
+	t0 = qc::VR_FlatPlay(p);
 	t1 = qbi::cvar_hget(G->cvarh_vr_particle_near_fade);
 	t2 = qbi::cvar_hget(G->cvarh_vr_particle_near_cull);
 	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_gore_mist_near);
@@ -470,8 +469,7 @@ void VR_FlatBloodTest_Frame ()
 		bi::setorigin (Ent (p), G->vr_fbt_home);
 		// vr_fbt_m = VR_Test_Spawn(p, 0, vr_fbt_home + vr_fbt_fw * 96, vectoyaw(vr_fbt_fw * -1));
 		v0 = G->vr_fbt_home + (G->vr_fbt_fw * 96.0f);
-		bi::vectoyaw (G->vr_fbt_fw * -1.0f);
-		G->vr_fbt_m = Ent (qc::VR_Test_Spawn(p, 0.0f, v0, F(OFS_RETURN)));
+		G->vr_fbt_m = Ent (qc::VR_Test_Spawn(p, 0.0f, v0, bi::vectoyaw (G->vr_fbt_fw * -1.0f)));
 		// if(vr_fbt_m == world)
 		if (G->vr_fbt_m == G->world)
 		{
@@ -485,8 +483,7 @@ void VR_FlatBloodTest_Frame ()
 		// self = p;
 		G->self = Ent (p);
 		// VR_WeaponUtil_EntAddWeapon(p, VR_FBT_Gun(vr_fbt_case)); // (owned, and in the hand: as vr_nail_test gives it)
-		F(OFS_RETURN) = qc::VR_FBT_Gun(G->vr_fbt_case);
-		qc::VR_WeaponUtil_EntAddWeapon(p, F(OFS_RETURN));
+		qc::VR_WeaponUtil_EntAddWeapon(p, qc::VR_FBT_Gun(G->vr_fbt_case));
 		// VRGiveEntWeapon(p, cVR_MainHand, VR_FBT_Gun(vr_fbt_case), 0, 50);
 		F(OFS_RETURN) = qc::VR_FBT_Gun(G->vr_fbt_case);
 		qc::VRGiveEntWeapon(p, G->TRUE_, F(OFS_RETURN), 0.0f, 50.0f);
@@ -585,8 +582,7 @@ void VR_FlatBloodTest_Frame ()
 			bi::localcmd (QSTRS(60786, "+flatcrouch\n"));
 		}
 		// VR_FBT_Stand(p, VR_FBT_Dist(vr_fbt_case));
-		F(OFS_RETURN) = qc::VR_FBT_Dist(G->vr_fbt_case);
-		qc::VR_FBT_Stand(p, F(OFS_RETURN));
+		qc::VR_FBT_Stand(p, qc::VR_FBT_Dist(G->vr_fbt_case));
 		// if(!corpse)
 		if (!QI(corpse))
 		{

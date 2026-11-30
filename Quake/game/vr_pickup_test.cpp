@@ -367,8 +367,7 @@ void VR_PickupTest_Row ()
 		i = i + 1.0f;
 	}
 	// n, cvar_hget(cvarh_vr_pickup_prop_models)));
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_pickup_prop_models);
-	bi::bprint (bi::sprintf (QSTRS(58200, "pickuptest: 1 %g weapon pickups ahead, each with the same we..."), n, F(OFS_RETURN)));
+	bi::bprint (bi::sprintf (QSTRS(58200, "pickuptest: 1 %g weapon pickups ahead, each with the same we..."), n, qbi::cvar_hget(G->cvarh_vr_pickup_prop_models)));
 	// vr_pickuptest_view = 0;
 	G->vr_pickuptest_view = 0.0f;
 	// entity r = spawn();
@@ -656,11 +655,9 @@ void VR_PickupTest_Take ()
 	// float wid = VRGetEntWeapon(self, hand);
 	wid = (E(G->self)->weapon * (hand != G->cVR_OffHand)) + (E(G->self)->weapon2 * (hand == G->cVR_OffHand));
 	// WeaponIdToWeaponName(wid), VRGetEntWeaponClip(self, hand),
-	I(OFS_RETURN) = qc::WeaponIdToWeaponName(wid);
-	t4 = F(OFS_RETURN);
-	F(OFS_RETURN) = qc::VRGetEntWeaponClip(G->self.ofs (), hand);
+	t4 = QF (qc::WeaponIdToWeaponName(wid));
 	// VR_AmmoUtil_GetAmmoCountByAmmoId(self, WeaponIdToAmmoId(wid, 0)),
-	t5 = F(OFS_RETURN);
+	t5 = qc::VRGetEntWeaponClip(G->self.ofs (), hand);
 	F(OFS_RETURN) = qc::WeaponIdToAmmoId(wid, 0.0f);
 	F(OFS_RETURN) = qc::VR_AmmoUtil_GetAmmoCountByAmmoId(G->self.ofs (), F(OFS_RETURN));
 	// best.model == string_null ? "taken" : "still there"));

@@ -1458,8 +1458,7 @@ void ad_PutClientInServer ()
 	}
 	else
 	{
-		F(OFS_RETURN) = qc::ad_W_BestWeapon(G->self.ofs ());
-		self.set (&qfields::weapon, F(OFS_RETURN));
+		self.set (&qfields::weapon, qc::ad_W_BestWeapon(G->self.ofs ()));
 		// ad_W_SetCurrentAmmo (self);   // Update hud icons and v_model
 	}
 	qc::ad_W_SetCurrentAmmo(G->self.ofs ());
@@ -2476,15 +2475,13 @@ void ad_PlayerJump ()
 		// self.ad_pos3 = self.pos1 + self.pos2;
 		self.set (&qfields::ad_pos3, self->pos1 + self->pos2);
 		// self.t_length = vlen(self.ad_pos3 - self.pos1);
-		F(OFS_RETURN) = qbi::vlen(self->ad_pos3 - self->pos1);
-		self.set (&qfields::t_length, F(OFS_RETURN));
+		self.set (&qfields::t_length, qbi::vlen(self->ad_pos3 - self->pos1));
 		// if (self.t_length < self.ad_jumpboots_forward) {
 		if (!(self->t_length < self->ad_jumpboots_forward)) goto s490730;
 		// makevectors (self.v_angle);
 		bi::makevectors (self->v_angle);
 		// self.finalangle = normalize(v_forward);
-		QSETV(OFS_RETURN, qbi::normalize(G->v_forward));
-		self.set (&qfields::finalangle, QV(OFS_RETURN));
+		self.set (&qfields::finalangle, qbi::normalize(G->v_forward));
 		// self.velocity = self.velocity + (self.finalangle * (self.ad_jumpboots_forward - self.t_length));
 		v0 = self->velocity + (self->finalangle * (self->ad_jumpboots_forward - self->t_length));
 		self.set (&qfields::velocity, v0);

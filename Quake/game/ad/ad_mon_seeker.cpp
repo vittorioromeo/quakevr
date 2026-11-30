@@ -210,13 +210,11 @@ void ad_seek_spark ()
 		// setsize (ad_spark, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 		bi::setsize (Ent (ad_spark), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 		// ad_spark.skin = rint(random()*3);
-		F(OFS_RETURN) = qbi::rint(qbi::random() * 3.0f);
-		Ent (ad_spark).set (&qfields::skin, F(OFS_RETURN));
+		Ent (ad_spark).set (&qfields::skin, qbi::rint(qbi::random() * 3.0f));
 		// ad_spark.gravity = 0.3;
 		Ent (ad_spark).set (&qfields::gravity, 0.300000012f);
 		// ad_spark.velocity = ad_vecrand(0,25,ad_TRUE);
-		QSETV(OFS_RETURN, qc::ad_vecrand(0.0f, 25.0f, G->TRUE_));
-		Ent (ad_spark).set (&qfields::velocity, QV(OFS_RETURN));
+		Ent (ad_spark).set (&qfields::velocity, qc::ad_vecrand(0.0f, 25.0f, G->TRUE_));
 		// ad_spark.velocity = ad_spark.velocity + self.pos2;
 		Ent (ad_spark).set (&qfields::velocity, E(ad_spark)->velocity + self->pos2);
 		// ad_spark.avelocity = '300 300 300';
@@ -907,8 +905,7 @@ void ad_seek_fireframe ()
 	{
 	case 0:
 		// self.ad_enemydist = ad_range_distance(self.enemy, ad_TRUE);
-		F(OFS_RETURN) = qc::ad_range_distance(QI(self->enemy.bits ()), G->TRUE_);
-		self.set (&qfields::ad_enemydist, F(OFS_RETURN));
+		self.set (&qfields::ad_enemydist, qc::ad_range_distance(QI(self->enemy.bits ()), G->TRUE_));
 		// if (self.ad_enemydist < ad_MONAI_RANGESWSEEKER) {
 		if (self->ad_enemydist < G->VR_GRENSHOT_KNOCK_MIN_)
 		{

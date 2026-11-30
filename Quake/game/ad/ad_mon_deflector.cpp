@@ -258,8 +258,7 @@ void ad_deflect_shieldparticle ()
 	QSETF(G->self, fld::pos1_z, 553198, QF(t0));
 	// self.cnt = rint(5 + random()*10);
 	t0 = QI(qbi::random() * 10.0f);
-	F(OFS_RETURN) = qbi::rint(5.0f + QF(t0));
-	self.set (&qfields::cnt, F(OFS_RETURN));
+	self.set (&qfields::cnt, qbi::rint(5.0f + QF(t0)));
 	// if (self.spawnflags & ad_MON_DEFLECTOR_PLASMA)
 	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
@@ -1075,8 +1074,7 @@ void ad_deflect_flameframe ()
 		self.set (&qfields::frame, 44.0f);
 		qc::ad_ai_face();
 		// self.ad_attack_count = ad_SpriteCount_Flame(self.ad_proj_attqty);
-		F(OFS_RETURN) = qc::ad_SpriteCount_Flame(self->ad_proj_attqty);
-		self.set (&qfields::ad_attack_count, F(OFS_RETURN));
+		self.set (&qfields::ad_attack_count, qc::ad_SpriteCount_Flame(self->ad_proj_attqty));
 		// else if (self.ad_walkframe == 4) { self.frame = $attack15; ad_ai_face();}
 	}
 	else if (self->ad_walkframe == 4.0f)
@@ -1387,8 +1385,7 @@ void ad_deflect_rocketframe ()
 		// self.ad_pain_finished = time + 1;
 		self.set (&qfields::ad_pain_finished, G->time + 1.0f);
 		// self.ad_attack_track = ad_SUB_orgEnemyTarget();
-		QSETV(OFS_RETURN, qc::ad_SUB_orgEnemyTarget());
-		self.set (&qfields::ad_attack_track, QV(OFS_RETURN));
+		self.set (&qfields::ad_attack_track, qc::ad_SUB_orgEnemyTarget());
 		// sound (self, ad_CHAN_WEAPON, "deflector/rocket_load.wav", 1, ad_ATTN_NORM);
 		qc::sound(G->self.ofs (), G->TRUE_, QSTR(68912, "deflector/rocket_load.wav"), 1.0f, G->TRUE_);
 		// else if (self.ad_walkframe == 1) {
@@ -1834,8 +1831,7 @@ void ad_deflect_pain (int, int ad_attacker, float ad_damage)
 	if (self->ad_pain_check > 0.0f)
 	{
 		// self.lip = random ();
-		F(OFS_RETURN) = qbi::random();
-		self.set (&qfields::lip, F(OFS_RETURN));
+		self.set (&qfields::lip, qbi::random());
 		// if (self.lip < 0.5) sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
 		if (self->lip < 0.5f)
 		{

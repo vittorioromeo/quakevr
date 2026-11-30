@@ -237,8 +237,7 @@ void ad_item_progspawn_on (int ad_targ, int ad_spnlist)
 			if (!E(ad_targ)->ad_part_emitter)
 			{
 				// ad_targ.ad_part_emitter = ad_spawn_pemitter(ad_targ, ad_targ, ad_targ.ad_part_active, ad_PARTICLE_START_ON);
-				I(OFS_RETURN) = qc::ad_spawn_pemitter(ad_targ, ad_targ, E(ad_targ)->ad_part_active, G->VR_ATT_DAGGER_);
-				Ent (ad_targ).set (&qfields::ad_part_emitter, Ent (I(OFS_RETURN)));
+				Ent (ad_targ).set (&qfields::ad_part_emitter, game::Ent (qc::ad_spawn_pemitter(ad_targ, ad_targ, E(ad_targ)->ad_part_active, G->VR_ATT_DAGGER_)));
 				// else {
 				// ad_targ.ad_part_emitter.ad_part_style = ad_targ.ad_part_active;
 			}
@@ -273,8 +272,7 @@ void ad_item_progspawn_on (int ad_targ, int ad_spnlist)
 			if (E(ad_spnlist)->ad_frame_box == -1.0f)
 			{
 				t0 = QI(qbi::random() * 6.0f);
-				F(OFS_RETURN) = qbi::rint(1.0f + QF(t0));
-				Ent (ad_targ).set (&qfields::frame, F(OFS_RETURN));
+				Ent (ad_targ).set (&qfields::frame, qbi::rint(1.0f + QF(t0)));
 				// else if (ad_spnlist.ad_frame_box > 7) ad_spnlist.ad_frame_box = 1;
 			}
 			else if (E(ad_spnlist)->ad_frame_box > 7.0f)
@@ -334,8 +332,7 @@ void ad_item_progspawn_on (int ad_targ, int ad_spnlist)
 				{
 					t0 = E(ad_targ)->ad_attachment.ofs ();
 					t1 = qbi::random() * 6.0f;
-					F(OFS_RETURN) = qbi::rint(1.0f + t1);
-					Ent (t0).set (&qfields::frame, F(OFS_RETURN));
+					Ent (t0).set (&qfields::frame, qbi::rint(1.0f + t1));
 					// else if (ad_spnlist.ad_frame_box > 7) ad_spnlist.ad_frame_box = 1;
 				}
 				else if (E(ad_spnlist)->ad_frame_box > 7.0f)

@@ -287,8 +287,7 @@ void VR_Limb_WearTestHit (float xTest, int m)
 		game::self ().set (&qfields::damage_weapon, G->QVR_VRBITS0_OFFHAND_RELOADING_);
 		// LightningDamage(from, at + dir * 40, self, cvar_hget(cvarh_vr_dmg_lightning));
 		v0 = at + (dir * 40.0f);
-		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_dmg_lightning);
-		qc::LightningDamage(from, v0, G->self.ofs (), F(OFS_RETURN));
+		qc::LightningDamage(from, v0, G->self.ofs (), qbi::cvar_hget(G->cvarh_vr_dmg_lightning));
 		// vr_decap_weapon = 0;
 		G->vr_decap_weapon = 0.0f;
 		// else if(xTest == 33 || xTest == 34 || xTest == 35)
@@ -673,8 +672,7 @@ void VR_Limb_WearTest (float xTest)
 	if (xTest == 46.0f)
 	{
 		// if(!VR_Limb_WearTestAim(m, limbplace(m, 0, 3), -1))
-		bi::limbplace (Ent (m), 0.0f, 3.0f);
-		t0 = qc::VR_Limb_WearTestAim(m, QV(OFS_RETURN), -1.0f);
+		t0 = qc::VR_Limb_WearTestAim(m, bi::limbplace (Ent (m), 0.0f, 3.0f), -1.0f);
 		if (!QI(t0))
 		{
 			// bprint("limbtest: wear 46: no clear way into the torso FAIL\n");

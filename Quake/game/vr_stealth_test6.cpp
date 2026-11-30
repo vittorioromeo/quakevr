@@ -343,8 +343,7 @@ void VR_STT6_Frame ()
 			return;
 		}
 		// VR_STT6_Put(p, VR_STT6_Beside(stt6_lift));
-		QSETV(OFS_RETURN, qc::VR_STT6_Beside(G->stt6_lift));
-		qc::VR_STT6_Put(p, QV(OFS_RETURN));
+		qc::VR_STT6_Put(p, qc::VR_STT6_Beside(G->stt6_lift));
 		// stt6_speed = stt6_plat.speed;
 		G->stt6_speed = E(G->stt6_plat)->speed;
 		// cvar_set("vr_debug_lift_player", "-999");
@@ -444,8 +443,7 @@ void VR_STT6_Frame ()
 		// VR_STT6_Read("up");
 		qc::VR_STT6_Read(QSTR(54791, "up"));
 		// VR_STT6_Put(p, VR_STT6_Beside(stt6_lift));
-		QSETV(OFS_RETURN, qc::VR_STT6_Beside(G->stt6_lift));
-		qc::VR_STT6_Put(p, QV(OFS_RETURN));
+		qc::VR_STT6_Put(p, qc::VR_STT6_Beside(G->stt6_lift));
 		// VR_STT6_Stage(3);
 		qc::VR_STT6_Stage(3.0f);
 		// return;

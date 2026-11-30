@@ -363,9 +363,8 @@ void VR_ADGun_TestThink ()
 	// string model = WeaponIdToModel(wid, 0);
 	model = qc::WeaponIdToModel(wid, 0.0f);
 	// bprint(sprintf("adgun test: %s (%s): rounds %g -> %g, dealt %g (hits %g): %s\n", VR_ADGun_Name(wid), model,
-	I(OFS_RETURN) = qc::VR_ADGun_Name(wid);
 	// vr_adgun_test_clip, clip, dealt, vr_adgun_hits, ok ? "PASS" : "FAIL"));
-	t3 = F(OFS_RETURN);
+	t3 = QF (qc::VR_ADGun_Name(wid));
 	if (ok != 0.0f)
 	{
 		ternary_77507 = QSTR(53506, "PASS");
@@ -645,9 +644,8 @@ void VR_ADGun_FxTestThink ()
 		}
 		ok = ok && ternary_77517;
 		// bprint(sprintf("adgun fly: %s on %s: dealt %g, burning %g, poisoned %g: %s\n", VR_ADGun_Name(wid), m.classname, dealt,
-		I(OFS_RETURN) = qc::VR_ADGun_Name(wid);
 		// burning, poisoned, ok ? "PASS" : "FAIL"));
-		t1 = F(OFS_RETURN);
+		t1 = QF (qc::VR_ADGun_Name(wid));
 		if (ok != 0.0f)
 		{
 			ternary_77518 = QSTR(53506, "PASS");
@@ -807,8 +805,7 @@ void VR_ADGun_ShotsTestThink ()
 		F(OFS_RETURN) = qc::WeaponIdToBaseClipSize(wid);
 		qc::VRGiveEntWeapon(G->self.ofs (), G->TRUE_, wid, 0.0f, F(OFS_RETURN));
 		// self.ammo_rockets = max(self.ammo_rockets, 10);
-		F(OFS_RETURN) = qbi::max_(E(G->self)->ammo_rockets, 10.0f);
-		game::self ().set (&qfields::ammo_rockets, F(OFS_RETURN));
+		game::self ().set (&qfields::ammo_rockets, qbi::max_(E(G->self)->ammo_rockets, 10.0f));
 		// W_SetCurrentAmmoFor(cVR_MainHand);
 		qc::W_SetCurrentAmmoFor(G->TRUE_);
 		// vr_adgun_t90_from = VRGetMuzzlePos(cVR_MainHand);
@@ -2554,9 +2551,8 @@ void AD_TankFieldTest (float request, int p)
 			}
 			bi::bprint (bi::sprintf (QSTRS(70731, "tankfield: %s at %v: %.1f s left of %.1f, reach %.0f, "), ternary, E(f)->origin, E(f)->vr_tf_end - G->time, E(f)->vr_tf_end - E(f)->vr_tf_start, E(f)->vr_tf_radius));
 			// bprint(sprintf("strength %.2f, loop step %g, whoosh %s\n", VR_TankField_Strength(f), f.vr_tf_level,
-			F(OFS_RETURN) = qc::VR_TankField_Strength(f);
 			// f.vr_tf_hush ? "on" : "off"));
-			t1 = F(OFS_RETURN);
+			t1 = qc::VR_TankField_Strength(f);
 			if (E(f)->vr_tf_hush != 0.0f)
 			{
 				ternary_77504 = QSTR(58909, "on");

@@ -324,8 +324,7 @@ void VR_AGDD_Phase (int what, float ok)
 	float t0, t1;
 	int head, ternary;
 	// string head = sprintf("dualdisarm %g (kind %g, %s) %s", vr_agdd_case, VR_AGDD_Kind(vr_agdd_case), VR_AGT_Name(VR_AGDD_Wid(vr_agdd_case)), what);
-	F(OFS_RETURN) = qc::VR_AGDD_Kind(G->vr_agdd_case);
-	t0 = F(OFS_RETURN);
+	t0 = qc::VR_AGDD_Kind(G->vr_agdd_case);
 	I(OFS_RETURN) = qc::VR_AGT_Name(qc::VR_AGDD_Wid(G->vr_agdd_case));
 	head = bi::sprintf (QSTRS(73676, "dualdisarm %g (kind %g, %s) %s"), G->vr_agdd_case, t0, F(OFS_RETURN), what).id ();
 	// vr_agdd_bad ? sprintf(" (%s)", vr_agdd_badwhy) : ""), ok && vr_agdd_gap <= VR_AGDD_GAP && vr_agdd_bad == 0 && vr_agdd_undrawn < 15);

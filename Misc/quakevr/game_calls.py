@@ -225,7 +225,7 @@ def bal_ok(s):
 BI_STATELESS = {"pointcontents", "vlen", "vectoyaw", "vectoangles", "random", "find", "cvar", "ftos", "vtos", "etos",
                 "fabs", "rint", "floor", "ceil", "stof", "nextent", "strlen", "checkbottom", "infokey", "stov",
                 "strcat", "substring", "strzone", "sqrt", "sin", "cos", "pow", "min", "max", "bound", "ftoi", "itof",
-                "vectoangles2", "normalize", "crandom"}
+                "vectoangles2", "normalize", "crandom", "sprintf", "@pure"}
 
 
 def reader_shell(text, callee):
@@ -255,6 +255,12 @@ def reader_shell(text, callee):
             if not sm or impure(sm.group(1)):
                 return None
             expr = sm.group(2)
+    # a call around the read runs after all its arguments: only the arguments beside the read need the rule
+    while expr.count("@") == 1 and is_primary(expr) and "(" in expr and expr.endswith(")"):
+        inner = expr[expr.find("(") + 1 : -1]
+        if "@" not in inner:
+            break
+        expr = inner
     if expr.count("@") != 1 or impure(expr.replace("@", "0")):
         return None
     if STATE.search(expr.replace("@", "0")) and not (is_bi and callee in BI_STATELESS):
@@ -269,8 +275,8 @@ def ret_expr(call, ret, rk):
     if ret in ("F", "float"):
         return {"F": call, "I": "QI (%s)" % call}.get(rk)
     if ret == "I":
-        return {"I": call, "F": "QF (%s)" % call, "TEnt": "Ent (%s)" % call, "TStr": "Str (%s)" % call,
-                "TFn": "Fn (%s)" % call}.get(rk)
+        return {"I": call, "F": "QF (%s)" % call, "TEnt": "game::Ent (%s)" % call, "TStr": "game::Str (%s)" % call,
+                "TFn": "game::Fn (%s)" % call}.get(rk)
     if ret in ("V", "glm::vec3"):
         return {"QV": call, "F": "(%s).x" % call}.get(rk)
     if ret in ("Ent", "Str", "Fn"):
@@ -372,7 +378,28 @@ def functions(st):
     return out
 
 
-def convert_body(body, th, bi, banned, stats, do_calls, do_bi):
+RET_TEMP = re.compile(r"^(?:(F|I)\(OFS_RETURN\) = (.*);|(QSETV)\(OFS_RETURN, (.*)\);)$")
+# an expression that needs no parentheses where the read stood: a name, a number, or one call / cast spanning it
+PRIMARY = re.compile(r"^(?:[\w:.]+|-?[0-9.]+f?|[\w:]+ ?\(.*\))$")
+
+
+def is_primary(e):
+    if not PRIMARY.match(e):
+        return False
+    k = e.find("(")
+    if k < 0:
+        return True
+    s = re.sub(r'"(?:[^"\\]|\\.)*"', lambda m: '"' + "x" * (len(m.group(0)) - 2) + '"', e)
+    d = 0
+    for p in range(k, len(s)):
+        d += s[p] == "("
+        d -= s[p] == ")"
+        if d == 0:
+            return p == len(s) - 1
+    return False
+
+
+def convert_body(body, th, bi, banned, stats, do_calls, do_bi, do_temps=True):
     """One pass over a function's statements: the new list (converted statements marked)."""
     out = []
     i = 0
@@ -382,6 +409,32 @@ def convert_body(body, th, bi, banned, stats, do_calls, do_bi):
         b = BICALL.match(s.text) if s.kind == "code" and do_bi and not m else None
         if b and not bal_ok(b.group(2)):
             b = None
+        r = RET_TEMP.match(s.text) if s.kind == "code" and do_temps and not m and not b else None
+        if r and id(s) not in banned and "OFS_RETURN" not in (r.group(2) or r.group(4)) and bal_ok(r.group(2) or r.group(4)):
+            # 3. OFS_RETURN as a temporary: `F(OFS_RETURN) = <e>;` read by the next statement only
+            e = r.group(2) or r.group(4)
+            j = i + 1
+            pend = []
+            while j < len(body) and body[j].kind == "comment":
+                pend.append(body[j])
+                j += 1
+            rs = None
+            if j < len(body) and body[j].kind == "code":
+                rs = reader_shell(body[j].text, "qc" if impure(e) else "@pure")
+            ex = ret_expr(e if is_primary(e) else "(%s)" % e,
+                          {"F": "F", "I": "I", "QSETV": "V"}[r.group(1) or r.group(3)], rs[1]) if rs else None
+            if ex:
+                ns = Stmt(None, rs[0] + ex + rs[2], body[j].indent, "code")
+                ns.conv = "call"
+                ns.orig = (id(s),)
+                out.extend(pend)
+                out.append(ns)
+                stats["ret_temp"] += 1
+                i = j + 1
+                continue
+            stats["ret_temp_kept"] += 1
+        elif r:
+            stats["ret_temp_kept"] += 1
         if m:
             key = id(s)
             name, n = m.group(3), int(m.group(2))

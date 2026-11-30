@@ -165,8 +165,7 @@ float VR_RAT_RareEarly ()
 	t0 = from > 0.0f;
 	if (QI(t0))
 	{
-		F(OFS_RETURN) = qc::VR_AGR_MapIndex();
-		t1 = F(OFS_RETURN);
+		t1 = qc::VR_AGR_MapIndex();
 		t1 = t1 < qbi::max_(1.0f, from);
 	}
 	return t0 && t1;
@@ -422,17 +421,14 @@ void VR_RAT_Armour (float af)
 	float sk, c, want, ternary, seq, n, worn, i, t0, t4;
 	glm::vec3 at;
 	// float sk = max(0, min(3, floor(cvar_hget(cvarh_skill))));
-	F(OFS_RETURN) = qbi::floor(qbi::cvar_hget(G->cvarh_skill));
-	sk = qbi::max_(0.0f, qbi::min_(3.0f, F(OFS_RETURN)));
+	sk = qbi::max_(0.0f, qbi::min_(3.0f, qbi::floor(qbi::cvar_hget(G->cvarh_skill))));
 	// float c = min(1, max(0, VR_AgArmor_SkillValue(sk, 0)));
-	F(OFS_RETURN) = qc::VR_AgArmor_SkillValue(sk, 0.0f);
-	c = qbi::min_(1.0f, qbi::max_(0.0f, F(OFS_RETURN)));
+	c = qbi::min_(1.0f, qbi::max_(0.0f, qc::VR_AgArmor_SkillValue(sk, 0.0f)));
 	// float want = af ? 1 - (1 - c) * (1 - min(1, max(0, cvar_hget(cvarh_vr_armoredfoes_chance)))) : c;
 	if (af != 0.0f)
 	{
 		t0 = 1.0f - c;
-		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_armoredfoes_chance);
-		t4 = 1.0f - qbi::min_(1.0f, qbi::max_(0.0f, F(OFS_RETURN)));
+		t4 = 1.0f - qbi::min_(1.0f, qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_armoredfoes_chance)));
 		ternary = 1.0f - (t0 * t4);
 	}
 	else

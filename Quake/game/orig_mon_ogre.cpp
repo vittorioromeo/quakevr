@@ -266,8 +266,7 @@ void OgreGrenadeAim (int missile)
 	QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(self->enemy.bits ())));
 	trajectory = QV(OFS_RETURN) - self->origin;
 	// missile.velocity = normalize(trajectory);
-	QSETV(OFS_RETURN, qbi::normalize(trajectory));
-	Ent (missile).set (&qfields::velocity, QV(OFS_RETURN));
+	Ent (missile).set (&qfields::velocity, qbi::normalize(trajectory));
 	// if(VR_IsHoneyMarksman(self))
 	t0 = QI(qc::VR_IsHoneyMarksman(G->self.ofs ()) != 0.0f);
 	if (t0)
@@ -306,8 +305,7 @@ void OgreGrenadeAim (int missile)
 		// nozdistancedelta_z = 0;  //remove height
 		nozdistancedelta.z = 0.0f;
 		// missile.velocity = normalize(trajectory); //set the velocity to the distance
-		QSETV(OFS_RETURN, qbi::normalize(trajectory));
-		Ent (missile).set (&qfields::velocity, QV(OFS_RETURN));
+		Ent (missile).set (&qfields::velocity, qbi::normalize(trajectory));
 		// missile.velocity = missile.velocity * speeeed;   //give it more power
 		Ent (missile).set (&qfields::velocity, E(missile)->velocity * speeeed);
 		// missile.velocity_z = missile.velocity_z + vlen(nozdistancedelta)*zmul; //add extra height for extra distance
@@ -328,12 +326,10 @@ void OgreGrenadeAim (int missile)
 		// VR_Lob_Aim(missile, self.origin); // QVR: at the enemy's height (vr_ogre_aim_height)
 		qc::VR_Lob_Aim(missile, self->origin);
 		// missile.velocity = MG3_OgreBurstVelocity(missile.velocity); // QVR: Dawn of the Machine's Bloody Nightmare burst
-		QSETV(OFS_RETURN, qc::MG3_OgreBurstVelocity(E(missile)->velocity));
-		Ent (missile).set (&qfields::velocity, QV(OFS_RETURN));
+		Ent (missile).set (&qfields::velocity, qc::MG3_OgreBurstVelocity(E(missile)->velocity));
 		// missile.velocity = VR_AimCone_Bend(missile.velocity, VR_AIM_WIDE); // QVR: bent to its facing's aim cone (vr_aimcone.qc)
 	}
-	QSETV(OFS_RETURN, qc::VR_AimCone_Bend(E(missile)->velocity, G->VR_ATT_DAGGER_));
-	Ent (missile).set (&qfields::velocity, QV(OFS_RETURN));
+	Ent (missile).set (&qfields::velocity, qc::VR_AimCone_Bend(E(missile)->velocity, G->VR_ATT_DAGGER_));
 	// };
 }
 

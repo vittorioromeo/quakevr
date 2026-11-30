@@ -1182,8 +1182,7 @@ float ad_ai_trackenemy ()
 	if (QI(t0))
 	{
 		// self.ad_attack_track = ad_SUB_orgEnemyTarget();
-		QSETV(OFS_RETURN, qc::ad_SUB_orgEnemyTarget());
-		self.set (&qfields::ad_attack_track, QV(OFS_RETURN));
+		self.set (&qfields::ad_attack_track, qc::ad_SUB_orgEnemyTarget());
 		// ad_ai_face();
 		qc::ad_ai_face();
 		// return ad_TRUE;
@@ -1403,8 +1402,7 @@ void ad_ai_run_slide (float ad_dist)
 		return;
 	}
 	// self.lefty = rint(1 - self.lefty);
-	F(OFS_RETURN) = qbi::rint(1.0f - self->lefty);
-	self.set (&qfields::lefty, F(OFS_RETURN));
+	self.set (&qfields::lefty, qbi::rint(1.0f - self->lefty));
 	// if (ad_walkmove (self.ideal_yaw - ad_ofs, ad_dist)) return;
 	t0 = QI(qc::ad_walkmove(self->ideal_yaw - ad_ofs, ad_dist) != 0.0f);
 	if (t0)
@@ -1432,8 +1430,7 @@ void ad_ai_run_sidestep (float ad_dist)
 		t0 = t0 + t1;
 		self.set (&qfields::ad_attack_sidestep, t0);
 		// self.lefty = rint(1 - self.lefty);
-		F(OFS_RETURN) = qbi::rint(1.0f - self->lefty);
-		self.set (&qfields::lefty, F(OFS_RETURN));
+		self.set (&qfields::lefty, qbi::rint(1.0f - self->lefty));
 	}
 	// if (self.lefty > 0) ad_ofs = 85;
 	if (self->lefty > 0.0f)
@@ -2005,8 +2002,7 @@ void ad_ai_shockwave_think ()
 	const Ent self = game::self ();
 	float t0;
 	// self.wait = rint((time - self.ltime)*10);
-	F(OFS_RETURN) = qbi::rint((G->time - self->ltime) * 10.0f);
-	self.set (&qfields::wait, F(OFS_RETURN));
+	self.set (&qfields::wait, qbi::rint((G->time - self->ltime) * 10.0f));
 	// if (self.wait > 6) ad_SUB_Remove();
 	if (self->wait > 6.0f)
 	{

@@ -1022,8 +1022,7 @@ void cu_tbaby_pain (int cu_attacker, float)
 		// self.cu_pain_finished = time + 1;
 		self.set (&qfields::cu_pain_finished, G->time + 1.0f);
 		// self.cu_cnt = cu_Tar_Max();
-		F(OFS_RETURN) = qc::cu_Tar_Max();
-		self.set (&qfields::cu_cnt, F(OFS_RETURN));
+		self.set (&qfields::cu_cnt, qc::cu_Tar_Max());
 		// cu_tbaby_jump1();
 		qc::cu_tbaby_jump1();
 		// return;

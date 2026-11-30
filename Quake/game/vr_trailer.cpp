@@ -67,8 +67,7 @@ float VR_Trailer_Take (int targ, int attacker, float take)
 		return take;
 	}
 	// dprint(sprintf("trailer: an oblivious %s's beheading cut: %g damage made %g\n", targ.classname, take, ceil(targ.health)));
-	F(OFS_RETURN) = qbi::ceil(E(targ)->health);
-	bi::dprint (bi::sprintf (QSTRS(62033, "trailer: an oblivious %s's beheading cut: %g damage made %g\n"), E(targ)->classname.bits (), take, F(OFS_RETURN)));
+	bi::dprint (bi::sprintf (QSTRS(62033, "trailer: an oblivious %s's beheading cut: %g damage made %g\n"), E(targ)->classname.bits (), take, qbi::ceil(E(targ)->health)));
 	// return ceil(targ.health);
 	return qbi::ceil(E(targ)->health);
 }
@@ -254,8 +253,7 @@ void VR_Trailer_TakeWeapon (int p, float xWid)
 		Ent (p).set (&qfields::holsterweapon0, 0.0f);
 		Ent (p).set (&qfields::holsterweaponflags0, 0.0f);
 		Ent (p).set (&qfields::holsterweaponmodel0, game::Str (m));
-		I(OFS_RETURN) = qc::WeaponInst_Carried(0.0f, 0.0f, 0.0f);
-		Ent (p).set (&qfields::holsterweaponinst0, Ent (I(OFS_RETURN)));
+		Ent (p).set (&qfields::holsterweaponinst0, game::Ent (qc::WeaponInst_Carried(0.0f, 0.0f, 0.0f)));
 	}
 	// if(p.holsterweapon1 == xWid) { p.holsterweapon1 = WID_FIST; p.holsterweaponflags1 = 0; p.holsterweaponmodel1 = m; p.holsterweaponinst1 = WeaponInst_Carried(WID_
 	if (E(p)->holsterweapon1 == xWid)
@@ -263,8 +261,7 @@ void VR_Trailer_TakeWeapon (int p, float xWid)
 		Ent (p).set (&qfields::holsterweapon1, 0.0f);
 		Ent (p).set (&qfields::holsterweaponflags1, 0.0f);
 		Ent (p).set (&qfields::holsterweaponmodel1, game::Str (m));
-		I(OFS_RETURN) = qc::WeaponInst_Carried(0.0f, 0.0f, 0.0f);
-		Ent (p).set (&qfields::holsterweaponinst1, Ent (I(OFS_RETURN)));
+		Ent (p).set (&qfields::holsterweaponinst1, game::Ent (qc::WeaponInst_Carried(0.0f, 0.0f, 0.0f)));
 	}
 	// if(p.holsterweapon2 == xWid) { p.holsterweapon2 = WID_FIST; p.holsterweaponflags2 = 0; p.holsterweaponmodel2 = m; p.holsterweaponinst2 = WeaponInst_Carried(WID_
 	if (E(p)->holsterweapon2 == xWid)
@@ -272,8 +269,7 @@ void VR_Trailer_TakeWeapon (int p, float xWid)
 		Ent (p).set (&qfields::holsterweapon2, 0.0f);
 		Ent (p).set (&qfields::holsterweaponflags2, 0.0f);
 		Ent (p).set (&qfields::holsterweaponmodel2, game::Str (m));
-		I(OFS_RETURN) = qc::WeaponInst_Carried(0.0f, 0.0f, 0.0f);
-		Ent (p).set (&qfields::holsterweaponinst2, Ent (I(OFS_RETURN)));
+		Ent (p).set (&qfields::holsterweaponinst2, game::Ent (qc::WeaponInst_Carried(0.0f, 0.0f, 0.0f)));
 	}
 	// if(p.holsterweapon3 == xWid) { p.holsterweapon3 = WID_FIST; p.holsterweaponflags3 = 0; p.holsterweaponmodel3 = m; p.holsterweaponinst3 = WeaponInst_Carried(WID_
 	if (E(p)->holsterweapon3 == xWid)
@@ -281,8 +277,7 @@ void VR_Trailer_TakeWeapon (int p, float xWid)
 		Ent (p).set (&qfields::holsterweapon3, 0.0f);
 		Ent (p).set (&qfields::holsterweaponflags3, 0.0f);
 		Ent (p).set (&qfields::holsterweaponmodel3, game::Str (m));
-		I(OFS_RETURN) = qc::WeaponInst_Carried(0.0f, 0.0f, 0.0f);
-		Ent (p).set (&qfields::holsterweaponinst3, Ent (I(OFS_RETURN)));
+		Ent (p).set (&qfields::holsterweaponinst3, game::Ent (qc::WeaponInst_Carried(0.0f, 0.0f, 0.0f)));
 	}
 	// if(p.holsterweapon4 == xWid) { p.holsterweapon4 = WID_FIST; p.holsterweaponflags4 = 0; p.holsterweaponmodel4 = m; p.holsterweaponinst4 = WeaponInst_Carried(WID_
 	if (E(p)->holsterweapon4 == xWid)
@@ -290,8 +285,7 @@ void VR_Trailer_TakeWeapon (int p, float xWid)
 		Ent (p).set (&qfields::holsterweapon4, 0.0f);
 		Ent (p).set (&qfields::holsterweaponflags4, 0.0f);
 		Ent (p).set (&qfields::holsterweaponmodel4, game::Str (m));
-		I(OFS_RETURN) = qc::WeaponInst_Carried(0.0f, 0.0f, 0.0f);
-		Ent (p).set (&qfields::holsterweaponinst4, Ent (I(OFS_RETURN)));
+		Ent (p).set (&qfields::holsterweaponinst4, game::Ent (qc::WeaponInst_Carried(0.0f, 0.0f, 0.0f)));
 	}
 	// if(p.holsterweapon5 == xWid) { p.holsterweapon5 = WID_FIST; p.holsterweaponflags5 = 0; p.holsterweaponmodel5 = m; p.holsterweaponinst5 = WeaponInst_Carried(WID_
 	if (E(p)->holsterweapon5 == xWid)
@@ -299,8 +293,7 @@ void VR_Trailer_TakeWeapon (int p, float xWid)
 		Ent (p).set (&qfields::holsterweapon5, 0.0f);
 		Ent (p).set (&qfields::holsterweaponflags5, 0.0f);
 		Ent (p).set (&qfields::holsterweaponmodel5, game::Str (m));
-		I(OFS_RETURN) = qc::WeaponInst_Carried(0.0f, 0.0f, 0.0f);
-		Ent (p).set (&qfields::holsterweaponinst5, Ent (I(OFS_RETURN)));
+		Ent (p).set (&qfields::holsterweaponinst5, game::Ent (qc::WeaponInst_Carried(0.0f, 0.0f, 0.0f)));
 	}
 	// VR_WeaponUtil_EntDelWeapon(p, xWid);
 	qc::VR_WeaponUtil_EntDelWeapon(p, xWid);
@@ -595,8 +588,7 @@ void VR_Trailer_Log ()
 	// vtos(p.origin), vlen(p.origin - g.origin)));
 	t0 = bi::vtos (E(g_)->origin).bits ();
 	t1 = bi::vtos (E(p)->origin).bits ();
-	F(OFS_RETURN) = qbi::vlen(E(p)->origin - E(g_)->origin);
-	bi::bprint (bi::sprintf (QSTRS(62044, "trailer: t %.2f yaw %.0f at %s | %s | player %s dist %.0f\n"), G->time, E(g_)->angles.y, t0, axe, t1, F(OFS_RETURN)));
+	bi::bprint (bi::sprintf (QSTRS(62044, "trailer: t %.2f yaw %.0f at %s | %s | player %s dist %.0f\n"), G->time, E(g_)->angles.y, t0, axe, t1, qbi::vlen(E(p)->origin - E(g_)->origin)));
 	// };
 }
 

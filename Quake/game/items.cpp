@@ -295,8 +295,7 @@ float ShouldDropEnemyWpn (float xFactor)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ShouldDropEnemyWpn);
 	// return ShouldDropImpl(xFactor, cvar_hget(cvarh_vr_enemy_drops_chance_mult));
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_enemy_drops_chance_mult);
-	return qc::ShouldDropImpl(xFactor, F(OFS_RETURN));
+	return qc::ShouldDropImpl(xFactor, qbi::cvar_hget(G->cvarh_vr_enemy_drops_chance_mult));
 }
 
 // items.qc:76
@@ -305,8 +304,7 @@ float ShouldDropAmmoBox (float xFactor)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ShouldDropAmmoBox);
 	// return ShouldDropImpl(xFactor, cvar_hget(cvarh_vr_ammobox_drops_chance_mult));
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_ammobox_drops_chance_mult);
-	return qc::ShouldDropImpl(xFactor, F(OFS_RETURN));
+	return qc::ShouldDropImpl(xFactor, qbi::cvar_hget(G->cvarh_vr_ammobox_drops_chance_mult));
 }
 
 // items.qc:81
@@ -496,11 +494,9 @@ void VRScalePickup ()
 	hi = bi::modelbounds (G->self, 1.0f) * s;
 	// float r = max(max(fabs(lo_x), fabs(hi_x)), max(fabs(lo_y), fabs(hi_y)));
 	t0 = qbi::fabs(lo.x);
-	F(OFS_RETURN) = qbi::fabs(hi.x);
-	t0 = qbi::max_(t0, F(OFS_RETURN));
+	t0 = qbi::max_(t0, qbi::fabs(hi.x));
 	t1 = qbi::fabs(lo.y);
-	F(OFS_RETURN) = qbi::fabs(hi.y);
-	r = qbi::max_(t0, qbi::max_(t1, F(OFS_RETURN)));
+	r = qbi::max_(t0, qbi::max_(t1, qbi::fabs(hi.y)));
 	// lo_x = -r;
 	lo.x = 0.0f - r;
 	// lo_y = -r;
@@ -855,8 +851,7 @@ float T_Heal (int e, float healamount, float ignore)
 	if (QI(t0))
 	{
 		// e.health = VR_MegaHealthCap(e);
-		F(OFS_RETURN) = qc::VR_MegaHealthCap(e);
-		Ent (e).set (&qfields::health, F(OFS_RETURN));
+		Ent (e).set (&qfields::health, qc::VR_MegaHealthCap(e));
 	}
 	// return 1;
 	return 1.0f;
@@ -2180,10 +2175,8 @@ void weapon_touch ()
 	if (t0 && F(OFS_RETURN))
 	{
 		// clip = max(0, min(WeaponIdToBaseClipSize(weaponId), VR_AmmoUtil_GetAmmoCountByAmmoId(other, ammoId)));
-		F(OFS_RETURN) = qc::WeaponIdToBaseClipSize(weaponId);
-		t0 = F(OFS_RETURN);
-		F(OFS_RETURN) = qc::VR_AmmoUtil_GetAmmoCountByAmmoId(G->other.ofs (), ammoId);
-		clip = qbi::max_(0.0f, qbi::min_(t0, F(OFS_RETURN)));
+		t0 = qc::WeaponIdToBaseClipSize(weaponId);
+		clip = qbi::max_(0.0f, qbi::min_(t0, qc::VR_AmmoUtil_GetAmmoCountByAmmoId(G->other.ofs (), ammoId)));
 		// VR_AmmoUtil_DelAmmoCountByAmmoId(other, ammoId, clip);
 		qc::VR_AmmoUtil_DelAmmoCountByAmmoId(G->other.ofs (), ammoId, clip);
 	}
@@ -2437,11 +2430,9 @@ void impl_weapon_item (int xModelName, float xWeaponId)
 	// self.weapon = xWeaponId;
 	self.set (&qfields::weapon, xWeaponId);
 	// self.vr_itemId = WeaponIdToItemId(self.weapon);
-	F(OFS_RETURN) = qc::WeaponIdToItemId(self->weapon);
-	self.set (&qfields::vr_itemId, F(OFS_RETURN));
+	self.set (&qfields::vr_itemId, qc::WeaponIdToItemId(self->weapon));
 	// self.netname = WeaponIdToWeaponName(self.weapon);
-	I(OFS_RETURN) = qc::WeaponIdToWeaponName(self->weapon);
-	self.set (&qfields::netname, game::Str (I(OFS_RETURN)));
+	self.set (&qfields::netname, game::Str (qc::WeaponIdToWeaponName(self->weapon)));
 	// self.handtouch = weapon_touch;
 	self.set (&qfields::handtouch, G->weapon_touch);
 	// self.think2 = weapon_item_think;
@@ -3013,11 +3004,9 @@ void impl_item_ammo_pickup (int xModelNameSmall, int xModelNameBig, float xAmmoC
 	}
 	self.set (&qfields::weapon, xAmmoId);
 	// self.netname = VR_AmmoUtil_AmmoIdToNetname(xAmmoId);
-	I(OFS_RETURN) = qc::VR_AmmoUtil_AmmoIdToNetname(xAmmoId);
-	self.set (&qfields::netname, game::Str (I(OFS_RETURN)));
+	self.set (&qfields::netname, game::Str (qc::VR_AmmoUtil_AmmoIdToNetname(xAmmoId)));
 	// self.classname = VR_AmmoUtil_AmmoIdToItemName(xAmmoId);
-	I(OFS_RETURN) = qc::VR_AmmoUtil_AmmoIdToItemName(xAmmoId);
-	self.set (&qfields::classname, game::Str (I(OFS_RETURN)));
+	self.set (&qfields::classname, game::Str (qc::VR_AmmoUtil_AmmoIdToItemName(xAmmoId)));
 	// setsize(self, '0 0 0', xSize);
 	bi::setsize (G->self, glm::vec3(0.0f, 0.0f, 0.0f), xSize);
 	// AD_AmmoBoxFit(xSize); // AD support: an AD ammo model's bounds and frame (vr_ad_bridge.qc)
@@ -3858,26 +3847,19 @@ void BackpackTouch ()
 		return;
 	}
 	// self.ammo_shells = max(0, self.ammo_shells);
-	F(OFS_RETURN) = qbi::max_(0.0f, E(G->self)->ammo_shells);
-	game::self ().set (&qfields::ammo_shells, F(OFS_RETURN));
+	game::self ().set (&qfields::ammo_shells, qbi::max_(0.0f, E(G->self)->ammo_shells));
 	// self.ammo_nails = max(0, self.ammo_nails);
-	F(OFS_RETURN) = qbi::max_(0.0f, E(G->self)->ammo_nails);
-	game::self ().set (&qfields::ammo_nails, F(OFS_RETURN));
+	game::self ().set (&qfields::ammo_nails, qbi::max_(0.0f, E(G->self)->ammo_nails));
 	// self.ammo_rockets = max(0, self.ammo_rockets);
-	F(OFS_RETURN) = qbi::max_(0.0f, E(G->self)->ammo_rockets);
-	game::self ().set (&qfields::ammo_rockets, F(OFS_RETURN));
+	game::self ().set (&qfields::ammo_rockets, qbi::max_(0.0f, E(G->self)->ammo_rockets));
 	// self.ammo_cells = max(0, self.ammo_cells);
-	F(OFS_RETURN) = qbi::max_(0.0f, E(G->self)->ammo_cells);
-	game::self ().set (&qfields::ammo_cells, F(OFS_RETURN));
+	game::self ().set (&qfields::ammo_cells, qbi::max_(0.0f, E(G->self)->ammo_cells));
 	// self.ammo_lava_nails = max(0, self.ammo_lava_nails);
-	F(OFS_RETURN) = qbi::max_(0.0f, E(G->self)->ammo_lava_nails);
-	game::self ().set (&qfields::ammo_lava_nails, F(OFS_RETURN));
+	game::self ().set (&qfields::ammo_lava_nails, qbi::max_(0.0f, E(G->self)->ammo_lava_nails));
 	// self.ammo_multi_rockets = max(0, self.ammo_multi_rockets);
-	F(OFS_RETURN) = qbi::max_(0.0f, E(G->self)->ammo_multi_rockets);
-	game::self ().set (&qfields::ammo_multi_rockets, F(OFS_RETURN));
+	game::self ().set (&qfields::ammo_multi_rockets, qbi::max_(0.0f, E(G->self)->ammo_multi_rockets));
 	// self.ammo_plasma = max(0, self.ammo_plasma);
-	F(OFS_RETURN) = qbi::max_(0.0f, E(G->self)->ammo_plasma);
-	game::self ().set (&qfields::ammo_plasma, F(OFS_RETURN));
+	game::self ().set (&qfields::ammo_plasma, qbi::max_(0.0f, E(G->self)->ammo_plasma));
 	// VRItemPickupHaptic(other);
 	qc::VRItemPickupHaptic(G->other.ofs ());
 	// acount = 0;

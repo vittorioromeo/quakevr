@@ -211,8 +211,7 @@ void cu_LightningBeam (glm::vec3 cu_start, glm::vec3 cu_limit, int cu_from, floa
 				if (cu_damage > 4.0f)
 				{
 					// cu_W_ChainLightning(cu_end, cu_targ, ceil(cu_damage / 3 + 2)); // 30 12 6 4
-					F(OFS_RETURN) = qbi::ceil((cu_damage / 3.0f) + 2.0f);
-					qc::cu_W_ChainLightning(cu_end, cu_targ, F(OFS_RETURN));
+					qc::cu_W_ChainLightning(cu_end, cu_targ, qbi::ceil((cu_damage / 3.0f) + 2.0f));
 				}
 				// cu_AddMultiDamage (cu_targ, cu_damage);
 			}

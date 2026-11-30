@@ -58,8 +58,7 @@ float MG3_Campaign ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Campaign);
 	// float() MG3_Campaign = { return cvar_hget(cvarh_vr_campaign) == VR_CAMPAIGN_MG3; };
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_campaign);
-	return F(OFS_RETURN) == G->AID_LAVA_NAILS_;
+	return qbi::cvar_hget(G->cvarh_vr_campaign) == G->AID_LAVA_NAILS_;
 }
 
 // vr_mg3_defs.qc:36

@@ -186,8 +186,7 @@ void MG3_MT_Report ()
 	// dprint(sprintf("mg3mtest: monsters alive %g, killed %g of %g\n", n3, killed_monsters, total_monsters));
 	bi::dprint (bi::sprintf (QSTRS(63017, "mg3mtest: monsters alive %g, killed %g of %g\n"), n3, G->killed_monsters, G->total_monsters));
 	// dprint(sprintf("mg3mtest: the rising death knight's sound %s\n", MG3_Infected_RiseSound()));
-	I(OFS_RETURN) = qc::MG3_Infected_RiseSound();
-	bi::dprint (bi::sprintf (QSTRS(63018, "mg3mtest: the rising death knight's sound %s\n"), F(OFS_RETURN)));
+	bi::dprint (bi::sprintf (QSTRS(63018, "mg3mtest: the rising death knight's sound %s\n"), QF (qc::MG3_Infected_RiseSound())));
 	// dprint(sprintf("mg3mtest: rocket ogres %g, demo dogs %g, ranged knights %g (alive)\n", n5, n6, n7));
 	bi::dprint (bi::sprintf (QSTRS(63019, "mg3mtest: rocket ogres %g, demo dogs %g, ranged knights %g (..."), n5, n6, n7));
 	// };

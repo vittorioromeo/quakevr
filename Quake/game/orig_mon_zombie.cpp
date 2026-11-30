@@ -1034,8 +1034,7 @@ void ZombieFireGrenade (glm::vec3 st)
 		return;
 	}
 	// missile.velocity = normalize(VR_AI_Origin(self.enemy) - org);
-	QSETV(OFS_RETURN, qbi::normalize(qc::VR_AI_Origin(QI(self->enemy.bits ())) - org));
-	Ent (missile).set (&qfields::velocity, QV(OFS_RETURN));
+	Ent (missile).set (&qfields::velocity, qbi::normalize(qc::VR_AI_Origin(QI(self->enemy.bits ())) - org));
 	// missile.velocity = missile.velocity * AD_MonsterSpeed(600, AD_PROJ_ZOMBIE); // AD support: AD's speed for the skill by the Projectile Rules (vr_ad_bridge.qc)
 	v0 = E(missile)->velocity;
 	v0 = v0 * qc::AD_MonsterSpeed(600.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
@@ -1045,8 +1044,7 @@ void ZombieFireGrenade (glm::vec3 st)
 	// VR_Lob_Aim(missile, org); // QVR: at the enemy's height (vr_ogre_aim_height)
 	qc::VR_Lob_Aim(missile, org);
 	// missile.velocity = VR_AimCone_Bend(missile.velocity, VR_AIM_WIDE); // QVR: bent to its facing's aim cone (vr_aimcone.qc)
-	QSETV(OFS_RETURN, qc::VR_AimCone_Bend(E(missile)->velocity, G->VR_ATT_DAGGER_));
-	Ent (missile).set (&qfields::velocity, QV(OFS_RETURN));
+	Ent (missile).set (&qfields::velocity, qc::VR_AimCone_Bend(E(missile)->velocity, G->VR_ATT_DAGGER_));
 	// missile.avelocity = '3000 1000 2000';
 	Ent (missile).set (&qfields::avelocity, glm::vec3(3000.0f, 1000.0f, 2000.0f));
 	// missile.touch = ZombieGrenadeTouch;
@@ -2771,8 +2769,7 @@ float VR_Zombie_SawHurt (int z, float hurt)
 	// float scale = max(0.01, cvar_hget(cvarh_vr_damage_to_enemies));
 	scale = qbi::max_(0.00999999978f, qbi::cvar_hget(G->cvarh_vr_damage_to_enemies));
 	// return max(hurt, ceil(need / scale));
-	F(OFS_RETURN) = qbi::ceil(need / scale);
-	return qbi::max_(hurt, F(OFS_RETURN));
+	return qbi::max_(hurt, qbi::ceil(need / scale));
 }
 
 // orig_mon_zombie.qc:622

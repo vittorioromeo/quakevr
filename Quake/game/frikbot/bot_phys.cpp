@@ -334,8 +334,7 @@ void DropPunchAngle ()
 	// len = vlen(self.punchangle);
 	len = qbi::vlen(self->punchangle);
 	// self.punchangle = normalize(self.punchangle);
-	QSETV(OFS_RETURN, qbi::normalize(self->punchangle));
-	self.set (&qfields::punchangle, QV(OFS_RETURN));
+	self.set (&qfields::punchangle, qbi::normalize(self->punchangle));
 	// len = len - 10 * real_frametime;
 	len = len - (10.0f * G->real_frametime);
 	// if(len < 0)

@@ -1118,8 +1118,7 @@ void ad_iceg_shardtrail ()
 	// ad_oring.skin = 3;
 	Ent (ad_oring).set (&qfields::skin, 3.0f);
 	// self.pos2 = normalize(self.velocity);
-	QSETV(OFS_RETURN, qbi::normalize(self->velocity));
-	self.set (&qfields::pos2, QV(OFS_RETURN));
+	self.set (&qfields::pos2, qbi::normalize(self->velocity));
 	// ad_oring.angles = vectoangles(self.pos2);
 	Ent (ad_oring).set (&qfields::angles, bi::vectoangles (self->pos2));
 	// ad_oring.think = ad_iceg_shardanimate;
@@ -1189,8 +1188,7 @@ void ad_iceg_icestorm (int ad_targ)
 		return;
 	}
 	// self.lip = random();
-	F(OFS_RETURN) = qbi::random();
-	self.set (&qfields::lip, F(OFS_RETURN));
+	self.set (&qfields::lip, qbi::random());
 	// if (self.lip < 0.3)
 	if (self->lip < 0.300000012f)
 	{
@@ -1948,8 +1946,7 @@ void ad_iceg_aiturn ()
 		if (E(self->ad_enemytarget)->ad_bsporigin != 0.0f)
 		{
 			// self.pos1 = ad_bmodel_origin(self.ad_enemytarget);
-			QSETV(OFS_RETURN, qc::ad_bmodel_origin(QI(self->ad_enemytarget.bits ())));
-			self.set (&qfields::pos1, QV(OFS_RETURN));
+			self.set (&qfields::pos1, qc::ad_bmodel_origin(QI(self->ad_enemytarget.bits ())));
 			// else self.pos1 = self.ad_enemytarget.origin;
 		}
 		else

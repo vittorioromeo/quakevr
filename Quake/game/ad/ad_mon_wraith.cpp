@@ -399,8 +399,7 @@ void ad_wraith_run1 ()
 		t0 = t0 + (t1 + t2);
 		game::self ().set (&qfields::ad_meleeattack, t0);
 		// self.lefty = rint(1 - self.lefty);
-		F(OFS_RETURN) = qbi::rint(1.0f - E(G->self)->lefty);
-		game::self ().set (&qfields::lefty, F(OFS_RETURN));
+		game::self ().set (&qfields::lefty, qbi::rint(1.0f - E(G->self)->lefty));
 	}
 	// ad_ai_run(8);
 	qc::ad_ai_run(8.0f);
@@ -1762,8 +1761,7 @@ void ad_wraith_magic ()
 		if ((float)((int)self->spawnflags & (int)6.0f) != 0.0f)
 		{
 			// self.ad_enemydist = ad_range_distance(self.enemy, ad_TRUE);
-			F(OFS_RETURN) = qc::ad_range_distance(QI(self->enemy.bits ()), G->TRUE_);
-			self.set (&qfields::ad_enemydist, F(OFS_RETURN));
+			self.set (&qfields::ad_enemydist, qc::ad_range_distance(QI(self->enemy.bits ()), G->TRUE_));
 			// if (self.ad_minion_baseattack > 0 && self.ad_enemydist < ad_MON_RANGE_MELEE) ad_wraith_nails1();
 			t0 = self->ad_minion_baseattack > 0.0f;
 			if (QI(t0))

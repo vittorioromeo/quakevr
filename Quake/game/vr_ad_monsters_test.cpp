@@ -223,8 +223,7 @@ void AD_MT_Nearest ()
 	// dprint(sprintf(" corpse %g kd %g rig %g\n", m.vr_ad_corpseh != 0, m.vr_kd_chance_h != 0, canragdoll(m)));
 	t0 = E(m)->vr_ad_corpseh != 0.0f;
 	t1 = E(m)->vr_kd_chance_h != 0.0f;
-	bi::canragdoll (Ent (m));
-	bi::dprint (bi::sprintf (QSTRS(70895, " corpse %g kd %g rig %g\n"), t0, t1, F(OFS_RETURN)));
+	bi::dprint (bi::sprintf (QSTRS(70895, " corpse %g kd %g rig %g\n"), t0, t1, bi::canragdoll (Ent (m))));
 	// dprint(sprintf("admtest: state health %g ragdoll %g knockdown %g headless %g limbcut %g", m.health, isragdoll(m),
 	bi::isragdoll (Ent (m));
 	// m.vr_knockdown, m.vr_headless, m.vr_limbcut));
@@ -232,8 +231,7 @@ void AD_MT_Nearest ()
 	// m.ad_gibbed));
 	bi::dprint (bi::sprintf (QSTRS(70897, " corpse %g dying %g solid %g frame %g gibbed %g"), E(m)->vr_corpse, E(m)->vr_corpse_dying, E(m)->solid, E(m)->frame, E(m)->ad_gibbed));
 	// dprint(sprintf(" flags %g away %.0f\n", m.flags, vlen(m.origin - p.origin)));
-	F(OFS_RETURN) = qbi::vlen(E(m)->origin - E(p)->origin);
-	bi::dprint (bi::sprintf (QSTRS(70898, " flags %g away %.0f\n"), E(m)->flags, F(OFS_RETURN)));
+	bi::dprint (bi::sprintf (QSTRS(70898, " flags %g away %.0f\n"), E(m)->flags, qbi::vlen(E(m)->origin - E(p)->origin)));
 	// dprint(sprintf("admtest: stealth enemy %s state %g meter %.2f class %g time %.1f\n", m.enemy.classname, m.stl_state,
 	// m.stl_meter, m.stl_class, time));
 	bi::dprint (bi::sprintf (QSTRS(70899, "admtest: stealth enemy %s state %g meter %.2f class %g time ..."), E(E(m)->enemy)->classname.bits (), E(m)->stl_state, E(m)->stl_meter, E(m)->stl_class, G->time));

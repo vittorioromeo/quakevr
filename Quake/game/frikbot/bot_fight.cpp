@@ -337,8 +337,7 @@ void bot_dodge_stuff ()
 				if (E(foe)->health > 0.0f)
 				{
 					// tsz = bot_size_player(foe) + vlen(foe.origin - self.origin) * 0.5;
-					F(OFS_RETURN) = qc::bot_size_player(foe);
-					t0 = F(OFS_RETURN);
+					t0 = qc::bot_size_player(foe);
 					t1 = qbi::vlen(E(foe)->origin - self->origin) * 0.5f;
 					tsz = t0 + t1;
 					// if(tsz < foesz)
@@ -386,8 +385,7 @@ void bot_dodge_stuff ()
 					if (!(G->teamplay && t0))
 					{
 						// tsz = bot_size_player(foe) + vlen(foe.origin - self.origin) * 0.5;
-						F(OFS_RETURN) = qc::bot_size_player(foe);
-						t0 = F(OFS_RETURN);
+						t0 = qc::bot_size_player(foe);
 						t1 = qbi::vlen(E(foe)->origin - self->origin) * 0.5f;
 						tsz = t0 + t1;
 						// if(tsz < foesz)
@@ -827,8 +825,7 @@ float bot_by_skill (float sk, float a, float b, float c, float d)
 	const FnFrame frame (fnum::bot_by_skill);
 	float ternary, ternary_77505, ternary_77506;
 	// sk = max(0, min(3, rint(sk)));
-	F(OFS_RETURN) = qbi::rint(sk);
-	sk = qbi::max_(0.0f, qbi::min_(3.0f, F(OFS_RETURN)));
+	sk = qbi::max_(0.0f, qbi::min_(3.0f, qbi::rint(sk)));
 	// return sk == 0 ? a : sk == 1 ? b : sk == 2 ? c : d;
 	if (sk == 0.0f)
 	{
@@ -987,8 +984,7 @@ float bot_fire_ready ()
 		// self.vr_botreact_of = self.enemy;
 		self.set (&qfields::vr_botreact_of, self->enemy);
 		// self.vr_botreact_at = time + bot_react(self) * max(0, cvar_hget(cvarh_vr_bot_reaction));
-		F(OFS_RETURN) = qc::bot_react(G->self.ofs ());
-		t0 = QI(F(OFS_RETURN));
+		t0 = QI(qc::bot_react(G->self.ofs ()));
 		t0 = QI(QF(t0) * qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_bot_reaction)));
 		t1 = QCPP_ADDRESS(G->self, fld::vr_botreact_at, 431068);
 		QCPP_STOREP(t1, QI(G->time + QF(t0)));
@@ -1012,8 +1008,7 @@ float bot_fire_ready ()
 		{
 			// time < self.vr_botburst_until + bot_pause(self) * max(0, cvar_hget(cvarh_vr_bot_reaction)))
 			t1 = QI(self->vr_botburst_until);
-			F(OFS_RETURN) = qc::bot_pause(G->self.ofs ());
-			t2 = F(OFS_RETURN);
+			t2 = qc::bot_pause(G->self.ofs ());
 			t2 = t2 * qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_bot_reaction));
 			t1 = QI(G->time < (QF(t1) + t2));
 		}
@@ -1037,8 +1032,7 @@ float bot_windup (int b)
 	const FnFrame frame (fnum::bot_windup);
 	float t0;
 	// return max(0, cvar_hget(cvarh_vr_bot_swing_windup)) * bot_by_skill(b.b_skill, 1, 0.75, 0.5, 0.25);
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_bot_swing_windup);
-	t0 = qbi::max_(0.0f, F(OFS_RETURN));
+	t0 = qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_bot_swing_windup));
 	t0 = t0 * qc::bot_by_skill(E(b)->b_skill, 1.0f, 0.75f, 0.5f, 0.25f);
 	return t0;
 }
@@ -1588,8 +1582,7 @@ void bot_reach_frame (glm::vec3 xChest)
 	chest = E(e)->origin + (E(e)->view_ofs * 0.600000024f);
 	// self.vr_botreach_at = self.vr_botreach_at + normalize(self.vr_botreach_at - chest) * (BOT_PULL_SPEED * m2u * frametime);
 	v0 = self->vr_botreach_at;
-	QSETV(OFS_RETURN, qbi::normalize(self->vr_botreach_at - chest));
-	v0 = v0 + (QV(OFS_RETURN) * ((G->VR_MELEE_WRIST_POMMEL_ * m2u) * G->frametime));
+	v0 = v0 + (qbi::normalize(self->vr_botreach_at - chest) * ((G->VR_MELEE_WRIST_POMMEL_ * m2u) * G->frametime));
 	self.set (&qfields::vr_botreach_at, v0);
 	// if(self.vr_pdg_of != e || st > BOT_GRIP_WAIT)
 	if ((self->vr_pdg_of.ofs () != e) || (st > G->VR_BLADE_FROM_CLUB_))
@@ -1625,15 +1618,12 @@ float bot_punch_pose (glm::vec3 xChest, glm::vec3 xRest)
 	// vector mid = (e.absmin + e.absmax) * 0.5 + '0 0 6';
 	mid = ((E(e)->absmin + E(e)->absmax) * 0.5f) + glm::vec3(0.0f, 0.0f, 6.0f);
 	// vector aim = mid + normalize(mid - back) * BOT_PUNCH_DEPTH;
-	QSETV(OFS_RETURN, qbi::normalize(mid - back));
-	aim = mid + (QV(OFS_RETURN) * G->MOVETYPE_BOUNCE_);
+	aim = mid + (qbi::normalize(mid - back) * G->MOVETYPE_BOUNCE_);
 	// if(vlen(aim - xChest) > BOT_PUNCH_REACH)
-	F(OFS_RETURN) = qbi::vlen(aim - xChest);
-	if (F(OFS_RETURN) > G->IID_LAVA_NAILS_)
+	if (qbi::vlen(aim - xChest) > G->IID_LAVA_NAILS_)
 	{
 		// aim = xChest + normalize(aim - xChest) * BOT_PUNCH_REACH;
-		QSETV(OFS_RETURN, qbi::normalize(aim - xChest));
-		aim = xChest + (QV(OFS_RETURN) * G->IID_LAVA_NAILS_);
+		aim = xChest + (qbi::normalize(aim - xChest) * G->IID_LAVA_NAILS_);
 	}
 	// float thrust = max(0.02, vlen(aim - back) / (BOT_PUNCH_SPEED * VRMetersToUnits()));
 	t0 = qbi::vlen(aim - back);
@@ -2162,9 +2152,8 @@ void bot_offhand_ai ()
 			// VRGiveEntWeapon(self, cVR_OffHand, pick, 0, 0);
 			qc::VRGiveEntWeapon(G->self.ofs (), G->cVR_OffHand, pick, 0.0f, 0.0f);
 			// dprint(sprintf("botdual: %s holds its %s beside its %s\n", self.netname, WeaponIdToWeaponName(pick),
-			I(OFS_RETURN) = qc::WeaponIdToWeaponName(pick);
 			// WeaponIdToWeaponName(mw)));
-			t13 = QI(F(OFS_RETURN));
+			t13 = QI(QF (qc::WeaponIdToWeaponName(pick)));
 			I(OFS_RETURN) = qc::WeaponIdToWeaponName(mw);
 			bi::dprint (bi::sprintf (QSTRS(64029, "botdual: %s holds its %s beside its %s\n"), E(G->self)->netname.bits (), t13, F(OFS_RETURN)));
 			// return;

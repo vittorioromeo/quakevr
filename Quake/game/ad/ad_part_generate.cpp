@@ -138,8 +138,7 @@ void ad_emitdpp_particle ()
 	{
 		// self.ad_dpp_vel = normalize(self.ad_pemit_target.origin - self.ad_pemit_source.origin);
 		v0 = E(self->ad_pemit_target)->origin;
-		QSETV(OFS_RETURN, qbi::normalize(v0 - E(self->ad_pemit_source)->origin));
-		self.set (&qfields::ad_dpp_vel, QV(OFS_RETURN));
+		self.set (&qfields::ad_dpp_vel, qbi::normalize(v0 - E(self->ad_pemit_source)->origin));
 	}
 	// if (!ad_CheckZeroVector(self.ad_part_vol)) {
 	t0 = qc::ad_CheckZeroVector(self->ad_part_vol);
@@ -684,8 +683,7 @@ void ad_emit_particle ()
 			// setorigin (ad_part, ad_part.origin + self.ad_part_ofs);
 			bi::setorigin (G->ad_part, E(G->ad_part)->origin + self->ad_part_ofs);
 			// self.ad_circular_angle = ad_anglemod(self.ad_circular_angle + self.ad_part_vol_y);
-			F(OFS_RETURN) = qc::ad_anglemod(self->ad_circular_angle + self->ad_part_vol.y);
-			self.set (&qfields::ad_circular_angle, F(OFS_RETURN));
+			self.set (&qfields::ad_circular_angle, qc::ad_anglemod(self->ad_circular_angle + self->ad_part_vol.y));
 			// else if (self.ad_part_veltype == ad_PARTICLE_ORIGIN_RANDCIRCLE) {
 		}
 		else if (self->ad_part_veltype == G->VR_ATT_DAGGER_)
@@ -735,8 +733,7 @@ void ad_emit_particle ()
 			// setorigin (ad_part, ad_part.origin + self.ad_part_ofs);
 			bi::setorigin (G->ad_part, E(G->ad_part)->origin + self->ad_part_ofs);
 			// self.ad_circular_angle = ad_anglemod(self.ad_circular_angle + self.ad_part_vol_y);
-			F(OFS_RETURN) = qc::ad_anglemod(self->ad_circular_angle + self->ad_part_vol.y);
-			self.set (&qfields::ad_circular_angle, F(OFS_RETURN));
+			self.set (&qfields::ad_circular_angle, qc::ad_anglemod(self->ad_circular_angle + self->ad_part_vol.y));
 			// else if (self.ad_part_veltype == ad_PARTICLE_ORIGIN_CENTER) {
 		}
 		else if (self->ad_part_veltype == G->AID_LAVA_NAILS_)
@@ -1282,8 +1279,7 @@ void ad_explosion_style (int ad_part_ent, glm::vec3 ad_part_org, float ad_expl_s
 				bi::setmodel (Ent (ad_part_ent), Str (G->ad_PART_DOTMED_GREY));
 				// ad_part_ent.frame = rint(random()*3);
 			}
-			F(OFS_RETURN) = qbi::rint(qbi::random() * 3.0f);
-			Ent (ad_part_ent).set (&qfields::frame, F(OFS_RETURN));
+			Ent (ad_part_ent).set (&qfields::frame, qbi::rint(qbi::random() * 3.0f));
 			// else {
 			goto s461373;
 		}
@@ -1297,8 +1293,7 @@ void ad_explosion_style (int ad_part_ent, glm::vec3 ad_part_org, float ad_expl_s
 		// ad_part_ent.velocity = ad_expl_vel;
 		Ent (ad_part_ent).set (&qfields::velocity, ad_expl_vel);
 		// ad_part_ent.avelocity = ad_vecrand(100,200,ad_FALSE);
-		QSETV(OFS_RETURN, qc::ad_vecrand(100.0f, 200.0f, G->cVR_OffHand));
-		Ent (ad_part_ent).set (&qfields::avelocity, QV(OFS_RETURN));
+		Ent (ad_part_ent).set (&qfields::avelocity, qc::ad_vecrand(100.0f, 200.0f, G->cVR_OffHand));
 		// ad_part_ent.movetype = ad_MOVETYPE_TOSS;
 		Ent (ad_part_ent).set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 		// ad_part_ent.gravity = 0.75;
@@ -1340,8 +1335,7 @@ void ad_explosion_style (int ad_part_ent, glm::vec3 ad_part_org, float ad_expl_s
 		t5 = qbi::random() * 25.0f;
 		QSETF(ad_part_ent, fld::velocity_z, 461215, t5);
 		// ad_part_ent.avelocity = ad_vecrand(100,200,ad_FALSE);
-		QSETV(OFS_RETURN, qc::ad_vecrand(100.0f, 200.0f, G->cVR_OffHand));
-		Ent (ad_part_ent).set (&qfields::avelocity, QV(OFS_RETURN));
+		Ent (ad_part_ent).set (&qfields::avelocity, qc::ad_vecrand(100.0f, 200.0f, G->cVR_OffHand));
 		// ad_part_ent.movetype = ad_MOVETYPE_FLY;
 		Ent (ad_part_ent).set (&qfields::movetype, G->AID_LAVA_NAILS_);
 		// ad_part_ent.flags = 0;
@@ -1372,8 +1366,7 @@ void ad_explosion_style (int ad_part_ent, glm::vec3 ad_part_org, float ad_expl_s
 		t5 = qbi::random() * 10.0f;
 		QSETF(ad_part_ent, fld::velocity_z, 461256, t5);
 		// ad_part_ent.avelocity = ad_vecrand(100,200,ad_FALSE);
-		QSETV(OFS_RETURN, qc::ad_vecrand(100.0f, 200.0f, G->cVR_OffHand));
-		Ent (ad_part_ent).set (&qfields::avelocity, QV(OFS_RETURN));
+		Ent (ad_part_ent).set (&qfields::avelocity, qc::ad_vecrand(100.0f, 200.0f, G->cVR_OffHand));
 		// ad_part_ent.movetype = ad_MOVETYPE_FLY;
 		Ent (ad_part_ent).set (&qfields::movetype, G->AID_LAVA_NAILS_);
 		// ad_part_ent.flags = 0;
@@ -1405,8 +1398,7 @@ void ad_explosion_style (int ad_part_ent, glm::vec3 ad_part_org, float ad_expl_s
 		t5 = qbi::random() * 35.0f;
 		QSETF(ad_part_ent, fld::velocity_z, 461300, t5);
 		// ad_part_ent.avelocity = ad_vecrand(100,200,ad_FALSE);
-		QSETV(OFS_RETURN, qc::ad_vecrand(100.0f, 200.0f, G->cVR_OffHand));
-		Ent (ad_part_ent).set (&qfields::avelocity, QV(OFS_RETURN));
+		Ent (ad_part_ent).set (&qfields::avelocity, qc::ad_vecrand(100.0f, 200.0f, G->cVR_OffHand));
 		// ad_part_ent.movetype = ad_MOVETYPE_FLY;
 		Ent (ad_part_ent).set (&qfields::movetype, G->AID_LAVA_NAILS_);
 		// ad_part_ent.flags = 0;
@@ -1449,11 +1441,9 @@ void ad_explosion_style (int ad_part_ent, glm::vec3 ad_part_org, float ad_expl_s
 	// setorigin (ad_part_ent, ad_part_ent.origin);
 	bi::setorigin (Ent (ad_part_ent), E(ad_part_ent)->origin);
 	// ad_part_ent.velocity = ad_vecrand(0,16,ad_TRUE);
-	QSETV(OFS_RETURN, qc::ad_vecrand(0.0f, 16.0f, G->TRUE_));
-	Ent (ad_part_ent).set (&qfields::velocity, QV(OFS_RETURN));
+	Ent (ad_part_ent).set (&qfields::velocity, qc::ad_vecrand(0.0f, 16.0f, G->TRUE_));
 	// ad_part_ent.avelocity = ad_vecrand(100,200,ad_FALSE);
-	QSETV(OFS_RETURN, qc::ad_vecrand(100.0f, 200.0f, G->cVR_OffHand));
-	Ent (ad_part_ent).set (&qfields::avelocity, QV(OFS_RETURN));
+	Ent (ad_part_ent).set (&qfields::avelocity, qc::ad_vecrand(100.0f, 200.0f, G->cVR_OffHand));
 	// ad_part_ent.movetype = ad_MOVETYPE_FLY;
 	Ent (ad_part_ent).set (&qfields::movetype, G->AID_LAVA_NAILS_);
 	// ad_part_ent.flags = 0;

@@ -394,8 +394,7 @@ void VR_APK2_OfferChecks ()
 	}
 	qc::VR_APK_Check(float(t0 && t1), QSTR(75028, "an offer standing takes nothing by itself"));
 	// VR_APK_Check(VR_ARK_OfferTurn(5) != VR_ARK_OfferTurn(10), "a later boss turns to another three");
-	F(OFS_RETURN) = qc::VR_ARK_OfferTurn(5.0f);
-	t0 = F(OFS_RETURN);
+	t0 = qc::VR_ARK_OfferTurn(5.0f);
 	qc::VR_APK_Check(float(t0 != qc::VR_ARK_OfferTurn(10.0f)), QSTR(75029, "a later boss turns to another three"));
 	// VR_APK_Check(VR_ARK_CardBit(-1) == 0 && VR_ARK_CardBit(3) == 0, "there is no card past the offer's");
 	t0 = qc::VR_ARK_CardBit(-1.0f) == 0.0f;
@@ -630,8 +629,7 @@ void VR_APK1_Pool ()
 			frame.loop ();
 			if (!(j < G->FL_CLIENT_)) break;
 			// if(VR_ARK_Model(bit) == VR_ARK_Model(VR_ARK_PoolBit(j))) { named = FALSE; }
-			I(OFS_RETURN) = qc::VR_ARK_Model(bit);
-			t0 = F(OFS_RETURN);
+			t0 = QF (qc::VR_ARK_Model(bit));
 			t0 = QCPP_SEQ(QI(t0), qc::VR_ARK_Model(qc::VR_ARK_PoolBit(j)));
 			if (QI(t0))
 			{
@@ -678,8 +676,7 @@ void VR_APK1_Pool ()
 			frame.loop ();
 			if (!(k < G->FL_CLIENT_)) break;
 			// if(VR_ARK_Colour(bit) == VR_ARK_Colour(VR_ARK_PoolBit(k))) { coloured = FALSE; }
-			QSETV(OFS_RETURN, qc::VR_ARK_Colour(bit));
-			v0 = QV(OFS_RETURN);
+			v0 = qc::VR_ARK_Colour(bit);
 			t0 = qveq(v0, qc::VR_ARK_Colour(qc::VR_ARK_PoolBit(k)));
 			if (QI(t0))
 			{

@@ -276,8 +276,7 @@ void ad_Resist_Shells (int ad_targ, glm::vec3 ad_org, glm::vec3 ad_vel, float)
 	{
 		// ad_SpawnBlood (ad_targ, ad_org, ad_vel*0.2, rint(ad_DAMAGE_SHELL*ad_targ.ad_resist_shells));
 		v0 = ad_vel * 0.200000003f;
-		F(OFS_RETURN) = qbi::rint(G->QVR_HS_RIGHT_SHOULDER_HOLSTER_ * E(ad_targ)->ad_resist_shells);
-		qc::ad_SpawnBlood(ad_targ, ad_org, v0, F(OFS_RETURN));
+		qc::ad_SpawnBlood(ad_targ, ad_org, v0, qbi::rint(G->QVR_HS_RIGHT_SHOULDER_HOLSTER_ * E(ad_targ)->ad_resist_shells));
 	}
 	// if (random() < 0.3) {
 	t0 = qbi::random() < 0.300000012f;

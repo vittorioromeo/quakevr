@@ -207,8 +207,7 @@ void MG3_SZombie_Raise ()
 		return;
 	}
 	// float pick = floor(random() * (count - 1) + 0.5);
-	F(OFS_RETURN) = qbi::random();
-	pick = qbi::floor((F(OFS_RETURN) * (count - 1.0f)) + 0.5f);
+	pick = qbi::floor((qbi::random() * (count - 1.0f)) + 0.5f);
 	// e = find(world, classname, "info_szombie_spawn");
 	e = bi::find (G->world, fld::classname, QSTRS(63461, "info_szombie_spawn")).ofs ();
 	// count = 0;

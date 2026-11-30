@@ -685,8 +685,7 @@ void cu_T_Damage (int cu_targ, int cu_inflictor, int cu_attacker, float cu_damag
 	// cu_T_DamageApply(cu_targ, cu_inflictor, cu_attacker, cu_damage, cu_dmgtype);
 	qc::cu_T_DamageApply(cu_targ, cu_inflictor, cu_attacker, cu_damage, cu_dmgtype);
 	// cu_targ.cu_customflags = cu_not(cu_targ.cu_customflags, cu_CFL_AXEHITME | cu_CFL_ZAPPED);
-	F(OFS_RETURN) = qc::cu_not(E(cu_targ)->cu_customflags, 6.0f);
-	Ent (cu_targ).set (&qfields::cu_customflags, F(OFS_RETURN));
+	Ent (cu_targ).set (&qfields::cu_customflags, qc::cu_not(E(cu_targ)->cu_customflags, 6.0f));
 	// }
 }
 
@@ -903,8 +902,7 @@ void cu_T_DamageApply (int cu_targ, int cu_inflictor, int cu_attacker, float cu_
 		}
 		// cu_damage = cu_max(1, floor(cu_damage));
 	}
-	F(OFS_RETURN) = qbi::floor(cu_damage);
-	cu_damage = qc::cu_max(1.0f, F(OFS_RETURN));
+	cu_damage = qc::cu_max(1.0f, qbi::floor(cu_damage));
 	// cu_save = cu_ArmorSave(cu_targ, cu_damage, cu_dmgtype);
 	cu_save = qc::cu_ArmorSave(cu_targ, cu_damage, cu_dmgtype);
 	// cu_targ.armorvalue = cu_targ.armorvalue - cu_save;
@@ -934,8 +932,7 @@ void cu_T_DamageApply (int cu_targ, int cu_inflictor, int cu_attacker, float cu_
 		Ent (cu_targ).set (&qfields::dmg_inflictor, Ent (cu_inflictor));
 	}
 	// cu_targ.health = ceil(cu_targ.health - cu_take); // be an integer dammit
-	F(OFS_RETURN) = qbi::ceil(E(cu_targ)->health - cu_take);
-	Ent (cu_targ).set (&qfields::health, F(OFS_RETURN));
+	Ent (cu_targ).set (&qfields::health, qbi::ceil(E(cu_targ)->health - cu_take));
 	// if (cu_targ.health <= 0)
 	if (E(cu_targ)->health <= 0.0f)
 	{

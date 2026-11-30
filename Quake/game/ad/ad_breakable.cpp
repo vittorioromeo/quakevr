@@ -2497,8 +2497,7 @@ void ad_breakable_on ()
 		self.set (&qfields::ad_attachment, bi::spawn ());
 		// self.ad_attachment.origin = ad_bmodel_origin(self);
 		t0 = self->ad_attachment.ofs ();
-		QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self.ofs ()));
-		Ent (t0).set (&qfields::origin, QV(OFS_RETURN));
+		Ent (t0).set (&qfields::origin, qc::ad_bmodel_origin(G->self.ofs ()));
 		// setorigin(self.ad_attachment, self.ad_attachment.origin);
 		bi::setorigin (self->ad_attachment, E(self->ad_attachment)->origin);
 		// else {
@@ -2576,8 +2575,7 @@ void ad_breakable_on ()
 		// if (self.ad_bsporigin) self.oldorigin = ad_bmodel_origin(self);
 		if (self->ad_bsporigin != 0.0f)
 		{
-			QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self.ofs ()));
-			self.set (&qfields::oldorigin, QV(OFS_RETURN));
+			self.set (&qfields::oldorigin, qc::ad_bmodel_origin(G->self.ofs ()));
 			// else self.oldorigin = self.origin;
 		}
 		else
@@ -2638,8 +2636,7 @@ void ad_func_breakable ()
 			// setsize (self, self.mins , self.maxs);
 			bi::setsize (G->self, self->mins, self->maxs);
 			// self.oldorigin = ad_bmodel_origin(self);
-			QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self.ofs ()));
-			self.set (&qfields::oldorigin, QV(OFS_RETURN));
+			self.set (&qfields::oldorigin, qc::ad_bmodel_origin(G->self.ofs ()));
 			// ad_spawn_marker(self.oldorigin, ad_SPNMARK_YELLOW);
 			qc::ad_spawn_marker(self->oldorigin, G->cVR_OffHand);
 			// dprint("\b[BRKMDL]\b Origin - ");
@@ -3175,15 +3172,13 @@ void ad_misc_breakable_pot_setup ()
 	if (self->ad_brkmdltype == -1.0f)
 	{
 		t0 = qbi::random() * 3.5f;
-		F(OFS_RETURN) = qbi::rint(11.0f + t0);
-		self.set (&qfields::ad_brkmdltype, F(OFS_RETURN));
+		self.set (&qfields::ad_brkmdltype, qbi::rint(11.0f + t0));
 	}
 	// if (self.ad_brkmdltype < -1) self.ad_brkmdltype = rint(21+(random()*3.5));
 	if (self->ad_brkmdltype < -1.0f)
 	{
 		t0 = qbi::random() * 3.5f;
-		F(OFS_RETURN) = qbi::rint(21.0f + t0);
-		self.set (&qfields::ad_brkmdltype, F(OFS_RETURN));
+		self.set (&qfields::ad_brkmdltype, qbi::rint(21.0f + t0));
 	}
 	// if (self.ad_brkmdltype < 11) self.ad_brkmdltype = 11;
 	if (self->ad_brkmdltype < 11.0f)
@@ -3379,8 +3374,7 @@ void ad_misc_breakable_pot_setup ()
 							QSETF(G->self, fld::angles_y, 458277, F(OFS_RETURN));
 						}
 						// self.ad_bbmins = ad_mathlib_vectorotateZ('-20 -12 -16', self.angles_y);
-						QSETV(OFS_RETURN, qc::ad_mathlib_vectorotateZ(glm::vec3(-20.0f, -12.0f, -16.0f), self->angles.y));
-						self.set (&qfields::ad_bbmins, QV(OFS_RETURN));
+						self.set (&qfields::ad_bbmins, qc::ad_mathlib_vectorotateZ(glm::vec3(-20.0f, -12.0f, -16.0f), self->angles.y));
 						// if (self.ad_bbmins_x > -16) self.ad_bbmins_x = -16;
 						if (self->ad_bbmins.x > -16.0f)
 						{
@@ -3392,8 +3386,7 @@ void ad_misc_breakable_pot_setup ()
 							QSETF(G->self, fld::ad_bbmins_y, 458292, -16.0f);
 						}
 						// self.ad_bbmaxs = ad_mathlib_vectorotateZ('20 12 12', self.angles_y);
-						QSETV(OFS_RETURN, qc::ad_mathlib_vectorotateZ(glm::vec3(20.0f, 12.0f, 12.0f), self->angles.y));
-						self.set (&qfields::ad_bbmaxs, QV(OFS_RETURN));
+						self.set (&qfields::ad_bbmaxs, qc::ad_mathlib_vectorotateZ(glm::vec3(20.0f, 12.0f, 12.0f), self->angles.y));
 						// if (self.ad_bbmaxs_x < 16) self.ad_bbmaxs_x = 16;
 						if (self->ad_bbmaxs.x < 16.0f)
 						{

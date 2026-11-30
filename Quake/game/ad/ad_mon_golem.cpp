@@ -2290,8 +2290,7 @@ void ad_golem_melee ()
 		return;
 	}
 	// self.ad_meleeattack = random();
-	F(OFS_RETURN) = qbi::random();
-	self.set (&qfields::ad_meleeattack, F(OFS_RETURN));
+	self.set (&qfields::ad_meleeattack, qbi::random());
 	// if (self.ad_meleeattack < 0.2) ad_golem_knock1();
 	if (self->ad_meleeattack < 0.200000003f)
 	{

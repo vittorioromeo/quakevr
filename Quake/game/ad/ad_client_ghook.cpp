@@ -79,8 +79,7 @@ void ad_GrappleHook_Distance ()
 		return;
 	}
 	// self.ad_gh_hookdist = vlen(self.ad_hookent.origin - self.origin);
-	F(OFS_RETURN) = qbi::vlen(E(self->ad_hookent)->origin - self->origin);
-	self.set (&qfields::ad_gh_hookdist, F(OFS_RETURN));
+	self.set (&qfields::ad_gh_hookdist, qbi::vlen(E(self->ad_hookent)->origin - self->origin));
 	// };
 }
 
@@ -1898,8 +1897,7 @@ void ad_func_ghook_setup ()
 		if (E(self->ad_movetarget)->ad_bsporigin != 0.0f)
 		{
 			// self.oldorigin = ad_bmodel_origin(self.ad_movetarget);
-			QSETV(OFS_RETURN, qc::ad_bmodel_origin(QI(self->ad_movetarget.bits ())));
-			self.set (&qfields::oldorigin, QV(OFS_RETURN));
+			self.set (&qfields::oldorigin, qc::ad_bmodel_origin(QI(self->ad_movetarget.bits ())));
 			// else self.oldorigin = self.ad_movetarget.origin;
 		}
 		else

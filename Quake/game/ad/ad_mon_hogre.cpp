@@ -1187,8 +1187,7 @@ void ad_hogre_melee ()
 	const FnFrame frame (fnum::ad_hogre_melee);
 	const Ent self = game::self ();
 	// self.lip = random();
-	F(OFS_RETURN) = qbi::random();
-	self.set (&qfields::lip, F(OFS_RETURN));
+	self.set (&qfields::lip, qbi::random());
 	// if (self.lip < 0.2 && ad_skill > ad_SKILL_NORMAL) ad_hogre_thrust1();
 	if ((self->lip < 0.200000003f) && (G->ad_skill > G->TRUE_))
 	{
@@ -1219,11 +1218,9 @@ void ad_hogre_shoot1 ()
 	qc::ad_ai_face();
 	// ad_MonsterGrenadeSound(); self.ad_attack_speed = ad_MonsterGrenadeSpeed();
 	qc::ad_MonsterGrenadeSound();
-	F(OFS_RETURN) = qc::ad_MonsterGrenadeSpeed();
-	self.set (&qfields::ad_attack_speed, F(OFS_RETURN));
+	self.set (&qfields::ad_attack_speed, qc::ad_MonsterGrenadeSpeed());
 	// self.ad_attack_elev = ad_SUB_Elevation(ad_ELEV_DEFAULT, self.origin, self.enemy.origin, self.ad_attack_speed); };
-	F(OFS_RETURN) = qc::ad_SUB_Elevation(G->IID_LAVA_NAILGUN_, self->origin, E(self->enemy)->origin, self->ad_attack_speed);
-	self.set (&qfields::ad_attack_elev, F(OFS_RETURN));
+	self.set (&qfields::ad_attack_elev, qc::ad_SUB_Elevation(G->IID_LAVA_NAILGUN_, self->origin, E(self->enemy)->origin, self->ad_attack_speed));
 }
 
 // ad/ad_mon_hogre.qc:199
@@ -1236,8 +1233,7 @@ void ad_hogre_shoot2 ()
 	QCPP_STATE(104.0f, G->ad_hogre_shoot3);
 	qc::ad_ai_face();
 	// self.ad_attack_elev = ad_SUB_Elevation(self.ad_attack_elev, self.origin, self.enemy.origin, self.ad_attack_speed); };
-	F(OFS_RETURN) = qc::ad_SUB_Elevation(self->ad_attack_elev, self->origin, E(self->enemy)->origin, self->ad_attack_speed);
-	self.set (&qfields::ad_attack_elev, F(OFS_RETURN));
+	self.set (&qfields::ad_attack_elev, qc::ad_SUB_Elevation(self->ad_attack_elev, self->origin, E(self->enemy)->origin, self->ad_attack_speed));
 }
 
 // ad/ad_mon_hogre.qc:201
@@ -1250,8 +1246,7 @@ void ad_hogre_shoot3 ()
 	QCPP_STATE(105.0f, G->ad_hogre_shoot4);
 	qc::ad_ai_face();
 	// self.ad_attack_elev = ad_SUB_Elevation(self.ad_attack_elev, self.origin, self.enemy.origin, self.ad_attack_speed); };
-	F(OFS_RETURN) = qc::ad_SUB_Elevation(self->ad_attack_elev, self->origin, E(self->enemy)->origin, self->ad_attack_speed);
-	self.set (&qfields::ad_attack_elev, F(OFS_RETURN));
+	self.set (&qfields::ad_attack_elev, qc::ad_SUB_Elevation(self->ad_attack_elev, self->origin, E(self->enemy)->origin, self->ad_attack_speed));
 }
 
 // ad/ad_mon_hogre.qc:203
@@ -1652,8 +1647,7 @@ void ad_hogre_pain (int, int ad_attacker, float ad_damage)
 		if (self->ad_pain_check == 1.0f)
 		{
 			// self.lip = random();
-			F(OFS_RETURN) = qbi::random();
-			self.set (&qfields::lip, F(OFS_RETURN));
+			self.set (&qfields::lip, qbi::random());
 			// if (self.lip < 0.65) ad_hogre_painA1 ();
 			if (self->lip < 0.649999976f)
 			{

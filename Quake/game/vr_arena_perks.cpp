@@ -1152,8 +1152,7 @@ void VR_ARK_DebugOffer ()
 		return;
 	}
 	// float every = max(1, VR_ARENA_BossEvery());
-	F(OFS_RETURN) = qc::VR_ARENA_BossEvery();
-	every = qbi::max_(1.0f, F(OFS_RETURN));
+	every = qbi::max_(1.0f, qc::VR_ARENA_BossEvery());
 	// VR_ARK_Offer(max(every, ceil(max(ar_wave, 1) / every) * every));
 	t0 = qbi::ceil(qbi::max_(G->ar_wave, 1.0f) / every) * every;
 	qc::VR_ARK_Offer(qbi::max_(every, t0));
@@ -1178,8 +1177,7 @@ void VR_ARK_Heal (int p, float xUp)
 	// if(p.max_health <= 0) { p.max_health = VR_MaxHealth(p); }
 	if (E(p)->max_health <= 0.0f)
 	{
-		F(OFS_RETURN) = qc::VR_MaxHealth(p);
-		Ent (p).set (&qfields::max_health, F(OFS_RETURN));
+		Ent (p).set (&qfields::max_health, qc::VR_MaxHealth(p));
 	}
 	// if(p.health >= p.max_health) { return; }
 	if (E(p)->health >= E(p)->max_health)
@@ -1187,8 +1185,7 @@ void VR_ARK_Heal (int p, float xUp)
 		return;
 	}
 	// p.health = min(p.health + xUp, p.max_health);
-	F(OFS_RETURN) = qbi::min_(E(p)->health + xUp, E(p)->max_health);
-	Ent (p).set (&qfields::health, F(OFS_RETURN));
+	Ent (p).set (&qfields::health, qbi::min_(E(p)->health + xUp, E(p)->max_health));
 	// }
 }
 

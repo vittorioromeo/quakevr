@@ -288,8 +288,7 @@ glm::vec3 VR_Deflect_Assist (int e, glm::vec3 xDir, float xSpeed, int xThrower)
 	int best, m;
 	glm::vec3 bestDir, mid, at, to, d;
 	// float share = min(1, max(0, cvar_hget(cvarh_vr_deflect_aim_assist)));
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_deflect_aim_assist);
-	share = qbi::min_(1.0f, qbi::max_(0.0f, F(OFS_RETURN)));
+	share = qbi::min_(1.0f, qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_deflect_aim_assist)));
 	// if(share <= 0)
 	if (share <= 0.0f)
 	{
@@ -404,8 +403,7 @@ glm::vec3 VR_Deflect_Assist (int e, glm::vec3 xDir, float xSpeed, int xThrower)
 	// vector d = normalize(xDir * (1 - share) + bestDir * share);
 	d = qbi::normalize((xDir * (1.0f - share)) + (bestDir * share));
 	// VRAngleBetween(xDir, bestDir), VRAngleBetween(d, bestDir)));
-	F(OFS_RETURN) = qc::VRAngleBetween(xDir, bestDir);
-	t0 = F(OFS_RETURN);
+	t0 = qc::VRAngleBetween(xDir, bestDir);
 	F(OFS_RETURN) = qc::VRAngleBetween(d, bestDir);
 	bi::dprint (bi::sprintf (QSTRS(54600, "deflect: aim assist towards %s, %.1f deg off, %.1f after\n"), E(best)->classname.bits (), t0, F(OFS_RETURN)));
 	// return d;
@@ -427,8 +425,7 @@ void VR_Deflect_Send (int e, glm::vec3 xVel, float xHand, int xHow)
 	// float speed = vlen(xVel);
 	speed = qbi::vlen(xVel);
 	// vector dir = VR_Deflect_Assist(e, normalize(xVel), speed, oldOwner);
-	QSETV(OFS_RETURN, qbi::normalize(xVel));
-	dir = qc::VR_Deflect_Assist(e, QV(OFS_RETURN), speed, oldOwner);
+	dir = qc::VR_Deflect_Assist(e, qbi::normalize(xVel), speed, oldOwner);
 	// e.velocity = dir * speed;
 	Ent (e).set (&qfields::velocity, dir * speed);
 	// e.angles = vectoangles(e.velocity);
@@ -598,8 +595,7 @@ void VR_Deflect_Bat ()
 	if (t0 && t1)
 	{
 		// n = normalize(n + normalize(off) * VR_BAT_GLANCE * min(1, vlen(off) / max(1, xReach)));
-		QSETV(OFS_RETURN, qbi::normalize(off));
-		v0 = QV(OFS_RETURN) * G->cVR_Forcegrab_AfterFoe;
+		v0 = qbi::normalize(off) * G->cVR_Forcegrab_AfterFoe;
 		t0 = qbi::vlen(off);
 		t0 = t0 / qbi::max_(1.0f, xReach);
 		v0 = v0 * qbi::min_(1.0f, t0);
@@ -611,8 +607,7 @@ void VR_Deflect_Bat ()
 	along = w - (n * into);
 	// vector v = vbat + n * (fabs(into) * min(1, max(0, cvar_hget(cvarh_vr_deflect_bounce)))) + along * (1 - VR_BAT_GRIP);
 	t0 = qbi::fabs(into);
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_deflect_bounce);
-	t0 = t0 * qbi::min_(1.0f, qbi::max_(0.0f, F(OFS_RETURN)));
+	t0 = t0 * qbi::min_(1.0f, qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_deflect_bounce)));
 	v = (vbat + (n * t0)) + (along * 0.800000012f);
 	// float speed = vlen(v);
 	speed = qbi::vlen(v);

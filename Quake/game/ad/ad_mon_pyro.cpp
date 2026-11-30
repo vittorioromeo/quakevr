@@ -1017,8 +1017,7 @@ void ad_pyro_pain (int, int ad_attacker, float ad_damage)
 	if (self->ad_pain_check > 0.0f)
 	{
 		// self.lip = random ();
-		F(OFS_RETURN) = qbi::random();
-		self.set (&qfields::lip, F(OFS_RETURN));
+		self.set (&qfields::lip, qbi::random());
 		// if (self.lip < 0.5) sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
 		if (self->lip < 0.5f)
 		{

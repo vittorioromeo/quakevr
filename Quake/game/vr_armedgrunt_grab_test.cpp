@@ -440,11 +440,9 @@ void VR_AGGT_GroupEnd ()
 		return;
 	}
 	// string a = sprintf("grabtable: %s %s %s: %g/%g", VR_AGGT_Name(vr_aggt_case), VR_AGGT_StateName(vr_aggt_state),
-	I(OFS_RETURN) = qc::VR_AGGT_Name(G->vr_aggt_case);
-	t0 = F(OFS_RETURN);
-	I(OFS_RETURN) = qc::VR_AGGT_StateName(G->vr_aggt_state);
+	t0 = QF (qc::VR_AGGT_Name(G->vr_aggt_case));
 	// vr_aggt_bt ? "bullet" : "normal", vr_aggt_tug + vr_aggt_yank, n);
-	t2 = F(OFS_RETURN);
+	t2 = QF (qc::VR_AGGT_StateName(G->vr_aggt_state));
 	if (G->vr_aggt_bt != 0.0f)
 	{
 		ternary = QSTR(73420, "bullet");
@@ -657,8 +655,7 @@ void VR_AGGT_StepIn (int p, int g_, int w)
 	}
 	// vector at = p.origin + normalize(to) * (vlen(to) - 22);
 	v0 = E(p)->origin;
-	QSETV(OFS_RETURN, qbi::normalize(to));
-	v1 = QV(OFS_RETURN);
+	v1 = qbi::normalize(to);
 	t4 = qbi::vlen(to) - 22.0f;
 	at = v0 + (v1 * t4);
 	// vector out = at - g.origin;
@@ -2070,8 +2067,7 @@ void VR_AGGT_Hold69 ()
 			// self = p;
 			G->self = Ent (p);
 			// r = VR_FoeGrab_Lift(g, cvar_hget(cvarh_vr_foegrab_lift_up), 2);
-			F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_foegrab_lift_up);
-			r = qc::VR_FoeGrab_Lift(g_, F(OFS_RETURN), 2.0f);
+			r = qc::VR_FoeGrab_Lift(g_, qbi::cvar_hget(G->cvarh_vr_foegrab_lift_up), 2.0f);
 			// self = oldself;
 			G->self = Ent (oldself);
 			// else if(c == 3)
@@ -2178,8 +2174,7 @@ void VR_AGGT_Hold69 ()
 		}
 		ok = t0 && t1;
 		// VR_AGGT_Name69(vr_aggt_case69), dropped ? sprintf("dropped at %.2f s", vr_aggt_drop_at - vr_aggt_t0) : "kept",
-		I(OFS_RETURN) = qc::VR_AGGT_Name69(G->vr_aggt_case69);
-		t1 = F(OFS_RETURN);
+		t1 = QF (qc::VR_AGGT_Name69(G->vr_aggt_case69));
 		if (dropped != 0.0f)
 		{
 			t0 = bi::sprintf (QSTRS(73470, "dropped at %.2f s"), G->vr_aggt_drop_at - G->vr_aggt_t0).bits ();

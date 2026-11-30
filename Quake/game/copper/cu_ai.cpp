@@ -261,13 +261,11 @@ glm::vec3 cu_enemy_vispos ()
 	cu_dir = E(self->enemy)->origin - self->origin;
 	// cu_visOrg = cu_SinCos(time * 121 - self.origin_x - self.origin_y) * (vlen(cu_dir) * 0.8 - 64);// * 0.4 + 64);
 	t2 = (G->time * 121.0f) - self->origin.x;
-	QSETV(OFS_RETURN, qc::cu_SinCos(t2 - self->origin.y));
-	v0 = QV(OFS_RETURN);
+	v0 = qc::cu_SinCos(t2 - self->origin.y);
 	t2 = qbi::vlen(cu_dir) * 0.800000012f;
 	cu_visOrg = v0 * (t2 - 64.0f);
 	// cu_hadjust = normalize(cu_dir) * normalize(cu_visOrg);
-	QSETV(OFS_RETURN, qbi::normalize(cu_dir));
-	v0 = QV(OFS_RETURN);
+	v0 = qbi::normalize(cu_dir);
 	cu_hadjust = qdot(v0, qbi::normalize(cu_visOrg));
 	// cu_visOrg_z = cu_dir_z * cu_hadjust * 0.5;
 	cu_visOrg.z = (cu_dir.z * cu_hadjust) * 0.5f;
@@ -802,8 +800,7 @@ void cu_HuntTarget ()
 	// self.goalentity = self.enemy;
 	self.set (&qfields::goalentity, self->enemy);
 	// self.ideal_yaw = cu_enemy_yaw();
-	F(OFS_RETURN) = qc::cu_enemy_yaw();
-	self.set (&qfields::ideal_yaw, F(OFS_RETURN));
+	self.set (&qfields::ideal_yaw, qc::cu_enemy_yaw());
 	// self.think = self.cu_th_run;
 	self.set (&qfields::think, self->cu_th_run);
 	// self.nextthink = time + 0.05;
@@ -1606,8 +1603,7 @@ void cu_ai_face ()
 		self.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	}
 	// self.ideal_yaw = cu_enemy_yaw();
-	F(OFS_RETURN) = qc::cu_enemy_yaw();
-	self.set (&qfields::ideal_yaw, F(OFS_RETURN));
+	self.set (&qfields::ideal_yaw, qc::cu_enemy_yaw());
 	// ChangeYaw ();
 	bi::ChangeYaw ();
 	// }
@@ -1632,8 +1628,7 @@ void cu_ai_floatmove_start ()
 	// self.oldorigin = self.origin;
 	self.set (&qfields::oldorigin, self->origin);
 	// self.flags = cu_not(self.flags, cu_FL_ONGROUND);
-	F(OFS_RETURN) = qc::cu_not(self->flags, G->FL_ONGROUND_);
-	self.set (&qfields::flags, F(OFS_RETURN));
+	self.set (&qfields::flags, qc::cu_not(self->flags, G->FL_ONGROUND_));
 	// }
 }
 
@@ -2401,8 +2396,7 @@ void cu_ai_run_slide (float cu_dist)
 	float cu_ofs;
 	int t0;
 	// self.ideal_yaw = cu_enemy_yaw();
-	F(OFS_RETURN) = qc::cu_enemy_yaw();
-	self.set (&qfields::ideal_yaw, F(OFS_RETURN));
+	self.set (&qfields::ideal_yaw, qc::cu_enemy_yaw());
 	// ChangeYaw ();
 	bi::ChangeYaw ();
 	// if (self.cu_customflags & cu_CFL_LEFTY)
@@ -2425,8 +2419,7 @@ void cu_ai_run_slide (float cu_dist)
 		return;
 	}
 	// self.cu_customflags = cu_xor(self.cu_customflags, cu_CFL_LEFTY);
-	F(OFS_RETURN) = qc::cu_xor(self->cu_customflags, G->TRUE_);
-	self.set (&qfields::cu_customflags, F(OFS_RETURN));
+	self.set (&qfields::cu_customflags, qc::cu_xor(self->cu_customflags, G->TRUE_));
 	// cu_walkmoveplus (self.ideal_yaw - cu_ofs, cu_dist);
 	qc::cu_walkmoveplus(self->ideal_yaw - cu_ofs, cu_dist);
 	// }

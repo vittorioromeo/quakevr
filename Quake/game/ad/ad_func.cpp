@@ -746,8 +746,7 @@ void vr_twall_fx_think ()
 		}
 		else
 		{
-			F(OFS_RETURN) = qbi::random();
-			ternary = lo.x + (F(OFS_RETURN) * (hi.x - lo.x));
+			ternary = lo.x + (qbi::random() * (hi.x - lo.x));
 		}
 		pos.x = ternary;
 		// pos_y = axis == 1 ? (lo_y + hi_y) * 0.5 : lo_y + random() * (hi_y - lo_y);
@@ -757,8 +756,7 @@ void vr_twall_fx_think ()
 		}
 		else
 		{
-			F(OFS_RETURN) = qbi::random();
-			ternary_77513 = lo.y + (F(OFS_RETURN) * (hi.y - lo.y));
+			ternary_77513 = lo.y + (qbi::random() * (hi.y - lo.y));
 		}
 		pos.y = ternary_77513;
 		// pos_z = axis == 2 ? (lo_z + hi_z) * 0.5 : lo_z + random() * (hi_z - lo_z);
@@ -768,8 +766,7 @@ void vr_twall_fx_think ()
 		}
 		else
 		{
-			F(OFS_RETURN) = qbi::random();
-			ternary_77514 = lo.z + (F(OFS_RETURN) * (hi.z - lo.z));
+			ternary_77514 = lo.z + (qbi::random() * (hi.z - lo.z));
 		}
 		pos.z = ternary_77514;
 		// particle(pos, '0 0 0', self.color, 1);
@@ -1587,8 +1584,7 @@ void ad_func_chaos_check ()
 		return;
 	}
 	// self.ad_randomized = ad_read_randflags();
-	F(OFS_RETURN) = qc::ad_read_randflags();
-	self.set (&qfields::ad_randomized, F(OFS_RETURN));
+	self.set (&qfields::ad_randomized, qc::ad_read_randflags());
 	// if (self.lefty != self.ad_randomized) {
 	if (self->lefty != self->ad_randomized)
 	{
@@ -1653,8 +1649,7 @@ void ad_func_chaos_touch ()
 	// self.ad_pausetime = time + self.waitmin;
 	self.set (&qfields::ad_pausetime, G->time + self->waitmin);
 	// self.ad_randomized = ad_read_randflags();
-	F(OFS_RETURN) = qc::ad_read_randflags();
-	self.set (&qfields::ad_randomized, F(OFS_RETURN));
+	self.set (&qfields::ad_randomized, qc::ad_read_randflags());
 	// if (self.ad_randomized == self.style) {
 	if (self->ad_randomized == self->style)
 	{
@@ -2033,8 +2028,7 @@ void ad_func_skill ()
 			self.set (&qfields::style, 0.0f);
 		}
 		// self.lefty = ad_check_randflags();
-		F(OFS_RETURN) = qc::ad_check_randflags();
-		self.set (&qfields::lefty, F(OFS_RETURN));
+		self.set (&qfields::lefty, qc::ad_check_randflags());
 		// if (self.lefty == ad_FALSE) self.frame = 1; // +A (off)
 		if (self->lefty == G->cVR_OffHand)
 		{

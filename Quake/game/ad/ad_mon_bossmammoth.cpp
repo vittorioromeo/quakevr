@@ -421,8 +421,7 @@ void ad_mammothshield_update ()
 		// self.ad_part_vel = '0 0 4';  // Move upwards ... gradually
 		self.set (&qfields::ad_part_vel, glm::vec3(0.0f, 0.0f, 4.0f));
 		// self.ad_part_emitter = ad_spawn_pemitter(self, self, self.ad_part_active, ad_PARTICLE_START_ON);
-		I(OFS_RETURN) = qc::ad_spawn_pemitter(G->self.ofs (), G->self.ofs (), self->ad_part_active, G->VR_ATT_DAGGER_);
-		self.set (&qfields::ad_part_emitter, Ent (I(OFS_RETURN)));
+		self.set (&qfields::ad_part_emitter, game::Ent (qc::ad_spawn_pemitter(G->self.ofs (), G->self.ofs (), self->ad_part_active, G->VR_ATT_DAGGER_)));
 	}
 	// if (self.ad_estate == ad_ESTATE_DISABLE) ad_mammothshield_switchoff();
 	if (self->ad_estate == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
@@ -2981,8 +2980,7 @@ void ad_mammoth_framecheck ()
 	// if (!self.ad_tno1) self.ad_tno1 = ad_mammoth_devmarker();
 	if (!self->ad_tno1)
 	{
-		I(OFS_RETURN) = qc::ad_mammoth_devmarker();
-		self.set (&qfields::ad_tno1, Ent (I(OFS_RETURN)));
+		self.set (&qfields::ad_tno1, game::Ent (qc::ad_mammoth_devmarker()));
 	}
 	// setorigin(self.ad_tno1, self.ad_finaldest);
 	bi::setorigin (self->ad_tno1, self->ad_finaldest);

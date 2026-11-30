@@ -138,8 +138,7 @@ int VR_MOT_Make (int pl, float k)
 	if (k == 2.0f)
 	{
 		// return VR_FlareGun_Spawn(pl, at, '0 0 90', '0 0 0', VR_FlareGun_Barrels());
-		F(OFS_RETURN) = qc::VR_FlareGun_Barrels();
-		return qc::VR_FlareGun_Spawn(pl, at, glm::vec3(0.0f, 0.0f, 90.0f), glm::vec3(0.0f, 0.0f, 0.0f), F(OFS_RETURN));
+		return qc::VR_FlareGun_Spawn(pl, at, glm::vec3(0.0f, 0.0f, 90.0f), glm::vec3(0.0f, 0.0f, 0.0f), qc::VR_FlareGun_Barrels());
 	}
 	// entity oself = self;
 	oself = G->self.ofs ();

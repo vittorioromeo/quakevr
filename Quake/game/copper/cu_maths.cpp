@@ -354,8 +354,7 @@ glm::vec3 cu_vabs (glm::vec3 cu_v)
 	// return cu_Vector(fabs(cu_v_x),fabs(cu_v_y),fabs(cu_v_z));
 	t0 = qbi::fabs(cu_v.x);
 	t1 = qbi::fabs(cu_v.y);
-	F(OFS_RETURN) = qbi::fabs(cu_v.z);
-	return qc::cu_Vector(t0, t1, F(OFS_RETURN));
+	return qc::cu_Vector(t0, t1, qbi::fabs(cu_v.z));
 }
 
 // copper/cu_maths.qc:215

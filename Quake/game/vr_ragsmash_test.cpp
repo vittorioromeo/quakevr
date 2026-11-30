@@ -948,8 +948,7 @@ void VR_RST_Begin (int p)
 	fw = qbi::normalize(fw);
 	// vr_rst_g = VR_Test_Spawn(p, 0, p.origin + fw * 128, vectoyaw(fw * -1));
 	v0 = E(p)->origin + (fw * 128.0f);
-	bi::vectoyaw (fw * -1.0f);
-	G->vr_rst_g = Ent (qc::VR_Test_Spawn(p, 0.0f, v0, F(OFS_RETURN)));
+	G->vr_rst_g = Ent (qc::VR_Test_Spawn(p, 0.0f, v0, bi::vectoyaw (fw * -1.0f)));
 	// if(vr_rst_g == world)
 	if (G->vr_rst_g == G->world)
 	{
@@ -1091,8 +1090,7 @@ void VR_RWG_Spawn (int p)
 	// VR_RWG_SetVariant(VR_RWG_Var());
 	qc::VR_RWG_SetVariant(qc::VR_RWG_Var());
 	// vr_rwg_g = VR_Test_Spawn(p, kind, vr_rwg_spot, vectoyaw(p.origin - vr_rwg_spot));
-	bi::vectoyaw (E(p)->origin - G->vr_rwg_spot);
-	G->vr_rwg_g = Ent (qc::VR_Test_Spawn(p, kind, G->vr_rwg_spot, F(OFS_RETURN)));
+	G->vr_rwg_g = Ent (qc::VR_Test_Spawn(p, kind, G->vr_rwg_spot, bi::vectoyaw (E(p)->origin - G->vr_rwg_spot)));
 	// vr_rwg_state = 1;
 	G->vr_rwg_state = 1.0f;
 	// vr_rwg_frames = 0;
@@ -1816,9 +1814,8 @@ void VR_RagSmash_TestFrame ()
 		mult = qbi::cvar_hget(G->cvarh_vr_ragimpact_mult);
 		// float d1 = VR_RagImpact_Scale(VR_RagImpact_Amount(30, 5 - max(0.25, cvar_hget(cvarh_vr_ragimpact_held_speed))),
 		t0 = 5.0f - qbi::max_(0.25f, qbi::cvar_hget(G->cvarh_vr_ragimpact_held_speed));
-		F(OFS_RETURN) = qc::VR_RagImpact_Amount(30.0f, t0);
 		// VR_RagImpact_Piece(vr_rst_g, vr_rst_wall));
-		t0 = F(OFS_RETURN);
+		t0 = qc::VR_RagImpact_Amount(30.0f, t0);
 		F(OFS_RETURN) = qc::VR_RagImpact_Piece(G->vr_rst_g.ofs (), G->vr_rst_wall);
 		d1 = qc::VR_RagImpact_Scale(t0, F(OFS_RETURN));
 		// VR_RagImpact_Hit(vr_rst_g, vr_rst_wall, 5, 30, 5, 1, vr_rst_wn);

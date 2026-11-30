@@ -3837,8 +3837,7 @@ float MGH_SpawnWavePrep ()
 	if (QI(t1))
 	{
 		// self.bosses = floor((temp_wave+1)/4);
-		F(OFS_RETURN) = qbi::floor((t0 + 1.0f) / 4.0f);
-		game::self ().set (&qfields::bosses, F(OFS_RETURN));
+		game::self ().set (&qfields::bosses, qbi::floor((t0 + 1.0f) / 4.0f));
 		// else if ((skill > 1) && (!self.army) && (temp_wave > 9))
 	}
 	else
@@ -3852,8 +3851,7 @@ float MGH_SpawnWavePrep ()
 		if (t1 && (t0 > 9.0f))
 		{
 			// self.bosses = floor((temp_wave+1)/8);
-			F(OFS_RETURN) = qbi::floor((t0 + 1.0f) / 8.0f);
-			game::self ().set (&qfields::bosses, F(OFS_RETURN));
+			game::self ().set (&qfields::bosses, qbi::floor((t0 + 1.0f) / 8.0f));
 		}
 		// self.elites = ceil((temp_wave - 1)/3) - floor(self.bosses/2);
 	}
@@ -3863,14 +3861,12 @@ float MGH_SpawnWavePrep ()
 	QCPP_BUILTIN(153871, 1, 33); // floor
 	game::self ().set (&qfields::elites, t1 - F(OFS_RETURN));
 	// self.elites = floor(self.elites * playerscalar);
-	F(OFS_RETURN) = qbi::floor(E(G->self)->elites * playerscalar);
-	game::self ().set (&qfields::elites, F(OFS_RETURN));
+	game::self ().set (&qfields::elites, qbi::floor(E(G->self)->elites * playerscalar));
 	// self.fodder = (temp_wave + 2) - (self.bosses * 2 + self.elites);
 	t1 = (t0 + 2.0f) - ((E(G->self)->bosses * 2.0f) + E(G->self)->elites);
 	game::self ().set (&qfields::fodder, t1);
 	// self.fodder = floor(self.fodder * playerscalar);
-	F(OFS_RETURN) = qbi::floor(E(G->self)->fodder * playerscalar);
-	game::self ().set (&qfields::fodder, F(OFS_RETURN));
+	game::self ().set (&qfields::fodder, qbi::floor(E(G->self)->fodder * playerscalar));
 	// p = find (world, targetname, self.target);
 	p = bi::find (G->world, fld::targetname, E(G->self)->target).ofs ();
 	// while(p)

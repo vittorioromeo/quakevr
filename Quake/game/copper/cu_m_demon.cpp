@@ -998,8 +998,7 @@ void cu_Demon_Jump ()
 	// self.touch = cu_Demon_JumpTouch;
 	self.set (&qfields::touch, G->cu_Demon_JumpTouch);
 	// self.flags = cu_not(self.flags, cu_FL_ONGROUND);
-	F(OFS_RETURN) = qc::cu_not(self->flags, G->FL_ONGROUND_);
-	self.set (&qfields::flags, F(OFS_RETURN));
+	self.set (&qfields::flags, qc::cu_not(self->flags, G->FL_ONGROUND_));
 	// self.height = 0;
 	self.set (&qfields::height, 0.0f);
 	// }

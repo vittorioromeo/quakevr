@@ -145,8 +145,7 @@ void VR_WallTorch_TestShot ()
 	if (kind == 23.0f)
 	{
 		// VR_Hit_Begin(QVR_HITKIND_MELEE, cVR_MainHand, mid, normalize(mid - self.origin));
-		QSETV(OFS_RETURN, qbi::normalize(mid - E(G->self)->origin));
-		qc::VR_Hit_Begin(G->TRUE_, G->TRUE_, mid, QV(OFS_RETURN));
+		qc::VR_Hit_Begin(G->TRUE_, G->TRUE_, mid, qbi::normalize(mid - E(G->self)->origin));
 		// T_Damage(t, self, self, 20);
 		qc::T_Damage(t, G->self.ofs (), G->self.ofs (), 20.0f);
 		// VR_HitBloodSplash(t, mid, 20);
@@ -180,8 +179,7 @@ void VR_WallTorch_TestShot ()
 			bi::dprint (QSTRS(55337, "walltorch test: a lightning bolt at it\n"));
 			// LightningDamage(self.origin + self.view_ofs, mid, self, cvar_hget(cvarh_vr_dmg_lightning));
 			v0 = E(G->self)->origin + E(G->self)->view_ofs;
-			F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_dmg_lightning);
-			qc::LightningDamage(v0, mid, G->self.ofs (), F(OFS_RETURN));
+			qc::LightningDamage(v0, mid, G->self.ofs (), qbi::cvar_hget(G->cvarh_vr_dmg_lightning));
 			// return;
 			return;
 		}
@@ -302,8 +300,7 @@ void VR_WallTorch_TestShot ()
 		// p.velocity = dir * speed;
 		Ent (p).set (&qfields::velocity, dir * speed);
 		// cvar_hget(cvarh_vr_test_fling_speed)));
-		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_test_fling_speed);
-		bi::dprint (bi::sprintf (QSTRS(55340, "walltorch test: %s sent at it along %v at %g m/s\n"), E(p)->classname.bits (), dir, F(OFS_RETURN)));
+		bi::dprint (bi::sprintf (QSTRS(55340, "walltorch test: %s sent at it along %v at %g m/s\n"), E(p)->classname.bits (), dir, qbi::cvar_hget(G->cvarh_vr_test_fling_speed)));
 		// return;
 		return;
 	}

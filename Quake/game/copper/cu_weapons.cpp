@@ -277,8 +277,7 @@ void cu_W_BetterWeapon (int cu_e, float cu_new)
 	t0 = !G->deathmatch;
 	if (!QI(t0))
 	{
-		F(OFS_RETURN) = qc::cu_W_RankForWeapon(cu_new);
-		t1 = F(OFS_RETURN);
+		t1 = qc::cu_W_RankForWeapon(cu_new);
 		t1 = t1 < qc::cu_W_RankForWeapon(E(G->self)->weapon);
 	}
 	if (t0 || t1)
@@ -837,8 +836,7 @@ void cu_W_ResetWeaponState ()
 	if (self->weapon == G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_)
 	{
 		// self.weaponmodel = VR_ModelOr("progs/v_axe2.mdl", "progs/v_axe.mdl");
-		I(OFS_RETURN) = qc::VR_ModelOr(QSTR(75795, "progs/v_axe2.mdl"), QSTR(54087, "progs/v_axe.mdl"));
-		self.set (&qfields::weaponmodel, game::Str (I(OFS_RETURN)));
+		self.set (&qfields::weaponmodel, game::Str (qc::VR_ModelOr(QSTR(75795, "progs/v_axe2.mdl"), QSTR(54087, "progs/v_axe.mdl"))));
 		// else if (self.weapon == cu_IT_SHOTGUN)
 	}
 	else if (self->weapon == G->TRUE_)

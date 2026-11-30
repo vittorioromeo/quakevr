@@ -412,8 +412,7 @@ void ad_Touch_HazardProjectile ()
 			// if (self.dmg > 0) self.dmg = floor(self.dmg * 0.5);
 			if (E(G->self)->dmg > 0.0f)
 			{
-				F(OFS_RETURN) = qbi::floor(E(G->self)->dmg * 0.5f);
-				game::self ().set (&qfields::dmg, F(OFS_RETURN));
+				game::self ().set (&qfields::dmg, qbi::floor(E(G->self)->dmg * 0.5f));
 			}
 			// if (self.ad_infightextra <= 0) self.ad_infightextra = 1;
 		}
@@ -425,8 +424,7 @@ void ad_Touch_HazardProjectile ()
 		if (E(G->self)->dmg > 0.0f)
 		{
 			t1 = QI(E(G->self)->dmg);
-			F(OFS_RETURN) = qbi::floor(E(G->self)->ad_infightextra * QF(t1));
-			game::self ().set (&qfields::dmg, F(OFS_RETURN));
+			game::self ().set (&qfields::dmg, qbi::floor(E(G->self)->ad_infightextra * QF(t1)));
 		}
 		// if (self.dmg > 0) {
 		if (!(E(G->self)->dmg > 0.0f)) goto s473844;
@@ -761,8 +759,7 @@ void ad_Fire_Trail ()
 			{
 				bi::traceline (E(G->self)->pos2, E(G->self)->pos2 - (E(G->self)->ad_finaldest * 2.0f), G->TRUE_, G->self);
 				// self.t_length = fabs(self.pos1_z - trace_endpos_z);
-				F(OFS_RETURN) = qbi::fabs(E(G->self)->pos1.z - G->trace_endpos.z);
-				game::self ().set (&qfields::t_length, F(OFS_RETURN));
+				game::self ().set (&qfields::t_length, qbi::fabs(E(G->self)->pos1.z - G->trace_endpos.z));
 				// if ( self.t_length > (self.owner.ad_proj_trstep+8)) ad_trblocked = ad_TRUE;
 				if (E(G->self)->t_length > (E(E(G->self)->owner)->ad_proj_trstep + 8.0f))
 				{

@@ -269,8 +269,7 @@ void VR_AimConeTest_Frame ()
 			d = E(p)->origin - E(m)->origin;
 			// time - vr_act_start, fabs(VR_AimCone_Yaw(m, d)), vlen(d), m.think == VR_AimCone_HoldThink ? "hold" : "frame"));
 			t0 = G->time - G->vr_act_start;
-			F(OFS_RETURN) = qbi::fabs(qc::VR_AimCone_Yaw(m, d));
-			t1 = F(OFS_RETURN);
+			t1 = qbi::fabs(qc::VR_AimCone_Yaw(m, d));
 			t3 = qbi::vlen(d);
 			if (E(m)->think == G->VR_AimCone_HoldThink)
 			{
@@ -312,8 +311,7 @@ void VR_AimConeTest_Frame ()
 	if (t0 || t1)
 	{
 		// vr_act_angle, vr_act_dist, cvar_hget(cvarh_vr_enemy_aim_cone), vr_act_shots, vr_act_first, vr_act_first_off));
-		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_enemy_aim_cone);
-		bi::bprint (bi::sprintf (QSTRS(61838, "aimcone: result %s angle %g dist %g on %g: shots %g first %...."), E(m)->classname.bits (), G->vr_act_angle, G->vr_act_dist, F(OFS_RETURN), G->vr_act_shots, G->vr_act_first, G->vr_act_first_off));
+		bi::bprint (bi::sprintf (QSTRS(61838, "aimcone: result %s angle %g dist %g on %g: shots %g first %...."), E(m)->classname.bits (), G->vr_act_angle, G->vr_act_dist, qbi::cvar_hget(G->cvarh_vr_enemy_aim_cone), G->vr_act_shots, G->vr_act_first, G->vr_act_first_off));
 		// vr_aimcone_waits - vr_act_waits0,
 		t0 = G->vr_aimcone_waits - G->vr_act_waits0;
 		// vr_aimcone_waits > vr_act_waits0 ? vr_aimcone_last_wait : 0, vr_act_hits, vr_act_dmg));

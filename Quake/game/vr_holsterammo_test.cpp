@@ -76,8 +76,7 @@ void VR_HolsterAmmo_Setup (float xClip, float xNails)
 		// setHolsterWeapon(hs, WID_FIST);
 		qc::setHolsterWeapon(hs, 0.0f);
 		// setHolsterWeaponModel(hs, WeaponIdToModel(WID_FIST, 0));
-		I(OFS_RETURN) = qc::WeaponIdToModel(0.0f, 0.0f);
-		qc::setHolsterWeaponModel(hs, QI(F(OFS_RETURN)));
+		qc::setHolsterWeaponModel(hs, QI(QF (qc::WeaponIdToModel(0.0f, 0.0f))));
 		// setHolsterWeaponFlags(hs, 0);
 		qc::setHolsterWeaponFlags(hs, 0.0f);
 		// VRSetEntHolsterWeaponInst(self, hs, world);
@@ -153,8 +152,7 @@ void VR_HolsterAmmo_Expect (float xHand, float xClip, float xNails, int xPath)
 	{
 		ternary = QSTR(55792, "in");
 	}
-	I(OFS_RETURN) = qc::VR_HolsterAmmo_What(QI(bi::sprintf (QSTRS(57407, "%s: weapon %g, %g rounds (%g before), magazine %s, reserve %..."), xPath, wid, clip, xClip, ternary, self->ammo_nails, xNails).bits ()));
-	qc::VR_Test_Check(t8, QI(F(OFS_RETURN)));
+	qc::VR_Test_Check(t8, QI(QF (qc::VR_HolsterAmmo_What(QI(bi::sprintf (QSTRS(57407, "%s: weapon %g, %g rounds (%g before), magazine %s, reserve %..."), xPath, wid, clip, xClip, ternary, self->ammo_nails, xNails).bits ())))));
 	// };
 }
 
@@ -275,8 +273,7 @@ void VR_HolsterAmmo_Test ()
 		}
 		t2 = t2 && t3;
 		// VR_HolsterAmmo_What("the wheel's trade: the shotgun back in a holster with its 5 shells"));
-		I(OFS_RETURN) = qc::VR_HolsterAmmo_What(QSTR(57416, "the wheel's trade: the shotgun back in a holster with its 5 ..."));
-		qc::VR_Test_Check(t2, QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(t2, QI(QF (qc::VR_HolsterAmmo_What(QSTR(57416, "the wheel's trade: the shotgun back in a holster with its 5 ...")))));
 		// VR_HolsterAmmo_Setup(clip, nails);
 		qc::VR_HolsterAmmo_Setup(clip, nails);
 		// VR_FlatHolster_Swap(QVR_HS_LEFT_HIP_HOLSTER, cVR_MainHand);
@@ -312,8 +309,7 @@ void VR_HolsterAmmo_Test ()
 		}
 		t2 = t2 && t3;
 		// self.ammo_nails, clip, nails, full)));
-		I(OFS_RETURN) = qc::VR_HolsterAmmo_What(QI(bi::sprintf (QSTRS(57418, "the holsters' reload: %g rounds + %g reserve (%g + %g before..."), got, self->ammo_nails, clip, nails, full).bits ()));
-		qc::VR_Test_Check(t2, QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(t2, QI(QF (qc::VR_HolsterAmmo_What(QI(bi::sprintf (QSTRS(57418, "the holsters' reload: %g rounds + %g reserve (%g + %g before..."), got, self->ammo_nails, clip, nails, full).bits ())))));
 		// }
 		G->vr_hat_mode = G->vr_hat_mode + 1.0f;
 	}
@@ -347,8 +343,7 @@ void VR_HolsterAmmo_Test ()
 	}
 	t4 = t4 && t5;
 	// VR_HolsterAmmo_What(sprintf("Quick Slots: the copy drawn, no clips, the reserve %g (%g)", self.ammo_nails, nails)));
-	I(OFS_RETURN) = qc::VR_HolsterAmmo_What(QI(bi::sprintf (QSTRS(57419, "Quick Slots: the copy drawn, no clips, the reserve %g (%g)"), self->ammo_nails, nails).bits ()));
-	qc::VR_Test_Check(t4, QI(F(OFS_RETURN)));
+	qc::VR_Test_Check(t4, QI(QF (qc::VR_HolsterAmmo_What(QI(bi::sprintf (QSTRS(57419, "Quick Slots: the copy drawn, no clips, the reserve %g (%g)"), self->ammo_nails, nails).bits ())))));
 	// cvar_set("vr_holster_mode", ftos(oldHolster));
 	bi::cvar_set (QSTRS(52449, "vr_holster_mode"), Str (QI (bi::ftos (oldHolster).bits ())));
 	// cvar_set("vr_reload_mode", ftos(oldReload));
@@ -578,9 +573,8 @@ void VR_AmmoSwitch_CheckMagGun (float xWid, float xFromSec, float xFlat)
 	}
 	t2 = t2 && t3;
 	// self.weaponmodel, VRGetEntWeaponClip(self, cVR_MainHand),
-	F(OFS_RETURN) = qc::VRGetEntWeaponClip(G->self.ofs (), G->TRUE_);
 	// VR_AmmoUtil_GetAmmoCountByAmmoId(self, oldAid), expectedReserve));
-	t3 = F(OFS_RETURN);
+	t3 = qc::VRGetEntWeaponClip(G->self.ofs (), G->TRUE_);
 	F(OFS_RETURN) = qc::VR_AmmoUtil_GetAmmoCountByAmmoId(G->self.ofs (), oldAid);
 	bi::sprintf (QSTRS(57426, "%s: gun switched without mag (flags %g, model %s, clip %g, o..."), label, f, E(G->self)->weaponmodel.bits (), t3, F(OFS_RETURN), expectedReserve);
 	qc::VR_Test_Check(t2, QI(F(OFS_RETURN)));
@@ -680,8 +674,7 @@ void VR_AmmoSwitch_CheckRefused (float xWid, float xFromSec)
 	}
 	t2 = (t2 && t4) && qc::VRGetEntWeaponClip(G->self.ofs (), G->TRUE_) == full;
 	// WeaponIdToWeaponName(xWid), xFromSec ? "alt" : "own", f, VRGetEntWeaponClip(self, cVR_MainHand)));
-	I(OFS_RETURN) = qc::WeaponIdToWeaponName(xWid);
-	t3 = F(OFS_RETURN);
+	t3 = QF (qc::WeaponIdToWeaponName(xWid));
 	if (xFromSec != 0.0f)
 	{
 		ternary_77505 = QSTR(57423, "alt");

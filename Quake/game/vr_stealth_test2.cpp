@@ -1146,8 +1146,7 @@ void VR_STT2_Frame ()
 			v0 = E(p)->origin;
 			G->stt2_mhome = (v0 + (G->stt2_dir * qbi::min_(220.0f, room2 - 40.0f))) + glm::vec3(0.0f, 0.0f, 8.0f);
 			// stt2_m1 = VR_STT2_Spawn(stt2_mhome, vectoyaw(-stt2_dir), 0);
-			bi::vectoyaw (glm::vec3(0.0f, 0.0f, 0.0f) - G->stt2_dir);
-			G->stt2_m1 = Ent (qc::VR_STT2_Spawn(G->stt2_mhome, F(OFS_RETURN), 0.0f));
+			G->stt2_m1 = Ent (qc::VR_STT2_Spawn(G->stt2_mhome, bi::vectoyaw (glm::vec3(0.0f, 0.0f, 0.0f) - G->stt2_dir), 0.0f));
 			// stt2_at = stt2_dir;
 			G->stt2_at = G->stt2_dir;
 			// stuffcmd(p2, "echo MARK lamp toggled by the server;vr_flashlight_toggle\n");

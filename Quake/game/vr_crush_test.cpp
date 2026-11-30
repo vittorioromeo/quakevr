@@ -313,8 +313,7 @@ float VR_CST_Forearm (int g_)
 			// if(VR_CST_Clear(g, at - half - '0 0 2', at + half + '0 0 48', VR_Limb_Bit(j) | VR_Limb_Bit(j + 1) | VR_Limb_Bit(VR_CST_WEAPON)))
 			v0 = (at - half) - glm::vec3(0.0f, 0.0f, 2.0f);
 			v1 = (at + half) + glm::vec3(0.0f, 0.0f, 48.0f);
-			F(OFS_RETURN) = qc::VR_Limb_Bit(j);
-			t0 = F(OFS_RETURN);
+			t0 = qc::VR_Limb_Bit(j);
 			t0 = (float)((int)t0 | (int)qc::VR_Limb_Bit(j + 1.0f));
 			t0 = (float)((int)t0 | (int)qc::VR_Limb_Bit(G->ad_OGREFISH_FISHING));
 			t0 = qc::VR_CST_Clear(g_, v0, v1, t0) != 0.0f;
@@ -543,8 +542,7 @@ void VR_CST_Doors ()
 	else if (G->vr_cst_case == 2.0f)
 	{
 		// at = ragdollpoint(g, ragdolllimbs(g, 3), '0 0 0', 2);
-		bi::ragdolllimbs (Ent (g_), 3.0f);
-		at = bi::ragdollpoint (Ent (g_), F(OFS_RETURN), glm::vec3(0.0f, 0.0f, 0.0f), 2.0f);
+		at = bi::ragdollpoint (Ent (g_), bi::ragdolllimbs (Ent (g_), 3.0f), glm::vec3(0.0f, 0.0f, 0.0f), 2.0f);
 		// vector out = at - g.origin; // (from its pelvis out through its head: the block's middle 5 units past the head's,
 		out = at - E(g_)->origin;
 		// out_z = 0;                  // clear of its chest)
@@ -558,8 +556,7 @@ void VR_CST_Doors ()
 		lo.z = -2.0f;
 		// if(!VR_CST_Clear(g, lo, at + '8 8 48', VR_Limb_Bit(3) | VR_Limb_Bit(4))) // (its head, or its neck: the head's cut)
 		v0 = at + glm::vec3(8.0f, 8.0f, 48.0f);
-		F(OFS_RETURN) = qc::VR_Limb_Bit(3.0f);
-		t0 = F(OFS_RETURN);
+		t0 = qc::VR_Limb_Bit(3.0f);
 		t0 = (float)((int)t0 | (int)qc::VR_Limb_Bit(4.0f));
 		t0 = qc::VR_CST_Clear(g_, lo, v0, t0);
 		if (!QI(t0))
@@ -600,8 +597,7 @@ void VR_CST_Doors ()
 	}
 	else
 	{
-		I(OFS_RETURN) = qc::VR_CST_Mover(QSTR(72673, "crush_lift"));
-		t0 = F(OFS_RETURN);
+		t0 = QF (qc::VR_CST_Mover(QSTR(72673, "crush_lift")));
 		v0 = qc::VR_CST_Spot(5.0f) + glm::vec3(0.0f, 0.0f, 96.0f);
 		qc::VR_CST_Move(QI(t0), v0);
 		// VR_Test_Print(sprintf("crushtest: %s: doors moving (body at %v, joint %g)\n", VR_CST_Name(vr_cst_case), g.origin, vr_cst_joint));

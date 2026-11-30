@@ -384,8 +384,7 @@ float cu_plat_check_other_clients ()
 		if (t0)
 		{
 			// normalize(other.origin - cu_pl.origin) * cu_pl.velocity > -100 ) // not moving away
-			QSETV(OFS_RETURN, qbi::normalize(E(G->other)->origin - E(cu_pl)->origin));
-			t1 = qdot(QV(OFS_RETURN), E(cu_pl)->velocity) > -100.0f;
+			t1 = qdot(qbi::normalize(E(G->other)->origin - E(cu_pl)->origin), E(cu_pl)->velocity) > -100.0f;
 		}
 		if (t0 && t1)
 		{
@@ -559,8 +558,7 @@ void cu_plat_lock (float cu_unlock)
 			self.set (&qfields::use, G->cu_plat_use);
 		}
 		// self.cu_customflags = cu_not(self.cu_customflags, cu_CFL_LOCKED);
-		F(OFS_RETURN) = qc::cu_not(self->cu_customflags, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
-		self.set (&qfields::cu_customflags, F(OFS_RETURN));
+		self.set (&qfields::cu_customflags, qc::cu_not(self->cu_customflags, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_));
 		// }
 		return;
 	}
@@ -719,8 +717,7 @@ void cu_func_plat ()
 		self.set (&qfields::wait, 3.0f);
 	}
 	// self.dmg = cu_zeroconvertdefault(self.dmg, 1);
-	F(OFS_RETURN) = qc::cu_zeroconvertdefault(self->dmg, 1.0f);
-	self.set (&qfields::dmg, F(OFS_RETURN));
+	self.set (&qfields::dmg, qc::cu_zeroconvertdefault(self->dmg, 1.0f));
 	// if (!self.height)
 	if (!QI(self->height))
 	{
@@ -1045,8 +1042,7 @@ void cu_flytrain_setup ()
 	// self.cu_buddy.speed = self.speed;
 	Ent (self->cu_buddy).set (&qfields::speed, self->speed);
 	// self.dmg = cu_zeroconvertdefault(self.dmg, 2);
-	F(OFS_RETURN) = qc::cu_zeroconvertdefault(self->dmg, 2.0f);
-	self.set (&qfields::dmg, F(OFS_RETURN));
+	self.set (&qfields::dmg, qc::cu_zeroconvertdefault(self->dmg, 2.0f));
 	// if (!self.cu_dmgtime)
 	if (!QI(self->cu_dmgtime))
 	{
@@ -1091,18 +1087,15 @@ void cu_flytrain_setup ()
 	// self.cu_buddy.cu_th_melee = cu_flytrain_ghost_die;
 	Ent (self->cu_buddy).set (&qfields::cu_th_melee, G->cu_flytrain_ghost_die);
 	// self.cu_width = cu_zeroconvertdefault(self.cu_width, 8);
-	F(OFS_RETURN) = qc::cu_zeroconvertdefault(self->cu_width, 8.0f);
-	self.set (&qfields::cu_width, F(OFS_RETURN));
+	self.set (&qfields::cu_width, qc::cu_zeroconvertdefault(self->cu_width, 8.0f));
 	// self.height = cu_zeroconvertdefault(self.height, 8);
-	F(OFS_RETURN) = qc::cu_zeroconvertdefault(self->height, 8.0f);
-	self.set (&qfields::height, F(OFS_RETURN));
+	self.set (&qfields::height, qc::cu_zeroconvertdefault(self->height, 8.0f));
 	// self.max_health = 0;
 	self.set (&qfields::max_health, 0.0f);
 	// self.blocked = cu_flytrain_blocked;
 	self.set (&qfields::blocked, G->cu_flytrain_blocked);
 	// self.solid = cu_zeroconvertdefault(self.solid, cu_SOLID_BSP);
-	F(OFS_RETURN) = qc::cu_zeroconvertdefault(self->solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-	self.set (&qfields::solid, F(OFS_RETURN));
+	self.set (&qfields::solid, qc::cu_zeroconvertdefault(self->solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
 	// if (!self.solid)
 	if (!QI(self->solid))
 	{
@@ -1285,8 +1278,7 @@ void cu_train_lock (float cu_unlock)
 	if (cu_unlock != 0.0f)
 	{
 		// self.cu_customflags = cu_not(self.cu_customflags, cu_CFL_LOCKED);
-		F(OFS_RETURN) = qc::cu_not(self->cu_customflags, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
-		self.set (&qfields::cu_customflags, F(OFS_RETURN));
+		self.set (&qfields::cu_customflags, qc::cu_not(self->cu_customflags, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_));
 		// if (self.max_health)
 		if (!(self->max_health != 0.0f)) goto s806651;
 		// self.health = self.max_health;
@@ -1645,8 +1637,7 @@ void cu_train_next ()
 		v0 = E(cu_corner)->origin - E(G->self)->movedir;
 		cu_travel = v0 - E(G->self)->origin;
 		// cu_segs = cu_max( 2, floor( vlen(cu_travel) / 64 ) ); // pick an intelligent segment count
-		F(OFS_RETURN) = qbi::floor(qbi::vlen(cu_travel) / 64.0f);
-		cu_segs = qc::cu_max(2.0f, F(OFS_RETURN));
+		cu_segs = qc::cu_max(2.0f, qbi::floor(qbi::vlen(cu_travel) / 64.0f));
 		// cu_SUB_CalcMoveCurve(cu_corner.origin - self.movedir, self.origin + cu_travel * 0.5, cu_segs, self.speed, self.enemy.speed, self.cu_th_stand);
 		v0 = E(cu_corner)->origin - E(G->self)->movedir;
 		qc::cu_SUB_CalcMoveCurve(v0, E(G->self)->origin + (cu_travel * 0.5f), cu_segs, E(G->self)->speed, E(E(G->self)->enemy)->speed, QI(E(G->self)->cu_th_stand.bits ()));
@@ -1721,8 +1712,7 @@ void cu_func_train_setup ()
 		bi::objerror (QSTRS(56766, "func_train without a target"));
 	}
 	// self.dmg = cu_zeroconvertdefault(self.dmg, 2);
-	F(OFS_RETURN) = qc::cu_zeroconvertdefault(self->dmg, 2.0f);
-	self.set (&qfields::dmg, F(OFS_RETURN));
+	self.set (&qfields::dmg, qc::cu_zeroconvertdefault(self->dmg, 2.0f));
 	// if (!self.cu_dmgtime)
 	if (!QI(self->cu_dmgtime))
 	{
@@ -1730,15 +1720,13 @@ void cu_func_train_setup ()
 		self.set (&qfields::cu_dmgtime, 0.5f);
 	}
 	// self.pausetime = cu_zeroconvertdefault(self.pausetime, 0.1);
-	F(OFS_RETURN) = qc::cu_zeroconvertdefault(self->pausetime, 0.100000001f);
-	self.set (&qfields::pausetime, F(OFS_RETURN));
+	self.set (&qfields::pausetime, qc::cu_zeroconvertdefault(self->pausetime, 0.100000001f));
 	// self.wait = 0; // this is american mcgee's fault
 	self.set (&qfields::wait, 0.0f);
 	// cu_train_sounds();
 	qc::cu_train_sounds();
 	// self.solid = cu_zeroconvertdefault(self.solid, cu_SOLID_BSP);
-	F(OFS_RETURN) = qc::cu_zeroconvertdefault(self->solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-	self.set (&qfields::solid, F(OFS_RETURN));
+	self.set (&qfields::solid, qc::cu_zeroconvertdefault(self->solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
 	// if (!self.solid)
 	if (!QI(self->solid))
 	{
@@ -2143,8 +2131,7 @@ void cu_func_bobbing ()
 		self.set (&qfields::wait, 4.0f);
 	}
 	// self.dmg = cu_zeroconvertdefault(self.dmg, 2);
-	F(OFS_RETURN) = qc::cu_zeroconvertdefault(self->dmg, 2.0f);
-	self.set (&qfields::dmg, F(OFS_RETURN));
+	self.set (&qfields::dmg, qc::cu_zeroconvertdefault(self->dmg, 2.0f));
 	// if (!self.pos1 && !self.pos2)
 	if (qvnot(self->pos1) && qvnot(self->pos2))
 	{
@@ -2156,8 +2143,7 @@ void cu_func_bobbing ()
 		self.set (&qfields::pos2, v0);
 	}
 	// self.cu_length = cu_min(0.1, self.wait / 6);
-	F(OFS_RETURN) = qc::cu_min(0.100000001f, self->wait / 6.0f);
-	self.set (&qfields::cu_length, F(OFS_RETURN));
+	self.set (&qfields::cu_length, qc::cu_min(0.100000001f, self->wait / 6.0f));
 	// if (self.spawnflags & 128)
 	if ((float)((int)self->spawnflags & (int)128.0f) != 0.0f)
 	{
@@ -2190,8 +2176,7 @@ void cu_func_bobbing_spawn ()
 	// self.blocked = cu_func_bobbing_blocked;
 	self.set (&qfields::blocked, G->cu_func_bobbing_blocked);
 	// self.solid = cu_zeroconvertdefault(self.solid, cu_SOLID_BSP);
-	F(OFS_RETURN) = qc::cu_zeroconvertdefault(self->solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-	self.set (&qfields::solid, F(OFS_RETURN));
+	self.set (&qfields::solid, qc::cu_zeroconvertdefault(self->solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
 	// if (!self.solid)
 	if (!QI(self->solid))
 	{

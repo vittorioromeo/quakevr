@@ -180,8 +180,7 @@ void ad_turretb_attvector (glm::vec3 ad_att_angle, glm::vec3 ad_att_offset)
 	// makevectors(self.ad_attack_track);
 	bi::makevectors (self->ad_attack_track);
 	// self.ad_attack_track = ad_attack_vector(ad_att_offset);
-	QSETV(OFS_RETURN, qc::ad_attack_vector(ad_att_offset));
-	self.set (&qfields::ad_attack_track, QV(OFS_RETURN));
+	self.set (&qfields::ad_attack_track, qc::ad_attack_vector(ad_att_offset));
 	// };
 }
 
@@ -281,8 +280,7 @@ void ad_turretb_ai_return ()
 	QSETF(G->self, fld::ad_finaldest, 595365, t0);
 	QSETF(G->self, fld::ad_finaldest, 595367, t0);
 	// self.angles = ad_vectormod(self.ad_finaldest);
-	QSETV(OFS_RETURN, qc::ad_vectormod(self->ad_finaldest));
-	self.set (&qfields::angles, QV(OFS_RETURN));
+	self.set (&qfields::angles, qc::ad_vectormod(self->ad_finaldest));
 	// };
 }
 
@@ -311,14 +309,12 @@ glm::vec3 ad_turretb_ai_face (float ad_halfspeed)
 	if (!t1)
 	{
 		// self.movedir = normalize((self.ad_move_state + '0 0 12') - self.origin);
-		QSETV(OFS_RETURN, qbi::normalize((self->ad_move_state + glm::vec3(0.0f, 0.0f, 12.0f)) - self->origin));
-		self.set (&qfields::movedir, QV(OFS_RETURN));
+		self.set (&qfields::movedir, qbi::normalize((self->ad_move_state + glm::vec3(0.0f, 0.0f, 12.0f)) - self->origin));
 		// else self.movedir = normalize((self.enemy.origin + '0 0 12') - self.origin);
 	}
 	else
 	{
-		QSETV(OFS_RETURN, qbi::normalize((E(self->enemy)->origin + glm::vec3(0.0f, 0.0f, 12.0f)) - self->origin));
-		self.set (&qfields::movedir, QV(OFS_RETURN));
+		self.set (&qfields::movedir, qbi::normalize((E(self->enemy)->origin + glm::vec3(0.0f, 0.0f, 12.0f)) - self->origin));
 		// self.pos1 = vectoangles(self.movedir);
 	}
 	self.set (&qfields::pos1, bi::vectoangles (self->movedir));
@@ -857,8 +853,7 @@ void ad_turretb_idle10 ()
 		{
 			frame.loop ();
 			if (!(self->lefty == self->lip)) break;
-			F(OFS_RETURN) = qbi::rint(qbi::random() * 4.0f);
-			self.set (&qfields::lefty, F(OFS_RETURN));
+			self.set (&qfields::lefty, qbi::rint(qbi::random() * 4.0f));
 		}
 		// self.lip = self.lefty;
 		self.set (&qfields::lip, self->lefty);
@@ -1000,8 +995,7 @@ void ad_turretb_wakeup ()
 	// self.state = ad_TURRETB_BARREL;
 	self.set (&qfields::state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// self.angles = ad_turretb_ai_face(ad_TRUE);
-	QSETV(OFS_RETURN, qc::ad_turretb_ai_face(G->TRUE_));
-	self.set (&qfields::angles, QV(OFS_RETURN));
+	self.set (&qfields::angles, qc::ad_turretb_ai_face(G->TRUE_));
 	// sound (self, ad_CHAN_VOICE, "turretb/barrel_idle1.wav", 1, ad_ATTN_NORM);
 	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(69793, "turretb/barrel_idle1.wav"), 1.0f, G->TRUE_);
 	// };
@@ -1015,8 +1009,7 @@ void ad_turretb_wakeup2 ()
 	const Ent self = game::self ();
 	// void() ad_turretb_wakeup2 =[ $wakeup6, ad_turretb_wakeup3 ] {self.angles = ad_turretb_ai_face(ad_TRUE);};
 	QCPP_STATE(16.0f, G->ad_turretb_wakeup3);
-	QSETV(OFS_RETURN, qc::ad_turretb_ai_face(G->TRUE_));
-	self.set (&qfields::angles, QV(OFS_RETURN));
+	self.set (&qfields::angles, qc::ad_turretb_ai_face(G->TRUE_));
 }
 
 // ad/ad_mon_turretbal.qc:380
@@ -1027,8 +1020,7 @@ void ad_turretb_wakeup3 ()
 	const Ent self = game::self ();
 	// void() ad_turretb_wakeup3 =[ $wakeup8, ad_turretb_wakeup4 ] {self.angles = ad_turretb_ai_face(ad_TRUE);};
 	QCPP_STATE(18.0f, G->ad_turretb_wakeup4);
-	QSETV(OFS_RETURN, qc::ad_turretb_ai_face(G->TRUE_));
-	self.set (&qfields::angles, QV(OFS_RETURN));
+	self.set (&qfields::angles, qc::ad_turretb_ai_face(G->TRUE_));
 }
 
 // ad/ad_mon_turretbal.qc:381
@@ -1039,8 +1031,7 @@ void ad_turretb_wakeup4 ()
 	const Ent self = game::self ();
 	// void() ad_turretb_wakeup4 =[ $wakeup10, ad_turretb_combat ] {self.angles = ad_turretb_ai_face(ad_FALSE);};
 	QCPP_STATE(20.0f, G->ad_turretb_combat);
-	QSETV(OFS_RETURN, qc::ad_turretb_ai_face(G->cVR_OffHand));
-	self.set (&qfields::angles, QV(OFS_RETURN));
+	self.set (&qfields::angles, qc::ad_turretb_ai_face(G->cVR_OffHand));
 }
 
 // ad/ad_mon_turretbal.qc:386
@@ -1083,8 +1074,7 @@ void ad_turretb_closed ()
 				return;
 			}
 			// self.ad_finaldest = ad_turretb_ai_face(ad_FALSE);
-			QSETV(OFS_RETURN, qc::ad_turretb_ai_face(G->cVR_OffHand));
-			self.set (&qfields::ad_finaldest, QV(OFS_RETURN));
+			self.set (&qfields::ad_finaldest, qc::ad_turretb_ai_face(G->cVR_OffHand));
 			// self.ad_finaldest_x = -self.ad_finaldest_x;
 			QSETF(G->self, fld::ad_finaldest, 595767, 0.0f - self->ad_finaldest.x);
 			// if ( ad_visang(self.enemy, '0 0 0', self.ad_finaldest, ad_FALSE) ) {
@@ -1092,8 +1082,7 @@ void ad_turretb_closed ()
 			if (t0)
 			{
 				// self.lip = ad_range_distance(self.enemy, ad_FALSE);
-				F(OFS_RETURN) = qc::ad_range_distance(QI(self->enemy.bits ()), G->cVR_OffHand);
-				self.set (&qfields::lip, F(OFS_RETURN));
+				self.set (&qfields::lip, qc::ad_range_distance(QI(self->enemy.bits ()), G->cVR_OffHand));
 				// if (self.lip >= self.distance) {
 				if (self->lip >= self->distance)
 				{
@@ -1443,8 +1432,7 @@ void ad_turretb_fireframe ()
 	// self.think = ad_turretb_fireframe;
 	self.set (&qfields::think, G->ad_turretb_fireframe);
 	// self.angles = ad_turretb_ai_face(ad_FALSE);
-	QSETV(OFS_RETURN, qc::ad_turretb_ai_face(G->cVR_OffHand));
-	self.set (&qfields::angles, QV(OFS_RETURN));
+	self.set (&qfields::angles, qc::ad_turretb_ai_face(G->cVR_OffHand));
 	// if (self.spawnflags & ad_MON_TURRETB_TRIPLE) {
 	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
@@ -1519,8 +1507,7 @@ void ad_turretb_fireframe ()
 		// self.ad_walkframe = 1;
 		self.set (&qfields::ad_walkframe, 1.0f);
 		// self.lip = ad_range_distance(self.enemy, ad_FALSE);
-		F(OFS_RETURN) = qc::ad_range_distance(QI(self->enemy.bits ()), G->cVR_OffHand);
-		self.set (&qfields::lip, F(OFS_RETURN));
+		self.set (&qfields::lip, qc::ad_range_distance(QI(self->enemy.bits ()), G->cVR_OffHand));
 		// if (self.lip >= self.distance) {
 		if (self->lip >= self->distance)
 		{
@@ -1614,8 +1601,7 @@ void ad_turretb_pain (int, int ad_attacker, float ad_damage)
 	// ad_monster_pain_check(ad_attacker, ad_damage);
 	qc::ad_monster_pain_check(ad_attacker, ad_damage);
 	// self.dest1 = ad_turretb_spawnvec();
-	QSETV(OFS_RETURN, qc::ad_turretb_spawnvec());
-	self.set (&qfields::dest1, QV(OFS_RETURN));
+	self.set (&qfields::dest1, qc::ad_turretb_spawnvec());
 	// ad_SpawnVelocitySmoke(self.origin, self.dest1+(ad_crandom()*v_up), 200, 200);
 	v0 = self->dest1;
 	F(OFS_RETURN) = qc::ad_crandom();
@@ -1908,8 +1894,7 @@ void ad_monster_turretbal ()
 		self.set (&qfields::volume, G->TRUE_);
 		// self.angles = ad_vectormod(self.angles);
 	}
-	QSETV(OFS_RETURN, qc::ad_vectormod(self->angles));
-	self.set (&qfields::angles, QV(OFS_RETURN));
+	self.set (&qfields::angles, qc::ad_vectormod(self->angles));
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// self.movedir = v_forward;

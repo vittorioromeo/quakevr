@@ -2388,13 +2388,11 @@ void dw_d2_head ()
 	// vector d = self.goalentity.origin - self.origin;
 	d = E(self->goalentity)->origin - self->origin;
 	// self.velocity = normalize(d) * self.speed;
-	QSETV(OFS_RETURN, qbi::normalize(d));
-	v0 = QV(OFS_RETURN) * self->speed;
+	v0 = qbi::normalize(d) * self->speed;
 	self.set (&qfields::velocity, v0);
 	// self.attack_state = time + max(vlen(d) / max(self.speed, 1), 0.05); // (when it is there)
 	t0 = QI(qbi::vlen(d));
-	F(OFS_RETURN) = qbi::max_(QF(t0) / qbi::max_(self->speed, 1.0f), 0.0500000007f);
-	self.set (&qfields::attack_state, G->time + F(OFS_RETURN));
+	self.set (&qfields::attack_state, G->time + qbi::max_(QF(t0) / qbi::max_(self->speed, 1.0f), 0.0500000007f));
 	// };
 }
 
@@ -2543,8 +2541,7 @@ void dw_d2_swarm ()
 		frame.loop ();
 		if (!(i < 7.0f)) break;
 		// vector spot = aim + DW_Yaw(i * 51.4) * (i ? 192 : 0);
-		QSETV(OFS_RETURN, qc::DW_Yaw(i * 51.4000015f));
-		v0 = QV(OFS_RETURN);
+		v0 = qc::DW_Yaw(i * 51.4000015f);
 		if (i != 0.0f)
 		{
 			ternary_77520 = 192.0f;
@@ -2824,8 +2821,7 @@ void dw_d2_think ()
 		}
 		if (self->attack_state > G->time)
 		{
-			F(OFS_RETURN) = qbi::min_(self->nextthink, self->attack_state);
-			self.set (&qfields::nextthink, F(OFS_RETURN));
+			self.set (&qfields::nextthink, qbi::min_(self->nextthink, self->attack_state));
 		}
 		// if(time >= self.attack_finished && self.enemy)
 		t2 = self->enemy.ofs ();
@@ -2908,8 +2904,7 @@ void dw_d2_think ()
 	{
 		// self.frame = min(15, 1 + floor(e * 10));
 		t1 = 1.0f + qbi::floor(e * 10.0f);
-		F(OFS_RETURN) = qbi::min_(15.0f, t1);
-		self.set (&qfields::frame, F(OFS_RETURN));
+		self.set (&qfields::frame, qbi::min_(15.0f, t1));
 		// entity dest = find(world, targetname, self.cu_target2);
 		dest = bi::find (G->world, fld::targetname, self->cu_target2).ofs ();
 		// if(self.frame >= 9 && dest && self.origin != dest.origin) // (out: to its arena's centre, coming in)
@@ -3403,8 +3398,7 @@ void dw_hb_resume ()
 	// self.think = dw_hb_fade;
 	self.set (&qfields::think, G->dw_hb_fade);
 	// self.nextthink = max(time, self.pain_finished);
-	F(OFS_RETURN) = qbi::max_(G->time, self->pain_finished);
-	self.set (&qfields::nextthink, F(OFS_RETURN));
+	self.set (&qfields::nextthink, qbi::max_(G->time, self->pain_finished));
 	// };
 }
 
@@ -3730,8 +3724,7 @@ void dw_hell_tick ()
 	r_dmg = t1;
 	r_flag = t2;
 	// self.nextthink = time + max(r.cycle, 0.05);
-	F(OFS_RETURN) = qbi::max_(v1.z, 0.0500000007f);
-	game::self ().set (&qfields::nextthink, G->time + F(OFS_RETURN));
+	game::self ().set (&qfields::nextthink, G->time + qbi::max_(v1.z, 0.0500000007f));
 	// if(r.kind == DW_HK_LINE || r.kind == DW_HK_TWOLINES || r.kind == DW_HK_BARRAGE)
 	t0 = (v0.y == G->TRUE_) || (v0.y == G->VR_ATT_DAGGER_);
 	t3 = QI(v0.y == G->QVR_HS_RIGHT_HIP_HOLSTER_);

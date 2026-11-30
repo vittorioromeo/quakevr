@@ -1509,8 +1509,7 @@ void ad_CheckForSergeantCharge ()
 	// self.ad_attack_timer = time + 0.3;
 	self.set (&qfields::ad_attack_timer, G->time + 0.300000012f);
 	// self.height = fabs(self.origin_z - self.enemy.origin_z);
-	F(OFS_RETURN) = qbi::fabs(self->origin.z - E(self->enemy)->origin.z);
-	self.set (&qfields::height, F(OFS_RETURN));
+	self.set (&qfields::height, qbi::fabs(self->origin.z - E(self->enemy)->origin.z));
 	// if (ad_ai_checkmelee(ad_MONAI_MELEEFRONT,ad_FALSE)) {
 	t0 = qc::ad_ai_checkmelee(G->ad_PARTICLE_STYLE_FLAMES, G->cVR_OffHand) != 0.0f;
 	if (QI(t0))
@@ -2288,8 +2287,7 @@ void ad_dsergeant_melee ()
 	const FnFrame frame (fnum::ad_dsergeant_melee);
 	const Ent self = game::self ();
 	// self.ad_meleeattack = random();
-	F(OFS_RETURN) = qbi::random();
-	self.set (&qfields::ad_meleeattack, F(OFS_RETURN));
+	self.set (&qfields::ad_meleeattack, qbi::random());
 	// if (self.ad_meleeattack < 0.4) ad_dsergeant_slice1 ();
 	if (self->ad_meleeattack < 0.400000006f)
 	{
@@ -2992,8 +2990,7 @@ void ad_dsergeant_sword_sound ()
 	// self.ad_meleecontact = ad_TRUE;
 	self.set (&qfields::ad_meleecontact, G->TRUE_);
 	// self.lip = random();
-	F(OFS_RETURN) = qbi::random();
-	self.set (&qfields::lip, F(OFS_RETURN));
+	self.set (&qfields::lip, qbi::random());
 	// if (self.lip < 0.25) sound (self, ad_CHAN_WEAPON, "weapons/sword1a.wav", 1, ad_ATTN_NORM);
 	if (self->lip < 0.25f)
 	{
@@ -3210,8 +3207,7 @@ void ad_monster_dsergeant ()
 	// self.ad_th_charge = ad_dsergeant_charging;
 	self.set (&qfields::ad_th_charge, G->ad_dsergeant_charging);
 	// self.ad_meleeattack = rint(random()*3); // randomize last melee attack
-	F(OFS_RETURN) = qbi::rint(qbi::random() * 3.0f);
-	self.set (&qfields::ad_meleeattack, F(OFS_RETURN));
+	self.set (&qfields::ad_meleeattack, qbi::rint(qbi::random() * 3.0f));
 	// self.ad_classtype = ad_CT_MONDSERG;
 	self.set (&qfields::ad_classtype, G->ad_CT_MONDSERG);
 	// self.ad_classgroup = ad_CG_DCAPTAIN;

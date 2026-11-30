@@ -204,8 +204,7 @@ float VR_AI_PropBlocked (float dist)
 		v0 = dir * qbi::max_(self->maxs.x, 8.0f);
 		v0 = G->trace_endpos + v0;
 		v1 = (dir * dist) * 10.0f;
-		F(OFS_RETURN) = qc::VR_Grapple_MonsterMass(G->self.ofs ());
-		bi::physicspush (Ent (p), v0, v1, F(OFS_RETURN));
+		bi::physicspush (Ent (p), v0, v1, qc::VR_Grapple_MonsterMass(G->self.ofs ()));
 	}
 	// vector a = VR_AI_Beside(p, dir, 1);
 	a = qc::VR_AI_Beside(p, dir, 1.0f);
@@ -533,8 +532,7 @@ float VR_NAV_Step (float dist)
 			// makevectors('0 1 0' * yaw);
 			bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * yaw);
 			// self.velocity = v_forward * cvar_hget(cvarh_vr_nav_drop_push);
-			F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_nav_drop_push);
-			self.set (&qfields::velocity, G->v_forward * F(OFS_RETURN));
+			self.set (&qfields::velocity, G->v_forward * qbi::cvar_hget(G->cvarh_vr_nav_drop_push));
 		}
 		// return TRUE;
 		return G->TRUE_;

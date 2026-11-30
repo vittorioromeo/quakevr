@@ -231,8 +231,7 @@ void cu_armor_set_type (int cu_e)
 		return;
 	}
 	// cu_e.items = cu_not(cu_e.items, (cu_IT_ARMOR1 | cu_IT_ARMOR2 | cu_IT_ARMOR3));
-	F(OFS_RETURN) = qc::cu_not(E(cu_e)->items, 57344.0f);
-	Ent (cu_e).set (&qfields::items, F(OFS_RETURN));
+	Ent (cu_e).set (&qfields::items, qc::cu_not(E(cu_e)->items, 57344.0f));
 	// if (!cu_e.armorvalue)
 	if (!QI(E(cu_e)->armorvalue))
 	{
@@ -260,8 +259,7 @@ void cu_armor_set_type (int cu_e)
 		Ent (cu_e).set (&qfields::items, (float)((int)E(cu_e)->items | (int)G->FL_FORCEGRABBABLE_));
 		// cu_e.armorvalue = cu_min(cu_e.armorvalue, 500);
 	}
-	F(OFS_RETURN) = qc::cu_min(E(cu_e)->armorvalue, 500.0f);
-	Ent (cu_e).set (&qfields::armorvalue, F(OFS_RETURN));
+	Ent (cu_e).set (&qfields::armorvalue, qc::cu_min(E(cu_e)->armorvalue, 500.0f));
 	// }
 }
 

@@ -158,8 +158,7 @@ int VR_Attach_HandModel (int p, float xHand)
 	// return AD_WeaponModel(VRGetEntWeapon(p, xHand), VRGetEntWeaponFlags(p, xHand), VRGetEntWeaponInst(p, xHand));
 	t6 = (E(p)->weapon * (xHand != G->cVR_OffHand)) + (E(p)->weapon2 * (xHand == G->cVR_OffHand));
 	t9 = (E(p)->weaponflags * (xHand != G->cVR_OffHand)) + (E(p)->weaponflags2 * (xHand == G->cVR_OffHand));
-	I(OFS_RETURN) = qc::VRGetEntWeaponInst(p, xHand);
-	return qc::AD_WeaponModel(t6, t9, QI(F(OFS_RETURN)));
+	return qc::AD_WeaponModel(t6, t9, QI(QF (qc::VRGetEntWeaponInst(p, xHand))));
 }
 
 // vr_attach.qc:76
@@ -239,8 +238,7 @@ glm::vec3 VR_Attach_Way (int p, float xHand, float xKind)
 	const FnFrame frame (fnum::VR_Attach_Way);
 	glm::vec3 v0;
 	// return normalize(VR_Attach_HandPoint(p, xHand, xKind, 2) - VR_Attach_HandPoint(p, xHand, xKind, 1));
-	QSETV(OFS_RETURN, qc::VR_Attach_HandPoint(p, xHand, xKind, 2.0f));
-	v0 = QV(OFS_RETURN);
+	v0 = qc::VR_Attach_HandPoint(p, xHand, xKind, 2.0f);
 	return qbi::normalize(v0 - qc::VR_Attach_HandPoint(p, xHand, xKind, 1.0f));
 }
 
@@ -250,8 +248,7 @@ glm::vec3 VR_Attach_TipOf (int p, float xHand)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Attach_TipOf);
 	// return VR_Attach_HandPoint(p, xHand, VR_Attach_Hand(p, xHand), 2);
-	F(OFS_RETURN) = qc::VR_Attach_Hand(p, xHand);
-	return qc::VR_Attach_HandPoint(p, xHand, F(OFS_RETURN), 2.0f);
+	return qc::VR_Attach_HandPoint(p, xHand, qc::VR_Attach_Hand(p, xHand), 2.0f);
 }
 
 // vr_attach.qc:117
@@ -370,11 +367,9 @@ void VR_Attach_TakeOff (int p, float xHand, float xByKey)
 		// VRSetEntWeapon(p, xHand, WID_SWORD);
 		qc::VRSetEntWeapon(p, xHand, 13.0f);
 		// VRSetEntWeaponFlags(p, xHand, VR_ADMelee_Flags(VR_SWORDKIND_DAGGER));
-		F(OFS_RETURN) = qc::VR_ADMelee_Flags(G->IID_EMPATHY_SHIELDS_);
-		qc::VRSetEntWeaponFlags(p, xHand, F(OFS_RETURN));
+		qc::VRSetEntWeaponFlags(p, xHand, qc::VR_ADMelee_Flags(G->IID_EMPATHY_SHIELDS_));
 		// VRSetEntWeaponInst(p, xHand, WeaponInst_Owned(p, WID_SWORD, d));
-		I(OFS_RETURN) = qc::WeaponInst_Owned(p, 13.0f, d);
-		qc::VRSetEntWeaponInst(p, xHand, QI(F(OFS_RETURN)));
+		qc::VRSetEntWeaponInst(p, xHand, QI(QF (qc::WeaponInst_Owned(p, 13.0f, d))));
 		// float fb = xHand == cVR_MainHand ? 2 : 1;
 		if (xHand == G->TRUE_)
 		{

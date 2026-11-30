@@ -377,8 +377,7 @@ void VR_DV_Player (int v)
 			if (shot && (parts != 1.0f))
 			{
 				// debugdisarm(v, VR_DV_PL_SHOT_W, a, b, VR_AGS_W_RADIUS + cvar_hget(cvarh_vr_agrunt_vol_shot_weapon));
-				F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_agrunt_vol_shot_weapon);
-				bi::debugdisarm (Ent (v), G->SVC_TEMPENTITY_, a, b, G->QVR_HS_LEFT_SHOULDER_HOLSTER_ + F(OFS_RETURN));
+				bi::debugdisarm (Ent (v), G->SVC_TEMPENTITY_, a, b, G->QVR_HS_LEFT_SHOULDER_HOLSTER_ + qbi::cvar_hget(G->cvarh_vr_agrunt_vol_shot_weapon));
 			}
 			// if(shot && parts != 0)
 			if (shot && (parts != 0.0f))
@@ -386,8 +385,7 @@ void VR_DV_Player (int v)
 				// vector hp = VRGetEntHandPos(v, vh);
 				hp = (E(v)->handpos * float(vh != G->cVR_OffHand)) + (E(v)->offhandpos * float(vh == G->cVR_OffHand));
 				// debugdisarm(v, VR_DV_PL_SHOT_H, hp, hp, VR_AGS_H_RADIUS + cvar_hget(cvarh_vr_agrunt_vol_shot_hand));
-				F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_agrunt_vol_shot_hand);
-				bi::debugdisarm (Ent (v), G->IID_NAILS_, hp, hp, G->VR_HEAD_MARGIN_ + F(OFS_RETURN));
+				bi::debugdisarm (Ent (v), G->IID_NAILS_, hp, hp, G->VR_HEAD_MARGIN_ + qbi::cvar_hget(G->cvarh_vr_agrunt_vol_shot_hand));
 			}
 			// }
 		}

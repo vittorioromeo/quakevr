@@ -869,8 +869,7 @@ void PlasmaLaunch ()
 	const FnFrame frame (fnum::PlasmaLaunch);
 	const Ent self = game::self ();
 	// self.velocity = normalize(self.velocity);
-	QSETV(OFS_RETURN, qbi::normalize(self->velocity));
-	self.set (&qfields::velocity, QV(OFS_RETURN));
+	self.set (&qfields::velocity, qbi::normalize(self->velocity));
 	// self.velocity = self.velocity * 1250;
 	self.set (&qfields::velocity, self->velocity * 1250.0f);
 	// self.lip = time + 5; // deletion time

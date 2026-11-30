@@ -825,8 +825,7 @@ void VR_EE_Step ()
 			lineM = qbi::normalize(v9 - v10);
 			// bprint(sprintf("embededge: two hands: aiming %g, the other's grip %g\n", VRGet2HAiming(p), weaponanygrip(p, off)));
 			t18 = !(!(float)((int)E(p)->vrbits0 & (int)G->FL_MONSTER_));
-			bi::weaponanygrip (Ent (p), off);
-			bi::bprint (bi::sprintf (QSTRS(59648, "embededge: two hands: aiming %g, the other's grip %g\n"), t18, F(OFS_RETURN)));
+			bi::bprint (bi::sprintf (QSTRS(59648, "embededge: two hands: aiming %g, the other's grip %g\n"), t18, bi::weaponanygrip (Ent (p), off)));
 			// localcmd(sprintf("vr_mock_hand_to off %v\n", vr_eh_end + lineM * 12));
 			bi::localcmd (bi::sprintf (QSTRS(59450, "vr_mock_hand_to off %v\n"), G->vr_eh_end + (lineM * 12.0f)));
 			// return;

@@ -68,8 +68,7 @@ float VR_Blade_Jumped (glm::vec3 xWas, glm::vec3 xNow)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Blade_Jumped);
 	// return vlen(xNow - xWas) > VR_BLADE_JUMP;
-	F(OFS_RETURN) = qbi::vlen(xNow - xWas);
-	return F(OFS_RETURN) > G->QVR_VRBITS0_OFFHAND_RELOADING_;
+	return qbi::vlen(xNow - xWas) > G->QVR_VRBITS0_OFFHAND_RELOADING_;
 }
 
 // vr_axestick.qc:56
@@ -249,8 +248,7 @@ float VR_Throw_PointFirst (int w, int xHost)
 		return 0.0f;
 	}
 	// return (normalize(rel) * normalize(line)) >= cos(cvar_hget(cvarh_vr_embed_sword_angle) * 0.01745329252);
-	QSETV(OFS_RETURN, qbi::normalize(rel));
-	v0 = QV(OFS_RETURN);
+	v0 = qbi::normalize(rel);
 	t0 = QI(qdot(v0, qbi::normalize(line)));
 	t0 = QI(QF(t0) >= qbi::cos(qbi::cvar_hget(G->cvarh_vr_embed_sword_angle) * 0.0174532924f));
 	return QF(t0);
@@ -348,12 +346,10 @@ void VR_AxeStick_Stuck (float xKind, float xSpeed)
 	{
 		// float deep = max(1, self.vr_stick_bladelen) * max(0, min(100, cvar_hget(cvarh_vr_embed_throw_kill_depth))) * 0.01;
 		t0 = qbi::max_(1.0f, E(G->self)->vr_stick_bladelen);
-		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_embed_throw_kill_depth);
-		t0 = t0 * qbi::max_(0.0f, qbi::min_(100.0f, F(OFS_RETURN)));
+		t0 = t0 * qbi::max_(0.0f, qbi::min_(100.0f, qbi::cvar_hget(G->cvarh_vr_embed_throw_kill_depth)));
 		deep = t0 * 0.00999999978f;
 		// self.vr_stick_slide = max(self.vr_stick_slide, deep - self.vr_stick_depth);
-		F(OFS_RETURN) = qbi::max_(E(G->self)->vr_stick_slide, deep - E(G->self)->vr_stick_depth);
-		game::self ().set (&qfields::vr_stick_slide, F(OFS_RETURN));
+		game::self ().set (&qfields::vr_stick_slide, qbi::max_(E(G->self)->vr_stick_slide, deep - E(G->self)->vr_stick_depth));
 		// self.vr_stick_depth + self.vr_stick_slide, self.vr_stick_depth, self.vr_stick_bladelen));
 		bi::dprint (bi::sprintf (QSTRS(58310, "axestick: %s killed %s: %.1f units in (%.1f by its speed, th..."), E(G->self)->netname.bits (), E(G->other)->classname.bits (), E(G->self)->vr_stick_depth + E(G->self)->vr_stick_slide, E(G->self)->vr_stick_depth, E(G->self)->vr_stick_bladelen));
 	}
@@ -685,8 +681,7 @@ void VR_AxeStick_Tug (int e, int xPlayer, float xHand)
 	// VR_Hand_Busy(xPlayer, xHand, VR_HOLD_TUG, e, "axe tug");
 	qc::VR_Hand_Busy(xPlayer, xHand, G->MOVETYPE_BOUNCE_, e, QSTR(58318, "axe tug"));
 	// haptic(xHand, 0.0, max(0.05, e.vr_stick_tug - time), 40, 0.8);
-	F(OFS_RETURN) = qbi::max_(0.0500000007f, E(e)->vr_stick_tug - G->time);
-	bi::haptic (xHand, 0.0f, F(OFS_RETURN), 40.0f, 0.800000012f);
+	bi::haptic (xHand, 0.0f, qbi::max_(0.0500000007f, E(e)->vr_stick_tug - G->time), 40.0f, 0.800000012f);
 	// if(cvar_hget(cvarh_vr_debug_axestick))
 	t0 = QI(qbi::cvar_hget(G->cvarh_vr_debug_axestick) != 0.0f);
 	if (t0)
@@ -825,8 +820,7 @@ void VR_AxeStick_Think ()
 			t0 = G->time - E(G->self)->vr_stick_tugstart;
 			k = t0 / qbi::max_(0.00999999978f, E(G->self)->vr_stick_tug - E(G->self)->vr_stick_tugstart);
 			// self.vr_stick_wiggle = sin((time - self.vr_stick_tugstart) * 75) * (3 + 7 * k);
-			F(OFS_RETURN) = qbi::sin((G->time - E(G->self)->vr_stick_tugstart) * 75.0f);
-			game::self ().set (&qfields::vr_stick_wiggle, F(OFS_RETURN) * (3.0f + (7.0f * k)));
+			game::self ().set (&qfields::vr_stick_wiggle, qbi::sin((G->time - E(G->self)->vr_stick_tugstart) * 75.0f) * (3.0f + (7.0f * k)));
 			// return;
 			return;
 		}
@@ -872,8 +866,7 @@ void VR_AxeStick_Think ()
 	if (t0 && t1)
 	{
 		// self.vr_stick_next = max(self.vr_stick_next + AXESTICK_BLEED_TICK, time); // (its cadence kept: the rate exact)
-		F(OFS_RETURN) = qbi::max_(E(G->self)->vr_stick_next + G->cVR_Forcegrab_AfterFoe, G->time);
-		game::self ().set (&qfields::vr_stick_next, F(OFS_RETURN));
+		game::self ().set (&qfields::vr_stick_next, qbi::max_(E(G->self)->vr_stick_next + G->cVR_Forcegrab_AfterFoe, G->time));
 		// self.vr_stick_owed = self.vr_stick_owed + max(0, rate) * AXESTICK_BLEED_TICK;
 		t0 = E(G->self)->vr_stick_owed;
 		t0 = t0 + (qbi::max_(0.0f, rate) * G->cVR_Forcegrab_AfterFoe);

@@ -397,8 +397,7 @@ void VR_E3_Thresholds ()
 	// float recover = cvar_hget(cvarh_vr_elite_recover);
 	recover = qbi::cvar_hget(G->cvarh_vr_elite_recover);
 	// VR_AGT_Check(sprintf("elite3: the elite is one (%g), the other not (%g)", VR_Attrs(e), VR_Attrs(n)),
-	F(OFS_RETURN) = qc::VR_Attrs(e);
-	t0 = F(OFS_RETURN);
+	t0 = qc::VR_Attrs(e);
 	F(OFS_RETURN) = qc::VR_Attrs(n);
 	bi::sprintf (QSTRS(73213, "elite3: the elite is one (%g), the other not (%g)"), t0, F(OFS_RETURN));
 	// (VR_Attrs(e) & VR_ATTR_ELITE) && !VR_Attrs(n));
@@ -412,8 +411,7 @@ void VR_E3_Thresholds ()
 	}
 	qc::VR_AGT_Check(QI(t0), float(t1 && t2));
 	// VR_AGT_Check(sprintf("elite3: knockdown chances x%.3f (1 / vr_elite_steady %g)", VR_KD_Scale(e) / max(0.001, VR_KD_Scale(n)),
-	F(OFS_RETURN) = qc::VR_KD_Scale(e);
-	t0 = F(OFS_RETURN);
+	t0 = qc::VR_KD_Scale(e);
 	F(OFS_RETURN) = qc::VR_KD_Scale(n);
 	t0 = t0 / qbi::max_(0.00100000005f, F(OFS_RETURN));
 	// steady), VR_ATT_Near(VR_KD_Scale(e) * steady, VR_KD_Scale(n)));
@@ -482,8 +480,7 @@ void VR_E3_Thresholds ()
 	bi::sprintf (QSTRS(73218, "elite3: a parry's 1 s stagger on the elite %.3f s (1 / vr_el..."), elite, recover);
 	// VR_ATT_Near(elite * recover, 1));
 	t0 = F(OFS_RETURN);
-	F(OFS_RETURN) = qc::VR_ATT_Near(elite * recover, 1.0f);
-	qc::VR_AGT_Check(QI(t0), F(OFS_RETURN));
+	qc::VR_AGT_Check(QI(t0), qc::VR_ATT_Near(elite * recover, 1.0f));
 	// };
 }
 

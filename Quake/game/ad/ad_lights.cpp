@@ -1033,8 +1033,7 @@ void ad_setup_light_particle (float ad_pe_style)
 			self.set (&qfields::lip, G->VR_ATT_DAGGER_);
 			// self.ad_part_emitter = ad_spawn_pemitter(self, self, self.ad_part_active, self.lip);
 		}
-		I(OFS_RETURN) = qc::ad_spawn_pemitter(G->self.ofs (), G->self.ofs (), self->ad_part_active, self->lip);
-		self.set (&qfields::ad_part_emitter, Ent (I(OFS_RETURN)));
+		self.set (&qfields::ad_part_emitter, game::Ent (qc::ad_spawn_pemitter(G->self.ofs (), G->self.ofs (), self->ad_part_active, self->lip)));
 	}
 	// };
 }

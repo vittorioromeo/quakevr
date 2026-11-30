@@ -337,8 +337,7 @@ void item_artifact_lavasuit ()
 	const Ent self = game::self ();
 	int mdl;
 	// string mdl = VR_ModelOr("progs/lavasuit.mdl", VR_ModelOr("owned/mg3/progs/lavasuit.mdl", "progs/suit.mdl"));
-	I(OFS_RETURN) = qc::VR_ModelOr(QSTR(56939, "owned/mg3/progs/lavasuit.mdl"), QSTR(54006, "progs/suit.mdl"));
-	mdl = qc::VR_ModelOr(QSTR(56938, "progs/lavasuit.mdl"), QI(F(OFS_RETURN)));
+	mdl = qc::VR_ModelOr(QSTR(56938, "progs/lavasuit.mdl"), QI(QF (qc::VR_ModelOr(QSTR(56939, "owned/mg3/progs/lavasuit.mdl"), QSTR(54006, "progs/suit.mdl")))));
 	// self.handtouch = powerup_touch;
 	self.set (&qfields::handtouch, G->powerup_touch);
 	// precache_model(mdl);

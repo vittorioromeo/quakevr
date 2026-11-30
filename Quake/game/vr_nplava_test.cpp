@@ -213,8 +213,7 @@ float VR_NPL_Total (float xAid)
 	}
 	clip = ternary;
 	// return VR_AmmoUtil_GetAmmoCountByAmmoId(p, xAid) + (aid == xAid ? clip : 0);
-	F(OFS_RETURN) = qc::VR_AmmoUtil_GetAmmoCountByAmmoId(p, xAid);
-	t5 = F(OFS_RETURN);
+	t5 = qc::VR_AmmoUtil_GetAmmoCountByAmmoId(p, xAid);
 	if (aid == xAid)
 	{
 		ternary_77504 = clip;
@@ -249,10 +248,8 @@ float VR_NPL_Ready ()
 	// float aid = WeaponIdToAmmoId(WID_NAILPISTOL, flags);
 	aid = qc::WeaponIdToAmmoId(29.0f, flags);
 	// float n = min(VR_NailPistol_MagSize(), VR_AmmoUtil_GetAmmoCountByAmmoId(p, aid));
-	F(OFS_RETURN) = qc::VR_NailPistol_MagSize();
-	t2 = F(OFS_RETURN);
-	F(OFS_RETURN) = qc::VR_AmmoUtil_GetAmmoCountByAmmoId(p, aid);
-	n = qbi::min_(t2, F(OFS_RETURN));
+	t2 = qc::VR_NailPistol_MagSize();
+	n = qbi::min_(t2, qc::VR_AmmoUtil_GetAmmoCountByAmmoId(p, aid));
 	// VR_AmmoUtil_AddAmmoCountByAmmoId(p, aid, -n);
 	qc::VR_AmmoUtil_AddAmmoCountByAmmoId(p, aid, 0.0f - n);
 	// VRSetEntWeaponClip(p, cVR_MainHand, n);

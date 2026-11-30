@@ -2267,8 +2267,7 @@ void VR_FFX_TwoHandGrab (int p)
 	// float action = floor(vr_ffx_case / VR_FFX_2H_WEAPONS);
 	action = qbi::floor(G->vr_ffx_case / G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// string wname = sprintf("%s, %s", VR_FFX_2HWeaponName(weapon), VR_FFX_2HActionName(action));
-	I(OFS_RETURN) = qc::VR_FFX_2HWeaponName(weapon);
-	t0 = F(OFS_RETURN);
+	t0 = QF (qc::VR_FFX_2HWeaponName(weapon));
 	I(OFS_RETURN) = qc::VR_FFX_2HActionName(action);
 	wname = bi::sprintf (QSTRS(60272, "%s, %s"), t0, F(OFS_RETURN)).id ();
 	// if(vr_ffx_s == 0) // both hands emptied, the weapon in the main hand, the view level
@@ -2943,8 +2942,7 @@ void VR_FFX_RouteCheck (int, float rmb, float bits)
 	// float o = VR_FFX_RouteHolds(vr_ffx_case, cVR_OffHand);
 	o = qc::VR_FFX_RouteHolds(G->vr_ffx_case, G->cVR_OffHand);
 	// string what = sprintf("%s right, %s left, %s", VR_FFX_HoldName(m), VR_FFX_HoldName(o), rmb ? "RMB" : "LMB");
-	I(OFS_RETURN) = qc::VR_FFX_HoldName(m);
-	t0 = F(OFS_RETURN);
+	t0 = QF (qc::VR_FFX_HoldName(m));
 	I(OFS_RETURN) = qc::VR_FFX_HoldName(o);
 	t2 = F(OFS_RETURN);
 	if (rmb != 0.0f)
@@ -3040,9 +3038,8 @@ void VR_FFX_RouteCheck (int, float rmb, float bits)
 		{
 			ternary_77517 = QSTR(60609, "stays down");
 		}
-		F(OFS_RETURN) = qc::VR_FFX_Bit(bits, 16.0f);
 		// VR_FFX_Bit(bits, 32)));
-		t1 = F(OFS_RETURN);
+		t1 = qc::VR_FFX_Bit(bits, 16.0f);
 		F(OFS_RETURN) = qc::VR_FFX_Bit(bits, 32.0f);
 		bi::sprintf (QSTRS(60607, "%s: the ironsight %s (aims %g, up %g)"), what, ternary_77517, t1, F(OFS_RETURN));
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));

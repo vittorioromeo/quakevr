@@ -147,8 +147,7 @@ void cu_SetChangeParms ()
 	if ((t0 && t1) && E(G->self)->ammo_nails < 50.0f)
 	{
 		// parm4 = cu_max(self.ammo_shells, floor((50 - self.ammo_nails) / 2));
-		F(OFS_RETURN) = qbi::floor((50.0f - E(G->self)->ammo_nails) / 2.0f);
-		G->parm4 = qc::cu_max(E(G->self)->ammo_shells, F(OFS_RETURN));
+		G->parm4 = qc::cu_max(E(G->self)->ammo_shells, qbi::floor((50.0f - E(G->self)->ammo_nails) / 2.0f));
 		// else
 		// parm4 = self.ammo_shells;
 	}
@@ -503,8 +502,7 @@ float cu_TransferKeys ()
 			// self.worldtype = 0;
 			self.set (&qfields::worldtype, 0.0f);
 			// self.items = cu_not(self.items, cu_IT_KEY1|cu_IT_KEY2);
-			F(OFS_RETURN) = qc::cu_not(self->items, 393216.0f);
-			self.set (&qfields::items, F(OFS_RETURN));
+			self.set (&qfields::items, qc::cu_not(self->items, 393216.0f));
 			// return cu_TRUE;
 			return G->TRUE_;
 		}
@@ -1224,8 +1222,7 @@ void cu_IntermissionThink ()
 	float t1 = F(87872); // (read before written on a path: the VM's slot)
 	int t0;
 	// self.flags = cu_not(self.flags, cu_FL_ONGROUND);
-	F(OFS_RETURN) = qc::cu_not(self->flags, G->FL_ONGROUND_);
-	self.set (&qfields::flags, F(OFS_RETURN));
+	self.set (&qfields::flags, qc::cu_not(self->flags, G->FL_ONGROUND_));
 	// if (self.impulse)
 	if (self->impulse != 0.0f)
 	{

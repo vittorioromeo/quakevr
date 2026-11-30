@@ -122,8 +122,7 @@ float VR_FG_OffOnSpot (float s, float t)
 	if (G->vr_et_s == s)
 	{
 		// localcmd(sprintf("vr_mock_hand_to off %v\n", weaponhotspot(self, cVR_MainHand, vr_fg_spot)));
-		bi::weaponhotspot (G->self, G->TRUE_, G->vr_fg_spot);
-		bi::localcmd (bi::sprintf (QSTRS(59450, "vr_mock_hand_to off %v\n"), QV(OFS_RETURN)));
+		bi::localcmd (bi::sprintf (QSTRS(59450, "vr_mock_hand_to off %v\n"), bi::weaponhotspot (G->self, G->TRUE_, G->vr_fg_spot)));
 		// VR_ET_To(s + 1);
 		qc::VR_ET_To(s + 1.0f);
 		// return FALSE;
@@ -133,8 +132,7 @@ float VR_FG_OffOnSpot (float s, float t)
 	if ((G->vr_et_s == (s + 1.0f)) && (t > 0.200000003f))
 	{
 		// localcmd(sprintf("vr_mock_hand_to off %v\n+graboff\n", weaponhotspot(self, cVR_MainHand, vr_fg_spot)));
-		bi::weaponhotspot (G->self, G->TRUE_, G->vr_fg_spot);
-		bi::localcmd (bi::sprintf (QSTRS(60230, "vr_mock_hand_to off %v\n+graboff\n"), QV(OFS_RETURN)));
+		bi::localcmd (bi::sprintf (QSTRS(60230, "vr_mock_hand_to off %v\n+graboff\n"), bi::weaponhotspot (G->self, G->TRUE_, G->vr_fg_spot)));
 		// VR_ET_To(s + 2);
 		qc::VR_ET_To(s + 2.0f);
 		// return FALSE;

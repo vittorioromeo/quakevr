@@ -365,9 +365,8 @@ void VR_DeadAnim_Test (float xMode)
 				{
 					ternary = -1.0f;
 				}
-				F(OFS_RETURN) = qc::VR_DeadAnim_AiThink(e);
 				// isragdoll(e), e.vr_da_warned));
-				t0 = F(OFS_RETURN);
+				t0 = qc::VR_DeadAnim_AiThink(e);
 				bi::isragdoll (Ent (e));
 				bi::dprint (bi::sprintf (QSTRS(70911, "deadanim: %s dead %.1f s, frame %g, think AI %g, headless %g..."), E(e)->classname.bits (), ternary, E(e)->frame, t0, E(e)->vr_headless, F(OFS_RETURN), E(e)->vr_da_warned));
 			}
@@ -409,8 +408,7 @@ void VR_DeadAnim_Test (float xMode)
 			if (QI(t0))
 			{
 				// r = VR_Knockdown_Stagger(m, normalize(dir), 0.4, 1);
-				QSETV(OFS_RETURN, qbi::normalize(dir));
-				r = qc::VR_Knockdown_Stagger(m, QV(OFS_RETURN), 0.400000006f, 1.0f);
+				r = qc::VR_Knockdown_Stagger(m, qbi::normalize(dir), 0.400000006f, 1.0f);
 			}
 			// else
 			// r = VR_Parry_Ragdoll(m, self, 1);
@@ -479,8 +477,7 @@ void VR_DeadAnim_Test (float xMode)
 	else if (xMode == 6.0f)
 	{
 		// T_Damage(m, self, self, max(1, m.health));
-		F(OFS_RETURN) = qbi::max_(1.0f, E(m)->health);
-		qc::T_Damage(m, G->self.ofs (), G->self.ofs (), F(OFS_RETURN));
+		qc::T_Damage(m, G->self.ofs (), G->self.ofs (), qbi::max_(1.0f, E(m)->health));
 		// r = 1;
 		r = 1.0f;
 		// else if(xMode == 8)

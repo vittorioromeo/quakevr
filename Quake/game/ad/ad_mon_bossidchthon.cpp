@@ -1761,8 +1761,7 @@ void ad_teleporttrain_next ()
 		return;
 	}
 	// self.t_length = vlen(self.enemy.origin - self.origin);
-	F(OFS_RETURN) = qbi::vlen(E(self->enemy)->origin - self->origin);
-	self.set (&qfields::t_length, F(OFS_RETURN));
+	self.set (&qfields::t_length, qbi::vlen(E(self->enemy)->origin - self->origin));
 	// if (self.t_length < 64) ad_teleporttrain_target();
 	if (self->t_length < 64.0f)
 	{
@@ -1794,8 +1793,7 @@ void ad_misc_teleporttrain ()
 	// self.use = ad_teleporttrain_target;
 	self.set (&qfields::use, G->ad_teleporttrain_target);
 	// self.avelocity = ad_vecrand(50,250,ad_FALSE);
-	QSETV(OFS_RETURN, qc::ad_vecrand(50.0f, 250.0f, G->cVR_OffHand));
-	self.set (&qfields::avelocity, QV(OFS_RETURN));
+	self.set (&qfields::avelocity, qc::ad_vecrand(50.0f, 250.0f, G->cVR_OffHand));
 	// setmodel (self, self.mdl);
 	bi::setmodel (G->self, self->mdl);
 	// setsize (self, ad_VEC_ORIGIN , ad_VEC_ORIGIN);

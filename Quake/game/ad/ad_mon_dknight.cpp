@@ -1247,8 +1247,7 @@ void ad_dknight_stand12 ()
 		{
 			frame.loop ();
 			if (!(self->lefty == self->lip)) break;
-			F(OFS_RETURN) = qbi::rint(qbi::random() * 4.0f);
-			self.set (&qfields::lefty, F(OFS_RETURN));
+			self.set (&qfields::lefty, qbi::rint(qbi::random() * 4.0f));
 		}
 		// self.lip = self.lefty;
 		self.set (&qfields::lip, self->lefty);
@@ -3189,8 +3188,7 @@ void ad_dknight_sword_sound ()
 	const FnFrame frame (fnum::ad_dknight_sword_sound);
 	const Ent self = game::self ();
 	// self.lip = random();
-	F(OFS_RETURN) = qbi::random();
-	self.set (&qfields::lip, F(OFS_RETURN));
+	self.set (&qfields::lip, qbi::random());
 	// if (self.lip < 0.25) sound (self, ad_CHAN_WEAPON, "weapons/sword1a.wav", 1, ad_ATTN_NORM);
 	if (self->lip < 0.25f)
 	{
@@ -3339,8 +3337,7 @@ void ad_monster_dknight ()
 	self.set (&qfields::ad_resist_cells, 0.0f);
 	self.set (&qfields::ad_resist_rockets, 0.0f);
 	// self.ad_meleeattack = rint(random()*3);
-	F(OFS_RETURN) = qbi::rint(qbi::random() * 3.0f);
-	self.set (&qfields::ad_meleeattack, F(OFS_RETURN));
+	self.set (&qfields::ad_meleeattack, qbi::rint(qbi::random() * 3.0f));
 	// self.ad_classtype = ad_CT_MONDKNIGHT;
 	self.set (&qfields::ad_classtype, G->ad_CT_MONDKNIGHT);
 	// self.ad_classgroup = ad_CG_DKNIGHT;

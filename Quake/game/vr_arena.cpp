@@ -7267,8 +7267,7 @@ float VR_ARENA_Skill (float easy, float hard, float nightmare)
 	}
 	m = ternary;
 	// return max(0, 1 + cvar_hget(cvarh_vr_arena_skill_impact) * (m - 1));
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_arena_skill_impact);
-	return qbi::max_(0.0f, 1.0f + (F(OFS_RETURN) * (m - 1.0f)));
+	return qbi::max_(0.0f, 1.0f + (qbi::cvar_hget(G->cvarh_vr_arena_skill_impact) * (m - 1.0f)));
 }
 
 // vr_arena.qc:334
@@ -7454,8 +7453,7 @@ float VR_ARENA_SkillCount (float xN)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARENA_SkillCount);
 	// float(float xN) VR_ARENA_SkillCount = { return max(1, floor(VR_ARENA_Skill(0.75, 1.25, 1.5) * xN)); }
-	F(OFS_RETURN) = qbi::floor(qc::VR_ARENA_Skill(0.75f, 1.25f, 1.5f) * xN);
-	return qbi::max_(1.0f, F(OFS_RETURN));
+	return qbi::max_(1.0f, qbi::floor(qc::VR_ARENA_Skill(0.75f, 1.25f, 1.5f) * xN));
 }
 
 // vr_arena.qc:358
@@ -7484,8 +7482,7 @@ float VR_ARENA_Pool (float xWave)
 	// float grow = VR_ARENA_Opt_AliveGrow();
 	grow = qc::VR_ARENA_Opt_AliveGrow();
 	// float n = VR_ARENA_Opt_AliveMax() + (grow > 0 ? floor(max(0, xWave - 1) / grow) : 0);
-	F(OFS_RETURN) = qc::VR_ARENA_Opt_AliveMax();
-	t1 = F(OFS_RETURN);
+	t1 = qc::VR_ARENA_Opt_AliveMax();
 	if (grow > 0.0f)
 	{
 		t0 = qbi::floor(qbi::max_(0.0f, xWave - 1.0f) / grow);
@@ -7498,8 +7495,7 @@ float VR_ARENA_Pool (float xWave)
 	n = t1 + ternary;
 	// return clamp(VR_ARENA_SkillCount(n), 1, VR_ARENA_FieldCap());
 	t0 = qc::VR_ARENA_SkillCount(n);
-	F(OFS_RETURN) = qc::VR_ARENA_FieldCap();
-	return qc::clamp(t0, 1.0f, F(OFS_RETURN));
+	return qc::clamp(t0, 1.0f, qc::VR_ARENA_FieldCap());
 }
 
 // vr_arena.qc:376
@@ -7582,8 +7578,7 @@ float VR_ARENA_SkillWorth (float xValue)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARENA_SkillWorth);
 	// return max(1, VR_ARENA_SkillWhole(xValue * VR_ARENA_Skill(0.75, 1.25, 1.5)));
-	F(OFS_RETURN) = qc::VR_ARENA_SkillWhole(xValue * qc::VR_ARENA_Skill(0.75f, 1.25f, 1.5f));
-	return qbi::max_(1.0f, F(OFS_RETURN));
+	return qbi::max_(1.0f, qc::VR_ARENA_SkillWhole(xValue * qc::VR_ARENA_Skill(0.75f, 1.25f, 1.5f)));
 }
 
 // vr_arena.qc:428
@@ -7660,8 +7655,7 @@ float VR_ARENA_EarlyUnarmed ()
 	}
 	m = ternary;
 	// return clamp(0.20 + cvar_hget(cvarh_vr_arena_skill_impact) * (m - 0.20), 0, 0.5);
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_arena_skill_impact);
-	return qc::clamp(0.200000003f + (F(OFS_RETURN) * (m - 0.200000003f)), 0.0f, 0.5f);
+	return qc::clamp(0.200000003f + (qbi::cvar_hget(G->cvarh_vr_arena_skill_impact) * (m - 0.200000003f)), 0.0f, 0.5f);
 }
 
 // vr_arena.qc:448
@@ -8402,8 +8396,7 @@ float VR_ARENA_GunDeal (float i)
 	}
 	// float k = min(n - 1, floor(VR_ARENA_Rand() * n));
 	t0 = n - 1.0f;
-	F(OFS_RETURN) = qbi::floor(qc::VR_ARENA_Rand() * n);
-	k = qbi::min_(t0, F(OFS_RETURN));
+	k = qbi::min_(t0, qbi::floor(qc::VR_ARENA_Rand() * n));
 	// for(c = lo; c <= hi; c++)
 	c = lo;
 	for (;;)
@@ -8465,8 +8458,7 @@ float VR_ARENA_GunPoolFrom (float i)
 	// VR_ARENA_GunRowSet(i);
 	qc::VR_ARENA_GunRowSet(i);
 	// return VR_ARENA_GunEligible(i) + (ar_gr_peak > 0 ? 2 : 1) * AR_GUN_STEP;
-	F(OFS_RETURN) = qc::VR_ARENA_GunEligible(i);
-	t1 = F(OFS_RETURN);
+	t1 = qc::VR_ARENA_GunEligible(i);
 	if (G->ar_gr_peak > 0.0f)
 	{
 		ternary = 2.0f;
@@ -8964,8 +8956,7 @@ void VR_ARENA_ArmourRoll (float xWave, float xBoss, float xBossWave)
 		frame.loop ();
 		if (!((i < 10.0f) && (need > 0.0f))) break;
 		// if(VR_ARENA_Rand() * (10 - i) < need)
-		F(OFS_RETURN) = qc::VR_ARENA_Rand();
-		if ((F(OFS_RETURN) * (10.0f - i)) < need)
+		if ((qc::VR_ARENA_Rand() * (10.0f - i)) < need)
 		{
 			// ar_arm_mask = ar_arm_mask | VR_AgArmor_Bit(i);
 			F(OFS_RETURN) = qc::VR_AgArmor_Bit(i);
@@ -9741,8 +9732,7 @@ float VR_ARENA_PresetEntry (float w, float e, float xReport)
 					t0 = G->ar_pe_gun <= 0.0f;
 					if (!QI(t0))
 					{
-						F(OFS_RETURN) = qc::VR_AM_UiWeapon(row, G->ar_pe_gun);
-						t1 = F(OFS_RETURN);
+						t1 = qc::VR_AM_UiWeapon(row, G->ar_pe_gun);
 						F(OFS_RETURN) = qc::VR_AM_UiWeapon(row, G->ar_pe_gun2);
 						t1 = !qc::VR_AM_UiPairs(t1, F(OFS_RETURN));
 					}
@@ -10552,8 +10542,7 @@ float VR_ARENA_PlaceSeen (glm::vec3 o)
 	// makevectors(p.v_angle);
 	bi::makevectors (E(p)->v_angle);
 	// if(normalize(d) * v_forward < AR_VIEW_COS) { return 0; }
-	QSETV(OFS_RETURN, qbi::normalize(d));
-	if (qdot(QV(OFS_RETURN), G->v_forward) < G->cVR_Forcegrab_AfterFoe)
+	if (qdot(qbi::normalize(d), G->v_forward) < G->cVR_Forcegrab_AfterFoe)
 	{
 		return 0.0f;
 	}
@@ -10615,8 +10604,7 @@ glm::vec3 VR_ARENA_SpawnPlace (float xHigh)
 			frame.loop ();
 			if (!(k < total)) break;
 			// entity e = VR_ARENA_SpawnSpot(want, VR_ARENA_Mod(used + ar_wave + k, total));
-			F(OFS_RETURN) = qc::VR_ARENA_Mod((used + G->ar_wave) + k, total);
-			e = qc::VR_ARENA_SpawnSpot(want, F(OFS_RETURN));
+			e = qc::VR_ARENA_SpawnSpot(want, qc::VR_ARENA_Mod((used + G->ar_wave) + k, total));
 			// if(!e) { break; } // (out of this kind of place: the ring below)
 			if (!e)
 			{
@@ -11058,8 +11046,7 @@ int VR_ARENA_SpawnMonster (float xKind, float xGun, float xTier, float xBoss, fl
 	// self = m;
 	G->self = Ent (m);
 	// m.classname = VR_ARENA_ClassName(xKind);
-	I(OFS_RETURN) = qc::VR_ARENA_ClassName(xKind);
-	Ent (m).set (&qfields::classname, game::Str (I(OFS_RETURN)));
+	Ent (m).set (&qfields::classname, game::Str (qc::VR_ARENA_ClassName(xKind)));
 	// m.ar_slot = ar_wave;
 	Ent (m).set (&qfields::ar_slot, G->ar_wave);
 	// m.ar_tier = xTier + (xBoss ? AR_BOSS_MARK : 0);
@@ -12061,8 +12048,7 @@ void VR_ARENA_Leftovers ()
 				}
 				else
 				{
-					F(OFS_RETURN) = qbi::max_(0.00999999978f, E(e)->ar_expire - G->time);
-					Ent (e).set (&qfields::alpha, F(OFS_RETURN));
+					Ent (e).set (&qfields::alpha, qbi::max_(0.00999999978f, E(e)->ar_expire - G->time));
 					// e = next;
 				}
 			}
@@ -12483,8 +12469,7 @@ void VR_ARENA_WaveClear ()
 	}
 	bi::sprintf (QSTRS(72322, "WAVE %g CLEAR\n\n%g foes down\nscore %g\n%s%s"), w, G->ar_wave_kills, G->ar_score, t1, ternary);
 	t0 = F(OFS_RETURN);
-	F(OFS_RETURN) = qbi::max_(G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, rest);
-	qc::VR_ARENA_ShowAll(QI(t0), F(OFS_RETURN));
+	qc::VR_ARENA_ShowAll(QI(t0), qbi::max_(G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, rest));
 	// ar_drop_health, ar_drop_armour, ar_drop_shards, ar_score));
 	bi::dprint (bi::sprintf (QSTRS(72324, "arena: wave %g clear kills %g medkits %g armour %g shards %g..."), w, G->ar_wave_kills, G->ar_drop_health, G->ar_drop_armour, G->ar_drop_shards, G->ar_score));
 	// VR_ARENA_RestBegin(rest);
@@ -13154,25 +13139,21 @@ void VR_ARENA_WorldSpawn ()
 	// self = ar_mgr;
 	G->self = G->ar_mgr;
 	// VR_ARENA_RestBegin(max(1, VR_ARENA_RestTime()));
-	F(OFS_RETURN) = qc::VR_ARENA_RestTime();
-	qc::VR_ARENA_RestBegin(qbi::max_(1.0f, F(OFS_RETURN)));
+	qc::VR_ARENA_RestBegin(qbi::max_(1.0f, qc::VR_ARENA_RestTime()));
 	// self = oself;
 	G->self = Ent (oself);
 	// VR_ARENA_SkillLevel(), VR_ARENA_SkillName(VR_ARENA_SkillLevel()), cvar_hget(cvarh_vr_arena_skill_impact),
 	t0 = qc::VR_ARENA_SkillLevel();
-	I(OFS_RETURN) = qc::VR_ARENA_SkillName(qc::VR_ARENA_SkillLevel());
-	t1 = F(OFS_RETURN);
+	t1 = QF (qc::VR_ARENA_SkillName(qc::VR_ARENA_SkillLevel()));
 	// VR_ARENA_FieldCap(), VR_ARENA_BossEvery(), cvar_hget(cvarh_vr_arena_seed)));
 	t2 = qbi::cvar_hget(G->cvarh_vr_arena_skill_impact);
 	t3 = qc::VR_ARENA_FieldCap();
-	F(OFS_RETURN) = qc::VR_ARENA_BossEvery();
-	t4 = F(OFS_RETURN);
+	t4 = qc::VR_ARENA_BossEvery();
 	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_arena_seed);
 	bi::dprint (bi::sprintf (QSTRS(72344, "arena: %s on (skill %g %s, impact %g, max alive %g, boss eve..."), G->mapname, t0, t1, t2, t3, t4, F(OFS_RETURN)));
 	// dprint(sprintf("arena: pool %g at wave 1, wave size %g\n", VR_ARENA_Pool(1), VR_ARENA_Opt_WaveSize()));
 	t0 = qc::VR_ARENA_Pool(1.0f);
-	F(OFS_RETURN) = qc::VR_ARENA_Opt_WaveSize();
-	bi::dprint (bi::sprintf (QSTRS(72345, "arena: pool %g at wave 1, wave size %g\n"), t0, F(OFS_RETURN)));
+	bi::dprint (bi::sprintf (QSTRS(72345, "arena: pool %g at wave 1, wave size %g\n"), t0, qc::VR_ARENA_Opt_WaveSize()));
 	// }
 }
 

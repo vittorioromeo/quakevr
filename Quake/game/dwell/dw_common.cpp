@@ -422,8 +422,7 @@ void DW_MissileHome ()
 	// float turn = 0.25 + 0.35 * (1 - have * want);
 	turn = 0.25f + (0.349999994f * (1.0f - qdot(have, want)));
 	// self.velocity = normalize(have + want * turn) * self.lip;
-	QSETV(OFS_RETURN, qbi::normalize(have + (want * turn)));
-	v0 = QV(OFS_RETURN) * E(G->self)->lip;
+	v0 = qbi::normalize(have + (want * turn)) * E(G->self)->lip;
 	game::self ().set (&qfields::velocity, v0);
 	// self.angles = vectoangles(self.velocity);
 	bi::vectoangles (E(G->self)->velocity);

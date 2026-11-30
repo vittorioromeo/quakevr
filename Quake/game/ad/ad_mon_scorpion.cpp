@@ -888,8 +888,7 @@ void ad_pinch_leap3 ()
 	v0 = E(self->enemy)->origin + glm::vec3(0.0f, 0.0f, 24.0f);
 	self.set (&qfields::pos2, v0);
 	// self.ad_attack_elev = ad_SUB_Elevation(ad_ELEV_DEFAULT, self.origin, self.pos2, self.ad_attack_speed);
-	F(OFS_RETURN) = qc::ad_SUB_Elevation(G->IID_LAVA_NAILGUN_, self->origin, self->pos2, self->ad_attack_speed);
-	self.set (&qfields::ad_attack_elev, F(OFS_RETURN));
+	self.set (&qfields::ad_attack_elev, qc::ad_SUB_Elevation(G->IID_LAVA_NAILGUN_, self->origin, self->pos2, self->ad_attack_speed));
 	// self.pos1 = vectoangles(self.pos2 - self.origin);
 	self.set (&qfields::pos1, bi::vectoangles (self->pos2 - self->origin));
 	// self.pos1_x = -self.ad_attack_elev;
@@ -1578,8 +1577,7 @@ void ad_monster_scorpion ()
 		if (!QI(self->ad_exactskin))
 		{
 			t0 = qbi::random() * 3.0f;
-			F(OFS_RETURN) = qbi::rint(t0 + -0.5f);
-			self.set (&qfields::ad_exactskin, F(OFS_RETURN));
+			self.set (&qfields::ad_exactskin, qbi::rint(t0 + -0.5f));
 		}
 		// precache_sound (self.ad_idle_sound);
 	}
@@ -1797,8 +1795,7 @@ void ad_minion_scorpion (glm::vec3 ad_minion_org, int ad_minion_targ)
 	Ent (ad_minion).set (&qfields::ad_gib3mdl, game::Str (QSTR(69403, "progs/gib_scorpclaw.mdl")));
 	// ad_minion.ad_exactskin = rint((random()*3)-0.5);
 	t0 = qbi::random() * 3.0f;
-	F(OFS_RETURN) = qbi::rint(t0 + -0.5f);
-	Ent (ad_minion).set (&qfields::ad_exactskin, F(OFS_RETURN));
+	Ent (ad_minion).set (&qfields::ad_exactskin, qbi::rint(t0 + -0.5f));
 	// ad_minion.ad_gibhealth = -20;
 	Ent (ad_minion).set (&qfields::ad_gibhealth, -20.0f);
 	// ad_minion.health = 80;

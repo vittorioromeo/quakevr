@@ -458,14 +458,12 @@ void ad_fred_fireweapon (glm::vec3 ad_weapofs)
 		if (self->cnt == 1.0f)
 		{
 			// self.ad_attack_track = ad_SUB_Tracking(self.enemy.origin, ad_weapofs, self.enemy, self.ad_attack_speed);
-			QSETV(OFS_RETURN, qc::ad_SUB_Tracking(E(self->enemy)->origin, ad_weapofs, QI(self->enemy.bits ()), self->ad_attack_speed));
-			self.set (&qfields::ad_attack_track, QV(OFS_RETURN));
+			self.set (&qfields::ad_attack_track, qc::ad_SUB_Tracking(E(self->enemy)->origin, ad_weapofs, QI(self->enemy.bits ()), self->ad_attack_speed));
 			// else self.ad_attack_track = ad_SUB_Tracking(self.ad_attack_track, ad_weapofs, self.enemy, self.ad_attack_speed);
 		}
 		else
 		{
-			QSETV(OFS_RETURN, qc::ad_SUB_Tracking(self->ad_attack_track, ad_weapofs, QI(self->enemy.bits ()), self->ad_attack_speed));
-			self.set (&qfields::ad_attack_track, QV(OFS_RETURN));
+			self.set (&qfields::ad_attack_track, qc::ad_SUB_Tracking(self->ad_attack_track, ad_weapofs, QI(self->enemy.bits ()), self->ad_attack_speed));
 			// ad_dir = normalize(self.ad_attack_track - ad_org);
 		}
 		ad_dir = qbi::normalize(self->ad_attack_track - ad_org);

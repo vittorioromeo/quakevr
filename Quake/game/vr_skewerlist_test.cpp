@@ -79,8 +79,7 @@ int VR_SKL_StabInto (int p, int g_)
 	if (g_ == G->world.ofs ())
 	{
 		// g = VR_ETS_Gib(p, VR_ETS_OnLine(0));
-		QSETV(OFS_RETURN, qc::VR_ETS_OnLine(0.0f));
-		g_ = qc::VR_ETS_Gib(p, QV(OFS_RETURN));
+		g_ = qc::VR_ETS_Gib(p, qc::VR_ETS_OnLine(0.0f));
 		// else
 		// vector at = VR_ETS_OnLine(0);
 	}

@@ -387,8 +387,7 @@ int VR_EnemyHeld_Scenery (int w)
 	// w.think = VR_EnemyWeapons_FadeThink;
 	Ent (w).set (&qfields::think, G->VR_EnemyWeapons_FadeThink);
 	// w.nextthink = max(time + 0.02, w.vr_drop_fade);
-	F(OFS_RETURN) = qbi::max_(G->time + 0.0199999996f, E(w)->vr_drop_fade);
-	Ent (w).set (&qfields::nextthink, F(OFS_RETURN));
+	Ent (w).set (&qfields::nextthink, qbi::max_(G->time + 0.0199999996f, E(w)->vr_drop_fade));
 	// vr_held_scenery_n = vr_held_scenery_n + 1;
 	G->vr_held_scenery_n = G->vr_held_scenery_n + 1.0f;
 	// return w;
@@ -644,12 +643,10 @@ void VR_DropEnemyGun (float xWid)
 	t0 = qc::crandom() * 15.0f;
 	vel = (v0 + (G->v_right * t0)) + glm::vec3(0.0f, 0.0f, 70.0f);
 	// VR_EnemyHeld_Scenery(CreateThrownWeapon(self, xWid, 0, WeaponInst_New(WeaponIdToBaseClipSize(xWid)) /* its ammo ./,
-	I(OFS_RETURN) = qc::WeaponInst_New(qc::WeaponIdToBaseClipSize(xWid));
 	// at, self.angles, vel, randomVec(60),
-	t0 = F(OFS_RETURN);
-	QSETV(OFS_RETURN, qc::randomVec(60.0f));
+	t0 = QF (qc::WeaponInst_New(qc::WeaponIdToBaseClipSize(xWid)));
 	// WeaponIdToThrowDamage(xWid)));
-	v0 = QV(OFS_RETURN);
+	v0 = qc::randomVec(60.0f);
 	F(OFS_RETURN) = qc::WeaponIdToThrowDamage(xWid);
 	F(54559) = G->cVR_OffHand;
 	F(54562) = G->cVR_OffHand;
@@ -698,8 +695,7 @@ void VR_FireGruntGun (float xHand)
 	// vr_pellet_damage = cvar_hget(cvarh_vr_dmg_shotgun); // your shotgun's pellet (Weapon Damage)
 	G->vr_pellet_damage = qbi::cvar_hget(G->cvarh_vr_dmg_shotgun);
 	// FireBullets(xHand, 6, VRGetWeaponFireRotFwd(xHand), '0.01 0.01 0');
-	QSETV(OFS_RETURN, qc::VRGetWeaponFireRotFwd(xHand));
-	qc::FireBullets(xHand, 6.0f, QV(OFS_RETURN), glm::vec3(0.00999999978f, 0.00999999978f, 0.0f));
+	qc::FireBullets(xHand, 6.0f, qc::VRGetWeaponFireRotFwd(xHand), glm::vec3(0.00999999978f, 0.00999999978f, 0.0f));
 	// vr_pellet_damage = 0;
 	G->vr_pellet_damage = 0.0f;
 	// VR_WeaponFired(xHand); // VR: its drawn kick and muzzle flash (vr_weaponfx.cpp)
@@ -824,8 +820,7 @@ void VR_FireEnforcerRifle (float xHand)
 	// entity laser = LaunchLaser(VRGetMuzzlePos(xHand), dir);
 	laser = qc::LaunchLaser((self->muzzlepos * float(xHand != G->cVR_OffHand)) + (self->offmuzzlepos * float(xHand == G->cVR_OffHand)), dir);
 	// laser.vr_laser_damage = cvar_hget(cvarh_vr_enfrifle_damage);
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_enfrifle_damage);
-	Ent (laser).set (&qfields::vr_laser_damage, F(OFS_RETURN));
+	Ent (laser).set (&qfields::vr_laser_damage, qbi::cvar_hget(G->cvarh_vr_enfrifle_damage));
 	// laser.movetype = MOVETYPE_FLYMISSILE;
 	Ent (laser).set (&qfields::movetype, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
 	// laser.velocity = dir * max(100, cvar_hget(cvarh_vr_enfrifle_speed)) + vrProjectileVelocity(xHand, VR_PROJK_FAST);
@@ -851,8 +846,7 @@ void VR_FireEnforcerRifle (float xHand)
 	if (QI(t4))
 	{
 		// dprint(sprintf("rifle laser: fired at %g from %v, %g u/s\n", time, laser.origin, vlen(laser.velocity)));
-		F(OFS_RETURN) = qbi::vlen(E(laser)->velocity);
-		bi::dprint (bi::sprintf (QSTRS(58108, "rifle laser: fired at %g from %v, %g u/s\n"), G->time, E(laser)->origin, F(OFS_RETURN)));
+		bi::dprint (bi::sprintf (QSTRS(58108, "rifle laser: fired at %g from %v, %g u/s\n"), G->time, E(laser)->origin, qbi::vlen(E(laser)->velocity)));
 	}
 	// };
 }
@@ -1134,8 +1128,7 @@ void VR_EnemyGun_Spent (float xHand)
 	if ((crackle > 0.0f) && (vol > 0.0f))
 	{
 		// sound(self, CHAN_AUTO, "misc/power.wav", min(1, vol), ATTN_NORM);
-		F(OFS_RETURN) = qbi::min_(1.0f, vol);
-		qc::sound(G->self.ofs (), G->cVR_OffHand, QSTR(55499, "misc/power.wav"), F(OFS_RETURN), G->TRUE_);
+		qc::sound(G->self.ofs (), G->cVR_OffHand, QSTR(55499, "misc/power.wav"), qbi::min_(1.0f, vol), G->TRUE_);
 	}
 	// if(cvar_hget(cvarh_vr_debug_shots))
 	t0 = qbi::cvar_hget(G->cvarh_vr_debug_shots) != 0.0f;
@@ -1181,8 +1174,7 @@ void VR_BurstRound (float xHand)
 	if (QI(t0))
 	{
 		// VR_GetBurstLeft(xHand), VRGetWeaponClip(xHand), time));
-		F(OFS_RETURN) = qc::VR_GetBurstLeft(xHand);
-		t0 = F(OFS_RETURN);
+		t0 = qc::VR_GetBurstLeft(xHand);
 		F(OFS_RETURN) = qc::VRGetWeaponClip(xHand);
 		bi::dprint (bi::sprintf (QSTRS(58113, "burst round: hand %g, %g more in the burst, %g in the clip, ..."), xHand, t0, F(OFS_RETURN), G->time));
 	}
@@ -1319,10 +1311,8 @@ void VR_EnemyGun_Attack (float xHand, float xWeapon, float xAttackFinished, int 
 	if (QI(t3))
 	{
 		// dprint(sprintf("%s fired: hand %g, %g left\n", VR_EnemyGun_Name(xWeapon), xHand, VRGetWeaponClip(xHand)));
-		I(OFS_RETURN) = qc::VR_EnemyGun_Name(xWeapon);
-		t3 = F(OFS_RETURN);
-		F(OFS_RETURN) = qc::VRGetWeaponClip(xHand);
-		bi::dprint (bi::sprintf (QSTRS(58115, "%s fired: hand %g, %g left\n"), t3, xHand, F(OFS_RETURN)));
+		t3 = QF (qc::VR_EnemyGun_Name(xWeapon));
+		bi::dprint (bi::sprintf (QSTRS(58115, "%s fired: hand %g, %g left\n"), t3, xHand, qc::VRGetWeaponClip(xHand)));
 	}
 	// };
 }
@@ -1342,8 +1332,7 @@ float VR_EnemyGun_Counter (float xHand)
 		return 0.0f;
 	}
 	// VRSetAmmoCounter(xHand, VRGetWeaponClip(xHand));
-	F(OFS_RETURN) = qc::VRGetWeaponClip(xHand);
-	qc::VRSetAmmoCounter(xHand, F(OFS_RETURN));
+	qc::VRSetAmmoCounter(xHand, qc::VRGetWeaponClip(xHand));
 	// VRSetWeaponClipSize(xHand, 0);
 	qc::VRSetWeaponClipSize(xHand, 0.0f);
 	// return TRUE;
@@ -1399,8 +1388,7 @@ void VR_EnemyGuns_Impulse (float xOneLeft)
 			{
 				ternary_77503 = QSTR(53500, "main");
 			}
-			I(OFS_RETURN) = qc::VR_EnemyGun_Name((self->weapon * (hand != G->cVR_OffHand)) + (self->weapon2 * (hand == G->cVR_OffHand)));
-			t8 = F(OFS_RETURN);
+			t8 = QF (qc::VR_EnemyGun_Name((self->weapon * (hand != G->cVR_OffHand)) + (self->weapon2 * (hand == G->cVR_OffHand))));
 			// WeaponIdToBaseClipSize(VRGetWeapon(hand)), self.ammo_shells, self.ammo_cells));
 			t9 = qc::VRGetWeaponClip(hand);
 			F(OFS_RETURN) = qc::WeaponIdToBaseClipSize((self->weapon * (hand != G->cVR_OffHand)) + (self->weapon2 * (hand == G->cVR_OffHand)));

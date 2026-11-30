@@ -507,8 +507,7 @@ s805235:
 	}
 	else
 	{
-		F(OFS_RETURN) = qc::cu_not(E(cu_t)->cu_customflags, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
-		Ent (cu_t).set (&qfields::cu_customflags, F(OFS_RETURN));
+		Ent (cu_t).set (&qfields::cu_customflags, qc::cu_not(E(cu_t)->cu_customflags, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_));
 		// if (cu_locking)
 	}
 	if (cu_locking != 0.0f)
@@ -708,8 +707,7 @@ void cu_counter_use ()
 		return;
 	}
 	// self.enemy = cu_SUB_PlayerizeActivator();
-	I(OFS_RETURN) = qc::cu_SUB_PlayerizeActivator();
-	self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
+	self.set (&qfields::enemy, game::Ent (qc::cu_SUB_PlayerizeActivator()));
 	// if (self.spawnflags & 4)
 	if ((float)((int)self->spawnflags & (int)4.0f) != 0.0f)
 	{

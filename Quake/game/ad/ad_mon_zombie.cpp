@@ -819,8 +819,7 @@ void ad_ZombieThrowFlesh (glm::vec3 ad_st)
 	{
 		self.set (&qfields::ad_attack_speed, G->ad_CT_REFLECTLIGHT + (G->ad_skill * G->IID_ROCKETS_));
 		// self.ad_attack_elev = ad_SUB_Elevation(self.ad_attack_elev, ad_org, self.enemy.origin, self.ad_attack_speed);
-		F(OFS_RETURN) = qc::ad_SUB_Elevation(self->ad_attack_elev, ad_org, E(self->enemy)->origin, self->ad_attack_speed);
-		self.set (&qfields::ad_attack_elev, F(OFS_RETURN));
+		self.set (&qfields::ad_attack_elev, qc::ad_SUB_Elevation(self->ad_attack_elev, ad_org, E(self->enemy)->origin, self->ad_attack_speed));
 		// ad_ang = vectoangles(self.enemy.origin - ad_org);
 		ad_ang = bi::vectoangles (E(self->enemy)->origin - ad_org);
 		// ad_ang_x = -self.ad_attack_elev;
@@ -939,8 +938,7 @@ void ad_zombie_atta10 ()
 	// self.ad_attack_speed = ad_SPEED_ZOMBFLESH + (ad_skill * ad_SPEED_ZOMBIESKILL);
 	self.set (&qfields::ad_attack_speed, G->ad_CT_REFLECTLIGHT + (G->ad_skill * G->IID_ROCKETS_));
 	// self.ad_attack_elev = ad_SUB_Elevation(ad_ELEV_DEFAULT, self.origin, self.enemy.origin, self.ad_attack_speed); };
-	F(OFS_RETURN) = qc::ad_SUB_Elevation(G->IID_LAVA_NAILGUN_, self->origin, E(self->enemy)->origin, self->ad_attack_speed);
-	self.set (&qfields::ad_attack_elev, F(OFS_RETURN));
+	self.set (&qfields::ad_attack_elev, qc::ad_SUB_Elevation(G->IID_LAVA_NAILGUN_, self->origin, E(self->enemy)->origin, self->ad_attack_speed));
 }
 
 // ad/ad_mon_zombie.qc:164
@@ -955,8 +953,7 @@ void ad_zombie_atta11 ()
 	// self.ad_attack_speed = ad_SPEED_ZOMBFLESH + (ad_skill * ad_SPEED_ZOMBIESKILL);
 	self.set (&qfields::ad_attack_speed, G->ad_CT_REFLECTLIGHT + (G->ad_skill * G->IID_ROCKETS_));
 	// self.ad_attack_elev = ad_SUB_Elevation(self.ad_attack_elev, self.origin, self.enemy.origin, self.ad_attack_speed); };
-	F(OFS_RETURN) = qc::ad_SUB_Elevation(self->ad_attack_elev, self->origin, E(self->enemy)->origin, self->ad_attack_speed);
-	self.set (&qfields::ad_attack_elev, F(OFS_RETURN));
+	self.set (&qfields::ad_attack_elev, qc::ad_SUB_Elevation(self->ad_attack_elev, self->origin, E(self->enemy)->origin, self->ad_attack_speed));
 }
 
 // ad/ad_mon_zombie.qc:167
@@ -1098,8 +1095,7 @@ void ad_zombie_attb11 ()
 	QCPP_STATE(75.0f, G->ad_zombie_attb12);
 	qc::ad_ai_face();
 	// self.ad_attack_elev = ad_SUB_Elevation(ad_ELEV_DEFAULT, self.origin, self.enemy.origin, ad_SPEED_ZOMBFLESH); };
-	F(OFS_RETURN) = qc::ad_SUB_Elevation(G->IID_LAVA_NAILGUN_, self->origin, E(self->enemy)->origin, G->ad_CT_REFLECTLIGHT);
-	self.set (&qfields::ad_attack_elev, F(OFS_RETURN));
+	self.set (&qfields::ad_attack_elev, qc::ad_SUB_Elevation(G->IID_LAVA_NAILGUN_, self->origin, E(self->enemy)->origin, G->ad_CT_REFLECTLIGHT));
 }
 
 // ad/ad_mon_zombie.qc:186
@@ -1112,8 +1108,7 @@ void ad_zombie_attb12 ()
 	QCPP_STATE(76.0f, G->ad_zombie_attb13);
 	qc::ad_ai_face();
 	// self.ad_attack_elev = ad_SUB_Elevation(self.ad_attack_elev, self.origin, self.enemy.origin, ad_SPEED_ZOMBFLESH); };
-	F(OFS_RETURN) = qc::ad_SUB_Elevation(self->ad_attack_elev, self->origin, E(self->enemy)->origin, G->ad_CT_REFLECTLIGHT);
-	self.set (&qfields::ad_attack_elev, F(OFS_RETURN));
+	self.set (&qfields::ad_attack_elev, qc::ad_SUB_Elevation(self->ad_attack_elev, self->origin, E(self->enemy)->origin, G->ad_CT_REFLECTLIGHT));
 }
 
 // ad/ad_mon_zombie.qc:188
@@ -1235,8 +1230,7 @@ void ad_zombie_attc9 ()
 	QCPP_STATE(87.0f, G->ad_zombie_attc10);
 	qc::ad_ai_face();
 	// self.ad_attack_elev = ad_SUB_Elevation(ad_ELEV_DEFAULT, self.origin, self.enemy.origin, ad_SPEED_ZOMBFLESH); };
-	F(OFS_RETURN) = qc::ad_SUB_Elevation(G->IID_LAVA_NAILGUN_, self->origin, E(self->enemy)->origin, G->ad_CT_REFLECTLIGHT);
-	self.set (&qfields::ad_attack_elev, F(OFS_RETURN));
+	self.set (&qfields::ad_attack_elev, qc::ad_SUB_Elevation(G->IID_LAVA_NAILGUN_, self->origin, E(self->enemy)->origin, G->ad_CT_REFLECTLIGHT));
 }
 
 // ad/ad_mon_zombie.qc:205
@@ -1249,8 +1243,7 @@ void ad_zombie_attc10 ()
 	QCPP_STATE(88.0f, G->ad_zombie_attc11);
 	qc::ad_ai_face();
 	// self.ad_attack_elev = ad_SUB_Elevation(self.ad_attack_elev, self.origin, self.enemy.origin, ad_SPEED_ZOMBFLESH); };
-	F(OFS_RETURN) = qc::ad_SUB_Elevation(self->ad_attack_elev, self->origin, E(self->enemy)->origin, G->ad_CT_REFLECTLIGHT);
-	self.set (&qfields::ad_attack_elev, F(OFS_RETURN));
+	self.set (&qfields::ad_attack_elev, qc::ad_SUB_Elevation(self->ad_attack_elev, self->origin, E(self->enemy)->origin, G->ad_CT_REFLECTLIGHT));
 }
 
 // ad/ad_mon_zombie.qc:207
@@ -1296,8 +1289,7 @@ void ad_zombie_missile ()
 		frame.loop ();
 		if (!(self->lip == self->ad_meleeattack)) break;
 		// self.lip = rint(random()*3);
-		F(OFS_RETURN) = qbi::rint(qbi::random() * 3.0f);
-		self.set (&qfields::lip, F(OFS_RETURN));
+		self.set (&qfields::lip, qbi::rint(qbi::random() * 3.0f));
 	}
 	// }
 	// self.ad_meleeattack = self.lip;
@@ -2372,8 +2364,7 @@ void ad_zombie_pain (int, int ad_attacker, float ad_take)
 	// self.lefty = time + 0.5; // Wait for second hit
 	self.set (&qfields::lefty, G->time + 0.5f);
 	// self.lip = random();
-	F(OFS_RETURN) = qbi::random();
-	self.set (&qfields::lip, F(OFS_RETURN));
+	self.set (&qfields::lip, qbi::random());
 	// if (self.lip < 0.25) ad_zombie_paina1 ();  // 12 frames (bent over, short)
 	if (self->lip < 0.25f)
 	{
@@ -2576,8 +2567,7 @@ void ad_zombie_sound (float ad_type)
 		return;
 	}
 	// self.lip = random();
-	F(OFS_RETURN) = qbi::random();
-	self.set (&qfields::lip, F(OFS_RETURN));
+	self.set (&qfields::lip, qbi::random());
 	// if (ad_type == 1) {
 	if (ad_type == 1.0f)
 	{
@@ -2818,8 +2808,7 @@ void ad_zombie_cruc_spawn ()
 	// if (self.ad_exactskin > 0) self.skin = rint(self.ad_exactskin);
 	if (self->ad_exactskin > 0.0f)
 	{
-		F(OFS_RETURN) = qbi::rint(self->ad_exactskin);
-		self.set (&qfields::skin, F(OFS_RETURN));
+		self.set (&qfields::skin, qbi::rint(self->ad_exactskin));
 		// else self.skin = rint(random()*(self.ad_randomskin-1));
 	}
 	else

@@ -648,8 +648,7 @@ void VR_AGBY_Frame ()
 		t5 = QI(E(p)->weapon);
 		t10 = QF(t5) + (E(p)->weapon2 * 0.0f);
 		// VR_Attach_Of(r6), VR_Carry_Held(p, cVR_OffHand) == world), VRGetEntWeapon(p, cVR_MainHand) == WID_NAILGUN &&
-		F(OFS_RETURN) = qc::VR_Attach_Of(r6);
-		t9 = F(OFS_RETURN);
+		t9 = qc::VR_Attach_Of(r6);
 		I(OFS_RETURN) = qc::VR_Carry_Held(p, G->cVR_OffHand);
 		t9 = bi::sprintf (QSTRS(72898, "agbayonet: ... and on a nailgun (weapon %g, kind %g, the off..."), t10, t9, float(I(OFS_RETURN) == G->world.ofs ())).bits ();
 		t10 = E(p)->weapon;
@@ -934,8 +933,7 @@ void VR_AGBY_LoopFrame (float atYou)
 		// vr_agt_step = 1;
 		G->vr_agt_step = 1.0f;
 		// g.classname, VR_AGBY_Has(g), atYou ? "you" : "a dummy, side on"));
-		F(OFS_RETURN) = qc::VR_AGBY_Has(g_);
-		t1 = F(OFS_RETURN);
+		t1 = qc::VR_AGBY_Has(g_);
 		if (atYou != 0.0f)
 		{
 			ternary_77503 = QSTR(55862, "you");

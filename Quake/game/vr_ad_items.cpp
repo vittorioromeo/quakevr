@@ -183,8 +183,7 @@ void item_healthvial ()
 	if (self->healamount < 1.0f)
 	{
 		t0 = qbi::random() * 3.0f;
-		F(OFS_RETURN) = qbi::rint(2.0f + t0);
-		self.set (&qfields::healamount, F(OFS_RETURN));
+		self.set (&qfields::healamount, qbi::rint(2.0f + t0));
 	}
 	// self.healtype = 0; // (not a megahealth: up to the maximum)
 	self.set (&qfields::healtype, 0.0f);
@@ -577,8 +576,7 @@ float AD_JumpBoots ()
 			bi::makevectors (self->v_angle);
 			// self.velocity = self.velocity + normalize(v_forward) * (self.ad_jumpboots_forward - speed);
 			v0 = self->velocity;
-			QSETV(OFS_RETURN, qbi::normalize(G->v_forward));
-			v0 = v0 + (QV(OFS_RETURN) * (self->ad_jumpboots_forward - speed));
+			v0 = v0 + (qbi::normalize(G->v_forward) * (self->ad_jumpboots_forward - speed));
 			self.set (&qfields::velocity, v0);
 		}
 		// return TRUE;
@@ -861,8 +859,7 @@ void AD_HudUpdate (int p)
 	// p.vr_ad_huddebuff = (p.ad_poisoned ? min(255, max(1, ceil(p.ad_poisoned_qty))) : 0) +
 	if (E(p)->ad_poisoned != 0.0f)
 	{
-		F(OFS_RETURN) = qbi::ceil(E(p)->ad_poisoned_qty);
-		t0 = qbi::min_(255.0f, qbi::max_(1.0f, F(OFS_RETURN)));
+		t0 = qbi::min_(255.0f, qbi::max_(1.0f, qbi::ceil(E(p)->ad_poisoned_qty)));
 		ternary_77512 = t0;
 	}
 	else
@@ -872,8 +869,7 @@ void AD_HudUpdate (int p)
 	}
 	if (E(p)->ad_bleeding != 0.0f)
 	{
-		F(OFS_RETURN) = qbi::ceil(E(p)->ad_bleeding_qty);
-		t0 = qbi::min_(255.0f, qbi::max_(1.0f, F(OFS_RETURN)));
+		t0 = qbi::min_(255.0f, qbi::max_(1.0f, qbi::ceil(E(p)->ad_bleeding_qty)));
 		ternary_77513 = t0;
 	}
 	else
@@ -960,8 +956,7 @@ void AD_ArtifactsTick ()
 				{
 					// sound(self, CHAN_ITEM, ad_SOUND_ARTAIRTANK3, min(1, (0.5 + random() * 0.5) * self.ad_airtank_volume), ATTN_IDLE);
 					t0 = qbi::random() * 0.5f;
-					F(OFS_RETURN) = qbi::min_(1.0f, (0.5f + t0) * self->ad_airtank_volume);
-					qc::sound(G->self.ofs (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, G->ad_SOUND_ARTAIRTANK3, F(OFS_RETURN), G->VR_ATT_DAGGER_);
+					qc::sound(G->self.ofs (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, G->ad_SOUND_ARTAIRTANK3, qbi::min_(1.0f, (0.5f + t0) * self->ad_airtank_volume), G->VR_ATT_DAGGER_);
 					// self.ad_airtank_sound = time + 4;
 					t1 = QF(QCPP_ADDRESS(G->self, fld::ad_airtank_sound, 620378));
 					QCPP_STOREP(QI(t1), QI(G->time + 4.0f));
@@ -971,8 +966,7 @@ void AD_ArtifactsTick ()
 				{
 					// sound(self, CHAN_ITEM, ad_SOUND_ARTAIRTANK3B, min(1, (0.3 + random() * 0.3) * self.ad_airtank_volume), ATTN_IDLE);
 					t0 = qbi::random() * 0.300000012f;
-					F(OFS_RETURN) = qbi::min_(1.0f, (0.300000012f + t0) * self->ad_airtank_volume);
-					qc::sound(G->self.ofs (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, G->ad_SOUND_ARTAIRTANK3B, F(OFS_RETURN), G->VR_ATT_DAGGER_);
+					qc::sound(G->self.ofs (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, G->ad_SOUND_ARTAIRTANK3B, qbi::min_(1.0f, (0.300000012f + t0) * self->ad_airtank_volume), G->VR_ATT_DAGGER_);
 					// self.ad_airtank_sound = time + 3 + random();
 					t0 = G->time + 3.0f;
 					t0 = t0 + qbi::random();

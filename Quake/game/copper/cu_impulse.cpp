@@ -189,8 +189,7 @@ void cu_Cheat_Undying ()
 		// sprint(self, "Undying mode disabled\n");
 		qc::sprint(G->self.ofs (), QSTR(75863, "Undying mode disabled\n"));
 		// self.cu_customflags = cu_not(self.cu_customflags, cu_CFL_UNDYING);
-		F(OFS_RETURN) = qc::cu_not(self->cu_customflags, G->QVR_VRBITS0_MAINHAND_RELOADING_);
-		self.set (&qfields::cu_customflags, F(OFS_RETURN));
+		self.set (&qfields::cu_customflags, qc::cu_not(self->cu_customflags, G->QVR_VRBITS0_MAINHAND_RELOADING_));
 		// return;
 		return;
 	}

@@ -418,22 +418,19 @@ void ad_ClientDeBuff ()
 		if (E(G->self)->ad_bleeding != 0.0f)
 		{
 			t0 = qbi::random() * 4.0f;
-			F(OFS_RETURN) = qbi::rint(1.0f + t0);
-			qc::ad_particle_debuff(E(G->self)->origin, 16.0f, F(OFS_RETURN), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+			qc::ad_particle_debuff(E(G->self)->origin, 16.0f, qbi::rint(1.0f + t0), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 			// else if (self.ad_poisoned) ad_particle_debuff(self.origin, 16, rint(1+random()*4), ad_PARTICLE_BURST_GREEN);
 		}
 		else if (E(G->self)->ad_poisoned != 0.0f)
 		{
 			t0 = qbi::random() * 4.0f;
-			F(OFS_RETURN) = qbi::rint(1.0f + t0);
-			qc::ad_particle_debuff(E(G->self)->origin, 16.0f, F(OFS_RETURN), G->VR_ATT_DAGGER_);
+			qc::ad_particle_debuff(E(G->self)->origin, 16.0f, qbi::rint(1.0f + t0), G->VR_ATT_DAGGER_);
 			// else if (self.ad_burning) ad_particle_debuff(self.origin, 16, rint(1+random()*4), ad_PARTICLE_BURST_YELLOW);
 		}
 		else if (E(G->self)->ad_burning != 0.0f)
 		{
 			t0 = qbi::random() * 4.0f;
-			F(OFS_RETURN) = qbi::rint(1.0f + t0);
-			qc::ad_particle_debuff(E(G->self)->origin, 16.0f, F(OFS_RETURN), G->TRUE_);
+			qc::ad_particle_debuff(E(G->self)->origin, 16.0f, qbi::rint(1.0f + t0), G->TRUE_);
 		}
 		// self.ad_cshift_den = self.ad_cshift_den - self.ad_cshift_step;
 		t0 = E(G->self)->ad_cshift_den - E(G->self)->ad_cshift_step;
@@ -546,8 +543,7 @@ void ad_BleedDeBuff (int ad_targ)
 		Ent (ad_targ).set (&qfields::ad_bleeding_qty, E(ad_targ)->max_health);
 	}
 	// ad_targ.health = rint(ad_targ.ad_bleeding_qty * ad_map_bleedingdmg_x);
-	F(OFS_RETURN) = qbi::rint(E(ad_targ)->ad_bleeding_qty * G->ad_map_bleedingdmg.x);
-	Ent (ad_targ).set (&qfields::health, F(OFS_RETURN));
+	Ent (ad_targ).set (&qfields::health, qbi::rint(E(ad_targ)->ad_bleeding_qty * G->ad_map_bleedingdmg.x));
 	// ad_targ.ad_bleeding_qty = ad_targ.ad_bleeding_qty - ad_targ.health;
 	t0 = E(ad_targ)->ad_bleeding_qty - E(ad_targ)->health;
 	Ent (ad_targ).set (&qfields::ad_bleeding_qty, t0);

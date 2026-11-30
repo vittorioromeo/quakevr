@@ -669,8 +669,7 @@ void ad_player_run ()
 	if (t0 && t1)
 	{
 		// self.cnt = fabs(self.velocity_x + self.velocity_y);
-		F(OFS_RETURN) = qbi::fabs(self->velocity.x + self->velocity.y);
-		self.set (&qfields::cnt, F(OFS_RETURN));
+		self.set (&qfields::cnt, qbi::fabs(self->velocity.x + self->velocity.y));
 		// if (self.cnt > 50) ad_monster_footstep(ad_FALSE);
 		if (self->cnt > 50.0f)
 		{
@@ -1905,8 +1904,7 @@ void ad_PainSound ()
 	}
 	// self.lip = rint((random() * 5) + 1);
 	t0 = qbi::random() * 5.0f;
-	F(OFS_RETURN) = qbi::rint(t0 + 1.0f);
-	self.set (&qfields::lip, F(OFS_RETURN));
+	self.set (&qfields::lip, qbi::rint(t0 + 1.0f));
 	// if (self.lip == 1) self.noise = "player/pain1.wav";
 	switch (qcpp_case(self->lip))
 	{
@@ -2684,8 +2682,7 @@ void ad_player_death_sound ()
 	}
 	// self.lip = rint ((random() * 4) + 1);
 	t0 = qbi::random() * 4.0f;
-	F(OFS_RETURN) = qbi::rint(t0 + 1.0f);
-	self.set (&qfields::lip, F(OFS_RETURN));
+	self.set (&qfields::lip, qbi::rint(t0 + 1.0f));
 	// if (self.lip == 2) self.noise = "player/death2.wav";
 	switch (qcpp_case(self->lip))
 	{
@@ -2746,8 +2743,7 @@ void ad_player_gib ()
 	// ad_ThrowGib(3, 1);
 	qc::ad_ThrowGib(3.0f, 1.0f);
 	// ad_ThrowGib(4, rint(random()*2));
-	F(OFS_RETURN) = qbi::rint(qbi::random() * 2.0f);
-	qc::ad_ThrowGib(4.0f, F(OFS_RETURN));
+	qc::ad_ThrowGib(4.0f, qbi::rint(qbi::random() * 2.0f));
 	// ad_ThrowGib(5, 1);
 	qc::ad_ThrowGib(5.0f, 1.0f);
 	// self.velocity_x = 50 * ad_crandom();

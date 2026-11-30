@@ -97,8 +97,7 @@ int VR_ProjTest_Launch (float xKind, glm::vec3 from, glm::vec3 dir)
 				// m.vr_adgun_wid = WID_ADCROSSBOW;
 				Ent (m).set (&qfields::vr_adgun_wid, 28.0f);
 				// m.vr_adgun_dmg = VR_ADGun_Value(WID_ADCROSSBOW, "damage");
-				F(OFS_RETURN) = qc::VR_ADGun_Value(28.0f, QSTR(61478, "damage"));
-				Ent (m).set (&qfields::vr_adgun_dmg, F(OFS_RETURN));
+				Ent (m).set (&qfields::vr_adgun_dmg, qc::VR_ADGun_Value(28.0f, QSTR(61478, "damage")));
 			}
 			// else if(xKind == 7)
 		}
@@ -113,8 +112,7 @@ int VR_ProjTest_Launch (float xKind, glm::vec3 from, glm::vec3 dir)
 			// m.vr_adgun_wid = WID_ADPLASMA;
 			Ent (m).set (&qfields::vr_adgun_wid, 22.0f);
 			// m.vr_adgun_dmg = VR_ADGun_Value(WID_ADPLASMA, "damage");
-			F(OFS_RETURN) = qc::VR_ADGun_Value(22.0f, QSTR(61478, "damage"));
-			Ent (m).set (&qfields::vr_adgun_dmg, F(OFS_RETURN));
+			Ent (m).set (&qfields::vr_adgun_dmg, qc::VR_ADGun_Value(22.0f, QSTR(61478, "damage")));
 			// m.vr_adgun_splash = 0;
 			Ent (m).set (&qfields::vr_adgun_splash, 0.0f);
 			// else if(xKind == 9)

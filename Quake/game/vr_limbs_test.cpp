@@ -815,8 +815,7 @@ void VR_Limb_Test (float xTest)
 		// b = VR_Limb_TestBone(m);
 		b = qc::VR_Limb_TestBone(m);
 		// float wb = VR_Limb_WearPiece(m, limbplace(m, b, 3));
-		bi::limbplace (Ent (m), b, 3.0f);
-		wb = qc::VR_Limb_WearPiece(m, QV(OFS_RETURN));
+		wb = qc::VR_Limb_WearPiece(m, bi::limbplace (Ent (m), b, 3.0f));
 		// b = wb > 0 ? wb : b;
 		if (wb > 0.0f)
 		{
@@ -2096,8 +2095,7 @@ void VR_Gore_TestCrowd (float xTest, float xDecap)
 	bi::bprint (bi::sprintf (QSTRS(58094, "goretest: crowd %s %g on %g monsters within %g: limbs cut %g..."), ternary, xTest, n, radius, G->vr_limb_cuts - cuts, G->vr_limb_pops - pops, G->vr_decap_count - heads));
 	// bprint(sprintf(" popped %g; limbs lying %g\n", vr_decap_pops - headPops, VR_Limb_TestCount()));
 	t0 = G->vr_decap_pops - headPops;
-	F(OFS_RETURN) = qc::VR_Limb_TestCount();
-	bi::bprint (bi::sprintf (QSTRS(58095, " popped %g; limbs lying %g\n"), t0, F(OFS_RETURN)));
+	bi::bprint (bi::sprintf (QSTRS(58095, " popped %g; limbs lying %g\n"), t0, qc::VR_Limb_TestCount()));
 	// };
 }
 } // namespace qc

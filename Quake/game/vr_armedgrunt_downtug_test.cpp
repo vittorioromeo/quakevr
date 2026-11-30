@@ -419,8 +419,7 @@ void VR_AGDT_Down ()
 		return;
 	}
 	// string name = sprintf("downtug %s %s %s %s", VR_AGDT_MName(vr_agdt_m), vr_agdt_ph ? "getting-up" : "down",
-	I(OFS_RETURN) = qc::VR_AGDT_MName(G->vr_agdt_m);
-	t1 = F(OFS_RETURN);
+	t1 = QF (qc::VR_AGDT_MName(G->vr_agdt_m));
 	if (G->vr_agdt_ph != 0.0f)
 	{
 		ternary_77509 = QSTR(73735, "getting-up");
@@ -482,16 +481,14 @@ void VR_AGDT_Down ()
 			break;
 		case 1:
 			// r = VR_KdTrig_Bump(VR_KDT_TACKLE, g, p, cvar_hget(cvarh_vr_kdtrig_tackle_weight), back, 1, "the test's charge");
-			F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_kdtrig_tackle_weight);
-			r = qc::VR_KdTrig_Bump(G->FL_CLIENT_, g_, p, F(OFS_RETURN), back, 1.0f, QSTR(73467, "the test's charge"));
+			r = qc::VR_KdTrig_Bump(G->FL_CLIENT_, g_, p, qbi::cvar_hget(G->cvarh_vr_kdtrig_tackle_weight), back, 1.0f, QSTR(73467, "the test's charge"));
 			// else if(vr_agdt_m == 2)
 			break;
 		case 2:
 			// self = p;
 			G->self = Ent (p);
 			// r = VR_FoeGrab_Lift(g, cvar_hget(cvarh_vr_foegrab_lift_up), 1);
-			F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_foegrab_lift_up);
-			r = qc::VR_FoeGrab_Lift(g_, F(OFS_RETURN), 1.0f);
+			r = qc::VR_FoeGrab_Lift(g_, qbi::cvar_hget(G->cvarh_vr_foegrab_lift_up), 1.0f);
 			// self = oldself;
 			G->self = Ent (oldself);
 			// else
@@ -658,8 +655,7 @@ void VR_AGDT_Down ()
 			return;
 		}
 		// localcmd(sprintf("vr_mock_hand_to main agweaponpalm %g 0 either\n", VR_AGDT_Point(vr_agdt_try)));
-		F(OFS_RETURN) = qc::VR_AGDT_Point(G->vr_agdt_try);
-		bi::localcmd (bi::sprintf (QSTRS(73004, "vr_mock_hand_to main agweaponpalm %g 0 either\n"), F(OFS_RETURN)));
+		bi::localcmd (bi::sprintf (QSTRS(73004, "vr_mock_hand_to main agweaponpalm %g 0 either\n"), qc::VR_AGDT_Point(G->vr_agdt_try)));
 		// vr_agdt_track = vr_agdt_track + 1;
 		G->vr_agdt_track = G->vr_agdt_track + 1.0f;
 		// VR_AG_WeaponLine(g.vr_ag_prop);
@@ -1296,9 +1292,8 @@ void VR_AGWS_Frame ()
 	// float stopped = vr_ags_absorbed - vr_agws_ab0;
 	stopped = G->vr_ags_absorbed - G->vr_agws_ab0;
 	// string a = sprintf("weaponshot %s, %s, block %g: damage %g, stopped %g", VR_AGT_Name(VR_AGWS_Wid(vr_agws_w)),
-	I(OFS_RETURN) = qc::VR_AGT_Name(qc::VR_AGWS_Wid(G->vr_agws_w));
 	// VR_AGWS_SName(vr_agws_s), vr_agws_block, dmg, stopped);
-	t0 = F(OFS_RETURN);
+	t0 = QF (qc::VR_AGT_Name(qc::VR_AGWS_Wid(G->vr_agws_w)));
 	I(OFS_RETURN) = qc::VR_AGWS_SName(G->vr_agws_s);
 	a = bi::sprintf (QSTRS(73753, "weaponshot %s, %s, block %g: damage %g, stopped %g"), t0, F(OFS_RETURN), G->vr_agws_block, dmg, stopped).id ();
 	// float first = (vr_agws_body < -1 && vr_agws_body > -90) ? 2 : ((vr_agws_body > 1 || vr_agws_body <= -90) ? 1 : 0);

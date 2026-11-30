@@ -196,8 +196,7 @@ int VR_SST_Flare (int p, glm::vec3 xFrom, glm::vec3 xDir)
 	// self = p;
 	G->self = Ent (p);
 	// entity f = VR_Flare_Launch(xFrom, xDir, cvar_hget(cvarh_vr_flaregun_speed), '0 0 0');
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_flaregun_speed);
-	f = qc::VR_Flare_Launch(xFrom, xDir, F(OFS_RETURN), glm::vec3(0.0f, 0.0f, 0.0f));
+	f = qc::VR_Flare_Launch(xFrom, xDir, qbi::cvar_hget(G->cvarh_vr_flaregun_speed), glm::vec3(0.0f, 0.0f, 0.0f));
 	// VR_ShotLaunched(f, cVR_MainHand);
 	qc::VR_ShotLaunched(f, G->TRUE_);
 	// setorigin(f, xFrom);
@@ -293,13 +292,10 @@ void VR_SST_Aimed (int p)
 		if (G->vr_sst_case <= 2.0f)
 		{
 			// vector target = selfhit_point(VR_SST_Part(vr_sst_case), VR_SST_Along(vr_sst_case));
-			F(OFS_RETURN) = qc::VR_SST_Part(G->vr_sst_case);
-			t0 = F(OFS_RETURN);
-			F(OFS_RETURN) = qc::VR_SST_Along(G->vr_sst_case);
-			target = bi::selfhit_point (t0, F(OFS_RETURN));
+			t0 = qc::VR_SST_Part(G->vr_sst_case);
+			target = bi::selfhit_point (t0, qc::VR_SST_Along(G->vr_sst_case));
 			// VR_SST_Shoot(p, normalize(target - muzzle));
-			QSETV(OFS_RETURN, qbi::normalize(target - muzzle));
-			qc::VR_SST_Shoot(p, QV(OFS_RETURN));
+			qc::VR_SST_Shoot(p, qbi::normalize(target - muzzle));
 			// VR_SST_To(2, 0);
 			qc::VR_SST_To(2.0f, 0.0f);
 			// return;
@@ -309,8 +305,7 @@ void VR_SST_Aimed (int p)
 		if (G->vr_sst_case == 3.0f)
 		{
 			// vr_sst_nail = VR_SST_Nail(p, muzzle, normalize(selfhit_point(QVR_SS_PART_OFF_FOREARM, 0.5) - muzzle));
-			QSETV(OFS_RETURN, qbi::normalize(bi::selfhit_point (G->VR_ATT_DAGGER_, 0.5f) - muzzle));
-			G->vr_sst_nail = Ent (qc::VR_SST_Nail(p, muzzle, QV(OFS_RETURN)));
+			G->vr_sst_nail = Ent (qc::VR_SST_Nail(p, muzzle, qbi::normalize(bi::selfhit_point (G->VR_ATT_DAGGER_, 0.5f) - muzzle)));
 			// VR_SST_To(2, 0);
 			qc::VR_SST_To(2.0f, 0.0f);
 			// return;
@@ -320,8 +315,7 @@ void VR_SST_Aimed (int p)
 		if (G->vr_sst_case == 5.0f)
 		{
 			// vr_sst_nail = VR_SST_Flare(p, muzzle, normalize(selfhit_point(QVR_SS_PART_OFF_FOREARM, 0.5) - muzzle));
-			QSETV(OFS_RETURN, qbi::normalize(bi::selfhit_point (G->VR_ATT_DAGGER_, 0.5f) - muzzle));
-			G->vr_sst_nail = Ent (qc::VR_SST_Flare(p, muzzle, QV(OFS_RETURN)));
+			G->vr_sst_nail = Ent (qc::VR_SST_Flare(p, muzzle, qbi::normalize(bi::selfhit_point (G->VR_ATT_DAGGER_, 0.5f) - muzzle)));
 			// VR_SST_To(2, 0);
 			qc::VR_SST_To(2.0f, 0.0f);
 			// return;
@@ -480,8 +474,7 @@ void VR_SST_Aimed (int p)
 		// VR_SST_Mark(p);
 		qc::VR_SST_Mark(p);
 		// VR_SST_Shoot(p, normalize(head - m));
-		QSETV(OFS_RETURN, qbi::normalize(head - m));
-		qc::VR_SST_Shoot(p, QV(OFS_RETURN));
+		qc::VR_SST_Shoot(p, qbi::normalize(head - m));
 		// float headDmg = vr_sst_hp0 - VR_SST_Hp(p);
 		F(OFS_RETURN) = qc::VR_SST_Hp(p);
 		headDmg = G->vr_sst_hp0 - F(OFS_RETURN);
@@ -581,8 +574,7 @@ void VR_SST_Aimed (int p)
 		// VR_SST_Mark(p);
 		qc::VR_SST_Mark(p);
 		// VR_SST_Shoot(p, normalize(selfhit_point(QVR_SS_PART_OFF_HAND, 0.6) - m));
-		QSETV(OFS_RETURN, qbi::normalize(bi::selfhit_point (G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.600000024f) - m));
-		qc::VR_SST_Shoot(p, QV(OFS_RETURN));
+		qc::VR_SST_Shoot(p, qbi::normalize(bi::selfhit_point (G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.600000024f) - m));
 		// VR_Test_Check(vr_ss_hits == vr_sst_hits0 && VR_SST_Hp(p) == vr_sst_hp0, "vr_selfshot 0: the palm shot does nothing");
 		t0 = G->vr_ss_hits == G->vr_sst_hits0;
 		if (QI(t0))

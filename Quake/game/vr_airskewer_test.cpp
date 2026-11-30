@@ -106,8 +106,7 @@ int VR_AS_Gib (int p, glm::vec3 xAt, float xThrown)
 		F(OFS_RETURN) = qc::VRMetersToUnits();
 		qc::VR_Carry_Throw(g_, glm::vec3(0.0f, 0.0f, 1.0f) * (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * F(OFS_RETURN)));
 		// VR_Gib_Released(g, vlen(g.velocity), cVR_OffHand);
-		F(OFS_RETURN) = qbi::vlen(E(g_)->velocity);
-		qc::VR_Gib_Released(g_, F(OFS_RETURN), G->cVR_OffHand);
+		qc::VR_Gib_Released(g_, qbi::vlen(E(g_)->velocity), G->cVR_OffHand);
 		// float gs = (g.gravity > 0) ? g.gravity : 1;
 		if (E(g_)->gravity > 0.0f)
 		{

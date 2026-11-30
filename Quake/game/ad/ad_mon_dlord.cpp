@@ -1098,8 +1098,7 @@ void ad_dlord_spike_think ()
 		// self.pos2 = self.pos1 + self.velocity * 0.4;
 		self.set (&qfields::pos2, self->pos1 + (self->velocity * 0.400000006f));
 		// self.ad_pos3 = normalize(self.pos2);
-		QSETV(OFS_RETURN, qbi::normalize(self->pos2));
-		self.set (&qfields::ad_pos3, QV(OFS_RETURN));
+		self.set (&qfields::ad_pos3, qbi::normalize(self->pos2));
 		// self.velocity = self.ad_pos3 * self.ad_attack_speed;
 		v0 = self->ad_pos3 * self->ad_attack_speed;
 		self.set (&qfields::velocity, v0);
@@ -1665,8 +1664,7 @@ void ad_dlord_sword_sound ()
 	const FnFrame frame (fnum::ad_dlord_sword_sound);
 	const Ent self = game::self ();
 	// self.lip = random();
-	F(OFS_RETURN) = qbi::random();
-	self.set (&qfields::lip, F(OFS_RETURN));
+	self.set (&qfields::lip, qbi::random());
 	// if (self.lip < 0.25) sound (self, ad_CHAN_WEAPON, "weapons/sword1a.wav", 1, ad_ATTN_NORM);
 	if (self->lip < 0.25f)
 	{

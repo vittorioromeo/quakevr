@@ -226,8 +226,7 @@ void VR_ADGun_Ensure (float wid)
 	// entity e = spawn();
 	e = bi::spawn ().ofs ();
 	// setmodel(e, WeaponIdToModel(wid, 0));
-	I(OFS_RETURN) = qc::WeaponIdToModel(wid, 0.0f);
-	bi::setmodel (Ent (e), Str (QI (F(OFS_RETURN))));
+	bi::setmodel (Ent (e), Str (QI (QF (qc::WeaponIdToModel(wid, 0.0f)))));
 	// remove(e);
 	bi::remove (Ent (e));
 	// };
@@ -368,53 +367,37 @@ void VR_ADGun_LegacyIds (int p)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ADGun_LegacyIds);
 	// p.weaponmodel = VR_ADGun_LegacyModel(p.weapon, p.weaponmodel);
-	I(OFS_RETURN) = qc::VR_ADGun_LegacyModel(E(p)->weapon, QI(E(p)->weaponmodel.bits ()));
-	Ent (p).set (&qfields::weaponmodel, game::Str (I(OFS_RETURN)));
+	Ent (p).set (&qfields::weaponmodel, game::Str (qc::VR_ADGun_LegacyModel(E(p)->weapon, QI(E(p)->weaponmodel.bits ()))));
 	// p.weapon = VR_ADGun_LegacyId(p.weapon);
-	F(OFS_RETURN) = qc::VR_ADGun_LegacyId(E(p)->weapon);
-	Ent (p).set (&qfields::weapon, F(OFS_RETURN));
+	Ent (p).set (&qfields::weapon, qc::VR_ADGun_LegacyId(E(p)->weapon));
 	// p.weaponmodel2 = VR_ADGun_LegacyModel(p.weapon2, p.weaponmodel2);
-	I(OFS_RETURN) = qc::VR_ADGun_LegacyModel(E(p)->weapon2, QI(E(p)->weaponmodel2.bits ()));
-	Ent (p).set (&qfields::weaponmodel2, game::Str (I(OFS_RETURN)));
+	Ent (p).set (&qfields::weaponmodel2, game::Str (qc::VR_ADGun_LegacyModel(E(p)->weapon2, QI(E(p)->weaponmodel2.bits ()))));
 	// p.weapon2 = VR_ADGun_LegacyId(p.weapon2);
-	F(OFS_RETURN) = qc::VR_ADGun_LegacyId(E(p)->weapon2);
-	Ent (p).set (&qfields::weapon2, F(OFS_RETURN));
+	Ent (p).set (&qfields::weapon2, qc::VR_ADGun_LegacyId(E(p)->weapon2));
 	// p.holsterweaponmodel0 = VR_ADGun_LegacyModel(p.holsterweapon0, p.holsterweaponmodel0);
-	I(OFS_RETURN) = qc::VR_ADGun_LegacyModel(E(p)->holsterweapon0, QI(E(p)->holsterweaponmodel0.bits ()));
-	Ent (p).set (&qfields::holsterweaponmodel0, game::Str (I(OFS_RETURN)));
+	Ent (p).set (&qfields::holsterweaponmodel0, game::Str (qc::VR_ADGun_LegacyModel(E(p)->holsterweapon0, QI(E(p)->holsterweaponmodel0.bits ()))));
 	// p.holsterweapon0 = VR_ADGun_LegacyId(p.holsterweapon0);
-	F(OFS_RETURN) = qc::VR_ADGun_LegacyId(E(p)->holsterweapon0);
-	Ent (p).set (&qfields::holsterweapon0, F(OFS_RETURN));
+	Ent (p).set (&qfields::holsterweapon0, qc::VR_ADGun_LegacyId(E(p)->holsterweapon0));
 	// p.holsterweaponmodel1 = VR_ADGun_LegacyModel(p.holsterweapon1, p.holsterweaponmodel1);
-	I(OFS_RETURN) = qc::VR_ADGun_LegacyModel(E(p)->holsterweapon1, QI(E(p)->holsterweaponmodel1.bits ()));
-	Ent (p).set (&qfields::holsterweaponmodel1, game::Str (I(OFS_RETURN)));
+	Ent (p).set (&qfields::holsterweaponmodel1, game::Str (qc::VR_ADGun_LegacyModel(E(p)->holsterweapon1, QI(E(p)->holsterweaponmodel1.bits ()))));
 	// p.holsterweapon1 = VR_ADGun_LegacyId(p.holsterweapon1);
-	F(OFS_RETURN) = qc::VR_ADGun_LegacyId(E(p)->holsterweapon1);
-	Ent (p).set (&qfields::holsterweapon1, F(OFS_RETURN));
+	Ent (p).set (&qfields::holsterweapon1, qc::VR_ADGun_LegacyId(E(p)->holsterweapon1));
 	// p.holsterweaponmodel2 = VR_ADGun_LegacyModel(p.holsterweapon2, p.holsterweaponmodel2);
-	I(OFS_RETURN) = qc::VR_ADGun_LegacyModel(E(p)->holsterweapon2, QI(E(p)->holsterweaponmodel2.bits ()));
-	Ent (p).set (&qfields::holsterweaponmodel2, game::Str (I(OFS_RETURN)));
+	Ent (p).set (&qfields::holsterweaponmodel2, game::Str (qc::VR_ADGun_LegacyModel(E(p)->holsterweapon2, QI(E(p)->holsterweaponmodel2.bits ()))));
 	// p.holsterweapon2 = VR_ADGun_LegacyId(p.holsterweapon2);
-	F(OFS_RETURN) = qc::VR_ADGun_LegacyId(E(p)->holsterweapon2);
-	Ent (p).set (&qfields::holsterweapon2, F(OFS_RETURN));
+	Ent (p).set (&qfields::holsterweapon2, qc::VR_ADGun_LegacyId(E(p)->holsterweapon2));
 	// p.holsterweaponmodel3 = VR_ADGun_LegacyModel(p.holsterweapon3, p.holsterweaponmodel3);
-	I(OFS_RETURN) = qc::VR_ADGun_LegacyModel(E(p)->holsterweapon3, QI(E(p)->holsterweaponmodel3.bits ()));
-	Ent (p).set (&qfields::holsterweaponmodel3, game::Str (I(OFS_RETURN)));
+	Ent (p).set (&qfields::holsterweaponmodel3, game::Str (qc::VR_ADGun_LegacyModel(E(p)->holsterweapon3, QI(E(p)->holsterweaponmodel3.bits ()))));
 	// p.holsterweapon3 = VR_ADGun_LegacyId(p.holsterweapon3);
-	F(OFS_RETURN) = qc::VR_ADGun_LegacyId(E(p)->holsterweapon3);
-	Ent (p).set (&qfields::holsterweapon3, F(OFS_RETURN));
+	Ent (p).set (&qfields::holsterweapon3, qc::VR_ADGun_LegacyId(E(p)->holsterweapon3));
 	// p.holsterweaponmodel4 = VR_ADGun_LegacyModel(p.holsterweapon4, p.holsterweaponmodel4);
-	I(OFS_RETURN) = qc::VR_ADGun_LegacyModel(E(p)->holsterweapon4, QI(E(p)->holsterweaponmodel4.bits ()));
-	Ent (p).set (&qfields::holsterweaponmodel4, game::Str (I(OFS_RETURN)));
+	Ent (p).set (&qfields::holsterweaponmodel4, game::Str (qc::VR_ADGun_LegacyModel(E(p)->holsterweapon4, QI(E(p)->holsterweaponmodel4.bits ()))));
 	// p.holsterweapon4 = VR_ADGun_LegacyId(p.holsterweapon4);
-	F(OFS_RETURN) = qc::VR_ADGun_LegacyId(E(p)->holsterweapon4);
-	Ent (p).set (&qfields::holsterweapon4, F(OFS_RETURN));
+	Ent (p).set (&qfields::holsterweapon4, qc::VR_ADGun_LegacyId(E(p)->holsterweapon4));
 	// p.holsterweaponmodel5 = VR_ADGun_LegacyModel(p.holsterweapon5, p.holsterweaponmodel5);
-	I(OFS_RETURN) = qc::VR_ADGun_LegacyModel(E(p)->holsterweapon5, QI(E(p)->holsterweaponmodel5.bits ()));
-	Ent (p).set (&qfields::holsterweaponmodel5, game::Str (I(OFS_RETURN)));
+	Ent (p).set (&qfields::holsterweaponmodel5, game::Str (qc::VR_ADGun_LegacyModel(E(p)->holsterweapon5, QI(E(p)->holsterweaponmodel5.bits ()))));
 	// p.holsterweapon5 = VR_ADGun_LegacyId(p.holsterweapon5);
-	F(OFS_RETURN) = qc::VR_ADGun_LegacyId(E(p)->holsterweapon5);
-	Ent (p).set (&qfields::holsterweapon5, F(OFS_RETURN));
+	Ent (p).set (&qfields::holsterweapon5, qc::VR_ADGun_LegacyId(E(p)->holsterweapon5));
 	// };
 }
 
@@ -473,8 +456,7 @@ float VR_ADGun_LegacyWorld ()
 					// VR_ADGun_Ensure(WID_ADCENTURION);
 					qc::VR_ADGun_Ensure(25.0f);
 					// setmodel(e, VR_ADGun_Model(WID_ADCENTURION));
-					I(OFS_RETURN) = qc::VR_ADGun_Model(25.0f);
-					bi::setmodel (Ent (e), Str (QI (F(OFS_RETURN))));
+					bi::setmodel (Ent (e), Str (QI (QF (qc::VR_ADGun_Model(25.0f)))));
 					// setsize(e, mn, mx);
 					bi::setsize (Ent (e), mn, mx);
 				}
@@ -1478,13 +1460,11 @@ void VR_ADGun_LimbCut (int e, float xTakes)
 	// vector vel = ragdollcut(e, 2);
 	vel = bi::ragdollcut (Ent (e), 2.0f);
 	// entity g = CreateThrownWeapon(e, WID_SUPER_NAILGUN, 0, WeaponInst_New(WeaponIdToBaseClipSize(WID_SUPER_NAILGUN)),
-	I(OFS_RETURN) = qc::WeaponInst_New(qc::WeaponIdToBaseClipSize(7.0f));
 	// at, ragdollcut(e, 1), vel, randomVec(60),
-	t0 = F(OFS_RETURN);
+	t0 = QF (qc::WeaponInst_New(qc::WeaponIdToBaseClipSize(7.0f)));
 	v0 = bi::ragdollcut (Ent (e), 1.0f);
-	QSETV(OFS_RETURN, qc::randomVec(60.0f));
 	// WeaponIdToThrowDamage(WID_SUPER_NAILGUN));
-	v1 = QV(OFS_RETURN);
+	v1 = qc::randomVec(60.0f);
 	F(OFS_RETURN) = qc::WeaponIdToThrowDamage(7.0f);
 	F(54559) = G->cVR_OffHand;
 	F(54562) = G->cVR_OffHand;
@@ -1547,9 +1527,8 @@ void VR_ADGun_FreddieGibbed ()
 	// at, '0 1 0' * self.angles_y, vel, randomVec(120),
 	v0 = glm::vec3(0.0f, 1.0f, 0.0f) * self->angles.y;
 	t0 = F(OFS_RETURN);
-	QSETV(OFS_RETURN, qc::randomVec(120.0f));
 	// WeaponIdToThrowDamage(WID_SUPER_NAILGUN));
-	v1 = QV(OFS_RETURN);
+	v1 = qc::randomVec(120.0f);
 	F(OFS_RETURN) = qc::WeaponIdToThrowDamage(7.0f);
 	F(54559) = G->cVR_OffHand;
 	F(54562) = G->cVR_OffHand;
@@ -1635,8 +1614,7 @@ float VR_ADGun_BlastPush (int xInflictor, float xDamage)
 	if (E(xInflictor)->ad_classtype == G->ad_CT_PROJ_PLASMA)
 	{
 		// return max(xDamage, cvar_hget(cvarh_vr_ad_plasma_push));
-		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_ad_plasma_push);
-		return qbi::max_(xDamage, F(OFS_RETURN));
+		return qbi::max_(xDamage, qbi::cvar_hget(G->cvarh_vr_ad_plasma_push));
 	}
 	// return xDamage;
 	return xDamage;
@@ -1709,8 +1687,7 @@ void VR_ADGun_BoltShock (int t, float xAlive, glm::vec3 xAt, glm::vec3 xDir)
 	// VR_Shock_Hit(t, xAlive, xAt, xDir);
 	qc::VR_Shock_Hit(t, xAlive, xAt, xDir);
 	// t.health, t.vr_corpse, max(0, t.vr_shock_until - time)));
-	F(OFS_RETURN) = qbi::max_(0.0f, E(t)->vr_shock_until - G->time);
-	bi::dprint (bi::sprintf (QSTRS(70625, "adgun bolt shock: %s alive before %g, health %g, corpse %g, ..."), E(t)->classname.bits (), xAlive, E(t)->health, E(t)->vr_corpse, F(OFS_RETURN)));
+	bi::dprint (bi::sprintf (QSTRS(70625, "adgun bolt shock: %s alive before %g, health %g, corpse %g, ..."), E(t)->classname.bits (), xAlive, E(t)->health, E(t)->vr_corpse, qbi::max_(0.0f, E(t)->vr_shock_until - G->time)));
 	// };
 }
 
@@ -1829,8 +1806,7 @@ void VR_ADGun_FirePlasma (float xHand, float xWid)
 	// vector dir = VRGetWeaponFireRotFwd(xHand);
 	dir = qc::VRGetWeaponFireRotFwd(xHand);
 	// float speed = max(100, VR_ADGun_Value(xWid, "speed"));
-	F(OFS_RETURN) = qc::VR_ADGun_Value(xWid, QSTR(70626, "speed"));
-	speed = qbi::max_(100.0f, F(OFS_RETURN));
+	speed = qbi::max_(100.0f, qc::VR_ADGun_Value(xWid, QSTR(70626, "speed")));
 	// ad_launch_plasma(VRGetMuzzlePos(xHand), dir, kind, speed);
 	qc::ad_launch_plasma((self->muzzlepos * float(xHand != G->cVR_OffHand)) + (self->offmuzzlepos * float(xHand == G->cVR_OffHand)), dir, kind, speed);
 	// entity m = ad_newmis;
@@ -1846,11 +1822,9 @@ void VR_ADGun_FirePlasma (float xHand, float xWid)
 	// m.vr_adgun_wid = xWid;
 	Ent (m).set (&qfields::vr_adgun_wid, xWid);
 	// m.vr_adgun_dmg = VR_ADGun_Value(xWid, "damage");
-	F(OFS_RETURN) = qc::VR_ADGun_Value(xWid, QSTR(61478, "damage"));
-	Ent (m).set (&qfields::vr_adgun_dmg, F(OFS_RETURN));
+	Ent (m).set (&qfields::vr_adgun_dmg, qc::VR_ADGun_Value(xWid, QSTR(61478, "damage")));
 	// m.vr_adgun_splash = VR_ADGun_Value(xWid, "splash");
-	F(OFS_RETURN) = qc::VR_ADGun_Value(xWid, QSTR(70627, "splash"));
-	Ent (m).set (&qfields::vr_adgun_splash, F(OFS_RETURN));
+	Ent (m).set (&qfields::vr_adgun_splash, qc::VR_ADGun_Value(xWid, QSTR(70627, "splash")));
 	// VR_ShotLaunched(m, xHand); // (its muzzle's crackle: ad_launch_plasma's VR_ADGun_BoltFx, as the monsters')
 	qc::VR_ShotLaunched(m, xHand);
 	// VRGunHaptic(xHand, 0.3, 60, 0.7);
@@ -1967,8 +1941,7 @@ void VR_ADGun_FireCrossbow (float xHand)
 	// vector dir = VRGetWeaponFireRotFwd(xHand);
 	dir = qc::VRGetWeaponFireRotFwd(xHand);
 	// float speed = max(100, VR_ADGun_Value(WID_ADCROSSBOW, "speed"));
-	F(OFS_RETURN) = qc::VR_ADGun_Value(28.0f, QSTR(70626, "speed"));
-	speed = qbi::max_(100.0f, F(OFS_RETURN));
+	speed = qbi::max_(100.0f, qc::VR_ADGun_Value(28.0f, QSTR(70626, "speed")));
 	// vector org = VRGetMuzzlePos(xHand);
 	org = (self->muzzlepos * float(xHand != G->cVR_OffHand)) + (self->offmuzzlepos * float(xHand == G->cVR_OffHand));
 	// vector ofs = VR_IMPL_SELECT(xHand, self.offlaunchofs, self.launchofs);
@@ -2020,8 +1993,7 @@ void VR_ADGun_FireCrossbow (float xHand)
 	// m.vr_adgun_wid = WID_ADCROSSBOW;
 	Ent (m).set (&qfields::vr_adgun_wid, 28.0f);
 	// m.vr_adgun_dmg = VR_ADGun_Value(WID_ADCROSSBOW, "damage");
-	F(OFS_RETURN) = qc::VR_ADGun_Value(28.0f, QSTR(61478, "damage"));
-	Ent (m).set (&qfields::vr_adgun_dmg, F(OFS_RETURN));
+	Ent (m).set (&qfields::vr_adgun_dmg, qc::VR_ADGun_Value(28.0f, QSTR(61478, "damage")));
 	// VR_ShotLaunched(m, xHand);
 	qc::VR_ShotLaunched(m, xHand);
 	// VRGunHaptic(xHand, 0.3, 60, 0.7);
@@ -2041,11 +2013,9 @@ void VR_ADGun_FireDefender (float xHand)
 	// self.punchangle_x = -3;
 	QSETF(G->self, fld::punchangle_x, 628110, -3.0f);
 	// float pellets = max(1, rint(VR_ADGun_Value(WID_ADDEFENDER, "pellets")));
-	F(OFS_RETURN) = qbi::rint(qc::VR_ADGun_Value(23.0f, QSTR(70631, "pellets")));
-	pellets = qbi::max_(1.0f, F(OFS_RETURN));
+	pellets = qbi::max_(1.0f, qbi::rint(qc::VR_ADGun_Value(23.0f, QSTR(70631, "pellets"))));
 	// float spread = max(0, VR_ADGun_Value(WID_ADDEFENDER, "spread"));
-	F(OFS_RETURN) = qc::VR_ADGun_Value(23.0f, QSTR(70632, "spread"));
-	spread = qbi::max_(0.0f, F(OFS_RETURN));
+	spread = qbi::max_(0.0f, qc::VR_ADGun_Value(23.0f, QSTR(70632, "spread")));
 	// vr_pellet_damage = VR_ADGun_Value(WID_ADDEFENDER, "damage");
 	G->vr_pellet_damage = qc::VR_ADGun_Value(23.0f, QSTR(61478, "damage"));
 	// FireBullets(xHand, pellets, VRGetWeaponFireRotFwd(xHand), [spread, spread * 0.55, 0]); // (AD's: 0.18 by 0.1)
@@ -2237,11 +2207,9 @@ void VR_ADGun_Poison (int xVictim, int xFrom, int xBy, float xDps, float xTime)
 	// VR_DamageCredit_Inherit(p, xFrom);
 	qc::VR_DamageCredit_Inherit(p, xFrom);
 	// p.dmg = max(p.dmg, xDps);
-	F(OFS_RETURN) = qbi::max_(E(p)->dmg, xDps);
-	Ent (p).set (&qfields::dmg, F(OFS_RETURN));
+	Ent (p).set (&qfields::dmg, qbi::max_(E(p)->dmg, xDps));
 	// p.attack_finished = max(p.attack_finished, time + xTime);
-	F(OFS_RETURN) = qbi::max_(E(p)->attack_finished, G->time + xTime);
-	Ent (p).set (&qfields::attack_finished, F(OFS_RETURN));
+	Ent (p).set (&qfields::attack_finished, qbi::max_(E(p)->attack_finished, G->time + xTime));
 	// };
 }
 
@@ -2687,8 +2655,7 @@ void VR_TankField_Look (int f, float xStrength, float xDt)
 			i = i + 1.0f;
 		}
 		// n = VR_TankField_SomeOf(max(0, cvar_hget(cvarh_vr_adgun_tank_field_smoke)) * clamp(area * 0.45, 0.5, 4) * per * xStrength);
-		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_adgun_tank_field_smoke);
-		t0 = qbi::max_(0.0f, F(OFS_RETURN));
+		t0 = qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_adgun_tank_field_smoke));
 		t0 = t0 * qc::clamp(area * 0.449999988f, 0.5f, 4.0f);
 		n = qc::VR_TankField_SomeOf((t0 * per) * xStrength);
 		// for(i = 0; i < n; i++)
@@ -2728,8 +2695,7 @@ void VR_TankField_Look (int f, float xStrength, float xDt)
 	}
 	burst = ternary;
 	// n = VR_TankField_SomeOf(max(0, cvar_hget(cvarh_vr_adgun_tank_field_cloud)) * clamp(area, 0.5, 9) * per * burst);
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_adgun_tank_field_cloud);
-	t0 = qbi::max_(0.0f, F(OFS_RETURN));
+	t0 = qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_adgun_tank_field_cloud));
 	t0 = t0 * qc::clamp(area, 0.5f, 9.0f);
 	n = qc::VR_TankField_SomeOf((t0 * per) * burst);
 	// for(i = 0; i < n; i++)
@@ -2821,8 +2787,7 @@ void VR_TankFlame_Think ()
 		t0 = self->vr_tfm_end - G->time;
 		v = qc::clamp(t0 / qbi::max_(0.00999999978f, self->vr_tfm_end - self->vr_tfm_fade), 0.0f, 1.0f);
 		// self.alpha = max(0.03, v);
-		F(OFS_RETURN) = qbi::max_(0.0299999993f, v);
-		self.set (&qfields::alpha, F(OFS_RETURN));
+		self.set (&qfields::alpha, qbi::max_(0.0299999993f, v));
 		// s = s * (0.45 + 0.55 * v);
 		s = s * (0.449999988f + (0.550000012f * v));
 	}
@@ -3006,8 +2971,7 @@ void VR_TankField_Think ()
 	// float k = VR_TankField_Strength(self);
 	k = qc::VR_TankField_Strength(G->self.ofs ());
 	// VR_TankField_Loop(self, ceil(k * 4));
-	F(OFS_RETURN) = qbi::ceil(k * 4.0f);
-	qc::VR_TankField_Loop(G->self.ofs (), F(OFS_RETURN));
+	qc::VR_TankField_Loop(G->self.ofs (), qbi::ceil(k * 4.0f));
 	// VR_TankField_Look(self, k, clamp(time - self.vr_tf_looked, 0.01, 0.2));
 	F(OFS_RETURN) = qc::clamp(G->time - E(G->self)->vr_tf_looked, 0.00999999978f, 0.200000003f);
 	qc::VR_TankField_Look(G->self.ofs (), k, F(OFS_RETURN));
@@ -4099,8 +4063,7 @@ void VR_ADGun_FireFlame (float xHand, float xWid)
 	// setsize(f, '0 0 0', '0 0 0');
 	bi::setsize (Ent (f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// float speed = max(100, VR_ADGun_Value(xWid, "speed"));
-	F(OFS_RETURN) = qc::VR_ADGun_Value(xWid, QSTR(70626, "speed"));
-	speed = qbi::max_(100.0f, F(OFS_RETURN));
+	speed = qbi::max_(100.0f, qc::VR_ADGun_Value(xWid, QSTR(70626, "speed")));
 	// f.movedir = dir * speed + randomVec(10);
 	v3 = dir * speed;
 	v3 = v3 + qc::randomVec(10.0f);
@@ -4231,16 +4194,14 @@ void VR_ADGun_Frame (float xHand)
 	// float wid = VRGetWeapon(xHand);
 	wid = (self->weapon * (xHand != G->cVR_OffHand)) + (self->weapon2 * (xHand == G->cVR_OffHand));
 	// float gap = max(0.05, VR_ADGun_Value(WID_ADPYRO, "rate")) * 2 + 0.05;
-	F(OFS_RETURN) = qc::VR_ADGun_Value(26.0f, QSTR(70660, "rate"));
-	t4 = qbi::max_(0.0500000007f, F(OFS_RETURN)) * 2.0f;
+	t4 = qbi::max_(0.0500000007f, qc::VR_ADGun_Value(26.0f, QSTR(70660, "rate"))) * 2.0f;
 	gap = t4 + 0.0500000007f;
 	// if(wid == WID_ADPYRO || wid == WID_ADFUMIGATOR)
 	t5 = wid == 27.0f;
 	if ((wid == 26.0f) || t5)
 	{
 		// gap = max(0.05, VR_ADGun_Value(wid, "rate")) * 2 + 0.05;
-		F(OFS_RETURN) = qc::VR_ADGun_Value(wid, QSTR(70660, "rate"));
-		t4 = qbi::max_(0.0500000007f, F(OFS_RETURN)) * 2.0f;
+		t4 = qbi::max_(0.0500000007f, qc::VR_ADGun_Value(wid, QSTR(70660, "rate"))) * 2.0f;
 		gap = t4 + 0.0500000007f;
 	}
 	// if(time - last < gap && (wid == WID_ADPYRO || wid == WID_ADFUMIGATOR))
@@ -4383,8 +4344,7 @@ float VR_ADGun_Attack (float xHand, float xWeapon, float, int xOutAttackFinished
 	if (QI(t0))
 	{
 		// dprint(sprintf("adgun: %s fired (hand %g), %g left\n", VR_ADGun_Name(xWeapon), xHand, VRGetWeaponClip(xHand)));
-		I(OFS_RETURN) = qc::VR_ADGun_Name(xWeapon);
-		t0 = F(OFS_RETURN);
+		t0 = QF (qc::VR_ADGun_Name(xWeapon));
 		F(OFS_RETURN) = qc::VRGetWeaponClip(xHand);
 		bi::dprint (bi::sprintf (QSTRS(70662, "adgun: %s fired (hand %g), %g left\n"), t0, xHand, F(OFS_RETURN)));
 	}
@@ -4546,8 +4506,7 @@ float VR_ADWeapons_Fire (int p, int xWhat)
 		// self = was;
 		G->self = Ent (was);
 		// WeaponIdToWeaponName(wid), code, scale, ok ? "PASS" : "FAIL"));
-		I(OFS_RETURN) = qc::WeaponIdToWeaponName(wid);
-		t3 = F(OFS_RETURN);
+		t3 = QF (qc::WeaponIdToWeaponName(wid));
 		if (ok != 0.0f)
 		{
 			ternary = QSTR(53506, "PASS");
@@ -4594,9 +4553,8 @@ float VR_ADWeapons_Fire (int p, int xWhat)
 	}
 	ok = t2 && t5;
 	// bprint(sprintf("adweapons: %s: hand weapon %g (%s), upgrade %g, model %s, ", xWhat, wid, WeaponIdToWeaponName(wid), code,
-	I(OFS_RETURN) = qc::WeaponIdToWeaponName(wid);
 	// WeaponIdToModel(wid, 0)));
-	t2 = F(OFS_RETURN);
+	t2 = QF (qc::WeaponIdToWeaponName(wid));
 	I(OFS_RETURN) = qc::WeaponIdToModel(wid, 0.0f);
 	bi::bprint (bi::sprintf (QSTRS(70664, "adweapons: %s: hand weapon %g (%s), upgrade %g, model %s, "), xWhat, wid, t2, code, F(OFS_RETURN)));
 	// bprint(sprintf("fired: rounds %g -> %g (%g, want %g): %s\n", before, before - spent, spent, want, ok ? "PASS" : "FAIL"));
@@ -4682,13 +4640,10 @@ void VR_ADWeapons_Report (int p)
 	// pickups));
 	bi::bprint (bi::sprintf (QSTRS(70666, "adweapons report: AD guns lying %g (%g with their model and ..."), guns, gunsOk, pickups));
 	// bprint(sprintf("main hand %g (%s) upgrade %g, magazine %g, rounds with the reserve %g\n", wid, WeaponIdToWeaponName(wid),
-	I(OFS_RETURN) = qc::WeaponIdToWeaponName(wid);
 	// AD_UpgradeCode(VRGetEntWeaponInst(p, cVR_MainHand)), VRGetEntWeaponClip(p, cVR_MainHand), VR_ADWeapons_Rounds(p)));
-	t2 = F(OFS_RETURN);
-	F(OFS_RETURN) = qc::AD_UpgradeCode(QI(QF(qc::VRGetEntWeaponInst(p, G->TRUE_))));
-	t3 = F(OFS_RETURN);
-	F(OFS_RETURN) = qc::VRGetEntWeaponClip(p, G->TRUE_);
-	t4 = F(OFS_RETURN);
+	t2 = QF (qc::WeaponIdToWeaponName(wid));
+	t3 = qc::AD_UpgradeCode(QI(QF(qc::VRGetEntWeaponInst(p, G->TRUE_))));
+	t4 = qc::VRGetEntWeaponClip(p, G->TRUE_);
 	F(OFS_RETURN) = qc::VR_ADWeapons_Rounds(p);
 	bi::bprint (bi::sprintf (QSTRS(70667, "main hand %g (%s) upgrade %g, magazine %g, rounds with the r..."), wid, t2, t3, t4, F(OFS_RETURN)));
 	// };

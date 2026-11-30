@@ -1926,8 +1926,7 @@ void ThrowGib (int gibname, float dm)
 	// setsize(new, '0 0 0', '0 0 0');
 	bi::setsize (Ent (new_), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// new.velocity = VR_Gore_Fling(VelocityForDamage(dm)); // VR: harder with vr_gore 2
-	QSETV(OFS_RETURN, qc::VR_Gore_Fling(qc::VelocityForDamage(dm)));
-	Ent (new_).set (&qfields::velocity, QV(OFS_RETURN));
+	Ent (new_).set (&qfields::velocity, qc::VR_Gore_Fling(qc::VelocityForDamage(dm)));
 	// new.movetype = MOVETYPE_BOUNCE;
 	Ent (new_).set (&qfields::movetype, G->MOVETYPE_BOUNCE_);
 	// new.solid = SOLID_NOT;
@@ -2052,8 +2051,7 @@ void ThrowHead (int gibname, float dm)
 	// setsize(self, '-10 -10 0', '10 10 10');
 	bi::setsize (G->self, glm::vec3(-10.0f, -10.0f, 0.0f), glm::vec3(10.0f, 10.0f, 10.0f));
 	// self.velocity = VelocityForDamage(dm);
-	QSETV(OFS_RETURN, qc::VelocityForDamage(dm));
-	self.set (&qfields::velocity, QV(OFS_RETURN));
+	self.set (&qfields::velocity, qc::VelocityForDamage(dm));
 	// self.origin_z = self.origin_z - 24;
 	QSETF(G->self, fld::origin_z, 189246, self->origin.z - 24.0f);
 	// self.flags = self.flags - (self.flags & FL_ONGROUND);

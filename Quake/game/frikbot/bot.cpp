@@ -1542,20 +1542,15 @@ void LoadWaypoint ()
 	// r = cvar_hget(cvarh_saved4);
 	r = qbi::cvar_hget(G->cvarh_saved4);
 	// tep.b_aiflags = floor(r / 4);
-	F(OFS_RETURN) = qbi::floor(r / 4.0f);
-	Ent (tep).set (&qfields::b_aiflags, F(OFS_RETURN));
+	Ent (tep).set (&qfields::b_aiflags, qbi::floor(r / 4.0f));
 	// tep.b_pants = cvar_hget(cvarh_scratch1);
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_scratch1);
-	Ent (tep).set (&qfields::b_pants, F(OFS_RETURN));
+	Ent (tep).set (&qfields::b_pants, qbi::cvar_hget(G->cvarh_scratch1));
 	// tep.b_skill = cvar_hget(cvarh_scratch2);
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_scratch2);
-	Ent (tep).set (&qfields::b_skill, F(OFS_RETURN));
+	Ent (tep).set (&qfields::b_skill, qbi::cvar_hget(G->cvarh_scratch2));
 	// tep.b_shirt = cvar_hget(cvarh_scratch3);
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_scratch3);
-	Ent (tep).set (&qfields::b_shirt, F(OFS_RETURN));
+	Ent (tep).set (&qfields::b_shirt, qbi::cvar_hget(G->cvarh_scratch3));
 	// tep.b_frags = cvar_hget(cvarh_scratch4);
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_scratch4);
-	Ent (tep).set (&qfields::b_frags, F(OFS_RETURN));
+	Ent (tep).set (&qfields::b_frags, qbi::cvar_hget(G->cvarh_scratch4));
 	// };
 }
 

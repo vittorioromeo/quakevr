@@ -255,8 +255,7 @@ void MG3_DemoDog_Die ()
 		return;
 	}
 	// self.health = min(self.health, -50); // (upstream: always gibbed, its pieces thrown as hard)
-	F(OFS_RETURN) = qbi::min_(self->health, -50.0f);
-	self.set (&qfields::health, F(OFS_RETURN));
+	self.set (&qfields::health, qbi::min_(self->health, -50.0f));
 	// ThrowGib("progs/gib3.mdl", self.health);
 	qc::ThrowGib(QSTR(53704, "progs/gib3.mdl"), self->health);
 	// ThrowGib("progs/gib3.mdl", self.health);

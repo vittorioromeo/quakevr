@@ -202,8 +202,7 @@ float VR_TD_Off (int w, int m)
 	float ternary;
 	glm::vec3 an;
 	// vector an = modelanchor(m, weaponmuzzle(w));
-	QSETV(OFS_RETURN, qc::weaponmuzzle(w));
-	an = bi::modelanchor (Ent (m), QV(OFS_RETURN));
+	an = bi::modelanchor (Ent (m), qc::weaponmuzzle(w));
 	// return (an_x < 0) ? -1 : fabs(trace_plane_dist);
 	if (an.x < 0.0f)
 	{

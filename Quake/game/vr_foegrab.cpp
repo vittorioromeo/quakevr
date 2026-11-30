@@ -126,8 +126,7 @@ float VR_FoeGrab_Strength (int m, float, float)
 			// return min(1, max(0, s));
 		}
 	}
-	F(OFS_RETURN) = qbi::max_(0.0f, s);
-	return qbi::min_(1.0f, F(OFS_RETURN));
+	return qbi::min_(1.0f, qbi::max_(0.0f, s));
 }
 
 // vr_foegrab.qc:59

@@ -226,8 +226,7 @@ void hknight_shot (float offset)
 	int newmis;
 	glm::vec3 offang, org, vec, ternary, ternary_77513, v0;
 	// offang = vectoangles (VR_AI_Origin(self.enemy) - (vr_hk_shot_from ? vr_hk_shot_org : self.origin));
-	QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(self->enemy.bits ())));
-	v0 = QV(OFS_RETURN);
+	v0 = qc::VR_AI_Origin(QI(self->enemy.bits ()));
 	if (G->vr_hk_shot_from != 0.0f)
 	{
 		ternary = G->vr_hk_shot_org;

@@ -945,8 +945,7 @@ float VR_GunPrep_MonsterWid (int c, float t)
 	if (t != 0.0f)
 	{
 		// return max(0, VR_ADGun_ForClass(t));
-		F(OFS_RETURN) = qc::VR_ADGun_ForClass(t);
-		return qbi::max_(0.0f, F(OFS_RETURN));
+		return qbi::max_(0.0f, qc::VR_ADGun_ForClass(t));
 	}
 	// return 0;
 	return 0.0f;

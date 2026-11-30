@@ -709,8 +709,7 @@ void DW_VariantGiven (int xPickup, int p, float xHand)
 	if (((E(inst)->wi_dwvar == G->TRUE_) && E(p)->ishuman) && qc::VRIsWeaponReloadingEnabledForInst(p, 5.0f, inst))
 	{
 		// VRSetEntWeaponClip(p, xHand, VR_ClipSizeOf(WID_SUPER_SHOTGUN, inst));
-		F(OFS_RETURN) = qc::VR_ClipSizeOf(5.0f, inst);
-		qc::VRSetEntWeaponClip(p, xHand, F(OFS_RETURN));
+		qc::VRSetEntWeaponClip(p, xHand, qc::VR_ClipSizeOf(5.0f, inst));
 	}
 	// };
 }
@@ -1177,23 +1176,20 @@ void dw_fire_lance (float xHand)
 		{
 			v3 = stop - (dir * 2.0f);
 			v4 = dir * -1.0f;
-			F(OFS_RETURN) = qbi::rint(sparks);
-			bi::particle2 (v3, v4, G->AID_LAVA_NAILS_, F(OFS_RETURN));
+			bi::particle2 (v3, v4, G->AID_LAVA_NAILS_, qbi::rint(sparks));
 		}
 		// if(smoke > 0) { particle2(stop - dir * 3, dir * -1, QVR_PARTICLE_PRESET_SMOKE, rint(smoke)); }
 		if (smoke > 0.0f)
 		{
 			v3 = stop - (dir * 3.0f);
 			v4 = dir * -1.0f;
-			F(OFS_RETURN) = qbi::rint(smoke);
-			bi::particle2 (v3, v4, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, F(OFS_RETURN));
+			bi::particle2 (v3, v4, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qbi::rint(smoke));
 		}
 		// VR_Lightning_Burn(start, stop);
 		qc::VR_Lightning_Burn(start, stop);
 	}
 	// dprint(sprintf("dwlance: the beam through %g bodies, %.0f long\n", n, vlen(stop - start)));
-	F(OFS_RETURN) = qbi::vlen(stop - start);
-	bi::dprint (bi::sprintf (QSTRS(76186, "dwlance: the beam through %g bodies, %.0f long\n"), n, F(OFS_RETURN)));
+	bi::dprint (bi::sprintf (QSTRS(76186, "dwlance: the beam through %g bodies, %.0f long\n"), n, qbi::vlen(stop - start)));
 	// trace_endpos = stop;
 	G->trace_endpos = stop;
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);

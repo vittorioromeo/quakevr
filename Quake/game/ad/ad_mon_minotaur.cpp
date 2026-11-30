@@ -1426,8 +1426,7 @@ void ad_minotaur_handball (int ad_handent, glm::vec3 ad_orgofs, float ad_dbframe
 		// ad_handent.solid = ad_SOLID_NOT;
 		Ent (ad_handent).set (&qfields::solid, 0.0f);
 		// ad_handent.skin = ad_minotaur_skin_type(self);
-		F(OFS_RETURN) = qc::ad_minotaur_skin_type(G->self.ofs ());
-		Ent (ad_handent).set (&qfields::skin, F(OFS_RETURN));
+		Ent (ad_handent).set (&qfields::skin, qc::ad_minotaur_skin_type(G->self.ofs ()));
 		// ad_handent.alpha = 0.85;
 		Ent (ad_handent).set (&qfields::alpha, 0.850000024f);
 	}
@@ -1738,8 +1737,7 @@ void ad_mino_sumeffect ()
 	// { ad_particle_debuff(self.origin+'0 0 64', 16, rint(4+random()*4), self.ad_part_style);};
 	v0 = self->origin + glm::vec3(0.0f, 0.0f, 64.0f);
 	t0 = qbi::random() * 4.0f;
-	F(OFS_RETURN) = qbi::rint(4.0f + t0);
-	qc::ad_particle_debuff(v0, 16.0f, F(OFS_RETURN), self->ad_part_style);
+	qc::ad_particle_debuff(v0, 16.0f, qbi::rint(4.0f + t0), self->ad_part_style);
 }
 
 // ad/ad_mon_minotaur.qc:486
@@ -1872,8 +1870,7 @@ void ad_mino_summon7 ()
 	v0 = v0 + (G->v_forward * 64.0f);
 	self.set (&qfields::pos1, v0 + (G->v_up * 32.0f));
 	// self.aflag = ad_find_minionspace(self.pos1);
-	F(OFS_RETURN) = qc::ad_find_minionspace(self->pos1);
-	self.set (&qfields::aflag, F(OFS_RETURN));
+	self.set (&qfields::aflag, qc::ad_find_minionspace(self->pos1));
 	// if (self.aflag == ad_TRUE) {
 	if (self->aflag == G->TRUE_)
 	{
@@ -2384,8 +2381,7 @@ void ad_mino_pain (int, int ad_attacker, float ad_damage)
 	if (self->ad_pain_check > 0.0f)
 	{
 		// self.lip = random();
-		F(OFS_RETURN) = qbi::random();
-		self.set (&qfields::lip, F(OFS_RETURN));
+		self.set (&qfields::lip, qbi::random());
 		// if (self.lip < 0.5) sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
 		if (self->lip < 0.5f)
 		{
@@ -2641,8 +2637,7 @@ void ad_monster_minotaur ()
 	// precache_model (self.ad_gib4mdl);
 	bi::precache_model (self->ad_gib4mdl);
 	// self.lip = random();
-	F(OFS_RETURN) = qbi::random();
-	self.set (&qfields::lip, F(OFS_RETURN));
+	self.set (&qfields::lip, qbi::random());
 	// if (self.lip < 0.25) self.ad_gib1mdl = self.ad_gib4mdl;
 	if (self->lip < 0.25f)
 	{

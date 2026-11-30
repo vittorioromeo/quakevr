@@ -1555,9 +1555,8 @@ void VR_AGTest_Blast ()
 		qc::ArraySet_vr_agt_kills_by(kk, t0);
 	}
 	// VR_AGT_Name(g.vr_ag_lastwid), g.vr_ag_total_shots, g.vr_ag_held,
-	I(OFS_RETURN) = qc::VR_AGT_Name(E(g_)->vr_ag_lastwid);
 	// vr_ag_self_kills > vr_agt_kills0 ? "killed itself" : g.health > 0 ? "alive" : "dead", vlen(g.origin - p.origin)));
-	t1 = QI(F(OFS_RETURN));
+	t1 = QI(QF (qc::VR_AGT_Name(E(g_)->vr_ag_lastwid)));
 	if (G->vr_ag_self_kills > G->vr_agt_kills0)
 	{
 		ternary_77508 = QSTR(72432, "killed itself");
@@ -2159,9 +2158,8 @@ void VR_AGTest_Dual ()
 			G->vr_agt_count = G->vr_agt_count + 1.0f;
 		}
 		// VR_AGT_Check(sprintf("dual: died: %g weapons fell (your hands %s, %s):", vr_agt_count, VR_AGT_Name(p.weapon),
-		I(OFS_RETURN) = qc::VR_AGT_Name(E(p)->weapon);
 		// VR_AGT_Name(p.weapon2)), vr_agt_count == 2);
-		t0 = F(OFS_RETURN);
+		t0 = QF (qc::VR_AGT_Name(E(p)->weapon));
 		I(OFS_RETURN) = qc::VR_AGT_Name(E(p)->weapon2);
 		bi::sprintf (QSTRS(72443, "dual: died: %g weapons fell (your hands %s, %s):"), G->vr_agt_count, t0, F(OFS_RETURN));
 		qc::VR_AGT_Check(QI(F(OFS_RETURN)), float(G->vr_agt_count == 2.0f));
@@ -2188,8 +2186,7 @@ void VR_AGT_SweepSwing (int g_, float a, float base)
 	// g.vr_ag_act_kind = a & 3;
 	Ent (g_).set (&qfields::vr_ag_act_kind, (float)((int)a & (int)3.0f));
 	// g.vr_ag_act_hand = floor(a / 4);
-	F(OFS_RETURN) = qbi::floor(a / 4.0f);
-	Ent (g_).set (&qfields::vr_ag_act_hand, F(OFS_RETURN));
+	Ent (g_).set (&qfields::vr_ag_act_hand, qbi::floor(a / 4.0f));
 	// if(!g.vr_ag_prop)
 	if (!E(g_)->vr_ag_prop)
 	{
@@ -2754,8 +2751,7 @@ void VR_AGT_PairCheck (float w1, float w2, float want)
 	}
 	both = QF(t0) && QF(t1);
 	// VR_AGT_Check(sprintf("guns: %s + %s: %s (left %s):", VR_AGT_Name(w1), VR_AGT_Name(w2), both ? "both held" : "one",
-	I(OFS_RETURN) = qc::VR_AGT_Name(w1);
-	t0 = QI(F(OFS_RETURN));
+	t0 = QI(QF (qc::VR_AGT_Name(w1)));
 	I(OFS_RETURN) = qc::VR_AGT_Name(w2);
 	t2 = F(OFS_RETURN);
 	if (both != 0.0f)
@@ -3526,8 +3522,7 @@ void VR_AGT_SheetPose (int g_, float pose)
 	// g.enemy = world;
 	Ent (g_).set (&qfields::enemy, G->world);
 	// g.frame = VR_AM_StandFrame(g, 0);
-	F(OFS_RETURN) = qc::VR_AM_StandFrame(g_, 0.0f);
-	Ent (g_).set (&qfields::frame, F(OFS_RETURN));
+	Ent (g_).set (&qfields::frame, qc::VR_AM_StandFrame(g_, 0.0f));
 	// makevectors([0, g.angles_y, 0]);
 	bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(g_)->angles.y);
 	// vector chest = g.origin + '0 0 12';
@@ -3571,8 +3566,7 @@ void VR_AGT_SheetPose (int g_, float pose)
 		if (QF(p) && t0)
 		{
 			// g.vr_ag_aim = normalize(t - p.origin);
-			QSETV(OFS_RETURN, qbi::normalize(t - E(p)->origin));
-			Ent (g_).set (&qfields::vr_ag_aim, QV(OFS_RETURN));
+			Ent (g_).set (&qfields::vr_ag_aim, qbi::normalize(t - E(p)->origin));
 		}
 		// float sheet = cvar_hget(cvarh_scratch1) <= 0; // (the strike sheet: its eighths all on its stand frame)
 	}
@@ -3588,8 +3582,7 @@ void VR_AGT_SheetPose (int g_, float pose)
 	if (((pose == 7.0f) && QF(p)) && sheet)
 	{
 		// g.frame = vr_am_f_take + max(1, vr_am_n_take) - 1;
-		F(OFS_RETURN) = qbi::max_(1.0f, G->vr_am_n_take);
-		Ent (g_).set (&qfields::frame, (G->vr_am_f_take + F(OFS_RETURN)) - 1.0f);
+		Ent (g_).set (&qfields::frame, (G->vr_am_f_take + qbi::max_(1.0f, G->vr_am_n_take)) - 1.0f);
 		// g.vr_ag_took_at = time - 5; // (its hand just closed on it: still where it lay)
 		Ent (g_).set (&qfields::vr_ag_took_at, G->time - 5.0f);
 		// g.vr_ag_took_grab = time - 0.001;
@@ -4043,8 +4036,7 @@ void VR_AGTest_Sheet ()
 	if ((G->vr_agt_step == 2.0f) && (s >= hold))
 	{
 		// VR_AGT_Print(sprintf("sheet: %s %s, set %g %s: %s, %s (tag %g)", VR_AM_UiKindName(g.vr_ag_kind), g.vr_ag_prop ?
-		I(OFS_RETURN) = qc::VR_AM_UiKindName(E(g_)->vr_ag_kind);
-		t1 = QI(F(OFS_RETURN));
+		t1 = QI(QF (qc::VR_AM_UiKindName(E(g_)->vr_ag_kind)));
 		if (E(g_)->vr_ag_prop)
 		{
 			// g.vr_ag_prop.netname : "fists", vr_agt_sheet_set, g.vr_ag_prop2 ? g.vr_ag_prop2.netname : "-",
@@ -5077,8 +5069,7 @@ void VR_AGTest_Frame ()
 				{
 					ternary = 0.0f;
 				}
-				F(OFS_RETURN) = qc::VR_AGT_Wid(ternary);
-				t0 = F(OFS_RETURN);
+				t0 = qc::VR_AGT_Wid(ternary);
 				t2 = qbi::cvar_hget(G->cvarh_scratch1) > 0.0f;
 				if (QI(t2))
 				{

@@ -864,15 +864,13 @@ void mummyFireGrenade (glm::vec3 st)
 		return;
 	}
 	// missile.velocity = normalize(VR_AI_Origin(self.enemy) - org);
-	QSETV(OFS_RETURN, qbi::normalize(qc::VR_AI_Origin(QI(self->enemy.bits ())) - org));
-	Ent (missile).set (&qfields::velocity, QV(OFS_RETURN));
+	Ent (missile).set (&qfields::velocity, qbi::normalize(qc::VR_AI_Origin(QI(self->enemy.bits ())) - org));
 	// missile.velocity = missile.velocity * 600;
 	Ent (missile).set (&qfields::velocity, E(missile)->velocity * 600.0f);
 	// missile.velocity_z = 200;
 	QSETF(missile, fld::velocity_z, 386314, 200.0f);
 	// missile.velocity = VR_AimCone_Bend(missile.velocity, VR_AIM_WIDE); // QVR: bent to its facing's aim cone (vr_aimcone.qc)
-	QSETV(OFS_RETURN, qc::VR_AimCone_Bend(E(missile)->velocity, G->VR_ATT_DAGGER_));
-	Ent (missile).set (&qfields::velocity, QV(OFS_RETURN));
+	Ent (missile).set (&qfields::velocity, qc::VR_AimCone_Bend(E(missile)->velocity, G->VR_ATT_DAGGER_));
 	// missile.avelocity = '3000 1000 2000';
 	Ent (missile).set (&qfields::avelocity, glm::vec3(3000.0f, 1000.0f, 2000.0f));
 	// missile.touch = mummyGrenadeTouch;
@@ -2507,8 +2505,7 @@ void monster_mummy ()
 		// self.th_walk = mummy_wake;
 		self.set (&qfields::th_walk, G->mummy_wake);
 		// self.th_pain = asPainFn(mummy_wake);
-		I(OFS_RETURN) = qc::asPainFn(G->mummy_wake.num ());
-		self.set (&qfields::th_pain, game::Fn (I(OFS_RETURN)));
+		self.set (&qfields::th_pain, game::Fn (qc::asPainFn(G->mummy_wake.num ())));
 		// self.th_missile = mummy_wake;
 		self.set (&qfields::th_missile, G->mummy_wake);
 		// walkmonster_start();

@@ -263,8 +263,7 @@ glm::vec3 VR_MagHolster_Home (int p, float s)
 	if (qveq(at, glm::vec3(0.0f, 0.0f, 0.0f)))
 	{
 		// at = VR_Grapple_HolsterPos(p, VR_MagHolster_Hotspot(s));
-		F(OFS_RETURN) = qc::VR_MagHolster_Hotspot(s);
-		at = qc::VR_Grapple_HolsterPos(p, F(OFS_RETURN));
+		at = qc::VR_Grapple_HolsterPos(p, qc::VR_MagHolster_Hotspot(s));
 	}
 	// return at;
 	return at;
@@ -445,8 +444,7 @@ void VR_MagHolster_Arrive (int e, float s)
 	// setHolsterWeapon(hs, e.weapon);
 	qc::setHolsterWeapon(hs, E(e)->weapon);
 	// setHolsterWeaponModel(hs, WeaponIdToModel(e.weapon, flags));
-	I(OFS_RETURN) = qc::WeaponIdToModel(E(e)->weapon, flags);
-	qc::setHolsterWeaponModel(hs, QI(F(OFS_RETURN)));
+	qc::setHolsterWeaponModel(hs, QI(QF (qc::WeaponIdToModel(E(e)->weapon, flags))));
 	// setHolsterWeaponFlags(hs, flags);
 	qc::setHolsterWeaponFlags(hs, flags);
 	// VRSetEntHolsterWeaponInst(self, hs, WeaponInst_Owned(self, e.weapon, e.weaponinst ? e.weaponinst : WeaponInst_New(0)));
@@ -606,10 +604,8 @@ void VR_MagHolster_Fly (int e, float s)
 	// float dt = max(frametime, 0.001);
 	dt = qbi::max_(G->frametime, 0.00100000005f);
 	// vector next = VR_MagHolster_FlyPoint(e, VR_MagHolster_Home(self, s), min(1, t + dt / flight));
-	QSETV(OFS_RETURN, qc::VR_MagHolster_Home(G->self.ofs (), s));
-	v0 = QV(OFS_RETURN);
-	F(OFS_RETURN) = qbi::min_(1.0f, t + (dt / flight));
-	next = qc::VR_MagHolster_FlyPoint(e, v0, F(OFS_RETURN));
+	v0 = qc::VR_MagHolster_Home(G->self.ofs (), s);
+	next = qc::VR_MagHolster_FlyPoint(e, v0, qbi::min_(1.0f, t + (dt / flight)));
 	// e.velocity = (next - e.origin) * (1 / dt);
 	v0 = (next - E(e)->origin) * (1.0f / dt);
 	Ent (e).set (&qfields::velocity, v0);
@@ -693,8 +689,7 @@ void VR_MagHolster_Press (float xHand)
 	}
 	else
 	{
-		I(OFS_RETURN) = qc::VRGetEntHolsterWeaponInst(G->self.ofs (), hs);
-		t11 = F(OFS_RETURN);
+		t11 = QF (qc::VRGetEntHolsterWeaponInst(G->self.ofs (), hs));
 		F(OFS_RETURN) = qc::getHolsterWeapon(hs);
 		inst = qc::WeaponInst_Ensure(G->self.ofs (), QI(t11), F(OFS_RETURN), 0.0f);
 		// VRSetEntHolsterWeaponInst(self, hs, inst);

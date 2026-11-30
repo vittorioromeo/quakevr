@@ -198,8 +198,7 @@ void VR_MeleeOnlyBotTest_Run ()
 	bi::makevectors (E(bot)->v_angle.y * glm::vec3(0.0f, 1.0f, 0.0f));
 	// entity g = VR_Test_Spawn(bot, 0, bot.origin + v_forward * 48, anglemod(bot.v_angle_y + 180));
 	v0 = E(bot)->origin + (G->v_forward * 48.0f);
-	bi::anglemod (E(bot)->v_angle.y + 180.0f);
-	g_ = qc::VR_Test_Spawn(bot, 0.0f, v0, F(OFS_RETURN));
+	g_ = qc::VR_Test_Spawn(bot, 0.0f, v0, bi::anglemod (E(bot)->v_angle.y + 180.0f));
 	// VR_Test_Check(g != world, "a grunt spawned ahead of the bot");
 	qc::VR_Test_Check(float(g_ != G->world.ofs ()), QSTR(64265, "a grunt spawned ahead of the bot"));
 	// if(g != world)
@@ -250,8 +249,7 @@ void VR_MeleeOnlyBotTest_Run ()
 		if (!QI(E(bot)->button0))
 		{
 			// g.takedamage, fisible(g), vlen(realorigin(g) - bot.origin), bot.weapon, bot.enemy == g));
-			F(OFS_RETURN) = qc::fisible(g_);
-			t0 = F(OFS_RETURN);
+			t0 = qc::fisible(g_);
 			QSETV(OFS_RETURN, qc::realorigin(g_));
 			F(OFS_RETURN) = qbi::vlen(QV(OFS_RETURN) - E(bot)->origin);
 			t2 = E(bot)->enemy.ofs () == g_;

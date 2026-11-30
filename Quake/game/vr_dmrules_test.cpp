@@ -1178,11 +1178,9 @@ void VR_DMT_HoldOffHands ()
 		if (!E(p)->ishuman && (float)((int)E(p)->flags & (int)G->FL_CLIENT_))
 		{
 			// p.vr_botpunch_end = max(p.vr_botpunch_end, time);
-			F(OFS_RETURN) = qbi::max_(E(p)->vr_botpunch_end, G->time);
-			Ent (p).set (&qfields::vr_botpunch_end, F(OFS_RETURN));
+			Ent (p).set (&qfields::vr_botpunch_end, qbi::max_(E(p)->vr_botpunch_end, G->time));
 			// p.vr_botreach_next = max(p.vr_botreach_next, time + 1);
-			F(OFS_RETURN) = qbi::max_(E(p)->vr_botreach_next, G->time + 1.0f);
-			Ent (p).set (&qfields::vr_botreach_next, F(OFS_RETURN));
+			Ent (p).set (&qfields::vr_botreach_next, qbi::max_(E(p)->vr_botreach_next, G->time + 1.0f));
 		}
 		// }
 		p = bi::find (Ent (p), fld::classname, QSTRS(53483, "player")).ofs ();
@@ -1206,8 +1204,7 @@ void VR_DMT_HoldGuards ()
 		if (!E(p)->ishuman && (float)((int)E(p)->flags & (int)G->FL_CLIENT_))
 		{
 			// p.vr_botparry_next = max(p.vr_botparry_next, time + 1);
-			F(OFS_RETURN) = qbi::max_(E(p)->vr_botparry_next, G->time + 1.0f);
-			Ent (p).set (&qfields::vr_botparry_next, F(OFS_RETURN));
+			Ent (p).set (&qfields::vr_botparry_next, qbi::max_(E(p)->vr_botparry_next, G->time + 1.0f));
 			// p.vr_botparry_at = p.vr_botparry_until = 0;
 			Ent (p).set (&qfields::vr_botparry_until, 0.0f);
 			Ent (p).set (&qfields::vr_botparry_at, 0.0f);
@@ -2641,8 +2638,7 @@ void VR_DMT_HoldPair ()
 		// b.enemy = o;
 		Ent (b).set (&qfields::enemy, Ent (o));
 		// b.health = max(b.health, 999);
-		F(OFS_RETURN) = qbi::max_(E(b)->health, 999.0f);
-		Ent (b).set (&qfields::health, F(OFS_RETURN));
+		Ent (b).set (&qfields::health, qbi::max_(E(b)->health, 999.0f));
 		// if(VRGetEntWeapon(b, cVR_MainHand) != WID_SWORD)
 		t0 = E(b)->weapon;
 		if ((t0 + (E(b)->weapon2 * 0.0f)) != 13.0f)
@@ -3018,8 +3014,7 @@ void VR_DMT_Bots (float ask)
 		bi::sprintf (QSTRS(72119, "its AI fires both guns at the human (main hand's next shot %..."), E(bot)->attack_finished - G->vr_dmt_t0, E(bot)->offhand_attack_finished - G->vr_dmt_t0, G->vr_dmt_n);
 		qc::VR_Test_Check(both, QI(F(OFS_RETURN)));
 		// VR_Test_Check(two, sprintf("still a pair in its hands (%s, %s)", WeaponIdToWeaponName(mw), WeaponIdToWeaponName(ow)));
-		I(OFS_RETURN) = qc::WeaponIdToWeaponName(mw);
-		t5 = QI(F(OFS_RETURN));
+		t5 = QI(QF (qc::WeaponIdToWeaponName(mw)));
 		I(OFS_RETURN) = qc::WeaponIdToWeaponName(ow);
 		bi::sprintf (QSTRS(72120, "still a pair in its hands (%s, %s)"), t5, F(OFS_RETURN));
 		qc::VR_Test_Check(two, QI(F(OFS_RETURN)));

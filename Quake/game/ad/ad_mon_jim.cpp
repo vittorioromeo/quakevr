@@ -194,8 +194,7 @@ void ad_jim_update (float ad_fstate)
 							qc::ad_monster_idle_sound();
 						}
 						// self.lip = random();
-						F(OFS_RETURN) = qbi::random();
-						self.set (&qfields::lip, F(OFS_RETURN));
+						self.set (&qfields::lip, qbi::random());
 						// if (self.lip < 0.3) self.ad_idlebusy = ad_JS_TURNLEFT;
 						if (self->lip < 0.300000012f)
 						{

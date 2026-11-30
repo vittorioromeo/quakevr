@@ -134,17 +134,13 @@ void MG3_T_Caps ()
 	r = qc::VR_MaxAmmo(p, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	c = qc::VR_MaxAmmo(p, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// dprint(sprintf("mg3test: caps campaign %g skill %g dm %g health %g max_health %g mega %g", cvar_hget(cvarh_vr_campaign), skill, deathmatch, mh, p.max_health, me
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_campaign);
-	bi::dprint (bi::sprintf (QSTRS(61639, "mg3test: caps campaign %g skill %g dm %g health %g max_healt..."), F(OFS_RETURN), G->skill, G->deathmatch, mh, E(p)->max_health, mega));
+	bi::dprint (bi::sprintf (QSTRS(61639, "mg3test: caps campaign %g skill %g dm %g health %g max_healt..."), qbi::cvar_hget(G->cvarh_vr_campaign), G->skill, G->deathmatch, mh, E(p)->max_health, mega));
 	// dprint(sprintf(" shells %g nails %g rockets %g cells %g", s, n, r, c));
 	bi::dprint (bi::sprintf (QSTRS(61640, " shells %g nails %g rockets %g cells %g"), s, n, r, c));
 	// dprint(sprintf(" lava %g multi %g plasma %g\n", VR_MaxAmmo(p, AID_LAVA_NAILS), VR_MaxAmmo(p, AID_MULTI_ROCKETS), VR_MaxAmmo(p, AID_PLASMA)));
-	F(OFS_RETURN) = qc::VR_MaxAmmo(p, G->AID_LAVA_NAILS_);
-	t0 = F(OFS_RETURN);
-	F(OFS_RETURN) = qc::VR_MaxAmmo(p, G->QVR_HS_RIGHT_HIP_HOLSTER_);
-	t1 = F(OFS_RETURN);
-	F(OFS_RETURN) = qc::VR_MaxAmmo(p, G->AID_PLASMA_);
-	bi::dprint (bi::sprintf (QSTRS(61641, " lava %g multi %g plasma %g\n"), t0, t1, F(OFS_RETURN)));
+	t0 = qc::VR_MaxAmmo(p, G->AID_LAVA_NAILS_);
+	t1 = qc::VR_MaxAmmo(p, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	bi::dprint (bi::sprintf (QSTRS(61641, " lava %g multi %g plasma %g\n"), t0, t1, qc::VR_MaxAmmo(p, G->AID_PLASMA_)));
 	// VR_Test_Begin("mg3test");
 	qc::VR_Test_Begin(QSTR(61642, "mg3test"));
 	// VR_Test_Check(p.max_health == mh, "the player's max_health is its capacity");
@@ -319,14 +315,10 @@ void MG3_T_Collect ()
 	// MG3_T_Report();
 	qc::MG3_T_Report();
 	// dprint(sprintf("mg3test: caps health %g shells %g nails %g rockets %g", VR_MaxHealth(p), VR_MaxAmmo(p, AID_SHELLS), VR_MaxAmmo(p, AID_NAILS), VR_MaxAmmo(p, AID_
-	F(OFS_RETURN) = qc::VR_MaxHealth(p);
-	t0 = QI(F(OFS_RETURN));
-	F(OFS_RETURN) = qc::VR_MaxAmmo(p, G->TRUE_);
-	t1 = F(OFS_RETURN);
-	F(OFS_RETURN) = qc::VR_MaxAmmo(p, G->VR_ATT_DAGGER_);
-	t2 = F(OFS_RETURN);
-	F(OFS_RETURN) = qc::VR_MaxAmmo(p, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
-	bi::dprint (bi::sprintf (QSTRS(61656, "mg3test: caps health %g shells %g nails %g rockets %g"), t0, t1, t2, F(OFS_RETURN)));
+	t0 = QI(qc::VR_MaxHealth(p));
+	t1 = qc::VR_MaxAmmo(p, G->TRUE_);
+	t2 = qc::VR_MaxAmmo(p, G->VR_ATT_DAGGER_);
+	bi::dprint (bi::sprintf (QSTRS(61656, "mg3test: caps health %g shells %g nails %g rockets %g"), t0, t1, t2, qc::VR_MaxAmmo(p, G->QVR_HS_LEFT_SHOULDER_HOLSTER_)));
 	// dprint(sprintf(" cells %g (before %g %g %g %g %g)\n", VR_MaxAmmo(p, AID_CELLS), h0, s0, n0, r0, c0));
 	F(OFS_RETURN) = qc::VR_MaxAmmo(p, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	bi::dprint (bi::sprintf (QSTRS(61657, " cells %g (before %g %g %g %g %g)\n"), F(OFS_RETURN), h0, s0, n0, r0, c0));
@@ -340,8 +332,7 @@ void MG3_T_Collect ()
 		// VR_Test_Check(MG3_upgrade_health & flag, "the health mask has the map's bit");
 		qc::VR_Test_Check((float)((int)G->MG3_upgrade_health & (int)flag), QSTR(61659, "the health mask has the map's bit"));
 		// VR_Test_Check(VR_MaxHealth(p) == h0 + (hadH ? 0 : 10) && p.max_health == VR_MaxHealth(p), "health capacity +10 once");
-		F(OFS_RETURN) = qc::VR_MaxHealth(p);
-		t1 = F(OFS_RETURN);
+		t1 = qc::VR_MaxHealth(p);
 		if (hadH != 0.0f)
 		{
 			ternary = 0.0f;
@@ -371,8 +362,7 @@ void MG3_T_Collect ()
 	// if(kinds & 2) VR_Test_Check(VR_MaxAmmo(p, AID_SHELLS) == s0 + (hadS ? 0 : 10) && p.ammo_shells == (hadS ? 0 : VR_MaxAmmo(p, AID_SHELLS)), "shells +10 once, fill
 	if ((float)((int)kinds & (int)2.0f) != 0.0f)
 	{
-		F(OFS_RETURN) = qc::VR_MaxAmmo(p, G->TRUE_);
-		t1 = F(OFS_RETURN);
+		t1 = qc::VR_MaxAmmo(p, G->TRUE_);
 		if (hadS != 0.0f)
 		{
 			ternary_77521 = 0.0f;
@@ -400,8 +390,7 @@ void MG3_T_Collect ()
 	// if(kinds & 4) VR_Test_Check(VR_MaxAmmo(p, AID_NAILS) == n0 + (hadN ? 0 : 10) && p.ammo_nails == (hadN ? 0 : VR_MaxAmmo(p, AID_NAILS)), "nails +10 once, filled")
 	if ((float)((int)kinds & (int)4.0f) != 0.0f)
 	{
-		F(OFS_RETURN) = qc::VR_MaxAmmo(p, G->VR_ATT_DAGGER_);
-		t1 = F(OFS_RETURN);
+		t1 = qc::VR_MaxAmmo(p, G->VR_ATT_DAGGER_);
 		if (hadN != 0.0f)
 		{
 			ternary_77523 = 0.0f;
@@ -429,8 +418,7 @@ void MG3_T_Collect ()
 	// if(kinds & 8) VR_Test_Check(VR_MaxAmmo(p, AID_ROCKETS) == r0 + (hadR ? 0 : 10) && p.ammo_rockets == (hadR ? 0 : VR_MaxAmmo(p, AID_ROCKETS)), "rockets +10 once, 
 	if ((float)((int)kinds & (int)8.0f) != 0.0f)
 	{
-		F(OFS_RETURN) = qc::VR_MaxAmmo(p, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
-		t1 = F(OFS_RETURN);
+		t1 = qc::VR_MaxAmmo(p, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		if (hadR != 0.0f)
 		{
 			ternary_77525 = 0.0f;
@@ -458,8 +446,7 @@ void MG3_T_Collect ()
 	// if(kinds & 16) VR_Test_Check(VR_MaxAmmo(p, AID_CELLS) == c0 + (hadC ? 0 : 10) && p.ammo_cells == (hadC ? 0 : VR_MaxAmmo(p, AID_CELLS)), "cells +10 once, filled"
 	if ((float)((int)kinds & (int)16.0f) != 0.0f)
 	{
-		F(OFS_RETURN) = qc::VR_MaxAmmo(p, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-		t1 = F(OFS_RETURN);
+		t1 = qc::VR_MaxAmmo(p, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		if (hadC != 0.0f)
 		{
 			ternary_77527 = 0.0f;
@@ -1836,8 +1823,7 @@ void MG3_T_Items ()
 		qc::MG3_T_Take(e);
 		// dprint(sprintf("mg3test: head taken: serverflags %g -> %g skill %g discovered %g\n", sf, serverflags, cvar_hget(cvarh_skill), cvar_hget(cvarh_vr_mg3_bn_discover
 		t0 = QI(qbi::cvar_hget(G->cvarh_skill));
-		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_mg3_bn_discovered);
-		bi::dprint (bi::sprintf (QSTRS(61742, "mg3test: head taken: serverflags %g -> %g skill %g discovere..."), sf, G->serverflags, t0, F(OFS_RETURN)));
+		bi::dprint (bi::sprintf (QSTRS(61742, "mg3test: head taken: serverflags %g -> %g skill %g discovere..."), sf, G->serverflags, t0, qbi::cvar_hget(G->cvarh_vr_mg3_bn_discovered)));
 		// VR_Test_Check((serverflags & (MG3_SF_BN_ACTIVE | MG3_SF_BN_DISCOVERED)) == (MG3_SF_BN_ACTIVE | MG3_SF_BN_DISCOVERED) && cvar_hget(cvarh_skill) == 3, "the head t
 		t0 = QI((float)((int)G->serverflags & (int)192.0f) == 192.0f);
 		if (t0)
@@ -2213,12 +2199,9 @@ void MG3_T_SkillButtons ()
 	G->MG3_T_player = Ent (p);
 	qc::VR_Test_Begin(QSTR(61642, "mg3test"));
 	// MG3_T_Named("head"), MG3_T_Named("bn_button"), MG3_T_Named("buttons"), MG3_T_Named("ng")));
-	F(OFS_RETURN) = qc::MG3_T_Named(QSTR(57789, "head"));
-	t0 = F(OFS_RETURN);
-	F(OFS_RETURN) = qc::MG3_T_Named(QSTR(61766, "bn_button"));
-	t1 = F(OFS_RETURN);
-	F(OFS_RETURN) = qc::MG3_T_Named(QSTR(61767, "buttons"));
-	t2 = F(OFS_RETURN);
+	t0 = qc::MG3_T_Named(QSTR(57789, "head"));
+	t1 = qc::MG3_T_Named(QSTR(61766, "bn_button"));
+	t2 = qc::MG3_T_Named(QSTR(61767, "buttons"));
 	F(OFS_RETURN) = qc::MG3_T_Named(QSTR(61768, "ng"));
 	bi::dprint (bi::sprintf (QSTRS(61765, "mg3test: hub serverflags %g: head %g bn_button %g buttons %g..."), G->serverflags, t0, t1, t2, F(OFS_RETURN)));
 	// if(!find(world, classname, "trigger_relay_setskill")) { dprint("mg3test: no skill buttons here\n"); return; }
@@ -2564,16 +2547,11 @@ void MG3_T_RouteReport ()
 	// MG3_upgrade_rockets, MG3_upgrade_cells, MG3_bloody));
 	bi::dprint (bi::sprintf (QSTRS(61786, "mg3route: masks %g %g %g %g %g bloody %g"), G->MG3_upgrade_health, G->MG3_upgrade_shells, G->MG3_upgrade_nails, G->MG3_upgrade_rockets, G->MG3_upgrade_cells, G->MG3_bloody));
 	// dprint(sprintf(" caps %g %g %g %g %g\n", VR_MaxHealth(p), VR_MaxAmmo(p, AID_SHELLS), VR_MaxAmmo(p, AID_NAILS), VR_MaxAmmo(p, AID_ROCKETS), VR_MaxAmmo(p, AID_CEL
-	F(OFS_RETURN) = qc::VR_MaxHealth(p);
-	t0 = F(OFS_RETURN);
-	F(OFS_RETURN) = qc::VR_MaxAmmo(p, G->TRUE_);
-	t1 = F(OFS_RETURN);
-	F(OFS_RETURN) = qc::VR_MaxAmmo(p, G->VR_ATT_DAGGER_);
-	t2 = F(OFS_RETURN);
-	F(OFS_RETURN) = qc::VR_MaxAmmo(p, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
-	t3 = F(OFS_RETURN);
-	F(OFS_RETURN) = qc::VR_MaxAmmo(p, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-	bi::dprint (bi::sprintf (QSTRS(61787, " caps %g %g %g %g %g\n"), t0, t1, t2, t3, F(OFS_RETURN)));
+	t0 = qc::VR_MaxHealth(p);
+	t1 = qc::VR_MaxAmmo(p, G->TRUE_);
+	t2 = qc::VR_MaxAmmo(p, G->VR_ATT_DAGGER_);
+	t3 = qc::VR_MaxAmmo(p, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	bi::dprint (bi::sprintf (QSTRS(61787, " caps %g %g %g %g %g\n"), t0, t1, t2, t3, qc::VR_MaxAmmo(p, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)));
 	// dprint(sprintf("mg3route: hands %g/%g clips %g/%g ids %g/%g\n", p.weapon, p.weapon2, p.weaponinst.wi_clip, p.weaponinst2.wi_clip,
 	// p.weaponinst.wi_uid, p.weaponinst2.wi_uid));
 	bi::dprint (bi::sprintf (QSTRS(61788, "mg3route: hands %g/%g clips %g/%g ids %g/%g\n"), E(p)->weapon, E(p)->weapon2, E(E(p)->weaponinst)->wi_clip, E(E(p)->weaponinst2)->wi_clip, E(E(p)->weaponinst)->wi_uid, E(E(p)->weaponinst2)->wi_uid));
@@ -2736,8 +2714,7 @@ void MG3_T_RouteWalk (float m, float nth)
 		return;
 	}
 	// setorigin(p, MG1_H_SpotIn(cl, p));
-	QSETV(OFS_RETURN, qc::MG1_H_SpotIn(cl_, p));
-	bi::setorigin (Ent (p), QV(OFS_RETURN));
+	bi::setorigin (Ent (p), qc::MG1_H_SpotIn(cl_, p));
 	// if(!MG1_H_spotfound) p.movetype = MOVETYPE_NOCLIP;
 	if (!QI(G->MG1_H_spotfound))
 	{
@@ -2766,8 +2743,7 @@ void MG3_T_RouteFrame ()
 	// if(request >= 100 && request < 140) MG3_T_RouteWalk(floor((request - 100) / 2), (request - 100) & 1);
 	if ((request >= 100.0f) && (request < 140.0f))
 	{
-		F(OFS_RETURN) = qbi::floor((request - 100.0f) / 2.0f);
-		qc::MG3_T_RouteWalk(F(OFS_RETURN), (float)((int)(request - 100.0f) & (int)1.0f));
+		qc::MG3_T_RouteWalk(qbi::floor((request - 100.0f) / 2.0f), (float)((int)(request - 100.0f) & (int)1.0f));
 		// };
 		return;
 	}
@@ -2793,8 +2769,7 @@ void MG3_T_RouteFrame ()
 		// if(p) p.max_health = VR_MaxHealth(p);
 		if (p)
 		{
-			F(OFS_RETURN) = qc::VR_MaxHealth(p);
-			Ent (p).set (&qfields::max_health, F(OFS_RETURN));
+			Ent (p).set (&qfields::max_health, qc::VR_MaxHealth(p));
 		}
 		// dprint("mg3route: seeded equipment and masks 5 2 8192 16384 1\n");
 		bi::dprint (QSTRS(61794, "mg3route: seeded equipment and masks 5 2 8192 16384 1\n"));
@@ -2828,8 +2803,7 @@ void MG3_T_RouteFrame ()
 		// dprint(sprintf("mg3route: skill brush %g found %g: skill cvar %g\n", request - 40, !!b, cvar_hget(cvarh_skill)));
 		t0 = request - 40.0f;
 		t1 = !QCPP_ENOT(b);
-		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_skill);
-		bi::dprint (bi::sprintf (QSTRS(61796, "mg3route: skill brush %g found %g: skill cvar %g\n"), t0, t1, F(OFS_RETURN)));
+		bi::dprint (bi::sprintf (QSTRS(61796, "mg3route: skill brush %g found %g: skill cvar %g\n"), t0, t1, qbi::cvar_hget(G->cvarh_skill)));
 		// };
 		return;
 	}

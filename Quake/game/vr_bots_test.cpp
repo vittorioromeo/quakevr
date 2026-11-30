@@ -339,8 +339,7 @@ float VR_BT_Find (float two)
 		// self = vr_dmt_human;
 		G->self = G->vr_dmt_human;
 		// BotConnect(0, 0, cvar_hget(cvarh_skill));
-		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_skill);
-		qc::BotConnect(0.0f, 0.0f, F(OFS_RETURN));
+		qc::BotConnect(0.0f, 0.0f, qbi::cvar_hget(G->cvarh_skill));
 		// self = os;
 		G->self = Ent (os);
 	}
@@ -367,8 +366,7 @@ void VR_BT_Hold (glm::vec3 at, glm::vec3 vel)
 	// b.velocity = '0 0 0';
 	Ent (b).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// b.health = max(b.health, 100);
-	F(OFS_RETURN) = qbi::max_(E(b)->health, 100.0f);
-	Ent (b).set (&qfields::health, F(OFS_RETURN));
+	Ent (b).set (&qfields::health, qbi::max_(E(b)->health, 100.0f));
 	// setorigin(h, at);
 	bi::setorigin (Ent (h), at);
 	// h.velocity = vel;
@@ -652,8 +650,7 @@ void VR_BT_Weapons ()
 		// VR_Test_Check(pick == WID_REVOLVER && b.weapon == WID_REVOLVER, sprintf("only a revolver and shells of its own: it "
 		t0 = pick == 31.0f && E(b)->weapon == 31.0f;
 		// "draws the revolver (%s, in hand %s)", WeaponIdToWeaponName(pick), WeaponIdToWeaponName(b.weapon)));
-		I(OFS_RETURN) = qc::WeaponIdToWeaponName(pick);
-		t1 = F(OFS_RETURN);
+		t1 = QF (qc::WeaponIdToWeaponName(pick));
 		I(OFS_RETURN) = qc::WeaponIdToWeaponName(E(b)->weapon);
 		bi::sprintf (QSTRS(72137, "only a revolver and shells of its own: it draws the revolver..."), t1, F(OFS_RETURN));
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
@@ -850,8 +847,7 @@ void VR_BT_Weapons ()
 		}
 		t2 = G->time - G->vr_bt_t0;
 		// WeaponIdToWeaponName(VRGetEntWeapon(b, rh)), VR_AmmoUtil_GetAmmoCountByAmmoId(b, AID_SHELLS)));
-		I(OFS_RETURN) = qc::WeaponIdToWeaponName((E(b)->weapon * (rh != G->cVR_OffHand)) + (E(b)->weapon2 * (rh == G->cVR_OffHand)));
-		t11 = F(OFS_RETURN);
+		t11 = QF (qc::WeaponIdToWeaponName((E(b)->weapon * (rh != G->cVR_OffHand)) + (E(b)->weapon2 * (rh == G->cVR_OffHand))));
 		F(OFS_RETURN) = qc::VR_AmmoUtil_GetAmmoCountByAmmoId(b, G->TRUE_);
 		bi::sprintf (QSTRS(72141, "a revolver it took (its clip loaded), %s: %g slugs in %.2f s..."), ternary_77511, G->vr_rv_bot_slugs, t2, G->vr_bt_first, t11, F(OFS_RETURN));
 		qc::VR_Test_Check(ok, QI(F(OFS_RETURN)));

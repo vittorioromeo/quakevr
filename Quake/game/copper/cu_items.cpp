@@ -909,8 +909,7 @@ float cu_target_items_takeinv (int cu_e)
 	if (E(G->self)->armorvalue != 0.0f)
 	{
 		// cu_e.armorvalue = cu_max(0, cu_e.armorvalue - self.armorvalue);
-		F(OFS_RETURN) = qc::cu_max(0.0f, E(cu_e)->armorvalue - E(G->self)->armorvalue);
-		Ent (cu_e).set (&qfields::armorvalue, F(OFS_RETURN));
+		Ent (cu_e).set (&qfields::armorvalue, qc::cu_max(0.0f, E(cu_e)->armorvalue - E(G->self)->armorvalue));
 		// cu_armor_set_type(cu_e);
 		qc::cu_armor_set_type(cu_e);
 	}
@@ -941,8 +940,7 @@ float cu_target_items_takeinv (int cu_e)
 		// cu_e.ammo_shells = cu_max(0, cu_e.ammo_shells - cu_zeroconvert(self.ammo_shells));
 		t0 = E(cu_e)->ammo_shells;
 		t0 = t0 - qc::cu_zeroconvert(E(G->self)->ammo_shells);
-		F(OFS_RETURN) = qc::cu_max(0.0f, t0);
-		Ent (cu_e).set (&qfields::ammo_shells, F(OFS_RETURN));
+		Ent (cu_e).set (&qfields::ammo_shells, qc::cu_max(0.0f, t0));
 	}
 	// if (self.ammo_nails)
 	if (E(G->self)->ammo_nails != 0.0f)
@@ -950,8 +948,7 @@ float cu_target_items_takeinv (int cu_e)
 		// cu_e.ammo_nails = cu_max(0, cu_e.ammo_nails - cu_zeroconvert(self.ammo_nails));
 		t0 = E(cu_e)->ammo_nails;
 		t0 = t0 - qc::cu_zeroconvert(E(G->self)->ammo_nails);
-		F(OFS_RETURN) = qc::cu_max(0.0f, t0);
-		Ent (cu_e).set (&qfields::ammo_nails, F(OFS_RETURN));
+		Ent (cu_e).set (&qfields::ammo_nails, qc::cu_max(0.0f, t0));
 	}
 	// if (self.ammo_rockets)
 	if (E(G->self)->ammo_rockets != 0.0f)
@@ -959,8 +956,7 @@ float cu_target_items_takeinv (int cu_e)
 		// cu_e.ammo_rockets = cu_max(0, cu_e.ammo_rockets - cu_zeroconvert(self.ammo_rockets));
 		t0 = E(cu_e)->ammo_rockets;
 		t0 = t0 - qc::cu_zeroconvert(E(G->self)->ammo_rockets);
-		F(OFS_RETURN) = qc::cu_max(0.0f, t0);
-		Ent (cu_e).set (&qfields::ammo_rockets, F(OFS_RETURN));
+		Ent (cu_e).set (&qfields::ammo_rockets, qc::cu_max(0.0f, t0));
 	}
 	// if (self.ammo_cells)
 	if (E(G->self)->ammo_cells != 0.0f)
@@ -968,8 +964,7 @@ float cu_target_items_takeinv (int cu_e)
 		// cu_e.ammo_cells = cu_max(0, cu_e.ammo_cells - cu_zeroconvert(self.ammo_cells));
 		t0 = E(cu_e)->ammo_cells;
 		t0 = t0 - qc::cu_zeroconvert(E(G->self)->ammo_cells);
-		F(OFS_RETURN) = qc::cu_max(0.0f, t0);
-		Ent (cu_e).set (&qfields::ammo_cells, F(OFS_RETURN));
+		Ent (cu_e).set (&qfields::ammo_cells, qc::cu_max(0.0f, t0));
 	}
 	// if (self.items)
 	if (E(G->self)->items != 0.0f)
@@ -980,15 +975,13 @@ float cu_target_items_takeinv (int cu_e)
 		if ((float)((int)cu_it & (int)G->cu_IT_WEAPONS) != 0.0f)
 		{
 			// cu_e.items = cu_not(cu_e.items, cu_it & cu_IT_WEAPONS);
-			F(OFS_RETURN) = qc::cu_not(E(cu_e)->items, (float)((int)cu_it & (int)G->cu_IT_WEAPONS));
-			Ent (cu_e).set (&qfields::items, F(OFS_RETURN));
+			Ent (cu_e).set (&qfields::items, qc::cu_not(E(cu_e)->items, (float)((int)cu_it & (int)G->cu_IT_WEAPONS)));
 		}
 		// if (cu_it & cu_IT_INVISIBILITY)
 		if ((float)((int)cu_it & (int)G->QVR_VRBITS0_OFFHAND_SECONDARY_) != 0.0f)
 		{
 			// cu_e.items = cu_not(cu_e.items, cu_it & cu_IT_INVISIBILITY);
-			F(OFS_RETURN) = qc::cu_not(E(cu_e)->items, (float)((int)cu_it & (int)G->QVR_VRBITS0_OFFHAND_SECONDARY_));
-			Ent (cu_e).set (&qfields::items, F(OFS_RETURN));
+			Ent (cu_e).set (&qfields::items, qc::cu_not(E(cu_e)->items, (float)((int)cu_it & (int)G->QVR_VRBITS0_OFFHAND_SECONDARY_)));
 			// cu_e.cu_invisible_finished = 0;
 			Ent (cu_e).set (&qfields::cu_invisible_finished, 0.0f);
 			// cu_e.cu_invisible_time = 0;
@@ -998,8 +991,7 @@ float cu_target_items_takeinv (int cu_e)
 		if ((float)((int)cu_it & (int)G->QVR_VRBITS0_MAINHAND_SECONDARY_) != 0.0f)
 		{
 			// cu_e.items = cu_not(cu_e.items, cu_it & cu_IT_INVULNERABILITY);
-			F(OFS_RETURN) = qc::cu_not(E(cu_e)->items, (float)((int)cu_it & (int)G->QVR_VRBITS0_MAINHAND_SECONDARY_));
-			Ent (cu_e).set (&qfields::items, F(OFS_RETURN));
+			Ent (cu_e).set (&qfields::items, qc::cu_not(E(cu_e)->items, (float)((int)cu_it & (int)G->QVR_VRBITS0_MAINHAND_SECONDARY_)));
 			// cu_e.cu_invincible_finished = 0;
 			Ent (cu_e).set (&qfields::cu_invincible_finished, 0.0f);
 			// cu_e.cu_invincible_time = 0;
@@ -1009,8 +1001,7 @@ float cu_target_items_takeinv (int cu_e)
 		if ((float)((int)cu_it & (int)G->QVR_VRBITS0_OFFHAND_PRIMARY_) != 0.0f)
 		{
 			// cu_e.items = cu_not(cu_e.items, cu_it & cu_IT_SUIT);
-			F(OFS_RETURN) = qc::cu_not(E(cu_e)->items, (float)((int)cu_it & (int)G->QVR_VRBITS0_OFFHAND_PRIMARY_));
-			Ent (cu_e).set (&qfields::items, F(OFS_RETURN));
+			Ent (cu_e).set (&qfields::items, qc::cu_not(E(cu_e)->items, (float)((int)cu_it & (int)G->QVR_VRBITS0_OFFHAND_PRIMARY_)));
 			// cu_e.cu_radsuit_finished = 0;
 			Ent (cu_e).set (&qfields::cu_radsuit_finished, 0.0f);
 			// cu_e.cu_rad_time = 0;
@@ -1020,8 +1011,7 @@ float cu_target_items_takeinv (int cu_e)
 		if ((float)((int)cu_it & (int)G->QVR_VRBITS0_MAINHAND_PRIMARY_) != 0.0f)
 		{
 			// cu_e.items = cu_not(cu_e.items, cu_it & cu_IT_QUAD);
-			F(OFS_RETURN) = qc::cu_not(E(cu_e)->items, (float)((int)cu_it & (int)G->QVR_VRBITS0_MAINHAND_PRIMARY_));
-			Ent (cu_e).set (&qfields::items, F(OFS_RETURN));
+			Ent (cu_e).set (&qfields::items, qc::cu_not(E(cu_e)->items, (float)((int)cu_it & (int)G->QVR_VRBITS0_MAINHAND_PRIMARY_)));
 			// cu_e.cu_super_damage_finished = 0;
 			Ent (cu_e).set (&qfields::cu_super_damage_finished, 0.0f);
 			// cu_e.cu_super_time = 0;
@@ -1031,8 +1021,7 @@ float cu_target_items_takeinv (int cu_e)
 		if (!QI((float)((int)E(cu_e)->items & (int)5767168.0f)))
 		{
 			// cu_e.effects = cu_not(cu_e.effects, cu_EF_DIMLIGHT);
-			F(OFS_RETURN) = qc::cu_not(E(cu_e)->effects, G->FL_CLIENT_);
-			Ent (cu_e).set (&qfields::effects, F(OFS_RETURN));
+			Ent (cu_e).set (&qfields::effects, qc::cu_not(E(cu_e)->effects, G->FL_CLIENT_));
 		}
 		// if (cu_it & cu_IT_KEY1)
 		if ((float)((int)cu_it & (int)G->SPAWNFLAG_SF_AI_BBOX_CHECK_) != 0.0f)
@@ -1070,8 +1059,7 @@ void cu_target_items_setinv (int cu_e)
 	if (E(G->self)->armorvalue != 0.0f)
 	{
 		// cu_e.armorvalue = cu_zeroconvert(self.armorvalue);
-		F(OFS_RETURN) = qc::cu_zeroconvert(E(G->self)->armorvalue);
-		Ent (cu_e).set (&qfields::armorvalue, F(OFS_RETURN));
+		Ent (cu_e).set (&qfields::armorvalue, qc::cu_zeroconvert(E(G->self)->armorvalue));
 		// if (self.armortype)
 		if (E(G->self)->armortype != 0.0f)
 		{
@@ -1121,26 +1109,22 @@ void cu_target_items_setinv (int cu_e)
 	// if (self.ammo_shells) cu_e.ammo_shells = cu_zeroconvert(self.ammo_shells);
 	if (E(G->self)->ammo_shells != 0.0f)
 	{
-		F(OFS_RETURN) = qc::cu_zeroconvert(E(G->self)->ammo_shells);
-		Ent (cu_e).set (&qfields::ammo_shells, F(OFS_RETURN));
+		Ent (cu_e).set (&qfields::ammo_shells, qc::cu_zeroconvert(E(G->self)->ammo_shells));
 	}
 	// if (self.ammo_nails) cu_e.ammo_nails = cu_zeroconvert(self.ammo_nails);
 	if (E(G->self)->ammo_nails != 0.0f)
 	{
-		F(OFS_RETURN) = qc::cu_zeroconvert(E(G->self)->ammo_nails);
-		Ent (cu_e).set (&qfields::ammo_nails, F(OFS_RETURN));
+		Ent (cu_e).set (&qfields::ammo_nails, qc::cu_zeroconvert(E(G->self)->ammo_nails));
 	}
 	// if (self.ammo_rockets) cu_e.ammo_rockets = cu_zeroconvert(self.ammo_rockets);
 	if (E(G->self)->ammo_rockets != 0.0f)
 	{
-		F(OFS_RETURN) = qc::cu_zeroconvert(E(G->self)->ammo_rockets);
-		Ent (cu_e).set (&qfields::ammo_rockets, F(OFS_RETURN));
+		Ent (cu_e).set (&qfields::ammo_rockets, qc::cu_zeroconvert(E(G->self)->ammo_rockets));
 	}
 	// if (self.ammo_cells) cu_e.ammo_cells = cu_zeroconvert(self.ammo_cells);
 	if (E(G->self)->ammo_cells != 0.0f)
 	{
-		F(OFS_RETURN) = qc::cu_zeroconvert(E(G->self)->ammo_cells);
-		Ent (cu_e).set (&qfields::ammo_cells, F(OFS_RETURN));
+		Ent (cu_e).set (&qfields::ammo_cells, qc::cu_zeroconvert(E(G->self)->ammo_cells));
 	}
 	// cu_bound_ammo(cu_e);
 	qc::cu_bound_ammo(cu_e);
@@ -1172,8 +1156,7 @@ void cu_target_items_setinv (int cu_e)
 		}
 		else
 		{
-			F(OFS_RETURN) = qc::cu_not(E(cu_e)->items, G->QVR_VRBITS0_OFFHAND_SECONDARY_);
-			Ent (cu_e).set (&qfields::items, F(OFS_RETURN));
+			Ent (cu_e).set (&qfields::items, qc::cu_not(E(cu_e)->items, G->QVR_VRBITS0_OFFHAND_SECONDARY_));
 			// cu_e.cu_invisible_finished = 0;
 			Ent (cu_e).set (&qfields::cu_invisible_finished, 0.0f);
 			// cu_e.cu_invisible_time = 0;
@@ -1189,8 +1172,7 @@ void cu_target_items_setinv (int cu_e)
 		}
 		else
 		{
-			F(OFS_RETURN) = qc::cu_not(E(cu_e)->items, G->QVR_VRBITS0_MAINHAND_SECONDARY_);
-			Ent (cu_e).set (&qfields::items, F(OFS_RETURN));
+			Ent (cu_e).set (&qfields::items, qc::cu_not(E(cu_e)->items, G->QVR_VRBITS0_MAINHAND_SECONDARY_));
 			// cu_e.cu_invincible_finished = 0;
 			Ent (cu_e).set (&qfields::cu_invincible_finished, 0.0f);
 			// cu_e.cu_invincible_time = 0;
@@ -1206,8 +1188,7 @@ void cu_target_items_setinv (int cu_e)
 		}
 		else
 		{
-			F(OFS_RETURN) = qc::cu_not(E(cu_e)->items, G->QVR_VRBITS0_OFFHAND_PRIMARY_);
-			Ent (cu_e).set (&qfields::items, F(OFS_RETURN));
+			Ent (cu_e).set (&qfields::items, qc::cu_not(E(cu_e)->items, G->QVR_VRBITS0_OFFHAND_PRIMARY_));
 			// cu_e.cu_radsuit_finished = 0;
 			Ent (cu_e).set (&qfields::cu_radsuit_finished, 0.0f);
 			// cu_e.cu_rad_time = 0;
@@ -1223,8 +1204,7 @@ void cu_target_items_setinv (int cu_e)
 		}
 		else
 		{
-			F(OFS_RETURN) = qc::cu_not(E(cu_e)->items, G->QVR_VRBITS0_MAINHAND_PRIMARY_);
-			Ent (cu_e).set (&qfields::items, F(OFS_RETURN));
+			Ent (cu_e).set (&qfields::items, qc::cu_not(E(cu_e)->items, G->QVR_VRBITS0_MAINHAND_PRIMARY_));
 			// cu_e.cu_super_damage_finished = 0;
 			Ent (cu_e).set (&qfields::cu_super_damage_finished, 0.0f);
 			// cu_e.cu_super_time = 0;
@@ -1234,12 +1214,10 @@ void cu_target_items_setinv (int cu_e)
 		if (!QI((float)((int)E(cu_e)->items & (int)5767168.0f)))
 		{
 			// cu_e.effects = cu_not(cu_e.effects, cu_EF_DIMLIGHT);
-			F(OFS_RETURN) = qc::cu_not(E(cu_e)->effects, G->FL_CLIENT_);
-			Ent (cu_e).set (&qfields::effects, F(OFS_RETURN));
+			Ent (cu_e).set (&qfields::effects, qc::cu_not(E(cu_e)->effects, G->FL_CLIENT_));
 		}
 		// cu_e.items = cu_not(cu_e.items, cu_IT_KEY1 | cu_IT_KEY2);
-		F(OFS_RETURN) = qc::cu_not(E(cu_e)->items, 393216.0f);
-		Ent (cu_e).set (&qfields::items, F(OFS_RETURN));
+		Ent (cu_e).set (&qfields::items, qc::cu_not(E(cu_e)->items, 393216.0f));
 		// cu_e.worldtype = 0;
 		Ent (cu_e).set (&qfields::worldtype, 0.0f);
 		// if (cu_it & cu_IT_KEY1)

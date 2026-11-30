@@ -72,8 +72,7 @@ void cu_sound_setup (float cu_vol)
 	}
 	else
 	{
-		F(OFS_RETURN) = qc::cu_saturate(self->volume);
-		self.set (&qfields::volume, F(OFS_RETURN));
+		self.set (&qfields::volume, qc::cu_saturate(self->volume));
 		// if (!self.distance)
 	}
 	if (!QI(self->distance))

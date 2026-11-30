@@ -231,8 +231,7 @@ void cu_ClearItemEffects (int cu_who)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ClearItemEffects);
 	// cu_who.items = cu_not(cu_who.items, cu_IT_INVISIBILITY | cu_IT_INVULNERABILITY | cu_IT_SUIT | cu_IT_QUAD);
-	F(OFS_RETURN) = qc::cu_not(E(cu_who)->items, 7864320.0f);
-	Ent (cu_who).set (&qfields::items, F(OFS_RETURN));
+	Ent (cu_who).set (&qfields::items, qc::cu_not(E(cu_who)->items, 7864320.0f));
 	// cu_who.effects = 0;
 	Ent (cu_who).set (&qfields::effects, 0.0f);
 	// if (cu_who.cu_radsuit_finished > time)
@@ -471,8 +470,7 @@ void cu_move_player_to_intermission (int cu_client, int cu_spot)
 	// cu_client.flags |= cu_FL_NOTARGET;
 	Ent (cu_client).set (&qfields::flags, (float)((int)E(cu_client)->flags | (int)G->VR_HANDGUARD_MAIN_));
 	// cu_client.flags = cu_not(cu_client.flags, cu_FL_ONGROUND);
-	F(OFS_RETURN) = qc::cu_not(E(cu_client)->flags, G->FL_ONGROUND_);
-	Ent (cu_client).set (&qfields::flags, F(OFS_RETURN));
+	Ent (cu_client).set (&qfields::flags, qc::cu_not(E(cu_client)->flags, G->FL_ONGROUND_));
 	// cu_client.view_ofs = cu_VEC_ORIGIN;
 	Ent (cu_client).set (&qfields::view_ofs, G->VEC_ORIGIN_);
 	// cu_client.velocity = cu_VEC_ORIGIN;

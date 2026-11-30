@@ -179,8 +179,7 @@ void VR_GrenShot_Update (int g_)
 	// g.vr_shot_radius = max(0.5, g.vr_shot_half + max(0, cvar_hget(cvarh_vr_grenade_shoot_pad)));
 	t0 = E(g_)->vr_shot_half;
 	t0 = t0 + qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_grenade_shoot_pad));
-	F(OFS_RETURN) = qbi::max_(0.5f, t0);
-	Ent (g_).set (&qfields::vr_shot_radius, F(OFS_RETURN));
+	Ent (g_).set (&qfields::vr_shot_radius, qbi::max_(0.5f, t0));
 	// };
 }
 
@@ -603,8 +602,7 @@ void VR_Grenade_Light (int g_, float xNewFuse)
 	if (xNewFuse || t0)
 	{
 		// g.vr_gren_full = max(0.1, g.vr_gren_fuse - time);
-		F(OFS_RETURN) = qbi::max_(0.100000001f, E(g_)->vr_gren_fuse - G->time);
-		Ent (g_).set (&qfields::vr_gren_full, F(OFS_RETURN));
+		Ent (g_).set (&qfields::vr_gren_full, qbi::max_(0.100000001f, E(g_)->vr_gren_fuse - G->time));
 	}
 	// g.vr_gren_ticknext = time + 0.15;
 	Ent (g_).set (&qfields::vr_gren_ticknext, G->time + 0.150000006f);
@@ -712,8 +710,7 @@ void VR_Grenade_Setup (int g_, int xBoom, float xFuse)
 	// VR_Carry_Setup(g); // (a rigid body: vr_rigid)
 	qc::VR_Carry_Setup(g_);
 	// g.vr_spin = VRThrowSpinCapped(g.avelocity * 0.0174533); // Quake's tumble, in radians
-	QSETV(OFS_RETURN, qc::VRThrowSpinCapped(E(g_)->avelocity * 0.0174532998f));
-	Ent (g_).set (&qfields::vr_spin, QV(OFS_RETURN));
+	Ent (g_).set (&qfields::vr_spin, qc::VRThrowSpinCapped(E(g_)->avelocity * 0.0174532998f));
 	// g.avelocity = '0 0 0';
 	Ent (g_).set (&qfields::avelocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// g.vr_gren_lastvel = g.velocity;
@@ -831,8 +828,7 @@ void VR_Grenade_BounceSound (float xSpeed)
 	// self.vr_gren_bouncenext = time + 0.08;
 	self.set (&qfields::vr_gren_bouncenext, G->time + 0.0799999982f);
 	// sound(self, CHAN_VOICE, "weapons/bounce.wav", min(1, 0.25 + xSpeed / 400), ATTN_NORM);
-	F(OFS_RETURN) = qbi::min_(1.0f, 0.25f + (xSpeed / 400.0f));
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(54643, "weapons/bounce.wav"), F(OFS_RETURN), G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(54643, "weapons/bounce.wav"), qbi::min_(1.0f, 0.25f + (xSpeed / 400.0f)), G->TRUE_);
 	// self.vr_gren_bounces = self.vr_gren_bounces + 1;
 	self.set (&qfields::vr_gren_bounces, self->vr_gren_bounces + 1.0f);
 	// if(self.vr_gren_bounces == 1)
@@ -1032,11 +1028,9 @@ void VR_Grenade_Caught ()
 	if (newFuse != 0.0f)
 	{
 		// float fuse = min(5, max(1, cvar_hget(cvarh_vr_grenade_held_fuse)));
-		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_grenade_held_fuse);
-		fuse = qbi::min_(5.0f, qbi::max_(1.0f, F(OFS_RETURN)));
+		fuse = qbi::min_(5.0f, qbi::max_(1.0f, qbi::cvar_hget(G->cvarh_vr_grenade_held_fuse)));
 		// self.vr_gren_fuse = max(self.vr_gren_fuse, time + fuse);
-		F(OFS_RETURN) = qbi::max_(self->vr_gren_fuse, G->time + fuse);
-		self.set (&qfields::vr_gren_fuse, F(OFS_RETURN));
+		self.set (&qfields::vr_gren_fuse, qbi::max_(self->vr_gren_fuse, G->time + fuse));
 		// vr_gren_fuse_last = max(vr_gren_fuse_last, self.vr_gren_fuse);
 		G->vr_gren_fuse_last = qbi::max_(G->vr_gren_fuse_last, self->vr_gren_fuse);
 		// self.vr_gren_set = TRUE;
@@ -1264,8 +1258,7 @@ float VR_Grenade_Trap (float xHand, int g_)
 	float window, t0, t1;
 	glm::vec3 palm;
 	// float window = min(1, max(0, cvar_hget(cvarh_vr_grenade_catch_window)));
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_grenade_catch_window);
-	window = qbi::min_(1.0f, qbi::max_(0.0f, F(OFS_RETURN)));
+	window = qbi::min_(1.0f, qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_grenade_catch_window)));
 	// if(window <= 0)
 	if (window <= 0.0f)
 	{
@@ -2138,8 +2131,7 @@ int VR_HandGrenade_Make (int p, float xFront, float xAid, glm::vec3 xOrg, glm::v
 	// g.solid = SOLID_BBOX;
 	Ent (g_).set (&qfields::solid, G->VR_ATT_DAGGER_);
 	// setmodel(g, VR_HandGrenade_Model(prox, multi));
-	I(OFS_RETURN) = qc::VR_HandGrenade_Model(prox, multi);
-	bi::setmodel (Ent (g_), Str (QI (F(OFS_RETURN))));
+	bi::setmodel (Ent (g_), Str (QI (QF (qc::VR_HandGrenade_Model(prox, multi)))));
 	// setsize(g, '0 0 0', '0 0 0');
 	bi::setsize (Ent (g_), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// setorigin(g, xOrg);
@@ -2455,9 +2447,8 @@ void VR_HandGrenade_Take (float xHand)
 		}
 		ternary_77509 = ternary_77510;
 	}
-	F(OFS_RETURN) = qc::VR_HandGrenade_Ammo(p, g_);
 	// g.vr_hgren_multi ? "multi-rockets" : "rockets"));
-	t17 = F(OFS_RETURN);
+	t17 = qc::VR_HandGrenade_Ammo(p, g_);
 	if (E(g_)->vr_hgren_multi != 0.0f)
 	{
 		ternary_77511 = QSTR(54684, "multi-rockets");
@@ -2521,8 +2512,7 @@ float VR_HandGrenade_LetGo (float xHand, int g_)
 	{
 		ternary = QSTR(53559, "grenade");
 	}
-	F(OFS_RETURN) = qc::VR_HandGrenade_Ammo(G->self.ofs (), g_);
-	t4 = F(OFS_RETURN);
+	t4 = qc::VR_HandGrenade_Ammo(G->self.ofs (), g_);
 	if (E(g_)->vr_hgren_multi != 0.0f)
 	{
 		ternary_77502 = QSTR(54684, "multi-rockets");
@@ -2605,8 +2595,7 @@ void VR_HandGrenade_LevelEnd ()
 		t0 = g_ != G->world.ofs () && qc::VR_HandGrenade_Unarmed(g_);
 		if (QI(t0))
 		{
-			F(OFS_RETURN) = qc::VR_HandGrenade_Ammo(G->self.ofs (), g_);
-			t1 = F(OFS_RETURN);
+			t1 = qc::VR_HandGrenade_Ammo(G->self.ofs (), g_);
 			t1 = t1 < qc::VR_HandGrenade_MaxAmmo(G->self.ofs (), g_);
 		}
 		if (t0 && t1)

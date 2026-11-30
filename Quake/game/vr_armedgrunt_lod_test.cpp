@@ -1069,8 +1069,7 @@ void VR_AGLOD_PackFrame ()
 		// aglod_pk_ang = aglod_pk_ang - 0.5; // (3.5 units at 400)
 		G->aglod_pk_ang = G->aglod_pk_ang - 0.5f;
 		// setorigin(g, VR_AGLOD_PackAt(aglod_pk_ang));
-		QSETV(OFS_RETURN, qc::VR_AGLOD_PackAt(G->aglod_pk_ang));
-		bi::setorigin (Ent (g_), QV(OFS_RETURN));
+		bi::setorigin (Ent (g_), qc::VR_AGLOD_PackAt(G->aglod_pk_ang));
 		// aglod_pk_unseen = unseenfar(g, 128);
 		G->aglod_pk_unseen = bi::unseenfar (Ent (g_), 128.0f);
 		// if(aglod_pk_unseen)

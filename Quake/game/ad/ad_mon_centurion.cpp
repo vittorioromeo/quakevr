@@ -350,8 +350,7 @@ void ad_cent_run1 ()
 		t0 = t0 + t1;
 		game::self ().set (&qfields::ad_meleeattack, t0);
 		// self.lefty = rint(1 - self.lefty);
-		F(OFS_RETURN) = qbi::rint(1.0f - E(G->self)->lefty);
-		game::self ().set (&qfields::lefty, F(OFS_RETURN));
+		game::self ().set (&qfields::lefty, qbi::rint(1.0f - E(G->self)->lefty));
 	}
 	// ad_ai_run(8);};
 	qc::ad_ai_run(8.0f);
@@ -952,8 +951,7 @@ void ad_cent_pain (int, int ad_attacker, float ad_damage)
 	if (self->ad_pain_check > 0.0f)
 	{
 		// self.lip = random ();
-		F(OFS_RETURN) = qbi::random();
-		self.set (&qfields::lip, F(OFS_RETURN));
+		self.set (&qfields::lip, qbi::random());
 		// if (self.lip < 0.5) sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
 		if (self->lip < 0.5f)
 		{

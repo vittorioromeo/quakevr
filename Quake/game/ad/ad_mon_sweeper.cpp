@@ -980,11 +980,9 @@ void ad_sweeper_fire_mine ()
 	}
 	// ad_vecdown = (ad_veclen*0.004) + (random() * (ad_veclen*0.005));
 	t0 = QI(ad_veclen * 0.00400000019f);
-	F(OFS_RETURN) = qbi::random();
-	ad_vecdown = QF(t0) + (F(OFS_RETURN) * (ad_veclen * 0.00499999989f));
+	ad_vecdown = QF(t0) + (qbi::random() * (ad_veclen * 0.00499999989f));
 	// ad_dir = normalize(self.ad_attack_track - ad_org) + (-v_up * ad_vecdown);
-	QSETV(OFS_RETURN, qbi::normalize(self->ad_attack_track - ad_org));
-	ad_dir = QV(OFS_RETURN) + ((glm::vec3(0.0f, 0.0f, 0.0f) - G->v_up) * ad_vecdown);
+	ad_dir = qbi::normalize(self->ad_attack_track - ad_org) + ((glm::vec3(0.0f, 0.0f, 0.0f) - G->v_up) * ad_vecdown);
 	// ad_Launch_Missile (ad_org, ad_dir, '400 0 0', ad_CT_PROJ_SWEEP1, self.ad_attack_speed);
 	qc::ad_Launch_Missile(ad_org, ad_dir, glm::vec3(400.0f, 0.0f, 0.0f), G->ad_CT_PROJ_SWEEP1, self->ad_attack_speed);
 	// ad_SpawnExplosion(ad_EXPLODE_BURST_SMOKE, self.origin+'0 0 -24', "");

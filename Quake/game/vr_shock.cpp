@@ -137,8 +137,7 @@ void VR_Shock_Crackle (int t)
 	// t.vr_shock_crackle = time;
 	Ent (t).set (&qfields::vr_shock_crackle, G->time);
 	// sound(t, CHAN_AUTO, "misc/power.wav", min(1, vol), ATTN_NORM);
-	F(OFS_RETURN) = qbi::min_(1.0f, vol);
-	qc::sound(t, G->cVR_OffHand, QSTR(55499, "misc/power.wav"), F(OFS_RETURN), G->TRUE_);
+	qc::sound(t, G->cVR_OffHand, QSTR(55499, "misc/power.wav"), qbi::min_(1.0f, vol), G->TRUE_);
 	// dprint("shock: "); dprint(t.classname); dprint(" crackles, volume "); dprint(ftos(min(1, vol))); dprint("\n");
 	bi::dprint (QSTRS(58686, "shock: "));
 	bi::dprint (E(t)->classname);
@@ -270,8 +269,7 @@ void VR_Shock_Killed (int t)
 	// t.vr_shock_until = time + left;
 	Ent (t).set (&qfields::vr_shock_until, G->time + left);
 	// t.vr_shock_len = cvar_hget(cvarh_vr_shock_death_time); // (= time + left - bolt)
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_shock_death_time);
-	Ent (t).set (&qfields::vr_shock_len, F(OFS_RETURN));
+	Ent (t).set (&qfields::vr_shock_len, qbi::cvar_hget(G->cvarh_vr_shock_death_time));
 	// VR_Shock_Crackle(t);
 	qc::VR_Shock_Crackle(t);
 	// };

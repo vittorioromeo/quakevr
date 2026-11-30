@@ -126,8 +126,7 @@ void VR_HitStagger_Test (float xMode)
 	if (xMode == 45.0f)
 	{
 		// best.vr_kd_stagger, max(0, best.vr_hst_next - time)));
-		F(OFS_RETURN) = qbi::max_(0.0f, E(best)->vr_hst_next - G->time);
-		bi::dprint (bi::sprintf (QSTRS(63804, "hit stagger state: %s knockdown %g stagger %g, cooldown %.2f..."), E(best)->classname.bits (), E(best)->vr_knockdown, E(best)->vr_kd_stagger, F(OFS_RETURN)));
+		bi::dprint (bi::sprintf (QSTRS(63804, "hit stagger state: %s knockdown %g stagger %g, cooldown %.2f..."), E(best)->classname.bits (), E(best)->vr_knockdown, E(best)->vr_kd_stagger, qbi::max_(0.0f, E(best)->vr_hst_next - G->time)));
 		// return;
 		return;
 	}
@@ -214,9 +213,8 @@ void VR_HitStagger_Test (float xMode)
 		v0 = v0 * qc::VRMetersToUnits();
 		qc::VR_Carry_Throw(prop, v0);
 		// dprint(sprintf("hit stagger test: %s (%.1f kg) thrown at %s at %.1f m/s\n", prop.classname, VR_Thrown_Mass(prop),
-		F(OFS_RETURN) = qc::VR_Thrown_Mass(prop);
 		// best.classname, cvar_hget(cvarh_vr_test_throw_up_speed)));
-		t0 = F(OFS_RETURN);
+		t0 = qc::VR_Thrown_Mass(prop);
 		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_test_throw_up_speed);
 		bi::dprint (bi::sprintf (QSTRS(63806, "hit stagger test: %s (%.1f kg) thrown at %s at %.1f m/s\n"), E(prop)->classname.bits (), t0, E(best)->classname.bits (), F(OFS_RETURN)));
 		// return;

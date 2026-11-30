@@ -148,8 +148,7 @@ void ad_ogre_fishing ()
 	if (self->ad_walkframe == 0.0f)
 	{
 		// self.lip = random();
-		F(OFS_RETURN) = qbi::random();
-		self.set (&qfields::lip, F(OFS_RETURN));
+		self.set (&qfields::lip, qbi::random());
 		// if (self.lip < 0.1) {
 		if (self->lip < 0.100000001f)
 		{

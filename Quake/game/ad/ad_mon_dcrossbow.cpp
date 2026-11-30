@@ -2021,8 +2021,7 @@ void ad_dcrossbow_shot ()
 	// sound (self, ad_CHAN_WEAPON, "weapons/crossbow_fire.wav", 1, ad_ATTN_NORM);
 	qc::sound(G->self.ofs (), G->TRUE_, QSTR(68889, "weapons/crossbow_fire.wav"), 1.0f, G->TRUE_);
 	// self.ad_attack_speed = VR_ADKnightBoltSpeed();
-	F(OFS_RETURN) = qc::VR_ADKnightBoltSpeed();
-	self.set (&qfields::ad_attack_speed, F(OFS_RETURN));
+	self.set (&qfields::ad_attack_speed, qc::VR_ADKnightBoltSpeed());
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(self.ad_attack_offset);
@@ -2419,8 +2418,7 @@ void ad_dcrossbow_slideup1 ()
 	// self.ad_weaponstate = ad_CROSS_DOWN;  // Crossbow animation state
 	self.set (&qfields::ad_weaponstate, G->TRUE_);
 	// self.lefty = rint(random());  // Randomize strafe direction
-	F(OFS_RETURN) = qbi::rint(qbi::random());
-	self.set (&qfields::lefty, F(OFS_RETURN));
+	self.set (&qfields::lefty, qbi::rint(qbi::random()));
 	// };
 }
 
@@ -2609,8 +2607,7 @@ void ad_dcrossbow_ready1 ()
 	// self.ad_weaponstate = ad_CROSS_DOWN;  // Crossbow animation state
 	self.set (&qfields::ad_weaponstate, G->TRUE_);
 	// self.lefty = rint(random());  // Randomize strafe direction
-	F(OFS_RETURN) = qbi::rint(qbi::random());
-	self.set (&qfields::lefty, F(OFS_RETURN));
+	self.set (&qfields::lefty, qbi::rint(qbi::random()));
 	// };
 }
 

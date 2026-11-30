@@ -992,8 +992,7 @@ void ad_Fire_NourBomb (glm::vec3 ad_bombofs)
 	// self.ad_attack_speed = ad_SPEED_NOURBOMB;
 	self.set (&qfields::ad_attack_speed, G->VR_TRAILER_CLEAN_RADIUS_);
 	// self.ad_attack_elev = ad_SUB_Elevation(ad_ELEV_DEFAULT, ad_org, ad_torg, self.ad_attack_speed);
-	F(OFS_RETURN) = qc::ad_SUB_Elevation(G->IID_LAVA_NAILGUN_, ad_org, ad_torg, self->ad_attack_speed);
-	self.set (&qfields::ad_attack_elev, F(OFS_RETURN));
+	self.set (&qfields::ad_attack_elev, qc::ad_SUB_Elevation(G->IID_LAVA_NAILGUN_, ad_org, ad_torg, self->ad_attack_speed));
 	// ad_ang = vectoangles(ad_torg - ad_org);
 	ad_ang = bi::vectoangles (ad_torg - ad_org);
 	// ad_ang_x = -self.ad_attack_elev;
@@ -1308,11 +1307,9 @@ void ad_Fire_NourPlasma (glm::vec3 ad_minofs)
 	v0 = self->origin;
 	ad_org = v0 + qc::ad_attack_vector(ad_minofs);
 	// self.pos2 = ad_vecrand(0,50,ad_TRUE);
-	QSETV(OFS_RETURN, qc::ad_vecrand(0.0f, 50.0f, G->TRUE_));
-	self.set (&qfields::pos2, QV(OFS_RETURN));
+	self.set (&qfields::pos2, qc::ad_vecrand(0.0f, 50.0f, G->TRUE_));
 	// self.ad_pos3 = normalize(self.pos2);
-	QSETV(OFS_RETURN, qbi::normalize(self->pos2));
-	self.set (&qfields::ad_pos3, QV(OFS_RETURN));
+	self.set (&qfields::ad_pos3, qbi::normalize(self->pos2));
 	// ad_launch_plasma(ad_org, self.ad_pos3, ad_CT_SUMMONLIGHT, ad_SPEED_REFLECTION);
 	qc::ad_launch_plasma(ad_org, self->ad_pos3, G->ad_CT_SUMMONLIGHT, G->VR_TRAILER_CLEAN_RADIUS_);
 	// };
@@ -1350,8 +1347,7 @@ void ad_Spawn_NourMin (glm::vec3 ad_minofs)
 		v0 = E(self->ad_bossminchain)->origin;
 		self.set (&qfields::pos1, v0);
 		// self.aflag = ad_find_minionspace(self.pos1);
-		F(OFS_RETURN) = qc::ad_find_minionspace(self->pos1);
-		self.set (&qfields::aflag, F(OFS_RETURN));
+		self.set (&qfields::aflag, qc::ad_find_minionspace(self->pos1));
 		// if (self.aflag == ad_TRUE) {
 		if (self->aflag == G->TRUE_)
 		{
@@ -1439,11 +1435,9 @@ void ad_Setup_NourMin (glm::vec3 ad_minofs, float ad_minframe)
 		v0 = E(self->ad_bossminchain)->origin - ad_org;
 		self.set (&qfields::pos1, v0);
 		// self.pos2 = ad_vecrand(0,50,ad_TRUE);
-		QSETV(OFS_RETURN, qc::ad_vecrand(0.0f, 50.0f, G->TRUE_));
-		self.set (&qfields::pos2, QV(OFS_RETURN));
+		self.set (&qfields::pos2, qc::ad_vecrand(0.0f, 50.0f, G->TRUE_));
 		// self.ad_pos3 = normalize(self.pos1 + self.pos2);
-		QSETV(OFS_RETURN, qbi::normalize(self->pos1 + self->pos2));
-		self.set (&qfields::ad_pos3, QV(OFS_RETURN));
+		self.set (&qfields::ad_pos3, qbi::normalize(self->pos1 + self->pos2));
 		// traceline(ad_org, ad_org + self.ad_pos3 * 600, ad_FALSE, self);
 		bi::traceline (ad_org, ad_org + (self->ad_pos3 * 600.0f), G->cVR_OffHand, G->self);
 		// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
@@ -1526,8 +1520,7 @@ void ad_nour_attc1 ()
 			frame.loop ();
 			if (!(self->cnt > 0.0f)) break;
 			// self.pos2 = ad_vecrand(self.ad_bossminbase, self.ad_bossminrnd, ad_TRUE);
-			QSETV(OFS_RETURN, qc::ad_vecrand(self->ad_bossminbase, self->ad_bossminrnd, G->TRUE_));
-			self.set (&qfields::pos2, QV(OFS_RETURN));
+			self.set (&qfields::pos2, qc::ad_vecrand(self->ad_bossminbase, self->ad_bossminrnd, G->TRUE_));
 			// if (self.pos2_z < self.maxs_z) self.pos2_z = self.maxs_z;
 			if (self->pos2.z < self->maxs.z)
 			{
@@ -1536,8 +1529,7 @@ void ad_nour_attc1 ()
 			// self.pos1 = self.origin + self.pos2;
 			self.set (&qfields::pos1, self->origin + self->pos2);
 			// self.aflag = ad_find_minionspace(self.pos1);
-			F(OFS_RETURN) = qc::ad_find_minionspace(self->pos1);
-			self.set (&qfields::aflag, F(OFS_RETURN));
+			self.set (&qfields::aflag, qc::ad_find_minionspace(self->pos1));
 			// self.cnt = self.cnt - 1;
 			self.set (&qfields::cnt, self->cnt - 1.0f);
 			// if (self.aflag == ad_TRUE) self.cnt = -10;
@@ -2378,8 +2370,7 @@ void ad_nour_revealframe ()
 		v0 = E(E(G->self)->ad_movetarget2)->origin - E(G->self)->origin;
 		game::self ().set (&qfields::movedir, v0);
 		// self.t_length = vlen(self.movedir);
-		F(OFS_RETURN) = qbi::vlen(E(G->self)->movedir);
-		game::self ().set (&qfields::t_length, F(OFS_RETURN));
+		game::self ().set (&qfields::t_length, qbi::vlen(E(G->self)->movedir));
 		// self.lip = (self.ad_pausetime - time) / 3.6;
 		game::self ().set (&qfields::lip, (E(G->self)->ad_pausetime - G->time) / 3.5999999f);
 		// self.t_width = 1 + (self.lip/2);

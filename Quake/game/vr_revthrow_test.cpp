@@ -1091,9 +1091,8 @@ void VR_RT_Tune (float xPass)
 	const FnFrame frame (fnum::VR_RT_Tune);
 	float ternary, t1;
 	// localcmd(sprintf("tune vr_throw_point_rev_pole %g\ntune vr_throw_point_rev_blade %g\n", VR_RT_PoleFor(xPass),
-	F(OFS_RETURN) = qc::VR_RT_PoleFor(xPass);
 	// (xPass == 1) ? 0 : vr_rt_keepb));
-	t1 = F(OFS_RETURN);
+	t1 = qc::VR_RT_PoleFor(xPass);
 	if (xPass == 1.0f)
 	{
 		ternary = 0.0f;
@@ -1534,10 +1533,8 @@ void VR_RT_Frame ()
 	if ((!touched) && (t >= G->VR_PARRY_ROCK_))
 	{
 		// float ang = VR_RT_Angle(VR_RT_Line(w), normalize(w.velocity));
-		QSETV(OFS_RETURN, qc::VR_RT_Line(w));
-		v0 = QV(OFS_RETURN);
-		QSETV(OFS_RETURN, qbi::normalize(E(w)->velocity));
-		ang = qc::VR_RT_Angle(v0, QV(OFS_RETURN));
+		v0 = qc::VR_RT_Line(w);
+		ang = qc::VR_RT_Angle(v0, qbi::normalize(E(w)->velocity));
 		// if(vr_rt_soon < 0)
 		if (G->vr_rt_soon < 0.0f)
 		{

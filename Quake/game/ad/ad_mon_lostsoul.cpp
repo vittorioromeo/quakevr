@@ -226,8 +226,7 @@ void ad_lost_update (float ad_fstate)
 			self.set (&qfields::ad_attack_sidestep, 0.0f);
 			// self.ad_attack_sidedeny = rint(4 + random()*4);
 			t0 = qbi::random() * 4.0f;
-			F(OFS_RETURN) = qbi::rint(4.0f + t0);
-			self.set (&qfields::ad_attack_sidedeny, F(OFS_RETURN));
+			self.set (&qfields::ad_attack_sidedeny, qbi::rint(4.0f + t0));
 		}
 		// self.ad_attack_sidestep = self.ad_attack_sidestep + 1;
 		self.set (&qfields::ad_attack_sidestep, self->ad_attack_sidestep + 1.0f);
@@ -357,8 +356,7 @@ void ad_lost_update (float ad_fstate)
 					if (t0 && t1)
 					{
 						// self.lip = random();
-						F(OFS_RETURN) = qbi::random();
-						self.set (&qfields::lip, F(OFS_RETURN));
+						self.set (&qfields::lip, qbi::random());
 						// if (self.lip < 0.4) self.ad_idlebusy = ad_LOST_TURNLEFT;
 						if (self->lip < 0.400000006f)
 						{
@@ -654,8 +652,7 @@ void ad_lost_charge1 ()
 	v0 = qc::ad_SUB_orgEnemyTarget() + glm::vec3(0.0f, 0.0f, 12.0f);
 	self.set (&qfields::pos1, v0);
 	// self.pos2 = normalize(self.pos1 - self.origin); // Vector direction
-	QSETV(OFS_RETURN, qbi::normalize(self->pos1 - self->origin));
-	self.set (&qfields::pos2, QV(OFS_RETURN));
+	self.set (&qfields::pos2, qbi::normalize(self->pos1 - self->origin));
 	// self.touch = ad_lost_charge_touch;     // Damage/end function
 	self.set (&qfields::touch, G->ad_lost_charge_touch);
 	// self.velocity = self.pos2 * self.ad_attack_speed; // Launch body missile!
@@ -1244,8 +1241,7 @@ void ad_setup_lostsoul ()
 		self.set (&qfields::ad_velocityfriction, 0.800000012f + QF(t0));
 	}
 	// self.ad_exactskin = rint(random()*5); // Randomize eye glow
-	F(OFS_RETURN) = qbi::rint(qbi::random() * 5.0f);
-	self.set (&qfields::ad_exactskin, F(OFS_RETURN));
+	self.set (&qfields::ad_exactskin, qbi::rint(qbi::random() * 5.0f));
 	// self.ad_lostenemy = world;    // Setup old enemy
 	self.set (&qfields::ad_lostenemy, G->world);
 	// self.ad_losttimer = ad_LARGE_TIMER;  // Stop lost timer

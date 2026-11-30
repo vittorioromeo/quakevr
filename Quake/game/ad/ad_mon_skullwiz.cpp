@@ -920,8 +920,7 @@ void ad_skullw_waitforlink ()
 	// setorigin(self, self.ad_movelast.origin); // move to new location
 	bi::setorigin (G->self, E(self->ad_movelast)->origin);
 	// self.ad_enemydist = ad_range_distance(self.enemy, ad_FALSE);
-	F(OFS_RETURN) = qc::ad_range_distance(QI(self->enemy.bits ()), G->cVR_OffHand);
-	self.set (&qfields::ad_enemydist, F(OFS_RETURN));
+	self.set (&qfields::ad_enemydist, qc::ad_range_distance(QI(self->enemy.bits ()), G->cVR_OffHand));
 	// if (self.ad_enemydist > self.ad_movelast.distance || self.enemy.health < 1) {
 	t1 = QI(E(self->ad_movelast)->distance);
 	t0 = self->ad_enemydist > QF(t1);
@@ -1605,8 +1604,7 @@ void ad_skullw_summon7 ()
 	v0 = v0 + (G->v_forward * 64.0f);
 	self.set (&qfields::pos1, v0 + (G->v_up * 16.0f));
 	// self.aflag = ad_find_minionspace(self.pos1);
-	F(OFS_RETURN) = qc::ad_find_minionspace(self->pos1);
-	self.set (&qfields::aflag, F(OFS_RETURN));
+	self.set (&qfields::aflag, qc::ad_find_minionspace(self->pos1));
 	// if (self.aflag == ad_TRUE) {
 	if (self->aflag == G->TRUE_)
 	{
@@ -1795,8 +1793,7 @@ void ad_skullw_phased ()
 	{
 		// ad_particle_explode(self.origin, rint(10+random()*10), 1, self.ad_part_style, ad_PARTICLE_BURST_SKULLUP);
 		t0 = qbi::random() * 10.0f;
-		F(OFS_RETURN) = qbi::rint(10.0f + t0);
-		qc::ad_particle_explode(E(G->self)->origin, F(OFS_RETURN), 1.0f, E(G->self)->ad_part_style, G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_);
+		qc::ad_particle_explode(E(G->self)->origin, qbi::rint(10.0f + t0), 1.0f, E(G->self)->ad_part_style, G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_);
 	}
 	// ad_monster_idle_sound();    // High chance of idle sound
 	qc::ad_monster_idle_sound();

@@ -577,8 +577,7 @@ void VR_DCTest_Fire (float i)
 	// VR_WeaponUtil_EntAddWeapon(self, wid);
 	qc::VR_WeaponUtil_EntAddWeapon(G->self.ofs (), wid);
 	// VRGiveEntWeapon(self, h, wid, VR_DCTest_Flags(i), WeaponIdToBaseClipSize(wid));
-	F(OFS_RETURN) = qc::VR_DCTest_Flags(i);
-	t0 = F(OFS_RETURN);
+	t0 = qc::VR_DCTest_Flags(i);
 	F(OFS_RETURN) = qc::WeaponIdToBaseClipSize(wid);
 	qc::VRGiveEntWeapon(G->self.ofs (), h, wid, t0, F(OFS_RETURN));
 	// self.ammo_shells = self.ammo_nails = self.ammo_rockets = self.ammo_cells = 100;
@@ -790,8 +789,7 @@ void VR_DCTest_Think ()
 		}
 		qc::VR_DCTest_Place(dist, ternary);
 		// p.damage_weapon = VR_DCTest_Last(i); // (the last blow another weapon's)
-		F(OFS_RETURN) = qc::VR_DCTest_Last(i);
-		Ent (p).set (&qfields::damage_weapon, F(OFS_RETURN));
+		Ent (p).set (&qfields::damage_weapon, qc::VR_DCTest_Last(i));
 		// vr_dctest_hit = FALSE;
 		G->vr_dctest_hit = G->cVR_OffHand;
 		// if(!vr_dctest_pass) { vr_dctest_by = ""; } // (what struck it in either pass)
@@ -811,9 +809,8 @@ void VR_DCTest_Think ()
 			// vr_dctest_pass, VRGetMuzzlePos(cVR_MainHand), VRGetWeaponFireRotFwd(cVR_MainHand),
 			t0 = QF(qc::VR_DCTest_Name(i));
 			v4 = (E(G->self)->muzzlepos * 1.0f) + (E(G->self)->offmuzzlepos * 0.0f);
-			QSETV(OFS_RETURN, qc::VRGetWeaponFireRotFwd(G->TRUE_));
 			// vr_dctest_target.origin, clip, VRGetEntWeaponClip(p, cVR_MainHand)));
-			v3 = QV(OFS_RETURN);
+			v3 = qc::VRGetWeaponFireRotFwd(G->TRUE_);
 			F(OFS_RETURN) = qc::VRGetEntWeaponClip(p, G->TRUE_);
 			bi::dprint (bi::sprintf (QSTRS(71111, "dmgcredit: %s pass %g: muzzle %v aim %v target %v, clip %g -..."), t0, G->vr_dctest_pass, v4, v3, E(G->vr_dctest_target)->origin, clip, F(OFS_RETURN)));
 		}
@@ -863,13 +860,10 @@ void VR_DCTest_Think ()
 	// float ok = credited == own;
 	ok = credited == own;
 	// bprint(sprintf("dmgcredit: %s: own %g %s, last %g %s", VR_DCTest_Name(i), own, VR_DCTest_Hit(vr_dctest_ownhit), last,
-	I(OFS_RETURN) = qc::VR_DCTest_Name(i);
-	t0 = F(OFS_RETURN);
-	I(OFS_RETURN) = qc::VR_DCTest_Hit(G->vr_dctest_ownhit);
+	t0 = QF (qc::VR_DCTest_Name(i));
 	// VR_DCTest_Hit(vr_dctest_hit)));
-	t1 = QI(F(OFS_RETURN));
-	I(OFS_RETURN) = qc::VR_DCTest_Hit(G->vr_dctest_hit);
-	bi::bprint (bi::sprintf (QSTRS(71112, "dmgcredit: %s: own %g %s, last %g %s"), t0, own, t1, last, F(OFS_RETURN)));
+	t1 = QI(QF (qc::VR_DCTest_Hit(G->vr_dctest_ownhit)));
+	bi::bprint (bi::sprintf (QSTRS(71112, "dmgcredit: %s: own %g %s, last %g %s"), t0, own, t1, last, QF (qc::VR_DCTest_Hit(G->vr_dctest_hit))));
 	// bprint(sprintf(" (by %s): credited %g: %s\n", vr_dctest_by, credited, ok ? "PASS" : "FAIL"));
 	if (ok != 0.0f)
 	{
@@ -897,8 +891,7 @@ void VR_DCTest_Think ()
 		}
 		if (!(t0 && QF(t1))) break;
 		// bprint(sprintf("dmgcredit: %s: not there, skipped\n", VR_DCTest_Name(vr_dctest_index)));
-		I(OFS_RETURN) = qc::VR_DCTest_Name(G->vr_dctest_index);
-		bi::bprint (bi::sprintf (QSTRS(71114, "dmgcredit: %s: not there, skipped\n"), F(OFS_RETURN)));
+		bi::bprint (bi::sprintf (QSTRS(71114, "dmgcredit: %s: not there, skipped\n"), QF (qc::VR_DCTest_Name(G->vr_dctest_index))));
 		// vr_dctest_index = vr_dctest_index + 1;
 		G->vr_dctest_index = G->vr_dctest_index + 1.0f;
 	}
@@ -974,8 +967,7 @@ void VR_DCTest_Frame ()
 	if (!QI(t0))
 	{
 		// bprint(sprintf("dmgcredit: %s: not there, skipped\n", VR_DCTest_Name(vr_dctest_index)));
-		I(OFS_RETURN) = qc::VR_DCTest_Name(G->vr_dctest_index);
-		bi::bprint (bi::sprintf (QSTRS(71114, "dmgcredit: %s: not there, skipped\n"), F(OFS_RETURN)));
+		bi::bprint (bi::sprintf (QSTRS(71114, "dmgcredit: %s: not there, skipped\n"), QF (qc::VR_DCTest_Name(G->vr_dctest_index))));
 		// return;
 		return;
 	}

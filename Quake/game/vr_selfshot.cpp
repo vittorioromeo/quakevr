@@ -163,8 +163,7 @@ float VR_SelfShot_Segment (int pl, float xHand, glm::vec3 xFrom, glm::vec3 xTo)
 		return 0.0f;
 	}
 	// float f = selfhit_segment(pl, xFrom, xTo, 0, VR_SelfShot_Skip(pl, xHand));
-	F(OFS_RETURN) = qc::VR_SelfShot_Skip(pl, xHand);
-	f = bi::selfhit_segment (Ent (pl), xFrom, xTo, 0.0f, F(OFS_RETURN));
+	f = bi::selfhit_segment (Ent (pl), xFrom, xTo, 0.0f, qc::VR_SelfShot_Skip(pl, xHand));
 	// if(cvar_hget(cvarh_vr_selfshot_debug) >= 2)
 	t0 = qbi::cvar_hget(G->cvarh_vr_selfshot_debug) >= 2.0f;
 	if (QI(t0))
@@ -180,8 +179,7 @@ float VR_SelfShot_Segment (int pl, float xHand, glm::vec3 xFrom, glm::vec3 xTo)
 	}
 	// VR_SelfShot_Note(pl, xFrom + (xTo - xFrom) * f, normalize(xTo - xFrom), selfhit_info(0), xHand);
 	v0 = xFrom + ((xTo - xFrom) * f);
-	QSETV(OFS_RETURN, qbi::normalize(xTo - xFrom));
-	v1 = QV(OFS_RETURN);
+	v1 = qbi::normalize(xTo - xFrom);
 	qc::VR_SelfShot_Note(pl, v0, v1, bi::selfhit_info (0.0f), xHand);
 	// return TRUE;
 	return G->TRUE_;
@@ -273,8 +271,7 @@ void VR_SelfShot_MissileStruck (int xMissile)
 	const FnFrame frame (fnum::VR_SelfShot_MissileStruck);
 	glm::vec3 v0;
 	// VR_SelfShot_Note(xMissile.owner, xMissile.origin, normalize(xMissile.velocity), selfhit_info(0), -1);
-	QSETV(OFS_RETURN, qbi::normalize(E(xMissile)->velocity));
-	v0 = QV(OFS_RETURN);
+	v0 = qbi::normalize(E(xMissile)->velocity);
 	bi::selfhit_info (0.0f);
 	qc::VR_SelfShot_Note(QI(E(xMissile)->owner.bits ()), E(xMissile)->origin, v0, F(OFS_RETURN), -1.0f);
 	// };

@@ -871,20 +871,16 @@ void FixThisWaypoint ()
 	int t0;
 	// self.enemy.target1 = WaypointForNum(self.enemy.b_pants);
 	t0 = self->enemy.ofs ();
-	I(OFS_RETURN) = qc::WaypointForNum(E(self->enemy)->b_pants);
-	Ent (t0).set (&qfields::target1, Ent (I(OFS_RETURN)));
+	Ent (t0).set (&qfields::target1, game::Ent (qc::WaypointForNum(E(self->enemy)->b_pants)));
 	// self.enemy.target2 = WaypointForNum(self.enemy.b_skill);
 	t0 = self->enemy.ofs ();
-	I(OFS_RETURN) = qc::WaypointForNum(E(self->enemy)->b_skill);
-	Ent (t0).set (&qfields::target2, Ent (I(OFS_RETURN)));
+	Ent (t0).set (&qfields::target2, game::Ent (qc::WaypointForNum(E(self->enemy)->b_skill)));
 	// self.enemy.target3 = WaypointForNum(self.enemy.b_shirt);
 	t0 = self->enemy.ofs ();
-	I(OFS_RETURN) = qc::WaypointForNum(E(self->enemy)->b_shirt);
-	Ent (t0).set (&qfields::target3, Ent (I(OFS_RETURN)));
+	Ent (t0).set (&qfields::target3, game::Ent (qc::WaypointForNum(E(self->enemy)->b_shirt)));
 	// self.enemy.target4 = WaypointForNum(self.enemy.b_frags);
 	t0 = self->enemy.ofs ();
-	I(OFS_RETURN) = qc::WaypointForNum(E(self->enemy)->b_frags);
-	Ent (t0).set (&qfields::target4, Ent (I(OFS_RETURN)));
+	Ent (t0).set (&qfields::target4, game::Ent (qc::WaypointForNum(E(self->enemy)->b_frags)));
 	// self.enemy = self.enemy._next;
 	self.set (&qfields::enemy, E(self->enemy)->_next);
 	// self.nextthink = time;
@@ -1437,8 +1433,7 @@ float begin_route ()
 	// ClearRouteTable();
 	qc::ClearRouteTable();
 	// self.last_way = FindWayPoint(self.current_way);
-	I(OFS_RETURN) = qc::FindWayPoint(QI(self->current_way.bits ()));
-	self.set (&qfields::last_way, Ent (I(OFS_RETURN)));
+	self.set (&qfields::last_way, game::Ent (qc::FindWayPoint(QI(self->current_way.bits ()))));
 	// if(self.last_way != world)
 	if (self->last_way != G->world)
 	{

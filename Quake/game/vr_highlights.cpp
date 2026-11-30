@@ -278,8 +278,7 @@ void VR_Highlight_CorpseGib (int c, int inflictor, int attacker)
 	if (t0 && t1)
 	{
 		// highlight("corpsegib", 0, c, VR_Highlight_Weapon(inflictor, attacker), 0);
-		I(OFS_RETURN) = qc::VR_Highlight_Weapon(inflictor, attacker);
-		bi::highlight (QSTRS(61319, "corpsegib"), 0.0f, Ent (c), Str (QI (F(OFS_RETURN))), 0.0f);
+		bi::highlight (QSTRS(61319, "corpsegib"), 0.0f, Ent (c), Str (QI (QF (qc::VR_Highlight_Weapon(inflictor, attacker)))), 0.0f);
 	}
 	// };
 }
@@ -304,8 +303,7 @@ void VR_Highlight_Parry (int p, int attacker, float hand)
 	{
 		// how = sprintf("%s, %s", WeaponNameOf(VRGetEntWeapon(p, hand), VRGetEntWeaponFlags(p, hand)), VR_Dummy_HandName(hand));
 		t6 = (E(p)->weapon * (hand != G->cVR_OffHand)) + (E(p)->weapon2 * (hand == G->cVR_OffHand));
-		I(OFS_RETURN) = qc::WeaponNameOf(t6, (E(p)->weaponflags * (hand != G->cVR_OffHand)) + (E(p)->weaponflags2 * (hand == G->cVR_OffHand)));
-		t6 = F(OFS_RETURN);
+		t6 = QF (qc::WeaponNameOf(t6, (E(p)->weaponflags * (hand != G->cVR_OffHand)) + (E(p)->weaponflags2 * (hand == G->cVR_OffHand))));
 		I(OFS_RETURN) = qc::VR_Dummy_HandName(hand);
 		how = bi::sprintf (QSTRS(60272, "%s, %s"), t6, F(OFS_RETURN)).id ();
 	}

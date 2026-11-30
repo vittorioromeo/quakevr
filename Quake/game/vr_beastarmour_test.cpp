@@ -2771,8 +2771,7 @@ s279315:
 			// float made = vr_ar_debris_made;
 			made = G->vr_ar_debris_made;
 			// d = VR_BAT_Hit(e, limbpiece(e, 1, 10), 400);
-			bi::limbpiece (Ent (e), 1.0f, 10.0f);
-			d = qc::VR_BAT_Hit(e, QV(OFS_RETURN), 400.0f);
+			d = qc::VR_BAT_Hit(e, bi::limbpiece (Ent (e), 1.0f, 10.0f), 400.0f);
 			// VR_Test_Check(!VR_AgArmor_On(e, 1) && vr_ar_debris_made > made && d == 0,
 			t0 = !qc::VR_AgArmor_On(e, 1.0f);
 			t0 = t0 && (G->vr_ar_debris_made > made);
@@ -3298,8 +3297,7 @@ void VR_DLT_Frame (float req)
 			qc::VR_Test_Check(G->vr_dlt_flew, QI(F(OFS_RETURN)));
 		}
 		// localcmd(sprintf("vr_drawnlerp_watch 0 \"%s at %s\"\n", VR_DLT_Name(vr_dlt_case), vr_dlt_case < VR_DLT_CASES ? "0.25x" : "1x"));
-		I(OFS_RETURN) = qc::VR_DLT_Name(G->vr_dlt_case);
-		t1 = QI(F(OFS_RETURN));
+		t1 = QI(QF (qc::VR_DLT_Name(G->vr_dlt_case)));
 		if (G->vr_dlt_case < G->AID_PLASMA_)
 		{
 			ternary_77504 = QSTR(58981, "0.25x");
@@ -3310,8 +3308,7 @@ void VR_DLT_Frame (float req)
 		}
 		bi::localcmd (bi::sprintf (QSTRS(58980, "vr_drawnlerp_watch 0 \"%s at %s\"\n"), t1, ternary_77504));
 		// localcmd(sprintf("vr_drawnhits_check 0 \"%s at %s\"\n", VR_DLT_Name(vr_dlt_case), vr_dlt_case < VR_DLT_CASES ? "0.25x" : "1x"));
-		I(OFS_RETURN) = qc::VR_DLT_Name(G->vr_dlt_case);
-		t1 = QI(F(OFS_RETURN));
+		t1 = QI(QF (qc::VR_DLT_Name(G->vr_dlt_case)));
 		if (G->vr_dlt_case < G->AID_PLASMA_)
 		{
 			ternary_77505 = QSTR(58981, "0.25x");
@@ -3529,8 +3526,7 @@ void VR_ARC_Frame (float req)
 			// entity g = VR_BAT_Spawn(p, 1, (i - row * 5 - 2) * 72, 320 + row * 110, 0);
 			g_ = qc::VR_BAT_Spawn(p, 1.0f, ((i - (row * 5.0f)) - 2.0f) * 72.0f, 320.0f + (row * 110.0f), 0.0f);
 			// VR_AgArmor_Give(g, 2, VR_BAT_Slots(1));
-			F(OFS_RETURN) = qc::VR_BAT_Slots(1.0f);
-			qc::VR_AgArmor_Give(g_, 2.0f, F(OFS_RETURN));
+			qc::VR_AgArmor_Give(g_, 2.0f, qc::VR_BAT_Slots(1.0f));
 			// entity oself = self;
 			oself = G->self.ofs ();
 			// self = g;
@@ -3766,8 +3762,7 @@ float VR_TTK_Type (float s)
 		ternary = 0.0f;
 		return ternary;
 	}
-	F(OFS_RETURN) = qbi::floor(qc::VR_AgArmor_SkillValue(s, 1.0f));
-	ternary = qbi::max_(1.0f, qbi::min_(3.0f, F(OFS_RETURN)));
+	ternary = qbi::max_(1.0f, qbi::min_(3.0f, qbi::floor(qc::VR_AgArmor_SkillValue(s, 1.0f))));
 	return ternary;
 }
 

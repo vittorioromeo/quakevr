@@ -634,8 +634,7 @@ void VRSetTeleporting (int ent, float value)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VRSetTeleporting);
 	// ent.vrbits0 = VRSetBit(ent.vrbits0, QVR_VRBITS0_TELEPORTING, value);
-	F(OFS_RETURN) = qc::VRSetBit(E(ent)->vrbits0, G->TRUE_, value);
-	Ent (ent).set (&qfields::vrbits0, F(OFS_RETURN));
+	Ent (ent).set (&qfields::vrbits0, qc::VRSetBit(E(ent)->vrbits0, G->TRUE_, value));
 	// }
 }
 
@@ -645,8 +644,7 @@ void VRSetOffHandGrabbingBit (int ent, float value)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VRSetOffHandGrabbingBit);
 	// ent.vrbits0 = VRSetBit(ent.vrbits0, QVR_VRBITS0_OFFHAND_GRABBING, value);
-	F(OFS_RETURN) = qc::VRSetBit(E(ent)->vrbits0, G->VR_ATT_DAGGER_, value);
-	Ent (ent).set (&qfields::vrbits0, F(OFS_RETURN));
+	Ent (ent).set (&qfields::vrbits0, qc::VRSetBit(E(ent)->vrbits0, G->VR_ATT_DAGGER_, value));
 	// }
 }
 
@@ -656,8 +654,7 @@ void VRSetOffHandPrevGrabbingBit (int ent, float value)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VRSetOffHandPrevGrabbingBit);
 	// ent.vrbits0 = VRSetBit(ent.vrbits0, QVR_VRBITS0_OFFHAND_PREVGRABBING, value);
-	F(OFS_RETURN) = qc::VRSetBit(E(ent)->vrbits0, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, value);
-	Ent (ent).set (&qfields::vrbits0, F(OFS_RETURN));
+	Ent (ent).set (&qfields::vrbits0, qc::VRSetBit(E(ent)->vrbits0, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, value));
 	// }
 }
 
@@ -667,8 +664,7 @@ void VRSetMainHandGrabbingBit (int ent, float value)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VRSetMainHandGrabbingBit);
 	// ent.vrbits0 = VRSetBit(ent.vrbits0, QVR_VRBITS0_MAINHAND_GRABBING, value);
-	F(OFS_RETURN) = qc::VRSetBit(E(ent)->vrbits0, G->FL_CLIENT_, value);
-	Ent (ent).set (&qfields::vrbits0, F(OFS_RETURN));
+	Ent (ent).set (&qfields::vrbits0, qc::VRSetBit(E(ent)->vrbits0, G->FL_CLIENT_, value));
 	// }
 }
 
@@ -678,8 +674,7 @@ void VRSetMainHandPrevGrabbingBit (int ent, float value)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VRSetMainHandPrevGrabbingBit);
 	// ent.vrbits0 = VRSetBit(ent.vrbits0, QVR_VRBITS0_MAINHAND_PREVGRABBING, value);
-	F(OFS_RETURN) = qc::VRSetBit(E(ent)->vrbits0, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_, value);
-	Ent (ent).set (&qfields::vrbits0, F(OFS_RETURN));
+	Ent (ent).set (&qfields::vrbits0, qc::VRSetBit(E(ent)->vrbits0, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_, value));
 	// }
 }
 
@@ -689,8 +684,7 @@ void VRSet2HAiming (int ent, float value)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VRSet2HAiming);
 	// ent.vrbits0 = VRSetBit(ent.vrbits0, QVR_VRBITS0_2H_AIMING, value);
-	F(OFS_RETURN) = qc::VRSetBit(E(ent)->vrbits0, G->FL_MONSTER_, value);
-	Ent (ent).set (&qfields::vrbits0, F(OFS_RETURN));
+	Ent (ent).set (&qfields::vrbits0, qc::VRSetBit(E(ent)->vrbits0, G->FL_MONSTER_, value));
 	// }
 }
 
@@ -700,8 +694,7 @@ void VRSetOffHandReloadFlickingBit (int ent, float value)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VRSetOffHandReloadFlickingBit);
 	// ent.vrbits0 = VRSetBit(ent.vrbits0, QVR_VRBITS0_OFFHAND_RELOADFLICKING, value);
-	F(OFS_RETURN) = qc::VRSetBit(E(ent)->vrbits0, G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_, value);
-	Ent (ent).set (&qfields::vrbits0, F(OFS_RETURN));
+	Ent (ent).set (&qfields::vrbits0, qc::VRSetBit(E(ent)->vrbits0, G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_, value));
 	// }
 }
 
@@ -711,8 +704,7 @@ void VRSetOffHandPrevReloadFlickingBit (int ent, float value)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VRSetOffHandPrevReloadFlickingBit);
 	// ent.vrbits0 = VRSetBit(ent.vrbits0, QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING, value);
-	F(OFS_RETURN) = qc::VRSetBit(E(ent)->vrbits0, G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_, value);
-	Ent (ent).set (&qfields::vrbits0, F(OFS_RETURN));
+	Ent (ent).set (&qfields::vrbits0, qc::VRSetBit(E(ent)->vrbits0, G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_, value));
 	// }
 }
 
@@ -722,8 +714,7 @@ void VRSetMainHandReloadFlickingBit (int ent, float value)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VRSetMainHandReloadFlickingBit);
 	// ent.vrbits0 = VRSetBit(ent.vrbits0, QVR_VRBITS0_MAINHAND_RELOADFLICKING, value);
-	F(OFS_RETURN) = qc::VRSetBit(E(ent)->vrbits0, G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_, value);
-	Ent (ent).set (&qfields::vrbits0, F(OFS_RETURN));
+	Ent (ent).set (&qfields::vrbits0, qc::VRSetBit(E(ent)->vrbits0, G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_, value));
 	// }
 }
 
@@ -733,8 +724,7 @@ void VRSetMainHandPrevReloadFlickingBit (int ent, float value)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VRSetMainHandPrevReloadFlickingBit);
 	// ent.vrbits0 = VRSetBit(ent.vrbits0, QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING, value);
-	F(OFS_RETURN) = qc::VRSetBit(E(ent)->vrbits0, G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_, value);
-	Ent (ent).set (&qfields::vrbits0, F(OFS_RETURN));
+	Ent (ent).set (&qfields::vrbits0, qc::VRSetBit(E(ent)->vrbits0, G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_, value));
 	// }
 }
 

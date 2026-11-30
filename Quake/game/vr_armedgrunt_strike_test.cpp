@@ -568,8 +568,7 @@ void VR_AGST_Strike (int g_, float c)
 		// self = t2;
 		G->self = Ent (t2);
 		// PositionalDamage(g, t2.origin, normalize(toBody));
-		QSETV(OFS_RETURN, qbi::normalize(toBody));
-		qc::PositionalDamage(g_, E(t2)->origin, QV(OFS_RETURN));
+		qc::PositionalDamage(g_, E(t2)->origin, qbi::normalize(toBody));
 		// T_Damage(g, t2, p, 5);
 		qc::T_Damage(g_, t2, p, 5.0f);
 		// self = was;
@@ -577,10 +576,8 @@ void VR_AGST_Strike (int g_, float c)
 		// extra = sprintf(", %g damage, %.1f kg, aimed %.2f off its hand, struck %.2f off (hand hull %g)", h0 - g.health,
 		t0 = h0 - E(g_)->health;
 		// VR_Thrown_Mass(t2), VR_AG_BlowGap(g, w, c11), VR_AG_BlowGap(g, w, vr_hr_at), hq_z);
-		F(OFS_RETURN) = qc::VR_Thrown_Mass(t2);
-		t1 = F(OFS_RETURN);
-		F(OFS_RETURN) = qc::VR_AG_BlowGap(g_, w, c11);
-		t2_77585 = F(OFS_RETURN);
+		t1 = qc::VR_Thrown_Mass(t2);
+		t2_77585 = qc::VR_AG_BlowGap(g_, w, c11);
 		F(OFS_RETURN) = qc::VR_AG_BlowGap(g_, w, G->vr_hr_at);
 		extra = bi::sprintf (QSTRS(73054, ", %g damage, %.1f kg, aimed %.2f off its hand, struck %.2f o..."), t0, t1, t2_77585, F(OFS_RETURN), hq.z).id ();
 		// else
@@ -607,8 +604,7 @@ void VR_AGST_Strike (int g_, float c)
 			// b = bar - side * step * 0.5;
 			b = bar - ((side * step) * 0.5f);
 			// bodyAt = VR_AGPT2_At(g, VR_AGPar_Chest(g));
-			QSETV(OFS_RETURN, qc::VR_AGPar_Chest(g_));
-			bodyAt = qc::VR_AGPT2_At(g_, QV(OFS_RETURN));
+			bodyAt = qc::VR_AGPT2_At(g_, qc::VR_AGPar_Chest(g_));
 			// expectDis = c == 12;
 			expectDis = c == 12.0f;
 			// expectParry = c == 13;
@@ -619,8 +615,7 @@ void VR_AGST_Strike (int g_, float c)
 		F(54559) = G->cVR_OffHand;
 		QCALL(qc::VR_AGST_Blow, a, glm::vec3(0.0f, 0.0f, 0.0f), b, glm::vec3(0.0f, 0.0f, 0.0f), 1.0f, QV(OFS_RETURN), sp, G->TRUE_);
 		// dmg = VR_AGST_Melee(g, bodyAt, normalize(b - a));
-		QSETV(OFS_RETURN, qbi::normalize(b - a));
-		dmg = qc::VR_AGST_Melee(g_, bodyAt, QV(OFS_RETURN));
+		dmg = qc::VR_AGST_Melee(g_, bodyAt, qbi::normalize(b - a));
 		// float kept = 20 * cvar_hget(cvarh_vr_agrunt_parry_damage);
 		kept = 20.0f * qbi::cvar_hget(G->cvarh_vr_agrunt_parry_damage);
 		// extra = sprintf(", %g damage (unparried %g, parried %g)", dmg, vr_agpt2_expect, kept);

@@ -1090,11 +1090,9 @@ void OnLoadGame ()
 		F(OFS_RETURN) = qbi::max_(0.0f, F(OFS_RETURN));
 		Ent (p).set (&qfields::vr_weapon_load_until, G->time + F(OFS_RETURN));
 		// p.vr_weapon_load_main = VRGetEntWeaponInst(p, cVR_MainHand);
-		I(OFS_RETURN) = qc::VRGetEntWeaponInst(p, G->TRUE_);
-		Ent (p).set (&qfields::vr_weapon_load_main, Ent (I(OFS_RETURN)));
+		Ent (p).set (&qfields::vr_weapon_load_main, game::Ent (qc::VRGetEntWeaponInst(p, G->TRUE_)));
 		// p.vr_weapon_load_off = VRGetEntWeaponInst(p, cVR_OffHand);
-		I(OFS_RETURN) = qc::VRGetEntWeaponInst(p, G->cVR_OffHand);
-		Ent (p).set (&qfields::vr_weapon_load_off, Ent (I(OFS_RETURN)));
+		Ent (p).set (&qfields::vr_weapon_load_off, game::Ent (qc::VRGetEntWeaponInst(p, G->cVR_OffHand)));
 		// VR_ADGun_EnsureCarried(p);
 		qc::VR_ADGun_EnsureCarried(p);
 		// VR_ADMelee_EnsureCarried(p);
@@ -2894,8 +2892,7 @@ int VR_CoopSpawnPoint ()
 		if (QI(t0))
 		{
 			// dprint(sprintf("coop spawn: every start taken; beside one at %s\n", vtos(vr_dm_beside_at)));
-			bi::vtos (G->vr_dm_beside_at);
-			bi::dprint (bi::sprintf (QSTRS(56546, "coop spawn: every start taken; beside one at %s\n"), F(OFS_RETURN)));
+			bi::dprint (bi::sprintf (QSTRS(56546, "coop spawn: every start taken; beside one at %s\n"), bi::vtos (G->vr_dm_beside_at).bits ()));
 			// return VR_BesideSpotTake(s);
 			return qc::VR_BesideSpotTake(s);
 		}
@@ -3962,8 +3959,7 @@ void VR_PlayerWaterSplash ()
 		hard = 50.0f;
 	}
 	// watersplash(at, normalize(self.velocity), hard, QVR_SPLASH_SILENT);
-	QSETV(OFS_RETURN, qbi::normalize(self->velocity));
-	bi::watersplash (at, QV(OFS_RETURN), hard, G->cVR_OffHand);
+	bi::watersplash (at, qbi::normalize(self->velocity), hard, G->cVR_OffHand);
 	// };
 }
 
@@ -4993,8 +4989,7 @@ void PlayerPostThink ()
 	crushCushion = 0.0f;
 	// float crushGate = max(100, min(cvar_hget(cvarh_vr_ragimpact_crush_speed), cvar_hget(cvarh_vr_ragimpact_stomp_speed)));
 	t0 = qbi::cvar_hget(G->cvarh_vr_ragimpact_crush_speed);
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_ragimpact_stomp_speed);
-	crushGate = qbi::max_(100.0f, qbi::min_(t0, F(OFS_RETURN)));
+	crushGate = qbi::max_(100.0f, qbi::min_(t0, qbi::cvar_hget(G->cvarh_vr_ragimpact_stomp_speed)));
 	// if((self.jump_flag <= -crushGate) && (self.health > 0) &&
 	t1 = 0.0f - crushGate;
 	t0 = E(G->self)->jump_flag <= t1;
@@ -5100,8 +5095,7 @@ void PlayerPostThink ()
 			if (E(G->self)->watertype != G->CONTENT_WATER_ && (G->time - E(G->self)->stl_climb_time) > 0.5f)
 			{
 				// VR_Stealth_Noise(self.origin, min(500, -self.jump_flag * 0.6), self, STL_N_STEP);
-				F(OFS_RETURN) = qbi::min_(500.0f, (0.0f - E(G->self)->jump_flag) * 0.600000024f);
-				qc::VR_Stealth_Noise(E(G->self)->origin, F(OFS_RETURN), G->self.ofs (), G->TRUE_);
+				qc::VR_Stealth_Noise(E(G->self)->origin, qbi::min_(500.0f, (0.0f - E(G->self)->jump_flag) * 0.600000024f), G->self.ofs (), G->TRUE_);
 			}
 			// self.jump_flag = 0;
 			game::self ().set (&qfields::jump_flag, 0.0f);
@@ -6260,11 +6254,9 @@ void PlayerVRMeleeImpl (float xHand, float xInMelee, int xOutMeleeAttackFinished
 	// VR_Embed_WaitFrame(xHand);
 	qc::VR_Embed_WaitFrame(xHand);
 	// VR_Grenade_CatchCheck(xHand, VR_Blow(xHand)); // an empty hand not striking catches a grenade in flight (vr_grenade.qc)
-	I(OFS_RETURN) = qc::VR_Blow(xHand);
-	qc::VR_Grenade_CatchCheck(xHand, QI(F(OFS_RETURN)));
+	qc::VR_Grenade_CatchCheck(xHand, QI(QF (qc::VR_Blow(xHand))));
 	// VR_Deflect(xHand, VR_Blow(xHand)); // batting swings (less than a blow) bat enemy projectiles back
-	I(OFS_RETURN) = qc::VR_Blow(xHand);
-	qc::VR_Deflect(xHand, QI(F(OFS_RETURN)));
+	qc::VR_Deflect(xHand, QI(QF (qc::VR_Blow(xHand))));
 	// }
 }
 
@@ -6538,8 +6530,7 @@ void PlayerVRMeleeHeadbutt ()
 		}
 		head = qc::VRGetHeadPos(G->self.ofs ());
 		// entity close = VR_Headbutt_Target(head, normalize(self.headvel));
-		QSETV(OFS_RETURN, qbi::normalize(E(G->self)->headvel));
-		close = qc::VR_Headbutt_Target(head, QV(OFS_RETURN));
+		close = qc::VR_Headbutt_Target(head, qbi::normalize(E(G->self)->headvel));
 		// if(close != world && vlen(close.origin + (close.mins + close.maxs) * 0.5 - head) < 20)
 		if (close != G->world.ofs () && qbi::vlen((E(close)->origin + ((E(close)->mins + E(close)->maxs) * 0.5f)) - head) < 20.0f)
 		{

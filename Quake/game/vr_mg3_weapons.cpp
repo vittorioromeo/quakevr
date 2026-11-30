@@ -273,8 +273,7 @@ void W_SuperAxeMelee (float xHand)
 	int victim;
 	glm::vec3 org;
 	// float xdmg = VRMeleeDmg(xHand, cvar_hget(cvarh_vr_dmg_superaxe));
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_dmg_superaxe);
-	xdmg = qc::VRMeleeDmg(xHand, F(OFS_RETURN));
+	xdmg = qc::VRMeleeDmg(xHand, qbi::cvar_hget(G->cvarh_vr_dmg_superaxe));
 	// if(!VRDoMeleeAttackTracelineFor(xHand, 22, 12))
 	t0 = qc::VRDoMeleeAttackTracelineFor(xHand, 22.0f, 12.0f);
 	if (!QI(t0))

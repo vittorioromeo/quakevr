@@ -260,8 +260,7 @@ void ad_misc_camera_bezier_debug ()
 		frame.loop ();
 		if (!(self->cnt < 1.0f)) break;
 		// self.finalangle = ad_bezier_curve(self.origin, self.ad_attachment2.origin, self.ad_attachment3.origin, 1, self.cnt);
-		QSETV(OFS_RETURN, qc::ad_bezier_curve(self->origin, E(self->ad_attachment2)->origin, E(self->ad_attachment3)->origin, 1.0f, self->cnt));
-		self.set (&qfields::finalangle, QV(OFS_RETURN));
+		self.set (&qfields::finalangle, qc::ad_bezier_curve(self->origin, E(self->ad_attachment2)->origin, E(self->ad_attachment3)->origin, 1.0f, self->cnt));
 		// ad_spawn_marker(self.finalangle, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->finalangle, G->cVR_OffHand);
 		// self.cnt = self.cnt + 0.1;

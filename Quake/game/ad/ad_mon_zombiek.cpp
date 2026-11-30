@@ -3420,8 +3420,7 @@ void ad_zombiek_pain (int, int ad_attacker, float ad_take)
 	t1 = QCPP_ADDRESS(G->self, fld::health, 590739);
 	QCPP_STOREP(t1, QI(self->max_health));
 	// self.ad_attack_elev = ad_targzone(self, ad_attacker);
-	F(OFS_RETURN) = qc::ad_targzone(G->self.ofs (), ad_attacker);
-	self.set (&qfields::ad_attack_elev, F(OFS_RETURN));
+	self.set (&qfields::ad_attack_elev, qc::ad_targzone(G->self.ofs (), ad_attacker));
 	// if (self.ad_inpain > 0 && self.ad_axhitme == 2) {
 	t0 = self->ad_inpain > 0.0f;
 	if (QI(t0))
@@ -3483,8 +3482,7 @@ void ad_zombiek_pain (int, int ad_attacker, float ad_take)
 	t1 = QCPP_ADDRESS(G->self, fld::lefty, 590791);
 	QCPP_STOREP(t1, QI(G->time + 0.5f));
 	// self.lip = random();
-	F(OFS_RETURN) = qbi::random();
-	self.set (&qfields::lip, F(OFS_RETURN));
+	self.set (&qfields::lip, qbi::random());
 	// if (self.lip < 0.25) ad_zombiek_paina1 ();   // 12 frames (drag foot)
 	if (self->lip < 0.25f)
 	{
@@ -3688,8 +3686,7 @@ void ad_zombiek_knockdown ()
 	if (ad_comp_ang > 315.0f)
 	{
 		// self.ideal_yaw = ad_anglemod(ad_enemy_ang + 180);
-		F(OFS_RETURN) = qc::ad_anglemod(ad_enemy_ang + 180.0f);
-		self.set (&qfields::ideal_yaw, F(OFS_RETURN));
+		self.set (&qfields::ideal_yaw, qc::ad_anglemod(ad_enemy_ang + 180.0f));
 		// ChangeYaw ();
 		bi::ChangeYaw ();
 		// ad_zombiek_paine1();
@@ -3725,8 +3722,7 @@ void ad_zombiek_knockdown ()
 	if (ad_comp_ang > 135.0f)
 	{
 		// self.ideal_yaw = ad_anglemod(ad_enemy_ang+315);
-		F(OFS_RETURN) = qc::ad_anglemod(ad_enemy_ang + 315.0f);
-		self.set (&qfields::ideal_yaw, F(OFS_RETURN));
+		self.set (&qfields::ideal_yaw, qc::ad_anglemod(ad_enemy_ang + 315.0f));
 		// ChangeYaw ();
 		bi::ChangeYaw ();
 		// ad_zombiek_paind1();
@@ -3738,8 +3734,7 @@ void ad_zombiek_knockdown ()
 	if (ad_comp_ang > 90.0f)
 	{
 		// self.ideal_yaw = ad_anglemod(ad_enemy_ang + 180);
-		F(OFS_RETURN) = qc::ad_anglemod(ad_enemy_ang + 180.0f);
-		self.set (&qfields::ideal_yaw, F(OFS_RETURN));
+		self.set (&qfields::ideal_yaw, qc::ad_anglemod(ad_enemy_ang + 180.0f));
 		// ChangeYaw ();
 		bi::ChangeYaw ();
 		// ad_zombiek_paine1();
@@ -3772,8 +3767,7 @@ void ad_zombiek_sound (float ad_type)
 		return;
 	}
 	// self.lip = random();
-	F(OFS_RETURN) = qbi::random();
-	self.set (&qfields::lip, F(OFS_RETURN));
+	self.set (&qfields::lip, qbi::random());
 	// if (ad_type == 2 && self.ad_idletimer < time) {
 	t0 = ad_type == 2.0f;
 	if (QI(t0))

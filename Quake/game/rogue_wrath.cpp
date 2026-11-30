@@ -1348,8 +1348,7 @@ void WrathHome ()
 	if (self->vr_ai_gate > 0.0f)
 	{
 		// self.velocity = normalize(aim - self.origin) * (skill == 3 ? 550 : 400);
-		QSETV(OFS_RETURN, qbi::normalize(aim - self->origin));
-		v0 = QV(OFS_RETURN);
+		v0 = qbi::normalize(aim - self->origin);
 		if (G->skill == 3.0f)
 		{
 			ternary = 550.0f;

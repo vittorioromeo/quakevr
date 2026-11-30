@@ -160,15 +160,13 @@ void VR_FuelTank_WornPlace (int t, int m)
 	// vector fw = v_forward;
 	fw = G->v_forward;
 	// vector lo = (modelvertex(m, t.vr_tw_lo_x) + modelvertex(m, t.vr_tw_lo_y)) * 0.5;
-	QSETV(OFS_RETURN, qc::modelvertex(m, E(t)->vr_tw_lo.x));
-	v0 = QV(OFS_RETURN);
+	v0 = qc::modelvertex(m, E(t)->vr_tw_lo.x);
 	v0 = v0 + qc::modelvertex(m, E(t)->vr_tw_lo.y);
 	lo = v0 * 0.5f;
 	// float ok = (trace_fraction > 0);
 	ok = G->trace_fraction > 0.0f;
 	// vector hi = (modelvertex(m, t.vr_tw_hi_x) + modelvertex(m, t.vr_tw_hi_y)) * 0.5;
-	QSETV(OFS_RETURN, qc::modelvertex(m, E(t)->vr_tw_hi.x));
-	v0 = QV(OFS_RETURN);
+	v0 = qc::modelvertex(m, E(t)->vr_tw_hi.x);
 	v0 = v0 + qc::modelvertex(m, E(t)->vr_tw_hi.y);
 	hi = v0 * 0.5f;
 	// ok = (ok && trace_fraction > 0);

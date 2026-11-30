@@ -634,8 +634,7 @@ void VR_AGPT_TugSway ()
 		// vr_agpt_sw_chest = vr_agpt_sw_free >= 0 ? ragdolllimbs(g, 5, ragdolllimbs(g, 5, vr_agpt_sw_free)) : -1;
 		if (G->vr_agpt_sw_free >= 0.0f)
 		{
-			bi::ragdolllimbs (Ent (g_), 5.0f, G->vr_agpt_sw_free);
-			t0 = bi::ragdolllimbs (Ent (g_), 5.0f, F(OFS_RETURN));
+			t0 = bi::ragdolllimbs (Ent (g_), 5.0f, bi::ragdolllimbs (Ent (g_), 5.0f, G->vr_agpt_sw_free));
 			ternary_77503 = t0;
 		}
 		else
@@ -1242,8 +1241,7 @@ void VR_AGPT_RagTug ()
 				{
 					// setorigin(p, p.origin + normalize(back) * (cvar_hget(cvarh_scratch4) - 1) * frametime / 0.0381);
 					v0 = E(p)->origin;
-					QSETV(OFS_RETURN, qbi::normalize(back));
-					v1 = QV(OFS_RETURN);
+					v1 = qbi::normalize(back);
 					t0 = qbi::cvar_hget(G->cvarh_scratch4) - 1.0f;
 					bi::setorigin (Ent (p), v0 + (((v1 * t0) * G->frametime) * 26.2467194f));
 				}
@@ -4292,9 +4290,8 @@ void VR_AGPT_Grab ()
 	F(OFS_RETURN) = qc::VR_AGPT_Taken(g_, p);
 	ok = (F(OFS_RETURN) == (G->vr_agpt_case <= 1.0f)) && placed;
 	// VR_AGT_Check(sprintf("grab %s: the fist %.1f cm off it, taken %g (too fast %g):", VR_AGPT_GrabCase(vr_agpt_case),
-	I(OFS_RETURN) = qc::VR_AGPT_GrabCase(G->vr_agpt_case);
 	// vr_agt_clip, VR_AGPT_Taken(g, p), vr_ag_grab_fast), ok);
-	t0 = F(OFS_RETURN);
+	t0 = QF (qc::VR_AGPT_GrabCase(G->vr_agpt_case));
 	F(OFS_RETURN) = qc::VR_AGPT_Taken(g_, p);
 	qc::VR_AGT_Check(QI(bi::sprintf (QSTRS(72830, "grab %s: the fist %.1f cm off it, taken %g (too fast %g):"), t0, G->vr_agt_clip, F(OFS_RETURN), G->vr_ag_grab_fast).bits ()), ok);
 	// vr_agpt_case = vr_agpt_case + 1;
@@ -4556,9 +4553,8 @@ void VR_AGPT_Pull ()
 		}
 		ok = QF(ternary_77510);
 		// VR_AGT_Check(sprintf("pull %s: %s after %.2f s (%s), pulled %.2f s:", VR_AGPT_PullCase(vr_agpt_case),
-		I(OFS_RETURN) = qc::VR_AGPT_PullCase(G->vr_agpt_case);
 		// won ? "torn out" : "it holds on", took, vr_ag_tug_why, g.vr_ag_tug_held), ok);
-		t1 = F(OFS_RETURN);
+		t1 = QF (qc::VR_AGPT_PullCase(G->vr_agpt_case));
 		if (won != 0.0f)
 		{
 			ternary_77513 = QSTR(72837, "torn out");

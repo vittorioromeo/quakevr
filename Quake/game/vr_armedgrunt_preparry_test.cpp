@@ -923,8 +923,7 @@ float VR_AGPP_Punch (int g_)
 	QSETV(OFS_RETURN, qc::VR_AGPar_Chest(g_));
 	QSETV(OFS_RETURN, qc::VR_AGPT2_At(g_, QV(OFS_RETURN)));
 	v0 = QV(OFS_RETURN);
-	QSETV(OFS_RETURN, qbi::normalize(b - a));
-	return qc::VR_AGST_Melee(g_, v0, QV(OFS_RETURN));
+	return qc::VR_AGST_Melee(g_, v0, qbi::normalize(b - a));
 }
 
 // vr_armedgrunt_preparry_test.qc:256

@@ -263,8 +263,7 @@ int cu_launch_wizspike (glm::vec3 cu_org, glm::vec3 cu_vel)
 		// cu_spike.dmg = 20;
 		Ent (cu_spike).set (&qfields::dmg, 20.0f);
 		// cu_SUB_ChangeModel (cu_spike, VR_ModelOr("progs/w_spike2.mdl", "progs/w_spike.mdl"));
-		I(OFS_RETURN) = qc::VR_ModelOr(QSTR(76057, "progs/w_spike2.mdl"), QSTR(53531, "progs/w_spike.mdl"));
-		qc::cu_SUB_ChangeModel(cu_spike, QI(F(OFS_RETURN)));
+		qc::cu_SUB_ChangeModel(cu_spike, QI(QF (qc::VR_ModelOr(QSTR(76057, "progs/w_spike2.mdl"), QSTR(53531, "progs/w_spike.mdl")))));
 		// else
 		// cu_spike = cu_launch_projectile(cu_org, cu_vel*600, "wizspike"); // FLYMISSILE
 	}
@@ -1196,8 +1195,7 @@ void cu_wiz_death1 ()
 	t0 = 100.0f * qbi::random();
 	QSETF(G->self, fld::velocity_z, 819629, 100.0f + t0);
 	// self.flags = cu_not(self.flags, cu_FL_ONGROUND);
-	F(OFS_RETURN) = qc::cu_not(self->flags, G->FL_ONGROUND_);
-	self.set (&qfields::flags, F(OFS_RETURN));
+	self.set (&qfields::flags, qc::cu_not(self->flags, G->FL_ONGROUND_));
 	// sound (self, cu_CHAN_VOICE, "wizard/wdeath.wav", 1, cu_ATTN_NORM);
 	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55611, "wizard/wdeath.wav"), 1.0f, G->TRUE_);
 	// }
@@ -1221,8 +1219,7 @@ void cu_wiz_death3 ()
 	// void() cu_wiz_death3 =[ $death3,  cu_wiz_death4 ] {self.solid = cu_SOLID_NOT; self.flags = cu_not(self.flags, cu_FL_ONGROUND);}
 	QCPP_STATE(48.0f, G->cu_wiz_death4);
 	self.set (&qfields::solid, 0.0f);
-	F(OFS_RETURN) = qc::cu_not(self->flags, G->FL_ONGROUND_);
-	self.set (&qfields::flags, F(OFS_RETURN));
+	self.set (&qfields::flags, qc::cu_not(self->flags, G->FL_ONGROUND_));
 }
 
 // copper/cu_m_wizard.qc:316

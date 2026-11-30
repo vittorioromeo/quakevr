@@ -369,16 +369,13 @@ void GremlinDoAmmoAndWeaponSteal (int xEntVictim, int xEntGremlin, float xWeapon
 	// VR_AmmoUtil_AddAmmoCountByAmmoId(xEntGremlin, xAmmoId, amount);
 	qc::VR_AmmoUtil_AddAmmoCountByAmmoId(xEntGremlin, xAmmoId, amount);
 	// VR_ItemUtil_EntAddItem(xEntGremlin, VR_AmmoUtil_AmmoIdToItemId(xAmmoId));
-	F(OFS_RETURN) = qc::VR_AmmoUtil_AmmoIdToItemId(xAmmoId);
-	qc::VR_ItemUtil_EntAddItem(xEntGremlin, F(OFS_RETURN));
+	qc::VR_ItemUtil_EntAddItem(xEntGremlin, qc::VR_AmmoUtil_AmmoIdToItemId(xAmmoId));
 	// xEntGremlin.currentammo = VR_AmmoUtil_GetAmmoCountByAmmoId(xEntGremlin, xAmmoId);
-	F(OFS_RETURN) = qc::VR_AmmoUtil_GetAmmoCountByAmmoId(xEntGremlin, xAmmoId);
-	Ent (xEntGremlin).set (&qfields::currentammo, F(OFS_RETURN));
+	Ent (xEntGremlin).set (&qfields::currentammo, qc::VR_AmmoUtil_GetAmmoCountByAmmoId(xEntGremlin, xAmmoId));
 	// sprint(xEntVictim, "Gremlin stole your ");
 	qc::sprint(xEntVictim, QSTR(62183, "Gremlin stole your "));
 	// sprint(xEntVictim, WeaponIdToWeaponName(xWeaponId));
-	I(OFS_RETURN) = qc::WeaponIdToWeaponName(xWeaponId);
-	qc::sprint(xEntVictim, QI(F(OFS_RETURN)));
+	qc::sprint(xEntVictim, QI(QF (qc::WeaponIdToWeaponName(xWeaponId))));
 	// sprint(xEntVictim, "!\n");
 	qc::sprint(xEntVictim, QSTR(62184, "!\n"));
 	// }
@@ -4116,8 +4113,7 @@ void GremlinFireProximityGrenade ()
 	// missile.velocity_z = 200;
 	QSETF(missile, fld::velocity_z, 373221, 200.0f);
 	// missile.velocity = VR_AimCone_Bend(missile.velocity, VR_AIM_WIDE); // QVR: bent to its facing's aim cone (vr_aimcone.qc)
-	QSETV(OFS_RETURN, qc::VR_AimCone_Bend(E(missile)->velocity, G->VR_ATT_DAGGER_));
-	Ent (missile).set (&qfields::velocity, QV(OFS_RETURN));
+	Ent (missile).set (&qfields::velocity, qc::VR_AimCone_Bend(E(missile)->velocity, G->VR_ATT_DAGGER_));
 	// missile.avelocity = '100 600 100';
 	Ent (missile).set (&qfields::avelocity, glm::vec3(100.0f, 600.0f, 100.0f));
 	// missile.angles = vectoangles(missile.velocity);

@@ -651,8 +651,7 @@ float VR_AGR_RareOk ()
 	t0 = t0 || t1;
 	if (!QI(t0))
 	{
-		F(OFS_RETURN) = qc::VR_AGR_MapIndex();
-		t1 = F(OFS_RETURN);
+		t1 = qc::VR_AGR_MapIndex();
 		t1 = t1 >= qbi::max_(1.0f, from);
 	}
 	return t0 || t1;
@@ -757,8 +756,7 @@ float VR_AGR_Unit (float x)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGR_Unit);
 	// float(float x) VR_AGR_Unit = { return min(1, max(0, x)); };
-	F(OFS_RETURN) = qbi::max_(0.0f, x);
-	return qbi::min_(1.0f, F(OFS_RETURN));
+	return qbi::min_(1.0f, qbi::max_(0.0f, x));
 }
 
 // vr_armedrepl.qc:326
@@ -797,8 +795,7 @@ float VR_AGR_SkillMult ()
 	}
 	h = ternary;
 	// return max(0, cvar_hget(h));
-	F(OFS_RETURN) = qbi::cvar_hget(h);
-	return qbi::max_(0.0f, F(OFS_RETURN));
+	return qbi::max_(0.0f, qbi::cvar_hget(h));
 }
 
 // vr_armedrepl.qc:335
@@ -1060,8 +1057,7 @@ void VR_AKN_Pick (float, glm::vec3 seed)
 	}
 	wg = ternary_77509;
 	// float r = VR_AGR_Rand() * (ws + wx + wc + wg);
-	F(OFS_RETURN) = qc::VR_AGR_Rand();
-	r = F(OFS_RETURN) * (((ws + wx) + wc) + wg);
+	r = qc::VR_AGR_Rand() * (((ws + wx) + wc) + wg);
 	// float r2 = VR_AGR_Rand();
 	r2 = qc::VR_AGR_Rand();
 	// float rk = VR_AGR_Rand();
@@ -1110,8 +1106,7 @@ void VR_AKN_Pick (float, glm::vec3 seed)
 	}
 	// vr_agr_code = VR_AKN_GunAt(min(vr_akn_ngun - 1, floor(rk * vr_akn_ngun)));
 	t0 = G->vr_akn_ngun - 1.0f;
-	F(OFS_RETURN) = qbi::floor(rk * G->vr_akn_ngun);
-	G->vr_agr_code = qc::VR_AKN_GunAt(qbi::min_(t0, F(OFS_RETURN)));
+	G->vr_agr_code = qc::VR_AKN_GunAt(qbi::min_(t0, qbi::floor(rk * G->vr_akn_ngun)));
 	// vr_agr_tier = 3;
 	G->vr_agr_tier = 3.0f;
 	// if(vr_agr_code < 0)
@@ -1645,8 +1640,7 @@ void VR_AGR_Resolve (int g_)
 		// inst.wi_adup = vr_ag_dec_up;
 		Ent (inst).set (&qfields::wi_adup, G->vr_ag_dec_up);
 		// inst.wi_clip = VR_AG_ClipOf(want, inst);
-		F(OFS_RETURN) = qc::VR_AG_ClipOf(want, inst);
-		Ent (inst).set (&qfields::wi_clip, F(OFS_RETURN));
+		Ent (inst).set (&qfields::wi_clip, qc::VR_AG_ClipOf(want, inst));
 	}
 	// self.vr_ag_code = vr_agr_code;
 	game::self ().set (&qfields::vr_ag_code, G->vr_agr_code);
@@ -2259,8 +2253,7 @@ void VR_AGR_NativeShot (int p)
 		if (t0)
 		{
 			// vector aimAt = VR_AI_Origin(self.enemy) + ((self.enemy.flags & FL_CLIENT) ? '0 0 6' : '0 0 0');
-			QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(E(G->self)->enemy.bits ())));
-			v0 = QV(OFS_RETURN);
+			v0 = qc::VR_AI_Origin(QI(E(G->self)->enemy.bits ()));
 			if ((float)((int)E(E(G->self)->enemy)->flags & (int)G->FL_CLIENT_) != 0.0f)
 			{
 				ternary_77515 = glm::vec3(0.0f, 0.0f, 6.0f);

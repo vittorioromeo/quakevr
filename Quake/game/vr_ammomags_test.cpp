@@ -614,8 +614,7 @@ void VR_AmmoMags_Test ()
 	t9 = t9 && t10;
 	if (QI(t9))
 	{
-		F(OFS_RETURN) = qc::VRGetEntWeaponClip(G->self.ofs (), G->TRUE_);
-		t10 = F(OFS_RETURN);
+		t10 = qc::VRGetEntWeaponClip(G->self.ofs (), G->TRUE_);
 		t10 = t10 == qbi::min_(size, 30.0f);
 	}
 	t9 = t9 && t10;

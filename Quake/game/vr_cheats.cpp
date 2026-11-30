@@ -96,8 +96,7 @@ void VR_Cheat_HealthArmor ()
 		return;
 	}
 	// self.health = max(self.health, 100);
-	F(OFS_RETURN) = qbi::max_(self->health, 100.0f);
-	self.set (&qfields::health, F(OFS_RETURN));
+	self.set (&qfields::health, qbi::max_(self->health, 100.0f));
 	// self.armortype = 0.8;
 	self.set (&qfields::armortype, 0.800000012f);
 	// self.armorvalue = 200;
@@ -216,33 +215,26 @@ void VR_Cheat_AmmoFrame ()
 	t0 = t0 + self->ammo_rockets;
 	before = t0 + self->ammo_cells;
 	// self.ammo_shells = max(self.ammo_shells, 100);
-	F(OFS_RETURN) = qbi::max_(self->ammo_shells, 100.0f);
-	self.set (&qfields::ammo_shells, F(OFS_RETURN));
+	self.set (&qfields::ammo_shells, qbi::max_(self->ammo_shells, 100.0f));
 	// self.ammo_nails = max(self.ammo_nails, 200);
-	F(OFS_RETURN) = qbi::max_(self->ammo_nails, 200.0f);
-	self.set (&qfields::ammo_nails, F(OFS_RETURN));
+	self.set (&qfields::ammo_nails, qbi::max_(self->ammo_nails, 200.0f));
 	// self.ammo_rockets = max(self.ammo_rockets, 100);
-	F(OFS_RETURN) = qbi::max_(self->ammo_rockets, 100.0f);
-	self.set (&qfields::ammo_rockets, F(OFS_RETURN));
+	self.set (&qfields::ammo_rockets, qbi::max_(self->ammo_rockets, 100.0f));
 	// self.ammo_cells = max(self.ammo_cells, 200);
-	F(OFS_RETURN) = qbi::max_(self->ammo_cells, 200.0f);
-	self.set (&qfields::ammo_cells, F(OFS_RETURN));
+	self.set (&qfields::ammo_cells, qbi::max_(self->ammo_cells, 200.0f));
 	// if(VR_Pack_AmmoAvailable(AID_LAVA_NAILS)) { self.ammo_lava_nails = max(self.ammo_lava_nails, 200); }
 	t0 = qc::VR_Pack_AmmoAvailable(G->AID_LAVA_NAILS_) != 0.0f;
 	if (QI(t0))
 	{
-		F(OFS_RETURN) = qbi::max_(self->ammo_lava_nails, 200.0f);
-		self.set (&qfields::ammo_lava_nails, F(OFS_RETURN));
+		self.set (&qfields::ammo_lava_nails, qbi::max_(self->ammo_lava_nails, 200.0f));
 	}
 	// self.ammo_multi_rockets = max(self.ammo_multi_rockets, 100);
-	F(OFS_RETURN) = qbi::max_(self->ammo_multi_rockets, 100.0f);
-	self.set (&qfields::ammo_multi_rockets, F(OFS_RETURN));
+	self.set (&qfields::ammo_multi_rockets, qbi::max_(self->ammo_multi_rockets, 100.0f));
 	// if(VR_Pack_AmmoAvailable(AID_PLASMA)) { self.ammo_plasma = max(self.ammo_plasma, 100); }
 	t0 = qc::VR_Pack_AmmoAvailable(G->AID_PLASMA_) != 0.0f;
 	if (QI(t0))
 	{
-		F(OFS_RETURN) = qbi::max_(self->ammo_plasma, 100.0f);
-		self.set (&qfields::ammo_plasma, F(OFS_RETURN));
+		self.set (&qfields::ammo_plasma, qbi::max_(self->ammo_plasma, 100.0f));
 	}
 	// VR_Cheat_FillClip(cVR_MainHand);
 	qc::VR_Cheat_FillClip(G->TRUE_);

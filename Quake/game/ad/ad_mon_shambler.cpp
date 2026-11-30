@@ -1003,8 +1003,7 @@ void ad_sham_melee ()
 		return;
 	}
 	// self.ad_meleeattack = random();
-	F(OFS_RETURN) = qbi::random();
-	self.set (&qfields::ad_meleeattack, F(OFS_RETURN));
+	self.set (&qfields::ad_meleeattack, qbi::random());
 	// if (self.ad_meleeattack > 0.6 || self.health == self.max_health) ad_sham_smash1 ();
 	t0 = QI(self->ad_meleeattack > 0.600000024f);
 	if (!t0)

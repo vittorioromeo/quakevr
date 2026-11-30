@@ -108,8 +108,7 @@ void VR_DamageCredit_SetWeapon (int xDealer, float wid)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DamageCredit_SetWeapon);
 	// xDealer.damage_weapon = WeaponIdToDamageCredit(wid);
-	F(OFS_RETURN) = qc::WeaponIdToDamageCredit(wid);
-	Ent (xDealer).set (&qfields::damage_weapon, F(OFS_RETURN));
+	Ent (xDealer).set (&qfields::damage_weapon, qc::WeaponIdToDamageCredit(wid));
 	// };
 }
 

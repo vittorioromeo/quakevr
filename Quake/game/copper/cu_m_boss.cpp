@@ -654,8 +654,7 @@ void cu_boss_missile1 ()
 	t0 = qc::cu_alive(QI(self->enemy.bits ()));
 	if (!QI(t0))
 	{
-		I(OFS_RETURN) = qc::cu_get_closest_client();
-		self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
+		self.set (&qfields::enemy, game::Ent (qc::cu_get_closest_client()));
 	}
 	// if (random() < 0.66) cu_ReprioritizeEnemy();
 	t0 = qbi::random() < 0.660000026f;
@@ -781,8 +780,7 @@ void cu_boss_missile12 ()
 	t0 = qc::cu_alive(QI(self->enemy.bits ()));
 	if (!QI(t0))
 	{
-		I(OFS_RETURN) = qc::cu_get_closest_client();
-		self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
+		self.set (&qfields::enemy, game::Ent (qc::cu_get_closest_client()));
 	}
 	// if (random() < 0.66) cu_ReprioritizeEnemy();
 	t0 = qbi::random() < 0.660000026f;
@@ -1208,23 +1206,17 @@ void cu_boss_death1 ()
 		// self.solid = cu_SOLID_NOT;
 		self.set (&qfields::solid, 0.0f);
 		// cu_ThrowGib ("progs/gib1.mdl", cu_GibVelocityForHealth(96));
-		QSETV(OFS_RETURN, qc::cu_GibVelocityForHealth(96.0f));
-		qc::cu_ThrowGib(QSTR(53702, "progs/gib1.mdl"), QV(OFS_RETURN));
+		qc::cu_ThrowGib(QSTR(53702, "progs/gib1.mdl"), qc::cu_GibVelocityForHealth(96.0f));
 		// cu_ThrowGib ("progs/gib2.mdl", cu_GibVelocityForHealth(97));
-		QSETV(OFS_RETURN, qc::cu_GibVelocityForHealth(97.0f));
-		qc::cu_ThrowGib(QSTR(53703, "progs/gib2.mdl"), QV(OFS_RETURN));
+		qc::cu_ThrowGib(QSTR(53703, "progs/gib2.mdl"), qc::cu_GibVelocityForHealth(97.0f));
 		// cu_ThrowGib ("progs/gib3.mdl", cu_GibVelocityForHealth(98));
-		QSETV(OFS_RETURN, qc::cu_GibVelocityForHealth(98.0f));
-		qc::cu_ThrowGib(QSTR(53704, "progs/gib3.mdl"), QV(OFS_RETURN));
+		qc::cu_ThrowGib(QSTR(53704, "progs/gib3.mdl"), qc::cu_GibVelocityForHealth(98.0f));
 		// cu_ThrowGib ("progs/gib1.mdl", cu_GibVelocityForHealth(99));
-		QSETV(OFS_RETURN, qc::cu_GibVelocityForHealth(99.0f));
-		qc::cu_ThrowGib(QSTR(53702, "progs/gib1.mdl"), QV(OFS_RETURN));
+		qc::cu_ThrowGib(QSTR(53702, "progs/gib1.mdl"), qc::cu_GibVelocityForHealth(99.0f));
 		// cu_ThrowGib ("progs/gib2.mdl", cu_GibVelocityForHealth(101));
-		QSETV(OFS_RETURN, qc::cu_GibVelocityForHealth(101.0f));
-		qc::cu_ThrowGib(QSTR(53703, "progs/gib2.mdl"), QV(OFS_RETURN));
+		qc::cu_ThrowGib(QSTR(53703, "progs/gib2.mdl"), qc::cu_GibVelocityForHealth(101.0f));
 		// cu_ThrowGib ("progs/gib3.mdl", cu_GibVelocityForHealth(103));
-		QSETV(OFS_RETURN, qc::cu_GibVelocityForHealth(103.0f));
-		qc::cu_ThrowGib(QSTR(53704, "progs/gib3.mdl"), QV(OFS_RETURN));
+		qc::cu_ThrowGib(QSTR(53704, "progs/gib3.mdl"), qc::cu_GibVelocityForHealth(103.0f));
 	}
 	// }
 }
@@ -1404,8 +1396,7 @@ void cu_boss_missile_think ()
 	const FnFrame frame (fnum::cu_boss_missile_think);
 	const Ent self = game::self ();
 	// self.state = cu_cycle(self.state, 3);
-	F(OFS_RETURN) = qc::cu_cycle(self->state, 3.0f);
-	self.set (&qfields::state, F(OFS_RETURN));
+	self.set (&qfields::state, qc::cu_cycle(self->state, 3.0f));
 	// cu_boss_lavahiss(self.state);
 	qc::cu_boss_lavahiss(self->state);
 	// self.nextthink = time + 0.1;
@@ -1446,8 +1437,7 @@ void cu_boss_missile (glm::vec3 cu_p)
 	}
 	else
 	{
-		F(OFS_RETURN) = qc::cu_min(cu_lead, 0.800000012f);
-		cu_dir = qc::cu_LeadTarget(cu_org, cu_spd, F(OFS_RETURN));
+		cu_dir = qc::cu_LeadTarget(cu_org, cu_spd, qc::cu_min(cu_lead, 0.800000012f));
 		// cu_vec = normalize (cu_dir);
 	}
 	cu_vec = qbi::normalize(cu_dir);
@@ -1491,8 +1481,7 @@ void cu_boss_missile (glm::vec3 cu_p)
 			return;
 		}
 		// self.enemy = cu_get_closest_client(); // break out of infights with dead monsters
-		I(OFS_RETURN) = qc::cu_get_closest_client();
-		self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
+		self.set (&qfields::enemy, game::Ent (qc::cu_get_closest_client()));
 	}
 	// }
 s822429:
@@ -1600,8 +1589,7 @@ void cu_boss_awake ()
 		// self.flags |= cu_FL_MONSTER;
 		self.set (&qfields::flags, (float)((int)self->flags | (int)G->FL_MONSTER_));
 		// self.health = cu_zeroconvertdefault(self.health, 1000);
-		F(OFS_RETURN) = qc::cu_zeroconvertdefault(self->health, 1000.0f);
-		self.set (&qfields::health, F(OFS_RETURN));
+		self.set (&qfields::health, qc::cu_zeroconvertdefault(self->health, 1000.0f));
 		// self.max_health = self.health;
 		self.set (&qfields::max_health, self->health);
 		// else
@@ -1632,8 +1620,7 @@ void cu_boss_awake ()
 	if (QI(QCPP_SNE(E(self->enemy)->classname, QSTR(53483, "player"))))
 	{
 		// self.enemy = cu_get_closest_client(); // just get mad at player1 for now
-		I(OFS_RETURN) = qc::cu_get_closest_client();
-		self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
+		self.set (&qfields::enemy, game::Ent (qc::cu_get_closest_client()));
 	}
 	// WriteByte (cu_MSG_BROADCAST, cu_SVC_TEMPENTITY);
 	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);

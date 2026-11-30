@@ -241,8 +241,7 @@ void cu_button_done_unlock ()
 	// cu_button_done();
 	qc::cu_button_done();
 	// self.cu_customflags = cu_not(self.cu_customflags,cu_CFL_LOCKED);
-	F(OFS_RETURN) = qc::cu_not(self->cu_customflags, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
-	self.set (&qfields::cu_customflags, F(OFS_RETURN));
+	self.set (&qfields::cu_customflags, qc::cu_not(self->cu_customflags, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_));
 	// }
 }
 

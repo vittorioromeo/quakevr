@@ -1380,8 +1380,7 @@ void supsham_melee ()
 		// makevectors(self.angles);
 		bi::makevectors (self->angles);
 		// float chance = v_right * normalize(vec);
-		QSETV(OFS_RETURN, qbi::normalize(vec));
-		chance = qdot(G->v_right, QV(OFS_RETURN));
+		chance = qdot(G->v_right, qbi::normalize(vec));
 		// if(chance < 0.45)
 		if (chance < 0.449999988f)
 		{
@@ -1440,15 +1439,13 @@ void SupCastLightning ()
 	v0 = qc::VR_AI_Origin(QI(E(G->self)->enemy.bits ())) + glm::vec3(0.0f, 0.0f, 16.0f);
 	dir = v0 - org;
 	// float dist = max(600, min(vlen(dir), 1000));
-	F(OFS_RETURN) = qbi::min_(qbi::vlen(dir), 1000.0f);
-	dist = qbi::max_(600.0f, F(OFS_RETURN));
+	dist = qbi::max_(600.0f, qbi::min_(qbi::vlen(dir), 1000.0f));
 	// self.frags = self.frags + 1; // (upstream: its casts counted on .frags)
 	game::self ().set (&qfields::frags, E(G->self)->frags + 1.0f);
 	// mg3_supsham_bolts = mg3_supsham_bolts + 1;
 	G->mg3_supsham_bolts = G->mg3_supsham_bolts + 1.0f;
 	// VR_AI_Lightning(org, normalize(dir), dist, TE_LIGHTNING1, 10);
-	QSETV(OFS_RETURN, qbi::normalize(dir));
-	qc::VR_AI_Lightning(org, QV(OFS_RETURN), dist, G->AID_LAVA_NAILS_, 10.0f);
+	qc::VR_AI_Lightning(org, qbi::normalize(dir), dist, G->AID_LAVA_NAILS_, 10.0f);
 	// };
 }
 
