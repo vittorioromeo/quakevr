@@ -4,7 +4,12 @@
 
 #include "vr_platform.h"
 
+#include "Zancle/Base/Strlen.hpp"
+#include "Zancle/Container/Vector.hpp"
+
 #include "q_windows.h"
+#include <winsock2.h> // getaddrinfo (after the lean <windows.h>, as q_winsock.h)
+#include <ws2tcpip.h>
 #include <objbase.h>  // CoInitializeEx
 #include <shellapi.h> // ShellExecuteA
 
@@ -183,6 +188,275 @@ bool hiResSleep(double seconds)
     }
     WaitForSingleObject(hiRes.timer, INFINITE);
     return true;
+}
+
+// ---- Child processes ----
+
+namespace
+{
+HANDLE spawnJob = nullptr; // seat-shared: ends the endWithUs processes with the game's (made on the first; main thread)
+
+// Wide text for CreateProcessW (UTF-16; no terminator unless added: Zancle has no wide string).
+using Wide = za::Vector<wchar_t>;
+
+void appendWide(Wide& w, const char* s)
+{
+    const int len = static_cast<int>(ZA_STRLEN(s));
+    if(len == 0)
+    {
+        return;
+    }
+    const int n = MultiByteToWideChar(CP_UTF8, 0, s, len, nullptr, 0);
+    const za::SizeT at = w.size();
+    w.resize(at + static_cast<za::SizeT>(n), L'\0');
+    MultiByteToWideChar(CP_UTF8, 0, s, len, w.data() + at, n);
+}
+
+void appendWide(Wide& w, const wchar_t* s)
+{
+    for(; *s; s++)
+    {
+        w.pushBack(*s);
+    }
+}
+
+// One argument quoted as CommandLineToArgvW (and the C runtime) reads it back.
+void appendQuoted(Wide& line, const Wide& arg)
+{
+    line.pushBack(L'"');
+    za::SizeT slashes = 0;
+    for(const wchar_t c : arg)
+    {
+        if(c == L'\\')
+        {
+            slashes++;
+            continue;
+        }
+        line.resize(line.size() + (c == L'"' ? slashes * 2 + 1 : slashes), L'\\');
+        slashes = 0;
+        line.pushBack(c);
+    }
+    line.resize(line.size() + slashes * 2, L'\\');
+    line.pushBack(L'"');
+}
+} // namespace
+
+void* spawn(const Spawn& s, char* error, za::SizeT errorSize)
+{
+    Wide exe;
+    Wide line;
+    if(s.commandLine)
+    {
+        appendWide(line, s.commandLine);
+    }
+    else
+    {
+        if(s.exe)
+        {
+            appendWide(exe, s.exe);
+        }
+        else
+        {
+            wchar_t self[MAX_PATH * 2];
+            const DWORD n = GetModuleFileNameW(nullptr, self, MAX_PATH * 2);
+            if(n == 0 || n >= MAX_PATH * 2)
+            {
+                snprintf(error, errorSize, "can't find the game's executable");
+                return nullptr;
+            }
+            appendWide(exe, self);
+        }
+        appendQuoted(line, exe);
+        exe.pushBack(L'\0');
+        for(const char* const* a = s.args; a && *a; a++)
+        {
+            Wide w;
+            appendWide(w, *a);
+            line.pushBack(L' ');
+            appendQuoted(line, w);
+        }
+    }
+    line.pushBack(L'\0');
+
+    // Our environment and the ones added (only the child's).
+    Wide env;
+    if(s.env)
+    {
+        if(wchar_t* block = GetEnvironmentStringsW())
+        {
+            for(const wchar_t* p = block; *p; p += wcslen(p) + 1)
+            {
+                appendWide(env, p);
+                env.pushBack(L'\0');
+            }
+            FreeEnvironmentStringsW(block);
+        }
+        for(const char* const* e = s.env; *e; e++)
+        {
+            appendWide(env, *e);
+            env.pushBack(L'\0');
+        }
+        env.pushBack(L'\0');
+    }
+
+    STARTUPINFOW si{};
+    si.cb = sizeof(si);
+    HANDLE out = nullptr;
+    if(s.log)
+    {
+        SECURITY_ATTRIBUTES inherit{sizeof(SECURITY_ATTRIBUTES), nullptr, TRUE};
+        Wide logWide;
+        appendWide(logWide, s.log);
+        logWide.pushBack(L'\0');
+        out = CreateFileW(logWide.data(), GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, &inherit,
+            CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+        if(out == INVALID_HANDLE_VALUE)
+        {
+            snprintf(error, errorSize, "can't write its log (error %lu)", GetLastError());
+            return nullptr;
+        }
+        si.dwFlags |= STARTF_USESTDHANDLES;
+        si.hStdInput = nullptr;
+        si.hStdOutput = out;
+        si.hStdError = out;
+    }
+    if(s.noActivate)
+    {
+        si.dwFlags |= STARTF_USESHOWWINDOW;
+        si.wShowWindow = SW_SHOWNOACTIVATE;
+    }
+    Wide cwd;
+    if(s.cwd && s.cwd[0])
+    {
+        appendWide(cwd, s.cwd);
+        cwd.pushBack(L'\0');
+    }
+    const DWORD flags = (s.belowNormal ? BELOW_NORMAL_PRIORITY_CLASS : 0u) | (s.noWindow ? CREATE_NO_WINDOW : 0u) |
+                        (s.detached ? DETACHED_PROCESS : 0u) | (s.endWithUs ? CREATE_SUSPENDED : 0u) |
+                        (s.env ? CREATE_UNICODE_ENVIRONMENT : 0u);
+    PROCESS_INFORMATION pi{};
+    const BOOL made = CreateProcessW(exe.empty() ? nullptr : exe.data(), line.data(), nullptr, nullptr, out ? TRUE : FALSE,
+        flags, s.env ? env.data() : nullptr, cwd.empty() ? nullptr : cwd.data(), &si, &pi);
+    const DWORD why = GetLastError();
+    if(out)
+    {
+        CloseHandle(out); // (the process has its own)
+    }
+    if(!made)
+    {
+        snprintf(error, errorSize, "can't start it (error %lu)", why);
+        return nullptr;
+    }
+    if(s.endWithUs)
+    {
+        // Ended with the game, whatever ends the game (a job object closed with its last handle, at the process's end).
+        if(!spawnJob)
+        {
+            spawnJob = CreateJobObjectW(nullptr, nullptr);
+            if(spawnJob)
+            {
+                JOBOBJECT_EXTENDED_LIMIT_INFORMATION limits{};
+                limits.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
+                SetInformationJobObject(spawnJob, JobObjectExtendedLimitInformation, &limits, sizeof(limits));
+            }
+        }
+        if(spawnJob)
+        {
+            AssignProcessToJobObject(spawnJob, pi.hProcess); // (if it fails, VR_Shutdown still stops it on a normal quit)
+        }
+        ResumeThread(pi.hThread);
+    }
+    CloseHandle(pi.hThread);
+    if(s.detached)
+    {
+        CloseHandle(pi.hProcess);
+        return reinterpret_cast<void*>(static_cast<za::U64>(1)); // (started, not kept)
+    }
+    return pi.hProcess;
+}
+
+bool spawnRunning(void* process, int& exitCode)
+{
+    if(WaitForSingleObject(process, 0) != WAIT_OBJECT_0)
+    {
+        return true;
+    }
+    DWORD code = 0;
+    exitCode = GetExitCodeProcess(process, &code) ? static_cast<int>(code) : -1;
+    CloseHandle(process);
+    return false;
+}
+
+void spawnKill(void* process)
+{
+    TerminateProcess(process, 1);
+}
+
+void spawnStop(void* process)
+{
+    TerminateProcess(process, 1);
+    WaitForSingleObject(process, 5000);
+    CloseHandle(process);
+}
+
+int spawnId(void* process)
+{
+    return static_cast<int>(GetProcessId(process));
+}
+
+void spawnCloseJob()
+{
+    if(spawnJob)
+    {
+        CloseHandle(spawnJob);
+        spawnJob = nullptr;
+    }
+}
+
+bool findOnPath(const char* name, char* out, za::SizeT size)
+{
+    Wide w;
+    appendWide(w, name);
+    w.pushBack(L'\0');
+    wchar_t found[MAX_PATH * 2];
+    const DWORD n = SearchPathW(nullptr, w.data(), nullptr, MAX_PATH * 2, found, nullptr);
+    if(n == 0 || n >= MAX_PATH * 2 || size == 0)
+    {
+        return false;
+    }
+    const int bytes = WideCharToMultiByte(CP_UTF8, 0, found, static_cast<int>(n), out, static_cast<int>(size) - 1, nullptr, nullptr);
+    if(bytes <= 0)
+    {
+        return false;
+    }
+    out[bytes] = '\0';
+    return true;
+}
+
+// ---- Files ----
+
+bool resolveIpv4(const char* name, za::U32& ipv4)
+{
+    addrinfo hints{};
+    hints.ai_family = AF_INET;
+    hints.ai_socktype = SOCK_DGRAM;
+    addrinfo* list = nullptr;
+    if(getaddrinfo(name, nullptr, &hints, &list) != 0 || !list)
+    {
+        return false;
+    }
+    bool found = false;
+    for(const addrinfo* a = list; a; a = a->ai_next)
+    {
+        if(a->ai_family == AF_INET && a->ai_addr)
+        {
+            ipv4 = reinterpret_cast<const sockaddr_in*>(a->ai_addr)->sin_addr.s_addr;
+            found = true;
+            break;
+        }
+    }
+    freeaddrinfo(list);
+    return found;
 }
 
 bool fileIdentity(const char* path, FileIdentity& out)

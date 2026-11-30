@@ -8,6 +8,7 @@
 #include <stdlib.h>
 #include "vr_angvel.hpp"
 #include "vr_backend.hpp"
+#include "vr_backend_place.hpp"
 #include "vr_tracy.h"
 #include "vr_xr_stall.hpp"
 #include "vr_touch.hpp"

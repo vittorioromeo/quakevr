@@ -15,6 +15,29 @@
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>
 
+// The common glm types made complete here, once: a class template is instantiated where a file first needs it whole (a
+// member, a sizeof, an initializer), and without this that was every VR file's first header that held a glm::vec3 or a
+// glm::mat4 (vr_hands.hpp, vr_backend.hpp: 15-30 ms in each of ~250 files). The operators the module uses most are
+// instantiated here too (clang-cl builds the PCH with -fpch-instantiate-templates): each file then only emits them.
+static_assert(sizeof(glm::vec2) == 8 && sizeof(glm::vec3) == 12 && sizeof(glm::vec4) == 16 && sizeof(glm::ivec2) == 8 &&
+              sizeof(glm::ivec3) == 12 && sizeof(glm::mat3) == 36 && sizeof(glm::mat4) == 64 && sizeof(glm::quat) == 16);
+namespace qvr::pch_detail
+{
+inline glm::vec3 instantiateGlm (const glm::vec3 &a, const glm::vec3 &b, float s, const glm::mat4 &m, const glm::mat3 &m3,
+	const glm::quat &q)
+{
+	const glm::vec4 h = m * glm::vec4 (a, 1.0f) + glm::vec4 (s) + glm::vec4 (s, s, s, s);
+	const glm::mat4 mm = m * m * glm::mat4 (1.0f) * glm::mat4 (glm::mat3 (m));
+	const glm::quat qq = q * q * glm::quat (s, s, s, s) * glm::quat (a) * glm::conjugate (q);
+	glm::vec3 r (s);
+	r += glm::vec3 (s, s, s) + glm::vec3 (glm::vec2 (s, s), s);
+	r *= s;
+	return (a + b) * s - (a - b) / s + glm::vec3 (h) + glm::vec3 (mm[0]) + qq * a + m3 * b + glm::cross (a, b) * glm::dot (a, b) +
+		   glm::normalize (a) * glm::length (b) - (-a) + glm::vec3 (glm::vec2 (s), s) * b + glm::mat3_cast (q) * a + r +
+		   glm::vec3 (glm::inverse (m)[1]) + glm::vec3 (glm::transpose (m3)[2]) + a * b + glm::distance (a, b);
+}
+} // namespace qvr::pch_detail
+
 #include "Zancle/Algorithm/Sort.hpp"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"

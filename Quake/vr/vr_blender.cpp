@@ -59,9 +59,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#ifdef _WIN32
-#include "q_windows.h"
-#endif
+#include "vr_platform.h"
 
 namespace qvr::blender
 {
@@ -258,28 +256,13 @@ struct Edit
 
 [[nodiscard]] bool launch(const za::String& cmd, const za::String& dir)
 {
-#ifdef _WIN32
-    za::Vector<wchar_t> wcmd(cmd.size() * 2 + 2, 0);
-    za::Vector<wchar_t> wdir(dir.size() * 2 + 2, 0);
-    if(!MultiByteToWideChar(CP_UTF8, 0, cmd.cStr(), -1, wcmd.data(), static_cast<int>(wcmd.size())) ||
-        !MultiByteToWideChar(CP_UTF8, 0, dir.cStr(), -1, wdir.data(), static_cast<int>(wdir.size())))
-    {
-        return false;
-    }
-    STARTUPINFOW si{};
-    si.cb = sizeof(si);
-    PROCESS_INFORMATION pi{};
-    if(!CreateProcessW(nullptr, wcmd.data(), nullptr, nullptr, FALSE, DETACHED_PROCESS, nullptr, wdir.data(), &si, &pi))
-    {
-        return false;
-    }
-    CloseHandle(pi.hThread);
-    CloseHandle(pi.hProcess);
-    return true;
-#else
-    (void)dir;
-    return system((cmd + " &").cStr()) == 0;
-#endif
+    // (vr_platform.h: CreateProcessW detached in `dir`; elsewhere the shell, in the background)
+    plat::Spawn s;
+    s.commandLine = cmd.cStr();
+    s.cwd = dir.cStr();
+    s.detached = true;
+    char why[96];
+    return plat::spawn(s, why, sizeof(why)) != nullptr;
 }
 
 [[nodiscard]] float modelRadius(const qmodel_t* m)

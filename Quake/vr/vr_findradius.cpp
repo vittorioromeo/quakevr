@@ -41,11 +41,9 @@
 
 #include <stddef.h>
 
-#if defined(_MSC_VER)
+#if defined(_MSC_VER) && !defined(__clang__)
 #include <intrin.h>
-#elif defined(__x86_64__) || defined(__i386__)
-#include <x86intrin.h>
-#else
+#elif !defined(__x86_64__) && !defined(__i386__) && !defined(__aarch64__)
 #include <time.h>
 #endif
 
@@ -59,8 +57,10 @@ namespace
 // clock either way (pr_exec.c's QCPROF_TICKS: the same on x86).
 unsigned long long ticks()
 {
-#if defined(_MSC_VER) || defined(__x86_64__) || defined(__i386__)
+#if defined(_MSC_VER) && !defined(__clang__)
     return __rdtsc();
+#elif defined(__x86_64__) || defined(__i386__)
+    return __builtin_ia32_rdtsc(); // (__rdtsc's builtin: no <intrin.h> / <x86intrin.h>, ~280 ms to parse; bs3headers)
 #elif defined(__aarch64__)
     unsigned long long v;
     __asm__ volatile("mrs %0, cntvct_el0" : "=r"(v));

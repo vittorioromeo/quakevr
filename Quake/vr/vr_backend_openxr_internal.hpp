@@ -11,6 +11,7 @@
 #endif
 
 #include "vr_backend.hpp"
+#include "vr_backend_place.hpp"
 #include "cvars/vr_cvars_xr.hpp"
 #include "vr_api_fs.h"
 

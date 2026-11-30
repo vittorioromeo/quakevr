@@ -13,20 +13,7 @@
 // its worker first (a slow resolver); vr_net_test_lookup_fail 1 each lookup fails. net_lookups lists the names, their
 // state, tries and waits.
 
-#ifdef _WIN32
-#ifndef WIN32_LEAN_AND_MEAN
-#define WIN32_LEAN_AND_MEAN
-#endif
-#ifndef NOMINMAX
-#define NOMINMAX
-#endif
-#include <winsock2.h>
-#include <ws2tcpip.h>
-#else
-#include <netdb.h>
-#include <netinet/in.h>
-#include <sys/socket.h>
-#endif
+#include "vr_platform.h" // (resolveIpv4: getaddrinfo, without <winsock2.h> / <windows.h> here; bs3headers)
 
 #include "cvars/vr_cvars_net.hpp"
 #include "q_stdinc.h"
@@ -97,24 +84,7 @@ Found resolve(const za::Array<char, nameLength>& name, double delay, bool fail) 
     {
         return out;
     }
-    addrinfo hints{};
-    hints.ai_family = AF_INET;
-    hints.ai_socktype = SOCK_DGRAM;
-    addrinfo* list = nullptr;
-    if(getaddrinfo(name.data(), nullptr, &hints, &list) != 0 || !list)
-    {
-        return out;
-    }
-    for(const addrinfo* a = list; a; a = a->ai_next)
-    {
-        if(a->ai_family == AF_INET && a->ai_addr)
-        {
-            out.ipv4 = reinterpret_cast<const sockaddr_in*>(a->ai_addr)->sin_addr.s_addr;
-            out.ok = true;
-            break;
-        }
-    }
-    freeaddrinfo(list);
+    out.ok = plat::resolveIpv4(name.data(), out.ipv4);
     return out;
 }
 
