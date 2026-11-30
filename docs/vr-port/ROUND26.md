@@ -12731,3 +12731,8 @@ shotgun, a nailgun, two normal bayonets, two daggers, and explain how to attach 
   progs/vr_crate1.mdl, health 52.5, max 52.5.
 - Review screenshots (flat): qvr-kit/scratch/fb1127n/tutmap_review_flat.png (the hall twice, a door frame from room 2a
   and in its doorway, room 4b, the keycard door and signs, the bare south wall, the bayonet table).
+
+## The laser leaves the index fingertip (branch agent/laserfinger, 2026-11-30)
+
+His note (vrtutorial_2026-11-30_16-41-50): "In VR, the laser pointer to control the UI panels and the menu comes from a floating point above the hand. It would be nice if it came out of the index finger in both cases."
+vr_menuui.cpp pointerFrame (so menus, world panels, keyboard, panel grabs): the ray origin is the drawn hand (controller plus hands::calibrationOffset) plus the drawn index fingertip (view::drawnIndexTip; before the hand is drawn, vr_gadget_button_reach ahead), same aim direction. Test: vr_laser_finger_test (each hand 0.00 cm from the fingertip, aim along the hand; 2/0); vr_worldui_test 10/0.
