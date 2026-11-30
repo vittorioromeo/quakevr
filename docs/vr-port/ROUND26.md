@@ -11530,3 +11530,53 @@ spawn (nothing happens, no console error)."
   `toolgun_honeytree`.
 - Open: a remote client in an AD map reads its own `vr_ad_rules` (0), so it would add the torch light and particles to
   AD's fires there too (listen and single player are right).
+## worldui2: the flat pointing hand, held-attack sliders, vrtutorial's settings as two panels (branch agent/worldui2, 2026-12-01)
+
+His words (words_1201d.md): "Can you make it so that in flatscreen, when in range to use a world-space menu panel, if both
+hands are empty, the left hand is placed to the side of the player's body, and the right hand points with the index
+towards the cursor?" (words_1201f.md): "1. Keeping the attack button pressed should allow the user to move sliders like in
+the normal menus. 2. The pointing hand pose should perform a "click motion" towards the center of the screen on a rising
+edge of the attack button press, make the timing and reach customizable" (words_1201e.md): "Can you replace the wall of
+buttons in the vrtutorial map with a bespoke world-space menu panel that covers all those options, and smartly displays
+only what's useful for the current mode (VR versus flatscreen)? Consider putting two world-space panels side by side to
+avoid making one too tall and hard to navigate. Also ensure the contents of the menus are properly centered in the
+world-space panels"
+
+- **Pointing hand** (vr_worldui.cpp flatPose, after flatplay's other poses: flatswap's): flat play, a panel under the view's
+  middle, both hands empty (held::handEmpty, no flashlight, no force grab): the main hand points, the off hand rests at his
+  side, eased in and out together (vr_flat_wuipoint_time). The index finger is aimed by its model: its way and knuckle in
+  the hand's frame measured from the drawn jointed hand (view::drawnFingerPoints, drawnHandPose), so the finger itself lies
+  on the line to the cursor (the test: under 8 degrees off; the knuckle's offset aimed in two passes). The fingers: as a
+  headset's grip held with the trigger untouched (vr_view.cpp updateFingerFrames, worldui::flatPointShare): index out,
+  the rest and the thumb closed. flatfgrab::blendHand (its blendTo, shared) blends both.
+- **Click poke**: each press of attack taken by a panel (worldui::attack) pokes the hand towards the cursor and back
+  (out over the first 40% of vr_flat_wuipoint_click_time, 0.2 s; vr_flat_wuipoint_click_reach 6 units).
+- **Tunables** (Debug > Tunables > Flatscreen > World Menu Panels): vr_flat_wuipoint (1), _time, _fwd 0.7, _out 0.2,
+  _down 0 (shares of the arm's reach), _yaw/_pitch (aim offsets), _roll 30 (palm in), _click_time, _click_reach,
+  _rest_fwd/_out/_down/_pitch/_yaw/_roll (the resting hand).
+- **Held attack drags sliders (the bug)**: the panel's drawing (menu::worldDraw) ran its page with the left button up, and
+  the menu's drawing lets a slider's grab go when the button is up (VR_Menu_Draw), so the grab died every frame. worldDraw
+  now takes `held` (the panel's click held). As in the menu, the press must land on the slider's track.
+- **vrtutorial's settings wall**: the eight setting buttons (vr_setup_option) and their two tips (t2_settings,
+  t2_teleport) replaced by two panels side by side on the same wall (vrtutorial_gen.py WORLDUI_TURNING / _MOVING, 104
+  wide, clip "fit"): bespoke pages "Turning and Looking" and "Moving" (vr_menu_pages.inc pageTutorialTurning /
+  pageTutorialMoving; table entries linked from no page). Headset: Turning, Turn Speed, Swap Stick Functions, Position,
+  World Scale | Comfort, Move Towards, Teleport, Default Speed, Movement Speed. Flat: Mouse Speed, Invert Mouse, Field of
+  View | Default Speed, Movement Speed. Their other mode's rows are always hidden (worldPanelPage: applyFilter, whatever
+  vr_menu_other_mode says), no footer (addMenuDetail), no breadcrumbs on any world panel (menu::breadcrumbs). The south
+  wall's clipped Locomotion panel stays (the map's first panel: vr_worldui_test's). Map recompiled (final preset).
+- **Centred contents**: the page's rows as drawn are recorded (vr_menu.cpp noteWorldRow: label to value end, the bar's
+  margins) and menu::worldContent gives their box; a "fit" panel (now the entity's default) shows that box and an 8-unit
+  margin, a clipped one has its clip moved across so its rows sit in its middle (vr_worldui.cpp viewOf; Panel::view is
+  what is shown and what the pointer maps to). FGD updated.
+- **A menu instance per panel**: one shared world instance switched pages per panel each frame (a page rebuilt three times
+  a frame, cursors lost). Now menu::worldInstances (8) after the headset panels' (worldSlot(panel); isWorldInstance), so
+  each panel keeps its page, cursor, scroll and grab (also the ground for two hands on two panels).
+- **Test** vr_worldui_test (scene tutorial_worldui), flat 14/0, VR mock 8/0: as before, plus (flat) the pointing pose
+  (index on the cursor's line, the off hand below its shoulder), the attack key held (Key_Event K_MOUSE1: the real
+  binding) on a slider while the view sweeps along it (22 changes), the poke, vr_flat_wuipoint 0, and (both) the two
+  settings panels drawn with this mode's rows only. Review images: qvr-kit/scratch/fb1127n/worldui2_point_pair.png
+  (pointing, then off) and worldui2_panels_flat_vr.png.
+- **Not done (phase 2 and the brief's 3-4)**: a trace so walls hide a panel, redraw only on change, scrolling a tall
+  panel, drop-downs on panels, haptic ticks, two hands on two panels, the flat tip over the vrtutorial panel, panels in
+  vrstart.

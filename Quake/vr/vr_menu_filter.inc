@@ -193,7 +193,8 @@ void applyFilter(int page, za::Vector<Item>& list)
     const bool allOther = !za::anyOf(list.begin(), list.end(), [](const Item& item) {
         return item.kind != Item::Header && item.kind != Item::Info && !footerRow(item) && !otherModeItem(item);
     });
-    const bool hideOther = vr_menu_other_mode.value != 0.f && !allOther;
+    // (A world panel's own page shows its mode's rows alone, whatever Hide or Grey says: worldPanelPage.)
+    const bool hideOther = (vr_menu_other_mode.value != 0.f || worldPanelPage(page)) && !allOther;
     za::Vector<za::String> words;
     za::Vector<za::String> tokens;
     const za::String phrase = filterPageKind(page) ? lowered(filterPanel.query[page].cStr()) : za::String{};

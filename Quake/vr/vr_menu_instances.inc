@@ -229,12 +229,12 @@ namespace
 class WorldScope
 {
 public:
-    WorldScope(int page, bool held)
+    WorldScope(int slot, int page, bool held)
         : was{currentMenu}, keys{key_dest}, mouse1{Key_Seat()->down[K_MOUSE1]}
     {
         key_dest = key_menu;
         Key_Seat()->down[K_MOUSE1] = held ? true : false;
-        MenuInstance& w = menuInstances[menu::worldInstance];
+        MenuInstance& w = menuInstances[slot];
         const bool fresh = !w.open;
         if(fresh)
         {
@@ -242,7 +242,7 @@ public:
             w.open = true; // (its rows re-anchored with the panels' when its page is built again: items())
         }
         w.quakeState = m_vr;
-        menu::selectInstance(menu::worldInstance);
+        menu::selectInstance(slot);
         m_state = m_vr;
         if(fresh || ui().page != page)
         {
@@ -269,10 +269,11 @@ private:
 
 } // namespace
 
-void qvr::menu::worldDraw(int page, float (&transform)[4])
+void qvr::menu::worldDraw(int panel, int page, float (&transform)[4], bool held)
 {
-    const WorldScope scope{page, false};
-    drawnInstance = worldInstance;
+    const WorldScope scope{worldSlot(panel), page, held};
+    worldRows.count = 0;
+    drawnInstance = worldSlot(panel);
     M_DrawPanel();
     drawnInstance = -1;
     drawtransform_t t{};
@@ -283,17 +284,17 @@ void qvr::menu::worldDraw(int page, float (&transform)[4])
     transform[3] = t.offset[1];
 }
 
-void qvr::menu::worldMouse(int page, float x, float y, bool held)
+void qvr::menu::worldMouse(int panel, int page, float x, float y, bool held)
 {
-    const WorldScope scope{page, held};
+    const WorldScope scope{worldSlot(panel), page, held};
     m_mousex = x;
     m_mousey = y;
     VR_Menu_Mousemove(x, y);
 }
 
-void qvr::menu::worldClick(int page, bool down)
+void qvr::menu::worldClick(int panel, int page, bool down)
 {
-    const WorldScope scope{page, down};
+    const WorldScope scope{worldSlot(panel), page, down};
     if(down)
     {
         VR_Menu_Key(K_MOUSE1, 0);
@@ -322,10 +323,10 @@ const char* qvr::menu::pageTitle(int page)
     return page >= 0 && page < pageCount ? pages[page].title : "";
 }
 
-const char* qvr::menu::worldRow(cvar_t*& setting)
+const char* qvr::menu::worldRow(int panel, cvar_t*& setting)
 {
     setting = nullptr;
-    const MenuInstance& w = menuInstances[worldInstance];
+    const MenuInstance& w = menuInstances[worldSlot(panel)];
     if(!w.open || w.page < 0 || w.page >= pageCount)
     {
         return "";
@@ -338,6 +339,37 @@ const char* qvr::menu::worldRow(cvar_t*& setting)
     }
     setting = list[cursor].cvar;
     return rowLabel(list[cursor]);
+}
+
+bool qvr::menu::worldContent(float top, float bottom, float (&box)[4])
+{
+    bool any = false;
+    for(int i = 0; i < worldRows.count; i++)
+    {
+        const float* b = worldRows.box[i];
+        if(top < bottom && (b[3] <= top || b[1] >= bottom))
+        {
+            continue; // (outside the rows asked about)
+        }
+        box[0] = any ? za::min(box[0], b[0]) : b[0];
+        box[1] = any ? za::min(box[1], b[1]) : b[1];
+        box[2] = any ? za::max(box[2], b[2]) : b[2];
+        box[3] = any ? za::max(box[3], b[3]) : b[3];
+        any = true;
+    }
+    return any;
+}
+
+bool qvr::menu::worldRowSlider(int panel)
+{
+    const MenuInstance& w = menuInstances[worldSlot(panel)];
+    if(!w.open || w.page < 0 || w.page >= pageCount)
+    {
+        return false;
+    }
+    const auto& list = items(w.page);
+    const int cursor = w.cursors[w.page];
+    return cursor >= 0 && cursor < static_cast<int>(list.size()) && list[cursor].kind == Item::Slider && list[cursor].cvar;
 }
 
 void qvr::menu::panels_f()
@@ -2996,6 +3028,10 @@ float pageContentLeftBelow(float y)
 
 int qvr::menu::breadcrumbs(Crumb* out, int max)
 {
+    if(isWorldInstance(currentMenu))
+    {
+        return 0; // (a map's menu panel: its page's rows alone, no trail over them)
+    }
     int n = 0;
     const auto add = [&](const char* label, int page, int state)
     {

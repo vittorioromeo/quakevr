@@ -277,6 +277,35 @@
     };
 }
 
+// vrtutorial's settings room: two menu panels on its wall (func_vr_worldui; his words 2026-12-01, words_1201e: "replace
+// the wall of buttons in the vrtutorial map with a bespoke world-space menu panel that covers all those options, and
+// smartly displays only what's useful for the current mode"): the old buttons' settings, the turning and the moving
+// ones side by side. The other mode's rows are always hidden on them (worldPanelPage), so a flat screen shows the mouse's.
+[[nodiscard]] za::Vector<Item> pageTutorialTurning()
+{
+    return {
+        row(opt::vr_snap_turn).vrOnly(),
+        row(opt::vr_turn_speed).vrOnly(),
+        row(opt::vr_stick_swap).vrOnly(),
+        row(opt::vr_bodycal_seated).vrOnly(),
+        row(opt::vr_world_scale).vrOnly(),
+        classic("OPT_MOUSESPEED").flatOnly().help("The mouse's look speed (sensitivity)."),
+        classic("OPT_INVMOUSE").flatOnly().help("Moving the mouse forward looks down."),
+        classic("OPT_FOV").flatOnly().help("How wide the desktop screen's view is, in degrees across."),
+    };
+}
+
+[[nodiscard]] za::Vector<Item> pageTutorialMoving()
+{
+    return {
+        row(opt::vr_comfort_preset).vrOnly(),
+        row(opt::vr_movement_mode).vrOnly(),
+        row(opt::vr_teleport_enabled).vrOnly(),
+        row(opt::cl_alwaysrun),
+        row(opt::cl_forwardspeed),
+    };
+}
+
 // (Climbing has its own page; the swimming toggle is on Swimming.)
 [[nodiscard]] za::Vector<Item> pageLocomotionSettings()
 {

@@ -872,4 +872,9 @@ float carryShare(int h)
     return h >= 0 && h < HAND_COUNT && flatplay::active() ? geom::smooth01(gs().carry[h]) : 0.f;
 }
 
+void blendHand(hands::State& s, int h, const glm::vec3& pos, const glm::mat3& axes, float share)
+{
+    blendTo(s, h, pos, axes, share);
+}
+
 } // namespace qvr::flatfgrab
