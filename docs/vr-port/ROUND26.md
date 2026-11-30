@@ -12402,6 +12402,27 @@ the heel a bit inwards. Also add damage/push/stamina multipliers for jumping kic
   2.72 (the last frames hand back to the jump's legs, ~5 units off the stance); push 2.02/1.68, damage 1.50/1.25, a miss's
   stamina 7.20/6.00 (1.2x). `shots`: side and first-person frames (Misc/quakevr/flat_kick_strip.py makes the strip).
   vr_flat_kick_test 14/0, vr_flat_kick_hit_test 17/0. Scene `flatkick_jump`.
+## pouch: the ammo pouch in halves only with both kinds; magazine reloads from it a little more lenient (branch agent/pouch, 2026-12-01)
+
+His notes (VR, 2026-11-30): e1m1_2026-11-30_17-17-46 "if the player only has one kind of ammo, then the ammo pouch should not
+be divided into halves ... only if the player actually is holding ammos of different types, then the division should take
+place"; e1m2_2026-11-30_17-20-17 "a tiny little bit of extra leniency to make it feel more reliable, but not too much".
+- **Halves only with both kinds**: a gun whose ammo follows the magazine loaded (VR_Reload_AmmoByMag: the nail pistol, the
+  nailguns, the launchers' multi-rounds) splits the pouch (vr_pouch_kind2) only while he carries both its kinds. One kind:
+  the usual whole pouch of that kind, its magazines in their slots (vr_reload_pouch_mag_slots); the other kind alone (lava
+  only) a whole pouch of lava magazines, taken and seated as lava. vr_reload.cpp `reloadPouchKinds` /
+  `reloadPouchOtherKindAt`, used by VR_Reload_PlayerFrame's layout, VR_Reload_PouchKind's take, VR_Reload_PouchFrame's
+  straight reload and VR_Reload_PouchMagDist's slots. The ammo switch stays refused for such a gun (ammomags).
+- **Leniency**: the magazine reload straight from the pouch (the well onto a drawn magazine's top):
+  `vr_reload_pouch_mag_contact` 6 -> 7 cm, `vr_reload_pouch_mag_angle` 45 -> 50 deg (Tunables: Magazine Contact/Angle).
+  The split pouch's row (no slots) keeps vr_reload_pouch_contact 4 cm / vr_reload_pouch_angle 35 deg (shared with the
+  shotgun's shells). Before this branch his nail pistol's pouch was always split, so he got those tighter values; with one
+  kind he now gets the slot tolerances.
+- **Tests**: `vr_reload_test 56` (vr_pouchkinds_test.cpp; Misc/quakevr/pouchkinds_test.sh; Debug > Tests > Pouch Kinds
+  Test) 10/0: plain only whole + slots, both in halves, lava only whole lava + the off hand takes lava, 1 cm past the new
+  contact nothing, 6.5 cm / 47 deg seated (with the old 6/45: 8/2, the two seat checks fail). ammomags_test.sh PASS,
+  reload_test.sh 116/0. `vr_np_test 8` fails at its step 2 ("step 2 timed out": the button press, before any pouch code;
+  e1m1 and vrtesthall): not looked into. Scenario `pouchkinds`.
 
 ## The end of level's stats in front of you in VR (branch agent/intermission, 2026-11-30)
 
