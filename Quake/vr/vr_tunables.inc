@@ -3275,6 +3275,13 @@ QVR_TUNABLE(vr_coop_markers_size, "1") // the player markers' size (vr_coop_mark
 QVR_TUNABLE(vr_coop_markers_vr_cone, "28") // in a headset: degrees off the head's forward a player counts as in view; the edge arrows stand this far out
 QVR_TUNABLE(vr_coop_markers_vr_dist, "2.5") // in a headset: a marker drawn at most this many metres away (over the scene, never in a wall: farther players' nearer, as large on screen)
 QVR_TUNABLE(vr_coop_markers_sendhz, "10") // the server: the other players' places sent each client this many times a second (QVR_SVC_PLAYERPOS; never in deathmatch)
+// Body > Lying Down Roll (vr_prone_roll, vr_proneroll.cpp; ROUND26.md, "proneroll")
+QVR_TUNABLE(vr_prone_roll_time, "0.35") // lying down in a headset: seconds the body's roll takes to follow the head and hands at full confidence (63%; slower as it is less sure)
+QVR_TUNABLE(vr_prone_roll_hyst, "12") // degrees: the side (belly, a side, the back: 45 off each) and the pouch switch this far past their line, so neither flickers
+QVR_TUNABLE(vr_prone_roll_pouch, "55") // degrees off belly down from which the ammo pouch can be reached lying down (belly down it is under the belly)
+QVR_TUNABLE(vr_prone_roll_hands, "0.5") // how much the hands count in reading the roll (the arms reach out of the belly's side), against the head's 2
+QVR_TUNABLE(vr_prone_roll_min_sure, "0.2") // under this confidence (0 .. 1) the roll holds where it is
+QVR_TUNABLE(vr_prone_roll_yaw, "1") // share of the body's length read from the head that turns the drawn body lying down (on a side or the back the face looks across it)
 // The arm-swing sprint (vr_armrun, vr_armrun.cpp): its speeds, ramps and what counts as swinging the arms as in running.
 QVR_TUNABLE(vr_armrun_base, "0.5") // the moving stick's top speed without swinging: 0 the walk, 1 the run, between them in between
 QVR_TUNABLE(vr_armrun_sprint, "1") // the top speed swinging (the sprint): 0 the walk, 1 the run (cl_forwardspeed times cl_movespeedkey, at most sv_maxspeed)

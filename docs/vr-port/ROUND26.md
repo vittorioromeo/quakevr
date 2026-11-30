@@ -12966,6 +12966,56 @@ vr_menuui.cpp pointerFrame (so menus, world panels, keyboard, panel grabs): the 
   607f9a323 too: not this branch's); toolgun_physgun_ragdoll PASS.
 - Headset: beta6 reinstalled (install -r), his 461 saves/configs md5-equal, the launches' new files in
   /data/local/tmp/q5_parked19/, lock released. No proximity/power settings touched.
+## proneroll: lying down in a headset, on the belly, a side or the back; the body rolls, the pouch follows (branch agent/proneroll, 2026-12-01)
+
+His words (2026-12-01): "It's OK to prevent reloading when fully prone with the belly down. It would be nice to actually
+detect going belly up or on a side, so that the pouch becomes accessible ... It would like the player model/IK to
+correctly react to this and roll in-game to show the player's body orientation in the most precise way possible given
+the input data we have."
+
+- **Reading** (vr_proneroll.cpp, `proneroll::read`, pure): the body's line on the floor (feet to head) is the horizontal
+  line square to the head's right (a nod turns the head about its right), signed so the neck bends within -70..110 of
+  neutral (NECK_MID 20: belly down looking ahead is +90, chin to chest -70). How sure: how level the head's right is; on a
+  side (the right straight up) the line is anywhere in the floor's plane, so the filter holds the line it had (rolling
+  over keeps the right square to it all the way). The roll about that line sums three unit cues: the head's right (the
+  body's right, rolled), the face projected square to the line (out of the belly's side, a nod moves it along the line
+  only), and the hands' mean offset from the head square to the line (the arms reach out of the belly's side; weight
+  `vr_prone_roll_hands` 0.5, faded past the arm's reach, nothing when they are along the line). Confidence: the cues'
+  agreement (their sum's length over the sum of theirs) times how much they say. Roll: + left side up, 180 on the back
+  (the flat lean's convention).
+- **Filter** (`proneroll::step`, pure): the roll eases at `vr_prone_roll_time` 0.35 s scaled by the confidence over
+  `vr_prone_roll_min_sure` 0.2 (under it, it holds); the line likewise by its sureness; the side (belly / right / back /
+  left, 45 each way) and the pouch switch `vr_prone_roll_hyst` 12 past their lines; the pouch is reachable from
+  `vr_prone_roll_pouch` 55 off belly down. Up again: back to belly down, the pouch where it always is.
+- **Drawn body**: `hands::update` gives the body's yaw the read line while lying (`vr_prone_roll_yaw` 1, by lying down's
+  eased share: on a side or the back the face looks across the body; belly down the line is the head's yaw as before).
+  solveTorso rolls the laid trunk about its own length (the neck's top to the pelvis: the hips stay on the floor where
+  they lie) after the pitch (Body::lieRoll; the flat lean's roll unchanged); solveLeg spreads the lying feet across the
+  rolled body (on a side the upper foot rests on the lower one), knees to the belly's side. Arms: their IK from the
+  rolled shoulders. Holsters and pouches follow the pelvis and chest (the Follower re-solves the torso): the ammo pouch
+  rides the belt round.
+- **Pouch**: `body::updateHotspots` leaves the ammo pouch out while `proneroll::pouchBlocked()` (a headset, lying, the
+  share over 0.5, belly down): no reload from under the belly; drawn as before.
+- **Setting**: `vr_prone_roll` (1; Advanced Settings > Body > Lying Down: Roll on a Side or Back; 0: belly down always,
+  never blocked). Tunables: Debug > Tunables > Body > Lying Down Roll (the six above).
+- **Readout**: `vr_prone_roll_report [watch]` (Debug > Reports > Lying Roll, Lying Roll: Watch): lying, share, roll, target,
+  confidence, side, pouch, the line and its sureness, the body's yaw against the head's, each cue.
+- **Test** `vr_prone_roll_test` (vr_avatar_roll.cpp; Debug > Tests > Lying Roll Test; `map e1m1` in the mock):
+  the reading over every roll by 30, necks -40..90, three lines (within 2 deg), the hands' cue, the filter rolling over
+  in 1 s (one side change, steps < 3 deg), on the back, a head jittering 8 deg about the back's line (no change), up
+  again; then the mock's head at 0.28 m on the belly (ahead, looking down), the right side, the back, the left side, the
+  belly again: the estimate (within 12), the drawn chest's roll (within 10 of it), the feet (stacked > 2 units on a side,
+  level belly/back, over the floor), the pouch blocked or not, the main hand put on the pouch (`vr_mock_hand_to`): the
+  hotspot taken on the sides and the back only; a roll from the belly to the right side over 1 s (one side change, drawn
+  steps < 5 deg a frame) and a head jittering 38/52 deg about 45 for 3 s (no side change, the pouch switched at most
+  once). **45/0.** Scene `vr_prone_roll`.
+- Other runs: vr_body_lie_test vr 6/0, vr_body_pitch_test 30/0, body_crouch_test.sh his 18/0 mock 18/0, tunables_test
+  3/0 + 13/0, prone_test.py 26/6 (the 6 are its flat half, the same as before: crouchpose's note).
+- Limits (the data): belly up with the chin on the chest looking at the feet reads as belly down looking ahead (the same
+  head; the hands above the chest cancel the head's reading, so the filter holds what it had rather than flips); a head
+  turned on its neck while on the back reads as a partial roll. Another player's body does not roll (the roll is not
+  sent: MP's avatar would need it). Screenshots: the headset mock has no third-person camera and the first-person view
+  on a side looks into the body's own shoulder: none kept; the scene is for his eyes.
 
 ## adrigreview: AD's armed knights' rigs reviewed before his posing; the crossbow knight's right elbow moved (branch agent/adrigreview, 2026-12-01)
 

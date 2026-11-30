@@ -42,6 +42,7 @@
 #include "vr_flatplay.hpp"
 #include "vr_flatkick.hpp"
 #include "vr_flatlegsweep.hpp"
+#include "vr_proneroll.hpp"
 #include "vr_slide.hpp"
 #include "vr_flatmove.hpp"
 #include "vr_flatsight.hpp"
@@ -806,6 +807,20 @@ void solveTorso(const hands::State& s, Body& b, float scale = 0.f, bool crouchPo
         {
             bone->pos = top + pitch * (bone->pos - top);
             bone->rot = pitch * bone->rot;
+        }
+    }
+    // proneroll: lying down in a headset, on a side or the back (vr_proneroll.cpp, the head's and hands' reading): the laid
+    // trunk rolled about its own length (the neck's top to the pelvis), so the hips stay on the floor where they lie and
+    // the belly turns to the side or up; + takes the left side up. solveLeg rolls the legs with it (Body::lieRoll).
+    b.lieRoll = glm::mat3{1.f};
+    if(const float roll = crouchPose && !posingOther() ? proneroll::drawnRoll() * bodyPitch.lying : 0.f; roll != 0.f)
+    {
+        const glm::vec3 along = safeNormalize(top - p.pos, b.fwd);
+        b.lieRoll = glm::mat3_cast(glm::angleAxis(glm::radians(roll), along));
+        for(Bone* bone : {&p, &sp, &c})
+        {
+            bone->pos = top + b.lieRoll * (bone->pos - top);
+            bone->rot = b.lieRoll * bone->rot;
         }
     }
     // The front kick's lean back (flat-screen play, vr_flatkick.cpp; his own body only): the trunk about the neck's top
