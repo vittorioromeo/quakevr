@@ -55,7 +55,7 @@ void voicePlayerButtonPress(int slot, int b)
         return;
     }
     const float v = voicechat::playerVolume(slot) + (b == 1 ? -voiceVolumeStep : voiceVolumeStep);
-    voicechat::setPlayerVolume(slot, floorf(v / voiceVolumeStep + 0.5f) * voiceVolumeStep);
+    voicechat::setPlayerVolume(slot, ZA_MATH_FLOORF(v / voiceVolumeStep + 0.5f) * voiceVolumeStep);
 }
 
 // The row's own text tinted: green while he talks, red muted. (review C8: his talking itself, not "talking" searched for

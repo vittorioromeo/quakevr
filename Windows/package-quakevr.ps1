@@ -27,13 +27,17 @@ param(
     [string]$Version = "",
     # The tests (Quake/game, QVR_TESTS) are left out of the shipped game code (its release flavour, QVR_NO_TESTS: a
     # release build's /p:QvrReleaseVersion, or /p:QvrQcNoTests=1; checked below) unless this is given.
-    [switch]$WithTests
+    [switch]$WithTests,
+    # Leave out our DLSS module qvr_dlss.dll (shipped by default since his decision of 2026-12-01; see $dlssNever below).
+    [switch]$NoDlssModule,
+    # The engine's folder (default: the ReleaseLTO build's below); Misc/quakevr/package_dlss_test.sh lists a Release one.
+    [string]$Bin = ""
 )
 
 $ErrorActionPreference = "Stop"
 $root = if ($Root) { (Resolve-Path $Root).Path } else { Split-Path -Parent $PSScriptRoot }
 # The ThinLTO build (ReleaseLTO; Release is the quicker-to-build dev configuration).
-$bin = Join-Path $root "Windows\VisualStudio\Build-ironwail\bin\x64\ReleaseLTO"
+$bin = if ($Bin) { (Resolve-Path $Bin).Path } else { Join-Path $root "Windows\VisualStudio\Build-ironwail\bin\x64\ReleaseLTO" }
 $dist = if ($Dist) { [System.IO.Path]::GetFullPath($Dist) } else { Join-Path $root "dist\QuakeVR" }
 
 if ($Build -and -not $DryRun) {
@@ -74,10 +78,14 @@ if ($modified) { Write-Warning "tracked game files differ from the commit; their
 # Engine: the build's executable, its DLLs and ironwail.pak, and the exe's full .pdb: a player's crash report
 # (quakevr\crash\<date>_<time>.txt) names the functions on the stack only with it beside the exe, and its .dmp opens in a
 # debugger with it. The build names itself (VR_BuildVersion: the console, the VR Settings page, the report).
-# Never the DLSS files (TEMPORAL.md 9a.3, section 12 question 9, his decision pending): NVIDIA's nvngx_dlss.dll (the RTX
-# SDK licence) nor our qvr_dlss.dll module built against the SDK; a build machine with the SDK has both in $bin.
-$dlssFiles = @("nvngx_dlss.dll", "nvngx_dlssd.dll", "nvngx_dlssg.dll", "qvr_dlss.dll", "qvr_dlss.lib", "qvr_dlss.pdb", "qvr_dlss.exp")
-$engineFiles = @(Get-ChildItem $bin -File -ErrorAction SilentlyContinue | Where-Object { ($_.Extension -in ".exe", ".dll", ".pak" -or $_.Name -eq "ironwail.pdb") -and $_.Name -notin $dlssFiles })
+# DLSS (TEMPORAL.md 9a.3 and section 12 question 9; his decision 2026-12-01: "Fetched by the installer, optionally"):
+# our module qvr_dlss.dll (our MIT source, built against NVIDIA's DLSS SDK when it is on the build machine) ships beside
+# the exe, with licenses/nvidia-dlss.txt; NVIDIA's nvngx_dlss*.dll never does (a build machine with the SDK has them in
+# $bin): Setup's optional "NVIDIA DLSS" component downloads nvngx_dlss.dll from NVIDIA's GitHub (Installer/README.md).
+$dlssNever = @("nvngx_dlss.dll", "nvngx_dlssd.dll", "nvngx_dlssg.dll", "qvr_dlss.lib", "qvr_dlss.pdb", "qvr_dlss.exp")
+if ($NoDlssModule) { $dlssNever += "qvr_dlss.dll" }
+$engineFiles = @(Get-ChildItem $bin -File -ErrorAction SilentlyContinue | Where-Object { ($_.Extension -in ".exe", ".dll", ".pak" -or $_.Name -eq "ironwail.pdb") -and $_.Name -notin $dlssNever -and $_.Name -notlike "nvngx_*" })
+$haveDlssModule = [bool]($engineFiles | Where-Object { $_.Name -eq "qvr_dlss.dll" })
 $toolFiles = @("relight_maps.py", "vis_maps.py", "quakepak.py", "quakeimage.py", "relight_probe.py")
 # ericw-tools' light (below): Quake VR's fork, committed in Tools\ericw-tools (its README.md: source, patches,
 # hashes), or QVR_ERICW_TOOLS (a folder laid out the same: an extracted ericw-tools Windows zip).
@@ -96,6 +104,7 @@ if ($DryRun) {
     $toolFiles | ForEach-Object { "quakevr/tools/$_" }
     if ($haveEricw) { $ericwFiles + "NOTICE.txt" | ForEach-Object { "quakevr/tools/ericw-tools/$_" } }
     $licenseFiles.Keys | ForEach-Object { "licenses/$_" }
+    if ($haveDlssModule) { "licenses/nvidia-dlss.txt" }
     "QuakeVR.bat"
     "README-QuakeVR.txt"
     "manifest.json"
@@ -127,6 +136,24 @@ $licenses = Join-Path $dist "licenses"
 New-Item -ItemType Directory -Force $licenses | Out-Null
 foreach ($name in $licenseFiles.Keys) {
     Copy-Item (Join-Path $root $licenseFiles[$name]) (Join-Path $licenses $name)
+}
+# The DLSS module's notice (above: NVIDIA's own DLL is never in the package).
+if ($haveDlssModule) {
+    Set-Content -Encoding ascii (Join-Path $licenses "nvidia-dlss.txt") @"
+qvr_dlss.dll: Quake VR's optional NVIDIA DLSS module (source: Quake/vr/dlss in the Quake VR repository, MIT licence:
+Quake VR's own code, not the engine's GPL). It is built with the NVIDIA DLSS SDK (github.com/NVIDIA/DLSS) and contains NVIDIA's NGX
+SDK library in object code form, used under the NVIDIA RTX SDKs License: for use with NVIDIA graphics cards only, no
+reverse engineering. The game runs without it; it is loaded only when DLSS is chosen in flat-screen play.
+
+NVIDIA's DLSS runtime, nvngx_dlss.dll, is not included: Quake VR's Setup downloads it from NVIDIA's GitHub when its
+optional "NVIDIA DLSS" component is ticked (accepting NVIDIA's licence terms), or put it next to ironwail.exe yourself
+from github.com/NVIDIA/DLSS (lib/Windows_x86_64/rel/nvngx_dlss.dll, release 310.9.16).
+
+NVIDIA, the NVIDIA logo and DLSS are trademarks and/or registered trademarks of NVIDIA Corporation in the U.S. and
+other countries.
+"@
+} elseif (-not $NoDlssModule) {
+    Write-Warning "no qvr_dlss.dll in ${bin} (built only with NVIDIA's DLSS SDK: DLSS_SDK_DIR or C:\OHWorkspace\tools\DLSS): the package has no DLSS"
 }
 
 # The relighting scripts (docs/RELIGHTING.md), so players can relight their own maps without the
@@ -183,6 +210,12 @@ Options > Key Setup or with "bind" in the console. "vr_enabled 0" plays on the m
 Optional: relit maps and see-through water. id Software's maps can't be distributed, so
 you relight your own copy once, with quakevr\tools\relight_maps.py (Python 3) and
 ericw-tools. The steps are in docs/RELIGHTING.md in the Quake VR repository.
+
+Optional: NVIDIA DLSS for flat-screen play (RTX cards; Options > Display and Graphics >
+Upscaling > DLSS). Quake VR can't include NVIDIA's DLSS file: QuakeVR-Setup.exe's optional
+"NVIDIA DLSS" component downloads it from NVIDIA. With the zip, download nvngx_dlss.dll yourself
+from NVIDIA's GitHub (github.com/NVIDIA/DLSS, release 310.9.16, lib/Windows_x86_64/rel/) and put
+it next to ironwail.exe (licenses\nvidia-dlss.txt). Without it, Upscaling DLSS uses FSR.
 "@
 
 # Every file's size and SHA-256, for the installer (Installer/; it refuses a package whose files do not match).
