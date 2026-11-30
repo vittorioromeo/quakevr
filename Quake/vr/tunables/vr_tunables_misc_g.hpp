@@ -69,7 +69,7 @@ inline constexpr Tunable vr_gl_alias_flat{"vr_gl_alias_flat", "1", tunableValue(
 inline constexpr Tunable vr_gl_alias_vlight{"vr_gl_alias_vlight", "0", tunableValue("0")};
 inline constexpr Tunable vr_gl_foveation{"vr_gl_foveation", "0", tunableValue("0")};
 #else
-extern Tunable tunables[2727]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[2743]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_ghost_hands_solid = tunables[46];
 inline constexpr Tunable& vr_grip_fit_finger_depth = tunables[241];
 inline constexpr Tunable& vr_grip_fit_palm_depth = tunables[242];
@@ -110,25 +110,25 @@ inline constexpr Tunable& vr_gruntgun_ammo = tunables[1103];
 inline constexpr Tunable& vr_grunt_burst_damage = tunables[1104];
 inline constexpr Tunable& vr_gear_lights_sound_on = tunables[1570];
 inline constexpr Tunable& vr_gear_lights_sound_off = tunables[1571];
-inline constexpr Tunable& vr_gl_invalidate = tunables[2590];
-inline constexpr Tunable& vr_gl_alias_opaque = tunables[2591];
-inline constexpr Tunable& vr_gl_world_lite = tunables[2592];
-inline constexpr Tunable& vr_gl_alias_lite = tunables[2593];
-inline constexpr Tunable& vr_gles_define = tunables[2594];
-inline constexpr Tunable& vr_gl_lights_lite = tunables[2595];
-inline constexpr Tunable& vr_gl_lights_plain = tunables[2596];
-inline constexpr Tunable& vr_gl_mediump = tunables[2597];
-inline constexpr Tunable& vr_gl_world_unlit = tunables[2598];
-inline constexpr Tunable& vr_gl_pc_forms = tunables[2599];
-inline constexpr Tunable& vr_gl_alias_plain = tunables[2600];
-inline constexpr Tunable& vr_gl_alias_plain_mask = tunables[2601];
-inline constexpr Tunable& vr_gl_alias_gore = tunables[2602];
-inline constexpr Tunable& vr_gl_alias_body = tunables[2603];
-inline constexpr Tunable& vr_gl_alias_skin = tunables[2604];
-inline constexpr Tunable& vr_gl_alias_nofb = tunables[2605];
-inline constexpr Tunable& vr_gl_alias_flat = tunables[2606];
-inline constexpr Tunable& vr_gl_alias_vlight = tunables[2607];
-inline constexpr Tunable& vr_gl_foveation = tunables[2610];
+inline constexpr Tunable& vr_gl_invalidate = tunables[2606];
+inline constexpr Tunable& vr_gl_alias_opaque = tunables[2607];
+inline constexpr Tunable& vr_gl_world_lite = tunables[2608];
+inline constexpr Tunable& vr_gl_alias_lite = tunables[2609];
+inline constexpr Tunable& vr_gles_define = tunables[2610];
+inline constexpr Tunable& vr_gl_lights_lite = tunables[2611];
+inline constexpr Tunable& vr_gl_lights_plain = tunables[2612];
+inline constexpr Tunable& vr_gl_mediump = tunables[2613];
+inline constexpr Tunable& vr_gl_world_unlit = tunables[2614];
+inline constexpr Tunable& vr_gl_pc_forms = tunables[2615];
+inline constexpr Tunable& vr_gl_alias_plain = tunables[2616];
+inline constexpr Tunable& vr_gl_alias_plain_mask = tunables[2617];
+inline constexpr Tunable& vr_gl_alias_gore = tunables[2618];
+inline constexpr Tunable& vr_gl_alias_body = tunables[2619];
+inline constexpr Tunable& vr_gl_alias_skin = tunables[2620];
+inline constexpr Tunable& vr_gl_alias_nofb = tunables[2621];
+inline constexpr Tunable& vr_gl_alias_flat = tunables[2622];
+inline constexpr Tunable& vr_gl_alias_vlight = tunables[2623];
+inline constexpr Tunable& vr_gl_foveation = tunables[2626];
 #endif
 
 } // namespace qvr

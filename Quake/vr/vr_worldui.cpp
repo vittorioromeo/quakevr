@@ -23,7 +23,19 @@
 #include "vid.h"
 #include "draw.h"
 #include "screen.h"
+#include "vr_flatfgrab.hpp"
 #include "vr_flatholster.hpp"
+#include "vr_flatplay.hpp"
+#include "vr_flashlight.hpp"
+#include "vr_geom.hpp"
+#include "vr_grip.hpp"
+#include "vr_held.hpp"
+#include "vr_handrig.hpp"
+#include "vr_view.hpp"
+#include "tunables/vr_tunables_flat.hpp"
+#include <glm/mat3x3.hpp>
+#include <glm/matrix.hpp>
+#include <glm/gtc/quaternion.hpp>
 #include "vr_gfx.hpp"
 #include "vr_glutil.hpp"
 #include "vr_main.hpp"
@@ -36,6 +48,7 @@
 
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Container/Vector.hpp"
+#include "Zancle/Math/Acos.hpp"
 #include "Zancle/Math/Atan2.hpp"
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/Sin.hpp"
@@ -123,6 +136,11 @@ struct Test
     const cvar_t* tried{nullptr};
     bool suppressChecked{false};
     glm::vec3 viewTarget{0.f};
+    float wasPoint{1.f}; // vr_flat_wuipoint before the test
+    int settled{0};      // frames the pose has held
+    float dragU{0.6f};   // the slider's drag: where across the face the view is turned to
+    float lastValue{0.f};
+    int valueSteps{0};   // the slider's changes while dragged
     testkit::Tally tally;
 };
 
@@ -418,6 +436,86 @@ void press(bool down)
     st.heldPanel = -1;
 }
 
+// Flat-screen play: the pointing hand (his words 2026-12-01: "in flatscreen, when in range to use a world-space menu
+// panel, if both hands are empty, the left hand is placed to the side of the player's body, and the right hand points
+// with the index towards the cursor"). The main hand points (index out, the other fingers and the thumb closed: the
+// finger curls as a headset's grip held with the trigger untouched, vr_view.cpp updateFingerFrames), the other rests at
+// his side; both eased in and out together over vr_flat_wuipoint_time.
+struct FlatPoint
+{
+    float share{0.f};       // the pose's share, before its ease
+    double last{-1.0};      // cl.time of its last step
+    glm::vec3 cursor{0.f};  // the cursor's point (kept while the pose eases out)
+    glm::vec3 indexDir[2]{{1.f, 0.f, 0.f}, {1.f, 0.f, 0.f}}; // the drawn index finger's way in its hand's frame (fwd, left, up)
+    glm::vec3 indexBase[2]{glm::vec3{0.f}, glm::vec3{0.f}}; // its knuckle there (units off the hand's place)
+    bool measured[2]{false, false};
+    float off{-1.f};        // degrees the drawn index finger is off the way from its knuckle to the cursor (-1: not known)
+    float restDrop{0.f};    // the resting hand's place below its shoulder (units)
+    double clickAt{-1e9};   // cl.time of the last press of attack on a panel (the poke's start)
+    float clickPush{0.f};   // the poke's reach towards the cursor this frame (units)
+    float clickMost{0.f};   // its most since the test last cleared it
+};
+FlatPoint fp; // seat-shared: flat play is seat 1's alone (the keyboard and mouse), as st's pointer
+
+[[nodiscard]] glm::mat3 axesOf(const glm::vec3& rot)
+{
+    glm::vec3 f, r, u;
+    hands::angleVectors(rot, f, r, u);
+    return glm::mat3{f, -r, u};
+}
+
+// Unit axes: `a`, then `b` square to it (or `fallback` when `b` lies along it), then their cross.
+[[nodiscard]] glm::mat3 frameAlong(const glm::vec3& a, const glm::vec3& b, const glm::vec3& fallback)
+{
+    glm::vec3 side = b - a * glm::dot(a, b);
+    if(glm::length(side) < 1e-3f)
+    {
+        side = fallback - a * glm::dot(a, fallback);
+    }
+    side = glm::normalize(side);
+    return glm::mat3{a, side, glm::cross(a, side)};
+}
+
+[[nodiscard]] bool flatPointWanted()
+{
+    if(vrActive() || !flatplay::active() || vr_flat_wuipoint.value == 0.f || !st.hit.valid ||
+        (st.hit.source != Source::View && st.hit.source != Source::Mock))
+    {
+        return false;
+    }
+    for(int h : {HAND_OFF, HAND_MAIN})
+    {
+        if(!held::handEmpty(h) || flashlight::holds(h) || flatfgrab::busy(h))
+        {
+            return false;
+        }
+    }
+    return true;
+}
+
+// The pointing hand's index finger as last drawn, in its hand's frame (the model's own: measured, not assumed), and how far
+// off the way to the cursor it is.
+void measureIndex(int h)
+{
+    glm::vec3 p[4], palm, pos, rot;
+    if(!view::drawnFingerPoints(h, handrig::Index, p, palm) || !view::drawnHandPose(h, pos, rot) || glm::distance(p[0], p[3]) < 0.5f)
+    {
+        return;
+    }
+    const glm::mat3 toLocal = glm::transpose(axesOf(rot));
+    const glm::vec3 dir = toLocal * glm::normalize(p[3] - p[0]);
+    const glm::vec3 base = toLocal * (p[0] - pos);
+    const float k = fp.measured[h] ? 0.25f : 1.f;
+    fp.indexDir[h] = glm::normalize(fp.indexDir[h] + (dir - fp.indexDir[h]) * k);
+    fp.indexBase[h] += (base - fp.indexBase[h]) * k;
+    fp.measured[h] = true;
+    const glm::vec3 want = fp.cursor - p[0];
+    if(glm::length(want) > 1e-3f)
+    {
+        fp.off = glm::degrees(za::acos(za::clamp(glm::dot(glm::normalize(p[3] - p[0]), glm::normalize(want)), -1.f, 1.f)));
+    }
+}
+
 void testFrame();
 
 } // namespace
@@ -480,7 +578,7 @@ void render()
         }
         float t[4]{}; // the menu's canvas transform as drawn: scale x, y, offset x, y (to the canvas's -1..1)
         const int canvasWide = canvasWidth();
-        panel::drawIntoCanvas(st.canvas, canvasWide, canvasHeight, false, [&] { menu::worldDraw(p.page, t); });
+        panel::drawIntoCanvas(st.canvas, canvasWide, canvasHeight, false, [&] { menu::worldDraw(p.page, t, st.held && st.heldPanel == i); });
         if(!st.canvas.tex || t[0] == 0.f || t[1] == 0.f)
         {
             continue;
@@ -565,9 +663,111 @@ bool attack(bool down)
     if(!st.held && st.hit.valid && (st.hit.source == Source::View || st.hit.source == Source::Mock) && key_dest == key_game)
     {
         press(true);
+        fp.clickAt = cl.time; // (the pointing hand's poke: flatPose)
         return true;
     }
     return false;
+}
+
+float flatPointShare(int hand)
+{
+    return hand == HAND_MAIN && !vrActive() && flatplay::active() ? geom::smooth01(fp.share) : 0.f;
+}
+
+void flatPose(hands::State& s, const glm::vec3& aim)
+{
+    const double dt = fp.last >= 0.0 ? za::clamp(cl.time - fp.last, 0.0, 0.1) : 0.0;
+    fp.last = cl.time;
+    const bool want = flatPointWanted();
+    if(want)
+    {
+        fp.cursor = st.hit.point;
+    }
+    const float time = za::clamp(vr_flat_wuipoint_time.value, 0.02f, 2.f);
+    fp.share = za::clamp(fp.share + (want ? 1.f : -1.f) * static_cast<float>(dt) / time, 0.f, 1.f);
+    fp.off = -1.f;
+    const float k = geom::smooth01(fp.share);
+    if(k <= 0.f || vrActive() || !flatplay::active())
+    {
+        return;
+    }
+    // The frame the flat hands are placed in (the view's yaw and roll, its pitch held to vr_flat_pose_pitch).
+    const float posePitch = za::clamp(vr_flat_pose_pitch.value, 0.f, 90.f);
+    glm::vec3 fwd, right, up;
+    hands::angleVectors(glm::vec3{za::clamp(aim.x, -posePitch, posePitch), aim.y, aim.z}, fwd, right, up);
+    const float span = flatplay::armReach();
+    const glm::vec3 nudge = flatplay::eyeNudge(aim);
+    const glm::vec3 worldUp{0.f, 0.f, 1.f};
+
+    // The other hand at his side: placed off its shoulder, turned from level (its fingers down, turned and rolled in).
+    {
+        const int h = HAND_OFF;
+        const float side = -1.f;
+        const glm::vec3 shoulder = flatplay::shoulderOf(s, h) + nudge;
+        const glm::vec3 pos = shoulder + (fwd * flatplay::poseNum(vr_flat_wuipoint_rest_fwd) +
+                                             right * (side * flatplay::poseNum(vr_flat_wuipoint_rest_out)) -
+                                             up * flatplay::poseNum(vr_flat_wuipoint_rest_down)) *
+                                             span;
+        const glm::vec3 rot{za::clamp(vr_flat_wuipoint_rest_pitch.value, -90.f, 90.f),
+            aim.y + side * za::clamp(vr_flat_wuipoint_rest_yaw.value, -90.f, 90.f), side * za::clamp(vr_flat_wuipoint_rest_roll.value, -180.f, 180.f)};
+        flatfgrab::blendHand(s, h, pos, axesOf(rot), k);
+        fp.restDrop = glm::dot(shoulder - s.pos[h], worldUp);
+    }
+
+    // The main hand: off its shoulder, turned so its index finger (as its model has it: measureIndex) lies on the line
+    // from its knuckle to the cursor, the palm down, rolled in by vr_flat_wuipoint_roll.
+    const int h = HAND_MAIN;
+    const float side = h == HAND_OFF ? -1.f : 1.f;
+    const glm::vec3 pos = flatplay::shoulderOf(s, h) + nudge +
+                          (fwd * flatplay::poseNum(vr_flat_wuipoint_fwd) + right * (side * flatplay::poseNum(vr_flat_wuipoint_out)) -
+                              up * flatplay::poseNum(vr_flat_wuipoint_down)) *
+                              span;
+    const grip::HandFrame hf = grip::handFrame(h, h == HAND_OFF, true);
+    const glm::vec3 palmLocal =
+        glm::length(hf.palmNormal) > 1e-3f ? glm::normalize(hf.palmNormal) : glm::vec3{0.f, h == HAND_OFF ? -1.f : 1.f, 0.f};
+    glm::vec3 indexLocal = fp.indexDir[h];
+    if(!fp.measured[h])
+    {
+        indexLocal = glm::normalize(glm::vec3{1.f, 0.f, 0.f} - palmLocal * palmLocal.x);
+    }
+    const glm::mat3 local = frameAlong(indexLocal, palmLocal, glm::vec3{0.f, 0.f, 1.f});
+    const float yaw = glm::radians(-side * za::clamp(vr_flat_wuipoint_yaw.value, -45.f, 45.f));
+    const float pitch = glm::radians(-za::clamp(vr_flat_wuipoint_pitch.value, -45.f, 45.f));
+    const float roll = glm::radians(side * za::clamp(vr_flat_wuipoint_roll.value, -180.f, 180.f));
+    glm::mat3 axes = axesOf(aim);
+    glm::vec3 from = pos;
+    for(int pass = 0; pass < 2; pass++) // (the knuckle is off the hand's place: aimed again from where it lands)
+    {
+        glm::vec3 dir = fp.cursor - from;
+        dir = glm::length(dir) > 1e-3f ? glm::normalize(dir) : fwd;
+        dir = glm::angleAxis(yaw, worldUp) * dir;
+        glm::vec3 across = glm::cross(dir, worldUp);
+        across = glm::length(across) > 1e-3f ? glm::normalize(across) : right;
+        dir = glm::normalize(glm::angleAxis(pitch, across) * dir);
+        const glm::vec3 palmDown = -worldUp - dir * glm::dot(dir, -worldUp);
+        const glm::vec3 palm = glm::angleAxis(roll, dir) * (glm::length(palmDown) > 1e-3f ? glm::normalize(palmDown) : -up);
+        axes = frameAlong(dir, palm, -up) * glm::transpose(local);
+        from = pos + axes * fp.indexBase[h];
+    }
+    // The click's poke (his words 2026-12-01, words_1201f: "a 'click motion' towards the center of the screen on a rising
+    // edge of the attack button press"): out towards the cursor quickly (the first 40% of vr_flat_wuipoint_click_time),
+    // back more slowly, vr_flat_wuipoint_click_reach units at its most; the finger keeps its aim.
+    const float clickTime = za::clamp(vr_flat_wuipoint_click_time.value, 0.04f, 2.f);
+    const float u = static_cast<float>((cl.time - fp.clickAt) / clickTime);
+    float poke = 0.f;
+    if(u >= 0.f && u < 1.f)
+    {
+        poke = u < 0.4f ? geom::smooth01(u / 0.4f) : 1.f - geom::smooth01((u - 0.4f) / 0.6f);
+    }
+    glm::vec3 toCursor = fp.cursor - pos;
+    toCursor = glm::length(toCursor) > 1e-3f ? glm::normalize(toCursor) : fwd;
+    fp.clickPush = poke * za::clamp(vr_flat_wuipoint_click_reach.value, 0.f, 32.f) * k;
+    fp.clickMost = za::max(fp.clickMost, fp.clickPush);
+    flatfgrab::blendHand(s, h, pos + toCursor * fp.clickPush, axes, k);
+    if(k >= 0.999f)
+    {
+        measureIndex(h);
+    }
 }
 
 } // namespace qvr::worldui
@@ -668,6 +868,20 @@ void test_f()
 
 constexpr int testGiveUp = 200;
 
+// The view turned (as the mouse turns it: cl.viewangles) so its middle is on panel 0 at `across`, `down` of its face.
+void aimView(float across, float down)
+{
+    if(st.panels.empty())
+    {
+        return;
+    }
+    const Panel& p = st.panels[0];
+    const glm::vec3 spot = p.origin + p.right * ((across - 0.5f) * 2.f * p.halfW) + p.up * ((0.5f - down) * 2.f * p.halfH);
+    const glm::vec3 d = spot - glm::vec3{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
+    cl.viewangles[PITCH] = -glm::degrees(za::atan2(d.z, glm::length(glm::vec2{d.x, d.y})));
+    cl.viewangles[YAW] = glm::degrees(za::atan2(d.y, d.x));
+}
+
 void testEnd()
 {
     Test& t = st.test;
@@ -697,6 +911,7 @@ void testFrame()
     const auto next = [] {
         st.test.step++;
         st.test.frames = 0;
+        st.test.settled = 0;
     };
     seatinput_t* const in = CL_SeatInput();
     switch(t.step)
@@ -813,6 +1028,114 @@ void testFrame()
             {
                 t.tally.check(true, name, va("the view's middle from in front: on it at %.2f %.2f of its face", st.hit.face.x,
                                               st.hit.face.y));
+                if(!flatplay::active())
+                {
+                    testEnd();
+                    return;
+                }
+                t.wasPoint = vr_flat_wuipoint.value;
+                Cbuf_AddText("tune vr_flat_wuipoint 1\n");
+                next();
+            }
+            return;
+        case 6:
+            // The pointing hand (flat play, both hands empty): eased in, its fingers settled (a second at the full pose),
+            // the drawn index finger on the line to the cursor, the other hand down at his side.
+            if(fp.share >= 1.f && fp.off >= 0.f && ++t.settled >= 72)
+            {
+                t.tally.check(fp.off < 8.f, name, va("flat, hands empty: the drawn index finger points at the cursor (%.1f deg off)", fp.off));
+                t.tally.check(fp.restDrop > 0.4f * flatplay::armReach(), name,
+                    va("the other hand rests at his side (%.1f units below its shoulder)", fp.restDrop));
+                Cbuf_AddText("screenshot\n"); // (his review: pointing, then as before)
+                t.scanV = 0.5f;
+                next();
+            }
+            return;
+        case 7:
+        {
+            // A slider row under the view's middle (the face scanned down from its middle, a step every other frame: the
+            // view turned there, the mouse moved there).
+            aimView(0.6f, t.scanV);
+            if((t.frames & 1) == 0)
+            {
+                return;
+            }
+            cvar_t* setting = nullptr;
+            (void)menu::worldRow(setting);
+            // (The view's middle there already: on the slider's track, where a press grabs it, as in the menu.)
+            if(st.hit.valid && st.hit.source == Source::View && za::fabs(st.hit.face.x - 0.6f) < 0.02f && setting &&
+                menu::worldRowSlider())
+            {
+                t.setting = setting;
+                t.was = za::String{setting->string};
+                t.lastValue = setting->value;
+                t.valueSteps = 0;
+                fp.clickMost = 0.f;
+                Con_Printf("worldui_test: slider %s %s at %.2f down: the attack key held (K_MOUSE1 down)\n", setting->name,
+                    setting->string, t.scanV);
+                Key_Event(K_MOUSE1, true); // (the real key: its binding's +attack)
+                t.dragU = 0.74f; // (the sliders' track: about 0.58 to 0.76 across this clip)
+                next();
+                return;
+            }
+            t.scanV = t.scanV >= 0.96f ? 0.04f : t.scanV + 0.04f;
+            if(t.frames > 120)
+            {
+                t.tally.check(false, name, "a slider row under the view's middle somewhere on the face");
+                testEnd();
+            }
+            return;
+        }
+        case 8:
+            // Held: the view swept along the slider (as the mouse turns it), the slider following.
+            aimView(t.dragU, t.scanV);
+            if(!st.held)
+            {
+                return; // (the key's +attack not run yet)
+            }
+            if(t.settled++ == 0)
+            {
+                t.tally.check((in->attack.state & 1) == 0, name, "the attack key held on the slider: the game's attack not pressed");
+            }
+            if(t.setting->value != t.lastValue)
+            {
+                t.valueSteps++;
+                t.lastValue = t.setting->value;
+            }
+            if(t.settled % 10 == 1)
+            {
+                Con_Printf("worldui_test: drag at %.3f: hit %d menu %.1f %.1f, %s %s\n", t.dragU, st.hit.valid ? 1 : 0, st.hit.menu.x,
+                    st.hit.menu.y, t.setting->name, t.setting->string);
+            }
+            t.dragU -= 0.005f;
+            if(t.dragU <= 0.5f)
+            {
+                Key_Event(K_MOUSE1, false);
+                next();
+            }
+            return;
+        case 9:
+            if(st.held)
+            {
+                return;
+            }
+            Con_Printf("worldui_test: dragged %s %s -> %s, %d steps\n", t.setting->name, t.was.cStr(), t.setting->string, t.valueSteps);
+            t.tally.check(t.valueSteps >= 3, name,
+                va("the attack key held, the view swept along the slider: it followed (%d changes, %s -> %s)", t.valueSteps,
+                    t.was.cStr(), t.setting->string));
+            t.tally.check(fp.clickMost > 0.5f * za::clamp(vr_flat_wuipoint_click_reach.value, 0.f, 32.f), name,
+                va("the press poked the pointing hand towards the cursor (%.1f units at its most)", fp.clickMost));
+            Cvar_Set(t.setting->name, t.was.cStr());
+            t.setting = nullptr;
+            aimView(0.5f, 0.5f);
+            Cbuf_AddText("tune vr_flat_wuipoint 0\n");
+            next();
+            return;
+        case 10:
+            if(fp.share <= 0.f && ++t.settled >= 36)
+            {
+                t.tally.check(true, name, "vr_flat_wuipoint 0: the hands back to their own pose");
+                Cbuf_AddText(va("screenshot\ntune vr_flat_wuipoint %g\n", t.wasPoint));
                 testEnd();
             }
             return;

@@ -269,9 +269,9 @@ private:
 
 } // namespace
 
-void qvr::menu::worldDraw(int page, float (&transform)[4])
+void qvr::menu::worldDraw(int page, float (&transform)[4], bool held)
 {
-    const WorldScope scope{page, false};
+    const WorldScope scope{page, held};
     drawnInstance = worldInstance;
     M_DrawPanel();
     drawnInstance = -1;
@@ -338,6 +338,18 @@ const char* qvr::menu::worldRow(cvar_t*& setting)
     }
     setting = list[cursor].cvar;
     return rowLabel(list[cursor]);
+}
+
+bool qvr::menu::worldRowSlider()
+{
+    const MenuInstance& w = menuInstances[worldInstance];
+    if(!w.open || w.page < 0 || w.page >= pageCount)
+    {
+        return false;
+    }
+    const auto& list = items(w.page);
+    const int cursor = w.cursors[w.page];
+    return cursor >= 0 && cursor < static_cast<int>(list.size()) && list[cursor].kind == Item::Slider && list[cursor].cvar;
 }
 
 void qvr::menu::panels_f()

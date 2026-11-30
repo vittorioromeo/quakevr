@@ -121,6 +121,7 @@
 #include "vr_units.hpp"
 #include "vr_weapon_ids.h"
 #include "vr_weapons.hpp"
+#include "vr_worldui.hpp"
 #include "vr_weaponwheel.hpp"
 
 #include "Zancle/Base/Exchange.hpp"
@@ -5501,6 +5502,8 @@ void poseHands(hands::State& s, const glm::vec3& aim)
     // The quick grenade's hand (vr_flatgrenade.cpp) and the hands' swap (vr_flatswap.cpp), over all of it.
     QVR_TRACY_CALL("flat pose: grenade", flatgrenade::apply(s));
     QVR_TRACY_CALL("flat pose: swap", flatswap::apply(s));
+    // At a world menu panel with both hands empty: the main hand points at its cursor, the other rests (vr_worldui.cpp).
+    QVR_TRACY_CALL("flat pose: world panel pointing", worldui::flatPose(s, aim));
     // A shove turns the hand to its palm at the target, the fingers up (vr_flat_shove_palm; his notes 2026-11-10), a
     // weapon in it turned with it (the two-handed shove of a weapon in each hand keeps them held). Last, over the rest's
     // hang (it eases out as the shove starts) and the gun's own aim at the crosshair's point (flatsight's: a gun's turn

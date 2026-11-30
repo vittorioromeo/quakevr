@@ -31,7 +31,8 @@ inline constexpr int instanceSlots = instanceCount + 1;
 // it for another page: back on `page`). Draws it into the canvas being drawn (as drawInstance), moves its mouse to
 // (x, y) (menu coordinates: VR_Menu_Mousemove), and presses (click) or lets go of the left button there.
 // worldDraw's `transform`: the menu canvas's as drawn (scale x, y, offset x, y: menu coordinates to the canvas's -1..1).
-void worldDraw(int page, float (&transform)[4]);
+// `held`: the click is held on it (a slider's drag: the drawing lets a grab go when the button is up).
+void worldDraw(int page, float (&transform)[4], bool held = false);
 void worldMouse(int page, float x, float y, bool held);
 void worldClick(int page, bool down);
 // The page whose title is `title` (any case; the {menu:...} specs' first part), -1 when none.
@@ -40,6 +41,8 @@ void worldClick(int page, bool down);
 [[nodiscard]] const char* pageTitle(int page);
 // The world instance's selected row on its page: its label ("" none) and its setting (nullptr: none), for tests.
 [[nodiscard]] const char* worldRow(cvar_t*& setting);
+// Whether that row is a slider (a held click drags it), for tests.
+[[nodiscard]] bool worldRowSlider();
 [[nodiscard]] int currentInstance();
 void selectInstance(int instance);
 [[nodiscard]] bool instanceOpen(int instance); // (the first: while the menu is open)
