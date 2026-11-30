@@ -15,6 +15,7 @@
 #include "glquake.h"
 #include "SDL_atomic.h"
 #include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Base/Strstr.hpp"
 #include "vr_profile.h"
 #include "vr_profile.hpp"
 #include "cvars/vr_cvars_misc_p.hpp"
@@ -176,7 +177,7 @@ void segmentRow(const Row& r)
     if(r.count[VR_PERF_MARK])
     {
         segmentEnd();
-        const char* m = strstr(r.detail, "mark:");
+        const char* m = ZA_STRSTR(r.detail, "mark:");
         if(m)
         {
             m += 5;

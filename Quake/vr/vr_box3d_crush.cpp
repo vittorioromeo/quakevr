@@ -1,10 +1,10 @@
-#include <stdint.h>
 #include <glm/vec3.hpp>
 #include <glm/geometric.hpp>
 #include "q_defs.h"
 #include "pr_comp.h"
 #include "progs.h"
 #include "console.h"
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Container/Array.hpp"
 #include "vr_progs.hpp"
@@ -83,7 +83,7 @@ struct Squeeze
         const b3ContactData& c = contacts[static_cast<za::SizeT>(i)];
         const bool isA = B3_ID_EQUALS(b3Shape_GetBody(c.shapeIdA), body);
         const b3ShapeId other = isA ? c.shapeIdB : c.shapeIdA;
-        const uint64_t cat = b3Shape_GetFilter(other).categoryBits;
+        const za::U64 cat = b3Shape_GetFilter(other).categoryBits;
         if((cat & (catWorld | catMover)) == 0u)
         {
             continue;
@@ -192,7 +192,7 @@ struct Squeeze
 [[nodiscard]] int crushJoint(const RagdollBodies& r, int b, const glm::vec3& at)
 {
     const ragdoll::Rig& rig = *r.rig;
-    const uint32_t head = ragdoll::headBones(rig);
+    const za::U32 head = ragdoll::headBones(rig);
     if(rig.bones[b].joint == ragdoll::Joint::Loose ||
         (ragdoll::boneRegion(rig.bones[b]) == VR_REGION_NONE && !ragdoll::limbJoint(rig, b)))
     {

@@ -14,13 +14,14 @@
 // the bones a cut takes, where a piece is for its debris); the client draws each worn piece as an entity of its own (a
 // listen server's view: the server's bodies as drawn; a remote client draws none yet).
 
-#include <stdint.h>
 #include "q_defs.h"
 #include "progs.h"
 #include "render.h"
 #include "gl_model.h"
 
 #include <glm/fwd.hpp>
+
+#include "Zancle/Base/IntTypes.hpp"
 
 namespace qvr::beastarmour
 {
@@ -49,7 +50,7 @@ inline constexpr int maxEntryCodes = entryStride * 16;
 // agarmor's queries for a beast (agarmor::shotPiece, pieceAt, pieceBones, plateWhere).
 [[nodiscard]] int shotPiece(struct edict_s* ent, const float* at, const float* dir, int mask);
 [[nodiscard]] int pieceAt(struct edict_s* ent, const float* at);
-[[nodiscard]] uint32_t pieceBones(struct edict_s* ent, int slot);
+[[nodiscard]] za::U32 pieceBones(struct edict_s* ent, int slot);
 void plateWhere(struct edict_s* ent, int code, int what, float* out);
 
 // The client (agarmor::relink): begin a frame's entities, then each beast entity `e` (number `num`) wearing `type` on
@@ -111,7 +112,7 @@ struct JunctionCheck
     int cols{0}; // (its columns: those both pieces have an edge in, or all round with `fill`)
 };
 // A hash of kind `kind`'s junctions' leather as made (vertices, normals, weights, triangles): the tests' "as before".
-[[nodiscard]] uint32_t leatherHash(int kind);
+[[nodiscard]] za::U32 leatherHash(int kind);
 [[nodiscard]] JunctionCheck checkJunction(struct edict_s* ent, int slot, int pieces);
 // The tests (ROUND26.md, "armourlook"): piece `slot` of kind `kind` made shaped ("<piece model>#tweak") against its own .mdl,
 // drawn as client entity `num` is: the same skins (so their normal maps, mipmaps and filtering), the same triangles, each

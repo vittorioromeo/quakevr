@@ -5,13 +5,13 @@
 // loaded (dlopen RTLD_NOLOAD): no EGL headers or link dependency.
 
 #pragma once
+#include "Zancle/Base/IntTypes.hpp"
 
-#include <stdint.h>
 
 namespace qvr::xrgl
 {
 
-enum class Api : uint8_t
+enum class Api : za::U8
 {
     None,
     Glx,
@@ -28,7 +28,7 @@ struct Binding
     void* display{nullptr};
     unsigned long drawable{0};
     void* fbConfig{nullptr};
-    uint32_t visualId{0};
+    za::U32 visualId{0};
     // EGL
     void* eglDisplay{nullptr};
     void* eglConfig{nullptr};

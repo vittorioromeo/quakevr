@@ -16,6 +16,7 @@
 #include "gl_texmgr.h"
 #include "glquake.h"
 #include "Zancle/Base/Macros.hpp"
+#include "Zancle/Math/Sqrt.hpp"
 #include "vr_engine_render.hpp"
 #include "vr_jobs.hpp"
 #include "vr_tracy.h"
@@ -205,7 +206,7 @@ static void TexMgr_ShadingToNormals (const MaskView &hm, byte *data, int width, 
 			n[0] = -gx * (scale / 8.f);
 			n[1] = gy * (scale / 8.f); // green up: against the rows
 			n[2] = 1.f;
-			len = 1.f / sqrtf (n[0] * n[0] + n[1] * n[1] + n[2] * n[2]);
+			len = 1.f / ZA_MATH_SQRTF (n[0] * n[0] + n[1] * n[1] + n[2] * n[2]);
 			out[0] = (byte) CLAMP (0, (int)((n[0] * len * 0.5f + 0.5f) * 255.f + 0.5f), 255);
 			out[1] = (byte) CLAMP (0, (int)((n[1] * len * 0.5f + 0.5f) * 255.f + 0.5f), 255);
 			out[2] = (byte) CLAMP (0, (int)((n[2] * len * 0.5f + 0.5f) * 255.f + 0.5f), 255);
@@ -553,7 +554,7 @@ static void TexMgr_SkinToNormals (const MaskView &hm, byte *data, int width, int
 						jt[si*3+0] = sd[0] * sd[0];
 						jt[si*3+1] = sd[1] * sd[1];
 						jt[si*3+2] = sd[0] * sd[1];
-						bins[si] = wgt[si] >= 1.f ? (short) CLAMP (0, (int)(sqrtf (sd[0] * sd[0] + sd[1] * sd[1]) * 1024.f), 255) : -1;
+						bins[si] = wgt[si] >= 1.f ? (short) CLAMP (0, (int)(ZA_MATH_SQRTF (sd[0] * sd[0] + sd[1] * sd[1]) * 1024.f), 255) : -1;
 					}
 				});
 				ZA_MEMSET(fhist, 0, sizeof (fhist));
@@ -582,7 +583,7 @@ static void TexMgr_SkinToNormals (const MaskView &hm, byte *data, int width, int
 						jxx = jt[i*3+0]; jyy = jt[i*3+1]; jxy = jt[i*3+2];
 						tr = jxx + jyy;
 						coh = tr > 1e-12f ? ((jxx - jyy) * (jxx - jyy) + 4.f * jxy * jxy) / (tr * tr) : 0.f; // ((l1 - l2) / (l1 + l2))^2
-						keep = TexMgr_Smoothstep (fnoise * 0.8f, fnoise * 2.5f, sqrtf (gl)) * (0.35f + 0.65f * coh) *
+						keep = TexMgr_Smoothstep (fnoise * 0.8f, fnoise * 2.5f, ZA_MATH_SQRTF (gl)) * (0.35f + 0.65f * coh) *
 							gl / (gl + SKIN_COLOR * gc + 1e-9f) * fine[i] * SKIN_FINE;
 						if (add)
 						{
@@ -601,7 +602,7 @@ static void TexMgr_SkinToNormals (const MaskView &hm, byte *data, int width, int
 			// forms: the slopes of broader blurs (a blurred step's slope falls as 1 / sigma: made up for by its square root)
 			const int fs = (int) step - 1;
 			int r = radius[fs] * q_max (1, (int)(texelsperunit + 0.5f)); // an image finer than the skin: as wide on the model
-			float k = formweight[fs] * sqrtf (sqrtf (r * (r + 1.f)));
+			float k = formweight[fs] * ZA_MATH_SQRTF (ZA_MATH_SQRTF (r * (r + 1.f)));
 			TexMgr_BlurIslands (blur, col, wgt, width, height, r, scratch);
 			TexMgr_ForRows (height, count, [&] (int y)
 			{
@@ -651,7 +652,7 @@ static void TexMgr_SkinToNormals (const MaskView &hm, byte *data, int width, int
 		for (i = 0; i < count; i++)
 			if (wgt[i] >= 1.f)
 			{
-				tilts[CLAMP (0, (int)(sqrtf (gx[i] * gx[i] + gy[i] * gy[i]) * scale * 64.f), 255)]++;
+				tilts[CLAMP (0, (int)(ZA_MATH_SQRTF (gx[i] * gx[i] + gy[i] * gy[i]) * scale * 64.f), 255)]++;
 				all++;
 			}
 		for (p90 = 0, below = 0; p90 < 255 && below + tilts[p90] < all * 9 / 10; p90++)
@@ -670,14 +671,14 @@ static void TexMgr_SkinToNormals (const MaskView &hm, byte *data, int width, int
 		byte *out = data + i * 4;
 		n[0] = -gx[i] * scale;
 		n[1] = gy[i] * scale; // green up: against the rows
-		t = sqrtf (n[0] * n[0] + n[1] * n[1]);
+		t = ZA_MATH_SQRTF (n[0] * n[0] + n[1] * n[1]);
 		if (t > 1e-6f)
 		{
 			float c = tanhf (t / SKIN_BEVEL) * SKIN_BEVEL / t;
 			n[0] *= c;
 			n[1] *= c;
 		}
-		len = 1.f / sqrtf (n[0] * n[0] + n[1] * n[1] + 1.f);
+		len = 1.f / ZA_MATH_SQRTF (n[0] * n[0] + n[1] * n[1] + 1.f);
 		out[0] = (byte) CLAMP (0, (int)((n[0] * len * 0.5f + 0.5f) * 255.f + 0.5f), 255);
 		out[1] = (byte) CLAMP (0, (int)((n[1] * len * 0.5f + 0.5f) * 255.f + 0.5f), 255);
 		out[2] = (byte) CLAMP (0, (int)((len * 0.5f + 0.5f) * 255.f + 0.5f), 255);

@@ -1,6 +1,5 @@
 // vr_progs.cpp -- binds the Quake VR QuakeC entry points, globals and spawn parms.
 
-#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include "vr_ad.hpp"
@@ -886,7 +885,7 @@ void qvr::progs::testRemove_f()
         for(int i = svs.maxclients + 1; i < qcvm->num_edicts; ++i)
         {
             edict_t* const ed = EDICT_NUM(i);
-            if(!ed->free && !strcmp(PR_GetString(ed->v.classname), arg))
+            if(!ed->free && !ZA_STRCMP(PR_GetString(ed->v.classname), arg))
             {
                 ED_Free(ed);
                 ++removed;
@@ -918,7 +917,7 @@ void qvr::progs::modelCheck_f()
     const bool verbose = Cmd_Argc() > 1 && Q_atoi(Cmd_Argv(1)) != 0;
     progs::ServerVm serverVm;
     int models = 0;
-    uint32_t hash = 2166136261u; // FNV-1a of the list, in order (two sessions' lists compared)
+    za::U32 hash = 2166136261u; // FNV-1a of the list, in order (two sessions' lists compared)
     for(int i = 1; i < MAX_MODELS && sv.model_precache[i]; i++, models++)
     {
         for(const char* c = sv.model_precache[i]; *c; c++)

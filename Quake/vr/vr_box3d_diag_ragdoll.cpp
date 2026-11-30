@@ -2,7 +2,6 @@
 // environment-hit and blast tests, a prop dropped on a corpse. Moved out of vr_box3d_diag.cpp; what they share with
 // it is vr_box3d_diag_internal.hpp.
 
-#include <stdint.h>
 #include <glm/vec3.hpp>
 #include <glm/common.hpp>
 #include <glm/geometric.hpp>
@@ -20,6 +19,7 @@
 #include "client.h"
 #include "gl_model.h"
 #include "world.h"
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "vr_ragactive.hpp"
@@ -452,7 +452,7 @@ void corpseList_f()
                 continue;
             }
             const b3ShapeId other = B3_ID_EQUALS(b3Shape_GetBody(cd.shapeIdA), s.body) ? cd.shapeIdB : cd.shapeIdA;
-            const uint64_t category = b3Shape_GetFilter(other).categoryBits;
+            const za::U64 category = b3Shape_GetFilter(other).categoryBits;
             props += (category & catProp) ? 1 : 0;
             hands += (category & (catHeld | catReach)) ? 1 : 0;
             level += (category & (catWorld | catMover)) ? 1 : 0;

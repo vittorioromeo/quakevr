@@ -108,7 +108,7 @@ struct QuestExtensions
     bool refreshRate{false};
     bool perfSettings{false};
     bool foveation{false};      // (the three extensions together)
-    uint8_t foveationParts{0}; // the three's bits, as offered (want)
+    za::U8 foveationParts{0}; // the three's bits, as offered (want)
     // Application SpaceWarp (XR_FB_space_warp, vr_xr_spacewarp): enabled when offered; usable once the system's
     // properties give its motion vector images' size (spaceWarpProperties).
     bool spaceWarp{false};
@@ -365,8 +365,8 @@ private:
     struct Swapchain
     {
         XrSwapchain handle{XR_NULL_HANDLE};
-        int32_t width{0};
-        int32_t height{0};
+        za::I32 width{0};
+        za::I32 height{0};
         za::Vector<SwapchainImageGl> images;
     };
 
@@ -405,8 +405,8 @@ private:
     bool spaceWarpReleased[2]{false, false}; // this frame's, both: the frame carries them
     SpaceWarpFrame spaceWarpFrame;
     [[nodiscard]] bool ensureSpaceWarpSwapchains();
-    int32_t panelFailedWidth{0}; // the size its swapchain failed at in this session, or is being made at (ensurePanelSwapchain)
-    int32_t panelFailedHeight{0};
+    za::I32 panelFailedWidth{0}; // the size its swapchain failed at in this session, or is being made at (ensurePanelSwapchain)
+    za::I32 panelFailedHeight{0};
     // Swapchains replaced mid-session (the panel at a new size, the eyes' new images) are destroyed only after
     // retireFrames more frames ended without them (retireSwapchain, destroyRetired): the Quest's runtime, worn, still
     // composites the last frames that showed them, and destroying the loading panel's swapchain at once as the hub's
@@ -421,7 +421,7 @@ private:
     Retired retired[retiredMax];
     void retireSwapchain(Swapchain& sc);
     void destroyRetired(bool all); // after each frame (those retired long enough), or all of them (the session's end)
-    int64_t colorFormat{GL_RGBA8};
+    za::I64 colorFormat{GL_RGBA8};
     bool panelPending{false}; // an image was released for the frame being finished
     bool panelShown{false};   // the panel was in the last submitted frame (keeps its place)
     double panelLastShown{-10.0};
@@ -490,9 +490,9 @@ private:
     bool runtimeFaulted{false};                   // it crashed inside a guarded call (guarded): this start fails
     char faultText[512]{};                        // "xrEnumerateSwapchainImages: an access violation reading 0x0 in ..."
     char crashBase[1024]{};                       // the crash report's VR line: the runtime, its version, the headset
-    za::Vector<int64_t> offeredFormats;           // xrEnumerateSwapchainFormats' (createSwapchain checks against it)
-    uint32_t maxImageWidth{0};                    // the system's largest swapchain image (0: not known)
-    uint32_t maxImageHeight{0};
+    za::Vector<za::I64> offeredFormats;           // xrEnumerateSwapchainFormats' (createSwapchain checks against it)
+    za::U32 maxImageWidth{0};                    // the system's largest swapchain image (0: not known)
+    za::U32 maxImageHeight{0};
 #ifdef _WIN32
     HDC glDC{nullptr};                            // the game's GL context, as bound to the session
     HGLRC glRC{nullptr};
@@ -642,10 +642,10 @@ private:
     // A swapchain of width x height images in colorFormat, validated against what the runtime offered (the format,
     // the size, the sample count), each request logged before the call; the images checked (a count, none zero).
     // (format: 0 colorFormat; SpaceWarp's give theirs)
-    bool createSwapchain(Swapchain& sc, int32_t width, int32_t height, XrSwapchainUsageFlags usage, const char* what,
-        int64_t format = 0);
+    bool createSwapchain(Swapchain& sc, za::I32 width, za::I32 height, XrSwapchainUsageFlags usage, const char* what,
+        za::I64 format = 0);
 
-    [[nodiscard]] static const char* glFormatName(int64_t format);
+    [[nodiscard]] static const char* glFormatName(za::I64 format);
 
     // The GL texture of the swapchain's next image, acquired and waited for; 0 on failure.
     [[nodiscard]] unsigned acquireImage(const Swapchain& sc);

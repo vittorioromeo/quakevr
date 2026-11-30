@@ -59,12 +59,12 @@
 #include "Zancle/Math/Fabs.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sin.hpp"
+#include "Zancle/Math/Sqrt.hpp"
 #include "vr_api.h"
 
 #include "SDL_events.h"
 #include "SDL_mouse.h"
 
-#include <math.h>
 #include <stdio.h>
 #include "vr_seat.hpp"
 
@@ -513,7 +513,7 @@ void basisOf(const glm::vec3& angles, glm::vec3& fwd, glm::vec3& right, glm::vec
 {
     const glm::vec3 na = glm::normalize(a), nb = glm::normalize(b);
     const float d = za::clamp(glm::dot(na, nb), -1.f, 1.f);
-    return za::atan2(sqrtf(za::max(0.f, 1.f - d * d)), d) * radToDeg; // asin, without asin
+    return za::atan2(ZA_MATH_SQRTF(za::max(0.f, 1.f - d * d)), d) * radToDeg; // asin, without asin
 }
 
 // Quake units to centimetres (the units the weapon pages work in).
@@ -774,7 +774,7 @@ void alignRun(const int hand, const bool apply)
         // The sight axis as the two angles the store holds (the shot's, which the menu's Shot Pitch / Shot Yaw are).
         const float yawLeft = -za::atan2(glm::dot(axis, aimRight), glm::dot(axis, aimFwd)) * radToDeg;
         const float uz = za::clamp(glm::dot(axis, aimUp), -1.f, 1.f);
-        const float upDeg = za::atan2(uz, sqrtf(za::max(0.f, 1.f - uz * uz))) * radToDeg;
+        const float upDeg = za::atan2(uz, ZA_MATH_SQRTF(za::max(0.f, 1.f - uz * uz))) * radToDeg;
         const float storePitch = upDeg; // the store's own sign: weapons::shotAngles pitches the shot UP by Shot Pitch
         const float storeYaw = mount.mirrored ? -yawLeft : yawLeft; // as weapons::shotAngles mirrors the off hand's
         const glm::vec3 d = mount.muzzle - rear; // how far the muzzle sits off the line your sights draw
@@ -1607,7 +1607,7 @@ void camOrbit(const glm::vec2& d)
     // its asin taken with atan2, as angleBetweenDeg above does).
     const glm::vec3 look = r * (-1.f / dist);
     float yaw = za::atan2(look.y, look.x) * radToDeg;
-    float pitch = -za::atan2(look.z, sqrtf(look.x * look.x + look.y * look.y)) * radToDeg;
+    float pitch = -za::atan2(look.z, ZA_MATH_SQRTF(look.x * look.x + look.y * look.y)) * radToDeg;
     yaw -= d.x * o;
     pitch = za::clamp(pitch + d.y * o, -camPitchMax, camPitchMax);
     const glm::vec3 aimed = forwardOf({pitch, yaw, 0.f});

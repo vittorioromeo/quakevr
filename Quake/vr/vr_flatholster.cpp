@@ -37,6 +37,7 @@
 #include "keys.h"
 #include "host.h"
 #include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Base/Strlen.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_flatswap.hpp"
@@ -566,7 +567,7 @@ void carriedLook(const Contents& c, int h, const char*& name, const char*& model
     {
         *dot = 0;
     }
-    for(size_t n = strlen(out); n > 0 && out[n - 1] >= '0' && out[n - 1] <= '9'; n--)
+    for(size_t n = ZA_STRLEN(out); n > 0 && out[n - 1] >= '0' && out[n - 1] <= '9'; n--)
     {
         out[n - 1] = 0;
     }

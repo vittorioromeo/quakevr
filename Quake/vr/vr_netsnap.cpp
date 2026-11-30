@@ -43,6 +43,7 @@
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
+#include "Zancle/Math/Sqrt.hpp"
 
 
 extern "C" void CL_ParseUpdate(int bits);  // cl_parse.c: an entity's update (its first byte read)
@@ -979,7 +980,7 @@ bool decode(const Snapshot* base, int bodyLen, Snapshot& out, unsigned pflags, c
                     const float* o = cl_entities[e].origin;
                     const float* me = cl_entities[cl.viewentity].origin;
                     const float d[3]{o[0] - me[0], o[1] - me[1], o[2] - me[2]};
-                    const float dist = sqrtf(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]);
+                    const float dist = ZA_MATH_SQRTF(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]);
                     seatSnapPoses().poseDists[static_cast<za::SizeT>(e)] += dist;
                     vec3_t fwd, right, up;
                     AngleVectors(cl.viewangles, fwd, right, up);
@@ -1147,7 +1148,7 @@ constexpr int waitKinds = 4; // (waitIndex's: entities, avatars, poses, ragdolls
         len2 += d[k] * d[k];
         dot += d[k] * fwd[k];
     }
-    const float dist = sqrtf(len2);
+    const float dist = ZA_MATH_SQRTF(len2);
     float w = nearUnits / (nearUnits + dist);
     w *= dot > 0.5f * dist ? aheadWeight : 1.f;
     w *= klass == 2 ? aheadWeight : 1.f;

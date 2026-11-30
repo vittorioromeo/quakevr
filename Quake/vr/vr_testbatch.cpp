@@ -42,6 +42,7 @@
 #include "console.h"
 #include "Zancle/Base/Macros.hpp"
 #include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Base/Strlen.hpp"
 #include "vr_flatsight.hpp"
 
 #include "Zancle/Base/Strcmp.hpp"
@@ -580,10 +581,10 @@ void reBuild(Regex& re, const char* pattern)
 {
     if(re.plain)
     {
-        return strstr(line, re.text.cStr()) != nullptr;
+        return ZA_STRSTR(line, re.text.cStr()) != nullptr;
     }
     const auto* s = reinterpret_cast<const unsigned char*>(line);
-    int len = static_cast<int>(strlen(line));
+    int len = static_cast<int>(ZA_STRLEN(line));
     while(len > 0 && (s[len - 1] == '\r' || s[len - 1] == '\n'))
     {
         len--;

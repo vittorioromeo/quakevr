@@ -22,7 +22,6 @@
 
 #include "q_types.h"
 #include <stddef.h>
-#include <stdint.h>
 #include "vr_rigstudio_internal.hpp"
 #include "vr_progs.hpp"
 #include "cvars/vr_cvars_agrunt.hpp"
@@ -49,6 +48,7 @@
 
 #include "thirdparty/imgui/imgui.h"
 
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Memcmp.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strcmp.hpp"
@@ -109,9 +109,9 @@ struct Ghosts
 {
     GhostPose bins[maxBins];
     int pose{-1}, kind{-1}, klass{-1};
-    uint32_t hash{0};
+    za::U32 hash{0};
     double hashAt{0.0};        // realtime: when the data last changed
-    uint32_t refreshedHash{0}; // the data Auto Refresh last played (not again for it)
+    za::U32 refreshedHash{0}; // the data Auto Refresh last played (not again for it)
     bool refreshing{false};
     float resumeT{0.f};
     bool resumeParked{true};
@@ -246,9 +246,9 @@ int phasePoints(float* out, int most)
 }
 
 // The data the ghosts were taken with: the held act's keys, its kind and class's stretch, the aim target, the subject.
-[[nodiscard]] uint32_t dataHash()
+[[nodiscard]] za::U32 dataHash()
 {
-    uint32_t h = 2166136261u;
+    za::U32 h = 2166136261u;
     const auto mix = [&](const void* p, za::SizeT n) {
         const auto* b = static_cast<const unsigned char*>(p);
         for(za::SizeT i = 0; i < n; i++)
@@ -925,7 +925,7 @@ void strikeServerFrame()
         stopRefresh();
     }
     // The onion's ghosts: dropped when their act or its data change; played again once the data settle (Auto Refresh)
-    const uint32_t h = dataHash();
+    const za::U32 h = dataHash();
     if(s.heldPose != gh.pose || st.subjKind != gh.kind || st.subjClass != gh.klass)
     {
         clearGhosts();

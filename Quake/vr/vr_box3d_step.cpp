@@ -1,4 +1,3 @@
-#include <stdint.h>
 #include "q_types.h"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
@@ -431,7 +430,7 @@ void beforeStep(float dt)
         s.lift = 0.f;
         if(s.kind == Kind::None && s.ragdoll < 0)
         {
-            world->slotsActive[static_cast<za::SizeT>(num) >> 6] &= ~(uint64_t{1} << (num & 63)); // (no body now)
+            world->slotsActive[static_cast<za::SizeT>(num) >> 6] &= ~(za::U64{1} << (num & 63)); // (no body now)
             continue;
         }
         if(s.kind != Kind::Prop || !b3Body_IsAwake(s.body))
@@ -798,7 +797,7 @@ namespace
 // how hard it is pressed there (the step's normal impulse over its weight's: 1 lying on it, less grazing a wall).
 // `dt`: the step's (the frame's last piece).
 // `ignore`: the categories not slid on as well (a body's: other bodies and its own parts). False: no slide.
-[[nodiscard]] bool bodySlide(b3BodyId body, float dt, uint64_t ignore, float& bestSlip, float& bestPress)
+[[nodiscard]] bool bodySlide(b3BodyId body, float dt, za::U64 ignore, float& bestSlip, float& bestPress)
 {
     za::Array<b3ContactData, 16> contacts;
     const int count = b3Body_GetContactData(body, contacts.data(), static_cast<int>(contacts.size()));

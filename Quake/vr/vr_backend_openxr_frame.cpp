@@ -2,7 +2,6 @@
 // the views and the head, the eye images, xrEndFrame and its layers, the calls timed, the hidden area, the swapchains
 // made and their images.
 
-#include <stdint.h>
 #include "vr_bodytrack_xr.hpp"
 #include "vr_hand.hpp"
 #include <glm/vec3.hpp>
@@ -224,7 +223,7 @@ bool OpenXrBackend::beginFrame(TrackingState& tracking, FrameState& frame)
     locateInfo.space = worldSpace;
 
     XrViewState viewState{XR_TYPE_VIEW_STATE};
-    uint32_t viewCount = 0;
+    za::U32 viewCount = 0;
     for(XrView& v : views)
     {
         v = XrView{XR_TYPE_VIEW};
@@ -407,7 +406,7 @@ void OpenXrBackend::endFrame(bool rendered)
     endInfo.environmentBlendMode = XR_ENVIRONMENT_BLEND_MODE_OPAQUE;
 
     const XrCompositionLayerBaseHeader* submitted[2];
-    uint32_t count = 0;
+    za::U32 count = 0;
 
     const bool held = rendered && holding && haveLastViews;
     holding = false;
@@ -717,7 +716,7 @@ void OpenXrBackend::fetchHiddenArea(int eye)
     h.indices.clear();
 
     XrVisibilityMaskKHR mask{XR_TYPE_VISIBILITY_MASK_KHR};
-    if(!check(getVisibilityMask(session, XR_VIEW_CONFIGURATION_TYPE_PRIMARY_STEREO, static_cast<uint32_t>(eye),
+    if(!check(getVisibilityMask(session, XR_VIEW_CONFIGURATION_TYPE_PRIMARY_STEREO, static_cast<za::U32>(eye),
                   XR_VISIBILITY_MASK_TYPE_HIDDEN_TRIANGLE_MESH_KHR, &mask),
            "xrGetVisibilityMaskKHR") ||
         mask.vertexCountOutput == 0 || mask.indexCountOutput < 3)
@@ -730,7 +729,7 @@ void OpenXrBackend::fetchHiddenArea(int eye)
     mask.vertices = vertices.data();
     mask.indexCapacityInput = mask.indexCountOutput;
     mask.indices = h.indices.data();
-    if(!check(getVisibilityMask(session, XR_VIEW_CONFIGURATION_TYPE_PRIMARY_STEREO, static_cast<uint32_t>(eye),
+    if(!check(getVisibilityMask(session, XR_VIEW_CONFIGURATION_TYPE_PRIMARY_STEREO, static_cast<za::U32>(eye),
                   XR_VISIBILITY_MASK_TYPE_HIDDEN_TRIANGLE_MESH_KHR, &mask),
            "xrGetVisibilityMaskKHR"))
     {
@@ -747,16 +746,16 @@ void OpenXrBackend::fetchHiddenArea(int eye)
         }
     }
     h.vertices.reserve(mask.vertexCountOutput);
-    for(uint32_t i = 0; i < mask.vertexCountOutput; i++)
+    for(za::U32 i = 0; i < mask.vertexCountOutput; i++)
     {
         h.vertices.emplaceBack(vertices[i].x, vertices[i].y);
     }
 }
 
-bool OpenXrBackend::createSwapchain(Swapchain& sc, int32_t width, int32_t height, XrSwapchainUsageFlags usage, const char* what,
-    int64_t format)
+bool OpenXrBackend::createSwapchain(Swapchain& sc, za::I32 width, za::I32 height, XrSwapchainUsageFlags usage, const char* what,
+    za::I64 format)
 {
-    const int64_t fmt = format ? format : colorFormat;
+    const za::I64 fmt = format ? format : colorFormat;
     XrSwapchainCreateInfo info{XR_TYPE_SWAPCHAIN_CREATE_INFO};
     XrSwapchainCreateInfoFoveationFB foveationInfo{XR_TYPE_SWAPCHAIN_CREATE_INFO_FOVEATION_FB};
     info.next = &sc == &swapchains[0] || &sc == &swapchains[1] ? quest.swapchainNext(foveationInfo)
@@ -764,18 +763,18 @@ bool OpenXrBackend::createSwapchain(Swapchain& sc, int32_t width, int32_t height
     info.usageFlags = usage;
     info.format = fmt;
     info.sampleCount = 1;
-    info.width = static_cast<uint32_t>(width);
-    info.height = static_cast<uint32_t>(height);
+    info.width = static_cast<za::U32>(width);
+    info.height = static_cast<za::U32>(height);
     info.faceCount = 1;
     info.arraySize = 1;
     info.mipCount = 1;
     bool offered = offeredFormats.empty(); // (none listed: the runtime's word is all there is)
-    for(int64_t f : offeredFormats)
+    for(za::I64 f : offeredFormats)
     {
         offered = offered || f == fmt;
     }
-    const uint32_t maxW = maxImageWidth ? maxImageWidth : 16384u;
-    const uint32_t maxH = maxImageHeight ? maxImageHeight : 16384u;
+    const za::U32 maxW = maxImageWidth ? maxImageWidth : 16384u;
+    const za::U32 maxH = maxImageHeight ? maxImageHeight : 16384u;
     if(!offered || width <= 0 || height <= 0 || info.width > maxW || info.height > maxH || runtimeFaulted)
     {
         xrruntime::warn("OpenXR: %s not requested: %dx%d %s (%s)\n", what, width, height, glFormatName(fmt),
@@ -824,7 +823,7 @@ bool OpenXrBackend::createSwapchain(Swapchain& sc, int32_t width, int32_t height
         return false;
     };
 
-    uint32_t imageCount = 0;
+    za::U32 imageCount = 0;
     step("%s: xrEnumerateSwapchainImages (the count)", what);
     const XrResult counted = guarded("xrEnumerateSwapchainImages", [handle, &imageCount]
         { return xrEnumerateSwapchainImages(handle, 0, &imageCount, nullptr); });
@@ -841,7 +840,7 @@ bool OpenXrBackend::createSwapchain(Swapchain& sc, int32_t width, int32_t height
         return failed();
     }
     XrSwapchainImageBaseHeader* images = reinterpret_cast<XrSwapchainImageBaseHeader*>(sc.images.data());
-    uint32_t filled = 0;
+    za::U32 filled = 0;
     const XrResult enumerated = guarded("xrEnumerateSwapchainImages", [handle, imageCount, &filled, images]
         { return xrEnumerateSwapchainImages(handle, imageCount, &filled, images); });
     if(runtimeFaulted || !check(enumerated, "xrEnumerateSwapchainImages (the images)"))
@@ -878,11 +877,11 @@ bool OpenXrBackend::ensureSpaceWarpSwapchains()
         return true;
     }
     // Meta's GLES sample's formats: RGBA16F motion, 24-bit depth (with stencil where offered: the Meta guide's)
-    constexpr int64_t motionFormat = 0x881A; // GL_RGBA16F
-    int64_t depthFormat = 0;
-    for(const int64_t want : {static_cast<int64_t>(0x88F0), static_cast<int64_t>(0x81A6), static_cast<int64_t>(0x8CAC)})
+    constexpr za::I64 motionFormat = 0x881A; // GL_RGBA16F
+    za::I64 depthFormat = 0;
+    for(const za::I64 want : {static_cast<za::I64>(0x88F0), static_cast<za::I64>(0x81A6), static_cast<za::I64>(0x8CAC)})
     {
-        for(int64_t f : offeredFormats)
+        for(za::I64 f : offeredFormats)
         {
             depthFormat = !depthFormat && f == want ? want : depthFormat;
         }
@@ -953,7 +952,7 @@ void OpenXrBackend::releaseSpaceWarpImages(int eye)
     spaceWarpReleased[eye] = motion && depth;
 }
 
-const char* OpenXrBackend::glFormatName(int64_t format)
+const char* OpenXrBackend::glFormatName(za::I64 format)
 {
     switch(format)
     {
@@ -977,7 +976,7 @@ const char* OpenXrBackend::glFormatName(int64_t format)
 unsigned OpenXrBackend::acquireImage(const Swapchain& sc)
 {
     XrSwapchainImageAcquireInfo acquireInfo{XR_TYPE_SWAPCHAIN_IMAGE_ACQUIRE_INFO};
-    uint32_t index = 0;
+    za::U32 index = 0;
     traceFrame("xrAcquireSwapchainImage, xrWaitSwapchainImage",
         &sc == &panel ? " (the panel)" : &sc == &swapchains[0] ? " (the left eye)" : " (the right eye)");
     double t0 = Sys_DoubleTime();
@@ -1063,7 +1062,7 @@ Pose OpenXrBackend::locate(XrSpace space, XrTime time) const
 
 bool OpenXrBackend::createSwapchains()
 {
-    uint32_t viewCount = 0;
+    za::U32 viewCount = 0;
     xrEnumerateViewConfigurationViews(instance, systemId,
         XR_VIEW_CONFIGURATION_TYPE_PRIMARY_STEREO, 0, &viewCount, nullptr);
     if(viewCount != 2)
@@ -1090,12 +1089,12 @@ bool OpenXrBackend::createSwapchains()
         return false;
     }
     step("xrEnumerateSwapchainFormats");
-    uint32_t formatCount = 0;
+    za::U32 formatCount = 0;
     if(!check(xrEnumerateSwapchainFormats(session, 0, &formatCount, nullptr), "xrEnumerateSwapchainFormats"))
     {
         return false;
     }
-    za::Vector<int64_t> formats(formatCount);
+    za::Vector<za::I64> formats(formatCount);
     if(formatCount &&
         !check(xrEnumerateSwapchainFormats(session, formatCount, &formatCount, formats.data()), "xrEnumerateSwapchainFormats"))
     {
@@ -1104,14 +1103,14 @@ bool OpenXrBackend::createSwapchains()
     formats.resize(formatCount);
     offeredFormats = formats;
 
-    int64_t format = formats.empty() ? GL_RGBA8 : formats[0];
+    za::I64 format = formats.empty() ? GL_RGBA8 : formats[0];
     za::String offered;
-    for(int64_t f : formats)
+    for(za::I64 f : formats)
     {
         offered += va("%s%s", offered.empty() ? "" : " ", glFormatName(f));
     }
     xrruntime::logLine(va("OpenXR: swapchain formats offered (the runtime's order of preference): %s\n", offered.cStr()));
-    for(int64_t f : formats)
+    for(za::I64 f : formats)
     {
         if(f == GL_SRGB8_ALPHA8)
         {
@@ -1148,13 +1147,13 @@ bool OpenXrBackend::createEyeSwapchains()
     ++eyeSwapchainsMade; // (the images' GL names may be reused by the new ones: vr_stereo.cpp's per-image framebuffers)
     const float scale = CLAMP(0.5f, vr_xr_eye_scale.value, 1.f);
     eyeScaleMade = vr_xr_eye_scale.value;
-    const auto scaled =[scale](uint32_t recommended, uint32_t largest)
+    const auto scaled =[scale](za::U32 recommended, za::U32 largest)
     {
-        const int32_t size = static_cast<int32_t>(static_cast<float>(recommended) * scale + 0.5f);
-        return za::min(za::max(size, int32_t{64}), static_cast<int32_t>(za::max(largest, recommended)));
+        const za::I32 size = static_cast<za::I32>(static_cast<float>(recommended) * scale + 0.5f);
+        return za::min(za::max(size, za::I32{64}), static_cast<za::I32>(za::max(largest, recommended)));
     };
-    const int32_t w = scaled(configViews[0].recommendedImageRectWidth, configViews[0].maxImageRectWidth);
-    const int32_t h = scaled(configViews[0].recommendedImageRectHeight, configViews[0].maxImageRectHeight);
+    const za::I32 w = scaled(configViews[0].recommendedImageRectWidth, configViews[0].maxImageRectWidth);
+    const za::I32 h = scaled(configViews[0].recommendedImageRectHeight, configViews[0].maxImageRectHeight);
     haveLastViews = holding = false;
     if(scale != 1.f)
     {
@@ -1179,7 +1178,7 @@ bool OpenXrBackend::createEyeSwapchains()
         // Once more in plain GL_RGBA8 (the colours paler: not sRGB) when the runtime offers it, after a failure or a
         // caught crash: the fresh swapchains are new objects in the runtime.
         bool rgba8 = false;
-        for(int64_t f : offeredFormats)
+        for(za::I64 f : offeredFormats)
         {
             rgba8 = rgba8 || f == GL_RGBA8;
         }
@@ -1190,7 +1189,7 @@ bool OpenXrBackend::createEyeSwapchains()
         xrruntime::warn("OpenXR: the eye swapchains failed in %s%s: once more in GL_RGBA8 (the headset's colours paler)\n",
             glFormatName(colorFormat), runtimeFaulted ? " (the runtime crashed, caught)" : "");
         const bool faulted = runtimeFaulted;
-        const int64_t firstFormat = colorFormat;
+        const za::I64 firstFormat = colorFormat;
         runtimeFaulted = false;
         colorFormat = GL_RGBA8;
         if(!createBoth())

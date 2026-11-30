@@ -29,7 +29,13 @@
 #include "Zancle/Base/Strlen.hpp"
 #include "Zancle/Base/Strstr.hpp"
 #include "Zancle/Container/Vector.hpp"
+#include "Zancle/Math/Ceil.hpp"
+#include "Zancle/Math/Cos.hpp"
+#include "Zancle/Math/Fabs.hpp"
+#include "Zancle/Math/Floor.hpp"
 #include "Zancle/Math/MinMax.hpp"
+#include "Zancle/Math/Pow.hpp"
+#include "Zancle/Math/Sin.hpp"
 #include "vr_api.h"
 
 #include <math.h>
@@ -502,7 +508,7 @@ void lathe(Mesh& m, const glm::vec3& from, const glm::vec3& dir, const za::Vecto
         for(int k = 0; k < around; k++)
         {
             const float t = 2.f * static_cast<float>(M_PI) * (static_cast<float>(k) + 0.5f) / around;
-            pts.pushBack(p.y > 0.f ? c + (u * cosf(t) + w * sinf(t)) * p.y : c);
+            pts.pushBack(p.y > 0.f ? c + (u * ZA_MATH_COSF(t) + w * ZA_MATH_SINF(t)) * p.y : c);
         }
     }
     tube(m, pts, mids, around, true, strip, &along);
@@ -515,7 +521,7 @@ void blade(Mesh& m, const Sword& s)
     za::Vector<glm::vec3> pts, mids, look;
     const auto ring = [&](const glm::vec3& c, const glm::vec2& tangent, float half) {
         const glm::vec3 across{-tangent.y, tangent.x, 0.f};
-        const float thick = half > 0.f ? s.thick * powf(za::min(1.f, half / 0.9f), 0.7f) : 0.f;
+        const float thick = half > 0.f ? s.thick * ZA_MATH_POWF(za::min(1.f, half / 0.9f), 0.7f) : 0.f;
         mids.pushBack(c);
         for(const auto& p : profile)
         {
@@ -544,7 +550,7 @@ void blade(Mesh& m, const Sword& s)
     for(int i = 0; i + 1 < n; i++)
     {
         const glm::vec3 p0 = P(i), p1 = P(i + 1), m0 = tangent(i, i), m1 = tangent(i + 1, i);
-        const int steps = i + 2 == n ? 6 : za::max(2, static_cast<int>(ceilf(chord(i) / 1.6f)));
+        const int steps = i + 2 == n ? 6 : za::max(2, static_cast<int>(ZA_MATH_CEILF(chord(i) / 1.6f)));
         for(int k = 0; k < steps + (i + 2 == n ? 1 : 0); k++)
         {
             const float t = static_cast<float>(k) / steps, t2 = t * t, t3 = t2 * t;
@@ -1175,8 +1181,8 @@ constexpr float flailHeadScale = swordScale * 0.34f;
     for(int v = 0; v < nv; v++, at += 12)
     {
         seti(at, 0);
-        seti(at + 4, za::max(0, za::min(s.skinW, static_cast<int>(floorf(m.uv[v].x + 0.5f)))));
-        seti(at + 8, za::max(0, za::min(s.skinH, static_cast<int>(floorf(m.uv[v].y + 0.5f)))));
+        seti(at + 4, za::max(0, za::min(s.skinW, static_cast<int>(ZA_MATH_FLOORF(m.uv[v].x + 0.5f)))));
+        seti(at + 8, za::max(0, za::min(s.skinH, static_cast<int>(ZA_MATH_FLOORF(m.uv[v].y + 0.5f)))));
     }
     for(int t = 0; t < nt; t++, at += 16)
     {
@@ -1337,7 +1343,7 @@ char bendsGameDir[MAX_OSPATH]; // the game folder they were made in
             lo = glm::min(lo, s);
             hi = glm::max(hi, s);
         }
-        const float depth = za::max(fabsf(lo.z), fabsf(hi.z));
+        const float depth = za::max(ZA_MATH_FABSF(lo.z), ZA_MATH_FABSF(hi.z));
         lo.z = -depth;
         hi.z = depth;
         bd.head = true;
@@ -1371,7 +1377,7 @@ char bendsGameDir[MAX_OSPATH]; // the game folder they were made in
         const float t = v.x > u.x ? za::max(0.f, za::min(1.f, (f - u.x) / (v.x - u.x))) : 0.f;
         bd.off[k] = u.y + (v.y - u.y) * t;
         bd.side[k] = u.z + (v.z - u.z) * t;
-        most = za::max(most, fabsf(bd.off[k]));
+        most = za::max(most, ZA_MATH_FABSF(bd.off[k]));
     }
     bd.curved = most * len > 0.5f; // (half a unit off its line anywhere: the straight swords are not)
     Con_DPrintf("AD melee model: %s: blade bent %.2f units off its line at most\n", name, most * len);

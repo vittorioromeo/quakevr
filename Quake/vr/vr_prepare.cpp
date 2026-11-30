@@ -1,7 +1,6 @@
 // vr_prepare.cpp -- the installer's preparation run (vr_prepare.hpp).
 
 #include "vr_prepare.hpp"
-#include <stdint.h>
 #include <string.h>
 
 #include "vr_ambient.hpp"
@@ -19,6 +18,7 @@
 #include "client.h"
 #include "gl_model.h"
 #include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/String/StringView.hpp"
 #include "vr_hull.hpp"
 #include "vr_diskcache.hpp"
@@ -503,7 +503,7 @@ void start()
             if(n > 0 && n < 64)
             {
                 char name[64];
-                memcpy(name, list, n);
+                ZA_MEMCPY(name, list, n);
                 name[n] = 0;
                 run.onlyMaps.pushBack(za::String{name});
             }
@@ -901,7 +901,7 @@ void precacheModels_f()
             {
                 continue;
             }
-            const uint32_t head = ragdoll::headBones(*rig);
+            const za::U32 head = ragdoll::headBones(*rig);
             for(int bone = 0; bone < rig->numBones && bone < 32; bone++)
             {
                 if(ragdoll::limbJoint(*rig, bone) && !(head & (1u << bone)) && limbmodel::available(model->name, bone))

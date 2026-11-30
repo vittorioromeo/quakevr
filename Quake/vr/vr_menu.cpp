@@ -13,20 +13,20 @@
 // what they share with this file is in vr_menu_internal.hpp.
 
 #include <stddef.h>
-#include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 #include "q_types.h"
 #include "cvar_type.h"
 #include "keys_seat.h"
+#include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/Exp.hpp"
+#include "Zancle/Math/Fmod.hpp"
 #include "vr_hand.hpp"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 #include <glm/mat3x3.hpp>
 #include <glm/geometric.hpp>
 #include <glm/trigonometric.hpp>
-#include <math.h>
 #include "q_stdinc.h" /* (the C library its included pieces call) */
 #include "gl_texmgr.h" // (its .inc files)
 #include "progs.h" // (its .inc files)
@@ -1928,14 +1928,14 @@ void resetHandOffsets()
 // 10), the feminine voice 90 with it (else 10); the colours below are picked by percent.
 // (The engine's rand() is never seeded, so the first press of every session would repeat: this has its own xorshift
 // state, seeded once from the real clock; in the tests a fixed seed: vr_appearance_random <seed>.)
-uint32_t randomState{0};
+za::U32 randomState{0};
 int randomOtherShape{1}; // the last body shape other than the feminine one Randomize saw (vr_body_build)
 
-[[nodiscard]] uint32_t randomNext()
+[[nodiscard]] za::U32 randomNext()
 {
     if(randomState == 0)
     {
-        randomState = static_cast<uint32_t>(Sys_DoubleTime() * 1000000.0) | 1u;
+        randomState = static_cast<za::U32>(Sys_DoubleTime() * 1000000.0) | 1u;
     }
     return vrand::xorshift32(randomState);
 }
@@ -1954,7 +1954,7 @@ void randomAppearance()
 {
     // Skin tone: the mean of three rolls over the range (a bell round the authored skin, the extremes rare).
     const float tone = (randomRange(-1.f, 1.f) + randomRange(-1.f, 1.f) + randomRange(-1.f, 1.f)) / 3.f;
-    Cvar_SetValueQuick(&vr_skin_tone, roundf(tone * 100.f) / 100.f);
+    Cvar_SetValueQuick(&vr_skin_tone, ZA_MATH_ROUNDF(tone * 100.f) / 100.f);
 
     const int g = randomPercent();
     const int gloves = g < 50 ? 0 : (g < 75 ? 1 : 2);
@@ -1984,9 +1984,9 @@ void randomAppearance()
         s = randomRange(0.6f, 0.9f);
         l = randomRange(0.3f, 0.5f);
     }
-    Cvar_SetValueQuick(&vr_glove_hue, roundf(h));
-    Cvar_SetValueQuick(&vr_glove_saturation, roundf(s * 100.f) / 100.f);
-    Cvar_SetValueQuick(&vr_glove_lightness, roundf(l * 100.f) / 100.f);
+    Cvar_SetValueQuick(&vr_glove_hue, ZA_MATH_ROUNDF(h));
+    Cvar_SetValueQuick(&vr_glove_saturation, ZA_MATH_ROUNDF(s * 100.f) / 100.f);
+    Cvar_SetValueQuick(&vr_glove_lightness, ZA_MATH_ROUNDF(l * 100.f) / 100.f);
 
     const bool nails = randomPercent() < 50;
     Cvar_SetValueQuick(&vr_nails, nails ? 1.f : 0.f);
@@ -1996,7 +1996,7 @@ void randomAppearance()
         h = randomRange(0.f, 360.f);
         if(n < 35)
         {
-            h = fmodf(randomRange(347.f, 370.f), 360.f);
+            h = ZA_MATH_FMODF(randomRange(347.f, 370.f), 360.f);
             s = randomRange(0.7f, 0.95f);
             l = randomRange(0.28f, 0.42f);
         }
@@ -2022,10 +2022,10 @@ void randomAppearance()
             s = randomRange(0.7f, 1.f);
             l = randomRange(0.35f, 0.55f);
         }
-        Cvar_SetValueQuick(&vr_nail_hue, roundf(h));
-        Cvar_SetValueQuick(&vr_nail_saturation, roundf(s * 100.f) / 100.f);
-        Cvar_SetValueQuick(&vr_nail_lightness, roundf(l * 100.f) / 100.f);
-        Cvar_SetValueQuick(&vr_nail_gloss, roundf(randomRange(0.3f, 1.f) * 100.f) / 100.f);
+        Cvar_SetValueQuick(&vr_nail_hue, ZA_MATH_ROUNDF(h));
+        Cvar_SetValueQuick(&vr_nail_saturation, ZA_MATH_ROUNDF(s * 100.f) / 100.f);
+        Cvar_SetValueQuick(&vr_nail_lightness, ZA_MATH_ROUNDF(l * 100.f) / 100.f);
+        Cvar_SetValueQuick(&vr_nail_gloss, ZA_MATH_ROUNDF(randomRange(0.3f, 1.f) * 100.f) / 100.f);
     }
 
     // The body shape (vr_body_build; rolled last, so a seed's rolls above stay as they were): feminine one time in four,
@@ -3703,7 +3703,7 @@ void openPage(int target)
     {
         a = homeOf(a);
         const size_t n = ZA_STRLEN(pages[a].title);
-        if(!q_strncasecmp(title, pages[a].title, n) && !strncmp(title + n, " - ", 3) && title[n + 3])
+        if(!q_strncasecmp(title, pages[a].title, n) && !ZA_STRNCMP(title + n, " - ", 3) && title[n + 3])
         {
             return title + n + 3;
         }
@@ -5226,7 +5226,7 @@ void drawGroupRow(const Item& item, int y, bool selected)
         return 0.f;
     }
     const float fade = CLAMP(0.f, (1.f - t / time) * 2.f, 1.f); // (whole for the first half, then fading out)
-    const float pulse = 0.7f + 0.3f * cosf(t * 2.f * 3.14159265f * 2.5f);
+    const float pulse = 0.7f + 0.3f * ZA_MATH_COSF(t * 2.f * 3.14159265f * 2.5f);
     return CLAMP(0.f, vr_menu_flash_strength.value, 1.f) * fade * pulse;
 }
 
@@ -6202,7 +6202,7 @@ void backLoopTest()
         {
             M_Keydown(press % 2 ? K_BBUTTON : K_ESCAPE, false);
             const int now = place();
-            q_snprintf(chain + strlen(chain), sizeof(chain) - strlen(chain), " > %d", now);
+            q_snprintf(chain + ZA_STRLEN(chain), sizeof(chain) - ZA_STRLEN(chain), " > %d", now);
             if(press == 0)
             {
                 q_snprintf(what, sizeof(what), "%s: the first Back to %d (wanted %d)", name, now, first);

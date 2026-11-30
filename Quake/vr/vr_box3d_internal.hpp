@@ -12,7 +12,6 @@
 // portal copies, pushes), _api (loads, queries), _debugdraw, _standing (players on props, the SV_ hooks), _climb
 // and _diag (the commands, benches and tests). docs/vr-port/SOURCE_MAP.md has the map.
 
-#include <stdint.h>
 #include "cvar_type.h"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
@@ -154,7 +153,7 @@ struct Box3dScratch
     za::Vector<glm::vec3> propVerts;   // a prop's drawn vertices, its hull made (propHull)
     za::Vector<glm::vec3> actorVerts;  // an actor's (actorHull)
     za::Vector<glm::vec3> corners;     // a body's shapes' corners (floorDepth)
-    za::Vector<uint8_t> carried;       // by edict: carried by a player (syncEntities)
+    za::Vector<za::U8> carried;       // by edict: carried by a player (syncEntities)
     za::Vector<b3ContactData> pushContacts; // a pushed prop's touching contacts, all of them (limitPushes)
     za::Vector<glm::vec4> palmPatch;   // a hand's palm, points on its skin (handFit: a limb taken; in the world, w: -radius)
     za::Vector<glm::vec4> fistPatch;   // and its closed hand's spheres (held::fist), the same
@@ -172,27 +171,27 @@ struct Box3dScratch
 inline mem::Scratch<Box3dScratch> scratch{"box3d"};
 
 // Collision categories: props collide with everything; the rest only with props.
-constexpr uint64_t catWorld = 1;
-constexpr uint64_t catMover = 2;
-constexpr uint64_t catActor = 4;
-constexpr uint64_t catPlayer = 8;
-constexpr uint64_t catProp = 16;
-constexpr uint64_t catHeld = 32;
-constexpr uint64_t catFixture = 64;
-constexpr uint64_t catHand = 128;  // the players' hands (vr_box3d_hand_push): only against solid props
-constexpr uint64_t catSolid = 256; // a solid prop's (.vr_rigid 2: an explosive box) shapes, as well as catProp
-constexpr uint64_t catReachHand = 512;    // an empty hand's body (vr_box3d_hand_props): the loose props but grenades
-constexpr uint64_t catReachWeapon = 1024; // a held weapon's body (vr_box3d_weapon_push): the loose props
-constexpr uint64_t catReach = catReachHand | catReachWeapon;
-constexpr uint64_t catCorpse = 2048; // a corpse's body (vr_corpse_collide): what meets it is its own mask's (corpseMask)
-constexpr uint64_t propMask = catWorld | catMover | catActor | catPlayer | catProp | catHeld | catFixture | catCorpse;
+constexpr za::U64 catWorld = 1;
+constexpr za::U64 catMover = 2;
+constexpr za::U64 catActor = 4;
+constexpr za::U64 catPlayer = 8;
+constexpr za::U64 catProp = 16;
+constexpr za::U64 catHeld = 32;
+constexpr za::U64 catFixture = 64;
+constexpr za::U64 catHand = 128;  // the players' hands (vr_box3d_hand_push): only against solid props
+constexpr za::U64 catSolid = 256; // a solid prop's (.vr_rigid 2: an explosive box) shapes, as well as catProp
+constexpr za::U64 catReachHand = 512;    // an empty hand's body (vr_box3d_hand_props): the loose props but grenades
+constexpr za::U64 catReachWeapon = 1024; // a held weapon's body (vr_box3d_weapon_push): the loose props
+constexpr za::U64 catReach = catReachHand | catReachWeapon;
+constexpr za::U64 catCorpse = 2048; // a corpse's body (vr_corpse_collide): what meets it is its own mask's (corpseMask)
+constexpr za::U64 propMask = catWorld | catMover | catActor | catPlayer | catProp | catHeld | catFixture | catCorpse;
 // An explosion's chunk (vr_explosiondebris.cpp; isChunk), as well as catProp: it meets the level, doors and lifts,
 // monsters, players, props and corpses (its few grams knock them, barely), never the hands or what they hold; a contact
 // with one makes no sound, touch or impact (chunkPair).
-constexpr uint64_t catChunk = 4096;
-constexpr uint64_t chunkMask = catWorld | catMover | catActor | catPlayer | catProp | catFixture | catCorpse;
+constexpr za::U64 catChunk = 4096;
+constexpr za::U64 chunkMask = catWorld | catMover | catActor | catPlayer | catProp | catFixture | catCorpse;
 
-enum class Kind : uint8_t
+enum class Kind : za::U8
 {
     None,
     Prop,   // a rigid body: dynamic
@@ -289,7 +288,7 @@ struct Slot // what one edict is in the world (by its number)
     // Corpses (vr_corpse_collide): the setting and the mask (corpseMask) its body was made with, and whether it is
     // dynamic (Pushable) and fitted to its pose (its hulls: corpseHulls) or a box.
     int corpseMode{0};
-    uint64_t corpseMask{0};
+    za::U64 corpseMask{0};
     bool corpseDynamic{false};
     bool corpseFitted{false};
     float corpseFriction{0.f};
@@ -331,7 +330,7 @@ struct RagdollBodies
     {
         bool valid{false};
         int count{0}, heldBy{0};
-        uint32_t cut{0};
+        za::U32 cut{0};
         float frame{0.f};
         bool bleeds{false};
         glm::vec3 origin{0.f}, mins{0.f}, maxs{0.f}, rootPos{0.f};
@@ -342,11 +341,11 @@ struct RagdollBodies
     // per part skip them, partCut). And the head as it was cut (ragdollCut): its middle, turn, launch and spin (world).
     // Limb gore (cutLimb): any limb so; the head* fields are the last piece cut, `lastCut` its joint, `lastCutBones` what it
     // took.
-    uint32_t cut{0};
+    za::U32 cut{0};
     glm::vec3 headMid{0.f}, headVel{0.f}, headSpin{0.f};
     glm::quat headRot{1.f, 0.f, 0.f, 0.f};
     int lastCut{-1};
-    uint32_t lastCutBones{0};
+    za::U32 lastCutBones{0};
     // Its parts' motion times this at its next step (feedRagdoll, after the frame's knocks): a head pop's body barely
     // moves (ragdollDecap's settle, vr_decap_pop_body_speed); 1 none pending. Only the knock is scaled: each part's own
     // motion (metres, radians: the monster's walk and its animation's, or a corpse's as it lay) is
@@ -382,7 +381,7 @@ struct RagdollBodies
     struct Stir
     {
         za::Array<StirMove, stirMoves> move{};
-        uint32_t seed{0};
+        za::U32 seed{0};
         int count{0};           // moves so far (vr_knockdown_test 9)
         int done{0};            // moves finished (not cut short by its get-up)
         float most{0.f};        // the turn asked so far, deg (vr_knockdown_test 9)
@@ -398,7 +397,7 @@ struct RagdollBodies
     bool pelvisKnown{false};
     // The two-hand throw's topple (ragdollTopple): these parts (bits, its feet) kept at pinVel (level, m/s: swept back
     // against the throw, or still) until pinUntil.
-    uint32_t pinned{0}, feet{0}; // (feet: the parts it toppled over, for the tests' ragdollStance)
+    za::U32 pinned{0}, feet{0}; // (feet: the parts it toppled over, for the tests' ragdollStance)
     double pinUntil{0.0};
     glm::vec2 pinVel{0.f};
     // Its middle's speed down (m/s, its parts' by their mass, a loose weapon not counted) before the step's piece
@@ -667,12 +666,12 @@ struct World
     za::Vector<Slot> slots; // by edict number
     // The slots the frame's slot loops visit (bits by edict number): set when one is given a body (markSlotActive),
     // cleared when beforeStep finds it without one (Kind::None, no ragdoll: every slot loop skips it).
-    za::Vector<uint64_t> slotsActive;
+    za::Vector<za::U64> slotsActive;
     // The players' hands (by client, [0] off, [1] main): kinematic spheres at their fists that push solid props; and
     // their reach bodies (syncReach): the empty hand's, or the held weapon's.
     struct ReachKey
     {
-        enum What : uint8_t
+        enum What : za::U8
         {
             None,
             Open,    // an open hand: its box (the palm, the fingers)
@@ -1280,7 +1279,7 @@ inline HullBuildStats hullBuilds;
 [[nodiscard]] b3HullData* propHullOf(const za::Vector<b3Vec3>& points, int budget, float m2u);
 [[nodiscard]] b3HullData* propHull(edict_t* ent, qmodel_t* model, const glm::vec3& lo, const glm::vec3& hi);
 [[nodiscard]] b3HullData* actorHull(edict_t* ent, qmodel_t* model);
-[[nodiscard]] b3ShapeDef shapeDef(int num, uint64_t category, uint64_t mask);
+[[nodiscard]] b3ShapeDef shapeDef(int num, za::U64 category, za::U64 mask);
 [[nodiscard]] bool isChunk(const qmodel_t* model);
 [[nodiscard]] bool chunkPair(b3ShapeId a, b3ShapeId b);
 void addChunkShape(edict_t* ent, int num, b3BodyId body);
@@ -1292,7 +1291,7 @@ void addChunkShape(edict_t* ent, int num, b3BodyId body);
 [[nodiscard]] bool isCorpse(edict_t* ent, int num); // (below)
 [[nodiscard]] int corpseMode();
 [[nodiscard]] bool wantsRagdoll(edict_t* ent, int num); // (below: "Ragdolls")
-[[nodiscard]] Kind kindOf(edict_t* ent, int num, const za::Vector<uint8_t>& carried);
+[[nodiscard]] Kind kindOf(edict_t* ent, int num, const za::Vector<za::U8>& carried);
 [[nodiscard]] za::Array<float, 9> scaleFields(edict_t* ent);
 constexpr float corpseTop = 24.f;    // units: a corpse's box no taller (VR_Corpse_Arm's lying box's most)
 constexpr float corpseStep = 16.f;   // units: a corpse a player or monster steps over is this high to them (Quake's step: 18)
@@ -1305,7 +1304,7 @@ void watchCorpses();
 [[nodiscard]] glm::vec3 deathMotion(int num);
 [[nodiscard]] bool isCorpse(edict_t* ent, int num);
 void corpseBox(edict_t* ent, glm::vec3& lo, glm::vec3& hi);
-[[nodiscard]] uint64_t corpseMask();
+[[nodiscard]] za::U64 corpseMask();
 [[nodiscard]] const za::Vector<b3HullData*>& corpseHulls(edict_t* ent, qmodel_t* model);
 [[nodiscard]] bool corpsePushable(edict_t* ent);
 int shrunkCorners(b3ShapeId shape, const b3WorldTransform& xf, float sink, za::Array<b3Vec3, B3_MAX_SHAPE_CAST_POINTS>& points);
@@ -1315,7 +1314,7 @@ void addCorpseShapes(edict_t* ent, int num, qmodel_t* model, Slot& s);
 
 // Its settings: the global ones (Gibs and Corpses > Ragdolls), each replaced for a monster class by its own when that is
 // not -1 (Ragdolls > Grunt: vr_ragdoll_army_*; > Knight: vr_ragdoll_knight_*). A row a class.
-enum class Tune : uint8_t
+enum class Tune : za::U8
 {
     Start,
     Mass,
@@ -1474,7 +1473,7 @@ struct QcCallGuard
 void prepareHeldGuns();
 bool makeRagdollRoom(edict_t* ent);
 [[nodiscard]] b3HullData* boneHull(const ragdoll::Bone& bone, float k, float& volume);
-[[nodiscard]] uint32_t neckBones(const RagdollBodies& r);
+[[nodiscard]] za::U32 neckBones(const RagdollBodies& r);
 [[nodiscard]] ragactive::Parts activeParts(const RagdollBodies& r);
 
 // Active ragdolls' dismemberment (archive/ROUND22.md, "Active ragdolls: dismemberment"; vr_ragactive.cpp cutReaction): the joint

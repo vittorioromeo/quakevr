@@ -2,8 +2,6 @@
 // model made from it in memory, and the client's drawing of the server's ragdolls. See vr_ragdoll.hpp; the bodies and
 // joints are vr_box3d.cpp's ("Ragdolls"); archive/ROUND21.md, "Ragdolls".
 
-#include <math.h>
-#include <stdint.h>
 #include <string.h>
 #include "q_types.h"
 #include <glm/vec3.hpp>
@@ -33,6 +31,8 @@
 #include "host.h"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Macros.hpp"
+#include "Zancle/Base/Strncpy.hpp"
+#include "Zancle/Math/Lround.hpp"
 #include "vr_engine_render.hpp"
 #include "vr_ragdoll.hpp"
 #include "vr_modelmetadata.hpp"
@@ -1158,7 +1158,7 @@ struct DeriveWork
     int body{0};                 // the largest piece
     za::Vector<int> reps;        // the welded vertices' representatives
     za::Vector<int> loosePieces; // the loose pieces' ids
-    za::Vector<uint8_t> isLoose;
+    za::Vector<za::U8> isLoose;
     int looseBones{0};
     za::Vector<int> moving;      // the representatives not in a loose piece
     za::Vector<int> label;       // each representative's cluster, then its bone
@@ -1229,7 +1229,7 @@ void deriveLoose(DeriveWork& w, const SeedTable& table)
     int& body = w.body;
     za::Vector<int>& reps = w.reps;
     za::Vector<int>& loosePieces = w.loosePieces;
-    za::Vector<uint8_t>& isLoose = w.isLoose;
+    za::Vector<za::U8>& isLoose = w.isLoose;
     int& looseBones = w.looseBones;
     isLoose.resize(pieceSize.size(), 0);
     for(int id = 0; id < static_cast<int>(pieceSize.size()) && table.count < maxBones; id++)
@@ -1271,7 +1271,7 @@ void deriveClusters(DeriveWork& w, const SeedTable& table, Rig& rig)
     Mesh& m = w.m;
     za::Vector<int>& piece = w.piece;
     za::Vector<int>& reps = w.reps;
-    za::Vector<uint8_t>& isLoose = w.isLoose;
+    za::Vector<za::U8>& isLoose = w.isLoose;
     za::Vector<int>& moving = w.moving;
     za::Vector<int>& label = w.label;
     int& k = w.k;
@@ -1342,7 +1342,7 @@ void deriveBones(DeriveWork& w, const SeedTable& table)
     int& body = w.body;
     za::Vector<int>& reps = w.reps;
     za::Vector<int>& loosePieces = w.loosePieces;
-    za::Vector<uint8_t>& isLoose = w.isLoose;
+    za::Vector<za::U8>& isLoose = w.isLoose;
     int& looseBones = w.looseBones;
     za::Vector<int>& moving = w.moving;
     za::Vector<int>& label = w.label;
@@ -1448,7 +1448,7 @@ void deriveRig(DeriveWork& w, qmodel_t* model, const aliashdr_t* hdr, const Seed
     rig.vertBone.resize(static_cast<za::SizeT>(m.nv));
     for(int v = 0; v < m.nv; v++)
     {
-        rig.vertBone[static_cast<za::SizeT>(v)] = static_cast<uint8_t>(label[static_cast<za::SizeT>(m.rep[static_cast<za::SizeT>(v)])]);
+        rig.vertBone[static_cast<za::SizeT>(v)] = static_cast<za::U8>(label[static_cast<za::SizeT>(m.rep[static_cast<za::SizeT>(v)])]);
     }
     rig.triBones.clear();
     {
@@ -1456,13 +1456,13 @@ void deriveRig(DeriveWork& w, qmodel_t* model, const aliashdr_t* hdr, const Seed
         const auto* idx = reinterpret_cast<const unsigned short*>(reinterpret_cast<const byte*>(hdr) + hdr->indexes);
         for(int i = 0; i + 2 < hdr->numindexes; i += 3)
         {
-            uint32_t bits = 0;
+            za::U32 bits = 0;
             for(int k = 0; k < 3; k++)
             {
                 bits |= 1u << rig.vertBone[static_cast<za::SizeT>(desc[idx[i + k]].vertindex)];
             }
             bool known = false;
-            for(const uint32_t b : rig.triBones)
+            for(const za::U32 b : rig.triBones)
             {
                 known = known || b == bits;
             }
@@ -1529,7 +1529,7 @@ void deriveRig(DeriveWork& w, qmodel_t* model, const aliashdr_t* hdr, const Seed
             continue;
         }
         const Seed& s = table.seeds[b];
-        strncpy(bone.name, s.name, sizeof(bone.name) - 1);
+        ZA_STRNCPY(bone.name, s.name, sizeof(bone.name) - 1);
         bone.role = modelmeta::boneRole(s.name);
         if(bone.role == modelmeta::BoneRole::Head)
         {
@@ -1761,7 +1761,7 @@ bool fromAuthored(qmodel_t* model, const aliashdr_t* hdr, const SeedTable& table
             {
                 continue;
             }
-            o.bone[o.n] = static_cast<uint8_t>(bone);
+            o.bone[o.n] = static_cast<za::U8>(bone);
             o.w[o.n] = w.w[order[i]];
             o.n++;
         }
@@ -1918,13 +1918,13 @@ bool fromAuthored(qmodel_t* model, const aliashdr_t* hdr, const SeedTable& table
         const auto* idx = reinterpret_cast<const unsigned short*>(reinterpret_cast<const byte*>(hdr) + hdr->indexes);
         for(int i = 0; i + 2 < hdr->numindexes; i += 3)
         {
-            uint32_t bits = 0;
+            za::U32 bits = 0;
             for(int k = 0; k < 3; k++)
             {
                 bits |= 1u << rig.vertBone[static_cast<za::SizeT>(desc[idx[i + k]].vertindex)];
             }
             bool known = false;
-            for(const uint32_t b : rig.triBones)
+            for(const za::U32 b : rig.triBones)
             {
                 known = known || b == bits;
             }
@@ -2284,7 +2284,7 @@ bool fillAO(const Rig& rig, iqmvert_t* verts, int numVerts)
             sum += static_cast<float>(vis[static_cast<za::SizeT>(p) * static_cast<za::SizeT>(sh->numverts) + static_cast<za::SizeT>(s)]);
         }
         const float ao = sum / (255.f * static_cast<float>(poses.size()));
-        verts[v].norm[3] = static_cast<int8_t>(-za::clamp(static_cast<int>(ao * 127.f + 0.5f), 1, 127));
+        verts[v].norm[3] = static_cast<za::I8>(-za::clamp(static_cast<int>(ao * 127.f + 0.5f), 1, 127));
     }
     return true;
 }
@@ -2908,11 +2908,11 @@ const Rig* proportioned(const Rig* rig, const Proportions& p)
     }
     ProportionKey key;
     key.base = rig;
-    key.v[0] = static_cast<int>(lroundf(za::clamp(p.upper, 0.25f, 4.f) * 1000.f));
-    key.v[1] = static_cast<int>(lroundf(za::clamp(p.fore, 0.25f, 4.f) * 1000.f));
+    key.v[0] = static_cast<int>(ZA_MATH_LROUNDF(za::clamp(p.upper, 0.25f, 4.f) * 1000.f));
+    key.v[1] = static_cast<int>(ZA_MATH_LROUNDF(za::clamp(p.fore, 0.25f, 4.f) * 1000.f));
     for(int k = 0; k < 3; k++)
     {
-        key.v[2 + k] = static_cast<int>(lroundf(za::clamp(p.shoulder[k], -20.f, 20.f) * 100.f));
+        key.v[2 + k] = static_cast<int>(ZA_MATH_LROUNDF(za::clamp(p.shoulder[k], -20.f, 20.f) * 100.f));
     }
     if(key.v[0] == 1000 && key.v[1] == 1000 && key.v[2] == 0 && key.v[3] == 0 && key.v[4] == 0)
     {
@@ -2984,7 +2984,7 @@ int deathEnd(const Rig& rig, int frame)
     return -1;
 }
 
-uint32_t headBones(const Rig& rig)
+za::U32 headBones(const Rig& rig)
 {
     return rig.head < 0 ? 0u : limbBones(rig, rig.head);
 }
@@ -3003,13 +3003,13 @@ bool limbJoint(const Rig& rig, int b)
     return bone.parent >= 0 && (bone.joint == Joint::Ball || bone.joint == Joint::Hinge) && !torso;
 }
 
-uint32_t limbBones(const Rig& rig, int b)
+za::U32 limbBones(const Rig& rig, int b)
 {
     if(b < 0 || b >= rig.numBones)
     {
         return 0;
     }
-    uint32_t cut = 1u << b;
+    za::U32 cut = 1u << b;
     for(int c = b + 1; c < rig.numBones; c++) // (a parent comes before its children)
     {
         if(rig.bones[c].parent >= 0 && rig.bones[c].joint != Joint::Loose && (cut & (1u << rig.bones[c].parent)))
@@ -3020,7 +3020,7 @@ uint32_t limbBones(const Rig& rig, int b)
     return cut;
 }
 
-glm::vec3 limbMiddle(const Rig& rig, uint32_t bones)
+glm::vec3 limbMiddle(const Rig& rig, za::U32 bones)
 {
     glm::vec3 sum{0.f};
     za::SizeT n = 0;
@@ -3105,7 +3105,7 @@ int triangleRegion(const Rig& rig, int a, int b, int c)
     return VR_REGION_NONE;
 }
 
-int uncutParent(const Rig& rig, int b, uint32_t cut)
+int uncutParent(const Rig& rig, int b, za::U32 cut)
 {
     int p = rig.bones[b].parent;
     while(p >= 0 && (cut & (1u << p)))
@@ -3134,7 +3134,7 @@ NetDraw netDraw;
 } // namespace
 
 void publish(int num, const Rig* rig, int bodies, const glm::quat* rot, const glm::vec3* pos, float scale, double time,
-    int heldBy, uint32_t cut, bool bleeds)
+    int heldBy, za::U32 cut, bool bleeds)
 {
     if(num < 0)
     {
@@ -3355,7 +3355,7 @@ void stretchTugArms(int num, Published& p)
         return;
     }
     const Rig& rig = *p.rig;
-    uint32_t moved = 0; // (two hands on one arm: stretched once)
+    za::U32 moved = 0; // (two hands on one arm: stretched once)
     for(int h = 0; h < 2; h++)
     {
         box3d::RagdollHold hold;
@@ -3902,7 +3902,7 @@ void swapModels()
         s.skinned = skinned;
         s.ref = p.drawPos[0];
         s.bones = p.rig->numBones;
-        const uint32_t viewHidden = num == hiddenHeadNum ? headBones(*p.rig) : 0u; // (the death view's camera in it)
+        const za::U32 viewHidden = num == hiddenHeadNum ? headBones(*p.rig) : 0u; // (the death view's camera in it)
         for(int b = 0; b < s.bones; b++)
         {
             // (A hidden bone: all its vertices at the pelvis, its triangles gone; a cut-off one's at the neck.)
@@ -4027,7 +4027,7 @@ const qmodel_t* sourceModel(const entity_t* e)
     return s && e->model == s->skinned ? s->original : nullptr;
 }
 
-int bonePoses(const entity_t* e, const float** matrices, uint32_t* serial)
+int bonePoses(const entity_t* e, const float** matrices, za::U32* serial)
 {
     const Swapped* s = swappedOf(e);
     if(!s || e->model != s->skinned)
@@ -4060,7 +4060,7 @@ void stumpLook(const entity_t* e, float out[4])
     }
     // Each cut bone's thickness at its cut: its rest vertices' mean distance from its axis, over the third of it by its
     // joint (the parent's ring the cone closes; vr_glsl.h StumpFlesh). Their mean, a little past it.
-    uint32_t bits = 0;
+    za::U32 bits = 0;
     float sum = 0.f;
     int n = 0;
     for(int b = 0; b < za::min(p.bodies, 24); b++)
@@ -4258,7 +4258,7 @@ struct SkinMemo
     const Rig* rig{nullptr};
     const qmodel_t* model{nullptr};
     int numVerts{0}, bodies{0};
-    uint32_t cut{0};
+    za::U32 cut{0};
     float scale{0.f};
     za::Array<glm::quat, maxBones> rot{};
     za::Array<glm::vec3, maxBones> pos{};
@@ -4516,7 +4516,7 @@ extern "C" int VR_SyntheticModel(qmodel_t* mod)
         mdldequant::restVertex(sh, v, o.xyz, n);
         for(int i = 0; i < 3; i++)
         {
-            o.norm[i] = static_cast<int8_t>(n[i]);
+            o.norm[i] = static_cast<za::I8>(n[i]);
         }
         o.norm[3] = 0;
         o.st[0] = (static_cast<float>(desc[v].st[0]) + 0.5f) / static_cast<float>(TexMgr_PadConditional(sh->skinwidth));

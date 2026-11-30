@@ -1,4 +1,3 @@
-#include <stdint.h>
 #include "q_types.h"
 #include <glm/vec3.hpp>
 #include <glm/common.hpp>
@@ -13,6 +12,7 @@
 #include "modelgen.h"
 #include "gl_model.h"
 #include "glquake.h"
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
 // vr_kickcancel.cpp -- see vr_kickcancel.hpp.
 
@@ -252,7 +252,7 @@ void robustBody(const za::Vector<glm::vec3>& posed, const za::Vector<glm::vec3>&
     };
     consider(fitOver(posed, rest, keep));
     consider(previous);
-    uint32_t seed = 0x9E3779B9u;
+    za::U32 seed = 0x9E3779B9u;
     for(int t = 0; t < triples && n >= 3; t++)
     {
         glm::vec3 a[3], b[3];

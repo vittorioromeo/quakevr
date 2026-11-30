@@ -1,7 +1,6 @@
 // vr_portals_gates.cpp -- part of vr_portals.cpp (see vr_portals.hpp, vr_portals_internal.hpp): crossing a gate (players,
 // monsters and what flies, the split body, unsticking), the AI's images and routes through gates, pulls and tosses.
 
-#include <math.h>
 #include <stdint.h>
 #include <stdlib.h>
 #include "q_types.h"
@@ -26,7 +25,9 @@
 #include "world.h"
 #include "host.h"
 #include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/Fabs.hpp"
+#include "Zancle/Math/Sin.hpp"
 #include "Zancle/String/String.hpp"
 #include "vr_geom.hpp"
 #include "vr_hands.hpp"
@@ -659,7 +660,7 @@ void turnedTest_f()
     else if(!ZA_STRCMP(step, "past") && Cmd_Argc() > 6)
     {
         const float yaw = glm::radians(Q_atof(Cmd_Argv(5)));
-        const float along = glm::dot(at - point, glm::vec2{cosf(yaw), sinf(yaw)});
+        const float along = glm::dot(at - point, glm::vec2{ZA_MATH_COSF(yaw), ZA_MATH_SINF(yaw)});
         Con_Printf("%s: %s: the player at %.1f %.1f, %.1f units beyond %.1f %.1f\n", name, Cmd_Argv(2), static_cast<double>(at.x),
             static_cast<double>(at.y), static_cast<double>(along), static_cast<double>(point.x), static_cast<double>(point.y));
         turnedTally.check(along >= Q_atof(Cmd_Argv(6)), name, va("%s: not through", Cmd_Argv(2)));

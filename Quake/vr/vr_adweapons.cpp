@@ -1,6 +1,5 @@
 // vr_adweapons.cpp -- see vr_adweapons.hpp. AD support.
 
-#include <math.h>
 #include "q_types.h"
 #include "vr_hand.hpp"
 #include <glm/vec2.hpp>
@@ -50,6 +49,7 @@
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Cos.hpp"
+#include "Zancle/Math/Fmod.hpp"
 #include "Zancle/Math/Lround.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sin.hpp"
@@ -2883,7 +2883,7 @@ void spinInfo_f()
                 !motorSeat().motor.sfx ? "no sound" : motorSeat().motor.ch[hand] ? "playing" : "stopped", motorSeat().motor.volume[hand], motorSeat().motor.wanted[hand],
                 motorSeat().motor.pitch[hand]);
             Con_Printf("  model: the super nailgun (its own firing frames), %d barrels (%.0f deg a shot), at rest %s\n",
-                spinModel.barrels, barrelStep(), !s.coasting && s.speed <= 0.f && fmodf(s.phase, barrelStep()) < 0.01f ? "yes" : "no");
+                spinModel.barrels, barrelStep(), !s.coasting && s.speed <= 0.f && ZA_MATH_FMODF(s.phase, barrelStep()) < 0.01f ? "yes" : "no");
             continue;
         }
         const float k = s.phase / spinStep;
@@ -2899,7 +2899,7 @@ void spinInfo_f()
             : artLoaded     ? "hand-made (progs/v_widowmaker.mdl)"
                             : "made from AD's",
             spinModel.barrels, barrelStep(),
-            !s.coasting && s.speed <= 0.f && fmodf(s.phase, barrelStep()) < 0.01f ? "yes" : "no");
+            !s.coasting && s.speed <= 0.f && ZA_MATH_FMODF(s.phase, barrelStep()) < 0.01f ? "yes" : "no");
         if(hs.muzzleValid[hand])
         {
             Con_Printf("  muzzle %.2f %.2f %.2f\n", hs.muzzle[hand].x, hs.muzzle[hand].y, hs.muzzle[hand].z);

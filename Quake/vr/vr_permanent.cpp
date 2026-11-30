@@ -38,6 +38,8 @@
 
 #include "Zancle/Algorithm/Erase.hpp"
 #include "Zancle/Base/Strcmp.hpp"
+#include "Zancle/Base/Strlen.hpp"
+#include "Zancle/Base/Strstr.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Asin.hpp"
 #include "Zancle/Math/Atan2.hpp"
@@ -145,7 +147,7 @@ mem::Reset serverWorldReset{"permanent", mem::ResetEvent::ServerWorld, mem::Rese
 [[nodiscard]] const char* folder()
 {
     const char* dir = vr_toolgun_permanent_dir.string;
-    return dir && dir[0] && !strstr(dir, "..") ? dir : "permanent";
+    return dir && dir[0] && !ZA_STRSTR(dir, "..") ? dir : "permanent";
 }
 
 // The map's game folder and the file's path (false: no map).
@@ -185,7 +187,7 @@ void readFile()
         return;
     }
     const char* data = text.cStr();
-    if(const char* n = strstr(data, "// next "))
+    if(const char* n = ZA_STRSTR(data, "// next "))
     {
         state.next = za::max(1, atoi(n + 8));
     }
@@ -336,7 +338,7 @@ int spawnEntry(const Entry& en)
     if(classname != given) // (an explicit ad_/cu_ variant: its plain name)
     {
         char* copy = nullptr;
-        e->v.classname = PR_AllocString(static_cast<int>(strlen(classname)) + 1, &copy);
+        e->v.classname = PR_AllocString(static_cast<int>(ZA_STRLEN(classname)) + 1, &copy);
         strcpy(copy, classname);
     }
     if(!box3d::runLiveSpawn(e, fn))
@@ -834,11 +836,11 @@ void readSaveLines(const char* text)
 {
     staged = Staged{};
     staged.valid = true;
-    if(const char* l = text ? strstr(text, "\n// qvrperm ") : nullptr)
+    if(const char* l = text ? ZA_STRSTR(text, "\n// qvrperm ") : nullptr)
     {
         staged.known = za::max(0, atoi(l + 12));
     }
-    for(const char* l = text ? strstr(text, "\n// qvrperme ") : nullptr; l; l = strstr(l + 1, "\n// qvrperme "))
+    for(const char* l = text ? ZA_STRSTR(text, "\n// qvrperme ") : nullptr; l; l = ZA_STRSTR(l + 1, "\n// qvrperme "))
     {
         Live v;
         if(sscanf(l + 1, "// qvrperme %d %d", &v.num, &v.id) == 2 && v.num > 0 && v.id > 0)
@@ -942,7 +944,7 @@ void drawFlat()
             canvas = true;
         }
         const char* text = va("permanent %d", id);
-        const float w = static_cast<float>(strlen(text)) * cs;
+        const float w = static_cast<float>(ZA_STRLEN(text)) * cs;
         const float x = x0 + hw + n.x * hw - w * 0.5f, y = y0 + hh - n.y * hh - cs;
         const float black[3]{0.f, 0.f, 0.f};
         Draw_FillEx(x - 2.f, y - 2.f, w + 4.f, cs + 4.f, black, 0.4f);

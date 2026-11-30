@@ -67,6 +67,7 @@
 
 #include "Zancle/Algorithm/AnyOf.hpp"
 #include "Zancle/Algorithm/Sort.hpp"
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/Memset.hpp"
 #include "Zancle/Base/PtrDiffT.hpp"
@@ -329,7 +330,7 @@ void spotBounds(const glm::vec3& light, const glm::vec3& dir, float radius, floa
 // ----------------------------------------------------------------------------
 // Casters
 
-za::Vector<uint32_t> indices;
+za::Vector<za::U32> indices;
 
 void addSurface(const msurface_t* s)
 {
@@ -339,12 +340,12 @@ void addSurface(const msurface_t* s)
     }
     if(s->numedges < 3) { return; }
     // One capacity check per polygon, keeping the same triangle fan and surface order.
-    uint32_t*& out = indices.reserveMore(static_cast<za::SizeT>(s->numedges - 2) * 3);
+    za::U32*& out = indices.reserveMore(static_cast<za::SizeT>(s->numedges - 2) * 3);
     for(int k = 2; k < s->numedges; k++)
     {
-        *out++ = static_cast<uint32_t>(s->vbo_firstvert);
-        *out++ = static_cast<uint32_t>(s->vbo_firstvert + k - 1);
-        *out++ = static_cast<uint32_t>(s->vbo_firstvert + k);
+        *out++ = static_cast<za::U32>(s->vbo_firstvert);
+        *out++ = static_cast<za::U32>(s->vbo_firstvert + k - 1);
+        *out++ = static_cast<za::U32>(s->vbo_firstvert + k);
     }
 }
 
@@ -406,7 +407,7 @@ struct SlotCasters
 {
     za::Vector<entity_t*> aliases;
     za::Vector<BrushCaster> brushes;
-    za::Vector<uint32_t> indices;
+    za::Vector<za::U32> indices;
 };
 za::Vector<SlotCasters> slotCasters; // by map slot
 
@@ -449,7 +450,7 @@ struct CasterScratch
     za::Vector<entity_t*> holey;          // layered: the holey-skinned casters, drawn a face at a time
     za::Vector<unsigned char> holeyBits;  // their faces
     za::Vector<LayeredDraw> draws;        // layered: the world's and the brush casters' draws
-    za::Vector<uint32_t> entries;         // their instances: draw << 3 | face
+    za::Vector<za::U32> entries;         // their instances: draw << 3 | face
     za::Vector<IndirectCommand> commands; // and commands
     auto members() { return qvr::mem::list(brushModels, faceCasters, posed, faceBits, layered, holey, holeyBits, draws, entries, commands); }
 };
@@ -599,7 +600,7 @@ void drawIndices(const glm::mat4& mvp, za::SizeT first, za::SizeT count, const g
     GL_UniformMatrix4fvFunc(0, 1, GL_FALSE, &mvp[0][0]);
     GL_Uniform4fvFunc(4, 1, &clip[0]);
     glDrawElements(GL_TRIANGLES, static_cast<GLsizei>(count), GL_UNSIGNED_INT,
-        reinterpret_cast<const void*>(first * sizeof(uint32_t)));
+        reinterpret_cast<const void*>(first * sizeof(za::U32)));
 }
 
 bool sphereInView(const mplane_t planes[4], const float c[3], float r)
@@ -718,14 +719,14 @@ void drawLayered(const glm::vec3& light, float radius, const ShadowView* views, 
         cs.draws.clear();
         cs.entries.clear();
         cs.commands.clear();
-        const za::SizeT base = reinterpret_cast<uintptr_t>(iofs) / sizeof(uint32_t);
+        const za::SizeT base = reinterpret_cast<uintptr_t>(iofs) / sizeof(za::U32);
         const auto add = [&](za::SizeT first, za::SizeT count, const glm::mat4* model, const glm::vec4& clip)
         {
             if(!count)
             {
                 return;
             }
-            const uint32_t draw = static_cast<uint32_t>(cs.draws.size());
+            const za::U32 draw = static_cast<za::U32>(cs.draws.size());
             LayeredDraw& d = cs.draws.emplaceBack();
             const GLuint baseInstance = static_cast<GLuint>(cs.entries.size());
             for(int face = 0; face < 6; face++)
@@ -734,7 +735,7 @@ void drawLayered(const glm::vec3& light, float radius, const ShadowView* views, 
                 if(visible & (1u << face))
                 {
                     d.mvp[face] = model ? vps[face] * *model : vps[face]; // as drawIndices' a face at a time
-                    cs.entries.pushBack(draw << 3 | static_cast<uint32_t>(face));
+                    cs.entries.pushBack(draw << 3 | static_cast<za::U32>(face));
                 }
             }
             d.clip = clip;
@@ -751,7 +752,7 @@ void drawLayered(const glm::vec3& light, float radius, const ShadowView* views, 
             GLbyte *drawOfs = nullptr, *entryOfs = nullptr, *commandOfs = nullptr;
             const za::SizeT drawBytes = cs.draws.size() * sizeof(LayeredDraw);
             GL_Upload(GL_SHADER_STORAGE_BUFFER, cs.draws.data(), drawBytes, &drawBuf, &drawOfs);
-            GL_Upload(GL_ARRAY_BUFFER, cs.entries.data(), cs.entries.size() * sizeof(uint32_t), &entryBuf, &entryOfs);
+            GL_Upload(GL_ARRAY_BUFFER, cs.entries.data(), cs.entries.size() * sizeof(za::U32), &entryBuf, &entryOfs);
             GL_Upload(GL_DRAW_INDIRECT_BUFFER, cs.commands.data(), cs.commands.size() * sizeof(IndirectCommand), &commandBuf,
                 &commandOfs);
             GL_UseProgram(depthLayeredProgram);
@@ -884,7 +885,7 @@ void renderLight(DepthTarget& target, const glm::vec3& light, float radius, cons
     GLbyte* iofs = nullptr;
     if(anyGeometry)
     {
-        GL_Upload(GL_ELEMENT_ARRAY_BUFFER, indices.data(), indices.size() * sizeof(uint32_t), &ibuf, &iofs);
+        GL_Upload(GL_ELEMENT_ARRAY_BUFFER, indices.data(), indices.size() * sizeof(za::U32), &ibuf, &iofs);
     }
 
     // The brush casters' model matrices, the same for every face.
@@ -943,7 +944,7 @@ void renderLight(DepthTarget& target, const glm::vec3& light, float radius, cons
             GL_BindBuffer(GL_ARRAY_BUFFER, gl_bmodel_vbo);
             GL_VertexAttribPointerFunc(0, 3, GL_FLOAT, GL_FALSE, sizeof(glvert_t), nullptr);
             GL_BindBuffer(GL_ELEMENT_ARRAY_BUFFER, ibuf);
-            const za::SizeT base = reinterpret_cast<uintptr_t>(iofs) / sizeof(uint32_t);
+            const za::SizeT base = reinterpret_cast<uintptr_t>(iofs) / sizeof(za::U32);
             drawIndices(vp, base, worldCount, plane);
             for(za::SizeT i = 0; i < brushModels.size(); i++)
             {
@@ -1041,7 +1042,7 @@ struct WorldCasters
     int generation = -1;
     glm::vec3 center{0.f};
     float reach = -1.f; // collected for: the world's surfaces within `reach` of `center` (-1: none yet)
-    za::Vector<uint32_t> indices;
+    za::Vector<za::U32> indices;
 };
 za::Array<WorldCasters, MAX_DLIGHTS> worldCasters; // by cl_dlights slot
 int worldCastersKept = 0, worldCastersCollected = 0; // since the last vr_shadow_caster_stats
@@ -1820,8 +1821,8 @@ struct DepthDiff
 {
     za::SizeT differ = 0;
     float most = 0.f;
-    uint32_t mostUlp = 0u;
-    uint32_t hash[2] = {2166136261u, 2166136261u};
+    za::U32 mostUlp = 0u;
+    za::U32 hash[2] = {2166136261u, 2166136261u};
 };
 
 DepthDiff compareDepth(const za::Vector<float>& a, const za::Vector<float>& b)
@@ -1829,11 +1830,11 @@ DepthDiff compareDepth(const za::Vector<float>& a, const za::Vector<float>& b)
     DepthDiff r;
     za::SizeT& differ = r.differ;
     float& most = r.most;
-    uint32_t& mostUlp = r.mostUlp;
-    uint32_t* hash = r.hash;
+    za::U32& mostUlp = r.mostUlp;
+    za::U32* hash = r.hash;
     for(za::SizeT i = 0; i < a.size() && i < b.size(); i++)
     {
-        uint32_t ua = 0u, ub = 0u;
+        za::U32 ua = 0u, ub = 0u;
         ZA_MEMCPY(&ua, &a[i], sizeof(ua));
         ZA_MEMCPY(&ub, &b[i], sizeof(ub));
         hash[0] = (hash[0] ^ ua) * 16777619u;

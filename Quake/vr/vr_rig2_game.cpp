@@ -16,7 +16,6 @@
 
 #include "q_types.h"
 #include "cvar_type.h"
-#include <stdint.h>
 #include <stdlib.h>
 #include "vr_testkit.hpp"
 #include "vr_rig2.hpp"
@@ -37,6 +36,7 @@
 #include "modelgen.h"
 #include "gl_model.h"
 #include "host.h"
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Macros.hpp"
 #include "Zancle/Base/PtrDiffT.hpp"
 #include "Zancle/Base/SizeT.hpp"
@@ -657,9 +657,9 @@ void lerpOf(const entity_t* e, const aliashdr_t* hdr, int& pose1, int& pose2, fl
     blend = za::clamp(static_cast<float>(cl.time - e->lerpstart) / za::max(e->lerptime, 1e-3f), 0.f, 1.f);
 }
 
-[[nodiscard]] uint32_t hiddenOf(const ragdoll::Rig& rig, int pose1, int pose2, float blend)
+[[nodiscard]] za::U32 hiddenOf(const ragdoll::Rig& rig, int pose1, int pose2, float blend)
 {
-    uint32_t hidden = 0;
+    za::U32 hidden = 0;
     const int pose = blend < 0.5f ? pose1 : pose2;
     for(int b = 0; b < rig.numBones; b++)
     {
@@ -928,7 +928,7 @@ void liveCheck_f()
         int pose1 = 0, pose2 = 0;
         float blend = 0.f;
         lerpOf(e, hdr, pose1, pose2, blend);
-        const uint32_t hidden = hiddenOf(*rig, pose1, pose2, blend);
+        const za::U32 hidden = hiddenOf(*rig, pose1, pose2, blend);
         const auto* tv = reinterpret_cast<const trivertx_t*>(reinterpret_cast<const byte*>(hdr) + hdr->vertexes);
         const auto at = [&](int pose, int v) {
             const trivertx_t& t = tv[pose * hdr->numverts + v];
@@ -1338,7 +1338,7 @@ struct MotionTrack
     int lastFrame{-1};
     int flagsOr{0}, flagsAnd{0xff}; // (its lerpflags over the frames)
     za::Vector<glm::vec3> pts;  // motionPoints a frame
-    za::Vector<uint8_t> joined; // a frame drawn right after the one before it
+    za::Vector<za::U8> joined; // a frame drawn right after the one before it
 };
 struct MotionRun
 {

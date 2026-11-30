@@ -19,6 +19,7 @@
 #include "gl_model.h"
 #include "world.h"
 #include "glquake.h"
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/Fabs.hpp"
 #include "Zancle/Math/Sin.hpp"
@@ -122,7 +123,7 @@ void hash_f()
     }
     const progs::ServerVm vm;
     const bool piles = Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "piles");
-    uint64_t h = 1469598103934665603ull;
+    za::U64 h = 1469598103934665603ull;
     int count = 0;
     if(Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "ragdolls"))
     {
@@ -678,7 +679,7 @@ void portalInfo_f()
     }
 }
 
-void* heapAllocate(za::SizeT size, int32_t alignment) { return VR_HeapAlignedAlloc(size, static_cast<za::SizeT>(alignment)); }
+void* heapAllocate(za::SizeT size, za::I32 alignment) { return VR_HeapAlignedAlloc(size, static_cast<za::SizeT>(alignment)); }
 void heapFree(void* p, za::SizeT) { VR_HeapAlignedFree(p); }
 
 // vr_gun_pieces_cache_stats: the guns' pieces this session, read from the disk or cut (Debug > Profiling and Memory).

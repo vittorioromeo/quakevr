@@ -26,7 +26,9 @@
 #include "progs.h"
 #include "server.h"
 #include "console.h"
+#include "Zancle/Math/Fabs.hpp"
 #include "Zancle/Math/MinMax.hpp"
+#include "Zancle/Math/Sqrt.hpp"
 #include "vr_engine_server.hpp"
 #include "cvars/vr_cvars_misc_f.hpp"
 #include "vr_mem.hpp"
@@ -342,11 +344,11 @@ void gridSearch(Tracking& t, const float* org, float rad, za::Vector<edict_t*>& 
     listed.resize(kept);
 
     // A box round the sphere, with room for the roundings: a middle within it passes the box (its linked box holds it).
-    const float r = sqrtf(rad);
+    const float r = ZA_MATH_SQRTF(rad);
     float lo[3], hi[3];
     for(int k = 0; k < 3; k++)
     {
-        const float margin = 1.f + 1e-5f * (fabsf(org[k]) + r);
+        const float margin = 1.f + 1e-5f * (ZA_MATH_FABSF(org[k]) + r);
         lo[k] = org[k] - r - margin;
         hi[k] = org[k] + r + margin;
     }

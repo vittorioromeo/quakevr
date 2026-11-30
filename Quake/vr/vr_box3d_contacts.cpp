@@ -1,4 +1,3 @@
-#include <stdint.h>
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
 #include <glm/mat3x3.hpp>
@@ -15,6 +14,7 @@
 #include "server.h"
 #include "console.h"
 #include "Zancle/Algorithm/AnyOf.hpp"
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/PtrDiffT.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_portals.hpp"
@@ -55,7 +55,7 @@ using ProxyPoints = za::Array<b3Vec3, B3_MAX_SHAPE_CAST_POINTS>;
         {
             const b3HullData* hull = b3Shape_GetHull(shape);
             const b3Vec3* corners = b3GetHullPoints(hull);
-            out.count = za::min(hull->vertexCount, static_cast<int32_t>(B3_MAX_SHAPE_CAST_POINTS));
+            out.count = za::min(hull->vertexCount, static_cast<za::I32>(B3_MAX_SHAPE_CAST_POINTS));
             for(int i = 0; i < out.count; i++)
             {
                 points[static_cast<za::SizeT>(i)] = b3Lerp(hull->center, corners[i], core);
@@ -760,7 +760,7 @@ void finishPortalCopies()
 // a hand's, or the setting 0). A carried prop: its own mass and each hand's holding it.
 [[nodiscard]] float pusherMass(b3ShapeId shape)
 {
-    const uint64_t category = b3Shape_GetFilter(shape).categoryBits;
+    const za::U64 category = b3Shape_GetFilter(shape).categoryBits;
     const float hand = za::max(vr_box3d_hand_mass.value, 0.f);
     if(category & catReach)
     {

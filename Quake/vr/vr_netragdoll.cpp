@@ -1,7 +1,6 @@
 // vr_netragdoll.cpp -- the server's ragdolls drawn by a remote client as the server has them (see the header; ragsync).
 
 #include "vr_netragdoll.hpp"
-#include <stdint.h>
 #include <string.h>
 #include "q_types.h"
 #include <glm/vec3.hpp>
@@ -136,7 +135,7 @@ struct Sample
 {
     double time{0.0};
     int bodies{0};
-    uint32_t cut{0};
+    za::U32 cut{0};
     bool bleeds{false};
     float scale{1.f};
     za::Array<glm::quat, ragdoll::maxBones> rot{};
@@ -486,7 +485,7 @@ void clientParse()
     const int nb = MSG_ReadByte();
     in.bodies = nb & 63;
     const bool authored = (nb & 128) != 0;
-    in.cut = static_cast<uint32_t>(MSG_ReadLong());
+    in.cut = static_cast<za::U32>(MSG_ReadLong());
     const int flags = MSG_ReadByte();
     in.bleeds = (flags & 1) != 0;
     in.heldBy = (flags >> 1) & 3;

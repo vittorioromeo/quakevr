@@ -36,6 +36,7 @@
 #include "vr_render.hpp"
 #include "vr_rig2.hpp"
 
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Limits.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Container/Array.hpp"
@@ -223,7 +224,7 @@ int arenaUsed = 0; // slots given out in this b3CreateHullWith call
 // dropped at the next call (the hull is valid until then).
 za::Vector<za::Vector<char>> arenaOverflow;
 
-void* arenaAlloc(za::SizeT size, int32_t alignment)
+void* arenaAlloc(za::SizeT size, za::I32 alignment)
 {
     const za::SizeT need = static_cast<za::SizeT>(size) + static_cast<za::SizeT>(alignment);
     if(arenaUsed >= arenaSlots)

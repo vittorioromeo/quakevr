@@ -4,7 +4,6 @@
 #include "q_types.h"
 #include "cvar_type.h"
 #include "client_seat.h"
-#include <math.h>
 #include "vr_fontstyle.hpp"
 #include "vr_testkit.hpp"
 #include "vr_tracy.h"
@@ -28,6 +27,8 @@
 #include "client.h"
 #include "host.h"
 #include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Math/Ceil.hpp"
+#include "Zancle/Math/Fabs.hpp"
 #include "vr_shadows.hpp"
 #include "vr_decals.hpp"
 #include "cvars/vr_cvars_ammo.hpp"
@@ -294,8 +295,8 @@ struct ImageFit
 // `text`: the text block's width and height in font pixels (textBlock).
 [[nodiscard]] ImageFit imageFit(const glm::vec2& text, int pad, const glm::vec3& opening)
 {
-    const int w = static_cast<int>(ceilf(text.x)) + pad * 2;
-    const int h = static_cast<int>(ceilf(text.y)) + pad * 2;
+    const int w = static_cast<int>(ZA_MATH_CEILF(text.x)) + pad * 2;
+    const int h = static_cast<int>(ZA_MATH_CEILF(text.y)) + pad * 2;
     if(opening.x <= 0.f || opening.y <= 0.f)
     {
         return {w, h, 1.f};
@@ -318,8 +319,8 @@ struct ImageFit
     {
         return 1.f;
     }
-    const float ox = opening.x * (1.f - 2.f * g.fillMargin - 2.f * fabsf(g.shift.x));
-    const float oy = opening.y * (1.f - 2.f * g.fillMargin - 2.f * fabsf(g.shift.y));
+    const float ox = opening.x * (1.f - 2.f * g.fillMargin - 2.f * ZA_MATH_FABSF(g.shift.x));
+    const float oy = opening.y * (1.f - 2.f * g.fillMargin - 2.f * ZA_MATH_FABSF(g.shift.y));
     float fill = g.fill;
     if(ox > 0.f && oy > 0.f)
     {
@@ -973,9 +974,9 @@ void layout(za::StringView text, const glm::vec3& posIn, const glm::vec3& angles
         const ImageFit fit = screenFit(lines, padPixels, glm::vec3{opening, styled ? style.taper : 1.f}).fit;
         const bool fitted = opening.x > 0.f && opening.y > 0.f;
         const float glassW = fitted ? charSize / 8.f * opening.x
-                                    : charSize * (ceilf(block.x) / 16.f + static_cast<float>(padPixels) / 8.f);
+                                    : charSize * (ZA_MATH_CEILF(block.x) / 16.f + static_cast<float>(padPixels) / 8.f);
         const float glassH = fitted ? charSize / 8.f * opening.y
-                                    : charSize * (ceilf(block.y) / 16.f + static_cast<float>(padPixels) / 8.f);
+                                    : charSize * (ZA_MATH_CEILF(block.y) / 16.f + static_cast<float>(padPixels) / 8.f);
         textCentre += right * (2.f * glassW * glyphSize.shift.x) + up * (2.f * glassH * glyphSize.shift.y);
         const float bezel = charSize * 0.3f * (styled ? style.box : 1.f);
         const float depth = charSize * 0.5f;
@@ -1758,8 +1759,8 @@ void renderScreens()
         const ImageFit& fit = sf.fit;
         const int width = fit.width;
         const int height = fit.height;
-        const int textLeft = (width - static_cast<int>(ceilf(sf.block.x))) / 2; // (whole font pixels, as the font's)
-        const int textTop = (height - static_cast<int>(ceilf(sf.block.y))) / 2;
+        const int textLeft = (width - static_cast<int>(ZA_MATH_CEILF(sf.block.x))) / 2; // (whole font pixels, as the font's)
+        const int textTop = (height - static_cast<int>(ZA_MATH_CEILF(sf.block.y))) / 2;
         // Shown since an earlier screen of this frame drew it (two screens with one new text)?
         const ScreenLook look = q.tinted ? screenLook(&q.tint) : plainLook;
         int slot = findScreenImage(q.text, static_cast<int>(q.align), look, fit, q.glyphs, fill);
@@ -1839,9 +1840,9 @@ void renderScreens()
         // that share of the way from the face to the text's.
         // (Grown to fill a housing's glass: `fill`, fillSize.)
         const float g = q.glyphs.size * fill;
-        const float left = static_cast<float>(textLeft) + 0.5f * (ceilf(sf.block.x) - block.x * g) +
+        const float left = static_cast<float>(textLeft) + 0.5f * (ZA_MATH_CEILF(sf.block.x) - block.x * g) +
                            q.glyphs.shift.x * static_cast<float>(width);
-        const float top = static_cast<float>(textTop) + 0.5f * (ceilf(sf.block.y) - block.y * g) -
+        const float top = static_cast<float>(textTop) + 0.5f * (ZA_MATH_CEILF(sf.block.y) - block.y * g) -
                           q.glyphs.shift.y * static_cast<float>(height);
         float y = top;
         for(za::SizeT i = 0; i < textLines.size(); i++)

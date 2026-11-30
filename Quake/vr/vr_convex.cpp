@@ -16,7 +16,9 @@
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Container/Array.hpp"
 #include "Zancle/Container/Vector.hpp"
+#include "Zancle/Math/Ceil.hpp"
 #include "Zancle/Math/Clamp.hpp"
+#include "Zancle/Math/Floor.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/String/String.hpp"
 #include "vr_zancle.hpp"
@@ -24,7 +26,6 @@
 #include "vr_tracy.h"
 
 #include <box3d/collision.h>
-#include <math.h>
 
 namespace qvr::convex
 {
@@ -48,7 +49,7 @@ struct Grid
     [[nodiscard]] int index(int x, int y, int z) const { return x + n[0] * (y + n[1] * z); }
     [[nodiscard]] int coord(float v, int axis) const
     {
-        return CLAMP(0, static_cast<int>(floorf((v - origin[axis]) / cell)), n[axis] - 1);
+        return CLAMP(0, static_cast<int>(ZA_MATH_FLOORF((v - origin[axis]) / cell)), n[axis] - 1);
     }
     [[nodiscard]] int cellOf(const glm::vec3& p) const { return index(coord(p.x, 0), coord(p.y, 1), coord(p.z, 2)); }
 };
@@ -62,7 +63,7 @@ void voxelise(const za::Vector<glm::vec3>& corners, Grid& g)
         const glm::vec3 a = corners[t], b = corners[t + 1], c = corners[t + 2];
         const float longest = za::max(glm::distance(a, b), za::max(glm::distance(a, c), glm::distance(b, c)));
         // Half a cell apart: the cells marked are 26-connected, which no 6-connected flood passes.
-        const int steps = CLAMP(1, static_cast<int>(ceilf(longest / (g.cell * 0.5f))), 1024);
+        const int steps = CLAMP(1, static_cast<int>(ZA_MATH_CEILF(longest / (g.cell * 0.5f))), 1024);
         const glm::vec3 ba = b - a, ca = c - a;
         za::Array<float, 1025> fractions;
         for(int i = 0; i <= steps; i++)
@@ -254,10 +255,10 @@ void regionPoints(const za::Vector<glm::vec3>& corners, const Grid& g, const Reg
     for(int axis = 0; axis < 3; axis++)
     {
         const int u = (axis + 1) % 3, v = (axis + 2) % 3;
-        const int u0 = static_cast<int>(ceilf((r.lo[u] - g.origin[u]) / g.cell - 0.5f));
-        const int u1 = static_cast<int>(floorf((r.hi[u] - g.origin[u]) / g.cell - 0.5f));
-        const int v0 = static_cast<int>(ceilf((r.lo[v] - g.origin[v]) / g.cell - 0.5f));
-        const int v1 = static_cast<int>(floorf((r.hi[v] - g.origin[v]) / g.cell - 0.5f));
+        const int u0 = static_cast<int>(ZA_MATH_CEILF((r.lo[u] - g.origin[u]) / g.cell - 0.5f));
+        const int u1 = static_cast<int>(ZA_MATH_FLOORF((r.hi[u] - g.origin[u]) / g.cell - 0.5f));
+        const int v0 = static_cast<int>(ZA_MATH_CEILF((r.lo[v] - g.origin[v]) / g.cell - 0.5f));
+        const int v1 = static_cast<int>(ZA_MATH_FLOORF((r.hi[v] - g.origin[v]) / g.cell - 0.5f));
         for(int side = 0; side < 2; side++)
         {
             if(!r.cut[axis][side])
@@ -266,7 +267,7 @@ void regionPoints(const za::Vector<glm::vec3>& corners, const Grid& g, const Reg
             }
             const float plane = side ? r.hi[axis] : r.lo[axis];
             // (The cuts are on the cells' borders: the cell just inside the region.)
-            const int ca = static_cast<int>(floorf((plane - g.origin[axis]) / g.cell + (side ? -0.5f : 0.5f)));
+            const int ca = static_cast<int>(ZA_MATH_FLOORF((plane - g.origin[axis]) / g.cell + (side ? -0.5f : 0.5f)));
             if(ca < 0 || ca >= g.n[axis])
             {
                 continue;
@@ -401,7 +402,7 @@ constexpr int maxBudget = 44; // (a hull of triangles of more has more than Box3
         {
             const glm::vec3 a = poly[0], b = poly[static_cast<za::SizeT>(t)], c = poly[static_cast<za::SizeT>(t + 1)];
             const float longest = za::max(glm::distance(a, b), za::max(glm::distance(a, c), glm::distance(b, c)));
-            const int steps = CLAMP(1, static_cast<int>(ceilf(longest / g.cell)), 256);
+            const int steps = CLAMP(1, static_cast<int>(ZA_MATH_CEILF(longest / g.cell)), 256);
             for(int i = 0; i <= steps; i++)
             {
                 for(int j = 0; j <= steps - i; j++)
@@ -430,8 +431,8 @@ void cellRange(const Grid& g, const Region& r, int lo[3], int hi[3])
 {
     for(int i = 0; i < 3; i++)
     {
-        lo[i] = za::max(0, static_cast<int>(floorf((r.lo[i] - g.origin[i]) / g.cell + 0.01f)));
-        hi[i] = za::min(g.n[i], static_cast<int>(ceilf((r.hi[i] - g.origin[i]) / g.cell - 0.01f)));
+        lo[i] = za::max(0, static_cast<int>(ZA_MATH_FLOORF((r.lo[i] - g.origin[i]) / g.cell + 0.01f)));
+        hi[i] = za::min(g.n[i], static_cast<int>(ZA_MATH_CEILF((r.hi[i] - g.origin[i]) / g.cell - 0.01f)));
     }
 }
 
@@ -628,7 +629,7 @@ bool decompose(const za::Vector<glm::vec3>& corners, const Settings& settings, z
     g.cell = za::max(settings.cell, longest / static_cast<float>(maxCells));
     for(int i = 0; i < 3; i++)
     {
-        g.n[i] = static_cast<int>(ceilf(size[i] / g.cell)) + 2 * pad;
+        g.n[i] = static_cast<int>(ZA_MATH_CEILF(size[i] / g.cell)) + 2 * pad;
     }
     g.origin = lo - glm::vec3{static_cast<float>(pad) * g.cell};
     const za::SizeT count = static_cast<za::SizeT>(g.n[0]) * static_cast<za::SizeT>(g.n[1]) * static_cast<za::SizeT>(g.n[2]);

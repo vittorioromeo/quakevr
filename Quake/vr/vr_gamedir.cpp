@@ -8,7 +8,6 @@
 
 #include "cvar_type.h"
 #include "keys_seat.h"
-#include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 #include "vr_ambient.hpp"
@@ -110,8 +109,8 @@ constexpr const char* rogueResources[] = {
 struct PackEntry
 {
     char name[56];
-    int32_t offset;
-    int32_t length;
+    za::I32 offset;
+    za::I32 length;
 };
 
 // Pack inspection runs on the main thread during filesystem setup/switching. Each nested
@@ -138,16 +137,16 @@ bool validResource(FILE* file, long offset, long length, const char* name)
     bytes.clear();
     bytes.resize(static_cast<za::SizeT>(walked ? length : (length < 124 ? length : 124l)));
     if(fread(bytes.data(), 1, bytes.size(), file) != bytes.size()) { return false; }
-    const auto integer = [&](za::SizeT pos) -> int32_t
+    const auto integer = [&](za::SizeT pos) -> za::I32
     {
-        int32_t value = 0;
+        za::I32 value = 0;
         if(pos <= bytes.size() && bytes.size() - pos >= 4) { ZA_MEMCPY(&value, bytes.data() + pos, 4); }
         return LittleLong(value);
     };
     za::SizeT cursor = 0;
-    const auto advance = [&](int64_t count) -> bool
+    const auto advance = [&](za::I64 count) -> bool
     {
-        if(count < 0 || static_cast<uint64_t>(count) > bytes.size() - cursor) { return false; }
+        if(count < 0 || static_cast<za::U64>(count) > bytes.size() - cursor) { return false; }
         cursor += static_cast<za::SizeT>(count);
         return true;
     };
@@ -167,14 +166,14 @@ bool validResource(FILE* file, long offset, long length, const char* name)
             if(type == 1)
             {
                 count = integer(cursor);
-                if(count <= 0 || !advance(4 + int64_t(count) * 4)) { return false; }
+                if(count <= 0 || !advance(4 + za::I64(count) * 4)) { return false; }
             }
             else if(type != 0) { return false; }
             // Check one image first: the following multiplication cannot exceed the file size.
-            const int64_t image = int64_t(width) * height;
+            const za::I64 image = za::I64(width) * height;
             if(image > length || !advance(image * count)) { return false; }
         }
-        if(!advance(int64_t(vertices) * 12 + int64_t(triangles) * 16)) { return false; }
+        if(!advance(za::I64(vertices) * 12 + za::I64(triangles) * 16)) { return false; }
         for(int i = 0; i < frames; ++i)
         {
             const int type = integer(cursor);
@@ -183,10 +182,10 @@ bool validResource(FILE* file, long offset, long length, const char* name)
             if(type == 1)
             {
                 count = integer(cursor);
-                if(count <= 0 || !advance(12 + int64_t(count) * 4)) { return false; }
+                if(count <= 0 || !advance(12 + za::I64(count) * 4)) { return false; }
             }
             else if(type != 0) { return false; }
-            const int64_t frame = 24 + int64_t(vertices) * 4;
+            const za::I64 frame = 24 + za::I64(vertices) * 4;
             if(frame > length || !advance(frame * count)) { return false; }
         }
         return true;
@@ -204,13 +203,13 @@ bool validResource(FILE* file, long offset, long length, const char* name)
             if(type == 1)
             {
                 count = integer(cursor);
-                if(count <= 0 || !advance(4 + int64_t(count) * 4)) { return false; }
+                if(count <= 0 || !advance(4 + za::I64(count) * 4)) { return false; }
             }
             else if(type != 0) { return false; }
             for(int j = 0; j < count; ++j)
             {
                 const int width = integer(cursor + 8), height = integer(cursor + 12);
-                if(width <= 0 || height <= 0 || !advance(16 + int64_t(width) * height)) { return false; }
+                if(width <= 0 || height <= 0 || !advance(16 + za::I64(width) * height)) { return false; }
             }
         }
         return true;
@@ -218,7 +217,7 @@ bool validResource(FILE* file, long offset, long length, const char* name)
     if(!q_strcasecmp(ext, "wav"))
     {
         if(length < 44 || ZA_MEMCMP(bytes.data(), "RIFF", 4) || ZA_MEMCMP(bytes.data() + 8, "WAVE", 4) ||
-            integer(4) < 36 || int64_t(integer(4)) + 8 > length) { return false; }
+            integer(4) < 36 || za::I64(integer(4)) + 8 > length) { return false; }
         bool format = false, samples = false;
         cursor = 12;
         const za::SizeT end = static_cast<za::SizeT>(integer(4)) + 8;
@@ -232,7 +231,7 @@ bool validResource(FILE* file, long offset, long length, const char* name)
             // Original pack WAVs can contain junk LIST metadata or omit the final pad byte.
             // The engine needs the bounded fmt/data chunks; trailing metadata is not consumed.
             if(format && samples) { return true; }
-            if(!advance(8 + int64_t(size) + (size & 1))) { return false; }
+            if(!advance(8 + za::I64(size) + (size & 1))) { return false; }
         }
         return format && samples;
     }
@@ -269,7 +268,7 @@ int inspectPack(const char* game, const char* const* resources, za::SizeT count,
             fseek(file, 0, SEEK_END);
             const long size = ftell(file);
             rewind(file);
-            struct { char id[4]; int32_t offset; int32_t length; } header{};
+            struct { char id[4]; za::I32 offset; za::I32 length; } header{};
             bool valid = fread(&header, 1, sizeof(header), file) == sizeof(header) &&
                          !ZA_MEMCMP(header.id, "PACK", 4);
             const int offset = LittleLong(header.offset);
@@ -837,7 +836,7 @@ extern "C" char* VR_LoadOwnedLocalization(const char* name)
             fseek(file, 0, SEEK_END);
             const long size = ftell(file);
             rewind(file);
-            struct { char id[4]; int32_t dirofs; int32_t dirlen; } header{};
+            struct { char id[4]; za::I32 dirofs; za::I32 dirlen; } header{};
             if(fread(&header, sizeof(header), 1, file) == 1 && !ZA_MEMCMP(header.id, "PACK", 4))
             {
                 const int offset = LittleLong(header.dirofs), length = LittleLong(header.dirlen);
@@ -1882,7 +1881,7 @@ void readOwnedIndex(OwnedIndex& index, const char* folder)
         fseek(f, 0, SEEK_END);
         const long fileSize = ftell(f);
         rewind(f);
-        struct { char id[4]; int32_t dirofs; int32_t dirlen; } header{};
+        struct { char id[4]; za::I32 dirofs; za::I32 dirlen; } header{};
         if(fread(&header, sizeof(header), 1, f) == 1 && !ZA_MEMCMP(header.id, "PACK", 4))
         {
             const long dirOffset = LittleLong(header.dirofs), dirLength = LittleLong(header.dirlen);
@@ -2001,7 +2000,7 @@ extern "C" int VR_OwnedFile(const char* name, char* out, int size, int* offset, 
         fseek(f, 0, SEEK_END);
         const long fileSize = ftell(f);
         rewind(f);
-        struct { char id[4]; int32_t dirofs; int32_t dirlen; } header{};
+        struct { char id[4]; za::I32 dirofs; za::I32 dirlen; } header{};
         bool found = false;
         if(fread(&header, sizeof(header), 1, f) == 1 && !ZA_MEMCMP(header.id, "PACK", 4))
         {

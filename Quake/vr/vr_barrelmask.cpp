@@ -5,7 +5,6 @@
 #include "cvar_type.h"
 #include "keys_seat.h"
 #include "vr_hand.hpp"
-#include <math.h>
 #include "common.h"
 #include "cvar.h"
 #include "cmd.h"
@@ -19,6 +18,8 @@
 #include "host.h"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Math/Cos.hpp"
+#include "Zancle/Math/Sin.hpp"
 #include "vr_posing.hpp"
 #include "vr_backend.hpp"
 #include "vr_hands.hpp"
@@ -601,7 +602,7 @@ void drawBrush(const hands::State& s)
     {
         const float a = static_cast<float>(i) * 6.2831853f / segments;
         glm::vec3 p;
-        if(!view::gunToWorld(ses.hand, ses.hitModel + ses.hitNormal * 0.05f + (u * cosf(a) + v * sinf(a)) * ses.brush, p))
+        if(!view::gunToWorld(ses.hand, ses.hitModel + ses.hitNormal * 0.05f + (u * ZA_MATH_COSF(a) + v * ZA_MATH_SINF(a)) * ses.brush, p))
         {
             return;
         }

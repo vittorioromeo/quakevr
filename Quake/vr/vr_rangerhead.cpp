@@ -1,7 +1,6 @@
 // vr_rangerhead.cpp -- the body's head made of the Quake ranger's: see vr_rangerhead.hpp.
 
 #include "vr_rangerhead.hpp"
-#include <stdint.h>
 #include "vr_geom.hpp"
 #include "cvars/vr_cvars_body.hpp"
 #include <glm/vec2.hpp>
@@ -25,6 +24,7 @@
 #include "glquake.h"
 #include "vr_engine_render.hpp"
 
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Memcmp.hpp"
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/SizeT.hpp"
@@ -1066,7 +1066,7 @@ void writeHead(const Placed& p, const Pose& q, iqmvert_t* v, iqmvert_t* h, bool 
         const glm::vec3 nrm = len > 1e-12f ? s / len : glm::vec3{0.f, 0.f, 1.f};
         for(int k = 0; k < 3; k++)
         {
-            h[i].norm[k] = static_cast<int8_t>(static_cast<int>(nrm[k] * 127.f));
+            h[i].norm[k] = static_cast<za::I8>(static_cast<int>(nrm[k] * 127.f));
         }
         h[i].norm[3] = 0;
     }
@@ -1215,7 +1215,7 @@ extern "C" int VR_RangerHeadMesh(void* mod, const char* model, int mesh, const c
             for(int k = 0; k < 4; k++)
             {
                 v[i].weight[k] = k ? 0 : 255;
-                v[i].idx[k] = static_cast<uint8_t>(k ? 0 : head);
+                v[i].idx[k] = static_cast<za::U8>(k ? 0 : head);
             }
         }
         unsigned short* idx = *indexes;
@@ -1301,7 +1301,7 @@ extern "C" int VR_RangerHeadMesh(void* mod, const char* model, int mesh, const c
         v.st[0] = st.x;
         v.st[1] = st.y;
         v.weight[0] = 255;
-        v.idx[0] = static_cast<uint8_t>(head);
+        v.idx[0] = static_cast<za::U8>(head);
     }
 
     // Wound as the body is: the placeholder's head (open at its neck) and the ranger's (closed) enclose their

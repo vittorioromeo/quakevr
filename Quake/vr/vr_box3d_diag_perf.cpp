@@ -1,7 +1,6 @@
 // vr_box3d_diag_perf.cpp -- the physics timing commands: the step's and the frame's times, the multithreaded
 // bench. Moved out of vr_box3d_diag.cpp; what they share with it is vr_box3d_diag_internal.hpp.
 
-#include <stdint.h>
 #include "q_defs.h"
 #include "sys.h"
 #include "common.h"
@@ -195,7 +194,7 @@ void ragdollContactSplit(int (&out)[contactSplits])
                 const b3ContactData& d = contacts[static_cast<za::SizeT>(c)];
                 const b3ShapeId other = B3_ID_EQUALS(b3Shape_GetBody(d.shapeIdA), body) ? d.shapeIdB : d.shapeIdA;
                 const b3BodyId ob = b3Shape_GetBody(other);
-                const uint64_t cat = b3Shape_GetFilter(other).categoryBits;
+                const za::U64 cat = b3Shape_GetFilter(other).categoryBits;
                 const int num = numOf(other);
                 const bool ragdoll = (cat & catCorpse) && num > 0 && num < static_cast<int>(world->slots.size()) &&
                                      world->slots[num].ragdoll >= 0;
@@ -331,7 +330,7 @@ void mtbench_f()
         def.enableSleep = true;
         def.enableContinuous = true;
         def.isotropicInertiaTolerance = 0.f; // as the game's world (vr_box3d.cpp)
-        def.workerCount = static_cast<uint32_t>(workers);
+        def.workerCount = static_cast<za::U32>(workers);
         def.enqueueTask = enqueueStepTask;
         def.finishTask = finishStepTask;
         def.userTaskContext = tasks.get();

@@ -21,6 +21,7 @@
 #include "host.h"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Macros.hpp"
+#include "Zancle/Math/Sqrt.hpp"
 #include "vr_engine_render.hpp"
 
 #include "vr_mem.hpp"
@@ -41,7 +42,6 @@
 #include "vr_api_render.h"
 
 #include <ctype.h>
-#include <math.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -366,7 +366,7 @@ float correlation(const float* a, const float* b)
         aa += (a[i] - ma) * (a[i] - ma);
         bb += (b[i] - mb) * (b[i] - mb);
     }
-    return aa > 0 && bb > 0 ? static_cast<float>(ab / sqrt(aa * bb)) : 0.f;
+    return aa > 0 && bb > 0 ? static_cast<float>(ab / ZA_MATH_SQRT(aa * bb)) : 0.f;
 }
 
 // An animated texture's frames (+0basebtn, +1basebtn, +abasebtn) are one surface in different colours: the lit frame
@@ -479,7 +479,7 @@ float frameMatchRun(const texture_t* a, const texture_t* b, float* moved)
             aa += static_cast<double>(sa[i]) * sa[i];
             bb += static_cast<double>(sb[i]) * sb[i];
         }
-        const double norm = aa > 0 && bb > 0 ? 1.0 / sqrt(aa * bb) : 0.0;
+        const double norm = aa > 0 && bb > 0 ? 1.0 / ZA_MATH_SQRT(aa * bb) : 0.0;
         for(int d = 1; d < sigSize && *moved <= c; d++)
         {
             double along = 0, across = 0; // shifted along s (x), along t (y)
@@ -1279,7 +1279,7 @@ extern "C" void VR_ExtMapsGreen(byte* data, int width, int height, const char* n
             }
         }
         // ours: green with the rise down the rows (its normal leans up the rows, away from it... as TexMgr_ShadingToNormals)
-        const double c = ss > 0 && gg > 0 ? gs / sqrt(ss * gg) : 0;
+        const double c = ss > 0 && gg > 0 ? gs / ZA_MATH_SQRT(ss * gg) : 0;
         flip = c < -0.2;
         Con_DPrintf("extmaps: %s green %s (%.2f)\n", name, flip ? "turned" : "kept", c);
     }
