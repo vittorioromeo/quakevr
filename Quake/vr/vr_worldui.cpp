@@ -1176,7 +1176,8 @@ void add_f()
 // The world UI tests' panel 0: vrtutorial's settings room had a clipped Locomotion panel on its south wall, the map's
 // first; the author had it taken out of the map (2026-11-30: "get rid of the temporary panel"), so the tests put the
 // same panel back there for themselves (vrtutorial_gen.py's WORLDUI_*: page, clip, width, height; added, so a
-// reading of the map drops it). Only in vrtutorial; once (a test run again finds it there).
+// reading of the map drops it). Only in vrtutorial, and only when panel 0 is not a Locomotion panel already (an
+// older vrtutorial.bsp has it, or a test run before put it there).
 void testPanel()
 {
     readMap();
@@ -1184,7 +1185,7 @@ void testPanel()
     {
         return;
     }
-    if(!st.panels.empty() && st.panels[0].added && !q_strcasecmp(st.panels[0].pageName.cStr(), "Locomotion"))
+    if(!st.panels.empty() && !q_strcasecmp(st.panels[0].pageName.cStr(), "Locomotion"))
     {
         return;
     }

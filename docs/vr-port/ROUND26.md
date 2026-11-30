@@ -12434,3 +12434,55 @@ flat texts now read "It runs down: damaging enemies recharges it." (vrtutorial_g
 - Headset: beta6 reinstalled (install -r), his 461 saves/configs restored and md5-equal (two AD start autosaves needed
   the second restore pass, as in questopt5-17), the launches' new files moved to /data/local/tmp/q5_parked18/, the
   lock released. No proximity/power settings touched.
+
+## tutmap: vrtutorial polish: the curved hall's walls, door frames, the pool room, the keycard crate and signs, the settings room's right wall, a bayonet table (branch agent/tutmap, 2026-11-30)
+
+His words (VR session 2026-11-30, notes vrtutorial_16-42-31, 16-48-02, 16-47-36, 16-49-00, 16-49-33, 16-44-22, 16-53-40):
+"misaligned textures and visible texture seams in the first hallway in the tutorial map, the curved one ... some textures
+repeat a bit too early or are out of place ... one of the first impressions"; "Pretty much every ... door frame or entryway
+frame in the tutorial has misaligned rivets or rivets that are repeated multiple times ... consistently placed in a single
+row with the right width"; "The room ... when you get out of the water on the other side is very, very big for no reason
+... the same margin that is on the sides of the pool, even on the back side"; "remove the other crates and only keep the
+one that contains the keycard ... a normal crate and not a big one ... maybe 70% of the normal HP"; "one of those keycard
+icons textures next to the door ... either side"; "get rid of the temporary panel ... on the right side of the tutorial
+room ... keep the right side of the room empty"; "another table on the left hand side that explains bayonets ... a
+shotgun, a nailgun, two normal bayonets, two daggers, and explain how to attach them and detach them".
+
+- **The bending hall** (`vrtutorial_gen.py` build_bend): each side's wall is one texture run from the hall's start
+  through the straights and both curves (left: the first curve's inner wall, the second's outer; right: the reverse):
+  `Air.runs` (a straight wall's piece of a run) and `arc_hall(run=...)`, both through `run_spec`; the run (794 units) is
+  stretched 3% to six whole panels, so no half panel at a join. Before, each straight (64 long) and each curve started
+  its own panel (a cut panel and a jump at every join). The curves have 16 segments (`ARC_SEGS`, was 8: the panels bend
+  smoothly), the curves' floor and ceiling take the straights' texture origin (they were 16 off), and the hall's empty
+  upper band (a hall as high as its rail) makes no zero-height brushes now.
+- **Door frames** (`door_frame`, `frame_tex`, every framed doorway): jambs 16 wide from the floor up to the header's top,
+  the header between them (as wide as the opening: its riveted strip exactly once across a 128 doorway; another width
+  stretched to whole rivet spacings). Fronts: one row of rivets (tech04_3 down a jamb, tech04_1 along the header). Every
+  other face (the reveal round the opening, the ends, the top) is the plain strip (tech04_2) laid along the face: the
+  opening shows one row, the doorway's own. Before: the frame's 8-deep sides showed half strips (half rivets) beside the
+  doorway's full one (three rows), the header's 160 ran a 128 strip (a seam) and its underside had the strip crosswise.
+- **Room 4b** (pool B's room): x0 3568 -> 3952 (384 square: its back wall 112 behind the pool, as its north side; the
+  sides are 80; 3984 for 80 would cut the 128 panels), lamps 2 x 2.
+- **Room 6**: only the keycard crate, now the small one (`vr_crate` without LARGE), with `vr_hpscale` 0.7
+  (`R6_CRATE_HP`): `VR_Crate_FullHealth` multiplies a crate's health by a mapper's `vr_hpscale` (>0; the monsters' Monster
+  Health field, free on crates; quakevr.fgd regenerated): 52.5 with the default 75. The keycard door has id's blue keycard
+  sign (key01_1, 32 square in a metal frame: `key_panel`) either side, 40 beyond its frame, at eye height.
+- **Settings room**: the south wall's clipped Locomotion panel is gone (the two on the north wall stay). The world UI
+  tests used it as panel 0: `vr_worldui.cpp testPanel()` puts the same panel back there for the test (vrtutorial only,
+  unless panel 0 is a Locomotion panel already, as in an older bsp); vr_worldui_test, _panels_test and _head_test call it.
+  Scenario tutorial_worldui faces the north wall now.
+- **Lesson 12** (room12b): a second table on the east wall (the left coming in), south of the exit door: a shotgun, a
+  nailgun, two bayonets (`vr_bayonet`), two daggers, and a BAYONETS board (VR: hold it to the gun's front, pointing its
+  way; daggers on the shotguns; stab, it sticks, the gun still fires; off: grip with the free hand and B/Y. Flat: the
+  Attach key `vr_flat_key_attach`, the punch key to stab). All in `late()` (the playthrough's edict numbers kept). No
+  restock (vr_bayonet isn't a func_vr_restock content; nothing here is used up).
+- Map recompiled (final preset, hole check 0). Scenarios: tutorial_bendhall, tutorial_doorframe, tutorial_poolroom,
+  tutorial_keycrate, tutorial_bayonets (new), tutorial_worldui (updated). MAPPING.md's lesson table updated.
+- **Tests**: vr_worldui_test flat 21/0, VR 10/0; vr_worldui_head_test 4/0 both; vr_worldui_panels_test 19/1 both
+  ("a held slider dragged (cl_forwardspeed 200 -> 200): 0 ticks"): the same 19/1 with the old bsp (its own panel), so not
+  this change. vrtutorial_playtest (--god) from swim: swim_passage, swim, fall, fall_h, heal_h, heal PASS; key FAIL ("no
+  item_key1": the mock's punches don't break it) and the same on the old bsp; from the start, ledge (room 3, untouched)
+  FAILs: both on origin/next. vr_pickup_test 13 (the keycard tip) 6/2 on both bsps. The keycard crate checked by edict:
+  progs/vr_crate1.mdl, health 52.5, max 52.5.
+- Review screenshots (flat): qvr-kit/scratch/fb1127n/tutmap_review_flat.png (the hall twice, a door frame from room 2a
+  and in its doorway, room 4b, the keycard door and signs, the bare south wall, the bayonet table).
