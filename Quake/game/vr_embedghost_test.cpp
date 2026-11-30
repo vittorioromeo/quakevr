@@ -68,7 +68,7 @@ struct EmbedGhostTest
 	Step step = Step::Idle;
 	float started = 0.0f, caseStart = 0.0f;
 	int player = 0, gun = 0, held = 0, model0 = 0, frames = 0, presses = 0;
-	float wid = 0.0f, flat0 = 0.0f, flags0 = 0.0f, stagger0 = 0.0f, push0 = 0.0f;
+	float wid = 0.0f, flat0 = 0.0f, flags0 = 0.0f, stagger0 = 0.0f, push0 = 0.0f, embed0 = 0.0f, efire0 = 0.0f;
 };
 EmbedGhostTest eg;
 
@@ -94,6 +94,8 @@ void finish ()
 	}
 	Cvar_SetValue ("vr_hit_stagger", eg.stagger0);
 	Cvar_SetValue ("vr_melee_push", eg.push0);
+	Cvar_SetValue ("vr_embed", eg.embed0);
+	Cvar_SetValue ("vr_embed_fire", eg.efire0);
 	Cbuf_AddText ("-grabmain\nvr_mock_hand_to_absolute 0\n");
 	if (G->vr_et_m != G->world)
 		game::bi::remove (G->vr_et_m);
@@ -233,6 +235,8 @@ void begin ()
 	eg.flags0 = p->flags;
 	eg.stagger0 = Cvar_VariableValue ("vr_hit_stagger");
 	eg.push0 = Cvar_VariableValue ("vr_melee_push");
+	eg.embed0 = Cvar_VariableValue ("vr_embed");
+	eg.efire0 = Cvar_VariableValue ("vr_embed_fire");
 	p.set (&qfields::vr_flatscreen, 0.0f);
 	p.set (&qfields::flags, (float)((int)eg.flags0 | flGodNotarget));
 	Cvar_Set ("vr_embed", "1");
