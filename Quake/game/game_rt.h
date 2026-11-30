@@ -20,7 +20,8 @@
 #include <math.h>
 
 // (not quakedef.h: the game code needs the VM, its edicts and builtins, and sv.state; includes-4)
-#include "q_stdinc.h" /* QVR (includes-6): the C library the game code calls (progs.h now brings q_defs.h only) */
+#include "q_defs.h" /* QVR (includes-9): of the C library only string.h (QCPP_SEQ); a game file that calls more includes it */
+#include <string.h>
 #include "progs.h"
 #include "server.h"
 
