@@ -1,5 +1,10 @@
 # Other mods in VR (compatibility mode)
 
+> **Historical (since vmremove, 2026-11-29).** The compatibility mode below needed the QuakeC interpreter, which is
+> gone: a mod's own progs.dat is refused at the map's spawn. The game code is C++ (`Quake/game/`; no `QC/`, no
+> `progs.dat`). To bring a mod's gameplay in: [QUAKEC_MIGRATION.md](QUAKEC_MIGRATION.md). The text below describes the
+> removed mode.
+
 Quake VR's gameplay — weapons in both hands, holsters, throwing, force grab, melee, reloading, grabbing items by
 hand — lives in its own QuakeC (`QC/`, compiled to `quakevr/progs.dat`). Other mods (Arcane Dimensions, Copper,
 Alkaline, Quoth, the id1 and mission-pack progs, ...) bring their own progs.dat, without any of it. Until now that

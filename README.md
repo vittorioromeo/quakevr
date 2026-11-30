@@ -283,12 +283,12 @@ For developers:
 ## Building from source
 
 On Windows you need x64, Visual Studio 2022 with the C++ desktop workload and its **C++ Clang tools for Windows** (the
-engine is built by clang-cl), and [FTEQCC](https://www.fteqcc.org/) for the QuakeC.
+engine is built by clang-cl). The game code is C++ (`Quake/game/`), built with the engine: no QuakeC compiler, no
+`progs.dat` ([docs/vr-port/QUAKEC_MIGRATION.md](docs/vr-port/QUAKEC_MIGRATION.md) for modders coming from QuakeC).
 
-- **Engine and QuakeC:** build `Windows\VisualStudio\ironwail.sln` (Release | x64), in Visual Studio or with
-  `msbuild Windows\VisualStudio\ironwail.sln -p:Configuration=Release -p:Platform=x64 -p:QvrQcCompiler=<path to fteqcc64.exe> -m`.
-  The build compiles the QuakeC too (`quakevr\progs.dat`).
-- **Package:** `powershell -ExecutionPolicy Bypass -File Windows\package-quakevr.ps1 -Fteqcc <path to fteqcc64.exe>`
+- **Engine and game code:** build `Windows\VisualStudio\ironwail.sln` (Release | x64), in Visual Studio or with
+  `msbuild Windows\VisualStudio\ironwail.sln -p:Configuration=Release -p:Platform=x64 -m`.
+- **Package:** `powershell -ExecutionPolicy Bypass -File Windows\package-quakevr.ps1 -Build`
   puts it in `dist\QuakeVR` and `dist\QuakeVR.zip`.
 - **Installer:** `dotnet build Installer\QuakeVR.Installer.sln` (.NET 9 SDK): see
   [Installer/README.md](Installer/README.md).

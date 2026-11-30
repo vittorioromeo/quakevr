@@ -1,318 +1,262 @@
-# Bringing another QuakeC mod in, and QuakeC -> C++ idioms (2026-11-29; paths final since the source switch)
+# From QuakeC to the game's C++: a guide for modders and contributors (qcguide2, 2026-11-30)
 
-Audience: future you and future agents who want to merge another popular QuakeC mod or expansion into this codebase
-(his words, 2026-11-29: "collect notes regarding the migration in a document ... how to do that quickly and how to
-translate QuakeC idioms to the new C++-based idioms"). Written while the one-time conversion of our own QuakeC runs
-(qtune/qcconv workers). Since the source switch (qcswitch, 2026-11-29) the game code is C++ source in `Quake/game/`
-and QuakeC is gone from the tree; names still in `<angle brackets>` or marked TODO are the idiomatic API of the
-cleanup passes to come (section 6 lists what is settled). The facts about the generator, the proof and the pitfalls
-are from QC_TO_CPP.md and ROUND26 "qc2cpp".."qc2cpp4", "qcprep", "qcconv" and are current.
+Audience: you know QuakeC (or a QuakeC mod) and want to change Quake VR's game code, add to it, or bring another mod's
+gameplay in. His goal (2026-11-28/29): QuakeC, FTEQCC and the VM removed entirely; idiomatic C++; a thread pool;
+benchmarks; this guide. The first three are done or under way; this page is the state of them in `next`.
 
-Read first: QC_TO_CPP.md (the generator, the compare, the runbook), CODE_STYLE.md ("Scratch buffers and caches"),
-ZANCLE.md (the std -> Zancle table). Rule files: `scratch/brief_rules.md`.
+**Where we are, in one paragraph.** The game code is C++ source in `Quake/game/` (one `.cpp` per former `.qc`; 700+
+files). There is no QuakeC, no FTEQCC, no interpreter and no progs.dat: the engine builds the server's "progs" at every
+load from C++ tables. The C++ is still the **mechanical translation** of the QuakeC (each former QuakeC statement is a
+C++ statement with its old line kept as a comment, on the VM's own memory: `G->self`, `E(e)->health`, `QSETF`, `QBUILTIN`).
+It runs, it is saved and tested, and it is what you read and edit today; the idiomatic rewrite (typed entities, plain
+function pointers, no slot marshalling) is done file by file (section 8), so a file may be either style. Everything in
+this guide names things that exist in `next`; section 8 lists what does not exist yet.
 
-## 1. How our conversion was done, and how to bring in another mod quickly
+Related: QC_TO_CPP.md (the conversion's history and proofs; sections 10-12 are the current machinery), CODE_STYLE.md
+("Game code: globals, fields and functions", "Scratch buffers and caches", "Adding a job"), ZANCLE.md (std -> Zancle),
+TESTING.md, ARCHITECTURE.md ("The job system", "Channels between the engine and the game").
 
-### 1.1 What we did (and why it was cheap)
+## 1. What QuakeC concepts became
 
-1. **A generator, not a hand port.** FTEQCC's compile already holds every statement with its symbols. `-cppout <dir>`
-   (`Tools/fteqcc/qcc_cpp.c`, hooked by `cpp.patch`) writes each QuakeC file's functions as C++: one statement of
-   bytecode = one C++ statement (macros in `Quake/game/game_rt.h`, then `Quake/vr/qccpp/qccpp_rt.h`), on the VM's own memory (`qcvm->globals`, the
-   edicts), so builtins, saves, the engine's field lookups and the other (still interpreted) code see nothing different.
-2. **Proven equal before anything was edited.** `Misc/quakevr/qc_cpp_compare.py <agent>`: seeded scenes run with the
-   interpreter and with the C++ (`vr_qc_cpp 0|1`), every QuakeC field of every edict hashed at checkpoints
-   (`vr_bench_statehash`) and the `profile` statement total compared. Then the whole test suite in both modes
-   (`QVR_QC_CPP_RUN=0|1`), verdict case by case. Only after that did a readable pass touch the text.
-3. **Readable passes, each re-proven** (QC_TO_CPP.md section 6, `Misc/quakevr/qc_convert/qc_passes.py`): gotos ->
-   `if`/`else`/`for`/`break`/`continue` (`flow`); temps and locals to C++ locals; parameters to C++ parameters; typed
-   fields/globals/`vec3`; counting dropped (`nocount`); `bool`/`int` where provable. After each: regenerate, compare, suite.
-4. **The switch** (qcswitch): the generated C++ committed as source, one `.cpp` per former QuakeC file
-   (`Quake/game/<path>.cpp` for `QC/<path>.qc`; a file FTEQCC wrote as several units joined), the runtime
-   `Quake/game/game_rt.h`, the declarations `game_funcs.h`, `game_globals.h` (`G->name`), `game_fields.h`
-   (`E(e)->name`), the function table `game_table.cpp`, the built-in progs image `game_image.cpp` (progs.dat's tables:
-   saves, MP and name lookups keep working; since vmimage the C++ tables game_defs.cpp/game_table.cpp instead), `test_numbers.txt`. `QC/`, `progs.src`, `progs.dat`, FTEQCC
-   (`Tools/fteqcc`) and the conversion tools (`Misc/quakevr/qc_convert/`, `qc_cpp_compare.py`) left the tree: the
-   history has them (the last QuakeC tree is the parent of the qcswitch commits; `git show <it>:QC/...`).
-
-### 1.2 Bringing in another mod WITH source (the quick route)
-
-Our own mods (AD, Copper, Dwell, Quoth, Hipnotic/Rogue/Honey) were first merged as **QuakeC into our progs** (progs.src:
-`ad/`, `copper/`, `dw/` folders, prefix remaps `ad_`/`cu_`/`dw_` in vr_rules.cpp, importers `ad_import.py`,
-`copper_import.py`, `qc_import.py`), then converted with everything else. After the switch a new mod can take either
-route; take **route A unless the mod is large or changing upstream**.
-
-**Route A: compile it as QuakeC, generate C++ with our generator, commit the C++ (fast, proven).** The generator is in
-the history since the switch: check out the last QuakeC tree (the parent of the qcswitch commits) in a scratch
-worktree for `Tools/fteqcc/fteqcc64.exe -cppout`, `qc_passes.py` and `qc_switch.py`, and generate there.
-1. Get the source (the mod's `progs.src` and `.qc`). Check its licence/credits (CREDITS.md); never commit id assets.
-   Our FTEQCC builds it as is for most classic mods (they are vanilla QuakeC, some use the Quoth/Hipnotic extensions).
-2. Put it in its own folder (`QC/<mod>/` in that scratch tree; its C++ goes to `Quake/game/<mod>/`), its files
-   listed in its own `progs.src` fragment. Compile it **alone first** with `fteqcc64.exe -cppout <dir>` to a scratch
-   folder: it must give 0 errors, and the generated C++ builds standalone. Fix compile errors in QuakeC (cheap).
-3. **Namespace it.** Every global, field, function and constant gets the mod prefix (`<mod>_`), as `ad_`/`cu_`/`dw_` did
-   (our rule: spawn functions are remapped by prefix, see vr_rules.cpp). Do the rename in QuakeC with a script before
-   generating: name clashes are the main cost (1.4). Entity fields are the worst: they share one namespace with the
-   engine's and ours (`QVR_FIELD` bindings, saves resolve by name); a mod's `.float ammo_nails` may already be ours.
-4. **Wire the entry points** (1.3), **prove** (1.5), then run the readable passes the rest of the code already went
-   through, and only then hand-edit.
-
-**Route B: hand-port to idiomatic C++ from the start.** Only for a small mod (a weapon, a monster set) or when the
-upstream is dead. Use the idiom table (section 2). You lose the proof, so first write the C++ test (step 1.5) against the
-QuakeC original while it still runs in the interpreter.
-
-### 1.3 Entry points to wire (what the engine and the rest of our game call)
-
-| Entry point | Where it is found today | What to do for a new mod |
+| QuakeC | In `Quake/game/*.cpp` today | Notes |
 |---|---|---|
-| Spawn functions (`monster_x`, `weapon_x`, `item_x`, `info_*` by classname) | `ED_LoadFromFile` finds the function by name; prefix remap in vr_rules.cpp | register `<mod>_` names in the function table (the generator emits it); add the remap prefix; entities in maps need FGD entries (`Misc/trenchbroom/fgdgen.py` reads the spawn functions) |
-| `think`, `touch`, `use`, `blocked`, `th_*` | field holds a function index; saves store it by name | nothing to wire; keep the function names stable (a rename breaks old saves, 4.1) |
-| Impulses and `ClientCommand`-style entry | `PlayerPreThink`/`PlayerPostThink`, `impulse` handlers in `QC/` (weapon switch, `W_ChangeWeapon`) | merge the mod's impulse numbers into our scheme (one impulse table; ours are in the weapon/cheat code and `QC/test_numbers.txt` for tests); never let the mod own `impulse 1-8` blindly: our VR weapon selection |
-| Worldspawn setup | `worldspawn`, `StartFrame`, `main` | call the mod's init from our `worldspawn` chain, once, behind a map/mod check |
-| Client hooks | `ClientConnect`, `PutClientInServer`, `PlayerPreThink`, `PlayerPostThink`, `ClientDisconnect`, `SetNewParms`, `SetChangeParms` | add calls at the end of ours; the mod's player code must not assume it owns `self.weapon`, view model, or `.v_angle` |
-| Builtins | numbered in the progs, renumbered **by name** at load; our extensions in `vr_builtins*.inc` | map the mod's `#NN` builtins to ours by name; Quoth/FTE extension builtins we lack: add as a C++ function (2.9) |
-| Fields the engine reads | `QVR_FIELD(name)` in `Quake/vr/vr_fields.inc` | only if the engine must see a mod field (rarely: use QuakeC-side state) |
-| Cvars | `QVR_CVAR` rows, Debug menu pages | a mod's `cvar()` reads become `<cvar accessor>`; add a rule/menu row; new debug tools go in the Debug menu |
+| a `.qc` file | `Quake/game/<same path>.cpp`; its functions in `namespace qc`; `#include "game_rt.h"`, its `decls/<group>.h`, `game_globals.h`, `game_fields.h` | one translation unit per file; no `progs.src`, no include order |
+| `entity` (`self`, `other`, `world`) | an `int` (the edict's byte offset: `PROG_TO_EDICT`); `G->self`, `G->other`; world is 0 | `!ent` is "is world". A free-and-reused edict keeps its slot: keep `.freetime` checks |
+| a global (`float x;`) | a member of `qglobals` (game_globals.h), read `G->x`; its definition in game_defs.cpp | saved by name only with `QSAVE` (section 3) |
+| a field (`.float hp;`) | a member of `qfields` (game_fields.h), read `E(e)->hp`, written `QSETF(e, fld::hp, stmt, v)` / `QSETI` / `QSETV3` | the stores tell the world check and the edict index; never write `E(e)->x = ...` for a field the index watches (see 6) |
+| `vector` | `glm::vec3` (a field's `.x/.y/.z` are three floats) | `v * v` was a dot product: `glm::dot`, summed `(a0*b0 + a1*b1) + a2*b2` |
+| `string` | an `int` string offset; `QSTR(ofs, "text")`, or `PR_SetEngineString("text")` for a new static one; `PR_GetString` to read | strings compare by contents; tempstrings (`ftos`, `vtos`, `strcat`) rotate: copy before the next one is made |
+| function values (`.think = fn`) | `G->fn` (the function's number from the table); `QSETI(self, fld::think, stmt, G->clock_think)` | a function the engine or a save calls by name must be in game_table.cpp (3.3) |
+| `void() fn = { ... }` | `void fn ()` in `namespace qc`, declared in its `decls/<group>.h`; a thunk `qct::fn` (reads parameters from `OFS_PARM*`) is what the table points at | call C++-to-C++ as `qc::fn(args)`; the engine calls through the table |
+| `self`/`other` swapping | still the globals; save and restore on **every** return path | the commonest bug source when hand-writing |
+| `think`, `touch`, `use`, `blocked`, `th_*` | fields holding function numbers; the engine (`SV_RunThink`, `SV_Impact`, ...) sets `G->self`/`other`/`time` and calls through the table | unchanged semantics: `nextthink` 0 = never |
+| `$frame` + `void() f = [$a, next] { ... }` | `QCPP_STATE(frame, G->next)` as the function's first statement | after adding or changing one run `python Misc/quakevr/game_frames.py` (it writes game_frames.cpp, the model-dequantiser's frame table; `qvr_checks game_frames` fails the build if stale). The state sets `nextthink` as `time + 0.1` **in double**: keep it |
+| builtins (`#NN`) | `QBUILTIN(qb::name, args)` / `QBUILTINF/I/V` for a return; hot ones are plain C++ in `namespace qbi` (`qbi::vlen`, `qbi::floor`, `qbi::random`, `qbi::cvar_hget`, ...) | `qb::name` is a file-local constant in the file's anonymous namespace (see 3.4) |
+| `precache_model/sound` | the same builtin, in the spawn phase | precache order sets model/sound indices that saves and demos hold: do not reorder |
+| spawn functions (`void() monster_x`) | `void monster_x ()` in `namespace qc`, in the table by name; the engine calls the one named by the map's `classname` | keep the `/*QUAKED ...*/` comment above it: `Misc/trenchbroom/fgdgen.py` builds the FGD from it (spawnflag names: `Misc/trenchbroom/spawnflag_consts.txt`; `fgdgen.py --check` is part of the build's checks) |
+| `cvar("x")`, `cvar_set` | by handle: `qbi::cvar_hget(G->cvarh_vr_x)` (the C++ cvar is a `QVR_CVAR` row in `Quake/vr/vr_cvars.inc`) | see 3.5 |
+| `find`, `findradius`, `nextent` | the builtins; `find` by classname goes through the edict index (section 6) | results come in edict order: tests depend on the first match |
+| `random()` | `qbi::random()` (the engine's RNG) | the **order and count of calls is state**; a new call shifts every later roll and breaks seeded tests |
+| `*_test.qc` debug tests | `*_test.cpp`, whole file inside `#ifdef QVR_TESTS`; table entry `QVR_TEST_FN("name", qct::name)` | numbers in `Quake/game/test_numbers.txt` (the build checks dispatch against it) |
+| `localcmd`/`stuffcmd` | the builtins | never let a mod `stuffcmd` a cvar of ours |
+| mod code (Arcane Dimensions, Copper, Dwell, Rogue, Hipnotic, FrikBot) | `Quake/game/ad/`, `copper/`, `dwell/`, `frikbot/`, and `rogue_*.cpp`, `hip_*.cpp` | names prefixed per mod (`ad_`, `cu_`, `dw_`), made active by a ruleset row (`Quake/vr/vr_rules.cpp`) |
 
-### 1.4 Resolving name clashes with our game code
+## 2. The rules every game file follows
 
-- **Order of preference:** rename the mod's symbol (prefix) > share ours when the meaning is identical and ours is the
-  canonical helper (see `Tools/qvr_checks` `canonical`: the QC helper rules; do not copy `crandom`, `anglemod`,
-  `T_Damage`-style helpers: call ours) > never edit ours to fit a mod.
-- Fields: unify only fields that mean the same thing in vanilla (`health`, `ammo_shells`, `items`, `weapon`,
-  `currentammo`): they ARE vanilla's. A mod's extra `.float` is prefixed.
-- Items/weapon bits (`.items` flags): bits are scarce (IT_* 0-31, plus hipnotic/rogue overlaps at 4096/8192/...).
-  Allocate them the way the existing embedded mods did (look at how `ad/`, `copper/`, `dwell/` and vr_quoth.qc do it); do not
-  reuse a bit another mod uses in the same map set.
-- Functions with the same name in id's QuakeC (`W_FireAxe`, `ai_run`, `T_Damage`): those are the replaced-by-us code; the
-  mod's versions are renamed and only called from the mod.
-- `precache_*` strings, model/sound paths: keep the mod's paths under `progs/<mod>/` or the original path with the
-  original asset; our `shipped cache` (make_shipped_cache.py) lists what is distributed.
+1. **No allocation** in think, touch, spawn, or anything they call: no `new`, `malloc`, `std::vector`, `std::string`,
+   `std::function`, exceptions. State lives in edict fields, saved globals, a named file-scope variable, or the file's
+   `mem::Scratch` / `mem::Cache` (CODE_STYLE.md, "Scratch buffers and caches").
+2. **No function-local `static` or `thread_local`** (except `static constexpr`): `qvr_checks statics` fails the build for `Quake/vr`; in `Quake/game` it is a review rule.
+   A QuakeC global becomes a saved global (3.1) when saves must keep it, otherwise a named file-scope variable. Anything
+   in a C++ static is **not saved**: game state that must survive a save/load belongs in an edict field or a `QSAVE` global.
+3. **Zancle over `std::`** (`za::Vector`, `za::String`, `za::StringView`, `za::min/max/abs/clamp`, `ZA_STRCMP`...), and
+   include only the headers you use; ZANCLE.md has the table and `qvr_checks std_uses` enforces it. Zancle's math takes
+   exactly `float` or `double`: watch overloads.
+4. **Float semantics are behaviour.** All arithmetic in `float` (`0.1` vs `0.1f` are different bits), in QuakeC's operation
+   order; the game builds with `-ffp-contract=off`; no fast-math. `(int)` of a float out of range is x64's 0x80000000;
+   `OP_AND`/`OP_OR` had no short circuit; `!s` of a string is "null or empty". Do not "clean these up" in a file whose
+   tests pin the numbers; change them on purpose, with the test.
+5. **Locals were slots.** QuakeC locals were static unless recursive; a function that reads a local before writing it on
+   some path kept the last call's value. The converted functions keep that on the VM's slots; a rewrite to plain C++
+   locals changes it. Find such functions (a local read before a write) before rewriting.
+6. **Names are the saved names.** Fields, globals and function names do not change; a rename needs a table alias or old
+   saves lose the value ("is not a global", ignored).
+7. **No code after `return`** (MSVC `/W4` C4702 in the build), and a guard on every hand-written `while (true)`: the
+   interpreter's runaway-loop guard is gone.
+8. **Debug and test aids** go into the Debug menu pages; every test prints a verdict line `<name>: N passed, M failed`
+   and claims its number in `Quake/game/test_numbers.txt`.
 
-### 1.5 Proving it
+## 3. Adding things
 
-1. **Compile equality:** the QuakeC build has 0 warnings; the generator's C++ builds with `/W3 /WX` (and MSVC `/W4` was
-   0 for all 821 files).
-2. **Compare mode:** before the mod's C++ replaces anything, run the mod's own maps with `vr_qc_cpp 0` and `1`
-   (`qc_cpp_compare.py <agent> <scene>`: scenes are defined in the script: add one per mod map; use `--control` first to
-   see how much the scene varies against itself).
-3. **Test it in-game:** a `*_test.qc`/C++ test per major piece (spawn census: every spawn function the mod has appears in
-   a map and spawns; each weapon fires; each monster's `th_*` runs), numbered in `QC/test_numbers.txt` (the build fails on
-   duplicates), with a final verdict line and `-QuitOn` (TESTING.md). Add the scene to the checklist as `{test:<scene>}`.
-4. **Suite**: only the groups that exercise shared code; the mod's code is isolated if namespaced.
-5. For route B: write the C++ test first against the interpreter's QuakeC (a `vr_bench_statehash` over N frames with the
-   same seed), then port until the hash is equal. If the hash cannot be equal (random order changed), compare
-   behaviour counts (kills, damage totals) over several seeds instead and say so.
+The engine looks names up in tables: a map's key, a save, a spawn. Each new name is a member plus a table line
+(CODE_STYLE.md has the exact text; what follows is the short form). The build fails on a definition past the end of
+`qglobals`/`qfields` (a `Sys_Error` at load names it).
 
-### 1.6 Without the source (decompiled progs)
+### 3.1 A global
+A member at the **end** of `qglobals` (game_globals.h: earlier offsets are fixed because the converted code reads some by
+number), its row in game_defs.cpp `globaldefs` (`{"name", QG(name), ev_float | QSAVE}`; `QSAVE` = saves keep it, by
+name), an initial value in `initfloats` / `initints` / `initstrings` if it has one. A global only C++ reads needs
+neither (use a file-scope variable).
 
-Treat it as a last resort: no names, no comments, locals as `local_N`.
-1. Decompile with a progs decompiler for its progs.dat (FTEQCC has a decompile mode; **no downloads or installs without his approval**; Dwell was done by
-   reverse engineering only, his rule). Check the licence first: we need the author's permission, or the mod must be free to modify.
-2. Better than decompiling to text: **feed progs.dat to our own pipeline**: an engine with the interpreter runs any
-   progs (since vmremove, 2026-11-29, this engine refuses a foreign progs.dat: build origin/next from before vmremove
-   for the original's runs), and the FTEQCC decompile/`-d` output
-   is only for reading. For merging, recover the QuakeC (decompile), fix names by the function/field/global tables in the
-   progs (they keep names; locals are lost), recompile with our FTEQCC, **diff the recompiled progs' behaviour** (statehash
-   compare against the original progs run in the interpreter), then continue as 1.2 route A.
-3. Edit nothing semantic until the compare is equal; name locals as you learn them.
+### 3.2 A field
+A member at the end of `qfields` (game_fields.h) and a row at the end of game_table.cpp `qcpp_fields`
+(`{"name", offsetof (qfields, name) / 4, ev_float}`). Map keys of that name then parse into it and saves keep it.
+Keep the **type** (float / entity / string / vector / function): saves write by type.
 
-## 2. The idiom table: QuakeC -> C++
+### 3.3 A function (spawn function, think, touch)
+Define `void name ()` in `namespace qc` in your file; declare it (`void name ();`) in the file's `decls/<group>.h` both
+in the `qc` list and as the thunk's `qct::name` (copy an existing pair in the same header, e.g. `clock_think` in
+`decls/hip.h`); add `{"name", &qct::name}` at the end of `qcpp_functions` in game_table.cpp (its number is its index:
+append, never insert); and a `globaldefs` row `{"name", QG(name), ev_function}` plus a `G->name` member so `QSETI(self,
+fld::think, ..., G->name)` can store it. A function only C++ calls needs only the declaration. Test functions use
+`QVR_TEST_FN` in the table (a release blanks the name).
 
-Today's generated C++ (before the readable passes) is a macro-per-statement text over the VM's memory; the table gives
-the **target idiom** and what the generated code looks like now so you can read it. `<...>` TODO = the cleanup passes'
-API, still open (`Quake/game/game_rt.h`, `game_funcs.h` are today's).
+### 3.4 An entity class
+A spawn function (3.3) named by the class, set `classname`, `solid`, `movetype`, model, size, `think`/`touch`/`use` in
+it, a `/*QUAKED name (r g b) (mins) (maxs) spawnflags ...*/` comment for the FGD, precache in the same function, and for
+a monster the usual `walkmonster_start` path (copy the nearest `orig_mon_*.cpp`). Run `python Misc/trenchbroom/fgdgen.py
+--check`. A mod's class gets the mod's prefix; do not assume classnames are unique across mods (the prefix remap is applied
+by map pack).
 
-| QuakeC | Generated C++ today | Idiomatic C++ target | Notes |
-|---|---|---|---|
-| `entity` (`self`, `other`, `world`) | `int` byte offset from `qcvm->edicts` (`PROG_TO_EDICT`), `g::self`, `g::other`, `world` is 0 | `edict_t*` (or an `Ent` handle: `<Ent>` TODO) | `!ent` is "is world" in QuakeC: `ent == world` or `isWorld(ent)`; a free-and-reused edict is the same pointer: keep `.freetime` checks |
-| `self`, `other`, `time`, `world`, `msg_entity`, `parm1..16` (globals) | `g::self`, `g::time` (`F(ofs)`) | `g.self`, `g.time` (named struct members or functions: `<G>` TODO) | **Self-swapping is global state:** a function that sets `self = x` and calls something that reads `self` becomes a parameter (2.8) |
-| entity field `self.health` | `qg`-relative `fld::health` offset + `OP_LOAD_F` | `ent->v.health` through the generated edict struct (offsets from the field table) | extra QuakeC fields (`.float x`) live after the engine's `entvars_t`: keep the offsets from the field table so saves by name keep working |
-| `.float`/`.entity`/`.string`/`.vector`/`.func` types | float / int offset / `string_t` / 3 floats / function index | `float`, `edict_t*`/offset, `string_t`, `glm::vec3`, `QcFn` TODO | keep field **types** equal; saves write by type |
-| `vector` | three consecutive globals/fields; `V(ofs)` | `glm::vec3` by const ref/value | `v * v` is dot in QuakeC (`OP_MUL_V`): `glm::dot`, evaluated `(a0*b0 + a1*b1) + a2*b2` when proving equality (no FMA); `v * f` is the scalar scale; `vlen`, `normalize`, `vectoangles`, `makevectors` (sets globals `v_forward/v_right/v_up`) -> functions returning vectors, but keep writing the three globals while other code reads them |
-| `'0 0 1'` vector literal | three float literals | `glm::vec3(0, 0, 1)` or a `constexpr` | constants in QuakeC are folded as floats; do not use doubles |
-| `float` used as bool | float, `if`/`ifnot` test the 32 bits (`-0.0` is true; string true when offset != 0) | `bool`, only where provable | `if (x)` of a float is true for NaN and -0.0 in QuakeC; keep `x != 0.0f` semantics only if the compare stays 0, and say so |
-| `float` as int/flags (`.items`, `.spawnflags`, `.flags`) | float, `OP_BITAND`/`OP_BITOR` convert with `(int)` | `int`/`unsigned` with `&`,`\|`; bitflags as `enum class` flags `<Flags>` TODO | `(int)` conversion out of range is x64's 0x80000000: do not "fix" it in the proof phase; a flag read from the engine's float must be cast once |
-| `string`, `string_t` | offset into progs strings / engine strings / tempstrings | `string_t` + `PR_GetString`; a `const char*` only inside one call | strings compare by **contents** (`==`, `!=`, `!s` is null or empty); `OP_NE_S` stores strcmp's value, not 0/1. **Tempstrings** (`ftos`, `vtos`, `strcat`) rotate: copy before the next call that makes one. No `std::string` in game code |
-| `string` concatenation, `ftos`, `sprint` | builtins | `snprintf`/Zancle string into a fixed buffer, then `sprint(ent, buf)`; or `za::String` kept in scratch | never allocate per call (rule 3.1) |
-| `think = fn; nextthink = time + 0.1;` | field stores (a function index) | `ent->v.think = &Fn; ent->v.nextthink = g.time + 0.1f;` (a function pointer or table index: `<ThinkFn>` TODO) | **float time:** `time + 0.1` is computed in float (`OP_STATE`: **double** for `time + 0.1`: keep it). `nextthink` of 0 = never; `time` is the server's per-frame time, the same for a whole frame |
-| `$frame a b c` + `void() fn = [$a, next] { ... }` (state macro) | `OP_STATE`: sets `.frame`, `nextthink = time + 0.1` (double), `.think = next` | a table of `{frame, next}` plus the body; or `ent->v.frame = a; think(ent, next)`; a generator for `$frame` runs | the state machine is data: keep as a `constexpr` table of frames/functions so animations can be reused |
-| `find(start, field, value)` loops, `nextent`, `findradius` | builtins in `while (e) { ... e = find(e, classname, "x"); }` | `for (edict_t* e = find(world, ...); e; e = find(e, ...))` -> a range-for over a lazily evaluated iterator (`<EntRange>` TODO) | `find` of a **string field** compares strings by contents (the engine's hash index `vr_edict_index` is behind it: `OP_ADDRESS` watches and `OP_STOREP` hooks are `VR_EdictIndex_Address/Stored`; a direct C++ store to a watched field needs the same hook: use the field setter) |
-| `if (self.classname == "a") ... else if (== "b")` chains | string compares in sequence | `switch` on an enum/hash (`classKind(self)`), or a table keyed by `string_t` | strings must be compared by contents, not by pointer; precompute `string_t`s at precache time |
-| `if (self.weapon == IT_X) ... else if ...` chains | float compares | `switch (int(self.weapon))` or a jump table (`constexpr` array indexed by weapon) | float compares of whole numbers are exact; the `switch` only works after the cast to int |
-| builtins (`#NN`: `traceline`, `setorigin`, `sound`, `random`, `findradius`...) | `QCPP_BUILTIN(s, n, fnum)`: through `qcvm->builtins[]` with the `OFS_PARMn` copied in | **direct C++ calls** (`traceline(a, b, nomonsters, ent)` returning a struct) | step 6.2 of the cleanup: no `OFS_PARM` marshalling; `G_FLOAT` reads gone. Builtin returns that QuakeC reads from globals (`trace_fraction`, `trace_endpos`, `trace_ent`...) become a returned struct, but while mixed code reads the globals, write them too |
-| `precache_model/sound` | builtin; only valid in the spawn/`worldspawn` phase | same call inside the C++ spawn function | precache ordering decides model/sound indices: **savegame/MP indices must stay stable** (precache order change = stale index in a demo/save) |
-| `localcmd`, `stuffcmd`, `cvar`, `cvar_set` | builtins | `Cbuf_AddText`/`Cmd_*`, `Cvar_VariableValue` through the engine directly; hot values as cached pointers (`cvar_t*` at init: file-scope named variable, no function-static) | `localcmd` runs at the end of the frame, `stuffcmd` is per client; **never** let a mod `stuffcmd` a cvar of ours |
-| function value `.th_melee = fn`, `.touch`, `.use`, `.blocked`, `.th_pain` | index in the field | function pointers (`void (*)(edict_t* self)`), registered in the function table by name for saves/spawn | `self` as parameter instead of global (2.8); in C++ the functions are **called** by the engine from `SV_RunThink`, `SV_Impact`, `SV_Physics_*` through the table |
-| `self = other; ...; self = oldself;` | globals stored and restored | pass the entity as a parameter; if a callee still reads the global `self` (not yet converted), use a scoped swap (`<SelfScope>` TODO: RAII sets `g.self`, restores on scope exit, incl. early returns) | most subtle bug source: a forgotten restore breaks the following statement's `self`; always restore on **all** return paths |
-| `touch`/`use`/`blocked` callbacks | engine sets `self` (the entity touched) and `other` (the toucher) | `void touch(edict_t* self, edict_t* other)` | the engine passes through globals when calling the C++ via the table: a generated thunk copies `self`/`other` in |
-| `spawnflags` | float bits | `int flags = (int)ent->v.spawnflags; if (flags & SF_X)` | `(int)` of float, never `&` on float; named constants as `constexpr`; **deathmatch-only** bits (e.g. `SPAWNFLAG_NOT_DEATHMATCH`) are filtered by the engine before the spawn function runs |
-| `random()` | builtin `#`: a deterministic RNG seeded in the engine (`vr_bench_statehash` needs the same sequence) | the engine's own RNG (`<Random>` TODO), **not** `std::rand`; same call count/order per frame while proving | adding or removing a random() call shifts every later roll: tests that fix a seed break. The armed-replacement roll saves and restores RNG state so it does not shift the sequence (agbayonet) |
-| `crandom()` | QuakeC `2*(random()-0.5)` | same expression, or a helper `crandom()` | calls `random()` once |
-| `world` (entity 0) | the first edict; `ent.classname == "worldspawn"` | `edict_t* world = edicts + 0` | `setorigin(world, ...)` and field writes to world are errors while the server is active ("assignment to world entity": `QCCpp_WorldError`): keep the check in a debug guard |
-| `bitflags` (`.items`, `.flags`, `.effects`) | `.flags = .flags \| FL_X` through `OP_BITOR` | `ent->v.flags = int(ent->v.flags) \| FL_X` helpers (`addFlag(ent, FL_X)`) | `FL_*`/`IT_*` constants as `constexpr int`; EF_* the same |
-| `save`d state: globals with `DEF_SAVEGLOBAL`, `.field` values | saved **by name** (`ED_WriteGlobals`, `ED_Write`, `ED_ParseEpair`) | keep the field/global names, and the field types, in the table; a rename needs an alias | save header's `progs %04x` becomes the build hash. Anything in a C++ **static** is NOT saved: game state belongs in edict fields or the named, saved globals |
-| `//`-commented debug tests (`*_test.qc`) | `VR_TestImpulse` dispatches by impulse number; `Quake/game/test_numbers.txt` | a `QVR_QC_TEST(num, fn)` registry row (`test_registry.py`), `vr_tests [filter]` | tests keep their impulses, cvars and verdict lines |
-| `float` loops over `nextent`/`for (e = nextent(world); e; e = nextent(e))` | `OP_CALL` of the builtin | range-for or `for (int i = 1; i <= maxclients; ++i)` through `edicts[i]` | keep the edict **order**: a `find` returns in edict order, and several tests depend on the first match |
-| `random() < 0.5` / `random() * n` -> `rint`/`floor` | float builtin math | `za::` math (`Math/Floor.hpp` etc.), keep float | `floor`/`ceil`/`rint` equal; `int(f)` is a truncation, `(int)floor(f)` differs for negatives |
-| `ftos(x)` / `vtos(v)` | tempstrings | `snprintf("%g", x)` is **not** the same as `ftos`: call the engine's `PF_ftos` formatting (check its exact format) when the text is shown or compared | |
+### 3.5 A builtin, and a cvar
+- **Engine builtin the game calls:** the builtin is a `vrBuiltins[]` row (Quake/vr/vr_builtins.cpp, bodies in
+  `vr_builtins_<group>.inc`), bound by name when the progs are built. The calling file declares its constant the way the
+  others do (`namespace qb` in the file's anonymous namespace; copy a file that already calls it) and calls
+  `QBUILTIN(qb::name, args)`. A builtin hot enough to matter gets a `qbi::` function that reproduces its `PF_*` exactly.
+- **A cvar:** a `QVR_CVAR(name, "default", flags)` row in `Quake/vr/vr_cvars.inc`. For the game to read it by handle: a
+  `cvarh_<name>` member in `qglobals`, its definition in `globaldefs`, and a `VR_CVar_Make("<name>")` assignment in
+  `VR_CVars_InitGenerated` (vr_cvars_gen.cpp; follow `cvarh_vr_rv_test`, which appears in all three). Settings the
+  player can change get their menu row and a calibration-board line (CODE_STYLE.md, "Settings and the config").
 
-Not in the table because the engine owns it: networking, `WriteByte`/`MSG_*` (call the same builtin), `setmodel`/
-`setsize`, `walkmove`/`movetogoal`/`droptofloor`, `makestatic`, `changelevel`, `lightstyle`, `centerprint`.
+### 3.6 A new file
+Create `Quake/game/<name>.cpp` with the standard head (`game_rt.h`, its group's `decls/*.h`, the decls of what it calls,
+then `game_globals.h`, `game_fields.h`), nothing else for the build (the `qvr-items` rule in
+`Windows/VisualStudio/quakevr.props` picks up `Quake/game/**/*.cpp`), and a `decls/<group>.h` if it starts a new group
+(`Misc/quakevr/game_unity.py` accepts any `decls/*.h`). A test file is wrapped whole in `#ifdef QVR_TESTS`.
 
-### 2.x Idiom notes the table cannot hold
+## 4. Saves, and what is refused
 
-- **Think dispatch and the call stack.** In QuakeC each think is a call from the engine with `self` set. In C++ the same:
-  `SV_RunThink` sets `g.self`/`g.other`/`g.time` and calls the function through the table. Do not recurse a think into
-  another think of the same entity in one statement (QuakeC could not either).
-- **Statement counting / runaway.** QuakeC has a runaway-loop guard (16M statements); the C++ has `QCPP_COUNT` until
-  `nocount`. After the switch the guard is a call depth + iteration guard: put one in every `while(true)` you hand-write.
-- **Locals.** QuakeC locals are **static** unless the function is recursive (FTEQCC `-Olo` shares slots); a function that
-  reads a local before writing it on some path keeps its value from the last call ("private locals"). The generator keeps
-  those functions on global slots. In hand-written C++ a local is fresh every call: this is a **change** in behaviour for
-  such functions: find them (the generator keeps them on global slots; `qc_passes.py --check` counts what it cannot rewrite) and decide per function.
-- **Frame macros.** `$frame` lists and `[$frame, next]` state functions: translate them with a script (the generator
-  already resolves them to `OP_STATE` + a function); in C++ write them as a `constexpr` animation table consumed by one
-  helper, not as 100 functions.
-- **`.nextthink` precision.** `time + 0.1` is computed in double and stored as float by `OP_STATE`; copying
-  `time + 0.1f` produces a different bit pattern in about 1 of 3 frames. Keep the double expression.
+- **Saves are by name.** Fields, globals and function values are written and read by name and type
+  (`ED_WriteGlobals`, `ED_Write`, `ED_ParseEpair`); a save made by an older or newer build loads while the names exist
+  (a missing one is ignored with a console note). The header's `// qvr_save ... progs %04x` carries the build's hash
+  (from the built tables, informational); a save without the `// qvr_save` line (every Quake VR save since 2026-10-06
+  has it) is refused, and so is one of a newer format than the build reads. Model and sound indices come from the save's
+  own list.
+- **Rules that keep saves loading:** append to the tables; never renumber or retype; no state in C++ statics (not
+  saved); keep precache order. `Misc/quakevr/saveload_test.sh <tree>` and `mp_test.py` load/save scenes check it.
+- **A mod's own `progs.dat` is refused**, not interpreted: there is no interpreter any more (vmremove), and every
+  system in the game (hands, poses, melee, saves, the model dequantiser) reads the C++ tables. `game <mod>` (or the
+  Mods menu) of a mod with its own progs.dat stops at the map's spawn with `Host_Error: <mod>'s progs.dat is not
+  supported: Quake VR has no QuakeC interpreter`; campaigns we ported (AD, Dwell, Quoth: `VR_SkipSearchPath` hides their
+  progs) are unaffected, and a stale `quakevr/progs.dat` is ignored. CSQC's `csprogs.dat` is never loaded. A mod's gameplay comes
+  in as C++ source in our module (section 5), never beside it.
+- **FTE-only things are gone:** FTEQCC, `QC/`, `progs.src`, `-cppout`, the QC compare mode (`vr_qc_cpp`), and the
+  QuakeC-only source checks (`builtins`, `cvars_qc`, `release_qc`, `qc_precedence`, `progs_format`).
 
-## 3. Rules for the converted code
+## 5. Porting a small mod by hand: a worked example
 
-1. **No dynamic allocation in game code.** No `new`/`malloc`/`std::vector`/`std::string` in per-frame paths, in
-   spawn functions, or in anything an entity think calls. State is edict fields, named file-scope variables, or the
-   file's `mem::Scratch`/`mem::Cache` (CODE_STYLE.md: "Scratch buffers and caches"). **No function-local `static`
-   (or `thread_local`) except `static constexpr`:** a mod that kept state in a QuakeC global (`float myglobal;`) becomes
-   a named file-scope variable, marked as game state (and saved if QuakeC saved it: `DEF_SAVEGLOBAL`).
-2. **Zancle over std.** `za::Vector`, `za::String`, `za::StringView`, `za::min/max/abs`, `za::sort` (stable sort
-   needs `za::stableSort`/`insertionSort`), not `std::`; include only the headers used (ZANCLE.md: the table; `qvr_checks
-   std_uses` enforces). Watch float/double overloads when converting `std::` math: Zancle takes exactly `float`/`double`.
-3. **GLM vectors.** `glm::vec3`, `glm::dot`, `glm::cross`, `glm::length`; do not mix `float[3]` and `vec3` in one API;
-   a QuakeC `vector` passed to a builtin is three floats, so keep them contiguous (a `glm::vec3` is exactly that).
-4. **Data locality.** Entity state is already contiguous in `edict_t`; tables for frames, weapon data, monster
-   stats are `constexpr` arrays (not per-entity strings); keep hot per-frame loops over arrays of `{data}`, not over
-   `find()` by classname each frame (cache the list, the engine hash index exists for the rest).
-5. **Keep float semantics while proving equality.** All arithmetic in float (never silently double: `0.1` vs `0.1f` is
-   different bits), in the QuakeC's operation order (the generated files build with `-ffp-contract=off`; keep it for
-   game code until the proof is done), no `-ffast-math`, no `fmaf` contraction, same `(int)` conversions, same order of
-   `random()` calls, same iteration order of `find`. Optimisations (reordered sums, `bool`, `int`) come **after** the
-   state hashes are equal and are re-proven one at a time.
-6. **Names stay.** The QuakeC identifier is the saved name: fields, globals and function names do not change in the
-   conversion; renames get an alias in the table (old saves load).
-7. **Tests and the Debug menu.** Any debug tool you add goes into the Debug menu pages; every test has a final verdict
-   line and a number in `test_numbers.txt`.
-8. **No `<cstdlib>`-style hidden allocations:** `qsort`, `std::sort`, `std::function`, exceptions: none in game code.
+There is no generator any more (it was FTEQCC's backend; QC_TO_CPP.md section 3 is its history), so a mod's source is
+ported by hand, one file at a time. Take `Quake/game/hip_clock.cpp` (Hipnotic's `func_clock`, 4 functions, 182 lines) as
+the shape. Its QuakeC was:
 
-## 4. Pitfalls found during our conversion (ROUND26)
+```
+void() clock_setpos = {            // seconds -> a hand's angle; fires .event when the hand passes 12
+    local float pos, ang, seconds;
+    seconds = time + self.cnt;
+    pos = seconds / self.count;  pos = pos - floor(pos);  ang = 360 * pos;
+    if (self.event != NULLSTR) if (self.ltime > ang) { temp = self.target; self.target = self.event; SUB_UseTargets(); self.target = temp; }
+    self.angles_x = ang * self.movedir_x; ...  RotateTargetsFinal();  self.ltime = ang;
+};
+void() clock_think = { clock_setpos(); self.nextthink = time + 1; };
+```
 
-1. **Tempstrings and zone strings are the builtins' business.** The C++ must not hold a `const char*` from `PR_GetString`
-   across a call that makes another tempstring (the ring is small): copy to a buffer. (QC_TO_CPP.md section 2.)
-2. **Hash gating hides stale generated code.** The generated C++ binds to the progs by a hash of statements + function
-   names; a QuakeC edit without regenerating prints why and keeps the interpreter: **a "green" test with `vr_qc_cpp 1`
-   can be running the interpreter**: always check `vr_qc_cpp_info` (qc2cpp, qc2cpp3).
-3. **Build metadata batching.** Adding the generated files to `ClCompile` once per metadata batch compiled each file 9
-   times (~15 min): add once, extend in place, from the generator's own list (`qc_sources.txt`), with stable names, so an
-   edit recompiles its own files (qc2cpp).
-4. **Builtins are renumbered by name at load** and the engine's own fields come after the progs' (`PR_MergeEngineFieldDefs`):
-   builtin numbers and the engine's field offsets stay out of any hash that must survive a rebuild (qc2cpp).
-5. **A progs-wide flake is not always the code under test.** `flash_grab` (timing), `reload`'s count, `agrunt_206`,
-   `ragdoll_guard`, `combat_48`/`bots_dm4` varied in the interpreter too: always run the interpreter against itself
-   (`--control`) before blaming a step; 317 of 321 cases equal on first pass, the 4 flaky ones equal on reruns (qc2cpp4).
-   Low-impact runs (his game running) change CPU counts: `bots_dm4`/`combat_48` differed there and passed at full priority.
-6. **A real-time value in game state breaks the compare.** `stl_light` differed after a load because the client's light
-   reading was sampled 0.1 s after the previous one, so the first reading after a load set the phase of all later ones
-   (a signon one frame later): sample on the tenth-second grid of `cl.time`. Also `vr_posetime` and the hands' motion
-   history `mh_*` come from the clock: left out of the hash (`--control` shows they differ between interpreter runs).
-7. **`vr_qcexec_stats` counted nothing under C++.** Tools that look inside the interpreter (opcode stats, `traceon`,
-   `vr_qcexec_bench/_run`) do not see C++: they force the interpreter or say so. After the switch they go.
-8. **`vr_qc_cpp_info` crashed at the first binding check:** no VM was current for `PR_GetString` before any QuakeC ran;
-   the code now makes the server's VM current (`progs::ServerVm`). Any new engine -> game entry must make its VM current first.
-9. **MSVC `/W4` C4702 (unreachable code)** only from QuakeC's implicit `return` after an explicit one: the generator now
-   writes only statements some path reaches (443 counts, 289+7 returns, 147 gotos removed, nothing added). Hand-ported
-   code should not write code after `return` either.
-10. **Locals and parameters are slots, not C++ variables:** parameters sit in `OFS_PARM0..7` (3 slots each), copied into
-    the callee's locals at entry; a callee's locals are **saved on a locals stack** and restored at exit (recursion, and
-    `-Olo` overlap). Converting to C++ locals breaks "private locals" functions silently (2.x). `argc` is set per call.
-11. **`OP_STATE` computes `time + 0.1` in double**; `OP_MUL_V` is `(a0*b0 + a1*b1) + a2*b2`; `OP_AND`/`OP_OR` are float
-    truth with no short circuit (the operands are already computed); `OP_NE_S` returns strcmp's value, not 0/1;
-    `OP_BITAND`/`OP_BITOR` convert with `(int)` (x64 gives 0x80000000 out of range): the generator never folds them at
-    compile time. A hand port that "cleans these up" changes behaviour (QC_TO_CPP.md section 2).
-12. **`OP_ADDRESS` on world** while the server runs is the "assignment to world entity" error; do not remove the check
-    when converting field stores.
-13. **The edict index hooks.** `findradius` and string `find` use a field-watched index: stores through `OP_STOREP` call
-    `VR_EdictIndex_Stored`; a direct C++ store to a watched field must call the same hook (fold it into field setters in the
-    cleanup, never drop it).
-14. **`rand`/`random()` order** is part of the state. New random calls shift every later roll; a bayonet roll was made
-    seeded and state-saved so the sequence stayed unchanged (agbayonet). Do the same for anything added during the
-    conversion.
-15. **Saves:** names resolve fields, globals and function values; a C++ static is not saved; the save header's progs CRC
-    needs a build hash; old saves must load after the switch: test it with a beta save (QC_TO_CPP.md section 6, step 5).
-16. **Android builds the same files** into `libquakevr.so` (CMake `QVR_QC_CPP`): the generated C++ gave no speedup on the
-    Quest against the fused VM (x0.98 a statement) and the library is large (358 MB unstripped, APK 41 MB). The
-    readable passes are the only way to gain there; do not expect it from the mechanical C++.
-17. **`QC` dependants besides the compiler:** `fgdgen.py` (spawn functions and comments), data scripts that read QC
-    constants (agammo_table.py, monsters_data.py, groups_data.py, cvar_inventory.py, dwell_data.py), qvr_checks
-    (`qc_compiles`, `progs_format`, `cvars_qc`, `test_numbers`, `canonical`): when a mod's code leaves QuakeC, re-point each
-    (qc_switch.py's edit list names them).
-18. **`qc_cpp_compare.py` takes the worktree's name** (run.sh's argument), not its path: with a path every run printed
-    nothing and the first scene failed (qc2cpp4).
-19. **Never assume a mod's classnames are unique to it:** several mods spawn `item_*`/`weapon_*` with the same names but
-    different models; the prefix remap (`ad_`/`cu_`/`dw_`) is applied by map pack (`vr_rules.cpp`): a mod without its own
-    prefix will override ours when it loads.
-20. **A foreign progs still loads.** `-game <mod>`, the `game` command, or a quakevr folder with no progs.dat loads the
-    interpreter's progs, VR gameplay off (`checkGameCode` warns when `handpos` is missing). Merging a mod is therefore
-    always **into our game module**, not beside it.
+and in the converted file it reads (the QuakeC line is kept above each statement):
 
-## 5. A checklist for the next mod
+```cpp
+namespace qc {
+void clock_setpos ()
+{
+	float pos, ang, seconds;
+	// seconds = time + self.cnt;
+	seconds = G->time + E(G->self)->cnt;
+	// pos = pos - floor(pos);
+	pos = pos - qbi::floor(pos);
+	...
+	// self.angles_x = ang * self.movedir_x;
+	QSETF(G->self, fld::angles_x, 366363, ang * E(G->self)->movedir.x);
+	// RotateTargetsFinal();
+	qc::RotateTargetsFinal();
+}
+void clock_think () { qc::clock_setpos(); QSETF(G->self, fld::nextthink, 366379, G->time + 1.0f); }
+}
+```
 
-- [ ] Licence/credits recorded (CREDITS.md); no id assets committed.
-- [ ] Source compiles alone, 0 warnings, in its own folder, every symbol prefixed.
-- [ ] Generated C++ builds with our flags (`/W3 /WX`, `-ffp-contract=off`) and MSVC `/W4` is clean.
-- [ ] Entry points wired (1.3): spawn names, impulses, hooks, builtins, cvars, FGD entries; Debug menu rows added.
-- [ ] Spawn census and per-feature tests with verdict lines; test numbers claimed.
-- [ ] Compare scene added; `--control` run first; both modes equal.
-- [ ] Saves: a save made with the mod loads; old saves without the mod load.
-- [ ] Assets: precache paths, shipped-cache list, no hash/size collisions with ours.
-- [ ] Idioms rewritten with the table (section 2), then the rules of section 3 checked.
-- [ ] The mod's ROUND26 section: what was merged, what was cut, names and numbers claimed.
+The steps to port a small QuakeC mod the same way (what the conversion did, by hand):
 
-## 6. What is settled, and what the cleanup passes still name
+1. **Rename** every name the mod defines with a prefix (`xx_`), except the map keys (fields a mapper sets) that we already
+   have with the same type. Entity and field names are map-visible and saved: choose them once.
+2. **Fields and globals first:** one member each at the end of `qfields` / `qglobals` with the table rows (3.1, 3.2), so
+   the file compiles against them. A QuakeC global used as state becomes a saved global or a file-scope variable (rule 2).
+3. **Translate function by function:** `self.f` -> `E(G->self)->f` for a read; a store -> `QSETF/QSETI/QSETV3(e, fld::f,
+   0, value)` (the middle argument was a statement number and is ignored when you write 0; copy a neighbour); a builtin ->
+   `QBUILTIN(qb::x, ...)` or the `qbi::` version; a call -> `qc::fn(args)`; `time` -> `G->time`; vector literals `'0 0 1'`
+   -> `glm::vec3(0, 0, 1)`; float literals get `f`. If you can, write the idiomatic form right away (parameters instead of
+   `G->self` for new helpers; `switch` on whole numbers; `constexpr` tables) but keep the observable arithmetic.
+4. **Register** each spawn/think/touch function (3.3) and run `game_frames.py` if there are `$frame` states.
+5. **Entities for the mapper:** the `/*QUAKED*/` comments, spawnflag constants, `fgdgen.py --check`.
+6. **Wire it in:** a ruleset row (`Quake/vr/vr_rules.cpp`) that makes the mod's classes active for a map pack; precache
+   paths in the shipped-cache list; the mod's credit in README.md's credits section (no id assets committed).
+7. **Prove it** (section 7): a spawn census and a verdict-line test per feature with a claimed test number; a save made
+   with the mod loads, and one without it too.
 
-- *Settled by qcswitch (the source switch, QC_TO_CPP.md section 10):* the paths. `Quake/game/<path>.cpp` per former
-  `QC/<path>.qc` (one file per QuakeC file: the units FTEQCC split at each `#include` are joined; the anonymous
-  namespace's `g::`/`fld::`/`qb::` offsets merged), `Quake/game/game_rt.h` (the runtime: was qccpp_rt.h),
-  `game_funcs.h`/`game_globals.h`/`game_fields.h` (were qc_funcs.h/qc_globals.h/qc_fields.h), `game_table.cpp` (the
-  function and field tables; a test function's entry `QVR_TEST_FN`), `game_image.cpp` (the built-in progs image:
-  progs.dat's tables at the switch, CRC 3d29; a release's test functions' names blanked at its load),
-  `Quake/game/test_numbers.txt` (its dispatch lines name the `.cpp` files; qvr_checks reads the C++). Entity docs:
-  each spawn function keeps its `/*QUAKED ...*/` comment above it (fgdgen.py reads it), the spawnflag constants
-  fgdgen resolves are `Misc/trenchbroom/spawnflag_consts.txt`. The release flavour is `QVR_NO_TESTS` (game_rt.h:
-  `QVR_TESTS` unless it), test files wrapped whole in `#ifdef QVR_TESTS`.
-- *Settled by vmimage (QC_TO_CPP.md section 12):* game_image.cpp is gone. The engine builds the server's progs at each
-  load from the C++ tables: game_table.cpp (functions: name, C++, a builtin's number; fields), game_defs.cpp (the
-  globals' definitions and initial values, the string immediates' texts) and game_frames.cpp (the dequant's frame
-  table, generated from the code by `Misc/quakevr/game_frames.py`). A new global, field or function the engine or a
-  save names is a member and a table line (CODE_STYLE.md, "Game code: globals, fields and functions"). A mod brought
-  in later adds its functions, globals and fields at the ends of those tables (its own offsets after ours).
+## 6. Performance notes
 
-- *Settled by qcconv1's step 1 (generated, QC_TO_CPP.md section 8):* globals are `G->name` (qc_globals.h's
-  `qglobals` over `qcvm->globals`), fields `E(e)->name` (qc_fields.h's `qfields` over `edict_t.v`), vectors
-  `glm::vec3`, field stores `QSETF/QSETI/QSETV3(e, fld::f, s, v)` (the world check and the edict index's hooks), an
-  entity is still the `int` byte offset, a string `int` (`QSTR(ofs, "text")` for constants), typed functions
-  `float qc::f (float a, glm::vec3 b)` called `QC(s, qc::f, a, b)`, the table's thunks `qct::f` (OFS_PARM* in), builtins
-  `QBUILTIN*(s, qb::name, args)` (OFS_PARM* still), function values `QCALLD*`. The rest of this list stays open.
-- *Settled by qcconv2 (QC_TO_CPP.md section 8, "qcconv2"):* a typed function is called as itself and returns its
-  value (`t0 = d * qc::VR_AG_Speed();`, `return QRET(t0);`); no statement numbers in calls (`QBUILTIN(qb::name,
-  args)`, `QCALLD(fv, args)`); hot builtins are C++ functions in `namespace qbi` (`qbi::cvar_hget(h)`, `qbi::vlen(v)`,
-  `qbi::max_(a, b)`, sin/cos/sqrt/floor/ceil/fabs/rint/normalize/min/random): a new builtin worth calling straight
-  gets a `qbi::` function (its PF_* exactly) and a row in qcc_cpp.c's `cg_bis`; `a && b` is C++'s again, whole-number
-  chains are `switch (qcpp_case(x))`. Off MSVC the game code builds with `-fno-strict-aliasing` (fields are read and
-  written as floats and ints).
-- the entity type (`edict_t*` vs a handle), `Ent`, and the globals struct (`g.self`, `g.time`) and its scoped self swap;
-- the function-pointer type for think/touch/use and the table's registration macro; the thunk for engine -> game calls;
-- `QcFn`, `<Flags>`, `<EntRange>`, `<ThinkFn>`, `<SelfScope>`, `<G>`, `<Ent>` placeholders in section 2;
-- where the `$frame` animation tables live and the helper that runs them;
-- the builtins' direct C++ signatures and the trace result struct (section 2, the builtins row);
-- the hot-reload module's rules (what state must live in the engine's memory: no function statics, no pointers kept
-  across a reload);
-- paths: `Quake/game/` layout, `game_rt.h`, `qc_funcs.h`, `qc_image.cpp`, `test_numbers.txt`'s final location;
-- the final `qc_convert.py` stage names if they change.
+- **The job system** (`Quake/vr/vr_jobs.hpp`, ARCHITECTURE.md "The job system", CODE_STYLE.md "Adding a job"): Zancle's
+  thread pool made in `VR_Init`. `qvr::jobs::parallelFor(count, chunk, body)` runs `body(begin, end)` over chunks
+  (the caller takes chunks too; nested calls are safe), `async(f)` returns a `Future`. A body writes only its own items
+  and results are reduced in a fixed order, so results never depend on the worker count (`vr_jobs_parallel 0` is the
+  serial reference; `vr_jobs_sites` the per-site counters; `vr_jobs_test` the self-test). Measure first (VTune split of
+  the main thread) before moving anything. **Game code does not call the pool:** the server's thinks mutate shared edicts
+  in order, so the server step stays serial (threadpool2's analysis); parallel work is on the C++ side next to it
+  (poses, AO, ragdolls, particles, loads).
+- **The edict index** (`Quake/vr/vr_edictindex.hpp`): `find(world, classname, "x")` and the engine's walks over
+  monsters, clients, items and a few flag fields are served by an index of the edicts by classname and flag bits
+  (`nextClassname`, `nextFlagged`, `nextNonzero`), not a walk of every edict. It watches the writes: a store to
+  `classname`/`flags`/the index's fields through `QSETI/QSETF` calls `fieldStored`; a store written another way must call
+  `qvr::edictindex::fieldStored(ed, field)` too. Stats: `vr_edictindex_stats`. Do not cache an edict number across a
+  frame without the `freetime` check.
+- **No allocation, no hidden cost:** a per-frame `find()` by classname in a loop is the usual cost; keep a list or use the
+  index. `qbi::cvar_hget` is a handle lookup (4,000+ call sites): hoist it out of loops.
+- **Builds:** each game file is its own translation unit; the decls headers (`decls/<group>.h`) keep a file's includes
+  small. The Quest build runs the same C++ (the converted code gave no speedup there until it is rewritten idiomatically).
+
+## 7. Testing
+
+- Build: `bash <kit>/build.sh <tree>` runs the source checks (`qvr_checks`: `statics`, `test_numbers`, `canonical`,
+  `std_uses`, `fgd`, `game_frames`) and the engine; 0 warnings.
+- Targeted tests: `python Misc/quakevr/tests_for.py` lists the tests for your changed files. The armed-grunt cases are
+  `vr_agrunt_test N` (numbers in test_numbers.txt; run with `run.sh ... -QuitOn "<name>: [0-9]+ passed"`), the group
+  runner is `run_baseline.py <tree> --groups suite,agrunt,console,scripts --targeted`.
+- Saves: `Misc/quakevr/saveload_test.sh <tree> [flat|vr|both]` (a Test scene through a save and a load, verdict
+  `saveload_test: <p> passed, <f> failed`).
+- Multiplayer: `python Misc/quakevr/mp/mp_test.py suite [--only <scenario>]` (the default profile skips the soaks).
+- Every test ends on its own verdict line; a timeout is a failure. Fast mode (`vr_fixed_frames 1`) is the default: the
+  game logic is the same as real time. Details: TESTING.md.
+
+## 8. What is done and what is not (state in `next`, 2026-11-30)
+
+- **Done:** the source switch (qcswitch), the interpreter and CSQC removed with a mod's progs refused (vmremove), the
+  progs built from game_table.cpp / game_defs.cpp / game_frames.cpp (vmimage), the QC-vs-C++ compare modes and other
+  QuakeC-era switches removed and the pose kinds named (qcidiom1), the function declarations split per group into
+  `decls/` (includes-4), the job system documented with its audit (threadpool1) and the AO gather on the pool
+  (threadpool2).
+- **Not done** (so do not look for these names): typed entities (`edict_t*`/`Ent`), a `G.self` struct and a scoped self
+  swap, function pointers instead of function numbers for think/touch, a returned trace struct, `EntRange`, flag enums, a
+  `QcFn` type, a registration macro. The generated-style macros (`QCPP_ENTERF`, `QSETF` with a statement number,
+  `OFS_PARM` copies, `QCPP_CALL`) remain in the files that have not been rewritten. The idiom passes' queued targets
+  are in ROUND26 "qcidiom1" (typed cvar refs for `qbi::cvar_hget`, kind fields for `th_die`/classname chains, bit ops for
+  float flags, scans by a per-class list, the 72 uncalled imported-mod functions).
+- **Idioms to use in new or rewritten code:** parameters rather than the `self` global; `switch` on a whole-number cast
+  or a `constexpr` table over `if` chains of float compares; Zancle containers in fixed buffers; `glm::vec3` by const
+  reference; named constants (`constexpr int`) for flags; no `std::`, no allocation, no function statics.
+  **Avoid:** `E(...)->x = v` raw stores, adding a `random()` call to existing flow, a rename without an alias, a
+  hand-written `while (true)` without a guard, and holding a `PR_GetString` pointer across a call that can make a
+  tempstring.
+
+## 9. Pitfalls that survived the conversion (from ROUND26)
+
+1. **Tempstrings rotate.** Copy a string before the next builtin that makes one.
+2. **Builtin numbers are renumbered by name at load, and engine fields come after the progs' fields**
+   (`PR_MergeEngineFieldDefs`): keep both out of anything that must survive a rebuild.
+3. **A real-time value in game state breaks tests** that compare runs (`stl_light` after a load; `vr_posetime`, the
+   hands' motion history).
+4. **Any new engine -> game entry must make the server's VM current first** (`progs::ServerVm vm;`).
+5. **`OP_ADDRESS` on world** while the server runs is the "assignment to world entity" error: keep the check in field
+   stores.
+6. **Random-number order is state**; a roll added for a feature should save and restore the RNG state (the armed
+   replacement roll does: agbayonet).
+7. **Float flake is not always your code:** several agrunt/ragdoll cases are on the flaky list (BACKLOG.md section 1);
+   run a case 3 times before blaming a change.
+8. **Do not trust a classname to be unique to a mod:** items and weapons with the same names exist in several; the mod
+   prefix remap is applied by map pack.
+9. **Merging a mod is always into our module:** there is no progs to load beside it.
