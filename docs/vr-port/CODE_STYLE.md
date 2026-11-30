@@ -193,7 +193,13 @@ uneven items (solves, bakes) take chunk 1 and the longest first when their cost 
 last frame's time per item), so the caller does not wait out one long item a helper took last. (4) Prove it: a hash of
 the outputs equal with `vr_jobs_parallel 0` and 1 (or the system's own switch), over a seeded scenario; keep the
 switch as a cvar in the Debug menu. Inside the body: no console, no profiler scope, no cvar writes, no allocation from
-the zone or hunk, no QuakeC, no GL; `QVR_TRACY_SCOPE` is fine (Tracy is thread-safe).
+the zone or hunk, no QuakeC, no GL; `QVR_TRACY_SCOPE` is fine (Tracy is thread-safe). (5) Items whose hooks write as
+they go (a spring stepped, a kick resolved, a cache filled on a miss) go back to the caller: the body returns "serial"
+for them and the caller runs them in the list's order with the pooled items' results, so the output and every side
+effect keep their order (`vr_ao.cpp` build, threadpool2: armour, reacting, brain and flame models, your body; the first
+model and a new map's first frames on the main thread, for the seat's `seat::part`s made on first use; `Cache_Peek`, not
+`Mod_Extradata`, on a worker). A hook added later to a path a body runs (`VR_AliasPreTransform`'s list, say) must only
+read, or be routed the same way.
 
 A task owns what it touches: its job's copy of the data (`ao`'s `PoseJob`), locals, or a `thread_local` when the same
 helper also runs on the main thread (`decals`'s atlas RNG). Registered sets are the main thread's alone (`mem::on` and

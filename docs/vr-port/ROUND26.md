@@ -10684,6 +10684,52 @@ the retro and metadata caches); the skinned props' begin/end per armed humanoid 
 **Quest A/B plan (for questopt):** armed_mix16 and combat_48 with `vr_agarms_jobs_order 0` / `1` interleaved, 3 each,
 the perf recorder's main-thread busy and `relink: armed arms`; also `vr_jobs_threads` 3 / 4 / 5 (the default takes
 the hardware's threads less one) to see whether fewer workers cut the caller's wait there.
+
+## threadpool2: the AO occluders gathered on the job pool; why the alias set-up, the skinned props and the server step stay serial (branch agent/threadpool2, 2026-11-30)
+
+**Measured first** (combat_48, Release, fast, `vr_profile` over the 900-frame window; busy machine): the main thread's
+self time: game code 1.39 ms, eye L alias 0.56 (eye R 0.20), relink: armed arms 0.45 (its solves already pooled), input
+0.44, Box3D step 0.27, shadow alias draw 0.17 (GL), AO occluders 0.15, model collide 0.12, Box3D sync 0.10.
+
+**Change (its own commit): `vr_ao_jobs`** (1; Debug > Ambient Occlusion: Occluders on Job Threads; `vr_ao_hash` prints
+the chosen occluders' hash since the last). `vr_ao.cpp` build: each visible alias model's shape (`addAlias`: its source
+model, bone check, ragdoll box or frame box through `aliasMatrix`'s pre/post transforms) runs on the pool into its own
+slot (`Gathered`); then the main thread walks the visible list in order, taking the slots and running the rest itself:
+brushes, the first alias model, and what `addAlias` gives back as `Got::Serial` (an armour piece, a reacting model's
+kicks, a brain chunk's spring, a swinging flame: hooks under `VR_AliasPreTransform` that write as they go; a model not
+in the cache; your body's many shapes). So the candidates, their order and every hook's side effects in order are as
+before. Before the split: the lookups that fill caches on a model's first use (`weapons::modelTransform`,
+`props::drawnSize`) are called on the main thread; the hooks' `seat::part`s made on first use are made by the first alias
+model (always serial) and by a new map's first two frames (all serial). `Cache_Peek` instead of `Mod_Extradata` there;
+tiltModel's cost counter (`vr_hit_react_info`) paused during the gather (`hitreact::pauseCost`: the gather's lookups are
+not "drawing" any more). New read-only queries: `brainjiggle::brainChunk`, `flamewobble::wobbling`. CODE_STYLE "Adding a
+job" (5) has the routing rule.
+- Same results: `vr_ao_hash` equal for `vr_ao_jobs` 0 and 1 over 6 interleaved combat_48 runs (set-up 258 builds
+  `ac7836d6b74a5dd5`, window 1150 builds `595586f30269e19f`, every run).
+- Time (`ao occluders` scope, main thread, ms a frame; interleaved 0/1 x3, a heavily loaded machine: frames 7-10 ms
+  against 4.3 quiet): 0.181 / 0.195 / 0.185 -> 0.157 / 0.146 (one B run's CSV lost), mean 0.187 -> 0.152 (-19%).
+- Tests: hitreact_test.sh (tiltModel's counter), the six A/B runs as the smoke (combat_48, no errors).
+
+**Looked at, left serial** (audited; each needs its hooks made worker-safe first):
+- The alias instance data (`VR_AliasInstance`, eye L's main per-model cost; 4 ms of the Quest's main thread): ~14 of its
+  hooks write as they go or need the draw order: the model light's and ambient cube's caches and per-frame trace budget
+  (vr_modellight.cpp, vr_ambient.cpp: the result depends on the order), humlook's skin rows upload GL buffers, the hot
+  barrel mask (GL), wound masks' `Mod_Extradata` and draw stamps, retro sets, `bareShade` (the body writes what the hands
+  read), `eliteGlow` reads the global `lightcolor` set per model by the light point. A prepass would first need the light
+  direction and ambient cube computed on the main thread per model and the uploads deferred: then only the cheap
+  read-only remainder (glows, normal-map values, dents, skin tone, gloves, nails) could move. Not worth it as is.
+- The skinned props' begin/end (relink: armed arms): `rig2::liveArmed`, the pose and Rig Studios' notes, `placeProp`
+  on the props' entities, `aggrip` notes: shared state throughout.
+- Box3D sync: creates and moves bodies in the world (Box3D's own calls), not per-entity reads.
+- Model collide: both hands' tests share the posed-model cache. Ground spots: one player.
+- The server's game step: the game code (C++ now) runs entity by entity on shared state; its heavy builtins (agpose,
+  navsteer, findradiusmoving, traces) take what the thinks before them changed, so a prepass would not give identical
+  results. The candidates left there are inside one builtin (e.g. a search's independent rays), none measured over
+  ~0.1 ms on the PC.
+
+**Quest A/B plan (for questopt):** combat_48 and ad_sepulcher with `vr_ao_jobs 0` / `1` interleaved, 3 each: the perf
+recorder's `ao occluders` (the Quest's "lights" 0.57 ms holds it) and main-thread busy; `vr_ao_hash` printed at each
+window's end must be equal.
 ## questopt5-3: ad_sepulcher's walks of every edict through the edict index, -4.2 ms busy on the Quest (branch agent/questopt5-3, 2026-11-30)
 
 - **Why**: ad_sepulcher has 4,568 edicts in use (2,613 with a model), 17 KB each: a loop reading a few fields of every
@@ -10734,3 +10780,6 @@ the hardware's threads less one) to see whether fewer workers cut the caller's w
   physcheck 0 wrong. **Tests**: mp beastmp 19/0, ropes 9/0, rules 16/0, lagcomp 17/0, coopbots 13/0.
 - **Next**: the 1,047 MOVETYPE_NONE edicts with a think set but not due (sleep until due; .frame watched for the
   sendinterval), toss items at rest, navsteer's unreachable-foe searches, agpose, the GPU.
+## qcguide2: the QuakeC -> C++ migration guide brought up to date (branch agent/qcguide2, 2026-11-30)
+
+Docs only. QUAKEC_MIGRATION.md is rewritten as the guide for modders and contributors coming from QuakeC, for the state in next: how QuakeC concepts map to the game C++ (entities, fields, globals, think/touch, builtins, strings, precache, spawn functions, self/other, frames), how to add a global, field, function, entity class, builtin, cvar and file (CODE_STYLE.md has the exact table lines), saves and what is refused (a mod progs.dat, FTE-only things), a hand port of a small mod with hip_clock.cpp as the worked example, performance (the job system, the edict index), testing, idioms to use and avoid, and an honest list of what is NOT done (the files are still the mechanical translation: G->self, E(e)->x, QSETF, QBUILTIN; no typed entities or function pointers yet). The generator-era sections (FTEQCC -cppout, qc_cpp_compare, bringing a mod in with source) are dropped: that tooling is gone. QC_TO_CPP.md: a history banner and section 13 (the goal's status table). Stale QuakeC/FTEQCC instructions fixed in README.md, BUILDING.md (the Building the QuakeC section is now The game code; package script has no -Fteqcc), ARCHITECTURE.md (game code paths, channels table), TESTING.md, LINUX.md; INSTALL.md and FEATURES.md no longer promise a compatibility mode for a mod with its own progs.dat (refused since vmremove); MODS.md marked historical. Not touched: BUILD_SPEED.md and QC_VM.md (history by design, BUILD_SPEED already says so at its top). No code, no tests.

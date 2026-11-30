@@ -427,9 +427,9 @@ Most of these have switches on the *Graphics* pages, and the *Preset* there sets
   installed, and the download cache is capped (Debug > Tools > *Download Cache Size*). See
   [INSTALL.md](INSTALL.md#custom-maps-and-mods).
 - **Custom maps** without their own `progs.dat` play with Quake VR's gameplay. Mappers can place tips for new players
-  (`func_vr_tip`) and use Quake VR's entities ([vr-port/MAPPING.md](vr-port/MAPPING.md)). **Other mods** run in a
-  compatibility mode: your hand aims and their weapons fire from your gun, and you can walk the room and teleport,
-  but there are no off-hand weapons, holsters, throwing or melee. See [INSTALL.md](INSTALL.md#custom-maps-and-mods).
+  (`func_vr_tip`) and use Quake VR's entities ([vr-port/MAPPING.md](vr-port/MAPPING.md)). **A QuakeC mod with its own
+  `progs.dat`** is not supported (the game has no QuakeC interpreter; the big mods are built in as C++). See
+  [INSTALL.md](INSTALL.md#custom-maps-and-mods).
 - **Select Campaign** lists each campaign with a *Continue (N min ago)* row under it when it has an autosave, the
   run's choices on the line below; it loads straight into that save. The Map Library's installed packages have the
   same *Continue* button. Arcane Dimensions sits under an *Experimental* header.

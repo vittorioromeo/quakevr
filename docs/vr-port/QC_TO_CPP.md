@@ -1,5 +1,8 @@
 # QuakeC to C++ (qc2cpp, 2026-11-28)
 
+> **History, with a current-state table in section 13.** The conversion is done (2026-11-29/30). Working in the game
+> code, porting a mod, adding a global/field/function/builtin/cvar: [QUAKEC_MIGRATION.md](QUAKEC_MIGRATION.md).
+
 His plan (2026-11-28): our QuakeC only runs in our engine and our engine only runs our QuakeC, so translate all the
 QuakeC to C++ once, bake it into the engine and carry on in C++. This job builds the tools and proves them: **QuakeC
 stays the source** until the splitscreen work is merged into next; then the switch (section 5).
@@ -752,3 +755,23 @@ FTE 32-bit layout, so PR_LoadProgs, saves, MP and the engine's name lookups are 
   value, an edited save's values for both load by name and are saved again.
 - Not done (the cleanup passes): the game code still reads some globals by number (`QSTR(o, ...)`, `F(o)`, `g::`),
   so qglobals' existing offsets are fixed; PR_LoadProgs keeps its 16-bit path (unused).
+
+## 13. Where it stands (qcguide2, 2026-11-30)
+
+**Read [QUAKEC_MIGRATION.md](QUAKEC_MIGRATION.md) for how to work in the game code now.** Sections 1-9 above are the
+plan and the proofs of the one-time conversion, written while FTEQCC still compiled the QuakeC: the generator
+(`-cppout`), `vr_qc_cpp`, `qc_cpp_compare.py`, `QC/`, game_image.cpp and the other names they mention are gone
+(sections 10-12 say when). Status of the goal (his words 2026-11-28/29: QuakeC, FTEQCC and the VM removed entirely;
+idiomatic C++; thread pool; benchmarks; a migration guide):
+
+| Step | State | Where |
+|---|---|---|
+| source switch: C++ in `Quake/game`, QuakeC and FTEQCC out of the tree | done | section 10, ROUND26 qcswitch |
+| interpreter and CSQC removed, a mod's progs.dat refused | done | section 11, ROUND26 vmremove |
+| progs built from C++ tables (game_table / game_defs / game_frames), no image | done | section 12, ROUND26 vmimage |
+| QC-vs-C++ compare modes and QuakeC-era switches removed; pose kinds named | done | ROUND26 qcidiom1 |
+| function declarations split per group (`decls/`), game_rt.h lean | done | ROUND26 includes-4 |
+| idiomatic C++ (typed entities, plain function pointers, no slot marshalling, `qbi::cvar_hget` handles typed) | **open**: the files are still the mechanical translation (`G->self`, `E(e)->x`, `QSETF`, `QBUILTIN`); the passes are file by file | QUAKEC_MIGRATION.md section 8, ROUND26 qcidiom1 "Next idiomatic targets" |
+| thread pool | done for the C++ side (`vr_jobs.hpp`, audited, the AO gather on it); the game's server step stays serial by design | ROUND26 threadpool1/2 |
+| benchmarks | BENCHMARKS.md; the converted code gave no gain on the Quest until it is rewritten idiomatically | ROUND26 qcconv notes |
+| migration guide | done | QUAKEC_MIGRATION.md |
