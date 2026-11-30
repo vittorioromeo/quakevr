@@ -56,6 +56,8 @@ Flat-screen or VR: Toolgun with Permanent lit: string a two-point rope and a pol
 Flat-screen or VR: In the vrtutorial settings panels, the page's name ("Turning and Looking") is bigger and centred over the rows; Debug > Tunables > World Panel Text: Page Name Size / Space Above / Space Below change it, Section Header Size the section rows {tags:vr,flatscreen} {test:vrtutorial}
 Flat-screen or VR: In the tutorial's first room, read the LESSON 1 board (flat-screen: 'W' 'A' 'S' 'D', 'SHIFT') and any menu text with quotes or a ']': no dark ':' mark left of an apostrophe or a closing bracket. {tags:vr,flatscreen} {test:tutorial_lesson1}
 Flat-screen or VR: run forward with the nailgun (or super nailgun, thunderbolt, nail pistol) and reload with R or let the magazine out by hand: the dropped magazine keeps going forward with your run and lands ahead of where it left the gun, not behind you; standing still it drops at your feet as before. The super shotgun's live shells and the heavy revolver's live slugs thrown out while running carry your motion too. {tags:vr,flatscreen,weapons} {test:flat_proc_reload}
+Flat-screen: Options > Static Visor Crosshair on: the visor crosshair stays at the centre while winding up a throw, with the gun against a wall and aiming off-centre, and still widens when you fire. {tags:flatscreen,weapons} {test:flat_visor_center}
+Flat-screen: Pointing at a world panel (arrow cursor showing) hides the crosshair; looking away brings it back, with Static Visor Crosshair on or off. {tags:flatscreen} {test:vrtutorial}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install

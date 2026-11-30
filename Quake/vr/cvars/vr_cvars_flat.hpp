@@ -240,6 +240,7 @@ extern cvar_t vr_flat_xhair_opacity;
 extern cvar_t vr_flat_xhair_outline;
 extern cvar_t vr_flat_xhair_glow;
 extern cvar_t vr_flat_xhair_snap;
+extern cvar_t vr_flat_xhair_static;
 extern cvar_t vr_flat_xhair_smooth;
 extern cvar_t vr_flat_xhair_kick;
 extern cvar_t vr_flat_xhair_kick_max;
