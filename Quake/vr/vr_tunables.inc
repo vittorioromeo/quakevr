@@ -3274,3 +3274,16 @@ QVR_TUNABLE(vr_coop_markers_size, "1") // the player markers' size (vr_coop_mark
 QVR_TUNABLE(vr_coop_markers_vr_cone, "28") // in a headset: degrees off the head's forward a player counts as in view; the edge arrows stand this far out
 QVR_TUNABLE(vr_coop_markers_vr_dist, "2.5") // in a headset: a marker drawn at most this many metres away (over the scene, never in a wall: farther players' nearer, as large on screen)
 QVR_TUNABLE(vr_coop_markers_sendhz, "10") // the server: the other players' places sent each client this many times a second (QVR_SVC_PLAYERPOS; never in deathmatch)
+// The arm-swing sprint (vr_armrun, vr_armrun.cpp): its speeds, ramps and what counts as swinging the arms as in running.
+QVR_TUNABLE(vr_armrun_base, "0.5") // the moving stick's top speed without swinging: 0 the walk, 1 the run, between them in between
+QVR_TUNABLE(vr_armrun_sprint, "1") // the top speed swinging (the sprint): 0 the walk, 1 the run (cl_forwardspeed times cl_movespeedkey, at most sv_maxspeed)
+QVR_TUNABLE(vr_armrun_rampup, "0.6") // seconds from the base speed to the sprint once the swinging is seen
+QVR_TUNABLE(vr_armrun_rampdown, "0.8") // seconds from the sprint back to the base speed once it stops
+QVR_TUNABLE(vr_armrun_minspeed, "0.6") // a pump's least top speed (m/s, the hand forward or back against the head) to count
+QVR_TUNABLE(vr_armrun_minamp, "0.1") // a pump's least travel forward or back (m) to count
+QVR_TUNABLE(vr_armrun_minhz, "0.8") // the slowest swinging that counts (whole swings, forward and back, a second)
+QVR_TUNABLE(vr_armrun_maxhz, "4") // the fastest
+QVR_TUNABLE(vr_armrun_alt, "0.4") // how opposite the hands must move (0..1: 1 exactly in turn; the hands' velocities' correlation at most minus this)
+QVR_TUNABLE(vr_armrun_axis, "0.6") // the least share of a pump's motion that is forward or back (not up, down or across: a slash)
+QVR_TUNABLE(vr_armrun_swings, "3") // the pumps (half swings, either hand) in a row before it counts as running
+QVR_TUNABLE(vr_armrun_grace, "0.5") // seconds after the last good pump that the swinging still counts (then it eases back)
