@@ -1285,6 +1285,10 @@ za::Vector<Item> pageDebugTests()
         command("Empty Nailgun in the Off Hand (Pouch Halves)", "vr_reload_test 52; impulse 125")
             .help("An empty nailgun in the off hand, 50 nails and 30 lava nails, immersive reloading: take a plain magazine "
                   "from the pouch's right half or a lava one from its left and seat it."),
+        command("Pouch Kinds Test", "vr_reload_test 56; impulse 125")
+            .help("Immersive reloading: the pouch is split in halves only while you carry both kinds (plain nails only, "
+                  "both, lava only), and a magazine reload straight from the pouch just past the old tolerance (6.5 cm, "
+                  "47 deg) seats (\"pouchkinds: N passed, M failed\"; vr_reload_mode 3)."),
         command("Empty the Off Hand's Gun", "vr_reload_test 5; impulse 125")
             .help("Its magazine back into your ammo (to load it again)."),
         command("Take a Shell (Main Hand)", "vr_reload_test 1; impulse 125")
