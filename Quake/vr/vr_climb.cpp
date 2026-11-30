@@ -5330,6 +5330,9 @@ constexpr float slideInStep = 0.6f;    // (climbfix) units a frame at most (the 
 constexpr float slideGapSlack = 0.02f; // (climbfix) units: a wrist off its arm by less is on it
 constexpr float slideReachMost = 24.f; // (climbfix) units: the most the hands come down more for the arms' reach
 constexpr float ropeHoldNear = 12.f;   // units: a hold this near a drawn rope is on it (a frame's swing between them and more: ropeHold)
+// (ropejitter, his VR note start 2026-11-30 17:04: the hands came off a fast-moving rope or chain) A hand drawn on a rope
+// stays on it while its hold is this near it (a fast swing's jerk, a late message): not drawn off at the server's hold.
+constexpr float ropeHoldKeep = 32.f;
 constexpr float ropeHandOut = 0.025f;  // m: a hand on a rope, its palm's middle from the rope towards the climber (the rope hold's offset)
 constexpr float ropeHandSurface = 0.4f; // of its thickness: at least this far (a thick chain's surface, a little in: ropePalm)
 
@@ -5831,12 +5834,13 @@ bool qvr::climb::ropeHold(const glm::vec3& hold)
 }
 
 bool qvr::climb::ropePalm(const glm::vec3& hold, const glm::vec3& out, glm::vec3& palm, glm::vec3* up, glm::vec3* axis,
-    float* thick, glm::vec3* usedOut)
+    float* thick, glm::vec3* usedOut, bool kept)
 {
     glm::vec3 at{0.f};
     glm::vec3 ropeUp{0.f, 0.f, 1.f};
     float thickness = 0.f;
-    if(!climbrope::clientRopeNearest(hold, ropeHoldNear, at, ropeUp, thickness))
+    const float near = kept ? ropeHoldKeep : ropeHoldNear;
+    if(!climbrope::clientRopeNearest(hold, near, at, ropeUp, thickness))
     {
         return false;
     }
@@ -5844,7 +5848,7 @@ bool qvr::climb::ropePalm(const glm::vec3& hold, const glm::vec3& out, glm::vec3
     // (ropes8b, his flat note 2026-11-23: on a level rope the hands were beside it, turned as on an upright one) Under
     // a monkey traverse's rope (or level pole) the body hangs below it: the hand is out from it downwards (square to
     // it), the palm under the rope, the knuckles up over it (turnOn).
-    if(climbrope::clientRopeMonkey(hold, ropeHoldNear))
+    if(climbrope::clientRopeMonkey(hold, near))
     {
         const glm::vec3 down{0.f, 0.f, -1.f};
         o = down - ropeUp * glm::dot(down, ropeUp);
@@ -6043,7 +6047,10 @@ float qvr::climb::drawnHand(const hands::State& s, int hand, const glm::mat3& ha
         glm::vec3 palmOut = out;
         bool rung = false; // (tutorial) on a thin round rung (rungAt)
         const int holdSerial = (bits >> (2 + 6 * hand)) & 63;
-        if(ropePalm(at, out, hold, &ropeUp, &axis, &thick, &palmOut))
+        // (ropejitter) The same hold drawn on a rope last frame: kept on it further off (ropeHoldKeep), not dropped to
+        // the server's hold a moment and back (the hand off the rope and on again).
+        const bool keptOnRope = pin.weight > 0.f && holdSerial == pin.serial && pin.thickness > 0.f && !pin.toRung;
+        if(ropePalm(at, out, hold, &ropeUp, &axis, &thick, &palmOut, keptOnRope))
         {
             if(palmOut.z < -0.5f)
             {
