@@ -12804,3 +12804,7 @@ vr_menuui.cpp pointerFrame (so menus, world panels, keyboard, panel grabs): the 
   607f9a323 too: not this branch's); toolgun_physgun_ragdoll PASS.
 - Headset: beta6 reinstalled (install -r), his 461 saves/configs md5-equal, the launches' new files in
   /data/local/tmp/q5_parked19/, lock released. No proximity/power settings touched.
+
+## tickcap3: Quest server tick cap 2 -> 3
+host_fixedtick_max under __ANDROID__ is now 3 (Quake/host.c; the PC stays 8). Asked "Keep the Quest tick cap at 2, or
+switch to 3?" he answered "Switch to 3." QUEST_OPTIMISATIONS.md's note updated. No headset run.
