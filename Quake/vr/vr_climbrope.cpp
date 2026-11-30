@@ -38,6 +38,7 @@
 #include "world.h"
 #include "glquake.h"
 #include "host.h"
+#include "sys.h"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Memset.hpp"
 #include "vr_engine_server.hpp"
@@ -124,6 +125,12 @@ constexpr float riderBelow = 24.f;     // units: a climber's weight this far bel
 constexpr float maxRiderSpeed = 800.f; // units/s a rider's bob moves at most
 constexpr float topClear = 4.f;        // units: no hold this close to the rope's top (its anchor)
 constexpr float pickGrow = 2.f;        // units round a rope's surface the toolgun's aim meets it (as a box's grown 1)
+constexpr float sleepSpeed = 2.f;      // (idlecost) units/s: a rope whose fastest point is slower than this is at rest
+constexpr float sleepAfter = 0.5f;     // seconds at rest, nothing on it, before it sleeps
+constexpr float wakeNear = 128.f;      // units: a player's box this near a rope's points' box keeps it awake (his hands,
+                                       // his grip, the physgun, a pole's boxes he passes: all within it)
+constexpr int sleepSends = 2;          // a sleeping rope's refreshes (a lost datagram) after its last points; then none
+constexpr int wakeBodiesMost = 256;    // the bodies a sleeping rope's box is looked through for at most (more: woken)
 
 // A rope's settings: its map keys (QC vr_rope, vr_chain: rope_*), or the toolgun's spawn panel's (vr_rope_spawn_*).
 struct Params
@@ -185,7 +192,20 @@ struct Rope
     za::U64 solidIn{0};      // (ropes8e) ... of them, those whose box is in one of them (vr_rope_info: passing it, not near)
     glm::vec3 solidsAt{0.f}; // the pole's top where they were placed
     int self{0};             // (ropes14) its edict number (the frame's: climb::ropeLetGoPass)
+    // (idlecost, his words 2026-12-01: far, undisturbed ropes cost nothing) Asleep: at rest with nothing near or on it,
+    // not stepped (nor its pole's boxes placed, nor sent) until something reaches it (untouched).
+    bool asleep{false};
+    float stillFor{0.f};     // seconds it has been at rest (slower than sleepSpeed) with nothing on it
+    int restSends{0};        // asleep: the sends left (its last points, then a refresh or two for a lost datagram)
 };
+
+// (idlecost) The server's ropes this frame, for vr_rope_idle_test and vr_rope_info: stepped, asleep, woken.
+struct SleepStats
+{
+    int stepped{0}, asleep{0}, woken{0}, sent{0};
+    double ms{0.0}; // the ropes' loop's time (the frame's hands gathered, each rope's step or wake check, its send)
+};
+SleepStats sleepStats; // seat-shared: the server's, this frame
 
 // seat-shared: the server's ropes
 ankerl::unordered_dense::map<int, Rope> ropes;
@@ -231,7 +251,21 @@ struct ClientRope
     coil::Cord cord;
     gfx::TubeBatch batch;
     int sides{0};
+    int builtFrame{-1}; // (idlecost) host_framecount its rings were last built for (in the first view it is in)
 };
+
+// (idlecost) The client's ropes this frame: built (their rings made and uploaded) and drawn (views x ropes), culled
+// (views x ropes out of view or too far); vr_rope_idle_test reads them.
+struct DrawStats
+{
+    int frame{-1};
+    int built{0}, drawn{0}, culled{0};
+    double ms{0.0}; // drawOpaque's time, every view's (the GPU's own: the profiler's "climbable ropes draw")
+};
+DrawStats drawStats; // seat-shared: the client's
+// (idlecost) A rope further than this many times its thickness is not drawn: under a third of a pixel across at a
+// headset's 20-25 pixels a degree (a 1.5 thick rope past 6000 units, a 3 thick pole past 12000).
+constexpr float drawFarPerThickness = 4000.f;
 // seat-shared: the ropes drawn, from the server: the client world's effects (phase 7)
 ankerl::unordered_dense::map<int, ClientRope> clientRopes;
 // seat-shared: with clientRopes
@@ -751,6 +785,78 @@ void disturb(Rope& r, float h)
     }
 }
 
+// (idlecost) Whether nothing reaches `r` this frame (its entity's origin `top`): no rider, no kick (an explosion, a shot:
+// blast, shot), its top where it is (a mover, the physgun: it moves), no player's box within wakeNear of its points'
+// box (in multiplayer each player's: his body and hands push it, his grip takes it, a pole lets him through), and no
+// body's box on any of its free points (a monster, a prop, a nail, a grenade: what disturb would push, found through
+// the server's area nodes, not a walk of every edict). Then a rope at rest stays as it is: it may sleep.
+[[nodiscard]] bool untouched(const Rope& r, const glm::vec3& top)
+{
+    const za::SizeT n = r.p.size();
+    if(n == 0 || r.rider.client >= 0 || top != r.top) // (r.top: the top its last step had)
+    {
+        return false;
+    }
+    for(const glm::vec3& k : r.kick)
+    {
+        if(k != glm::vec3{0.f})
+        {
+            return false;
+        }
+    }
+    glm::vec3 lo{1e9f}, hi{-1e9f};
+    for(const glm::vec3& q : r.p)
+    {
+        lo = glm::min(lo, q);
+        hi = glm::max(hi, q);
+    }
+    for(int c = 0; c < svs.maxclients; c++)
+    {
+        const client_t& client = svs.clients[c];
+        const edict_t* pl = client.active ? client.edict : nullptr;
+        if(pl && !pl->free && pl->v.absmax[0] >= lo.x - wakeNear && pl->v.absmin[0] <= hi.x + wakeNear &&
+            pl->v.absmax[1] >= lo.y - wakeNear && pl->v.absmin[1] <= hi.y + wakeNear && pl->v.absmax[2] >= lo.z - wakeNear &&
+            pl->v.absmin[2] <= hi.z + wakeNear)
+        {
+            return false;
+        }
+    }
+    if(r.params.pole)
+    {
+        return r.solidPass == 0; // (a pole: nothing pushes it; one let through its boxes is near it)
+    }
+    const float pad = r.params.thickness * 0.5f + 1.f; // (disturb's)
+    const float mins[3]{lo.x - pad, lo.y - pad, lo.z - pad}, maxs[3]{hi.x + pad, hi.y + pad, hi.z + pad};
+    edict_t* list[wakeBodiesMost];
+    int count = 0;
+    SV_AreaEdicts(mins, maxs, list, &count, wakeBodiesMost);
+    if(count >= wakeBodiesMost)
+    {
+        return false;
+    }
+    const float half = r.params.thickness * 0.5f; // (pushOutOfBox's pad)
+    for(int k = 0; k < count; k++)
+    {
+        edict_t* e = list[k];
+        const int num = NUM_FOR_EDICT(e);
+        const int solid = static_cast<int>(e->v.solid);
+        if(e->free || (solid != SOLID_BBOX && solid != SOLID_SLIDEBOX && !box3d::isBox3DProp(num)))
+        {
+            continue;
+        }
+        const glm::vec3 blo = vecOf(e->v.absmin) - glm::vec3{half}, bhi = vecOf(e->v.absmax) + glm::vec3{half};
+        for(za::SizeT i = 0; i < n; i++)
+        {
+            const glm::vec3& q = r.p[i];
+            if(!r.pinned[i] && q.x > blo.x && q.x < bhi.x && q.y > blo.y && q.y < bhi.y && q.z > blo.z && q.z < bhi.z)
+            {
+                return false; // (it would be pushed)
+            }
+        }
+    }
+    return true;
+}
+
 // The point `s` units along `r` from its top (its pieces' rest lengths), and its speed over the last step.
 [[nodiscard]] glm::vec3 pointAtArc(const Rope& r, float s, glm::vec3* vel = nullptr)
 {
@@ -1170,6 +1276,10 @@ void write(sizebuf_t* msg, int num, const Rope* r)
 
 void send(int num, Rope& r)
 {
+    if(r.asleep && r.restSends <= 0)
+    {
+        return; // (idlecost: a sleeping rope's last points sent, and refreshed: nothing more until it wakes)
+    }
     bool changed = r.sent.size() != r.p.size();
     for(za::SizeT i = 0; i < r.p.size() && !changed; i++)
     {
@@ -1184,6 +1294,11 @@ void send(int num, Rope& r)
     VR_BroadcastMessageEnd(); // a boundary (vr_server.cpp)
     r.sent = r.p;
     r.sentAt = sv.qcvm.time;
+    sleepStats.sent++;
+    if(r.asleep)
+    {
+        r.restSends--;
+    }
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -4558,6 +4673,328 @@ void soundTest_f()
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
+// vr_rope_idle_test (idlecost, his words 2026-12-01: "ropes, chains, poles ... far away from any player and undisturbed
+// do not cause any load on the CPU/GPU"; map vrropes, a headset's or flat play): six more ropes and chains hung by the
+// north wall and one strung level by the west wall; he is put in the south-east corner facing the south wall (every rope
+// behind him, none within wakeNear). Once every rope sleeps (and its last sends are done: counted frames), idleFrames
+// frames are counted asleep (vr_rope_sleep 1) and again with every rope stepped, built and drawn (vr_rope_sleep 0): the
+// steps, sends, builds and draws (each must be 0 asleep) and the times (the "rope_idle: cost" lines: the report's
+// table). Then the wakes, each on a sleeping rope, each reacting the frame it comes (stepped that very frame): an
+// explosion beside it (blast), a shot through it (shot), a body's box put on it (a monster's, a nail's: it is pushed
+// out of the box that frame), its top moved (a mover, the physgun: its top there that frame), a pole's top moved (its
+// boxes with it), and a player come near (wakeNear). A safety give-up after 60 s of frames: FAIL "timed out".
+struct IdleTest
+{
+    int stage{0}; // 0 off
+    int frames{0};
+    int total{0};
+    testkit::Tally tally;
+    int target{0}, pole{0}, body{0};
+    glm::vec3 home{0.f};
+    glm::vec3 was{0.f};
+    // a phase's sums over its frames: the server's and the client's
+    int stepped{0}, sent{0}, built{0}, drawn{0}, culled{0};
+    double serverMs{0.0}, clientMs{0.0};
+};
+IdleTest idleTest; // seat-shared: a test's state
+constexpr const char* idleTestName = "vr_rope_idle_test";
+constexpr int idleFrames = 144;      // frames a phase is counted over (2 s)
+constexpr int idleSendsDone = 90;    // frames after every rope sleeps before counting: its sleepSends refreshes (0.5 s apart)
+constexpr int idleGiveUp = 72 * 60;  // frames: the safety give-up
+constexpr glm::vec3 idleCorner{700.f, -700.f, 24.f}; // vrropes' south-east corner (the hall: -768 .. 768)
+
+void idleNext(IdleTest& t, int stage)
+{
+    t.stage = stage;
+    t.frames = 0;
+    t.stepped = t.sent = t.built = t.drawn = t.culled = 0;
+    t.serverMs = t.clientMs = 0.0;
+}
+
+void idlePlace(edict_t* player, const glm::vec3& at, float yaw)
+{
+    for(int k = 0; k < 3; k++)
+    {
+        player->v.origin[k] = player->v.oldorigin[k] = at[k];
+        player->v.velocity[k] = 0.f;
+    }
+    player->v.angles[0] = 0.f;
+    player->v.angles[1] = yaw;
+    player->v.angles[2] = 0.f;
+    player->v.fixangle = 1.f;
+    SV_LinkEdict(player, false);
+}
+
+[[nodiscard]] int idleAsleep()
+{
+    int n = 0;
+    for(const auto& kv : ropes)
+    {
+        n += kv.second.asleep ? 1 : 0;
+    }
+    return n;
+}
+
+// The phase's sums (the last frame's server and client work: this frame's test runs before its ropes).
+void idleSum(IdleTest& t)
+{
+    t.stepped += sleepStats.stepped;
+    t.sent += sleepStats.sent;
+    t.serverMs += sleepStats.ms;
+    if(drawStats.frame >= host_framecount - 1)
+    {
+        t.built += drawStats.built;
+        t.drawn += drawStats.drawn;
+        t.culled += drawStats.culled;
+        t.clientMs += drawStats.ms;
+    }
+}
+
+void idleCost(const IdleTest& t, const char* phase)
+{
+    const double n = static_cast<double>(za::max(t.frames, 1));
+    Con_Printf("rope_idle: cost %s: %d ropes; a frame: %.2f stepped, %.2f sent, %.2f built, %.2f drawn, %.2f culled; "
+               "server %.4f ms, client %.4f ms\n",
+        phase, static_cast<int>(ropes.size()), t.stepped / n, t.sent / n, t.built / n, t.drawn / n, t.culled / n, t.serverMs / n,
+        t.clientMs / n);
+}
+
+// Wake case: `r` (asleep before) stepped in the frame just run (woken by what this test did at its start).
+void idleWoke(IdleTest& t, const Rope* r, bool reacted, const char* what)
+{
+    char line[160];
+    q_snprintf(line, sizeof line, "woken the frame it came: %s", what);
+    t.tally.check(r && !r->asleep && sleepStats.woken >= 1 && reacted, idleTestName, line);
+    Con_Printf("rope_idle: %s: %s\n", what, r && !r->asleep && reacted ? "woken and reacted" : "NOT woken");
+}
+
+void idleTestFrame()
+{
+    IdleTest& t = idleTest;
+    t.frames++;
+    t.total++;
+    edict_t* player = firstPlayer();
+    Rope* r = ropeOf(t.target);
+    if(!player || (t.total > idleGiveUp && t.stage < 99))
+    {
+        t.tally.check(false, idleTestName, player ? "timed out" : "no player");
+        idleNext(t, 99);
+    }
+    switch(t.stage)
+    {
+    case 1:
+    {
+        Cvar_SetValueQuick(&vr_rope_sleep, 1.f);
+        t.home = vecOf(player->v.origin);
+        idlePlace(player, idleCorner, -90.f);
+        const progs::FieldOffsets& f = progs::fields();
+        for(int k = 0; k < 6; k++)
+        {
+            const glm::vec3 at{-600.f + 100.f * static_cast<float>(k), 700.f, 0.f};
+            edict_t* e = box3d::spawnClass(k % 2 ? "vr_chain" : "vr_rope", at, glm::vec3{0.f});
+            if(!e)
+            {
+                continue;
+            }
+            placeWith(e, at, 300.f, k % 2 ? 2.f : 1.5f, 12, 5.f, 1.f, 0.5f, false);
+            if(k == 0)
+            {
+                t.target = NUM_FOR_EDICT(e);
+            }
+        }
+        if(edict_t* e = box3d::spawnClass("vr_rope", glm::vec3{-700.f, 100.f, 300.f}, glm::vec3{0.f}); e && f.rope_end >= 0)
+        {
+            stringBetween(e, glm::vec3{-700.f, 100.f, 300.f}, glm::vec3{-700.f, 300.f, 300.f}, 0.05f);
+        }
+        idleNext(t, 2);
+        break;
+    }
+    case 2: // every rope asleep (made at this frame's start: counted from the next)
+    case 6:
+        if(t.frames > 2 && !ropes.empty() && idleAsleep() == static_cast<int>(ropes.size()))
+        {
+            idleNext(t, t.stage + 1);
+        }
+        break;
+    case 3: // its last sends done
+        if(t.frames >= idleSendsDone)
+        {
+            t.tally.check(t.target > 0 && r && r->asleep, idleTestName, "the test's rope made and asleep");
+            idleNext(t, 4);
+        }
+        break;
+    case 4: // asleep: counted
+        if(t.frames > 1)
+        {
+            idleSum(t);
+        }
+        if(t.frames > idleFrames)
+        {
+            t.frames--;
+            idleCost(t, "asleep (vr_rope_sleep 1)");
+            t.tally.check(t.stepped == 0, idleTestName, "asleep: no rope stepped");
+            t.tally.check(t.sent == 0, idleTestName, "asleep: no rope sent");
+            t.tally.check(t.built == 0 && t.drawn == 0, idleTestName, "behind him: no rope built or drawn");
+            Cvar_SetValueQuick(&vr_rope_sleep, 0.f);
+            idleNext(t, 5);
+        }
+        break;
+    case 5: // every rope stepped, built, drawn: counted (the cost before)
+        if(t.frames > 1)
+        {
+            idleSum(t);
+        }
+        if(t.frames > idleFrames)
+        {
+            t.frames--;
+            idleCost(t, "awake (vr_rope_sleep 0)");
+            t.tally.check(t.stepped >= idleFrames * static_cast<int>(ropes.size()), idleTestName, "awake: every rope stepped");
+            Cvar_SetValueQuick(&vr_rope_sleep, 1.f);
+            idleNext(t, 6); // (case 6: asleep again)
+        }
+        break;
+    case 7: // an explosion beside it
+        if(!r)
+        {
+            t.tally.check(false, idleTestName, "the test's rope kept");
+            idleNext(t, 99);
+            break;
+        }
+        climbrope::blast(r->p[r->p.size() / 2] + glm::vec3{24.f, 0.f, 0.f}, 60.f);
+        idleNext(t, 8);
+        break;
+    case 8:
+        idleWoke(t, r, r && r->speed > 0.f, "an explosion beside it");
+        idleNext(t, 9);
+        break;
+    case 9: // asleep again, then a shot through it
+    case 11:
+    case 13:
+    case 15:
+    case 17:
+        if(r && r->asleep)
+        {
+            const glm::vec3 mid = r->p[r->p.size() / 2];
+            if(t.stage == 9)
+            {
+                climbrope::shot(mid +glm::vec3{0.f, -64.f, 0.f}, mid + glm::vec3{0.f, 64.f, 0.f}, glm::vec3{0.f, 2000.f, 0.f}, 0.05f);
+            }
+            else if(t.stage == 11)
+            {
+                // a body's box on it (a monster walking in, a nail flying through): pushed out that frame
+                edict_t* b = box3d::spawnClass("info_notnull", mid, glm::vec3{0.f});
+                if(b)
+                {
+                    b->v.solid = SOLID_BBOX;
+                    for(int k = 0; k < 3; k++)
+                    {
+                        b->v.mins[k] = -8.f;
+                        b->v.maxs[k] = 8.f;
+                        b->v.size[k] = 16.f;
+                    }
+                    b->v.origin[0] += 4.f;
+                    SV_LinkEdict(b, false);
+                    t.body = NUM_FOR_EDICT(b);
+                }
+            }
+            else if(t.stage == 13)
+            {
+                edict_t* e = EDICT_NUM(t.target);
+                e->v.origin[0] += 8.f; // (its top carried: a mover, the physgun)
+                SV_LinkEdict(e, false);
+                t.was = vecOf(e->v.origin);
+            }
+            else if(t.stage == 15)
+            {
+                idlePlace(player, r->p.back() + glm::vec3{0.f, -100.f, 0.f}, -90.f); // (a player come near: wakeNear)
+            }
+            else
+            {
+                const Rope* p = ropeOf(t.pole);
+                if(!p || !p->asleep)
+                {
+                    break; // (the pole asleep too first)
+                }
+                edict_t* e = EDICT_NUM(t.pole);
+                e->v.origin[0] += 4.f; // (carried: a mover, the physgun)
+                SV_LinkEdict(e, false);
+                t.was = vecOf(e->v.origin);
+            }
+            idleNext(t, t.stage + 1);
+        }
+        break;
+    case 10:
+        idleWoke(t, r, r && r->speed > 0.f, "a shot through it");
+        idleNext(t, 11);
+        break;
+    case 12:
+    {
+        bool out = r != nullptr;
+        if(r && t.body > 0)
+        {
+            const edict_t* b = EDICT_NUM(t.body);
+            for(za::SizeT i = 1; i < r->p.size(); i++)
+            {
+                const glm::vec3& q = r->p[i];
+                out = out && !(q.x > b->v.absmin[0] && q.x < b->v.absmax[0] && q.y > b->v.absmin[1] && q.y < b->v.absmax[1] &&
+                                 q.z > b->v.absmin[2] && q.z < b->v.absmax[2]);
+            }
+            ED_Free(EDICT_NUM(t.body));
+            t.body = 0;
+        }
+        idleWoke(t, r, out, "a body's box on it (pushed out of it)");
+        idleNext(t, 13);
+        break;
+    }
+    case 14:
+        idleWoke(t, r, r && r->p[0] == t.was, "its top moved (carried)");
+        idleNext(t, 15);
+        break;
+    case 16:
+        idleWoke(t, r, r != nullptr, "a player come near");
+        idlePlace(player, idleCorner, -90.f);
+        // the pole for the last case: vrropes' upright wooden one (the first pole made), asleep
+        for(const auto& kv : ropes)
+        {
+            if(kv.second.params.pole && kv.second.asleep && t.pole == 0)
+            {
+                t.pole = kv.first;
+            }
+        }
+        t.tally.check(t.pole > 0, idleTestName, "a sleeping pole found");
+        idleNext(t, t.pole > 0 ? 17 : 99);
+        break;
+    case 18:
+    {
+        const Rope* p = ropeOf(t.pole);
+        const bool boxes = p && !p->solids.empty() && p->solidsAt == t.was;
+        t.tally.check(p && !p->asleep && sleepStats.woken >= 1 && boxes, idleTestName, "woken the frame it came: a pole's top moved (its boxes with it)");
+        Con_Printf("rope_idle: a pole's top moved: %s\n", p && !p->asleep && boxes ? "woken and its boxes moved" : "NOT woken");
+        idleNext(t, 99);
+        break;
+    }
+    default:
+        idlePlace(player, t.home, player->v.angles[1]);
+        t.tally.verdict(idleTestName);
+        t.stage = 0;
+        break;
+    }
+}
+
+void idleTest_f()
+{
+    if(!sv.active || svs.maxclients > 1 || !progs::bindings().isVrProgs || progs::fields().rope_length < 0 || !firstPlayer() ||
+        ZA_STRCMP(sv.name, "vrropes"))
+    {
+        Con_Printf("%s: FAIL usage: vr_rope_idle_test in single player on vrropes with Quake VR's progs\n", idleTestName);
+        testkit::verdict(idleTestName, 0, 1);
+        return;
+    }
+    idleTest = IdleTest{};
+    idleTest.stage = 1;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
 // vr_pole_solid_test (ropes8a, ROPES.md "Tests"; in vrropes: its four poles): each pole's boxes made, on it (each box's
 // middle within half a unit of its surface), the slanted one in several; a player's box swept across each pole is
 // stopped by them, and a shot's line meets them, their material (QC VR_MaterialOf) the pole's: metal 3 (sparks), wood 4
@@ -5062,6 +5499,7 @@ void init()
     Cmd_AddCommand("vr_rope_sound_test", soundTest_f);
     Cmd_AddCommand("vr_pole_solid_test", solidTest_f);
     Cmd_AddCommand("vr_pole_fall_test", fallTest_f);
+    Cmd_AddCommand("vr_rope_idle_test", idleTest_f);
 }
 
 void clientFrame()
@@ -5233,6 +5671,10 @@ void serverFrame(bool worldRan)
     {
         solidTestFrame();
     }
+    if(idleTest.stage && worldRan)
+    {
+        idleTestFrame();
+    }
     makeNew();
     if(ropes.empty())
     {
@@ -5243,23 +5685,53 @@ void serverFrame(bool worldRan)
     {
         return;
     }
+    sleepStats = SleepStats{};
+    const double started = Sys_DoubleTime();
     gatherHands(dt);
+    const bool sleeps = vr_rope_sleep.value != 0.f;
     for(auto& kv : ropes)
     {
         Rope& r = kv.second;
         // (Its top follows the entity: a rope moved by the toolgun's physgun or a map's mover.)
-        r.top = vecOf(EDICT_NUM(kv.first)->v.origin);
+        const glm::vec3 top = vecOf(EDICT_NUM(kv.first)->v.origin);
         if(r.rider.client >= 0 && r.rider.frame != host_framecount)
         {
             r.rider = Rider{}; // (let go: the rope swings on as he left it)
         }
+        // (idlecost) Asleep: left as it is while nothing reaches it; woken (stepped this very frame) when something does.
+        if(r.asleep && sleeps && untouched(r, top))
+        {
+            sleepStats.asleep++;
+            send(kv.first, r);
+            continue;
+        }
+        if(r.asleep)
+        {
+            r.asleep = false;
+            r.stillFor = 0.f;
+            sleepStats.woken++;
+        }
+        r.top = top;
         r.monkey = monkeyOf(r);
         r.self = kv.first;
         step(r, dt);
+        sleepStats.stepped++;
         if(r.params.pole)
         {
             placeSolids(r, kv.first); // (ropes8a: made again where one went; moved with the pole)
             passSolids(r);
+        }
+        r.stillFor = sleeps && r.speed < sleepSpeed && r.jostle < sleepSpeed ? r.stillFor + dt : 0.f;
+        if(r.stillFor >= sleepAfter && untouched(r, r.top))
+        {
+            // At rest: its last points kept still (no speed left in them) and sent, then a refresh or two.
+            r.asleep = true;
+            r.prev = r.p;
+            r.from = r.p;
+            r.speed = 0.f;
+            r.jostle = 0.f;
+            r.restSends = sleepSends + 1;
+            r.sentAt = -1e9;
         }
         if(r.params.chain)
         {
@@ -5271,6 +5743,7 @@ void serverFrame(bool worldRan)
         }
         send(kv.first, r);
     }
+    sleepStats.ms = (Sys_DoubleTime() - started) * 1000.0;
 }
 
 void grabbed(edict_t* player, int ent, const glm::vec3& at)
@@ -6006,8 +6479,16 @@ void drawOpaque()
     {
         return;
     }
+    const double started = Sys_DoubleTime();
     const bool build = builtFrame != host_framecount;
     builtFrame = host_framecount;
+    if(drawStats.frame != host_framecount)
+    {
+        drawStats = DrawStats{};
+        drawStats.frame = host_framecount;
+    }
+    const bool cull = vr_rope_sleep.value != 0.f;
+    const glm::vec3 eye = vecOf(r_refdef.vieworg);
     for(auto& kv : clientRopes)
     {
         ClientRope& c = kv.second;
@@ -6015,16 +6496,49 @@ void drawOpaque()
         {
             continue;
         }
-        if(build)
+        if(cull)
+        {
+            // (idlecost) Only the ropes in this view's frustum and near enough are built (once a frame, in the first view
+            // that has them) and drawn: one behind him or past sight costs nothing.
+            const za::Vector<glm::vec3>& q = shownOf(c);
+            glm::vec3 lo{1e9f}, hi{-1e9f};
+            for(const glm::vec3& v : q)
+            {
+                lo = glm::min(lo, v);
+                hi = glm::max(hi, v);
+            }
+            const float half = za::max(c.thickness, 1.f); // (a chain's links are wider than its thickness)
+            vec3_t mins{lo.x - half, lo.y - half, lo.z - half}, maxs{hi.x + half, hi.y + half, hi.z + half};
+            const glm::vec3 nearest = glm::clamp(eye, geom::vec(mins), geom::vec(maxs));
+            if(R_CullBox(mins, maxs) || glm::distance(eye, nearest) > c.thickness * drawFarPerThickness)
+            {
+                drawStats.culled++;
+                continue;
+            }
+            if(c.builtFrame != host_framecount)
+            {
+                QVR_PROFILE("climbable ropes build");
+                c.builtFrame = host_framecount;
+                smoothInto(q, scratch.smooth);
+                c.cord.shape(scratch.smooth.data(), scratch.smooth.size(), styleOf(c));
+                const bool built = c.cord.build(eye, scratch.rings, c.sides);
+                c.batch = built ? gfx::uploadTube(scratch.rings) : gfx::TubeBatch{};
+                drawStats.built++;
+            }
+        }
+        else if(build)
         {
             QVR_PROFILE("climbable ropes build");
             smoothInto(shownOf(c), scratch.smooth);
             c.cord.shape(scratch.smooth.data(), scratch.smooth.size(), styleOf(c));
             const bool built = c.cord.build(vecOf(r_refdef.vieworg), scratch.rings, c.sides);
             c.batch = built ? gfx::uploadTube(scratch.rings) : gfx::TubeBatch{};
+            c.builtFrame = host_framecount;
+            drawStats.built++;
         }
-        if(c.batch.count)
+        if(c.batch.count && c.builtFrame == host_framecount)
         {
+            drawStats.drawn++;
             QVR_GPU_PROFILE("climbable ropes draw");
             const bool braided = !c.pole && !c.chain && vr_rope_braid.value > 0.f;
             const gfx::TubeBraid braid = braidLook();
@@ -6033,6 +6547,7 @@ void drawOpaque()
                 c.pole ? (c.metal ? 2 : 1) : braided ? 3 : 0, braided ? &braid : nullptr);
         }
     }
+    drawStats.ms += (Sys_DoubleTime() - started) * 1000.0;
 }
 
 } // namespace qvr::climbrope

@@ -13077,6 +13077,48 @@ AD's soldiers (army, defender, ...) are armed as grunts/enforcers on id1's rigs,
 host_fixedtick_max under __ANDROID__ is now 3 (Quake/host.c; the PC stays 8). Asked "Keep the Quest tick cap at 2, or
 switch to 3?" he answered "Switch to 3." QUEST_OPTIMISATIONS.md's note updated. No headset run.
 
+## idlecost: far, undisturbed ropes, chains, poles and world panels cost nothing
+His words (2026-12-01): "Ensure that ropes, chains, poles, world-space UI screens that are far away from any player and
+undisturbed do not cause any load on the CPU/GPU. Not sure if this is already the case, I haven't tested/verified it."
+
+It was not the case for the ropes: every climbable rope, chain and pole was stepped every server frame (its verlet steps,
+the world traces, and a walk of every edict for bodies on it: O(ropes x edicts)), sent every 0.5 s at rest, and every
+client built (curve, rings, upload) and drew every rope every frame, behind him or not. Far world panels were already
+free (the draw distance), but one out of view still redrew (its refresh), traced its walls and was queued.
+
+- Ropes sleep (vr_climbrope.cpp `untouched`, `Rope::asleep`): at rest (fastest point under 2 units/s, for 0.5 s) with
+  nothing on it, a rope, chain or pole is no longer stepped, its pole boxes not replaced, its chain not clinking; its
+  last points are sent, refreshed twice (a lost datagram), then nothing. Each frame a sleeping rope is checked cheaply
+  and woken (stepped that same frame) by: a rider; a kick (blast, shot: explosions, hitscan); its top moved (a mover,
+  the physgun); any player's box within 128 units of its points' box (every player in multiplayer: his hands, his grip,
+  a pole's boxes he passes); a body's box on any free point (monsters, props, nails, grenades: the same test as
+  `disturb`, through the server's area nodes, SV_AreaEdicts, not a walk of every edict). Held props (SOLID_NOT, not in
+  the area nodes) are in a player's hand: the player rule covers them.
+- Ropes drawn only in view (drawOpaque): per view, a rope outside the frustum (R_CullBox; single-pass stereo's frustum
+  holds both eyes) or further than 4000 x its thickness (under a third of a pixel) is neither built nor drawn; the
+  rings are built once a frame in the first view that has it. Rings are not cached across frames: they carry the
+  frame's lighting (dynamic lights).
+- World panels (vr_worldui.cpp `inView`): a panel more than 75 degrees off the view's way (plus its own size) is not
+  drawn afresh, not traced and not queued; when it comes back in view it is drawn afresh that frame. A panel found
+  hidden by a wall is not traced again until its look changes or the eye moves 2 units.
+- Toggles (Debug menu, both off-to-compare): `vr_rope_sleep` (default 1), `vr_worldui_cull` (default 1).
+
+Measured (low-impact mode run: times approximate, counts exact), vrropes, 20 ropes/chains/poles behind and away from him:
+
+| per frame              | before (vr_rope_sleep 0) | after |
+|------------------------|--------------------------|-------|
+| ropes stepped (server) | 20                       | 0     |
+| ropes sent             | 0.56                     | 0     |
+| ropes built (client)   | 20                       | 0     |
+| rope draws (2 eyes)    | 40                       | 0     |
+| server ropes loop      | 0.28 ms                  | 0.009 ms (the wake checks) |
+| client build + draw    | 0.90 ms                  | 0.004 ms |
+
+World panel behind him (vrtutorial, refreshing every frame): before 1 redraw (an offscreen menu draw), 1 trace and 1
+queued board a frame; after 0, 0, 0. Far (past twice the draw distance): 0 before and after.
+
+Tests: `vr_rope_idle_test` (vrropes: the costs asleep and awake, then six wake cases each stepped the frame it comes),
+`vr_worldui_idle_test` (vrtutorial: in front, behind culled, behind with vr_worldui_cull 0, far, back in front).
 ## tutfix: the tutorial plays start to end: the room 3 ledge, the keycard crate, guns resting on tables, the world UI's held slider, the keycard tip test (branch agent/tutfix, 2026-12-01)
 
 - **Room 3's high ledge (a real bug, VR).** A mantle begun by the hang's own step (pmove::hangMantle in hangSteps) skipped
