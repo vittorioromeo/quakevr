@@ -187,6 +187,7 @@ struct Ent
     int easeFrame{-1};  // ... eased on
     double time{0.0};
     float on{0.f};
+    float lastUs{0.f}; // its last solve's time (us; solveFinish): batchFlush runs the longest first
     rigpose::Rigid bones[agarms::numBones];
     int rigBone[agarms::numBones]{-1, -1, -1, -1, -1, -1}; // ... the rig's bone each is (drawnArmBone)
     // A ragdoll made from these arms (drawnArmBone): each hand's turn on its forearm then (a rig with no hand bone: the
@@ -2787,6 +2788,7 @@ bool solveFinish(SolveJob& j, Placed& result)
     const float second = j.second, slid = j.slid;
     const bool held2 = j.held2;
     noteJerk(*j.lod, e, out);
+    st->lastUs = static_cast<float>(j.us); // (batchFlush's order next frame)
     // vr_agarms_cost: the solves' time (each armed humanoid's arms a frame; not the measures below)
     state.costUs += j.us;
     state.costN++;
@@ -2854,11 +2856,33 @@ void batchFlush()
     const int count = batch.n - from;
     batch.ran = batch.n;
     const double t0 = Sys_DoubleTime();
+    // The longest first (vr_agarms_jobs_order 1: by each one's last solve, Ent::lastUs): the caller and the helpers then
+    // end together, not the caller waiting out one long solve a helper took last (threadpool1: the caller's wait was
+    // a third of its share in combat_48). Ties keep the queue's order.
+    int order[maxEnts];
+    for(int i = 0; i < count; i++)
+    {
+        order[i] = from + i;
+    }
+    if(vr_agarms_jobs_order.value != 0.f)
+    {
+        const auto cost = [](int k) { return batch.jobs[k].st ? batch.jobs[k].st->lastUs : 0.f; };
+        for(int i = 1; i < count; i++)
+        {
+            const int k = order[i];
+            int at = i;
+            for(; at > 0 && cost(order[at - 1]) < cost(k); at--)
+            {
+                order[at] = order[at - 1];
+            }
+            order[at] = k;
+        }
+    }
     // (each job writes only its own humanoid's Ent, Lod and job: the same results on any thread, in any order)
-    jobs::parallelFor(solveSite, static_cast<za::SizeT>(count), 1, [from](za::SizeT b, za::SizeT e) {
+    jobs::parallelFor(solveSite, static_cast<za::SizeT>(count), 1, [&order](za::SizeT b, za::SizeT e) {
         for(za::SizeT i = b; i < e; i++)
         {
-            solveCore(batch.jobs[from + static_cast<int>(i)]);
+            solveCore(batch.jobs[order[i]]);
         }
     }, count > 1);
     state.batchedN += count;

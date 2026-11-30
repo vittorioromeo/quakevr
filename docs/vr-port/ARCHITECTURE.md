@@ -97,6 +97,19 @@ are forgotten by the registered resets (`mem::Reset`: `VR_OnClearMemory`, `VR_On
 mixing, Box3D steps and per-frame batches; the server runs on the main thread ([SERVER_THREAD.md](SERVER_THREAD.md) is a
 shelved design).
 
+**The job system** (`vr_jobs.hpp`, on Zancle's `ThreadPool`; made in `VR_Init`, joined in `VR_Shutdown`): fixed
+workers (`vr_jobs_threads`, 0: the hardware's threads less one; `+vr_jobs_threads <n>` from the start), one shared queue,
+no allocation per `parallelFor` (its slots are on the caller's stack). `jobs::parallelFor(site, count, chunk, body)`
+shares a loop out (the caller takes chunks too; only free workers help, so it never waits for a task that has not
+started); `jobs::async(f)` returns a `jobs::Future` (its `get()` runs `f` itself if no worker took it). The engine's C
+side has `VR_ParallelFor` (vr_api.h; the map load's face extents, the alias skins). Each call site names a `jobs::Site`:
+`vr_jobs_sites` prints their calls, items and the caller's share; `vr_jobs_parallel 0` runs every `parallelFor` on its
+caller (the serial reference: a workload's hashes must match it); `vr_jobs_info`, `vr_jobs_test`, `vr_jobs_bench`
+(Debug > Profiling). The rules (what a task may touch, how results come back): CODE_STYLE.md, "Threads". The dedicated
+threads left are the ones that block for their whole life: the save thread (a condition wait between saves), the
+map-description parser and the mod list's downloads and installs (Ironwail's, file and network I/O), the GPU stats
+sampler, Box3D's own scheduler (unused: its tasks go to the pool), the body-tracking permission prompt (Android).
+
 ## 5. Canonical helpers (the short list)
 
 One implementation each; the full tables with signatures are in CODE_STYLE.md, "Canonical helpers". The build's
