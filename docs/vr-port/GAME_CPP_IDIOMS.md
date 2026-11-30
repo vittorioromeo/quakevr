@@ -136,6 +136,13 @@ file: old and new files link together, because the table, the decls headers and 
 | 9 | Control flow: the 936 `goto`s and the `qcpp_case` chains to structured code and `switch`; `QCPP_STATE` -> `self.state (frame, fn)` | partly scripted; by hand per pattern | 1 week | low with hashes |
 | 10 | The VM model removed: statement counts (`FnFrame`'s n, `thinkcost`) replaced by a per-call count or a timer; the `qct::` thunks shrink when the engine calls typed functions | by hand, measured | 3-5 days | changes thinkcost numbers (the LOD test, profiles): a decision for him |
 
+Step 2's state (qcidiom4, 2026-11-30): `Misc/quakevr/game_idiom.py <files>` does it (its docstring: the forms, the
+evaluation-order rule for stores, the self analysis over the whole tree); done on ai, fight, combat, the armed grunts'
+files and orig_mon_soldier, each batch proven by `Misc/quakevr/game_idiom_hash.sh` (4 seeded scenes) identical. The
+self hoist reaches 79 of 692 functions there: T_Damage can reach real clobbers (VR_Embed_Free, wpnthrow_handtouch_impl),
+so most thinks keep `E(G->self)->f` until step 7 makes self a parameter. game_frames.py and `qvr_checks game_fnum` read
+the rewritten files (the tools list below).
+
 Order: 2 (biggest readability win, all mechanical) then 3 and 4 (types), 5 and 6 (calls), 7-9 (structure), 10 last.
 Hot paths first inside each step: the armed grunts' think/pose code, the player, ai.cpp, fight.cpp, combat.cpp
 (pcperf's hip1m1 fight and ad_sepulcher show them). Steps 2-6 are mostly automatic: about 4-6 weeks of worker time
