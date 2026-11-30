@@ -113,6 +113,7 @@ QVR_CVAR(vr_debug_walkmove, "0", CVAR_NONE)       // each of the first player's 
 // grappling hook, melee blows and thrown things meet a monster's model as drawn (grown by the tolerance), not Quake's box.
 QVR_CVAR(vr_hit_tolerance_melee, "2", CVAR_ARCHIVE | QVR_RULE)   // for melee blows and shoves (on top of the striking points' own thickness, 3 units)
 QVR_CVAR(vr_debug_sound_log, "0", CVAR_NONE)          // each sound the server starts printed ("sndlog: t <time> ent <n> <classname> chan <c> <sample> vol <v>", dropped ones and why: vr_server.cpp VR_SoundLog); 2: not the players'
+QVR_CVAR(vr_debug_headvel, "0", CVAR_NONE)             // a test lunge: the head's velocity forced to this many m/s along where it looks (a VR headbutt without a headset lunge: vr_headbutt_swish_test)
 QVR_CVAR(vr_debug_hits, "0", CVAR_NONE)             // each precise hit drawn (the model as drawn then, the triangle hit, the point on the model) and printed; 2: also the shots through a box that missed the model
 QVR_CVAR(vr_debug_melee_blades, "0", CVAR_NONE)       // each hand's blow line (the hand to the tip; white idle, yellow fast enough to strike, red a blow just landed), the lines its sweep tested over the last frames and the blade's swept surface fading out, a hammer's or mace's head box, a red dot and the damage where a blow landed (QC VR_Melee_Show, vr_meleeshow.cpp); nothing sent or drawn when 0
 QVR_CVAR(vr_hitmodel_cachestress, "0", CVAR_NONE) // each hit model's data dropped from the model cache once the next is loaded (the eviction a small cache makes); the meshes must come out the same (hash)
@@ -1212,7 +1213,7 @@ QVR_CVAR(vr_keyboard_flat_size, "0.6", CVAR_ARCHIVE) // its width on a flat scre
 QVR_CVAR(vr_keyboard_x, "0", CVAR_ARCHIVE)
 QVR_CVAR(vr_keyboard_y, "-4", CVAR_ARCHIVE)
 QVR_CVAR(vr_keyboard_z, "18", CVAR_ARCHIVE)
-QVR_CVAR(vr_keyboard_size, "0.8", CVAR_ARCHIVE)
+QVR_CVAR(vr_keyboard_size, "0.4", CVAR_ARCHIVE)
 QVR_CVAR(vr_keyboard_tilt, "35", CVAR_ARCHIVE)
 QVR_CVAR(vr_keyboard_min, "0", CVAR_ARCHIVE)    // minimized: only its title bar shows (the toggle at the bar's right end; kbmin)
 QVR_CVAR(vr_keyboard_flat_x, "0", CVAR_ARCHIVE) // flat: dragged from its place at the window's foot (shares of the width,
