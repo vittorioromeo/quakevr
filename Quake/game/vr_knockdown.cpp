@@ -11,7 +11,9 @@
 #include "game_fields.h"
 #include "game_ent.h"
 #include "../vr/vr_flatkick.hpp"
+
 #include "../vr/tunables/vr_tunables_flat.hpp"
+
 
 namespace
 {
@@ -1823,7 +1825,23 @@ float VR_Knockdown_Try (int e, glm::vec3 xForward, float xKind, float xHand, flo
 	}
 	// chance = chance * stamina * VR_KD_Scale(e); // (its group's Knockdown Chance: the Mini Bosses' half)
 	t0 = chance * stamina;
+	const float rested = chance; // (kickhit: before the stamina's cut)
 	chance = t0 * qc::VR_KD_Scale(e);
+	// kickhit (his words 2026-12-01: "Kicking while out of stamina also pushes enemies very far back because the active
+	// ragdoll path isn't taken, the pushing distance when that path isn't taken should be consistent"): a flat blow on a
+	// monster that would have staggered as a ragdoll but for the stamina's cut (its knockdown chance none) still staggers,
+	// steady (balance 1: no stamina, no knockdown), its weaker launch carried by the same stagger as a rested blow's (its
+	// share of the slide, the 4 m limit, the kick's vr_flat_kick_ragdoll_speed): one push scaling for both. (Before: the
+	// Quake slide of its whole launch, past where a stagger stops it.)
+	if (qvr::flatkick::gameFlatBlow () && chance <= 0.0f && rested > 0.0f && stamina <= 0.0f)
+	{
+		QBUILTIN(qb::ragdollcanstagger, e);
+		if (F(OFS_RETURN) != 0.0f)
+		{
+			qvr::flatkick::gameReport ().tiredStaggers++;
+			return qc::VR_Knockdown_Stagger(e, xForward, xPush, 1.0f);
+		}
+	}
 	// float ledge = chance > 0 && VR_Knockdown_Ledge(e) && VR_KD_SureRoll(e);
 	ledge = (chance > 0.0f && qc::VR_Knockdown_Ledge(e)) && qc::VR_KD_SureRoll(e);
 	// vr_kd_ledge_zone = ledge ? 1 : 0;

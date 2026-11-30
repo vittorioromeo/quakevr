@@ -34,6 +34,12 @@ namespace qvr::flatplay
 // The mode runs now: -flatscreenmode was given and no headset session is up.
 [[nodiscard]] bool active();
 
+// kickhit (his words 2026-12-01: "When shoving/kicking on low stamina, the animation should be slowed, starting from 0.8x
+// speed all the way to 0.5x speed when stamina is completely depleted"): the kick's and the flat shove's animation speed
+// for the stamina left now: 1 at or over vr_flat_blow_tired_at of the bar, below it vr_flat_blow_tired_fast down to
+// vr_flat_blow_tired_slow at none. 1 without stamina (off, or a server without it).
+[[nodiscard]] float tiredSpeed();
+
 // What the swap key (vr_flat_key_swap, 3) does: the hands swap what they hold, met first with vr_flat_swap_anim
 // (vr_flatswap.cpp), else at once (impulse 48). The holster menu's SWAP too (vr_flatholster.cpp); `what` for the debug line.
 void swapHands(const char* what);
@@ -368,6 +374,7 @@ struct Orbit
     float yaw{0.f};  // degrees round from the view's forward
     float dist{0.f}; // units off (0: in his eyes)
     float down{8.f}; // units below his eyes
+    float pitch{0.f}; // degrees looking down (kick2h: from above, the legs' way)
 };
 extern Orbit orbit;
 void orbit_f();

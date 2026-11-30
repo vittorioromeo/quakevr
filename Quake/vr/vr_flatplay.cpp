@@ -83,6 +83,7 @@
 #include "cvars/vr_cvars_misc_w.hpp"
 #include "cvars/vr_cvars_prone.hpp"
 #include "tunables/vr_tunables_flat.hpp"
+#include "vr_meleehud.hpp"
 #include "tunables/vr_tunables_misc_p.hpp"
 #include "tunables/vr_tunables_misc_s.hpp"
 #include "vr_client.hpp"
@@ -101,6 +102,7 @@
 #include "vr_flatreload.hpp"
 #include "vr_flatswap.hpp"
 #include "vr_flatkick.hpp"
+#include "vr_flatlegsweep.hpp"
 #include "vr_flatswim.hpp"
 #include "vr_climb.hpp"
 #include "vr_flycam.hpp"
@@ -216,6 +218,7 @@ struct FlatState
     double smoothAt{-1e9};
     float smoothDt{0.f};
     double shoveAt{-1e9};
+    float shoveSpeed{1.f}; // its animation's speed, set as it starts (kickhit: tiredSpeed)
     bool shoveSent{true};
     double shoveReady{-1e9};
     int shoves{0};
@@ -2617,7 +2620,7 @@ struct ShoveTimes
         return {za::clamp(vr_flat_bash_wind_time.value, 0.f, 1.f) * b, za::clamp(vr_flat_bash_push_time.value, 0.02f, 0.5f) * b,
             za::clamp(vr_flat_bash_hold_time.value, 0.f, 0.5f) * b, za::clamp(vr_flat_bash_recover_time.value, 0.05f, 1.f) * b};
     }
-    const float k = 1.f / za::clamp(vr_flat_shove_anim_speed.value, 0.25f, 4.f);
+    const float k = 1.f / (za::clamp(vr_flat_shove_anim_speed.value, 0.25f, 4.f) * za::clamp(fs().shoveSpeed, 0.1f, 1.f));
     return {za::clamp(vr_flat_shove_wind_time.value, 0.f, 1.f) * k, za::clamp(vr_flat_shove_push_time.value, 0.02f, 0.5f) * k,
         za::clamp(vr_flat_shove_hold_time.value, 0.f, 0.5f) * k, za::clamp(vr_flat_shove_recover_time.value, 0.05f, 1.f) * k};
 }
@@ -2755,6 +2758,7 @@ void startShove(const char* from)
     const bool bothArmed = heldIn(HAND_OFF) >= 0 && heldIn(HAND_MAIN) >= 0;
     fs().shoveBoth = vr_flat_shove_both_always.value != 0.f ||
                    bothFree || (bothArmed && vr_flat_shove_both_armed.value != 0.f);
+    fs().shoveSpeed = tiredSpeed(); // (kickhit: slower on low stamina, the blow landing as the slowed push does)
     fs().shoveAt = vr_gametime;
     fs().shoveSent = false;
     fs().shoveReady = vr_gametime + za::fmax(vr_flat_shove_cooldown.value, shoveTotal());
@@ -2783,6 +2787,7 @@ void startBash(int h, const char* from)
     fs().shoveBash = true;
     fs().shoveHand = h;
     fs().shoveBoth = false;
+    fs().shoveSpeed = 1.f;
     fs().shoveAt = vr_gametime;
     fs().shoveSent = false;
     fs().shoveReady = vr_gametime + za::fmax(vr_flat_bash_cooldown.value, shoveTotal());
@@ -4155,6 +4160,19 @@ glm::vec3 aimRotAt(const glm::vec3& angles, int h)
     return aimRotAtCrosshair(angles, h);
 }
 
+float tiredSpeed()
+{
+    const meleehud::State m = meleehud::state();
+    const float at = za::clamp(vr_flat_blow_tired_at.value, 0.f, 1.f);
+    if(!m.stamina || at <= 0.f || m.left >= at)
+    {
+        return 1.f;
+    }
+    const float fast = za::clamp(vr_flat_blow_tired_fast.value, 0.1f, 1.f);
+    const float slow = za::clamp(vr_flat_blow_tired_slow.value, 0.1f, 1.f);
+    return slow + (fast - slow) * za::clamp(m.left / at, 0.f, 1.f);
+}
+
 bool active()
 {
     // The flag, and no headset session: asked where it is needed rather than remembered, so that a system asked before
@@ -4322,6 +4340,7 @@ void init()
     flatgrenade::init(); // vr_flatgrenade_report (vr_flatgrenade.cpp)
     flatswap::init(); // vr_flatswap_report (vr_flatswap.cpp)
     flatkick::init(); // vr_flat_kick_now, _report, _test (vr_flatkick.cpp)
+    flatlegsweep::init(); // vr_flat_legsweep_now, _report, _test (vr_flatlegsweep.cpp)
     flatswim::init(); // vr_flatswim_report, vr_flatswim_probe (vr_flatswim.cpp)
     flathit::init();   // vr_flat_hit_probe, vr_flat_hit_test (vr_flathit.cpp)
     flatxhair::init(); // vr_flat_xhair_probe (vr_flatxhair.cpp)
@@ -4402,6 +4421,7 @@ void frame()
         flatgrenade::frame(false);
         flatswap::frame(false);
         flatkick::frame(false);
+        flatlegsweep::frame(false);
         return;
     }
 
@@ -4419,6 +4439,7 @@ void frame()
     flatgrenade::frame(true); // G, and the grenade's hand as the server says (vr_flatgrenade.cpp)
     flatswap::frame(true); // the hands' swap, sent as they meet (vr_flatswap.cpp)
     flatkick::frame(true); // the front kick, sent as the leg reaches out (vr_flatkick.cpp)
+    flatlegsweep::frame(true); // the crouched leg sweep, sent as the foot reaches its arc (vr_flatlegsweep.cpp)
     flatmove::frame(true); // the lean (Q / E) and the slide's pose (vr_flatmove.cpp)
     flatleanpose::frame(); // vr_flatleanpose_test's next step, when one runs
     slidesound::frame(true); // its scrape (vr_slidesound.cpp)
@@ -4449,6 +4470,7 @@ void seatFrame()
     flatgrenade::frame(true);
     flatswap::frame(true);
     flatkick::frame(true);
+    flatlegsweep::frame(true);
     flatmove::frame(true);
 }
 
@@ -5582,6 +5604,7 @@ void poseHands(hands::State& s, const glm::vec3& aim)
     QVR_TRACY_CALL("flat pose: world panel pointing", worldui::flatPose(s, aim));
     // The front kick (vr_flatkick.cpp): both hands down and back with the lean.
     flatkick::apply(s);
+    flatlegsweep::apply(s); // (sweepkick: the crouched sweep's: down, forward, counter-swung)
     // A shove turns the hand to its palm at the target, the fingers up (vr_flat_shove_palm; his notes 2026-11-10), a
     // weapon in it turned with it (the two-handed shove of a weapon in each hand keeps them held). Last, over the rest's
     // hang (it eases out as the shove starts) and the gun's own aim at the crosshair's point (flatsight's: a gun's turn
@@ -5940,12 +5963,13 @@ glm::vec3 eyeNudge(const glm::vec3& aim)
 
 Orbit orbit; // seat-shared: a tool's camera (vr_flat_orbit: one at a time)
 
-// vr_flat_orbit [yaw] [distance] [down]: the drawn view off him, looking back at his pose. No arguments: back in his eyes.
+// vr_flat_orbit [yaw] [distance] [down] [pitch]: the drawn view off him, looking back at his pose. No arguments: back in his eyes.
 void orbit_f()
 {
     orbit.yaw = Cmd_Argc() > 1 ? Q_atof(Cmd_Argv(1)) : 0.f;
     orbit.dist = Cmd_Argc() > 1 ? za::max(30.f, Cmd_Argc() > 2 ? static_cast<float>(Q_atof(Cmd_Argv(2))) : 44.f) : 0.f;
     orbit.down = Cmd_Argc() > 3 ? Q_atof(Cmd_Argv(3)) : 8.f;
+    orbit.pitch = Cmd_Argc() > 4 ? Q_atof(Cmd_Argv(4)) : 0.f;
 }
 
 void printMove(const hands::State& s)
@@ -6632,7 +6656,7 @@ extern "C" void VR_FlatOrbitView(float* vieworg, float* viewangles)
         vieworg[i] += fwd[i] * qvr::flatplay::orbit.dist;
     }
     vieworg[2] -= qvr::flatplay::orbit.down;
-    viewangles[0] = 0.f;
+    viewangles[0] = qvr::flatplay::orbit.pitch;
     viewangles[1] = yaw + 180.f;
     viewangles[2] = 0.f;
 }

@@ -1,0 +1,10 @@
+# flatkick_hit: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". Flat-screen: the front kick and the
+# shove against props, walls and nothing (ROUND26.md "kickhit"; vr_flat_kick_hit_test).
+title Flat-screen: kicking and shoving crates, barrels and walls
+map vrtesthall
+god
+notarget
+cmd vr_physics_spawn vr_crate 72 -30
+cmd vr_physics_spawn vr_barrel 72 30
+spawn "Grunt" 160 0
+hint Kick (middle mouse button) and shove the crate and the barrel: they should slide or tip over, not barely move; the foot should stop at the crate instead of passing through it, with a hit sound. Walk up to a wall and kick it: the foot stops at the wall, with a hit sound, a dust puff and a dent. Kick and shove at nothing and watch the stamina bar drop a little. Run your stamina down: the kick and the shove play slower. Kick the grunt with full stamina and with none: it should be pushed back about as far either way.

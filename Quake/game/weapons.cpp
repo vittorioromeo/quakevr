@@ -28,6 +28,7 @@
 #include "gview/weapons.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "../vr/vr_flatlegsweep.hpp"
 
 namespace
 {
@@ -8817,6 +8818,15 @@ void ImpulseCommands ()
 	{
 		qc::VR_FlatReload_ProcCancelAll(QSTR(57048, "a quick melee (a shove)"));
 		qc::VR_FlatKick();
+		game::self ().set (&qfields::impulse, 0.0f);
+		return;
+	}
+	// sweepkick: impulse 113, the crouched leg sweep starts (vr_flatlegsweep.cpp gameStart: its stamina, its arc swept on the
+	// server's clock; sent by the drawn sweep as its foot reaches the arc)
+	if (E(G->self)->impulse == 113.0f && qc::VR_FlatPlay(G->self.ofs ()))
+	{
+		qc::VR_FlatReload_ProcCancelAll(QSTR(57048, "a quick melee (a shove)"));
+		qvr::flatlegsweep::gameStart(G->self.ed ());
 		game::self ().set (&qfields::impulse, 0.0f);
 		return;
 	}

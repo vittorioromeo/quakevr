@@ -12200,7 +12200,32 @@ His words (2026-12-01): "The type-safety seems worth it. Can we keep the type-sa
 - Result: game_globals.h's ~57 ms leaves every game compile (a view costs 1-2 ms); the game code's frontend in a full
   rebuild 63.7 -> 45.7 CPU-s.
 - Tests: 5 game_idiom_hash scenes identical to origin/next 95eb071a4; saveload 30/0; syntax_check 716/716 game files.
+## Front kick straight ahead in the two-handed stance (branch agent/kick2h, 2026-12-01)
+His words (2026-12-01): "Holding weapons in the 2H stance interferes with the direction of the kick, it goes too far
+outwards to the right. The kick should compensate for that."
+- Cause: a long gun's stance turns the hips and legs `vr_flat_stance_turn` (15; plus `vr_flat_ads_turn` sighted) off the
+  view (`flatsight::stanceYaw`, the body's yaw in flatplay's poseHands), and `flatkick::leg` took the body's level frame
+  (`b.fwd`/`b.left` from solveLeg): the leg went out 15 degrees to his right. The aim (`torsoAim`) was the view's already.
+- Fix (vr_flatkick.cpp `leg`): the chamber, the extension, the foot's step out and the knee go along the view's level
+  frame (`cl.viewangles[YAW]`, as `apply`'s hands do), whatever the body's turn; `leg()` no longer takes the body's frame.
+  The trunk stays turned (the stance's look is unchanged); only the kicking leg compensates.
+- Test `vr_flat_kick_aim_test [shots]` (Debug > Tests > Front Kick Aim Test; `-flatscreenmode`, vrtesthall, nothing
+  ahead): a kick each with both hands empty (impulse 81), the axe (impulse 152) and the super shotgun (impulse 155, the
+  stance), each waiting on its hands and the stance fully in or out; the hip-to-foot line at full extension within 4 deg
+  of the view's forward, and the stance case's body turned >= 5 deg. 4/0: the foot -1.8 deg in all three (the right
+  foot's own `vr_flat_kick_foot_out`), the body -15.0 in the stance. With the body's frame put back (temporary build):
+  3/1, the stance's kick FAILs. `shots`: a screenshot from above-behind at each full extension (`vr_flat_orbit` takes
+  an optional 4th argument now, the pitch looking down).
+- `vr_flat_kick_report` prints the hip-to-foot yaw off the view and the body's.
+- `vr_flat_kick_test`: 12/2 on this branch: the foot on screen -0.42 high (check 0.3) and the knockdown chance ratio;
+  not this change's (it only turns the leg's yaw; no stance in that test): his promoted kick values (reach 1.5, stretch
+  1.5, aim up 6) moved the foot; the test's limits want a look.
+- Scene `flatkick_2h` (the super shotgun in hand, three grunts).
 
+## wuipoint1h (branch agent/wuipoint1h): flat world-panel pointing hand with only the off hand busy
+- His words 2026-12-01: "And another small cosmetic tweak: if the left hand is busy but right hand is empty, the pointing hand animations and clicking should still happen when looking at a world ui screen".
+- vr_worldui.cpp: flatPointWanted needs only the main hand free (new handFree: empty, no torch, no grab); flatPose drops the off hand to his side only when it is free too, else it keeps what it holds and its normal pose. Main busy + off empty: still no pointing (unchanged; the off hand does not point).
+- vr_worldui_test (flat): new steps 13-15, a gib in the off hand (impulse 245), main empty: pointing, off hand not dropped, poke, gib still held. Flat 19/0.
 ## questopt5-16: a mark box per reached face (no gain, reverted); Box3D threads below 300 (no gain) (branch agent/questopt5-16, 2026-11-30)
 
 - **Mark box**: each reached face's union of its marks' boxes (Decal::reachLo/Hi, the reach query's box) in a table
@@ -12264,3 +12289,88 @@ occluded, etc.)." And: "One more small thing: crosshair should be hidden when th
 - Headset: beta6 reinstalled (install -r), his 461 saves/configs restored and md5-equal (two AD autosaves needed a
   second restore pass: q5_saves.py restore reads verify's diff), the launches' 5 new files moved to
   /data/local/tmp/q5_parked17/, the lock released. No proximity/power settings touched.
+## sweepkick: the crouched leg sweep on the kick key (branch agent/sweepkick, 2026-12-01)
+
+His words (2026-12-01, verbatim): "Kicking while crouched should perform a new move, a leg sweep kick. One of the legs
+should quickly go out in front of the player near floor height, and horizontally sweep. Enemies caught in the sweep will
+be affected with the same effect as a VR leg sweep with a weapon, taking account of the direction the kick comes from.
+Like the front kick, make every aspect of this feature fully customizable. The leg sweep should do minimal damage, and
+cost more stamina than a normal kick. It should be effective against normal humanoids, less effective against bigger
+enemies such as death knights and ogres, useless against enemies like the shambler."
+
+- What it does: FLATPLAY.md, "The leg sweep". New file Quake/vr/vr_flatlegsweep.cpp (client: the drawn sweep; server:
+  `gameStart` on impulse 113, `serverFrame` from VR_ServerFrameEnd after the headset leg sweep's). Hooks: flatkick::press
+  (crouched: the sweep, the front kick counted refused as before), vr_avatar_legs.cpp (the legs), vr_avatar.cpp (the
+  trunk's lean and turn), vr_flatmove.cpp (the view, now with a yaw), vr_flatplay.cpp (init, frame, the hands),
+  weapons.cpp (impulse 113: 60-79, 81-89 and 24-38 are the flat holsters'), seat::Part::FlatLegSweep,
+  srvrandom::Stream::FlatLegsweep. 43 tunables (Flatscreen > Leg Sweep).
+- Tiers (by the ragdoll triggers' group setting and the grapple's mass table): normal (<= 120 kg): grunt 80, zombie 70,
+  knight 90, enforcer 100; big (<= 400 kg): mummy 140, death knight 150, sword/ranged knights 150, ogre 250 (the ogre
+  group's headset Leg Sweep is off; this sweep takes it, big); none: shambler 600 and everything without humanoid legs
+  (dogs, fiends, spawns, ...). Damage on every contact (also when it keeps its feet; a shambler lost 3 for 2: the
+  game's own scaling).
+- The test's occasional unmet ogre was out of reach: the spawn put it 4 units farther than asked (60 for 56), its box's
+  near face 39 from him, past Hit Radius 30 + Hit Width 8 (the server's log: "flatlegsweep: met nothing in 16 frames
+  ... box -21 39 1 .. 21 81 65"). The test now respawns one put more than 2 units farther than asked. The server sweep
+  logs what was near when a sweep meets nothing (the test, or vr_flatplay_debug).
+- Drawn reach: the crouched hip sits back, so the foot reaches ~24 units from his middle at full stretch (1.5); the
+  game's Hit Radius is 30 (plus Hit Width 8 round the leg). His to tune if the foot looks short of the legs it sweeps.
+- Test `vr_flat_legsweep_test [shots]` (flat-screen, vrtesthall, god, notarget): 18/0. Grunts 3/3 met and down, the
+  sweep through their legs to his left (0.87), each falling against it; the left leg once (to his right); death knights
+  12 met, 3 down; ogres 12 met, 5 down (seeded); shamblers 3 met, 0 down; stamina 45 vs the front kick's 30; standing,
+  the key kicks. Drawn: foot 5.4 over his feet, -45..75 degrees, reach 23.6, foot on the view at y -0.94 halfway.
+  Run: `run.sh <tree> -ExtraArgs "-flatscreenmode" -Script "map vrtesthall; god; notarget; vr_flat_legsweep_test shots"
+  -QuitOn "flat_legsweep_test: [0-9]+ passed"`; `flat_kick_strip.py <shots> <out.png>` makes the strip (its labels are
+  the kick's). Checklist scene `flat_legsweep`.
+- `vr_flat_kick_test`: 14/0 on this branch (origin/next 9a481bcba, with kickhit's retuned test, 14/0 too); the 12/2
+  seen earlier was before kickhit's merge.
+## kickhit: the kick's and the shove's contact: props pushed, the foot stops at walls and props as a melee hit; misses cost stamina; tired blows slower; the kick's ragdoll speed; exhausted kicks stagger (branch agent/kickhit, 2026-11-30)
+- His words 2026-12-01 (words_1201n.md 1-3): "Kicking and shoving large props should apply a force to them, at the moment
+  they seem to do barely anything." "Kicking against geometry makes the foot go through, it should correctly stop at the
+  geometry and also hit it like a melee attack (impact sound, decals, etc)." "Kicking a large prop should also count as a
+  melee attack and not go through its mesh." (brief): "Missed shoves and kicks should also deplete stamina with a
+  multiplier, let's start with 0.2x. When shoving/kicking on low stamina, the animation should be slowed, starting from 0.8x
+  speed all the way to 0.5x speed when stamina is completely depleted." "Kicking should impart more velocity on active
+  ragdolls, please add a multiplier, starting at 1.25x the current amount. Kicking while out of stamina also pushes enemies
+  very far back because the active ragdoll path isn't taken, the pushing distance when that path isn't taken should be
+  consistent."
+- vr_flat_kick_test was 12/2 (kick2h): neither from code. The foot on screen -0.42: his promoted reach 1.5 / stretch 1.5 /
+  aim up 6 put it lower; the check now follows the tunables: the foot at the torso aim + vr_flat_kick_aim_up (within 1.5
+  units) and on screen. The knockdown chance ratio: the kick's harder blow (damage x1.25) took more health, and
+  vr_knockdown_damage raised its chance besides vr_flat_kick_knockdown; the rolls run with `tune vr_knockdown_damage 0`
+  (put back after). 14/0.
+- Props (vr_flatkick.cpp pushProps, vr_melee_bash.cpp VR_FlatShove): every flat blow casts its line against the loose props
+  (box3d::castProps: their meshes): the kick's foot path (footPath: hip to full extension as his seat draws it), the
+  shove's hands' line (and as far either side for two hands) plus one at his hips (a crate or barrel under the hands).
+  Each prop met gets box3d::push at the point met, `vr_flat_blow_prop_speed` (160) x the blow's push (kick 1.68, 2h shove
+  1.12) with `vr_flat_blow_prop_mass` (40 kg) behind it: a heavier prop takes less (two masses meeting). Monsters' ragdolls
+  are left to VR_Bash_Hit. Crate (40 kg) kicked 84 / shoved 68 u/s; barrel (30 kg) 96 / 71.
+- Contact (flatkick::contact): the line traced against the world and brush entities (SV_Move, MOVE_NOMONSTERS) and the props'
+  meshes, the nearest. The drawn leg (flatkick::leg) stops its full extension `vr_flat_kick_foot_radius` (4) short of it
+  (the IK follows the target); the game's kick, when no monster took it, is a melee hit there (VR_FlatKick_Strike): a
+  damageable thing (crate, explosive box, breakable brush) takes the kick's damage with a fist's hit sound on its material
+  and blood/chips (VR_HitBloodSplash); the world/a brush gets the blunt dent (QVR_DECAL_MELEEMARK mark 0), the surface's
+  hit sound and layer (VR_Melee_HitSoundOn, VR_Blunt_HitLayer: stone) and the gunshot puff, as W_FistMelee/W_GunMelee.
+  The camera's impact jolt is the kick's own (every kick, unchanged).
+- Stamina: a blow with no monster, prop or wall met costs `vr_flat_blow_miss_stamina` (0.2) of its cost (kick 30 -> 6, 2h
+  shove 20 -> 4; VR_FlatBlow_PayShare). A wall or a prop met (no monster) costs the whole (it landed; before: nothing).
+- Tired: flatplay::tiredSpeed: below `vr_flat_blow_tired_at` (0.3 of the bar: "low" defaults to 30%) the kick and the flat
+  shove play at `vr_flat_blow_tired_fast` (0.8) down to `vr_flat_blow_tired_slow` (0.5) at none, set at the press (the kick's
+  Kick::speed, the shove's shoveSpeed); the blow lands as the slowed animation reaches out (the impulse at its impact time):
+  37 frames from the press at 0.5 (35 by the times).
+- Kick ragdoll speed: `vr_flat_kick_ragdoll_speed` (1.25): StaggerInfo::speed, the stagger's first speed and carry x1.25
+  over the same time while the kick lands (box3d staggerSpeed reads flatkick::gameKicking()).
+- Exhausted kick: out of stamina VR_Knockdown_Try's chance was 0 (vr_knockdown_stamina), so no stagger: the monster took
+  VR_Push's whole Quake slide. Now a flat blow whose chance only the stamina cut still staggers, steady (balance 1, no
+  knockdown): the same stagger scaling (its share of the slide, the 4 m limit, the kick's speed) for both. Tried first: the
+  Quake launch scaled to the stagger's planned travel: 150 against 103 measured (the stagger's carry is planned 198 but the
+  grunt topples after ~67 units); dropped.
+- Test `vr_flat_kick_hit_test [shots]` (Debug > Tests > Front Kick Hit Test; -flatscreenmode, vrtesthall, god, notarget):
+  17/0: grunt kicked rested vs out of stamina: the stagger's planned carry 197.5 vs 192.9 (within 10%), the travel
+  measured 104.0 vs 113.5 (max, steady stagger, seeded; within 60%: the toppling varies, 67-104 rested seen); crate and
+  barrel kicked and shoved over 40 u/s (`vr_flat_blow_prop_least`); the crate's kick stops the foot 3.8 units off its mesh,
+  struck, 6.2 damage; misses 6.00/4.00; tired speeds 0.50 / 0.65 at half the threshold / 1; the wall: foot 3.7 off, struck,
+  sound, a dent. `shots`: the crate's and the wall's kicks. vr_flat_kick_test 14/0.
+- Open: the kick's stagger topples a grunt even steady (leaning 32-35 deg past its 30 at 0.4 s): the carry's 250 u/s first
+  speed; with 1.25x more so. Ragdoll tuning, not changed. Remote (MP) clients' kicks use an estimated foot path (footPath).
+- Scene `flatkick_hit`.

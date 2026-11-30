@@ -1,0 +1,11 @@
+# flat_legsweep: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". Flat-screen: the crouched leg
+# sweep on the kick key (ROUND26.md "sweepkick"; vr_flat_legsweep_test).
+title Flat-screen: the crouched leg sweep (crouch + middle mouse button)
+map vrtesthall
+god
+notarget
+spawn "Grunt" 96 0
+spawn "Death Knight" 96 -80
+spawn "Ogre" 96 80
+spawn "Shambler" 200 0
+hint Crouch and press the middle mouse button: one leg shoots out low in front and sweeps across from its own side (the other foot slides back, the trunk leans over and turns with it, the hands drop and counter-swing, the view dips). Walk up to the grunt and sweep: it is knocked down, its feet along the sweep and its body over the other way. Death knights and ogres go down only some of the time, the shambler never. It deals little damage and costs more stamina than the front kick. Tune it in Debug > Tunables > Flatscreen > Leg Sweep.

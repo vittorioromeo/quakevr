@@ -78,7 +78,7 @@ inline constexpr Tunable vr_dw_lance_haptic_charge{"vr_dw_lance_haptic_charge", 
 inline constexpr Tunable vr_dw_lance_haptic_fire{"vr_dw_lance_haptic_fire", "0.9", tunableValue("0.9")};
 inline constexpr Tunable vr_dither_in_scene{"vr_dither_in_scene", "1", tunableValue("1")};
 #else
-extern Tunable tunables[2819]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[2871]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_doom_args = tunables[38];
 inline constexpr Tunable& vr_doom_attenuation = tunables[39];
 inline constexpr Tunable& vr_doom_focus_angle = tunables[40];
@@ -146,7 +146,7 @@ inline constexpr Tunable& vr_dw_lance_shake_fire = tunables[1417];
 inline constexpr Tunable& vr_dw_lance_shake_time = tunables[1418];
 inline constexpr Tunable& vr_dw_lance_haptic_charge = tunables[1419];
 inline constexpr Tunable& vr_dw_lance_haptic_fire = tunables[1420];
-inline constexpr Tunable& vr_dither_in_scene = tunables[2674];
+inline constexpr Tunable& vr_dither_in_scene = tunables[2726];
 #endif
 
 } // namespace qvr
