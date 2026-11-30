@@ -336,6 +336,70 @@ int itemCollectionPageMode = -1; // the mode the page was built for (Backpacks T
     };
 }
 
+// vrstart's settings pavilion: menu panels in place of its two walls of setting buttons and its Classic Quake button (his
+// words 2026-11-30, vrstart_2026-11-30_17-01-41: "the hut containing all the buttons should be completely replaced by a
+// series of new world UI panels"). The north side is vrtutorial's two (Turning and Looking, Moving: vr_menu_pages.inc);
+// these three are the south side's and the east one's. Each row the old buttons stepped (vr_setup.cpp's options), the
+// active mode's alone (worldPanelPage: byMode rows, the headset's own tagged), and a few more worth trying before a
+// campaign: the desktop screen's HUD, crosshair and reloading, the gameplay presets beside Classic Quake, the difficulty.
+[[nodiscard]] za::Vector<Item> pageStartBody()
+{
+    return {
+        row(opt::vr_body_mode),
+        byMode(row(opt::vr_hud_mode),
+            cycle("HUD", vr_flat_visor, {{1.f, "Visor"}, {0.f, "Status Bar"}})
+                .help("Visor: the HUD as a helmet's visor, small panels on the screen's edges. Status Bar: Quake's status "
+                      "bar.")),
+        byMode(row(opt::vr_crosshair),
+            cycle("Crosshair", vr_menu_flat_crosshair, {{0.f, "Visor"}, {1.f, "Classic"}, {2.f, "Off"}})
+                .help("Visor: the visor's crosshair, at the place each gun's shot will hit. Classic: Quake's crosshair "
+                      "in the middle of the screen. Off: none.")),
+        row(opt::vr_weapon_grip_mode).vrOnly(),
+        row(opt::vr_gadget_arm).vrOnly(),
+        row(opt::vr_flashlight_side).vrOnly(),
+        row(opt::vr_tips),
+    };
+}
+
+[[nodiscard]] za::Vector<Item> pageStartWeapons()
+{
+    return {
+        row(opt::vr_holster_mode),
+        byMode(cycle("Reloading", vr_reload_mode, reloadChoices())
+                   .help("Guns have magazines. Immersive: the shotgun is loaded a shell at a time from the ammo pouch on "
+                         "your belt, the other guns at the hip holsters. Simple: a gun held at a hip holster reloads. "
+                         "Disabled: no reloading. Only with the Immersive weapon mode."),
+            row(opt::vr_flat_reload), "Reloading"),
+        cycle("Two-Handed Aim", vr_2h_mode, {{0.f, "Off"}, {1.f, "Basic"}, {2.f, "Virtual Stock"}})
+            .vrOnly()
+            .help("Hold a gun with both hands to steady it. Virtual Stock: a gun brought near your shoulder also aims "
+                  "from it, as against a real stock."),
+        row(opt::vr_climb),
+        row(opt::vr_swim),
+    };
+}
+
+[[nodiscard]] za::Vector<Item> pageStartStyle()
+{
+    return {
+        info(gameplaypresets::menuStateLine),
+        action("Classic Quake", []() { gameplaypresets::menuApply(gameplaypresets::levelClassic); })
+            .help("As close to Quake's monsters, combat and movement as the mod allows: no armed grunts, knockdowns, "
+                  "stamina, bullet time or reloading. Your hands, grabbing and holsters stay.")
+            .settingRules(),
+        action("Light", []() { gameplaypresets::menuApply(gameplaypresets::levelLight); })
+            .help("Quake's monsters and rules, with the vanilla-but-better things kept: reloading, melee, physics props.")
+            .settingRules(),
+        action("Unleashed (as shipped)", []() { gameplaypresets::menuApply(gameplaypresets::levelUnleashed); })
+            .help("The game's defaults: every Quake VR gameplay feature on.")
+            .settingRules(),
+        action("My Settings", gameplaypresets::menuRestoreMine)
+            .help("Your own gameplay settings back, exactly as they were before you first picked a preset.")
+            .settingRules(),
+        row(opt::skill),
+    };
+}
+
 // (The author's note e1m1_2026-10-07_22-40-30: its basics here, after the holsters; the rest of it, its turn, its reach
 // and the counter's place, on Advanced Settings > Weapons > Reloading.)
 [[nodiscard]] za::Vector<Item> pageVrsAmmoPouch()

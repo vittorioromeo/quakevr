@@ -1,0 +1,10 @@
+# vrstart_panels: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". vrstartpanels (ROUND26.md):
+# vrstart's settings pavilion, its walls of setting buttons replaced by menu panels (func_vr_worldui, vr_worldui.cpp;
+# vrstart_gen.py SETTINGS_PANELS): Turning and Looking, Moving (north), Body and Hands, Weapons and Play (south), Game
+# Style (east). You stand in the middle, facing the north pair. Test: vr_worldui_map_test nobuttons (ROUND26).
+title VR hub: the settings pavilion's menu panels
+map vrstart
+start -108 -96 152 90
+god
+notarget
+hint Point at a panel (the laser in a headset, the view's middle on a flat screen) and pull the trigger (or attack) on a row: the setting changes and is kept. North: Turning and Looking, Moving. Behind you (south): Body and Hands, Weapons and Play. By the stairs down (east): Game Style (Classic Quake, Light, Unleashed, My Settings, Difficulty). Each panel shows only this mode's rows (a flat screen: mouse, field of view, visor HUD and crosshair, flat reloading). No setting buttons left in the pavilion.

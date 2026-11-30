@@ -1045,19 +1045,21 @@ def build_pavilion(mw):
         for xx in (x0 - 40, x1 + 40):
             q += [(xx, ya, za), (xx, yb, zb), (xx, ya, za + 7), (xx, yb, zb + 7)]
         out.append(hull(q, T("plank"), roof_tex))
-    # the setting boards: north and south walls, their faces inside
-    for (ya, yb) in ((y1 - 26, y1 - 18), (y0 + 18, y0 + 26)):
-        out.append(box(x0 + 30, ya, z, x1 - 30, yb, z + 120, wood("board", (1, 0, 0))))
-        out.append(box(x0 + 26, ya - 1, z + 120, x1 - 26, yb + 1, z + 126, wood("beam", (1, 0, 0))))
-    # Classic Quake's board (archive/ROUND25.md, "Gameplay preset"): inside the east railing, north of the stairs down, its
-    # face west, with its cap
-    cq = CLASSIC_BOARD
-    out.append(box(x1 - 18, cq["y0"], z, x1 - 10, cq["y1"], z + 112, wood("board", (0, 1, 0))))
-    out.append(box(x1 - 19, cq["y0"] - 1, z + 112, x1 - 9, cq["y1"] + 1, z + 118, wood("beam", (0, 1, 0))))
+    # (The setting boards, the north and south walls of buttons, and Classic Quake's board went: menu panels stand there
+    # now, build_entities' SETTINGS_PANELS; his note vrstart_2026-11-30_17-01-41.) Their six planks' grain offsets still
+    # drawn from RND, so the rest of the island (the stream's later draws) stays as it was.
+    for _ in range(12):
+        RND.randrange(0, 64)
     # railings along the open sides (west and east: the ways in and out stay open)
     for xx in (x0 + 2, x1 - 2):
         for (ya, yb) in ((y0 + 12, ym - 52), (ym + 52, y1 - 12)):
             railing(out, [(xx, ya, z), (xx, yb, z)], top=36, mid=18, every=48)
+    # and along the north and south sides, behind the panels (once the boards' walls); RND's stream put back after
+    # them (as above)
+    state = RND.getstate()
+    for yy in (y0 + 2, y1 - 2):
+        railing(out, [(x0 + 12, yy, z), (x1 - 12, yy, z)], top=36, mid=18, every=48)
+    RND.setstate(state)
 
 
 TARGET_BOARDS = [(800, -160), (1150, 80), (1380, -160), (1020, -40)]
@@ -1581,16 +1583,20 @@ CAMPAIGNS = [("QUAKE","vr_activestartpaknameidx 0; echo Quake selected: step int
 # campaigns are (the teleporter runs their launch: vr_gamedir.cpp, VR_CanChangeCampaignMap; QC's buttons.qc says when
 # one is not installed), Arena Mode's Run Setup at once (its Start: the arena, vr_menu_runsetup.inc).
 
-# the pavilion's setting buttons (vr_setup_option <key>: Quake/vr/vr_setup.cpp's table; each press steps the setting,
-# shows it on a screen over the button and saves the config): the north board's rows, the south board's
-SETTINGS_NORTH = [[("TURNING", "turning"), ("TURN SPEED", "turnspeed"), ("MOVE" + N + "TOWARDS", "movedir"),
-                   ("SWAP STICKS", "sticks"), ("RUN OR WALK", "run")],
-                  [("TELEPORT", "teleport"), ("CLIMBING", "climb"), ("WORLD SCALE", "scale"),
-                   ("STANDING" + N + "OR SEATED", "position"), ("TIPS", "tips")]]
-SETTINGS_SOUTH = [[("BODY", "body"), ("HUD", "hud"), ("CROSSHAIR", "crosshair"), ("WEAPON GRIP", "grip"),
-                   ("GADGET ARM", "gadget")],
-                  [("FLASHLIGHT" + N + "SIDE", "torch"), ("WEAPON MODE", "holsters"), ("RELOADING", "reload"),
-                   ("TWO-HANDED" + N + "AIM", "twohand"), ("SWIMMING", "swim")]]
+# the pavilion's settings: menu panels (func_vr_worldui: the engine's vr_worldui.cpp draws a VR Settings page on each,
+# pointed at with a hand's laser or, on a desktop screen, the view's middle; the trigger or attack clicks), in place of
+# its two walls of setting buttons and Classic Quake's (his note vrstart_2026-11-30_17-01-41). Their pages show the
+# active mode's rows alone. (page, x of its middle, side): the north side faces south, the south side north. The old
+# buttons' settings: Turning, Turn Speed, Swap Sticks, Standing or Seated, World Scale (Turning and Looking); Move
+# Towards, Teleport, Run or Walk (Moving); Body, HUD, Crosshair, Weapon Grip, Gadget Arm, Flashlight Side, Tips (Body
+# and Hands); Weapon Mode, Reloading, Two-Handed Aim, Climbing, Swimming (Weapons and Play); Classic Quake (Game Style,
+# with the other gameplay presets and the difficulty). Pages: Quake/vr/vr_menu_pages.inc (vrtutorial's two, shared),
+# vr_menu_settings.inc (pageStartBody, pageStartWeapons, pageStartStyle).
+SETTINGS_PANELS = [("Turning and Looking", -168, "north"), ("Moving", -48, "north"),
+                   ("Body and Hands", -168, "south"), ("Weapons and Play", -48, "south")]
+SETTINGS_PANEL_WIDTH = 104   # (vrtutorial's pair's: vrtutorial_gen.py WORLDUI_PAIR_WIDTH)
+SETTINGS_PANEL_Z = 64        # their middles over the deck
+SETTINGS_STYLE_WIDTH = 72    # Game Style's, on the east side (Classic Quake's board's place), facing west
 
 
 def build_entities(mw):
@@ -1622,35 +1628,31 @@ def build_entities(mw):
         gx - 110, LECTERN_Y - 10, zb + 50, 220, target=CAMPAIGNS[0][1] + "\\n")
     # ---- the pavilion's settings
     x0, x1, y0, y1, z = pv["x0"], pv["x1"], pv["y0"], pv["y1"], pv["z"]
-    cxs = [-228, -168, -108, -48, 12]
-    for row, entries in enumerate(SETTINGS_NORTH):
-        zz = z + 26 + 48 * row
-        for (label, key), cx in zip(entries, cxs):
-            button(mw, label, "vr_setup_option " + key, cx, y1 - 26, zz + 14, 90, depth=8)
-    for row, entries in enumerate(SETTINGS_SOUTH):
-        zz = z + 26 + 48 * row
-        off = 30 if len(entries) < 5 else 0
-        for (label, key), cx in zip(entries, cxs):
-            button(mw, label, "vr_setup_option " + key, cx + off, y0 + 26, zz + 14, 270, depth=8)
-    # Classic Quake (vr_setup_option classic: Graphics Off, Gore Minimal, Gameplay Classic; again: your own settings)
+    for (page, cx, side) in SETTINGS_PANELS:
+        yy, angle = (y1 - 22, 270) if side == "north" else (y0 + 22, 90)
+        mw.add({"classname": "func_vr_worldui", "origin": "%d %d %d" % (cx, yy, z + SETTINGS_PANEL_Z), "angle": str(angle),
+                "page": page, "clip": "fit", "width": str(SETTINGS_PANEL_WIDTH)})
     cqy = 0.5 * (CLASSIC_BOARD["y0"] + CLASSIC_BOARD["y1"])
-    button(mw, "CLASSIC" + N + "QUAKE", "vr_setup_option classic", x1 - 18, cqy, z + 44, 0, depth=8)
-    banner(mw, N.join(["CLASSIC QUAKE", "Quake's look, little gore,", "its monsters and its rules.",
-                       "Again: your own settings.", "{menu:Gameplay Presets}"]),
-           x1 - 19, cqy, z + 92, 180, "0.2")
-    banner(mw, N.join(["MOVING AND TURNING", "More: {menu:Locomotion}"]), -108, y1 - 27, z + 138, 270, "0.3")
-    banner(mw, N.join(["BODY AND HANDS", "More: {menu:Body and Display}"]), -108, y0 + 27, z + 138, 90, "0.3")
+    mw.add({"classname": "func_vr_worldui", "origin": "%d %d %d" % (x1 - 14, cqy, z + SETTINGS_PANEL_Z), "angle": "180",
+            "page": "Game Style", "clip": "fit", "width": str(SETTINGS_STYLE_WIDTH)})
+    banner(mw, N.join(["GAME STYLE", "More: {menu:Gameplay Presets}"]), x1 - 15, cqy, z + 112, 180, "0.25")
+    banner(mw, N.join(["MOVING AND TURNING", "More: {menu:Locomotion}"]), -108, y1 - 23, z + 116, 270, "0.3")
+    banner(mw, N.join(["BODY AND HANDS", "More: {menu:Body and Display}"]), -108, y0 + 23, z + 116, 90, "0.3")
     # (over the way in, between the torches on either side of it: it stood in front of one of them)
-    banner(mw, N.join(["SETTINGS", "Each button steps its setting and saves it;", "the screen above it shows the choice."]),
+    banner(mw, N.join(["SETTINGS", "Point at a panel and pull the trigger;", "on a desktop screen: aim, then attack."]),
            x0 - 30, 0.5 * (y0 + y1), z + 92, 180, "0.3")
-    tip(mw, "vs2_settings", "Press a button to change that setting:" + N + "the screen above it shows what it is now.",
-        -168, y1 - 40, z + 50, 200, target="vr_setup_option turning\\n")
     # ---- the firing range: guns and ammunition on the benches, targets down the lanes
     lx = rg["line"] - 17
     top = rg["z"] + 44
     for (w, y) in ((4, -180), (5, -110), (6, 10)):
         mw.add({"classname": "func_weapon_grabbable", "weapon": str(w), "origin": "%d %d %d" % (lx, y, top), "angle": "90"})
     mw.add({"classname": "weapon_crowbar", "origin": "%d %d %d" % (lx, 100, top), "angles": "0 80 90"})
+    # blades to try (his note vrstart_2026-11-30_17-02-22): three bayonets (QC vr_bayonet: loose, held to a shotgun's or
+    # a nailgun's muzzle they fix on it) between the guns and the boxes, nearer the player's side, points to the targets;
+    # a dagger (weapon_dagger) at the second bench's end
+    for y in (-163, -95, 55):
+        mw.add({"classname": "vr_bayonet", "origin": "%d %d %d" % (lx - 13, y, top), "angle": "0"})
+    mw.add({"classname": "weapon_dagger", "origin": "%d %d %d" % (lx - 8, -8, top), "angle": "0"})
     for (cls, y) in (("item_shells", -145), ("item_shells", -80), ("item_spikes", 40), ("item_spikes", 70)):
         mw.add({"classname": cls, "origin": "%d %d %d" % (lx, y, top)})
     mw.add({"classname": "item_health", "origin": "%d %d %d" % (rg["line"] - 60, 140, rg["z"] + 8)})
