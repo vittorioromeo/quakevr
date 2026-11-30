@@ -213,6 +213,7 @@ vr_voicechat_vad|0|Voice Chat|Activation Threshold|Options > Voice Chat > Activa
 |0|Voice Chat|Push-to-Talk|Options > Voice Chat > Push-to-Talk
 vr_voicechat_denoise|0|Voice Chat|Noise Suppression|Options > Voice Chat > Noise Suppression
 vr_voicechat_mic_gain|0|Voice Chat|Microphone Gain|Options > Voice Chat > Microphone Gain
+vr_voicechat_agc|0|Voice Chat|Automatic Gain|Options > Voice Chat > Automatic Gain
 vr_menu_mic_device|0|Voice Chat|Microphone|Options > Voice Chat > Microphone
 vr_voicechat_mic_test|0|Voice Chat|Test Microphone|Options > Voice Chat > Test Microphone
 vr_voicechat_volume|0|Voice Chat|Volume|Options > Voice Chat > Volume
@@ -6200,6 +6201,7 @@ vr_net_movebuffer_max|2|Debug - Reports|Network: Move Buffer Most|Advanced Setti
 vr_net_voice_bytes|2|Debug - Reports|Network: Voice Budget|Advanced Settings > Debug > Reports > Network: Voice Budget
 |2|Debug - Reports|Keyboard Hook|Advanced Settings > Debug > Reports > Keyboard Hook
 |2|Debug - Reports|Microphones|Advanced Settings > Debug > Reports > Microphones
+|2|Debug - Reports|Check Voice Sound Quality|Advanced Settings > Debug > Reports > Check Voice Sound Quality
 |2|Debug - Reports|Check Microphone Picker and Test|Advanced Settings > Debug > Reports > Check Microphone Picker and Test
 vr_debug_mic_level|2|Debug - Reports|Show Microphone Level|Advanced Settings > Debug > Reports > Show Microphone Level
 vr_test_mic_level|2|Debug - Reports|Fake Microphone Level|Advanced Settings > Debug > Reports > Fake Microphone Level

@@ -30,7 +30,7 @@ ZANCLE.md (the std -> Zancle table). Rule files: `scratch/brief_rules.md`.
    (`Quake/game/<path>.cpp` for `QC/<path>.qc`; a file FTEQCC wrote as several units joined), the runtime
    `Quake/game/game_rt.h`, the declarations `game_funcs.h`, `game_globals.h` (`G->name`), `game_fields.h`
    (`E(e)->name`), the function table `game_table.cpp`, the built-in progs image `game_image.cpp` (progs.dat's tables:
-   saves, MP and name lookups keep working), `test_numbers.txt`. `QC/`, `progs.src`, `progs.dat`, FTEQCC
+   saves, MP and name lookups keep working; since vmimage the C++ tables game_defs.cpp/game_table.cpp instead), `test_numbers.txt`. `QC/`, `progs.src`, `progs.dat`, FTEQCC
    (`Tools/fteqcc`) and the conversion tools (`Misc/quakevr/qc_convert/`, `qc_cpp_compare.py`) left the tree: the
    history has them (the last QuakeC tree is the parent of the qcswitch commits; `git show <it>:QC/...`).
 
@@ -287,8 +287,12 @@ Not in the table because the engine owns it: networking, `WriteByte`/`MSG_*` (ca
   each spawn function keeps its `/*QUAKED ...*/` comment above it (fgdgen.py reads it), the spawnflag constants
   fgdgen resolves are `Misc/trenchbroom/spawnflag_consts.txt`. The release flavour is `QVR_NO_TESTS` (game_rt.h:
   `QVR_TESTS` unless it), test files wrapped whole in `#ifdef QVR_TESTS`.
-- *Open (the next steps):* the image is fixed data, so a new name the engine or a save looks up (a global, field or
-  function) needs the image generated from the C++ tables (QC_TO_CPP.md section 9, the VM's removal).
+- *Settled by vmimage (QC_TO_CPP.md section 12):* game_image.cpp is gone. The engine builds the server's progs at each
+  load from the C++ tables: game_table.cpp (functions: name, C++, a builtin's number; fields), game_defs.cpp (the
+  globals' definitions and initial values, the string immediates' texts) and game_frames.cpp (the dequant's frame
+  table, generated from the code by `Misc/quakevr/game_frames.py`). A new global, field or function the engine or a
+  save names is a member and a table line (CODE_STYLE.md, "Game code: globals, fields and functions"). A mod brought
+  in later adds its functions, globals and fields at the ends of those tables (its own offsets after ours).
 
 - *Settled by qcconv1's step 1 (generated, QC_TO_CPP.md section 8):* globals are `G->name` (qc_globals.h's
   `qglobals` over `qcvm->globals`), fields `E(e)->name` (qc_fields.h's `qfields` over `edict_t.v`), vectors

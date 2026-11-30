@@ -35,7 +35,9 @@
 #include "Zancle/Chrono/Clock.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Clamp.hpp"
+#include "Zancle/Math/Log10.hpp"
 #include "Zancle/Math/MinMax.hpp"
+#include "Zancle/Math/Pow.hpp"
 #include "Zancle/String/String.hpp"
 
 #include "opus.h"
@@ -72,6 +74,15 @@ constexpr double talkingHold = 0.25;           // s the indicator stays after th
 constexpr int hangFrames = 20;                 // voice activation: frames sent on after the voice drops (0.4 s)
 constexpr int voiceEntChannel = 1000;          // the voices' sound channel on the speaker's entity (none of the game's)
 constexpr double meterLevelFloor = -50.0, meterLevelSpan = 30.0; // dBFS: denoise off, the level as a voice probability
+// Automatic Gain (vr_voicechat_agc, voicemic2): a voice brought to about -18 dBFS RMS (Discord's and Windows' test
+// level), boosted up to 24 dB (a quiet headset microphone at -40 dBFS), cut up to 12 dB, peaks kept under -1 dBFS.
+constexpr float agcTargetDb = -18.f;
+constexpr int fecLossPercent = 5; // Opus's in-band FEC, for this much loss (0: off): at 10% Opus fell back to wideband (8 kHz) at 24 kbit/s, at 5% it keeps the full band for the same bytes (voicemic2; the relay's copies cover the rest)
+constexpr float agcMostBoostDb = 24.f, agcMostCutDb = -12.f;
+constexpr float agcUpDbPerSecond = 6.f, agcDownDbPerSecond = 30.f;
+constexpr float agcPeakCeiling = 0.89f;
+constexpr float agcVoiced = 0.6f;  // RNNoise's voice probability a frame needs to move it (Noise Suppression on) ...
+constexpr float agcGateDb = -50.f; // ... or its RMS (off)
 
 [[nodiscard]] long long wallMs() // epoch milliseconds: compared across processes (za::Clock::now's epoch is unspecified)
 {
@@ -113,6 +124,9 @@ struct Capture
     int outHead = 0, outCount = 0; // (a ring: the oldest at outHead)
     double toneLast = -1.0;
     double tonePhase = 0.0;
+    long long toneSamples = 0; // (vr_voicechat_test_tone -1's multi-tone signal: its sample count)
+    float agcDb = 0.f;     // Automatic Gain's gain (dB, on top of Microphone Gain; kept while the game runs)
+    float gainLast = -1.f; // the last frame's whole gain (linear; -1 none yet): the next one ramps from it
     // counts (vr_voicechat_report)
     long long framesSent = 0, bytesSent = 0, framesDropped = 0, spurts = 0;
     bool firstSaid = false;
@@ -168,6 +182,99 @@ MenuText menuText;
 
 // ---- Receiving -----------------------------------------------------------------------------------------------------
 
+// The play-out's resampler, 48 kHz to the mix's rate (voicemic2): a Kaiser-windowed sinc, sincHalf taps each side,
+// read from a table of sincPhases phases (interpolated between them). Linear interpolation, before it, lost 3 dB at
+// 16 kHz and let each tone's image back in 15-30 dB down (a 16 kHz tone also heard at 12.1 kHz); this one is flat
+// within 0.2 dB to 16 kHz with its images over 70 dB down (vr_voicechat_quality_check).
+constexpr int sincHalf = 24;
+constexpr int sincPhases = 256;
+constexpr int resampledMost = frameSamples * 4 + 8; // a frame's samples at the mix's rate at most (192 kHz)
+constexpr double sincBeta = 8.0;     // Kaiser's beta (about 80 dB down)
+constexpr double sincCutoff = 0.92;  // the passband's middle, of the lower rate's half (20.3 kHz at a 44.1 kHz mix)
+
+struct SincTable
+{
+    float h[sincPhases + 1][2 * sincHalf]{};
+    int forRate = 0; // (the mix's rate it was made for)
+};
+// seat-shared: the mixer's (one rate)
+SincTable sinc;
+
+[[nodiscard]] double besselI0(double x)
+{
+    double sum = 1.0, term = 1.0;
+    for(int k = 1; k < 32; k++)
+    {
+        term *= (x / (2.0 * k)) * (x / (2.0 * k));
+        sum += term;
+    }
+    return sum;
+}
+
+// The table for 48 kHz to `outRate` (a cutoff under the lower rate's half), each phase's taps summing to 1.
+void makeSinc(int outRate)
+{
+    const double fc = sincCutoff * za::min(1.0, static_cast<double>(outRate) / sampleRate);
+    const double i0Beta = besselI0(sincBeta);
+    for(int p = 0; p <= sincPhases; p++)
+    {
+        double sum = 0.0;
+        for(int j = 0; j < 2 * sincHalf; j++)
+        {
+            const double u = static_cast<double>(j - sincHalf + 1) - static_cast<double>(p) / sincPhases;
+            const double x = M_PI * fc * u;
+            const double s = fabs(x) < 1e-9 ? 1.0 : sin(x) / x;
+            const double r = u / sincHalf;
+            const double w = fabs(r) >= 1.0 ? 0.0 : besselI0(sincBeta * sqrt(1.0 - r * r)) / i0Beta;
+            sinc.h[p][j] = static_cast<float>(fc * s * w);
+            sum += sinc.h[p][j];
+        }
+        for(int j = 0; j < 2 * sincHalf; j++)
+        {
+            sinc.h[p][j] = static_cast<float>(sinc.h[p][j] / sum);
+        }
+    }
+    sinc.forRate = outRate;
+}
+
+// 20 ms of 48 kHz samples (`pcm`, null: silence) resampled to `outRate` into `out` (its count returned: about
+// frameSamples * outRate / sampleRate). `phase` and `tail` carry over from frame to frame (sincHalf samples late).
+int resampleFrame(const float* pcm, int outRate, double& phase, float* tail, float* out, int outMost)
+{
+    if(sinc.forRate != outRate)
+    {
+        makeSinc(outRate);
+    }
+    float ext[2 * sincHalf + frameSamples];
+    ZA_MEMCPY(ext, tail, sizeof(float) * 2 * sincHalf);
+    for(int i = 0; i < frameSamples; i++)
+    {
+        ext[2 * sincHalf + i] = pcm ? pcm[i] : 0.f;
+    }
+    const double step = static_cast<double>(sampleRate) / outRate;
+    int n = 0;
+    for(; phase < frameSamples && n < outMost; phase += step)
+    {
+        const double c = phase + sincHalf;
+        const int i = static_cast<int>(c);
+        const double fp = (c - i) * sincPhases;
+        const int p = za::min(static_cast<int>(fp), sincPhases - 1);
+        const float t = static_cast<float>(fp - p);
+        const float* x = ext + i - sincHalf + 1;
+        const float* h0 = sinc.h[p];
+        const float* h1 = sinc.h[p + 1];
+        float y = 0.f;
+        for(int j = 0; j < 2 * sincHalf; j++)
+        {
+            y += x[j] * (h0[j] + (h1[j] - h0[j]) * t);
+        }
+        out[n++] = y;
+    }
+    phase -= frameSamples;
+    ZA_MEMCPY(tail, ext + frameSamples, sizeof(float) * 2 * sincHalf);
+    return n;
+}
+
 struct JitterSlot
 {
     bool has{false};
@@ -201,7 +308,7 @@ struct Speaker
     double written = 0.0;  // W: output samples written (unwrapped)
     long long cleared = 0; // the ring zeroed up to here (unwrapped): what the mix has read (pump)
     double resamplePhase = 0.0;
-    float lastSample = 0.f;
+    float tail[2 * sincHalf]{}; // the last frame's last samples (the resampler's taps reach back into it)
     double idleSince = -1.0;
     bool active = false;   // a channel or the clock running
     double lastHeard = -1.0;
@@ -227,6 +334,7 @@ Speaker speakers[MAX_SCOREBOARD];
 constexpr int loopSlot = MAX_SCOREBOARD; // the playback's speaker "slot": played at the listener (cl.viewentity)
 constexpr int loopQueue = 4;             // captured frames waiting to be played back at most (80 ms) ...
 constexpr int loopKeep = 2;              // ... cut to this many before a play-out (the delay kept low)
+constexpr float loopVolume = 2.f;        // its sound's volume (VR_SndBus halves every sound: unity out)
 constexpr float meterFloorDb = -60.f;    // the meter's empty end (dBFS); full is 0 dBFS
 constexpr float meterRise = 0.6f, meterFall = 0.15f; // the meter's RMS smoothing a 20 ms frame, up and down
 constexpr float peakFall = 0.9f;         // the peak's fall a frame (x)
@@ -291,6 +399,7 @@ struct Scratch
     float denoised[blockSamples]{};
     za::I16 capture[4096]{};
     unsigned char packet[maxFrameBytes]{};
+    float resampled[resampledMost]{}; // (a frame at the mix's rate)
 };
 // seat-shared: scratch
 Scratch scratch;
@@ -311,7 +420,24 @@ SelftestScratch selftestScratch;
 
 [[nodiscard]] bool testTone()
 {
-    return vr_voicechat_test_tone.value > 0.f;
+    return vr_voicechat_test_tone.value != 0.f;
+}
+
+// vr_voicechat_test_tone -1's test signal (voicemic2): these tones at once, each at 1/12 of vr_voicechat_test_level (the
+// measurements' frequency response: Misc/quakevr/voicemic2_measure.sh, vr_voicechat_quality_check).
+constexpr double multiTones[] = {100.0, 200.0, 400.0, 800.0, 1600.0, 3150.0, 5000.0, 6300.0, 8000.0, 10000.0, 12500.0, 16000.0};
+constexpr int multiToneCount = static_cast<int>(sizeof(multiTones) / sizeof(multiTones[0]));
+
+// Sample `n` (at sampleRate) of the multi-tone signal, -1..1 times `level`.
+[[nodiscard]] float multiToneAt(long long n, float level)
+{
+    double sum = 0.0;
+    for(int k = 0; k < multiToneCount; k++)
+    {
+        const double cycles = fmod(static_cast<double>(n) * multiTones[k] / sampleRate, 1.0);
+        sum += sin(2.0 * M_PI * cycles + 0.7 * k);
+    }
+    return static_cast<float>(sum / multiToneCount) * level;
 }
 
 // ---- The microphone ------------------------------------------------------------------------------------------------
@@ -473,32 +599,81 @@ void queueFrame(const unsigned char* data, int len, za::U8 flags)
 }
 
 // A talk spurt starts: the encoder fresh, at the bitrate asked for.
+void configureEncoder(OpusEncoder* enc, int bitrate, int lossPercent)
+{
+    opus_encoder_ctl(enc, OPUS_RESET_STATE);
+    opus_encoder_ctl(enc, OPUS_SET_BITRATE(bitrate));
+    opus_encoder_ctl(enc, OPUS_SET_SIGNAL(OPUS_SIGNAL_VOICE));
+    opus_encoder_ctl(enc, OPUS_SET_COMPLEXITY(5));
+    opus_encoder_ctl(enc, OPUS_SET_INBAND_FEC(lossPercent > 0 ? 1 : 0));
+    opus_encoder_ctl(enc, OPUS_SET_PACKET_LOSS_PERC(lossPercent));
+}
+
 void startSpurt()
 {
-    opus_encoder_ctl(cap.enc, OPUS_RESET_STATE);
-    opus_encoder_ctl(cap.enc, OPUS_SET_BITRATE(za::clamp(static_cast<int>(vr_voicechat_bitrate.value), 8000, 64000)));
-    opus_encoder_ctl(cap.enc, OPUS_SET_SIGNAL(OPUS_SIGNAL_VOICE));
-    opus_encoder_ctl(cap.enc, OPUS_SET_COMPLEXITY(5));
-    opus_encoder_ctl(cap.enc, OPUS_SET_INBAND_FEC(1));
-    opus_encoder_ctl(cap.enc, OPUS_SET_PACKET_LOSS_PERC(10));
+    configureEncoder(cap.enc, za::clamp(static_cast<int>(vr_voicechat_bitrate.value), 8000, 64000), fecLossPercent);
     cap.spurts++;
 }
 
 // Microphone Gain, from the capture's S16 scale to the codec's -1..1.
-[[nodiscard]] float sentGain()
+[[nodiscard]] float manualGain()
 {
     return za::clamp(vr_voicechat_mic_gain.value, 0.f, 4.f) / 32768.f;
 }
 
-void encodeFrame(const float* pcm, za::U8 flags)
+// Automatic Gain (vr_voicechat_agc, voicemic2): the gain (dB, on top of Microphone Gain) moved toward the one that
+// brings a voiced frame's RMS (`rmsDb`, after Microphone Gain) to agcTargetDb, slowly up and faster down, held while
+// nobody talks (a pause, a room's noise, never pumped up); then cut at once as far as the frame's `peak` needs to stay
+// under agcPeakCeiling. Returns the frame's linear gain (with Microphone Gain's).
+[[nodiscard]] float agcStep(float& agcDb, float rmsDb, float peak, bool voiced)
 {
-    float* in = scratch.pcm;
-    const float gain = sentGain();
+    if(voiced)
+    {
+        const float want = za::clamp(agcTargetDb - rmsDb, agcMostCutDb, agcMostBoostDb);
+        const float most = static_cast<float>(frameSeconds) * (want > agcDb ? agcUpDbPerSecond : agcDownDbPerSecond);
+        agcDb += za::clamp(want - agcDb, -most, most);
+    }
+    float g = za::pow(10.f, agcDb / 20.f);
+    if(peak * g > agcPeakCeiling)
+    {
+        g = agcPeakCeiling / peak;
+        agcDb = za::min(agcDb, 20.f * za::log10(g));
+    }
+    return g;
+}
+
+// The frame (S16 scale) to the codec's -1..1 in place: Microphone Gain, then Automatic Gain when on (not on the test
+// tone: its level is the tests'), ramped from the last frame's gain across the frame (no step heard).
+void gainFrame(float* pcm)
+{
+    const float manual = manualGain();
+    float g = manual;
+    if(vr_voicechat_agc.value != 0.f && !testTone())
+    {
+        double sum = 0.0;
+        float peak = 0.f;
+        for(int i = 0; i < frameSamples; i++)
+        {
+            sum += static_cast<double>(pcm[i]) * pcm[i];
+            peak = za::max(peak, fabsf(pcm[i]));
+        }
+        const float rms = static_cast<float>(sqrt(sum / frameSamples)) * manual;
+        const float rmsDb = 20.f * za::log10(za::max(rms, 1e-6f));
+        const bool voiced = vr_voicechat_denoise.value != 0.f ? cap.frameVad >= agcVoiced : rmsDb > agcGateDb;
+        g = manual * agcStep(cap.agcDb, rmsDb, peak * manual, voiced);
+    }
+    const float from = cap.gainLast < 0.f ? g : cap.gainLast;
     for(int i = 0; i < frameSamples; i++)
     {
-        in[i] = za::clamp(pcm[i] * gain, -1.f, 1.f);
+        const float gi = from + (g - from) * static_cast<float>(i + 1) / frameSamples;
+        pcm[i] = za::clamp(pcm[i] * gi, -1.f, 1.f);
     }
-    const int len = opus_encode_float(cap.enc, in, frameSamples, scratch.packet, maxFrameBytes);
+    cap.gainLast = g;
+}
+
+void encodeFrame(const float* pcm, za::U8 flags)
+{
+    const int len = opus_encode_float(cap.enc, pcm, frameSamples, scratch.packet, maxFrameBytes);
     if(len > 0)
     {
         queueFrame(scratch.packet, len, flags);
@@ -510,7 +685,7 @@ void encodeFrame(const float* pcm, za::U8 flags)
     }
 }
 
-// Test Microphone: a captured frame as it would be sent (gained), into the playback's queue and the meter.
+// Test Microphone: a captured frame as it would be sent (gained: gainFrame), into the playback's queue and the meter.
 void loopFrame(const float* pcm)
 {
     if(micTest.count == loopQueue)
@@ -519,12 +694,11 @@ void loopFrame(const float* pcm)
         micTest.count--;
     }
     float* out = micTest.queue[(micTest.head + micTest.count) % loopQueue];
-    const float gain = sentGain();
     double sum = 0.0;
     float peak = 0.f;
     for(int i = 0; i < frameSamples; i++)
     {
-        out[i] = za::clamp(pcm[i] * gain, -1.f, 1.f);
+        out[i] = pcm[i];
         sum += static_cast<double>(out[i]) * out[i];
         peak = za::max(peak, fabsf(out[i]));
     }
@@ -536,9 +710,10 @@ void loopFrame(const float* pcm)
     micTest.peak = za::max(peak, micTest.peak * peakFall);
 }
 
-// A whole 20 ms frame captured (denoised): sent or not (only in a multiplayer game), and Test Microphone's.
+// A whole 20 ms frame captured (denoised): gained, sent or not (only in a multiplayer game), and Test Microphone's.
 void frameDone()
 {
+    gainFrame(cap.frame);
     if(micTest.on)
     {
         loopFrame(cap.frame);
@@ -671,6 +846,11 @@ void captureFrame()
         const float amp = za::clamp(vr_voicechat_test_level.value, 0.f, 1.f) * 32767.f;
         for(int i = 0; i < n; i++)
         {
+            if(vr_voicechat_test_tone.value < 0.f)
+            {
+                cap.pending.emplaceBack(32767.f * multiToneAt(cap.toneSamples++, za::clamp(vr_voicechat_test_level.value, 0.f, 1.f)));
+                continue;
+            }
             cap.pending.emplaceBack(amp * static_cast<float>(sin(cap.tonePhase)));
             cap.tonePhase = fmod(cap.tonePhase + step, 2.0 * M_PI);
         }
@@ -794,6 +974,7 @@ void startOutput(Speaker& sp, int slot)
     sp.written = 0.0;
     sp.cleared = 0;
     sp.resamplePhase = 0.0;
+    ZA_MEMSET(sp.tail, 0, sizeof(sp.tail));
     sp.t0 = realtime;
     sp.channel = -1;
     sp.active = true;
@@ -814,7 +995,9 @@ void startOutput(Speaker& sp, int slot)
     vec3_t org;
     const glm::vec3 head = slot == loopSlot ? listenerAt() : headOf(ent);
     VectorSet(org, head.x, head.y, head.z);
-    S_StartSound(ent, voiceEntChannel, sp.sfx, org, 1.f, slot == loopSlot ? 0.f : attenuation());
+    // (Test Microphone's playback at twice a sound's volume: the 6 dB Quake's mix takes off every sound for headroom
+    // given back, so a full-scale microphone plays at full scale, times the game's Volume; voicemic2)
+    S_StartSound(ent, voiceEntChannel, sp.sfx, org, slot == loopSlot ? loopVolume : 1.f, slot == loopSlot ? 0.f : attenuation());
     for(int c = 0; c < MAX_DYNAMIC_CHANNELS; c++)
     {
         if(snd_channels[c].sfx == sp.sfx && snd_channels[c].entnum == ent && snd_channels[c].entchannel == voiceEntChannel)
@@ -874,25 +1057,18 @@ void emit(Speaker& sp, const float* pcm, bool silent)
         sp.historyCount += frameSamples;
     }
     sfxcache_t* sc = ringOf(sp);
-    const double step = static_cast<double>(sampleRate) / outRate();
-    const float gain = 32767.f * za::clamp(vr_voicechat_volume.value * sp.volume, 0.f, 4.f);
-    // (linear interpolation between the frame's samples, the last one's carried over)
-    while(sp.resamplePhase < frameSamples)
+    // (Test Microphone's playback at unity: you as you are sent, not at the others' Volume; voicemic2)
+    const float gain = 32767.f * (&sp == &micTest.loop ? 1.f : za::clamp(vr_voicechat_volume.value * sp.volume, 0.f, 4.f));
+    const int n = resampleFrame(silent ? nullptr : pcm, outRate(), sp.resamplePhase, sp.tail, scratch.resampled, resampledMost);
+    for(int i = 0; i < n; i++)
     {
-        const int i = static_cast<int>(sp.resamplePhase);
-        const float f = static_cast<float>(sp.resamplePhase - i);
-        const float a = silent ? 0.f : (i == 0 ? sp.lastSample : pcm[i - 1]);
-        const float b = silent ? 0.f : pcm[i];
         if(sc)
         {
             const long long w = static_cast<long long>(sp.written) % sc->length;
-            reinterpret_cast<short*>(sc->data)[w] = static_cast<short>(za::clamp((a + (b - a) * f) * gain, -32767.f, 32767.f));
+            reinterpret_cast<short*>(sc->data)[w] = static_cast<short>(za::clamp(scratch.resampled[i] * gain, -32767.f, 32767.f));
         }
         sp.written += 1.0;
-        sp.resamplePhase += step;
     }
-    sp.resamplePhase -= frameSamples;
-    sp.lastSample = silent ? 0.f : pcm[frameSamples - 1];
 }
 
 // The next frame of a playing spurt: decoded, recovered by FEC from the next one, concealed, or the spurt's end.
@@ -1145,7 +1321,7 @@ void pumpLoop()
         const glm::vec3 at = listenerAt();
         VectorSet(ch->origin, at.x, at.y, at.z);
         ch->dist_mult = 0.f;
-        ch->master_vol = 255;
+        ch->master_vol = static_cast<int>(loopVolume * 255.f); // (unity out: startOutput's)
     }
 }
 
@@ -1665,6 +1841,233 @@ void alignedSnr(const za::Vector<float>& ref, const za::Vector<float>& out, int 
         err += d * d;
     }
     snr = 10.0 * log10(sig / za::max(err, 1e-12));
+}
+
+// ---- vr_voicechat_quality_check (voicemic2) -------------------------------------------------------------------------
+
+constexpr const char* qualityName = "vr_voicechat_quality_check";
+
+// A tone's amplitude in `x` (`n` samples at `rate`, a whole number of its cycles: Goertzel, no window needed).
+[[nodiscard]] double toneAmp(const float* x, int n, double hz, double rate)
+{
+    const double w = 2.0 * M_PI * hz / rate, c = 2.0 * cos(w);
+    double s1 = 0.0, s2 = 0.0;
+    for(int i = 0; i < n; i++)
+    {
+        const double s0 = x[i] + c * s1 - s2;
+        s2 = s1;
+        s1 = s0;
+    }
+    const double re = s1 - s2 * cos(w), im = s2 * sin(w);
+    return 2.0 * sqrt(re * re + im * im) / n;
+}
+
+[[nodiscard]] double dbOf(double x)
+{
+    return 20.0 * log10(za::max(x, 1e-12));
+}
+
+// The play-out before voicemic2 (linear interpolation, the last sample carried over), for the check's comparison.
+int linearFrame(const float* pcm, int outRate, double& phase, float& last, float* out)
+{
+    const double step = static_cast<double>(sampleRate) / outRate;
+    int n = 0;
+    for(; phase < frameSamples; phase += step)
+    {
+        const int i = static_cast<int>(phase);
+        const float f = static_cast<float>(phase - i);
+        const float a = i == 0 ? last : pcm[i - 1];
+        out[n++] = a + (pcm[i] - a) * f;
+    }
+    phase -= frameSamples;
+    last = pcm[frameSamples - 1];
+    return n;
+}
+
+// The multi-tone signal (level 0.5) through the play-out's resampler to 44.1 kHz (`linear`: the old one): each tone's
+// gain (dB) into `gain`, the worst image (dB against the tones: each high tone also heard at f - 3.9 kHz) returned.
+double resamplerResponse(bool linear, double* gain)
+{
+    constexpr int outRate = 44100, frames = 25, window = 4410;
+    za::Vector<float>& out = selftestScratch.out;
+    out.clear();
+    float frame[frameSamples];
+    double phase = 0.0;
+    float tail[2 * sincHalf]{};
+    float last = 0.f;
+    for(int f = 0; f < frames; f++)
+    {
+        for(int i = 0; i < frameSamples; i++)
+        {
+            frame[i] = multiToneAt(static_cast<long long>(f) * frameSamples + i, 0.5f);
+        }
+        const int n = linear ? linearFrame(frame, outRate, phase, last, scratch.resampled)
+                             : resampleFrame(frame, outRate, phase, tail, scratch.resampled, resampledMost);
+        for(int i = 0; i < n; i++)
+        {
+            out.emplaceBack(scratch.resampled[i]);
+        }
+    }
+    const double each = 0.5 / multiToneCount;
+    const float* x = out.data() + window; // (the start left out)
+    for(int k = 0; k < multiToneCount; k++)
+    {
+        gain[k] = dbOf(toneAmp(x, window, multiTones[k], outRate) / each);
+    }
+    double worst = -200.0;
+    for(int k = 0; k < multiToneCount; k++)
+    {
+        if(multiTones[k] >= 5000.0)
+        {
+            worst = za::max(worst, dbOf(toneAmp(x, window, multiTones[k] - 3900.0, outRate) / each));
+        }
+    }
+    return worst;
+}
+
+// The multi-tone signal (level 0.5) through Opus as voice chat sends it at `bitrate`: each tone's gain (dB) into `gain`;
+// the bandwidth Opus chose and the frames' average bytes out.
+void codecResponse(int bitrate, int lossPercent, double* gain, int& bandwidth, double& bytes)
+{
+    constexpr int frames = 50, window = 4800;
+    int err = 0;
+    OpusEncoder* enc = opus_encoder_create(sampleRate, 1, OPUS_APPLICATION_VOIP, &err);
+    OpusDecoder* dec = opus_decoder_create(sampleRate, 1, &err);
+    bandwidth = 0;
+    bytes = 0.0;
+    if(!enc || !dec)
+    {
+        opus_encoder_destroy(enc);
+        opus_decoder_destroy(dec);
+        return;
+    }
+    configureEncoder(enc, bitrate, lossPercent);
+    za::Vector<float>& out = selftestScratch.out;
+    out.clear();
+    float frame[frameSamples];
+    long long total = 0;
+    for(int f = 0; f < frames; f++)
+    {
+        for(int i = 0; i < frameSamples; i++)
+        {
+            frame[i] = multiToneAt(static_cast<long long>(f) * frameSamples + i, 0.5f);
+        }
+        const int len = opus_encode_float(enc, frame, frameSamples, scratch.packet, maxFrameBytes);
+        total += za::max(len, 0);
+        const int n = opus_decode_float(dec, scratch.packet, za::max(len, 0), scratch.pcm, frameSamples, 0);
+        for(int i = 0; i < n; i++)
+        {
+            out.emplaceBack(scratch.pcm[i]);
+        }
+    }
+    opus_encoder_ctl(enc, OPUS_GET_BANDWIDTH(&bandwidth));
+    bytes = static_cast<double>(total) / frames;
+    const double each = 0.5 / multiToneCount;
+    const float* x = out.data() + out.size() - window;
+    for(int k = 0; k < multiToneCount; k++)
+    {
+        gain[k] = dbOf(toneAmp(x, window, multiTones[k], sampleRate) / each);
+    }
+    opus_encoder_destroy(enc);
+    opus_decoder_destroy(dec);
+}
+
+[[nodiscard]] const char* bandwidthName(int bw)
+{
+    switch(bw)
+    {
+    case OPUS_BANDWIDTH_NARROWBAND: return "narrowband (4 kHz)";
+    case OPUS_BANDWIDTH_MEDIUMBAND: return "mediumband (6 kHz)";
+    case OPUS_BANDWIDTH_WIDEBAND: return "wideband (8 kHz)";
+    case OPUS_BANDWIDTH_SUPERWIDEBAND: return "super-wideband (12 kHz)";
+    case OPUS_BANDWIDTH_FULLBAND: return "fullband (20 kHz)";
+    default: return "?";
+    }
+}
+
+// Automatic Gain fed `seconds` of frames at `rmsDb` (peaks 3 dB over), voiced or not, from `agcDb`: the output's RMS.
+[[nodiscard]] float agcRun(float& agcDb, float rmsDb, bool voiced, double seconds)
+{
+    float g = 1.f;
+    for(int f = 0; f < static_cast<int>(seconds / frameSeconds); f++)
+    {
+        g = agcStep(agcDb, rmsDb, za::pow(10.f, (rmsDb + 3.f) / 20.f), voiced);
+    }
+    return rmsDb + 20.f * za::log10(g);
+}
+
+// vr_voicechat_quality_check: Test Microphone's and voice chat's sound path measured offline (his item 15, "a bit too
+// low volume and low quality"): the play-out's resampler's response and images (and the old one's), Opus's bandwidth and
+// response at vr_voicechat_bitrate (and at the old 24000), Automatic Gain's levels, voice chat's channels kept out of
+// Quake's 11 kHz lowpass. The end-to-end level and band: Misc/quakevr/voicemic2_measure.sh.
+void qualityCheck_f()
+{
+    testkit::Tally t;
+    double gain[multiToneCount], old[multiToneCount];
+    const double image = resamplerResponse(false, gain);
+    const double oldImage = resamplerResponse(true, old);
+    double worst = 0.0;
+    for(int k = 0; k < multiToneCount; k++)
+    {
+        Con_Printf("%s: resampler %5.0f Hz: %+.2f dB (linear before: %+.2f dB)\n", qualityName, multiTones[k], gain[k], old[k]);
+        worst = za::max(worst, fabs(gain[k]));
+    }
+    Con_Printf("%s: resampler images %.1f dB (linear before: %.1f dB)\n", qualityName, image, oldImage);
+    t.check(worst < 0.3, qualityName, "the resampler flat within 0.3 dB, 100 Hz-16 kHz");
+    t.check(image < -70.0, qualityName, "its images over 70 dB down");
+
+    const int bitrate = za::clamp(static_cast<int>(vr_voicechat_bitrate.value), 8000, 64000);
+    int bw = 0, oldBw = 0;
+    double bytes = 0.0, oldBytes = 0.0;
+    codecResponse(24000, 10, old, oldBw, oldBytes); // (before voicemic2)
+    codecResponse(bitrate, fecLossPercent, gain, bw, bytes);
+    // (the other choices, for comparison: the bandwidth Opus keeps against the bytes a frame)
+    for(const int rate : {16000, 20000, 24000, 28000, 32000})
+    {
+        for(const int loss : {10, 5, 0})
+        {
+            int vbw = 0;
+            double vbytes = 0.0;
+            double vgain[multiToneCount];
+            codecResponse(rate, loss, vgain, vbw, vbytes);
+            Con_Printf("%s: opus %d bit/s, FEC for %d%% loss: %s, %.0f bytes a frame, 10 kHz %+.1f dB\n", qualityName, rate, loss,
+                bandwidthName(vbw), vbytes, vgain[9]);
+        }
+    }
+    for(int k = 0; k < multiToneCount; k++)
+    {
+        Con_Printf("%s: opus %5.0f Hz: %+.1f dB at %d bit/s (%+.1f dB before: FEC for 10%% loss)\n", qualityName, multiTones[k], gain[k], bitrate, old[k]);
+    }
+    Con_Printf("%s: opus %d bit/s: %s, %.0f bytes a frame; 24000: %s, %.0f bytes\n", qualityName, bitrate, bandwidthName(bw), bytes,
+        bandwidthName(oldBw), oldBytes);
+    t.check(bw == OPUS_BANDWIDTH_FULLBAND, qualityName, "Opus at vr_voicechat_bitrate keeps the full band");
+    t.check(bytes > 0.0 && bytes <= 80.0, qualityName, "its frames no bigger than before (80 bytes: the relay's 8000 B/s budget holds two talking)");
+    t.check(gain[9] > -6.0, qualityName, "10 kHz through Opus (within 6 dB: FEC for 10% loss lost it, -78 dB)");
+
+    float db = 0.f;
+    const float quiet = agcRun(db, -40.f, true, 5.0);
+    Con_Printf("%s: agc: a -40 dBFS voice after 5 s: %.1f dBFS (gain %+.1f dB)\n", qualityName, quiet, db);
+    t.check(fabsf(quiet - agcTargetDb) < 1.5f, qualityName, "Automatic Gain: a quiet voice (-40 dBFS) brought to about -18 dBFS");
+    const float held = db;
+    const float silent = agcRun(db, -70.f, false, 5.0);
+    Con_Printf("%s: agc: 5 s of silence: gain %+.1f dB (%.1f dBFS out)\n", qualityName, db, silent);
+    t.check(db == held, qualityName, "Automatic Gain held through silence (the room's noise not pumped up)");
+    const float loud = agcRun(db, -6.f, true, 1.0);
+    Con_Printf("%s: agc: a -6 dBFS voice after 1 s: %.1f dBFS (gain %+.1f dB)\n", qualityName, loud, db);
+    t.check(fabsf(loud - agcTargetDb) < 1.5f, qualityName, "Automatic Gain: a loud voice (-6 dBFS) brought down to about -18 dBFS");
+    db = agcMostBoostDb;
+    const float g = agcStep(db, -20.f, 0.5f, true);
+    t.check(0.5f * g <= agcPeakCeiling + 1e-4f, qualityName, "Automatic Gain: a sudden peak kept under -1 dBFS (no clipping)");
+
+    sfx_t voice{}, other{};
+    q_strlcpy(voice.name, "qvr_voicechat/3", sizeof(voice.name));
+    q_strlcpy(other.name, "weapons/guncock.wav", sizeof(other.name));
+    channel_t ch{};
+    ch.sfx = &voice;
+    const bool isVoice = VR_VoicechatChannel(&ch) != 0;
+    ch.sfx = &other;
+    t.check(isVoice && VR_VoicechatChannel(&ch) == 0, qualityName, "voice chat's channels told apart (kept out of the 11 kHz lowpass)");
+    t.verdict(qualityName);
 }
 
 void selftest_f()
@@ -2263,6 +2666,7 @@ void init()
     Cmd_AddCommand("vr_voicechat_reset", resetCounts_f);
     Cmd_AddCommand("vr_voicechat_selftest", selftest_f);
     Cmd_AddCommand("vr_voicechat_mic_check", micCheck_f);
+    Cmd_AddCommand("vr_voicechat_quality_check", qualityCheck_f);
     serverInit();
 }
 
@@ -2484,6 +2888,11 @@ extern "C" unsigned char* VR_VoicechatSound(const char* name, int* size)
     u32(40, static_cast<unsigned>(data));
     *size = total;
     return w;
+}
+
+extern "C" int VR_VoicechatChannel(const channel_t* ch)
+{
+    return ch->sfx && ZA_STRNCMP(ch->sfx->name, "qvr_voicechat/", 14) == 0 ? 1 : 0;
 }
 
 extern "C" void VR_WriteVoice(sizebuf_t* buf)

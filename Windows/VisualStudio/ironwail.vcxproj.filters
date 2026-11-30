@@ -1236,7 +1236,16 @@
     <ClCompile Include="..\..\Quake\game\frikbot\bot_way.cpp">
       <Filter>Game</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\Quake\game\game_defs.cpp">
+      <Filter>Game</Filter>
+    </ClCompile>
     <ClInclude Include="..\..\Quake\game\game_fields.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClCompile Include="..\..\Quake\game\game_frames.cpp">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClInclude Include="..\..\Quake\game\game_frames.h">
       <Filter>Game</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Quake\game\game_funcs.h">
@@ -1245,9 +1254,6 @@
     <ClInclude Include="..\..\Quake\game\game_globals.h">
       <Filter>Game</Filter>
     </ClInclude>
-    <ClCompile Include="..\..\Quake\game\game_image.cpp">
-      <Filter>Game</Filter>
-    </ClCompile>
     <ClInclude Include="..\..\Quake\game\game_rt.h">
       <Filter>Game</Filter>
     </ClInclude>

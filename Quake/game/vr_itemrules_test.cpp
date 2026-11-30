@@ -481,7 +481,7 @@ void VR_AmmoRollTest_Run ()
 	constexpr int l_e2 = 77517;
 	// VR_Test_BeginFlags("ammoroll", VR_TEST_LOUD);
 	QCPP_COUNT(3, 335796);
-	F(g::parm0) = 3.90232195e-40f;
+	I(g::parm0) = PR_SetEngineString ("ammoroll");
 	I(g::parm1) = I(g::VR_TEST_LOUD_);
 	QCPP_CALL(335798, 2, qct::VR_Test_BeginFlags);
 	// entity p = self;
@@ -536,7 +536,7 @@ void VR_AmmoRollTest_Run ()
 			I(l_locked_8294) = I(g::return_);
 			QCPP_CALL(335828, 1, qct::IsAmmoBox);
 			QCPP_COUNT(4, 335829);
-			F(g::parm0) = 3.90244807e-40f;
+			I(g::parm0) = PR_SetEngineString ("ammoroll: IsAmmoBox(%s) is %g\n");
 			I(g::parm1) = I(l_locked_8294);
 			I(g::parm2) = I(l_return);
 			QCPP_BUILTIN(335832, 3, 65); // sprintf
@@ -555,18 +555,18 @@ void VR_AmmoRollTest_Run ()
 	// VR_Test_Check(ok, "the seven ammo boxes (Rogue's lava nails, multi-rockets and plasma too) are ammo boxes, health isn't");
 	QCPP_COUNT(3, 335839);
 	I(g::parm0) = I(l_ok);
-	F(g::parm1) = 3.90288247e-40f;
+	I(g::parm1) = PR_SetEngineString ("the seven ammo boxes (Rogue's lava nails, multi-rockets and plasma too) are ammo boxes, health isn't");
 	QCPP_CALL(335841, 2, qct::VR_Test_Check);
 	// VR_Test_Check(vr_ammobox_rolled_map, "the map's roll ran (the first PutClientInServer)");
 	QCPP_COUNT(3, 335842);
 	I(g::parm0) = I(g::vr_ammobox_rolled_map);
-	F(g::parm1) = 3.90429778e-40f;
+	I(g::parm1) = PR_SetEngineString ("the map's roll ran (the first PutClientInServer)");
 	QCPP_CALL(335844, 2, qct::VR_Test_Check);
 	// VR_Test_Check(vr_ammobox_roller == p, sprintf("the last roll was against the player (%s)", vr_ammobox_roller.classname));
 	QCPP_COUNT(4, 335845);
 	F(l_locked_8294) = I(g::vr_ammobox_roller) == I(l_p);
 	I(g::parm1) = QCPP_LOAD(I(g::vr_ammobox_roller), fld::classname);
-	F(g::parm0) = 3.90498442e-40f;
+	I(g::parm0) = PR_SetEngineString ("the last roll was against the player (%s)");
 	QCPP_BUILTIN(335848, 2, 65); // sprintf
 	QCPP_COUNT(3, 335849);
 	I(g::parm0) = I(l_locked_8294);
@@ -611,7 +611,7 @@ void VR_AmmoRollTest_Run ()
 				I(g::parm1) = QCPP_LOAD(I(l_e), fld::classname);
 				QCPP_LOADV(g::parm2, I(l_e), fld::origin);
 				I(g::parm3) = QCPP_LOAD(I(l_e), fld::vr_ammobox_rolls);
-				F(g::parm0) = 3.90557296e-40f;
+				I(g::parm0) = PR_SetEngineString ("ammoroll: %s at %v rolled %g times\n");
 				QCPP_BUILTIN(335872, 4, 65); // sprintf
 				QCPP_COUNT(2, 335873);
 				I(g::parm0) = I(l_return);
@@ -630,7 +630,7 @@ void VR_AmmoRollTest_Run ()
 	F(l_locked_8294) = F(l_boxes) > 0.0f;
 	F(86159) = F(l_once) == F(l_boxes);
 	F(l_locked_8294) = F(l_locked_8294) && F(86159);
-	F(g::parm0) = 3.90607743e-40f;
+	I(g::parm0) = PR_SetEngineString ("each of the map's %g ammo boxes rolled exactly once (%g)");
 	I(g::parm1) = I(l_boxes);
 	I(g::parm2) = I(l_once);
 	QCPP_BUILTIN(335885, 3, 65); // sprintf
@@ -681,7 +681,7 @@ void VR_AmmoRollTest_Run ()
 	// vr_ammobox_roller.classname));
 	I(g::parm1) = QCPP_LOAD(I(l_box), fld::vr_ammobox_rolls);
 	I(g::parm2) = QCPP_LOAD(I(g::vr_ammobox_roller), fld::classname);
-	F(g::parm0) = 3.90687617e-40f;
+	I(g::parm0) = PR_SetEngineString ("a box placed now rolled once at its placement (%g), against the player (%s)");
 	QCPP_BUILTIN(335915, 3, 65); // sprintf
 	QCPP_COUNT(3, 335916);
 	I(g::parm0) = I(l_locked_8294);
@@ -733,7 +733,7 @@ void VR_AmmoRollTest_Run ()
 	// VR_Test_Check(again == 0, sprintf("the map's roll asked again rolls nothing (%g boxes rolled more than once)", again));
 	QCPP_COUNT(4, 335940);
 	F(l_locked_8294) = F(l_again) == 0.0f;
-	F(g::parm0) = 3.90794116e-40f;
+	I(g::parm0) = PR_SetEngineString ("the map's roll asked again rolls nothing (%g boxes rolled more than once)");
 	I(g::parm1) = I(l_again);
 	QCPP_BUILTIN(335943, 2, 65); // sprintf
 	QCPP_COUNT(3, 335944);

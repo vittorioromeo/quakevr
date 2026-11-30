@@ -394,8 +394,9 @@ QVR_CVAR(vr_voicechat, "1", CVAR_ARCHIVE)         // multiplayer: voice chat (yo
 QVR_CVAR(vr_voicechat_mode, "0", CVAR_ARCHIVE)    // voice chat: 0 push-to-talk (+vr_voicechat, or the off hand's upper button at the mouth with Voice Notes off), 1 voice activation (sent while RNNoise hears a voice, vr_voicechat_vad)
 QVR_CVAR(vr_voicechat_vad, "0.6", CVAR_ARCHIVE)   // voice activation's threshold: RNNoise's voice probability (0..1); noise suppression off: the level, 0 at -50 dBFS .. 1 at -20 dBFS
 QVR_CVAR(vr_voicechat_denoise, "1", CVAR_ARCHIVE) // voice chat: your microphone's noise suppressed (RNNoise) before it is sent
-QVR_CVAR(vr_voicechat_bitrate, "24000", CVAR_ARCHIVE) // voice chat: Opus's bitrate, bit/s (8000-64000)
+QVR_CVAR(vr_voicechat_bitrate, "24000", CVAR_ARCHIVE) // voice chat: Opus's bitrate, bit/s (8000-64000; full band from 20000 up)
 QVR_CVAR(vr_voicechat_mic_gain, "1", CVAR_ARCHIVE) // voice chat: your microphone's gain (0-4)
+QVR_CVAR(vr_voicechat_agc, "1", CVAR_ARCHIVE)     // voice chat: Automatic Gain, your voice brought to about -18 dBFS (a quiet microphone up to 24 dB louder, a loud one up to 12 dB quieter; held while you are silent) after Microphone Gain; 0 off (voicemic2)
 QVR_CVAR(vr_voicechat_volume, "1", CVAR_ARCHIVE)  // voice chat: the others' voices' volume (0-2; each player's own: vr_voicechat_player_volume, vr_voicechat_mute)
 QVR_CVAR(vr_voicechat_attenuation, "0.5", CVAR_ARCHIVE) // voice chat: how fast a voice fades with distance (Quake's attenuation: 1 a gunshot's, silent at 1000 units; 0.5 at 2000)
 QVR_CVAR(vr_voicechat_radio, "0", CVAR_ARCHIVE)   // voice chat: 1 every voice at full volume wherever its player is (a radio); 0 at his head, fading with distance
@@ -403,7 +404,7 @@ QVR_CVAR(vr_voicechat_indicator, "1", CVAR_ARCHIVE) // voice chat: ((o)) over a 
 QVR_CVAR(vr_coop_markers, "1", CVAR_ARCHIVE | QVR_OWN) // the other players' markers (vr_coopmarkers.cpp): in co-op (never in deathmatch) a marker in his colour over each other player in view, his name and distance; an arrow at the view's edge toward one out of view
 QVR_CVAR(vr_coop_flatseat, "0", CVAR_NONE) // Local Co-op: Flat-Screen Player (mixedseats; SPLITSCREEN.md, "Mixed VR + flat seats"): 1 in a headset hosting a local coop or deathmatch game (maxplayers 2 or more): a second player joins on the desktop window, playing flat with the keyboard, the mouse and the controllers, while you play in the headset with its controllers; 0 he leaves. Not saved (opt-in, phase 1)
 QVR_CVAR(vr_coop_markers_hidden, "1", CVAR_ARCHIVE | QVR_OWN) // ... a player in the view's field but behind a wall: 1 his marker dimmed where he is; 0 an arrow at the edge, as one out of view
-QVR_CVAR(vr_voicechat_test_tone, "0", CVAR_NONE)  // test: a tone of this many Hz in place of the microphone (0: the microphone; the multiplayer harness's mp_voice)
+QVR_CVAR(vr_voicechat_test_tone, "0", CVAR_NONE)  // test: a tone of this many Hz in place of the microphone (0: the microphone; the multiplayer harness's mp_voice; -1: twelve tones 100 Hz-16 kHz at once, the frequency response's, voicemic2)
 QVR_CVAR(vr_voicechat_test_level, "0.25", CVAR_NONE) // test: vr_voicechat_test_tone's amplitude (0..1; 0 silence)
 QVR_CVAR(vr_voicechat_mic_test, "0", CVAR_NONE)   // Voice Chat page's Test Microphone (voicemic): 1 the microphone open, its level metered and played back to you; off when that page is not shown, never saved
 QVR_CVAR(vr_menu_mic_device, "0", CVAR_NONE)      // Voice Chat page's Microphone (voicemic): the capture device's index in its list (0 Default (system)); a menu wrapper for vr_note_device, never saved

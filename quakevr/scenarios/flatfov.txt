@@ -1,0 +1,12 @@
+# flatfov: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". Flat-screen (-flatscreenmode): the
+# "Model FOV" slider (Advanced Settings > Graphics, vr_flat_model_fov, saved, 0 off) draws your own hands and weapons at
+# that field of view; the Foveation centre status line is VR-only (ROUND26 "menusmall"). (Added by testfix1: the
+# checklist's {test:flatfov} line had no scenario file, scenario_check's one "missing".)
+title Flat-screen: the Model FOV slider draws your hands and weapons at their own field of view
+map vrtesthall
+god
+notarget
+give "Shotgun" main
+cmd give 7
+cmd give r 30
+hint Play with -flatscreenmode. Open Advanced Settings > Graphics and move Model FOV (0 off): your hands and the gun are drawn at that field of view, the world's unchanged. Switch weapons (the rocket launcher, key 7) to see a long gun at a low and a high value. Options > Display and Graphics has no Foveation centre line in flat play.

@@ -8,12 +8,13 @@
 namespace qvrc
 {
 
-// fgd: TrenchBroom's entity definitions (Misc/trenchbroom/fgdgen.py, still Python: a generator with its own FGD parser
-// and model() expression evaluator) run as a process, so `all` runs it beside the others. Skipped without Python or
-// the script.
-int fgdgen(const Ctx& ctx, const Args& args, Out& out)
+namespace
 {
-    const fs::path script = ctx.tree / "Misc/trenchbroom/fgdgen.py";
+// A Python script of the tree run as a process with these arguments, its output to out; 0 (skipped) without Python or
+// the script.
+int runPython(const Ctx& ctx, const char* rel, const Args& args, Out& out)
+{
+    const fs::path script = ctx.tree / rel;
     std::error_code ec;
     fs::path python = which("python");
     if(python.empty())
@@ -32,6 +33,23 @@ int fgdgen(const Ctx& ctx, const Args& args, Out& out)
     const ProcResult r = runProcess(cmd, ctx.tree, true);
     out.text += withoutCr(r.out);
     return r.started ? r.rc : 1;
+}
+} // namespace
+
+// fgd: TrenchBroom's entity definitions (Misc/trenchbroom/fgdgen.py, still Python: a generator with its own FGD parser
+// and model() expression evaluator) run as a process, so `all` runs it beside the others. Skipped without Python or
+// the script.
+int fgdgen(const Ctx& ctx, const Args& args, Out& out)
+{
+    return runPython(ctx, "Misc/trenchbroom/fgdgen.py", args, out);
+}
+
+// game_frames: Quake/game/game_frames.cpp (the dequant's frame table) is what Misc/quakevr/game_frames.py writes from the
+// game code now (vmimage: a frame function added without rerunning it). Skipped without Python.
+int checkGameFrames(const Ctx& ctx, const Args& args, Out& out)
+{
+    (void)args;
+    return runPython(ctx, "Misc/quakevr/game_frames.py", Args{"--check"}, out);
 }
 
 namespace

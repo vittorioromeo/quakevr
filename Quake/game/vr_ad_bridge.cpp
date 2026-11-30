@@ -1729,7 +1729,7 @@ void AD_WorldWeaponKeysWith (float p0, float p1, float p2)
 		// parm64 = 0;
 		F(g::parm64) = 0.0f;
 		// dprint("VR: AD's no_axestart: the level starts with no weapon\n");
-		F(g::parm0) = 5.75566529e-40f;
+		I(g::parm0) = PR_SetEngineString ("VR: AD's no_axestart: the level starts with no weapon\n");
 		QCPP_BUILTIN(616733, 1, 22); // dprint
 		// return;
 		QCPP_COUNT(1, 616734);
@@ -1793,7 +1793,7 @@ void AD_WorldWeaponKeysWith (float p0, float p1, float p2)
 			I(g::parm0) = I(l_wid);
 			QCPP_CALL(616762, 1, qct::WeaponIdToWeaponName);
 			QCPP_COUNT(3, 616763);
-			F(g::parm0) = 5.756436e-40f;
+			I(g::parm0) = PR_SetEngineString ("VR: AD's take_weapons: the %s taken\n");
 			I(g::parm1) = I(l_return);
 			QCPP_BUILTIN(616765, 2, 65); // sprintf
 			QCPP_COUNT(2, 616766);
@@ -1909,7 +1909,7 @@ void AD_WorldWeaponKeysWith (float p0, float p1, float p2)
 				if (I(86473))
 				{
 					QCPP_COUNT(2, 616822);
-					F(l_ternary) = 5.75743092e-40f;
+					I(l_ternary) = PR_SetEngineString ("put in a free holster or hand");
 				}
 				else
 				{
@@ -1917,7 +1917,7 @@ void AD_WorldWeaponKeysWith (float p0, float p1, float p2)
 					I(l_ternary) = I(70368); // "owned (no holster or hand free)"
 				}
 				QCPP_COUNT(4, 616825);
-				F(g::parm0) = 5.75695448e-40f;
+				I(g::parm0) = PR_SetEngineString ("VR: AD's give_weapons: the %s %s\n");
 				I(g::parm1) = I(86474);
 				I(g::parm2) = I(l_ternary);
 				QCPP_BUILTIN(616828, 3, 65); // sprintf
@@ -3320,7 +3320,7 @@ void AD_UpgradesToWeapons (int p0)
 	I(86550) = QCPP_ADDRESS(I(l_p), fld::ad_moditems, 617941);
 	QCPP_STOREP(I(86550), I(l_locked_8685));
 	// dprint(sprintf("VR: AD's upgrades %g (the player's, an older game's) put on his weapons of their kinds\n", mine));
-	F(g::parm0) = 5.76049977e-40f;
+	I(g::parm0) = PR_SetEngineString ("VR: AD's upgrades %g (the player's, an older game's) put on his weapons of their kinds\n");
 	I(g::parm1) = I(l_mine);
 	QCPP_BUILTIN(617945, 2, 65); // sprintf
 	QCPP_COUNT(2, 617946);

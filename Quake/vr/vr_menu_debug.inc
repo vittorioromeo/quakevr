@@ -1715,6 +1715,10 @@ za::Vector<Item> pageDebugReports()
             .help("vr_keyhook_status: whether this game holds the desktop keyboard hook (only with the window's focus) and "
                   "the longest it went unserviced since the last report: every key press on the desktop waits for it."),
         command("Microphones", "vr_note_devices").help("vr_note_devices: the microphones Voice Notes can record from."),
+        command("Check Voice Sound Quality", "vr_voicechat_quality_check")
+            .help("vr_voicechat_quality_check: voice chat's and Test Microphone's sound path measured on test tones: the "
+                  "play-out's resampler, Opus's bandwidth at your bitrate, Automatic Gain's levels, voices kept out of "
+                  "Quake's 11 kHz lowpass (console: each tone's dB, before and after)."),
         command("Check Microphone Picker and Test", "vr_voicechat_mic_check")
             .help("vr_voicechat_mic_check: Voice Chat's Microphone list (Default first, a pick kept by name, a missing one "
                   "falls back to Default) and Test Microphone on a test tone (the meter moves, played back, nothing sent; off "

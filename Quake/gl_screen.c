@@ -870,7 +870,7 @@ static void SCR_CalcRefdef (void)
 	scale = CLAMP (1.0f, scr_sbarscale.value, (float)rect->width / 320.0f); // QVR: the seat's area (was glwidth)
 	scale *= (float) vid.height / vid.guiheight;
 
-	if (size >= 120 || cl.intermission || scr_sbaralpha.value < 1 || hudstyle != HUD_CLASSIC || cl.qcvm.extfuncs.CSQC_DrawHud //johnfitz -- scr_sbaralpha.value
+	if (size >= 120 || cl.intermission || scr_sbaralpha.value < 1 || hudstyle != HUD_CLASSIC //johnfitz -- scr_sbaralpha.value
 		|| VR_VisorOn ()) // QVR: flatscreen play's visor HUD keeps no status bar's room (vr/vr_visor.cpp)
 		sb_lines = 0;
 	else if (size >= 110)
@@ -1990,8 +1990,19 @@ static void SCR_DrawEdictInfo (void)
 SCR_SetUpToDrawConsole
 ==================
 */
+// QVR: mixedseats phase 3: the seat whose console is shown (beside a desk seat key_dest is each seat's own: the desk
+// player's console is drawn in his view, the headset player's in the headset; kept while it goes up)
+static int scr_conseat; // seat-shared: the one console's
+static int scr_deskconsoledraws; // seat-shared: the console drawn in the desk seat's view (vr_seat_mixed_test)
+
+int SCR_DeskConsoleDraws (void)
+{
+	return scr_deskconsoledraws;
+}
+
 static void SCR_SetUpToDrawConsole (void)
 {
+	int other; // QVR
 	//johnfitz -- let's hack away the problem of slow console when host_timescale is <0
 	extern cvar_t host_timescale;
 	float timescale, conspeed;
@@ -2005,12 +2016,18 @@ static void SCR_SetUpToDrawConsole (void)
 // decide on the height of the console
 	con_forcedup = !cl.worldmodel || cls.signon != SIGNONS;
 
+	other = VR_SeatKeyDestElsewhere (key_console); // QVR: mixedseats phase 3: the desk player's console (or the headset player's)
+	if (con_forcedup || key_dest == key_console || !VR_SeatOwnKeyDest ())
+		scr_conseat = CL_SeatIndex ();
+	else if (other >= 0)
+		scr_conseat = other;
+
 	if (con_forcedup)
 	{
 		scr_conlines = glheight; //full screen //johnfitz -- glheight instead of vid.height
 		scr_con_current = scr_conlines;
 	}
-	else if (key_dest == key_console || M_WantsConsole (NULL))
+	else if (key_dest == key_console || other >= 0 || M_WantsConsole (NULL)) // QVR: (mixedseats: or the other player's)
 		scr_conlines = glheight * Con_HeightFraction (); // QVR (consolemod): con_height (was half the screen)
 	else
 		scr_conlines = 0; //none visible
@@ -2054,7 +2071,7 @@ SCR_DrawConsole
 */
 static void SCR_DrawConsole (void)
 {
-	if (scr_con_current)
+	if (scr_con_current && (!VR_SeatOwnKeyDest () || scr_conseat == CL_SeatIndex ())) // QVR: (mixedseats: its own seat's view)
 	{
 		if (key_dest != key_menu || (!con_forcedup || M_WantsConsole (NULL)))
 			Con_DrawConsole (scr_con_current, true, key_dest == key_console);
@@ -2670,6 +2687,11 @@ static void SCR_DrawSeatPass (int s, int was, const vrect_t *tile_in)
 			VectorCopy (vright, sv->drawnright); // (its sound listener's)
 			GL_Set2D ();
 			SCR_DrawSeatHud (SCR_SeatHud ());
+			if (s == CL_SeatDesk () && VR_SeatOwnKeyDest () && scr_conseat == s && scr_con_current) // (mixedseats phase 3: the desk player's console, in his view)
+			{
+				SCR_DrawConsole ();
+				scr_deskconsoledraws++;
+			}
 			VR_SeatMenuDraw (); // (phase 9, splitopts: the menu in its seat's tile, or the pause's note)
 		}
 		else
