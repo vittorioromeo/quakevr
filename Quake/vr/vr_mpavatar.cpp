@@ -126,7 +126,10 @@ struct AvatarHistory
 {
     Avatar of[avatarHistoryLen];
     int n{0}, head{0};
+
+    AvatarHistory(); // (out of line, not inlined: buildtu)
 };
+[[gnu::noinline]] AvatarHistory::AvatarHistory() = default;
 
 void printCalibrations(); // (vr_mp_avatars: the calibrations, below)
 
@@ -194,7 +197,10 @@ struct Drawn
     glm::vec3 regrabFrom[2]{glm::vec3{0.f}, glm::vec3{0.f}};
     float regrabAlong[2]{1.f, 1.f};
     double pinTime{-1.0};
+
+    Drawn(); // (out of line, not inlined: buildtu, BUILD_SPEED.md)
 };
+[[gnu::noinline]] Drawn::Drawn() = default;
 // By player entity (0 unused), then the doll slots (avatar::otherKeys - avatar::dollSlots on: a dead player's bodies while
 // his own slot is taken, by his living copy or a nearer body of his; mpbugs4, 2026-11-21: once he respawned, his old body
 // was id's ranger again).
@@ -219,7 +225,12 @@ struct Copies
     Calibration lastSent;
     bool sent{false};
     double nextSend{0.0};
+
+    // Out of line, not inlined (buildtu, BUILD_SPEED.md): built inline into seat::part<Copies>, its ~50 Drawn and the
+    // avatars' arrays unrolled took 3.1 s of codegen, the build's second costliest function.
+    Copies();
 };
+[[gnu::noinline]] Copies::Copies() = default;
 [[nodiscard]] Copies& copies()
 {
     return seat::part<Copies>(seat::current(), seat::Part::MpAvatars);

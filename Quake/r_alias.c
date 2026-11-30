@@ -518,6 +518,10 @@ R_FlushAliasInstances
 // attributes at its offsets, as before), and the attributes last set at a pool's start (its buffer, IQM's or the others'
 // format, gl_attribserial after), kept while nothing else sets any. r_perf_off 1048576: every batch by its offsets (A/B).
 static GLint aliasbasevertex; // seat-shared: the batch being drawn
+// QVR (questopt5-13, r_perf_off 4194304: a measure, the pictures wrong): the view (r_framecount) whose first batch bound
+// its textures; the later batches of that view bind none (what the binds cost the batches, the most texture arrays
+// could take off)
+static int aliastexmeasureview = -1; // seat-shared
 static struct
 {
 	GLuint		buffer;
@@ -618,6 +622,7 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 	int			dbglrz, probeafter; // QVR: vr_debug_alias_lrz's bits; the LRZ probe after this batch (questperf2)
 	intptr_t	meshbase;	// QVR (questopt5-12): its first vertex's offset in its pool when drawn by base vertex (0: not)
 	GLsizeiptr	poolbind;	// QVR (questopt5-12): its poses read through its whole pool bound, the pool's size (0: its own range)
+	qboolean	texmeasure;	// QVR (questopt5-13, r_perf_off 4194304): no texture bound (aliastexmeasureview)
 
 	if (!ibuf.count)
 		return;
@@ -751,6 +756,9 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 	if (!aliasdepth && !aliasxray && !showtris && !translucent) // QVR (questopt5-8): its next frame's place (R_AliasSortByProgram)
 		model->vrdrawprog = shadeprog;
 	notex = depthonly && aliasdepthshare; // QVR: none of the fragment shader's textures bound (vr_shadow_setup_share)
+	texmeasure = ((int) r_perf_off.value & 4194304) && aliastexmeasureview == r_framecount; // QVR (questopt5-13: a measure)
+	if (!notex)
+		aliastexmeasureview = r_framecount;
 	if (layered) // QVR: the faces' view-projections and the draws (holey skins are drawn a face at a time: vr_lighting.cpp)
 	{
 		GLuint		facebuf;
@@ -898,7 +906,7 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 	VR_BarrelMaskBind (); // QVR: hot barrels' masks (BarrelMasks: vr/vr_barrelmask.cpp)
 	VR_HumlookBind (); // QVR: the armed humanoids' recolour masks (HumMasks: vr/vr_humlook.cpp)
 	}
-	if (!notex && !(dbglrz & 8)) // QVR: (the fragment shader's only)
+	if (!notex && !(dbglrz & 8) && !texmeasure) // QVR: (the fragment shader's only)
 	{
 		GL_BindNative (GL_TEXTURE14, GL_TEXTURE_CUBE_MAP, VR_EnvCubeTexture ()); // QVR: the reflections' cube map (EnvCube)
 		GL_BindNative (GL_TEXTURE13, GL_TEXTURE_2D_ARRAY, VR_WoundTexture ()); // QVR: the wound masks (WoundMasks)
@@ -962,7 +970,7 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 		GL_SetState ((state | GLS_BLEND_ALPHA_OIT | GLS_NO_ZWRITE) & ~GLS_CULL_BACK);
 		VR_GPUZoneEnd ();
 	}
-	if (!notex && !(dbglrz & 8))
+	if (!notex && !(dbglrz & 8) && !texmeasure)
 		VR_RetroBind (QVR_RETRO_LUT_UNIT_ALIAS); // QVR: the palette's table for retro textures (vr/vr_retro.cpp)
 	a2c = alphatest && !translucent && !aliasxray && VR_AlphaToCoverage (); // QVR: holey skins' edges by alpha to coverage (vr_alpha_coverage, MSAA)
 	if (a2c)
@@ -999,10 +1007,13 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 		textures[2] = TexMgr_NormalMap (showtris || aliasxray || r_lightmap_cheatsafe ? NULL : hdr->gltextures[skinnum][anim]); // QVR
 
 		textures[3] = showtris || aliasxray || r_lightmap_cheatsafe ? blacktexture : VR_AliasSkinMask (ibuf.ent);
+		VR_AliasGlovePaint (ibuf.ent, glovepaint); // QVR: a glove's painted leather (GloveTex, GloveHeightTex)
+		if (!texmeasure) // QVR (questopt5-13)
+		{
 		GL_BindTextures (0, 3, textures); // QVR: normal map
 		GL_BindTextures (6, 1, &textures[3]); // QVR: skin mask, separate from retro LUT on unit 3
-		VR_AliasGlovePaint (ibuf.ent, glovepaint); // QVR: a glove's painted leather (GloveTex, GloveHeightTex)
 		GL_BindTextures (7, 3, glovepaint); // (GloveTex, GloveHeightTex, NailTex)
+		}
 		R_AliasDrawSurf (hdr, drawcount); // QVR: drawcount
 		rs_aliaspasses += hdr->numtris * drawcount;
 		if (dbglrz & 64) // QVR (questspikes5, vr_debug_armour 64): drawn again, every pixel failing the depth test: its geometry's cost again, unshaded
@@ -1060,10 +1071,13 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 			textures[2] = TexMgr_NormalMap (showtris || r_lightmap_cheatsafe ? NULL : hdr->gltextures[skinnum][anim]); // QVR
 
 			textures[3] = showtris || r_lightmap_cheatsafe ? blacktexture : VR_AliasSkinMask (ibuf.ent);
+			VR_AliasGlovePaint (ibuf.ent, glovepaint); // QVR: a glove's painted leather (GloveTex, GloveHeightTex)
+			if (!texmeasure) // QVR (questopt5-13)
+			{
 			GL_BindTextures (0, 3, textures); // QVR: normal map
 			GL_BindTextures (6, 1, &textures[3]); // QVR: skin mask, separate from retro LUT on unit 3
-			VR_AliasGlovePaint (ibuf.ent, glovepaint); // QVR: a glove's painted leather (GloveTex, GloveHeightTex)
 			GL_BindTextures (7, 3, glovepaint); // (GloveTex, GloveHeightTex, NailTex)
+			}
 			R_AliasDrawSurf (hdr, drawcount); // QVR: drawcount
 			rs_aliaspasses += hdr->numtris * drawcount;
 		}

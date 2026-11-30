@@ -250,6 +250,15 @@ His ask (2026-12-01): ropes and other entities added to official Quake maps with
   permanent, then the map reloaded, a save, an entry added after it, the save loaded (that entry made once, the others
   the save's), saved and loaded again, the last entry removed, a coop server: each entry exactly once each time (its
   edict tracked, no other of its class there).
+- **At load (permload):** they are there on the first frame drawn after a load, a map start or a changelevel. A loaded
+  game's ropes used to be made at its first unpaused frame, after the player's spawn: the rope came a datagram later
+  (or, lost before the player was in, half a second later at its next refresh). `climbrope::serverWriteAll` now makes
+  any rope not made yet before writing them into the spawn's message. Test: `run.sh <tree> -Script
+  "vr_toolgun_permanent_dir permanent_test;map e1m1;wait;vr_toolgun_permanent_loadtest" -Filter "FAIL|passed"
+  -QuitOn "vr_toolgun_permanent_loadtest: [0-9]+ passed"`: a rope, a crate, an armour and a ladder made permanent, a
+  save; then the save loaded, the map started again, a changelevel: on the first frame drawn after each sign-on (checked
+  in the scene's opaque pass) each is drawn at its spot (the entity in the frame's list at its edict's origin, the
+  rope's points received, the ladder drawn with its brushes made); a screenshot after the load.
 
 ## Ladders
 

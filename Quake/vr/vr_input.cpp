@@ -2742,15 +2742,21 @@ void routeSticksTo(const InputState& in, const HandInput& off, const HandInput& 
     }
     else
     {
+        // (A map's menu panel under the turning hand's laser that scrolls: its stick's up and down scroll it, vr_worldui.cpp.)
+        glm::vec2 turning = main.stick;
+        if(worldui::stick(1 - hands::moveHand(), turning.y))
+        {
+            turning.y = 0.f;
+        }
         // (Smooth + Teleport: the turning stick aiming is no +moveup or +movedown, no turn and no walk.)
-        const bool aims = teleportStick(main.stick, 1 - hands::moveHand());
+        const bool aims = teleportStick(turning, 1 - hands::moveHand());
         // (vr_slide: the turning stick pulled straight down slides, and is then no +movedown and no turn: only on foot out of
         // the water, where +movedown does nothing -- swimming or flying it is +movedown as ever.)
         const edict_t* p = progs::localPlayer();
         const bool onFoot = !p || (static_cast<int>(p->v.movetype) == MOVETYPE_WALK && p->v.waterlevel < 2.f);
-        const bool slides = slide::stickGesture(main.stick, !aims && vr_slide.value != 0.f && onFoot && !flatplay::active());
-        stickKey(stickKeys[0], aims ? 0.f : main.stick.y, false);
-        stickKey(stickKeys[1], aims || slides ? 0.f : -main.stick.y, false);
+        const bool slides = slide::stickGesture(turning, !aims && vr_slide.value != 0.f && onFoot && !flatplay::active());
+        stickKey(stickKeys[0], aims ? 0.f : turning.y, false);
+        stickKey(stickKeys[1], aims || slides ? 0.f : -turning.y, false);
         stickKey(stickKeys[2], 0.f, false);
         stickKey(stickKeys[3], 0.f, false);
         // (vr_stick_curve_test drives the moving stick while it runs.)
@@ -2762,7 +2768,7 @@ void routeSticksTo(const InputState& in, const HandInput& off, const HandInput& 
         if(active && !aims && !slides)
         {
             // (vr_debug_stick_turn: a held push for an unworn headset's tests, spacewarp3)
-            turn(za::clamp(main.stick.x + vr_debug_stick_turn.value, -1.f, 1.f));
+            turn(za::clamp(turning.x + vr_debug_stick_turn.value, -1.f, 1.f));
         }
     }
 }

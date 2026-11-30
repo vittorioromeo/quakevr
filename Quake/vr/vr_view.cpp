@@ -208,6 +208,9 @@
 #include "vr_api_client.h"
 #include "vr_api_render.h"
 
+// (out of line, not inlined: buildtu, BUILD_SPEED.md)
+[[gnu::noinline]] qvr::view::ViewEntity::ViewEntity() = default;
+
 namespace view_detail
 {
 namespace

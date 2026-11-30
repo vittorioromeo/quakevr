@@ -4549,6 +4549,7 @@ QVR_CVAR(vr_worldtext_hue, "110", CVAR_ARCHIVE)         // their phosphor's hue 
 QVR_CVAR(vr_worldui, "1", CVAR_ARCHIVE)                 // the maps' menu panels (func_vr_worldui: a VR page on a wall, used in the game by the laser or the screen's middle): 0 hidden
 QVR_CVAR(vr_worldui_reach, "128", CVAR_ARCHIVE)         // ... how near (units) the pointer must be to use one (the laser's, or the view's middle on a flat screen)
 QVR_CVAR(vr_worldui_draw_distance, "1024", CVAR_ARCHIVE) // ... drawn afresh within this distance (units); further, its last image
+QVR_CVAR(vr_worldui_refresh, "1", CVAR_ARCHIVE)          // ... a panel unchanged is drawn again this often anyway (seconds; 0 only on a change: its settings, selection, pointer)
 QVR_CVAR(vr_disablehaptics, "0", CVAR_ARCHIVE)
 QVR_CVAR(vr_haptics_strength, "1", CVAR_ARCHIVE)        // every vibration's strength, times this (0: none; VR Settings' Vibration Strength; vr_backend_openxr.cpp haptic)
 // All fingers and base

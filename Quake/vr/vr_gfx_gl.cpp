@@ -244,6 +244,86 @@ vec3 tubePattern(vec3 q)
     }
     return vec3(1.0);
 }
+// (ropetex) Pattern 3, a braided rope: `Braid` strands (x) laid round it, a full turn every |y| thicknesses (y > 0:
+// the grooves also shift with the view, parallax, on desktop GL), their relief (z: 0 flat, 1 round strands) and colour
+// variation (w). (One uniform, used by every build: the GLES one has no parallax.)
+layout(location = 98) uniform vec4 Braid;
+in vec4 tubeLit;
+in vec4 tubeLamp;
+in vec4 tubeKey;
+in vec3 tubeLampDir;
+in vec3 tubeEye;
+// The strands crossed at angle th round the tube (radians) and s along it (units): its whole part the strand, its
+// fraction the place across it (0 and 1 the grooves).
+float braidPhase(float th, float s, float pitch)
+{
+    return Braid.x * (th * 0.15915494 - s / pitch);
+}
+// A strand's height across it (0 the groove, 1 its crown: a round strand's) and its slope (per strand width).
+vec2 braidHeight(float f)
+{
+    float x = 2.0 * f - 1.0;
+    float h = sqrt(max(1.0 - x * x, 0.0));
+    return vec2(h, clamp(-2.0 * x / max(h, 0.2), -6.0, 6.0));
+}
+vec3 braidShade()
+{
+    float r = max(tubeLamp.a, 1e-3);
+    float s = tubeKey.w;
+    float th = atan(worldPos.y, worldPos.x);
+    float n = Braid.x;
+    float pitch = abs(Braid.y) * 2.0 * r; // units a turn
+    // The detail fades as a pixel covers a strand's width along it (no shimmer far off): its footprint along the rope.
+    float foot = fwidth(s);
+    float strandFade = 1.0 - smoothstep(0.25, 0.6, foot * n / pitch);
+    float relief = Braid.z * strandFade;
+    vec3 nrm = vec3(cos(th), sin(th), 0.0);
+    vec3 eu = vec3(-sin(th), cos(th), 0.0);
+    vec3 v = normalize(tubeEye - nrm * r);
+    float hu = relief * 3.14159265 * r / n; // a crown's height over a groove (units)
+#ifndef GL_ES
+    if(Braid.y > 0.0 && relief > 0.0)
+    {
+        // Parallax: where the view meets the strands sunk into the tube (one step: the height at the first guess).
+        float h0 = braidHeight(fract(braidPhase(th, s, pitch))).x;
+        float vn = max(dot(v, nrm), 0.3);
+        float d = hu * (1.0 - h0);
+        th -= dot(v, eu) / vn * d / r;
+        s -= v.z / vn * d;
+        nrm = vec3(cos(th), sin(th), 0.0);
+        eu = vec3(-sin(th), cos(th), 0.0);
+    }
+#endif
+    float p = braidPhase(th, s, pitch);
+    float f = fract(p);
+    float strand = mod(floor(p), n);
+    vec2 hh = braidHeight(f);
+    // The surface's slope: across the strands, as much round (per unit) as along (the lay's helix).
+    float gu = 0.5 * relief * hh.y;
+    float gv = -relief * 3.14159265 * r / pitch * hh.y;
+    vec3 bent = normalize(nrm - gu * eu - gv * vec3(0.0, 0.0, 1.0));
+    // The colour: each strand its own shade (a little warmer or paler), fibres twisted the other way in it, dirt along
+    // the rope; the grooves in shadow.
+    float cv = Braid.w;
+    float k = fract(sin(strand * 12.9898 + 4.1) * 43758.5453);
+    vec3 tint = vec3(1.0) + cv * (k - 0.5) * vec3(0.34, 0.28, 0.2);
+    float fibreFade = 1.0 - smoothstep(0.15, 0.45, foot * n * 8.0 / (6.2831853 * r));
+    float dirt = tubeNoise(vec3(nrm.xy * r, s) * vec3(0.15, 0.15, 0.04));
+    float wobble = tubeNoise(vec3(nrm.xy * r * 0.8, s * 0.5)); // (the fibres not ruled lines)
+    float fibre = sin(6.2831853 * n * 7.0 * (th * 0.15915494 + s / (0.45 * pitch)) + 2.5 * wobble);
+    tint *= (1.0 + cv * 0.24 * fibre * fibreFade * hh.x) * (1.0 - cv * 0.25 * dirt);
+    // The grooves in shadow (the strands' sides too: a round strand's own shading, more than the light's alone).
+    float ao = mix(1.0, 0.22 + 0.78 * smoothstep(0.0, 0.85, hh.x), clamp(relief, 0.0, 1.0));
+    vec3 key = tubeKey.xyz;
+    vec3 light = tubeLit.rgb * max(1.0 + 0.4 * dot(nrm, key) + 0.8 * dot(bent - nrm, key), 0.1) +
+                 tubeLamp.rgb * (0.2 + 0.8 * max(dot(bent, tubeLampDir), 0.0));
+    float x = max(dot(bent, normalize(key + v)), 0.0);
+    x *= x; // to the 16th, as the vertices' sheen; fibre is duller (a third)
+    x *= x;
+    x *= x;
+    x *= x;
+    return clamp(light * tint * ao + vec3(0.35 * tubeLit.a * x * hh.x), 0.0, 1.0);
+}
 #endif
 float queryLod()
 {
@@ -611,7 +691,9 @@ void main()
 #else
     result = color;
 #ifdef TUBE_PATTERN
-    if(Pattern != 0)
+    if(Pattern == 3)
+        result.rgb = braidShade();
+    else if(Pattern != 0)
         result.rgb = clamp(result.rgb * tubePattern(worldPos), 0.0, 1.0);
 #endif
 #endif
@@ -1093,6 +1175,13 @@ out vec4 color;
 out float soft;
 out float viewDepth;
 out vec3 worldPos; // (ropes8a) Pattern: the surface point round the axis (x, y) and along it (z), units
+// (ropetex) Pattern 3, lit per pixel (braidShade): the ring's light and directions in its own frame (across, other,
+// along), constant round it.
+out vec4 tubeLit;     // the albedo times the world's light (rgb), the sheen's strength (a)
+out vec4 tubeLamp;    // the albedo times the lamps' light (rgb), the tube's radius (a)
+out vec4 tubeKey;     // Key (xyz), the ring's length along the tube (w, units)
+out vec3 tubeLampDir; // where the lamps' light comes from
+out vec3 tubeEye;     // the eye from the ring's middle
 // The six corners (two triangles) of a quad: (ring, side) steps.
 const ivec2 corners[6] = ivec2[6](ivec2(0, 0), ivec2(1, 0), ivec2(1, 1), ivec2(0, 0), ivec2(1, 1), ivec2(0, 1));
 void main()
@@ -1125,6 +1214,12 @@ void main()
     soft = 0.0;
     float t = 6.2831853 * (float(quad % Sides + c.y) + turn) / float(Sides); // (the vertex's own angle, not a flat face's)
     worldPos = vec3(cos(t) * g.mid.w, sin(t) * g.mid.w, dot(pos, g.along.xyz));
+    mat3 frame = mat3(g.across.xyz, other, g.along.xyz); // (v * frame: v in the ring's frame)
+    tubeLit = vec4(albedo * g.ambient.rgb, 0.45 * (1.0 - 0.85 * rust) * (1.0 - g.lamp.w) * dot(g.ambient.rgb + g.lamp.rgb, vec3(0.3333)));
+    tubeLamp = vec4(albedo * g.lamp.rgb, g.mid.w);
+    tubeKey = vec4(Key * frame, g.along.w);
+    tubeLampDir = g.lampDir.xyz * frame;
+    tubeEye = (Eye - g.mid.xyz) * frame;
     gl_Position = MVP * vec4(FlatFovDrawn(pos), 1.0);
     viewDepth = gl_Position.w;
 }
@@ -2248,7 +2343,7 @@ TubeBatch uploadTube(za::Span<const TubeRing> rings)
 }
 
 void drawTube(const TubeBatch& batch, int sides, const glm::vec3& albedo, const glm::vec3& key, const glm::vec3& rust, bool flat,
-    float alpha, int pattern)
+    float alpha, int pattern, const TubeBraid* braid)
 {
     if(batch.count < 2 || !batch.buffer || sides < 3)
     {
@@ -2276,7 +2371,18 @@ void drawTube(const TubeBatch& batch, int sides, const glm::vec3& albedo, const 
     GL_Uniform1iFunc(8, sides);
     GL_Uniform3fFunc(9, rust.x, rust.y, rust.z);
     GL_Uniform1iFunc(10, flat ? 1 : 0);
+    if(pattern == 3 && !braid)
+    {
+        pattern = 0; // (a braid without its numbers: plain)
+    }
     GL_Uniform1iFunc(12, pattern);
+    if(pattern == 3)
+    {
+        // (ropetex) the braid's numbers (the fragment's braidShade).
+        const float lay = za::max(braid->lay, 0.25f);
+        GL_Uniform4fFunc(98, static_cast<float>(za::clamp(braid->strands, 2, 8)), braid->parallax ? lay : -lay,
+            za::clamp(braid->relief, 0.f, 1.5f), za::clamp(braid->colour, 0.f, 2.f));
+    }
     // Binding 0 borrowed (the scene's lights, R_UploadFrameData): put back for what the view draws after.
     GLuint savedBuffer = 0;
     GLintptr savedOffset = 0;

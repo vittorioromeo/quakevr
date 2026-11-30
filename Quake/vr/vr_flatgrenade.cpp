@@ -642,6 +642,11 @@ int heldHand()
     return gs().phase >= phaseHeld && gs().phase <= phaseWind ? gs().hand0 : holds(HAND_MAIN) ? HAND_MAIN : holds(HAND_OFF) ? HAND_OFF : -1;
 }
 
+bool pullHolds()
+{
+    return gs().grabHeld[HAND_OFF] || gs().grabHeld[HAND_MAIN];
+}
+
 bool busy(int h)
 {
     // (The phases only: on the way back after the throw the hand may take the grip again, so it eases from the
