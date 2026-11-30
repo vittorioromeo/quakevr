@@ -934,12 +934,15 @@ extern "C" void VR_AliasInstance(const entity_t* e, const float matrix[16], cons
     out->gloveshell[0] = shell;
     out->gloveshell[1] = out->gloveshell[2] = out->gloveshell[3] = 0.f;
     bool stepOpen = false;
-    instanceStep("inst light", stepOpen);
+    instanceStep("inst stump", stepOpen); // ("inst light" in four: questopt5-9)
     ragdoll::stumpLook(e, out->stump); // a ragdoll's stumps' flesh (the shaders' StumpFlesh)
     const bool standard = kind == 1;
     const bool lit = standard && !r_fullbright_cheatsafe && !r_lightmap_cheatsafe;
+    instanceStep("inst light dir", stepOpen);
     VR_AliasLightDir(e, out->lightdir);
+    instanceStep("inst ambient", stepOpen);
     VR_AliasAmbient(e, matrix, hdr, lit, &out->ambient[0][0]); // directional ambient (vr_model_ambient_dir)
+    instanceStep("inst morph glow", stepOpen);
     VR_AliasMorph(e, hdr, &out->ambient[0][0]); // a gun morphing into its other ammo's model
     out->glow[0] = VR_EntityGlow(e);
     instanceStep("inst normal", stepOpen);
