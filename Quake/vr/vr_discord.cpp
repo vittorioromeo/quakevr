@@ -65,7 +65,7 @@
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
-#include <windows.h>
+#include "q_windows.h"
 #else
 #include <errno.h>
 #include <fcntl.h>

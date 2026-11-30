@@ -18,7 +18,7 @@
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
-#include <windows.h>
+#include "q_windows.h"
 #include <tlhelp32.h>
 #else
 #include <dirent.h>

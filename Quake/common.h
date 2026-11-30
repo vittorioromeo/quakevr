@@ -202,18 +202,14 @@ static inline void ToggleBit (uint32_t *arr, uint32_t i)
 
 //============================================================================
 
-#if (SDL_BYTEORDER == SDL_BIG_ENDIAN)
-#define host_bigendian 1
-#else
-#define host_bigendian 0
-#endif
+#define host_bigendian Q_BIGENDIAN // (q_endian.h)
 
-#define BigShort(s)    ((short)SDL_SwapBE16((s)))
-#define LittleShort(s) ((short)SDL_SwapLE16((s)))
-#define BigLong(l)     ((int)SDL_SwapBE32((l)))
-#define LittleLong(l)  ((int)SDL_SwapLE32((l)))
-#define BigFloat(f)    SDL_SwapFloatBE((f))
-#define LittleFloat(f) SDL_SwapFloatLE((f))
+#define BigShort(s)    ((short)Q_SwapBE16((s)))
+#define LittleShort(s) ((short)Q_SwapLE16((s)))
+#define BigLong(l)     ((int)Q_SwapBE32((l)))
+#define LittleLong(l)  ((int)Q_SwapLE32((l)))
+#define BigFloat(f)    Q_SwapFloatBE((f))
+#define LittleFloat(f) Q_SwapFloatLE((f))
 
 //============================================================================
 

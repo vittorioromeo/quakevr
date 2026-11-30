@@ -1,5 +1,5 @@
 #include <winresrc.h>
-#include "../Quake/quakedef.h"
+#include "../Quake/q_version.h"
 
 // QVR: the Quake VR: UNLEASHED logo (Misc/quakevr/make_exe_icon.py)
 icon ICON "QuakeVR.ico"

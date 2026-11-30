@@ -48,7 +48,7 @@
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
-#include <windows.h>
+#include "q_windows.h"
 #include <objbase.h> // (CoInitializeEx: the microphone opened on a worker)
 #endif
 #include <math.h>

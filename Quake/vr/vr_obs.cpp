@@ -66,7 +66,7 @@ extern "C"
 #endif
 #include <winsock2.h>
 #include <ws2tcpip.h>
-#include <windows.h>
+#include "q_windows.h"
 #include <tlhelp32.h>
 using Socket = SOCKET;
 constexpr Socket noSocket = INVALID_SOCKET;

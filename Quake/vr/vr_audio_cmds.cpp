@@ -20,7 +20,7 @@
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
-#include <windows.h> // (vr_snd_wav_check: a WAV laid against an unreadable page)
+#include "q_windows.h" // (vr_snd_wav_check: a WAV laid against an unreadable page)
 #endif
 
 namespace qvr::audio

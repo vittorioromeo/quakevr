@@ -15,7 +15,7 @@
 #include "Zancle/Math/Sqrt.hpp"
 #include "vr_api.h"
 
-#include <windows.h>
+#include "q_windows.h"
 #ifndef CREATE_WAITABLE_TIMER_HIGH_RESOLUTION
 #define CREATE_WAITABLE_TIMER_HIGH_RESOLUTION 0x00000002
 #endif
