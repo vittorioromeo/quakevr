@@ -10211,3 +10211,18 @@ Full numbers, tables and the ClangBuildAnalyzer summary: BUILD_SPEED.md, "buildp
 - Tests: builds of every variant (rc 0), the kit build (ccache + unity), smoke runs (e1m1, e2m2) on the ccache and the
   unity exes. Files: quakevr.cache.props, quakevr.props (targets QvrGameUnity, QvrOneBatch, QvrBuildLibsBeforeLink),
   Misc/quakevr/game_unity.py, the kit's build.sh ccache block.
+
+## Include untangling, phase 1: quakedef.h split, no SDL.h / intrin.h through it, windows.h wrapped (branch agent/includes-1, 2026-11-30)
+
+- What: q_stdinc.h takes byte order and swaps from compiler builtins (`Quake/q_endian.h`) instead of SDL_endian.h (which
+  brought `<intrin.h>`, 146 of quakedef.h's 238 ms). quakedef.h includes only SDL's core headers for every file;
+  files that call SDL include the SDL headers they use, or `q_sdl.h` (all of SDL) in the platform layers. quakedef.h's
+  own declarations are in `q_version.h`, `q_limits.h`, `q_items.h`, `host.h`, `filelist.h`, `download.h`. Windows API
+  files include `q_windows.h` (lean, NOMINMAX). The .rc and CMake read the version from q_version.h.
+- Numbers: quakedef.h 238 -> 88 ms (C++), 203 -> 76 ms (C); game frontend 105 -> 58-71 CPU-s; full table and the
+  tool loop in BUILD_SPEED.md, "Includes". Tools: `Misc/quakevr/includes/` (compile_commands.json from MSBuild,
+  clang-include-cleaner runner, header cost, profiled rebuild + ClangBuildAnalyzer). CODE_STYLE: include what you use.
+- Tests: none (his words: build only). PC Release build (kit, ccache = no PCH) and the profiled rebuild (PCH) built;
+  Android native build (build_native.sh, Release) built.
+- Open: per-file replacement of quakedef.h (phase 2); host.c / host_cmd.c / vr_main.cpp and the other files with
+  non-Windows branches still include all of SDL.

@@ -26,7 +26,8 @@ if not files:
     for pat in ("Quake/*.c", "Quake/*.cpp", "Quake/vr/*.c", "Quake/vr/*.cpp"):
         files += glob.glob(os.path.join(TREE, pat))
 inc_core = re.compile(r'^\s*#\s*include\s*"(quakedef\.h|vr_engine\.hpp|\.\./quakedef\.h)"', re.M)
-inc_sdl = re.compile(r'^\s*#\s*include\s*[<"](SDL2/)?(SDL\.h|q_sdl\.h)[>"]', re.M)
+# (a file that already includes SDL headers of its own is left to the build: sdl_narrow.py picked them)
+inc_sdl = re.compile(r'^\s*#\s*include\s*[<"](SDL2/)?(SDL\w*\.h|q_sdl\.h)[>"]', re.M)
 comment = re.compile(r"//[^\n]*|/\*.*?\*/", re.S)
 string = re.compile(r'"(?:\\.|[^"\\\n])*"')
 n = 0
