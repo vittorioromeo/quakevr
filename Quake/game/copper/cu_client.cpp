@@ -1253,6 +1253,118 @@ void cu_NextLevel ()
 	QCPP_LEAVE(); return;
 }
 
+// copper/cu_client.qc:765
+void cu_CheckRules ()
+{
+	QCPP_ENTERF(22165, 5);
+	float cu_timelimit, cu_fraglimit, t0;
+	// if (coop == 1 && cu_gameover && time > cu_coop_time)
+	if (((G->coop == 1.0f) && G->cu_gameover) && (G->time > G->cu_coop_time))
+	{
+		// cu_execute_changelevel();
+		qc::cu_execute_changelevel();
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// if (cu_gameover || !deathmatch)
+	if (G->cu_gameover || (!G->deathmatch))
+	{
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// cu_timelimit = cvar("timelimit") * 60;
+	cu_timelimit = QBUILTINF(qb::cvar, QSTR(51116, "timelimit")) * 60.0f;
+	// cu_fraglimit = cvar("fraglimit");
+	cu_fraglimit = QBUILTINF(qb::cvar, QSTR(51093, "fraglimit"));
+	// if (cu_timelimit && time >= cu_timelimit)
+	if (cu_timelimit && (G->time >= cu_timelimit))
+	{
+		// cu_NextLevel ();
+		qc::cu_NextLevel();
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// if (cu_fraglimit && self.frags >= cu_fraglimit)
+	t0 = cu_fraglimit != 0.0f;
+	if (QI(t0))
+	{
+		t0 = E(G->self)->frags >= cu_fraglimit;
+	}
+	if (cu_fraglimit && t0)
+	{
+		// cu_NextLevel ();
+		qc::cu_NextLevel();
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// }
+	QCPP_LEAVE(); return;
+}
+
+// copper/cu_client.qc:807
+void cu_PlayerHealthTick ()
+{
+	QCPP_ENTERF(22166, 3);
+	float cu_hmax, t0;
+	int t1 = I(77501); // (read before written on a path: the VM's slot)
+	// if ( time < self.cu_healthtime )
+	if (G->time < E(G->self)->cu_healthtime)
+	{
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// if ( self.health <= 0 )
+	if (E(G->self)->health <= 0.0f)
+	{
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// float cu_hmax = self.max_health;
+	cu_hmax = E(G->self)->max_health;
+	// if (self.health > cu_hmax)
+	if (E(G->self)->health > cu_hmax)
+	{
+		// if (self.waterlevel < cu_WL_EYES)
+		if (E(G->self)->waterlevel < G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+		{
+			// self.dmg = 0; // clear drown damage when overhealed
+			QSETF(G->self, fld::dmg, 796359, 0.0f);
+		}
+		// self.health -= 1;
+		QSETF(G->self, fld::health, 796363, E(G->self)->health - 1.0f);
+		// self.cu_healthtime = time + 1;
+		QSETF(G->self, fld::cu_healthtime, 796366, G->time + 1.0f);
+		// }
+		QCPP_LEAVE(); return;
+	}
+	// if (self.dmg > 0 && (self.waterlevel < cu_WL_EYES || cu_has_biosuit(self) ) )
+	t0 = E(G->self)->dmg > 0.0f;
+	if (QI(t0))
+	{
+		t1 = QI(E(G->self)->waterlevel < G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		if (!t1)
+		{
+			F(OFS_RETURN) = qc::cu_has_biosuit(G->self);
+		}
+		t1 = QI(QF(t1) || F(OFS_RETURN));
+	}
+	if (t0 && QF(t1))
+	{
+		// self.health = cu_min(cu_hmax, self.health + ceil(self.dmg/2));
+		t0 = E(G->self)->health;
+		t0 = t0 + qbi::ceil(E(G->self)->dmg / 2.0f);
+		F(OFS_RETURN) = qc::cu_min(cu_hmax, t0);
+		QSETF(G->self, fld::health, 796388, F(OFS_RETURN));
+		// self.dmg = cu_max(0, self.dmg - 1);
+		F(OFS_RETURN) = qc::cu_max(0.0f, E(G->self)->dmg - 1.0f);
+		QSETF(G->self, fld::dmg, 796395, F(OFS_RETURN));
+		// self.cu_healthtime = time + 0.5;
+		QSETF(G->self, fld::cu_healthtime, 796398, G->time + 0.5f);
+	}
+	// }
+	QCPP_LEAVE(); return;
+}
+
 // copper/cu_client.qc:846
 void cu_IntermissionThink ()
 {
@@ -1472,6 +1584,95 @@ void cu_PlayerDeathThink ()
 	QCPP_LEAVE(); return;
 }
 
+// copper/cu_client.qc:971
+void cu_PlayerJump ()
+{
+	QCPP_ENTERF(22169, 4);
+	float cu_upspeed, t0;
+	// if (self.flags & cu_FL_WATERJUMP)
+	if ((float)((int)E(G->self)->flags & (int)G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_) != 0.0f)
+	{
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// if (self.waterlevel >= cu_WL_WAIST)
+	if (E(G->self)->waterlevel >= G->VR_ATT_DAGGER_)
+	{
+		// cu_upspeed = cvar("cl_upspeed");
+		cu_upspeed = QBUILTINF(qb::cvar, QSTR(68299, "cl_upspeed"));
+		// if (self.waterlevel < cu_WL_EYES)
+		if (E(G->self)->waterlevel < G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+		{
+			// cu_upspeed *= 0.5; // match vanilla swim values at the surface so
+			cu_upspeed = cu_upspeed * 0.5f;
+			// else
+			// cu_upspeed *= 0.7; // match moveup from SV_WaterMove
+		}
+		else
+		{
+			cu_upspeed = cu_upspeed * 0.699999988f;
+			// if (self.watertype == cu_CONTENT_LAVA)
+		}
+		if (E(G->self)->watertype == G->CONTENT_LAVA_)
+		{
+			// cu_upspeed *= 0.5; // originally 50
+			cu_upspeed = cu_upspeed * 0.5f;
+			// else if (self.watertype == cu_CONTENT_SLIME)
+		}
+		else if (E(G->self)->watertype == G->CONTENT_SLIME_)
+		{
+			// cu_upspeed *= 0.8; // originally 80
+			cu_upspeed = cu_upspeed * 0.800000012f;
+		}
+		// self.velocity_z = cu_upspeed - 0.8 * self.waterlevel * frametime * cu_upspeed;
+		QSETF(G->self, fld::velocity_z, 796612, cu_upspeed - (((0.800000012f * E(G->self)->waterlevel) * G->frametime) * cu_upspeed));
+		// if (self.cu_nextmovesound < time)
+		if (E(G->self)->cu_nextmovesound < G->time)
+		{
+			// self.cu_nextmovesound = time + 1;
+			QSETF(G->self, fld::cu_nextmovesound, 796618, G->time + 1.0f);
+			// if (random() < 0.5)
+			t0 = qbi::random() < 0.5f;
+			if (QI(t0))
+			{
+				// sound (self, cu_CHAN_BODY, "misc/water1.wav", 1, cu_ATTN_NORM);
+				qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(56559, "misc/water1.wav"), 1.0f, G->TRUE_);
+				// return;
+				QCPP_LEAVE(); return;
+			}
+			// sound (self, cu_CHAN_BODY, "misc/water2.wav", 1, cu_ATTN_NORM);
+			qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(56560, "misc/water2.wav"), 1.0f, G->TRUE_);
+		}
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// if (self.movetype != cu_MOVETYPE_NOCLIP)
+	if (E(G->self)->movetype != G->FL_CLIENT_)
+	{
+		// if (!(self.flags & cu_FL_ONGROUND)) return;
+		if (!QI((float)((int)E(G->self)->flags & (int)G->FL_ONGROUND_)))
+		{
+			QCPP_LEAVE(); return;
+		}
+		// if ( !(self.flags & cu_FL_JUMPRELEASED) ) return;  // don't pogo stick
+		if (!QI((float)((int)E(G->self)->flags & (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_)))
+		{
+			QCPP_LEAVE(); return;
+		}
+		// sound (self, cu_CHAN_VOICE, "player/plyrjmp8.wav", 1, cu_ATTN_NORM); // h00rt
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(56561, "player/plyrjmp8.wav"), 1.0f, G->TRUE_);
+	}
+	// self.flags = cu_not(self.flags, cu_FL_JUMPRELEASED | cu_FL_ONGROUND); // don't stairwalk
+	F(OFS_RETURN) = qc::cu_not(E(G->self)->flags, 4608.0f);
+	QSETF(G->self, fld::flags, 796657, F(OFS_RETURN));
+	// self.button2 = 0;
+	QSETF(G->self, fld::button2, 796659, 0.0f);
+	// self.velocity_z = self.velocity_z + 270;
+	QSETF(G->self, fld::velocity_z, 796663, E(G->self)->velocity.z + 270.0f);
+	// }
+	QCPP_LEAVE(); return;
+}
+
 // copper/cu_client.qc:1038
 glm::vec3 cu_WaterTest ()
 {
@@ -1534,6 +1735,575 @@ glm::vec3 cu_WaterTest ()
 	}
 	// return cu_Vector(cu_min(3,cu_wl),cu_wt,0);
 	return QRET(qc::cu_Vector(qc::cu_min(3.0f, cu_wl), cu_wt, 0.0f));
+}
+
+// copper/cu_client.qc:1090
+void cu_PlayerWaterTest ()
+{
+	QCPP_ENTERF(22171, 1);
+	float cu_wl, cu_wt;
+	glm::vec3 cu_wtt;
+	// cu_wtt = cu_WaterTest();
+	cu_wtt = qc::cu_WaterTest();
+	// cu_wl = cu_wtt_x;
+	cu_wl = cu_wtt.x;
+	// cu_wt = cu_wtt_y;
+	cu_wt = cu_wtt.y;
+	// self.waterlevel = cu_max(cu_wl,self.waterlevel);
+	F(OFS_RETURN) = qc::cu_max(cu_wl, E(G->self)->waterlevel);
+	QSETF(G->self, fld::waterlevel, 796747, F(OFS_RETURN));
+	// self.watertype = cu_min(cu_wt,self.watertype);
+	F(OFS_RETURN) = qc::cu_min(cu_wt, E(G->self)->watertype);
+	QSETF(G->self, fld::watertype, 796752, F(OFS_RETURN));
+	// }
+	QCPP_LEAVE(); return;
+}
+
+// copper/cu_client.qc:1107
+void cu_WaterMove ()
+{
+	QCPP_ENTERF(22172, 3);
+	float cu_i, t0;
+	int t1 = I(87872); // (read before written on a path: the VM's slot)
+	glm::vec3 cu_b, v0;
+	// if (self.movetype == cu_MOVETYPE_NOCLIP) {
+	if (E(G->self)->movetype == G->FL_CLIENT_)
+	{
+		// self.cu_air_finished = time + 120;
+		QSETF(G->self, fld::cu_air_finished, 796759, G->time + 120.0f);
+		// self.waterlevel = 0;
+		QSETF(G->self, fld::waterlevel, 796761, 0.0f);
+		// self.watertype = 0;
+		QSETF(G->self, fld::watertype, 796763, 0.0f);
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// if (self.health < 0)
+	if (E(G->self)->health < 0.0f)
+	{
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// if (self.waterlevel < cu_WL_EYES) // view is above water
+	if (E(G->self)->waterlevel < G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	{
+		// if (self.flags & cu_FL_UNDERWATER)
+		if ((float)((int)E(G->self)->flags & (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_) != 0.0f)
+		{
+			// self.flags -= cu_FL_UNDERWATER;
+			QSETF(G->self, fld::flags, 796779, E(G->self)->flags - G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_);
+			// self.cu_nextmovesound = time + 0.5;
+			t1 = QCPP_ADDRESS(G->self, fld::cu_nextmovesound, 796782);
+			QCPP_STOREP(t1, QI(G->time + 0.5f));
+			// if (random() < 0.5)
+			t0 = qbi::random() < 0.5f;
+			if (QI(t0))
+			{
+				// sound (self, cu_CHAN_BODY, "misc/water1.wav", 1, cu_ATTN_NORM);
+				qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(56559, "misc/water1.wav"), 1.0f, G->TRUE_);
+				// else
+				// sound (self, cu_CHAN_BODY, "misc/water2.wav", 1, cu_ATTN_NORM);
+			}
+			else
+			{
+				qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(56560, "misc/water2.wav"), 1.0f, G->TRUE_);
+				// if (time > 1) // QSS-only hack for gasping after every level transition
+			}
+		}
+		if (G->time > 1.0f)
+		{
+			// if ((time > self.cu_air_finished ||
+			t0 = G->time > E(G->self)->cu_air_finished;
+			if (!QI(t0))
+			{
+				// time > self.cu_air_finished - 10) && self.dmg) // QVR: Copper as shipped (QC reads `a || b && c` as `(a || b) && c`)
+				t1 = QI(G->time > (E(G->self)->cu_air_finished - 10.0f));
+			}
+			t0 = t0 || QF(t1);
+			t1 = QI(E(G->self)->dmg);
+			if (t0 && QF(t1))
+			{
+				// sound (self, cu_CHAN_VOICE, "player/gasp2.wav", 1, cu_ATTN_NORM);
+				qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(54522, "player/gasp2.wav"), 1.0f, G->TRUE_);
+				// self.cu_healthtime = time + 0.5;
+				t1 = QCPP_ADDRESS(G->self, fld::cu_healthtime, 796819);
+				QCPP_STOREP(t1, QI(G->time + 0.5f));
+				// else if (time > self.cu_air_finished - 9)
+			}
+			else if (G->time > (E(G->self)->cu_air_finished - 9.0f))
+			{
+				// sound (self, cu_CHAN_VOICE, "player/gasp1.wav", 1, cu_ATTN_NORM);
+				qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(54521, "player/gasp1.wav"), 1.0f, G->TRUE_);
+			}
+			// self.cu_air_finished = cu_max(self.cu_invincible_finished, time + 12);
+		}
+		F(OFS_RETURN) = qc::cu_max(E(G->self)->cu_invincible_finished, G->time + 12.0f);
+		QSETF(G->self, fld::cu_air_finished, 796836, F(OFS_RETURN));
+		// else // view is below the water
+		// if (!(self.flags & cu_FL_UNDERWATER))
+	}
+	else
+	{
+		if (!QI((float)((int)E(G->self)->flags & (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_)))
+		{
+			// self.flags |= cu_FL_UNDERWATER;
+			QSETF(G->self, fld::flags, 796844, (float)((int)E(G->self)->flags | (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_));
+			// if (self.watertype != cu_CONTENT_LAVA)
+			if (E(G->self)->watertype != G->CONTENT_LAVA_)
+			{
+				// if (self.cu_jump_flag < -300)
+				if (E(G->self)->cu_jump_flag < -300.0f)
+				{
+					// sound (self, cu_CHAN_OTHER, "misc/w_under2.wav", 1, cu_ATTN_NORM);
+					qc::sound(G->self, G->QVR_HS_RIGHT_HIP_HOLSTER_, QSTR(75869, "misc/w_under2.wav"), 1.0f, G->TRUE_);
+					// local float cu_i = 0;
+					cu_i = 0.0f;
+					// while(cu_i > self.cu_jump_flag)
+					for (;;)
+					{
+						QCPP_LOOP(3);
+						if (!(cu_i > E(G->self)->cu_jump_flag)) goto s796891;
+						// cu_i -= 75;
+						cu_i = cu_i - 75.0f;
+						// cu_b = self.absmin + cu_vec_scale(self.size, cu_Vector(random(),random(),random()));
+						v0 = E(G->self)->absmin;
+						t0 = qbi::random();
+						t1 = QI(qbi::random());
+						F(OFS_RETURN) = qbi::random();
+						QSETV(OFS_RETURN, qc::cu_Vector(t0, QF(t1), F(OFS_RETURN)));
+						cu_b = v0 + qc::cu_vec_scale(E(G->self)->size, QV(OFS_RETURN));
+						// if (pointcontents(cu_b) == cu_CONTENT_WATER)
+						QBUILTIN(qb::pointcontents, cu_b);
+						if (!(F(OFS_RETURN) == G->CONTENT_WATER_)) continue;
+						// cu_bubble_spawn(cu_b);
+						qc::cu_bubble_spawn(cu_b);
+					}
+					// }
+				}
+				// sound (self, cu_CHAN_OTHER, "misc/w_under.wav", 1, cu_ATTN_STATIC);
+				qc::sound(G->self, G->QVR_HS_RIGHT_HIP_HOLSTER_, QSTR(75868, "misc/w_under.wav"), 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			}
+			// if (self.cu_air_finished < time + self.dmg / 2)
+		}
+s796891:
+		t1 = QI(G->time + (E(G->self)->dmg / 2.0f));
+		if (E(G->self)->cu_air_finished < QF(t1))
+		{
+			// if (self.cu_pain_finished < time)
+			if (E(G->self)->cu_pain_finished < G->time)
+			{
+				// cu_T_Damage (self, world, world, cu_max(self.dmg, 1), cu_DMGTYPE_DROWNING | cu_DMGTYPE_NOARMOR);
+				F(OFS_RETURN) = qc::cu_max(E(G->self)->dmg, 1.0f);
+				qc::cu_T_Damage(G->self, G->world, G->world, F(OFS_RETURN), 68.0f);
+				// self.cu_pain_finished = time + 1;
+				t1 = QCPP_ADDRESS(G->self, fld::cu_pain_finished, 796910);
+				QCPP_STOREP(t1, QI(G->time + 1.0f));
+				// if (!cu_has_invuln(self)) // don't advance the drowning timer with pent, or we
+				t0 = qc::cu_has_invuln(G->self);
+				if (!QI(t0))
+				{
+					// self.dmg = cu_min(15, self.dmg + 1); // could recover health we didn't lose
+					F(OFS_RETURN) = qc::cu_min(15.0f, E(G->self)->dmg + 1.0f);
+					QSETF(G->self, fld::dmg, 796921, F(OFS_RETURN));
+				}
+				// if (!self.waterlevel)
+			}
+		}
+	}
+	if (!QI(E(G->self)->waterlevel))
+	{
+		// if (self.flags & cu_FL_INWATER)
+		if ((float)((int)E(G->self)->flags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
+		{
+			// sound (self, cu_CHAN_BODY, "misc/outwater.wav", 1, cu_ATTN_NORM);
+			qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(56564, "misc/outwater.wav"), 1.0f, G->TRUE_);
+			// self.flags = self.flags - cu_FL_INWATER;
+			QSETF(G->self, fld::flags, 796937, E(G->self)->flags - G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
+		}
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// if ( !(self.flags & cu_FL_INWATER) )
+	if (!QI((float)((int)E(G->self)->flags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_)))
+	{
+		// if (self.watertype == cu_CONTENT_LAVA)
+		if (E(G->self)->watertype == G->CONTENT_LAVA_)
+		{
+			// sound (self, cu_CHAN_BODY, "player/inlava.wav", 1, cu_ATTN_NORM);
+			qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(56565, "player/inlava.wav"), 1.0f, G->TRUE_);
+			// else if (self.watertype == cu_CONTENT_WATER)
+		}
+		else if (E(G->self)->watertype == G->CONTENT_WATER_)
+		{
+			// if (self.cu_jump_flag < -300)
+			if (E(G->self)->cu_jump_flag < -300.0f)
+			{
+				// sound (self, cu_CHAN_BODY, "player/h2ojump.wav", 1, cu_ATTN_NORM);
+				qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(56590, "player/h2ojump.wav"), 1.0f, G->TRUE_);
+				// else
+				// sound (self, cu_CHAN_BODY, "player/inh2o.wav", 1, cu_ATTN_NORM);
+			}
+			else
+			{
+				qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(56566, "player/inh2o.wav"), 1.0f, G->TRUE_);
+				// else if (self.watertype == cu_CONTENT_SLIME)
+			}
+		}
+		else if (E(G->self)->watertype == G->CONTENT_SLIME_)
+		{
+			// sound (self, cu_CHAN_BODY, "player/slimbrn2.wav", 1, cu_ATTN_NORM);
+			qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(56567, "player/slimbrn2.wav"), 1.0f, G->TRUE_);
+		}
+		// self.flags = self.flags + cu_FL_INWATER;
+		t1 = QCPP_ADDRESS(G->self, fld::flags, 796984);
+		QCPP_STOREP(t1, QI(E(G->self)->flags + G->QVR_VRBITS0_MAINHAND_PREVGRABBING_));
+		// self.cu_dmgtime = 0;
+		QSETF(G->self, fld::cu_dmgtime, 796986, 0.0f);
+	}
+	// if (self.watertype == cu_CONTENT_LAVA)
+	if (E(G->self)->watertype == G->CONTENT_LAVA_)
+	{
+		// if (self.cu_dmgtime < time)
+		if (E(G->self)->cu_dmgtime < G->time)
+		{
+			// if (cu_has_biosuit(self))
+			t0 = qc::cu_has_biosuit(G->self) != 0.0f;
+			if (QI(t0))
+			{
+				// self.cu_dmgtime = time + 1;
+				QSETF(G->self, fld::cu_dmgtime, 796999, G->time + 1.0f);
+				// else
+				// self.cu_dmgtime = time + 0.2;
+			}
+			else
+			{
+				QSETF(G->self, fld::cu_dmgtime, 797003, G->time + 0.200000003f);
+				// if (self.waterlevel)
+			}
+			if (E(G->self)->waterlevel != 0.0f)
+			{
+				// if (!(cu_has_biosuit(self) && pointcontents(self.origin - '0 0 7') != cu_CONTENT_LAVA))
+				t0 = qc::cu_has_biosuit(G->self);
+				t1 = QI(t0 != 0.0f);
+				if (t1)
+				{
+					QBUILTIN(qb::pointcontents, E(G->self)->origin - glm::vec3(0.0f, 0.0f, 7.0f));
+					t1 = QI(F(OFS_RETURN) != G->CONTENT_LAVA_);
+				}
+				if (!(t0 && QF(t1)))
+				{
+					// cu_T_Damage (self, world, world, 10 * self.waterlevel, cu_DMGTYPE_LAVA);
+					qc::cu_T_Damage(G->self, G->world, G->world, 10.0f * E(G->self)->waterlevel, G->QVR_VRBITS0_MAINHAND_RELOADING_);
+				}
+				// else if (self.watertype == cu_CONTENT_SLIME)
+			}
+		}
+	}
+	else if (E(G->self)->watertype == G->CONTENT_SLIME_)
+	{
+		// if (self.cu_dmgtime < time && self.cu_radsuit_finished < time)
+		t0 = E(G->self)->cu_dmgtime < G->time;
+		if (QI(t0))
+		{
+			t1 = QI(E(G->self)->cu_radsuit_finished < G->time);
+		}
+		if (t0 && QF(t1))
+		{
+			// self.cu_dmgtime = time + 1;
+			QSETF(G->self, fld::cu_dmgtime, 797039, G->time + 1.0f);
+			// cu_T_Damage (self, world, world, 4 * self.waterlevel, cu_DMGTYPE_SLIME);
+			qc::cu_T_Damage(G->self, G->world, G->world, 4.0f * E(G->self)->waterlevel, G->FL_ONGROUND_);
+		}
+		// if ( !(self.flags & cu_FL_WATERJUMP) )
+	}
+	if (!QI((float)((int)E(G->self)->flags & (int)G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_)))
+	{
+		// self.velocity = self.velocity - 0.8 * self.waterlevel * frametime * self.velocity;
+		v0 = E(G->self)->velocity - (((0.800000012f * E(G->self)->waterlevel) * G->frametime) * E(G->self)->velocity);
+		QSETV3(G->self, fld::velocity, 797059, v0);
+	}
+	// }
+	QCPP_LEAVE(); return;
+}
+
+// copper/cu_client.qc:1250
+void cu_CheckWaterJump ()
+{
+	QCPP_ENTERF(22173, 3);
+	float t1;
+	glm::vec3 cu_start, cu_end;
+	// if (self.movetype == cu_MOVETYPE_NOCLIP)
+	if (E(G->self)->movetype == G->FL_CLIENT_)
+	{
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// makevectors (self.angles);
+	QBUILTIN(qb::makevectors, E(G->self)->angles);
+	// cu_start = self.origin;
+	cu_start = E(G->self)->origin;
+	// cu_start_z = cu_start_z + 8;
+	cu_start.z = cu_start.z + 8.0f;
+	// if (v_forward_z < -0.25)
+	if (G->v_forward.z < -0.25f)
+	{
+		// return;  // don't waterjump if looking down into the water
+		QCPP_LEAVE(); return;
+	}
+	// v_forward_z = 0;
+	G->v_forward.z = 0.0f;
+	// normalize(v_forward);
+	qbi::normalize(G->v_forward);
+	// cu_end = cu_start + v_forward*24;
+	cu_end = cu_start + (G->v_forward * 24.0f);
+	// traceline (cu_start, cu_end, cu_TRUE, self);
+	QBUILTIN(qb::traceline, cu_start, cu_end, G->TRUE_, G->self);
+	// if (trace_fraction < 1)
+	if (G->trace_fraction < 1.0f)
+	{
+		// cu_start_z = cu_start_z + self.maxs_z - 8;
+		cu_start.z = (cu_start.z + E(G->self)->maxs.z) - 8.0f;
+		// cu_end = cu_start + v_forward*24;
+		cu_end = cu_start + (G->v_forward * 24.0f);
+		// self.movedir = trace_plane_normal * -50;
+		QSETV3(G->self, fld::movedir, 797091, G->trace_plane_normal * -50.0f);
+		// traceline (cu_start, cu_end, cu_TRUE, self);
+		QBUILTIN(qb::traceline, cu_start, cu_end, G->TRUE_, G->self);
+		// if (trace_fraction == 1)
+		if (G->trace_fraction == 1.0f)
+		{
+			// self.flags = self.flags | cu_FL_WATERJUMP;
+			QSETF(G->self, fld::flags, 797102, (float)((int)E(G->self)->flags | (int)G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_));
+			// self.velocity_z = 225;
+			QSETF(G->self, fld::velocity_z, 797104, 225.0f);
+			// self.flags = self.flags - (self.flags & cu_FL_JUMPRELEASED);
+			t1 = E(G->self)->flags - (float)((int)E(G->self)->flags & (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
+			QSETF(G->self, fld::flags, 797110, t1);
+			// self.teleport_time = time + 2; // safety net
+			QSETF(G->self, fld::teleport_time, 797113, G->time + 2.0f);
+			// return;
+			QCPP_LEAVE(); return;
+		}
+		// }
+	}
+	QCPP_LEAVE(); return;
+}
+
+// copper/cu_client.qc:1302
+void cu_CheckPowerups ()
+{
+	QCPP_ENTERF(22174, 3);
+	float t0;
+	// if (self.health <= 0)
+	if (E(G->self)->health <= 0.0f)
+	{
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// if (self.cu_invisible_finished)
+	if (E(G->self)->cu_invisible_finished != 0.0f)
+	{
+		// if (self.cu_invisible_finished < time + 3)
+		if (E(G->self)->cu_invisible_finished < (G->time + 3.0f))
+		{
+			// if (self.cu_invisible_time == 1)
+			if (E(G->self)->cu_invisible_time == 1.0f)
+			{
+				// sprint (self, "Ring of Shadows' magic is fading ...\n");
+				qc::sprint(G->self, QSTR(75897, "Ring of Shadows' magic is fading ...\n"));
+				// stuffcmd (self, "bf\n");
+				qc::stuffcmd(G->self, QSTR(53897, "bf\n"));
+				// sound (self, cu_CHAN_POWERUP, "items/inv2.wav", 1, cu_ATTN_NORM);
+				qc::sound(G->self, G->AID_LAVA_NAILS_, QSTR(54012, "items/inv2.wav"), 1.0f, G->TRUE_);
+				// self.cu_invisible_time = time + 1;
+				QSETF(G->self, fld::cu_invisible_time, 797144, G->time + 1.0f);
+			}
+			// if (self.cu_invisible_time < time)
+			if (E(G->self)->cu_invisible_time < G->time)
+			{
+				// self.cu_invisible_time = time + 1;
+				QSETF(G->self, fld::cu_invisible_time, 797150, G->time + 1.0f);
+				// stuffcmd (self, "bf\n");
+				qc::stuffcmd(G->self, QSTR(53897, "bf\n"));
+			}
+			// else if (self.cu_invisible_sound < time)
+		}
+		else if (E(G->self)->cu_invisible_sound < G->time)
+		{
+			// sound (self, cu_CHAN_POWERUP, "items/inv3.wav", 0.5, cu_ATTN_IDLE);
+			qc::sound(G->self, G->AID_LAVA_NAILS_, QSTR(54013, "items/inv3.wav"), 0.5f, G->VR_ATT_DAGGER_);
+			// self.cu_invisible_sound = time + ((random() * 3) + 1);
+			t0 = qbi::random() * 3.0f;
+			QSETF(G->self, fld::cu_invisible_sound, 797169, G->time + (t0 + 1.0f));
+		}
+		// if (self.cu_invisible_finished < time)
+		if (E(G->self)->cu_invisible_finished < G->time)
+		{
+			// self.items = cu_not(self.items, cu_IT_INVISIBILITY);
+			F(OFS_RETURN) = qc::cu_not(E(G->self)->items, G->QVR_VRBITS0_OFFHAND_SECONDARY_);
+			QSETF(G->self, fld::items, 797177, F(OFS_RETURN));
+			// self.cu_invisible_finished = 0;
+			QSETF(G->self, fld::cu_invisible_finished, 797179, 0.0f);
+			// self.cu_invisible_time = 0;
+			QSETF(G->self, fld::cu_invisible_time, 797181, 0.0f);
+		}
+		// self.frame = 0;
+		QSETF(G->self, fld::frame, 797183, 0.0f);
+		// self.modelindex = cu_modelindex_eyes;
+		QSETF(G->self, fld::modelindex, 797185, G->cu_modelindex_eyes);
+		// else
+		// self.modelindex = cu_modelindex_player; // don't use eyes
+	}
+	else
+	{
+		QSETF(G->self, fld::modelindex, 797188, G->cu_modelindex_player);
+		// if (self.cu_invincible_finished)
+	}
+	if (E(G->self)->cu_invincible_finished != 0.0f)
+	{
+		// if (self.cu_invincible_finished < time + 3)
+		if (E(G->self)->cu_invincible_finished < (G->time + 3.0f))
+		{
+			// if (self.cu_invincible_time == 1)
+			if (E(G->self)->cu_invincible_time == 1.0f)
+			{
+				// sprint (self, "Protection is almost burned out ...\n");
+				qc::sprint(G->self, QSTR(75898, "Protection is almost burned out ...\n"));
+				// stuffcmd (self, "bf\n");
+				qc::stuffcmd(G->self, QSTR(53897, "bf\n"));
+				// sound (self, cu_CHAN_POWERUP, "items/protect2.wav", 1, cu_ATTN_NORM);
+				qc::sound(G->self, G->AID_LAVA_NAILS_, QSTR(54004, "items/protect2.wav"), 1.0f, G->TRUE_);
+				// self.cu_invincible_time = time + 1;
+				QSETF(G->self, fld::cu_invincible_time, 797213, G->time + 1.0f);
+			}
+			// if (self.cu_invincible_time < time)
+			if (E(G->self)->cu_invincible_time < G->time)
+			{
+				// self.cu_invincible_time = time + 1;
+				QSETF(G->self, fld::cu_invincible_time, 797219, G->time + 1.0f);
+				// stuffcmd (self, "bf\n");
+				qc::stuffcmd(G->self, QSTR(53897, "bf\n"));
+			}
+			// if (self.cu_invincible_finished < time)
+		}
+		if (E(G->self)->cu_invincible_finished < G->time)
+		{
+			// self.items = cu_not(self.items, cu_IT_INVULNERABILITY);
+			F(OFS_RETURN) = qc::cu_not(E(G->self)->items, G->QVR_VRBITS0_MAINHAND_SECONDARY_);
+			QSETF(G->self, fld::items, 797230, F(OFS_RETURN));
+			// self.cu_invincible_time = 0;
+			QSETF(G->self, fld::cu_invincible_time, 797232, 0.0f);
+			// self.cu_invincible_finished = 0;
+			QSETF(G->self, fld::cu_invincible_finished, 797234, 0.0f);
+		}
+		// if (self.cu_invincible_finished > time)
+		if (E(G->self)->cu_invincible_finished > G->time)
+		{
+			// self.effects = self.effects | cu_EF_DIMLIGHT;
+			QSETF(G->self, fld::effects, 797241, (float)((int)E(G->self)->effects | (int)G->FL_CLIENT_));
+			// else
+			// self.effects = self.effects - (self.effects & cu_EF_DIMLIGHT);
+		}
+		else
+		{
+			t0 = E(G->self)->effects - (float)((int)E(G->self)->effects & (int)G->FL_CLIENT_);
+			QSETF(G->self, fld::effects, 797248, t0);
+			// if (self.cu_super_damage_finished)
+		}
+	}
+	if (E(G->self)->cu_super_damage_finished != 0.0f)
+	{
+		// if (self.cu_super_damage_finished < time + 3)
+		if (E(G->self)->cu_super_damage_finished < (G->time + 3.0f))
+		{
+			// if (self.cu_super_time == 1)
+			if (E(G->self)->cu_super_time == 1.0f)
+			{
+				// sprint (self, "Quad damage's power weakens ...\n");
+				qc::sprint(G->self, QSTR(75899, "Quad damage's power weakens ...\n"));
+				// stuffcmd (self, "bf\n");
+				qc::stuffcmd(G->self, QSTR(53897, "bf\n"));
+				// sound (self, cu_CHAN_POWERUP, "items/damage2.wav", 1, cu_ATTN_NORM);
+				qc::sound(G->self, G->AID_LAVA_NAILS_, QSTR(54017, "items/damage2.wav"), 1.0f, G->TRUE_);
+				// self.cu_super_time = time + 1;
+				QSETF(G->self, fld::cu_super_time, 797273, G->time + 1.0f);
+			}
+			// if (self.cu_super_time < time)
+			if (E(G->self)->cu_super_time < G->time)
+			{
+				// self.cu_super_time = time + 1;
+				QSETF(G->self, fld::cu_super_time, 797279, G->time + 1.0f);
+				// stuffcmd (self, "bf\n");
+				qc::stuffcmd(G->self, QSTR(53897, "bf\n"));
+			}
+			// if (self.cu_super_damage_finished < time)
+		}
+		if (E(G->self)->cu_super_damage_finished < G->time)
+		{
+			// self.items = cu_not(self.items, cu_IT_QUAD);
+			F(OFS_RETURN) = qc::cu_not(E(G->self)->items, G->QVR_VRBITS0_MAINHAND_PRIMARY_);
+			QSETF(G->self, fld::items, 797290, F(OFS_RETURN));
+			// self.cu_super_damage_finished = 0;
+			QSETF(G->self, fld::cu_super_damage_finished, 797292, 0.0f);
+			// self.cu_super_time = 0;
+			QSETF(G->self, fld::cu_super_time, 797294, 0.0f);
+		}
+		// if (self.cu_super_damage_finished > time)
+		if (E(G->self)->cu_super_damage_finished > G->time)
+		{
+			// self.effects = self.effects | cu_EF_DIMLIGHT;
+			QSETF(G->self, fld::effects, 797301, (float)((int)E(G->self)->effects | (int)G->FL_CLIENT_));
+			// else
+			// self.effects = self.effects - (self.effects & cu_EF_DIMLIGHT);
+		}
+		else
+		{
+			t0 = E(G->self)->effects - (float)((int)E(G->self)->effects & (int)G->FL_CLIENT_);
+			QSETF(G->self, fld::effects, 797308, t0);
+			// if (self.cu_radsuit_finished)
+		}
+	}
+	if (E(G->self)->cu_radsuit_finished != 0.0f)
+	{
+		// self.cu_air_finished = time + 12;  // don't drown
+		QSETF(G->self, fld::cu_air_finished, 797314, G->time + 12.0f);
+		// if (self.cu_radsuit_finished < time + 3)
+		if (E(G->self)->cu_radsuit_finished < (G->time + 3.0f))
+		{
+			// if (self.cu_rad_time == 1)
+			if (E(G->self)->cu_rad_time == 1.0f)
+			{
+				// sprint (self, "Air supply in Biosuit expiring ...\n");
+				qc::sprint(G->self, QSTR(75900, "Air supply in Biosuit expiring ...\n"));
+				// stuffcmd (self, "bf\n");
+				qc::stuffcmd(G->self, QSTR(53897, "bf\n"));
+				// sound (self, cu_CHAN_POWERUP, "items/suit2.wav", 1, cu_ATTN_NORM);
+				qc::sound(G->self, G->AID_LAVA_NAILS_, QSTR(54008, "items/suit2.wav"), 1.0f, G->TRUE_);
+				// self.cu_rad_time = time + 1;
+				QSETF(G->self, fld::cu_rad_time, 797336, G->time + 1.0f);
+			}
+			// if (self.cu_rad_time < time)
+			if (E(G->self)->cu_rad_time < G->time)
+			{
+				// self.cu_rad_time = time + 1;
+				QSETF(G->self, fld::cu_rad_time, 797342, G->time + 1.0f);
+				// stuffcmd (self, "bf\n");
+				qc::stuffcmd(G->self, QSTR(53897, "bf\n"));
+			}
+			// if (self.cu_radsuit_finished < time)
+		}
+		if (E(G->self)->cu_radsuit_finished < G->time)
+		{
+			// self.items = self.items - cu_IT_SUIT;
+			QSETF(G->self, fld::items, 797352, E(G->self)->items - G->QVR_VRBITS0_OFFHAND_PRIMARY_);
+			// self.cu_rad_time = 0;
+			QSETF(G->self, fld::cu_rad_time, 797354, 0.0f);
+			// self.cu_radsuit_finished = 0;
+			QSETF(G->self, fld::cu_radsuit_finished, 797356, 0.0f);
+		}
+		// }
+	}
+	QCPP_LEAVE(); return;
 }
 
 // copper/cu_client.qc:1529
@@ -2342,6 +3112,18 @@ void cu_NextLevel ()
 	qc::cu_NextLevel ();
 	QCPP_DONEG();
 }
+void cu_CheckRules ()
+{
+	float *const qg = qcvm->globals;
+	qc::cu_CheckRules ();
+	QCPP_DONEG();
+}
+void cu_PlayerHealthTick ()
+{
+	float *const qg = qcvm->globals;
+	qc::cu_PlayerHealthTick ();
+	QCPP_DONEG();
+}
 void cu_IntermissionThink ()
 {
 	float *const qg = qcvm->globals;
@@ -2354,11 +3136,41 @@ void cu_PlayerDeathThink ()
 	qc::cu_PlayerDeathThink ();
 	QCPP_DONEG();
 }
+void cu_PlayerJump ()
+{
+	float *const qg = qcvm->globals;
+	qc::cu_PlayerJump ();
+	QCPP_DONEG();
+}
 void cu_WaterTest ()
 {
 	float *const qg = qcvm->globals;
 	const glm::vec3 r = qc::cu_WaterTest ();
 	QSETV(OFS_RETURN, r);
+}
+void cu_PlayerWaterTest ()
+{
+	float *const qg = qcvm->globals;
+	qc::cu_PlayerWaterTest ();
+	QCPP_DONEG();
+}
+void cu_WaterMove ()
+{
+	float *const qg = qcvm->globals;
+	qc::cu_WaterMove ();
+	QCPP_DONEG();
+}
+void cu_CheckWaterJump ()
+{
+	float *const qg = qcvm->globals;
+	qc::cu_CheckWaterJump ();
+	QCPP_DONEG();
+}
+void cu_CheckPowerups ()
+{
+	float *const qg = qcvm->globals;
+	qc::cu_CheckPowerups ();
+	QCPP_DONEG();
 }
 void cu_ClientObituary ()
 {

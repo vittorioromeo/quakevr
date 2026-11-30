@@ -2804,6 +2804,50 @@ void SaveWaypoint ()
 	QCPP_LEAVE(); return;
 }
 
+// frikbot/bot_ed.qc:1625
+void SaveWays ()
+{
+	QCPP_ENTERF(9638, 5);
+	int h, f;
+	// bytecounter = 50;
+	G->bytecounter = 50.0f;
+	// filecount = 1;
+	G->filecount = 1.0f;
+	// h = strcat("maps/", mapname);
+	h = QBUILTINI(qb::strcat, QSTR(64248, "maps/"), G->mapname);
+	// f = h = zone(h);
+	QBUILTIN(qb::zone, h);
+	h = I(OFS_RETURN);
+	f = I(OFS_RETURN);
+	// h = strcat(h, ".way");
+	h = QBUILTINI(qb::strcat, h, QSTR(64253, ".way"));
+	// unzone(f);
+	QBUILTIN(qb::unzone, f);
+	// file = open(h, 2);
+	G->file = QBUILTINF(qb::open, h, 2.0f);
+	// if(file == -1)
+	if (G->file == -1.0f)
+	{
+		// bprint("Error: failed to open file\n");
+		QBUILTIN(qb::bprint, QSTR(64254, "Error: failed to open file\n"));
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// if(!fixer)
+	if (!G->fixer)
+	{
+		// fixer = spawn();
+		G->fixer = QBUILTINI(qb::spawn);
+		// fixer.nextthink = time + 0.01;
+		QSETF(G->fixer, fld::nextthink, 439765, G->time + 0.00999999978f);
+		// fixer.think = SaveWaypoint;
+		QSETI(G->fixer, fld::think, 439767, G->SaveWaypoint);
+		// fixer.enemy = world;
+		QSETI(G->fixer, fld::enemy, 439769, G->world);
+	}
+	// };
+	QCPP_LEAVE(); return;
+}
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
@@ -2861,6 +2905,12 @@ void SaveWaypoint ()
 {
 	float *const qg = qcvm->globals;
 	qc::SaveWaypoint ();
+	QCPP_DONEG();
+}
+void SaveWays ()
+{
+	float *const qg = qcvm->globals;
+	qc::SaveWays ();
 	QCPP_DONEG();
 }
 } // namespace qct

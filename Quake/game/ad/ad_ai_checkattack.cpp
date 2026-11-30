@@ -379,6 +379,40 @@ void ad_ShamCheckAttack ()
 	QCPP_LEAVE(); return;
 }
 
+// ad/ad_ai_checkattack.qc:185
+void ad_GugCheckAttack ()
+{
+	QCPP_ENTERF(10265, 3);
+	float t0;
+	// if (ad_ai_checkmelee(ad_MONAI_MELEEGUG,ad_MONAI_MELEEZTALL)) {
+	t0 = qc::ad_ai_checkmelee(G->ad_MONAI_MELEEGUG, G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f;
+	if (QI(t0))
+	{
+		// self.ad_attack_state = ad_AS_MELEE;
+		QSETF(G->self, fld::ad_attack_state, 479095, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		// if (VR_MeleeArc_Launch()) self.ad_th_melee (); // AD support: melee arc: facing away, it turns first (ad_ai_run_melee; fight.qc)
+		t0 = qc::VR_MeleeArc_Launch() != 0.0f;
+		if (QI(t0))
+		{
+			QCALLD(E(G->self)->ad_th_melee);
+		}
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// if (!ad_enemy_vis) return;
+	if (!QI(G->ad_enemy_vis))
+	{
+		QCPP_LEAVE(); return;
+	}
+	// if (time < self.ad_attack_finished) return;
+	if (G->time < E(G->self)->ad_attack_finished)
+	{
+		QCPP_LEAVE(); return;
+	}
+	// };
+	QCPP_LEAVE(); return;
+}
+
 // ad/ad_ai_checkattack.qc:206
 void ad_BogLordCheckAttack ()
 {
@@ -3468,6 +3502,138 @@ void ad_JusticeCheckAttack ()
 	QCPP_LEAVE(); return;
 }
 
+// ad/ad_ai_checkattack.qc:2000
+void ad_BaronCheckAttack ()
+{
+	QCPP_ENTERF(10301, 5);
+	float t1;
+	int t0;
+	// if (self.enemy.flags & ad_FL_MONSTER) {
+	if ((float)((int)E(E(G->self)->enemy)->flags & (int)G->FL_MONSTER_) != 0.0f)
+	{
+		// if (self.ad_enemydist > self.ad_meleerange) self.ad_attack_state = ad_AS_MISSILE;
+		if (E(G->self)->ad_enemydist > E(G->self)->ad_meleerange)
+		{
+			QSETF(G->self, fld::ad_attack_state, 481643, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+			// return;
+			QCPP_LEAVE(); return;
+		}
+		// else self.ad_attack_state = ad_AS_MELEE;
+		QSETF(G->self, fld::ad_attack_state, 481646, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// if (self.ad_movespeed < 0) {
+	if (E(G->self)->ad_movespeed < 0.0f)
+	{
+		// if (time < self.ad_attack_finished) return;
+		if (G->time < E(G->self)->ad_attack_finished)
+		{
+			QCPP_LEAVE(); return;
+		}
+		// if (ad_visblocked(self.enemy)) return;
+		t0 = QI(qc::ad_visblocked(QI(QF(E(G->self)->enemy))) != 0.0f);
+		if (t0)
+		{
+			QCPP_LEAVE(); return;
+		}
+		// ad_SUB_AttackFinished (1 + 2*random());
+		t0 = QI(2.0f * qbi::random());
+		qc::ad_SUB_AttackFinished(1.0f + QF(t0));
+		// self.ad_attack_state = ad_AS_MISSILE;
+		QSETF(G->self, fld::ad_attack_state, 481665, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// if (self.enemy.flags & ad_FL_CLIENT && self.enemy.ad_moditems & ad_IT_ARTBLASTBELT)
+	t0 = QI((float)((int)E(E(G->self)->enemy)->flags & (int)G->FL_CLIENT_));
+	t1 = QF(t0) != 0.0f;
+	if (QI(t1))
+	{
+		t1 = (float)((int)E(E(G->self)->enemy)->ad_moditems & (int)G->QVR_VRBITS0_OFFHAND_SECONDARY_);
+	}
+	if (QF(t0) && t1)
+	{
+		// self.ad_attack_chance = random();
+		F(OFS_RETURN) = qbi::random();
+		QSETF(G->self, fld::ad_attack_chance, 481679, F(OFS_RETURN));
+		// else self.ad_attack_chance = 0;
+	}
+	else
+	{
+		QSETF(G->self, fld::ad_attack_chance, 481682, 0.0f);
+		// if (self.ad_enemydist < ad_MONAI_MELEEBARON && self.ad_attack_chance < 0.5) {
+	}
+	t0 = QI(E(G->self)->ad_enemydist < G->MAX_CHARMER_DISTANCE_);
+	if (t0)
+	{
+		t1 = E(G->self)->ad_attack_chance < 0.5f;
+	}
+	if (QF(t0) && t1)
+	{
+		// self.ad_attack_state = ad_AS_MELEE;
+		QSETF(G->self, fld::ad_attack_state, 481691, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// if (!ad_enemy_vis) return;
+	if (!QI(G->ad_enemy_vis))
+	{
+		QCPP_LEAVE(); return;
+	}
+	// if (ad_visblocked(self.enemy)) return;
+	t0 = QI(qc::ad_visblocked(QI(QF(E(G->self)->enemy))) != 0.0f);
+	if (t0)
+	{
+		QCPP_LEAVE(); return;
+	}
+	// if ( self.jump_flag < time && ad_infront(self.enemy) ) {
+	t0 = QI(E(G->self)->jump_flag < G->time);
+	if (t0)
+	{
+		F(OFS_RETURN) = qc::ad_infront(QI(QF(E(G->self)->enemy)));
+	}
+	if (QF(t0) && F(OFS_RETURN))
+	{
+		// if (self.enemy.origin_z <= self.origin_z) {
+		if (E(E(G->self)->enemy)->origin.z <= E(G->self)->origin.z)
+		{
+			// if (self.ad_enemydist > self.ad_jumprange_x &&
+			t1 = E(G->self)->ad_jumprange.x;
+			t0 = QI(E(G->self)->ad_enemydist > t1);
+			if (t0)
+			{
+				// self.ad_enemydist < self.ad_jumprange_y) {
+				t1 = E(G->self)->ad_enemydist < E(G->self)->ad_jumprange.y;
+			}
+			if (QF(t0) && t1)
+			{
+				// ad_SUB_AttackFinished (random());
+				qc::ad_SUB_AttackFinished(qbi::random());
+				// self.ad_jumptouch = world;  // Reset last object touched
+				QSETI(G->self, fld::ad_jumptouch, 481725, G->world);
+				// self.count = 0;    // Number of times jumped
+				QSETF(G->self, fld::count, 481727, 0.0f);
+				// self.ad_th_jump ();
+				QCALLD(E(G->self)->ad_th_jump);
+				// return;
+				QCPP_LEAVE(); return;
+			}
+			// if (time < self.ad_attack_finished) return;
+		}
+	}
+	if (G->time < E(G->self)->ad_attack_finished)
+	{
+		QCPP_LEAVE(); return;
+	}
+	// self.ad_attack_state = ad_AS_MISSILE;
+	QSETF(G->self, fld::ad_attack_state, 481736, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	// ad_SUB_AttackFinished (1 + random());
+	qc::ad_SUB_AttackFinished(1.0f + qbi::random());
+	// };
+	QCPP_LEAVE(); return;
+}
+
 // ad/ad_ai_checkattack.qc:2076
 void ad_DCrossCheckAttack ()
 {
@@ -4652,6 +4818,12 @@ void ad_ShamCheckAttack ()
 	qc::ad_ShamCheckAttack ();
 	QCPP_DONEG();
 }
+void ad_GugCheckAttack ()
+{
+	float *const qg = qcvm->globals;
+	qc::ad_GugCheckAttack ();
+	QCPP_DONEG();
+}
 void ad_BogLordCheckAttack ()
 {
 	float *const qg = qcvm->globals;
@@ -4860,6 +5032,12 @@ void ad_JusticeCheckAttack ()
 {
 	float *const qg = qcvm->globals;
 	qc::ad_JusticeCheckAttack ();
+	QCPP_DONEG();
+}
+void ad_BaronCheckAttack ()
+{
+	float *const qg = qcvm->globals;
+	qc::ad_BaronCheckAttack ();
 	QCPP_DONEG();
 }
 void ad_DCrossCheckAttack ()

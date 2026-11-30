@@ -287,6 +287,66 @@ void dynamiclight ()
 	QCPP_LEAVE(); return;
 }
 
+// vr_mg_lights.qc:41
+void MG_InitLightStyles ()
+{
+	QCPP_ENTERF(1748, 3);
+	// lightstyle(0, "m");
+	F(OFS_PARM0) = 0.0f;
+	I(OFS_PARM1) = QSTR(55419, "m");
+	QCPP_BUILTIN(149328, 2, 31); // lightstyle
+	// lightstyle(1, "mmnmmommommnonmmonqnmmo");
+	F(OFS_PARM0) = 1.0f;
+	I(OFS_PARM1) = QSTR(55422, "mmnmmommommnonmmonqnmmo");
+	QCPP_BUILTIN(149331, 2, 31); // lightstyle
+	// lightstyle(2, "abcdefghijklmnopqrstuvwxyzyxwvutsrqponmlkjihgfedcba");
+	F(OFS_PARM0) = 2.0f;
+	I(OFS_PARM1) = QSTR(55423, "abcdefghijklmnopqrstuvwxyzyxwvutsrqponmlkjihgfedcba");
+	QCPP_BUILTIN(149334, 2, 31); // lightstyle
+	// lightstyle(3, "mmmmmaaaaammmmmaaaaaabcdefgabcdefg");
+	F(OFS_PARM0) = 3.0f;
+	I(OFS_PARM1) = QSTR(55424, "mmmmmaaaaammmmmaaaaaabcdefgabcdefg");
+	QCPP_BUILTIN(149337, 2, 31); // lightstyle
+	// lightstyle(4, "ma");
+	F(OFS_PARM0) = 4.0f;
+	I(OFS_PARM1) = QSTR(55425, "ma");
+	QCPP_BUILTIN(149340, 2, 31); // lightstyle
+	// lightstyle(5,"jklmnopqrstuvwxyzyxwvutsrqponmlkj");
+	F(OFS_PARM0) = 5.0f;
+	I(OFS_PARM1) = QSTR(55426, "jklmnopqrstuvwxyzyxwvutsrqponmlkj");
+	QCPP_BUILTIN(149343, 2, 31); // lightstyle
+	// lightstyle(6, "nmonqnmomnmomomno");
+	F(OFS_PARM0) = 6.0f;
+	I(OFS_PARM1) = QSTR(55427, "nmonqnmomnmomomno");
+	QCPP_BUILTIN(149346, 2, 31); // lightstyle
+	// lightstyle(7, "mmmaaaabcdefgmmmmaaaammmaamm");
+	F(OFS_PARM0) = 7.0f;
+	I(OFS_PARM1) = QSTR(55428, "mmmaaaabcdefgmmmmaaaammmaamm");
+	QCPP_BUILTIN(149349, 2, 31); // lightstyle
+	// lightstyle(8, "mmmaaammmaaammmabcdefaaaammmmabcdefmmmaaaa");
+	F(OFS_PARM0) = 8.0f;
+	I(OFS_PARM1) = QSTR(55429, "mmmaaammmaaammmabcdefaaaammmmabcdefmmmaaaa");
+	QCPP_BUILTIN(149352, 2, 31); // lightstyle
+	// lightstyle(9, "aaaaaaaazzzzzzzz");
+	F(OFS_PARM0) = 9.0f;
+	I(OFS_PARM1) = QSTR(55430, "aaaaaaaazzzzzzzz");
+	QCPP_BUILTIN(149355, 2, 31); // lightstyle
+	// lightstyle(10, "mmamammmmammamamaaamammma");
+	F(OFS_PARM0) = 10.0f;
+	I(OFS_PARM1) = QSTR(55431, "mmamammmmammamamaaamammma");
+	QCPP_BUILTIN(149358, 2, 31); // lightstyle
+	// lightstyle(11, "abcdefghijklmnopqrrqponmlkjihgfedcba");
+	F(OFS_PARM0) = 11.0f;
+	I(OFS_PARM1) = QSTR(55432, "abcdefghijklmnopqrrqponmlkjihgfedcba");
+	QCPP_BUILTIN(149361, 2, 31); // lightstyle
+	// lightstyle(63, "a");
+	F(OFS_PARM0) = 63.0f;
+	I(OFS_PARM1) = QSTR(55407, "a");
+	QCPP_BUILTIN(149364, 2, 31); // lightstyle
+	// }
+	QCPP_LEAVE(); return;
+}
+
 // vr_mg_lights.qc:92
 int MG_LightFractionToStyle (float frac)
 {
@@ -609,6 +669,12 @@ void dynamiclight ()
 {
 	float *const qg = qcvm->globals;
 	qc::dynamiclight ();
+	QCPP_DONEG();
+}
+void MG_InitLightStyles ()
+{
+	float *const qg = qcvm->globals;
+	qc::MG_InitLightStyles ();
 	QCPP_DONEG();
 }
 void MG_LightFractionToStyle ()

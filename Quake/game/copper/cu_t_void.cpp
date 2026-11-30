@@ -149,6 +149,71 @@ void cu_TintScreenColor (int cu_who, float cu_amt, glm::vec3 cu_color)
 	QCPP_LEAVE(); return;
 }
 
+// copper/cu_t_void.qc:97
+void cu_TintScreenFog (int cu_who, float cu_amt, glm::vec3 cu_color)
+{
+	QCPP_ENTERF(22699, 2);
+	float cu_s, cu_d, cu_dx, t0;
+	glm::vec3 cu_c;
+	// if (!cu_who.cu_fog_density2)
+	if (!QI(E(cu_who)->cu_fog_density2))
+	{
+		// if (!cu_who.fog_density)
+		if (!QI(E(cu_who)->fog_density))
+		{
+			// cu_who.cu_fog_density2 = -1;
+			QSETF(cu_who, fld::cu_fog_density2, 812128, -1.0f);
+			// cu_who.fog_color = cu_color;
+			QSETV3(cu_who, fld::fog_color, 812130, cu_color);
+			// cu_who.cu_fog_color2 = cu_color;
+			QSETV3(cu_who, fld::cu_fog_color2, 812132, cu_color);
+			// else
+			// cu_who.cu_fog_color2 = cu_who.fog_color;
+		}
+		else
+		{
+			QSETV3(cu_who, fld::cu_fog_color2, 812136, E(cu_who)->fog_color);
+			// cu_who.cu_fog_density2 = cu_who.fog_density;
+			QSETF(cu_who, fld::cu_fog_density2, 812139, E(cu_who)->fog_density);
+			// cu_who.cu_fog_sky2 = cu_who.cu_fog_sky;
+			QSETF(cu_who, fld::cu_fog_sky2, 812142, E(cu_who)->cu_fog_sky);
+			// if (cu_color_x > 1 || cu_color_y > 1 || cu_color_z > 1)
+		}
+	}
+	t0 = (cu_color.x > 1.0f) || (cu_color.y > 1.0f);
+	if (t0 || (cu_color.z > 1.0f))
+	{
+		// cu_color /= 255;
+		cu_color = cu_color * 0.00392156886f;
+	}
+	// cu_c = cu_lerpVector(cu_who.cu_fog_color2, cu_color, cu_amt);
+	cu_c = qc::cu_lerpVector(E(cu_who)->cu_fog_color2, cu_color, cu_amt);
+	// cu_s = cu_lerp(cu_who.cu_fog_sky2, 1, cu_amt);
+	cu_s = qc::cu_lerp(E(cu_who)->cu_fog_sky2, 1.0f, cu_amt);
+	// cu_d = cu_sqrt(cu_sqrt(cu_who.cu_fog_density2)); // un-steepen the existing value so we can map it linearly
+	cu_d = qc::cu_sqrt(qc::cu_sqrt(E(cu_who)->cu_fog_density2));
+	// cu_d = cu_lerp(cu_d, 1, cu_amt);
+	cu_d = qc::cu_lerp(cu_d, 1.0f, cu_amt);
+	// cu_d = cu_d * cu_d * cu_d * cu_d; // the re-steepening
+	cu_d = ((cu_d * cu_d) * cu_d) * cu_d;
+	// if (cu_d > 0.5)
+	if (cu_d > 0.5f)
+	{
+		// cu_dx = (cu_d-0.5) * 2;
+		cu_dx = (cu_d + -0.5f) * 2.0f;
+		// cu_d += cu_dx*cu_dx*20;
+		cu_d = cu_d + ((cu_dx * cu_dx) * 20.0f);
+	}
+	// cu_noTint = 0; // hack
+	G->cu_noTint = 0.0f;
+	// cu_fog_set(cu_who, cu_d, cu_c, cu_s);
+	qc::cu_fog_set(cu_who, cu_d, cu_c, cu_s);
+	// cu_noTint = 1;
+	G->cu_noTint = 1.0f;
+	// }
+	QCPP_LEAVE(); return;
+}
+
 // copper/cu_t_void.qc:149
 void cu_void_unplunge (int cu_e)
 {
@@ -875,6 +940,12 @@ void cu_TintScreenColor ()
 {
 	float *const qg = qcvm->globals;
 	qc::cu_TintScreenColor (I(OFS_PARM0), F(OFS_PARM1), QV(OFS_PARM2));
+	QCPP_DONEG();
+}
+void cu_TintScreenFog ()
+{
+	float *const qg = qcvm->globals;
+	qc::cu_TintScreenFog (I(OFS_PARM0), F(OFS_PARM1), QV(OFS_PARM2));
 	QCPP_DONEG();
 }
 void cu_void_unplunge ()

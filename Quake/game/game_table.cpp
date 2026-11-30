@@ -418,77 +418,77 @@ static const QCppFunction qcpp_functions[] = {
 	{"WeaponInst_PackHot", &qct::WeaponInst_PackHot},
 	{"WeaponInst_UnpackHotOne", &qct::WeaponInst_UnpackHotOne},
 	{"WeaponInst_UnpackHot", &qct::WeaponInst_UnpackHot},
-	{"", nullptr}, // (qcidiom2: isHolsterHotspot, named nowhere)
-	{"", nullptr}, // (qcidiom2: VRGetHandPos, named nowhere)
-	{"", nullptr}, // (qcidiom2: VRGetHandRot, named nowhere)
-	{"", nullptr}, // (qcidiom2: VRGetHandVel, named nowhere)
-	{"", nullptr}, // (qcidiom2: VRGetHandThrowVel, named nowhere)
-	{"", nullptr}, // (qcidiom2: VRGetHandAVel, named nowhere)
-	{"", nullptr}, // (qcidiom2: VRGetHandThrowPos, named nowhere)
-	{"", nullptr}, // (qcidiom2: VRGetHandThrowFlick, named nowhere)
-	{"", nullptr}, // (qcidiom2: VRGetHandThrowAge, named nowhere)
-	{"", nullptr}, // (qcidiom2: VRGetMuzzlePos, named nowhere)
+	{"isHolsterHotspot", &qct::isHolsterHotspot},
+	{"VRGetHandPos", &qct::VRGetHandPos},
+	{"VRGetHandRot", &qct::VRGetHandRot},
+	{"VRGetHandVel", &qct::VRGetHandVel},
+	{"VRGetHandThrowVel", &qct::VRGetHandThrowVel},
+	{"VRGetHandAVel", &qct::VRGetHandAVel},
+	{"VRGetHandThrowPos", &qct::VRGetHandThrowPos},
+	{"VRGetHandThrowFlick", &qct::VRGetHandThrowFlick},
+	{"VRGetHandThrowAge", &qct::VRGetHandThrowAge},
+	{"VRGetMuzzlePos", &qct::VRGetMuzzlePos},
 	{"VRGetWeaponFireRot", &qct::VRGetWeaponFireRot},
 	{"VRGetWeaponFireRotFwd", &qct::VRGetWeaponFireRotFwd},
 	{"VR_WeaponFired", &qct::VR_WeaponFired},
 	{"VRForwardOf", &qct::VRForwardOf},
 	{"asPainFn", &qct::asPainFn},
 	{"fromPainToTouchFn", &qct::fromPainToTouchFn},
-	{"", nullptr}, // (qcidiom2: VRGetMeleeHitSoundPlayed, named nowhere)
+	{"VRGetMeleeHitSoundPlayed", &qct::VRGetMeleeHitSoundPlayed},
 	{"VRSetMeleeHitSoundPlayed", &qct::VRSetMeleeHitSoundPlayed},
-	{"", nullptr}, // (qcidiom2: VRGetGunChannel, named nowhere)
+	{"VRGetGunChannel", &qct::VRGetGunChannel},
 	{"VR_SoundVaried", &qct::VR_SoundVaried},
-	{"", nullptr}, // (qcidiom2: VRGetHandChannel, named nowhere)
-	{"", nullptr}, // (qcidiom2: VRGetFireButtonPressed, named nowhere)
-	{"", nullptr}, // (qcidiom2: VRGetAttackFinished, named nowhere)
+	{"VRGetHandChannel", &qct::VRGetHandChannel},
+	{"VRGetFireButtonPressed", &qct::VRGetFireButtonPressed},
+	{"VRGetAttackFinished", &qct::VRGetAttackFinished},
 	{"VRSetAttackFinished", &qct::VRSetAttackFinished},
-	{"", nullptr}, // (qcidiom2: VRGetWeaponFrame, named nowhere)
+	{"VRGetWeaponFrame", &qct::VRGetWeaponFrame},
 	{"VRSetWeaponFrame", &qct::VRSetWeaponFrame},
 	{"VRSetAmmoCounter", &qct::VRSetAmmoCounter},
-	{"", nullptr}, // (qcidiom2: VRGetWeaponFlags, named nowhere)
+	{"VRGetWeaponFlags", &qct::VRGetWeaponFlags},
 	{"VRSetWeaponFlags", &qct::VRSetWeaponFlags},
 	{"VRSetWeaponClipSize", &qct::VRSetWeaponClipSize},
-	{"", nullptr}, // (qcidiom2: VRGetLavaGunFired, named nowhere)
+	{"VRGetLavaGunFired", &qct::VRGetLavaGunFired},
 	{"VRSetLavaGunFired", &qct::VRSetLavaGunFired},
-	{"", nullptr}, // (qcidiom2: VRHandsTracked, named nowhere)
-	{"", nullptr}, // (qcidiom2: VRGetEntFireButtonPressed, named nowhere)
-	{"", nullptr}, // (qcidiom2: VRGetEntSecondaryPressed, named nowhere)
-	{"", nullptr}, // (qcidiom2: VRGetEntPrimaryPressed, named nowhere)
+	{"VRHandsTracked", &qct::VRHandsTracked},
+	{"VRGetEntFireButtonPressed", &qct::VRGetEntFireButtonPressed},
+	{"VRGetEntSecondaryPressed", &qct::VRGetEntSecondaryPressed},
+	{"VRGetEntPrimaryPressed", &qct::VRGetEntPrimaryPressed},
 	{"VRGetHeadPos", &qct::VRGetHeadPos},
-	{"", nullptr}, // (qcidiom2: VRGetEntHandPos, named nowhere)
-	{"", nullptr}, // (qcidiom2: VRGetEntHandRot, named nowhere)
-	{"", nullptr}, // (qcidiom2: VRGetEntHandVel, named nowhere)
+	{"VRGetEntHandPos", &qct::VRGetEntHandPos},
+	{"VRGetEntHandRot", &qct::VRGetEntHandRot},
+	{"VRGetEntHandVel", &qct::VRGetEntHandVel},
 	{"VRGetEntHandVelU", &qct::VRGetEntHandVelU},
 	{"VRGetCurrentAmmo", &qct::VRGetCurrentAmmo},
 	{"VRIsAmmolessWeapon", &qct::VRIsAmmolessWeapon},
-	{"", nullptr}, // (qcidiom2: VRGetOtherHand, named nowhere)
+	{"VRGetOtherHand", &qct::VRGetOtherHand},
 	{"VRPassEntWeapon", &qct::VRPassEntWeapon},
 	{"VRSetEntWeapon", &qct::VRSetEntWeapon},
 	{"VRSetEntWeaponFlags", &qct::VRSetEntWeaponFlags},
 	{"VRGetEntWeapon", &qct::VRGetEntWeapon},
-	{"", nullptr}, // (qcidiom2: VRGetEntWeaponFlags, named nowhere)
+	{"VRGetEntWeaponFlags", &qct::VRGetEntWeaponFlags},
 	{"VRGetEntWeaponPtr", &qct::VRGetEntWeaponPtr},
 	{"VRGetEntWeaponFlagsPtr", &qct::VRGetEntWeaponFlagsPtr},
-	{"", nullptr}, // (qcidiom2: VRIsHandWeaponless, named nowhere)
+	{"VRIsHandWeaponless", &qct::VRIsHandWeaponless},
 	{"VRIsHandEmpty", &qct::VRIsHandEmpty},
-	{"", nullptr}, // (qcidiom2: VRIsHandCarryingByForegrip, named nowhere)
+	{"VRIsHandCarryingByForegrip", &qct::VRIsHandCarryingByForegrip},
 	{"VRSetHandEmpty", &qct::VRSetHandEmpty},
-	{"", nullptr}, // (qcidiom2: VRGetWeapon, named nowhere)
-	{"", nullptr}, // (qcidiom2: VRIsEntHandGrabbingBit, named nowhere)
-	{"", nullptr}, // (qcidiom2: VRIsEntHandPrevGrabbingBit, named nowhere)
-	{"", nullptr}, // (qcidiom2: VRIsEntHandReloadingBit, named nowhere)
-	{"", nullptr}, // (qcidiom2: VRIsEntHandReloadFlickingBit, named nowhere)
+	{"VRGetWeapon", &qct::VRGetWeapon},
+	{"VRIsEntHandGrabbingBit", &qct::VRIsEntHandGrabbingBit},
+	{"VRIsEntHandPrevGrabbingBit", &qct::VRIsEntHandPrevGrabbingBit},
+	{"VRIsEntHandReloadingBit", &qct::VRIsEntHandReloadingBit},
+	{"VRIsEntHandReloadFlickingBit", &qct::VRIsEntHandReloadFlickingBit},
 	{"VRIsTouchingHandFake", &qct::VRIsTouchingHandFake},
 	{"VRGetTouchingHand", &qct::VRGetTouchingHand},
 	{"VRIsHandtouchHandFake", &qct::VRIsHandtouchHandFake},
 	{"VRGetHandtouchHand", &qct::VRGetHandtouchHand},
-	{"", nullptr}, // (qcidiom2: VRHasBit, named nowhere)
+	{"VRHasBit", &qct::VRHasBit},
 	{"VRSetBit", &qct::VRSetBit},
-	{"", nullptr}, // (qcidiom2: VRGetOffHandGrabbingBit, named nowhere)
-	{"", nullptr}, // (qcidiom2: VRGetOffHandPrevGrabbingBit, named nowhere)
-	{"", nullptr}, // (qcidiom2: VRGetMainHandGrabbingBit, named nowhere)
-	{"", nullptr}, // (qcidiom2: VRGetMainHandPrevGrabbingBit, named nowhere)
-	{"", nullptr}, // (qcidiom2: VRGet2HAiming, named nowhere)
+	{"VRGetOffHandGrabbingBit", &qct::VRGetOffHandGrabbingBit},
+	{"VRGetOffHandPrevGrabbingBit", &qct::VRGetOffHandPrevGrabbingBit},
+	{"VRGetMainHandGrabbingBit", &qct::VRGetMainHandGrabbingBit},
+	{"VRGetMainHandPrevGrabbingBit", &qct::VRGetMainHandPrevGrabbingBit},
+	{"VRGet2HAiming", &qct::VRGet2HAiming},
 	{"VRSetTeleporting", &qct::VRSetTeleporting},
 	{"VRSetOffHandGrabbingBit", &qct::VRSetOffHandGrabbingBit},
 	{"VRSetOffHandPrevGrabbingBit", &qct::VRSetOffHandPrevGrabbingBit},
@@ -578,13 +578,13 @@ static const QCppFunction qcpp_functions[] = {
 	QVR_TEST_FN("VR_Test_Spawn", qct::VR_Test_Spawn),
 	QVR_TEST_FN("VR_TestsFrame", qct::VR_TestsFrame),
 	{"VR_HandGrabUtil_Impl_UpdateStateForHand", &qct::VR_HandGrabUtil_Impl_UpdateStateForHand},
-	{"", nullptr}, // (qcidiom2: VR_HandGrabUtil_Impl_GetLastGrabTime, named nowhere)
-	{"", nullptr}, // (qcidiom2: VR_HandGrabUtil_Impl_GetLastReleaseTime, named nowhere)
+	{"VR_HandGrabUtil_Impl_GetLastGrabTime", &qct::VR_HandGrabUtil_Impl_GetLastGrabTime},
+	{"VR_HandGrabUtil_Impl_GetLastReleaseTime", &qct::VR_HandGrabUtil_Impl_GetLastReleaseTime},
 	{"VR_HandGrabUtil_UpdateState", &qct::VR_HandGrabUtil_UpdateState},
-	{"", nullptr}, // (qcidiom2: VR_HandGrabUtil_IsHandGrabbing, named nowhere)
-	{"", nullptr}, // (qcidiom2: VR_HandGrabUtil_IsHandPrevGrabbing, named nowhere)
+	{"VR_HandGrabUtil_IsHandGrabbing", &qct::VR_HandGrabUtil_IsHandGrabbing},
+	{"VR_HandGrabUtil_IsHandPrevGrabbing", &qct::VR_HandGrabUtil_IsHandPrevGrabbing},
 	{"VR_HandGrabUtil_StartedHandGrabbing", &qct::VR_HandGrabUtil_StartedHandGrabbing},
-	{"", nullptr}, // (qcidiom2: VR_HandGrabUtil_IsHandReloadFlicking, named nowhere)
+	{"VR_HandGrabUtil_IsHandReloadFlicking", &qct::VR_HandGrabUtil_IsHandReloadFlicking},
 	{"VR_FoeGrab_HandHolds", &qct::VR_FoeGrab_HandHolds},
 	{"WeaponIdToDamageCredit", &qct::WeaponIdToDamageCredit},
 	{"VR_DamageCredit_SetWeapon", &qct::VR_DamageCredit_SetWeapon},
@@ -665,7 +665,7 @@ static const QCppFunction qcpp_functions[] = {
 	{"ai_stand", &qct::ai_stand},
 	{"ai_turn", &qct::ai_turn},
 	{"ai_turn_in_place", &qct::ai_turn_in_place},
-	{"", nullptr}, // (qcidiom2: ChooseTurn, named nowhere)
+	{"ChooseTurn", &qct::ChooseTurn},
 	{"FacingIdeal", &qct::FacingIdeal},
 	{"CheckAnyAttack", &qct::CheckAnyAttack},
 	{"ai_run_melee", &qct::ai_run_melee},
@@ -760,7 +760,7 @@ static const QCppFunction qcpp_functions[] = {
 	{"T_Damage_VRMelee", &qct::T_Damage_VRMelee},
 	{"VR_ExplosionRumble", &qct::VR_ExplosionRumble},
 	{"T_RadiusDamage", &qct::T_RadiusDamage},
-	{"", nullptr}, // (qcidiom2: T_BeamDamage, named nowhere)
+	{"T_BeamDamage", &qct::T_BeamDamage},
 	QVR_TEST_FN("VR_TestOnly", qct::VR_TestOnly),
 	QVR_TEST_FN("VR_TestSkips", qct::VR_TestSkips),
 	QVR_TEST_FN("VR_TestKill_Frame", qct::VR_TestKill_Frame),
@@ -910,10 +910,10 @@ static const QCppFunction qcpp_functions[] = {
 	{"SUB_Remove", &qct::SUB_Remove},
 	{"SetMovedir", &qct::SetMovedir},
 	{"InitTrigger", &qct::InitTrigger},
-	{"", nullptr}, // (qcidiom2: SUB_CalcMoveEnt, named nowhere)
+	{"SUB_CalcMoveEnt", &qct::SUB_CalcMoveEnt},
 	{"SUB_CalcMove", &qct::SUB_CalcMove},
 	{"SUB_CalcMoveDone", &qct::SUB_CalcMoveDone},
-	{"", nullptr}, // (qcidiom2: SUB_CalcAngleMoveEnt, named nowhere)
+	{"SUB_CalcAngleMoveEnt", &qct::SUB_CalcAngleMoveEnt},
 	{"SUB_CalcAngleMove", &qct::SUB_CalcAngleMove},
 	{"SUB_CalcAngleMoveDone", &qct::SUB_CalcAngleMoveDone},
 	{"DelayThink", &qct::DelayThink},
@@ -1587,7 +1587,7 @@ static const QCppFunction qcpp_functions[] = {
 	{"VR_Mat_Row", &qct::VR_Mat_Row},
 	{"VR_Mat_Is", &qct::VR_Mat_Is},
 	{"VR_Mat_Has", &qct::VR_Mat_Has},
-	{"", nullptr}, // (qcidiom2: VR_Mat_Plates, named nowhere)
+	{"VR_Mat_Plates", &qct::VR_Mat_Plates},
 	{"VR_Crates_Precache", &qct::VR_Crates_Precache},
 	{"VR_Crate_Is", &qct::VR_Crate_Is},
 	{"VR_CratePiece_Is", &qct::VR_CratePiece_Is},
@@ -1774,7 +1774,7 @@ static const QCppFunction qcpp_functions[] = {
 	{"MG_rotate_object_continuously_use", &qct::MG_rotate_object_continuously_use},
 	{"rotate_object_continuously", &qct::rotate_object_continuously},
 	{"dynamiclight", &qct::dynamiclight},
-	{"", nullptr}, // (qcidiom2: MG_InitLightStyles, named nowhere)
+	{"MG_InitLightStyles", &qct::MG_InitLightStyles},
 	{"MG_LightFractionToStyle", &qct::MG_LightFractionToStyle},
 	{"MG_LightFractionToStyleHalf", &qct::MG_LightFractionToStyleHalf},
 	{"MG_target_lightramp_setlight", &qct::MG_target_lightramp_setlight},
@@ -1837,8 +1837,8 @@ static const QCppFunction qcpp_functions[] = {
 	{"MG_SUB_FadeTargets", &qct::MG_SUB_FadeTargets},
 	{"MG_spawn_fade_manager", &qct::MG_spawn_fade_manager},
 	{"trigger_fade", &qct::trigger_fade},
-	{"", nullptr}, // (qcidiom2: MG_SUB_Freeze, named nowhere)
-	{"", nullptr}, // (qcidiom2: MG_SUB_Unfreeze, named nowhere)
+	{"MG_SUB_Freeze", &qct::MG_SUB_Freeze},
+	{"MG_SUB_Unfreeze", &qct::MG_SUB_Unfreeze},
 	{"MG_SUB_FreezeTargets", &qct::MG_SUB_FreezeTargets},
 	{"trigger_freeze", &qct::trigger_freeze},
 	{"MG_ButtonCanTouch", &qct::MG_ButtonCanTouch},
@@ -1875,7 +1875,7 @@ static const QCppFunction qcpp_functions[] = {
 	{"info_horde_item", &qct::info_horde_item},
 	{"info_horde_key", &qct::info_horde_key},
 	{"MGH_PrecacheMonsters", &qct::MGH_PrecacheMonsters},
-	{"", nullptr}, // (qcidiom2: MGH_GibMonster, named nowhere)
+	{"MGH_GibMonster", &qct::MGH_GibMonster},
 	{"MGH_SpawnMonster", &qct::MGH_SpawnMonster},
 	{"MGH_MonsterStart", &qct::MGH_MonsterStart},
 	{"MGH_horde_ammo_touch", &qct::MGH_horde_ammo_touch},
@@ -3049,7 +3049,7 @@ static const QCppFunction qcpp_functions[] = {
 	{"wpnthrow_handtouch_ent_hand", &qct::wpnthrow_handtouch_ent_hand},
 	{"wpnthrow_handtouch_ent", &qct::wpnthrow_handtouch_ent},
 	{"wpnthrow_handtouch", &qct::wpnthrow_handtouch},
-	{"", nullptr}, // (qcidiom2: VRHolsterToIndex, named nowhere)
+	{"VRHolsterToIndex", &qct::VRHolsterToIndex},
 	{"VRGetHolsterName", &qct::VRGetHolsterName},
 	{"VRIsHolsterHovered", &qct::VRIsHolsterHovered},
 	{"VRSetHolsterHovered", &qct::VRSetHolsterHovered},
@@ -3215,7 +3215,7 @@ static const QCppFunction qcpp_functions[] = {
 	{"VR_FlatDual_Put", &qct::VR_FlatDual_Put},
 	{"VR_FlatDual_Draw", &qct::VR_FlatDual_Draw},
 	{"VR_FlatDual_ChooseHs", &qct::VR_FlatDual_ChooseHs},
-	{"", nullptr}, // (qcidiom2: VR_FlatDual_StillNeeds, named nowhere)
+	{"VR_FlatDual_StillNeeds", &qct::VR_FlatDual_StillNeeds},
 	{"VR_FlatDual_Load", &qct::VR_FlatDual_Load},
 	{"VR_FlatDual_Interrupt", &qct::VR_FlatDual_Interrupt},
 	{"VR_FlatDual_Try", &qct::VR_FlatDual_Try},
@@ -6207,7 +6207,7 @@ static const QCppFunction qcpp_functions[] = {
 	{"tbaby_checknew", &qct::tbaby_checknew},
 	{"tbaby_mitosis", &qct::tbaby_mitosis},
 	{"monster_tarbaby", &qct::monster_tarbaby},
-	{"", nullptr}, // (qcidiom2: LaunchMissile, named nowhere)
+	{"LaunchMissile", &qct::LaunchMissile},
 	{"WizardCheckAttack", &qct::WizardCheckAttack},
 	{"WizardAttackFinished", &qct::WizardAttackFinished},
 	{"Wiz_FastFire", &qct::Wiz_FastFire},
@@ -8174,7 +8174,7 @@ static const QCppFunction qcpp_functions[] = {
 	{"sphere_think", &qct::sphere_think},
 	{"sphere_spawn", &qct::sphere_spawn},
 	{"item_sphere", &qct::item_sphere},
-	{"", nullptr}, // (qcidiom2: GetTeamColor, named nowhere)
+	{"GetTeamColor", &qct::GetTeamColor},
 	{"GetCTFTeam", &qct::GetCTFTeam},
 	{"TeamArmorDam", &qct::TeamArmorDam},
 	{"TeamHealthDam", &qct::TeamHealthDam},
@@ -8184,9 +8184,9 @@ static const QCppFunction qcpp_functions[] = {
 	{"TeamSetSkin", &qct::TeamSetSkin},
 	{"TeamCheckTeam", &qct::TeamCheckTeam},
 	{"TeamCheckLock", &qct::TeamCheckLock},
-	{"", nullptr}, // (qcidiom2: TossBackpack, named nowhere)
+	{"TossBackpack", &qct::TossBackpack},
 	{"Team_weapon_touch", &qct::Team_weapon_touch},
-	{"", nullptr}, // (qcidiom2: TossWeapon, named nowhere)
+	{"TossWeapon", &qct::TossWeapon},
 	{"RegenFlag", &qct::RegenFlag},
 	{"TeamReturnFlag", &qct::TeamReturnFlag},
 	{"TeamRegenFlags", &qct::TeamRegenFlags},
@@ -8195,7 +8195,7 @@ static const QCppFunction qcpp_functions[] = {
 	{"TeamFlagTouch", &qct::TeamFlagTouch},
 	{"TeamFlagBaseTouch", &qct::TeamFlagBaseTouch},
 	{"TeamFlagThink", &qct::TeamFlagThink},
-	{"", nullptr}, // (qcidiom2: TeamFlagStatusReport, named nowhere)
+	{"TeamFlagStatusReport", &qct::TeamFlagStatusReport},
 	{"place_flag", &qct::place_flag},
 	{"place_flagbase", &qct::place_flagbase},
 	{"item_flag_team1", &qct::item_flag_team1},
@@ -8454,13 +8454,13 @@ static const QCppFunction qcpp_functions[] = {
 	{"monster_sknight", &qct::monster_sknight},
 	{"SUB_CalcMove_time", &qct::SUB_CalcMove_time},
 	{"SUB_Activate", &qct::SUB_Activate},
-	{"", nullptr}, // (qcidiom2: SUB_Trigger, named nowhere)
-	{"", nullptr}, // (qcidiom2: SUB_KillTrigger, named nowhere)
-	{"", nullptr}, // (qcidiom2: SUB_DelayTrigger, named nowhere)
-	{"", nullptr}, // (qcidiom2: SUB_DelayKillTrigger, named nowhere)
+	{"SUB_Trigger", &qct::SUB_Trigger},
+	{"SUB_KillTrigger", &qct::SUB_KillTrigger},
+	{"SUB_DelayTrigger", &qct::SUB_DelayTrigger},
+	{"SUB_DelayKillTrigger", &qct::SUB_DelayKillTrigger},
 	{"DelayCenterprint_think", &qct::DelayCenterprint_think},
-	{"", nullptr}, // (qcidiom2: SUB_DelayCenterprint, named nowhere)
-	{"", nullptr}, // (qcidiom2: SUB_DelayCall, named nowhere)
+	{"SUB_DelayCenterprint", &qct::SUB_DelayCenterprint},
+	{"SUB_DelayCall", &qct::SUB_DelayCall},
 	{"mod", &qct::mod},
 	{"modvec", &qct::modvec},
 	{"tween_f", &qct::tween_f},
@@ -8475,12 +8475,12 @@ static const QCppFunction qcpp_functions[] = {
 	{"dprint_float", &qct::dprint_float},
 	{"dprint_str_f_str", &qct::dprint_str_f_str},
 	{"dprint_str_v_str", &qct::dprint_str_v_str},
-	{"", nullptr}, // (qcidiom2: SUB_RotatePoint, named nowhere)
-	{"", nullptr}, // (qcidiom2: SUB_CalcMoveRotateEnt, named nowhere)
-	{"", nullptr}, // (qcidiom2: SUB_CalcMoveRotateTimeEnt, named nowhere)
+	{"SUB_RotatePoint", &qct::SUB_RotatePoint},
+	{"SUB_CalcMoveRotateEnt", &qct::SUB_CalcMoveRotateEnt},
+	{"SUB_CalcMoveRotateTimeEnt", &qct::SUB_CalcMoveRotateTimeEnt},
 	{"SUB_CalcMoveRotate", &qct::SUB_CalcMoveRotate},
 	{"SUB_CalcMoveRotateTime", &qct::SUB_CalcMoveRotateTime},
-	{"", nullptr}, // (qcidiom2: SUB_CalcMoveTime, named nowhere)
+	{"SUB_CalcMoveTime", &qct::SUB_CalcMoveTime},
 	{"SUB_CalcMoveRotateDone", &qct::SUB_CalcMoveRotateDone},
 	{"SUB_CalcMoveSpline", &qct::SUB_CalcMoveSpline},
 	{"SUB_CalcMoveSpline_norotate", &qct::SUB_CalcMoveSpline_norotate},
@@ -8516,17 +8516,17 @@ static const QCppFunction qcpp_functions[] = {
 	{"splashy", &qct::splashy},
 	{"poopy", &qct::poopy},
 	{"MG3_Infected_RiseSound", &qct::MG3_Infected_RiseSound},
-	{"", nullptr}, // (qcidiom2: MG3_Infected_PrecacheZombie, named nowhere)
-	{"", nullptr}, // (qcidiom2: MG3_Infected_PrecacheFiend, named nowhere)
-	{"", nullptr}, // (qcidiom2: VR_Infect_PrecacheDog, named nowhere)
-	{"", nullptr}, // (qcidiom2: VR_Infect_PrecacheKnight, named nowhere)
-	{"", nullptr}, // (qcidiom2: VR_Infect_PrecacheHKnight, named nowhere)
-	{"", nullptr}, // (qcidiom2: VR_Infect_PrecacheShalrath, named nowhere)
+	{"MG3_Infected_PrecacheZombie", &qct::MG3_Infected_PrecacheZombie},
+	{"MG3_Infected_PrecacheFiend", &qct::MG3_Infected_PrecacheFiend},
+	{"VR_Infect_PrecacheDog", &qct::VR_Infect_PrecacheDog},
+	{"VR_Infect_PrecacheKnight", &qct::VR_Infect_PrecacheKnight},
+	{"VR_Infect_PrecacheHKnight", &qct::VR_Infect_PrecacheHKnight},
+	{"VR_Infect_PrecacheShalrath", &qct::VR_Infect_PrecacheShalrath},
 	{"MG3_Infected_SetEnemy", &qct::MG3_Infected_SetEnemy},
 	{"MG3_Infected_Room", &qct::MG3_Infected_Room},
 	{"MG3_Infected_DropWeapon", &qct::MG3_Infected_DropWeapon},
-	{"", nullptr}, // (qcidiom2: MG3_Infected_BecomeFiend, named nowhere)
-	{"", nullptr}, // (qcidiom2: MG3_Infected_BecomeZombie, named nowhere)
+	{"MG3_Infected_BecomeFiend", &qct::MG3_Infected_BecomeFiend},
+	{"MG3_Infected_BecomeZombie", &qct::MG3_Infected_BecomeZombie},
 	{"VR_Infect_ByName", &qct::VR_Infect_ByName},
 	{"VR_Infect_Precache", &qct::VR_Infect_Precache},
 	{"VR_Infect_UiCount", &qct::VR_Infect_UiCount},
@@ -9664,7 +9664,7 @@ static const QCppFunction qcpp_functions[] = {
 	{"", nullptr, -113},
 	{"", nullptr, -99},
 	{"SaveWaypoint", &qct::SaveWaypoint},
-	{"", nullptr}, // (qcidiom2: SaveWays, named nowhere)
+	{"SaveWays", &qct::SaveWays},
 	QVR_TEST_FN("VR_MeleeOnlyBotTest_Run", qct::VR_MeleeOnlyBotTest_Run),
 	QVR_TEST_FN("VR_DDT_Holster", qct::VR_DDT_Holster),
 	QVR_TEST_FN("VR_DDT_Weapon", qct::VR_DDT_Weapon),
@@ -9749,7 +9749,7 @@ static const QCppFunction qcpp_functions[] = {
 	{"ad_mathlib_randomvec", &qct::ad_mathlib_randomvec},
 	{"ad_rad2deg", &qct::ad_rad2deg},
 	{"ad_deg2rad", &qct::ad_deg2rad},
-	{"", nullptr}, // (qcidiom2: ad_mathlib_vectorotateX, named nowhere)
+	{"ad_mathlib_vectorotateX", &qct::ad_mathlib_vectorotateX},
 	{"ad_mathlib_vectorotateY", &qct::ad_mathlib_vectorotateY},
 	{"ad_mathlib_vectorotateZ", &qct::ad_mathlib_vectorotateZ},
 	{"ad_mathlib_tan", &qct::ad_mathlib_tan},
@@ -9767,12 +9767,12 @@ static const QCppFunction qcpp_functions[] = {
 	{"ad_SUB_FacingAngle_Setup", &qct::ad_SUB_FacingAngle_Setup},
 	{"ad_SUB_CalcMove", &qct::ad_SUB_CalcMove},
 	{"ad_SUB_CalcMoveDone", &qct::ad_SUB_CalcMoveDone},
-	{"", nullptr}, // (qcidiom2: ad_SUB_CalcMoveEnt, named nowhere)
+	{"ad_SUB_CalcMoveEnt", &qct::ad_SUB_CalcMoveEnt},
 	{"ad_SUB_MoveEntityDone", &qct::ad_SUB_MoveEntityDone},
-	{"", nullptr}, // (qcidiom2: ad_SUB_CalcMoveEntity, named nowhere)
+	{"ad_SUB_CalcMoveEntity", &qct::ad_SUB_CalcMoveEntity},
 	{"ad_SUB_CalcAngleMove", &qct::ad_SUB_CalcAngleMove},
 	{"ad_SUB_CalcAngleMoveDone", &qct::ad_SUB_CalcAngleMoveDone},
-	{"", nullptr}, // (qcidiom2: ad_SUB_CalcAngleMoveEnt, named nowhere)
+	{"ad_SUB_CalcAngleMoveEnt", &qct::ad_SUB_CalcAngleMoveEnt},
 	{"ad_DelayThink", &qct::ad_DelayThink},
 	{"ad_SUB_UseTargets", &qct::ad_SUB_UseTargets},
 	{"ad_SUB_AttackFinished", &qct::ad_SUB_AttackFinished},
@@ -9807,8 +9807,8 @@ static const QCppFunction qcpp_functions[] = {
 	{"ad_check_coop", &qct::ad_check_coop},
 	{"ad_clear_trigstrs", &qct::ad_clear_trigstrs},
 	{"ad_model_fade", &qct::ad_model_fade},
-	{"", nullptr}, // (qcidiom2: ad_SUB_ChanceAttack, named nowhere)
-	{"", nullptr}, // (qcidiom2: ad_SUB_SkillAttack, named nowhere)
+	{"ad_SUB_ChanceAttack", &qct::ad_SUB_ChanceAttack},
+	{"ad_SUB_SkillAttack", &qct::ad_SUB_SkillAttack},
 	{"ad_SUB_Tracking", &qct::ad_SUB_Tracking},
 	{"ad_SUB_Elevation", &qct::ad_SUB_Elevation},
 	{"ad_entity_state_on", &qct::ad_entity_state_on},
@@ -10123,7 +10123,7 @@ static const QCppFunction qcpp_functions[] = {
 	{"ad_SUB_healthEnemyTarget", &qct::ad_SUB_healthEnemyTarget},
 	{"ad_SUB_orgEnemyTarget", &qct::ad_SUB_orgEnemyTarget},
 	{"ad_SUB_entEnemyTarget", &qct::ad_SUB_entEnemyTarget},
-	{"", nullptr}, // (qcidiom2: ad_SUB_EnemyTarget, named nowhere)
+	{"ad_SUB_EnemyTarget", &qct::ad_SUB_EnemyTarget},
 	{"ad_SUB_switchEnemyTarget", &qct::ad_SUB_switchEnemyTarget},
 	{"ad_SUB_removeEnemyTarget", &qct::ad_SUB_removeEnemyTarget},
 	{"ad_SUB_updateEnemyTarget", &qct::ad_SUB_updateEnemyTarget},
@@ -10157,7 +10157,7 @@ static const QCppFunction qcpp_functions[] = {
 	{"ad_s_explode6", &qct::ad_s_explode6},
 	{"ad_SpawnExplosion_think", &qct::ad_SpawnExplosion_think},
 	{"ad_SpawnExplosion", &qct::ad_SpawnExplosion},
-	{"", nullptr}, // (qcidiom2: ad_BecomeExplosion, named nowhere)
+	{"ad_BecomeExplosion", &qct::ad_BecomeExplosion},
 	{"ad_SpawnProjectileSmoke", &qct::ad_SpawnProjectileSmoke},
 	{"ad_SpawnVelocitySmoke", &qct::ad_SpawnVelocitySmoke},
 	{"ad_ProjectileType", &qct::ad_ProjectileType},
@@ -10244,11 +10244,11 @@ static const QCppFunction qcpp_functions[] = {
 	{"ad_Hatch_Egg", &qct::ad_Hatch_Egg},
 	{"ad_Create_Egg", &qct::ad_Create_Egg},
 	{"ad_PreCache_Flame", &qct::ad_PreCache_Flame},
-	{"", nullptr}, // (qcidiom2: ad_PreCache_BlueFlame, named nowhere)
+	{"ad_PreCache_BlueFlame", &qct::ad_PreCache_BlueFlame},
 	{"ad_HazardProjectile_CheckLimit", &qct::ad_HazardProjectile_CheckLimit},
 	{"ad_HazardProjectile_AddCounter", &qct::ad_HazardProjectile_AddCounter},
 	{"ad_HazardProjectile_Finished", &qct::ad_HazardProjectile_Finished},
-	{"", nullptr}, // (qcidiom2: ad_HazardProjectile_Exit, named nowhere)
+	{"ad_HazardProjectile_Exit", &qct::ad_HazardProjectile_Exit},
 	{"ad_Animate_HazardProjectile", &qct::ad_Animate_HazardProjectile},
 	{"ad_Touch_HazardProjectile", &qct::ad_Touch_HazardProjectile},
 	{"ad_SpriteCount_Flame", &qct::ad_SpriteCount_Flame},
@@ -10278,8 +10278,8 @@ static const QCppFunction qcpp_functions[] = {
 	{"ad_Explode_Grenade", &qct::ad_Explode_Grenade},
 	{"ad_Touch_Grenade", &qct::ad_Touch_Grenade},
 	{"ad_maphack_grenade", &qct::ad_maphack_grenade},
-	{"", nullptr}, // (qcidiom2: ad_OgreGrenadeExplode, named nowhere)
-	{"", nullptr}, // (qcidiom2: ad_GrenadeExplode, named nowhere)
+	{"ad_OgreGrenadeExplode", &qct::ad_OgreGrenadeExplode},
+	{"ad_GrenadeExplode", &qct::ad_GrenadeExplode},
 	{"ad_GrenadeTouch", &qct::ad_GrenadeTouch},
 	{"ad_Launch_Grenade", &qct::ad_Launch_Grenade},
 	{"ad_MonsterGrenadeSound", &qct::ad_MonsterGrenadeSound},
@@ -10291,7 +10291,7 @@ static const QCppFunction qcpp_functions[] = {
 	{"ad_SoldierCheckAttack", &qct::ad_SoldierCheckAttack},
 	{"ad_PyroCheckAttack", &qct::ad_PyroCheckAttack},
 	{"ad_ShamCheckAttack", &qct::ad_ShamCheckAttack},
-	{"", nullptr}, // (qcidiom2: ad_GugCheckAttack, named nowhere)
+	{"ad_GugCheckAttack", &qct::ad_GugCheckAttack},
 	{"ad_BogLordCheckAttack", &qct::ad_BogLordCheckAttack},
 	{"ad_SeekerCheckAttack", &qct::ad_SeekerCheckAttack},
 	{"ad_SantaCheckAttack", &qct::ad_SantaCheckAttack},
@@ -10327,7 +10327,7 @@ static const QCppFunction qcpp_functions[] = {
 	{"ad_DPrinceCheckAttack", &qct::ad_DPrinceCheckAttack},
 	{"ad_DFuryCheckAttack", &qct::ad_DFuryCheckAttack},
 	{"ad_JusticeCheckAttack", &qct::ad_JusticeCheckAttack},
-	{"", nullptr}, // (qcidiom2: ad_BaronCheckAttack, named nowhere)
+	{"ad_BaronCheckAttack", &qct::ad_BaronCheckAttack},
 	{"ad_DCrossCheckAttack", &qct::ad_DCrossCheckAttack},
 	{"ad_ZombiekCheckAttack", &qct::ad_ZombiekCheckAttack},
 	{"ad_BoilCheckAttack", &qct::ad_BoilCheckAttack},
@@ -10358,7 +10358,7 @@ static const QCppFunction qcpp_functions[] = {
 	{"ad_trigger_onlyregistered_touch", &qct::ad_trigger_onlyregistered_touch},
 	{"ad_trigger_onlyregistered", &qct::ad_trigger_onlyregistered},
 	{"ad_dpcompiler_errors", &qct::ad_dpcompiler_errors},
-	{"", nullptr}, // (qcidiom2: ad_ResetCShift, named nowhere)
+	{"ad_ResetCShift", &qct::ad_ResetCShift},
 	{"ad_mapvar_setuparray", &qct::ad_mapvar_setuparray},
 	{"ad_mapvar_reset", &qct::ad_mapvar_reset},
 	{"ad_query_mapvar", &qct::ad_query_mapvar},
@@ -10436,7 +10436,7 @@ static const QCppFunction qcpp_functions[] = {
 	{"ad_Client_ResetEvilmode", &qct::ad_Client_ResetEvilmode},
 	{"ad_Client_DispEvilmsg", &qct::ad_Client_DispEvilmsg},
 	{"ad_SetNewParms", &qct::ad_SetNewParms},
-	{"", nullptr}, // (qcidiom2: ad_SetChangeParms, named nowhere)
+	{"ad_SetChangeParms", &qct::ad_SetChangeParms},
 	{"ad_DecodeWorldParms", &qct::ad_DecodeWorldParms},
 	{"ad_SyncModInventory", &qct::ad_SyncModInventory},
 	{"ad_DecodeLevelParms", &qct::ad_DecodeLevelParms},
@@ -10454,9 +10454,9 @@ static const QCppFunction qcpp_functions[] = {
 	{"ad_CheckWaterJump", &qct::ad_CheckWaterJump},
 	{"ad_ClientRespawn", &qct::ad_ClientRespawn},
 	{"ad_ClientDeath", &qct::ad_ClientDeath},
-	{"", nullptr}, // (qcidiom2: ad_ClientKill, named nowhere)
-	{"", nullptr}, // (qcidiom2: ad_ClientConnect, named nowhere)
-	{"", nullptr}, // (qcidiom2: ad_ClientDisconnect, named nowhere)
+	{"ad_ClientKill", &qct::ad_ClientKill},
+	{"ad_ClientConnect", &qct::ad_ClientConnect},
+	{"ad_ClientDisconnect", &qct::ad_ClientDisconnect},
 	{"ad_ClientObituary", &qct::ad_ClientObituary},
 	{"ad_SetupIntermissionCamera", &qct::ad_SetupIntermissionCamera},
 	{"ad_FinishIntermissionCamera", &qct::ad_FinishIntermissionCamera},
@@ -12550,7 +12550,7 @@ static const QCppFunction qcpp_functions[] = {
 	{"ad_sham_setup_attachment", &qct::ad_sham_setup_attachment},
 	{"ad_sham_remove_attachment", &qct::ad_sham_remove_attachment},
 	{"ad_sham_lightning", &qct::ad_sham_lightning},
-	{"", nullptr}, // (qcidiom2: ad_CastLightning, named nowhere)
+	{"ad_CastLightning", &qct::ad_CastLightning},
 	{"ad_sham_casting", &qct::ad_sham_casting},
 	{"ad_sham_magic1", &qct::ad_sham_magic1},
 	{"ad_sham_magic2", &qct::ad_sham_magic2},
@@ -18919,11 +18919,11 @@ static const QCppFunction qcpp_functions[] = {
 	{"ad_Setup_attackA", &qct::ad_Setup_attackA},
 	{"ad_eidolon_attackA2", &qct::ad_eidolon_attackA2},
 	{"ad_eidolon_attackA1", &qct::ad_eidolon_attackA1},
-	{"", nullptr}, // (qcidiom2: ad_eidolon_attackB1, named nowhere)
+	{"ad_eidolon_attackB1", &qct::ad_eidolon_attackB1},
 	{"ad_Fire_attackC", &qct::ad_Fire_attackC},
 	{"ad_eidolon_attackC2", &qct::ad_eidolon_attackC2},
 	{"ad_eidolon_attackC1", &qct::ad_eidolon_attackC1},
-	{"", nullptr}, // (qcidiom2: ad_eidolon_attackD1, named nowhere)
+	{"ad_eidolon_attackD1", &qct::ad_eidolon_attackD1},
 	{"ad_Setup_attackE", &qct::ad_Setup_attackE},
 	{"ad_eidolon_attackE_firing", &qct::ad_eidolon_attackE_firing},
 	{"ad_eidolon_attackE2", &qct::ad_eidolon_attackE2},
@@ -19273,7 +19273,7 @@ static const QCppFunction qcpp_functions[] = {
 	{"ad_monster_judicator", &qct::ad_monster_judicator},
 	{"ad_monster_justice", &qct::ad_monster_justice},
 	{"ad_monster_baron", &qct::ad_monster_baron},
-	{"", nullptr}, // (qcidiom2: ad_nour_FindTarget, named nowhere)
+	{"ad_nour_FindTarget", &qct::ad_nour_FindTarget},
 	{"ad_nour_WaveSetupHP", &qct::ad_nour_WaveSetupHP},
 	{"ad_nour_WaveCheck", &qct::ad_nour_WaveCheck},
 	{"ad_nour_CheckTether", &qct::ad_nour_CheckTether},
@@ -21320,7 +21320,7 @@ static const QCppFunction qcpp_functions[] = {
 	QVR_TEST_FN("VR_AGAIT_Begin", qct::VR_AGAIT_Begin),
 	QVR_TEST_FN("VR_AGAIT_Frame", qct::VR_AGAIT_Frame),
 	QVR_TEST_FN("VR_AGLT_Frame", qct::VR_AGLT_Frame),
-	{"", nullptr}, // (qcidiom2: VR_AGTT_Print, named nowhere)
+	QVR_TEST_FN("VR_AGTT_Print", qct::VR_AGTT_Print),
 	QVR_TEST_FN("VR_AGTT_Spawn", qct::VR_AGTT_Spawn),
 	QVR_TEST_FN("VR_AGTT_Remove", qct::VR_AGTT_Remove),
 	QVR_TEST_FN("VR_AGTT_Hold", qct::VR_AGTT_Hold),
@@ -21374,10 +21374,10 @@ static const QCppFunction qcpp_functions[] = {
 	QVR_TEST_FN("VR_RAT_Grunts", qct::VR_RAT_Grunts),
 	QVR_TEST_FN("VR_RAT_Armour", qct::VR_RAT_Armour),
 	QVR_TEST_FN("VR_RAT_Map", qct::VR_RAT_Map),
-	{"", nullptr}, // (qcidiom2: VR_Run_ArmedCheck1, named nowhere)
-	{"", nullptr}, // (qcidiom2: VR_Run_ArmedCheck2, named nowhere)
-	{"", nullptr}, // (qcidiom2: VR_Run_ArmedCheck3, named nowhere)
-	{"", nullptr}, // (qcidiom2: VR_Run_ArmedCheck4, named nowhere)
+	QVR_TEST_FN("VR_Run_ArmedCheck1", qct::VR_Run_ArmedCheck1),
+	QVR_TEST_FN("VR_Run_ArmedCheck2", qct::VR_Run_ArmedCheck2),
+	QVR_TEST_FN("VR_Run_ArmedCheck3", qct::VR_Run_ArmedCheck3),
+	QVR_TEST_FN("VR_Run_ArmedCheck4", qct::VR_Run_ArmedCheck4),
 	QVR_TEST_FN("VR_Run_ElitesCheck", qct::VR_Run_ElitesCheck),
 	QVR_TEST_FN("VR_Classic_Check", qct::VR_Classic_Check),
 	QVR_TEST_FN("VR_Classic_DropCheck", qct::VR_Classic_DropCheck),
@@ -21395,7 +21395,7 @@ static const QCppFunction qcpp_functions[] = {
 	QVR_TEST_FN("VR_AT_HumanoidCount", qct::VR_AT_HumanoidCount),
 	QVR_TEST_FN("VR_AT_BossCount", qct::VR_AT_BossCount),
 	QVR_TEST_FN("VR_AT_GunCount", qct::VR_AT_GunCount),
-	{"", nullptr}, // (qcidiom2: VR_AT_RowCount, named nowhere)
+	QVR_TEST_FN("VR_AT_RowCount", qct::VR_AT_RowCount),
 	QVR_TEST_FN("VR_AT_OffSchedule", qct::VR_AT_OffSchedule),
 	QVR_TEST_FN("VR_AT_GunSum", qct::VR_AT_GunSum),
 	QVR_TEST_FN("VR_AT_Plans", qct::VR_AT_Plans),
@@ -21773,13 +21773,13 @@ static const QCppFunction qcpp_functions[] = {
 	{"cu_tan", &qct::cu_tan},
 	{"cu_atan2", &qct::cu_atan2},
 	{"cu_CrossProduct", &qct::cu_CrossProduct},
-	{"", nullptr}, // (qcidiom2: cu_DotProduct, named nowhere)
+	{"cu_DotProduct", &qct::cu_DotProduct},
 	{"cu_lerp", &qct::cu_lerp},
 	{"cu_lerpVector", &qct::cu_lerpVector},
 	{"cu_lerpHermite", &qct::cu_lerpHermite},
 	{"cu_lerpVectorHermite", &qct::cu_lerpVectorHermite},
-	{"", nullptr}, // (qcidiom2: cu_lerpCosine, named nowhere)
-	{"", nullptr}, // (qcidiom2: cu_lerpVectorCosine, named nowhere)
+	{"cu_lerpCosine", &qct::cu_lerpCosine},
+	{"cu_lerpVectorCosine", &qct::cu_lerpVectorCosine},
 	{"cu_bez", &qct::cu_bez},
 	{"cu_bez_lenApprox", &qct::cu_bez_lenApprox},
 	{"cu_rotateVectorAround", &qct::cu_rotateVectorAround},
@@ -21839,14 +21839,14 @@ static const QCppFunction qcpp_functions[] = {
 	{"cu_zeroconvertdefault_saturate", &qct::cu_zeroconvertdefault_saturate},
 	{"cu_playercount_convert", &qct::cu_playercount_convert},
 	{"cu_BoundsCenter", &qct::cu_BoundsCenter},
-	{"", nullptr}, // (qcidiom2: cu_BoundsBottom, named nowhere)
+	{"cu_BoundsBottom", &qct::cu_BoundsBottom},
 	{"cu_BoundsAngleSize", &qct::cu_BoundsAngleSize},
 	{"cu_BoundsTouching", &qct::cu_BoundsTouching},
 	{"cu_EntitiesTouching", &qct::cu_EntitiesTouching},
-	{"", nullptr}, // (qcidiom2: cu_BoundingCubeTest, named nowhere)
+	{"cu_BoundingCubeTest", &qct::cu_BoundingCubeTest},
 	{"cu_PlaneTest", &qct::cu_PlaneTest},
 	{"cu_BoxPlaneTest", &qct::cu_BoxPlaneTest},
-	{"", nullptr}, // (qcidiom2: cu_FrustumCheck, named nowhere)
+	{"cu_FrustumCheck", &qct::cu_FrustumCheck},
 	{"cu_stuffcmd_digit", &qct::cu_stuffcmd_digit},
 	{"cu_stuffcmd_int", &qct::cu_stuffcmd_int},
 	{"cu_stuffcmd_float", &qct::cu_stuffcmd_float},
@@ -21864,14 +21864,14 @@ static const QCppFunction qcpp_functions[] = {
 	{"cu_SetMovedir", &qct::cu_SetMovedir},
 	{"cu_SUB_CalcMoveDone", &qct::cu_SUB_CalcMoveDone},
 	{"cu_SUB_CalcMove", &qct::cu_SUB_CalcMove},
-	{"", nullptr}, // (qcidiom2: cu_SUB_CalcMoveEnt, named nowhere)
+	{"cu_SUB_CalcMoveEnt", &qct::cu_SUB_CalcMoveEnt},
 	{"cu_shadowmonitor_think", &qct::cu_shadowmonitor_think},
 	{"cu_SUB_CalcMoveLight", &qct::cu_SUB_CalcMoveLight},
 	{"cu_SUB_CalcMoveCurveSeg", &qct::cu_SUB_CalcMoveCurveSeg},
 	{"cu_SUB_CalcMoveCurve", &qct::cu_SUB_CalcMoveCurve},
 	{"cu_SUB_CalcAngleMoveDone", &qct::cu_SUB_CalcAngleMoveDone},
 	{"cu_SUB_CalcAngleMove", &qct::cu_SUB_CalcAngleMove},
-	{"", nullptr}, // (qcidiom2: cu_SUB_CalcAngleMoveEnt, named nowhere)
+	{"cu_SUB_CalcAngleMoveEnt", &qct::cu_SUB_CalcAngleMoveEnt},
 	{"cu_tgtcmp", &qct::cu_tgtcmp},
 	{"cu_SUB_CopyTargets", &qct::cu_SUB_CopyTargets},
 	{"cu_SUB_AddTarget", &qct::cu_SUB_AddTarget},
@@ -21906,7 +21906,7 @@ static const QCppFunction qcpp_functions[] = {
 	{"cu_FacingIdeal", &qct::cu_FacingIdeal},
 	{"cu_enemy_aim_vertical", &qct::cu_enemy_aim_vertical},
 	{"cu_LeadTarget", &qct::cu_LeadTarget},
-	{"", nullptr}, // (qcidiom2: cu_LeadTargetBySkill, named nowhere)
+	{"cu_LeadTargetBySkill", &qct::cu_LeadTargetBySkill},
 	{"cu_enemy_priority", &qct::cu_enemy_priority},
 	{"cu_ReprioritizeEnemy", &qct::cu_ReprioritizeEnemy},
 	{"cu_CheckClearAttack", &qct::cu_CheckClearAttack},
@@ -21993,7 +21993,7 @@ static const QCppFunction qcpp_functions[] = {
 	{"cu_ItemRotateAndSize", &qct::cu_ItemRotateAndSize},
 	{"cu_ItemDrop", &qct::cu_ItemDrop},
 	{"cu_ItemPlace", &qct::cu_ItemPlace},
-	{"", nullptr}, // (qcidiom2: cu_PlaceItem, named nowhere)
+	{"cu_PlaceItem", &qct::cu_PlaceItem},
 	{"cu_StartItem", &qct::cu_StartItem},
 	{"cu_target_drop_do", &qct::cu_target_drop_do},
 	{"cu_target_drop_use", &qct::cu_target_drop_use},
@@ -22017,7 +22017,7 @@ static const QCppFunction qcpp_functions[] = {
 	{"cu_StartArmor", &qct::cu_StartArmor},
 	{"cu_item_armor1", &qct::cu_item_armor1},
 	{"cu_item_armor2", &qct::cu_item_armor2},
-	{"", nullptr}, // (qcidiom2: cu_item_armorInv, named nowhere)
+	{"cu_item_armorInv", &qct::cu_item_armorInv},
 	{"cu_bound_ammo", &qct::cu_bound_ammo},
 	{"cu_weapon_touch_coop", &qct::cu_weapon_touch_coop},
 	{"cu_weapon_give", &qct::cu_weapon_give},
@@ -22110,7 +22110,7 @@ static const QCppFunction qcpp_functions[] = {
 	{"cu_W_SelectLastWeapon", &qct::cu_W_SelectLastWeapon},
 	{"cu_W_Select", &qct::cu_W_Select},
 	{"cu_W_Attack", &qct::cu_W_Attack},
-	{"", nullptr}, // (qcidiom2: cu_W_WeaponFrame, named nowhere)
+	{"cu_W_WeaponFrame", &qct::cu_W_WeaponFrame},
 	{"cu_W_AxeWhiffSound", &qct::cu_W_AxeWhiffSound},
 	{"cu_W_AxeHitSound", &qct::cu_W_AxeHitSound},
 	{"cu_W_AxeCycle", &qct::cu_W_AxeCycle},
@@ -22191,16 +22191,16 @@ static const QCppFunction qcpp_functions[] = {
 	{"cu_SelectSpawnPoint", &qct::cu_SelectSpawnPoint},
 	{"cu_PutClientInServer", &qct::cu_PutClientInServer},
 	{"cu_NextLevel", &qct::cu_NextLevel},
-	{"", nullptr}, // (qcidiom2: cu_CheckRules, named nowhere)
-	{"", nullptr}, // (qcidiom2: cu_PlayerHealthTick, named nowhere)
+	{"cu_CheckRules", &qct::cu_CheckRules},
+	{"cu_PlayerHealthTick", &qct::cu_PlayerHealthTick},
 	{"cu_IntermissionThink", &qct::cu_IntermissionThink},
 	{"cu_PlayerDeathThink", &qct::cu_PlayerDeathThink},
-	{"", nullptr}, // (qcidiom2: cu_PlayerJump, named nowhere)
+	{"cu_PlayerJump", &qct::cu_PlayerJump},
 	{"cu_WaterTest", &qct::cu_WaterTest},
-	{"", nullptr}, // (qcidiom2: cu_PlayerWaterTest, named nowhere)
-	{"", nullptr}, // (qcidiom2: cu_WaterMove, named nowhere)
-	{"", nullptr}, // (qcidiom2: cu_CheckWaterJump, named nowhere)
-	{"", nullptr}, // (qcidiom2: cu_CheckPowerups, named nowhere)
+	{"cu_PlayerWaterTest", &qct::cu_PlayerWaterTest},
+	{"cu_WaterMove", &qct::cu_WaterMove},
+	{"cu_CheckWaterJump", &qct::cu_CheckWaterJump},
+	{"cu_CheckPowerups", &qct::cu_CheckPowerups},
 	{"cu_ClientObituary", &qct::cu_ClientObituary},
 	{"cu_info_player_start", &qct::cu_info_player_start},
 	{"cu_info_player_start2", &qct::cu_info_player_start2},
@@ -22389,7 +22389,7 @@ static const QCppFunction qcpp_functions[] = {
 	{"cu_door_finalize", &qct::cu_door_finalize},
 	{"cu_door_can_link", &qct::cu_door_can_link},
 	{"cu_door_link", &qct::cu_door_link},
-	{"", nullptr}, // (qcidiom2: cu_LinkDoors, named nowhere)
+	{"cu_LinkDoors", &qct::cu_LinkDoors},
 	{"cu_door_key_init", &qct::cu_door_key_init},
 	{"cu_door_set_sound", &qct::cu_door_set_sound},
 	{"cu_door_sounds_init", &qct::cu_door_sounds_init},
@@ -22725,7 +22725,7 @@ static const QCppFunction qcpp_functions[] = {
 	{"cu_target_fogblend", &qct::cu_target_fogblend},
 	{"cu_TintScreen", &qct::cu_TintScreen},
 	{"cu_TintScreenColor", &qct::cu_TintScreenColor},
-	{"", nullptr}, // (qcidiom2: cu_TintScreenFog, named nowhere)
+	{"cu_TintScreenFog", &qct::cu_TintScreenFog},
 	{"cu_void_unplunge", &qct::cu_void_unplunge},
 	{"cu_void_salvation", &qct::cu_void_salvation},
 	{"cu_void_func_touch", &qct::cu_void_func_touch},
@@ -22974,7 +22974,7 @@ static const QCppFunction qcpp_functions[] = {
 	{"cu_demon1_walk6", &qct::cu_demon1_walk6},
 	{"cu_demon1_walk7", &qct::cu_demon1_walk7},
 	{"cu_demon1_walk8", &qct::cu_demon1_walk8},
-	{"", nullptr}, // (qcidiom2: cu_DemonCheckCharge, named nowhere)
+	{"cu_DemonCheckCharge", &qct::cu_DemonCheckCharge},
 	{"cu_demon1_run1", &qct::cu_demon1_run1},
 	{"cu_demon1_run2", &qct::cu_demon1_run2},
 	{"cu_demon1_run3", &qct::cu_demon1_run3},

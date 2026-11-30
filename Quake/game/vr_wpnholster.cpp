@@ -1117,6 +1117,14 @@ void wpnthrow_handtouch ()
 	QCPP_LEAVE(); return;
 }
 
+// vr_wpnholster.qc:462
+float VRHolsterToIndex (float xHolster)
+{
+	QCPP_ENTERF(3023, 4);
+	// return xHolster - QVR_HS_LEFT_SHOULDER_HOLSTER - (xHolster > QVR_HS_HAND_SWITCH);
+	return QRET((xHolster - G->QVR_HS_LEFT_SHOULDER_HOLSTER_) - (xHolster > G->AID_PLASMA_));
+}
+
 // vr_wpnholster.qc:467
 int VRGetHolsterName (float xHolster)
 {
@@ -3908,6 +3916,11 @@ void wpnthrow_handtouch ()
 	float *const qg = qcvm->globals;
 	qc::wpnthrow_handtouch ();
 	QCPP_DONEG();
+}
+void VRHolsterToIndex ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VRHolsterToIndex (F(OFS_PARM0));
 }
 void VRGetHolsterName ()
 {

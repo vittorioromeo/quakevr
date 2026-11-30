@@ -180,6 +180,23 @@ void cu_SUB_CalcMove (glm::vec3 cu_tdest, float cu_tspeed, int cu_func)
 	QCPP_LEAVE(); return;
 }
 
+// copper/cu_subs_move.qc:125
+void cu_SUB_CalcMoveEnt (int cu_ent, glm::vec3 cu_tdest, float cu_tspeed, int cu_func)
+{
+	QCPP_ENTERF(21838, 6);
+	int cu_stemp;
+	// cu_stemp = self;
+	cu_stemp = G->self;
+	// self = cu_ent;
+	G->self = cu_ent;
+	// cu_SUB_CalcMove (cu_tdest, cu_tspeed, cu_func);
+	qc::cu_SUB_CalcMove(cu_tdest, cu_tspeed, cu_func);
+	// self = cu_stemp;
+	G->self = cu_stemp;
+	// }
+	QCPP_LEAVE(); return;
+}
+
 // copper/cu_subs_move.qc:138
 void cu_shadowmonitor_think ()
 {
@@ -404,6 +421,22 @@ void cu_SUB_CalcAngleMove (glm::vec3 cu_destangle, float cu_tspeed, int cu_func)
 	QCPP_LEAVE(); return;
 }
 
+// copper/cu_subs_move.qc:300
+void cu_SUB_CalcAngleMoveEnt (int cu_ent, glm::vec3 cu_destangle, float cu_tspeed, int cu_func)
+{
+	QCPP_ENTERF(21845, 6);
+	int cu_stemp;
+	// cu_stemp = self;
+	cu_stemp = G->self;
+	// self = cu_ent;
+	G->self = cu_ent;
+	// cu_SUB_CalcAngleMove (cu_destangle, cu_tspeed, cu_func);
+	qc::cu_SUB_CalcAngleMove(cu_destangle, cu_tspeed, cu_func);
+	// self = cu_stemp;
+	G->self = cu_stemp;
+	// }
+	QCPP_LEAVE(); return;
+}
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
@@ -425,6 +458,12 @@ void cu_SUB_CalcMove ()
 {
 	float *const qg = qcvm->globals;
 	qc::cu_SUB_CalcMove (QV(OFS_PARM0), F(OFS_PARM1), I(OFS_PARM2));
+	QCPP_DONEG();
+}
+void cu_SUB_CalcMoveEnt ()
+{
+	float *const qg = qcvm->globals;
+	qc::cu_SUB_CalcMoveEnt (I(OFS_PARM0), QV(OFS_PARM1), F(OFS_PARM2), I(OFS_PARM3));
 	QCPP_DONEG();
 }
 void cu_shadowmonitor_think ()
@@ -461,6 +500,12 @@ void cu_SUB_CalcAngleMove ()
 {
 	float *const qg = qcvm->globals;
 	qc::cu_SUB_CalcAngleMove (QV(OFS_PARM0), F(OFS_PARM1), I(OFS_PARM2));
+	QCPP_DONEG();
+}
+void cu_SUB_CalcAngleMoveEnt ()
+{
+	float *const qg = qcvm->globals;
+	qc::cu_SUB_CalcAngleMoveEnt (I(OFS_PARM0), QV(OFS_PARM1), F(OFS_PARM2), I(OFS_PARM3));
 	QCPP_DONEG();
 }
 } // namespace qct

@@ -10860,6 +10860,15 @@ void ArraySet_vr_agtt_refu (float indexs___, glm::vec3 value___)
 }
 
 
+// vr_agtune_test.qc:53
+void VR_AGTT_Print (int s)
+{
+	QCPP_ENTERF(21294, 3);
+	// void(string s) VR_AGTT_Print = { bprint(sprintf("agtune: %s\n", s)); };
+	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(74010, "agtune: %s\n"), s));
+	QCPP_LEAVE(); return;
+}
+
 // vr_agtune_test.qc:57
 int VR_AGTT_Spawn (float kind, float code, float dist)
 {
@@ -11999,6 +12008,12 @@ void ArraySet_vr_agtt_refu ()
 {
 	float *const qg = qcvm->globals;
 	qc::ArraySet_vr_agtt_refu (F(OFS_PARM0), QV(OFS_PARM1));
+	QCPP_DONEG();
+}
+void VR_AGTT_Print ()
+{
+	float *const qg = qcvm->globals;
+	qc::VR_AGTT_Print (I(OFS_PARM0));
 	QCPP_DONEG();
 }
 void VR_AGTT_Spawn ()

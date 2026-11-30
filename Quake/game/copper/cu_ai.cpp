@@ -343,6 +343,15 @@ glm::vec3 cu_LeadTarget (glm::vec3 cu_source, float cu_misvel, float cu_degree)
 	return QRET(cu_vel + cu_lead_offset);
 }
 
+// copper/cu_ai.qc:245
+glm::vec3 cu_LeadTargetBySkill (glm::vec3 cu_source, float cu_misvel)
+{
+	QCPP_ENTERF(21880, 4);
+	// return cu_LeadTarget(cu_source, cu_misvel, cu_min(0.5, cu_skill * 0.25));
+	F(OFS_RETURN) = qc::cu_min(0.5f, G->cu_skill * 0.25f);
+	return QRET(qc::cu_LeadTarget(cu_source, cu_misvel, F(OFS_RETURN)));
+}
+
 // copper/cu_ai.qc:275
 float cu_enemy_priority (int cu_targ)
 {
@@ -2594,6 +2603,12 @@ void cu_LeadTarget ()
 {
 	float *const qg = qcvm->globals;
 	const glm::vec3 r = qc::cu_LeadTarget (QV(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2));
+	QSETV(OFS_RETURN, r);
+}
+void cu_LeadTargetBySkill ()
+{
+	float *const qg = qcvm->globals;
+	const glm::vec3 r = qc::cu_LeadTargetBySkill (QV(OFS_PARM0), F(OFS_PARM1));
 	QSETV(OFS_RETURN, r);
 }
 void cu_enemy_priority ()

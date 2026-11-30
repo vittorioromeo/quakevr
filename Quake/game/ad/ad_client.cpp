@@ -269,6 +269,81 @@ void ad_SetNewParms ()
 	QCPP_LEAVE(); return;
 }
 
+// ad/ad_client.qc:129
+void ad_SetChangeParms ()
+{
+	QCPP_ENTERF(10410, 2);
+	float t0;
+	// dprint("\n\b[CLIENT]\b SetChangeParms\n");
+	QBUILTIN(qb::dprint, QSTR(67845, "\n........ SetChangeParms\n"));
+	// if (self.health < 1) { ad_SetNewParms (); return; }
+	if (E(G->self)->health < 1.0f)
+	{
+		qc::ad_SetNewParms();
+		QCPP_LEAVE(); return;
+	}
+	// self.items = self.items - (self.items & ad_IT_ITEMRESET);
+	t0 = E(G->self)->items - (float)((int)E(G->self)->items & (int)G->ad_SVR_HIGHFLAG);
+	QSETF(G->self, fld::items, 488489, t0);
+	// parm1 = self.items;
+	G->parm1 = E(G->self)->items;
+	// self.ad_moditems = self.ad_moditems - (self.ad_moditems & ad_IT_MODRESET);
+	t0 = E(G->self)->ad_moditems - (float)((int)E(G->self)->ad_moditems & (int)G->ad_IT_MODRESET);
+	QSETF(G->self, fld::ad_moditems, 488496, t0);
+	// parm10 = self.ad_moditems;
+	G->parm10 = E(G->self)->ad_moditems;
+	// dprint("\b[CLIENT]\b MOD weapons ("); dprint(ftos(parm10)); dprint(")\n");
+	QBUILTIN(qb::dprint, QSTR(67846, "........ MOD weapons ("));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, G->parm10));
+	QBUILTIN(qb::dprint, QSTR(62831, ")\n"));
+	// ad_Client_CheckMaxHP(self, ad_TRUE);
+	qc::ad_Client_CheckMaxHP(G->self, G->TRUE_);
+	// parm2 = self.health;
+	G->parm2 = E(G->self)->health;
+	// parm3 = self.armorvalue;
+	G->parm3 = E(G->self)->armorvalue;
+	// parm9 = self.armortype * 100;
+	G->parm9 = E(G->self)->armortype * 100.0f;
+	// if (self.ammo_shells < ad_DEF_SHELLS) parm4 = ad_DEF_SHELLS;
+	if (E(G->self)->ammo_shells < G->IID_ROCKETS_)
+	{
+		G->parm4 = G->IID_ROCKETS_;
+		// else parm4 = self.ammo_shells;
+	}
+	else
+	{
+		G->parm4 = E(G->self)->ammo_shells;
+		// parm5 = self.ammo_nails;
+	}
+	G->parm5 = E(G->self)->ammo_nails;
+	// parm6 = self.ammo_rockets;
+	G->parm6 = E(G->self)->ammo_rockets;
+	// parm7 = self.ammo_cells;
+	G->parm7 = E(G->self)->ammo_cells;
+	// if (self.items & ad_NO_WEAPONS) parm8 = 0;
+	if ((float)((int)E(G->self)->items & (int)G->ad_NO_WEAPONS) != 0.0f)
+	{
+		G->parm8 = 0.0f;
+		// else parm8 = self.weapon;
+	}
+	else
+	{
+		G->parm8 = E(G->self)->weapon;
+		// dprint("\b[CLIENT]\b SAVING Map Variables\n");
+	}
+	QBUILTIN(qb::dprint, QSTR(67847, "........ SAVING Map Variables\n"));
+	// parm11 = ad_mapvar[0]; parm12 = ad_mapvar[1]; parm13 = ad_mapvar[2];
+	G->parm11 = G->ad_mapvar[0];
+	G->parm12 = G->ad_mapvar[1];
+	G->parm13 = G->ad_mapvar[2];
+	// parm14 = ad_mapvar[3]; parm15 = ad_mapvar[4]; parm16 = ad_mapvar[5];
+	G->parm14 = G->ad_mapvar[3];
+	G->parm15 = G->ad_mapvar[4];
+	G->parm16 = G->ad_mapvar[5];
+	// };
+	QCPP_LEAVE(); return;
+}
+
 // ad/ad_client.qc:170
 void ad_DecodeWorldParms ()
 {
@@ -2904,6 +2979,68 @@ void ad_ClientDeath ()
 	QCPP_LEAVE(); return;
 }
 
+// ad/ad_client.qc:1694
+void ad_ClientKill ()
+{
+	QCPP_ENTERF(10428, 2);
+	// bprint (self.netname);
+	QBUILTIN(qb::bprint, QF(E(G->self)->netname));
+	// bprint (" suicides\n");
+	QBUILTIN(qb::bprint, QSTR(56539, " suicides\n"));
+	// ad_set_suicide_frame ();
+	qc::ad_set_suicide_frame();
+	// self.modelindex = ad_modelindex_player;
+	QSETF(G->self, fld::modelindex, 491043, G->ad_modelindex_player);
+	// self.frags = self.frags - 2; // extra penalty
+	QSETF(G->self, fld::frags, 491047, E(G->self)->frags - 2.0f);
+	// ad_ClientRespawn ();
+	qc::ad_ClientRespawn();
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// ad/ad_client.qc:1707
+void ad_ClientConnect ()
+{
+	QCPP_ENTERF(10429, 2);
+	// bprint (self.netname);
+	QBUILTIN(qb::bprint, QF(E(G->self)->netname));
+	// bprint (" entered the game\n");
+	QBUILTIN(qb::bprint, QSTR(56592, " entered the game\n"));
+	// if (ad_intermission_running > 0) ad_GotoNextMap ();
+	if (G->ad_intermission_running > 0.0f)
+	{
+		qc::ad_GotoNextMap();
+	}
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// ad/ad_client.qc:1719
+void ad_ClientDisconnect ()
+{
+	QCPP_ENTERF(10430, 2);
+	// if (ad_gameover) return;
+	if (G->ad_gameover != 0.0f)
+	{
+		QCPP_LEAVE(); return;
+	}
+	// bprint (self.netname);
+	QBUILTIN(qb::bprint, QF(E(G->self)->netname));
+	// bprint (" left the game with ");
+	QBUILTIN(qb::bprint, QSTR(56593, " left the game with "));
+	// bprint (ftos(self.frags));
+	QBUILTIN(qb::bprint, QBUILTINF(qb::ftos, E(G->self)->frags));
+	// bprint (" frags\n");
+	QBUILTIN(qb::bprint, QSTR(56594, " frags\n"));
+	// sound (self, ad_CHAN_BODY, "player/tornoff2.wav", 1, ad_ATTN_NONE);
+	qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(55763, "player/tornoff2.wav"), 1.0f, G->cVR_OffHand);
+	// ad_set_suicide_frame ();
+	qc::ad_set_suicide_frame();
+	// };
+	QCPP_LEAVE(); return;
+}
+
 // ad/ad_client.qc:1737
 void ad_ClientObituary (int ad_targ, int ad_attacker)
 {
@@ -3351,6 +3488,12 @@ void ad_SetNewParms ()
 	qc::ad_SetNewParms ();
 	QCPP_DONEG();
 }
+void ad_SetChangeParms ()
+{
+	float *const qg = qcvm->globals;
+	qc::ad_SetChangeParms ();
+	QCPP_DONEG();
+}
 void ad_DecodeWorldParms ()
 {
 	float *const qg = qcvm->globals;
@@ -3450,6 +3593,24 @@ void ad_ClientDeath ()
 {
 	float *const qg = qcvm->globals;
 	qc::ad_ClientDeath ();
+	QCPP_DONEG();
+}
+void ad_ClientKill ()
+{
+	float *const qg = qcvm->globals;
+	qc::ad_ClientKill ();
+	QCPP_DONEG();
+}
+void ad_ClientConnect ()
+{
+	float *const qg = qcvm->globals;
+	qc::ad_ClientConnect ();
+	QCPP_DONEG();
+}
+void ad_ClientDisconnect ()
+{
+	float *const qg = qcvm->globals;
+	qc::ad_ClientDisconnect ();
 	QCPP_DONEG();
 }
 void ad_ClientObituary ()

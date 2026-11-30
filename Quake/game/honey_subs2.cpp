@@ -566,6 +566,74 @@ void dprint_str_v_str (int s1, glm::vec3 v, int s2)
 	QCPP_LEAVE(); return;
 }
 
+// honey_subs2.qc:317
+glm::vec3 SUB_RotatePoint (glm::vec3 point, glm::vec3 toAngles)
+{
+	QCPP_ENTERF(8449, 4);
+	float oldZ;
+	glm::vec3 ang, noZ;
+	// dprint_str_v_str("rotating point ", point, " around angles");
+	qc::dprint_str_v_str(QSTR(62973, "rotating point "), point, QSTR(62974, " around angles"));
+	// dprint_str_v_str(" ", toAngles, "\n");
+	qc::dprint_str_v_str(QSTR(53739, " "), toAngles, QSTR(53510, "\n"));
+	// oldZ = point_z;
+	oldZ = point.z;
+	// noZ = point;
+	noZ = point;
+	// noZ_z = 0; //ignore Z-axis
+	noZ.z = 0.0f;
+	// toAngles_x = 0; //no pitching
+	toAngles.x = 0.0f;
+	// ang = vectoangles(noZ);
+	ang = QBUILTINV(qb::vectoangles, noZ);
+	// makevectors(toAngles + ang);
+	QBUILTIN(qb::makevectors, toAngles + ang);
+	// v_forward = normalize(v_forward);
+	G->v_forward = qbi::normalize(G->v_forward);
+	// noZ = v_forward * vlen(point);
+	noZ = G->v_forward * qbi::vlen(point);
+	// noZ_z = oldZ;
+	noZ.z = oldZ;
+	// dprint_str_v_str("Got ", noZ, "\n");
+	qc::dprint_str_v_str(QSTR(62975, "Got "), noZ, QSTR(53510, "\n"));
+	// return noZ;
+	return QRET(noZ);
+}
+
+// honey_subs2.qc:356
+void SUB_CalcMoveRotateEnt (int ent, glm::vec3 tdest, float tspeed, glm::vec3 tangle, int func)
+{
+	QCPP_ENTERF(8450, 7);
+	int stemp;
+	// stemp = self;
+	stemp = G->self;
+	// self = ent;
+	G->self = ent;
+	// SUB_CalcMoveRotate (tdest, tspeed, tangle, func);
+	qc::SUB_CalcMoveRotate(tdest, tspeed, tangle, func);
+	// self = stemp;
+	G->self = stemp;
+	// }
+	QCPP_LEAVE(); return;
+}
+
+// honey_subs2.qc:366
+void SUB_CalcMoveRotateTimeEnt (int ent, glm::vec3 tdest, float ttime, glm::vec3 tangle, int func)
+{
+	QCPP_ENTERF(8451, 7);
+	int stemp;
+	// stemp = self;
+	stemp = G->self;
+	// self = ent;
+	G->self = ent;
+	// SUB_CalcMoveRotate (tdest, ttime, tangle, func);
+	qc::SUB_CalcMoveRotate(tdest, ttime, tangle, func);
+	// self = stemp;
+	G->self = stemp;
+	// }
+	QCPP_LEAVE(); return;
+}
+
 // honey_subs2.qc:376
 void SUB_CalcMoveRotate (glm::vec3 tdest, float tspeed, glm::vec3 tangle, int func)
 {
@@ -741,6 +809,50 @@ void SUB_CalcMoveRotateTime (glm::vec3 tdest, float ttime, glm::vec3 tangle, int
 	// self.avelocity = adestdelta * (1 / ttime);
 	v0 = adestdelta * (1.0f / ttime);
 	QSETV3(G->self, fld::avelocity, 399776, v0);
+	// }
+	QCPP_LEAVE(); return;
+}
+
+// honey_subs2.qc:499
+void SUB_CalcMoveTime (glm::vec3 tdest, float ttime, int func)
+{
+	QCPP_ENTERF(8454, 1);
+	[[maybe_unused]] float travelspeed;
+	float len;
+	glm::vec3 vdestdelta, v0;
+	// if(!ttime)
+	if (!QI(ttime))
+	{
+		// objerror("No time is defined!");
+		QBUILTIN(qb::objerror, QSTR(62968, "No time is defined!"));
+	}
+	// self.think1 = func;
+	QSETI(G->self, fld::think1, 399782, func);
+	// self.finaldest = tdest;
+	QSETV3(G->self, fld::finaldest, 399784, tdest);
+	// self.think = SUB_CalcMoveRotateDone;
+	QSETI(G->self, fld::think, 399786, G->SUB_CalcMoveRotateDone);
+	// if(tdest == self.origin)
+	if (qveq(tdest, E(G->self)->origin))
+	{
+		// self.velocity = '0 0 0';
+		QSETV3(G->self, fld::velocity, 399791, glm::vec3(0.0f, 0.0f, 0.0f));
+		// self.nextthink = time + 0.1;
+		QSETF(G->self, fld::nextthink, 399794, G->time + 0.100000001f);
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// vdestdelta = tdest - self.origin;
+	vdestdelta = tdest - E(G->self)->origin;
+	// len = vlen(vdestdelta);
+	len = qbi::vlen(vdestdelta);
+	// travelspeed = len / ttime;
+	travelspeed = len / ttime;
+	// self.nextthink = time + ttime;
+	QSETF(G->self, fld::nextthink, 399804, G->time + ttime);
+	// self.velocity = vdestdelta * (1/ttime);    // qcc won't take vec/float
+	v0 = vdestdelta * (1.0f / ttime);
+	QSETV3(G->self, fld::velocity, 399808, v0);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -1430,6 +1542,24 @@ void dprint_str_v_str ()
 	qc::dprint_str_v_str (I(OFS_PARM0), QV(OFS_PARM1), I(OFS_PARM2));
 	QCPP_DONEG();
 }
+void SUB_RotatePoint ()
+{
+	float *const qg = qcvm->globals;
+	const glm::vec3 r = qc::SUB_RotatePoint (QV(OFS_PARM0), QV(OFS_PARM1));
+	QSETV(OFS_RETURN, r);
+}
+void SUB_CalcMoveRotateEnt ()
+{
+	float *const qg = qcvm->globals;
+	qc::SUB_CalcMoveRotateEnt (I(OFS_PARM0), QV(OFS_PARM1), F(OFS_PARM2), QV(OFS_PARM3), I(OFS_PARM4));
+	QCPP_DONEG();
+}
+void SUB_CalcMoveRotateTimeEnt ()
+{
+	float *const qg = qcvm->globals;
+	qc::SUB_CalcMoveRotateTimeEnt (I(OFS_PARM0), QV(OFS_PARM1), F(OFS_PARM2), QV(OFS_PARM3), I(OFS_PARM4));
+	QCPP_DONEG();
+}
 void SUB_CalcMoveRotate ()
 {
 	float *const qg = qcvm->globals;
@@ -1440,6 +1570,12 @@ void SUB_CalcMoveRotateTime ()
 {
 	float *const qg = qcvm->globals;
 	qc::SUB_CalcMoveRotateTime (QV(OFS_PARM0), F(OFS_PARM1), QV(OFS_PARM2), I(OFS_PARM3));
+	QCPP_DONEG();
+}
+void SUB_CalcMoveTime ()
+{
+	float *const qg = qcvm->globals;
+	qc::SUB_CalcMoveTime (QV(OFS_PARM0), F(OFS_PARM1), I(OFS_PARM2));
 	QCPP_DONEG();
 }
 void SUB_CalcMoveRotateDone ()

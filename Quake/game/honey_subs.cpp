@@ -90,6 +90,94 @@ void SUB_Activate (int e)
 	QCPP_LEAVE(); return;
 }
 
+// honey_subs.qc:41
+void SUB_Trigger (int t)
+{
+	QCPP_ENTERF(8428, 7);
+	float oldD;
+	// activator = self;
+	G->activator = G->self;
+	// self.target = t;
+	QSETI(G->self, fld::target, 399152, t);
+	// oldD = self.delay;
+	oldD = E(G->self)->delay;
+	// self.delay = 0;
+	QSETF(G->self, fld::delay, 399155, 0.0f);
+	// SUB_UseTargets();
+	qc::SUB_UseTargets();
+	// self.delay = oldD;
+	QSETF(G->self, fld::delay, 399158, oldD);
+	// }
+	QCPP_LEAVE(); return;
+}
+
+// honey_subs.qc:52
+void SUB_KillTrigger (int t, int kt)
+{
+	QCPP_ENTERF(8429, 9);
+	float oldD;
+	// activator = self;
+	G->activator = G->self;
+	// self.target = t;
+	QSETI(G->self, fld::target, 399162, t);
+	// self.killtarget = kt;
+	QSETI(G->self, fld::killtarget, 399164, kt);
+	// oldD = self.delay;
+	oldD = E(G->self)->delay;
+	// self.delay = 0;
+	QSETF(G->self, fld::delay, 399167, 0.0f);
+	// SUB_UseTargets();
+	qc::SUB_UseTargets();
+	// self.delay = oldD;
+	QSETF(G->self, fld::delay, 399170, oldD);
+	// }
+	QCPP_LEAVE(); return;
+}
+
+// honey_subs.qc:64
+void SUB_DelayTrigger (int t, float d)
+{
+	QCPP_ENTERF(8430, 7);
+	float oldD;
+	// activator = self;
+	G->activator = G->self;
+	// self.target = t;
+	QSETI(G->self, fld::target, 399174, t);
+	// oldD = self.delay;
+	oldD = E(G->self)->delay;
+	// self.delay = d;
+	QSETF(G->self, fld::delay, 399177, d);
+	// SUB_UseTargets();
+	qc::SUB_UseTargets();
+	// self.delay = oldD;
+	QSETF(G->self, fld::delay, 399180, oldD);
+	// }
+	QCPP_LEAVE(); return;
+}
+
+// honey_subs.qc:75
+void SUB_DelayKillTrigger (int t, int kt, float d)
+{
+	QCPP_ENTERF(8431, 9);
+	float oldD;
+	// activator = self;
+	G->activator = G->self;
+	// self.target = t;
+	QSETI(G->self, fld::target, 399184, t);
+	// self.killtarget = kt;
+	QSETI(G->self, fld::killtarget, 399186, kt);
+	// oldD = self.delay;
+	oldD = E(G->self)->delay;
+	// self.delay = d;
+	QSETF(G->self, fld::delay, 399189, d);
+	// SUB_UseTargets();
+	qc::SUB_UseTargets();
+	// self.delay = oldD;
+	QSETF(G->self, fld::delay, 399192, oldD);
+	// }
+	QCPP_LEAVE(); return;
+}
+
 // honey_subs.qc:87
 void DelayCenterprint_think ()
 {
@@ -109,6 +197,46 @@ void DelayCenterprint_think ()
 	QCPP_LEAVE(); return;
 }
 
+// honey_subs.qc:93
+void SUB_DelayCenterprint (int to, int msg, float dly)
+{
+	QCPP_ENTERF(8433, 2);
+	int t;
+	// if(dly){
+	if (dly != 0.0f)
+	{
+		// t = spawn();
+		t = QBUILTINI(qb::spawn);
+		// t.message = msg;
+		QSETI(t, fld::message, 399209, msg);
+		// t.enemy = to;
+		QSETI(t, fld::enemy, 399211, to);
+		// t.think = DelayCenterprint_think;
+		QSETI(t, fld::think, 399213, G->DelayCenterprint_think);
+		// t.nextthink = time + dly;
+		QSETF(t, fld::nextthink, 399216, G->time + dly);
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// centerprint(to, msg);
+	qc::centerprint(to, msg);
+	// sound(to, CHAN_VOICE, "misc/talk.wav", 1, ATTN_NORM);
+	qc::sound(to, G->VR_ATT_DAGGER_, QSTR(54050, "misc/talk.wav"), 1.0f, G->TRUE_);
+	// }
+	QCPP_LEAVE(); return;
+}
+
+// honey_subs.qc:108
+void SUB_DelayCall (int t, float d)
+{
+	QCPP_ENTERF(8434, 7);
+	// self.think = t;
+	QSETI(G->self, fld::think, 399229, t);
+	// self.nextthink = self.ltime + d;
+	QSETF(G->self, fld::nextthink, 399233, E(G->self)->ltime + d);
+	// }
+	QCPP_LEAVE(); return;
+}
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
@@ -126,10 +254,46 @@ void SUB_Activate ()
 	qc::SUB_Activate (I(OFS_PARM0));
 	QCPP_DONEG();
 }
+void SUB_Trigger ()
+{
+	float *const qg = qcvm->globals;
+	qc::SUB_Trigger (I(OFS_PARM0));
+	QCPP_DONEG();
+}
+void SUB_KillTrigger ()
+{
+	float *const qg = qcvm->globals;
+	qc::SUB_KillTrigger (I(OFS_PARM0), I(OFS_PARM1));
+	QCPP_DONEG();
+}
+void SUB_DelayTrigger ()
+{
+	float *const qg = qcvm->globals;
+	qc::SUB_DelayTrigger (I(OFS_PARM0), F(OFS_PARM1));
+	QCPP_DONEG();
+}
+void SUB_DelayKillTrigger ()
+{
+	float *const qg = qcvm->globals;
+	qc::SUB_DelayKillTrigger (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2));
+	QCPP_DONEG();
+}
 void DelayCenterprint_think ()
 {
 	float *const qg = qcvm->globals;
 	qc::DelayCenterprint_think ();
+	QCPP_DONEG();
+}
+void SUB_DelayCenterprint ()
+{
+	float *const qg = qcvm->globals;
+	qc::SUB_DelayCenterprint (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2));
+	QCPP_DONEG();
+}
+void SUB_DelayCall ()
+{
+	float *const qg = qcvm->globals;
+	qc::SUB_DelayCall (I(OFS_PARM0), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 } // namespace qct

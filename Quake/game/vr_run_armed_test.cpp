@@ -595,6 +595,46 @@ void VR_RAT_Map (float rk, float af)
 	QCPP_LEAVE(); return;
 }
 
+// vr_run_armed_test.qc:253
+float VR_Run_ArmedCheck1 (float, float ww, float)
+{
+	QCPP_ENTERF(21348, 2);
+	// float(float rk, float ww, float af) VR_Run_ArmedCheck1 = { VR_Test_Begin("vr_run_armed_check"); VR_RAT_Knights(ww); return vr_test_fail == 0; };
+	qc::VR_Test_Begin(QSTR(74165, "vr_run_armed_check"));
+	qc::VR_RAT_Knights(ww);
+	return QRET(G->vr_test_fail == 0.0f);
+}
+
+// vr_run_armed_test.qc:254
+float VR_Run_ArmedCheck2 (float, float ww, float)
+{
+	QCPP_ENTERF(21349, 2);
+	// float(float rk, float ww, float af) VR_Run_ArmedCheck2 = { VR_Test_Begin("vr_run_armed_check"); VR_RAT_Grunts(ww); return vr_test_fail == 0; };
+	qc::VR_Test_Begin(QSTR(74165, "vr_run_armed_check"));
+	qc::VR_RAT_Grunts(ww);
+	return QRET(G->vr_test_fail == 0.0f);
+}
+
+// vr_run_armed_test.qc:255
+float VR_Run_ArmedCheck3 (float, float, float af)
+{
+	QCPP_ENTERF(21350, 2);
+	// float(float rk, float ww, float af) VR_Run_ArmedCheck3 = { VR_Test_Begin("vr_run_armed_check"); VR_RAT_Armour(af); return vr_test_fail == 0; };
+	qc::VR_Test_Begin(QSTR(74165, "vr_run_armed_check"));
+	qc::VR_RAT_Armour(af);
+	return QRET(G->vr_test_fail == 0.0f);
+}
+
+// vr_run_armed_test.qc:256
+float VR_Run_ArmedCheck4 (float rk, float, float af)
+{
+	QCPP_ENTERF(21351, 2);
+	// float(float rk, float ww, float af) VR_Run_ArmedCheck4 = { VR_Test_Begin("vr_run_armed_check"); VR_RAT_Map(rk, af); return vr_test_fail == 0; };
+	qc::VR_Test_Begin(QSTR(74165, "vr_run_armed_check"));
+	qc::VR_RAT_Map(rk, af);
+	return QRET(G->vr_test_fail == 0.0f);
+}
+
 // vr_run_armed_test.qc:263
 float VR_Run_ElitesCheck (float ae, float, float)
 {
@@ -1094,6 +1134,26 @@ void VR_RAT_Map ()
 	float *const qg = qcvm->globals;
 	qc::VR_RAT_Map (F(OFS_PARM0), F(OFS_PARM1));
 	QCPP_DONEG();
+}
+void VR_Run_ArmedCheck1 ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_Run_ArmedCheck1 (F(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2));
+}
+void VR_Run_ArmedCheck2 ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_Run_ArmedCheck2 (F(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2));
+}
+void VR_Run_ArmedCheck3 ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_Run_ArmedCheck3 (F(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2));
+}
+void VR_Run_ArmedCheck4 ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_Run_ArmedCheck4 (F(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2));
 }
 void VR_Run_ElitesCheck ()
 {

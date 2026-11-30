@@ -1503,6 +1503,44 @@ void ai_turn_in_place ()
 	QCPP_LEAVE(); return;
 }
 
+// ai.qc:972
+void ChooseTurn (glm::vec3 dest3)
+{
+	QCPP_ENTERF(639, 8);
+	glm::vec3 dir, newdir;
+	// dir = self.origin - dest3;
+	dir = E(G->self)->origin - dest3;
+	// newdir_x = trace_plane_normal_y;
+	newdir.x = G->trace_plane_normal.y;
+	// newdir_y = 0 - trace_plane_normal_x;
+	newdir.y = 0.0f - G->trace_plane_normal.x;
+	// newdir_z = 0;
+	newdir.z = 0.0f;
+	// if(dir * newdir > 0)
+	if (qdot(dir, newdir) > 0.0f)
+	{
+		// dir_x = 0 - trace_plane_normal_y;
+		dir.x = 0.0f - G->trace_plane_normal.y;
+		// dir_y = trace_plane_normal_x;
+		dir.y = G->trace_plane_normal.x;
+		// else
+		// dir_x = trace_plane_normal_y;
+	}
+	else
+	{
+		dir.x = G->trace_plane_normal.y;
+		// dir_y = 0 - trace_plane_normal_x;
+		dir.y = 0.0f - G->trace_plane_normal.x;
+		// dir_z = 0;
+	}
+	dir.z = 0.0f;
+	// self.ideal_yaw = vectoyaw(dir);
+	QBUILTIN(qb::vectoyaw, dir);
+	QSETF(G->self, fld::ideal_yaw, 88242, F(OFS_RETURN));
+	// };
+	QCPP_LEAVE(); return;
+}
+
 // ai.qc:1003
 float FacingIdeal ()
 {
@@ -2240,6 +2278,12 @@ void ai_turn_in_place ()
 {
 	float *const qg = qcvm->globals;
 	qc::ai_turn_in_place ();
+	QCPP_DONEG();
+}
+void ChooseTurn ()
+{
+	float *const qg = qcvm->globals;
+	qc::ChooseTurn (QV(OFS_PARM0));
 	QCPP_DONEG();
 }
 void FacingIdeal ()

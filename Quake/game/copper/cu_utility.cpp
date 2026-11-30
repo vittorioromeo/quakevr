@@ -1140,6 +1140,19 @@ glm::vec3 cu_BoundsCenter (int cu_e)
 	return QRET(E(cu_e)->origin + (0.5f * (E(cu_e)->mins + E(cu_e)->maxs)));
 }
 
+// copper/cu_utility.qc:504
+glm::vec3 cu_BoundsBottom (int cu_e)
+{
+	QCPP_ENTERF(21813, 10);
+	glm::vec3 cu_out;
+	// cu_out = cu_e.origin + 0.5 * ( cu_e.mins + cu_e.maxs );
+	cu_out = E(cu_e)->origin + (0.5f * (E(cu_e)->mins + E(cu_e)->maxs));
+	// cu_out_z = cu_e.origin_z + cu_e.mins_z;
+	cu_out.z = E(cu_e)->origin.z + E(cu_e)->mins.z;
+	// return cu_out;
+	return QRET(cu_out);
+}
+
 // copper/cu_utility.qc:513
 float cu_BoundsAngleSize (glm::vec3 cu_v, glm::vec3 cu_s)
 {
@@ -1192,6 +1205,44 @@ float cu_EntitiesTouching (int cu_e1, int cu_e2)
 	QCPP_ENTERF(21816, 6);
 	// return cu_BoundsTouching(cu_e1.absmin, cu_e1.absmax, cu_e2.absmin, cu_e2.absmax, 0);
 	return QRET(qc::cu_BoundsTouching(E(cu_e1)->absmin, E(cu_e1)->absmax, E(cu_e2)->absmin, E(cu_e2)->absmax, 0.0f));
+}
+
+// copper/cu_utility.qc:556
+float cu_BoundingCubeTest (glm::vec3 cu_org, float cu_hside, glm::vec3 cu_point)
+{
+	QCPP_ENTERF(21817, 3);
+	// if (cu_point_x > cu_org_x + cu_hside) return cu_FALSE;
+	if (cu_point.x > (cu_org.x + cu_hside))
+	{
+		return QRET(0.0f);
+	}
+	// if (cu_point_x < cu_org_x - cu_hside) return cu_FALSE;
+	if (cu_point.x < (cu_org.x - cu_hside))
+	{
+		return QRET(0.0f);
+	}
+	// if (cu_point_y > cu_org_y + cu_hside) return cu_FALSE;
+	if (cu_point.y > (cu_org.y + cu_hside))
+	{
+		return QRET(0.0f);
+	}
+	// if (cu_point_y < cu_org_y - cu_hside) return cu_FALSE;
+	if (cu_point.y < (cu_org.y - cu_hside))
+	{
+		return QRET(0.0f);
+	}
+	// if (cu_point_z > cu_org_z + cu_hside) return cu_FALSE;
+	if (cu_point.z > (cu_org.z + cu_hside))
+	{
+		return QRET(0.0f);
+	}
+	// if (cu_point_z < cu_org_z - cu_hside) return cu_FALSE;
+	if (cu_point.z < (cu_org.z - cu_hside))
+	{
+		return QRET(0.0f);
+	}
+	// return cu_TRUE;
+	return QRET(G->TRUE_);
 }
 
 // copper/cu_utility.qc:567
@@ -1274,6 +1325,101 @@ float cu_BoxPlaneTest (glm::vec3 cu_planeN, float cu_planeD, glm::vec3 cu_mn, gl
 	QBUILTIN(qb::dprint, QSTR(53739, " "));
 	// return cu_outCount;
 	return QRET(cu_outCount);
+}
+
+// copper/cu_utility.qc:595
+float cu_FrustumCheck (int cu_observer, float cu_fov, glm::vec3 cu_mn, glm::vec3 cu_mx)
+{
+	QCPP_ENTERF(21820, 5);
+	float cu_hfov, cu_vfov, cu_bpt, cu_hc, cu_hs, cu_vc, cu_vs, cu_side0d, cu_side1d, cu_side2d, cu_side3d, cu_side4d;
+	glm::vec3 cu_vorg, cu_temp, cu_side0n, cu_side1n, cu_side2n, cu_side3n, cu_side4n;
+	// cu_vorg = cu_observer.origin + cu_observer.view_ofs;
+	cu_vorg = E(cu_observer)->origin + E(cu_observer)->view_ofs;
+	// makevectors(cu_observer.v_angle);
+	QBUILTIN(qb::makevectors, E(cu_observer)->v_angle);
+	// cu_hfov = cu_fov * 0.6;
+	cu_hfov = cu_fov * 0.600000024f;
+	// cu_vfov = cu_fov * 0.45; // was 0.5/0.375
+	cu_vfov = cu_fov * 0.449999988f;
+	// cu_temp = cu_SinCos(cu_hfov);
+	cu_temp = qc::cu_SinCos(cu_hfov);
+	// cu_hs = cu_temp_x;
+	cu_hs = cu_temp.x;
+	// cu_hc = cu_temp_y;
+	cu_hc = cu_temp.y;
+	// cu_temp = cu_SinCos(cu_vfov);
+	cu_temp = qc::cu_SinCos(cu_vfov);
+	// cu_vs = cu_temp_x;
+	cu_vs = cu_temp.x;
+	// cu_vc = cu_temp_y;
+	cu_vc = cu_temp.y;
+	// cu_side0n = v_forward;
+	cu_side0n = G->v_forward;
+	// cu_side0d = cu_vorg * cu_side0n;
+	cu_side0d = qdot(cu_vorg, cu_side0n);
+	// dprint("NR");
+	QBUILTIN(qb::dprint, QSTR(75650, "NR"));
+	// cu_bpt = cu_BoxPlaneTest(cu_side0n, cu_side0d, cu_mn, cu_mx);
+	cu_bpt = qc::cu_BoxPlaneTest(cu_side0n, cu_side0d, cu_mn, cu_mx);
+	// if (cu_bpt == 8) return 0;
+	if (cu_bpt == 8.0f)
+	{
+		return QRET(0.0f);
+	}
+	// cu_side1n = v_forward * cu_hs + v_right * cu_hc;
+	cu_side1n = (G->v_forward * cu_hs) + (G->v_right * cu_hc);
+	// cu_side1d = cu_vorg * cu_side1n;
+	cu_side1d = qdot(cu_vorg, cu_side1n);
+	// dprint("LF");
+	QBUILTIN(qb::dprint, QSTR(75651, "LF"));
+	// cu_bpt = cu_BoxPlaneTest(cu_side1n, cu_side1d, cu_mn, cu_mx);
+	cu_bpt = qc::cu_BoxPlaneTest(cu_side1n, cu_side1d, cu_mn, cu_mx);
+	// if (cu_bpt == 8) return 0;
+	if (cu_bpt == 8.0f)
+	{
+		return QRET(0.0f);
+	}
+	// cu_side2n = v_forward * cu_hs - v_right * cu_hc;
+	cu_side2n = (G->v_forward * cu_hs) - (G->v_right * cu_hc);
+	// cu_side2d = cu_vorg * cu_side2n;
+	cu_side2d = qdot(cu_vorg, cu_side2n);
+	// dprint("RT");
+	QBUILTIN(qb::dprint, QSTR(75652, "RT"));
+	// cu_bpt = cu_BoxPlaneTest(cu_side2n, cu_side2d, cu_mn, cu_mx);
+	cu_bpt = qc::cu_BoxPlaneTest(cu_side2n, cu_side2d, cu_mn, cu_mx);
+	// if (cu_bpt == 8) return 0;
+	if (cu_bpt == 8.0f)
+	{
+		return QRET(0.0f);
+	}
+	// cu_side3n = v_forward * cu_vs + v_up * cu_vc;
+	cu_side3n = (G->v_forward * cu_vs) + (G->v_up * cu_vc);
+	// cu_side3d = cu_vorg * cu_side3n;
+	cu_side3d = qdot(cu_vorg, cu_side3n);
+	// dprint("DN");
+	QBUILTIN(qb::dprint, QSTR(75653, "DN"));
+	// cu_bpt = cu_BoxPlaneTest(cu_side3n, cu_side3d, cu_mn, cu_mx);
+	cu_bpt = qc::cu_BoxPlaneTest(cu_side3n, cu_side3d, cu_mn, cu_mx);
+	// if (cu_bpt == 8) return 0;
+	if (cu_bpt == 8.0f)
+	{
+		return QRET(0.0f);
+	}
+	// cu_side4n = v_forward * cu_vs - v_up * cu_vc;
+	cu_side4n = (G->v_forward * cu_vs) - (G->v_up * cu_vc);
+	// cu_side4d = cu_vorg * cu_side4n;
+	cu_side4d = qdot(cu_vorg, cu_side4n);
+	// dprint("UP");
+	QBUILTIN(qb::dprint, QSTR(75654, "UP"));
+	// cu_bpt = cu_BoxPlaneTest(cu_side4n, cu_side4d, cu_mn, cu_mx);
+	cu_bpt = qc::cu_BoxPlaneTest(cu_side4n, cu_side4d, cu_mn, cu_mx);
+	// if (cu_bpt == 8) return 0;
+	if (cu_bpt == 8.0f)
+	{
+		return QRET(0.0f);
+	}
+	// return 1;
+	return QRET(1.0f);
 }
 
 // copper/cu_utility.qc:668
@@ -1890,6 +2036,12 @@ void cu_BoundsCenter ()
 	const glm::vec3 r = qc::cu_BoundsCenter (I(OFS_PARM0));
 	QSETV(OFS_RETURN, r);
 }
+void cu_BoundsBottom ()
+{
+	float *const qg = qcvm->globals;
+	const glm::vec3 r = qc::cu_BoundsBottom (I(OFS_PARM0));
+	QSETV(OFS_RETURN, r);
+}
 void cu_BoundsAngleSize ()
 {
 	float *const qg = qcvm->globals;
@@ -1905,6 +2057,11 @@ void cu_EntitiesTouching ()
 	float *const qg = qcvm->globals;
 	F(OFS_RETURN) = qc::cu_EntitiesTouching (I(OFS_PARM0), I(OFS_PARM1));
 }
+void cu_BoundingCubeTest ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::cu_BoundingCubeTest (QV(OFS_PARM0), F(OFS_PARM1), QV(OFS_PARM2));
+}
 void cu_PlaneTest ()
 {
 	float *const qg = qcvm->globals;
@@ -1914,6 +2071,11 @@ void cu_BoxPlaneTest ()
 {
 	float *const qg = qcvm->globals;
 	F(OFS_RETURN) = qc::cu_BoxPlaneTest (QV(OFS_PARM0), F(OFS_PARM1), QV(OFS_PARM2), QV(OFS_PARM3));
+}
+void cu_FrustumCheck ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::cu_FrustumCheck (I(OFS_PARM0), F(OFS_PARM1), QV(OFS_PARM2), QV(OFS_PARM3));
 }
 void cu_stuffcmd_digit ()
 {
