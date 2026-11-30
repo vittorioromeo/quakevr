@@ -4,6 +4,7 @@
 #include "decls/ad.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -12,14 +13,19 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int spawnflags = 89;
-constexpr int classname = 28;
 } // namespace fld
 namespace qb
 {
 constexpr int remove = 14;
 constexpr int dprint = 22;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int ad_func_spawn = 9832;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -28,53 +34,54 @@ namespace qc
 // ad/ad_hipspawn.qc:54
 void ad_func_spawn ()
 {
-	QCPP_ENTERF(9832, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_func_spawn, 2);
+	const Ent self = game::self ();
 	// if (deathmatch) { remove(self); return; }
 	if (G->deathmatch != 0.0f)
 	{
 		QBUILTIN(qb::remove, G->self);
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.targetname == "") {
-	if (QCPP_SEQ(E(G->self)->targetname, QSTR(53425, "")))
+	if (QCPP_SEQ(self->targetname, QSTR(53425, "")))
 	{
 		// dprint("\b[FUNC_SPAWN]\b ("); dprint(self.ad_spawnclassname);
 		QBUILTIN(qb::dprint, QSTR(66947, "............ ("));
-		QBUILTIN(qb::dprint, QF(E(G->self)->ad_spawnclassname));
+		QBUILTIN(qb::dprint, QF(self->ad_spawnclassname));
 		// dprint(") - Missing targetname!\n");
 		QBUILTIN(qb::dprint, QSTR(66948, ") - Missing targetname!\n"));
 		// remove(self);
 		QBUILTIN(qb::remove, G->self);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (!self.ad_spawnfunction) {
-	if (!E(G->self)->ad_spawnfunction)
+	if (!self->ad_spawnfunction)
 	{
 		// dprint("\b[FUNC_SPAWN]\b ("); dprint(self.ad_spawnclassname);
 		QBUILTIN(qb::dprint, QSTR(66947, "............ ("));
-		QBUILTIN(qb::dprint, QF(E(G->self)->ad_spawnclassname));
+		QBUILTIN(qb::dprint, QF(self->ad_spawnclassname));
 		// dprint(") - Random monster not supported!\n");
 		QBUILTIN(qb::dprint, QSTR(66949, ") - Random monster not supported!\n"));
 		// remove(self);
 		QBUILTIN(qb::remove, G->self);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.spawnflags = self.spawnflags | ad_MON_SPAWN_DELAY;
-	QSETF(G->self, fld::spawnflags, 447722, (float)((int)E(G->self)->spawnflags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
+	self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
 	// if (self.ad_spawnsilent)
-	if (E(G->self)->ad_spawnsilent != 0.0f)
+	if (self->ad_spawnsilent != 0.0f)
 	{
 		// self.spawnflags = self.spawnflags | ad_MON_SPAWN_NOIDLE;
-		QSETF(G->self, fld::spawnflags, 447729, (float)((int)E(G->self)->spawnflags | (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_));
+		self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_));
 	}
 	// self.classname = self.ad_spawnclassname;
-	QSETI(G->self, fld::classname, 447732, E(G->self)->ad_spawnclassname);
+	self.set (&qfields::classname, self->ad_spawnclassname);
 	// self.ad_spawnfunction();
-	QCALLD(E(G->self)->ad_spawnfunction);
+	QCALLD(self->ad_spawnfunction);
 	// }
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

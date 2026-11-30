@@ -6,6 +6,7 @@
 #include "decls/vr_ad.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -14,14 +15,6 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int ad_resist_shells = 3621;
-constexpr int ad_resist_nails = 3622;
-constexpr int ad_resist_rockets = 3623;
-constexpr int ad_resist_cells = 3624;
-constexpr int ammo_shells = 54;
-constexpr int ammo_nails = 55;
-constexpr int ammo_rockets = 56;
-constexpr int ammo_cells = 57;
 constexpr int ad_pain_finished = 3035;
 constexpr int ad_lightning_timer = 3625;
 } // namespace fld
@@ -31,6 +24,22 @@ constexpr int cvar = 38;
 constexpr int dprint = 22;
 constexpr int ftos = 23;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int ad_Resist_Damage = 10139;
+constexpr int ad_Resist_CheckRange = 10140;
+constexpr int ad_Resist_Save = 10141;
+constexpr int ad_Resist_ChangeType = 10142;
+constexpr int ad_Resist_Axe = 10143;
+constexpr int ad_Resist_Shells = 10144;
+constexpr int ad_Resist_Nails = 10145;
+constexpr int ad_Resist_Rockets = 10146;
+constexpr int ad_Resist_Lightning = 10147;
+constexpr int ad_Resist_Plasma = 10148;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -39,35 +48,36 @@ namespace qc
 // ad/ad_ai_ammoresist.qc:11
 float ad_Resist_Damage (int ad_targ, float ad_resist_type, float ad_damage)
 {
-	QCPP_ENTERF(10139, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_Resist_Damage, 2);
 	float ad_ret_damage = F(77219); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (!VR_AD_FeatureScope(cvar("vr_ad_resistance"))) return ad_damage;
 	t0 = qc::VR_AD_FeatureScope(QBUILTINF(qb::cvar, QSTR(51137, "vr_ad_resistance")));
 	if (!QI(t0))
 	{
-		return QRET(ad_damage);
+		return ad_damage;
 	}
 	// if (ad_resist_type == ad_IT_SHELLS) ad_ret_damage = ad_damage * (1 - ad_targ.ad_resist_shells);
 	if (ad_resist_type == G->QVR_VRBITS0_MAINHAND_RELOADING_)
 	{
 		ad_ret_damage = ad_damage * (1.0f - E(ad_targ)->ad_resist_shells);
 		// return ad_ret_damage;
-		return QRET(ad_ret_damage);
+		return ad_ret_damage;
 	}
 	// else if (ad_resist_type == ad_IT_NAILS) ad_ret_damage = ad_damage * (1 - ad_targ.ad_resist_nails);
 	if (ad_resist_type == G->FL_ONGROUND_)
 	{
 		ad_ret_damage = ad_damage * (1.0f - E(ad_targ)->ad_resist_nails);
 		// return ad_ret_damage;
-		return QRET(ad_ret_damage);
+		return ad_ret_damage;
 	}
 	// else if (ad_resist_type == ad_IT_ROCKETS) ad_ret_damage = ad_damage * (1 - ad_targ.ad_resist_rockets);
 	if (ad_resist_type == G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_)
 	{
 		ad_ret_damage = ad_damage * (1.0f - E(ad_targ)->ad_resist_rockets);
 		// return ad_ret_damage;
-		return QRET(ad_ret_damage);
+		return ad_ret_damage;
 	}
 	// else if (ad_resist_type == ad_IT_CELLS) ad_ret_damage = ad_damage * (1 - ad_targ.ad_resist_cells);
 	if (ad_resist_type == G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_)
@@ -75,104 +85,103 @@ float ad_Resist_Damage (int ad_targ, float ad_resist_type, float ad_damage)
 		ad_ret_damage = ad_damage * (1.0f - E(ad_targ)->ad_resist_cells);
 	}
 	// return ad_ret_damage;
-	return QRET(ad_ret_damage);
+	return ad_ret_damage;
 }
 
 // ad/ad_ai_ammoresist.qc:27
 void ad_Resist_CheckRange (int ad_targ)
 {
-	QCPP_ENTERF(10140, 3);
+	const FnFrame frame (fnum::ad_Resist_CheckRange, 3);
 	// if (ad_targ.ad_resist_shells < -1) ad_targ.ad_resist_shells = -1;
 	if (E(ad_targ)->ad_resist_shells < -1.0f)
 	{
-		QSETF(ad_targ, fld::ad_resist_shells, 469566, -1.0f);
+		Ent (ad_targ).set (&qfields::ad_resist_shells, -1.0f);
 		// else if (ad_targ.ad_resist_shells > 1) ad_targ.ad_resist_shells = 1;
 	}
 	else if (E(ad_targ)->ad_resist_shells > 1.0f)
 	{
-		QSETF(ad_targ, fld::ad_resist_shells, 469572, 1.0f);
+		Ent (ad_targ).set (&qfields::ad_resist_shells, 1.0f);
 	}
 	// if (ad_targ.ad_resist_nails < -1) ad_targ.ad_resist_nails = -1;
 	if (E(ad_targ)->ad_resist_nails < -1.0f)
 	{
-		QSETF(ad_targ, fld::ad_resist_nails, 469577, -1.0f);
+		Ent (ad_targ).set (&qfields::ad_resist_nails, -1.0f);
 		// else if (ad_targ.ad_resist_nails > 1) ad_targ.ad_resist_nails = 1;
 	}
 	else if (E(ad_targ)->ad_resist_nails > 1.0f)
 	{
-		QSETF(ad_targ, fld::ad_resist_nails, 469583, 1.0f);
+		Ent (ad_targ).set (&qfields::ad_resist_nails, 1.0f);
 	}
 	// if (ad_targ.ad_resist_rockets < -1) ad_targ.ad_resist_rockets = -1;
 	if (E(ad_targ)->ad_resist_rockets < -1.0f)
 	{
-		QSETF(ad_targ, fld::ad_resist_rockets, 469588, -1.0f);
+		Ent (ad_targ).set (&qfields::ad_resist_rockets, -1.0f);
 		// else if (ad_targ.ad_resist_rockets > 1) ad_targ.ad_resist_rockets = 1;
 	}
 	else if (E(ad_targ)->ad_resist_rockets > 1.0f)
 	{
-		QSETF(ad_targ, fld::ad_resist_rockets, 469594, 1.0f);
+		Ent (ad_targ).set (&qfields::ad_resist_rockets, 1.0f);
 	}
 	// if (ad_targ.ad_resist_cells < -1) ad_targ.ad_resist_cells = -1;
 	if (E(ad_targ)->ad_resist_cells < -1.0f)
 	{
-		QSETF(ad_targ, fld::ad_resist_cells, 469599, -1.0f);
+		Ent (ad_targ).set (&qfields::ad_resist_cells, -1.0f);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if (ad_targ.ad_resist_cells > 1) ad_targ.ad_resist_cells = 1;
 	if (E(ad_targ)->ad_resist_cells > 1.0f)
 	{
-		QSETF(ad_targ, fld::ad_resist_cells, 469605, 1.0f);
+		Ent (ad_targ).set (&qfields::ad_resist_cells, 1.0f);
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_ai_ammoresist.qc:44
 void ad_Resist_Save (int ad_targ)
 {
-	QCPP_ENTERF(10141, 13);
+	const FnFrame frame (fnum::ad_Resist_Save, 13);
 	// ad_targ.ammo_shells = ad_targ.ad_resist_shells;
-	QSETF(ad_targ, fld::ammo_shells, 469609, E(ad_targ)->ad_resist_shells);
+	Ent (ad_targ).set (&qfields::ammo_shells, E(ad_targ)->ad_resist_shells);
 	// ad_targ.ammo_nails = ad_targ.ad_resist_nails;
-	QSETF(ad_targ, fld::ammo_nails, 469612, E(ad_targ)->ad_resist_nails);
+	Ent (ad_targ).set (&qfields::ammo_nails, E(ad_targ)->ad_resist_nails);
 	// ad_targ.ammo_rockets = ad_targ.ad_resist_rockets;
-	QSETF(ad_targ, fld::ammo_rockets, 469615, E(ad_targ)->ad_resist_rockets);
+	Ent (ad_targ).set (&qfields::ammo_rockets, E(ad_targ)->ad_resist_rockets);
 	// ad_targ.ammo_cells = ad_targ.ad_resist_cells;
-	QSETF(ad_targ, fld::ammo_cells, 469618, E(ad_targ)->ad_resist_cells);
+	Ent (ad_targ).set (&qfields::ammo_cells, E(ad_targ)->ad_resist_cells);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_ai_ammoresist.qc:58
 void ad_Resist_ChangeType (int ad_targ, float ad_artype)
 {
-	QCPP_ENTERF(10142, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_Resist_ChangeType, 2);
 	// if (ad_artype == ad_TRUE) {
 	if (ad_artype == G->TRUE_)
 	{
 		// ad_targ.ad_resist_shells = ad_targ.ad_resist_nails = 1;
-		QSETF(ad_targ, fld::ad_resist_nails, 469623, 1.0f);
-		QSETF(ad_targ, fld::ad_resist_shells, 469625, 1.0f);
+		Ent (ad_targ).set (&qfields::ad_resist_nails, 1.0f);
+		Ent (ad_targ).set (&qfields::ad_resist_shells, 1.0f);
 		// ad_targ.ad_resist_rockets = ad_targ.ad_resist_cells = 1;
-		QSETF(ad_targ, fld::ad_resist_cells, 469627, 1.0f);
-		QSETF(ad_targ, fld::ad_resist_rockets, 469629, 1.0f);
+		Ent (ad_targ).set (&qfields::ad_resist_cells, 1.0f);
+		Ent (ad_targ).set (&qfields::ad_resist_rockets, 1.0f);
 		// ad_targ.ad_pain_finished = ad_LARGE_TIMER;
-		QSETF(ad_targ, fld::ad_pain_finished, 469631, G->ad_LARGE_TIMER);
+		Ent (ad_targ).set (&qfields::ad_pain_finished, G->ad_LARGE_TIMER);
 		// else {
 		// ad_targ.ad_resist_shells = ad_targ.ammo_shells;
 	}
 	else
 	{
-		QSETF(ad_targ, fld::ad_resist_shells, 469635, E(ad_targ)->ammo_shells);
+		Ent (ad_targ).set (&qfields::ad_resist_shells, E(ad_targ)->ammo_shells);
 		// ad_targ.ad_resist_nails = ad_targ.ammo_nails;
-		QSETF(ad_targ, fld::ad_resist_nails, 469638, E(ad_targ)->ammo_nails);
+		Ent (ad_targ).set (&qfields::ad_resist_nails, E(ad_targ)->ammo_nails);
 		// ad_targ.ad_resist_rockets = ad_targ.ammo_rockets;
-		QSETF(ad_targ, fld::ad_resist_rockets, 469641, E(ad_targ)->ammo_rockets);
+		Ent (ad_targ).set (&qfields::ad_resist_rockets, E(ad_targ)->ammo_rockets);
 		// ad_targ.ad_resist_cells = ad_targ.ammo_cells;
-		QSETF(ad_targ, fld::ad_resist_cells, 469644, E(ad_targ)->ammo_cells);
+		Ent (ad_targ).set (&qfields::ad_resist_cells, E(ad_targ)->ammo_cells);
 		// ad_targ.ad_pain_finished = time + 1;
-		QSETF(ad_targ, fld::ad_pain_finished, 469647, G->time + 1.0f);
+		Ent (ad_targ).set (&qfields::ad_pain_finished, G->time + 1.0f);
 		// dprint("\b[AMMO RESIST]\b");
 	}
 	QBUILTIN(qb::dprint, QSTR(67596, "............."));
@@ -191,19 +200,19 @@ void ad_Resist_ChangeType (int ad_targ, float ad_artype)
 	// dprint("\n");
 	QBUILTIN(qb::dprint, QSTR(53510, "\n"));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_ai_ammoresist.qc:83
 void ad_Resist_Axe (int ad_targ, glm::vec3 ad_org)
 {
-	QCPP_ENTERF(10143, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_Resist_Axe, 2);
 	float t0;
 	// if (!VR_AD_FeatureScope(cvar("vr_ad_resistance"))) return;
 	t0 = qc::VR_AD_FeatureScope(QBUILTINF(qb::cvar, QSTR(51137, "vr_ad_resistance")));
 	if (!QI(t0))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// sound (ad_targ, ad_CHAN_WEAPON, ad_SOUND_AXE_STONE, 1, ad_ATTN_NORM);
 	qc::sound(ad_targ, G->TRUE_, G->ad_SOUND_AXE_STONE, 1.0f, G->TRUE_);
@@ -233,13 +242,13 @@ void ad_Resist_Axe (int ad_targ, glm::vec3 ad_org)
 		qc::ad_SpawnProjectileSmoke(ad_org, 200.0f, 50.0f, 150.0f);
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_ai_ammoresist.qc:100
 void ad_Resist_Shells (int ad_targ, glm::vec3 ad_org, glm::vec3 ad_vel, float)
 {
-	QCPP_ENTERF(10144, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_Resist_Shells, 2);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
 	glm::vec3 v0;
@@ -247,7 +256,7 @@ void ad_Resist_Shells (int ad_targ, glm::vec3 ad_org, glm::vec3 ad_vel, float)
 	t0 = qc::VR_AD_FeatureScope(QBUILTINF(qb::cvar, QSTR(51137, "vr_ad_resistance")));
 	if (!QI(t0))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_targ.health > 0 && ad_targ.ad_pain_finished < time) {
 	t0 = E(ad_targ)->health > 0.0f;
@@ -260,7 +269,7 @@ void ad_Resist_Shells (int ad_targ, glm::vec3 ad_org, glm::vec3 ad_vel, float)
 		// ad_targ.ad_pain_finished = time + 0.3 + random();
 		t0 = G->time + 0.300000012f;
 		t0 = t0 + qbi::random();
-		QSETF(ad_targ, fld::ad_pain_finished, 469739, t0);
+		Ent (ad_targ).set (&qfields::ad_pain_finished, t0);
 		// sound (ad_targ, ad_CHAN_VOICE, ad_targ.ad_pain_sound, 1, ad_ATTN_NORM);
 		qc::sound(ad_targ, G->VR_ATT_DAGGER_, QI(QF(E(ad_targ)->ad_pain_sound)), 1.0f, G->TRUE_);
 	}
@@ -303,20 +312,20 @@ void ad_Resist_Shells (int ad_targ, glm::vec3 ad_org, glm::vec3 ad_vel, float)
 		}
 		// };
 	}
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_ai_ammoresist.qc:125
 void ad_Resist_Nails (int ad_targ, glm::vec3 ad_org)
 {
-	QCPP_ENTERF(10145, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_Resist_Nails, 2);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (!VR_AD_FeatureScope(cvar("vr_ad_resistance"))) return;
 	t0 = qc::VR_AD_FeatureScope(QBUILTINF(qb::cvar, QSTR(51137, "vr_ad_resistance")));
 	if (!QI(t0))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_targ.health > 0 && ad_targ.ad_pain_finished < time && ad_targ.ad_resist_nails < 1) {
 	t0 = E(ad_targ)->health > 0.0f;
@@ -334,7 +343,7 @@ void ad_Resist_Nails (int ad_targ, glm::vec3 ad_org)
 		// ad_targ.ad_pain_finished = time + 0.3 + random();
 		t0 = G->time + 0.300000012f;
 		t0 = t0 + qbi::random();
-		QSETF(ad_targ, fld::ad_pain_finished, 469814, t0);
+		Ent (ad_targ).set (&qfields::ad_pain_finished, t0);
 		// sound (ad_targ, ad_CHAN_VOICE, ad_targ.ad_pain_sound, 1, ad_ATTN_NORM);
 		qc::sound(ad_targ, G->VR_ATT_DAGGER_, QI(QF(E(ad_targ)->ad_pain_sound)), 1.0f, G->TRUE_);
 	}
@@ -364,20 +373,20 @@ void ad_Resist_Nails (int ad_targ, glm::vec3 ad_org)
 		qc::ad_SpawnProjectileSmoke(ad_org, 200.0f, 50.0f, 150.0f);
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_ai_ammoresist.qc:143
 void ad_Resist_Rockets (int ad_targ, glm::vec3 ad_org)
 {
-	QCPP_ENTERF(10146, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_Resist_Rockets, 2);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (!VR_AD_FeatureScope(cvar("vr_ad_resistance"))) return;
 	t0 = qc::VR_AD_FeatureScope(QBUILTINF(qb::cvar, QSTR(51137, "vr_ad_resistance")));
 	if (!QI(t0))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_targ.health > 0 && ad_targ.ad_pain_finished < time && ad_targ.ad_resist_rockets < 1) {
 	t0 = E(ad_targ)->health > 0.0f;
@@ -395,7 +404,7 @@ void ad_Resist_Rockets (int ad_targ, glm::vec3 ad_org)
 		// ad_targ.ad_pain_finished = time + 0.3 + random();
 		t0 = G->time + 0.300000012f;
 		t0 = t0 + qbi::random();
-		QSETF(ad_targ, fld::ad_pain_finished, 469874, t0);
+		Ent (ad_targ).set (&qfields::ad_pain_finished, t0);
 		// sound (ad_targ, ad_CHAN_VOICE, ad_targ.ad_pain_sound, 1, ad_ATTN_NORM);
 		qc::sound(ad_targ, G->VR_ATT_DAGGER_, QI(QF(E(ad_targ)->ad_pain_sound)), 1.0f, G->TRUE_);
 	}
@@ -416,20 +425,21 @@ void ad_Resist_Rockets (int ad_targ, glm::vec3 ad_org)
 		qc::ad_SpawnProjectileMeat(ad_targ, ad_org, 300.0f, 50.0f, 150.0f);
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_ai_ammoresist.qc:163
 void ad_Resist_Lightning (int ad_targ, glm::vec3 ad_org)
 {
-	QCPP_ENTERF(10147, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_Resist_Lightning, 2);
+	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (!VR_AD_FeatureScope(cvar("vr_ad_resistance"))) return;
 	t0 = qc::VR_AD_FeatureScope(QBUILTINF(qb::cvar, QSTR(51137, "vr_ad_resistance")));
 	if (!QI(t0))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_targ.health > 0 && ad_targ.ad_pain_finished < time && ad_targ.ad_resist_cells < 1) {
 	t0 = E(ad_targ)->health > 0.0f;
@@ -453,7 +463,7 @@ void ad_Resist_Lightning (int ad_targ, glm::vec3 ad_org)
 		qc::sound(ad_targ, G->VR_ATT_DAGGER_, QI(QF(E(ad_targ)->ad_pain_sound)), 1.0f, G->TRUE_);
 	}
 	// if (self.ad_lightning_timer < time) {
-	if (E(G->self)->ad_lightning_timer < G->time)
+	if (self->ad_lightning_timer < G->time)
 	{
 		// self.ad_lightning_timer = time + 0.3;
 		t1 = QF(QCPP_ADDRESS(G->self, fld::ad_lightning_timer, 469950));
@@ -470,20 +480,20 @@ void ad_Resist_Lightning (int ad_targ, glm::vec3 ad_org)
 		qc::ad_SpawnProjectileMeat(ad_targ, ad_org, 200.0f, 50.0f, 150.0f);
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_ai_ammoresist.qc:183
 void ad_Resist_Plasma (int ad_targ, glm::vec3 ad_org)
 {
-	QCPP_ENTERF(10148, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_Resist_Plasma, 2);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (!VR_AD_FeatureScope(cvar("vr_ad_resistance"))) return;
 	t0 = qc::VR_AD_FeatureScope(QBUILTINF(qb::cvar, QSTR(51137, "vr_ad_resistance")));
 	if (!QI(t0))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_targ.health > 0 && ad_targ.ad_pain_finished < time && ad_targ.ad_resist_cells < 1) {
 	t0 = E(ad_targ)->health > 0.0f;
@@ -521,7 +531,6 @@ void ad_Resist_Plasma (int ad_targ, glm::vec3 ad_org)
 		qc::ad_SpawnProjectileMeat(ad_targ, ad_org, 200.0f, 50.0f, 150.0f);
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

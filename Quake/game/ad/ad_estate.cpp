@@ -6,6 +6,7 @@
 #include "decls/frikbot.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -14,22 +15,33 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int ad_estate = 3338;
-constexpr int frame = 30;
 constexpr int targetname = 91;
-constexpr int ad_attack_finished = 3034;
-constexpr int think = 44;
-constexpr int cnt = 519;
-constexpr int nextthink = 46;
-constexpr int ad_classtype = 3226;
-constexpr int use = 43;
-constexpr int ad_estate_trigger = 3337;
 } // namespace fld
 namespace qb
 {
 constexpr int find = 17;
 constexpr int dprint = 22;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int ad_entity_state_on = 9785;
+constexpr int ad_entity_state_off = 9786;
+constexpr int ad_entity_state_disable = 9787;
+constexpr int ad_entity_state_reset = 9788;
+constexpr int ad_entity_state_aframe = 9789;
+constexpr int ad_entity_state_use = 9790;
+constexpr int ad_trigger_entitystate_target = 9791;
+constexpr int ad_trigger_entitystate_fire = 9792;
+constexpr int ad_trigger_entitystate_use = 9793;
+constexpr int ad_trigger_entitystate_off = 9794;
+constexpr int ad_trigger_entitystate_on = 9795;
+constexpr int ad_trigger_entitystate_disable = 9796;
+constexpr int ad_trigger_entitystate_reset = 9797;
+constexpr int ad_trigger_entitystate_aframe = 9798;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -38,90 +50,94 @@ namespace qc
 // ad/ad_estate.qc:44
 void ad_entity_state_on ()
 {
-	QCPP_ENTERF(9785, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_entity_state_on, 2);
 	// if (self.ad_estate_on) self.ad_estate_on();
 	if (E(G->self)->ad_estate_on)
 	{
 		QCALLD(E(G->self)->ad_estate_on);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else self.ad_estate = ad_ESTATE_ON;
-	QSETF(G->self, fld::ad_estate, 446031, G->TRUE_);
+	game::self ().set (&qfields::ad_estate, G->TRUE_);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_estate.qc:48
 void ad_entity_state_off ()
 {
-	QCPP_ENTERF(9786, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_entity_state_off, 2);
+	const Ent self = game::self ();
 	// if (self.ad_estate_off) self.ad_estate_off();
-	if (E(G->self)->ad_estate_off)
+	if (self->ad_estate_off)
 	{
-		QCALLD(E(G->self)->ad_estate_off);
+		QCALLD(self->ad_estate_off);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else self.ad_estate = ad_ESTATE_OFF;
-	QSETF(G->self, fld::ad_estate, 446039, G->VR_ATT_DAGGER_);
+	self.set (&qfields::ad_estate, G->VR_ATT_DAGGER_);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_estate.qc:52
 void ad_entity_state_disable ()
 {
-	QCPP_ENTERF(9787, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_entity_state_disable, 2);
+	const Ent self = game::self ();
 	// if (self.ad_estate_disable) self.ad_estate_disable();
-	if (E(G->self)->ad_estate_disable)
+	if (self->ad_estate_disable)
 	{
-		QCALLD(E(G->self)->ad_estate_disable);
+		QCALLD(self->ad_estate_disable);
 	}
 	// self.ad_estate = ad_ESTATE_DISABLE;
-	QSETF(G->self, fld::ad_estate, 446046, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::ad_estate, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_estate.qc:56
 void ad_entity_state_reset ()
 {
-	QCPP_ENTERF(9788, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_entity_state_reset, 2);
 	// if (self.ad_estate_reset) self.ad_estate_reset();
 	if (E(G->self)->ad_estate_reset)
 	{
 		QCALLD(E(G->self)->ad_estate_reset);
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_estate.qc:59
 void ad_entity_state_aframe ()
 {
-	QCPP_ENTERF(9789, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_entity_state_aframe, 2);
+	const Ent self = game::self ();
 	// if (self.ad_estate_aframe) {
-	if (E(G->self)->ad_estate_aframe)
+	if (self->ad_estate_aframe)
 	{
 		// if (other.state == 0) self.frame = 0;
 		if (E(G->other)->state == 0.0f)
 		{
-			QSETF(G->self, fld::frame, 446059, 0.0f);
+			self.set (&qfields::frame, 0.0f);
 			// };
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// else self.frame = 1;
-		QSETF(G->self, fld::frame, 446062, 1.0f);
+		self.set (&qfields::frame, 1.0f);
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_estate.qc:70
 void ad_entity_state_use ()
 {
-	QCPP_ENTERF(9790, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_entity_state_use, 3);
 	// if (other.ad_estate_trigger) {
 	if (E(G->other)->ad_estate_trigger != 0.0f)
 	{
@@ -153,38 +169,38 @@ void ad_entity_state_use ()
 		if (!((float)((int)E(G->other)->ad_estate_trigger & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)) goto s446113;
 		qc::ad_entity_state_aframe();
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.ad_estate == ad_ESTATE_DISABLE) return;
 	if (E(G->self)->ad_estate == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.ad_estate_use) self.ad_estate_use();
 	if (E(G->self)->ad_estate_use)
 	{
 		QCALLD(E(G->self)->ad_estate_use);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if (self.ad_estate == ad_ESTATE_OFF) ad_entity_state_on();
 	if (E(G->self)->ad_estate == G->VR_ATT_DAGGER_)
 	{
 		qc::ad_entity_state_on();
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else ad_entity_state_off();
 	qc::ad_entity_state_off();
 	// };
 s446113:
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_estate.qc:108
 void ad_trigger_entitystate_target (int ad_targstr)
 {
-	QCPP_ENTERF(9791, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_trigger_entitystate_target, 4);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
 	int ad_t, ad_stemp, ad_otemp;
@@ -196,7 +212,7 @@ void ad_trigger_entitystate_target (int ad_targstr)
 	// while(ad_t) {
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!ad_t) break;
 		// if ( !(ad_t.flags & ad_FL_CLIENT) && !(ad_t.flags & ad_FL_MONSTER)) {
 		t0 = !(float)((int)E(ad_t)->flags & (int)G->FL_CLIENT_);
@@ -228,190 +244,196 @@ void ad_trigger_entitystate_target (int ad_targstr)
 	}
 	// }
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_estate.qc:133
 void ad_trigger_entitystate_fire ()
 {
-	QCPP_ENTERF(9792, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_trigger_entitystate_fire, 3);
+	const Ent self = game::self ();
 	// if (self.noise != "")
-	if (QI(QCPP_SNE(E(G->self)->noise, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(self->noise, QSTR(53425, ""))))
 	{
 		// sound (self, ad_CHAN_VOICE, self.noise, self.volume, ad_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(E(G->self)->noise)), E(G->self)->volume, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(self->noise)), self->volume, G->TRUE_);
 	}
 	// if (self.target != "") ad_trigger_entitystate_target(self.target);
-	if (QI(QCPP_SNE(E(G->self)->target, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(self->target, QSTR(53425, ""))))
 	{
-		qc::ad_trigger_entitystate_target(QI(QF(E(G->self)->target)));
+		qc::ad_trigger_entitystate_target(QI(QF(self->target)));
 	}
 	// if (self.ad_target2 != "") ad_trigger_entitystate_target(self.ad_target2);
-	if (QI(QCPP_SNE(E(G->self)->ad_target2, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(self->ad_target2, QSTR(53425, ""))))
 	{
-		qc::ad_trigger_entitystate_target(QI(QF(E(G->self)->ad_target2)));
+		qc::ad_trigger_entitystate_target(QI(QF(self->ad_target2)));
 	}
 	// if (self.wait < 0) self.ad_attack_finished = time + ad_LARGE_TIMER;
-	if (E(G->self)->wait < 0.0f)
+	if (self->wait < 0.0f)
 	{
-		QSETF(G->self, fld::ad_attack_finished, 446171, G->time + G->ad_LARGE_TIMER);
+		self.set (&qfields::ad_attack_finished, G->time + G->ad_LARGE_TIMER);
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_estate.qc:147
 void ad_trigger_entitystate_use ()
 {
-	QCPP_ENTERF(9793, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_trigger_entitystate_use, 3);
+	const Ent self = game::self ();
 	float t0;
 	// if (self.ad_attack_finished > time) return;
-	if (E(G->self)->ad_attack_finished > G->time)
+	if (self->ad_attack_finished > G->time)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.delay > 0) {
-	if (E(G->self)->delay > 0.0f)
+	if (self->delay > 0.0f)
 	{
 		// self.think = ad_trigger_entitystate_fire;
-		QSETI(G->self, fld::think, 446181, G->ad_trigger_entitystate_fire);
+		self.set (&qfields::think, G->ad_trigger_entitystate_fire);
 		// if (self.cnt <= 0) self.cnt = 0;
-		if (E(G->self)->cnt <= 0.0f)
+		if (self->cnt <= 0.0f)
 		{
-			QSETF(G->self, fld::cnt, 446186, 0.0f);
+			self.set (&qfields::cnt, 0.0f);
 		}
 		// self.nextthink = time + self.delay + (random() * self.cnt);
-		t0 = G->time + E(G->self)->delay;
+		t0 = G->time + self->delay;
 		F(OFS_RETURN) = qbi::random();
-		t0 = t0 + (F(OFS_RETURN) * E(G->self)->cnt);
-		QSETF(G->self, fld::nextthink, 446194, t0);
+		t0 = t0 + (F(OFS_RETURN) * self->cnt);
+		self.set (&qfields::nextthink, t0);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else ad_trigger_entitystate_fire();
 	qc::ad_trigger_entitystate_fire();
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_estate.qc:163
 void ad_trigger_entitystate_off ()
 {
-	QCPP_ENTERF(9794, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_trigger_entitystate_off, 3);
+	const Ent self = game::self ();
 	// self.ad_classtype = ad_CT_ESTATE;
-	QSETF(G->self, fld::ad_classtype, 446199, G->ad_CT_ESTATE);
+	self.set (&qfields::ad_classtype, G->ad_CT_ESTATE);
 	// ad_trigger_bmodel_sounds();   // Precache any sounds
 	qc::ad_trigger_bmodel_sounds();
 	// if (self.target == "") dprint("\b[ENTSTATE]\b Missing target!\n");
-	if (QCPP_SEQ(E(G->self)->target, QSTR(53425, "")))
+	if (QCPP_SEQ(self->target, QSTR(53425, "")))
 	{
 		QBUILTIN(qb::dprint, QSTR(66939, ".......... Missing target!\n"));
 	}
 	// if (self.targetname != "") self.use = ad_trigger_entitystate_use;
-	if (QI(QCPP_SNE(E(G->self)->targetname, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(self->targetname, QSTR(53425, ""))))
 	{
-		QSETI(G->self, fld::use, 446210, G->ad_trigger_entitystate_use);
+		self.set (&qfields::use, G->ad_trigger_entitystate_use);
 	}
 	// self.ad_estate_trigger = ad_ESTATE_OFF;
-	QSETF(G->self, fld::ad_estate_trigger, 446212, G->VR_ATT_DAGGER_);
+	self.set (&qfields::ad_estate_trigger, G->VR_ATT_DAGGER_);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_estate.qc:173
 void ad_trigger_entitystate_on ()
 {
-	QCPP_ENTERF(9795, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_trigger_entitystate_on, 3);
+	const Ent self = game::self ();
 	// self.ad_classtype = ad_CT_ESTATE;
-	QSETF(G->self, fld::ad_classtype, 446215, G->ad_CT_ESTATE);
+	self.set (&qfields::ad_classtype, G->ad_CT_ESTATE);
 	// ad_trigger_bmodel_sounds();   // Precache any sounds
 	qc::ad_trigger_bmodel_sounds();
 	// if (self.target == "") dprint("\b[ENTSTATE]\b Missing target!\n");
-	if (QCPP_SEQ(E(G->self)->target, QSTR(53425, "")))
+	if (QCPP_SEQ(self->target, QSTR(53425, "")))
 	{
 		QBUILTIN(qb::dprint, QSTR(66939, ".......... Missing target!\n"));
 	}
 	// if (self.targetname != "") self.use = ad_trigger_entitystate_use;
-	if (QI(QCPP_SNE(E(G->self)->targetname, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(self->targetname, QSTR(53425, ""))))
 	{
-		QSETI(G->self, fld::use, 446226, G->ad_trigger_entitystate_use);
+		self.set (&qfields::use, G->ad_trigger_entitystate_use);
 	}
 	// self.ad_estate_trigger = ad_ESTATE_ON;
-	QSETF(G->self, fld::ad_estate_trigger, 446228, G->TRUE_);
+	self.set (&qfields::ad_estate_trigger, G->TRUE_);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_estate.qc:183
 void ad_trigger_entitystate_disable ()
 {
-	QCPP_ENTERF(9796, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_trigger_entitystate_disable, 3);
+	const Ent self = game::self ();
 	// self.ad_classtype = ad_CT_ESTATE;
-	QSETF(G->self, fld::ad_classtype, 446231, G->ad_CT_ESTATE);
+	self.set (&qfields::ad_classtype, G->ad_CT_ESTATE);
 	// ad_trigger_bmodel_sounds();   // Precache any sounds
 	qc::ad_trigger_bmodel_sounds();
 	// if (self.target == "") dprint("\b[ENTSTATE]\b Missing target!\n");
-	if (QCPP_SEQ(E(G->self)->target, QSTR(53425, "")))
+	if (QCPP_SEQ(self->target, QSTR(53425, "")))
 	{
 		QBUILTIN(qb::dprint, QSTR(66939, ".......... Missing target!\n"));
 	}
 	// if (self.targetname != "") self.use = ad_trigger_entitystate_use;
-	if (QI(QCPP_SNE(E(G->self)->targetname, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(self->targetname, QSTR(53425, ""))))
 	{
-		QSETI(G->self, fld::use, 446242, G->ad_trigger_entitystate_use);
+		self.set (&qfields::use, G->ad_trigger_entitystate_use);
 	}
 	// self.ad_estate_trigger = ad_ESTATE_DISABLE;
-	QSETF(G->self, fld::ad_estate_trigger, 446244, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::ad_estate_trigger, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_estate.qc:193
 void ad_trigger_entitystate_reset ()
 {
-	QCPP_ENTERF(9797, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_trigger_entitystate_reset, 3);
+	const Ent self = game::self ();
 	// self.ad_classtype = ad_CT_ESTATE;
-	QSETF(G->self, fld::ad_classtype, 446247, G->ad_CT_ESTATE);
+	self.set (&qfields::ad_classtype, G->ad_CT_ESTATE);
 	// ad_trigger_bmodel_sounds();   // Precache any sounds
 	qc::ad_trigger_bmodel_sounds();
 	// if (self.target == "") dprint("\b[ENTSTATE]\b Missing target!\n");
-	if (QCPP_SEQ(E(G->self)->target, QSTR(53425, "")))
+	if (QCPP_SEQ(self->target, QSTR(53425, "")))
 	{
 		QBUILTIN(qb::dprint, QSTR(66939, ".......... Missing target!\n"));
 	}
 	// if (self.targetname != "") self.use = ad_trigger_entitystate_use;
-	if (QI(QCPP_SNE(E(G->self)->targetname, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(self->targetname, QSTR(53425, ""))))
 	{
-		QSETI(G->self, fld::use, 446258, G->ad_trigger_entitystate_use);
+		self.set (&qfields::use, G->ad_trigger_entitystate_use);
 	}
 	// self.ad_estate_trigger = ad_ESTATE_RESET;
-	QSETF(G->self, fld::ad_estate_trigger, 446260, G->FL_CLIENT_);
+	self.set (&qfields::ad_estate_trigger, G->FL_CLIENT_);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_estate.qc:203
 void ad_trigger_entitystate_aframe ()
 {
-	QCPP_ENTERF(9798, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_trigger_entitystate_aframe, 3);
+	const Ent self = game::self ();
 	// self.ad_classtype = ad_CT_ESTATE;
-	QSETF(G->self, fld::ad_classtype, 446263, G->ad_CT_ESTATE);
+	self.set (&qfields::ad_classtype, G->ad_CT_ESTATE);
 	// ad_trigger_bmodel_sounds();   // Precache any sounds
 	qc::ad_trigger_bmodel_sounds();
 	// if (self.target == "") dprint("\b[ENTSTATE]\b Missing target!\n");
-	if (QCPP_SEQ(E(G->self)->target, QSTR(53425, "")))
+	if (QCPP_SEQ(self->target, QSTR(53425, "")))
 	{
 		QBUILTIN(qb::dprint, QSTR(66939, ".......... Missing target!\n"));
 	}
 	// if (self.targetname != "") self.use = ad_trigger_entitystate_use;
-	if (QI(QCPP_SNE(E(G->self)->targetname, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(self->targetname, QSTR(53425, ""))))
 	{
-		QSETI(G->self, fld::use, 446274, G->ad_trigger_entitystate_use);
+		self.set (&qfields::use, G->ad_trigger_entitystate_use);
 	}
 	// self.ad_estate_trigger = ad_ESTATE_AFRAME;
-	QSETF(G->self, fld::ad_estate_trigger, 446276, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
+	self.set (&qfields::ad_estate_trigger, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

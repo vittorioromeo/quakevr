@@ -5,6 +5,7 @@
 #include "decls/frikbot.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -13,26 +14,6 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int ad_pemit_tcount = 3710;
-constexpr int velocity = 16;
-constexpr int avelocity = 22;
-constexpr int origin = 10;
-constexpr int ad_part_active = 3711;
-constexpr int owner = 95;
-constexpr int flags = 76;
-constexpr int frame = 30;
-constexpr int skin = 31;
-constexpr int gravity = 2784;
-constexpr int ad_entchain = 3703;
-constexpr int solid = 9;
-constexpr int classname = 28;
-constexpr int ad_classtype = 3226;
-constexpr int effects = 32;
-constexpr int cnt = 519;
-constexpr int count = 527;
-constexpr int think = 44;
-constexpr int nextthink = 46;
-constexpr int waitmin = 537;
 } // namespace fld
 namespace qb
 {
@@ -41,6 +22,18 @@ constexpr int setmodel = 4;
 constexpr int ftos = 23;
 constexpr int spawn = 13;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int ad_finish_particle = 10024;
+constexpr int ad_fetch_particle = 10025;
+constexpr int ad_generate_particlechain = 10026;
+constexpr int ad_setup_particlechain = 10027;
+constexpr int ad_extend_particlechain = 10028;
+constexpr int ad_setup_particleprecache = 10029;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -49,39 +42,41 @@ namespace qc
 // ad/ad_part_manage.qc:104
 void ad_finish_particle ()
 {
-	QCPP_ENTERF(10024, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_finish_particle, 3);
+	const Ent self = game::self ();
 	// if (self.ad_classtype != ad_CT_PARTICLE) {
-	if (E(G->self)->ad_classtype != G->GH_HOLD_SPEED_)
+	if (self->ad_classtype != G->GH_HOLD_SPEED_)
 	{
 		// dprint("\b[PARTICLE_RETURN]\b This is not a particle!?!\n");
 		QBUILTIN(qb::dprint, QSTR(67449, "................. This is not a particle!?!\n"));
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.owner.ad_pemit_tcount > 0)
-	if (E(E(G->self)->owner)->ad_pemit_tcount > 0.0f)
+	if (E(self->owner)->ad_pemit_tcount > 0.0f)
 	{
 		// self.owner.ad_pemit_tcount = self.owner.ad_pemit_tcount - 1;
-		QSETF(E(G->self)->owner, fld::ad_pemit_tcount, 459477, E(E(G->self)->owner)->ad_pemit_tcount - 1.0f);
+		Ent (self->owner).set (&qfields::ad_pemit_tcount, E(self->owner)->ad_pemit_tcount - 1.0f);
 	}
 	// self.velocity = ad_VEC_ORIGIN;  // no more movement
-	QSETV3(G->self, fld::velocity, 459479, G->VEC_ORIGIN_);
+	self.set (&qfields::velocity, G->VEC_ORIGIN_);
 	// self.avelocity = ad_VEC_ORIGIN;
-	QSETV3(G->self, fld::avelocity, 459481, G->VEC_ORIGIN_);
+	self.set (&qfields::avelocity, G->VEC_ORIGIN_);
 	// self.origin = ad_VEC_ORIGIN;
-	QSETV3(G->self, fld::origin, 459483, G->VEC_ORIGIN_);
+	self.set (&qfields::origin, G->VEC_ORIGIN_);
 	// self.ad_part_active = ad_FALSE;  // Finished with particle
-	QSETF(G->self, fld::ad_part_active, 459485, 0.0f);
+	self.set (&qfields::ad_part_active, 0.0f);
 	// setmodel(self, "");    // Remove from world
 	QBUILTIN(qb::setmodel, G->self, QSTR(53425, ""));
 	// self.owner = world;    // No owner anymore
-	QSETI(G->self, fld::owner, 459490, G->world);
+	self.set (&qfields::owner, G->world);
 	// self.skin = self.frame = self.flags = ad_FALSE;
-	QSETF(G->self, fld::flags, 459492, 0.0f);
-	QSETF(G->self, fld::frame, 459494, 0.0f);
-	QSETF(G->self, fld::skin, 459496, 0.0f);
+	self.set (&qfields::flags, 0.0f);
+	self.set (&qfields::frame, 0.0f);
+	self.set (&qfields::skin, 0.0f);
 	// self.gravity = 1;
-	QSETF(G->self, fld::gravity, 459498, 1.0f);
+	self.set (&qfields::gravity, 1.0f);
 	// if (ad_part_total > 1) ad_part_total = ad_part_total - 1;
 	if (G->ad_part_total > 1.0f)
 	{
@@ -93,12 +88,12 @@ void ad_finish_particle ()
 		// dprint("\b[PARTICLE_RETURN]\b Current free particle is wrong classtype!!\n");
 		QBUILTIN(qb::dprint, QSTR(67450, "................. Current free particle is wrong classtype!!..."));
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.ad_entchain = ad_part_free.ad_entchain;  // link new particle forward in chain
-	QSETI(G->self, fld::ad_entchain, 459510, E(G->ad_part_free)->ad_entchain);
+	self.set (&qfields::ad_entchain, E(G->ad_part_free)->ad_entchain);
 	// ad_part_free.ad_entchain = self;    // link free particle to new particle
-	QSETI(G->ad_part_free, fld::ad_entchain, 459512, G->self);
+	Ent (G->ad_part_free).set (&qfields::ad_entchain, G->self);
 	// if (ad_part_debug == 2) {
 	if (G->ad_part_debug == 2.0f)
 	{
@@ -112,20 +107,20 @@ void ad_finish_particle ()
 		QBUILTIN(qb::dprint, QSTR(62831, ")\n"));
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_part_manage.qc:145
 int ad_fetch_particle ()
 {
-	QCPP_ENTERF(10025, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_fetch_particle, 4);
 	int ad_tpart_ret;
 	// ad_tpart_ret = world;  // Default - no particle returned
 	ad_tpart_ret = G->world;
 	// if (ad_part_control.count < ad_PARTICLE_BUFFER) return ad_tpart_ret;
 	if (E(G->ad_part_control)->count < G->VR_HANDGUARD_MAIN_)
 	{
-		return QRET(ad_tpart_ret);
+		return ad_tpart_ret;
 	}
 	// if (ad_part_debug == 1) {
 	if (G->ad_part_debug == 1.0f)
@@ -154,7 +149,7 @@ int ad_fetch_particle ()
 		// ad_part_message = time + 5; // interval console spam
 		G->ad_part_message = G->time + 5.0f;
 		// return (ad_tpart_ret);
-		return QRET(ad_tpart_ret);
+		return ad_tpart_ret;
 	}
 	// if (ad_part_free.ad_classtype != ad_CT_PARTICLE) {
 	if (E(G->ad_part_free)->ad_classtype != G->GH_HOLD_SPEED_)
@@ -162,7 +157,7 @@ int ad_fetch_particle ()
 		// dprint("\b[PARTICLE_FETCH]\b Current free particle is wrong classtype!!\n");
 		QBUILTIN(qb::dprint, QSTR(67457, "................ Current free particle is wrong classtype!!\n"));
 		// return (ad_tpart_ret);
-		return QRET(ad_tpart_ret);
+		return ad_tpart_ret;
 	}
 	// else if (ad_part_free.ad_entchain.ad_classtype != ad_CT_PARTICLE) {
 	if (E(E(G->ad_part_free)->ad_entchain)->ad_classtype != G->GH_HOLD_SPEED_)
@@ -184,16 +179,16 @@ int ad_fetch_particle ()
 		// dprint(")\n");
 		QBUILTIN(qb::dprint, QSTR(62831, ")\n"));
 		// return (ad_tpart_ret);
-		return QRET(ad_tpart_ret);
+		return ad_tpart_ret;
 	}
 	// ad_tpart_ret = ad_part_free.ad_entchain;    // return next free particle
 	ad_tpart_ret = E(G->ad_part_free)->ad_entchain;
 	// ad_part_free.ad_entchain = ad_tpart_ret.ad_entchain; // Skip forward in the chain
-	QSETI(G->ad_part_free, fld::ad_entchain, 459616, E(ad_tpart_ret)->ad_entchain);
+	Ent (G->ad_part_free).set (&qfields::ad_entchain, E(ad_tpart_ret)->ad_entchain);
 	// ad_part_total = ad_part_total + 1;
 	G->ad_part_total = G->ad_part_total + 1.0f;
 	// ad_tpart_ret.ad_part_active = ad_TRUE;
-	QSETF(ad_tpart_ret, fld::ad_part_active, 459619, G->TRUE_);
+	Ent (ad_tpart_ret).set (&qfields::ad_part_active, G->TRUE_);
 	// if (ad_part_debug == 2) {
 	if (G->ad_part_debug == 2.0f)
 	{
@@ -208,13 +203,15 @@ int ad_fetch_particle ()
 	}
 	// return (ad_tpart_ret);
 s459637:
-	return QRET(ad_tpart_ret);
+	return ad_tpart_ret;
 }
 
 // ad/ad_part_manage.qc:202
 void ad_generate_particlechain ()
 {
-	QCPP_ENTERF(10026, 8);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_generate_particlechain, 8);
+	const Ent self = game::self ();
 	float ad_pcount;
 	int ad_part_prev, ad_part_first;
 	// ad_part_first = ad_part_prev = ad_part = world;
@@ -224,12 +221,12 @@ void ad_generate_particlechain ()
 	// ad_pcount = 0;
 	ad_pcount = 0.0f;
 	// if (self.count + 1 < ad_part_max) {
-	if ((E(G->self)->count + 1.0f) < G->ad_part_max)
+	if ((self->count + 1.0f) < G->ad_part_max)
 	{
 		// dprint("\b[PCHAIN]\b Part bank (");
 		QBUILTIN(qb::dprint, QSTR(67463, "........ Part bank ("));
 		// dprint(ftos(self.count)); dprint(" / ");
-		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, E(G->self)->count));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, self->count));
 		QBUILTIN(qb::dprint, QSTR(66996, " / "));
 		// dprint(ftos(ad_part_max)); dprint(")\n");
 		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, G->ad_part_max));
@@ -237,27 +234,27 @@ void ad_generate_particlechain ()
 		// while (ad_pcount < ad_PARTICLE_BANK) {
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			frame.loop (2);
 			if (!(ad_pcount < G->QVR_VRBITS0_OFFHAND_RELOADING_)) break;
 			// ad_part = spawn();
 			G->ad_part = QBUILTINI(qb::spawn);
 			// ad_part.solid = ad_SOLID_NOT;
-			QSETF(G->ad_part, fld::solid, 459664, 0.0f);
+			Ent (G->ad_part).set (&qfields::solid, 0.0f);
 			// ad_part.owner = world;
-			QSETI(G->ad_part, fld::owner, 459666, G->world);
+			Ent (G->ad_part).set (&qfields::owner, G->world);
 			// ad_part.ad_part_active = ad_FALSE;
-			QSETF(G->ad_part, fld::ad_part_active, 459668, 0.0f);
+			Ent (G->ad_part).set (&qfields::ad_part_active, 0.0f);
 			// ad_part.classname = "particle";
-			QSETI(G->ad_part, fld::classname, 459670, QSTR(67464, "particle"));
+			Ent (G->ad_part).set (&qfields::classname, QSTR(67464, "particle"));
 			// ad_part.ad_classtype = ad_CT_PARTICLE;
-			QSETF(G->ad_part, fld::ad_classtype, 459672, G->GH_HOLD_SPEED_);
+			Ent (G->ad_part).set (&qfields::ad_classtype, G->GH_HOLD_SPEED_);
 			// if (ad_engine == ad_ENG_DPEXT) ad_part.effects = ad_part.effects + ad_EF_NOSHADOW;
 			if (G->ad_engine == G->VR_ATT_DAGGER_)
 			{
-				QSETF(G->ad_part, fld::effects, 459678, E(G->ad_part)->effects + G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
+				Ent (G->ad_part).set (&qfields::effects, E(G->ad_part)->effects + G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
 			}
 			// ad_part.cnt = self.count + ad_pcount;
-			QSETF(G->ad_part, fld::cnt, 459682, E(G->self)->count + ad_pcount);
+			Ent (G->ad_part).set (&qfields::cnt, self->count + ad_pcount);
 			// ad_pcount = ad_pcount + 1;  // Increase loop
 			ad_pcount = ad_pcount + 1.0f;
 			// if (ad_part_prev.ad_classtype != ad_CT_PARTICLE)
@@ -269,19 +266,19 @@ void ad_generate_particlechain ()
 			}
 			else
 			{
-				QSETI(ad_part_prev, fld::ad_entchain, 459690, G->ad_part);
+				Ent (ad_part_prev).set (&qfields::ad_entchain, G->ad_part);
 				// ad_part_prev = ad_part;    // Setup previous particle in chain
 			}
 			ad_part_prev = G->ad_part;
 		}
 		// }
 		// self.count = self.count + ad_PARTICLE_BANK;
-		QSETF(G->self, fld::count, 459696, E(G->self)->count + G->QVR_VRBITS0_OFFHAND_RELOADING_);
+		self.set (&qfields::count, self->count + G->QVR_VRBITS0_OFFHAND_RELOADING_);
 		// if (ad_part_start.ad_classtype != ad_CT_PARTICLE) {
 		if (E(G->ad_part_start)->ad_classtype != G->GH_HOLD_SPEED_)
 		{
 			// ad_part_start = ad_part.ad_entchain = ad_part_first;
-			QSETI(G->ad_part, fld::ad_entchain, 459701, ad_part_first);
+			Ent (G->ad_part).set (&qfields::ad_entchain, ad_part_first);
 			G->ad_part_start = ad_part_first;
 			// ad_part_free = ad_part_first.ad_entchain;  // Move forward 1
 			G->ad_part_free = E(ad_part_first)->ad_entchain;
@@ -292,33 +289,33 @@ void ad_generate_particlechain ()
 		}
 		else
 		{
-			QSETI(G->ad_part_end, fld::ad_entchain, 459707, ad_part_first);
+			Ent (G->ad_part_end).set (&qfields::ad_entchain, ad_part_first);
 			// ad_part.ad_entchain = ad_part_start;    // Link current and start together
-			QSETI(G->ad_part, fld::ad_entchain, 459709, G->ad_part_start);
+			Ent (G->ad_part).set (&qfields::ad_entchain, G->ad_part_start);
 			// ad_part_end = ad_part;      // Move end of bank forward
 			G->ad_part_end = G->ad_part;
 			// if (self.count + 1 < ad_part_max) {
 		}
 	}
-	if ((E(G->self)->count + 1.0f) < G->ad_part_max)
+	if ((self->count + 1.0f) < G->ad_part_max)
 	{
 		// self.think = ad_generate_particlechain;
-		QSETI(G->self, fld::think, 459716, G->ad_generate_particlechain);
+		self.set (&qfields::think, G->ad_generate_particlechain);
 		// self.nextthink = time + 0.2;
-		QSETF(G->self, fld::nextthink, 459719, G->time + 0.200000003f);
+		self.set (&qfields::nextthink, G->time + 0.200000003f);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else self.waitmin = ad_FALSE;
-	QSETF(G->self, fld::waitmin, 459722, 0.0f);
+	self.set (&qfields::waitmin, 0.0f);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_part_manage.qc:274
 void ad_setup_particlechain ()
 {
-	QCPP_ENTERF(10027, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_setup_particlechain, 1);
 	// ad_setup_particleprecache();
 	qc::ad_setup_particleprecache();
 	// if (ad_part_control.ad_classtype != ad_CT_PARTICLECONT) {
@@ -327,9 +324,9 @@ void ad_setup_particlechain ()
 		// ad_part_control = spawn();
 		G->ad_part_control = QBUILTINI(qb::spawn);
 		// ad_part_control.solid = ad_SOLID_NOT;
-		QSETF(G->ad_part_control, fld::solid, 459731, 0.0f);
+		Ent (G->ad_part_control).set (&qfields::solid, 0.0f);
 		// ad_part_control.ad_classtype = ad_CT_PARTICLECONT;
-		QSETF(G->ad_part_control, fld::ad_classtype, 459733, G->ad_CG_TEMPENT);
+		Ent (G->ad_part_control).set (&qfields::ad_classtype, G->ad_CG_TEMPENT);
 		// dprint("\b[PCHAIN]\b Creating controller\n");
 		QBUILTIN(qb::dprint, QSTR(67465, "........ Creating controller\n"));
 		// ad_part_free = ad_part_end = ad_part_start = world;
@@ -337,33 +334,33 @@ void ad_setup_particlechain ()
 		G->ad_part_end = G->world;
 		G->ad_part_free = G->world;
 		// ad_part_total = ad_part_control.count = 0;
-		QSETF(G->ad_part_control, fld::count, 459740, 0.0f);
+		Ent (G->ad_part_control).set (&qfields::count, 0.0f);
 		G->ad_part_total = 0.0f;
 		// ad_part_control.waitmin = ad_TRUE;
-		QSETF(G->ad_part_control, fld::waitmin, 459743, G->TRUE_);
+		Ent (G->ad_part_control).set (&qfields::waitmin, G->TRUE_);
 	}
 	// ad_part_control.think = ad_generate_particlechain;
-	QSETI(G->ad_part_control, fld::think, 459745, G->ad_generate_particlechain);
+	Ent (G->ad_part_control).set (&qfields::think, G->ad_generate_particlechain);
 	// ad_part_control.nextthink = time + 0.3;
-	QSETF(G->ad_part_control, fld::nextthink, 459748, G->time + 0.300000012f);
+	Ent (G->ad_part_control).set (&qfields::nextthink, G->time + 0.300000012f);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_part_manage.qc:297
 void ad_extend_particlechain ()
 {
-	QCPP_ENTERF(10028, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_extend_particlechain, 3);
 	float ad_new_part_max = F(77155); // (read before written on a path: the VM's slot)
 	// if (ad_part_control.ad_classtype != ad_CT_PARTICLECONT) return;
 	if (E(G->ad_part_control)->ad_classtype != G->ad_CG_TEMPENT)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_part_control.waitmin) return;
 	if (E(G->ad_part_control)->waitmin != 0.0f)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_part_max < ad_PARTICLE_MAXENTS) ad_new_part_max = ad_PARTICLE_MAXENTS;
 	if (G->ad_part_max < G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_)
@@ -383,7 +380,7 @@ void ad_extend_particlechain ()
 	}
 	if (G->ad_part_max > ad_new_part_max)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else ad_part_max = ad_new_part_max;
 	G->ad_part_max = ad_new_part_max;
@@ -393,19 +390,19 @@ void ad_extend_particlechain ()
 	QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, G->ad_part_max));
 	QBUILTIN(qb::dprint, QSTR(62831, ")\n"));
 	// ad_part_control.think = ad_generate_particlechain;
-	QSETI(G->ad_part_control, fld::think, 459781, G->ad_generate_particlechain);
+	Ent (G->ad_part_control).set (&qfields::think, G->ad_generate_particlechain);
 	// ad_part_control.nextthink = time + 0.3;
-	QSETF(G->ad_part_control, fld::nextthink, 459784, G->time + 0.300000012f);
+	Ent (G->ad_part_control).set (&qfields::nextthink, G->time + 0.300000012f);
 	// ad_part_control.waitmin = ad_TRUE;
-	QSETF(G->ad_part_control, fld::waitmin, 459786, G->TRUE_);
+	Ent (G->ad_part_control).set (&qfields::waitmin, G->TRUE_);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_part_manage.qc:584
 void ad_setup_particleprecache ()
 {
-	QCPP_ENTERF(10029, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_setup_particleprecache, 2);
 	// precache_model (ad_PART_TORCH1);   // Embers - Red/Yellow
 	I(OFS_PARM0) = G->ad_PART_TORCH1;
 	QCPP_BUILTIN(459790, 1, 19); // precache_model
@@ -485,7 +482,6 @@ void ad_setup_particleprecache ()
 	I(OFS_PARM0) = G->ad_PART_DOTSML_GREY;
 	QCPP_BUILTIN(459840, 1, 19); // precache_model
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

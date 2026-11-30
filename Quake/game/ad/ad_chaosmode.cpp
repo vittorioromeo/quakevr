@@ -5,6 +5,7 @@
 #include "decls/frikbot.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -16,51 +17,7 @@ constexpr int ad_randomprev = 25566;
 namespace fld
 {
 constexpr int classname = 28;
-constexpr int ad_randomclass = 3695;
-constexpr int ad_randomized = 3690;
-constexpr int ad_randomupg = 3691;
-constexpr int ad_randompoison = 3692;
-constexpr int spawnflags = 89;
-constexpr int origin = 10;
-constexpr int healamount = 1085;
 constexpr int angles_y = 20;
-constexpr int ad_th_randfunc = 3696;
-constexpr int ad_exactskin = 3383;
-constexpr int noise1 = 102;
-constexpr int noise2 = 103;
-constexpr int noise3 = 104;
-constexpr int ad_randomindex = 3693;
-constexpr int ad_poisonous = 3098;
-constexpr int ad_idmins = 3209;
-constexpr int ad_idmaxs = 3212;
-constexpr int jump_flag = 491;
-constexpr int health = 48;
-constexpr int ad_attack_chance = 3421;
-constexpr int ad_attack_sniper = 3446;
-constexpr int ad_randombbox = 3694;
-constexpr int ad_randomgibs = 3697;
-constexpr int items = 58;
-constexpr int ad_moditems = 3188;
-constexpr int weapon = 50;
-constexpr int ad_randomshells = 3698;
-constexpr int ad_randomcells = 3699;
-constexpr int ad_rotting_qty = 3198;
-constexpr int ad_rad_time = 3044;
-constexpr int ad_radsuit_finished = 3038;
-constexpr int armorvalue = 82;
-constexpr int netname = 74;
-constexpr int ad_blastbelt_time = 3642;
-constexpr int ad_blastbelt_volume = 3644;
-constexpr int ad_blastbelt_finished = 3641;
-constexpr int ad_lavashield_time = 3630;
-constexpr int ad_lavashield_volume = 3632;
-constexpr int ad_lavashield_finished = 3629;
-constexpr int ad_jumpboots_time = 3646;
-constexpr int ad_jumpboots_airlvl = 3648;
-constexpr int ad_jumpboots_airmax = 3649;
-constexpr int ad_jumpboots_height = 3651;
-constexpr int ad_jumpboots_forward = 3652;
-constexpr int ad_jumpboots_finished = 3645;
 } // namespace fld
 namespace qb
 {
@@ -74,6 +31,71 @@ constexpr int find = 17;
 constexpr int vtos = 24;
 constexpr int dprint = 22;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int ad_rnd_cachesounds = 9843;
+constexpr int ad_rnd_playsurprise = 9844;
+constexpr int ad_rnd_checkseedrange = 9845;
+constexpr int ad_set_randflags = 9846;
+constexpr int ad_disable_randflags = 9847;
+constexpr int ad_check_randflags = 9848;
+constexpr int ad_check_customflags = 9849;
+constexpr int ad_clean_randflags = 9850;
+constexpr int ad_read_randflags = 9851;
+constexpr int ad_displaycenter_randomseed = 9852;
+constexpr int ad_warning_chaosmode = 9853;
+constexpr int ad_displaydebug_randflags = 9854;
+constexpr int ad_displaydebug_weaponupgrades = 9855;
+constexpr int ad_generate_randomseed = 9856;
+constexpr int ad_setup_randomseed = 9857;
+constexpr int ad_fetch_randomnumber = 9858;
+constexpr int ad_rnd_generateseeds = 9859;
+constexpr int ad_monster_checkrandomizer = 9860;
+constexpr int ad_health_checkrandomizer = 9861;
+constexpr int ad_ammo_checkrandomizer = 9862;
+constexpr int ad_armour_checkrandomizer = 9863;
+constexpr int ad_artifact_checkrandomizer = 9864;
+constexpr int ad_rnd_dogfamily = 9865;
+constexpr int ad_rnd_fishfamily = 9866;
+constexpr int ad_rnd_armyfamily = 9867;
+constexpr int ad_rnd_zombiefamily = 9868;
+constexpr int ad_rnd_knightfamily = 9869;
+constexpr int ad_rnd_enforcerfamily = 9870;
+constexpr int ad_rnd_wizardfamily = 9871;
+constexpr int ad_rnd_tarbabyfamily = 9872;
+constexpr int ad_rnd_ogrefamily = 9873;
+constexpr int ad_rnd_hknightfamily = 9874;
+constexpr int ad_rnd_demonfamily = 9875;
+constexpr int ad_rnd_shalrathfamily = 9876;
+constexpr int ad_rnd_shamblerfamily = 9877;
+constexpr int ad_rnd_bboxspawns = 9878;
+constexpr int ad_rnd_familyspawns = 9879;
+constexpr int ad_monster_gibrandomizer = 9880;
+constexpr int ad_ammo_touchrandomizer = 9881;
+constexpr int ad_health_touchrandomizer = 9882;
+constexpr int ad_armour_touchrandomizer = 9883;
+constexpr int ad_artifact_touchrandomizer = 9884;
+constexpr int ad_rnd_upgwpnmax_shadowaxe = 9885;
+constexpr int ad_rnd_upgwpnmax_widowmaker = 9886;
+constexpr int ad_rnd_upgwpnmax_plasmagun = 9887;
+constexpr int ad_rnd_displaydebug = 9888;
+constexpr int ad_rnd_fetchrange = 9889;
+constexpr int ad_rnd_validaterange = 9890;
+constexpr int ad_rnd_prevnumber = 9891;
+constexpr int ad_rnd_resethealth = 9892;
+constexpr int ad_rnd_resetspawnflags = 9893;
+constexpr int ad_rnd_resetzombieflags = 9894;
+constexpr int ad_rnd_addpoison = 9895;
+constexpr int ad_rnd_CheckNoQuickLoad = 9896;
+constexpr int ad_rnd_CheckSaveGameReboot = 9897;
+constexpr int ad_simple_bitshift = 9898;
+constexpr int ad_magicshift = 9899;
+constexpr int ad_srandom = 9900;
+constexpr int ad_rnd_ResetRandomSeed = 9901;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -359,11 +381,12 @@ void ArraySet_ad_randomprev (float indexs___, float value___)
 // ad/ad_chaosmode.qc:222
 void ad_rnd_cachesounds ()
 {
-	QCPP_ENTERF(9843, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_rnd_cachesounds, 2);
 	// if (ad_randomcache) return;
 	if (G->ad_randomcache != 0.0f)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// ad_randomcache = ad_TRUE;
 	G->ad_randomcache = G->TRUE_;
@@ -372,28 +395,28 @@ void ad_rnd_cachesounds ()
 	// precache_sound(ad_RND_SURPRISENEG);
 	QBUILTIN(qb::precache_sound, G->ad_RND_SURPRISENEG);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_chaosmode.qc:230
 void ad_rnd_playsurprise (int ad_targ, int ad_soundtype)
 {
-	QCPP_ENTERF(9844, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_rnd_playsurprise, 2);
 	// if (ad_randomcache <= 0) return;
 	if (G->ad_randomcache <= 0.0f)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// sound(ad_targ, ad_CHAN_AUTO, ad_soundtype, 1, ad_ATTN_NORM);
 	qc::sound(ad_targ, G->cVR_OffHand, ad_soundtype, 1.0f, G->TRUE_);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_chaosmode.qc:236
 float ad_rnd_checkseedrange (float ad_rseed)
 {
-	QCPP_ENTERF(9845, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_rnd_checkseedrange, 2);
 	float ad_ret_val;
 	// if (ad_rseed <= 0) ad_ret_val = 1;
 	if (ad_rseed <= 0.0f)
@@ -412,24 +435,25 @@ float ad_rnd_checkseedrange (float ad_rseed)
 		ad_ret_val = ad_rseed;
 		// return floor(ad_ret_val);
 	}
-	return QRET(qbi::floor(ad_ret_val));
+	return qbi::floor(ad_ret_val);
 }
 
 // ad/ad_chaosmode.qc:253
 void ad_set_randflags (float ad_newval)
 {
-	QCPP_ENTERF(9846, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_set_randflags, 2);
 	// cvar_set("scratch3", ftos(ad_newval));
 	QBUILTIN(qb::ftos, ad_newval);
 	QBUILTIN(qb::cvar_set, QSTR(51105, "scratch3"), F(OFS_RETURN));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_chaosmode.qc:261
 void ad_disable_randflags ()
 {
-	QCPP_ENTERF(9847, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_disable_randflags, 2);
 	// ad_randomflags = cvar("scratch3");
 	G->ad_randomflags = QBUILTINF(qb::cvar, QSTR(51105, "scratch3"));
 	// ad_randomflags = ad_randomflags - (ad_randomflags & ad_RND_DISABLE);
@@ -438,51 +462,53 @@ void ad_disable_randflags ()
 	QBUILTIN(qb::ftos, G->ad_randomflags);
 	QBUILTIN(qb::cvar_set, QSTR(51105, "scratch3"), F(OFS_RETURN));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_chaosmode.qc:272
 float ad_check_randflags ()
 {
-	QCPP_ENTERF(9848, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_check_randflags, 2);
 	// ad_randomflags = cvar("scratch3");
 	G->ad_randomflags = QBUILTINF(qb::cvar, QSTR(51105, "scratch3"));
 	// if (ad_randomflags & ad_RND_FAMILYSPAWN) return ad_TRUE;
 	if ((float)((int)G->ad_randomflags & (int)G->TRUE_) != 0.0f)
 	{
-		return QRET(G->TRUE_);
+		return G->TRUE_;
 	}
 	// else if (ad_randomflags & ad_RND_BBOXSPAWN) return ad_TRUE;
 	if ((float)((int)G->ad_randomflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
-		return QRET(G->TRUE_);
+		return G->TRUE_;
 	}
 	// else return ad_FALSE;
-	return QRET(0.0f);
+	return 0.0f;
 }
 
 // ad/ad_chaosmode.qc:279
 float ad_check_customflags (float ad_customflags)
 {
-	QCPP_ENTERF(9849, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_check_customflags, 3);
 	// if (ad_customflags & ad_RND_FAMILYSPAWN) return ad_TRUE;
 	if ((float)((int)ad_customflags & (int)G->TRUE_) != 0.0f)
 	{
-		return QRET(G->TRUE_);
+		return G->TRUE_;
 	}
 	// else if (ad_customflags & ad_RND_BBOXSPAWN) return ad_TRUE;
 	if ((float)((int)ad_customflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
-		return QRET(G->TRUE_);
+		return G->TRUE_;
 	}
 	// else return ad_FALSE;
-	return QRET(0.0f);
+	return 0.0f;
 }
 
 // ad/ad_chaosmode.qc:289
 float ad_clean_randflags (float ad_cleanflags)
 {
-	QCPP_ENTERF(9850, 10);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_clean_randflags, 10);
 	float ad_ret_val;
 	// ad_ret_val = ad_cleanflags;
 	ad_ret_val = ad_cleanflags;
@@ -495,28 +521,31 @@ float ad_clean_randflags (float ad_cleanflags)
 	// ad_ret_val = ad_ret_val - (ad_ret_val & ad_RND_SYNCRESTART);
 	ad_ret_val = ad_ret_val - (float)((int)ad_ret_val & (int)G->QVR_VRBITS0_OFFHAND_SECONDARY_);
 	// return ad_ret_val;
-	return QRET(ad_ret_val);
+	return ad_ret_val;
 }
 
 // ad/ad_chaosmode.qc:304
 float ad_read_randflags ()
 {
-	QCPP_ENTERF(9851, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_read_randflags, 2);
 	float ad_ret_val;
 	// ad_ret_val = ad_clean_randflags(cvar("scratch3"));
 	ad_ret_val = qc::ad_clean_randflags(QBUILTINF(qb::cvar, QSTR(51105, "scratch3")));
 	// return ad_ret_val;
-	return QRET(ad_ret_val);
+	return ad_ret_val;
 }
 
 // ad/ad_chaosmode.qc:314
 void ad_displaycenter_randomseed ()
 {
-	QCPP_ENTERF(9852, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_displaycenter_randomseed, 3);
+	const Ent self = game::self ();
 	// if (!(self.flags & ad_FL_CLIENT)) return;
-	if (!QI((float)((int)E(G->self)->flags & (int)G->FL_CLIENT_)))
+	if (!QI((float)((int)self->flags & (int)G->FL_CLIENT_)))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_check_randflags() == ad_TRUE) {
 	F(OFS_RETURN) = qc::ad_check_randflags();
@@ -532,23 +561,24 @@ void ad_displaycenter_randomseed ()
 		QBUILTIN(qb::ftos, G->ad_randomorg);
 		qc::ad_centerprint3(G->self, QSTR(66955, "Random Seed ("), QI(F(OFS_RETURN)), QSTR(66956, ")"));
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else ad_centerprint(self, "Chaos System not active!\n");
 	qc::ad_centerprint(G->self, QSTR(66957, "Chaos System not active!\n"));
 	// };
 s448537:
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_chaosmode.qc:325
 void ad_warning_chaosmode ()
 {
-	QCPP_ENTERF(9853, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_warning_chaosmode, 3);
+	const Ent self = game::self ();
 	// if (!(self.flags & ad_FL_CLIENT)) return;
-	if (!QI((float)((int)E(G->self)->flags & (int)G->FL_CLIENT_)))
+	if (!QI((float)((int)self->flags & (int)G->FL_CLIENT_)))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_check_randflags() == ad_TRUE) {
 	F(OFS_RETURN) = qc::ad_check_randflags();
@@ -568,18 +598,19 @@ void ad_warning_chaosmode ()
 		qc::sprint(G->self, QSTR(66960, ") is active!\n\n"));
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_chaosmode.qc:341
 void ad_displaydebug_randflags ()
 {
-	QCPP_ENTERF(9854, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_displaydebug_randflags, 3);
+	const Ent self = game::self ();
 	float t0;
 	// if (!(self.flags & ad_FL_CLIENT)) return;
-	if (!QI((float)((int)E(G->self)->flags & (int)G->FL_CLIENT_)))
+	if (!QI((float)((int)self->flags & (int)G->FL_CLIENT_)))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_check_randflags() == ad_FALSE) {
 	F(OFS_RETURN) = qc::ad_check_randflags();
@@ -588,7 +619,7 @@ void ad_displaydebug_randflags ()
 		// ad_centerprint(self, "Chaos System not active!\n");
 		qc::ad_centerprint(G->self, QSTR(66957, "Chaos System not active!\n"));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// sprint(self, "\n[-- \bChaos\b Mode (");
 	qc::sprint(G->self, QSTR(66961, "\n[-- ..... Mode ("));
@@ -821,19 +852,20 @@ void ad_displaydebug_randflags ()
 	// sprint(self,   "------------------------------------------\n");
 	qc::sprint(G->self, QSTR(66963, "------------------------------------------\n"));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_chaosmode.qc:423
 void ad_displaydebug_weaponupgrades ()
 {
-	QCPP_ENTERF(9855, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_displaydebug_weaponupgrades, 3);
+	const Ent self = game::self ();
 	float ad_wpnupg, ad_shellfound, ad_shellmax, ad_cellfound, ad_cellmax;
 	int ad_entlist;
 	// if (!(self.flags & ad_FL_CLIENT)) return;
-	if (!QI((float)((int)E(G->self)->flags & (int)G->FL_CLIENT_)))
+	if (!QI((float)((int)self->flags & (int)G->FL_CLIENT_)))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_check_randflags() == ad_FALSE) {
 	F(OFS_RETURN) = qc::ad_check_randflags();
@@ -842,7 +874,7 @@ void ad_displaydebug_weaponupgrades ()
 		// ad_centerprint(self, "Chaos System not active!\n");
 		qc::ad_centerprint(G->self, QSTR(66957, "Chaos System not active!\n"));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// ad_shellfound = ad_shellmax = 0;
 	ad_shellmax = 0.0f;
@@ -852,7 +884,7 @@ void ad_displaydebug_weaponupgrades ()
 	// while(ad_entlist) {
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!ad_entlist) break;
 		// if (ad_entlist.spawnflags & ad_A_LARGE) {
 		if ((float)((int)E(ad_entlist)->spawnflags & (int)G->TRUE_) != 0.0f)
@@ -878,7 +910,7 @@ void ad_displaydebug_weaponupgrades ()
 	// while(ad_entlist) {
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!ad_entlist) break;
 		// if (ad_entlist.spawnflags & ad_A_LARGE) {
 		if ((float)((int)E(ad_entlist)->spawnflags & (int)G->TRUE_) != 0.0f)
@@ -901,7 +933,7 @@ void ad_displaydebug_weaponupgrades ()
 	// while(ad_entlist) {
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!ad_entlist) break;
 		// if (ad_entlist.spawnflags & ad_A_LARGE) {
 		if ((float)((int)E(ad_entlist)->spawnflags & (int)G->TRUE_) != 0.0f)
@@ -933,7 +965,7 @@ void ad_displaydebug_weaponupgrades ()
 	// sprint(self, "Shadow Axe  ");
 	qc::sprint(G->self, QSTR(66993, "Shadow Axe  "));
 	// if (self.ad_moditems & ad_IT_UPGRADE_AXE) sprint(self, "Y");
-	if ((float)((int)E(G->self)->ad_moditems & (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_) != 0.0f)
+	if ((float)((int)self->ad_moditems & (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_) != 0.0f)
 	{
 		qc::sprint(G->self, QSTR(66994, "Y"));
 		// else sprint(self,"N");
@@ -945,7 +977,7 @@ void ad_displaydebug_weaponupgrades ()
 	}
 	qc::sprint(G->self, QSTR(66995, "    "));
 	// ad_lftos(self,self.ad_randomgibs,2,0,ad_BUFFER_SPRINT);
-	qc::ad_lftos(G->self, E(G->self)->ad_randomgibs, 2.0f, 0.0f, G->VR_ATT_DAGGER_);
+	qc::ad_lftos(G->self, self->ad_randomgibs, 2.0f, 0.0f, G->VR_ATT_DAGGER_);
 	// sprint(self, " / ");
 	qc::sprint(G->self, QSTR(66996, " / "));
 	// ad_wpnupg = ad_rnd_upgwpnmax_shadowaxe();
@@ -957,7 +989,7 @@ void ad_displaydebug_weaponupgrades ()
 	// sprint(self, "Widowmaker  ");
 	qc::sprint(G->self, QSTR(66998, "Widowmaker  "));
 	// if (self.ad_moditems & ad_IT_UPGRADE_SSG) sprint(self, "Y");
-	if ((float)((int)E(G->self)->ad_moditems & (int)G->VR_ATT_DAGGER_) != 0.0f)
+	if ((float)((int)self->ad_moditems & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		qc::sprint(G->self, QSTR(66994, "Y"));
 		// else sprint(self,"N");
@@ -969,7 +1001,7 @@ void ad_displaydebug_weaponupgrades ()
 	}
 	qc::sprint(G->self, QSTR(66995, "    "));
 	// ad_lftos(self,self.ad_randomshells,2,0,ad_BUFFER_SPRINT);
-	qc::ad_lftos(G->self, E(G->self)->ad_randomshells, 2.0f, 0.0f, G->VR_ATT_DAGGER_);
+	qc::ad_lftos(G->self, self->ad_randomshells, 2.0f, 0.0f, G->VR_ATT_DAGGER_);
 	// sprint(self, " / ");
 	qc::sprint(G->self, QSTR(66996, " / "));
 	// ad_wpnupg = ad_rnd_upgwpnmax_widowmaker();
@@ -989,7 +1021,7 @@ void ad_displaydebug_weaponupgrades ()
 	// sprint(self, "Plasma Gun  ");
 	qc::sprint(G->self, QSTR(66999, "Plasma Gun  "));
 	// if (self.ad_moditems & ad_IT_UPGRADE_LG) sprint(self, "Y");
-	if ((float)((int)E(G->self)->ad_moditems & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
+	if ((float)((int)self->ad_moditems & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
 	{
 		qc::sprint(G->self, QSTR(66994, "Y"));
 		// else sprint(self,"N");
@@ -1001,7 +1033,7 @@ void ad_displaydebug_weaponupgrades ()
 	}
 	qc::sprint(G->self, QSTR(66995, "    "));
 	// ad_lftos(self,self.ad_randomcells,2,0,ad_BUFFER_SPRINT);
-	qc::ad_lftos(G->self, E(G->self)->ad_randomcells, 2.0f, 0.0f, G->VR_ATT_DAGGER_);
+	qc::ad_lftos(G->self, self->ad_randomcells, 2.0f, 0.0f, G->VR_ATT_DAGGER_);
 	// sprint(self, " / ");
 	qc::sprint(G->self, QSTR(66996, " / "));
 	// ad_wpnupg = ad_rnd_upgwpnmax_plasmagun();
@@ -1027,7 +1059,7 @@ void ad_displaydebug_weaponupgrades ()
 	// while(ad_entlist) {
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!ad_entlist) break;
 		// sprint(self, "Item_shells  ");
 		qc::sprint(G->self, QSTR(67001, "Item_shells  "));
@@ -1073,7 +1105,7 @@ void ad_displaydebug_weaponupgrades ()
 	// while(ad_entlist) {
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!ad_entlist) break;
 		// sprint(self, "Item_cells   ");
 		qc::sprint(G->self, QSTR(67002, "Item_cells   "));
@@ -1119,7 +1151,7 @@ void ad_displaydebug_weaponupgrades ()
 	// while(ad_entlist) {
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!ad_entlist) break;
 		// sprint(self, "Item_plasma  ");
 		qc::sprint(G->self, QSTR(67003, "Item_plasma  "));
@@ -1161,13 +1193,13 @@ void ad_displaydebug_weaponupgrades ()
 	}
 	// }
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_chaosmode.qc:587
 float ad_generate_randomseed ()
 {
-	QCPP_ENTERF(9856, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_generate_randomseed, 1);
 	float ad_rndcount, ad_rndloop, ad_flip_val, ad_ret_val, t0;
 	// ad_rndcount = floor(1+ (random() * 3));
 	t0 = qbi::random() * 3.0f;
@@ -1177,7 +1209,7 @@ float ad_generate_randomseed ()
 	ad_ret_val = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(ad_rndloop > 0.0f)) break;
 		// ad_ret_val = floor(ad_ret_val + (random() * (ad_RND_RANGEMAX/ad_rndcount)));
 		F(OFS_RETURN) = qbi::random();
@@ -1202,13 +1234,14 @@ float ad_generate_randomseed ()
 	// ad_ret_val = ad_rnd_checkseedrange(ad_ret_val);
 	ad_ret_val = qc::ad_rnd_checkseedrange(ad_ret_val);
 	// return ad_ret_val;
-	return QRET(ad_ret_val);
+	return ad_ret_val;
 }
 
 // ad/ad_chaosmode.qc:610
 void ad_setup_randomseed ()
 {
-	QCPP_ENTERF(9857, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_setup_randomseed, 1);
 	float ad_i, ad_rndoffset;
 	// ad_rnd_cachesounds();
 	qc::ad_rnd_cachesounds();
@@ -1233,7 +1266,7 @@ void ad_setup_randomseed ()
 		ad_i = 0.0f;
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			frame.loop (2);
 			if (!(ad_i < G->AID_LAVA_NAILS_)) break;
 			// ad_rndoffset = (ad_RND_RANGEMAX/16)*(ad_i+1);
 			ad_rndoffset = 524287.938f * (ad_i + 1.0f);
@@ -1271,13 +1304,13 @@ void ad_setup_randomseed ()
 		G->ad_savegameseed = G->ad_randomorg;
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_chaosmode.qc:668
 float ad_fetch_randomnumber (float ad_seedno)
 {
-	QCPP_ENTERF(9858, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_fetch_randomnumber, 2);
 	float ad_ret_val;
 	// ad_ret_val = ad_srandom(ad_randomseed[ad_seedno]);
 	ad_ret_val = qc::ad_srandom((qc::ArrayGet_ad_randomseed(ad_seedno), F(OFS_RETURN)));
@@ -1288,52 +1321,54 @@ float ad_fetch_randomnumber (float ad_seedno)
 	F(OFS_RETURN) = qc::ad_rnd_checkseedrange((qc::ArrayGet_ad_randomseed(ad_seedno), F(OFS_RETURN)));
 	qc::ArraySet_ad_randomseed(ad_seedno, F(OFS_RETURN));
 	// return ad_ret_val;
-	return QRET(ad_ret_val);
+	return ad_ret_val;
 }
 
 // ad/ad_chaosmode.qc:682
 void ad_rnd_generateseeds (float ad_seedno)
 {
-	QCPP_ENTERF(9859, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_rnd_generateseeds, 5);
+	const Ent self = game::self ();
 	// self.ad_randomclass = self.classname;
-	QSETI(G->self, fld::ad_randomclass, 449394, E(G->self)->classname);
+	self.set (&qfields::ad_randomclass, self->classname);
 	// self.ad_randomized = ad_fetch_randomnumber(ad_seedno);
 	F(OFS_RETURN) = qc::ad_fetch_randomnumber(ad_seedno);
-	QSETF(G->self, fld::ad_randomized, 449398, F(OFS_RETURN));
+	self.set (&qfields::ad_randomized, F(OFS_RETURN));
 	// self.ad_randomupg = ad_fetch_randomnumber(ad_seedno);
 	F(OFS_RETURN) = qc::ad_fetch_randomnumber(ad_seedno);
-	QSETF(G->self, fld::ad_randomupg, 449402, F(OFS_RETURN));
+	self.set (&qfields::ad_randomupg, F(OFS_RETURN));
 	// self.ad_randompoison = ad_fetch_randomnumber(ad_seedno);
 	F(OFS_RETURN) = qc::ad_fetch_randomnumber(ad_seedno);
-	QSETF(G->self, fld::ad_randompoison, 449406, F(OFS_RETURN));
+	self.set (&qfields::ad_randompoison, F(OFS_RETURN));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_chaosmode.qc:697
 float ad_monster_checkrandomizer ()
 {
-	QCPP_ENTERF(9860, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_monster_checkrandomizer, 1);
 	// if (ad_check_randflags() == ad_FALSE) return ad_FALSE;
 	F(OFS_RETURN) = qc::ad_check_randflags();
 	if (F(OFS_RETURN) == G->cVR_OffHand)
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if (self.ad_randomized != 0) return ad_FALSE;
 	if (E(G->self)->ad_randomized != 0.0f)
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if (ad_framecount > 0) return ad_FALSE;
 	if (G->ad_framecount > 0.0f)
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if (deathmatch > 0) return ad_FALSE;
 	if (G->deathmatch > 0.0f)
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// ad_setup_randomseed();
 	qc::ad_setup_randomseed();
@@ -1355,7 +1390,7 @@ float ad_monster_checkrandomizer ()
 		// dprint("\b[RND_SETUP]\b System disabled, missing spawn type!\n");
 		QBUILTIN(qb::dprint, QSTR(67010, "........... System disabled, missing spawn type!\n"));
 		// return ad_FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 		// if (self.ad_randomized > 0 && self.ad_th_randfunc) {
 	}
 	if ((E(G->self)->ad_randomized > 0.0f) && QF(E(G->self)->ad_th_randfunc))
@@ -1363,37 +1398,38 @@ float ad_monster_checkrandomizer ()
 		// self.ad_th_randfunc();
 		QCALLD(E(G->self)->ad_th_randfunc);
 		// return ad_TRUE;
-		return QRET(G->TRUE_);
+		return G->TRUE_;
 	}
 	// else return ad_FALSE;
-	return QRET(0.0f);
+	return 0.0f;
 }
 
 // ad/ad_chaosmode.qc:735
 float ad_health_checkrandomizer ()
 {
-	QCPP_ENTERF(9861, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_health_checkrandomizer, 1);
 	float t0;
 	// if (ad_check_randflags() == ad_FALSE) return ad_FALSE;
 	F(OFS_RETURN) = qc::ad_check_randflags();
 	if (F(OFS_RETURN) == G->cVR_OffHand)
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if (self.ad_randomized != 0) return ad_FALSE;
 	if (E(G->self)->ad_randomized != 0.0f)
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if (ad_framecount > 0) return ad_FALSE;
 	if (G->ad_framecount > 0.0f)
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if (deathmatch > 0) return ad_FALSE;
 	if (G->deathmatch > 0.0f)
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// ad_setup_randomseed();
 	qc::ad_setup_randomseed();
@@ -1403,7 +1439,7 @@ float ad_health_checkrandomizer ()
 		// if (ad_randomflags & ad_RND_NOHEALTHPACK) return ad_FALSE;
 		if ((float)((int)G->ad_randomflags & (int)G->FL_MONSTER_) != 0.0f)
 		{
-			return QRET(0.0f);
+			return 0.0f;
 		}
 		// ad_rnd_generateseeds(ad_RND_SEEDHEALTH);
 		qc::ad_rnd_generateseeds(G->VR_ATT_DAGGER_);
@@ -1411,18 +1447,18 @@ float ad_health_checkrandomizer ()
 		if (E(G->self)->ad_randomized < G->IID_MULTI_ROCKET_)
 		{
 			// self.spawnflags = 1; // Ambush
-			QSETF(G->self, fld::spawnflags, 449475, 1.0f);
+			game::self ().set (&qfields::spawnflags, 1.0f);
 			// self.origin = self.origin + '0 0 32';
-			QSETV3(G->self, fld::origin, 449479, E(G->self)->origin + glm::vec3(0.0f, 0.0f, 32.0f));
+			game::self ().set (&qfields::origin, E(G->self)->origin + glm::vec3(0.0f, 0.0f, 32.0f));
 			// if (ad_query_configflag(ad_SVR_ITEMOFFSET) == ad_FALSE) {
 			F(OFS_RETURN) = qc::ad_query_configflag(G->QVR_VRBITS0_MAINHAND_RELOADING_);
 			if (F(OFS_RETURN) == G->cVR_OffHand)
 			{
 				// self.origin = self.origin + '16 16 0';
-				QSETV3(G->self, fld::origin, 449487, E(G->self)->origin + glm::vec3(16.0f, 16.0f, 0.0f));
+				game::self ().set (&qfields::origin, E(G->self)->origin + glm::vec3(16.0f, 16.0f, 0.0f));
 			}
 			// self.healamount = ad_HEAL_ROT;
-			QSETF(G->self, fld::healamount, 449489, G->VR_GRAB_AMMO_POUCH_);
+			game::self ().set (&qfields::healamount, G->VR_GRAB_AMMO_POUCH_);
 			// self.angles_y = floor(rint(random()*359));
 			F(OFS_RETURN) = qbi::floor(qbi::rint(qbi::random() * 359.0f));
 			QSETF(G->self, fld::angles_y, 449496, F(OFS_RETURN));
@@ -1430,14 +1466,14 @@ float ad_health_checkrandomizer ()
 			if (E(G->self)->ad_randomupg > G->IID_MULTI_ROCKET_)
 			{
 				// self.classname = "monster_tarbaby";
-				QSETI(G->self, fld::classname, 449501, QSTR(53521, "monster_tarbaby"));
+				game::self ().set (&qfields::classname, QSTR(53521, "monster_tarbaby"));
 				// self.ad_th_randfunc = ad_monster_tarbaby;
-				QSETI(G->self, fld::ad_th_randfunc, 449503, G->ad_monster_tarbaby);
+				game::self ().set (&qfields::ad_th_randfunc, G->ad_monster_tarbaby);
 				// if (self.ad_randomupg < ad_RND_LOW)
 				if (E(G->self)->ad_randomupg < G->IID_MULTI_ROCKET_)
 				{
 					// self.spawnflags = self.spawnflags | ad_MON_TARBYLESSJUMP;
-					QSETF(G->self, fld::spawnflags, 449510, (float)((int)E(G->self)->spawnflags | (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
+					game::self ().set (&qfields::spawnflags, (float)((int)E(G->self)->spawnflags | (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
 				}
 				// ad_rnd_addpoison(ad_FALSE);
 				qc::ad_rnd_addpoison(G->cVR_OffHand);
@@ -1446,16 +1482,16 @@ float ad_health_checkrandomizer ()
 				{
 					t0 = qbi::random() * 4.0f;
 					F(OFS_RETURN) = qbi::floor(2.0f + t0);
-					QSETF(G->self, fld::ad_exactskin, 449521, F(OFS_RETURN));
+					game::self ().set (&qfields::ad_exactskin, F(OFS_RETURN));
 				}
 				// else {
 				// self.classname = "monster_boil";
 			}
 			else
 			{
-				QSETI(G->self, fld::classname, 449524, QSTR(57110, "monster_boil"));
+				game::self ().set (&qfields::classname, QSTR(57110, "monster_boil"));
 				// self.ad_th_randfunc = ad_monster_boil;
-				QSETI(G->self, fld::ad_th_randfunc, 449526, G->ad_monster_boil);
+				game::self ().set (&qfields::ad_th_randfunc, G->ad_monster_boil);
 				// ad_rnd_displaydebug();
 			}
 		}
@@ -1465,10 +1501,10 @@ float ad_health_checkrandomizer ()
 	else if ((float)((int)E(G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// precache_sound ((self.noise1 = ad_SOUND_ARTSUIT1));
-		QSETI(G->self, fld::noise1, 449534, G->ad_SOUND_ARTSUIT1);
+		game::self ().set (&qfields::noise1, G->ad_SOUND_ARTSUIT1);
 		QBUILTIN(qb::precache_sound, G->ad_SOUND_ARTSUIT1);
 		// precache_sound ((self.noise2 = ad_SOUND_ARTSUIT2));
-		QSETI(G->self, fld::noise2, 449538, G->ad_SOUND_ARTSUIT2);
+		game::self ().set (&qfields::noise2, G->ad_SOUND_ARTSUIT2);
 		QBUILTIN(qb::precache_sound, G->ad_SOUND_ARTSUIT2);
 	}
 	// if (self.ad_randomized > 0 && self.ad_th_randfunc) {
@@ -1477,125 +1513,128 @@ float ad_health_checkrandomizer ()
 		// self.ad_th_randfunc();
 		QCALLD(E(G->self)->ad_th_randfunc);
 		// return ad_TRUE;
-		return QRET(G->TRUE_);
+		return G->TRUE_;
 	}
 	// else return ad_FALSE;
-	return QRET(0.0f);
+	return 0.0f;
 }
 
 // ad/ad_chaosmode.qc:808
 float ad_ammo_checkrandomizer ()
 {
-	QCPP_ENTERF(9862, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_ammo_checkrandomizer, 1);
+	const Ent self = game::self ();
 	// if (ad_check_randflags() == ad_FALSE) return ad_FALSE;
 	F(OFS_RETURN) = qc::ad_check_randflags();
 	if (F(OFS_RETURN) == G->cVR_OffHand)
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if (self.ad_randomized != 0) return ad_FALSE;
-	if (E(G->self)->ad_randomized != 0.0f)
+	if (self->ad_randomized != 0.0f)
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if (ad_framecount > 0) return ad_FALSE;
 	if (G->ad_framecount > 0.0f)
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if (deathmatch > 0) return ad_FALSE;
 	if (G->deathmatch > 0.0f)
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if (ad_randomammo >= ad_RND_MAXAMMOUP) return ad_FALSE;
 	if (G->ad_randomammo >= G->AID_LAVA_NAILS_)
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// ad_setup_randomseed();
 	qc::ad_setup_randomseed();
 	// if (self.classname == "item_shells" && !(self.spawnflags & ad_A_LARGE)) {
-	if (QCPP_SEQ(E(G->self)->classname, QSTR(51081, "item_shells")) && !(float)((int)E(G->self)->spawnflags & (int)G->TRUE_))
+	if (QCPP_SEQ(self->classname, QSTR(51081, "item_shells")) && !(float)((int)self->spawnflags & (int)G->TRUE_))
 	{
 		// ad_rnd_generateseeds(ad_RND_SEEDAMMO);
 		qc::ad_rnd_generateseeds(G->TRUE_);
 		// if (self.ad_randomized < ad_RND_LOW) {
-		if (E(G->self)->ad_randomized < G->IID_MULTI_ROCKET_)
+		if (self->ad_randomized < G->IID_MULTI_ROCKET_)
 		{
 			// ad_randomammo = ad_randomammo + 1;
 			G->ad_randomammo = G->ad_randomammo + 1.0f;
 			// self.spawnflags = self.spawnflags | ad_A_LARGE;
-			QSETF(G->self, fld::spawnflags, 449585, (float)((int)E(G->self)->spawnflags | (int)G->TRUE_));
+			self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)G->TRUE_));
 		}
 		// ad_rnd_displaydebug();
 		qc::ad_rnd_displaydebug();
 		// return ad_FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// else if (self.classname == "item_cells" && !(self.spawnflags & ad_A_LARGE)) {
-	if (QCPP_SEQ(E(G->self)->classname, QSTR(51087, "item_cells")) && !(float)((int)E(G->self)->spawnflags & (int)G->TRUE_))
+	if (QCPP_SEQ(self->classname, QSTR(51087, "item_cells")) && !(float)((int)self->spawnflags & (int)G->TRUE_))
 	{
 		// ad_rnd_generateseeds(ad_RND_SEEDAMMO);
 		qc::ad_rnd_generateseeds(G->TRUE_);
 		// if (self.ad_randomized < ad_RND_HIGH) {
-		if (E(G->self)->ad_randomized < G->ad_RND_HIGH)
+		if (self->ad_randomized < G->ad_RND_HIGH)
 		{
 			// ad_randomammo = ad_randomammo + 1;
 			G->ad_randomammo = G->ad_randomammo + 1.0f;
 			// self.spawnflags = self.spawnflags | ad_A_LARGE;
-			QSETF(G->self, fld::spawnflags, 449605, (float)((int)E(G->self)->spawnflags | (int)G->TRUE_));
+			self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)G->TRUE_));
 		}
 		// ad_rnd_displaydebug();
 		qc::ad_rnd_displaydebug();
 		// return ad_FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// else if (self.classname == "item_plasma" && !(self.spawnflags & ad_A_LARGE)) {
-	if (QCPP_SEQ(E(G->self)->classname, QSTR(51086, "item_plasma")) && !(float)((int)E(G->self)->spawnflags & (int)G->TRUE_))
+	if (QCPP_SEQ(self->classname, QSTR(51086, "item_plasma")) && !(float)((int)self->spawnflags & (int)G->TRUE_))
 	{
 		// ad_rnd_generateseeds(ad_RND_SEEDAMMO);
 		qc::ad_rnd_generateseeds(G->TRUE_);
 		// if (self.ad_randomized < ad_RND_HIGH) {
-		if (E(G->self)->ad_randomized < G->ad_RND_HIGH)
+		if (self->ad_randomized < G->ad_RND_HIGH)
 		{
 			// ad_randomammo = ad_randomammo + 1;
 			G->ad_randomammo = G->ad_randomammo + 1.0f;
 			// self.spawnflags = self.spawnflags | ad_A_LARGE;
-			QSETF(G->self, fld::spawnflags, 449625, (float)((int)E(G->self)->spawnflags | (int)G->TRUE_));
+			self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)G->TRUE_));
 		}
 		// ad_rnd_displaydebug();
 		qc::ad_rnd_displaydebug();
 	}
 	// return ad_FALSE;
-	return QRET(0.0f);
+	return 0.0f;
 }
 
 // ad/ad_chaosmode.qc:866
 float ad_armour_checkrandomizer ()
 {
-	QCPP_ENTERF(9863, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_armour_checkrandomizer, 1);
 	float t0;
 	// if (ad_check_randflags() == ad_FALSE) return ad_FALSE;
 	F(OFS_RETURN) = qc::ad_check_randflags();
 	if (F(OFS_RETURN) == G->cVR_OffHand)
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if (self.ad_randomized != 0) return ad_FALSE;
 	if (E(G->self)->ad_randomized != 0.0f)
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if (ad_framecount > 0) return ad_FALSE;
 	if (G->ad_framecount > 0.0f)
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if (deathmatch > 0) return ad_FALSE;
 	if (G->deathmatch > 0.0f)
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// ad_setup_randomseed();
 	qc::ad_setup_randomseed();
@@ -1610,28 +1649,28 @@ float ad_armour_checkrandomizer ()
 		if (E(G->self)->ad_randomized < G->IID_MULTI_ROCKET_)
 		{
 			// self.classname = "item_backpack_armour";
-			QSETI(G->self, fld::classname, 449653, QSTR(67011, "item_backpack_armour"));
+			game::self ().set (&qfields::classname, QSTR(67011, "item_backpack_armour"));
 			// self.ad_th_randfunc = ad_item_backpack_armour;
-			QSETI(G->self, fld::ad_th_randfunc, 449655, G->ad_item_backpack_armour);
+			game::self ().set (&qfields::ad_th_randfunc, G->ad_item_backpack_armour);
 			// if (random() < 0.5) self.spawnflags = self.spawnflags | ad_BACKPACK_YELTYPE;
 			t0 = qbi::random() < 0.5f;
 			if (QI(t0))
 			{
-				QSETF(G->self, fld::spawnflags, 449662, (float)((int)E(G->self)->spawnflags | (int)G->VR_ATT_DAGGER_));
+				game::self ().set (&qfields::spawnflags, (float)((int)E(G->self)->spawnflags | (int)G->VR_ATT_DAGGER_));
 				// else self.spawnflags = self.spawnflags | ad_BACKPACK_REDTYPE;
 			}
 			else
 			{
-				QSETF(G->self, fld::spawnflags, 449667, (float)((int)E(G->self)->spawnflags | (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
+				game::self ().set (&qfields::spawnflags, (float)((int)E(G->self)->spawnflags | (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
 				// else if (self.ad_randomized > ad_RND_HIGH) {
 			}
 		}
 		else if (E(G->self)->ad_randomized > G->ad_RND_HIGH)
 		{
 			// self.classname = "item_armor2";
-			QSETI(G->self, fld::classname, 449673, QSTR(51089, "item_armor2"));
+			game::self ().set (&qfields::classname, QSTR(51089, "item_armor2"));
 			// self.ad_th_randfunc = ad_item_armor2;
-			QSETI(G->self, fld::ad_th_randfunc, 449675, G->ad_item_armor2);
+			game::self ().set (&qfields::ad_th_randfunc, G->ad_item_armor2);
 		}
 		// ad_rnd_displaydebug();
 		qc::ad_rnd_displaydebug();
@@ -1647,17 +1686,17 @@ float ad_armour_checkrandomizer ()
 		if (E(G->self)->ad_randomized < G->IID_MULTI_ROCKET_)
 		{
 			// self.classname = "item_armor1";
-			QSETI(G->self, fld::classname, 449688, QSTR(51088, "item_armor1"));
+			game::self ().set (&qfields::classname, QSTR(51088, "item_armor1"));
 			// self.ad_th_randfunc = ad_item_armor1;
-			QSETI(G->self, fld::ad_th_randfunc, 449690, G->ad_item_armor1);
+			game::self ().set (&qfields::ad_th_randfunc, G->ad_item_armor1);
 			// else if (self.ad_randomized > ad_RND_HIGH) {
 		}
 		else if (E(G->self)->ad_randomized > G->ad_RND_HIGH)
 		{
 			// self.classname = "item_armorInv";
-			QSETI(G->self, fld::classname, 449696, QSTR(51090, "item_armorInv"));
+			game::self ().set (&qfields::classname, QSTR(51090, "item_armorInv"));
 			// self.ad_th_randfunc = ad_item_armorInv;
-			QSETI(G->self, fld::ad_th_randfunc, 449698, G->ad_item_armorInv);
+			game::self ().set (&qfields::ad_th_randfunc, G->ad_item_armorInv);
 		}
 		// ad_rnd_displaydebug();
 		qc::ad_rnd_displaydebug();
@@ -1666,13 +1705,13 @@ float ad_armour_checkrandomizer ()
 	else if (QCPP_SEQ(E(G->self)->classname, QSTR(51090, "item_armorInv")))
 	{
 		// precache_sound ((self.noise1 = ad_SOUND_ARTBLASTBELT1));
-		QSETI(G->self, fld::noise1, 449705, G->ad_SOUND_ARTBLASTBELT1);
+		game::self ().set (&qfields::noise1, G->ad_SOUND_ARTBLASTBELT1);
 		QBUILTIN(qb::precache_sound, G->ad_SOUND_ARTBLASTBELT1);
 		// precache_sound ((self.noise2 = ad_SOUND_ARTBLASTBELT2));
-		QSETI(G->self, fld::noise2, 449709, G->ad_SOUND_ARTBLASTBELT2);
+		game::self ().set (&qfields::noise2, G->ad_SOUND_ARTBLASTBELT2);
 		QBUILTIN(qb::precache_sound, G->ad_SOUND_ARTBLASTBELT2);
 		// precache_sound ((self.noise3 = ad_SOUND_ARTBLASTBELT3));
-		QSETI(G->self, fld::noise3, 449713, G->ad_SOUND_ARTBLASTBELT3);
+		game::self ().set (&qfields::noise3, G->ad_SOUND_ARTBLASTBELT3);
 		QBUILTIN(qb::precache_sound, G->ad_SOUND_ARTBLASTBELT3);
 	}
 	// if (self.ad_randomized > 0 && self.ad_th_randfunc) {
@@ -1681,36 +1720,37 @@ float ad_armour_checkrandomizer ()
 		// self.ad_th_randfunc();
 		QCALLD(E(G->self)->ad_th_randfunc);
 		// return ad_TRUE;
-		return QRET(G->TRUE_);
+		return G->TRUE_;
 	}
 	// else return ad_FALSE;
-	return QRET(0.0f);
+	return 0.0f;
 }
 
 // ad/ad_chaosmode.qc:935
 float ad_artifact_checkrandomizer ()
 {
-	QCPP_ENTERF(9864, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_artifact_checkrandomizer, 1);
 	// if (ad_check_randflags() == ad_FALSE) return ad_FALSE;
 	F(OFS_RETURN) = qc::ad_check_randflags();
 	if (F(OFS_RETURN) == G->cVR_OffHand)
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if (self.ad_randomized != 0) return ad_FALSE;
 	if (E(G->self)->ad_randomized != 0.0f)
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if (ad_framecount > 0) return ad_FALSE;
 	if (G->ad_framecount > 0.0f)
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if (deathmatch > 0) return ad_FALSE;
 	if (G->deathmatch > 0.0f)
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// ad_setup_randomseed();
 	qc::ad_setup_randomseed();
@@ -1725,28 +1765,28 @@ float ad_artifact_checkrandomizer ()
 		if (E(G->self)->ad_randomized < G->IID_MULTI_ROCKET_)
 		{
 			// self.classname = "item_health";
-			QSETI(G->self, fld::classname, 449750, QSTR(54263, "item_health"));
+			game::self ().set (&qfields::classname, QSTR(54263, "item_health"));
 			// self.ad_th_randfunc = ad_item_health;
-			QSETI(G->self, fld::ad_th_randfunc, 449752, G->ad_item_health);
+			game::self ().set (&qfields::ad_th_randfunc, G->ad_item_health);
 			// self.spawnflags = ad_H_MEGA;
-			QSETF(G->self, fld::spawnflags, 449754, G->VR_ATT_DAGGER_);
+			game::self ().set (&qfields::spawnflags, G->VR_ATT_DAGGER_);
 			// self.origin = self.origin + '0 0 24';
-			QSETV3(G->self, fld::origin, 449758, E(G->self)->origin + glm::vec3(0.0f, 0.0f, 24.0f));
+			game::self ().set (&qfields::origin, E(G->self)->origin + glm::vec3(0.0f, 0.0f, 24.0f));
 			// if (ad_query_configflag(ad_SVR_ITEMOFFSET) == ad_FALSE) {
 			F(OFS_RETURN) = qc::ad_query_configflag(G->QVR_VRBITS0_MAINHAND_RELOADING_);
 			if (F(OFS_RETURN) == G->cVR_OffHand)
 			{
 				// self.origin = self.origin + '-16 -16 0';
-				QSETV3(G->self, fld::origin, 449766, E(G->self)->origin + glm::vec3(-16.0f, -16.0f, 0.0f));
+				game::self ().set (&qfields::origin, E(G->self)->origin + glm::vec3(-16.0f, -16.0f, 0.0f));
 			}
 			// else if (self.ad_randomized > ad_RND_HIGH) {
 		}
 		else if (E(G->self)->ad_randomized > G->ad_RND_HIGH)
 		{
 			// self.classname = "item_artifact_super_damage";
-			QSETI(G->self, fld::classname, 449772, QSTR(54001, "item_artifact_super_damage"));
+			game::self ().set (&qfields::classname, QSTR(54001, "item_artifact_super_damage"));
 			// self.ad_th_randfunc = ad_item_artifact_super_damage;
-			QSETI(G->self, fld::ad_th_randfunc, 449774, G->ad_item_artifact_super_damage);
+			game::self ().set (&qfields::ad_th_randfunc, G->ad_item_artifact_super_damage);
 		}
 		// ad_rnd_displaydebug();
 		qc::ad_rnd_displaydebug();
@@ -1762,28 +1802,28 @@ float ad_artifact_checkrandomizer ()
 		if (E(G->self)->ad_randomized < G->IID_MULTI_ROCKET_)
 		{
 			// self.classname = "item_health";
-			QSETI(G->self, fld::classname, 449787, QSTR(54263, "item_health"));
+			game::self ().set (&qfields::classname, QSTR(54263, "item_health"));
 			// self.ad_th_randfunc = ad_item_health;
-			QSETI(G->self, fld::ad_th_randfunc, 449789, G->ad_item_health);
+			game::self ().set (&qfields::ad_th_randfunc, G->ad_item_health);
 			// self.spawnflags = ad_H_MEGA;
-			QSETF(G->self, fld::spawnflags, 449791, G->VR_ATT_DAGGER_);
+			game::self ().set (&qfields::spawnflags, G->VR_ATT_DAGGER_);
 			// self.origin = self.origin + '0 0 24';
-			QSETV3(G->self, fld::origin, 449795, E(G->self)->origin + glm::vec3(0.0f, 0.0f, 24.0f));
+			game::self ().set (&qfields::origin, E(G->self)->origin + glm::vec3(0.0f, 0.0f, 24.0f));
 			// if (ad_query_configflag(ad_SVR_ITEMOFFSET) == ad_FALSE) {
 			F(OFS_RETURN) = qc::ad_query_configflag(G->QVR_VRBITS0_MAINHAND_RELOADING_);
 			if (F(OFS_RETURN) == G->cVR_OffHand)
 			{
 				// self.origin = self.origin + '-16 -16 0';
-				QSETV3(G->self, fld::origin, 449803, E(G->self)->origin + glm::vec3(-16.0f, -16.0f, 0.0f));
+				game::self ().set (&qfields::origin, E(G->self)->origin + glm::vec3(-16.0f, -16.0f, 0.0f));
 			}
 			// else if (self.ad_randomized > ad_RND_HIGH) {
 		}
 		else if (E(G->self)->ad_randomized > G->ad_RND_HIGH)
 		{
 			// self.classname = "item_artifact_invulnerability";
-			QSETI(G->self, fld::classname, 449809, QSTR(53997, "item_artifact_invulnerability"));
+			game::self ().set (&qfields::classname, QSTR(53997, "item_artifact_invulnerability"));
 			// self.ad_th_randfunc = ad_item_artifact_invulnerability;
-			QSETI(G->self, fld::ad_th_randfunc, 449811, G->ad_item_artifact_invulnerability);
+			game::self ().set (&qfields::ad_th_randfunc, G->ad_item_artifact_invulnerability);
 			// else {
 			// precache_sound (ad_SOUND_ARTJUMPBOOTS1);
 		}
@@ -1828,907 +1868,922 @@ float ad_artifact_checkrandomizer ()
 		// self.ad_th_randfunc();
 		QCALLD(E(G->self)->ad_th_randfunc);
 		// return ad_TRUE;
-		return QRET(G->TRUE_);
+		return G->TRUE_;
 	}
 	// else return ad_FALSE;
-	return QRET(0.0f);
+	return 0.0f;
 }
 
 // ad/ad_chaosmode.qc:1034
 void ad_rnd_dogfamily ()
 {
-	QCPP_ENTERF(9865, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_rnd_dogfamily, 6);
+	const Ent self = game::self ();
 	glm::vec3 ad_randomrange;
 	// self.ad_randomindex = 0;
-	QSETF(G->self, fld::ad_randomindex, 449854, 0.0f);
+	self.set (&qfields::ad_randomindex, 0.0f);
 	// ad_randomrange = '10 30 70';
 	ad_randomrange = glm::vec3(10.0f, 30.0f, 70.0f);
 	// ad_rnd_prevnumber(ad_randomrange,self.ad_randomindex);
-	qc::ad_rnd_prevnumber(ad_randomrange, E(G->self)->ad_randomindex);
+	qc::ad_rnd_prevnumber(ad_randomrange, self->ad_randomindex);
 	// if (self.ad_randomized < ad_randomrange_x) {
-	if (E(G->self)->ad_randomized < ad_randomrange.x)
+	if (self->ad_randomized < ad_randomrange.x)
 	{
 		// self.classname = "monster_scorpion";
-		QSETI(G->self, fld::classname, 449863, QSTR(57083, "monster_scorpion"));
+		self.set (&qfields::classname, QSTR(57083, "monster_scorpion"));
 		// self.ad_th_randfunc = ad_monster_scorpion;
-		QSETI(G->self, fld::ad_th_randfunc, 449865, G->ad_monster_scorpion);
+		self.set (&qfields::ad_th_randfunc, G->ad_monster_scorpion);
 		// if (self.ad_randompoison < ad_RND_MIDDLE)
-		if (!(E(G->self)->ad_randompoison < G->MG3_BASE_HEALTH_)) goto s449911;
+		if (!(self->ad_randompoison < G->MG3_BASE_HEALTH_)) goto s449911;
 		// self.spawnflags = self.spawnflags | ad_MON_SCORPION_STINGER;
-		QSETF(G->self, fld::spawnflags, 449872, (float)((int)E(G->self)->spawnflags | (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
+		self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if (self.ad_randomized < ad_randomrange_y) {
-	if (E(G->self)->ad_randomized < ad_randomrange.y)
+	if (self->ad_randomized < ad_randomrange.y)
 	{
 		// self.classname = "monster_voreling";
-		QSETI(G->self, fld::classname, 449878, QSTR(57081, "monster_voreling"));
+		self.set (&qfields::classname, QSTR(57081, "monster_voreling"));
 		// self.ad_th_randfunc = ad_monster_voreling;
-		QSETI(G->self, fld::ad_th_randfunc, 449880, G->ad_monster_voreling);
+		self.set (&qfields::ad_th_randfunc, G->ad_monster_voreling);
 		// if (self.ad_randompoison < ad_RND_MIDDLE)
-		if (!(E(G->self)->ad_randompoison < G->MG3_BASE_HEALTH_)) goto s449911;
+		if (!(self->ad_randompoison < G->MG3_BASE_HEALTH_)) goto s449911;
 		// self.spawnflags = self.spawnflags | ad_MON_VORELING_LARGE;
-		QSETF(G->self, fld::spawnflags, 449887, (float)((int)E(G->self)->spawnflags | (int)G->VR_ATT_DAGGER_));
+		self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)G->VR_ATT_DAGGER_));
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if (self.ad_randomized < ad_randomrange_z) {
-	if (E(G->self)->ad_randomized < ad_randomrange.z)
+	if (self->ad_randomized < ad_randomrange.z)
 	{
 		// self.classname = "monster_spider";
-		QSETI(G->self, fld::classname, 449893, QSTR(57080, "monster_spider"));
+		self.set (&qfields::classname, QSTR(57080, "monster_spider"));
 		// self.ad_th_randfunc = ad_monster_spider;
-		QSETI(G->self, fld::ad_th_randfunc, 449895, G->ad_monster_spider);
+		self.set (&qfields::ad_th_randfunc, G->ad_monster_spider);
 		// if (self.ad_randompoison < ad_RND_MIDDLE)
-		if (!(E(G->self)->ad_randompoison < G->MG3_BASE_HEALTH_)) goto s449911;
+		if (!(self->ad_randompoison < G->MG3_BASE_HEALTH_)) goto s449911;
 		// self.spawnflags = self.spawnflags | ad_MON_SPIDER_LARGE;
-		QSETF(G->self, fld::spawnflags, 449902, (float)((int)E(G->self)->spawnflags | (int)G->VR_ATT_DAGGER_));
+		self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)G->VR_ATT_DAGGER_));
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.classname = "monster_dog";
-	QSETI(G->self, fld::classname, 449905, QSTR(53519, "monster_dog"));
+	self.set (&qfields::classname, QSTR(53519, "monster_dog"));
 	// self.ad_th_randfunc = ad_monster_dog;
-	QSETI(G->self, fld::ad_th_randfunc, 449907, G->ad_monster_dog);
+	self.set (&qfields::ad_th_randfunc, G->ad_monster_dog);
 	// ad_rnd_addpoison(ad_FALSE);
 	qc::ad_rnd_addpoison(G->cVR_OffHand);
 	// };
 s449911:
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_chaosmode.qc:1068
 void ad_rnd_fishfamily ()
 {
-	QCPP_ENTERF(9866, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_rnd_fishfamily, 6);
+	const Ent self = game::self ();
 	glm::vec3 ad_randomrange;
 	// self.ad_randomindex = 1;
-	QSETF(G->self, fld::ad_randomindex, 449912, 1.0f);
+	self.set (&qfields::ad_randomindex, 1.0f);
 	// ad_randomrange = '10 20 60';
 	ad_randomrange = glm::vec3(10.0f, 20.0f, 60.0f);
 	// ad_rnd_prevnumber(ad_randomrange,self.ad_randomindex);
-	qc::ad_rnd_prevnumber(ad_randomrange, E(G->self)->ad_randomindex);
+	qc::ad_rnd_prevnumber(ad_randomrange, self->ad_randomindex);
 	// if (self.ad_randomized < ad_randomrange_x) {
-	if (E(G->self)->ad_randomized < ad_randomrange.x)
+	if (self->ad_randomized < ad_randomrange.x)
 	{
 		// self.classname = "monster_tarbaby";
-		QSETI(G->self, fld::classname, 449921, QSTR(53521, "monster_tarbaby"));
+		self.set (&qfields::classname, QSTR(53521, "monster_tarbaby"));
 		// self.ad_th_randfunc = ad_monster_tarbaby;
-		QSETI(G->self, fld::ad_th_randfunc, 449923, G->ad_monster_tarbaby);
+		self.set (&qfields::ad_th_randfunc, G->ad_monster_tarbaby);
 		// self.spawnflags = self.spawnflags | ad_MON_TARBYLESSJUMP;
-		QSETF(G->self, fld::spawnflags, 449927, (float)((int)E(G->self)->spawnflags | (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
+		self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if (self.ad_randomized < ad_randomrange_y) {
-	if (E(G->self)->ad_randomized < ad_randomrange.y)
+	if (self->ad_randomized < ad_randomrange.y)
 	{
 		// self.classname = "monster_zombie";
-		QSETI(G->self, fld::classname, 449933, QSTR(53635, "monster_zombie"));
+		self.set (&qfields::classname, QSTR(53635, "monster_zombie"));
 		// self.ad_th_randfunc = ad_monster_zombie;
-		QSETI(G->self, fld::ad_th_randfunc, 449935, G->ad_monster_zombie);
+		self.set (&qfields::ad_th_randfunc, G->ad_monster_zombie);
 		// ad_rnd_resetzombieflags();
 		qc::ad_rnd_resetzombieflags();
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if (self.ad_randomized < ad_randomrange_z) {
-	if (E(G->self)->ad_randomized < ad_randomrange.z)
+	if (self->ad_randomized < ad_randomrange.z)
 	{
 		// self.classname = "monster_eel";
-		QSETI(G->self, fld::classname, 449942, QSTR(53522, "monster_eel"));
+		self.set (&qfields::classname, QSTR(53522, "monster_eel"));
 		// self.ad_th_randfunc = ad_monster_eel;
-		QSETI(G->self, fld::ad_th_randfunc, 449944, G->ad_monster_eel);
+		self.set (&qfields::ad_th_randfunc, G->ad_monster_eel);
 		// self.spawnflags = self.spawnflags | ad_MON_LIQUIDBLOCK;
-		QSETF(G->self, fld::spawnflags, 449948, (float)((int)E(G->self)->spawnflags | (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
+		self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.classname = "monster_fish";
-	QSETI(G->self, fld::classname, 449951, QSTR(53523, "monster_fish"));
+	self.set (&qfields::classname, QSTR(53523, "monster_fish"));
 	// self.ad_th_randfunc = ad_monster_fish;
-	QSETI(G->self, fld::ad_th_randfunc, 449953, G->ad_monster_fish);
+	self.set (&qfields::ad_th_randfunc, G->ad_monster_fish);
 	// ad_rnd_addpoison(ad_FALSE);
 	qc::ad_rnd_addpoison(G->cVR_OffHand);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_chaosmode.qc:1100
 void ad_rnd_armyfamily ()
 {
-	QCPP_ENTERF(9867, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_rnd_armyfamily, 6);
+	const Ent self = game::self ();
 	glm::vec3 ad_randomrange;
 	// self.ad_randomindex = 2;
-	QSETF(G->self, fld::ad_randomindex, 449958, 2.0f);
+	self.set (&qfields::ad_randomindex, 2.0f);
 	// ad_randomrange = '10 50 70';
 	ad_randomrange = glm::vec3(10.0f, 50.0f, 70.0f);
 	// ad_rnd_prevnumber(ad_randomrange,self.ad_randomindex);
-	qc::ad_rnd_prevnumber(ad_randomrange, E(G->self)->ad_randomindex);
+	qc::ad_rnd_prevnumber(ad_randomrange, self->ad_randomindex);
 	// if (self.ad_randomized < ad_randomrange_x) {
-	if (E(G->self)->ad_randomized < ad_randomrange.x)
+	if (self->ad_randomized < ad_randomrange.x)
 	{
 		// self.classname = "monster_army_plasma";
-		QSETI(G->self, fld::classname, 449967, QSTR(57090, "monster_army_plasma"));
+		self.set (&qfields::classname, QSTR(57090, "monster_army_plasma"));
 		// self.ad_th_randfunc = ad_monster_army_plasma;
-		QSETI(G->self, fld::ad_th_randfunc, 449969, G->ad_monster_army_plasma);
+		self.set (&qfields::ad_th_randfunc, G->ad_monster_army_plasma);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if (self.ad_randomized < ad_randomrange_y) {
-	if (E(G->self)->ad_randomized < ad_randomrange.y)
+	if (self->ad_randomized < ad_randomrange.y)
 	{
 		// if (self.ad_randompoison < ad_RND_MIDDLE) {
-		if (E(G->self)->ad_randompoison < G->MG3_BASE_HEALTH_)
+		if (self->ad_randompoison < G->MG3_BASE_HEALTH_)
 		{
 			// self.classname = "monster_army_grenade";
-			QSETI(G->self, fld::classname, 449978, QSTR(57085, "monster_army_grenade"));
+			self.set (&qfields::classname, QSTR(57085, "monster_army_grenade"));
 			// self.ad_th_randfunc = ad_monster_army_grenade;
-			QSETI(G->self, fld::ad_th_randfunc, 449980, G->ad_monster_army_grenade);
+			self.set (&qfields::ad_th_randfunc, G->ad_monster_army_grenade);
 			// else {
 			goto s450014;
 		}
 		// self.classname = "monster_jim";
-		QSETI(G->self, fld::classname, 449983, QSTR(57088, "monster_jim"));
+		self.set (&qfields::classname, QSTR(57088, "monster_jim"));
 		// self.ad_th_randfunc = ad_monster_jim;
-		QSETI(G->self, fld::ad_th_randfunc, 449985, G->ad_monster_jim);
+		self.set (&qfields::ad_th_randfunc, G->ad_monster_jim);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if (self.ad_randomized < ad_randomrange_z) {
-	if (E(G->self)->ad_randomized < ad_randomrange.z)
+	if (self->ad_randomized < ad_randomrange.z)
 	{
 		// if (self.ad_randompoison > ad_RND_LOW) {
-		if (E(G->self)->ad_randompoison > G->IID_MULTI_ROCKET_)
+		if (self->ad_randompoison > G->IID_MULTI_ROCKET_)
 		{
 			// self.classname = "monster_army_rocket";
-			QSETI(G->self, fld::classname, 449994, QSTR(57089, "monster_army_rocket"));
+			self.set (&qfields::classname, QSTR(57089, "monster_army_rocket"));
 			// self.ad_th_randfunc = ad_monster_army_rocket;
-			QSETI(G->self, fld::ad_th_randfunc, 449996, G->ad_monster_army_rocket);
+			self.set (&qfields::ad_th_randfunc, G->ad_monster_army_rocket);
 			// else {
 			goto s450014;
 		}
 		// self.classname = "monster_jim";
-		QSETI(G->self, fld::classname, 449999, QSTR(57088, "monster_jim"));
+		self.set (&qfields::classname, QSTR(57088, "monster_jim"));
 		// self.ad_th_randfunc = ad_monster_jim;
-		QSETI(G->self, fld::ad_th_randfunc, 450001, G->ad_monster_jim);
+		self.set (&qfields::ad_th_randfunc, G->ad_monster_jim);
 		// self.spawnflags = self.spawnflags | ad_MON_JIM_ROCKET;
-		QSETF(G->self, fld::spawnflags, 450005, (float)((int)E(G->self)->spawnflags | (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
+		self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.classname = "monster_army";
-	QSETI(G->self, fld::classname, 450008, QSTR(53651, "monster_army"));
+	self.set (&qfields::classname, QSTR(53651, "monster_army"));
 	// self.ad_th_randfunc = ad_monster_army;
-	QSETI(G->self, fld::ad_th_randfunc, 450010, G->ad_monster_army);
+	self.set (&qfields::ad_th_randfunc, G->ad_monster_army);
 	// ad_rnd_addpoison(ad_FALSE);
 	qc::ad_rnd_addpoison(G->cVR_OffHand);
 	// };
 s450014:
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_chaosmode.qc:1141
 void ad_rnd_zombiefamily ()
 {
-	QCPP_ENTERF(9868, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_rnd_zombiefamily, 6);
+	const Ent self = game::self ();
 	int t3;
 	glm::vec3 ad_randomrange;
 	// self.ad_randomindex = 3;
-	QSETF(G->self, fld::ad_randomindex, 450015, 3.0f);
+	self.set (&qfields::ad_randomindex, 3.0f);
 	// ad_randomrange = '10 40 70';
 	ad_randomrange = glm::vec3(10.0f, 40.0f, 70.0f);
 	// ad_rnd_prevnumber(ad_randomrange,self.ad_randomindex);
-	qc::ad_rnd_prevnumber(ad_randomrange, E(G->self)->ad_randomindex);
+	qc::ad_rnd_prevnumber(ad_randomrange, self->ad_randomindex);
 	// if (self.ad_randomized < ad_randomrange_x) {
-	if (E(G->self)->ad_randomized < ad_randomrange.x)
+	if (self->ad_randomized < ad_randomrange.x)
 	{
 		// self.classname = "monster_tarbaby";
-		QSETI(G->self, fld::classname, 450024, QSTR(53521, "monster_tarbaby"));
+		self.set (&qfields::classname, QSTR(53521, "monster_tarbaby"));
 		// self.ad_th_randfunc = ad_monster_tarbaby;
-		QSETI(G->self, fld::ad_th_randfunc, 450026, G->ad_monster_tarbaby);
+		self.set (&qfields::ad_th_randfunc, G->ad_monster_tarbaby);
 		// self.spawnflags = self.spawnflags | ad_MON_TARBYLESSJUMP;
-		QSETF(G->self, fld::spawnflags, 450030, (float)((int)E(G->self)->spawnflags | (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
+		self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
 		// self.ad_poisonous = ad_TRUE;
-		QSETF(G->self, fld::ad_poisonous, 450032, G->TRUE_);
+		self.set (&qfields::ad_poisonous, G->TRUE_);
 		// self.ad_exactskin = floor(2+(random()*4));
 		t3 = QI(qbi::random() * 4.0f);
 		F(OFS_RETURN) = qbi::floor(2.0f + QF(t3));
-		QSETF(G->self, fld::ad_exactskin, 450038, F(OFS_RETURN));
+		self.set (&qfields::ad_exactskin, F(OFS_RETURN));
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if (self.ad_randomized < ad_randomrange_y) {
-	if (E(G->self)->ad_randomized < ad_randomrange.y)
+	if (self->ad_randomized < ad_randomrange.y)
 	{
 		// self.classname = "monster_boil";
-		QSETI(G->self, fld::classname, 450044, QSTR(57110, "monster_boil"));
+		self.set (&qfields::classname, QSTR(57110, "monster_boil"));
 		// self.ad_th_randfunc = ad_monster_boil;
-		QSETI(G->self, fld::ad_th_randfunc, 450046, G->ad_monster_boil);
+		self.set (&qfields::ad_th_randfunc, G->ad_monster_boil);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if (self.ad_randomized < ad_randomrange_z) {
-	if (E(G->self)->ad_randomized < ad_randomrange.z)
+	if (self->ad_randomized < ad_randomrange.z)
 	{
 		// self.classname = "monster_zombiek";
-		QSETI(G->self, fld::classname, 450052, QSTR(57077, "monster_zombiek"));
+		self.set (&qfields::classname, QSTR(57077, "monster_zombiek"));
 		// self.ad_th_randfunc = ad_monster_zombiek;
-		QSETI(G->self, fld::ad_th_randfunc, 450054, G->ad_monster_zombiek);
+		self.set (&qfields::ad_th_randfunc, G->ad_monster_zombiek);
 		// ad_rnd_addpoison(ad_FALSE);
 		qc::ad_rnd_addpoison(G->cVR_OffHand);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.ad_randompoison < ad_RND_MIDDLE) {
-	if (E(G->self)->ad_randompoison < G->MG3_BASE_HEALTH_)
+	if (self->ad_randompoison < G->MG3_BASE_HEALTH_)
 	{
 		// self.classname = "monster_zombie";
-		QSETI(G->self, fld::classname, 450062, QSTR(53635, "monster_zombie"));
+		self.set (&qfields::classname, QSTR(53635, "monster_zombie"));
 		// self.ad_th_randfunc = ad_monster_zombie;
-		QSETI(G->self, fld::ad_th_randfunc, 450064, G->ad_monster_zombie);
+		self.set (&qfields::ad_th_randfunc, G->ad_monster_zombie);
 		// ad_rnd_resetzombieflags();
 		qc::ad_rnd_resetzombieflags();
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.classname = "monster_mummy";
-	QSETI(G->self, fld::classname, 450068, QSTR(53721, "monster_mummy"));
+	self.set (&qfields::classname, QSTR(53721, "monster_mummy"));
 	// self.ad_th_randfunc = ad_monster_mummy;
-	QSETI(G->self, fld::ad_th_randfunc, 450070, G->ad_monster_mummy);
+	self.set (&qfields::ad_th_randfunc, G->ad_monster_mummy);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_chaosmode.qc:1179
 void ad_rnd_knightfamily ()
 {
-	QCPP_ENTERF(9869, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_rnd_knightfamily, 6);
+	const Ent self = game::self ();
 	glm::vec3 ad_randomrange;
 	// self.ad_randomindex = 4;
-	QSETF(G->self, fld::ad_randomindex, 450073, 4.0f);
+	self.set (&qfields::ad_randomindex, 4.0f);
 	// ad_randomrange = '10 40 70';
 	ad_randomrange = glm::vec3(10.0f, 40.0f, 70.0f);
 	// ad_rnd_prevnumber(ad_randomrange,self.ad_randomindex);
-	qc::ad_rnd_prevnumber(ad_randomrange, E(G->self)->ad_randomindex);
+	qc::ad_rnd_prevnumber(ad_randomrange, self->ad_randomindex);
 	// if (self.ad_randomized < ad_randomrange_x) {
-	if (E(G->self)->ad_randomized < ad_randomrange.x)
+	if (self->ad_randomized < ad_randomrange.x)
 	{
 		// self.classname = "monster_death_guard";
-		QSETI(G->self, fld::classname, 450082, QSTR(57111, "monster_death_guard"));
+		self.set (&qfields::classname, QSTR(57111, "monster_death_guard"));
 		// self.ad_th_randfunc = ad_monster_death_guard;
-		QSETI(G->self, fld::ad_th_randfunc, 450084, G->ad_monster_death_guard);
+		self.set (&qfields::ad_th_randfunc, G->ad_monster_death_guard);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if (self.ad_randomized < ad_randomrange_y) {
-	if (E(G->self)->ad_randomized < ad_randomrange.y)
+	if (self->ad_randomized < ad_randomrange.y)
 	{
 		// self.classname = "monster_dcrossbow";
-		QSETI(G->self, fld::classname, 450090, QSTR(57078, "monster_dcrossbow"));
+		self.set (&qfields::classname, QSTR(57078, "monster_dcrossbow"));
 		// self.ad_th_randfunc = ad_monster_dcrossbow;
-		QSETI(G->self, fld::ad_th_randfunc, 450092, G->ad_monster_dcrossbow);
+		self.set (&qfields::ad_th_randfunc, G->ad_monster_dcrossbow);
 		// if (self.ad_randomupg < ad_RND_LOW)
-		if (E(G->self)->ad_randomupg < G->IID_MULTI_ROCKET_)
+		if (self->ad_randomupg < G->IID_MULTI_ROCKET_)
 		{
 			// self.spawnflags = self.spawnflags | ad_MON_DCROSSSNIPER;
-			QSETF(G->self, fld::spawnflags, 450099, (float)((int)E(G->self)->spawnflags | (int)G->VR_ATT_DAGGER_));
+			self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)G->VR_ATT_DAGGER_));
 		}
 		// ad_rnd_addpoison(ad_FALSE);
 		qc::ad_rnd_addpoison(G->cVR_OffHand);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if (self.ad_randomized < ad_randomrange_z) {
-	if (E(G->self)->ad_randomized < ad_randomrange.z)
+	if (self->ad_randomized < ad_randomrange.z)
 	{
 		// self.classname = "monster_dguard";
-		QSETI(G->self, fld::classname, 450107, QSTR(57079, "monster_dguard"));
+		self.set (&qfields::classname, QSTR(57079, "monster_dguard"));
 		// self.ad_th_randfunc = ad_monster_dguard;
-		QSETI(G->self, fld::ad_th_randfunc, 450109, G->ad_monster_dguard);
+		self.set (&qfields::ad_th_randfunc, G->ad_monster_dguard);
 		// ad_rnd_addpoison(ad_FALSE);
 		qc::ad_rnd_addpoison(G->cVR_OffHand);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.classname = "monster_knight";
-	QSETI(G->self, fld::classname, 450114, QSTR(53524, "monster_knight"));
+	self.set (&qfields::classname, QSTR(53524, "monster_knight"));
 	// self.ad_th_randfunc = ad_monster_knight;
-	QSETI(G->self, fld::ad_th_randfunc, 450116, G->ad_monster_knight);
+	self.set (&qfields::ad_th_randfunc, G->ad_monster_knight);
 	// if (self.ad_randompoison < ad_RND_LOW) {
-	if (E(G->self)->ad_randompoison < G->IID_MULTI_ROCKET_)
+	if (self->ad_randompoison < G->IID_MULTI_ROCKET_)
 	{
 		// ad_rnd_resetspawnflags();
 		qc::ad_rnd_resetspawnflags();
 		// self.spawnflags = self.spawnflags | ad_MON_STATUE | ad_MON_NOTFROZEN;
-		QSETF(G->self, fld::spawnflags, 450125, (float)((int)(float)((int)E(G->self)->spawnflags | (int)G->VR_ATT_DAGGER_) | (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
+		self.set (&qfields::spawnflags, (float)((int)(float)((int)self->spawnflags | (int)G->VR_ATT_DAGGER_) | (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// ad_rnd_addpoison(ad_FALSE);
 	qc::ad_rnd_addpoison(G->cVR_OffHand);
 	// if (!self.ad_poisonous) self.ad_exactskin = -1;
-	if (!QI(E(G->self)->ad_poisonous))
+	if (!QI(self->ad_poisonous))
 	{
-		QSETF(G->self, fld::ad_exactskin, 450132, -1.0f);
+		self.set (&qfields::ad_exactskin, -1.0f);
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_chaosmode.qc:1222
 void ad_rnd_enforcerfamily ()
 {
-	QCPP_ENTERF(9870, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_rnd_enforcerfamily, 6);
+	const Ent self = game::self ();
 	glm::vec3 ad_randomrange;
 	// self.ad_randomindex = 5;
-	QSETF(G->self, fld::ad_randomindex, 450135, 5.0f);
+	self.set (&qfields::ad_randomindex, 5.0f);
 	// ad_randomrange = '5 40 60';
 	ad_randomrange = glm::vec3(5.0f, 40.0f, 60.0f);
 	// ad_rnd_prevnumber(ad_randomrange,self.ad_randomindex);
-	qc::ad_rnd_prevnumber(ad_randomrange, E(G->self)->ad_randomindex);
+	qc::ad_rnd_prevnumber(ad_randomrange, self->ad_randomindex);
 	// if (self.ad_randomized < ad_randomrange_x) {
-	if (E(G->self)->ad_randomized < ad_randomrange.x)
+	if (self->ad_randomized < ad_randomrange.x)
 	{
 		// self.classname = "monster_deflector";
-		QSETI(G->self, fld::classname, 450144, QSTR(57093, "monster_deflector"));
+		self.set (&qfields::classname, QSTR(57093, "monster_deflector"));
 		// self.ad_th_randfunc = ad_monster_deflector;
-		QSETI(G->self, fld::ad_th_randfunc, 450146, G->ad_monster_deflector);
+		self.set (&qfields::ad_th_randfunc, G->ad_monster_deflector);
 		// if (self.ad_randompoison < ad_RND_LOW)
-		if (!(E(G->self)->ad_randompoison < G->IID_MULTI_ROCKET_)) goto s450194;
+		if (!(self->ad_randompoison < G->IID_MULTI_ROCKET_)) goto s450194;
 		// self.spawnflags = self.spawnflags | ad_MON_DEFLECTOR_PLASMA;
-		QSETF(G->self, fld::spawnflags, 450153, (float)((int)E(G->self)->spawnflags | (int)G->VR_ATT_DAGGER_));
+		self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)G->VR_ATT_DAGGER_));
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if (self.ad_randomized < ad_randomrange_y) {
-	if (E(G->self)->ad_randomized < ad_randomrange.y)
+	if (self->ad_randomized < ad_randomrange.y)
 	{
 		// self.classname = "monster_eliminator";
-		QSETI(G->self, fld::classname, 450159, QSTR(57091, "monster_eliminator"));
+		self.set (&qfields::classname, QSTR(57091, "monster_eliminator"));
 		// self.ad_th_randfunc = ad_monster_eliminator;
-		QSETI(G->self, fld::ad_th_randfunc, 450161, G->ad_monster_eliminator);
+		self.set (&qfields::ad_th_randfunc, G->ad_monster_eliminator);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if (self.ad_randomized < ad_randomrange_z) {
-	if (E(G->self)->ad_randomized < ad_randomrange.z)
+	if (self->ad_randomized < ad_randomrange.z)
 	{
 		// if (self.ad_randompoison < ad_RND_LOW) {
-		if (E(G->self)->ad_randompoison < G->IID_MULTI_ROCKET_)
+		if (self->ad_randompoison < G->IID_MULTI_ROCKET_)
 		{
 			// self.classname = "monster_centurion";
-			QSETI(G->self, fld::classname, 450170, QSTR(57098, "monster_centurion"));
+			self.set (&qfields::classname, QSTR(57098, "monster_centurion"));
 			// self.ad_th_randfunc = ad_monster_centurion;
-			QSETI(G->self, fld::ad_th_randfunc, 450172, G->ad_monster_centurion);
+			self.set (&qfields::ad_th_randfunc, G->ad_monster_centurion);
 			// else {
 			goto s450194;
 		}
 		// self.classname = "monster_defender";
-		QSETI(G->self, fld::classname, 450175, QSTR(57086, "monster_defender"));
+		self.set (&qfields::classname, QSTR(57086, "monster_defender"));
 		// self.ad_th_randfunc = ad_monster_defender;
-		QSETI(G->self, fld::ad_th_randfunc, 450177, G->ad_monster_defender);
+		self.set (&qfields::ad_th_randfunc, G->ad_monster_defender);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.ad_randompoison < ad_RND_LOW) {
-	if (E(G->self)->ad_randompoison < G->IID_MULTI_ROCKET_)
+	if (self->ad_randompoison < G->IID_MULTI_ROCKET_)
 	{
 		// self.classname = "monster_pyro";
-		QSETI(G->self, fld::classname, 450183, QSTR(57092, "monster_pyro"));
+		self.set (&qfields::classname, QSTR(57092, "monster_pyro"));
 		// self.ad_th_randfunc = ad_monster_pyro;
-		QSETI(G->self, fld::ad_th_randfunc, 450185, G->ad_monster_pyro);
+		self.set (&qfields::ad_th_randfunc, G->ad_monster_pyro);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.classname = "monster_enforcer";
-	QSETI(G->self, fld::classname, 450188, QSTR(53646, "monster_enforcer"));
+	self.set (&qfields::classname, QSTR(53646, "monster_enforcer"));
 	// self.ad_th_randfunc = ad_monster_enforcer;
-	QSETI(G->self, fld::ad_th_randfunc, 450190, G->ad_monster_enforcer);
+	self.set (&qfields::ad_th_randfunc, G->ad_monster_enforcer);
 	// ad_rnd_addpoison(ad_FALSE);
 	qc::ad_rnd_addpoison(G->cVR_OffHand);
 	// };
 s450194:
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_chaosmode.qc:1264
 void ad_rnd_wizardfamily ()
 {
-	QCPP_ENTERF(9871, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_rnd_wizardfamily, 6);
+	const Ent self = game::self ();
 	glm::vec3 ad_randomrange;
 	// self.ad_randomindex = 6;
-	QSETF(G->self, fld::ad_randomindex, 450195, 6.0f);
+	self.set (&qfields::ad_randomindex, 6.0f);
 	// ad_randomrange = '5 40 70';
 	ad_randomrange = glm::vec3(5.0f, 40.0f, 70.0f);
 	// ad_rnd_prevnumber(ad_randomrange,self.ad_randomindex);
-	qc::ad_rnd_prevnumber(ad_randomrange, E(G->self)->ad_randomindex);
+	qc::ad_rnd_prevnumber(ad_randomrange, self->ad_randomindex);
 	// if (self.ad_randomized < ad_randomrange_x) {
-	if (E(G->self)->ad_randomized < ad_randomrange.x)
+	if (self->ad_randomized < ad_randomrange.x)
 	{
 		// self.classname = "monster_wraith";
-		QSETI(G->self, fld::classname, 450204, QSTR(53869, "monster_wraith"));
+		self.set (&qfields::classname, QSTR(53869, "monster_wraith"));
 		// self.ad_th_randfunc = ad_monster_wraith;
-		QSETI(G->self, fld::ad_th_randfunc, 450206, G->ad_monster_wraith);
+		self.set (&qfields::ad_th_randfunc, G->ad_monster_wraith);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if (self.ad_randomized < ad_randomrange_y)  {
-	if (E(G->self)->ad_randomized < ad_randomrange.y)
+	if (self->ad_randomized < ad_randomrange.y)
 	{
 		// self.classname = "monster_gargoyle";
-		QSETI(G->self, fld::classname, 450212, QSTR(57096, "monster_gargoyle"));
+		self.set (&qfields::classname, QSTR(57096, "monster_gargoyle"));
 		// self.ad_th_randfunc = ad_monster_gargoyle;
-		QSETI(G->self, fld::ad_th_randfunc, 450214, G->ad_monster_gargoyle);
+		self.set (&qfields::ad_th_randfunc, G->ad_monster_gargoyle);
 		// ad_rnd_addpoison(ad_FALSE);
 		qc::ad_rnd_addpoison(G->cVR_OffHand);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if (self.ad_randomized < ad_randomrange_z) {
-	if (E(G->self)->ad_randomized < ad_randomrange.z)
+	if (self->ad_randomized < ad_randomrange.z)
 	{
 		// self.classname = "monster_gaunt";
-		QSETI(G->self, fld::classname, 450222, QSTR(57097, "monster_gaunt"));
+		self.set (&qfields::classname, QSTR(57097, "monster_gaunt"));
 		// self.ad_th_randfunc = ad_monster_gaunt;
-		QSETI(G->self, fld::ad_th_randfunc, 450224, G->ad_monster_gaunt);
+		self.set (&qfields::ad_th_randfunc, G->ad_monster_gaunt);
 		// ad_rnd_addpoison(ad_FALSE);
 		qc::ad_rnd_addpoison(G->cVR_OffHand);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.classname = "monster_wizard";
-	QSETI(G->self, fld::classname, 450229, QSTR(53633, "monster_wizard"));
+	self.set (&qfields::classname, QSTR(53633, "monster_wizard"));
 	// self.ad_th_randfunc = ad_monster_wizard;
-	QSETI(G->self, fld::ad_th_randfunc, 450231, G->ad_monster_wizard);
+	self.set (&qfields::ad_th_randfunc, G->ad_monster_wizard);
 	// if (self.ad_randomupg < ad_RND_LOW)
-	if (E(G->self)->ad_randomupg < G->IID_MULTI_ROCKET_)
+	if (self->ad_randomupg < G->IID_MULTI_ROCKET_)
 	{
 		// self.spawnflags = self.spawnflags | ad_MON_WIZARD_ABOVE;
-		QSETF(G->self, fld::spawnflags, 450238, (float)((int)E(G->self)->spawnflags | (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
+		self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
 	}
 	// ad_rnd_addpoison(ad_FALSE);
 	qc::ad_rnd_addpoison(G->cVR_OffHand);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_chaosmode.qc:1296
 void ad_rnd_tarbabyfamily ()
 {
-	QCPP_ENTERF(9872, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_rnd_tarbabyfamily, 6);
+	const Ent self = game::self ();
 	int t3;
 	glm::vec3 ad_randomrange;
 	// self.ad_randomindex = 7;
-	QSETF(G->self, fld::ad_randomindex, 450243, 7.0f);
+	self.set (&qfields::ad_randomindex, 7.0f);
 	// ad_randomrange = '10 30 50';
 	ad_randomrange = glm::vec3(10.0f, 30.0f, 50.0f);
 	// ad_rnd_prevnumber(ad_randomrange,self.ad_randomindex);
-	qc::ad_rnd_prevnumber(ad_randomrange, E(G->self)->ad_randomindex);
+	qc::ad_rnd_prevnumber(ad_randomrange, self->ad_randomindex);
 	// if (self.ad_randomized < ad_randomrange_x) {
-	if (E(G->self)->ad_randomized < ad_randomrange.x)
+	if (self->ad_randomized < ad_randomrange.x)
 	{
 		// self.classname = "monster_fumigator";
-		QSETI(G->self, fld::classname, 450252, QSTR(57115, "monster_fumigator"));
+		self.set (&qfields::classname, QSTR(57115, "monster_fumigator"));
 		// self.ad_th_randfunc = ad_monster_fumigator;
-		QSETI(G->self, fld::ad_th_randfunc, 450254, G->ad_monster_fumigator);
+		self.set (&qfields::ad_th_randfunc, G->ad_monster_fumigator);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if (self.ad_randomized < ad_randomrange_y) {
-	if (E(G->self)->ad_randomized < ad_randomrange.y)
+	if (self->ad_randomized < ad_randomrange.y)
 	{
 		// self.classname = "monster_sentinel";
-		QSETI(G->self, fld::classname, 450260, QSTR(57126, "monster_sentinel"));
+		self.set (&qfields::classname, QSTR(57126, "monster_sentinel"));
 		// self.ad_th_randfunc = ad_monster_sentinel;
-		QSETI(G->self, fld::ad_th_randfunc, 450262, G->ad_monster_sentinel);
+		self.set (&qfields::ad_th_randfunc, G->ad_monster_sentinel);
 		// ad_rnd_addpoison(ad_FALSE);
 		qc::ad_rnd_addpoison(G->cVR_OffHand);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if (self.ad_randomized < ad_randomrange_z) {
-	if (E(G->self)->ad_randomized < ad_randomrange.z)
+	if (self->ad_randomized < ad_randomrange.z)
 	{
 		// self.classname = "monster_boil";
-		QSETI(G->self, fld::classname, 450270, QSTR(57110, "monster_boil"));
+		self.set (&qfields::classname, QSTR(57110, "monster_boil"));
 		// self.ad_th_randfunc = ad_monster_boil;
-		QSETI(G->self, fld::ad_th_randfunc, 450272, G->ad_monster_boil);
+		self.set (&qfields::ad_th_randfunc, G->ad_monster_boil);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.classname = "monster_tarbaby";
-	QSETI(G->self, fld::classname, 450275, QSTR(53521, "monster_tarbaby"));
+	self.set (&qfields::classname, QSTR(53521, "monster_tarbaby"));
 	// self.ad_th_randfunc = ad_monster_tarbaby;
-	QSETI(G->self, fld::ad_th_randfunc, 450277, G->ad_monster_tarbaby);
+	self.set (&qfields::ad_th_randfunc, G->ad_monster_tarbaby);
 	// if (self.ad_randomupg < ad_RND_LOW)
-	if (E(G->self)->ad_randomupg < G->IID_MULTI_ROCKET_)
+	if (self->ad_randomupg < G->IID_MULTI_ROCKET_)
 	{
 		// self.spawnflags = self.spawnflags | ad_MON_TARBYLESSJUMP;
-		QSETF(G->self, fld::spawnflags, 450284, (float)((int)E(G->self)->spawnflags | (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
+		self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
 	}
 	// ad_rnd_addpoison(ad_FALSE);
 	qc::ad_rnd_addpoison(G->cVR_OffHand);
 	// if (self.ad_poisonous) self.ad_exactskin = floor(2+(random()*4));
-	if (E(G->self)->ad_poisonous != 0.0f)
+	if (self->ad_poisonous != 0.0f)
 	{
 		t3 = QI(qbi::random() * 4.0f);
 		F(OFS_RETURN) = qbi::floor(2.0f + QF(t3));
-		QSETF(G->self, fld::ad_exactskin, 450295, F(OFS_RETURN));
+		self.set (&qfields::ad_exactskin, F(OFS_RETURN));
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_chaosmode.qc:1328
 void ad_rnd_ogrefamily ()
 {
-	QCPP_ENTERF(9873, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_rnd_ogrefamily, 6);
+	const Ent self = game::self ();
 	glm::vec3 ad_randomrange;
 	// self.ad_randomindex = 8;
-	QSETF(G->self, fld::ad_randomindex, 450298, 8.0f);
+	self.set (&qfields::ad_randomindex, 8.0f);
 	// ad_randomrange = '30 60 80';
 	ad_randomrange = glm::vec3(30.0f, 60.0f, 80.0f);
 	// ad_rnd_prevnumber(ad_randomrange,self.ad_randomindex);
-	qc::ad_rnd_prevnumber(ad_randomrange, E(G->self)->ad_randomindex);
+	qc::ad_rnd_prevnumber(ad_randomrange, self->ad_randomindex);
 	// self.ad_idmins = ad_VEC_HULL2_MIN;
-	QSETV3(G->self, fld::ad_idmins, 450304, G->VEC_HULL2_MIN_);
+	self.set (&qfields::ad_idmins, G->VEC_HULL2_MIN_);
 	// self.ad_idmaxs = ad_VEC_HULL2_MAX;
-	QSETV3(G->self, fld::ad_idmaxs, 450306, G->VEC_HULL2_MAX_);
+	self.set (&qfields::ad_idmaxs, G->VEC_HULL2_MAX_);
 	// if (self.ad_randomized < ad_randomrange_x) {
-	if (E(G->self)->ad_randomized < ad_randomrange.x)
+	if (self->ad_randomized < ad_randomrange.x)
 	{
 		// self.classname = "monster_hogreham";
-		QSETI(G->self, fld::classname, 450311, QSTR(57099, "monster_hogreham"));
+		self.set (&qfields::classname, QSTR(57099, "monster_hogreham"));
 		// self.ad_th_randfunc = ad_monster_hogreham;
-		QSETI(G->self, fld::ad_th_randfunc, 450313, G->ad_monster_hogreham);
+		self.set (&qfields::ad_th_randfunc, G->ad_monster_hogreham);
 		// if (self.ad_randompoison < ad_RND_MIDDLE)
-		if (!(E(G->self)->ad_randompoison < G->MG3_BASE_HEALTH_)) goto s450369;
+		if (!(self->ad_randompoison < G->MG3_BASE_HEALTH_)) goto s450369;
 		// self.spawnflags = self.spawnflags | ad_MON_HOGRE_METAL;
-		QSETF(G->self, fld::spawnflags, 450320, (float)((int)E(G->self)->spawnflags | (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
+		self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if (self.ad_randomized < ad_randomrange_y) {
-	if (E(G->self)->ad_randomized < ad_randomrange.y)
+	if (self->ad_randomized < ad_randomrange.y)
 	{
 		// self.classname = "monster_hogremac";
-		QSETI(G->self, fld::classname, 450326, QSTR(57095, "monster_hogremac"));
+		self.set (&qfields::classname, QSTR(57095, "monster_hogremac"));
 		// self.ad_th_randfunc = ad_monster_hogremac;
-		QSETI(G->self, fld::ad_th_randfunc, 450328, G->ad_monster_hogremac);
+		self.set (&qfields::ad_th_randfunc, G->ad_monster_hogremac);
 		// if (self.ad_randompoison < ad_RND_MIDDLE)
-		if (!(E(G->self)->ad_randompoison < G->MG3_BASE_HEALTH_)) goto s450369;
+		if (!(self->ad_randompoison < G->MG3_BASE_HEALTH_)) goto s450369;
 		// self.spawnflags = self.spawnflags | ad_MON_HOGRE_METAL;
-		QSETF(G->self, fld::spawnflags, 450335, (float)((int)E(G->self)->spawnflags | (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
+		self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if (self.ad_randomized < ad_randomrange_z) {
-	if (E(G->self)->ad_randomized < ad_randomrange.z)
+	if (self->ad_randomized < ad_randomrange.z)
 	{
 		// self.classname = "monster_hogre";
-		QSETI(G->self, fld::classname, 450341, QSTR(57094, "monster_hogre"));
+		self.set (&qfields::classname, QSTR(57094, "monster_hogre"));
 		// self.ad_th_randfunc = ad_monster_hogre;
-		QSETI(G->self, fld::ad_th_randfunc, 450343, G->ad_monster_hogre);
+		self.set (&qfields::ad_th_randfunc, G->ad_monster_hogre);
 		// if (self.ad_randompoison < ad_RND_MIDDLE)
-		if (!(E(G->self)->ad_randompoison < G->MG3_BASE_HEALTH_)) goto s450369;
+		if (!(self->ad_randompoison < G->MG3_BASE_HEALTH_)) goto s450369;
 		// self.spawnflags = self.spawnflags | ad_MON_HOGRE_METAL;
-		QSETF(G->self, fld::spawnflags, 450350, (float)((int)E(G->self)->spawnflags | (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
+		self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.classname = "monster_ogre";
-	QSETI(G->self, fld::classname, 450353, QSTR(53624, "monster_ogre"));
+	self.set (&qfields::classname, QSTR(53624, "monster_ogre"));
 	// self.ad_th_randfunc = ad_monster_ogre;
-	QSETI(G->self, fld::ad_th_randfunc, 450355, G->ad_monster_ogre);
+	self.set (&qfields::ad_th_randfunc, G->ad_monster_ogre);
 	// if (self.ad_randompoison < ad_RND_MIDDLE)
-	if (E(G->self)->ad_randompoison < G->MG3_BASE_HEALTH_)
+	if (self->ad_randompoison < G->MG3_BASE_HEALTH_)
 	{
 		// self.spawnflags = self.spawnflags | ad_MON_OGRE_GREEN;
-		QSETF(G->self, fld::spawnflags, 450362, (float)((int)E(G->self)->spawnflags | (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
+		self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.spawnflags = self.spawnflags | ad_MON_OGRE_NAIL;
-	QSETF(G->self, fld::spawnflags, 450367, (float)((int)E(G->self)->spawnflags | (int)G->VR_ATT_DAGGER_));
+	self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)G->VR_ATT_DAGGER_));
 	// };
 s450369:
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_chaosmode.qc:1369
 void ad_rnd_hknightfamily ()
 {
-	QCPP_ENTERF(9874, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_rnd_hknightfamily, 6);
+	const Ent self = game::self ();
 	int t4 = I(86474); // (read before written on a path: the VM's slot)
 	int t3;
 	glm::vec3 ad_randomrange;
 	// self.ad_randomindex = 9;
-	QSETF(G->self, fld::ad_randomindex, 450370, 9.0f);
+	self.set (&qfields::ad_randomindex, 9.0f);
 	// ad_randomrange = '10 30 70';
 	ad_randomrange = glm::vec3(10.0f, 30.0f, 70.0f);
 	// ad_rnd_prevnumber(ad_randomrange,self.ad_randomindex);
-	qc::ad_rnd_prevnumber(ad_randomrange, E(G->self)->ad_randomindex);
+	qc::ad_rnd_prevnumber(ad_randomrange, self->ad_randomindex);
 	// if (self.ad_randomized < ad_randomrange_x) {
-	if (E(G->self)->ad_randomized < ad_randomrange.x)
+	if (self->ad_randomized < ad_randomrange.x)
 	{
 		// self.classname = "monster_dprince";
-		QSETI(G->self, fld::classname, 450379, QSTR(57102, "monster_dprince"));
+		self.set (&qfields::classname, QSTR(57102, "monster_dprince"));
 		// self.ad_th_randfunc = ad_monster_dprince;
-		QSETI(G->self, fld::ad_th_randfunc, 450381, G->ad_monster_dprince);
+		self.set (&qfields::ad_th_randfunc, G->ad_monster_dprince);
 		// if (self.ad_randompoison > ad_RND_LOW)
-		if (!(E(G->self)->ad_randompoison > G->IID_MULTI_ROCKET_)) goto s450429;
+		if (!(self->ad_randompoison > G->IID_MULTI_ROCKET_)) goto s450429;
 		// self.spawnflags = self.spawnflags | ad_MON_DPRINCE_FIRE;
-		QSETF(G->self, fld::spawnflags, 450388, (float)((int)E(G->self)->spawnflags | (int)G->VR_ATT_DAGGER_));
+		self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)G->VR_ATT_DAGGER_));
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if (self.ad_randomized < ad_randomrange_y) {
-	if (E(G->self)->ad_randomized < ad_randomrange.y)
+	if (self->ad_randomized < ad_randomrange.y)
 	{
 		// self.classname = "monster_death_lord";
-		QSETI(G->self, fld::classname, 450394, QSTR(57112, "monster_death_lord"));
+		self.set (&qfields::classname, QSTR(57112, "monster_death_lord"));
 		// self.ad_th_randfunc = ad_monster_death_lord;
-		QSETI(G->self, fld::ad_th_randfunc, 450396, G->ad_monster_death_lord);
+		self.set (&qfields::ad_th_randfunc, G->ad_monster_death_lord);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if (self.ad_randomized > ad_randomrange_z) {
-	if (E(G->self)->ad_randomized > ad_randomrange.z)
+	if (self->ad_randomized > ad_randomrange.z)
 	{
 		// self.classname = "monster_dfury";
-		QSETI(G->self, fld::classname, 450402, QSTR(57100, "monster_dfury"));
+		self.set (&qfields::classname, QSTR(57100, "monster_dfury"));
 		// self.ad_th_randfunc = ad_monster_dfury;
-		QSETI(G->self, fld::ad_th_randfunc, 450404, G->ad_monster_dfury);
+		self.set (&qfields::ad_th_randfunc, G->ad_monster_dfury);
 		// if (self.ad_randomupg < ad_RND_LOW) self.jump_flag = -1;
-		if (E(G->self)->ad_randomupg < G->IID_MULTI_ROCKET_)
+		if (self->ad_randomupg < G->IID_MULTI_ROCKET_)
 		{
-			QSETF(G->self, fld::jump_flag, 450409, -1.0f);
+			self.set (&qfields::jump_flag, -1.0f);
 		}
 		// ad_rnd_addpoison(ad_FALSE);
 		qc::ad_rnd_addpoison(G->cVR_OffHand);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.classname = "monster_dknight";
-	QSETI(G->self, fld::classname, 450414, QSTR(53864, "monster_dknight"));
+	self.set (&qfields::classname, QSTR(53864, "monster_dknight"));
 	// self.ad_th_randfunc = ad_monster_dknight;
-	QSETI(G->self, fld::ad_th_randfunc, 450416, G->ad_monster_dknight);
+	self.set (&qfields::ad_th_randfunc, G->ad_monster_dknight);
 	// ad_rnd_addpoison(ad_RND_LOW);
 	qc::ad_rnd_addpoison(G->IID_MULTI_ROCKET_);
 	// if (!self.ad_poisonous && self.ad_randomupg > ad_RND_LOW)
-	t3 = QI(!E(G->self)->ad_poisonous);
+	t3 = QI(!self->ad_poisonous);
 	if (t3)
 	{
-		t4 = QI(E(G->self)->ad_randomupg > G->IID_MULTI_ROCKET_);
+		t4 = QI(self->ad_randomupg > G->IID_MULTI_ROCKET_);
 	}
 	if (QF(t3) && QF(t4))
 	{
 		// self.ad_exactskin = 1;  // Red skin
-		QSETF(G->self, fld::ad_exactskin, 450427, 1.0f);
+		self.set (&qfields::ad_exactskin, 1.0f);
 	}
 	// };
 s450429:
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_chaosmode.qc:1404
 void ad_rnd_demonfamily ()
 {
-	QCPP_ENTERF(9875, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_rnd_demonfamily, 6);
+	const Ent self = game::self ();
 	glm::vec3 ad_randomrange;
 	// self.ad_randomindex = 10;
-	QSETF(G->self, fld::ad_randomindex, 450430, 10.0f);
+	self.set (&qfields::ad_randomindex, 10.0f);
 	// ad_randomrange = '10 30 60';
 	ad_randomrange = glm::vec3(10.0f, 30.0f, 60.0f);
 	// ad_rnd_prevnumber(ad_randomrange,self.ad_randomindex);
-	qc::ad_rnd_prevnumber(ad_randomrange, E(G->self)->ad_randomindex);
+	qc::ad_rnd_prevnumber(ad_randomrange, self->ad_randomindex);
 	// self.ad_idmins = ad_VEC_HULL2_MIN;
-	QSETV3(G->self, fld::ad_idmins, 450436, G->VEC_HULL2_MIN_);
+	self.set (&qfields::ad_idmins, G->VEC_HULL2_MIN_);
 	// self.ad_idmaxs = ad_VEC_HULL2_MAX;
-	QSETV3(G->self, fld::ad_idmaxs, 450438, G->VEC_HULL2_MAX_);
+	self.set (&qfields::ad_idmaxs, G->VEC_HULL2_MAX_);
 	// if (self.ad_randomized < ad_randomrange_x) {
-	if (E(G->self)->ad_randomized < ad_randomrange.x)
+	if (self->ad_randomized < ad_randomrange.x)
 	{
 		// self.classname = "monster_golem";
-		QSETI(G->self, fld::classname, 450443, QSTR(53867, "monster_golem"));
+		self.set (&qfields::classname, QSTR(53867, "monster_golem"));
 		// self.ad_th_randfunc = ad_monster_golem;
-		QSETI(G->self, fld::ad_th_randfunc, 450445, G->ad_monster_golem);
+		self.set (&qfields::ad_th_randfunc, G->ad_monster_golem);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if (self.ad_randomized < ad_randomrange_y) {
-	if (E(G->self)->ad_randomized < ad_randomrange.y)
+	if (self->ad_randomized < ad_randomrange.y)
 	{
 		// self.classname = "monster_minotaur";
-		QSETI(G->self, fld::classname, 450451, QSTR(57103, "monster_minotaur"));
+		self.set (&qfields::classname, QSTR(57103, "monster_minotaur"));
 		// self.ad_th_randfunc = ad_monster_minotaur;
-		QSETI(G->self, fld::ad_th_randfunc, 450453, G->ad_monster_minotaur);
+		self.set (&qfields::ad_th_randfunc, G->ad_monster_minotaur);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if (self.ad_randomized < ad_randomrange_z) {
-	if (E(G->self)->ad_randomized < ad_randomrange.z)
+	if (self->ad_randomized < ad_randomrange.z)
 	{
 		// self.classname = "monster_drole";
-		QSETI(G->self, fld::classname, 450459, QSTR(57104, "monster_drole"));
+		self.set (&qfields::classname, QSTR(57104, "monster_drole"));
 		// self.ad_th_randfunc = ad_monster_drole;
-		QSETI(G->self, fld::ad_th_randfunc, 450461, G->ad_monster_drole);
+		self.set (&qfields::ad_th_randfunc, G->ad_monster_drole);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.classname = "monster_demon1";
-	QSETI(G->self, fld::classname, 450464, QSTR(53520, "monster_demon1"));
+	self.set (&qfields::classname, QSTR(53520, "monster_demon1"));
 	// self.ad_th_randfunc = ad_monster_demon1;
-	QSETI(G->self, fld::ad_th_randfunc, 450466, G->ad_monster_demon1);
+	self.set (&qfields::ad_th_randfunc, G->ad_monster_demon1);
 	// ad_rnd_addpoison(ad_RND_LOW);
 	qc::ad_rnd_addpoison(G->IID_MULTI_ROCKET_);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_chaosmode.qc:1435
 void ad_rnd_shalrathfamily ()
 {
-	QCPP_ENTERF(9876, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_rnd_shalrathfamily, 6);
+	const Ent self = game::self ();
 	glm::vec3 ad_randomrange;
 	// self.ad_randomindex = 11;
-	QSETF(G->self, fld::ad_randomindex, 450471, 11.0f);
+	self.set (&qfields::ad_randomindex, 11.0f);
 	// ad_randomrange = '30 70 100';
 	ad_randomrange = glm::vec3(30.0f, 70.0f, 100.0f);
 	// ad_rnd_prevnumber(ad_randomrange,self.ad_randomindex);
-	qc::ad_rnd_prevnumber(ad_randomrange, E(G->self)->ad_randomindex);
+	qc::ad_rnd_prevnumber(ad_randomrange, self->ad_randomindex);
 	// if (self.ad_randomized < ad_randomrange_x) {
-	if (E(G->self)->ad_randomized < ad_randomrange.x)
+	if (self->ad_randomized < ad_randomrange.x)
 	{
 		// self.classname = "monster_skullwiz";
-		QSETI(G->self, fld::classname, 450480, QSTR(53868, "monster_skullwiz"));
+		self.set (&qfields::classname, QSTR(53868, "monster_skullwiz"));
 		// self.ad_th_randfunc = ad_monster_skullwiz;
-		QSETI(G->self, fld::ad_th_randfunc, 450482, G->ad_monster_skullwiz);
+		self.set (&qfields::ad_th_randfunc, G->ad_monster_skullwiz);
 		// self.spawnflags = self.spawnflags | ad_MON_SKULLWIZ_GUARDIAN;
-		QSETF(G->self, fld::spawnflags, 450486, (float)((int)E(G->self)->spawnflags | (int)G->VR_ATT_DAGGER_));
+		self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)G->VR_ATT_DAGGER_));
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if (self.ad_randomized < ad_randomrange_y) {
-	if (E(G->self)->ad_randomized < ad_randomrange.y)
+	if (self->ad_randomized < ad_randomrange.y)
 	{
 		// self.classname = "monster_dsergeant";
-		QSETI(G->self, fld::classname, 450492, QSTR(57101, "monster_dsergeant"));
+		self.set (&qfields::classname, QSTR(57101, "monster_dsergeant"));
 		// self.ad_th_randfunc = ad_monster_dsergeant;
-		QSETI(G->self, fld::ad_th_randfunc, 450494, G->ad_monster_dsergeant);
+		self.set (&qfields::ad_th_randfunc, G->ad_monster_dsergeant);
 		// ad_rnd_addpoison(ad_RND_LOW);
 		qc::ad_rnd_addpoison(G->IID_MULTI_ROCKET_);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.classname = "monster_shalrath";
-	QSETI(G->self, fld::classname, 450499, QSTR(53653, "monster_shalrath"));
+	self.set (&qfields::classname, QSTR(53653, "monster_shalrath"));
 	// self.ad_th_randfunc = ad_monster_shalrath;
-	QSETI(G->self, fld::ad_th_randfunc, 450501, G->ad_monster_shalrath);
+	self.set (&qfields::ad_th_randfunc, G->ad_monster_shalrath);
 	// ad_rnd_addpoison(ad_RND_LOW);
 	qc::ad_rnd_addpoison(G->IID_MULTI_ROCKET_);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_chaosmode.qc:1461
 void ad_rnd_shamblerfamily ()
 {
-	QCPP_ENTERF(9877, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_rnd_shamblerfamily, 6);
+	const Ent self = game::self ();
 	glm::vec3 ad_randomrange;
 	// self.ad_randomindex = 12;
-	QSETF(G->self, fld::ad_randomindex, 450506, 12.0f);
+	self.set (&qfields::ad_randomindex, 12.0f);
 	// ad_randomrange = '30 60 70';
 	ad_randomrange = glm::vec3(30.0f, 60.0f, 70.0f);
 	// ad_rnd_prevnumber(ad_randomrange,self.ad_randomindex);
-	qc::ad_rnd_prevnumber(ad_randomrange, E(G->self)->ad_randomindex);
+	qc::ad_rnd_prevnumber(ad_randomrange, self->ad_randomindex);
 	// self.ad_idmins = ad_VEC_HULL2_MIN;
-	QSETV3(G->self, fld::ad_idmins, 450512, G->VEC_HULL2_MIN_);
+	self.set (&qfields::ad_idmins, G->VEC_HULL2_MIN_);
 	// self.ad_idmaxs = ad_VEC_HULL2_MAX;
-	QSETV3(G->self, fld::ad_idmaxs, 450514, G->VEC_HULL2_MAX_);
+	self.set (&qfields::ad_idmaxs, G->VEC_HULL2_MAX_);
 	// if (self.ad_randomized < ad_randomrange_x) {
-	if (E(G->self)->ad_randomized < ad_randomrange.x)
+	if (self->ad_randomized < ad_randomrange.x)
 	{
 		// self.classname = "monster_boglord";
-		QSETI(G->self, fld::classname, 450519, QSTR(57109, "monster_boglord"));
+		self.set (&qfields::classname, QSTR(57109, "monster_boglord"));
 		// self.ad_th_randfunc = ad_monster_boglord;
-		QSETI(G->self, fld::ad_th_randfunc, 450521, G->ad_monster_boglord);
+		self.set (&qfields::ad_th_randfunc, G->ad_monster_boglord);
 		// if (self.health <= 1) self.health = 900;
-		if (!(E(G->self)->health <= 1.0f)) goto s450566;
-		QSETF(G->self, fld::health, 450526, 900.0f);
+		if (!(self->health <= 1.0f)) goto s450566;
+		self.set (&qfields::health, 900.0f);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if (self.ad_randomized < ad_randomrange_y) {
-	if (E(G->self)->ad_randomized < ad_randomrange.y)
+	if (self->ad_randomized < ad_randomrange.y)
 	{
 		// self.classname = "monster_justice";
-		QSETI(G->self, fld::classname, 450532, QSTR(57119, "monster_justice"));
+		self.set (&qfields::classname, QSTR(57119, "monster_justice"));
 		// self.ad_th_randfunc = ad_monster_justice;
-		QSETI(G->self, fld::ad_th_randfunc, 450534, G->ad_monster_justice);
+		self.set (&qfields::ad_th_randfunc, G->ad_monster_justice);
 		// self.ad_exactskin = floor(random()*2);
 		F(OFS_RETURN) = qbi::floor(qbi::random() * 2.0f);
-		QSETF(G->self, fld::ad_exactskin, 450539, F(OFS_RETURN));
+		self.set (&qfields::ad_exactskin, F(OFS_RETURN));
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if (self.ad_randomized < ad_randomrange_z) {
-	if (E(G->self)->ad_randomized < ad_randomrange.z)
+	if (self->ad_randomized < ad_randomrange.z)
 	{
 		// self.classname = "monster_nour";
-		QSETI(G->self, fld::classname, 450545, QSTR(57121, "monster_nour"));
+		self.set (&qfields::classname, QSTR(57121, "monster_nour"));
 		// self.ad_th_randfunc = ad_monster_nour;
-		QSETI(G->self, fld::ad_th_randfunc, 450547, G->ad_monster_nour);
+		self.set (&qfields::ad_th_randfunc, G->ad_monster_nour);
 		// if (self.health <= 1) self.health = 800;
-		if (E(G->self)->health <= 1.0f)
+		if (self->health <= 1.0f)
 		{
-			QSETF(G->self, fld::health, 450552, 800.0f);
+			self.set (&qfields::health, 800.0f);
 		}
 		// self.ad_attack_chance = 0.7;
-		QSETF(G->self, fld::ad_attack_chance, 450554, 0.699999988f);
+		self.set (&qfields::ad_attack_chance, 0.699999988f);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.classname = "monster_shambler";
-	QSETI(G->self, fld::classname, 450557, QSTR(53630, "monster_shambler"));
+	self.set (&qfields::classname, QSTR(53630, "monster_shambler"));
 	// self.ad_th_randfunc = ad_monster_shambler;
-	QSETI(G->self, fld::ad_th_randfunc, 450559, G->ad_monster_shambler);
+	self.set (&qfields::ad_th_randfunc, G->ad_monster_shambler);
 	// if (self.ad_randompoison < ad_RND_LOW)
-	if (E(G->self)->ad_randompoison < G->IID_MULTI_ROCKET_)
+	if (self->ad_randompoison < G->IID_MULTI_ROCKET_)
 	{
 		// self.ad_attack_sniper = ad_TRUE;
-		QSETF(G->self, fld::ad_attack_sniper, 450564, G->TRUE_);
+		self.set (&qfields::ad_attack_sniper, G->TRUE_);
 	}
 	// };
 s450566:
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_chaosmode.qc:1502
 void ad_rnd_bboxspawns ()
 {
-	QCPP_ENTERF(9878, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_rnd_bboxspawns, 3);
+	const Ent self = game::self ();
 	// if (self.classname == "monster_enforcer") {
-	if (QCPP_SEQ(E(G->self)->classname, QSTR(53646, "monster_enforcer")))
+	if (QCPP_SEQ(self->classname, QSTR(53646, "monster_enforcer")))
 	{
 		// self.ad_randombbox = ad_RND_BBOX1;
-		QSETF(G->self, fld::ad_randombbox, 450570, G->TRUE_);
+		self.set (&qfields::ad_randombbox, G->TRUE_);
 		// ad_rnd_resethealth(ad_HP_MONENFORCER);
 		qc::ad_rnd_resethealth(G->VR_TD_FROM_);
 		// ad_rnd_resetspawnflags();
 		qc::ad_rnd_resetspawnflags();
 		// else if (self.classname == "monster_zombie") {
 	}
-	else if (QCPP_SEQ(E(G->self)->classname, QSTR(53635, "monster_zombie")))
+	else if (QCPP_SEQ(self->classname, QSTR(53635, "monster_zombie")))
 	{
 		// self.ad_randombbox = ad_RND_BBOX1;
-		QSETF(G->self, fld::ad_randombbox, 450579, G->TRUE_);
+		self.set (&qfields::ad_randombbox, G->TRUE_);
 		// if (self.spawnflags & ad_MON_ZOMCRUCIFIED) return ad_FALSE;
-		if ((float)((int)E(G->self)->spawnflags & (int)G->TRUE_) != 0.0f)
+		if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 		{
-			I(OFS_RETURN) = I(616); QCPP_LEAVE(); return;
+			I(OFS_RETURN) = I(616); return;
 		}
 		// ad_rnd_resethealth(ad_HP_MONZOMBIE);
 		qc::ad_rnd_resethealth(G->VR_MELEE_TIPJUMP_);
@@ -2736,24 +2791,24 @@ void ad_rnd_bboxspawns ()
 		qc::ad_rnd_resetzombieflags();
 		// else if (self.classname == "monster_tarbaby") {
 	}
-	else if (QCPP_SEQ(E(G->self)->classname, QSTR(53521, "monster_tarbaby")))
+	else if (QCPP_SEQ(self->classname, QSTR(53521, "monster_tarbaby")))
 	{
 		// self.ad_randombbox = ad_RND_BBOX1;
-		QSETF(G->self, fld::ad_randombbox, 450593, G->TRUE_);
+		self.set (&qfields::ad_randombbox, G->TRUE_);
 		// ad_rnd_resethealth(ad_HP_MONTARBABY);
 		qc::ad_rnd_resethealth(G->VR_TD_FROM_);
 		// ad_rnd_resetspawnflags();
 		qc::ad_rnd_resetspawnflags();
 		// else if (self.classname == "monster_knight") {
 	}
-	else if (QCPP_SEQ(E(G->self)->classname, QSTR(53524, "monster_knight")))
+	else if (QCPP_SEQ(self->classname, QSTR(53524, "monster_knight")))
 	{
 		// self.ad_randombbox = ad_RND_BBOX1;
-		QSETF(G->self, fld::ad_randombbox, 450602, G->TRUE_);
+		self.set (&qfields::ad_randombbox, G->TRUE_);
 		// if (self.spawnflags & ad_MON_STATUE) return ad_FALSE;
-		if ((float)((int)E(G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
+		if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 		{
-			I(OFS_RETURN) = I(616); QCPP_LEAVE(); return;
+			I(OFS_RETURN) = I(616); return;
 		}
 		// ad_rnd_resethealth(ad_HP_MONKNIGHT);
 		qc::ad_rnd_resethealth(G->VR_PROP_BREAK_HEALTH_);
@@ -2761,19 +2816,19 @@ void ad_rnd_bboxspawns ()
 		qc::ad_rnd_resetspawnflags();
 		// else if (self.classname == "monster_hell_knight") {
 	}
-	else if (QCPP_SEQ(E(G->self)->classname, QSTR(53638, "monster_hell_knight")))
+	else if (QCPP_SEQ(self->classname, QSTR(53638, "monster_hell_knight")))
 	{
 		// self.ad_randombbox = ad_RND_BBOX1;
-		QSETF(G->self, fld::ad_randombbox, 450616, G->TRUE_);
+		self.set (&qfields::ad_randombbox, G->TRUE_);
 		// if (self.spawnflags & ad_MON_STATUE) return ad_FALSE;
-		if ((float)((int)E(G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
+		if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 		{
-			I(OFS_RETURN) = I(616); QCPP_LEAVE(); return;
+			I(OFS_RETURN) = I(616); return;
 		}
 		// if (self.spawnflags & ad_MON_POINT_KNIGHT) return ad_FALSE;
-		if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_) != 0.0f)
+		if ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_) != 0.0f)
 		{
-			I(OFS_RETURN) = I(616); QCPP_LEAVE(); return;
+			I(OFS_RETURN) = I(616); return;
 		}
 		// ad_rnd_resethealth(ad_HP_MONHELLK);
 		qc::ad_rnd_resethealth(G->VR_THROW_MISSILE_SPEED_);
@@ -2781,57 +2836,57 @@ void ad_rnd_bboxspawns ()
 		qc::ad_rnd_resetspawnflags();
 		// else if (self.classname == "monster_dog") {
 	}
-	else if (QCPP_SEQ(E(G->self)->classname, QSTR(53519, "monster_dog")))
+	else if (QCPP_SEQ(self->classname, QSTR(53519, "monster_dog")))
 	{
 		// self.ad_randombbox = ad_RND_BBOX2;
-		QSETF(G->self, fld::ad_randombbox, 450635, G->VR_ATT_DAGGER_);
+		self.set (&qfields::ad_randombbox, G->VR_ATT_DAGGER_);
 		// ad_rnd_resethealth(ad_HP_MONDOG);
 		qc::ad_rnd_resethealth(G->IID_ROCKETS_);
 		// ad_rnd_resetspawnflags();
 		qc::ad_rnd_resetspawnflags();
 		// else if (self.classname == "monster_ogre") {
 	}
-	else if (QCPP_SEQ(E(G->self)->classname, QSTR(53624, "monster_ogre")))
+	else if (QCPP_SEQ(self->classname, QSTR(53624, "monster_ogre")))
 	{
 		// self.ad_randombbox = ad_RND_BBOX2;
-		QSETF(G->self, fld::ad_randombbox, 450644, G->VR_ATT_DAGGER_);
+		self.set (&qfields::ad_randombbox, G->VR_ATT_DAGGER_);
 		// ad_rnd_resethealth(ad_HP_MONOGRE);
 		qc::ad_rnd_resethealth(G->MAX_CHARMER_DISTANCE_);
 		// ad_rnd_resetspawnflags();
 		qc::ad_rnd_resetspawnflags();
 		// else if (self.classname == "monster_demon1") {
 	}
-	else if (QCPP_SEQ(E(G->self)->classname, QSTR(53520, "monster_demon1")))
+	else if (QCPP_SEQ(self->classname, QSTR(53520, "monster_demon1")))
 	{
 		// self.ad_randombbox = ad_RND_BBOX2;
-		QSETF(G->self, fld::ad_randombbox, 450653, G->VR_ATT_DAGGER_);
+		self.set (&qfields::ad_randombbox, G->VR_ATT_DAGGER_);
 		// ad_rnd_resethealth(ad_HP_MONDEMON1);
 		qc::ad_rnd_resethealth(G->VR_GRENSHOT_KNOCK_MIN_);
 		// ad_rnd_resetspawnflags();
 		qc::ad_rnd_resetspawnflags();
 		// else if (self.classname == "monster_shalrath") {
 	}
-	else if (QCPP_SEQ(E(G->self)->classname, QSTR(53653, "monster_shalrath")))
+	else if (QCPP_SEQ(self->classname, QSTR(53653, "monster_shalrath")))
 	{
 		// self.ad_randombbox = ad_RND_BBOX2;
-		QSETF(G->self, fld::ad_randombbox, 450662, G->VR_ATT_DAGGER_);
+		self.set (&qfields::ad_randombbox, G->VR_ATT_DAGGER_);
 		// ad_rnd_resethealth(ad_HP_MONSHALRATH);
 		qc::ad_rnd_resethealth(G->GH_HOLD_SPEED_);
 		// ad_rnd_resetspawnflags();
 		qc::ad_rnd_resetspawnflags();
 		// else if (self.classname == "monster_shambler") {
 	}
-	else if (QCPP_SEQ(E(G->self)->classname, QSTR(53630, "monster_shambler")))
+	else if (QCPP_SEQ(self->classname, QSTR(53630, "monster_shambler")))
 	{
 		// self.ad_randombbox = ad_RND_BBOX2;
-		QSETF(G->self, fld::ad_randombbox, 450671, G->VR_ATT_DAGGER_);
+		self.set (&qfields::ad_randombbox, G->VR_ATT_DAGGER_);
 		// ad_rnd_resethealth(ad_HP_MONSHAMBLER);
 		qc::ad_rnd_resethealth(G->VR_TRAILER_CLEAN_RADIUS_);
 		// ad_rnd_resetspawnflags();
 		qc::ad_rnd_resetspawnflags();
 		// else if (self.classname == "monster_wizard") {
 	}
-	else if (QCPP_SEQ(E(G->self)->classname, QSTR(53633, "monster_wizard")))
+	else if (QCPP_SEQ(self->classname, QSTR(53633, "monster_wizard")))
 	{
 		// ad_rnd_resethealth(ad_HP_MONWIZARD);
 		qc::ad_rnd_resethealth(G->VR_TD_FROM_);
@@ -2843,7 +2898,7 @@ void ad_rnd_bboxspawns ()
 		qc::ad_rnd_wizardfamily();
 		// else if (self.classname == "monster_fish") {
 	}
-	else if (QCPP_SEQ(E(G->self)->classname, QSTR(53523, "monster_fish")))
+	else if (QCPP_SEQ(self->classname, QSTR(53523, "monster_fish")))
 	{
 		// ad_rnd_resethealth(ad_HP_MONFISH);
 		qc::ad_rnd_resethealth(G->IID_ROCKETS_);
@@ -2855,7 +2910,7 @@ void ad_rnd_bboxspawns ()
 		qc::ad_rnd_fishfamily();
 		// else if (self.classname == "monster_army") {
 	}
-	else if (QCPP_SEQ(E(G->self)->classname, QSTR(53651, "monster_army")))
+	else if (QCPP_SEQ(self->classname, QSTR(53651, "monster_army")))
 	{
 		// ad_rnd_resethealth(ad_HP_MONARMY);
 		qc::ad_rnd_resethealth(G->IID_LAVA_NAILGUN_);
@@ -2867,32 +2922,32 @@ void ad_rnd_bboxspawns ()
 		qc::ad_rnd_armyfamily();
 	}
 	// if (self.ad_randombbox == ad_RND_BBOX1) {
-	if (E(G->self)->ad_randombbox == G->TRUE_)
+	if (self->ad_randombbox == G->TRUE_)
 	{
 		// ad_rnd_generateseeds(ad_RND_SEEDMONSTER);
 		qc::ad_rnd_generateseeds(G->cVR_OffHand);
 		// if (self.ad_randomupg < 10) ad_rnd_armyfamily();
-		if (E(G->self)->ad_randomupg < 10.0f)
+		if (self->ad_randomupg < 10.0f)
 		{
 			qc::ad_rnd_armyfamily();
 			// else if (self.ad_randomupg < 30) ad_rnd_enforcerfamily();
 		}
-		else if (E(G->self)->ad_randomupg < 30.0f)
+		else if (self->ad_randomupg < 30.0f)
 		{
 			qc::ad_rnd_enforcerfamily();
 			// else if (self.ad_randomupg < 45) ad_rnd_zombiefamily();
 		}
-		else if (E(G->self)->ad_randomupg < 45.0f)
+		else if (self->ad_randomupg < 45.0f)
 		{
 			qc::ad_rnd_zombiefamily();
 			// else if (self.ad_randomupg < 65) ad_rnd_tarbabyfamily();
 		}
-		else if (E(G->self)->ad_randomupg < 65.0f)
+		else if (self->ad_randomupg < 65.0f)
 		{
 			qc::ad_rnd_tarbabyfamily();
 			// else if (self.ad_randomupg < 85) ad_rnd_knightfamily();
 		}
-		else if (E(G->self)->ad_randomupg < 85.0f)
+		else if (self->ad_randomupg < 85.0f)
 		{
 			qc::ad_rnd_knightfamily();
 			// else ad_rnd_hknightfamily();
@@ -2903,27 +2958,27 @@ void ad_rnd_bboxspawns ()
 			// else if (self.ad_randombbox == ad_RND_BBOX2) {
 		}
 	}
-	else if (E(G->self)->ad_randombbox == G->VR_ATT_DAGGER_)
+	else if (self->ad_randombbox == G->VR_ATT_DAGGER_)
 	{
 		// ad_rnd_generateseeds(ad_RND_SEEDMONSTER);
 		qc::ad_rnd_generateseeds(G->cVR_OffHand);
 		// if (self.ad_randomupg < 20) ad_rnd_dogfamily();
-		if (E(G->self)->ad_randomupg < 20.0f)
+		if (self->ad_randomupg < 20.0f)
 		{
 			qc::ad_rnd_dogfamily();
 			// else if (self.ad_randomupg < 40) ad_rnd_ogrefamily();
 		}
-		else if (E(G->self)->ad_randomupg < 40.0f)
+		else if (self->ad_randomupg < 40.0f)
 		{
 			qc::ad_rnd_ogrefamily();
 			// else if (self.ad_randomupg < 70) ad_rnd_demonfamily();
 		}
-		else if (E(G->self)->ad_randomupg < 70.0f)
+		else if (self->ad_randomupg < 70.0f)
 		{
 			qc::ad_rnd_demonfamily();
 			// else if (self.ad_randomupg < 85) ad_rnd_shalrathfamily();
 		}
-		else if (E(G->self)->ad_randomupg < 85.0f)
+		else if (self->ad_randomupg < 85.0f)
 		{
 			qc::ad_rnd_shalrathfamily();
 			// else ad_rnd_shamblerfamily();
@@ -2942,9 +2997,11 @@ void ad_rnd_bboxspawns ()
 // ad/ad_chaosmode.qc:1655
 void ad_rnd_familyspawns ()
 {
-	QCPP_ENTERF(9879, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_rnd_familyspawns, 3);
+	const Ent self = game::self ();
 	// if (self.classname == "monster_dog") {
-	if (QCPP_SEQ(E(G->self)->classname, QSTR(53519, "monster_dog")))
+	if (QCPP_SEQ(self->classname, QSTR(53519, "monster_dog")))
 	{
 		// ad_rnd_resethealth(ad_HP_MONDOG);
 		qc::ad_rnd_resethealth(G->IID_ROCKETS_);
@@ -2956,7 +3013,7 @@ void ad_rnd_familyspawns ()
 		qc::ad_rnd_dogfamily();
 		// else if (self.classname == "monster_fish") {
 	}
-	else if (QCPP_SEQ(E(G->self)->classname, QSTR(53523, "monster_fish")))
+	else if (QCPP_SEQ(self->classname, QSTR(53523, "monster_fish")))
 	{
 		// ad_rnd_resethealth(ad_HP_MONFISH);
 		qc::ad_rnd_resethealth(G->IID_ROCKETS_);
@@ -2968,7 +3025,7 @@ void ad_rnd_familyspawns ()
 		qc::ad_rnd_fishfamily();
 		// else if (self.classname == "monster_army") {
 	}
-	else if (QCPP_SEQ(E(G->self)->classname, QSTR(53651, "monster_army")))
+	else if (QCPP_SEQ(self->classname, QSTR(53651, "monster_army")))
 	{
 		// ad_rnd_resethealth(ad_HP_MONARMY);
 		qc::ad_rnd_resethealth(G->IID_LAVA_NAILGUN_);
@@ -2980,12 +3037,12 @@ void ad_rnd_familyspawns ()
 		qc::ad_rnd_armyfamily();
 		// else if (self.classname == "monster_zombie") {
 	}
-	else if (QCPP_SEQ(E(G->self)->classname, QSTR(53635, "monster_zombie")))
+	else if (QCPP_SEQ(self->classname, QSTR(53635, "monster_zombie")))
 	{
 		// if (self.spawnflags & ad_MON_ZOMCRUCIFIED) return ad_FALSE;
-		if ((float)((int)E(G->self)->spawnflags & (int)G->TRUE_) != 0.0f)
+		if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 		{
-			I(OFS_RETURN) = I(616); QCPP_LEAVE(); return;
+			I(OFS_RETURN) = I(616); return;
 		}
 		// ad_rnd_resethealth(ad_HP_MONZOMBIE);
 		qc::ad_rnd_resethealth(G->VR_MELEE_TIPJUMP_);
@@ -2997,12 +3054,12 @@ void ad_rnd_familyspawns ()
 		qc::ad_rnd_zombiefamily();
 		// else if (self.classname == "monster_knight") {
 	}
-	else if (QCPP_SEQ(E(G->self)->classname, QSTR(53524, "monster_knight")))
+	else if (QCPP_SEQ(self->classname, QSTR(53524, "monster_knight")))
 	{
 		// if (self.spawnflags & ad_MON_STATUE) return ad_FALSE;
-		if ((float)((int)E(G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
+		if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 		{
-			I(OFS_RETURN) = I(616); QCPP_LEAVE(); return;
+			I(OFS_RETURN) = I(616); return;
 		}
 		// ad_rnd_resethealth(ad_HP_MONKNIGHT);
 		qc::ad_rnd_resethealth(G->VR_PROP_BREAK_HEALTH_);
@@ -3014,7 +3071,7 @@ void ad_rnd_familyspawns ()
 		qc::ad_rnd_knightfamily();
 		// else if (self.classname == "monster_enforcer") {
 	}
-	else if (QCPP_SEQ(E(G->self)->classname, QSTR(53646, "monster_enforcer")))
+	else if (QCPP_SEQ(self->classname, QSTR(53646, "monster_enforcer")))
 	{
 		// ad_rnd_resethealth(ad_HP_MONENFORCER);
 		qc::ad_rnd_resethealth(G->VR_TD_FROM_);
@@ -3026,7 +3083,7 @@ void ad_rnd_familyspawns ()
 		qc::ad_rnd_enforcerfamily();
 		// else if (self.classname == "monster_wizard") {
 	}
-	else if (QCPP_SEQ(E(G->self)->classname, QSTR(53633, "monster_wizard")))
+	else if (QCPP_SEQ(self->classname, QSTR(53633, "monster_wizard")))
 	{
 		// ad_rnd_resethealth(ad_HP_MONWIZARD);
 		qc::ad_rnd_resethealth(G->VR_TD_FROM_);
@@ -3038,7 +3095,7 @@ void ad_rnd_familyspawns ()
 		qc::ad_rnd_wizardfamily();
 		// else if (self.classname == "monster_tarbaby") {
 	}
-	else if (QCPP_SEQ(E(G->self)->classname, QSTR(53521, "monster_tarbaby")))
+	else if (QCPP_SEQ(self->classname, QSTR(53521, "monster_tarbaby")))
 	{
 		// ad_rnd_resethealth(ad_HP_MONTARBABY);
 		qc::ad_rnd_resethealth(G->VR_TD_FROM_);
@@ -3050,7 +3107,7 @@ void ad_rnd_familyspawns ()
 		qc::ad_rnd_tarbabyfamily();
 		// else if (self.classname == "monster_ogre") {
 	}
-	else if (QCPP_SEQ(E(G->self)->classname, QSTR(53624, "monster_ogre")))
+	else if (QCPP_SEQ(self->classname, QSTR(53624, "monster_ogre")))
 	{
 		// ad_rnd_resethealth(ad_HP_MONOGRE);
 		qc::ad_rnd_resethealth(G->MAX_CHARMER_DISTANCE_);
@@ -3062,17 +3119,17 @@ void ad_rnd_familyspawns ()
 		qc::ad_rnd_ogrefamily();
 		// else if (self.classname == "monster_hell_knight") {
 	}
-	else if (QCPP_SEQ(E(G->self)->classname, QSTR(53638, "monster_hell_knight")))
+	else if (QCPP_SEQ(self->classname, QSTR(53638, "monster_hell_knight")))
 	{
 		// if (self.spawnflags & ad_MON_STATUE) return ad_FALSE;
-		if ((float)((int)E(G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
+		if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 		{
-			I(OFS_RETURN) = I(616); QCPP_LEAVE(); return;
+			I(OFS_RETURN) = I(616); return;
 		}
 		// if (self.spawnflags & ad_MON_POINT_KNIGHT) return ad_FALSE;
-		if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_) != 0.0f)
+		if ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_) != 0.0f)
 		{
-			I(OFS_RETURN) = I(616); QCPP_LEAVE(); return;
+			I(OFS_RETURN) = I(616); return;
 		}
 		// ad_rnd_resethealth(ad_HP_MONHELLK);
 		qc::ad_rnd_resethealth(G->VR_THROW_MISSILE_SPEED_);
@@ -3084,7 +3141,7 @@ void ad_rnd_familyspawns ()
 		qc::ad_rnd_hknightfamily();
 		// else if (self.classname == "monster_demon1") {
 	}
-	else if (QCPP_SEQ(E(G->self)->classname, QSTR(53520, "monster_demon1")))
+	else if (QCPP_SEQ(self->classname, QSTR(53520, "monster_demon1")))
 	{
 		// ad_rnd_resethealth(ad_HP_MONDEMON1);
 		qc::ad_rnd_resethealth(G->VR_GRENSHOT_KNOCK_MIN_);
@@ -3096,7 +3153,7 @@ void ad_rnd_familyspawns ()
 		qc::ad_rnd_demonfamily();
 		// else if (self.classname == "monster_shalrath") {
 	}
-	else if (QCPP_SEQ(E(G->self)->classname, QSTR(53653, "monster_shalrath")))
+	else if (QCPP_SEQ(self->classname, QSTR(53653, "monster_shalrath")))
 	{
 		// ad_rnd_resethealth(ad_HP_MONSHALRATH);
 		qc::ad_rnd_resethealth(G->GH_HOLD_SPEED_);
@@ -3108,7 +3165,7 @@ void ad_rnd_familyspawns ()
 		qc::ad_rnd_shalrathfamily();
 		// else if (self.classname == "monster_shambler") {
 	}
-	else if (QCPP_SEQ(E(G->self)->classname, QSTR(53630, "monster_shambler")))
+	else if (QCPP_SEQ(self->classname, QSTR(53630, "monster_shambler")))
 	{
 		// ad_rnd_resethealth(ad_HP_MONSHAMBLER);
 		qc::ad_rnd_resethealth(G->VR_TRAILER_CLEAN_RADIUS_);
@@ -3128,89 +3185,92 @@ void ad_rnd_familyspawns ()
 // ad/ad_chaosmode.qc:1777
 void ad_monster_gibrandomizer ()
 {
-	QCPP_ENTERF(9880, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_monster_gibrandomizer, 1);
+	const Ent self = game::self ();
 	float ad_wpnupg;
 	// if (ad_check_randflags() == ad_FALSE) return;
 	F(OFS_RETURN) = qc::ad_check_randflags();
 	if (F(OFS_RETURN) == G->cVR_OffHand)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (!(self.ad_activate.flags & ad_FL_CLIENT)) return;
-	if (!QI((float)((int)E(E(G->self)->ad_activate)->flags & (int)G->FL_CLIENT_)))
+	if (!QI((float)((int)E(self->ad_activate)->flags & (int)G->FL_CLIENT_)))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.ad_activate.ad_moditems & ad_IT_UPGRADE_AXE) return;
-	if ((float)((int)E(E(G->self)->ad_activate)->ad_moditems & (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_) != 0.0f)
+	if ((float)((int)E(self->ad_activate)->ad_moditems & (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_) != 0.0f)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.ad_activate.ad_randomgibs = self.ad_activate.ad_randomgibs + 1;
-	QSETF(E(G->self)->ad_activate, fld::ad_randomgibs, 450936, E(E(G->self)->ad_activate)->ad_randomgibs + 1.0f);
+	Ent (self->ad_activate).set (&qfields::ad_randomgibs, E(self->ad_activate)->ad_randomgibs + 1.0f);
 	// ad_wpnupg = ad_rnd_upgwpnmax_shadowaxe();
 	ad_wpnupg = qc::ad_rnd_upgwpnmax_shadowaxe();
 	// if (self.ad_activate.ad_randomgibs < ad_wpnupg)
-	if (E(E(G->self)->ad_activate)->ad_randomgibs < ad_wpnupg)
+	if (E(self->ad_activate)->ad_randomgibs < ad_wpnupg)
 	{
 		// sprint(self.ad_activate, "You found an Axe Fragment\n");
-		qc::sprint(QI(QF(E(G->self)->ad_activate)), QSTR(67045, "You found an Axe Fragment\n"));
+		qc::sprint(QI(QF(self->ad_activate)), QSTR(67045, "You found an Axe Fragment\n"));
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if (self.ad_activate.ad_randomgibs == ad_wpnupg) {
-	if (E(E(G->self)->ad_activate)->ad_randomgibs == ad_wpnupg)
+	if (E(self->ad_activate)->ad_randomgibs == ad_wpnupg)
 	{
 		// self.ad_activate.items = self.ad_activate.items | ad_IT_AXE;
-		QSETF(E(G->self)->ad_activate, fld::items, 450956, (float)((int)E(E(G->self)->ad_activate)->items | (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_));
+		Ent (self->ad_activate).set (&qfields::items, (float)((int)E(self->ad_activate)->items | (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_));
 		// self.ad_activate.ad_moditems = self.ad_activate.ad_moditems | ad_IT_UPGRADE_AXE;
-		QSETF(E(G->self)->ad_activate, fld::ad_moditems, 450962, (float)((int)E(E(G->self)->ad_activate)->ad_moditems | (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_));
+		Ent (self->ad_activate).set (&qfields::ad_moditems, (float)((int)E(self->ad_activate)->ad_moditems | (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_));
 		// ad_rnd_playsurprise(self.ad_activate, ad_RND_SURPRISEPOS);
-		qc::ad_rnd_playsurprise(QI(QF(E(G->self)->ad_activate)), G->ad_RND_SURPRISEPOS);
+		qc::ad_rnd_playsurprise(QI(QF(self->ad_activate)), G->ad_RND_SURPRISEPOS);
 		// ad_centerprint(self.ad_activate,"You got the Shadow Axe!!!\n");
-		qc::ad_centerprint(QI(QF(E(G->self)->ad_activate)), QSTR(67046, "You got the Shadow Axe!!!\n"));
+		qc::ad_centerprint(QI(QF(self->ad_activate)), QSTR(67046, "You got the Shadow Axe!!!\n"));
 		// stuffcmd (self.ad_activate, "bf\n");
-		qc::stuffcmd(QI(QF(E(G->self)->ad_activate)), QSTR(53897, "bf\n"));
+		qc::stuffcmd(QI(QF(self->ad_activate)), QSTR(53897, "bf\n"));
 		// self.ad_activate.weapon = ad_IT_AXE;
-		QSETF(E(G->self)->ad_activate, fld::weapon, 450974, G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
+		Ent (self->ad_activate).set (&qfields::weapon, G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
 		// ad_W_SetCurrentAmmo(self.ad_activate);
-		qc::ad_W_SetCurrentAmmo(QI(QF(E(G->self)->ad_activate)));
+		qc::ad_W_SetCurrentAmmo(QI(QF(self->ad_activate)));
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_chaosmode.qc:1811
 void ad_ammo_touchrandomizer ()
 {
-	QCPP_ENTERF(9881, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_ammo_touchrandomizer, 1);
+	const Ent self = game::self ();
 	float ad_wpnupg;
 	// if (ad_check_randflags() == ad_FALSE) return;
 	F(OFS_RETURN) = qc::ad_check_randflags();
 	if (F(OFS_RETURN) == G->cVR_OffHand)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (!(other.flags & ad_FL_CLIENT)) return;
 	if (!QI((float)((int)E(G->other)->flags & (int)G->FL_CLIENT_)))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (!(self.spawnflags & ad_A_LARGE)) return;
-	if (!QI((float)((int)E(G->self)->spawnflags & (int)G->TRUE_)))
+	if (!QI((float)((int)self->spawnflags & (int)G->TRUE_)))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.ad_classtype == ad_CT_AMMOSHELLS) {
-	if (E(G->self)->ad_classtype == G->ad_CT_AMMOSHELLS)
+	if (self->ad_classtype == G->ad_CT_AMMOSHELLS)
 	{
 		// if (other.ad_moditems & ad_IT_UPGRADE_SSG) return;
 		if ((float)((int)E(G->other)->ad_moditems & (int)G->VR_ATT_DAGGER_) != 0.0f)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// other.ad_randomshells = other.ad_randomshells + 1;
-		QSETF(G->other, fld::ad_randomshells, 451001, E(G->other)->ad_randomshells + 1.0f);
+		Ent (G->other).set (&qfields::ad_randomshells, E(G->other)->ad_randomshells + 1.0f);
 		// ad_wpnupg = ad_rnd_upgwpnmax_widowmaker();
 		ad_wpnupg = qc::ad_rnd_upgwpnmax_widowmaker();
 		// if (other.ad_randomshells < ad_wpnupg)
@@ -3223,9 +3283,9 @@ void ad_ammo_touchrandomizer ()
 		}
 		if (!(E(G->other)->ad_randomshells == ad_wpnupg)) goto s451082;
 		// other.items = other.items | ad_IT_SUPER_SHOTGUN;
-		QSETF(G->other, fld::items, 451017, (float)((int)E(G->other)->items | (int)G->VR_ATT_DAGGER_));
+		Ent (G->other).set (&qfields::items, (float)((int)E(G->other)->items | (int)G->VR_ATT_DAGGER_));
 		// other.ad_moditems = other.ad_moditems | ad_IT_UPGRADE_SSG;
-		QSETF(G->other, fld::ad_moditems, 451021, (float)((int)E(G->other)->ad_moditems | (int)G->VR_ATT_DAGGER_));
+		Ent (G->other).set (&qfields::ad_moditems, (float)((int)E(G->other)->ad_moditems | (int)G->VR_ATT_DAGGER_));
 		// ad_rnd_playsurprise(other, ad_RND_SURPRISEPOS);
 		qc::ad_rnd_playsurprise(G->other, G->ad_RND_SURPRISEPOS);
 		// ad_centerprint(other,"You got the Widowmaker Shotgun!!!\n");
@@ -3233,22 +3293,22 @@ void ad_ammo_touchrandomizer ()
 		// stuffcmd (other, "bf\n");
 		qc::stuffcmd(G->other, QSTR(53897, "bf\n"));
 		// other.weapon = ad_IT_SUPER_SHOTGUN;
-		QSETF(G->other, fld::weapon, 451032, G->VR_ATT_DAGGER_);
+		Ent (G->other).set (&qfields::weapon, G->VR_ATT_DAGGER_);
 		// ad_W_SetCurrentAmmo(other);
 		qc::ad_W_SetCurrentAmmo(G->other);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if (self.ad_classtype == ad_CT_AMMOCELLS) {
-	if (E(G->self)->ad_classtype == G->ad_CT_AMMOCELLS)
+	if (self->ad_classtype == G->ad_CT_AMMOCELLS)
 	{
 		// if (other.ad_moditems & ad_IT_UPGRADE_LG) return;
 		if ((float)((int)E(G->other)->ad_moditems & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// other.ad_randomcells = other.ad_randomcells + 1;
-		QSETF(G->other, fld::ad_randomcells, 451047, E(G->other)->ad_randomcells + 1.0f);
+		Ent (G->other).set (&qfields::ad_randomcells, E(G->other)->ad_randomcells + 1.0f);
 		// ad_wpnupg = ad_rnd_upgwpnmax_plasmagun();
 		ad_wpnupg = qc::ad_rnd_upgwpnmax_plasmagun();
 		// if (other.ad_randomcells < ad_wpnupg)
@@ -3257,15 +3317,15 @@ void ad_ammo_touchrandomizer ()
 			// sprint(other, "You found a Plasma Fragment\n");
 			qc::sprint(G->other, QSTR(67049, "You found a Plasma Fragment\n"));
 			// };
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// else if (other.ad_randomcells == ad_wpnupg) {
 		if (E(G->other)->ad_randomcells == ad_wpnupg)
 		{
 			// other.items = other.items | ad_IT_LIGHTNING;
-			QSETF(G->other, fld::items, 451063, (float)((int)E(G->other)->items | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
+			Ent (G->other).set (&qfields::items, (float)((int)E(G->other)->items | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
 			// other.ad_moditems = other.ad_moditems | ad_IT_UPGRADE_LG;
-			QSETF(G->other, fld::ad_moditems, 451067, (float)((int)E(G->other)->ad_moditems | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
+			Ent (G->other).set (&qfields::ad_moditems, (float)((int)E(G->other)->ad_moditems | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
 			// ad_rnd_playsurprise(other, ad_RND_SURPRISEPOS);
 			qc::ad_rnd_playsurprise(G->other, G->ad_RND_SURPRISEPOS);
 			// ad_centerprint(other,"You got the Plasma Gun!!!\n");
@@ -3273,58 +3333,59 @@ void ad_ammo_touchrandomizer ()
 			// stuffcmd (other, "bf\n");
 			qc::stuffcmd(G->other, QSTR(53897, "bf\n"));
 			// other.weapon = ad_IT_LIGHTNING;
-			QSETF(G->other, fld::weapon, 451078, G->QVR_VRBITS0_OFFHAND_RELOADING_);
+			Ent (G->other).set (&qfields::weapon, G->QVR_VRBITS0_OFFHAND_RELOADING_);
 			// ad_W_SetCurrentAmmo(other);
 			qc::ad_W_SetCurrentAmmo(G->other);
 		}
 		// };
 	}
 s451082:
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_chaosmode.qc:1871
 void ad_health_touchrandomizer ()
 {
-	QCPP_ENTERF(9882, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_health_touchrandomizer, 1);
+	const Ent self = game::self ();
 	// if (ad_check_randflags() == ad_FALSE) return;
 	F(OFS_RETURN) = qc::ad_check_randflags();
 	if (F(OFS_RETURN) == G->cVR_OffHand)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (!(other.flags & ad_FL_CLIENT)) return;
 	if (!QI((float)((int)E(G->other)->flags & (int)G->FL_CLIENT_)))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.ad_classtype == ad_CT_HEALMEGA) {
-	if (E(G->self)->ad_classtype == G->ad_CT_HEALMEGA)
+	if (self->ad_classtype == G->ad_CT_HEALMEGA)
 	{
 		// self.ad_randomized = random();
 		F(OFS_RETURN) = qbi::random();
-		QSETF(G->self, fld::ad_randomized, 451095, F(OFS_RETURN));
+		self.set (&qfields::ad_randomized, F(OFS_RETURN));
 		// if (self.ad_randomized < ad_RND_NEGATIVE) {
-		if (E(G->self)->ad_randomized < G->ad_RND_NEGATIVE)
+		if (self->ad_randomized < G->ad_RND_NEGATIVE)
 		{
 			// sprint (other, "You got a mouldy MegaHealth!\n");
 			qc::sprint(G->other, QSTR(67051, "You got a mouldy MegaHealth!\n"));
 			// self.ad_rotting_qty = 5;
-			QSETF(G->self, fld::ad_rotting_qty, 451103, 5.0f);
+			self.set (&qfields::ad_rotting_qty, 5.0f);
 			// ad_rnd_playsurprise(other, ad_RND_SURPRISENEG);
 			qc::ad_rnd_playsurprise(G->other, G->ad_RND_SURPRISENEG);
 			// };
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// else if (self.ad_randomized > ad_RND_POSITIVE) {
-		if (E(G->self)->ad_randomized > G->ad_RND_POSITIVE)
+		if (self->ad_randomized > G->ad_RND_POSITIVE)
 		{
 			// other.ad_rad_time = 1;
-			QSETF(G->other, fld::ad_rad_time, 451112, 1.0f);
+			Ent (G->other).set (&qfields::ad_rad_time, 1.0f);
 			// other.ad_radsuit_finished = time + ad_POWERUP_TIMER;
-			QSETF(G->other, fld::ad_radsuit_finished, 451115, G->time + G->IID_LAVA_NAILGUN_);
+			Ent (G->other).set (&qfields::ad_radsuit_finished, G->time + G->IID_LAVA_NAILGUN_);
 			// other.items = other.items | ad_IT_SUIT;
-			QSETF(G->other, fld::items, 451119, (float)((int)E(G->other)->items | (int)G->QVR_VRBITS0_OFFHAND_PRIMARY_));
+			Ent (G->other).set (&qfields::items, (float)((int)E(G->other)->items | (int)G->QVR_VRBITS0_OFFHAND_PRIMARY_));
 			// sprint (other, "You got the Environment Suit\n");
 			qc::sprint(G->other, QSTR(67052, "You got the Environment Suit\n"));
 			// stuffcmd (other, "bf\n");
@@ -3336,55 +3397,56 @@ void ad_health_touchrandomizer ()
 		}
 		// };
 	}
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_chaosmode.qc:1904
 void ad_armour_touchrandomizer ()
 {
-	QCPP_ENTERF(9883, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_armour_touchrandomizer, 1);
+	const Ent self = game::self ();
 	float t0;
 	// if (ad_check_randflags() == ad_FALSE) return;
 	F(OFS_RETURN) = qc::ad_check_randflags();
 	if (F(OFS_RETURN) == G->cVR_OffHand)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (!(other.flags & ad_FL_CLIENT)) return;
 	if (!QI((float)((int)E(G->other)->flags & (int)G->FL_CLIENT_)))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.ad_classtype == ad_CT_ARMORINV) {
-	if (E(G->self)->ad_classtype == G->ad_CT_ARMORINV)
+	if (self->ad_classtype == G->ad_CT_ARMORINV)
 	{
 		// self.ad_randomized = random();
 		F(OFS_RETURN) = qbi::random();
-		QSETF(G->self, fld::ad_randomized, 451146, F(OFS_RETURN));
+		self.set (&qfields::ad_randomized, F(OFS_RETURN));
 		// if (self.ad_randomized < ad_RND_NEGATIVE) {
-		if (E(G->self)->ad_randomized < G->ad_RND_NEGATIVE)
+		if (self->ad_randomized < G->ad_RND_NEGATIVE)
 		{
 			// self.armorvalue = 125 + (random()*50);
 			t0 = qbi::random() * 50.0f;
-			QSETF(G->self, fld::armorvalue, 451154, 125.0f + t0);
+			self.set (&qfields::armorvalue, 125.0f + t0);
 			// self.netname = "used red armour";
-			QSETI(G->self, fld::netname, 451156, QSTR(67054, "used red armour"));
+			self.set (&qfields::netname, QSTR(67054, "used red armour"));
 			// ad_rnd_playsurprise(other, ad_RND_SURPRISENEG);
 			qc::ad_rnd_playsurprise(G->other, G->ad_RND_SURPRISENEG);
 			// };
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// else if (self.ad_randomized > ad_RND_POSITIVE) {
-		if (E(G->self)->ad_randomized > G->ad_RND_POSITIVE)
+		if (self->ad_randomized > G->ad_RND_POSITIVE)
 		{
 			// other.ad_blastbelt_time = 1;
-			QSETF(G->other, fld::ad_blastbelt_time, 451165, 1.0f);
+			Ent (G->other).set (&qfields::ad_blastbelt_time, 1.0f);
 			// other.ad_blastbelt_volume = 1;
-			QSETF(G->other, fld::ad_blastbelt_volume, 451167, 1.0f);
+			Ent (G->other).set (&qfields::ad_blastbelt_volume, 1.0f);
 			// other.ad_blastbelt_finished = time + ad_POWERUP_TIMER;
-			QSETF(G->other, fld::ad_blastbelt_finished, 451170, G->time + G->IID_LAVA_NAILGUN_);
+			Ent (G->other).set (&qfields::ad_blastbelt_finished, G->time + G->IID_LAVA_NAILGUN_);
 			// other.ad_moditems = other.ad_moditems | ad_IT_ARTBLASTBELT;
-			QSETF(G->other, fld::ad_moditems, 451174, (float)((int)E(G->other)->ad_moditems | (int)G->QVR_VRBITS0_OFFHAND_SECONDARY_));
+			Ent (G->other).set (&qfields::ad_moditems, (float)((int)E(G->other)->ad_moditems | (int)G->QVR_VRBITS0_OFFHAND_SECONDARY_));
 			// sprint (other, "You got the Blast Belt\n");
 			qc::sprint(G->other, QSTR(67055, "You got the Blast Belt\n"));
 			// stuffcmd (other, "bf\n");
@@ -3396,40 +3458,41 @@ void ad_armour_touchrandomizer ()
 		}
 		// };
 	}
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_chaosmode.qc:1938
 void ad_artifact_touchrandomizer ()
 {
-	QCPP_ENTERF(9884, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_artifact_touchrandomizer, 1);
+	const Ent self = game::self ();
 	// if (ad_check_randflags() == ad_FALSE) return;
 	F(OFS_RETURN) = qc::ad_check_randflags();
 	if (F(OFS_RETURN) == G->cVR_OffHand)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (!(other.flags & ad_FL_CLIENT)) return;
 	if (!QI((float)((int)E(G->other)->flags & (int)G->FL_CLIENT_)))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.ad_classtype == ad_CT_ARTPENT) {
-	if (E(G->self)->ad_classtype == G->ad_CT_ARTPENT)
+	if (self->ad_classtype == G->ad_CT_ARTPENT)
 	{
 		// self.ad_randomized = random();
 		F(OFS_RETURN) = qbi::random();
-		QSETF(G->self, fld::ad_randomized, 451201, F(OFS_RETURN));
+		self.set (&qfields::ad_randomized, F(OFS_RETURN));
 		// if (self.ad_randomized > ad_RND_POSITIVE) {
-		if (!(E(G->self)->ad_randomized > G->ad_RND_POSITIVE)) goto s451304;
+		if (!(self->ad_randomized > G->ad_RND_POSITIVE)) goto s451304;
 		// other.ad_lavashield_time = 1;
-		QSETF(G->other, fld::ad_lavashield_time, 451206, 1.0f);
+		Ent (G->other).set (&qfields::ad_lavashield_time, 1.0f);
 		// other.ad_lavashield_volume = 1;
-		QSETF(G->other, fld::ad_lavashield_volume, 451208, 1.0f);
+		Ent (G->other).set (&qfields::ad_lavashield_volume, 1.0f);
 		// other.ad_lavashield_finished = time + self.cnt;
-		QSETF(G->other, fld::ad_lavashield_finished, 451212, G->time + E(G->self)->cnt);
+		Ent (G->other).set (&qfields::ad_lavashield_finished, G->time + self->cnt);
 		// other.ad_moditems = other.ad_moditems | ad_IT_ARTLAVASHIELD;
-		QSETF(G->other, fld::ad_moditems, 451216, (float)((int)E(G->other)->ad_moditems | (int)G->SPAWNFLAG_SF_AI_BBOX_CHECK_));
+		Ent (G->other).set (&qfields::ad_moditems, (float)((int)E(G->other)->ad_moditems | (int)G->SPAWNFLAG_SF_AI_BBOX_CHECK_));
 		// sprint (other, "You got the Aegis of Chthon\n");
 		qc::sprint(G->other, QSTR(67057, "You got the Aegis of Chthon\n"));
 		// stuffcmd (other, "bf\n");
@@ -3439,24 +3502,24 @@ void ad_artifact_touchrandomizer ()
 		// ad_rnd_playsurprise(other, ad_RND_SURPRISEPOS);
 		qc::ad_rnd_playsurprise(G->other, G->ad_RND_SURPRISEPOS);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if (self.ad_classtype == ad_CT_ARTQUAD) {
-	if (E(G->self)->ad_classtype == G->ad_CT_ARTQUAD)
+	if (self->ad_classtype == G->ad_CT_ARTQUAD)
 	{
 		// self.ad_randomized = random();
 		F(OFS_RETURN) = qbi::random();
-		QSETF(G->self, fld::ad_randomized, 451235, F(OFS_RETURN));
+		self.set (&qfields::ad_randomized, F(OFS_RETURN));
 		// if (self.ad_randomized > ad_RND_POSITIVE) {
-		if (!(E(G->self)->ad_randomized > G->ad_RND_POSITIVE)) goto s451304;
+		if (!(self->ad_randomized > G->ad_RND_POSITIVE)) goto s451304;
 		// other.ad_blastbelt_time = 1;
-		QSETF(G->other, fld::ad_blastbelt_time, 451240, 1.0f);
+		Ent (G->other).set (&qfields::ad_blastbelt_time, 1.0f);
 		// other.ad_blastbelt_volume = 1;
-		QSETF(G->other, fld::ad_blastbelt_volume, 451242, 1.0f);
+		Ent (G->other).set (&qfields::ad_blastbelt_volume, 1.0f);
 		// other.ad_blastbelt_finished = time + self.cnt;
-		QSETF(G->other, fld::ad_blastbelt_finished, 451246, G->time + E(G->self)->cnt);
+		Ent (G->other).set (&qfields::ad_blastbelt_finished, G->time + self->cnt);
 		// other.ad_moditems = other.ad_moditems | ad_IT_ARTBLASTBELT;
-		QSETF(G->other, fld::ad_moditems, 451250, (float)((int)E(G->other)->ad_moditems | (int)G->QVR_VRBITS0_OFFHAND_SECONDARY_));
+		Ent (G->other).set (&qfields::ad_moditems, (float)((int)E(G->other)->ad_moditems | (int)G->QVR_VRBITS0_OFFHAND_SECONDARY_));
 		// sprint (other, "You got the Blast Belt\n");
 		qc::sprint(G->other, QSTR(67055, "You got the Blast Belt\n"));
 		// stuffcmd (other, "bf\n");
@@ -3466,31 +3529,31 @@ void ad_artifact_touchrandomizer ()
 		// ad_rnd_playsurprise(other, ad_RND_SURPRISEPOS);
 		qc::ad_rnd_playsurprise(G->other, G->ad_RND_SURPRISEPOS);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if (self.ad_classtype == ad_CT_ARTSUIT) {
-	if (E(G->self)->ad_classtype == G->ad_CT_ARTSUIT)
+	if (self->ad_classtype == G->ad_CT_ARTSUIT)
 	{
 		// self.ad_randomized = random();
 		F(OFS_RETURN) = qbi::random();
-		QSETF(G->self, fld::ad_randomized, 451269, F(OFS_RETURN));
+		self.set (&qfields::ad_randomized, F(OFS_RETURN));
 		// if (self.ad_randomized > ad_RND_POSITIVE) {
-		if (E(G->self)->ad_randomized > G->ad_RND_POSITIVE)
+		if (self->ad_randomized > G->ad_RND_POSITIVE)
 		{
 			// other.ad_jumpboots_time = 1;
-			QSETF(G->other, fld::ad_jumpboots_time, 451274, 1.0f);
+			Ent (G->other).set (&qfields::ad_jumpboots_time, 1.0f);
 			// other.ad_jumpboots_airlvl = 0;
-			QSETF(G->other, fld::ad_jumpboots_airlvl, 451276, 0.0f);
+			Ent (G->other).set (&qfields::ad_jumpboots_airlvl, 0.0f);
 			// other.ad_jumpboots_airmax = 1;
-			QSETF(G->other, fld::ad_jumpboots_airmax, 451278, 1.0f);
+			Ent (G->other).set (&qfields::ad_jumpboots_airmax, 1.0f);
 			// other.ad_jumpboots_height = ad_ART_JUMPHEIGHT;
-			QSETF(G->other, fld::ad_jumpboots_height, 451280, G->ad_ART_JUMPHEIGHT);
+			Ent (G->other).set (&qfields::ad_jumpboots_height, G->ad_ART_JUMPHEIGHT);
 			// other.ad_jumpboots_forward = 0;
-			QSETF(G->other, fld::ad_jumpboots_forward, 451282, 0.0f);
+			Ent (G->other).set (&qfields::ad_jumpboots_forward, 0.0f);
 			// other.ad_jumpboots_finished = time + self.cnt;
-			QSETF(G->other, fld::ad_jumpboots_finished, 451286, G->time + E(G->self)->cnt);
+			Ent (G->other).set (&qfields::ad_jumpboots_finished, G->time + self->cnt);
 			// other.ad_moditems = other.ad_moditems | ad_IT_ARTJUMPBOOTS;
-			QSETF(G->other, fld::ad_moditems, 451290, (float)((int)E(G->other)->ad_moditems | (int)G->QVR_VRBITS0_MAINHAND_SECONDARY_));
+			Ent (G->other).set (&qfields::ad_moditems, (float)((int)E(G->other)->ad_moditems | (int)G->QVR_VRBITS0_MAINHAND_SECONDARY_));
 			// sprint (other, "You got the Jump Boots\n");
 			qc::sprint(G->other, QSTR(67059, "You got the Jump Boots\n"));
 			// stuffcmd (other, "bf\n");
@@ -3503,13 +3566,13 @@ void ad_artifact_touchrandomizer ()
 		// };
 	}
 s451304:
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_chaosmode.qc:1998
 float ad_rnd_upgwpnmax_shadowaxe ()
 {
-	QCPP_ENTERF(9885, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_rnd_upgwpnmax_shadowaxe, 2);
 	float ad_ret_val;
 	// if (ad_skill == ad_SKILL_EASY) ad_ret_val = ad_RND_FRAGAXE;
 	if (G->ad_skill == G->cVR_OffHand)
@@ -3532,13 +3595,14 @@ float ad_rnd_upgwpnmax_shadowaxe ()
 		ad_ret_val = 1.0f;
 	}
 	// return ad_ret_val;
-	return QRET(ad_ret_val);
+	return ad_ret_val;
 }
 
 // ad/ad_chaosmode.qc:2011
 float ad_rnd_upgwpnmax_widowmaker ()
 {
-	QCPP_ENTERF(9886, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_rnd_upgwpnmax_widowmaker, 2);
 	float ad_ret_val;
 	// if (ad_skill == ad_SKILL_EASY) ad_ret_val = ad_RND_FRAGSHELL;
 	if (G->ad_skill == G->cVR_OffHand)
@@ -3561,13 +3625,14 @@ float ad_rnd_upgwpnmax_widowmaker ()
 		ad_ret_val = 1.0f;
 	}
 	// return ad_ret_val;
-	return QRET(ad_ret_val);
+	return ad_ret_val;
 }
 
 // ad/ad_chaosmode.qc:2024
 float ad_rnd_upgwpnmax_plasmagun ()
 {
-	QCPP_ENTERF(9887, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_rnd_upgwpnmax_plasmagun, 2);
 	float ad_ret_val;
 	// if (ad_skill == ad_SKILL_EASY) ad_ret_val = ad_RND_FRAGCELL;
 	if (G->ad_skill == G->cVR_OffHand)
@@ -3590,65 +3655,67 @@ float ad_rnd_upgwpnmax_plasmagun ()
 		ad_ret_val = 1.0f;
 	}
 	// return ad_ret_val;
-	return QRET(ad_ret_val);
+	return ad_ret_val;
 }
 
 // ad/ad_chaosmode.qc:2037
 void ad_rnd_displaydebug ()
 {
-	QCPP_ENTERF(9888, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_rnd_displaydebug, 2);
+	const Ent self = game::self ();
 	float t0;
 	int t1 = I(86474); // (read before written on a path: the VM's slot)
 	// dprint("\bRnd\b ");
 	QBUILTIN(qb::dprint, QSTR(67061, "... "));
 	// ad_lftos(self,self.ad_randomized,2,0,ad_BUFFER_DPRINT);
-	qc::ad_lftos(G->self, E(G->self)->ad_randomized, 2.0f, 0.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	qc::ad_lftos(G->self, self->ad_randomized, 2.0f, 0.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// dprint(" \bU\b ");
 	QBUILTIN(qb::dprint, QSTR(67062, " . "));
 	// ad_lftos(self,self.ad_randomupg,2,0,ad_BUFFER_DPRINT);
-	qc::ad_lftos(G->self, E(G->self)->ad_randomupg, 2.0f, 0.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	qc::ad_lftos(G->self, self->ad_randomupg, 2.0f, 0.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// dprint(" \bP\b ");
 	QBUILTIN(qb::dprint, QSTR(67063, " . "));
 	// ad_lftos(self,self.ad_randompoison,2,0,ad_BUFFER_DPRINT);
-	qc::ad_lftos(G->self, E(G->self)->ad_randompoison, 2.0f, 0.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	qc::ad_lftos(G->self, self->ad_randompoison, 2.0f, 0.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// dprint(" \bIn\b ");
 	QBUILTIN(qb::dprint, QSTR(67064, " .. "));
 	// ad_lftos(self,ad_randomprev[self.ad_randomindex], 2,0,ad_BUFFER_DPRINT);
-	qc::ArrayGet_ad_randomprev(E(G->self)->ad_randomindex);
+	qc::ArrayGet_ad_randomprev(self->ad_randomindex);
 	qc::ad_lftos(G->self, F(OFS_RETURN), 2.0f, 0.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// dprint(" \bPo\b "); dprint(ftos(self.ad_poisonous));
 	QBUILTIN(qb::dprint, QSTR(67066, " .. "));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, E(G->self)->ad_poisonous));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, self->ad_poisonous));
 	// if (self.health > 0) {
-	if (E(G->self)->health > 0.0f)
+	if (self->health > 0.0f)
 	{
 		// dprint(" \bHP\b "); dprint(ftos(self.health));
 		QBUILTIN(qb::dprint, QSTR(67067, " .. "));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, E(G->self)->health));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, self->health));
 	}
 	// dprint(" -"); dprint(self.ad_randomclass);
 	QBUILTIN(qb::dprint, QSTR(67068, " -"));
-	QBUILTIN(qb::dprint, QF(E(G->self)->ad_randomclass));
+	QBUILTIN(qb::dprint, QF(self->ad_randomclass));
 	// dprint(" ... ");
 	QBUILTIN(qb::dprint, QSTR(67069, " ... "));
 	// if (self.classname == "item_shells" || self.classname == "item_cells" ||
-	t0 = QCPP_SEQ(E(G->self)->classname, QSTR(51081, "item_shells"));
+	t0 = QCPP_SEQ(self->classname, QSTR(51081, "item_shells"));
 	if (!QI(t0))
 	{
-		t1 = QI(QCPP_SEQ(E(G->self)->classname, QSTR(51087, "item_cells")));
+		t1 = QI(QCPP_SEQ(self->classname, QSTR(51087, "item_cells")));
 	}
 	t0 = t0 || QF(t1);
 	if (!QI(t0))
 	{
 		// self.classname == "item_plasma") {
-		t1 = QI(QCPP_SEQ(E(G->self)->classname, QSTR(51086, "item_plasma")));
+		t1 = QI(QCPP_SEQ(self->classname, QSTR(51086, "item_plasma")));
 	}
 	if (t0 || QF(t1))
 	{
 		// dprint("box size (");
 		QBUILTIN(qb::dprint, QSTR(67070, "box size ("));
 		// if (self.spawnflags & ad_A_LARGE) dprint("LARGE)");
-		if ((float)((int)E(G->self)->spawnflags & (int)G->TRUE_) != 0.0f)
+		if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 		{
 			QBUILTIN(qb::dprint, QSTR(67071, "LARGE)"));
 			// else dprint("SMALL)");
@@ -3661,48 +3728,48 @@ void ad_rnd_displaydebug ()
 	}
 	else
 	{
-		QBUILTIN(qb::dprint, QF(E(G->self)->classname));
+		QBUILTIN(qb::dprint, QF(self->classname));
 		// dprint("\n");
 	}
 	QBUILTIN(qb::dprint, QSTR(53510, "\n"));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_chaosmode.qc:2064
 float ad_rnd_fetchrange (glm::vec3 ad_rndvec, float ad_rndno)
 {
-	QCPP_ENTERF(9889, 2);
+	const FnFrame frame (fnum::ad_rnd_fetchrange, 2);
 	// if (ad_rndno < ad_rndvec_x) return 1;
 	if (ad_rndno < ad_rndvec.x)
 	{
-		return QRET(1.0f);
+		return 1.0f;
 	}
 	// else if (ad_rndno < ad_rndvec_y) return 2;
 	if (ad_rndno < ad_rndvec.y)
 	{
-		return QRET(2.0f);
+		return 2.0f;
 	}
 	// else if (ad_rndno < ad_rndvec_z) return 3;
 	if (ad_rndno < ad_rndvec.z)
 	{
-		return QRET(3.0f);
+		return 3.0f;
 	}
 	// else return 4;
-	return QRET(4.0f);
+	return 4.0f;
 }
 
 // ad/ad_chaosmode.qc:2077
 float ad_rnd_validaterange (float ad_rndno)
 {
-	QCPP_ENTERF(9890, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_rnd_validaterange, 2);
 	float ad_ret_val;
 	// ad_ret_val = floor(ad_rndno);
 	ad_ret_val = qbi::floor(ad_rndno);
 	// while (ad_ret_val >= ad_RND_RETMAX) {
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(ad_ret_val >= G->VR_SHOVE_MINSPEED_)) break;
 		// ad_ret_val = ad_ret_val - ad_RND_RETMAX;
 		ad_ret_val = ad_ret_val - G->VR_SHOVE_MINSPEED_;
@@ -3714,16 +3781,18 @@ float ad_rnd_validaterange (float ad_rndno)
 		ad_ret_val = 1.0f;
 	}
 	// return ad_ret_val;
-	return QRET(ad_ret_val);
+	return ad_ret_val;
 }
 
 // ad/ad_chaosmode.qc:2089
 void ad_rnd_prevnumber (glm::vec3 ad_rndvec, float ad_prevind)
 {
-	QCPP_ENTERF(9891, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_rnd_prevnumber, 3);
+	const Ent self = game::self ();
 	float ad_rndgroup, t0;
 	// ad_rndgroup = ad_rnd_fetchrange(ad_rndvec, self.ad_randomized);
-	ad_rndgroup = qc::ad_rnd_fetchrange(ad_rndvec, E(G->self)->ad_randomized);
+	ad_rndgroup = qc::ad_rnd_fetchrange(ad_rndvec, self->ad_randomized);
 	// if (ad_randomprev[ad_prevind] > ad_RND_DUPOFFSET)
 	qc::ArrayGet_ad_randomprev(ad_prevind);
 	if (F(OFS_RETURN) > G->VR_GREN_BOUNCE_)
@@ -3737,76 +3806,78 @@ void ad_rnd_prevnumber (glm::vec3 ad_rndvec, float ad_prevind)
 	if (QI(t0))
 	{
 		// self.ad_randomized = self.ad_randomized + ad_RND_MIDDLE;
-		QSETF(G->self, fld::ad_randomized, 451468, E(G->self)->ad_randomized + G->MG3_BASE_HEALTH_);
+		self.set (&qfields::ad_randomized, self->ad_randomized + G->MG3_BASE_HEALTH_);
 		// self.ad_randomized = ad_rnd_validaterange(self.ad_randomized);
-		F(OFS_RETURN) = qc::ad_rnd_validaterange(E(G->self)->ad_randomized);
-		QSETF(G->self, fld::ad_randomized, 451472, F(OFS_RETURN));
+		F(OFS_RETURN) = qc::ad_rnd_validaterange(self->ad_randomized);
+		self.set (&qfields::ad_randomized, F(OFS_RETURN));
 		// ad_rndgroup = ad_RND_DUPOFFSET + ad_rnd_fetchrange(ad_rndvec, self.ad_randomized);
-		F(OFS_RETURN) = qc::ad_rnd_fetchrange(ad_rndvec, E(G->self)->ad_randomized);
+		F(OFS_RETURN) = qc::ad_rnd_fetchrange(ad_rndvec, self->ad_randomized);
 		ad_rndgroup = G->VR_GREN_BOUNCE_ + F(OFS_RETURN);
 	}
 	// ad_randomprev[ad_prevind] = ad_rndgroup;
 	qc::ArraySet_ad_randomprev(ad_prevind, ad_rndgroup);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_chaosmode.qc:2112
 void ad_rnd_resethealth (float ad_hpvalue)
 {
-	QCPP_ENTERF(9892, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_rnd_resethealth, 3);
+	const Ent self = game::self ();
 	// if (ad_randomflags & ad_RND_NORESETHP) return;
 	if ((float)((int)G->ad_randomflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else self.health = ad_hpvalue;
-	QSETF(G->self, fld::health, 451486, ad_hpvalue);
+	self.set (&qfields::health, ad_hpvalue);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_chaosmode.qc:2119
 void ad_rnd_resetspawnflags ()
 {
-	QCPP_ENTERF(9893, 13);
+	const FnFrame frame (fnum::ad_rnd_resetspawnflags, 13);
+	const Ent self = game::self ();
 	float t0;
 	// self.spawnflags = self.spawnflags - (self.spawnflags & 2);
-	t0 = E(G->self)->spawnflags - (float)((int)E(G->self)->spawnflags & (int)2.0f);
-	QSETF(G->self, fld::spawnflags, 451493, t0);
+	t0 = self->spawnflags - (float)((int)self->spawnflags & (int)2.0f);
+	self.set (&qfields::spawnflags, t0);
 	// self.spawnflags = self.spawnflags - (self.spawnflags & 4);
-	t0 = E(G->self)->spawnflags - (float)((int)E(G->self)->spawnflags & (int)4.0f);
-	QSETF(G->self, fld::spawnflags, 451499, t0);
+	t0 = self->spawnflags - (float)((int)self->spawnflags & (int)4.0f);
+	self.set (&qfields::spawnflags, t0);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_chaosmode.qc:2124
 void ad_rnd_resetzombieflags ()
 {
-	QCPP_ENTERF(9894, 19);
+	const FnFrame frame (fnum::ad_rnd_resetzombieflags, 19);
+	const Ent self = game::self ();
 	float t0;
 	// self.spawnflags = self.spawnflags - (self.spawnflags & 1);
-	t0 = E(G->self)->spawnflags - (float)((int)E(G->self)->spawnflags & (int)1.0f);
-	QSETF(G->self, fld::spawnflags, 451506, t0);
+	t0 = self->spawnflags - (float)((int)self->spawnflags & (int)1.0f);
+	self.set (&qfields::spawnflags, t0);
 	// self.spawnflags = self.spawnflags - (self.spawnflags & 2);
-	t0 = E(G->self)->spawnflags - (float)((int)E(G->self)->spawnflags & (int)2.0f);
-	QSETF(G->self, fld::spawnflags, 451512, t0);
+	t0 = self->spawnflags - (float)((int)self->spawnflags & (int)2.0f);
+	self.set (&qfields::spawnflags, t0);
 	// self.spawnflags = self.spawnflags - (self.spawnflags & 4);
-	t0 = E(G->self)->spawnflags - (float)((int)E(G->self)->spawnflags & (int)4.0f);
-	QSETF(G->self, fld::spawnflags, 451518, t0);
+	t0 = self->spawnflags - (float)((int)self->spawnflags & (int)4.0f);
+	self.set (&qfields::spawnflags, t0);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_chaosmode.qc:2133
 void ad_rnd_addpoison (float ad_rndperc)
 {
-	QCPP_ENTERF(9895, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_rnd_addpoison, 3);
+	const Ent self = game::self ();
 	// if (ad_randomflags & ad_RND_NOPOISON) return;
 	if ((float)((int)G->ad_randomflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_rndperc == 0) ad_rndperc = ad_RND_MIDDLE;
 	if (ad_rndperc == 0.0f)
@@ -3814,49 +3885,50 @@ void ad_rnd_addpoison (float ad_rndperc)
 		ad_rndperc = G->MG3_BASE_HEALTH_;
 	}
 	// if (self.ad_randompoison < ad_rndperc) self.ad_poisonous = ad_TRUE;
-	if (E(G->self)->ad_randompoison < ad_rndperc)
+	if (self->ad_randompoison < ad_rndperc)
 	{
-		QSETF(G->self, fld::ad_poisonous, 451531, G->TRUE_);
+		self.set (&qfields::ad_poisonous, G->TRUE_);
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_chaosmode.qc:2146
 float ad_rnd_CheckNoQuickLoad ()
 {
-	QCPP_ENTERF(9896, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_rnd_CheckNoQuickLoad, 2);
 	// dprint("\b[RND_LOAD]\b Checking load exceptions!\n");
 	QBUILTIN(qb::dprint, QSTR(67074, ".......... Checking load exceptions!\n"));
 	// if (ad_check_customflags(ad_savegamechaos) == ad_FALSE) return ad_FALSE;
 	F(OFS_RETURN) = qc::ad_check_customflags(G->ad_savegamechaos);
 	if (F(OFS_RETURN) == G->cVR_OffHand)
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if (ad_skill < ad_SKILL_EVIL) return ad_FALSE;
 	if (G->ad_skill < G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if (!(ad_savegamechaos & ad_RND_NOQUICKLOAD)) return ad_FALSE;
 	if (!QI((float)((int)G->ad_savegamechaos & (int)G->VR_HANDGUARD_MAIN_)))
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// return ad_TRUE;
-	return QRET(G->TRUE_);
+	return G->TRUE_;
 }
 
 // ad/ad_chaosmode.qc:2163
 float ad_rnd_CheckSaveGameReboot ()
 {
-	QCPP_ENTERF(9897, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_rnd_CheckSaveGameReboot, 2);
 	float ad_currentseed, ad_cleanflags, ad_cleansavegame;
 	// if (deathmatch > 0) return ad_FALSE;
 	if (G->deathmatch > 0.0f)
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// ad_randomflags = cvar("scratch3");
 	G->ad_randomflags = QBUILTINF(qb::cvar, QSTR(51105, "scratch3"));
@@ -3872,7 +3944,7 @@ float ad_rnd_CheckSaveGameReboot ()
 		// dprint("\b[RND_SYNC]\b Chaos Mode Disabled!\n");
 		QBUILTIN(qb::dprint, QSTR(67075, ".......... Chaos Mode Disabled!\n"));
 		// return ad_FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// else if (ad_cleanflags == 0 && ad_cleansavegame > 0) {
 	if ((ad_cleanflags == 0.0f) && (ad_cleansavegame > 0.0f))
@@ -3894,7 +3966,7 @@ float ad_rnd_CheckSaveGameReboot ()
 		// dprint("\b[RND_SYNC]\b Force Restart command!\n");
 		QBUILTIN(qb::dprint, QSTR(67079, ".......... Force Restart command!\n"));
 		// return ad_TRUE;
-		return QRET(G->TRUE_);
+		return G->TRUE_;
 	}
 	// else if (ad_cleanflags > 0 && ad_cleansavegame == 0) {
 	if ((ad_cleanflags > 0.0f) && (ad_cleansavegame == 0.0f))
@@ -3912,7 +3984,7 @@ float ad_rnd_CheckSaveGameReboot ()
 		// ad_savegameseed = ad_currentseed;
 		G->ad_savegameseed = ad_currentseed;
 		// return ad_FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// dprint("\b[RND_SYNC]\b Chaos (");
 	QBUILTIN(qb::dprint, QSTR(67080, ".......... Chaos ("));
@@ -3935,7 +4007,7 @@ float ad_rnd_CheckSaveGameReboot ()
 		// dprint(")\n");
 		QBUILTIN(qb::dprint, QSTR(62831, ")\n"));
 		// return ad_FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// dprint(") Wrong!\n");
 	QBUILTIN(qb::dprint, QSTR(67078, ") Wrong!\n"));
@@ -3945,13 +4017,13 @@ float ad_rnd_CheckSaveGameReboot ()
 	// dprint("\b[RND_SYNC]\b Force Restart command!\n");
 	QBUILTIN(qb::dprint, QSTR(67079, ".......... Force Restart command!\n"));
 	// return ad_TRUE;
-	return QRET(G->TRUE_);
+	return G->TRUE_;
 }
 
 // ad/ad_chaosmode.qc:2240
 float ad_simple_bitshift (float ad_number, float ad_exp)
 {
-	QCPP_ENTERF(9898, 2);
+	const FnFrame frame (fnum::ad_simple_bitshift, 2);
 	float ad_digit, ad_ret_val;
 	// ad_digit = fabs(ad_exp);
 	ad_digit = qbi::fabs(ad_exp);
@@ -3960,13 +4032,13 @@ float ad_simple_bitshift (float ad_number, float ad_exp)
 	// while (ad_digit > 0) {
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(ad_digit > 0.0f)) break;
 		// if (ad_ret_val <= 0) break;
 		if (ad_ret_val <= 0.0f)
 		{
 			// return ad_ret_val;
-			return QRET(ad_ret_val);
+			return ad_ret_val;
 		}
 		// if (ad_exp > 0) ad_ret_val = floor(ad_ret_val * 2);
 		if (ad_exp > 0.0f)
@@ -3983,13 +4055,13 @@ float ad_simple_bitshift (float ad_number, float ad_exp)
 	}
 	// }
 	// return ad_ret_val;
-	return QRET(ad_ret_val);
+	return ad_ret_val;
 }
 
 // ad/ad_chaosmode.qc:2260
 glm::vec3 ad_magicshift (glm::vec3 ad_seedvec, float bitshift)
 {
-	QCPP_ENTERF(9899, 2);
+	const FnFrame frame (fnum::ad_magicshift, 2);
 	float t0;
 	// if (bitshift > 0) {
 	if (bitshift > 0.0f)
@@ -3997,7 +4069,7 @@ glm::vec3 ad_magicshift (glm::vec3 ad_seedvec, float bitshift)
 		// while (bitshift --> 0) {
 		for (;;)
 		{
-			QCPP_LOOP(4);
+			frame.loop (4);
 			t0 = bitshift;
 			bitshift = t0 + -1.0f;
 			if (!(t0 > 0.0f)) goto s451712;
@@ -4015,7 +4087,7 @@ glm::vec3 ad_magicshift (glm::vec3 ad_seedvec, float bitshift)
 	// while (bitshift --> 0) {
 	for (;;)
 	{
-		QCPP_LOOP(4);
+		frame.loop (4);
 		t0 = bitshift;
 		bitshift = t0 + -1.0f;
 		if (!(t0 > 0.0f)) break;
@@ -4029,13 +4101,14 @@ glm::vec3 ad_magicshift (glm::vec3 ad_seedvec, float bitshift)
 	// }
 	// return ad_seedvec;
 s451712:
-	return QRET(ad_seedvec);
+	return ad_seedvec;
 }
 
 // ad/ad_chaosmode.qc:2285
 float ad_srandom (float ad_seedstart)
 {
-	QCPP_ENTERF(9900, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_srandom, 2);
 	float ad_ret_val;
 	glm::vec3 ad_seedval = QV(77501); // (read before written on a path: the VM's slot)
 	glm::vec3 v0, v1, v2, v3, v4, v5, v6, v7, v8;
@@ -4110,23 +4183,25 @@ float ad_srandom (float ad_seedstart)
 	// ad_ret_val = ad_rnd_validaterange(ad_ret_val);
 	ad_ret_val = qc::ad_rnd_validaterange(ad_ret_val);
 	// return ad_ret_val;
-	return QRET(ad_ret_val);
+	return ad_ret_val;
 }
 
 // ad/ad_chaosmode.qc:2325
 void ad_rnd_ResetRandomSeed (float ad_entrypoint)
 {
-	QCPP_ENTERF(9901, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_rnd_ResetRandomSeed, 2);
+	const Ent self = game::self ();
 	// if (deathmatch > 0) return;
 	if (G->deathmatch > 0.0f)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_check_randflags() == ad_FALSE) return;
 	F(OFS_RETURN) = qc::ad_check_randflags();
 	if (F(OFS_RETURN) == G->cVR_OffHand)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (ad_entrypoint & ad_RND_ACTIVERESET) {
 	if ((float)((int)ad_entrypoint & (int)G->SPAWNFLAG_SF_SILENT_WAKEUP_) != 0.0f)
@@ -4134,7 +4209,7 @@ void ad_rnd_ResetRandomSeed (float ad_entrypoint)
 		// cvar_set("scratch2", "0");
 		QBUILTIN(qb::cvar_set, QSTR(51104, "scratch2"), QSTR(53525, "0"));
 		// if (self.flags & ad_FL_CLIENT)
-		if ((float)((int)E(G->self)->flags & (int)G->FL_CLIENT_) != 0.0f)
+		if ((float)((int)self->flags & (int)G->FL_CLIENT_) != 0.0f)
 		{
 			// sprint (self, "\b[RND_RESET]\b Level Seed reset!\n");
 			qc::sprint(G->self, QSTR(67085, "........... Level Seed reset!\n"));
@@ -4143,7 +4218,7 @@ void ad_rnd_ResetRandomSeed (float ad_entrypoint)
 		}
 		QBUILTIN(qb::dprint, QSTR(67085, "........... Level Seed reset!\n"));
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if (ad_entrypoint & ad_RND_NORESETCHLVL) {
 	if ((float)((int)ad_entrypoint & (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_) != 0.0f)
@@ -4160,7 +4235,7 @@ void ad_rnd_ResetRandomSeed (float ad_entrypoint)
 		}
 		QBUILTIN(qb::dprint, QSTR(67087, "............ Level Seed not changed!\n"));
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if (ad_entrypoint & ad_RND_NORESETDEATH) {
 	if ((float)((int)ad_entrypoint & (int)G->QVR_VRBITS0_HANDSTRACKED_) != 0.0f)
@@ -4173,14 +4248,13 @@ void ad_rnd_ResetRandomSeed (float ad_entrypoint)
 			// dprint ("\b[RND_DEATH]\b Level Seed reset!\n");
 			QBUILTIN(qb::dprint, QSTR(67086, "........... Level Seed reset!\n"));
 			// };
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// else dprint ("\b[RND_DEATH]\b Level Seed not changed!\n");
 		QBUILTIN(qb::dprint, QSTR(67088, "........... Level Seed not changed!\n"));
 	}
 	// };
 s451852:
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

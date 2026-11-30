@@ -7,6 +7,7 @@
 #include "decls/vr_ad.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -15,18 +16,30 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int health = 48;
-constexpr int items = 58;
-constexpr int ad_moditems = 3188;
-constexpr int weapon = 50;
-constexpr int max_health = 79;
-constexpr int ad_mega_health = 3195;
 } // namespace fld
 namespace qb
 {
 constexpr int cvar = 38;
 constexpr int dprint = 22;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int ad_Client_SetEvilFlag = 10397;
+constexpr int ad_Client_ClearEvilFlag = 10398;
+constexpr int ad_Client_SetEvilSkill = 10399;
+constexpr int ad_Client_SyncEvilmode = 10400;
+constexpr int ad_Client_SyncPrevEvilmode = 10401;
+constexpr int ad_Client_QueryEvilmode = 10402;
+constexpr int ad_Client_QueryEvilskill = 10403;
+constexpr int ad_Client_CheckMaxHP = 10404;
+constexpr int ad_Client_CheckEvilInv = 10405;
+constexpr int ad_Client_SetupEvilmode = 10406;
+constexpr int ad_Client_ResetEvilmode = 10407;
+constexpr int ad_Client_DispEvilmsg = 10408;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -35,40 +48,41 @@ namespace qc
 // ad/ad_client_evilmode.qc:9
 void ad_Client_SetEvilFlag ()
 {
-	QCPP_ENTERF(10397, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_Client_SetEvilFlag, 3);
 	// void() ad_Client_SetEvilFlag = { cvar_set("scratch4", "1"); };
 	I(OFS_PARM0) = QSTR(51106, "scratch4");
 	I(OFS_PARM1) = QSTR(54853, "1");
 	QCPP_BUILTIN(488132, 2, 49); // cvar_set
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_client_evilmode.qc:10
 void ad_Client_ClearEvilFlag ()
 {
-	QCPP_ENTERF(10398, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_Client_ClearEvilFlag, 3);
 	// void() ad_Client_ClearEvilFlag = { cvar_set("scratch4", "0"); };
 	I(OFS_PARM0) = QSTR(51106, "scratch4");
 	I(OFS_PARM1) = QSTR(53525, "0");
 	QCPP_BUILTIN(488136, 2, 49); // cvar_set
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_client_evilmode.qc:11
 void ad_Client_SetEvilSkill ()
 {
-	QCPP_ENTERF(10399, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_Client_SetEvilSkill, 2);
 	// void() ad_Client_SetEvilSkill = { VR_AD_SetSkill(ad_SKILL_EVIL); ad_skill = ad_SKILL_EVIL; };
 	F(OFS_PARM0) = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
 	QCPP_CALL(488139, 1, qct::VR_AD_SetSkill);
 	G->ad_skill = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_client_evilmode.qc:18
 void ad_Client_SyncEvilmode ()
 {
-	QCPP_ENTERF(10400, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_Client_SyncEvilmode, 2);
 	bool t0;
 	// if (cvar("scratch4") > 0) {
 	t0 = QBUILTINF(qb::cvar, QSTR(51106, "scratch4")) > 0.0f;
@@ -82,13 +96,13 @@ void ad_Client_SyncEvilmode ()
 		G->ad_oskill = -1.0f;
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_client_evilmode.qc:33
 void ad_Client_SyncPrevEvilmode ()
 {
-	QCPP_ENTERF(10401, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_Client_SyncPrevEvilmode, 2);
 	// if (ad_oskill >= ad_SKILL_EVIL) {
 	if (G->ad_oskill >= G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
@@ -102,46 +116,48 @@ void ad_Client_SyncPrevEvilmode ()
 		G->ad_oskill = -1.0f;
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_client_evilmode.qc:49
 float ad_Client_QueryEvilmode ()
 {
-	QCPP_ENTERF(10402, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_Client_QueryEvilmode, 2);
 	bool t0;
 	// if (cvar("scratch4") > 0 || ad_skill >= ad_SKILL_EVIL) return ad_TRUE;
 	t0 = QBUILTINF(qb::cvar, QSTR(51106, "scratch4")) > 0.0f;
 	if (t0 || (G->ad_skill >= G->QVR_HS_RIGHT_SHOULDER_HOLSTER_))
 	{
-		return QRET(G->TRUE_);
+		return G->TRUE_;
 	}
 	// else return ad_FALSE;
-	return QRET(0.0f);
+	return 0.0f;
 }
 
 // ad/ad_client_evilmode.qc:56
 float ad_Client_QueryEvilskill ()
 {
-	QCPP_ENTERF(10403, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_Client_QueryEvilskill, 2);
 	// if (ad_skill >= ad_SKILL_EVIL) return ad_TRUE;
 	if (G->ad_skill >= G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
-		return QRET(G->TRUE_);
+		return G->TRUE_;
 	}
 	// else return ad_FALSE;
-	return QRET(0.0f);
+	return 0.0f;
 }
 
 // ad/ad_client_evilmode.qc:65
 void ad_Client_CheckMaxHP (int ad_targ, float ad_hpminimum)
 {
-	QCPP_ENTERF(10404, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_Client_CheckMaxHP, 4);
 	float t0;
 	// if (ad_targ.health > ad_targ.max_health) ad_targ.health = ad_targ.max_health;
 	if (E(ad_targ)->health > E(ad_targ)->max_health)
 	{
-		QSETF(ad_targ, fld::health, 488176, E(ad_targ)->max_health);
+		Ent (ad_targ).set (&qfields::health, E(ad_targ)->max_health);
 	}
 	// if (ad_hpminimum && ad_targ.health < (ad_targ.max_health/2))
 	t0 = ad_hpminimum != 0.0f;
@@ -152,16 +168,16 @@ void ad_Client_CheckMaxHP (int ad_targ, float ad_hpminimum)
 	if (ad_hpminimum && t0)
 	{
 		// ad_targ.health = ad_targ.max_health/2;
-		QSETF(ad_targ, fld::health, 488188, E(ad_targ)->max_health / 2.0f);
+		Ent (ad_targ).set (&qfields::health, E(ad_targ)->max_health / 2.0f);
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_client_evilmode.qc:76
 void ad_Client_CheckEvilInv (int ad_targ)
 {
-	QCPP_ENTERF(10405, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_Client_CheckEvilInv, 1);
 	float t0;
 	// if (ad_Client_QueryEvilmode()) {
 	t0 = qc::ad_Client_QueryEvilmode() != 0.0f;
@@ -171,46 +187,48 @@ void ad_Client_CheckEvilInv (int ad_targ)
 		if (!QI((float)((int)E(ad_targ)->ad_moditems & (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_)))
 		{
 			// ad_targ.items = ad_targ.items | ad_IT_AXE;
-			QSETF(ad_targ, fld::items, 488199, (float)((int)E(ad_targ)->items | (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_));
+			Ent (ad_targ).set (&qfields::items, (float)((int)E(ad_targ)->items | (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_));
 			// ad_targ.ad_moditems = ad_targ.ad_moditems | ad_IT_UPGRADE_AXE;
-			QSETF(ad_targ, fld::ad_moditems, 488203, (float)((int)E(ad_targ)->ad_moditems | (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_));
+			Ent (ad_targ).set (&qfields::ad_moditems, (float)((int)E(ad_targ)->ad_moditems | (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_));
 			// ad_targ.ad_moditems = ad_targ.ad_moditems - (ad_targ.ad_moditems & ad_IT_UPGRADE_GHOOK);
 			t0 = E(ad_targ)->ad_moditems - (float)((int)E(ad_targ)->ad_moditems & (int)G->VR_HANDGUARD_MAIN_);
-			QSETF(ad_targ, fld::ad_moditems, 488209, t0);
+			Ent (ad_targ).set (&qfields::ad_moditems, t0);
 			// ad_targ.weapon = ad_IT_AXE;
-			QSETF(ad_targ, fld::weapon, 488211, G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
+			Ent (ad_targ).set (&qfields::weapon, G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
 			// ad_W_SetCurrentAmmo(ad_targ);
 			qc::ad_W_SetCurrentAmmo(ad_targ);
 		}
 		// };
 	}
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_client_evilmode.qc:97
 void ad_Client_SetupEvilmode ()
 {
-	QCPP_ENTERF(10406, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_Client_SetupEvilmode, 2);
+	const Ent self = game::self ();
 	// dprint("\b[SKILL4]\b EvilMode Enabled!\n");
 	QBUILTIN(qb::dprint, QSTR(67827, "........ EvilMode Enabled!\n"));
 	// ad_Client_SetEvilFlag();
 	qc::ad_Client_SetEvilFlag();
 	// self.max_health = ad_HEAL_EVILMAX;
-	QSETF(G->self, fld::max_health, 488219, G->MG3_BASE_HEALTH_);
+	self.set (&qfields::max_health, G->MG3_BASE_HEALTH_);
 	// self.ad_mega_health = ad_HEAL_PLAYMAX;
-	QSETF(G->self, fld::ad_mega_health, 488221, G->VR_SHOVE_MINSPEED_);
+	self.set (&qfields::ad_mega_health, G->VR_SHOVE_MINSPEED_);
 	// ad_Client_CheckMaxHP(self, ad_FALSE);
 	qc::ad_Client_CheckMaxHP(G->self, G->cVR_OffHand);
 	// ad_Client_CheckEvilInv(self);
 	qc::ad_Client_CheckEvilInv(G->self);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_client_evilmode.qc:113
 void ad_Client_ResetEvilmode (float ad_prevskill)
 {
-	QCPP_ENTERF(10407, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_Client_ResetEvilmode, 2);
+	const Ent self = game::self ();
 	float t0, t1;
 	// dprint("\b[SKILL4]\b EvilMode Disabled!\n");
 	QBUILTIN(qb::dprint, QSTR(67828, "........ EvilMode Disabled!\n"));
@@ -220,9 +238,9 @@ void ad_Client_ResetEvilmode (float ad_prevskill)
 	if (E(G->world)->ad_player_health.z <= 0.0f)
 	{
 		// self.max_health = ad_HEAL_PLAYMAX;
-		QSETF(G->self, fld::max_health, 488235, G->VR_SHOVE_MINSPEED_);
+		self.set (&qfields::max_health, G->VR_SHOVE_MINSPEED_);
 		// self.ad_mega_health = ad_HEAL_MEGAMAX;
-		QSETF(G->self, fld::ad_mega_health, 488237, G->VR_THROW_MISSILE_SPEED_);
+		self.set (&qfields::ad_mega_health, G->VR_THROW_MISSILE_SPEED_);
 		// else {
 		// if ( (world.ad_player_health_z & ad_HP_EASY && ad_skill == ad_SKILL_EASY) ||
 	}
@@ -256,22 +274,22 @@ void ad_Client_ResetEvilmode (float ad_prevskill)
 			// if (world.ad_player_health_x <= 0) self.max_health = ad_HEAL_PLAYMAX;
 			if (E(G->world)->ad_player_health.x <= 0.0f)
 			{
-				QSETF(G->self, fld::max_health, 488270, G->VR_SHOVE_MINSPEED_);
+				self.set (&qfields::max_health, G->VR_SHOVE_MINSPEED_);
 				// else self.max_health = world.ad_player_health_x;
 			}
 			else
 			{
-				QSETF(G->self, fld::max_health, 488274, E(G->world)->ad_player_health.x);
+				self.set (&qfields::max_health, E(G->world)->ad_player_health.x);
 				// if (world.ad_player_health_y <= 0) self.ad_mega_health = ad_HEAL_MEGAMAX;
 			}
 			if (E(G->world)->ad_player_health.y <= 0.0f)
 			{
-				QSETF(G->self, fld::ad_mega_health, 488279, G->VR_THROW_MISSILE_SPEED_);
+				self.set (&qfields::ad_mega_health, G->VR_THROW_MISSILE_SPEED_);
 				// else self.ad_mega_health = world.ad_player_health_y;
 			}
 			else
 			{
-				QSETF(G->self, fld::ad_mega_health, 488283, E(G->world)->ad_player_health.y);
+				self.set (&qfields::ad_mega_health, E(G->world)->ad_player_health.y);
 				// ad_Client_CheckMaxHP(self, ad_FALSE);
 			}
 		}
@@ -281,7 +299,7 @@ void ad_Client_ResetEvilmode (float ad_prevskill)
 	if (ad_prevskill >= G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
 		// if (self.ad_moditems & ad_IT_UPGRADE_AXE) {
-		if ((float)((int)E(G->self)->ad_moditems & (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_) != 0.0f)
+		if ((float)((int)self->ad_moditems & (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_) != 0.0f)
 		{
 			// sprint(self, "Shadow Axe removed!\n");
 			qc::sprint(G->self, QSTR(67829, "Shadow Axe removed!\n"));
@@ -290,24 +308,24 @@ void ad_Client_ResetEvilmode (float ad_prevskill)
 			// stuffcmd(self, "bf\n");
 			qc::stuffcmd(G->self, QSTR(53897, "bf\n"));
 			// self.ad_moditems = self.ad_moditems - (self.ad_moditems & ad_IT_UPGRADE_AXE);
-			t0 = E(G->self)->ad_moditems - (float)((int)E(G->self)->ad_moditems & (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
-			QSETF(G->self, fld::ad_moditems, 488307, t0);
+			t0 = self->ad_moditems - (float)((int)self->ad_moditems & (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
+			self.set (&qfields::ad_moditems, t0);
 			// self.items = self.items | ad_IT_AXE;
-			QSETF(G->self, fld::items, 488311, (float)((int)E(G->self)->items | (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_));
+			self.set (&qfields::items, (float)((int)self->items | (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_));
 			// self.weapon = ad_IT_AXE;
-			QSETF(G->self, fld::weapon, 488313, G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
+			self.set (&qfields::weapon, G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
 			// ad_W_SetCurrentAmmo(self);
 			qc::ad_W_SetCurrentAmmo(G->self);
 		}
 		// };
 	}
-	QCPP_LEAVE(); return;
 }
 
 // ad/ad_client_evilmode.qc:157
 void ad_Client_DispEvilmsg ()
 {
-	QCPP_ENTERF(10408, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_Client_DispEvilmsg, 1);
 	float ad_rndmsg;
 	// ad_rndmsg = floor(random()*10);
 	ad_rndmsg = qbi::floor(qbi::random() * 10.0f);
@@ -368,7 +386,6 @@ void ad_Client_DispEvilmsg ()
 	// stuffcmd(self, "bf\n");
 	qc::stuffcmd(G->self, QSTR(53897, "bf\n"));
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

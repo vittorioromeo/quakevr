@@ -4,6 +4,7 @@
 #include "decls/ad.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -18,6 +19,50 @@ namespace qb
 constexpr int makevectors = 2;
 constexpr int vectoyaw = 12;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int ad_crandom = 9690;
+constexpr int ad_mathlib_bitvalue = 9691;
+constexpr int ad_mathlib_sqrt = 9692;
+constexpr int ad_mathlib_sin = 9693;
+constexpr int ad_mathlib_cos = 9694;
+constexpr int ad_mathlib_fast_pow = 9695;
+constexpr int ad_mathlib_pow = 9696;
+constexpr int ad_mathlib_bitshift = 9697;
+constexpr int ad_mathlib_powbit = 9698;
+constexpr int ad_mathlib_divisible = 9699;
+constexpr int ad_mathlib_truncate = 9700;
+constexpr int ad_mod = 9701;
+constexpr int ad_anglemod = 9702;
+constexpr int ad_vectormod = 9703;
+constexpr int ad_angcomp = 9704;
+constexpr int ad_mathlib_min = 9705;
+constexpr int ad_mathlib_min3 = 9706;
+constexpr int ad_mathlib_min4 = 9707;
+constexpr int ad_mathlib_min5 = 9708;
+constexpr int ad_mathlib_min6 = 9709;
+constexpr int ad_mathlib_min7 = 9710;
+constexpr int ad_mathlib_min8 = 9711;
+constexpr int ad_mathlib_max = 9712;
+constexpr int ad_mathlib_max3 = 9713;
+constexpr int ad_mathlib_max4 = 9714;
+constexpr int ad_mathlib_max5 = 9715;
+constexpr int ad_mathlib_max6 = 9716;
+constexpr int ad_mathlib_max7 = 9717;
+constexpr int ad_mathlib_max8 = 9718;
+constexpr int ad_mathlib_bound = 9719;
+constexpr int ad_mathlib_randomvec = 9720;
+constexpr int ad_rad2deg = 9721;
+constexpr int ad_deg2rad = 9722;
+constexpr int ad_mathlib_vectorotateY = 9724;
+constexpr int ad_mathlib_vectorotateZ = 9725;
+constexpr int ad_mathlib_tan = 9726;
+constexpr int ad_mathlib_atan2 = 9727;
+constexpr int ad_mathlib_vectoangles = 9728;
+constexpr int ad_mathlib_makevectors = 9729;
+} // namespace fnum
+using game::FnFrame;
 } // namespace
 
 namespace qc
@@ -26,25 +71,26 @@ namespace qc
 // ad/ad_mathlib.qc:18
 float ad_crandom ()
 {
-	QCPP_ENTERF(9690, 1);
+	const FnFrame frame (fnum::ad_crandom, 1);
 	float t0;
 	// float() ad_crandom = { return 2*(random() - 0.5); };
 	t0 = qbi::random() - 0.5f;
-	return QRET(2.0f * t0);
+	return 2.0f * t0;
 }
 
 // ad/ad_mathlib.qc:46
 float ad_mathlib_bitvalue (float ad_bitvalue, float ad_bitflag)
 {
-	QCPP_ENTERF(9691, 3);
+	const FnFrame frame (fnum::ad_mathlib_bitvalue, 3);
 	// return floor( (ad_bitvalue & ad_bitflag) / ad_bitflag);
-	return QRET(qbi::floor((float)((int)ad_bitvalue & (int)ad_bitflag) / ad_bitflag));
+	return qbi::floor((float)((int)ad_bitvalue & (int)ad_bitflag) / ad_bitflag);
 }
 
 // ad/ad_mathlib.qc:54
 float ad_mathlib_sqrt (float ad_num)
 {
-	QCPP_ENTERF(9692, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_mathlib_sqrt, 2);
 	float ad_apr;
 	// if(ad_mathlib_accuracy <= 0) ad_mathlib_accuracy = 0.001;
 	if (G->ad_mathlib_accuracy <= 0.0f)
@@ -54,7 +100,7 @@ float ad_mathlib_sqrt (float ad_num)
 	// if (ad_num < ad_mathlib_accuracy) return 0;
 	if (ad_num < G->ad_mathlib_accuracy)
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if (ad_num>1) ad_apr = ad_num;
 	if (ad_num > 1.0f)
@@ -68,18 +114,19 @@ float ad_mathlib_sqrt (float ad_num)
 		// ad_apr = (ad_num + (ad_apr * ad_apr)) / (2 * ad_apr);
 	}
 s443896:
-	QCPP_LOOP(7);
+	frame.loop (7);
 	ad_apr = (ad_num + (ad_apr * ad_apr)) / (2.0f * ad_apr);
 	// while (fabs((ad_apr * ad_apr) - ad_num) > (ad_num * ad_mathlib_accuracy));
 	if (qbi::fabs((ad_apr * ad_apr) - ad_num) > (ad_num * G->ad_mathlib_accuracy)) goto s443896;
 	// return ad_apr;
-	return QRET(ad_apr);
+	return ad_apr;
 }
 
 // ad/ad_mathlib.qc:74
 float ad_mathlib_sin (float ad_num)
 {
-	QCPP_ENTERF(9693, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_mathlib_sin, 6);
 	glm::vec3 ad_ang, ad_vf, ad_vu, ad_vr;
 	// ad_vf = v_forward;
 	ad_vf = G->v_forward;
@@ -100,13 +147,14 @@ float ad_mathlib_sin (float ad_num)
 	// v_right = ad_vr;
 	G->v_right = ad_vr;
 	// return ad_num;
-	return QRET(ad_num);
+	return ad_num;
 }
 
 // ad/ad_mathlib.qc:97
 float ad_mathlib_cos (float ad_num)
 {
-	QCPP_ENTERF(9694, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_mathlib_cos, 6);
 	glm::vec3 ad_ang, ad_vf, ad_vu, ad_vr;
 	// ad_vf = v_forward;
 	ad_vf = G->v_forward;
@@ -127,13 +175,13 @@ float ad_mathlib_cos (float ad_num)
 	// v_right = ad_vr;
 	G->v_right = ad_vr;
 	// return ad_num;
-	return QRET(ad_num);
+	return ad_num;
 }
 
 // ad/ad_mathlib.qc:124
 float ad_mathlib_fast_pow (float ad_a, float ad_b)
 {
-	QCPP_ENTERF(9695, 2);
+	const FnFrame frame (fnum::ad_mathlib_fast_pow, 2);
 	float ad_fb, ad_n, ad_bit, ad_factor;
 	// ad_fb = fabs(ad_b);
 	ad_fb = qbi::fabs(ad_b);
@@ -146,7 +194,7 @@ float ad_mathlib_fast_pow (float ad_a, float ad_b)
 	// while (ad_bit <= ad_fb)
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(ad_bit <= ad_fb)) break;
 		// if (ad_fb&ad_bit)
 		if ((float)((int)ad_fb & (int)ad_bit) != 0.0f)
@@ -164,16 +212,17 @@ float ad_mathlib_fast_pow (float ad_a, float ad_b)
 	if (ad_b < 0.0f)
 	{
 		// return 1/ad_n;
-		return QRET(1.0f / ad_n);
+		return 1.0f / ad_n;
 	}
 	// return ad_n;
-	return QRET(ad_n);
+	return ad_n;
 }
 
 // ad/ad_mathlib.qc:145
 float ad_mathlib_pow (float ad_a, float ad_b)
 {
-	QCPP_ENTERF(9696, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_mathlib_pow, 2);
 	float ad_e1, ad_e2, ad_f, ad_i, t0;
 	// if (ad_mathlib_accuracy <= 0)
 	if (G->ad_mathlib_accuracy <= 0.0f)
@@ -186,7 +235,7 @@ float ad_mathlib_pow (float ad_a, float ad_b)
 	{
 		// return ad_mathlib_fast_pow(ad_a, rint(ad_b));
 		F(OFS_RETURN) = qbi::rint(ad_b);
-		return QRET(qc::ad_mathlib_fast_pow(ad_a, F(OFS_RETURN)));
+		return qc::ad_mathlib_fast_pow(ad_a, F(OFS_RETURN));
 	}
 	// ad_f = (ad_a - 1) / (ad_a + 1);
 	ad_f = (ad_a - 1.0f) / (ad_a + 1.0f);
@@ -201,7 +250,7 @@ float ad_mathlib_pow (float ad_a, float ad_b)
 	// while(fabs(ad_e2) > ad_mathlib_accuracy)
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(qbi::fabs(ad_e2) > G->ad_mathlib_accuracy)) break;
 		// ad_e1 = ad_e1 + ad_e2;
 		ad_e1 = ad_e1 + ad_e2;
@@ -222,7 +271,7 @@ float ad_mathlib_pow (float ad_a, float ad_b)
 	// while(fabs(ad_e2) > ad_mathlib_accuracy)
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(qbi::fabs(ad_e2) > G->ad_mathlib_accuracy)) break;
 		// ad_e1 = ad_e1 + ad_e2;
 		ad_e1 = ad_e1 + ad_e2;
@@ -233,13 +282,13 @@ float ad_mathlib_pow (float ad_a, float ad_b)
 	}
 	// }
 	// return ad_e1;
-	return QRET(ad_e1);
+	return ad_e1;
 }
 
 // ad/ad_mathlib.qc:198
 float ad_mathlib_bitshift (float ad_number, float ad_exp)
 {
-	QCPP_ENTERF(9697, 3);
+	const FnFrame frame (fnum::ad_mathlib_bitshift, 3);
 	float ad_bit, ad_fexp;
 	// ad_bit = 1;
 	ad_bit = 1.0f;
@@ -250,7 +299,7 @@ float ad_mathlib_bitshift (float ad_number, float ad_exp)
 	// while (ad_bit <= ad_fexp) {
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(ad_bit <= ad_fexp)) break;
 		// if (ad_fexp & ad_bit) {
 		if ((float)((int)ad_fexp & (int)ad_bit) != 0.0f)
@@ -271,13 +320,13 @@ float ad_mathlib_bitshift (float ad_number, float ad_exp)
 	}
 	// }
 	// return ad_number;
-	return QRET(ad_number);
+	return ad_number;
 }
 
 // ad/ad_mathlib.qc:218
 float ad_mathlib_powbit (float ad_pow_loop, float ad_pow_bit)
 {
-	QCPP_ENTERF(9698, 4);
+	const FnFrame frame (fnum::ad_mathlib_powbit, 4);
 	float ad_pow_num, ad_pow_counter;
 	// ad_pow_num = ad_pow_bit;
 	ad_pow_num = ad_pow_bit;
@@ -291,7 +340,7 @@ float ad_mathlib_powbit (float ad_pow_loop, float ad_pow_bit)
 	// while (ad_pow_counter < ad_pow_loop) {
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(ad_pow_counter < ad_pow_loop)) break;
 		// ad_pow_num = ad_pow_num * ad_pow_bit;
 		ad_pow_num = ad_pow_num * ad_pow_bit;
@@ -300,25 +349,25 @@ float ad_mathlib_powbit (float ad_pow_loop, float ad_pow_bit)
 	}
 	// }
 	// return ad_pow_num;
-	return QRET(ad_pow_num);
+	return ad_pow_num;
 }
 
 // ad/ad_mathlib.qc:236
 float ad_mathlib_divisible (float ad_divnum, float ad_divider)
 {
-	QCPP_ENTERF(9699, 3);
+	const FnFrame frame (fnum::ad_mathlib_divisible, 3);
 	float ad_retval;
 	// ad_retval = 0;
 	ad_retval = 0.0f;
 	// if (ad_divider > ad_divnum) return ad_retval;
 	if (ad_divider > ad_divnum)
 	{
-		return QRET(ad_retval);
+		return ad_retval;
 	}
 	// while (ad_divnum >= ad_divider) {
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(ad_divnum >= ad_divider)) break;
 		// ad_divnum = ad_divnum - ad_divider;
 		ad_divnum = ad_divnum - ad_divider;
@@ -327,13 +376,13 @@ float ad_mathlib_divisible (float ad_divnum, float ad_divider)
 	}
 	// }
 	// return ad_retval;
-	return QRET(ad_retval);
+	return ad_retval;
 }
 
 // ad/ad_mathlib.qc:253
 float ad_mathlib_truncate (float ad_trnum, float ad_topbit, float ad_botbit)
 {
-	QCPP_ENTERF(9700, 4);
+	const FnFrame frame (fnum::ad_mathlib_truncate, 4);
 	float ad_tr_pow, ad_tr_counter, ad_tr_result;
 	// ad_tr_counter = 0;
 	ad_tr_counter = 0.0f;
@@ -342,7 +391,7 @@ float ad_mathlib_truncate (float ad_trnum, float ad_topbit, float ad_botbit)
 	// while (ad_tr_pow < ad_trnum) {
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(ad_tr_pow < ad_trnum)) break;
 		// ad_tr_counter = ad_tr_counter + 1;
 		ad_tr_counter = ad_tr_counter + 1.0f;
@@ -353,7 +402,7 @@ float ad_mathlib_truncate (float ad_trnum, float ad_topbit, float ad_botbit)
 	// while (ad_tr_counter > 0) {
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(ad_tr_counter > 0.0f)) break;
 		// ad_tr_pow = ad_tr_pow / 10;
 		ad_tr_pow = ad_tr_pow / 10.0f;
@@ -372,33 +421,33 @@ float ad_mathlib_truncate (float ad_trnum, float ad_topbit, float ad_botbit)
 	// ad_trnum = ad_trnum / ad_tr_pow;
 	ad_trnum = ad_trnum / ad_tr_pow;
 	// return ad_trnum;
-	return QRET(ad_trnum);
+	return ad_trnum;
 }
 
 // ad/ad_mathlib.qc:289
 float ad_mod (float ad_a, float ad_b)
 {
-	QCPP_ENTERF(9701, 2);
+	const FnFrame frame (fnum::ad_mod, 2);
 	float t0;
 	// return ad_a - (floor(ad_a / ad_b) * ad_b);
 	t0 = qbi::floor(ad_a / ad_b) * ad_b;
-	return QRET(ad_a - t0);
+	return ad_a - t0;
 }
 
 // ad/ad_mathlib.qc:299
 float ad_anglemod (float ad_v)
 {
-	QCPP_ENTERF(9702, 2);
+	const FnFrame frame (fnum::ad_anglemod, 2);
 	float t0;
 	// return ad_v - floor(ad_v/360) * 360;
 	t0 = qbi::floor(ad_v / 360.0f) * 360.0f;
-	return QRET(ad_v - t0);
+	return ad_v - t0;
 }
 
 // ad/ad_mathlib.qc:306
 glm::vec3 ad_vectormod (glm::vec3 ad_targang)
 {
-	QCPP_ENTERF(9703, 2);
+	const FnFrame frame (fnum::ad_vectormod, 2);
 	glm::vec3 ad_finang;
 	// ad_finang_x = ad_anglemod(ad_targang_x);
 	ad_finang.x = qc::ad_anglemod(ad_targang.x);
@@ -407,13 +456,13 @@ glm::vec3 ad_vectormod (glm::vec3 ad_targang)
 	// ad_finang_z = ad_anglemod(ad_targang_z);
 	ad_finang.z = qc::ad_anglemod(ad_targang.z);
 	// return ad_finang;
-	return QRET(ad_finang);
+	return ad_finang;
 }
 
 // ad/ad_mathlib.qc:332
 float ad_angcomp (float ad_y1, float ad_y2)
 {
-	QCPP_ENTERF(9704, 2);
+	const FnFrame frame (fnum::ad_angcomp, 2);
 	float ad_answer;
 	// ad_y1 = ad_anglemod(ad_y1);
 	ad_y1 = qc::ad_anglemod(ad_y1);
@@ -427,7 +476,7 @@ float ad_angcomp (float ad_y1, float ad_y2)
 		// ad_answer = ad_answer - 360;
 		ad_answer = ad_answer - 360.0f;
 		// return ad_answer;
-		return QRET(ad_answer);
+		return ad_answer;
 	}
 	// else if (ad_answer < -180)
 	if (ad_answer < -180.0f)
@@ -436,27 +485,27 @@ float ad_angcomp (float ad_y1, float ad_y2)
 		ad_answer = ad_answer + 360.0f;
 	}
 	// return ad_answer;
-	return QRET(ad_answer);
+	return ad_answer;
 }
 
 // ad/ad_mathlib.qc:350
 float ad_mathlib_min (float ad_a, float ad_b)
 {
-	QCPP_ENTERF(9705, 2);
+	const FnFrame frame (fnum::ad_mathlib_min, 2);
 	// if (ad_a<ad_b)
 	if (ad_a < ad_b)
 	{
 		// return ad_a;
-		return QRET(ad_a);
+		return ad_a;
 	}
 	// return ad_b;
-	return QRET(ad_b);
+	return ad_b;
 }
 
 // ad/ad_mathlib.qc:358
 float ad_mathlib_min3 (float ad_a, float ad_b, float ad_c)
 {
-	QCPP_ENTERF(9706, 2);
+	const FnFrame frame (fnum::ad_mathlib_min3, 2);
 	// if (ad_a<ad_b)
 	if (ad_a < ad_b)
 	{
@@ -464,65 +513,68 @@ float ad_mathlib_min3 (float ad_a, float ad_b, float ad_c)
 		if (ad_c < ad_a)
 		{
 			// return ad_c;
-			return QRET(ad_c);
+			return ad_c;
 		}
 		// return ad_a;
-		return QRET(ad_a);
+		return ad_a;
 	}
 	// if (ad_c<ad_b)
 	if (ad_c < ad_b)
 	{
 		// return ad_c;
-		return QRET(ad_c);
+		return ad_c;
 	}
 	// return ad_b;
-	return QRET(ad_b);
+	return ad_b;
 }
 
 // ad/ad_mathlib.qc:376
 float ad_mathlib_min4 (float ad_a, float ad_b, float ad_c, float ad_d)
 {
-	QCPP_ENTERF(9707, 4);
+	const FnFrame frame (fnum::ad_mathlib_min4, 4);
 	// return ad_mathlib_min(ad_mathlib_min3(ad_a,ad_b,ad_c),ad_d);
-	return QRET(qc::ad_mathlib_min(qc::ad_mathlib_min3(ad_a, ad_b, ad_c), ad_d));
+	return qc::ad_mathlib_min(qc::ad_mathlib_min3(ad_a, ad_b, ad_c), ad_d);
 }
 
 // ad/ad_mathlib.qc:380
 float ad_mathlib_min5 (float ad_a, float ad_b, float ad_c, float ad_d, float ad_e)
 {
-	QCPP_ENTERF(9708, 4);
+	const FnFrame frame (fnum::ad_mathlib_min5, 4);
 	// return ad_mathlib_min3(ad_mathlib_min3(ad_a,ad_b,ad_c),ad_d,ad_e);
-	return QRET(qc::ad_mathlib_min3(qc::ad_mathlib_min3(ad_a, ad_b, ad_c), ad_d, ad_e));
+	return qc::ad_mathlib_min3(qc::ad_mathlib_min3(ad_a, ad_b, ad_c), ad_d, ad_e);
 }
 
 // ad/ad_mathlib.qc:384
 float ad_mathlib_min6 (float ad_a, float ad_b, float ad_c, float ad_d, float ad_e, float ad_f)
 {
-	QCPP_ENTERF(9709, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_mathlib_min6, 4);
 	float t0;
 	// return ad_mathlib_min(ad_mathlib_min3(ad_a,ad_b,ad_c), ad_mathlib_min3(ad_d,ad_e,ad_f));
 	F(OFS_RETURN) = qc::ad_mathlib_min3(ad_a, ad_b, ad_c);
 	t0 = F(OFS_RETURN);
 	F(OFS_RETURN) = qc::ad_mathlib_min3(ad_d, ad_e, ad_f);
-	return QRET(qc::ad_mathlib_min(t0, F(OFS_RETURN)));
+	return qc::ad_mathlib_min(t0, F(OFS_RETURN));
 }
 
 // ad/ad_mathlib.qc:388
 float ad_mathlib_min7 (float ad_a, float ad_b, float ad_c, float ad_d, float ad_e, float ad_f, float ad_g)
 {
-	QCPP_ENTERF(9710, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_mathlib_min7, 4);
 	float t0;
 	// return ad_mathlib_min3(ad_mathlib_min3(ad_a,ad_b,ad_c), ad_mathlib_min3(ad_d,ad_e,ad_f), ad_g);
 	F(OFS_RETURN) = qc::ad_mathlib_min3(ad_a, ad_b, ad_c);
 	t0 = F(OFS_RETURN);
 	F(OFS_RETURN) = qc::ad_mathlib_min3(ad_d, ad_e, ad_f);
-	return QRET(qc::ad_mathlib_min3(t0, F(OFS_RETURN), ad_g));
+	return qc::ad_mathlib_min3(t0, F(OFS_RETURN), ad_g);
 }
 
 // ad/ad_mathlib.qc:392
 float ad_mathlib_min8 (float ad_a, float ad_b, float ad_c, float ad_d, float ad_e, float ad_f, float ad_g, float ad_h)
 {
-	QCPP_ENTERF(9711, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_mathlib_min8, 4);
 	float t0, t1;
 	// return ad_mathlib_min3(ad_mathlib_min3(ad_a,ad_b,ad_c), ad_mathlib_min3(ad_d,ad_e,ad_f), ad_mathlib_min(ad_g, ad_h));
 	F(OFS_RETURN) = qc::ad_mathlib_min3(ad_a, ad_b, ad_c);
@@ -530,27 +582,27 @@ float ad_mathlib_min8 (float ad_a, float ad_b, float ad_c, float ad_d, float ad_
 	F(OFS_RETURN) = qc::ad_mathlib_min3(ad_d, ad_e, ad_f);
 	t1 = F(OFS_RETURN);
 	F(OFS_RETURN) = qc::ad_mathlib_min(ad_g, ad_h);
-	return QRET(qc::ad_mathlib_min3(t0, t1, F(OFS_RETURN)));
+	return qc::ad_mathlib_min3(t0, t1, F(OFS_RETURN));
 }
 
 // ad/ad_mathlib.qc:401
 float ad_mathlib_max (float ad_a, float ad_b)
 {
-	QCPP_ENTERF(9712, 2);
+	const FnFrame frame (fnum::ad_mathlib_max, 2);
 	// if (ad_a>ad_b)
 	if (ad_a > ad_b)
 	{
 		// return ad_a;
-		return QRET(ad_a);
+		return ad_a;
 	}
 	// return ad_b;
-	return QRET(ad_b);
+	return ad_b;
 }
 
 // ad/ad_mathlib.qc:408
 float ad_mathlib_max3 (float ad_a, float ad_b, float ad_c)
 {
-	QCPP_ENTERF(9713, 2);
+	const FnFrame frame (fnum::ad_mathlib_max3, 2);
 	// if (ad_a>ad_b)
 	if (ad_a > ad_b)
 	{
@@ -558,65 +610,68 @@ float ad_mathlib_max3 (float ad_a, float ad_b, float ad_c)
 		if (ad_c > ad_a)
 		{
 			// return ad_c;
-			return QRET(ad_c);
+			return ad_c;
 		}
 		// return ad_a;
-		return QRET(ad_a);
+		return ad_a;
 	}
 	// if (ad_c>ad_b)
 	if (ad_c > ad_b)
 	{
 		// return ad_c;
-		return QRET(ad_c);
+		return ad_c;
 	}
 	// return ad_b;
-	return QRET(ad_b);
+	return ad_b;
 }
 
 // ad/ad_mathlib.qc:425
 float ad_mathlib_max4 (float ad_a, float ad_b, float ad_c, float ad_d)
 {
-	QCPP_ENTERF(9714, 4);
+	const FnFrame frame (fnum::ad_mathlib_max4, 4);
 	// return ad_mathlib_max(ad_mathlib_max3(ad_a,ad_b,ad_c),ad_d);
-	return QRET(qc::ad_mathlib_max(qc::ad_mathlib_max3(ad_a, ad_b, ad_c), ad_d));
+	return qc::ad_mathlib_max(qc::ad_mathlib_max3(ad_a, ad_b, ad_c), ad_d);
 }
 
 // ad/ad_mathlib.qc:429
 float ad_mathlib_max5 (float ad_a, float ad_b, float ad_c, float ad_d, float ad_e)
 {
-	QCPP_ENTERF(9715, 4);
+	const FnFrame frame (fnum::ad_mathlib_max5, 4);
 	// return ad_mathlib_max3(ad_mathlib_max3(ad_a,ad_b,ad_c),ad_d,ad_e);
-	return QRET(qc::ad_mathlib_max3(qc::ad_mathlib_max3(ad_a, ad_b, ad_c), ad_d, ad_e));
+	return qc::ad_mathlib_max3(qc::ad_mathlib_max3(ad_a, ad_b, ad_c), ad_d, ad_e);
 }
 
 // ad/ad_mathlib.qc:433
 float ad_mathlib_max6 (float ad_a, float ad_b, float ad_c, float ad_d, float ad_e, float ad_f)
 {
-	QCPP_ENTERF(9716, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_mathlib_max6, 4);
 	float t0;
 	// return ad_mathlib_max(ad_mathlib_max3(ad_a,ad_b,ad_c), ad_mathlib_max3(ad_d,ad_e,ad_f));
 	F(OFS_RETURN) = qc::ad_mathlib_max3(ad_a, ad_b, ad_c);
 	t0 = F(OFS_RETURN);
 	F(OFS_RETURN) = qc::ad_mathlib_max3(ad_d, ad_e, ad_f);
-	return QRET(qc::ad_mathlib_max(t0, F(OFS_RETURN)));
+	return qc::ad_mathlib_max(t0, F(OFS_RETURN));
 }
 
 // ad/ad_mathlib.qc:437
 float ad_mathlib_max7 (float ad_a, float ad_b, float ad_c, float ad_d, float ad_e, float ad_f, float ad_g)
 {
-	QCPP_ENTERF(9717, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_mathlib_max7, 4);
 	float t0;
 	// return ad_mathlib_max3(ad_mathlib_max3(ad_a,ad_b,ad_c), ad_mathlib_max3(ad_d,ad_e,ad_f), ad_g);
 	F(OFS_RETURN) = qc::ad_mathlib_max3(ad_a, ad_b, ad_c);
 	t0 = F(OFS_RETURN);
 	F(OFS_RETURN) = qc::ad_mathlib_max3(ad_d, ad_e, ad_f);
-	return QRET(qc::ad_mathlib_max3(t0, F(OFS_RETURN), ad_g));
+	return qc::ad_mathlib_max3(t0, F(OFS_RETURN), ad_g);
 }
 
 // ad/ad_mathlib.qc:441
 float ad_mathlib_max8 (float ad_a, float ad_b, float ad_c, float ad_d, float ad_e, float ad_f, float ad_g, float ad_h)
 {
-	QCPP_ENTERF(9718, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_mathlib_max8, 4);
 	float t0, t1;
 	// return ad_mathlib_max3(ad_mathlib_max3(ad_a,ad_b,ad_c), ad_mathlib_max3(ad_d,ad_e,ad_f), ad_mathlib_max(ad_g, ad_h));
 	F(OFS_RETURN) = qc::ad_mathlib_max3(ad_a, ad_b, ad_c);
@@ -624,20 +679,20 @@ float ad_mathlib_max8 (float ad_a, float ad_b, float ad_c, float ad_d, float ad_
 	F(OFS_RETURN) = qc::ad_mathlib_max3(ad_d, ad_e, ad_f);
 	t1 = F(OFS_RETURN);
 	F(OFS_RETURN) = qc::ad_mathlib_max(ad_g, ad_h);
-	return QRET(qc::ad_mathlib_max3(t0, t1, F(OFS_RETURN)));
+	return qc::ad_mathlib_max3(t0, t1, F(OFS_RETURN));
 }
 
 // ad/ad_mathlib.qc:450
 float ad_mathlib_bound (float ad_minimum, float ad_val, float ad_maximum)
 {
-	QCPP_ENTERF(9719, 2);
+	const FnFrame frame (fnum::ad_mathlib_bound, 2);
 	// if (ad_val<ad_minimum)
 	if (ad_val < ad_minimum)
 	{
 		// ad_val=ad_minimum;
 		ad_val = ad_minimum;
 		// return ad_val;
-		return QRET(ad_val);
+		return ad_val;
 	}
 	// else if (ad_val>ad_minimum)
 	if (ad_val > ad_minimum)
@@ -646,18 +701,19 @@ float ad_mathlib_bound (float ad_minimum, float ad_val, float ad_maximum)
 		ad_val = ad_maximum;
 	}
 	// return ad_val;
-	return QRET(ad_val);
+	return ad_val;
 }
 
 // ad/ad_mathlib.qc:463
 glm::vec3 ad_mathlib_randomvec ()
 {
-	QCPP_ENTERF(9720, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_mathlib_randomvec, 1);
 	float t3;
 	glm::vec3 ad_v;
 	// ad_v_x = random() * 2 - 1;
 s444269:
-	QCPP_LOOP(1);
+	frame.loop (1);
 	t3 = qbi::random() * 2.0f;
 	ad_v.x = t3 - 1.0f;
 	// ad_v_y = random() * 2 - 1;
@@ -670,29 +726,31 @@ s444269:
 	t3 = qbi::vlen(ad_v) > 1.0f;
 	if (QI(t3)) goto s444269;
 	// return ad_v;
-	return QRET(ad_v);
+	return ad_v;
 }
 
 // ad/ad_mathlib.qc:481
 float ad_rad2deg (float ad_num)
 {
-	QCPP_ENTERF(9721, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_rad2deg, 2);
 	// float (float ad_num) ad_rad2deg = { return ad_num*ad_OneEightyOverPi; };
-	return QRET(ad_num * G->ad_OneEightyOverPi);
+	return ad_num * G->ad_OneEightyOverPi;
 }
 
 // ad/ad_mathlib.qc:482
 float ad_deg2rad (float ad_num)
 {
-	QCPP_ENTERF(9722, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_deg2rad, 2);
 	// float (float ad_num) ad_deg2rad = { return ad_num*ad_PiOverOneEighty; };
-	return QRET(ad_num * G->ad_PiOverOneEighty);
+	return ad_num * G->ad_PiOverOneEighty;
 }
 
 // ad/ad_mathlib.qc:498
 glm::vec3 ad_mathlib_vectorotateY (glm::vec3 ad_targvec, float ad_targang)
 {
-	QCPP_ENTERF(9724, 2);
+	const FnFrame frame (fnum::ad_mathlib_vectorotateY, 2);
 	float t0, t4;
 	glm::vec3 ad_retvec;
 	// ad_retvec_x = (ad_targvec_x * ad_mathlib_cos(ad_targang)) + (ad_targvec_z * ad_mathlib_sin(ad_targang));
@@ -707,13 +765,13 @@ glm::vec3 ad_mathlib_vectorotateY (glm::vec3 ad_targvec, float ad_targang)
 	t4 = ad_targvec.z * qc::ad_mathlib_cos(ad_targang);
 	ad_retvec.z = t0 + t4;
 	// return(ad_retvec);
-	return QRET(ad_retvec);
+	return ad_retvec;
 }
 
 // ad/ad_mathlib.qc:507
 glm::vec3 ad_mathlib_vectorotateZ (glm::vec3 ad_targvec, float ad_targang)
 {
-	QCPP_ENTERF(9725, 2);
+	const FnFrame frame (fnum::ad_mathlib_vectorotateZ, 2);
 	float t0, t4;
 	glm::vec3 ad_retvec;
 	// ad_retvec_x = (ad_targvec_x * ad_mathlib_cos(ad_targang)) - (ad_targvec_y * ad_mathlib_sin(ad_targang));
@@ -727,13 +785,14 @@ glm::vec3 ad_mathlib_vectorotateZ (glm::vec3 ad_targvec, float ad_targang)
 	// ad_retvec_z = ad_targvec_z;
 	ad_retvec.z = ad_targvec.z;
 	// return(ad_retvec);
-	return QRET(ad_retvec);
+	return ad_retvec;
 }
 
 // ad/ad_mathlib.qc:520
 float ad_mathlib_tan (float ad_theta)
 {
-	QCPP_ENTERF(9726, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_mathlib_tan, 4);
 	glm::vec3 ad_ang;
 	// ad_ang = '0 0 0';
 	ad_ang = glm::vec3(0.0f, 0.0f, 0.0f);
@@ -742,13 +801,14 @@ float ad_mathlib_tan (float ad_theta)
 	// makevectors(ad_ang);
 	QBUILTIN(qb::makevectors, ad_ang);
 	// return v_forward_y / v_forward_x;
-	return QRET(G->v_forward.y / G->v_forward.x);
+	return G->v_forward.y / G->v_forward.x;
 }
 
 // ad/ad_mathlib.qc:532
 float ad_mathlib_atan2 (float y, float x)
 {
-	QCPP_ENTERF(9727, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_mathlib_atan2, 5);
 	glm::vec3 ad_ang;
 	// ad_ang = '0 0 0';
 	ad_ang = glm::vec3(0.0f, 0.0f, 0.0f);
@@ -757,13 +817,13 @@ float ad_mathlib_atan2 (float y, float x)
 	// ad_ang_y = y;
 	ad_ang.y = y;
 	// return vectoyaw(ad_ang);
-	return QRET(QBUILTINF(qb::vectoyaw, ad_ang));
+	return QBUILTINF(qb::vectoyaw, ad_ang);
 }
 
 // ad/ad_mathlib.qc:580
 glm::vec3 ad_mathlib_vectoangles (glm::vec3 ad_targvec)
 {
-	QCPP_ENTERF(9728, 5);
+	const FnFrame frame (fnum::ad_mathlib_vectoangles, 5);
 	glm::vec3 ad_ang;
 	// ad_ang = '0 0 0';
 	ad_ang = glm::vec3(0.0f, 0.0f, 0.0f);
@@ -806,13 +866,14 @@ glm::vec3 ad_mathlib_vectoangles (glm::vec3 ad_targvec)
 	}
 	ad_ang.z = 0.0f;
 	// return ad_ang;
-	return QRET(ad_ang);
+	return ad_ang;
 }
 
 // ad/ad_mathlib.qc:617
 void ad_mathlib_makevectors (glm::vec3 ad_targang)
 {
-	QCPP_ENTERF(9729, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ad_mathlib_makevectors, 2);
 	float ad_sr, ad_sp, ad_sy, ad_cr, ad_cp, ad_cy;
 	// ad_sp = ad_mathlib_sin(ad_targang_x);
 	ad_sp = qc::ad_mathlib_sin(ad_targang.x);
@@ -845,7 +906,6 @@ void ad_mathlib_makevectors (glm::vec3 ad_targang)
 	// v_up_z = ad_cr*ad_cp;
 	G->v_up.z = ad_cr * ad_cp;
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 
