@@ -82,6 +82,7 @@ Flat-screen or VR: In the VR hub's settings pavilion, the walls of setting butto
 Flat-screen or VR: The Game Style panel in the VR hub's pavilion: Classic Quake, Light, Unleashed and My Settings apply as on the Gameplay Presets page (the line on top says which is active), and Difficulty steps the skill the campaigns start on. {tags:vr,flatscreen} {test:vrstart_panels}
 VR: The VR hub's firing range benches carry three bayonets and a dagger: fix a bayonet on a shotgun or nailgun at its muzzle and stab the training dummy; throw the dagger at a target. {tags:vr,weapons} {test:vrstart_blades}
 VR: AD's crossbow knight's right arm reaches as far as the death guard's (elbow moved half way along his telescoped forearm): with a shotgun and a sword, both hands on the grips, no tear at the elbow as he moves {tags:vr,enemies,mods} {test:ad_rig_review}
+VR: Options > Locomotion, turn on Arm-Swing Sprint: the stick moves you at a middle speed between the walk and the run; swing your arms in turn as in running and you speed up to a sprint while you keep swinging, easing back when you stop. Aiming, a one-handed swing, reloading or climbing must never speed you up; the readout below your eyes shows what it sees, and Debug > Tunables, Locomotion > Arm-Swing Sprint tunes the speeds, ramps and thresholds. {tags:vr} {test:vr_armrun}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
