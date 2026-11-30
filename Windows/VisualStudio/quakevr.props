@@ -576,10 +576,10 @@
       ..\..\Quake\vr\vr_seat.cpp;
       ..\..\Quake\vr\vr_seated.cpp;
       ..\..\Quake\vr\vr_seatlocal.cpp;
-      ..\..\Quake\vr\vr_seatmixed_test.cpp;
       ..\..\Quake\vr\vr_seatlook.cpp;
       ..\..\Quake\vr\vr_seatmenu.cpp;
       ..\..\Quake\vr\vr_seatmenupad_test.cpp;
+      ..\..\Quake\vr\vr_seatmixed_test.cpp;
       ..\..\Quake\vr\vr_seatopts_test.cpp;
       ..\..\Quake\vr\vr_seatplay.cpp;
       ..\..\Quake\vr\vr_seatrender.cpp;
@@ -846,6 +846,12 @@
       ..\..\Quake\vr\vr_edictindex.hpp;
       ..\..\Quake\vr\vr_emissive.hpp;
       ..\..\Quake\vr\vr_engine.hpp;
+      ..\..\Quake\vr\vr_engine_console.hpp;
+      ..\..\Quake\vr\vr_engine_draw.hpp;
+      ..\..\Quake\vr\vr_engine_render.hpp;
+      ..\..\Quake\vr\vr_engine_server.hpp;
+      ..\..\Quake\vr\vr_engine_sound.hpp;
+      ..\..\Quake\vr\vr_engine_zone.hpp;
       ..\..\Quake\vr\vr_envmap.hpp;
       ..\..\Quake\vr\vr_evict.hpp;
       ..\..\Quake\vr\vr_explosiondebris.hpp;
