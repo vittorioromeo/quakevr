@@ -90,6 +90,7 @@ constexpr WatchedFloat watchedFloats[] = {
     {"vr_xray", 1, true},
     {"vr_hum_look", 1, true},
     {"vr_wp_state", 1, true},
+    {"vr_stick_kind", 1, true},           // the thrown blades stuck in things (vr_axestick.cpp serverFrame; setStickKind)
 };
 constexpr int maxFloats = static_cast<int>(sizeof(watchedFloats) / sizeof(watchedFloats[0]));
 using Mask = za::U32; // a pending mask: bit 0 for .classname, 2 << i for watchedFloats[i], physMask
