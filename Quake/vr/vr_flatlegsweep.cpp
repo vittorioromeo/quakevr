@@ -207,6 +207,7 @@ struct ServerSweep
     double start{0.0};
     float u{0.f};         // how far across the arc the last frame left it
     float paid{1.f};
+    int frames{0};       // server frames it ran (the test's log)
     int met[maxMet]{};
     int metCount{0};
 };
@@ -320,7 +321,7 @@ void sweepLeg(edict_t* player, ServerSweep& s, float u0, float u1)
     const float yaw = player->v.v_angle[1];
     const glm::vec3 org = geom::vec(player->v.origin);
     const float z = player->v.absmin[2] + za::clamp(vr_flat_legsweep_hit_height.value, -8.f, 32.f);
-    for(int e = 1; e < qcvm->num_edicts; e++) // (every edict: a sweep is short; the index missed a slot just reused)
+    for(int e = 1; e < qcvm->num_edicts; e++) // (every edict: a sweep is short)
     {
         edict_t* m = EDICT_NUM(e);
         const int solid = static_cast<int>(m->v.solid);
@@ -1138,8 +1139,26 @@ void serverFrame(bool worldRan)
         const float t = static_cast<float>(qcvm->time - s.start) + w.out;
         const float u = t >= w.sweepEnd() ? 1.f : across(t, w);
         sweepLeg(player, s, s.u, u);
+        s.frames++;
         s.u = u;
         s.on = u < 1.f;
+        if(!s.on && s.metCount == 0 && (test.on || vr_flatplay_debug.value))
+        {
+            // (Nothing met: what was near, for the test's log.)
+            const glm::vec3 org = geom::vec(player->v.origin);
+            for(int e = 1; e < qcvm->num_edicts; e++)
+            {
+                const edict_t* m = EDICT_NUM(e);
+                if(!m->free && (static_cast<int>(m->v.flags) & FL_MONSTER) && glm::length(geom::vec(m->v.origin) - org) < 120.f)
+                {
+                    Con_Printf("flatlegsweep: met nothing in %d frames (%.2f s); near: %d %s box %.0f %.0f %.0f .. %.0f %.0f %.0f from him, "
+                               "solid %d, health %.0f, his yaw %.0f\n",
+                        s.frames, static_cast<float>(qcvm->time - s.start), e, PR_GetString(m->v.classname), m->v.absmin[0] - org.x,
+                        m->v.absmin[1] - org.y, m->v.absmin[2] - player->v.absmin[2], m->v.absmax[0] - org.x, m->v.absmax[1] - org.y,
+                        m->v.absmax[2] - player->v.absmin[2], static_cast<int>(m->v.solid), m->v.health, player->v.v_angle[1]);
+                }
+            }
+        }
     }
 }
 

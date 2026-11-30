@@ -12289,9 +12289,10 @@ enemies such as death knights and ogres, useless against enemies like the shambl
   group's headset Leg Sweep is off; this sweep takes it, big); none: shambler 600 and everything without humanoid legs
   (dogs, fiends, spawns, ...). Damage on every contact (also when it keeps its feet; a shambler lost 3 for 2: the
   game's own scaling).
-- The game's sweep walks every edict, not edictindex::nextFlagged(FL_MONSTER): with the index, one fresh ogre (a
-  just-reused edict slot) in 12 was never met in two runs; walking the edicts it is met every time. The headset leg
-  sweep (vr_legsweep.cpp) uses the index the same way: maybe the same miss there (not changed here).
+- Open: in some runs one ogre of the 12 is never met by the game's sweep though it stands in reach (60 ahead, solid,
+  0 met in all); not reproduced in the last runs (18/0 twice, 18/0 before with the sweep walking every edict instead of
+  edictindex::nextFlagged, kept). The server sweep now logs what was near when a sweep meets nothing (test or
+  vr_flatplay_debug): "flatlegsweep: met nothing in N frames ...".
 - Drawn reach: the crouched hip sits back, so the foot reaches ~24 units from his middle at full stretch (1.5); the
   game's Hit Radius is 30 (plus Hit Width 8 round the leg). His to tune if the foot looks short of the legs it sweeps.
 - Test `vr_flat_legsweep_test [shots]` (flat-screen, vrtesthall, god, notarget): 18/0. Grunts 3/3 met and down, the
