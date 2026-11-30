@@ -20,27 +20,13 @@
 #include "cvars/vr_cvars_misc_w.hpp"
 #include "vr_geom.hpp"
 
-#include "Zancle/Algorithm/Copy.hpp"
-#include "Zancle/Algorithm/Remove.hpp"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
-#include "Zancle/Base/Strcmp.hpp"
-#include "Zancle/Base/Strncmp.hpp"
-#include "Zancle/Container/AnkerlUnorderedDense.hpp"
 #include "Zancle/Container/Vector.hpp"
-#include "Zancle/Container/InPlaceVector.hpp"
-#include "Zancle/Vocabulary/Span.hpp"
-#include "Zancle/Math/Ceil.hpp"
-#include "Zancle/Math/Clamp.hpp"
-#include "Zancle/Math/Cos.hpp"
-#include "Zancle/Math/Fabs.hpp"
-#include "Zancle/Math/Fmod.hpp"
 #include "Zancle/Math/Lround.hpp"
 #include "Zancle/Math/Floor.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Base/PtrDiffT.hpp"
-#include "Zancle/Math/Sin.hpp"
-#include "Zancle/Math/Sqrt.hpp"
 
 
 #include <string.h>

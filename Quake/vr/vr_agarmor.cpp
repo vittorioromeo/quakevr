@@ -72,7 +72,6 @@
 #include "Zancle/Container/Array.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Abs.hpp"
-#include "Zancle/Math/Acos.hpp"
 #include "Zancle/Math/Atan2.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Cos.hpp"
@@ -209,7 +208,7 @@ void normalsOf(const za::Vector<glm::vec3>& p, const za::Vector<int>& tris, za::
     }
 }
 
-bool buildBody(qmodel_t* src, const aliashdr_t* sh, const rig2::Rig& rig, Body& b)
+[[gnu::noinline]] bool buildBody(qmodel_t* src, const aliashdr_t* sh, const rig2::Rig& rig, Body& b)
 {
     b = Body{};
     const int nm = sh->numverts;
@@ -371,7 +370,7 @@ int numPlayerRigs = 0;
 }
 
 // A skeletal body's rest pose as buildBody makes a .mdl's: welded, wound outward, its weights the mesh's own.
-bool buildSkeletalBody(const aliashdr_t* sh, const rig2::Rig& rig, Body& b)
+[[gnu::noinline]] bool buildSkeletalBody(const aliashdr_t* sh, const rig2::Rig& rig, Body& b)
 {
     b = Body{};
     const int nm = sh->numverts_vbo;
@@ -598,7 +597,7 @@ struct PieceFrame
 // pivot than its parent's). Those vertices go into the plate's region; the plate there keeps their weights, so it
 // rides the bone the shell does (the girdle, not the arm). None on a mesh whose shoulders are its skin (the grunt's,
 // the enforcer's, the knight's: their plates as before).
-void girdleShells(const Body& b, const rig2::Rig& rig, int limb, za::Vector<uint8_t>& over)
+[[gnu::noinline]] void girdleShells(const Body& b, const rig2::Rig& rig, int limb, za::Vector<uint8_t>& over)
 {
     const int nv = count(b.p);
     over.clear();
@@ -659,7 +658,7 @@ struct Local
     za::Vector<int> tris;
 };
 
-void clipPiece(const Body& b, const PieceFrame& f, Local& L)
+[[gnu::noinline]] void clipPiece(const Body& b, const PieceFrame& f, Local& L)
 {
     L = Local{};
     const int nv = count(b.p);
@@ -1272,7 +1271,7 @@ void planGrid(const Local& L, const PieceFrame& f, int piece, PlateGrid& g)
 // way in), then raised just enough that a flat plate's chord clears the skin half way round its column and half way down its row.
 [[nodiscard]] bool bodyExit(const Body& b, const glm::vec3& o, const glm::vec3& d, float most, float& t, W& w);
 
-void fillRadii(const Local& L, const za::Vector<glm::vec3>& fringe, const PieceFrame& f, PlateGrid& g)
+[[gnu::noinline]] void fillRadii(const Local& L, const za::Vector<glm::vec3>& fringe, const PieceFrame& f, PlateGrid& g)
 {
     const float ridge = f.ridge >= 0.f ? f.ridge : plateRidge;
     const auto dirOf = [&](float az) { return f.fwd * za::cos(az) + f.left * za::sin(az); };
@@ -1821,7 +1820,7 @@ template <typename DirAt>
 }
 
 // The piece's plates from its grid.
-void platesOf(Shell& s, const Local& L, const PieceFrame& f, const PlateGrid& g, int piece, uint32_t seed)
+[[gnu::noinline]] void platesOf(Shell& s, const Local& L, const PieceFrame& f, const PlateGrid& g, int piece, uint32_t seed)
 {
     const auto dirOf = [&](float az) { return f.fwd * za::cos(az) + f.left * za::sin(az); };
     const auto cornerAt = [&](int ring, int col) {
@@ -2126,7 +2125,7 @@ struct HelmBuild
     }
 };
 
-void helmetOf(Shell& s, const Body& b, const PieceFrame& f, int headBone, const Wearer& who)
+[[gnu::noinline]] void helmetOf(Shell& s, const Body& b, const PieceFrame& f, int headBone, const Wearer& who)
 {
     // (rigid on the head: closer than the body's plates, and thinner; vr_agarmor_helmet_gap, _thick)
     const float gap = za::max(vr_agarmor_helmet_gap.value, 0.f), thick = za::max(vr_agarmor_helmet_thick.value, 0.05f);
@@ -2600,7 +2599,7 @@ void sleeveEnds(Bridge& br, const armourdata::Override& tu, const armourdata::Ov
 
 // Each joint's bridge from its two parts' grids (the plates' end rings already captured in `rows`), the skin under it and
 // armour.txt's settings on its sleeve parts.
-void bridgesOf(Shell& s, const rig2::Rig& rig, const PieceFrame* frames, const PlateGrid* grids, const armourdata::Override* sleeveTweak,
+[[gnu::noinline]] void bridgesOf(Shell& s, const rig2::Rig& rig, const PieceFrame* frames, const PlateGrid* grids, const armourdata::Override* sleeveTweak,
     const BridgeEnd* rows)
 {
     const auto tweaked = [](const armourdata::Override& o, int field) { return ((o.has >> static_cast<unsigned>(field)) & 1u) != 0u; };
@@ -2805,6 +2804,8 @@ void pieceAxes(const rig2::Rig& rig, int piece, glm::vec3& origin, glm::vec3& up
     left = f.left;
 }
 
+// (Its big steps, helmetOf, platesOf, bridgesOf, clipPiece..., are [[gnu::noinline]]: inlined, this one function took
+// 1.1-1.6 s of codegen. buildtu, BUILD_SPEED.md.)
 bool buildShell(qmodel_t* src, Shell& s)
 {
     const double t0 = Sys_DoubleTime();

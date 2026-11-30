@@ -4,6 +4,7 @@
 #include "vr_geom.hpp"
 #include "vr_tracy.h"
 #include "vr_hitmodel_internal.hpp"
+#include "glm/fwd.hpp"
 #include "vr_ad.hpp" // AD support: small pellets retain precise model/corpse impacts.
 #include "vr_animsmooth.hpp"
 #include <glm/vec3.hpp>
@@ -80,7 +81,6 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/Math/Sqrt.hpp"
-#include "Zancle/Random/FastNonCryptoRng.hpp"
 #include "Zancle/String/String.hpp"
 #include "Zancle/Vocabulary/Pair.hpp"
 #include "Zancle/Vocabulary/UniquePtr.hpp"

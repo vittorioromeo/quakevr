@@ -47,6 +47,7 @@
 #include "vr_timescale.hpp"
 #include "vr_units.hpp"
 #include "vr_foegrab_internal.hpp"
+#include "vr_foegrab.hpp"
 #include "vr_mem.hpp"
 #include "vr_modelcollide.hpp"
 #include "vr_progs.hpp"

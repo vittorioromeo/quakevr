@@ -11,7 +11,6 @@
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Math/Abs.hpp"
 #include "vr_progs.hpp"
-#include "vr_alloccount.h"
 // vr_box3d_wornpack.cpp -- the worn backpack on a ragdoll (QC vr_wornpack.qc; archive/ROUND23.md, "Worn backpacks"): a box shape
 // of its chest part's body where the pack sits on its back (agarmor::packWhere as it is made), so the pack weighs, collides
 // and is held with the body; a hand's hold taken on it (beginGrab: RagdollGrab::onPack) is measured for the QC, which lifts
@@ -19,6 +18,7 @@
 // entity) is the shape's while it is on a ragdoll, else the posed model's.
 
 #include "vr_box3d_internal.hpp"
+#include "glm/fwd.hpp"
 #include "vr_agarmor.hpp"
 #include "vr_held.hpp"
 #include "vr_foegrab.hpp"

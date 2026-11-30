@@ -27,8 +27,6 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "client.h"
 #include "q_defs.h"
 #include <string.h>
-#include "arch_def.h"
-#include "net_sys.h"
 #include "net_defs.h"
 #include "net_loop.h"
 
