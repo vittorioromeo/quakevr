@@ -4,6 +4,7 @@
 #include "decls/vr.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -12,17 +13,22 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int rope_style = 449;
-constexpr int rope_pinned = 450;
-constexpr int solid = 9;
-constexpr int movetype = 8;
-constexpr int modelindex = 0;
-constexpr int takedamage = 59;
 } // namespace fld
 namespace qb
 {
 constexpr int setorigin = 3;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_Rope_Setup = 3569;
+constexpr int vr_rope = 3570;
+constexpr int vr_chain = 3571;
+constexpr int vr_pole = 3572;
+constexpr int vr_pole_solid = 3573;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -31,31 +37,32 @@ namespace qc
 // vr_ropes.qc:6
 void VR_Rope_Setup (float chain)
 {
-	QCPP_ENTERF(3569, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Rope_Setup, 2);
+	const Ent self = game::self ();
 	// if(chain)
 	if (chain != 0.0f)
 	{
 		// self.rope_style = 1;
-		QSETF(G->self, fld::rope_style, 242836, 1.0f);
+		self.set (&qfields::rope_style, 1.0f);
 	}
 	// if(self.spawnflags & 1)
-	if ((float)((int)E(G->self)->spawnflags & (int)1.0f) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)1.0f) != 0.0f)
 	{
 		// self.rope_pinned = 1;
-		QSETF(G->self, fld::rope_pinned, 242842, 1.0f);
+		self.set (&qfields::rope_pinned, 1.0f);
 	}
 	// self.solid = SOLID_NOT;
-	QSETF(G->self, fld::solid, 242844, 0.0f);
+	self.set (&qfields::solid, 0.0f);
 	// self.movetype = MOVETYPE_NONE;
-	QSETF(G->self, fld::movetype, 242846, 0.0f);
+	self.set (&qfields::movetype, 0.0f);
 	// self.modelindex = 0;
-	QSETF(G->self, fld::modelindex, 242848, 0.0f);
+	self.set (&qfields::modelindex, 0.0f);
 	// self.takedamage = DAMAGE_YES;
-	QSETF(G->self, fld::takedamage, 242850, G->TRUE_);
+	self.set (&qfields::takedamage, G->TRUE_);
 	// setorigin(self, self.origin);
-	QBUILTIN(qb::setorigin, G->self, E(G->self)->origin);
+	QBUILTIN(qb::setorigin, G->self, self->origin);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 /*QUAKED vr_rope (0.55 0.4 0.2) (-4 -4 -4) (4 4 4) PINNED
@@ -72,12 +79,12 @@ it is traversed hanging under it, hand over hand (a monkey traverse).
 // vr_ropes.qc:38
 void vr_rope ()
 {
-	QCPP_ENTERF(3570, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::vr_rope, 2);
 	// VR_Rope_Setup(0);
 	F(OFS_PARM0) = 0.0f;
 	QCPP_CALL(242857, 1, qct::VR_Rope_Setup);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 /*QUAKED vr_chain (0.4 0.4 0.45) (-4 -4 -4) (4 4 4) PINNED
@@ -87,12 +94,12 @@ with the same keys and the same behaviour.
 // vr_ropes.qc:47
 void vr_chain ()
 {
-	QCPP_ENTERF(3571, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::vr_chain, 2);
 	// VR_Rope_Setup(1);
 	F(OFS_PARM0) = 1.0f;
 	QCPP_CALL(242860, 1, qct::VR_Rope_Setup);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 /*QUAKED vr_pole (0.5 0.35 0.2) (-4 -4 -4) (4 4 4)
@@ -104,30 +111,31 @@ round it. "rope_thickness": units across (3); "rope_style": 1 metal (else wood: 
 // vr_ropes.qc:58
 void vr_pole ()
 {
-	QCPP_ENTERF(3572, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::vr_pole, 2);
 	// VR_Rope_Setup(0);
 	F(OFS_PARM0) = 0.0f;
 	QCPP_CALL(242863, 1, qct::VR_Rope_Setup);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_ropes.qc:68
 void vr_pole_solid ()
 {
-	QCPP_ENTERF(3573, 11);
+	QCPP_VM ();
+	const FnFrame frame (fnum::vr_pole_solid, 11);
+	const Ent self = game::self ();
 	// self.solid = SOLID_BBOX;
-	QSETF(G->self, fld::solid, 242865, G->VR_ATT_DAGGER_);
+	self.set (&qfields::solid, G->VR_ATT_DAGGER_);
 	// self.movetype = MOVETYPE_NONE;
-	QSETF(G->self, fld::movetype, 242867, 0.0f);
+	self.set (&qfields::movetype, 0.0f);
 	// self.takedamage = DAMAGE_YES; // (not DAMAGE_AIM: nothing aims at it)
-	QSETF(G->self, fld::takedamage, 242869, G->TRUE_);
+	self.set (&qfields::takedamage, G->TRUE_);
 	// self.modelindex = 0;
-	QSETF(G->self, fld::modelindex, 242871, 0.0f);
+	self.set (&qfields::modelindex, 0.0f);
 	// setorigin(self, self.origin);
-	QBUILTIN(qb::setorigin, G->self, E(G->self)->origin);
+	QBUILTIN(qb::setorigin, G->self, self->origin);
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

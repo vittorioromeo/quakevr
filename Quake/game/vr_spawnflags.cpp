@@ -6,6 +6,7 @@
 #include "decls/vr_mg3.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -19,6 +20,17 @@ namespace qb
 {
 constexpr int remove = 14;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_SF_Ruleset = 596;
+constexpr int VR_SF_Bit = 597;
+constexpr int VR_SF_SpawnInhibited = 598;
+constexpr int VR_SF_Has = 599;
+constexpr int VR_OtherFlags = 600;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -27,54 +39,56 @@ namespace qc
 // vr_spawnflags.qc:36
 float VR_SF_Ruleset (int e)
 {
-	QCPP_ENTERF(596, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_SF_Ruleset, 2);
 	bool t0;
 	// if(AD_Run(e))
 	t0 = qc::AD_Run(e) != 0.0f;
 	if (t0)
 	{
 		// return VR_RULES_AD;
-		return QRET(G->VR_ATT_DAGGER_);
+		return G->VR_ATT_DAGGER_;
 	}
 	// return VR_Ruleset();
-	return QRET(qc::VR_Ruleset());
+	return qc::VR_Ruleset();
 }
 
 // vr_spawnflags.qc:46
 float VR_SF_Bit (float r, float m)
 {
-	QCPP_ENTERF(597, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_SF_Bit, 2);
 	// if(r == VR_RULES_AD) // (QC/ad/ad_defscustom.qc: MON_SPAWN_*, ENT_STARTOFF, ITEM_RESPAWN; ad_triggers.qc TRIG_CMAPRESETINV)
 	if (r == G->VR_ATT_DAGGER_)
 	{
 		// if(m == VR_SF_MON_DELAYED) return 64;
 		if (m == G->TRUE_)
 		{
-			return QRET(64.0f);
+			return 64.0f;
 		}
 		// if(m == VR_SF_MON_ANGRY) return 128;
 		if (m == G->VR_ATT_DAGGER_)
 		{
-			return QRET(128.0f);
+			return 128.0f;
 		}
 		// if(m == VR_SF_MON_NOSPAWNFX) return 32;
 		if (m == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 		{
-			return QRET(32.0f);
+			return 32.0f;
 		}
 		// if(m == VR_SF_STARTOFF) return 64;
 		if (m == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 		{
-			return QRET(64.0f);
+			return 64.0f;
 		}
 		// if(m == VR_SF_ITEM_RESPAWN) return 16;
 		if (m == G->AID_LAVA_NAILS_)
 		{
-			return QRET(16.0f);
+			return 16.0f;
 		}
 		// if(m == VR_SF_EXIT_RESETINV) return 2;
 		if (!(m == G->QVR_HS_RIGHT_HIP_HOLSTER_)) goto s86676;
-		return QRET(2.0f);
+		return 2.0f;
 	}
 	// else if(r == VR_RULES_MG) // (the re-release's monsters.qc/subs.qc: not in single player, not in coop)
 	if (r == G->TRUE_)
@@ -82,11 +96,11 @@ float VR_SF_Bit (float r, float m)
 		// if(m == VR_SF_COOP_ONLY) return 32768;
 		if (m == G->AID_PLASMA_)
 		{
-			return QRET(32768.0f);
+			return 32768.0f;
 		}
 		// if(m == VR_SF_NOT_COOP) return 131072;
 		if (!(m == G->FL_CLIENT_)) goto s86676;
-		return QRET(131072.0f);
+		return 131072.0f;
 	}
 	// else if(r == VR_RULES_COPPER) // (Copper's constants.qc SPAWN_*; inert until Copper's maps are detected: DWELL.md P1b)
 	if (r == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
@@ -94,43 +108,45 @@ float VR_SF_Bit (float r, float m)
 		// if(m == VR_SF_MON_DELAYED) return 16;
 		if (m == G->TRUE_)
 		{
-			return QRET(16.0f);
+			return 16.0f;
 		}
 		// if(m == VR_SF_MON_ANGRY) return 128;
 		if (m == G->VR_ATT_DAGGER_)
 		{
-			return QRET(128.0f);
+			return 128.0f;
 		}
 		// if(m == VR_SF_MON_NOSPAWNFX) return 32;
 		if (m == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 		{
-			return QRET(32.0f);
+			return 32.0f;
 		}
 		// if(m == VR_SF_MON_NOTELEFRAG) return 64;
 		if (m == G->QVR_HS_RIGHT_UPPER_HOLSTER_)
 		{
-			return QRET(64.0f);
+			return 64.0f;
 		}
 		// if(m == VR_SF_COOP_ONLY) return 4096;
 		if (m == G->AID_PLASMA_)
 		{
-			return QRET(4096.0f);
+			return 4096.0f;
 		}
 		// if(m == VR_SF_NOT_COOP) return 8192;
 		if (m == G->FL_CLIENT_)
 		{
-			return QRET(8192.0f);
+			return 8192.0f;
 		}
 		// return 0;
 	}
 s86676:
-	return QRET(0.0f);
+	return 0.0f;
 }
 
 // vr_spawnflags.qc:77
 float VR_SF_SpawnInhibited ()
 {
-	QCPP_ENTERF(598, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_SF_SpawnInhibited, 1);
+	const Ent self = game::self ();
 	float t1 = F(77501); // (read before written on a path: the VM's slot)
 	float r;
 	bool t0;
@@ -138,7 +154,7 @@ float VR_SF_SpawnInhibited ()
 	t0 = qc::MG3_RuneRemoved() != 0.0f;
 	if (t0)
 	{
-		return QRET(G->TRUE_);
+		return G->TRUE_;
 	}
 	// float r = VR_Ruleset();
 	r = qc::VR_Ruleset();
@@ -146,7 +162,7 @@ float VR_SF_SpawnInhibited ()
 	t0 = !G->coop;
 	if (t0)
 	{
-		t1 = E(G->self)->spawnflags;
+		t1 = self->spawnflags;
 		t1 = (float)((int)t1 & (int)qc::VR_SF_Bit(r, G->AID_PLASMA_));
 	}
 	t0 = t0 && t1;
@@ -155,7 +171,7 @@ float VR_SF_SpawnInhibited ()
 		t1 = G->coop != 0.0f;
 		if (QI(t1))
 		{
-			t1 = E(G->self)->spawnflags;
+			t1 = self->spawnflags;
 			t1 = (float)((int)t1 & (int)qc::VR_SF_Bit(r, G->FL_CLIENT_));
 		}
 		t1 = G->coop && t1;
@@ -165,16 +181,17 @@ float VR_SF_SpawnInhibited ()
 		// remove(self);
 		QBUILTIN(qb::remove, G->self);
 		// return TRUE;
-		return QRET(G->TRUE_);
+		return G->TRUE_;
 	}
 	// return FALSE;
-	return QRET(0.0f);
+	return 0.0f;
 }
 
 // vr_spawnflags.qc:90
 float VR_SF_Has (int e, float m)
 {
-	QCPP_ENTERF(599, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_SF_Has, 2);
 	float t1 = F(77998); // (read before written on a path: the VM's slot)
 	float b, t0;
 	// float b = VR_SF_Bit(VR_SF_Ruleset(e), m);
@@ -185,16 +202,17 @@ float VR_SF_Has (int e, float m)
 	{
 		t1 = (float)((int)E(e)->spawnflags & (int)b) != 0.0f;
 	}
-	return QRET(t0 && t1);
+	return t0 && t1;
 }
 
 // vr_spawnflags.qc:103
 float VR_OtherFlags ()
 {
-	QCPP_ENTERF(600, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_OtherFlags, 1);
 	// return VR_Ruleset() != VR_RULES_ID;
 	F(OFS_RETURN) = qc::VR_Ruleset();
-	return QRET(F(OFS_RETURN) != G->cVR_OffHand);
+	return F(OFS_RETURN) != G->cVR_OffHand;
 }
 } // namespace qc
 

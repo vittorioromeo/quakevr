@@ -7,6 +7,7 @@
 #include "decls/vr_mg3_supershambler.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -15,8 +16,6 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int vr_bled_at = 2598;
-constexpr int vr_bloodied = 2597;
 constexpr int flags = 76;
 constexpr int vr_wound_liquid_next = 2596;
 constexpr int modelindex = 0;
@@ -29,6 +28,20 @@ constexpr int sprintf = 65;
 constexpr int dprint = 22;
 constexpr int findflagsdue = 305;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_Wound_Level = 3865;
+constexpr int VR_Wound_Takes = 3866;
+constexpr int VR_Wound_TakesHit = 3867;
+constexpr int VR_Wound_CleanFlag = 3868;
+constexpr int VR_Wound_Pellet = 3870;
+constexpr int VR_Wound_Hit = 3871;
+constexpr int VR_Wound_Slam = 3872;
+constexpr int VR_Wounds_Frame = 3873;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -37,7 +50,8 @@ namespace qc
 // vr_wounds.qc:35
 float VR_Wound_Level (int e)
 {
-	QCPP_ENTERF(3865, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Wound_Level, 4);
 	float level;
 	// if(e.flags & FL_CLIENT)
 	if ((float)((int)E(e)->flags & (int)G->FL_CLIENT_) != 0.0f)
@@ -45,20 +59,20 @@ float VR_Wound_Level (int e)
 		// vr_wound_liquid = e.watertype;
 		G->vr_wound_liquid = E(e)->watertype;
 		// return e.waterlevel;
-		return QRET(E(e)->waterlevel);
+		return E(e)->waterlevel;
 	}
 	// float level = VR_Liquid_Level(e);
 	level = qc::VR_Liquid_Level(e);
 	// vr_wound_liquid = vr_liquid_type;
 	G->vr_wound_liquid = G->vr_liquid_type;
 	// return level;
-	return QRET(level);
+	return level;
 }
 
 // vr_wounds.qc:47
 float VR_Wound_Takes (int e)
 {
-	QCPP_ENTERF(3866, 4);
+	const FnFrame frame (fnum::VR_Wound_Takes, 4);
 	float t0;
 	bool t1;
 	// return (e.flags & (FL_MONSTER | FL_CLIENT)) && !VR_Dummy_Clean(e);
@@ -68,13 +82,14 @@ float VR_Wound_Takes (int e)
 	{
 		t1 = !qc::VR_Dummy_Clean(e);
 	}
-	return QRET(t0 && t1);
+	return t0 && t1;
 }
 
 // vr_wounds.qc:56
 float VR_Wound_TakesHit (int e)
 {
-	QCPP_ENTERF(3867, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Wound_TakesHit, 2);
 	float t0, t1, t2;
 	// return VR_Hit_TargetBleeds(e) ||
 	t0 = qc::VR_Hit_TargetBleeds(e);
@@ -95,13 +110,14 @@ float VR_Wound_TakesHit (int e)
 		}
 		t1 = t1 && t2;
 	}
-	return QRET(t0 || t1);
+	return t0 || t1;
 }
 
 // vr_wounds.qc:61
 float VR_Wound_CleanFlag (int e)
 {
-	QCPP_ENTERF(3868, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Wound_CleanFlag, 2);
 	float ternary;
 	bool t0;
 	// return VR_Dummy_Clean(e) ? QVR_WOUND_CLEAN : 0;
@@ -109,10 +125,10 @@ float VR_Wound_CleanFlag (int e)
 	if (t0)
 	{
 		ternary = G->QVR_VRBITS0_OFFHAND_RELOADING_;
-		return QRET(ternary);
+		return ternary;
 	}
 	ternary = 0.0f;
-	return QRET(ternary);
+	return ternary;
 }
 
 // vr_wounds.qc:67
@@ -137,7 +153,8 @@ float VR_Wound_LiquidTop (int e)
 // vr_wounds.qc:79
 void VR_Wound_Pellet (int e, glm::vec3 at, glm::vec3 dir, float damage)
 {
-	QCPP_ENTERF(3870, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Wound_Pellet, 2);
 	float t1 = F(83838); // (read before written on a path: the VM's slot)
 	float precise, ternary, t0;
 	glm::vec3 v0;
@@ -145,7 +162,7 @@ void VR_Wound_Pellet (int e, glm::vec3 at, glm::vec3 dir, float damage)
 	if (!qc::VR_Wound_TakesHit(e) || !E(e)->takedamage)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// vr_wound_sent++;
 	G->vr_wound_sent = G->vr_wound_sent + 1.0f;
@@ -171,13 +188,13 @@ void VR_Wound_Pellet (int e, glm::vec3 at, glm::vec3 dir, float damage)
 	F(OFS_RETURN) = qc::VR_Wound_CleanFlag(e);
 	QBUILTIN(qb::woundevent, e, at, v0, (G->TRUE_ + F(OFS_RETURN)) + precise, damage, 1.0f);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_wounds.qc:97
 void VR_Wound_Hit (int targ, int inflictor, int attacker, float take)
 {
-	QCPP_ENTERF(3871, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Wound_Hit, 2);
 	float t2 = F(83838); // (read before written on a path: the VM's slot)
 	float level, ternary, kind, extra, c, ternary_77521, precise, ternary_77523, t0;
 	int m;
@@ -186,7 +203,7 @@ void VR_Wound_Hit (int targ, int inflictor, int attacker, float take)
 	if (take > 0.0f && qc::VR_Hit_Bleeds(inflictor, attacker))
 	{
 		// targ.vr_bled_at = time;
-		QSETF(targ, fld::vr_bled_at, 261545, G->time);
+		Ent (targ).set (&qfields::vr_bled_at, G->time);
 	}
 	// if(take > 0 && !targ.vr_bloodied && VR_Hit_Bleeds(inflictor, attacker))
 	t0 = take > 0.0f;
@@ -202,7 +219,7 @@ void VR_Wound_Hit (int targ, int inflictor, int attacker, float take)
 	if (t0 && F(OFS_RETURN))
 	{
 		// targ.vr_bloodied = TRUE;
-		QSETF(targ, fld::vr_bloodied, 261558, G->TRUE_);
+		Ent (targ).set (&qfields::vr_bloodied, G->TRUE_);
 		// if(cvar_hget(cvarh_vr_knockdown_debug))
 		t0 = qbi::cvar_hget(G->cvarh_vr_knockdown_debug) != 0.0f;
 		if (QI(t0))
@@ -231,7 +248,7 @@ void VR_Wound_Hit (int targ, int inflictor, int attacker, float take)
 	if (t0 || F(OFS_RETURN))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// vector mid = (targ.absmin + targ.absmax) * 0.5;
 	mid = (E(targ)->absmin + E(targ)->absmax) * 0.5f;
@@ -243,7 +260,7 @@ void VR_Wound_Hit (int targ, int inflictor, int attacker, float take)
 		if (QI(t0))
 		{
 			// return; // (no dent nor stream from a liquid)
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// float level = VR_Wound_Level(targ);
 		level = qc::VR_Wound_Level(targ);
@@ -273,14 +290,14 @@ void VR_Wound_Hit (int targ, int inflictor, int attacker, float take)
 			QBUILTIN(qb::woundevent, targ, surf, glm::vec3(0.0f, 0.0f, -1.0f), ternary, F(OFS_RETURN), level);
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(VR_Hit_Pellets() > 0)
 	t0 = qc::VR_Hit_Pellets() > 0.0f;
 	if (QI(t0))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// vector org = mid;
 	org = mid;
@@ -472,20 +489,20 @@ void VR_Wound_Hit (int targ, int inflictor, int attacker, float take)
 	F(OFS_RETURN) = qbi::min_(255.0f, take);
 	QBUILTIN(qb::woundevent, targ, org, v0, t0, F(OFS_RETURN), extra);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_wounds.qc:226
 void VR_Wound_Slam (int targ, glm::vec3 xAt, glm::vec3 xDir, float xTake, float xHand)
 {
-	QCPP_ENTERF(3872, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Wound_Slam, 2);
 	float ternary, t0, t2;
 	glm::vec3 v0;
 	// if(xTake <= 0 || !VR_Wound_TakesHit(targ))
 	if (xTake <= 0.0f || !qc::VR_Wound_TakesHit(targ))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(xDir == '0 0 0')
 	if (qveq(xDir, glm::vec3(0.0f, 0.0f, 0.0f)))
@@ -515,13 +532,13 @@ void VR_Wound_Slam (int targ, glm::vec3 xAt, glm::vec3 xDir, float xTake, float 
 	}
 	QBUILTIN(qb::woundevent, targ, xAt, v0, t0, t2, 1.0f + ternary);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_wounds.qc:245
 void VR_Wounds_Frame ()
 {
-	QCPP_ENTERF(3873, 7);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Wounds_Frame, 7);
 	float level, ternary, ternary_77505, t1;
 	int e;
 	glm::vec3 at;
@@ -530,10 +547,10 @@ void VR_Wounds_Frame ()
 	// while(e)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// e.vr_wound_liquid_next = time + 0.25;
-		QSETF(e, fld::vr_wound_liquid_next, 261837, G->time + 0.25f);
+		Ent (e).set (&qfields::vr_wound_liquid_next, G->time + 0.25f);
 		// if(!VR_Dummy_Clean(e))
 		t1 = qc::VR_Dummy_Clean(e);
 		if (!QI(t1))
@@ -572,7 +589,6 @@ void VR_Wounds_Frame ()
 	}
 	// }
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

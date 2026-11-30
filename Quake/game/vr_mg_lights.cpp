@@ -5,6 +5,7 @@
 #include "decls/vr.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -15,18 +16,7 @@ constexpr int LightStylesHalf = 10521;
 } // namespace g
 namespace fld
 {
-constexpr int cnt = 519;
-constexpr int state = 529;
-constexpr int think = 44;
 constexpr int targetname = 91;
-constexpr int owner = 95;
-constexpr int use = 43;
-constexpr int MG_tick = 1962;
-constexpr int delay = 512;
-constexpr int nextthink = 46;
-constexpr int alpha = 662;
-constexpr int frame = 30;
-constexpr int angles = 19;
 } // namespace fld
 namespace qb
 {
@@ -42,6 +32,22 @@ constexpr int setmodel = 4;
 constexpr int spawn = 13;
 constexpr int setorigin = 3;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int dynamiclight = 1747;
+constexpr int MG_LightFractionToStyle = 1749;
+constexpr int MG_LightFractionToStyleHalf = 1750;
+constexpr int MG_target_lightramp_setlight = 1751;
+constexpr int MG_target_lightramp_tick = 1752;
+constexpr int MG_target_lightramp_use = 1753;
+constexpr int MG_target_lightramp_init = 1754;
+constexpr int target_lightramp = 1755;
+constexpr int VR_MG_FlameModel = 1756;
+constexpr int light_flame_gas = 1757;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -264,19 +270,21 @@ KEX rendering marker: authored shadow metadata, no gameplay callback.
 // vr_mg_lights.qc:31
 void dynamiclight ()
 {
-	QCPP_ENTERF(1747, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::dynamiclight, 1);
+	const Ent self = game::self ();
 	float t0;
 	// if(!MG_WorldGuard()) return;
 	t0 = qc::MG_WorldGuard();
 	if (!QI(t0))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(coop && self.spawnflags & DYNAMICLIGHT_NOT_IN_COOP)
 	t0 = G->coop != 0.0f;
 	if (QI(t0))
 	{
-		t0 = (float)((int)E(G->self)->spawnflags & (int)G->TRUE_);
+		t0 = (float)((int)self->spawnflags & (int)G->TRUE_);
 	}
 	if (G->coop && t0)
 	{
@@ -284,13 +292,13 @@ void dynamiclight ()
 		QBUILTIN(qb::remove, G->self);
 	}
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_lights.qc:92
 int MG_LightFractionToStyle (float frac)
 {
-	QCPP_ENTERF(1749, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MG_LightFractionToStyle, 2);
 	// if(frac <= 0) return LightStyles[0];
 	if (frac <= 0.0f)
 	{
@@ -306,13 +314,14 @@ int MG_LightFractionToStyle (float frac)
 	// frac = floor(frac);
 	frac = qbi::floor(frac);
 	// return LightStyles[frac];
-	return QRET((qc::ArrayGet_LightStyles(frac), I(OFS_RETURN)));
+	return (qc::ArrayGet_LightStyles(frac), I(OFS_RETURN));
 }
 
 // vr_mg_lights.qc:100
 int MG_LightFractionToStyleHalf (float frac)
 {
-	QCPP_ENTERF(1750, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MG_LightFractionToStyleHalf, 2);
 	// if(frac <= 0) return LightStylesHalf[0];
 	if (frac <= 0.0f)
 	{
@@ -328,49 +337,52 @@ int MG_LightFractionToStyleHalf (float frac)
 	// frac = floor(frac);
 	frac = qbi::floor(frac);
 	// return LightStylesHalf[frac];
-	return QRET((qc::ArrayGet_LightStylesHalf(frac), I(OFS_RETURN)));
+	return (qc::ArrayGet_LightStylesHalf(frac), I(OFS_RETURN));
 }
 
 // vr_mg_lights.qc:118
 void MG_target_lightramp_setlight (float style, float frac)
 {
-	QCPP_ENTERF(1751, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MG_target_lightramp_setlight, 4);
+	const Ent self = game::self ();
 	// if(self.spawnflags & LIGHTRAMP_FULLRANGE)
-	if ((float)((int)E(G->self)->spawnflags & (int)G->TRUE_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// lightstyle(style, MG_LightFractionToStyle(frac));
 		I(OFS_RETURN) = qc::MG_LightFractionToStyle(frac);
 		QBUILTIN(qb::lightstyle, style, F(OFS_RETURN));
 		// }
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// lightstyle(style, MG_LightFractionToStyleHalf(frac));
 	I(OFS_RETURN) = qc::MG_LightFractionToStyleHalf(frac);
 	QBUILTIN(qb::lightstyle, style, F(OFS_RETURN));
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_lights.qc:125
 void MG_target_lightramp_tick (float dt)
 {
-	QCPP_ENTERF(1752, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MG_target_lightramp_tick, 4);
+	const Ent self = game::self ();
 	float diff, t0;
 	// float diff = dt * self.delay;
-	diff = dt * E(G->self)->delay;
+	diff = dt * self->delay;
 	// switch(self.state)
-	t0 = E(G->self)->state;
+	t0 = self->state;
 	goto s149422;
 	// self.cnt-= diff;
 s149412:
-	QCPP_LOOP(5);
-	QSETF(G->self, fld::cnt, 149414, E(G->self)->cnt - diff);
+	frame.loop (5);
+	self.set (&qfields::cnt, self->cnt - diff);
 	// break;
 	goto s149426;
 	// self.cnt+= diff;
 s149417:
-	QCPP_LOOP(5);
-	QSETF(G->self, fld::cnt, 149419, E(G->self)->cnt + diff);
+	frame.loop (5);
+	self.set (&qfields::cnt, self->cnt + diff);
 	// break;
 	goto s149426;
 	// switch(self.state)
@@ -379,67 +391,68 @@ s149422:
 	if (t0 == 1.0f) goto s149417;
 	// MG_target_lightramp_setlight(self.owner.style, self.cnt);
 s149426:
-	qc::MG_target_lightramp_setlight(E(E(G->self)->owner)->style, E(G->self)->cnt);
+	qc::MG_target_lightramp_setlight(E(self->owner)->style, self->cnt);
 	// if(self.cnt >= 1)
-	if (E(G->self)->cnt >= 1.0f)
+	if (self->cnt >= 1.0f)
 	{
 		// self.cnt = 1;
-		QSETF(G->self, fld::cnt, 149433, 1.0f);
+		self.set (&qfields::cnt, 1.0f);
 		// self.state = LightRampStateOn;
-		QSETF(G->self, fld::state, 149435, 2.0f);
+		self.set (&qfields::state, 2.0f);
 		// MG_RemoveFrameTickEntity(self);
 		qc::MG_RemoveFrameTickEntity(G->self);
 	}
 	// if(self.cnt <= 0)
-	if (E(G->self)->cnt <= 0.0f)
+	if (self->cnt <= 0.0f)
 	{
 		// self.cnt = 0;
-		QSETF(G->self, fld::cnt, 149442, 0.0f);
+		self.set (&qfields::cnt, 0.0f);
 		// self.state = LightRampStateOff;
-		QSETF(G->self, fld::state, 149444, 0.0f);
+		self.set (&qfields::state, 0.0f);
 		// MG_RemoveFrameTickEntity(self);
 		qc::MG_RemoveFrameTickEntity(G->self);
 	}
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_lights.qc:153
 void MG_target_lightramp_use ()
 {
-	QCPP_ENTERF(1753, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MG_target_lightramp_use, 2);
+	const Ent self = game::self ();
 	float t0;
 	// switch(self.state)
-	t0 = E(G->self)->state;
+	t0 = self->state;
 	goto s149467;
 	// self.state = LightRampStateFadeUp;
 s149451:
-	QCPP_LOOP(3);
-	QSETF(G->self, fld::state, 149451, 1.0f);
+	frame.loop (3);
+	self.set (&qfields::state, 1.0f);
 	// return;
-	QCPP_LEAVE(); return;
+	return;
 	// self.state = LightRampStateFadeUp;
 s149454:
-	QCPP_LOOP(4);
-	QSETF(G->self, fld::state, 149454, 1.0f);
+	frame.loop (4);
+	self.set (&qfields::state, 1.0f);
 	// MG_RegisterFrameTickEntity(self);
 	qc::MG_RegisterFrameTickEntity(G->self);
 	// return;
-	QCPP_LEAVE(); return;
+	return;
 	// self.state = LightRampStateFadeDown;
 s149459:
-	QCPP_LOOP(4);
-	QSETF(G->self, fld::state, 149459, 3.0f);
+	frame.loop (4);
+	self.set (&qfields::state, 3.0f);
 	// MG_RegisterFrameTickEntity(self);
 	qc::MG_RegisterFrameTickEntity(G->self);
 	// return;
-	QCPP_LEAVE(); return;
+	return;
 	// self.state = LightRampStateFadeDown;
 s149464:
-	QCPP_LOOP(3);
-	QSETF(G->self, fld::state, 149464, 3.0f);
+	frame.loop (3);
+	self.set (&qfields::state, 3.0f);
 	// return;
-	QCPP_LEAVE(); return;
+	return;
 	// switch(self.state)
 s149467:
 	if (t0 == 3.0f) goto s149451;
@@ -447,108 +460,110 @@ s149467:
 	if (t0 == 2.0f) goto s149459;
 	if (t0 == 1.0f) goto s149464;
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_lights.qc:175
 void MG_target_lightramp_init ()
 {
-	QCPP_ENTERF(1754, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MG_target_lightramp_init, 5);
+	const Ent self = game::self ();
 	// self.think = SUB_Null;
-	QSETI(G->self, fld::think, 149476, G->SUB_Null);
+	self.set (&qfields::think, G->SUB_Null);
 	// if(!self.target) objerror("\n\ntarget_lightramp with no target.\n\n");
-	if (QCPP_SNOT(E(G->self)->target))
+	if (QCPP_SNOT(self->target))
 	{
 		QBUILTIN(qb::objerror, QSTR(55435, "\n\ntarget_lightramp with no target.\n\n"));
 	}
 	// if(!self.targetname) objerror("\n\ntarget_lightramp with no targetname.\n\n");
-	if (QCPP_SNOT(E(G->self)->targetname))
+	if (QCPP_SNOT(self->targetname))
 	{
 		QBUILTIN(qb::objerror, QSTR(55436, "\n\ntarget_lightramp with no targetname.\n\n"));
 	}
 	// self.owner = find(world, targetname, self.target);
-	QBUILTIN(qb::find, G->world, fld::targetname, QF(E(G->self)->target));
-	QSETI(G->self, fld::owner, 149492, I(OFS_RETURN));
+	QBUILTIN(qb::find, G->world, fld::targetname, QF(self->target));
+	self.set (&qfields::owner, I(OFS_RETURN));
 	// if(!self.owner) objerror("\n\ntarget_lightramp with unmatched target.\n\n");
-	if (!E(G->self)->owner)
+	if (!self->owner)
 	{
 		QBUILTIN(qb::objerror, QSTR(55437, "\n\ntarget_lightramp with unmatched target.\n\n"));
 	}
 	// if(self.owner.spawnflags & START_OFF)
-	if ((float)((int)E(E(G->self)->owner)->spawnflags & (int)G->TRUE_) != 0.0f)
+	if ((float)((int)E(self->owner)->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// self.state = LightRampStateOff;
-		QSETF(G->self, fld::state, 149503, 0.0f);
+		self.set (&qfields::state, 0.0f);
 		// self.cnt = 0;
-		QSETF(G->self, fld::cnt, 149505, 0.0f);
+		self.set (&qfields::cnt, 0.0f);
 		// else
 		// self.state = LightRampStateOn;
 	}
 	else
 	{
-		QSETF(G->self, fld::state, 149508, 2.0f);
+		self.set (&qfields::state, 2.0f);
 		// self.cnt = 1;
-		QSETF(G->self, fld::cnt, 149510, 1.0f);
+		self.set (&qfields::cnt, 1.0f);
 		// self.use = MG_target_lightramp_use;
 	}
-	QSETI(G->self, fld::use, 149512, G->MG_target_lightramp_use);
+	self.set (&qfields::use, G->MG_target_lightramp_use);
 	// self.MG_tick = MG_target_lightramp_tick;
-	QSETI(G->self, fld::MG_tick, 149514, G->MG_target_lightramp_tick);
+	self.set (&qfields::MG_tick, G->MG_target_lightramp_tick);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_lights.qc:198
 void target_lightramp ()
 {
-	QCPP_ENTERF(1755, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::target_lightramp, 1);
+	const Ent self = game::self ();
 	float t0;
 	// if(!MG_WorldGuard()) return;
 	t0 = qc::MG_WorldGuard();
 	if (!QI(t0))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(!self.delay) self.delay = 1;
-	if (!QI(E(G->self)->delay))
+	if (!QI(self->delay))
 	{
-		QSETF(G->self, fld::delay, 149523, 1.0f);
+		self.set (&qfields::delay, 1.0f);
 	}
 	// self.delay = 1 / self.delay;
-	QSETF(G->self, fld::delay, 149527, 1.0f / E(G->self)->delay);
+	self.set (&qfields::delay, 1.0f / self->delay);
 	// self.think = MG_target_lightramp_init;
-	QSETI(G->self, fld::think, 149529, G->MG_target_lightramp_init);
+	self.set (&qfields::think, G->MG_target_lightramp_init);
 	// self.nextthink = time + 0.1;
-	QSETF(G->self, fld::nextthink, 149532, G->time + 0.100000001f);
+	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_lights.qc:214
 int VR_MG_FlameModel ()
 {
-	QCPP_ENTERF(1756, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_MG_FlameModel, 2);
 	bool t0;
 	// if(fileexists("progs/flame3.mdl")) { return "progs/flame3.mdl"; }
 	t0 = QBUILTINF(qb::fileexists, QSTR(55438, "progs/flame3.mdl")) != 0.0f;
 	if (t0)
 	{
-		return QRET(QSTR(55438, "progs/flame3.mdl"));
+		return QSTR(55438, "progs/flame3.mdl");
 	}
 	// if(fileexists("owned/mg1/progs/flame3.mdl")) { return "owned/mg1/progs/flame3.mdl"; }
 	t0 = QBUILTINF(qb::fileexists, QSTR(55439, "owned/mg1/progs/flame3.mdl")) != 0.0f;
 	if (t0)
 	{
-		return QRET(QSTR(55439, "owned/mg1/progs/flame3.mdl"));
+		return QSTR(55439, "owned/mg1/progs/flame3.mdl");
 	}
 	// if(fileexists("owned/mg3/progs/flame3.mdl")) { return "owned/mg3/progs/flame3.mdl"; }
 	t0 = QBUILTINF(qb::fileexists, QSTR(55440, "owned/mg3/progs/flame3.mdl")) != 0.0f;
 	if (t0)
 	{
-		return QRET(QSTR(55440, "owned/mg3/progs/flame3.mdl"));
+		return QSTR(55440, "owned/mg3/progs/flame3.mdl");
 	}
 	// return "";
-	return QRET(QSTR(53425, ""));
+	return QSTR(53425, "");
 }
 
 /*QUAKED light_flame_gas (0 1 0) (-10 -10 -40) (10 10 40) START_OFF
@@ -557,7 +572,9 @@ Gas flare (spawns two entites)
 // vr_mg_lights.qc:222
 void light_flame_gas ()
 {
-	QCPP_ENTERF(1757, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::light_flame_gas, 1);
+	const Ent self = game::self ();
 	int m, s;
 	// string m = VR_MG_FlameModel();
 	m = qc::VR_MG_FlameModel();
@@ -565,30 +582,29 @@ void light_flame_gas ()
 	if (QCPP_SEQ(m, QSTR(53425, "")))
 	{
 		QBUILTIN(qb::remove, G->self);
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// precache_model (m);
 	QBUILTIN(qb::precache_model, m);
 	// setmodel (self, m);
 	QBUILTIN(qb::setmodel, G->self, m);
 	// self.alpha = 0.6;
-	QSETF(G->self, fld::alpha, 149563, 0.600000024f);
+	self.set (&qfields::alpha, 0.600000024f);
 	// entity s = spawn();
 	s = QBUILTINI(qb::spawn);
 	// setorigin(s, self.origin);
-	QBUILTIN(qb::setorigin, s, E(G->self)->origin);
+	QBUILTIN(qb::setorigin, s, self->origin);
 	// setmodel (s, m);
 	QBUILTIN(qb::setmodel, s, m);
 	// s.alpha = 0.4;
-	QSETF(s, fld::alpha, 149573, 0.400000006f);
+	Ent (s).set (&qfields::alpha, 0.400000006f);
 	// s.frame = 1;
-	QSETF(s, fld::frame, 149575, 1.0f);
+	Ent (s).set (&qfields::frame, 1.0f);
 	// s.angles = self.angles;
-	QSETV3(s, fld::angles, 149578, E(G->self)->angles);
+	Ent (s).set (&qfields::angles, self->angles);
 	// VR_FireSpot(0);
 	qc::VR_FireSpot(0.0f);
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

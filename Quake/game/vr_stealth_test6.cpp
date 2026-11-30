@@ -6,6 +6,7 @@
 #include "decls/vr.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -17,8 +18,6 @@ namespace g
 namespace fld
 {
 constexpr int classname = 28;
-constexpr int velocity = 16;
-constexpr int flags = 76;
 } // namespace fld
 namespace qb
 {
@@ -27,6 +26,25 @@ constexpr int setorigin = 3;
 constexpr int sprintf = 65;
 constexpr int cvar_set = 49;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_STT6_Mid = 2206;
+constexpr int VR_STT6_PlayerX = 2207;
+constexpr int VR_STT6_GruntX = 2208;
+constexpr int VR_STT6_Beside = 2209;
+constexpr int VR_STT6_Name = 2210;
+constexpr int VR_STT6_Stage = 2211;
+constexpr int VR_STT6_FindPlat = 2212;
+constexpr int VR_STT6_Put = 2214;
+constexpr int VR_STT6_Read = 2215;
+constexpr int VR_STT6_Fail = 2216;
+constexpr int VR_STT6_NextLift = 2217;
+constexpr int VR_STT6_Frame = 2218;
+constexpr int VR_STT6_Start = 2219;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -35,82 +53,84 @@ namespace qc
 // vr_stealth_test6.qc:19
 glm::vec3 VR_STT6_Mid (float i)
 {
-	QCPP_ENTERF(2206, 2);
+	const FnFrame frame (fnum::VR_STT6_Mid, 2);
 	glm::vec3 ternary;
 	// vector(float i) VR_STT6_Mid = { return i == 0 ? '-544 2656 0' : '792 512 0'; };
 	if (i == 0.0f)
 	{
 		ternary = glm::vec3(-544.0f, 2656.0f, 0.0f);
-		return QRET(ternary);
+		return ternary;
 	}
 	ternary = glm::vec3(792.0f, 512.0f, 0.0f);
-	return QRET(ternary);
+	return ternary;
 }
 
 // vr_stealth_test6.qc:20
 float VR_STT6_PlayerX (float i)
 {
-	QCPP_ENTERF(2207, 2);
+	const FnFrame frame (fnum::VR_STT6_PlayerX, 2);
 	float ternary;
 	// float(float i) VR_STT6_PlayerX = { return i == 0 ? -28 : -20; };
 	if (i == 0.0f)
 	{
 		ternary = -28.0f;
-		return QRET(ternary);
+		return ternary;
 	}
 	ternary = -20.0f;
-	return QRET(ternary);
+	return ternary;
 }
 
 // vr_stealth_test6.qc:21
 float VR_STT6_GruntX (float i)
 {
-	QCPP_ENTERF(2208, 2);
+	const FnFrame frame (fnum::VR_STT6_GruntX, 2);
 	float ternary;
 	// float(float i) VR_STT6_GruntX = { return i == 0 ? 24 : 20; };
 	if (i == 0.0f)
 	{
 		ternary = 24.0f;
-		return QRET(ternary);
+		return ternary;
 	}
 	ternary = 20.0f;
-	return QRET(ternary);
+	return ternary;
 }
 
 // vr_stealth_test6.qc:22
 glm::vec3 VR_STT6_Beside (float i)
 {
-	QCPP_ENTERF(2209, 2);
+	const FnFrame frame (fnum::VR_STT6_Beside, 2);
 	glm::vec3 ternary;
 	// vector(float i) VR_STT6_Beside = { return i == 0 ? '-460 2656 -104' : '860 512 -312'; };
 	if (i == 0.0f)
 	{
 		ternary = glm::vec3(-460.0f, 2656.0f, -104.0f);
-		return QRET(ternary);
+		return ternary;
 	}
 	ternary = glm::vec3(860.0f, 512.0f, -312.0f);
-	return QRET(ternary);
+	return ternary;
 }
 
 // vr_stealth_test6.qc:23
 int VR_STT6_Name (float i)
 {
-	QCPP_ENTERF(2210, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_STT6_Name, 2);
 	int ternary;
 	// string(float i) VR_STT6_Name = { return i == 0 ? "plat7" : "plat22"; };
 	if (i == 0.0f)
 	{
 		ternary = QSTR(56290, "plat7");
-		return QRET(ternary);
+		return ternary;
 	}
 	ternary = QSTR(56291, "plat22");
-	return QRET(ternary);
+	return ternary;
 }
 
 // vr_stealth_test6.qc:26
 void VR_STT6_Stage (float xStage)
 {
-	QCPP_ENTERF(2211, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_STT6_Stage, 4);
 	// stt6_stage = xStage;
 	G->stt6_stage = xStage;
 	// stt6_t0 = time;
@@ -118,13 +138,13 @@ void VR_STT6_Stage (float xStage)
 	// stt6_wait = 0;
 	G->stt6_wait = 0.0f;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_stealth_test6.qc:34
 int VR_STT6_FindPlat (float i)
 {
-	QCPP_ENTERF(2212, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_STT6_FindPlat, 2);
 	int e;
 	glm::vec3 mid, c;
 	// vector mid = VR_STT6_Mid(i);
@@ -133,7 +153,7 @@ int VR_STT6_FindPlat (float i)
 	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(56292, "plat"));
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// vector c = (e.absmin + e.absmax) * 0.5;
 		c = (E(e)->absmin + E(e)->absmax) * 0.5f;
@@ -141,13 +161,13 @@ int VR_STT6_FindPlat (float i)
 		if (qbi::fabs(c.x - mid.x) < 96.0f && qbi::fabs(c.y - mid.y) < 96.0f)
 		{
 			// return e;
-			return QRET(e);
+			return e;
 		}
 		// }
 		e = QBUILTINI(qb::find, e, fld::classname, QSTR(56292, "plat"));
 	}
 	// return world;
-	return QRET(G->world);
+	return G->world;
 }
 
 // vr_stealth_test6.qc:49
@@ -168,23 +188,24 @@ glm::vec3 VR_STT6_On (float xOff, float xFeet)
 // vr_stealth_test6.qc:55
 void VR_STT6_Put (int p, glm::vec3 at)
 {
-	QCPP_ENTERF(2214, 11);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_STT6_Put, 11);
 	int t0;
 	// p.velocity = '0 0 0';
-	QSETV3(p, fld::velocity, 173517, glm::vec3(0.0f, 0.0f, 0.0f));
+	Ent (p).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// p.flags = p.flags - (p.flags & FL_ONGROUND);
 	t0 = QI(E(p)->flags - (float)((int)E(p)->flags & (int)G->FL_ONGROUND_));
-	QSETF(p, fld::flags, 173523, QF(t0));
+	Ent (p).set (&qfields::flags, QF(t0));
 	// setorigin(p, at);
 	QBUILTIN(qb::setorigin, p, at);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_stealth_test6.qc:62
 void VR_STT6_Read (int xWay)
 {
-	QCPP_ENTERF(2215, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_STT6_Read, 2);
 	float ps, ms, es, eyemax, ternary, t0, t1;
 	int lift, ternary_77506, ternary_77507, ternary_77508;
 	// float ps = cvar_hget(cvarh_vr_debug_lift_player);
@@ -252,25 +273,25 @@ void VR_STT6_Read (int xWay)
 	// cvar_set("vr_debug_lift_eye", "-999");
 	QBUILTIN(qb::cvar_set, QSTR(51817, "vr_debug_lift_eye"), QSTR(56299, "-999"));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_stealth_test6.qc:78
 void VR_STT6_Fail (int xWhy)
 {
-	QCPP_ENTERF(2216, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_STT6_Fail, 2);
 	// VR_Test_Check(FALSE, sprintf("%s %s", VR_STT6_Name(stt6_lift), xWhy));
 	I(OFS_RETURN) = qc::VR_STT6_Name(G->stt6_lift);
 	QBUILTIN(qb::sprintf, QSTR(56300, "%s %s"), F(OFS_RETURN), xWhy);
 	qc::VR_Test_Check(G->cVR_OffHand, QI(F(OFS_RETURN)));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_stealth_test6.qc:84
 void VR_STT6_NextLift ()
 {
-	QCPP_ENTERF(2217, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_STT6_NextLift, 2);
 	// VR_STT2_Remove(stt6_m);
 	qc::VR_STT2_Remove(G->stt6_m);
 	// stt6_m = world;
@@ -290,18 +311,18 @@ void VR_STT6_NextLift ()
 		// VR_STT2_End();
 		qc::VR_STT2_End();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// VR_STT6_Stage(0);
 	qc::VR_STT6_Stage(0.0f);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_stealth_test6.qc:100
 void VR_STT6_Frame ()
 {
-	QCPP_ENTERF(2218, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_STT6_Frame, 4);
 	float t1 = F(80712); // (read before written on a path: the VM's slot)
 	float t, t0;
 	int p;
@@ -322,7 +343,7 @@ void VR_STT6_Frame ()
 			// VR_STT6_NextLift();
 			qc::VR_STT6_NextLift();
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_STT6_Put(p, VR_STT6_Beside(stt6_lift));
 		QSETV(OFS_RETURN, qc::VR_STT6_Beside(G->stt6_lift));
@@ -338,7 +359,7 @@ void VR_STT6_Frame ()
 		// VR_STT6_Stage(1);
 		qc::VR_STT6_Stage(1.0f);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(stt6_stage == 1)
 	if (G->stt6_stage == 1.0f)
@@ -372,7 +393,7 @@ void VR_STT6_Frame ()
 				qc::VR_STT6_NextLift();
 			}
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// stt6_m = VR_STT2_Spawn(VR_STT6_On(VR_STT6_GruntX(stt6_lift), 24), 180, 0);
 		G->stt6_m = qc::VR_STT2_Spawn(qc::VR_STT6_On(qc::VR_STT6_GruntX(G->stt6_lift), 24.0f), 180.0f, 0.0f);
@@ -384,13 +405,13 @@ void VR_STT6_Frame ()
 			// VR_STT6_NextLift();
 			qc::VR_STT6_NextLift();
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_STT2_Calm(stt6_m, 180);
 		qc::VR_STT2_Calm(G->stt6_m, 180.0f);
 		// stt6_m.flags = stt6_m.flags - (stt6_m.flags & FL_ONGROUND);
 		t0 = E(G->stt6_m)->flags - (float)((int)E(G->stt6_m)->flags & (int)G->FL_ONGROUND_);
-		QSETF(G->stt6_m, fld::flags, 173732, t0);
+		Ent (G->stt6_m).set (&qfields::flags, t0);
 		// VR_STT6_Put(p, VR_STT6_On(VR_STT6_PlayerX(stt6_lift), -p.mins_z));
 		F(OFS_RETURN) = qc::VR_STT6_PlayerX(G->stt6_lift);
 		QSETV(OFS_RETURN, qc::VR_STT6_On(F(OFS_RETURN), 0.0f - E(p)->mins.z));
@@ -398,7 +419,7 @@ void VR_STT6_Frame ()
 		// VR_STT6_Stage(2);
 		qc::VR_STT6_Stage(2.0f);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(stt6_stage == 2)
 	if (G->stt6_stage == 2.0f)
@@ -413,7 +434,7 @@ void VR_STT6_Frame ()
 				qc::VR_STT6_NextLift();
 			}
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// stt6_wait = stt6_wait + 1;
 		G->stt6_wait = G->stt6_wait + 1.0f;
@@ -421,7 +442,7 @@ void VR_STT6_Frame ()
 		if (G->stt6_wait < 3.0f)
 		{
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_STT6_Read("up");
 		qc::VR_STT6_Read(QSTR(54791, "up"));
@@ -431,7 +452,7 @@ void VR_STT6_Frame ()
 		// VR_STT6_Stage(3);
 		qc::VR_STT6_Stage(3.0f);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(stt6_stage == 3)
 	if (G->stt6_stage == 3.0f)
@@ -446,7 +467,7 @@ void VR_STT6_Frame ()
 				qc::VR_STT6_NextLift();
 			}
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_STT6_Put(p, VR_STT6_On(VR_STT6_PlayerX(stt6_lift), -p.mins_z));
 		F(OFS_RETURN) = qc::VR_STT6_PlayerX(G->stt6_lift);
@@ -455,7 +476,7 @@ void VR_STT6_Frame ()
 		// VR_STT6_Stage(4);
 		qc::VR_STT6_Stage(4.0f);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(stt6_stage == 4)
 	if (G->stt6_stage == 4.0f)
@@ -470,7 +491,7 @@ void VR_STT6_Frame ()
 				qc::VR_STT6_NextLift();
 			}
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// stt6_wait = stt6_wait + 1;
 		G->stt6_wait = G->stt6_wait + 1.0f;
@@ -478,23 +499,23 @@ void VR_STT6_Frame ()
 		if (G->stt6_wait < 3.0f)
 		{
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_STT6_Read("down");
 		qc::VR_STT6_Read(QSTR(54440, "down"));
 		// VR_STT6_NextLift();
 		qc::VR_STT6_NextLift();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_stealth_test6.qc:201
 void VR_STT6_Start ()
 {
-	QCPP_ENTERF(2219, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_STT6_Start, 4);
 	float t0;
 	// stt6_lift = 0;
 	G->stt6_lift = 0.0f;
@@ -514,7 +535,6 @@ void VR_STT6_Start ()
 	// VR_STT6_Stage(0);
 	qc::VR_STT6_Stage(0.0f);
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

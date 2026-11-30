@@ -6,6 +6,7 @@
 #include "decls/copper_cu.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -15,10 +16,6 @@ namespace g
 namespace fld
 {
 constexpr int classname = 28;
-constexpr int owner = 95;
-constexpr int enemy = 75;
-constexpr int think = 44;
-constexpr int nextthink = 46;
 } // namespace fld
 namespace qb
 {
@@ -28,6 +25,21 @@ constexpr int find = 17;
 constexpr int spawn = 13;
 constexpr int localcmd = 39;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int CU_Run = 24480;
+constexpr int VR_CU_DamageOurs = 24481;
+constexpr int CU_Damage = 24482;
+constexpr int CU_WorldSpawn = 24483;
+constexpr int CU_Frame = 24484;
+constexpr int CU_SpawnTargets_Think = 24485;
+constexpr int CU_PlayerSpawnedAt = 24486;
+constexpr int VR_CU_Autosave = 24487;
+constexpr int VR_CU_ShaftBlocked = 24488;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -36,7 +48,8 @@ namespace qc
 // vr_copper_bridge.qc:18
 float CU_Run (int e)
 {
-	QCPP_ENTERF(24480, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::CU_Run, 4);
 	float t0;
 	int t1 = I(87872); // (read before written on a path: the VM's slot)
 	// return !(e.flags & FL_CLIENT) && (e.cu_th_die || e.cu_th_pain);
@@ -45,20 +58,21 @@ float CU_Run (int e)
 	{
 		t1 = QI(QF(E(e)->cu_th_die) || QF(E(e)->cu_th_pain));
 	}
-	return QRET(t0 && QF(t1));
+	return t0 && QF(t1);
 }
 
 // vr_copper_bridge.qc:23
 float VR_CU_DamageOurs (int targ, int inflictor, int attacker, float damage)
 {
-	QCPP_ENTERF(24481, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_CU_DamageOurs, 2);
 	float t0;
 	// if(CU_Run(targ))
 	t0 = qc::CU_Run(targ) != 0.0f;
 	if (QI(t0))
 	{
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if(targ.takedamage && damage > 0)
 	t0 = E(targ)->takedamage;
@@ -68,47 +82,49 @@ float VR_CU_DamageOurs (int targ, int inflictor, int attacker, float damage)
 		qc::T_Damage(targ, inflictor, attacker, damage);
 	}
 	// return TRUE;
-	return QRET(G->TRUE_);
+	return G->TRUE_;
 }
 
 // vr_copper_bridge.qc:36
 float CU_Damage (int targ, int inflictor, int attacker, float damage)
 {
-	QCPP_ENTERF(24482, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::CU_Damage, 2);
 	// if(!targ.takedamage)
 	if (!QI(E(targ)->takedamage))
 	{
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// cu_T_Damage(targ, inflictor, attacker, damage, 0);
 	qc::cu_T_Damage(targ, inflictor, attacker, damage, 0.0f);
 	// return TRUE;
-	return QRET(G->TRUE_);
+	return G->TRUE_;
 }
 
 // vr_copper_bridge.qc:46
 void CU_WorldSpawn ()
 {
-	QCPP_ENTERF(24483, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::CU_WorldSpawn, 1);
 	float t0;
 	// if(!CU_Rules())
 	t0 = qc::CU_Rules();
 	if (!QI(t0))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// cu_worldspawn(); // (self is the world)
 	qc::cu_worldspawn();
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_copper_bridge.qc:55
 void CU_Frame ()
 {
-	QCPP_ENTERF(24484, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::CU_Frame, 1);
 	float t0;
 	int oself, b;
 	// if(!CU_Rules())
@@ -116,7 +132,7 @@ void CU_Frame ()
 	if (!QI(t0))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(cu_initCleanup)
 	if (G->cu_initCleanup != 0.0f)
@@ -136,7 +152,7 @@ void CU_Frame ()
 		// while(b)
 		for (;;)
 		{
-			QCPP_LOOP(1);
+			frame.loop (1);
 			if (!b) break;
 			// self = b;
 			G->self = b;
@@ -152,31 +168,32 @@ void CU_Frame ()
 	// cu_framecount = cu_framecount + 1;
 	G->cu_framecount = G->cu_framecount + 1.0f;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_copper_bridge.qc:87
 void CU_SpawnTargets_Think ()
 {
-	QCPP_ENTERF(24485, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::CU_SpawnTargets_Think, 4);
+	const Ent self = game::self ();
 	// if(self.enemy.classname == "player")
-	if (QCPP_SEQ(E(E(G->self)->enemy)->classname, QSTR(53483, "player")))
+	if (QCPP_SEQ(E(self->enemy)->classname, QSTR(53483, "player")))
 	{
 		// cu_activator = self.enemy;
-		G->cu_activator = E(G->self)->enemy;
+		G->cu_activator = self->enemy;
 		// cu_SUB_UseEntTargets(self.owner);
-		qc::cu_SUB_UseEntTargets(QI(QF(E(G->self)->owner)));
+		qc::cu_SUB_UseEntTargets(QI(QF(self->owner)));
 	}
 	// remove(self);
 	QBUILTIN(qb::remove, G->self);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_copper_bridge.qc:97
 void CU_PlayerSpawnedAt (int xSpot)
 {
-	QCPP_ENTERF(24486, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::CU_PlayerSpawnedAt, 1);
 	float after, ternary, t0, t1;
 	int l, t;
 	// if(!CU_Rules() || xSpot == world || xSpot.target == "" ||
@@ -196,7 +213,7 @@ void CU_PlayerSpawnedAt (int xSpot)
 	if (t0 || t1)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// float after = 0;
 	after = 0.0f;
@@ -205,7 +222,7 @@ void CU_PlayerSpawnedAt (int xSpot)
 	// while((l = find(l, classname, "target_lock")))
 	for (;;)
 	{
-		QCPP_LOOP(4);
+		frame.loop (4);
 		QBUILTIN(qb::find, l, fld::classname, QSTR(75925, "target_lock"));
 		l = I(OFS_RETURN);
 		if (!QI(F(OFS_RETURN))) break;
@@ -222,13 +239,13 @@ void CU_PlayerSpawnedAt (int xSpot)
 	// entity t = spawn();
 	t = QBUILTINI(qb::spawn);
 	// t.classname = "cu_spawntargets";
-	QSETI(t, fld::classname, 827250, QSTR(76142, "cu_spawntargets"));
+	Ent (t).set (&qfields::classname, QSTR(76142, "cu_spawntargets"));
 	// t.owner = xSpot;
-	QSETI(t, fld::owner, 827252, xSpot);
+	Ent (t).set (&qfields::owner, xSpot);
 	// t.enemy = self;
-	QSETI(t, fld::enemy, 827254, G->self);
+	Ent (t).set (&qfields::enemy, G->self);
 	// t.think = CU_SpawnTargets_Think;
-	QSETI(t, fld::think, 827256, G->CU_SpawnTargets_Think);
+	Ent (t).set (&qfields::think, G->CU_SpawnTargets_Think);
 	// t.nextthink = after > 0 ? after + 0.05 : time;
 	if (after > 0.0f)
 	{
@@ -238,15 +255,15 @@ void CU_PlayerSpawnedAt (int xSpot)
 	{
 		ternary = G->time;
 	}
-	QSETF(t, fld::nextthink, 827263, ternary);
+	Ent (t).set (&qfields::nextthink, ternary);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_copper_bridge.qc:118
 void VR_CU_Autosave ()
 {
-	QCPP_ENTERF(24487, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_CU_Autosave, 4);
 	// if(!deathmatch && !coop)
 	if ((!G->deathmatch) && (!G->coop))
 	{
@@ -254,17 +271,15 @@ void VR_CU_Autosave ()
 		QBUILTIN(qb::localcmd, QSTR(76143, "vr_autosave_now\n"));
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_copper_bridge.qc:128
 void VR_CU_ShaftBlocked (int xBlocker)
 {
-	QCPP_ENTERF(24488, 2);
+	const FnFrame frame (fnum::VR_CU_ShaftBlocked, 2);
 	// VR_Shaft_Blocked(xBlocker);
 	qc::VR_Shaft_Blocked(xBlocker);
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

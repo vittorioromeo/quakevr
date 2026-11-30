@@ -4,6 +4,7 @@
 #include "decls/vr_run.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -16,6 +17,12 @@ namespace fld
 namespace qb
 {
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_RunGlassCannon_Damage = 2961;
+} // namespace fnum
+using game::FnFrame;
 } // namespace
 
 namespace qc
@@ -24,21 +31,22 @@ namespace qc
 // vr_run_glasscannon.qc:12
 float VR_RunGlassCannon_Damage (int targ, float damage)
 {
-	QCPP_ENTERF(2961, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_RunGlassCannon_Damage, 2);
 	float t0;
 	// if(!cvar_hget(cvarh_vr_run_glasscannon)) return damage;
 	t0 = qbi::cvar_hget(G->cvarh_vr_run_glasscannon);
 	if (!QI(t0))
 	{
-		return QRET(damage);
+		return damage;
 	}
 	// if(!(targ.flags & (FL_CLIENT | FL_MONSTER))) return damage;
 	if (!QI((float)((int)E(targ)->flags & (int)40.0f)))
 	{
-		return QRET(damage);
+		return damage;
 	}
 	// return damage * 2;
-	return QRET(damage * 2.0f);
+	return damage * 2.0f;
 }
 } // namespace qc
 

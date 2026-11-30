@@ -5,6 +5,7 @@
 #include "decls/base.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -13,10 +14,7 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int frame = 30;
-constexpr int nextthink = 46;
 constexpr int spawnflags = 89;
-constexpr int think = 44;
 constexpr int solid = 9;
 constexpr int count = 527;
 constexpr int use = 43;
@@ -29,6 +27,16 @@ constexpr int setmodel = 4;
 constexpr int setorigin = 3;
 constexpr int makestatic = 47;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int MG_misc_model_think_loop = 1766;
+constexpr int MG_misc_model_use_loop = 1767;
+constexpr int MG_misc_model_think_once = 1768;
+constexpr int MG_misc_model_use_once = 1769;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -37,78 +45,82 @@ namespace qc
 // vr_mg_model.qc:29
 void MG_misc_model_think_loop ()
 {
-	QCPP_ENTERF(1766, 8);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MG_misc_model_think_loop, 8);
+	const Ent self = game::self ();
 	// self.frame += 1;
-	QSETF(G->self, fld::frame, 149796, E(G->self)->frame + 1.0f);
+	self.set (&qfields::frame, self->frame + 1.0f);
 	// if(self.frame == self.cnt)
-	if (E(G->self)->frame == E(G->self)->cnt)
+	if (self->frame == self->cnt)
 	{
 		// self.frame = self.count; // Back to start
-		QSETF(G->self, fld::frame, 149803, E(G->self)->count);
+		self.set (&qfields::frame, self->count);
 	}
 	// self.nextthink = time + 0.1;
-	QSETF(G->self, fld::nextthink, 149806, G->time + 0.100000001f);
+	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_model.qc:38
 void MG_misc_model_use_loop ()
 {
-	QCPP_ENTERF(1767, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MG_misc_model_use_loop, 4);
+	const Ent self = game::self ();
 	float t0;
 	// if(self.spawnflags & MISC_MODEL_ANIMATED_START_OFF)
-	if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 	{
 		// self.spawnflags (-) MISC_MODEL_ANIMATED_START_OFF;
-		t0 = E(G->self)->spawnflags;
+		t0 = self->spawnflags;
 		t0 = t0 - (float)((int)t0 & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-		QSETF(G->self, fld::spawnflags, 149816, t0);
+		self.set (&qfields::spawnflags, t0);
 		// self.think = MG_misc_model_think_loop;
-		QSETI(G->self, fld::think, 149818, G->MG_misc_model_think_loop);
+		self.set (&qfields::think, G->MG_misc_model_think_loop);
 		// MG_misc_model_think_loop();
 		qc::MG_misc_model_think_loop();
 		// }
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.spawnflags (+) MISC_MODEL_ANIMATED_START_OFF;
-	QSETF(G->self, fld::spawnflags, 149824, (float)((int)E(G->self)->spawnflags | (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
+	self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
 	// self.think = SUB_Null;
-	QSETI(G->self, fld::think, 149826, G->SUB_Null);
+	self.set (&qfields::think, G->SUB_Null);
 	// self.nextthink = -1;
-	QSETF(G->self, fld::nextthink, 149828, -1.0f);
+	self.set (&qfields::nextthink, -1.0f);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_model.qc:58
 void MG_misc_model_think_once ()
 {
-	QCPP_ENTERF(1768, 8);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MG_misc_model_think_once, 8);
+	const Ent self = game::self ();
 	// self.frame += 1;
-	QSETF(G->self, fld::frame, 149833, E(G->self)->frame + 1.0f);
+	self.set (&qfields::frame, self->frame + 1.0f);
 	// if(self.frame < self.cnt)
-	if (E(G->self)->frame < E(G->self)->cnt)
+	if (self->frame < self->cnt)
 	{
 		// self.nextthink = time + 0.1;
-		QSETF(G->self, fld::nextthink, 149840, G->time + 0.100000001f);
+		self.set (&qfields::nextthink, G->time + 0.100000001f);
 	}
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_model.qc:66
 void MG_misc_model_use_once ()
 {
-	QCPP_ENTERF(1769, 9);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MG_misc_model_use_once, 9);
+	const Ent self = game::self ();
 	// self.frame = self.count;
-	QSETF(G->self, fld::frame, 149844, E(G->self)->count);
+	self.set (&qfields::frame, self->count);
 	// self.think = MG_misc_model_think_once;
-	QSETI(G->self, fld::think, 149846, G->MG_misc_model_think_once);
+	self.set (&qfields::think, G->MG_misc_model_think_once);
 	// self.nextthink = time + 0.1;
-	QSETF(G->self, fld::nextthink, 149849, G->time + 0.100000001f);
+	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg_model.qc:74

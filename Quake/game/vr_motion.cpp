@@ -8,6 +8,7 @@
 #include "decls/weapons.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -26,6 +27,18 @@ constexpr int motionpoint = 4692;
 constexpr int motionvalue = 4693;
 constexpr int meleerun = 284;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_Motion_Event = 4695;
+constexpr int VR_Anim_Event = 4696;
+constexpr int VR_Motion_HandSub = 4697;
+constexpr int VR_Motion_Hit = 4698;
+constexpr int VR_Motion_Sample = 4699;
+constexpr int VR_Motion_Equip = 4700;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -34,45 +47,47 @@ namespace qc
 // vr_motion.qc:32
 void VR_Motion_Event (int xKind, int xSub, float xHand, float xValue, glm::vec3 xAt, int xTarg, int xDetail)
 {
-	QCPP_ENTERF(4695, 8);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Motion_Event, 8);
 	// motionevent(xKind, xSub, xHand, xValue, xAt, xTarg, xDetail);
 	QBUILTIN(qb::motionevent, xKind, xSub, xHand, xValue, xAt, xTarg, xDetail);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_motion.qc:39
 void VR_Anim_Event (int xPlayer, int xKind, float xHand, int xDetail)
 {
-	QCPP_ENTERF(4696, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Anim_Event, 5);
 	// animevent(xPlayer, xKind, xHand, xDetail);
 	QBUILTIN(qb::animevent, xPlayer, xKind, xHand, xDetail);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_motion.qc:45
 int VR_Motion_HandSub (float xHand)
 {
-	QCPP_ENTERF(4697, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Motion_HandSub, 2);
 	// if(xHand == cVR_MainHand) return "main";
 	if (xHand == G->TRUE_)
 	{
-		return QRET(QSTR(53500, "main"));
+		return QSTR(53500, "main");
 	}
 	// if(xHand == cVR_OffHand) return "off";
 	if (xHand == G->cVR_OffHand)
 	{
-		return QRET(QSTR(53501, "off"));
+		return QSTR(53501, "off");
 	}
 	// return "both";
-	return QRET(QSTR(60186, "both"));
+	return QSTR(60186, "both");
 }
 
 // vr_motion.qc:54
 void VR_Motion_Hit (int xTarg, int xAttacker, float xDamage, float xIsVRMelee)
 {
-	QCPP_ENTERF(4698, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Motion_Hit, 6);
 	float hand, ternary_77505, decap;
 	int ternary, sub, point, oldSelf, b, oldSelf2, ternary_77515;
 	glm::vec3 at;
@@ -80,7 +95,7 @@ void VR_Motion_Hit (int xTarg, int xAttacker, float xDamage, float xIsVRMelee)
 	if ((!(float)((int)E(xAttacker)->flags & (int)G->FL_CLIENT_)) || (xTarg == xAttacker))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(hit_kind == QVR_HITKIND_BASH)
 	if (G->hit_kind == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
@@ -98,7 +113,7 @@ void VR_Motion_Hit (int xTarg, int xAttacker, float xDamage, float xIsVRMelee)
 		// hit_pos, xTarg, "");
 		qc::VR_Motion_Event(ternary, QI(F(OFS_RETURN)), G->hit_hand, xDamage, G->hit_pos, xTarg, QSTR(53425, ""));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(hit_kind == QVR_HITKIND_SHOVE)
 	if (G->hit_kind == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
@@ -107,7 +122,7 @@ void VR_Motion_Hit (int xTarg, int xAttacker, float xDamage, float xIsVRMelee)
 		I(OFS_RETURN) = qc::VR_Motion_HandSub(G->hit_hand);
 		qc::VR_Motion_Event(QSTR(54550, "shove"), QI(F(OFS_RETURN)), G->hit_hand, xDamage, G->hit_pos, xTarg, QSTR(53425, ""));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(hit_kind == QVR_HITKIND_HEADBUTT)
 	if (G->hit_kind == G->VR_ATT_DAGGER_)
@@ -115,13 +130,13 @@ void VR_Motion_Hit (int xTarg, int xAttacker, float xDamage, float xIsVRMelee)
 		// VR_Motion_Event("headbutt", "", -1, xDamage, hit_pos, xTarg, "");
 		qc::VR_Motion_Event(QSTR(61299, "headbutt"), QSTR(53425, ""), -1.0f, xDamage, G->hit_pos, xTarg, QSTR(53425, ""));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(hit_kind != QVR_HITKIND_MELEE && !xIsVRMelee)
 	if ((G->hit_kind != G->TRUE_) && (!xIsVRMelee))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// float hand = hit_kind == QVR_HITKIND_MELEE ? hit_hand : -1;
 	if (G->hit_kind == G->TRUE_)
@@ -190,13 +205,14 @@ void VR_Motion_Hit (int xTarg, int xAttacker, float xDamage, float xIsVRMelee)
 		}
 		// };
 	}
-	QCPP_LEAVE(); return;
 }
 
 // vr_motion.qc:125
 void VR_Motion_Sample (int xTarget)
 {
-	QCPP_ENTERF(4699, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Motion_Sample, 1);
+	const Ent self = game::self ();
 	float hand, t0, t1;
 	int pb, ternary, ternary_77503, bm, bo;
 	glm::vec3 to, d, oldForward, oldRight, oldUp, parry, guard, v0;
@@ -204,7 +220,7 @@ void VR_Motion_Sample (int xTarget)
 	hand = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(hand < 2.0f)) break;
 		// entity pb = VR_Blow(hand);
 		pb = qc::VR_Blow(hand);
@@ -341,13 +357,13 @@ void VR_Motion_Sample (int xTarget)
 		hand = hand + 1.0f;
 	}
 	// vector to = VRForwardOf('0 1 0' * self.v_viewangle_y);
-	to = qc::VRForwardOf(glm::vec3(0.0f, 1.0f, 0.0f) * E(G->self)->v_viewangle.y);
+	to = qc::VRForwardOf(glm::vec3(0.0f, 1.0f, 0.0f) * self->v_viewangle.y);
 	// if(xTarget != world)
 	if (xTarget != G->world)
 	{
 		// vector d = xTarget.origin + (xTarget.mins + xTarget.maxs) * 0.5 - self.origin;
 		v0 = E(xTarget)->origin + ((E(xTarget)->mins + E(xTarget)->maxs) * 0.5f);
-		d = v0 - E(G->self)->origin;
+		d = v0 - self->origin;
 		// d_z = 0;
 		d.z = 0.0f;
 		// if(vlen(d) > 0.1)
@@ -431,19 +447,19 @@ void VR_Motion_Sample (int xTarget)
 	// VR_KdTrig_ChargeSample(); // (the shoulder charge's pose: `charge`, `charge_ok`)
 	qc::VR_KdTrig_ChargeSample();
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_motion.qc:227
 void VR_Motion_Equip (float xHand, float xWid, float xFlags)
 {
-	QCPP_ENTERF(4700, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Motion_Equip, 4);
 	float t0;
 	// if(xWid < WID_FIST || xWid > WID_LAST)
 	if ((xWid < 0.0f) || (xWid > 31.0f))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(xWid != WID_FIST)
 	if (xWid != 0.0f)
@@ -458,7 +474,6 @@ void VR_Motion_Equip (float xHand, float xWid, float xFlags)
 	// W_SetCurrentAmmoFor(xHand);
 	qc::W_SetCurrentAmmoFor(xHand);
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

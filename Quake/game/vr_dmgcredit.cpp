@@ -4,6 +4,7 @@
 #include "decls/vr.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -12,11 +13,21 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int damage_weapon = 729;
 } // namespace fld
 namespace qb
 {
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int WeaponIdToDamageCredit = 560;
+constexpr int VR_DamageCredit_SetWeapon = 561;
+constexpr int VR_DamageCredit_FromHand = 562;
+constexpr int VR_DamageCredit_Inherit = 563;
+constexpr int VR_DamageCredit_Accepts = 564;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -25,39 +36,40 @@ namespace qc
 // vr_dmgcredit.qc:17
 float WeaponIdToDamageCredit (float wid)
 {
-	QCPP_ENTERF(560, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::WeaponIdToDamageCredit, 6);
 	bool t0;
 	// if(wid == WID_SHOTGUN || wid == WID_GRUNTGUN || wid == WID_REVOLVER)             { return IT_SHOTGUN; }
 	t0 = (wid == 4.0f) || (wid == 15.0f);
 	if (t0 || (wid == 31.0f))
 	{
-		return QRET(G->TRUE_);
+		return G->TRUE_;
 	}
 	// if(wid == WID_SUPER_SHOTGUN || wid == WID_ADDEFENDER)                            { return IT_SUPER_SHOTGUN; }
 	if ((wid == 5.0f) || (wid == 23.0f))
 	{
-		return QRET(G->VR_ATT_DAGGER_);
+		return G->VR_ATT_DAGGER_;
 	}
 	// if(wid == WID_NAILGUN || wid == WID_NAILPISTOL)                                  { return IT_NAILGUN; }
 	if ((wid == 6.0f) || (wid == 29.0f))
 	{
-		return QRET(G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		return G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
 	}
 	// if(wid == WID_SUPER_NAILGUN)                                                     { return IT_SUPER_NAILGUN; }
 	if (wid == 7.0f)
 	{
-		return QRET(G->FL_CLIENT_);
+		return G->FL_CLIENT_;
 	}
 	// if(wid == WID_GRENADE_LAUNCHER || wid == WID_PROXIMITY_GUN || wid == WID_ADGRENADE) { return IT_GRENADE_LAUNCHER; }
 	t0 = (wid == 8.0f) || (wid == 9.0f);
 	if (t0 || (wid == 21.0f))
 	{
-		return QRET(G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
+		return G->QVR_VRBITS0_MAINHAND_PREVGRABBING_;
 	}
 	// if(wid == WID_ROCKET_LAUNCHER || wid == WID_ADROCKET)                            { return IT_ROCKET_LAUNCHER; }
 	if ((wid == 10.0f) || (wid == 20.0f))
 	{
-		return QRET(G->FL_MONSTER_);
+		return G->FL_MONSTER_;
 	}
 	// if(wid == WID_LIGHTNING || wid == WID_ADPLASMA || wid == WID_ADELIMINATOR || wid == WID_ADCENTURION)
 	t0 = (wid == 11.0f) || (wid == 22.0f);
@@ -65,17 +77,17 @@ float WeaponIdToDamageCredit (float wid)
 	if (t0 || (wid == 25.0f))
 	{
 		// { return IT_LIGHTNING; }
-		return QRET(G->QVR_VRBITS0_OFFHAND_RELOADING_);
+		return G->QVR_VRBITS0_OFFHAND_RELOADING_;
 	}
 	// if(wid == WID_LASER_CANNON || wid == WID_ENFRIFLE)                               { return IT_LASER_CANNON; }
 	if ((wid == 12.0f) || (wid == 16.0f))
 	{
-		return QRET(G->IT_LASER_CANNON_);
+		return G->IT_LASER_CANNON_;
 	}
 	// if(wid == WID_MJOLNIR)                                                           { return IT_MJOLNIR; }
 	if (wid == 3.0f)
 	{
-		return QRET(G->VR_HANDGUARD_MAIN_);
+		return G->VR_HANDGUARD_MAIN_;
 	}
 	// if(wid == WID_AXE || wid == WID_SWORD || wid == WID_CHAINSAW || wid == WID_CROWBAR || wid == WID_SUPERAXE)
 	t0 = (wid == 2.0f) || (wid == 13.0f);
@@ -84,55 +96,55 @@ float WeaponIdToDamageCredit (float wid)
 	if (t0 || (wid == 18.0f))
 	{
 		// { return IT_AXE; }
-		return QRET(G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
+		return G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_;
 	}
 	// return 0;
-	return QRET(0.0f);
+	return 0.0f;
 }
 
 // vr_dmgcredit.qc:35
 void VR_DamageCredit_SetWeapon (int xDealer, float wid)
 {
-	QCPP_ENTERF(561, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_DamageCredit_SetWeapon, 2);
 	// xDealer.damage_weapon = WeaponIdToDamageCredit(wid);
 	F(OFS_RETURN) = qc::WeaponIdToDamageCredit(wid);
-	QSETF(xDealer, fld::damage_weapon, 85698, F(OFS_RETURN));
+	Ent (xDealer).set (&qfields::damage_weapon, F(OFS_RETURN));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_dmgcredit.qc:42
 void VR_DamageCredit_FromHand (int xDealer, int xShooter, float xHand)
 {
-	QCPP_ENTERF(562, 10);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_DamageCredit_FromHand, 10);
 	// VR_DamageCredit_SetWeapon(xDealer, VRGetEntWeapon(xShooter, xHand));
 	qc::VR_DamageCredit_SetWeapon(xDealer, (E(xShooter)->weapon * (xHand != G->cVR_OffHand)) + (E(xShooter)->weapon2 * (xHand == G->cVR_OffHand)));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_dmgcredit.qc:48
 void VR_DamageCredit_Inherit (int xDealer, int xFrom)
 {
-	QCPP_ENTERF(563, 4);
+	const FnFrame frame (fnum::VR_DamageCredit_Inherit, 4);
 	// xDealer.damage_weapon = xFrom.damage_weapon;
-	QSETF(xDealer, fld::damage_weapon, 85713, E(xFrom)->damage_weapon);
+	Ent (xDealer).set (&qfields::damage_weapon, E(xFrom)->damage_weapon);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_dmgcredit.qc:55
 float VR_DamageCredit_Accepts (int xTarget, int xInflictor)
 {
-	QCPP_ENTERF(564, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_DamageCredit_Accepts, 3);
 	// if(!(xTarget.flags & FL_SPECIFICDAMAGE))
 	if (!QI((float)((int)E(xTarget)->flags & (int)G->QVR_VRBITS0_HANDSTRACKED_)))
 	{
 		// return TRUE;
-		return QRET(G->TRUE_);
+		return G->TRUE_;
 	}
 	// return (xInflictor.damage_weapon & xTarget.items) != 0;
-	return QRET((float)((int)E(xInflictor)->damage_weapon & (int)E(xTarget)->items) != 0.0f);
+	return (float)((int)E(xInflictor)->damage_weapon & (int)E(xTarget)->items) != 0.0f;
 }
 } // namespace qc
 

@@ -4,6 +4,7 @@
 #include "decls/vr_run.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -19,6 +20,12 @@ constexpr int sprintf = 65;
 constexpr int dprint = 22;
 constexpr int localcmd = 39;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_RunIronman_Respawn = 2986;
+} // namespace fnum
+using game::FnFrame;
 } // namespace
 
 namespace qc
@@ -27,14 +34,15 @@ namespace qc
 // vr_run_ironman.qc:18
 float VR_RunIronman_Respawn ()
 {
-	QCPP_ENTERF(2986, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_RunIronman_Respawn, 2);
 	bool t0;
 	// if(!cvar_hget(cvarh_vr_run_ironman) || coop || deathmatch)
 	t0 = !qbi::cvar_hget(G->cvarh_vr_run_ironman);
 	if ((t0 || G->coop) || G->deathmatch)
 	{
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if(!vr_restart_queued) // (once: PlayerDeathThink asks every frame the button is held)
 	if (!QI(G->vr_restart_queued))
@@ -47,7 +55,7 @@ float VR_RunIronman_Respawn ()
 		QBUILTIN(qb::localcmd, QSTR(55730, "restart fresh\n"));
 	}
 	// return TRUE;
-	return QRET(G->TRUE_);
+	return G->TRUE_;
 }
 } // namespace qc
 
