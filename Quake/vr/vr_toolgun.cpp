@@ -62,6 +62,7 @@
 #include "vr_toolgun.hpp"
 #include "vr_toolgun_icons.hpp"
 #include "vr_climbrope.hpp"
+#include "vr_permanent.hpp"
 #include "vr_toolgun_brush.hpp"
 
 #include "vr_ad.hpp" // AD support
@@ -1271,6 +1272,7 @@ void frame(const hands::State& s)
     {
         tg().handRot = s.rot[tg().hand];
     }
+    permanent::labels(s); // (the permanent entities' labels, with the toolgun out: vr_permanent.cpp)
     // The joints: a rope and a spring drawn always (a rope's brown, a spring's steel), the others' points while the joint
     // tool is in hand.
     const bool jointTool = tg().hand >= 0 && currentTool() == Tool::Joint && key_dest == key_game;
@@ -2090,19 +2092,33 @@ void spawnTest_f()
 
 } // namespace
 
-edict_t* qvr::toolgun::spawnEntryAt(int i, const glm::vec3& feet, float yaw)
+edict_t* qvr::toolgun::spawnEntryAt(int i, const glm::vec3& feet, float yaw, bool permanent)
 {
     if(i < 0 || i >= spawnableTotal || !sv.active || !entryAvailable(spawnables[i]))
     {
         return nullptr;
     }
     const Spawnable& s = spawnables[i];
-    edict_t* e = box3d::spawnClass(s.classname, feet + glm::vec3{0.f, 0.f, s.lift + 1.f}, glm::vec3{0.f, yaw, 0.f},
-        s.setModel ? s.model : nullptr, s.key, s.value, false, s.weaponFlags);
+    const glm::vec3 origin = feet + glm::vec3{0.f, 0.f, s.lift + 1.f};
+    edict_t* e = box3d::spawnClass(s.classname, origin, glm::vec3{0.f, yaw, 0.f}, s.setModel ? s.model : nullptr, s.key,
+        s.value, false, s.weaponFlags);
     if(e && climbrope::isRopeClass(s.classname))
     {
         const progs::ServerVm vm;
         climbrope::toolgunPlaced(e, feet, yaw); // (hung from the ceiling above, as the spawn tool hangs one; a pole, a strung rope)
+    }
+    if(e && permanent)
+    {
+        const progs::ServerVm vm;
+        permanent::Spawn p;
+        p.classname = s.classname;
+        p.origin = origin;
+        p.angles = glm::vec3{0.f, yaw, 0.f};
+        p.model = s.setModel ? s.model : nullptr;
+        p.key = s.key;
+        p.value = s.value;
+        p.weaponFlags = s.weaponFlags;
+        (void)permanent::record(e, p);
     }
     return e;
 }
@@ -2806,4 +2822,5 @@ void qvr::toolgun::registerCommands()
     Cmd_AddCommand("vr_toolgun_status", status_f);
     toolgun::panel::registerCommands();
     toolgun::brushtool::registerCommands();
+    permanent::registerCommands(); // vr_toolgun_permanent_list, _test (vr_permanent.cpp)
 }

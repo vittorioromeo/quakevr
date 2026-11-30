@@ -208,6 +208,46 @@ offsets, turn and which hand holds it).
   With `developer 1` each spawn prints where it was placed, at what scale and offset; `vr_toolgun_status` prints the
   ghost as drawn: the two match (archive/ROUND22.md, "The toolgun's spawns: loaded, placed and drawn at once").
 
+## Permanent entities
+
+His ask (2026-12-01): ropes and other entities added to official Quake maps with the toolgun, shipped with the game.
+
+- **The switch:** the spawn tool's **Permanent** button at the right of the panel's info line (`vr_toolgun_permanent`,
+  not saved in the config). While it is lit each spawn is also written to the map's companion file; the console says
+  `permanent: <edict> <class> kept as entry <n> of <file>`.
+- **The files:** `quakevr/permanent/<game>/<map>.ent` (`<game>` the folder the map comes from, as relit/ names it:
+  `VR_MapGameFolder`: id1, hipnotic, rogue, a map package's). Each block is a map entity's keys with its number,
+  `"_permanent" "<n>"` (a leading underscore: the map parser skips it); `// next <n>` keeps the numbers from being
+  reused. They are committed: the Windows package ships every tracked file under `quakevr/` (package-quakevr.ps1's
+  allowlist) and the Quest installer pushes the package's `quakevr/` (QuestFiles.cs; only tools/ and xr_layers/ are
+  PC-only), so nothing else lists them. `vr_toolgun_permanent_dir` (debug) is the folder (the test's:
+  `permanent_test`, git-ignored).
+- **Loading:** every map load (a new game, a changelevel, `map`, a multiplayer server, a save's load) spawns the file's
+  entities right after the map's own (`VR_OnSpawnServerSpawned`, precaches still open), each as a live spawn
+  (`box3d::runLiveSpawn`, spawnClass's half: an item placed at once, a torch kept an entity). `vr_toolgun_permanent_load
+  0` leaves the maps as they are.
+- **Saves:** a save's edicts already hold its copies (taken, moved, broken as that game left them). Its
+  `// qvrperm <known>` line is the highest entry that game knew and `// qvrperme <edict> <entry>` says which edicts are
+  which: after the load (`restoreAfterLoad`) only the entries added to the file since the save are spawned, once.
+- **Labels:** with the toolgun out, `permanent <n>` in gold beside each one (in a headset over the eye's image, about
+  the same size near or far; flat screen in the 2D pass). The toolgun's Remove takes it out of the file too.
+- **Recorded:** the spawn's keys (classname, origin, angles, its model, its float keys, weapon flags) and, for a class
+  whose look is set after its spawn function, the fields that hold it (`keptFields` in vr_permanent.cpp: the ropes',
+  chains' and poles' origin, `rope_*` and `rope_end`). Props, items, weapons, fires, ropes and poles this round;
+  monsters are refused ("not kept yet").
+- **Adding a kind:** a class whose spawn reads all it needs from map keys needs nothing. One the toolgun changes after
+  its spawn gets a `keptFields` line with those fields. A monster: drop the refusal in `permanent::record` and keep its
+  armour, weapons and infection as keys its spawn reads (or fields kept, as the ropes'). A runtime brush
+  (vr_brushes.cpp) has no spawn function: give `spawnEntry` a branch for a block whose classname is the brush tool's
+  (its box, its textures as keys) that makes it with `brushes::` as the save's `// qvrb` lines do. A ladder the same way.
+- **Commands:** `vr_toolgun_permanent_list` (the map's file, its entries and their edicts), `vr_toolgun_permanent_test`
+  (Debug > Tools > Toolgun).
+- **Test:** `run.sh <tree> -Script "vr_toolgun_permanent_dir permanent_test;map e1m1;wait;vr_toolgun_permanent_test"
+  -Filter "permanent" -QuitOn "vr_toolgun_permanent_test: [0-9]+ passed"`: a rope, a crate and an armour made
+  permanent, then the map reloaded, a save, an entry added after it, the save loaded (that entry made once, the others
+  the save's), saved and loaded again, the last entry removed, a coop server: each entry exactly once each time (its
+  edict tracked, no other of its class there).
+
 ## Known limits
 
 - With the gun in the right hand, A (jump) is the tool's while you hold it: with the physgun it is the snap, and while
