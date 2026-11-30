@@ -1,0 +1,7 @@
+# dwell_lift_exit: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". Dwell's start map: you ride
+# the opening elevator down; at the bottom its doors open and you walk straight off it, forward, into the corridor
+# (his VR note start_2026-11-30_17-30-24: an invisible wall stopped him there).
+title Dwell start: walk forward off the opening elevator
+campaign dwell
+map start
+hint Ride the elevator down; when the doors open, walk straight forward off it: nothing invisible stops you.

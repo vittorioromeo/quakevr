@@ -68,7 +68,7 @@ inline constexpr Tunable vr_anim_smooth_rebuild_error{"vr_anim_smooth_rebuild_er
 inline constexpr Tunable vr_anim_smooth_rebuild_blend{"vr_anim_smooth_rebuild_blend", "1", tunableValue("1")};
 inline constexpr Tunable vr_armour_on_drawn{"vr_armour_on_drawn", "1", tunableValue("1")};
 #else
-extern Tunable tunables[2885]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[2886]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_angvel_local_pitch = tunables[7];
 inline constexpr Tunable& vr_agarms_shoulder = tunables[73];
 inline constexpr Tunable& vr_agarms_clavicle = tunables[74];

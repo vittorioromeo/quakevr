@@ -12403,6 +12403,39 @@ the heel a bit inwards. Also add damage/push/stamina multipliers for jumping kic
   stamina 7.20/6.00 (1.2x). `shots`: side and first-person frames (Misc/quakevr/flat_kick_strip.py makes the strip).
   vr_flat_kick_test 14/0, vr_flat_kick_hit_test 17/0. Scene `flatkick_jump`.
 
+## Lifts: monsters step off at the bottom; Dwell start's elevator has no invisible wall (branch agent/lifts, 2026-12-01)
+
+His VR notes. e1m1_2026-11-30_17-11-03: "they will get on the lift, they will try to go down, the lift will go down,
+but they will not abandon the lift, and the lift will go immediately back up". start_2026-11-30_17-30-24: "an
+invisible wall that prevents me from exiting the lift in the dwell start map once it reaches the bottom by just going
+forward. Could be possibly related to the whole plugging system".
+
+- **Lifts (all func_plats, plats.cpp + vr_nav.cpp).** Cause: a monster on a plat's trigger at its bottom sent it up at
+  once (vr_nav_plat_monsters), the frame it arrived, with the rider still on it. Now a monster's touch sends a resting
+  plat up only when its path means to ride it from there (`qvr::nav::wantsRide`: its lift link under way or waited for,
+  the lift at its boarding stop, not stepping off), and only once the plat has rested `vr_nav_lift_rest` (2 s; Tunables
+  "Navmesh: Lift Rest Below"; 0: at once) since it came down (`plat_hit_bottom` stamps the plat's unused
+  attack_finished); VR_NAV_CallLift (a monster at the top calling it) waits for the rest too. Players unchanged. A
+  monster that rode down and stays on the lift fighting no longer goes back up with it. Boarding (`followLink` phase 0)
+  now needs the monster standing on the lift and within 16 units of its middle: on e1m3's lift a knight stopped on the
+  floor's lip over the lift's edge, stayed up as it went down and gave the ride up.
+- **Dwell start (vr_hull.cpp, vr_hull_internal.hpp, vr_hull_holes.cpp).** Not a plug or clip: the hole blockers
+  (vr_hull_holes). Dwell's opening elevator is a func_door (angle -2, distance 824); its blockers with the walls at its
+  top (the gap between its front and the wall, y -2336..-2312) were compiled into its own trees, as a door's are, so
+  they rode 824 units down with it and stood across the way out at the bottom (the narrow box stopped at y -2344).
+  Now a brush model's blockers with another solid (the last crossHoles of its holes) stay out of its trees
+  (`treeHoles`) and are met as boxes by `clipBSP` (`gatedClip`) only while the model stands where they were found
+  (origin within half a unit of 0); a box overlapping one is let out. Doors that open sideways or sink (DM1's bars)
+  behave as before when shut; opened, their blockers are gone instead of travelling with them. Hull build version 8.
+- **Tests.** Scenes `nav_lift_off` (e1m1: the knight from the top to where he stood for the note, 30 s; fails with
+  `vr_nav_lift_rest 0`), `nav_lift_off_e1m2`, `nav_lift_off_e1m3` (map monsters off: `cvar nomonsters 1`), all 1/0;
+  `nav_lift` 1/0, `nav_lift_down` 1/0 (player moved 137 units from the lift: beside it, the knight fought from the
+  lift and its ride counted only when the lift took it back up). `vr_hull_holes_test` on Dwell's start:
+  `brushholes_dwell` 5/0 (elevator at its bottom, doors open: walked off at x -24, 0, 24; back at its top the blockers
+  hold); `brushholes_dm1` 3/0; `brushholes` (vrbrushholes) 29/0; tunables_test 13/0. Scene `dwell_lift_exit` (the map;
+  ride down and walk off: in a run, +forward after the ride reached y -1656).
+- Open: the knight in nav_lift/nav_lift_down still steps onto the lift and off it again at the top before it rises
+  (1.5 s, "on the lift" then "boarding"): pre-existing, not looked into.
 ## mantle: a flush body mantles on a straight pull; a hand near a prop's top edge climbs it (branch agent/mantle, 2026-11-30)
 
 His words (VR session 2026-11-30): e1m1_2026-11-30_17-07-52 "If I am standing flush against them in VR, I think there
