@@ -1549,11 +1549,9 @@ void M_Menu_SinglePlayer_f (void)
 
 void M_SinglePlayer_Draw (void)
 {
-	qpic_t	*p;
 
 	M_DrawPlaque (16, 4); // QVR: the Quake VR banner
-	p = Draw_CachePic ("gfx/ttl_sgl.lmp");
-	M_DrawPic ( (320-p->width)/2, 4, p);
+	// QVR (menulayout3, his item 22): no vanilla title plaque
 	M_DrawBigRowBar (72, 32, m_singleplayer_cursor >= 3 ? "gfx/sp_maps.lmp" : "gfx/sp_menu.lmp", m_singleplayer_cursor); // QVR
 	M_DrawRowsPic (72, 32, "gfx/sp_menu.lmp");
 	if (sv.active && VR_RunIronman ()) // QVR: the run's Ironman: Save (the third row) greyed
@@ -1750,10 +1748,8 @@ void M_Menu_Save_f (void)
 void M_Load_Draw (void)
 {
 	int		i;
-	qpic_t	*p;
 
-	p = Draw_CachePic ("gfx/p_load.lmp");
-	M_DrawPic ( (320-p->width)/2, 4, p);
+	// QVR (menulayout3, his item 22): no vanilla title plaque
 
 	for (i = 0; i < MAX_SAVEGAMES; i++)
 		M_Print (16, 32 + 8*i, m_filenames[i]);
@@ -1766,10 +1762,8 @@ void M_Load_Draw (void)
 void M_Save_Draw (void)
 {
 	int		i;
-	qpic_t	*p;
 
-	p = Draw_CachePic ("gfx/p_save.lmp");
-	M_DrawPic ( (320-p->width)/2, 4, p);
+	// QVR (menulayout3, his item 22): no vanilla title plaque
 
 	for (i = 0; i < MAX_SAVEGAMES; i++)
 		M_Print (16, 32 + 8*i, m_filenames[i]);
@@ -2345,11 +2339,9 @@ void M_Menu_Skill_f (void)
 void M_Skill_Draw (void)
 {
 	int		x, y, f;
-	qpic_t	*p;
 
 	M_DrawPlaque (16, 4); // QVR: the Quake VR banner
-	p = Draw_CachePic (m_skill_usecustomtitle ? "gfx/p_skill.lmp" : "gfx/ttl_sgl.lmp");
-	M_DrawPic ( (320-p->width)/2, 4, p);
+	// QVR (menulayout3, his item 22): no vanilla title plaque
 
 	x = 72;
 	y = 32;
@@ -2464,11 +2456,9 @@ void M_Menu_MultiPlayer_f (void)
 
 void M_MultiPlayer_Draw (void)
 {
-	qpic_t	*p;
 
 	M_DrawPlaque (16, 4); // QVR: the Quake VR banner
-	p = Draw_CachePic ("gfx/p_multi.lmp");
-	M_DrawPic ( (320-p->width)/2, 4, p);
+	// QVR (menulayout3, his item 22): no vanilla title plaque
 	M_DrawBigRowBar (72, 32, "gfx/mp_menu.lmp", m_multiplayer_cursor); // QVR: Menu Look
 	M_DrawRowsPic (72, 32, "gfx/mp_menu.lmp");
 	if (M_Splitscreen_Shown ()) // QVR: splitscreen phase 10: the fourth row, in the rows' letters when they have them
@@ -2579,8 +2569,7 @@ void M_Setup_Draw (void)
 	qpic_t	*p;
 
 	M_DrawPlaque (16, 4); // QVR: the Quake VR banner
-	p = Draw_CachePic ("gfx/p_multi.lmp");
-	M_DrawPic ( (320-p->width)/2, 4, p);
+	// QVR (menulayout3, his item 22): no vanilla title plaque
 
 	M_Print (64, 40, "Hostname");
 	M_DrawTextBox (160, 32, 16, 1);
@@ -3392,7 +3381,7 @@ enum
 
 #define	SLIDER_RANGE		10
 
-#define OPTIONS_LISTOFS		36
+#define OPTIONS_LISTOFS		12 // QVR (menulayout3, his item 22): Ironwail's 36 was under the "OPTIONS" plaque, no longer drawn
 #define OPTIONS_MIDPOS		204
 
 #define FOV_MIN				50.f
@@ -5057,7 +5046,6 @@ void M_Options_Draw (void)
 	int i, x, y, cols;
 	int option;
 	float alpha;
-	qpic_t	*p;
 
 	if (slider_grab && !Key_Seat ()->down[K_MOUSE1])
 		M_ReleaseSliderGrab ();
@@ -5082,11 +5070,10 @@ void M_Options_Draw (void)
 	GL_PushCanvasColor (1.f, 1.f, 1.f, alpha);
 
 	M_DrawPlaque (16, 4); // QVR: the Quake VR banner
-	p = Draw_CachePic ("gfx/p_option.lmp");
-	M_DrawPic ( (320-p->width)/2, y + 4, p);
+	// QVR (menulayout3, his item 22): no vanilla title plaque
 
 	if (optionsmenu.subtitle && optionsmenu.subtitle[0])
-		M_PrintWhite ((320-8*strlen(optionsmenu.subtitle))/2, y + 32, optionsmenu.subtitle);
+		M_PrintWhite ((320-8*strlen(optionsmenu.subtitle))/2, y + 4, optionsmenu.subtitle); // QVR: where the plaque was
 
 	y += OPTIONS_LISTOFS + optionsmenu.yofs;
 
@@ -5870,7 +5857,6 @@ void M_Keys_Draw (void)
 	int			keys[3];
 	const char	*name;
 	const char	*hint;
-	qpic_t		*p;
 
 	M_Keys_UpdateLayout ();
 	M_List_Update (&keysmenu.list);
@@ -5880,8 +5866,7 @@ void M_Keys_Draw (void)
 	cols = 40;
 
 	// draw title plaque
-	p = Draw_CachePic ("gfx/ttl_cstm.lmp");
-	M_DrawPic ( (320-p->width)/2, y + 4, p);
+	// QVR (menulayout3, his item 22): no vanilla title plaque
 
 	// draw tabs
 	M_PrintAlignedEx (320*1/4, y + 32, ALIGN_CENTER, 8, keysmenu.devicemask == KDM_GAMEPAD, "Keyboard & Mouse");
@@ -6467,14 +6452,11 @@ void M_Menu_LanConfig_f (void)
 
 void M_LanConfig_Draw (void)
 {
-	qpic_t	*p;
 	int		basex;
 	const char	*startJoin;
 
 	M_DrawPlaque (16, 4); // QVR: the Quake VR banner
-	p = Draw_CachePic ("gfx/p_multi.lmp");
-	basex = (320-p->width)/2;
-	M_DrawPic (basex, 4, p);
+	// QVR (menulayout3, his item 22): no vanilla title plaque
 
 	basex = 72; /* Arcane Dimensions has an oversized gfx/p_multi.lmp */
 
@@ -6863,12 +6845,10 @@ int		gameoptions_cursor;
 
 void M_GameOptions_Draw (void)
 {
-	qpic_t	*p;
 	int		x;
 
 	M_DrawPlaque (16, 4); // QVR: the Quake VR banner
-	p = Draw_CachePic ("gfx/p_multi.lmp");
-	M_DrawPic ( (320-p->width)/2, 4, p);
+	// QVR (menulayout3, his item 22): no vanilla title plaque
 
 	M_DrawTextBox (152, 32, 10, 1);
 	M_Print (160, 40, "begin game");
@@ -7226,15 +7206,13 @@ void M_Menu_ServerList_f (void)
 void M_ServerList_Draw (void)
 {
 	int		i, first, count, row, y;
-	qpic_t	*p;
 
 	slist_list.numitems = M_ServerList_Count ();
 	if (slist_list.cursor >= slist_list.numitems)
 		slist_list.cursor = slist_list.numitems - 1;
 	M_List_Rescroll (&slist_list);
 
-	p = Draw_CachePic ("gfx/p_multi.lmp");
-	M_DrawPic ( (320-p->width)/2, 4, p);
+	// QVR (menulayout3, his item 22): no vanilla title plaque
 	M_PrintWhite (SLIST_STAR_X + 8, SLIST_TOP - 10, "Server         Map      Plyrs Ping");
 
 	M_List_GetVisibleRange (&slist_list, &first, &count);
