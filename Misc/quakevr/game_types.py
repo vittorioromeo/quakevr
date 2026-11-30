@@ -10,7 +10,8 @@ entvars_t and the tables are untouched: only the C++ type of the member changes.
     python Misc/quakevr/game_types.py --check    exit 1 (and list the members) when a header is not what the tables say
                                                  (qvr_checks game_types: a field or global added as `int`, or
                                                  game_types.h no longer strict: the compiler then keeps every file
-                                                 on the named forms)
+                                                 on the named forms; a Str / Ent / Fn declared without an
+                                                 initialiser outside the two headers: the types are trivial)
 """
 import os
 import re
@@ -86,6 +87,82 @@ def strict_header_problems():
         out.append('a compare with an int')
     if 'QVR_GAME_TYPES_STRICT' in src or 'QVR_GAME_IMPLICIT' in src:
         out.append('the transitional switch (QVR_GAME_TYPES_STRICT)')
+    for t in ('Str', 'Ent', 'Fn'):
+        if not re.search(r'__is_trivially_constructible \(%s\)' % t, src):
+            out.append('%s is not asserted trivially default-constructible' % t)
+    return out
+
+
+# Uninitialised declarations (trivtypes): Str / Ent / Fn are trivially default-constructible, so `Ent e;` holds
+# garbage like an `int e;` does. Every declaration outside game_fields.h / game_globals.h (the VM's memory, never
+# constructed) says its value: `Ent e{};` for world. A file that defines its own Ent / Str / Fn (vr_agarms.cpp's
+# struct Ent) is skipped for that name.
+DECL_SKIP = {'game_fields.h', 'game_globals.h'}
+DECL_STRIP = re.compile(r'//[^\n]*|/\*.*?\*/|R"(\w*)\(.*?\)\1"|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'', re.S)
+DECL_START = re.compile(r'(?:^|(?<=[;{}(])|(?<=[^:]:)(?!:))\s*(?:(?:static|const|constexpr|inline|mutable|extern|'
+                        r'thread_local)\s+)*(?:::)?(?:game\s*::\s*)?(Ent|Str|Fn)\s+(?=[A-Za-z_])')
+DECL_NAME = re.compile(r'[A-Za-z_]\w*')
+
+
+def _blank(m):
+    return re.sub(r'[^\n]', ' ', m.group(0))
+
+
+def uninit_declarations(text):
+    """[(offset, type)] of each Str / Ent / Fn declarator in text without an initialiser."""
+    s = DECL_STRIP.sub(_blank, text)
+    own = set(re.findall(r'\b(?:struct|class|using)\s+(Ent|Str|Fn)\b', s))
+    out = []
+    for m in DECL_START.finditer(s):
+        if m.group(1) in own:
+            continue
+        i, depth, start, decls = m.end(), 0, m.end(), []
+        while i < len(s):
+            c = s[i]
+            if c in '([{':
+                depth += 1
+            elif c in ')]}':
+                depth -= 1
+                if depth < 0:
+                    break  # a parameter (`(Ent e)`), not a declaration
+            elif c == ',' and depth == 0:
+                decls.append((start, i))
+                start = i + 1
+            elif c == ';' and depth == 0:
+                decls.append((start, i))
+                break
+            i += 1
+        else:
+            continue
+        if i >= len(s) or s[i] != ';':
+            continue
+        for a, b in decls:
+            d = s[a:b].strip()
+            n = DECL_NAME.match(d)
+            if not n:
+                break  # not a variable (an operator, a qualified name)
+            rest = re.sub(r'^(\[[^\]]*\]\s*)*', '', d[n.end():].strip())
+            if not rest:
+                out.append((a + len(s[a:b]) - len(s[a:b].lstrip()), m.group(1)))
+    return out
+
+
+def uninit_problems():
+    out = []
+    for root in (os.path.join(TREE, 'Quake', 'game'), os.path.join(TREE, 'Quake', 'vr')):
+        for dp, dn, files in os.walk(root):
+            dn[:] = [d for d in dn if d not in ('external', 'thirdparty')]
+            for f in files:
+                if not f.endswith(('.cpp', '.h', '.hpp')) or f in DECL_SKIP:
+                    continue
+                p = os.path.join(dp, f)
+                text = read(p)
+                if not re.search(r'\b(?:Ent|Str|Fn)\s+[A-Za-z_]\w*\s*[;,\[]', text):
+                    continue
+                for ofs, t in uninit_declarations(text):
+                    out.append('%s:%d: a %s declared without an initialiser (write `%s x{};`: the type is trivial, an '
+                               'unset one holds garbage)' % (os.path.relpath(p, TREE).replace('\\', '/'),
+                                                             text.count('\n', 0, ofs) + 1, t, t))
     return out
 
 
@@ -112,6 +189,10 @@ def main():
             print('game_types: Quake/game/game_types.h: %s (the types are strict since qcidiom7: give the file\'s '
                   'errors their named forms, Misc/quakevr/game_types_explicit.py)' % p)
         bad += len(strict)
+        uninit = uninit_problems()
+        for p in uninit:
+            print('game_types: ' + p)
+        bad += len(uninit)
         print('game_types: %s' % ('ok' if not bad else '%d problem(s)' % bad))
     return 1 if bad else 0
 

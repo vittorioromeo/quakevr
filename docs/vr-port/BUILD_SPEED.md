@@ -1221,6 +1221,10 @@ includes11's; build only.
   not isolated), not the text. Not changed here: a fix keeps `G->name` typed (e.g. a trivial storage type for the struct's members that
   converts to Ent/Str/Fn, or Ent/Str/Fn trivially default-constructible, which changes what an unset local holds); his call.
 - Not done: drop_unused's 16 put-back files and header_prune over more headers (brief item 3; budget).
+- trivtypes (2026-12-01, his call: "make Ent/Str/Fn trivially constructible"): done, and the guess above was wrong.
+  Interleaved header_cost on a quiet machine (16 rounds, median): game_globals.h over game_types.h 59 ms with the
+  initialisers, 58 ms trivial, 37 ms with its members as plain int; world.cpp / weapons.cpp unchanged (163 / 352 ms).
+  The ~21 ms is the class-typed members themselves, not their constructors; the earlier 40-140 ms was load noise.
 
 | full rebuild (cba_report.ps1, Release, PCH) | wall | compile CPU-s | frontend | backend |
 |---|---|---|---|---|
