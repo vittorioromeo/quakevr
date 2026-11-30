@@ -37,7 +37,7 @@
 #include "vr_render.hpp"
 #include "cvars/vr_cvars_agarmor.hpp"
 #include "cvars/vr_cvars_misc_b.hpp"
-#include "vr_geom.hpp"
+#include "vr_geom_closest.hpp"
 #include "vr_held.hpp"
 #include "vr_hitmodel.hpp"
 #include "vr_lines.hpp"

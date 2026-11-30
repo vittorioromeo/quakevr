@@ -141,7 +141,7 @@
 #include "Zancle/Math/Acos.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sqrt.hpp"
-#include "vr_geom.hpp"
+#include "vr_geom_closest.hpp" // (the .inc files use the closest-point helpers)
 #include "Zancle/Container/InPlaceVector.hpp"
 #include "Zancle/Math/Round.hpp"
 #include "Zancle/Base/SizeT.hpp"
