@@ -636,7 +636,7 @@ void solveLeg(Body& b, const glm::vec3& stand, int side, bool shown, glm::mat3& 
     // back, over all of the above.
     // (flatkick2: the kicking leg's thigh and shin may stretch alike to reach, up to vr_flat_kick_stretch.)
     float kickStretch = 1.f;
-    const bool kicking = !posingOther() && flatkick::leg(side, t.pos, a, l, b.fwd, b.left, target, kneeDir, kickStretch);
+    const bool kicking = !posingOther() && flatkick::leg(side, t.pos, a, l, target, kneeDir, kickStretch);
     const float thighNow = a * kickStretch;
     const float shinNow = l * kickStretch;
 

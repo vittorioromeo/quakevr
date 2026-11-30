@@ -1,0 +1,12 @@
+# flatkick_2h: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". Flat-screen: the front kick with a
+# long gun held in the two-handed stance (the body turned off the view); it should still go straight ahead (ROUND26.md
+# "kick2h"; vr_flat_kick_aim_test).
+title Flat-screen: the front kick with a two-handed gun
+map vrtesthall
+god
+notarget
+give "Super Shotgun" main
+spawn "Grunt" 96 0
+spawn "Grunt" 96 -60
+spawn "Grunt" 96 60
+hint Hold the super shotgun (the body turns into the two-handed stance) and press the middle mouse button to kick the grunt in front of you: the foot should go straight at the middle of the screen, not out to the right. Try it again with the axe and with empty hands: the kick goes the same way each time.
