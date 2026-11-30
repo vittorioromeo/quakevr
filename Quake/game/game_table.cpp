@@ -177,7 +177,7 @@ static const QCppFunction qcpp_functions[] = {
 	{"physicspush", nullptr, 0},
 	{"isragdoll", nullptr, 0},
 	{"unseenfar", nullptr, 0},
-	{"thinkcount", nullptr, 0},
+	{"thinkruns", nullptr, 0},
 	{"findradiusmoving", nullptr, 0},
 	{"movernear", nullptr, 0},
 	{"turnrpy", nullptr, 0},

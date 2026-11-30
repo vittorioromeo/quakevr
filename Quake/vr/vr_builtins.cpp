@@ -1079,7 +1079,7 @@ constexpr VrBuiltin vrBuiltins[] = {
     {"crateplace", PF_crateplace},
     {"sightblocked", PF_sightblocked},
     {"unseenfar", PF_unseenfar},
-    {"thinkcount", PF_thinkcount},
+    {"thinkruns", PF_thinkruns},
     {"findradiusmoving", PF_findradiusmoving},
     {"movernear", PF_movernear},
     {"turnrpy", PF_turnrpy},

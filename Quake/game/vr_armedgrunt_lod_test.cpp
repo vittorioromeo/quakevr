@@ -34,7 +34,7 @@ constexpr int sprintf = 65;
 constexpr int error = 9;
 constexpr int unseenfar = 150;
 constexpr int nextent = 41;
-constexpr int thinkcount = 151;
+constexpr int thinkruns = 151;
 constexpr int cvar_set = 49;
 constexpr int ftos = 23;
 constexpr int makevectors = 2;
@@ -337,8 +337,8 @@ void VR_AGLOD_Tally ()
 	{
 		frame.loop ();
 		if (!e) break;
-		// float c = thinkcount(e, TRUE);
-		c = QBUILTINF(qb::thinkcount, e, G->TRUE_);
+		// float c = thinkruns(e, TRUE);
+		c = QBUILTINF(qb::thinkruns, e, G->TRUE_);
 		// entity g = VR_AGLOD_Grunt(e);
 		g_ = qc::VR_AGLOD_Grunt(e);
 		// if(g)
