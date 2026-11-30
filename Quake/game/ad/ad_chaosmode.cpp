@@ -21,15 +21,6 @@ constexpr int angles_y = 20;
 } // namespace fld
 namespace qb
 {
-constexpr int error = 9;
-constexpr int sprintf = 65;
-constexpr int precache_sound = 18;
-constexpr int ftos = 23;
-constexpr int cvar_set = 49;
-constexpr int cvar = 38;
-constexpr int find = 17;
-constexpr int vtos = 24;
-constexpr int dprint = 22;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -96,6 +87,8 @@ constexpr int ad_rnd_ResetRandomSeed = 9901;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -145,7 +138,7 @@ void ArraySet_ad_randomseed (float indexs___, float value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
+	bi::error (QSTRS(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
@@ -184,7 +177,7 @@ void ArrayGet_ad_randomseed (float __indexg)
 			QCPP_RETURNG(g::ad_randomseed + 5); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 6.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 6.0f));
 	QCPP_RETURNG(g::ad_randomseed + 5); return;
 }
 
@@ -269,7 +262,7 @@ void ArrayGet_ad_randomprev (float __indexg)
 			QCPP_RETURNG(g::ad_randomprev + 15); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 16.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 16.0f));
 	QCPP_RETURNG(g::ad_randomprev + 15); return;
 }
 
@@ -373,7 +366,7 @@ void ArraySet_ad_randomprev (float indexs___, float value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
+	bi::error (QSTRS(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
@@ -391,9 +384,9 @@ void ad_rnd_cachesounds ()
 	// ad_randomcache = ad_TRUE;
 	G->ad_randomcache = G->TRUE_;
 	// precache_sound(ad_RND_SURPRISEPOS);
-	QBUILTIN(qb::precache_sound, G->ad_RND_SURPRISEPOS);
+	bi::precache_sound (Str (G->ad_RND_SURPRISEPOS));
 	// precache_sound(ad_RND_SURPRISENEG);
-	QBUILTIN(qb::precache_sound, G->ad_RND_SURPRISENEG);
+	bi::precache_sound (Str (G->ad_RND_SURPRISENEG));
 	// };
 }
 
@@ -444,8 +437,8 @@ void ad_set_randflags (float ad_newval)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_set_randflags);
 	// cvar_set("scratch3", ftos(ad_newval));
-	QBUILTIN(qb::ftos, ad_newval);
-	QBUILTIN(qb::cvar_set, QSTR(51105, "scratch3"), F(OFS_RETURN));
+	bi::ftos (ad_newval);
+	bi::cvar_set (QSTRS(51105, "scratch3"), Str (QI (F(OFS_RETURN))));
 	// };
 }
 
@@ -455,12 +448,12 @@ void ad_disable_randflags ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_disable_randflags);
 	// ad_randomflags = cvar("scratch3");
-	G->ad_randomflags = QBUILTINF(qb::cvar, QSTR(51105, "scratch3"));
+	G->ad_randomflags = bi::cvar (QSTRS(51105, "scratch3"));
 	// ad_randomflags = ad_randomflags - (ad_randomflags & ad_RND_DISABLE);
 	G->ad_randomflags = G->ad_randomflags - (float)((int)G->ad_randomflags & (int)G->VR_GRAB_AMMO_POUCH_);
 	// cvar_set("scratch3", ftos(ad_randomflags));
-	QBUILTIN(qb::ftos, G->ad_randomflags);
-	QBUILTIN(qb::cvar_set, QSTR(51105, "scratch3"), F(OFS_RETURN));
+	bi::ftos (G->ad_randomflags);
+	bi::cvar_set (QSTRS(51105, "scratch3"), Str (QI (F(OFS_RETURN))));
 	// };
 }
 
@@ -470,7 +463,7 @@ float ad_check_randflags ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_check_randflags);
 	// ad_randomflags = cvar("scratch3");
-	G->ad_randomflags = QBUILTINF(qb::cvar, QSTR(51105, "scratch3"));
+	G->ad_randomflags = bi::cvar (QSTRS(51105, "scratch3"));
 	// if (ad_randomflags & ad_RND_FAMILYSPAWN) return ad_TRUE;
 	if ((float)((int)G->ad_randomflags & (int)G->TRUE_) != 0.0f)
 	{
@@ -531,7 +524,7 @@ float ad_read_randflags ()
 	const FnFrame frame (fnum::ad_read_randflags);
 	float ad_ret_val;
 	// ad_ret_val = ad_clean_randflags(cvar("scratch3"));
-	ad_ret_val = qc::ad_clean_randflags(QBUILTINF(qb::cvar, QSTR(51105, "scratch3")));
+	ad_ret_val = qc::ad_clean_randflags(bi::cvar (QSTRS(51105, "scratch3")));
 	// return ad_ret_val;
 	return ad_ret_val;
 }
@@ -558,7 +551,7 @@ void ad_displaycenter_randomseed ()
 			// else ad_centerprint3(self, "Random Seed (", ftos(ad_randomorg), ")");
 			goto s448537;
 		}
-		QBUILTIN(qb::ftos, G->ad_randomorg);
+		bi::ftos (G->ad_randomorg);
 		qc::ad_centerprint3(G->self.ofs (), QSTR(66955, "Random Seed ("), QI(F(OFS_RETURN)), QSTR(66956, ")"));
 		// };
 		return;
@@ -586,13 +579,13 @@ void ad_warning_chaosmode ()
 	{
 		// sprint(self, "\n\bChaos\b mode ("); sprint(self, ftos(ad_randomflags));
 		qc::sprint(G->self.ofs (), QSTR(66958, "\n..... mode ("));
-		QBUILTIN(qb::ftos, G->ad_randomflags);
+		bi::ftos (G->ad_randomflags);
 		qc::sprint(G->self.ofs (), QI(F(OFS_RETURN)));
 		// sprint(self, ") is \benabled\b, be warned!\n");
 		qc::sprint(G->self.ofs (), QSTR(66959, ") is ......., be warned!\n"));
 		// sprint(self, "Random Seed ("); sprint(self, ftos(ad_randomorg));
 		qc::sprint(G->self.ofs (), QSTR(66955, "Random Seed ("));
-		QBUILTIN(qb::ftos, G->ad_randomorg);
+		bi::ftos (G->ad_randomorg);
 		qc::sprint(G->self.ofs (), QI(F(OFS_RETURN)));
 		// sprint(self, ") is active!\n\n");
 		qc::sprint(G->self.ofs (), QSTR(66960, ") is active!\n\n"));
@@ -624,7 +617,7 @@ void ad_displaydebug_randflags ()
 	// sprint(self, "\n[-- \bChaos\b Mode (");
 	qc::sprint(G->self.ofs (), QSTR(66961, "\n[-- ..... Mode ("));
 	// sprint(self, ftos(ad_randomflags));
-	QBUILTIN(qb::ftos, G->ad_randomflags);
+	bi::ftos (G->ad_randomflags);
 	qc::sprint(G->self.ofs (), QI(F(OFS_RETURN)));
 	// sprint(self, ") current settings --]\n");
 	qc::sprint(G->self.ofs (), QSTR(66962, ") current settings --]\n"));
@@ -640,13 +633,13 @@ void ad_displaydebug_randflags ()
 	}
 	else
 	{
-		QBUILTIN(qb::ftos, G->ad_randomorg);
+		bi::ftos (G->ad_randomorg);
 		qc::sprint(G->self.ofs (), QI(F(OFS_RETURN)));
 		// sprint(self, ") Saved Seed (");
 	}
 	qc::sprint(G->self.ofs (), QSTR(66966, ") Saved Seed ("));
 	// if (cvar("scratch2") <= 0) sprint(self, "\bEmpty\b");
-	t0 = QBUILTINF(qb::cvar, QSTR(51104, "scratch2")) <= 0.0f;
+	t0 = bi::cvar (QSTRS(51104, "scratch2")) <= 0.0f;
 	if (QI(t0))
 	{
 		qc::sprint(G->self.ofs (), QSTR(66965, "....."));
@@ -654,7 +647,7 @@ void ad_displaydebug_randflags ()
 	}
 	else
 	{
-		QBUILTIN(qb::ftos, QBUILTINF(qb::cvar, QSTR(51104, "scratch2")));
+		bi::ftos (bi::cvar (QSTRS(51104, "scratch2")));
 		qc::sprint(G->self.ofs (), QI(F(OFS_RETURN)));
 		// sprint(self, ")\n");
 	}
@@ -669,7 +662,7 @@ void ad_displaydebug_randflags ()
 	}
 	else
 	{
-		QBUILTIN(qb::ftos, G->ad_randomseed[0]);
+		bi::ftos (G->ad_randomseed[0]);
 		qc::sprint(G->self.ofs (), QI(F(OFS_RETURN)));
 		// sprint(self, ") Ammo Seed  (");
 	}
@@ -682,7 +675,7 @@ void ad_displaydebug_randflags ()
 	}
 	else
 	{
-		QBUILTIN(qb::ftos, G->ad_randomseed[1]);
+		bi::ftos (G->ad_randomseed[1]);
 		qc::sprint(G->self.ofs (), QI(F(OFS_RETURN)));
 		// sprint(self, ")\nHealth Seed  (");
 	}
@@ -695,7 +688,7 @@ void ad_displaydebug_randflags ()
 	}
 	else
 	{
-		QBUILTIN(qb::ftos, G->ad_randomseed[2]);
+		bi::ftos (G->ad_randomseed[2]);
 		qc::sprint(G->self.ofs (), QI(F(OFS_RETURN)));
 		// sprint(self, ") Armor Seed (");
 	}
@@ -708,7 +701,7 @@ void ad_displaydebug_randflags ()
 	}
 	else
 	{
-		QBUILTIN(qb::ftos, G->ad_randomseed[3]);
+		bi::ftos (G->ad_randomseed[3]);
 		qc::sprint(G->self.ofs (), QI(F(OFS_RETURN)));
 		// sprint(self, ")\nArtifct Seed (");
 	}
@@ -721,21 +714,21 @@ void ad_displaydebug_randflags ()
 	}
 	else
 	{
-		QBUILTIN(qb::ftos, G->ad_randomseed[4]);
+		bi::ftos (G->ad_randomseed[4]);
 		qc::sprint(G->self.ofs (), QI(F(OFS_RETURN)));
 		// sprint(self, ") Priv Keys (");
 	}
 	qc::sprint(G->self.ofs (), QSTR(66972, ") Priv Keys ("));
 	// sprint(self, ftos(ad_magicseed_x)); sprint(self, " ");
-	QBUILTIN(qb::ftos, G->ad_magicseed_x);
+	bi::ftos (G->ad_magicseed_x);
 	qc::sprint(G->self.ofs (), QI(F(OFS_RETURN)));
 	qc::sprint(G->self.ofs (), QSTR(53739, " "));
 	// sprint(self, ftos(ad_magicseed_y)); sprint(self, " ");
-	QBUILTIN(qb::ftos, G->ad_magicseed_y);
+	bi::ftos (G->ad_magicseed_y);
 	qc::sprint(G->self.ofs (), QI(F(OFS_RETURN)));
 	qc::sprint(G->self.ofs (), QSTR(53739, " "));
 	// sprint(self, ftos(ad_magicseed_z));
-	QBUILTIN(qb::ftos, G->ad_magicseed_z);
+	bi::ftos (G->ad_magicseed_z);
 	qc::sprint(G->self.ofs (), QI(F(OFS_RETURN)));
 	// sprint(self, ")\n\n");
 	qc::sprint(G->self.ofs (), QSTR(66973, ")\n\n"));
@@ -880,7 +873,7 @@ void ad_displaydebug_weaponupgrades ()
 	ad_shellmax = 0.0f;
 	ad_shellfound = 0.0f;
 	// ad_entlist = find(world, classname, "item_shells");
-	ad_entlist = QBUILTINI(qb::find, G->world, fld::classname, QSTR(51081, "item_shells"));
+	ad_entlist = bi::find (G->world, fld::classname, QSTRS(51081, "item_shells")).ofs ();
 	// while(ad_entlist) {
 	for (;;)
 	{
@@ -899,14 +892,14 @@ void ad_displaydebug_weaponupgrades ()
 			}
 			// ad_entlist = find(ad_entlist, classname, "item_shells");
 		}
-		ad_entlist = QBUILTINI(qb::find, ad_entlist, fld::classname, QSTR(51081, "item_shells"));
+		ad_entlist = bi::find (Ent (ad_entlist), fld::classname, QSTRS(51081, "item_shells")).ofs ();
 	}
 	// }
 	// ad_cellfound = ad_cellmax = 0;
 	ad_cellmax = 0.0f;
 	ad_cellfound = 0.0f;
 	// ad_entlist = find(world, classname, "item_cells");
-	ad_entlist = QBUILTINI(qb::find, G->world, fld::classname, QSTR(51087, "item_cells"));
+	ad_entlist = bi::find (G->world, fld::classname, QSTRS(51087, "item_cells")).ofs ();
 	// while(ad_entlist) {
 	for (;;)
 	{
@@ -925,11 +918,11 @@ void ad_displaydebug_weaponupgrades ()
 			}
 			// ad_entlist = find(ad_entlist, classname, "item_cells");
 		}
-		ad_entlist = QBUILTINI(qb::find, ad_entlist, fld::classname, QSTR(51087, "item_cells"));
+		ad_entlist = bi::find (Ent (ad_entlist), fld::classname, QSTRS(51087, "item_cells")).ofs ();
 	}
 	// }
 	// ad_entlist = find(world, classname, "item_plasma");
-	ad_entlist = QBUILTINI(qb::find, G->world, fld::classname, QSTR(51086, "item_plasma"));
+	ad_entlist = bi::find (G->world, fld::classname, QSTRS(51086, "item_plasma")).ofs ();
 	// while(ad_entlist) {
 	for (;;)
 	{
@@ -948,13 +941,13 @@ void ad_displaydebug_weaponupgrades ()
 			}
 			// ad_entlist = find(ad_entlist, classname, "item_cells");
 		}
-		ad_entlist = QBUILTINI(qb::find, ad_entlist, fld::classname, QSTR(51087, "item_cells"));
+		ad_entlist = bi::find (Ent (ad_entlist), fld::classname, QSTRS(51087, "item_cells")).ofs ();
 	}
 	// }
 	// sprint(self, "\n[-- \bChaos\b Mode (");
 	qc::sprint(G->self.ofs (), QSTR(66961, "\n[-- ..... Mode ("));
 	// sprint(self, ftos(ad_randomflags));
-	QBUILTIN(qb::ftos, G->ad_randomflags);
+	bi::ftos (G->ad_randomflags);
 	qc::sprint(G->self.ofs (), QI(F(OFS_RETURN)));
 	// sprint(self, ") weapon upgrades --]\n");
 	qc::sprint(G->self.ofs (), QSTR(66991, ") weapon upgrades --]\n"));
@@ -1055,7 +1048,7 @@ void ad_displaydebug_weaponupgrades ()
 	// sprint(self, "Ammo        Qty L E Location\n");
 	qc::sprint(G->self.ofs (), QSTR(67000, "Ammo        Qty L E Location\n"));
 	// ad_entlist = find(world, classname, "item_shells");
-	ad_entlist = QBUILTINI(qb::find, G->world, fld::classname, QSTR(51081, "item_shells"));
+	ad_entlist = bi::find (G->world, fld::classname, QSTRS(51081, "item_shells")).ofs ();
 	// while(ad_entlist) {
 	for (;;)
 	{
@@ -1092,16 +1085,16 @@ void ad_displaydebug_weaponupgrades ()
 		}
 		qc::sprint(G->self.ofs (), QSTR(53739, " "));
 		// sprint(self,vtos(ad_entlist.origin));
-		QBUILTIN(qb::vtos, E(ad_entlist)->origin);
+		bi::vtos (E(ad_entlist)->origin);
 		qc::sprint(G->self.ofs (), QI(F(OFS_RETURN)));
 		// sprint(self,"\n");
 		qc::sprint(G->self.ofs (), QSTR(53510, "\n"));
 		// ad_entlist = find(ad_entlist, classname, "item_shells");
-		ad_entlist = QBUILTINI(qb::find, ad_entlist, fld::classname, QSTR(51081, "item_shells"));
+		ad_entlist = bi::find (Ent (ad_entlist), fld::classname, QSTRS(51081, "item_shells")).ofs ();
 	}
 	// }
 	// ad_entlist = find(world, classname, "item_cells");
-	ad_entlist = QBUILTINI(qb::find, G->world, fld::classname, QSTR(51087, "item_cells"));
+	ad_entlist = bi::find (G->world, fld::classname, QSTRS(51087, "item_cells")).ofs ();
 	// while(ad_entlist) {
 	for (;;)
 	{
@@ -1138,16 +1131,16 @@ void ad_displaydebug_weaponupgrades ()
 		}
 		qc::sprint(G->self.ofs (), QSTR(53739, " "));
 		// sprint(self,vtos(ad_entlist.origin));
-		QBUILTIN(qb::vtos, E(ad_entlist)->origin);
+		bi::vtos (E(ad_entlist)->origin);
 		qc::sprint(G->self.ofs (), QI(F(OFS_RETURN)));
 		// sprint(self,"\n");
 		qc::sprint(G->self.ofs (), QSTR(53510, "\n"));
 		// ad_entlist = find(ad_entlist, classname, "item_cells");
-		ad_entlist = QBUILTINI(qb::find, ad_entlist, fld::classname, QSTR(51087, "item_cells"));
+		ad_entlist = bi::find (Ent (ad_entlist), fld::classname, QSTRS(51087, "item_cells")).ofs ();
 	}
 	// }
 	// ad_entlist = find(world, classname, "item_plasma");
-	ad_entlist = QBUILTINI(qb::find, G->world, fld::classname, QSTR(51086, "item_plasma"));
+	ad_entlist = bi::find (G->world, fld::classname, QSTRS(51086, "item_plasma")).ofs ();
 	// while(ad_entlist) {
 	for (;;)
 	{
@@ -1184,12 +1177,12 @@ void ad_displaydebug_weaponupgrades ()
 		}
 		qc::sprint(G->self.ofs (), QSTR(53739, " "));
 		// sprint(self,vtos(ad_entlist.origin));
-		QBUILTIN(qb::vtos, E(ad_entlist)->origin);
+		bi::vtos (E(ad_entlist)->origin);
 		qc::sprint(G->self.ofs (), QI(F(OFS_RETURN)));
 		// sprint(self,"\n");
 		qc::sprint(G->self.ofs (), QSTR(53510, "\n"));
 		// ad_entlist = find(ad_entlist, classname, "item_plasma");
-		ad_entlist = QBUILTINI(qb::find, ad_entlist, fld::classname, QSTR(51086, "item_plasma"));
+		ad_entlist = bi::find (Ent (ad_entlist), fld::classname, QSTRS(51086, "item_plasma")).ofs ();
 	}
 	// }
 	// };
@@ -1246,20 +1239,20 @@ void ad_setup_randomseed ()
 	// ad_rnd_cachesounds();
 	qc::ad_rnd_cachesounds();
 	// ad_randomflags = cvar("scratch3");
-	G->ad_randomflags = QBUILTINF(qb::cvar, QSTR(51105, "scratch3"));
+	G->ad_randomflags = bi::cvar (QSTRS(51105, "scratch3"));
 	// if (ad_randomorg <= 0) {
 	if (G->ad_randomorg <= 0.0f)
 	{
 		// ad_randomorg = cvar("scratch2");
-		G->ad_randomorg = QBUILTINF(qb::cvar, QSTR(51104, "scratch2"));
+		G->ad_randomorg = bi::cvar (QSTRS(51104, "scratch2"));
 		// if (ad_randomorg <= 0) ad_randomorg = ad_generate_randomseed();
 		if (G->ad_randomorg <= 0.0f)
 		{
 			G->ad_randomorg = qc::ad_generate_randomseed();
 		}
 		// cvar_set("scratch2", ftos(ad_randomorg));
-		QBUILTIN(qb::ftos, G->ad_randomorg);
-		QBUILTIN(qb::cvar_set, QSTR(51104, "scratch2"), F(OFS_RETURN));
+		bi::ftos (G->ad_randomorg);
+		bi::cvar_set (QSTRS(51104, "scratch2"), Str (QI (F(OFS_RETURN))));
 		// ad_randomseed[ad_RND_SEEDMONSTER] = ad_rnd_checkseedrange(ad_randomorg);
 		G->ad_randomseed[0] = qc::ad_rnd_checkseedrange(G->ad_randomorg);
 		// for(ad_i=0;ad_i<ad_RND_SEEDMAX;ad_i++) {
@@ -1288,12 +1281,12 @@ void ad_setup_randomseed ()
 			ad_i = ad_i + 1.0f;
 		}
 		// dprint("\b[RND_SETUP]\b New Seed ("); dprint(ftos(ad_randomorg));
-		QBUILTIN(qb::dprint, QSTR(67008, "........... New Seed ("));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, G->ad_randomorg));
+		bi::dprint (QSTRS(67008, "........... New Seed ("));
+		bi::dprint (bi::ftos (G->ad_randomorg));
 		// dprint(") Offset ("); dprint(ftos(ad_RND_OFFSET)); dprint(")\n");
-		QBUILTIN(qb::dprint, QSTR(67009, ") Offset ("));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, G->ad_RND_OFFSET));
-		QBUILTIN(qb::dprint, QSTR(62831, ")\n"));
+		bi::dprint (QSTRS(67009, ") Offset ("));
+		bi::dprint (bi::ftos (G->ad_RND_OFFSET));
+		bi::dprint (QSTRS(62831, ")\n"));
 	}
 	// if (ad_savegamechaos == 0) {
 	if (G->ad_savegamechaos == 0.0f)
@@ -1388,7 +1381,7 @@ float ad_monster_checkrandomizer ()
 	{
 		qc::ad_disable_randflags();
 		// dprint("\b[RND_SETUP]\b System disabled, missing spawn type!\n");
-		QBUILTIN(qb::dprint, QSTR(67010, "........... System disabled, missing spawn type!\n"));
+		bi::dprint (QSTRS(67010, "........... System disabled, missing spawn type!\n"));
 		// return ad_FALSE;
 		return 0.0f;
 		// if (self.ad_randomized > 0 && self.ad_th_randfunc) {
@@ -1502,10 +1495,10 @@ float ad_health_checkrandomizer ()
 	{
 		// precache_sound ((self.noise1 = ad_SOUND_ARTSUIT1));
 		game::self ().set (&qfields::noise1, game::Str (G->ad_SOUND_ARTSUIT1));
-		QBUILTIN(qb::precache_sound, G->ad_SOUND_ARTSUIT1);
+		bi::precache_sound (Str (G->ad_SOUND_ARTSUIT1));
 		// precache_sound ((self.noise2 = ad_SOUND_ARTSUIT2));
 		game::self ().set (&qfields::noise2, game::Str (G->ad_SOUND_ARTSUIT2));
-		QBUILTIN(qb::precache_sound, G->ad_SOUND_ARTSUIT2);
+		bi::precache_sound (Str (G->ad_SOUND_ARTSUIT2));
 	}
 	// if (self.ad_randomized > 0 && self.ad_th_randfunc) {
 	if ((E(G->self)->ad_randomized > 0.0f) && E(G->self)->ad_th_randfunc.bits ())
@@ -1706,13 +1699,13 @@ float ad_armour_checkrandomizer ()
 	{
 		// precache_sound ((self.noise1 = ad_SOUND_ARTBLASTBELT1));
 		game::self ().set (&qfields::noise1, game::Str (G->ad_SOUND_ARTBLASTBELT1));
-		QBUILTIN(qb::precache_sound, G->ad_SOUND_ARTBLASTBELT1);
+		bi::precache_sound (Str (G->ad_SOUND_ARTBLASTBELT1));
 		// precache_sound ((self.noise2 = ad_SOUND_ARTBLASTBELT2));
 		game::self ().set (&qfields::noise2, game::Str (G->ad_SOUND_ARTBLASTBELT2));
-		QBUILTIN(qb::precache_sound, G->ad_SOUND_ARTBLASTBELT2);
+		bi::precache_sound (Str (G->ad_SOUND_ARTBLASTBELT2));
 		// precache_sound ((self.noise3 = ad_SOUND_ARTBLASTBELT3));
 		game::self ().set (&qfields::noise3, game::Str (G->ad_SOUND_ARTBLASTBELT3));
-		QBUILTIN(qb::precache_sound, G->ad_SOUND_ARTBLASTBELT3);
+		bi::precache_sound (Str (G->ad_SOUND_ARTBLASTBELT3));
 	}
 	// if (self.ad_randomized > 0 && self.ad_th_randfunc) {
 	if ((E(G->self)->ad_randomized > 0.0f) && E(G->self)->ad_th_randfunc.bits ())
@@ -1829,15 +1822,15 @@ float ad_artifact_checkrandomizer ()
 		}
 		else
 		{
-			QBUILTIN(qb::precache_sound, G->ad_SOUND_ARTJUMPBOOTS1);
+			bi::precache_sound (Str (G->ad_SOUND_ARTJUMPBOOTS1));
 			// precache_sound (ad_SOUND_ARTJUMPBOOTS2);
-			QBUILTIN(qb::precache_sound, G->ad_SOUND_ARTJUMPBOOTS2);
+			bi::precache_sound (Str (G->ad_SOUND_ARTJUMPBOOTS2));
 			// precache_sound (ad_SOUND_ARTJUMPBOOTS3A); // First jump
-			QBUILTIN(qb::precache_sound, G->ad_SOUND_ARTJUMPBOOTS3A);
+			bi::precache_sound (Str (G->ad_SOUND_ARTJUMPBOOTS3A));
 			// precache_sound (ad_SOUND_ARTJUMPBOOTS3B); // Second
-			QBUILTIN(qb::precache_sound, G->ad_SOUND_ARTJUMPBOOTS3B);
+			bi::precache_sound (Str (G->ad_SOUND_ARTJUMPBOOTS3B));
 			// precache_sound (ad_SOUND_ARTJUMPBOOTS3C); // No more
-			QBUILTIN(qb::precache_sound, G->ad_SOUND_ARTJUMPBOOTS3C);
+			bi::precache_sound (Str (G->ad_SOUND_ARTJUMPBOOTS3C));
 			// ad_rnd_displaydebug();
 		}
 		qc::ad_rnd_displaydebug();
@@ -1846,21 +1839,21 @@ float ad_artifact_checkrandomizer ()
 	else if (QCPP_SEQ(E(G->self)->classname, QSTR(53997, "item_artifact_invulnerability")))
 	{
 		// precache_sound (ad_SOUND_ARTLSHIELD1);
-		QBUILTIN(qb::precache_sound, G->ad_SOUND_ARTLSHIELD1);
+		bi::precache_sound (Str (G->ad_SOUND_ARTLSHIELD1));
 		// precache_sound (ad_SOUND_ARTLSHIELD2);
-		QBUILTIN(qb::precache_sound, G->ad_SOUND_ARTLSHIELD2);
+		bi::precache_sound (Str (G->ad_SOUND_ARTLSHIELD2));
 		// precache_sound (ad_SOUND_ARTLSHIELD3);
-		QBUILTIN(qb::precache_sound, G->ad_SOUND_ARTLSHIELD3);
+		bi::precache_sound (Str (G->ad_SOUND_ARTLSHIELD3));
 		// else if (self.classname == "item_artifact_super_damage") {
 	}
 	else if (QCPP_SEQ(E(G->self)->classname, QSTR(54001, "item_artifact_super_damage")))
 	{
 		// precache_sound (ad_SOUND_ARTBLASTBELT1);
-		QBUILTIN(qb::precache_sound, G->ad_SOUND_ARTBLASTBELT1);
+		bi::precache_sound (Str (G->ad_SOUND_ARTBLASTBELT1));
 		// precache_sound (ad_SOUND_ARTBLASTBELT2);
-		QBUILTIN(qb::precache_sound, G->ad_SOUND_ARTBLASTBELT2);
+		bi::precache_sound (Str (G->ad_SOUND_ARTBLASTBELT2));
 		// precache_sound (ad_SOUND_ARTBLASTBELT3);
-		QBUILTIN(qb::precache_sound, G->ad_SOUND_ARTBLASTBELT3);
+		bi::precache_sound (Str (G->ad_SOUND_ARTBLASTBELT3));
 	}
 	// if (self.ad_randomized > 0 && self.ad_th_randfunc) {
 	if ((E(G->self)->ad_randomized > 0.0f) && E(G->self)->ad_th_randfunc.bits ())
@@ -3667,37 +3660,37 @@ void ad_rnd_displaydebug ()
 	float t0;
 	int t1 = I(86474); // (read before written on a path: the VM's slot)
 	// dprint("\bRnd\b ");
-	QBUILTIN(qb::dprint, QSTR(67061, "... "));
+	bi::dprint (QSTRS(67061, "... "));
 	// ad_lftos(self,self.ad_randomized,2,0,ad_BUFFER_DPRINT);
 	qc::ad_lftos(G->self.ofs (), self->ad_randomized, 2.0f, 0.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// dprint(" \bU\b ");
-	QBUILTIN(qb::dprint, QSTR(67062, " . "));
+	bi::dprint (QSTRS(67062, " . "));
 	// ad_lftos(self,self.ad_randomupg,2,0,ad_BUFFER_DPRINT);
 	qc::ad_lftos(G->self.ofs (), self->ad_randomupg, 2.0f, 0.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// dprint(" \bP\b ");
-	QBUILTIN(qb::dprint, QSTR(67063, " . "));
+	bi::dprint (QSTRS(67063, " . "));
 	// ad_lftos(self,self.ad_randompoison,2,0,ad_BUFFER_DPRINT);
 	qc::ad_lftos(G->self.ofs (), self->ad_randompoison, 2.0f, 0.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// dprint(" \bIn\b ");
-	QBUILTIN(qb::dprint, QSTR(67064, " .. "));
+	bi::dprint (QSTRS(67064, " .. "));
 	// ad_lftos(self,ad_randomprev[self.ad_randomindex], 2,0,ad_BUFFER_DPRINT);
 	qc::ArrayGet_ad_randomprev(self->ad_randomindex);
 	qc::ad_lftos(G->self.ofs (), F(OFS_RETURN), 2.0f, 0.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// dprint(" \bPo\b "); dprint(ftos(self.ad_poisonous));
-	QBUILTIN(qb::dprint, QSTR(67066, " .. "));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, self->ad_poisonous));
+	bi::dprint (QSTRS(67066, " .. "));
+	bi::dprint (bi::ftos (self->ad_poisonous));
 	// if (self.health > 0) {
 	if (self->health > 0.0f)
 	{
 		// dprint(" \bHP\b "); dprint(ftos(self.health));
-		QBUILTIN(qb::dprint, QSTR(67067, " .. "));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, self->health));
+		bi::dprint (QSTRS(67067, " .. "));
+		bi::dprint (bi::ftos (self->health));
 	}
 	// dprint(" -"); dprint(self.ad_randomclass);
-	QBUILTIN(qb::dprint, QSTR(67068, " -"));
-	QBUILTIN(qb::dprint, self->ad_randomclass.bits ());
+	bi::dprint (QSTRS(67068, " -"));
+	bi::dprint (self->ad_randomclass);
 	// dprint(" ... ");
-	QBUILTIN(qb::dprint, QSTR(67069, " ... "));
+	bi::dprint (QSTRS(67069, " ... "));
 	// if (self.classname == "item_shells" || self.classname == "item_cells" ||
 	t0 = QCPP_SEQ(self->classname, QSTR(51081, "item_shells"));
 	if (!QI(t0))
@@ -3713,25 +3706,25 @@ void ad_rnd_displaydebug ()
 	if (t0 || QF(t1))
 	{
 		// dprint("box size (");
-		QBUILTIN(qb::dprint, QSTR(67070, "box size ("));
+		bi::dprint (QSTRS(67070, "box size ("));
 		// if (self.spawnflags & ad_A_LARGE) dprint("LARGE)");
 		if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 		{
-			QBUILTIN(qb::dprint, QSTR(67071, "LARGE)"));
+			bi::dprint (QSTRS(67071, "LARGE)"));
 			// else dprint("SMALL)");
 		}
 		else
 		{
-			QBUILTIN(qb::dprint, QSTR(67072, "SMALL)"));
+			bi::dprint (QSTRS(67072, "SMALL)"));
 			// else dprint(self.classname);
 		}
 	}
 	else
 	{
-		QBUILTIN(qb::dprint, self->classname.bits ());
+		bi::dprint (self->classname);
 		// dprint("\n");
 	}
-	QBUILTIN(qb::dprint, QSTR(53510, "\n"));
+	bi::dprint (QSTRS(53510, "\n"));
 	// };
 }
 
@@ -3898,7 +3891,7 @@ float ad_rnd_CheckNoQuickLoad ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_rnd_CheckNoQuickLoad);
 	// dprint("\b[RND_LOAD]\b Checking load exceptions!\n");
-	QBUILTIN(qb::dprint, QSTR(67074, ".......... Checking load exceptions!\n"));
+	bi::dprint (QSTRS(67074, ".......... Checking load exceptions!\n"));
 	// if (ad_check_customflags(ad_savegamechaos) == ad_FALSE) return ad_FALSE;
 	F(OFS_RETURN) = qc::ad_check_customflags(G->ad_savegamechaos);
 	if (F(OFS_RETURN) == G->cVR_OffHand)
@@ -3931,9 +3924,9 @@ float ad_rnd_CheckSaveGameReboot ()
 		return 0.0f;
 	}
 	// ad_randomflags = cvar("scratch3");
-	G->ad_randomflags = QBUILTINF(qb::cvar, QSTR(51105, "scratch3"));
+	G->ad_randomflags = bi::cvar (QSTRS(51105, "scratch3"));
 	// ad_currentseed = cvar("scratch2");
-	ad_currentseed = QBUILTINF(qb::cvar, QSTR(51104, "scratch2"));
+	ad_currentseed = bi::cvar (QSTRS(51104, "scratch2"));
 	// ad_cleanflags = ad_clean_randflags(ad_randomflags);
 	ad_cleanflags = qc::ad_clean_randflags(G->ad_randomflags);
 	// ad_cleansavegame = ad_clean_randflags(ad_savegamechaos);
@@ -3942,7 +3935,7 @@ float ad_rnd_CheckSaveGameReboot ()
 	if ((ad_cleanflags == 0.0f) && (ad_cleansavegame == 0.0f))
 	{
 		// dprint("\b[RND_SYNC]\b Chaos Mode Disabled!\n");
-		QBUILTIN(qb::dprint, QSTR(67075, ".......... Chaos Mode Disabled!\n"));
+		bi::dprint (QSTRS(67075, ".......... Chaos Mode Disabled!\n"));
 		// return ad_FALSE;
 		return 0.0f;
 	}
@@ -3950,21 +3943,21 @@ float ad_rnd_CheckSaveGameReboot ()
 	if ((ad_cleanflags == 0.0f) && (ad_cleansavegame > 0.0f))
 	{
 		// dprint("\b[RND_SYNC]\b Chaos Mode (");
-		QBUILTIN(qb::dprint, QSTR(67076, ".......... Chaos Mode ("));
+		bi::dprint (QSTRS(67076, ".......... Chaos Mode ("));
 		// dprint(ftos(ad_cleanflags)); dprint(") Save (");
-		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, ad_cleanflags));
-		QBUILTIN(qb::dprint, QSTR(67077, ") Save ("));
+		bi::dprint (bi::ftos (ad_cleanflags));
+		bi::dprint (QSTRS(67077, ") Save ("));
 		// dprint(ftos(ad_cleansavegame)); dprint(") Wrong!\n");
-		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, ad_cleansavegame));
-		QBUILTIN(qb::dprint, QSTR(67078, ") Wrong!\n"));
+		bi::dprint (bi::ftos (ad_cleansavegame));
+		bi::dprint (QSTRS(67078, ") Wrong!\n"));
 		// cvar_set("scratch3", ftos(ad_cleansavegame));
-		QBUILTIN(qb::ftos, ad_cleansavegame);
-		QBUILTIN(qb::cvar_set, QSTR(51105, "scratch3"), F(OFS_RETURN));
+		bi::ftos (ad_cleansavegame);
+		bi::cvar_set (QSTRS(51105, "scratch3"), Str (QI (F(OFS_RETURN))));
 		// cvar_set("scratch2", ftos(ad_savegameseed));
-		QBUILTIN(qb::ftos, G->ad_savegameseed);
-		QBUILTIN(qb::cvar_set, QSTR(51104, "scratch2"), F(OFS_RETURN));
+		bi::ftos (G->ad_savegameseed);
+		bi::cvar_set (QSTRS(51104, "scratch2"), Str (QI (F(OFS_RETURN))));
 		// dprint("\b[RND_SYNC]\b Force Restart command!\n");
-		QBUILTIN(qb::dprint, QSTR(67079, ".......... Force Restart command!\n"));
+		bi::dprint (QSTRS(67079, ".......... Force Restart command!\n"));
 		// return ad_TRUE;
 		return G->TRUE_;
 	}
@@ -3972,13 +3965,13 @@ float ad_rnd_CheckSaveGameReboot ()
 	if ((ad_cleanflags > 0.0f) && (ad_cleansavegame == 0.0f))
 	{
 		// dprint("\b[RND_SYNC]\b Chaos Mode (");
-		QBUILTIN(qb::dprint, QSTR(67076, ".......... Chaos Mode ("));
+		bi::dprint (QSTRS(67076, ".......... Chaos Mode ("));
 		// dprint(ftos(ad_cleanflags)); dprint(") Save (");
-		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, ad_cleanflags));
-		QBUILTIN(qb::dprint, QSTR(67077, ") Save ("));
+		bi::dprint (bi::ftos (ad_cleanflags));
+		bi::dprint (QSTRS(67077, ") Save ("));
 		// dprint(ftos(ad_cleansavegame)); dprint(") Wrong!\n");
-		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, ad_cleansavegame));
-		QBUILTIN(qb::dprint, QSTR(67078, ") Wrong!\n"));
+		bi::dprint (bi::ftos (ad_cleansavegame));
+		bi::dprint (QSTRS(67078, ") Wrong!\n"));
 		// ad_savegamechaos = ad_cleanflags;
 		G->ad_savegamechaos = ad_cleanflags;
 		// ad_savegameseed = ad_currentseed;
@@ -3987,35 +3980,35 @@ float ad_rnd_CheckSaveGameReboot ()
 		return 0.0f;
 	}
 	// dprint("\b[RND_SYNC]\b Chaos (");
-	QBUILTIN(qb::dprint, QSTR(67080, ".......... Chaos ("));
+	bi::dprint (QSTRS(67080, ".......... Chaos ("));
 	// dprint(ftos(ad_randomflags)); dprint(") Save (");
-	QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, G->ad_randomflags));
-	QBUILTIN(qb::dprint, QSTR(67077, ") Save ("));
+	bi::dprint (bi::ftos (G->ad_randomflags));
+	bi::dprint (QSTRS(67077, ") Save ("));
 	// dprint(ftos(ad_savegamechaos)); dprint(")\n");
-	QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, G->ad_savegamechaos));
-	QBUILTIN(qb::dprint, QSTR(62831, ")\n"));
+	bi::dprint (bi::ftos (G->ad_savegamechaos));
+	bi::dprint (QSTRS(62831, ")\n"));
 	// dprint("\b[RND_SYNC]\b Seed (");
-	QBUILTIN(qb::dprint, QSTR(67081, ".......... Seed ("));
+	bi::dprint (QSTRS(67081, ".......... Seed ("));
 	// dprint(ftos(ad_currentseed)); dprint(") Save (");
-	QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, ad_currentseed));
-	QBUILTIN(qb::dprint, QSTR(67077, ") Save ("));
+	bi::dprint (bi::ftos (ad_currentseed));
+	bi::dprint (QSTRS(67077, ") Save ("));
 	// dprint(ftos(ad_savegameseed));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, G->ad_savegameseed));
+	bi::dprint (bi::ftos (G->ad_savegameseed));
 	// if (ad_currentseed == ad_savegameseed) {
 	if (ad_currentseed == G->ad_savegameseed)
 	{
 		// dprint(")\n");
-		QBUILTIN(qb::dprint, QSTR(62831, ")\n"));
+		bi::dprint (QSTRS(62831, ")\n"));
 		// return ad_FALSE;
 		return 0.0f;
 	}
 	// dprint(") Wrong!\n");
-	QBUILTIN(qb::dprint, QSTR(67078, ") Wrong!\n"));
+	bi::dprint (QSTRS(67078, ") Wrong!\n"));
 	// cvar_set("scratch2", ftos(ad_savegameseed));
-	QBUILTIN(qb::ftos, G->ad_savegameseed);
-	QBUILTIN(qb::cvar_set, QSTR(51104, "scratch2"), F(OFS_RETURN));
+	bi::ftos (G->ad_savegameseed);
+	bi::cvar_set (QSTRS(51104, "scratch2"), Str (QI (F(OFS_RETURN))));
 	// dprint("\b[RND_SYNC]\b Force Restart command!\n");
-	QBUILTIN(qb::dprint, QSTR(67079, ".......... Force Restart command!\n"));
+	bi::dprint (QSTRS(67079, ".......... Force Restart command!\n"));
 	// return ad_TRUE;
 	return G->TRUE_;
 }
@@ -4207,7 +4200,7 @@ void ad_rnd_ResetRandomSeed (float ad_entrypoint)
 	if ((float)((int)ad_entrypoint & (int)G->SPAWNFLAG_SF_SILENT_WAKEUP_) != 0.0f)
 	{
 		// cvar_set("scratch2", "0");
-		QBUILTIN(qb::cvar_set, QSTR(51104, "scratch2"), QSTR(53525, "0"));
+		bi::cvar_set (QSTRS(51104, "scratch2"), QSTRS(53525, "0"));
 		// if (self.flags & ad_FL_CLIENT)
 		if ((float)((int)self->flags & (int)G->FL_CLIENT_) != 0.0f)
 		{
@@ -4216,7 +4209,7 @@ void ad_rnd_ResetRandomSeed (float ad_entrypoint)
 			// else dprint ("\b[RND_RESET]\b Level Seed reset!\n");
 			goto s451852;
 		}
-		QBUILTIN(qb::dprint, QSTR(67085, "........... Level Seed reset!\n"));
+		bi::dprint (QSTRS(67085, "........... Level Seed reset!\n"));
 		// };
 		return;
 	}
@@ -4227,13 +4220,13 @@ void ad_rnd_ResetRandomSeed (float ad_entrypoint)
 		if (!QI((float)((int)G->ad_randomflags & (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_)))
 		{
 			// cvar_set("scratch2", "0");
-			QBUILTIN(qb::cvar_set, QSTR(51104, "scratch2"), QSTR(53525, "0"));
+			bi::cvar_set (QSTRS(51104, "scratch2"), QSTRS(53525, "0"));
 			// dprint ("\b[RND_DEATH]\b Level Seed reset!\n");
-			QBUILTIN(qb::dprint, QSTR(67086, "........... Level Seed reset!\n"));
+			bi::dprint (QSTRS(67086, "........... Level Seed reset!\n"));
 			// else dprint ("\b[RND_CHGLVL]\b Level Seed not changed!\n");
 			goto s451852;
 		}
-		QBUILTIN(qb::dprint, QSTR(67087, "............ Level Seed not changed!\n"));
+		bi::dprint (QSTRS(67087, "............ Level Seed not changed!\n"));
 		// };
 		return;
 	}
@@ -4244,14 +4237,14 @@ void ad_rnd_ResetRandomSeed (float ad_entrypoint)
 		if (!QI((float)((int)G->ad_randomflags & (int)G->QVR_VRBITS0_HANDSTRACKED_)))
 		{
 			// cvar_set("scratch2", "0");
-			QBUILTIN(qb::cvar_set, QSTR(51104, "scratch2"), QSTR(53525, "0"));
+			bi::cvar_set (QSTRS(51104, "scratch2"), QSTRS(53525, "0"));
 			// dprint ("\b[RND_DEATH]\b Level Seed reset!\n");
-			QBUILTIN(qb::dprint, QSTR(67086, "........... Level Seed reset!\n"));
+			bi::dprint (QSTRS(67086, "........... Level Seed reset!\n"));
 			// };
 			return;
 		}
 		// else dprint ("\b[RND_DEATH]\b Level Seed not changed!\n");
-		QBUILTIN(qb::dprint, QSTR(67088, "........... Level Seed not changed!\n"));
+		bi::dprint (QSTRS(67088, "........... Level Seed not changed!\n"));
 	}
 	// };
 s451852:

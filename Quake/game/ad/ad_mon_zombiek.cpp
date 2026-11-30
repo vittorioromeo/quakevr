@@ -28,12 +28,6 @@ constexpr int ad_jumprange_y = 3541;
 } // namespace fld
 namespace qb
 {
-constexpr int checkbottom = 35;
-constexpr int makevectors = 2;
-constexpr int setsize = 5;
-constexpr int ChangeYaw = 43;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -335,6 +329,7 @@ constexpr int ad_monster_zombiek = 18098;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -1942,7 +1937,7 @@ void ad_zombiek_JumpTouch ()
 		return;
 	}
 	// if (!checkbottom(self)) {
-	t0 = QBUILTINF(qb::checkbottom, G->self);
+	t0 = bi::checkbottom (G->self);
 	if (!QI(t0))
 	{
 		// if (self.flags & ad_FL_ONGROUND) {
@@ -2005,7 +2000,7 @@ void ad_zombiek_jump3 ()
 	// self.touch = ad_zombiek_JumpTouch;
 	self.set (&qfields::touch, G->ad_zombiek_JumpTouch);
 	// makevectors (self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// self.velocity = (v_forward*(self.ad_jumpdist_x + random()*50)) + ('0 0 1'*self.ad_jumpdist_z);
 	t0 = self->ad_jumpdist.x;
 	t1 = QI(qbi::random() * 50.0f);
@@ -2082,7 +2077,7 @@ void ad_zombiek_jump8 ()
 	if (t0 || t1)
 	{
 		// if (!checkbottom(self)) {
-		t0 = QBUILTINF(qb::checkbottom, G->self);
+		t0 = bi::checkbottom (G->self);
 		if (!QI(t0))
 		{
 			// self.ideal_yaw = random() * 360;  //random jump angle
@@ -3649,7 +3644,7 @@ void ad_zombiek_wakeup ()
 		qc::ad_FindTarget();
 	}
 	// setsize (self, self.ad_bbmins, self.ad_bbmaxs);
-	QBUILTIN(qb::setsize, G->self, self->ad_bbmins, self->ad_bbmaxs);
+	bi::setsize (G->self, self->ad_bbmins, self->ad_bbmaxs);
 	// self.solid = ad_SOLID_SLIDEBOX;
 	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// if (!ad_walkmove (0, 0))
@@ -3802,7 +3797,7 @@ void ad_zombiek_knockdown ()
 		F(OFS_RETURN) = qc::ad_anglemod(ad_enemy_ang + 180.0f);
 		self.set (&qfields::ideal_yaw, F(OFS_RETURN));
 		// ChangeYaw ();
-		QBUILTIN(qb::ChangeYaw);
+		bi::ChangeYaw ();
 		// ad_zombiek_paine1();
 		qc::ad_zombiek_paine1();
 		// };
@@ -3814,7 +3809,7 @@ void ad_zombiek_knockdown ()
 		// self.ideal_yaw = ad_comp_ang;
 		self.set (&qfields::ideal_yaw, ad_comp_ang);
 		// ChangeYaw ();
-		QBUILTIN(qb::ChangeYaw);
+		bi::ChangeYaw ();
 		// ad_zombiek_paind1();
 		qc::ad_zombiek_paind1();
 		// };
@@ -3826,7 +3821,7 @@ void ad_zombiek_knockdown ()
 		// self.ideal_yaw = self.angles_y; // Fix for ai_painforward
 		self.set (&qfields::ideal_yaw, self->angles.y);
 		// ChangeYaw ();
-		QBUILTIN(qb::ChangeYaw);
+		bi::ChangeYaw ();
 		// ad_zombiek_paind1();
 		qc::ad_zombiek_paind1();
 		// };
@@ -3839,7 +3834,7 @@ void ad_zombiek_knockdown ()
 		F(OFS_RETURN) = qc::ad_anglemod(ad_enemy_ang + 315.0f);
 		self.set (&qfields::ideal_yaw, F(OFS_RETURN));
 		// ChangeYaw ();
-		QBUILTIN(qb::ChangeYaw);
+		bi::ChangeYaw ();
 		// ad_zombiek_paind1();
 		qc::ad_zombiek_paind1();
 		// };
@@ -3852,7 +3847,7 @@ void ad_zombiek_knockdown ()
 		F(OFS_RETURN) = qc::ad_anglemod(ad_enemy_ang + 180.0f);
 		self.set (&qfields::ideal_yaw, F(OFS_RETURN));
 		// ChangeYaw ();
-		QBUILTIN(qb::ChangeYaw);
+		bi::ChangeYaw ();
 		// ad_zombiek_paine1();
 		qc::ad_zombiek_paine1();
 		// };
@@ -4027,43 +4022,43 @@ void ad_monster_zombiek ()
 	// self.ad_headmdl = "progs/h_zombiek.mdl";
 	self.set (&qfields::ad_headmdl, game::Str (QSTR(58021, "progs/h_zombiek.mdl")));
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, self->mdl.bits ());
+	bi::precache_model (self->mdl);
 	// precache_model (self.ad_headmdl);
-	QBUILTIN(qb::precache_model, self->ad_headmdl.bits ());
+	bi::precache_model (self->ad_headmdl);
 	// self.ad_gib1mdl = "progs/w_zombiesword.mdl"; // Unique sword
 	self.set (&qfields::ad_gib1mdl, game::Str (QSTR(69697, "progs/w_zombiesword.mdl")));
 	// self.ad_gib1sound = ad_GIB_IMPACT_METALA;
 	self.set (&qfields::ad_gib1sound, G->IID_ANTIGRAV_);
 	// precache_model (self.ad_gib1mdl);
-	QBUILTIN(qb::precache_model, self->ad_gib1mdl.bits ());
+	bi::precache_model (self->ad_gib1mdl);
 	// precache_sound ("zombie/z_idle.wav"); // Idle A
-	QBUILTIN(qb::precache_sound, QSTR(53636, "zombie/z_idle.wav"));
+	bi::precache_sound (QSTRS(53636, "zombie/z_idle.wav"));
 	// precache_sound ("zombie/z_idle1.wav"); // Idle B
-	QBUILTIN(qb::precache_sound, QSTR(55617, "zombie/z_idle1.wav"));
+	bi::precache_sound (QSTRS(55617, "zombie/z_idle1.wav"));
 	// self.ad_pain_sound = "zombie/z_pain.wav";
 	self.set (&qfields::ad_pain_sound, game::Str (QSTR(55620, "zombie/z_pain.wav")));
 	// self.ad_pain_sound2 = "zombie/z_pain1.wav";
 	self.set (&qfields::ad_pain_sound2, game::Str (QSTR(55621, "zombie/z_pain1.wav")));
 	// precache_sound (self.ad_pain_sound);
-	QBUILTIN(qb::precache_sound, self->ad_pain_sound.bits ());
+	bi::precache_sound (self->ad_pain_sound);
 	// precache_sound (self.ad_pain_sound2);
-	QBUILTIN(qb::precache_sound, self->ad_pain_sound2.bits ());
+	bi::precache_sound (self->ad_pain_sound2);
 	// precache_sound ("zombie/z_fall.wav"); // Impact - floor
-	QBUILTIN(qb::precache_sound, QSTR(55622, "zombie/z_fall.wav"));
+	bi::precache_sound (QSTRS(55622, "zombie/z_fall.wav"));
 	// precache_sound ("zombie/z_gib.wav"); // Death sound
-	QBUILTIN(qb::precache_sound, QSTR(55619, "zombie/z_gib.wav"));
+	bi::precache_sound (QSTRS(55619, "zombie/z_gib.wav"));
 	// precache_sound ("weapons/sword1a.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68693, "weapons/sword1a.wav"));
+	bi::precache_sound (QSTRS(68693, "weapons/sword1a.wav"));
 	// precache_sound ("weapons/sword1b.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68694, "weapons/sword1b.wav"));
+	bi::precache_sound (QSTRS(68694, "weapons/sword1b.wav"));
 	// precache_sound ("weapons/sword2a.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68716, "weapons/sword2a.wav"));
+	bi::precache_sound (QSTRS(68716, "weapons/sword2a.wav"));
 	// precache_sound ("weapons/sword2b.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68717, "weapons/sword2b.wav"));
+	bi::precache_sound (QSTRS(68717, "weapons/sword2b.wav"));
 	// self.ad_sight_sound = "zombie/zk_sight.wav";
 	self.set (&qfields::ad_sight_sound, game::Str (QSTR(69698, "zombie/zk_sight.wav")));
 	// precache_sound (self.ad_sight_sound);
-	QBUILTIN(qb::precache_sound, self->ad_sight_sound.bits ());
+	bi::precache_sound (self->ad_sight_sound);
 	// if (self.ad_poisonous) {
 	if (self->ad_poisonous != 0.0f)
 	{

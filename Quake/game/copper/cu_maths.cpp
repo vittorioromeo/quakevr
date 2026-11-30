@@ -16,8 +16,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int makevectors = 2;
-constexpr int vectoyaw = 12;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -57,6 +55,7 @@ constexpr int cu_sqrt = 21773;
 constexpr int cu_reflect = 21774;
 } // namespace fnum
 using game::FnFrame;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -123,7 +122,7 @@ glm::vec3 cu_SinCos (float cu_num)
 	// cu_angle = '0 1 0' * cu_num;
 	cu_angle = glm::vec3(0.0f, 1.0f, 0.0f) * cu_num;
 	// makevectors(cu_angle);
-	QBUILTIN(qb::makevectors, cu_angle);
+	bi::makevectors (cu_angle);
 	// cu_result = cu_Vector(v_forward_y, v_forward_x, 0);
 	cu_result = qc::cu_Vector(G->v_forward.y, G->v_forward.x, 0.0f);
 	// v_forward = cu_vf;
@@ -188,7 +187,7 @@ float cu_atan2 (float y, float x)
 	// cu_ang_y = y;
 	cu_ang.y = y;
 	// return vectoyaw(cu_ang);
-	return QBUILTINF(qb::vectoyaw, cu_ang);
+	return bi::vectoyaw (cu_ang);
 }
 
 // copper/cu_maths.qc:89

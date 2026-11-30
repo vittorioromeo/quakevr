@@ -39,10 +39,8 @@ namespace
 {
 namespace qb
 {
-constexpr int setorigin = 3;
-constexpr int traceline = 15;
-constexpr int pvsvisible = 281;
 } // namespace qb
+namespace bi = game::bi;
 
 using game::Ent;
 using game::Str;
@@ -165,7 +163,7 @@ void surveyPlace ()
 	qc::VR_Stealth_Died (m.ofs ()); // (its Alert marker, if any)
 	game::bi::remove (m);
 	p.set (&qfields::flags, (float)((int)p->flags | flGod | flNotarget));
-	QBUILTIN (qb::setorigin, p.ofs (), sv_.at);
+	bi::setorigin (Ent (p.ofs ()), sv_.at);
 	p.set (&qfields::velocity, glm::vec3 (0.0f));
 	sv_.frames = 0;
 	sv_.step = SurveyStep::Settle;
@@ -185,7 +183,7 @@ void surveyShoot ()
 		e.set (&qfields::stl_heard, 0.0f);
 	}
 	p.set (&qfields::flags, (float)((int)p->flags & ~flNotarget));
-	QBUILTIN (qb::setorigin, p.ofs (), sv_.at);
+	bi::setorigin (Ent (p.ofs ()), sv_.at);
 	p.set (&qfields::show_hostile, G->time + 1.0f);
 	p.set (&qfields::stl_shot_time, -10.0f);
 	qc::VR_Stealth_Shot (p.ofs (), widShotgun);
@@ -208,9 +206,9 @@ void surveyCount ()
 		const float d = qbi::vlen (ear - org);
 		if (d > surveyFar)
 			continue;
-		QBUILTIN (qb::traceline, org, ear, 1.0f, p.ofs ());
+		bi::traceline (org, ear, 1.0f, Ent (p.ofs ()));
 		const bool inLine = G->trace_fraction >= 1.0f;
-		const bool corner = !inLine && QBUILTINF (qb::pvsvisible, ear, org) != 0.0f;
+		const bool corner = !inLine && bi::pvsvisible (ear, org) != 0.0f;
 		const bool applies = qc::VR_Stealth_Applies (e.ofs ()) != 0.0f;
 		const bool amb = ((int)e->spawnflags & 1) != 0;
 		const float hear = applies ? qc::VR_Stealth_Hearing (e.ofs ()) : 1.0f;
@@ -527,7 +525,6 @@ bool inGame ()
 {
 	return svs.maxclients >= 1 && svs.clients[0].active && svs.clients[0].spawned;
 }
-namespace bi = game::bi;
 } // namespace
 
 namespace qc

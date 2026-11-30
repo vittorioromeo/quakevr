@@ -30,19 +30,6 @@ constexpr int ad_jumprange_y = 3541;
 } // namespace fld
 namespace qb
 {
-constexpr int dprint = 22;
-constexpr int ftos = 23;
-constexpr int spawn = 13;
-constexpr int setmodel = 4;
-constexpr int makevectors = 2;
-constexpr int setorigin = 3;
-constexpr int vectoangles = 44;
-constexpr int checkbottom = 35;
-constexpr int traceline = 15;
-constexpr int setsize = 5;
-constexpr int find = 17;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -133,6 +120,8 @@ constexpr int ad_monster_baron = 19246;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -200,19 +189,19 @@ void ad_judge_WaveSetupHP ()
 		self.set (&qfields::ad_bosswavetrig, t0);
 		// dprint("\b[BOSS]\b Wave ("); dprint(ftos(self.ad_bosswave));
 	}
-	QBUILTIN(qb::dprint, QSTR(69817, "...... Wave ("));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, self->ad_bosswave));
+	bi::dprint (QSTRS(69817, "...... Wave ("));
+	bi::dprint (bi::ftos (self->ad_bosswave));
 	// dprint(" / "); dprint(ftos(self.ad_bosswavetotal));
-	QBUILTIN(qb::dprint, QSTR(66996, " / "));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, self->ad_bosswavetotal));
+	bi::dprint (QSTRS(66996, " / "));
+	bi::dprint (bi::ftos (self->ad_bosswavetotal));
 	// dprint(") HP ("); dprint(ftos(self.health));
-	QBUILTIN(qb::dprint, QSTR(67610, ") HP ("));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, self->health));
+	bi::dprint (QSTRS(67610, ") HP ("));
+	bi::dprint (bi::ftos (self->health));
 	// dprint(") Trig ("); dprint(ftos(self.ad_bosswavetrig));
-	QBUILTIN(qb::dprint, QSTR(67612, ") Trig ("));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, self->ad_bosswavetrig));
+	bi::dprint (QSTRS(67612, ") Trig ("));
+	bi::dprint (bi::ftos (self->ad_bosswavetrig));
 	// dprint(")\n");
-	QBUILTIN(qb::dprint, QSTR(62831, ")\n"));
+	bi::dprint (QSTRS(62831, ")\n"));
 	// };
 }
 
@@ -423,7 +412,7 @@ void ad_justice_create_attachment ()
 	if (!self->ad_attachment)
 	{
 		// self.ad_attachment = spawn();
-		QBUILTIN(qb::spawn);
+		bi::spawn ();
 		self.set (&qfields::ad_attachment, Ent (I(OFS_RETURN)));
 		// self.ad_attachment.owner = self;
 		Ent (self->ad_attachment).set (&qfields::owner, G->self);
@@ -443,7 +432,7 @@ void ad_justice_finish_attachment ()
 	if (self->ad_attachment)
 	{
 		// setmodel(self.ad_attachment, "");
-		QBUILTIN(qb::setmodel, self->ad_attachment.bits (), QSTR(53425, ""));
+		bi::setmodel (self->ad_attachment, QSTRS(53425, ""));
 		// self.ad_attachment.state = ad_STATE_OFF;
 		Ent (self->ad_attachment).set (&qfields::state, G->VR_ATT_DAGGER_);
 	}
@@ -476,14 +465,14 @@ void ad_justice_update_attachment (float ad_att_frame)
 	int t0;
 	glm::vec3 v0;
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// self.ad_attachment.origin = self.origin + ad_attack_vector(self.ad_meleeoffset);
 	t0 = self->ad_attachment.ofs ();
 	v0 = self->origin;
 	v0 = v0 + qc::ad_attack_vector(self->ad_meleeoffset);
 	Ent (t0).set (&qfields::origin, v0);
 	// setorigin(self.ad_attachment, self.ad_attachment.origin);
-	QBUILTIN(qb::setorigin, self->ad_attachment.bits (), E(self->ad_attachment)->origin);
+	bi::setorigin (self->ad_attachment, E(self->ad_attachment)->origin);
 	// self.ad_attachment.frame = ad_att_frame;
 	Ent (self->ad_attachment).set (&qfields::frame, ad_att_frame);
 	// };
@@ -503,7 +492,7 @@ void ad_justice_setup_attachment ()
 	// self.ad_attachment.state = ad_STATE_ON;
 	Ent (self->ad_attachment).set (&qfields::state, G->TRUE_);
 	// setmodel(self.ad_attachment, self.ad_weaponglow);
-	QBUILTIN(qb::setmodel, self->ad_attachment.bits (), self->ad_weaponglow.bits ());
+	bi::setmodel (self->ad_attachment, self->ad_weaponglow);
 	// self.ad_attachment.skin = 0;
 	Ent (self->ad_attachment).set (&qfields::skin, 0.0f);
 	// ad_justice_update_attachment(0);
@@ -1413,7 +1402,7 @@ void ad_judge_firemagicA (float)
 	// ad_ai_trackenemy();
 	qc::ad_ai_trackenemy();
 	// makevectors (self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(self.ad_meleeoffset);
 	v0 = self->origin;
 	ad_org = v0 + qc::ad_attack_vector(self->ad_meleeoffset);
@@ -1549,7 +1538,7 @@ void ad_judge_fireflamewall (float ad_fire_explode)
 	// ad_ai_face();
 	qc::ad_ai_face();
 	// makevectors (self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(self.ad_attack_offset);
 	v0 = self->origin;
 	ad_org = v0 + qc::ad_attack_vector(self->ad_attack_offset);
@@ -1594,18 +1583,18 @@ void ad_judge_fireflamewall (float ad_fire_explode)
 		}
 		// makevectors (self.angles);
 	}
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// ad_torg = self.enemy.origin + (v_right * (self.ad_proj_attarc*24));
 	v0 = E(self->enemy)->origin;
 	ad_torg = v0 + (G->v_right * (self->ad_proj_attarc * 24.0f));
 	// ad_targetang = ad_SUB_Elevation(ad_ELEV_DEFAULT, self.origin, ad_torg, ad_SPEED_FLAME);
 	ad_targetang = qc::ad_SUB_Elevation(G->IID_LAVA_NAILGUN_, self->origin, ad_torg, G->VR_TRAILER_CLEAN_RADIUS_);
 	// ad_ang = vectoangles(ad_torg - ad_org);
-	ad_ang = QBUILTINV(qb::vectoangles, ad_torg - ad_org);
+	ad_ang = bi::vectoangles (ad_torg - ad_org);
 	// ad_ang_x = -ad_targetang; // Negative = upwards angle
 	ad_ang.x = 0.0f - ad_targetang;
 	// makevectors (ad_ang);
-	QBUILTIN(qb::makevectors, ad_ang);
+	bi::makevectors (ad_ang);
 	// ad_dir = (v_forward + (v_up * (random()*0.2)) ) * ad_SPEED_FLAME;
 	t1 = QI(qbi::random() * 0.200000003f);
 	ad_dir = (G->v_forward + (G->v_up * QF(t1))) * G->VR_TRAILER_CLEAN_RADIUS_;
@@ -1798,7 +1787,7 @@ void ad_judge_firemagicB (float ad_offset)
 	// ad_ai_trackenemy();
 	qc::ad_ai_trackenemy();
 	// makevectors (self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(self.ad_meleeoffset);
 	v0 = self->origin;
 	ad_org = v0 + qc::ad_attack_vector(self->ad_meleeoffset);
@@ -1951,7 +1940,7 @@ void ad_judge_fireflameline ()
 	// ad_ai_face();
 	qc::ad_ai_face();
 	// makevectors (self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(self.ad_attack_offset2);
 	v0 = self->origin;
 	ad_org = v0 + qc::ad_attack_vector(self->ad_attack_offset2);
@@ -2097,7 +2086,7 @@ void ad_judge_JumpTouch ()
 		return;
 	}
 	// if (!checkbottom(self)) {
-	t0 = QBUILTINF(qb::checkbottom, G->self);
+	t0 = bi::checkbottom (G->self);
 	if (!QI(t0))
 	{
 		// if (self.flags & ad_FL_ONGROUND) {
@@ -2155,7 +2144,7 @@ void ad_judge_jump2 ()
 		qc::sound(G->self.ofs (), G->TRUE_, QSTR(70261, "justice/leap1.wav"), 1.0f, G->TRUE_);
 		// makevectors (self.angles);
 	}
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// self.velocity = (v_forward*self.ad_jumpdist_x) + ('0 0 1'*self.ad_jumpdist_z);
 	v0 = G->v_forward * self->ad_jumpdist.x;
 	v0 = v0 + (glm::vec3(0.0f, 0.0f, 1.0f) * self->ad_jumpdist.z);
@@ -2978,7 +2967,7 @@ void ad_Fire_judgePlasma ()
 	const Ent self = game::self ();
 	glm::vec3 ad_org, ad_ovec, ad_rndvec, ad_destvec, v0;
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// ad_ovec = self.ad_attack_offset3 + (random() * self.ad_attack_offset4);
 	v0 = self->ad_attack_offset3;
 	F(OFS_RETURN) = qbi::random();
@@ -3051,7 +3040,7 @@ void ad_Setup_judgeMin ()
 	float t3;
 	glm::vec3 ad_org, ad_ovec, v0;
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// ad_ovec = self.ad_attack_offset3 + (random() * self.ad_attack_offset4);
 	v0 = self->ad_attack_offset3;
 	F(OFS_RETURN) = qbi::random();
@@ -3081,7 +3070,7 @@ void ad_Setup_judgeMin ()
 		QSETV(OFS_RETURN, qbi::normalize(self->pos1 + self->pos2));
 		self.set (&qfields::ad_pos3, QV(OFS_RETURN));
 		// traceline(ad_org, ad_org + self.ad_pos3 * 600, ad_FALSE, self);
-		QBUILTIN(qb::traceline, ad_org, ad_org + (self->ad_pos3 * 600.0f), G->cVR_OffHand, G->self);
+		bi::traceline (ad_org, ad_org + (self->ad_pos3 * 600.0f), G->cVR_OffHand, G->self);
 		// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
 		qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
 		// WriteByte (ad_MSG_BROADCAST, ad_TE_LIGHTNING2);
@@ -3655,7 +3644,7 @@ float ad_judge_minionsetup ()
 		frame.loop ();
 		if (!(self->lip > 0.0f)) break;
 		// ad_newmis = spawn();
-		G->ad_newmis = Ent (QBUILTINI(qb::spawn));
+		G->ad_newmis = Ent (bi::spawn ().ofs ());
 		// ad_newmis.origin = self.origin;
 		Ent (G->ad_newmis).set (&qfields::origin, self->origin);
 		// ad_newmis.owner = self;
@@ -3703,7 +3692,7 @@ void ad_judge_spawntether ()
 	const FnFrame frame (fnum::ad_judge_spawntether);
 	const Ent self = game::self ();
 	// self.ad_movelast = spawn();
-	QBUILTIN(qb::spawn);
+	bi::spawn ();
 	self.set (&qfields::ad_movelast, Ent (I(OFS_RETURN)));
 	// self.ad_movelast.owner = self;
 	Ent (self->ad_movelast).set (&qfields::owner, G->self);
@@ -3716,7 +3705,7 @@ void ad_judge_spawntether ()
 	// self.ad_movelast.origin = self.origin;
 	Ent (self->ad_movelast).set (&qfields::origin, self->origin);
 	// setsize (self.ad_movelast, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-	QBUILTIN(qb::setsize, self->ad_movelast.bits (), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (self->ad_movelast, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// };
 }
 
@@ -3795,7 +3784,7 @@ void ad_judge_awake ()
 	if (QI(t0))
 	{
 		// dprint("\b[JUDGE]\b Cannot create minion chain!\n");
-		QBUILTIN(qb::dprint, QSTR(70269, "....... Cannot create minion chain!\n"));
+		bi::dprint (QSTRS(70269, "....... Cannot create minion chain!\n"));
 		// ad_spawn_marker(self.origin+'0 0 32', ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin + glm::vec3(0.0f, 0.0f, 32.0f), G->cVR_OffHand);
 		// ad_entity_hide(self);
@@ -3807,21 +3796,21 @@ void ad_judge_awake ()
 	if (QCPP_SEQ(self->ad_tethertarget, QSTR(53425, "")))
 	{
 		// dprint("\b[JUDGE]\b Generated tetherpoint!\n");
-		QBUILTIN(qb::dprint, QSTR(70270, "....... Generated tetherpoint!\n"));
+		bi::dprint (QSTRS(70270, "....... Generated tetherpoint!\n"));
 		// ad_judge_spawntether();
 		qc::ad_judge_spawntether();
 		// else self.ad_movelast = find(world,targetname,self.ad_tethertarget);
 	}
 	else
 	{
-		QBUILTIN(qb::find, G->world, fld::targetname, self->ad_tethertarget.bits ());
+		bi::find (G->world, fld::targetname, self->ad_tethertarget);
 		self.set (&qfields::ad_movelast, Ent (I(OFS_RETURN)));
 		// if (!self.ad_movelast) {
 	}
 	if (!self->ad_movelast)
 	{
 		// dprint("\b[JUDGE]\b Tether target not found!\n");
-		QBUILTIN(qb::dprint, QSTR(70271, "....... Tether target not found!\n"));
+		bi::dprint (QSTRS(70271, "....... Tether target not found!\n"));
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// ad_entity_hide(self);
@@ -3848,9 +3837,9 @@ void ad_judge_awake ()
 	// self.movetype = ad_MOVETYPE_STEP;
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, self.mdl);     // Setup model
-	QBUILTIN(qb::setmodel, G->self, self->mdl.bits ());
+	bi::setmodel (G->self, self->mdl);
 	// setsize (self, self.ad_bbmins, self.ad_bbmaxs); // Restore BB size
-	QBUILTIN(qb::setsize, G->self, self->ad_bbmins, self->ad_bbmaxs);
+	bi::setsize (G->self, self->ad_bbmins, self->ad_bbmaxs);
 	// if (self.ad_delaymonstercount) {
 	if (self->ad_delaymonstercount != 0.0f)
 	{
@@ -3947,31 +3936,31 @@ void ad_monster_judicator ()
 	// self.ad_gib3mdl = "progs/gib_judgeshould.mdl"; // Shoulder pad
 	self.set (&qfields::ad_gib3mdl, game::Str (QSTR(70275, "progs/gib_judgeshould.mdl")));
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, self->mdl.bits ());
+	bi::precache_model (self->mdl);
 	// precache_model (self.ad_headmdl);
-	QBUILTIN(qb::precache_model, self->ad_headmdl.bits ());
+	bi::precache_model (self->ad_headmdl);
 	// precache_model (self.ad_gib1mdl);
-	QBUILTIN(qb::precache_model, self->ad_gib1mdl.bits ());
+	bi::precache_model (self->ad_gib1mdl);
 	// precache_model (self.ad_gib2mdl);
-	QBUILTIN(qb::precache_model, self->ad_gib2mdl.bits ());
+	bi::precache_model (self->ad_gib2mdl);
 	// precache_model (self.ad_gib3mdl);
-	QBUILTIN(qb::precache_model, self->ad_gib3mdl.bits ());
+	bi::precache_model (self->ad_gib3mdl);
 	// self.ad_gib1sound = ad_GIB_IMPACT_METALA;
 	self.set (&qfields::ad_gib1sound, G->IID_ANTIGRAV_);
 	// self.ad_idle_sound = "judge/idle1.wav";
 	self.set (&qfields::ad_idle_sound, game::Str (QSTR(70276, "judge/idle1.wav")));
 	// precache_sound (self.ad_idle_sound);
-	QBUILTIN(qb::precache_sound, self->ad_idle_sound.bits ());
+	bi::precache_sound (self->ad_idle_sound);
 	// precache_model (ad_MODEL_PROJ_RINGSHOCK);
-	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_RINGSHOCK);
+	bi::precache_model (Str (G->ad_MODEL_PROJ_RINGSHOCK));
 	// precache_sound ("judge/smash_roar.wav");
-	QBUILTIN(qb::precache_sound, QSTR(70242, "judge/smash_roar.wav"));
+	bi::precache_sound (QSTRS(70242, "judge/smash_roar.wav"));
 	// precache_sound ("judge/smash_ground.wav");
-	QBUILTIN(qb::precache_sound, QSTR(70243, "judge/smash_ground.wav"));
+	bi::precache_sound (QSTRS(70243, "judge/smash_ground.wav"));
 	// precache_sound ("judge/smash_hit.wav");
-	QBUILTIN(qb::precache_sound, QSTR(70246, "judge/smash_hit.wav"));
+	bi::precache_sound (QSTRS(70246, "judge/smash_hit.wav"));
 	// precache_sound ("judge/smash_hitheavy.wav");
-	QBUILTIN(qb::precache_sound, QSTR(70250, "judge/smash_hitheavy.wav"));
+	bi::precache_sound (QSTRS(70250, "judge/smash_hitheavy.wav"));
 	// if (self.spawnflags & ad_MON_JUDGE_BLUE) self.skin = 1;
 	if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 	{
@@ -3985,47 +3974,47 @@ void ad_monster_judicator ()
 	}
 	qc::ad_PreCache_Flame();
 	// precache_model (ad_MODEL_PROJ_JUDGER);
-	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_JUDGER);
+	bi::precache_model (Str (G->ad_MODEL_PROJ_JUDGER));
 	// precache_sound ("judge/magic_attack.wav");
-	QBUILTIN(qb::precache_sound, QSTR(70258, "judge/magic_attack.wav"));
+	bi::precache_sound (QSTRS(70258, "judge/magic_attack.wav"));
 	// precache_sound ("judge/magic_fire.wav");
-	QBUILTIN(qb::precache_sound, QSTR(70257, "judge/magic_fire.wav"));
+	bi::precache_sound (QSTRS(70257, "judge/magic_fire.wav"));
 	// precache_sound ("judge/magic_hit.wav");
-	QBUILTIN(qb::precache_sound, QSTR(67657, "judge/magic_hit.wav"));
+	bi::precache_sound (QSTRS(67657, "judge/magic_hit.wav"));
 	// precache_sound ("judge/flame_attack.wav");
-	QBUILTIN(qb::precache_sound, QSTR(70259, "judge/flame_attack.wav"));
+	bi::precache_sound (QSTRS(70259, "judge/flame_attack.wav"));
 	// precache_sound ("judge/leap1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(70260, "judge/leap1.wav"));
+	bi::precache_sound (QSTRS(70260, "judge/leap1.wav"));
 	// self.ad_sight_sound = "judge/sight1.wav";
 	self.set (&qfields::ad_sight_sound, game::Str (QSTR(70277, "judge/sight1.wav")));
 	// precache_sound (self.ad_sight_sound);
-	QBUILTIN(qb::precache_sound, self->ad_sight_sound.bits ());
+	bi::precache_sound (self->ad_sight_sound);
 	// self.ad_pain_sound = "judge/pain1.wav";
 	self.set (&qfields::ad_pain_sound, game::Str (QSTR(70278, "judge/pain1.wav")));
 	// self.ad_death_sound = "judge/death1.wav";
 	self.set (&qfields::ad_death_sound, game::Str (QSTR(70279, "judge/death1.wav")));
 	// precache_sound (self.ad_pain_sound);
-	QBUILTIN(qb::precache_sound, self->ad_pain_sound.bits ());
+	bi::precache_sound (self->ad_pain_sound);
 	// precache_sound (self.ad_death_sound);
-	QBUILTIN(qb::precache_sound, self->ad_death_sound.bits ());
+	bi::precache_sound (self->ad_death_sound);
 	// precache_sound ("judge/elec_arch1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(70266, "judge/elec_arch1.wav"));
+	bi::precache_sound (QSTRS(70266, "judge/elec_arch1.wav"));
 	// precache_sound ("judge/elec_arch2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(70267, "judge/elec_arch2.wav"));
+	bi::precache_sound (QSTRS(70267, "judge/elec_arch2.wav"));
 	// precache_sound ("judge/summon.wav");
-	QBUILTIN(qb::precache_sound, QSTR(70268, "judge/summon.wav"));
+	bi::precache_sound (QSTRS(70268, "judge/summon.wav"));
 	// precache_sound ("judge/sword_draw.wav");
-	QBUILTIN(qb::precache_sound, QSTR(70262, "judge/sword_draw.wav"));
+	bi::precache_sound (QSTRS(70262, "judge/sword_draw.wav"));
 	// precache_sound ("judge/sword_sheath.wav");
-	QBUILTIN(qb::precache_sound, QSTR(70264, "judge/sword_sheath.wav"));
+	bi::precache_sound (QSTRS(70264, "judge/sword_sheath.wav"));
 	// precache_sound ("weapons/sword1a.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68693, "weapons/sword1a.wav"));
+	bi::precache_sound (QSTRS(68693, "weapons/sword1a.wav"));
 	// precache_sound ("weapons/sword1b.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68694, "weapons/sword1b.wav"));
+	bi::precache_sound (QSTRS(68694, "weapons/sword1b.wav"));
 	// precache_sound ("weapons/sword2a.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68716, "weapons/sword2a.wav"));
+	bi::precache_sound (QSTRS(68716, "weapons/sword2a.wav"));
 	// precache_sound ("weapons/sword2b.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68717, "weapons/sword2b.wav"));
+	bi::precache_sound (QSTRS(68717, "weapons/sword2b.wav"));
 	// self.solid = ad_SOLID_NOT;    // No interaction with world
 	self.set (&qfields::solid, 0.0f);
 	// self.movetype = ad_MOVETYPE_NONE;  // Static item, no movement
@@ -4190,7 +4179,7 @@ void ad_monster_judicator ()
 	if (QCPP_SEQ(self->targetname, QSTR(53425, "")))
 	{
 		// dprint("\b[JUDGE]\b Missing targetname name!\n");
-		QBUILTIN(qb::dprint, QSTR(70296, "....... Missing targetname name!\n"));
+		bi::dprint (QSTRS(70296, "....... Missing targetname name!\n"));
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// return;
@@ -4200,7 +4189,7 @@ void ad_monster_judicator ()
 	if (QCPP_SEQ(self->ad_tethertarget, QSTR(53425, "")))
 	{
 		// dprint("\b[JUDGE]\b Missing tether target!\n");
-		QBUILTIN(qb::dprint, QSTR(70297, "....... Missing tether target!\n"));
+		bi::dprint (QSTRS(70297, "....... Missing tether target!\n"));
 	}
 	// if (self.ad_nomonstercount > 0 || self.ad_delaymonstercount > 0) {
 	if (self->ad_nomonstercount > 0.0f || self->ad_delaymonstercount > 0.0f)
@@ -4209,10 +4198,10 @@ void ad_monster_judicator ()
 		if (E(G->world)->ad_no_moncountdevmsg <= 0.0f)
 		{
 			// dprint("\b[JUDGE]\b ("); dprint(self.targetname);
-			QBUILTIN(qb::dprint, QSTR(70298, "....... ("));
-			QBUILTIN(qb::dprint, self->targetname.bits ());
+			bi::dprint (QSTRS(70298, "....... ("));
+			bi::dprint (self->targetname);
 			// dprint(") - no monster count\n");
-			QBUILTIN(qb::dprint, QSTR(68090, ") - no monster count\n"));
+			bi::dprint (QSTRS(68090, ") - no monster count\n"));
 		}
 		// else total_monsters = total_monsters + 1;
 	}
@@ -4248,71 +4237,71 @@ void ad_monster_justice ()
 	// self.ad_gib3mdl = "progs/gib_justiceshould.mdl"; // Shoulder pad
 	self.set (&qfields::ad_gib3mdl, game::Str (QSTR(70302, "progs/gib_justiceshould.mdl")));
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, self->mdl.bits ());
+	bi::precache_model (self->mdl);
 	// precache_model (self.ad_headmdl);
-	QBUILTIN(qb::precache_model, self->ad_headmdl.bits ());
+	bi::precache_model (self->ad_headmdl);
 	// precache_model (self.ad_gib1mdl);
-	QBUILTIN(qb::precache_model, self->ad_gib1mdl.bits ());
+	bi::precache_model (self->ad_gib1mdl);
 	// precache_model (self.ad_gib2mdl);
-	QBUILTIN(qb::precache_model, self->ad_gib2mdl.bits ());
+	bi::precache_model (self->ad_gib2mdl);
 	// precache_model (self.ad_gib3mdl);
-	QBUILTIN(qb::precache_model, self->ad_gib3mdl.bits ());
+	bi::precache_model (self->ad_gib3mdl);
 	// self.ad_gib1sound = ad_GIB_IMPACT_METALA;
 	self.set (&qfields::ad_gib1sound, G->IID_ANTIGRAV_);
 	// self.ad_idle_sound = "justice/idle1.wav";
 	self.set (&qfields::ad_idle_sound, game::Str (QSTR(70303, "justice/idle1.wav")));
 	// precache_sound (self.ad_idle_sound);
-	QBUILTIN(qb::precache_sound, self->ad_idle_sound.bits ());
+	bi::precache_sound (self->ad_idle_sound);
 	// precache_sound ("justice/smash_hit.wav");
-	QBUILTIN(qb::precache_sound, QSTR(70247, "justice/smash_hit.wav"));
+	bi::precache_sound (QSTRS(70247, "justice/smash_hit.wav"));
 	// precache_sound ("justice/smash_hitheavy.wav");
-	QBUILTIN(qb::precache_sound, QSTR(70251, "justice/smash_hitheavy.wav"));
+	bi::precache_sound (QSTRS(70251, "justice/smash_hitheavy.wav"));
 	// ad_PreCache_Flame();
 	qc::ad_PreCache_Flame();
 	// precache_model (ad_MODEL_PROJ_JUDGER);
-	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_JUDGER);
+	bi::precache_model (Str (G->ad_MODEL_PROJ_JUDGER));
 	// self.ad_weaponglow = "progs/s_judgemagic.spr";
 	self.set (&qfields::ad_weaponglow, game::Str (QSTR(70304, "progs/s_judgemagic.spr")));
 	// precache_model (self.ad_weaponglow);
-	QBUILTIN(qb::precache_model, self->ad_weaponglow.bits ());
+	bi::precache_model (self->ad_weaponglow);
 	// precache_sound ("justice/magic_attack.wav");
-	QBUILTIN(qb::precache_sound, QSTR(70253, "justice/magic_attack.wav"));
+	bi::precache_sound (QSTRS(70253, "justice/magic_attack.wav"));
 	// precache_sound ("justice/magic_fire.wav");
-	QBUILTIN(qb::precache_sound, QSTR(70252, "justice/magic_fire.wav"));
+	bi::precache_sound (QSTRS(70252, "justice/magic_fire.wav"));
 	// precache_sound ("justice/magic_hit.wav");
-	QBUILTIN(qb::precache_sound, QSTR(70305, "justice/magic_hit.wav"));
+	bi::precache_sound (QSTRS(70305, "justice/magic_hit.wav"));
 	// precache_sound ("justice/flame_attack.wav");
-	QBUILTIN(qb::precache_sound, QSTR(70256, "justice/flame_attack.wav"));
+	bi::precache_sound (QSTRS(70256, "justice/flame_attack.wav"));
 	// precache_sound ("justice/flame_fire.wav");
-	QBUILTIN(qb::precache_sound, QSTR(70255, "justice/flame_fire.wav"));
+	bi::precache_sound (QSTRS(70255, "justice/flame_fire.wav"));
 	// precache_sound ("justice/flame_explode.wav");
-	QBUILTIN(qb::precache_sound, QSTR(70254, "justice/flame_explode.wav"));
+	bi::precache_sound (QSTRS(70254, "justice/flame_explode.wav"));
 	// precache_sound ("justice/leap1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(70261, "justice/leap1.wav"));
+	bi::precache_sound (QSTRS(70261, "justice/leap1.wav"));
 	// self.ad_sight_sound = "justice/sight1.wav";
 	self.set (&qfields::ad_sight_sound, game::Str (QSTR(70306, "justice/sight1.wav")));
 	// precache_sound (self.ad_sight_sound);
-	QBUILTIN(qb::precache_sound, self->ad_sight_sound.bits ());
+	bi::precache_sound (self->ad_sight_sound);
 	// self.ad_pain_sound = "justice/pain1.wav";
 	self.set (&qfields::ad_pain_sound, game::Str (QSTR(70307, "justice/pain1.wav")));
 	// self.ad_death_sound = "justice/death1.wav";
 	self.set (&qfields::ad_death_sound, game::Str (QSTR(70308, "justice/death1.wav")));
 	// precache_sound (self.ad_pain_sound);
-	QBUILTIN(qb::precache_sound, self->ad_pain_sound.bits ());
+	bi::precache_sound (self->ad_pain_sound);
 	// precache_sound (self.ad_death_sound);
-	QBUILTIN(qb::precache_sound, self->ad_death_sound.bits ());
+	bi::precache_sound (self->ad_death_sound);
 	// precache_sound ("justice/sword_draw.wav");
-	QBUILTIN(qb::precache_sound, QSTR(70263, "justice/sword_draw.wav"));
+	bi::precache_sound (QSTRS(70263, "justice/sword_draw.wav"));
 	// precache_sound ("justice/sword_sheath.wav");
-	QBUILTIN(qb::precache_sound, QSTR(70265, "justice/sword_sheath.wav"));
+	bi::precache_sound (QSTRS(70265, "justice/sword_sheath.wav"));
 	// precache_sound ("weapons/sword1a.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68693, "weapons/sword1a.wav"));
+	bi::precache_sound (QSTRS(68693, "weapons/sword1a.wav"));
 	// precache_sound ("weapons/sword1b.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68694, "weapons/sword1b.wav"));
+	bi::precache_sound (QSTRS(68694, "weapons/sword1b.wav"));
 	// precache_sound ("weapons/sword2a.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68716, "weapons/sword2a.wav"));
+	bi::precache_sound (QSTRS(68716, "weapons/sword2a.wav"));
 	// precache_sound ("weapons/sword2b.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68717, "weapons/sword2b.wav"));
+	bi::precache_sound (QSTRS(68717, "weapons/sword2b.wav"));
 	// self.solid = ad_SOLID_NOT;    // No interaction with world
 	self.set (&qfields::solid, 0.0f);
 	// self.movetype = ad_MOVETYPE_NONE;  // Static item, no movement

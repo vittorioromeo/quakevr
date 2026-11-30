@@ -27,13 +27,6 @@ constexpr int ai_time = 2970;
 } // namespace fld
 namespace qb
 {
-constexpr int bprint = 21;
-constexpr int ftos = 23;
-constexpr int find = 17;
-constexpr int traceline = 15;
-constexpr int pointcontents = 36;
-constexpr int findradius = 20;
-constexpr int vectoangles = 44;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -53,6 +46,7 @@ constexpr int BotAI = 9565;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -183,11 +177,11 @@ void target_drop (int ent)
 		// bprint("Invalid target tg '");
 		break;
 	default:
-		QBUILTIN(qb::bprint, QSTR(64031, "Invalid target tg '"));
+		bi::bprint (QSTRS(64031, "Invalid target tg '"));
 		// bprint(ftos(tg));
-		QBUILTIN(qb::bprint, QBUILTINF(qb::ftos, tg));
+		bi::bprint (bi::ftos (tg));
 		// bprint("'\n");
-		QBUILTIN(qb::bprint, QSTR(54074, "'\n"));
+		bi::bprint (QSTRS(54074, "'\n"));
 		// self.search_time = time + 5;
 		break;
 	}
@@ -583,7 +577,7 @@ void bot_handle_ai ()
 				if (QI(QCPP_SNE(E(newt)->targetname, I(616))))
 				{
 					// newt = find(world, target, newt.targetname);
-					newt = QBUILTINI(qb::find, G->world, fld::target, E(newt)->targetname.bits ());
+					newt = bi::find (G->world, fld::target, E(newt)->targetname).ofs ();
 					// if(newt.health > 0)
 					if (E(newt)->health > 0.0f)
 					{
@@ -860,7 +854,7 @@ void bot_path ()
 			qc::target_add(tele);
 		}
 		// traceline(self.last_way.origin, jj.origin, FALSE, self); // check for blockage
-		QBUILTIN(qb::traceline, E(self->last_way)->origin, E(jj)->origin, G->cVR_OffHand, G->self);
+		bi::traceline (E(self->last_way)->origin, E(jj)->origin, G->cVR_OffHand, G->self);
 		// if(trace_fraction != 1)
 		if (G->trace_fraction != 1.0f)
 		{
@@ -897,7 +891,7 @@ void bot_path ()
 				}
 				if (!QI(QCPP_SNE(E(G->trace_ent)->targetname, I(616)))) goto s433251;
 				// tele = find(world, target, trace_ent.targetname);
-				tele = QBUILTINI(qb::find, G->world, fld::target, E(G->trace_ent)->targetname.bits ());
+				tele = bi::find (G->world, fld::target, E(G->trace_ent)->targetname).ofs ();
 				// if(tele.health > 0)
 				if (E(tele)->health > 0.0f)
 				{
@@ -983,11 +977,11 @@ float priority_for_thing (int thing)
 	if (QI(t0))
 	{
 		// bprint("priority_for_thing(");
-		QBUILTIN(qb::bprint, QSTR(64034, "priority_for_thing("));
+		bi::bprint (QSTRS(64034, "priority_for_thing("));
 		// bprint(thing.netname);
-		QBUILTIN(qb::bprint, E(thing)->netname.bits ());
+		bi::bprint (E(thing)->netname);
 		// bprint(")\n");
-		QBUILTIN(qb::bprint, QSTR(62831, ")\n"));
+		bi::bprint (QSTRS(62831, ")\n"));
 	}
 	// thisp = 0;
 	thisp = 0.0f;
@@ -1261,7 +1255,7 @@ s433516:
 	if (QI(t0))
 	{
 		// pointcontents(thing.origin) < -3)
-		t1 = QBUILTINF(qb::pointcontents, E(thing)->origin) < -3.0f;
+		t1 = bi::pointcontents (E(thing)->origin) < -3.0f;
 	}
 	if (t0 && t1)
 	{
@@ -1333,20 +1327,20 @@ void bot_look_for_crap (float scope)
 	if (QI(t0))
 	{
 		// bprint("bot_look_for_crap(");
-		QBUILTIN(qb::bprint, QSTR(64036, "bot_look_for_crap("));
+		bi::bprint (QSTRS(64036, "bot_look_for_crap("));
 		// bprint(ftos(scope));
-		QBUILTIN(qb::bprint, QBUILTINF(qb::ftos, scope));
+		bi::bprint (bi::ftos (scope));
 		// bprint(") [radius: ");
-		QBUILTIN(qb::bprint, QSTR(64037, ") [radius: "));
+		bi::bprint (QSTRS(64037, ") [radius: "));
 		// bprint(ftos(radius));
-		QBUILTIN(qb::bprint, QBUILTINF(qb::ftos, radius));
+		bi::bprint (bi::ftos (radius));
 		// bprint("]\n");
-		QBUILTIN(qb::bprint, QSTR(64038, "]\n"));
+		bi::bprint (QSTRS(64038, "]\n"));
 	}
 	// entity best = NULLENT;
 	best = G->world.ofs ();
 	// entity foe = findradius(self.origin, radius);
-	foe = QBUILTINI(qb::findradius, E(G->self)->origin, radius);
+	foe = bi::findradius (E(G->self)->origin, radius).ofs ();
 	// float bestp = 1;
 	bestp = 1.0f;
 	// while(foe)
@@ -1361,11 +1355,11 @@ void bot_look_for_crap (float scope)
 		if (QI(t0))
 		{
 			// bprint(" -> ");
-			QBUILTIN(qb::bprint, QSTR(64039, " -> "));
+			bi::bprint (QSTRS(64039, " -> "));
 			// bprint(ftos(thatp));
-			QBUILTIN(qb::bprint, QBUILTINF(qb::ftos, thatp));
+			bi::bprint (bi::ftos (thatp));
 			// bprint("\n\n");
-			QBUILTIN(qb::bprint, QSTR(55727, "\n\n"));
+			bi::bprint (QSTRS(55727, "\n\n"));
 		}
 		// if(thatp && !scope)
 		if (thatp && (!scope))
@@ -1400,7 +1394,7 @@ void bot_look_for_crap (float scope)
 		if (QI(t0))
 		{
 			// bprint("found nothing (best == world)\n");
-			QBUILTIN(qb::bprint, QSTR(64040, "found nothing (best == world)\n"));
+			bi::bprint (QSTRS(64040, "found nothing (best == world)\n"));
 		}
 		// return;
 		return;
@@ -1416,11 +1410,11 @@ void bot_look_for_crap (float scope)
 		if (QI(t0))
 		{
 			// bprint("added best:");
-			QBUILTIN(qb::bprint, QSTR(64041, "added best:"));
+			bi::bprint (QSTRS(64041, "added best:"));
 			// bprint(best.netname);
-			QBUILTIN(qb::bprint, E(best)->netname.bits ());
+			bi::bprint (E(best)->netname);
 			// bprint("\n");
-			QBUILTIN(qb::bprint, QSTR(53510, "\n"));
+			bi::bprint (QSTRS(53510, "\n"));
 		}
 		// if(scope)
 		if (scope != 0.0f)
@@ -1501,7 +1495,7 @@ void bot_angle_set ()
 				}
 				view = E(self->enemy)->origin + view;
 				// traceline(self.enemy.origin, view, FALSE, self);
-				QBUILTIN(qb::traceline, E(self->enemy)->origin, view, G->cVR_OffHand, G->self);
+				bi::traceline (E(self->enemy)->origin, view, G->cVR_OffHand, G->self);
 				// view = trace_endpos;
 				view = G->trace_endpos;
 				// levels = levels - 1;
@@ -1512,7 +1506,7 @@ void bot_angle_set ()
 			view = qbi::normalize(view - self->origin);
 			// view = vectoangles(view);
 		}
-		view = QBUILTINV(qb::vectoangles, view);
+		view = bi::vectoangles (view);
 		// view_x = view_x * -1;
 		view.x = view.x * -1.0f;
 		// self.b_angle = view;
@@ -1532,7 +1526,7 @@ void bot_angle_set ()
 		// view = view - (self.origin + self.view_ofs);
 		view_77504 = view_77504 - (self->origin + self->view_ofs);
 		// view = vectoangles(view);
-		view_77504 = QBUILTINV(qb::vectoangles, view_77504);
+		view_77504 = bi::vectoangles (view_77504);
 		// view_x = view_x * -1;
 		view_77504.x = view_77504.x * -1.0f;
 		// self.b_angle = view;
@@ -1882,7 +1876,7 @@ void BotAI ()
 		if (G->time > (E(G->self)->air_finished - 2.0f))
 		{
 			// traceline (self.origin, self.origin + '0 0 6800', TRUE, self);
-			QBUILTIN(qb::traceline, E(G->self)->origin, E(G->self)->origin + glm::vec3(0.0f, 0.0f, 6800.0f), G->TRUE_, G->self);
+			bi::traceline (E(G->self)->origin, E(G->self)->origin + glm::vec3(0.0f, 0.0f, 6800.0f), G->TRUE_, G->self);
 			// if(trace_inopen)
 			if (G->trace_inopen != 0.0f)
 			{

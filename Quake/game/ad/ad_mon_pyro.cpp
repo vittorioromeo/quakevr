@@ -26,18 +26,6 @@ constexpr int angles_z = 21;
 } // namespace fld
 namespace qb
 {
-constexpr int cvar = 38;
-constexpr int remove = 14;
-constexpr int spawn = 13;
-constexpr int pointcontents = 36;
-constexpr int particleeffectnum = 9676;
-constexpr int pointparticles = 9677;
-constexpr int setmodel = 4;
-constexpr int setorigin = 3;
-constexpr int setsize = 5;
-constexpr int makevectors = 2;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -132,6 +120,8 @@ constexpr int ad_monster_fumigator = 16913;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -587,9 +577,9 @@ void ad_pyroflame_touch ()
 		// if (other.flags & ad_FL_MONSTER) VR_ADGun_Poison(other, self, self.owner, cvar("vr_adgun_fumigator_poison"), cvar("vr_adgun_fumigator_poisontime"));
 		if ((float)((int)E(G->other)->flags & (int)G->FL_MONSTER_) != 0.0f)
 		{
-			QBUILTIN(qb::cvar, QSTR(69372, "vr_adgun_fumigator_poison"));
+			bi::cvar (QSTRS(69372, "vr_adgun_fumigator_poison"));
 			t0 = QI(F(OFS_RETURN));
-			QBUILTIN(qb::cvar, QSTR(69373, "vr_adgun_fumigator_poisontime"));
+			bi::cvar (QSTRS(69373, "vr_adgun_fumigator_poisontime"));
 			qc::VR_ADGun_Poison(G->other.ofs (), G->self.ofs (), QI(E(G->self)->owner.bits ()), QF(t0), F(OFS_RETURN));
 		}
 		// VR_Hit_End();
@@ -610,7 +600,7 @@ void ad_pyroflame_think ()
 	t0 = qc::VR_ADGun_FlameDoused(G->self.ofs (), 0.100000001f) != 0.0f;
 	if (QI(t0))
 	{
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		return;
 	}
 	// self.cnt = self.cnt + 1;
@@ -618,7 +608,7 @@ void ad_pyroflame_think ()
 	// if (self.cnt > 6) remove(self);
 	if (self->cnt > 6.0f)
 	{
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// }
 		return;
 	}
@@ -648,7 +638,7 @@ void ad_pyroflame_spawn (glm::vec3 ad_org, glm::vec3 ad_dir)
 	int t0;
 	glm::vec3 ad_variance, v0;
 	// ad_newmis = spawn();
-	G->ad_newmis = Ent (QBUILTINI(qb::spawn));
+	G->ad_newmis = Ent (bi::spawn ().ofs ());
 	// ad_newmis.ad_classtype = ad_CT_TEMPSTREAM;
 	Ent (G->ad_newmis).set (&qfields::ad_classtype, G->ad_CT_TEMPSTREAM);
 	// ad_newmis.classname = "PBurst";
@@ -674,7 +664,7 @@ void ad_pyroflame_spawn (glm::vec3 ad_org, glm::vec3 ad_dir)
 	if (self->ad_classtype == G->ad_CT_MONPYRO)
 	{
 		// ad_pointc = pointcontents(self.origin);
-		ad_pointc = QBUILTINF(qb::pointcontents, self->origin);
+		ad_pointc = bi::pointcontents (self->origin);
 		// if (ad_pointc <= ad_CONTENT_WATER) {
 		if (ad_pointc <= G->CONTENT_WATER_)
 		{
@@ -682,14 +672,14 @@ void ad_pyroflame_spawn (glm::vec3 ad_org, glm::vec3 ad_dir)
 			if (G->ad_ext_dppart != 0.0f)
 			{
 				// pointparticles(particleeffectnum(ad_DPP_PYROFLAME2), ad_org, ad_dir, 1);
-				QBUILTIN(qb::pointparticles, QBUILTINF(qb::particleeffectnum, G->ad_DPP_PYROFLAME2), ad_org, ad_dir, 1.0f);
+				bi::pointparticles (bi::particleeffectnum (Str (G->ad_DPP_PYROFLAME2)), ad_org, ad_dir, 1.0f);
 				// setmodel (ad_newmis, ad_SBURST_FLAMEDP);
-				QBUILTIN(qb::setmodel, G->ad_newmis, G->ad_SBURST_FLAMEDP);
+				bi::setmodel (G->ad_newmis, Str (G->ad_SBURST_FLAMEDP));
 				// else setmodel (ad_newmis, ad_SBURST_SMOKE);
 			}
 			else
 			{
-				QBUILTIN(qb::setmodel, G->ad_newmis, G->ad_SBURST_SMOKE);
+				bi::setmodel (G->ad_newmis, Str (G->ad_SBURST_SMOKE));
 				// else {
 				// if (ad_ext_dppart) {
 			}
@@ -697,14 +687,14 @@ void ad_pyroflame_spawn (glm::vec3 ad_org, glm::vec3 ad_dir)
 		else if (G->ad_ext_dppart != 0.0f)
 		{
 			// pointparticles(particleeffectnum(ad_DPP_PYROFLAME1), ad_org, ad_dir, 1);
-			QBUILTIN(qb::pointparticles, QBUILTINF(qb::particleeffectnum, G->ad_DPP_PYROFLAME1), ad_org, ad_dir, 1.0f);
+			bi::pointparticles (bi::particleeffectnum (Str (G->ad_DPP_PYROFLAME1)), ad_org, ad_dir, 1.0f);
 			// setmodel (ad_newmis, ad_SBURST_FLAMEDP);
-			QBUILTIN(qb::setmodel, G->ad_newmis, G->ad_SBURST_FLAMEDP);
+			bi::setmodel (G->ad_newmis, Str (G->ad_SBURST_FLAMEDP));
 			// else setmodel (ad_newmis, ad_SBURST_FLAME);
 		}
 		else
 		{
-			QBUILTIN(qb::setmodel, G->ad_newmis, G->ad_SBURST_FLAME);
+			bi::setmodel (G->ad_newmis, Str (G->ad_SBURST_FLAME));
 			// else {
 			// if (ad_ext_dppart) {
 		}
@@ -712,19 +702,19 @@ void ad_pyroflame_spawn (glm::vec3 ad_org, glm::vec3 ad_dir)
 	else if (G->ad_ext_dppart != 0.0f)
 	{
 		// pointparticles(particleeffectnum(ad_DPP_PYROFLAME3), ad_org, ad_dir, 1);
-		QBUILTIN(qb::pointparticles, QBUILTINF(qb::particleeffectnum, G->ad_DPP_PYROFLAME3), ad_org, ad_dir, 1.0f);
+		bi::pointparticles (bi::particleeffectnum (Str (G->ad_DPP_PYROFLAME3)), ad_org, ad_dir, 1.0f);
 		// setmodel (ad_newmis, ad_SBURST_POISONDP);
-		QBUILTIN(qb::setmodel, G->ad_newmis, G->ad_SBURST_POISONDP);
+		bi::setmodel (G->ad_newmis, Str (G->ad_SBURST_POISONDP));
 		// else setmodel (ad_newmis, ad_SBURST_POISON);
 	}
 	else
 	{
-		QBUILTIN(qb::setmodel, G->ad_newmis, G->ad_SBURST_POISON);
+		bi::setmodel (G->ad_newmis, Str (G->ad_SBURST_POISON));
 		// setorigin (ad_newmis, ad_org);
 	}
-	QBUILTIN(qb::setorigin, G->ad_newmis, ad_org);
+	bi::setorigin (G->ad_newmis, ad_org);
 	// setsize (ad_newmis, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-	QBUILTIN(qb::setsize, G->ad_newmis, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (G->ad_newmis, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// ad_variance = ad_vecrand(0,10,ad_TRUE); // +/- 10 on all axis
 	ad_variance = qc::ad_vecrand(0.0f, 10.0f, G->TRUE_);
 	// ad_newmis.ad_attack_speed = ad_SPEED_PYROFLAME + ad_skill * ad_SPEED_PYROSKILL;
@@ -755,7 +745,7 @@ void ad_pyroflame_spawn (glm::vec3 ad_org, glm::vec3 ad_dir)
 	qc::VR_ADGun_StreamFx(G->ad_newmis.ofs (), float(self->ad_classtype != G->ad_CT_MONPYRO));
 	// VR_ADGun_StreamMuzzle(ad_org, ad_dir, self.ad_classtype != ad_CT_MONPYRO, pointcontents(ad_org) <= ad_CONTENT_WATER);
 	t0 = QI(self->ad_classtype != G->ad_CT_MONPYRO);
-	QBUILTIN(qb::pointcontents, ad_org);
+	bi::pointcontents (ad_org);
 	qc::VR_ADGun_StreamMuzzle(ad_org, ad_dir, QF(t0), float(F(OFS_RETURN) <= G->CONTENT_WATER_));
 	// };
 }
@@ -773,7 +763,7 @@ void ad_pyro_fire ()
 		return;
 	}
 	// makevectors (self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(self.ad_attack_offset);
 	v0 = self->origin;
 	ad_org = v0 + qc::ad_attack_vector(self->ad_attack_offset);
@@ -1399,7 +1389,7 @@ void ad_monster_pyro ()
 	// if (deathmatch) { remove(self); return; }
 	if (G->deathmatch != 0.0f)
 	{
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		return;
 	}
 	// if (VR_HUM_Replace(VR_HUM_V_PYRO)) return; // AD support: an armed humanoid with its gun (vr_humrepl.qc; vr_agrunt_repl_variants)
@@ -1415,51 +1405,51 @@ void ad_monster_pyro ()
 	// self.ad_gib1mdl = "progs/w_enforcergun.mdl"; // Unique weapon
 	game::self ().set (&qfields::ad_gib1mdl, game::Str (QSTR(68763, "progs/w_enforcergun.mdl")));
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, E(G->self)->mdl.bits ());
+	bi::precache_model (E(G->self)->mdl);
 	// precache_model (self.ad_headmdl);
-	QBUILTIN(qb::precache_model, E(G->self)->ad_headmdl.bits ());
+	bi::precache_model (E(G->self)->ad_headmdl);
 	// precache_model (self.ad_gib1mdl);
-	QBUILTIN(qb::precache_model, E(G->self)->ad_gib1mdl.bits ());
+	bi::precache_model (E(G->self)->ad_gib1mdl);
 	// self.ad_gib1skin = 3;
 	game::self ().set (&qfields::ad_gib1skin, 3.0f);
 	// precache_sound ("enforcer/death1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55588, "enforcer/death1.wav"));
+	bi::precache_sound (QSTRS(55588, "enforcer/death1.wav"));
 	// self.ad_pain_sound = "enforcer/pain1.wav";
 	game::self ().set (&qfields::ad_pain_sound, game::Str (QSTR(55592, "enforcer/pain1.wav")));
 	// self.ad_pain_sound2 = "enforcer/pain2.wav";
 	game::self ().set (&qfields::ad_pain_sound2, game::Str (QSTR(55593, "enforcer/pain2.wav")));
 	// precache_sound (self.ad_pain_sound);
-	QBUILTIN(qb::precache_sound, E(G->self)->ad_pain_sound.bits ());
+	bi::precache_sound (E(G->self)->ad_pain_sound);
 	// precache_sound (self.ad_pain_sound2);
-	QBUILTIN(qb::precache_sound, E(G->self)->ad_pain_sound2.bits ());
+	bi::precache_sound (E(G->self)->ad_pain_sound2);
 	// self.ad_idle_sound = "enforcer/idle1.wav";
 	game::self ().set (&qfields::ad_idle_sound, game::Str (QSTR(55591, "enforcer/idle1.wav")));
 	// precache_sound (self.ad_idle_sound);
-	QBUILTIN(qb::precache_sound, E(G->self)->ad_idle_sound.bits ());
+	bi::precache_sound (E(G->self)->ad_idle_sound);
 	// self.ad_sight_sound = "enforcer/sight1.wav";
 	game::self ().set (&qfields::ad_sight_sound, game::Str (QSTR(53647, "enforcer/sight1.wav")));
 	// precache_sound (self.ad_sight_sound);
-	QBUILTIN(qb::precache_sound, E(G->self)->ad_sight_sound.bits ());
+	bi::precache_sound (E(G->self)->ad_sight_sound);
 	// precache_sound ("enforcer/sight2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(53648, "enforcer/sight2.wav"));
+	bi::precache_sound (QSTRS(53648, "enforcer/sight2.wav"));
 	// precache_sound ("enforcer/sight3.wav");
-	QBUILTIN(qb::precache_sound, QSTR(53649, "enforcer/sight3.wav"));
+	bi::precache_sound (QSTRS(53649, "enforcer/sight3.wav"));
 	// precache_sound ("enforcer/sight4.wav");
-	QBUILTIN(qb::precache_sound, QSTR(53650, "enforcer/sight4.wav"));
+	bi::precache_sound (QSTRS(53650, "enforcer/sight4.wav"));
 	// self.noise3 = "enforcer/pyro_flameon.wav";
 	game::self ().set (&qfields::noise3, game::Str (QSTR(69377, "enforcer/pyro_flameon.wav")));
 	// self.noise4 = "enforcer/pyro_flameoff.wav";
 	game::self ().set (&qfields::noise4, game::Str (QSTR(69378, "enforcer/pyro_flameoff.wav")));
 	// precache_sound (self.noise3);
-	QBUILTIN(qb::precache_sound, E(G->self)->noise3.bits ());
+	bi::precache_sound (E(G->self)->noise3);
 	// precache_sound (self.noise4);
-	QBUILTIN(qb::precache_sound, E(G->self)->noise4.bits ());
+	bi::precache_sound (E(G->self)->noise4);
 	// precache_model (ad_SBURST_FLAME);  // Flame on
-	QBUILTIN(qb::precache_model, G->ad_SBURST_FLAME);
+	bi::precache_model (Str (G->ad_SBURST_FLAME));
 	// precache_model (ad_SBURST_SMOKE);  // Underwater
-	QBUILTIN(qb::precache_model, G->ad_SBURST_SMOKE);
+	bi::precache_model (Str (G->ad_SBURST_SMOKE));
 	// precache_model (ad_SBURST_FLAMEDP); // DP Collision
-	QBUILTIN(qb::precache_model, G->ad_SBURST_FLAMEDP);
+	bi::precache_model (Str (G->ad_SBURST_FLAMEDP));
 	// self.solid = ad_SOLID_NOT;
 	game::self ().set (&qfields::solid, 0.0f);
 	// self.movetype = ad_MOVETYPE_NONE;
@@ -1565,51 +1555,51 @@ void ad_monster_fumigator ()
 	// self.ad_gib1mdl = "progs/w_enforcergun.mdl"; // Unique weapon
 	game::self ().set (&qfields::ad_gib1mdl, game::Str (QSTR(68763, "progs/w_enforcergun.mdl")));
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, E(G->self)->mdl.bits ());
+	bi::precache_model (E(G->self)->mdl);
 	// precache_model (self.ad_headmdl);
-	QBUILTIN(qb::precache_model, E(G->self)->ad_headmdl.bits ());
+	bi::precache_model (E(G->self)->ad_headmdl);
 	// precache_model (self.ad_gib1mdl);
-	QBUILTIN(qb::precache_model, E(G->self)->ad_gib1mdl.bits ());
+	bi::precache_model (E(G->self)->ad_gib1mdl);
 	// self.ad_gib1sound = ad_GIB_IMPACT_WOOD;
 	game::self ().set (&qfields::ad_gib1sound, G->VR_MELEE_JUMP_);
 	// self.ad_gib1skin = 4;
 	game::self ().set (&qfields::ad_gib1skin, 4.0f);
 	// precache_sound ("enforcer/death1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55588, "enforcer/death1.wav"));
+	bi::precache_sound (QSTRS(55588, "enforcer/death1.wav"));
 	// self.ad_pain_sound = "enforcer/pain1.wav";
 	game::self ().set (&qfields::ad_pain_sound, game::Str (QSTR(55592, "enforcer/pain1.wav")));
 	// self.ad_pain_sound2 = "enforcer/pain2.wav";
 	game::self ().set (&qfields::ad_pain_sound2, game::Str (QSTR(55593, "enforcer/pain2.wav")));
 	// precache_sound (self.ad_pain_sound);
-	QBUILTIN(qb::precache_sound, E(G->self)->ad_pain_sound.bits ());
+	bi::precache_sound (E(G->self)->ad_pain_sound);
 	// precache_sound (self.ad_pain_sound2);
-	QBUILTIN(qb::precache_sound, E(G->self)->ad_pain_sound2.bits ());
+	bi::precache_sound (E(G->self)->ad_pain_sound2);
 	// self.ad_idle_sound = "enforcer/idle1.wav";
 	game::self ().set (&qfields::ad_idle_sound, game::Str (QSTR(55591, "enforcer/idle1.wav")));
 	// precache_sound (self.ad_idle_sound);
-	QBUILTIN(qb::precache_sound, E(G->self)->ad_idle_sound.bits ());
+	bi::precache_sound (E(G->self)->ad_idle_sound);
 	// self.ad_sight_sound = "enforcer/sight1.wav";
 	game::self ().set (&qfields::ad_sight_sound, game::Str (QSTR(53647, "enforcer/sight1.wav")));
 	// precache_sound (self.ad_sight_sound);
-	QBUILTIN(qb::precache_sound, E(G->self)->ad_sight_sound.bits ());
+	bi::precache_sound (E(G->self)->ad_sight_sound);
 	// precache_sound ("enforcer/sight2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(53648, "enforcer/sight2.wav"));
+	bi::precache_sound (QSTRS(53648, "enforcer/sight2.wav"));
 	// precache_sound ("enforcer/sight3.wav");
-	QBUILTIN(qb::precache_sound, QSTR(53649, "enforcer/sight3.wav"));
+	bi::precache_sound (QSTRS(53649, "enforcer/sight3.wav"));
 	// precache_sound ("enforcer/sight4.wav");
-	QBUILTIN(qb::precache_sound, QSTR(53650, "enforcer/sight4.wav"));
+	bi::precache_sound (QSTRS(53650, "enforcer/sight4.wav"));
 	// self.noise3 = "enforcer/fum_poisonon.wav";
 	game::self ().set (&qfields::noise3, game::Str (QSTR(69384, "enforcer/fum_poisonon.wav")));
 	// self.noise4 = "enforcer/fum_poisonoff.wav";
 	game::self ().set (&qfields::noise4, game::Str (QSTR(69385, "enforcer/fum_poisonoff.wav")));
 	// precache_sound (self.noise3);
-	QBUILTIN(qb::precache_sound, E(G->self)->noise3.bits ());
+	bi::precache_sound (E(G->self)->noise3);
 	// precache_sound (self.noise4);
-	QBUILTIN(qb::precache_sound, E(G->self)->noise4.bits ());
+	bi::precache_sound (E(G->self)->noise4);
 	// precache_model (ad_SBURST_POISON);  // Poison on
-	QBUILTIN(qb::precache_model, G->ad_SBURST_POISON);
+	bi::precache_model (Str (G->ad_SBURST_POISON));
 	// precache_model (ad_SBURST_POISONDP); // DP Collision
-	QBUILTIN(qb::precache_model, G->ad_SBURST_POISONDP);
+	bi::precache_model (Str (G->ad_SBURST_POISONDP));
 	// ad_precache_poisongibs();    // precache gibs
 	qc::ad_precache_poisongibs();
 	// self.ad_gibtype = ad_GIBTYPE_POISON;  // Poison gibs!

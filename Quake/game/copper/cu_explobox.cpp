@@ -18,10 +18,6 @@ constexpr int count = 527;
 } // namespace fld
 namespace qb
 {
-constexpr int setorigin = 3;
-constexpr int spawn = 13;
-constexpr int setmodel = 4;
-constexpr int traceline = 15;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -43,6 +39,7 @@ constexpr int cu_func_explobox = 22605;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -84,7 +81,7 @@ void cu_explobox_respawn ()
 	// self.alpha = 1;
 	self.set (&qfields::alpha, 1.0f);
 	// setorigin(self, self.origin);
-	QBUILTIN(qb::setorigin, G->self, self->origin);
+	bi::setorigin (G->self, self->origin);
 	// cu_bmodel_lightstyle(self, 1);
 	qc::cu_bmodel_lightstyle(G->self.ofs (), 1.0f);
 	// cu_ItemPiff();
@@ -125,7 +122,7 @@ void cu_explobox_prespawn ()
 	// self.model = self.wad;  // restore original model
 	self.set (&qfields::model, self->wad);
 	// setorigin(self, self.origin);
-	QBUILTIN(qb::setorigin, G->self, self->origin);
+	bi::setorigin (G->self, self->origin);
 	// self.enemy = world;
 	self.set (&qfields::enemy, G->world);
 	// self.think = cu_explobox_flicker;
@@ -150,10 +147,10 @@ void cu_explobox_explode_go ()
 	// self.health = 0; // ensure triggered exploboxes don't hurt themselves and loop again
 	game::self ().set (&qfields::health, 0.0f);
 	// entity cu_boom = spawn();
-	cu_boom = QBUILTINI(qb::spawn);
+	cu_boom = bi::spawn ().ofs ();
 	// setorigin(cu_boom, cu_BoundsCenter(self));
 	QSETV(OFS_RETURN, qc::cu_BoundsCenter(G->self.ofs ()));
-	QBUILTIN(qb::setorigin, cu_boom, QV(OFS_RETURN));
+	bi::setorigin (Ent (cu_boom), QV(OFS_RETURN));
 	// cu_boom.deathtype = self.deathtype;
 	Ent (cu_boom).set (&qfields::deathtype, E(G->self)->deathtype);
 	// cu_boom.cu_type = "explobox"; // ensure barrelness propagates through the boom
@@ -299,9 +296,9 @@ void cu_explobox_appear ()
 		self.set (&qfields::movetype, G->AID_PLASMA_);
 	}
 	// setorigin (self, self.origin);
-	QBUILTIN(qb::setorigin, G->self, self->origin);
+	bi::setorigin (G->self, self->origin);
 	// setmodel (self, self.model);
-	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
+	bi::setmodel (G->self, self->model);
 	// cu_bmodel_lightstyle(self, 1);
 	qc::cu_bmodel_lightstyle(G->self.ofs (), 1.0f);
 	// self.use = cu_explobox_use;
@@ -411,7 +408,7 @@ void cu_explobox_drop ()
 	// cu_bottom_z = self.origin_z;
 	cu_bottom.z = self->origin.z;
 	// traceline(cu_bottom, cu_bottom + '0 0 -512', cu_TRUE, self);
-	QBUILTIN(qb::traceline, cu_bottom, cu_bottom + glm::vec3(0.0f, 0.0f, -512.0f), G->TRUE_, G->self);
+	bi::traceline (cu_bottom, cu_bottom + glm::vec3(0.0f, 0.0f, -512.0f), G->TRUE_, G->self);
 	// if (trace_allsolid || trace_fraction == 1.0 || trace_fraction == 0.0)
 	if ((G->trace_allsolid || (G->trace_fraction == 1.0f)) || (G->trace_fraction == 0.0f))
 	{
@@ -423,7 +420,7 @@ void cu_explobox_drop ()
 	// cu_bottom_z = trace_endpos_z;
 	cu_bottom.z = G->trace_endpos.z;
 	// setorigin(self, cu_bottom);
-	QBUILTIN(qb::setorigin, G->self, cu_bottom);
+	bi::setorigin (G->self, cu_bottom);
 	// self.movetype = cu_MOVETYPE_PUSH;
 	self.set (&qfields::movetype, G->AID_PLASMA_);
 	// }
@@ -457,7 +454,7 @@ void cu_misc_explobox ()
 	// cu_precache_model_safe ("maps/b_explob.bsp");
 	qc::cu_precache_model_safe(QSTR(56726, "maps/b_explob.bsp"));
 	// setmodel (self, "maps/b_explob.bsp");
-	QBUILTIN(qb::setmodel, G->self, QSTR(56726, "maps/b_explob.bsp"));
+	bi::setmodel (G->self, QSTRS(56726, "maps/b_explob.bsp"));
 	// self.dmg = cu_zeroconvertdefault(self.dmg,150);
 	F(OFS_RETURN) = qc::cu_zeroconvertdefault(self->dmg, 150.0f);
 	self.set (&qfields::dmg, F(OFS_RETURN));
@@ -494,7 +491,7 @@ void cu_misc_explobox2 ()
 	// cu_precache_model2_safe ("maps/b_exbox2.bsp");
 	qc::cu_precache_model2_safe(QSTR(56728, "maps/b_exbox2.bsp"));
 	// setmodel (self, "maps/b_exbox2.bsp");
-	QBUILTIN(qb::setmodel, G->self, QSTR(56728, "maps/b_exbox2.bsp"));
+	bi::setmodel (G->self, QSTRS(56728, "maps/b_exbox2.bsp"));
 	// self.dmg = cu_zeroconvertdefault(self.dmg,100);
 	F(OFS_RETURN) = qc::cu_zeroconvertdefault(self->dmg, 100.0f);
 	self.set (&qfields::dmg, F(OFS_RETURN));
@@ -530,7 +527,7 @@ void cu_func_explobox ()
 	// self.solid = cu_SOLID_BSP;
 	self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self,self.model);
-	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
+	bi::setmodel (G->self, self->model);
 	// self.dmg = cu_zeroconvertdefault(self.dmg,150);
 	F(OFS_RETURN) = qc::cu_zeroconvertdefault(self->dmg, 150.0f);
 	self.set (&qfields::dmg, F(OFS_RETURN));

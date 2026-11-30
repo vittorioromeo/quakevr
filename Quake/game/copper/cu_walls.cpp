@@ -17,12 +17,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int setorigin = 3;
-constexpr int setmodel = 4;
-constexpr int spawn = 13;
-constexpr int remove = 14;
-constexpr int makestatic = 47;
-constexpr int ftos = 23;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -46,6 +40,7 @@ constexpr int cu_func_bossgate = 22661;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -66,9 +61,9 @@ void cu_bmodel_appear ()
 		self.set (&qfields::movetype, G->AID_PLASMA_);
 	}
 	// setorigin (self, self.origin);
-	QBUILTIN(qb::setorigin, G->self, self->origin);
+	bi::setorigin (G->self, self->origin);
 	// setmodel (self, self.model);
-	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
+	bi::setmodel (G->self, self->model);
 	// cu_bmodel_lightstyle(self, 1);
 	qc::cu_bmodel_lightstyle(G->self.ofs (), 1.0f);
 	// self.state = cu_STATE_BOTTOM;
@@ -91,7 +86,7 @@ void cu_bmodel_vanish ()
 		return;
 	}
 	// self.cu_buddy = spawn();
-	QBUILTIN(qb::spawn);
+	bi::spawn ();
 	self.set (&qfields::cu_buddy, Ent (I(OFS_RETURN)));
 	// self.cu_buddy.owner = self;
 	Ent (self->cu_buddy).set (&qfields::owner, G->self);
@@ -100,9 +95,9 @@ void cu_bmodel_vanish ()
 	// self.cu_buddy.movetype = cu_MOVETYPE_PUSH;
 	Ent (self->cu_buddy).set (&qfields::movetype, G->AID_PLASMA_);
 	// setorigin (self.cu_buddy, self.origin);
-	QBUILTIN(qb::setorigin, self->cu_buddy.bits (), self->origin);
+	bi::setorigin (self->cu_buddy, self->origin);
 	// setmodel (self.cu_buddy, self.model);
-	QBUILTIN(qb::setmodel, self->cu_buddy.bits (), self->model.bits ());
+	bi::setmodel (self->cu_buddy, self->model);
 	// self.cu_buddy.alpha = -1; // this hack notably doesn't work in software
 	Ent (self->cu_buddy).set (&qfields::alpha, -1.0f);
 	// self.cu_buddy.velocity = '0 0 2';
@@ -133,7 +128,7 @@ void cu_wall_tdrop_think ()
 	// cu_SUB_CallAsSelf(cu_bmodel_vanish_do, self.owner);
 	qc::cu_SUB_CallAsSelf(G->cu_bmodel_vanish_do.num (), QI(self->owner.bits ()));
 	// remove(self);
-	QBUILTIN(qb::remove, G->self);
+	bi::remove (G->self);
 	// }
 }
 
@@ -147,7 +142,7 @@ void cu_bmodel_vanish_think ()
 	if (self->cu_buddy)
 	{
 		// remove(self.cu_buddy);
-		QBUILTIN(qb::remove, self->cu_buddy.bits ());
+		bi::remove (self->cu_buddy);
 	}
 	// cu_bmodel_vanish_do();
 	qc::cu_bmodel_vanish_do();
@@ -345,7 +340,7 @@ void cu_func_wall ()
 		self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// setmodel (self, self.model);
 	}
-	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
+	bi::setmodel (G->self, self->model);
 	// if (!self.touch) self.touch = cu_wall_touch;
 	if (!self->touch)
 	{
@@ -422,7 +417,7 @@ void cu_func_static ()
 	// cu_func_wall();
 	qc::cu_func_wall();
 	// makestatic(self);
-	QBUILTIN(qb::makestatic, G->self);
+	bi::makestatic (G->self);
 	// }
 }
 
@@ -514,7 +509,7 @@ void cu_func_episodegate ()
 	if (cu_inhibit != 0.0f)
 	{
 		// cu_dprint3("inhibiting episodegate ", ftos(cu_runes), "\n");
-		QBUILTIN(qb::ftos, cu_runes);
+		bi::ftos (cu_runes);
 		qc::cu_dprint3(QSTR(76018, "inhibiting episodegate "), QI(F(OFS_RETURN)), QSTR(53510, "\n"));
 		// cu_bmodel_lightstyle(self,0);
 		qc::cu_bmodel_lightstyle(G->self.ofs (), 0.0f);

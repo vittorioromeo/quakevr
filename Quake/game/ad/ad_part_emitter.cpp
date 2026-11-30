@@ -28,15 +28,6 @@ constexpr int ad_pos3_z = 3077;
 } // namespace fld
 namespace qb
 {
-constexpr int makevectors = 2;
-constexpr int dprint = 22;
-constexpr int ftos = 23;
-constexpr int find = 17;
-constexpr int precache_model = 19;
-constexpr int spawn = 13;
-constexpr int setorigin = 3;
-constexpr int particle = 42;
-constexpr int particleeffectnum = 9676;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -70,6 +61,7 @@ constexpr int ad_misc_particle_trail = 10077;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -165,7 +157,7 @@ float ad_misc_particle_style (int ad_pe_ent)
 				Ent (ad_pe_ent).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_PORTALFRONT));
 				// makevectors(ad_pe_ent.angles);
 			}
-			QBUILTIN(qb::makevectors, E(ad_pe_ent)->angles);
+			bi::makevectors (E(ad_pe_ent)->angles);
 			// ad_pe_ent.ad_part_vel = v_forward * 20;   // Slow speed away from portal
 			Ent (ad_pe_ent).set (&qfields::ad_part_vel, G->v_forward * 20.0f);
 			// if (!ad_pe_ent.ad_part_velrand) ad_pe_ent.ad_part_velrand = '10 10 4'; // More X/Y wobble
@@ -855,7 +847,7 @@ float ad_misc_particle_style (int ad_pe_ent)
 		// ad_pe_ent.ad_part_ofs = '0 0 0';   // center of target object
 		Ent (ad_pe_ent).set (&qfields::ad_part_ofs, glm::vec3(0.0f, 0.0f, 0.0f));
 		// makevectors(ad_pe_ent.ad_pemit_source.angles);
-		QBUILTIN(qb::makevectors, E(E(ad_pe_ent)->ad_pemit_source)->angles);
+		bi::makevectors (E(E(ad_pe_ent)->ad_pemit_source)->angles);
 		// ad_pe_ent.ad_part_vel = v_forward * 10; // Slow speed away from skill column
 		Ent (ad_pe_ent).set (&qfields::ad_part_vel, G->v_forward * 10.0f);
 		// ad_pe_ent.ad_part_vol = '4 4 4';   // Volume (X/Y/Z)
@@ -896,7 +888,7 @@ float ad_misc_particle_style (int ad_pe_ent)
 		// ad_pe_ent.ad_part_ofs = '0 0 0';   // center of target object
 		Ent (ad_pe_ent).set (&qfields::ad_part_ofs, glm::vec3(0.0f, 0.0f, 0.0f));
 		// makevectors(ad_pe_ent.ad_pemit_source.angles);
-		QBUILTIN(qb::makevectors, E(E(ad_pe_ent)->ad_pemit_source)->angles);
+		bi::makevectors (E(E(ad_pe_ent)->ad_pemit_source)->angles);
 		// ad_pe_ent.ad_part_vel = v_forward * 10; // Slow speed away from skill column
 		Ent (ad_pe_ent).set (&qfields::ad_part_vel, G->v_forward * 10.0f);
 		// ad_pe_ent.ad_part_vol = '4 4 4';   // Volume (X/Y/Z)
@@ -937,7 +929,7 @@ float ad_misc_particle_style (int ad_pe_ent)
 		// ad_pe_ent.ad_part_ofs = '0 0 0';   // center of target object
 		Ent (ad_pe_ent).set (&qfields::ad_part_ofs, glm::vec3(0.0f, 0.0f, 0.0f));
 		// makevectors(ad_pe_ent.ad_pemit_source.angles);
-		QBUILTIN(qb::makevectors, E(E(ad_pe_ent)->ad_pemit_source)->angles);
+		bi::makevectors (E(E(ad_pe_ent)->ad_pemit_source)->angles);
 		// ad_pe_ent.ad_part_vel = v_forward * 10; // Slow speed away from skill column
 		Ent (ad_pe_ent).set (&qfields::ad_part_vel, G->v_forward * 10.0f);
 		// ad_pe_ent.ad_part_vol = '4 4 4';   // Volume (X/Y/Z)
@@ -978,7 +970,7 @@ float ad_misc_particle_style (int ad_pe_ent)
 		// ad_pe_ent.ad_part_ofs = '0 0 0';   // center of target object
 		Ent (ad_pe_ent).set (&qfields::ad_part_ofs, glm::vec3(0.0f, 0.0f, 0.0f));
 		// makevectors(ad_pe_ent.ad_pemit_source.angles);
-		QBUILTIN(qb::makevectors, E(E(ad_pe_ent)->ad_pemit_source)->angles);
+		bi::makevectors (E(E(ad_pe_ent)->ad_pemit_source)->angles);
 		// ad_pe_ent.ad_part_vel = v_forward * 10; // Slow speed away from skill column
 		Ent (ad_pe_ent).set (&qfields::ad_part_vel, G->v_forward * 10.0f);
 		// ad_pe_ent.ad_part_vol = '4 4 4';   // Volume (X/Y/Z)
@@ -2004,10 +1996,10 @@ float ad_misc_particle_style (int ad_pe_ent)
 	}
 	else
 	{
-		QBUILTIN(qb::dprint, QSTR(67522, ".......... Style no ("));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, E(ad_pe_ent)->ad_part_style));
+		bi::dprint (QSTRS(67522, ".......... Style no ("));
+		bi::dprint (bi::ftos (E(ad_pe_ent)->ad_part_style));
 		// dprint(") not valid!\n");
-		QBUILTIN(qb::dprint, QSTR(67523, ") not valid!\n"));
+		bi::dprint (QSTRS(67523, ") not valid!\n"));
 		// ad_pe_ent.ad_part_style = ad_PARTICLE_STYLE_EMPTY; // empty definition
 		Ent (ad_pe_ent).set (&qfields::ad_part_style, 0.0f);
 		// ad_spawn_marker(ad_pe_ent.origin, ad_SPNMARK_YELLOW);// Visual problem
@@ -2211,7 +2203,7 @@ void ad_misc_particle_update (int ad_pe_ent, float ad_partemit_style)
 	if (F(OFS_RETURN) == G->cVR_OffHand)
 	{
 		// dprint("\b[MISC_PARTICLE]\b Error updating emitter!");
-		QBUILTIN(qb::dprint, QSTR(67527, "............... Error updating emitter!"));
+		bi::dprint (QSTRS(67527, "............... Error updating emitter!"));
 	}
 	// };
 }
@@ -2298,7 +2290,7 @@ void ad_misc_particle_delay ()
 	// if (self.target != "") self.ad_pemit_target = find(world, targetname, self.target);
 	if (QI(QCPP_SNE(self->target, QSTR(53425, ""))))
 	{
-		QBUILTIN(qb::find, G->world, fld::targetname, self->target.bits ());
+		bi::find (G->world, fld::targetname, self->target);
 		self.set (&qfields::ad_pemit_target, Ent (I(OFS_RETURN)));
 	}
 	// if (!self.ad_pemit_target) self.target = "";
@@ -2330,17 +2322,17 @@ void ad_misc_particletemplate ()
 	// if (self.ad_spr_name1 != "") precache_model(self.ad_spr_name1);
 	if (QI(QCPP_SNE(self->ad_spr_name1, QSTR(53425, ""))))
 	{
-		QBUILTIN(qb::precache_model, self->ad_spr_name1.bits ());
+		bi::precache_model (self->ad_spr_name1);
 	}
 	// if (self.ad_spr_name2 != "") precache_model(self.ad_spr_name2);
 	if (QI(QCPP_SNE(self->ad_spr_name2, QSTR(53425, ""))))
 	{
-		QBUILTIN(qb::precache_model, self->ad_spr_name2.bits ());
+		bi::precache_model (self->ad_spr_name2);
 	}
 	// if (self.ad_spr_name3 != "") precache_model(self.ad_spr_name3);
 	if (QI(QCPP_SNE(self->ad_spr_name3, QSTR(53425, ""))))
 	{
-		QBUILTIN(qb::precache_model, self->ad_spr_name3.bits ());
+		bi::precache_model (self->ad_spr_name3);
 	}
 	// };
 }
@@ -2354,7 +2346,7 @@ void ad_misc_particle_copytemplate ()
 	int ad_fdest;
 	glm::vec3 v0;
 	// ad_fdest = find (world, targetname, self.ad_target2);
-	ad_fdest = QBUILTINI(qb::find, G->world, fld::targetname, self->ad_target2.bits ());
+	ad_fdest = bi::find (G->world, fld::targetname, self->ad_target2).ofs ();
 	// while(ad_fdest) {
 	for (;;)
 	{
@@ -2370,14 +2362,14 @@ void ad_misc_particle_copytemplate ()
 			// else ad_fdest = find(ad_fdest, targetname, self.ad_target2);
 			continue;
 		}
-		ad_fdest = QBUILTINI(qb::find, ad_fdest, fld::targetname, self->ad_target2.bits ());
+		ad_fdest = bi::find (Ent (ad_fdest), fld::targetname, self->ad_target2).ofs ();
 	}
 	// }
 	// if (!self.owner) {
 	if (!self->owner)
 	{
 		// dprint("\b[MISC_PARTICLE]\b Missing target template!\n");
-		QBUILTIN(qb::dprint, QSTR(67528, "............... Missing target template!\n"));
+		bi::dprint (QSTRS(67528, "............... Missing target template!\n"));
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// return;
@@ -2618,7 +2610,7 @@ int ad_spawn_pemitter (int ad_pe_source, int ad_pe_target, float ad_pe_style, fl
 	const FnFrame frame (fnum::ad_spawn_pemitter);
 	int ad_new_pe, t0;
 	// ad_new_pe = spawn();
-	ad_new_pe = QBUILTINI(qb::spawn);
+	ad_new_pe = bi::spawn ().ofs ();
 	// ad_new_pe.ad_classtype = ad_CT_PARTICLEEMIT;
 	Ent (ad_new_pe).set (&qfields::ad_classtype, G->ad_CT_PARTICLEEMIT);
 	// ad_new_pe.state = ad_STATE_SETUP;
@@ -2656,7 +2648,7 @@ int ad_spawn_pemitter (int ad_pe_source, int ad_pe_target, float ad_pe_style, fl
 		Ent (ad_new_pe).set (&qfields::ad_pemit_target, G->world);
 	}
 	// setorigin(ad_new_pe, ad_new_pe.origin);
-	QBUILTIN(qb::setorigin, ad_new_pe, E(ad_new_pe)->origin);
+	bi::setorigin (Ent (ad_new_pe), E(ad_new_pe)->origin);
 	// ad_new_pe.ad_part_style = ad_pe_style;  // must use global defs
 	Ent (ad_new_pe).set (&qfields::ad_part_style, ad_pe_style);
 	// ad_new_pe.spawnflags = ad_pe_spawnf;  // spawnflags are parameters
@@ -2857,7 +2849,7 @@ void ad_misc_particle ()
 	}
 	else
 	{
-		QBUILTIN(qb::dprint, QSTR(67556, "............... Missing particle style!\n"));
+		bi::dprint (QSTRS(67556, "............... Missing particle style!\n"));
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// return;
@@ -3380,13 +3372,13 @@ void ad_Custom_ParticleTrail ()
 				ad_part_col = t0 + qbi::rint(qbi::random() * 8.0f);
 				// particle (self.ad_part_qcorigin, self.ad_part_qcdir, ad_part_col, 4 + rint(random()*4) );
 				t0 = 4.0f + qbi::rint(qbi::random() * 4.0f);
-				QBUILTIN(qb::particle, self->ad_part_qcorigin, self->ad_part_qcdir, ad_part_col, t0);
+				bi::particle (self->ad_part_qcorigin, self->ad_part_qcdir, ad_part_col, t0);
 				// ad_part_col = self.ad_part_qccol2 + rint(random()*4);
 				t0 = self->ad_part_qccol2;
 				ad_part_col = t0 + qbi::rint(qbi::random() * 4.0f);
 				// particle (self.ad_part_qcorigin, self.ad_part_qcdir, ad_part_col, 2 + rint(random()*2) );
 				t0 = 2.0f + qbi::rint(qbi::random() * 2.0f);
-				QBUILTIN(qb::particle, self->ad_part_qcorigin, self->ad_part_qcdir, ad_part_col, t0);
+				bi::particle (self->ad_part_qcorigin, self->ad_part_qcdir, ad_part_col, t0);
 			}
 			// if (self.ad_part_qcgrow && self.ad_part_qcgrowtimer < time) {
 		}
@@ -3475,7 +3467,7 @@ void ad_misc_particle_trail_on ()
 		if (QCPP_SEQ(self->target, QSTR(53425, "")))
 		{
 			// dprint("\b[PART_TRAIL]\b target entity is missing!\n");
-			QBUILTIN(qb::dprint, QSTR(67570, "............ target entity is missing!\n"));
+			bi::dprint (QSTRS(67570, "............ target entity is missing!\n"));
 			// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 			qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 			// ad_entity_hide(self);
@@ -3484,7 +3476,7 @@ void ad_misc_particle_trail_on ()
 			return;
 		}
 		// self.ad_movetarget = find(world, targetname, self.target);
-		QBUILTIN(qb::find, G->world, fld::targetname, self->target.bits ());
+		bi::find (G->world, fld::targetname, self->target);
 		self.set (&qfields::ad_movetarget, Ent (I(OFS_RETURN)));
 		// if (self.ad_movetarget) self.ad_part_qctarget = self.ad_movetarget;
 		if (self->ad_movetarget)
@@ -3495,7 +3487,7 @@ void ad_misc_particle_trail_on ()
 		}
 		else
 		{
-			QBUILTIN(qb::dprint, QSTR(67571, "............ target entity not valid!\n"));
+			bi::dprint (QSTRS(67571, "............ target entity not valid!\n"));
 			// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 			qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 			// ad_entity_hide(self);
@@ -3516,7 +3508,7 @@ void ad_misc_particle_trail_on ()
 	{
 		// self.ad_part_qctarget.ad_traileffectnum = particleeffectnum(self.ad_dpp_name);
 		t0 = self->ad_part_qctarget.bits ();
-		QBUILTIN(qb::particleeffectnum, self->ad_dpp_name.bits ());
+		bi::particleeffectnum (self->ad_dpp_name);
 		Ent (QI(t0)).set (&qfields::ad_traileffectnum, F(OFS_RETURN));
 		// self.ad_part_qctarget.effects = 0;
 		Ent (self->ad_part_qctarget).set (&qfields::effects, 0.0f);
@@ -3595,7 +3587,7 @@ void ad_misc_particle_trail ()
 	if (QF(t0) || t1)
 	{
 		// dprint("\b[PART_TRAIL]\b type and colour missing!\n");
-		QBUILTIN(qb::dprint, QSTR(67572, "............ type and colour missing!\n"));
+		bi::dprint (QSTRS(67572, "............ type and colour missing!\n"));
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// ad_entity_hide(self);

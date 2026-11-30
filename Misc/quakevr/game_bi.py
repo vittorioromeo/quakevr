@@ -35,7 +35,7 @@ GAME = os.path.join(TREE, 'Quake', 'game')
 TABLE = os.path.join(HERE, 'game_bi.txt')
 HEADER = os.path.join(GAME, 'game_bi.h')
 CPP = {'Ent': 'Ent', 'Str': 'Str', 'Fn': 'Fn', 'float': 'float', 'int': 'int', 'vec3': 'const glm::vec3 &', 'void': 'void'}
-RET = {'Ent': 'Ent', 'Str': 'Str', 'Fn': 'Fn', 'float': 'float', 'int': 'int', 'vec3': 'glm::vec3', 'void': 'void'}
+RET = {'Vectors': 'Vectors', 'Ent': 'Ent', 'Str': 'Str', 'Fn': 'Fn', 'float': 'float', 'int': 'int', 'vec3': 'glm::vec3', 'void': 'void'}
 ACC = {'Ent': '.ofs ()', 'Str': '.id ()', 'Fn': '.num ()'}
 SHORT = {'glm::vec<3, float>': 'vec3', 'float': 'float', 'int': 'int', 'game::Ent': 'Ent', 'game::Str': 'Str',
          'game::Fn': 'Fn'}
@@ -108,6 +108,8 @@ def gen_header(sigs):
                 call = 'core::%s (%s)' % (s.name, ', '.join(pn for _, pn, _ in ps))
                 if s.ret == 'void':
                     o.append('\t%s;' % call)
+                elif s.ret == 'Vectors':  # (a void builtin: OFS_RETURN untouched)
+                    o.append('\treturn %s;' % call)
                 else:
                     o.append('\tconst %s r = %s;' % (RET[s.ret], call))
                     o.append('\tdetail::setRet (r%s);' % ACC.get(s.ret, ''))
@@ -274,7 +276,7 @@ def conv_ret(call, ret, form):
     return None
 
 
-CALL = re.compile(r'QBUILTIN([FIV]?)\(qb::(\w+)')
+CALL = re.compile(r'QBUILTIN([FIV]?) ?\(qb::(\w+)')
 
 
 def convert_text(ctx, s, sites, qb, left):
@@ -344,17 +346,19 @@ def tidy(s):
             not re.match(r'constexpr int \w+', l) or
             re.search(r'qb::' + re.match(r'constexpr int (\w+)', l).group(1) + r'\b', rest))]
         s = s[:m.start()] + 'namespace qb\n{\n' + ''.join(l + '\n' for l in keep) + '} // namespace qb' + s[m.end():]
+    q = re.search(r'\} // namespace qb', s)
     a = re.search(r'\n\} // namespace\n', s)
-    if a:
+    at = q.end() if q else a.start() if a else None
+    if at is not None:
         # the names the converted calls use, in the file's anonymous namespace (a using-declaration or alias may repeat
         # in a unity group's shared one)
         add = ''
         if 'bi::' in s and 'namespace bi = game::bi;' not in s:
             add += '\nnamespace bi = game::bi;'
         for t in ('Ent', 'Str', 'Fn'):
-            if re.search(r'(?<![\w:])%s \(' % t, s[a.end():]) and 'using game::%s;' % t not in s:
+            if re.search(r'(?<![\w:])%s \(' % t, s[at:]) and 'using game::%s;' % t not in s:
                 add += '\nusing game::%s;' % t
-        s = s[:a.start()] + add + s[a.start():]
+        s = s[:at] + add + s[at:]
     if 'bi::' in s:
         if '#include "game_ent.h"' not in s and '#include "game_bi.h"' not in s:
             i = s.index('#include "game_rt.h"\n') + len('#include "game_rt.h"\n')

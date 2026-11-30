@@ -28,16 +28,6 @@ constexpr int cu_target4 = 4277;
 } // namespace fld
 namespace qb
 {
-constexpr int spawn = 13;
-constexpr int setorigin = 3;
-constexpr int find = 17;
-constexpr int vectoangles = 44;
-constexpr int makevectors = 2;
-constexpr int setsize = 5;
-constexpr int remove = 14;
-constexpr int objerror = 10;
-constexpr int dprint = 22;
-constexpr int ambientsound = 50;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -69,6 +59,8 @@ constexpr int cu_trigger_teleport_box = 22473;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -153,9 +145,9 @@ void cu_teleport_flash_delay (float cu_d)
 	if (cu_d != 0.0f)
 	{
 		// cu_flash = spawn();
-		cu_flash = QBUILTINI(qb::spawn);
+		cu_flash = bi::spawn ().ofs ();
 		// setorigin(cu_flash, self.origin);
-		QBUILTIN(qb::setorigin, cu_flash, self->origin);
+		bi::setorigin (Ent (cu_flash), self->origin);
 		// cu_flash.think = cu_teleport_flasher;
 		Ent (cu_flash).set (&qfields::think, G->cu_teleport_flasher);
 		// cu_flash.nextthink = time + cu_d;
@@ -304,7 +296,7 @@ float cu_teleport_check_for_client (int cu_spot)
 		frame.loop ();
 		if (!(cu_cl < G->cu_clients)) break;
 		// cu_pl = find(cu_pl, classname, "player");
-		cu_pl = QBUILTINI(qb::find, cu_pl, fld::classname, QSTR(53483, "player"));
+		cu_pl = bi::find (Ent (cu_pl), fld::classname, QSTRS(53483, "player")).ofs ();
 		// if (!cu_pl) break;
 		if (!cu_pl)
 		{
@@ -340,7 +332,7 @@ float cu_teleport_check_for_client (int cu_spot)
 	// cu_pl = find(cu_pl, classname, "teledeath");
 s803602:
 	frame.loop ();
-	cu_pl = QBUILTINI(qb::find, cu_pl, fld::classname, QSTR(56628, "teledeath"));
+	cu_pl = bi::find (Ent (cu_pl), fld::classname, QSTRS(56628, "teledeath")).ofs ();
 	// if (cu_pl)
 	if (cu_pl)
 	{
@@ -425,7 +417,7 @@ s803660:
 		if (t1 && t2)
 		{
 			// cu_vdir = vectoangles(cu_traveler.enemy.origin - cu_dst.origin);
-			cu_vdir = QBUILTINV(qb::vectoangles, E(E(cu_traveler)->enemy)->origin - E(cu_dst)->origin);
+			cu_vdir = bi::vectoangles (E(E(cu_traveler)->enemy)->origin - E(cu_dst)->origin);
 			// else if (cu_dst.cu_buddy && cu_dst.cu_buddy.velocity == cu_VEC_ORIGIN)
 		}
 		else
@@ -438,7 +430,7 @@ s803660:
 			if (t1 && t2)
 			{
 				// cu_vdir = vectoangles(cu_dst.origin - cu_traveler.origin);
-				cu_vdir = QBUILTINV(qb::vectoangles, E(cu_dst)->origin - E(cu_traveler)->origin);
+				cu_vdir = bi::vectoangles (E(cu_dst)->origin - E(cu_traveler)->origin);
 				// cu_nofwd = cu_TRUE;
 				cu_nofwd = G->TRUE_;
 				// else
@@ -446,7 +438,7 @@ s803660:
 			}
 			else
 			{
-				cu_vdir = QBUILTINV(qb::vectoangles, E(cu_dst)->velocity);
+				cu_vdir = bi::vectoangles (E(cu_dst)->velocity);
 				// cu_vdir_x = 0; // null pitch
 			}
 		}
@@ -471,20 +463,20 @@ s803660:
 		if ((float)((int)cu_flash & (int)2.0f) != 0.0f)
 		{
 			// cu_t = spawn();
-			cu_t = QBUILTINI(qb::spawn);
+			cu_t = bi::spawn ().ofs ();
 			// if (cu_traveler.classname == "player")
 			if (QCPP_SEQ(E(cu_traveler)->classname, QSTR(53483, "player")))
 			{
 				// makevectors (cu_vdir);
-				QBUILTIN(qb::makevectors, cu_vdir);
+				bi::makevectors (cu_vdir);
 				// setorigin(cu_t, cu_dst.origin + v_forward * 16);
-				QBUILTIN(qb::setorigin, cu_t, E(cu_dst)->origin + (G->v_forward * 16.0f));
+				bi::setorigin (Ent (cu_t), E(cu_dst)->origin + (G->v_forward * 16.0f));
 				// else
 				// setorigin(cu_t, cu_dst.origin);
 			}
 			else
 			{
-				QBUILTIN(qb::setorigin, cu_t, E(cu_dst)->origin);
+				bi::setorigin (Ent (cu_t), E(cu_dst)->origin);
 				// cu_t.think = cu_teleport_flasher;
 			}
 			Ent (cu_t).set (&qfields::think, G->cu_teleport_flasher);
@@ -502,7 +494,7 @@ s803660:
 	// cu_spawn_tdeath(cu_dst.origin, cu_traveler);
 	qc::cu_spawn_tdeath(E(cu_dst)->origin, cu_traveler);
 	// setorigin(cu_traveler, cu_dst.origin);
-	QBUILTIN(qb::setorigin, cu_traveler, E(cu_dst)->origin);
+	bi::setorigin (Ent (cu_traveler), E(cu_dst)->origin);
 	// cu_traveler.angles = cu_vdir;
 	Ent (cu_traveler).set (&qfields::angles, cu_vdir);
 	// if (cu_traveler.flags & cu_FL_MONSTER)
@@ -520,7 +512,7 @@ s803660:
 		// cu_traveler.fixangle = 1;  // turn this way immediately
 		Ent (cu_traveler).set (&qfields::fixangle, 1.0f);
 		// makevectors (cu_vdir);
-		QBUILTIN(qb::makevectors, cu_vdir);
+		bi::makevectors (cu_vdir);
 		// if (cu_dst.classname == "info_teleport_destination" ||
 		t1 = QCPP_SEQ(E(cu_dst)->classname, QSTR(59625, "info_teleport_destination"));
 		if (!QI(t1))
@@ -628,7 +620,7 @@ void cu_spawn_tpush (int cu_spot, int cu_pusher)
 	int cu_p;
 	glm::vec3 cu_dir;
 	// cu_p = spawn();
-	cu_p = QBUILTINI(qb::spawn);
+	cu_p = bi::spawn ().ofs ();
 	// cu_p.classname = "telepush";
 	Ent (cu_p).set (&qfields::classname, game::Str (QSTR(75947, "telepush")));
 	// cu_p.movetype = cu_MOVETYPE_NONE;
@@ -636,9 +628,9 @@ void cu_spawn_tpush (int cu_spot, int cu_pusher)
 	// cu_p.solid = cu_SOLID_TRIGGER;
 	Ent (cu_p).set (&qfields::solid, G->TRUE_);
 	// setsize (cu_p, cu_pusher.mins - '1 1 1', cu_pusher.maxs + '1 1 1');
-	QBUILTIN(qb::setsize, cu_p, E(cu_pusher)->mins - glm::vec3(1.0f, 1.0f, 1.0f), E(cu_pusher)->maxs + glm::vec3(1.0f, 1.0f, 1.0f));
+	bi::setsize (Ent (cu_p), E(cu_pusher)->mins - glm::vec3(1.0f, 1.0f, 1.0f), E(cu_pusher)->maxs + glm::vec3(1.0f, 1.0f, 1.0f));
 	// setorigin (cu_p, cu_spot.origin);
-	QBUILTIN(qb::setorigin, cu_p, E(cu_spot)->origin);
+	bi::setorigin (Ent (cu_p), E(cu_spot)->origin);
 	// if (cu_spot.mangle != cu_VEC_ORIGIN)
 	if (qvne(E(cu_spot)->mangle, G->VEC_ORIGIN_))
 	{
@@ -652,7 +644,7 @@ void cu_spawn_tpush (int cu_spot, int cu_pusher)
 		cu_dir = E(cu_spot)->angles;
 		// makevectors(cu_dir);
 	}
-	QBUILTIN(qb::makevectors, cu_dir);
+	bi::makevectors (cu_dir);
 	// cu_p.mangle = v_forward * 300 + '0 0 50';
 	Ent (cu_p).set (&qfields::mangle, (G->v_forward * 300.0f) + glm::vec3(0.0f, 0.0f, 50.0f));
 	// cu_p.touch = cu_tpush_touch;
@@ -705,7 +697,7 @@ void cu_tdeath_touch ()
 			// cu_T_Damage (self.owner, self, self, 50000, cu_DMGTYPE_TELEFRAG);
 			qc::cu_T_Damage(QI(E(G->self)->owner.bits ()), G->self.ofs (), G->self.ofs (), 50000.0f, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
 			// remove(self); // our purpose is served
-			QBUILTIN(qb::remove, G->self);
+			bi::remove (G->self);
 			// return;
 			return;
 		}
@@ -726,7 +718,7 @@ int cu_spawn_tdeath (glm::vec3 cu_org, int cu_death_owner)
 	const FnFrame frame (fnum::cu_spawn_tdeath);
 	int cu_death;
 	// cu_death = spawn();
-	cu_death = QBUILTINI(qb::spawn);
+	cu_death = bi::spawn ().ofs ();
 	// cu_death.classname = "teledeath";
 	Ent (cu_death).set (&qfields::classname, game::Str (QSTR(56628, "teledeath")));
 	// cu_death.movetype = cu_MOVETYPE_NONE;
@@ -734,9 +726,9 @@ int cu_spawn_tdeath (glm::vec3 cu_org, int cu_death_owner)
 	// cu_death.solid = cu_SOLID_TRIGGER;
 	Ent (cu_death).set (&qfields::solid, G->TRUE_);
 	// setsize (cu_death, cu_death_owner.mins - '0.1 0.1 0.1', cu_death_owner.maxs + '0.1 0.1 0.1');
-	QBUILTIN(qb::setsize, cu_death, E(cu_death_owner)->mins - glm::vec3(0.100000001f, 0.100000001f, 0.100000001f), E(cu_death_owner)->maxs + glm::vec3(0.100000001f, 0.100000001f, 0.100000001f));
+	bi::setsize (Ent (cu_death), E(cu_death_owner)->mins - glm::vec3(0.100000001f, 0.100000001f, 0.100000001f), E(cu_death_owner)->maxs + glm::vec3(0.100000001f, 0.100000001f, 0.100000001f));
 	// setorigin (cu_death, cu_org);
-	QBUILTIN(qb::setorigin, cu_death, cu_org);
+	bi::setorigin (Ent (cu_death), cu_org);
 	// cu_death.angles = '0 0 0';
 	Ent (cu_death).set (&qfields::angles, glm::vec3(0.0f, 0.0f, 0.0f));
 	// cu_death.touch = cu_tdeath_touch;
@@ -822,7 +814,7 @@ void cu_teleport_touch ()
 	if (!cu_t)
 	{
 		// objerror ("teleporter couldn't find target");
-		QBUILTIN(qb::objerror, QSTR(75948, "teleporter couldn't find target"));
+		bi::objerror (QSTRS(75948, "teleporter couldn't find target"));
 		// return;
 		return;
 	}
@@ -882,7 +874,7 @@ void cu_info_teleport_destination ()
 	if (QCPP_SNOT(self->targetname))
 	{
 		// objerror ("no targetname");
-		QBUILTIN(qb::objerror, QSTR(56862, "no targetname"));
+		bi::objerror (QSTRS(56862, "no targetname"));
 	}
 	// self.mangle = self.angles;
 	self.set (&qfields::mangle, self->angles);
@@ -893,7 +885,7 @@ void cu_info_teleport_destination ()
 	// self.origin = self.origin + '0 0 27';
 	self.set (&qfields::origin, self->origin + glm::vec3(0.0f, 0.0f, 27.0f));
 	// setsize(self,cu_VEC_HULL_MIN,cu_VEC_HULL_MAX);
-	QBUILTIN(qb::setsize, G->self, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
+	bi::setsize (G->self, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
 	// cu_fog_fixKeys();
 	qc::cu_fog_fixKeys();
 	// }
@@ -915,7 +907,7 @@ float cu_teleport_target_acton (int cu_fld)
 	// float cu_did = cu_FALSE;
 	cu_did = 0.0f;
 	// cu_t = find(world, targetname, self.cu_fld);
-	cu_t = QBUILTINI(qb::find, G->world, fld::targetname, QCPP_LOADF(G->self, cu_fld));
+	cu_t = bi::find (G->world, fld::targetname, Str (QI (QCPP_LOADF(G->self, cu_fld)))).ofs ();
 	// while (cu_t)
 	for (;;)
 	{
@@ -933,7 +925,7 @@ float cu_teleport_target_acton (int cu_fld)
 			cu_did = G->TRUE_;
 		}
 		// cu_t = find(cu_t, targetname, self.cu_fld);
-		cu_t = QBUILTINI(qb::find, cu_t, fld::targetname, QCPP_LOADF(G->self, cu_fld));
+		cu_t = bi::find (Ent (cu_t), fld::targetname, Str (QI (QCPP_LOADF(G->self, cu_fld)))).ofs ();
 	}
 	// }
 	// return cu_did;
@@ -1006,7 +998,7 @@ void cu_teleport_target_use ()
 	if ((float)((int)E(G->self)->cu_customflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
 	{
 		// dprint("  teleport_target is locked: not teleporting\n");
-		QBUILTIN(qb::dprint, QSTR(75949, "  teleport_target is locked: not teleporting\n"));
+		bi::dprint (QSTRS(75949, "  teleport_target is locked: not teleporting\n"));
 		// return;
 		return;
 	}
@@ -1085,7 +1077,7 @@ void cu_teleport_target_use ()
 	if (!QI(E(G->self)->count))
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 	}
 	// }
 }
@@ -1124,7 +1116,7 @@ void cu_info_teleport_target ()
 	if (QCPP_SEQ(self->targetname, G->cu_string_null) && !self->impulse)
 	{
 		// objerror ("no targetname");
-		QBUILTIN(qb::objerror, QSTR(56862, "no targetname"));
+		bi::objerror (QSTRS(56862, "no targetname"));
 	}
 	// if ((self.spawnflags & 8) &&
 	t0 = (float)((int)self->spawnflags & (int)8.0f);
@@ -1153,16 +1145,16 @@ void cu_info_teleport_target ()
 	if (t0 && t1)
 	{
 		// objerror ("act_on_targets with no target set");
-		QBUILTIN(qb::objerror, QSTR(75950, "act_on_targets with no target set"));
+		bi::objerror (QSTRS(75950, "act_on_targets with no target set"));
 	}
 	// self.mangle = self.angles;
 	self.set (&qfields::mangle, self->angles);
 	// self.angles = '0 0 0';
 	self.set (&qfields::angles, glm::vec3(0.0f, 0.0f, 0.0f));
 	// setorigin(self, self.origin + '0 0 16'); //
-	QBUILTIN(qb::setorigin, G->self, self->origin + glm::vec3(0.0f, 0.0f, 16.0f));
+	bi::setorigin (G->self, self->origin + glm::vec3(0.0f, 0.0f, 16.0f));
 	// setsize(self,cu_VEC_HULL_MIN,cu_VEC_HULL_MAX);
-	QBUILTIN(qb::setsize, G->self, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
+	bi::setsize (G->self, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
 	// self.count = cu_zeroconvertdefault(self.count, -1);
 	F(OFS_RETURN) = qc::cu_zeroconvertdefault(self->count, -1.0f);
 	self.set (&qfields::count, F(OFS_RETURN));
@@ -1193,7 +1185,7 @@ void cu_teleport_hum ()
 		cu_o = (self->absmin + self->absmax) * 0.5f;
 		// ambientsound (cu_o, "ambience/hum1.wav",0.5 , cu_ATTN_STATIC);
 	}
-	QBUILTIN(qb::ambientsound, cu_o, QSTR(56864, "ambience/hum1.wav"), 0.5f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	bi::ambientsound (cu_o, QSTRS(56864, "ambience/hum1.wav"), 0.5f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// }
 }
 
@@ -1250,7 +1242,7 @@ void cu_trigger_teleport_setup ()
 	if (QCPP_SNOT(self->target))
 	{
 		// objerror ("no target");
-		QBUILTIN(qb::objerror, QSTR(56863, "no target"));
+		bi::objerror (QSTRS(56863, "no target"));
 	}
 	// self.use = cu_teleport_use;
 	self.set (&qfields::use, G->cu_teleport_use);

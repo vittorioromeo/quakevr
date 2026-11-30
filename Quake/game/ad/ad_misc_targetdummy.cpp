@@ -24,17 +24,6 @@ constexpr int pos1_z = 532;
 } // namespace fld
 namespace qb
 {
-constexpr int find = 17;
-constexpr int dprint = 22;
-constexpr int ftos = 23;
-constexpr int spawn = 13;
-constexpr int setmodel = 4;
-constexpr int setorigin = 3;
-constexpr int setsize = 5;
-constexpr int remove = 14;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
-constexpr int makevectors = 2;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -50,6 +39,8 @@ constexpr int ad_misc_targetnumber = 11365;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -69,7 +60,7 @@ void ad_misc_targetdummy_trigger (float ad_tvalue, int ad_tdstr)
 	// self.ad_targetnumber = ad_tvalue;
 	game::self ().set (&qfields::ad_targetnumber, ad_tvalue);
 	// ad_tdfind = find(world, targetname, ad_tdstr);
-	ad_tdfind = QBUILTINI(qb::find, G->world, fld::targetname, ad_tdstr);
+	ad_tdfind = bi::find (G->world, fld::targetname, Str (ad_tdstr)).ofs ();
 	// if (ad_tdfind.ad_classtype == ad_CT_TARGETNUMBER) {
 	if (E(ad_tdfind)->ad_classtype == G->ad_CT_TARGETNUMBER)
 	{
@@ -109,11 +100,11 @@ void ad_misc_targetdummy_stand ()
 	if (self->ad_attack_finished < G->time)
 	{
 		// dprint("Wpn (");
-		QBUILTIN(qb::dprint, QSTR(68564, "Wpn ("));
+		bi::dprint (QSTRS(68564, "Wpn ("));
 		// if (self.weapon & ad_IT_SHOTGUN) dprint("Shotgun");
 		if ((float)((int)self->weapon & (int)G->TRUE_) != 0.0f)
 		{
-			QBUILTIN(qb::dprint, QSTR(54095, "Shotgun"));
+			bi::dprint (QSTRS(54095, "Shotgun"));
 			// else if (self.weapon & ad_IT_SUPER_SHOTGUN && self.ad_moditems & ad_IT_UPGRADE_SSG)
 		}
 		else
@@ -127,32 +118,32 @@ void ad_misc_targetdummy_stand ()
 			if (t0 && QF(t1))
 			{
 				// dprint("Shotgun Upgrade");
-				QBUILTIN(qb::dprint, QSTR(68565, "Shotgun Upgrade"));
+				bi::dprint (QSTRS(68565, "Shotgun Upgrade"));
 				// else if (self.weapon & ad_IT_SUPER_SHOTGUN) dprint("Super Shotgun");
 			}
 			else if ((float)((int)self->weapon & (int)G->VR_ATT_DAGGER_) != 0.0f)
 			{
-				QBUILTIN(qb::dprint, QSTR(68566, "Super Shotgun"));
+				bi::dprint (QSTRS(68566, "Super Shotgun"));
 				// else if (self.weapon & ad_IT_NAILGUN) dprint("Nail Gun");
 			}
 			else if ((float)((int)self->weapon & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 			{
-				QBUILTIN(qb::dprint, QSTR(68567, "Nail Gun"));
+				bi::dprint (QSTRS(68567, "Nail Gun"));
 				// else if (self.weapon & ad_IT_SUPER_NAILGUN) dprint("Super Nail Gun");
 			}
 			else if ((float)((int)self->weapon & (int)G->FL_CLIENT_) != 0.0f)
 			{
-				QBUILTIN(qb::dprint, QSTR(68568, "Super Nail Gun"));
+				bi::dprint (QSTRS(68568, "Super Nail Gun"));
 				// else if (self.weapon & ad_IT_GRENADE_LAUNCHER) dprint("Grenade Launcher");
 			}
 			else if ((float)((int)self->weapon & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
 			{
-				QBUILTIN(qb::dprint, QSTR(54110, "Grenade Launcher"));
+				bi::dprint (QSTRS(54110, "Grenade Launcher"));
 				// else if (self.weapon & ad_IT_ROCKET_LAUNCHER) dprint("Rocket Launcher");
 			}
 			else if ((float)((int)self->weapon & (int)G->FL_MONSTER_) != 0.0f)
 			{
-				QBUILTIN(qb::dprint, QSTR(54116, "Rocket Launcher"));
+				bi::dprint (QSTRS(54116, "Rocket Launcher"));
 				// else if (self.weapon & ad_IT_LIGHTNING && self.ad_moditems & ad_IT_UPGRADE_LG)
 			}
 			else
@@ -166,28 +157,28 @@ void ad_misc_targetdummy_stand ()
 				if (t0 && QF(t1))
 				{
 					// dprint("Lightning Upgrade");
-					QBUILTIN(qb::dprint, QSTR(68569, "Lightning Upgrade"));
+					bi::dprint (QSTRS(68569, "Lightning Upgrade"));
 					// else if (self.weapon & ad_IT_LIGHTNING) dprint("Lightning Gun");
 				}
 				else if ((float)((int)self->weapon & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
 				{
-					QBUILTIN(qb::dprint, QSTR(68570, "Lightning Gun"));
+					bi::dprint (QSTRS(68570, "Lightning Gun"));
 					// else dprint("Unknown");
 				}
 				else
 				{
-					QBUILTIN(qb::dprint, QSTR(62689, "Unknown"));
+					bi::dprint (QSTRS(62689, "Unknown"));
 					// dprint(") Dist ("); ad_lftos(self, self.ad_enemydist, 3, 2, ad_BUFFER_DPRINT);
 				}
 			}
 		}
-		QBUILTIN(qb::dprint, QSTR(68571, ") Dist ("));
+		bi::dprint (QSTRS(68571, ") Dist ("));
 		qc::ad_lftos(G->self.ofs (), self->ad_enemydist, 3.0f, 2.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// dprint(") Dmg ("); dprint(ftos(self.dmg));
-		QBUILTIN(qb::dprint, QSTR(68572, ") Dmg ("));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, self->dmg));
+		bi::dprint (QSTRS(68572, ") Dmg ("));
+		bi::dprint (bi::ftos (self->dmg));
 		// dprint(") % (");
-		QBUILTIN(qb::dprint, QSTR(67611, ") % ("));
+		bi::dprint (QSTRS(67611, ") % ("));
 		// if (self.weapon & ad_IT_SHOTGUN || self.weapon & ad_IT_SUPER_SHOTGUN) {
 		t0 = (float)((int)self->weapon & (int)G->TRUE_);
 		t1 = QI(t0 != 0.0f);
@@ -223,7 +214,7 @@ void ad_misc_targetdummy_stand ()
 		}
 		qc::ad_lftos(G->self.ofs (), self->cnt, 3.0f, 2.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// dprint(")\n");
-		QBUILTIN(qb::dprint, QSTR(62831, ")\n"));
+		bi::dprint (QSTRS(62831, ")\n"));
 		// ad_misc_targetdummy_trigger(self.weapon, self.noise1);
 		qc::ad_misc_targetdummy_trigger(self->weapon, QI(self->noise1.bits ()));
 		// ad_misc_targetdummy_trigger(self.ad_enemydist, self.noise2);
@@ -290,7 +281,7 @@ void ad_misc_targetdummy_pain (int ad_inflictor, int ad_attacker, float ad_damag
 	}
 	self.set (&qfields::ad_attack_finished, G->time + 0.5f);
 	// ad_newmis = spawn();
-	G->ad_newmis = Ent (QBUILTINI(qb::spawn));
+	G->ad_newmis = Ent (bi::spawn ().ofs ());
 	// ad_newmis.ad_classtype = ad_CT_DEVMARKER;
 	Ent (G->ad_newmis).set (&qfields::ad_classtype, G->VR_WALLTORCH_KNOCK_SPEED_);
 	// ad_newmis.movetype = ad_MOVETYPE_NONE;
@@ -298,14 +289,14 @@ void ad_misc_targetdummy_pain (int ad_inflictor, int ad_attacker, float ad_damag
 	// ad_newmis.solid = ad_SOLID_NOT;
 	Ent (G->ad_newmis).set (&qfields::solid, 0.0f);
 	// setmodel(ad_newmis, ad_MODEL_IMPACT);
-	QBUILTIN(qb::setmodel, G->ad_newmis, G->ad_MODEL_IMPACT);
+	bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_IMPACT));
 	// ad_newmis.skin = rint(random()*7);
 	F(OFS_RETURN) = qbi::rint(qbi::random() * 7.0f);
 	Ent (G->ad_newmis).set (&qfields::skin, F(OFS_RETURN));
 	// setorigin(ad_newmis, ad_inflictor.origin);
-	QBUILTIN(qb::setorigin, G->ad_newmis, E(ad_inflictor)->origin);
+	bi::setorigin (G->ad_newmis, E(ad_inflictor)->origin);
 	// setsize (ad_newmis, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-	QBUILTIN(qb::setsize, G->ad_newmis, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (G->ad_newmis, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// ad_newmis.think = ad_SUB_Remove;
 	Ent (G->ad_newmis).set (&qfields::think, G->ad_SUB_Remove);
 	// ad_newmis.nextthink = time + self.wait;
@@ -459,17 +450,17 @@ void ad_misc_targetdummy ()
 	}
 	else
 	{
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		return;
 		// precache_model (self.mdl);
 	}
-	QBUILTIN(qb::precache_model, self->mdl.bits ());
+	bi::precache_model (self->mdl);
 	// precache_model (self.ad_headmdl);
-	QBUILTIN(qb::precache_model, self->ad_headmdl.bits ());
+	bi::precache_model (self->ad_headmdl);
 	// precache_sound (self.ad_pain_sound);
-	QBUILTIN(qb::precache_sound, self->ad_pain_sound.bits ());
+	bi::precache_sound (self->ad_pain_sound);
 	// precache_model (ad_MODEL_IMPACT);   // Impact model marker
-	QBUILTIN(qb::precache_model, G->ad_MODEL_IMPACT);
+	bi::precache_model (Str (G->ad_MODEL_IMPACT));
 	// self.ad_classtype = ad_CT_TARGETDUMMY;
 	self.set (&qfields::ad_classtype, G->VR_SLT_GIVEUP_);
 	// self.ad_classgroup = ad_CG_MONSTERS;
@@ -503,20 +494,20 @@ void ad_misc_targetdummy ()
 	// ad_monster_bbox();      // Setup bounding box
 	qc::ad_monster_bbox();
 	// setmodel(self, self.mdl);   // Display model
-	QBUILTIN(qb::setmodel, G->self, self->mdl.bits ());
+	bi::setmodel (G->self, self->mdl);
 	// setsize (self, self.ad_bbmins, self.ad_bbmaxs); // Update bbox
-	QBUILTIN(qb::setsize, G->self, self->ad_bbmins, self->ad_bbmaxs);
+	bi::setsize (G->self, self->ad_bbmins, self->ad_bbmaxs);
 	// self.ad_attachment = spawn();
-	QBUILTIN(qb::spawn);
+	bi::spawn ();
 	self.set (&qfields::ad_attachment, Ent (I(OFS_RETURN)));
 	// self.ad_attachment.solid = ad_SOLID_NOT;
 	Ent (self->ad_attachment).set (&qfields::solid, 0.0f);
 	// self.ad_attachment.movetype = ad_MOVETYPE_NONE;
 	Ent (self->ad_attachment).set (&qfields::movetype, 0.0f);
 	// setmodel(self.ad_attachment, self.ad_headmdl);
-	QBUILTIN(qb::setmodel, self->ad_attachment.bits (), self->ad_headmdl.bits ());
+	bi::setmodel (self->ad_attachment, self->ad_headmdl);
 	// setorigin(self.ad_attachment, self.origin-self.view_ofs);
-	QBUILTIN(qb::setorigin, self->ad_attachment.bits (), self->origin - self->view_ofs);
+	bi::setorigin (self->ad_attachment, self->origin - self->view_ofs);
 	// self.ad_attachment.alpha = 0.3;
 	Ent (self->ad_attachment).set (&qfields::alpha, 0.300000012f);
 	// if (self.t_width) {
@@ -525,18 +516,18 @@ void ad_misc_targetdummy ()
 		// self.noise = "progs/targd_hull2.mdl";
 		self.set (&qfields::noise, game::Str (QSTR(68594, "progs/targd_hull2.mdl")));
 		// precache_model(self.noise);
-		QBUILTIN(qb::precache_model, self->noise.bits ());
+		bi::precache_model (self->noise);
 		// self.ad_attachment2 = spawn();
-		QBUILTIN(qb::spawn);
+		bi::spawn ();
 		self.set (&qfields::ad_attachment2, Ent (I(OFS_RETURN)));
 		// self.ad_attachment2.solid = ad_SOLID_NOT;
 		Ent (self->ad_attachment2).set (&qfields::solid, 0.0f);
 		// self.ad_attachment2.movetype = ad_MOVETYPE_NONE;
 		Ent (self->ad_attachment2).set (&qfields::movetype, 0.0f);
 		// setmodel(self.ad_attachment2, self.noise);
-		QBUILTIN(qb::setmodel, self->ad_attachment2.bits (), self->noise.bits ());
+		bi::setmodel (self->ad_attachment2, self->noise);
 		// setorigin(self.ad_attachment2, self.origin-self.view_ofs);
-		QBUILTIN(qb::setorigin, self->ad_attachment2.bits (), self->origin - self->view_ofs);
+		bi::setorigin (self->ad_attachment2, self->origin - self->view_ofs);
 		// self.ad_attachment2.alpha = 0.15;
 		Ent (self->ad_attachment2).set (&qfields::alpha, 0.150000006f);
 	}
@@ -708,7 +699,7 @@ int ad_misc_targetnumber_spawn (float ad_offset, float ad_startno)
 	const Ent self = game::self ();
 	int ad_tnoent;
 	// ad_tnoent = spawn();
-	ad_tnoent = QBUILTINI(qb::spawn);
+	ad_tnoent = bi::spawn ().ofs ();
 	// ad_tnoent.ad_classtype = ad_CT_TARGETNUMBER;
 	Ent (ad_tnoent).set (&qfields::ad_classtype, G->ad_CT_TARGETNUMBER);
 	// ad_tnoent.solid = ad_SOLID_NOT;
@@ -716,13 +707,13 @@ int ad_misc_targetnumber_spawn (float ad_offset, float ad_startno)
 	// ad_tnoent.movetype = ad_MOVETYPE_NONE;
 	Ent (ad_tnoent).set (&qfields::movetype, 0.0f);
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// setmodel(ad_tnoent, self.mdl);
-	QBUILTIN(qb::setmodel, ad_tnoent, self->mdl.bits ());
+	bi::setmodel (Ent (ad_tnoent), self->mdl);
 	// setorigin(ad_tnoent, self.origin + (v_right * (self.waitmin * ad_offset)) );
-	QBUILTIN(qb::setorigin, ad_tnoent, self->origin + (G->v_right * (self->waitmin * ad_offset)));
+	bi::setorigin (Ent (ad_tnoent), self->origin + (G->v_right * (self->waitmin * ad_offset)));
 	// setsize(ad_tnoent, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-	QBUILTIN(qb::setsize, ad_tnoent, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (Ent (ad_tnoent), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// ad_tnoent.skin = ad_startno;
 	Ent (ad_tnoent).set (&qfields::skin, ad_startno);
 	// ad_tnoent.angles = self.angles;
@@ -745,7 +736,7 @@ void ad_misc_targetnumber ()
 		self.set (&qfields::mdl, game::Str (QSTR(68595, "progs/misc_digit.mdl")));
 	}
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, self->mdl.bits ());
+	bi::precache_model (self->mdl);
 	// self.ad_classtype = ad_CT_TARGETNUMBER;
 	self.set (&qfields::ad_classtype, G->ad_CT_TARGETNUMBER);
 	// self.solid = ad_SOLID_NOT;
@@ -772,7 +763,7 @@ void ad_misc_targetnumber ()
 	if (QF(t0) || QF(t1))
 	{
 		// dprint("\b[MISCNUM]\b pos1 limited to '4 3 0'\n");
-		QBUILTIN(qb::dprint, QSTR(68596, "......... pos1 limited to '4 3 0'\n"));
+		bi::dprint (QSTRS(68596, "......... pos1 limited to '4 3 0'\n"));
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 	}

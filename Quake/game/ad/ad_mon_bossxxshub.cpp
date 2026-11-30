@@ -23,15 +23,6 @@ constexpr int angles_y = 20;
 } // namespace fld
 namespace qb
 {
-constexpr int checkclient = 16;
-constexpr int dprint = 22;
-constexpr int ftos = 23;
-constexpr int makevectors = 2;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
-constexpr int remove = 14;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -56,6 +47,8 @@ constexpr int ad_monster_shubupsd = 18782;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -84,7 +77,7 @@ float ad_xxshub_FindTarget ()
 		return 0.0f;
 	}
 	// ad_client = checkclient ();
-	ad_client = QBUILTINI(qb::checkclient);
+	ad_client = bi::checkclient ().ofs ();
 	// if (!ad_client) return ad_FALSE;
 	if (!ad_client)
 	{
@@ -147,19 +140,19 @@ void ad_xxshub_WaveSetupHP ()
 		self.set (&qfields::ad_bosswavetrig, t0);
 		// dprint("\b[BOSS]\b Wave ("); dprint(ftos(self.ad_bosswave));
 	}
-	QBUILTIN(qb::dprint, QSTR(69817, "...... Wave ("));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, self->ad_bosswave));
+	bi::dprint (QSTRS(69817, "...... Wave ("));
+	bi::dprint (bi::ftos (self->ad_bosswave));
 	// dprint(" / "); dprint(ftos(self.ad_bosswavetotal));
-	QBUILTIN(qb::dprint, QSTR(66996, " / "));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, self->ad_bosswavetotal));
+	bi::dprint (QSTRS(66996, " / "));
+	bi::dprint (bi::ftos (self->ad_bosswavetotal));
 	// dprint(") HP ("); dprint(ftos(self.health));
-	QBUILTIN(qb::dprint, QSTR(67610, ") HP ("));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, self->health));
+	bi::dprint (QSTRS(67610, ") HP ("));
+	bi::dprint (bi::ftos (self->health));
 	// dprint(") Trig ("); dprint(ftos(self.ad_bosswavetrig));
-	QBUILTIN(qb::dprint, QSTR(67612, ") Trig ("));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, self->ad_bosswavetrig));
+	bi::dprint (QSTRS(67612, ") Trig ("));
+	bi::dprint (bi::ftos (self->ad_bosswavetrig));
 	// dprint(")\n");
-	QBUILTIN(qb::dprint, QSTR(62831, ")\n"));
+	bi::dprint (QSTRS(62831, ")\n"));
 	// };
 }
 
@@ -353,7 +346,7 @@ void ad_xxshub_shakeattack ()
 	// self.ad_attack_speed = self.ad_pos3_x;
 	self.set (&qfields::ad_attack_speed, self->ad_pos3.x);
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(self.dest2);
 	v0 = self->origin;
 	ad_org = v0 + qc::ad_attack_vector(self->dest2);
@@ -362,7 +355,7 @@ void ad_xxshub_shakeattack ()
 	// ad_ang_y = rint(random()*360);
 	ad_ang.y = qbi::rint(qbi::random() * 360.0f);
 	// makevectors(ad_ang);
-	QBUILTIN(qb::makevectors, ad_ang);
+	bi::makevectors (ad_ang);
 	// ad_dir = v_forward * self.ad_attack_speed;
 	ad_dir = G->v_forward * self->ad_attack_speed;
 	// ad_dir_z = self.ad_pos3_y;
@@ -677,9 +670,9 @@ void ad_xxshub_start ()
 	// self.movetype = ad_MOVETYPE_STEP;
 	game::self ().set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, self.mdl);     // Setup model
-	QBUILTIN(qb::setmodel, G->self, E(G->self)->mdl.bits ());
+	bi::setmodel (G->self, E(G->self)->mdl);
 	// setsize (self, self.ad_bbmins, self.ad_bbmaxs); // Restore BB size
-	QBUILTIN(qb::setsize, G->self, E(G->self)->ad_bbmins, E(G->self)->ad_bbmaxs);
+	bi::setsize (G->self, E(G->self)->ad_bbmins, E(G->self)->ad_bbmaxs);
 	// self.yaw_speed = 0;    // No turning speed
 	game::self ().set (&qfields::yaw_speed, 0.0f);
 	// self.velocity = '0 0 0';  // Make sure stationary
@@ -776,11 +769,11 @@ void ad_monster_shub ()
 	// self.mdl = "progs/oldone.mdl";
 	self.set (&qfields::mdl, game::Str (QSTR(62020, "progs/oldone.mdl")));
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, self->mdl.bits ());
+	bi::precache_model (self->mdl);
 	// precache_model (ad_MODEL_PROJ_SHUB1);  // Large Homing Missile
-	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_SHUB1);
+	bi::precache_model (Str (G->ad_MODEL_PROJ_SHUB1));
 	// precache_model (ad_MODEL_PROJ_SHUB2);  // Large blob of blood
-	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_SHUB2);
+	bi::precache_model (Str (G->ad_MODEL_PROJ_SHUB2));
 	// self.ad_gib1mdl = ad_MODEL_PROJ_SHUB2;
 	self.set (&qfields::ad_gib1mdl, game::Str (G->ad_MODEL_PROJ_SHUB2));
 	// self.ad_gib1frame = 9;
@@ -790,31 +783,31 @@ void ad_monster_shub ()
 	// self.ad_idle_sound2 = "shub/idle2.wav";
 	self.set (&qfields::ad_idle_sound2, game::Str (QSTR(70038, "shub/idle2.wav")));
 	// precache_sound (self.ad_idle_sound);
-	QBUILTIN(qb::precache_sound, self->ad_idle_sound.bits ());
+	bi::precache_sound (self->ad_idle_sound);
 	// precache_sound (self.ad_idle_sound2);
-	QBUILTIN(qb::precache_sound, self->ad_idle_sound2.bits ());
+	bi::precache_sound (self->ad_idle_sound2);
 	// precache_sound ("shub/attack1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(70033, "shub/attack1.wav"));
+	bi::precache_sound (QSTRS(70033, "shub/attack1.wav"));
 	// precache_sound ("shub/attack2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(70034, "shub/attack2.wav"));
+	bi::precache_sound (QSTRS(70034, "shub/attack2.wav"));
 	// precache_sound ("shub/bounce.wav");
-	QBUILTIN(qb::precache_sound, QSTR(67667, "shub/bounce.wav"));
+	bi::precache_sound (QSTRS(67667, "shub/bounce.wav"));
 	// self.ad_pain_sound = "shub/pain1.wav";
 	self.set (&qfields::ad_pain_sound, game::Str (QSTR(70039, "shub/pain1.wav")));
 	// self.ad_pain_sound2 = "shub/pain2.wav";
 	self.set (&qfields::ad_pain_sound2, game::Str (QSTR(70040, "shub/pain2.wav")));
 	// precache_sound (self.ad_pain_sound);
-	QBUILTIN(qb::precache_sound, self->ad_pain_sound.bits ());
+	bi::precache_sound (self->ad_pain_sound);
 	// precache_sound (self.ad_pain_sound2);
-	QBUILTIN(qb::precache_sound, self->ad_pain_sound2.bits ());
+	bi::precache_sound (self->ad_pain_sound2);
 	// precache_sound ("shub/death1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(70036, "shub/death1.wav"));
+	bi::precache_sound (QSTRS(70036, "shub/death1.wav"));
 	// precache_sound ("shub/explode_death.wav");
-	QBUILTIN(qb::precache_sound, QSTR(70035, "shub/explode_death.wav"));
+	bi::precache_sound (QSTRS(70035, "shub/explode_death.wav"));
 	// self.ad_sight_sound = "shub/sight1.wav";
 	self.set (&qfields::ad_sight_sound, game::Str (QSTR(70041, "shub/sight1.wav")));
 	// precache_sound (self.ad_sight_sound);
-	QBUILTIN(qb::precache_sound, self->ad_sight_sound.bits ());
+	bi::precache_sound (self->ad_sight_sound);
 	// self.solid = ad_SOLID_NOT;   // No interaction with world
 	self.set (&qfields::solid, 0.0f);
 	// self.movetype = ad_MOVETYPE_NONE; // Static item, no movement
@@ -906,7 +899,7 @@ void ad_monster_shub ()
 	if (QCPP_SEQ(self->targetname, QSTR(53425, "")))
 	{
 		// dprint("\b[SHUB]\b Missing trigger name!\n");
-		QBUILTIN(qb::dprint, QSTR(70051, "...... Missing trigger name!\n"));
+		bi::dprint (QSTRS(70051, "...... Missing trigger name!\n"));
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// return;
@@ -942,7 +935,7 @@ void ad_monster_shubupsd ()
 	// if (deathmatch) { remove(self); return; }
 	if (G->deathmatch != 0.0f)
 	{
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		return;
 	}
 	// if (ad_CheckZeroVector(self.ad_pos3)) self.ad_pos3 = '600 0 40';

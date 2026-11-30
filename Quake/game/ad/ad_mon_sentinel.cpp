@@ -21,9 +21,6 @@ constexpr int velocity_z = 18;
 } // namespace fld
 namespace qb
 {
-constexpr int makevectors = 2;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -40,6 +37,8 @@ constexpr int ad_monster_sentinel = 17063;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -213,7 +212,7 @@ void ad_sent_attack ()
 		// self.effects = self.effects | ad_EF_MUZZLEFLASH;
 		self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
 		// makevectors (self.angles);
-		QBUILTIN(qb::makevectors, self->angles);
+		bi::makevectors (self->angles);
 		// ad_org = self.origin + ad_attack_vector(self.ad_attack_offset);
 		v0 = self->origin;
 		ad_org = v0 + qc::ad_attack_vector(self->ad_attack_offset);
@@ -373,51 +372,51 @@ void ad_monster_sentinel ()
 	// self.ad_gib2mdl = "progs/gib_metal3.mdl";  // Breakable metal
 	self.set (&qfields::ad_gib2mdl, game::Str (QSTR(69038, "progs/gib_metal3.mdl")));
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, self->mdl.bits ());
+	bi::precache_model (self->mdl);
 	// precache_model (self.ad_gib1mdl);    // Generic metal1_2
-	QBUILTIN(qb::precache_model, self->ad_gib1mdl.bits ());
+	bi::precache_model (self->ad_gib1mdl);
 	// precache_model (self.ad_gib2mdl);    // Generic metal1_2
-	QBUILTIN(qb::precache_model, self->ad_gib2mdl.bits ());
+	bi::precache_model (self->ad_gib2mdl);
 	// self.ad_idle_sound = "sentinel/widle1.wav";
 	self.set (&qfields::ad_idle_sound, game::Str (QSTR(69480, "sentinel/widle1.wav")));
 	// self.ad_idle_sound2 = "sentinel/widle2.wav";
 	self.set (&qfields::ad_idle_sound2, game::Str (QSTR(69481, "sentinel/widle2.wav")));
 	// precache_sound (self.ad_idle_sound);
-	QBUILTIN(qb::precache_sound, self->ad_idle_sound.bits ());
+	bi::precache_sound (self->ad_idle_sound);
 	// precache_sound (self.ad_idle_sound2);
-	QBUILTIN(qb::precache_sound, self->ad_idle_sound2.bits ());
+	bi::precache_sound (self->ad_idle_sound2);
 	// precache_model (ad_MODEL_PROJ_LASER);   // Copy of enforcer laser
-	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_LASER);
+	bi::precache_model (Str (G->ad_MODEL_PROJ_LASER));
 	// precache_sound("sentinel/laser.wav");  // Unique laser fire
-	QBUILTIN(qb::precache_sound, QSTR(69478, "sentinel/laser.wav"));
+	bi::precache_sound (QSTRS(69478, "sentinel/laser.wav"));
 	// precache_sound (ad_SOUND_LASER_FIRE);
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_LASER_FIRE);
+	bi::precache_sound (Str (G->ad_SOUND_LASER_FIRE));
 	// precache_sound (ad_SOUND_LASER_HIT);
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_LASER_HIT);
+	bi::precache_sound (Str (G->ad_SOUND_LASER_HIT));
 	// if (self.spawnflags & ad_MON_SENTINEL_NAIL) {
 	if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 	{
 		// self.ad_exactskin = 1;      // Nail version
 		self.set (&qfields::ad_exactskin, 1.0f);
 		// precache_model (ad_MODEL_PROJ_NGRED);  // Copy of freddie nails
-		QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_NGRED);
+		bi::precache_model (Str (G->ad_MODEL_PROJ_NGRED));
 		// precache_sound("weapons/rocket1i.wav");
-		QBUILTIN(qb::precache_sound, QSTR(56741, "weapons/rocket1i.wav"));
+		bi::precache_sound (QSTRS(56741, "weapons/rocket1i.wav"));
 		// precache_sound("sentinel/nail.wav"); // Unique nail fire
-		QBUILTIN(qb::precache_sound, QSTR(69477, "sentinel/nail.wav"));
+		bi::precache_sound (QSTRS(69477, "sentinel/nail.wav"));
 	}
 	// self.ad_pain_sound = "sentinel/wpain.wav";
 	self.set (&qfields::ad_pain_sound, game::Str (QSTR(69482, "sentinel/wpain.wav")));
 	// precache_sound (self.ad_pain_sound);
-	QBUILTIN(qb::precache_sound, self->ad_pain_sound.bits ());
+	bi::precache_sound (self->ad_pain_sound);
 	// self.ad_death_sound = "jim/explode_major.wav";
 	self.set (&qfields::ad_death_sound, game::Str (QSTR(69240, "jim/explode_major.wav")));
 	// precache_sound (self.ad_death_sound);
-	QBUILTIN(qb::precache_sound, self->ad_death_sound.bits ());
+	bi::precache_sound (self->ad_death_sound);
 	// self.ad_sight_sound = "sentinel/wsight.wav";
 	self.set (&qfields::ad_sight_sound, game::Str (QSTR(69483, "sentinel/wsight.wav")));
 	// precache_sound (self.ad_sight_sound);
-	QBUILTIN(qb::precache_sound, self->ad_sight_sound.bits ());
+	bi::precache_sound (self->ad_sight_sound);
 	// self.solid = ad_SOLID_NOT;    // No interaction with world
 	self.set (&qfields::solid, 0.0f);
 	// self.movetype = ad_MOVETYPE_NONE;  // Static item, no movement

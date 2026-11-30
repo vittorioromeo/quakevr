@@ -16,8 +16,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int remove = 14;
-constexpr int dprint = 22;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -26,6 +24,7 @@ constexpr int ad_func_spawn = 9832;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -40,19 +39,19 @@ void ad_func_spawn ()
 	// if (deathmatch) { remove(self); return; }
 	if (G->deathmatch != 0.0f)
 	{
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		return;
 	}
 	// if (self.targetname == "") {
 	if (QCPP_SEQ(self->targetname, QSTR(53425, "")))
 	{
 		// dprint("\b[FUNC_SPAWN]\b ("); dprint(self.ad_spawnclassname);
-		QBUILTIN(qb::dprint, QSTR(66947, "............ ("));
-		QBUILTIN(qb::dprint, self->ad_spawnclassname.bits ());
+		bi::dprint (QSTRS(66947, "............ ("));
+		bi::dprint (self->ad_spawnclassname);
 		// dprint(") - Missing targetname!\n");
-		QBUILTIN(qb::dprint, QSTR(66948, ") - Missing targetname!\n"));
+		bi::dprint (QSTRS(66948, ") - Missing targetname!\n"));
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -60,12 +59,12 @@ void ad_func_spawn ()
 	if (!self->ad_spawnfunction)
 	{
 		// dprint("\b[FUNC_SPAWN]\b ("); dprint(self.ad_spawnclassname);
-		QBUILTIN(qb::dprint, QSTR(66947, "............ ("));
-		QBUILTIN(qb::dprint, self->ad_spawnclassname.bits ());
+		bi::dprint (QSTRS(66947, "............ ("));
+		bi::dprint (self->ad_spawnclassname);
 		// dprint(") - Random monster not supported!\n");
-		QBUILTIN(qb::dprint, QSTR(66949, ") - Random monster not supported!\n"));
+		bi::dprint (QSTRS(66949, ") - Random monster not supported!\n"));
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}

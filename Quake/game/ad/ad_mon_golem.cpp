@@ -25,10 +25,6 @@ constexpr int pos1_y = 531;
 } // namespace fld
 namespace qb
 {
-constexpr int makevectors = 2;
-constexpr int checkclient = 16;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -313,6 +309,8 @@ constexpr int ad_monster_golem = 16065;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -2423,7 +2421,7 @@ void ad_golem_rockstorm ()
 	// ad_ai_face();
 	qc::ad_ai_face();
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// ad_org = self.origin + v_forward*20;
 	ad_org = self->origin + (G->v_forward * 20.0f);
 	// ad_zpart = 25 + rint(random()*25);
@@ -3632,7 +3630,7 @@ void ad_golem_statue ()
 		// ad_new_frame = ad_TRUE;
 		ad_new_frame = G->TRUE_;
 		// self.ad_oldenemy = checkclient();
-		QBUILTIN(qb::checkclient);
+		bi::checkclient ();
 		self.set (&qfields::ad_oldenemy, Ent (I(OFS_RETURN)));
 		// if (self.ad_oldenemy.flags & ad_FL_CLIENT) {
 		if ((float)((int)E(self->ad_oldenemy)->flags & (int)G->FL_CLIENT_) != 0.0f)
@@ -3685,13 +3683,13 @@ void ad_monster_golem ()
 	// self.mdl = "progs/mon_golem.mdl";
 	self.set (&qfields::mdl, game::Str (QSTR(69208, "progs/mon_golem.mdl")));
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, self->mdl.bits ());
+	bi::precache_model (self->mdl);
 	// precache_model (ad_MODEL_PROJ_RINGSHOCK);
-	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_RINGSHOCK);
+	bi::precache_model (Str (G->ad_MODEL_PROJ_RINGSHOCK));
 	// precache_model (ad_MODEL_PROJ_GROCK1);
-	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_GROCK1);
+	bi::precache_model (Str (G->ad_MODEL_PROJ_GROCK1));
 	// precache_model (ad_MODEL_PROJ_GROCK2);
-	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_GROCK2);
+	bi::precache_model (Str (G->ad_MODEL_PROJ_GROCK2));
 	// self.ad_gibtype = ad_GIBTYPE_STONE;  // Stoney gibs!
 	self.set (&qfields::ad_gibtype, G->TRUE_);
 	// self.ad_gib1mdl = ad_MODEL_PROJ_GROCK1; // small golem rock
@@ -3710,47 +3708,47 @@ void ad_monster_golem ()
 	// self.ad_idle_soundcom2 = "golem/idle2b.wav";
 	self.set (&qfields::ad_idle_soundcom2, game::Str (QSTR(69212, "golem/idle2b.wav")));
 	// precache_sound (self.ad_idle_sound);
-	QBUILTIN(qb::precache_sound, self->ad_idle_sound.bits ());
+	bi::precache_sound (self->ad_idle_sound);
 	// precache_sound (self.ad_idle_sound2);
-	QBUILTIN(qb::precache_sound, self->ad_idle_sound2.bits ());
+	bi::precache_sound (self->ad_idle_sound2);
 	// precache_sound (self.ad_idle_soundcom);
-	QBUILTIN(qb::precache_sound, self->ad_idle_soundcom.bits ());
+	bi::precache_sound (self->ad_idle_soundcom);
 	// precache_sound (self.ad_idle_soundcom2);
-	QBUILTIN(qb::precache_sound, self->ad_idle_soundcom2.bits ());
+	bi::precache_sound (self->ad_idle_soundcom2);
 	// precache_sound ("golem/wakestatue.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69207, "golem/wakestatue.wav"));
+	bi::precache_sound (QSTRS(69207, "golem/wakestatue.wav"));
 	// precache_sound ("golem/melee_swipe.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69201, "golem/melee_swipe.wav"));
+	bi::precache_sound (QSTRS(69201, "golem/melee_swipe.wav"));
 	// precache_sound ("golem/melee_punch.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69203, "golem/melee_punch.wav"));
+	bi::precache_sound (QSTRS(69203, "golem/melee_punch.wav"));
 	// precache_sound ("golem/melee_pound.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69202, "golem/melee_pound.wav"));
+	bi::precache_sound (QSTRS(69202, "golem/melee_pound.wav"));
 	// precache_sound ("golem/groundslam.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69204, "golem/groundslam.wav"));
+	bi::precache_sound (QSTRS(69204, "golem/groundslam.wav"));
 	// precache_sound ("golem/rockstorm.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69205, "golem/rockstorm.wav"));
+	bi::precache_sound (QSTRS(69205, "golem/rockstorm.wav"));
 	// precache_sound (ad_SOUND_IMP_ROCK1);
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_IMP_ROCK1);
+	bi::precache_sound (Str (G->ad_SOUND_IMP_ROCK1));
 	// precache_sound (ad_SOUND_IMP_ROCK2);
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_IMP_ROCK2);
+	bi::precache_sound (Str (G->ad_SOUND_IMP_ROCK2));
 	// precache_sound (ad_SOUND_IMP_ROCK3);
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_IMP_ROCK3);
+	bi::precache_sound (Str (G->ad_SOUND_IMP_ROCK3));
 	// precache_sound (ad_SOUND_IMP_ROCK4);
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_IMP_ROCK4);
+	bi::precache_sound (Str (G->ad_SOUND_IMP_ROCK4));
 	// self.ad_pain_sound = "golem/pain1.wav";
 	self.set (&qfields::ad_pain_sound, game::Str (QSTR(69213, "golem/pain1.wav")));
 	// self.ad_pain_sound2 = "golem/pain2.wav";
 	self.set (&qfields::ad_pain_sound2, game::Str (QSTR(69214, "golem/pain2.wav")));
 	// precache_sound (self.ad_pain_sound);
-	QBUILTIN(qb::precache_sound, self->ad_pain_sound.bits ());
+	bi::precache_sound (self->ad_pain_sound);
 	// precache_sound (self.ad_pain_sound2);
-	QBUILTIN(qb::precache_sound, self->ad_pain_sound2.bits ());
+	bi::precache_sound (self->ad_pain_sound2);
 	// precache_sound ("golem/death.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69206, "golem/death.wav"));
+	bi::precache_sound (QSTRS(69206, "golem/death.wav"));
 	// self.ad_sight_sound = "golem/sight.wav";
 	self.set (&qfields::ad_sight_sound, game::Str (QSTR(69215, "golem/sight.wav")));
 	// precache_sound (self.ad_sight_sound);
-	QBUILTIN(qb::precache_sound, self->ad_sight_sound.bits ());
+	bi::precache_sound (self->ad_sight_sound);
 	// self.solid = ad_SOLID_NOT;   // No interaction with world
 	self.set (&qfields::solid, 0.0f);
 	// self.movetype = ad_MOVETYPE_NONE; // Static item, no movement

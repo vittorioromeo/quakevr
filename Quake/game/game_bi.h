@@ -71,9 +71,10 @@ inline void ad_fclose (float a0)
 {
 	qcpp_builtin (qcvm, 9670, a0);
 }
-inline void ad_fopen (int a0, float a1)
+inline float ad_fopen (Str a0, float a1)
 {
 	qcpp_builtin (qcvm, 9671, a0, a1);
+	return detail::retF ();
 }
 inline void ad_fputs (float a0, int a1)
 {
@@ -1074,9 +1075,10 @@ inline void objerror (Str e)
 {
 	qcpp_builtin (qcvm, 10, e);
 }
-inline void open (int a0, float a1)
+inline float open (Str a0, float a1)
 {
 	qcpp_builtin (qcvm, 9631, a0, a1);
+	return detail::retF ();
 }
 inline float panelboard_read (Str a0, float a1, float a2, float a3, float a4, float a5)
 {

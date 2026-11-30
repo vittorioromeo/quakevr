@@ -18,14 +18,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int makevectors = 2;
-constexpr int spawn = 13;
-constexpr int setmodel = 4;
-constexpr int setorigin = 3;
-constexpr int setsize = 5;
-constexpr int remove = 14;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -138,6 +130,7 @@ constexpr int cu_monster_shambler = 23123;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -758,7 +751,7 @@ void cu_ShamClaw (float cu_side)
 	if (cu_side != 0.0f)
 	{
 		// makevectors (self.angles);
-		QBUILTIN(qb::makevectors, E(G->self)->angles);
+		bi::makevectors (E(G->self)->angles);
 		// cu_SpawnMeatSpray (self.origin + v_forward*16, cu_side * v_right);
 		v0 = E(G->self)->origin + (G->v_forward * 16.0f);
 		qc::cu_SpawnMeatSpray(v0, cu_side * G->v_right);
@@ -1128,7 +1121,7 @@ void cu_CastLightning ()
 	// cu_org = self.origin + '0 0 40';
 	cu_org = E(G->self)->origin + glm::vec3(0.0f, 0.0f, 40.0f);
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, E(G->self)->angles);
+	bi::makevectors (E(G->self)->angles);
 	// if (cu_has_invis(self.enemy) && (time > self.cu_dmgtime + 1))
 	t2 = qc::cu_has_invis(QI(E(G->self)->enemy.bits ()));
 	t3 = QI(t2 != 0.0f);
@@ -1182,14 +1175,14 @@ void cu_sham_spawn_effect ()
 	const Ent self = game::self ();
 	int cu_o;
 	// self.cu_buddy = spawn();
-	QBUILTIN(qb::spawn);
+	bi::spawn ();
 	self.set (&qfields::cu_buddy, Ent (I(OFS_RETURN)));
 	// cu_o = self.cu_buddy;
 	cu_o = self->cu_buddy.ofs ();
 	// setmodel (cu_o, "progs/s_light.mdl");
-	QBUILTIN(qb::setmodel, cu_o, QSTR(55594, "progs/s_light.mdl"));
+	bi::setmodel (Ent (cu_o), QSTRS(55594, "progs/s_light.mdl"));
 	// setorigin (cu_o, self.origin);
-	QBUILTIN(qb::setorigin, cu_o, self->origin);
+	bi::setorigin (Ent (cu_o), self->origin);
 	// cu_o.angles = self.angles;
 	Ent (cu_o).set (&qfields::angles, self->angles);
 	// cu_o.nextthink = time + 0.7;
@@ -1682,9 +1675,9 @@ void cu_monster_shambler_spawn ()
 	// self.solid = cu_SOLID_SLIDEBOX;
 	game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// setmodel (self, "progs/shambler.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(55478, "progs/shambler.mdl"));
+	bi::setmodel (G->self, QSTRS(55478, "progs/shambler.mdl"));
 	// setsize (self, cu_VEC_HULL2_MIN, cu_VEC_HULL2_MAX);
-	QBUILTIN(qb::setsize, G->self, G->VEC_HULL2_MIN_, G->VEC_HULL2_MAX_);
+	bi::setsize (G->self, G->VEC_HULL2_MIN_, G->VEC_HULL2_MAX_);
 	// self.cu_th_stand = cu_sham_stand1;
 	game::self ().set (&qfields::cu_th_stand, G->cu_sham_stand1);
 	// self.cu_th_walk = cu_sham_walk1;
@@ -1762,40 +1755,40 @@ void cu_monster_shambler ()
 	if (G->deathmatch != 0.0f)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
 	// precache_model ("progs/shambler.mdl");
-	QBUILTIN(qb::precache_model, QSTR(55478, "progs/shambler.mdl"));
+	bi::precache_model (QSTRS(55478, "progs/shambler.mdl"));
 	// precache_model ("progs/s_light.mdl");
-	QBUILTIN(qb::precache_model, QSTR(55594, "progs/s_light.mdl"));
+	bi::precache_model (QSTRS(55594, "progs/s_light.mdl"));
 	// precache_model ("progs/h_shams.mdl");
-	QBUILTIN(qb::precache_model, QSTR(53716, "progs/h_shams.mdl"));
+	bi::precache_model (QSTRS(53716, "progs/h_shams.mdl"));
 	// precache_model ("progs/bolt.mdl");
-	QBUILTIN(qb::precache_model, QSTR(55595, "progs/bolt.mdl"));
+	bi::precache_model (QSTRS(55595, "progs/bolt.mdl"));
 	// precache_sound ("shambler/sattck1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55596, "shambler/sattck1.wav"));
+	bi::precache_sound (QSTRS(55596, "shambler/sattck1.wav"));
 	// precache_sound ("shambler/sboom.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55597, "shambler/sboom.wav"));
+	bi::precache_sound (QSTRS(55597, "shambler/sboom.wav"));
 	// precache_sound ("shambler/sdeath.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55598, "shambler/sdeath.wav"));
+	bi::precache_sound (QSTRS(55598, "shambler/sdeath.wav"));
 	// precache_sound ("shambler/shurt2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55599, "shambler/shurt2.wav"));
+	bi::precache_sound (QSTRS(55599, "shambler/shurt2.wav"));
 	// precache_sound ("shambler/sidle.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55600, "shambler/sidle.wav"));
+	bi::precache_sound (QSTRS(55600, "shambler/sidle.wav"));
 	// precache_sound ("shambler/ssight.wav");
-	QBUILTIN(qb::precache_sound, QSTR(53631, "shambler/ssight.wav"));
+	bi::precache_sound (QSTRS(53631, "shambler/ssight.wav"));
 	// precache_sound ("shambler/melee1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55601, "shambler/melee1.wav"));
+	bi::precache_sound (QSTRS(55601, "shambler/melee1.wav"));
 	// precache_sound ("shambler/melee2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55602, "shambler/melee2.wav"));
+	bi::precache_sound (QSTRS(55602, "shambler/melee2.wav"));
 	// precache_sound ("shambler/smack.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55603, "shambler/smack.wav"));
+	bi::precache_sound (QSTRS(55603, "shambler/smack.wav"));
 	// self.health = 600;
 	game::self ().set (&qfields::health, 600.0f);
 	// setsize (self, cu_VEC_HULL2_MIN, cu_VEC_HULL2_MAX);
-	QBUILTIN(qb::setsize, G->self, G->VEC_HULL2_MIN_, G->VEC_HULL2_MAX_);
+	bi::setsize (G->self, G->VEC_HULL2_MIN_, G->VEC_HULL2_MAX_);
 	// if ( cu_monster_spawnsetup( cu_monster_shambler_spawner ) ) return;
 	t0 = qc::cu_monster_spawnsetup(G->cu_monster_shambler_spawner.num ()) != 0.0f;
 	if (QI(t0))

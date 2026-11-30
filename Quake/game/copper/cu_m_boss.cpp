@@ -21,13 +21,6 @@ constexpr int cu_attack_finished = 4290;
 } // namespace fld
 namespace qb
 {
-constexpr int remove = 14;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
-constexpr int cvar = 38;
-constexpr int find = 17;
-constexpr int dprint = 22;
-constexpr int precache_sound = 18;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -156,6 +149,7 @@ constexpr int cu_event_lightning = 23863;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -1353,7 +1347,7 @@ void cu_boss_death10 ()
 		qc::cu_SUB_UseTargets();
 	}
 	// remove (self);
-	QBUILTIN(qb::remove, G->self);
+	bi::remove (G->self);
 	// }
 }
 
@@ -1617,9 +1611,9 @@ void cu_boss_awake ()
 	// self.solid = cu_SOLID_SLIDEBOX;
 	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// setmodel (self, "progs/boss.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(56466, "progs/boss.mdl"));
+	bi::setmodel (G->self, QSTRS(56466, "progs/boss.mdl"));
 	// setsize (self, '-128 -128 -24', '128 128 256');
-	QBUILTIN(qb::setsize, G->self, glm::vec3(-128.0f, -128.0f, -24.0f), glm::vec3(128.0f, 128.0f, 256.0f));
+	bi::setsize (G->self, glm::vec3(-128.0f, -128.0f, -24.0f), glm::vec3(128.0f, 128.0f, 256.0f));
 	// if (self.spawnflags & 1)
 	if ((float)((int)self->spawnflags & (int)1.0f) != 0.0f)
 	{
@@ -1704,7 +1698,7 @@ void cu_monster_boss ()
 	if (G->deathmatch != 0.0f)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -1757,7 +1751,7 @@ void cu_monster_boss ()
 	// self.cu_th_walk = cu_boss_missile1;
 	self.set (&qfields::cu_th_walk, G->cu_boss_missile1);
 	// if (cvar("nomonsters") != 0)
-	t0 = QBUILTINF(qb::cvar, QSTR(68086, "nomonsters")) != 0.0f;
+	t0 = bi::cvar (QSTRS(68086, "nomonsters")) != 0.0f;
 	if (QI(t0))
 	{
 		// self.cu_lifetime_finished = -1;
@@ -1841,14 +1835,14 @@ void cu_lightning_use ()
 		return;
 	}
 	// cu_le1 = find( world, target, "lightning");
-	cu_le1 = QBUILTINI(qb::find, G->world, fld::target, QSTR(55236, "lightning"));
+	cu_le1 = bi::find (G->world, fld::target, QSTRS(55236, "lightning")).ofs ();
 	// cu_le2 = find( cu_le1, target, "lightning");
-	cu_le2 = QBUILTINI(qb::find, cu_le1, fld::target, QSTR(55236, "lightning"));
+	cu_le2 = bi::find (Ent (cu_le1), fld::target, QSTRS(55236, "lightning")).ofs ();
 	// if (!cu_le1 || !cu_le2)
 	if (QCPP_ENOT(cu_le1) || QCPP_ENOT(cu_le2))
 	{
 		// dprint ("missing lightning targets\n");
-		QBUILTIN(qb::dprint, QSTR(61942, "missing lightning targets\n"));
+		bi::dprint (QSTRS(61942, "missing lightning targets\n"));
 		// return;
 		return;
 	}
@@ -1895,7 +1889,7 @@ void cu_lightning_use ()
 		qc::cu_SUB_UseTargets();
 	}
 	// self = find (world, classname, "monster_boss");
-	G->self = Ent (QBUILTINI(qb::find, G->world, fld::classname, QSTR(53517, "monster_boss")));
+	G->self = Ent (bi::find (G->world, fld::classname, QSTRS(53517, "monster_boss")).ofs ());
 	// if (!self)
 	if (!G->self)
 	{
@@ -1930,7 +1924,7 @@ void cu_event_lightning ()
 		return;
 	}
 	// precache_sound ("misc/power.wav");   //lightning for boss
-	QBUILTIN(qb::precache_sound, QSTR(55499, "misc/power.wav"));
+	bi::precache_sound (QSTRS(55499, "misc/power.wav"));
 	// self.use = cu_lightning_use;
 	self.set (&qfields::use, G->cu_lightning_use);
 	// }

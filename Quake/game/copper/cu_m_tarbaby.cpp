@@ -19,13 +19,6 @@ constexpr int velocity_z = 18;
 } // namespace fld
 namespace qb
 {
-constexpr int checkbottom = 35;
-constexpr int makevectors = 2;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
-constexpr int remove = 14;
-constexpr int precache_model2 = 51;
-constexpr int precache_sound2 = 52;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -108,6 +101,7 @@ constexpr int cu_monster_tarbaby = 23938;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -788,7 +782,7 @@ void cu_Tar_JumpTouchGround ()
 	float t0;
 	int t1 = I(87872); // (read before written on a path: the VM's slot)
 	// if (!checkbottom(self))
-	t0 = QBUILTINF(qb::checkbottom, G->self);
+	t0 = bi::checkbottom (G->self);
 	if (!QI(t0))
 	{
 		// if (self.flags & cu_FL_ONGROUND)
@@ -999,7 +993,7 @@ void cu_tbaby_jump5 ()
 	// self.touch = cu_Tar_JumpTouch;
 	self.set (&qfields::touch, G->cu_Tar_JumpTouch);
 	// makevectors (self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// self.velocity = v_forward * 600 + '0 0 200';
 	self.set (&qfields::velocity, (G->v_forward * 600.0f) + glm::vec3(0.0f, 0.0f, 200.0f));
 	// self.velocity_z = self.velocity_z + random()*150;
@@ -1189,9 +1183,9 @@ void cu_monster_tarbaby_spawn ()
 	// self.solid = cu_SOLID_SLIDEBOX;
 	game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// setmodel (self, "progs/tarbaby.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(56450, "progs/tarbaby.mdl"));
+	bi::setmodel (G->self, QSTRS(56450, "progs/tarbaby.mdl"));
 	// setsize (self, '-16 -16 -24', '16 16 40');
-	QBUILTIN(qb::setsize, G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 40.0f));
+	bi::setsize (G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 40.0f));
 	// self.health = 80;
 	game::self ().set (&qfields::health, 80.0f);
 	// self.yaw_speed = 30;
@@ -1273,24 +1267,24 @@ void cu_monster_tarbaby ()
 	if (G->deathmatch != 0.0f)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
 	// precache_model2 ("progs/tarbaby.mdl");
-	QBUILTIN(qb::precache_model2, QSTR(56450, "progs/tarbaby.mdl"));
+	bi::precache_model2 (QSTRS(56450, "progs/tarbaby.mdl"));
 	// precache_sound2 ("blob/death1.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(62050, "blob/death1.wav"));
+	bi::precache_sound2 (QSTRS(62050, "blob/death1.wav"));
 	// precache_sound2 ("blob/hit1.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(62045, "blob/hit1.wav"));
+	bi::precache_sound2 (QSTRS(62045, "blob/hit1.wav"));
 	// precache_sound2 ("blob/land1.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(62046, "blob/land1.wav"));
+	bi::precache_sound2 (QSTRS(62046, "blob/land1.wav"));
 	// precache_sound2 ("blob/sight1.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(53641, "blob/sight1.wav"));
+	bi::precache_sound2 (QSTRS(53641, "blob/sight1.wav"));
 	// precache_sound2 ("blob/idle.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(76081, "blob/idle.wav"));
+	bi::precache_sound2 (QSTRS(76081, "blob/idle.wav"));
 	// setsize (self, '-16 -16 -24', '16 16 40');
-	QBUILTIN(qb::setsize, G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 40.0f));
+	bi::setsize (G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 40.0f));
 	// self.health = 80;
 	game::self ().set (&qfields::health, 80.0f);
 	// if ( cu_monster_spawnsetup( cu_monster_tarbaby_spawner ) ) return;

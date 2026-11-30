@@ -29,15 +29,6 @@ constexpr int ad_jumprange_y = 3541;
 } // namespace fld
 namespace qb
 {
-constexpr int makevectors = 2;
-constexpr int vectoangles = 44;
-constexpr int checkbottom = 35;
-constexpr int setorigin = 3;
-constexpr int setsize = 5;
-constexpr int pointcontents = 36;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
-constexpr int spawn = 13;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -192,6 +183,8 @@ constexpr int ad_minion_spider = 17353;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -832,16 +825,16 @@ void ad_spider_spitacid (float ad_sideang)
 		qc::sound(G->self.ofs (), G->TRUE_, QI(self->ad_idle_sound2.bits ()), 1.0f, G->TRUE_);
 	}
 	// makevectors (self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(self.ad_attack_offset);
 	v0 = self->origin;
 	ad_org = v0 + qc::ad_attack_vector(self->ad_attack_offset);
 	// ad_ang = vectoangles(self.enemy.origin - ad_org);
-	ad_ang = QBUILTINV(qb::vectoangles, E(self->enemy)->origin - ad_org);
+	ad_ang = bi::vectoangles (E(self->enemy)->origin - ad_org);
 	// ad_ang_x = -self.ad_attack_elev; // Negative = upwards angle
 	ad_ang.x = 0.0f - self->ad_attack_elev;
 	// makevectors (ad_ang);
-	QBUILTIN(qb::makevectors, ad_ang);
+	bi::makevectors (ad_ang);
 	// ad_dir = (v_forward + v_right * ad_sideang) * ad_SPEED_SPIDER;
 	ad_dir = (G->v_forward + (G->v_right * ad_sideang)) * G->VR_TRAILER_CLEAN_RADIUS_;
 	// ad_avel = ad_vecrand(100,200,ad_FALSE);
@@ -1233,7 +1226,7 @@ void ad_Spider_JumpTouch ()
 		return;
 	}
 	// if (!checkbottom(self)) {
-	t0 = QBUILTINF(qb::checkbottom, G->self);
+	t0 = bi::checkbottom (G->self);
 	if (!QI(t0))
 	{
 		// if (self.flags & ad_FL_ONGROUND) {
@@ -1294,7 +1287,7 @@ void ad_spider_leap3 ()
 	// self.touch = ad_Spider_JumpTouch;
 	self.set (&qfields::touch, G->ad_Spider_JumpTouch);
 	// makevectors (self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// self.velocity = (v_forward*self.ad_jumpdist_x) + ('0 0 1'*self.ad_jumpdist_z);
 	v0 = G->v_forward * self->ad_jumpdist.x;
 	v0 = v0 + (glm::vec3(0.0f, 0.0f, 1.0f) * self->ad_jumpdist.z);
@@ -1536,7 +1529,7 @@ void ad_spider_droptouch ()
 	const Ent self = game::self ();
 	float t0;
 	// if (!checkbottom(self)) {
-	t0 = QBUILTINF(qb::checkbottom, G->self);
+	t0 = bi::checkbottom (G->self);
 	if (!QI(t0))
 	{
 		// if (self.flags & ad_FL_ONGROUND) {
@@ -1547,11 +1540,11 @@ void ad_spider_droptouch ()
 			// self.origin_z = self.origin_z + 8;
 			QSETF(G->self, fld::origin_z, 584182, self->origin.z + 8.0f);
 			// setorigin(self, self.origin);  // raise up
-			QBUILTIN(qb::setorigin, G->self, self->origin);
+			bi::setorigin (G->self, self->origin);
 			// self.ad_attack_timer = time + 1;  // reset timer
 			self.set (&qfields::ad_attack_timer, G->time + 1.0f);
 			// makevectors (self.angles);
-			QBUILTIN(qb::makevectors, self->angles);
+			bi::makevectors (self->angles);
 			// self.velocity = v_forward * 100 + '0 0 200';
 			self.set (&qfields::velocity, (G->v_forward * 100.0f) + glm::vec3(0.0f, 0.0f, 200.0f));
 		}
@@ -1563,7 +1556,7 @@ void ad_spider_droptouch ()
 	// self.movetype = ad_MOVETYPE_STEP;
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setsize(self, self.ad_bbmins, self.ad_bbmaxs);
-	QBUILTIN(qb::setsize, G->self, self->ad_bbmins, self->ad_bbmaxs);
+	bi::setsize (G->self, self->ad_bbmins, self->ad_bbmaxs);
 	// self.view_ofs = '0 0 0';
 	self.set (&qfields::view_ofs, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.view_ofs_z = self.maxs_z*0.5;
@@ -1705,7 +1698,7 @@ void ad_spider_wakeup ()
 		QSETF(G->self, fld::origin_z, 584300, self->origin.z - 32.0f);
 		// setorigin(self, self.origin);  // Move down slightly
 	}
-	QBUILTIN(qb::setorigin, G->self, self->origin);
+	bi::setorigin (G->self, self->origin);
 	// self.movetype = ad_MOVETYPE_TOSS;  // Affected by gravity
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	// self.solid = ad_SOLID_SLIDEBOX;
@@ -1719,7 +1712,7 @@ void ad_spider_wakeup ()
 	// ad_SUB_AttackFinished(2 + random()); // No attacking
 	qc::ad_SUB_AttackFinished(2.0f + qbi::random());
 	// makevectors (self.angles);   // Move towards face direction
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// self.velocity = v_forward * 50;  // Slight nudge forward
 	self.set (&qfields::velocity, G->v_forward * 50.0f);
 	// self.touch = ad_spider_droptouch;  // Touch something?
@@ -1849,7 +1842,7 @@ void ad_spider_grow10 ()
 	// void() ad_spider_grow10= [ $grow10, ad_spider_run1 ] {
 	QCPP_STATE(41.0f, G->ad_spider_run1);
 	// if (pointcontents(self.origin) == ad_CONTENT_SOLID) {
-	QBUILTIN(qb::pointcontents, self->origin);
+	bi::pointcontents (self->origin);
 	if (F(OFS_RETURN) == G->CONTENT_SOLID_)
 	{
 		// self.health = self.ad_gibhealth;
@@ -2219,15 +2212,15 @@ void ad_monster_spider ()
 		// self.ad_gib2mdl = "progs/gib_spidbodyg.mdl"; // Back Body
 		self.set (&qfields::ad_gib2mdl, game::Str (QSTR(69548, "progs/gib_spidbodyg.mdl")));
 		// precache_model (self.mdl);
-		QBUILTIN(qb::precache_model, self->mdl.bits ());
+		bi::precache_model (self->mdl);
 		// precache_model (self.ad_headmdl);
-		QBUILTIN(qb::precache_model, self->ad_headmdl.bits ());
+		bi::precache_model (self->ad_headmdl);
 		// precache_model (self.ad_gib1mdl);
-		QBUILTIN(qb::precache_model, self->ad_gib1mdl.bits ());
+		bi::precache_model (self->ad_gib1mdl);
 		// precache_model (self.ad_gib2mdl);
-		QBUILTIN(qb::precache_model, self->ad_gib2mdl.bits ());
+		bi::precache_model (self->ad_gib2mdl);
 		// precache_model (ad_MODEL_PROJ_SPID);   // Spit Projectile
-		QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_SPID);
+		bi::precache_model (Str (G->ad_MODEL_PROJ_SPID));
 	}
 	// if (!(self.spawnflags & ad_MON_SPIDER_LARGE) ||
 	t0 = !(float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_);
@@ -2247,13 +2240,13 @@ void ad_monster_spider ()
 		// self.ad_gib2mdl = "progs/gib_spidbodyb.mdl"; // Back Body
 		self.set (&qfields::ad_gib2mdl, game::Str (QSTR(69552, "progs/gib_spidbodyb.mdl")));
 		// precache_model (self.mdl);
-		QBUILTIN(qb::precache_model, self->mdl.bits ());
+		bi::precache_model (self->mdl);
 		// precache_model (self.ad_headmdl);
-		QBUILTIN(qb::precache_model, self->ad_headmdl.bits ());
+		bi::precache_model (self->ad_headmdl);
 		// precache_model (self.ad_gib1mdl);
-		QBUILTIN(qb::precache_model, self->ad_gib1mdl.bits ());
+		bi::precache_model (self->ad_gib1mdl);
 		// precache_model (self.ad_gib2mdl);
-		QBUILTIN(qb::precache_model, self->ad_gib2mdl.bits ());
+		bi::precache_model (self->ad_gib2mdl);
 	}
 	// self.ad_gib1frame = 9;
 	self.set (&qfields::ad_gib1frame, 9.0f);
@@ -2266,35 +2259,35 @@ void ad_monster_spider ()
 	// self.ad_idle_soundcom2 = "spider/hiss3.wav";
 	self.set (&qfields::ad_idle_soundcom2, game::Str (QSTR(69555, "spider/hiss3.wav")));
 	// precache_sound (self.ad_idle_sound);
-	QBUILTIN(qb::precache_sound, self->ad_idle_sound.bits ());
+	bi::precache_sound (self->ad_idle_sound);
 	// precache_sound (self.ad_idle_sound2);
-	QBUILTIN(qb::precache_sound, self->ad_idle_sound2.bits ());
+	bi::precache_sound (self->ad_idle_sound2);
 	// precache_sound (self.ad_idle_soundcom);
-	QBUILTIN(qb::precache_sound, self->ad_idle_soundcom.bits ());
+	bi::precache_sound (self->ad_idle_soundcom);
 	// precache_sound (self.ad_idle_soundcom2);
-	QBUILTIN(qb::precache_sound, self->ad_idle_soundcom2.bits ());
+	bi::precache_sound (self->ad_idle_soundcom2);
 	// precache_sound("spider/death1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69544, "spider/death1.wav"));
+	bi::precache_sound (QSTRS(69544, "spider/death1.wav"));
 	// self.ad_pain_sound = "spider/pain1.wav";
 	self.set (&qfields::ad_pain_sound, game::Str (QSTR(69417, "spider/pain1.wav")));
 	// self.ad_pain_sound2 = "spider/pain2.wav";
 	self.set (&qfields::ad_pain_sound2, game::Str (QSTR(69418, "spider/pain2.wav")));
 	// precache_sound(self.ad_pain_sound);
-	QBUILTIN(qb::precache_sound, self->ad_pain_sound.bits ());
+	bi::precache_sound (self->ad_pain_sound);
 	// precache_sound(self.ad_pain_sound2);
-	QBUILTIN(qb::precache_sound, self->ad_pain_sound2.bits ());
+	bi::precache_sound (self->ad_pain_sound2);
 	// precache_sound("spider/miss.wav");
-	QBUILTIN(qb::precache_sound, QSTR(67638, "spider/miss.wav"));
+	bi::precache_sound (QSTRS(67638, "spider/miss.wav"));
 	// precache_sound("spider/attackmunch.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69542, "spider/attackmunch.wav"));
+	bi::precache_sound (QSTRS(69542, "spider/attackmunch.wav"));
 	// precache_sound("spider/attacktear.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69543, "spider/attacktear.wav"));
+	bi::precache_sound (QSTRS(69543, "spider/attacktear.wav"));
 	// precache_sound("spider/jumpland.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69556, "spider/jumpland.wav"));
+	bi::precache_sound (QSTRS(69556, "spider/jumpland.wav"));
 	// self.ad_sight_sound = "spider/hiss1.wav";
 	self.set (&qfields::ad_sight_sound, game::Str (QSTR(69557, "spider/hiss1.wav")));
 	// precache_sound (self.ad_sight_sound);
-	QBUILTIN(qb::precache_sound, self->ad_sight_sound.bits ());
+	bi::precache_sound (self->ad_sight_sound);
 	// if (self.ad_classtype != ad_CT_CACHESPIDER) ad_setup_spider();
 	if (self->ad_classtype != G->ad_CT_CACHESPIDER)
 	{
@@ -2491,11 +2484,11 @@ void ad_minion_spider (glm::vec3 ad_minion_org, int ad_minion_targ)
 	// ad_update_minioncount(self.owner, 1);  // Update spawn counters
 	qc::ad_update_minioncount(QI(self->owner.bits ()), 1.0f);
 	// ad_minion = spawn();
-	ad_minion = QBUILTINI(qb::spawn);
+	ad_minion = bi::spawn ().ofs ();
 	// ad_minion.classname = "monster_spider"; // For function searching
 	Ent (ad_minion).set (&qfields::classname, game::Str (QSTR(57080, "monster_spider")));
 	// setorigin(ad_minion, ad_minion_org);   // Move to new location
-	QBUILTIN(qb::setorigin, ad_minion, ad_minion_org);
+	bi::setorigin (Ent (ad_minion), ad_minion_org);
 	// ad_minion.owner = self.owner;    // Spawner Parent Link
 	Ent (ad_minion).set (&qfields::owner, self->owner);
 	// self.owner = ad_minion;     // Stop gibs interacting with minion

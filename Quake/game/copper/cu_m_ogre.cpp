@@ -18,13 +18,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int vectoyaw = 12;
-constexpr int makevectors = 2;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
-constexpr int remove = 14;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -184,6 +177,7 @@ constexpr int cu_monster_ogre_marksman = 22926;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -271,7 +265,7 @@ glm::vec3 cu_OgreAimGrenade (glm::vec3 dest, float speed)
 		cu_theta = 18.0f;
 	}
 	// cu_a = vectoyaw(dest);
-	cu_a = QBUILTINF(qb::vectoyaw, dest);
+	cu_a = bi::vectoyaw (dest);
 	// cu_angs = '0 0 0';
 	cu_angs = glm::vec3(0.0f, 0.0f, 0.0f);
 	// cu_angs_y = cu_a;
@@ -304,7 +298,7 @@ glm::vec3 cu_OgreAimGrenade (glm::vec3 dest, float speed)
 	}
 	cu_angs.x = 0.0f - cu_theta;
 	// makevectors(cu_angs);
-	QBUILTIN(qb::makevectors, cu_angs);
+	bi::makevectors (cu_angs);
 	// return v_forward * speed;
 	return G->v_forward * speed;
 }
@@ -322,7 +316,7 @@ void cu_OgreFireGrenade ()
 	// sound (self, cu_CHAN_WEAPON, "weapons/grenade.wav", 1, cu_ATTN_NORM);
 	qc::sound(G->self.ofs (), G->TRUE_, QSTR(56878, "weapons/grenade.wav"), 1.0f, G->TRUE_);
 	// makevectors (self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// cu_gorg = self.origin + v_forward * 16;
 	cu_gorg = self->origin + (G->v_forward * 16.0f);
 	// cu_gvel = cu_OgreAimGrenade(cu_enemy_vispos() - cu_gorg, 632);
@@ -396,7 +390,7 @@ void cu_chainsaw (float cu_side)
 	if (cu_side != 0.0f)
 	{
 		// makevectors (self.angles);
-		QBUILTIN(qb::makevectors, E(G->self)->angles);
+		bi::makevectors (E(G->self)->angles);
 		// if (cu_side == 1)
 		if (cu_side == 1.0f)
 		{
@@ -2095,9 +2089,9 @@ void cu_monster_ogre_spawn ()
 	// self.solid = cu_SOLID_SLIDEBOX;
 	game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// setmodel (self, "progs/ogre.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(55360, "progs/ogre.mdl"));
+	bi::setmodel (G->self, QSTRS(55360, "progs/ogre.mdl"));
 	// setsize (self, cu_VEC_HULL2_MIN, '32 32 40');
-	QBUILTIN(qb::setsize, G->self, G->VEC_HULL2_MIN_, glm::vec3(32.0f, 32.0f, 40.0f));
+	bi::setsize (G->self, G->VEC_HULL2_MIN_, glm::vec3(32.0f, 32.0f, 40.0f));
 	// self.health = 200;
 	game::self ().set (&qfields::health, 200.0f);
 	// self.cu_th_stand = cu_ogre_stand1;
@@ -2175,34 +2169,34 @@ void cu_monster_ogre ()
 	if (G->deathmatch != 0.0f)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
 	// precache_model ("progs/ogre.mdl");
-	QBUILTIN(qb::precache_model, QSTR(55360, "progs/ogre.mdl"));
+	bi::precache_model (QSTRS(55360, "progs/ogre.mdl"));
 	// precache_model ("progs/h_ogre.mdl");
-	QBUILTIN(qb::precache_model, QSTR(53709, "progs/h_ogre.mdl"));
+	bi::precache_model (QSTRS(53709, "progs/h_ogre.mdl"));
 	// precache_model ("progs/grenade.mdl");
-	QBUILTIN(qb::precache_model, QSTR(54214, "progs/grenade.mdl"));
+	bi::precache_model (QSTRS(54214, "progs/grenade.mdl"));
 	// precache_sound ("ogre/ogdrag.wav");
-	QBUILTIN(qb::precache_sound, QSTR(53625, "ogre/ogdrag.wav"));
+	bi::precache_sound (QSTRS(53625, "ogre/ogdrag.wav"));
 	// precache_sound ("ogre/ogdth.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55577, "ogre/ogdth.wav"));
+	bi::precache_sound (QSTRS(55577, "ogre/ogdth.wav"));
 	// precache_sound ("ogre/ogidle.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55578, "ogre/ogidle.wav"));
+	bi::precache_sound (QSTRS(55578, "ogre/ogidle.wav"));
 	// precache_sound ("ogre/ogidle2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55579, "ogre/ogidle2.wav"));
+	bi::precache_sound (QSTRS(55579, "ogre/ogidle2.wav"));
 	// precache_sound ("ogre/ogpain1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55580, "ogre/ogpain1.wav"));
+	bi::precache_sound (QSTRS(55580, "ogre/ogpain1.wav"));
 	// precache_sound ("ogre/ogsawatk.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55581, "ogre/ogsawatk.wav"));
+	bi::precache_sound (QSTRS(55581, "ogre/ogsawatk.wav"));
 	// precache_sound ("ogre/ogwake.wav");
-	QBUILTIN(qb::precache_sound, QSTR(53628, "ogre/ogwake.wav"));
+	bi::precache_sound (QSTRS(53628, "ogre/ogwake.wav"));
 	// self.health = 200;
 	game::self ().set (&qfields::health, 200.0f);
 	// setsize (self, cu_VEC_HULL2_MIN, '32 32 40');
-	QBUILTIN(qb::setsize, G->self, G->VEC_HULL2_MIN_, glm::vec3(32.0f, 32.0f, 40.0f));
+	bi::setsize (G->self, G->VEC_HULL2_MIN_, glm::vec3(32.0f, 32.0f, 40.0f));
 	// if ( cu_monster_spawnsetup( cu_monster_ogre_spawner ) ) return;
 	t0 = qc::cu_monster_spawnsetup(G->cu_monster_ogre_spawner.num ()) != 0.0f;
 	if (QI(t0))

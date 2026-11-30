@@ -25,26 +25,6 @@ constexpr int origin_z = 12;
 } // namespace fld
 namespace qb
 {
-constexpr int checkclient = 16;
-constexpr int vectoyaw = 12;
-constexpr int dprint = 22;
-constexpr int ftos = 23;
-constexpr int find = 17;
-constexpr int spawn = 13;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
-constexpr int setorigin = 3;
-constexpr int vectoangles = 44;
-constexpr int particleeffectnum = 9676;
-constexpr int particle = 42;
-constexpr int makevectors = 2;
-constexpr int traceline = 15;
-constexpr int ChangeYaw = 43;
-constexpr int droptofloor = 30;
-constexpr int vtos = 24;
-constexpr int remove = 14;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -231,6 +211,8 @@ constexpr int ad_monster_icegolem_wavetrig = 19163;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -260,7 +242,7 @@ float ad_iceg_FindTarget ()
 		return 0.0f;
 	}
 	// ad_client = checkclient ();
-	ad_client = QBUILTINI(qb::checkclient);
+	ad_client = bi::checkclient ().ofs ();
 	// if (!ad_client) return ad_FALSE;
 	if (!ad_client)
 	{
@@ -301,7 +283,7 @@ float ad_iceg_FindTarget ()
 	// self.goalentity = self.enemy;  // Focus on enemy
 	self.set (&qfields::goalentity, self->enemy);
 	// self.ideal_yaw = vectoyaw(self.enemy.origin - self.origin);
-	QBUILTIN(qb::vectoyaw, E(self->enemy)->origin - self->origin);
+	bi::vectoyaw (E(self->enemy)->origin - self->origin);
 	self.set (&qfields::ideal_yaw, F(OFS_RETURN));
 	// return ad_TRUE;
 	return G->TRUE_;
@@ -334,19 +316,19 @@ void ad_iceg_WaveSetupHP ()
 		self.set (&qfields::ad_bosswavetrig, t0);
 		// dprint("\b[BOSS]\b Wave ("); dprint(ftos(self.ad_bosswave));
 	}
-	QBUILTIN(qb::dprint, QSTR(69817, "...... Wave ("));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, self->ad_bosswave));
+	bi::dprint (QSTRS(69817, "...... Wave ("));
+	bi::dprint (bi::ftos (self->ad_bosswave));
 	// dprint(" / "); dprint(ftos(self.ad_bosswavetotal));
-	QBUILTIN(qb::dprint, QSTR(66996, " / "));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, self->ad_bosswavetotal));
+	bi::dprint (QSTRS(66996, " / "));
+	bi::dprint (bi::ftos (self->ad_bosswavetotal));
 	// dprint(") HP ("); dprint(ftos(self.health));
-	QBUILTIN(qb::dprint, QSTR(67610, ") HP ("));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, self->health));
+	bi::dprint (QSTRS(67610, ") HP ("));
+	bi::dprint (bi::ftos (self->health));
 	// dprint(") Trig ("); dprint(ftos(self.ad_bosswavetrig));
-	QBUILTIN(qb::dprint, QSTR(67612, ") Trig ("));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, self->ad_bosswavetrig));
+	bi::dprint (QSTRS(67612, ") Trig ("));
+	bi::dprint (bi::ftos (self->ad_bosswavetrig));
 	// dprint(")\n");
-	QBUILTIN(qb::dprint, QSTR(62831, ")\n"));
+	bi::dprint (QSTRS(62831, ")\n"));
 	// };
 }
 
@@ -383,7 +365,7 @@ float ad_iceg_WaveCheck ()
 		if (QI(QCPP_SNE(E(G->self)->noise, QSTR(53425, ""))))
 		{
 			// self.ad_attachment2 = find(world, targetname, self.noise);
-			QBUILTIN(qb::find, G->world, fld::targetname, E(G->self)->noise.bits ());
+			bi::find (G->world, fld::targetname, E(G->self)->noise);
 			game::self ().set (&qfields::ad_attachment2, Ent (I(OFS_RETURN)));
 			// if (self.ad_attachment2.ad_classtype == ad_CT_MONICEGOLEMWAVE) {
 			if (E(E(G->self)->ad_attachment2)->ad_classtype == G->ad_CT_MONICEGOLEMWAVE)
@@ -1149,7 +1131,7 @@ void ad_iceg_shardtrail ()
 	int ad_oring, t0, t1;
 	glm::vec3 v0;
 	// ad_oring = spawn();
-	ad_oring = QBUILTINI(qb::spawn);
+	ad_oring = bi::spawn ().ofs ();
 	// ad_oring.owner = self;
 	Ent (ad_oring).set (&qfields::owner, G->self);
 	// ad_oring.solid = ad_SOLID_NOT;   // No interaction with world
@@ -1157,11 +1139,11 @@ void ad_iceg_shardtrail ()
 	// ad_oring.movetype = ad_MOVETYPE_NONE;  // Static item, no movement
 	Ent (ad_oring).set (&qfields::movetype, 0.0f);
 	// setmodel(ad_oring, ad_MODEL_PROJ_RINGBLAST);
-	QBUILTIN(qb::setmodel, ad_oring, G->ad_MODEL_PROJ_RINGBLAST);
+	bi::setmodel (Ent (ad_oring), Str (G->ad_MODEL_PROJ_RINGBLAST));
 	// setsize(ad_oring, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-	QBUILTIN(qb::setsize, ad_oring, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (Ent (ad_oring), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// setorigin(ad_oring, self.origin);
-	QBUILTIN(qb::setorigin, ad_oring, self->origin);
+	bi::setorigin (Ent (ad_oring), self->origin);
 	// ad_oring.alpha = 0.5;
 	Ent (ad_oring).set (&qfields::alpha, 0.5f);
 	// ad_oring.skin = 3;
@@ -1170,7 +1152,7 @@ void ad_iceg_shardtrail ()
 	QSETV(OFS_RETURN, qbi::normalize(self->velocity));
 	self.set (&qfields::pos2, QV(OFS_RETURN));
 	// ad_oring.angles = vectoangles(self.pos2);
-	QBUILTIN(qb::vectoangles, self->pos2);
+	bi::vectoangles (self->pos2);
 	Ent (ad_oring).set (&qfields::angles, QV(OFS_RETURN));
 	// ad_oring.think = ad_iceg_shardanimate;
 	Ent (ad_oring).set (&qfields::think, G->ad_iceg_shardanimate);
@@ -1185,7 +1167,7 @@ void ad_iceg_shardtrail ()
 		if (G->ad_ext_dppart != 0.0f)
 		{
 			// self.ad_traileffectnum = particleeffectnum(ad_DPP_TRPLASMA);
-			QBUILTIN(qb::particleeffectnum, G->ad_DPP_TRPLASMA);
+			bi::particleeffectnum (Str (G->ad_DPP_TRPLASMA));
 			self.set (&qfields::ad_traileffectnum, F(OFS_RETURN));
 			// self.effects = 0;
 			self.set (&qfields::effects, 0.0f);
@@ -1203,13 +1185,13 @@ void ad_iceg_shardtrail ()
 		self.set (&qfields::lip, QF(t0));
 		// particle (self.origin, self.oldorigin, self.lip, 8 + rint(random()*8));
 		t0 = QI(8.0f + qbi::rint(qbi::random() * 8.0f));
-		QBUILTIN(qb::particle, self->origin, self->oldorigin, self->lip, t0);
+		bi::particle (self->origin, self->oldorigin, self->lip, QF (t0));
 		// self.lip = 198 + rint(random()*4);
 		t0 = QI(198.0f + qbi::rint(qbi::random() * 4.0f));
 		self.set (&qfields::lip, QF(t0));
 		// particle (self.origin, self.oldorigin, self.lip, 4 + rint(random()*4));
 		t0 = QI(4.0f + qbi::rint(qbi::random() * 4.0f));
-		QBUILTIN(qb::particle, self->origin, self->oldorigin, self->lip, t0);
+		bi::particle (self->origin, self->oldorigin, self->lip, QF (t0));
 	}
 	// self.think = ad_iceg_shardtrail;
 	self.set (&qfields::think, G->ad_iceg_shardtrail);
@@ -1263,7 +1245,7 @@ void ad_iceg_icestorm (int ad_targ)
 	}
 	qc::ad_ai_face();
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// if (ad_targ.ad_bsporigin) ad_targ_org = ad_bmodel_origin(ad_targ);
 	if (E(ad_targ)->ad_bsporigin != 0.0f)
 	{
@@ -1618,7 +1600,7 @@ void ad_iceg_ceilingrubble ()
 		return;
 	}
 	// traceline(self.enemy.origin, self.enemy.origin+'0 0 1024', ad_TRUE, self.enemy);
-	QBUILTIN(qb::traceline, E(self->enemy)->origin, E(self->enemy)->origin + glm::vec3(0.0f, 0.0f, 1024.0f), G->TRUE_, self->enemy.bits ());
+	bi::traceline (E(self->enemy)->origin, E(self->enemy)->origin + glm::vec3(0.0f, 0.0f, 1024.0f), G->TRUE_, self->enemy);
 	// self.pos2 = trace_endpos;
 	self.set (&qfields::pos2, G->trace_endpos);
 	// if (vlen(self.enemy.origin - self.pos2) < 64) return;
@@ -1628,7 +1610,7 @@ void ad_iceg_ceilingrubble ()
 		return;
 	}
 	// self.ad_attachment = spawn();
-	QBUILTIN(qb::spawn);
+	bi::spawn ();
 	self.set (&qfields::ad_attachment, Ent (I(OFS_RETURN)));
 	// self.ad_attachment.origin = trace_endpos - self.dest2;
 	Ent (self->ad_attachment).set (&qfields::origin, G->trace_endpos - self->dest2);
@@ -2014,10 +1996,10 @@ void ad_iceg_aiturn ()
 			self.set (&qfields::pos1, v0);
 			// self.ideal_yaw = vectoyaw(self.pos1 - self.origin);
 		}
-		QBUILTIN(qb::vectoyaw, self->pos1 - self->origin);
+		bi::vectoyaw (self->pos1 - self->origin);
 		self.set (&qfields::ideal_yaw, F(OFS_RETURN));
 		// ChangeYaw ();
-		QBUILTIN(qb::ChangeYaw);
+		bi::ChangeYaw ();
 		// if ((self.ideal_yaw - 10) > self.angles_y) self.ad_attack_elev = ad_TRUE;
 		if ((self->ideal_yaw - 10.0f) > self->angles.y)
 		{
@@ -2208,7 +2190,7 @@ void ad_iceg_waveb13 ()
 		// ad_trigger_ent(self.ad_enemytarget, self);
 		qc::ad_trigger_ent(QI(self->ad_enemytarget.bits ()), G->self.ofs ());
 		// self.ad_enemytarget = find(world, targetname, self.ad_attachment2.noise2);
-		QBUILTIN(qb::find, G->world, fld::targetname, E(self->ad_attachment2)->noise2.bits ());
+		bi::find (G->world, fld::targetname, E(self->ad_attachment2)->noise2);
 		self.set (&qfields::ad_enemytarget, Ent (I(OFS_RETURN)));
 	}
 	// };
@@ -2414,13 +2396,13 @@ void ad_iceg_waveboundary ()
 	const FnFrame frame (fnum::ad_iceg_waveboundary);
 	const Ent self = game::self ();
 	// self.ad_enemytarget = find(world, targetname, self.ad_attachment2.noise1);
-	QBUILTIN(qb::find, G->world, fld::targetname, E(self->ad_attachment2)->noise1.bits ());
+	bi::find (G->world, fld::targetname, E(self->ad_attachment2)->noise1);
 	self.set (&qfields::ad_enemytarget, Ent (I(OFS_RETURN)));
 	// if (!self.ad_enemytarget) {
 	if (!self->ad_enemytarget)
 	{
 		// self.ad_enemytarget = find(world, targetname, self.ad_attachment2.noise2);
-		QBUILTIN(qb::find, G->world, fld::targetname, E(self->ad_attachment2)->noise2.bits ());
+		bi::find (G->world, fld::targetname, E(self->ad_attachment2)->noise2);
 		self.set (&qfields::ad_enemytarget, Ent (I(OFS_RETURN)));
 		// if (!self.ad_enemytarget) self.ad_enemytarget = self.enemy;
 		if (!self->ad_enemytarget)
@@ -3308,9 +3290,9 @@ void ad_iceg_setup ()
 	// self.movetype = ad_MOVETYPE_STEP;
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, self.mdl);     // Setup model
-	QBUILTIN(qb::setmodel, G->self, self->mdl.bits ());
+	bi::setmodel (G->self, self->mdl);
 	// setsize (self, self.ad_bbmins, self.ad_bbmaxs); // Restore BB size
-	QBUILTIN(qb::setsize, G->self, self->ad_bbmins, self->ad_bbmaxs);
+	bi::setsize (G->self, self->ad_bbmins, self->ad_bbmaxs);
 	// self.velocity = '0 0 0';  // Make sure stationary
 	self.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.deadflag = ad_DEAD_NO;  // used to stop death re-triggering
@@ -3385,35 +3367,35 @@ void ad_iceg_setup ()
 	// self.origin_z = self.origin_z + 1;
 	QSETF(G->self, fld::origin_z, 609601, self->origin.z + 1.0f);
 	// droptofloor();
-	QBUILTIN(qb::droptofloor);
+	bi::droptofloor ();
 	// if (!ad_walkmove(0,0)) {
 	t0 = QI(qc::ad_walkmove(0.0f, 0.0f));
 	if (!t0)
 	{
 		// dprint ("\b[STUCK]\b "); dprint (self.classname);
-		QBUILTIN(qb::dprint, QSTR(68037, "....... "));
-		QBUILTIN(qb::dprint, self->classname.bits ());
+		bi::dprint (QSTRS(68037, "....... "));
+		bi::dprint (self->classname);
 		// dprint (" at "); dprint (vtos(self.origin));
-		QBUILTIN(qb::dprint, QSTR(53810, " at "));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::vtos, self->origin));
+		bi::dprint (QSTRS(53810, " at "));
+		bi::dprint (bi::vtos (self->origin));
 		// dprint ("\n");
-		QBUILTIN(qb::dprint, QSTR(53510, "\n"));
+		bi::dprint (QSTRS(53510, "\n"));
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 	}
 	// if (self.ad_tethertarget != "") {
 	if (QI(QCPP_SNE(self->ad_tethertarget, QSTR(53425, ""))))
 	{
 		// self.ad_movelast = find(world,targetname,self.ad_tethertarget);
-		QBUILTIN(qb::find, G->world, fld::targetname, self->ad_tethertarget.bits ());
+		bi::find (G->world, fld::targetname, self->ad_tethertarget);
 		self.set (&qfields::ad_movelast, Ent (I(OFS_RETURN)));
 		// if (self.ad_movelast.ad_classtype != ad_CT_PATHCORNER) {
 		if (E(self->ad_movelast)->ad_classtype != G->ad_PARTICLE_STYLE_BLASTBELT)
 		{
 			// dprint("\b[ICEG]\b Tether marker not path_corner!\n");
-			QBUILTIN(qb::dprint, QSTR(70235, "...... Tether marker not path_corner!\n"));
+			bi::dprint (QSTRS(70235, "...... Tether marker not path_corner!\n"));
 			// ad_spawn_marker(self.ad_movelast.origin, ad_SPNMARK_YELLOW);
 			qc::ad_spawn_marker(E(self->ad_movelast)->origin, G->cVR_OffHand);
 			// self.ad_movelast = world;
@@ -3459,17 +3441,17 @@ void ad_monster_icegolem ()
 	// self.mdl = "progs/mon_bossicegolem.mdl";
 	self.set (&qfields::mdl, game::Str (QSTR(70236, "progs/mon_bossicegolem.mdl")));
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, self->mdl.bits ());
+	bi::precache_model (self->mdl);
 	// precache_model (ad_MODEL_PROJ_RINGSHOCK); // Ground shockwave
-	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_RINGSHOCK);
+	bi::precache_model (Str (G->ad_MODEL_PROJ_RINGSHOCK));
 	// precache_model (ad_MODEL_PROJ_RINGBLAST); // Ice ring shockwave
-	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_RINGBLAST);
+	bi::precache_model (Str (G->ad_MODEL_PROJ_RINGBLAST));
 	// precache_model (ad_MODEL_PROJ_GROCK1);  // Golem rocks
-	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_GROCK1);
+	bi::precache_model (Str (G->ad_MODEL_PROJ_GROCK1));
 	// precache_model (ad_MODEL_PROJ_GROCK2);
-	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_GROCK2);
+	bi::precache_model (Str (G->ad_MODEL_PROJ_GROCK2));
 	// precache_model (ad_MODEL_PROJ_GSHARD);  // Ice shards
-	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_GSHARD);
+	bi::precache_model (Str (G->ad_MODEL_PROJ_GSHARD));
 	// self.ad_gib1mdl = ad_MODEL_PROJ_GROCK1; // small golem rock
 	self.set (&qfields::ad_gib1mdl, game::Str (G->ad_MODEL_PROJ_GROCK1));
 	// self.ad_gib2mdl = ad_MODEL_PROJ_GROCK2; // medium golem rock
@@ -3486,43 +3468,43 @@ void ad_monster_icegolem ()
 	// self.ad_idle_soundcom2 = "golem/idle2b.wav";
 	self.set (&qfields::ad_idle_soundcom2, game::Str (QSTR(69212, "golem/idle2b.wav")));
 	// precache_sound (self.ad_idle_sound);
-	QBUILTIN(qb::precache_sound, self->ad_idle_sound.bits ());
+	bi::precache_sound (self->ad_idle_sound);
 	// precache_sound (self.ad_idle_sound2);
-	QBUILTIN(qb::precache_sound, self->ad_idle_sound2.bits ());
+	bi::precache_sound (self->ad_idle_sound2);
 	// precache_sound (self.ad_idle_soundcom);
-	QBUILTIN(qb::precache_sound, self->ad_idle_soundcom.bits ());
+	bi::precache_sound (self->ad_idle_soundcom);
 	// precache_sound (self.ad_idle_soundcom2);
-	QBUILTIN(qb::precache_sound, self->ad_idle_soundcom2.bits ());
+	bi::precache_sound (self->ad_idle_soundcom2);
 	// precache_sound ("golem/wakestatue.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69207, "golem/wakestatue.wav"));
+	bi::precache_sound (QSTRS(69207, "golem/wakestatue.wav"));
 	// precache_sound ("golem/melee_swipe.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69201, "golem/melee_swipe.wav"));
+	bi::precache_sound (QSTRS(69201, "golem/melee_swipe.wav"));
 	// precache_sound ("golem/melee_punch.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69203, "golem/melee_punch.wav"));
+	bi::precache_sound (QSTRS(69203, "golem/melee_punch.wav"));
 	// precache_sound ("golem/melee_pound.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69202, "golem/melee_pound.wav"));
+	bi::precache_sound (QSTRS(69202, "golem/melee_pound.wav"));
 	// precache_sound ("golem/groundslam.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69204, "golem/groundslam.wav"));
+	bi::precache_sound (QSTRS(69204, "golem/groundslam.wav"));
 	// precache_sound (ad_SOUND_BRK_ROCK);
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_BRK_ROCK);
+	bi::precache_sound (Str (G->ad_SOUND_BRK_ROCK));
 	// precache_sound (ad_SOUND_IMP_ROCK1);
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_IMP_ROCK1);
+	bi::precache_sound (Str (G->ad_SOUND_IMP_ROCK1));
 	// precache_sound (ad_SOUND_IMP_ROCK2);
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_IMP_ROCK2);
+	bi::precache_sound (Str (G->ad_SOUND_IMP_ROCK2));
 	// if (self.ad_brkobj1 == "") self.ad_brkobj1 = ad_MODEL_BRK_ROCK1A;
 	if (QCPP_SEQ(self->ad_brkobj1, QSTR(53425, "")))
 	{
 		self.set (&qfields::ad_brkobj1, game::Str (G->ad_MODEL_BRK_ROCK1A));
 	}
 	// precache_model (self.ad_brkobj1);
-	QBUILTIN(qb::precache_model, self->ad_brkobj1.bits ());
+	bi::precache_model (self->ad_brkobj1);
 	// if (self.ad_brkobj2 == "") self.ad_brkobj2 = ad_MODEL_BRK_ROCK1B;
 	if (QCPP_SEQ(self->ad_brkobj2, QSTR(53425, "")))
 	{
 		self.set (&qfields::ad_brkobj2, game::Str (G->ad_MODEL_BRK_ROCK1B));
 	}
 	// precache_model (self.ad_brkobj2);
-	QBUILTIN(qb::precache_model, self->ad_brkobj2.bits ());
+	bi::precache_model (self->ad_brkobj2);
 	// if (ad_CheckZeroVector(self.dest1)) self.dest1 = '80 8 1';
 	t0 = qc::ad_CheckZeroVector(self->dest1) != 0.0f;
 	if (QI(t0))
@@ -3559,31 +3541,31 @@ void ad_monster_icegolem ()
 		self.set (&qfields::ad_brkfade, 4.0f);
 	}
 	// precache_sound ("golem/icestorm.wav");
-	QBUILTIN(qb::precache_sound, QSTR(70231, "golem/icestorm.wav"));
+	bi::precache_sound (QSTRS(70231, "golem/icestorm.wav"));
 	// precache_sound ("golem/iceshard1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(70225, "golem/iceshard1.wav"));
+	bi::precache_sound (QSTRS(70225, "golem/iceshard1.wav"));
 	// precache_sound ("golem/iceshard2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(70226, "golem/iceshard2.wav"));
+	bi::precache_sound (QSTRS(70226, "golem/iceshard2.wav"));
 	// precache_sound ("golem/iceshard3.wav");
-	QBUILTIN(qb::precache_sound, QSTR(70227, "golem/iceshard3.wav"));
+	bi::precache_sound (QSTRS(70227, "golem/iceshard3.wav"));
 	// precache_sound ("golem/iceshard_impact.wav");
-	QBUILTIN(qb::precache_sound, QSTR(67654, "golem/iceshard_impact.wav"));
+	bi::precache_sound (QSTRS(67654, "golem/iceshard_impact.wav"));
 	// precache_model (ad_SEXP_ICE_BIG);  // Shard impact (ne_ruin)
-	QBUILTIN(qb::precache_model, G->ad_SEXP_ICE_BIG);
+	bi::precache_model (Str (G->ad_SEXP_ICE_BIG));
 	// self.ad_pain_sound = "golem/pain1.wav";
 	self.set (&qfields::ad_pain_sound, game::Str (QSTR(69213, "golem/pain1.wav")));
 	// self.ad_pain_sound2 = "golem/pain2.wav";
 	self.set (&qfields::ad_pain_sound2, game::Str (QSTR(69214, "golem/pain2.wav")));
 	// precache_sound (self.ad_pain_sound);
-	QBUILTIN(qb::precache_sound, self->ad_pain_sound.bits ());
+	bi::precache_sound (self->ad_pain_sound);
 	// precache_sound (self.ad_pain_sound2);
-	QBUILTIN(qb::precache_sound, self->ad_pain_sound2.bits ());
+	bi::precache_sound (self->ad_pain_sound2);
 	// precache_sound ("golem/death.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69206, "golem/death.wav"));
+	bi::precache_sound (QSTRS(69206, "golem/death.wav"));
 	// self.ad_sight_sound = "golem/sight.wav";
 	self.set (&qfields::ad_sight_sound, game::Str (QSTR(69215, "golem/sight.wav")));
 	// precache_sound (self.ad_sight_sound);
-	QBUILTIN(qb::precache_sound, self->ad_sight_sound.bits ());
+	bi::precache_sound (self->ad_sight_sound);
 	// self.solid = ad_SOLID_NOT;   // No interaction with world
 	self.set (&qfields::solid, 0.0f);
 	// self.movetype = ad_MOVETYPE_NONE; // Static item, no movement
@@ -3625,7 +3607,7 @@ void ad_monster_icegolem ()
 	if (QCPP_SEQ(self->targetname, QSTR(53425, "")))
 	{
 		// dprint("\b[ICEGOLEM]\b Missing targetname name!\n");
-		QBUILTIN(qb::dprint, QSTR(70241, ".......... Missing targetname name!\n"));
+		bi::dprint (QSTRS(70241, ".......... Missing targetname name!\n"));
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// return;
@@ -3653,7 +3635,7 @@ void ad_monster_icegolem_wavetrig ()
 	// self.takedamage = ad_DAMAGE_NO;
 	self.set (&qfields::takedamage, 0.0f);
 	// setsize (self, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-	QBUILTIN(qb::setsize, G->self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (G->self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// };
 }
 } // namespace qc

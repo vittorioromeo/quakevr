@@ -21,15 +21,6 @@ constexpr int ad_jumprange_y = 3541;
 } // namespace fld
 namespace qb
 {
-constexpr int checkbottom = 35;
-constexpr int makevectors = 2;
-constexpr int vectoangles = 44;
-constexpr int setmodel = 4;
-constexpr int setorigin = 3;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
-constexpr int spawn = 13;
-constexpr int setsize = 5;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -286,6 +277,8 @@ constexpr int ad_monster_dfury = 13869;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -1806,7 +1799,7 @@ void ad_dfury_JumpTouch ()
 		return;
 	}
 	// if (!checkbottom(self)) {
-	t0 = QBUILTINF(qb::checkbottom, G->self);
+	t0 = bi::checkbottom (G->self);
 	if (!QI(t0))
 	{
 		// if (self.flags & ad_FL_ONGROUND) {
@@ -1877,7 +1870,7 @@ void ad_dfury_lunge4 ()
 	// self.touch = ad_dfury_JumpTouch;
 	self.set (&qfields::touch, G->ad_dfury_JumpTouch);
 	// makevectors (self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// self.velocity = (v_forward*self.ad_jumpdist_x) + ('0 0 1'*self.ad_jumpdist_z);
 	v0 = G->v_forward * self->ad_jumpdist.x;
 	v0 = v0 + (glm::vec3(0.0f, 0.0f, 1.0f) * self->ad_jumpdist.z);
@@ -2396,11 +2389,11 @@ void ad_dfury_magica_shot (float ad_offset)
 		ad_shotcount = 3.0f;
 		// ad_offang = vectoangles (self.enemy.origin - self.origin);
 	}
-	ad_offang = QBUILTINV(qb::vectoangles, E(self->enemy)->origin - self->origin);
+	ad_offang = bi::vectoangles (E(self->enemy)->origin - self->origin);
 	// ad_offang_y = ad_offang_y + ad_offset * 6;  // Arc offset
 	ad_offang.y = ad_offang.y + (ad_offset * 6.0f);
 	// makevectors (ad_offang);
-	QBUILTIN(qb::makevectors, ad_offang);
+	bi::makevectors (ad_offang);
 	// while (ad_shotcount > 0) {
 	for (;;)
 	{
@@ -2468,11 +2461,11 @@ void ad_dfury_magicb_shot ()
 		frame.loop ();
 		if (!(ad_shotcount > 0.0f)) break;
 		// ad_offang = vectoangles (self.enemy.origin - self.origin);
-		ad_offang = QBUILTINV(qb::vectoangles, E(self->enemy)->origin - self->origin);
+		ad_offang = bi::vectoangles (E(self->enemy)->origin - self->origin);
 		// ad_offang_y = ad_offang_y + ad_offset;
 		ad_offang.y = ad_offang.y + ad_offset;
 		// makevectors (ad_offang);
-		QBUILTIN(qb::makevectors, ad_offang);
+		bi::makevectors (ad_offang);
 		// ad_soffset = v_forward * 20 + v_up * (5 + random() * 10);
 		v0 = G->v_forward * 20.0f;
 		t2 = QI(qbi::random() * 10.0f);
@@ -2523,7 +2516,7 @@ void ad_dfury_attachment_finish ()
 		// self.alpha = 0.1;
 		self.set (&qfields::alpha, 0.100000001f);
 		// setmodel(self, "");
-		QBUILTIN(qb::setmodel, G->self, QSTR(53425, ""));
+		bi::setmodel (G->self, QSTRS(53425, ""));
 	}
 	// };
 }
@@ -2547,13 +2540,13 @@ void ad_dfury_attachment_setup (float ad_skincolor)
 		// self.ad_attachment.state = ad_TRUE;
 		Ent (self->ad_attachment).set (&qfields::state, G->TRUE_);
 		// setmodel(self.ad_attachment, self.ad_weaponglow);
-		QBUILTIN(qb::setmodel, self->ad_attachment.bits (), self->ad_weaponglow.bits ());
+		bi::setmodel (self->ad_attachment, self->ad_weaponglow);
 		// self.ad_attachment.alpha = 0.1;
 		Ent (self->ad_attachment).set (&qfields::alpha, 0.100000001f);
 		// self.ad_attachment.skin = ad_skincolor;
 		Ent (self->ad_attachment).set (&qfields::skin, ad_skincolor);
 		// setorigin(self.ad_attachment, self.origin);
-		QBUILTIN(qb::setorigin, self->ad_attachment.bits (), self->origin);
+		bi::setorigin (self->ad_attachment, self->origin);
 		// self.ad_attachment.angles = self.angles;
 		Ent (self->ad_attachment).set (&qfields::angles, self->angles);
 		// self.ad_attachment.nextthink = time + 0.15;
@@ -2581,7 +2574,7 @@ void ad_dfury_attachment_update ()
 	if (QF(t0) && QF(t1))
 	{
 		// setorigin(self.ad_attachment, self.origin);
-		QBUILTIN(qb::setorigin, self->ad_attachment.bits (), self->origin);
+		bi::setorigin (self->ad_attachment, self->origin);
 		// self.ad_attachment.angles = self.angles;
 		Ent (self->ad_attachment).set (&qfields::angles, self->angles);
 		// self.ad_attachment.frame = self.frame;
@@ -3603,21 +3596,21 @@ void ad_monster_dfury ()
 	// self.ad_gib3mdl = "progs/gib_knfoot_r.mdl";  // right foot
 	self.set (&qfields::ad_gib3mdl, game::Str (QSTR(68456, "progs/gib_knfoot_r.mdl")));
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, self->mdl.bits ());
+	bi::precache_model (self->mdl);
 	// precache_model (self.ad_headmdl);
-	QBUILTIN(qb::precache_model, self->ad_headmdl.bits ());
+	bi::precache_model (self->ad_headmdl);
 	// precache_model (self.ad_weaponglow);  // Glowing magical swords
-	QBUILTIN(qb::precache_model, self->ad_weaponglow.bits ());
+	bi::precache_model (self->ad_weaponglow);
 	// precache_model (ad_MODEL_PROJ_FURY1); // Vore spike ball with smoke trail
-	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_FURY1);
+	bi::precache_model (Str (G->ad_MODEL_PROJ_FURY1));
 	// precache_model (ad_MODEL_PROJ_FURY2); // Wizard spit with smoke trail
-	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_FURY2);
+	bi::precache_model (Str (G->ad_MODEL_PROJ_FURY2));
 	// precache_model (self.ad_gib1mdl);
-	QBUILTIN(qb::precache_model, self->ad_gib1mdl.bits ());
+	bi::precache_model (self->ad_gib1mdl);
 	// precache_model (self.ad_gib2mdl);
-	QBUILTIN(qb::precache_model, self->ad_gib2mdl.bits ());
+	bi::precache_model (self->ad_gib2mdl);
 	// precache_model (self.ad_gib3mdl);
-	QBUILTIN(qb::precache_model, self->ad_gib3mdl.bits ());
+	bi::precache_model (self->ad_gib3mdl);
 	// self.ad_gib3skin = 2;
 	self.set (&qfields::ad_gib3skin, 2.0f);
 	// self.ad_gib1sound = self.ad_gib2sound = ad_GIB_IMPACT_METALA;
@@ -3626,43 +3619,43 @@ void ad_monster_dfury ()
 	// self.ad_idle_sound = "hknight/idle.wav";
 	self.set (&qfields::ad_idle_sound, game::Str (QSTR(55566, "hknight/idle.wav")));
 	// precache_sound (self.ad_idle_sound);
-	QBUILTIN(qb::precache_sound, self->ad_idle_sound.bits ());
+	bi::precache_sound (self->ad_idle_sound);
 	// precache_sound ("hknight/attack1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55561, "hknight/attack1.wav"));
+	bi::precache_sound (QSTRS(55561, "hknight/attack1.wav"));
 	// precache_sound ("hknight/death1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55562, "hknight/death1.wav"));
+	bi::precache_sound (QSTRS(55562, "hknight/death1.wav"));
 	// self.ad_pain_sound = "hknight/pain1.wav";
 	self.set (&qfields::ad_pain_sound, game::Str (QSTR(55563, "hknight/pain1.wav")));
 	// precache_sound (self.ad_pain_sound);
-	QBUILTIN(qb::precache_sound, self->ad_pain_sound.bits ());
+	bi::precache_sound (self->ad_pain_sound);
 	// precache_sound ("hknight/hit.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55564, "hknight/hit.wav"));
+	bi::precache_sound (QSTRS(55564, "hknight/hit.wav"));
 	// self.ad_sight_sound = "dknight/dfury_sight.wav";
 	self.set (&qfields::ad_sight_sound, game::Str (QSTR(68940, "dknight/dfury_sight.wav")));
 	// precache_sound (self.ad_sight_sound);
-	QBUILTIN(qb::precache_sound, self->ad_sight_sound.bits ());
+	bi::precache_sound (self->ad_sight_sound);
 	// self.ad_meleehitsound = ad_GIB_SOUND_HEAVY2;
 	self.set (&qfields::ad_meleehitsound, game::Str (G->ad_GIB_SOUND_HEAVY2));
 	// precache_sound (self.ad_meleehitsound);
-	QBUILTIN(qb::precache_sound, self->ad_meleehitsound.bits ());
+	bi::precache_sound (self->ad_meleehitsound);
 	// precache_sound ("weapons/sword1a.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68693, "weapons/sword1a.wav"));
+	bi::precache_sound (QSTRS(68693, "weapons/sword1a.wav"));
 	// precache_sound ("weapons/sword1b.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68694, "weapons/sword1b.wav"));
+	bi::precache_sound (QSTRS(68694, "weapons/sword1b.wav"));
 	// precache_sound ("weapons/sword2a.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68716, "weapons/sword2a.wav"));
+	bi::precache_sound (QSTRS(68716, "weapons/sword2a.wav"));
 	// precache_sound ("weapons/sword2b.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68717, "weapons/sword2b.wav"));
+	bi::precache_sound (QSTRS(68717, "weapons/sword2b.wav"));
 	// precache_sound ("dknight/dfury_grunt1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68933, "dknight/dfury_grunt1.wav"));
+	bi::precache_sound (QSTRS(68933, "dknight/dfury_grunt1.wav"));
 	// precache_sound ("dknight/dfury_grunt2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68934, "dknight/dfury_grunt2.wav"));
+	bi::precache_sound (QSTRS(68934, "dknight/dfury_grunt2.wav"));
 	// precache_sound ("dknight/dfury_grunt3.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68930, "dknight/dfury_grunt3.wav"));
+	bi::precache_sound (QSTRS(68930, "dknight/dfury_grunt3.wav"));
 	// precache_sound ("dknight/dfury_grunt4.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68931, "dknight/dfury_grunt4.wav"));
+	bi::precache_sound (QSTRS(68931, "dknight/dfury_grunt4.wav"));
 	// precache_sound ("dknight/dfury_leap.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68932, "dknight/dfury_leap.wav"));
+	bi::precache_sound (QSTRS(68932, "dknight/dfury_leap.wav"));
 	// if (self.ad_poisonous) {
 	if (self->ad_poisonous != 0.0f)
 	{
@@ -3671,7 +3664,7 @@ void ad_monster_dfury ()
 		// self.ad_gibtype = ad_GIBTYPE_POISON; // Poisonous blood trails
 		self.set (&qfields::ad_gibtype, G->MOVETYPE_BOUNCE_);
 		// precache_model (ad_MODEL_PROJ_SHALGRN); // Green voreball
-		QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_SHALGRN);
+		bi::precache_model (Str (G->ad_MODEL_PROJ_SHALGRN));
 	}
 	// self.solid = ad_SOLID_NOT;    // No interaction with world
 	self.set (&qfields::solid, 0.0f);
@@ -3772,20 +3765,20 @@ void ad_monster_dfury ()
 	// self.ad_classmove = ad_MON_MOVEWALK;
 	self.set (&qfields::ad_classmove, G->TRUE_);
 	// self.ad_attachment = spawn();
-	QBUILTIN(qb::spawn);
+	bi::spawn ();
 	self.set (&qfields::ad_attachment, Ent (I(OFS_RETURN)));
 	// self.ad_attachment.owner = self;
 	Ent (self->ad_attachment).set (&qfields::owner, G->self);
 	// self.ad_attachment.ad_classtype = ad_CT_ATTACHMENT;
 	Ent (self->ad_attachment).set (&qfields::ad_classtype, G->VR_WZ_REACH_);
 	// setsize (self.ad_attachment, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-	QBUILTIN(qb::setsize, self->ad_attachment.bits (), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (self->ad_attachment, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// self.ad_attachment.movetype = ad_MOVETYPE_NONE;
 	Ent (self->ad_attachment).set (&qfields::movetype, 0.0f);
 	// self.ad_attachment.solid = ad_SOLID_NOT;
 	Ent (self->ad_attachment).set (&qfields::solid, 0.0f);
 	// setorigin(self.ad_attachment, self.origin);
-	QBUILTIN(qb::setorigin, self->ad_attachment.bits (), self->origin);
+	bi::setorigin (self->ad_attachment, self->origin);
 	// ad_monster_start();
 	qc::ad_monster_start();
 	// };

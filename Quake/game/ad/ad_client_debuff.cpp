@@ -22,7 +22,6 @@ constexpr int ad_burning_time = 3895;
 } // namespace fld
 namespace qb
 {
-constexpr int ftos = 23;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -42,6 +41,7 @@ constexpr int ad_ApplyFireDmg = 10357;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -458,22 +458,22 @@ void ad_ClientDeBuff ()
 		// stuffcmd(self, "v_cshift ");
 		qc::stuffcmd(G->self.ofs (), QSTR(67775, "v_cshift "));
 		// stuffcmd(self, ftos(rint(self.ad_cshift_col_x)));
-		QBUILTIN(qb::ftos, qbi::rint(E(G->self)->ad_cshift_col.x));
+		bi::ftos (qbi::rint(E(G->self)->ad_cshift_col.x));
 		qc::stuffcmd(G->self.ofs (), QI(F(OFS_RETURN)));
 		// stuffcmd(self, " ");
 		qc::stuffcmd(G->self.ofs (), QSTR(53739, " "));
 		// stuffcmd(self, ftos(rint(self.ad_cshift_col_y)));
-		QBUILTIN(qb::ftos, qbi::rint(E(G->self)->ad_cshift_col.y));
+		bi::ftos (qbi::rint(E(G->self)->ad_cshift_col.y));
 		qc::stuffcmd(G->self.ofs (), QI(F(OFS_RETURN)));
 		// stuffcmd(self, " ");
 		qc::stuffcmd(G->self.ofs (), QSTR(53739, " "));
 		// stuffcmd(self, ftos(rint(self.ad_cshift_col_z)));
-		QBUILTIN(qb::ftos, qbi::rint(E(G->self)->ad_cshift_col.z));
+		bi::ftos (qbi::rint(E(G->self)->ad_cshift_col.z));
 		qc::stuffcmd(G->self.ofs (), QI(F(OFS_RETURN)));
 		// stuffcmd(self, " ");
 		qc::stuffcmd(G->self.ofs (), QSTR(53739, " "));
 		// stuffcmd(self, ftos(rint(self.ad_cshift_den)));
-		QBUILTIN(qb::ftos, qbi::rint(E(G->self)->ad_cshift_den));
+		bi::ftos (qbi::rint(E(G->self)->ad_cshift_den));
 		qc::stuffcmd(G->self.ofs (), QI(F(OFS_RETURN)));
 		// stuffcmd(self, "\n");
 		qc::stuffcmd(G->self.ofs (), QSTR(53510, "\n"));

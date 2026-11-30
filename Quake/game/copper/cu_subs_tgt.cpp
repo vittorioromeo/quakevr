@@ -22,10 +22,6 @@ constexpr int targetname = 91;
 } // namespace fld
 namespace qb
 {
-constexpr int spawn = 13;
-constexpr int nextent = 41;
-constexpr int find = 17;
-constexpr int dprint = 22;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -56,6 +52,8 @@ constexpr int cu_SUB_VerifyTriggerable = 21868;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -291,7 +289,7 @@ int cu_SUB_UseTargetsDelay (int cu_delayedthink)
 	const Ent self = game::self ();
 	int cu_t;
 	// cu_t = spawn();
-	cu_t = QBUILTINI(qb::spawn);
+	cu_t = bi::spawn ().ofs ();
 	// cu_t.classname = "DelayedUse";
 	Ent (cu_t).set (&qfields::classname, game::Str (QSTR(54049, "DelayedUse")));
 	// cu_t.nextthink = time + self.delay;
@@ -359,7 +357,7 @@ void cu_SUB_PrintMessage ()
 		return;
 	}
 	// cu_client = nextent(world);
-	cu_client = QBUILTINI(qb::nextent, G->world);
+	cu_client = bi::nextent (G->world).ofs ();
 	// while (cu_client.flags & cu_FL_CLIENT)
 	for (;;)
 	{
@@ -390,7 +388,7 @@ void cu_SUB_PrintMessage ()
 			return;
 		}
 		// cu_client = nextent(cu_client);
-		cu_client = QBUILTINI(qb::nextent, cu_client);
+		cu_client = bi::nextent (Ent (cu_client)).ofs ();
 	}
 	// }
 	// }
@@ -404,7 +402,7 @@ int cu_SUB_UseNextTarget (int cu_t, int cu_tname)
 	const FnFrame frame (fnum::cu_SUB_UseNextTarget);
 	int cu_otemp, cu_stemp;
 	// cu_t = find (cu_t, targetname, cu_tname);
-	cu_t = QBUILTINI(qb::find, cu_t, fld::targetname, cu_tname);
+	cu_t = bi::find (Ent (cu_t), fld::targetname, Str (cu_tname)).ofs ();
 	// if (!cu_t) return world;
 	if (!cu_t)
 	{
@@ -485,7 +483,7 @@ float cu_SUB_UseTargetsAlt (int cu_fld)
 		return G->TRUE_;
 	}
 	// cu_t = spawn();
-	cu_t = QBUILTINI(qb::spawn);
+	cu_t = bi::spawn ().ofs ();
 	// cu_t.classname = "DelayedUse";
 	Ent (cu_t).set (&qfields::classname, game::Str (QSTR(54049, "DelayedUse")));
 	// cu_t.nextthink = time + self.delay;
@@ -517,7 +515,7 @@ void cu_SUB_UseTargetsByField (int cu_fld)
 	// cu_dprint5(cu_activator.classname," caused ",self.classname," to fire target '",self.cu_fld);
 	qc::cu_dprint5(QI(E(G->cu_activator)->classname.bits ()), QSTR(75671, " caused "), QI(self->classname.bits ()), QSTR(75672, " to fire target '"), QI(QCPP_LOADF(G->self, cu_fld)));
 	// dprint("'\n");
-	QBUILTIN(qb::dprint, QSTR(54074, "'\n"));
+	bi::dprint (QSTRS(54074, "'\n"));
 	// cu_act = cu_activator;
 	cu_act = G->cu_activator.ofs ();
 	// cu_t = world;
@@ -563,14 +561,14 @@ void cu_SUB_KillTargets (int cu_tname)
 	// cu_dprint5(cu_activator.classname," caused ",self.classname," to \bkill\b target '",cu_tname);
 	qc::cu_dprint5(QI(E(G->cu_activator)->classname.bits ()), QSTR(75671, " caused "), QI(self->classname.bits ()), QSTR(75675, " to .... target '"), cu_tname);
 	// dprint("'\n");
-	QBUILTIN(qb::dprint, QSTR(54074, "'\n"));
+	bi::dprint (QSTRS(54074, "'\n"));
 	// entity cu_t = world;
 	cu_t = G->world.ofs ();
 	// cu_t = find (cu_t, targetname, cu_tname);
 	for (;;)
 	{
 		frame.loop ();
-		cu_t = QBUILTINI(qb::find, cu_t, fld::targetname, cu_tname);
+		cu_t = bi::find (Ent (cu_t), fld::targetname, Str (cu_tname)).ofs ();
 		// if (!cu_t)
 		if (!cu_t)
 		{
@@ -595,7 +593,7 @@ int cu_SUB_UseCheck (float cu_hush)
 		// cu_dprint3("  \bwarning:\b  Activator was null!\n  user (self): ", self.classname, ", using player 1\n");
 		qc::cu_dprint3(QSTR(75676, "  ........  Activator was null!\n  user (self): "), QI(E(G->self)->classname.bits ()), QSTR(75677, ", using player 1\n"));
 		// cu_activator = nextent(world);
-		G->cu_activator = Ent (QBUILTINI(qb::nextent, G->world));
+		G->cu_activator = Ent (bi::nextent (G->world).ofs ());
 	}
 	// if (self.delay)
 	if (E(G->self)->delay != 0.0f)
@@ -805,7 +803,7 @@ void cu_SUB_UseRandomTarget ()
 				frame.loop ();
 				if (!(cu_randy > 0.0f)) break;
 				// cu_t = find (cu_t, targetname, self.target);
-				cu_t = QBUILTINI(qb::find, cu_t, fld::targetname, E(G->self)->target.bits ());
+				cu_t = bi::find (Ent (cu_t), fld::targetname, E(G->self)->target).ofs ();
 				// if (!cu_t) break;
 				if (!cu_t)
 				{
@@ -829,7 +827,7 @@ void cu_SUB_UseRandomTarget ()
 				frame.loop ();
 				if (!(cu_randy > 0.0f)) break;
 				// cu_t = find (cu_t, targetname, self.cu_target2);
-				cu_t = QBUILTINI(qb::find, cu_t, fld::targetname, E(G->self)->cu_target2.bits ());
+				cu_t = bi::find (Ent (cu_t), fld::targetname, E(G->self)->cu_target2).ofs ();
 				// if (!cu_t) break;
 				if (!cu_t)
 				{
@@ -853,7 +851,7 @@ void cu_SUB_UseRandomTarget ()
 				frame.loop ();
 				if (!(cu_randy > 0.0f)) break;
 				// cu_t = find (cu_t, targetname, self.cu_target3);
-				cu_t = QBUILTINI(qb::find, cu_t, fld::targetname, E(G->self)->cu_target3.bits ());
+				cu_t = bi::find (Ent (cu_t), fld::targetname, E(G->self)->cu_target3).ofs ();
 				// if (!cu_t) break;
 				if (!cu_t)
 				{
@@ -877,7 +875,7 @@ void cu_SUB_UseRandomTarget ()
 				frame.loop ();
 				if (!(cu_randy > 0.0f)) break;
 				// cu_t = find (cu_t, targetname, self.cu_target4);
-				cu_t = QBUILTINI(qb::find, cu_t, fld::targetname, E(G->self)->cu_target4.bits ());
+				cu_t = bi::find (Ent (cu_t), fld::targetname, E(G->self)->cu_target4).ofs ();
 				// if (!cu_t) break;
 				if (!cu_t)
 				{
@@ -923,7 +921,7 @@ void cu_SUB_UseRandomTarget ()
 		// cu_t = find (cu_t, targetname, self.killtarget);
 s784740:
 		frame.loop ();
-		cu_t = QBUILTINI(qb::find, cu_t, fld::targetname, E(G->self)->killtarget.bits ());
+		cu_t = bi::find (Ent (cu_t), fld::targetname, E(G->self)->killtarget).ofs ();
 		// cu_randy = cu_randy - 1;
 		cu_randy = cu_randy - 1.0f;
 		// if (!cu_t) break;
@@ -959,7 +957,7 @@ void cu_SUB_CountTargets ()
 		frame.loop ();
 		if (!QI(QCPP_SNE(self->target, G->cu_string_null))) break;
 		// cu_t = find(cu_t, targetname, self.target);
-		cu_t = QBUILTINI(qb::find, cu_t, fld::targetname, self->target.bits ());
+		cu_t = bi::find (Ent (cu_t), fld::targetname, self->target).ofs ();
 		// if (!cu_t) break;
 		if (!cu_t)
 		{
@@ -977,7 +975,7 @@ void cu_SUB_CountTargets ()
 		frame.loop ();
 		if (!QI(QCPP_SNE(self->cu_target2, G->cu_string_null))) break;
 		// cu_t = find(cu_t, targetname, self.cu_target2);
-		cu_t = QBUILTINI(qb::find, cu_t, fld::targetname, self->cu_target2.bits ());
+		cu_t = bi::find (Ent (cu_t), fld::targetname, self->cu_target2).ofs ();
 		// if (!cu_t) break;
 		if (!cu_t)
 		{
@@ -995,7 +993,7 @@ void cu_SUB_CountTargets ()
 		frame.loop ();
 		if (!QI(QCPP_SNE(self->cu_target3, G->cu_string_null))) break;
 		// cu_t = find(cu_t, targetname, self.cu_target3);
-		cu_t = QBUILTINI(qb::find, cu_t, fld::targetname, self->cu_target3.bits ());
+		cu_t = bi::find (Ent (cu_t), fld::targetname, self->cu_target3).ofs ();
 		// if (!cu_t) break;
 		if (!cu_t)
 		{
@@ -1013,7 +1011,7 @@ void cu_SUB_CountTargets ()
 		frame.loop ();
 		if (!QI(QCPP_SNE(self->cu_target4, G->cu_string_null))) break;
 		// cu_t = find(cu_t, targetname, self.cu_target4);
-		cu_t = QBUILTINI(qb::find, cu_t, fld::targetname, self->cu_target4.bits ());
+		cu_t = bi::find (Ent (cu_t), fld::targetname, self->cu_target4).ofs ();
 		// if (!cu_t) break;
 		if (!cu_t)
 		{
@@ -1035,7 +1033,7 @@ void cu_SUB_CountTargets ()
 		frame.loop ();
 		if (!QI(QCPP_SNE(self->killtarget, G->cu_string_null))) break;
 		// cu_t = find(cu_t, targetname, self.killtarget);
-		cu_t = QBUILTINI(qb::find, cu_t, fld::targetname, self->killtarget.bits ());
+		cu_t = bi::find (Ent (cu_t), fld::targetname, self->killtarget).ofs ();
 		// if (!cu_t) break;
 		if (!cu_t)
 		{
@@ -1129,7 +1127,7 @@ float cu_SUB_VerifyTriggerable ()
 	for (;;)
 	{
 		frame.loop ();
-		cu_tg = QBUILTINI(qb::find, cu_tg, fld::target, self->targetname.bits ());
+		cu_tg = bi::find (Ent (cu_tg), fld::target, self->targetname).ofs ();
 		// if (!cu_tg) break;
 		if (!cu_tg)
 		{
@@ -1145,7 +1143,7 @@ float cu_SUB_VerifyTriggerable ()
 	for (;;)
 	{
 		frame.loop ();
-		cu_tg = QBUILTINI(qb::find, cu_tg, fld::cu_target2, self->targetname.bits ());
+		cu_tg = bi::find (Ent (cu_tg), fld::cu_target2, self->targetname).ofs ();
 		// if (!cu_tg) break;
 		if (!cu_tg)
 		{
@@ -1161,7 +1159,7 @@ float cu_SUB_VerifyTriggerable ()
 	for (;;)
 	{
 		frame.loop ();
-		cu_tg = QBUILTINI(qb::find, cu_tg, fld::cu_target3, self->targetname.bits ());
+		cu_tg = bi::find (Ent (cu_tg), fld::cu_target3, self->targetname).ofs ();
 		// if (!cu_tg) break;
 		if (!cu_tg)
 		{
@@ -1177,7 +1175,7 @@ float cu_SUB_VerifyTriggerable ()
 	for (;;)
 	{
 		frame.loop ();
-		cu_tg = QBUILTINI(qb::find, cu_tg, fld::cu_target4, self->targetname.bits ());
+		cu_tg = bi::find (Ent (cu_tg), fld::cu_target4, self->targetname).ofs ();
 		// if (!cu_tg) break;
 		if (!cu_tg)
 		{

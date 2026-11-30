@@ -21,10 +21,6 @@ constexpr int angles_y = 20;
 } // namespace fld
 namespace qb
 {
-constexpr int makevectors = 2;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
-constexpr int setsize = 5;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -109,6 +105,8 @@ constexpr int ad_monster_floyd = 15399;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -321,7 +319,7 @@ void ad_floyd_fire (float ad_muzzle)
 	ad_muzoff = glm::vec3(0.0f, 0.0f, 0.0f);
 	ad_muzoff.y = ad_muzzle;
 	// makevectors (self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(self.ad_attack_offset + ad_muzoff);
 	v0 = self->origin;
 	ad_org = v0 + qc::ad_attack_vector(self->ad_attack_offset + ad_muzoff);
@@ -1203,7 +1201,7 @@ glm::vec3 ad_test_moos_angle (glm::vec3 ad_testmoos, float ad_testang, float ad_
 	// ad_testangs_y = ad_testang;
 	ad_testangs.y = ad_testang;
 	// makevectors(ad_testangs);
-	QBUILTIN(qb::makevectors, ad_testangs);
+	bi::makevectors (ad_testangs);
 	// v_forward_y = v_forward_y * ad_testradius;
 	G->v_forward.y = G->v_forward.y * ad_testradius;
 	// v_forward_x = v_forward_x * ad_testradius;
@@ -1324,43 +1322,43 @@ void ad_monster_floyd ()
 		self.set (&qfields::ad_gib3mdl, game::Str (QSTR(69038, "progs/gib_metal3.mdl")));
 	}
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, self->mdl.bits ());
+	bi::precache_model (self->mdl);
 	// precache_model (self.ad_headmdl);
-	QBUILTIN(qb::precache_model, self->ad_headmdl.bits ());
+	bi::precache_model (self->ad_headmdl);
 	// precache_model (self.ad_gib1mdl);  // Large chunk of floyd metal
-	QBUILTIN(qb::precache_model, self->ad_gib1mdl.bits ());
+	bi::precache_model (self->ad_gib1mdl);
 	// precache_model (self.ad_gib2mdl);  // Generic metal1_2
-	QBUILTIN(qb::precache_model, self->ad_gib2mdl.bits ());
+	bi::precache_model (self->ad_gib2mdl);
 	// precache_model (self.ad_gib3mdl);  // Generic metal1_2
-	QBUILTIN(qb::precache_model, self->ad_gib3mdl.bits ());
+	bi::precache_model (self->ad_gib3mdl);
 	// self.ad_idle_sound = "floyd/idle.wav";
 	self.set (&qfields::ad_idle_sound, game::Str (QSTR(69039, "floyd/idle.wav")));
 	// precache_sound (self.ad_idle_sound);
-	QBUILTIN(qb::precache_sound, self->ad_idle_sound.bits ());
+	bi::precache_sound (self->ad_idle_sound);
 	// precache_model (ad_MODEL_PROJ_LASERBLUE);
-	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_LASERBLUE);
+	bi::precache_model (Str (G->ad_MODEL_PROJ_LASERBLUE));
 	// precache_sound("floyd/fire.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69030, "floyd/fire.wav"));
+	bi::precache_sound (QSTRS(69030, "floyd/fire.wav"));
 	// precache_sound (ad_SOUND_PLASMA_FIRE);
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_PLASMA_FIRE);
+	bi::precache_sound (Str (G->ad_SOUND_PLASMA_FIRE));
 	// precache_sound (ad_SOUND_PLASMA_HIT);
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_PLASMA_HIT);
+	bi::precache_sound (Str (G->ad_SOUND_PLASMA_HIT));
 	// self.ad_death_sound = "floyd/death.wav";
 	self.set (&qfields::ad_death_sound, game::Str (QSTR(69040, "floyd/death.wav")));
 	// self.ad_death_sound2 = "seeker/explode_major.wav";
 	self.set (&qfields::ad_death_sound2, game::Str (QSTR(69041, "seeker/explode_major.wav")));
 	// precache_sound (self.ad_death_sound);
-	QBUILTIN(qb::precache_sound, self->ad_death_sound.bits ());
+	bi::precache_sound (self->ad_death_sound);
 	// precache_sound (self.ad_death_sound2);
-	QBUILTIN(qb::precache_sound, self->ad_death_sound2.bits ());
+	bi::precache_sound (self->ad_death_sound2);
 	// self.ad_pain_sound = "floyd/pain.wav";
 	self.set (&qfields::ad_pain_sound, game::Str (QSTR(69042, "floyd/pain.wav")));
 	// precache_sound (self.ad_pain_sound);
-	QBUILTIN(qb::precache_sound, self->ad_pain_sound.bits ());
+	bi::precache_sound (self->ad_pain_sound);
 	// self.ad_sight_sound = "floyd/sight.wav";
 	self.set (&qfields::ad_sight_sound, game::Str (QSTR(69043, "floyd/sight.wav")));
 	// precache_sound (self.ad_sight_sound);
-	QBUILTIN(qb::precache_sound, self->ad_sight_sound.bits ());
+	bi::precache_sound (self->ad_sight_sound);
 	// self.solid = ad_SOLID_NOT;    // No interaction with world
 	self.set (&qfields::solid, 0.0f);
 	// self.movetype = ad_MOVETYPE_NONE;  // Static item, no movement
@@ -1440,7 +1438,7 @@ void ad_monster_floyd ()
 		QSETV(OFS_RETURN, qc::ad_get_floyd_mins(G->self.ofs ()));
 		v0 = QV(OFS_RETURN);
 		QSETV(OFS_RETURN, qc::ad_get_floyd_maxs(G->self.ofs ()));
-		QBUILTIN(qb::setsize, G->self, v0, QV(OFS_RETURN));
+		bi::setsize (G->self, v0, QV(OFS_RETURN));
 		// self.ad_bbmins = self.mins; self.ad_bbmaxs = self.maxs;
 		self.set (&qfields::ad_bbmins, self->mins);
 		self.set (&qfields::ad_bbmaxs, self->maxs);

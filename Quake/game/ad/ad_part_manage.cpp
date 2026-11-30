@@ -17,10 +17,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int dprint = 22;
-constexpr int setmodel = 4;
-constexpr int ftos = 23;
-constexpr int spawn = 13;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -34,6 +30,7 @@ constexpr int ad_setup_particleprecache = 10029;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -49,7 +46,7 @@ void ad_finish_particle ()
 	if (self->ad_classtype != G->GH_HOLD_SPEED_)
 	{
 		// dprint("\b[PARTICLE_RETURN]\b This is not a particle!?!\n");
-		QBUILTIN(qb::dprint, QSTR(67449, "................. This is not a particle!?!\n"));
+		bi::dprint (QSTRS(67449, "................. This is not a particle!?!\n"));
 		// };
 		return;
 	}
@@ -68,7 +65,7 @@ void ad_finish_particle ()
 	// self.ad_part_active = ad_FALSE;  // Finished with particle
 	self.set (&qfields::ad_part_active, 0.0f);
 	// setmodel(self, "");    // Remove from world
-	QBUILTIN(qb::setmodel, G->self, QSTR(53425, ""));
+	bi::setmodel (G->self, QSTRS(53425, ""));
 	// self.owner = world;    // No owner anymore
 	self.set (&qfields::owner, G->world);
 	// self.skin = self.frame = self.flags = ad_FALSE;
@@ -86,7 +83,7 @@ void ad_finish_particle ()
 	if (E(G->ad_part_free)->ad_classtype != G->GH_HOLD_SPEED_)
 	{
 		// dprint("\b[PARTICLE_RETURN]\b Current free particle is wrong classtype!!\n");
-		QBUILTIN(qb::dprint, QSTR(67450, "................. Current free particle is wrong classtype!!..."));
+		bi::dprint (QSTRS(67450, "................. Current free particle is wrong classtype!!..."));
 		// };
 		return;
 	}
@@ -98,13 +95,13 @@ void ad_finish_particle ()
 	if (G->ad_part_debug == 2.0f)
 	{
 		// dprint("Return Free ("); dprint(ftos(ad_part_free.cnt));
-		QBUILTIN(qb::dprint, QSTR(67451, "Return Free ("));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, E(G->ad_part_free)->cnt));
+		bi::dprint (QSTRS(67451, "Return Free ("));
+		bi::dprint (bi::ftos (E(G->ad_part_free)->cnt));
 		// dprint(") Next ("); dprint(ftos(ad_part_free.ad_entchain.cnt));
-		QBUILTIN(qb::dprint, QSTR(67452, ") Next ("));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, E(E(G->ad_part_free)->ad_entchain)->cnt));
+		bi::dprint (QSTRS(67452, ") Next ("));
+		bi::dprint (bi::ftos (E(E(G->ad_part_free)->ad_entchain)->cnt));
 		// dprint(")\n");
-		QBUILTIN(qb::dprint, QSTR(62831, ")\n"));
+		bi::dprint (QSTRS(62831, ")\n"));
 	}
 	// };
 }
@@ -127,11 +124,11 @@ int ad_fetch_particle ()
 	{
 		// sprint(ad_client_ent, "CREATE Particle ("); sprint(ad_client_ent, ftos(ad_part_total));
 		qc::sprint(G->ad_client_ent.ofs (), QSTR(67453, "CREATE Particle ("));
-		QBUILTIN(qb::ftos, G->ad_part_total);
+		bi::ftos (G->ad_part_total);
 		qc::sprint(G->ad_client_ent.ofs (), QI(F(OFS_RETURN)));
 		// sprint(ad_client_ent, "/"); sprint(ad_client_ent, ftos(ad_part_max));
 		qc::sprint(G->ad_client_ent.ofs (), QSTR(67454, "/"));
-		QBUILTIN(qb::ftos, G->ad_part_max);
+		bi::ftos (G->ad_part_max);
 		qc::sprint(G->ad_client_ent.ofs (), QI(F(OFS_RETURN)));
 		// sprint(ad_client_ent, ")\n");
 		qc::sprint(G->ad_client_ent.ofs (), QSTR(62831, ")\n"));
@@ -142,10 +139,10 @@ int ad_fetch_particle ()
 		// if (ad_part_message < time) {
 		if (!(G->ad_part_message < G->time)) goto s459637;
 		// dprint("\b[PARTICLE]\b current limit ("); dprint(ftos(ad_part_max));
-		QBUILTIN(qb::dprint, QSTR(67455, ".......... current limit ("));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, G->ad_part_max));
+		bi::dprint (QSTRS(67455, ".......... current limit ("));
+		bi::dprint (bi::ftos (G->ad_part_max));
 		// dprint(") too low!\n");
-		QBUILTIN(qb::dprint, QSTR(67456, ") too low!\n"));
+		bi::dprint (QSTRS(67456, ") too low!\n"));
 		// ad_part_message = time + 5; // interval console spam
 		G->ad_part_message = G->time + 5.0f;
 		// return (ad_tpart_ret);
@@ -155,7 +152,7 @@ int ad_fetch_particle ()
 	if (E(G->ad_part_free)->ad_classtype != G->GH_HOLD_SPEED_)
 	{
 		// dprint("\b[PARTICLE_FETCH]\b Current free particle is wrong classtype!!\n");
-		QBUILTIN(qb::dprint, QSTR(67457, "................ Current free particle is wrong classtype!!\n"));
+		bi::dprint (QSTRS(67457, "................ Current free particle is wrong classtype!!\n"));
 		// return (ad_tpart_ret);
 		return ad_tpart_ret;
 	}
@@ -163,21 +160,21 @@ int ad_fetch_particle ()
 	if (E(E(G->ad_part_free)->ad_entchain)->ad_classtype != G->GH_HOLD_SPEED_)
 	{
 		// dprint("\b[PARTICLE_FETCH]\b Next free particle is wrong classtype!!\n");
-		QBUILTIN(qb::dprint, QSTR(67458, "................ Next free particle is wrong classtype!!\n"));
+		bi::dprint (QSTRS(67458, "................ Next free particle is wrong classtype!!\n"));
 		// dprint("Free ("); dprint(ftos(ad_part_free.cnt));
-		QBUILTIN(qb::dprint, QSTR(67459, "Free ("));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, E(G->ad_part_free)->cnt));
+		bi::dprint (QSTRS(67459, "Free ("));
+		bi::dprint (bi::ftos (E(G->ad_part_free)->cnt));
 		// dprint(") Ctype ("); dprint(ftos(ad_part_free.ad_classtype));
-		QBUILTIN(qb::dprint, QSTR(67460, ") Ctype ("));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, E(G->ad_part_free)->ad_classtype));
+		bi::dprint (QSTRS(67460, ") Ctype ("));
+		bi::dprint (bi::ftos (E(G->ad_part_free)->ad_classtype));
 		// dprint(") Next ("); dprint(ftos(ad_part_free.ad_entchain.cnt));
-		QBUILTIN(qb::dprint, QSTR(67452, ") Next ("));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, E(E(G->ad_part_free)->ad_entchain)->cnt));
+		bi::dprint (QSTRS(67452, ") Next ("));
+		bi::dprint (bi::ftos (E(E(G->ad_part_free)->ad_entchain)->cnt));
 		// dprint(") Ctype ("); dprint(ftos(ad_part_free.ad_entchain.ad_classtype));
-		QBUILTIN(qb::dprint, QSTR(67460, ") Ctype ("));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, E(E(G->ad_part_free)->ad_entchain)->ad_classtype));
+		bi::dprint (QSTRS(67460, ") Ctype ("));
+		bi::dprint (bi::ftos (E(E(G->ad_part_free)->ad_entchain)->ad_classtype));
 		// dprint(")\n");
-		QBUILTIN(qb::dprint, QSTR(62831, ")\n"));
+		bi::dprint (QSTRS(62831, ")\n"));
 		// return (ad_tpart_ret);
 		return ad_tpart_ret;
 	}
@@ -193,13 +190,13 @@ int ad_fetch_particle ()
 	if (G->ad_part_debug == 2.0f)
 	{
 		// dprint("Fetch Free ("); dprint(ftos(ad_part_free.cnt));
-		QBUILTIN(qb::dprint, QSTR(67461, "Fetch Free ("));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, E(G->ad_part_free)->cnt));
+		bi::dprint (QSTRS(67461, "Fetch Free ("));
+		bi::dprint (bi::ftos (E(G->ad_part_free)->cnt));
 		// dprint(") return ("); dprint(ftos(ad_tpart_ret.cnt));
-		QBUILTIN(qb::dprint, QSTR(67462, ") return ("));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, E(ad_tpart_ret)->cnt));
+		bi::dprint (QSTRS(67462, ") return ("));
+		bi::dprint (bi::ftos (E(ad_tpart_ret)->cnt));
 		// dprint(")\n");
-		QBUILTIN(qb::dprint, QSTR(62831, ")\n"));
+		bi::dprint (QSTRS(62831, ")\n"));
 	}
 	// return (ad_tpart_ret);
 s459637:
@@ -224,20 +221,20 @@ void ad_generate_particlechain ()
 	if ((self->count + 1.0f) < G->ad_part_max)
 	{
 		// dprint("\b[PCHAIN]\b Part bank (");
-		QBUILTIN(qb::dprint, QSTR(67463, "........ Part bank ("));
+		bi::dprint (QSTRS(67463, "........ Part bank ("));
 		// dprint(ftos(self.count)); dprint(" / ");
-		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, self->count));
-		QBUILTIN(qb::dprint, QSTR(66996, " / "));
+		bi::dprint (bi::ftos (self->count));
+		bi::dprint (QSTRS(66996, " / "));
 		// dprint(ftos(ad_part_max)); dprint(")\n");
-		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, G->ad_part_max));
-		QBUILTIN(qb::dprint, QSTR(62831, ")\n"));
+		bi::dprint (bi::ftos (G->ad_part_max));
+		bi::dprint (QSTRS(62831, ")\n"));
 		// while (ad_pcount < ad_PARTICLE_BANK) {
 		for (;;)
 		{
 			frame.loop ();
 			if (!(ad_pcount < G->QVR_VRBITS0_OFFHAND_RELOADING_)) break;
 			// ad_part = spawn();
-			G->ad_part = Ent (QBUILTINI(qb::spawn));
+			G->ad_part = Ent (bi::spawn ().ofs ());
 			// ad_part.solid = ad_SOLID_NOT;
 			Ent (G->ad_part).set (&qfields::solid, 0.0f);
 			// ad_part.owner = world;
@@ -322,13 +319,13 @@ void ad_setup_particlechain ()
 	if (E(G->ad_part_control)->ad_classtype != G->ad_CG_TEMPENT)
 	{
 		// ad_part_control = spawn();
-		G->ad_part_control = Ent (QBUILTINI(qb::spawn));
+		G->ad_part_control = Ent (bi::spawn ().ofs ());
 		// ad_part_control.solid = ad_SOLID_NOT;
 		Ent (G->ad_part_control).set (&qfields::solid, 0.0f);
 		// ad_part_control.ad_classtype = ad_CT_PARTICLECONT;
 		Ent (G->ad_part_control).set (&qfields::ad_classtype, G->ad_CG_TEMPENT);
 		// dprint("\b[PCHAIN]\b Creating controller\n");
-		QBUILTIN(qb::dprint, QSTR(67465, "........ Creating controller\n"));
+		bi::dprint (QSTRS(67465, "........ Creating controller\n"));
 		// ad_part_free = ad_part_end = ad_part_start = world;
 		G->ad_part_start = G->world;
 		G->ad_part_end = G->world;
@@ -385,10 +382,10 @@ void ad_extend_particlechain ()
 	// else ad_part_max = ad_new_part_max;
 	G->ad_part_max = ad_new_part_max;
 	// dprint("\b[WORLD]\b New max particles (");
-	QBUILTIN(qb::dprint, QSTR(67466, "....... New max particles ("));
+	bi::dprint (QSTRS(67466, "....... New max particles ("));
 	// dprint(ftos(ad_part_max)); dprint(")\n");
-	QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, G->ad_part_max));
-	QBUILTIN(qb::dprint, QSTR(62831, ")\n"));
+	bi::dprint (bi::ftos (G->ad_part_max));
+	bi::dprint (QSTRS(62831, ")\n"));
 	// ad_part_control.think = ad_generate_particlechain;
 	Ent (G->ad_part_control).set (&qfields::think, G->ad_generate_particlechain);
 	// ad_part_control.nextthink = time + 0.3;

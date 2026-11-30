@@ -23,16 +23,6 @@ constexpr int pos1_z = 532;
 } // namespace fld
 namespace qb
 {
-constexpr int precache_sound = 18;
-constexpr int spawn = 13;
-constexpr int setorigin = 3;
-constexpr int checkclient = 16;
-constexpr int makevectors = 2;
-constexpr int setsize = 5;
-constexpr int dprint = 22;
-constexpr int setmodel = 4;
-constexpr int vtos = 24;
-constexpr int ftos = 23;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -64,6 +54,8 @@ constexpr int ad_multi_wait = 10846;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -128,7 +120,7 @@ void ad_trigger_bmodel_sounds ()
 	// if (self.noise != "") precache_sound(self.noise);
 	if (QI(QCPP_SNE(self->noise, QSTR(53425, ""))))
 	{
-		QBUILTIN(qb::precache_sound, self->noise.bits ());
+		bi::precache_sound (self->noise);
 	}
 	// ad_trigger_bmodel_volume(1);
 	qc::ad_trigger_bmodel_volume(1.0f);
@@ -151,7 +143,7 @@ void ad_trigger_bmodel_inview ()
 	if (!E(G->self)->ad_attachment)
 	{
 		// self.ad_attachment = spawn();
-		QBUILTIN(qb::spawn);
+		bi::spawn ();
 		game::self ().set (&qfields::ad_attachment, Ent (I(OFS_RETURN)));
 		// self.ad_attachment.owner = self;
 		Ent (E(G->self)->ad_attachment).set (&qfields::owner, G->self);
@@ -159,13 +151,13 @@ void ad_trigger_bmodel_inview ()
 		QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self.ofs ()));
 		QSETV3(G->self, fld::oldorigin, 509775, QV(OFS_RETURN));
 		// setorigin(self.ad_attachment, self.oldorigin);
-		QBUILTIN(qb::setorigin, E(G->self)->ad_attachment.bits (), E(G->self)->oldorigin);
+		bi::setorigin (E(G->self)->ad_attachment, E(G->self)->oldorigin);
 	}
 	// ad_tself = self; self = self.ad_attachment;
 	ad_tself = G->self.ofs ();
 	G->self = E(G->self)->ad_attachment;
 	// ad_client = checkclient ();  // Find a client in current PVS
-	ad_client = QBUILTINI(qb::checkclient);
+	ad_client = bi::checkclient ().ofs ();
 	// self = ad_tself;
 	G->self = Ent (ad_tself);
 	// if (ad_client.flags & ad_FL_CLIENT) {
@@ -389,7 +381,7 @@ void ad_trigger_bmodel_touch ()
 	if (!QI(t0))
 	{
 		// makevectors (other.angles);
-		QBUILTIN(qb::makevectors, E(G->other)->angles);
+		bi::makevectors (E(G->other)->angles);
 		// if (v_forward * self.movedir < 0) return;
 		if (qdot(G->v_forward, E(G->self)->movedir) < 0.0f)
 		{
@@ -484,7 +476,7 @@ void ad_trigger_bmodel_restore ()
 			// setsize (self, self.ad_bbmins, self.ad_bbmaxs);
 		}
 	}
-	QBUILTIN(qb::setsize, G->self, self->ad_bbmins, self->ad_bbmaxs);
+	bi::setsize (G->self, self->ad_bbmins, self->ad_bbmaxs);
 	// if (ad_check_nightmare() == ad_TRUE) return;
 	F(OFS_RETURN) = qc::ad_check_nightmare();
 	if (F(OFS_RETURN) == G->TRUE_)
@@ -525,7 +517,7 @@ void ad_trigger_bmodel_delay ()
 	if (E(G->self)->ad_classtype == G->ad_CT_TRIGONCE && (float)((int)E(G->self)->spawnflags & (int)G->FL_CLIENT_))
 	{
 		// setsize (self, self.ad_bbmins, self.ad_bbmaxs);
-		QBUILTIN(qb::setsize, G->self, E(G->self)->ad_bbmins, E(G->self)->ad_bbmaxs);
+		bi::setsize (G->self, E(G->self)->ad_bbmins, E(G->self)->ad_bbmaxs);
 		// self.spawnflags = self.spawnflags | ad_TRIG_NOTOUCH | ad_TRIG_NODAMAGE;
 		game::self ().set (&qfields::spawnflags, (float)((int)(float)((int)E(G->self)->spawnflags | (int)G->TRUE_) | (int)G->QVR_VRBITS0_HANDSTRACKED_));
 		// self.ad_estate_use = ad_trigger_bmodel_inview;
@@ -619,7 +611,7 @@ void ad_trigger_bmodel_off ()
 	// self.solid = ad_SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// setsize(self, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-	QBUILTIN(qb::setsize, G->self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (G->self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// self.ad_estate_disable();
 	QCALLD(self->ad_estate_disable);
 	// };
@@ -720,13 +712,13 @@ float ad_check_bmodel_keys ()
 	if (QCPP_SEQ(self->model, QSTR(53425, "")))
 	{
 		// dprint ("\b[BMODEL]\b "); dprint (self.classname);
-		QBUILTIN(qb::dprint, QSTR(68268, "........ "));
-		QBUILTIN(qb::dprint, self->classname.bits ());
+		bi::dprint (QSTRS(68268, "........ "));
+		bi::dprint (self->classname);
 		// dprint (" ("); dprint (self.targetname);
-		QBUILTIN(qb::dprint, QSTR(54256, " ("));
-		QBUILTIN(qb::dprint, self->targetname.bits ());
+		bi::dprint (QSTRS(54256, " ("));
+		bi::dprint (self->targetname);
 		// dprint (") missing MODEL key!\n");
-		QBUILTIN(qb::dprint, QSTR(68269, ") missing MODEL key!\n"));
+		bi::dprint (QSTRS(68269, ") missing MODEL key!\n"));
 		// self.ad_classtype = ad_CT_DEVMARKER;  // Useless entity
 		self.set (&qfields::ad_classtype, G->VR_WALLTORCH_KNOCK_SPEED_);
 		// self.movetype = ad_MOVETYPE_NONE;  // Stationary
@@ -736,22 +728,22 @@ float ad_check_bmodel_keys ()
 		// if (ad_developer > 0) setmodel(self, ad_MODEL_BROKEN);
 		if (G->ad_developer > 0.0f)
 		{
-			QBUILTIN(qb::setmodel, G->self, G->ad_MODEL_BROKEN);
+			bi::setmodel (G->self, Str (G->ad_MODEL_BROKEN));
 			// else setmodel(self,"");
 		}
 		else
 		{
-			QBUILTIN(qb::setmodel, G->self, QSTR(53425, ""));
+			bi::setmodel (G->self, QSTRS(53425, ""));
 			// setsize (self, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 		}
-		QBUILTIN(qb::setsize, G->self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+		bi::setsize (G->self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 		// self.pos1 = '0 0 0';
 		self.set (&qfields::pos1, glm::vec3(0.0f, 0.0f, 0.0f));
 		// self.pos1_z = random()*64;
 		t0 = QI(qbi::random() * 64.0f);
 		QSETF(G->self, fld::pos1_z, 510253, QF(t0));
 		// setorigin(self, self.pos1);
-		QBUILTIN(qb::setorigin, G->self, self->pos1);
+		bi::setorigin (G->self, self->pos1);
 		// return ad_TRUE;
 		return G->TRUE_;
 	}
@@ -776,9 +768,9 @@ float ad_check_bmodel_notouch ()
 	if ((t0 && t1) && self->health < 1.0f)
 	{
 		// dprint("\b[TRIGGER]\b NO touch + NO targetname!\n");
-		QBUILTIN(qb::dprint, QSTR(68270, "......... NO touch + NO targetname!\n"));
+		bi::dprint (QSTRS(68270, "......... NO touch + NO targetname!\n"));
 		// setmodel (self, self.model);
-		QBUILTIN(qb::setmodel, G->self, self->model.bits ());
+		bi::setmodel (G->self, self->model);
 		// self.oldorigin = ad_bmodel_origin(self);
 		QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self.ofs ()));
 		self.set (&qfields::oldorigin, QV(OFS_RETURN));
@@ -813,19 +805,19 @@ float ad_check_bmodel_modver ()
 			return G->TRUE_;
 		}
 		// dprint("Test ("); dprint(vtos(self.ad_modver_check));
-		QBUILTIN(qb::dprint, QSTR(68271, "Test ("));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::vtos, self->ad_modver_check));
+		bi::dprint (QSTRS(68271, "Test ("));
+		bi::dprint (bi::vtos (self->ad_modver_check));
 		// dprint(") Mod ("); dprint(ftos(ad_mod_version));
-		QBUILTIN(qb::dprint, QSTR(68272, ") Mod ("));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, G->ad_mod_version));
+		bi::dprint (QSTRS(68272, ") Mod ("));
+		bi::dprint (bi::ftos (G->ad_mod_version));
 		// dprint(") Patch ("); dprint(ftos(ad_mod_patch));
-		QBUILTIN(qb::dprint, QSTR(68273, ") Patch ("));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, G->ad_mod_patch));
+		bi::dprint (QSTRS(68273, ") Patch ("));
+		bi::dprint (bi::ftos (G->ad_mod_patch));
 		// dprint(") Beta ("); dprint(ftos(ad_mod_beta));
-		QBUILTIN(qb::dprint, QSTR(68274, ") Beta ("));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, G->ad_mod_beta));
+		bi::dprint (QSTRS(68274, ") Beta ("));
+		bi::dprint (bi::ftos (G->ad_mod_beta));
 		// dprint(")\n");
-		QBUILTIN(qb::dprint, QSTR(62831, ")\n"));
+		bi::dprint (QSTRS(62831, ")\n"));
 		// if (self.ad_modver_check_x > ad_mod_version) return ad_FALSE;
 		if (self->ad_modver_check.x > G->ad_mod_version)
 		{

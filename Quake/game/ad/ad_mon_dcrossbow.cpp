@@ -21,9 +21,6 @@ constexpr int ad_attack_track = 3412;
 } // namespace fld
 namespace qb
 {
-constexpr int makevectors = 2;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -317,6 +314,8 @@ constexpr int ad_monster_dcrossbow = 13489;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -2045,7 +2044,7 @@ void ad_dcrossbow_shot ()
 	F(OFS_RETURN) = qc::VR_ADKnightBoltSpeed();
 	self.set (&qfields::ad_attack_speed, F(OFS_RETURN));
 	// makevectors (self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(self.ad_attack_offset);
 	v0 = self->origin;
 	ad_org = v0 + qc::ad_attack_vector(self->ad_attack_offset);
@@ -3586,17 +3585,17 @@ void ad_monster_dcrossbow ()
 	// self.ad_gib3mdl = "progs/gib_knfoot_r.mdl";  // right foot
 	game::self ().set (&qfields::ad_gib3mdl, game::Str (QSTR(68456, "progs/gib_knfoot_r.mdl")));
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, E(G->self)->mdl.bits ());
+	bi::precache_model (E(G->self)->mdl);
 	// precache_model (self.ad_headmdl);
-	QBUILTIN(qb::precache_model, E(G->self)->ad_headmdl.bits ());
+	bi::precache_model (E(G->self)->ad_headmdl);
 	// precache_model (ad_MODEL_PROJ_BOLT1);
-	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_BOLT1);
+	bi::precache_model (Str (G->ad_MODEL_PROJ_BOLT1));
 	// precache_model (self.ad_gib1mdl);
-	QBUILTIN(qb::precache_model, E(G->self)->ad_gib1mdl.bits ());
+	bi::precache_model (E(G->self)->ad_gib1mdl);
 	// precache_model (self.ad_gib2mdl);
-	QBUILTIN(qb::precache_model, E(G->self)->ad_gib2mdl.bits ());
+	bi::precache_model (E(G->self)->ad_gib2mdl);
 	// precache_model (self.ad_gib3mdl);
-	QBUILTIN(qb::precache_model, E(G->self)->ad_gib3mdl.bits ());
+	bi::precache_model (E(G->self)->ad_gib3mdl);
 	// self.ad_gib1sound = ad_GIB_IMPACT_WOOD;
 	game::self ().set (&qfields::ad_gib1sound, G->VR_MELEE_JUMP_);
 	// if (random() < 0.5) self.ad_gib2mdl = ad_string_null;
@@ -3614,37 +3613,37 @@ void ad_monster_dcrossbow ()
 	// self.ad_idle_sound = "dknight/dcross_idle.wav";
 	game::self ().set (&qfields::ad_idle_sound, game::Str (QSTR(68894, "dknight/dcross_idle.wav")));
 	// precache_sound (self.ad_idle_sound);
-	QBUILTIN(qb::precache_sound, E(G->self)->ad_idle_sound.bits ());
+	bi::precache_sound (E(G->self)->ad_idle_sound);
 	// self.ad_idle_soundcom = "dknight/dcross_idlecom.wav";
 	game::self ().set (&qfields::ad_idle_soundcom, game::Str (QSTR(68895, "dknight/dcross_idlecom.wav")));
 	// precache_sound (self.ad_idle_soundcom);
-	QBUILTIN(qb::precache_sound, E(G->self)->ad_idle_soundcom.bits ());
+	bi::precache_sound (E(G->self)->ad_idle_soundcom);
 	// self.ad_pain_sound = "knight/khurt.wav";
 	game::self ().set (&qfields::ad_pain_sound, game::Str (QSTR(55558, "knight/khurt.wav")));
 	// precache_sound (self.ad_pain_sound);
-	QBUILTIN(qb::precache_sound, E(G->self)->ad_pain_sound.bits ());
+	bi::precache_sound (E(G->self)->ad_pain_sound);
 	// precache_sound ("knight/kdeath.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55557, "knight/kdeath.wav"));
+	bi::precache_sound (QSTRS(55557, "knight/kdeath.wav"));
 	// precache_sound ("weapons/bolt_hit1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(67636, "weapons/bolt_hit1.wav"));
+	bi::precache_sound (QSTRS(67636, "weapons/bolt_hit1.wav"));
 	// precache_sound ("weapons/bolt_hit2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(67642, "weapons/bolt_hit2.wav"));
+	bi::precache_sound (QSTRS(67642, "weapons/bolt_hit2.wav"));
 	// precache_sound ("weapons/bolt_hit3.wav");
-	QBUILTIN(qb::precache_sound, QSTR(67643, "weapons/bolt_hit3.wav"));
+	bi::precache_sound (QSTRS(67643, "weapons/bolt_hit3.wav"));
 	// precache_sound ("weapons/bolt_hit4.wav");
-	QBUILTIN(qb::precache_sound, QSTR(67637, "weapons/bolt_hit4.wav"));
+	bi::precache_sound (QSTRS(67637, "weapons/bolt_hit4.wav"));
 	// precache_sound ("weapons/crossbow_fire.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68889, "weapons/crossbow_fire.wav"));
+	bi::precache_sound (QSTRS(68889, "weapons/crossbow_fire.wav"));
 	// precache_sound ("weapons/crossbow_swipe.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68890, "weapons/crossbow_swipe.wav"));
+	bi::precache_sound (QSTRS(68890, "weapons/crossbow_swipe.wav"));
 	// self.ad_meleehitsound = "weapons/crossbow_hit1.wav";
 	game::self ().set (&qfields::ad_meleehitsound, game::Str (QSTR(68896, "weapons/crossbow_hit1.wav")));
 	// precache_sound (self.ad_meleehitsound);
-	QBUILTIN(qb::precache_sound, E(G->self)->ad_meleehitsound.bits ());
+	bi::precache_sound (E(G->self)->ad_meleehitsound);
 	// self.ad_sight_sound = "weapons/crossbow_rdy.wav";
 	game::self ().set (&qfields::ad_sight_sound, game::Str (QSTR(68897, "weapons/crossbow_rdy.wav")));
 	// precache_sound (self.ad_sight_sound);
-	QBUILTIN(qb::precache_sound, E(G->self)->ad_sight_sound.bits ());
+	bi::precache_sound (E(G->self)->ad_sight_sound);
 	// if (self.ad_poisonous) {
 	if (E(G->self)->ad_poisonous != 0.0f)
 	{
@@ -3653,7 +3652,7 @@ void ad_monster_dcrossbow ()
 		// self.ad_gibtype = ad_GIBTYPE_POISON; // Poisonous blood trails
 		game::self ().set (&qfields::ad_gibtype, G->MOVETYPE_BOUNCE_);
 		// precache_model (ad_MODEL_PROJ_BOLT2); // Green poison bolt
-		QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_BOLT2);
+		bi::precache_model (Str (G->ad_MODEL_PROJ_BOLT2));
 		// self.skin = self.ad_exactskin = 1;  // Greener Green+++ Skin!?!
 		game::self ().set (&qfields::ad_exactskin, 1.0f);
 		game::self ().set (&qfields::skin, 1.0f);

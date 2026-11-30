@@ -21,18 +21,6 @@ constexpr int angles_y = 20;
 } // namespace fld
 namespace qb
 {
-constexpr int remove = 14;
-constexpr int makevectors = 2;
-constexpr int setsize = 5;
-constexpr int walkmove = 29;
-constexpr int pointcontents = 36;
-constexpr int setorigin = 3;
-constexpr int particle = 42;
-constexpr int setmodel = 4;
-constexpr int dprint = 22;
-constexpr int vtos = 24;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -254,6 +242,8 @@ constexpr int cu_monster_zombie = 23742;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -961,7 +951,7 @@ void cu_ZombieGrenadeTouch ()
 		// sound (self, cu_CHAN_WEAPON, "zombie/z_hit.wav", 1, cu_ATTN_NORM);
 		qc::sound(G->self.ofs (), G->TRUE_, QSTR(55623, "zombie/z_hit.wav"), 1.0f, G->TRUE_);
 		// remove (self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -988,7 +978,7 @@ void cu_ZombieFireGrenade (glm::vec3 cu_st)
 	// sound (self, cu_CHAN_WEAPON, "zombie/z_shot1.wav", 1, cu_ATTN_NORM);
 	qc::sound(G->self.ofs (), G->TRUE_, QSTR(55618, "zombie/z_shot1.wav"), 1.0f, G->TRUE_);
 	// makevectors (self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// cu_org = self.origin + cu_st_x * v_forward + cu_st_y * v_right + cu_st_z * v_up;
 	v0 = self->origin + (cu_st.x * G->v_forward);
 	v0 = v0 + (cu_st.y * G->v_right);
@@ -2569,9 +2559,9 @@ void cu_zombie_try_stand (int cu_giveup)
 	// self.solid = cu_SOLID_SLIDEBOX;
 	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// setsize (self, '-16 -16 -24', '16 16 40');
-	QBUILTIN(qb::setsize, G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 40.0f));
+	bi::setsize (G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 40.0f));
 	// if (!walkmove (0, 0))
-	t0 = QBUILTINF(qb::walkmove, 0.0f, 0.0f);
+	t0 = bi::walkmove (0.0f, 0.0f);
 	if (!QI(t0))
 	{
 		// self.think = cu_giveup;
@@ -2814,7 +2804,7 @@ void cu_zombie_return ()
 	float cu_pc, t0, t1;
 	glm::vec3 cu_org;
 	// cu_pc = pointcontents(self.origin);
-	cu_pc = QBUILTINF(qb::pointcontents, E(G->self)->origin);
+	cu_pc = bi::pointcontents (E(G->self)->origin);
 	// if (cu_pc == cu_CONTENT_SOLID || cu_pc == cu_CONTENT_LAVA || cu_pc == cu_CONTENT_SKY)
 	t0 = (cu_pc == G->CONTENT_SOLID_) || (cu_pc == G->CONTENT_LAVA_);
 	if (t0 || (cu_pc == G->CONTENT_SKY_))
@@ -2837,13 +2827,13 @@ void cu_zombie_return ()
 	// self.solid = cu_SOLID_SLIDEBOX;
 	game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// setorigin(self,self.origin + '0 0 25');
-	QBUILTIN(qb::setorigin, G->self, E(G->self)->origin + glm::vec3(0.0f, 0.0f, 25.0f));
+	bi::setorigin (G->self, E(G->self)->origin + glm::vec3(0.0f, 0.0f, 25.0f));
 	// setsize (self, '-16 -16 -24', '16 16 40');
-	QBUILTIN(qb::setsize, G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 40.0f));
+	bi::setsize (G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 40.0f));
 	// self.movetype = cu_MOVETYPE_STEP;
 	game::self ().set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// if (walkmove(0,0))
-	t0 = QBUILTINF(qb::walkmove, 0.0f, 0.0f) != 0.0f;
+	t0 = bi::walkmove (0.0f, 0.0f) != 0.0f;
 	if (QI(t0))
 	{
 		// self.deadflag = 0;
@@ -2864,13 +2854,13 @@ void cu_zombie_return ()
 		// cu_org = self.origin - '0 0 16';
 		cu_org = E(G->self)->origin - glm::vec3(0.0f, 0.0f, 16.0f);
 		// particle(cu_org, '8 8 0', 73, 16);
-		QBUILTIN(qb::particle, cu_org, glm::vec3(8.0f, 8.0f, 0.0f), 73.0f, 16.0f);
+		bi::particle (cu_org, glm::vec3(8.0f, 8.0f, 0.0f), 73.0f, 16.0f);
 		// particle(cu_org, '8 -8 0', 73, 16);
-		QBUILTIN(qb::particle, cu_org, glm::vec3(8.0f, -8.0f, 0.0f), 73.0f, 16.0f);
+		bi::particle (cu_org, glm::vec3(8.0f, -8.0f, 0.0f), 73.0f, 16.0f);
 		// particle(cu_org, '-8 8 0', 73, 16);
-		QBUILTIN(qb::particle, cu_org, glm::vec3(-8.0f, 8.0f, 0.0f), 73.0f, 16.0f);
+		bi::particle (cu_org, glm::vec3(-8.0f, 8.0f, 0.0f), 73.0f, 16.0f);
 		// particle(cu_org, '-8 -8 0', 73, 16);
-		QBUILTIN(qb::particle, cu_org, glm::vec3(-8.0f, -8.0f, 0.0f), 73.0f, 16.0f);
+		bi::particle (cu_org, glm::vec3(-8.0f, -8.0f, 0.0f), 73.0f, 16.0f);
 		// sound (self, cu_CHAN_BODY, "zombie/z_res.wav", 1, cu_ATTN_IDLE);
 		qc::sound(G->self.ofs (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(76071, "zombie/z_res.wav"), 1.0f, G->VR_ATT_DAGGER_);
 		// self.angles_y = cu_anglemod(self.angles_y);
@@ -2880,26 +2870,26 @@ void cu_zombie_return ()
 		qc::cu_monster_zombie_spawn();
 		// setmodel (self, VR_ModelOr("progs/zombienm.mdl", "progs/zombie.mdl"));
 		I(OFS_RETURN) = qc::VR_ModelOr(QSTR(76072, "progs/zombienm.mdl"), QSTR(55615, "progs/zombie.mdl"));
-		QBUILTIN(qb::setmodel, G->self, F(OFS_RETURN));
+		bi::setmodel (G->self, Str (QI (F(OFS_RETURN))));
 		// setsize (self, '-16 -16 -24', '16 16 40');
-		QBUILTIN(qb::setsize, G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 40.0f));
+		bi::setsize (G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 40.0f));
 		// return;
 		return;
 	}
 	// dprint ("zreturn in wall at: ");
-	QBUILTIN(qb::dprint, QSTR(76073, "zreturn in wall at: "));
+	bi::dprint (QSTRS(76073, "zreturn in wall at: "));
 	// dprint (vtos(self.origin));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::vtos, E(G->self)->origin));
+	bi::dprint (bi::vtos (E(G->self)->origin));
 	// dprint ("\n");
-	QBUILTIN(qb::dprint, QSTR(53510, "\n"));
+	bi::dprint (QSTRS(53510, "\n"));
 	// self.solid = cu_SOLID_NOT;
 	game::self ().set (&qfields::solid, 0.0f);
 	// self.movetype = cu_MOVETYPE_BOUNCE;
 	game::self ().set (&qfields::movetype, G->MOVETYPE_BOUNCE_);
 	// setsize (self, '-16 -16 0', '16 16 56');
-	QBUILTIN(qb::setsize, G->self, glm::vec3(-16.0f, -16.0f, 0.0f), glm::vec3(16.0f, 16.0f, 56.0f));
+	bi::setsize (G->self, glm::vec3(-16.0f, -16.0f, 0.0f), glm::vec3(16.0f, 16.0f, 56.0f));
 	// setorigin(self,self.origin - '0 0 25');
-	QBUILTIN(qb::setorigin, G->self, E(G->self)->origin - glm::vec3(0.0f, 0.0f, 25.0f));
+	bi::setorigin (G->self, E(G->self)->origin - glm::vec3(0.0f, 0.0f, 25.0f));
 	// if (self.cu_cnt >= 10)
 	if (E(G->self)->cu_cnt >= 10.0f)
 	{
@@ -2948,7 +2938,7 @@ void cu_monster_zombie_spawn ()
 	// self.solid = cu_SOLID_SLIDEBOX;
 	game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// setmodel (self, "progs/zombie.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(55615, "progs/zombie.mdl"));
+	bi::setmodel (G->self, QSTRS(55615, "progs/zombie.mdl"));
 	// if (self.deathtype == cu_string_null)
 	if (QCPP_SEQ(E(G->self)->deathtype, G->cu_string_null))
 	{
@@ -2956,7 +2946,7 @@ void cu_monster_zombie_spawn ()
 		game::self ().set (&qfields::deathtype, game::Str (QSTR(76074, "joins the Zombies")));
 	}
 	// setsize (self, '-16 -16 -24', '16 16 40');
-	QBUILTIN(qb::setsize, G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 40.0f));
+	bi::setsize (G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 40.0f));
 	// if (self.spawnflags & cu_SPAWN_CRUCIFIED)
 	if ((float)((int)E(G->self)->spawnflags & (int)G->FL_FORCEGRABBABLE_) != 0.0f)
 	{
@@ -3063,45 +3053,45 @@ void cu_monster_zombie ()
 		if (G->deathmatch != 0.0f)
 		{
 			// remove(self);
-			QBUILTIN(qb::remove, G->self);
+			bi::remove (G->self);
 			// return;
 			return;
 		}
 		// precache_model ("progs/zombie.mdl");
 	}
-	QBUILTIN(qb::precache_model, QSTR(55615, "progs/zombie.mdl"));
+	bi::precache_model (QSTRS(55615, "progs/zombie.mdl"));
 	// precache_model (VR_ModelOr("progs/zombienm.mdl", "progs/zombie.mdl"));
-	QBUILTIN(qb::precache_model, QF(qc::VR_ModelOr(QSTR(76072, "progs/zombienm.mdl"), QSTR(55615, "progs/zombie.mdl"))));
+	bi::precache_model (Str (QI (QF(qc::VR_ModelOr(QSTR(76072, "progs/zombienm.mdl"), QSTR(55615, "progs/zombie.mdl"))))));
 	// precache_model ("progs/h_zombie.mdl");
-	QBUILTIN(qb::precache_model, QSTR(53720, "progs/h_zombie.mdl"));
+	bi::precache_model (QSTRS(53720, "progs/h_zombie.mdl"));
 	// precache_model (VR_ModelOr("progs/h_zombnm.mdl", "progs/h_zombie.mdl"));
-	QBUILTIN(qb::precache_model, QF(qc::VR_ModelOr(QSTR(76070, "progs/h_zombnm.mdl"), QSTR(53720, "progs/h_zombie.mdl"))));
+	bi::precache_model (Str (QI (QF(qc::VR_ModelOr(QSTR(76070, "progs/h_zombnm.mdl"), QSTR(53720, "progs/h_zombie.mdl"))))));
 	// precache_model ("progs/zom_gib.mdl");
-	QBUILTIN(qb::precache_model, QSTR(55616, "progs/zom_gib.mdl"));
+	bi::precache_model (QSTRS(55616, "progs/zom_gib.mdl"));
 	// precache_sound ("zombie/z_idle.wav");
-	QBUILTIN(qb::precache_sound, QSTR(53636, "zombie/z_idle.wav"));
+	bi::precache_sound (QSTRS(53636, "zombie/z_idle.wav"));
 	// precache_sound ("zombie/z_idle1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55617, "zombie/z_idle1.wav"));
+	bi::precache_sound (QSTRS(55617, "zombie/z_idle1.wav"));
 	// precache_sound ("zombie/z_shot1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55618, "zombie/z_shot1.wav"));
+	bi::precache_sound (QSTRS(55618, "zombie/z_shot1.wav"));
 	// precache_sound ("zombie/z_gib.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55619, "zombie/z_gib.wav"));
+	bi::precache_sound (QSTRS(55619, "zombie/z_gib.wav"));
 	// precache_sound ("zombie/z_pain.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55620, "zombie/z_pain.wav"));
+	bi::precache_sound (QSTRS(55620, "zombie/z_pain.wav"));
 	// precache_sound ("zombie/z_pain1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55621, "zombie/z_pain1.wav"));
+	bi::precache_sound (QSTRS(55621, "zombie/z_pain1.wav"));
 	// precache_sound ("zombie/z_fall.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55622, "zombie/z_fall.wav"));
+	bi::precache_sound (QSTRS(55622, "zombie/z_fall.wav"));
 	// precache_sound ("zombie/z_miss.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55197, "zombie/z_miss.wav"));
+	bi::precache_sound (QSTRS(55197, "zombie/z_miss.wav"));
 	// precache_sound ("zombie/z_hit.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55623, "zombie/z_hit.wav"));
+	bi::precache_sound (QSTRS(55623, "zombie/z_hit.wav"));
 	// cu_precache_sound3 ("zombie/z_res.wav");
 	qc::cu_precache_sound3(QSTR(76071, "zombie/z_res.wav"));
 	// precache_sound ("zombie/idle_w2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55624, "zombie/idle_w2.wav"));
+	bi::precache_sound (QSTRS(55624, "zombie/idle_w2.wav"));
 	// setsize (self, '-16 -16 -24', '16 16 40');
-	QBUILTIN(qb::setsize, G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 40.0f));
+	bi::setsize (G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 40.0f));
 	// self.cu_type = "zombie";
 	game::self ().set (&qfields::cu_type, game::Str (QSTR(55627, "zombie")));
 	// if ( !cu_crux )
