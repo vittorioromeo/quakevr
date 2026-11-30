@@ -10017,6 +10017,28 @@ His words 2026-11-30: "Hit zones for lying bots should match their visual bones.
 - Review pictures (flat, Show Hit Zones; side-on then from above, before over after):
   `C:/OHWorkspace/qvr-kit/review/botliearms/botlie_review.png`.
 
+## menufont: Multiplayer > Splitscreen in the big menu font; the big w is id's own (branch agent/menufont, 2026-11-30)
+
+- His items 27 and 28 (2026-11-30). **Splitscreen:** the flat Multiplayer menu's fourth row (`M_MultiPlayer_Draw`,
+  `Quake/menu.c`) asked the big font (`vr_bigfont.cpp`) for "SPLITSCREEN" in capitals; the font is written as Quake's rows
+  are, a capital and small capitals, and has no capital I, E or N, so the row fell back to the small print. It now asks
+  for "Splitscreen", whose letters the font already has (S p l i t s c r e n): no new letters needed. Same row, same
+  place (72, 32 + 3 * 20); the small print stays the fallback (a mod's own pictures, `vr_menu_bigfont 0`).
+- **w (Download Maps):** it was synthesized from Save's v plus its right stroke twice more, with stray outline pixels
+  where the copies overlapped. The pictures do have a w: New Game's (gfx/sp_menu.lmp, row 0, columns 48-66), so it is
+  now cut as it is (`Misc/quakevr/make_bigfont.py`, `cut('w', 'S0', 48, 66)`; width 18, was 29), the same way as G and
+  m from that row; `vr_bigfont_glyphs.inc` regenerated (only the w and the ops after it changed; still 36 of 36 letters
+  cut from Quake 1.06's pak). (A redrawn w of two crossing v's came first; id's own replaced it.)
+- Tests: build (QC, checks, engine) clean; flat runs: `vr_bigfont` 36/36 cut, the main and Multiplayer menus drawn.
+  Not run: the regression suites (only the menu's drawing changed).
+- Review pictures (flat, before over after, 4x): `C:/OHWorkspace/qvr-kit/review/menufont/menufont_review_multiplayer_4x.png`,
+  `menufont_review_download_maps_4x.png`; the letters alone: `menufont_review_letters_before_3x.png`, `..._after_6x.png`.
+- **Open:** the big D (d made 2 rows taller) reads a bit like "I)"; not asked, left as it is.
+
+## menufontw (round25, branch agent/menufontw)
+- The w (New Game's own) was cut from columns 48-66, which lost the whole left arm (the picture's w spans columns 40-65; its outline ends at 65, column 66 is empty). Now `cut('w', 'S0', 40, 66)` in Misc/quakevr/make_bigfont.py; vr_bigfont_glyphs.inc regenerated (width 26).
+- Spacing: the w sits against o and n like the other letters (no overlap, no clipping).
+- Review: C:/OHWorkspace/qvr-kit/review/menufontw/ (Download Maps before/after 6x; w before | after | New Game's own, 6x).
 ## clscenes
 
 Five new Test scenes (quakevr/scenarios: vrkeyboard, flatscale, flatvisuals, menu_ironwail, saveload); checklist lines for vr_keyboard_test and vrkeyboard_flat now use vrkeyboard, dwcoexist uses weaponident (same weapons, vr_ad_test 236); "Advanced Options" is "Advanced Settings". checklist_tests_check 129/0; vr_scenario validate 0 errors, runall of the five OK.
