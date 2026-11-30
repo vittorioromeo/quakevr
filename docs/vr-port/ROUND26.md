@@ -12201,6 +12201,10 @@ His words (2026-12-01): "The type-safety seems worth it. Can we keep the type-sa
   rebuild 63.7 -> 45.7 CPU-s.
 - Tests: 5 game_idiom_hash scenes identical to origin/next 95eb071a4; saveload 30/0; syntax_check 716/716 game files.
 
+## wuipoint1h (branch agent/wuipoint1h): flat world-panel pointing hand with only the off hand busy
+- His words 2026-12-01: "And another small cosmetic tweak: if the left hand is busy but right hand is empty, the pointing hand animations and clicking should still happen when looking at a world ui screen".
+- vr_worldui.cpp: flatPointWanted needs only the main hand free (new handFree: empty, no torch, no grab); flatPose drops the off hand to his side only when it is free too, else it keeps what it holds and its normal pose. Main busy + off empty: still no pointing (unchanged; the off hand does not point).
+- vr_worldui_test (flat): new steps 13-15, a gib in the off hand (impulse 245), main empty: pointing, off hand not dropped, poke, gib still held. Flat 19/0.
 ## questopt5-16: a mark box per reached face (no gain, reverted); Box3D threads below 300 (no gain) (branch agent/questopt5-16, 2026-11-30)
 
 - **Mark box**: each reached face's union of its marks' boxes (Decal::reachLo/Hi, the reach query's box) in a table
