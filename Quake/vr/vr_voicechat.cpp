@@ -70,10 +70,7 @@
 #include "opus.h"
 #include "rnnoise.h"
 
-#ifdef _WIN32
-#include "q_windows.h"
-#include <objbase.h> // (CoInitializeEx: the microphone opened on a worker)
-#endif
+#include "vr_platform.h" // (comInitThread: the microphone opened on a worker)
 #include <math.h>
 #include <stdlib.h>
 
@@ -552,9 +549,7 @@ void openMic()
     cap.opening = jobs::async(
         [name = za::String{named ? named : ""}]()
         {
-#ifdef _WIN32
-            (void)CoInitializeEx(nullptr, COINIT_MULTITHREADED);
-#endif
+            qvr::plat::comInitThread();
             SDL_AudioSpec want{}, have{};
             want.freq = sampleRate;
             want.format = AUDIO_S16SYS;

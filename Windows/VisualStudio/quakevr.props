@@ -506,6 +506,8 @@
       ..\..\Quake\vr\vr_physics.cpp;
       ..\..\Quake\vr\vr_physics_water.cpp;
       ..\..\Quake\vr\vr_physsound.cpp;
+      ..\..\Quake\vr\vr_platform_posix.cpp;
+      ..\..\Quake\vr\vr_platform_win.cpp;
       ..\..\Quake\vr\vr_playercolour.cpp;
       ..\..\Quake\vr\vr_playergore.cpp;
       ..\..\Quake\vr\vr_playerhit.cpp;
@@ -1026,6 +1028,7 @@
       ..\..\Quake\vr\vr_physics.hpp;
       ..\..\Quake\vr\vr_physics_internal.hpp;
       ..\..\Quake\vr\vr_physsound.hpp;
+      ..\..\Quake\vr\vr_platform.h;
       ..\..\Quake\vr\vr_playercolour.hpp;
       ..\..\Quake\vr\vr_playergore.hpp;
       ..\..\Quake\vr\vr_playerhit.hpp;
