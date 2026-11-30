@@ -6,12 +6,12 @@
 //
 // It is climbed as vrtutorial's ladder is (whose rungs are brushes): its rails and rungs are runtime brushes
 // (vr_brushes.cpp: the map's own kind of geometry), so a headset's hands take its rungs as ledges and the flat ladder
-// (vr_climb.cpp flatLadder) climbs it, on the same code as every rung ladder. The brushes are not drawn (alpha -1: not
-// sent); the ladder is drawn as the climbing poles are (gfx::drawTube, the poles' wood grain or brushed metal: their
+// (vr_climb.cpp flatLadder) climbs it, on the same code as every rung ladder. The brushes are not seen (alpha 1/254: still
+// sent, so a client's own moves meet them); the ladder is drawn as the climbing poles are (gfx::drawTube, the poles' wood grain or brushed metal: their
 // look), from its entity: `vr_ladder`, SOLID_NOT, its box the ladder's (the toolgun aims at it, its permanent label over
 // it). Its settings are fields a save keeps (rope_length its length, rope_slack its width, rope_segments its rung
 // spacing, rope_thickness its rails', rope_mass its rungs', rope_style 1 metal, rope_pinned 1 on a wall: its brackets);
-// its brushes are made from it a frame after (and again once it has stood still after the physgun moved it), each in
+// its brushes are made from it the frame after (and again once it has stood still after the physgun moved it), each in
 // group `groupBase` + its entity's number (a save's brush lines keep it). Listen server only, as the runtime brushes.
 #pragma once
 
@@ -30,7 +30,7 @@ struct Params
 {
     float length{128.f};  // units: the rails' height
     float width{24.f};    // units between the rails (the rungs' length)
-    float spacing{20.f};  // units from rung to rung (the first this far over the foot)
+    float spacing{20.f};  // units from rung to rung (the first 0.8 of it over the foot, as vrtutorial's)
     float rail{3.f};      // units across a rail
     float rung{3.f};      // units across a rung
     bool metal{false};    // else wood
