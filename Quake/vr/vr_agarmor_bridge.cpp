@@ -130,8 +130,14 @@ using geom::smooth01;
         {
             continue;
         }
-        const float r = cross2(a, e) / den, s = cross2(a, dir) / den;
-        if(r > best && s >= -1e-4f && s <= 1.0001f)
+        // (the edge's share first: most edges miss the ray, and their reach is not wanted; questopt5-11)
+        const float s = cross2(a, dir) / den;
+        if(s < -1e-4f || s > 1.0001f)
+        {
+            continue;
+        }
+        const float r = cross2(a, e) / den;
+        if(r > best)
         {
             edge = k;
             along = za::clamp(s, 0.f, 1.f);
