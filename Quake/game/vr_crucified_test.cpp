@@ -74,7 +74,7 @@ void finish ()
 // The crucified zombie on its wall nearest `near` (start's), or world.
 Ent nearestOnWall (const glm::vec3 &near, int &count)
 {
-	Ent best;
+	Ent best{};
 	float bestD = 1e9f;
 	count = 0;
 	for (int i = 1; i < qcvm->num_edicts; ++i)
