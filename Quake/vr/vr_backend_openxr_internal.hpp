@@ -7,13 +7,14 @@
 // jni.h first: its JNIEnv methods name a parameter `cls`, which client.h's splitscreen macro (`cls` = the seat's client
 // static) would rewrite once any engine header is in (the Android build failed in jni.h after the split merge).
 #if defined(QVR_HAVE_OPENXR) && defined(__ANDROID__)
-#include <stdint.h>
 #include <jni.h>
 #endif
 
 #include "vr_backend.hpp"
 #include "cvars/vr_cvars_xr.hpp"
 #include "vr_api.h"
+
+#include "Zancle/Base/UIntPtrT.hpp"
 
 #ifdef QVR_HAVE_OPENXR
 
@@ -242,7 +243,7 @@ XrResult guardedCall(Call& call, Fault& fault)
 inline void describeFault(const Fault& fault, char* out, za::SizeT size)
 {
     char module[MAX_PATH] = "an unknown module";
-    uintptr_t offset = reinterpret_cast<uintptr_t>(fault.address);
+    za::UIntPtrT offset = reinterpret_cast<za::UIntPtrT>(fault.address);
     HMODULE m = nullptr;
     if(GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
            static_cast<LPCSTR>(fault.address), &m) &&
@@ -254,7 +255,7 @@ inline void describeFault(const Fault& fault, char* out, za::SizeT size)
             const char* slash = strrchr(path, '\\');
             q_strlcpy(module, slash ? slash + 1 : path, sizeof(module));
         }
-        offset -= reinterpret_cast<uintptr_t>(m);
+        offset -= reinterpret_cast<za::UIntPtrT>(m);
     }
     if(fault.code == EXCEPTION_ACCESS_VIOLATION || fault.code == EXCEPTION_IN_PAGE_ERROR)
     {

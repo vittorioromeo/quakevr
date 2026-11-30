@@ -57,7 +57,6 @@
 #include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/Random/FastNonCryptoRng.hpp"
 #include "vr_zancle.hpp"
-#include <string.h>
 
 namespace qvr::particles::detail
 {

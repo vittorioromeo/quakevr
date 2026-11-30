@@ -59,7 +59,6 @@
 #include "Zancle/Math/Tan.hpp"
 #include "Zancle/Trait/IsTriviallyCopyable.hpp"
 
-#include <string.h>
 #include "vr_jobs.hpp"
 
 using namespace qvr;

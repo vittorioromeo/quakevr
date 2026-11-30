@@ -1,4 +1,3 @@
-#include <stdint.h>
 #include "q_types.h"
 #include <glm/vec3.hpp>
 #include <glm/mat3x3.hpp>
@@ -20,6 +19,7 @@
 #include "world.h"
 #include "glquake.h"
 #include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Base/UIntPtrT.hpp"
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/Fabs.hpp"
 #include "Zancle/Math/Sin.hpp"
@@ -673,7 +673,7 @@ void portalInfo_f()
             const glm::vec3 here = world->toU(b3Body_GetPosition(c.original));
             const glm::vec3 there = world->toU(b3Body_GetPosition(c.copy));
             Con_Printf("physicsportals: %d %s at %.1f %.1f %.1f -> %.1f %.1f %.1f\n",
-                static_cast<int>(reinterpret_cast<uintptr_t>(b3Body_GetUserData(c.original))), c.dynamic ? "dynamic" : "held",
+                static_cast<int>(reinterpret_cast<za::UIntPtrT>(b3Body_GetUserData(c.original))), c.dynamic ? "dynamic" : "held",
                 here.x, here.y, here.z, there.x, there.y, there.z);
         }
     }

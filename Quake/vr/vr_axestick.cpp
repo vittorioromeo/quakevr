@@ -99,7 +99,6 @@
 #include "vr_api.h"
 
 #include <stdarg.h>
-#include <string.h>
 
 using namespace qvr;
 using namespace qvr::progs;

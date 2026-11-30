@@ -49,7 +49,6 @@
 #include "Zancle/String/String.hpp"
 
 
-#include <string.h>
 
 namespace qvr::avatar
 {

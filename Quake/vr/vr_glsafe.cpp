@@ -22,7 +22,6 @@
 //     added, the HD 630's "world depth" link).
 // A start ends well at the first map's 30th drawn frame, or at a quit or an error (Sys_Error: not a crash).
 
-#include <stdint.h>
 #include <string.h>
 #include "cvars/vr_cvars_misc_a.hpp"
 #include "cvars/vr_cvars_misc_d.hpp"
@@ -43,6 +42,7 @@
 #include "console.h"
 #include "gl_texmgr.h"
 #include "glquake.h"
+#include "Zancle/Base/UIntPtrT.hpp"
 #include "Zancle/String/String.hpp"
 #include "vr_startlog.hpp"
 #include "vr_api.h"
@@ -829,10 +829,10 @@ DrawElementsIndirectFn esDrawElementsIndirect = nullptr; // (the driver's, under
 // off under -glescompat: a safety net for a new caller.)
 void APIENTRY esMultiDrawElementsIndirect(GLenum mode, GLenum type, const void* indirect, GLsizei count, GLsizei stride)
 {
-    const uintptr_t step = stride ? static_cast<uintptr_t>(stride) : 5u * sizeof(GLuint);
+    const za::UIntPtrT step = stride ? static_cast<za::UIntPtrT>(stride) : 5u * sizeof(GLuint);
     for(GLsizei i = 0; i < count; i++)
     {
-        esDrawElementsIndirect(mode, type, reinterpret_cast<const void*>(reinterpret_cast<uintptr_t>(indirect) + i * step));
+        esDrawElementsIndirect(mode, type, reinterpret_cast<const void*>(reinterpret_cast<za::UIntPtrT>(indirect) + i * step));
     }
 }
 } // namespace

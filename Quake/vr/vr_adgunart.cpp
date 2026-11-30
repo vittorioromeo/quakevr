@@ -51,7 +51,6 @@
 #include "vr_api.h"
 
 #include <stdlib.h>
-#include <string.h>
 
 namespace qvr::adguns
 {

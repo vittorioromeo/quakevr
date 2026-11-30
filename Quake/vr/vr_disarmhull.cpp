@@ -1,7 +1,6 @@
 // vr_disarmhull.cpp -- an armed humanoid's disarm volumes as hulls of what is drawn: see vr_disarmhull.hpp.
 
 #include "vr_disarmhull.hpp"
-#include <stdint.h>
 #include "q_types.h"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
@@ -39,6 +38,7 @@
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Limits.hpp"
 #include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Base/UIntPtrT.hpp"
 #include "Zancle/Container/Array.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Clamp.hpp"
@@ -236,8 +236,8 @@ void* arenaAlloc(za::SizeT size, za::I32 alignment)
     {
         s.resize(need);
     }
-    const uintptr_t at = reinterpret_cast<uintptr_t>(s.data());
-    const uintptr_t mask = static_cast<uintptr_t>(alignment) - 1;
+    const za::UIntPtrT at = reinterpret_cast<za::UIntPtrT>(s.data());
+    const za::UIntPtrT mask = static_cast<za::UIntPtrT>(alignment) - 1;
     return reinterpret_cast<void*>((at + mask) & ~mask);
 }
 

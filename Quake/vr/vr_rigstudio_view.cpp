@@ -48,7 +48,6 @@
 #include <glm/geometric.hpp>
 #include <glm/gtc/quaternion.hpp>
 
-#include <string.h>
 
 using namespace qvr;
 using namespace qvr::rigstudio::detail;

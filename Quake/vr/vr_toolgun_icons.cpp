@@ -42,7 +42,6 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "vr_api.h"
 
-#include <string.h>
 
 using namespace qvr;
 

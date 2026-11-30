@@ -52,7 +52,6 @@
 #include "vr_srvrandom.hpp"
 
 #include "Zancle/Concurrency/Atomic.hpp"
-#include <string.h>
 
 namespace qvr::hull::detail
 {

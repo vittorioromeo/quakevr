@@ -28,7 +28,6 @@
 #include "vr_api.h"
 
 #include <stdio.h>
-#include <string.h>
 
 #ifdef _WIN32
 #include "q_windows.h"

@@ -30,7 +30,6 @@
 #include <glm/fwd.hpp>
 
 #include <stdlib.h>
-#include <string.h>
 
 namespace qvr::animsmooth::detail
 {

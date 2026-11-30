@@ -1,7 +1,6 @@
 // vr_portals_gates.cpp -- part of vr_portals.cpp (see vr_portals.hpp, vr_portals_internal.hpp): crossing a gate (players,
 // monsters and what flies, the split body, unsticking), the AI's images and routes through gates, pulls and tosses.
 
-#include <stdint.h>
 #include <stdlib.h>
 #include "q_types.h"
 #include <glm/vec2.hpp>
@@ -25,6 +24,7 @@
 #include "world.h"
 #include "host.h"
 #include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Base/UIntPtrT.hpp"
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/Fabs.hpp"
 #include "Zancle/Math/Sin.hpp"
@@ -131,7 +131,7 @@ ClientState& crossingState(edict_t* ent)
 [[nodiscard]] Side reverseSide(const Side& entry)
 {
     // One of the built sides: its exit as made in build (the same numbers).
-    const uintptr_t at = reinterpret_cast<uintptr_t>(&entry), first = reinterpret_cast<uintptr_t>(sides.data());
+    const za::UIntPtrT at = reinterpret_cast<za::UIntPtrT>(&entry), first = reinterpret_cast<za::UIntPtrT>(sides.data());
     if(exits.size() == sides.size() && at >= first && at < first + sides.size() * sizeof(Side))
     {
         return exits[static_cast<za::SizeT>((at - first) / sizeof(Side))];

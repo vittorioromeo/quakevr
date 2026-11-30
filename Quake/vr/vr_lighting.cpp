@@ -1,7 +1,6 @@
 // vr_lighting.cpp -- see vr_lighting.hpp.
 
 #include <stddef.h>
-#include <stdint.h>
 #include "q_types.h"
 #include "keys_seat.h"
 #include "vr_modelmetadata.hpp"
@@ -72,6 +71,7 @@
 #include "Zancle/Base/Memset.hpp"
 #include "Zancle/Base/PtrDiffT.hpp"
 #include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Base/UIntPtrT.hpp"
 #include "Zancle/Container/Array.hpp"
 #include "Zancle/Container/SmallVector.hpp"
 #include "Zancle/Container/Vector.hpp"
@@ -429,7 +429,7 @@ struct LayeredCaster
 // (the depth is the nearest whatever the order).
 bool castersInBatchOrder(const entity_t* a, const entity_t* b)
 {
-    const uintptr_t ma = reinterpret_cast<uintptr_t>(a->model), mb = reinterpret_cast<uintptr_t>(b->model);
+    const za::UIntPtrT ma = reinterpret_cast<za::UIntPtrT>(a->model), mb = reinterpret_cast<za::UIntPtrT>(b->model);
     return ma != mb ? ma < mb : a->skinnum < b->skinnum;
 }
 struct IndirectCommand
@@ -719,7 +719,7 @@ void drawLayered(const glm::vec3& light, float radius, const ShadowView* views, 
         cs.draws.clear();
         cs.entries.clear();
         cs.commands.clear();
-        const za::SizeT base = reinterpret_cast<uintptr_t>(iofs) / sizeof(za::U32);
+        const za::SizeT base = reinterpret_cast<za::UIntPtrT>(iofs) / sizeof(za::U32);
         const auto add = [&](za::SizeT first, za::SizeT count, const glm::mat4* model, const glm::vec4& clip)
         {
             if(!count)
@@ -944,7 +944,7 @@ void renderLight(DepthTarget& target, const glm::vec3& light, float radius, cons
             GL_BindBuffer(GL_ARRAY_BUFFER, gl_bmodel_vbo);
             GL_VertexAttribPointerFunc(0, 3, GL_FLOAT, GL_FALSE, sizeof(glvert_t), nullptr);
             GL_BindBuffer(GL_ELEMENT_ARRAY_BUFFER, ibuf);
-            const za::SizeT base = reinterpret_cast<uintptr_t>(iofs) / sizeof(za::U32);
+            const za::SizeT base = reinterpret_cast<za::UIntPtrT>(iofs) / sizeof(za::U32);
             drawIndices(vp, base, worldCount, plane);
             for(za::SizeT i = 0; i < brushModels.size(); i++)
             {

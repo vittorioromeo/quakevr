@@ -46,7 +46,6 @@
 #include "Zancle/String/String.hpp"
 
 
-#include <string.h>
 #include "vr_geom.hpp"
 #include "vr_api.h"
 

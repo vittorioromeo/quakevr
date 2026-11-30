@@ -134,7 +134,6 @@
 #include "Zancle/Vocabulary/Pair.hpp"
 #include "vr_zancle.hpp"
 
-#include <string.h>
 
 using namespace qvr;
 using namespace qvr::protocol;
