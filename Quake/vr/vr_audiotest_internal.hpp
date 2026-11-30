@@ -5,6 +5,10 @@
 // near field, distance, hands) and vr_audiotest_mix.cpp (bench, full band, golden). Internal: included by those
 // alone. What was the file's anonymous namespace and more than one part uses is namespace qvr::audio::testkit.
 
+#include "q_stdinc.h"
+#include "console.h"
+#include "q_sound.h"
+#include "vr_audiosim.hpp"
 #include "vr_audio.hpp"
 #include "vr_backend.hpp"
 #include "vr_geom.hpp"

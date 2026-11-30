@@ -14,7 +14,11 @@
 // the bones a cut takes, where a piece is for its debris); the client draws each worn piece as an entity of its own (a
 // listen server's view: the server's bodies as drawn; a remote client draws none yet).
 
-#include "vr_engine.hpp"
+#include <stdint.h>
+#include "q_stdinc.h"
+#include "progs.h"
+#include "render.h"
+#include "gl_model.h"
 
 #include <glm/fwd.hpp>
 

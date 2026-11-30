@@ -14,7 +14,22 @@
 
 #include "vr_cvars.hpp"
 #include "vr_deathview.hpp"
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include <glm/gtc/quaternion.hpp>
+#include "q_stdinc.h"
+#include "common.h"
+#include "q_gl.h"
+#include "console.h"
+#include "vid.h"
+#include "screen.h"
+#include "draw.h"
+#include "client.h"
+#include "keys.h"
+#include "menu.h"
+#include "glquake.h"
+#include "host.h"
+#include "vr_engine_draw.hpp"
+#include "vr_backend.hpp"
 #include "vr_api.h"
 #include "vr_gadget.hpp"
 #include "vr_flatholster.hpp"
@@ -867,7 +882,8 @@ extern "C" void VR_End2D(void (*windowHud)())
     // text (centre prints, notify lines), which the mirrored eye leaves out too (vr_stereo.cpp).
     const bool headTextHidden = stereoThisFrame && view == window::View::Raw && vr_mirror_hide_hud_text.value != 0.f &&
                                 !panelVisible();
-    if(!noWindow && ((!recording && !headTextHidden) || key_dest == key_console || con_forcedup))
+    // (mixedseats phase 3: over the desk seat's view never the headset's console: the desk player's own is in his pass)
+    if(!noWindow && ((!recording && !headTextHidden) || ((key_dest == key_console || con_forcedup) && view != window::View::Desk)))
     {
         glm::mat4 toNdc{1.f};
         toNdc[0][0] = 2.f;

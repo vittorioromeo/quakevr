@@ -24,7 +24,30 @@ https://github.com/yquake2/yquake2/blob/master/src/client/input/sdl.c
 
 */
 
-#include "quakedef.h"
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "q_items.h"
+#include "sys.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "mathlib.h"
+#include "cvar.h"
+#include "protocol.h"
+#include "cmd.h"
+#include "server.h"
+#include "console.h"
+#include "wad.h"
+#include "vid.h"
+#include "render.h"
+#include "q_sound.h"
+#include "client.h"
+#include "vr/vr_textedit.h"
+#include "keys.h"
+#include "input.h"
+#include "menu.h"
+#include "glquake.h"
+#include "host.h"
+#include "filelist.h"
 #include "vr/vr_api.h"
 #if defined(SDL_FRAMEWORK) || defined(NO_SDL_CONFIG)
 #include <SDL2/SDL.h>
@@ -250,7 +273,7 @@ static int SDLCALL IN_FilterMouseEvents (const SDL_Event *event)
 	case SDL_MOUSEMOTION:
 	// case SDL_MOUSEBUTTONDOWN:
 	// case SDL_MOUSEBUTTONUP:
-		if (key_dest == key_menu && VR_MenuSeat () == 0) // QVR: (splitopts: the mouse is seat 1's; a seat 2-4's menu has its pad)
+		if (key_dest == key_menu && VR_MenuSeat () == CL_SeatDesk ()) // QVR: (splitopts: the mouse is seat 1's -- mixedseats: the desk seat's; a seat 2-4's menu has its pad)
 		{
 			VR_MenuPadHide (); // QVR: the gamepad's menu cursor hidden (padflat)
 			M_Mousemove (event->motion.x, event->motion.y);
@@ -2316,7 +2339,7 @@ void IN_SendKeyEvents (void)
 				break;
 			}
 			lastactivetype = KD_MOUSE;
-			if (key_dest == key_menu && VR_MenuSeat () == 0) // QVR: (splitopts)
+			if (key_dest == key_menu && VR_MenuSeat () == CL_SeatDesk ()) // QVR: (splitopts; mixedseats: the desk seat's menu)
 				M_Mousemove (event.button.x, event.button.y);
 			else if (key_dest == key_console)
 				Con_Mousemove (event.button.x, event.button.y);

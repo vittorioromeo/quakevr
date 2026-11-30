@@ -23,7 +23,20 @@
 
 #include "vr_blowline.hpp"
 
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "common.h"
+#include "mathlib.h"
+#include "cvar.h"
+#include "cmd.h"
+#include "pr_comp.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
+#include "gl_model.h"
+#include "Zancle/Base/SizeT.hpp"
+#include "vr_engine_server.hpp"
 #include "vr_mdldequant.hpp"
 #include "vr_mem.hpp"
 #include "vr_monsterdata.hpp"

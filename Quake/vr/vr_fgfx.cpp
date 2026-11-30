@@ -1,6 +1,15 @@
 // vr_fgfx.cpp -- see vr_fgfx.hpp.
 
 #include "vr_fgfx.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "cvar.h"
+#include "console.h"
+#include "render.h"
+#include "client.h"
+#include "host.h"
+#include "vr_color.hpp"
+#include "vr_hands.hpp"
 #include "vr_portals.hpp"
 #include "vr_cvars.hpp"
 #include "vr_tunables.hpp"

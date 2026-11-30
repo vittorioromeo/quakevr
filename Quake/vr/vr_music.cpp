@@ -12,7 +12,15 @@
 // in that folder only (the search path's, the owned installs'), whatever the active campaign; one byte as every track
 // is, so svc_cdtrack, the serverinfo and a saved game carry it unchanged.
 
-#include "vr_engine.hpp"
+#include <string.h>
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "sys.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "cmd.h"
+#include "console.h"
+#include "client.h"
 #include "vr_api.h"
 #include "Zancle/Base/SizeT.hpp"
 

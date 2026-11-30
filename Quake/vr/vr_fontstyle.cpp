@@ -20,7 +20,18 @@
 
 #include "vr_fontstyle.hpp"
 #include "vr_cvars.hpp" // the vr_font_* cvars (by token pasting)
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "cvar.h"
+#include "cmd.h"
+#include "console.h"
+#include "wad.h"
+#include "screen.h"
+#include "gl_texmgr.h"
+#include "Zancle/Base/SizeT.hpp"
+#include "vr_engine_draw.hpp"
 #include "vr_testkit.hpp"
 
 #include "Zancle/Base/IntTypes.hpp"

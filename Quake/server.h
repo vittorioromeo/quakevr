@@ -27,6 +27,10 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "q_items.h"
 #include "progs.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 // server.h
 
 typedef struct
@@ -325,4 +329,7 @@ void SV_SaveSpawnparms (void);
 void SV_SendServerinfo (client_t *client);
 void SV_SpawnServer (const char *server);
 
+#ifdef __cplusplus
+}
+#endif
 #endif	/* QUAKE_SERVER_H */

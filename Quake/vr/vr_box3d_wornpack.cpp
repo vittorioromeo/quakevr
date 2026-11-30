@@ -1,3 +1,12 @@
+#include <glm/glm.hpp>
+#include <glm/gtc/quaternion.hpp>
+#include "q_stdinc.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
+#include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Math/Abs.hpp"
+#include "vr_progs.hpp"
 #include "vr_alloccount.h"
 // vr_box3d_wornpack.cpp -- the worn backpack on a ragdoll (QC vr_wornpack.qc; archive/ROUND23.md, "Worn backpacks"): a box shape
 // of its chest part's body where the pack sits on its back (agarmor::packWhere as it is made), so the pack weighs, collides

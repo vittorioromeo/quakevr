@@ -2,7 +2,7 @@
 
 #include "vr_lines.hpp"
 #include "vr_gfx.hpp"
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
 #include "vr_profile.hpp"
 #include "vr_seat.hpp"
 

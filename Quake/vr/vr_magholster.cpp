@@ -1,6 +1,22 @@
 // vr_magholster.cpp -- see vr_magholster.hpp.
 
 #include "vr_magholster.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "q_items.h"
+#include "sys.h"
+#include "common.h"
+#include "cvar.h"
+#include "cmd.h"
+#include "server.h"
+#include "console.h"
+#include "render.h"
+#include "client.h"
+#include "world.h"
+#include "keys.h"
+#include "host.h"
+#include "vr_backend.hpp"
+#include "vr_hands.hpp"
 
 #include "vr_body.hpp"
 #include "vr_cellcord.hpp"

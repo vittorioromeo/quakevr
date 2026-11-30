@@ -10,6 +10,8 @@
 // "seat_render_test: N passed, M failed".
 // Phase 7 part 2: each seat's own drawn body (vr_avatar: posed at its own player); the shared particles fed once per
 // event (an explosion every seat reads drawn once, one only a later seat reads drawn too).
+#include <math.h>
+#include <string.h>
 #include "vr_seat.hpp"
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/Sin.hpp"
@@ -20,7 +22,30 @@
 #include "vr_blood.hpp"
 #include "vr_cvars.hpp"
 #include "vr_emissive.hpp"
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "bspfile.h"
+#include "mathlib.h"
+#include "cvar.h"
+#include "net.h"
+#include "cmd.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
+#include "vid.h"
+#include "screen.h"
+#include "render.h"
+#include "q_sound.h"
+#include "client.h"
+#include "gl_model.h"
+#include "input.h"
+#include "glquake.h"
+#include "host.h"
+#include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Math/MinMax.hpp"
 #include "vr_flashlight.hpp"
 #include "vr_geom.hpp"
 #include "vr_modelmetadata.hpp"

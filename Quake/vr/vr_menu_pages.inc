@@ -68,6 +68,7 @@
         row(opt::vr_menu_minor_scale),
         row(opt::vr_menu_minor_alpha),
         row(opt::vr_menu_wheel_scroll),
+        row(opt::vr_menu_smooth_scroll),
         row(opt::vr_menu_flash_time),
         row(opt::vr_menu_flash_strength),
         header("Main Menu"),

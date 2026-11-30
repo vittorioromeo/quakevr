@@ -13,6 +13,27 @@
 // holsters' chain of links for a chain), through a Catmull-Rom curve over the points.
 
 #include "vr_climbrope.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "mathlib.h"
+#include "cvar.h"
+#include "cmd.h"
+#include "pr_comp.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
+#include "client.h"
+#include "gl_model.h"
+#include "world.h"
+#include "glquake.h"
+#include "host.h"
+#include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Base/Memset.hpp"
+#include "vr_engine_server.hpp"
+#include "vr_hands.hpp"
 
 #include "vr_avatar.hpp"
 #include "vr_body.hpp"

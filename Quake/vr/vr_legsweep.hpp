@@ -7,7 +7,6 @@
 
 #pragma once
 
-#include "vr_engine.hpp"
 
 namespace qvr::legsweep
 {

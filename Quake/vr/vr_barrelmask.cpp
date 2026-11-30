@@ -1,6 +1,23 @@
 // vr_barrelmask.cpp -- each gun's barrel mask and its paint mode: see vr_barrelmask.hpp.
 
 #include "vr_barrelmask.hpp"
+#include <math.h>
+#include "q_stdinc.h"
+#include "common.h"
+#include "cvar.h"
+#include "cmd.h"
+#include "q_gl.h"
+#include "console.h"
+#include "q_sound.h"
+#include "client.h"
+#include "modelgen.h"
+#include "gl_model.h"
+#include "keys.h"
+#include "glquake.h"
+#include "host.h"
+#include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Base/SizeT.hpp"
+#include "vr_posing.hpp"
 #include "vr_backend.hpp"
 #include "vr_hands.hpp"
 #include "vr_lines.hpp"

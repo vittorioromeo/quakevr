@@ -37,6 +37,28 @@
 //   VR_SndBus, VR_SndBypass, VR_SndShadow, VR_SndLimit, VR_SndCapture, VR_SndGameMix. Development builds check every
 //   read of the channels by name (q_sound.h, S_MixCheckAt: on the main thread only with no mix posted).
 
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "sys.h"
+#include "common.h"
+#include "bspfile.h"
+#include "zone.h"
+#include "mathlib.h"
+#include "protocol.h"
+#include "cmd.h"
+#include "console.h"
+#include "render.h"
+#include "q_sound.h"
+#include "client.h"
+#include "gl_model.h"
+#include "world.h"
+#include "host.h"
+#include "Zancle/Base/Assert.hpp"
+#include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Concurrency/Atomic.hpp"
+#include "Zancle/Math/Atan2.hpp"
+#include "vr_audiosim.hpp"
+#include "vr_steamaudio.hpp"
 #include "vr_stats.hpp"
 #include "vr_geom.hpp"
 #include "vr_random.hpp"
@@ -2485,26 +2507,42 @@ extern "C" void VR_SndBus(portable_samplepair_t* buffer, int count)
     }
 }
 
+namespace qvr::audio
+{
+namespace
+{
+// VR_SndBus's clip and halving, on samples held out of Quake's lowpass, then added to `buffer`.
+void addHeld(portable_samplepair_t* buffer, const portable_samplepair_t* held, int n)
+{
+    constexpr int ceiling = 32767 * 256;
+    constexpr int bottom = -32768 * 256;
+    const bool limit = shm && vr_snd_limiter.value != 0.f;
+    const int hi = limit ? ceiling * 8 : ceiling;
+    const int lo = limit ? bottom * 8 : bottom;
+    for(int i = 0; i < n; i++)
+    {
+        buffer[i].left += za::clamp(held[i].left, lo, hi) / 2;
+        buffer[i].right += za::clamp(held[i].right, lo, hi) / 2;
+    }
+}
+} // namespace
+} // namespace qvr::audio
+
 extern "C" void VR_SndBypass(portable_samplepair_t* buffer, int count)
 {
     if(!live || live->heldLen <= 0)
     {
         return;
     }
-    // VR_SndBus's clip and halving, on the voices held out of Quake's lowpass (vr_snd_fullband), then added.
-    constexpr int ceiling = 32767 * 256;
-    constexpr int bottom = -32768 * 256;
-    const bool limit = shm && vr_snd_limiter.value != 0.f;
-    const int hi = limit ? ceiling * 8 : ceiling;
-    const int lo = limit ? bottom * 8 : bottom;
-    const portable_samplepair_t* held = live->held.data();
-    const int n = za::min(count, live->heldLen);
-    for(int i = 0; i < n; i++)
-    {
-        buffer[i].left += za::clamp(held[i].left, lo, hi) / 2;
-        buffer[i].right += za::clamp(held[i].right, lo, hi) / 2;
-    }
+    // The voices held out of Quake's lowpass (vr_snd_fullband).
+    addHeld(buffer, live->held.data(), za::min(count, live->heldLen));
     live->heldLen = 0;
+}
+
+extern "C" void VR_SndAddVoices(portable_samplepair_t* buffer, const portable_samplepair_t* voices, int count)
+{
+    // Voice chat's channels, painted apart from Quake's lowpass (voicemic2).
+    addHeld(buffer, voices, count);
 }
 
 extern "C" void VR_SndLimit(portable_samplepair_t* buffer, int count)

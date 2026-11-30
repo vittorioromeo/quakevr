@@ -27,10 +27,18 @@
 // readFrames) -- the place is marked JOIN-HOOK below.
 
 #include "vr_discord.hpp"
+#include <stdio.h>
 #include "vr_api.h"
 #include "vr_arenawaves.hpp"
 #include "vr_cvars.hpp"
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "strl_fn.h"
+#include "protocol.h"
+#include "cmd.h"
+#include "server.h"
+#include "console.h"
+#include "client.h"
+#include "host.h"
 #include "vr_main.hpp"
 #include "vr_progs.hpp"
 #include "vr_strings.hpp"

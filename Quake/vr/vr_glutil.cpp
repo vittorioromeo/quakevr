@@ -1,6 +1,14 @@
 // vr_glutil.cpp -- the GL object helpers every effect's shaders and targets share (vr_glutil.hpp).
 
 #include "vr_glutil.hpp"
+#include "q_stdinc.h"
+#include "strl_fn.h"
+#include "q_gl.h"
+#include "console.h"
+#include "gl_texmgr.h"
+#include "glquake.h"
+#include "SDL_video.h"
+#include "Zancle/String/String.hpp"
 #include "Zancle/Base/Memcmp.hpp"
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/Memset.hpp"

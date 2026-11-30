@@ -3,6 +3,8 @@
 
 #pragma once
 
+#include "q_stdinc.h"
+#include "cvar.h"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/String/String.hpp"
 #include "Zancle/String/StringView.hpp"

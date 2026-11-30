@@ -3,7 +3,17 @@
 
 #include "vr_agbody.hpp"
 #include "vr_cvars.hpp"
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include <glm/gtc/quaternion.hpp>
+#include "q_stdinc.h"
+#include "common.h"
+#include "console.h"
+#include "client.h"
+#include "gl_model.h"
+#include "host.h"
+#include "Zancle/Base/SizeT.hpp"
+#include "vr_ragdoll.hpp"
+#include "vr_rigpose.hpp"
 
 #include "Zancle/Algorithm/Sort.hpp"
 #include "Zancle/Base/Memcpy.hpp"

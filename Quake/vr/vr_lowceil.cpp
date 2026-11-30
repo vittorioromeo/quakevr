@@ -3,7 +3,12 @@
 #include "vr_lowceil.hpp"
 #include "vr_comfortfade.hpp"
 #include "vr_cvars.hpp"
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "cmd.h"
+#include "console.h"
+#include "keys.h"
+#include "host.h"
 #include "vr_hands.hpp"
 #include "vr_hull.hpp"
 #include "vr_mem.hpp"

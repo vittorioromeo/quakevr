@@ -5,6 +5,11 @@
 // namespace and both use is namespace foegrab::detail: its types and variables here (each variable one
 // object: inline), its functions declared here and defined in the file that owns them.
 
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "progs.h"
+#include "Zancle/Base/IntTypes.hpp"
 #include "vr_foegrab.hpp"
 
 #include "vr_api.h"

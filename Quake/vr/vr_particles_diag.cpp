@@ -1,6 +1,20 @@
 // vr_particles_diag.cpp -- part of vr_particles.cpp (see vr_particles.hpp, vr_particles_internal.hpp): the test and
 // report commands (vr_particle_mist_test, the blood spray test, shore foam info, the light and waste reports).
 
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "mathlib.h"
+#include "cmd.h"
+#include "console.h"
+#include "render.h"
+#include "glquake.h"
+#include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Base/SizeT.hpp"
+#include "vr_engine_render.hpp"
+#include "vr_geom.hpp"
+#include "vr_lighting.hpp"
+#include "vr_particles.hpp"
+#include "vr_water.hpp"
 #include "vr_ambient.hpp"
 #include "vr_particles_internal.hpp"
 #include "vr_cvars.hpp"

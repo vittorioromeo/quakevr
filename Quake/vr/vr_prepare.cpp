@@ -1,11 +1,26 @@
 // vr_prepare.cpp -- the installer's preparation run (vr_prepare.hpp).
 
 #include "vr_prepare.hpp"
+#include <stdint.h>
+#include <string.h>
 
 #include "vr_ambient.hpp"
 #include "vr_box3d.hpp"
 #include "vr_cvars.hpp"
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "sys.h"
+#include "common.h"
+#include "zone.h"
+#include "cvar.h"
+#include "cmd.h"
+#include "server.h"
+#include "console.h"
+#include "client.h"
+#include "gl_model.h"
+#include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/String/StringView.hpp"
+#include "vr_hull.hpp"
 #include "vr_diskcache.hpp"
 #include "vr_files.hpp"
 #include "vr_hull_internal.hpp"

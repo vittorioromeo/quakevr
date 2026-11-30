@@ -23,7 +23,22 @@
 
 #include "vr_cvars.hpp"
 #include "vr_cvars_util.hpp"
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include <glm/gtc/quaternion.hpp>
+#include "q_stdinc.h"
+#include "sys.h"
+#include "common.h"
+#include "mathlib.h"
+#include "cvar.h"
+#include "cmd.h"
+#include "pr_comp.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
+#include "client.h"
+#include "world.h"
+#include "host.h"
+#include "vr_backend.hpp"
 #include "vr_files.hpp"
 #include "vr_hands.hpp"
 #include "vr_main.hpp"

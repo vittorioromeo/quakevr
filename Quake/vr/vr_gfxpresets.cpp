@@ -2,7 +2,16 @@
 
 #include "vr_gfxpresets.hpp"
 #include "vr_cvars.hpp"
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "sys.h"
+#include "common.h"
+#include "cvar.h"
+#include "cmd.h"
+#include "console.h"
+#include "glquake.h"
+#include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Container/Vector.hpp"
+#include "vr_engine_render.hpp"
 #include "vr_files.hpp"
 #include "vr_presets.hpp"
 #include "vr_api.h"
@@ -199,12 +208,14 @@ constexpr presetcore::Row standaloneRows[] = {
     {&vr_particle_max_screen,         {"0.08",   "0.06",   "0.05"}},
     // his call 2026-11-29 ("reducing the amount of particles and small gibs on the Quest standalone preset, maybe 0.6x
     // the usual", questspikes2): the effects' particles 0.6x, the small gibs lying about 0.6x of the rows before (32 24 16)
+    // and those a hit or a gibbing tears out 0.6x (vr_smallgibs_count_mult; qcidiom1)
     {&vr_particle_mult,               {"0.6",    "0.6",    "0.6"}},
     {&vr_particle_halfres,            {"1",      "1",      "1"}},
     {&vr_decal_max,                   {"256",    "192",    "128"}},
     {&vr_decal_bucket_max,            {"48",     "32",     "32"}},
     {&vr_ragdoll_max,                 {"4",      "3",      "3"}},
     {&vr_smallgibs_max,               {"19",     "14",     "10"}},     // (0.6x, his call above)
+    {&vr_smallgibs_count_mult,        {"0.6",    "0.6",    "0.6"}},    // (his call above)
     // (questspikes3: vr_box3d_gib_bullets / _gib_sleep / _gibs_awake_max not rows: the crowd blast's step the same on the
     // headset; its tail is the ragdolls' death throes, ROUND26)
     {&vr_limbs_max,                   {"12",     "8",      "8"}},

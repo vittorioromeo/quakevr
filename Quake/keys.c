@@ -21,7 +21,25 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 */
 
-#include "quakedef.h"
+#include "q_stdinc.h"
+#include "q_items.h"
+#include "sys.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "zone.h"
+#include "cvar.h"
+#include "cmd.h"
+#include "console.h"
+#include "vid.h"
+#include "screen.h"
+#include "client.h"
+#include "vr/vr_textedit.h"
+#include "keys.h"
+#include "input.h"
+#include "menu.h"
+#include "glquake.h"
+#include "host.h"
+#include "filelist.h"
 #include "arch_def.h"
 #include "q_ctype.h"
 #include "vr/vr_api.h"
@@ -46,6 +64,8 @@ keydest_t	key_dest;
 keydest_t Key_SeatDest (void)
 {
 	int seat = CL_SeatIndex ();
+	if (VR_SeatOwnKeyDest ()) // (mixedseats phase 3: beside a desk seat key_dest is the seat's own)
+		return key_dest;
 	if (!VR_SeatMenusOn ())
 		return key_dest;
 	if (key_dest == key_menu)

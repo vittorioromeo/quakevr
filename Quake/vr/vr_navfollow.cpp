@@ -1,5 +1,17 @@
 // vr_navfollow.cpp -- the navmesh follower and vr_nav_follow (vr_navfollow.hpp; docs/vr-port/NAVMESH.md, section 22).
 
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "common.h"
+#include "protocol.h"
+#include "cmd.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
+#include "client.h"
+#include "host.h"
+#include "vr_nav.hpp"
 #include "vr_client.hpp"
 #include "vr_navfollow.hpp"
 

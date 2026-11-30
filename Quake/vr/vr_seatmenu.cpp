@@ -21,6 +21,7 @@
 //
 // vr_seat_menu_test (Misc/quakevr/seat_menu_test.sh: coop and deathmatch) and vr_seat_opts_test (vr_seatopts_test.cpp)
 // check it; verdicts "seat_menu_test: N passed, M failed", "seat_opts_test: ...".
+#include <stdio.h>
 #include "vr_seat.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/GetArraySize.hpp"
@@ -33,7 +34,28 @@
 
 #include "vr_bindpanel.hpp"
 #include "vr_bindsetup.hpp"
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "sys.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "mathlib.h"
+#include "cvar.h"
+#include "protocol.h"
+#include "net.h"
+#include "cmd.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
+#include "vid.h"
+#include "screen.h"
+#include "draw.h"
+#include "client.h"
+#include "keys.h"
+#include "input.h"
+#include "menu.h"
+#include "glquake.h"
+#include "Zancle/Base/SizeT.hpp"
+#include "vr_gadget.hpp"
 #include "vr_backend.hpp" // HAND_OFF / HAND_MAIN
 #include "vr_flatholster.hpp"
 #include "vr_flatplay.hpp"
@@ -78,7 +100,9 @@ MenuDrawn menuDrawn; // seat-shared: the one menu's
 
 [[nodiscard]] bool seatMenus()
 {
-    return scr_splitmenu.value == 0.f && inPlay() > 1;
+    // (mixedseats phase 3: beside a desk seat the menu is always its opener's: the desk player's in the window, the
+    // headset player's in the headset)
+    return (scr_splitmenu.value == 0.f || ownKeyDest()) && inPlay() > 1;
 }
 
 } // namespace
@@ -126,6 +150,10 @@ extern "C" int VR_MenuSeatOwner()
 extern "C" int VR_MenuSeat()
 {
     using namespace qvr::seat;
+    if(ownKeyDest()) // (mixedseats phase 3: key_dest is the current seat's: an open menu is its own)
+    {
+        return key_dest == key_menu ? current().index : 0;
+    }
     return seatMenus() && key_dest == key_menu ? owner.seat : 0;
 }
 
@@ -135,6 +163,11 @@ extern "C" int VR_MenuSeatMay()
     if(!seatMenus())
     {
         return 1;
+    }
+    if(ownKeyDest())
+    {
+        // (mixedseats phase 3: key_dest is the seat's own; one menu still (m_state is one): not while the other's is open)
+        return VR_SeatKeyDestElsewhere(key_menu) < 0 ? 1 : 0;
     }
     const int s = current().index;
     if(key_dest == key_menu)
@@ -201,6 +234,10 @@ extern "C" int VR_SeatMenusPause()
     if(inPlay() < 2 || !sv.active || !svs.clients || svs.maxclients < 2)
     {
         return 0;
+    }
+    if(ownKeyDest())
+    {
+        return 0; // (mixedseats phase 3: each player has his own screen: the headset player plays on under the desk's menu)
     }
     const int mode = static_cast<int>(scr_splitpause.value);
     if(mode <= 0 || (deathmatch.value != 0.f && mode < 2))

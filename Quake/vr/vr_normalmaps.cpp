@@ -6,7 +6,16 @@
 // the texture manager calls VR_NormalMapMipSize, VR_MakeNormalMap, VR_AlphaCoverage and VR_AlphaCoverageMip.
 
 #include "vr_diskcache.hpp"
-#include "vr_engine.hpp"
+#include <math.h>
+#include "q_stdinc.h"
+#include "sys.h"
+#include "common.h"
+#include "zone.h"
+#include "console.h"
+#include "gl_texmgr.h"
+#include "glquake.h"
+#include "Zancle/Base/Macros.hpp"
+#include "vr_engine_render.hpp"
 #include "vr_jobs.hpp"
 #include "vr_tracy.h"
 

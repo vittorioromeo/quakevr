@@ -27,6 +27,10 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "progs.h"
 #include "gl_model.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef struct
 {
 	vec3_t	normal;
@@ -104,5 +108,8 @@ qboolean SV_RecursiveHullCheck (hull_t *hull, int num, float p1f, float p2f, vec
 void SV_InitBoxHull (void);						// QVR (ropes8d): the box hull, also on a remote client (vr_climbrope.cpp clientSolidTrace)
 hull_t *SV_HullForBox (vec3_t mins, vec3_t maxs);	// ... a box as a hull
 
+#ifdef __cplusplus
+}
+#endif
 #endif	/* _QUAKE_WORLD_H */
 

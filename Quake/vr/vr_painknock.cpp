@@ -8,7 +8,12 @@
 #include "vr_blood.hpp"
 #include "vr_cvars.hpp"
 #include "vr_tunables.hpp"
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "cmd.h"
+#include "console.h"
+#include "client.h"
+#include "vr_backend.hpp"
 #include "vr_hands.hpp"
 #include "vr_main.hpp"
 #include "vr_units.hpp"

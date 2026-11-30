@@ -1,6 +1,20 @@
 // vr_bladeedit.cpp -- the blade shape editor: see vr_bladeedit.hpp.
 
 #include "vr_bladeedit.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "q_items.h"
+#include "common.h"
+#include "cvar.h"
+#include "cmd.h"
+#include "console.h"
+#include "q_sound.h"
+#include "client.h"
+#include "modelgen.h"
+#include "gl_model.h"
+#include "keys.h"
+#include "host.h"
+#include "vr_posing.hpp"
 #include "vr_admelee.hpp"
 #include "vr_backend.hpp"
 #include "vr_blade.hpp"

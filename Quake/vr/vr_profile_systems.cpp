@@ -5,12 +5,23 @@
 // second (the panel shows the last two), and, for a frame over budget, the hitch log's line. A sum keeps each system's
 // total and its worst frame.
 
+#include <stdlib.h>
 #include "vr_strings.hpp"
 #include "vr_profile_systems.hpp"
 #include "vr_alloccount.hpp"
 #include "vr_box3d.hpp"
 #include "vr_cvars.hpp"
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "common.h"
+#include "cvar.h"
+#include "cmd.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
+#include "glquake.h"
+#include "host.h"
+#include "SDL_stdinc.h"
 #include "vr_files.hpp"
 #include "vr_hands.hpp"
 #include "vr_main.hpp"

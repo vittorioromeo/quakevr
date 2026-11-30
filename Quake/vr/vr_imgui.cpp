@@ -2,7 +2,14 @@
 
 #include "vr_imgui.hpp"
 #include "vr_cvars.hpp"
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "q_gl.h"
+#include "console.h"
+#include "vid.h"
+#include "keys.h"
+#include "glquake.h"
 
 #include "thirdparty/imgui/imgui.h"
 #include "thirdparty/imgui/imgui_internal.h"

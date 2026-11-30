@@ -2,6 +2,27 @@
 // rectangle, the flat light, and the bake from the map's lights (Quake's and ericw-tools' light formulas, traced).
 
 #include "vr_brushlight.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "sys.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "bspfile.h"
+#include "server.h"
+#include "console.h"
+#include "render.h"
+#include "client.h"
+#include "gl_model.h"
+#include "world.h"
+#include "glquake.h"
+#include "host.h"
+#include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Base/Macros.hpp"
+#include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Vocabulary/FunctionRef.hpp"
+#include "vr_engine_render.hpp"
+#include "vr_engine_server.hpp"
 
 #include "vr_brushes.hpp"
 #include "vr_cvars.hpp"

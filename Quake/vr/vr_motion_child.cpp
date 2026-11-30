@@ -3,6 +3,7 @@
 // the focus (QVR_TEST_BACKGROUND) and without an error dialog (QVR_NO_ERROR_DIALOG). Its own translation unit:
 // <windows.h> stays out of the engine's headers.
 
+#include <wchar.h>
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/String/String.hpp"

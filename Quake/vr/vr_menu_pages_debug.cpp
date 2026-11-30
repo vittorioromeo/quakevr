@@ -2,6 +2,20 @@
 // Split from vr_menu.cpp (a move); what they share is in vr_menu_internal.hpp.
 
 #include "vr_menu_internal.hpp"
+#include "cmd.h" // (its .inc files)
+#include "common.h" // (its .inc files)
+#include "console.h" // (its .inc files)
+#include "cvar.h" // (its .inc files)
+#include "vr_animrec.hpp" // (its .inc files)
+#include "vr_cheats.hpp" // (its .inc files)
+#include "vr_fatigue.hpp" // (its .inc files)
+#include "vr_obs.hpp" // (its .inc files)
+#include "vr_ragtest.hpp" // (its .inc files)
+#include "vr_recbutton.hpp" // (its .inc files)
+#include "vr_toolgun.hpp" // (its .inc files)
+#include "vr_tunables_api.hpp" // (its .inc files)
+#include "vr_warmup.hpp" // (its .inc files)
+#include "vr_weight.hpp" // (its .inc files)
 #include "vr_armourstudio.hpp"
 #include "vr_humlook.hpp"
 #include "vr_cvars.hpp"

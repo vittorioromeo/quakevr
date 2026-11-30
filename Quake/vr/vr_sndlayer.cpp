@@ -3,7 +3,10 @@
 
 #include "vr_sndlayer.hpp"
 #include "vr_alloccount.hpp"
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "common.h"
+#include "console.h"
+#include "vr_alloccount.h"
 #include "vr_gunsfx.hpp"
 #include "vr_impacts.hpp"
 

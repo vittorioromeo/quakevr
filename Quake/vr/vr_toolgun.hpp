@@ -8,7 +8,10 @@
 #pragma once
 
 #include "vr_client.hpp"
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "progs.h"
+#include "render.h"
 #include "vr_hands.hpp"
 #include "vr_posing.hpp"
 #include "vr_weapon_ids.h"

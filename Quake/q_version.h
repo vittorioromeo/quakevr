@@ -66,4 +66,11 @@ See the GNU General Public License for more details.
 
 #define	GAMENAME	"id1"		// directory to look in by default
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#ifdef __cplusplus
+}
+#endif
 #endif /* Q_VERSION_H */

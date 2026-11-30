@@ -25,6 +25,10 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 #include "q_stdinc.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 //
 // console
 //
@@ -86,5 +90,8 @@ void LOG_Flush (void); // QVR: the buffered lines out now (never waits: the cras
 void LOG_Tick (void); // QVR: Host_Frame: the lines a second old out
 void Con_DebugLog (const char *msg);
 
+#ifdef __cplusplus
+}
+#endif
 #endif	/* __CONSOLE_H */
 

@@ -8,7 +8,13 @@
 
 #include "vr_api.h"
 #include "vr_cvars.hpp"
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "common.h"
+#include "cmd.h"
+#include "server.h"
+#include "console.h"
+#include "client.h"
+#include "host.h"
 #include "Zancle/Base/SizeT.hpp"
 
 #include <cstdio>

@@ -3,7 +3,17 @@
 #include "vr_arenawaves.hpp"
 
 #include "vr_cvars.hpp"
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "sys.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "cvar.h"
+#include "cmd.h"
+#include "pr_comp.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
 #include "vr_testkit.hpp"
 
 #include "Zancle/Algorithm/AnyOf.hpp"

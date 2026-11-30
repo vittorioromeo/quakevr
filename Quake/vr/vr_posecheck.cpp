@@ -4,7 +4,15 @@
 // number, or a matrix that scales it unevenly. (Vittorio, 2026-10-09: a parried enemy's body "all distorted and
 // flattened".)
 
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "protocol.h"
+#include "cmd.h"
+#include "console.h"
+#include "render.h"
+#include "client.h"
+#include "modelgen.h"
+#include "gl_model.h"
+#include "Zancle/Base/SizeT.hpp"
 #include "vr_geom.hpp"
 #include "vr_cvars.hpp"
 #include "vr_seat.hpp"

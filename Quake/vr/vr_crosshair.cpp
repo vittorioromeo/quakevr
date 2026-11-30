@@ -6,7 +6,11 @@
 // whose crosshair mode is "forbidden" (melee) have none.
 
 #include "vr_crosshair.hpp"
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "common.h"
+#include "world.h"
+#include "vr_hands.hpp"
 #include "vr_backend.hpp"
 #include "vr_cvars.hpp"
 #include "vr_hue.hpp"

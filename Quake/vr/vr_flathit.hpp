@@ -1,6 +1,7 @@
 // vr_flathit.hpp -- flatscreen play's feedback when he is hit (vr_flathit.cpp; docs/vr-port/FLATPLAY.md, "Hit feedback").
 #pragma once
 
+#include <glm/glm.hpp>
 #include <glm/vec3.hpp>
 
 namespace qvr::flathit

@@ -9,7 +9,11 @@
 #include "vr_wounds.hpp"
 #include "vr_dents.hpp"
 #include "vr_bloodstream.hpp"
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "q_gl.h"
+#include "render.h"
+#include "gl_model.h"
 #include "vr_modelcollide.hpp"
 #include "vr_particles.hpp"
 #include "vr_profile.hpp"

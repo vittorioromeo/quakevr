@@ -10,7 +10,12 @@
 #include "vr_propthink.hpp"
 
 #include "vr_edictindex.hpp"
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "pr_comp.h"
+#include "progdefs.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
 #include "vr_progs.hpp"
 #include "vr_trace.hpp"
 #include "vr_api.h"

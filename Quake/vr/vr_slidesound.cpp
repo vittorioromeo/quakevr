@@ -4,7 +4,11 @@
 
 #include "vr_client.hpp"
 #include "vr_tunables.hpp"
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "bspfile.h"
+#include "q_sound.h"
+#include "client.h"
 #include "vr_flatmove.hpp"
 #include "vr_geom.hpp"
 #include "vr_mpavatar.hpp"

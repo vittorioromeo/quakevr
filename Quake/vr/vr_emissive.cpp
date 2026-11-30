@@ -1,5 +1,19 @@
 // vr_emissive.cpp -- see vr_emissive.hpp.
 
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "mathlib.h"
+#include "protocol.h"
+#include "cmd.h"
+#include "server.h"
+#include "console.h"
+#include "render.h"
+#include "client.h"
+#include "gl_model.h"
+#include "world.h"
+#include "glquake.h"
+#include "host.h"
 #include "vr_modelmetadata.hpp"
 #include "vr_emissive.hpp"
 #include "vr_gearlights.hpp"

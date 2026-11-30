@@ -1,3 +1,16 @@
+#include <glm/glm.hpp>
+#include <glm/gtc/quaternion.hpp>
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "mathlib.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
+#include "Zancle/Algorithm/AnyOf.hpp"
+#include "Zancle/Base/PtrDiffT.hpp"
+#include "vr_modelmetadata.hpp"
+#include "vr_portals.hpp"
+#include "vr_ragdoll.hpp"
 #include "vr_alloccount.h"
 // vr_box3d_contacts.cpp -- contact filters (self collision, shouldCollide, preSolve), portal copies, carried ragdolls
 // and corpses, pushes and their limits.

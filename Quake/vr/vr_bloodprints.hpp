@@ -23,6 +23,7 @@
 
 #pragma once
 
+#include "vr_hands.hpp"
 #include "vr_avatar.hpp"
 
 namespace qvr::bloodprints

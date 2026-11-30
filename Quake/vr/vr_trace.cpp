@@ -4,7 +4,17 @@
 #include "vr_progs.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_trace.hpp"
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "mathlib.h"
+#include "protocol.h"
+#include "progs.h"
+#include "server.h"
+#include "render.h"
+#include "client.h"
+#include "gl_model.h"
+#include "world.h"
+#include "vr_profile.h"
 #include "vr_hull.hpp"
 #include "vr_geom.hpp"
 
