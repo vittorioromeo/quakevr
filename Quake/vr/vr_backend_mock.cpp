@@ -1606,11 +1606,13 @@ void aimFrame()
 // head turns to face the point (vr_movement_mode 1: the stick moves you where the head looks) and the moving stick is
 // pushed forward, until the player's origin is within `radius` (16) of it ("vr_mock_walk_to: arrived at x y z") or has
 // come no nearer for 2 seconds ("vr_mock_walk_to: stuck at x y z"); then the stick lets go. The head keeps its pitch.
+// "nearest <classname> <radius> [<within>]": towards the nearest entity of that class (only one within `within`).
 struct MockWalk
 {
     bool on{false};
     bool monster{false}; // "monster": towards the nearest live monster
     char klass[64]{};      // "nearest <classname>": towards the nearest entity of that classname
+    float within{1e30f};   // (and only one within this: "nearest <classname> <radius> <within>"; none: "no <classname>")
     glm::vec2 target{0.f};
     float radius{16.f};
     float best{1e30f};
@@ -1626,19 +1628,22 @@ void mockWalkTo_f()
         mockInput.hands[HAND_OFF].stick = {0.f, 0.f};
         return;
     }
-    if(Cmd_Argc() != 3 && Cmd_Argc() != 4)
+    const bool nearest = (Cmd_Argc() == 4 || Cmd_Argc() == 5) && !q_strcasecmp(Cmd_Argv(1), "nearest");
+    if(Cmd_Argc() != 3 && Cmd_Argc() != 4 && !nearest)
     {
-        Con_Printf("vr_mock_walk_to <x> <y> [<radius>] | monster <radius> | nearest <classname> <radius> | off\n");
+        Con_Printf("vr_mock_walk_to <x> <y> [<radius>] | monster <radius> | nearest <classname> <radius> [<within>] | "
+                   "off\n");
         return;
     }
     mockWalk.on = true;
     mockWalk.monster = !q_strcasecmp(Cmd_Argv(1), "monster");
     mockWalk.klass[0] = 0;
-    if(Cmd_Argc() == 4 && !q_strcasecmp(Cmd_Argv(1), "nearest"))
+    if(nearest)
     {
         q_strlcpy(mockWalk.klass, Cmd_Argv(2), sizeof(mockWalk.klass));
         mockWalk.target = {0.f, 0.f};
         mockWalk.radius = static_cast<float>(Q_atof(Cmd_Argv(3)));
+        mockWalk.within = Cmd_Argc() == 5 ? static_cast<float>(Q_atof(Cmd_Argv(4))) : 1e30f;
         mockWalk.best = 1e30f;
         mockWalk.bestTime = realtime;
         return;
@@ -1754,7 +1759,7 @@ void walkFrame()
     if(mockWalk.klass[0])
     {
         // the nearest entity of that classname (its box's middle)
-        float best = 1e30f;
+        float best = mockWalk.within;
         PR_PushQCVM(&sv.qcvm, &oldVm);
         progs::forEachEdict(svs.maxclients + 1, [&](const edict_t* e) {
             if(ZA_STRCMP(PR_GetString(e->v.classname), mockWalk.klass) != 0)
@@ -1769,7 +1774,7 @@ void walkFrame()
             }
         });
         PR_PopQCVM(oldVm);
-        if(best > 1e29f)
+        if(best >= mockWalk.within)
         {
             mockWalk.on = false;
             mockInput.hands[HAND_OFF].stick = {0.f, 0.f};

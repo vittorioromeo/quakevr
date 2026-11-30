@@ -13076,3 +13076,37 @@ AD's soldiers (army, defender, ...) are armed as grunts/enforcers on id1's rigs,
 ## tickcap3: Quest server tick cap 2 -> 3
 host_fixedtick_max under __ANDROID__ is now 3 (Quake/host.c; the PC stays 8). Asked "Keep the Quest tick cap at 2, or
 switch to 3?" he answered "Switch to 3." QUEST_OPTIMISATIONS.md's note updated. No headset run.
+
+## tutfix: the tutorial plays start to end: the room 3 ledge, the keycard crate, guns resting on tables, the world UI's held slider, the keycard tip test (branch agent/tutfix, 2026-12-01)
+
+- **Room 3's high ledge (a real bug, VR).** A mantle begun by the hang's own step (pmove::hangMantle in hangSteps) skipped
+  the frame's settling (settleOwed), which records `lastOrigin`; that step had moved the body by the pull (60 units over
+  25 frames: 2.4 a frame), so the next frame's letGoIfForced (more than 2 units from lastOrigin: "moved by something
+  else") let go mid-mantle and he dropped back onto the block. Any pull faster than ~144 u/s at the moment the mantle
+  starts did it, not only the playtest's. `vr_climb.cpp beginMantle` records lastOrigin. The flat mantle was fine.
+- **The keycard crate (the playtest).** Since tutmap the crate is the small one (32 high): the playtest's standing punch
+  (the fist 44 over the floor) went over its top, and a light crate slides off a blow. `vrtutorial_playtest.py`:
+  `punch_crate` punches crouched (a second motion_synth take, `--eye-height 1.0`) and walks up to it before each punch
+  (`vr_mock_walk_to nearest <cls> <radius> [<within>]`, the new optional range: none within it, "no <cls>"; it broke on
+  the 3rd punch). `take_spinning`: one held press per round (it used to press 12 times letting go between presses: a
+  press that took the card dropped it again and the hand re-aimed at it pushed it to the floor). Flat checked by hand:
+  the room 3 ledge mantles; the crate breaks in 3 flat punches and the card is taken.
+- **Guns on tables.** The float was the deliberate pickup hover (`vr_item_float_height` 26 over whatever the item was
+  dropped onto: on a floor, torso height; on a table it reads as floating). New item spawnflag 8192 **Rests where
+  placed** (quakevr.fgd Item; items.cpp VR_PickupObj_Place / VRFloatPickup: h 0): it lies on its table (origin -103.5
+  on a -108 top). vrtutorial: every weapon on a table (room 8's bench, room 11, the arena's table, lesson 12's bayonet
+  table) and their func_vr_restocks (`contentsflags`). Entities only (`--entities`).
+- **vr_worldui_panels_test "a held slider dragged ... 0 ticks" (a test problem).** Step 14 took the panel's selection
+  as the row under the pointer; with the pointer over the page name at the top (bigger since wuihead) the selection was
+  step 13's last row (a slider), so the press landed off the rows and grabbed nothing. It now presses only with the
+  pointer on a row (`menu::worldContent` round the hit). Its setposes are `Cbuf_InsertText` (a run.sh script's expanded
+  `waitN` queued them behind thousands of waits: "step 1: timed out"). Hold-to-slide itself works (worldui_test 10/0).
+- **vr_pickup_test 13 6/2 (a test problem).** The VR case needs `+grabmain` held (ROUND24's run; without it the carry
+  the test starts ends the next frame). New runner `Misc/quakevr/keytip_test.sh <agent>`: VR 8/0, flat 5/0.
+- **checklist_tests_check:** scene `tutorial_skill` (Hard and All Elites set, the tutorial loaded, at the BULLET TIME
+  board): 175/0.
+- Tests: vrtutorial_playtest (--god) from the start through `fight` PASS (ledge, room4, swim, fall, heal, key, fight);
+  `weapons` (room 8) and on still FAIL in the mock: see the open list. worldui_panels 20/0 VR and flat; worldui_test 10/0;
+  keytip_test 2/0.
+- Open: the playtest's room 8 gate (`weapons`: shotgun from the bench, shells, the range) still fails in the mock
+  (walks on stuck at 4772 291 after the range; archive/ROUND25.md "testfix" had it open); not looked into here.
