@@ -58,6 +58,12 @@ struct ShotStop
 // gets, 0..1. `hitEntity`: the client entity the line stopped at (0: the world, or nothing).
 [[nodiscard]] trace_t world(const glm::vec3& start, const glm::vec3& end, bool brushEntities = true, bool ownFiles = false,
     int skipA = 0, int skipB = 0, int* hitEntity = nullptr);
+// world() in its two parts (questopt5-7: a caller keeps the world's part, which never changes for the same line): the
+// world's geometry alone, then `tr` (that part's) cut short by the moving brush models as world() does.
+// world(s, e) == withBrushEntities(worldOnly(s, e), s, e).
+[[nodiscard]] trace_t worldOnly(const glm::vec3& start, const glm::vec3& end);
+[[nodiscard]] trace_t withBrushEntities(trace_t tr, const glm::vec3& start, const glm::vec3& end, bool ownFiles = false,
+    int skipA = 0, int skipB = 0, int* hitEntity = nullptr);
 [[nodiscard]] float line(const glm::vec3& start, const glm::vec3& end);
 
 // A line through the local server's world (SV_Move with a point box, MOVE_NOMONSTERS by default) passing the current

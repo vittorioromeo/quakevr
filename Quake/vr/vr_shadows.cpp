@@ -27,6 +27,8 @@
 #include "vr_profile.hpp"
 #include "vr_seat.hpp"
 #include "vr_trace.hpp"
+#include "vr_mem.hpp"
+#include "glquake.h"
 
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Clamp.hpp"
@@ -44,12 +46,55 @@ int builtFrame = -1;
 // seat-shared: the seat the discs were last built for (splitscreen phase 8: each drawn seat's pass builds its own)
 int builtSeat = 0;
 
-// A disc on the floor below `from`, fading with the height above it beyond `lift` (gone at
-// `range` units), moved by `shift`.
-void blob(const glm::vec3& from, float radius, float range, float strength, const glm::vec3& shift = glm::vec3{0.f},
-    float lift = 0.f)
+// questopt5-7: each model's line down through the world's geometry kept (by the entity, checked by the line itself: the
+// same line meets the same world), the moving brush models' part made every frame (worldtrace::withBrushEntities): the
+// same trace as worldtrace::world. ~200 lines a frame in ad_sepulcher, most of them under things that stand still
+// (candles, items, corpses). r_perf_off 1: every line traced anew.
+struct FloorLine
 {
-    const trace_t tr = worldtrace::world(from, from - glm::vec3{0.f, 0.f, range + lift});
+    const entity_t* ent = nullptr;
+    glm::vec3 from{0.f};
+    float down = 0.f;
+    trace_t tr{};
+};
+struct FloorLines
+{
+    za::Vector<FloorLine> slots; // a slot per entity (by its address), blobSlots of them once used
+    auto members() { return mem::list(slots); }
+};
+mem::Cache<FloorLines> floorLines{"blob shadows", mem::MapChange}; // seat-shared: a memo of lines through the world (the same for every seat)
+constexpr za::SizeT blobSlots = 1024; // a power of two
+
+trace_t floorLine(const entity_t* key, const glm::vec3& from, float down)
+{
+    const glm::vec3 to = from - glm::vec3{0.f, 0.f, down};
+    if(!key || (static_cast<int>(r_perf_off.value) & 1))
+    {
+        return worldtrace::world(from, to);
+    }
+    za::Vector<FloorLine>& slots = floorLines.slots;
+    if(slots.size() != blobSlots)
+    {
+        slots.assign(blobSlots, FloorLine{});
+    }
+    const auto address = reinterpret_cast<unsigned long long>(key);
+    FloorLine& slot = slots[static_cast<za::SizeT>(((address >> 4) * 2654435761ull) >> 7) & (blobSlots - 1)];
+    if(slot.ent != key || slot.from != from || slot.down != down)
+    {
+        slot.ent = key;
+        slot.from = from;
+        slot.down = down;
+        slot.tr = worldtrace::worldOnly(from, to);
+    }
+    return worldtrace::withBrushEntities(slot.tr, from, to);
+}
+
+// A disc on the floor below `from`, fading with the height above it beyond `lift` (gone at
+// `range` units), moved by `shift`. `key`: the entity it is for, its line kept (floorLine).
+void blob(const glm::vec3& from, float radius, float range, float strength, const glm::vec3& shift = glm::vec3{0.f},
+    float lift = 0.f, const entity_t* key = nullptr)
+{
+    const trace_t tr = floorLine(key, from, range + lift);
     if(tr.fraction >= 1.f || tr.startsolid)
     {
         return;
@@ -108,7 +153,7 @@ void entityBlobs()
         // From the origin: a monster's is its middle, an item's its base (the model's own bounds
         // may reach below the floor).
         const glm::vec3 from{e->origin[0], e->origin[1], e->origin[2] + 8.f};
-        blob(from, radius, 128.f, 0.6f, shift, 8.f + za::max(0.f, -mins.z * scale));
+        blob(from, radius, 128.f, 0.6f, shift, 8.f + za::max(0.f, -mins.z * scale), e);
     }
 }
 

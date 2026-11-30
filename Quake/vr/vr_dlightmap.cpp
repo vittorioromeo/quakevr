@@ -102,7 +102,8 @@ struct FrameScratch
     za::Vector<glm::vec3> sums;      // a surface's added light, texel by texel
     za::Vector<unsigned> texels;     // a block to upload
     za::Vector<glm::ivec2> reach;    // a surface's pairs whose light reaches its texels' box (vr_gl_world_dlmap_reach)
-    auto members() { return mem::list(lights, local, pairs, keep, sums, texels, reach); }
+    za::Vector<Block> dirty;         // the blocks written into the atlas this frame (uploadMerged; surf unused)
+    auto members() { return mem::list(lights, local, pairs, keep, sums, texels, reach, dirty); }
 };
 mem::Scratch<FrameScratch> scratch{"dlightmap"};
 
@@ -137,8 +138,10 @@ struct Band
 Band bands[maxBands];
 bool batching = false;  // this frame's uploads gathered into Written::atlas (set by beginUploads)
 bool atlasValid = false; // Written::atlas mirrors the texture (false after an unbatched frame or a new map)
+bool merging = false;    // seat-shared: this frame's batched uploads sent as merged blocks (uploadMerged), not bands
 int uploadsLast = 0;    // the last frame's glTexSubImage2D calls (vr_gl_world_dlmap_info)
 int uploadedTexels = 0; // ... and their texels
+int writtenTexels = 0;  // seat-shared: the renderer's stats; ... of which written this frame (the blocks lit and put back; the rest the bands' rectangles round them)
 
 // C5g: the light texture (dlTexture, as big as the lightmap, laid out as it): RGB10_A2, the light over lightScale in
 // each 10-bit channel (a step of 1/256 of Quake's full light: finer than the lightmap's own; up to twice its brightest).
@@ -187,11 +190,17 @@ void upload(int x, int y, int w, int h, const unsigned* texels)
 {
     if(batching)
     {
+        writtenTexels += w * h;
         unsigned* atlas = written.atlas.data();
         for(int r = 0; r < h; r++)
         {
             ZA_MEMCPY(atlas + static_cast<za::SizeT>(y + r) * lightmap_width + x, texels + static_cast<za::SizeT>(r) * w,
                 static_cast<za::SizeT>(w) * sizeof(unsigned));
+        }
+        if(merging)
+        {
+            scratch.dirty.pushBack({0, x, y, w, h});
+            return;
         }
         for(int b = y / bandRows; b <= (y + h - 1) / bandRows && b < maxBands; b++)
         {
@@ -218,7 +227,7 @@ void upload(int x, int y, int w, int h, const unsigned* texels)
 // texture's texels made when it is not the texture's (a new map, or after unbatched frames).
 void beginUploads()
 {
-    uploadsLast = uploadedTexels = 0;
+    uploadsLast = uploadedTexels = writtenTexels = 0;
     const za::SizeT size = static_cast<za::SizeT>(lightmap_width) * static_cast<za::SizeT>(lightmap_height);
     batching = vr_gl_world_dlmap_batch.value != 0.f && lightmap_height <= bandRows * maxBands;
     if(!batching)
@@ -232,10 +241,54 @@ void beginUploads()
         written.atlas.assign(size, 0u);
         atlasValid = true;
     }
+    merging = !(static_cast<int>(r_perf_off.value) & 2);
+    scratch.dirty.clear();
     for(Band& b : bands)
     {
         b = Band{};
     }
+}
+
+// questopt5-7: the frame's written blocks (scratch.dirty) uploaded from the atlas as rectangles round neighbours: sorted
+// by band, then across; the next block joins the rectangle while that adds at most mergeTexels texels it did not write
+// (a call's cost, about), else the rectangle is sent. ad_sepulcher: the bands' 58 calls sent 217,410 texels for the
+// 3,117 written (a lit surface's block is a few texels; a band's rectangle spanned its blocks, 16 rows high).
+constexpr int mergeTexels = 1024;
+void uploadMerged()
+{
+    za::Vector<Block>& dirty = scratch.dirty;
+    if(dirty.empty())
+    {
+        return;
+    }
+    za::quickSort(dirty.begin(), dirty.end(), [](const Block& a, const Block& b) {
+        const int ba = a.y / bandRows, bb = b.y / bandRows;
+        return ba != bb ? ba < bb : a.x != b.x ? a.x < b.x : a.y < b.y;
+    });
+    bindLightmap();
+    glPixelStorei(GL_UNPACK_ROW_LENGTH, lightmap_width);
+    const auto send = [](const Block& r) {
+        glTexSubImage2D(GL_TEXTURE_2D, 0, r.x, r.y, r.w, r.h, GL_RGBA, GL_UNSIGNED_INT_2_10_10_10_REV,
+            written.atlas.data() + static_cast<za::SizeT>(r.y) * lightmap_width + r.x);
+        uploadsLast++;
+        uploadedTexels += r.w * r.h;
+    };
+    Block cur = dirty[0];
+    for(za::SizeT i = 1; i < dirty.size(); i++)
+    {
+        const Block& b = dirty[i];
+        const int x0 = za::min(cur.x, b.x), y0 = za::min(cur.y, b.y);
+        const int x1 = za::max(cur.x + cur.w, b.x + b.w), y1 = za::max(cur.y + cur.h, b.y + b.h);
+        if((x1 - x0) * (y1 - y0) - cur.w * cur.h - b.w * b.h <= mergeTexels)
+        {
+            cur = {0, x0, y0, x1 - x0, y1 - y0};
+            continue;
+        }
+        send(cur);
+        cur = b;
+    }
+    send(cur);
+    glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
 }
 
 // The frame's bands uploaded, each its dirty rectangle in one call.
@@ -246,6 +299,11 @@ void endUploads()
         return;
     }
     batching = false;
+    if(merging)
+    {
+        uploadMerged();
+        return;
+    }
     bool bound = false;
     for(const Band& b : bands)
     {
@@ -590,11 +648,14 @@ void build()
     scratch.keep.clear();
     za::Vector<glm::ivec2>& pairs = scratch.pairs;
     pairs.clear();
+    VR_ProfileBegin("dlightmap world");
     for(za::SizeT i = 0; i < lights.size(); i++)
     {
         collectWorld(cl.worldmodel->nodes, lights[i].pos, lights[i].radius, static_cast<int>(i), pairs);
     }
     lightPairs(lights.data(), darkplaces, angle);
+    VR_ProfileEnd();
+    VR_ProfileBegin("dlightmap brush");
 
     // The brush entities (doors, lifts) unturned: the lights moved into their model's space
     for(int e = 0; e < cl_numvisedicts && !lights.empty(); e++)
@@ -639,6 +700,8 @@ void build()
         }
     }
 
+    VR_ProfileEnd();
+    VR_ProfileBegin("dlightmap restore upload");
     // Last frame's blocks no light holds now: the map's texels back
     for(const Block& b : written.blocks)
     {
@@ -652,7 +715,10 @@ void build()
     {
         written.blocks.pushBack(b);
     }
+    VR_ProfileBegin("dlightmap gl upload");
     endUploads();
+    VR_ProfileEnd();
+    VR_ProfileEnd();
 }
 
 } // namespace
@@ -674,7 +740,9 @@ bool frame()
         return false;
     }
     const double t0 = Sys_DoubleTime();
+    VR_ProfileBegin("dlightmap build");
     build();
+    VR_ProfileEnd();
     frameActive = true;
     lastMs = (Sys_DoubleTime() - t0) * 1000.0;
     if(vr_perf_recording)
@@ -693,8 +761,8 @@ void info_f()
         vr_gl_world_dlmap.value, frameActive ? "active" : "off",
         static_cast<int>(scratch.lights.size()), static_cast<int>(written.blocks.size()), lastMs,
         glprogs.world_unlit[0][0] ? "" : " (no unlit world form: the ES profile only)");
-    Con_Printf("vr_gl_world_dlmap: %d uploads, %d texels (vr_gl_world_dlmap_batch %g)\n", uploadsLast, uploadedTexels,
-        vr_gl_world_dlmap_batch.value);
+    Con_Printf("vr_gl_world_dlmap: %d uploads, %d texels, %d of them written (vr_gl_world_dlmap_batch %g)\n", uploadsLast,
+        uploadedTexels, writtenTexels, vr_gl_world_dlmap_batch.value);
     Con_Printf("vr_gl_world_dlmap_reach %g: %lld of %lld surface-light pairs reach the texels; check: %lld skipped surfaces "
                "summed, %lld took light\n",
         vr_gl_world_dlmap_reach.value, reachStats.kept, reachStats.pairs, reachStats.checked, reachStats.differed);
