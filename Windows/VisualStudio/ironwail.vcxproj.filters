@@ -6711,6 +6711,12 @@
     <ClInclude Include="..\..\Quake\vr\vr_flatleanpose.hpp">
       <Filter>VR</Filter>
     </ClInclude>
+    <ClCompile Include="..\..\Quake\vr\vr_flatlegsweep.cpp">
+      <Filter>VR</Filter>
+    </ClCompile>
+    <ClInclude Include="..\..\Quake\vr\vr_flatlegsweep.hpp">
+      <Filter>VR</Filter>
+    </ClInclude>
     <ClCompile Include="..\..\Quake\vr\vr_flatlook.cpp">
       <Filter>VR</Filter>
     </ClCompile>

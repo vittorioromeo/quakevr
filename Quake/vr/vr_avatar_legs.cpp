@@ -21,6 +21,7 @@
 #include "vr_hands.hpp"
 #include "vr_bodytrack.hpp"
 #include "vr_flatkick.hpp"
+#include "vr_flatlegsweep.hpp"
 #include "vr_climb.hpp"
 #include "cvars/vr_cvars_body.hpp"
 #include "cvars/vr_cvars_bodytrack.hpp"
@@ -636,7 +637,9 @@ void solveLeg(Body& b, const glm::vec3& stand, int side, bool shown, glm::mat3& 
     // back, over all of the above.
     // (flatkick2: the kicking leg's thigh and shin may stretch alike to reach, up to vr_flat_kick_stretch.)
     float kickStretch = 1.f;
-    const bool kicking = !posingOther() && flatkick::leg(side, t.pos, a, l, b.fwd, b.left, target, kneeDir, kickStretch);
+    // (sweepkick: crouched, the leg sweep's instead: the leg out on its arc near the floor, the other foot back and out.)
+    const bool sweeping = !posingOther() && flatlegsweep::leg(side, t.pos, a, l, b.fwd, b.left, target, kneeDir, kickStretch);
+    const bool kicking = sweeping || (!posingOther() && flatkick::leg(side, t.pos, a, l, b.fwd, b.left, target, kneeDir, kickStretch));
     const float thighNow = a * kickStretch;
     const float shinNow = l * kickStretch;
 
@@ -656,7 +659,14 @@ void solveLeg(Body& b, const glm::vec3& stand, int side, bool shown, glm::mat3& 
     {
         t.stretch = kickStretch; // (drawn along the bone: the mesh's thigh and shin lengthen with the chain)
         c.stretch = kickStretch;
-        flatkick::legPosed(side, t.pos, knee, f.pos, a, l);
+        if(sweeping)
+        {
+            flatlegsweep::legPosed(side, t.pos, knee, f.pos, a, l);
+        }
+        else
+        {
+            flatkick::legPosed(side, t.pos, knee, f.pos, a, l);
+        }
     }
     f.rot = basis(footFwd * toe.x + footLeft * toe.y + UP * toe.z, UP);
     if(swim > 1e-3f)
@@ -691,7 +701,8 @@ void solveLeg(Body& b, const glm::vec3& stand, int side, bool shown, glm::mat3& 
         f.rot = glm::mat3_cast(glm::slerp(glm::quat_cast(f.rot), glm::quat_cast(climbRot), climbW));
     }
     glm::vec3 kickToes;
-    if(const float kickShare = kicking ? flatkick::footToes(side, shinDir, kickToes) : 0.f; kickShare > 0.f)
+    if(const float kickShare = sweeping ? flatlegsweep::footToes(side, shinDir, kickToes) : kicking ? flatkick::footToes(side, shinDir, kickToes) : 0.f;
+        kickShare > 0.f)
     {
         // The kicking foot: the sole to the target, the toes up.
         const glm::mat3 kicked = basis(kickToes, bend);

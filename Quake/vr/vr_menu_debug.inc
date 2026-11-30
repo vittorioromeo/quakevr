@@ -1248,6 +1248,15 @@ za::Vector<Item> pageDebugReports()
         command("Front Kick Report", "vr_flat_kick_report")
             .help("vr_flat_kick_report: the front kick as drawn (its parts' shares, the leg, the aim) and the game's last kick "
                   "(its aim, target, hits, push, stamina, knockdown chance). vr_flat_kick_now kicks from the console."),
+        command("Leg Sweep Test", "map vrtesthall; god; notarget; vr_flat_legsweep_test")
+            .help("vr_flat_legsweep_test [shots]: flat-screen, crouched, the kick key's sweep against a fresh monster ahead each "
+                  "time: grunts swept down and falling against the sweep (either leg), death knights and ogres some of the time "
+                  "(seeded), shamblers never; the damage, the stamina (1.5 times the front kick's), standing it kicks. \"shots\": "
+                  "screenshots of a sweep from your side and in your eyes. Ends \"flat_legsweep_test: N passed, M failed\"."),
+        command("Leg Sweep Report", "vr_flat_legsweep_report")
+            .help("vr_flat_legsweep_report: the crouched leg sweep as drawn (its shares, the foot's height, angles and reach) and "
+                  "the game's (stamina, what it met: its tier, mass, chance, damage, result). vr_flat_legsweep_now sweeps from "
+                  "the console."),
         command("Torch at Nail Muzzle Test", "vr_scenario torchnail; vr_flat_torchnail_test")
             .help("vr_flat_torchnail_test [wid]: the torchnail scene, the torch taken by E into the left hand and held at the "
                   "nailgun's muzzle (7 the super nailgun, 29 the nail pistol), fired: lava nails; then Torch at Nail Muzzle off, "

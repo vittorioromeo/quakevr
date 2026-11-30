@@ -42,6 +42,7 @@
 #include "vr_seat.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_flatkick.hpp"
+#include "vr_flatlegsweep.hpp"
 #include "vr_flatsight.hpp"
 #include "vr_flatspeedfov.hpp"
 #include "vr_flycam.hpp"
@@ -3671,6 +3672,8 @@ extern "C" void VR_FlatViewLean(float* vieworg, float* viewangles)
     {
         glm::vec3 kickAngles{0.f}, kickShift{0.f};
         flatkick::view(viewangles[YAW], kickAngles, kickShift);
+        flatlegsweep::view(viewangles[YAW], kickAngles, kickShift); // (sweepkick: the crouched sweep's; it turns the view too)
+        viewangles[YAW] += kickAngles.y;
         viewangles[PITCH] += kickAngles.x;
         viewangles[ROLL] += kickAngles.z;
         vieworg[0] += kickShift.x;

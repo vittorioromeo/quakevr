@@ -33,6 +33,7 @@ void restoreMapSeed(za::U32 seed);   // VR_OnLoadGame: the saved game's
 enum class Stream : unsigned char
 {
     Legsweep, // a tough monster group keeping its feet (Monster Groups > Knockdown Chance)
+    FlatLegsweep, // the flat leg sweep (vr_flatlegsweep.cpp): a big one keeping its feet (Leg Sweep: Game: Big Chance)
     Count
 };
 [[nodiscard]] float draw01(Stream s); // [0, 1)

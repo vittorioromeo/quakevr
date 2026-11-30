@@ -101,6 +101,7 @@
 #include "vr_flatreload.hpp"
 #include "vr_flatswap.hpp"
 #include "vr_flatkick.hpp"
+#include "vr_flatlegsweep.hpp"
 #include "vr_flatswim.hpp"
 #include "vr_climb.hpp"
 #include "vr_flycam.hpp"
@@ -4322,6 +4323,7 @@ void init()
     flatgrenade::init(); // vr_flatgrenade_report (vr_flatgrenade.cpp)
     flatswap::init(); // vr_flatswap_report (vr_flatswap.cpp)
     flatkick::init(); // vr_flat_kick_now, _report, _test (vr_flatkick.cpp)
+    flatlegsweep::init(); // vr_flat_legsweep_now, _report, _test (vr_flatlegsweep.cpp)
     flatswim::init(); // vr_flatswim_report, vr_flatswim_probe (vr_flatswim.cpp)
     flathit::init();   // vr_flat_hit_probe, vr_flat_hit_test (vr_flathit.cpp)
     flatxhair::init(); // vr_flat_xhair_probe (vr_flatxhair.cpp)
@@ -4402,6 +4404,7 @@ void frame()
         flatgrenade::frame(false);
         flatswap::frame(false);
         flatkick::frame(false);
+        flatlegsweep::frame(false);
         return;
     }
 
@@ -4419,6 +4422,7 @@ void frame()
     flatgrenade::frame(true); // G, and the grenade's hand as the server says (vr_flatgrenade.cpp)
     flatswap::frame(true); // the hands' swap, sent as they meet (vr_flatswap.cpp)
     flatkick::frame(true); // the front kick, sent as the leg reaches out (vr_flatkick.cpp)
+    flatlegsweep::frame(true); // the crouched leg sweep, sent as the foot reaches its arc (vr_flatlegsweep.cpp)
     flatmove::frame(true); // the lean (Q / E) and the slide's pose (vr_flatmove.cpp)
     flatleanpose::frame(); // vr_flatleanpose_test's next step, when one runs
     slidesound::frame(true); // its scrape (vr_slidesound.cpp)
@@ -4449,6 +4453,7 @@ void seatFrame()
     flatgrenade::frame(true);
     flatswap::frame(true);
     flatkick::frame(true);
+    flatlegsweep::frame(true);
     flatmove::frame(true);
 }
 
@@ -5582,6 +5587,7 @@ void poseHands(hands::State& s, const glm::vec3& aim)
     QVR_TRACY_CALL("flat pose: world panel pointing", worldui::flatPose(s, aim));
     // The front kick (vr_flatkick.cpp): both hands down and back with the lean.
     flatkick::apply(s);
+    flatlegsweep::apply(s); // (sweepkick: the crouched sweep's: down, forward, counter-swung)
     // A shove turns the hand to its palm at the target, the fingers up (vr_flat_shove_palm; his notes 2026-11-10), a
     // weapon in it turned with it (the two-handed shove of a weapon in each hand keeps them held). Last, over the rest's
     // hang (it eases out as the shove starts) and the gun's own aim at the crosshair's point (flatsight's: a gun's turn

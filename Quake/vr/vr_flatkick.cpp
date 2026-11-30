@@ -23,6 +23,7 @@
 #include "client.h"
 #include "render.h"
 #include "Zancle/Base/IntTypes.hpp"
+#include "vr_flatlegsweep.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_hand.hpp"
 #include "vr_hands.hpp"
@@ -712,6 +713,12 @@ void press(const char* from)
     Kick& k = st();
     if(vr_flat_kick.value == 0.f || !flatplay::active())
     {
+        return;
+    }
+    if(flatlegsweep::wanted()) // (sweepkick: crouched, the kick key sweeps instead; the front kick refused: vr_flatlegsweep.cpp)
+    {
+        k.blocked++;
+        flatlegsweep::press(from);
         return;
     }
     if(const char* why = flatplay::blowBlocked(true))

@@ -24,6 +24,7 @@
 #include "vr_bodycontact.hpp"
 #include "vr_foegrab.hpp"
 #include "vr_legsweep.hpp"
+#include "vr_flatlegsweep.hpp"
 #include "vr_cvars.hpp"
 #include "vr_explosiondebris.hpp"
 #include "vr_ledges.hpp"
@@ -2961,6 +2962,7 @@ extern "C" void VR_ServerFrameEnd(int worldRan)
     // stands: the hands still move (a headset's), but sweep, drag and push nothing (ropes5b).
     const bool ran = worldRan != 0;
     QVR_TRACY_CALL("sv end: leg sweep", qvr::legsweep::serverFrame(ran)); // a staff swept through a humanoid's legs knocks it down (its poses not yet kept)
+    QVR_TRACY_CALL("sv end: flat leg sweep", qvr::flatlegsweep::serverFrame(ran)); // sweepkick: the flat crouched sweep's leg on its arc (vr_flatlegsweep.cpp)
     if(ran)
     {
         QVR_TRACY_CALL("sv end: foe grab", qvr::foegrab::serverFrame()); // held enemies slowed and dragged (before their poses are kept)

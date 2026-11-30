@@ -107,7 +107,7 @@ inline constexpr Tunable vr_shaft{"vr_shaft", "1", tunableValue("1")};
 inline constexpr Tunable vr_shaft_margin{"vr_shaft_margin", "16", tunableValue("16")};
 inline constexpr Tunable vr_shaft_cost{"vr_shaft_cost", "20", tunableValue("20")};
 #else
-extern Tunable tunables[2819]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[2862]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_snd_hrtf_sofa = tunables[21];
 inline constexpr Tunable& vr_snd_limiter_release = tunables[22];
 inline constexpr Tunable& vr_shadow_precision = tunables[31];
@@ -202,9 +202,9 @@ inline constexpr Tunable& vr_slime_foam_particle_opacity = tunables[1473];
 inline constexpr Tunable& vr_slime_foam_particle_size = tunables[1474];
 inline constexpr Tunable& vr_slime_foam_particle_shore = tunables[1475];
 inline constexpr Tunable& vr_slime_foam_edge = tunables[1476];
-inline constexpr Tunable& vr_shaft = tunables[2632];
-inline constexpr Tunable& vr_shaft_margin = tunables[2633];
-inline constexpr Tunable& vr_shaft_cost = tunables[2634];
+inline constexpr Tunable& vr_shaft = tunables[2675];
+inline constexpr Tunable& vr_shaft_margin = tunables[2676];
+inline constexpr Tunable& vr_shaft_cost = tunables[2677];
 #endif
 
 } // namespace qvr
