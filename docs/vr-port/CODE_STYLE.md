@@ -330,6 +330,11 @@ the switch's commits). Rules while the code still has the converted shape:
     keys of that name are then parsed into it, and saves keep it.
   - a function the engine or a save names (a spawn function, a think): a line at the end of game_table.cpp's
     `qcpp_functions` (`{"name", &qc::name}`; its number is its index there); a function only C++ calls needs none.
+  - a function's declaration (`qc::name`, typed) and its table thunk's (`qct::name`) go in its file's decls header:
+    the first `decls/<group>.h` the file includes (Quake/game/decls/, one header a group of files by name prefix,
+    includes-4); a file calling it includes that header. A new file includes `game_rt.h`, its group's decls header
+    (or a new one for a new group: Misc/quakevr/game_unity.py accepts any `decls/*.h`), the decls headers of what it
+    calls, then `game_globals.h`, `game_fields.h`. `game_funcs.h` includes them all (game_table.cpp only).
   - a string the code makes: `PR_SetEngineString ("text")` (a static string), or an `initstrings` value of a global.
   - frame functions (`QCPP_STATE`): run `python Misc/quakevr/game_frames.py` after adding or changing them (it
     regenerates game_frames.cpp, the dequant's frame table, from the code; `--check` says whether it is current).

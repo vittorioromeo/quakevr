@@ -2,7 +2,8 @@
 // fire at their weapon's own standing rate times vr_agrunt_ragfire_rate (docs/vr-port/RAGFIRE.md, "Rate").
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
-#include "game_funcs.h"
+#include "decls/vr_armedgrunt.h"
+#include "decls/vr.h"
 #include "game_globals.h"
 #include "game_fields.h"
 
