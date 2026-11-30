@@ -55,6 +55,8 @@ VR: Stab a dummy with the super shotgun (bayonet on) so it sticks, keep your han
 VR: The heavy revolver with a bayonet stuck in a dummy: the first eject press swings its cylinder out visibly where it is stuck, a second press leaves no ghost revolver in your hand, and letting go leaves your hand empty. {tags:vr,weapons} {test:attach_bayonet}
 VR: squat down as low as you would to pick something up and stay there a few seconds: the body stays crouched with the feet under the hips (never half lying down), and the ammo pouch stays on the front of the belt where your hand finds it to reload. {tags:vr,weapons} {test:vr_crouch_pouch}
 VR: go all the way down and lie on your front on the floor: the body lies flat with the legs straight behind you; getting up to a crouch stands it back up. If lying down needs you lower than you like, tell me your Lying Down Below value (now 18, was 22). {tags:vr} {test:vr_crouch_pouch}
+VR: in e1m1, walk into the wall under the ledge ahead until your body touches it, grip the ledge's top edge with both hands and pull yourself straight up without pushing back off the wall first: you mantle onto it (before, you had to push yourself back with your hands first). {tags:vr} {test:e1m1_flush_mantle}
+VR: put both hands near a large crate's top edge (a little over it, or just in front of its face under the edge) and grip: you take hold of it as a ledge and can pull yourself up onto it, as easily as before; the same at an explosive box. A grip lower on the crate's face still picks it up or drags it (Advanced Settings > Movement > Climbing > Prop Ledge Leniency tunes how near, 15 cm). {tags:vr} {test:climb_prop_mantle}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
