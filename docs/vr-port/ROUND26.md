@@ -12124,6 +12124,22 @@ specifically, and ensure that these subsection headers are horizonally centered 
   one shared value was the previously drawn panel's). lookScale/title layout test the shown instance, not only the drawn one.
 - Tests: vr_worldui_panels_test 20/0. Normal menus unchanged.
 
+## Magazines carry the player's motion (magmomentum, 2026-12-01)
+
+His words (2026-12-01): "Magazines ejected during flatscreen reload animations do not seem to carry the player's movement as momentum,
+please fix that and also check if it affects VR".
+
+- It affected VR too: a magazine let out (VR_Reload_MagFly: flat-screen play's reload eject, VR's auto-eject and button, a hit's knock-out,
+  the nail pistol's slide-out) flew at the hand's velocity plus its push, and .handvel is relative to the player (VrHandMove::vel: not
+  his own motion). The super shotgun's thrown-out live shells and the heavy revolver's live slugs had the same gap. Spent casings
+  (vr_shells.cpp, client side) already added cl.velocity.
+- One shared helper, VR_Reload_CarrierVel(p) (vr_reload.cpp): his velocity, plus the velocity of a MOVETYPE_PUSH mover he stands on
+  (FL_ONGROUND: a lift or train moves him by origin, so his velocity lacks it). Added in MagFly (every magazine), the SSG live shells
+  and the revolver's live slugs (both branches). Full inheritance, no setting (a thrown carry keeps vr_throw_inherit).
+- Test: vr_systems_test 21 (vr_magmom_test.cpp; Debug > Systems Tests > Magazine Out While Running): the nailgun's magazine out
+  still and running at 320 u/s, flat then VR: running minus still is exactly his velocity, and it lands further ahead (119 vs -19
+  units on start); a lift's velocity is added on it and not in the air. 19/0. pouchcatch 7/0.
+- Not done: casings (client side) do not add a mover's velocity (the client has no ground entity's velocity at hand).
 ## wuihead2: the page-name tunables did nothing live
 
 His words (2026-12-01): "The new options you added to change the page name size and space seem to do nothing at all. I also tried

@@ -64,6 +64,7 @@ void VR_Reload_MarkFresh (int, int);
 glm::vec3 VR_Reload_SeatedMagAngles (int, float);
 glm::vec3 VR_Reload_MagOutWay (int, float);
 void VR_Reload_MagFly (int, float, int, glm::vec3);
+glm::vec3 VR_Reload_CarrierVel (int);
 int VR_Reload_Eject (int, float, glm::vec3, float, int);
 glm::vec3 VR_Reload_MagOutVel (int, float, glm::vec3);
 void VR_Reload_MagOutRelease (int, float, int);

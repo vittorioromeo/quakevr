@@ -3009,6 +3009,8 @@ void VR_Cruc_PropHit (float, float, float);
 void VR_Cruc_TearOff (int, int, bool);
 void VR_CrucTest_Start (float); // (vr_crucified_test.cpp: vr_systems_test 19-20)
 void VR_CrucTest_Frame ();
+void VR_MagMomTest_Start (); // (vr_magmom_test.cpp: vr_systems_test 21)
+void VR_MagMomTest_Frame ();
 } // namespace qc
 namespace qct
 {
