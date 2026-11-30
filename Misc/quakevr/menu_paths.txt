@@ -202,7 +202,7 @@ language|0|Options - HUD, Haptics and Sound|Language|Options > HUD, Haptics and 
 vr_haptics_strength|0|Options - HUD, Haptics and Sound|Vibration Strength|Options > HUD, Haptics and Sound > Vibration Strength
 volume|0|Options - HUD, Haptics and Sound|Volume|Options > HUD, Haptics and Sound > Volume
 bgmvolume|0|Options - HUD, Haptics and Sound|Music Volume|Options > HUD, Haptics and Sound > Music Volume
-vr_snd_spatial|0|Options - HUD, Haptics and Sound|Spatial Sound|Options > HUD, Haptics and Sound > Spatial Sound
+vr_snd_spatial|0|Options - HUD, Haptics and Sound|Spatial Audio|Options > HUD, Haptics and Sound > Spatial Audio
 bgm_extmusic|0|Options - HUD, Haptics and Sound|External Music|Options > HUD, Haptics and Sound > External Music
 snd_waterfx|0|Options - HUD, Haptics and Sound|Water Muffling|Options > HUD, Haptics and Sound > Water Muffling
 |0|Options - HUD, Haptics and Sound|Reset This Page|Options > HUD, Haptics and Sound > Reset This Page
