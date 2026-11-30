@@ -2851,3 +2851,65 @@ each A B C C B A, 432 frames a block; medians of 6 blocks a setting, per batch (
 - Texture arrays could take only the skin/fullbright/normal switches between batches that share an array, so at
   most part of ~0.3 ms a frame, for a change to every alias program form (sampler2DArray, retro and parallax samplers,
   textureSize), the skin loading and the batch order. Not built (ROUND26 "questopt5-13").
+
+## Whole frame again; the world shader's live marks are ad_magna's GPU (questopt5-14, 2026-11-30)
+
+Measurement APK of origin/next dfed20874 (questopt5-13 in), his config, unworn, 72 Hz, seeds 7, god, `vr_test_monsters 4`
+then `2` (every monster woken); 432-frame blocks, `vr_profile 1` (detail 1; detail 2 for the builtins' split), the perf
+recorder. ms a host frame, medians of the blocks.
+
+| scene | CPU busy med / p90 | period med / p90 | GPU | late | scale | top CPU |
+|---|---|---|---|---|---|---|
+| hip1m1, 69 woken | 8.18 / 9.26 | 13.84 / 15.65 | 5.49 | 0% | 1.00 | server 3.29 (QuakeC 2.21, box3d 0.36), eye L 2.07, eye R 0.83 |
+| ad_sepulcher, every monster woken (360 live, 513 woken) | 38.8-45.7 / 62-70 | 39.6-46.7 | 17.1-20.0 | 99% | 0.55 | server 26.7-29.4, screen 10.9-11.8 |
+| ad_magna, every monster woken (374 live) | 12.7 / 14.2 | 22.2 / 24.5 | **20.3** | 78% | 0.55 | GPU-bound: server 1.9, eye L 5.2 (alias 1.9), eye R 1.9 |
+
+ad_sepulcher's ten largest CPU scopes (block of 46.4 ms; **3.14 server ticks a host frame**: StartFrame's calls, so a
+tick is ~9.4 ms of server and every ms cut from a tick takes ~3 from the frame while the scene runs at ~22 fps):
+
+| # | scope | ms a frame | a tick |
+|---|---|---|---|
+| 1 | server | 29.40 | 9.4 |
+| 2 | QuakeC (in SV_Physics) | 11.04 (builtins 7.5 at detail 2) | 3.5 |
+| 3 | screen (eye L 8.10: alias 3.07, view entities 2.00, setup view 1.00; eye R 2.47) | 11.84 | - |
+| 4 | Box3D (sync entities 2.34, step 2.14, water and hits 0.75, write 0.53, prebuild hulls 0.52) | 6.22 | 2.0 |
+| 5 | SV_Physics' own (23.53 less QuakeC, Box3D, rigid bodies, traces) | ~4.5 | ~1.4 |
+| 6 | alias, both eyes | 4.40 | - |
+| 7 | send (SV_SendClientMessages) | 2.06 | 0.65 |
+| 8 | view entities (body collide 0.47, wounds 0.44) | 2.00 | - |
+| 9 | rigid bodies | 1.70 | 0.54 |
+| 10 | sound (S_Update; 46 ms of mix a frame) | 1.58-2.39 | - |
+
+QuakeC on the Quest (`vr_qcprofile 1`, ms a host frame, 3.14 ticks): agpose 1.27 (58.6 calls), traceline 0.98 (420:
+ad_ai_tracebreakable 278, ad_visible 97), navsteer 0.86 (18.7), agstruck 0.57 (88), movetogoal 0.58, findflagsdue 0.42
+(VR_Liquids_Frame 0.24, VR_Wounds_Frame 0.18); VR_AG_PropThink 3.40 inclusive (257 calls: 82 armed grunts' props a tick),
+forcegrabbable item thinks 0.84 inclusive (680 calls: 216 a tick). No one function over ~12% of QuakeC.
+
+ad_magna's GPU (scale pinned 0.55: `vr_dynres_min`/`_max 0.55`; each launch ABBA or in order, 2 blocks a setting):
+
+| switch (one at a time) | GPU base -> with it | launch |
+|---|---|---|
+| `r_drawentities 0` | 19.25 -> 14.05 | 1 |
+| `r_drawworld 0` | 19.25 -> 6.91 | 1 |
+| `r_drawworld 0; r_drawentities 0` | 19.25 -> 2.16 | 1 |
+| `vr_particles 0; vr_decals 0` | 19.25 -> 12.42 | 1 |
+| `r_dynamic 0; vr_flashlight 0` / `vr_blob_shadows 0` / `vr_body_mode 0` | 19.25 -> 19.15 / 19.23 / 19.26 | 1 |
+| `vr_decals 0` / `vr_particles 0` / `r_particles 0` / `vr_lootbeams 0` | 14.58 -> 12.73 / 14.55 / 14.57 / 14.54 | 2 |
+| `vr_decals 0` / `vr_decal_max 64` / `vr_decal_max 32` | 20.75 -> 12.47 / 20.74 / 20.72 | 3 |
+| world shader's live marks off (`r_perf_off 16777216`, a measure) | 19.46 -> 12.77 | 4 |
+| world shader's baked layer off (`r_perf_off 8388608`, a measure) | 19.46 -> 18.77 | 4 |
+| both | 19.46 -> 12.18 | 4 |
+
+- **The live marks' walk in the world's shader (QVR_WORLD_FS_DECALS' DecalsAt) is ad_magna's biggest GPU item: 6.7 ms
+  of 19.5** at scale 0.55 (1.9 ms in launch 2, whose fights left their marks elsewhere). It does not follow the marks'
+  number (`vr_decal_max` 256 -> 32: the same): it is the walk's fixed cost on every world pixel once any mark is live
+  (DecalClock.z): the cell's hash and two dependent SSBO reads (DecalGrid), and the branch's registers in the whole
+  program. The baked layer costs 0.7 ms; particles, loot beams, dynamic lights, blob shadows, the body nothing here.
+- Next (not built this round): the walk only where marks are: the world's batches split by "a mark reaches this
+  surface" (the CPU lays each mark on its faces, clipToWorld), those without drawn by the program without the decal
+  code; or a per-cell occupancy bit read before the bucket. Exact pictures (the walk finds nothing elsewhere).
+- CPU, ad_sepulcher: still the server (9.4 ms a tick, 3.14 ticks a frame); QuakeC is a long tail (largest builtin
+  agpose 0.4 ms a tick), Box3D's sync 0.75 and step 0.68 ms a tick (155 awake bodies on PC: under
+  `vr_box3d_threads_bodies` 300, the step single-threaded), SV_Physics' own ~1.4. hip1m1 holds 72 Hz (0% late).
+- Measure bits (committed, off by default): `r_perf_off` 8388608 the baked layer not read, 16777216 the live marks not
+  walked (vr_permdecals.cpp VR_PermDecalsFrame, vr_decals.cpp VR_DecalsFrame); both change the picture.
