@@ -4587,6 +4587,16 @@ vr_flat_wuipoint_pitch|2|Tunables|Panel Pointing: Aim Down|Advanced Settings > D
 vr_flat_wuipoint_roll|2|Tunables|Panel Pointing: Palm In|Advanced Settings > Debug > Tunables > Panel Pointing: Palm In
 vr_flat_wuipoint_click_time|2|Tunables|Panel Pointing: Click Time|Advanced Settings > Debug > Tunables > Panel Pointing: Click Time
 vr_flat_wuipoint_click_reach|2|Tunables|Panel Pointing: Click Reach|Advanced Settings > Debug > Tunables > Panel Pointing: Click Reach
+vr_flat_wuipoint_click_hold|2|Tunables|Panel Pointing: Click Hold|Advanced Settings > Debug > Tunables > Panel Pointing: Click Hold
+vr_flat_wuipoint_click_fwd|2|Tunables|Panel Pointing: Click Forward|Advanced Settings > Debug > Tunables > Panel Pointing: Click Forward
+vr_flat_wuipoint_click_right|2|Tunables|Panel Pointing: Click Right|Advanced Settings > Debug > Tunables > Panel Pointing: Click Right
+vr_flat_wuipoint_click_up|2|Tunables|Panel Pointing: Click Up|Advanced Settings > Debug > Tunables > Panel Pointing: Click Up
+vr_flat_wuipoint_click_pitch|2|Tunables|Panel Pointing: Click Pitch|Advanced Settings > Debug > Tunables > Panel Pointing: Click Pitch
+vr_flat_wuipoint_click_yaw|2|Tunables|Panel Pointing: Click Yaw|Advanced Settings > Debug > Tunables > Panel Pointing: Click Yaw
+vr_flat_wuipoint_click_roll|2|Tunables|Panel Pointing: Click Roll|Advanced Settings > Debug > Tunables > Panel Pointing: Click Roll
+vr_flat_wuitext_glow|2|Tunables|World Panel Text: Glow|Advanced Settings > Debug > Tunables > World Panel Text: Glow
+vr_flat_wuitext_sharp|2|Tunables|World Panel Text: Sharpness|Advanced Settings > Debug > Tunables > World Panel Text: Sharpness
+vr_flat_wuitext_title|2|Tunables|World Panel Text: Title Size|Advanced Settings > Debug > Tunables > World Panel Text: Title Size
 vr_flat_wuipoint_rest_fwd|2|Tunables|Panel Resting Hand: Forward|Advanced Settings > Debug > Tunables > Panel Resting Hand: Forward
 vr_flat_wuipoint_rest_out|2|Tunables|Panel Resting Hand: Out|Advanced Settings > Debug > Tunables > Panel Resting Hand: Out
 vr_flat_wuipoint_rest_down|2|Tunables|Panel Resting Hand: Down|Advanced Settings > Debug > Tunables > Panel Resting Hand: Down
