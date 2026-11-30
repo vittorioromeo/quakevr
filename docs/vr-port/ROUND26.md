@@ -13152,3 +13152,30 @@ Tests: `vr_rope_idle_test` (vrropes: the costs asleep and awake, then six wake c
   keytip_test 2/0.
 - Open: the playtest's room 8 gate (`weapons`: shotgun from the bench, shells, the range) still fails in the mock
   (walks on stuck at 4772 291 after the range; archive/ROUND25.md "testfix" had it open); not looked into here.
+
+## bulletorigin: bullet monsters fire from 10 units in front of themselves; armed humanoids from their muzzles (branch agent/bulletorigin, 2026-12-01)
+
+His words (words_1201o.md): "Is this for non-armed-humanoid monsters? For armed humanoids, shots should come out of their
+weapon's muzzles. For non-armed-humanoids, feel free to fix the issue as suggsted."
+
+- **Non-armed monsters (testbisect's fix, brought over: 1dcb5b00c, and its agrunt_79 test fix b50129faa).**
+  EnemyFireBullets (weapons.cpp) makes v_forward from the monster's own angles for `src = origin + v_forward*10` (z at 0.7
+  of its height), the caller's vectors kept: a vanilla grunt (army_fire makes no makevectors) no longer fires from 10 units
+  along whatever ran makevectors last that frame. Every EnemyFireBullets user (grunts, hip's gremlin, AD users) gets it.
+- **Armed humanoids.** A picked-up gun already fired from its drawn muzzle (VR_AG_ShootProp -> VR_AG_SetHand's muzzlepos
+  = VR_AG_DrawnMuzzle -> the player's FireBullets). A replacement's own gun (VR_AGR_NativeShot, vr_armedrepl.cpp) did
+  only for a dual wielder or a ragdoll: one gun fired from the body (the grunt 10 in front at 0.7 height; the enforcer's
+  laser 30 in front, 8.5 right, 16 up). Now every native shot takes `from = VR_AG_DrawnMuzzle(p, ...)`.
+  Aim: EnemyFireBullets aims a muzzle shot at the point the body's line met at its enemy's distance (`at = bodySrc + dir *
+  |enemy - bodySrc|`, `dir = normalize(at - muzzle)`): army_fire's dir runs from the grunt's origin, so without it the
+  pellets ran parallel a hand's width aside and the replaced grunt's damage a shot fell to 6.21 drawn / 4.38 undrawn
+  (vr_mock_fast 2, how run_baseline runs agrunt: agrunt_71 FAIL 8/2) against the vanilla 6.53. With it 6.64 both ways.
+  The enforcer's laser already aimed from its origin point (aimAt - org).
+- **Test:** vr_agrunt_test 247 (vr_bulletorigin_test.cpp; Debug > Armed tests "Test: Shot Origins (Muzzles)"): a vanilla
+  grunt's src after a makevectors 90 deg off (0.00 off the 10-units-along-its-facing spot; the stale spot 14 away), then a
+  replaced grunt's own gun, a replaced enforcer's own rifle and a picked-up shotgun held drawn: each shot 0.00 from its
+  drawn muzzle (16-24 units from the origin). 5/0.
+- **Tests:** agrunt_71 10/0 x3 by run_baseline (undrawn; grunt 6.53 / 6.64, enforcer 18.02 / 17.54 drawn), and drawn by
+  run.sh; agrunt_79 38/0, 85 42/0, 247 5/0, 50-59, 70, 72, 73, 76, 86, 87, 93 PASS; crouch_test.sh as before (cover 0
+  damage crouched, 48 standing). game_idiom_hash: all 5 scenes (e1m1_run, hip1m1_fight, beasts_bare, armed_mix16,
+  crowd_ad) the same hash with and without the change (none seems to fire a vanilla or native grunt bullet in its window).
