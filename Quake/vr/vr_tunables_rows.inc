@@ -3026,6 +3026,12 @@ QVR_TUNABLE_SLIDER(vr_rope_thumb_lift, "Rope Thumb Lift", -90.f, 90.f, 5.f, "%+.
 QVR_TUNABLE_SLIDER(vr_rope_thumb_shift_x, "Rope Thumb Shift X", -2.f, 2.f, 0.05f, "%+.2f", -5.f, 5.f, "A gripping thumb's base moved along the hand's long axis (hand-rig units; vr_rope_thumb_shift_x).")
 QVR_TUNABLE_SLIDER(vr_rope_thumb_shift_y, "Rope Thumb Shift Y", -2.f, 2.f, 0.05f, "%+.2f", -5.f, 5.f, "A gripping thumb's base moved along the palm's normal (hand-rig units; vr_rope_thumb_shift_y).")
 QVR_TUNABLE_SLIDER(vr_rope_thumb_shift_z, "Rope Thumb Shift Z", -2.f, 2.f, 0.05f, "%+.2f", -5.f, 5.f, "A gripping thumb's base moved across the palm (hand-rig units; vr_rope_thumb_shift_z).")
+QVR_TUNABLE_SLIDER(vr_rope_braid, "Rope Braided", 0.0f, 1.0f, 1.0f, "%.0f", 0.0f, 1.0f, "1: the climbing and toolgun ropes drawn braided (helical strands with relief); 0: the plain cable as before (vr_rope_braid).")
+QVR_TUNABLE_SLIDER(vr_rope_braid_strands, "Rope Braid Strands", 2.0f, 8.0f, 1.0f, "%.0f", 2.0f, 8.0f, "Strands laid round a braided rope (vr_rope_braid_strands).")
+QVR_TUNABLE_SLIDER(vr_rope_braid_lay, "Rope Braid Lay", 1.0f, 8.0f, 0.1f, "%.1f", 0.5f, 20.0f, "A full turn of the strands round the rope every this many rope thicknesses: smaller is twisted tighter (vr_rope_braid_lay).")
+QVR_TUNABLE_SLIDER(vr_rope_braid_relief, "Rope Braid Relief", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 1.5f, "The strands' relief: 0 flat, 1 round strands with deep grooves between them (vr_rope_braid_relief).")
+QVR_TUNABLE_SLIDER(vr_rope_braid_parallax, "Rope Braid Parallax", 0.0f, 1.0f, 1.0f, "%.0f", 0.0f, 1.0f, "1: the strands' grooves also shift with the view (parallax); desktop GL only, the Quest draws the bump alone (vr_rope_braid_parallax).")
+QVR_TUNABLE_SLIDER(vr_rope_braid_colour, "Rope Braid Colour Variation", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 2.0f, "Each strand its own shade, fibres and dirt along the rope: 0 one colour, 1 strong (vr_rope_braid_colour).")
 
 QVR_TUNABLE_GROUP("Combat > Other")
 QVR_TUNABLE_SLIDER(vr_hit_player_fatten, "Body Hit Fattening", 0.0f, 12.0f, 0.5f, "%.1f u", 0.0f, 32.0f, "Units added to the radius of every part of your drawn body (head, torso, arms, legs) that shots and missiles meet, in single player and multiplayer. 0 is the exact body; more is more forgiving (vr_hit_player_fatten).")

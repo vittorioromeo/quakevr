@@ -222,7 +222,8 @@ struct TubeRing
 {
     glm::vec4 mid;     // xyz the ring's middle, w the tube's radius
     glm::vec4 across;  // xyz a unit axis across the ring (the other: along x across)
-    glm::vec4 along;   // xyz the tube's unit direction there
+    glm::vec4 along;   // xyz the tube's unit direction there, w its length along the tube from the first ring (units:
+                       // the braided rope's pattern; coil::Cord's rings, else 0)
     glm::vec4 ambient; // rgb the world's light (1: Quake's full light), w its rust (0 .. 1)
     glm::vec4 lamp;    // rgb the dynamic lights' light reaching it, w its grime (0 .. 1)
     glm::vec4 lampDir; // xyz the unit direction it comes from
@@ -241,9 +242,20 @@ struct TubeBatch
 // and each quad lit by its own face's normal. `alpha` below 1: blended over the scene, not writing depth (the magnetic
 // holsters' chains: vr_magholster_chain_alpha).
 // `pattern` (ropes8a): its surface, per pixel: 0 plain, 1 wood (grain along it), 2 metal (brushed, a joint every 48
-// units): the climbing poles'.
+// units): the climbing poles'; 3 (ropetex) a braided rope, as `braid` says: helical strands laid round it, placed by
+// the rings' length along it (TubeRing::along.w: the braid moves with the rope, never slides on it), lit per pixel
+// (round however few its sides) with the strands' relief (bump, the grooves darker; parallax on desktop GL only).
+struct TubeBraid
+{
+    int strands{3};      // laid round it (2 .. 8)
+    float lay{3.2f};     // a full turn of the strands every this many tube thicknesses
+    float relief{0.8f};  // 0 flat, 1 round strands (grooves as deep as half a strand's width)
+    float colour{0.5f};  // each strand's own shade, fibres, dirt (0 none, 1 strong)
+    bool parallax{true}; // the grooves shift with the view (GLES: the bump alone)
+};
 void drawTube(const TubeBatch& batch, int sides, const glm::vec3& albedo, const glm::vec3& key,
-    const glm::vec3& rust = glm::vec3{0.f}, bool flat = false, float alpha = 1.f, int pattern = 0);
+    const glm::vec3& rust = glm::vec3{0.f}, bool flat = false, float alpha = 1.f, int pattern = 0,
+    const TubeBraid* braid = nullptr);
 // In a map's load (VR_NewMap): the tube's program made and drawn once, not at a cord's first frame in play.
 void prepareTube();
 
