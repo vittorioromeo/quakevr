@@ -11762,3 +11762,16 @@ Brief worldui3 (phase 2 of "worldui"/"worldui2"; his words words_1201a item 10, 
 - **menu_layout_test.sh**: its -QuitOn ('^menu_layout: [0-9]+ passed') already ends both runs on the verdict line
   (exit=quit-on, VR 37/0, flat 38/0); unchanged.
 - **Not done**: panels in vrstart (brief item 6, left for a follow-up: budget); brush entities don't hide panels.
+
+## Flat toolgun held offsets (flattgofs)
+
+His words (2026-12-01): "Is there a way to tweak position/rotation offsets of the spawn toolgun tool in flatscreen? I know there are in VR".
+
+- **Before**: VR tunes the held toolgun through its weapons.txt entry (slot 26, progs/v_toolgun.mdl, the vr_wofs_*_27 offsets his
+  editor writes). Flat posed it like any held gun (vr_flatplay.cpp targetOffset / poseHands) with no toolgun-only offset.
+- **Now**: six tunables vr_flat_toolgun_fwd / _right / _up (units, -30..30, view frame) and _pitch / _yaw / _roll (degrees, -90..90,
+  hand frame; muzzle up / right, top right), default 0 = no change. Debug > Tunables > Flatscreen > Toolgun (Flat), live (tune).
+  Applied to the drawn hand only while toolgun::heldHand() is that hand (next to the dual-prone nudges); the pose the tool's ray,
+  panel and aim read is untouched, so the ray stays the crosshair's. Screenshot pair (default vs fwd 6, right 6, up 5, pitch 35,
+  yaw -25, roll 30): gun moved and turned, crosshair and panel unchanged.
+- Adding tunables renumbers the generated headers: after a merge run python Misc/quakevr/includes/gen_tunable_areas.py.
