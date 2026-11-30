@@ -2424,6 +2424,12 @@ float VR_Crate_FullHealth (int e)
 	{
 		ternary = 1.0f;
 	}
+	// A mapper's "vr_hpscale" on the crate: its health times that (vrtutorial's keycard crate, 0.7; 0 or none: 1).
+	// (The field is the monsters' Monster Health mark; a crate is never FL_MONSTER, so it is free here.)
+	if (E(e)->vr_hpscale > 0.0f)
+	{
+		ternary = ternary * E(e)->vr_hpscale;
+	}
 	return ((t1 * ternary) * size) * size;
 }
 
@@ -2490,7 +2496,8 @@ breaks into light pieces when shot, struck, blown up or hit hard, sometimes hold
 its yaw; "skin": 0 pine, 1 brown, 2 weathered. It rests on whatever is below its origin (within 128 units). Placed whatever
 Crates' options are. "contents": what it holds instead of the random box (a classname, as func_vr_restock's: item_key1,
 item_health...; "none": nothing); "contents_name": the targetname given to what it holds (a GRABBED func_vr_tip's
-target: a tip on it once a hand takes it); "target": fired as it breaks (the activator: what broke it).
+target: a tip on it once a hand takes it); "target": fired as it breaks (the activator: what broke it); "vr_hpscale": its
+health times this (0.7: 70% of a crate's; none: as Crates' settings make it).
 */
 // vr_crates.qc:1086
 void vr_crate ()
