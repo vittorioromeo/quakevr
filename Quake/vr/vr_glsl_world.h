@@ -553,6 +553,8 @@ QVR_BAYER4_GLSL \
 // and the array twins' are the buffer's own), 1 where a mark listed in the grid may show (vr_decals.cpp worldReach: the
 // shader's own tests, wider), or on anything not the world's own faces; 0: in_retro.w 0, the walk skipped there (it
 // would find nothing: the same picture). Past its end (a buffer made before the vertices grew): walked.
+// (questopt5-16 tried a mark box per reached face, tested before the walk: exact, but nothing saved on the Quest: the
+// reached faces' cost is their pixels near the marks, the buckets' lists; QUEST_OPTIMISATIONS.md, "mark box")
 #define QVR_WORLD_VS_DECALREACH_BUFFER \
 "#if MODE == " QS_STRINGIFY (WORLDSHADER_SOLID) "\n" \
 "layout(std430, binding=12) restrict readonly buffer DecalReachBuffer { uint DecalReach[]; };\n" \

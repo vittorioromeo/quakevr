@@ -12201,6 +12201,21 @@ His words (2026-12-01): "The type-safety seems worth it. Can we keep the type-sa
   rebuild 63.7 -> 45.7 CPU-s.
 - Tests: 5 game_idiom_hash scenes identical to origin/next 95eb071a4; saveload 30/0; syntax_check 716/716 game files.
 
+## questopt5-16: a mark box per reached face (no gain, reverted); Box3D threads below 300 (no gain) (branch agent/questopt5-16, 2026-11-30)
+
+- **Mark box**: each reached face's union of its marks' boxes (Decal::reachLo/Hi, the reach query's box) in a table
+  before the reach bits; the world's vertex shader found its face's row (binary search by first vertex) into
+  out_retro.w, the fragment shader tested in_pos against it before CarveAt/DecalsAt. Exact (PC diffs within the noise
+  floor; a probe proved the path live), but on the Quest in ad_magna nothing saved over 3 launches (-0.03, +0.02,
+  -0.14 ms); the empty-box measure equals the no-walk one, so the cost is the pixels near the marks (bucket lists of
+  11-48 marks). Kept in history (a7b68a287, 63f0bc5d4), reverted (ce9081f57); a comment at QVR_WORLD_VS_DECALREACH.
+- **Box3D threads**: vr_box3d_threads_bodies 64 / 128 vs 300 in ad_sepulcher all woken, 3 launches: the step a tick
+  1.62 / 1.40 / 1.48 ms, busy noise-dominated: 300 stays. Threading is deterministic (same PC state hash at 300 and 64).
+- Ledger: QUEST_OPTIMISATIONS.md "A mark box per reached face; Box3D's threads below 300 awake bodies".
+- Headset: beta6 reinstalled (install -r), his 461 saves/configs restored and md5-equal, the launches' 5 new files
+  moved to /data/local/tmp/q5_parked16/, then the lock released.
+- Tests: decal_stack_test fails the same on origin/next 6d46bf8c3 (949 lighter px, identical numbers): not this branch;
+  permdecal_test PASS (its first run misordered the shots by mtime).
 ## Rig Studio: the Pole Weapon (Spear) class gives the spear (branch agent/rigspear, 2026-12-01)
 
 - His words (words_1201m item 1): "Selecting "Pole Weapon (Spear)" in the rig studio dropdown for any humanoid says "holds no
