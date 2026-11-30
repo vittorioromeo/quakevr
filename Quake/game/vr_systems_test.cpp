@@ -6,6 +6,7 @@
 #include "decls/base.h"
 #include "decls/combat.h"
 #include "decls/frikbot.h"
+#include "decls/hip.h"
 #include "decls/vr_agarmor.h"
 #include "decls/vr_armedgrunt.h"
 #include "decls/vr_armedgrunt_play.h"
@@ -1049,6 +1050,11 @@ void VR_SysTest_Frame ()
 	{
 		// VR_SysTest_MatDump();
 		qc::VR_SysTest_MatDump();
+	}
+	// if(ask == 18) // Hipnotic's func_clock (hip_clock_test.cpp: synchronous, its own verdict)
+	if (ask == 18.0f)
+	{
+		qc::HipClock_Test();
 	}
 	// if(ask >= 10 && ask <= 17)
 	if ((ask >= 10.0f) && (ask <= 17.0f))

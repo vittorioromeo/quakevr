@@ -541,6 +541,7 @@ vr_burn_test     17       vr_burning_test.cpp               (VR_Burn_TestCrate)
 dispatch vr_systems_test Quake/game/vr_systems_test.cpp VR_SysTest_Frame ask
 vr_systems_test  1        vr_systems_test.cpp               every entity's material answers (the material table's before/after proof)
 vr_systems_test  10-17    vr_systems_test.cpp               the shared systems' scenes: fire spread, blast ignition, floor buttons, grunt-thrown disarm, the blast-corpse-torch-crate chain, dropped vs thrown crate, command buttons by players only
+vr_systems_test  18       vr_systems_test.cpp               (hip_clock_test.cpp) Hipnotic's func_clock: its spawn's fields, 200 thinks' hand angles, its event at each pass of 12, a hash of the angles (the idiomatic rewrite's proof, qcidiom3)
 
 vr_deadanim_test 1        vr_deadanim.cpp                   (VR_DeadAnim_IsDead)
 vr_deadanim_test 2        vr_deadanim.cpp                   (ragdollcanstagger)
