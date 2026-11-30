@@ -509,6 +509,9 @@ void VR_EdictIndex_PhysicsVisited (int e);
 void VR_EdictIndex_Thinks (edict_t *ed);
 void VR_EdictIndex_FieldStored (edict_t *ed, int field);
 void VR_EdictIndex_PhysicsCheck (void);	// vr_edictindex_physcheck: the sleeping edicts checked (SV_Physics's start)
+// SV_Physics's start (questopt5-5): the MOVETYPE_NONE edicts asleep until their think (.nextthink, .nextthink2) can fall
+// due woken for this frame (sv_perf_off 256: no such sleep).
+void VR_EdictIndex_PhysicsWake (void);
 // The next edict after `from` in use with .modelindex not 0 (0: none; -1: no index or sv_perf_off 128: walk): the entity
 // send and Box3D's sync step through the edicts with a model (questopt5-4).
 int VR_EdictIndex_NextModel (int from);
