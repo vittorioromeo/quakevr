@@ -144,6 +144,7 @@
 // release), so the press picks nothing up; instead .vrbits0 bits 15 (off hand) and 16 (main hand) tell it the hand
 // holds, both while it mantles (QVR_VRBITS0_*HAND_CLIMBING: no melee blows, no force grab). The client gets the holds as stats (STAT_QVR_CLIMB*).
 
+#include "vr_api_progs.h"
 #include "vr_climb.hpp"
 #include "q_types.h"
 #include "vr_avatar.hpp"
@@ -1734,6 +1735,7 @@ struct ClimbBody final : pmove::Body
     {
         VectorCopy(origin, ent->v.origin);
         VectorCopy(velocity, ent->v.velocity);
+        VR_FindRadius_MayMove(ent); // (findradiusmoving's movers)
         ent->v.flags = static_cast<float>(flags);
     }
     int contents(const float* p) override { return SV_PointContents(const_cast<float*>(p)); }
@@ -2841,6 +2843,7 @@ void fallFlung(edict_t* ent, Climber& c, const VrMove* move, const bool* held, d
         }
     }
     setVec(ent->v.velocity, fling);
+    VR_FindRadius_MayMove(ent); // (findradiusmoving's movers)
     if(debug())
     {
         Con_Printf("climb: falls, flung at (%.0f %.0f %.0f)\n", fling.x, fling.y, fling.z);
@@ -4207,6 +4210,7 @@ int flatLadderFrame(edict_t* ent, Climber& c, const VrMove& move, double time)
         transition(ent, c, Phase::Free, Why::Forced);
         const float push = za::clamp(vr_flat_ladder_push.value, 0.f, 600.f);
         setVec(ent->v.velocity, out * push + glm::vec3{0.f, 0.f, 0.5f * push});
+        VR_FindRadius_MayMove(ent); // (findradiusmoving's movers)
         if(debug())
         {
             Con_Printf("climb: flat ladder: pushes off at (%.1f %.1f %.1f)\n", ent->v.origin[0], ent->v.origin[1], ent->v.origin[2]);

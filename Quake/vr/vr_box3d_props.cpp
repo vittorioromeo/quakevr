@@ -1343,6 +1343,7 @@ void writeProp(edict_t* ent, Slot& s)
         solidBox(ent, s); // (a solid prop, an explosive box: Quake's box round it as it turned)
     }
     store(velocity, ent->v.velocity);
+    VR_FindRadius_MayMove(ent); // (findradiusmoving's movers)
     VectorCopy(vec3_origin, ent->v.avelocity);
     setFieldVec(ent, f.vr_spin, spin);
     setFlag(ent, FL_ONGROUND, asleep);

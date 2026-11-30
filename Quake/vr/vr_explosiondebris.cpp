@@ -27,6 +27,7 @@
 // networking at all (no entity slots, no datagram bytes, no cap in multiplayer) and behave the same in single player and
 // multiplayer; the price is a second broadphase and step on the client, and props that don't feel them (one-way).
 
+#include "vr_api_progs.h"
 #include "vr_explosiondebris.hpp"
 #include "q_types.h"
 #include <glm/vec3.hpp>
@@ -295,6 +296,7 @@ edict_t* make(const glm::vec3& at, const glm::vec3& velocity, const glm::vec3& s
     {
         e->v.origin[k] = at[k];
         e->v.velocity[k] = velocity[k];
+        VR_FindRadius_MayMove(e); // (findradiusmoving's movers)
         e->v.angles[k] = server.rng.getF(0.f, 360.f);
         e->v.mins[k] = -0.5f * size;
         e->v.maxs[k] = 0.5f * size;
