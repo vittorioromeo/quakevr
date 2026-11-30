@@ -12,6 +12,7 @@
 [New: not yet sorted]
 VR: Host a coop game in the headset and turn on Debug > Reports "Local Co-op: Flat-Screen Player": a second player joins and stands beside you; at the desk W walks him and the mouse turns him (or a controller), your controllers move only you, and turning it off makes him leave (his view is not on the window yet). {tags:vr,flatscreen,multiplayer,splitscreen} {test:mp_coop_flatseat}
 VR: Host a coop game in the headset with Debug > Reports "Local Co-op: Flat-Screen Player" on: the desktop window shows the flat-screen player's own view (his hands or guns, his visor HUD, his crosshair, a marker over you) instead of your mirror, and your headset stays smooth; turning it off brings your mirror back. {tags:vr,flatscreen,multiplayer,splitscreen} {test:mp_coop_flatseat}
+Flat-screen: Advanced Settings > Graphics has a Model FOV slider (0 off) that draws your own hands and weapons at that field of view; the VR foveation centre line no longer shows in flat play. {tags:flatscreen} {test:flatfov}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
