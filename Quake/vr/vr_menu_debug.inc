@@ -1491,6 +1491,12 @@ za::Vector<Item> pageDebugReports()
         command("AO Bakes on Disk", "vr_ao_cache_info").help("vr_ao_cache_info: the models' occlusion bakes read from the disk cache (cache/ao) this session, baked, rejected and written, and the folder's files."),
         row(opt::vr_ao_cache),
         header("Hands and Weapons"),
+        command("Lying Roll", "vr_prone_roll_report")
+            .help("vr_prone_roll_report: lying down in a headset, which way the body lies (belly, a side, the back): the roll "
+                  "read from the head and hands and eased, its confidence, the side, whether the ammo pouch can be reached, "
+                  "the body's line and the cues (proneroll: a line)."),
+        command("Lying Roll: Watch", "vr_prone_roll_report watch")
+            .help("vr_prone_roll_report watch: on or off, the Lying Roll line every quarter second while lying down."),
         command("Hand Rig", "vr_hand_rig_info").help("vr_hand_rig_info: the hand's rig against the compiled one."),
         command("Wrists (Bare Forearms)", "vr_body_wrist_info")
             .help("vr_body_wrist_info: per hand, the body drawn (bare or with bracers), the hand's size against the body, how "
