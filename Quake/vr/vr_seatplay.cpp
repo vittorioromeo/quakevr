@@ -20,6 +20,7 @@
 #include "vr_engine.hpp"
 #include "vr_api.h"
 #include "vr_flatfeet.hpp"
+#include "vr_flatplay.hpp"
 #include "vr_main.hpp"
 #include "vr_progs.hpp"
 #include "vr_testkit.hpp"
@@ -633,7 +634,32 @@ void playTestPrint(const char* text)
 // game with room: the next free seat joins as the desk seat (no pad: the desktop's keyboard, mouse and spare pads,
 // in_sdl.c's CL_SeatDesk), its bindings the keyboard player's (seat 1's, the config's) with the pads' layout where they
 // leave a button free. The opt-in off, or the headset gone: it leaves. Once a host frame (CL_SeatFrame).
+static void deskJoinLeave();
+
+// The window's targets as last made for a flat view or not (flatplay::windowFlat): the desk seat coming or going (any
+// way: the opt-in, the headset, no room) makes them again, as vr_flat_tonemap's change does.
+// seat-shared: the window's targets (one window)
+struct DeskWindow
+{
+    bool flat = false;
+} deskWindow;
+
 void deskFrame()
+{
+    deskJoinLeave();
+    const bool flat = deskSeat() > 0;
+    if(flat != deskWindow.flat)
+    {
+        deskWindow.flat = flat;
+        if(host_initialized && !flatplay::flagGiven())
+        {
+            GL_DeleteFrameBuffers(); // (phase 2: the desk seat's view takes the flat targets: float depth, its tone)
+            GL_CreateFrameBuffers();
+        }
+    }
+}
+
+static void deskJoinLeave()
 {
     const int d = deskJoined();
     const bool want = vr_coop_flatseat.value != 0.f && headsetUp();

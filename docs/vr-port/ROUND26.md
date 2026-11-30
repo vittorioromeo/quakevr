@@ -10245,6 +10245,11 @@ Full numbers, tables and the ClangBuildAnalyzer summary: BUILD_SPEED.md, "buildp
 
 - Retire pass: nothing ticked and unretired. [New] held 69 lines: 30 were stale twins (same text, older tags) of lines already sorted, dropped; the other 39 went into sections 1, 2, 3, 4, 6, 10, 11 (new sub-headings in section 2: Filter panel and search, Keyboards and text editing, Sound and voice chat).
 - Merged: main-menu lettering (VR Calibration, Go to Hub, Download Maps w, Splitscreen row), Advanced Settings moves, filter panel (Grey/Hide, size), typing in the filter box, Ironwail rows, Back loop, keyboard minimize/drag/on-screen, text editing, mic, hit zones, dazzle, weapon identity, QuakeC to C++, flat render scale rows. Within every sub-heading: Flat-screen first, then Flat-screen or VR, then the rest. A bad {test:e1m1} became hub_start. checklist_tests_check: 129 passed, 0 failed.
+- Phase 2 (agent/mixedseats-2): the desktop window shows the desk seat's own flat view and HUD (window::View::Desk,
+  gl_screen.c SCR_DrawDeskSeat after the eyes); SCR_ViewsDrawn for CL_SeatDrawn and the shared effects; stereo::isWindowView
+  keeps the window's view-sized caches (water distances, haze, bloom, portals) apart from the eyes' (a 4-5 ms glGet stall
+  a view before); the window's targets made flat while he plays (float depth, tonemap). Budget (VR mock, low-impact):
+  frame 2.18/1.28 ms CPU/GPU without, 3.84/2.70 with (desk view zone 0.94/1.10). seat_mixed_test 29/0. SPLITSCREEN.md 44.
 
 ## Include untangling, phase 2: engine headers self-contained, engine C files without quakedef.h (branch agent/includes-2, 2026-11-30)
 
@@ -10298,3 +10303,8 @@ His flatscreen feedback 2026-11-30 items 1, 2, 6, 7, 8, 9, 10, 14 (`qvr-kit/scra
 - Files: vr_menu.cpp, vr_menu_instances.inc, vr_menu_table.inc, vr_menu_maps.inc, vr_menu_search.inc,
   vr_menu_settings.inc, vr_menu_pages.inc, vr_menu_rows.inc, vr_cvars.inc, vr_menuui.cpp.
 - Decision: Console stays between Search and Options in the new settings group (he named only Search); easy to move.
+## menusmall (2026-11-30)
+
+- Options > Display and Graphics: the Foveation centre status line is VR-only now (flat play does not show it).
+- `vr_flat_model_fov` is a saved cvar (CVAR_ARCHIVE, default 0, was a tuning constant), a slider "Model FOV" under Advanced Settings > Graphics, flat-only. Its near/far stay tunables (Debug > Tunables > Model FOV). An old tunables.cfg line for it still sets the cvar (vr_tunables.cpp, tunablesLoad: a name that is a cvar now is set, not dropped). His config carried no value: default kept.
+- Tests: menu_mode_check vr 4/0 flat 4/0, tunables_test 13/0, menu_paths.txt regenerated (current).

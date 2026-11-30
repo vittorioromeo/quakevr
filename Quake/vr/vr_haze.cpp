@@ -191,7 +191,7 @@ Copy copies[2][2];
 
 [[nodiscard]] int viewSlot()
 {
-    return stereo::isSpectator() ? 1 : 0;
+    return stereo::isWindowView() ? 1 : 0; // (the spectator camera, or mixedseats' desk seat's view)
 }
 
 // The scene colour texture's format (asked of GL only for another texture or another size of vid), for each slot.
@@ -206,7 +206,7 @@ SizedScene sizedFor[3];
 
 GLint sceneFormat(GLuint color, int samples)
 {
-    SizedScene& z = sizedFor[stereo::isSpectator() ? 2 : stereo::eye() & 1];
+    SizedScene& z = sizedFor[stereo::isWindowView() ? 2 : stereo::eye() & 1];
     if(color != z.color || samples != z.samples || vid.width != z.w || vid.height != z.h)
     {
         const GLenum target = samples > 1 ? GL_TEXTURE_2D_MULTISAMPLE : GL_TEXTURE_2D;

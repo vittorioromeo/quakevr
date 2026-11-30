@@ -11,6 +11,8 @@
 
 [New: not yet sorted]
 VR: Host a coop game in the headset and turn on Debug > Reports "Local Co-op: Flat-Screen Player": a second player joins and stands beside you; at the desk W walks him and the mouse turns him (or a controller), your controllers move only you, and turning it off makes him leave (his view is not on the window yet). {tags:vr,flatscreen,multiplayer,splitscreen} {test:mp_coop_flatseat}
+VR: Host a coop game in the headset with Debug > Reports "Local Co-op: Flat-Screen Player" on: the desktop window shows the flat-screen player's own view (his hands or guns, his visor HUD, his crosshair, a marker over you) instead of your mirror, and your headset stays smooth; turning it off brings your mirror back. {tags:vr,flatscreen,multiplayer,splitscreen} {test:mp_coop_flatseat}
+Flat-screen: Advanced Settings > Graphics has a Model FOV slider (0 off) that draws your own hands and weapons at that field of view; the VR foveation centre line no longer shows in flat play. {tags:flatscreen} {test:flatfov}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
@@ -70,15 +72,9 @@ Flat-screen or VR: the floating keyboard's title bar has a minimize toggle at it
 Flat-screen or VR: open the console, Search and the Map Library and type: Shift+Left/Right selects letters and Ctrl+Shift+Left/Right whole words (a blue highlight), typing replaces the selection, Ctrl+Backspace deletes a word, Ctrl+Z undoes it, Home/End and Delete work, Ctrl+A/C/X/V use the desktop clipboard; a click places the caret, a double click (mouse or laser) selects a word, a drag selects. On the floating keyboard, Shift then <- twice selects two letters (shown in its bar) and Bksp deletes them; on flat Multiplayer > Setup and Join Game the Hostname, Your name, Port, address and room code fields edit the same way. {tags:vr,flatscreen,menus} {test:hub_start}
 VR: with the game running, open the console from the keyboard (~): it shows in the headset in the menus' colours, with the prompt row, the scroll bar and the bar of buttons along its bottom. {tags:vr,menus} {test:hub_start}
 ## Sound and voice chat
-Flat-screen: with headphones, sounds are placed around your head by default (Options > HUD, Haptics and Sound > Spatial Audio: Always, the default: HRTF, muffled by walls, room echo); switch it to Off and they fall back to Quake's plain left/right panning. {tags:flatscreen,audio} {test:hub_start}
-Flat-screen or VR: Options > HUD, Haptics and Sound > Voice Chat: Microphone lists "Default (system)" then your microphones; with a fresh config it reads "Default (system)" and voice chat, Voice Notes and smoke blowing use the system's default microphone; pick another one and restart the game: it is still picked (unplugged, Default is used until it is back). {tags:vr,flatscreen,multiplayer,audio,menus} {test:hub_start}
-Flat-screen or VR: Voice Chat > Test Microphone on: the bar below it moves with your voice (dB and peak) and you hear yourself back as the others would (Noise Suppression, Microphone Gain); leaving the page turns it off. {tags:vr,flatscreen,multiplayer} {test:hub_start}
 
 [3. Graphics and performance]
 ## Scaling
-Flat-screen: Render Scale 1.5 (supersampling): edges look smoother than at 1, nothing is cropped or offset, and going back to 1 restores the normal picture with no hitch beyond a moment {tags:flatscreen,graphics} {test:flatscale}
-Flat-screen: Options > Display and Graphics > Scaling: set Render Scale to 0.5 and try each Upscaling (Bilinear, FSR, NIS, Nearest (pixelated)): the 3D view fills the window at every choice, Nearest looks blocky like the old Desktop Render Scale, FSR and NIS look sharper than Bilinear, and the visor HUD, crosshair and menus stay sharp {tags:flatscreen} {test:flatscale}
-Flat-screen or VR: the Scaling rows (Render Scale, Upscaling, Sharpening) show the headset's values in VR and the desktop screen's in flat play; Desktop Render Scale is gone from Desktop Screen. {tags:vr,flatscreen,graphics} {test:flatscale}
 ## Reliefs
 Play Dwell's d1m1 and Quoth's kellbase1 up close: brick walls, door frames and pillar panels have depth (Setup's reliefs), no shimmering or wrong-way lighting; if in doubt turn Generated Companion Maps (VR Settings > Graphics) off and load the next map. {tags:vr,graphics,mods,dwell,quoth} {test:hub_start}
 
@@ -89,13 +85,10 @@ Close your hand on the way to the belt flashlight and arrive with it already clo
 Holster Setup: the belt flashlight shows as a box; grip it and drag it somewhere else, turn your hand to turn it, push the stick to grow its grab zone (the torch itself stays the same size); after Done, grabbing it works at the new place and the new size. {tags:vr,weapons} {test:start_shotgun}
 Set Flashlight Side to Right after placing the torch in Holster Setup: it hangs at the mirrored place and turn on the right hip. {tags:vr,weapons} {test:start_shotgun}
 ## Spear and Crystal Lance
-Flat-screen or VR: lay the Thunderbolt, Dwell's Crystal Lance and AD's Plasma Gun (and the Super Shotgun, Rotary Shotgun and Widowmaker) in one map; pick them up in any order, holster and draw, switch weapons, save and load: none ever turns into another, and a weapon key gives the last one of its kind you held {tags:vr,flatscreen,weapons,mods} {test:weaponident}
 Take the spear and grab its shaft with your other hand a little off the shaft (above or beside it): the drawn hand snaps so the shaft lies in the palm with the fingers wrapped round it, at the point along the shaft where you grabbed. {tags:vr,weapons} {test:spear}
 With the spear or the Crystal Lance held in both hands, move your other hand up and down the shaft while gripping: the drawn hand stays where it grabbed (Other Hand Fixed on Poles, on by default; turn the option off in Physics and Interaction and it slides again); thrust it into the grunt so it sticks: your other hand stays on the shaft where it was, round it, and does not let go or jump to another spot. {tags:vr,weapons} {test:spear}
 Swing the spear (and the Crystal Lance) so its shaft, not the head, hits a grunt: a wooden knock and a dent, nothing stuck in it, less damage than the head; swing the shaft low and level across its shins and it is swept off its feet, while a sweep with the spear's head cuts instead; the head still stabs and sticks. {tags:vr,weapons} {test:spear}
 ## Bayonet and dagger on the shotguns
-Flat-screen or VR: Hold a dagger in your off hand and a shotgun in the other, lay the dagger under the barrel with its tip just past the muzzle: it snaps on as a bayonet and the blade lines up with the barrels (check the shotgun's pump and the super shotgun's guard); grip its handle with the empty hand and press B/Y to get the same dagger back. The dagger as a bayonet sits where you mounted it on the shotguns. {tags:vr,flatscreen,weapons} {test:attach_dagger}
-Flat-screen or VR: the dagger as a bayonet sits where you mounted it on the shotguns {tags:vr,flatscreen,weapons} {test:attach_bayonet}
 Hold a bayonet in your left hand and bring its socket under the shotgun's muzzle: it snaps on, nothing comes off by itself and the two-handed grip works; grip it with the empty hand and press B/Y there: it comes off into that hand. The same on the super shotgun. Weapon Offsets > Attachments with the shotgun in hand: the bayonet shows on the gun; move it with the sliders until it sits right under the barrel. {tags:vr,weapons} {test:attach_bayonet}
 With the bayonet on, stab a grunt or an ogre: it goes a bit deeper than before (Combat > Embedded Blades > Stab > Bayonet Depth tunes it), hurts and sticks; keep your hand on the gun and fire (shotgun, then super shotgun): it fires there, the gun stays in your hand and the body barely moves; reload and (super shotgun) break it open while it is stuck. Stuck, keep your hand on the gun and bring a shell from the pouch to its port with the other hand: the shell goes in and the gun stays stuck. {tags:vr,weapons} {test:attach_bayonet}
 Holster, drop, throw and re-take a shotgun with its bayonet, change level and load a save: the bayonet stays on it everywhere and looks right on the gun. {tags:vr,weapons} {test:attach_bayonet}
@@ -125,7 +118,6 @@ Ragdoll climbs: an ogre knocked off a ledge and caught straddling its lip (a leg
 Watch an ogre walk, run and swing his chainsaw up close: his limbs and belly should ripple much less from frame to frame than before, his shape the same; Debug > Reports > Rebuild Joints From Two Bones Off shows the old look to compare. {tags:vr,enemies,physics,tools} {test:ogre_hall}
 Ragdoll climbs: knock a knight off a ledge so it falls past the lip: when it grabs the lip its fall is caught softly (no sudden jolt) and both hands stay on (no hand yanked off the lip), then it pulls itself up. {tags:vr,enemies,physics} {test:knight_ledge}
 ## Armed humanoids: poses and hits
-Flat-screen or VR: Armed humanoids knocked down fire at their gun's own standing rate times 0.75 (Debug > Tunables > Ragfire: Fire Rate): a shotgun grunt a shot every 1.3 to 2.7 s, a nailgun grunt bursts of five {tags:vr,flatscreen,weapons,enemies,tools} {test:agrunt_ragfire}
 Flat-screen or VR: in Tunables > Combat > Other try Arms IK: Joint Relaxation, Base Stretch and Softness (every armed humanoid's arms): raising them lets hands reach poses the rigs held back before; the defaults look as before except a small base stretch (0.05) when a hand cannot reach its goal. {tags:vr,flatscreen,enemies,tools} {test:agrunt_flashblind}
 Pose Studio on the spear holders: a frozen armed enforcer, knight and death knight, each with the spear, stand spaced apart in the hall's open middle and the Pose Studio is already open; tune each one's spear poses (Port Arms, Ready, Run, Pickup, Thrust, Shove) as for the spear grunt. {tags:vr,enemies,tools} {test:pose_spear_humanoids}
 Spear-wielding grunts now use your tuned Ready, Run, Overhead and Shove poses, and the knight with a rifle carries it your way: look at the spear grunt in each pose. {tags:vr,enemies} {test:pose_grunt_pole}
@@ -138,7 +130,6 @@ Flat-screen or VR: shine the flashlight at armed grunts, enforcers, knights and 
 
 [7. Quoth]
 ## Setup and maps
-Flat-screen or VR: the Quoth metmon Test button without the metmon1d map package installed says to install metmon1d from the Map Library (no "no map" error); install it there and press Test again: metmon starts in Quoth. {tags:vr,flatscreen,mods,quoth} {test:quoth_metmon}
 Quoth (experimental): Setup with AD ticked installs Quoth; without AD the box is greyed with the reason. {tags:installer,vr,mods,ad,quoth} {test:hub_start}
 Quoth map from the Map Library (ne_marb): the waves spawn and the ring doors open. {tags:vr,mods,quoth} {test:quoth_ne_marb}
 ## Levels and enemies
