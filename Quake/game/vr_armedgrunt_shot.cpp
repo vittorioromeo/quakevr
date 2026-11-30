@@ -1,6 +1,7 @@
 // vr_armedgrunt_shot.cpp -- the game code of QuakeC's vr_armedgrunt_shot.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_armedgrunt.h"
 #include "decls/frikbot.h"
 #include "decls/vr.h"
@@ -95,12 +96,12 @@ int VR_AGS_KindName (float kind)
 		return QSTR(60452, "pellet");
 	}
 	// if(kind == QVR_AGS_NAIL) { return "nail"; }
-	if (kind == G->TRUE_)
+	if (kind == qk::QVR_AGS_NAIL)
 	{
 		return QSTR(57641, "nail");
 	}
 	// if(kind == QVR_AGS_LIGHTNING) { return "bolt"; }
-	if (kind == G->VR_ATT_DAGGER_)
+	if (kind == qk::QVR_AGS_LIGHTNING)
 	{
 		return QSTR(71876, "bolt");
 	}
@@ -124,12 +125,12 @@ float VR_AGS_KindWeight (float kind)
 		return qbi::cvar_hget(G->cvarh_vr_agrunt_shotdisarm_w_pellet);
 	}
 	// if(kind == QVR_AGS_NAIL) { return cvar_hget(cvarh_vr_agrunt_shotdisarm_w_nail); }
-	if (kind == G->TRUE_)
+	if (kind == qk::QVR_AGS_NAIL)
 	{
 		return qbi::cvar_hget(G->cvarh_vr_agrunt_shotdisarm_w_nail);
 	}
 	// if(kind == QVR_AGS_LIGHTNING) { return cvar_hget(cvarh_vr_agrunt_shotdisarm_w_lightning); }
-	if (kind == G->VR_ATT_DAGGER_)
+	if (kind == qk::QVR_AGS_LIGHTNING)
 	{
 		return qbi::cvar_hget(G->cvarh_vr_agrunt_shotdisarm_w_lightning);
 	}
@@ -719,7 +720,7 @@ void VR_AGS_Add (int p, float amount, glm::vec3 dir, float part, glm::vec3 at, f
 	// p.vr_ags_shooter = by;
 	Ent (p).set (&qfields::vr_ags_shooter, Ent (by));
 	// VR_AG_DisarmTry(p.owner, by, VR_AG_TRY_MET); // (a shot on its weapon or hand: it turns on you)
-	qc::VR_AG_DisarmTry(QI(E(p)->owner.bits ()), by, G->TRUE_);
+	qc::VR_AG_DisarmTry(QI(E(p)->owner.bits ()), by, qk::VR_AG_TRY_MET);
 	// string what = sprintf("%s on its %s%s (%s)", VR_AGS_KindName(kind), part == 1 ? "weapon" : "hand",
 	I(OFS_RETURN) = qc::VR_AGS_KindName(kind);
 	t1 = F(OFS_RETURN);
@@ -1054,7 +1055,7 @@ float VR_AGS_Hit (int targ, int inflictor, int attacker, float take)
 		return 0.0f;
 	}
 	// if(hit_kind == QVR_HITKIND_SPLASH)
-	if (G->hit_kind == G->QVR_HS_RIGHT_HIP_HOLSTER_)
+	if (G->hit_kind == qk::QVR_HITKIND_SPLASH)
 	{
 		// float w = cvar_hget(cvarh_vr_agrunt_shotdisarm_w_splash) * cvar_hget(cvarh_vr_agrunt_shotdisarm_weapon_w);
 		t0 = qbi::cvar_hget(G->cvarh_vr_agrunt_shotdisarm_w_splash);
@@ -1080,7 +1081,7 @@ float VR_AGS_Hit (int targ, int inflictor, int attacker, float take)
 				// VR_AGS_Add(targ.vr_ag_prop, take * w, targ.vr_ag_prop.origin - inflictor.origin, 1, targ.vr_ag_prop.origin,
 				v0 = E(E(targ)->vr_ag_prop)->origin - E(inflictor)->origin;
 				// QVR_AGS_SPLASH, attacker);
-				qc::VR_AGS_Add(QI(E(targ)->vr_ag_prop.bits ()), take * w, v0, 1.0f, E(E(targ)->vr_ag_prop)->origin, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, attacker);
+				qc::VR_AGS_Add(QI(E(targ)->vr_ag_prop.bits ()), take * w, v0, 1.0f, E(E(targ)->vr_ag_prop)->origin, qk::QVR_AGS_SPLASH, attacker);
 			}
 			// if(targ.vr_ag_prop2)
 			if (E(targ)->vr_ag_prop2)
@@ -1088,14 +1089,14 @@ float VR_AGS_Hit (int targ, int inflictor, int attacker, float take)
 				// VR_AGS_Add(targ.vr_ag_prop2, take * w, targ.vr_ag_prop2.origin - inflictor.origin, 1,
 				v0 = E(E(targ)->vr_ag_prop2)->origin - E(inflictor)->origin;
 				// targ.vr_ag_prop2.origin, QVR_AGS_SPLASH, attacker);
-				qc::VR_AGS_Add(QI(E(targ)->vr_ag_prop2.bits ()), take * w, v0, 1.0f, E(E(targ)->vr_ag_prop2)->origin, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, attacker);
+				qc::VR_AGS_Add(QI(E(targ)->vr_ag_prop2.bits ()), take * w, v0, 1.0f, E(E(targ)->vr_ag_prop2)->origin, qk::QVR_AGS_SPLASH, attacker);
 			}
 			// return FALSE;
 		}
 		return 0.0f;
 	}
 	// return hit_kind == QVR_HITKIND_SHOT;
-	return G->hit_kind == G->AID_LAVA_NAILS_;
+	return G->hit_kind == qk::QVR_HITKIND_SHOT;
 }
 
 // vr_armedgrunt_shot.qc:533
@@ -1120,7 +1121,7 @@ float VR_AGS_ProjKind (int e)
 	if (t0 || QF(t1))
 	{
 		// return QVR_AGS_NAIL;
-		return G->TRUE_;
+		return qk::QVR_AGS_NAIL;
 	}
 	// if(e.touch == T_MissileTouch || e.touch == GrenadeTouch)
 	t0 = E(e)->touch == G->T_MissileTouch;
@@ -1162,7 +1163,7 @@ float VR_AGS_ProjDamage (int e, float kind)
 		return qc::VR_WpnDmg(QI(E(e)->owner.bits ()), G->cvarh_vr_dmg_super_nail, 18.0f);
 	}
 	// if(kind == QVR_AGS_NAIL)
-	if (kind == G->TRUE_)
+	if (kind == qk::QVR_AGS_NAIL)
 	{
 		// return VR_WpnDmg(e.owner, cvarh_vr_dmg_nail, 9);
 		return qc::VR_WpnDmg(QI(E(e)->owner.bits ()), G->cvarh_vr_dmg_nail, 9.0f);
@@ -1331,7 +1332,7 @@ void VR_AGS_ProjRoll (int g_, int p, int e, float kind, glm::vec3 a, glm::vec3 b
 		// VR_AGS_Log(sprintf("%s: %.0f damage, chance %.2f, rolled %.2f: holds on", what, dmg, chance, r));
 		qc::VR_AGS_Log(QI(QBUILTINF(qb::sprintf, QSTR(71889, "%s: %.0f damage, chance %.2f, rolled %.2f: holds on"), what, dmg, chance, r)));
 		// VR_AG_DisarmTry(g, e.owner, VR_AG_TRY_HELD);
-		qc::VR_AG_DisarmTry(g_, QI(E(e)->owner.bits ()), G->VR_ATT_DAGGER_);
+		qc::VR_AG_DisarmTry(g_, QI(E(e)->owner.bits ()), qk::VR_AG_TRY_HELD);
 		// return;
 		return;
 	}
@@ -1668,7 +1669,7 @@ float VR_AGS_Frame (int g_, int p)
 		// VR_AGS_Log(sprintf("roll on %s: %.1f damage, chance %.2f, rolled %.2f: holds on", p.netname, acc, chance, r));
 		qc::VR_AGS_Log(QI(QBUILTINF(qb::sprintf, QSTR(71892, "roll on %s: %.1f damage, chance %.2f, rolled %.2f: holds on"), E(p)->netname.bits (), acc, chance, r)));
 		// VR_AG_DisarmTry(g, p.vr_ags_shooter, VR_AG_TRY_HELD);
-		qc::VR_AG_DisarmTry(g_, QI(E(p)->vr_ags_shooter.bits ()), G->VR_ATT_DAGGER_);
+		qc::VR_AG_DisarmTry(g_, QI(E(p)->vr_ags_shooter.bits ()), qk::VR_AG_TRY_HELD);
 		// return FALSE;
 		return 0.0f;
 	}

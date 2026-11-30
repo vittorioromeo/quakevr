@@ -116,6 +116,9 @@ void tempEntities();
 // ragdoll tool's subject: vr_ragtool.cpp); null if it is not available or could not be made. `permanent`: also kept in
 // the map's companion file, as the spawn tool keeps it with its Permanent switch on (vr_permanent.cpp; its test's).
 edict_t* spawnEntryAt(int i, const glm::vec3& feet, float yaw, bool permanent = false);
+// Entity `num` (a ladder's rail or rung: the ladder) moved to `to` turned to `yaw` and let go of frozen, as the physgun
+// moves one and lets go (its dragEnd: a permanent one's entry follows it); false if there is no such entity. Tests.
+bool physgunMove(int num, const glm::vec3& to, float yaw);
 // The Armed Humanoid page's armour (vr_toolgun_armed_armor, _pieces) on armed monster `e` just made, as the spawn tool
 // puts it on its armed spawns (None strips the skill's roll too): the checklist scenes' armour (vr_scenario.cpp).
 void armArmedSpawn(edict_t* e);

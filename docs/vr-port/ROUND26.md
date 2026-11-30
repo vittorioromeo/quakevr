@@ -6386,7 +6386,7 @@ His words 2026-11-28, items 2, 7, 8.
 - Retired 18 checklist lines he ticked Pass (cl_retire_ticks.py, no voice notes) and removed 6 scenes nothing used any more:
   agrunt_flashblind, armour_lineup, elite_pair, flat_proc_reload, run_setup_newgame, tutorial_ladder (agrunt_dual_guns and
   armour_beasts kept: a QC test comment / test_numbers.txt / ARMED_MONSTERS.md still name them). checklist_tests_check 97/0.
-- Disk: moved to F:\QVR-Parked‚6-11-28\diskclean\: worktrees pcbase and unionmerge (3.3 GB, worktree prune), the kit base
+- Disk: moved to F:\QVR-Parked\2026-11-28\diskclean\: worktrees pcbase and unionmerge (3.3 GB, worktree prune), the kit base
   bases/pcbase, 6 scenes, 2150 old (>2 days) screenshots/logs/dumps from the kit and quest scratch (0.19 GB). Their link dirs were
   renamed (not followed) into qvr-kit/scratch/dc_links. C: free 35.6 -> 38.4 GB.
 
@@ -11530,6 +11530,119 @@ spawn (nothing happens, no console error)."
   `toolgun_honeytree`.
 - Open: a remote client in an AD map reads its own `vr_ad_rules` (0), so it would add the torch light and particles to
   AD's fires there too (listen and single player are right).
+## questopt5-12: the alias models' vertices and indices in shared mesh pools, drawn by base vertex (branch agent/questopt5-12, 2026-11-30)
+
+- **Pools** (gl_mesh.c): every alias model's vertex data (poses, texture coordinates, dequantised offsets, IQM
+  vertices and bone poses) and its indices in a block of a 64 MB buffer (up to 8; a first-fit free list per pool,
+  blocks aligned to the SSBO alignment and the vertex strides; a model bigger than a pool, or with no room, gets its own
+  buffers as before). The surfaces' vbo/ebo offsets are the pool's, `meshvbo` / `meshindexesvbo` the pool's buffer, so
+  every user of them is unchanged; a model's re-upload or delete frees its block (GLMesh_ReleaseBuffers). ad_sepulcher:
+  668 models, 757 blocks, 46 MB in one pool.
+- **Draws** (r_alias.c): a pooled batch is drawn by `glDrawElementsInstancedBaseVertex` with its attributes at the
+  pool's start, set only when another format or another caller set attributes since (`gl_attribserial`, counted by
+  glquake.h's wrappers of GL_VertexAttrib(I)PointerFunc); the shader takes `BatchBaseVertex` off gl_VertexID
+  (ALIAS_VERTEX_ID: every per-vertex read: poses, dequant, zero blend, smooth rest, dents, motion). Quake/MD3 poses are
+  read through the whole pool bound to bindings 2 and 11 (`BatchPoseBase`, `BatchFracBase` in the batch globals), when
+  the pool fits GL_MAX_SHADER_STORAGE_BLOCK_SIZE; IQM keeps its range (bone poses). Wound paint draws as before.
+- **Settings**: `r_alias_pool` 1 (0: own buffers; a change uploads the loaded models again), `r_alias_pool_info` (Debug
+  menu "Model Mesh Pools Info"); A/B bits `r_perf_off` 1048576 (pooled, drawn by offsets, attributes each batch) and
+  2097152 (each model's pose range bound).
+- **Quest** (QUEST_OPTIMISATIONS.md "Alias mesh pools", 3 launches x 8 blocks): R_FlushAliasInstances 14.94 -> 13.26
+  us a batch (-11%, ~0.2 ms a frame over ~130 batches), draw step 11.49 -> 10.60 us; nearly all of it the shared buffer
+  object, base vertex and the whole-pool binding ~0.25 us more.
+- **Same pictures** (PC paused ad_sepulcher all woken, `r_alias_pool 1` vs 0): `-glescompat` 716 pixels by at most 4 vs
+  the 0-vs-0 floor of 505 by 5; desktop GL 307 by 2 vs 481 by 3. The Quest's screenshot and screencap of the eyes come
+  out black (VR layers), so the headset's look was not compared by image.
+- **Tests**: animsmooth 9/0; ragdoll_test.sh ran clean (its models re-uploaded through the pools); taa_attach_test.sh
+  is Linux-only (not run).
+- **Textures, next (plan, not started)**: what is left of a batch is mostly its textures (3 units a model: skin,
+  fullbright, normal map; the skin mask and glove units hold). Plan: alias skins into 2D texture arrays by padded size
+  (one array per size class, e.g. 64..1024 squares and the common AD shapes), the fullbright and normal map at the same
+  layer in parallel arrays, the layer in the instance data (InstanceData has room in its vec4s) and a uniform-free
+  `texture(sampler2DArray, vec3(uv, layer))`; player colormap skins, retro textures and dynamic skins keep the 2D path
+  (a per-batch flag). Then several batches of one program and array could become one multi-draw. Measure first with a
+  `r_perf_off` measure bit binding the first batch's textures for all (wrong skins) to size the win.
+- Headset: beta6 put back (`install -r`), his 461 saves/configs md5-equal (2 autosaves restored); the run's 7 new files
+  (3 ad_sepulcher autosaves, ad~start@3, q5.cfg, 2 black screenshots) moved to /data/local/tmp/q5_parked12/. No
+  prox_close, no setting changed.
+
+## qcidiom7: strict game types by default; step 4's named constants, first batch (branch agent/qcidiom7, 2026-11-30)
+
+- **Step 3 finished**: the last 32 game files (the tests) made explicit with `Misc/quakevr/game_types_explicit.py`: 1,843
+  conversions by the script, 7 by hand (hip_clock_test's `g.self = clock` through game_ent.h's globals reference, the
+  ragrate test's chained `G->vr_agt_grunt = g_ = Ent (...)`). The script now also places a compare inside a macro's
+  arguments (`float (w != G->world)` in a QBUILTIN: clang's range is the expansion's; `operand_edit` reads the operand
+  from the operator), which was the one error left in most files.
+- **Strict by default**: `Quake/game/game_types.h` has explicit constructors from int, no conversion operator to int (not
+  even an explicit one: nothing used it) and no compare with an int; the `QVR_GAME_TYPES_STRICT` switch is gone. The
+  compiler keeps every game file on the named forms (`ofs ()` / `id ()` / `num ()`, `Ent (i)` / `Str (i)` / `Fn (i)`,
+  `bits ()`). `qvr_checks game_types` (`game_types.py --check`, `strict_header_problems`) fails if the header loses that
+  (checked with a non-explicit `Fn (int)`). A merged file that still leans on the old forms fails the build: run
+  `game_types_explicit.py <file>` on it.
+- **Step 4, first batch** (`Misc/quakevr/game_consts.py <files>`): a statement that reads one merged immediate (a float
+  global with an initfloats value that no file in Quake/ stores, increments or takes the address of) under a QuakeC
+  comment naming exactly one constant (all caps, not a global of its own, no bare number in the comment) reads
+  `qk::<NAME>` instead (`G->TRUE_` -> `qk::VR_AGP_PUNCH`, `G->VR_BLADE_FROM_CLUB_` -> `qk::VR_AGP_CAST_RAISE`);
+  `Quake/game/game_consts.h` (generated: every qk:: name the tree uses, `inline constexpr float` with the global's
+  initial value) is included after game_rt.h. A name two values claim, or a macro (TRUE, MOVE_HITMODEL), is left alone.
+  The armed grunts' 10 game files: 172 reads named, 97 constants (float globals only: a vector global's initfloats line is its first component) (`--dry --pairs` lists each name with the global it
+  replaced). The QuakeC sources are no longer in the tree and the constants are not in globaldefs, so the pairing rests on
+  the comment; the value comes from the global, so a wrong pairing could only mislabel, never change behaviour.
+- **ROUND26.md**: the octal-escaped byte (`QVR-Parked\x826-11-28`, 0x82) is `\2026-11-28` again: the file is UTF-8.
+- **Proof**: `game_idiom_hash.sh` 5 scenes identical to the base after each batch (e1m1_run daf4b5931e155447,
+  hip1m1_fight 5647a37608b43698, beasts_bare 2ca190b29f2f1334, armed_mix16 74298de8ad17bac8, crowd_ad b09bbbcf531f8a7d).
+- **Tests** (each once): the 5 hashes identical after the strict batch, the constants batch and the merge of origin/next
+  (whose vr_melee_bash.cpp and weapons.cpp needed the named forms: the script, plus `G->self.ed ()` by hand for a
+  `PROG_TO_EDICT (G->self)`; the script now leaves PROG_TO_EDICT's argument alone). vr_agrunt_test 19-21, 23-39, 61-69,
+  85, 92, 200, 209, 212-213, 216, 230, 240-242, 245-246 all PASS; weaponident 6/0, embeddual 16/0, ad_world PASS,
+  saveload 30/0, hip clock (vr_systems_test 18) 0 bad angles. Known red, not ours: embed_blood_test (`embed1108` 20/4,
+  the axe "stays in" cases, ROUND26 above; embedblood follows them), attach_test 52/3 (79/84, on origin/next too).
+  Not run: gibprops_test.sh (takes a map and monster choices), the no-script vr_embed_test / vr_dm_test cases.
+## windows.h behind one platform TU (branch agent/includes10, 2026-11-30)
+
+His ask (words 2026-12-01, item 4): "extract it to a bespoke lightweight header that isolates the platform-specific code
+behind a single TU, with an API that doesn't expose any platform-specific type." `Quake/vr/vr_platform.h` (`qvr::plat`,
+plain types) with `vr_platform_win.cpp` / `vr_platform_posix.cpp`: libraries, process and thread times, COM init, the
+frame cap's high-resolution timer, file identity, folder change notifications, the SEH guarded call and guard page, the
+foreground window, local time, shell "open", the wgl context's handles, registry strings. 15 TUs off windows.h (50 -> 36;
+q_windows.h 36 -> 22): the OpenXR backend header (the Win32 binding is now vr_backend_openxr.cpp's alone), startup, voice
+chat and notes, bench, renderdoc, fscache, audio_cmds, xr_stall, modelwatch, doom, sleep. Build only (his rule for
+include work): Release and Android. Numbers and what still needs windows.h: BUILD_SPEED.md, "windows.h behind
+vr_platform.h".
+## Toolgun ladders (wood, metal), permanent; the physgun moves permanent ones (branch agent/ladders, 2026-12-01)
+
+His words (2026-12-01, item 9): "A way to spawn climbable ladders from the toolgun would be nice. The ladder in vrtutorial
+is a good example. Like for poles/ropes, the toolgun should allow me to decide the length, width, and other properties of
+the ladder. Spawned ladders should also support the "permanent" option described above. Support both wooden and metal
+materials."
+
+- **What:** Spawn > Props > Ropes > **Ladder** (`vr_ladders.cpp`); the settings page (now "Rope, Pole and Ladder Settings",
+  tabs Rope / Poles / Ladder) sets `vr_ladder_spawn_length` 128, `_width` 24, `_spacing` 20, `_rail` 3, `_rung` 3,
+  `_metal` 0. Aimed at a wall: its back on the wall (rungs 7 off it), its foot on the floor under the aim, brackets to the
+  wall; aimed at a floor: standing, facing you. The ghost is the ladder drawn see-through.
+- **How it climbs (shared code):** its rails and rungs are runtime brushes (`vr_brushes.cpp`), so the same findHold /
+  flatLadder code that climbs vrtutorial's brush ladder climbs it, in VR and flat, nothing ladder-specific in vr_climb.cpp.
+  The brushes are unseen (alpha 1/254, still sent); the ladder is drawn with the climbing poles' tubes and surfaces
+  (`coil::Cord` + `gfx::drawTube`, wood grain / brushed metal; wooden rails square). First rung at 0.8 of a spacing (16 at
+  20, as vrtutorial's): at a full spacing the flat ladder's window over the feet held only one rung and never mounted.
+- **Entity and saves:** `vr_ladder` (engine-made, SOLID_NOT, its box the ladder's for the aim and the label); settings in
+  rope_* fields a save keeps; its brushes in group `1<<20 + edict` (the save's `// qvrb` lines keep it), made by
+  `ladders::frame` the frame after it appears (so a save's load, which replaces the map's edicts, never doubles them) and
+  remade once it has stood still 8 frames after a physgun move. Remove / physgun on a rail or rung act on the ladder.
+- **Permanent:** a `vr_ladder` block with readable keys (length, width, spacing, rail, rung, material, wall);
+  `spawnEntry` makes it from them (no spawn function). **Physgun moves** (permanent's open item): `dragEnd` calls
+  `permanent::moved`; the entry's origin/angles are rewritten once it has been still 0.5 s (a dropped prop where it lands).
+- **Tests:** `bash Misc/quakevr/ladder_test.sh <tree>`: flat_wood, flat_metal 4/0 each (walked into, climbed 65); vr_wood,
+  vr_metal 4/0 each (climb_plays.py `ladderclimb`, both hands on rungs, 40 up: the play's fixed reaches drift off the
+  rungs after two pulls, so the VR test ladder has 23 spacing and the bar is 40); permanent 63/0
+  (`vr_toolgun_permanent_test` now has a ladder: counts 4/5, its brushes once after reload, two save loads and coop; a
+  crate and the ladder moved by `toolgun::physgunMove` and found at their new places after a reload). Sweep
+  `vr_toolgun_spawn_test every` in e1m1: Ladder ok (modelless); entry 0 Grunt "invisible (no model on the client)" fails
+  in my tree (not ladder code; not checked against origin/next). Scene `toolgun_ladders`; Debug > Tools > Toolgun
+  "Spawn Ladders Ahead" (`vr_ladder_spawn [wood|metal] [side]`).
+- **Open:** listen server only (runtime brushes: remote MP clients get empty models); each ladder uses 2 + rungs of the
+  map's 256 brush slots; the Brush tool's Undo can take a rung; the brushes still get light baked (unseen). Both looks
+  are the poles' albedo: his review of `scratch/ladders_flat4.png` (metal left, wood right).
 ## worldui2: the flat pointing hand, held-attack sliders, vrtutorial's settings as two panels (branch agent/worldui2, 2026-12-01)
 
 His words (words_1201d.md): "Can you make it so that in flatscreen, when in range to use a world-space menu panel, if both
