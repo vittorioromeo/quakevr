@@ -1377,7 +1377,7 @@ void testFrame()
                 const glm::vec3 at = p.origin + p.normal * 64.f;
                 const float yaw = glm::degrees(za::atan2(-p.normal.y, -p.normal.x));
                 t.viewTarget = at;
-                Cbuf_AddText(va("setpos %g %g %g 0 %g 0\n", at.x, at.y, at.z - 22.f, yaw));
+                Cbuf_InsertText(va("setpos %g %g %g 0 %g 0\n", at.x, at.y, at.z - 22.f, yaw));
             }
             next();
             return;
@@ -1719,7 +1719,7 @@ void panelsTestFrame()
             Cvar_SetValueQuick(&vr_worldui_refresh, 0.f); // (drawn again on a change alone)
             const Panel& p = st.panels[0];
             t.target = p.origin + p.normal * 64.f;
-            Cbuf_AddText(va("setpos %g %g %g 0 %g 0\n", t.target.x, t.target.y, t.target.z - 22.f,
+            Cbuf_InsertText(va("setpos %g %g %g 0 %g 0\n", t.target.x, t.target.y, t.target.z - 22.f,
                 glm::degrees(za::atan2(-p.normal.y, -p.normal.x))));
             next();
             return;
@@ -2000,7 +2000,13 @@ void panelsTestFrame()
             }
             cvar_t* setting = nullptr;
             (void)menu::worldRow(0, setting);
-            if(setting && menu::worldRowSlider(0))
+            // (the pointer on a row: the selection is the row under it. Off the rows, over the page's name at the top
+            // (bigger since wuihead), the selection is still the last row crossed (step 13's), and a press there grabs
+            // nothing: the drag then set nothing, "0 ticks")
+            float rowBox[4]{};
+            const bool onRow = pm().hit.valid && pm().hit.panel == 0 &&
+                               menu::worldContent(pm().hit.menu.y - 0.5f, pm().hit.menu.y + 0.5f, rowBox);
+            if(setting && onRow && menu::worldRowSlider(0))
             {
                 t.setting = setting;
                 t.was = za::String{setting->string};
@@ -2074,7 +2080,7 @@ void panelsTestFrame()
                 // (His review, flat: the settings wall from in front, no tip over its panels.)
                 const Panel& p = st.panels[t.turning];
                 t.target = (p.origin + st.panels[t.moving].origin) * 0.5f + p.normal * 96.f;
-                Cbuf_AddText(va("setpos %g %g %g 0 %g 0\n", t.target.x, t.target.y, t.target.z - 22.f,
+                Cbuf_InsertText(va("setpos %g %g %g 0 %g 0\n", t.target.x, t.target.y, t.target.z - 22.f,
                     glm::degrees(za::atan2(-p.normal.y, -p.normal.x))));
             }
             next();
@@ -2171,7 +2177,7 @@ void headTestFrame()
         Cvar_SetValueQuick(&vr_worldui_refresh, 0.f); // (drawn again on a change alone)
         const Panel& p = st.panels[t.panel];
         t.target = p.origin + p.normal * 64.f;
-        Cbuf_AddText(va("setpos %g %g %g 0 %g 0\n", t.target.x, t.target.y, t.target.z - 22.f, glm::degrees(za::atan2(-p.normal.y, -p.normal.x))));
+        Cbuf_InsertText(va("setpos %g %g %g 0 %g 0\n", t.target.x, t.target.y, t.target.z - 22.f, glm::degrees(za::atan2(-p.normal.y, -p.normal.x))));
         t.step = 1;
         t.frames = 0;
         return;
