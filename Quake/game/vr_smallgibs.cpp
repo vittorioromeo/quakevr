@@ -7168,7 +7168,7 @@ float VR_SmallGib_Bleeds (int targ)
 // 19-compare chain: the first row whose death function e has; its cvar handles, the brains' and the rest.
 struct VR_SmallGibRow
 {
-	int qglobals::*die;
+	game::Fn qglobals::*die;
 	float qglobals::*mult, qglobals::*brains;
 };
 static constexpr VR_SmallGibRow vr_smallgib_rows[] = {
@@ -7208,7 +7208,7 @@ float VR_SmallGib_Mult (int e, float xBrains)
 	// if(e.vr_sgib_multset) return max(0, xBrains ? e.vr_sgib_brains_mult : e.vr_sgib_mult);
 	if (E(e)->vr_sgib_multset != 0.0f)
 		return qbi::max_(0.0f, xBrains != 0.0f ? E(e)->vr_sgib_brains_mult : E(e)->vr_sgib_mult);
-	const int die = E(e)->th_die;
+	const game::Fn die = E(e)->th_die;
 	for (const VR_SmallGibRow &row : vr_smallgib_rows)
 	{
 		if (die != G->*row.die)
