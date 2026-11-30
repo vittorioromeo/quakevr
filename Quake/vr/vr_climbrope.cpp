@@ -4959,8 +4959,21 @@ void smoothInto(const za::Vector<glm::vec3>& p, za::Vector<glm::vec3>& out)
         s.wireRadius = m * 0.5f;
         // (ropes7) A pole: dark varnished wood, or bare steel.
         s.albedo = !c.pole ? glm::vec3{0.42f, 0.32f, 0.2f} : c.metal ? glm::vec3{0.52f, 0.53f, 0.56f} : glm::vec3{0.33f, 0.2f, 0.1f};
+        s.braid = !c.pole && vr_rope_braid.value > 0.f; // (ropetex: a rope's strands)
     }
     return s;
+}
+
+// (ropetex) A braided rope's look (gfx::drawTube's pattern 3), from the vr_rope_braid_* tunables.
+[[nodiscard]] gfx::TubeBraid braidLook()
+{
+    gfx::TubeBraid b;
+    b.strands = za::clamp(static_cast<int>(vr_rope_braid_strands.value + 0.5f), 2, 8);
+    b.lay = vr_rope_braid_lay.value;
+    b.relief = vr_rope_braid_relief.value;
+    b.colour = vr_rope_braid_colour.value;
+    b.parallax = vr_rope_braid_parallax.value > 0.f;
+    return b;
 }
 
 } // namespace
@@ -5911,8 +5924,11 @@ void drawOpaque()
         if(c.batch.count)
         {
             QVR_GPU_PROFILE("climbable ropes draw");
+            const bool braided = !c.pole && !c.chain && vr_rope_braid.value > 0.f;
+            const gfx::TubeBraid braid = braidLook();
+            // (ropes8a: a pole's wood or metal surface; ropetex: a rope's strands)
             gfx::drawTube(c.batch, c.sides, c.cord.albedo(), keyLight, c.cord.rust(), c.cord.flat(), 1.f,
-                c.pole ? (c.metal ? 2 : 1) : 0); // (ropes8a: a pole's wood or metal surface)
+                c.pole ? (c.metal ? 2 : 1) : braided ? 3 : 0, braided ? &braid : nullptr);
         }
     }
 }
