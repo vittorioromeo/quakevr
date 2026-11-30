@@ -1024,33 +1024,6 @@ void cu_W_Attack ()
 	QCPP_LEAVE(); return;
 }
 
-// copper/cu_weapons.qc:498
-void cu_W_WeaponFrame ()
-{
-	QCPP_ENTERF(22084, 3);
-	// if (self.impulse)
-	if (E(G->self)->impulse != 0.0f)
-	{
-		// cu_ImpulseCommands();
-		qc::cu_ImpulseCommands();
-	}
-	// if (time < self.cu_attack_finished)
-	if (G->time < E(G->self)->cu_attack_finished)
-	{
-		// return;
-		QCPP_LEAVE(); return;
-	}
-	// if (self.button0)
-	if (E(G->self)->button0 != 0.0f)
-	{
-		// cu_SuperDamageSound ();
-		qc::cu_SuperDamageSound();
-		// cu_W_Attack ();
-		qc::cu_W_Attack();
-	}
-	// }
-	QCPP_LEAVE(); return;
-}
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
@@ -1168,12 +1141,6 @@ void cu_W_Attack ()
 {
 	float *const qg = qcvm->globals;
 	qc::cu_W_Attack ();
-	QCPP_DONEG();
-}
-void cu_W_WeaponFrame ()
-{
-	float *const qg = qcvm->globals;
-	qc::cu_W_WeaponFrame ();
 	QCPP_DONEG();
 }
 } // namespace qct

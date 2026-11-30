@@ -6,7 +6,6 @@
 
 namespace qc
 {
-void ad_ResetCShift (int);
 void ad_mapvar_setuparray ();
 void ad_mapvar_reset ();
 float ad_query_mapvar (float);
@@ -84,7 +83,6 @@ void ad_Client_SetupEvilmode ();
 void ad_Client_ResetEvilmode (float);
 void ad_Client_DispEvilmsg ();
 void ad_SetNewParms ();
-void ad_SetChangeParms ();
 void ad_DecodeWorldParms ();
 void ad_SyncModInventory ();
 void ad_DecodeLevelParms ();
@@ -102,9 +100,6 @@ void ad_WaterMove ();
 void ad_CheckWaterJump ();
 void ad_ClientRespawn ();
 void ad_ClientDeath ();
-void ad_ClientKill ();
-void ad_ClientConnect ();
-void ad_ClientDisconnect ();
 void ad_ClientObituary (int, int);
 void ad_SetupIntermissionCamera ();
 void ad_FinishIntermissionCamera ();
@@ -173,7 +168,6 @@ void ArrayGet_ad_asmonqty_24985 (float);
 } // namespace qc
 namespace qct
 {
-void ad_ResetCShift ();
 void ad_mapvar_setuparray ();
 void ad_mapvar_reset ();
 void ad_query_mapvar ();
@@ -251,7 +245,6 @@ void ad_Client_SetupEvilmode ();
 void ad_Client_ResetEvilmode ();
 void ad_Client_DispEvilmsg ();
 void ad_SetNewParms ();
-void ad_SetChangeParms ();
 void ad_DecodeWorldParms ();
 void ad_SyncModInventory ();
 void ad_DecodeLevelParms ();
@@ -269,9 +262,6 @@ void ad_WaterMove ();
 void ad_CheckWaterJump ();
 void ad_ClientRespawn ();
 void ad_ClientDeath ();
-void ad_ClientKill ();
-void ad_ClientConnect ();
-void ad_ClientDisconnect ();
 void ad_ClientObituary ();
 void ad_SetupIntermissionCamera ();
 void ad_FinishIntermissionCamera ();

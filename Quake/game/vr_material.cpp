@@ -87,29 +87,6 @@ float VR_Mat_Has (int e, float xBit)
 	return QRET(qc::VR_Mat_Is(qc::VR_MaterialOf(e), xBit));
 }
 
-// vr_material.qc:33
-float VR_Mat_Plates (int e)
-{
-	QCPP_ENTERF(1561, 2);
-	float n, m;
-	// float n = 0;
-	n = 0.0f;
-	// float m = e.vr_ar_mask;
-	m = E(e)->vr_ar_mask;
-	// while(m > 0)
-	for (;;)
-	{
-		QCPP_LOOP(2);
-		if (!(m > 0.0f)) break;
-		// n = n + (m & 1);
-		n = n + (float)((int)m & (int)1.0f);
-		// m = floor(m / 2);
-		m = qbi::floor(m / 2.0f);
-	}
-	// }
-	// return n;
-	return QRET(n);
-}
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
@@ -129,10 +106,5 @@ void VR_Mat_Has ()
 {
 	float *const qg = qcvm->globals;
 	F(OFS_RETURN) = qc::VR_Mat_Has (I(OFS_PARM0), F(OFS_PARM1));
-}
-void VR_Mat_Plates ()
-{
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Mat_Plates (I(OFS_PARM0));
 }
 } // namespace qct

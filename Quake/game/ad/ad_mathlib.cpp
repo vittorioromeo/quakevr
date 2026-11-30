@@ -689,26 +689,6 @@ float ad_deg2rad (float ad_num)
 	return QRET(ad_num * G->ad_PiOverOneEighty);
 }
 
-// ad/ad_mathlib.qc:489
-glm::vec3 ad_mathlib_vectorotateX (glm::vec3 ad_targvec, float ad_targang)
-{
-	QCPP_ENTERF(9723, 3);
-	float t0, t4;
-	glm::vec3 ad_retvec;
-	// ad_retvec_x = ad_targvec_x;
-	ad_retvec.x = ad_targvec.x;
-	// ad_retvec_y = (ad_targvec_y * ad_mathlib_cos(ad_targang)) - (ad_targvec_z * ad_mathlib_sin(ad_targang));
-	t0 = ad_targvec.y * qc::ad_mathlib_cos(ad_targang);
-	t4 = ad_targvec.z * qc::ad_mathlib_sin(ad_targang);
-	ad_retvec.y = t0 - t4;
-	// ad_retvec_z = (ad_targvec_y * ad_mathlib_sin(ad_targang)) + (ad_targvec_z * ad_mathlib_cos(ad_targang));
-	t0 = ad_targvec.y * qc::ad_mathlib_sin(ad_targang);
-	t4 = ad_targvec.z * qc::ad_mathlib_cos(ad_targang);
-	ad_retvec.z = t0 + t4;
-	// return(ad_retvec);
-	return QRET(ad_retvec);
-}
-
 // ad/ad_mathlib.qc:498
 glm::vec3 ad_mathlib_vectorotateY (glm::vec3 ad_targvec, float ad_targang)
 {
@@ -1038,12 +1018,6 @@ void ad_deg2rad ()
 {
 	float *const qg = qcvm->globals;
 	F(OFS_RETURN) = qc::ad_deg2rad (F(OFS_PARM0));
-}
-void ad_mathlib_vectorotateX ()
-{
-	float *const qg = qcvm->globals;
-	const glm::vec3 r = qc::ad_mathlib_vectorotateX (QV(OFS_PARM0), F(OFS_PARM1));
-	QSETV(OFS_RETURN, r);
 }
 void ad_mathlib_vectorotateY ()
 {

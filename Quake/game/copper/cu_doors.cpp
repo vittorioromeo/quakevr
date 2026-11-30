@@ -1083,15 +1083,6 @@ s800700:
 	QCPP_LEAVE(); return;
 }
 
-// copper/cu_doors.qc:558
-void cu_LinkDoors ()
-{
-	QCPP_ENTERF(22363, 1);
-	// void() cu_LinkDoors = {cu_door_link();}
-	QCPP_CALL(800755, 0, qct::cu_door_link);
-	QCPP_LEAVE(); return;
-}
-
 // copper/cu_doors.qc:561
 void cu_door_key_init ()
 {
@@ -2301,12 +2292,6 @@ void cu_door_link ()
 {
 	float *const qg = qcvm->globals;
 	qc::cu_door_link ();
-	QCPP_DONEG();
-}
-void cu_LinkDoors ()
-{
-	float *const qg = qcvm->globals;
-	qc::cu_LinkDoors ();
 	QCPP_DONEG();
 }
 void cu_door_key_init ()

@@ -7144,327 +7144,62 @@ float VR_SmallGib_Bleeds (int targ)
 	return QRET(t0 || t1);
 }
 
+// (qcidiom2) The monsters' small-gib multipliers by th_die (the death function names the kind), a table instead of the
+// 19-compare chain: the first row whose death function e has; its cvar handles, the brains' and the rest.
+struct VR_SmallGibRow
+{
+	int qglobals::*die;
+	float qglobals::*mult, qglobals::*brains;
+};
+static constexpr VR_SmallGibRow vr_smallgib_rows[] = {
+	{&qglobals::army_die, &qglobals::cvarh_vr_smallgibs_mult_grunt, &qglobals::cvarh_vr_smallgibs_brains_mult_grunt},
+	{&qglobals::enf_die, &qglobals::cvarh_vr_smallgibs_mult_enforcer, &qglobals::cvarh_vr_smallgibs_brains_mult_enforcer},
+	{&qglobals::dog_die, &qglobals::cvarh_vr_smallgibs_mult_dog, &qglobals::cvarh_vr_smallgibs_brains_mult_dog},
+	{&qglobals::demon_die, &qglobals::cvarh_vr_smallgibs_mult_fiend, &qglobals::cvarh_vr_smallgibs_brains_mult_fiend},
+	{&qglobals::ogre_die, &qglobals::cvarh_vr_smallgibs_mult_ogre, &qglobals::cvarh_vr_smallgibs_brains_mult_ogre},
+	{&qglobals::knight_die, &qglobals::cvarh_vr_smallgibs_mult_knight, &qglobals::cvarh_vr_smallgibs_brains_mult_knight},
+	{&qglobals::hknight_die, &qglobals::cvarh_vr_smallgibs_mult_hellknight, &qglobals::cvarh_vr_smallgibs_brains_mult_hellknight},
+	{&qglobals::rknight_die, &qglobals::cvarh_vr_smallgibs_mult_hellknight, &qglobals::cvarh_vr_smallgibs_brains_mult_hellknight}, // (MG3's ranged knight)
+	{&qglobals::shalrath_die, &qglobals::cvarh_vr_smallgibs_mult_vore, &qglobals::cvarh_vr_smallgibs_brains_mult_vore},
+	{&qglobals::sham_die, &qglobals::cvarh_vr_smallgibs_mult_shambler, &qglobals::cvarh_vr_smallgibs_brains_mult_shambler},
+	{&qglobals::supsham_die, &qglobals::cvarh_vr_smallgibs_mult_shambler, &qglobals::cvarh_vr_smallgibs_brains_mult_shambler},
+	{&qglobals::wiz_die, &qglobals::cvarh_vr_smallgibs_mult_scrag, &qglobals::cvarh_vr_smallgibs_brains_mult_scrag},
+	{&qglobals::fish_die, &qglobals::cvarh_vr_smallgibs_mult_fish, &qglobals::cvarh_vr_smallgibs_brains_mult_fish},
+	{&qglobals::f_death1, &qglobals::cvarh_vr_smallgibs_mult_fish, &qglobals::cvarh_vr_smallgibs_brains_mult_fish},
+	{&qglobals::gremlin_die, &qglobals::cvarh_vr_smallgibs_mult_gremlin, &qglobals::cvarh_vr_smallgibs_brains_mult_gremlin},
+	{&qglobals::scourge_die, &qglobals::cvarh_vr_smallgibs_mult_scourge, &qglobals::cvarh_vr_smallgibs_brains_mult_scourge},
+	{&qglobals::eel_death, &qglobals::cvarh_vr_smallgibs_mult_eel, &qglobals::cvarh_vr_smallgibs_brains_mult_eel},
+	// a zombie or a mummy beheaded (vr_decap.qc): as VR_Corpse_Parts reads them (the mummy's row by its classname, below)
+	{&qglobals::VR_Decap_ZombieDie, &qglobals::cvarh_vr_smallgibs_mult_zombie, &qglobals::cvarh_vr_smallgibs_brains_mult_zombie},
+	{&qglobals::zombie_die, &qglobals::cvarh_vr_smallgibs_mult_zombie, &qglobals::cvarh_vr_smallgibs_brains_mult_zombie},
+	{&qglobals::mummy_die, &qglobals::cvarh_vr_smallgibs_mult_mummy, &qglobals::cvarh_vr_smallgibs_brains_mult_mummy},
+};
+static constexpr VR_SmallGibRow vr_smallgib_mummy = {&qglobals::mummy_die, &qglobals::cvarh_vr_smallgibs_mult_mummy,
+	&qglobals::cvarh_vr_smallgibs_brains_mult_mummy};
+
 // vr_smallgibs.qc:528
 float VR_SmallGib_Mult (int e, float xBrains)
 {
 	QCPP_ENTERF(1626, 2);
-	float ternary, h, known, ternary_77504, ternary_77505, ternary_77506, ternary_77507, ternary_77508, ternary_77509, ternary_77510, ternary_77511, ternary_77512, ternary_77513, ternary_77514, ternary_77515, ternary_77516, ternary_77517, ternary_77518, ternary_77519, ternary_77520, ternary_77521, ternary_77522, t0;
-	int t1 = I(80424); // (read before written on a path: the VM's slot)
-	// if(e == world)
+	// if(e == world) return 1;
 	if (e == G->world)
-	{
-		// return 1;
 		return QRET(1.0f);
-	}
-	// if(e.vr_sgib_multset)
+	// if(e.vr_sgib_multset) return max(0, xBrains ? e.vr_sgib_brains_mult : e.vr_sgib_mult);
 	if (E(e)->vr_sgib_multset != 0.0f)
+		return QRET(qbi::max_(0.0f, xBrains != 0.0f ? E(e)->vr_sgib_brains_mult : E(e)->vr_sgib_mult));
+	const int die = E(e)->th_die;
+	for (const VR_SmallGibRow &row : vr_smallgib_rows)
 	{
-		// return max(0, xBrains ? e.vr_sgib_brains_mult : e.vr_sgib_mult);
-		if (xBrains != 0.0f)
-		{
-			ternary = E(e)->vr_sgib_brains_mult;
-		}
-		else
-		{
-			ternary = E(e)->vr_sgib_mult;
-		}
-		return QRET(qbi::max_(0.0f, ternary));
+		if (die != G->*row.die)
+			continue;
+		const bool mummy = row.die == &qglobals::VR_Decap_ZombieDie && QCPP_SEQ(E(e)->classname, QSTR(53721, "monster_mummy"));
+		const VR_SmallGibRow &pick = mummy ? vr_smallgib_mummy : row;
+		// return max(0, cvar_hget(h));
+		F(OFS_RETURN) = qbi::cvar_hget(G->*(xBrains != 0.0f ? pick.brains : pick.mult));
+		return QRET(qbi::max_(0.0f, F(OFS_RETURN)));
 	}
-	// float h = 0;
-	h = 0.0f;
-	// float known = FALSE;
-	known = 0.0f;
-	// if(e.th_die == army_die) { h = xBrains ? cvarh_vr_smallgibs_brains_mult_grunt : cvarh_vr_smallgibs_mult_grunt; known = TRUE; }
-	if (E(e)->th_die == G->army_die)
-	{
-		if (xBrains != 0.0f)
-		{
-			ternary_77504 = G->cvarh_vr_smallgibs_brains_mult_grunt;
-		}
-		else
-		{
-			ternary_77504 = G->cvarh_vr_smallgibs_mult_grunt;
-		}
-		h = ternary_77504;
-		known = G->TRUE_;
-		// else if(e.th_die == enf_die) { h = xBrains ? cvarh_vr_smallgibs_brains_mult_enforcer : cvarh_vr_smallgibs_mult_enforcer; known = TRUE; }
-	}
-	else if (E(e)->th_die == G->enf_die)
-	{
-		if (xBrains != 0.0f)
-		{
-			ternary_77505 = G->cvarh_vr_smallgibs_brains_mult_enforcer;
-		}
-		else
-		{
-			ternary_77505 = G->cvarh_vr_smallgibs_mult_enforcer;
-		}
-		h = ternary_77505;
-		known = G->TRUE_;
-		// else if(e.th_die == dog_die) { h = xBrains ? cvarh_vr_smallgibs_brains_mult_dog : cvarh_vr_smallgibs_mult_dog; known = TRUE; }
-	}
-	else if (E(e)->th_die == G->dog_die)
-	{
-		if (xBrains != 0.0f)
-		{
-			ternary_77506 = G->cvarh_vr_smallgibs_brains_mult_dog;
-		}
-		else
-		{
-			ternary_77506 = G->cvarh_vr_smallgibs_mult_dog;
-		}
-		h = ternary_77506;
-		known = G->TRUE_;
-		// else if(e.th_die == demon_die) { h = xBrains ? cvarh_vr_smallgibs_brains_mult_fiend : cvarh_vr_smallgibs_mult_fiend; known = TRUE; }
-	}
-	else if (E(e)->th_die == G->demon_die)
-	{
-		if (xBrains != 0.0f)
-		{
-			ternary_77507 = G->cvarh_vr_smallgibs_brains_mult_fiend;
-		}
-		else
-		{
-			ternary_77507 = G->cvarh_vr_smallgibs_mult_fiend;
-		}
-		h = ternary_77507;
-		known = G->TRUE_;
-		// else if(e.th_die == ogre_die) { h = xBrains ? cvarh_vr_smallgibs_brains_mult_ogre : cvarh_vr_smallgibs_mult_ogre; known = TRUE; }
-	}
-	else if (E(e)->th_die == G->ogre_die)
-	{
-		if (xBrains != 0.0f)
-		{
-			ternary_77508 = G->cvarh_vr_smallgibs_brains_mult_ogre;
-		}
-		else
-		{
-			ternary_77508 = G->cvarh_vr_smallgibs_mult_ogre;
-		}
-		h = ternary_77508;
-		known = G->TRUE_;
-		// else if(e.th_die == knight_die) { h = xBrains ? cvarh_vr_smallgibs_brains_mult_knight : cvarh_vr_smallgibs_mult_knight; known = TRUE; }
-	}
-	else if (E(e)->th_die == G->knight_die)
-	{
-		if (xBrains != 0.0f)
-		{
-			ternary_77509 = G->cvarh_vr_smallgibs_brains_mult_knight;
-		}
-		else
-		{
-			ternary_77509 = G->cvarh_vr_smallgibs_mult_knight;
-		}
-		h = ternary_77509;
-		known = G->TRUE_;
-		// else if(e.th_die == hknight_die || e.th_die == rknight_die) // (and MG3's ranged knight)
-	}
-	else
-	{
-		t0 = E(e)->th_die == G->hknight_die;
-		if (!QI(t0))
-		{
-			t1 = QI(E(e)->th_die == G->rknight_die);
-		}
-		if (t0 || QF(t1))
-		{
-			// h = xBrains ? cvarh_vr_smallgibs_brains_mult_hellknight : cvarh_vr_smallgibs_mult_hellknight; known = TRUE;
-			if (xBrains != 0.0f)
-			{
-				ternary_77510 = G->cvarh_vr_smallgibs_brains_mult_hellknight;
-			}
-			else
-			{
-				ternary_77510 = G->cvarh_vr_smallgibs_mult_hellknight;
-			}
-			h = ternary_77510;
-			known = G->TRUE_;
-			// else if(e.th_die == shalrath_die) { h = xBrains ? cvarh_vr_smallgibs_brains_mult_vore : cvarh_vr_smallgibs_mult_vore; known = TRUE; }
-		}
-		else if (E(e)->th_die == G->shalrath_die)
-		{
-			if (xBrains != 0.0f)
-			{
-				ternary_77511 = G->cvarh_vr_smallgibs_brains_mult_vore;
-			}
-			else
-			{
-				ternary_77511 = G->cvarh_vr_smallgibs_mult_vore;
-			}
-			h = ternary_77511;
-			known = G->TRUE_;
-			// else if(e.th_die == sham_die || e.th_die == supsham_die) { h = xBrains ? cvarh_vr_smallgibs_brains_mult_shambler : cvarh_vr_smallgibs_mult_shambler; known = TRU
-		}
-		else
-		{
-			t0 = E(e)->th_die == G->sham_die;
-			if (!QI(t0))
-			{
-				t1 = QI(E(e)->th_die == G->supsham_die);
-			}
-			if (t0 || QF(t1))
-			{
-				if (xBrains != 0.0f)
-				{
-					ternary_77512 = G->cvarh_vr_smallgibs_brains_mult_shambler;
-				}
-				else
-				{
-					ternary_77512 = G->cvarh_vr_smallgibs_mult_shambler;
-				}
-				h = ternary_77512;
-				known = G->TRUE_;
-				// else if(e.th_die == wiz_die) { h = xBrains ? cvarh_vr_smallgibs_brains_mult_scrag : cvarh_vr_smallgibs_mult_scrag; known = TRUE; }
-			}
-			else if (E(e)->th_die == G->wiz_die)
-			{
-				if (xBrains != 0.0f)
-				{
-					ternary_77513 = G->cvarh_vr_smallgibs_brains_mult_scrag;
-				}
-				else
-				{
-					ternary_77513 = G->cvarh_vr_smallgibs_mult_scrag;
-				}
-				h = ternary_77513;
-				known = G->TRUE_;
-				// else if(e.th_die == fish_die || e.th_die == f_death1) { h = xBrains ? cvarh_vr_smallgibs_brains_mult_fish : cvarh_vr_smallgibs_mult_fish; known = TRUE; }
-			}
-			else
-			{
-				t0 = E(e)->th_die == G->fish_die;
-				if (!QI(t0))
-				{
-					t1 = QI(E(e)->th_die == G->f_death1);
-				}
-				if (t0 || QF(t1))
-				{
-					if (xBrains != 0.0f)
-					{
-						ternary_77514 = G->cvarh_vr_smallgibs_brains_mult_fish;
-					}
-					else
-					{
-						ternary_77514 = G->cvarh_vr_smallgibs_mult_fish;
-					}
-					h = ternary_77514;
-					known = G->TRUE_;
-					// else if(e.th_die == gremlin_die) { h = xBrains ? cvarh_vr_smallgibs_brains_mult_gremlin : cvarh_vr_smallgibs_mult_gremlin; known = TRUE; }
-				}
-				else if (E(e)->th_die == G->gremlin_die)
-				{
-					if (xBrains != 0.0f)
-					{
-						ternary_77515 = G->cvarh_vr_smallgibs_brains_mult_gremlin;
-					}
-					else
-					{
-						ternary_77515 = G->cvarh_vr_smallgibs_mult_gremlin;
-					}
-					h = ternary_77515;
-					known = G->TRUE_;
-					// else if(e.th_die == scourge_die) { h = xBrains ? cvarh_vr_smallgibs_brains_mult_scourge : cvarh_vr_smallgibs_mult_scourge; known = TRUE; }
-				}
-				else if (E(e)->th_die == G->scourge_die)
-				{
-					if (xBrains != 0.0f)
-					{
-						ternary_77516 = G->cvarh_vr_smallgibs_brains_mult_scourge;
-					}
-					else
-					{
-						ternary_77516 = G->cvarh_vr_smallgibs_mult_scourge;
-					}
-					h = ternary_77516;
-					known = G->TRUE_;
-					// else if(e.th_die == eel_death) { h = xBrains ? cvarh_vr_smallgibs_brains_mult_eel : cvarh_vr_smallgibs_mult_eel; known = TRUE; }
-				}
-				else if (E(e)->th_die == G->eel_death)
-				{
-					if (xBrains != 0.0f)
-					{
-						ternary_77517 = G->cvarh_vr_smallgibs_brains_mult_eel;
-					}
-					else
-					{
-						ternary_77517 = G->cvarh_vr_smallgibs_mult_eel;
-					}
-					h = ternary_77517;
-					known = G->TRUE_;
-					// else if(e.th_die == VR_Decap_ZombieDie) // a zombie or a mummy beheaded (vr_decap.qc): as VR_Corpse_Parts reads them
-				}
-				else if (E(e)->th_die == G->VR_Decap_ZombieDie)
-				{
-					// h = e.classname == "monster_mummy" ? (xBrains ? cvarh_vr_smallgibs_brains_mult_mummy : cvarh_vr_smallgibs_mult_mummy) :
-					if (QCPP_SEQ(E(e)->classname, QSTR(53721, "monster_mummy")))
-					{
-						if (xBrains != 0.0f)
-						{
-							ternary_77518 = G->cvarh_vr_smallgibs_brains_mult_mummy;
-						}
-						else
-						{
-							ternary_77518 = G->cvarh_vr_smallgibs_mult_mummy;
-						}
-						ternary_77519 = ternary_77518;
-						// (xBrains ? cvarh_vr_smallgibs_brains_mult_zombie : cvarh_vr_smallgibs_mult_zombie);
-					}
-					else
-					{
-						if (xBrains != 0.0f)
-						{
-							ternary_77520 = G->cvarh_vr_smallgibs_brains_mult_zombie;
-						}
-						else
-						{
-							ternary_77520 = G->cvarh_vr_smallgibs_mult_zombie;
-						}
-						ternary_77519 = ternary_77520;
-					}
-					h = ternary_77519;
-					// known = TRUE;
-					known = G->TRUE_;
-					// else if(e.th_die == zombie_die) { h = xBrains ? cvarh_vr_smallgibs_brains_mult_zombie : cvarh_vr_smallgibs_mult_zombie; known = TRUE; }
-				}
-				else if (E(e)->th_die == G->zombie_die)
-				{
-					if (xBrains != 0.0f)
-					{
-						ternary_77521 = G->cvarh_vr_smallgibs_brains_mult_zombie;
-					}
-					else
-					{
-						ternary_77521 = G->cvarh_vr_smallgibs_mult_zombie;
-					}
-					h = ternary_77521;
-					known = G->TRUE_;
-					// else if(e.th_die == mummy_die) { h = xBrains ? cvarh_vr_smallgibs_brains_mult_mummy : cvarh_vr_smallgibs_mult_mummy; known = TRUE; }
-				}
-				else if (E(e)->th_die == G->mummy_die)
-				{
-					if (xBrains != 0.0f)
-					{
-						ternary_77522 = G->cvarh_vr_smallgibs_brains_mult_mummy;
-					}
-					else
-					{
-						ternary_77522 = G->cvarh_vr_smallgibs_mult_mummy;
-					}
-					h = ternary_77522;
-					known = G->TRUE_;
-				}
-				// if(!known)
-			}
-		}
-	}
-	if (!QI(known))
-	{
-		// return 1;
-		return QRET(1.0f);
-	}
-	// return max(0, cvar_hget(h));
-	F(OFS_RETURN) = qbi::cvar_hget(h);
-	return QRET(qbi::max_(0.0f, F(OFS_RETURN)));
+	// (no known kind) return 1;
+	return QRET(1.0f);
 }
 
 // vr_smallgibs.qc:576

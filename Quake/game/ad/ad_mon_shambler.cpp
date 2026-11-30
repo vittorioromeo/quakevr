@@ -1222,15 +1222,6 @@ void ad_sham_lightning ()
 	QCPP_LEAVE(); return;
 }
 
-// ad/ad_mon_shambler.qc:321
-void ad_CastLightning ()
-{
-	QCPP_ENTERF(12524, 1);
-	// void() ad_CastLightning = { ad_sham_lightning(); };
-	QCPP_CALL(546010, 0, qct::ad_sham_lightning);
-	QCPP_LEAVE(); return;
-}
-
 // ad/ad_mon_shambler.qc:325
 void ad_sham_casting (glm::vec3 ad_leftofs, glm::vec3 ad_rightofs, float ad_litframe)
 {
@@ -2333,12 +2324,6 @@ void ad_sham_lightning ()
 {
 	float *const qg = qcvm->globals;
 	qc::ad_sham_lightning ();
-	QCPP_DONEG();
-}
-void ad_CastLightning ()
-{
-	float *const qg = qcvm->globals;
-	qc::ad_CastLightning ();
 	QCPP_DONEG();
 }
 void ad_sham_casting ()
