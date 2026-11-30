@@ -10621,3 +10621,51 @@ Each case run with run_baseline (`--slow --no-cache --only`, QVR_NO_POOL=1), 3 r
 ## filtersugg
 
 vr_menu_filter_test "best suggestion" failure was a stale expectation, not a ranking bug: Fold Animation Time lives under Advanced Settings (menunav4 moved it out of the Options tree), and the root phase types on Options, whose suggestions cover only its own tree (the only hits for "fold anim" were weak ones, Teleport first). The phase now types "teleport rang" and expects Teleport Range (Options > Comfort, Teleport and Turning). vr_menu_filter_test 32/0 VR and flat, vr_menu_search_filter_test 12/0.
+
+## threadpool1: the job system audited and documented; the armed humanoids' solve batch runs the longest first (branch agent/threadpool1, 2026-11-30)
+
+His words (2026-11-28/30): QuakeC to C++ "correct, idiomatic, then the thread pool, then benchmarks"; "let's have some
+good progress done on all fronts". (The game's function bodies are menuvis' idiomatic passes: not touched.)
+
+**What was there.** The brief asked for one job system: it exists since ROUND21 (`vr_jobs.hpp` on Zancle's
+`ThreadPool`): fixed workers (`vr_jobs_threads`, 0 = hardware threads less one, `vr_jobs_parallel 0` the serial
+reference), a shared lock-free queue (moodycamel), `parallelFor` with chunking and no allocation per call, `async`/
+`Future`, per-site counters (`vr_jobs_sites`), a self-test (`vr_jobs_test`), the engine's C side (`VR_ParallelFor`),
+37 files using it (Box3D's step through its `enqueueTask`, the mixer, particles' dynamic light and instances, decals,
+the arms' solves, AO bakes, map and model loads, ...). Nothing new was needed there; it is now written up in
+ARCHITECTURE.md ("The job system") and CODE_STYLE.md ("Adding a job": measure, warm the caches on the caller, a Site,
+chunking and longest-first, the serial hash, what a body may not do). The dedicated threads left all block for their
+whole life (save thread's condition wait, Ironwail's map-description parser and mod downloads/installs, the GPU stats
+sampler, the Android body-tracking prompt): not moved (a worker held for seconds of I/O would take it from the
+frame's parallelFor helpers).
+
+**Where the main thread's time goes** (combat_48, Release, VTune user-mode sampling over the 900-frame window,
+`Misc/quakevr/bench/qvrprof.sh round25 vtune-hotspots combat_48`; main thread 3.5 s of 4.3 s, each worker ~0.04 s):
+server 40% (QuakeC thinks 14%, Box3D's frame end 11% of which the step 3.8%, syncEntities 2.7%), the screen 41% (alias
+models 10.4%: a long tail of per-instance hooks, VR_AliasInstance 3.1%, the batch flush 1.6%, the shared transform 1.3%,
+smoothing 1.4%, the light point 0.2%; the view entities 10.7%: model collide 2.4%, ground spots 2.2%; shadow maps 4.4%;
+the AO occluders 2.7% + tiles 1.1%), the client's relink 11% (armed arms 7.7%: the solves' batch 3.1%, the skinned
+props' begin 3.0% and end 1.1%). No single engine loop above ~0.1 ms a frame is left serial: the big ones (Box3D,
+particles, the arms' solves, bakes) are on the pool already. The pool's own cost on the main thread was 2%: mostly the
+arms' batch's caller waiting out the last long solve a helper took (`waitForHelpersInside` 1.4%).
+
+**Change (its own commit):** `vr_agarms.cpp` batchFlush orders the frame's queued solves by each one's last solve time
+(`Ent::lastUs`, set in solveFinish on the main thread), longest first; ties keep the queue order. `vr_agarms_jobs_order`
+(1, Debug > Armed Humanoids: Longest Solves First) 0 is the old order.
+- Same results: `vr_agarms_hash` (10632 results, 8565 armpose messages) and `vr_bench_statehash` identical for order 0
+  and 1 over six armed_mix16 runs (and with the earlier pair).
+- Time, armed_mix16 (16 armed, Release, fast, 600 frames, busy machine: other workers' builds; interleaved 0/1 x3):
+  `relink: armed arms` 0.293/0.403/0.399 ms -> 0.295/0.346/0.302 (mean 0.365 -> 0.314, -14%); frame CPU too noisy
+  to read on that machine.
+- Tests: agrunt group targeted (125 cases) pass but agrunt_231 (243 passed, 4 failed: the same with order 0, so not this change: two adpose reach-short rows); the Android libraries build.
+
+**Not done, the next candidates** (each needs its hooks made safe before a worker may run them, CODE_STYLE "Adding a
+job" step 2): the alias models' per-instance set-up as a parallel prepass before the first eye (transform, light point,
+posed boxes, VR_AliasInstance's rows: `Mod_Extradata`'s LRU, the eye and depth caches' counters, R_LightPoint's globals,
+the retro and metadata caches); the skinned props' begin/end per armed humanoid (`rig2::rigFor`/`bonesOf` caches,
+`keep`, `drawLive`); the AO candidates (`addAlias`'s hooks). On the PC each is 0.05-0.15 ms; on the Quest the ledger
+(QUEST_OPTIMISATIONS.md 6d) has the alias set-up at 13% and the armed relink at 8% of the main thread.
+
+**Quest A/B plan (for questopt):** armed_mix16 and combat_48 with `vr_agarms_jobs_order 0` / `1` interleaved, 3 each,
+the perf recorder's main-thread busy and `relink: armed arms`; also `vr_jobs_threads` 3 / 4 / 5 (the default takes
+the hardware's threads less one) to see whether fewer workers cut the caller's wait there.

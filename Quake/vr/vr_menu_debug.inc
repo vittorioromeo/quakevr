@@ -964,6 +964,10 @@ za::Vector<Item> pageDebugProfiling()
         toggle("Armed Humanoids: Arms' Solves on Job Threads", vr_agarms_jobs)
             .help("vr_agarms_jobs: a frame's arm solves run together on the job threads (the same results bit for bit: "
                   "vr_agarms_hash); off: each solved in place on the main thread, as before. Arms' Solve Time prints both."),
+        toggle("Armed Humanoids: Longest Solves First", vr_agarms_jobs_order)
+            .help("vr_agarms_jobs_order: the job threads' batch starts with the solves that took longest last frame, so "
+                  "the main thread and the job threads finish together (the same results either way: vr_agarms_hash); "
+                  "off: in the order queued, as before."),
         command("Armed Humanoids: Arms' Solve Time", "vr_agarms_cost")
             .help("vr_agarms_cost: the arms' solves since the last (one armed humanoid's arms a frame): how many, us each."),
         command("Armed Monsters' Weapons: Drawn vs Server", "vr_agrunt_weapon_probe")
