@@ -625,6 +625,7 @@
 #include "gview/vr_probe.h"
 #include "gview/vr_projhit_test.h"
 #include "gview/vr_projinherit_test.h"
+#include "gview/vr_propbayonet_test.h"
 #include "gview/vr_propfire.h"
 #include "gview/vr_propimpact_test.h"
 #include "gview/vr_quoth.h"
@@ -39633,6 +39634,23 @@ QGV_CHECK (qgv_vr_projinherit_test, vr_pit_rocket);
 QGV_CHECK (qgv_vr_projinherit_test, vr_pit_n);
 QGV_CHECK (qgv_vr_projinherit_test, vr_pit_rel);
 QGV_CHECK (qgv_vr_projinherit_test, vr_pit_relt);
+QGV_CHECK (qgv_vr_propbayonet_test, self);
+QGV_CHECK (qgv_vr_propbayonet_test, world);
+QGV_CHECK (qgv_vr_propbayonet_test, time);
+QGV_CHECK (qgv_vr_propbayonet_test, vr_pfire_shots);
+QGV_CHECK (qgv_vr_propbayonet_test, vr_et_s);
+QGV_CHECK (qgv_vr_propbayonet_test, vr_et_t0);
+QGV_CHECK (qgv_vr_propbayonet_test, vr_et_m);
+QGV_CHECK (qgv_vr_propbayonet_test, vr_eh_flags);
+QGV_CHECK (qgv_vr_propbayonet_test, vr_eh_fw);
+QGV_CHECK (qgv_vr_propbayonet_test, vr_eh_end);
+QGV_CHECK (qgv_vr_propbayonet_test, vr_eh_start);
+QGV_CHECK (qgv_vr_propbayonet_test, vr_eh_home);
+QGV_CHECK (qgv_vr_propbayonet_test, vr_eh_ahead);
+QGV_CHECK (qgv_vr_propbayonet_test, vr_eh_down);
+QGV_CHECK (qgv_vr_propbayonet_test, vr_eh_along);
+QGV_CHECK (qgv_vr_propbayonet_test, vr_ee_target);
+QGV_CHECK (qgv_vr_propbayonet_test, vr_eh_givecmd);
 QGV_CHECK (qgv_vr_propfire, self);
 QGV_CHECK (qgv_vr_propfire, world);
 QGV_CHECK (qgv_vr_propfire, time);

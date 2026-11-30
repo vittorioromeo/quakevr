@@ -3443,6 +3443,11 @@ float VR_Melee_FreeLine (int p, float xHand, float xThing, glm::vec3 xHandPos)
 	G->vr_mline_grip = e1 + (ax * G->vr_mline_hs);
 	// vr_mline_tip = (vr_mline_hs <= 0.5);
 	G->vr_mline_tip = G->vr_mline_hs <= 0.5f;
+	// propbayonet (his VR note vrtutorial_2026-11-30_16-54-49): a gun with a bayonet or dagger on it, held anywhere, strikes
+	// with its blade's end (its far end: a thrust there a stab that stays in, VR_Embed_Blow), however near that end the hand
+	// holds it; its butt is its near end (a pommel's blow). Other weapons: the end further from the hand, as before.
+	if (G->vr_mline_tip == 0.0f && qc::VR_Attach_Strikes(qc::VR_Attach_Hand(p, xHand)) != 0.0f)
+		G->vr_mline_tip = G->TRUE_;
 	// if(vr_mline_tip)
 	if (G->vr_mline_tip != 0.0f)
 	{
