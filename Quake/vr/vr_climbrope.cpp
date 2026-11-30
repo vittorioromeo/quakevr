@@ -56,7 +56,7 @@
 #include "cvars/vr_cvars_rope.hpp"
 #include "vr_edictindex.hpp"
 #include "vr_fatigue.hpp"
-#include "vr_geom.hpp"
+#include "vr_geom_closest.hpp"
 #include "vr_handrig.hpp"
 #include "vr_hull.hpp"
 #include "vr_gfx.hpp"

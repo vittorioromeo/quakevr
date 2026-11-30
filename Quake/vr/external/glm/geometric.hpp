@@ -12,7 +12,9 @@
 
 #pragma once
 
-#include "detail/type_vec3.hpp"
+// Quake VR fork: no vec3 type here (glmup): exponential.hpp and common.hpp (func_geometric.inl) bring what the
+// declarations need; the caller has the vector types it passes.
+#include "detail/qualifier.hpp"
 
 namespace glm
 {

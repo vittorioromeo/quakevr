@@ -26,6 +26,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
+#include "SDL_assert.h" /* VEC_POP (common.h); was host.h's */
 #include "q_limits.h"
 #include "q_items.h"
 #include "sys.h"
@@ -1041,6 +1042,8 @@ window, a gate's deeper view's), within the targets.
 void R_SceneDrawnSize (int *w, int *h)
 {
 	float scale = r_refdef.scale > 0.f ? r_refdef.scale : 1.f;
+	if (VR_DlssDrawn ()) // QVR: DLSS wrote the view back at its full size (vr/vr_dlss.cpp): the warp takes it as native
+		scale = 1.f;
 	*w = (int) (r_refdef.vrect.width / scale + 0.001f);
 	*h = (int) (r_refdef.vrect.height / scale + 0.001f);
 	if (framebufs.scene_width > 0)

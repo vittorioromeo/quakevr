@@ -37,7 +37,7 @@
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/Random/FastNonCryptoRng.hpp"
-#include "vr_geom.hpp"
+#include "vr_geom_closest.hpp"
 
 
 namespace qvr::bodyblood

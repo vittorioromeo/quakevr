@@ -13287,6 +13287,38 @@ His ask (build report 2026-11-30_203857): "see if we can optimize further". Deta
 - game_rt.h: no split (its own text ~9 ms of 81; the rest is glm, progs.h, the C headers).
 - Checked: build (Release), game_idiom_hash 5 scenes identical to origin/next.
 
+## GLM 1.0.3; lighter GLM function headers (branch agent/glmup, 2026-11-30)
+
+His ask (words_1201p, item 2): "Since we have forked GLM, is there anything that we can optimize further there in terms of compilation times? At
+the same time, also manually upgrade GLM to 1.0.3 (https://github.com/g-truc/glm/releases/tag/1.0.3) which seems to
+be the latest version. Do not reintroduce expensive standard library includes." Details and numbers: BUILD_SPEED.md, "GLM 1.0.3 and lighter GLM function headers".
+- The GLM fork is on 1.0.3 (official release, 3-way merged by `Misc/quakevr/glm_check/glm_update.py`); no standard header
+  came back (1.0.3's new `<functional>` include is gone). Results are still 1.0.1's, bit for bit (glm_check 104/0): the
+  fork keeps 1.0.1's vector/matrix operators and the vec4 `dot` order, because 1.0.3's change `-vec3` of +0 to +0 and
+  round `dot(vec4)` / `vec4 * mat4` differently under clang-cl, and compile slower (+4-6 ms per vector file).
+- exponential/common/geometric/matrix.hpp no longer include the vector types: no-PCH builds -2..-3 s per header
+  (geometric, matrix, mat3x3); the PCH build is unchanged (glm.hpp whole in vr_pch.hpp).
+- GLM_FORCE_XYZW_ONLY / INLINE / no constexpr: measured, no gain.
+## depaudit: dependency audit (headers to split, windows.h/SDL, the C/C++ library left) (branch agent/depaudit, 2026-12-01)
+
+His words (words_1201p.md): "5. Any other header that could be split in smaller ones to untangle the include tree
+further? 6. Could `windows.h`  or expensive dependencies such as SDL be isolated/optimized further? Are we using the same
+tricks that Zancle's `WindowHeader.hpp` uses to mimize the overhead of including `windows.h`? 7. Is there any remaining C
+or C++ Standard Library dependency?" The audit with its tables: BUILD_SPEED.md, "Dependency audit".
+- Done: host.h without SDL_assert.h (Host_Error breaks with sys.h's Q_TriggerBreakpoint; gl_rmain.c includes
+  SDL_assert.h for VEC_POP); vr_geom.hpp split, the closest-point helpers and safeNormalize in vr_geom_closest.hpp
+  (30 files), vr_geom.hpp on `<glm/vec3.hpp>` alone.
+- Answers: windows.h already has Zancle's speed tricks (lean, NOMINMAX; the rest of its macros pick APIs); the further
+  NO* macros measured within noise. No C++ library header in our code (only `<initializer_list>`, through Zancle, on
+  purpose); the C headers left are the printf/FILE family, atoi/strtof/getenv, time, ctype: no Zancle equivalents.
+- Proposed (not done): q_gl.h without SDL_opengl.h, gl_texmgr_fwd.h, vr_mem.hpp's ankerl forward declarations,
+  vr_hands.hpp / vr_backend.hpp data-only parts, box3d forward types, sys.h without `<time.h>`, mathlib.h without
+  `<math.h>`.
+- Checked: Release build (ccache, no PCH), Android build; no tests (his rule for include work).
+## Can Zancle replace GLM? gap report (branch agent/zanclevec, 2026-12-01)
+
+His words (2026-12-01, item 3): "Also can you check if Zancle's Vector2<T> and Vector3<T> classes could replace GLM's? If we wanted to get rid of GLM in favour of Zancle, what functionality is missing from Zancle that we could reimplement from GLM?"
+Research only, no code change: GLM_TO_ZANCLE.md. Zancle has Vec2/Vec3 only (no Vec4, matrices, quaternions, free functions); GLM use is 63k refs in 1,776 files. Zancle vectors parse ~10x faster than the GLM fork per file but GLM is now ~1% of build CPU (bound ~5-8 of 737 CPU-s). Feasible bit-exact (glm_check as oracle, -ffp-contract=off already global); ~3 weeks; recommendation: not for build speed.
 ## bs3engine: engine compile cost: Dear ImGui and the menu at -O1, debug commands at minsize, NIS without <algorithm> (branch agent/bs3engine, 2026-11-30)
 
 His ask (2026-12-01): "new build time report, please look into it and see if we can optimize further". Build only, no tests
@@ -13358,3 +13390,69 @@ how future QuakeC code can be integrated after those steps are completed."
   the end.
 - Files: Misc/quakevr/game_bi.py, game_bi.txt, game_frames.py; Quake/game/game_bi.h, game_bicore.h, game_rt.h (the
   probe), game_ent.h, every game file with a builtin call; Quake/pr_cmds.c, Quake/pr_bicore.h; Tools/qvr_checks.
+## pcfromquest: the Quest's optimisations checked for PC VR and PC flat (branch agent/pcfromquest, 2026-12-01)
+
+His words (2026-12-01, item 3): "Look at all the successful Quest optimizations so far, and see if there's anything
+worthwhile that we could apply to PCVR or PC flatscreen without sacrificing quality significantly."
+
+- **Result: nothing new to turn on.** Everything platform-independent from the Quest rounds (questopt5-2..19's server
+  and renderer CPU speed-ups, the QuakeC/agpose/nav work, questframe's think spread and sound lead, the mesh pools, the
+  decal reach filter) already runs on the PC: no `__ANDROID__` or ES gate, `sv_perf_off` / `r_perf_off` 0 everywhere.
+  Measured there (in-run ABBA, Release, his game closed): the server speed-ups -1.2 to -1.6 ms a frame in ad_sepulcher
+  and ad_magna all woken (VR and flat), the renderer's CPU bits -0.1 to -0.2 ms of alias; the GPU items at noise.
+- **Gated to the Quest, measured and left off:** the tick cap (`host_fixedtick_max` 3; at the PC's 5.5 ms frames no
+  frame ran 3 ticks: it never engages), the world models' pre-pass off (+0.53 ms GPU at 3072 eyes: slower), D24 eye
+  depth (-0.18 ms, noise, and the near plane's loss), the program binary cache (warm start the same: the driver caches),
+  plus pcopt's earlier no-gain items (ES forms, dlmap, sub-image, invalidation). Full table with numbers:
+  QUEST_OPTIMISATIONS.md "Quest optimisations on the PC, checked again (pcfromquest)".
+- No code or defaults changed; docs only. Scripts in `scratch/` (pcq_ab.sh, pcq_sum.py, pcq_progcache.sh), not
+  committed.
+
+## dlssreflex: flat-screen NVIDIA DLSS and Reflex + Boost, design (branch agent/dlssreflex, 2026-11-30)
+
+His words (2026-12-01, item 4): "Also please add NVIDIA DLSS and NVIDIA Reflex + Boost support to our PC flatscreen
+pipeline."
+
+- Design only, in TEMPORAL.md section 9a; no code. DLSS (NGX) has no OpenGL path and Reflex has no OpenGL API (NVAPI's
+  sleep/markers take the presenting D3D11/D3D12 device; Vulkan's `VK_NV_low_latency2` takes a swapchain). Route: one
+  D3D11 device on the GL GPU shared through `WGL_NV_DX_interop2`: DLSS via NGX's D3D11 path on flat TAA's existing
+  inputs (scene, depth copy, motion vectors, Halton jitter, reactive mask), Reflex via NVAPI with the window presented
+  through a DXGI flip-model swapchain while Reflex is on (otherwise the present is unchanged).
+- Licences: NVAPI is MIT and `nvapi64.dll` is the driver's (nothing to ship; Reflex can go in the GPL exe). DLSS is under
+  the NVIDIA RTX SDKs License, whose §4.e forbids making it subject to an open-source licence: `nvngx_dlss.dll` in the
+  main zip is section 3.3's high-risk case, so packaging is his call (TEMPORAL section 12, question 9).
+- Blocked: neither SDK is on the machine and workers may not download without his go-ahead (question 10). Dev machine:
+  RTX 4090, driver 621.01.
+
+## NVIDIA Reflex + Boost in flat-screen play (branch agent/dlssreflex2, 2026-12-01)
+
+- What: Options > Display and Graphics > Desktop Screen > **NVIDIA Reflex** (`vr_flat_reflex`: Off (default), On,
+  On + Boost; flat-screen play only). On: the window presents through a D3D11 flip swapchain beside GL
+  (`WGL_NV_DX_interop2`; GL's back buffer blitted into a shared texture each present), NVAPI's sleep mode paces the
+  frames (host_maxfps's cap becomes its minimum interval) and the frame loop sets the latency markers. Debug >
+  Profiling's first line and `vr_reflex_stats`: the measured latency. Unavailable: the row dimmed with the reason
+  (`vr_nvidia_force_unavailable 1..4` forces them).
+- Files: `Quake/vr/vr_d3dbridge.cpp`, `vr_reflex.cpp`, `external/nvapi/nvapi_reflex.h` (no SDK: the IDs and structs
+  declared, MIT), hooks in host.c (`VR_ReflexFrameBegin`, `VR_ReflexMark`, `VR_ReflexPaces`) and gl_vidsdl.c
+  (`VR_ReflexPresent`). Details: TEMPORAL.md 9a.6.
+- Tests: `Misc/quakevr/reflex_test.sh <tree>` (3 runs: the forced reasons; On with a window resize; On + Boost; real
+  clock): 3/3 on the 4090 (64 latency reports, 0 marker failures, the presented image GL's to the pixel). The VR game
+  with vr_flat_reflex 1: the bridge never starts (checked).
+- Not done: DLSS (the DLSS SDK isn't on the machine; the relayed download OK wasn't usable by the worker: TEMPORAL.md
+  9a.5, section 12 questions 9-10).
+
+## NVIDIA DLSS in flat-screen play (branch agent/dlss, 2026-12-01)
+
+- What: Options > Display and Graphics > Scaling > Upscaling **DLSS** (`vr_flat_upscale 4`) and **DLSS Mode**
+  (`vr_flat_dlss_mode`: DLAA, Quality (default), Balanced, Performance, Ultra Performance; it replaces Render Scale
+  while on). Flat TAA's inputs go to NGX D3D11 on the D3D11 bridge's device (shared textures over
+  `WGL_NV_DX_interop2`); the result goes back into the scene at full size, before the warp, bloom and tone curve.
+  Unavailable: the DLSS Mode row dimmed with the reason, Upscaling DLSS acts as FSR.
+- Distribution (his decision pending, TEMPORAL.md section 12 question 9): the NVIDIA code is in the optional module
+  `qvr_dlss.dll` (built only when the DLSS SDK is on the machine, `Windows/VisualStudio/qvr_dlss.vcxproj`); NVIDIA's
+  `nvngx_dlss.dll` is used only if it is next to the exe. `package-quakevr.ps1` leaves both out of the zip.
+- Files: `Quake/vr/vr_dlss.cpp`, `Quake/vr/dlss/` (module + ABI), `vr_d3dbridge.cpp` (device without swapchain, shared
+  textures), hooks in vr_temporal.cpp (resolve, jitter phases, flatWanted), vr_upscale.cpp (scale, FSR fallback),
+  gl_rmain.c (`R_SceneDrawnSize`). Details and measurements: TEMPORAL.md 9a.7.
+- Tests: `Misc/quakevr/dlss_test.sh` 4/4 on the 4090 (forced reasons + fallback; DLAA, Quality, Ultra Performance);
+  flatscale 18/0, taaparticles 2/0 (flat TAA unchanged with DLSS off). Review shots: qvr-agents/qtune/scratch/dlss_review/.

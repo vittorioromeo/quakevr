@@ -1,0 +1,22 @@
+#!/bin/bash
+# dlss_test.sh <agent> -- NVIDIA DLSS in flat-screen play (Quake/vr/vr_dlss.cpp, the module Quake/vr/dlss; TEMPORAL.md 9a.7):
+#  1. forced unavailable (any machine): Upscaling DLSS chosen, vr_nvidia_force_unavailable 5 (no nvngx_dlss.dll): DLSS
+#     off, nothing evaluated (Upscaling acts as FSR), and each forced reason (1, 2, 5, 6) reads back;
+#  2.-4. DLAA, Quality, Ultra Performance (needs an RTX card, the module built with the DLSS SDK and nvngx_dlss.dll next to
+#     the exe; the build only copies the module): every frame's view through DLSS, the output at the view's size, the
+#     render size the mode's, no failure.
+# Each run ends on "dlss_test: N passed, M failed".
+AGENT=${1:?agent}
+KIT=${KIT:-C:/OHWorkspace/qvr-kit}
+fails=0
+one() { # <settings>
+    bash $KIT/run.sh $AGENT -ExtraArgs "-flatscreenmode" -Script "vid_fsaa 0; vr_flat_upscale 4; $1; map e1m1; vr_dlss_test 90" \
+        -QuitOn "^dlss_test: [0-9]+ passed" -Timeout 120 -Filter "^dlss|rror|CRASH" 2>&1 | grep -v "^$" | tee /dev/stderr \
+        | grep -q "^dlss_test: [1-9][0-9]* passed, 0 failed" || fails=$((fails + 1))
+}
+one "vr_nvidia_force_unavailable 5"
+one "vr_flat_dlss_mode 0"
+one "vr_flat_dlss_mode 1"
+one "vr_flat_dlss_mode 4"
+echo "dlss_test.sh: $((4 - fails)) passed, $fails failed"
+[ $fails -eq 0 ]

@@ -7,6 +7,8 @@
 #include "vr_gameplaypresets.hpp" // (its .inc files)
 #include "vr_xr_runtime.hpp" // (its .inc files)
 #include "vr_foveated.hpp"
+#include "vr_reflex.hpp" // (the Desktop Screen part's NVIDIA Reflex row)
+#include "vr_dlss.hpp" // (the Scaling part's DLSS Mode row)
 #include "vr_menu_internal.hpp"
 #include "vr_cvars.hpp"
 #include "vr_api.h" // (VR_Android: the Scaling page's foveation rows)

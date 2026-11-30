@@ -430,4 +430,13 @@
       <ForcedIncludeFiles></ForcedIncludeFiles>
     </ClCompile>
   </ItemGroup>
+  <!-- The optional DLSS module (qvr_dlss.vcxproj; TEMPORAL.md 9a.7): built after the engine, into its folder, only when
+       NVIDIA's DLSS SDK is on this machine (DLSS_SDK_DIR, else C:\OHWorkspace\tools\DLSS\). Without it nothing happens. -->
+  <PropertyGroup>
+    <QvrDlssSdkDir Condition="'$(QvrDlssSdkDir)'=='' and '$(DLSS_SDK_DIR)'!=''">$(DLSS_SDK_DIR)\</QvrDlssSdkDir>
+    <QvrDlssSdkDir Condition="'$(QvrDlssSdkDir)'==''">C:\OHWorkspace\tools\DLSS\</QvrDlssSdkDir>
+  </PropertyGroup>
+  <Target Name="QvrDlssModule" AfterTargets="Build" Condition="Exists('$(QvrDlssSdkDir)include\nvsdk_ngx.h')">
+    <MSBuild Projects="qvr_dlss.vcxproj" Properties="Configuration=Release;Platform=x64;QvrDlssSdkDir=$(QvrDlssSdkDir);QvrDlssOutDir=$(OutDir);SolutionDir=$(SolutionDir)" />
+  </Target>
 </Project>

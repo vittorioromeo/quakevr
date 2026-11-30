@@ -31,7 +31,7 @@
 #include "glquake.h"
 #include "host.h"
 #include "vr_backend.hpp"
-#include "vr_geom.hpp"
+#include "vr_geom_closest.hpp"
 #include "vr_held.hpp"
 #include "vr_disarmhull.hpp"
 #include "vr_box3d.hpp"
